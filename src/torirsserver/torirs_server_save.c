@@ -118,6 +118,14 @@ save_commit(
     return ok;
 }
 
+/* A bank placeholder: an obj the cache states a placeholder template for
+ * (obj opcode 149), the only obj a slot holds at a count of 0. */
+static int
+save_is_placeholder(int obj_id)
+{
+    return obj_id >= 0 && ToriRSServer_ObjInfo(obj_id)->placeholder_template >= 0;
+}
+
 static void
 write_items(
     struct SaveText* file,
@@ -128,7 +136,13 @@ write_items(
     save_printf(file, "\n[%s]\n; <slot> = <obj> <count>\n", section);
     for( int slot = 0; slot < slot_count; slot++ )
     {
-        if( slots[slot].obj_id < 0 || slots[slot].count <= 0 )
+        if( slots[slot].obj_id < 0 )
+            continue;
+        /* A bank placeholder is an obj at a count of 0 (torirs_server_bank.c
+         * bank_slot_emptied) and is saved as one; any other count of 0 is an
+         * empty slot. Dropping placeholders here left a hole in the tab at the
+         * next login. */
+        if( slots[slot].count <= 0 && !save_is_placeholder(slots[slot].obj_id) )
             continue;
         save_printf(file, "%d = %d %d\n", slot, slots[slot].obj_id, slots[slot].count);
     }
@@ -632,10 +646,13 @@ load_item(
         return;
     if( sscanf(value, "%d %d", &obj_id, &count) != 2 )
         return;
-    if( obj_id < 0 || count <= 0 )
+    if( obj_id < 0 )
+        return;
+    /* A placeholder is saved at its count of 0 (write_items). */
+    if( count <= 0 && !save_is_placeholder(obj_id) )
         return;
     slots[slot].obj_id = obj_id;
-    slots[slot].count = count;
+    slots[slot].count = count < 0 ? 0 : count;
 }
 
 static void

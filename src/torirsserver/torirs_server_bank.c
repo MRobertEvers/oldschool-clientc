@@ -1161,8 +1161,35 @@ void
 ToriRSServer_BankReorganize(struct ToriRSServer* srv)
 {
     struct ToriRSServerBank* bank = &srv->active_player->bank;
-    int prefix = bank_tab_prefix(srv);
-    int write = prefix;
+    int prefix;
+    int write;
+
+    /* A hole inside a tab closes up and the tab shrinks by one. Nothing the
+     * bank does leaves one -- an emptied slot either becomes its placeholder
+     * or shifts -- but a save written before placeholders were saved dropped
+     * every one of them (count 0), and the reload left the tab sized for the
+     * slot with nothing in it: a blank cell, and the client's grid out of step
+     * with the tab (live 2026-11-29). */
+    for( int tab = 1; tab <= TORIRSSERVER_BANK_TABS; tab++ )
+    {
+        int const start = bank_tab_start(srv, tab);
+        int size = bank_tab_size(srv, tab);
+        int slot = start;
+
+        while( slot < start + size && slot < bank->size )
+        {
+            if( bank->slots[slot].obj_id >= 0 )
+            {
+                slot++;
+                continue;
+            }
+            bank_shift_left(bank, slot);
+            bank_tab_resize(srv, tab, -1);
+            size--;
+        }
+    }
+    prefix = bank_tab_prefix(srv);
+    write = prefix;
 
     /* Tab prefix stays contiguous by construction (withdraw/move_to_tab shift).
      * Only the main section is packed — collapsing across tab boundaries would

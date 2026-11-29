@@ -44035,6 +44035,85 @@ ToriRSServer_WorldSelftest(void)
     bank_placeholder_done:;
     }
 
+    fprintf(stderr, "ToriRSServer selftest: bank placeholders survive a relog\n");
+    {
+        /*
+         * 2026-11-29 (live, mrobertevers): a placeholder is an obj at a count of
+         * 0, and the save skipped every count of 0 and the load refused one. A
+         * placeholder in a tab came back as an empty slot with the tab still
+         * sized for it: a blank cell in the tab, and the client's view of the
+         * bank out of step with the server's. Two halves: the save keeps
+         * placeholders, and opening the bank closes a hole an older save left.
+         */
+        struct ToriRSServerBank* bank = &player->bank;
+        const char* path = ToriRSServer_SavePath("bank_placeholder_selftest");
+        const struct ToriRSServerEnumDef* tabs = ToriRSServer_ContentEnum("bank_tabs");
+        int placeholder = ToriRSServer_ObjInfo(1277)->placeholder_id;
+        int tab1 = -1;
+
+        selftest_reset_world(srv, player, 402, 402);
+        if( !selftest_seed_new_player(srv) )
+        {
+            fprintf(stderr, "  SKIP  no compiled script pack\n");
+            goto bank_placeholder_relog_done;
+        }
+        for( int i = 0; tabs && i < tabs->count; i++ )
+            if( tabs->values[i].key == 0 )
+                tab1 = tabs->values[i].value;
+        SELFTEST_CHECK(tab1 >= 0, "the bank_tabs enum should name tab 1");
+        SELFTEST_CHECK(placeholder >= 0, "bronze_sword should have a placeholder");
+        if( tab1 < 0 || placeholder < 0 )
+            goto bank_placeholder_relog_done;
+
+        /* Tab 1: coins, the sword's placeholder, logs. Main: swordfish. */
+        for( int i = 0; i < bank->size; i++ )
+        {
+            bank->slots[i].obj_id = -1;
+            bank->slots[i].count = 0;
+        }
+        bank->slots[0].obj_id = 995;
+        bank->slots[0].count = 10;
+        bank->slots[1].obj_id = placeholder;
+        bank->slots[1].count = 0;
+        bank->slots[2].obj_id = 1511;
+        bank->slots[2].count = 5;
+        bank->slots[3].obj_id = 373;
+        bank->slots[3].count = 1;
+        ToriRSServer_VarbitSet(srv, tab1, 3);
+
+        remove(path);
+        SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path), "the placeholder save writes");
+        ToriRSServer_BankInitPlayer(player);
+        ToriRSServer_VarbitSet(srv, tab1, 0);
+        SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and reads back");
+        remove(path);
+        SELFTEST_CHECK(bank->slots[1].obj_id == placeholder && bank->slots[1].count == 0,
+                       "the placeholder should reload in its tab slot, got %d x%d",
+                       bank->slots[1].obj_id, bank->slots[1].count);
+        SELFTEST_CHECK(ToriRSServer_VarbitGet(player, tab1) == 3,
+                       "with tab 1 still size 3, got %d", ToriRSServer_VarbitGet(player, tab1));
+        ToriRSServer_BankOpen(srv);
+        SELFTEST_CHECK(bank->slots[1].obj_id == placeholder && ToriRSServer_VarbitGet(player, tab1) == 3,
+                       "opening the bank keeps it (got %d, tab 1 size %d)",
+                       bank->slots[1].obj_id, ToriRSServer_VarbitGet(player, tab1));
+        ToriRSServer_BankClose(srv);
+
+        /* What an older save left: the placeholder's slot empty inside tab 1. */
+        bank->slots[1].obj_id = -1;
+        bank->slots[1].count = 0;
+        ToriRSServer_BankOpen(srv);
+        SELFTEST_CHECK(ToriRSServer_VarbitGet(player, tab1) == 2,
+                       "a hole inside tab 1 should shrink it to 2, got %d",
+                       ToriRSServer_VarbitGet(player, tab1));
+        SELFTEST_CHECK(bank->slots[0].obj_id == 995 && bank->slots[1].obj_id == 1511 &&
+                           bank->slots[2].obj_id == 373,
+                       "and close up (got %d, %d, %d)",
+                       bank->slots[0].obj_id, bank->slots[1].obj_id, bank->slots[2].obj_id);
+        ToriRSServer_BankClose(srv);
+        ToriRSServer_VarbitSet(srv, tab1, 0);
+    bank_placeholder_relog_done:;
+    }
+
 #define HTPROBE(tag)                                                                               \
     do {                                                                                           \
         int pd_ = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "poordoor");                            \
