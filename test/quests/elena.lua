@@ -309,6 +309,13 @@ return {
         -- timer scripts (4517/4518) that go out every 100 ticks replaced this talk's second menu when it
         -- opened on tick 549; one tick later it does not share their tick
         t.ticks(1)
+        -- Bravek's door before the clerk sends you: refused from the hall, Bravek through the door
+        -- (RSProx index 4360 [971..973]: the recorder walked to 2529,3314 and got his line).
+        t.exec("bravekDoorRefused", t.player.click_loc, "bravekdoorshut", 1, { at = { 2530, 3314, 0 } })
+        t.exec("bravekDoorRefused-dialog", t.chat.play, { "npc:Go away, I'm busy!" })
+        local _, hall_tile = t.world.tile()
+        t.check("bravekDoorRefused.stillInHall", hall_tile ~= nil and hall_tile.x <= 2529,
+            "Bravek's door let the player in before the clerk: at " .. tostring(hall_tile and hall_tile.x) .. "," .. tostring(hall_tile and hall_tile.z))
         t.exec("talkToClerk", t.player.talk_to, "clerk", 1)
         t.exec("talkToClerk-dialog", t.chat.play, {
             "npc:Hello, welcome to the Civic Office", "options", "choose:Who is through that door?",
