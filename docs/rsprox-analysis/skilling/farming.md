@@ -100,13 +100,74 @@ Every objbox in 324 cached transcripts (index 4300..4699) sends
   tick faces and plays `farming_pick_mushroom` with the pick sound, busy, and
   three ticks on the flower, the weeded patch and the xp with planting in it; no
   message. **Hops** planting says "You plant 4 seeds in the hops patch." (4637
-  [2217]). Bushes, cacti, mushrooms, hops harvest and compost bins follow the
-  recorded patterns (compost bins from Leagues 1842: `human_push` with
-  `compost_close`/`compost_open`, a bucket every 4 ticks with `farming_fillpot`,
-  "The compost bin is now empty."), UNVERIFIED on a normal world.
+  [2217]). Bushes, cacti, mushrooms and hops harvest follow the recorded
+  patterns, UNVERIFIED on a normal world. Compost bins: their own section below.
 - **Planting xp already paid**: a one-time login migration marks every crop in
   the ground with `^farming_flag_xp_paid`; planting clears it, a health check
   sets it.
+
+## Compost bins (2026-11-29)
+
+The only recording of a bin in the index is **index 1842** (rev 227, Leagues V,
+Z-Kris at the Port Phasmatys bin `farming_compost_bin_3` 7838, 3610,3522; the
+player stands on 3609,3522). Searched: `search loc` 7808/7836..7839/20117/
+27112/33762/34631/34920/50694, `search synth` 2428/2429/2436, `search
+message_game` "compost bin", "begun to rot", "You open/close the compost", and
+`farming_compost_bin\|compost_bin_` over every cached transcript: 1842 only.
+Rebuilt in `skill_farming/scripts/farming_compost.rs2`; test
+`test/farming/compost_bin.lua` (47 rows; 24 of them fail on the old content).
+
+**The bin's art** (`farming_transmit_e` 4775, multiloc rung = value + 1, read off
+`configs/all.loc` and checked against every value 1842 sends):
+
+| state | normal | super | tomatoes | ultra | 1842 |
+|---|---|---|---|---|---|
+| filling, n items | n | 32+n | 128+n | | 33..47 [14544..14572] |
+| shut, rotting | 31 | 95 | 159 | | 47 -> 95 [14577] |
+| shut, ready | 79+n | 111+n | 207+n | | 126 [259659], [348948] |
+| open, n buckets | 15+n | 47+n | 143+n | 175+n | 126 -> 62 [21829], 62..48, 0 [21833..21889] |
+
+Ours before: 2009scape's encoding (filling n with no super offset, every shut
+bin 64, a finished bin 14/15), so a full super bin drew as 15 normal
+compostables, a shut bin as "closed" in every state, a ready bin as 14/15
+compostables, and an opened one as a bin of compostables.
+
+**Timelines** (L = the player's last step, O = the op):
+
+| verb | 1842 | ours before | ours now |
+|---|---|---|---|
+| fill (one use, all of that item) | [14541..14572]: L+1 face; L+2 `human_pickuptable` 832 + `farming_putin` 2441, busy; L+3 item gone + art+1, busy off; then anim / item on alternate ticks, no busy, no line, no xp | anim + `farming_compost` 2427 every 3 ticks, item on the anim's tick, a `p_delay` loop a walk could not stop | as recorded (weak queue per item) |
+| close | [14574..14577]: L+1 face; L+2 "You close the compost bin." (spam) + `human_push` 810 + `compost_close` 2428, busy; L+3 "The contents have begun to rot." + art 95, busy off | art (64) on L+2 | as recorded |
+| open | [21814..21829]: L+1 face; L+2 "You open the compost bin." (spam) + `human_push` + `compost_open` 2429, busy; L+3 art 62, busy off | art on L+2 (and 47, a bin of compostables) | as recorded |
+| take (op1, standing, 15 buckets) | [21830..21889]: O face; O+1 `human_pickuptable` + `farming_fillpot` 2436 (no busy, ever); O+2 the bucket filled in its own slot + art-1 + xp; every 4 ticks; the 15th: art 0 + "The compost bin is now empty." (spam) | op1 bound only on `compost_bin_compost_15` / `_dark_compost_15`: Take on 1..14 compost, on any supercompost, ultracompost or rotten tomatoes said "Nothing interesting happens."; bucket-on-bin was a `p_delay` loop | as recorded (weak queue per bucket) |
+
+The wire was diffed on a `TORIRS_SCRIPTRUN_WIRELOG` run packet kind by packet
+kind for each verb (face, synth, message type, art, busy bit 16 of varp 3077,
+`update_inv_partial` slot, `update_stat`), and matches on every tick above.
+
+Rules taken where 1842 says nothing (UNVERIFIED):
+- **Fewer buckets than compost**: the batch stops when the last bucket fills,
+  silently (test: 4 of 15 -> art 58).
+- **A walk or any click** ends a fill or a take (weak queues, the Make-X rule).
+- **Take walked to**: the first scoop at L+2, as the walked fill's first item.
+- xp a bucket: 4.5 compost and rotten tomatoes, 8.5 supercompost, 10
+  ultracompost (wiki products table; 1842's are Leagues-multiplied). No xp for
+  filling (1842: none).
+- Rotting 35..70 minutes (wiki).
+- Every refusal line ("The compost bin isn't full yet.", "You need a bucket to
+  collect the compost.", ...) is ours: no recording refuses.
+
+### Open (compost)
+- `farming_compostables` holds eleven items (a 2009scape starter set); OSRS
+  composts nearly all farming produce (wiki: Compost Bin, "What can be added").
+- Not bound at all: Hosidius `farming_compost_bin_5` (27112), `_6` (34920,
+  transmit_d), `_7` (50694), and the Farming Guild's big bin (34631, 30 items,
+  transmit_n 7912); they have no storage either.
+- Dump (op5) has no binding; the mixing warning (wiki: "A warning appears when
+  mixing compostable and supercompostable items") is not built. No recording of
+  either.
+- The compost potion and volcanic ash on a bin, and the bottomless bucket on a
+  bin, are wiki-only; their lines are ours.
 
 ## Open
 
