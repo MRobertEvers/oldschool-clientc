@@ -3486,6 +3486,15 @@ struct ToriRSServerNpc
     int combat_target_npc;
     uint16_t combat_target_npc_gen;
     /**
+     * How many of this npc's turns in a row its player target (`combat_target`,
+     * the pid in `combat_target_away_pid`) has stood on another floor. One turn
+     * is held, the second drops the target: `ToriRSServer_CombatNpcTick`, and
+     * RSProx index 4433 [1310..1312] for the count. Zero (whatever the pid) is
+     * "present", so a zeroed npc needs no setup.
+     */
+    int combat_target_away_ticks;
+    int combat_target_away_pid;
+    /**
      * The tick this npc's next swing is due on — a DEADLINE in `srv->tick`,
      * not a countdown of ticks remaining.
      *

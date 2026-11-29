@@ -1113,6 +1113,7 @@ ToriRSServer_CombatStopNpc(
     npc->combat_target = -1;
     npc->combat_target_npc = -1;
     npc->combat_target_npc_gen = 0;
+    npc->combat_target_away_ticks = 0;
     if( npc->face_entity != -1 )
     {
         npc->face_entity = -1;
@@ -4455,6 +4456,50 @@ ToriRSServer_CombatNpcTick(
     {
         ToriRSServer_CombatStopNpc(srv, slot);
         return;
+    }
+
+    /*
+     * Give up on a target who has been on another floor for more than one of
+     * this npc's turns: a ladder or a staircase breaks a fight, a round trip
+     * inside a tick does not.
+     *
+     * Recorded (RSProx; every engaged npc whose target changed plane on a
+     * ladder or stairs and came back within 14 ticks): the renegade knight in
+     * index 4433 [1310] goes up a plane mid-fight with the recorder, squares up
+     * on the tile under him while he is away, and is re-added at [1312], two
+     * turns later, with no facing (the add restates an entity face it still
+     * holds) and walks off; the black knights in index 4368 [598..602] and
+     * [650..654] (4 ticks) and the Pollnivneach bandit in index 4543 (the
+     * blackjacking session: [1432..1438], [2220..2226], [768..782],
+     * [2142..2152], [3670..3680], [3692..3701], [4192..4203], 6 to 14 ticks)
+     * come back the same: no face on the add and no swing (the bandit's
+     * knock-out allowed). The bandit's one swing after a return, index 4536
+     * [4043], follows a re-add at [4039] with no face, so it is a new fight,
+     * not the old one held. So the target outlives the first turn away -- the step
+     * under the player's tile is taken on it -- and not the second. A one-tick
+     * round trip (no recording has one) is therefore kept: the npc's next turn
+     * finds the player home again.
+     *
+     * Checked on the reach level, as `in_attack_range_with` measures it: a
+     * sailor's own level is a deck plane.
+     */
+    if( ToriRSServer_PlayerReachLevel(srv, player, npc->x, npc->z) != npc->level )
+    {
+        if( npc->combat_target_away_pid != npc->combat_target )
+        {
+            npc->combat_target_away_pid = npc->combat_target;
+            npc->combat_target_away_ticks = 0;
+        }
+        npc->combat_target_away_ticks++;
+        if( npc->combat_target_away_ticks > 1 )
+        {
+            ToriRSServer_CombatStopNpc(srv, slot);
+            return;
+        }
+    }
+    else
+    {
+        npc->combat_target_away_ticks = 0;
     }
 
     /*
