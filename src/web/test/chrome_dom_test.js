@@ -434,4 +434,14 @@ assert.strictEqual(built.mount.hidden, true, 'a second tap puts the drawer away'
 assert.strictEqual(built.document.documentElement.style['--torirs-drawer-width'], '0px');
 assert.strictEqual(tab.getAttribute('aria-expanded'), 'false');
 
+/* The full-screen world map's close button is in the tab's corner: while the
+ * client holds the corner (PlatformWindow_PluginCornerYield) the page marks
+ * it, and index.html hides a SHUT tab under the mark. */
+const html = built.document.documentElement;
+assert.strictEqual(typeof global_.torirsPluginCornerYield, 'function', 'the client can claim the corner');
+global_.torirsPluginCornerYield(true);
+assert.ok(html.classList.contains('torirs-corner-yield'), 'the corner is the game\'s while the map is up');
+global_.torirsPluginCornerYield(false);
+assert.ok(!html.classList.contains('torirs-corner-yield'), 'and the tab has it back after');
+
 console.log('web canonical plugin chrome adapter: ok');

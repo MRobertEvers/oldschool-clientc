@@ -32,8 +32,17 @@
  * and 8 down, plus the ring a pan crosses into — so 128 slots, with a byte
  * budget doing the real limiting since a slot costs 16 KB at that zoom and 1 MB
  * at the highest.
+ *
+ * That 765-pixel surface is the desktop's fixed frame. A phone held upright at
+ * its full pixel size shows about a thousand regions at the lowest zoom, and a
+ * zoom step holds a second bake of each as the stand-in while the new one
+ * comes in. At 512 slots -- the same as the visit list -- the pool filled with
+ * regions on screen, and every bake evicted one the frame was drawing: the far
+ * zoom flickered. So the pool is larger than the visit list
+ * (RS_WORLDMAP_VISITS_MAX), and neither eviction below takes a region drawn
+ * this frame.
  */
-#define WORLDMAP_REGION_SLOTS 512
+#define WORLDMAP_REGION_SLOTS 2560
 /* The reference caps its rendered-region cache at 48 MB; same here. At the
  * lowest zoom a region is 16 KB, so the whole world fits; at the highest a
  * region is 1 MB and about 48 stay resident, which still covers a screen. */
@@ -111,6 +120,9 @@ struct RS_WorldMapRender
     struct RS_WorldMapRegionSlot slots[WORLDMAP_REGION_SLOTS];
     struct RS_WorldMapPending pending[WORLDMAP_REGION_SLOTS];
     unsigned long clock;
+    /** `clock` when the frame began: a slot stamped after it was drawn this
+     *  frame, and is never evicted for a bake in the same frame. */
+    unsigned long frame_clock;
     size_t baked_bytes;
     int bakes_this_frame;
     int loads_this_frame;
@@ -155,6 +167,7 @@ RS_WorldMapRender_BeginFrame(struct RS_WorldMapRender* render)
 {
     assert(render);
     render->frame++;
+    render->frame_clock = render->clock;
     render->bakes_this_frame = 0;
     render->loads_this_frame = 0;
     /* TORIRS_WORLDMAP_STATS=1: running totals of why regions did not draw.
@@ -872,6 +885,12 @@ worldmap_slot_bytes(struct RS_WorldMapRegionSlot const* slot)
  * full. Evicting on a frame that still needs the victim is what makes regions
  * flicker, so the pool is sized to hold a whole screen and the byte budget below
  * is what actually reclaims, dropping the oldest until the total fits.
+ *
+ * Neither eviction takes a slot drawn this frame (stamped after `frame_clock`).
+ * When every slot is on screen there is nothing to take, and the claim answers
+ * -1: the bake waits, and the region keeps drawing what it had (its stand-in
+ * at another zoom, or nothing) rather than knocking a neighbour off the screen
+ * for the next frame to bake back.
  */
 static int
 worldmap_slot_claim(
@@ -879,7 +898,7 @@ worldmap_slot_claim(
     struct ToriDraw_Scene* scene,
     size_t incoming_bytes)
 {
-    int oldest = 0;
+    int oldest = -1;
     int claimed = -1;
 
     for( int i = 0; i < WORLDMAP_REGION_SLOTS; i++ )
@@ -889,26 +908,31 @@ worldmap_slot_claim(
             claimed = i;
             break;
         }
-        if( render->slots[i].stamp < render->slots[oldest].stamp )
+        if( render->slots[i].stamp > render->frame_clock )
+            continue;
+        if( oldest < 0 || render->slots[i].stamp < render->slots[oldest].stamp )
             oldest = i;
     }
 
     if( claimed < 0 )
     {
+        if( oldest < 0 )
+            return -1;
         claimed = oldest;
         render->baked_bytes -= worldmap_slot_bytes(&render->slots[claimed]);
         render->slots[claimed].key = -1;
     }
 
-    /* Budget eviction: never touch a slot drawn this frame (the caller stamps
-     * every visible region before any bake), so this can only reclaim regions
-     * that have scrolled away. */
+    /* Budget eviction: only regions that have scrolled away. Over budget with
+     * nothing off screen to drop, the bake goes ahead over the limit; the next
+     * frame that leaves something behind pays it back. */
     while( render->baked_bytes + incoming_bytes > WORLDMAP_REGION_BUDGET_BYTES )
     {
         int victim = -1;
         for( int i = 0; i < WORLDMAP_REGION_SLOTS; i++ )
         {
-            if( i == claimed || render->slots[i].key < 0 )
+            if( i == claimed || render->slots[i].key < 0 ||
+                render->slots[i].stamp > render->frame_clock )
                 continue;
             if( victim < 0 || render->slots[i].stamp < render->slots[victim].stamp )
                 victim = i;
@@ -1238,15 +1262,22 @@ RS_WorldMapRender_RegionSprite(
     {
         complete = true; /* the resident-slot path above only falls through when ready */
     }
+    size = WORLDMAP_TILES * pixels_per_tile;
+    if( slot < 0 )
+    {
+        slot = worldmap_slot_claim(render, scene, (size_t)size * size * sizeof(uint32_t));
+        /* Every slot is on screen this frame: wait, drawing the stand-in. */
+        if( slot < 0 )
+        {
+            render->stat_budget++;
+            return -1;
+        }
+    }
+    else
+        render->baked_bytes -= worldmap_slot_bytes(&render->slots[slot]);
     render->bakes_this_frame++;
     worldmap_pending_clear(render, key);
     render->stat_bakes++;
-
-    size = WORLDMAP_TILES * pixels_per_tile;
-    if( slot < 0 )
-        slot = worldmap_slot_claim(render, scene, (size_t)size * size * sizeof(uint32_t));
-    else
-        render->baked_bytes -= worldmap_slot_bytes(&render->slots[slot]);
     render->slots[slot].icon_count = 0;
 
     pixels = TORIDRAW_CALLOC((size_t)size * size, sizeof(*pixels)); /* Owned by the sprite */

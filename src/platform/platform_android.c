@@ -1055,6 +1055,16 @@ PlatformWindow_PluginChromeShow(struct PlatformWindow* p, int style)
     PlatformAndroidJni_ShowPluginTab();
 }
 
+/* The activity's PluginTabView is also at TOP|END (ClientActivity.java), over
+ * the world map's close button, and is not moved yet; only the web page's tab
+ * steps aside. */
+void
+PlatformWindow_PluginCornerYield(struct PlatformWindow* p, int yield)
+{
+    assert(p);
+    assert(yield == 0 || yield == 1);
+}
+
 /* The agent's `shot` of the presented frame. The presenter writes straight
  * into the ANativeWindow's buffer (or EGL's backbuffer) and keeps no copy to
  * write out, so this window says it cannot, as platform_window.h allows. */

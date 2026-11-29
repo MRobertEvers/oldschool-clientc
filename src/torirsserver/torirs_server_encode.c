@@ -5946,6 +5946,22 @@ player_extended_v5(struct ToriRSServer* srv, struct ToriRSServerPlayer* viewer,
                     ext.has_temp_move_speed = 1;
                     ext.temp_move_speed = 1;
                 }
+                else if( subject->tele_glide && movement == RSPROT_GPI_WALK )
+                {
+                    /* One tile of `p_teleport` -- a crop picked by stepping onto
+                     * it (~pickup_loc_floor) -- is a walk too. Jagex sends it on
+                     * the WALK opcode with temp=walk while the player runs
+                     * (RSProx 4503 [5852]: a potato, human_pickupfloor,
+                     * move_speed=run, temp_move_speed=walk). A glide has no
+                     * move_count, so the branch below never sees it, and
+                     * without the temp the client covered the tile at the run
+                     * orb's speed in the run animation. */
+                    if( perm != 1 )
+                    {
+                        ext.has_temp_move_speed = 1;
+                        ext.temp_move_speed = 1;
+                    }
+                }
                 else if( movement == RSPROT_GPI_TELEPORT )
                 {
                     ext.has_temp_move_speed = 1;

@@ -698,6 +698,19 @@ App_PluginLayoutTick(struct App* app)
             DeviceCaps_TouchUi(&app->device_caps) ? TORIRS_PLUGIN_CHROME_EDGE_TAB : TORIRS_PLUGIN_CHROME_SIDEBAR);
         app->plugin_win->chrome_requested = 1;
     }
+    /* The edge tab sits in the canvas's top-right corner, which is where the
+     * full-screen world map draws its close button: on a phone the tab took
+     * the tap. While the map is up the platform moves the tab aside; the
+     * map's own button closes it and the tab comes back. Stated on change. */
+    if( app->plugin_win->chrome_requested && app->platform_bus && DeviceCaps_TouchUi(&app->device_caps) )
+    {
+        uint8_t const yield = app_worldmap_surface_live(app) ? 1 : 0;
+        if( yield != app->plugin_win->corner_yield )
+        {
+            (void)CmdBus_PushCornerYield(app->platform_bus, yield);
+            app->plugin_win->corner_yield = yield;
+        }
+    }
     /*
      * Name the cache gameframe's regions before plugins query them. The emit
      * fence's rebind reads these stamps, and the tree keeps the binder so the

@@ -555,6 +555,16 @@ PlatformWindow_OpenUrl(struct PlatformWindow* platform, char const* url);
 void
 PlatformWindow_PluginChromeShow(struct PlatformWindow* platform, int style);
 
+/**
+ * Whether the game wants the corner the EDGE_TAB sits in (`yield` 1) or gives
+ * it back (0), through TORIRS_CMD_PLATFORM_CORNER_YIELD. The full-screen world
+ * map's close button is in that corner. The web page hides its tab while the
+ * game holds the corner; a platform whose tab is elsewhere, or that has none,
+ * does nothing.
+ */
+void
+PlatformWindow_PluginCornerYield(struct PlatformWindow* platform, int yield);
+
 #if defined(TORIRS_PLATFORM_WEB)
 /**
  * What the page decided this device is (index.html, torirsMobileDevice): 0 a

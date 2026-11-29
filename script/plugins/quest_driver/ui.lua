@@ -126,10 +126,16 @@ function QD.ui.read_book(max_spreads)
 end
 
 -- The make-menu, interface 270 `skillmulti`: await it and press one product
--- cell ("a" is the first). A scriptrun press answers with quantity 1, so this
--- starts a batch of one.
+-- cell ("a" is the first). On scriptrun the press answers with `quantity`
+-- (default 1, a batch of one) -- the resume the cell's hidden child `quantity`
+-- would send once the bar showed it. The server opens the bar on the
+-- remembered quantity (skill_multi.rs2 ~skill_multi_default), the whole stack
+-- for a fresh player as on Jagex, so a press that took the bar's default
+-- would make a different batch depending on what an earlier row picked. The
+-- live client presses the cell at whatever its bar shows.
 --     t.exec("cut.menu", t.ui.make, "a")
-function QD.ui.make(letter)
+--     t.exec("cut.menu", t.ui.make, "a", 5)
+function QD.ui.make(letter, quantity)
     local open_result, open_detail = QD.ui.await_open("skillmulti", 10)
     if open_result ~= "ok" then
         return open_result, "ui.make: " .. tostring(open_detail)
@@ -137,6 +143,14 @@ function QD.ui.make(letter)
     local cell_result, cell = QD.ui.widget("skillmulti:" .. letter)
     if cell_result ~= "ok" then
         return cell_result, "ui.make: skillmulti:" .. letter .. " " .. tostring(cell)
+    end
+    if api_drive.scriptrun == true then
+        local q = quantity or 1
+        local resume_result, resume_detail = api_drive.resume(cell, q)
+        if resume_result ~= "ok" then
+            return resume_result, "ui.make: skillmulti:" .. letter .. " x" .. q .. " -> " .. tostring(resume_detail)
+        end
+        return "ok", "skillmulti:" .. letter .. " x" .. q .. " pressed"
     end
     local press_result = QD.ui.invoke(cell, 1)
     if press_result ~= "ok" then

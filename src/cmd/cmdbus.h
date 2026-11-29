@@ -146,6 +146,12 @@ enum ToriRS_CmdType
      * sidebar of plugin buttons beside the game) or a touch device (a small
      * edge tab that reveals the plugin buttons). */
     TORIRS_CMD_PLATFORM_PLUGIN_CHROME = 96, /* struct ToriRS_CmdPluginChrome */
+    /* Whether the game wants the screen corner the edge tab sits in. The
+     * world map's close button is in the canvas's top-right corner, under a
+     * touch device's plugin tab; while the map is up the platform moves its
+     * tab out of the way (web: index.html `torirs-corner-yield`). Sent on
+     * change only. */
+    TORIRS_CMD_PLATFORM_CORNER_YIELD = 97, /* struct ToriRS_CmdCornerYield */
 
     /* -> ToriRS_Input, continued: the gesture frames (16..31 is full).
      *
@@ -295,6 +301,11 @@ struct ToriRS_CmdGestureTwist
 struct ToriRS_CmdPluginChrome
 {
     uint8_t style; /* enum ToriRS_PluginChromeStyle */
+};
+
+struct ToriRS_CmdCornerYield
+{
+    uint8_t yield; /* 1: the game wants the corner; 0: the tab may have it */
 };
 
 struct ToriRS_CmdNetStatus
@@ -599,6 +610,12 @@ int
 CmdBus_PushPluginChrome(
     struct ToriRS_CmdBus* bus,
     int style);
+
+/* Outbound: the game wants (1) or gives back (0) the plugin tab's corner. */
+int
+CmdBus_PushCornerYield(
+    struct ToriRS_CmdBus* bus,
+    int yield);
 
 /* ---- host commands ------------------------------------------------------ */
 

@@ -940,6 +940,14 @@
     /* The client's request for its plugin chrome, at boot
      * (PlatformWindow_PluginChromeShow, TORIRS_CMD_PLATFORM_PLUGIN_CHROME). */
     global.torirsPluginChromeShow = style => host.show(style);
+    /* The game wants the tab's corner (the full-screen world map's close
+     * button is there) or gives it back: PlatformWindow_PluginCornerYield,
+     * TORIRS_CMD_PLATFORM_CORNER_YIELD. index.html hides a SHUT tab while the
+     * class is on; an open drawer keeps its tab, which is how it closes. */
+    global.torirsPluginCornerYield = on => {
+      const html = host.document && host.document.documentElement;
+      if (html && html.classList) html.classList.toggle('torirs-corner-yield', !!on);
+    };
     global.torirsChromeOpen = () => host.open();
     global.torirsChromeEnd = () => { host.end(); };
     global.torirsChromeClose = () => { host.end(); };

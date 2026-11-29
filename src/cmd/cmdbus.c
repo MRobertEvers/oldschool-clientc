@@ -443,6 +443,18 @@ CmdBus_PushPluginChrome(
     return CmdBus_Push(bus, TORIRS_CMD_PLATFORM_PLUGIN_CHROME, &payload, sizeof(payload));
 }
 
+int
+CmdBus_PushCornerYield(
+    struct ToriRS_CmdBus* bus,
+    int yield)
+{
+    struct ToriRS_CmdCornerYield payload;
+
+    assert(yield == 0 || yield == 1);
+    payload.yield = (uint8_t)yield;
+    return CmdBus_Push(bus, TORIRS_CMD_PLATFORM_CORNER_YIELD, &payload, sizeof(payload));
+}
+
 /* ---- host commands ------------------------------------------------------ */
 
 int

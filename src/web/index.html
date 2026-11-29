@@ -182,6 +182,9 @@
   #plugin-chrome-tab:focus-visible,
   #plugin-chrome-tab[aria-expanded="true"] { opacity: 1; }
   #plugin-chrome-tab[hidden] { display: none; }
+  /* The game holds the corner (the world map's close button,
+     torirsPluginCornerYield): a shut tab steps aside until it is given back. */
+  html.torirs-corner-yield #plugin-chrome-tab[aria-expanded="false"] { display: none; }
   main.torirs-chrome-exclusive #game-region { display: none; }
   main.torirs-chrome-exclusive #plugin-chrome-mount {
     flex: 1 1 100%;

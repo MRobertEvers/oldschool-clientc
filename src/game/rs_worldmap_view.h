@@ -49,13 +49,15 @@ enum
      */
     RS_WORLDMAP_REGION_TILES_X = 64,
     RS_WORLDMAP_REGION_TILES_Z = 64,
-    /** Room for one frame's regions. The lowest zoom over the whole map
-     *  surface stays well inside this. */
-    RS_WORLDMAP_VISITS_MAX = 512,
+    /** Room for one frame's regions. The lowest zoom (25%, a pixel a tile)
+     *  on a phone held upright at its full pixel size -- 1290 x 2670 -- is
+     *  21 x 42 regions plus the ring a pan crosses into, about a thousand; a
+     *  high-DPI desktop window is more. At 512 the list filled, and the slot
+     *  pool behind it (rs_worldmap_render.c) with it. */
+    RS_WORLDMAP_VISITS_MAX = 2048,
     /** Room for one frame's blits: the visible regions, then every map
-     *  element icon over them. A full-screen surface at the densest zoom is
-     *  about thirty regions and a few hundred icons. */
-    RS_WORLDMAP_TILES_MAX = 512,
+     *  element icon over them. */
+    RS_WORLDMAP_TILES_MAX = 3072,
 };
 
 /** One region to draw this frame, with how far from the view centre it is. */

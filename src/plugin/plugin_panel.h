@@ -200,6 +200,10 @@ struct PluginPanel
     /** The platform's plugin chrome has been asked for, once, at host start.
      *  @see TORIRS_CMD_PLATFORM_PLUGIN_CHROME. */
     uint8_t chrome_requested;
+    /** The corner last stated to the platform: 1 while the game wants the
+     *  edge tab's corner (the world map is up). @see
+     *  TORIRS_CMD_PLATFORM_CORNER_YIELD. */
+    uint8_t corner_yield;
 };
 
 /** A zeroed panel from the PLUGINS group, with `panel` -1. Never NULL. */

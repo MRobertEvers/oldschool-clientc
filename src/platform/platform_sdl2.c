@@ -111,6 +111,10 @@ struct PlatformWindow
     bool web_client_scaling_told;
     /** The safe area last pushed (TORIRS_CMD_SAFE_AREA). @see web_push_safe_area. */
     struct ToriRS_CmdSafeArea web_safe_area;
+    /** Fingers that came down in the bottom safe-area band: the phone's own
+     *  home-indicator swipe, never the game's. @see sdl_web_system_edge_finger. */
+    SDL_FingerID web_edge_fingers[8];
+    int web_edge_finger_count;
 #endif
 
     /*
@@ -3205,6 +3209,75 @@ PlatformWindow_PluginChromeShow(struct PlatformWindow* platform, int style)
 
 #if defined(TORIRS_PLATFORM_WEB)
 /*
+ * The phone's swipe up from the bottom edge (iOS's home indicator, Android's
+ * gesture bar) is the system's. A browser still hands the page the start of it
+ * -- touchstart, a few moves -- and then a touchcancel, which SDL's emscripten
+ * backend reports as an ordinary SDL_FINGERUP. The client saw a press, a drag
+ * up the screen and a release: a camera turn, or a tap on whatever was under
+ * the release, as the player swiped the app away.
+ *
+ * The band is the bottom safe-area inset the page measured
+ * (env(safe-area-inset-bottom), web_push_safe_area): the mobile toplevel lays
+ * its interface out of it (SAFEAREA_GET), so no game control lives there, and
+ * it is 0 -- nothing ignored -- unless the canvas is drawn under the
+ * indicator. A finger that comes DOWN in it is the system's for its whole
+ * life: its moves and its release are dropped too, so the touch policy never
+ * sees half a touch. Returns 1 when `f` is such a finger's event.
+ */
+static int
+sdl_web_system_edge_finger(
+    struct PlatformWindow* platform,
+    SDL_TouchFingerEvent const* f)
+{
+    int const band = platform->web_safe_area.bottom;
+    int const height = platform->web_safe_area.height;
+    int i;
+
+    for( i = 0; i < platform->web_edge_finger_count; i++ )
+        if( platform->web_edge_fingers[i] == f->fingerId )
+            break;
+    if( i < platform->web_edge_finger_count )
+    {
+        if( f->type == SDL_FINGERUP )
+            platform->web_edge_fingers[i] =
+                platform->web_edge_fingers[--platform->web_edge_finger_count];
+        return 1;
+    }
+    if( f->type != SDL_FINGERDOWN || band <= 0 || height <= 0 )
+        return 0;
+    if( f->y * (float)height < (float)(height - band) )
+        return 0;
+    /* Full (eight fingers at the edge at once): the game takes this one
+     * whole rather than its release alone. */
+    if( platform->web_edge_finger_count ==
+        (int)(sizeof(platform->web_edge_fingers) / sizeof(platform->web_edge_fingers[0])) )
+        return 0;
+    platform->web_edge_fingers[platform->web_edge_finger_count++] = f->fingerId;
+    return 1;
+}
+
+EM_JS(void, web_plugin_corner_yield, (int yield), {
+    if (typeof globalThis.torirsPluginCornerYield === 'function')
+        globalThis.torirsPluginCornerYield(yield !== 0);
+});
+#endif
+
+void
+PlatformWindow_PluginCornerYield(struct PlatformWindow* platform, int yield)
+{
+    assert(platform);
+    assert(yield == 0 || yield == 1);
+#if defined(TORIRS_PLATFORM_WEB)
+    (void)platform;
+    web_plugin_corner_yield(yield);
+#else
+    /* The desktop's rail and browser sidebar sit beside the game, not on it. */
+    (void)platform;
+#endif
+}
+
+#if defined(TORIRS_PLATFORM_WEB)
+/*
  * The soft keyboard of a phone's browser, which SDL's emscripten backend does
  * not have: SDL_StartTextInput there raises nothing. The page owns it
  * (index.html, torirsSoftKeyboard): a hidden text field it focuses, which is
@@ -4888,6 +4961,10 @@ PlatformWindow_PollCommands(
         case SDL_FINGERMOTION:
         case SDL_FINGERUP:
         {
+#if defined(TORIRS_PLATFORM_WEB)
+            if( sdl_web_system_edge_finger(platform, &event.tfinger) )
+                break;
+#endif
             /*
              * SDL reports a finger NORMALISED to the window -- 0..1 on each
              * axis -- because a touch device need not share the window's

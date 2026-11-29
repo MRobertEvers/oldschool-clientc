@@ -7150,6 +7150,15 @@ frame_loop_step(void)
                         request.style == TORIRS_PLUGIN_CHROME_EDGE_TAB ? "edge tab" : "sidebar");
                     PlatformWindow_PluginChromeShow(platform, request.style);
                 }
+                else if( header.type == TORIRS_CMD_PLATFORM_CORNER_YIELD )
+                {
+                    struct ToriRS_CmdCornerYield request;
+                    assert(header.length == sizeof(request));
+                    memcpy(&request, payload, sizeof(request));
+                    TORIRS_LOG("plugin chrome: the game %s the tab's corner\n",
+                        request.yield ? "takes" : "gives back");
+                    PlatformWindow_PluginCornerYield(platform, request.yield);
+                }
             }
         }
         /* The device lock's report and chat line (app/app_device_lock.h),

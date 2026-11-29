@@ -2145,6 +2145,14 @@ PlatformWindow_PluginChromeShow(struct PlatformWindow* p, int style)
         fprintf(stderr, "plugin chrome: the embedded browser did not start\n");
 }
 
+/* The browser sidebar sits beside the game, not over its corner. */
+void
+PlatformWindow_PluginCornerYield(struct PlatformWindow* p, int yield)
+{
+    assert(p);
+    assert(yield == 0 || yield == 1);
+}
+
 bool
 PlatformWindow_PluginBrowserReady(struct PlatformWindow const* p)
 {

@@ -149,9 +149,11 @@ return {
             t.exec("useWaterOnMudPatch" .. i .. ".bucket-back", t.inv.await, "bucket_empty", 1, 10)
         end
 
-        -- digHole
-        local patch = t.player.by_symbol("loc", "plaguemudpatch1")
-        t.exec("digHole", t.player.use_on, "spade", patch)
+        -- digHole: the spade's Dig, standing on the patch (RSProx index 4360 [673], [690]: the recorder
+        -- stood on (2566,3332) and used Dig both times). The spade used ON the patch also digs, but it is
+        -- not what a player does, and testing only that left Dig answering "Nothing interesting happens."
+        t.exec("digHole.onPatch", t.player.goto_tile, 2566, 3332, 0)
+        t.exec("digHole", t.player.inv_op, "spade", 1)
         -- RSProx index 4360 [690..694]: the box with nothing to click under the black, the fall three
         -- ticks on, then the same box to click
         t.ticks(5)
@@ -185,6 +187,8 @@ return {
         -- useRopeOnGrill
         local grill = t.player.by_symbol("loc", "plague_grill")
         t.exec("useRopeOnGrill", t.player.use_on, "rope", grill)
+        -- RSProx index 4360 [723] the rope leaves the pack, [724] the box: one tick after the use returns
+        t.ticks(1)
         t.exec("useRopeOnGrill-dialog", t.chat.play, { "*" })
         t.ticks(1)
         t.expect("quest.stage.tied_rope", t.quest.expect_stage("tied_rope"))
