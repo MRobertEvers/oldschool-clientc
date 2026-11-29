@@ -8,6 +8,7 @@
  */
 
 #include "app/app_internal.h"
+#include "game/task_entity_assets.h"
 #include "torirs_env.h"
 
 /* Private to this unit, declared up front so definition order is free. */
@@ -829,6 +830,69 @@ app_held_debug(
         PlayerModel_AppearanceResident(app->provider, slots, player->gender));
 }
 
+/*
+ * A wanted body the reconcile cannot build: fetch what it lacks.
+ *
+ * The fetches that bring a body's parts are asked for when something NAMES
+ * them -- the appearance block (PlayerBodyLand), the seq that swaps an obj
+ * into the hands (PlayerHeldLand) -- and land long before the body is built
+ * again. In between, the parts can LEAVE the provider: the model cache keeps
+ * only the most recently used at each world build
+ * (CacheProvider_TrimDerivedCaches), and a body merged into one model never
+ * touches its source models again; a live content reload drops every obj
+ * record (CacheProvider_InvalidateArchive). Nothing named them since, so
+ * nothing asked again, and the body could never be rebuilt: a phone session
+ * hours long swung its pickaxe and its axe with an empty hand (2026-11-29) --
+ * the seq's held obj fetched and resident, the appearance under it not, so
+ * the last whole body, empty-handed, stayed on.
+ *
+ * So the reconcile, which is where "this body cannot be built" is known, asks
+ * for the appearance and the wanted body itself. Through
+ * EntityAssets_WantPlayerBody: nothing when resident, nothing when the same
+ * fetch is in flight, and every part one assets-table entry shared with any
+ * other fetch. Asked once per distinct (wanted body, appearance, gender,
+ * drop revision): a fetch that lands and leaves a part missing (a record the
+ * cache does not hold) is not asked again every frame, and a part evicted
+ * after it landed moves the revision and is.
+ */
+static void
+app_player_body_ask(
+    struct App* app,
+    struct WorldEntity_Player* player,
+    int const slots[12])
+{
+    uint64_t const drops = CacheProvider_AssetDropRevision(app->provider);
+
+    assert(app);
+    assert(player);
+    assert(slots);
+    if( player->body_ask.asked && player->body_ask.drop_revision == drops &&
+        player->body_ask.gender == player->gender &&
+        memcmp(player->body_ask.slots, slots, sizeof(player->body_ask.slots)) == 0 &&
+        memcmp(player->body_ask.appearance,
+               player->appearance.slots,
+               sizeof(player->body_ask.appearance)) == 0 )
+        return;
+    player->body_ask.asked = 1;
+    player->body_ask.drop_revision = drops;
+    player->body_ask.gender = player->gender;
+    memcpy(player->body_ask.slots, slots, sizeof(player->body_ask.slots));
+    memcpy(player->body_ask.appearance, player->appearance.slots, sizeof(player->body_ask.appearance));
+
+    (void)EntityAssets_WantPlayerBody(app, player->appearance.slots, player->gender, NULL, 0);
+    if( memcmp(slots, player->appearance.slots, sizeof(player->appearance.slots)) != 0 )
+        (void)EntityAssets_WantPlayerBody(app, slots, player->gender, NULL, 0);
+    if( app_held_debug_enabled() )
+        fprintf(
+            stderr,
+            "held: asked cycle=%d element=%d r=%d l=%d drop_revision=%llu\n",
+            (int)app->world->cycle,
+            player->element_id,
+            slots[3],
+            slots[5],
+            (unsigned long long)drops);
+}
+
 void
 app_world_reconcile_player_body(
     struct App* app,
@@ -876,11 +940,17 @@ app_world_reconcile_player_body(
 
     /* Not yet while any part is still loading (PlayerBodyLand /
      * PlayerHeldLand are fetching it): the element keeps the last whole body,
-     * and the next frame asks again. The appearance itself must be whole too
+     * and the next frame looks again. The appearance itself must be whole too
      * when a held item stands in for part of it -- the team below reads its
-     * configs, and the override ends back on it. */
-    if( !PlayerModel_AppearanceResident(app->provider, player->appearance.slots, player->gender) )
+     * configs, and the override ends back on it. A part that is not resident
+     * and that no fetch is bringing is asked for here: see
+     * app_player_body_ask. */
+    if( !PlayerModel_AppearanceResident(app->provider, player->appearance.slots, player->gender) ||
+        !PlayerModel_AppearanceResident(app->provider, slots, player->gender) )
+    {
+        app_player_body_ask(app, player, slots);
         return;
+    }
     model = PlayerModel_BuildFromAppearance(
         app->provider, slots, player->appearance.colors, player->gender);
     if( !model )
