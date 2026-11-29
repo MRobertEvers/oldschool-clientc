@@ -778,6 +778,57 @@ app_world_reconcile_player_transmog(
     RedrawRequest_Raise(&app->redraw_request);
 }
 
+/*
+ * TORIRS_HELD_DEBUG: one line each time a player's wanted body changes from
+ * the one it wears -- the primary seq, its delay, the two hand slots wanted
+ * and worn -- and whether the parts are resident. Printed once per distinct
+ * (player, wanted hands, worn hands), not every frame the body waits.
+ */
+static int
+app_held_debug_enabled(void)
+{
+    static int enabled = -1;
+
+    if( enabled < 0 )
+        enabled = getenv("TORIRS_HELD_DEBUG") != NULL;
+    return enabled;
+}
+
+static void
+app_held_debug(
+    struct App* app,
+    struct WorldEntity_Player const* player,
+    int const slots[12])
+{
+    static int last[5] = { -1, -1, -1, -1, -1 };
+    int key[5];
+
+    if( !app_held_debug_enabled() )
+        return;
+    key[0] = player->element_id;
+    key[1] = slots[3];
+    key[2] = slots[5];
+    key[3] = player->body.slots[3];
+    key[4] = player->body.slots[5];
+    if( memcmp(key, last, sizeof(key)) == 0 )
+        return;
+    memcpy(last, key, sizeof(key));
+    fprintf(
+        stderr,
+        "held: cycle=%d element=%d seq=%d delay=%d want r=%d l=%d worn r=%d l=%d "
+        "appearance_resident=%d wanted_resident=%d\n",
+        (int)app->world->cycle,
+        player->element_id,
+        player->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)player->animation.primary.anim_id,
+        (int)player->animation.primary.delay,
+        slots[3],
+        slots[5],
+        player->body.slots[3],
+        player->body.slots[5],
+        PlayerModel_AppearanceResident(app->provider, player->appearance.slots, player->gender),
+        PlayerModel_AppearanceResident(app->provider, slots, player->gender));
+}
+
 void
 app_world_reconcile_player_body(
     struct App* app,
@@ -821,6 +872,7 @@ app_world_reconcile_player_body(
             0 &&
         player->gender == player->body.gender )
         return;
+    app_held_debug(app, player, slots);
 
     /* Not yet while any part is still loading (PlayerBodyLand /
      * PlayerHeldLand are fetching it): the element keeps the last whole body,
@@ -848,6 +900,19 @@ app_world_reconcile_player_body(
     hnd.u.model.model = model;
     ToriDraw_SceneElementSetModel(app->scene, player->element_id, hnd);
     app_element_pose_after_model_swap(app, player->element_id);
+    if( app_held_debug_enabled() )
+    {
+        struct ToriDraw_SceneElement* el = ToriDraw_SceneElementGet(app->scene, player->element_id);
+        fprintf(
+            stderr,
+            "held: mounted cycle=%d element=%d r=%d l=%d bound_anim=%p anim_frame=%d\n",
+            (int)app->world->cycle,
+            player->element_id,
+            slots[3],
+            slots[5],
+            (void*)el->animation,
+            (int)el->anim_frame);
+    }
 
     memcpy(player->body.slots, slots, sizeof(slots));
     memcpy(player->body.colors, player->appearance.colors, sizeof(player->body.colors));
