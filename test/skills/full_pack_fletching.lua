@@ -36,7 +36,11 @@ return {
         t.cheat("::give bow_string 1")
         t.cheat("::give unstrung_shortbow 27")
         t.cheat("::maxstats")
-        t.ticks(2)
+        -- a level-up box per skill; a batch (a weak queue) waits while one is open
+        for _ = 1, 40 do
+            t.chat.close()
+            t.ticks(1)
+        end
         t.player.use_item_on_item("bow_string", "unstrung_shortbow")
         t.exec("bow.menu", t.ui.make, "a", 1)
         t.ticks(4)

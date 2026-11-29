@@ -10,8 +10,6 @@
 #include "app/app_internal.h"
 
 /* Private to this unit, declared up front so definition order is free. */
-static void
-app_ground_items_mark_every_tile(struct App* app);
 static bool
 app_ground_items_settings_moved(struct App* app);
 
@@ -344,34 +342,110 @@ app_ground_items_mark(
     RS_GroundItemsDirty_Mark(&app->ground_items_dirty, coord);
 }
 
-/* Every tile in the scene that currently holds a pile, appended to the dirty
- * list. The overflow path, and the one a rebuild shift takes. */
+/* Run the overlay script for one tile: it rebuilds the tile's label from the
+ * pile there, or deletes the label when there is none. */
 static void
-app_ground_items_mark_every_tile(struct App* app)
+app_ground_items_run_tile(struct App* app, int coord)
 {
+    assert(app);
+    /* fprintf rather than TORIRS_LOG: the interesting runs are the optimized
+     * ones, which -DNDEBUG strips every TORIRS_LOG out of -- and "the overlay
+     * never appeared" reads identically whether the script ran or the tile was
+     * never queued. Same choice as TORIRS_WEV_DEBUG. */
+    if( getenv("TORIRS_GROUND_ITEMS_DEBUG") )
+    {
+        struct RS_CS2GroundObj entry;
+        /* `enabled` is the overlay script's OWN first gate: it reads
+         * ground_items_enabled and, when that is not 1, jumps clean over the
+         * whole per-row loop -- so it still creates the coordinate layer and
+         * puts nothing in it. Without this number "the overlay ran and built
+         * no captions" and "the overlay is switched off" are the same line,
+         * and one of them is a bug. -1 when the varbit table has not landed. */
+        int const enabled_varbit = app->host.varbit_ground_items_enabled;
+        int enabled = -1;
+        if( app->host.varps && enabled_varbit > 0 &&
+            VarPManager_VarbitBaseVar(app->host.varps, enabled_varbit) >= 0 )
+            enabled = VarPManager_GetVarbit(app->host.varps, enabled_varbit);
+        fprintf(
+            stderr,
+            "ground_items: tile %d,%d level %d -> %d obj(s), script %d, enabled=%d\n",
+            (coord >> 14) & 0x3fff,
+            coord & 0x3fff,
+            (coord >> 28) & 3,
+            app_cs2_objs_on_coord(app, coord, -1, &entry),
+            app->host.script_ground_items_overlay,
+            enabled);
+    }
+    app_cs2_set_active_tile(app, coord);
+    RS_CS2_RunScript(
+        &app->host, &app->frame_runner, app->host.script_ground_items_overlay, NULL, 0, 0, NULL, 0);
+}
+
+/*
+ * The whole-scene pass: the overflow path, a rebuild shift, a settings change.
+ *
+ * Every tile that holds a pile, AND every tile that still has a label. The
+ * label is anchored to an absolute coord and only the overlay script deletes
+ * it, run against a tile with no pile left. A pile deleted without its tile
+ * being revisited -- the shift drops every stack that falls off the new scene
+ * and asks for this pass instead; an overflowing tick drops its list and asks
+ * for it too -- has no pile left to be found, so walking only the piles left
+ * its label up for good, drawn over bare ground (live 2026-11-29: "Sheep bones
+ * (4)" over an empty pen after the phone's reconnects). Slot 0 is the
+ * ground-items script's own (torirs_ground_items_overlay:
+ * entityoverlay_get_coord(tile, 0)); the cannon, clue and timer overlays take
+ * slots 1..7.
+ *
+ * Run here, not through the dirty list: the list holds RS_GROUND_ITEMS_DIRTY_MAX
+ * tiles, and this used to stop when it was full -- "come back next tick for
+ * the rest", with nothing to bring it back, since the refresh-all had been
+ * taken. A scene with more piles than that left the rest unrevisited.
+ */
+static void
+app_ground_items_refresh_scene(struct App* app)
+{
+    struct World* world;
     struct World_EntityPool* pool;
 
     assert(app);
     assert(app->world);
-    pool = &app->world->entities.obj_stack;
+    world = app->world;
+    pool = &world->entities.obj_stack;
     for( int oi = World_EntityPoolHead(pool); oi != WORLD_ENTITY_NIL;
          oi = World_EntityPoolNext(pool, oi) )
     {
         struct WorldEntity_ObjStack* stack = World_EntityPoolGet(pool, oi);
+        /* A stack still without its model is marked when the model lands. */
         if( !stack || stack->element_id < 0 )
             continue;
-        /* Straight into the list rather than through the mark above, which
-         * would see refresh_all set and decline every one of them. */
-        int const coord = RS_CLIENTOP_COORD(
-            stack->grid_position.level & 3,
-            app->world->_base_tile_x + stack->grid_position.x,
-            app->world->_base_tile_z + stack->grid_position.z);
-        /* The list is a scratchpad here, not a budget: drain what fits and
-         * come back next tick for the rest. A scene cannot gain piles faster
-         * than the list holds without the burst that put them there having
-         * already asked for the whole scene again. */
-        if( !RS_GroundItemsDirty_Append(&app->ground_items_dirty, coord) )
-            break;
+        /* Once a tile: only for the tile's first stack. */
+        if( World_ObjStackFind(
+                world, stack->grid_position.x, stack->grid_position.z,
+                stack->grid_position.level, -1) != oi )
+            continue;
+        app_ground_items_run_tile(
+            app,
+            RS_CLIENTOP_COORD(
+                stack->grid_position.level & 3,
+                world->_base_tile_x + stack->grid_position.x,
+                world->_base_tile_z + stack->grid_position.z));
+    }
+    for( int i = 0; i < RS_OVERLAY_MAX; i++ )
+    {
+        struct RS_Overlay const* overlay = RS_OverlayGet(&app->host.overlay, i);
+        int tile_x;
+        int tile_z;
+        int level;
+        struct RS_CS2GroundObj entry;
+
+        if( !overlay || overlay->anchor != RS_OVERLAY_ANCHOR_STATIC ||
+            overlay->static_type != RS_OVERLAY_TYPE_COORD || overlay->slot != 0 )
+            continue;
+        /* A tile with a pile was run above. */
+        if( World_CoordToSceneTile(world, overlay->coord, &tile_x, &tile_z, &level) &&
+            app_cs2_objs_on_coord(app, overlay->coord, -1, &entry) > 0 )
+            continue;
+        app_ground_items_run_tile(app, overlay->coord);
     }
 }
 
@@ -451,46 +525,16 @@ app_ground_items_tick(struct App* app)
             RS_GroundItemsDirty_MarkAll(&app->ground_items_dirty);
     }
     if( RS_GroundItemsDirty_TakeRefreshAll(&app->ground_items_dirty) )
-        app_ground_items_mark_every_tile(app);
+    {
+        app_cs2_set_active_player(app, app->world->local_pid);
+        app_ground_items_refresh_scene(app);
+        RS_GroundItemsDirty_Clear(&app->ground_items_dirty);
+        return;
+    }
     if( app->ground_items_dirty.count <= 0 )
         return;
     app_cs2_set_active_player(app, app->world->local_pid);
     for( int i = 0; i < app->ground_items_dirty.count; i++ )
-    {
-        int const coord = app->ground_items_dirty.coords[i];
-        /* fprintf rather than TORIRS_LOG: the interesting runs are the
-         * optimized ones, which -DNDEBUG strips every TORIRS_LOG out of --
-         * and "the overlay never appeared" reads identically whether the
-         * script ran or the tile was never queued. Same choice as
-         * TORIRS_WEV_DEBUG. */
-        if( getenv("TORIRS_GROUND_ITEMS_DEBUG") )
-        {
-            struct RS_CS2GroundObj entry;
-            /* `enabled` is the overlay script's OWN first gate: it reads
-             * ground_items_enabled and, when that is not 1, jumps clean over
-             * the whole per-row loop -- so it still creates the coordinate
-             * layer and puts nothing in it. Without this number "the overlay
-             * ran and built no captions" and "the overlay is switched off"
-             * are the same line, and one of them is a bug. -1 when the varbit
-             * table has not landed yet. */
-            int const enabled_varbit = app->host.varbit_ground_items_enabled;
-            int enabled = -1;
-            if( app->host.varps && enabled_varbit > 0 &&
-                VarPManager_VarbitBaseVar(app->host.varps, enabled_varbit) >= 0 )
-                enabled = VarPManager_GetVarbit(app->host.varps, enabled_varbit);
-            fprintf(
-                stderr,
-                "ground_items: tile %d,%d level %d -> %d obj(s), script %d, enabled=%d\n",
-                (coord >> 14) & 0x3fff,
-                coord & 0x3fff,
-                (coord >> 28) & 3,
-                app_cs2_objs_on_coord(app, coord, -1, &entry),
-                app->host.script_ground_items_overlay,
-                enabled);
-        }
-        app_cs2_set_active_tile(app, coord);
-        RS_CS2_RunScript(
-            &app->host, &app->frame_runner, app->host.script_ground_items_overlay, NULL, 0, 0, NULL, 0);
-    }
+        app_ground_items_run_tile(app, app->ground_items_dirty.coords[i]);
     RS_GroundItemsDirty_Clear(&app->ground_items_dirty);
 }

@@ -51,6 +51,12 @@ return {
 
     run = function(t)
         t.ticks(2)
+        -- ::maxstats queues a level-up box per skill, and a batch (a weak
+        -- queue) waits while one is open: clear them all first.
+        for _ = 1, 40 do
+            t.chat.close()
+            t.ticks(1)
+        end
         for _, r in ipairs(ROWS) do
             t.chat.close()
             t.cheat("::clearinv")
