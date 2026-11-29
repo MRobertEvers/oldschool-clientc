@@ -40,6 +40,11 @@ local ROWS = {
       use = { "lava_shard", "4dose3antidragon" }, expect = { { "4dose4antidragon", 1 } } },
     { id = "superCombat", give = { { "torstol", 1 }, { "4dose2attack", 1 }, { "4dose2strength", 1 }, { "4dose2defense", 1 } },
       use = { "torstol", "4dose2attack" }, expect = { { "4dose2combat", 1 }, { "vial_empty", 2 } } },
+    -- Tears of Guthix's lantern (index 3290 [322]) and the bullseye lantern (4647 [3155]).
+    { id = "sapphireLantern", give = { { "sapphire", 1 }, { "bullseye_lantern_nolens", 1 } },
+      use = { "sapphire", "bullseye_lantern_nolens" }, expect = { { "tog_sapphire_lantern_empty", 1 }, { "bullseye_lantern_nolens", 0 } } },
+    { id = "bullseyeLight", give = { { "tinderbox", 1 }, { "bullseye_lantern_unlit", 1 } },
+      use = { "tinderbox", "bullseye_lantern_unlit" }, expect = { { "bullseye_lantern_lit", 1 } } },
     { id = "cadantineBlood", give = { { "cadantine", 1 }, { "vial_blood", 1 } }, use = { "cadantine", "vial_blood" }, expect = { { "cadantine_bloodvial", 1 } } },
 }
 
