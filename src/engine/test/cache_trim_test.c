@@ -282,6 +282,66 @@ test_model_lru_keeps_recently_used(void)
     dat2_buildcache_free(dat2_buildcache);
 }
 
+/*
+ * A readiness check asks for what it finds missing, and only that: the miss
+ * sink hears a missing model, nothing for a resident one, and a provider
+ * with no sink answers as its plain lookup (CacheProvider_ModelReady).
+ */
+struct miss_probe
+{
+    int calls;
+    int last_kind;
+    int last_id;
+};
+
+static void
+miss_probe_sink(
+    void* user,
+    enum CacheProviderMissKind kind,
+    int id)
+{
+    struct miss_probe* probe = user;
+    probe->calls++;
+    probe->last_kind = (int)kind;
+    probe->last_id = id;
+}
+
+static void
+test_model_ready_asks_on_a_miss(void)
+{
+    struct Dat2BuildCache* dat2_buildcache = dat2_buildcache_new();
+    struct CacheProvider* provider = dat2_buildcache_as_provider(dat2_buildcache);
+    struct miss_probe probe = { 0, -1, -1 };
+
+    CacheProvider_ModelAdd(provider, 7, fake_model());
+    CHECK(CacheProvider_ModelReady(provider, 7), "resident model 7 not ready");
+    CHECK(!CacheProvider_ModelReady(provider, 8), "absent model 8 ready with no sink");
+
+    CacheProvider_SetMissSink(provider, miss_probe_sink, &probe);
+    CHECK(CacheProvider_ModelReady(provider, 7), "resident model 7 not ready");
+    CHECK(probe.calls == 0, "a resident model reached the sink (%d calls)", probe.calls);
+    CHECK(!CacheProvider_ModelReady(provider, 8), "absent model 8 ready");
+    CHECK(
+        probe.calls == 1 && probe.last_kind == CACHE_PROVIDER_MISS_MODEL && probe.last_id == 8,
+        "miss sink heard %d calls, last kind %d id %d",
+        probe.calls,
+        probe.last_kind,
+        probe.last_id);
+
+    /* Evicted after it was here: the next check asks again. */
+    for( int i = 100; i < 4100; i++ )
+        CacheProvider_ModelAdd(provider, i, fake_model());
+    CacheProvider_TrimDerivedCaches(provider);
+    CHECK(!CacheProvider_ModelHas(provider, 7), "model 7 survived a trim it was oldest for");
+    CHECK(!CacheProvider_ModelReady(provider, 7), "evicted model 7 ready");
+    CHECK(probe.calls == 2 && probe.last_id == 7, "evicted model 7 not asked for again");
+
+    CacheProvider_SetMissSink(provider, NULL, NULL);
+    printf("  model ready: resident answers, a miss and an eviction both ask\n");
+
+    dat2_buildcache_free(dat2_buildcache);
+}
+
 /* Below the threshold nothing may be dropped — a trim between two small builds
  * must not cost the next one its warm cache. */
 static void
@@ -491,6 +551,7 @@ main(void)
 {
     printf("cache_trim_test\n");
     test_model_lru_keeps_recently_used();
+    test_model_ready_asks_on_a_miss();
     test_map_square_lru_keeps_recently_used();
     test_trim_below_threshold_is_a_noop();
     test_repeated_trim_is_stable();

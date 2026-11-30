@@ -32,6 +32,15 @@ struct ToriRS_WorldMapRegionSource;
  * distinct sound being loaded). */
 #define CACHE_PROVIDER_SOUND_RENDERS_MAX 256
 
+/* What a readiness check found missing (CacheProvider_SetMissSink). */
+enum CacheProviderMissKind
+{
+    CACHE_PROVIDER_MISS_MODEL,
+    CACHE_PROVIDER_MISS_IDK,
+    CACHE_PROVIDER_MISS_OBJ,
+    CACHE_PROVIDER_MISS_NPC,
+};
+
 struct CacheProvider
 {
     // This MUST be the very first member of the struct.
@@ -260,6 +269,12 @@ struct CacheProvider
      *  fails as it always did. */
     int (*absent_record_source)(void* user, int kind, int id);
     void* absent_record_user;
+
+    /** Who loads what a readiness check found missing
+     *  (CacheProvider_SetMissSink). NULL: nobody, and the *Ready checks are
+     *  plain lookups. */
+    void (*miss_sink)(void* user, enum CacheProviderMissKind kind, int id);
+    void* miss_sink_user;
 
     /**
      * The CS2 load-time jit (docs/CS2_JIT.md 4.10), read by the load-site
@@ -1343,6 +1358,51 @@ void
 CacheProvider_SetAbsentRecordSource(
     struct CacheProvider* provider,
     int (*source)(void* user, int kind, int id),
+    void* user);
+
+/*
+ * Readiness checks that ask for what they find missing.
+ *
+ * The reference's "is this part ready?" is the request: IdkType's and
+ * ObjType's checks call the models archive's tryLoadFile, which reads the
+ * disk or queues the js5 fetch on a miss (rev 239 class372.java:122-140,
+ * Statics.java:32573-32625, class532.java:703), and the player, npc and loc
+ * model builds ask them on every draw. So a part that left memory -- a trim,
+ * a reload, a fetch that never came -- is asked for again by whatever needs
+ * it next, and nothing has to know what is "in use".
+ *
+ * These are that check: the plain lookup (CacheProvider_ModelHas,
+ * CacheProvider_IdkGet, ...) and, on a miss, the record handed to the miss
+ * sink, which loads it (the App: Assets_Want, one load however many ask, a
+ * failure remembered). For the gates that decide "can this be built now" --
+ * a body, a head, an npc, a widget model -- and never for a loader deciding
+ * what to fetch. Each answers like its lookup.
+ */
+bool
+CacheProvider_ModelReady(
+    struct CacheProvider* provider,
+    int model_id);
+
+struct ToriRS_Idk*
+CacheProvider_IdkReady(
+    struct CacheProvider* provider,
+    int idk_id);
+
+struct ToriRS_Objtype*
+CacheProvider_ObjtypeReady(
+    struct CacheProvider* provider,
+    int obj_id);
+
+struct ToriRS_Npctype*
+CacheProvider_NpctypeReady(
+    struct CacheProvider* provider,
+    int npc_id);
+
+/** Who loads a *Ready miss: `id` of `kind`. One sink; NULL unregisters. */
+void
+CacheProvider_SetMissSink(
+    struct CacheProvider* provider,
+    void (*sink)(void* user, enum CacheProviderMissKind kind, int id),
     void* user);
 
 /** 1 when the registered source defined record (`kind`, `id`). */

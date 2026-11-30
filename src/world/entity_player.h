@@ -100,20 +100,6 @@ struct WorldEntity_Player
          *  transmog (multinpc already resolved); -1 = built from the slots. */
         int npc_id;
     } body;
-    /** The last wanted body app_world_reconcile_player_body could not build
-     *  and so asked to be fetched: its slots, the appearance under them, the
-     *  gender, and the provider's drop revision then. Asked again only when
-     *  one of them moves -- a part evicted after the fetch landed moves the
-     *  revision -- so a part the cache does not hold is not asked for every
-     *  frame. `asked` 0: nothing asked yet. */
-    struct
-    {
-        int asked;
-        int slots[12];
-        int appearance[12];
-        int gender;
-        uint64_t drop_revision;
-    } body_ask;
 
     /** P_LOCMERGE / LOC_MERGE (ClientPlayer.locStartCycle/locStopCycle): while
      *  world->cycle is in [loc_start_cycle, loc_stop_cycle) the loc's model is

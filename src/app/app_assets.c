@@ -176,6 +176,42 @@ App_AssetsSetLoader(
     Assets_SetLoader(app->assets, kind, &loader);
 }
 
+/* The provider's miss sink (CacheProvider_SetMissSink): a readiness check
+ * that found a part missing asks for it here, through the table -- one load
+ * however many gates ask on however many frames, and a failure remembered,
+ * so a record the cache does not hold is not fetched again every frame. */
+static void
+app_provider_miss(
+    void* user,
+    enum CacheProviderMissKind kind,
+    int id)
+{
+    struct App* app = user;
+    struct AssetKey key;
+
+    assert(app);
+    assert(app->assets);
+    switch( kind )
+    {
+    case CACHE_PROVIDER_MISS_MODEL:
+        key = AssetKey_Make(ASSET_KIND_MODEL, id, 0);
+        break;
+    case CACHE_PROVIDER_MISS_IDK:
+        key = AssetKey_Make(ASSET_KIND_CONFIG, id, ASSET_CONFIG_IDK);
+        break;
+    case CACHE_PROVIDER_MISS_OBJ:
+        key = AssetKey_Make(ASSET_KIND_CONFIG, id, ASSET_CONFIG_OBJ);
+        break;
+    case CACHE_PROVIDER_MISS_NPC:
+        key = AssetKey_Make(ASSET_KIND_CONFIG, id, ASSET_CONFIG_NPC);
+        break;
+    default:
+        assert(0 && "unknown CacheProviderMissKind");
+        return;
+    }
+    (void)Assets_Want(app->assets, key);
+}
+
 void
 App_AssetsInit(struct App* app)
 {
@@ -200,12 +236,16 @@ App_AssetsInit(struct App* app)
     if( app->cache_mounts.dat2_bc &&
         dat2_buildcache_as_provider(app->cache_mounts.dat2_bc) == app->provider )
         Dat2BuildCache_AttachAssets(app->cache_mounts.dat2_bc, app->assets);
+    /* A readiness gate's miss is a load (CacheProvider_ModelReady). */
+    CacheProvider_SetMissSink(app->provider, app_provider_miss, app);
 }
 
 void
 App_AssetsFree(struct App* app)
 {
     assert(app);
+    /* No sink to unregister: the build caches -- the provider -- close
+     * before this (App teardown), and no gate runs between. */
     Assets_Free(app->assets);
     app->assets = NULL;
 }

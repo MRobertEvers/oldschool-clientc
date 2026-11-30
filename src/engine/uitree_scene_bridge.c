@@ -1335,9 +1335,15 @@ UITreeSceneBridge_EnsureLocModel(struct UITreeSceneBridge* bridge, int loc_id)
     count = UITreeSceneBridge_LocModelIds(loc, &ids);
     if( count <= 0 )
         return -1;
-    for( int i = 0; i < count; i++ )
-        if( !CacheProvider_ModelHas(bridge->provider, ids[i]) )
+    {
+        int ready = 1;
+        /* Each missing part asked for (CacheProvider_ModelReady). */
+        for( int i = 0; i < count; i++ )
+            if( !CacheProvider_ModelReady(bridge->provider, ids[i]) )
+                ready = 0;
+        if( !ready )
             return -1;
+    }
     parts = ToriMem_Calloc(ToriMem_Ui(), (size_t)count, sizeof(*parts));
     assert(parts);
     for( int i = 0; i < count; i++ )
@@ -1407,7 +1413,7 @@ UITreeSceneBridge_EnsureModel(
         return cache_model_id;
     }
 
-    if( !CacheProvider_ModelHas(bridge->provider, cache_model_id) )
+    if( !CacheProvider_ModelReady(bridge->provider, cache_model_id) )
         return -1;
 
     rs = CacheProvider_ModelGet(bridge->provider, cache_model_id);
@@ -1623,9 +1629,7 @@ UITreeSceneBridge_EnsureNpcHead(
     if( scene_id > 0 )
         return scene_id;
 
-    if( !CacheProvider_NpctypeHas(bridge->provider, npc_id) )
-        return -1;
-    npc = CacheProvider_NpctypeGet(bridge->provider, npc_id);
+    npc = CacheProvider_NpctypeReady(bridge->provider, npc_id);
     if( !npc || npc->heads_count <= 0 || !npc->heads )
         return -1;
 
@@ -1642,11 +1646,16 @@ UITreeSceneBridge_EnsureNpcHead(
      * redraw from the frame the head request is stored, so that frame is the
      * common case, not a rare one. -1 is the retry the poll already honours.
      */
-    for( int i = 0; i < npc->heads_count; i++ )
     {
-        if( npc->heads[i] < 0 )
-            continue; /* reference getHead ignores a -1 slot */
-        if( !CacheProvider_ModelHas(bridge->provider, npc->heads[i]) )
+        int ready = 1;
+        for( int i = 0; i < npc->heads_count; i++ )
+        {
+            if( npc->heads[i] < 0 )
+                continue; /* reference getHead ignores a -1 slot */
+            if( !CacheProvider_ModelReady(bridge->provider, npc->heads[i]) )
+                ready = 0;
+        }
+        if( !ready )
             return -1;
     }
 
@@ -1742,9 +1751,7 @@ UITreeSceneBridge_EnsureNpcHeadCustom(
     scene_id = bridge_map_get(bridge->npc_head_map, key);
     if( scene_id > 0 )
         return scene_id;
-    if( !CacheProvider_NpctypeHas(bridge->provider, npc_id) )
-        return -1;
-    npc = CacheProvider_NpctypeGet(bridge->provider, npc_id);
+    npc = CacheProvider_NpctypeReady(bridge->provider, npc_id);
     if( !npc )
         return -1;
     if( !models )
@@ -1753,9 +1760,14 @@ UITreeSceneBridge_EnsureNpcHeadCustom(
         model_count = npc->heads ? npc->heads_count : 0;
     }
     /* Every part or none, as EnsureNpcHead (NpcType.getHead's two passes). */
-    for( int i = 0; i < model_count; i++ )
-        if( models[i] >= 0 && !CacheProvider_ModelHas(bridge->provider, models[i]) )
+    {
+        int ready = 1;
+        for( int i = 0; i < model_count; i++ )
+            if( models[i] >= 0 && !CacheProvider_ModelReady(bridge->provider, models[i]) )
+                ready = 0;
+        if( !ready )
             return -1;
+    }
     if( model_count == 0 )
         return -1;
     /* As many parts as the override sent (a byte's worth): sized from it. */
@@ -1996,7 +2008,7 @@ bridge_rasterize_obj_icon(
     assert(obj);
     if( obj->inventory_model_id <= 0 )
         return NULL;
-    if( !CacheProvider_ModelHas(bridge->provider, obj->inventory_model_id) )
+    if( !CacheProvider_ModelReady(bridge->provider, obj->inventory_model_id) )
         return NULL;
 
     rs_model = CacheProvider_ModelGet(bridge->provider, obj->inventory_model_id);
@@ -2252,10 +2264,10 @@ UITreeSceneBridge_EnsureObjModel(
     if( scene_id > 0 )
         return scene_id;
 
-    obj = CacheProvider_ObjtypeGet(bridge->provider, obj_id);
+    obj = CacheProvider_ObjtypeReady(bridge->provider, obj_id);
     if( !obj || obj->inventory_model_id <= 0 )
         return -1;
-    if( !CacheProvider_ModelHas(bridge->provider, obj->inventory_model_id) )
+    if( !CacheProvider_ModelReady(bridge->provider, obj->inventory_model_id) )
         return -1;
     rs_model = CacheProvider_ModelGet(bridge->provider, obj->inventory_model_id);
     if( !rs_model )

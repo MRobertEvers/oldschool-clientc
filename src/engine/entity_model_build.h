@@ -33,7 +33,9 @@ PlayerModel_BuildFromAppearance(
 /*
  * Is every idk / obj config the appearance names resident, and every model
  * those configs name for `gender`? What PlayerModel_BuildFromAppearance
- * requires before it builds anything.
+ * requires before it builds anything. Each part that is not is asked for
+ * (CacheProvider_ModelReady and its siblings), so the caller that waits on
+ * this and asks again next frame gets the body however its parts left.
  */
 int
 PlayerModel_AppearanceResident(

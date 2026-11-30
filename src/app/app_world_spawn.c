@@ -311,12 +311,16 @@ app_world_npc_models_resident(
     struct App* app,
     struct ToriRS_Npctype const* npctype)
 {
+    int ready = 1;
+
     assert(app);
     assert(npctype);
+    /* Every part asked for that is missing (CacheProvider_ModelReady), not
+     * only the first. */
     for( int i = 0; i < npctype->models_count; i++ )
-        if( npctype->models[i] >= 0 && !CacheProvider_ModelHas(app->provider, npctype->models[i]) )
-            return 0;
-    return 1;
+        if( npctype->models[i] >= 0 && !CacheProvider_ModelReady(app->provider, npctype->models[i]) )
+            ready = 0;
+    return ready;
 }
 
 /*

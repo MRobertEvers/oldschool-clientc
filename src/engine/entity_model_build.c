@@ -223,35 +223,46 @@ PlayerModel_AppearanceResident(
     int const slots[12],
     int gender)
 {
+    int ready = 1;
+
     assert(provider);
     assert(slots);
 
+    /* Every part asked, not the first missing one: each check asks for what
+     * it lacks (CacheProvider_ModelReady), so one pass requests the whole
+     * body rather than one part a frame. */
     for( int s = 0; s < 12; s++ )
     {
         int value = slots[s];
         if( Appearance_SlotKind(value) == APPEARANCE_SLOT_KIT )
         {
-            struct ToriRS_Idk* idk = CacheProvider_IdkGet(provider, Appearance_SlotKit(value));
+            struct ToriRS_Idk* idk = CacheProvider_IdkReady(provider, Appearance_SlotKit(value));
             if( !idk )
-                return 0;
+            {
+                ready = 0;
+                continue;
+            }
             for( int m = 0; m < idk->model_ids_count; m++ )
-                if( idk->model_ids[m] >= 0 && !CacheProvider_ModelHas(provider, idk->model_ids[m]) )
-                    return 0;
+                if( idk->model_ids[m] >= 0 && !CacheProvider_ModelReady(provider, idk->model_ids[m]) )
+                    ready = 0;
         }
         else if( Appearance_SlotKind(value) == APPEARANCE_SLOT_OBJ )
         {
             struct ToriRS_Objtype* obj =
-                CacheProvider_ObjtypeGet(provider, Appearance_SlotObj(value));
+                CacheProvider_ObjtypeReady(provider, Appearance_SlotObj(value));
             int wear[3];
             if( !obj )
-                return 0;
+            {
+                ready = 0;
+                continue;
+            }
             obj_wear_models(obj, gender, wear);
             for( int m = 0; m < 3; m++ )
-                if( wear[m] >= 0 && !CacheProvider_ModelHas(provider, wear[m]) )
-                    return 0;
+                if( wear[m] >= 0 && !CacheProvider_ModelReady(provider, wear[m]) )
+                    ready = 0;
         }
     }
-    return 1;
+    return ready;
 }
 
 /*
@@ -268,6 +279,8 @@ player_head_appearance_resident(
     int const slots[12],
     int gender)
 {
+    int ready = 1;
+
     assert(provider);
     assert(slots);
 
@@ -276,27 +289,33 @@ player_head_appearance_resident(
         int value = slots[s];
         if( Appearance_SlotKind(value) == APPEARANCE_SLOT_KIT )
         {
-            struct ToriRS_Idk* idk = CacheProvider_IdkGet(provider, Appearance_SlotKit(value));
+            struct ToriRS_Idk* idk = CacheProvider_IdkReady(provider, Appearance_SlotKit(value));
             if( !idk )
-                return 0;
+            {
+                ready = 0;
+                continue;
+            }
             for( int h = 0; h < 10; h++ )
-                if( idk->heads[h] > 0 && !CacheProvider_ModelHas(provider, idk->heads[h]) )
-                    return 0;
+                if( idk->heads[h] > 0 && !CacheProvider_ModelReady(provider, idk->heads[h]) )
+                    ready = 0;
         }
         else if( Appearance_SlotKind(value) == APPEARANCE_SLOT_OBJ )
         {
             struct ToriRS_Objtype* obj =
-                CacheProvider_ObjtypeGet(provider, Appearance_SlotObj(value));
+                CacheProvider_ObjtypeReady(provider, Appearance_SlotObj(value));
             int head[2];
             if( !obj )
-                return 0;
+            {
+                ready = 0;
+                continue;
+            }
             obj_head_models(obj, gender, head);
             for( int m = 0; m < 2; m++ )
-                if( head[m] >= 0 && !CacheProvider_ModelHas(provider, head[m]) )
-                    return 0;
+                if( head[m] >= 0 && !CacheProvider_ModelReady(provider, head[m]) )
+                    ready = 0;
         }
     }
-    return 1;
+    return ready;
 }
 
 int

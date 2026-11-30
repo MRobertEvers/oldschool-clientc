@@ -2055,6 +2055,83 @@ CacheProvider_SetAbsentRecordSource(
     provider->absent_record_user = user;
 }
 
+void
+CacheProvider_SetMissSink(
+    struct CacheProvider* provider,
+    void (*sink)(void* user, enum CacheProviderMissKind kind, int id),
+    void* user)
+{
+    assert(provider);
+    provider->miss_sink = sink;
+    provider->miss_sink_user = sink ? user : NULL;
+}
+
+static void
+cache_provider_missed(
+    struct CacheProvider* provider,
+    enum CacheProviderMissKind kind,
+    int id)
+{
+    if( provider->miss_sink )
+        provider->miss_sink(provider->miss_sink_user, kind, id);
+}
+
+bool
+CacheProvider_ModelReady(
+    struct CacheProvider* provider,
+    int model_id)
+{
+    assert(provider);
+    assert(model_id >= 0);
+    if( CacheProvider_ModelHas(provider, model_id) )
+        return true;
+    cache_provider_missed(provider, CACHE_PROVIDER_MISS_MODEL, model_id);
+    return false;
+}
+
+struct ToriRS_Idk*
+CacheProvider_IdkReady(
+    struct CacheProvider* provider,
+    int idk_id)
+{
+    struct ToriRS_Idk* idk;
+
+    assert(provider);
+    assert(idk_id >= 0);
+    idk = CacheProvider_IdkGet(provider, idk_id);
+    if( !idk )
+        cache_provider_missed(provider, CACHE_PROVIDER_MISS_IDK, idk_id);
+    return idk;
+}
+
+struct ToriRS_Objtype*
+CacheProvider_ObjtypeReady(
+    struct CacheProvider* provider,
+    int obj_id)
+{
+    struct ToriRS_Objtype* obj;
+
+    assert(provider);
+    assert(obj_id >= 0);
+    obj = CacheProvider_ObjtypeGet(provider, obj_id);
+    if( !obj )
+        cache_provider_missed(provider, CACHE_PROVIDER_MISS_OBJ, obj_id);
+    return obj;
+}
+
+struct ToriRS_Npctype*
+CacheProvider_NpctypeReady(
+    struct CacheProvider* provider,
+    int npc_id)
+{
+    assert(provider);
+    assert(npc_id >= 0);
+    if( CacheProvider_NpctypeHas(provider, npc_id) )
+        return CacheProvider_NpctypeGet(provider, npc_id);
+    cache_provider_missed(provider, CACHE_PROVIDER_MISS_NPC, npc_id);
+    return NULL;
+}
+
 int
 CacheProvider_AbsentRecord(
     struct CacheProvider* provider,
