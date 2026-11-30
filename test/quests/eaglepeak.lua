@@ -1,440 +1,531 @@
+-- Eagles' Peak (quest_eaglepeak), rebuilt 2026-11-30 from RSProx index 4696, the owner's own
+-- playthrough of the whole quest (docs/rsprox-analysis/quests/eagles_peak.md). Each leg is one
+-- recorded section, entered at its place (`::tele`): the travel between them (the necklace of
+-- passage, Varrock teleports, the gates) is generic content and not this test's subject. Every
+-- page prefix below is the recording's, in its order; every stage is checked on the click the
+-- recording writes it with.
+--
+--   start    Charlie: the animals' talk, the No, the Yes (stage 5, [107..166]);
+--   camp     the campfire, the climbing rocks both ways, the books (the bird book), its Read
+--            (stage 10 and the feather), the outcrop's Inspect and the feather (stage 15);
+--   cavern   the arrival on the ledge ([704..736]), the shout talks to "Could I help at all?"
+--            (chat 3), ten giant feathers;
+--   asyff    the costume request (chat 4), "too expensive", the costumes (chat 5);
+--   chasm    the hatchling talk across the chasm in the disguise ([1179..1187]); the door locked;
+--   bronze   the net trap, four winches, the bronze feather, into the door ([1240..1329]);
+--   silver   pedestal, two rock piles, the opening's kebbit, the taunt, the feather ([1343..1507]);
+--   gold     the recorded solve, lever for lever and feed for feed, each varbit checked as
+--            recorded ([1542..1998]); the last feather (stage 20, [2030]);
+--   nest     the door walked through, the sneak past the eagle, the disguise handed over
+--            (stage 25), back out of the cavern (stage 30);
+--   camp2    Nickolaus at his camp: the lesson's copy, the trap, the ferret (stage 35);
+--   finish   Charlie takes the ferret (complete, [2662..2667]).
 return {
     id = "eaglepeak",
     fixture = "fresh_lumbridge.ini",
-    -- Asyff's bird costume needs yellow dye, swamp tar, 50 coins and 10 feathers (guide goToFancyStore items).
-    -- Hunter 27 (boostable) is the guide's requirement; Charlie refuses below it (eaglepeak.rs2:5).
-    setup = { "::clearinv", "::setlevel hunter 27", "::give yellowdye 1", "::give swamp_tar 1", "::give coins 60" },
-    bind = {
-        varp = "varb2780_eaglepeak_quest",
-        constants = { not_started = 0, find_book = 5, use_feather = 10, entered = 15, freed_path = 20,
-            meet_camp = 25, lesson = 30, got_ferret = 35, complete = 40 },
-        display = "Eagles' Peak", points = 2,
+    max_frames = 160000,
+    setup = {
+        "::clearinv",
+        "::setlevel hunter 27",
+        "::give yellowdye 1",
+        "::give swamp_tar 1",
+        "::give coins 100",
     },
-    legs = {
-        { name = "charlie_to_asyff", run = function(t)
+    run = function(t)
+        t.ticklog.start()
+        t.quest.bind({
+            varp = "varb2780_eaglepeak_quest",
+            constants = { not_started = 0, find_book = 5, use_feather = 10, entered = 15, freed_path = 20,
+                meet_camp = 25, lesson = 30, got_ferret = 35, complete = 40 },
+            row = "quest_eaglespeak",
+            display = "Eagles' Peak",
+            points = 2,
+        })
         t.ticks(3)
-        t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
-        -- Door rule: the only walk from Lumbridge to Ardougne opens the members' gate membergater 2933,3320
-        -- (reach.py 3206,3233 -> 2933,3318 REACH 388; 2933,3322 -> 2607,3264 REACH 826). Land south of it,
-        -- cross it by its verb, then travel overland to the zoo.
-        t.exec("goto-speakToCharlie.memberGate", t.player.goto_tile, 2933, 3318, 0)
-        t.exec("speakToCharlie.memberGate", t.player.cross_gate, { loc = "membergater", at = { 2933, 3320, 0 },
-            near = { 2933, 3318 }, far_ok = function(tile) return tile.z >= 3320 and math.abs(tile.x - 2933) <= 2 end,
-            far_desc = "north of the members' gate, z >= 3320", far = { 2933, 3322 } })
-        t.exec("goto-speakToCharlie", t.player.goto_tile, 2607, 3264, 0)
-        t.exec("speakToCharlie", t.player.talk_to, "eaglepeak_zookeeper_charlie", 1)
-        t.exec("speakToCharlie-dialog", t.chat.play, {
-            "npc:Hello. You wouldn't happen to ",
-            "player:I don't think so. Who's he?",
-            "npc:A friend of mine",
-            "npc:I'm worried.",
-            "choose:Ah, you sound like someone who needs a quest doing!",
-            "player:Ah, you sound like someone who",
-            "npc:You'd help? Brilliant!",
-            "npc:He was camping north of Eagles",
-            "choose:Sure. Any idea where I should start looking?",
-            "player:Sure. Any idea where",
-            "npc:Start at his camp by the Peak.",
-            "player:Yes.",
-            "mesbox:Charlie asks you to look for N",
-        })
-        t.ticks(2)
-        t.expect("quest.stage.find_book", t.quest.expect_stage("find_book"))
-        -- the books (2319,3506) are a solid loc; stand on the free camp tile south of them
-        t.exec("goto-inspectBooks", t.player.goto_tile, 2319, 3505, 0)
-        t.exec("inspectBooks", t.player.click_loc, "eaglepeak_books_multi", 1)
-        t.exec("inspectBooks.book", t.inv.await, "hunting_book_of_birds", 1, 8)
-        t.exec("clickBook", t.player.inv_op, "hunting_book_of_birds", 1)
-        t.exec("clickBook-dialog", t.chat.play, { "mesbox:The book describes eagles" })
-        t.exec("clickBook.feather", t.inv.await, "eaglepeak_metal_feather", 1, 8)
-        t.expect("quest.stage.use_feather", t.quest.expect_stage("use_feather"))
-        -- the outcrop is a 2x2 loc (2328-2329,3494-3495); 2328,3496 is the free tile north of it, the end of
-        -- the mountain path (^eaglepeak_outcrop, reach.py 2328,3496 <-> camp 2319,3505 one walking component)
-        t.exec("goto-useFeatherOnDoor", t.player.goto_tile, 2328, 3496, 0)
-        local door = t.player.by_symbol("loc", "eaglepeak_entrance_cave_multi")
-        t.exec("useFeatherOnDoor", t.player.use_on, "eaglepeak_metal_feather", door)
-        t.ticks(2)
-        t.expect("quest.stage.entered", t.quest.expect_stage("entered"))
-        t.exec("enterPeak", t.player.click_loc, "eaglepeak_entrance_cave_multi", 1)
-        t.ticks(4)
-        local _, lv = t.world.level()
-        t.check("enterPeak.level", lv == 3, "level " .. tostring(lv))
-        local wr, wd = t.player.walk_to(2005, 4971, 40)
-        local _, wp = t.world.tile()
-        t.check("walk-shoutAtNickolaus", wr == "ok", "walk from cavern mouth: " .. tostring(wr) .. " at " .. (type(wp)=="table" and (wp.x..","..wp.z) or "?"))
-        local sr, sd
-        for _, yaw in ipairs({ 0, 1536, 512, 1024 }) do
-            t.drive.camera(yaw, 330, 900)
-            t.ticks(2)
-            sr, sd = t.player.talk_to("eaglepeak_nickolaus", 1)
-            if sr == "ok" then break end
-        end
-        t.check("shoutAtNickolaus", sr == "ok", tostring(sr) .. " " .. tostring(sd))
-        t.exec("shoutAtNickolaus-dialog", t.chat.play, {
-            "player:Hello?", "npc:Who's there?",
-            "choose:The Ardougne zookeeper sent me to find you.",
-            "player:The Ardougne zookeeper", "npc:Charlie? Thank goodness!", "npc:I was trying to catch",
-            "choose:Well if you gave me a ferret I could take it back for you.",
-            "player:Well if you gave me", "npc:I would, but", "npc:The eagles attack",
-            "choose:Could I help at all?", "player:Could I help at all?",
-            "npc:If you can make eagle", "npc:Gather feathers", "mesbox:Nickolaus needs eagle",
-        })
 
-        -- pickupFeathers
+        local function reading()
+            local r, tile = t.world.tile()
+            if r ~= "ok" or type(tile) ~= "table" then
+                return "tile " .. tostring(r)
+            end
+            return string.format("%d,%d,%d", tile.x, tile.z, tile.level)
+        end
+        local function var(name)
+            local _, v = t.var.varbit(name)
+            return v
+        end
+
+        -- start: Charlie at the zoo ([107..166]).
+        t.ticklog.mark("leg.start")
+        t.cheat("::tele 0_40_51_45_0")
+        t.ticks(3)
+        t.exec("start.animals", t.player.talk_to, "eaglepeak_zookeeper_charlie", 1)
+        t.exec("start.animals-dialog", t.chat.play, {
+            "player:Hi!", "npc:Yes, er, welcome to the zoo!",
+            "choose:Where did you get the animals from?", "player:Where did you get the animals from?",
+            "npc:We get them from all over the place!", "player:Where on Gielinor did you get that scary looking Cyclops?!",
+            "npc:Yes he is scary looking!", "npc:He's from a very far away land",
+        })
+        t.chat.close()
+        t.exec("start.no", t.player.talk_to, "eaglepeak_zookeeper_charlie", 1)
+        t.exec("start.no-dialog", t.chat.play, {
+            "player:Hi!", "npc:Yes, er, welcome to the zoo!",
+            "choose:Ah, you sound like someone who needs a quest doing!", "player:Ah, you sound like someone",
+            "npc:Actually, now that you come to mention it", "npc:A few weeks ago we had a delivery",
+            "npc:Whilst we were unloading him", "npc:This was obviously a bit of a blow",
+            "npc:We got in contact with one of our associates", "npc:Funny thing is we haven't heard from him",
+            "choose:No.", "player:Sorry, I don't have the time.", "npc:Oh well, I'm sure he'll be okay",
+        })
+        t.chat.close()
+        t.expect("start.stage0", t.quest.expect_stage("not_started"))
+        t.exec("start.yes", t.player.talk_to, "eaglepeak_zookeeper_charlie", 1)
+        t.exec("start.yes-dialog", t.chat.play, {
+            "player:Hi!", "npc:Yes, er, welcome to the zoo!",
+            "choose:Ah, you sound like someone who needs a quest doing!", "player:Ah, you sound like someone",
+            "npc:Actually, now that you come to mention it", "npc:A few weeks ago", "npc:Whilst we were unloading",
+            "npc:This was obviously", "npc:We got in contact", "npc:Funny thing is",
+            "choose:Yes.", "player:Sure. Any idea where I should start looking?",
+            "npc:Well the northern ferret is mostly found", "player:Okay, thanks.",
+        })
+        t.chat.close()
+        t.expect("start.stage5", t.quest.expect_stage("find_book"))
+        t.exec("start.again", t.player.talk_to, "eaglepeak_zookeeper_charlie", 1)
+        t.exec("start.again-dialog", t.chat.play, {
+            "npc:Ah, hello again. Have you had any luck finding out about Nickolaus' whereabouts yet?",
+            "player:No, nothing yet I'm afraid.", "npc:Like I said, he's most likely to be camping out",
+        })
+        t.chat.close()
+
+        -- camp: the campfire, the rocks, the books and the outcrop ([486..676]).
+        t.ticklog.mark("leg.camp")
+        t.cheat("::tele 0_36_54_14_51")
+        t.ticks(3)
+        t.exec("camp.campfire", t.player.click_loc, "eaglepeak_campfire_multi", 1)
+        t.ticks(3)
+        t.exec("camp.books", t.player.click_loc, "eaglepeak_books_multi", 1)
+        t.exec("camp.books-dialog", t.chat.play, { "mesbox:Amongst the scattered books one in particular grabs your attention;" })
+        t.chat.close()
+        t.exec("camp.books.book", t.inv.await, "hunting_book_of_birds", 1, 8)
+        t.exec("camp.read", t.player.inv_op, "hunting_book_of_birds", 1)
+        t.exec("camp.read-dialog", t.chat.play, { "mesbox:As you open the book something falls out" })
+        t.expect("camp.stage10", t.quest.expect_stage("use_feather"))
+        t.exec("camp.feather", t.inv.await, "eaglepeak_metal_feather", 1, 8)
+        t.exec("camp.book.open", t.ui.await_open, "indexed_book", 10)
+        t.exec("camp.book.row", t.ui.expect_text, "indexed_book:page_right_text_1", "Crimson Swift", 5)
+        local rr, right = t.ui.widget("indexed_book:page_right_button")
+        t.check("camp.book.turn", t.ui.invoke(right, 1), "indexed_book:page_right_button " .. tostring(rr))
+        t.exec("camp.book.turned", t.ui.expect_text, "indexed_book:page_left_text_1", "Cerulean Twitch", 5)
+        local cr, close = t.ui.widget("indexed_book:close_button")
+        t.check("camp.book.close", t.ui.invoke(close, 1), "indexed_book:close_button " .. tostring(cr))
+        t.ticks(2)
+        t.exec("camp.rocks.up", t.player.click_loc, "ep_climbing_rocks01", 1)
+        t.await({ match = function() return reading() == "2324,3497,0" end, note = "up the rocks to 2324,3497" }, 15)
+        t.check("camp.rocks.top", reading() == "2324,3497,0", "after the climb: " .. reading())
+        t.ticks(8)
+        t.exec("camp.outcrop.inspect", t.player.click_loc, "eaglepeak_entrance_cave_multi", 2)
+        t.exec("camp.outcrop.inspect-dialog", t.chat.play, { "mesbox:This area of rock doesn't quite seem to match" })
+        t.chat.close()
+        t.exec("camp.outcrop.feather", t.player.use_on, "eaglepeak_metal_feather", t.player.by_symbol("loc", "eaglepeak_entrance_cave_multi"))
+        t.exec("camp.outcrop.feather-dialog", t.chat.play, {
+            "mesbox:You place the metal feather into the groove", "mesbox:Part of the cliff face swings outwards",
+        })
+        t.chat.close()
+        t.expect("camp.stage15", t.quest.expect_stage("entered"))
+        t.exec("camp.enter", t.player.click_loc, "eaglepeak_entrance_cave_multi", 1)
+        t.await({ match = function() return reading() == "1994,4983,3" end, note = "into the cavern at 1994,4983,3" }, 15)
+        t.check("camp.inside", reading() == "1994,4983,3", "after Enter: " .. reading())
+
+        -- cavern: the ledge, Nickolaus across the chasm, the feathers ([698..845]).
+        t.ticklog.mark("leg.cavern")
+        t.exec("cavern.book", t.player.click_obj, "ep_transport_book01")
+        t.exec("cavern.book.held", t.inv.await, "ep_transport_book01", 1, 10)
+        t.exec("cavern.ledge", t.player.walk_to, 2006, 4974, 40)
+        t.await({ match = function() return var("varb3110_eaglepeak_nickolaus_chat") == 1 end, note = "the arrival scene's chat 1" }, 10)
+        t.expect("cavern.met", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 1))
+        t.ticks(10)
+        t.exec("cavern.arrival-dialog", t.chat.play, {
+            "npc:Hello?  Er... excuse me?", "player:Hello, are you Nickolaus?",
+            "npc:Aha, I see my reputation precedes me.", "npc:eagle.  And a most amazing discovery",
+            "choose:Aren't giant eagles mythical?", "player:Aren't giant eagles mythical?",
+            "npc:Oh many people believe so", "player:How did you manage to find the nest?",
+            "npc:Through unfaltering dedication", "player:So in fact the eagle found you?",
+            "npc:So it might appear to an amateur",
+            "choose:Well, I'll let you get on with your work then.", "player:Well, I'll let you get on with your work then.",
+            "npc:It's always a pleasure to discuss my discoveries.",
+        })
+        t.chat.close()
+        t.check("cavern.ledge.tile", reading() == "2004,4967,3", "walked to the ledge: " .. reading())
+        -- He wanders the nest: a shout can find him out of sight for a tick; try again as a player would.
+        local function shout(name)
+            -- From 2005,4967, where the recorder stood for every shout ([757..824]): from 2004,4967
+            -- the diagonal wall at 2004,4966 cuts the line, and Jagex's walk toward him steps east
+            -- into sight where ours routes round the chasm.
+            t.player.goto_tile(2005, 4967, 3)
+            for _ = 1, 3 do
+                local r = t.player.talk_to("eaglepeak_nickolaus", 1)
+                if r == "ok" then
+                    return "ok", name .. ": shouted"
+                end
+                t.ticks(4)
+            end
+            return t.player.talk_to("eaglepeak_nickolaus", 1)
+        end
+        t.exec("cavern.shout1", shout, "cavern.shout1")
+        t.exec("cavern.shout1-dialog", t.chat.play, {
+            "player:Hello Nickolaus, how are you getting on with your discoveries?", "npc:Wonderfully, these giant eagles",
+            "choose:A pet?  Are you crazy?", "player:A pet?  Are you crazy?", "npc:Quite possibly, quite possibly",
+            "choose:I've come to rescue you.", "player:I've come to rescue you.", "npc:How very kind of you.",
+            "choose:Oh, so you're not really trapped?", "player:Oh, so you're not really trapped?",
+            "npc:Well I think trapped is quite a negative way", "npc:I will admit however",
+            "choose:Well it'll give you a lot of time to study the eagles.", "player:Well it'll give you a lot of time",
+            "npc:Very true, and certainly an opportunity", "player:Well, I'll let you get on with your work then.",
+            "npc:It's always a pleasure",
+        })
+        t.chat.close()
+        t.exec("cavern.shout2", shout, "cavern.shout2")
+        t.exec("cavern.shout2-dialog", t.chat.play, {
+            "player:Hello Nickolaus", "npc:Wonderfully, these giant eagles",
+            "choose:The Ardougne zookeeper sent me to find you.", "player:The Ardougne zookeeper sent me to find you.",
+            "npc:Ah yes, he sent me to find a ferret.",
+            "choose:Well if you gave me a ferret I could take it back for you.", "player:Well if you gave me a ferret",
+            "npc:Well that's very kind of you", "npc:I'd go with you but currently I'm somewhat, er...",
+            "player:Trapped?", "npc:Well I think trapped", "npc:I will admit however",
+            "choose:Could I help at all?", "player:Could I help at all?", "npc:Actually I believe you could.",
+            "player:What would that involve?", "npc:Well, you could go and speak to the fancy dress shop owner",
+            "player:That's a good idea.",
+        })
+        t.chat.close()
+        t.expect("cavern.asked", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 3))
+        t.exec("cavern.feathers.walk", t.player.goto_tile, 2005, 4971, 3)
         for i = 1, 10 do
-            t.exec("pickupFeathers-" .. i, t.player.click_loc, "eaglepeak_feather_pile", 1)
-            t.exec("pickupFeathers-" .. i .. ".count", t.inv.await, "hunting_eagle_feather", i, 8)
+            t.exec("cavern.feather-" .. i, t.player.click_loc, "eaglepeak_feather_pile", 1, { settle_edge = function()
+                local _, n = t.inv.count("hunting_eagle_feather")
+                if n ~= nil and n >= i then
+                    return "feathers " .. tostring(n)
+                end
+            end })
+            t.exec("cavern.feather-" .. i .. ".count", t.inv.await, "hunting_eagle_feather", i, 8)
         end
-        -- Asyff. Door rule: leave the cavern by its Exit (eaglepeak_human_exitmid 1993,4983, an east-edge wall
-        -- pressed from 1994,4983; eaglepeak.rs2 [oploc1,eaglepeak_human_exitmid] -> ^eaglepeak_outcrop 2328,3496),
-        -- then overland: every walk east to Varrock opens the members' gate membergater 2935,3450 and Varrock's
-        -- east gate guidorgatelclosed 3264,3405 (reach.py 3281,3397 <- 2935,3448: NEEDS-DOOR via both). Asyff's
-        -- store opens on that quarter's yard through a doorway the map leaves open (3278,3397).
-        local exit_walk = t.player.walk_to(1994, 4983, 40)
-        local _, exit_tile = t.world.tile()
-        t.check("walk-goToFancyStore.exit", exit_walk == "ok", "walk to the cavern exit: " .. tostring(exit_walk) .. " at " .. (type(exit_tile) == "table" and (exit_tile.x .. "," .. exit_tile.z) or "?"))
-        t.exec("goToFancyStore.exitCavern", t.player.click_loc, "eaglepeak_human_exitmid", 1)
+
+        -- asyff: the fancy dress shop in Varrock ([886..961]).
+        t.ticklog.mark("leg.asyff")
+        t.cheat("::tele 0_51_53_15_6")
         t.ticks(3)
-        local _, out1 = t.world.tile()
-        local _, out1_level = t.world.level()
-        t.check("goToFancyStore.exitCavern.outside", type(out1) == "table" and out1.z < 4000 and out1_level == 0, "left the cavern to " .. (type(out1) == "table" and (out1.x .. "," .. out1.z) or tostring(out1)) .. " level " .. tostring(out1_level))
-        t.exec("goto-goToFancyStore.memberGate", t.player.goto_tile, 2932, 3450, 0)
-        t.exec("goToFancyStore.memberGate", t.player.cross_gate, { loc = "membergater", at = { 2935, 3450, 0 }, near = { 2934, 3450 },
-            far_ok = function(tile) return tile.x >= 2936 end, far_desc = "east of the members' gate, x >= 2936", far = { 2937, 3450 } })
-        t.exec("goto-goToFancyStore.eastGate", t.player.goto_tile, 3262, 3405, 0)
-        t.exec("goToFancyStore.eastGate", t.player.cross_gate, { loc = "guidorgatelclosed", at = { 3264, 3405, 0 },
-            near = { 3263, 3405 }, far_ok = function(tile) return tile.x >= 3264 end,
-            far_desc = "inside Varrock's south-east quarter, x >= 3264" })
-        t.exec("goto-goToFancyStore", t.player.goto_tile, 3272, 3397, 0)
-        t.exec("goToFancyStore", t.player.talk_to, "tailorp", 1)
-        t.exec("goToFancyStore-dialog", t.chat.play, {
-            "npc:Now you look like someone",
-            "player:Errr... what are you saying",
-            "npc:I'm just saying that perhaps",
-            "choose:Well, specifically I'm after a couple of bird costumes.",
-            "player:Well, specifically",
-            "npc:Bird costumes?",
-            "npc:I'll need ten eagle feathers",
-            "npc:Bring those",
+        t.exec("asyff.ask", t.player.talk_to, "tailorp", 1)
+        t.exec("asyff.ask-dialog", t.chat.play, {
+            "npc:Now you look like someone who goes to a lot of fancy dress parties.",
+            "player:Errr... what are you saying exactly?", "npc:I'm just saying that perhaps", "npc:Or, if that doesn't interest you",
+            "choose:Well, specifically I'm after a couple of bird costumes.", "player:Well, specifically",
+            "npc:Ah, an inspired choice.", "player:A giant eagle.", "npc:Very interesting.", "npc:Of course if I had the materials",
+            "player:What materials would you need?", "npc:Well, the main problem", "player:Wait a second, you have a supplier?",
+            "npc:Well, there was some chap in desert clothing.", "npc:Anyway, you're probably looking at about 10",
+            "npc:I'd also need some swamp tar", "player:I'll see what I can do.",
         })
-        t.ticks(2)
-        t.expect("asked_asyff", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 4))
-        t.exec("speakAsyffAgain", t.player.talk_to, "tailorp", 1)
-        t.exec("speakAsyffAgain-dialog", t.chat.play, {
-            "player:I've got the feathers and materials you requested.",
-            "choose:Okay, here are the materials. Eagle me up.",
-            "player:Okay, here are the materials",
-            "npc:There you go",
-            "mesbox:You receive two eagle disguises",
+        t.chat.close()
+        t.expect("asyff.asked", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 4))
+        t.exec("asyff.expensive", t.player.talk_to, "tailorp", 1)
+        t.exec("asyff.expensive-dialog", t.chat.play, {
+            "npc:Now you look like someone", "player:Errr...", "npc:I'm just saying", "npc:Or, if that doesn't interest you",
+            "choose:I've got the feathers and materials you requested.", "player:I've got the feathers and materials you requested.",
+            "npc:Certainly. It'll also cost you 50 gold pieces.",
+            "choose:On second thoughts, that's too expensive.", "player:On second thoughts, that's too expensive.",
+            "npc:Well, feel free to come back if you change your mind.",
         })
-        t.exec("speakAsyffAgain.beaks", t.inv.await, "hunting_fake_beak", 2, 8)
-        t.exec("speakAsyffAgain.capes", t.inv.await, "hunting_eagle_cape", 2, 8)
-        t.expect("got_disguise", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 5))
-        t.ticks(2)
-        local _, tile = t.world.tile()
-        local _, lvl = t.world.level()
-        local _, stage = t.quest.stage()
-        local _, beaks = t.inv.count("hunting_fake_beak")
-        local _, capes = t.inv.count("hunting_eagle_cape")
-        t.check("leg.1.end", beaks == 2 and capes == 2, "tile " .. tostring(type(tile) == "table" and (tile.x .. "," .. tile.z) or tile) .. " level " .. tostring(lvl) .. " stage " .. tostring(stage) .. " beaks " .. tostring(beaks) .. " capes " .. tostring(capes))
-        end },
-        { name = "bronze_room", run = function(t)
-        -- LEG 2 BEGIN: returnToEaglesPeak
-        t.ticks(2)
-        -- Door rule, the way back: out of the store's open doorway on foot, Varrock's east gate, the members'
-        -- gate 2935,3450 westward, then overland to the outcrop's free tile 2328,3496 (^eaglepeak_outcrop).
-        local yard_walk = t.player.walk_to(3265, 3405, 30)
-        local _, yard_tile = t.world.tile()
-        t.check("walk-returnToEaglesPeak.yard", yard_walk == "ok", "walk out of the store to the east gate: " .. tostring(yard_walk) .. " at " .. (type(yard_tile) == "table" and (yard_tile.x .. "," .. yard_tile.z) or "?"))
-        t.exec("returnToEaglesPeak.eastGate", t.player.cross_gate, { loc = "guidorgatelclosed", at = { 3264, 3405, 0 },
-            near = { 3264, 3405 }, far_ok = function(tile) return tile.x <= 3263 end,
-            far_desc = "back in Varrock, x <= 3263" })
-        t.exec("goto-returnToEaglesPeak.memberGate", t.player.goto_tile, 2937, 3450, 0)
-        t.exec("returnToEaglesPeak.memberGate", t.player.cross_gate, { loc = "membergater", at = { 2935, 3450, 0 }, near = { 2936, 3450 },
-            far_ok = function(tile) return tile.x <= 2935 end, far_desc = "west of the members' gate, x <= 2935" })
-        t.exec("goto-returnToEaglesPeak", t.player.goto_tile, 2328, 3496, 0)
-        t.exec("returnToEaglesPeak", t.player.click_loc, "eaglepeak_entrance_cave_multi", 1)
-        t.ticks(4)
-        local _, cavern_level = t.world.level()
-        t.check("returnToEaglesPeak.level", cavern_level == 3, "level " .. tostring(cavern_level))
-        local wr = t.player.walk_to(1987, 4950, 40)
-        local _, wp = t.world.tile()
-        t.check("walk-enterBronzeRoom", wr == "ok", "walk to the bronze tunnel mouth: " .. tostring(wr) .. " at " .. (type(wp) == "table" and (wp.x .. "," .. wp.z) or "?"))
-        t.exec("enterBronzeRoom", t.player.click_loc, "eaglepeak_puzzle3_entrancemid", 1)
-        t.ticks(3)
-        local _, room_level = t.world.level()
-        t.check("enterBronzeRoom.level", room_level == 2, "level " .. tostring(room_level))
-        t.exec("goto-attemptToTakeBronzeFeather", t.player.goto_tile, 1974, 4912, 2)
-        t.exec("attemptToTakeBronzeFeather", t.player.click_loc, "eaglepeak_net_trap_inactive", 1)
-        t.ticks(2)
-        t.expect("bronze.net", t.var.expect("varb3105_eaglepeak_puzzle3_nettrap", 1))
-        -- each winch is a solid loc in the room's wall; stand on the free tile in front of it
-        t.exec("goto-winch1", t.player.goto_tile, 1970, 4918, 2)
-        t.exec("winch1", t.player.click_loc, "eaglepeak_winch1", 1)
-        t.ticks(2)
-        t.exec("goto-winch2", t.player.goto_tile, 1978, 4918, 2)
-        t.exec("winch2", t.player.click_loc, "eaglepeak_winch2", 1)
-        t.ticks(2)
-        t.exec("goto-winch3", t.player.goto_tile, 1970, 4911, 2)
-        t.exec("winch3", t.player.click_loc, "eaglepeak_winch3", 1)
-        t.ticks(2)
-        t.exec("goto-winch4", t.player.goto_tile, 1978, 4911, 2)
-        t.exec("winch4", t.player.click_loc, "eaglepeak_winch4", 1)
-        t.ticks(3)
-        t.expect("bronze.net_up", t.var.expect("varb3105_eaglepeak_puzzle3_nettrap", 0))
-        t.exec("goto-grabBronzeFeather", t.player.goto_tile, 1974, 4912, 2)
-        t.exec("grabBronzeFeather", t.player.click_loc, "eaglepeak_dungeon_pedestal_puzzle3", 1)
-        t.exec("grabBronzeFeather.item", t.inv.await, "eaglepeak_crystal_feather3", 1, 8)
-        -- the Tunnel (eaglepeak_puzzle3_exitmid 1974,4907) is a north-edge wall of 1974,4907: pressed from the room tile 1974,4908
-        t.exec("goto-enterMainCavernFromBronze", t.player.goto_tile, 1974, 4908, 2)
-        t.exec("enterMainCavernFromBronze", t.player.click_loc, "eaglepeak_puzzle3_exitmid", 1)
-        t.ticks(3)
-        local _, tile = t.world.tile()
-        local _, lvl = t.world.level()
-        local _, stage = t.quest.stage()
-        local _, feathers = t.inv.count("eaglepeak_crystal_feather3")
-        local _, beaks = t.inv.count("hunting_fake_beak")
-        local _, capes = t.inv.count("hunting_eagle_cape")
-        t.check("leg.2.end", feathers == 1 and lvl == 3, "tile " .. tostring(type(tile) == "table" and (tile.x .. "," .. tile.z) or tile) .. " level " .. tostring(lvl) .. " stage " .. tostring(stage) .. " bronze feather " .. tostring(feathers) .. " beaks " .. tostring(beaks) .. " capes " .. tostring(capes))
-        -- LEG 2 END
-        end },
-        { name = "silver_room", run = function(t)
-        -- LEG 3 BEGIN: enterSilverRoom
-        t.ticks(2)
-        t.exec("goto-enterSilverRoom", t.player.goto_tile, 1987, 4971, 3)
-        t.exec("enterSilverRoom", t.player.click_loc, "eaglepeak_puzzle2_entrancemid", 1)
-        t.ticks(3)
-        local _, silver_level = t.world.level()
-        t.check("enterSilverRoom.level", silver_level == 2, "level " .. tostring(silver_level))
-        t.exec("goto-inspectSilverPedestal", t.player.goto_tile, 1947, 4872, 2)
-        t.exec("inspectSilverPedestal", t.player.click_loc, "eaglepeak_dungeon_pedestal_puzzle2", 1)
-        t.ticks(2)
-        t.expect("silver.pedestal", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 1))
-        t.exec("goto-inspectRocks1", t.player.goto_tile, 1961, 4873, 2)
-        t.exec("inspectRocks1", t.player.click_loc, "eaglepeak_hunting_trail_spawn1", 1)
-        t.ticks(2)
-        t.expect("silver.rocks1", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 2))
-        t.exec("goto-inspectRocks2", t.player.goto_tile, 1967, 4877, 2)
-        t.exec("inspectRocks2", t.player.click_loc, "eaglepeak_hunting_trail_spawn2", 1)
-        t.ticks(2)
-        t.expect("silver.rocks2", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 3))
-        t.exec("goto-inspectOpening", t.player.goto_tile, 1971, 4884, 2)
-        t.exec("inspectOpening", t.player.click_loc, "eaglepeak_kebbit_cavemid", 1)
-        t.ticks(2)
-        t.exec("inspectOpening-dialog", t.chat.play, { "mesbox:A kebbit watches from the hole" })
-        t.expect("silver.opening", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 4))
-        t.exec("threatenKebbit", t.player.talk_to, "eaglepeak_uber_kebbit", 3)
-        t.exec("threatenKebbit-dialog", t.chat.play, {
-            "npc:Squeak!",
-            "choose:Taunt the kebbit.",
-            "player:Come on then",
+        t.chat.close()
+        t.exec("asyff.make", t.player.talk_to, "tailorp", 1)
+        t.exec("asyff.make-dialog", t.chat.play, {
+            "npc:Now you look like someone", "player:Errr...", "npc:I'm just saying", "npc:Or, if that doesn't interest you",
+            "choose:I've got the feathers and materials you requested.", "player:I've got the feathers",
+            "npc:Certainly. It'll also cost you 50 gold pieces.",
+            "choose:Okay, here are the materials. Eagle me up.", "player:Okay, here are the materials.  Eagle me up.",
+            "npc:There we go; two eagle costumes.", "player:Thanks.",
         })
-        t.ticks(2)
-        t.expect("silver.threatened", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 5))
-        t.exec("pickUpActualSilverFeather", t.player.click_obj, "eaglepeak_crystal_feather2")
-        t.exec("pickUpActualSilverFeather.item", t.inv.await, "eaglepeak_crystal_feather2", 1, 8)
-        t.exec("goto-enterMainCavernFromSilver", t.player.goto_tile, 1947, 4868, 2)
-        t.exec("enterMainCavernFromSilver", t.player.click_loc, "eaglepeak_puzzle2_exitmid", 1)
+        t.chat.close()
+        t.expect("asyff.costumes", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 5))
+        t.exec("asyff.beaks", t.inv.await, "hunting_fake_beak", 2, 8)
+        t.exec("asyff.capes", t.inv.await, "hunting_eagle_cape", 2, 8)
+
+        -- chasm: the disguise worn across the chasm ([1179..1187]); the door locked ([1221..1230]).
+        t.ticklog.mark("leg.chasm")
+        t.cheat("::tele 3_31_77_21_39")
         t.ticks(3)
-        local _, tile = t.world.tile()
-        local _, lvl = t.world.level()
-        local _, stage = t.quest.stage()
-        local _, silver = t.inv.count("eaglepeak_crystal_feather2")
-        local _, bronze = t.inv.count("eaglepeak_crystal_feather3")
-        t.check("leg.3.end", silver == 1 and bronze == 1 and lvl == 3, "tile " .. tostring(type(tile) == "table" and (tile.x .. "," .. tile.z) or tile) .. " level " .. tostring(lvl) .. " stage " .. tostring(stage) .. " silver feather " .. tostring(silver) .. " bronze feather " .. tostring(bronze))
-        -- LEG 3 END
-        end },
-        { name = "gold_room", run = function(t)
-        -- LEG 4 BEGIN: enterGoldRoom
-        -- GUIDE-GAP: fillFeeder7 (feeder1a) is the guide's recovery step for a blocked lever 1 (gold_room.rs2:173); the main path never blocks lever 1, and pressing it early moves mechanical bird 1 out of order
-        -- GUIDE-GAP: fillFeeder3 shown only after the wrong bird (bird 2) was moved; the guide's own route never shows it, gold_room.rs2:186 maps feeder3a to bird 2 and gold_room.rs2:63 refuses it before the wing gate is down
-        t.ticks(2)
-        -- a short REACH hop off the silver mouth tile (the client walker stalls on it; reach.py walks it), then walk the cavern floor
-        t.exec("goto-enterGoldRoom-off-mouth", t.player.goto_tile, 1988, 4973, 3)
-        local walk_result = t.player.walk_to(2022, 4982, 60)
-        local _, walk_tile = t.world.tile()
-        t.check("walk-enterGoldRoom", walk_result == "ok", "walk to the gold tunnel mouth: " .. tostring(walk_result) .. " at " .. (type(walk_tile) == "table" and (walk_tile.x .. "," .. walk_tile.z) or "?"))
-        t.exec("enterGoldRoom", t.player.click_loc, "eaglepeak_puzzle1_entrancemid", 1)
-        t.ticks(3)
-        local _, gold_level = t.world.level()
-        t.check("enterGoldRoom.level", gold_level == 2, "level " .. tostring(gold_level))
-        -- the room lands on the birdseed holder's own solid tile 1958,4906 (content: landing_audit SOLID ^eaglepeak_gold_room); step to the free tile west of it
-        t.exec("goto-collectFeed", t.player.goto_tile, 1957, 4906, 2)
-        for i = 1, 6 do
-            t.exec("collectFeed-" .. i, t.player.click_loc, "eaglepeak_birdseed_dispenser", 1)
-            t.exec("collectFeed-" .. i .. ".count", t.inv.await, "eaglepeak_bird_seed", i, 8)
+        t.exec("chasm.wear.beak", t.player.equip, "hunting_fake_beak")
+        t.exec("chasm.wear.cape", t.player.equip, "hunting_eagle_cape")
+        t.exec("chasm.hatchling", shout, "chasm.hatchling")
+        t.exec("chasm.hatchling-dialog", t.chat.play, {
+            "player:Hello Nickolaus", "npc:What's this, a young hatchling?", "player:No, Nickolaus, it's me!",
+            "npc:You're sure...you're sure", "player:No of course not.", "npc:Wow, that really is a very convincing disguise.",
+            "player:Yes, I have one right here.", "npc:Well bring it over here then.",
+        })
+        t.chat.close()
+        t.exec("chasm.door.walk", t.player.goto_tile, 2002, 4947, 3)
+        t.exec("chasm.door.locked", t.player.click_loc, "eaglepeak_gate", 1)
+        t.exec("chasm.door.locked-dialog", t.chat.play, { "mesbox:The door seems to be locked in place." })
+        t.chat.close()
+
+        -- The rooms are copies; a room tile is the copy's corner + (template - 1920,4864).
+        local cx, cz = 0, 0
+        local function enter_room(name, loc, landing_dx, landing_dz)
+            t.exec(name, t.player.click_loc, loc, 1)
+            t.await({ match = function()
+                local r, tile = t.world.tile()
+                return r == "ok" and type(tile) == "table" and tile.x > 6400 and tile.level == 2
+            end, note = name .. ": into the room's copy" }, 15)
+            local _, tile = t.world.tile()
+            t.check(name .. ".copy", type(tile) == "table" and tile.x > 6400, "in the copy at " .. reading())
+            if type(tile) == "table" then
+                cx, cz = tile.x - landing_dx, tile.z - landing_dz
+            end
+            t.ticks(2)
         end
-        t.exec("goto-pullLever1Down", t.player.goto_tile, 1943, 4910, 2)
-        t.exec("pullLever1Down", t.player.click_loc, "eaglepeak_puzzle1_lever3", 1)
-        t.ticks(2)
-        t.expect("gold.lever3.gate", t.var.expect("varb3092_eaglepeak_puzzle1_gate3", 1))
-        t.exec("goto-fillFeeder1", t.player.goto_tile, 1966, 4891, 2)
-        t.exec("fillFeeder1", t.player.use_on, "eaglepeak_bird_seed", t.player.by_symbol("loc", "eaglepeak_bird_feeder4"))
-        t.ticks(2)
-        t.expect("gold.feeder4.bird", t.var.expect("varb3098_eaglepeak_puzzle1_mechbird5", 1))
-        t.exec("goto-fillFeeder2", t.player.goto_tile, 1962, 4895, 2)
-        t.exec("fillFeeder2", t.player.use_on, "eaglepeak_bird_seed", t.player.by_symbol("loc", "eaglepeak_bird_feeder3"))
-        t.ticks(2)
-        t.expect("gold.feeder3.bird", t.var.expect("varb3097_eaglepeak_puzzle1_mechbird4", 1))
-        t.exec("goto-pullLever2Down", t.player.goto_tile, 1977, 4891, 2)
-        t.exec("pullLever2Down", t.player.click_loc, "eaglepeak_puzzle1_lever4", 1)
-        t.ticks(2)
-        t.expect("gold.lever4.gate", t.var.expect("varb3093_eaglepeak_puzzle1_gate4", 1))
-        t.exec("goto-pushLever1Up", t.player.goto_tile, 1943, 4910, 2)
-        t.exec("pushLever1Up", t.player.click_loc, "eaglepeak_puzzle1_lever3", 2)
-        t.ticks(2)
-        t.expect("gold.lever3.up", t.var.expect("varb3092_eaglepeak_puzzle1_gate3", 0))
-        t.exec("goto-fillFeeder4", t.player.goto_tile, 1947, 4899, 2)
-        t.exec("fillFeeder4", t.player.use_on, "eaglepeak_bird_seed", t.player.by_symbol("loc", "eaglepeak_bird_feeder2"))
-        t.ticks(2)
-        t.expect("gold.feeder2.bird", t.var.expect("varb3095_eaglepeak_puzzle1_mechbird2", 1))
-        local _, tile = t.world.tile()
-        local _, lvl = t.world.level()
-        local _, stage = t.quest.stage()
-        local _, seeds = t.inv.count("eaglepeak_bird_seed")
-        local _, bronze = t.inv.count("eaglepeak_crystal_feather3")
-        local _, silver = t.inv.count("eaglepeak_crystal_feather2")
-        t.check("leg.4.end", seeds == 3 and lvl == 2 and bronze == 1 and silver == 1, "tile " .. tostring(type(tile) == "table" and (tile.x .. "," .. tile.z) or tile) .. " level " .. tostring(lvl) .. " stage " .. tostring(stage) .. " seeds " .. tostring(seeds) .. " bronze " .. tostring(bronze) .. " silver " .. tostring(silver))
-        -- LEG 4 END
-        end },
-        { name = "gold_to_door", run = function(t)
-        -- LEG 5 BEGIN: pullLever3Down
-        t.ticks(2)
-        t.exec("goto-pullLever3Down", t.player.goto_tile, 1935, 4903, 2)
-        t.exec("pullLever3Down", t.player.click_loc, "eaglepeak_puzzle1_lever1", 1)
-        t.ticks(2)
-        t.expect("gold.lever1.gate", t.var.expect("varb3090_eaglepeak_puzzle1_gate1", 1))
-        -- guide order (gold_room.rs2 eaglepeak_gold_feeder_ready which=1): gate3 up, gate4 down, gate1 down -> feeder1 takes the seed and moves bird 1
-        t.exec("goto-fillFeeder5", t.player.goto_tile, 1945, 4914, 2)
-        local _, seeds_before_5 = t.inv.count("eaglepeak_bird_seed")
-        t.exec("fillFeeder5", t.player.use_on, "eaglepeak_bird_seed", t.player.by_symbol("loc", "eaglepeak_bird_feeder1"))
-        t.ticks(2)
-        t.expect("gold.feeder1.bird", t.var.expect("varb3094_eaglepeak_puzzle1_mechbird1", 1))
-        local _, seeds_after_5 = t.inv.count("eaglepeak_bird_seed")
-        t.check("fillFeeder5.spent", seeds_after_5 == seeds_before_5 - 1, "seed spent on feeder1: " .. tostring(seeds_before_5) .. " -> " .. tostring(seeds_after_5))
-        t.exec("goto-pullLever4Down", t.player.goto_tile, 1926, 4915, 2)
-        t.exec("pullLever4Down", t.player.click_loc, "eaglepeak_puzzle1_lever2", 1)
-        t.ticks(2)
-        t.expect("gold.lever2.gate", t.var.expect("varb3091_eaglepeak_puzzle1_gate2", 1))
-        t.exec("goto-fillFeeder6", t.player.goto_tile, 1935, 4898, 2)
-        t.exec("fillFeeder6", t.player.use_on, "eaglepeak_bird_seed", t.player.by_symbol("loc", "eaglepeak_bird_feeder2a"))
-        t.ticks(2)
-        t.expect("gold.feeder2a.bird", t.var.expect("varb3096_eaglepeak_puzzle1_mechbird3", 1))
-        local _, seeds_after_6 = t.inv.count("eaglepeak_bird_seed")
-        t.exec("goto-fillFeeder4Again", t.player.goto_tile, 1947, 4899, 2)
-        t.exec("fillFeeder4Again", t.player.use_on, "eaglepeak_bird_seed", t.player.by_symbol("loc", "eaglepeak_bird_feeder2"))
-        t.ticks(2)
-        local _, seeds_after_again = t.inv.count("eaglepeak_bird_seed")
-        t.check("fillFeeder4Again.kept", seeds_after_again == seeds_after_6, "feeder2 already seeded, seed kept: " .. tostring(seeds_after_6) .. " -> " .. tostring(seeds_after_again))
-        t.exec("goto-grabGoldFeather", t.player.goto_tile, 1928, 4906, 2)
-        t.exec("grabGoldFeather", t.player.click_loc, "eaglepeak_dungeon_pedestal_puzzle1", 1)
-        t.exec("grabGoldFeather.count", t.inv.await, "eaglepeak_crystal_feather1", 1, 8)
-        -- the Tunnel (eaglepeak_puzzle1_exitmid 1957,4909) is a south-edge wall of 1957,4909: pressed from the room tile 1957,4908
-        t.exec("goto-enterMainCavernFromGold", t.player.goto_tile, 1957, 4908, 2)
-        t.exec("enterMainCavernFromGold", t.player.click_loc, "eaglepeak_puzzle1_exitmid", 1)
+        local function room(tx, tz)
+            return cx + (tx - 1920), cz + (tz - 4864)
+        end
+        local function room_goto(name, tx, tz)
+            local x, z = room(tx, tz)
+            t.exec(name, t.player.goto_tile, x, z, 2)
+        end
+        local function leave_room(name, loc, x, z)
+            t.exec(name, t.player.click_loc, loc, 1)
+            t.await({ match = function() return reading() == string.format("%d,%d,3", x, z) end,
+                note = name .. ": back in the cavern" }, 15)
+            t.check(name .. ".out", reading() == string.format("%d,%d,3", x, z), "after the tunnel: " .. reading())
+        end
+
+        -- bronze ([1240..1329]).
+        t.ticklog.mark("leg.bronze")
+        t.exec("bronze.walk", t.player.goto_tile, 1987, 4949, 3)
+        enter_room("bronze.enter", "eaglepeak_puzzle3_entrancemid", 54, 44)
+        t.expect("bronze.entered", t.var.expect("varb3113_eaglepeak_entered_puzzle3", 1))
+        room_goto("bronze.net.walk", 1973, 4913)
+        t.exec("bronze.net", t.player.click_loc, "eaglepeak_net_trap_inactive", 1)
+        t.await({ match = function() return var("varb3105_eaglepeak_puzzle3_nettrap") == 1 end, note = "the net up" }, 15)
+        t.expect("bronze.netup", t.var.expect("varb3105_eaglepeak_puzzle3_nettrap", 1))
+        for _, w in ipairs({ { "eaglepeak_winch3", 1970, 4911 }, { "eaglepeak_winch4", 1978, 4911 },
+                { "eaglepeak_winch1", 1970, 4918 }, { "eaglepeak_winch2", 1978, 4918 } }) do
+            room_goto("bronze." .. w[1] .. ".walk", w[2], w[3])
+            t.exec("bronze." .. w[1], t.player.click_loc, w[1], 1)
+            t.ticks(4)
+        end
+        t.expect("bronze.allwinches", t.var.expect("varb3100_eaglepeak_puzzle3_allwinches", 15))
+        t.expect("bronze.netdown", t.var.expect("varb3105_eaglepeak_puzzle3_nettrap", 0))
         t.ticks(3)
-        local _, main_level = t.world.level()
-        t.check("enterMainCavernFromGold.level", main_level == 3, "level " .. tostring(main_level))
-        -- a short REACH hop off the gold mouth tile, as for the silver one (the client walker stalls on it; reach.py walks it), then walk the floor
-        t.exec("goto-off-gold-mouth", t.player.goto_tile, 2021, 4982, 3)
-        local door_walk = t.player.walk_to(2002, 4948, 60)
-        local _, door_tile = t.world.tile()
-        t.check("walk-useBronzeFeathersOnStoneDoor", door_walk == "ok", "walk to the stone door: " .. tostring(door_walk) .. " at " .. (type(door_tile) == "table" and (door_tile.x .. "," .. door_tile.z) or "?"))
-        t.exec("useBronzeFeathersOnStoneDoor", t.player.use_on, "eaglepeak_crystal_feather3", t.player.by_symbol("loc", "eaglepeak_gate_mirror"))
-        t.ticks(2)
-        t.expect("door.bronze", t.var.expect("varb3108_eaglepeak_eagledoor_feather3", 1))
-        t.exec("useSilverFeathersOnStoneDoor", t.player.use_on, "eaglepeak_crystal_feather2", t.player.by_symbol("loc", "eaglepeak_gate_mirror"))
-        t.ticks(2)
-        t.expect("door.silver", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 6))
-        t.exec("useGoldFeathersOnStoneDoor", t.player.use_on, "eaglepeak_crystal_feather1", t.player.by_symbol("loc", "eaglepeak_gate_mirror"))
-        t.ticks(2)
-        t.expect("door.gold", t.var.expect("varb3107_eaglepeak_eagledoor_feather1", 1))
-        local _, tile = t.world.tile()
-        local _, lvl = t.world.level()
-        local _, stage = t.quest.stage()
-        local _, left = t.inv.count("eaglepeak_bird_seed")
-        t.check("leg.5.end", lvl == 3 and stage == 15, "tile " .. tostring(type(tile) == "table" and (tile.x .. "," .. tile.z) or tile) .. " level " .. tostring(lvl) .. " stage " .. tostring(stage) .. " all three feathers inserted, seeds left " .. tostring(left))
-        -- LEG 5 END
-        end },
-        { name = "door_to_charlie", run = function(t)
-        -- LEG 6 BEGIN: useBronzeSilverFeathersOnStoneDoor
-        -- the guide's two-feather variants are states of the same door: all three feathers are in, read the three door vars
-        local _, f1 = t.var.varbit("varb3107_eaglepeak_eagledoor_feather1")
-        local _, f3 = t.var.varbit("varb3108_eaglepeak_eagledoor_feather3")
-        local _, f2 = t.var.varbit("varb3099_eaglepeak_puzzle2_tracking")
-        local door_reading = "gold " .. tostring(f1) .. " bronze " .. tostring(f3) .. " silver tracking " .. tostring(f2)
-        t.check("useBronzeSilverFeathersOnStoneDoor", f3 == 1 and f2 == 6, "bronze and silver recesses hold their feathers: " .. door_reading)
-        t.check("useGoldBronzeFeathersOnStoneDoor", f1 == 1 and f3 == 1, "gold and bronze recesses hold their feathers: " .. door_reading)
-        t.check("useGoldSilverFeathersOnStoneDoor", f1 == 1 and f2 == 6, "gold and silver recesses hold their feathers: " .. door_reading)
-        t.exec("useFeathersOnStoneDoor", t.player.click_loc, "eaglepeak_gate_mirror", 1)
-        t.ticks(3)
-        local _, door_x = t.world.tile()
-        t.check("useFeathersOnStoneDoor.passed", type(door_x) == "table" and door_x.x >= 2003, "teleported past the door to " .. tostring(type(door_x) == "table" and (door_x.x .. "," .. door_x.z) or door_x))
-        t.exec("wear-beak", t.player.equip, "hunting_fake_beak")
-        t.exec("wear-cape", t.player.equip, "hunting_eagle_cape")
-        t.ticks(2)
-        t.exec("sneakPastEagle", t.player.talk_to, "eaglepeak_eagle_guard", 1)
-        t.ticks(4)
-        t.expect("sneakPastEagle.stage", t.var.expect("varb2780_eaglepeak_quest", 20))
-        local _, nest_tile = t.world.tile()
-        t.check("sneakPastEagle.nest", type(nest_tile) == "table" and nest_tile.z >= 4956, "in the nest at " .. tostring(type(nest_tile) == "table" and (nest_tile.x .. "," .. nest_tile.z) or nest_tile))
-        t.exec("speakToNickolaus", t.player.talk_to, "eaglepeak_nickolaus", 1)
-        t.exec("speakToNickolaus-dialog", t.chat.play, {
-            "npc:You made it! That disguise is perfect.",
-            "player:Charlie sent me",
-            "npc:Right. I can't stay in here.",
-            "npc:Once we're outside",
-            "mesbox:Nickolaus takes the spare disguise",
+        room_goto("bronze.pedestal.walk", 1974, 4916)
+        t.exec("bronze.take", t.player.click_loc, "eaglepeak_dungeon_pedestal_puzzle3", 1)
+        t.exec("bronze.feather", t.inv.await, "eaglepeak_crystal_feather3", 1, 10)
+        room_goto("bronze.exit.walk", 1974, 4908)
+        leave_room("bronze.leave", "eaglepeak_puzzle3_exitmid", 1987, 4949)
+        t.exec("bronze.door.walk", t.player.goto_tile, 2002, 4948, 3)
+        t.exec("bronze.door.metal", t.player.use_on, "eaglepeak_metal_feather", t.player.by_symbol("loc", "eaglepeak_gate_mirror"))
+        t.exec("bronze.door.metal-dialog", t.chat.play, { "mesbox:Unfortunately this metal feather doesn't seem to match" })
+        t.chat.close()
+        t.exec("bronze.door.insert", t.player.use_on, "eaglepeak_crystal_feather3", t.player.by_symbol("loc", "eaglepeak_gate_mirror"))
+        t.exec("bronze.door.insert-dialog", t.chat.play, { "mesbox:You insert the metallic feather into one of the feather-shaped" })
+        t.chat.close()
+        t.expect("bronze.door.status", t.var.expect("varb3106_eaglepeak_eagledoor_status", 2))
+
+        -- silver ([1343..1507]).
+        t.ticklog.mark("leg.silver")
+        t.exec("silver.walk", t.player.goto_tile, 1987, 4972, 3)
+        enter_room("silver.enter", "eaglepeak_puzzle2_entrancemid", 27, 4)
+        room_goto("silver.pedestal.walk", 1947, 4872)
+        t.exec("silver.pedestal", t.player.click_loc, "eaglepeak_dungeon_pedestal_puzzle2", 1)
+        t.exec("silver.pedestal-dialog", t.chat.play, { "mesbox:There is a clear patch in the layer of dust" })
+        t.chat.close()
+        t.expect("silver.tracking1", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 1))
+        room_goto("silver.dummy.walk", 1938, 4874)
+        t.exec("silver.dummy", t.player.click_loc, "eaglepeak_hunting_trail_spawn_dummy", 1)
+        t.ticks(5)
+        room_goto("silver.rocks1.walk", 1960, 4875)
+        t.exec("silver.rocks1", t.player.click_loc, "eaglepeak_hunting_trail_spawn1", 1)
+        t.exec("silver.rocks1-dialog", t.chat.play, { "mesbox:These rocks appear to have shifted recently." })
+        t.chat.close()
+        t.expect("silver.tracking2", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 2))
+        room_goto("silver.rocks2.walk", 1966, 4879)
+        t.exec("silver.rocks2", t.player.click_loc, "eaglepeak_hunting_trail_spawn2", 1)
+        t.exec("silver.rocks2-dialog", t.chat.play, { "mesbox:After carefully examining the rocks" })
+        t.chat.close()
+        t.expect("silver.tracking3", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 3))
+        room_goto("silver.opening.walk", 1971, 4885)
+        t.exec("silver.opening", t.player.click_loc, "eaglepeak_kebbit_cavemid", 1)
+        t.await({ match = function() return var("varb3099_eaglepeak_puzzle2_tracking") == 4 end, note = "the kebbit leaps out" }, 15)
+        t.ticks(6)
+        -- The server tile is the landing (4880); the client may draw the exactmove's end (4883).
+        local kx, kz = room(1971, 4880)
+        local _, kz2 = room(1971, 4883)
+        t.check("silver.stumbled", reading() == string.format("%d,%d,2", kx, kz) or reading() == string.format("%d,%d,2", kx, kz2),
+            "knocked back to the copy's 1971,4880 (or the move's end 4883): " .. reading())
+        t.exec("silver.threaten", t.player.talk_to, "eaglepeak_uber_kebbit", 3)
+        t.exec("silver.threaten-dialog", t.chat.play, {
+            "player:Hey, give me that!", "mesbox:The kebbit stares at you.", "choose:Taunt the kebbit.",
+            "player:Give me that or... Er...", "player:Your mother was a hamster",
         })
+        t.chat.close()
+        t.await({ match = function() return var("varb3099_eaglepeak_puzzle2_tracking") == 5 end, note = "the feather dropped" }, 15)
+        t.expect("silver.tracking5", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 5))
+        t.exec("silver.take", t.player.click_obj, "eaglepeak_crystal_feather2")
+        t.exec("silver.feather", t.inv.await, "eaglepeak_crystal_feather2", 1, 10)
+        room_goto("silver.exit.walk", 1947, 4868)
+        leave_room("silver.leave", "eaglepeak_puzzle2_exitmid", 1987, 4972)
+        t.exec("silver.door.walk", t.player.goto_tile, 2002, 4947, 3)
+        t.exec("silver.door.insert", t.player.use_on, "eaglepeak_crystal_feather2", t.player.by_symbol("loc", "eaglepeak_gate"))
+        t.exec("silver.door.insert-dialog", t.chat.play, { "mesbox:You insert the metallic feather" })
+        t.chat.close()
+        t.expect("silver.inserted", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 6))
+
+        -- gold: the recorded solve ([1542..1998]), each action's varbits as recorded.
+        t.ticklog.mark("leg.gold")
+        t.exec("gold.walk", t.player.goto_tile, 2022, 4982, 3)
+        enter_room("gold.enter", "eaglepeak_puzzle1_entrancemid", 36, 43)
+        room_goto("gold.seed.walk", 1957, 4906)
+        for i = 1, 11 do
+            t.exec("gold.seed-" .. i, t.player.click_loc, "eaglepeak_birdseed_dispenser", 1)
+            t.exec("gold.seed-" .. i .. ".count", t.inv.await, "eaglepeak_bird_seed", i, 8)
+        end
+        local function lever(name, loc, op, tx, tz, reset)
+            room_goto(name .. ".walk", tx, tz)
+            t.exec(name, t.player.click_loc, loc, op)
+            t.await({ match = function() return var("varb3089_eaglepeak_puzzle1_reset") == reset end, note = name .. " -> " .. reset }, 15)
+            t.expect(name .. ".reset", t.var.expect("varb3089_eaglepeak_puzzle1_reset", reset))
+        end
+        local function feed(name, loc, tx, tz, reset, ticks)
+            room_goto(name .. ".walk", tx, tz)
+            t.exec(name, t.player.use_on, "eaglepeak_bird_seed", t.player.by_symbol("loc", loc))
+            t.ticks(ticks)
+            t.expect(name .. ".reset", t.var.expect("varb3089_eaglepeak_puzzle1_reset", reset))
+        end
+        lever("gold.lever3", "eaglepeak_puzzle1_lever3", 1, 1944, 4911, 4)
+        feed("gold.feeder4", "eaglepeak_bird_feeder4", 1965, 4890, 260, 12)
+        feed("gold.feeder3", "eaglepeak_bird_feeder3", 1961, 4894, 388, 12)
+        lever("gold.lever4", "eaglepeak_puzzle1_lever4", 1, 1977, 4891, 396)
+        feed("gold.feeder3a", "eaglepeak_bird_feeder3a", 1961, 4901, 268, 12)
+        feed("gold.feeder2", "eaglepeak_bird_feeder2", 1948, 4898, 300, 18)
+        lever("gold.lever1", "eaglepeak_puzzle1_lever1", 1, 1936, 4902, 301)
+        feed("gold.feeder2a.bounce", "eaglepeak_bird_feeder2a", 1935, 4896, 301, 14)
+        feed("gold.feeder1", "eaglepeak_bird_feeder1", 1946, 4915, 317, 14)
+        feed("gold.feeder1a", "eaglepeak_bird_feeder1a", 1931, 4917, 301, 14)
+        lever("gold.lever3.up", "eaglepeak_puzzle1_lever3", 2, 1944, 4911, 297)
+        feed("gold.feeder1.again", "eaglepeak_bird_feeder1", 1946, 4915, 313, 14)
+        lever("gold.lever2", "eaglepeak_puzzle1_lever2", 1, 1926, 4915, 315)
+        feed("gold.feeder2a", "eaglepeak_bird_feeder2a", 1935, 4896, 283, 14)
+        feed("gold.feeder2.again", "eaglepeak_bird_feeder2", 1948, 4898, 347, 14)
+        room_goto("gold.pedestal.walk", 1929, 4907)
+        t.exec("gold.take", t.player.click_loc, "eaglepeak_dungeon_pedestal_puzzle1", 1)
+        t.exec("gold.feather", t.inv.await, "eaglepeak_crystal_feather1", 1, 10)
+        room_goto("gold.exit.walk", 1957, 4908)
+        leave_room("gold.leave", "eaglepeak_puzzle1_exitmid", 2022, 4982)
+        t.exec("gold.door.walk", t.player.goto_tile, 2002, 4947, 3)
+        t.exec("gold.door.insert", t.player.use_on, "eaglepeak_crystal_feather1", t.player.by_symbol("loc", "eaglepeak_gate"))
+        t.exec("gold.door.insert-dialog", t.chat.play, { "mesbox:As you insert the metallic feather into the final indentation" })
+        t.chat.close()
+        t.expect("gold.stage20", t.quest.expect_stage("freed_path"))
+
+        -- nest: through the door, past the eagle, the disguise handed over ([2034..2163]).
+        t.ticklog.mark("leg.nest")
+        t.exec("nest.door", t.player.click_loc, "eaglepeak_gate", 1, { settle_edge = function()
+            if reading() == "2003,4947,3" then
+                return "through at 2003,4947"
+            end
+        end })
+        t.await({ match = function() return reading() == "2003,4947,3" end, note = "through the stone door" }, 10)
+        t.check("nest.door.through", reading() == "2003,4947,3", "after the door: " .. reading())
+        t.exec("nest.guard.walk", t.player.goto_tile, 2007, 4953, 3)
+        t.exec("nest.sneak", t.player.talk_to, "eaglepeak_eagle_guard", 1)
+        t.await({ match = function() return reading() == "2007,4957,3" end, note = "past the eagle" }, 12)
+        t.check("nest.sneak.past", reading() == "2007,4957,3", "after the sneak: " .. reading())
         t.ticks(2)
-        t.expect("quest.stage.meet_camp", t.quest.expect_stage("meet_camp"))
-        -- the nest is cut off from the floor: the guard lets the disguised player back out (sneak.rs2:25)
-        t.exec("leavePeak.guard", t.player.talk_to, "eaglepeak_eagle_guard", 1)
-        t.ticks(4)
-        local _, out_tile = t.world.tile()
-        t.check("leavePeak.guard.out", type(out_tile) == "table" and out_tile.z < 4956, "back on the cavern floor at " .. tostring(type(out_tile) == "table" and (out_tile.x .. "," .. out_tile.z) or out_tile))
-        -- the guard drops the player in the passage east of the stone door (^eaglepeak_nest_out 2007,4952; reach.py
-        -- to the exit: NEEDS-DOOR via eaglepeak_gate_mirror 2003,4948): press the door, which from the east opens
-        -- back onto the cavern floor (feather_door.rs2 [label,eaglepeak_door_open] -> ^eaglepeak_door_south 2002,4948)
-        t.exec("leavePeak.stoneDoor", t.player.click_loc, "eaglepeak_gate_mirror", 1)
-        t.ticks(2)
-        local _, floor_tile = t.world.tile()
-        t.check("leavePeak.stoneDoor.floor", type(floor_tile) == "table" and floor_tile.x <= 2002, "back through the stone door to " .. (type(floor_tile) == "table" and (floor_tile.x .. "," .. floor_tile.z) or tostring(floor_tile)))
-        -- the Exit (eaglepeak_human_exitmid 1993,4983) is an east-edge wall: walk the cavern floor to 1994,4983 and press it
-        local leave_walk = t.player.walk_to(1994, 4983, 60)
-        local _, leave_tile = t.world.tile()
-        t.check("walk-leavePeak", leave_walk == "ok", "walk to the cavern exit: " .. tostring(leave_walk) .. " at " .. (type(leave_tile) == "table" and (leave_tile.x .. "," .. leave_tile.z) or "?"))
-        t.exec("leavePeak", t.player.click_loc, "eaglepeak_human_exitmid", 1)
-        t.ticks(3)
-        local _, camp_tile = t.world.tile()
-        t.check("leavePeak.outside", type(camp_tile) == "table" and camp_tile.z < 4000, "left the cavern to " .. tostring(type(camp_tile) == "table" and (camp_tile.x .. "," .. camp_tile.z) or camp_tile))
-        t.exec("goto-speakToNickolausInTheCamp", t.player.goto_tile, 2317, 3503, 0)
-        t.exec("speakToNickolausInTheCamp", t.player.talk_to, "eaglepeak_nickolaus_campsite", 1)
-        t.exec("speakToNickolausInTheCamp-dialog", t.chat.play, {
-            "npc:You found me!",
-            "player:Well I was originally sent to find you because of a ferret.",
-            "npc:Right. Watch closely",
-            "choose:That sounds good to me.",
-            "player:That sounds good to me.",
-            "mesbox:Nickolaus sets a box trap",
-            "mesbox:A ferret springs the trap",
-            "mesbox:You receive a ferret",
+        t.exec("nest.handover", t.player.talk_to, "eaglepeak_nickolaus", 1)
+        t.exec("nest.handover-dialog", t.chat.play, {
+            "player:Hello Nickolaus", "npc:What's this, a young hatchling?", "player:No, Nickolaus, it's me!",
+            "npc:You're sure...", "player:No of course not.", "npc:Wow, that really is a very convincing disguise.",
+            "player:Yes, I have one right here.", "mesbox:You give Nickolaus a fake beak and an eagle feather cape.",
+            "npc:Excellent, now there is no way the eagle", "npc:Now you run off",
         })
+        t.chat.close()
+        t.expect("nest.stage25", t.quest.expect_stage("meet_camp"))
+        t.exec("nest.again", t.player.talk_to, "eaglepeak_nickolaus", 1)
+        t.exec("nest.again-dialog", t.chat.play, {
+            "player:I've given you the disguise you needed, can we go now?", "npc:Calm down.",
+        })
+        t.chat.close()
+        t.exec("nest.out.walk", t.player.goto_tile, 2007, 4957, 3)
+        t.exec("nest.out", t.player.talk_to, "eaglepeak_eagle_guard", 1)
+        t.await({ match = function() return reading() == "2007,4953,3" end, note = "back past the eagle" }, 12)
+        t.exec("nest.unwear.beak", t.player.unequip, "hunting_fake_beak")
+        t.exec("nest.unwear.cape", t.player.unequip, "hunting_eagle_cape")
         t.ticks(2)
-        t.expect("quest.stage.got_ferret", t.quest.expect_stage("got_ferret"))
-        t.exec("ferret.count", t.inv.await, "hunting_ferret", 1, 5)
-        t.exec("goto-speakToCharlieAgain", t.player.goto_tile, 2607, 3264, 0)
-        local _, before_hand_in = t.skill.snapshot()
-        t.exec("speakToCharlieAgain", t.player.talk_to, "eaglepeak_zookeeper_charlie", 1)
-        t.exec("speakToCharlieAgain-dialog", t.chat.play, {
-            "player:I've got a ferret for you.",
-            "npc:Wonderful!",
+        t.exec("nest.swipe", t.player.talk_to, "eaglepeak_eagle_guard", 1)
+        t.exec("nest.swipe-dialog", t.chat.play, { "mesbox:As you approach the eagle it takes a swipe at you" })
+        t.chat.close()
+        t.check("nest.swipe.back", reading() == "2007,4952,3", "knocked back to 2007,4952: " .. reading())
+        t.exec("nest.door.back.walk", t.player.goto_tile, 2003, 4948, 3)
+        t.exec("nest.door.back", t.player.click_loc, "eaglepeak_gate_mirror", 1, { settle_edge = function()
+            if reading() == "2002,4948,3" then
+                return "back through at 2002,4948"
+            end
+        end })
+        t.ticks(3)
+        t.exec("nest.exit.walk", t.player.walk_to, 1994, 4983, 60)
+        t.exec("nest.exit", t.player.click_loc, "eaglepeak_human_exitmid", 1)
+        t.await({ match = function() return reading() == "2328,3496,0" end, note = "out of the cavern" }, 12)
+        t.ticks(2)
+        t.expect("nest.stage30", t.quest.expect_stage("lesson"))
+
+        -- camp2: Nickolaus at his camp and the lesson ([2228..2313]).
+        t.ticklog.mark("leg.camp2")
+        t.exec("camp2.rocks", t.player.click_loc, "ep_climbing_rocks01", 1)
+        t.await({ match = function() return reading() == "2322,3502,0" end, note = "down the rocks" }, 15)
+        t.ticks(9)
+        t.exec("camp2.later", t.player.talk_to, "eaglepeak_nickolaus_campsite", 1)
+        t.exec("camp2.later-dialog", t.chat.play, {
+            "player:Hello again Nickolaus.", "npc:Ah, hello again.  Can I help at all?",
+            "choose:Well I was originally sent to find you because of a ferret.", "player:Well I was originally sent",
+            "npc:I'll do better than that.", "choose:I've not got the time right now.",
+            "player:I've not got the time right now.", "npc:Ah you don't get out of it that easily.",
+        })
+        t.chat.close()
+        local lesson = t.cutscene.mark()
+        t.exec("camp2.lesson", t.player.talk_to, "eaglepeak_nickolaus_campsite", 1)
+        t.exec("camp2.lesson-dialog", t.chat.play, {
+            "player:Hello again Nickolaus.", "npc:Ah, hello again.",
+            "choose:Well I was originally sent to find you because of a ferret.", "player:Well I was originally sent",
+            "npc:I'll do better than that.", "choose:That sounds good to me.", "player:That sounds good to me.  What do I do.",
+            "npc:Come with me and I'll show you.",
+        })
+        -- The copy's frame: nine ticks to the first page, ten from "Shhh" to "Ha ha", thirteen
+        -- from "Ha ha" to his last page (the walk, the trap, the unlock).
+        t.ticks(11)
+        t.exec("camp2.lesson.pages", t.chat.play, {
+            "player:Okay, so we've baited the trap with meat, now what?", "npc:And now...we wait. Quietly!",
+            "player:But what if I don't like waiting for things?", "npc:Did I mention we wait quietly?",
+            "npc:Shhh, here comes something.",
+        })
+        t.ticks(12)
+        t.exec("camp2.lesson.caught", t.chat.play, { "npc:Ha ha, there you go!" })
+        t.ticks(15)
+        t.exec("camp2.lesson.end", t.chat.play, { "npc:See, it's all just a matter of patience.", "player:Great, thanks!" })
+        t.chat.close()
+        t.exec("camp2.scene", t.cutscene.await, "lesson", { since = lesson, timeout = 10, expect = {
+            { op = "moveto", height = 400 }, { op = "lookat", height = 25 }, { op = "moveto", height = 425 }, { op = "reset" } } })
+        t.expect("camp2.stage35", t.quest.expect_stage("got_ferret"))
+        t.exec("camp2.ferret", t.inv.await, "hunting_ferret", 1, 5)
+        t.exec("camp2.trap", t.inv.await, "hunting_box_trap", 1, 5)
+        t.check("camp2.back", reading() == "2314,3510,0", "back in the world at the trap's tile: " .. reading())
+
+        -- finish: Charlie takes the ferret ([2660..2667]).
+        t.ticklog.mark("leg.finish")
+        t.cheat("::tele 0_40_51_45_0")
+        t.ticks(3)
+        local _, before = t.skill.snapshot()
+        t.exec("finish.talk", t.player.talk_to, "eaglepeak_zookeeper_charlie", 1)
+        t.exec("finish.talk-dialog", t.chat.play, {
+            "npc:Ah, hello again. Have you had any luck finding a clue", "player:Yes I have actually.",
+            "npc:Giant eagles? What a strange notion.", "player:Even better, I have a ferret right here for you.",
+            "npc:You do? Ah, yes, wonderful",
         })
         t.ticks(3)
-        t.expect("reward.hunter_xp", t.skill.expect_gain("hunter", 2500, before_hand_in))
-        t.inv.expect_has("hunting_box_trap", 1)
+        t.expect("finish.xp", t.skill.expect_gain("hunter", 2500, before))
+        t.inv.expect_absent("hunting_ferret")
         t.quest.expect_complete()
-        -- LEG 6 END
-        end },
-    },
+    end,
 }

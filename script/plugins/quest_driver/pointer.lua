@@ -5729,7 +5729,11 @@ end
 
 QD.player.USE_ITEM_ON_ITEM_TICKS = 10
 
-function QD.player.use_item_on_item(item_a, item_b)
+-- opts.settle = false returns as soon as the client encodes the use, with
+-- no wait for the answer: an answer that comes ticks later (herb tar's mix,
+-- two ticks on) and is meant to be cut short by the next click
+-- (test/skills/fishing_3tick.lua, the recorder's 3-tick fishing).
+function QD.player.use_item_on_item(item_a, item_b, opts)
     if type(item_a) ~= "string" or type(item_b) ~= "string" then
         return "unsupported", "use_item_on_item: both arguments are obj content symbols"
     end
@@ -5785,6 +5789,9 @@ function QD.player.use_item_on_item(item_a, item_b)
         api_drive.inv_use_on(cell_b.component_id, cell_b.slot, cell_b.obj_id, cell_b.count)
     if click_result ~= "ok" then
         return click_result, where .. ": the client did not encode the use (" .. click_result .. ")"
+    end
+    if opts and opts.settle == false then
+        return "ok", where .. ": sent, not settled"
     end
 
     local resolved_by = nil

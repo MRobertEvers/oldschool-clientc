@@ -22,6 +22,7 @@ repeated here.
 | Freaky Forester | `macro_forester_invitation` | 30 | 3976 | yes, `macro_freaky_forester` |
 | Maze | `macro_maze_invitation` | 30 | 4485 | yes, `macro_maze` |
 | Mime | `macro_mime_invitation` | 26 | 1101 | yes, `macro_mime` |
+| Pinball (added 2026-11-30; its npc is not `macro_*`, so the first survey missed it) | `pinball_invitation` (Flippa) | 30 | 4520, 4690, 1095 | yes, `macro_pinball` (`../skilling/skilling_2026-11-30.md`) |
 
 `macro_swarm`, `macro_shade`, `macro_zombie` and `macro_pirate` are world spawns in fixed places
 (the swarm at 2748,3180 and 1747..1825,3714..3790, shades and a zombie at 2356..2365,5209..5216,
