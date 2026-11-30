@@ -2747,7 +2747,9 @@ enum CS2_Op
      * str stack in:   -
      * int stack out:  percent
      * str stack out:  -
-     * notes: Desktop has no battery; we report a full charge.
+     * notes: Desktop has no battery; we report a full charge. A browser that
+     *        cannot read its battery reports -1 (toplevel_redraw hides the
+     *        button on it).
      */
     CS2_OP_MOBILE_BATTERYLEVEL = 907, /* wire 6524 */
     /* MOBILE_BATTERYCHARGING — Is the device charging.

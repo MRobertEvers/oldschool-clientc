@@ -3496,6 +3496,22 @@ npc_tolerance_ticks(const struct ToriRSServerNpc* npc)
 }
 
 /*
+ * The reference engine's `Player.isInWilderness()` (LostCity Player.ts), the
+ * two boxes the hunt's "not too strong" check is waived in: the surface north
+ * of the ditch and the dungeons under it. The same boxes as content's
+ * `wilderness_zones` dbrow (area_wilderness/configs/wilderness_zones.dbrow).
+ */
+static bool
+player_in_wilderness(const struct ToriRSServerPlayer* player)
+{
+    if( player->x < 2944 || player->x >= 3392 )
+        return false;
+    if( player->z >= 3520 && player->z < 6400 )
+        return true;
+    return player->z >= 9920 && player->z < 12800;
+}
+
+/*
  * The player an aggressive npc would notice, or NULL.
  *
  * Nearest first, which is the only tie-break that does not depend on pool
@@ -3605,8 +3621,17 @@ maybe_aggress(
     if( !target_within_maxrange(srv, player, npc) )
         return;
 
+    /*
+     * Too strong to bother: more than twice the npc's level -- except in the
+     * Wilderness, where an aggressive npc takes anyone (the reference's
+     * `checkNotTooStrong === OUTSIDE_WILDERNESS && !player.isInWilderness()`,
+     * LostCity Npc.ts). RSProx index 1620 [7122], [7136]: a level-22
+     * skeleton_unarmed3 by the Mage of Zamorak (Wilderness 2) faces and swings
+     * at a combat-126 recorder who never clicked it.
+     */
     npc_level = ToriRSServer_NpcInfo(npc->type)->combat_level;
-    if( npc_level > 0 && ToriRSServer_CombatLevel(player) > npc_level * 2 )
+    if( npc_level > 0 && !player_in_wilderness(player) &&
+        ToriRSServer_CombatLevel(player) > npc_level * 2 )
         return;
     /* Single-way: one monster on one player at a time. See singles_hunt_refused. */
     if( singles_hunt_refused(srv, npc, player) )

@@ -348,7 +348,8 @@ enum ToriRS_CmdNetworkKind
 
 struct ToriRS_CmdDeviceStatus
 {
-    /** 0..100. */
+    /** 0..100, or -1: the device cannot read its battery (the web build in a
+     *  browser with no Battery Status API). */
     int32_t battery_percent;
     /** Nonzero while the battery is charging. */
     int32_t battery_charging;

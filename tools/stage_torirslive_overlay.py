@@ -31,6 +31,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TREE = REPO_ROOT / "OSRS-Content" / "osrs-content"
 LANE = Path("ported") / "torirslive"
+NAME_TABLES = (
+    "3_interfaces.pack", "4_soundeffects.pack", "6_musictracks.pack", "7_models.pack",
+    "8_sprites.pack", "11_musicjingles.pack", "12_clientscripts.pack", "13_fonts.pack",
+)
 CONFIG_SUFFIXES = {".enum", ".struct", ".param", ".varbit", ".varp", ".varc", ".inv"}
 SCRIPT_ID = re.compile(r"^// (\d+)\s*$")
 
@@ -69,7 +73,17 @@ def stage(tree: Path, out: Path) -> int:
         raise fail(f"no config member indexes under {tree / 'configs'}")
     for compack in compacks:
         copy_file(compack, out / "configs" / compack.name)
-    copy_file(tree / "pack" / "12_clientscripts.pack", out / "pack" / "12_clientscripts.pack")
+    # The id=name tables of the archives a script can name: the clientscripts
+    # themselves, and the interfaces, sprites, fonts, models and sounds
+    # (toplevel_redraw names both `toplevel_osm:39` and
+    # "sideicons_interface,67"); plus the interfaces' member indexes. Lookup
+    # context only: no `.if` and no asset source is staged, and pass 2 imports
+    # scripts alone, so nothing is packed from these. Not 2_configs.pack: pass
+    # 1 reads it as raw config groups to import.
+    for table in NAME_TABLES:
+        copy_file(tree / "pack" / table, out / "pack" / table)
+    for compack in sorted((tree / "interfaces").glob("*.compack")):
+        copy_file(compack, out / "interfaces" / compack.name)
 
     configs = sorted(p for p in (lane / "configs").glob("*") if p.suffix in CONFIG_SUFFIXES)
     for config in configs:

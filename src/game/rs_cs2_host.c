@@ -2115,8 +2115,9 @@ RS_CS2Host_SetDeviceStatus(
     int network_kind)
 {
     assert(host);
-    if( battery_percent < 0 )
-        battery_percent = 0;
+    /* -1 is a reading, not an error: the device cannot see its battery. */
+    if( battery_percent < -1 )
+        battery_percent = -1;
     if( battery_percent > 100 )
         battery_percent = 100;
     if( network_kind < RS_CS2_NETWORK_NONE || network_kind > RS_CS2_NETWORK_CELLULAR )

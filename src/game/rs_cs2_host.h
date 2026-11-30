@@ -2198,8 +2198,10 @@ RS_CS2Host_FrameRateCapFps(struct RS_CS2Host const* host);
 #define RS_CS2_NETWORK_CELLULAR 2
 
 /**
- * Tell the host what the device is doing: battery 0..100, whether it is
- * charging, and which link it is on (RS_CS2_NETWORK_*).
+ * Tell the host what the device is doing: battery 0..100 (-1 when the device
+ * cannot read its battery -- a browser without the Battery Status API; the
+ * mobile toplevel hides its battery button on it), whether it is charging,
+ * and which link it is on (RS_CS2_NETWORK_*).
  *
  * Cheap and idempotent -- the platform calls it whenever its own reading
  * changes, and a value that has not moved costs a compare.

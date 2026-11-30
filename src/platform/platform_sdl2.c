@@ -111,6 +111,9 @@ struct PlatformWindow
     bool web_client_scaling_told;
     /** The safe area last pushed (TORIRS_CMD_SAFE_AREA). @see web_push_safe_area. */
     struct ToriRS_CmdSafeArea web_safe_area;
+    /** The device status last pushed (TORIRS_CMD_DEVICE_STATUS), packed as
+     *  web_device_status_packed returns it. @see web_push_device_status. */
+    int web_device_status;
     /** Fingers that came down in the bottom safe-area band: the phone's own
      *  home-indicator swipe, never the game's. @see sdl_web_system_edge_finger. */
     SDL_FingerID web_edge_fingers[8];
@@ -3340,6 +3343,97 @@ web_push_safe_area(
         CmdBus_PushSafeArea(bus, &area);
 }
 
+/*
+ * The battery and the link, for the mobile toplevel's status icons
+ * (MOBILE_BATTERYLEVEL, MOBILE_BATTERYCHARGING, MOBILE_WIFIAVAILABLE; the
+ * icon script re-reads them every 250 cycles from its own onTimer).
+ *
+ * The browser does the watching: the first call installs listeners on the
+ * Battery Status API (levelchange / chargingchange) and on the link (online /
+ * offline, navigator.connection's change), and each one repacks a single
+ * number. A frame reads that number and nothing else -- no promise, no
+ * getBattery() -- and pushes only when it moved, as Android does.
+ *
+ * Packed as percent (bits 0..6) | charging (bit 7) | network kind (bits
+ * 8..9). While getBattery() is on its way the page answers 100, charging,
+ * wifi -- what the CS2 host starts from. A browser with no battery API at all
+ * (Safari, Firefox) or one that refuses it answers percent 127, sent as -1:
+ * the device cannot read its battery, and the mobile toplevel hides the
+ * button rather than show a 100% that means nothing.
+ */
+// clang-format off
+EM_JS(int, web_device_status_packed, (void), {
+    var s = globalThis.__torirsDeviceStatus;
+    if (s)
+        return s.packed;
+    s = { level: 100, charging: 1, net: 1, packed: 0 };
+    globalThis.__torirsDeviceStatus = s;
+    function pack() {
+        s.packed = s.level | (s.charging << 7) | (s.net << 8);
+    }
+    function readNet() {
+        var c = navigator.connection;
+        var t = c ? c.type : undefined;
+        if (navigator.onLine === false || t === 'none')
+            s.net = 0;
+        else if (t === 'cellular')
+            s.net = 2;
+        else
+            s.net = 1;
+        pack();
+    }
+    window.addEventListener('online', readNet);
+    window.addEventListener('offline', readNet);
+    if (navigator.connection && typeof navigator.connection.addEventListener === 'function')
+        navigator.connection.addEventListener('change', readNet);
+    readNet();
+    function noBattery() {
+        s.level = 127;
+        s.charging = 0;
+        pack();
+    }
+    if (typeof navigator.getBattery !== 'function') {
+        noBattery();
+    } else {
+        navigator.getBattery().then(function (b) {
+            function readBattery() {
+                var lv = Math.round(Number(b.level) * 100);
+                s.level = !(lv >= 0) ? 0 : (lv > 100 ? 100 : lv);
+                s.charging = b.charging ? 1 : 0;
+                pack();
+            }
+            b.addEventListener('levelchange', readBattery);
+            b.addEventListener('chargingchange', readBattery);
+            readBattery();
+        }, noBattery);
+    }
+    return s.packed;
+});
+// clang-format on
+
+/** The percent web_device_status_packed answers for "cannot read it". */
+#define WEB_DEVICE_STATUS_NO_BATTERY 0x7f
+
+static void
+web_push_device_status(
+    struct PlatformWindow* platform,
+    struct ToriRS_CmdBus* bus)
+{
+    int packed;
+
+    assert(platform);
+    assert(bus);
+    packed = web_device_status_packed();
+    if( packed == platform->web_device_status )
+        return;
+    platform->web_device_status = packed;
+    CmdBus_PushDeviceStatus(
+        bus,
+        (packed & 0x7f) == WEB_DEVICE_STATUS_NO_BATTERY ? -1 : (packed & 0x7f),
+        (packed >> 7) & 1,
+        (packed >> 8) & 3);
+}
+
 EM_JS(int, web_soft_keyboard_page, (void), {
     return typeof globalThis.torirsSoftKeyboard === 'function' ? 1 : 0;
 });
@@ -5065,6 +5159,7 @@ PlatformWindow_PollCommands(
     ToriRS_TouchTick(&platform->touch, bus, (uint64_t)SDL_GetTicks());
 #if defined(TORIRS_PLATFORM_WEB)
     web_push_safe_area(platform, bus);
+    web_push_device_status(platform, bus);
 #endif
 }
 

@@ -499,6 +499,12 @@ def run(write: bool) -> None:
         if len(rows) != int(shop["lines"]):
             skipped["some stock lines have no obj_gameval"] += 1
             continue
+        # A stock line the wiki gave no restock rate for would be written as
+        # `stockN=obj,count,` and the server pack refuses the whole inv band
+        # ("inv.stock: value(s) not written"). Not guessed: the shop waits.
+        if any(not str(r.get("restock", "")).strip() for r in rows):
+            skipped["some stock lines have no restock rate"] += 1
+            continue
         size = sizes.get(cache_inv)
         if size is None:
             skipped[f"inv '{cache_inv}' has no cache size"] += 1
