@@ -27,8 +27,10 @@ _Static_assert(
     sizeof(struct ES3StaticPrimary) == 16,
     "one quarter-line descriptor");
 
-/* 0: no mapping in the world build (bake fallback); 1: ready. A detached
- * element -- reloaded, animated or removed since the build -- has none. */
+/* 0: no mapping in the world build (bake fallback); 1: ready; -1: baked but
+ * not in the GPU buffer yet, so not drawn this frame (es3_upload_build). A
+ * detached element -- reloaded, animated or removed since the build -- has
+ * none. Without a context nothing is uploaded and nothing is held back. */
 static inline int
 es3_static_resolve_reference(
     const struct TRSPK_Renderer_ES3* renderer,
@@ -43,6 +45,8 @@ es3_static_resolve_reference(
     entry = trspk_batch32_find_entry(renderer->build.world.batch, element_id, anim_index, pose_id);
     if( !entry )
         return 0;
+    if( renderer->gl_context && entry->vertex_base + entry->vertex_count > renderer->world_gpu.uploaded_vertices )
+        return -1;
     *out = (struct ES3StaticPrimary){ (uint32_t)ToriDraw_ElementIndexOfRaw(element_id) + 1u,
                                          (uint32_t)(entry - trspk_batch32_get_entry(renderer->build.world.batch, 0u)),
                                          entry->vertex_base,

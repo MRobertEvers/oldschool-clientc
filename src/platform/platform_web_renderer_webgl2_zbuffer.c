@@ -1816,11 +1816,10 @@ es3z_place_model(
     uint32_t vertex_base = UINT32_MAX;
     int world;
 
-    /* A pose the drawn build holds but has not baked yet is baked here, on
-     * the draw that first needs it. */
-    if( !placement->dynamic )
-        (void)es3_world_bake_on_draw(
-            renderer, command->element_id, anim_index, pose_id, es3_zbuffer_world_record_bake);
+    /* A pose the drawn build holds but has not baked yet is asked of the
+     * after-frame bake and not drawn this frame. */
+    if( !placement->dynamic && es3_world_pending_on_draw(renderer, command->element_id, anim_index, pose_id) )
+        return false;
     if( placement->dynamic )
         vertex_base = es3z_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
     else if( (world = es3_zbuffer_place_static_world(renderer, command, placement, &vertex_base)) != 0 )

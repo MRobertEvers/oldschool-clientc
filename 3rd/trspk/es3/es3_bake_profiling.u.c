@@ -102,6 +102,15 @@ es3_bake_prof_add(
 }
 
 void
+ES3_BakeProfCount(
+    enum ES3BakeProfPhase phase,
+    uint32_t n)
+{
+    assert(phase < ES3_BAKE_PROF_PHASE_COUNT);
+    g_es3_bake_prof.current.phase_n[phase] += n;
+}
+
+void
 ES3_BakeProfBudget(uint64_t budget_us)
 {
     g_es3_bake_prof.current.budget_us = (uint32_t)budget_us;
@@ -301,7 +310,7 @@ EMSCRIPTEN_KEEPALIVE char*
 torirs_bake_profile_json(int with_rows)
 {
     static char const* const phase_names[ES3_BAKE_PROF_PHASE_COUNT] = {
-        "on_draw", "prefill", "up_world", "up_stage", "up_groups", "draw"
+        "on_draw", "prefill", "up_world", "up_stage", "up_groups", "draw", "held"
     };
     size_t const cap = 4096u + (size_t)ES3_BAKE_PROF_MAX_CAPTURES * 1024u + (size_t)(with_rows ? g_es3_bake_prof.row_count : 0u) * 300u;
     char* out = malloc(cap);

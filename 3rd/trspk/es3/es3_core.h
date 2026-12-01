@@ -502,6 +502,13 @@ struct ES3WorldGpu
     GLuint vbo;
     uint32_t vertex_capacity;
     bool upload_pending;
+    /* The build's vertices [0, uploaded_vertices) are in `vbo`: a pose past
+     * it is not drawn from it yet (es3_static_resolve_reference). 0 for a
+     * new buffer or a dropped build. */
+    uint32_t uploaded_vertices;
+    /* When the drawn build last went up while it still had records to bake
+     * (es3_world_upload_due). */
+    uint64_t last_upload_us;
 };
 
 struct ES3ModelGroup
@@ -875,9 +882,11 @@ struct TRSPK_Renderer_ES3
      * The world build (TORIRSRC_BATCH3D_*), the GL3 design
      * (platform_sdl2_renderer_gl3.c) on the shared core
      * (core/trspk_world_build.h): an ADD is a record, baked by the first
-     * draw that resolves to it (es3_world_bake_on_draw) or by the prefill
-     * after the frame (es3_world_prefill), whichever is first; the span the
-     * bakes dirtied goes up with the next frame's upload. Left alone until
+     * after-frame bake (es3_world_prefill), the records the frame's draws
+     * asked for first (es3_world_pending_on_draw); a draw of a record not
+     * baked and uploaded yet draws nothing. While the drawn build has
+     * records left, its baked span goes up in a few large uploads, not one
+     * a frame (es3_world_upload_due). Left alone until
      * the next build or clear -- never unloaded from, never compacted. A
      * pose is located by its vertex base alone: with 32-bit indices there
      * are no pages, no per-page offsets and no bump allocator. A script's
@@ -893,6 +902,14 @@ struct TRSPK_Renderer_ES3
     struct TRSPK_WorldBuild build;
     struct ES3WorldGpu world_gpu;
     struct ES3WorldGpu stage_gpu;
+    /* Records of the drawn build that this frame's draws found unbaked, for
+     * the after-frame bake to take first (duplicates are skipped there). */
+    int* world_wanted;
+    uint32_t world_wanted_count;
+    uint32_t world_wanted_cap;
+    /* The after-frame bake took every record the draws asked for: what is
+     * on screen is baked, so it goes up at the next upload. */
+    bool world_upload_due;
     /* ANIM_LOAD's tracks: each pose is baked into the static arena by the
      * first draw that asks for it (es3_bake_track_pose), not every frame of
      * every track at the announce. */
@@ -1137,8 +1154,8 @@ es3_zbuffer_emit_model(
  * A DRAW_MODEL placed, in three steps around the renderer's own bakes:
  *   es3_zbuffer_place_begin         stage, pick, cull, face count, track and
  *                                   pose; false when nothing is drawn
- *   (the renderer's bakes)          es3_world_bake_on_draw with its record
- *                                   bake; its dynamic bake
+ *   (the renderer's bakes)          es3_world_pending_on_draw (a record
+ *                                   not baked yet draws nothing); its dynamic bake
  *                                   (es3_zbuffer_dynamic_reuse/_keep around
  *                                   its arena bake); es3_zbuffer_place_static_world;
  *                                   the pose table, its track-pose and arena
@@ -1632,9 +1649,21 @@ es3_world_record_bake_os1(
     struct TRSPK_WorldSlot* slot,
     int record);
 
-/** A draw of (element, track, pose) that the drawn build holds unbaked: bake
- *  it now with `bake`. True when it did. One load and a branch once the
- *  build is all baked. */
+/** A draw of (element, track, pose) that the drawn build holds unbaked: it
+ *  is asked of the after-frame bake, which takes such records first, and the
+ *  draw draws nothing this frame -- no bake inside the draw, and no bake of
+ *  the model into the static arena in its place. True: do not draw it. One
+ *  load and a branch once the build is all baked. */
+bool
+es3_world_pending_on_draw(
+    struct TRSPK_Renderer_ES3* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id);
+
+/** The Android GLES3 lane's: a draw of (element, track, pose) that the drawn
+ *  build holds unbaked bakes it now with `bake`. True when it did. The web
+ *  lane holds such a draw back instead (es3_world_pending_on_draw). */
 bool
 es3_world_bake_on_draw(
     struct TRSPK_Renderer_ES3* renderer,
@@ -1644,8 +1673,9 @@ es3_world_bake_on_draw(
     ES3WorldRecordBake bake);
 
 /** After the frame is drawn: what is left of the builds' bake takes the
- *  frame's remaining budget (trspk_world_build_slice_us), the drawn build's
- *  first, then the stage's, whose baked span goes to stage_gpu in the same
+ *  frame's budget (trspk_world_build_slice_us), the drawn build's first --
+ *  the records this frame's draws asked for, then the rest in arrival order
+ *  -- then the stage's, whose baked span goes to stage_gpu in the same
  *  slice; a stage baked and uploaded whole is reported prepared.
  *  `render_start_us`: PlatformWindow_TicksUs at the render's start. */
 void

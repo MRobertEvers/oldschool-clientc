@@ -604,10 +604,10 @@ es3p_draw_model(
         es3p_emit_model(renderer, &placement);
         return;
     }
-    /* A pose the drawn build holds but has not baked yet is baked here, on
-     * the draw that first needs it. */
-    (void)es3_world_bake_on_draw(
-        renderer, command->element_id, anim_index, pose_id, es3_world_record_bake_os1);
+    /* A pose the drawn build holds but has not baked yet is asked of the
+     * after-frame bake and not drawn this frame. */
+    if( es3_world_pending_on_draw(renderer, command->element_id, anim_index, pose_id) )
+        return;
     if( (static_state = es3_static_resolve_recorded(
              renderer, command->element_id, anim_index, pose_id, &static_placement)) != 0 )
     {

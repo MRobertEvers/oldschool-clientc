@@ -20,6 +20,7 @@
  *   up_groups   the same for the retained groups (static/dynamic arenas)
  *   draw        the frame's GL draw sequence (the draws after the uploads:
  *               a driver that stalls on a buffer in use stalls here)
+ *   held        draws of a record not baked and uploaded yet, not drawn
  *   unbaked     what is left of the drawn and the staged build
  *   gpu_lag     fences not yet signalled at the end of the frame: how many
  *               frames the GPU is behind the page
@@ -54,6 +55,9 @@ enum ES3BakeProfPhase
     ES3_BAKE_PROF_UP_STAGE,
     ES3_BAKE_PROF_UP_GROUPS,
     ES3_BAKE_PROF_DRAW,
+    /* count only: draws held back because their record was not baked and
+     * uploaded yet (es3_world_pending_on_draw) */
+    ES3_BAKE_PROF_HELD,
     ES3_BAKE_PROF_PHASE_COUNT
 };
 
@@ -79,6 +83,12 @@ es3_bake_prof_add(
         statement;                                                                                 \
         es3_bake_prof_add((phase), es3_bake_prof_t0_, (count), (bytes));                           \
     } while( 0 )
+
+/* `n` more of a count-only phase this frame. */
+void
+ES3_BakeProfCount(
+    enum ES3BakeProfPhase phase,
+    uint32_t n);
 
 /* The after-frame bake was given `budget_us` this frame. */
 void
@@ -108,6 +118,15 @@ ES3_BakeProfWorldEvent(
     {                                                                                              \
         statement;                                                                                 \
     } while( 0 )
+
+static inline void
+ES3_BakeProfCount(
+    enum ES3BakeProfPhase phase,
+    uint32_t n)
+{
+    (void)phase;
+    (void)n;
+}
 
 static inline void
 ES3_BakeProfBudget(uint64_t budget_us)
