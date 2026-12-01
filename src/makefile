@@ -4083,6 +4083,24 @@ test-audio: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(LDFLAGS)
 	./$(OBJ_DIR)/audio_test ..
 
+# Native audio renders to the browser's bytes (audio/test/audio_bytes_test.c):
+# sound effects and music patch samples, against hashes the wasm build made.
+# audio-bytes-wasm builds the same program for node, to regenerate the table
+# (audio/test/audio_bytes_pins.inc): node <objdir>/audio_bytes_test.js .. --print
+AUDIO_BYTES_SRCS = $(TORIMEM_SRCS) audio/test/audio_bytes_test.c audio/tools/audio_songload.c $(AUDIO_ENGINE_SRCS)
+AUDIO_BYTES_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
+	$(OBJ_DIR)/xteas.o $(OBJ_DIR)/bmp.o $(OBJ_DIR)/ini.o
+.PHONY: test-audio-bytes audio-bytes-wasm
+test-audio-bytes: $(OBJ_DIR) $(AUDIO_BYTES_OBJS)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/audio_bytes_test $(AUDIO_BYTES_SRCS) \
+		$(AUDIO_BYTES_OBJS) -lm
+	./$(OBJ_DIR)/audio_bytes_test ..
+audio-bytes-wasm: $(OBJ_DIR) $(AUDIO_BYTES_OBJS)
+	$(CC) $(filter-out -DNDEBUG -flto -flto=thin -flto=auto,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/audio_bytes_test.js \
+		$(AUDIO_BYTES_SRCS) $(AUDIO_BYTES_OBJS) -lm -sENVIRONMENT=node -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 \
+		-sMAXIMUM_MEMORY=2147483648 -O2
+	@echo "cd src && node $(OBJ_DIR)/audio_bytes_test.js .. --print  # rows for audio/test/audio_bytes_pins.inc"
+
 # audioharness -- the audio engine with nothing else attached.
 #
 # Links audio/ and rscache and NOTHING else: no toridraw, no renderer, no game,

@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Byte-identical on every target, the browser included: no FMA. */
+#include "../rscache_fp_exact_begin.h"
+
 /* math.h only promises M_PI under _GNU_SOURCE / POSIX; MSVC never defines it. */
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -1966,3 +1969,5 @@ RSCache_VorbisEffectSampleNewDecode(
     RSCache_VorbisSetupFree(setup);
     return sample;
 }
+
+#include "../rscache_fp_exact_end.h"

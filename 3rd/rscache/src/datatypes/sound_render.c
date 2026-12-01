@@ -8,6 +8,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Byte-identical on every target, the browser included: no FMA. */
+#include "../rscache_fp_exact_begin.h"
+
 /* Waveform lookup tables, shared by every render. 32768 entries each, exactly
  * as the reference builds them at static-init time. */
 #define SOUND_TABLE_SIZE 32768
@@ -1148,3 +1151,5 @@ RSCache_SoundPcmRelease(struct RSCache_SoundPcm* pcm)
     pcm->samples = NULL;
     pcm->sample_count = 0;
 }
+
+#include "../rscache_fp_exact_end.h"
