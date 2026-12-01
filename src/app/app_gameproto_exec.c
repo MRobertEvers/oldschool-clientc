@@ -416,6 +416,14 @@ zone_view_ready(
  * packet for a built view with packets still held for it is held behind
  * them, so arrival order holds within the view.
  */
+/* A projectile or a map graphic: what a rebuild's swap clears. */
+static int
+zone_packet_is_effect(enum GameProtoPktName name)
+{
+    return name == PKT_NAME_MAP_ANIM || name == PKT_NAME_MAP_PROJANIM || name == PKT_NAME_SCRIPTEDPROJ_ADD ||
+           name == PKT_NAME_SCRIPTEDPROJ_CHANGE;
+}
+
 static void
 zone_exec_or_hold(
     struct AppGameProtoCtx const* ctx,
@@ -425,9 +433,37 @@ zone_exec_or_hold(
 {
     struct App* app = ctx->app;
     struct PktZoneSubPacket pkt;
+    struct RS_SceneFrame frame;
+    int window_hold = 0;
 
     assert(at);
-    if( zone_view_ready(app, at->view) )
+    frame = zone_frame(app, at->view);
+    /*
+     * Inside a background rebuild's window (the frame translates), the old
+     * scene takes what lands on it: a zone of the new scene that is off the
+     * old one waits for the swap, held by its absolute tile, as does a
+     * LOC_MERGE (its record does not survive the swap's loc carry-over) and
+     * every projectile and map graphic, which the swap would clear
+     * (App_WorldRebuildShift): they are spawned at the swap, late. A
+     * LOC_ANIM applies to the old scene now AND is held for the new one,
+     * whose map locs are built afresh. Zones are 8 tiles square and both
+     * bases multiples of 8, so a zone is in the old scene or out of it whole.
+     */
+    if( frame.translate && zone_view_ready(app, at->view) )
+    {
+        int const size = app->world && app->world->_scene_size > 0 ? app->world->_scene_size : 104;
+        int const px = RS_SceneFrame_PlaceWireX(&frame, at->base_x);
+        int const pz = RS_SceneFrame_PlaceWireZ(&frame, at->base_z);
+
+        if( !RS_SceneFrame_InScene(px, pz, size) || name == PKT_NAME_LOC_MERGE ||
+            zone_packet_is_effect(name) )
+            window_hold = 1;
+        else if( name == PKT_NAME_LOC_ANIM )
+            exec_zone_sub_packet_at(ctx, name, payload, at);
+        if( name == PKT_NAME_LOC_ANIM )
+            window_hold = 1;
+    }
+    if( !window_hold && zone_view_ready(app, at->view) )
     {
         exec_zone_sub_packet_at(ctx, name, payload, at);
         return;
@@ -435,7 +471,19 @@ zone_exec_or_hold(
     memset(&pkt, 0, sizeof(pkt));
     if( !zone_sub_packet_copy(&pkt, name, payload) )
         return;
-    App_ZoneHeldContinuation(app, &pkt, at->base_x, at->base_z, at->level, at->view);
+    /* The root's hold is kept by ABSOLUTE tile: a REBUILD between now and
+     * the apply moves the frame a wire-local base is relative to
+     * (App_GameProto_ApplyHeldZoneOp turns it back). */
+    if( at->view == WORLDVIEW_ROOT )
+        App_ZoneHeldContinuation(
+            app,
+            &pkt,
+            RS_SceneFrame_WireToAbsX(&frame, at->base_x),
+            RS_SceneFrame_WireToAbsZ(&frame, at->base_z),
+            at->level,
+            at->view);
+    else
+        App_ZoneHeldContinuation(app, &pkt, at->base_x, at->base_z, at->level, at->view);
 }
 
 void
@@ -452,6 +500,30 @@ App_GameProto_ApplyHeldZoneOp(
     struct AppGameProtoCtx ctx = app_exec_ctx(app, state);
 
     assert(pkt);
+    /* The root's hold kept its zone by absolute tile (zone_exec_or_hold):
+     * wire-local again, in the frame of the scene the server addresses now. */
+    if( view == WORLDVIEW_ROOT )
+    {
+        struct RS_SceneFrame const frame = zone_frame(app, view);
+
+        int const size = app->world && app->world->_scene_size > 0 ? app->world->_scene_size : 104;
+
+        at.base_x = RS_SceneFrame_AbsToWireX(&frame, base_x);
+        at.base_z = RS_SceneFrame_AbsToWireZ(&frame, base_z);
+        /* A zone a later REBUILD moved the scene away from (the job it was
+         * held for was cancelled and another started): the server's next
+         * scene does not hold it, as a blocking flow's shift would have
+         * dropped what it put there. */
+        if( !RS_SceneFrame_InScene(at.base_x, at.base_z, size) )
+        {
+            TORIRS_LOG(
+                "exec: held zone %d,%d (packet %d) is off the scene it applies to; dropped\n",
+                base_x,
+                base_z,
+                (int)pkt->name);
+            return;
+        }
+    }
     exec_zone_sub_packet_at(&ctx, pkt->name, &pkt->_loc_add_change, &at);
 }
 
