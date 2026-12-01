@@ -892,9 +892,13 @@ app_pump_parallel(
  *
  * Never entered from inside a task's step (of any queue: a task that drained
  * the main queue would step its own queue, or the queue under it, from
- * inside a pass), nor from inside itself. Asserted on the way in.
+ * inside a pass), nor from inside itself. Asserted on the way in (the depth
+ * exists only where asserts do: an NDEBUG build would set it and never read
+ * it).
  */
+#ifndef NDEBUG
 static int g_drain_main_depth;
+#endif
 
 static enum TaskRunnerStat
 app_drain_main_body(
@@ -912,10 +916,14 @@ App_DrainMain(
     assert(!app->packet_runner.stepping);
     assert(!app->frame_runner.stepping);
     assert(!app->background_runner.stepping);
+#ifndef NDEBUG
     assert(g_drain_main_depth == 0);
     g_drain_main_depth++;
+#endif
     stat = app_drain_main_body(app, deadline_us);
+#ifndef NDEBUG
     g_drain_main_depth--;
+#endif
     return stat;
 }
 
