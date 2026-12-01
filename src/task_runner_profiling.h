@@ -32,10 +32,10 @@ struct TaskProfPass
     /* The unit meter: the background queue's sliced passes only. */
     int metered;
     /* The step in progress: its name (copied first: a task that ends is
-     * freed by its run), whether it is an ordinary task, and its start on
-     * the cost clock and the wall clock. */
+     * freed by its run) and its start on the cost clock and the wall clock.
+     * Every task on the parallel queue is an ordinary one: a client script
+     * runs on the main queue, so the compute check needs no exemption. */
     char name[32];
-    int ordinary;
     uint64_t c0;
     uint64_t t0;
 #else
@@ -304,7 +304,6 @@ TaskProf_StepBegin(
     }
     if( pass->measure )
     {
-        pass->ordinary = !task->render_blocking;
         pass->c0 = runner->prof.cost_now_us ? runner->prof.cost_now_us() : 0;
         pass->t0 = TaskRunner_Now(runner);
     }
@@ -339,7 +338,7 @@ TaskProf_StepEnd(
             prof->longest_step_us = dt;
             memcpy(prof->longest_step_name, name, sizeof(prof->longest_step_name));
         }
-        if( runner->role == TASK_RUNNER_ROLE_PARALLEL && prof->compute_step_us && pass->ordinary &&
+        if( runner->role == TASK_RUNNER_ROLE_PARALLEL && prof->compute_step_us &&
             !prof->compute_check_off && cost >= prof->compute_step_us )
         {
             int seen = 0;

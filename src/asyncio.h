@@ -407,22 +407,19 @@ struct ToriRS_Task
     struct ToriRS_IOItem io;
 
     /*
-     * This task is part of a frame's CS2 visual transaction: the tree it
-     * mutates must not be published until it has finished.
+     * A client script on the MAIN queue: posted through TaskRunner_PostScript
+     * (game/rs_cs2_dispatch.c posts every hook, timer fire, transmit handler
+     * and server-run script that way), as opposed to a packet, the boot or a
+     * follow-up a packet posts (TaskRunner_Post, which clears it). Set where
+     * the task is posted and by nothing else.
      *
-     * Set by TaskRunner_AddRenderBlockingSerialTask (task_runner.h) and by nothing else.
-     * TaskRunner_SettleFrame steps the runner only while such a task remains
-     * queued; every task added with a plain ToriRS_TaskQueue_Add is a stream
-     * -- a music track, a sound, an npc's body -- and a frame published over
-     * a stream is a correct frame. Before the flag existed the settle waited
-     * for the WHOLE queue: a music track chaining 44 reads through the
-     * browser held the last frame on screen for 1.6 s at the Inferno's door.
-     *
-     * Children joined on a settling task (AddParallelPoolSubTask) do not carry it: the
-     * parent stays queued, parked on the join, and that is what holds the
-     * frame.
+     * It decides one thing: whether a head parked on the main queue pauses
+     * the logic ticks (SettleGate_ScriptsLatched). A parked SCRIPT does; a
+     * parked packet-side task does not, whatever is queued behind it -- the
+     * ticks run under it as they always have, and the frame is withheld
+     * either way.
      */
-    int render_blocking;
+    int main_script;
 
     /*
      * The fan-out this task belongs to, or NULL.
@@ -580,11 +577,6 @@ struct ToriRS_TaskQueue
 {
     struct ToriRS_Task* head;
     struct ToriRS_Task* tail;
-    /* The newest render-blocking task (a client script) still on this queue,
-     * or NULL: the one the next script waits its turn behind
-     * (TaskRunner_AddRenderBlockingSerialTask). Cleared when it leaves the
-     * queue (ToriRS_TaskQueue_Remove). */
-    struct ToriRS_Task* serial_tail;
 };
 
 /**
@@ -1268,8 +1260,6 @@ ToriRS_TaskQueue_Remove(
         queue->head = task->next;
     if( queue->tail == task )
         queue->tail = task->prev;
-    if( queue->serial_tail == task )
-        queue->serial_tail = NULL;
 
     /*
      * A task ends with its item consumed and nothing on the wire. One that

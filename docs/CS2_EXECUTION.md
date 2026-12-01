@@ -69,8 +69,8 @@ therefore receive their own `SERVER_TICK_END` boundary as well.
 
 The CS2 jit's platform-cache tasks (`Task_CS2JitPackLoad` on the parallel
 queue, `Task_CS2JitPackStore` on the background queue; [CS2_JIT.md](CS2_JIT.md)
-4.7) are ordinary tasks: never added with `TaskRunner_AddRenderBlockingSerialTask`,
-never part of the settle, and no script waits for either (a script that loads
+4.7) are ordinary tasks: never posted on the main queue (`TaskRunner_Post`),
+where every client script runs, never part of the settle, and no script waits for either (a script that loads
 first gets an overlay built in memory). `make -C src test-cs2-jit-pack-tasks`
 checks that `frame_settle_pending` stays 0 while they are queued.
 

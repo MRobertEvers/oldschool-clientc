@@ -246,7 +246,7 @@ test_ready_work_drains_without_cap(void)
     struct PublishedFrame frame;
 
     fixture_init(&runner, &px, &widgets, &frame);
-    TaskRunner_AddRenderBlockingSerialTask(&runner, new_mutate_task(&widgets, &px, 0));
+    TaskRunner_Post(&runner, new_mutate_task(&widgets, &px, 0));
 
     /* One initiating frame must cross every ready yield, including the old
      * 64-step boundary, and may publish only the completed tree. A task that
@@ -277,7 +277,7 @@ test_external_wait_retains_last_frame(void)
 
     fixture_init(&runner, &px, &widgets, &frame);
     task = new_mutate_task(&widgets, &px, 1);
-    TaskRunner_AddRenderBlockingSerialTask(&runner, task);
+    TaskRunner_Post(&runner, task);
 
     /* The task has already hidden Equipment when the external wait begins.
      * That partial state must not replace the stable published frame -- and
@@ -411,7 +411,7 @@ test_cross_queue_wait_ends_the_settle(void)
     strcpy(task->task.name, "await-state");
     task->boot = &boot;
     PT_INIT(&task->pt);
-    TaskRunner_AddRenderBlockingSerialTask(&runner, &task->task);
+    TaskRunner_Post(&runner, &task->task);
 
     /* Parked: the pass that ran it, then one that finds it parked and runs
      * nothing. No read is outstanding; the settle ends rather than going
@@ -573,7 +573,7 @@ test_a_childs_block_is_the_parents_block(void)
     strcpy(task->task.name, "await-state-parent");
     task->st = &st;
     PT_INIT(&task->pt);
-    TaskRunner_AddRenderBlockingSerialTask(&runner, &task->task);
+    TaskRunner_Post(&runner, &task->task);
 
     /* The parent is what the runner sees, and the child's park is its own:
      * the parent is the task parked. */
@@ -610,10 +610,12 @@ test_a_childs_block_is_the_parents_block(void)
 
 /*
  * A task that is NOT part of the transaction -- a music track, a sound, an
- * npc's body landing -- shares the queue with the CS2 tasks and must not hold
- * the frame. Before the flag the settle waited for the whole queue to go
- * idle, and a 44-read music chain kept the last frame on screen for 1.6 s at
- * the Inferno's door with no script anywhere near the tree.
+ * npc's body landing -- must not hold the frame. Once it shared the queue
+ * with the CS2 tasks, and the settle waited for the whole queue to go idle: a
+ * 44-read music chain kept the last frame on screen for 1.6 s at the
+ * Inferno's door with no script anywhere near the tree. Now the scripts are
+ * on the main queue and a stream is never posted there: it is on the
+ * parallel queue, which the settle of the main queue does not wait for.
  */
 static void
 test_a_stream_does_not_hold_the_frame(void)
@@ -624,25 +626,35 @@ test_a_stream_does_not_hold_the_frame(void)
     struct PublishedFrame frame;
     struct ToriRS_Task* stream;
 
+    struct TaskRunner parallel;
+
     fixture_init(&runner, &px, &widgets, &frame);
-    /* Plain Add: the task carries no render_blocking, like every asset load.
-     * The same task flagged is test_external_wait_retains_last_frame, which
-     * gets WAITING out of the identical read -- the flag is the difference. */
+    memset(&parallel, 0, sizeof(parallel));
+    parallel.queue = ToriRS_TaskQueue_New();
+    parallel.io = ToriRS_IOBatch_New();
+    parallel.px = &px;
+    parallel.parallel = 1;
+    /* On the parallel queue, like every asset load. The same task posted on
+     * the main queue is test_external_wait_retains_last_frame, which gets
+     * WAITING out of the identical read -- the queue is the difference. */
     stream = new_mutate_task(&widgets, &px, 1);
-    ToriRS_TaskQueue_Add(runner.queue, stream);
+    ToriRS_TaskQueue_Add(parallel.queue, stream);
+    (void)TaskRunner_Step(&parallel);
+    TEST_CHECK(stream->io.pending == 1);
     runner.frame_settle_pending = 1;
 
-    /* The stream parks on its read and the settle reports IDLE at once: the
-     * frame publishes over the outstanding read, which stays outstanding,
-     * after exactly one pass. */
+    /* The main queue holds nothing, so its settle reports IDLE at once: the
+     * frame publishes over the stream's outstanding read, which stays
+     * outstanding. */
     TEST_CHECK(TaskRunner_SettleFrame(&runner) == TASK_RUNNER_IDLE);
     TEST_CHECK(px.pending == 1);
     TEST_CHECK(stream->io.pending == 1);
-    TEST_CHECK(px.process_calls == 1);
-    TEST_CHECK(runner.queue->head == stream);
+    TEST_CHECK(parallel.queue->head == stream);
     TEST_CHECK(widgets.completed == 0);
 
     fixture_free(&runner);
+    ToriRS_TaskQueue_Free(parallel.queue);
+    ToriRS_IOBatch_Free(parallel.io);
     printf("ok - an asset stream on the queue does not hold the frame\n");
 }
 

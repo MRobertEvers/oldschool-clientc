@@ -59,7 +59,7 @@ App_LootNotifyKill(
         char const* str_args[1] = { source_name };
         uint64_t str_mask = 1u << 2;
 
-        RS_CS2_RunScript(&app->host, &app->frame_runner, 7159, intv, 3, str_mask, str_args, 1);
+        RS_CS2_RunScript(&app->host, 7159, intv, 3, str_mask, str_args, 1);
     }
 }
 

@@ -56,8 +56,6 @@ test_each_frame_condition_holds_the_frame(void)
     struct SettleGateInput in;
 
     printf("TEST: each frame condition alone holds the frame\n");
-    in = quiet(), in.frame_runner_had_work = true;
-    CHECK(!SettleGate_FrameSettled(&in), "frame runner latch");
     in = quiet(), in.frame_settle_pending = true;
     CHECK(!SettleGate_FrameSettled(&in), "settle pending");
     in = quiet(), in.packet_runner_had_work = true;
@@ -94,17 +92,18 @@ test_reason_order_and_names(void)
     struct SettleGateInput in = quiet();
 
     printf("TEST: the reason is the first holding condition, with today's names\n");
-    in.frame_runner_had_work = true;
+    in.main_head_script_waits = true;
     in.frame_settle_pending = true;
     in.packet_runner_had_work = true;
     in.server_tick_open = true;
     in.clientscripts_held = 1;
-    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_FRAME_RUNNER_HAD_WORK, "frame first");
-    in.frame_runner_had_work = false;
-    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_FRAME_SETTLE_PENDING, "settle second");
-    in.frame_settle_pending = false;
-    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK, "packet third");
+    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_SCRIPTS_LATCHED, "script latch first");
+    in.main_head_script_waits = false;
+    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK,
+          "a packet-side head ahead of owed scripts: the main queue's latch second");
     in.packet_runner_had_work = false;
+    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_FRAME_SETTLE_PENDING, "settle third");
+    in.frame_settle_pending = false;
     CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_SERVER_TICK_OPEN, "tick fourth");
     in.server_tick_open = false;
     CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_PENDING_CLIENTSCRIPTS, "scripts last");
@@ -114,8 +113,8 @@ test_reason_order_and_names(void)
     CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_PENDING_CLIENTSCRIPTS,
           "an undrained host request reads as pending clientscripts");
 
-    CHECK(strcmp(SettleGate_ReasonName(SETTLE_GATE_REASON_FRAME_RUNNER_HAD_WORK),
-                 "settled:frame_runner_had_work") == 0, "name 0");
+    CHECK(strcmp(SettleGate_ReasonName(SETTLE_GATE_REASON_SCRIPTS_LATCHED),
+                 "settled:scripts_latched") == 0, "name 0");
     CHECK(strcmp(SettleGate_ReasonName(SETTLE_GATE_REASON_FRAME_SETTLE_PENDING),
                  "settled:frame_settle_pending") == 0, "name 1");
     CHECK(strcmp(SettleGate_ReasonName(SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK),
@@ -139,8 +138,8 @@ test_packet_transaction_and_pump(void)
     in = quiet(), in.clientscripts_held = 3;
     CHECK(SettleGate_PacketTransactionOpen(&in) && SettleGate_PacketPumpWanted(&in), "held script");
 
-    in = quiet(), in.frame_runner_had_work = true, in.frame_settle_pending = true;
-    CHECK(!SettleGate_PacketTransactionOpen(&in), "the frame runner is not the packet transaction");
+    in = quiet(), in.frame_settle_pending = true;
+    CHECK(!SettleGate_PacketTransactionOpen(&in), "a script settle owed, not yet tried, is not the packet transaction");
     in = quiet(), in.triggeroplocal_count = 1, in.close_modal_requested = true, in.social_send_count = 1;
     in.resume_pausebutton_component_id = 7;
     CHECK(!SettleGate_PacketTransactionOpen(&in), "host requests are not the packet transaction");
@@ -164,7 +163,7 @@ test_world_settled(void)
     CHECK(!SettleGate_WorldSettled(&in), "blocking load");
     in = quiet(), in.world_job_pending = true;
     CHECK(!SettleGate_WorldSettled(&in), "background job");
-    in = quiet(), in.packet_runner_had_work = true, in.frame_runner_had_work = true;
+    in = quiet(), in.packet_runner_had_work = true, in.frame_settle_pending = true, in.main_head_script_waits = true;
     CHECK(SettleGate_WorldSettled(&in), "runner latches are not the world");
 }
 
@@ -174,8 +173,8 @@ test_world_settled(void)
  * forever is not an input at all -- the client fills the gate from the
  * runners' latches, the tick and the scripts, never from the parallel
  * queue's length -- so with nothing else pending the frame is published. A
- * render-blocking task (a client script, frame_settle_pending) and a waiting
- * packet task (the packet runner's latch) each withhold it, and every reason
+ * client script on the main queue (a settle owed, frame_settle_pending) and
+ * a waiting packet task (the main queue's latch) each withhold it, and every reason
  * the gate can give, and every withhold App_RunOnce has but the replay
  * seek's, is classed as the packet side's.
  */
@@ -192,7 +191,7 @@ test_only_the_packet_side_withholds_a_frame(void)
     in = quiet(), in.world_job_pending = true;
     CHECK(SettleGate_FrameSettled(&in), "a background job publishes");
     in = quiet(), in.frame_settle_pending = true;
-    CHECK(!SettleGate_FrameSettled(&in), "a render-blocking task withholds");
+    CHECK(!SettleGate_FrameSettled(&in), "a client script owing a settle withholds");
     CHECK(SettleGate_ReasonPacketSide(SettleGate_FrameUnsettledReason(&in)), "and it is packet side");
     in = quiet(), in.packet_runner_had_work = true;
     CHECK(!SettleGate_FrameSettled(&in), "a waiting packet task withholds");
@@ -208,6 +207,44 @@ test_only_the_packet_side_withholds_a_frame(void)
     }
 }
 
+/*
+ * THE TICK-PAUSE RULE. Every script is on the main queue, behind whatever was
+ * posted before it, so a script settle is owed whenever a script is queued --
+ * also behind a packet that waits on a read. The logic ticks pause only for a
+ * waiting SCRIPT at the head (as they did when a script parked on a lane of
+ * its own); a packet-side head (a packet, an interface mount) waiting with
+ * scripts behind it lets them run. The frame is withheld in both cases. A
+ * drain the paced catch-up stopped with the head ready is not a latch either.
+ */
+static void
+test_script_latch_only_for_a_waiting_script_head(void)
+{
+    struct SettleGateInput in;
+
+    printf("TEST: only a waiting script at the main queue's head latches the scripts\n");
+    in = quiet(), in.frame_settle_pending = true, in.packet_runner_had_work = true;
+    in.main_head_script_waits = true;
+    CHECK(SettleGate_ScriptsLatched(&in), "a parked script head latches (the ticks pause)");
+    CHECK(!SettleGate_FrameSettled(&in), "and withholds the frame");
+    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_SCRIPTS_LATCHED, "named as the latch");
+
+    in.main_head_script_waits = false;
+    CHECK(!SettleGate_ScriptsLatched(&in),
+          "a parked packet-side head with scripts queued behind it does not latch (the ticks run)");
+    CHECK(!SettleGate_FrameSettled(&in), "but the frame is still withheld");
+    CHECK(SettleGate_FrameUnsettledReason(&in) == SETTLE_GATE_REASON_PACKET_RUNNER_HAD_WORK,
+          "by the main queue's latch, not by the scripts");
+    CHECK(SettleGate_PacketTransactionOpen(&in), "and the packet transaction is open (no hooks)");
+
+    in = quiet(), in.packet_runner_had_work = true, in.main_head_script_waits = true;
+    CHECK(!SettleGate_ScriptsLatched(&in), "no settle owed: no latch");
+    in = quiet(), in.frame_settle_pending = true, in.main_head_script_waits = true;
+    CHECK(!SettleGate_ScriptsLatched(&in), "the last drain left no work: no latch");
+    in = quiet(), in.frame_settle_pending = true;
+    CHECK(!SettleGate_ScriptsLatched(&in), "a settle owed and not yet tried: no latch");
+    CHECK(!SettleGate_FrameSettled(&in), "though it withholds the frame");
+}
+
 int
 main(void)
 {
@@ -216,6 +253,7 @@ main(void)
     test_each_frame_condition_holds_the_frame();
     test_world_and_queue_do_not_hold_the_frame();
     test_reason_order_and_names();
+    test_script_latch_only_for_a_waiting_script_head();
     test_packet_transaction_and_pump();
     test_world_settled();
     if( g_failures )

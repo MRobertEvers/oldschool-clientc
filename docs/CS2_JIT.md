@@ -624,10 +624,11 @@ There is no iOS lane in `platform.mk`. So one implementation covers them all.
 - `Task_CS2JitPackLoad` goes on the provider's asset queue (the parallel frame
   queue) as an ordinary task. `Task_CS2JitPackStore` goes on the provider's
   compute queue (the background queue) as an ordinary task.
-- Neither is added with `TaskRunner_AddRenderBlockingSerialTask`, so neither
-  sets `render_blocking` or `frame_settle_pending`; `TaskRunner_SettleFrame`
-  stops when no render-blocking task remains (`task_runner.h`), so a pending
-  pack read or write never holds a frame or the settle gate
+- Neither is posted on the main queue (`TaskRunner_Post`), so neither arms
+  `frame_settle_pending`, and the script settle drains only the main queue
+  (`App_DrainMain`, which steps the parallel queue only under a parked
+  main-queue head), so a pending pack read or write never holds a frame or
+  the settle gate
   (`docs/CS2_EXECUTION.md`). No task, boot step or script joins either of them.
 - On the desktop a DERIVED_WRITE is answered synchronously inside the
   background queue's Process (fwrite and rename of tens to hundreds of KB). It

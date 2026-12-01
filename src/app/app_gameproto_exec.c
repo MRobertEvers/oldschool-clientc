@@ -211,7 +211,7 @@ exec_trigger_on_dialog_abort(struct AppGameProtoCtx const* ctx)
      * So the held scripts go first and the listeners follow them on THIS
      * pipeline, where the next packet waits for both; on the parallel queue
      * they ran whenever it was next stepped, behind later packets (U9). */
-    App_FlushPendingClientScripts(app, &app->packet_runner);
+    App_FlushPendingClientScripts(app);
     UITREE_SCAN_METER(ctx->tree);
     for( uint32_t i = 0; i < ctx->tree->component_count; i++ )
     {
@@ -224,7 +224,7 @@ exec_trigger_on_dialog_abort(struct AppGameProtoCtx const* ctx)
             continue;
         if( UITree_ComponentOrAncestorHidden(ctx->tree, node->component_id) )
             continue;
-        RS_CS2_DispatchHook(&app->host, &app->packet_runner, node->component_id, &hook);
+        RS_CS2_DispatchHook(&app->host, node->component_id, &hook);
     }
     RedrawRequest_Raise(&app->redraw_request);
 }
@@ -3424,7 +3424,7 @@ exec_server_tick_end(struct AppGameProtoCtx const* ctx)
      * Advertisement board's "list complete" call (poh_board_addline
      * row 200) ran before the row call had counted its row, and drew
      * "No houses are currently listed." over the house it listed. */
-    App_FlushPendingClientScripts(ctx->app, &ctx->app->packet_runner);
+    App_FlushPendingClientScripts(ctx->app);
     /* The 600ms cadence a plugin actually wants: every packet of this
      * server tick is now in world state, so a snapshot read here
      * agrees with what the server believes. Anything sampled mid-tick

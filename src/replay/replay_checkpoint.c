@@ -174,8 +174,7 @@ ReplayCheckpoint_CanTake(
                  app->frame_runner.queue->head->name);
         reason = runner_why;
     }
-    else if( app->frame_runner.frame_settle_pending || TaskRunner_HadWork(&app->frame_runner) ||
-             TaskRunner_HadWork(&app->packet_runner) )
+    else if( app->packet_runner.frame_settle_pending || TaskRunner_HadWork(&app->packet_runner) )
         reason = "the frame's clientscript transaction has not settled";
     else if( RS_ServerTick_IsOpen(&app->server_tick) )
         reason = "a server tick is half applied";

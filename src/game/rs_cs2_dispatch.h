@@ -10,19 +10,42 @@
 
 /*
  * The game layer's single entry point for executing component script hooks.
- * Owns the "how CS2 hooks run" policy: build the script task and enqueue it on
- * the runner's serial FIFO, which the app's per-frame pump drains. Nothing here
- * runs a script. UI code returns intents; the application layer applies event
- * context and calls this. Widget-loaded transmit traversal is coalesced into
- * RS_CS2_PumpTransmits, run once per logic tick.
+ * Owns the "how CS2 hooks run" policy: build the script task and POST it on
+ * the main queue (host->main_queue, TaskRunner_Post), behind every packet and
+ * script posted before it, and owe the frame a script settle
+ * (frame_settle_pending). No caller names a queue. Nothing here runs a script:
+ * the App's drain of the main queue does (App_DrainMain, from the script
+ * settle, the packet pump and the boot). UI code returns intents; the
+ * application layer applies event context and calls this. Widget-loaded
+ * transmit traversal is coalesced into RS_CS2_PumpTransmits, run once per
+ * logic tick.
  */
 
-/** Enqueue one hook. The app's per-frame pump drives it; this does not run the
- *  script. No-op if hook is NULL or unset. */
+/** Post one hook on the main queue. A drain of the main queue runs it; this
+ *  does not run the script. No-op if hook is NULL or unset. */
 void
 RS_CS2_DispatchHook(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
+    int component_id,
+    struct UITreeRuntimeScriptHook const* hook);
+
+/** Is there a script to run: `hook` is not NULL, names a script, and the
+ *  component id is real. The existence test RS_CS2_DispatchHook makes, and
+ *  the drag runners make before RS_CS2_HookTask (which asserts it). */
+int
+RS_CS2_HookIsSet(
+    int component_id,
+    struct UITreeRuntimeScriptHook const* hook);
+
+/** The task RS_CS2_DispatchHook would post, built and NOT posted. The hook
+ *  must be set (RS_CS2_HookIsSet: asserted, the caller tests it). For the
+ *  App's private drag runners alone
+ *  (app_frame.c, app_minimenu.c): a drag hook runs to its end on the spot,
+ *  as the reference's synchronous ScriptEvent does while dragging, and
+ *  never waits behind the main queue's head. */
+struct ToriRS_Task*
+RS_CS2_HookTask(
+    struct RS_CS2Host* host,
     int component_id,
     struct UITreeRuntimeScriptHook const* hook);
 
@@ -34,7 +57,6 @@ RS_CS2_DispatchHook(
 void
 RS_CS2_DispatchTimer(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int32_t node_index);
 
 /** Run a clientscript the server named (RUNCLIENTSCRIPT), with no component
@@ -45,7 +67,6 @@ RS_CS2_DispatchTimer(
 void
 RS_CS2_RunScript(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int script_id,
     int const* int_args,
     int arg_count,
@@ -60,7 +81,6 @@ RS_CS2_RunScript(
 void
 RS_CS2_RunScriptAsSubject(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int script_id,
     struct RS_ClientOpContext const* subject);
 
@@ -73,7 +93,6 @@ RS_CS2_RunScriptAsSubject(
 void
 RS_CS2_RunScriptJoined(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int* join,
     int script_id,
     int const* int_args,
@@ -88,9 +107,7 @@ RS_CS2_RunScriptJoined(
  *  inv/var transmit traversals (per-hook serial gating makes quiet passes free).
  *  TS parity: processWidgetTransmits gated by widgetsLoadedDirty. */
 void
-RS_CS2_PumpTransmits(
-    struct RS_CS2Host* host,
-    struct TaskRunner* runner);
+RS_CS2_PumpTransmits(struct RS_CS2Host* host);
 
 /** Nonzero when RS_CS2_PumpTransmits has work — i.e. when any dirty flag the
  *  pump consumes is set. This IS the pump's early-return guard, exported so a

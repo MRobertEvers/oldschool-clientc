@@ -4,9 +4,9 @@
 /*
  * The two tasks of the CS2 jit's platform cache (docs/CS2_JIT.md 4.1, 4.7):
  * the boot read of the pack and the write-behind store. Both are ORDINARY
- * tasks -- never added with TaskRunner_AddRenderBlockingSerialTask -- so
- * neither sets `render_blocking` or `frame_settle_pending`, and a pack read or
- * write still on its way never holds a frame or the CS2 settle gate. Nothing
+ * tasks -- never posted on the main queue (TaskRunner_Post) -- so neither
+ * arms `frame_settle_pending`, and a pack read or write still on its way
+ * never holds a frame or the CS2 settle gate. Nothing
  * joins either of them, and no script ever waits for them: a script that
  * loads first is given an overlay built in memory.
  *

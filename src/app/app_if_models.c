@@ -489,7 +489,7 @@ app_if_player_model_op(
     task->arg0 = arg0;
     task->arg1 = arg1;
     PT_INIT(&task->pt);
-    TaskRunner_AddRenderBlockingSerialTask(&app->packet_runner, &task->task);
+    TaskRunner_Post(&app->packet_runner, &task->task);
 }
 
 /* The CS2 host's model continuation hooks (RS_CS2Host.widget_model_continuation

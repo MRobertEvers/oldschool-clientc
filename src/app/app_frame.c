@@ -212,12 +212,32 @@ App_MainQueueWaitsOnWork(const struct App* app)
     return app_queue_busy(&app->packet_runner, 0);
 }
 
+/*
+ * A READY head on the main queue with a script settle owed: the frame's
+ * settle (App_PumpAsync runs it whenever one is owed) will run it without a
+ * logic cycle -- a client script, or what was posted ahead of one, the
+ * paced catch-up's deadline stopped. Before the scripts moved onto the main
+ * queue such a script was a ready task on the parallel queue, which
+ * App_ClientBusy counted; this keeps that. A ready head with no settle owed
+ * is a packet the next logic cycle's pump runs (not counted: a held clock
+ * would hold it forever), and a head parked on game time is not work.
+ */
+static int
+app_main_head_ready_for_settle(const struct App* app)
+{
+    struct ToriRS_Task const* head;
+
+    assert(app);
+    head = app->packet_runner.queue->head;
+    return head && app->packet_runner.frame_settle_pending && !head->parked && !head->io.pending;
+}
+
 int
 App_ClientBusy(const struct App* app)
 {
     assert(app);
-    return App_MainQueueWaitsOnWork(app) || app_queue_busy(&app->frame_runner, 1) ||
-           app_queue_busy(&app->background_runner, 1);
+    return App_MainQueueWaitsOnWork(app) || app_main_head_ready_for_settle(app) ||
+           app_queue_busy(&app->frame_runner, 1) || app_queue_busy(&app->background_runner, 1);
 }
 
 /* ...and could some of it run at once, without a read landing or another
@@ -240,9 +260,11 @@ App_AsyncMoved(const struct App* app)
 }
 
 /* Is the main queue's head parked on a read the platform has not answered?
- * Only the packet pump steps it once the client is in, so nothing between
- * frames moves it -- but its answer lands on whichever queue next pumps the
- * platform, and the loop's nap ends when it has (main.c). */
+ * Once the client is in, the packet pump steps it, and so does the script
+ * settle (App_DrainMain) -- also between frames, when a settle is owed
+ * (App_PumpAsync from_frame 0, the native loop's naps) -- so a nap's pump
+ * may resume it. Either way its answer lands on whichever queue next pumps
+ * the platform, and the loop's nap ends when it has (main.c). */
 int
 App_MainQueueWaitsOnRead(const struct App* app)
 {
@@ -645,7 +667,6 @@ app_drain_command(
             assert(header.length >= CmdBus_UiRunScriptBytes(cmd->argc));
             RS_CS2_RunScript(
                 &app->host,
-                &app->frame_runner,
                 cmd->script_id,
                 cmd->argc > 0 ? cmd->args : NULL,
                 cmd->argc,
@@ -715,24 +736,33 @@ app_drain_command(
  * visible freeze, and the trace alone cannot say which of the three exits held
  * it. This counts the run and names the exits that made it up.
  */
-static void
-app_frame_latch_note(
-    struct App* app,
-    char const* reason)
+/* TORIRS_FRAME_LATCH, read once: asked on every parallel pass under a parked
+ * main-queue head (App_DrainMain), and getenv walks the environment. */
+static int
+app_frame_latch_on(void)
 {
     static int enabled = -1;
-    static int frames;
-    static int logic_at_open;
-    static char const* reasons[8];
-    static int counts[8];
-    static int nreasons;
 
     if( enabled < 0 )
     {
         char const* v = getenv("TORIRS_FRAME_LATCH");
         enabled = (v && v[0] && v[0] != '0') ? 1 : 0;
     }
-    if( !enabled )
+    return enabled;
+}
+
+static void
+app_frame_latch_note(
+    struct App* app,
+    char const* reason)
+{
+    static int frames;
+    static int logic_at_open;
+    static char const* reasons[8];
+    static int counts[8];
+    static int nreasons;
+
+    if( !app_frame_latch_on() )
         return;
 
     if( reason )
@@ -832,14 +862,139 @@ app_pump_parallel(
 }
 
 /*
+ * THE MAIN QUEUE'S DRAIN (app_internal.h): the packet pump, the script
+ * settle and the boot all run the main queue through here, and nothing else
+ * steps it.
+ *
+ * The head is parked on work this queue does not own (a join, a trigger) --
+ * in practice an asset the parallel queue is loading: Task_NpcMultiLoad
+ * waiting for an npc's body parts, Task_WorldLoad waiting for a region's map
+ * squares, a script waiting for its sprites, the boot for its preload.
+ * Resolve that io here rather than ending the frame: the parallel queue's
+ * steps are what end the loads, and the last one's end makes the head ready.
+ * One pass of the parallel queue, then the main queue again: the head
+ * resumes as soon as what it waits for has landed.
+ *
+ * A task is only ever resumed against reads that have LANDED, and the
+ * budgets those waits carry are counted in resumes, not in frames. Ending
+ * the frame instead spends one pass of the budget per frame per waiting task
+ * -- which, on a cold region rebuild that parks hundreds of them behind one
+ * serial pipeline, is how every map square in the region reported "missing
+ * archive" and every npc in it "models failed to load" out of a cache that
+ * held all of them.
+ *
+ * A render request is the one thing that outranks finishing the io: the
+ * whole point of that request is that this frame is seen, so a frame still
+ * owed (TaskRunner_RenderOwed) is answered before anything is stepped.
+ * Anything else keeps going until the parallel queue can no longer move,
+ * which is the honest end of "resolve the io" -- and is bounded, because a
+ * wait that outlives its own budget gives up on its own.
+ *
+ * Never entered from inside a task's step (of any queue: a task that drained
+ * the main queue would step its own queue, or the queue under it, from
+ * inside a pass), nor from inside itself. Asserted on the way in.
+ */
+static int g_drain_main_depth;
+
+static enum TaskRunnerStat
+app_drain_main_body(
+    struct App* app,
+    uint64_t deadline_us);
+
+enum TaskRunnerStat
+App_DrainMain(
+    struct App* app,
+    uint64_t deadline_us)
+{
+    enum TaskRunnerStat stat;
+
+    assert(app);
+    assert(!app->packet_runner.stepping);
+    assert(!app->frame_runner.stepping);
+    assert(!app->background_runner.stepping);
+    assert(g_drain_main_depth == 0);
+    g_drain_main_depth++;
+    stat = app_drain_main_body(app, deadline_us);
+    g_drain_main_depth--;
+    return stat;
+}
+
+static enum TaskRunnerStat
+app_drain_main_body(
+    struct App* app,
+    uint64_t deadline_us)
+{
+    enum TaskRunnerStat stat;
+    int moved = 0;
+    int parallel_rounds = 0;
+
+    assert(app);
+    /* Owed only to a task still queued: a request whose task has since ended
+     * (the headless App_BootWait steps the boot past its requests, and the
+     * first frame then finds the boot gone) holds nothing. */
+    if( TaskRunner_RenderOwed(&app->packet_runner) && app->packet_runner.queue->head )
+    {
+        app->packet_runner.progressed = 0;
+        TaskRunner_SetHadWork(&app->packet_runner, 1);
+        return TASK_RUNNER_RENDER;
+    }
+    for( ;; )
+    {
+        stat = TaskRunner_SettleFrameUntil(&app->packet_runner, deadline_us);
+        if( app->packet_runner.progressed )
+        {
+            moved = 1;
+            parallel_rounds = 0;
+        }
+        if( stat != TASK_RUNNER_WAITING || !TaskRunner_HeadParked(&app->packet_runner) )
+            break;
+        (void)TaskRunner_Step(&app->frame_runner);
+        if( app_frame_latch_on() )
+        {
+            int n = 0;
+            for( struct ToriRS_Task* t = app->frame_runner.queue->head; t; t = t->next )
+                n++;
+            TORIRS_REPORT(
+                "frame_latch: parked main head %s -> parallel pass progressed=%d queued=%d "
+                "reads_out=%d cycle=%d\n",
+                app->packet_runner.queue->head->name,
+                app->frame_runner.progressed,
+                n,
+                TaskRunner_ReadsOutstanding(&app->frame_runner),
+                (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
+        }
+        if( !app->frame_runner.progressed )
+            break;
+        moved = 1;
+        /* The runaway backstop every pump of the parallel queue has
+         * (app_pump_backstop): passes that go on moving while the head never
+         * does are a task that will not converge, and this loop is inside one
+         * call, where nothing else would stop it. abort(), not assert():
+         * OPT=1 builds -DNDEBUG. */
+        if( ++parallel_rounds > APP_ASYNC_STEP_LIMIT )
+        {
+            TORIRS_ERR(
+                "app: the parallel queue ran %d passes under the parked main-queue head %s "
+                "without the head moving (limit %d). A task is not converging.\n",
+                parallel_rounds,
+                app->packet_runner.queue->head ? app->packet_runner.queue->head->name : "(none)",
+                (int)APP_ASYNC_STEP_LIMIT);
+            fflush(stderr);
+            abort();
+        }
+    }
+    app->packet_runner.progressed = moved;
+    TaskRunner_SetHadWork(&app->packet_runner, stat != TASK_RUNNER_IDLE);
+    return stat;
+}
+
+/*
  * The MAIN queue while the client boots. The boot (app_open_tree) runs
  * there: before login there are no packets, and the main queue is the one
- * queue on which a task may ask for a frame. It is pumped until a task asks
- * for one (RENDER), its head waits on a read, or it is empty -- and when its
- * head is parked on the parallel queue's loads (a join, a trigger), that
- * queue is drained and the main queue stepped again for as long as the drain
- * moved anything. Once the boot has ended, what is left on the main queue is
- * the packet pump's (app_pump_net_packets), so this stops.
+ * queue on which a task may ask for a frame. It is drained like every other
+ * time (App_DrainMain): until a task asks for a frame (RENDER), its head
+ * waits on a read, or it is empty, stepping the parallel queue while the
+ * head is parked on its loads.
  */
 static enum TaskRunnerStat
 app_pump_boot_main(
@@ -847,30 +1002,16 @@ app_pump_boot_main(
     int* steps,
     int* moved_out)
 {
-    enum TaskRunnerStat stat = TASK_RUNNER_IDLE;
-    int passes = 0;
+    enum TaskRunnerStat stat;
+    long const passes_before = app->packet_runner.telemetry.passes + app->frame_runner.telemetry.passes;
+    long passes;
 
-    while( RS_ClientPhase_Booting(&app->phase) && app->packet_runner.queue->head )
-    {
-        int moved = 0;
-
-        if( ++passes > APP_ASYNC_STEP_LIMIT )
-            app_pump_backstop("main", passes, 1);
-        BootPumpStats_NoteBootSteps(&app->pump_stats, 1);
-        stat = TaskRunner_Step(&app->packet_runner);
-        if( app->packet_runner.progressed || stat == TASK_RUNNER_RENDER )
-            *moved_out = 1;
-        if( stat == TASK_RUNNER_PROGRESSED )
-            continue;
-        if( stat != TASK_RUNNER_WAITING || !TaskRunner_HeadParked(&app->packet_runner) )
-            break;
-        (void)app_pump_parallel(app, 1, steps, &moved);
-        *moved_out |= moved;
-        if( !moved )
-            break;
-    }
-    if( !app->packet_runner.queue->head )
-        app->packet_runner.frame_settle_pending = 0;
+    stat = App_DrainMain(app, 0);
+    passes = app->packet_runner.telemetry.passes + app->frame_runner.telemetry.passes - passes_before;
+    BootPumpStats_NoteBootSteps(&app->pump_stats, (int)passes);
+    *steps += (int)passes;
+    if( app->packet_runner.progressed || stat == TASK_RUNNER_RENDER )
+        *moved_out = 1;
     return stat;
 }
 
@@ -926,6 +1067,7 @@ static void
 app_between_frames_exit_check(
     struct App const* app,
     int booting,
+    int main_allowed,
     long main_passes,
     long background_passes)
 {
@@ -934,15 +1076,17 @@ app_between_frames_exit_check(
     if( booting )
         g_contract_tally.between_boot_passes += main_passes;
     TaskRunner_CheckBetweenFramesExit(
-        booting,
+        main_allowed,
         main_passes,
         background_passes,
         app->packet_runner.queue->head ? app->packet_runner.queue->head->name : NULL);
 }
 
 /*
- * One pump: the main queue while booting, a client script's settle when one
- * is pending, then the parallel queue to a standstill.
+ * One pump: the main queue while booting (its drain, App_DrainMain), a
+ * client script's settle when one is owed (which drains the main queue too,
+ * and may do so between frames: the scripts, and whatever was posted ahead
+ * of them), then the parallel queue to a standstill. It never pops a packet.
  *
  * Extracted from App_RunOnce so it has two callers. The frame calls it once,
  * as it always has. The browser platform calls it again between frames, from
@@ -1000,6 +1144,9 @@ App_PumpAsync(
     long main_passes_before;
     long background_passes_before;
     int booting_before;
+    /* May a between-frames pump step the main queue: while the boot runs
+     * there, or through a script settle it owed (App_DrainMain). */
+    int main_allowed;
 
     assert(app);
     if( !from_frame )
@@ -1007,6 +1154,7 @@ App_PumpAsync(
     main_passes_before = app->packet_runner.telemetry.passes;
     background_passes_before = app->background_runner.telemetry.passes;
     booting_before = RS_ClientPhase_Booting(&app->phase);
+    main_allowed = booting_before;
     app->frame_runner.telemetry.in_pump = !from_frame;
     TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_ASYNC)
     {
@@ -1046,16 +1194,19 @@ App_PumpAsync(
             if( main_moved )
                 BootPumpStats_SetMoved(&app->pump_stats);
         }
-        settling_cs2 = !booting && (TaskRunner_HadWork(&app->frame_runner) || app->frame_runner.frame_settle_pending);
+        /* A script settle is owed on the main queue (a script posted, a
+         * transmit pumped, or an earlier settle left its head parked). */
+        settling_cs2 = !booting && app->packet_runner.frame_settle_pending;
+        main_allowed |= settling_cs2;
 
         if( settling_cs2 )
         {
             settle = app_settle_cs2_frame(app);
-            if( app->frame_runner.progressed )
+            if( app->packet_runner.progressed )
                 BootPumpStats_SetMoved(&app->pump_stats);
         }
-        /* The settle stops when the scripts are done; the ordinary tasks are
-         * drained here, settle or not. */
+        /* The settle steps the parallel queue only under a parked head; the
+         * rest is drained here, settle or not. */
         stat = app_pump_parallel(app, booting, &steps, &moved);
         if( moved )
             BootPumpStats_SetMoved(&app->pump_stats);
@@ -1072,19 +1223,19 @@ App_PumpAsync(
             BootPumpStats_SetPending(&app->pump_stats);
         if( settling_cs2 && settle != TASK_RUNNER_IDLE )
         {
-            if( settle == TASK_RUNNER_WAITING )
+            /* A settle the paced catch-up stopped (PACED) waits for the next
+             * frame's budget like a parked head waits for its read: pending,
+             * not runnable -- the loop must not spin frames to hurry it. */
+            if( settle == TASK_RUNNER_WAITING || settle == TASK_RUNNER_PACED )
                 BootPumpStats_SetPending(&app->pump_stats);
             else
                 BootPumpStats_SetRunnable(&app->pump_stats);
         }
-        if( settling_cs2 && settle != TASK_RUNNER_IDLE )
-            TaskRunner_SetHadWork(&app->frame_runner, 1);
-        /* Tree-affecting async work (CS2 hooks/transmits) finished: refresh. */
+        /* Tree-affecting async work (CS2 hooks/transmits) finished: refresh.
+         * (Not finished: the drain latched the main queue, and the settle
+         * stays owed.) */
         if( settling_cs2 && settle == TASK_RUNNER_IDLE )
-        {
-            TaskRunner_SetHadWork(&app->frame_runner, 0);
             UITreeRefresh_Raise(&app->tree_refresh);
-        }
         result = settling_cs2 ? settle : stat;
     }
     app->frame_runner.telemetry.in_pump = 0;
@@ -1092,6 +1243,7 @@ App_PumpAsync(
         app_between_frames_exit_check(
             app,
             booting_before,
+            main_allowed,
             app->packet_runner.telemetry.passes - main_passes_before,
             app->background_runner.telemetry.passes - background_passes_before);
     return result;
@@ -1260,10 +1412,10 @@ app_world_pick_answers(struct App const* app, int x, int y)
  * a breach -- one `queue_contract:` line, a debug-build assert, an abort
  * under TORIRS_QUEUE_CONTRACT_STRICT -- except the replay seek's hold, which
  * is a driver's mode and is left out by name. A packet-side reason must also
- * be backed by what it names: a script withhold by a render-blocking task
- * (or a pending settle) on the parallel queue, the packet latch by a task on
- * the main queue. A latch left standing with nothing behind it is an
- * ordinary task holding the frame, which is the breach the rule exists for.
+ * be backed by what it names: a script withhold by work on the main queue
+ * (or a script settle still owed there), the packet latch by a task on the
+ * main queue. A latch left standing with nothing behind it is an ordinary
+ * task holding the frame, which is the breach the rule exists for.
  * Returns 0, the value every caller returns.
  */
 static int
@@ -1288,13 +1440,13 @@ app_frame_withheld(
     }
     if( why == SETTLE_GATE_WITHHOLD_SCRIPTS_LATCHED || why == SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING )
     {
-        int const backed = TaskRunner_RenderBlockingRemains(&app->frame_runner) || app->frame_runner.frame_settle_pending;
+        int const backed = app->packet_runner.queue->head != NULL || app->packet_runner.frame_settle_pending;
         if( !backed )
         {
             snprintf(
                 line,
                 sizeof(line),
-                "frame %s with no client script on the parallel queue: an ordinary task held it",
+                "frame %s with the main queue empty and no script settle owed: an ordinary task held it",
                 SettleGate_WithholdName(why));
             TaskRunner_ContractBreach(line);
             assert(backed);
@@ -1374,16 +1526,19 @@ App_RunOnce(
 
 /*
  * THE QUEUES A FRAME RUNS (the frame contract is app.h's, beside the
- * runners). The packet queue (app->packet_runner, the main queue: one task
- * per packet, in order, and the boot) and client scripts HOLD the frame:
- * nothing is published until they are settled. The parallel queue
- * (app->frame_runner) does NOT, except for a task added render-blocking: an
- * ordinary task on it (a loader, a continuation, app/app_continuation.h)
- * is carried across frames and a frame published over it is a correct
- * frame. The parallel queue is pumped near the top of every frame until
- * every task is done or parked (App_PumpAsync), inside a client script's
- * settle (app_settle_cs2_frame), and from the packet pump while the packet
- * queue's head is parked on it (app_pump_net_packets). The background queue gets
+ * runners). The main queue (app->packet_runner: the packets in order, the
+ * boot, and every client script, hook, timer fire and transmit handler,
+ * first in first out) HOLDS the frame: nothing is published until it is
+ * drained and its script settle has reached its fixed point. The parallel
+ * queue (app->frame_runner) does NOT: a task on it (a loader, a
+ * continuation, app/app_continuation.h) is carried across frames and a
+ * frame published over it is a correct frame. Every phase that must have
+ * the main queue's work done drains it through one function (App_DrainMain:
+ * the packet pump, each script settle, the boot), which steps the parallel
+ * queue while the main queue's head is parked on it. The parallel queue is
+ * also pumped near the top of every frame until every task is done or
+ * parked (App_PumpAsync), after the logic ticks, and last before the gate.
+ * The background queue gets
  * one pump after the body (app_run_background_floor). Every `return 0`
  * below names its reason (app_frame_withheld), and a reason that is not
  * the packet side's is a breach.
@@ -1562,10 +1717,18 @@ app_run_once_body(
 
     /* A browser/cache request can be the one legitimate pause in a CS2 visual
      * transaction.  Do not run input against the partially-mutated tree, and
-     * do not rebuild the emit list from it. */
-    if( TaskRunner_HadWork(&app->frame_runner) )
+     * do not rebuild the emit list from it. THE SCRIPT LATCH
+     * (SettleGate_ScriptsLatched): a script settle is owed, the last drain
+     * left the main queue with work, and its head is a SCRIPT that waits --
+     * App_PumpAsync has just tried the settle (it runs whenever one is owed),
+     * so this is a script that could not finish: it waits on a read, or on
+     * parallel work that cannot move yet. A packet-side head parked -- with
+     * or without scripts queued behind it -- is the packet latch's, which
+     * lets the logic ticks run (app_logic_tick holds its own hooks back);
+     * the frame's settle and the gate below withhold the frame. */
+    if( App_ScriptsLatched(app) )
     {
-        app_frame_latch_note(app, "frame_runner_had_work");
+        app_frame_latch_note(app, "scripts_latched");
         return app_frame_withheld(app, SETTLE_GATE_WITHHOLD_SCRIPTS_LATCHED);
     }
 
@@ -1719,7 +1882,7 @@ app_run_once_body(
                  * App_RunOnce.  Settle tick N's client scripts before tick
                  * N+1 is allowed to apply, or the fence would be semantically
                  * crossed even though the packet runner stopped at it. */
-                if( app->frame_runner.frame_settle_pending )
+                if( app->packet_runner.frame_settle_pending )
                 {
                     enum TaskRunnerStat stat;
 
@@ -1731,9 +1894,19 @@ app_run_once_body(
                     app_rebuild_mark(app, "tick_cs2run");
                     if( stat != TASK_RUNNER_IDLE )
                     {
-                        TaskRunner_SetHadWork(&app->frame_runner, 1);
-                        ticks = t + 1;
-                        break;
+                        /* A waiting SCRIPT at the head stops the catch-up
+                         * (the script latch). A packet-side head parked, or
+                         * the paced catch-up's deadline, does not: the
+                         * settle stays owed, the packet latch holds this
+                         * tick's hooks back (app_logic_tick), and the next
+                         * tick's pump and settle resume it. No later tick
+                         * crosses the fence: its packets queue behind. */
+                        if( App_ScriptsLatched(app) )
+                        {
+                            ticks = t + 1;
+                            break;
+                        }
+                        continue;
                     }
                     TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
                     {
@@ -1775,9 +1948,10 @@ app_run_once_body(
          * The parallel queue, drained after this frame's logic ticks (the
          * frame contract's pump guarantee). The pump at the top of the frame
          * (App_PumpAsync) ran before them; the steps of the parallel queue
-         * inside them -- the packet pump's settle while its head is joined on
-         * it (app_net.c) and each tick's script settle, which stop when the
-         * scripts are done, not at a standstill -- can leave an ordinary task
+         * inside them -- the main queue's drain while its head is joined on
+         * it (App_DrainMain, from the packet pump and each tick's script
+         * settle), which stops once the head moves, not at a standstill --
+         * can leave a task
          * that could run (a loader whose desktop read Process answered, a
          * continuation a packet added with its asset resident), and it
          * waited for the next frame's pump while this frame was published
@@ -1844,7 +2018,7 @@ app_run_once_body(
     /* Timer hooks, packet-fence RUNCLIENTSCRIPTs, and other tick work enqueue
      * CS2 before interaction.  Settle them now so hit testing sees one coherent
      * tree rather than the intermediate state of a yielding script. */
-    if( ran_cs2 || app->frame_runner.frame_settle_pending )
+    if( ran_cs2 || app->packet_runner.frame_settle_pending )
     {
         enum TaskRunnerStat stat;
 
@@ -1853,17 +2027,25 @@ app_run_once_body(
         {
             stat = app_settle_cs2_frame(app);
         }
-        if( stat != TASK_RUNNER_IDLE )
+        if( stat != TASK_RUNNER_IDLE && App_ScriptsLatched(app) )
         {
-            TaskRunner_SetHadWork(&app->frame_runner, 1);
             app_frame_latch_note(app, "cs2_pending");
             return app_frame_withheld(app, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
         }
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
+        /* Not finished, and not the scripts' doing: a packet-side head is
+         * parked ahead of them, or the paced catch-up stopped the drain. The
+         * main queue's latch is set, so the gate below withholds the frame
+         * and names it (packet_runner_had_work). */
+        if( stat != TASK_RUNNER_IDLE )
+            assert(TaskRunner_HadWork(&app->packet_runner));
+        else
         {
-            UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
+            {
+                UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+            }
+            ran_cs2 = 0;
         }
-        ran_cs2 = 0;
     }
 
     /* A server-pushed script is held until its tick fence so it observes all
@@ -2092,18 +2274,18 @@ app_run_once_body(
         int const had_focus = RS_CS2_InputFocusId(&app->host) >= 0;
         if( field >= 0 )
         {
-            RS_CS2_InputSetFocus(&app->host, &app->frame_runner, field);
+            RS_CS2_InputSetFocus(&app->host, field);
             input_took_click = 1;
             ToriRS_InputClaimsTakeFrame(&app->input_claims);
             RedrawRequest_Raise(&app->redraw_request);
         }
         else if( had_focus )
         {
-            RS_CS2_InputSetFocus(&app->host, &app->frame_runner, -1);
+            RS_CS2_InputSetFocus(&app->host, -1);
             RedrawRequest_Raise(&app->redraw_request);
         }
         if( field >= 0 || had_focus )
-            RS_CS2_PumpTransmits(&app->host, &app->frame_runner);
+            RS_CS2_PumpTransmits(&app->host);
     }
 
     /* Keyed on the clicked NODE, not only its component id: a plugin-owned
@@ -2353,7 +2535,9 @@ app_run_once_body(
         /* Drag hooks must not sit behind a yielding head on the main FIFO —
          * drag_visual updates the thumb middle every frame while on_drag (caps +
          * if_setscrollpos) would starve. Side-queue + drain matches the
-         * reference's synchronous ScriptEvent invoke during drag. */
+         * reference's synchronous ScriptEvent invoke during drag: the hook's
+         * task is built (RS_CS2_HookTask) and run here to its end, never
+         * posted on the main queue. */
         struct ToriRS_TaskQueue* drag_queue = NULL;
         struct TaskRunner drag_runner;
         /* A widget dropped on a component the server armed as a drag target
@@ -2377,7 +2561,7 @@ app_run_once_body(
         for( int i = 0; i < out.intent_count; i++ )
         {
             struct UIIntent const* intent = &out.intents[i];
-            struct TaskRunner* dest = &app->frame_runner;
+            int const drag = intent->has_drag_target;
             /* An earlier intent in this same batch can hide/delete this one.
              * Re-resolve at the last possible point before dispatch. */
             if( !app_intent_targets_live(app, intent) )
@@ -2407,7 +2591,6 @@ app_run_once_body(
                         .px = app->frame_runner.px,
                     };
                 }
-                dest = &drag_runner;
             }
             if( intent->is_drag_complete && intent->drag_target_id >= 0 &&
                 intent->drag_target_id != intent->component_id &&
@@ -2426,8 +2609,15 @@ app_run_once_body(
                     &drops[drop_count].dst_com, &drops[drop_count].dst_sub);
                 drop_count++;
             }
-            RS_CS2_DispatchHook(
-                &app->host, dest, intent->component_id, intent->hook ? &hook_copies[i] : NULL);
+            if( drag )
+            {
+                struct UITreeRuntimeScriptHook const* drag_hook = intent->hook ? &hook_copies[i] : NULL;
+                if( RS_CS2_HookIsSet(intent->component_id, drag_hook) )
+                    ToriRS_TaskQueue_Add(
+                        drag_queue, RS_CS2_HookTask(&app->host, intent->component_id, drag_hook));
+            }
+            else
+                RS_CS2_DispatchHook(&app->host, intent->component_id, intent->hook ? &hook_copies[i] : NULL);
             ran_cs2 = 1;
         }
 
@@ -2524,14 +2714,13 @@ app_run_once_body(
         {
             input_ate_keys |= RS_CS2_InputKey(
                 &app->host,
-                &app->frame_runner,
                 &app->ui_host,
                 out.key_events[e].key_typed,
                 out.key_events[e].key_pressed);
         }
         if( input_ate_keys )
         {
-            RS_CS2_PumpTransmits(&app->host, &app->frame_runner);
+            RS_CS2_PumpTransmits(&app->host);
             ran_cs2 = 1;
             RedrawRequest_Raise(&app->redraw_request);
         }
@@ -2586,7 +2775,6 @@ app_run_once_body(
                     out.key_events[e].key_pressed);
             RS_CS2_DispatchHook(
                 &app->host,
-                &app->frame_runner,
                 target->component_id,
                 &UITree_Hooks(&app->tree->components[idx])->on_key);
             ran_cs2 = 1;
@@ -2638,7 +2826,7 @@ app_run_once_body(
                         target->component_id,
                         hook->script_id,
                         codes[e]);
-                RS_CS2_DispatchHook(&app->host, &app->frame_runner, target->component_id, hook);
+                RS_CS2_DispatchHook(&app->host, target->component_id, hook);
                 ran_cs2 = 1;
             }
         }
@@ -2929,7 +3117,7 @@ app_run_once_body(
      * widgets populate this frame instead of one tick later. Early-outs when
      * nothing was unhidden. */
     if( out.intent_count > 0 || out.key_target_count > 0 )
-        RS_CS2_PumpTransmits(&app->host, &app->frame_runner);
+        RS_CS2_PumpTransmits(&app->host);
 
     /* The line was sent this frame, so the focus goes with it: the next key
      * belongs to the hotkeys again until Enter asks for the line back. Applied
@@ -2999,7 +3187,6 @@ app_run_once_body(
             }
             if( stat != TASK_RUNNER_IDLE )
             {
-                TaskRunner_SetHadWork(&app->frame_runner, 1);
                 return app_frame_withheld(app, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
             }
             /* Press-time track onclick → cc_dragpickup stages pending during
@@ -3045,11 +3232,11 @@ app_run_once_body(
                                 &app->host, app->tree, intent->drag_target_id);
                         /* Same side-queue as the main intent loop — must not
                          * wait on a yielding main-queue head. */
-                        RS_CS2_DispatchHook(
-                            &app->host,
-                            &drag_runner,
-                            intent->component_id,
-                            intent->hook ? &hook_copies[i] : NULL);
+                        struct UITreeRuntimeScriptHook const* drag_hook =
+                            intent->hook ? &hook_copies[i] : NULL;
+                        if( RS_CS2_HookIsSet(intent->component_id, drag_hook) )
+                            ToriRS_TaskQueue_Add(
+                                drag_queue, RS_CS2_HookTask(&app->host, intent->component_id, drag_hook));
                     }
                     TaskRunner_Drain(&drag_runner);
                     ToriRS_TaskQueue_Free(drag_queue);
@@ -3062,7 +3249,6 @@ app_run_once_body(
             stat = app_settle_cs2_frame(app);
             if( stat != TASK_RUNNER_IDLE )
             {
-                TaskRunner_SetHadWork(&app->frame_runner, 1);
                 return app_frame_withheld(app, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
             }
             TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
@@ -3076,15 +3262,15 @@ app_run_once_body(
      * THE FRAME'S LAST PUMP. Since the drain after the logic ticks, three
      * things can still leave a parallel task ready: the publish-only packet
      * pump above (its packets add tasks whose assets may be resident), its
-     * script settle, and the interaction settles (each stops when its
-     * scripts are done, not at a standstill). Drained here, just before the
+     * script settle, and the interaction settles (each drains the main
+     * queue, not the parallel queue to a standstill). Drained here, just before the
      * gate, so every frame this path publishes is published over a parallel
      * queue at a standstill (TaskRunner_CheckPublishedAtStandstill at the
      * publish) instead of the task waiting for the next frame's top pump.
      * What the drain applies can queue a client script (a loc it places
-     * fires its LOC_ADD trigger, app_tasks_locs.c), and that script's settle
-     * can step the queue and leave a task ready again, so the two alternate
-     * until the queue stands still with no script pending.
+     * fires its LOC_ADD trigger, app_tasks_locs.c) on the main queue, and
+     * that script's settle can step the queue and leave a task ready again,
+     * so the two alternate until the queue stands still with no settle owed.
      */
     /* A tree rebuilt last frame took every scripted overlay with it, and the
      * sweep that found it raised the refire (app_entity_overlay_layout):
@@ -3109,7 +3295,7 @@ app_run_once_body(
             if( rounds > APP_ASYNC_STEP_LIMIT )
                 app_pump_backstop("parallel (the frame's last pump)", rounds, 0);
             (void)app_pump_parallel(app, 0, &steps, &moved);
-            if( !app->frame_runner.frame_settle_pending )
+            if( !app->packet_runner.frame_settle_pending )
                 break;
             TORIRS_PERF_SCOPE_CS2()
             {
@@ -3117,7 +3303,6 @@ app_run_once_body(
             }
             if( stat != TASK_RUNNER_IDLE )
             {
-                TaskRunner_SetHadWork(&app->frame_runner, 1);
                 return app_frame_withheld(app, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
             }
             TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)

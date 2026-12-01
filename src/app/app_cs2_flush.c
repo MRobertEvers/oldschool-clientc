@@ -13,14 +13,13 @@
 static void
 app_dispatch_clientscript(
     struct App* app,
-    struct TaskRunner* runner,
     struct PktRunClientScript const* request);
 
-/** Hand one held payload to the CS2 dispatch, as a task on `runner`. */
+/** Hand one held payload to the CS2 dispatch, as a task posted on the main
+ *  queue. */
 static void
 app_dispatch_clientscript(
     struct App* app,
-    struct TaskRunner* runner,
     struct PktRunClientScript const* request)
 {
     char const* strp[PKT_RUNCLIENTSCRIPT_ARG_MAX];
@@ -39,7 +38,6 @@ app_dispatch_clientscript(
         (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial);
     RS_CS2_RunScriptJoined(
         &app->host,
-        runner,
         &app->drive_events.cs2_pending,
         request->script_id,
         request->intv,
@@ -52,14 +50,11 @@ app_dispatch_clientscript(
 }
 
 void
-App_FlushPendingClientScripts(
-    struct App* app,
-    struct TaskRunner* runner)
+App_FlushPendingClientScripts(struct App* app)
 {
     int count;
 
     assert(app);
-    assert(runner);
     /*
      * A SNAPSHOT of the count, popped from the front.
      *
@@ -76,7 +71,7 @@ App_FlushPendingClientScripts(
 
         if( !RS_ClientScriptQueue_Pop(&app->pending_clientscripts, &request) )
             break;
-        app_dispatch_clientscript(app, runner, &request);
+        app_dispatch_clientscript(app, &request);
     }
 }
 
@@ -611,7 +606,6 @@ app_cs2_enqueue_followups(struct App* app)
                 continue;
             RS_CS2_DispatchHook(
                 &app->host,
-                &app->frame_runner,
                 com_id,
                 &UITree_Hooks(&app->tree->components[idx])->on_resize);
             queued = 1;
@@ -631,7 +625,6 @@ app_cs2_enqueue_followups(struct App* app)
             RS_CS2_SetEventOp(&app->host, trig.op_index, 0);
             RS_CS2_DispatchHook(
                 &app->host,
-                &app->frame_runner,
                 trig.component_id,
                 &UITree_Hooks(&app->tree->components[idx])->on_op);
             /*
@@ -681,48 +674,87 @@ app_cs2_enqueue_followups(struct App* app)
 
     if( RS_CS2_TransmitsPending(&app->host) )
     {
-        RS_CS2_PumpTransmits(&app->host, &app->frame_runner);
+        RS_CS2_PumpTransmits(&app->host);
         queued = 1;
     }
 
     return queued;
 }
 
-/* Run one CS2 visual transaction to a fixed point.  Cooperative yields are
- * never frame boundaries: TaskRunner_SettleFrame crosses as many as needed.
- * A real outstanding platform read is the only reason this can return
- * PENDING, in which case App_RunOnce retains the previous emit list/frame and
- * resumes settlement on a later host turn.
+/* Run one CS2 visual transaction to a fixed point: drain the main queue
+ * (App_DrainMain), pump the transmits, resolve the layout, post the
+ * follow-ups, and again until a round posts nothing. Cooperative yields are
+ * never frame boundaries: the drain crosses as many as needed. Anything but
+ * IDLE -- the main queue's head waits on a read, or on parallel work that
+ * cannot move now -- leaves the settle owed (frame_settle_pending) and the
+ * main queue's latch set; App_RunOnce retains the previous emit list/frame
+ * and resumes settlement on a later host turn.
  *
- * The scripts are render-blocking tasks on the parallel queue, and this is
- * the packet side of the frame contract (app.h): it withholds the frame
- * until they settle. It steps the whole parallel queue while it does (a
- * script waits on loads that run there), and stops as soon as no script
- * remains; App_PumpAsync drains the ordinary tasks after it. It never steps
- * the background queue (App_QueueSiteEnter), and it has no deadline: the
- * post-commit catch-up is paced at the packet pump (App_PacedDeadline in
- * app_net.c), the scripts behind each packet settle whole. */
+ * The scripts are tasks on the MAIN queue, and this is the packet side of
+ * the frame contract (app.h): it withholds the frame until they settle. A
+ * script posted behind a packet runs after that packet, so the settle also
+ * finishes whatever was posted ahead of its scripts; it pops no packet (the
+ * pump's rules for that stay in app_net.c). The parallel queue is stepped
+ * only while the main queue's head is parked on it (the drain);
+ * App_PumpAsync drains the rest after it. It never steps the background
+ * queue (App_QueueSiteEnter).
+ *
+ * THE PACED CATCH-UP: each drain is given the deadline the packet pump's
+ * drain is given (App_PacedDeadline: 0 unless a background rebuild's commit
+ * armed the pacing, then this frame's one deadline). The scripts are on the
+ * pump's queue now, so a settle with no deadline would run in one go what
+ * the paced pump deliberately left. A drain stopped by it returns
+ * TASK_RUNNER_PACED: not settled -- the settle stays owed and every caller
+ * treats it as it treats a parked head (withhold, resume on a later turn);
+ * the stop is counted and keeps the pacing alive past it (App_PaceNoteStop).
+ * `app->packet_runner.progressed` says whether any round ran anything. */
 static enum TaskRunnerStat
-app_settle_cs2_frame_body(struct App* app);
+app_settle_cs2_frame_body(
+    struct App* app,
+    int* moved);
 
 enum TaskRunnerStat
 app_settle_cs2_frame(struct App* app)
 {
     enum TaskRunnerStat stat;
-    char const* site = App_QueueSiteEnter("the script settle");
+    int moved = 0;
+    char const* site;
 
-    stat = app_settle_cs2_frame_body(app);
+    /* While the client boots -- a root remount (IF_OPENTOP) started by the
+     * packet pump inside this very frame included -- the main queue is the
+     * boot's: App_PumpAsync drains it (app_pump_boot_main) at the top of the
+     * next frame and the packet pump holds behind it (its latch withholds
+     * this frame). The settle does not step it from here; it stays owed
+     * (frame_settle_pending) and runs, follow-ups and all, once the boot is
+     * over. The scripts posted meanwhile wait behind the boot like anything
+     * else on the main queue. */
+    if( RS_ClientPhase_Booting(&app->phase) )
+    {
+        app->packet_runner.progressed = 0;
+        return TASK_RUNNER_IDLE;
+    }
+    site = App_QueueSiteEnter("the script settle");
+    stat = app_settle_cs2_frame_body(app, &moved);
     App_QueueSiteLeave(site);
+    app->packet_runner.progressed = moved;
     return stat;
 }
 
 static enum TaskRunnerStat
-app_settle_cs2_frame_body(struct App* app)
+app_settle_cs2_frame_body(
+    struct App* app,
+    int* moved)
 {
     for( ;; )
     {
-        enum TaskRunnerStat stat = TaskRunner_SettleFrame(&app->frame_runner);
+        enum TaskRunnerStat stat = App_DrainMain(app, App_PacedDeadline(app));
 
+        *moved |= app->packet_runner.progressed;
+        if( stat == TASK_RUNNER_PACED )
+        {
+            RebuildPace_NoteSettleStop(&app->pace);
+            App_PaceNoteStop(app);
+        }
         if( stat != TASK_RUNNER_IDLE )
             return stat;
         /* Resize listeners and transmit painters must observe the geometry
@@ -747,7 +779,7 @@ app_settle_cs2_frame_body(struct App* app)
             TORIRS_PERF_STAGE_END(TORIRS_PERF_STAGE_CS2_SETTLE_FOLLOWUPS);
             if( !more )
             {
-                app->frame_runner.frame_settle_pending = 0;
+                app->packet_runner.frame_settle_pending = 0;
                 return TASK_RUNNER_IDLE;
             }
         }

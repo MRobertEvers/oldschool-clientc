@@ -57,7 +57,7 @@
 #define VARP_WAITS                                                                                 \
     "a varp-retyped npc's configs, models and stances (today an NpcTransform task on the packet "  \
     "queue); a varp-transformed loc's re-place (parallel)"
-#define SCRIPT_READS "the client scripts its transmit runs (render-blocking, not the packet queue)"
+#define SCRIPT_READS "the client scripts its transmit runs (posted on the main queue, behind the packet)"
 
 static struct GameProtoPacketKind const k_packet_kinds[PKT_NAME_COUNT] = {
     /* A control frame (net/torirs_control.h) has no name of its own. */

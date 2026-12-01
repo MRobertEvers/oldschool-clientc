@@ -378,7 +378,7 @@ app_ground_items_run_tile(struct App* app, int coord)
     }
     app_cs2_set_active_tile(app, coord);
     RS_CS2_RunScript(
-        &app->host, &app->frame_runner, app->host.script_ground_items_overlay, NULL, 0, 0, NULL, 0);
+        &app->host, app->host.script_ground_items_overlay, NULL, 0, 0, NULL, 0);
 }
 
 /*

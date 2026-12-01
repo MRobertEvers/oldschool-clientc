@@ -90,7 +90,7 @@ app_client_trigger_queue(
 {
     assert(app);
     assert(ctx);
-    RS_CS2_RunScriptAsSubject(&app->host, &app->frame_runner, script_id, ctx);
+    RS_CS2_RunScriptAsSubject(&app->host, script_id, ctx);
 }
 
 /* RS_ClientTriggerScriptLookupFn over the cache provider. */

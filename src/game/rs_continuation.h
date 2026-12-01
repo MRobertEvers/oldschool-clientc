@@ -102,7 +102,6 @@ RS_Continuation_Detach(
     assert(index);
     assert(task);
     assert(task->vtable);
-    assert(!task->render_blocking);
     assert(cont);
     /* Every continuation says so in its name (Task_<What>Continuation), so
      * that stall and profile output, and a reader of the call that starts

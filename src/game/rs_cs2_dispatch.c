@@ -106,41 +106,79 @@ RS_CS2_SetEventDragTarget(
     }
 }
 
+/*
+ * THE ONE WAY A CLIENT SCRIPT IS POSTED: at the tail of the main queue
+ * (TaskRunner_Post), behind every packet and script posted before it, and the
+ * frame owes a script settle until it and its follow-ups have run
+ * (frame_settle_pending, cleared by app_settle_cs2_frame). Only the main
+ * queue's head runs, so scripts run one at a time, to their end, in the order
+ * they were raised, across every read one of them stops for.
+ */
+static void
+rs_cs2_post(
+    struct RS_CS2Host* host,
+    struct ToriRS_Task* task)
+{
+    assert(host);
+    assert(host->main_queue);
+    assert(task);
+    /* Marked a script here, where it is posted (ToriRS_Task::main_script):
+     * a parked script head pauses the logic ticks, a parked packet does not. */
+    TaskRunner_PostScript(host->main_queue, task);
+    host->main_queue->frame_settle_pending = 1;
+}
+
+int
+RS_CS2_HookIsSet(
+    int component_id,
+    struct UITreeRuntimeScriptHook const* hook)
+{
+    return hook && hook->script_id > 0 && component_id >= 0;
+}
+
+struct ToriRS_Task*
+RS_CS2_HookTask(
+    struct RS_CS2Host* host,
+    int component_id,
+    struct UITreeRuntimeScriptHook const* hook)
+{
+    char const* strp[UITREE_HOOK_STR_ARG_MAX];
+
+    assert(host);
+    /* Whether there is a hook to run is the caller's test (RS_CS2_HookIsSet). */
+    assert(hook);
+    assert(hook->script_id > 0);
+    assert(component_id >= 0);
+    UITree_HookStrArgv(hook, strp, (int)(sizeof(strp) / sizeof(strp[0])));
+    return CreateTask_CS2RunMixed(
+        host,
+        hook->script_id,
+        component_id,
+        component_id,
+        UITree_HookArgs(hook),
+        hook->argc,
+        hook->str_mask,
+        strp,
+        hook->str_argc);
+}
+
 void
 RS_CS2_DispatchHook(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int component_id,
     struct UITreeRuntimeScriptHook const* hook)
 {
     struct ToriRS_Task* task;
 
     assert(host);
-    assert(runner);
-    if( !hook || hook->script_id <= 0 || component_id < 0 )
+    /* An unset hook (NULL, or no script) is the dozens of dispatch sites'
+     * common case: tested once here, never in RS_CS2_HookTask. */
+    if( !RS_CS2_HookIsSet(component_id, hook) )
         return;
-
-    {
-        char const* strp[UITREE_HOOK_STR_ARG_MAX];
-        UITree_HookStrArgv(hook, strp, (int)(sizeof(strp) / sizeof(strp[0])));
-        task = CreateTask_CS2RunMixed(
-            host,
-            hook->script_id,
-            component_id,
-            component_id,
-            UITree_HookArgs(hook),
-            hook->argc,
-            hook->str_mask,
-            strp,
-            hook->str_argc);
-    }
-    if( !task )
-        return;
-    /* Enqueue only — the app's per-frame pump drives it. Scripts are serial
-     * among themselves on any queue (TaskRunner_AddRenderBlockingSerialTask:
-     * each waits its turn behind the one before), so hook ordering is
-     * preserved across IO yields. */
-    TaskRunner_AddRenderBlockingSerialTask(runner, task);
+    task = RS_CS2_HookTask(host, component_id, hook);
+    /* Posted only -- a drain of the main queue runs it, in the order it was
+     * raised, across every IO yield. */
+    rs_cs2_post(host, task);
 }
 
 /*
@@ -151,7 +189,7 @@ RS_CS2_DispatchHook(
  * finished before processWidgetTimers reads `onTimer` -- so a script that
  * replaces a timer hook is always seen by the very next timer pass. This client
  * holds RUNCLIENTSCRIPT to the server's tick fence and the fence only ENQUEUES
- * it on this runner; the timer pass of the same logic tick then read the old
+ * it on the main queue; the timer pass of the same logic tick then read the old
  * hook and queued it behind the script. The stale fire ran second and, being a
  * timer chain, re-armed itself over the hook the script had just installed.
  *
@@ -231,13 +269,11 @@ static struct ToriRS_TaskVTable Task_CS2TimerFire_VTable = {
 void
 RS_CS2_DispatchTimer(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int32_t node_index)
 {
     struct Task_CS2TimerFire* task;
 
     assert(host);
-    assert(runner);
     assert(host->tree);
     task = RS_CS2TaskPool_New(&host->timer_task_pool, sizeof(*task));
     task->task.vtable = &Task_CS2TimerFire_VTable;
@@ -245,13 +281,12 @@ RS_CS2_DispatchTimer(
     task->host = host;
     task->ref = UITree_RefAt(host->tree, node_index);
     PT_INIT(&task->pt);
-    TaskRunner_AddRenderBlockingSerialTask(runner, &task->task);
+    rs_cs2_post(host, &task->task);
 }
 
 static void
 rs_cs2_run_script(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int* join,
     int script_id,
     int const* int_args,
@@ -266,7 +301,6 @@ rs_cs2_run_script(
     struct ToriRS_Task* task;
 
     assert(host);
-    assert(runner);
     if( script_id <= 0 )
         return;
 
@@ -293,13 +327,12 @@ rs_cs2_run_script(
         task->join = join;
         (*join)++;
     }
-    TaskRunner_AddRenderBlockingSerialTask(runner, task);
+    rs_cs2_post(host, task);
 }
 
 void
 RS_CS2_RunScript(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int script_id,
     int const* int_args,
     int arg_count,
@@ -308,25 +341,22 @@ RS_CS2_RunScript(
     int str_arg_count)
 {
     rs_cs2_run_script(
-        host, runner, NULL, script_id, int_args, arg_count, str_mask, str_args, str_arg_count, 0, NULL,
-        NULL);
+        host, NULL, script_id, int_args, arg_count, str_mask, str_args, str_arg_count, 0, NULL, NULL);
 }
 
 void
 RS_CS2_RunScriptAsSubject(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int script_id,
     struct RS_ClientOpContext const* subject)
 {
     assert(subject);
-    rs_cs2_run_script(host, runner, NULL, script_id, NULL, 0, 0, NULL, 0, 0, NULL, subject);
+    rs_cs2_run_script(host, NULL, script_id, NULL, 0, 0, NULL, 0, 0, NULL, subject);
 }
 
 void
 RS_CS2_RunScriptJoined(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int* join,
     int script_id,
     int const* int_args,
@@ -340,7 +370,6 @@ RS_CS2_RunScriptJoined(
     assert(join);
     rs_cs2_run_script(
         host,
-        runner,
         join,
         script_id,
         int_args,
@@ -434,14 +463,12 @@ RS_CS2_TransmitsPending(struct RS_CS2Host* host)
 }
 
 void
-RS_CS2_PumpTransmits(
-    struct RS_CS2Host* host,
-    struct TaskRunner* runner)
+RS_CS2_PumpTransmits(struct RS_CS2Host* host)
 {
     struct ToriRS_Task* task;
 
     assert(host);
-    assert(runner);
+    assert(host->main_queue);
 
     /* Once per logic tick (TS processWidgetTransmits parity): re-dispatch the
      * transmit hooks when a widget was unhidden (widgets_loaded_dirty), a
@@ -455,7 +482,10 @@ RS_CS2_PumpTransmits(
     if( !RS_CS2_TransmitsPending(host) )
         return;
 
-    runner->frame_settle_pending = 1;
+    /* A script settle is owed from here, as it always was once the guard
+     * opened: the handlers posted below run in it, and so do their own
+     * follow-ups. */
+    host->main_queue->frame_settle_pending = 1;
 
     /* Inv hooks re-run on a container change. If a matching change reached a
      * hidden hook, the hook records that fact and the unhide pass below resumes
@@ -472,13 +502,13 @@ RS_CS2_PumpTransmits(
             container = host->inv_changed_ids[0];
         task = CreateTask_CS2InvTransmitDispatch(host, container);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
     if( host->widgets_loaded_dirty )
     {
         task = CreateTask_CS2InvTransmitUnhideDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     /* An unhide resumes hooks that recorded a relevant update while hidden. A
@@ -502,13 +532,13 @@ RS_CS2_PumpTransmits(
         }
         task = CreateTask_CS2VarTransmitDispatchSet(host, ids, count);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
     if( host->widgets_loaded_dirty )
     {
         task = CreateTask_CS2VarTransmitUnhideDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     /*
@@ -540,13 +570,13 @@ RS_CS2_PumpTransmits(
         }
         task = CreateTask_CS2StatTransmitDispatchSet(host, ids, count);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
     if( host->widgets_loaded_dirty )
     {
         task = CreateTask_CS2StatTransmitUnhideDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     /* Misc transmits (run energy, run weight). No trigger set to filter on —
@@ -557,7 +587,7 @@ RS_CS2_PumpTransmits(
     {
         task = CreateTask_CS2MiscTransmitDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     /* Friend transmits (the friends and ignore side panels). Like misc there is
@@ -570,7 +600,7 @@ RS_CS2_PumpTransmits(
     {
         task = CreateTask_CS2FriendTransmitDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     /* Chat transmits (the chatbox scrollback). No trigger set either, and no
@@ -582,7 +612,7 @@ RS_CS2_PumpTransmits(
     {
         task = CreateTask_CS2ChatTransmitDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     /* The server-driven transmits with no trigger list: the friends chat, the
@@ -592,35 +622,35 @@ RS_CS2_PumpTransmits(
     {
         task = CreateTask_CS2ClanTransmitDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     if( host->stock_transmit_dirty )
     {
         task = CreateTask_CS2StockTransmitDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     if( host->active_offers_transmit_dirty )
     {
         task = CreateTask_CS2ActiveOffersTransmitDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     if( host->clan_settings_transmit_dirty )
     {
         task = CreateTask_CS2ClanSettingsTransmitDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     if( host->clan_channel_transmit_dirty )
     {
         task = CreateTask_CS2ClanChannelTransmitDispatch(host);
         assert(task);
-        TaskRunner_AddRenderBlockingSerialTask(runner, task);
+        rs_cs2_post(host, task);
     }
 
     host->widgets_loaded_dirty = 0;

@@ -473,7 +473,7 @@ pump_over_a_spinner(void)
     strcpy(head->task.name, "HeldHead");
     head->trigger = &gate;
     PT_INIT(&head->pt);
-    TaskRunner_AddRenderBlockingSerialTask(&app->packet_runner, &head->task);
+    TaskRunner_Post(&app->packet_runner, &head->task);
     spinner->task.vtable = &k_spinner_vtable;
     strcpy(spinner->task.name, "Spinner");
     PT_INIT(&spinner->pt);

@@ -55,7 +55,6 @@ app_dispatch_resize_hook_ids(
             continue;
         RS_CS2_DispatchHook(
             &app->host,
-            &app->frame_runner,
             ids[i],
             &UITree_Hooks(&app->tree->components[idx])->on_resize);
     }
@@ -864,10 +863,13 @@ app_settle_gate_input(
     struct App const* app,
     struct SettleGateInput* out)
 {
+    struct ToriRS_Task const* head;
+
     assert(app);
     assert(out);
-    out->frame_runner_had_work = TaskRunner_HadWork(&app->frame_runner);
-    out->frame_settle_pending = app->frame_runner.frame_settle_pending;
+    head = app->packet_runner.queue->head;
+    out->main_head_script_waits = head && head->main_script && (head->parked || head->io.pending);
+    out->frame_settle_pending = app->packet_runner.frame_settle_pending;
     out->packet_runner_had_work = TaskRunner_HadWork(&app->packet_runner);
     out->server_tick_open = RS_ServerTick_IsOpen(&app->server_tick);
     out->clientscripts_held = RS_ClientScriptQueue_Count(&app->pending_clientscripts);
@@ -878,6 +880,16 @@ app_settle_gate_input(
     out->packets_queued = app->net && app->net->packets_head;
     out->world_job_pending = App_WorldJobPending(app);
     out->world_load_inflight = WorldLoadState_Inflight(&app->world_load);
+}
+
+int
+App_ScriptsLatched(struct App const* app)
+{
+    struct SettleGateInput in;
+
+    assert(app);
+    app_settle_gate_input(app, &in);
+    return SettleGate_ScriptsLatched(&in);
 }
 
 int

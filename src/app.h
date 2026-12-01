@@ -467,7 +467,9 @@ struct App
      *
      * The three task queues, named for what each promises a caller:
      *
-     *   packet_runner      it happens in the order the server sent it
+     *   packet_runner      the MAIN queue: it happens in the order it was
+     *                      raised -- packets as the server sent them, client
+     *                      scripts as input, timers and packets raised them
      *   frame_runner       it runs now, as far as it will go, every frame
      *   background_runner  it gets the time a frame has left, for as many
      *                      frames as it takes
@@ -482,16 +484,29 @@ struct App
      *
      *   1. WHO WITHHOLDS A FRAME: the packet side, and nothing else. An
      *      unfinished task on the main queue (a packet, a mount, the boot,
-     *      the tick latch, a blocking rebuild inside its packet task) or a
-     *      render-blocking task (a client script, settled whole before the
-     *      frame is shown). An ordinary task on the parallel queue, or a job
+     *      the tick latch, a blocking rebuild inside its packet task, a client
+     *      script -- its settle run to its fixed point before the frame is
+     *      shown) or a script settle still owed (frame_settle_pending). No
+     *      frame while the main queue has work, unless its head asked for one
+     *      (RENDER). A task on the parallel queue, or a job
      *      on the background queue, never withholds a frame however long it
      *      waits. Every reason App_RunOnce returns no commit is named and
      *      classed (SettleGate_WithholdPacketSide); one that is not packet
      *      side is a breach (TORIRS_QUEUE_CONTRACT_*).
      *   2. THE MAIN QUEUE (packet_runner) is the main thread: strict FIFO,
-     *      pumped until a task asks for a frame (RENDER), its head waits, or
-     *      it is empty. It alone may ask for a frame -- which is why the boot
+     *      only its head runs. EVERYTHING the client must finish before it
+     *      draws or goes on starts here (TaskRunner_Post): a packet, the
+     *      boot, a follow-up a packet queues, and every client script, hook,
+     *      timer fire and transmit handler (game/rs_cs2_dispatch.c posts them,
+     *      no caller names a queue) -- so a script raised behind a packet
+     *      that waits on a read waits behind it. Every phase that needs that
+     *      work done drains it through ONE function, App_DrainMain (the
+     *      packet pump, which alone decides when to pop the next packet; the
+     *      script settle, which then pumps transmits, resolves layout and
+     *      posts follow-ups to a fixed point; the boot), until a task asks
+     *      for a frame (RENDER), its head waits, or it is empty, stepping the
+     *      parallel queue while its head is parked on that queue's work. It
+     *      alone may ask for a frame -- which is why the boot
      *      and its preload run here (app_open_tree): before login there are
      *      no packets. A frame it asked for is owed until App_RunOnce has
      *      run one to its end (TaskRunner_RenderOwed), so no pump -- between
@@ -521,8 +536,10 @@ struct App
      *      no step count a frame reaches, no task's request. A parked task
      *      costs a pump nothing. It is pumped every App_RunOnce
      *      (App_PumpAsync), between frames on the web when a batch of reads
-     *      lands (torirs_web_io_pump), inside a client script's settle, and
-     *      from the packet pump while the main queue's head is parked on it. Its processor time lands in the
+     *      lands (torirs_web_io_pump), and by the main queue's drain
+     *      (App_DrainMain) while the main queue's head is parked on it. It
+     *      keeps no order among its tasks, and no client script runs on it.
+     *      Its processor time lands in the
      *      current frame, so a parallel task waits, then does a little; a
      *      step that computes is named (TaskRunnerProf::compute_step_us,
      *      a TASK_PROFILING build).
@@ -570,36 +587,40 @@ struct App
      */
     /**
      * The frame queue (the parallel queue): parallel, pumped to a standstill
-     * every App_RunOnce with no time limit (App_PumpAsync), and settled whole
-     * when a client script is on it (app_settle_cs2_frame) -- a frame is
-     * withheld until its render-blocking tasks are done, never for an
-     * ordinary task. Asset loads, continuations, client scripts, sign-in,
-     * file saves. Owns queue + io + px.
-     *
-     * Its had_work latch (TaskRunner_HadWork): tree-affecting async work (CS2
-     * hooks, transmits) is in flight; when the queue next goes idle the tree
-     * gets a refresh pass.
+     * every App_RunOnce with no time limit (App_PumpAsync), and stepped by
+     * the main queue's drain while the main queue's head is parked on it. A
+     * frame is never withheld for a task on it. Asset loads, continuations,
+     * sign-in, file saves -- no client script. Owns queue + io + px. Nothing
+     * settles a transaction on it, so its had_work latch is never set.
      */
     struct TaskRunner frame_runner;
-    /** The packet queue (the main queue): per-packet exec tasks, interface
-     * slot mounts, and the boot. Own queue + io slots, SHARED px with
-     * `frame_runner`. Head-only execution makes it a strict FIFO — packet
-     * application order is preserved across IO yields, and a mount enqueued
-     * by a packet runs before the next packet is even popped (the pump only
-     * pops a new packet when this queue is idle). While the client boots
-     * App_PumpAsync pumps it; otherwise the packet pump does.
+    /** The packet queue (the MAIN queue): per-packet exec tasks, interface
+     * slot mounts, the boot, and every client script, hook, timer fire and
+     * transmit handler (host.main_queue points here). Own queue + io slots,
+     * SHARED px with `frame_runner`. Head-only execution makes it a strict
+     * FIFO — packet application order and script order are preserved across
+     * IO yields, and a mount or script posted by a packet runs before the
+     * next packet is even popped (the pump only pops a new packet when this
+     * queue is idle). It is run by one function, App_DrainMain: from the
+     * boot (App_PumpAsync), the packet pump, and the script settle.
      *
-     * Its had_work latch (TaskRunner_HadWork): the serial packet/interface
-     * transaction yielded on real external IO. Its partially-applied tree is
-     * not eligible for frame publication. */
+     * Its had_work latch (TaskRunner_HadWork), set and cleared by that
+     * drain: the queue was left with work -- its head yielded on real
+     * external IO, or on parallel work that could not move, or the pump held
+     * it behind the boot. Its partially-applied tree is not eligible for
+     * frame publication. With a script settle owed (frame_settle_pending)
+     * and a SCRIPT at the head waiting (ToriRS_Task::main_script) it is also
+     * the script latch (App_ScriptsLatched): no input, no logic tick, until
+     * the settle finishes. A packet-side head waiting does not pause the
+     * logic ticks, whatever is queued behind it. */
     struct TaskRunner packet_runner;
     /**
      * The background queue: work nothing in the frame waits on. Parallel, own
      * queue + io, SHARED px.
      * Given time rather than drained -- a floor slice every App_RunOnce, and
      * whatever slack the platform loop has before its frame deadline
-     * (App_RunBackground) -- so neither app_settle_cs2_frame nor the packet
-     * pump ever steps it. A job on it that must be done by a deadline is
+     * (App_RunBackground) -- so neither the main queue's drain nor anything
+     * that calls it ever steps it. A job on it that must be done by a deadline is
      * finished by its owner (the world job, app_world_job.c). Nothing settles
      * a transaction on it, so its had_work latch is never set.
      */
@@ -2421,14 +2442,12 @@ App_RunClientScript(
     struct PktRunClientScript const* request);
 
 /** Dispatch every RUNCLIENTSCRIPT held since the last fence, in arrival order,
- *  as tasks on `runner`. Called at SERVER_TICK_END and whenever the packet
- *  pipeline runs dry with the CS2 runner (`app->frame_runner`), and by the packet
- *  pump with the packet pipeline (`app->packet_runner`) ahead of an interface
- *  mount change -- see `pending_clientscripts` for why they are held at all. */
+ *  as scripts posted on the main queue (`app->packet_runner`, like every
+ *  script). Called at SERVER_TICK_END, whenever the packet pipeline runs dry,
+ *  and by the packet pump ahead of an interface mount change -- see
+ *  `pending_clientscripts` for why they are held at all. */
 void
-App_FlushPendingClientScripts(
-    struct App* app,
-    struct TaskRunner* runner);
+App_FlushPendingClientScripts(struct App* app);
 
 /**
  * IDK_SAVEDESIGN: send the accepted character design (reference
@@ -3647,6 +3666,24 @@ App_QueueContractTraceLine(
     int out_size);
 
 /**
+ * THE MAIN QUEUE'S DRAIN -- the one way it is run (the packet pump, the
+ * script settle, the boot; the cs2 harness): step it until it is empty
+ * (IDLE), its head asks for a frame (RENDER, or a frame it asked for is still
+ * owed), its head waits on its own read (WAITING), or `deadline_us` passes
+ * (PACED; 0 is none). While its head is parked on awaited work -- a join, a
+ * count, a trigger the parallel queue's loads fire -- the parallel queue is
+ * stepped a pass at a time so that work can land, and the main queue again,
+ * for as long as a pass moves anything. Pops no packet (when to pop one is
+ * the packet pump's). Sets the main queue's latch (TaskRunner_SetHadWork) on
+ * anything but IDLE and clears it on IDLE; `app->packet_runner.progressed`
+ * says whether either queue ran anything.
+ */
+enum TaskRunnerStat
+App_DrainMain(
+    struct App* app,
+    uint64_t deadline_us);
+
+/**
  * One pump: the main queue while the client boots, a pending client
  * script's settle, then the parallel queue to a standstill -- every task
  * done or parked (on its read, a trigger, a count, a cycle). The frame's own
@@ -3804,6 +3841,18 @@ App_RunOnce(
  * calling App_Render against a partially-applied CS2/server transaction. */
 int
 App_FrameSettled(struct App const* app);
+
+/** The script latch (SettleGate_ScriptsLatched): a script settle is owed on
+ *  the main queue (packet_runner.frame_settle_pending), the last drain of that
+ *  queue left it with work (its had_work latch), and the head it left is a
+ *  client script (ToriRS_Task::main_script) waiting on its read or parked --
+ *  the settle was tried and a SCRIPT could not finish. While it holds, no
+ *  input runs and no logic tick starts. A packet-side head parked with scripts
+ *  queued behind it does not latch: the logic ticks run (app_logic_tick holds
+ *  its hooks back while the packet transaction is open) and the frame is
+ *  withheld by the settle and the gate instead. */
+int
+App_ScriptsLatched(struct App const* app);
 
 /**
  * The screen's frame cap, in frames per second; 0 is none.

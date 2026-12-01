@@ -781,6 +781,10 @@ struct RS_CS2Host
     struct RS_CS2TaskPool run_task_pool;
     struct RS_CS2TaskPool timer_task_pool;
     struct RS_CS2TaskPool wait_task_pool;
+    /** The MAIN queue (borrowed: the App's packet_runner): every client
+     *  script, hook, timer fire and transmit handler is posted on it
+     *  (game/rs_cs2_dispatch.c), so no caller names a queue. */
+    struct TaskRunner* main_queue;
     struct UITree* tree;
     struct CacheProvider* provider;
     struct InvManager* invs;
@@ -2379,7 +2383,6 @@ RS_CS2_InputFocusId(struct RS_CS2Host* host);
 void
 RS_CS2_InputSetFocus(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int com_id);
 
 /**
@@ -2396,7 +2399,6 @@ RS_CS2_InputSetFocus(
 int
 RS_CS2_InputKey(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     struct UITreeHost const* ui_host,
     int key_typed,
     int key_pressed);

@@ -497,8 +497,9 @@ app_net_link_watch(
     {
         if( NetLinkWatch_Drop(&app->net_link) )
         {
-            TORIRS_LOG("net: LOGOUT_TRANSFER: the session moves to world %d; logging in there\n",
-                       hop_world);
+            TORIRS_LOG(
+                "net: LOGOUT_TRANSFER: the session moves to world %d; logging in there\n",
+                hop_world);
             ToriRS_Network_Hop(app->net);
             RS_RebuildRegion_Force(&app->rebuild_region);
             ToriRS_Network_Logout(app->net);
@@ -537,8 +538,7 @@ app_net_link_watch(
         break;
     case NET_LINK_REESTABLISHED:
         TORIRS_LOG(
-            "net: session re-established after %d attempt(s)\n",
-            app->net_link.reconnect_attempts);
+            "net: session re-established after %d attempt(s)\n", app->net_link.reconnect_attempts);
         /* A new seed: the page's token named the session this one replaced. */
         app_session_resume_remember_net(app->net);
         RedrawRequest_Raise(&app->redraw_request);
@@ -562,11 +562,14 @@ app_net_link_watch(
     }
 }
 
-/* Settle the serial game-action pipeline, then pop the next packet.  Wire
+/* Drain the main queue (App_DrainMain), then pop the next packet.  Wire
  * order is preserved because a packet and all of the mount/CS2 work it
- * awaits finish before its successor starts.  Ready cooperative yields
+ * awaits or posts behind itself finish before its successor is popped.  The
+ * drain runs whatever is on the main queue, scripts that input or a timer
+ * posted included; WHEN to pop (the boot hold, the tick fence, the world-job
+ * hold, the pace) is decided here and only here.  Ready cooperative yields
  * are not spread over visual frames; only real external IO can pause the
- * transaction, and that pause is covered by the packet runner's had_work latch.
+ * transaction, and that pause is covered by the main queue's had_work latch.
  *
  * Called from two places, and the second is a frame-rate matter. Every 20ms
  * logic tick runs it as the tick's packet phase. But when the pipeline parks
@@ -592,9 +595,6 @@ app_pump_net_packets(struct App* app)
     int last_exec_packet_type = -1;
     /* A background rebuild was committed on the last turn of the loop. */
     int committed = 0;
-    /* Passes of the parallel queue run under a parked head since the head
-     * last moved (the settle below). */
-    int parallel_rounds = 0;
 
     for( ;; )
     {
@@ -615,8 +615,9 @@ app_pump_net_packets(struct App* app)
 
         {
             /* TORIRS_PKT_SLOW_MS=<n>: name the packet whose handler blew a
-             * frame. The pipeline is serial, so this settle is the packet
-             * queued by the previous iteration and nothing else. */
+             * frame. The pipeline is serial, so this drain is the packet
+             * queued by the previous iteration (and what it posted behind
+             * itself) and nothing else. */
             static int slow_ms = -1;
             uint64_t t0;
             extern uint64_t PlatformWindow_TicksUs(void);
@@ -627,18 +628,24 @@ app_pump_net_packets(struct App* app)
                 slow_ms = (v && v[0]) ? atoi(v) : 0;
             }
             t0 = slow_ms > 0 ? PlatformWindow_TicksUs() : 0;
-            /* In the paced catch-up after a rebuild's commit the settle has
-             * this frame's deadline (App_PacedDeadline; 0 otherwise, an
-             * ordinary settle). Out of time is the same answer as a parked
-             * read: the packet runner's had_work latch, and the next turn resumes it.
+            /* The main queue's one drain (App_DrainMain): every task already
+             * on it runs, in order -- the packet this loop posted last, the
+             * scripts and follow-ups behind it, and any script input or a
+             * timer posted before this pump -- and while the head is parked
+             * on the parallel queue's loads (Task_NpcMultiLoad waiting for an
+             * npc's body parts, Task_WorldLoad for a region's map squares)
+             * the drain steps that queue until they land. It sets the main
+             * queue's latch (had_work) when it leaves work, and clears it.
+             *
+             * In the paced catch-up after a rebuild's commit the drain has
+             * this frame's deadline (App_PacedDeadline; 0 otherwise). Out of
+             * time is the same answer as a parked read: the latch, and the
+             * next turn resumes it.
              *
              * The commit's own work settles whole here; the pacing starts once
              * it has. (App_WorldLoadFinish's loc re-place is not part of it:
              * each re-placed loc is a continuation, app/app_tasks_locs.c.) */
-            stat = TaskRunner_SettleFrameUntil(
-                &app->packet_runner, committed ? 0 : App_PacedDeadline(app));
-            if( app->packet_runner.progressed )
-                parallel_rounds = 0;
+            stat = App_DrainMain(app, committed ? 0 : App_PacedDeadline(app));
             if( committed )
             {
                 App_PaceArm(app);
@@ -653,69 +660,6 @@ app_pump_net_packets(struct App* app)
                         last_exec_packet_type,
                         dt / 1000.0,
                         (unsigned long long)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
-            }
-        }
-
-        /*
-         * The head is parked on work this queue does not own (a join, a
-         * trigger) -- in practice an asset the FRAME queue is loading:
-         * Task_NpcMultiLoad waiting for an npc's body parts, Task_WorldLoad
-         * waiting for a region's map squares. Resolve that io here rather
-         * than ending the frame: the frame queue's steps are what end the
-         * loads, and the last one's end makes the head ready.
-         *
-         * A task is only ever resumed against reads that have LANDED, and the
-         * budgets those waits carry are counted in resumes, not in frames.
-         * Ending the frame instead spends one pass of the budget per frame per
-         * waiting task -- which, on a cold region rebuild that parks hundreds
-         * of them behind one serial pipeline, is how every map square in the
-         * region reported "missing archive" and every npc in it "models failed
-         * to load" out of a cache that held all of them.
-         *
-         * A render request is the one thing that outranks finishing the io:
-         * the whole point of that request is that this frame is seen. Anything
-         * else keeps going until the frame queue can no longer move, which is
-         * the honest end of "resolve the io" -- and is bounded, because a wait
-         * that outlives its own budget gives up on its own.
-         */
-        if( stat == TASK_RUNNER_WAITING && TaskRunner_HeadParked(&app->packet_runner) )
-        {
-            enum TaskRunnerStat assets = TaskRunner_SettleFrame(&app->frame_runner);
-
-            if( getenv("TORIRS_FRAME_LATCH") )
-            {
-                int n = 0;
-                for( struct ToriRS_Task* t = app->frame_runner.queue->head; t; t = t->next )
-                    n++;
-                TORIRS_REPORT(
-                    "frame_latch: parked exec -> assets stat=%d progressed=%d queued=%d "
-                    "reads_out=%d cycle=%d\n",
-                    (int)assets,
-                    app->frame_runner.progressed,
-                    n,
-                    TaskRunner_ReadsOutstanding(&app->frame_runner),
-                    (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
-            }
-            if( assets != TASK_RUNNER_RENDER && app->frame_runner.progressed )
-            {
-                /* The runaway backstop every pump of the parallel queue has
-                 * (app_pump_backstop): passes that go on moving while the
-                 * head never does are a task that will not converge, and
-                 * this loop is inside one call, where nothing else would
-                 * stop it. abort(), not assert(): OPT=1 builds -DNDEBUG. */
-                if( ++parallel_rounds > APP_ASYNC_STEP_LIMIT )
-                {
-                    TORIRS_ERR(
-                        "app: the parallel queue ran %d passes under the parked packet %s without "
-                        "the packet moving (limit %d). A task is not converging.\n",
-                        parallel_rounds,
-                        app->packet_runner.queue->head ? app->packet_runner.queue->head->name
-                                                       : "(none)",
-                        (int)APP_ASYNC_STEP_LIMIT);
-                    fflush(stderr);
-                    abort();
-                }
-                continue;
             }
         }
 
@@ -740,14 +684,9 @@ app_pump_net_packets(struct App* app)
                     head && head->io.kind == TORIRS_IOK_CACHE ? head->io.u.cache.archive_id : -1,
                     (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
             }
-            TaskRunner_SetHadWork(&app->packet_runner, 1);
+            /* The drain has latched it (had_work). */
             break;
         }
-        TaskRunner_SetHadWork(&app->packet_runner, 0);
-        /* Every packet is added with TaskRunner_AddRenderBlockingSerialTask, which arms this;
-         * the FIFO's transaction is closed the moment it settles, and nothing
-         * else on this runner reads the flag. */
-        app->packet_runner.frame_settle_pending = 0;
 
         /* Do not cross a server-tick fence before that tick's newly
          * dispatched client scripts have settled against its final state. */
@@ -759,21 +698,6 @@ app_pump_net_packets(struct App* app)
             break;
         }
 
-        /*
-         * THE HOLD. A background rebuild is gathering (app_world_job.c), and
-         * every packet behind its REBUILD addresses the scene it will build:
-         * pop nothing until it is committed. The commit runs HERE, at the
-         * packet phase and before the next pop, so to everything behind it
-         * the rebuild is applied exactly where the wire put it. Work it queues
-         * on this FIFO is settled by the next turn of the loop before anything
-         * is popped; App_WorldLoadFinish's loc re-place is not on it (each
-         * re-placed loc is a continuation, app/app_tasks_locs.c).
-         *
-         * Nothing else is held: the pipeline is idle and the REBUILD's tick,
-         * open on varps alone, has its latch suspended for the hold
-         * (App_WorldJobWanted, App_WorldJobStart), so frames publish, and the
-         * logic tick's later work runs, against the old scene meanwhile.
-         */
         if( App_WorldJobPending(app) )
         {
             if( !App_WorldJobPoll(app) )
@@ -783,15 +707,6 @@ app_pump_net_packets(struct App* app)
             continue;
         }
 
-        /*
-         * The paced catch-up. The commit frame pops nothing, and each frame
-         * of the window after it stops popping when its budget is spent.
-         * What is left stays queued, exactly as if it had not arrived yet: a
-         * tick's packets reach the client over several reads anyway, and a
-         * frame that ends inside a tick is latched by the open server tick until
-         * its fence. This is not `drained`: the fence backstops below are
-         * for a queue that really ran dry.
-         */
         if( App_PaceHoldsPop(app) )
             break;
 
@@ -805,9 +720,7 @@ app_pump_net_packets(struct App* app)
                 drained = 1;
                 break;
             }
-            /* Liveness, for app_net_link_watch's 15s bound. Stamped on the
-             * packet rather than on the byte read: a socket that delivers
-             * bytes the framer never completes is not a live session. */
+
             NetLinkWatch_NotePacket(
                 &app->net_link, FrameClockSerial_LastFrameMs(&app->frame_clock.serial));
 
@@ -818,7 +731,8 @@ app_pump_net_packets(struct App* app)
             /* LATCH and the plain-varp flag are the packet's row in the one
              * table of packet kinds (net/rev/revpacket.c); SERVER_TICK_END's
              * row latches nothing. */
-            if( RS_ServerTick_FenceSeen(&app->server_tick) && gameproto_packet_latches(packet.packet_type) )
+            if( RS_ServerTick_FenceSeen(&app->server_tick) &&
+                gameproto_packet_latches(packet.packet_type) )
             {
                 if( RS_ServerTick_NotePacket(
                         &app->server_tick,
@@ -848,7 +762,12 @@ app_pump_net_packets(struct App* app)
                     int at = 0;
 
                     for( int i = 0; i < tick_count && i < 24; i++ )
-                        at += snprintf(list + at, sizeof(list) - (size_t)at, "%s%d", i ? "," : "", tick_types[i]);
+                        at += snprintf(
+                            list + at,
+                            sizeof(list) - (size_t)at,
+                            "%s%d",
+                            i ? "," : "",
+                            tick_types[i]);
                     TORIRS_REPORT(
                         "rebuild_pop: type=%d tick_open=%d nonvar=%d held_scripts=%d fence_seen=%d "
                         "world_active=%d cycle=%llu before=[%s]%s\n",
@@ -903,11 +822,11 @@ app_pump_net_packets(struct App* app)
              */
             if( gameproto_packet_flushes_held_scripts(packet.packet_type) &&
                 RS_ClientScriptQueue_Count(&app->pending_clientscripts) > 0 )
-                App_FlushPendingClientScripts(app, &app->packet_runner);
+                App_FlushPendingClientScripts(app);
             /* Npc retypes the var writes before this packet wanted, applied
              * before it runs (app/app_varp_transforms.c). */
             App_EntityNpcRetypeBeforePacket(app, packet.packet_type);
-            TaskRunner_AddRenderBlockingSerialTask(&app->packet_runner, CreateTask_GameProtoExec(app, &packet));
+            TaskRunner_Post(&app->packet_runner, CreateTask_GameProtoExec(app, &packet));
             redraw = 1;
         }
     }
@@ -930,7 +849,7 @@ app_pump_net_packets(struct App* app)
     {
         /* Onto the packet pipeline, in wire order, as the fence does
          * (rs_gameproto_exec.c, PKT_NAME_SERVER_TICK_END). */
-        App_FlushPendingClientScripts(app, &app->packet_runner);
+        App_FlushPendingClientScripts(app);
         /* Same recovery fence for a connection whose tick was cut short:
          * once we intentionally fall back to the held scripts, allow the
          * resulting fully-settled state to publish too. */
@@ -1222,7 +1141,12 @@ App_SendPingReply(
     APP_NET_SEND(
         app,
         net_out_send_ping_reply(
-            app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), value1, value2,
+            app->net->rev,
+            app->net->random_out,
+            _nsbuf,
+            sizeof(_nsbuf),
+            value1,
+            value2,
             FrameClockFps_Fps(&app->frame_clock.fps)));
 }
 

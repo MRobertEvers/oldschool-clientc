@@ -653,7 +653,7 @@ static int content_test_clock_held(struct App* app)
     int const mode = content_test_mode();
     if( mode == 2 )
         return RS_ClientPhase_Booting(&app->phase) || App_MainQueueWaitsOnWork(app) ||
-               TaskRunner_HadWork(&app->frame_runner) || app->frame_runner.frame_settle_pending;
+               app->packet_runner.frame_settle_pending;
     if( mode == 1 )
         return App_AsyncPending(app) || App_ClientBusy(app);
     return App_AsyncPending(app);
@@ -828,7 +828,7 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
                         app->tree->components[idx].component_id;
                     app->host.trigger_op[slot].ref = UITree_RefAt(app->tree, idx);
                     app->host.trigger_op[slot].op_index = op;
-                    app->frame_runner.frame_settle_pending = 1;
+                    app->packet_runner.frame_settle_pending = 1;
                     RedrawRequest_Raise(&app->redraw_request);
                     g_content_test.publish_pending = 1;
                 }
@@ -837,10 +837,10 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
             {
                 int idx = widget(app, name, -1);
                 if( idx < 0 ) error("resume widget missing");
-                else { app->host.resume_pausebutton_component_id = app->tree->components[idx].component_id; app->frame_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
+                else { app->host.resume_pausebutton_component_id = app->tree->components[idx].component_id; app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
             }
             else if( !strcmp(g_content_test.command, "close") )
-            { app->host.close_modal_requested = true; app->frame_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
+            { app->host.close_modal_requested = true; app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
             else if( !strncmp(g_content_test.command, "text ", 5) )
             {
                 const unsigned char* text=(const unsigned char*)g_content_test.command+5;
@@ -977,8 +977,8 @@ void ContentTest_End(struct App* app, struct NetTransport* transport)
     }
     if( RS_CS2_TransmitsPending(&app->host) )
     {
-        RS_CS2_PumpTransmits(&app->host, &app->frame_runner);
-        app->frame_runner.frame_settle_pending = 1;
+        RS_CS2_PumpTransmits(&app->host);
+        app->packet_runner.frame_settle_pending = 1;
         RedrawRequest_Raise(&app->redraw_request);
         g_content_test.finishing = 0;
         return;

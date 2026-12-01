@@ -24,8 +24,9 @@
  *      refused whole, and a blob of another version inside a good pack is a
  *      version miss; both are replaced by the next store.
  *
- * Throughout, neither task is render-blocking and neither runner ever has
- * frame_settle_pending set: the pack never holds a frame or the settle gate.
+ * Throughout, neither task is on a main queue (both run on the parallel and
+ * background runners here) and neither runner ever has frame_settle_pending
+ * set: the pack never holds a frame or the settle gate.
  *
  *   cs2_jit_pack_task_test <scratch dir>     (emptied and recreated)
  */
@@ -88,12 +89,6 @@ check_never_settle(
 {
     CT_CHECK(s->frame.frame_settle_pending == 0, "%s: the frame queue's settle flag stays 0", when);
     CT_CHECK(s->background.frame_settle_pending == 0, "%s: the background queue's settle flag stays 0", when);
-    CT_CHECK(!TaskRunner_RenderBlockingRemains(&s->frame), "%s: nothing render-blocking (frame)", when);
-    CT_CHECK(!TaskRunner_RenderBlockingRemains(&s->background), "%s: nothing render-blocking (background)", when);
-    for( struct ToriRS_Task* t = s->frame.queue->head; t; t = t->next )
-        CT_CHECK(!t->render_blocking, "%s: %s is an ordinary task", when, t->name);
-    for( struct ToriRS_Task* t = s->background.queue->head; t; t = t->next )
-        CT_CHECK(!t->render_blocking, "%s: %s is an ordinary task", when, t->name);
 }
 
 static void

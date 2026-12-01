@@ -521,7 +521,7 @@ App_EntityNpcRetypeFlush(struct App* app)
             task->base_npc_id = npc->base_npc_id;
             task->resolved_npc_id = npc->npc_id;
             PT_INIT(&task->pt);
-            TaskRunner_AddRenderBlockingSerialTask(&app->packet_runner, &task->task);
+            TaskRunner_Post(&app->packet_runner, &task->task);
         }
     }
     /* Whatever the walk did not reach was released with its npc. */

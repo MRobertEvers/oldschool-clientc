@@ -308,12 +308,15 @@ harness_write(
 int
 CS2Harness_Run(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
+    CS2Harness_Drain_Fn drain,
+    void* drain_user,
     char const* cases_path,
     char const* out_dir,
     CS2Harness_Shot_Fn shot,
     void* shot_user)
 {
+    assert(host);
+    assert(drain);
     /* calloc, not malloc: these replace zero-initialised .bss, and
      * harness_load_cases only fills the cases it actually parses. */
     struct HarnessCase* cases = ToriMem_Calloc(ToriMem_Script(), HARNESS_MAX_CASES, sizeof(*cases));
@@ -351,7 +354,6 @@ CS2Harness_Run(
         CS2VM2_TraceCaptureBegin(s_trace, HARNESS_TRACE_MAX);
         RS_CS2_RunScript(
             host,
-            runner,
             item->script_id,
             item->int_arg_count > 0 ? item->int_args : NULL,
             item->int_arg_count + item->str_arg_count,
@@ -362,9 +364,9 @@ CS2Harness_Run(
          * out of the cache first, and the whole client is protothreaded around
          * that IO. Ending the capture straight after the call therefore records
          * nothing at all — which is exactly what the first run of this harness
-         * produced, 46 artifacts with zero instructions each. Drain the runner
-         * so the script has actually executed before the trace is taken. */
-        TaskRunner_Drain(runner);
+         * produced, 46 artifacts with zero instructions each. Drain the main
+         * queue so the script has actually executed before the trace is taken. */
+        drain(drain_user);
         int steps = CS2VM2_TraceCaptureEnd();
 
         harness_write(out_dir, item, 0, steps);

@@ -183,10 +183,12 @@ fixture_init(struct Fixture* fx)
     InvManager_Init(&fx->invs);
     RS_CS2Host_Init(&fx->host, fx->tree, provider, &fx->invs, NULL, NULL, NULL);
 
-    /* The pump reads runner->queue and nothing else — it enqueues dispatch
-     * tasks, it does not run them. Leaving io/px NULL keeps this test off the
-     * platform layer entirely; TaskRunner_Step is never called. */
+    /* The pump posts on the host's main queue and reads nothing else of it —
+     * it enqueues dispatch tasks, it does not run them. Leaving io/px NULL
+     * keeps this test off the platform layer entirely; TaskRunner_Step is
+     * never called. */
     fx->runner.queue = ToriRS_TaskQueue_New();
+    fx->host.main_queue = &fx->runner;
 
     struct AssetLoader loader = { .start = fixture_config_start,
                                   .resident = fixture_config_resident, .data = fx };
@@ -286,7 +288,7 @@ test_quiet_tick(void)
     host_quiesce(&fx.host);
 
     CHECK(RS_CS2_TransmitsPending(&fx.host) == 0, "a quiet host reports no pending transmits");
-    RS_CS2_PumpTransmits(&fx.host, &fx.runner);
+    RS_CS2_PumpTransmits(&fx.host);
     CHECK(queued_count(&fx) == 0, "and the pump queues no tasks, got %d", queued_count(&fx));
 
     fixture_free(&fx);
@@ -632,7 +634,7 @@ test_each_flag_alone(void)
             "%s alone opens the early-return guard",
             c->name);
 
-        RS_CS2_PumpTransmits(&fx.host, &fx.runner);
+        RS_CS2_PumpTransmits(&fx.host);
 
         /* The starvation half: an unconsumed flag accumulates behind the guard
          * and eventually delivers a merged, mistimed dispatch. */
@@ -682,7 +684,7 @@ test_widgets_loaded_queues_stat_unhide(void)
     fx.host.stat_transmit_hooks[0].script_id = 5451;
 
     RS_CS2Host_NotifyStatChanged(&fx.host, 0);
-    RS_CS2_PumpTransmits(&fx.host, &fx.runner);
+    RS_CS2_PumpTransmits(&fx.host);
     io = ToriRS_IOBatch_New();
     CHECK(
         ToriRS_TaskQueue_Run(fx.runner.queue, io) == TORIRS_ASYNCIO_STAT_DONE,
@@ -694,7 +696,7 @@ test_widgets_loaded_queues_stat_unhide(void)
 
     fx.tree->components[listener].behavior.hide = 0;
     fx.host.widgets_loaded_dirty = 1;
-    RS_CS2_PumpTransmits(&fx.host, &fx.runner);
+    RS_CS2_PumpTransmits(&fx.host);
 
     CHECK(
         queued_named_count(&fx, "CS2StatTransmitUnhideDispatch") == 1,
@@ -730,7 +732,7 @@ test_stat_notify_reaches_a_dispatch(void)
         RS_CS2_TransmitsPending(&fx.host) != 0,
         "and a stat-only tick opens the guard — no varp, no container, no run energy");
 
-    RS_CS2_PumpTransmits(&fx.host, &fx.runner);
+    RS_CS2_PumpTransmits(&fx.host);
 
     CHECK(queued_count(&fx) == 1, "the pump queues one dispatch, got %d tasks", queued_count(&fx));
     CHECK(
@@ -744,7 +746,7 @@ test_stat_notify_reaches_a_dispatch(void)
     /* A second, immediately following quiet tick must not re-dispatch: that is
      * what tells the two halves (guard key, clear-down entry) apart. */
     fixture_drain_queue(&fx);
-    RS_CS2_PumpTransmits(&fx.host, &fx.runner);
+    RS_CS2_PumpTransmits(&fx.host);
     CHECK(queued_count(&fx) == 0, "the next quiet tick queues nothing, got %d", queued_count(&fx));
 
     fixture_free(&fx);
@@ -1427,21 +1429,21 @@ test_hidden_focus_does_not_receive_keys(void)
     int id = fx.tree->components[field].component_id;
     UITree_SetTextAt(fx.tree, field, "a");
     UITree_InputSetFocusId(fx.tree, id);
-    CHECK(RS_CS2_InputKey(&fx.host, &fx.runner, NULL, -1, 'b'), "visible focused field receives typing");
+    CHECK(RS_CS2_InputKey(&fx.host, NULL, -1, 'b'), "visible focused field receives typing");
     for( int mode = 0; mode < 2; ++mode )
     {
         UITree_SetTextAt(fx.tree, field, "ab");
         fx.tree->components[field].u.rs_text.caret = 2;
         if( mode == 0 ) UITree_SetHideAt(fx.tree, parent, 1);
         if( mode == 1 ) UITree_SetMountHiddenAt(fx.tree, parent, 1);
-        CHECK(!RS_CS2_InputKey(&fx.host, &fx.runner, NULL, -1, 'x'), "unavailable focus rejects typing mode=%d", mode);
+        CHECK(!RS_CS2_InputKey(&fx.host, NULL, -1, 'x'), "unavailable focus rejects typing mode=%d", mode);
         CHECK(strcmp(fx.tree->components[field].u.rs_text.text, "ab") == 0,
               "unavailable focus preserves text mode=%d", mode);
         UITree_SetHideAt(fx.tree, parent, 0);
         UITree_SetMountHiddenAt(fx.tree, parent, 0);
     }
     CHECK(UITree_InputFocusId(fx.tree) == id, "visibility does not transfer logical focus");
-    CHECK(RS_CS2_InputKey(&fx.host, &fx.runner, NULL, -1, 'c'), "same field receives keys when available again");
+    CHECK(RS_CS2_InputKey(&fx.host, NULL, -1, 'c'), "same field receives keys when available again");
     CHECK(strcmp(fx.tree->components[field].u.rs_text.text, "abc") == 0, "only available typing changed text");
     fixture_free(&fx);
 }

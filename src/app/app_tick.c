@@ -646,7 +646,6 @@ app_logic_tick(struct App* app)
                     app_cs2_set_active_tile(app, hover_coord);
                     RS_CS2_RunScript(
                         &app->host,
-                        &app->frame_runner,
                         app->host.script_highlight_hover_tile,
                         NULL,
                         0,
@@ -665,7 +664,6 @@ app_logic_tick(struct App* app)
                 app_cs2_set_active_player(app, app->world->local_pid);
                 RS_CS2_RunScript(
                     &app->host,
-                    &app->frame_runner,
                     app->host.script_highlight_current_tile,
                     NULL,
                     0,
@@ -698,7 +696,6 @@ app_logic_tick(struct App* app)
                     app_cs2_set_active_tile(app, fire_coord);
                     RS_CS2_RunScript(
                         &app->host,
-                        &app->frame_runner,
                         app->host.script_highlight_dest_tile,
                         NULL,
                         0,
@@ -741,13 +738,14 @@ app_logic_tick(struct App* app)
      * closed bank's timers must not keep running every tick. */
     {
         int timer_n = app->tree->timer_hooks.count;
-        /* Work already queued on the CS2 runner -- the tick fence releases the
-         * held RUNCLIENTSCRIPTs there just before this pass -- runs BEFORE any
-         * fire queued here, and may replace a timer hook. The reference ran
-         * those scripts inline, so its pass saw the new hook; bind each fire to
-         * the hook current when it runs (RS_CS2_DispatchTimer). With nothing
-         * queued the hook cannot change first, and the snapshot is exact. */
-        int late_bind = TaskRunner_RenderBlockingRemains(&app->frame_runner);
+        /* Work already on the main queue -- the tick fence releases the held
+         * RUNCLIENTSCRIPTs there just before this pass, and a script or packet
+         * still parked there runs first too -- runs BEFORE any fire posted
+         * here, and may replace a timer hook. The reference ran those scripts
+         * inline, so its pass saw the new hook; bind each fire to the hook
+         * current when it runs (RS_CS2_DispatchTimer). With the main queue
+         * empty the hook cannot change first, and the snapshot is exact. */
+        int late_bind = app->packet_runner.queue->head != NULL;
         /*
          * In the order the reference's interface walk reaches them, not the
          * set's (hook-registration order, shuffled by swap-removal). A timer
@@ -783,11 +781,10 @@ app_logic_tick(struct App* app)
             if( UITree_ComponentOrAncestorHidden(app->tree, com_id) )
                 continue;
             if( late_bind )
-                RS_CS2_DispatchTimer(&app->host, &app->frame_runner, idx);
+                RS_CS2_DispatchTimer(&app->host, idx);
             else
                 RS_CS2_DispatchHook(
                     &app->host,
-                    &app->frame_runner,
                     com_id,
                     &UITree_Hooks(&app->tree->components[idx])->on_timer);
             /*

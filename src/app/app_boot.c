@@ -1158,10 +1158,9 @@ app_open_tree(
         task->preload = preload;
     }
 
-    /* Render-blocking, as every task on the main queue is: the packet pump
-     * reads that flag to know its transaction is still open. While the
-     * client boots App_PumpAsync pumps this queue (app_pump_boot_main). */
-    TaskRunner_AddRenderBlockingSerialTask(&app->packet_runner, &task->task);
+    /* On the main queue, as every root of work the frame waits for is. While
+     * the client boots App_PumpAsync drains it (app_pump_boot_main). */
+    TaskRunner_Post(&app->packet_runner, &task->task);
     /* The phase is BOOTING from here until a boot settles it, and this boot
      * commits to that: a mount queued behind it waits on the trigger. An
      * earlier boot still queued held it; this prime replaces that one. */
@@ -1658,7 +1657,7 @@ app_enqueue_mount(
     task->type = type;
     task->move_from_uid = move_from_uid;
     PT_INIT(&task->pt);
-    TaskRunner_AddRenderBlockingSerialTask(&app->packet_runner, &task->task);
+    TaskRunner_Post(&app->packet_runner, &task->task);
 }
 
 static void

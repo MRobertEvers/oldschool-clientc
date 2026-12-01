@@ -192,6 +192,15 @@ harness_shot(
     ToriMem_Free(ToriMem_Process(), pixels);
 }
 
+/* Run the script the CS2 harness posted: the main queue's one drain. */
+static void
+harness_drain(void* user)
+{
+    struct App* app = (struct App*)user;
+    assert(app);
+    (void)App_DrainMain(app, 0);
+}
+
 #define DEFAULT_REVCONFIG_UI "revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini"
 #define DEFAULT_REVCONFIG_CACHE "revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini"
 #define CONFIG_DIR "config"
@@ -5499,7 +5508,7 @@ frame_loop_step(void)
                          * that switches on event_opindex (every list row does) is
                          * a no-op without it. 1 = the primary left-click op. */
                         app.host.event_op_index = 1;
-                        RS_CS2_DispatchHook(&app.host, &app.frame_runner, (int)hook_com, &hook);
+                        RS_CS2_DispatchHook(&app.host, (int)hook_com, &hook);
                     }
                     else
                         TORIRS_ERR("sim_hook: component 0x%lx not found\n", hook_com);
@@ -5725,7 +5734,8 @@ frame_loop_step(void)
                             harness_done = 1;
                             CS2Harness_Run(
                                 &app.host,
-                                &app.frame_runner,
+                                harness_drain,
+                                &app,
                                 harness_cases,
                                 out && *out ? out : "/tmp/cs2_harness_c",
                                 harness_shot,
@@ -5739,7 +5749,6 @@ frame_loop_step(void)
                     TORIRS_LOG("sim_runscript: script=%ld argc=%d\n", rs_script, rs_argc);
                     RS_CS2_RunScript(
                         &app.host,
-                        &app.frame_runner,
                         (int)rs_script,
                         rs_argc > 0 ? rs_argv : NULL,
                         rs_argc,
@@ -10304,7 +10313,7 @@ main(
             if( hook.script_id <= 0 )
                 hook = UITree_Hooks(&app.tree->components[idx])->on_op;
             TORIRS_LOG("sim_click: com=0x%x script=%d\n", com_id, hook.script_id);
-            RS_CS2_DispatchHook(&app.host, &app.frame_runner, com_id, &hook);
+            RS_CS2_DispatchHook(&app.host, com_id, &hook);
         }
         else
             TORIRS_ERR("sim_click: component 0x%x not found\n", com_id);

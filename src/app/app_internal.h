@@ -785,8 +785,8 @@ app_world_camera_smooth_reset_end(struct App* app);
 int
 app_wants_text_input(struct App const* app);
 
-/** What the settle gate (game/settle_gate.h) reads: the runners' latches and
- *  pending settle, the server tick, the held scripts, the CS2 host's
+/** What the settle gate (game/settle_gate.h) reads: the script latch, the
+ *  main queue's latch and its owed script settle, the server tick, the held scripts, the CS2 host's
  *  undrained requests, the packet queue and the world loader. */
 void
 app_settle_gate_input(

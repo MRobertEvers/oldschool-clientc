@@ -31,18 +31,25 @@
  * frame contract is stated once, in app.h beside the three runners; `role`
  * below is how a runner knows which one it is):
  *
- *   MAIN (app->packet_runner)  strict FIFO (`parallel` 0): the server chose
- *       the order of VARP, PLAYER_INFO, VARP and the client applies it even
- *       when the middle one waits on a model (game/test/task_order_test.c).
- *       It is pumped until a task asks for a frame (RENDER), its head waits,
- *       or it is empty -- the boot runs here for that reason. The only queue
- *       on which a task may ask for a frame.
+ *   MAIN (app->packet_runner)  strict FIFO (`parallel` 0): EVERY root of
+ *       work the client must finish before it draws or goes on starts here
+ *       -- a packet, the boot, an input hook, a timer fire, a transmit
+ *       handler, any client script (TaskRunner_Post) -- and only its head
+ *       runs. The server chose the order of VARP, PLAYER_INFO, VARP and the
+ *       client applies it even when the middle one waits on a model
+ *       (game/test/task_order_test.c); a script raised behind a packet runs
+ *       after it, whatever it waits on. It is drained (the App's one drain,
+ *       App_DrainMain) until a task asks for a frame (RENDER), its head
+ *       waits, or it is empty -- the boot runs here for that reason. The only
+ *       queue on which a task may ask for a frame.
  *   PARALLEL (app->frame_runner)  overlapping (`parallel` 1): IO-heavy work
- *       that must not hold the packet pump. DRAINED: each pump steps every
+ *       that must not hold the main queue: the loads a main-queue task
+ *       awaits, and continuations. DRAINED: each pump steps every
  *       task that can run, then keeps stepping until every task is done or
  *       PARKED -- on its read, a trigger, a count or a cycle (task_trigger.h).
  *       No clock, no step count a real frame reaches, no task's request ends
- *       it. A parked task is passed over and costs nothing.
+ *       it. A parked task is passed over and costs nothing. No ordering
+ *       among its tasks is kept: nothing that must run in turn is put here.
  *   BACKGROUND (app->background_runner)  overlapping: CPU-heavy work, GIVEN
  *       TIME: each pump (TaskRunner_RunUntil) steps every task that can run
  *       ONCE whatever the clock says, then keeps stepping until every task is
@@ -65,9 +72,12 @@ struct TaskRunner
     Platform_IO* px;
     /** May the walk pass over a parked task and run the ones behind it? */
     int parallel;
-    /* A CS2 task has been enqueued (TaskRunner_AddRenderBlockingSerialTask) and the tree must
-     * not be published until its whole host follow-up fixed point has settled
-     * (app_settle_cs2_frame clears it). */
+    /* The MAIN queue's alone: a client script has been posted on it (or the
+     * transmit handlers pumped, RS_CS2_PumpTransmits) and the tree must not
+     * be published until the script settle has reached its fixed point --
+     * the main queue drained, the transmits pumped, the layout resolved, no
+     * follow-up posted (app_settle_cs2_frame clears it there). A packet, the
+     * boot or a follow-up posted with TaskRunner_Post does not arm it. */
     int frame_settle_pending;
     /** The owner's latch: the work it last settled on this queue did not reach
      * a fixed point, and part of it is still parked (TaskRunner_SetHadWork).
@@ -273,14 +283,16 @@ TaskRunner_CheckBackgroundEntry(
  * torirs_web_io_pump, the native loop's naps), on its way out: what it
  * stepped besides the parallel queue, counted by the main and background
  * queues' own pass counters (telemetry.passes) across the pump. It may step
- * the main queue only while the boot runs there; after the boot the main
- * queue is the packet pump's, a frame's. It never steps the background
- * queue, which is given its floor and its slack by the frame and the loop.
- * `main_head` names the main queue's head for the line (NULL: empty).
+ * the main queue (`main_allowed`) while the boot runs there, and after the
+ * boot only through the script settle it ran because a settle was owed (the
+ * main queue's drain: the scripts, and whatever was posted ahead of them);
+ * it never pops a packet. It never steps the background queue, which is
+ * given its floor and its slack by the frame and the loop. `main_head`
+ * names the main queue's head for the line (NULL: empty).
  */
 static inline void
 TaskRunner_CheckBetweenFramesExit(
-    int booting,
+    int main_allowed,
     long main_passes,
     long background_passes,
     char const* main_head)
@@ -299,12 +311,13 @@ TaskRunner_CheckBetweenFramesExit(
         TaskRunner_ContractBreach(line);
         assert(background_passes == 0);
     }
-    if( !booting && main_passes > 0 )
+    if( !main_allowed && main_passes > 0 )
     {
         snprintf(
             line,
             sizeof(line),
-            "the between-frames pump stepped the main queue after the boot (%ld passes, head %s)",
+            "the between-frames pump stepped the main queue after the boot with no script settle "
+            "owed (%ld passes, head %s)",
             main_passes,
             main_head ? main_head : "-");
         TaskRunner_ContractBreach(line);
@@ -419,50 +432,48 @@ ToriRS_TaskJob_Done(struct ToriRS_TaskJob const* job)
 }
 
 /*
- * Enqueue a task that belongs to the frame's CS2 visual transaction.
+ * Post `task` at the tail of the MAIN queue: a root of work the client
+ * finishes before it draws or goes on -- a packet, the boot, a follow-up a
+ * packet queues behind itself, a client script (game/rs_cs2_dispatch.c posts
+ * every script through here, and arms frame_settle_pending besides).
  *
- * The one way a task gets its `render_blocking` flag (asyncio.h). It also arms
- * the runner's frame_settle_pending, so the two facts cannot drift apart:
- * a settle that is pending has a flagged task to wait for, and a flagged
- * task always has a settle pending to run it before the frame publishes.
+ * The queue is a strict FIFO and only its head runs, so a posted task waits
+ * for every task posted before it to END, whatever that one waits on. That
+ * is the reference's rule for client scripts -- one at a time, to their end,
+ * in the order they were raised -- and the server's for packets. A burst of
+ * keys typed in one frame posts one onKey script per key, the first of which
+ * stops for the chat line's procs the first time anything is typed: the next
+ * one starts from what it wrote, not from the empty line (G1).
  *
- * On the asset runner that is every script, hook and transmit painter
- * (game/rs_cs2_dispatch.c). On the packet queue it is every packet: an
- * ordered application IS a transaction, so app_net.c adds with this too.
- *
- * SERIAL among themselves, on the parallel queue too: a script waits its turn
- * behind the script queued before it (parked on that task's `ended`, a TURN
- * wait) and is not stepped until it has ended. The reference runs client
- * scripts one at a time, to their end, in the order they were raised; here a
- * script may stop for a required read, and on an overlapping queue the ones
- * behind it then ran from what it had read and not yet written. A burst of
- * keys typed in one frame queues one onKey script per key, the first of
- * which stops for the chat line's procs the first time anything is typed:
- * each read the empty line, and the line kept only the last key (G1, web and
- * native alike). Ordinary tasks still overlap with the scripts and with each
- * other: only render-blocking tasks form this lane.
+ * Asserted onto a FIFO: on an overlapping queue nothing would keep the order.
+ * A task posted here is not a client script (ToriRS_Task::main_script is
+ * cleared); a script is posted with TaskRunner_PostScript.
  */
 static inline void
-TaskRunner_AddRenderBlockingSerialTask(
+TaskRunner_Post(
     struct TaskRunner* runner,
     struct ToriRS_Task* task)
 {
-    struct ToriRS_Task* ahead;
-
     assert(runner);
     assert(task);
-    task->render_blocking = 1;
-    ahead = runner->queue->serial_tail;
+    assert(!runner->parallel);
+    task->main_script = 0;
     ToriRS_TaskQueue_Add(runner->queue, task);
-    runner->queue->serial_tail = task;
-    runner->frame_settle_pending = 1;
-    /* A strict-FIFO queue never steps past its head, so only an overlapping
-     * one needs the wait made. */
-    if( runner->parallel && ahead )
-    {
-        ToriRS_TaskAskTrigger(task, TORIRS_TASK_WAIT_TURN, &ahead->ended);
-        ToriRS_TaskPark(task);
-    }
+}
+
+/*
+ * TaskRunner_Post for a CLIENT SCRIPT (game/rs_cs2_dispatch.c, the one
+ * caller): the same FIFO, and the task is marked a script
+ * (ToriRS_Task::main_script), which is what lets a parked script head --
+ * and only a script head -- pause the logic ticks (SettleGate_ScriptsLatched).
+ */
+static inline void
+TaskRunner_PostScript(
+    struct TaskRunner* runner,
+    struct ToriRS_Task* task)
+{
+    TaskRunner_Post(runner, task);
+    task->main_script = 1;
 }
 
 /* Has a task on this queue asked for a frame that has not been shown yet?
@@ -503,22 +514,6 @@ TaskRunner_HadWork(struct TaskRunner const* runner)
     return runner->had_work;
 }
 
-/* Is any task of the frame's transaction still queued? The queue is short --
- * tens of tasks at the worst of a login -- so a walk per settle pass is
- * cheaper than keeping a count in step with every exit a task has. */
-static inline int
-TaskRunner_RenderBlockingRemains(struct TaskRunner const* runner)
-{
-    struct ToriRS_Task const* task;
-
-    assert(runner);
-    assert(runner->queue);
-    for( task = runner->queue->head; task; task = task->next )
-        if( task->render_blocking )
-            return 1;
-    return 0;
-}
-
 /** Is a task on this queue ready -- neither waiting on its read nor parked?
  *  Walks the queue: asked only when something was woken since the owner's
  *  last pump (App_AsyncRunnable), never per pass. */
@@ -540,7 +535,7 @@ TaskRunner_HasReady(struct TaskRunner const* runner)
  * where a frame is PUBLISHED (`site`): no task a pump has stepped may be
  * ready then -- every one is done, or parked on its read, a trigger, a count
  * or a cycle. A ready task that has had a turn is one a pump left behind (a
- * settle that stops when its scripts are done, a packet pump that readied
+ * main-queue drain that stops once its head has moved, a packet that readied
  * it), applied a frame late; the breach line names it and a debug build
  * asserts.
  *
@@ -858,8 +853,8 @@ TaskRunner_StatName(enum TaskRunnerStat stat)
 }
 
 /* Is the head of this (FIFO) queue parked on a trigger, a count or a
- * cycle -- waiting on another queue's work, not on its own read? The packet
- * pump drains the parallel queue for such a head (app_net.c). */
+ * cycle -- waiting on another queue's work, not on its own read? The main
+ * queue's drain steps the parallel queue for such a head (App_DrainMain). */
 static inline int
 TaskRunner_HeadParked(struct TaskRunner const* runner)
 {
@@ -963,9 +958,8 @@ TaskRunner_PumpEnd(
                 names_len += snprintf(
                     names + names_len,
                     sizeof(names) - (size_t)names_len,
-                    " %s%s[%s]",
+                    " %s[%s]",
                     task->name[0] ? task->name : "(unnamed)",
-                    task->render_blocking ? "(script)" : "",
                     ToriRS_TaskWaitName(task->park.kind));
             continue;
         }
@@ -1195,42 +1189,34 @@ TaskRunner_Drain(struct TaskRunner* runner)
     } while( stat != TASK_RUNNER_IDLE && !(stat == TASK_RUNNER_WAITING && TaskRunner_ReadsOutstanding(runner) == 0) );
 }
 
-/** Settle the frame's transaction before a frame is published.
+/** Settle the MAIN queue (a FIFO) as far as it will go on its own.
  *
  * A cooperative task may yield arbitrarily often; a yield is not a frame
  * boundary. So this steps while passes make progress, and stops for exactly
- * the reasons a pass cannot continue: the transaction is done (IDLE), every
- * task left is parked (WAITING: on a read, or on another queue's work), or a
- * task asked for this frame to be seen (RENDER). Callers retain the last
- * settled frame on anything but IDLE and resume on the next host turn.
+ * the reasons a pass cannot continue: the queue is empty (IDLE), its head is
+ * parked (WAITING: on its read, or on another queue's work), or its head
+ * asked for this frame to be seen (RENDER). Callers retain the last settled
+ * frame on anything but IDLE and resume on the next host turn.
+ * `runner->progressed` reports whether ANY pass of this call ran something,
+ * for a caller interleaving two queues.
  *
- * "Done" is when no task carrying render_blocking remains, whatever else the
- * queue still holds: it is shared with every asset stream, and none of those
- * mutates the tree. `runner->progressed` reports whether ANY pass of this
- * call ran something, for a caller interleaving two queues (app_net.c).
- *
- * So a settle is NOT a pump of the parallel queue: it stops when the
- * render-blocking tasks are done, with ordinary tasks still able to move.
- * The frame drains those after it (TaskRunner_PumpToStandstill in
- * App_PumpAsync). RENDER can only come from the main queue (the packet
- * queue's settle in app_net.c, the boot's in App_PumpAsync). */
+ * One queue only: a head parked on the parallel queue's work is the App's
+ * drain to resolve (App_DrainMain steps the parallel queue for it and calls
+ * this again). It is not a pump of the parallel queue, and never stepped on
+ * one: an overlapping queue is drained to a standstill
+ * (TaskRunner_PumpToStandstill) and keeps no order a settle could wait for. */
 static inline enum TaskRunnerStat
 TaskRunner_SettleFrame(struct TaskRunner* runner)
 {
     enum TaskRunnerStat stat;
     int progressed = 0;
 
+    assert(runner);
+    assert(!runner->parallel);
     for( ;; )
     {
         stat = TaskRunner_Step(runner);
         progressed |= runner->progressed;
-        if( stat == TASK_RUNNER_RENDER )
-            break;
-        if( !TaskRunner_RenderBlockingRemains(runner) )
-        {
-            stat = TASK_RUNNER_IDLE;
-            break;
-        }
         if( stat != TASK_RUNNER_PROGRESSED )
             break;
     }
@@ -1249,9 +1235,10 @@ TaskRunner_SettleFrame(struct TaskRunner* runner)
  * sliced) -- and a pass always runs at least one task, so a settle given an
  * expired deadline still moves.
  *
- * Used on the MAIN queue only: the packet pump's paced catch-up after a
- * background rebuild's commit (app_net.c, App_PacedDeadline). The parallel
- * queue is never given a deadline (app.h, the frame contract).
+ * Used on the MAIN queue only: the main queue's drain (App_DrainMain) given
+ * the packet pump's paced catch-up after a background rebuild's commit
+ * (app_net.c, App_PacedDeadline). The parallel queue is never given a
+ * deadline (app.h, the frame contract).
  */
 static inline enum TaskRunnerStat
 TaskRunner_SettleFrameUntil(
@@ -1264,17 +1251,11 @@ TaskRunner_SettleFrameUntil(
     assert(runner);
     if( deadline_us == 0 )
         return TaskRunner_SettleFrame(runner);
+    assert(!runner->parallel);
     for( ;; )
     {
         stat = TaskRunner_StepUntil(runner, deadline_us);
         progressed |= runner->progressed;
-        if( stat == TASK_RUNNER_RENDER )
-            break;
-        if( !TaskRunner_RenderBlockingRemains(runner) )
-        {
-            stat = TASK_RUNNER_IDLE;
-            break;
-        }
         if( stat != TASK_RUNNER_PROGRESSED )
             break;
         if( TaskRunner_Now(runner) >= deadline_us )

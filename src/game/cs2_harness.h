@@ -22,11 +22,21 @@ struct App;
  */
 typedef void (*CS2Harness_Shot_Fn)(void* user, char const* path);
 
-/** Returns the number of cases run. */
+/**
+ * How the harness runs what it posted: the client's drain of the main queue
+ * (App_DrainMain), which also steps the loads a parked script waits for.
+ * Passed in for the same reason as the shot: the game layer does not know
+ * the App. Called with `drain_user`.
+ */
+typedef void (*CS2Harness_Drain_Fn)(void* user);
+
+/** Returns the number of cases run. Each case's script is posted on the
+ *  host's main queue (RS_CS2_RunScript) and run by `drain`. */
 int
 CS2Harness_Run(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
+    CS2Harness_Drain_Fn drain,
+    void* drain_user,
     char const* cases_path,
     char const* out_dir,
     CS2Harness_Shot_Fn shot,

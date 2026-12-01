@@ -371,7 +371,7 @@ slot_mount(
     }
     task->iface_id = iface_id;
     PT_INIT(&task->pt);
-    TaskRunner_AddRenderBlockingSerialTask(&app->packet_runner, &task->task);
+    TaskRunner_Post(&app->packet_runner, &task->task);
 }
 
 void

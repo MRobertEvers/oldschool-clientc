@@ -241,7 +241,7 @@ app_cs2jit_init(struct App* app)
         else
         {
             app->cs2jit_store = 1;
-            /* An ordinary task on the parallel queue: never render-blocking,
+            /* An ordinary task on the parallel queue: not on the main queue,
              * so it holds no frame and no settle gate, and no script waits
              * for it (a script that loads first is built in memory). */
             ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_CS2JitPackLoad(app->cs2jit));
@@ -824,6 +824,8 @@ App_Init(
         &app->varps,
         &app->varcs,
         &app->revconfig_refs);
+    /* Every client script is posted on the main queue (rs_cs2_dispatch.c). */
+    app->host.main_queue = &app->packet_runner;
     app->host.loot = &app->loot;
     app->host.events_override_for_component = app_cs2_events_override_for_component;
     app->host.events_user = app;

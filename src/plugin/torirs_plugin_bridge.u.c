@@ -8632,7 +8632,7 @@ app_plugin_tab_select(void* user, int tabno)
             return 0;
         }
         args[0] = tabno;
-        RS_CS2_RunScript(&app->host, &app->frame_runner, script, args, 1, 0, NULL, 0);
+        RS_CS2_RunScript(&app->host, script, args, 1, 0, NULL, 0);
         /* THE TAB IS SWITCHED NOW, not over the next frames (the owner,
          * 2026-10-09: "Interface tab changes do not need to wait for a tick
          * boundary"). The switch script mounts the panel through the task

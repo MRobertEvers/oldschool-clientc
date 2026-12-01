@@ -159,6 +159,8 @@ fixture_init(struct Fixture* fx)
         abort();
     InvManager_Init(&fx->invs);
     RS_CS2Host_Init(&app->host, app->tree, app->provider, &fx->invs, NULL, NULL, NULL);
+    /* Where every client script is posted, as App_Init points it. */
+    app->host.main_queue = &app->packet_runner;
     g_started = 0;
 }
 
@@ -807,6 +809,23 @@ parallel_pass(
     return ran;
 }
 
+/* One pass of the main queue as TaskRunner_Step walks it. */
+static int
+main_pass(
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_IOBatch* io)
+{
+    struct ToriRS_Task* task = queue->head;
+
+    /* A FIFO pass (TaskRunner_Step on the main queue): only the head runs,
+     * and a parked head holds everything behind it. */
+    if( !task || task->io.pending || task->parked )
+        return 0;
+    ToriRS_IOBatch_Reset(io);
+    (void)ToriRS_TaskQueue_RunTask(queue, io, task);
+    return 1;
+}
+
 static void
 test_a_typed_burst_keeps_every_key(void)
 {
@@ -836,7 +855,6 @@ test_a_typed_burst_keeps_every_key(void)
     printf("TEST: a burst of keys typed in one frame keeps every key (G1)\n");
     fixture_init(&fx);
     fx.app->host.assets = fx.app->assets;
-    fx.app->frame_runner.parallel = 1;
     VarCManager_Init(&varcs);
     fx.app->host.varcs = &varcs;
 
@@ -864,12 +882,19 @@ test_a_typed_burst_keeps_every_key(void)
         scripts[k].str_stack_depth = 2;
         CS2VM2_ScriptPrepare(&scripts[k]); /* what a loader does */
         task = CreateTask_CS2RunScript(&fx.app->host, &scripts[k], -1, -1, NULL, 0);
-        /* How the key broadcast queues each one (RS_CS2_DispatchHook). */
-        TaskRunner_AddRenderBlockingSerialTask(&fx.app->frame_runner, task);
+        /* How the key broadcast posts each one (RS_CS2_DispatchHook): at the
+         * tail of the main queue, a FIFO whose head alone runs. */
+        TaskRunner_Post(&fx.app->packet_runner, task);
     }
 
-    /* The frame's pump: the first script stops for the proc. */
+    /* The main queue's drain (App_DrainMain): the first script stops for the
+     * proc, and with the head parked the parallel queue gets a pass, which
+     * starts the proc's load. */
+    (void)main_pass(fx.app->packet_runner.queue, fx.io);
     (void)parallel_pass(fx.app->frame_runner.queue, fx.io);
+    CHECK(fx.app->packet_runner.queue->head && fx.app->packet_runner.queue->head->parked,
+        "the first key's script waits for the proc at the head (%s)",
+        fx.app->packet_runner.queue->head ? ToriRS_TaskWaitName(fx.app->packet_runner.queue->head->park.kind) : "-");
     CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) >= 1, "nothing waits on the proc");
 
     /* The proc lands. */
@@ -879,10 +904,13 @@ test_a_typed_burst_keeps_every_key(void)
     CacheProvider_ClientScriptAdd(fx.app->provider, LINE_CALLEE, cached);
     Assets_Finished(fx.app->assets, callee, true);
 
-    while( fx.app->frame_runner.queue->head && passes++ < 32 )
+    while( fx.app->packet_runner.queue->head && passes++ < 32 )
+    {
+        (void)main_pass(fx.app->packet_runner.queue, fx.io);
         (void)parallel_pass(fx.app->frame_runner.queue, fx.io);
+    }
 
-    CHECK(!fx.app->frame_runner.queue->head, "scripts left after %d passes", passes);
+    CHECK(!fx.app->packet_runner.queue->head, "scripts left after %d passes", passes);
     CHECK(strcmp(VarCManager_GetString(&varcs, LINE_VARC), "abcd") == 0,
         "the typed line is \"%s\", not \"abcd\": a later key's script ran while an earlier one "
         "waited and wrote over it",

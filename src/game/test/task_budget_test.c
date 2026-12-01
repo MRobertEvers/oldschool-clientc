@@ -683,13 +683,13 @@ test_a_settle_with_a_deadline_stops_between_tasks_and_resumes(void)
     runner_init(&runner, &px, &clock);
     runner.parallel = 0;
     for( int i = 0; i < 10; i++ )
-        TaskRunner_AddRenderBlockingSerialTask(&runner, new_burst(&clock, 1000, &ran));
+        TaskRunner_Post(&runner, new_burst(&clock, 1000, &ran));
 
     /* 2.5 ms of 1 ms tasks: three run, and the settle says it is not done
      * the way a parked read would -- not IDLE, so its caller keeps the frame. */
     TEST_CHECK(TaskRunner_SettleFrameUntil(&runner, clock.now_us + 2500) == TASK_RUNNER_SPENT);
     TEST_CHECK(ran == 3);
-    TEST_CHECK(TaskRunner_RenderBlockingRemains(&runner));
+    TEST_CHECK(runner.queue->head != NULL);
     TEST_CHECK(runner.io->slice.deadline_us == 0);
 
     /* A deadline already past still moves the queue by one task. */
@@ -701,7 +701,7 @@ test_a_settle_with_a_deadline_stops_between_tasks_and_resumes(void)
     TEST_CHECK(TaskRunner_SettleFrameUntil(&runner, 0) == TASK_RUNNER_IDLE);
     TEST_CHECK(ran == 10);
     TEST_CHECK(clock.reads == 0);
-    TEST_CHECK(!TaskRunner_RenderBlockingRemains(&runner));
+    TEST_CHECK(runner.queue->head == NULL);
     printf("ok - a settle given 2.5 ms runs 3 of 10 tasks and reports SPENT; without a deadline it finishes\n");
     runner_free(&runner);
 }

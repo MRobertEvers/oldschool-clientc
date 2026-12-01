@@ -2327,7 +2327,7 @@ RS_CS2Host_TakeTriggerOpLocal(struct RS_CS2Host* host, struct RS_CS2TriggerOpLoc
  *
  * See the header for the split: the node and the caret position live on the
  * tree, the measuring and the hook dispatch live here because only this side
- * holds the font provider and the runner.
+ * holds the font provider and the main queue the hooks are posted on.
  * ========================================================================= */
 
 /* Would `text` still fit the field's line? The cap is the wrapping width the
@@ -2388,7 +2388,6 @@ rs_cs2_input_focused_node(struct RS_CS2Host* host, struct UITreeHost const* ui_h
 static void
 rs_cs2_input_dispatch(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int com_id,
     size_t slot_offset)
 {
@@ -2404,7 +2403,7 @@ rs_cs2_input_dispatch(
     if( !UITree_HookIsSet(hook) )
         return;
     UITree_HookInitCopy(&copy, hook);
-    RS_CS2_DispatchHook(host, runner, com_id, &copy);
+    RS_CS2_DispatchHook(host, com_id, &copy);
     UITree_HookClear(&copy);
 }
 
@@ -2418,23 +2417,19 @@ RS_CS2_InputFocusId(struct RS_CS2Host* host)
 void
 RS_CS2_InputSetFocus(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     int com_id)
 {
     int lost;
 
     assert(host);
-    assert(runner);
     lost = UITree_InputSetFocusId(rs_cs2_tree(host), com_id);
     if( lost >= 0 )
-        rs_cs2_input_dispatch(
-            host, runner, lost, offsetof(struct UITreeRuntimeHooks, on_input_focus_changed));
+        rs_cs2_input_dispatch(host, lost, offsetof(struct UITreeRuntimeHooks, on_input_focus_changed));
 }
 
 int
 RS_CS2_InputKey(
     struct RS_CS2Host* host,
-    struct TaskRunner* runner,
     struct UITreeHost const* ui_host,
     int key_typed,
     int key_pressed)
@@ -2449,7 +2444,6 @@ RS_CS2_InputKey(
     int com_id;
 
     assert(host);
-    assert(runner);
     node = rs_cs2_input_focused_node(host, ui_host);
     if( !node )
         return 0;
@@ -2470,9 +2464,8 @@ RS_CS2_InputKey(
      * the lookup; `torirs_hiscores_input_guard` is the focus-changed one. */
     if( key_typed == TORIRS_OSRSKEY_ENTER )
     {
-        rs_cs2_input_dispatch(
-            host, runner, com_id, offsetof(struct UITreeRuntimeHooks, on_input_submit));
-        RS_CS2_InputSetFocus(host, runner, -1);
+        rs_cs2_input_dispatch(host, com_id, offsetof(struct UITreeRuntimeHooks, on_input_submit));
+        RS_CS2_InputSetFocus(host, -1);
         return 1;
     }
     /* Escape abandons the edit. It still counts as a focus change -- the field
@@ -2481,7 +2474,7 @@ RS_CS2_InputKey(
      * reading to hang off. */
     if( key_typed == TORIRS_OSRSKEY_ESCAPE )
     {
-        RS_CS2_InputSetFocus(host, runner, -1);
+        RS_CS2_InputSetFocus(host, -1);
         return 1;
     }
     if( key_typed == TORIRS_OSRSKEY_LEFT )
@@ -2530,8 +2523,7 @@ RS_CS2_InputKey(
 
     UITree_SetTextAt(tree, UITree_FindByComponentId(tree, com_id), edited);
     UITree_SetInputCaretAt(tree, UITree_FindByComponentId(tree, com_id), next_caret);
-    rs_cs2_input_dispatch(
-        host, runner, com_id, offsetof(struct UITreeRuntimeHooks, on_input_update));
+    rs_cs2_input_dispatch(host, com_id, offsetof(struct UITreeRuntimeHooks, on_input_update));
     return 1;
 }
 
