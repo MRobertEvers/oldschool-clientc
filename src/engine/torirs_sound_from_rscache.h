@@ -33,6 +33,18 @@ ToriRS_SoundFromRSCache(
  */
 #define TORIRS_SOUND_RENDER_STEP_SAMPLES 4096
 
+struct TaskWorker_SoundRenderPcmView;
+
+/**
+ * The sound a TaskWorker_SoundRender reply carries (taskworker/
+ * taskworker_sound_render.h): the samples are copied out of the reply, which
+ * stays the client's.
+ */
+struct ToriRS_Sound*
+ToriRS_SoundFromWorkerPcm(
+    int sound_id,
+    struct TaskWorker_SoundRenderPcmView const* pcm);
+
 /**
  * ToriRS_SoundFromRSCache's last half, for a render made in steps: the sound
  * of an effect rendered to `pcm` (which it takes: `pcm->samples` is the

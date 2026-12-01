@@ -1,20 +1,21 @@
 /*
- * A dat1 sound effect's loader reads on the asset queue and renders on the
- * compute queue (engine/dat1/task_dat1_sound_load.c), as the dat2 loader does
- * (engine/dat2/test/sound_load_split_test.c).
+ * A dat1 sound effect's loader is the client of TaskWorker_SoundRender
+ * (engine/dat1/task_dat1_sound_load.c), as the dat2 loader is
+ * (engine/dat2/test/sound_load_split_test.c): it trims the bank's record and
+ * sends it encoded, and the render runs where the loader's placement puts it.
  *
- * The bank behind every dat1 effect (`sounds.dat`) is decoded once; rendering
- * one effect runs its FM program sample by sample, which is processor work
- * of the kind the parallel queue (whose steps the frame pays for) must not
- * do in one step. Against the real cache254.lostcity this checks:
+ * The bank behind every dat1 effect (`sounds.dat`) is decoded once. Against
+ * the real cache254.lostcity this checks:
  *
- *   - the longest effect in the bank is rendered on the compute queue, never
- *     on the asset queue, and stops when its slice is spent (several slices);
- *   - every effect the bank holds is resident once its load ends, and it is
- *     the one-call render's sound, byte for byte, with the same lead-in
- *     (ToriRS_SoundFromRSCache on a bank decoded apart);
- *   - THE LONGEST STEP, with every background slice already over when it is
- *     given, in thread CPU time: the asset queue's stays under a bound;
+ *   - the longest effect, loaded DETACHED (the deferred queue) with no worker
+ *     thread, is rendered inline in slices (several frames), and nothing runs
+ *     on the asset queue; on a worker thread, the same sound;
+ *   - every effect the bank holds, loaded ATTACHED (inline, unsliced), is
+ *     resident once its load ends, and it is the one-call render's sound,
+ *     byte for byte, with the same lead-in (ToriRS_SoundFromRSCache on a bank
+ *     decoded apart): the record's encode and decode lose nothing;
+ *   - THE LONGEST STEP of a detached load, with every slice already over when
+ *     it is given, in thread CPU time, stays under a bound;
  *   - nothing is left on either queue.
  *
  *   make -C src test-dat1-sound-load
@@ -28,6 +29,7 @@
 #include "engine/torirs_sound_from_rscache.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
+#include "taskworker/taskworker.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -118,6 +120,9 @@ struct Lane
     struct CacheProvider* provider;
     struct TaskRunner parallel;
     struct TaskRunner background;
+    struct TaskWorker_Service* workers;
+    int threads;
+    uint64_t now_ms;
 };
 
 static int
@@ -150,6 +155,20 @@ lane_open(
     CacheProvider_SetProfile(lane->provider, &lane->profile);
     CacheProvider_SetAssetQueue(lane->provider, lane->parallel.queue);
     CacheProvider_SetComputeQueue(lane->provider, lane->background.queue);
+    /* As App_Init has it: the deferred queue, and the worker service (a dat1
+     * store has no per-record address: the loader sends the record). */
+    {
+        struct TaskWorker_StoreConfig store;
+
+        memset(&store, 0, sizeof(store));
+        store.epoch = RSCACHE_EPOCH_DAT1;
+        lane->workers = TaskWorker_ServiceNew(&store);
+    }
+    ToriRS_TaskQueue_SetDeferred(lane->background.queue);
+    lane->parallel.io->workers = lane->workers;
+    lane->background.io->workers = lane->workers;
+    lane->now_ms = 1000;
+    TaskWorker_ServicePump(lane->workers, 0, lane->now_ms);
     return 1;
 }
 
@@ -159,6 +178,7 @@ lane_close(struct Lane* lane)
     dat1_buildcache_free(lane->bc);
     runner_free(&lane->parallel);
     runner_free(&lane->background);
+    TaskWorker_ServiceFree(lane->workers);
     PlatformX_IO_Free(lane->px);
     RSCache_Dat1DiskFree(lane->disk);
 }
@@ -172,6 +192,7 @@ frame(
 {
     int steps = 0;
 
+    TaskWorker_ServicePump(lane->workers, lane->threads, ++lane->now_ms);
     (void)TaskRunner_PumpToStandstill(&lane->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&lane->background, slice_end_us);
 }
@@ -245,10 +266,13 @@ longest_effect(struct RSCache_SoundBank const* bank)
     return best;
 }
 
-/* MODE A: the fake clock. The longest effect is spread over frames, on the
- * compute queue, and lands as the one-call render. */
+/* MODE A: the fake clock. The longest effect, DETACHED: inline in slices over
+ * frames with no worker thread, on the thread with one; the one-call render
+ * either way. */
 static void
-test_the_render_is_a_sliced_background_job(char const* root)
+test_a_detached_render(
+    char const* root,
+    int threads)
 {
     struct Lane lane;
     struct Lane ref;
@@ -256,37 +280,50 @@ test_the_render_is_a_sliced_background_job(char const* root)
     struct ToriRS_Sound* reference;
     int frames = 0;
     int render_frames = 0;
-    int rendered_on_asset_queue = 0;
+    int ran_on_asset_queue = 0;
     int id;
 
-    printf("TEST: the longest dat1 effect: read on the asset queue, rendered on the compute queue in slices\n");
+    printf("TEST: the longest dat1 effect, detached: rendered %s\n",
+        threads ? "on a worker thread" : "inline, in slices of the deferred queue");
     if( !lane_open(&lane, root, fake_now) || !lane_open(&ref, root, fake_now) )
         return;
     bank = reference_bank(&ref);
     id = longest_effect(bank);
     assert(id >= 0);
-    ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, id));
+    /* The bank first, so the frames below are the render's. */
+    load(&lane, 65000);
+    lane.threads = threads;
+    ToriRS_TaskQueue_Add(lane.background.queue, CreateTask_SoundLoad(lane.provider, id));
     while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 100000 )
     {
         int steps = 0;
 
+        TaskWorker_ServicePump(lane.workers, lane.threads, ++lane.now_ms);
         (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
-        if( queue_has(lane.parallel.queue, "Dat1SoundRender") )
-            rendered_on_asset_queue = 1;
-        if( queue_has(lane.background.queue, "Dat1SoundRender") )
+        if( lane.parallel.queue->head )
+            ran_on_asset_queue = 1;
+        if( queue_has(lane.background.queue, "Dat1SoundLoad") )
             render_frames++;
         (void)TaskRunner_RunUntil(&lane.background, g_now_us + 2000);
         frames++;
+        if( threads )
+        {
+            struct timespec ts = { 0, 200000 };
+            nanosleep(&ts, NULL);
+        }
     }
     CHECK(!lane.parallel.queue->head && !lane.background.queue->head, "work left after %d frames", frames);
-    CHECK(!rendered_on_asset_queue, "the render ran on the asset queue");
-    CHECK(render_frames > 1, "effect %d's render was on the compute queue for %d frame(s), not sliced", id,
-        render_frames);
+    CHECK(!ran_on_asset_queue, "something ran on the asset queue");
+    if( threads )
+        CHECK(TaskWorker_ServiceStats(lane.workers)->opens_thread == 1, "the render did not go to the thread");
+    else
+        CHECK(render_frames > 1, "effect %d's render was on the deferred queue for %d frame(s), not sliced", id,
+            render_frames);
     reference = ToriRS_SoundFromRSCache(&lane.profile, id, bank->effects[id]);
     CHECK(CacheProvider_SoundHas(lane.provider, id), "effect %d is not resident", id);
     CHECK(same_sound(CacheProvider_SoundGet(lane.provider, id), reference),
         "effect %d is not the one-call render's", id);
-    printf("   effect %d (%d ms): %d frame(s); the render on the compute queue across %d\n", id,
+    printf("   effect %d (%d ms): %d frame(s); the load on the deferred queue across %d\n", id,
         RSCache_SoundEffectDurationMs(bank->effects[id]), frames, render_frames);
     ToriRS_SoundFree(reference);
     lane_close(&ref);
@@ -369,16 +406,17 @@ test_the_longest_step(char const* root)
             continue;
         lane.parallel.prof.longest_step_us = 0;
         lane.background.prof.longest_step_us = 0;
-        ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, id));
+        /* Detached: the deferred queue, inline, in slices. */
+        ToriRS_TaskQueue_Add(lane.background.queue, CreateTask_SoundLoad(lane.provider, id));
         while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 1000000 )
         {
             frame(&lane, cpu_now(NULL));
             frames++;
         }
         CHECK(CacheProvider_SoundHas(lane.provider, id), "effect %d is not resident", id);
-        if( lane.parallel.prof.longest_step_us > worst_read_us )
+        if( lane.background.prof.longest_step_us > worst_read_us )
         {
-            worst_read_us = lane.parallel.prof.longest_step_us;
+            worst_read_us = lane.background.prof.longest_step_us;
             worst_read_id = id;
         }
         if( lane.background.prof.longest_step_us > worst_render_us )
@@ -387,9 +425,10 @@ test_the_longest_step(char const* root)
             worst_render_id = id;
         }
     }
-    printf("LONGEST STEP: asset queue %.3f ms (effect %d), compute queue %.3f ms (effect %d)\n",
-        (double)worst_read_us / 1000.0, worst_read_id, (double)worst_render_us / 1000.0, worst_render_id);
-    CHECK(worst_read_us < LONGEST_READ_STEP_US, "an asset-queue step took %.3f ms (effect %d; bound %.3f ms)",
+    printf("LONGEST STEP: a detached load's step %.3f ms (effect %d)\n", (double)worst_read_us / 1000.0,
+        worst_read_id);
+    (void)worst_render_id;
+    CHECK(worst_read_us < LONGEST_READ_STEP_US, "a detached load's step took %.3f ms (effect %d; bound %.3f ms)",
         (double)worst_read_us / 1000.0, worst_read_id, LONGEST_READ_STEP_US / 1000.0);
     lane_close(&ref);
     lane_close(&lane);
@@ -403,7 +442,8 @@ main(
     char const* root = argc > 1 ? argv[1] : "..";
 
     setvbuf(stdout, NULL, _IONBF, 0);
-    test_the_render_is_a_sliced_background_job(root);
+    test_a_detached_render(root, 0);
+    test_a_detached_render(root, 1);
     test_every_effect_is_the_one_call_render(root);
     test_the_longest_step(root);
     if( g_failures )
