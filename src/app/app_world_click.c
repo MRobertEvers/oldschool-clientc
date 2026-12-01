@@ -287,7 +287,22 @@ app_try_move(
 
     if( !world || !world->load_complete )
         return 0;
-    if( dst_x < 0 || dst_z < 0 || dst_x >= world->_scene_size || dst_z >= world->_scene_size )
+    /*
+     * The tile must be on the scene the server addresses. Outside a
+     * background rebuild's window that is the drawn one; inside it, the
+     * scene being built, `window_dx`/`window_dz` tiles from the drawn one
+     * (World::window_dx): a minimap click past the old scene's edge is a
+     * tile the player can see, on the new scene, and it is sent -- as an
+     * absolute tile, which the drawn base plus the drawn tile is. Only a
+     * server-authoritative era can: it sends the clicked tile alone, where
+     * a client-BFS era must route on a collision map the old scene does not
+     * have past its edge, and drops it.
+     */
+    if( dst_x - world->window_dx < 0 || dst_z - world->window_dz < 0 ||
+        dst_x - world->window_dx >= world->_scene_size || dst_z - world->window_dz >= world->_scene_size )
+        return 0;
+    if( (dst_x < 0 || dst_z < 0 || dst_x >= world->_scene_size || dst_z >= world->_scene_size) &&
+        app->features.pathing_mode != TORIRS_PATHING_SERVER_AUTHORITATIVE )
         return 0;
 
     player = app_local_player(app);
@@ -308,6 +323,12 @@ app_try_move(
         }
         return 0;
     }
+    /* Parked off the old scene inside a rebuild window (a teleport): the
+     * viewport shows "Loading - please wait." until the swap, as a blocking
+     * rebuild does, and there is nothing on screen to click; the click is
+     * dropped, as the blocking client takes none while it loads. */
+    if( player->view_placement.parked )
+        return 0;
 
     /*
      * The era's ceiling on how far a GROUND pick may be from the player

@@ -622,8 +622,12 @@ app_minimap_click(
     app_wev_actor_root_fine(app, &player->view_placement, &player_x, &player_z);
     tile_x = (player_x + rel_x) >> 7;
     tile_z = (player_z - rel_y) >> 7;
-    if( tile_x < 0 || tile_z < 0 || tile_x >= app->world->_scene_size ||
-        tile_z >= app->world->_scene_size )
+    /* On the scene the server addresses: inside a background rebuild's
+     * window the one being built, whose tiles past the old scene's edge the
+     * click may name (app_try_move sends them). */
+    if( tile_x - app->world->window_dx < 0 || tile_z - app->world->window_dz < 0 ||
+        tile_x - app->world->window_dx >= app->world->_scene_size ||
+        tile_z - app->world->window_dz >= app->world->_scene_size )
         return 0;
 
     if( torirs_env_net_debug() )
