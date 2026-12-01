@@ -109,20 +109,6 @@ RS_ServerTick_Overdue(
     uint64_t cycle,
     uint64_t max_cycles);
 
-/**
- * Lift the latch for a hold: closes the tick and returns whether it was open,
- * for the caller to keep and hand back to Resume.
- */
-bool
-RS_ServerTick_Suspend(struct RS_ServerTick* tick);
-
-/** Re-arm a suspended tick, counting the backstop from `cycle`. The varp-only
- *  mark is left as it was. */
-void
-RS_ServerTick_Resume(
-    struct RS_ServerTick* tick,
-    uint64_t cycle);
-
 bool
 RS_ServerTick_IsOpen(struct RS_ServerTick const* tick);
 

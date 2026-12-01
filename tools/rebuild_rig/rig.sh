@@ -10,22 +10,14 @@
 #   make -C src -j12 OPT=1 EMBED_SERVER=1 PLATFORM_OBJ_BASE=build_qd_<x> \
 #       PLATFORM_TARGET=torirs_qd_<x> torirs_qd_<x>
 #
-# Each scenario runs in five modes (the knobs are app/app_rebuild_rig.c's):
-#   blocking   TORIRS_WORLD_REBUILD=blocking: the reference.
-#   bg_default TORIRS_WORLD_REBUILD=background with v3's own rules for when a
-#              REBUILD may be a job (App_WorldJobWanted) -- what a live
-#              client does -- and the window fixed at $RIG_WINDOW frames.
-#   bg_hold    TORIRS_WORLD_REBUILD=background TORIRS_WORLD_JOB_FORCE=1
-#              TORIRS_WORLD_JOB_WINDOW_FRAMES=$RIG_WINDOW: every REBUILD
-#              after the first load is a background job whose window is
-#              exactly RIG_WINDOW frames; the packet pump as v3 has it.
-#   bg_nohold  bg_hold + TORIRS_WORLD_JOB_NO_HOLD=1: the pump pops and
-#              executes everything behind the REBUILD inside the window,
-#              untranslated -- "nothing held" with no translation layer.
-#   bg_translate  bg_nohold + TORIRS_WORLD_JOB_TRANSLATE=1: the same, with
-#              the translation layer on -- the mode that must pass.
-# All modes: --unlocked (one logic cycle a frame), TORIRS_PACE_BUDGET_US=0
-# (no wall-clock paced catch-up after a commit), TORIRS_REBUILD_RIG_DIGEST=1
+# Each scenario runs in two modes:
+#   blocking      TORIRS_WORLD_REBUILD=blocking: the reference.
+#   bg_translate  TORIRS_WORLD_REBUILD=background with the window fixed at
+#                 $RIG_WINDOW frames (TORIRS_WORLD_JOB_WINDOW_FRAMES): every
+#                 REBUILD after the first load is a background job; the pump
+#                 executes what is behind it onto the old scene through the
+#                 translating scene frame -- the client's default.
+# All modes: --unlocked (one logic cycle a frame), TORIRS_REBUILD_RIG_DIGEST=1
 # (a rig_digest line at every server tick's fence) and
 # TORIRS_REBUILD_RIG_TRACE=1 (rig_window blocks: what the old scene draws
 # where inside each window). Replays also set TORIRS_REPLAY_MAP_WAIT=0: the
@@ -58,7 +50,7 @@ WINDOW="${RIG_WINDOW:-150}"
 # A replay seek plays one server tick a frame (fullsim), so its window is
 # counted in ticks: 5 frames = 5 ticks, about a real window's length.
 REPLAY_WINDOW="${RIG_REPLAY_WINDOW:-5}"
-MODES="${RIG_MODES:-blocking bg_default bg_hold bg_nohold bg_translate}"
+MODES="${RIG_MODES:-blocking bg_translate}"
 LOCAL="$HOME/.rsprox/binary/Old School RuneScape"
 
 mode_env()
@@ -66,15 +58,12 @@ mode_env()
     WINDOW="$2"
     case "$1" in
     blocking)  echo "TORIRS_WORLD_REBUILD=blocking" ;;
-    bg_default) echo "TORIRS_WORLD_REBUILD=background TORIRS_WORLD_JOB_WINDOW_FRAMES=$WINDOW" ;;
-    bg_hold)   echo "TORIRS_WORLD_REBUILD=background TORIRS_WORLD_JOB_FORCE=1 TORIRS_WORLD_JOB_WINDOW_FRAMES=$WINDOW" ;;
-    bg_nohold) echo "TORIRS_WORLD_REBUILD=background TORIRS_WORLD_JOB_FORCE=1 TORIRS_WORLD_JOB_WINDOW_FRAMES=$WINDOW TORIRS_WORLD_JOB_NO_HOLD=1" ;;
-    bg_translate) echo "TORIRS_WORLD_REBUILD=background TORIRS_WORLD_JOB_FORCE=1 TORIRS_WORLD_JOB_WINDOW_FRAMES=$WINDOW TORIRS_WORLD_JOB_NO_HOLD=1 TORIRS_WORLD_JOB_TRANSLATE=1" ;;
+    bg_translate) echo "TORIRS_WORLD_REBUILD=background TORIRS_WORLD_JOB_WINDOW_FRAMES=$WINDOW" ;;
     *) echo "rig: unknown mode $1" >&2; exit 2 ;;
     esac
 }
 
-COMMON="TORIRS_PACE_BUDGET_US=0 TORIRS_REBUILD_RIG_DIGEST=1 TORIRS_REBUILD_RIG_TRACE=1 TORIRS_REBUILD_TIMING=1"
+COMMON="TORIRS_REBUILD_RIG_DIGEST=1 TORIRS_REBUILD_RIG_TRACE=1 TORIRS_REBUILD_TIMING=1"
 
 # name | frames | fixture | sim clicks | sim commands
 embed_scenario()

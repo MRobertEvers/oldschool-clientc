@@ -45,15 +45,14 @@ configured(
 static void
 gathering(
     struct WorldRebuildJob* job,
-    int32_t const* zones,
-    int tick_suspended)
+    int32_t const* zones)
 {
     WorldRebuildJob_Begin(job, CHUNKS, 3, 400, 410, zones, START_AT);
     /* What ToriRS_TaskJob_Start records. */
     job->job.join = 1;
     job->job.must_finish_by_us = WorldRebuildJob_MustFinishBy(job, START_AT);
     job->job.promoted = 0;
-    WorldRebuildJob_GatherStarted(job, GATHER, tick_suspended);
+    WorldRebuildJob_GatherStarted(job, GATHER);
 }
 
 static void
@@ -67,7 +66,7 @@ test_a_reset_job_is_idle_and_blocking(void)
     TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_IDLE, "a reset job is idle");
     TEST_ASSERT(!WorldRebuildJob_Background(&job), "a reset job is blocking");
     TEST_ASSERT(WorldRebuildJob_TasksDone(&job), "a reset job runs nothing");
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1, 0, 0), "blocking mode never wants a job");
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1), "blocking mode never wants a job");
 }
 
 static void
@@ -77,16 +76,14 @@ test_the_wanted_rule(void)
 
     configured(&job, 1);
     TEST_ASSERT(WorldRebuildJob_Background(&job), "configured background");
-    TEST_ASSERT(WorldRebuildJob_Wanted(&job, 0, 1, 0, 0), "a loaded scene, a varp tick, nothing held");
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 1, 1, 0, 0), "not for the editor");
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 0, 0, 0), "not onto no scene");
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1, 1, 0), "not in a tick open on more than varps");
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1, 0, 1), "not with a clientscript held");
-    gathering(&job, NULL, 0);
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1, 0, 0), "not while one is pending");
+    TEST_ASSERT(WorldRebuildJob_Wanted(&job, 0, 1), "a loaded scene, whatever its tick holds");
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 1, 1), "not for the editor");
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 0), "not onto no scene");
+    gathering(&job, NULL);
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1), "not while one is pending");
 
     configured(&job, 0);
-    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1, 0, 0), "blocking mode wants nothing");
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1), "blocking mode wants nothing");
 }
 
 static void
@@ -107,7 +104,6 @@ test_begin_records_the_zone_and_clears_the_last_job(void)
     job.build_units = 9;
     job.prep_frames = 9;
     job.stage_crowded = 1;
-    job.held_open = 1;
     job.stalled = 1;
     job.report.done = 1;
     job.report.locs = 9;
@@ -124,7 +120,7 @@ test_begin_records_the_zone_and_clears_the_last_job(void)
         job.build_slices == 0 && job.build_slice_us_sum == 0 && job.build_slice_us_max == 0,
         "build slices cleared");
     TEST_ASSERT(job.build_units == 0 && job.prep_frames == 0, "units and prep frames cleared");
-    TEST_ASSERT(!job.stage_crowded && !job.held_open && !job.stalled, "flags cleared");
+    TEST_ASSERT(!job.stage_crowded && !job.stalled, "flags cleared");
     TEST_ASSERT(!job.report.done && job.report.locs == 0, "the report cleared");
     TEST_ASSERT(!WorldRebuildJob_Pending(&job), "not pending before its gather starts");
 
@@ -145,11 +141,10 @@ test_the_phases(void)
     struct WorldRebuildJob job;
 
     configured(&job, 1);
-    gathering(&job, NULL, 1);
+    gathering(&job, NULL);
     TEST_ASSERT(WorldRebuildJob_Pending(&job), "pending once its gather starts");
     TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_GATHER, "gathering");
     TEST_ASSERT(job.gather == GATHER, "the gather is kept");
-    TEST_ASSERT(job.tick_suspended == 1, "the suspended tick is kept");
     TEST_ASSERT(!WorldRebuildJob_TasksDone(&job), "the gather is running");
     TEST_ASSERT(
         job.job.must_finish_by_us == START_AT + DEADLINE_US, "the deadline counts from the start");
@@ -161,37 +156,9 @@ test_the_phases(void)
     TEST_ASSERT(job.gather == NULL, "the gather is gone");
     TEST_ASSERT(WorldRebuildJob_Pending(&job), "still pending while it stages");
 
-    TEST_ASSERT(WorldRebuildJob_Committed(&job, START_AT + 5000) == 1, "the commit resumes the tick");
+    WorldRebuildJob_Committed(&job);
     TEST_ASSERT(!WorldRebuildJob_Pending(&job), "committed: not pending");
     TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_IDLE, "committed: idle");
-    TEST_ASSERT(job.tick_suspended == 0, "committed: the tick is no longer suspended");
-
-    configured(&job, 1);
-    gathering(&job, NULL, 0);
-    job.job.join = 0;
-    WorldRebuildJob_StageBegin(&job);
-    TEST_ASSERT(WorldRebuildJob_Committed(&job, START_AT) == 0, "no tick to resume");
-}
-
-static void
-test_the_held_window(void)
-{
-    struct WorldRebuildJob job;
-    uint64_t t0 = 7;
-
-    configured(&job, 1);
-    TEST_ASSERT(!WorldRebuildJob_HeldClose(&job, &t0), "nothing held before a commit");
-    TEST_ASSERT(t0 == 7, "nothing written");
-    gathering(&job, NULL, 0);
-    job.job.join = 0;
-    WorldRebuildJob_StageBegin(&job);
-    (void)WorldRebuildJob_Committed(&job, 123456);
-    TEST_ASSERT(WorldRebuildJob_HeldClose(&job, &t0), "the commit opened the held window");
-    TEST_ASSERT(t0 == 123456, "timed from the commit");
-    TEST_ASSERT(!WorldRebuildJob_HeldClose(&job, &t0), "closed once");
-
-    gathering(&job, NULL, 0);
-    TEST_ASSERT(!WorldRebuildJob_HeldClose(&job, &t0), "a new job forgets the last held window");
 }
 
 static void
@@ -200,7 +167,7 @@ test_the_deadline_promotion_and_stall(void)
     struct WorldRebuildJob job;
 
     configured(&job, 1);
-    gathering(&job, NULL, 0);
+    gathering(&job, NULL);
     TEST_ASSERT(!WorldRebuildJob_Overdue(&job, START_AT + DEADLINE_US - 1), "before the deadline");
     TEST_ASSERT(WorldRebuildJob_Overdue(&job, START_AT + DEADLINE_US), "at the deadline");
     TEST_ASSERT(WorldRebuildJob_Promote(&job) == 1, "promoted the first time");
@@ -211,7 +178,7 @@ test_the_deadline_promotion_and_stall(void)
 
     job.job.join = 0;
     WorldRebuildJob_StageBegin(&job);
-    (void)WorldRebuildJob_Committed(&job, START_AT);
+    WorldRebuildJob_Committed(&job);
     TEST_ASSERT(job.stalled == 0, "the commit clears the stall");
 }
 
@@ -221,7 +188,7 @@ test_the_slice_counts(void)
     struct WorldRebuildJob job;
 
     configured(&job, 1);
-    gathering(&job, NULL, 0);
+    gathering(&job, NULL);
     WorldRebuildJob_NoteSlice(&job, 300, 0);
     WorldRebuildJob_NoteSlice(&job, 900, 0);
     WorldRebuildJob_NoteSlice(&job, 500, 1);
@@ -249,15 +216,14 @@ test_a_cancel(void)
     struct WorldRebuildJob job;
 
     configured(&job, 1);
-    gathering(&job, NULL, 1);
+    gathering(&job, NULL);
     job.job.join = 0;
     TEST_ASSERT(WorldRebuildJob_Cancelled(&job) == 0, "it had not stalled");
     TEST_ASSERT(!WorldRebuildJob_Pending(&job), "cancelled: not pending");
     TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_IDLE, "cancelled: idle");
     TEST_ASSERT(job.gather == NULL, "cancelled: no gather");
-    TEST_ASSERT(job.tick_suspended == 0, "cancelled: the tick is not resumed later");
 
-    gathering(&job, NULL, 0);
+    gathering(&job, NULL);
     TEST_ASSERT(WorldRebuildJob_Stall(&job), "stalls");
     job.job.join = 0;
     WorldRebuildJob_StageBegin(&job);
@@ -320,7 +286,6 @@ main(void)
     test_the_wanted_rule();
     test_begin_records_the_zone_and_clears_the_last_job();
     test_the_phases();
-    test_the_held_window();
     test_the_deadline_promotion_and_stall();
     test_the_slice_counts();
     test_a_cancel();

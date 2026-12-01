@@ -135,32 +135,6 @@ test_close_is_the_recovery(void)
 }
 
 static void
-test_suspend_and_resume_rearm_from_the_resume(void)
-{
-    struct RS_ServerTick tick;
-    bool was_open;
-
-    printf("TEST: a suspended tick is closed for the hold and re-armed from the resume cycle\n");
-
-    RS_ServerTick_Reset(&tick);
-    RS_ServerTick_NotePacket(&tick, true, 100);
-    was_open = RS_ServerTick_Suspend(&tick);
-    CHECK(was_open, "suspend did not report the open tick");
-    CHECK(!RS_ServerTick_IsOpen(&tick), "suspend left the tick open");
-
-    RS_ServerTick_Resume(&tick, 500);
-    CHECK(RS_ServerTick_IsOpen(&tick), "resume did not re-open the tick");
-    CHECK(!RS_ServerTick_OpenNonVar(&tick), "resume changed the varp-only mark");
-    CHECK(!RS_ServerTick_Overdue(&tick, 500 + MAX_CYCLES - 1, MAX_CYCLES),
-        "the backstop counted the hold: overdue before the bound from the resume");
-    CHECK(RS_ServerTick_Overdue(&tick, 500 + MAX_CYCLES, MAX_CYCLES), "not overdue at the bound from the resume");
-
-    RS_ServerTick_Close(&tick);
-    CHECK(!RS_ServerTick_Suspend(&tick), "suspending a closed tick reported it open");
-    CHECK(!RS_ServerTick_IsOpen(&tick), "suspending a closed tick opened it");
-}
-
-static void
 test_the_backstop_reads_a_truncated_cycle(void)
 {
     struct RS_ServerTick tick;
@@ -182,7 +156,6 @@ main(void)
     test_the_varp_only_mark_is_per_tick();
     test_a_tick_without_a_fence_is_counted_only();
     test_close_is_the_recovery();
-    test_suspend_and_resume_rearm_from_the_resume();
     test_the_backstop_reads_a_truncated_cycle();
 
     if( g_failures )

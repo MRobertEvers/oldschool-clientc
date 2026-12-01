@@ -117,7 +117,6 @@
 #include "revconfig/revconfig_refs.h"
 #include "task_runner.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
-#include "engine/world_builder/rebuild_pace.h"
 #include "engine/world_builder/world_rebuild_job.h"
 #include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_load_state.h"
@@ -590,11 +589,7 @@ struct App
      *      naps (App_PumpAsync) and giving the background queue the slack,
      *      and goes back to its frames as soon as a pump moves anything.
      *
-     * Exceptions, named where they live: the paced catch-up after a
-     * background rebuild's commit gives the MAIN queue a deadline
-     * (App_PacedDeadline, app_net.c) -- packet side, so it may, and it paces
-     * the pump between tasks, never a task (a blocking REBUILD's inline
-     * gather inside that window runs on); the replay
+     * Exceptions, named where they live: the replay
      * seek holds the screen (RenderSkip_Held) -- a driver's mode, not a
      * queue's, left out of the strict abort.
      */
@@ -1518,19 +1513,6 @@ struct App
      * it). See game/rs_rebuild_region.h. */
     struct RS_RebuildRegion rebuild_region;
 
-    /**
-     * The paced catch-up after a background rebuild's commit
-     * (engine/world_builder/rebuild_pace.h), on the background queue's clock.
-     *
-     * The commit frame does the commit and nothing else: no packet is popped
-     * on it. For the window after it, the packets held behind the REBUILD
-     * and the scripts they dispatch are applied a budget of work a frame,
-     * stopping between packets and between tasks. A frame that stops part
-     * way through a server tick is latched like any frame whose tick has not
-     * finished arriving (App_FrameSettled), so nothing half applied is shown.
-     * @see App_PaceArm, App_PacedDeadline.
-     */
-    struct RebuildPace pace;
     /**
      * The background world rebuild (engine/world_builder/world_rebuild_job.h):
      * how a server REBUILD is done, and the job in progress, if any.
@@ -2959,9 +2941,10 @@ App_WevHomeViewForAbsTile(
  * The scene frame of world view `view` (game/rs_scene_frame.h): for the root,
  * the accepted REBUILD's base (RS_RebuildRegion_SceneBase*) as the logical
  * base and the root World's own as the drawn one (0,0 while there is no
- * World); for a deck, its World's base as both. Every frame it fills has
- * `translate` 0: placements are what this client has always computed. Every
- * packet that addresses the scene converts its wire coordinates through it
+ * World); for a deck, its World's base as both. The root's frame has
+ * `translate` 1 while a background rebuild is pending (its window): a
+ * packet's coordinate is placed on the old scene that is drawn. Every packet
+ * that addresses the scene converts its wire coordinates through it
  * (app/app_scene_frame.c).
  */
 void
@@ -3069,35 +3052,6 @@ App_ViewRebuildEnd(
  */
 int
 App_WorldJobPoll(struct App* app);
-
-/**
- * Start the paced catch-up: called by the commit, on the frame it ran. No-op
- * when pacing is off (a budget of 0).
- */
-void
-App_PaceArm(struct App* app);
-
-/**
- * The time this frame's paced packet and script work must stop at, or 0 when
- * nothing is paced (never armed, or the window after the commit is over).
- * The first ask of a frame fixes that frame's deadline one budget ahead, so a
- * frame always gets its budget however late in it the work starts.
- */
-uint64_t
-App_PacedDeadline(struct App* app);
-
-/** Is the pump barred from popping another packet this frame? */
-int
-App_PaceHoldsPop(struct App* app);
-
-/**
- * Paced work was stopped for this frame's deadline. Pacing then lasts a
- * little past the stop even if its window is over, so what the window left
- * queued does not all run on the frame the window ends (a new scene's music
- * samples were still loading 700 ms after its commit), up to a hard limit.
- */
-void
-App_PaceNoteStop(struct App* app);
 
 /**
  * End a pending job without building anything: session teardown, logout,

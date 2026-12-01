@@ -1047,10 +1047,6 @@ void
 app_world_job_contract_frame(
     struct App* app,
     int committed);
-/* The packet pump's return, in the frame a background rebuild committed in:
- * how long the packets held behind the REBUILD took (rebuild_frames.held_ms). */
-void
-app_world_job_held_note(struct App* app);
 
 /* A one-line digest of the root world (base, and per entity kind a count and
  * a hash of ids and tiles), for comparing two runs that applied the same
@@ -1067,18 +1063,12 @@ app_world_digest_loaded(struct App* app);
 void
 app_world_digest_tick(struct App* app);
 
-/* The rebuild-window rig (app_rebuild_rig.c): environment knobs that force
- * the background flow, fix the window's length in frames, lift the pump's
- * hold, digest every tick and trace what the old scene draws inside the
- * window. Every one is inert unless its variable is set. */
-int
-app_rebuild_rig_force(void);
+/* The rebuild-window rig (app_rebuild_rig.c): environment knobs that fix a
+ * background rebuild's window length in frames, digest every tick and trace
+ * what the old scene draws inside the window. Every one is inert unless its
+ * variable is set. */
 long
 app_rebuild_rig_window_frames(void);
-int
-app_rebuild_rig_no_hold(void);
-int
-app_rebuild_rig_translate(void);
 uint64_t
 app_rebuild_rig_window_start(void);
 void

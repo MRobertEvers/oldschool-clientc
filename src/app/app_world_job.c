@@ -6,26 +6,31 @@
  * `struct App`; what crosses to another unit of the layer is declared in
  * app/app_internal.h, and nothing outside the layer may include either.
  *
- * THE SHAPE. The reference client does a rebuild by holding the server's
- * packets behind one flag while its loader works, with the previous scene
- * still drawn in the ordinary in-game state, and then building and committing
- * in one cycle. This is that, in the task system's terms:
+ * THE SHAPE. The new scene is gathered and built beside the one on screen,
+ * and NOTHING is held meanwhile:
  *
  *   1. The REBUILD packet task does its cheap bookkeeping and calls
  *      App_WorldJobStart instead of awaiting the load. It ends; no packet task
- *      is left parked for the job's duration.
- *   2. The gather (CreateTask_WorldGather) runs on background_runner, fanned out
- *      there, in whatever time it is given (App_RunBackground).
- *   3. The packet pump pops nothing while the job is pending -- everything
- *      behind the REBUILD addresses the scene being built. Frames, input,
- *      audio, interfaces and the client's own sends go on.
- *   4. When the gather has ended, the pump commits before its next pop: the
- *      build the blocking flow does, then the entity shift and
+ *      is left parked for the job's duration. A REBUILD that arrives while
+ *      a job is pending cancels it and starts again (task_gameproto_exec.c).
+ *   2. The gather (CreateTask_WorldGather) and the staging build run on
+ *      background_runner, in whatever time they are given (App_RunBackground).
+ *   3. The packet pump goes on popping. Until the swap, every packet that
+ *      addresses the scene is placed onto the OLD scene through the
+ *      translating scene frame (app/app_scene_frame.c, game/rs_scene_frame.h):
+ *      the server's tiles are the new scene's, the drawn ones the old
+ *      scene's. What the old scene cannot take waits for the swap: a mover
+ *      is parked by its absolute tile (rs_entity_apply.c), a zone packet held
+ *      by its absolute tile, a projectile or map graphic spawned late
+ *      (zone_exec_or_hold, app_gameproto_exec.c).
+ *   4. When the build has ended, the pump commits before its next pop: the
+ *      swap, then the entity shift (parked movers placed) and
  *      App_WorldLoadFinish in the blocking flow's order (MAP_BUILD_COMPLETE
- *      included). The hold lifts.
+ *      included); held zone packets apply after it in arrival order.
  *
- * The blocking flow (task_gameproto_exec.c awaiting Task_WorldLoad) is the
- * default and is untouched by any of this; see App_WorldRebuildModeInit.
+ * The blocking flow (task_gameproto_exec.c awaiting Task_WorldLoad) stays for
+ * a first load, the map editor, content tests and an explicit
+ * `world_rebuild=blocking`; see App_WorldRebuildModeInit.
  *
  * What the job records, its phases and its slice counts are
  * engine/world_builder/world_rebuild_job.h; the frame window around a
@@ -34,7 +39,6 @@
 
 #include "app/app_internal.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
-#include "engine/world_builder/rebuild_pace.h"
 #include "engine/world_builder/world_rebuild_job.h"
 #include "features/features.h"
 #include "game/content_test.h"
@@ -135,7 +139,7 @@ app_world_job_deadline_clock_us(
  * sites say so here while they run (App_QueueSiteEnter/Leave), and the
  * background pass checks on entry. The one owner exception is explicit: the
  * world job finishing its own job at its deadline (App_WorldJobPoll), which
- * the packet pump asks for while it holds the packets behind it.
+ * the packet pump asks for at its deadline.
  */
 static char const* g_app_queue_site;
 
@@ -157,8 +161,8 @@ App_QueueSiteLeave(char const* previous)
 
 /*
  * TORIRS_QUEUE_CONTRACT_TRACE: what one background job was given while it
- * was pending, reported when it commits -- the check that a rebuild that
- * holds the packet pump still lets frames through (frames, committed), and
+ * was pending, reported when it commits -- the check that a rebuild in
+ * progress still lets frames through (frames, committed), and
  * that the job gets both its floor (every App_RunOnce) and the loop's slack.
  * Process-wide like the trace; a client has one world job at a time.
  */
@@ -252,74 +256,6 @@ app_parallel_compute_us(void)
     return app_compute_lane()->threshold_us;
 }
 
-/* The paced catch-up (engine/world_builder/rebuild_pace.c) on the background
- * queue's clock and App_RunOnce's frame serial. */
-void
-App_PaceArm(struct App* app)
-{
-    assert(app);
-    /* Deterministic mode paces nothing: a budget in wall microseconds would
-     * decide how many held packets each frame after the commit pops. The
-     * commit frame then pops on as a blocking rebuild's does (no window is
-     * opened, so App_PacedDeadline answers 0 to every pump). */
-    if( App_FrameLocked() )
-        return;
-    RebuildPace_Arm(
-        &app->pace,
-        TaskRunner_Now(&app->background_runner),
-        FrameClockSerial_RunOnce(&app->frame_clock.serial));
-}
-
-uint64_t
-App_PacedDeadline(struct App* app)
-{
-    uint64_t deadline;
-    int ended;
-
-    assert(app);
-    if( !RebuildPace_Pacing(&app->pace) )
-        return 0;
-    deadline = RebuildPace_Deadline(
-        &app->pace,
-        TaskRunner_Now(&app->background_runner),
-        FrameClockSerial_RunOnce(&app->frame_clock.serial),
-        &ended);
-    if( ended && WorldBuilder_TimingOn() )
-        TORIRS_REPORT(
-            "rebuild_pace: ended pop_stops=%d settle_stops=%d\n",
-            app->pace.stat_pop_stops,
-            app->pace.stat_settle_stops);
-    return deadline;
-}
-
-void
-App_PaceNoteStop(struct App* app)
-{
-    assert(app);
-    if( !RebuildPace_Pacing(&app->pace) )
-        return;
-    RebuildPace_NoteStop(&app->pace, TaskRunner_Now(&app->background_runner));
-}
-
-int
-App_PaceHoldsPop(struct App* app)
-{
-    uint64_t deadline;
-
-    assert(app);
-    deadline = App_PacedDeadline(app);
-    if( deadline == 0 )
-        return 0;
-    if( !RebuildPace_HoldsPop(
-            &app->pace,
-            deadline,
-            TaskRunner_Now(&app->background_runner),
-            FrameClockSerial_RunOnce(&app->frame_clock.serial)) )
-        return 0;
-    App_PaceNoteStop(app);
-    return 1;
-}
-
 void
 app_background_runner_init(struct App* app)
 {
@@ -344,7 +280,6 @@ app_background_runner_init(struct App* app)
     /* And what a background unit costs, on the same clock. */
     TaskProf_SetCostClock(&app->background_runner, PlatformWindow_ThreadCpuUs);
     TaskProf_SetUnitLimit(&app->background_runner, APP_BACKGROUND_UNIT_FACTOR * APP_BACKGROUND_FLOOR_US);
-    RebuildPace_Reset(&app->pace);
     WorldRebuildJob_Reset(&app->world_job);
     RebuildFrameStats_Reset(&app->rebuild_frames);
     /* TORIRS_REBUILD_TIMING: marks on every frame, so the frame a rebuild
@@ -352,8 +287,7 @@ app_background_runner_init(struct App* app)
     if( WorldBuilder_TimingOn() )
         RebuildFrameStats_Arm(&app->rebuild_frames);
     TaskRunner_SetClock(&app->background_runner, app_runner_clock, NULL);
-    /* The packet queue and the frame queue read the same clock: a paced
-     * catch-up gives their passes a deadline too (App_PacedDeadline). */
+    /* The packet queue and the frame queue read the same clock. */
     TaskRunner_SetClock(&app->frame_runner, app_runner_clock, NULL);
     TaskRunner_SetClock(&app->packet_runner, app_runner_clock, NULL);
     {
@@ -410,10 +344,10 @@ App_WorldRebuildModeInit(struct App* app)
     background = model == TORIRS_WORLD_REBUILD_BACKGROUND;
     /*
      * A content test keys every step on the tick a state is reached and waits
-     * for it with frames. A hold measured in wall time moves every packet
-     * behind a REBUILD by a different number of frames on every run, which is
-     * exactly what such a run must not vary; it blocks whatever the world or
-     * the launch says.
+     * for it with frames. A job's window measured in wall time moves its
+     * swap by a different number of frames on every run, which is exactly
+     * what such a run must not vary; it blocks whatever the world or the
+     * launch says.
      */
     if( background && ContentTest_Enabled() && !ContentTest_BackgroundRebuild() )
         background = 0;
@@ -424,19 +358,6 @@ App_WorldRebuildModeInit(struct App* app)
             deadline_ms = value;
     }
     WorldRebuildJob_Configure(&app->world_job, background, (uint64_t)deadline_ms * 1000u);
-    {
-        char const* budget = torirs_env_pace_budget_us();
-        char const* window = torirs_env_pace_window_ms();
-
-        uint64_t budget_us = REBUILD_PACE_BUDGET_US_DEFAULT;
-        uint64_t window_us = (uint64_t)REBUILD_PACE_WINDOW_MS_DEFAULT * 1000u;
-
-        if( budget && budget[0] )
-            budget_us = (uint64_t)strtoul(budget, NULL, 0);
-        if( window && window[0] )
-            window_us = (uint64_t)strtoul(window, NULL, 0) * 1000u;
-        RebuildPace_Configure(&app->pace, budget_us, window_us);
-    }
     if( WorldRebuildJob_Background(&app->world_job) )
         TORIRS_LOG("world rebuild: background (job deadline %ld ms)\n", deadline_ms);
 }
@@ -452,34 +373,16 @@ App_WorldJobWanted(struct App const* app)
      * A first load (login, a reconnect onto nothing) has no scene to keep on
      * screen; it takes the blocking path as it always has.
      *
-     * The frame latch. A REBUILD is never the first packet of its server
-     * tick: on every in-game REBUILD of three rev-242 recordings (29 of 29;
-     * RSProx 20261022T202619, 20261022T191126, 20261028T103055) the tick was
-     * already open (RS_ServerTick_IsOpen), opened by VARP_SMALL /
-     * VARP_LARGE and nothing else of the UI kind -- the rest being
-     * UNSET_MAP_FLAG, REFLECTION_CHECKER, PACKET_GROUP_START and
-     * SET_ACTIVE_WORLD -- with no clientscript held. The tick's fence
-     * (SERVER_TICK_END) is behind the REBUILD and is held with it, so the
-     * latch left as it is would freeze the picture for the job's length.
-     *
-     * So the job suspends the latch while it holds, and re-arms it at the
-     * commit for the rest of the tick (App_WorldJobStart / the commit). What
-     * that publishes early is this tick's varps: the reference client, which
-     * applies a VARP as it is read and keeps drawing while its loader works,
-     * shows the same. What it must never publish early -- a held script, or
-     * the interface and inventory packets a script reads -- refuses the
-     * background path here: such a tick is not varps alone, and a held
-     * script is held. Those REBUILDs are done the blocking way.
+     * Nothing else refuses it: nothing is held behind a job, so what the
+     * REBUILD's server tick holds, or a clientscript waiting for the tick's
+     * fence, goes on as it would in the blocking flow -- the packets behind
+     * the REBUILD are executed onto the old scene through the translating
+     * frame (app/app_scene_frame.c) and the fence closes the tick in its turn.
      */
-    /* TORIRS_WORLD_JOB_FORCE (app_rebuild_rig.c): the rebuild-window rig
-     * takes the background path past the two refusals. */
     return WorldRebuildJob_Wanted(
         &app->world_job,
         App_MapEditorOpen(app),
-        WorldLoadState_Active(&app->world_load) && app->world && app->world->load_complete,
-        !app_rebuild_rig_force() &&
-            RS_ServerTick_IsOpen(&app->server_tick) && RS_ServerTick_OpenNonVar(&app->server_tick),
-        !app_rebuild_rig_force() && RS_ClientScriptQueue_Count(&app->pending_clientscripts) > 0);
+        WorldLoadState_Active(&app->world_load) && app->world && app->world->load_complete);
 }
 
 int
@@ -544,8 +447,8 @@ app_world_stage_crowded(struct App* app)
 }
 
 /*
- * Every varp that moved between the REBUILD and the commit -- a client-side
- * write; the server's are held behind the REBUILD -- re-resolves what it
+ * Every varp that moved between the REBUILD and the commit -- the server's
+ * or a client-side write -- re-resolves what it
  * drives in the scene just swapped in, through the live remorph path: the
  * same thing a change landing after a build in place does. The remorph it
  * ran on the OLD scene when the varp moved was dropped with that scene (a
@@ -982,11 +885,7 @@ App_WorldJobStart(
         &app->background_runner,
         gather,
         WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
-    /* The tick this REBUILD belongs to is open on varps alone (the only open
-     * tick App_WorldJobWanted lets through); its fence is held behind us.
-     * Suspend the latch for the hold, or nothing would be published until the
-     * commit; the commit re-arms it for the rest of the tick. */
-    WorldRebuildJob_GatherStarted(job, gather, RS_ServerTick_Suspend(&app->server_tick));
+    WorldRebuildJob_GatherStarted(job, gather);
     app_rebuild_rig_job_started(app, zone_x, zone_z);
     /* While the window is translated (App_SceneFrame), the old World judges
      * the local player's scene-edge band in the scene the server addresses. */
@@ -1159,11 +1058,6 @@ app_world_job_commit(struct App* app)
             (double)(t_done - t_varps) / 1000.0);
     RebuildFrameStats_SetTail(
         &app->rebuild_frames, (double)(t_done - t_swapped) / 1000.0, (double)(t_done - t_shifted) / 1000.0);
-    /* The job is idle, and the held packets popped behind this are timed to
-     * the pump's return. The rest of the REBUILD's tick is about to be
-     * popped: latch it as the blocking flow would have, from here to its
-     * SERVER_TICK_END. Counted from now, so the lost-fence backstop measures
-     * this stretch, not the hold. */
     if( TaskRunner_ContractTrace() )
         fprintf(
             stderr,
@@ -1181,9 +1075,7 @@ app_world_job_commit(struct App* app)
     g_job_tally.committed = 0;
     g_job_tally.floor_slices = 0;
     g_job_tally.slack_slices = 0;
-    if( WorldRebuildJob_Committed(job, t_done) )
-        RS_ServerTick_Resume(
-            &app->server_tick, FrameClockSerial_LogicCycle(&app->frame_clock.serial));
+    WorldRebuildJob_Committed(job);
 
     if( WorldBuilder_TimingOn() )
         TORIRS_REPORT(
@@ -1223,18 +1115,6 @@ app_world_job_commit(struct App* app)
     app_world_job_end(app, 1);
     app_rebuild_rig_ended(app, 1);
     app_world_job_repeat_requested(app);
-}
-
-void
-app_world_job_held_note(struct App* app)
-{
-    uint64_t held_t0_us;
-
-    assert(app);
-    if( !WorldRebuildJob_HeldClose(&app->world_job, &held_t0_us) )
-        return;
-    RebuildFrameStats_SetHeld(
-        &app->rebuild_frames, (double)(TaskRunner_Now(&app->background_runner) - held_t0_us) / 1000.0);
 }
 
 /*
@@ -1627,8 +1507,7 @@ app_digest_mix(
  * runs that applied the same packets at different frames agree once those
  * packets have all been applied. Diagnostics; TORIRS_WORLD_DIGEST=1 (every
  * finished load) and TORIRS_WORLD_DIGEST_EVERY=<server ticks> (the packet
- * pump, as a tick's fence has been applied: keyed by tick, not by frame, since
- * a background rebuild's hold moves every later packet by some frames).
+ * pump, as a tick's fence has been applied: keyed by tick, not by frame).
  */
 void
 app_world_digest_report(
@@ -1863,7 +1742,7 @@ app_rebuild_frames_note(
     TORIRS_REPORT(
         "rebuild_frames: mode=%s zone=%d,%d frames=%d max=%.2fms last=%.2fms sum=%.2fms "
         "hist(<2,<5,<10,<20,<50,>=50ms)=%d,%d,%d,%d,%d,%d build=%.2fms tail=%.2fms "
-        "swap=%.2fms shift=%.2fms finish=%.2fms held=%.2fms\n",
+        "swap=%.2fms shift=%.2fms finish=%.2fms\n",
         stats->background ? "background" : "blocking",
         RS_RebuildRegion_CentreX(&app->rebuild_region),
         RS_RebuildRegion_CentreZ(&app->rebuild_region),
@@ -1881,8 +1760,7 @@ app_rebuild_frames_note(
         stats->tail_ms,
         stats->swap_ms,
         stats->shift_ms,
-        stats->finish_ms,
-        stats->held_ms);
+        stats->finish_ms);
     {
         char series[REBUILD_FRAME_STATS_SERIES * 8];
         int over8;

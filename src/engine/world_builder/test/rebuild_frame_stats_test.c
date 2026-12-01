@@ -172,15 +172,13 @@ test_the_commit_split_and_a_reopen(void)
     opened(&stats, 1);
     RebuildFrameStats_SetCommit(&stats, 3.0, 3.0, 0.5);
     RebuildFrameStats_SetTail(&stats, 2.0, 1.5);
-    RebuildFrameStats_SetHeld(&stats, 0.25);
     TEST_ASSERT(stats.build_ms == 3.0 && stats.swap_ms == 3.0 && stats.shift_ms == 0.5, "the commit");
     TEST_ASSERT(stats.tail_ms == 2.0 && stats.finish_ms == 1.5, "the tail");
-    TEST_ASSERT(stats.held_ms == 0.25, "the held packets");
     (void)RebuildFrameStats_Note(&stats, 9000);
 
     RebuildFrameStats_Open(&stats, 0);
     TEST_ASSERT(stats.open && !stats.background, "reopened, blocking");
-    TEST_ASSERT(stats.frames == 0 && stats.build_ms == 0.0 && stats.held_ms == 0.0, "the last one is forgotten");
+    TEST_ASSERT(stats.frames == 0 && stats.build_ms == 0.0, "the last one is forgotten");
 }
 
 static void

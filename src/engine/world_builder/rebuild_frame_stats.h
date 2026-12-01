@@ -68,12 +68,10 @@ struct RebuildFrameStats
     double build_ms;
     double tail_ms;
     /* The commit frame's split, background mode: the swap (or the build in
-     * place), the entity shift, the finish, and the held packets popped
-     * behind the commit in the same frame. */
+     * place), the entity shift and the finish. */
     double swap_ms;
     double shift_ms;
     double finish_ms;
-    double held_ms;
     /* Every frame's time, in tenths of a ms: the window's (series) and, after
      * it closes, the frames that follow it. */
     uint16_t series[REBUILD_FRAME_STATS_SERIES];
@@ -147,12 +145,6 @@ RebuildFrameStats_SetTail(
     struct RebuildFrameStats* stats,
     double tail_ms,
     double finish_ms);
-
-/** The held packets popped behind the commit. */
-void
-RebuildFrameStats_SetHeld(
-    struct RebuildFrameStats* stats,
-    double held_ms);
 
 /** Note one frame of `frame_us`. Returns the REBUILD_FRAME_STATS_* reports
  *  it made due. */

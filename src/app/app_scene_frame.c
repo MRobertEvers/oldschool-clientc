@@ -9,14 +9,13 @@
 
 /*
  * Whether the root's placements are translated onto the drawn scene: while a
- * background rebuild is pending -- its window, the only time the logical
- * and drawn bases differ with packets being executed -- and only when
- * translation is on (TORIRS_WORLD_JOB_TRANSLATE, app_rebuild_rig.c).
+ * background rebuild is pending -- its window, the only time the logical and
+ * drawn bases differ with packets being executed (app_world_job.c).
  */
 static int
 app_scene_frame_translates(struct App const* app)
 {
-    return app_rebuild_rig_translate() && App_WorldJobPending(app);
+    return App_WorldJobPending(app);
 }
 
 void

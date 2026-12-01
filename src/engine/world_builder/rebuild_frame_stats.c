@@ -128,15 +128,6 @@ RebuildFrameStats_SetTail(
     stats->finish_ms = finish_ms;
 }
 
-void
-RebuildFrameStats_SetHeld(
-    struct RebuildFrameStats* stats,
-    double held_ms)
-{
-    assert(stats);
-    stats->held_ms = held_ms;
-}
-
 int
 RebuildFrameStats_Note(
     struct RebuildFrameStats* stats,

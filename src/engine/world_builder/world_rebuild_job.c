@@ -34,9 +34,7 @@ int
 WorldRebuildJob_Wanted(
     struct WorldRebuildJob const* job,
     int editor,
-    int scene_loaded,
-    int tick_open_nonvar,
-    int scripts_held)
+    int scene_loaded)
 {
     assert(job);
     if( !job->background )
@@ -45,12 +43,8 @@ WorldRebuildJob_Wanted(
         return 0;
     if( !scene_loaded )
         return 0;
-    if( tick_open_nonvar )
-        return 0;
-    if( scripts_held )
-        return 0;
-    /* Unreachable while one is pending -- the pump pops nothing -- but a
-     * second job would overwrite the first's record. */
+    /* The REBUILD arm cancels a pending job before it asks; a second job
+     * would overwrite the first's record. */
     return !job->pending;
 }
 
@@ -112,7 +106,6 @@ WorldRebuildJob_Begin(
     job->build_units = 0;
     job->prep_frames = 0;
     job->stage_crowded = 0;
-    job->held_open = 0;
 }
 
 uint64_t
@@ -127,8 +120,7 @@ WorldRebuildJob_MustFinishBy(
 void
 WorldRebuildJob_GatherStarted(
     struct WorldRebuildJob* job,
-    struct ToriRS_Task* gather,
-    int tick_suspended)
+    struct ToriRS_Task* gather)
 {
     assert(job);
     assert(gather);
@@ -137,7 +129,6 @@ WorldRebuildJob_GatherStarted(
     job->gather = gather;
     job->phase = WORLD_REBUILD_JOB_GATHER;
     job->pending = 1;
-    job->tick_suspended = tick_suspended;
 }
 
 void
@@ -266,38 +257,15 @@ WorldRebuildJob_DropVarps(struct WorldRebuildJob* job)
     job->stage_varps_taken = 0;
 }
 
-int
-WorldRebuildJob_Committed(
-    struct WorldRebuildJob* job,
-    uint64_t now_us)
+void
+WorldRebuildJob_Committed(struct WorldRebuildJob* job)
 {
-    int resume;
-
     assert(job);
     assert(job->pending);
     assert(job->phase == WORLD_REBUILD_JOB_STAGE);
     job->pending = 0;
     job->stalled = 0;
     job->phase = WORLD_REBUILD_JOB_IDLE;
-    resume = job->tick_suspended;
-    job->tick_suspended = 0;
-    job->held_open = 1;
-    job->held_t0_us = now_us;
-    return resume;
-}
-
-int
-WorldRebuildJob_HeldClose(
-    struct WorldRebuildJob* job,
-    uint64_t* out_t0_us)
-{
-    assert(job);
-    assert(out_t0_us);
-    if( !job->held_open )
-        return 0;
-    job->held_open = 0;
-    *out_t0_us = job->held_t0_us;
-    return 1;
 }
 
 int
@@ -311,9 +279,6 @@ WorldRebuildJob_Cancelled(struct WorldRebuildJob* job)
     job->gather = NULL;
     job->pending = 0;
     job->phase = WORLD_REBUILD_JOB_IDLE;
-    /* The tick it suspended ends with the session (or is superseded by the
-     * load replacing this scene); nothing of it is left to latch. */
-    job->tick_suspended = 0;
     stalled = job->stalled;
     job->stalled = 0;
     return stalled;

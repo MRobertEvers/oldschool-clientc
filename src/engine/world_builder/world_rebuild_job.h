@@ -85,9 +85,6 @@ struct WorldRebuildJob
     int prev_base_z;
     /** A promoted job waiting on a read only the platform can answer. */
     int stalled;
-    /** The REBUILD's server tick was open and its latch is suspended for the
-     *  hold; the commit re-arms it. */
-    int tick_suspended;
     /* What the job cost, reported at the commit. */
     uint64_t t_begin_us;
     int slices;
@@ -122,10 +119,6 @@ struct WorldRebuildJob
     int build_units;
     /* Frames the job waited for the renderer's staged batch. */
     int prep_frames;
-    /* The commit frame's packet work after the commit itself (the held
-     * packets): open from the commit, at `held_t0_us`, to the pump's return. */
-    int held_open;
-    uint64_t held_t0_us;
     /** The job listed in the pending index as the rebuild of the root view
      *  (RS_PENDING_KIND_REBUILD), from its start to its commit or cancel, so a
      *  continuation waits on it by name (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT). The
@@ -151,17 +144,16 @@ WorldRebuildJob_Background(struct WorldRebuildJob const* job);
  * Should the REBUILD about to be applied be a background job?
  *
  * `editor`: the editor is running (its scenes are its own). `scene_loaded`:
- * there is a loaded scene to keep on screen. `tick_open_nonvar`: the
- * REBUILD's server tick is open on something that is not a varp.
- * `scripts_held`: a clientscript is held.
+ * there is a loaded scene to keep on screen. Nothing is held behind a job,
+ * so what the REBUILD's server tick holds or what scripts wait does not
+ * matter to it. Not while one is pending: the REBUILD that arrives then
+ * cancels it first (task_gameproto_exec.c).
  */
 int
 WorldRebuildJob_Wanted(
     struct WorldRebuildJob const* job,
     int editor,
-    int scene_loaded,
-    int tick_open_nonvar,
-    int scripts_held);
+    int scene_loaded);
 
 int
 WorldRebuildJob_Pending(struct WorldRebuildJob const* job);
@@ -198,14 +190,12 @@ WorldRebuildJob_MustFinishBy(
 
 /**
  * The gather `gather` was started on `job`: the job is pending, in phase
- * GATHER. `tick_suspended`: the latch of the REBUILD's server tick was
- * suspended for the hold.
+ * GATHER.
  */
 void
 WorldRebuildJob_GatherStarted(
     struct WorldRebuildJob* job,
-    struct ToriRS_Task* gather,
-    int tick_suspended);
+    struct ToriRS_Task* gather);
 
 /** The gather has ended: the job is in phase STAGE, its gather gone. */
 void
@@ -258,28 +248,13 @@ WorldRebuildJob_TakeVarps(
 void
 WorldRebuildJob_DropVarps(struct WorldRebuildJob* job);
 
-/**
- * The job was committed at `now_us`: it is idle, and the held packets'
- * window is open from `now_us`. Returns 1 when the server tick's latch was
- * suspended and must be resumed now.
- */
-int
-WorldRebuildJob_Committed(
-    struct WorldRebuildJob* job,
-    uint64_t now_us);
-
-/**
- * The pump has returned: when the held window is open, close it, set
- * `*out_t0_us` to its start and return 1; otherwise 0.
- */
-int
-WorldRebuildJob_HeldClose(
-    struct WorldRebuildJob* job,
-    uint64_t* out_t0_us);
+/** The job was committed: it is idle. */
+void
+WorldRebuildJob_Committed(struct WorldRebuildJob* job);
 
 /**
  * The pending job was cancelled, its tasks already gone: it is idle, with no
- * gather and no suspended tick. Returns 1 when it had stalled (the caller
+ * gather. Returns 1 when it had stalled (the caller
  * clears what the stall set).
  */
 int

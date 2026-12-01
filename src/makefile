@@ -1572,7 +1572,7 @@ WB_OBJS = $(OBJ_DIR)/world_builder.o \
 	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
 	$(OBJ_DIR)/world_decode_tile.o \
 	$(OBJ_DIR)/heightmap.o $(OBJ_DIR)/collision_map.o $(OBJ_DIR)/action_plan.o $(OBJ_DIR)/wb_minimap.o \
-	$(OBJ_DIR)/rebuild_pace.o $(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
+	$(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
 	$(OBJ_DIR)/world_load_state.o \
 	$(OBJ_DIR)/toridraw_model_from_torirs.o
 
@@ -2258,8 +2258,6 @@ $(OBJ_DIR)/collision_map.o: $(WB_DIR)/collision_map.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/collision_map.c -o $@
 $(OBJ_DIR)/action_plan.o: $(WB_DIR)/action_plan.c $(WB_DIR)/action_plan.h $(WB_DIR)/collision_map.h | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/action_plan.c -o $@
-$(OBJ_DIR)/rebuild_pace.o: $(WB_DIR)/rebuild_pace.c $(WB_DIR)/rebuild_pace.h | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $(WB_DIR)/rebuild_pace.c -o $@
 $(OBJ_DIR)/world_load_state.o: $(WB_DIR)/world_load_state.c $(WB_DIR)/world_load_state.h | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_load_state.c -o $@
 $(OBJ_DIR)/world_rebuild_job.o: $(WB_DIR)/world_rebuild_job.c $(WB_DIR)/world_rebuild_job.h | $(OBJ_DIR)
@@ -2294,17 +2292,6 @@ test-action-plan: $(OBJ_DIR)
 		engine/world_builder/test/action_plan_test.c engine/world_builder/action_plan.c \
 		engine/world_builder/collision_map.c features/features.c -lm
 	./$(OBJ_DIR)/action_plan_test
-
-# The paced catch-up after a background rebuild's commit: the deadline each
-# frame gets, the commit frame that pops nothing, the first packet a frame
-# always gets, and the stops that keep pacing alive up to the hard limit. A
-# wrong one is a long frame after a rebuild, or packets left standing for the
-# whole window, and neither shows up as anything but a stutter.
-.PHONY: test-rebuild-pace
-test-rebuild-pace: $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rebuild_pace_test$(PLATFORM_EXE_SUFFIX) \
-		engine/world_builder/test/rebuild_pace_test.c engine/world_builder/rebuild_pace.c $(LDFLAGS)
-	./$(OBJ_DIR)/rebuild_pace_test$(PLATFORM_EXE_SUFFIX)
 
 # Whether there is a world, has a load been tried, is one running with the
 # viewport blanked, and does its finish owe the server MAP_BUILD_COMPLETE,
@@ -2582,7 +2569,6 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-rs-sailing-hud
 	$(MAKE) test-rs-tile-highlight-watch
 	$(MAKE) test-rs-mouseover-report
-	$(MAKE) test-rebuild-pace
 	$(MAKE) test-world-load-state
 	$(MAKE) test-world-rebuild-job
 	$(MAKE) test-rebuild-frame-stats

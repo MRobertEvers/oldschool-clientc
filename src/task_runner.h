@@ -165,8 +165,9 @@ enum TaskRunnerStat
      *  only queue that is time-sliced. */
     TASK_RUNNER_SPENT,
     /** The MAIN queue's paced pass reached its deadline and stopped BETWEEN
-     *  tasks, ready work still queued (the paced catch-up after a background
-     *  rebuild's commit, App_PacedDeadline). Not a slice: no task stopped
+     *  tasks, ready work still queued. (Its one caller was the paced
+     *  catch-up of the packets a background rebuild held; nothing is held
+     *  now and no drain is given a deadline.) Not a slice: no task stopped
      *  for it, and none could (ToriRS_Slice::sliced). The owner treats it
      *  as it treats a parked head: not settled, resume on a later turn. */
     TASK_RUNNER_PACED,
@@ -1498,10 +1499,10 @@ TaskRunner_SettleFrame(struct TaskRunner* runner)
  * sliced) -- and a pass always runs at least one task, so a settle given an
  * expired deadline still moves.
  *
- * Used on the MAIN queue only: the main queue's drain (App_DrainMain) given
- * the packet pump's paced catch-up after a background rebuild's commit
- * (app_net.c, App_PacedDeadline). The parallel queue is never given a
- * deadline (app.h, the frame contract).
+ * Used on the MAIN queue only, through its drain (App_DrainMain), and today
+ * with no deadline: its one deadline was the paced catch-up of the packets a
+ * background rebuild held, which went with the hold. The parallel queue is
+ * never given a deadline (app.h, the frame contract).
  */
 static inline enum TaskRunnerStat
 TaskRunner_SettleFrameUntil(

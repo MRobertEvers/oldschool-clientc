@@ -214,6 +214,7 @@ def judge(scen_dir, name):
         lines.append(f"  blocking: TROUBLE {base['trouble'][:3]}")
     lines.append(f"  blocking: {len(base['ticks'])} ticks digested, rebuild modes {sorted(set(base['modes']))}")
     for mode in ("bg_default", "bg_hold", "bg_nohold", "bg_translate"):
+        # Older rig outputs carry the hold-era modes; whichever are there.
         path = os.path.join(scen_dir, mode, "log.txt")
         if not os.path.exists(path):
             continue

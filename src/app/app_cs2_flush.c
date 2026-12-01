@@ -698,15 +698,6 @@ app_cs2_enqueue_followups(struct App* app)
  * only while the main queue's head is parked on it (the drain);
  * App_PumpAsync drains the rest after it. It never steps the background
  * queue (App_QueueSiteEnter).
- *
- * THE PACED CATCH-UP: each drain is given the deadline the packet pump's
- * drain is given (App_PacedDeadline: 0 unless a background rebuild's commit
- * armed the pacing, then this frame's one deadline). The scripts are on the
- * pump's queue now, so a settle with no deadline would run in one go what
- * the paced pump deliberately left. A drain stopped by it returns
- * TASK_RUNNER_PACED: not settled -- the settle stays owed and every caller
- * treats it as it treats a parked head (withhold, resume on a later turn);
- * the stop is counted and keeps the pacing alive past it (App_PaceNoteStop).
  * `app->packet_runner.progressed` says whether any round ran anything. */
 static enum TaskRunnerStat
 app_settle_cs2_frame_body(
@@ -747,14 +738,9 @@ app_settle_cs2_frame_body(
 {
     for( ;; )
     {
-        enum TaskRunnerStat stat = App_DrainMain(app, App_PacedDeadline(app));
+        enum TaskRunnerStat stat = App_DrainMain(app, 0);
 
         *moved |= app->packet_runner.progressed;
-        if( stat == TASK_RUNNER_PACED )
-        {
-            RebuildPace_NoteSettleStop(&app->pace);
-            App_PaceNoteStop(app);
-        }
         if( stat != TASK_RUNNER_IDLE )
             return stat;
         /* Resize listeners and transmit painters must observe the geometry

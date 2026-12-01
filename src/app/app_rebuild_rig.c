@@ -7,14 +7,6 @@
  * an environment variable read once; with none set nothing here does
  * anything, and no run that sets none differs from one built without it.
  *
- *   TORIRS_WORLD_JOB_FORCE=1
- *       App_WorldJobWanted takes the background path for every REBUILD the
- *       job can take at all: the two refusals that keep most in-game
- *       REBUILDs blocking (the tick already open on more than varps, a
- *       client script held) are skipped. Still blocking: the blocking mode,
- *       the map editor, a first load, a job already pending.
- *       TORIRS_WORLD_REBUILD=blocking|background picks the flow itself.
- *
  *   TORIRS_WORLD_JOB_WINDOW_FRAMES=<n>
  *       The window's length in App_RunOnce frames, not in wall time. The
  *       job's gather and staging build are finished unsliced at its first
@@ -23,20 +15,6 @@
  *       waits until n frames have run since the REBUILD. Under --unlocked
  *       (one logic cycle a frame) the window is n logic cycles, n/30 server
  *       ticks, every run.
- *
- *   TORIRS_WORLD_JOB_NO_HOLD=1
- *       The packet pump keeps popping while a job is pending (the job is
- *       still polled before every pop, so it commits as soon as it may).
- *       Without it the pump holds every packet behind the REBUILD until the
- *       commit (app_net.c). This is the "nothing is held" model with no
- *       translation: what it gets wrong is the specification of the layer.
- *
- *   TORIRS_WORLD_JOB_TRANSLATE=1
- *       While a job is pending, the root's scene frame places with
- *       `translate` on (game/rs_scene_frame.h, App_SceneFrame): a packet's
- *       coordinate lands on the tile of the OLD scene that is drawn, and a
- *       target outside it waits for the swap. With NO_HOLD, the rig's
- *       bg_translate mode: "nothing held", translated.
  *
  *   TORIRS_REBUILD_RIG_DIGEST=1
  *       At every server tick's fence (the point TORIRS_WORLD_DIGEST_EVERY
@@ -79,10 +57,7 @@
 struct AppRebuildRig
 {
     int read;
-    int force;
     long window_frames;
-    int no_hold;
-    int translate;
     int digest;
     int trace;
     char const* dump;
@@ -120,10 +95,7 @@ app_rebuild_rig(void)
     if( !g_rig.read )
     {
         g_rig.read = 1;
-        g_rig.force = app_rebuild_rig_env_long("TORIRS_WORLD_JOB_FORCE") > 0;
         g_rig.window_frames = app_rebuild_rig_env_long("TORIRS_WORLD_JOB_WINDOW_FRAMES");
-        g_rig.no_hold = app_rebuild_rig_env_long("TORIRS_WORLD_JOB_NO_HOLD") > 0;
-        g_rig.translate = app_rebuild_rig_env_long("TORIRS_WORLD_JOB_TRANSLATE") > 0;
         g_rig.digest = app_rebuild_rig_env_long("TORIRS_REBUILD_RIG_DIGEST") > 0;
         g_rig.trace = app_rebuild_rig_env_long("TORIRS_REBUILD_RIG_TRACE") > 0;
         if( g_rig.window_frames < 0 )
@@ -153,28 +125,10 @@ app_rebuild_rig(void)
     return &g_rig;
 }
 
-int
-app_rebuild_rig_force(void)
-{
-    return app_rebuild_rig()->force;
-}
-
 long
 app_rebuild_rig_window_frames(void)
 {
     return app_rebuild_rig()->window_frames;
-}
-
-int
-app_rebuild_rig_no_hold(void)
-{
-    return app_rebuild_rig()->no_hold;
-}
-
-int
-app_rebuild_rig_translate(void)
-{
-    return app_rebuild_rig()->translate;
 }
 
 uint64_t

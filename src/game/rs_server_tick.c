@@ -65,27 +65,6 @@ RS_ServerTick_Overdue(
 }
 
 bool
-RS_ServerTick_Suspend(struct RS_ServerTick* tick)
-{
-    bool was_open;
-
-    assert(tick);
-    was_open = tick->open != 0;
-    tick->open = 0;
-    return was_open;
-}
-
-void
-RS_ServerTick_Resume(
-    struct RS_ServerTick* tick,
-    uint64_t cycle)
-{
-    assert(tick);
-    tick->open = 1;
-    tick->open_cycle = (int)cycle;
-}
-
-bool
 RS_ServerTick_IsOpen(struct RS_ServerTick const* tick)
 {
     assert(tick);

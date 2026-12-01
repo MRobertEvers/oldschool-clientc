@@ -593,8 +593,6 @@ app_pump_net_packets(struct App* app)
     int drained = 0;
     int fence_queued = 0;
     int last_exec_packet_type = -1;
-    /* A background rebuild was committed on the last turn of the loop. */
-    int committed = 0;
 
     for( ;; )
     {
@@ -637,20 +635,11 @@ app_pump_net_packets(struct App* app)
              * the drain steps that queue until they land. It sets the main
              * queue's latch (had_work) when it leaves work, and clears it.
              *
-             * In the paced catch-up after a rebuild's commit the drain has
-             * this frame's deadline (App_PacedDeadline; 0 otherwise). Out of
-             * time is the same answer as a parked read: the latch, and the
-             * next turn resumes it.
-             *
-             * The commit's own work settles whole here; the pacing starts once
-             * it has. (App_WorldLoadFinish's loc re-place is not part of it:
-             * each re-placed loc is a continuation, app/app_tasks_locs.c.) */
-            stat = App_DrainMain(app, committed ? 0 : App_PacedDeadline(app));
-            if( committed )
-            {
-                App_PaceArm(app);
-                committed = 0;
-            }
+             * A background rebuild's commit settles whole here, like any
+             * packet's work. (App_WorldLoadFinish's loc re-place is not part
+             * of it: each re-placed loc is a continuation,
+             * app/app_tasks_locs.c.) */
+            stat = App_DrainMain(app, 0);
             if( slow_ms > 0 && last_exec_packet_type >= 0 )
             {
                 uint64_t dt = PlatformWindow_TicksUs() - t0;
@@ -701,22 +690,20 @@ app_pump_net_packets(struct App* app)
             break;
         }
 
-        if( App_WorldJobPending(app) )
+        /*
+         * A background rebuild (app_world_job.c) holds nothing: the packets
+         * behind its REBUILD are popped and executed while its new scene is
+         * gathered and built, onto the scene that is drawn through the
+         * translating scene frame (app/app_scene_frame.c). Its commit runs
+         * HERE, between two packets, as soon as the job allows: before this
+         * turn's pop, so everything after it applies to the new scene as it
+         * comes.
+         */
+        if( App_WorldJobPending(app) && App_WorldJobPoll(app) )
         {
-            if( App_WorldJobPoll(app) )
-            {
-                redraw = 1;
-                committed = 1;
-                continue;
-            }
-            /* TORIRS_WORLD_JOB_NO_HOLD (app_rebuild_rig.c): the rig's model
-             * of "nothing held" -- pop on, untranslated. */
-            if( !app_rebuild_rig_no_hold() )
-                break;
+            redraw = 1;
+            continue;
         }
-
-        if( App_PaceHoldsPop(app) )
-            break;
 
         {
             struct RevPacket packet;
@@ -878,7 +865,6 @@ app_pump_net_packets(struct App* app)
         redraw = 1;
     }
 
-    app_world_job_held_note(app);
     return redraw;
 }
 
