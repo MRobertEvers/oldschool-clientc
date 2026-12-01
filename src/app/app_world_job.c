@@ -501,9 +501,10 @@ app_world_heap_in_use(void)
 }
 
 /*
- * Whether a staging build of about `estimate` records fits the heap beside
- * everything in it now (trspk_bake_stage_fits: in use + estimate x bytes a
- * record x 9/8 <= reservation - 64 MB). Asked before anything of the stage is
+ * Whether a staging build of about `estimate` records fits: on a renderer
+ * that keeps no CPU copy, its GPU world bytes in use plus the new scene's
+ * against its cap; elsewhere the heap, in use + estimate x bytes a record
+ * <= reservation - 64 MB (trspk_bake_stage_fits). Asked before anything of the stage is
  * allocated; refused, the commit builds in place. A renderer that has not had
  * a whole build yet has said no record size: nothing to estimate, staged.
  */
@@ -516,11 +517,24 @@ app_world_stage_heap_fits(
 {
     uint64_t const reservation = app_world_stage_heap_reservation();
     uint64_t const record_bytes = ToriDraw_SceneStageRecordBytes(app->scene);
+    uint64_t gpu_in_use;
+    uint64_t gpu_cap;
     assert(out_in_use);
     assert(out_need);
     *out_in_use = 0u;
     *out_need = 0u;
-    if( reservation == 0u || record_bytes == 0u || estimate <= 0 )
+    if( record_bytes == 0u || estimate <= 0 )
+        return 1;
+    /* A renderer that keeps no CPU copy of its vertices: the stage costs GPU
+     * buffer bytes, against its cap for two builds (trspk_bake_gpu_cap_bytes). */
+    ToriDraw_SceneStageGpu(app->scene, &gpu_in_use, &gpu_cap);
+    if( gpu_cap > 0u )
+    {
+        *out_in_use = gpu_in_use;
+        *out_need = (uint64_t)estimate * record_bytes;
+        return gpu_in_use + *out_need <= gpu_cap;
+    }
+    if( reservation == 0u )
         return 1;
     *out_in_use = app_world_heap_in_use();
     *out_need = trspk_bake_stage_heap_bytes((uint64_t)estimate, record_bytes);
@@ -880,7 +894,7 @@ app_world_job_stage_begin(struct App* app)
         if( !app_world_stage_heap_fits(app, estimate, &in_use, &need) )
         {
             TORIRS_LOG(
-                "world_job: zone %d,%d built in place: the heap holds %llu MB of a %llu MB reservation, "
+                "world_job: zone %d,%d built in place: %llu MB in use (reservation or GPU cap %llu MB), "
                 "a staging build of ~%d records needs ~%llu MB more\n",
                 job->zone_x,
                 job->zone_z,
