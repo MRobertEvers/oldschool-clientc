@@ -417,10 +417,11 @@ struct PaintersElementCommand
             uint32_t _bf_kind : 4;
             /* The scene index and the element KIND, side by side rather
              * than as one tagged id: a tagged id is 32 bits wide (the kind
-             * sits at bit 28) and would not fit beside _bf_kind here. The
-             * word was using 20 of its 32 bits, so the kind is free.
-             * painter_command_element_id() puts the two back together. */
-            uint32_t _bf_entity : 16;
+             * sits at bit 28) and would not fit beside _bf_kind here. 20 bits
+             * of index: TORIDRAW_SCENE_MAX_ELEMENTS is 131,072 (it was 16 for
+             * 65,536). painter_command_element_id() puts the two back
+             * together. */
+            uint32_t _bf_entity : 20;
             uint32_t _bf_entity_kind : 4;
         } _entity;
 

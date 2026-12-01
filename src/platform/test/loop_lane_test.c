@@ -166,12 +166,12 @@ run_surface_lane(
 static void
 test_no_surface(void)
 {
-    /* 100 frames with no surface at 1000 events a frame: 100,000 events,
-     * more than the queue holds (65,536). */
+    /* 100 frames with no surface at 3000 events a frame: 300,000 events,
+     * more than the queue holds (262,144). */
     int const frames = 130;
     int const off_from = 10;
     int const off_to = 110;
-    int const per = 1000;
+    int const per = 3000;
     struct SurfaceRun run;
 
     printf("TEST: a lane with no surface for %d frames, then a surface (G4)\n", off_to - off_from);

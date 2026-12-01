@@ -1682,8 +1682,10 @@ ToriDraw_SceneStageBatchStep(
     assert(max_adds > 0);
     assert(scene->staged_batch_plus1 != 0);
     /* By index rather than along the element list: the list changes between
-     * steps (the live scene's entities come and go), an index does not. */
-    while( scene->staged_cursor < TORIDRAW_SCENE_MAX_ELEMENTS )
+     * steps (the live scene's entities come and go), an index does not. Up
+     * to the slots ever made, not TORIDRAW_SCENE_MAX_ELEMENTS: past them
+     * there is nothing to send. */
+    while( scene->staged_cursor < scene->elements.count )
     {
         struct ToriDraw_SceneElement* element;
         int const id = scene->staged_cursor;

@@ -771,8 +771,22 @@ struct ToriDraw_Sound
 
 #define TORIDRAW_SCENE_INVALID_BATCH_ID (-1)
 #define TORIDRAW_SCENE_INVALID_ELEMENT_ID (-1)
-#define TORIDRAW_SCENE_EVENT_QUEUE_MAX_SIZE 65536
-#define TORIDRAW_SCENE_MAX_ELEMENTS 65536
+/* Twice the element space: a whole-scene replay (ToriDraw_SceneAdoptPool,
+ * ToriDraw_SceneReemitRendererLoads) emits an event or more per element in
+ * one frame, and an event past the cap is dropped. The queue grows on
+ * demand, so the cap costs nothing until it is used (~84 bytes an event). */
+#define TORIDRAW_SCENE_EVENT_QUEUE_MAX_SIZE 262144
+/*
+ * The scene's element slots. Two scenes are resident during a background
+ * rebuild (src/app/app_world_job.c stages the next one beside the drawn one),
+ * and a dense region is ~25,500 elements: at 65,536 such a pair plus the
+ * staging headroom did not fit, and dense regions were built in place, with
+ * the whole bake after the swap (2026-12-01). The id itself has 28 index bits
+ * (toridraw_element_id.h); what is sized by this is the painter's command
+ * word (20 bits, painters.h) and per-rebuild scratch in world_builder.c.
+ * Elements themselves are allocated as used, not by this number.
+ */
+#define TORIDRAW_SCENE_MAX_ELEMENTS 131072
 
 enum ToriDraw_EventKind
 {
