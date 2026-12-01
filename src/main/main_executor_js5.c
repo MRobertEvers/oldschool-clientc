@@ -1,7 +1,7 @@
 #include "main/main_internal.h"
 
 int
-parse_executor_cli_int(
+MainExecutor_ParseCliInt(
     char const* flag,
     char const* value,
     int min,
@@ -21,29 +21,31 @@ parse_executor_cli_int(
 }
 
 int
-set_executor_js5_host(char const* value)
+MainExecutor_SetJs5Host(struct MainHost* host, char const* value)
 {
+    assert(host);
     size_t len = strlen(value);
-    if( len == 0 || len >= sizeof(executor_cfg.js5_host) )
+    if( len == 0 || len >= sizeof(host->executor_cfg.js5_host) )
     {
         TORIRS_LOG(
             "torirs: --js5-host must contain 1..%zu characters\n",
-            sizeof(executor_cfg.js5_host) - 1);
+            sizeof(host->executor_cfg.js5_host) - 1);
         return -1;
     }
-    memcpy(executor_cfg.js5_host, value, len + 1);
+    memcpy(host->executor_cfg.js5_host, value, len + 1);
     return 0;
 }
 
 #if !defined(TORIRS_PLATFORM_WEB)
 static void
-executor_js5_config(struct Js5Config* js5)
+executor_js5_config(struct MainHost* host, struct Js5Config* js5)
 {
+    assert(host);
     Js5ConfigInit(js5);
-    js5->host = executor_cfg.js5_host;
-    js5->primary_port = (uint16_t)executor_cfg.js5_port;
-    js5->fallback_port = (uint16_t)executor_cfg.js5_fallback_port;
-    js5->revision = (uint32_t)executor_cfg.js5_revision;
+    js5->host = host->executor_cfg.js5_host;
+    js5->primary_port = (uint16_t)host->executor_cfg.js5_port;
+    js5->fallback_port = (uint16_t)host->executor_cfg.js5_fallback_port;
+    js5->revision = (uint32_t)host->executor_cfg.js5_revision;
 }
 
 /*
@@ -63,13 +65,14 @@ executor_js5_config(struct Js5Config* js5)
  * costs one extra connection and nothing else.
  */
 static int
-executor_prime_js5_reference_tables(struct RSCache_Dat2Disk* sparse)
+executor_prime_js5_reference_tables(struct MainHost* host, struct RSCache_Dat2Disk* sparse)
 {
+    assert(host);
     struct PlatformXIOJs5Cache* prime;
     struct Js5Config js5;
     int status = 0;
 
-    executor_js5_config(&js5);
+    executor_js5_config(host, &js5);
     prime = PlatformXIOJs5Cache_New(sparse, &js5);
     if( !prime )
     {
@@ -112,38 +115,40 @@ executor_prime_js5_reference_tables(struct RSCache_Dat2Disk* sparse)
 }
 
 int
-executor_prepare_js5_cache(void)
+MainExecutor_PrepareJs5Cache(struct MainHost* host)
 {
+    assert(host);
     struct RSCache_Dat2Disk* sparse;
     int status;
 
-    if( !executor_cfg.js5_enabled )
+    if( !host->executor_cfg.js5_enabled )
         return 0;
-    sparse = RSCache_Dat2DiskNewSparseFromDirectory(cfg.cache_dir);
+    sparse = RSCache_Dat2DiskNewSparseFromDirectory(host->cfg.cache_dir);
     if( !sparse )
     {
         TORIRS_ERR(
             "torirs: cannot create/open incremental dat2 cache at %s "
             "(the directory must already exist)\n",
-            cfg.cache_dir);
+            host->cfg.cache_dir);
         return -1;
     }
-    status = executor_prime_js5_reference_tables(sparse);
+    status = executor_prime_js5_reference_tables(host, sparse);
     RSCache_Dat2DiskFree(sparse);
     return status;
 }
 
 int
-executor_attach_and_prime_js5(void)
+MainExecutor_AttachAndPrimeJs5(struct MainHost* host)
 {
+    assert(host);
     struct Js5Config js5;
     int status;
 
-    if( !executor_cfg.js5_enabled )
+    if( !host->executor_cfg.js5_enabled )
         return 0;
 
-    executor_js5_config(&js5);
-    if( PlatformXIO_Js5Enable(app.frame_runner.px, &js5) != 0 )
+    executor_js5_config(host, &js5);
+    if( PlatformXIO_Js5Enable(host->app.frame_runner.px, &js5) != 0 )
     {
         TORIRS_ERR("torirs: failed to attach JS5 cache producer\n");
         return -1;
@@ -154,12 +159,12 @@ executor_attach_and_prime_js5(void)
      * reference tables may satisfy the subsequent checks, but no core task is
      * stepped until all server-authoritative metadata is installed.
      */
-    while( (status = PlatformXIO_Js5Pump(app.frame_runner.px, PlatformWindow_Ticks64())) == 0 )
+    while( (status = PlatformXIO_Js5Pump(host->app.frame_runner.px, PlatformWindow_Ticks64())) == 0 )
         PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1u);
     if( status < 0 )
     {
         struct Js5Progress progress;
-        PlatformXIO_Js5GetProgress(app.frame_runner.px, &progress);
+        PlatformXIO_Js5GetProgress(host->app.frame_runner.px, &progress);
         TORIRS_ERR(
             "torirs: JS5 metadata prime failed (error=%d state=%d status=%u port=%u)\n",
             (int)progress.last_error,
@@ -171,7 +176,7 @@ executor_attach_and_prime_js5(void)
 
     {
         struct Js5Progress progress;
-        PlatformXIO_Js5GetProgress(app.frame_runner.px, &progress);
+        PlatformXIO_Js5GetProgress(host->app.frame_runner.px, &progress);
         TORIRS_LOG(
             "torirs: JS5 metadata ready (%u references, %llu network bytes)\n",
             (unsigned)progress.references_ready,

@@ -9,7 +9,7 @@
  * One member of struct AppConfig (app.h `net`). BootManifest_ApplyToConfig
  * fills it from `[net:boot]`; main.c's argument layers (--connect, --port,
  * --user, --pass, --resume, --rev, --offline) and the replay boot
- * (main_rsprox_replay_open) rewrite it before App_Init copies it. A zeroed
+ * (MainReplay_Open) rewrite it before App_Init copies it. A zeroed
  * one is an offline boot.
  *
  * This header names no App: it is plain data.

@@ -132,7 +132,7 @@ void NetTransport_ReplayClientBusy(struct NetTransport* t, int busy);
  *   Run   release a hold.
  *
  * While NetTransport_ReplaySeeking the client is expected to run as fast as it can,
- * undrawn and muted (main.c main_rsprox_replay_frame).
+ * undrawn and muted (main/main_replay.c MainReplay_Frame).
  */
 void NetTransport_ReplaySeek(struct NetTransport* t, int tick);
 void NetTransport_ReplayStep(struct NetTransport* t, int ticks);

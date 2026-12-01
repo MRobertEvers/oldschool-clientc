@@ -1,8 +1,9 @@
 #include "main/main_internal.h"
 
 void
-frame_loop_scan_meter_check(void)
+MainTrace_ScanMeterCheck(struct MainHost* host)
 {
+    assert(host);
     static int env_read;
     static int strict;
     static int trace;
@@ -12,7 +13,7 @@ frame_loop_scan_meter_check(void)
     int over;
     int known = 0;
 
-    if( !app.tree )
+    if( !host->app.tree )
         return;
     if( !env_read )
     {
@@ -33,7 +34,7 @@ frame_loop_scan_meter_check(void)
                 sites[i].scans,
                 (unsigned long long)sites[i].nodes);
     }
-    over = UITree_ScanMeterEndFrame(app.tree, &report);
+    over = UITree_ScanMeterEndFrame(host->app.tree, &report);
     if( trace && report.scans )
         TORIRS_ERR(
             "scan_meter: steady=%d walks=%.2f window=%.2f scans=%u nodes=%llu tree=%u top=%s x%u\n",
@@ -78,7 +79,7 @@ frame_loop_scan_meter_check(void)
  * table and the manifest's [debug:hotkeys] will see. Silent otherwise.
  */
 void
-main_hotkey_debug_edges(
+MainTrace_HotkeyDebugEdges(
     struct LibToriRS_Input const* input,
     long frame)
 {
@@ -135,42 +136,42 @@ main_hotkey_debug_edges(
  * the background queue was given. Also printed when the loop ends.
  */
 
-struct MainLoopTrace main_loop_trace;
 
 void
-main_loop_trace_flush(int at_end)
+MainTrace_LoopFlush(struct MainHost* host, int at_end)
 {
+    assert(host);
     char app_line[512];
 
-    if( !TaskRunner_ContractTrace() || main_loop_trace.frames == 0 )
+    if( !TaskRunner_ContractTrace() || host->loop_trace.frames == 0 )
         return;
-    if( !at_end && main_loop_trace.frames < MAIN_LOOP_TRACE_FRAMES )
+    if( !at_end && host->loop_trace.frames < MAIN_LOOP_TRACE_FRAMES )
         return;
-    (void)App_QueueContractTraceLine(&app, app_line, (int)sizeof(app_line));
-    if( main_loop_trace.start_us == 0 )
-        main_loop_trace.start_us = PlatformWindow_TicksUs();
+    (void)App_QueueContractTraceLine(&host->app, app_line, (int)sizeof(app_line));
+    if( host->loop_trace.start_us == 0 )
+        host->loop_trace.start_us = PlatformWindow_TicksUs();
     fprintf(
         stderr,
         "queue_contract: loop t=%.2fs frames=%d committed=%d wait none=%d sleep=%d nap=%d naps=%d (moved %d) "
         "slack=%d (%.1f ms) cycles=%llu (%.2f a frame); %s\n",
-        (double)(PlatformWindow_TicksUs() - main_loop_trace.start_us) / 1e6,
-        main_loop_trace.frames,
-        main_loop_trace.committed,
-        main_loop_trace.waits[TORIRS_LOOP_WAIT_NONE],
-        main_loop_trace.waits[TORIRS_LOOP_WAIT_SLEEP],
-        main_loop_trace.waits[TORIRS_LOOP_WAIT_NAP],
-        main_loop_trace.naps,
-        main_loop_trace.nap_pumps_moved,
-        main_loop_trace.slack_calls,
-        (double)main_loop_trace.slack_us / 1000.0,
-        (unsigned long long)(FrameClockSerial_LogicCycle(&app.frame_clock.serial) - main_loop_trace.cycle_start),
-        (double)(FrameClockSerial_LogicCycle(&app.frame_clock.serial) - main_loop_trace.cycle_start) /
-            (double)main_loop_trace.frames,
+        (double)(PlatformWindow_TicksUs() - host->loop_trace.start_us) / 1e6,
+        host->loop_trace.frames,
+        host->loop_trace.committed,
+        host->loop_trace.waits[TORIRS_LOOP_WAIT_NONE],
+        host->loop_trace.waits[TORIRS_LOOP_WAIT_SLEEP],
+        host->loop_trace.waits[TORIRS_LOOP_WAIT_NAP],
+        host->loop_trace.naps,
+        host->loop_trace.nap_pumps_moved,
+        host->loop_trace.slack_calls,
+        (double)host->loop_trace.slack_us / 1000.0,
+        (unsigned long long)(FrameClockSerial_LogicCycle(&host->app.frame_clock.serial) - host->loop_trace.cycle_start),
+        (double)(FrameClockSerial_LogicCycle(&host->app.frame_clock.serial) - host->loop_trace.cycle_start) /
+            (double)host->loop_trace.frames,
         app_line);
     {
-        uint64_t const start_us = main_loop_trace.start_us;
-        memset(&main_loop_trace, 0, sizeof(main_loop_trace));
-        main_loop_trace.start_us = start_us;
+        uint64_t const start_us = host->loop_trace.start_us;
+        memset(&host->loop_trace, 0, sizeof(host->loop_trace));
+        host->loop_trace.start_us = start_us;
     }
 }
 
@@ -186,10 +187,12 @@ main_loop_trace_flush(int at_end)
  * events.
  */
 void
-main_surfaceless_trace(
+MainTrace_Surfaceless(
+    struct MainHost* host,
     int surfaceless,
     int spent)
 {
+    assert(host);
     static int frames;
     static int spent_frames;
     static int events_high;
@@ -210,7 +213,7 @@ main_surfaceless_trace(
     frames++;
     if( spent )
         spent_frames++;
-    events = ToriDraw_SceneEvents(app.scene);
+    events = ToriDraw_SceneEvents(host->app.scene);
     assert(events);
     if( events->count > events_high )
         events_high = events->count;

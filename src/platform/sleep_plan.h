@@ -13,7 +13,7 @@
  *     returns about 1 ms LATE, so the last millisecond before a deadline is
  *     left to Sleep(0) rechecks -- or a 50 fps cap runs at about 46. That
  *     recheck is a spin: a wait that is ALL last millisecond, as the loop's
- *     1 ms nap (TORIRS_LOOP_NAP_MS, main_wait_napping) is, never blocks the
+ *     1 ms nap (TORIRS_LOOP_NAP_MS, MainPacing_WaitNapping) is, never blocks the
  *     thread at all, where macOS (SDL_Delay) and Android (nanosleep) sleep.
  *   - a high-resolution waitable timer (CreateWaitableTimerExW with
  *     CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, Windows 10 1803 and later):

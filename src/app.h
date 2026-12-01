@@ -1625,7 +1625,7 @@ App_SetCanvasSize(
  * lays out at one size and paints at another -- which reads as a broken font
  * rather than as a missed call.
  *
- * The caller is whoever knows the display: main.c's main_chrome_scale_q,
+ * The caller is whoever knows the display: main/main_canvas.c's MainCanvas_ChromeScaleQ,
  * from the display's density, a pin or the editor's View row.
  * @return 1 if the scale changed.
  */
@@ -2123,7 +2123,7 @@ void
 App_SpeedUnlock(void);
 
 /** Release the unlocked clock: back to the wall clock and the frame cap. For
- *  an RSProx replay only (main.c main_rsprox_replay_frame), whose transport is
+ *  an RSProx replay only (main/main_replay.c MainReplay_Frame), whose transport is
  *  the one clock that shares the client's: the embedded server's tick, a
  *  party's lock step and a bounded run's frame clock stay locked once locked. */
 void
@@ -2136,7 +2136,7 @@ App_SpeedUnlocked(void);
  *  `now` App_RunOnce is handed) runs at `milli` thousandths of the wall clock,
  *  so the logic accumulator pays that multiple of 50 cycles a second and every
  *  animation, timer and clientscript clock follows. 1000 is real time, the
- *  default. For an RSProx replay only (main.c main_rsprox_replay_frame follows
+ *  default. For an RSProx replay only (main/main_replay.c MainReplay_Frame follows
  *  its transport's NetTransport_ReplaySpeed), whose clock is the client's
  *  cycles at any speed but 1000; no server across a socket would keep step.
  *  The unlocked clock above, when set, wins: it does not read the time. */
@@ -2164,7 +2164,7 @@ App_LogicCyclesRun(void);
 
 /** Run `cycles` logic cycles a frame while the frame lock is on, in place of
  *  TORIRS_LOGIC_CYCLES_PER_FRAME (0 puts the env's value back). For a replay
- *  seek (main.c main_rsprox_replay_frame), which runs the client as fast as
+ *  seek (main/main_replay.c MainReplay_Frame), which runs the client as fast as
  *  it goes: the replay's clock is the client's cycles, so any k keeps a tick
  *  at 30 cycles. The frame clock a frame hands its timers keeps the env's
  *  stretch, and nothing in an embedded-server build calls this. */

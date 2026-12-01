@@ -1,13 +1,5 @@
 #include "main/main_internal.h"
 
-struct MainPacing main_pacing = {
-    .uncapped = 0,
-#if defined(TORIRS_PLATFORM_WEB)
-    .paced_mode = -1,
-    .paced_value = -1,
-    .prev_paced_mode = -1,
-#endif
-};
 
 /*
  * How the frame is paced. `--pacer=NAME` or TORIRS_PACER, NAME being
@@ -47,7 +39,7 @@ struct MainPacing main_pacing = {
  * deployed cap be set deliberately rather than by a literal buried in the pacer.
  */
 int
-frame_period_ms(void)
+MainPacing_FramePeriodMs(void)
 {
     static int cached = -1;
     if( cached < 0 )
@@ -68,7 +60,7 @@ frame_period_ms(void)
  * reach for when this pacer looks slow.
  */
 int
-pacer_mindel_ms(void)
+MainPacing_MindelMs(void)
 {
     char const* v = getenv("TORIRS_PACER_MINDEL");
     int ms;
@@ -79,8 +71,10 @@ pacer_mindel_ms(void)
 }
 
 enum ToriRS_PacerKind
-pacer_kind_selected(void)
+MainPacing_KindSelected(struct MainHost* host)
 {
+    assert(host);
+    (void)host; /* read only on some lanes */
 #if defined(TORIRS_PLATFORM_WEB)
     /*
      * The browser paces us -- requestAnimationFrame decides when a frame runs
@@ -90,7 +84,7 @@ pacer_kind_selected(void)
      */
     return TORIRS_PACER_DEADLINE;
 #else
-    char const* name = main_pacing.pacer_name_opt;
+    char const* name = host->pacing.pacer_name_opt;
     int ok = 0;
     enum ToriRS_PacerKind kind;
 
@@ -116,17 +110,18 @@ pacer_kind_selected(void)
 /* The background queue's slack: App_RunBackground up to `until_ms`. Costs
  * nothing when the queue is empty. */
 void
-main_give_background_slack(uint64_t until_ms)
+MainPacing_GiveBackgroundSlack(struct MainHost* host, uint64_t until_ms)
 {
+    assert(host);
     uint64_t const now_ms = PlatformWindow_Ticks64();
     uint64_t t0;
 
-    if( until_ms <= now_ms || !app.background_runner.queue->head )
+    if( until_ms <= now_ms || !host->app.background_runner.queue->head )
         return;
     t0 = PlatformWindow_TicksUs();
-    App_RunBackground(&app, t0 + (until_ms - now_ms) * 1000u);
-    main_loop_trace.slack_calls++;
-    main_loop_trace.slack_us += PlatformWindow_TicksUs() - t0;
+    App_RunBackground(&host->app, t0 + (until_ms - now_ms) * 1000u);
+    host->loop_trace.slack_calls++;
+    host->loop_trace.slack_us += PlatformWindow_TicksUs() - t0;
 }
 
 /*
@@ -142,9 +137,10 @@ main_give_background_slack(uint64_t until_ms)
  * than a nap.
  */
 void
-main_wait_napping(uint64_t wait_until_ms)
+MainPacing_WaitNapping(struct MainHost* host, uint64_t wait_until_ms)
 {
-    int const main_waited = App_MainQueueWaitsOnRead(&app);
+    assert(host);
+    int const main_waited = App_MainQueueWaitsOnRead(&host->app);
 
     for( ;; )
     {
@@ -157,21 +153,21 @@ main_wait_napping(uint64_t wait_until_ms)
         if( nap_until > wait_until_ms )
             nap_until = wait_until_ms;
         PlatformWindow_SleepUntil(nap_until);
-        main_loop_trace.naps++;
-        (void)App_PumpAsync(&app, 0);
-        main_give_background_slack(wait_until_ms);
-        if( App_AsyncMoved(&app) )
+        host->loop_trace.naps++;
+        (void)App_PumpAsync(&host->app, 0);
+        MainPacing_GiveBackgroundSlack(host, wait_until_ms);
+        if( App_AsyncMoved(&host->app) )
         {
-            main_loop_trace.nap_pumps_moved++;
+            host->loop_trace.nap_pumps_moved++;
             return;
         }
         /* A packet's read landed: the next frame's packet pump resumes it. */
-        if( main_waited && !App_MainQueueWaitsOnRead(&app) )
+        if( main_waited && !App_MainQueueWaitsOnRead(&host->app) )
         {
-            main_loop_trace.nap_pumps_moved++;
+            host->loop_trace.nap_pumps_moved++;
             return;
         }
-        if( App_AsyncRunnable(&app) || (!App_AsyncPending(&app) && !main_waited) )
+        if( App_AsyncRunnable(&host->app) || (!App_AsyncPending(&host->app) && !main_waited) )
             return;
     }
 }
@@ -201,19 +197,21 @@ main_wait_napping(uint64_t wait_until_ms)
  * vsync only when the next frame is a raf one.
  */
 static int
-web_boot_can_run_now(void)
+web_boot_can_run_now(struct MainHost* host)
 {
-    struct ToriRS_Task const* head = app.packet_runner.queue->head;
+    assert(host);
+    struct ToriRS_Task const* head = host->app.packet_runner.queue->head;
 
     /* A boot queued during this frame after its pump (the title swap's bake,
      * app_title_swap_if_pending) has not been seen by any pump yet: it is
      * neither waiting on a read nor parked, so the next frame runs it. */
-    return RS_ClientPhase_Booting(&app.phase) && head && !head->io.pending && !head->parked;
+    return RS_ClientPhase_Booting(&host->app.phase) && head && !head->io.pending && !head->parked;
 }
 
 void
-web_pace_next_frame(void)
+MainPacing_WebPaceNextFrame(struct MainHost* host)
 {
+    assert(host);
     /* Pace the loop by what it is waiting for.
      *
      * A task pipeline is serial: it issues one read, parks, and cannot resume
@@ -268,20 +266,20 @@ web_pace_next_frame(void)
      * app_net_link_watch is for — it notices the gap and drops the
      * session rather than replaying it.
      */
-    int waiting = !RS_ClientPhase_Ready(&app.phase) &&
-                  (PlatformWeb_PendingTotal() > 0 || App_AsyncRunnable(&app) || web_boot_can_run_now());
+    int waiting = !RS_ClientPhase_Ready(&host->app.phase) &&
+                  (PlatformWeb_PendingTotal() > 0 || App_AsyncRunnable(&host->app) || web_boot_can_run_now(host));
     int hidden = !waiting && web_document_hidden();
     /* An unlocked replay is the one browser run with no display rate to
      * keep: setImmediate (a posted message, so no 4 ms timer clamp) runs
      * the next frame as soon as this one returns, and the transport plays
-     * the recording at whatever rate that is (main_rsprox_replay_frame). */
-    int fast = rsprox_replay.path && App_SpeedUnlocked();
+     * the recording at whatever rate that is (MainReplay_Frame). */
+    int fast = host->rsprox_replay.path && App_SpeedUnlocked();
     int mode = fast                  ? EM_TIMING_SETIMMEDIATE
                : (waiting || hidden) ? EM_TIMING_SETTIMEOUT
                                      : EM_TIMING_RAF;
     int value = fast ? 0 : waiting ? 0 : (hidden ? 50 : 1);
 
-    if( mode != main_pacing.paced_mode || value != main_pacing.paced_value )
+    if( mode != host->pacing.paced_mode || value != host->pacing.paced_value )
     {
         if( g_torirs_perf_enabled )
         {
@@ -290,17 +288,17 @@ web_pace_next_frame(void)
                 label,
                 sizeof label,
                 "torirs-pace %s(%d)->%s(%d) frame=%ld",
-                main_pacing.paced_mode < 0                ? "init"
-                : main_pacing.paced_mode == EM_TIMING_RAF ? "raf"
+                host->pacing.paced_mode < 0                ? "init"
+                : host->pacing.paced_mode == EM_TIMING_RAF ? "raf"
                                               : "settimeout",
-                main_pacing.paced_value,
+                host->pacing.paced_value,
                 mode == EM_TIMING_RAF ? "raf" : "settimeout",
                 value,
-                main_harness.frame_count);
+                host->harness.frame_count);
             web_mark_frame_event(label);
         }
-        main_pacing.paced_mode = mode;
-        main_pacing.paced_value = value;
+        host->pacing.paced_mode = mode;
+        host->pacing.paced_value = value;
         emscripten_set_main_loop_timing(mode, value);
     }
 }

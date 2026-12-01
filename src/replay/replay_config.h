@@ -4,7 +4,7 @@
 /*
  * The replay viewer's own launch options: one member of struct AppConfig
  * (app.h `replay`), filled by BootManifest_ApplyToConfig and read by
- * main_rsprox_replay_open. The replay also rewrites shared and network
+ * MainReplay_Open. The replay also rewrites shared and network
  * members of the configuration to fit the recording; those stay where every
  * other boot reads them.
  *

@@ -81,25 +81,26 @@ on_demand_world_clock(void)
  * boot, now on the main queue, still shows its progress frame by frame.
  */
 static void
-main_boot_bar_report(int committed)
+main_boot_bar_report(struct MainHost* host, int committed)
 {
+    assert(host);
     static int last_percent = -2;
     static char last_caption[96];
     int font = -1;
     int percent;
     char const* caption;
 
-    if( !main_harness.boot_stats || !RS_ClientPhase_Booting(&app.phase) )
+    if( !host->harness.boot_stats || !RS_ClientPhase_Booting(&host->app.phase) )
         return;
-    percent = App_BootBarPercent(&app);
-    caption = App_BootBarCaption(&app, &font);
+    percent = App_BootBarPercent(&host->app);
+    caption = App_BootBarCaption(&host->app, &font);
     if( percent == last_percent && strcmp(caption ? caption : "", last_caption) == 0 )
         return;
     last_percent = percent;
     snprintf(last_caption, sizeof(last_caption), "%s", caption ? caption : "");
     TORIRS_ERR(
         "boot bar: frame %d committed=%d percent=%d caption='%s'\n",
-        BootPumpStats_BootFrames(&app.pump_stats),
+        BootPumpStats_BootFrames(&host->app.pump_stats),
         committed,
         percent,
         last_caption);
@@ -110,7 +111,7 @@ main_boot_bar_report(int committed)
  * only while the document is hidden, and only where a frame that is not drawn
  * still spends what the draw would have: Soft3D (ToriDraw_SceneFrameEnd, as a
  * render-skipped frame does) and WebGL2, which is handed the scene's load
- * events without a draw (renderer_learn_held_frame). WebGL1 has no such path,
+ * events without a draw (MainRenderer_LearnHeldFrame). WebGL1 has no such path,
  * so a hidden WebGL1 tab keeps drawing -- at the hidden timer's rate -- rather
  * than let its scene events pile up against the queue's cap. A content test's
  * forced draw is always drawn. TORIRS_QUEUE_CONTRACT_TRACE prints how many
@@ -118,9 +119,12 @@ main_boot_bar_report(int committed)
  */
 static int
 main_hidden_skip_draw(
+    struct MainHost* host,
     int content_draw,
     int retained)
 {
+    assert(host);
+    (void)host; /* read only on some lanes */
 #if defined(TORIRS_PLATFORM_WEB)
     static int hidden_frames;
     static int hidden_drawn;
@@ -136,7 +140,7 @@ main_hidden_skip_draw(
         hidden_drawn = 0;
         return 0;
     }
-    skip = !content_draw && (!retained || renderer_can_learn_held_frame());
+    skip = !content_draw && (!retained || MainRenderer_CanLearnHeldFrame(host));
     hidden_frames++;
     if( !skip )
         hidden_drawn++;
@@ -150,10 +154,11 @@ main_hidden_skip_draw(
 
 /** One iteration of the frame loop. Returns 0 when the client should stop. */
 int
-frame_loop_step(void)
+MainFrame_Step(struct MainHost* host)
 {
+    assert(host);
 #if MAIN_LAUNCH_SERVICE
-    main_launch_tick();
+    MainLaunch_Tick();
 #endif
 #if defined(TORIRS_PLATFORM_WEB)
     /* Carry last frame's queued cache reads to the IO server and take delivery
@@ -173,12 +178,12 @@ frame_loop_step(void)
      * as the hitsplat being slow. After READY the read is queued instead and
      * the pacing below drains it at event-loop rate.
      */
-    PlatformWeb_SetBlockingReads(!RS_ClientPhase_Ready(&app.phase));
+    PlatformWeb_SetBlockingReads(!RS_ClientPhase_Ready(&host->app.phase));
 
 #endif
     /* A popped-out editor window's Dock button ends it as its OS close box
      * would (editor_view.h EditorView_RequestExit). */
-    if( PlatformWindow_QuitRequested(platform) || EditorView_ExitRequested() )
+    if( PlatformWindow_QuitRequested(host->platform) || EditorView_ExitRequested() )
     {
         /* Both dumps are no-ops unless their env knob asked for them, and
          * both are idempotent, so the two exits below can each call them
@@ -199,12 +204,12 @@ frame_loop_step(void)
     uint64_t logic_now;
     int app_redraw;
     /* A replay seek's held frame on a renderer that is handed its scene
-     * events without a draw (renderer_learn_held_frame). */
+     * events without a draw (MainRenderer_LearnHeldFrame). */
     int held_learns = 0;
     /* A hidden browser tab's frame: run whole, not drawn (main_hidden_skip_draw). */
     int hidden_skip = 0;
     /* A frame with no surface on a lane that reads the scene directly: not
-     * drawn, and spent as a skipped frame is (main_surfaceless_trace). */
+     * drawn, and spent as a skipped frame is (MainTrace_Surfaceless). */
     int surfaceless_spend = 0;
 #if !defined(__EMSCRIPTEN__)
     enum ToriRS_LoopWait loop_wait;
@@ -227,22 +232,22 @@ frame_loop_step(void)
      * address frames by this number, and an uncapped run -- the only one
      * whose logic ticks are wall-clock, so the only one that behaves like a
      * player's -- used to leave it at zero and never fire them. */
-    if( main_harness.sim_after_ready )
+    if( host->harness.sim_after_ready )
     {
         uint64_t const simulation_now = PlatformWindow_Ticks64();
-        if( !main_harness.sim_ready )
+        if( !host->harness.sim_ready )
         {
-            if( RS_ClientPhase_Ready(&app.phase) && RS_ClientPhase_Screen(&app.phase) == APP_SCREEN_GAME &&
-                !App_AsyncPending(&app) &&
-                (!app.net || (app.net->state == TORIRS_NET_GAME && RS_RebuildRegion_CentreX(&app.rebuild_region) >= 0)) )
+            if( RS_ClientPhase_Ready(&host->app.phase) && RS_ClientPhase_Screen(&host->app.phase) == APP_SCREEN_GAME &&
+                !App_AsyncPending(&host->app) &&
+                (!host->app.net || (host->app.net->state == TORIRS_NET_GAME && RS_RebuildRegion_CentreX(&host->app.rebuild_region) >= 0)) )
             {
-                main_harness.sim_ready = 1;
-                main_harness.frame_count = 0;
-                main_harness.sim_next_frame_ms = simulation_now;
+                host->harness.sim_ready = 1;
+                host->harness.frame_count = 0;
+                host->harness.sim_next_frame_ms = simulation_now;
                 TORIRS_REPORT(
                     "SIM_READY elapsed_ms=%llu tree_generation=%u\n",
-                    (unsigned long long)(simulation_now - main_harness.sim_ready_start_ms),
-                    app.tree ? app.tree->generation : 0);
+                    (unsigned long long)(simulation_now - host->harness.sim_ready_start_ms),
+                    host->app.tree ? host->app.tree->generation : 0);
                 if( g_torirs_perf_enabled )
                 {
                     TorirsPerf_Shutdown();
@@ -251,25 +256,25 @@ frame_loop_step(void)
                         "SIM_PERF_BEGIN: native gameplay ready; startup samples excluded\n");
                 }
             }
-            else if( simulation_now - main_harness.sim_ready_start_ms > 60000 )
+            else if( simulation_now - host->harness.sim_ready_start_ms > 60000 )
             {
                 TORIRS_ERR("SIM_READY failed: gameplay did not become ready within 60 seconds\n");
-                main_harness.sim_ready_failed = 1;
+                host->harness.sim_ready_failed = 1;
                 return 0;
             }
         }
         /* Loading spins drain real IO; they are not scenario time. Advancing
          * this clock at most once per 20 ms also prevents a later async mount
          * from consuming the whole test before its server can answer. */
-        if( main_harness.sim_ready && simulation_now >= main_harness.sim_next_frame_ms )
+        if( host->harness.sim_ready && simulation_now >= host->harness.sim_next_frame_ms )
         {
-            main_harness.frame_count++;
-            main_harness.sim_next_frame_ms = simulation_now + 20;
+            host->harness.frame_count++;
+            host->harness.sim_next_frame_ms = simulation_now + 20;
         }
     }
     else
-        main_harness.frame_count++;
-    if( main_harness.max_frames > 0 && main_harness.frame_count > main_harness.max_frames )
+        host->harness.frame_count++;
+    if( host->harness.max_frames > 0 && host->harness.frame_count > host->harness.max_frames )
     {
         ToriDraw_EipSampleStop("frames");
         ToriDraw_FrameAbDump("frames");
@@ -284,8 +289,8 @@ frame_loop_step(void)
         int code = 0;
         if( PluginDrive_Finished(&code) )
         {
-            main_quest.quest_exit_pending = 1;
-            main_quest.quest_exit_code = code;
+            host->quest.quest_exit_pending = 1;
+            host->quest.quest_exit_code = code;
             ToriDraw_EipSampleStop("frames");
             ToriDraw_FrameAbDump("frames");
             return 0;
@@ -306,7 +311,7 @@ frame_loop_step(void)
      * Start, not Stop, carries the warmup: stopping is driven by the exits
      * above, which is where the run actually ends.
      */
-    if( main_harness.frame_count == eip_sample_warmup_frames() )
+    if( host->harness.frame_count == eip_sample_warmup_frames() )
         ToriDraw_EipSampleStart();
 
     /* Unconditional, unlike frame_count above, which only moves when the
@@ -332,7 +337,7 @@ frame_loop_step(void)
     frame_start_us = PlatformWindow_TicksUs();
 #if defined(TORIRS_HAVE_GL3) || defined(TORIRS_HAVE_WEBGL2) || defined(TORIRS_HAVE_GLES3) || \
     defined(TORIRS_HAVE_WEBGL1) || defined(TORIRS_HAVE_GLES2) || defined(TORIRS_HAVE_D3D9)
-    main_pacing.s_timing_frame_start_us = frame_start_us;
+    host->pacing.s_timing_frame_start_us = frame_start_us;
 #endif
 #if defined(TORIRS_FRAME_TIMES)
     ToriRS_FrameTimes_Begin(frame_start_us);
@@ -340,9 +345,9 @@ frame_loop_step(void)
     /* Carry the wall gap since the previous frame start, then open the frame:
      * FRAME_BEGIN moves the carry into this frame's bucket. Work and pace each
      * miss part of the loop, so only this is the period the player sees. */
-    if( main_pacing.prev_frame_start_us != 0 && frame_start_us > main_pacing.prev_frame_start_us )
+    if( host->pacing.prev_frame_start_us != 0 && frame_start_us > host->pacing.prev_frame_start_us )
     {
-        uint64_t period_us = frame_start_us - main_pacing.prev_frame_start_us;
+        uint64_t period_us = frame_start_us - host->pacing.prev_frame_start_us;
         TORIRS_PERF_CARRY(TORIRS_PERF_STAGE_PERIOD, period_us * 1000u);
 #if defined(TORIRS_PLATFORM_WEB)
         /* raf_baseline_us tracks the shortest raf-paced period seen as a
@@ -354,13 +359,13 @@ frame_loop_step(void)
          * keeps a scheduling fluke on a raf frame from becoming a baseline
          * every honest frame would then appear to miss. A period is judged
          * by the mode that scheduled this callback (installed at the end of
-         * the previous frame, web_pace_next_frame); the flip logs its own
+         * the previous frame, MainPacing_WebPaceNextFrame); the flip logs its own
          * marker. */
-        if( g_torirs_perf_enabled && main_pacing.paced_mode == EM_TIMING_RAF )
+        if( g_torirs_perf_enabled && host->pacing.paced_mode == EM_TIMING_RAF )
         {
-            if( period_us >= 4000 && (main_pacing.raf_baseline_us == 0 || period_us < main_pacing.raf_baseline_us) )
-                main_pacing.raf_baseline_us = period_us;
-            else if( main_pacing.raf_baseline_us != 0 && period_us > main_pacing.raf_baseline_us + main_pacing.raf_baseline_us / 2 )
+            if( period_us >= 4000 && (host->pacing.raf_baseline_us == 0 || period_us < host->pacing.raf_baseline_us) )
+                host->pacing.raf_baseline_us = period_us;
+            else if( host->pacing.raf_baseline_us != 0 && period_us > host->pacing.raf_baseline_us + host->pacing.raf_baseline_us / 2 )
             {
                 char label[96];
                 snprintf(
@@ -368,19 +373,19 @@ frame_loop_step(void)
                     sizeof label,
                     "torirs-raf-miss period=%.1fms baseline=%.1fms frame=%ld",
                     (double)period_us / 1000.0,
-                    (double)main_pacing.raf_baseline_us / 1000.0,
-                    main_harness.frame_count);
+                    (double)host->pacing.raf_baseline_us / 1000.0,
+                    host->harness.frame_count);
                 web_mark_frame_event(label);
             }
         }
-        if( main_pacing.paced_mode == EM_TIMING_RAF && main_pacing.prev_paced_mode == EM_TIMING_RAF )
-            ToriRS_DisplayPeriod_Note(&main_pacing.display_period, period_us);
+        if( host->pacing.paced_mode == EM_TIMING_RAF && host->pacing.prev_paced_mode == EM_TIMING_RAF )
+            ToriRS_DisplayPeriod_Note(&host->pacing.display_period, period_us);
 #endif
     }
 #if defined(TORIRS_PLATFORM_WEB)
-    main_pacing.prev_paced_mode = main_pacing.paced_mode;
+    host->pacing.prev_paced_mode = host->pacing.paced_mode;
 #endif
-    main_pacing.prev_frame_start_us = frame_start_us;
+    host->pacing.prev_frame_start_us = frame_start_us;
     TORIRS_PERF_FRAME_BEGIN();
 
     /* TORIRS_BMP_SERIES=dir,start,step,count: write a numbered App_Render frame
@@ -405,15 +410,15 @@ frame_loop_step(void)
                     &series_step,
                     &series_count);
         }
-        if( App_FrameSettled(&app) && series_start >= 0 && series_written < series_count &&
-            main_harness.frame_count >= series_start &&
-            (main_harness.frame_count - series_start) % (series_step > 0 ? series_step : 1) == 0 )
+        if( App_FrameSettled(&host->app) && series_start >= 0 && series_written < series_count &&
+            host->harness.frame_count >= series_start &&
+            (host->harness.frame_count - series_start) % (series_step > 0 ? series_step : 1) == 0 )
         {
             int* pixels = ToriMem_Calloc(ToriMem_Process(), (size_t)UITREE_LAYOUT_ROOT_W * UITREE_LAYOUT_ROOT_H, sizeof(int));
             assert(pixels);
             char path[600];
             if( torirs_env_anim_debug() )
-                TORIRS_LOG("bmp_series: frame_count=%ld\n", main_harness.frame_count);
+                TORIRS_LOG("bmp_series: frame_count=%ld\n", host->harness.frame_count);
             extern int g_torirs_painter_force;
             /* TORIRS_PAINTER_ALT=1: write frame_N.bmp painted by world3d AND
              * frame_N_bucket.bmp painted by the bucket painter, from the SAME
@@ -422,16 +427,16 @@ frame_loop_step(void)
              * default painter. */
             int alt = getenv("TORIRS_PAINTER_ALT") != NULL;
             g_torirs_painter_force = alt ? 1 : 0;
-            App_Render(&app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-            snprintf(path, sizeof(path), "%s/frame_%05ld.bmp", series_dir, main_harness.frame_count);
+            App_Render(&host->app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+            snprintf(path, sizeof(path), "%s/frame_%05ld.bmp", series_dir, host->harness.frame_count);
             bmp_write_file(path, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
             if( alt )
             {
                 char path_b[600];
                 g_torirs_painter_force = 2;
-                App_Render(&app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+                App_Render(&host->app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
                 snprintf(
-                    path_b, sizeof(path_b), "%s/frame_%05ld_bucket.bmp", series_dir, main_harness.frame_count);
+                    path_b, sizeof(path_b), "%s/frame_%05ld_bucket.bmp", series_dir, host->harness.frame_count);
                 bmp_write_file(path_b, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
             }
             g_torirs_painter_force = 0;
@@ -440,74 +445,74 @@ frame_loop_step(void)
         }
     }
 
-    if( main_harness.boot_stats && !main_harness.boot_reported && RS_ClientPhase_Ready(&app.phase) )
+    if( host->harness.boot_stats && !host->harness.boot_reported && RS_ClientPhase_Ready(&host->app.phase) )
     {
-        main_harness.boot_reported = 1;
+        host->harness.boot_reported = 1;
         TORIRS_ERR(
             "boot: %llums  frames=%d steps=%ld capped=%d\n",
-            (unsigned long long)(PlatformWindow_Ticks64() - main_harness.boot_start_ms),
-            BootPumpStats_BootFrames(&app.pump_stats),
-            BootPumpStats_BootSteps(&app.pump_stats),
-            BootPumpStats_BootFramesCapped(&app.pump_stats));
-        ToriRS_BootTelemetry_Report(stderr, &app.frame_runner, &app.packet_runner);
+            (unsigned long long)(PlatformWindow_Ticks64() - host->harness.boot_start_ms),
+            BootPumpStats_BootFrames(&host->app.pump_stats),
+            BootPumpStats_BootSteps(&host->app.pump_stats),
+            BootPumpStats_BootFramesCapped(&host->app.pump_stats));
+        ToriRS_BootTelemetry_Report(stderr, &host->app.frame_runner, &host->app.packet_runner);
     }
     /* The whole startup, once the world is in: the title's report above ends
      * before login, and the marks after it (login, world load) are what a
      * networked boot is mostly made of. */
-    if( main_harness.boot_stats && !main_harness.world_reported && RS_ClientPhase_Ready(&app.phase) && WorldLoadState_Active(&app.world_load) )
+    if( host->harness.boot_stats && !host->harness.world_reported && RS_ClientPhase_Ready(&host->app.phase) && WorldLoadState_Active(&host->app.world_load) )
     {
-        main_harness.world_reported = 1;
+        host->harness.world_reported = 1;
         TORIRS_ERR("boot: world ready\n");
-        ToriRS_BootTelemetry_Report(stderr, &app.frame_runner, &app.packet_runner);
+        ToriRS_BootTelemetry_Report(stderr, &host->app.frame_runner, &host->app.packet_runner);
     }
-    if( main_harness.boot_stats && main_harness.frame_count == main_harness.max_frames - 1 )
+    if( host->harness.boot_stats && host->harness.frame_count == host->harness.max_frames - 1 )
         TORIRS_ERR(
             "post-boot: busy_frames=%d busy_steps=%ld (frames that used the "
             "whole budget with work still queued)\n",
-            BootPumpStats_BusyFrames(&app.pump_stats),
-            BootPumpStats_BusySteps(&app.pump_stats));
+            BootPumpStats_BusyFrames(&host->app.pump_stats),
+            BootPumpStats_BusySteps(&host->app.pump_stats));
 
-    if( main_harness.sim_openmain > 0 && !main_harness.sim_openmain_done && RS_ClientPhase_Ready(&app.phase) )
+    if( host->harness.sim_openmain > 0 && !host->harness.sim_openmain_done && RS_ClientPhase_Ready(&host->app.phase) )
     {
-        TORIRS_LOG("sim_openmain: opening main modal iface=%d\n", main_harness.sim_openmain);
-        RS_UISlots_OpenMain(&app, main_harness.sim_openmain);
-        main_harness.sim_openmain_done = 1;
+        TORIRS_LOG("sim_openmain: opening main modal iface=%d\n", host->harness.sim_openmain);
+        RS_UISlots_OpenMain(&host->app, host->harness.sim_openmain);
+        host->harness.sim_openmain_done = 1;
     }
 
-    if( main_harness.sim_openside > 0 && !main_harness.sim_openside_done && RS_ClientPhase_Ready(&app.phase) )
+    if( host->harness.sim_openside > 0 && !host->harness.sim_openside_done && RS_ClientPhase_Ready(&host->app.phase) )
     {
-        TORIRS_LOG("sim_openside: opening side panel iface=%d\n", main_harness.sim_openside);
-        RS_UISlots_OpenSide(&app, main_harness.sim_openside);
-        main_harness.sim_openside_done = 1;
+        TORIRS_LOG("sim_openside: opening side panel iface=%d\n", host->harness.sim_openside);
+        RS_UISlots_OpenSide(&host->app, host->harness.sim_openside);
+        host->harness.sim_openside_done = 1;
     }
 
-    if( main_harness.sim_openchat > 0 && !main_harness.sim_openchat_done && RS_ClientPhase_Ready(&app.phase) )
+    if( host->harness.sim_openchat > 0 && !host->harness.sim_openchat_done && RS_ClientPhase_Ready(&host->app.phase) )
     {
-        TORIRS_LOG("sim_openchat: opening chat dialog iface=%d\n", main_harness.sim_openchat);
-        RS_UISlots_OpenChat(&app, main_harness.sim_openchat);
-        main_harness.sim_openchat_done = 1;
+        TORIRS_LOG("sim_openchat: opening chat dialog iface=%d\n", host->harness.sim_openchat);
+        RS_UISlots_OpenChat(&host->app, host->harness.sim_openchat);
+        host->harness.sim_openchat_done = 1;
     }
 
-    if( main_harness.sim_settab && !main_harness.sim_settab_done && RS_ClientPhase_Ready(&app.phase) )
+    if( host->harness.sim_settab && !host->harness.sim_settab_done && RS_ClientPhase_Ready(&host->app.phase) )
     {
         char* tab_sep = NULL;
-        int tabno = (int)strtol(main_harness.sim_settab, &tab_sep, 0);
+        int tabno = (int)strtol(host->harness.sim_settab, &tab_sep, 0);
         int tab_iface = tab_sep && *tab_sep == ':' ? (int)strtol(tab_sep + 1, NULL, 0) : -1;
         TORIRS_LOG("sim_settab: tab=%d iface=%d\n", tabno, tab_iface);
-        RS_UISlots_SetTab(&app, tabno, tab_iface);
-        RS_UISlots_SetSideTab(&app, tabno);
-        main_harness.sim_settab_done = 1;
+        RS_UISlots_SetTab(&host->app, tabno, tab_iface);
+        RS_UISlots_SetSideTab(&host->app, tabno);
+        host->harness.sim_settab_done = 1;
     }
 
-    if( main_harness.sim_setvarp && RS_ClientPhase_Ready(&app.phase) )
+    if( host->harness.sim_setvarp && RS_ClientPhase_Ready(&host->app.phase) )
     {
-        char const* cur = main_harness.sim_setvarp;
+        char const* cur = host->harness.sim_setvarp;
         while( *cur )
         {
             char* sep = NULL;
             long varp = strtol(cur, &sep, 0);
             long value = sep && *sep == ':' ? strtol(sep + 1, &sep, 0) : 0;
-            VarPManager_SetVarpOptimistic(&app.varps, (int)varp, (int)value);
+            VarPManager_SetVarpOptimistic(&host->app.varps, (int)varp, (int)value);
             while( sep && *sep && *sep != ',' )
                 sep++;
             cur = sep && *sep == ',' ? sep + 1 : "";
@@ -518,60 +523,60 @@ frame_loop_step(void)
      * chat dialogs ship both a narrow and a wide decoration layer and
      * the server picks one, so without this there is no way to see the
      * unhidden variant without a live session. */
-    if( main_harness.sim_sethide && !main_harness.sim_sethide_done && RS_ClientPhase_Ready(&app.phase) && app.tree &&
-        (main_harness.sim_openchat <= 0 || main_harness.sim_openchat_done) && (!main_harness.sim_settab || main_harness.sim_settab_done) )
+    if( host->harness.sim_sethide && !host->harness.sim_sethide_done && RS_ClientPhase_Ready(&host->app.phase) && host->app.tree &&
+        (host->harness.sim_openchat <= 0 || host->harness.sim_openchat_done) && (!host->harness.sim_settab || host->harness.sim_settab_done) )
     {
-        char const* cur = main_harness.sim_sethide;
+        char const* cur = host->harness.sim_sethide;
         while( *cur )
         {
             char* sep = NULL;
             long com = strtol(cur, &sep, 0);
             int hide = sep && *sep == ':' ? (int)strtol(sep + 1, &sep, 0) : 1;
             TORIRS_LOG("sim_sethide: com=%ld hide=%d\n", com, hide);
-            App_IfHideSet(&app, (int)com, hide);
+            App_IfHideSet(&host->app, (int)com, hide);
             while( sep && *sep && *sep != ',' )
                 sep++;
             cur = sep && *sep == ',' ? sep + 1 : "";
         }
-        App_RefreshAfterTreeMutation(&app);
-        main_harness.sim_sethide_done = 1;
+        App_RefreshAfterTreeMutation(&host->app);
+        host->harness.sim_sethide_done = 1;
     }
 
-    if( (main_harness.sim_song_id >= 0 || main_harness.sim_jingle_id >= 0) && RS_ClientPhase_Ready(&app.phase) &&
-        !main_harness.sim_music_done )
+    if( (host->harness.sim_song_id >= 0 || host->harness.sim_jingle_id >= 0) && RS_ClientPhase_Ready(&host->app.phase) &&
+        !host->harness.sim_music_done )
     {
-        if( main_harness.sim_song_id >= 0 )
+        if( host->harness.sim_song_id >= 0 )
         {
-            TORIRS_LOG("sim_music: playing track %d\n", main_harness.sim_song_id);
-            App_PlaySong(&app, main_harness.sim_song_id, true, 0, 0);
+            TORIRS_LOG("sim_music: playing track %d\n", host->harness.sim_song_id);
+            App_PlaySong(&host->app, host->harness.sim_song_id, true, 0, 0);
         }
-        if( main_harness.sim_jingle_id >= 0 )
+        if( host->harness.sim_jingle_id >= 0 )
         {
-            TORIRS_LOG("sim_music: playing jingle %d\n", main_harness.sim_jingle_id);
-            App_PlayJingle(&app, main_harness.sim_jingle_id, 0);
+            TORIRS_LOG("sim_music: playing jingle %d\n", host->harness.sim_jingle_id);
+            App_PlayJingle(&host->app, host->harness.sim_jingle_id, 0);
         }
-        main_harness.sim_music_done = 1;
+        host->harness.sim_music_done = 1;
     }
 
     /* TORIRS_SIM_SOUND=id[,loops[,every_ticks]]: queue a sound effect
      * once the client is up, and again every `every_ticks` ticks. The
      * only way to hear the audio path without a server, so it is the
      * check that "the sound plays" means a speaker and not a counter. */
-    if( main_harness.sim_sound_id >= 0 && RS_ClientPhase_Ready(&app.phase) )
+    if( host->harness.sim_sound_id >= 0 && RS_ClientPhase_Ready(&host->app.phase) )
     {
-        if( main_harness.sim_sound_next == 0 || (main_harness.sim_sound_every > 0 && main_harness.frame_count >= main_harness.sim_sound_next) )
+        if( host->harness.sim_sound_next == 0 || (host->harness.sim_sound_every > 0 && host->harness.frame_count >= host->harness.sim_sound_next) )
         {
-            TORIRS_LOG("sim_sound: queueing effect %d loops=%d\n", main_harness.sim_sound_id, main_harness.sim_sound_loops);
-            App_PlaySound(&app, main_harness.sim_sound_id, main_harness.sim_sound_loops, 0);
-            main_harness.sim_sound_next = main_harness.sim_sound_every > 0 ? main_harness.frame_count + main_harness.sim_sound_every : -1;
+            TORIRS_LOG("sim_sound: queueing effect %d loops=%d\n", host->harness.sim_sound_id, host->harness.sim_sound_loops);
+            App_PlaySound(&host->app, host->harness.sim_sound_id, host->harness.sim_sound_loops, 0);
+            host->harness.sim_sound_next = host->harness.sim_sound_every > 0 ? host->harness.frame_count + host->harness.sim_sound_every : -1;
         }
     }
 
-    if( replay )
+    if( host->cmd_replay )
     {
-        if( !CmdReplay_PumpFrame(replay, &bus, &replay_now) )
+        if( !CmdReplay_PumpFrame(host->cmd_replay, &host->bus, &host->cmd_replay_now) )
             return 0; /* recording exhausted */
-        now = replay_now;
+        now = host->cmd_replay_now;
         /* A recording carries its own clock and is not paced at all (the wait
          * below is skipped for `replay`). Feeding those timestamps to a rate
          * estimator would have it measure the recording rather than the
@@ -582,7 +587,7 @@ frame_loop_step(void)
     {
         TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_INPUT_PREP)
         {
-            now = ContentTest_Begin(&app, sock, &bus, PlatformWindow_Ticks64());
+            now = ContentTest_Begin(&host->app, host->sock, &host->bus, PlatformWindow_Ticks64());
             /* A WATCHED client (TORIRS_DRIVE_ON_DEMAND=1, raid seam23): the
              * driver gets the two handles ContentTest_Begin hands a test run's
              * driver, and its frame boundary, here -- outside every plugin
@@ -591,13 +596,13 @@ frame_loop_step(void)
             {
                 if( !ContentTest_Enabled() )
                     PluginDrive_OnDemandHandOver(
-                        NetTransport_TestClock(sock, on_demand_world_clock()), &bus);
+                        NetTransport_TestClock(host->sock, on_demand_world_clock()), &host->bus);
                 PluginDrive_FrameBoundary();
             }
             /* Once per iteration, before any frame work: this is the sample
              * point the GameShell pacer's ten-iteration ring is built on. */
-            logic_now = ContentTest_Enabled() ? now : ToriRS_Pacer_BeginFrame(&main_pacing.frame_pacer, now);
-            CmdBus_PushFrame(&bus, now);
+            logic_now = ContentTest_Enabled() ? now : ToriRS_Pacer_BeginFrame(&host->pacing.frame_pacer, now);
+            CmdBus_PushFrame(&host->bus, now);
             TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PLATFORM_POLL)
             {
                 /*
@@ -614,45 +619,45 @@ frame_loop_step(void)
                  */
                 /* With the map editor open a one-finger drag is the armed
                  * tool's, never the camera's (App_EditorOwnsTouch). */
-                int const touch_world = app.world_views.emit_valid && !App_EditorOwnsTouch(&app);
+                int const touch_world = host->app.world_views.emit_valid && !App_EditorOwnsTouch(&host->app);
                 PlatformWindow_SetTouchViewport(
-                    platform,
-                    touch_world ? app.world_views.emit_desc.x : 0,
-                    touch_world ? app.world_views.emit_desc.y : 0,
-                    touch_world ? app.world_views.emit_desc.w : 0,
-                    touch_world ? app.world_views.emit_desc.h : 0);
+                    host->platform,
+                    touch_world ? host->app.world_views.emit_desc.x : 0,
+                    touch_world ? host->app.world_views.emit_desc.y : 0,
+                    touch_world ? host->app.world_views.emit_desc.w : 0,
+                    touch_world ? host->app.world_views.emit_desc.h : 0);
                 /* And two fingers are the editor's gesture frames (the World
                  * camera, a GRAPH, a list), not the game's wheel notches and
                  * arrow keys, which would pan and turn the World at once --
                  * while the free camera is the World's. The follow camera
                  * online keeps the notches and keys that turn it. */
-                PlatformWindow_SetTouchGestureFrames(platform, App_EditorOwnsGestureFrames(&app));
+                PlatformWindow_SetTouchGestureFrames(host->platform, App_EditorOwnsGestureFrames(&host->app));
                 /* The map editor's grab pan (Space, or Option+Cmd under the
                  * Unity scheme) shows the move cursor while armed or dragging. */
-                PlatformWindow_SetCursor(platform, App_WantsPanCursor(&app) ? PLATFORM_CURSOR_PAN : PLATFORM_CURSOR_ARROW);
-                PlatformWindow_PollCommands(platform, &bus);
+                PlatformWindow_SetCursor(host->platform, App_WantsPanCursor(&host->app) ? PLATFORM_CURSOR_PAN : PLATFORM_CURSOR_ARROW);
+                PlatformWindow_PollCommands(host->platform, &host->bus);
                 /* The editor's layout file remembers the window's box: told
                  * every frame (a cached pair of SDL reads), written only when
                  * it settles (app_map_editor_layout_tick). */
-                if( App_MapEditorKeepsWindowBox(&app) )
+                if( App_MapEditorKeepsWindowBox(&host->app) )
                 {
                     int wx;
                     int wy;
                     int ww;
                     int wh;
-                    if( PlatformWindow_WindowBox(platform, &wx, &wy, &ww, &wh) )
-                        App_MapEditorSetWindowBox(&app, wx, wy, ww, wh);
+                    if( PlatformWindow_WindowBox(host->platform, &wx, &wy, &ww, &wh) )
+                        App_MapEditorSetWindowBox(&host->app, wx, wy, ww, wh);
                 }
-                if( sock )
+                if( host->sock )
                 {
                     /* The unlocked clock: the server's time is the cycles
                      * the client has run, so it is handed over before the
                      * poll that may tick it. */
-                    if( rsprox_replay.path )
-                        main_rsprox_replay_frame();
+                    if( host->rsprox_replay.path )
+                        MainReplay_Frame(host);
                     else if( App_SpeedUnlocked() )
-                        NetTransport_CycleClock(sock, App_LogicCyclesRun());
-                    NetTransport_Poll(sock, app.net, &bus);
+                        NetTransport_CycleClock(host->sock, App_LogicCyclesRun());
+                    NetTransport_Poll(host->sock, host->app.net, &host->bus);
                 }
             }
 
@@ -675,14 +680,14 @@ frame_loop_step(void)
                         TORIRS_REPORT("sim_plugin_config: invalid input\n");
                         cursor = NULL;
                     }
-                    else if( main_harness.frame_count >= at && app.plugins )
+                    else if( host->harness.frame_count >= at && host->app.plugins )
                     {
-                        int index = PluginHost_IndexOf(app.plugins, id);
+                        int index = PluginHost_IndexOf(host->app.plugins, id);
                         int applied =
-                            index >= 0 && PluginHost_ConfigSet(app.plugins, index, key, value);
+                            index >= 0 && PluginHost_ConfigSet(host->app.plugins, index, key, value);
                         TORIRS_REPORT(
                             "sim_plugin_config: frame=%ld id=%s key=%s applied=%d\n",
-                            main_harness.frame_count,
+                            host->harness.frame_count,
                             id,
                             key,
                             applied);
@@ -712,14 +717,14 @@ frame_loop_step(void)
                         TORIRS_REPORT("sim_plugin_toggle: invalid input\n");
                         cursor = NULL;
                     }
-                    else if( main_harness.frame_count >= at && app.plugins )
+                    else if( host->harness.frame_count >= at && host->app.plugins )
                     {
-                        int index = PluginHost_IndexOf(app.plugins, id);
+                        int index = PluginHost_IndexOf(host->app.plugins, id);
                         if( index >= 0 )
-                            PluginHost_SetEnabled(app.plugins, index, enabled != 0);
+                            PluginHost_SetEnabled(host->app.plugins, index, enabled != 0);
                         TORIRS_REPORT(
                             "sim_plugin_toggle: frame=%ld id=%s enabled=%d applied=%d\n",
-                            main_harness.frame_count,
+                            host->harness.frame_count,
                             id,
                             enabled,
                             index >= 0);
@@ -772,15 +777,15 @@ frame_loop_step(void)
                         }
                     }
                 }
-                if( drag_frame >= 0 && main_harness.frame_count >= drag_frame )
+                if( drag_frame >= 0 && host->harness.frame_count >= drag_frame )
                 {
-                    long step = main_harness.frame_count - drag_frame;
+                    long step = host->harness.frame_count - drag_frame;
                     long const steps = drag_steps;
                     if( step == 0 )
-                        CmdBus_PushMouseMove(&bus, (int)drag_x0, (int)drag_y0);
+                        CmdBus_PushMouseMove(&host->bus, (int)drag_x0, (int)drag_y0);
                     else if( step == 2 )
                         CmdBus_PushMouseButton(
-                            &bus,
+                            &host->bus,
                             TORIRS_CMD_INPUT_MOUSE_DOWN,
                             (uint8_t)drag_button,
                             (int)drag_x0,
@@ -790,12 +795,12 @@ frame_loop_step(void)
                         long i = step - 2;
                         int x = (int)(drag_x0 + (drag_x1 - drag_x0) * i / steps);
                         int y = (int)(drag_y0 + (drag_y1 - drag_y0) * i / steps);
-                        CmdBus_PushMouseMove(&bus, x, y);
+                        CmdBus_PushMouseMove(&host->bus, x, y);
                     }
                     else if( step == 3 + steps )
                     {
                         CmdBus_PushMouseButton(
-                            &bus,
+                            &host->bus,
                             TORIRS_CMD_INPUT_MOUSE_UP,
                             (uint8_t)drag_button,
                             (int)drag_x1,
@@ -820,7 +825,7 @@ frame_loop_step(void)
                             drag_y0 = drag_y1;
                             drag_x1 = swap_x;
                             drag_y1 = swap_y;
-                            drag_frame = main_harness.frame_count + 2;
+                            drag_frame = host->harness.frame_count + 2;
                         }
                         else
                             drag_frame = -1;
@@ -860,14 +865,14 @@ frame_loop_step(void)
                         }
                     }
                 }
-                if( wheel_frame >= 0 && main_harness.frame_count >= wheel_frame )
+                if( wheel_frame >= 0 && host->harness.frame_count >= wheel_frame )
                 {
-                    long step = main_harness.frame_count - wheel_frame;
+                    long step = host->harness.frame_count - wheel_frame;
                     if( step == 0 )
-                        CmdBus_PushMouseMove(&bus, (int)wheel_x, (int)wheel_y);
+                        CmdBus_PushMouseMove(&host->bus, (int)wheel_x, (int)wheel_y);
                     else if( step <= 2 + wheel_repeats && step > 2 )
                     {
-                        CmdBus_PushMouseWheel(&bus, (int16_t)wheel_notches);
+                        CmdBus_PushMouseWheel(&host->bus, (int16_t)wheel_notches);
                         if( step == 2 + wheel_repeats )
                         {
                             TORIRS_LOG(
@@ -920,17 +925,17 @@ frame_loop_step(void)
                         pinch_y = y;
                     }
                 }
-                if( pinch_frame >= 0 && main_harness.frame_count >= pinch_frame )
+                if( pinch_frame >= 0 && host->harness.frame_count >= pinch_frame )
                 {
-                    long const step = main_harness.frame_count - pinch_frame;
+                    long const step = host->harness.frame_count - pinch_frame;
                     if( step == 0 )
-                        CmdBus_PushMouseMove(&bus, (int16_t)pinch_x, (int16_t)pinch_y);
+                        CmdBus_PushMouseMove(&host->bus, (int16_t)pinch_x, (int16_t)pinch_y);
                     else if( step >= 3 )
                     {
-                        CmdBus_PushPinch(&bus, pinch_scale, (int16_t)pinch_x, (int16_t)pinch_y, 0);
+                        CmdBus_PushPinch(&host->bus, pinch_scale, (int16_t)pinch_x, (int16_t)pinch_y, 0);
                         TORIRS_REPORT(
                             "sim_pinch: frame=%ld scale=%.3f at %ld,%ld\n",
-                            (long)main_harness.frame_count,
+                            (long)host->harness.frame_count,
                             pinch_scale,
                             pinch_x,
                             pinch_y);
@@ -960,7 +965,7 @@ frame_loop_step(void)
                     double dx = 0.0;
                     double dy = 0.0;
                     long trackpad = 0;
-                    if( f > main_harness.frame_count )
+                    if( f > host->harness.frame_count )
                         break;
                     if( end && *end == ',' )
                         dx = strtod(end + 1, &end);
@@ -969,12 +974,12 @@ frame_loop_step(void)
                     if( end && *end == ',' )
                         trackpad = strtol(end + 1, &end, 0);
                     scroll_cursor = (end && *end == ';') ? end + 1 : NULL;
-                    CmdBus_PushScroll(&bus, dx, dy, 48, trackpad != 0, 0);
+                    CmdBus_PushScroll(&host->bus, dx, dy, 48, trackpad != 0, 0);
                     if( (int)(dy / 48.0) != 0 )
-                        CmdBus_PushMouseWheel(&bus, (int16_t)(int)(dy / 48.0));
+                        CmdBus_PushMouseWheel(&host->bus, (int16_t)(int)(dy / 48.0));
                     TORIRS_REPORT(
                         "sim_scroll: frame=%ld d=%.1f,%.1f trackpad=%ld\n",
-                        (long)main_harness.frame_count,
+                        (long)host->harness.frame_count,
                         dx,
                         dy,
                         trackpad);
@@ -1015,22 +1020,22 @@ frame_loop_step(void)
                         hook_frame = -1;
                     }
                 }
-                if( hook_frame >= 0 && main_harness.frame_count >= hook_frame && app.tree )
+                if( hook_frame >= 0 && host->harness.frame_count >= hook_frame && host->app.tree )
                 {
-                    int32_t idx = UITree_FindByComponentId(app.tree, (int)hook_com);
+                    int32_t idx = UITree_FindByComponentId(host->app.tree, (int)hook_com);
 
                     if( idx >= 0 )
                     {
                         struct UITreeRuntimeScriptHook hook =
-                            UITree_Hooks(&app.tree->components[idx])->on_op;
+                            UITree_Hooks(&host->app.tree->components[idx])->on_op;
                         if( hook.script_id <= 0 )
-                            hook = UITree_Hooks(&app.tree->components[idx])->on_click;
+                            hook = UITree_Hooks(&host->app.tree->components[idx])->on_click;
                         TORIRS_LOG("sim_hook: com=0x%lx script=%d\n", hook_com, hook.script_id);
                         /* A real op click latches which op it was; an onop script
                          * that switches on event_opindex (every list row does) is
                          * a no-op without it. 1 = the primary left-click op. */
-                        app.host.event_op_index = 1;
-                        RS_CS2_DispatchHook(&app.host, (int)hook_com, &hook);
+                        host->app.host.event_op_index = 1;
+                        RS_CS2_DispatchHook(&host->app.host, (int)hook_com, &hook);
                     }
                     else
                         TORIRS_ERR("sim_hook: component 0x%lx not found\n", hook_com);
@@ -1069,7 +1074,7 @@ frame_loop_step(void)
                             sim_oploc_frame = -1;
                     }
                 }
-                if( sim_oploc_frame >= 0 && main_harness.frame_count >= sim_oploc_frame )
+                if( sim_oploc_frame >= 0 && host->harness.frame_count >= sim_oploc_frame )
                 {
                     /* TORIRS_REPORT and not TORIRS_LOG: @see the sim_varbit
                      * receipt below for why a drive lever's only receipt may
@@ -1081,7 +1086,7 @@ frame_loop_step(void)
                         sim_oploc_z,
                         sim_oploc_id);
                     App_SimulateLocOp(
-                        &app,
+                        &host->app,
                         (int)sim_oploc_op,
                         (int)sim_oploc_x,
                         (int)sim_oploc_z,
@@ -1116,9 +1121,9 @@ frame_loop_step(void)
                             sim_opnpc_frame = -1;
                     }
                 }
-                if( sim_opnpc_frame >= 0 && main_harness.frame_count >= sim_opnpc_frame )
+                if( sim_opnpc_frame >= 0 && host->harness.frame_count >= sim_opnpc_frame )
                 {
-                    int slot = App_SimulateNpcOp(&app, (int)sim_opnpc_op, (int)sim_opnpc_npc);
+                    int slot = App_SimulateNpcOp(&host->app, (int)sim_opnpc_op, (int)sim_opnpc_npc);
 
                     /* REPORT, not LOG: the harness reads this in the OPT build to
                      * tell "the op was sent" from "no such npc was in the scene". */
@@ -1141,7 +1146,7 @@ frame_loop_step(void)
                             char const* e = getenv("TORIRS_SIM_OPNPC_EVERY");
                             every = (e && *e) ? strtol(e, NULL, 0) : 0;
                         }
-                        sim_opnpc_frame = every > 0 ? main_harness.frame_count + every : -1;
+                        sim_opnpc_frame = every > 0 ? host->harness.frame_count + every : -1;
                     }
                 }
             }
@@ -1223,7 +1228,7 @@ frame_loop_step(void)
                             char path[512];
                             shot_done = 1;
                             if( App_RequestScreenshot(
-                                    &app,
+                                    &host->app,
                                     getenv("TORIRS_SCREENSHOT_DIR"),
                                     shot_name,
                                     path,
@@ -1250,27 +1255,27 @@ frame_loop_step(void)
                     {
                         char const* at = getenv("TORIRS_CS2_HARNESS_FRAME");
                         long harness_frame = at ? strtol(at, NULL, 0) : 400;
-                        if( main_harness.frame_count >= harness_frame )
+                        if( host->harness.frame_count >= harness_frame )
                         {
                             char const* out = getenv("TORIRS_CS2_HARNESS_OUT");
                             harness_done = 1;
                             CS2Harness_Run(
-                                &app.host,
-                                harness_drain,
-                                &app,
+                                &host->app.host,
+                                MainSim_HarnessDrain,
+                                &host->app,
                                 harness_cases,
                                 out && *out ? out : "/tmp/cs2_harness_c",
-                                harness_shot,
-                                &app);
+                                MainSim_HarnessShot,
+                                &host->app);
                         }
                     }
                 }
 
-                if( rs_frame >= 0 && main_harness.frame_count >= rs_frame )
+                if( rs_frame >= 0 && host->harness.frame_count >= rs_frame )
                 {
                     TORIRS_LOG("sim_runscript: script=%ld argc=%d\n", rs_script, rs_argc);
                     RS_CS2_RunScript(
-                        &app.host,
+                        &host->app.host,
                         (int)rs_script,
                         rs_argc > 0 ? rs_argv : NULL,
                         rs_argc,
@@ -1321,10 +1326,10 @@ frame_loop_step(void)
                         vb_frame = -1;
                     }
                 }
-                if( vb_frame >= 0 && main_harness.frame_count >= vb_frame )
+                if( vb_frame >= 0 && host->harness.frame_count >= vb_frame )
                 {
-                    VarPManager_SetVarbitOptimistic(&app.varps, (int)vb_id, (int)vb_value);
-                    RS_CS2Host_NotifyVarChanged(&app.host, -1);
+                    VarPManager_SetVarbitOptimistic(&host->app.varps, (int)vb_id, (int)vb_value);
+                    RS_CS2Host_NotifyVarChanged(&host->app.host, -1);
                     /*
                      * Mirror it to the server too, exactly as a panel click would.
                      *
@@ -1335,7 +1340,7 @@ frame_loop_step(void)
                      * those rows untestable, which is the state that made them look
                      * unimplementable in the first place.
                      */
-                    RS_CS2Host_QueueSettingsMirror(&app.host, (int)vb_id, (int)vb_value);
+                    RS_CS2Host_QueueSettingsMirror(&host->app.host, (int)vb_id, (int)vb_value);
                     /*
                      * TORIRS_REPORT, not TORIRS_LOG: this is the RECEIPT for a
                      * lever, not narration.
@@ -1358,8 +1363,8 @@ frame_loop_step(void)
                         "sim_varbit: %ld = %ld (base varp %d, reads back %d)\n",
                         vb_id,
                         vb_value,
-                        VarPManager_VarbitBaseVar(&app.varps, (int)vb_id),
-                        VarPManager_GetVarbit(&app.varps, (int)vb_id));
+                        VarPManager_VarbitBaseVar(&host->app.varps, (int)vb_id),
+                        VarPManager_GetVarbit(&host->app.varps, (int)vb_id));
                     vb_frame = -1;
                 }
             }
@@ -1387,22 +1392,22 @@ frame_loop_step(void)
                     if( !type_cursor )
                         type_frame = -1;
                 }
-                if( type_frame >= 0 && type_cursor && *type_cursor && main_harness.frame_count >= type_frame )
+                if( type_frame >= 0 && type_cursor && *type_cursor && host->harness.frame_count >= type_frame )
                 {
                     char kind = *type_cursor++;
                     char* end = NULL;
                     long val = strtol(type_cursor, &end, 0);
 
                     if( kind == 'c' )
-                        CmdBus_PushKeyEvent(&bus, -1, (int32_t)val, 0);
+                        CmdBus_PushKeyEvent(&host->bus, -1, (int32_t)val, 0);
                     else
-                        CmdBus_PushKeyEvent(&bus, (int32_t)val, 0, 0);
-                    TORIRS_REPORT("sim_type: %c%ld at frame %ld\n", kind, val, main_harness.frame_count);
+                        CmdBus_PushKeyEvent(&host->bus, (int32_t)val, 0, 0);
+                    TORIRS_REPORT("sim_type: %c%ld at frame %ld\n", kind, val, host->harness.frame_count);
 
                     if( end && *end == ',' )
                     {
                         type_cursor = end + 1;
-                        type_frame = main_harness.frame_count + 1;
+                        type_frame = host->harness.frame_count + 1;
                     }
                     else if( end && *end == ';' )
                     {
@@ -1437,10 +1442,10 @@ frame_loop_step(void)
                     char const* env = getenv("TORIRS_SIM_HOTKEY");
                     hk_init = 1;
                     if( env && *env )
-                        hk_entries = sim_hotkey_parse(env, &hk_count);
+                        hk_entries = MainSim_HotkeyParse(env, &hk_count);
                 }
                 if( hk_count > 0 )
-                    sim_hotkey_step(&bus, hk_entries, hk_count, &hk_mods_held, main_harness.frame_count);
+                    MainSim_HotkeyStep(&host->bus, hk_entries, hk_count, &hk_mods_held, host->harness.frame_count);
             }
 
             /* TORIRS_SIM_GESTURE="<frame>,<kind>,<x>,<y>,<a>[,<b>][;...]": the
@@ -1480,7 +1485,7 @@ frame_loop_step(void)
                     }
                 }
                 if( sg_count > 0 )
-                    ToriRS_SimGestureStep(sg_entries, sg_count, &sg_state, &bus, main_harness.frame_count);
+                    ToriRS_SimGestureStep(sg_entries, sg_count, &sg_state, &host->bus, host->harness.frame_count);
             }
 
             /* TORIRS_SIM_CMD="frame,text[;frame,text...]": send a `::` command at
@@ -1511,7 +1516,7 @@ frame_loop_step(void)
                         cmd_cursor = NULL;
                         break;
                     }
-                    if( main_harness.frame_count < at )
+                    if( host->harness.frame_count < at )
                         break; /* not yet; re-checked next frame */
 
                     body = end + 1;
@@ -1522,10 +1527,10 @@ frame_loop_step(void)
                             len = sizeof(text) - 1;
                         memcpy(text, body, len);
                         text[len] = '\0';
-                        App_SendCommand(&app, text);
+                        App_SendCommand(&host->app, text);
                         /* REPORT, not LOG: a harness that set TORIRS_SIM_CMD wants
                          * to see its commands go out, in the optimized build too. */
-                        TORIRS_REPORT("sim_cmd: frame %ld sent ::%s\n", (long)main_harness.frame_count, text);
+                        TORIRS_REPORT("sim_cmd: frame %ld sent ::%s\n", (long)host->harness.frame_count, text);
                     }
                     cmd_cursor = body[len] == ';' ? body + len + 1 : NULL;
                 }
@@ -1551,16 +1556,16 @@ frame_loop_step(void)
                                &safe_px[1], &safe_px[2], &safe_px[3]) != 5 )
                         safe_frame = -1;
                 }
-                if( safe_frame >= 0 && main_harness.frame_count >= safe_frame )
+                if( safe_frame >= 0 && host->harness.frame_count >= safe_frame )
                 {
                     struct ToriRS_CmdSafeArea area = {
                         (int32_t)safe_px[0], (int32_t)safe_px[1], (int32_t)safe_px[2],
-                        (int32_t)safe_px[3], app.client_scale.window_w, app.client_scale.window_h
+                        (int32_t)safe_px[3], host->app.client_scale.window_w, host->app.client_scale.window_h
                     };
                     TORIRS_REPORT(
                         "sim_safe_area: %ld,%ld,%ld,%ld of %dx%d\n", safe_px[0], safe_px[1],
                         safe_px[2], safe_px[3], (int)area.width, (int)area.height);
-                    CmdBus_PushSafeArea(&bus, &area);
+                    CmdBus_PushSafeArea(&host->bus, &area);
                     safe_frame = -1;
                 }
             }
@@ -1595,11 +1600,11 @@ frame_loop_step(void)
                             song_frame = -1;
                     }
                 }
-                if( song_id >= 0 && song_frame >= 0 && main_harness.frame_count >= song_frame &&
-                    RS_ClientPhase_Ready(&app.phase) )
+                if( song_id >= 0 && song_frame >= 0 && host->harness.frame_count >= song_frame &&
+                    RS_ClientPhase_Ready(&host->app.phase) )
                 {
                     TORIRS_REPORT("sim_song: play %ld\n", song_id);
-                    App_PlaySong(&app, (int)song_id, true, 0, 0);
+                    App_PlaySong(&host->app, (int)song_id, true, 0, 0);
                     song_id = -1;
                 }
             }
@@ -1631,7 +1636,7 @@ frame_loop_step(void)
                     if( keyhold_frame < 1 )
                         keyhold_frame = 1;
                 }
-                if( !keyhold_done && main_harness.frame_count >= keyhold_frame )
+                if( !keyhold_done && host->harness.frame_count >= keyhold_frame )
                 {
                     char const* spec = getenv("TORIRS_SIM_KEYHOLD");
                     keyhold_done = 1;
@@ -1641,7 +1646,7 @@ frame_loop_step(void)
                         long code = strtol(spec, &end, 0);
                         if( end == spec )
                             break;
-                        CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_DOWN, (uint8_t)code);
+                        CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_DOWN, (uint8_t)code);
                         TORIRS_REPORT("sim_keyhold: holding key %ld\n", code);
                         spec = (end && *end == ',') ? end + 1 : NULL;
                     }
@@ -1687,12 +1692,12 @@ frame_loop_step(void)
                     if( !yaw_env || !at )
                         yaw_done = 1;
                 }
-                if( !yaw_done && main_harness.frame_count >= yaw_frame )
+                if( !yaw_done && host->harness.frame_count >= yaw_frame )
                 {
                     yaw_done = 1;
-                    app.world_views.frame->orbit.yaw = ToriDraw_NormalizeAngle(
+                    host->app.world_views.frame->orbit.yaw = ToriDraw_NormalizeAngle(
                         (int)strtol(yaw_env, NULL, 0));
-                    app.world_views.frame->orbit.yaw_velocity = 0;
+                    host->app.world_views.frame->orbit.yaw_velocity = 0;
                     /*
                      * Yaw only, and the pitch is deliberately NOT a second
                      * knob beside it. Measured on this lane: the reset pitch
@@ -1709,8 +1714,8 @@ frame_loop_step(void)
                      */
                     TORIRS_REPORT(
                         "sim_camera_yaw: frame %ld parked at %d\n",
-                        (long)main_harness.frame_count,
-                        app.world_views.frame->orbit.yaw);
+                        (long)host->harness.frame_count,
+                        host->app.world_views.frame->orbit.yaw);
                 }
             }
 
@@ -1748,13 +1753,13 @@ frame_loop_step(void)
                         pend_frame = -1;
                     }
                 }
-                if( pend_frame >= 0 && main_harness.frame_count >= pend_frame )
+                if( pend_frame >= 0 && host->harness.frame_count >= pend_frame )
                 {
-                    long step = main_harness.frame_count - pend_frame;
+                    long step = host->harness.frame_count - pend_frame;
                     uint8_t btn = pend_right ? 3 : 1;
                     if( step == 0 )
                     {
-                        CmdBus_PushMouseMove(&bus, (int)pend_x, (int)pend_y);
+                        CmdBus_PushMouseMove(&host->bus, (int)pend_x, (int)pend_y);
                         TORIRS_REPORT(
                             "sim_click_at: frame=%ld move %ld,%ld right=%ld\n",
                             pend_frame,
@@ -1765,12 +1770,12 @@ frame_loop_step(void)
                     else if( step == 3 )
                     {
                         CmdBus_PushMouseButton(
-                            &bus, TORIRS_CMD_INPUT_MOUSE_DOWN, btn, (int)pend_x, (int)pend_y);
+                            &host->bus, TORIRS_CMD_INPUT_MOUSE_DOWN, btn, (int)pend_x, (int)pend_y);
                     }
                     else if( step >= 4 )
                     {
                         CmdBus_PushMouseButton(
-                            &bus, TORIRS_CMD_INPUT_MOUSE_UP, btn, (int)pend_x, (int)pend_y);
+                            &host->bus, TORIRS_CMD_INPUT_MOUSE_UP, btn, (int)pend_x, (int)pend_y);
                         TORIRS_REPORT("sim_click_at: released %ld,%ld\n", pend_x, pend_y);
                         pend_frame = -1;
                     }
@@ -1807,21 +1812,21 @@ frame_loop_step(void)
                             npc_frame = -1;
                     }
                 }
-                if( npc_frame >= 0 && main_harness.frame_count >= npc_frame )
+                if( npc_frame >= 0 && host->harness.frame_count >= npc_frame )
                 {
                     if( npc_step < 0 )
                     {
                         int found_type = -1;
                         int slot =
-                            App_NpcScreenPosition(&app, (int)npc_type, &npc_x, &npc_y, &found_type);
+                            App_NpcScreenPosition(&host->app, (int)npc_type, &npc_x, &npc_y, &found_type);
                         if( slot >= 0 )
                         {
                             npc_step = 0;
                             npc_followed_type = found_type;
-                            CmdBus_PushMouseMove(&bus, npc_x, npc_y);
+                            CmdBus_PushMouseMove(&host->bus, npc_x, npc_y);
                             TORIRS_REPORT(
                                 "sim_click_npc: frame=%ld type=%d slot=%d move %d,%d right=%ld\n",
-                                main_harness.frame_count,
+                                host->harness.frame_count,
                                 found_type,
                                 slot,
                                 npc_x,
@@ -1842,21 +1847,21 @@ frame_loop_step(void)
                             int follow_x;
                             int follow_y;
                             if( App_NpcScreenPosition(
-                                    &app, (int)npc_type, &follow_x, &follow_y, &follow_type) >= 0 &&
+                                    &host->app, (int)npc_type, &follow_x, &follow_y, &follow_type) >= 0 &&
                                 (npc_type >= 0 || follow_type == npc_followed_type) )
                             {
                                 npc_x = follow_x;
                                 npc_y = follow_y;
-                                CmdBus_PushMouseMove(&bus, npc_x, npc_y);
+                                CmdBus_PushMouseMove(&host->bus, npc_x, npc_y);
                             }
                         }
                         if( npc_step == 3 )
                             CmdBus_PushMouseButton(
-                                &bus, TORIRS_CMD_INPUT_MOUSE_DOWN, btn, npc_x, npc_y);
+                                &host->bus, TORIRS_CMD_INPUT_MOUSE_DOWN, btn, npc_x, npc_y);
                         else if( npc_step >= 4 )
                         {
                             CmdBus_PushMouseButton(
-                                &bus, TORIRS_CMD_INPUT_MOUSE_UP, btn, npc_x, npc_y);
+                                &host->bus, TORIRS_CMD_INPUT_MOUSE_UP, btn, npc_x, npc_y);
                             TORIRS_REPORT("sim_click_npc: released %d,%d\n", npc_x, npc_y);
                             npc_frame = -1;
                         }
@@ -1890,19 +1895,19 @@ frame_loop_step(void)
                             row_frame = -1;
                     }
                 }
-                if( row_frame >= 0 && main_harness.frame_count >= row_frame )
+                if( row_frame >= 0 && host->harness.frame_count >= row_frame )
                 {
                     if( row_step < 0 )
                     {
                         char text[128];
                         if( App_MinimenuRowCenter(
-                                &app, row_prefix, &row_x, &row_y, text, sizeof(text)) )
+                                &host->app, row_prefix, &row_x, &row_y, text, sizeof(text)) )
                         {
                             row_step = 0;
-                            CmdBus_PushMouseMove(&bus, row_x, row_y);
+                            CmdBus_PushMouseMove(&host->bus, row_x, row_y);
                             TORIRS_REPORT(
                                 "sim_menu_row: frame=%ld row '%s' move %d,%d\n",
-                                main_harness.frame_count,
+                                host->harness.frame_count,
                                 text,
                                 row_x,
                                 row_y);
@@ -1913,11 +1918,11 @@ frame_loop_step(void)
                         row_step++;
                         if( row_step == 3 )
                             CmdBus_PushMouseButton(
-                                &bus, TORIRS_CMD_INPUT_MOUSE_DOWN, 1, row_x, row_y);
+                                &host->bus, TORIRS_CMD_INPUT_MOUSE_DOWN, 1, row_x, row_y);
                         else if( row_step >= 4 )
                         {
                             CmdBus_PushMouseButton(
-                                &bus, TORIRS_CMD_INPUT_MOUSE_UP, 1, row_x, row_y);
+                                &host->bus, TORIRS_CMD_INPUT_MOUSE_UP, 1, row_x, row_y);
                             TORIRS_REPORT("sim_menu_row: released %d,%d\n", row_x, row_y);
                             row_frame = -1;
                         }
@@ -1956,9 +1961,9 @@ frame_loop_step(void)
                         move_frame = -1;
                     }
                 }
-                if( move_frame >= 0 && main_harness.frame_count >= move_frame )
+                if( move_frame >= 0 && host->harness.frame_count >= move_frame )
                 {
-                    CmdBus_PushMouseMove(&bus, (int)move_x, (int)move_y);
+                    CmdBus_PushMouseMove(&host->bus, (int)move_x, (int)move_y);
                     TORIRS_REPORT(
                         "sim_move_at: frame=%ld move %ld,%ld\n", move_frame, move_x, move_y);
                     move_frame = -1;
@@ -1998,10 +2003,10 @@ frame_loop_step(void)
                     if( rz_w <= 0 || rz_h <= 0 )
                         rz_frame = -1;
                 }
-                if( rz_frame >= 0 && main_harness.frame_count >= rz_frame )
+                if( rz_frame >= 0 && host->harness.frame_count >= rz_frame )
                 {
                     TORIRS_LOG("sim_resize: frame=%ld %ldx%ld\n", rz_frame, rz_w, rz_h);
-                    CmdBus_PushWindowResize(&bus, (int32_t)rz_w, (int32_t)rz_h);
+                    CmdBus_PushWindowResize(&host->bus, (int32_t)rz_w, (int32_t)rz_h);
                     rz_frame = -1;
                 }
             }
@@ -2042,10 +2047,10 @@ frame_loop_step(void)
                     if( wz_w <= 0 || wz_h <= 0 )
                         wz_frame = -1;
                 }
-                if( wz_frame >= 0 && main_harness.frame_count >= wz_frame )
+                if( wz_frame >= 0 && host->harness.frame_count >= wz_frame )
                 {
                     TORIRS_LOG("sim_window: frame=%ld %ldx%ld\n", wz_frame, wz_w, wz_h);
-                    PlatformWindow_SetWindowSize(platform, (int)wz_w, (int)wz_h);
+                    PlatformWindow_SetWindowSize(host->platform, (int)wz_w, (int)wz_h);
                     wz_frame = -1;
                 }
             }
@@ -2053,12 +2058,12 @@ frame_loop_step(void)
     }
 
 #if !defined(TORIRS_PLATFORM_WEB)
-    if( executor_cfg.js5_enabled &&
-        PlatformXIO_Js5Pump(app.frame_runner.px, PlatformWindow_Ticks64()) < 0 )
+    if( host->executor_cfg.js5_enabled &&
+        PlatformXIO_Js5Pump(host->app.frame_runner.px, PlatformWindow_Ticks64()) < 0 )
     {
         TORIRS_ERR(
             "torirs: JS5 cache producer stopped (error=%d)\n",
-            (int)PlatformXIO_Js5LastError(app.frame_runner.px));
+            (int)PlatformXIO_Js5LastError(host->app.frame_runner.px));
         return 0;
     }
 #endif
@@ -2067,19 +2072,19 @@ frame_loop_step(void)
      * verbs inject pushed on the bus BEFORE this iteration's drain, where the
      * window's own events and the TORIRS_SIM_* levers are, so a click lands
      * in this frame's edges. */
-    if( agent_server )
-        AgentServer_Frame(agent_server, &app, &bus, platform);
+    if( host->agent_server )
+        AgentServer_Frame(host->agent_server, &host->app, &host->bus, host->platform);
 
-    main_view_split_sim();
+    MainCanvas_ViewSplitSim(host);
     TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_COMMAND_DRAIN)
     {
-        if( input_frame_pending )
-            LibToriRS_Input_Continue(input, now);
+        if( host->input_frame_pending )
+            LibToriRS_Input_Continue(host->input, now);
         else
-            LibToriRS_Input_Begin(input, now);
-        App_DrainCommands(&app, &bus, input);
-        LibToriRS_Input_End(input);
-        main_hotkey_debug_edges(input, main_harness.frame_count);
+            LibToriRS_Input_Begin(host->input, now);
+        App_DrainCommands(&host->app, &host->bus, host->input);
+        LibToriRS_Input_End(host->input);
+        MainTrace_HotkeyDebugEdges(host->input, host->harness.frame_count);
     }
 
     /* Reconcile the presentation surfaces with the canvas the drain just
@@ -2104,7 +2109,7 @@ frame_loop_step(void)
          * the same reason the block below is: a window dragged onto a display
          * of a different density raises no event that says so.
          */
-        ToriRSInkwell_SetDensity(PlatformWindow_PixelDensity(platform));
+        ToriRSInkwell_SetDensity(PlatformWindow_PixelDensity(host->platform));
 
         /*
          * On this platform the pointer IS a finger, so the finger may turn the
@@ -2116,9 +2121,9 @@ frame_loop_step(void)
          * platform. @see platform/device_caps.h.
          */
 #if defined(TORIRS_PLATFORM_ANDROID)
-        DeviceCaps_SetTouchCamera(&app.device_caps, 1);
+        DeviceCaps_SetTouchCamera(&host->app.device_caps, 1);
 #elif defined(TORIRS_PLATFORM_WEB)
-        DeviceCaps_SetTouchCamera(&app.device_caps, PlatformWeb_MobileDevice() != 0);
+        DeviceCaps_SetTouchCamera(&host->app.device_caps, PlatformWeb_MobileDevice() != 0);
 #endif
         /*
          * touch_ui is NOT set here any more, and neither is touch_scroll.
@@ -2139,14 +2144,14 @@ frame_loop_step(void)
          * editor's View > Chrome scale lands the frame after it was chosen.
          * A pin re-derives the same value and changes nothing. */
         {
-            int const q = main_chrome_scale_q(&app, platform, app.cfg.chrome_scale);
-            if( main_chrome_scale_apply(&app, platform, q) && getenv("TORIRS_RESIZE_DEBUG") )
+            int const q = MainCanvas_ChromeScaleQ(&host->app, host->platform, host->app.cfg.chrome_scale);
+            if( MainCanvas_ChromeScaleApply(&host->app, host->platform, q) && getenv("TORIRS_RESIZE_DEBUG") )
                 TORIRS_LOG(
                     "chrome: scale %d%% (canvas %dx%d, display %d%%)\n",
                     ToriRSChromeScaleQ_Percent(q),
                     UITREE_LAYOUT_ROOT_W,
                     UITREE_LAYOUT_ROOT_H,
-                    PlatformWindow_ChromeDensityPercent(platform));
+                    PlatformWindow_ChromeDensityPercent(host->platform));
         }
         /*
          * The layout is the pointer's space and the frame's shape; the
@@ -2155,65 +2160,65 @@ frame_loop_step(void)
          * software buffer is sized here -- to the render size, which is the
          * layout only at 100% interface scaling.
          */
-        PlatformWindow_SetLayoutSize(platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        PlatformWindow_SetLayoutSize(host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
         {
             int buffer_w = UITREE_LAYOUT_ROOT_W;
             int buffer_h = UITREE_LAYOUT_ROOT_H;
             bool gpu = false;
 #if defined(TORIRS_HAVE_D3D9)
-            gpu = gpu || d3d9;
+            gpu = gpu || host->renderer.d3d9;
 #endif
 #if defined(TORIRS_HAVE_GL3)
-            gpu = gpu || gl3;
+            gpu = gpu || host->renderer.gl3;
 #endif
 #if defined(TORIRS_HAVE_GLES2)
-            gpu = gpu || gles2;
+            gpu = gpu || host->renderer.gles2;
 #endif
             if( !gpu )
-                main_software_buffer_size(&app, platform, &buffer_w, &buffer_h);
-            PlatformWindow_Resize(platform, buffer_w, buffer_h);
+                MainRenderer_SoftwareBufferSize(&host->app, host->platform, &buffer_w, &buffer_h);
+            PlatformWindow_Resize(host->platform, buffer_w, buffer_h);
         }
 #if defined(TORIRS_HAVE_D3D9)
-        if( d3d9 )
-            ToriPlatformWin32_Renderer_D3D9_SetViewport(d3d9, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        if( host->renderer.d3d9 )
+            ToriPlatformWin32_Renderer_D3D9_SetViewport(host->renderer.d3d9, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
 #endif
 #if defined(TORIRS_HAVE_GL3)
-        if( gl3 )
-            ToriPlatformSDL2_Renderer_GL3_SetViewport(gl3, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        if( host->renderer.gl3 )
+            ToriPlatformSDL2_Renderer_GL3_SetViewport(host->renderer.gl3, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
 #endif
 #if defined(TORIRS_HAVE_GLES2)
-        if( gles2 )
-            ToriPlatformAndroid_Renderer_GLES2_SetViewport(gles2, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        if( host->renderer.gles2 )
+            ToriPlatformAndroid_Renderer_GLES2_SetViewport(host->renderer.gles2, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
 #endif
 #if defined(TORIRS_HAVE_WEBGL2)
-        if( webgl2 )
-            ToriPlatformWeb_Renderer_WebGL2_SetViewport(webgl2, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        if( host->renderer.webgl2 )
+            ToriPlatformWeb_Renderer_WebGL2_SetViewport(host->renderer.webgl2, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
 #endif
 #if defined(TORIRS_HAVE_WEBGL1)
-        if( webgl1 )
-            ToriPlatformWeb_Renderer_WebGL1_SetViewport(webgl1, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        if( host->renderer.webgl1 )
+            ToriPlatformWeb_Renderer_WebGL1_SetViewport(host->renderer.webgl1, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
 #endif
 #if defined(TORIRS_HAVE_GLES3)
-        if( gles3 )
-            ToriPlatformAndroid_Renderer_GLES3_SetViewport(gles3, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        if( host->renderer.gles3 )
+            ToriPlatformAndroid_Renderer_GLES3_SetViewport(host->renderer.gles3, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
 #endif
     }
 
     app_redraw = 0;
-    if( main_loop_trace.frames == 0 )
-        main_loop_trace.cycle_start = FrameClockSerial_LogicCycle(&app.frame_clock.serial);
+    if( host->loop_trace.frames == 0 )
+        host->loop_trace.cycle_start = FrameClockSerial_LogicCycle(&host->app.frame_clock.serial);
     TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_APP_RUN)
     {
         /* The frame's time on the replay's speed limit: the wall clock's own
          * unless a replay is sped up (App_SpeedScaleSet). */
-        app_redraw = App_RunOnce(&app, App_SpeedScaleClock(logic_now), input);
+        app_redraw = App_RunOnce(&host->app, App_SpeedScaleClock(logic_now), host->input);
         app_committed = app_redraw;
-        main_boot_bar_report(app_committed);
-        if( main_loop_trace.start_us == 0 )
-            main_loop_trace.start_us = PlatformWindow_TicksUs();
-        main_loop_trace.frames++;
+        main_boot_bar_report(host, app_committed);
+        if( host->loop_trace.start_us == 0 )
+            host->loop_trace.start_us = PlatformWindow_TicksUs();
+        host->loop_trace.frames++;
         if( app_committed )
-            main_loop_trace.committed++;
+            host->loop_trace.committed++;
         /* Acceptance sessions rasterize explicit checkpoints; logic still runs at 50 Hz. */
         static int checkpoints = -1;
         if( checkpoints < 0 )
@@ -2221,7 +2226,7 @@ frame_loop_step(void)
         if( ContentTest_Enabled() && checkpoints )
         {
             int capture_pending = 0;
-            capture_pending = PluginScreenshots_Waiting(&app.plugin_screenshots) != 0;
+            capture_pending = PluginScreenshots_Waiting(&host->app.plugin_screenshots) != 0;
             if( !capture_pending )
                 app_redraw = 0;
         }
@@ -2272,15 +2277,15 @@ frame_loop_step(void)
          * the one there was gated the screen at 15 fps while the pacer, its
          * trace and the FPS readout all reported 50. */
         int draw_period_ms;
-        ToriRS_Pacer_SetCapFps(&main_pacing.frame_pacer, App_FrameCapFps(&app));
-        draw_period_ms = ToriRS_Pacer_DrawPeriodMs(&main_pacing.frame_pacer);
+        ToriRS_Pacer_SetCapFps(&host->pacing.frame_pacer, App_FrameCapFps(&host->app));
+        draw_period_ms = ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer);
         /* Not on a frame-locked client (the content test): its frames are
          * virtual time, and a gate on the WALL clock made which frames were
          * drawn -- and so what a screenshot showed -- depend on how fast the
          * machine ran them (pm-fx3-win P2). Its draws are decided by frame
          * (render skip) alone. */
-        if( app_redraw && !main_pacing.uncapped && !replay && !App_FrameLocked() &&
-            (App_AsyncPending(&app) || draw_period_ms > main_pacing.frame_pacer.period_ms) )
+        if( app_redraw && !host->pacing.uncapped && !host->cmd_replay && !App_FrameLocked() &&
+            (App_AsyncPending(&host->app) || draw_period_ms > host->pacing.frame_pacer.period_ms) )
         {
             uint64_t const draw_now = PlatformWindow_Ticks64();
             if( draw_now < next_draw_ms )
@@ -2315,7 +2320,7 @@ frame_loop_step(void)
      * Retained presents are skipped for the same reason: there is no
      * retained frame to show and no surface to show it on.
      */
-    int const surfaceless = !PlatformWindow_CanPresent(platform);
+    int const surfaceless = !PlatformWindow_CanPresent(host->platform);
     if( surfaceless )
         app_redraw = 0;
     /*
@@ -2337,11 +2342,11 @@ frame_loop_step(void)
      * the press lands after READY and to nothing when it lands one frame
      * earlier.
      */
-    input_frame_pending =
-        !App_InputFrameConsumed(&app) &&
-        (RS_ClientPhase_Ready(&app.phase) || LibToriRS_Input_IsMouseHeld(input, TORIRSM_LEFT) ||
-         LibToriRS_Input_IsMouseHeld(input, TORIRSM_MIDDLE) ||
-         LibToriRS_Input_IsMouseHeld(input, TORIRSM_RIGHT));
+    host->input_frame_pending =
+        !App_InputFrameConsumed(&host->app) &&
+        (RS_ClientPhase_Ready(&host->app.phase) || LibToriRS_Input_IsMouseHeld(host->input, TORIRSM_LEFT) ||
+         LibToriRS_Input_IsMouseHeld(host->input, TORIRSM_MIDDLE) ||
+         LibToriRS_Input_IsMouseHeld(host->input, TORIRSM_RIGHT));
     /* TORIRS_SWAP_DEBUG=1: how many of the last 300 loop iterations actually
      * re-rendered, beside the present cadence the platform prints. A screen
      * that updates less often than the loop runs is one of these two numbers
@@ -2360,7 +2365,7 @@ frame_loop_step(void)
             {
                 /* Zero on a host that never called App_NoteFrameTime; such a
                  * frame is left out of the mean rather than counted as free. */
-                uint64_t work = App_LastFrameUs(&app);
+                uint64_t work = App_LastFrameUs(&host->app);
                 if( work )
                 {
                     debug_work_us += work;
@@ -2386,9 +2391,9 @@ frame_loop_step(void)
                     "over %d frames\n",
                     debug_rendered,
                     debug_frames,
-                    App_FrameCapFps(&app),
-                    ToriRS_Pacer_DrawPeriodMs(&main_pacing.frame_pacer),
-                    App_AsyncPending(&app) ? 1 : 0,
+                    App_FrameCapFps(&host->app),
+                    ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer),
+                    App_AsyncPending(&host->app) ? 1 : 0,
                     debug_work_frames ? (double)debug_work_us / debug_work_frames / 1000.0 : 0.0,
                     debug_work_frames);
                 debug_frames = 0;
@@ -2402,7 +2407,7 @@ frame_loop_step(void)
         /* Last word on the draw: render skip (App::render_skip) keeps only
          * the frames something must see -- a capture, a pickset read, a
          * forced content-test draw -- and is a pass-through while off. */
-        int const content_draw = ContentTest_DrawRequested(&app);
+        int const content_draw = ContentTest_DrawRequested(&host->app);
         if( content_draw )
             app_redraw = 1;
         /* Only the software lane can skip. A retained (GPU) renderer learns
@@ -2411,13 +2416,13 @@ frame_loop_step(void)
          * dropped; Soft3D reads the scene directly, so the skipped frame's
          * own ToriDraw_SceneFrameEnd below is all it is owed. A replay seek's
          * held frame is the exception where the renderer can be handed its
-         * events without a frame (renderer_learn_held_frame): it is not
+         * events without a frame (MainRenderer_LearnHeldFrame): it is not
          * drawn on that lane either. */
-        int const retained = !renderer_is_software(renderer_active);
+        int const retained = !MainRenderer_IsSoftware(host->renderer.active);
 
-        hidden_skip = main_hidden_skip_draw(content_draw, retained);
-        held_learns = (RenderSkip_Held(&app.render_skip) || hidden_skip) && retained && renderer_can_learn_held_frame();
-        app_redraw = App_RenderSkipFrame(&app, app_redraw, content_draw || (retained && !held_learns));
+        hidden_skip = main_hidden_skip_draw(host, content_draw, retained);
+        held_learns = (RenderSkip_Held(&host->app.render_skip) || hidden_skip) && retained && MainRenderer_CanLearnHeldFrame(host);
+        app_redraw = App_RenderSkipFrame(&host->app, app_redraw, content_draw || (retained && !held_learns));
         if( hidden_skip )
             app_redraw = 0;
         /*
@@ -2429,45 +2434,45 @@ frame_loop_step(void)
          * among them the sound loads audio reads from it on the tick. A
          * retained lane (GLES2/GLES3) learns the scene only from those
          * events, so it is re-baked when the surface comes back, before it
-         * draws (platform/surface_plan.h, renderer_rebake).
+         * draws (platform/surface_plan.h, MainRenderer_Rebake).
          */
         /* Read before the frame's decision, which restarts the count. */
-        int const frames_without = main_surface_plan.frames_without;
+        int const frames_without = host->renderer.surface_plan.frames_without;
         struct ToriRS_SurfaceFrame const surface_frame =
-            ToriRS_SurfacePlan_Frame(&main_surface_plan, !surfaceless, retained, app_redraw);
+            ToriRS_SurfacePlan_Frame(&host->renderer.surface_plan, !surfaceless, retained, app_redraw);
 
         if( !surface_frame.draw )
             app_redraw = 0;
         surfaceless_spend = surface_frame.spend;
         if( surface_frame.rebake )
-            renderer_rebake(frames_without);
+            MainRenderer_Rebake(host, frames_without);
     }
-    main_surfaceless_trace(surfaceless, surfaceless_spend);
+    MainTrace_Surfaceless(host, surfaceless, surfaceless_spend);
     /* The runner camera split: the offscreen runner frame a driver push owed
      * is drawn here, BEFORE the presented one (one branch while detached). */
-    main_view_split_step(app_committed);
+    MainCanvas_ViewSplitStep(host, app_committed);
     if( app_redraw )
     {
         /* The presented frame is drawn -- and picked, at the physical pointer
          * -- through the presented view (the watcher's while a script is
          * attached, the only view otherwise). */
-        app.world_views.frame = App_PresentedView(&app);
-        if( app.world_views.split.attached )
-            app.world_views.split.presented_frames++;
+        host->app.world_views.frame = App_PresentedView(&host->app);
+        if( host->app.world_views.split.attached )
+            host->app.world_views.split.presented_frames++;
         TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_DISPLAY)
         {
-            interactive_render_present(
-                &app, platform, gl3, d3d9, gles2, webgl2, webgl1, gles3,
-                renderer_active_is_depth(), renderer_active_osrs());
+            MainPresent_Frame(host, 
+                &host->app, host->platform, host->renderer.gl3, host->renderer.d3d9, host->renderer.gles2, host->renderer.webgl2, host->renderer.webgl1, host->renderer.gles3,
+                MainRenderer_ActiveIsDepth(host), MainRenderer_ActiveOsrs(host));
         }
-        app.world_views.frame = App_RunnerView(&app);
+        host->app.world_views.frame = App_RunnerView(&host->app);
     }
-    else if( hidden_skip || surfaceless_spend || App_RenderSkipEnabled(&app) || RenderSkip_Held(&app.render_skip) )
+    else if( hidden_skip || surfaceless_spend || App_RenderSkipEnabled(&host->app) || RenderSkip_Held(&host->app.render_skip) )
     {
         /* Not drawn, on a lane that learns the scene from its draws: what the
          * draw would have handed it, without the draw. */
         if( held_learns )
-            renderer_learn_held_frame();
+            MainRenderer_LearnHeldFrame(host);
         /* A skipped frame -- or one a replay seek holds -- presents nothing
          * either: re-uploading the last
          * picture is the present's whole cost, for a screen that has not
@@ -2475,21 +2480,21 @@ frame_loop_step(void)
          * done still happens: the scene's load-event queue is spent (audio
          * drained it during the tick) and the models held for this frame's
          * poses are released, or a long skip fills the queue to its cap. */
-        ToriDraw_SceneFrameEnd(app.scene);
+        ToriDraw_SceneFrameEnd(host->app.scene);
     }
     else
     {
         TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
         {
-            interactive_present_retained(platform, gl3, d3d9, gles2, webgl2, webgl1, gles3);
+            MainPresent_Retained(host->platform, host->renderer.gl3, host->renderer.d3d9, host->renderer.gles2, host->renderer.webgl2, host->renderer.webgl1, host->renderer.gles3);
         }
     }
 
-    main_view_split_trace();
+    MainCanvas_ViewSplitTrace(host);
     /* Here, after the present: a frame is never half drawn by one renderer
      * and finished by another, and the drawn frame has just emptied the scene
      * queue the new renderer's replay goes into. */
-    renderer_follow_request();
+    MainRenderer_FollowRequest(host);
 
     /* Fixed mode: script 5355 carves the popout strip from the canvas. Grow the
      * canvas by the measured strip so the classic frame stays APP_CANVAS_MIN_W
@@ -2510,19 +2515,19 @@ frame_loop_step(void)
         /* The display the window is on, before the scale is synced against it:
          * a window dragged to a monitor of another density re-lays out in the
          * same frame. */
-        App_SetDisplayDensity(&app, PlatformWindow_DisplayDensityPercent(platform));
-        App_SyncClientScale(&app);
+        App_SetDisplayDensity(&host->app, PlatformWindow_DisplayDensityPercent(host->platform));
+        App_SyncClientScale(&host->app);
 
         /* The inset sync runs first and unconditionally: a `&&`/`||` that
          * short-circuited past it would stop the strip from ever measuring. */
         int const fixed_inset_changed =
-            App_WindowMode(&app) == CS2VM_WINDOW_MODE_FIXED ? App_SyncFixedChromeInset(&app) : 0;
-        if( App_WindowMode(&app) == CS2VM_WINDOW_MODE_FIXED &&
-            (fixed_inset_changed || app.host.client_scale_dirty) )
+            App_WindowMode(&host->app) == CS2VM_WINDOW_MODE_FIXED ? App_SyncFixedChromeInset(&host->app) : 0;
+        if( App_WindowMode(&host->app) == CS2VM_WINDOW_MODE_FIXED &&
+            (fixed_inset_changed || host->app.host.client_scale_dirty) )
         {
-            int const window_w = App_FixedWindowWidth(&app);
-            int const window_h = App_FixedWindowHeight(&app);
-            app.host.client_scale_dirty = false;
+            int const window_w = App_FixedWindowWidth(&host->app);
+            int const window_h = App_FixedWindowHeight(&host->app);
+            host->app.host.client_scale_dirty = false;
             /*
              * Clearing the follow gate IS the snap: with follow=false the
              * platform states the floor and sizes the window to it, in that
@@ -2542,7 +2547,7 @@ frame_loop_step(void)
              * before a resizable plugin frame commits: the Modern Resizable
              * layout came up in a 765x503 window on a 1200x800 desktop.
              */
-            PlatformWindow_SetCanvasFollowsWindow(platform, &bus, false, window_w, window_h);
+            PlatformWindow_SetCanvasFollowsWindow(host->platform, &host->bus, false, window_w, window_h);
             if( getenv("TORIRS_RESIZE_DEBUG") )
                 TORIRS_REPORT(
                     "fixed-chrome: canvas %dx%d window %dx%d (scale %d%%)\n",
@@ -2550,7 +2555,7 @@ frame_loop_step(void)
                     UITREE_LAYOUT_ROOT_H,
                     window_w,
                     window_h,
-                    RS_CS2Host_UiScalePercent(&app.host));
+                    RS_CS2Host_UiScalePercent(&host->app.host));
         }
         /*
          * Resizable mode: the SAME strip, carved from a canvas nobody grew.
@@ -2578,12 +2583,12 @@ frame_loop_step(void)
         {
             int floor_w = 0;
             int floor_h = 0;
-            if( App_ResizableWindowFloor(&app, &floor_w, &floor_h) )
+            if( App_ResizableWindowFloor(&host->app, &floor_w, &floor_h) )
             {
-                int const density = PlatformWindow_DisplayDensityPercent(platform);
+                int const density = PlatformWindow_DisplayDensityPercent(host->platform);
                 assert(density > 0);
                 PlatformWindow_SetGameAreaFloor(
-                    platform,
+                    host->platform,
                     (int)(((long long)floor_w * 100 + density - 1) / density),
                     (int)(((long long)floor_h * 100 + density - 1) / density));
             }
@@ -2605,27 +2610,27 @@ frame_loop_step(void)
          */
         {
             int keyboard_on = 0;
-            if( App_TakeTextInputChange(&app, &keyboard_on) )
-                PlatformWindow_SetTextInput(platform, keyboard_on);
+            if( App_TakeTextInputChange(&host->app, &keyboard_on) )
+                PlatformWindow_SetTextInput(host->platform, keyboard_on);
         }
         {
             /* The login form for a browser's password manager: only changes
              * cross, and only the browser does anything with them. */
             struct PlatformCredentialForm credential_form;
-            if( App_TakeCredentialForm(&app, &credential_form) )
-                PlatformWindow_SetCredentialForm(platform, &credential_form);
+            if( App_TakeCredentialForm(&host->app, &credential_form) )
+                PlatformWindow_SetCredentialForm(host->platform, &credential_form);
         }
         {
             char url[512];
-            if( App_TakeOpenUrl(&app, url, (int)sizeof(url)) )
+            if( App_TakeOpenUrl(&host->app, url, (int)sizeof(url)) )
             {
                 /* A replay's URL_OPEN is what a server once sent the session
                  * that was recorded. Playing it back must not act on the
                  * viewer's browser: every headless replay run opened a tab. */
-                if( rsprox_replay.path )
+                if( host->rsprox_replay.path )
                     TORIRS_LOG("replay: URL_OPEN dropped '%s'\n", url);
                 else
-                    PlatformWindow_OpenUrl(platform, url);
+                    PlatformWindow_OpenUrl(host->platform, url);
             }
         }
         {
@@ -2650,7 +2655,7 @@ frame_loop_step(void)
                 long const tick = strtol(ticks, NULL, 10);
                 char path[1024];
 
-                if( (long)RS_ServerTick_Serial(&app.server_tick) < tick || !App_WorldSettled(&app) )
+                if( (long)RS_ServerTick_Serial(&host->app.server_tick) < tick || !App_WorldSettled(&host->app) )
                     break;
                 snprintf(
                     path,
@@ -2658,8 +2663,8 @@ frame_loop_step(void)
                     "%s_%ld.bmp",
                     getenv("TORIRS_SHOT_TICK_PREFIX") ? getenv("TORIRS_SHOT_TICK_PREFIX") : "shot",
                     tick);
-                PlatformWindow_RequestCapture(platform, path);
-                TORIRS_LOG("shot_tick: tick %ld at server tick %u -> %s\n", tick, RS_ServerTick_Serial(&app.server_tick), path);
+                PlatformWindow_RequestCapture(host->platform, path);
+                TORIRS_LOG("shot_tick: tick %ld at server tick %u -> %s\n", tick, RS_ServerTick_Serial(&host->app.server_tick), path);
                 ticks = strchr(ticks, ',');
                 if( ticks )
                     ticks++;
@@ -2670,7 +2675,7 @@ frame_loop_step(void)
             /* The App's requests of the platform. */
             struct ToriRS_CmdHeader header;
             static uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
-            while( CmdBus_Pop(&platform_bus, &header, payload) )
+            while( CmdBus_Pop(&host->platform_bus, &header, payload) )
             {
                 if( header.type == TORIRS_CMD_PLATFORM_PLUGIN_CHROME )
                 {
@@ -2679,7 +2684,7 @@ frame_loop_step(void)
                     memcpy(&request, payload, sizeof(request));
                     TORIRS_LOG("plugin chrome: platform asked for the %s\n",
                         request.style == TORIRS_PLUGIN_CHROME_EDGE_TAB ? "edge tab" : "sidebar");
-                    PlatformWindow_PluginChromeShow(platform, request.style);
+                    PlatformWindow_PluginChromeShow(host->platform, request.style);
                 }
                 else if( header.type == TORIRS_CMD_PLATFORM_CORNER_YIELD )
                 {
@@ -2688,66 +2693,66 @@ frame_loop_step(void)
                     memcpy(&request, payload, sizeof(request));
                     TORIRS_LOG("plugin chrome: the game %s the tab's corner\n",
                         request.yield ? "takes" : "gives back");
-                    PlatformWindow_PluginCornerYield(platform, request.yield);
+                    PlatformWindow_PluginCornerYield(host->platform, request.yield);
                 }
             }
         }
         /* The device lock's report and chat line (app/app_device_lock.h),
          * before the window mode drain so a refused switch never reaches it. */
-        App_DeviceLockTick(&app);
+        App_DeviceLockTick(&host->app);
         /* TORIRS_SCENE_EXPORT=<path> (app/app_scene_export.c): the scene's
          * geometry, once, ~150 frames after the load settles. */
         {
             static int scene_export_wait = -1;
             char const* export_path = torirs_env_scene_export();
-            if( export_path && scene_export_wait != -2 && app.world && app.world->load_complete &&
-                !App_AsyncPending(&app) )
+            if( export_path && scene_export_wait != -2 && host->app.world && host->app.world->load_complete &&
+                !App_AsyncPending(&host->app) )
             {
                 if( scene_export_wait < 0 )
                     scene_export_wait = 150;
                 else if( --scene_export_wait == 0 )
                 {
-                    App_SceneExport(&app, export_path);
+                    App_SceneExport(&host->app, export_path);
                     scene_export_wait = -2;
                 }
             }
         }
         {
             int new_mode = 0;
-            if( App_TakeWindowModeChange(&app, &new_mode) )
+            if( App_TakeWindowModeChange(&host->app, &new_mode) )
             {
                 bool const resizable = new_mode == CS2VM_WINDOW_MODE_RESIZABLE;
                 TORIRS_LOG("windowmode: %s\n", resizable ? "resizable" : "fixed");
                 /* Resizable reads these as the window's floor only; fixed
                  * snaps the window to them, so they carry the scale. */
                 PlatformWindow_SetCanvasFollowsWindow(
-                    platform,
-                    &bus,
+                    host->platform,
+                    &host->bus,
                     resizable,
-                    resizable ? APP_CANVAS_MIN_W : App_FixedWindowWidth(&app),
-                    resizable ? APP_CANVAS_MIN_H : App_FixedWindowHeight(&app));
+                    resizable ? APP_CANVAS_MIN_W : App_FixedWindowWidth(&host->app),
+                    resizable ? APP_CANVAS_MIN_H : App_FixedWindowHeight(&host->app));
                 if( !resizable )
-                    CmdBus_PushWindowResize(&bus, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
+                    CmdBus_PushWindowResize(&host->bus, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
                 /* Strip inset is applied next frame once layout has measured it. */
             }
             {
                 int layout_mode = 0;
-                if( App_TakeClientLayoutChange(&app, &layout_mode) )
+                if( App_TakeClientLayoutChange(&host->app, &layout_mode) )
                 {
                     TORIRS_LOG("client_layout: mode=%d\n", layout_mode);
-                    if( app.net && app.net->state == TORIRS_NET_GAME )
+                    if( host->app.net && host->app.net->state == TORIRS_NET_GAME )
                     {
                         uint8_t nsbuf[32];
                         int nslen = net_out_window_status(
-                            app.net->rev,
-                            app.net->random_out,
+                            host->app.net->rev,
+                            host->app.net->random_out,
                             nsbuf,
                             (int)sizeof(nsbuf),
                             layout_mode,
                             UITREE_LAYOUT_ROOT_W,
                             UITREE_LAYOUT_ROOT_H);
                         if( nslen > 0 )
-                            ToriRS_Network_SendRaw(app.net, nsbuf, nslen);
+                            ToriRS_Network_SendRaw(host->app.net, nsbuf, nslen);
                     }
                 }
             }
@@ -2769,15 +2774,15 @@ frame_loop_step(void)
         struct ToriRS_AudioFeedback audio_feedback;
 
         PlatformAudio_SubmitAll(
-            audio, audio_commands, App_DrainAudio(&app, audio_commands, TORIRS_AUDIO_QUEUE_MAX));
+            host->audio, host->audio_commands, App_DrainAudio(&host->app, host->audio_commands, TORIRS_AUDIO_QUEUE_MAX));
         /* A replay's seek is silent (main_rsprox_replay_seek_frame) and runs
          * as many frames a second as the machine allows: mixing a muted
          * stream every one of them was 7% of a browser seek (CDP profile,
          * 2026-11-12). The stream is fed again from the frame the seek lands. */
-        if( !rsprox_replay.seek.active )
-            PlatformAudio_Update(audio);
-        PlatformAudio_Feedback(audio, &audio_feedback);
-        App_SetAudioFeedback(&app, &audio_feedback);
+        if( !host->rsprox_replay.seek.active )
+            PlatformAudio_Update(host->audio);
+        PlatformAudio_Feedback(host->audio, &audio_feedback);
+        App_SetAudioFeedback(&host->app, &audio_feedback);
     }
     /* Close the work timer before pacing sleeps — otherwise capped runs always
      * report ~20 ms (sleep fills the residual) and uncapped Delay(1) adds a
@@ -2788,7 +2793,7 @@ frame_loop_step(void)
      * nothing: fflush on an empty buffer writes nothing. See the setvbuf in
      * main(). */
     fflush(stderr);
-    App_NoteFrameTime(&app, PlatformWindow_TicksUs() - frame_start_us);
+    App_NoteFrameTime(&host->app, PlatformWindow_TicksUs() - frame_start_us);
 #if defined(TORIRS_FRAME_TIMES)
     ToriRS_FrameTimes_End(PlatformWindow_TicksUs());
 #endif
@@ -2872,21 +2877,21 @@ frame_loop_step(void)
      * (ToriRS_Pacer_LoopWait, pacer.h): nothing -- the ordinary sleep; work
      * that can run now (the boot asked for its next frame) -- no wait; work
      * that only waits -- the wait slept in naps with a pump between them
-     * (main_wait_napping), ended the moment a pump moves anything.
+     * (MainPacing_WaitNapping), ended the moment a pump moves anything.
      *
      * The background queue's slack below is taken whenever the loop waits.
      * A frame that does not wait gives it the floor slice alone
      * (app_run_background_floor), which every App_RunOnce pays.
      */
-    ContentTest_End(&app, sock);
+    ContentTest_End(&host->app, host->sock);
     {
         struct ToriRS_LoopWaitInput const wait_in = {
-            .uncapped = main_pacing.uncapped,
-            .replay = replay ? 1 : 0,
+            .uncapped = host->pacing.uncapped,
+            .replay = host->cmd_replay ? 1 : 0,
             .content_test = ContentTest_Enabled() ? 1 : 0,
-            .async_pending = App_AsyncPending(&app),
-            .async_runnable = App_AsyncRunnable(&app),
-            .main_waits_on_read = App_MainQueueWaitsOnRead(&app),
+            .async_pending = App_AsyncPending(&host->app),
+            .async_runnable = App_AsyncRunnable(&host->app),
+            .main_waits_on_read = App_MainQueueWaitsOnRead(&host->app),
         };
         loop_wait = ToriRS_Pacer_LoopWait(&wait_in);
     }
@@ -2902,19 +2907,19 @@ frame_loop_step(void)
         if( loop_wait == TORIRS_LOOP_WAIT_NAP && !nap )
             loop_wait = TORIRS_LOOP_WAIT_NONE;
     }
-    main_loop_trace.waits[loop_wait]++;
+    host->loop_trace.waits[loop_wait]++;
     if( TaskRunner_ContractTrace() >= 3 )
         fprintf(
             stderr,
             "queue_contract: trace loop frame t=%.3fs committed=%d wait=%s pending=%d runnable=%d main_read=%d "
             "main_head=%s\n",
-            (double)(PlatformWindow_TicksUs() - main_loop_trace.start_us) / 1e6,
+            (double)(PlatformWindow_TicksUs() - host->loop_trace.start_us) / 1e6,
             app_committed,
             ToriRS_Pacer_LoopWaitName(loop_wait),
-            App_AsyncPending(&app),
-            App_AsyncRunnable(&app),
-            App_MainQueueWaitsOnRead(&app),
-            app.packet_runner.queue->head ? app.packet_runner.queue->head->name : "-");
+            App_AsyncPending(&host->app),
+            App_AsyncRunnable(&host->app),
+            App_MainQueueWaitsOnRead(&host->app),
+            host->app.packet_runner.queue->head ? host->app.packet_runner.queue->head->name : "-");
     if( loop_wait != TORIRS_LOOP_WAIT_NONE )
     {
         uint64_t pace_begin_us = PlatformWindow_TicksUs();
@@ -2928,18 +2933,18 @@ frame_loop_step(void)
          */
         uint64_t wait_until_ms =
             App_FrameLocked()
-                ? ToriRS_Pacer_LockedDeadline(&main_pacing.frame_pacer, PlatformWindow_Ticks64())
-                : ToriRS_Pacer_WaitDeadline(&main_pacing.frame_pacer, frame_start_ms, PlatformWindow_Ticks64());
+                ? ToriRS_Pacer_LockedDeadline(&host->pacing.frame_pacer, PlatformWindow_Ticks64())
+                : ToriRS_Pacer_WaitDeadline(&host->pacing.frame_pacer, frame_start_ms, PlatformWindow_Ticks64());
 
         /* The slack before the deadline is the background queue's before it
          * is the sleep's: work nothing in the frame waits on, run until the
          * frame would have woken anyway (App_RunBackground; nothing queued
          * costs nothing). The pace timer restarts after it, so the PACE stage
          * stays the wait and not the work. */
-        main_give_background_slack(wait_until_ms);
+        MainPacing_GiveBackgroundSlack(host, wait_until_ms);
         pace_begin_us = PlatformWindow_TicksUs();
 
-        if( main_pacing.pace_spin )
+        if( host->pacing.pace_spin )
         {
             /* TORIRS_PACE_SPIN=1 holds the core busy across the wait instead of
              * sleeping. Diagnostic only — it pins a core at 100% — but it is the
@@ -2949,14 +2954,14 @@ frame_loop_step(void)
                 ;
         }
         else if( loop_wait == TORIRS_LOOP_WAIT_NAP )
-            main_wait_napping(wait_until_ms);
+            MainPacing_WaitNapping(host, wait_until_ms);
         else
             PlatformWindow_SleepUntil(wait_until_ms);
 
         {
             uint64_t const pace_end_us = PlatformWindow_TicksUs();
             TORIRS_PERF_CARRY(TORIRS_PERF_STAGE_PACE, (pace_end_us - pace_begin_us) * 1000u);
-            ToriRS_Pacer_NoteFrame(&main_pacing.frame_pacer, pace_end_us, pace_end_us - pace_begin_us);
+            ToriRS_Pacer_NoteFrame(&host->pacing.frame_pacer, pace_end_us, pace_end_us - pace_begin_us);
         }
     }
 #else
@@ -2971,22 +2976,22 @@ frame_loop_step(void)
      * none: the floor in App_RunOnce has already stepped every background
      * task once, whatever the clock said. */
     {
-        uint64_t const period_us = (uint64_t)ToriRS_Pacer_DrawPeriodMs(&main_pacing.frame_pacer) * 1000u;
+        uint64_t const period_us = (uint64_t)ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer) * 1000u;
         uint64_t display_us;
         uint64_t slack_end_us;
 
         /* The next frame's timing first: the slack ends before the next
          * vsync only when the next frame is a raf one. */
-        web_pace_next_frame();
-        display_us = main_pacing.paced_mode == EM_TIMING_RAF ? main_pacing.display_period.estimate_us : 0;
+        MainPacing_WebPaceNextFrame(host);
+        display_us = host->pacing.paced_mode == EM_TIMING_RAF ? host->pacing.display_period.estimate_us : 0;
         slack_end_us =
             period_us > 0 ? ToriRS_Pacer_SlackEndUs(frame_start_us, period_us, display_us, PlatformWindow_TicksUs()) : 0;
         if( slack_end_us )
-            App_RunBackground(&app, slack_end_us);
+            App_RunBackground(&host->app, slack_end_us);
     }
 #endif
-    frame_loop_scan_meter_check();
-    main_loop_trace_flush(0);
+    MainTrace_ScanMeterCheck(host);
+    MainTrace_LoopFlush(host, 0);
     return 1;
 }
 

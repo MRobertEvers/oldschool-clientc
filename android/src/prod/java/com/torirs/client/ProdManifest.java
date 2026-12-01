@@ -24,7 +24,7 @@ import java.nio.charset.StandardCharsets;
  *
  * [cache:boot] dir is kept: relative to the manifest it lands in the data
  * root (../cache.<world>), which JS5 fills as the client asks. It must exist
- * before boot (executor_prepare_js5_cache opens, never creates, it).
+ * before boot (MainExecutor_PrepareJs5Cache opens, never creates, it).
  *
  * Written fresh on every launch, because the relay's port is whatever the
  * system gave it this time.

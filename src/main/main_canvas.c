@@ -43,7 +43,7 @@ main_dynamic_chrome_scale(
  * chrome stays on the integer scales it has always drawn at.
  */
 int
-main_chrome_scale_q(
+MainCanvas_ChromeScaleQ(
     struct App* app,
     struct PlatformWindow* platform,
     int cfg_chrome_scale)
@@ -127,7 +127,7 @@ main_chrome_scale_q(
  * anything moved.
  */
 int
-main_chrome_scale_apply(
+MainCanvas_ChromeScaleApply(
     struct App* app,
     struct PlatformWindow* platform,
     int q)
@@ -171,7 +171,7 @@ main_chrome_scale_apply(
 static char const*
 main_view_split_lane_refusal(enum ToriRS_RendererKind kind)
 {
-    if( renderer_is_software(kind) || kind == TORIRS_RENDERER_KIND_OPENGL3 ||
+    if( MainRenderer_IsSoftware(kind) || kind == TORIRS_RENDERER_KIND_OPENGL3 ||
         kind == TORIRS_RENDERER_KIND_OPENGL3_DEPTH || kind == TORIRS_RENDERER_KIND_OPENGL3_OS235SAILING ||
         kind == TORIRS_RENDERER_KIND_OPENGL3_OS241TFA )
         return NULL;
@@ -182,23 +182,24 @@ main_view_split_lane_refusal(enum ToriRS_RendererKind kind)
 /* Once per loop iteration, before the presented draw. The lane is re-judged
  * only when it changes; everything else is one branch while detached. */
 void
-main_view_split_step(int committed)
+MainCanvas_ViewSplitStep(struct MainHost* host, int committed)
 {
+    assert(host);
     static enum ToriRS_RendererKind judged = (enum ToriRS_RendererKind)-1;
 
-    if( judged != renderer_active )
+    if( judged != host->renderer.active )
     {
-        judged = renderer_active;
-        app.world_views.split.lane_refusal = main_view_split_lane_refusal(renderer_active);
-        if( app.world_views.split.attached && app.world_views.split.lane_refusal )
+        judged = host->renderer.active;
+        host->app.world_views.split.lane_refusal = main_view_split_lane_refusal(host->renderer.active);
+        if( host->app.world_views.split.attached && host->app.world_views.split.lane_refusal )
         {
-            TORIRS_REPORT("view-split: %s; detaching\n", app.world_views.split.lane_refusal);
-            App_ViewDetachPlayerClient(&app);
+            TORIRS_REPORT("view-split: %s; detaching\n", host->app.world_views.split.lane_refusal);
+            App_ViewDetachPlayerClient(&host->app);
         }
     }
-    if( !app.world_views.split.attached )
+    if( !host->app.world_views.split.attached )
         return;
-    App_ViewSplitBeforePresent(&app, committed);
+    App_ViewSplitBeforePresent(&host->app, committed);
 }
 
 /*
@@ -207,14 +208,15 @@ main_view_split_step(int committed)
  * -- the per-frame STATE the split's proofs diff. Nothing while detached.
  */
 void
-main_view_split_trace(void)
+MainCanvas_ViewSplitTrace(struct MainHost* host)
 {
+    assert(host);
     static int resolved = 0;
     static FILE* trace = NULL;
     struct App_WorldView const* runner;
     struct App_WorldView const* watcher;
 
-    if( !app.world_views.split.attached )
+    if( !host->app.world_views.split.attached )
         return;
     if( !resolved )
     {
@@ -229,15 +231,15 @@ main_view_split_trace(void)
     }
     if( !trace )
         return;
-    runner = &app.world_views.views[APP_VIEW_RUNNER];
-    watcher = &app.world_views.views[APP_VIEW_PLAYER_CLIENT];
+    runner = &host->app.world_views.views[APP_VIEW_RUNNER];
+    watcher = &host->app.world_views.views[APP_VIEW_PLAYER_CLIENT];
     fprintf(
         trace,
         "frame=%ld tick=%d interact=%d runner=%d,%d,%d,%d,%d,%d,%d ptr=%d,%d watcher=%d,%d,%d,%d,%d,%d,%d "
         "ptr=%d,%d offscreen=%llu presented=%llu delivered=%llu dropped=%llu held=%llu menus=%d,%d\n",
-        main_harness.frame_count,
-        app.world ? (int)(app.world->cycle / APP_SERVER_TICK_LOGIC_CYCLES) : 0,
-        app.world_views.split.interact,
+        host->harness.frame_count,
+        host->app.world ? (int)(host->app.world->cycle / APP_SERVER_TICK_LOGIC_CYCLES) : 0,
+        host->app.world_views.split.interact,
         runner->orbit.yaw,
         runner->orbit.pitch,
         runner->world_cam_zoom,
@@ -256,11 +258,11 @@ main_view_split_trace(void)
         watcher->world_camera_pos.z,
         watcher->world_mouse_x,
         watcher->world_mouse_y,
-        (unsigned long long)app.world_views.split.offscreen_frames,
-        (unsigned long long)app.world_views.split.presented_frames,
-        (unsigned long long)app.world_views.split.physical_delivered,
-        (unsigned long long)app.world_views.split.physical_dropped,
-        (unsigned long long)app.world_views.split.physical_held,
+        (unsigned long long)host->app.world_views.split.offscreen_frames,
+        (unsigned long long)host->app.world_views.split.presented_frames,
+        (unsigned long long)host->app.world_views.split.physical_delivered,
+        (unsigned long long)host->app.world_views.split.physical_dropped,
+        (unsigned long long)host->app.world_views.split.physical_held,
         runner->minimenu->visible ? 1 : 0,
         watcher->minimenu->visible ? 1 : 0);
     fflush(trace);
@@ -286,8 +288,9 @@ main_view_split_trace(void)
  * interact:0|1 (the switch, as its button would set it).
  */
 void
-main_view_split_sim(void)
+MainCanvas_ViewSplitSim(struct MainHost* host)
 {
+    assert(host);
     static int resolved = 0;
     static long orbit_start = -1;
     static long orbit_end = -1;
@@ -312,23 +315,23 @@ main_view_split_sim(void)
         return;
     /* Frames count from the attach: a script's view exists only from there,
      * and a run's login takes however long it takes. */
-    if( !app.world_views.split.attached )
+    if( !host->app.world_views.split.attached )
     {
         attached_at = -1;
         return;
     }
     if( attached_at < 0 )
-        attached_at = main_harness.frame_count;
-    frame = main_harness.frame_count - attached_at;
+        attached_at = host->harness.frame_count;
+    frame = host->harness.frame_count - attached_at;
     if( release_button )
     {
-        CmdBus_PushMouseButton(&bus, TORIRS_CMD_INPUT_MOUSE_UP, (uint8_t)release_button, (int16_t)release_x,
+        CmdBus_PushMouseButton(&host->bus, TORIRS_CMD_INPUT_MOUSE_UP, (uint8_t)release_button, (int16_t)release_x,
             (int16_t)release_y);
         release_button = 0;
     }
     if( release_key >= 0 )
     {
-        CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_UP, (uint8_t)release_key);
+        CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_UP, (uint8_t)release_key);
         release_key = -1;
     }
     if( orbit_start >= 0 && frame >= orbit_start && frame <= orbit_end )
@@ -337,22 +340,22 @@ main_view_split_sim(void)
         double const angle = (double)(frame - orbit_start) * 0.05;
         if( phase == 0 )
         {
-            CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_UP, TORIRSK_RIGHT);
-            CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_DOWN, TORIRSK_LEFT);
+            CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_UP, TORIRSK_RIGHT);
+            CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_DOWN, TORIRSK_LEFT);
         }
         else if( phase == 60 )
         {
-            CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_UP, TORIRSK_LEFT);
-            CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_DOWN, TORIRSK_RIGHT);
+            CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_UP, TORIRSK_LEFT);
+            CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_DOWN, TORIRSK_RIGHT);
         }
         if( (frame - orbit_start) % 37 == 0 )
-            CmdBus_PushMouseWheel(&bus, ((frame - orbit_start) / 37) % 2 ? -1 : 1);
+            CmdBus_PushMouseWheel(&host->bus, ((frame - orbit_start) / 37) % 2 ? -1 : 1);
         CmdBus_PushMouseMove(
-            &bus, (int16_t)(256 + (int)(120.0 * cos(angle))), (int16_t)(170 + (int)(80.0 * sin(angle))));
+            &host->bus, (int16_t)(256 + (int)(120.0 * cos(angle))), (int16_t)(170 + (int)(80.0 * sin(angle))));
         if( frame == orbit_end )
         {
-            CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_UP, TORIRSK_LEFT);
-            CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_UP, TORIRSK_RIGHT);
+            CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_UP, TORIRSK_LEFT);
+            CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_UP, TORIRSK_RIGHT);
         }
     }
     while( events && *events )
@@ -374,24 +377,24 @@ main_view_split_sim(void)
         if( at > frame )
             break;
         if( strcmp(op, "move") == 0 )
-            CmdBus_PushMouseMove(&bus, (int16_t)a, (int16_t)b);
+            CmdBus_PushMouseMove(&host->bus, (int16_t)a, (int16_t)b);
         else if( strcmp(op, "click") == 0 )
         {
-            CmdBus_PushMouseMove(&bus, (int16_t)b, (int16_t)c);
-            CmdBus_PushMouseButton(&bus, TORIRS_CMD_INPUT_MOUSE_DOWN, (uint8_t)a, (int16_t)b, (int16_t)c);
+            CmdBus_PushMouseMove(&host->bus, (int16_t)b, (int16_t)c);
+            CmdBus_PushMouseButton(&host->bus, TORIRS_CMD_INPUT_MOUSE_DOWN, (uint8_t)a, (int16_t)b, (int16_t)c);
             release_button = a;
             release_x = b;
             release_y = c;
         }
         else if( strcmp(op, "key") == 0 )
         {
-            CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_DOWN, (uint8_t)a);
+            CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_DOWN, (uint8_t)a);
             release_key = a;
         }
         else if( strcmp(op, "wheel") == 0 )
-            CmdBus_PushMouseWheel(&bus, (int16_t)a);
+            CmdBus_PushMouseWheel(&host->bus, (int16_t)a);
         else if( strcmp(op, "interact") == 0 )
-            App_ViewSetInteract(&app, a);
+            App_ViewSetInteract(&host->app, a);
         TORIRS_REPORT("view-sim: frame=%ld (since attach) %s %d %d %d\n", frame, op, a, b, c);
         next = strchr(events, ';');
         events = next ? next + 1 : NULL;

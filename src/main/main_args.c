@@ -31,7 +31,8 @@ main_print_usage(char const* program)
  * process argv second; every layer gets fresh positional slots, so an explicit
  * cache/interface positional replaces rather than follows a manifest one. */
 int
-main_parse_argument_layer(
+MainArgs_ParseLayer(
+    struct MainHost* host,
     int argc,
     char* const* argv,
     int first,
@@ -39,6 +40,7 @@ main_parse_argument_layer(
     char const* program,
     struct MainArgState* state)
 {
+    assert(host);
     int argi;
     int positional = 0;
     int saw_offline = 0;
@@ -66,52 +68,52 @@ main_parse_argument_layer(
         }
         if( strcmp(argv[argi], "--port") == 0 && argi + 1 < argc )
         {
-            cfg.net.connect_port = atoi(argv[++argi]);
+            host->cfg.net.connect_port = atoi(argv[++argi]);
             continue;
         }
         if( strcmp(argv[argi], "--js5") == 0 )
         {
-            executor_cfg.js5_enabled = 1;
+            host->executor_cfg.js5_enabled = 1;
             saw_js5_enable = 1;
             continue;
         }
         if( strcmp(argv[argi], "--no-js5") == 0 )
         {
-            executor_cfg.js5_enabled = 0;
+            host->executor_cfg.js5_enabled = 0;
             continue;
         }
         if( strcmp(argv[argi], "--js5-host") == 0 && argi + 1 < argc )
         {
-            if( set_executor_js5_host(argv[++argi]) != 0 )
+            if( MainExecutor_SetJs5Host(host, argv[++argi]) != 0 )
                 return 0;
             continue;
         }
         if( strcmp(argv[argi], "--js5-port") == 0 && argi + 1 < argc )
         {
-            if( parse_executor_cli_int(
-                    "--js5-port", argv[++argi], 1, 65535, &executor_cfg.js5_port) != 0 )
+            if( MainExecutor_ParseCliInt(
+                    "--js5-port", argv[++argi], 1, 65535, &host->executor_cfg.js5_port) != 0 )
                 return 0;
             continue;
         }
         if( strcmp(argv[argi], "--js5-fallback-port") == 0 && argi + 1 < argc )
         {
-            if( parse_executor_cli_int(
+            if( MainExecutor_ParseCliInt(
                     "--js5-fallback-port",
                     argv[++argi],
                     0,
                     65535,
-                    &executor_cfg.js5_fallback_port) != 0 )
+                    &host->executor_cfg.js5_fallback_port) != 0 )
                 return 0;
-            executor_cfg.js5_fallback_port_set = 1;
+            host->executor_cfg.js5_fallback_port_set = 1;
             continue;
         }
         if( strcmp(argv[argi], "--js5-revision") == 0 && argi + 1 < argc )
         {
-            if( parse_executor_cli_int(
-                    "--js5-revision", argv[++argi], 1, 2147483647, &executor_cfg.js5_revision) !=
+            if( MainExecutor_ParseCliInt(
+                    "--js5-revision", argv[++argi], 1, 2147483647, &host->executor_cfg.js5_revision) !=
                 0 )
                 return 0;
-            executor_cfg.js5_revision_explicit = 1;
+            host->executor_cfg.js5_revision_explicit = 1;
             continue;
         }
         if( strcmp(argv[argi], "--bmp") == 0 )
@@ -121,57 +123,57 @@ main_parse_argument_layer(
         }
         if( strcmp(argv[argi], "--dat1") == 0 )
         {
-            cfg.cache_kind = APP_CACHE_DAT1;
-            cfg.cache_epoch = 1; /* RSCACHE_EPOCH_DAT1: keep identity coherent */
+            host->cfg.cache_kind = APP_CACHE_DAT1;
+            host->cfg.cache_epoch = 1; /* RSCACHE_EPOCH_DAT1: keep identity coherent */
             continue;
         }
         if( strcmp(argv[argi], "--dat2") == 0 )
         {
-            cfg.cache_kind = APP_CACHE_DAT2;
-            cfg.cache_epoch = 2; /* RSCACHE_EPOCH_DAT2 */
+            host->cfg.cache_kind = APP_CACHE_DAT2;
+            host->cfg.cache_epoch = 2; /* RSCACHE_EPOCH_DAT2 */
             continue;
         }
         if( strcmp(argv[argi], "--revconfig") == 0 && argi + 1 < argc )
         {
-            cfg.revconfig_ui_ini = argv[++argi];
+            host->cfg.revconfig_ui_ini = argv[++argi];
             continue;
         }
         if( strcmp(argv[argi], "--revconfig-cache") == 0 && argi + 1 < argc )
         {
-            cfg.revconfig_cache_ini = argv[++argi];
+            host->cfg.revconfig_cache_ini = argv[++argi];
             continue;
         }
         if( strcmp(argv[argi], "--connect") == 0 && argi + 1 < argc )
         {
-            cfg.net.connect_target = argv[++argi];
+            host->cfg.net.connect_target = argv[++argi];
             saw_connect = 1;
             continue;
         }
         if( strcmp(argv[argi], "--user") == 0 && argi + 1 < argc )
         {
-            cfg.net.connect_user = argv[++argi];
+            host->cfg.net.connect_user = argv[++argi];
             continue;
         }
         if( strcmp(argv[argi], "--pass") == 0 && argi + 1 < argc )
         {
-            cfg.net.connect_pass = argv[++argi];
+            host->cfg.net.connect_pass = argv[++argi];
             continue;
         }
         if( strcmp(argv[argi], "--resume") == 0 && argi + 1 < argc )
         {
-            cfg.net.connect_resume = argv[++argi];
+            host->cfg.net.connect_resume = argv[++argi];
             continue;
         }
         if( strcmp(argv[argi], "--rev") == 0 && argi + 1 < argc )
         {
-            cfg.net.rev_name = argv[++argi];
+            host->cfg.net.rev_name = argv[++argi];
             continue;
         }
         /* The map editor's viewer boot (editor/editor_view.h). */
         if( strcmp(argv[argi], "--editor-view") == 0 )
         {
-            editor_launch.view_flag = 1;
-            cfg.map_editor.panel = BOOTMANIFEST_EDITOR_PANEL_VIEW;
+            host->editor_launch.view_flag = 1;
+            host->cfg.map_editor.panel = BOOTMANIFEST_EDITOR_PANEL_VIEW;
             continue;
         }
         /* A popped-out editor panel: a viewer that shows ONE panel module
@@ -186,23 +188,23 @@ main_parse_argument_layer(
                 TORIRS_ERR("torirs: --editor-panel takes an editor panel module name, got '%s'\n", module);
                 return 0;
             }
-            editor_launch.view_flag = 1;
-            cfg.map_editor.panel = BOOTMANIFEST_EDITOR_PANEL_VIEW;
+            host->editor_launch.view_flag = 1;
+            host->cfg.map_editor.panel = BOOTMANIFEST_EDITOR_PANEL_VIEW;
             EditorView_SetBootPanel(module);
             continue;
         }
         if( strcmp(argv[argi], "--maped") == 0 && argi + 1 < argc )
         {
             int port = 0;
-            if( !main_parse_maped_url(argv[++argi], &port) )
+            if( !MainEditorLaunch_ParseMapedUrl(host, argv[++argi], &port) )
             {
                 TORIRS_ERR("torirs: --maped takes tcp://host:port (or ws://, wss://), got '%s'\n",
                     argv[argi]);
                 return 0;
             }
-            cfg.map_editor.server = BOOTMANIFEST_EDITOR_SERVER_TCP;
-            cfg.map_editor.server_host = editor_launch.maped_host;
-            cfg.map_editor.server_port = port;
+            host->cfg.map_editor.server = BOOTMANIFEST_EDITOR_SERVER_TCP;
+            host->cfg.map_editor.server_host = host->editor_launch.maped_host;
+            host->cfg.map_editor.server_port = port;
             continue;
         }
         if( strcmp(argv[argi], "--maped-group") == 0 && argi + 1 < argc )
@@ -215,12 +217,12 @@ main_parse_argument_layer(
                     argv[argi]);
                 return 0;
             }
-            cfg.map_editor.client_id = (int)group;
+            host->cfg.map_editor.client_id = (int)group;
             continue;
         }
         if( strcmp(argv[argi], "--camera") == 0 && argi + 1 < argc )
         {
-            editor_launch.view_camera_text = argv[++argi];
+            host->editor_launch.view_camera_text = argv[++argi];
             continue;
         }
         if( strcmp(argv[argi], "--world-layout") == 0 && argi + 1 < argc )
@@ -231,38 +233,38 @@ main_parse_argument_layer(
                 TORIRS_ERR("torirs: --world-layout must be static|edit, got '%s'\n", argv[argi]);
                 return 0;
             }
-            cfg.world_layout = (int)layout;
+            host->cfg.world_layout = (int)layout;
             continue;
         }
         if( strcmp(argv[argi], "--uncapped") == 0 )
         {
-            main_pacing.uncapped = 1;
+            host->pacing.uncapped = 1;
             continue;
         }
         if( strcmp(argv[argi], "--unlocked") == 0 )
         {
-            main_pacing.unlocked_opt = 1;
+            host->pacing.unlocked_opt = 1;
             continue;
         }
         if( strcmp(argv[argi], "--replay") == 0 && argi + 1 < argc )
         {
-            rsprox_replay.path = argv[++argi];
+            host->rsprox_replay.path = argv[++argi];
             continue;
         }
         if( strcmp(argv[argi], "--replay-at") == 0 && argi + 1 < argc )
         {
-            rsprox_replay.at = argv[++argi];
+            host->rsprox_replay.at = argv[++argi];
             continue;
         }
         if( strcmp(argv[argi], "--replay-from") == 0 && argi + 1 < argc )
         {
-            rsprox_replay.at = argv[++argi];
-            rsprox_replay.run_after_seek = 1;
+            host->rsprox_replay.at = argv[++argi];
+            host->rsprox_replay.run_after_seek = 1;
             continue;
         }
         if( strcmp(argv[argi], "--replay-digest") == 0 )
         {
-            rsprox_replay.digest.on = 1;
+            host->rsprox_replay.digest.on = 1;
             continue;
         }
         if( strcmp(argv[argi], "--replay-speed") == 0 && argi + 1 < argc )
@@ -278,7 +280,7 @@ main_parse_argument_layer(
                         NET_TRANSPORT_REPLAY_SPEED_MIN / 1000.0, NET_TRANSPORT_REPLAY_SPEED_MAX / 1000.0);
                 exit(2);
             }
-            rsprox_replay.speed_milli = milli;
+            host->rsprox_replay.speed_milli = milli;
             continue;
         }
         if( strcmp(argv[argi], "--pacer") == 0 && argi + 1 < argc )
@@ -290,22 +292,22 @@ main_parse_argument_layer(
              * there is. TORIRS_PACER is checked again at init, because the
              * environment does not come through here. */
             int pacer_ok = 0;
-            main_pacing.pacer_name_opt = argv[++argi];
-            ToriRS_Pacer_KindFromName(main_pacing.pacer_name_opt, &pacer_ok);
+            host->pacing.pacer_name_opt = argv[++argi];
+            ToriRS_Pacer_KindFromName(host->pacing.pacer_name_opt, &pacer_ok);
             if( !pacer_ok )
             {
                 fprintf(
                     stderr,
                     "torirs: --pacer takes gameshell|deadline (got '%s')\n",
-                    main_pacing.pacer_name_opt);
+                    host->pacing.pacer_name_opt);
                 return 0;
             }
             continue;
         }
         if( strcmp(argv[argi], "--windowmode") == 0 && argi + 1 < argc )
         {
-            cfg.window_mode = CS2VM_WindowModeFromName(argv[++argi]);
-            if( !cfg.window_mode )
+            host->cfg.window_mode = CS2VM_WindowModeFromName(argv[++argi]);
+            if( !host->cfg.window_mode )
             {
                 TORIRS_LOG("torirs: --windowmode takes fixed|resizable\n");
                 return 0;
@@ -322,9 +324,9 @@ main_parse_argument_layer(
                 TORIRS_LOG("torirs: --window takes WxH\n");
                 return 0;
             }
-            cfg.window_w = (int)w;
-            cfg.window_h = (int)h;
-            editor_launch.window_from_cli = 1;
+            host->cfg.window_w = (int)w;
+            host->cfg.window_h = (int)h;
+            host->editor_launch.window_from_cli = 1;
             continue;
         }
         /* The agent control server's port (0 picks a free one) and the file
@@ -333,14 +335,14 @@ main_parse_argument_layer(
          * that never listens would wait out its whole timeout. */
         if( strcmp(argv[argi], "--agent-port") == 0 && argi + 1 < argc )
         {
-            agent_port_text = argv[++argi];
-            if( !AgentServer_PortTextOk(agent_port_text) )
+            host->agent_port_text = argv[++argi];
+            if( !AgentServer_PortTextOk(host->agent_port_text) )
                 return 0;
             continue;
         }
         if( strcmp(argv[argi], "--agent-port-file") == 0 && argi + 1 < argc )
         {
-            agent_port_file = argv[++argi];
+            host->agent_port_file = argv[++argi];
             continue;
         }
         /*
@@ -629,7 +631,7 @@ main_parse_argument_layer(
         }
         if( positional == 0 && argv[argi][0] != '-' )
         {
-            cfg.cache_dir = argv[argi];
+            host->cfg.cache_dir = argv[argi];
             positional++;
             continue;
         }
@@ -640,8 +642,8 @@ main_parse_argument_layer(
              * indistinguishable from a typo. Only non-numeric input and
              * negative ids are invalid. */
             char* id_end = NULL;
-            cfg.viewer.interface_id = (int)strtol(argv[argi], &id_end, 10);
-            if( id_end == argv[argi] || *id_end != '\0' || cfg.viewer.interface_id < 0 )
+            host->cfg.viewer.interface_id = (int)strtol(argv[argi], &id_end, 10);
+            if( id_end == argv[argi] || *id_end != '\0' || host->cfg.viewer.interface_id < 0 )
             {
                 TORIRS_ERR("invalid interface id: %s\n", argv[argi]);
                 return 0;
@@ -663,12 +665,12 @@ main_parse_argument_layer(
      * manifest-provided --connect, while a real --connect overrides manifest
      * offline. Within one layer, connect wins just as it did before. */
     if( saw_offline && !saw_connect )
-        cfg.net.connect_target = NULL;
+        host->cfg.net.connect_target = NULL;
     /* Offline also suppresses an inherited JS5 producer. An explicit --js5 in
      * this same layer opts back into cache networking without reconnecting the
      * game transport. Later layers can override either result. */
     if( saw_offline && !saw_js5_enable )
-        executor_cfg.js5_enabled = 0;
+        host->executor_cfg.js5_enabled = 0;
     return 1;
 }
 
@@ -676,7 +678,7 @@ main_parse_argument_layer(
  * options consume a value so a literal value equal to `--manifest` is not
  * mistaken for the bootstrap option before the real parser sees it. */
 int
-main_argument_takes_value(char const* argument)
+MainArgs_TakesValue(char const* argument)
 {
     return strcmp(argument, "--manifest") == 0 || strcmp(argument, "--port") == 0 ||
            strcmp(argument, "--revconfig") == 0 || strcmp(argument, "--revconfig-cache") == 0 ||
@@ -701,9 +703,10 @@ main_argument_takes_value(char const* argument)
  * with the reason already printed.
  */
 int
-main_settle_editor_view(struct BootManifest const* boot_manifest)
+MainArgs_SettleEditorView(struct MainHost* host, struct BootManifest const* boot_manifest)
 {
-    char const* camera_text = editor_launch.view_camera_text;
+    assert(host);
+    char const* camera_text = host->editor_launch.view_camera_text;
 
     if( !camera_text && boot_manifest->editor_camera[0] )
         camera_text = boot_manifest->editor_camera;
@@ -722,20 +725,20 @@ main_settle_editor_view(struct BootManifest const* boot_manifest)
         EditorView_CameraFromValues(values, &camera);
         EditorView_SetBootCamera(&camera);
         /* The world loads around the square the camera looks at. */
-        cfg.spawn_x = camera.x / (64 * 128);
-        cfg.spawn_z = camera.z / (64 * 128);
+        host->cfg.spawn_x = camera.x / (64 * 128);
+        host->cfg.spawn_z = camera.z / (64 * 128);
     }
 
-    if( cfg.map_editor.client_id > 0 && cfg.map_editor.server != BOOTMANIFEST_EDITOR_SERVER_TCP )
+    if( host->cfg.map_editor.client_id > 0 && host->cfg.map_editor.server != BOOTMANIFEST_EDITOR_SERVER_TCP )
     {
         TORIRS_ERR("torirs: --maped-group joins a Client on a torirsmaped daemon; name it "
             "with --maped tcp://host:port\n");
         return 0;
     }
-    if( cfg.map_editor.panel != BOOTMANIFEST_EDITOR_PANEL_VIEW )
+    if( host->cfg.map_editor.panel != BOOTMANIFEST_EDITOR_PANEL_VIEW )
         return 1;
 
-    if( cfg.map_editor.server != BOOTMANIFEST_EDITOR_SERVER_TCP )
+    if( host->cfg.map_editor.server != BOOTMANIFEST_EDITOR_SERVER_TCP )
     {
         TORIRS_ERR("torirs: --editor-view joins another window's editor session: name its "
             "ToriRSMapEd with --maped tcp://host:port (an embedded server has no other "
@@ -744,11 +747,11 @@ main_settle_editor_view(struct BootManifest const* boot_manifest)
     }
     /* A view opens NO game connection: it is a window onto the editor's
      * document, and a game server dialled beside it would be a second world. */
-    if( cfg.net.connect_target && cfg.net.connect_target[0] )
+    if( host->cfg.net.connect_target && host->cfg.net.connect_target[0] )
     {
         TORIRS_LOG("torirs: an editor view opens no game connection; ignoring %s%s\n",
-            editor_launch.view_flag ? "--connect/[net:boot] " : "", cfg.net.connect_target);
-        cfg.net.connect_target = NULL;
+            host->editor_launch.view_flag ? "--connect/[net:boot] " : "", host->cfg.net.connect_target);
+        host->cfg.net.connect_target = NULL;
     }
     return 1;
 }

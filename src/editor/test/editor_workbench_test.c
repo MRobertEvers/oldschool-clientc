@@ -487,7 +487,7 @@ test_scale_snap(void)
         CHECK(ToriRSChromeScaleQ_Parse(k_parse[i].text) == k_parse[i].q, "the pin \"%s\" reads %d quarters (got %d)",
             k_parse[i].text, k_parse[i].q, ToriRSChromeScaleQ_Parse(k_parse[i].text));
     /* The whole scale the native draw path draws each step at while its
-     * bridge has only the integer tiers (main.c main_chrome_scale_apply). */
+     * bridge has only the integer tiers (main/main_canvas.c MainCanvas_ChromeScaleApply). */
     CHECK(ToriRSChromeScaleQ_Whole(4) == 4 && ToriRSChromeScaleQ_Whole(5) == 4 && ToriRSChromeScaleQ_Whole(6) == 8
               && ToriRSChromeScaleQ_Whole(7) == 8 && ToriRSChromeScaleQ_Whole(8) == 8
               && ToriRSChromeScaleQ_Whole(10) == 12 && ToriRSChromeScaleQ_Whole(12) == 12,
@@ -560,7 +560,7 @@ choose(int row)
     frame_of(&g_chrome, &g_ui);
 }
 
-/** What the host does every frame (main.c main_chrome_scale_q / _apply), the
+/** What the host does every frame (main/main_canvas.c MainCanvas_ChromeScaleQ / _apply), the
  *  display being `auto_q`. */
 static void
 host_frame(int auto_q)

@@ -222,7 +222,7 @@ void ToriRS_Pacer_NoteFrame(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_
 
 /*
  * What a native frame loop does between one App_RunOnce and the next
- * (main.c frame_loop_step): the loop's half of the frame contract (app.h,
+ * (main/main_frame.c MainFrame_Step): the loop's half of the frame contract (app.h,
  * beside the runners). Every lane that runs the shared loop -- macos, linux,
  * win32, win64, android -- decides here; the browser has no wait of its own
  * (its pacing is the event loop's).

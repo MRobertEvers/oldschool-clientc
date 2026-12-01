@@ -1,16 +1,14 @@
 #include "main/main_internal.h"
 
-/* --- the interactive frame loop -----------------------------------------
+/* --- the browser's side of the client ------------------------------------
  *
- * The loop's state lives at file scope rather than in main's frame because the
- * browser host cannot keep it there: emscripten_set_main_loop unwinds the C
- * stack and then calls back one animation frame at a time, so anything main
- * held as a local would be gone by the first tick. There is exactly one frame
- * loop per process, so file scope costs nothing and says as much.
+ * Everything the page calls (EMSCRIPTEN_KEEPALIVE, web/torirs_host.js) and
+ * everything the client asks of the page (EM_JS). The frame loop itself is
+ * MainFrame_Step(); the browser calls it through MainWeb_Tick once per
+ * animation frame, where native spins it in main().
  *
- * frame_loop_step() is one iteration of what used to be the while body,
- * verbatim; it returns 0 when the loop should stop. Native spins it; the
- * browser hands it to requestAnimationFrame.
+ * The exports are called with no context, so they name main_host; nothing
+ * else in this file does.
  */
 #if defined(TORIRS_PLATFORM_WEB)
 /* Is the page hidden? EM_JS rather than EM_ASM: the latter is rejected in
@@ -26,7 +24,7 @@ EM_JS(
  * console.warn at `label`, so a captured DevTools trace shows *why* a frame
  * ran long without the manual cross-referencing (WebSocketReceive bursts
  * against AnimationFrame durations, sample by sample) that a periodic
- * camera stutter took to trace back to frame_loop_step's own raf<->
+ * camera stutter took to trace back to MainFrame_Step's own raf<->
  * settimeout(0) pacing flip, tripped by the 600ms server tick's burst of
  * small packets. All formatting happens in C; this just posts the string. */
 EM_JS(
@@ -93,6 +91,7 @@ torirs_cmdbus_push_bytes(
     const uint8_t* data,
     int length)
 {
+    struct MainHost* host = &main_host;
     /* cmdring.h's header, restated as offsets rather than as the struct,
      * because what crosses is a byte layout and reading it as one is what makes
      * the two implementations agree. */
@@ -141,7 +140,7 @@ torirs_cmdbus_push_bytes(
             return -1;
         }
 
-        if( !CmdBus_Push(&bus, type, data + offset, (uint16_t)payload_length) )
+        if( !CmdBus_Push(&host->bus, type, data + offset, (uint16_t)payload_length) )
         {
             /* The ring is full. Not an error in the batch: the host is ahead of
              * the frame loop, and the frames it already gave us will drain. */
@@ -167,6 +166,7 @@ torirs_cmdbus_push_bytes(
 EMSCRIPTEN_KEEPALIVE void
 torirs_web_text_input(char const* text)
 {
+    struct MainHost* host = &main_host;
     unsigned char const* scan = (unsigned char const*)text;
 
     assert(text);
@@ -187,7 +187,7 @@ torirs_web_text_input(char const* text)
         /* Latin-1 only, as the TEXTINPUT arm clamps: RS fonts have no
          * glyphs beyond it. */
         if( len <= 2 && codepoint >= 32 && codepoint <= 255 )
-            CmdBus_PushKeyEvent(&bus, -1, codepoint, 0);
+            CmdBus_PushKeyEvent(&host->bus, -1, codepoint, 0);
         while( len-- > 0 && *scan )
             scan++;
     }
@@ -198,19 +198,20 @@ torirs_web_text_input(char const* text)
 EMSCRIPTEN_KEEPALIVE void
 torirs_web_key(int which)
 {
+    struct MainHost* host = &main_host;
     int const key = which == 1 ? TORIRSK_RETURN : TORIRSK_BACKSPACE;
     int const osrs = LibToriRS_OsrsKeyFromVk(which == 1 ? TORIRS_VK_ENTER : TORIRS_VK_BACKSPACE);
 
     assert(which == 0 || which == 1);
-    CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_DOWN, (uint8_t)key);
+    CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_DOWN, (uint8_t)key);
     if( osrs >= 0 )
     {
-        CmdBus_PushOsrsKey(&bus, osrs, 1, 1);
-        CmdBus_PushKeyEvent(&bus, osrs, 0, 0);
+        CmdBus_PushOsrsKey(&host->bus, osrs, 1, 1);
+        CmdBus_PushKeyEvent(&host->bus, osrs, 0, 0);
     }
-    CmdBus_PushKey(&bus, TORIRS_CMD_INPUT_KEY_UP, (uint8_t)key);
+    CmdBus_PushKey(&host->bus, TORIRS_CMD_INPUT_KEY_UP, (uint8_t)key);
     if( osrs >= 0 )
-        CmdBus_PushOsrsKey(&bus, osrs, 0, 0);
+        CmdBus_PushOsrsKey(&host->bus, osrs, 0, 0);
 }
 #endif
 
@@ -243,27 +244,28 @@ int web_pump_armed;
  * queue, which holds the boot -- unless the boot asked for a frame that has
  * not been shown yet, which it then waits for. Never the packet pump (no
  * packet is popped here), never the background queue, never a frame
- * published: those are frame_loop_step's.
+ * published: those are MainFrame_Step's.
  *
  * Returns 1 when it stepped anything, 0 when it was not armed.
  */
 EMSCRIPTEN_KEEPALIVE int
 torirs_web_io_pump(void)
 {
+    struct MainHost* host = &main_host;
     if( !web_pump_armed )
         return 0;
-    App_PumpAsync(&app, 0);
+    App_PumpAsync(&host->app, 0);
     return 1;
 }
 
 #if defined(TORIRS_PLATFORM_WEB)
-/* Loop restarts web_visibility_changed made (the contract trace's count). */
+/* Loop restarts MainWeb_VisibilityChanged made (the contract trace's count). */
 static int web_hidden_restarts;
 
 /*
  * The tab was hidden: keep the loop running, on a timer.
  *
- * frame_loop_step paces a hidden tab with settimeout(50) (the pacing block:
+ * MainFrame_Step paces a hidden tab with settimeout(50) (the pacing block:
  * "keep the socket drained, don't draw"), but it can only choose that from
  * inside a frame, and a tab hidden while the loop is on requestAnimationFrame
  * has no next frame: the browser never fires the callback it has already
@@ -289,20 +291,21 @@ static int web_hidden_restarts;
  * keep firing for a hidden tab.
  */
 EM_BOOL
-web_visibility_changed(
+MainWeb_VisibilityChanged(
     int event_type,
     EmscriptenVisibilityChangeEvent const* event,
     void* user)
 {
+    struct MainHost* host = &main_host;
     (void)event_type;
     (void)user;
     assert(event);
-    if( !web_pump_armed || !event->hidden || main_pacing.paced_mode != EM_TIMING_RAF )
+    if( !web_pump_armed || !event->hidden || host->pacing.paced_mode != EM_TIMING_RAF )
         return EM_FALSE;
-    main_pacing.paced_mode = EM_TIMING_SETTIMEOUT;
-    main_pacing.paced_value = 50;
+    host->pacing.paced_mode = EM_TIMING_SETTIMEOUT;
+    host->pacing.paced_value = 50;
     /* The next callback is a timer's: its period is not a vsync. */
-    main_pacing.prev_paced_mode = EM_TIMING_SETTIMEOUT;
+    host->pacing.prev_paced_mode = EM_TIMING_SETTIMEOUT;
     emscripten_set_main_loop_timing(EM_TIMING_SETTIMEOUT, 50);
     emscripten_pause_main_loop();
     emscripten_resume_main_loop();
@@ -323,9 +326,10 @@ web_visibility_changed(
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_set_unlocked(int unlocked)
 {
-    if( !sock || !NetTransport_IsReplay(sock) )
+    struct MainHost* host = &main_host;
+    if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
-    NetTransport_ReplaySetUnlocked(sock, unlocked);
+    NetTransport_ReplaySetUnlocked(host->sock, unlocked);
     return 1;
 }
 
@@ -335,54 +339,59 @@ torirs_replay_set_unlocked(int unlocked)
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_set_speed(int speed_milli)
 {
-    if( !sock || !NetTransport_IsReplay(sock) )
+    struct MainHost* host = &main_host;
+    if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
     if( speed_milli < NET_TRANSPORT_REPLAY_SPEED_MIN || speed_milli > NET_TRANSPORT_REPLAY_SPEED_MAX )
         return 0;
-    NetTransport_ReplaySetSpeed(sock, speed_milli);
+    NetTransport_ReplaySetSpeed(host->sock, speed_milli);
     return 1;
 }
 
 /*
  * The scrubber (replay/replay_scrub.h, the page's seek / step / hold / run).
  * Each answers 1 when the transport took it. A seek from a client the
- * recording's end logged out logs it back in (main_rsprox_replay_relogin).
+ * recording's end logged out logs it back in (MainReplay_Relogin).
  */
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_seek(int tick)
 {
-    if( !sock || !NetTransport_IsReplay(sock) )
+    struct MainHost* host = &main_host;
+    if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
-    NetTransport_ReplaySeek(sock, tick);
-    main_rsprox_replay_relogin();
+    NetTransport_ReplaySeek(host->sock, tick);
+    MainReplay_Relogin(host);
     return 1;
 }
 
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_step(int ticks)
 {
-    if( !sock || !NetTransport_IsReplay(sock) )
+    struct MainHost* host = &main_host;
+    if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
-    NetTransport_ReplayStep(sock, ticks);
-    main_rsprox_replay_relogin();
+    NetTransport_ReplayStep(host->sock, ticks);
+    MainReplay_Relogin(host);
     return 1;
 }
 
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_hold(void)
 {
-    if( !sock || !NetTransport_IsReplay(sock) )
+    struct MainHost* host = &main_host;
+    if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
-    NetTransport_ReplayHold(sock);
+    NetTransport_ReplayHold(host->sock);
     return 1;
 }
 
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_run(void)
 {
-    if( !sock || !NetTransport_IsReplay(sock) )
+    struct MainHost* host = &main_host;
+    if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
-    NetTransport_ReplayRun(sock);
+    NetTransport_ReplayRun(host->sock);
     return 1;
 }
 
@@ -392,13 +401,14 @@ torirs_replay_run(void)
 EMSCRIPTEN_KEEPALIVE char*
 torirs_replay_status_json(void)
 {
+    struct MainHost* host = &main_host;
     struct NetTransportReplayStatus st;
     char* json;
     int const cap = 512;
 
-    if( !sock || !NetTransport_IsReplay(sock) )
+    if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return NULL;
-    NetTransport_ReplayGetStatus(sock, &st);
+    NetTransport_ReplayGetStatus(host->sock, &st);
     json = malloc((size_t)cap);
     assert(json);
     snprintf(json, (size_t)cap,
@@ -417,9 +427,10 @@ torirs_replay_status_json(void)
 EMSCRIPTEN_KEEPALIVE char*
 torirs_replay_timeline_json(void)
 {
-    if( !sock || !NetTransport_IsReplay(sock) )
+    struct MainHost* host = &main_host;
+    if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return NULL;
-    return NetTransport_ReplayTimelineJson(sock);
+    return NetTransport_ReplayTimelineJson(host->sock);
 }
 
 /* The boot marks and both runners' counters as JSON, malloc'd; the page
@@ -427,7 +438,8 @@ torirs_replay_timeline_json(void)
 EMSCRIPTEN_KEEPALIVE char*
 torirs_telemetry_json(void)
 {
-    return ToriRS_BootTelemetry_Json(&app.frame_runner, &app.packet_runner);
+    struct MainHost* host = &main_host;
+    return ToriRS_BootTelemetry_Json(&host->app.frame_runner, &host->app.packet_runner);
 }
 
 /* Where the heap is: ToriMem's group tree, five levels deep, groups of 1 MB
@@ -445,19 +457,20 @@ torirs_mem_tree_json(void)
  * ToriRS_RendererKind + 1 -- the value Client Settings stores, under the same
  * two refusals (app_plugin_display_setting_set): one this lane does not
  * offer is not stored. The switch happens at the next frame boundary
- * (renderer_follow_request). 1: asked. For the page's own recovery, and for
+ * (MainRenderer_FollowRequest). 1: asked. For the page's own recovery, and for
  * driving a switch from a browser test. */
 EMSCRIPTEN_KEEPALIVE int
 torirs_web_renderer_request(int value)
 {
-    if( app.host.renderer_active < 0 || value < RS_CS2_RENDERER_LAUNCH_DEFAULT ||
+    struct MainHost* host = &main_host;
+    if( host->app.host.renderer_active < 0 || value < RS_CS2_RENDERER_LAUNCH_DEFAULT ||
         value > RS_CS2_RENDERER_MAX )
         return 0;
     if( value != RS_CS2_RENDERER_LAUNCH_DEFAULT &&
-        !(app.host.renderer_available & (1u << (unsigned)(value - 1))) )
+        !(host->app.host.renderer_available & (1u << (unsigned)(value - 1))) )
         return 0;
-    app.host.renderer_picked = true;
-    RS_CS2Host_SetOption(&app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_RENDERER, value);
+    host->app.host.renderer_picked = true;
+    RS_CS2Host_SetOption(&host->app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_RENDERER, value);
     return 1;
 }
 
@@ -485,18 +498,21 @@ torirs_heap_peak(void)
 
 /* The browser owns the frame clock, so the loop is inverted: instead of the
  * client calling the platform once per iteration, the platform calls the
- * client. Same step function either way. */
+ * client. Same step function either way. `arg` is main_host, handed to
+ * emscripten_set_main_loop_arg by main(). */
 void
-frame_loop_tick(void)
+MainWeb_Tick(void* arg)
 {
-    if( frame_loop_step() )
+    struct MainHost* host = (struct MainHost*)arg;
+    assert(host);
+    if( MainFrame_Step(host) )
         return;
     web_pump_armed = 0;
     emscripten_cancel_main_loop();
     /* Close the final CPU calibration interval before capture/destruction. */
     TorirsPerf_Shutdown();
-    frame_loop_teardown();
-    main_shutdown(&app);
+    MainTeardown_FrameLoop(host);
+    MainTeardown_Shutdown(host, &host->app);
 }
 #endif
 

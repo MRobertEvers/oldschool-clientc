@@ -10,7 +10,7 @@
  *
  * WHY A THREAD
  *
- * main.c's loop is `while( frame_loop_step() )`: a blocking loop that owns the
+ * main.c's loop is `while( MainFrame_Step(host) )`: a blocking loop that owns the
  * stack it runs on, and the shape every native lane uses. Android's UI thread
  * cannot host it -- a blocked UI thread is an ANR in five seconds. The web lane
  * had to invert its loop for the same reason (it hands control to

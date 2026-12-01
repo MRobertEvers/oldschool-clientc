@@ -8,9 +8,9 @@
 # shrink: you cannot add a new reach-in without editing it, and you cannot fix
 # one without deleting its line.
 #
-# Two of these are not defects. src/main.c and src/executor_config.c are the
-# process host -- they construct the App and hand it the frame, which is what a
-# host does. Everything else below is a module that was moved out of app.c and
+# Two of these are not defects. src/main.c (with the src/main/ modules it is
+# split into) and src/executor_config.c are the process host -- they
+# construct the App and hand it the frame, which is what a host does. Everything else below is a module that was moved out of app.c and
 # kept a pointer back in, and is a candidate for the parameter treatment.
 #
 # Recorded 2026-09-14 at v3 82f3e3e24, before the first Tier 0 extraction.
@@ -266,6 +266,12 @@
 struct-App-fields: 148
 
 src/main.c
+src/main/main_canvas.c
+src/main/main_dump.c
+src/main/main_present.c
+src/main/main_renderer.c
+src/main/main_sim.c
+src/main/main_teardown.c
 src/executor_config.c
 
 src/bootmanifest/bootmanifest.c

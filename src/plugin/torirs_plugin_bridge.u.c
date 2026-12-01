@@ -1828,7 +1828,7 @@ app_plugin_capability(void* user, char const* name)
     /*
      * A BOOT fact, and it must be answerable at on_start.
      *
-     * The touch policy used to be written from frame_loop_step, which runs after
+     * The touch policy used to be written from MainFrame_Step, which runs after
      * PluginHost_Start: a plugin asking here at on_start -- the only place a
      * key declaration can be made, and the only place ExpectAbsent used to be
      * legal -- was told false on every lane and true from frame one, with

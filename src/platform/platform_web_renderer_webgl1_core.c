@@ -340,7 +340,7 @@ es2_state_reset(struct TRSPK_Renderer_ES2* renderer)
  * the shader compiler, the program linker, the GL error drain -- have no
  * renderer in scope and threading one through them would be plumbing for a
  * string that cannot vary: main.c starts at most one GPU renderer at a time
- * (renderer_start asserts it) and the value is the LANE's, fixed for the
+ * (MainRenderer_Start asserts it) and the value is the LANE's, fixed for the
  * build. TRSPK_Renderer_ES2_New sets it; it is a literal owned by the lane file.
  */
 static char const* g_es2_name = "ES2";

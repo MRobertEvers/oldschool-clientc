@@ -5,7 +5,7 @@
  * What a frame does with its picture when the lane may have nowhere to put
  * one (PlatformWindow_CanPresent false: Android while its activity is stopped
  * or its SurfaceView is being recreated, a phone-width plugin page over the
- * game). One decision per frame, made by the shared loop (frame_loop_step,
+ * game). One decision per frame, made by the shared loop (MainFrame_Step,
  * main.c) for every lane, and tested through a fake lane
  * (platform/test/loop_lane_test.c).
  *

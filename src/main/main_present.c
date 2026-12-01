@@ -121,7 +121,8 @@ capture_from_software(
 }
 
 void
-interactive_render_present(
+MainPresent_Frame(
+    struct MainHost* host,
     struct App* app,
     struct PlatformWindow* platform,
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
@@ -133,6 +134,7 @@ interactive_render_present(
     bool world_depth,
     enum MainOsrsRenderer world_osrs)
 {
+    assert(host);
     int const interface_scale_mode = RS_CS2Host_UiScaleMode(&app->host);
     struct ClientScaleSettings client_scale;
 
@@ -204,7 +206,7 @@ interactive_render_present(
                 FrameStats_Count(FRAME_STATS_CTR_PICK_FRAMES, 1);
             }
             ToriPlatformWin32_Renderer_D3D9_SetFrameElapsed(
-                d3d9, PlatformWindow_TicksUs() - main_pacing.s_timing_frame_start_us);
+                d3d9, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
             {
                 uint64_t const t_rf = FrameStats_Now();
                 TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
@@ -294,12 +296,12 @@ interactive_render_present(
             }
             /* The dual-core lane renders this same renderer: told once. */
             ToriPlatformAndroid_Renderer_GLES2_SetFrameElapsed(
-                gles2, PlatformWindow_TicksUs() - main_pacing.s_timing_frame_start_us);
+                gles2, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
             TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
             {
 #if defined(TORIRS_HAVE_GLES2_DUALCORE)
-                if( gles2_dualcore_lane )
-                    ToriPlatformAndroid_Renderer_GLES2_DualCore_RenderFrame(gles2_dualcore_lane, &frame);
+                if( host->renderer.gles2_dualcore_lane )
+                    ToriPlatformAndroid_Renderer_GLES2_DualCore_RenderFrame(host->renderer.gles2_dualcore_lane, &frame);
                 else
 #endif
                     if( world_depth )
@@ -383,7 +385,7 @@ interactive_render_present(
                 pick_armed = 1;
             }
             ToriPlatformWeb_Renderer_WebGL2_SetFrameElapsed(
-                webgl2, PlatformWindow_TicksUs() - main_pacing.s_timing_frame_start_us);
+                webgl2, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
             TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
             {
                 if( world_osrs == MAIN_OS241TFA )
@@ -461,7 +463,7 @@ interactive_render_present(
                 pick_armed = 1;
             }
             ToriPlatformWeb_Renderer_WebGL1_SetFrameElapsed(
-                webgl1, PlatformWindow_TicksUs() - main_pacing.s_timing_frame_start_us);
+                webgl1, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
             TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
             {
                 if( world_depth )
@@ -542,7 +544,7 @@ interactive_render_present(
                 pick_armed = 1;
             }
             ToriPlatformAndroid_Renderer_GLES3_SetFrameElapsed(
-                gles3, PlatformWindow_TicksUs() - main_pacing.s_timing_frame_start_us);
+                gles3, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
             TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
             {
                 if( world_osrs == MAIN_OS241TFA )
@@ -598,7 +600,7 @@ interactive_render_present(
         int const chrome_w = PlatformWindow_ChromeWidth(platform);
         int const chrome_h = PlatformWindow_ChromeHeight(platform);
         /* TORIRS_REBUILD_TIMING's host half (ToriPlatformSDL2_Renderer_GL3_TimingReport). */
-        uint64_t const gl3_before_us = PlatformWindow_TicksUs() - main_pacing.s_timing_frame_start_us;
+        uint64_t const gl3_before_us = PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us;
         uint64_t gl3_build_us = 0u;
         uint64_t gl3_present_us;
 
@@ -630,10 +632,10 @@ interactive_render_present(
                 pick_armed = 1;
             }
             ToriPlatformSDL2_Renderer_GL3_SetFrameElapsed(
-                gl3, PlatformWindow_TicksUs() - main_pacing.s_timing_frame_start_us);
+                gl3, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
             TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
             {
-                enum MainOsrsRenderer const world_osrs = renderer_active_osrs();
+                enum MainOsrsRenderer const world_osrs = MainRenderer_ActiveOsrs(host);
                 if( world_osrs == MAIN_OS241TFA )
                     ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame(gl3, &frame);
                 else if( world_osrs == MAIN_OS235SAILING )
@@ -717,7 +719,7 @@ interactive_render_present(
 
             /* Damage is measured in layout pixels; the buffer it presents is
              * the render's. */
-            main_damage_to_buffer(platform, &dx, &dy, &dw, &dh);
+            MainRenderer_DamageToBuffer(platform, &dx, &dy, &dw, &dh);
             PlatformWindow_SetPresentDamage(platform, dx, dy, dw, dh);
             n = App_DamageRects(app, &dr);
             if( n > 0 )
@@ -732,7 +734,7 @@ interactive_render_present(
                     rects[i][1] = dr[i].y;
                     rects[i][2] = dr[i].w;
                     rects[i][3] = dr[i].h;
-                    main_damage_to_buffer(
+                    MainRenderer_DamageToBuffer(
                         platform, &rects[i][0], &rects[i][1], &rects[i][2], &rects[i][3]);
                 }
                 PlatformWindow_SetPresentDamageRects(platform, (int const(*)[4])rects, n);
@@ -755,7 +757,7 @@ interactive_render_present(
  * swapchain explicitly does not preserve its backbuffer.  Leave GPU front
  * buffers alone; the window/compositor retains the last committed frame. */
 void
-interactive_present_retained(
+MainPresent_Retained(
     struct PlatformWindow* platform,
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
     struct ToriPlatformWin32_Renderer_D3D9* d3d9,

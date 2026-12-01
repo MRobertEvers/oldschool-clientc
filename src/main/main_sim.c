@@ -3,7 +3,7 @@
 /* Render one frame into a BMP for the CS2 harness. Same path TORIRS_EXIT_BMP
  * uses, so a harness frame and an exit frame are the same picture. */
 void
-harness_shot(
+MainSim_HarnessShot(
     void* user,
     char const* path)
 {
@@ -17,41 +17,30 @@ harness_shot(
 
 /* Run the script the CS2 harness posted: the main queue's one drain. */
 void
-harness_drain(void* user)
+MainSim_HarnessDrain(void* user)
 {
     struct App* app = (struct App*)user;
     assert(app);
     (void)App_DrainMain(app, 0);
 }
 
-struct MainHarness main_harness = {
-    .sim_pixels = NULL,
-    .sim_pixel_count = 0,
-    .sim_sound_id = -1,
-    .sim_song_id = -1,
-    .sim_jingle_id = -1,
-    .sim_sound_loops = 1,
-    .sim_openmain = -1,
-    .sim_openside = -1,
-    .sim_openchat = -1,
-};
 
 void
-sim_render_frame(struct App* app)
+MainSim_RenderFrame(struct MainHost* host, struct App* app)
 {
+    assert(host);
     size_t const want = (size_t)UITREE_LAYOUT_ROOT_W * (size_t)UITREE_LAYOUT_ROOT_H;
 
     /* Reallocated on growth: the canvas is no longer fixed for the life of the
      * process, and App_Render writes exactly want ints. */
-    if( !main_harness.sim_pixels || main_harness.sim_pixel_count < want )
+    if( !host->harness.sim_pixels || host->harness.sim_pixel_count < want )
     {
-        int* grown = ToriMem_Realloc(ToriMem_Process(), main_harness.sim_pixels, want * sizeof(int));
+        int* grown = ToriMem_Realloc(ToriMem_Process(), host->harness.sim_pixels, want * sizeof(int));
         assert(grown);
-        main_harness.sim_pixels = grown;
-        main_harness.sim_pixel_count = want;
+        host->harness.sim_pixels = grown;
+        host->harness.sim_pixel_count = want;
     }
-    App_Render(app, main_harness.sim_pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+    App_Render(app, host->harness.sim_pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
 }
 
-struct MainQuestVerdict main_quest;
 

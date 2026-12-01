@@ -746,7 +746,7 @@ Editor_HotkeyRun(
         return 1;
     }
     /* View > Chrome scale: Auto, then the steps in order. The host applies
-     * the scale on its next frame (main.c main_chrome_scale_q). */
+     * the scale on its next frame (main/main_canvas.c MainCanvas_ChromeScaleQ). */
     if( action >= EDITOR_HK_VIEW_SCALE_AUTO && action <= EDITOR_HK_VIEW_SCALE_300 )
     {
         int const step = action - EDITOR_HK_VIEW_SCALE_100;
@@ -760,7 +760,7 @@ Editor_HotkeyRun(
         return 1;
     }
     /* View > Text rendering: the host hands it to the chrome on its next
-     * frame (main.c main_chrome_scale_apply), beside the scale. */
+     * frame (main/main_canvas.c MainCanvas_ChromeScaleApply), beside the scale. */
     if( action == EDITOR_HK_VIEW_TEXT_BITMAP || action == EDITOR_HK_VIEW_TEXT_SMOOTH )
     {
         Editor_UiSetTextSmooth(ui, action == EDITOR_HK_VIEW_TEXT_SMOOTH);

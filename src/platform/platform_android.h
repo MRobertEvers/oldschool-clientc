@@ -22,7 +22,7 @@
  * implementations take one mutex and hold it only long enough to move a value.
  *
  * Why a second thread at all, when Android would happily call back into a
- * Choreographer callback: main.c's loop is `while( frame_loop_step() )`, a
+ * Choreographer callback: main.c's loop is `while( MainFrame_Step(host) )`, a
  * blocking loop that owns the stack it runs on, and the desktop lanes are the
  * ones that must keep working. The web lane already had to invert this (it
  * hands the loop to requestAnimationFrame and never returns), and doing that

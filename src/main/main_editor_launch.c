@@ -1,16 +1,17 @@
 #include "main/main_internal.h"
 
-struct MainEditorLaunch editor_launch;
 
 /** `tcp://host:port`, `ws://host[:port][/path]` or `wss://...` into
  *  editor_launch.maped_host and *out_port. On the web the URL itself is the socket's
  *  (torirs_host.js hands emscripten a ws(s) URL); here only host and port are
  *  kept, for the label and a native dial. 0 on a malformed URL. */
 int
-main_parse_maped_url(
+MainEditorLaunch_ParseMapedUrl(
+    struct MainHost* host,
     char const* url,
     int* out_port)
 {
+    assert(host);
     char const* rest;
     size_t host_length;
     int port;
@@ -40,19 +41,19 @@ main_parse_maped_url(
         if( !close )
             return 0;
         host_length = (size_t)(close - rest - 1);
-        if( host_length == 0 || host_length >= sizeof(editor_launch.maped_host) )
+        if( host_length == 0 || host_length >= sizeof(host->editor_launch.maped_host) )
             return 0;
-        memcpy(editor_launch.maped_host, rest + 1, host_length);
-        editor_launch.maped_host[host_length] = '\0';
+        memcpy(host->editor_launch.maped_host, rest + 1, host_length);
+        host->editor_launch.maped_host[host_length] = '\0';
         rest = close + 1;
     }
     else
     {
         host_length = strcspn(rest, ":/");
-        if( host_length == 0 || host_length >= sizeof(editor_launch.maped_host) )
+        if( host_length == 0 || host_length >= sizeof(host->editor_launch.maped_host) )
             return 0;
-        memcpy(editor_launch.maped_host, rest, host_length);
-        editor_launch.maped_host[host_length] = '\0';
+        memcpy(host->editor_launch.maped_host, rest, host_length);
+        host->editor_launch.maped_host[host_length] = '\0';
         rest += host_length;
     }
 
@@ -81,7 +82,7 @@ main_parse_maped_url(
  * (the headless harnesses) reads nothing.
  */
 int
-main_editor_layout_window(
+MainEditorLaunch_LayoutWindow(
     int* io_w,
     int* io_h,
     int* out_x,

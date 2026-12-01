@@ -1113,7 +1113,7 @@
    * The client's own saved pick is in its preferences, which it has not read
    * yet -- so the page keeps its own note of the renderer the client last
    * reported running (window.torirsRendererActive, from main.c
-   * renderer_publish) in localStorage.
+   * MainRenderer_Publish) in localStorage.
    *
    * THE RULE (owner, 2026-11-16): if a renderer ever fails, fall back to
    * software. "Fails" is any of:
@@ -1205,7 +1205,7 @@
       isGpu: kind => !!GPU[kind],
       name: kind => GPU[kind] || (kind === null ? 'unknown' : 'software'),
       active: () => active,
-      /** main.c renderer_publish. */
+      /** main/main_renderer.c MainRenderer_Publish. */
       report(kind, picked) {
         if (kind === active && !picked) { return; }
         active = kind;

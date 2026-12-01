@@ -67,7 +67,7 @@
 #else
 /* Software-only builds (e.g. the Win32/GDI backend) never include the GL header,
  * so struct ToriPlatformSDL2_Renderer_GL3 needs a file-scope forward declaration -- otherwise the
- * opaque `gl3` pointer in interactive_render_present() and the file-scope `gl3`
+ * opaque `gl3` pointer in MainPresent_Frame() and the file-scope `gl3`
  * are two distinct incomplete types and the call is a type error. */
 struct ToriPlatformSDL2_Renderer_GL3;
 #endif
@@ -88,7 +88,7 @@ struct ToriPlatformWin32_Renderer_D3D9;
  * for which world path is running. Each lane forks it into its own
  * translation units and builds TWO renderers on top -- a painter one and a
  * depth one -- which is why the flags come in pairs and why this file, not
- * a mode field, is what selects between them. @see renderer_active_is_depth.
+ * a mode field, is what selects between them. @see MainRenderer_ActiveIsDepth.
  * Exactly two of the four families are built for any one lane, which is why
  * every block below is behind its own TORIRS_HAVE_*.
  */
@@ -97,13 +97,6 @@ struct ToriPlatformWin32_Renderer_D3D9;
 #include "platform/platform_androidarmv7_renderer_opengles2.h"
 #if defined(TORIRS_HAVE_GLES2_DUALCORE)
 #include "platform/platform_androidarmv7_renderer_opengles2_dualcore.h"
-#endif
-#if defined(TORIRS_HAVE_GLES2_DUALCORE)
-/* NULL unless --gles2-dualcore was passed: the ES2 core behind `gles2`,
- * driven through the dual-core lane (which wraps it and does not own it).
- * Android-only -- it is the second Krait core, which no browser has.
- * Declared with the includes, above the frame functions that read it. */
-extern struct ToriPlatformAndroid_Renderer_GLES2_DualCore* gles2_dualcore_lane;
 #endif
 #else
 struct ToriPlatformAndroid_Renderer_GLES2;
@@ -206,7 +199,7 @@ struct ToriPlatformAndroid_Renderer_GLES3;
  * TORIRS_MAX_FRAMES frame count and the TORIRS_BOOT_STATS report. */
 struct MainHarness
 {
-    /* The SIM lane's canvas, kept across frames and released by main_shutdown. */
+    /* The SIM lane's canvas, kept across frames and released by MainTeardown_Shutdown. */
     int* sim_pixels;
     size_t sim_pixel_count;
     int sim_sound_id;
@@ -246,7 +239,7 @@ struct MainHarness
  * depth passes are two whole renderers rather than two modes of one: this is
  * the one place that knows which was brought up, and calling the right entry
  * point here is what keeps the test out of the renderers themselves.
- * @see renderer_active_is_depth. */
+ * @see MainRenderer_ActiveIsDepth. */
 /* The current frame's start: how much of the frame had gone before the
  * render, for the world-build prefill budget of the lanes that stage builds
  * (GL3, WebGL2, GLES3, WebGL1, GLES2, D3D9: each one's SetFrameElapsed) and
@@ -274,7 +267,7 @@ struct MainPacing
 #if defined(TORIRS_PLATFORM_WEB)
     /* Shortest raf-paced `period` seen -- a self-calibrating stand-in for "one
      * vsync" on web, where Emscripten never tells C the display's actual
-     * refresh rate. See the TORIRS_PERF raf-miss check in frame_loop_step.
+     * refresh rate. See the TORIRS_PERF raf-miss check in MainFrame_Step.
      * Only raf-mode periods may feed it: a settimeout(0) boot iteration runs
      * ~1ms after its predecessor, and one such sample as the baseline would
      * flag every normal 8ms frame after boot as a miss. */
@@ -287,7 +280,7 @@ struct MainPacing
     int paced_value;
     /* The mode that scheduled the PREVIOUS callback. paced_mode is the one
      * that scheduled this callback until the end of the frame installs the
-     * next (web_pace_next_frame). A period is a vsync measure only when both
+     * next (MainPacing_WebPaceNextFrame). A period is a vsync measure only when both
      * of its ends were raf callbacks: the first raf callback after a
      * timer-paced frame comes at the first vsync after an arbitrary start. */
     int prev_paced_mode;
@@ -296,14 +289,13 @@ struct MainPacing
     struct ToriRS_DisplayPeriod display_period;
 #endif
 };
-/* Which OSRS z-buffer renderer draws (renderer_active_osrs). */
+/* Which OSRS z-buffer renderer draws (MainRenderer_ActiveOsrs). */
 enum MainOsrsRenderer
 {
     MAIN_OSRS_NONE = 0,
     MAIN_OS235SAILING,
     MAIN_OS241TFA,
 };
-
 
 /* t.finish(code): set the frame max_frames checks stops the loop under.
  * quest_exit_pending distinguishes "never finished" from "finished with exit
@@ -337,7 +329,7 @@ struct MainEditorLaunch
     /** --window on the command line: the editor's saved window box must not
      *  override it. Set while the arguments are read. */
     int window_from_cli;
-    /** The map editor's saved window position (main_editor_layout_window),
+    /** The map editor's saved window position (MainEditorLaunch_LayoutWindow),
      *  applied once the OS window exists. */
     int window_placed;
     int window_x;
@@ -359,7 +351,7 @@ struct MainEditorLaunch
  *   - once a second the frame loop heartbeats every session this process
  *     opened (its frames running IS the leader being here; a barrier that
  *     held them for seconds must not read as a hung leader) and runs the
- *     reaper (main_launch_tick);
+ *     reaper (MainLaunch_Tick);
  *   - the process's exit kills every member (atexit -> LaunchSessions_Free;
  *     SDL turns SIGTERM/SIGINT into a quit, which returns through main).
  *     A SIGKILLed leader runs nothing: its members' TORIRS_LAUNCH_LEADER_PID
@@ -428,7 +420,6 @@ struct MainArgState
     int renderer_flag;
 };
 
-
 #define MAIN_LOOP_TRACE_FRAMES 250
 
 /* The frame loop's summary line (main/main_trace.c). */
@@ -448,51 +439,131 @@ struct MainLoopTrace
     uint64_t cycle_start;
 };
 
-/* ---- shared between the main/ modules ---------------------------------- */
+/* The renderer that draws, and every back end this lane built
+ * (main/main_renderer.c). */
+struct MainRenderer
+{
+    /* NULL unless the desktop-GL renderer was built AND --opengl3 was passed. */
+    struct ToriPlatformSDL2_Renderer_GL3* gl3;
+    /* NULL unless the Win32 fixed-function D3D9 renderer was selected. */
+    struct ToriPlatformWin32_Renderer_D3D9* d3d9;
+    /* NULL unless the Android GLES2 renderer was built AND --gles2 was passed. */
+    struct ToriPlatformAndroid_Renderer_GLES2* gles2;
+    /* NULL unless the WebGL2 renderer was built AND --webgl2 was passed. */
+    struct ToriPlatformWeb_Renderer_WebGL2* webgl2;
+    /* NULL unless the WebGL1 renderer was built AND --webgl1 was passed. */
+    struct ToriPlatformWeb_Renderer_WebGL1* webgl1;
+    /* NULL unless the GLES3 renderer was built AND --gles3 was passed. */
+    struct ToriPlatformAndroid_Renderer_GLES3* gles3;
+    /* NULL unless --gles2-dualcore was passed: the ES2 core behind `gles2`,
+     * driven through the dual-core lane (which wraps it and does not own it).
+     * Android-only -- it is the second Krait core, which no browser has.
+     * Declared with the includes, above the frame functions that read it. */
+    struct ToriPlatformAndroid_Renderer_GLES2_DualCore* gles2_dualcore_lane;
+    /* --- the renderer, and switching it live ---------------------------------
+     *
+     * Exactly one of the handles above is live, or none for Soft3D, and which one
+     * is `renderer_active`. The launch's flags choose the first; after that
+     * Client Settings may choose another (device option RS_CS2_DEVICEOPTION_RENDERER),
+     * and MainRenderer_FollowRequest() swaps it between two frames: the old
+     * renderer is freed, the window is moved to the new way of presenting, and
+     * the new renderer is started and handed the scene's resources again. None of
+     * that touches the App, the network or the plugins -- the loop simply draws
+     * the next frame with a different renderer.
+     */
+    enum ToriRS_RendererKind active;
+    /* What the launch's flags chose -- the meaning of RS_CS2_RENDERER_LAUNCH_DEFAULT.
+     * Moved to the renderer actually running if the launch's could not start. */
+    enum ToriRS_RendererKind launch;
+    /* The option value whose start failed, or 0. Not retried until the pick
+     * moves, or every frame would tear the renderer down and fail again. */
+    int refused;
+    /* --gles2-dualcore: the dual-core lane wraps GLES2 whenever it starts. */
+    bool gles2_dualcore;
+    /* A renderer flag was given: the saved pick does not decide this launch. */
+    bool launch_flagged;
+    /* The window was asked to start the client over for a renderer it cannot
+     * present live (PlatformWindow_PresentOnRestart); asked once. */
+    bool restart_asked;
+    /* What each frame does with no surface, and the re-bake owed when it returns
+     * (platform/surface_plan.h). */
+    struct ToriRS_SurfacePlan surface_plan;
+};
 
-/* main.c */
-extern struct App app;
-extern struct ToriRS_ExecutorConfig executor_cfg;
-extern struct AppConfig cfg;
-extern struct PlatformWindow* platform;
-extern struct LibToriRS_Input* input;
-extern struct ToriRS_CmdBus bus;
-extern struct ToriRS_CmdBus platform_bus;
-extern FILE* replay;
-extern uint64_t replay_now;
-extern struct ToriPlatformSDL2_Renderer_GL3* gl3;
-extern struct ToriPlatformWin32_Renderer_D3D9* d3d9;
-extern struct ToriPlatformAndroid_Renderer_GLES2* gles2;
-extern struct ToriPlatformWeb_Renderer_WebGL2* webgl2;
-extern struct ToriPlatformWeb_Renderer_WebGL1* webgl1;
-extern struct ToriPlatformAndroid_Renderer_GLES3* gles3;
-extern struct PlatformAudio* audio;
-extern struct ToriRS_AudioCommand audio_commands[TORIRS_AUDIO_QUEUE_MAX];
-extern struct NetTransport* sock;
-extern int input_frame_pending;
-extern char const* agent_port_text;
-extern char const* agent_port_file;
-extern struct AgentServer* agent_server;
+/*
+ * The client process: everything main() builds and the frame loop reads.
+ *
+ * There is one, main_host (main.c). It lives in static storage because the
+ * browser unwinds main()'s stack and then calls the loop back a frame at a
+ * time (emscripten_set_main_loop_arg); everything else is handed a pointer to
+ * it. Only the entry points the platform calls with no context -- main, the
+ * JS exports, signal and IO callbacks -- name main_host itself.
+ */
+struct MainHost
+{
+    struct App app;
+    struct AppConfig cfg;
+    struct ToriRS_ExecutorConfig executor_cfg;
+    struct PlatformWindow* platform;
+    struct LibToriRS_Input input_storage;
+    struct LibToriRS_Input* input;
+    /* The ring is 128KB and there is exactly one bus per process. */
+    struct ToriRS_CmdBus bus;
+    /* The OUTBOUND bus: what the App asks of the platform (TORIRS_CMD_PLATFORM_*),
+     * drained into PlatformWindow_* calls every frame. Its own ring, so the
+     * inbound one stays the replay record. */
+    struct ToriRS_CmdBus platform_bus;
+    FILE* cmd_replay;
+    uint64_t cmd_replay_now;
+    struct NetTransport* sock;
+    struct PlatformAudio* audio;
+    struct ToriRS_AudioCommand audio_commands[TORIRS_AUDIO_QUEUE_MAX];
+    /*
+     * --replay FILE (or TORIRS_RSPROX_REPLAY): an RSProx recording this client
+     * plays as its server (platform/net_transport_replay.c), with its --replay-at
+     * seek list, --replay-digest stage machine and seek state
+     * (replay/replay_viewer.h).
+     */
+    struct ReplayViewer rsprox_replay;
+    struct MainEditorLaunch editor_launch;
+    /* Retain gesture/key one-shots while App_RunOnce is holding the last committed
+     * visual frame. They are cleared only after a stable tree reaches interaction. */
+    int input_frame_pending;
+    /* The agent control server (agent/agent_server.h, docs/AGENT_API.md): what
+     * --agent-port and --agent-port-file said (NULL: the TORIRS_AGENT_PORT and
+     * TORIRS_AGENT_PORT_FILE variables decide), and the server while it listens.
+     * NULL when nobody asked for one, which is every ordinary run. */
+    char const* agent_port_text;
+    char const* agent_port_file;
+    struct AgentServer* agent_server;
+    struct MainPacing pacing;
+    struct MainHarness harness;
+    struct MainQuestVerdict quest;
+    struct MainLoopTrace loop_trace;
+    struct MainRenderer renderer;
+};
+
+extern struct MainHost main_host;
+
+/* ---- shared between the main/ modules ---------------------------------- */
 
 /* main/main_sim.c */
 void
-harness_shot(
+MainSim_HarnessShot(
     void* user,
     char const* path);
 void
-harness_drain(void* user);
-extern struct MainHarness main_harness;
+MainSim_HarnessDrain(void* user);
 void
-sim_render_frame(struct App* app);
-extern struct MainQuestVerdict main_quest;
+MainSim_RenderFrame(struct MainHost* host, struct App* app);
 
 /* main/main_sim_input.c */
 struct SimHotkey*
-sim_hotkey_parse(
+MainSim_HotkeyParse(
     char const* text,
     int* out_count);
 void
-sim_hotkey_step(
+MainSim_HotkeyStep(
     struct ToriRS_CmdBus* bus,
     struct SimHotkey* entries,
     int count,
@@ -501,21 +572,22 @@ sim_hotkey_step(
 
 /* main/main_dump.c */
 int
-dump_node_hidden(
+MainDump_NodeHidden(
     struct UITree const* tree,
     int32_t idx);
 void
-dump_hooks(struct App* app);
+MainDump_Hooks(struct App* app);
 void
-dump_tree(
+MainDump_Tree(
     struct App* app,
     int group_id);
 void
-dump_roots(struct App* app);
+MainDump_Roots(struct App* app);
 
 /* main/main_present.c */
 void
-interactive_render_present(
+MainPresent_Frame(
+    struct MainHost* host,
     struct App* app,
     struct PlatformWindow* platform,
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
@@ -527,7 +599,7 @@ interactive_render_present(
     bool world_depth,
     enum MainOsrsRenderer world_osrs);
 void
-interactive_present_retained(
+MainPresent_Retained(
     struct PlatformWindow* platform,
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
     struct ToriPlatformWin32_Renderer_D3D9* d3d9,
@@ -538,76 +610,70 @@ interactive_present_retained(
 
 /* main/main_renderer.c */
 void
-main_software_buffer_size(
+MainRenderer_SoftwareBufferSize(
     struct App* app,
     struct PlatformWindow* platform,
     int* out_w,
     int* out_h);
 void
-main_damage_to_buffer(
+MainRenderer_DamageToBuffer(
     struct PlatformWindow* platform,
     int* x,
     int* y,
     int* w,
     int* h);
-extern enum ToriRS_RendererKind renderer_active;
 bool
-renderer_active_is_depth(void);
+MainRenderer_ActiveIsDepth(struct MainHost* host);
 enum MainOsrsRenderer
-renderer_active_osrs(void);
+MainRenderer_ActiveOsrs(struct MainHost* host);
 bool
-renderer_is_software(enum ToriRS_RendererKind kind);
+MainRenderer_IsSoftware(enum ToriRS_RendererKind kind);
 bool
-renderer_can_learn_held_frame(void);
+MainRenderer_CanLearnHeldFrame(struct MainHost* host);
 void
-renderer_learn_held_frame(void);
-extern enum ToriRS_RendererKind renderer_launch;
-extern bool renderer_gles2_dualcore;
+MainRenderer_LearnHeldFrame(struct MainHost* host);
 enum PlatformPresent
-renderer_present(enum ToriRS_RendererKind kind);
+MainRenderer_Present(enum ToriRS_RendererKind kind);
 bool
-renderer_built(enum ToriRS_RendererKind kind);
+MainRenderer_Built(enum ToriRS_RendererKind kind);
 unsigned
-renderer_available(void);
-extern bool renderer_launch_flagged;
+MainRenderer_Available(struct MainHost* host);
 int
-main_saved_renderer_pick(void);
+MainRenderer_SavedPick(void);
 void
-renderer_publish(void);
+MainRenderer_Publish(struct MainHost* host);
 bool
-renderer_start(enum ToriRS_RendererKind kind);
+MainRenderer_Start(struct MainHost* host, enum ToriRS_RendererKind kind);
 void
-renderer_stop(void);
+MainRenderer_Stop(struct MainHost* host);
 void
-renderer_rebake(int frames_without);
-extern struct ToriRS_SurfacePlan main_surface_plan;
+MainRenderer_Rebake(struct MainHost* host, int frames_without);
 void
-renderer_follow_request(void);
+MainRenderer_FollowRequest(struct MainHost* host);
 
 /* main/main_pacing.c */
-extern struct MainPacing main_pacing;
 int
-frame_period_ms(void);
+MainPacing_FramePeriodMs(void);
 int
-pacer_mindel_ms(void);
+MainPacing_MindelMs(void);
 enum ToriRS_PacerKind
-pacer_kind_selected(void);
+MainPacing_KindSelected(struct MainHost* host);
 #if !defined(__EMSCRIPTEN__)
 void
-main_give_background_slack(uint64_t until_ms);
+MainPacing_GiveBackgroundSlack(struct MainHost* host, uint64_t until_ms);
 #endif
 #if !defined(__EMSCRIPTEN__)
 void
-main_wait_napping(uint64_t wait_until_ms);
+MainPacing_WaitNapping(struct MainHost* host, uint64_t wait_until_ms);
 #endif
 #if defined(TORIRS_PLATFORM_WEB)
 void
-web_pace_next_frame(void);
+MainPacing_WebPaceNextFrame(struct MainHost* host);
 #endif
 
 /* main/main_frame.c */
 int
-frame_loop_step(void);
+MainFrame_Step(struct MainHost* host);
 
 /* main/main_web.c */
 #if defined(TORIRS_PLATFORM_WEB)
@@ -625,7 +691,7 @@ extern int web_pump_armed;
 #if defined(__EMSCRIPTEN__)
 #if defined(TORIRS_PLATFORM_WEB)
 EM_BOOL
-web_visibility_changed(
+MainWeb_VisibilityChanged(
     int event_type,
     EmscriptenVisibilityChangeEvent const* event,
     void* user);
@@ -633,29 +699,28 @@ web_visibility_changed(
 #endif
 #if defined(__EMSCRIPTEN__)
 void
-frame_loop_tick(void);
+MainWeb_Tick(void* arg);
 #endif
 
 /* main/main_replay.c */
-extern struct ReplayViewer rsprox_replay;
 #if defined(__EMSCRIPTEN__)
 void
-main_rsprox_replay_relogin(void);
+MainReplay_Relogin(struct MainHost* host);
 #endif
 void
-main_rsprox_replay_frame(void);
+MainReplay_Frame(struct MainHost* host);
 int
-main_rsprox_replay_open(void);
+MainReplay_Open(struct MainHost* host);
 
 /* main/main_editor_launch.c */
-extern struct MainEditorLaunch editor_launch;
 int
-main_parse_maped_url(
+MainEditorLaunch_ParseMapedUrl(
+    struct MainHost* host,
     char const* url,
     int* out_port);
 #if !defined(TORIRS_PLATFORM_WEB)
 int
-main_editor_layout_window(
+MainEditorLaunch_LayoutWindow(
     int* io_w,
     int* io_h,
     int* out_x,
@@ -664,78 +729,80 @@ main_editor_layout_window(
 
 /* main/main_canvas.c */
 int
-main_chrome_scale_q(
+MainCanvas_ChromeScaleQ(
     struct App* app,
     struct PlatformWindow* platform,
     int cfg_chrome_scale);
 int
-main_chrome_scale_apply(
+MainCanvas_ChromeScaleApply(
     struct App* app,
     struct PlatformWindow* platform,
     int q);
 void
-main_view_split_step(int committed);
+MainCanvas_ViewSplitStep(struct MainHost* host, int committed);
 void
-main_view_split_trace(void);
+MainCanvas_ViewSplitTrace(struct MainHost* host);
 void
-main_view_split_sim(void);
+MainCanvas_ViewSplitSim(struct MainHost* host);
 
 /* main/main_trace.c */
 void
-frame_loop_scan_meter_check(void);
+MainTrace_ScanMeterCheck(struct MainHost* host);
 void
-main_hotkey_debug_edges(
+MainTrace_HotkeyDebugEdges(
     struct LibToriRS_Input const* input,
     long frame);
 void
-main_loop_trace_flush(int at_end);
+MainTrace_LoopFlush(struct MainHost* host, int at_end);
 void
-main_surfaceless_trace(
+MainTrace_Surfaceless(
+    struct MainHost* host,
     int surfaceless,
     int spent);
 
 /* main/main_launch_service.c */
 #if MAIN_LAUNCH_SERVICE
 void
-main_launch_tick(void);
+MainLaunch_Tick(void);
 #endif
 #if MAIN_LAUNCH_SERVICE
 void
-main_launch_free(void);
+MainLaunch_Free(void);
 #endif
 #if MAIN_LAUNCH_SERVICE
 void
-main_launch_init(char const* argv0, char const* manifest_path);
+MainLaunch_Init(char const* argv0, char const* manifest_path);
 #endif
 
 /* main/main_teardown.c */
 void
-main_shutdown(struct App* a);
+MainTeardown_Shutdown(struct MainHost* host, struct App* a);
 void
-frame_loop_teardown(void);
+MainTeardown_FrameLoop(struct MainHost* host);
 
 /* main/main_executor_js5.c */
 int
-parse_executor_cli_int(
+MainExecutor_ParseCliInt(
     char const* flag,
     char const* value,
     int min,
     int max,
     int* out);
 int
-set_executor_js5_host(char const* value);
+MainExecutor_SetJs5Host(struct MainHost* host, char const* value);
 #if !defined(TORIRS_PLATFORM_WEB)
 int
-executor_prepare_js5_cache(void);
+MainExecutor_PrepareJs5Cache(struct MainHost* host);
 #endif
 #if !defined(TORIRS_PLATFORM_WEB)
 int
-executor_attach_and_prime_js5(void);
+MainExecutor_AttachAndPrimeJs5(struct MainHost* host);
 #endif
 
 /* main/main_args.c */
 int
-main_parse_argument_layer(
+MainArgs_ParseLayer(
+    struct MainHost* host,
     int argc,
     char* const* argv,
     int first,
@@ -743,11 +810,8 @@ main_parse_argument_layer(
     char const* program,
     struct MainArgState* state);
 int
-main_argument_takes_value(char const* argument);
+MainArgs_TakesValue(char const* argument);
 int
-main_settle_editor_view(struct BootManifest const* boot_manifest);
-
-/* main/main_trace.c */
-extern struct MainLoopTrace main_loop_trace;
+MainArgs_SettleEditorView(struct MainHost* host, struct BootManifest const* boot_manifest);
 
 #endif /* TORIRS_MAIN_INTERNAL_H */

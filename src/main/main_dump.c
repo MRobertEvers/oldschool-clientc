@@ -85,7 +85,7 @@ dump_child_cmp(
 }
 
 int
-dump_node_hidden(
+MainDump_NodeHidden(
     struct UITree const* tree,
     int32_t idx)
 {
@@ -146,7 +146,7 @@ dump_tree_node(
             c->position.abs_y,
             c->position.abs_w,
             c->position.abs_h,
-            dump_node_hidden(tree, idx),
+            MainDump_NodeHidden(tree, idx),
             c->behavior.hide);
     TORIRS_REPORT("\n");
 
@@ -176,7 +176,7 @@ dump_tree_node(
  * frame loop: server-mounted sub-interfaces (prayer tab 541, …) only carry
  * their hooks once IF_OPENSUB has landed, so the boot-time dump shows none. */
 void
-dump_hooks(struct App* app)
+MainDump_Hooks(struct App* app)
 {
     uint32_t i;
 
@@ -238,7 +238,7 @@ dump_tree_group_in(
 }
 
 void
-dump_tree(
+MainDump_Tree(
     struct App* app,
     int group_id)
 {
@@ -256,11 +256,11 @@ dump_tree(
  * rearranging the frame. That only holds because a cache pack is baked *under*
  * its `rs_iface` owner, so this list is the direct check on it: it should read
  * back exactly as the layout section declared, however many mounts and
- * reparents happened in between. Kept out of dump_tree so that stays
+ * reparents happened in between. Kept out of MainDump_Tree so that stays
  * byte-comparable with the reference client's widgetTreeDump.
  */
 void
-dump_roots(struct App* app)
+MainDump_Roots(struct App* app)
 {
     int n = 0;
     if( !app->tree )

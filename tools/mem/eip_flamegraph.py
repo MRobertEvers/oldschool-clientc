@@ -35,7 +35,7 @@ def load(path):
         except ValueError:
             continue
         frames = stack.split(";")
-        # The pacing sleep is a system call under frame_loop_step with no
+        # The pacing sleep is a system call under MainFrame_Step with no
         # render or app frame between: treat that whole stack as idle.
         joined = ";".join(frames)
         WORK = ("App_Render", "App_RunOnce", "RenderFrame", "EmitWalk",

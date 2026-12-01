@@ -8,7 +8,7 @@
  * group is reset or ended at one call site, and the reset WALKS the group to
  * prove the frees already happened.
  *
- *   PROCESS (heap) --+-- FRAME[thread] (arena)          reset: frame_loop_step end
+ *   PROCESS (heap) --+-- FRAME[thread] (arena)          reset: MainFrame_Step end
  *   ends at exit     +-- TASKS (pool) -- task:* (arena)  end: task_free
  *                    +-- VMS   (pool) -- vm:*   (arena)  reset: script done
  *                    +-- render (heap) -- renderer (heap)  end: renderer stop
@@ -487,7 +487,7 @@ struct ToriMem_Group*
 ToriMem_Frame(void);
 
 /** Reset this thread's FRAME. Called at the end of one loop iteration:
- *  frame_loop_step (client), the host loop (standalone server). */
+ *  MainFrame_Step (client), the host loop (standalone server). */
 void
 ToriMem_FrameEnd(void);
 

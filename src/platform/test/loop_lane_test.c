@@ -2,7 +2,7 @@
  * The shared frame loop through a fake lane (G4, G5).
  *
  * Every lane -- SDL on macOS and Linux, the Android JNI thread, Win32 --
- * drives the same frame_loop_step (main.c); what differs is the lane under it:
+ * drives the same MainFrame_Step (main/main_frame.c); what differs is the lane under it:
  * whether it has a surface, how its clock reads, how it sleeps, and when it
  * stops calling the loop. Android and Windows cannot be run here, so the parts
  * of the loop that answer to those differences are driven by a fake lane on
@@ -139,7 +139,7 @@ run_surface_lane(
                        : ToriRS_SurfacePlan_Frame(&plan, can_present, retained, 1);
         if( frame.rebake )
         {
-            /* renderer_rebake: what the queue held is spent, every load is
+            /* MainRenderer_Rebake: what the queue held is spent, every load is
              * replayed into the restarted renderer. */
             run.rebakes++;
             run.rebake_frame = f;

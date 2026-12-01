@@ -385,7 +385,7 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
      * way (PlatformWindow_RequestRestart): a Surface the CPU has drawn into can
      * never become EGL's, nor the reverse, but a new one can be either. The
      * pick is saved by the client's own shutdown, and the next run reads it
-     * before it makes its window (main_saved_renderer_pick).
+     * before it makes its window (MainRenderer_SavedPick).
      *
      * A reconnect, not a logout: `args` is the session the next run asks for
      * back (`--user <name> --resume <token>`, the GAMERECONNECT a reloaded

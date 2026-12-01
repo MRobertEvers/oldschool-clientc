@@ -3,7 +3,7 @@
 
 /*
  * The client's half of replay session checkpoints, run every replay frame
- * (main.c main_rsprox_replay_frame, after the executed tick count is handed
+ * (main/main_replay.c MainReplay_Frame, after the executed tick count is handed
  * to the transport):
  *
  *   - a seek's RESTORE step is ready (NetTransport_ReplayRestoreWanted) and

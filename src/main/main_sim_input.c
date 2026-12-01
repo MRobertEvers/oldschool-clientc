@@ -141,7 +141,7 @@ sim_hotkey_parse_entry(
 
 /* The whole variable, into a calloc'd array the process keeps. */
 struct SimHotkey*
-sim_hotkey_parse(
+MainSim_HotkeyParse(
     char const* text,
     int* out_count)
 {
@@ -204,7 +204,7 @@ sim_hotkey_mods_text(
 /* One frame of TORIRS_SIM_HOTKEY: releases due, then the modifier set the
  * live presses want, then the presses due. */
 void
-sim_hotkey_step(
+MainSim_HotkeyStep(
     struct ToriRS_CmdBus* bus,
     struct SimHotkey* entries,
     int count,

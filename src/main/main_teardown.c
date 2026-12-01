@@ -3,12 +3,13 @@
 /** Every exit from main goes through here: the app frees what it owns, then
  *  ToriMem ends every group still live and reports what was not freed. */
 void
-main_shutdown(struct App* a)
+MainTeardown_Shutdown(struct MainHost* host, struct App* a)
 {
+    assert(host);
     App_Shutdown(a);
 #if MAIN_LAUNCH_SERVICE
     /* Before the exit walk: its atexit twin ran after ToriMem_Shutdown. */
-    main_launch_free();
+    MainLaunch_Free();
 #endif
     ToriRSInkwell_Shutdown();
 #if defined(TORIRS_CHROME_EXEC_BROWSER_AVAILABLE)
@@ -18,21 +19,22 @@ main_shutdown(struct App* a)
     ToriRSChromeExec_SdlSurfaceShutdown();
 #endif
     ToriDraw_NormalsPoolDrain();
-    ToriMem_Free(ToriMem_Process(), main_harness.sim_pixels);
-    main_harness.sim_pixels = NULL;
-    main_harness.sim_pixel_count = 0;
+    ToriMem_Free(ToriMem_Process(), host->harness.sim_pixels);
+    host->harness.sim_pixels = NULL;
+    host->harness.sim_pixel_count = 0;
     ToriMem_Shutdown();
 }
 
 /** Everything after the loop: final dumps, then release the platform. */
 void
-frame_loop_teardown(void)
+MainTeardown_FrameLoop(struct MainHost* host)
 {
-    main_loop_trace_flush(1);
+    assert(host);
+    MainTrace_LoopFlush(host, 1);
     /* The agent control server goes first: its connections are told nothing
      * more, and its port file stops naming a port nobody listens on. */
-    AgentServer_Stop(agent_server, &bus);
-    agent_server = NULL;
+    AgentServer_Stop(host->agent_server, &host->bus);
+    host->agent_server = NULL;
 
     /* TORIRS_EXIT_BMP=path: dump the final frame on exit (live-server
      * smoke runs under TORIRS_MAX_FRAMES + SDL dummy driver). */
@@ -66,14 +68,14 @@ frame_loop_teardown(void)
              * asked for a hover paid for one -- which is what left the tile
              * indicator's own headline photograph with no player to mark.
              */
-            uint64_t const hov_base_ms = FrameClockSerial_LastFrameMs(&app.frame_clock.serial);
+            uint64_t const hov_base_ms = FrameClockSerial_LastFrameMs(&host->app.frame_clock.serial);
             for( int t = 0; t < 4; t++ )
             {
                 uint64_t const hov_ms = hov_base_ms + (uint64_t)(t + 1) * 20;
                 LibToriRS_Input_Begin(hov_input, hov_ms);
                 LibToriRS_Input_PushMouseMove(hov_input, hov_x, hov_y);
                 LibToriRS_Input_End(hov_input);
-                (void)App_RunOnce(&app, hov_ms, hov_input);
+                (void)App_RunOnce(&host->app, hov_ms, hov_input);
                 /*
                  * Unconditionally, and not on App_RunOnce's redraw answer:
                  * the world PICK is armed inside App_Render, so the parked
@@ -102,22 +104,22 @@ frame_loop_teardown(void)
                  * pictures read as a plugin that draws in the wrong place
                  * rather than a drive that never delivered the hover.
                  */
-                sim_render_frame(&app);
+                MainSim_RenderFrame(host, &host->app);
             }
             TORIRS_LOG(
-                "sim_hover: parked at %d,%d hover_com_id=%d\n", hov_x, hov_y, app.interact.published_hover_com_id);
+                "sim_hover: parked at %d,%d hover_com_id=%d\n", hov_x, hov_y, host->app.interact.published_hover_com_id);
         }
         /* Post-mount snapshot: unlike the boot-time TORIRS_DUMP_TREE (which
          * runs before any server IF_OPENSUB lands), this dumps after the
          * frame loop so server-driven interface mounts are visible. */
-        if( getenv("TORIRS_TRACE_NATIVE_UI") && app.plugins )
-            for( int i = 0; i < PluginHost_Count(app.plugins); ++i )
+        if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.plugins )
+            for( int i = 0; i < PluginHost_Count(host->app.plugins); ++i )
                 TORIRS_REPORT(
                     "PLUGIN_STATE id=%s enabled=%d running=%d error=%d\n",
-                    PluginHost_Name(app.plugins, i),
-                    PluginHost_IsEnabled(app.plugins, i),
-                    PluginHost_IsRunning(app.plugins, i),
-                    PluginHost_Error(app.plugins, i) != NULL);
+                    PluginHost_Name(host->app.plugins, i),
+                    PluginHost_IsEnabled(host->app.plugins, i),
+                    PluginHost_IsRunning(host->app.plugins, i),
+                    PluginHost_Error(host->app.plugins, i) != NULL);
         /* The local player's whole tiles and the plugin world-object counts,
          * for the tile-marker and loot-beam rules: a marker or a beam is
          * judged against what the engine holds, not only against its pixels. */
@@ -126,7 +128,7 @@ frame_loop_teardown(void)
             int true_x, true_z, level, dest_x, dest_z, flag_x, flag_z, draw_x, draw_z;
             int in_use, active, built;
             if( App_LocalPlayerTiles(
-                    &app,
+                    &host->app,
                     &true_x,
                     &true_z,
                     &level,
@@ -147,36 +149,36 @@ frame_loop_teardown(void)
                     flag_z,
                     draw_x,
                     draw_z);
-            App_PluginObjectCounts(&app, &in_use, &active, &built);
+            App_PluginObjectCounts(&host->app, &in_use, &active, &built);
             TORIRS_REPORT(
                 "PLUGIN_SCENE_OBJECTS in_use=%d active=%d built=%d\n", in_use, active, built);
-            App_TraceWorldEntities(&app);
+            App_TraceWorldEntities(&host->app);
         }
-        if( getenv("TORIRS_DUMP_TREE_EXIT") && app.tree )
-            dump_tree(&app, cfg.viewer.interface_id);
-        if( getenv("TORIRS_DUMP_ROOTS") && app.tree )
-            dump_roots(&app);
-        if( getenv("TORIRS_DUMP_HOOKS_EXIT") && app.tree )
-            dump_hooks(&app);
+        if( getenv("TORIRS_DUMP_TREE_EXIT") && host->app.tree )
+            MainDump_Tree(&host->app, host->cfg.viewer.interface_id);
+        if( getenv("TORIRS_DUMP_ROOTS") && host->app.tree )
+            MainDump_Roots(&host->app);
+        if( getenv("TORIRS_DUMP_HOOKS_EXIT") && host->app.tree )
+            MainDump_Hooks(&host->app);
         /* Post-network emit dump: the actual draw list for the last frame,
          * to find what paints over the world viewport (0,0..723,503). */
         /* TORIRS_DUMP_BOUNDS=<group>: post-net resolved geometry for one
-         * interface. dump_tree deliberately prints no box for RS_LAYERs (it
+         * interface. MainDump_Tree deliberately prints no box for RS_LAYERs (it
          * stays byte-comparable with the reference widgetTreeDump), and
          * TORIRS_DUMP_LAYOUT runs at boot before anything is mounted — so
          * this is the only view of a mounted container's resolved box, its
          * size modes, and its scroll extents. A layer whose box is taller
          * than the cache says is why its children escape the clip. */
-        if( getenv("TORIRS_DUMP_BOUNDS") && app.tree )
+        if( getenv("TORIRS_DUMP_BOUNDS") && host->app.tree )
         {
             if( getenv("TORIRS_TRACE_NATIVE_UI") )
-                TORIRS_REPORT("NATIVE_ROOT id=%d\n", RS_BootState_InterfaceId(&app.boot));
+                TORIRS_REPORT("NATIVE_ROOT id=%d\n", RS_BootState_InterfaceId(&host->app.boot));
             char const* filter = getenv("TORIRS_DUMP_BOUNDS");
             int want = strcmp(filter, "all") == 0 ? -1 : (int)strtol(filter, NULL, 0);
             /* tree-walk-exempt: teardown */
-            for( uint32_t i = 0; i < app.tree->component_count; i++ )
+            for( uint32_t i = 0; i < host->app.tree->component_count; i++ )
             {
-                struct UITreeComponent const* c = &app.tree->components[i];
+                struct UITreeComponent const* c = &host->app.tree->components[i];
                 if( c->freed || (want >= 0 && ((c->component_id >> 16) & 0xFFFF) != want) )
                     continue;
                 /* TORIRS_REPORT, not TORIRS_LOG: the lever is the env var,
@@ -195,9 +197,9 @@ frame_loop_teardown(void)
                      * that pair is the only way to tell the two apart from
                      * outside the renderer. */
                     c->type == UIELEM_RS_GRAPHIC ? UITreeSceneBridge_SpriteCacheIdForScene(
-                                                       &app.bridge, c->u.rs_graphic.scene_id)
+                                                       &host->app.bridge, c->u.rs_graphic.scene_id)
                                                  : -1,
-                    dump_node_hidden(app.tree, (int32_t)i),
+                    MainDump_NodeHidden(host->app.tree, (int32_t)i),
                     c->position.abs_x,
                     c->position.abs_y,
                     c->position.abs_w,
@@ -217,7 +219,7 @@ frame_loop_teardown(void)
                  * inferring it from paint bits. 0:-1 when none. */
                 int32_t anchor_target = -1;
                 enum UITreeWidgetRelation const anchor_relation =
-                    UITree_WidgetAnchorAt(app.tree, (int32_t)i, &anchor_target);
+                    UITree_WidgetAnchorAt(host->app.tree, (int32_t)i, &anchor_target);
                 if( getenv("TORIRS_TRACE_NATIVE_UI") )
                     TORIRS_REPORT(
                         "NATIVE_UI node=%u incarnation=%" PRIu64 " parent=%d com=%d "
@@ -229,10 +231,10 @@ frame_loop_teardown(void)
                         c->parent,
                         c->component_id,
                         UITree_ComponentTypeStr(c->type),
-                        dump_node_hidden(app.tree, (int32_t)i),
+                        MainDump_NodeHidden(host->app.tree, (int32_t)i),
                         UITree_NodeNativeVisible(
-                            app.tree, &app.ui_host, (int32_t)i, app.interact.published_hover_com_id),
-                        UITree_NodeNativeInputPresent(app.tree, &app.ui_host, (int32_t)i),
+                            host->app.tree, &host->app.ui_host, (int32_t)i, host->app.interact.published_hover_com_id),
+                        UITree_NodeNativeInputPresent(host->app.tree, &host->app.ui_host, (int32_t)i),
                         c->native_hide,
                         c->slot_tag,
                         c->frame_member_plus1,
@@ -255,7 +257,7 @@ frame_loop_teardown(void)
                     c->type == UIELEM_RS_TEXT )
                 {
                     char const* text = c->u.rs_text.text ? c->u.rs_text.text : "";
-                    uint64_t hash = UITree_NodeTextHash(app.tree, (int32_t)i);
+                    uint64_t hash = UITree_NodeTextHash(host->app.tree, (int32_t)i);
                     TORIRS_REPORT(
                         "OWNED_WIDGET owner=%" PRIu64
                         " key=%s node=%u box=%d,%d,%d,%d len=%zu hash=%016" PRIx64 " hidden=%d\n",
@@ -268,7 +270,7 @@ frame_loop_teardown(void)
                         c->position.abs_h,
                         strlen(text),
                         hash,
-                        dump_node_hidden(app.tree, (int32_t)i));
+                        MainDump_NodeHidden(host->app.tree, (int32_t)i));
                 }
                 else if( getenv("TORIRS_TRACE_NATIVE_UI") && c->plugin_owner )
                 {
@@ -284,18 +286,18 @@ frame_loop_teardown(void)
                         c->position.abs_h,
                         UITree_ComponentTypeStr(c->type),
                         c->type == UIELEM_RS_GRAPHIC ? c->u.rs_graphic.scene_id : -1,
-                        dump_node_hidden(app.tree, (int32_t)i));
+                        MainDump_NodeHidden(host->app.tree, (int32_t)i));
                 }
                 if( getenv("TORIRS_TRACE_NATIVE_UI") && c->type == UIELEM_RS_TEXT &&
                     c->u.rs_text.input )
                 {
                     char const* text = c->u.rs_text.text ? c->u.rs_text.text : "";
-                    uint64_t hash = UITree_NodeTextHash(app.tree, (int32_t)i);
+                    uint64_t hash = UITree_NodeTextHash(host->app.tree, (int32_t)i);
                     TORIRS_REPORT(
                         "NATIVE_INPUT parent=%d com=%d focused=%d len=%zu hash=%016" PRIx64 "\n",
-                        c->parent >= 0 ? app.tree->components[c->parent].component_id : -1,
+                        c->parent >= 0 ? host->app.tree->components[c->parent].component_id : -1,
                         c->component_id,
-                        UITree_InputFocusId(app.tree) == c->component_id,
+                        UITree_InputFocusId(host->app.tree) == c->component_id,
                         strlen(text),
                         hash);
                 }
@@ -304,39 +306,39 @@ frame_loop_teardown(void)
              * resolves to: the lane's own surface a plugin dressed by role
              * (the chat backing, the chat bar) is found the way the plugin
              * found it, not by a cache id that differs per toplevel. */
-            for( int ri = 0; getenv("TORIRS_TRACE_NATIVE_UI") && ri < app.ui_roles.count; ri++ )
+            for( int ri = 0; getenv("TORIRS_TRACE_NATIVE_UI") && ri < host->app.ui_roles.count; ri++ )
             {
-                int32_t const node = UITree_RoleNode(app.tree, &app.ui_roles, (uint16_t)(ri + 1));
+                int32_t const node = UITree_RoleNode(host->app.tree, &host->app.ui_roles, (uint16_t)(ri + 1));
                 struct UITreeComponent const* c;
                 if( node < 0 )
                     continue;
-                c = &app.tree->components[node];
+                c = &host->app.tree->components[node];
                 TORIRS_REPORT(
                     "ROLE_WIDGET role=%s node=%d com=0x%08x box=%d,%d,%d,%d hidden=%d\n",
-                    app.ui_roles.entries[ri].name,
+                    host->app.ui_roles.entries[ri].name,
                     (int)node,
                     (unsigned)c->component_id,
                     c->position.abs_x,
                     c->position.abs_y,
                     c->position.abs_w,
                     c->position.abs_h,
-                    dump_node_hidden(app.tree, node));
+                    MainDump_NodeHidden(host->app.tree, node));
             }
         }
 
         if( getenv("TORIRS_TRACE_NATIVE_UI") )
             TORIRS_REPORT(
                 "NATIVE_CHAT_MODES public=%d private=%d trade=%d\n",
-                app.slots.chat_filter_mode[RS_UI_CHAT_FILTER_PUBLIC],
-                app.slots.chat_filter_mode[RS_UI_CHAT_FILTER_PRIVATE],
-                app.slots.chat_filter_mode[RS_UI_CHAT_FILTER_TRADE]);
+                host->app.slots.chat_filter_mode[RS_UI_CHAT_FILTER_PUBLIC],
+                host->app.slots.chat_filter_mode[RS_UI_CHAT_FILTER_PRIVATE],
+                host->app.slots.chat_filter_mode[RS_UI_CHAT_FILTER_TRADE]);
 
         /* The cache's highlight groups as the engine recorded them: one line
          * per live group (colour set and flags non-zero) with the members the
          * scripts named for it. Independent of what any plugin then drew. */
         if( getenv("TORIRS_TRACE_NATIVE_UI") )
         {
-            struct RS_HighlightState const* hl = &app.host.highlight;
+            struct RS_HighlightState const* hl = &host->app.host.highlight;
             for( int kind = 0; kind < RS_HIGHLIGHT_KIND_COUNT; kind++ )
                 for( int group = 0; group < RS_HIGHLIGHT_GROUP_MAX; group++ )
                 {
@@ -366,23 +368,23 @@ frame_loop_teardown(void)
          * Independent of the chrome executor that painted it. Beside it, the
          * two device options the Client Settings page writes, read from the
          * CS2 host's option table rather than from the page. */
-        if( getenv("TORIRS_TRACE_NATIVE_UI") && app.plugins )
+        if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.plugins )
         {
-            int const active = PluginHost_PanelActive(app.plugins);
-            uint32_t const generation = PluginHost_PanelSelectionGeneration(app.plugins);
+            int const active = PluginHost_PanelActive(host->app.plugins);
+            uint32_t const generation = PluginHost_PanelSelectionGeneration(host->app.plugins);
             int const count =
-                active >= 0 ? PluginHost_PanelWidgetCount(app.plugins, generation) : 0;
+                active >= 0 ? PluginHost_PanelWidgetCount(host->app.plugins, generation) : 0;
             TORIRS_REPORT(
                 "PLUGIN_PANEL visible=%d plugin=%s view=%d generation=%u widgets=%d\n",
-                app.plugin_win->visible,
-                active >= 0 ? PluginHost_Name(app.plugins, active) : "-",
-                PluginHost_PanelView(app.plugins),
+                host->app.plugin_win->visible,
+                active >= 0 ? PluginHost_Name(host->app.plugins, active) : "-",
+                PluginHost_PanelView(host->app.plugins),
                 generation,
                 count);
             for( int i = 0; i < count; i++ )
             {
                 struct ToriRS_PanelWidget const* w =
-                    PluginHost_PanelWidgetAt(app.plugins, generation, i);
+                    PluginHost_PanelWidgetAt(host->app.plugins, generation, i);
                 if( !w )
                     continue;
                 TORIRS_REPORT(
@@ -399,9 +401,9 @@ frame_loop_teardown(void)
             /* Custom rows draw through the plugin's own on_ui_draw into a
              * region the executor allotted; the region is the only native
              * record of where that painting landed. */
-            for( int i = 0; i < app.plugin_win->row_count; i++ )
+            for( int i = 0; i < host->app.plugin_win->row_count; i++ )
             {
-                struct PluginPanelRow const* row = &app.plugin_win->rows[i];
+                struct PluginPanelRow const* row = &host->app.plugin_win->rows[i];
                 if( row->widget_kind != TORIRS_PANEL_WIDGET_CUSTOM || !row->custom_layout_valid )
                     continue;
                 TORIRS_REPORT(
@@ -419,15 +421,15 @@ frame_loop_teardown(void)
                 TORIRS_REPORT(
                     "NATIVE_SKILL index=%d base=%d current=%d xp=%d stated=%d\n",
                     i,
-                    app.stats.base_level[i],
-                    app.stats.current_level[i],
-                    app.stats.xp[i],
-                    app.stats.last_seen_level[i]);
+                    host->app.stats.base_level[i],
+                    host->app.stats.current_level[i],
+                    host->app.stats.xp[i],
+                    host->app.stats.last_seen_level[i]);
             TORIRS_REPORT(
                 "NATIVE_DEVICE_OPTION ui_scale=%d ui_scale_mode=%d\n",
-                RS_CS2Host_GetOption(&app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_UI_SCALE),
+                RS_CS2Host_GetOption(&host->app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_UI_SCALE),
                 RS_CS2Host_GetOption(
-                    &app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_UI_SCALE_MODE));
+                    &host->app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_UI_SCALE_MODE));
         }
 
         /* TORIRS_DUMP_EMIT_EXIT: post-net draw list (the boot-time
@@ -450,9 +452,9 @@ frame_loop_teardown(void)
                 else if( emit_filter[0] >= '1' && emit_filter[0] <= '9' )
                     filter_group = (int)strtol(emit_filter, NULL, 0);
             }
-            for( int i = 0; emit_filter && i < app.emit.count; i++ )
+            for( int i = 0; emit_filter && i < host->app.emit.count; i++ )
             {
-                struct UITreeEmitDesc* d = &app.emit.cmds[i];
+                struct UITreeEmitDesc* d = &host->app.emit.cmds[i];
                 int group = (d->component_id >> 16) & 0xFFFF;
                 if( cover_only && !(d->w >= 300 && d->h >= 200 && d->x < 480) )
                     continue;
@@ -494,18 +496,18 @@ frame_loop_teardown(void)
                     d->model_y_offset);
             }
         }
-        if( torirs_env_net_debug() && app.tree )
+        if( torirs_env_net_debug() && host->app.tree )
         {
             for( int t = 0; t < 14; t++ )
                 TORIRS_LOG(
                     "exit: tab %d overlay=%d owner=%d\n",
                     t,
-                    app.slots.side_overlay_id[t],
-                    app.slots.side_owner_index[t]);
+                    host->app.slots.side_overlay_id[t],
+                    host->app.slots.side_owner_index[t]);
             /* tree-walk-exempt: teardown */
-            for( uint32_t i = 0; i < app.tree->component_count; i++ )
+            for( uint32_t i = 0; i < host->app.tree->component_count; i++ )
             {
-                struct UITreeComponent const* c = &app.tree->components[i];
+                struct UITreeComponent const* c = &host->app.tree->components[i];
                 if( c->type == UIELEM_BUILTIN_TAB_ICONS )
                     TORIRS_LOG(
                         "exit: tab_icon idx=%u tab=%d freed=%d hide=%d scene=%d x=%d y=%d\n",
@@ -521,31 +523,31 @@ frame_loop_teardown(void)
                 TORIRS_LOG(
                     "exit: tabgate %d enabled=%d flash_hidden=%d flash_tab=%d\n",
                     t,
-                    RS_UISlots_TabEnabled(&app.slots, t),
+                    RS_UISlots_TabEnabled(&host->app.slots, t),
                     RS_UISlots_TabFlashHidden(
-                        &app.slots, t, FrameClockSerial_LogicCycle(&app.frame_clock.serial)),
-                    app.slots.flash_tab);
+                        &host->app.slots, t, FrameClockSerial_LogicCycle(&host->app.frame_clock.serial)),
+                    host->app.slots.flash_tab);
             for( int f = 0; f < 6; f++ )
                 TORIRS_LOG(
-                    "exit: scene_font %d has=%d\n", f, (int)ToriDraw_SceneFontHas(app.scene, f));
-            TORIRS_LOG("exit: hover_com_id=%d\n", app.interact.published_hover_com_id);
+                    "exit: scene_font %d has=%d\n", f, (int)ToriDraw_SceneFontHas(host->app.scene, f));
+            TORIRS_LOG("exit: hover_com_id=%d\n", host->app.interact.published_hover_com_id);
             TORIRS_LOG(
                 "exit: minimap_view valid=%d box=%d,%d %dx%d yaw=%d\n",
-                (int)app.minimap.valid,
-                app.minimap.x,
-                app.minimap.y,
-                app.minimap.w,
-                app.minimap.h,
-                MinimapView_Yaw(&app.minimap));
+                (int)host->app.minimap.valid,
+                host->app.minimap.x,
+                host->app.minimap.y,
+                host->app.minimap.w,
+                host->app.minimap.h,
+                MinimapView_Yaw(&host->app.minimap));
             /* TORIRS_DUMP_COM=id: dump every live node carrying that
              * component id (duplicate-id / ApplyText-target debugging). */
             if( getenv("TORIRS_DUMP_COM") )
             {
                 int want = atoi(getenv("TORIRS_DUMP_COM"));
                 /* tree-walk-exempt: teardown */
-                for( uint32_t i = 0; i < app.tree->component_count; i++ )
+                for( uint32_t i = 0; i < host->app.tree->component_count; i++ )
                 {
-                    struct UITreeComponent const* c = &app.tree->components[i];
+                    struct UITreeComponent const* c = &host->app.tree->components[i];
                     if( c->component_id != want )
                         continue;
                     TORIRS_LOG(
@@ -573,47 +575,47 @@ frame_loop_teardown(void)
         }
         int* pixels = ToriMem_Calloc(ToriMem_Process(), (size_t)UITREE_LAYOUT_ROOT_W * UITREE_LAYOUT_ROOT_H, sizeof(int));
         assert(pixels);
-        App_Render(&app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        if( getenv("TORIRS_TRACE_NATIVE_UI") && app.tree )
+        App_Render(&host->app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.tree )
             for( int i = 0; i < RS_OVERLAY_MAX; ++i )
             {
-                struct RS_Overlay const* overlay = RS_OverlayGet(&app.host.overlay, i);
+                struct RS_Overlay const* overlay = RS_OverlayGet(&host->app.host.overlay, i);
                 if( !overlay || overlay->anchor != RS_OVERLAY_ANCHOR_STATIC ||
                     overlay->static_type != RS_OVERLAY_TYPE_COORD || overlay->slot != 0 )
                     continue;
-                int root = UITree_FindByComponentId(app.tree, overlay->component_id);
+                int root = UITree_FindByComponentId(host->app.tree, overlay->component_id);
                 if( root < 0 )
                     continue;
                 int emitted = 0;
-                for( int j = 0; j < app.emit.count; ++j )
+                for( int j = 0; j < host->app.emit.count; ++j )
                 {
-                    int node = app.emit.cmds[j].node_index, guard = 0;
-                    while( node >= 0 && (uint32_t)node < app.tree->component_count &&
-                           guard++ < (int)app.tree->component_count )
+                    int node = host->app.emit.cmds[j].node_index, guard = 0;
+                    while( node >= 0 && (uint32_t)node < host->app.tree->component_count &&
+                           guard++ < (int)host->app.tree->component_count )
                     {
                         if( node == root )
                         {
                             ++emitted;
                             break;
                         }
-                        node = app.tree->components[node].parent;
+                        node = host->app.tree->components[node].parent;
                     }
                 }
-                struct UITreeComponent const* c = &app.tree->components[root];
+                struct UITreeComponent const* c = &host->app.tree->components[root];
                 int captions = 0, hidden_captions = 0, caption_emits = 0, buttons = 0,
                     live_buttons = 0;
                 for( int child = c->first_child; child >= 0;
-                     child = app.tree->components[child].next_sibling )
+                     child = host->app.tree->components[child].next_sibling )
                 {
-                    struct UITreeComponent const* item = &app.tree->components[child];
+                    struct UITreeComponent const* item = &host->app.tree->components[child];
                     if( item->type == UIELEM_RS_TEXT && item->position.width_mode == 1 &&
                         item->position.width == 108 )
                     {
                         ++captions;
                         hidden_captions += item->widget_hidden != 0;
                         int painted = 0;
-                        for( int j = 0; j < app.emit.count; ++j )
-                            if( app.emit.cmds[j].node_index == child )
+                        for( int j = 0; j < host->app.emit.count; ++j )
+                            if( host->app.emit.cmds[j].node_index == child )
                             {
                                 ++caption_emits;
                                 ++painted;
@@ -643,7 +645,7 @@ frame_loop_teardown(void)
                     if( has_op )
                     {
                         ++buttons;
-                        bool live = UITree_NodeNativeInputPresent(app.tree, &app.ui_host, child);
+                        bool live = UITree_NodeNativeInputPresent(host->app.tree, &host->app.ui_host, child);
                         live_buttons += live;
                         TORIRS_REPORT(
                             "NATIVE_GROUND_CONTROL root=%d node=%d live=%d box=%d,%d,%d,%d\n",
@@ -672,9 +674,9 @@ frame_loop_teardown(void)
                     live_buttons);
             }
         if( getenv("TORIRS_TRACE_NATIVE_UI") )
-            for( int i = 0; i < app.overlays.world_count; ++i )
+            for( int i = 0; i < host->app.overlays.world_count; ++i )
             {
-                struct UITreeEntityOverlay const* entry = &app.overlays.world[i];
+                struct UITreeEntityOverlay const* entry = &host->app.overlays.world[i];
                 if( entry->kind != UITREE_ENTITY_OVERLAY_TEXT )
                     continue;
                 uint64_t hash = UINT64_C(14695981039346656037);
@@ -716,49 +718,49 @@ frame_loop_teardown(void)
          */
         TORIRS_REPORT(
             "CHAT_REGION iface=%d chat_com=%d tut_com=%d log_visible=%d\n",
-            RS_UISlots_ChatRegionIface(&app.slots),
-            app.slots.chat_com_id,
-            app.slots.tut_com_id,
-            RS_UISlots_ChatRegionIface(&app.slots) == -1);
+            RS_UISlots_ChatRegionIface(&host->app.slots),
+            host->app.slots.chat_com_id,
+            host->app.slots.tut_com_id,
+            RS_UISlots_ChatRegionIface(&host->app.slots) == -1);
         bmp_write_file(
             getenv("TORIRS_EXIT_BMP"), pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
         TORIRS_LOG("wrote %s\n", getenv("TORIRS_EXIT_BMP"));
         ToriMem_Free(ToriMem_Process(), pixels);
     }
 
-    if( replay )
+    if( host->cmd_replay )
     {
-        fclose(replay);
+        fclose(host->cmd_replay);
         /* TORIRS_REPLAY_BMP=path: dump the final replayed frame for golden
          * comparison against the recorded session. */
         if( getenv("TORIRS_REPLAY_BMP") )
         {
             int* pixels = ToriMem_Calloc(ToriMem_Process(), (size_t)UITREE_LAYOUT_ROOT_W * UITREE_LAYOUT_ROOT_H, sizeof(int));
             assert(pixels);
-            App_Render(&app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+            App_Render(&host->app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
             bmp_write_file(
                 getenv("TORIRS_REPLAY_BMP"), pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
             TORIRS_LOG("wrote %s\n", getenv("TORIRS_REPLAY_BMP"));
             ToriMem_Free(ToriMem_Process(), pixels);
         }
     }
-    CmdBus_RecordClose(&bus);
+    CmdBus_RecordClose(&host->bus);
 
     /* Where a replay stood at exit: what --replay-at under TORIRS_MAX_FRAMES
      * is read for. */
-    if( sock && NetTransport_IsReplay(sock) )
+    if( host->sock && NetTransport_IsReplay(host->sock) )
     {
         struct NetTransportReplayStatus st;
 
-        NetTransport_ReplayGetStatus(sock, &st);
+        NetTransport_ReplayGetStatus(host->sock, &st);
         TORIRS_REPORT("replay: at exit %s, tick %d of %d, clock %.1f s, held %d, seeking %d, "
                       "%llu server ticks executed\n",
                       st.phase, st.tick, st.tick_count, (double)st.clock_ms / 1000.0, st.held,
-                      st.seeking, (unsigned long long)RS_ServerTick_Serial(&app.server_tick));
+                      st.seeking, (unsigned long long)RS_ServerTick_Serial(&host->app.server_tick));
     }
-    NetTransport_Free(sock);
-    ReplayNpcTypes_Free(rsprox_replay.npc_types);
-    rsprox_replay.npc_types = NULL;
+    NetTransport_Free(host->sock);
+    ReplayNpcTypes_Free(host->rsprox_replay.npc_types);
+    host->rsprox_replay.npc_types = NULL;
     /*
      * The audio ledger, and the leak check the retained API makes possible.
      *
@@ -772,7 +774,7 @@ frame_loop_teardown(void)
      */
     if( ToriRS_AudioTraceEnabled() )
     {
-        struct PlatformAudioStats stats = PlatformAudio_Stats(audio);
+        struct PlatformAudioStats stats = PlatformAudio_Stats(host->audio);
         TORIRS_ERR(
             "audio: %d commands, %d voices started (%d stolen, %d rejected), "
             "%d frames played, stream %d dropped / %d starved, %d assets still live\n",
@@ -813,11 +815,11 @@ frame_loop_teardown(void)
             stats.queue_current_frames,
             stats.capture_dropped_frames);
     }
-    PlatformAudio_Free(audio);
+    PlatformAudio_Free(host->audio);
     /*
      * The music player still holds the exclusion the backend handed it -- a
      * pointer into the backend just freed, mutex and all -- and App_Shutdown
-     * (main_shutdown, after this) frees the player under it. With the device
+     * (MainTeardown_Shutdown, after this) frees the player under it. With the device
      * closed there is no callback thread left to exclude, so the empty
      * exclusion (a no-op, torirs_audio.h) is the true one now. Locking the
      * destroyed mutex instead waited forever on Android's libc: every exit
@@ -826,10 +828,10 @@ frame_loop_teardown(void)
      */
     {
         struct ToriRS_AudioExclusion const none = { 0 };
-        ToriRS_Music_SetExclusion(&app.audio.music, none);
+        ToriRS_Music_SetExclusion(&host->app.audio.music, none);
     }
-    audio = NULL;
-    renderer_stop();
-    PlatformWindow_Free(platform);
+    host->audio = NULL;
+    MainRenderer_Stop(host);
+    PlatformWindow_Free(host->platform);
 }
 

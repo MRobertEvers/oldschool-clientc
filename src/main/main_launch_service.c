@@ -55,7 +55,7 @@ main_launch_mail(void* context, char const* body, int size, int* out_size)
 
 /* Once a second: heartbeat what this process opened, then the reaper. */
 void
-main_launch_tick(void)
+MainLaunch_Tick(void)
 {
     long long const now = (long long)LaunchSessions_MonotonicMs(NULL);
 
@@ -91,14 +91,14 @@ main_launch_tick(void)
 }
 
 void
-main_launch_free(void)
+MainLaunch_Free(void)
 {
     LaunchSessions_Free(g_launch_sessions);
     g_launch_sessions = NULL;
 }
 
 void
-main_launch_init(char const* argv0, char const* manifest_path)
+MainLaunch_Init(char const* argv0, char const* manifest_path)
 {
     static char binary[LAUNCH_SESSIONS_PATH_MAX];
     static char manifest[LAUNCH_SESSIONS_PATH_MAX];
@@ -132,7 +132,7 @@ main_launch_init(char const* argv0, char const* manifest_path)
 #if defined(TORIRS_EMBED_SERVER)
     ToriRSServer_EmbedPartySetMailAnswer(main_launch_mail, g_launch_sessions);
 #endif
-    atexit(main_launch_free);
+    atexit(MainLaunch_Free);
     TORIRS_REPORT("launch: the embedded IO server's launch service is up (members run %s%s%s)%s%s\n",
                   binary, manifest_path ? " --manifest " : "", manifest_path ? manifest_path : "",
                   reason ? "; its party verbs answer unsupported: " : "", reason ? reason : "");

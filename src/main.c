@@ -1,5 +1,37 @@
 #include "main/main_internal.h"
 
+struct MainHost main_host = {
+    .cfg = {
+        .cache_dir = NULL, /* resolved from cache_kind below */
+        .config_dir = CONFIG_DIR,
+        .script_dir = SCRIPT_DIR,
+        .viewer = { .interface_id = INTERFACE_ID_UNSET },
+        .cache_kind = APP_CACHE_DAT1,
+        /* -1 = no manifest spawn; app_world_load_begin falls back to the client default. */
+        .spawn_x = -1,
+        .spawn_z = -1,
+    },
+    .pacing = {
+        .uncapped = 0,
+#if defined(TORIRS_PLATFORM_WEB)
+        .paced_mode = -1,
+        .paced_value = -1,
+        .prev_paced_mode = -1,
+#endif
+    },
+    .harness = {
+        .sim_pixels = NULL,
+        .sim_pixel_count = 0,
+        .sim_sound_id = -1,
+        .sim_song_id = -1,
+        .sim_jingle_id = -1,
+        .sim_sound_loops = 1,
+        .sim_openmain = -1,
+        .sim_openside = -1,
+        .sim_openchat = -1,
+    },
+};
+
 /**
  * The touch layer's "is this point a window rather than the world?".
  *
@@ -17,57 +49,9 @@ touch_overlay_owns_point(
     return App_PointerOwnedByUi((struct App*)user, x, y);
 }
 
-struct App app;
-struct ToriRS_ExecutorConfig executor_cfg;
-struct AppConfig cfg = {
-    .cache_dir = NULL, /* resolved from cache_kind below */
-    .config_dir = CONFIG_DIR,
-    .script_dir = SCRIPT_DIR,
-    .viewer = { .interface_id = INTERFACE_ID_UNSET },
-    .cache_kind = APP_CACHE_DAT1,
-    /* -1 = no manifest spawn; app_world_load_begin falls back to the client default. */
-    .spawn_x = -1,
-    .spawn_z = -1,
-};
 
-struct PlatformWindow* platform;
-static struct LibToriRS_Input input_storage;
-struct LibToriRS_Input* input;
-/* The ring is 128KB and there is exactly one bus per process. */
-struct ToriRS_CmdBus bus;
-/* The OUTBOUND bus: what the App asks of the platform (TORIRS_CMD_PLATFORM_*),
- * drained into PlatformWindow_* calls every frame. Its own ring, so the
- * inbound one stays the replay record. */
-struct ToriRS_CmdBus platform_bus;
-FILE* replay;
-uint64_t replay_now;
-/* NULL unless the desktop-GL renderer was built AND --opengl3 was passed. */
-struct ToriPlatformSDL2_Renderer_GL3* gl3;
-/* NULL unless the Win32 fixed-function D3D9 renderer was selected. */
-struct ToriPlatformWin32_Renderer_D3D9* d3d9;
-/* NULL unless the Android GLES2 renderer was built AND --gles2 was passed. */
-struct ToriPlatformAndroid_Renderer_GLES2* gles2;
-/* NULL unless the WebGL2 renderer was built AND --webgl2 was passed. */
-struct ToriPlatformWeb_Renderer_WebGL2* webgl2;
-/* NULL unless the WebGL1 renderer was built AND --webgl1 was passed. */
-struct ToriPlatformWeb_Renderer_WebGL1* webgl1;
-/* NULL unless the GLES3 renderer was built AND --gles3 was passed. */
-struct ToriPlatformAndroid_Renderer_GLES3* gles3;
 
-struct PlatformAudio* audio;
-struct ToriRS_AudioCommand audio_commands[TORIRS_AUDIO_QUEUE_MAX];
-struct NetTransport* sock;
-/* Retain gesture/key one-shots while App_RunOnce is holding the last committed
- * visual frame. They are cleared only after a stable tree reaches interaction. */
-int input_frame_pending;
 
-/* The agent control server (agent/agent_server.h, docs/AGENT_API.md): what
- * --agent-port and --agent-port-file said (NULL: the TORIRS_AGENT_PORT and
- * TORIRS_AGENT_PORT_FILE variables decide), and the server while it listens.
- * NULL when nobody asked for one, which is every ordinary run. */
-char const* agent_port_text;
-char const* agent_port_file;
-struct AgentServer* agent_server;
 
 /* ---- memory growth, named ------------------------------------------------
  *
@@ -157,6 +141,7 @@ main(
     int argc,
     char** argv)
 {
+    struct MainHost* host = &main_host;
     static char derived_cache_ini[512];
     static struct BootManifest boot_manifest; /* must outlive app: cfg points into it */
     char* manifest_argv[BOOTMANIFEST_CLIENT_ARG_MAX];
@@ -186,7 +171,7 @@ main(
 
     /*
      * Buffer the diagnostic stream, and flush it once per frame (see
-     * frame_loop_step).
+     * MainFrame_Step).
      *
      * stderr is unbuffered by definition, and on Windows one write costs about
      * 6 ms whether it goes to a console or to a redirected file — the cost is
@@ -248,17 +233,17 @@ main(
     ToriMem_SetBigBlockHook(main_big_block_seen);
     TRSPK_SetStorageHook(main_storage_grew);
 
-    ToriRS_ExecutorConfig_Init(&executor_cfg);
+    ToriRS_ExecutorConfig_Init(&host->executor_cfg);
 
 #if MAIN_LAUNCH_SERVICE
     char const* launch_manifest_path = NULL;
 #endif
     /* Pre-scan for --manifest so its values seed cfg before the flag loop;
      * explicit CLI flags below then override (precedence CLI > manifest). */
-    editor_launch.window_from_cli = 0;
-    editor_launch.window_placed = 0;
-    editor_launch.window_x = 0;
-    editor_launch.window_y = 0;
+    host->editor_launch.window_from_cli = 0;
+    host->editor_launch.window_placed = 0;
+    host->editor_launch.window_x = 0;
+    host->editor_launch.window_y = 0;
     for( argi = 1; argi < argc; argi++ )
     {
         if( strcmp(argv[argi], "--manifest") == 0 && argi + 1 < argc )
@@ -268,25 +253,25 @@ main(
 #endif
             if( BootManifest_LoadFile(&boot_manifest, argv[argi + 1]) != 0 )
                 return 1;
-            BootManifest_ApplyToConfig(&boot_manifest, &cfg);
-            BootManifest_ApplyToExecutorConfig(&boot_manifest, &executor_cfg);
+            BootManifest_ApplyToConfig(&boot_manifest, &host->cfg);
+            BootManifest_ApplyToExecutorConfig(&boot_manifest, &host->executor_cfg);
 #if defined(TORIRS_PLATFORM_WEB)
             /* This host's sockets are WebSockets (emscripten maps connect() to
              * ws://host:port), so the manifest's tcp host:port is the wrong
              * endpoint whenever the server keeps its WebSocket somewhere else —
              * LostCity serves the game on 43594/tcp and upgrades / on its web
              * port. Still before the flag loop, so --connect/--port win. */
-            BootManifest_ApplyWebEndpoint(&boot_manifest, &cfg);
+            BootManifest_ApplyWebEndpoint(&boot_manifest, &host->cfg);
 #endif
             break;
         }
-        if( main_argument_takes_value(argv[argi]) && argi + 1 < argc )
+        if( MainArgs_TakesValue(argv[argi]) && argi + 1 < argc )
             argi++;
     }
 #if MAIN_LAUNCH_SERVICE
     /* Raid seam37: the embedded IO server's launch service (above
-     * frame_loop_step). Created at boot, idle until a launch item comes. */
-    main_launch_init(argv[0], launch_manifest_path);
+     * MainFrame_Step). Created at boot, idle until a launch item comes. */
+    MainLaunch_Init(argv[0], launch_manifest_path);
 #endif
 #if MAIN_MACOS_DIALOGS
     /* The executor's folder chooser (files/pick_folder) is AppKit's. */
@@ -295,26 +280,26 @@ main(
 
     for( i = 0; i < boot_manifest.client_arg_count; i++ )
         manifest_argv[i] = boot_manifest.client_args[i];
-    if( !main_parse_argument_layer(
+    if( !MainArgs_ParseLayer(host, 
             boot_manifest.client_arg_count, manifest_argv, 0, 1, argv[0], &arg_state) )
         return 1;
-    if( !main_parse_argument_layer(argc, argv, 1, 0, argv[0], &arg_state) )
+    if( !MainArgs_ParseLayer(host, argc, argv, 1, 0, argv[0], &arg_state) )
         return 1;
-    if( !main_settle_editor_view(&boot_manifest) )
+    if( !MainArgs_SettleEditorView(host, &boot_manifest) )
         return 1;
-    if( !rsprox_replay.path && getenv("TORIRS_RSPROX_REPLAY") && getenv("TORIRS_RSPROX_REPLAY")[0] )
-        rsprox_replay.path = getenv("TORIRS_RSPROX_REPLAY");
-    if( !rsprox_replay.at && getenv("TORIRS_REPLAY_AT") && getenv("TORIRS_REPLAY_AT")[0] )
-        rsprox_replay.at = getenv("TORIRS_REPLAY_AT");
+    if( !host->rsprox_replay.path && getenv("TORIRS_RSPROX_REPLAY") && getenv("TORIRS_RSPROX_REPLAY")[0] )
+        host->rsprox_replay.path = getenv("TORIRS_RSPROX_REPLAY");
+    if( !host->rsprox_replay.at && getenv("TORIRS_REPLAY_AT") && getenv("TORIRS_REPLAY_AT")[0] )
+        host->rsprox_replay.at = getenv("TORIRS_REPLAY_AT");
     if( getenv("TORIRS_REPLAY_DIGEST") && strcmp(getenv("TORIRS_REPLAY_DIGEST"), "1") == 0 )
-        rsprox_replay.digest.on = 1;
-    if( rsprox_replay.path && !main_rsprox_replay_open() )
+        host->rsprox_replay.digest.on = 1;
+    if( host->rsprox_replay.path && !MainReplay_Open(host) )
         return 2;
     /* The headless preview (TORIRS_PREVIEW_BMP / TORIRS_PREVIEW_STATE) is the
      * offline viewer's launch option, read from the environment once, here:
      * every later test in this file and in the boot task asks cfg.viewer. */
-    cfg.viewer.preview_bmp = getenv("TORIRS_PREVIEW_BMP");
-    cfg.viewer.preview_state = getenv("TORIRS_PREVIEW_STATE");
+    host->cfg.viewer.preview_bmp = getenv("TORIRS_PREVIEW_BMP");
+    host->cfg.viewer.preview_state = getenv("TORIRS_PREVIEW_STATE");
 
     int const write_bmp = arg_state.write_bmp;
     int const use_opengl3 = arg_state.use_opengl3;
@@ -336,20 +321,20 @@ main(
 
     /* Cache identity is required. Prefer the manifest; otherwise resolve --rev
      * through the named-profile registry. Bare --dat1/--dat2 is not enough. */
-    if( !cfg.cache_identity_set )
+    if( !host->cfg.cache_identity_set )
     {
-        char const* rev = cfg.net.rev_name;
+        char const* rev = host->cfg.net.rev_name;
         if( !rev || !rev[0] )
             rev = getenv("TORIRS_REV");
         struct RSCache named;
         if( rev && rev[0] && RSCache_ProfileByName(rev, &named) )
         {
-            cfg.cache_game = named.game;
-            cfg.cache_epoch = named.epoch;
-            cfg.cache_revision = named.revision;
-            cfg.cache_quirks = named.quirks;
-            cfg.cache_identity_set = 1;
-            cfg.cache_kind = named.epoch == 1 /* DAT1 */ ? APP_CACHE_DAT1 : APP_CACHE_DAT2;
+            host->cfg.cache_game = named.game;
+            host->cfg.cache_epoch = named.epoch;
+            host->cfg.cache_revision = named.revision;
+            host->cfg.cache_quirks = named.quirks;
+            host->cfg.cache_identity_set = 1;
+            host->cfg.cache_kind = named.epoch == 1 /* DAT1 */ ? APP_CACHE_DAT1 : APP_CACHE_DAT2;
         }
         else
         {
@@ -363,47 +348,47 @@ main(
     /* Kind-specific defaults, applied only where the command line was silent.
      * A dat1 cache has no gameframe interface to open, so it always needs a
      * RevConfig; dat2 keeps opening interface_id unless one is given. */
-    if( !cfg.cache_dir )
-        cfg.cache_dir = cfg.cache_kind == APP_CACHE_DAT1 ? DAT1_CACHE_DIR : DAT2_CACHE_DIR;
+    if( !host->cfg.cache_dir )
+        host->cfg.cache_dir = host->cfg.cache_kind == APP_CACHE_DAT1 ? DAT1_CACHE_DIR : DAT2_CACHE_DIR;
 
     {
         char error[192];
-        if( ToriRS_ExecutorConfig_ResolveJs5(&executor_cfg, &cfg, error, sizeof(error)) != 0 )
+        if( ToriRS_ExecutorConfig_ResolveJs5(&host->executor_cfg, &host->cfg, error, sizeof(error)) != 0 )
         {
             TORIRS_ERR("torirs: %s\n", error);
             return 1;
         }
-        if( executor_cfg.js5_enabled )
+        if( host->executor_cfg.js5_enabled )
             TORIRS_LOG(
                 "torirs: js5 host=%s port=%d fallback=%d revision=%d cache=%s\n",
-                executor_cfg.js5_host,
-                executor_cfg.js5_port,
-                executor_cfg.js5_fallback_port,
-                executor_cfg.js5_revision,
-                cfg.cache_dir);
+                host->executor_cfg.js5_host,
+                host->executor_cfg.js5_port,
+                host->executor_cfg.js5_fallback_port,
+                host->executor_cfg.js5_revision,
+                host->cfg.cache_dir);
     }
 #if defined(TORIRS_PLATFORM_WEB)
-    if( executor_cfg.js5_enabled )
+    if( host->executor_cfg.js5_enabled )
     {
         TORIRS_LOG("torirs: JS5 incremental cache loading is native-only\n");
         return 1;
     }
 #endif
-    if( !cfg.revconfig_ui_ini && cfg.cache_kind == APP_CACHE_DAT1 )
+    if( !host->cfg.revconfig_ui_ini && host->cfg.cache_kind == APP_CACHE_DAT1 )
     {
-        cfg.revconfig_ui_ini = DEFAULT_REVCONFIG_UI;
-        if( !cfg.revconfig_cache_ini )
-            cfg.revconfig_cache_ini = DEFAULT_REVCONFIG_CACHE;
+        host->cfg.revconfig_ui_ini = DEFAULT_REVCONFIG_UI;
+        if( !host->cfg.revconfig_cache_ini )
+            host->cfg.revconfig_cache_ini = DEFAULT_REVCONFIG_CACHE;
     }
     /* An explicit --revconfig usually has a sibling sprite/font INI named by
      * the same stem. Derive it, but only adopt it if it actually exists —
      * UITreeBuilder treats an empty path as "no cache INI". */
-    if( cfg.revconfig_ui_ini && !cfg.revconfig_cache_ini )
+    if( host->cfg.revconfig_ui_ini && !host->cfg.revconfig_cache_ini )
     {
-        size_t len = strlen(cfg.revconfig_ui_ini);
+        size_t len = strlen(host->cfg.revconfig_ui_ini);
         char const* suffix = "_ui.ini";
         size_t suffix_len = strlen(suffix);
-        if( len > suffix_len && strcmp(cfg.revconfig_ui_ini + len - suffix_len, suffix) == 0 &&
+        if( len > suffix_len && strcmp(host->cfg.revconfig_ui_ini + len - suffix_len, suffix) == 0 &&
             len - suffix_len + strlen("_cache.ini") < sizeof(derived_cache_ini) )
         {
             FILE* probe;
@@ -412,12 +397,12 @@ main(
                 sizeof(derived_cache_ini),
                 "%.*s_cache.ini",
                 (int)(len - suffix_len),
-                cfg.revconfig_ui_ini);
+                host->cfg.revconfig_ui_ini);
             probe = fopen(derived_cache_ini, "rb");
             if( probe )
             {
                 fclose(probe);
-                cfg.revconfig_cache_ini = derived_cache_ini;
+                host->cfg.revconfig_cache_ini = derived_cache_ini;
             }
         }
     }
@@ -433,17 +418,17 @@ main(
      * gameframe to open and says so; a dat2 boot does not come through here at
      * all, because its manifest states `interface_id` in `[ui:boot]`.
      */
-    if( cfg.viewer.interface_id == INTERFACE_ID_UNSET )
+    if( host->cfg.viewer.interface_id == INTERFACE_ID_UNSET )
     {
         struct RevConfigRefs boot_refs;
         int declared;
         RevConfigRefs_Init(&boot_refs);
         RevConfigRefs_LoadSources(
-            &boot_refs, cfg.revconfig_ui_ini, cfg.revconfig_cache_ini, cfg.revconfig_inline_ini);
+            &boot_refs, host->cfg.revconfig_ui_ini, host->cfg.revconfig_cache_ini, host->cfg.revconfig_inline_ini);
         declared = RevConfigRefs_Get(&boot_refs, "iface", "boot");
         RevConfigRefs_Free(&boot_refs);
         if( declared > 0 )
-            cfg.viewer.interface_id = declared;
+            host->cfg.viewer.interface_id = declared;
     }
 
     {
@@ -451,21 +436,21 @@ main(
          * line of output pointing at a cache this run never reads -- the
          * DEFAULT_CACHE_DIR fallback at that, which is somebody else's world.
          * Say where the bytes actually come from instead. */
-        char const* cache_label = cfg.cache_on_demand ? "(on demand)" : cfg.cache_dir;
+        char const* cache_label = host->cfg.cache_on_demand ? "(on demand)" : host->cfg.cache_dir;
 
-        if( cfg.revconfig_ui_ini )
+        if( host->cfg.revconfig_ui_ini )
             TORIRS_LOG(
                 "torirs: %s cache=%s revconfig=%s cache_ini=%s\n",
-                cfg.cache_kind == APP_CACHE_DAT1 ? "dat1" : "dat2",
+                host->cfg.cache_kind == APP_CACHE_DAT1 ? "dat1" : "dat2",
                 cache_label,
-                cfg.revconfig_ui_ini,
-                cfg.revconfig_cache_ini ? cfg.revconfig_cache_ini : "(none)");
+                host->cfg.revconfig_ui_ini,
+                host->cfg.revconfig_cache_ini ? host->cfg.revconfig_cache_ini : "(none)");
         else
             TORIRS_LOG(
                 "torirs: %s cache=%s iface=%d\n",
-                cfg.cache_kind == APP_CACHE_DAT1 ? "dat1" : "dat2",
+                host->cfg.cache_kind == APP_CACHE_DAT1 ? "dat1" : "dat2",
                 cache_label,
-                cfg.viewer.interface_id);
+                host->cfg.viewer.interface_id);
     }
 
     /* TORIRS_ROOT_SIZE=WxH: host the interface at the gameframe slot the client
@@ -479,7 +464,7 @@ main(
         char* root_size_sep = NULL;
         long root_w = strtol(getenv("TORIRS_ROOT_SIZE"), &root_size_sep, 10);
         long root_h = root_size_sep && *root_size_sep ? strtol(root_size_sep + 1, NULL, 10) : 0;
-        if( cfg.viewer.preview_bmp &&
+        if( host->cfg.viewer.preview_bmp &&
             (root_w <= 0 || root_h <= 0 || root_w > 4096 || root_h > 4096) )
         {
             TORIRS_LOG("native preview size must be 1..4096 on each axis\n");
@@ -491,7 +476,7 @@ main(
          * the requested dimensions and restore them after App_Init publishes
          * the normal canvas through App_SetCanvasSize. This opt-in path is the
          * only place where a sub-minimum canvas is legal. */
-        if( cfg.viewer.preview_bmp )
+        if( host->cfg.viewer.preview_bmp )
         {
             preview_width = (int)root_w;
             preview_height = (int)root_h;
@@ -510,51 +495,51 @@ main(
      * checked against were not the same value. Fixed mode ignores the size
      * either way: the canvas is pinned back to the fixed frame when the mode is
      * applied to the platform. */
-    else if( cfg.window_w > 0 && cfg.window_h > 0 && cfg.window_mode != CS2VM_WINDOW_MODE_FIXED )
+    else if( host->cfg.window_w > 0 && host->cfg.window_h > 0 && host->cfg.window_mode != CS2VM_WINDOW_MODE_FIXED )
     {
 #if !defined(TORIRS_PLATFORM_WEB)
         /* The map editor's window comes back where it was: its layout file
          * (editor_layout.ini) keeps the box the last run ended with, over the
          * manifest's `window=`; an explicit --window still wins. */
-        if( MapEditorConfig_StatesContentDir(&cfg.map_editor) && !editor_launch.window_from_cli
-            && main_editor_layout_window(&cfg.window_w, &cfg.window_h, &editor_launch.window_x, &editor_launch.window_y) )
-            editor_launch.window_placed = 1;
+        if( MapEditorConfig_StatesContentDir(&host->cfg.map_editor) && !host->editor_launch.window_from_cli
+            && MainEditorLaunch_LayoutWindow(&host->cfg.window_w, &host->cfg.window_h, &host->editor_launch.window_x, &host->editor_launch.window_y) )
+            host->editor_launch.window_placed = 1;
 #endif
-        UITree_LayoutSetRootSize(cfg.window_w, cfg.window_h);
+        UITree_LayoutSetRootSize(host->cfg.window_w, host->cfg.window_h);
     }
 
 #if !defined(TORIRS_PLATFORM_WEB)
-    if( executor_prepare_js5_cache() != 0 )
+    if( MainExecutor_PrepareJs5Cache(host) != 0 )
         return 1;
 #endif
     ToriRS_BootTelemetry_Mark("app_init");
-    App_Init(&app, &cfg);
+    App_Init(&host->app, &host->cfg);
     /* The manifest's `t=` names are the side-apps' to answer, and they have
      * registered only now: a name none of them answers fails the boot here,
      * as it failed the manifest load when the loader held the names. */
-    if( !App_ToolsBindingsResolved(&app) )
+    if( !App_ToolsBindingsResolved(&host->app) )
         return 1;
 #if !defined(TORIRS_PLATFORM_WEB)
     /* A live reload's CACHE_INVALIDATE reaches the IO below the provider: the
      * decompressed-archive LRU and the JS5 client's reference table
      * (docs/serverpack.md "The hot-reload contract", clients). */
-    if( app.provider )
+    if( host->app.provider )
     {
-        CacheProvider_SetArchiveInvalidateHook(app.provider, PlatformX_IO_ArchiveInvalidateHook,
-                                               app.frame_runner.px);
-        CacheProvider_SetArchiveReprimeHook(app.provider, PlatformX_IO_ArchiveReprimePendingHook, app.frame_runner.px);
-        PlatformX_IO_SetReprimeTickHook(app.frame_runner.px, CacheProvider_ArchiveReprimeTick, app.provider);
+        CacheProvider_SetArchiveInvalidateHook(host->app.provider, PlatformX_IO_ArchiveInvalidateHook,
+                                               host->app.frame_runner.px);
+        CacheProvider_SetArchiveReprimeHook(host->app.provider, PlatformX_IO_ArchiveReprimePendingHook, host->app.frame_runner.px);
+        PlatformX_IO_SetReprimeTickHook(host->app.frame_runner.px, CacheProvider_ArchiveReprimeTick, host->app.provider);
     }
 #else
     /* The browser's half: platform_web_io.js drops its decoded copy, resident
      * container and reference-table memo, and the page's JS5 client re-primes
      * the index against IndexedDB (src/web/torirs_js5.js invalidateArchive). */
-    if( app.provider )
-        CacheProvider_SetArchiveInvalidateHook(app.provider, PlatformWeb_IO_ArchiveInvalidateHook,
-                                               app.frame_runner.px);
+    if( host->app.provider )
+        CacheProvider_SetArchiveInvalidateHook(host->app.provider, PlatformWeb_IO_ArchiveInvalidateHook,
+                                               host->app.frame_runner.px);
 #endif
     ToriRS_BootTelemetry_Mark("app_init:done");
-    if( cfg.viewer.preview_bmp )
+    if( host->cfg.viewer.preview_bmp )
     {
         /* Default to the fixed-mode main/modal slot used by cs2dom. App_Init
          * has no interface nodes yet, so restoring the root and host viewport
@@ -566,8 +551,8 @@ main(
             preview_height = 334;
         }
         UITree_LayoutSetRootSize(preview_width, preview_height);
-        app.host.viewport_w = preview_width;
-        app.host.viewport_h = preview_height;
+        host->app.host.viewport_w = preview_width;
+        host->app.host.viewport_h = preview_height;
         TORIRS_LOG("preview_size: %dx%d\n", preview_width, preview_height);
     }
     /*
@@ -580,9 +565,9 @@ main(
      * (ToriRS_WebApi_Js5*) when the record database misses.
      */
 #if !defined(TORIRS_PLATFORM_WEB)
-    if( executor_attach_and_prime_js5() != 0 )
+    if( MainExecutor_AttachAndPrimeJs5(host) != 0 )
     {
-        main_shutdown(&app);
+        MainTeardown_Shutdown(host, &host->app);
         return 1;
     }
 #endif
@@ -608,9 +593,9 @@ main(
      *
      * A manifest that states `[ui:boot] windowmode=` still wins: this only
      * fills in the case nobody answered. */
-    if( !cfg.window_mode && App_UiLogic(&app) == APP_UI_LOGIC_CS1 )
-        cfg.window_mode = CS2VM_WINDOW_MODE_FIXED;
-    App_SetBootWindowMode(&app, cfg.window_mode);
+    if( !host->cfg.window_mode && App_UiLogic(&host->app) == APP_UI_LOGIC_CS1 )
+        host->cfg.window_mode = CS2VM_WINDOW_MODE_FIXED;
+    App_SetBootWindowMode(&host->app, host->cfg.window_mode);
     /*
      * No gameframe before the server asks for one.
      *
@@ -644,7 +629,7 @@ main(
      * path a clicked Login takes, so the scripted lanes exercise the flow
      * rather than bypassing it.
      */
-    if( App_NetEnabled(&app) && App_HasTitleScreen(&app) )
+    if( App_NetEnabled(&host->app) && App_HasTitleScreen(&host->app) )
     {
         /* Loading FIRST, login after: the gameframe bake -- where the
          * interface packs, media and fonts are actually fetched -- runs under
@@ -652,29 +637,29 @@ main(
          * moment it settles. The post-login rebake then crosses warm caches
          * showing only "entering world", instead of replaying the loading
          * captions after the login screen. */
-        App_BootGameframeThenTitle(&app);
+        App_BootGameframeThenTitle(&host->app);
     }
     else
     {
         App_OpenRootInterface(
-            &app,
-            App_NetEnabled(&app) || cfg.viewer.interface_id == INTERFACE_ID_UNSET ? -1 : cfg.viewer.interface_id);
+            &host->app,
+            App_NetEnabled(&host->app) || host->cfg.viewer.interface_id == INTERFACE_ID_UNSET ? -1 : host->cfg.viewer.interface_id);
     }
 
     /* Boot is fully async (App_RunOnce pumps it; App_Render shows a loading
      * bar). The headless harness/debug paths below inspect the freshly built
      * tree synchronously, so pump the boot to completion for them; the plain
      * interactive run skips this and renders the loading state instead. */
-    if( write_bmp || cfg.viewer.preview_bmp || getenv("TORIRS_WORLD_NODE_DEBUG") ||
+    if( write_bmp || host->cfg.viewer.preview_bmp || getenv("TORIRS_WORLD_NODE_DEBUG") ||
         getenv("TORIRS_SIM_CLICK") || getenv("TORIRS_SIM_KEYS") || getenv("TORIRS_SIM_WORLD_KEY") ||
         getenv("TORIRS_SIM_MOUSE_CLICK") || getenv("TORIRS_DUMP_EMIT") ||
         getenv("TORIRS_DUMP_TREE") || getenv("TORIRS_WORLD_BMP") || getenv("TORIRS_DUMP_ROLES") ||
         getenv("TORIRS_DUMP_CLIENTCODES") || getenv("TORIRS_CMD_REPLAY") )
-        App_BootWait(&app);
+        App_BootWait(&host->app);
 
-    if( cfg.viewer.preview_bmp && ToriRSPreviewState_OutcomeFailed(&app.boot.preview) )
+    if( host->cfg.viewer.preview_bmp && ToriRSPreviewState_OutcomeFailed(&host->app.boot.preview) )
     {
-        main_shutdown(&app);
+        MainTeardown_Shutdown(host, &host->app);
         return 1;
     }
 
@@ -684,11 +669,11 @@ main(
      * client_code=1337 confirms a cache CONTENT_WORLD layer was the source. */
     if( getenv("TORIRS_WORLD_NODE_DEBUG") )
     {
-        int32_t widx = App_WorldNodeIndex(&app);
+        int32_t widx = App_WorldNodeIndex(&host->app);
         TORIRS_LOG("world node idx=%d\n", widx);
         if( widx >= 0 )
         {
-            struct UITreeComponent const* wc = &app.tree->components[widx];
+            struct UITreeComponent const* wc = &host->app.tree->components[widx];
             TORIRS_LOG(
                 "world node: com=0x%08x client_code=%d type=%d hide=%d trans=%d freed=%d "
                 "parent=%d next_sib=%d\n",
@@ -702,29 +687,29 @@ main(
                 wc->next_sibling);
         }
         TORIRS_LOG("root chain:");
-        for( int32_t r = app.tree->root_index; r >= 0; r = app.tree->components[r].next_sibling )
-            TORIRS_LOG(" 0x%08x", app.tree->components[r].component_id);
+        for( int32_t r = host->app.tree->root_index; r >= 0; r = host->app.tree->components[r].next_sibling )
+            TORIRS_LOG(" 0x%08x", host->app.tree->components[r].component_id);
         TORIRS_LOG("\n");
     }
 
     /* TORIRS_SIM_CLICK=<component_id>: dispatch that component's on_click hook
      * right after open — headless repro for click-triggered scripts. */
     char const* sim_click_cursor = getenv("TORIRS_SIM_CLICK");
-    while( sim_click_cursor && *sim_click_cursor && app.tree )
+    while( sim_click_cursor && *sim_click_cursor && host->app.tree )
     {
         char* sim_click_end = NULL;
         int com_id = (int)strtol(sim_click_cursor, &sim_click_end, 0);
         int32_t idx;
         sim_click_cursor = (sim_click_end && *sim_click_end == ',') ? sim_click_end + 1 : NULL;
-        idx = UITree_FindByComponentId(app.tree, com_id);
+        idx = UITree_FindByComponentId(host->app.tree, com_id);
         if( idx >= 0 )
         {
             struct UITreeRuntimeScriptHook hook =
-                UITree_Hooks(&app.tree->components[idx])->on_click;
+                UITree_Hooks(&host->app.tree->components[idx])->on_click;
             if( hook.script_id <= 0 )
-                hook = UITree_Hooks(&app.tree->components[idx])->on_op;
+                hook = UITree_Hooks(&host->app.tree->components[idx])->on_op;
             TORIRS_LOG("sim_click: com=0x%x script=%d\n", com_id, hook.script_id);
-            RS_CS2_DispatchHook(&app.host, com_id, &hook);
+            RS_CS2_DispatchHook(&host->app.host, com_id, &hook);
         }
         else
             TORIRS_ERR("sim_click: component 0x%x not found\n", com_id);
@@ -748,8 +733,8 @@ main(
                     LibToriRS_Input_PushMouseMove(sim_input, (int)mx, (int)my);
                 }
                 LibToriRS_Input_End(sim_input);
-                if( App_RunOnce(&app, sim_ms, sim_input) )
-                    sim_render_frame(&app);
+                if( App_RunOnce(&host->app, sim_ms, sim_input) )
+                    MainSim_RenderFrame(host, &host->app);
                 sim_ms += 20;
             }
             TORIRS_LOG("sim_click: post-click ticks done\n");
@@ -765,7 +750,7 @@ main(
         struct LibToriRS_Input mc_input_storage;
         struct LibToriRS_Input* mc_input = NULL;
         uint64_t mc_ms = 1;
-        while( sim_mc && *sim_mc && app.tree )
+        while( sim_mc && *sim_mc && host->app.tree )
         {
             char* sep = NULL;
             int mcx = (int)strtol(sim_mc, &sep, 0);
@@ -790,15 +775,15 @@ main(
             LibToriRS_Input_PushMouseMove(mc_input, mcx, mcy);
             LibToriRS_Input_PushMouseDown(mc_input, button, mcx, mcy);
             LibToriRS_Input_End(mc_input);
-            if( App_RunOnce(&app, mc_ms, mc_input) )
-                sim_render_frame(&app);
+            if( App_RunOnce(&host->app, mc_ms, mc_input) )
+                MainSim_RenderFrame(host, &host->app);
             mc_ms += 20;
 
             LibToriRS_Input_Begin(mc_input, mc_ms);
             LibToriRS_Input_PushMouseUp(mc_input, button, mcx, mcy);
             LibToriRS_Input_End(mc_input);
-            if( App_RunOnce(&app, mc_ms, mc_input) )
-                sim_render_frame(&app);
+            if( App_RunOnce(&host->app, mc_ms, mc_input) )
+                MainSim_RenderFrame(host, &host->app);
             mc_ms += 20;
 
             {
@@ -809,8 +794,8 @@ main(
                 {
                     LibToriRS_Input_Begin(mc_input, mc_ms);
                     LibToriRS_Input_End(mc_input);
-                    if( App_RunOnce(&app, mc_ms, mc_input) )
-                        sim_render_frame(&app);
+                    if( App_RunOnce(&host->app, mc_ms, mc_input) )
+                        MainSim_RenderFrame(host, &host->app);
                     mc_ms += 20;
                 }
             }
@@ -854,8 +839,8 @@ main(
                 LibToriRS_Input_Begin(ps_input, ps_ms);
                 LibToriRS_Input_PushMouseMove(ps_input, pxi, py);
                 LibToriRS_Input_End(ps_input);
-                App_RunOnce(&app, ps_ms, ps_input);
-                sim_render_frame(&app);
+                App_RunOnce(&host->app, ps_ms, ps_input);
+                MainSim_RenderFrame(host, &host->app);
                 ps_ms += 20;
             }
         }
@@ -865,7 +850,7 @@ main(
      * component id the hover walk resolves at each point (the IF1 overlayer
      * redirect included). Pair with TORIRS_SIM_MOUSE_CLICK to open the tab
      * first — this is how you measure a hitbox instead of eyeballing it. */
-    if( getenv("TORIRS_HOVER_PROBE") && app.tree )
+    if( getenv("TORIRS_HOVER_PROBE") && host->app.tree )
     {
         char* hp_sep = NULL;
         char const* hp = getenv("TORIRS_HOVER_PROBE");
@@ -883,8 +868,8 @@ main(
                 TORIRS_LOG(
                     " %d",
                     UITree_FindHoveredComponentIdForRegion(
-                        app.tree,
-                        &app.ui_host,
+                        host->app.tree,
+                        &host->app.ui_host,
                         -1,
                         hx,
                         hy,
@@ -903,7 +888,7 @@ main(
      * struct LibToriRS_KeyEvent for why those are two distinct event shapes.
      * Headless repro for onKey handlers; pair with TORIRS_DUMP_HOOKS=1 to find
      * components carrying one. */
-    if( getenv("TORIRS_SIM_KEYS") && app.tree )
+    if( getenv("TORIRS_SIM_KEYS") && host->app.tree )
     {
         char const* sk_cursor = getenv("TORIRS_SIM_KEYS");
         struct LibToriRS_Input sk_storage;
@@ -950,7 +935,7 @@ main(
             else if( sk_tail_ticks-- <= 0 )
                 break;
             LibToriRS_Input_End(sk_input);
-            (void)App_RunOnce(&app, sk_ms, sk_input);
+            (void)App_RunOnce(&host->app, sk_ms, sk_input);
             sk_ms += 20;
         }
         TORIRS_LOG("sim_keys: done\n");
@@ -967,7 +952,7 @@ main(
         struct LibToriRS_Input swk_storage;
         struct LibToriRS_Input* swk_input = NULL;
         uint64_t swk_ms = 1;
-        while( swk && *swk && app.tree )
+        while( swk && *swk && host->app.tree )
         {
             char* sep = NULL;
             int wkx = (int)strtol(swk, &sep, 0);
@@ -990,8 +975,8 @@ main(
                 LibToriRS_Input_Begin(swk_input, swk_ms);
                 LibToriRS_Input_PushMouseMove(swk_input, wkx, wky);
                 LibToriRS_Input_End(swk_input);
-                if( App_RunOnce(&app, swk_ms, swk_input) )
-                    sim_render_frame(&app);
+                if( App_RunOnce(&host->app, swk_ms, swk_input) )
+                    MainSim_RenderFrame(host, &host->app);
                 swk_ms += 20;
             }
             {
@@ -1014,8 +999,8 @@ main(
                 if( btn != TORIRSM_UNKNOWN )
                     LibToriRS_Input_PushMouseDown(swk_input, btn, wkx, wky);
                 LibToriRS_Input_End(swk_input);
-                if( App_RunOnce(&app, swk_ms, swk_input) )
-                    sim_render_frame(&app);
+                if( App_RunOnce(&host->app, swk_ms, swk_input) )
+                    MainSim_RenderFrame(host, &host->app);
                 swk_ms += 20;
                 LibToriRS_Input_Begin(swk_input, swk_ms);
                 if( key != TORIRSK_UNKNOWN )
@@ -1025,8 +1010,8 @@ main(
                 if( btn != TORIRSM_UNKNOWN )
                     LibToriRS_Input_PushMouseUp(swk_input, btn, wkx, wky);
                 LibToriRS_Input_End(swk_input);
-                if( App_RunOnce(&app, swk_ms, swk_input) )
-                    sim_render_frame(&app);
+                if( App_RunOnce(&host->app, swk_ms, swk_input) )
+                    MainSim_RenderFrame(host, &host->app);
                 swk_ms += 20;
             }
             {
@@ -1038,8 +1023,8 @@ main(
                     LibToriRS_Input_Begin(swk_input, swk_ms);
                     LibToriRS_Input_PushMouseMove(swk_input, wkx, wky);
                     LibToriRS_Input_End(swk_input);
-                    if( App_RunOnce(&app, swk_ms, swk_input) )
-                        sim_render_frame(&app);
+                    if( App_RunOnce(&host->app, swk_ms, swk_input) )
+                        MainSim_RenderFrame(host, &host->app);
                     swk_ms += 20;
                 }
             }
@@ -1072,16 +1057,16 @@ main(
                  * only to world_camera is gone by the next cycle. This path
                  * renders immediately and never saw that, which is exactly why
                  * the in-loop twin above could not reuse it. */
-                app.world_views.frame->orbit.yaw =
+                host->app.world_views.frame->orbit.yaw =
                     ToriDraw_NormalizeAngle((int)strtol(getenv("TORIRS_SIM_CAMERA_YAW"), NULL, 0));
-                app.world_views.frame->orbit.yaw_velocity = 0;
-                app.world_views.frame->world_camera.yaw = app.world_views.frame->orbit.yaw;
-                TORIRS_LOG("sim_camera_yaw: %d\n", app.world_views.frame->world_camera.yaw);
+                host->app.world_views.frame->orbit.yaw_velocity = 0;
+                host->app.world_views.frame->world_camera.yaw = host->app.world_views.frame->orbit.yaw;
+                TORIRS_LOG("sim_camera_yaw: %d\n", host->app.world_views.frame->world_camera.yaw);
             }
             LibToriRS_Input_Begin(yaw_input, yaw_ms);
             LibToriRS_Input_End(yaw_input);
-            if( App_RunOnce(&app, yaw_ms, yaw_input) )
-                sim_render_frame(&app);
+            if( App_RunOnce(&host->app, yaw_ms, yaw_input) )
+                MainSim_RenderFrame(host, &host->app);
             yaw_ms += 20;
         }
     }
@@ -1089,12 +1074,12 @@ main(
     /* TORIRS_DUMP_OPKEYS=1: print every op-key binding CS2 installed, so a
      * keyboard shortcut that does not fire can be traced to either a missing
      * binding or a missing match. */
-    if( getenv("TORIRS_DUMP_OPKEYS") && app.tree )
+    if( getenv("TORIRS_DUMP_OPKEYS") && host->app.tree )
     {
         /* tree-walk-exempt: startup option, before the frame loop */
-        for( uint32_t ki = 0; ki < app.tree->component_count; ki++ )
+        for( uint32_t ki = 0; ki < host->app.tree->component_count; ki++ )
         {
-            struct UITreeComponent const* c = &app.tree->components[ki];
+            struct UITreeComponent const* c = &host->app.tree->components[ki];
             if( c->freed || !UITree_OpKeys(c)->has_bindings )
                 continue;
             for( int slot = 0; slot < UITREE_OPKEY_SLOTS; slot++ )
@@ -1120,12 +1105,12 @@ main(
 
     /* TORIRS_DUMP_OPS=1: print every node carrying menu option/op strings —
      * verifies cache-config option threading onto the tree. */
-    if( getenv("TORIRS_DUMP_OPS") && app.tree )
+    if( getenv("TORIRS_DUMP_OPS") && host->app.tree )
     {
         /* tree-walk-exempt: startup option, before the frame loop */
-        for( uint32_t oi = 0; oi < app.tree->component_count; oi++ )
+        for( uint32_t oi = 0; oi < host->app.tree->component_count; oi++ )
         {
-            struct UITreeComponent const* c = &app.tree->components[oi];
+            struct UITreeComponent const* c = &host->app.tree->components[oi];
             struct UITreeMenuOptions const* mo = UITree_MenuOptions(c);
             int has_ops = mo->option.len != 0;
             for( int s = 0; s < UITREE_MENU_OPTION_SLOTS; s++ )
@@ -1145,8 +1130,8 @@ main(
         }
     }
 
-    if( getenv("TORIRS_DUMP_TREE") && app.tree )
-        dump_tree(&app, cfg.viewer.interface_id);
+    if( getenv("TORIRS_DUMP_TREE") && host->app.tree )
+        MainDump_Tree(&host->app, host->cfg.viewer.interface_id);
 
     /*
      * TORIRS_DUMP_ROLES=1: what every declared semantic role resolves to.
@@ -1161,13 +1146,13 @@ main(
      * measured on prints its node and its box, which is how the binding gets
      * checked against what is actually on screen rather than against memory.
      */
-    if( getenv("TORIRS_DUMP_ROLES") && app.tree )
+    if( getenv("TORIRS_DUMP_ROLES") && host->app.tree )
     {
         /*
          * Which interface groups are actually mounted, before the roles
          * themselves.
          *
-         * dump_tree walks from the root interface and so shows only what hangs
+         * MainDump_Tree walks from the root interface and so shows only what hangs
          * under it; a role bound to `iface(<name>)` resolves against the whole
          * component array. When a binding does not resolve, "that group is not
          * mounted on this lane" and "that group is mounted and the child is
@@ -1177,12 +1162,12 @@ main(
             int groups[64];
             int group_count = 0;
             /* tree-walk-exempt: startup option, before the frame loop */
-            for( uint32_t gi = 0; gi < app.tree->component_count; gi++ )
+            for( uint32_t gi = 0; gi < host->app.tree->component_count; gi++ )
             {
-                int id = app.tree->components[gi].component_id;
+                int id = host->app.tree->components[gi].component_id;
                 int group;
                 int seen = 0;
-                if( app.tree->components[gi].freed || id < 0 )
+                if( host->app.tree->components[gi].freed || id < 0 )
                     continue;
                 group = (id >> 16) & 0xffff;
                 for( int k = 0; k < group_count; k++ )
@@ -1196,11 +1181,11 @@ main(
             TORIRS_LOG("\n");
         }
 
-        TORIRS_LOG("roles: %d declared\n", app.ui_roles.count);
-        for( int ri = 0; ri < app.ui_roles.count; ri++ )
+        TORIRS_LOG("roles: %d declared\n", host->app.ui_roles.count);
+        for( int ri = 0; ri < host->app.ui_roles.count; ri++ )
         {
-            struct UITreeRoleEntry const* entry = &app.ui_roles.entries[ri];
-            int32_t node = UITree_RoleNode(app.tree, &app.ui_roles, (uint16_t)(ri + 1));
+            struct UITreeRoleEntry const* entry = &host->app.ui_roles.entries[ri];
+            int32_t node = UITree_RoleNode(host->app.tree, &host->app.ui_roles, (uint16_t)(ri + 1));
 
             if( node < 0 )
             {
@@ -1211,7 +1196,7 @@ main(
                     entry->matcher_count);
                 continue;
             }
-            struct UITreeComponent const* c = &app.tree->components[node];
+            struct UITreeComponent const* c = &host->app.tree->components[node];
             TORIRS_LOG(
                 "  %-24s node=%d com=0x%08x type=%d%s%s box=%d,%d %dx%d\n",
                 entry->name,
@@ -1235,16 +1220,16 @@ main(
      * tables in rs_clientcode.h are the CS1 era's, and which of them a given
      * dat2 gameframe actually ships is a fact about that cache.
      */
-    if( getenv("TORIRS_DUMP_CLIENTCODES") && app.tree )
+    if( getenv("TORIRS_DUMP_CLIENTCODES") && host->app.tree )
     {
-        TORIRS_LOG("clientcodes: %d live\n", app.tree->client_code.count);
-        for( int32_t si = 0; si < app.tree->client_code.count; si++ )
+        TORIRS_LOG("clientcodes: %d live\n", host->app.tree->client_code.count);
+        for( int32_t si = 0; si < host->app.tree->client_code.count; si++ )
         {
-            int32_t idx = app.tree->client_code.slots[si];
+            int32_t idx = host->app.tree->client_code.slots[si];
             struct UITreeComponent const* c;
-            if( idx < 0 || (uint32_t)idx >= app.tree->component_count )
+            if( idx < 0 || (uint32_t)idx >= host->app.tree->component_count )
                 continue;
-            c = &app.tree->components[idx];
+            c = &host->app.tree->components[idx];
             if( c->freed )
                 continue;
             TORIRS_LOG(
@@ -1261,8 +1246,8 @@ main(
     }
 
     /* TEMP DEBUG: dump runtime hook script ids (TORIRS_DUMP_HOOKS=1) */
-    if( getenv("TORIRS_DUMP_HOOKS") && app.tree )
-        dump_hooks(&app);
+    if( getenv("TORIRS_DUMP_HOOKS") && host->app.tree )
+        MainDump_Hooks(&host->app);
 
     /* TORIRS_EMIT_SKIP=<component_id>: drop that component's draw commands from
      * the frame before rasterizing — diffing the two BMPs shows exactly which
@@ -1271,48 +1256,48 @@ main(
     {
         int skip_com = (int)strtol(getenv("TORIRS_EMIT_SKIP"), NULL, 0);
         int kept = 0;
-        for( int i = 0; i < app.emit.count; i++ )
+        for( int i = 0; i < host->app.emit.count; i++ )
         {
-            if( app.emit.cmds[i].component_id == skip_com )
+            if( host->app.emit.cmds[i].component_id == skip_com )
                 continue;
-            app.emit.cmds[kept++] = app.emit.cmds[i];
+            host->app.emit.cmds[kept++] = host->app.emit.cmds[i];
         }
-        TORIRS_LOG("emit_skip: com=0x%x dropped %d cmds\n", skip_com, app.emit.count - kept);
-        app.emit.count = kept;
+        TORIRS_LOG("emit_skip: com=0x%x dropped %d cmds\n", skip_com, host->app.emit.count - kept);
+        host->app.emit.count = kept;
     }
 
     /* TORIRS_PREVIEW_BMP=path: render one deterministic interface frame through
      * the production App/UITree/Soft3D pipeline and exit before creating a
      * platform window. Unlike TORIRS_WORLD_BMP this accepts an output path and,
      * with the size restoration above, can represent a real 512x334 host slot. */
-    if( cfg.viewer.preview_bmp )
+    if( host->cfg.viewer.preview_bmp )
     {
-        char const* path = cfg.viewer.preview_bmp;
+        char const* path = host->cfg.viewer.preview_bmp;
         int* pixels;
         FILE* probe;
         if( !path[0] )
         {
             TORIRS_LOG("TORIRS_PREVIEW_BMP requires a non-empty path\n");
-            main_shutdown(&app);
+            MainTeardown_Shutdown(host, &host->app);
             return 1;
         }
         pixels = ToriMem_Calloc(ToriMem_Process(), (size_t)UITREE_LAYOUT_ROOT_W * UITREE_LAYOUT_ROOT_H, sizeof(int));
         assert(pixels);
-        App_Render(&app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        App_Render(&host->app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
         if( getenv("TORIRS_PREVIEW_TREE") )
         {
             char const* tree_path = getenv("TORIRS_PREVIEW_TREE");
             if( !tree_path[0] || UITreeSnapshot_WriteJson(
-                                     app.tree,
-                                     &app.emit,
+                                     host->app.tree,
+                                     &host->app.emit,
                                      tree_path,
-                                     cfg.viewer.interface_id,
+                                     host->cfg.viewer.interface_id,
                                      UITREE_LAYOUT_ROOT_W,
                                      UITREE_LAYOUT_ROOT_H) != 0 )
             {
                 TORIRS_ERR("failed to write native preview tree %s\n", tree_path);
                 ToriMem_Free(ToriMem_Process(), pixels);
-                main_shutdown(&app);
+                MainTeardown_Shutdown(host, &host->app);
                 return 1;
             }
         }
@@ -1322,7 +1307,7 @@ main(
         if( !probe )
         {
             TORIRS_ERR("failed to write native preview %s\n", path);
-            main_shutdown(&app);
+            MainTeardown_Shutdown(host, &host->app);
             return 1;
         }
         fclose(probe);
@@ -1331,8 +1316,8 @@ main(
             path,
             UITREE_LAYOUT_ROOT_W,
             UITREE_LAYOUT_ROOT_H,
-            app.emit.count);
-        main_shutdown(&app);
+            host->app.emit.count);
+        MainTeardown_Shutdown(host, &host->app);
         return 0;
     }
 
@@ -1340,36 +1325,36 @@ main(
     {
         char path[256];
         /* A RevConfig run has no single interface id to name the file after. */
-        if( cfg.revconfig_ui_ini )
+        if( host->cfg.revconfig_ui_ini )
             snprintf(path, sizeof(path), "build/revconfig.bmp");
         else
-            snprintf(path, sizeof(path), "build/interface_%d.bmp", cfg.viewer.interface_id);
-        if( App_WriteBmp(&app, path, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H) == 0 )
-            TORIRS_LOG("wrote %s (%d cmds)\n", path, app.emit.count);
+            snprintf(path, sizeof(path), "build/interface_%d.bmp", host->cfg.viewer.interface_id);
+        if( App_WriteBmp(&host->app, path, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H) == 0 )
+            TORIRS_LOG("wrote %s (%d cmds)\n", path, host->app.emit.count);
         else
             TORIRS_ERR("failed to write %s\n", path);
     }
 
     /* TORIRS_DUMP_LAYOUT=1: raw layout inputs + resolved box per component.
-     * Neither our dump_tree nor the reference widgetTreeDump prints abs= for
+     * Neither our MainDump_Tree nor the reference widgetTreeDump prints abs= for
      * layers, so this is the only way to see where a container's resolved box
      * (and therefore every mode-!=0 child under it) goes wrong. Deliberately a
-     * separate format so dump_tree stays byte-comparable with the reference. */
-    if( getenv("TORIRS_DUMP_LAYOUT") && app.tree )
+     * separate format so MainDump_Tree stays byte-comparable with the reference. */
+    if( getenv("TORIRS_DUMP_LAYOUT") && host->app.tree )
     {
         /* tree-walk-exempt: startup option, before the frame loop */
-        for( uint32_t li = 0; li < app.tree->component_count; li++ )
+        for( uint32_t li = 0; li < host->app.tree->component_count; li++ )
         {
-            struct UITreeComponent const* c = &app.tree->components[li];
+            struct UITreeComponent const* c = &host->app.tree->components[li];
             struct UITreeElemPosition const* pos = &c->position;
             int parent_w = UITREE_LAYOUT_ROOT_W;
             int parent_h = UITREE_LAYOUT_ROOT_H;
             int parent_id = -1;
             if( c->freed )
                 continue;
-            if( c->parent >= 0 && (uint32_t)c->parent < app.tree->component_count )
+            if( c->parent >= 0 && (uint32_t)c->parent < host->app.tree->component_count )
             {
-                struct UITreeComponent const* parent = &app.tree->components[c->parent];
+                struct UITreeComponent const* parent = &host->app.tree->components[c->parent];
                 parent_id = parent->component_id;
                 parent_w = parent->position.abs_w;
                 parent_h = parent->position.abs_h;
@@ -1409,21 +1394,21 @@ main(
     /* TORIRS_DUMP_ORDER=1: walk every parent's child list in LINK order (which is
      * what emit/draw uses) and flag where dynamic_child_index goes backwards —
      * those are the places creation order and OSRS childIndex order disagree. */
-    if( getenv("TORIRS_DUMP_ORDER") && app.tree )
+    if( getenv("TORIRS_DUMP_ORDER") && host->app.tree )
     {
         /* tree-walk-exempt: startup option, before the frame loop */
-        for( uint32_t p = 0; p < app.tree->component_count; p++ )
+        for( uint32_t p = 0; p < host->app.tree->component_count; p++ )
         {
-            struct UITreeComponent const* parent = &app.tree->components[p];
+            struct UITreeComponent const* parent = &host->app.tree->components[p];
             int32_t child;
             int prev_sub = -1;
             int inverted = 0;
             if( parent->freed || parent->first_child < 0 )
                 continue;
             for( child = parent->first_child; child >= 0;
-                 child = app.tree->components[child].next_sibling )
+                 child = host->app.tree->components[child].next_sibling )
             {
-                struct UITreeComponent const* cc = &app.tree->components[child];
+                struct UITreeComponent const* cc = &host->app.tree->components[child];
                 if( !cc->dynamic )
                     continue;
                 if( cc->dynamic_child_index < prev_sub )
@@ -1434,9 +1419,9 @@ main(
                 continue;
             TORIRS_LOG("ORDER parent=0x%08x link order:", parent->component_id);
             for( child = parent->first_child; child >= 0;
-                 child = app.tree->components[child].next_sibling )
+                 child = host->app.tree->components[child].next_sibling )
             {
-                struct UITreeComponent const* cc = &app.tree->components[child];
+                struct UITreeComponent const* cc = &host->app.tree->components[child];
                 TORIRS_LOG(
                     " %s(0x%08x,sub=%d)",
                     cc->dynamic ? "dyn" : "sta",
@@ -1449,9 +1434,9 @@ main(
 
     if( getenv("TORIRS_DUMP_EMIT") )
     {
-        for( int i = 0; i < app.emit.count; i++ )
+        for( int i = 0; i < host->app.emit.count; i++ )
         {
-            struct UITreeEmitDesc* d = &app.emit.cmds[i];
+            struct UITreeEmitDesc* d = &host->app.emit.cmds[i];
             TORIRS_LOG(
                 "EMIT[%d] kind=%d com=0x%08x x=%d y=%d w=%d h=%d scene=%d color=0x%06x "
                 "filled=%d trans=%d tiled=%d clip=%d,%d %dx%d\n",
@@ -1487,14 +1472,14 @@ main(
         if( getenv("TORIRS_TEX_AUDIT") )
         {
             int ids[512];
-            int n = UITreeSceneBridge_CollectMissingTextures(&app.bridge, ids, 512);
+            int n = UITreeSceneBridge_CollectMissingTextures(&host->app.bridge, ids, 512);
             TORIRS_ERR("TEX_AUDIT: %d missing scene textures:", n);
             for( int i = 0; i < n; i++ )
                 TORIRS_LOG(" %d", ids[i]);
             TORIRS_LOG("\n");
             TORIRS_ERR("TEX_AUDIT: failed:");
             for( int i = 0; i < 2048; i++ )
-                if( Assets_State(app.assets, AssetKey_Make(ASSET_KIND_TEXTURE, i, 0)) ==
+                if( Assets_State(host->app.assets, AssetKey_Make(ASSET_KIND_TEXTURE, i, 0)) ==
                     ASSET_STATE_FAILED )
                     TORIRS_LOG(" %d", i);
             TORIRS_LOG("\n");
@@ -1502,9 +1487,9 @@ main(
         /* TORIRS_TEST_LOCCHANGE=1: exercise the runtime loc-change path offline
          * (debugging the door segfault) by re-applying a change to the first
          * existing scenery loc in the scene. */
-        if( getenv("TORIRS_TEST_LOCCHANGE") && app.world_builder && app.world )
+        if( getenv("TORIRS_TEST_LOCCHANGE") && host->app.world_builder && host->app.world )
         {
-            struct World_EntityPool* pool = &app.world->entities.scenery;
+            struct World_EntityPool* pool = &host->app.world->entities.scenery;
             int applied = 0, walls = 0;
             /* Snapshot every existing loc first (ApplyLocChange mutates the pool
              * as we go), then re-apply a change to each shape to exercise the
@@ -1533,7 +1518,7 @@ main(
                 if( locs[k].shape <= 3 )
                     walls++;
                 WorldBuilder_ApplyLocChange(
-                    app.world_builder,
+                    host->app.world_builder,
                     locs[k].x,
                     locs[k].z,
                     locs[k].l,
@@ -1544,11 +1529,11 @@ main(
             }
             TORIRS_LOG("TEST_LOCCHANGE: applied %d loc changes (%d walls) ok\n", applied, walls);
         }
-        App_Render(&app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        App_Render(&host->app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
         bmp_write_file("build/world.bmp", pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        TORIRS_LOG("wrote build/world.bmp (%d emit cmds)\n", app.emit.count);
+        TORIRS_LOG("wrote build/world.bmp (%d emit cmds)\n", host->app.emit.count);
         ToriMem_Free(ToriMem_Process(), pixels);
-        main_shutdown(&app);
+        MainTeardown_Shutdown(host, &host->app);
         return 0;
     }
 
@@ -1568,12 +1553,12 @@ main(
          * a developer already looks and which costs nothing when it is off. */
         char const* title = "ToriRS";
 
-        platform = PlatformWindow_New();
+        host->platform = PlatformWindow_New();
 
-        if( !platform )
+        if( !host->platform )
         {
             TORIRS_ERR("window platform alloc failed\n");
-            main_shutdown(&app);
+            MainTeardown_Shutdown(host, &host->app);
             return 1;
         }
         /* The runner camera split (struct App_ViewSplit): a script gets a view
@@ -1584,14 +1569,14 @@ main(
         {
             char const* video = getenv("SDL_VIDEODRIVER");
             char const* force = getenv("TORIRS_VIEW_SPLIT_FORCE");
-            app.world_views.split.presentable =
+            host->app.world_views.split.presentable =
                 (force && strcmp(force, "1") == 0) || !(video && strcmp(video, "dummy") == 0);
             /* A plugin's client.open_url goes to a person's browser: never
              * from a headless run (nobody to show it to, and a test run must
              * not open tabs on the desk it runs on) nor a replay. */
-            app.plugin_open_url_ok =
+            host->app.plugin_open_url_ok =
                 !(video && (strcmp(video, "dummy") == 0 || strcmp(video, "offscreen") == 0)) &&
-                !rsprox_replay.path;
+                !host->rsprox_replay.path;
         }
         /* Only when the manifest actually said something. Unset leaves the
          * platform's own default standing, which is what makes HighDPI
@@ -1613,8 +1598,8 @@ main(
          * every glyph. */
         if( PlatformWeb_MobileDevice() )
             PlatformWindow_SetWantHighDPI(true);
-        else if( cfg.hidpi )
-            PlatformWindow_SetWantHighDPI(cfg.hidpi > 0);
+        else if( host->cfg.hidpi )
+            PlatformWindow_SetWantHighDPI(host->cfg.hidpi > 0);
 #else
         /*
          * Off the web, `hidpi=` no longer decides the drawable; it decides what
@@ -1639,8 +1624,8 @@ main(
         {
             char const* const env = getenv("TORIRS_HIDPI");
             bool const env_device_pixels = env && env[0] && env[0] != '0';
-            if( cfg.hidpi < 0 && !env_device_pixels )
-                App_SetHighDpiAuto(&app, CLIENT_SCALE_HIGH_DPI_WINDOW_POINTS);
+            if( host->cfg.hidpi < 0 && !env_device_pixels )
+                App_SetHighDpiAuto(&host->app, CLIENT_SCALE_HIGH_DPI_WINDOW_POINTS);
         }
 #endif
 #endif
@@ -1649,68 +1634,68 @@ main(
          * time where this build cannot honour it, so the #ifs only keep the
          * other lanes' flags from being unused variables.
          */
-        renderer_gles2_dualcore = gles2_dualcore != 0;
-        renderer_launch_flagged = renderer_flag != 0;
-        renderer_launch = soft3d_rszbuffer ? TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF
+        host->renderer.gles2_dualcore = gles2_dualcore != 0;
+        host->renderer.launch_flagged = renderer_flag != 0;
+        host->renderer.launch = soft3d_rszbuffer ? TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF
                           : soft3d_zbuffer ? TORIRS_RENDERER_KIND_SOFTWARE_DEPTH
                                            : TORIRS_RENDERER_KIND_SOFTWARE;
         if( use_webgl2 )
-            renderer_launch = webgl2_zbuffer == 3 ? TORIRS_RENDERER_KIND_WEBGL2_OS241TFA
+            host->renderer.launch = webgl2_zbuffer == 3 ? TORIRS_RENDERER_KIND_WEBGL2_OS241TFA
                               : webgl2_zbuffer == 2 ? TORIRS_RENDERER_KIND_WEBGL2_OS235SAILING
                               : webgl2_zbuffer    ? TORIRS_RENDERER_KIND_WEBGL2_DEPTH
                                                   : TORIRS_RENDERER_KIND_WEBGL2;
         else if( use_webgl1 )
-            renderer_launch =
+            host->renderer.launch =
                 webgl1_zbuffer ? TORIRS_RENDERER_KIND_WEBGL1_DEPTH : TORIRS_RENDERER_KIND_WEBGL1;
         else if( use_gles3 )
-            renderer_launch = gles3_zbuffer == 3 ? TORIRS_RENDERER_KIND_GLES3_OS241TFA
+            host->renderer.launch = gles3_zbuffer == 3 ? TORIRS_RENDERER_KIND_GLES3_OS241TFA
                               : gles3_zbuffer == 2 ? TORIRS_RENDERER_KIND_GLES3_OS235SAILING
                               : gles3_zbuffer    ? TORIRS_RENDERER_KIND_GLES3_DEPTH
                                                  : TORIRS_RENDERER_KIND_GLES3;
         else if( use_gles2 )
-            renderer_launch =
+            host->renderer.launch =
                 gles2_zbuffer ? TORIRS_RENDERER_KIND_GLES2_DEPTH : TORIRS_RENDERER_KIND_GLES2;
         else if( use_opengl3 )
-            renderer_launch = gl3_zbuffer == 3 ? TORIRS_RENDERER_KIND_OPENGL3_OS241TFA
+            host->renderer.launch = gl3_zbuffer == 3 ? TORIRS_RENDERER_KIND_OPENGL3_OS241TFA
                               : gl3_zbuffer == 2 ? TORIRS_RENDERER_KIND_OPENGL3_OS235SAILING
                               : gl3_zbuffer    ? TORIRS_RENDERER_KIND_OPENGL3_DEPTH
                                                : TORIRS_RENDERER_KIND_OPENGL3;
         else if( use_d3d9 )
-            renderer_launch =
+            host->renderer.launch =
                 d3d9_zbuffer == 3   ? TORIRS_RENDERER_KIND_D3D9_OS241TFA
                 : d3d9_zbuffer == 2 ? TORIRS_RENDERER_KIND_D3D9_OS235SAILING
                 : d3d9_zbuffer      ? TORIRS_RENDERER_KIND_D3D9_DEPTH
                                     : TORIRS_RENDERER_KIND_D3D9;
         /* No flag, on a lane whose window is made for one present for good:
          * make it for the saved pick, which could not be switched to later. */
-        if( !renderer_launch_flagged )
+        if( !host->renderer.launch_flagged )
         {
-            int const pick = main_saved_renderer_pick();
+            int const pick = MainRenderer_SavedPick();
 
             if( pick != RS_CS2_RENDERER_LAUNCH_DEFAULT && pick - 1 < TORIRS_RENDERER_KIND_COUNT &&
-                renderer_built((enum ToriRS_RendererKind)(pick - 1)) &&
+                MainRenderer_Built((enum ToriRS_RendererKind)(pick - 1)) &&
                 PlatformWindow_PresentOnRestart(
-                    platform, renderer_present((enum ToriRS_RendererKind)(pick - 1))) )
-                renderer_launch = (enum ToriRS_RendererKind)(pick - 1);
+                    host->platform, MainRenderer_Present((enum ToriRS_RendererKind)(pick - 1))) )
+                host->renderer.launch = (enum ToriRS_RendererKind)(pick - 1);
         }
-        assert(renderer_built(renderer_launch));
+        assert(MainRenderer_Built(host->renderer.launch));
 
-        if( renderer_present(renderer_launch) == PLATFORM_PRESENT_GL
+        if( MainRenderer_Present(host->renderer.launch) == PLATFORM_PRESENT_GL
                 ? !PlatformWindow_InitForOpenGL3(
-                      platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title)
-                : !PlatformWindow_Init(platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title) )
+                      host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title)
+                : !PlatformWindow_Init(host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title) )
         {
             TORIRS_ERR("window init failed\n");
-            PlatformWindow_Free(platform);
-            main_shutdown(&app);
+            PlatformWindow_Free(host->platform);
+            MainTeardown_Shutdown(host, &host->app);
             return 1;
         }
-        /* The editor's saved window position (main_editor_layout_window):
+        /* The editor's saved window position (MainEditorLaunch_LayoutWindow):
          * once the window exists, before anything is drawn in it. */
-        if( editor_launch.window_placed )
-            PlatformWindow_SetWindowPosition(platform, editor_launch.window_x, editor_launch.window_y);
-        if( !PlatformWindow_SetPresent(platform, renderer_present(renderer_launch)) ||
-            !renderer_start(renderer_launch) )
+        if( host->editor_launch.window_placed )
+            PlatformWindow_SetWindowPosition(host->platform, host->editor_launch.window_x, host->editor_launch.window_y);
+        if( !PlatformWindow_SetPresent(host->platform, MainRenderer_Present(host->renderer.launch)) ||
+            !MainRenderer_Start(host, host->renderer.launch) )
         {
             /* A renderer that will not start is not a failed launch: Soft3D
              * draws the same frame on any machine, on every lane, and a live
@@ -1719,23 +1704,23 @@ main(
              * asked for it" -- which in a browser is a page that never
              * draws because a WebGL context was refused. */
             TORIRS_ERR(
-                "renderer: %d would not start; falling back to Soft3D\n", (int)renderer_launch);
-            renderer_launch = TORIRS_RENDERER_KIND_SOFTWARE;
+                "renderer: %d would not start; falling back to Soft3D\n", (int)host->renderer.launch);
+            host->renderer.launch = TORIRS_RENDERER_KIND_SOFTWARE;
             {
-                bool const software = PlatformWindow_SetPresent(platform, PLATFORM_PRESENT_SOFTWARE) &&
-                                      renderer_start(TORIRS_RENDERER_KIND_SOFTWARE);
+                bool const software = PlatformWindow_SetPresent(host->platform, PLATFORM_PRESENT_SOFTWARE) &&
+                                      MainRenderer_Start(host, TORIRS_RENDERER_KIND_SOFTWARE);
                 assert(software);
                 (void)software;
             }
         }
-        renderer_active = renderer_launch;
-        renderer_publish();
+        host->renderer.active = host->renderer.launch;
+        MainRenderer_Publish(host);
         /* REPORT: which renderer a run drew with is the first question about
          * any frame it produced, and optimized builds compile TORIRS_LOG out. */
         TORIRS_REPORT(
             "renderer: %d at launch (available 0x%x)\n",
-            (int)renderer_active,
-            renderer_available());
+            (int)host->renderer.active,
+            MainRenderer_Available(host));
 
         /*
          * Whether this device has keys to summon, asked once and held.
@@ -1748,8 +1733,8 @@ main(
          * is the exact defect touch_ui was moved out of this file to fix; @see
          * the note beside the touch camera above, and platform/device_caps.h.
          */
-        DeviceCaps_SetScreenKeyboard(&app.device_caps, PlatformWindow_HasScreenKeyboard(platform));
-        TORIRS_LOG("screen_keyboard: %d\n", DeviceCaps_ScreenKeyboard(&app.device_caps));
+        DeviceCaps_SetScreenKeyboard(&host->app.device_caps, PlatformWindow_HasScreenKeyboard(host->platform));
+        TORIRS_LOG("screen_keyboard: %d\n", DeviceCaps_ScreenKeyboard(&host->app.device_caps));
 
         /*
          * The other half of the touch viewport published every frame below:
@@ -1758,7 +1743,7 @@ main(
          * Registered once -- the App outlives the platform here, and the
          * predicate reads live state, so there is nothing to keep current.
          */
-        PlatformWindow_SetTouchOverlayTest(platform, touch_overlay_owns_point, &app);
+        PlatformWindow_SetTouchOverlayTest(host->platform, touch_overlay_owns_point, &host->app);
 
         /*
          * Choose the plugin window's presentation.
@@ -1805,24 +1790,24 @@ main(
              * not a parseable `platform` pseudo-executor. */
             if( !chosen )
                 wanted = -1;
-            chrome_exec = ToriRSChromeExec_ForKind(wanted, platform, &got);
+            chrome_exec = ToriRSChromeExec_ForKind(wanted, host->platform, &got);
 #if defined(TORIRS_CHROME_SURFACE_SDL)
             /* No browser on this SDL desktop: the BUFFER page keeps its kind,
              * but gains the native rail in the chrome strip and a surface to
              * be drawn on beside it (or in its pop-out window). */
             if( got == TORIRS_CHROME_EXEC_BUFFER )
-                chrome_exec = ToriRSChromeExec_SdlSurface(platform);
+                chrome_exec = ToriRSChromeExec_SdlSurface(host->platform);
 #endif
             if( chosen && got != wanted )
                 TORIRS_LOG(
                     "chrome: no '%s' executor in this build; the plugin window stays in the "
                     "canvas\n",
                     ToriRSChromeExec_KindName(wanted));
-            App_SetPluginChromeExec(&app, &chrome_exec, got, chosen);
+            App_SetPluginChromeExec(&host->app, &chrome_exec, got, chosen);
         }
-        CmdBus_Init(&bus);
-        CmdBus_Init(&platform_bus);
-        App_SetPlatformBus(&app, &platform_bus);
+        CmdBus_Init(&host->bus);
+        CmdBus_Init(&host->platform_bus);
+        App_SetPlatformBus(&host->app, &host->platform_bus);
 
         /*
          * Hand the window mode to the platform ONCE, at boot.
@@ -1850,32 +1835,32 @@ main(
          * ordinary display (and for pinning the size a screenshot test wants).
          */
         {
-            /* Precedence (main_chrome_scale_q): the env pin, the editor's
+            /* Precedence (MainCanvas_ChromeScaleQ): the env pin, the editor's
              * View > Chrome scale (not loaded yet at boot: the frame loop
              * applies it), the manifest's stated size, the display itself.
              * The manifest slot is what lets a boot say "this editor draws
              * its chrome at 1.5x" without every launch exporting an env. */
-            int const q = main_chrome_scale_q(&app, platform, cfg.chrome_scale);
-            (void)main_chrome_scale_apply(&app, platform, q);
+            int const q = MainCanvas_ChromeScaleQ(&host->app, host->platform, host->cfg.chrome_scale);
+            (void)MainCanvas_ChromeScaleApply(&host->app, host->platform, q);
             if( getenv("TORIRS_RESIZE_DEBUG") )
                 TORIRS_LOG(
                     "chrome: scale %d%% (display %d%%)\n",
                     ToriRSChromeScaleQ_Percent(q),
-                    PlatformWindow_ChromeDensityPercent(platform));
+                    PlatformWindow_ChromeDensityPercent(host->platform));
         }
 
         {
-            int const boot_mode = App_WindowMode(&app);
+            int const boot_mode = App_WindowMode(&host->app);
             bool const resizable = boot_mode == CS2VM_WINDOW_MODE_RESIZABLE;
             /* A scale restored from preferences is already in the host here. */
             PlatformWindow_SetCanvasFollowsWindow(
-                platform,
-                &bus,
+                host->platform,
+                &host->bus,
                 resizable,
-                resizable ? APP_CANVAS_MIN_W : App_FixedWindowWidth(&app),
-                resizable ? APP_CANVAS_MIN_H : App_FixedWindowHeight(&app));
+                resizable ? APP_CANVAS_MIN_W : App_FixedWindowWidth(&host->app),
+                resizable ? APP_CANVAS_MIN_H : App_FixedWindowHeight(&host->app));
             if( !resizable )
-                CmdBus_PushWindowResize(&bus, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
+                CmdBus_PushWindowResize(&host->bus, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
             if( getenv("TORIRS_RESIZE_DEBUG") )
                 TORIRS_LOG("windowmode: boot %s\n", CS2VM_WindowModeName(boot_mode));
         }
@@ -1889,7 +1874,7 @@ main(
          * does not play the game through the speakers, and it does not pay to
          * decode and mix into nothing. TORIRS_HEADLESS_AUDIO=1 opens the device
          * anyway (a headless audio proof: TORIRS_SIM_SOUND, TORIRS_AUDIO_WAV). */
-        audio = PlatformAudio_New();
+        host->audio = PlatformAudio_New();
         bool audio_off = false;
         {
             char const* video = getenv("SDL_VIDEODRIVER");
@@ -1900,15 +1885,15 @@ main(
         if( audio_off )
         {
             TORIRS_LOG("audio: headless run; off (TORIRS_HEADLESS_AUDIO=1 opens the device)\n");
-            App_SetAudioDevicePresent(&app, false);
+            App_SetAudioDevicePresent(&host->app, false);
         }
-        else if( !PlatformAudio_Init(audio, TORIRS_AUDIO_SAMPLE_RATE) )
+        else if( !PlatformAudio_Init(host->audio, TORIRS_AUDIO_SAMPLE_RATE) )
         {
             TORIRS_LOG("audio: no device; running silent\n");
             /* Silence is free: without this the game still decodes every clip
              * and synthesises every music frame, then hands it to a backend
              * that drops it. */
-            App_SetAudioDevicePresent(&app, false);
+            App_SetAudioDevicePresent(&host->app, false);
         }
         /*
          * The music player is a generator the mixer pulls, so on a backend with
@@ -1916,19 +1901,19 @@ main(
          * thread's lock: without this every song change races the render.
          * Zeroed, and free, on the backends that render from the frame loop.
          */
-        ToriRS_Music_SetExclusion(&app.audio.music, PlatformAudio_Exclusion(audio));
+        ToriRS_Music_SetExclusion(&host->app.audio.music, PlatformAudio_Exclusion(host->audio));
         /* And size its synth for that backend's block, so the first song does
          * not grow the accumulator on the device thread. */
-        ToriRS_Music_Reserve(&app.audio.music, PlatformAudio_BlockFrames(audio));
+        ToriRS_Music_Reserve(&host->app.audio.music, PlatformAudio_BlockFrames(host->audio));
 
         /* TORIRS_SIM_SONG / TORIRS_SIM_JINGLE=<id>: start a music track or a
          * jingle once the client is up. The only way to hear the synth without
          * a server, and the check that "music plays" means a speaker rather
          * than a counter. */
         if( getenv("TORIRS_SIM_SONG") )
-            main_harness.sim_song_id = atoi(getenv("TORIRS_SIM_SONG"));
+            host->harness.sim_song_id = atoi(getenv("TORIRS_SIM_SONG"));
         if( getenv("TORIRS_SIM_JINGLE") )
-            main_harness.sim_jingle_id = atoi(getenv("TORIRS_SIM_JINGLE"));
+            host->harness.sim_jingle_id = atoi(getenv("TORIRS_SIM_JINGLE"));
 
         if( getenv("TORIRS_SIM_SOUND") )
         {
@@ -1939,9 +1924,9 @@ main(
                 getenv("TORIRS_SIM_SOUND"), "%d,%d,%d", &parsed_id, &parsed_loops, &parsed_every);
             if( fields >= 1 && parsed_id >= 0 )
             {
-                main_harness.sim_sound_id = parsed_id;
-                main_harness.sim_sound_loops = fields >= 2 && parsed_loops > 0 ? parsed_loops : 1;
-                main_harness.sim_sound_every = fields >= 3 && parsed_every > 0 ? parsed_every : 0;
+                host->harness.sim_sound_id = parsed_id;
+                host->harness.sim_sound_loops = fields >= 2 && parsed_loops > 0 ? parsed_loops : 1;
+                host->harness.sim_sound_every = fields >= 3 && parsed_every > 0 ? parsed_every : 0;
             }
             else
             {
@@ -1954,22 +1939,22 @@ main(
          * recording instead of SDL events, timestamps included. */
         if( getenv("TORIRS_CMD_RECORD") )
         {
-            if( !CmdBus_RecordOpen(&bus, getenv("TORIRS_CMD_RECORD")) )
+            if( !CmdBus_RecordOpen(&host->bus, getenv("TORIRS_CMD_RECORD")) )
                 TORIRS_ERR("cmdbus: cannot record to %s\n", getenv("TORIRS_CMD_RECORD"));
         }
         if( getenv("TORIRS_CMD_REPLAY") )
         {
-            replay = CmdReplay_Open(getenv("TORIRS_CMD_REPLAY"));
-            if( !replay )
+            host->cmd_replay = CmdReplay_Open(getenv("TORIRS_CMD_REPLAY"));
+            if( !host->cmd_replay )
             {
                 TORIRS_ERR("cmdbus: cannot replay %s\n", getenv("TORIRS_CMD_REPLAY"));
-                PlatformWindow_Free(platform);
-                main_shutdown(&app);
+                PlatformWindow_Free(host->platform);
+                MainTeardown_Shutdown(host, &host->app);
                 return 1;
             }
         }
 
-        input = LibToriRS_Input_Init(&input_storage, PlatformWindow_Ticks64());
+        host->input = LibToriRS_Input_Init(&host->input_storage, PlatformWindow_Ticks64());
 
         /* TORIRS_SEED_CHAT=N: inject N game chat lines (scroll-clipped) for
          * Soft3D / GL3 smoke comparison. */
@@ -1985,30 +1970,30 @@ main(
                 char line[96];
                 snprintf(
                     line, sizeof(line), "Seed chat line %ld — scroll container text check", i + 1);
-                RS_CS2Host_ChatAdd(&app.host, RS_CHAT_TYPE_GAME, NULL, NULL, line);
+                RS_CS2Host_ChatAdd(&host->app.host, RS_CHAT_TYPE_GAME, NULL, NULL, line);
             }
         }
 
-        interactive_render_present(
-                &app, platform, gl3, d3d9, gles2, webgl2, webgl1, gles3,
-                renderer_active_is_depth(), renderer_active_osrs());
+        MainPresent_Frame(host, 
+                &host->app, host->platform, host->renderer.gl3, host->renderer.d3d9, host->renderer.gles2, host->renderer.webgl2, host->renderer.webgl1, host->renderer.gles3,
+                MainRenderer_ActiveIsDepth(host), MainRenderer_ActiveOsrs(host));
 
         /* --agent-port / TORIRS_AGENT_PORT: the control server an agent drives
          * the client through (docs/AGENT_API.md). Here, with the App and the
          * window made and the loop about to start, so a client that connects
          * the moment the port is announced finds both. NULL when nobody asked,
          * or when it could not listen (it says why). */
-        agent_server = AgentServer_Start(agent_port_text, agent_port_file);
+        host->agent_server = AgentServer_Start(host->agent_port_text, host->agent_port_file);
 
         /* TORIRS_MAX_FRAMES=N: exit after N loop iterations (headless smoke
          * runs under SDL_VIDEODRIVER=dummy, where no quit event ever comes). */
-        main_harness.max_frames = getenv("TORIRS_MAX_FRAMES") ? atol(getenv("TORIRS_MAX_FRAMES")) : 0;
-        main_harness.sim_after_ready =
+        host->harness.max_frames = getenv("TORIRS_MAX_FRAMES") ? atol(getenv("TORIRS_MAX_FRAMES")) : 0;
+        host->harness.sim_after_ready =
             getenv("TORIRS_SIM_AFTER_READY") && atoi(getenv("TORIRS_SIM_AFTER_READY"));
-        main_harness.sim_ready = main_harness.sim_ready_failed = 0;
-        main_harness.sim_ready_start_ms = PlatformWindow_Ticks64();
-        main_harness.sim_next_frame_ms = 0;
-        main_harness.frame_count = main_harness.sim_after_ready ? -1 : 0;
+        host->harness.sim_ready = host->harness.sim_ready_failed = 0;
+        host->harness.sim_ready_start_ms = PlatformWindow_Ticks64();
+        host->harness.sim_next_frame_ms = 0;
+        host->harness.frame_count = host->harness.sim_after_ready ? -1 : 0;
         {
             /* The logic pacer needs this too: a bounded run ticks once per
              * frame rather than on the wall clock, so `clientclock` lands on
@@ -2016,22 +2001,22 @@ main(
             extern long g_torirs_max_frames;
             /* A readiness-based native scenario uses the ordinary logic clock.
              * Only its synthetic actions and exit fence use scenario ticks. */
-            g_torirs_max_frames = main_harness.sim_after_ready ? 0 : main_harness.max_frames;
+            g_torirs_max_frames = host->harness.sim_after_ready ? 0 : host->harness.max_frames;
         }
 
         /* TORIRS_PACE_SPIN=1: spin the 50 fps wait rather than sleeping it. */
-        main_pacing.pace_spin = getenv("TORIRS_PACE_SPIN") && atoi(getenv("TORIRS_PACE_SPIN")) != 0;
+        host->pacing.pace_spin = getenv("TORIRS_PACE_SPIN") && atoi(getenv("TORIRS_PACE_SPIN")) != 0;
 
         ToriRS_Pacer_Init(
-            &main_pacing.frame_pacer, pacer_kind_selected(), frame_period_ms(), pacer_mindel_ms());
+            &host->pacing.frame_pacer, MainPacing_KindSelected(host), MainPacing_FramePeriodMs(), MainPacing_MindelMs());
         /* REPORT, not LOG: TORIRS_LOG compiles out under NDEBUG, which is
          * exactly the optimized build every measurement is taken on. An arm
          * that cannot say which pacer it ran is not a result. */
         TORIRS_REPORT(
             "pacer: %s (period %d ms, mindel %d ms)\n",
-            ToriRS_Pacer_KindName(main_pacing.frame_pacer.kind),
-            frame_period_ms(),
-            pacer_mindel_ms());
+            ToriRS_Pacer_KindName(host->pacing.frame_pacer.kind),
+            MainPacing_FramePeriodMs(),
+            MainPacing_MindelMs());
 
         /* Socket transport is created only when --connect enabled networking;
          * it bridges the net subsystem's out ring to a TCP socket and pushes
@@ -2052,7 +2037,7 @@ main(
          * uses that to force the in-process server without rewriting INIs.
          */
         {
-            int transport_kind = app.net ? app.net->rev->transport_kind : 0;
+            int transport_kind = host->app.net ? host->app.net->rev->transport_kind : 0;
             const char* transport_name =
                 boot_manifest.transport[0] ? boot_manifest.transport : NULL;
             const char* env_transport = getenv("TORIRS_TRANSPORT");
@@ -2081,40 +2066,40 @@ main(
              * isolated cache overlays: their minted npc/loc ids do not exist in
              * the pristine cache. */
             if( transport_kind == NET_TRANSPORT_EMBED && !getenv("TORIRSSERVER_CACHE") )
-                setenv("TORIRSSERVER_CACHE", cfg.cache_dir, 0);
-            if( transport_kind == NET_TRANSPORT_EMBED && cfg.net.server_scripts &&
-                cfg.net.server_scripts[0] && !getenv("TORIRSSERVER_SCRIPTS") )
-                setenv("TORIRSSERVER_SCRIPTS", cfg.net.server_scripts, 0);
+                setenv("TORIRSSERVER_CACHE", host->cfg.cache_dir, 0);
+            if( transport_kind == NET_TRANSPORT_EMBED && host->cfg.net.server_scripts &&
+                host->cfg.net.server_scripts[0] && !getenv("TORIRSSERVER_SCRIPTS") )
+                setenv("TORIRSSERVER_SCRIPTS", host->cfg.net.server_scripts, 0);
 
-            if( rsprox_replay.path && app.net )
+            if( host->rsprox_replay.path && host->app.net )
             {
-                /* Indexed with this revision's table by main_rsprox_replay_open
+                /* Indexed with this revision's table by MainReplay_Open
                  * (cfg.net.rev_name is the recording's). */
-                assert(strcmp(app.net->rev->name, RsproxRecording_RevName(&rsprox_replay.rec)) == 0);
+                assert(strcmp(host->app.net->rev->name, RsproxRecording_RevName(&host->rsprox_replay.rec)) == 0);
                 /* The index each RECONNECT continues under, which a world hop
                  * changes and the recording does not state. Found with the
                  * data-driven table for the recording; it shares the session's
                  * player table, which the login resets before anything plays. */
-                rsprox_recording_resolve_reconnects(RsproxRecording_Rev(&rsprox_replay.rec),
-                                                    &rsprox_replay.rec);
-                sock = NetTransport_NewReplay(&rsprox_replay.rec, app.net->rev);
+                rsprox_recording_resolve_reconnects(RsproxRecording_Rev(&host->rsprox_replay.rec),
+                                                    &host->rsprox_replay.rec);
+                host->sock = NetTransport_NewReplay(&host->rsprox_replay.rec, host->app.net->rev);
                 /* Its world ledger reads a typed npc customisation by the
                  * npc's type, from this cache's npc configs (read once). */
-                rsprox_replay.npc_types =
-                    ReplayNpcTypes_NewFromCacheDir(cfg.cache_dir, CacheProvider_Profile(app.provider));
-                if( rsprox_replay.npc_types )
-                    NetTransport_ReplaySetNpcTypeLengths(sock, ReplayNpcTypes_Lengths, rsprox_replay.npc_types);
+                host->rsprox_replay.npc_types =
+                    ReplayNpcTypes_NewFromCacheDir(host->cfg.cache_dir, CacheProvider_Profile(host->app.provider));
+                if( host->rsprox_replay.npc_types )
+                    NetTransport_ReplaySetNpcTypeLengths(host->sock, ReplayNpcTypes_Lengths, host->rsprox_replay.npc_types);
                 /* --replay-speed (or the page's ?speed=): the locked pace. */
-                if( rsprox_replay.speed_milli )
-                    NetTransport_ReplaySetSpeed(sock, rsprox_replay.speed_milli);
+                if( host->rsprox_replay.speed_milli )
+                    NetTransport_ReplaySetSpeed(host->sock, host->rsprox_replay.speed_milli);
                 /* Its control frames are expected (net/torirs_control.h). */
-                ToriRS_Network_MarkReplay(app.net);
+                ToriRS_Network_MarkReplay(host->app.net);
             }
             else
-                sock = app.net ? NetTransport_New(
+                host->sock = host->app.net ? NetTransport_New(
                                      transport_kind,
-                                     cfg.net.connect_port > 0 ? cfg.net.connect_port : 43594,
-                                     app.net->rev->name)
+                                     host->cfg.net.connect_port > 0 ? host->cfg.net.connect_port : 43594,
+                                     host->app.net->rev->name)
                                : NULL;
 
             /*
@@ -2140,17 +2125,17 @@ main(
 
                 if( env_unlocked && env_unlocked[0] )
                     unlocked = atoi(env_unlocked) != 0;
-                if( main_pacing.unlocked_opt )
+                if( host->pacing.unlocked_opt )
                     unlocked = 1;
-                rsprox_replay.uncapped = main_pacing.uncapped;
-                if( unlocked && rsprox_replay.path )
+                host->rsprox_replay.uncapped = host->pacing.uncapped;
+                if( unlocked && host->rsprox_replay.path )
                 {
                     /* A replay's clock is its own, so the unlock is its too,
                      * in a browser as well: set on the transport and followed
-                     * every frame (main_rsprox_replay_frame), and switchable
+                     * every frame (MainReplay_Frame), and switchable
                      * from the page at run time. */
-                    assert(sock);
-                    NetTransport_ReplaySetUnlocked(sock, 1);
+                    assert(host->sock);
+                    NetTransport_ReplaySetUnlocked(host->sock, 1);
                 }
                 else if( unlocked )
                 {
@@ -2162,7 +2147,7 @@ main(
                                     "(requestAnimationFrame paces the frame)\n");
                     exit(2);
 #else
-                    if( sock && transport_kind != NET_TRANSPORT_EMBED )
+                    if( host->sock && transport_kind != NET_TRANSPORT_EMBED )
                     {
                         fprintf(stderr,
                                 "torirs: the unlocked clock needs the in-process server "
@@ -2171,7 +2156,7 @@ main(
                         exit(2);
                     }
                     App_SpeedUnlock();
-                    main_pacing.uncapped = 1;
+                    host->pacing.uncapped = 1;
                     TORIRS_REPORT("clock: unlocked (one logic cycle a frame, no frame cap; "
                                   "the embedded server ticks every 30 cycles)\n");
 #endif
@@ -2182,79 +2167,79 @@ main(
         /* TORIRS_SIM_OPENMAIN=<iface>: once the gameframe is up, mount an
          * interface into the main-modal slot exactly as an IF_OPENMAIN packet
          * would. Offline repro for server-driven modals (player design 3559). */
-        main_harness.sim_openmain = getenv("TORIRS_SIM_OPENMAIN")
+        host->harness.sim_openmain = getenv("TORIRS_SIM_OPENMAIN")
                            ? (int)strtol(getenv("TORIRS_SIM_OPENMAIN"), NULL, 0)
                            : -1;
-        main_harness.sim_openmain_done = 0;
+        host->harness.sim_openmain_done = 0;
 
         /* TORIRS_SIM_OPENSIDE=<iface>: the same for the side-panel slot. The
          * main-modal slot refuses a side interface ("no mount region"), so the
          * sidebar panels — settings_side 116 and friends — are only reachable
          * offline through here. */
-        main_harness.sim_openside = getenv("TORIRS_SIM_OPENSIDE")
+        host->harness.sim_openside = getenv("TORIRS_SIM_OPENSIDE")
                            ? (int)strtol(getenv("TORIRS_SIM_OPENSIDE"), NULL, 0)
                            : -1;
-        main_harness.sim_openside_done = 0;
+        host->harness.sim_openside_done = 0;
 
         /* TORIRS_SIM_OPENCHAT=<iface>: same, for the chatback dialog slot
          * (reference IF_OPENCHAT / chatComId). Offline repro for the
          * server-driven chat dialogs (option menus 2459.., npc/player chat). */
-        main_harness.sim_openchat = getenv("TORIRS_SIM_OPENCHAT")
+        host->harness.sim_openchat = getenv("TORIRS_SIM_OPENCHAT")
                            ? (int)strtol(getenv("TORIRS_SIM_OPENCHAT"), NULL, 0)
                            : -1;
-        main_harness.sim_openchat_done = 0;
+        host->harness.sim_openchat_done = 0;
 
         /* TORIRS_BOOT_STATS=1: how long the gameframe took to come up, and
          * whether the frame loop or the work itself is the limit. `capped` is
          * the number of boot frames that used their whole per-frame scheduler
          * budget — those are frames that had more work ready and were stopped. */
-        main_harness.boot_stats = getenv("TORIRS_BOOT_STATS") ? 1 : 0;
-        main_harness.boot_start_ms = PlatformWindow_Ticks64();
-        main_harness.boot_reported = 0;
-        main_harness.world_reported = 0;
+        host->harness.boot_stats = getenv("TORIRS_BOOT_STATS") ? 1 : 0;
+        host->harness.boot_start_ms = PlatformWindow_Ticks64();
+        host->harness.boot_reported = 0;
+        host->harness.world_reported = 0;
         ToriRS_BootTelemetry_Mark("frame_loop");
 
-        main_harness.sim_sethide = getenv("TORIRS_SIM_SETHIDE");
-        main_harness.sim_sethide_done = 0;
+        host->harness.sim_sethide = getenv("TORIRS_SIM_SETHIDE");
+        host->harness.sim_sethide_done = 0;
 
         /* TORIRS_SIM_SETVARP="id:value,...": drive the varps the IF1 "active"
          * scripts read (spec energy 300/301, attack style, ...) without a
          * server, so widgets whose whole behaviour is getIfActive can be seen
          * offline. Applied every frame — a re-bake would otherwise reset them. */
-        main_harness.sim_setvarp = getenv("TORIRS_SIM_SETVARP");
+        host->harness.sim_setvarp = getenv("TORIRS_SIM_SETVARP");
 
         /* TORIRS_SIM_SETTAB="tabno:iface": replay IF_SETTAB offline, so the
          * sidebar panels the server assigns (combat tab 3796, stats, ...) can
          * be inspected without a session. */
-        main_harness.sim_settab = getenv("TORIRS_SIM_SETTAB");
-        main_harness.sim_settab_done = 0;
+        host->harness.sim_settab = getenv("TORIRS_SIM_SETTAB");
+        host->harness.sim_settab_done = 0;
 
 #if defined(__EMSCRIPTEN__)
         /* Hand the loop to requestAnimationFrame and never return: the browser
-         * drives frame_loop_step from here on, and the stack below this point
-         * is unwound (which is why the loop's state is at file scope).
-         * Shutdown happens in frame_loop_tick when the step says stop. */
+         * drives MainFrame_Step from here on, and the stack below this point
+         * is unwound (which is why main_host is in static storage).
+         * Shutdown happens in MainWeb_Tick when the step says stop. */
 #if defined(TORIRS_PLATFORM_WEB)
         /* Before the unwind, not after: there is no "after". */
         web_announce_ready();
 #endif
         web_pump_armed = 1;
 #if defined(TORIRS_PLATFORM_WEB)
-        emscripten_set_visibilitychange_callback(NULL, EM_FALSE, web_visibility_changed);
+        emscripten_set_visibilitychange_callback(NULL, EM_FALSE, MainWeb_VisibilityChanged);
 #endif
-        emscripten_set_main_loop(frame_loop_tick, 0, 1);
+        emscripten_set_main_loop_arg(MainWeb_Tick, host, 0, 1);
         return 0;
 #else
-        while( frame_loop_step() )
+        while( MainFrame_Step(host) )
         {
         }
         /* Close the final CPU calibration interval before capture/destruction. */
         TorirsPerf_Shutdown();
-        frame_loop_teardown();
+        MainTeardown_FrameLoop(host);
 #endif
     }
 
-    main_shutdown(&app);
+    MainTeardown_Shutdown(host, &host->app);
     TorirsPerf_Shutdown();
     /*
      * The last flush. stderr is fully buffered (see the setvbuf above) and the
@@ -2269,5 +2254,5 @@ main(
     /* t.finish(code) wins over the ordinary sim_ready_failed verdict: a quest
      * script that called it decided the process's exit code itself, code 0
      * included. */
-    return main_quest.quest_exit_pending ? main_quest.quest_exit_code : (main_harness.sim_ready_failed ? 1 : 0);
+    return host->quest.quest_exit_pending ? host->quest.quest_exit_code : (host->harness.sim_ready_failed ? 1 : 0);
 }
