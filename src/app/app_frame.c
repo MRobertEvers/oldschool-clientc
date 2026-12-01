@@ -156,7 +156,7 @@ app_deferred_not_detached(struct ToriRS_Task const* task)
         else
             break;
     }
-    return task->join != NULL;
+    return task->join != NULL || !Task_Detached(task);
 }
 
 /* Is DETACHED work on the deferred queue still working -- ready, reading, or

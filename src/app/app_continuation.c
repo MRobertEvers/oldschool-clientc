@@ -275,8 +275,10 @@ app_job_tree_has(
 }
 
 /* Is `task` in the tree of a DETACHED task that is not a continuation -- a
- * save, a write, a read whose answer is delivered: its root is counted on
- * nothing (no job, no loader) and its name does not say Continuation? */
+ * save, a write, a read whose answer is delivered: its root is on the
+ * deferred queue (not a table load's decode half, whose root is the loader
+ * on the parallel queue), counted on nothing (no job) and its name does not
+ * say Continuation? */
 static int
 app_detached_work_has(
     void* ud,
@@ -285,7 +287,7 @@ app_detached_work_has(
     struct ToriRS_Task const* root = app_tree_root(task);
 
     (void)ud;
-    return !root->join && !strstr(root->name, "Continuation");
+    return Task_Detached(root) && !root->join && !strstr(root->name, "Continuation");
 }
 
 static int
