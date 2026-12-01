@@ -405,6 +405,12 @@ app_taskq_queue_len(struct TaskRunner const* runner)
     return n;
 }
 
+/* The frame's deferred pass, as TORIRS_TASKQ_STATS reports it: how long it
+ * ran and how far past its deadline it ended (0 with no deadline). Written
+ * by app_deferred_floor_pass in a TASK_PROFILING build. */
+static uint64_t g_stats_floor_us;
+static uint64_t g_stats_floor_over_us;
+
 static void
 app_taskq_stats_frame(
     struct App* app,
@@ -412,13 +418,14 @@ app_taskq_stats_frame(
 {
     static long passes_par;
     static long passes_bg;
+    static long runs_bg;
     FILE* file = app_taskq_stats_file();
 
     if( !file )
         return;
     fprintf(
         file,
-        "F %u %llu %d %d %d %ld %ld %llu %llu %u %u\n",
+        "F %u %llu %d %d %d %ld %ld %llu %llu %u %u %ld %llu %llu\n",
         (unsigned)FrameClockSerial_RunOnce(&app->frame_clock.serial),
         (unsigned long long)frame_us,
         app_taskq_queue_len(&app->packet_runner),
@@ -429,9 +436,15 @@ app_taskq_stats_frame(
         (unsigned long long)app->frame_runner.prof.reads_sent,
         (unsigned long long)app->background_runner.prof.reads_sent,
         (unsigned)app->frame_runner.prof.reads_sent_pass_max,
-        (unsigned)app->background_runner.prof.reads_sent_pass_max);
+        (unsigned)app->background_runner.prof.reads_sent_pass_max,
+        app->background_runner.telemetry.tasks_run - runs_bg,
+        (unsigned long long)g_stats_floor_us,
+        (unsigned long long)g_stats_floor_over_us);
     passes_par = app->frame_runner.telemetry.passes;
     passes_bg = app->background_runner.telemetry.passes;
+    runs_bg = app->background_runner.telemetry.tasks_run;
+    g_stats_floor_us = 0;
+    g_stats_floor_over_us = 0;
     app->frame_runner.prof.reads_sent = 0;
     app->frame_runner.prof.reads_sent_pass_max = 0;
     app->background_runner.prof.reads_sent = 0;
@@ -1313,8 +1326,33 @@ app_deferred_step_landed(struct App* app)
  * slice lasts. In a frame-locked run the deadline is none, so this runs to
  * a standstill and stays deterministic.
  */
+static void
+app_deferred_floor_pass_body(
+    struct App* app,
+    uint64_t deadline_us);
+
 void
 app_deferred_floor_pass(
+    struct App* app,
+    uint64_t deadline_us)
+{
+    uint64_t const stats_t0 = TASK_PROFILING ? TaskRunner_Now(&app->background_runner) : 0;
+
+    assert(app);
+    app_deferred_floor_pass_body(app, deadline_us);
+    /* TORIRS_TASKQ_STATS: the pass's length and its overrun. */
+    if( TASK_PROFILING )
+    {
+        uint64_t const t1 = TaskRunner_Now(&app->background_runner);
+
+        g_stats_floor_us += t1 - stats_t0;
+        if( deadline_us != UINT64_MAX && t1 > deadline_us )
+            g_stats_floor_over_us += t1 - deadline_us;
+    }
+}
+
+static void
+app_deferred_floor_pass_body(
     struct App* app,
     uint64_t deadline_us)
 {
