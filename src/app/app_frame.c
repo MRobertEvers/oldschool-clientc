@@ -167,8 +167,7 @@ static int
 app_detached_waits_on_work(const struct App* app)
 {
     assert(app);
-    if( !app->background_runner.queue )
-        return 0;
+    assert(app->background_runner.queue);
     for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
     {
         if( app_deferred_not_detached(t) )
