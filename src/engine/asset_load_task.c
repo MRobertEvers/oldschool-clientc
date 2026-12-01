@@ -49,6 +49,13 @@ static struct ToriRS_TaskVTable Task_AssetLoad_VTable = {
     .free = Task_AssetLoad_Free,
 };
 
+struct AssetLoadTask const*
+AssetLoadTask_Of(struct ToriRS_Task const* task)
+{
+    assert(task);
+    return task->vtable == &Task_AssetLoad_VTable ? (struct AssetLoadTask const*)task : NULL;
+}
+
 struct AssetLoadTask*
 AssetLoadTask_New(
     struct Assets* assets,
@@ -94,4 +101,124 @@ AssetLoadTask_Start(
     task->child = child;
     ToriRS_TaskQueue_Add(queue, &task->task);
     return ASSET_START_LOADING;
+}
+
+/* ---- needed now ----------------------------------------------------------- */
+
+static void
+needed_now_waits(
+    struct AssetNeededNow* nn,
+    struct ToriRS_Task const* task);
+
+static void
+needed_now_add(
+    struct AssetNeededNow* nn,
+    struct ToriRS_Task const* task)
+{
+    for( int i = 0; i < nn->count; i++ )
+        if( nn->roots[i] == task )
+            return;
+    assert(nn->count < ASSET_NEEDED_NOW_MAX && "a wait reaches more detached tasks than a chain can");
+    nn->roots[nn->count++] = task;
+}
+
+/* A table load joined on: its AssetLoadTask on the parallel queue. */
+static void
+needed_now_key(
+    void* ud,
+    struct AssetKey key)
+{
+    struct AssetNeededNow* nn = ud;
+
+    for( struct ToriRS_Task const* t = nn->parallel->head; t; t = t->next )
+    {
+        struct AssetLoadTask const* load = AssetLoadTask_Of(t);
+
+        if( load && load->key.kind == key.kind && load->key.id == key.id && load->key.variant == key.variant )
+            needed_now_waits(nn, t);
+    }
+}
+
+static void
+needed_now_count(
+    struct AssetNeededNow* nn,
+    int const* count)
+{
+    struct ToriRS_TaskQueue const* const queues[2] = { nn->parallel, nn->deferred };
+
+    for( int q = 0; q < 2; q++ )
+        for( struct ToriRS_Task const* t = queues[q]->head; t; t = t->next )
+            if( t->join == count )
+            {
+                if( q == 1 )
+                    needed_now_add(nn, t);
+                needed_now_waits(nn, t);
+            }
+    Assets_ForEachJoinedKey(nn->assets, count, needed_now_key, nn);
+}
+
+/* What the queued task `task` is parked on (an inline chain's park rides on
+ * the queued task). */
+static void
+needed_now_waits(
+    struct AssetNeededNow* nn,
+    struct ToriRS_Task const* task)
+{
+    if( !task->parked || nn->depth >= ASSET_NEEDED_NOW_DEPTH )
+        return;
+    nn->depth++;
+    if( task->park.on == TORIRS_PARK_COUNT && task->park.count )
+        needed_now_count(nn, task->park.count);
+    else if( task->park.on == TORIRS_PARK_TRIGGER && task->park.trigger && task->park.trigger->owner &&
+             task->park.trigger->owner->kind == TORIRS_OWNER_TASK && task->park.trigger->owner->task )
+    {
+        struct ToriRS_Task const* owner = task->park.trigger->owner->task;
+
+        while( !owner->queue && owner->inline_parent )
+            owner = owner->inline_parent;
+        if( owner->queue == nn->deferred )
+            needed_now_add(nn, owner);
+        needed_now_waits(nn, owner);
+    }
+    nn->depth--;
+}
+
+int
+AssetNeededNow_Collect(
+    struct AssetNeededNow* nn,
+    struct ToriRS_Task const* waiter,
+    struct ToriRS_TaskQueue const* parallel,
+    struct ToriRS_TaskQueue const* deferred,
+    struct Assets const* assets)
+{
+    assert(nn);
+    assert(waiter);
+    assert(parallel);
+    assert(deferred);
+    assert(assets);
+    memset(nn, 0, sizeof(*nn));
+    nn->parallel = parallel;
+    nn->deferred = deferred;
+    nn->assets = assets;
+    needed_now_waits(nn, waiter);
+    return nn->count;
+}
+
+int
+AssetNeededNow_Has(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    struct AssetNeededNow const* nn = ud;
+
+    assert(nn);
+    assert(task);
+    for( int hops = 0; task && hops < 256; hops++ )
+    {
+        for( int i = 0; i < nn->count; i++ )
+            if( nn->roots[i] == task )
+                return 1;
+        task = task->join_parent ? task->join_parent : task->inline_parent;
+    }
+    return 0;
 }

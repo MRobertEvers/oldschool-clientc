@@ -1148,7 +1148,10 @@ app_drain_main_body(
                 TaskRunner_ReadsOutstanding(&app->frame_runner),
                 (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
         }
-        if( !app->frame_runner.progressed )
+        /* The parallel queue cannot move the head: what it waits on may be a
+         * loader's heavy half on the deferred queue, which is needed now
+         * (App_TaskNeededNowFinish) -- finished here, without the clock. */
+        if( !app->frame_runner.progressed && !App_TaskNeededNowFinish(app) )
             break;
         moved = 1;
         /* The runaway backstop every pump of the parallel queue has
@@ -1170,6 +1173,8 @@ app_drain_main_body(
     }
     app->packet_runner.progressed = moved;
     TaskRunner_SetHadWork(&app->packet_runner, stat != TASK_RUNNER_IDLE);
+    if( TaskRunner_HeadParked(&app->packet_runner) )
+        App_TaskNeededNowCheck(app);
     return stat;
 }
 

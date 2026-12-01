@@ -860,6 +860,23 @@ Assets_AwaitOutcome(
 }
 
 void
+Assets_ForEachJoinedKey(
+    struct Assets const* assets,
+    int const* join,
+    void (*fn)(
+        void* ud,
+        struct AssetKey key),
+    void* ud)
+{
+    assert(assets);
+    assert(join);
+    assert(fn);
+    for( int i = 0; i < assets->node_cap; i++ )
+        if( assets->nodes[i].type == NODE_JOIN && assets->nodes[i].join == join )
+            fn(ud, assets->nodes[i].key);
+}
+
+void
 Assets_Unjoin(
     struct Assets* assets,
     int* join)

@@ -6007,9 +6007,11 @@ test-task-spawn: $(OBJ_DIR)
 	./$(OBJ_DIR)/task_spawn_test
 
 # The deferred queue's rules (task_runner.h): a task that stops of its own
-# accord waits a pump without ending the round for the others. Asserts live.
+# accord waits a pump without ending the round for the others; the deferred
+# pass's load pump stays in its slice; what a main head needs now is found
+# down its chain (engine/asset_load_task.h); the wait rules. Asserts live.
 test-task-deferred: $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_deferred_test $(TORIMEM_SRCS) game/test/task_deferred_test.c perf/torirs_perf.c -lm
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_deferred_test $(TORIMEM_SRCS) game/test/task_deferred_test.c engine/asset_requests.c engine/asset_load_task.c perf/torirs_perf.c -lm
 	./$(OBJ_DIR)/task_deferred_test
 
 # The queue that is given time: a deadline stops a pass between tasks, a task

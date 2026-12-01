@@ -11,6 +11,10 @@
  *      root counted on the job run; other deferred work is left alone.
  *   4. The web's landed step (TaskRunner_StepLanded): only the deferred
  *      tasks whose own reads have landed take a step.
+ *   6. NEEDED NOW (AssetNeededNow): a main-queue task parked on a table
+ *      load whose loader joined a heavy half on the deferred queue reaches
+ *      it through the chain; finishing exactly that tree (RunTree) lands the
+ *      load, and an unrelated deferred task is not stepped.
  *   5. The deferred pass's load pump (TaskRunner::idle): a task a landed
  *      load readied steps on in the same pump only while the slice lasts.
  *   2. What a wait may be on (task_runner_check_park): a main- or
@@ -21,6 +25,8 @@
  *   make -C src test-task-deferred
  */
 #include "asyncio.h"
+#include "engine/asset_load_task.h"
+#include "engine/asset_requests.h"
 #include "task_runner.h"
 
 #include <assert.h>
@@ -504,6 +510,147 @@ test_idle_hook_within_slice(void)
 }
 
 
+/* ---- 6: needed now: main -> table load -> loader -> deferred heavy half --- */
+
+static struct TaskRunner* g_parallel_for_loads;
+static struct TaskRunner* g_deferred_for_loads;
+static int g_landed_key = -1;
+
+/* The loader: spawns its heavy half (a 6-unit decode) on the deferred queue,
+ * joins it, then says the key is here. */
+struct HalfLoader
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    int id;
+    int decoding;
+};
+
+static int
+HalfLoader_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct HalfLoader* self = (struct HalfLoader*)base;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    (void)Task_SpawnOn(&self->task, g_deferred_for_loads->queue, &new_decode(6)->task, &self->decoding);
+    TASK_AWAIT_JOIN(&self->task, &self->pt, self->decoding);
+    g_landed_key = self->id;
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_half_loader_vtable = { .run = HalfLoader_Run, .free = task_free_libc };
+
+static bool
+half_resident(
+    void* data,
+    struct AssetKey key)
+{
+    (void)data;
+    return g_landed_key == key.id;
+}
+
+static enum AssetStart
+half_start(
+    void* data,
+    struct Assets* assets,
+    struct AssetKey key)
+{
+    struct HalfLoader* loader = calloc(1, sizeof(*loader));
+    struct AssetLoadTask* task = AssetLoadTask_New(assets, key, half_resident, data);
+
+    assert(loader);
+    loader->task.vtable = &k_half_loader_vtable;
+    snprintf(loader->task.name, sizeof(loader->task.name), "HalfLoader");
+    loader->id = key.id;
+    PT_INIT(&loader->pt);
+    return AssetLoadTask_Start(task, &loader->task, g_parallel_for_loads->queue);
+}
+
+/* The main-queue head: awaits key 5 through the table. */
+struct NeedsNow
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct Assets* assets;
+    int pending;
+    int done;
+};
+
+static int
+NeedsNow_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct NeedsNow* self = (struct NeedsNow*)base;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    (void)Assets_Await(self->assets, AssetKey_Make(ASSET_KIND_MODEL, 5, 0), &self->pending);
+    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    self->done = 1;
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_needs_now_vtable = { .run = NeedsNow_Run, .free = task_free_libc };
+
+static void
+test_needed_now(void)
+{
+    struct Queues q;
+    struct Assets* assets;
+    struct AssetLoader loader = { half_start, half_resident, NULL };
+    struct NeedsNow* head = calloc(1, sizeof(*head));
+    struct Decode* unrelated = new_decode(50);
+    struct AssetNeededNow nn;
+    int steps = 0;
+    int one = 1;
+
+    assert(head);
+    queues_init(&q);
+    g_parallel_for_loads = &q.parallel;
+    g_deferred_for_loads = &q.deferred;
+    g_landed_key = -1;
+    assets = Assets_New();
+    Assets_SetLoader(assets, ASSET_KIND_MODEL, &loader);
+    head->task.vtable = &k_needs_now_vtable;
+    snprintf(head->task.name, sizeof(head->task.name), "NeedsNow");
+    head->assets = assets;
+    PT_INIT(&head->pt);
+    ToriRS_TaskQueue_Add(q.deferred.queue, &unrelated->task);
+    ToriRS_TaskQueue_Add(q.main.queue, &head->task);
+    /* The drain: the head parks on its load; the parallel queue runs the
+     * loader, which parks on its deferred half. */
+    (void)TaskRunner_Step(&q.main);
+    TEST_CHECK(head->task.parked);
+    (void)TaskRunner_PumpToStandstill(&q.parallel, 1000, &steps);
+    TEST_CHECK(q.parallel.queue->head && q.parallel.queue->head->parked);
+    /* The chain: head -> its count -> the table's key 5 -> the AssetLoad on
+     * the parallel queue -> the loader's join -> the decode on the deferred
+     * queue. Not the unrelated deferred task. */
+    TEST_CHECK(AssetNeededNow_Collect(&nn, &head->task, q.parallel.queue, q.deferred.queue, assets) == 1);
+    TEST_CHECK(strcmp(nn.roots[0]->name, "Decode") == 0);
+    TEST_CHECK(nn.roots[0] != &unrelated->task);
+    TEST_CHECK(!AssetNeededNow_Has(&nn, &unrelated->task));
+    /* Finished in place, no clock, only that tree. */
+    (void)TaskRunner_RunTree(&q.deferred, AssetNeededNow_Has, &nn, &one);
+    TEST_CHECK(unrelated->done == 0);
+    TEST_CHECK(q.deferred.queue->head == &unrelated->task && unrelated->task.next == NULL);
+    (void)TaskRunner_PumpToStandstill(&q.parallel, 1000, &steps);
+    TEST_CHECK(g_landed_key == 5);
+    TEST_CHECK(q.parallel.queue->head == NULL);
+    TEST_CHECK(!head->task.parked);
+    (void)TaskRunner_Step(&q.main);
+    TEST_CHECK(q.main.queue->head == NULL);
+    Assets_Close(assets);
+    queues_free(&q);
+    Assets_Free(assets);
+    printf("  needed now: a main head's load's deferred half is found down the chain and finished alone\n");
+}
+
+
 /* ---- 2: what a wait may be on, in child processes ------------------------- */
 
 /* Run `body` in a child; it must die by SIGABRT. */
@@ -668,6 +815,7 @@ main(void)
     test_run_tree();
     test_step_landed();
     test_idle_hook_within_slice();
+    test_needed_now();
     expect_abort(body_main_waits_on_a_cycle, "a main-queue task waiting on a cycle");
     expect_abort(body_parallel_waits_on_a_cycle, "a parallel-queue task waiting on a cycle");
     expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a detached task's trigger");

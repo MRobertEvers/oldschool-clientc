@@ -10,6 +10,7 @@
 
 #include "app/app_internal.h"
 #include "app/app_frame_phases.h"
+#include "engine/asset_load_task.h"
 
 void
 App_PendingInit(struct App* app)
@@ -371,6 +372,64 @@ App_TaskJobFinish(
      * its slice. Ends when the job's root has ended, or when neither queue
      * moves (reads only the platform can answer: the caller comes back). */
     app_deferred_finish(app, app_job_tree_has, job, &job->join);
+}
+
+static int
+app_needed_now_collect(
+    struct App* app,
+    struct AssetNeededNow* nn)
+{
+    struct ToriRS_Task const* head = app->packet_runner.queue->head;
+
+    assert(app->assets);
+    assert(app->background_runner.queue);
+    if( !head )
+        return 0;
+    return AssetNeededNow_Collect(nn, head, app->frame_runner.queue, app->background_runner.queue, app->assets);
+}
+
+int
+App_TaskNeededNowFinish(struct App* app)
+{
+    struct AssetNeededNow nn;
+    long const runs_before = app->background_runner.telemetry.tasks_run;
+    int one = 1;
+
+    assert(app);
+    if( !app_needed_now_collect(app, &nn) )
+        return 0;
+    if( TaskRunner_ContractTrace() >= 2 )
+        fprintf(stderr, "queue_contract: trace needed now: the main head %s waits on %d detached task(s) (%s%s)\n",
+            app->packet_runner.queue->head->name, nn.count, nn.roots[0]->name, nn.count > 1 ? ", ..." : "");
+    /* In place, without the clock, and nothing else on the deferred queue:
+     * the tasks under the roots, and the parallel queue's loads between
+     * rounds, until neither moves. */
+    app_deferred_finish(app, AssetNeededNow_Has, &nn, &one);
+    return app->background_runner.telemetry.tasks_run != runs_before;
+}
+
+void
+App_TaskNeededNowCheck(struct App* app)
+{
+    struct AssetNeededNow nn;
+
+    assert(app);
+    if( !app_needed_now_collect(app, &nn) )
+        return;
+    /* After the drain, a main head may still wait on detached work only while
+     * that work waits itself (a read on the wire): runnable detached work
+     * under a parked main head is the queue the drain should have finished. */
+    for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
+        if( !t->parked && !t->io.pending && AssetNeededNow_Has(&nn, t) )
+        {
+            char line[256];
+
+            snprintf(line, sizeof(line),
+                "the main head %s waits on the detached task %s, which is ready and was not finished",
+                app->packet_runner.queue->head->name, t->name);
+            TaskRunner_ContractBreach(line);
+            assert(!"a main-queue head waits on runnable detached work");
+        }
 }
 
 void

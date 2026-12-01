@@ -40,6 +40,10 @@ struct AssetLoadTask
     int ended;
 };
 
+/** `task` as an AssetLoadTask, or NULL when it is some other task. */
+struct AssetLoadTask const*
+AssetLoadTask_Of(struct ToriRS_Task const* task);
+
 struct AssetLoadTask*
 AssetLoadTask_New(
     struct Assets* assets,
@@ -60,5 +64,46 @@ AssetLoadTask_Start(
     struct AssetLoadTask* task,
     struct ToriRS_Task* child,
     struct ToriRS_TaskQueue* queue);
+
+/*
+ * NEEDED NOW: what a parked task waits on, followed down the whole chain --
+ * a count, the tasks counted on it (on `parallel` or `deferred`), the assets
+ * table's loads it is joined on (their AssetLoadTask on `parallel`), what
+ * each of those is parked on in turn, a trigger's owner -- collecting the
+ * DETACHED tasks (on `deferred`) the chain reaches: a loader's heavy half it
+ * spawned there and joined (the world map's decode). A main-queue task that
+ * waits on those must not sit behind the deferred queue's slice: its owner
+ * finishes them in place (App_TaskNeededNowFinish).
+ */
+#define ASSET_NEEDED_NOW_MAX 32
+#define ASSET_NEEDED_NOW_DEPTH 8
+
+struct AssetNeededNow
+{
+    struct ToriRS_TaskQueue const* parallel;
+    struct ToriRS_TaskQueue const* deferred;
+    struct Assets const* assets;
+    /* The detached tasks the chain reaches (the trees under them count). */
+    struct ToriRS_Task const* roots[ASSET_NEEDED_NOW_MAX];
+    int count;
+    int depth;
+};
+
+/** Collect what `waiter` (a queued, parked task) needs now; returns the
+ *  number of detached roots found. */
+int
+AssetNeededNow_Collect(
+    struct AssetNeededNow* nn,
+    struct ToriRS_Task const* waiter,
+    struct ToriRS_TaskQueue const* parallel,
+    struct ToriRS_TaskQueue const* deferred,
+    struct Assets const* assets);
+
+/** Is `task` a root of `ud` (struct AssetNeededNow) or under one (its
+ *  join_parent / inline_parent links)? A TaskRunner_RunTree filter. */
+int
+AssetNeededNow_Has(
+    void* ud,
+    struct ToriRS_Task const* task);
 
 #endif /* SRC_ENGINE_ASSET_LOAD_TASK_H */
