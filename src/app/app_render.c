@@ -106,7 +106,13 @@ App_BuildFrame(
         ToriRS_FrameInit(frame);
         ToriRS_FrameSetScene(frame, app->scene);
         ToriRS_FrameSetCanvas(frame, width, height);
-        ToriRS_FrameSetEmitBuffer(frame, &app->emit);
+        {
+            /* Blanked (a server rebuild, or a world on the replace path): the
+             * GPU renderers draw the viewport's "Loading - please wait." from
+             * the emit list, as Soft3D draws it in App_Render. */
+            struct UITreeEmitBuffer const* boxed = app_world_blanking(app) ? app_emit_with_loading_box(app) : NULL;
+            ToriRS_FrameSetEmitBuffer(frame, boxed ? boxed : &app->emit);
+        }
 
         /* World pass: paint the visibility-ordered command list for the current
          * camera and attach it so UITREE_EMIT_WORLD opens the 3D pass. */

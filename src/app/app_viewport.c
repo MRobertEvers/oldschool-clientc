@@ -293,6 +293,86 @@ app_world_drawable(struct App* app)
            app->world->painter && app->painter_buffer && !app_world_blanking(app);
 }
 
+/* The scene font a viewport message is written in: p12, or the minimenu's
+ * while p12 loads. -1: none yet. */
+static int
+app_viewport_message_font(struct App* app)
+{
+    int const font_cache_id = app_font_cache_id(app, APP_FONT_P12);
+    int scene_id = font_cache_id >= 0 ? UITreeSceneBridge_EnsureFont(&app->bridge, font_cache_id) : -1;
+    if( scene_id < 0 )
+    {
+        if( font_cache_id >= 0 )
+            (void)Assets_Want(app->assets, AssetKey_Make(ASSET_KIND_CONFIG, font_cache_id, ASSET_CONFIG_FONT));
+        scene_id = app_minimenu_font_scene_id(app);
+    }
+    return scene_id;
+}
+
+/*
+ * The same box for the GPU renderers, which draw the UI from the emit list:
+ * a copy of it with a black RECT and the centred TEXT over the viewport put
+ * right after the WORLD command, where the world would have been drawn. The
+ * app's own list (and its retention) is not touched; the copy lives until the
+ * next one. NULL: no viewport this frame, draw the list as it is.
+ */
+struct UITreeEmitBuffer const*
+app_emit_with_loading_box(struct App* app)
+{
+    static struct UITreeEmitBuffer copy;
+    static struct UITreeEmitDesc* cmds;
+    static int cap;
+    struct UITreeEmitDesc const* world = NULL;
+    int at = -1;
+    int font;
+
+    assert(app);
+    if( !app->world_views.emit_valid )
+        return NULL;
+    for( int i = 0; i < app->emit.count; i++ )
+        if( app->emit.cmds[i].kind == UITREE_EMIT_WORLD )
+        {
+            world = &app->emit.cmds[i];
+            at = i;
+            break;
+        }
+    font = app_viewport_message_font(app);
+    if( !world || font < 0 )
+        return NULL;
+    if( cap < app->emit.count + 2 )
+    {
+        cap = app->emit.count + 64;
+        cmds = (struct UITreeEmitDesc*)realloc(cmds, (size_t)cap * sizeof(*cmds));
+        assert(cmds);
+    }
+    memcpy(cmds, app->emit.cmds, (size_t)(at + 1) * sizeof(*cmds));
+    memset(&cmds[at + 1], 0, 2u * sizeof(*cmds));
+    cmds[at + 1].kind = UITREE_EMIT_RECT;
+    cmds[at + 1].node_index = world->node_index;
+    cmds[at + 1].component_id = world->component_id;
+    cmds[at + 1].x = world->x;
+    cmds[at + 1].y = world->y;
+    cmds[at + 1].w = world->w;
+    cmds[at + 1].h = world->h;
+    cmds[at + 1].clip = world->clip;
+    cmds[at + 1].color = 0x000000;
+    cmds[at + 1].filled = 1;
+    cmds[at + 2] = cmds[at + 1];
+    cmds[at + 2].kind = UITREE_EMIT_TEXT;
+    cmds[at + 2].filled = 0;
+    cmds[at + 2].font_id = font;
+    cmds[at + 2].color = 0xffffff;
+    cmds[at + 2].text = "Loading - please wait.";
+    cmds[at + 2].text_center = 1;
+    cmds[at + 2].text_y_align = 1;
+    memcpy(&cmds[at + 3], &app->emit.cmds[at + 1], (size_t)(app->emit.count - at - 1) * sizeof(*cmds));
+    copy = app->emit;
+    copy.cmds = cmds;
+    copy.count = app->emit.count + 2;
+    copy.cap = cap;
+    return &copy;
+}
+
 /* deob method5761 / Client-TS REBUILD_NORMAL: black fill of the game area plus
  * centred "Loading - please wait." while maps rebuild. */
 static void
@@ -307,7 +387,6 @@ app_draw_viewport_message(
 {
     struct ToriDraw_Font* font;
     struct ToriDraw_ViewPort vp;
-    int font_cache_id;
     int scene_id;
     int vx, vy, vw, vh;
     int cx, cy;
@@ -357,15 +436,7 @@ app_draw_viewport_message(
         }
     }
 
-    font_cache_id = app_font_cache_id(app, APP_FONT_P12);
-    scene_id = font_cache_id >= 0 ? UITreeSceneBridge_EnsureFont(&app->bridge, font_cache_id) : -1;
-    if( scene_id < 0 )
-    {
-        if( font_cache_id >= 0 )
-            (void)Assets_Want(
-                app->assets, AssetKey_Make(ASSET_KIND_CONFIG, font_cache_id, ASSET_CONFIG_FONT));
-        scene_id = app_minimenu_font_scene_id(app);
-    }
+    scene_id = app_viewport_message_font(app);
     if( scene_id < 0 )
         return;
     font = ToriDraw_SceneFontGet(app->scene, scene_id);

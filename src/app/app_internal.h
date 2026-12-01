@@ -3185,6 +3185,9 @@ app_world_drawable(struct App* app);
 int
 app_world_blanking(struct App* app);
 
+struct UITreeEmitBuffer const*
+app_emit_with_loading_box(struct App* app);
+
 /* Render skip's boot and exit halves (app_render.c): App_Init reads
  * TORIRS_RENDER_SKIP, App_Shutdown prints the frame counts and frees the
  * catch-up buffer. */
