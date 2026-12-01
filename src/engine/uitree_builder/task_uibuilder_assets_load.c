@@ -109,10 +109,9 @@ Task_UIBuilderAssetsLoad_Run(
      * form this manifest uses throughout) resolves its id from the sprites
      * reference table, already resident by now, and then reads one archive,
      * so it is just as independent and goes in the same fan-out; a duplicate
-     * name yields a NULL task, which AddParallelPoolSubTask does not count. The defaults,
+     * name yields a NULL task, which Task_Spawn does not count. The defaults,
      * title-panel and from-source loads stay serial: there are a handful.
      */
-    assert(self->builder->provider->asset_queue);
     for( int k = 0; k < self->manifest->sprite_count; k++ )
     {
         struct UIBuilderSpriteReq const* req = &self->manifest->sprites[k];
@@ -132,8 +131,8 @@ Task_UIBuilderAssetsLoad_Run(
              * the name belongs in RevConfig and not in a C table. The dat1
              * spelling is distinguished by carrying filename=, since a dat1
              * section names both a jagfile archive and a file inside it. */
-            ToriRS_TaskQueue_AddParallelPoolSubTask(
-                self->builder->provider->asset_queue,
+            Task_Spawn(
+                &self->task,
                 CreateTask_SpriteLoadByName(self->builder->provider, req->archive),
                 &self->pending);
     }

@@ -131,11 +131,10 @@ Task_Dat2HealthbarLoad_Run(
     TORIRS_LOG("healthbar load: %d types (%d records)\n", count, decoded);
 
     /* Both halves of every pair, for the reason in the file comment. Roughly
-     * 170 small sprites at boot, once -- queued as siblings on the frame queue
+     * 170 small sprites at boot, once -- started beside this task (Task_Spawn)
      * and joined, since awaited one after another they were a network round
      * trip apiece on a streamed cache (see task_dat2_hitsplat_load.c). The
      * task does not pass the join until every sibling has ended. */
-    assert(task->bc->base.asset_queue);
     for( int i = 0; i < task->healthbars->count; i++ )
     {
         int const sprites[2] = {
@@ -146,8 +145,8 @@ Task_Dat2HealthbarLoad_Run(
         {
             if( sprites[half] < 0 )
                 continue;
-            ToriRS_TaskQueue_AddParallelPoolSubTask(
-                task->bc->base.asset_queue,
+            Task_Spawn(
+                &task->task,
                 CreateTask_SpriteLoad(&task->bc->base, sprites[half]),
                 &task->pending);
         }

@@ -811,7 +811,7 @@ struct App
      *
      * A plugin's call cannot wait, so it answers PENDING and queues the load;
      * `join` is the count the frame queue decrements when that load ENDS,
-     * however it ends (ToriRS_TaskQueue_AddParallelPoolSubTask). That is what
+     * however it ends (a counted add, as Task_Spawn makes). That is what
      * tells "still loading" from "the load ran and there is no such record" --
      * the second is MISSING (or, for a script, the lookup's own miss), never a
      * PENDING the caller would ask about for the rest of the session. Keyed

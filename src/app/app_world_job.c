@@ -818,6 +818,7 @@ app_world_job_stage_begin(struct App* app)
     job->stage_task = &task->task;
     {
         int const promoted = job->job.promoted;
+        /* Names its runner: the next phase makes the job a detached task. */
         ToriRS_TaskJob_Start(&job->job, &app->background_runner, &task->task, job->job.must_finish_by_us);
         job->job.promoted = promoted;
     }
@@ -902,6 +903,7 @@ App_WorldJobStart(
         APP_WORLD_JOB_SCENE_SIZE,
         job->have_zones ? job->zones : NULL,
         &job->report);
+    /* Names its runner: the next phase makes the job a detached task. */
     ToriRS_TaskJob_Start(&job->job, &app->background_runner, gather, WorldRebuildJob_MustFinishBy(job, now));
     /* The tick this REBUILD belongs to is open on varps alone (the only open
      * tick App_WorldJobWanted lets through); its fence is held behind us.

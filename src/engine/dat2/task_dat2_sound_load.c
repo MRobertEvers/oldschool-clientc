@@ -351,8 +351,9 @@ Task_Dat2SoundLoad_Run(
         /* Rendered on the compute queue, in steps (the note at the top of
          * this file); the job takes the record and adds the sound. */
         assert(task->bc->base.compute_queue);
-        ToriRS_TaskQueue_AddParallelPoolSubTask(
-            task->bc->base.compute_queue, create_render(task->bc, task->sound_id, effect),
+        /* Not Task_Spawn yet: the next phase puts it where its loader is. */
+        Task_SpawnOn(
+            &task->task, task->bc->base.compute_queue, create_render(task->bc, task->sound_id, effect),
             &task->rendering);
         TASK_AWAIT_JOIN(&task->task, &task->pt, task->rendering);
         PT_EXIT(&task->pt);
@@ -401,8 +402,9 @@ Task_Dat2SoundLoad_Run(
     }
     /* Decoded on the compute queue, in steps; the job takes the archive. */
     assert(task->bc->base.compute_queue);
-    ToriRS_TaskQueue_AddParallelPoolSubTask(
-        task->bc->base.compute_queue, create_sample_decode(task->bc, task->sound_id, archive),
+    /* Not Task_Spawn yet: the next phase puts it where its loader is. */
+    Task_SpawnOn(
+        &task->task, task->bc->base.compute_queue, create_sample_decode(task->bc, task->sound_id, archive),
         &task->rendering);
     archive = NULL;
     TASK_AWAIT_JOIN(&task->task, &task->pt, task->rendering);

@@ -275,17 +275,16 @@ RS_Continuation_AssetHere(struct RS_Continuation const* cont)
 
 /**
  * (b) wait until every sibling counted on `self->join_field` (an int on the
- * task, filled by ToriRS_TaskQueue_AddParallelPoolSubTask on `queue`) has
- * ended, or the task is cancelled; on a cancel the siblings are detached
- * (they run on and end on their own, counting into nothing). A suspension
- * point.
+ * task, filled by Task_Spawn) has ended, or the task is cancelled; on a
+ * cancel the siblings are dropped (Task_DropSpawned: they run on and end on
+ * their own, counting into nothing). A suspension point.
  */
-#define PT_CONTINUATION_AWAIT_JOIN(queue, join_field)                                                  \
+#define PT_CONTINUATION_AWAIT_JOIN(join_field)                                                         \
     do                                                                                             \
     {                                                                                              \
         RS_CONTINUATION_PARK_COUNT(TORIRS_TASK_WAIT_JOIN, &self->join_field);                          \
         if( self->join_field > 0 )                                                                 \
-            ToriRS_TaskQueue_DetachJoin((queue), &self->join_field);                               \
+            Task_DropSpawned(&self->task, &self->join_field);                                      \
     } while( 0 )
 
 /**
