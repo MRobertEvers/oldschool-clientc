@@ -756,3 +756,86 @@ MainArgs_SettleEditorView(struct MainHost* host, struct BootManifest const* boot
     return 1;
 }
 
+/* The command line, in order: --manifest first (its values seed cfg and its
+ * client args are the first layer), then the manifest's client args, then
+ * argv, so the command line wins; then the RSProx replay and the headless
+ * preview, which the environment may also name. MAIN_CONTINUE, or the exit
+ * code. */
+int
+MainArgs_Parse(
+    struct MainHost* host,
+    int argc,
+    char** argv)
+{
+    assert(host);
+    char* manifest_argv[BOOTMANIFEST_CLIENT_ARG_MAX];
+    int argi;
+    int i;
+#if MAIN_LAUNCH_SERVICE
+    char const* launch_manifest_path = NULL;
+#endif
+    /* Pre-scan for --manifest so its values seed cfg before the flag loop;
+     * explicit CLI flags below then override (precedence CLI > manifest). */
+    host->editor_launch.window_from_cli = 0;
+    host->editor_launch.window_placed = 0;
+    host->editor_launch.window_x = 0;
+    host->editor_launch.window_y = 0;
+    for( argi = 1; argi < argc; argi++ )
+    {
+        if( strcmp(argv[argi], "--manifest") == 0 && argi + 1 < argc )
+        {
+#if MAIN_LAUNCH_SERVICE
+            launch_manifest_path = argv[argi + 1];
+#endif
+            if( BootManifest_LoadFile(&host->boot_manifest, argv[argi + 1]) != 0 )
+                return 1;
+            BootManifest_ApplyToConfig(&host->boot_manifest, &host->cfg);
+            BootManifest_ApplyToExecutorConfig(&host->boot_manifest, &host->executor_cfg);
+#if defined(TORIRS_PLATFORM_WEB)
+            /* This host's sockets are WebSockets (emscripten maps connect() to
+             * ws://host:port), so the manifest's tcp host:port is the wrong
+             * endpoint whenever the server keeps its WebSocket somewhere else —
+             * LostCity serves the game on 43594/tcp and upgrades / on its web
+             * port. Still before the flag loop, so --connect/--port win. */
+            BootManifest_ApplyWebEndpoint(&host->boot_manifest, &host->cfg);
+#endif
+            break;
+        }
+        if( MainArgs_TakesValue(argv[argi]) && argi + 1 < argc )
+            argi++;
+    }
+#if MAIN_LAUNCH_SERVICE
+    /* Raid seam37: the embedded IO server's launch service (above
+     * MainFrame_Step). Created at boot, idle until a launch item comes. */
+    MainLaunch_Init(argv[0], launch_manifest_path);
+#endif
+#if MAIN_MACOS_DIALOGS
+    /* The executor's folder chooser (files/pick_folder) is AppKit's. */
+    PlatformX_IO_SetFolderPicker(PlatformMacDialog_PickFolder);
+#endif
+
+    for( i = 0; i < host->boot_manifest.client_arg_count; i++ )
+        manifest_argv[i] = host->boot_manifest.client_args[i];
+    if( !MainArgs_ParseLayer(host, 
+            host->boot_manifest.client_arg_count, manifest_argv, 0, 1, argv[0], &host->args) )
+        return 1;
+    if( !MainArgs_ParseLayer(host, argc, argv, 1, 0, argv[0], &host->args) )
+        return 1;
+    if( !MainArgs_SettleEditorView(host, &host->boot_manifest) )
+        return 1;
+    if( !host->rsprox_replay.path && getenv("TORIRS_RSPROX_REPLAY") && getenv("TORIRS_RSPROX_REPLAY")[0] )
+        host->rsprox_replay.path = getenv("TORIRS_RSPROX_REPLAY");
+    if( !host->rsprox_replay.at && getenv("TORIRS_REPLAY_AT") && getenv("TORIRS_REPLAY_AT")[0] )
+        host->rsprox_replay.at = getenv("TORIRS_REPLAY_AT");
+    if( getenv("TORIRS_REPLAY_DIGEST") && strcmp(getenv("TORIRS_REPLAY_DIGEST"), "1") == 0 )
+        host->rsprox_replay.digest.on = 1;
+    if( host->rsprox_replay.path && !MainReplay_Open(host) )
+        return 2;
+    /* The headless preview (TORIRS_PREVIEW_BMP / TORIRS_PREVIEW_STATE) is the
+     * offline viewer's launch option, read from the environment once, here:
+     * every later test in this file and in the boot task asks cfg.viewer. */
+    host->cfg.viewer.preview_bmp = getenv("TORIRS_PREVIEW_BMP");
+    host->cfg.viewer.preview_state = getenv("TORIRS_PREVIEW_STATE");
+    return MAIN_CONTINUE;
+}
+

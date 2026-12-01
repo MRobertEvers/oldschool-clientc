@@ -541,9 +541,17 @@ struct MainHost
     struct MainQuestVerdict quest;
     struct MainLoopTrace loop_trace;
     struct MainRenderer renderer;
+    /* What the command line and the manifest's client args said
+     * (main/main_args.c). */
+    struct MainArgState args;
+    /* --manifest, loaded once; must outlive app: cfg points into it. */
+    struct BootManifest boot_manifest;
 };
 
 extern struct MainHost main_host;
+
+/* What a boot phase returns to carry on; anything else is main()'s exit code. */
+#define MAIN_CONTINUE (-1)
 
 /* ---- shared between the main/ modules ---------------------------------- */
 
@@ -813,5 +821,72 @@ int
 MainArgs_TakesValue(char const* argument);
 int
 MainArgs_SettleEditorView(struct MainHost* host, struct BootManifest const* boot_manifest);
+
+/* main/main_args.c */
+int
+MainArgs_Parse(
+    struct MainHost* host,
+    int argc,
+    char** argv);
+
+/* main/main_config.c */
+int
+MainConfig_Settle(
+    struct MainHost* host,
+    int* preview_width,
+    int* preview_height);
+
+/* main/main_boot_app.c */
+int
+MainBoot_App(
+    struct MainHost* host,
+    int preview_width,
+    int preview_height);
+
+/* main/main_probe_boot.c */
+int
+MainProbe_Boot(struct MainHost* host);
+
+/* main/main_boot_window.c */
+int
+MainBoot_Window(struct MainHost* host);
+void
+MainBoot_Audio(struct MainHost* host);
+
+/* main/main_sim.c */
+void
+MainSim_BootAudio(struct MainHost* host);
+int
+MainSim_BootCmdReplay(struct MainHost* host);
+void
+MainSim_BootSeedChat(struct MainHost* host);
+void
+MainSim_BootLoopCaps(struct MainHost* host);
+void
+MainSim_BootScenario(struct MainHost* host);
+
+/* main/main_pacing.c */
+void
+MainPacing_Init(struct MainHost* host);
+
+/* main/main_boot_net.c */
+void
+MainBoot_Net(struct MainHost* host);
+
+/* main/main_sim_boot.c */
+void
+MainSim_BootClick(struct MainHost* host);
+void
+MainSim_BootMouseClick(struct MainHost* host);
+void
+MainSim_BootKeys(struct MainHost* host);
+void
+MainSim_BootWorldKey(struct MainHost* host);
+void
+MainSim_BootCameraYaw(struct MainHost* host);
+
+/* main/main_exit_report.c */
+void
+MainExitReport_Run(struct MainHost* host);
 
 #endif /* TORIRS_MAIN_INTERNAL_H */

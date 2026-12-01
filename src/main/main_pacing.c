@@ -304,3 +304,23 @@ MainPacing_WebPaceNextFrame(struct MainHost* host)
 }
 #endif
 
+/* The frame pacer (--pacer / TORIRS_PACER) and its knobs, reported once. */
+void
+MainPacing_Init(struct MainHost* host)
+{
+    assert(host);
+    /* TORIRS_PACE_SPIN=1: spin the 50 fps wait rather than sleeping it. */
+    host->pacing.pace_spin = getenv("TORIRS_PACE_SPIN") && atoi(getenv("TORIRS_PACE_SPIN")) != 0;
+
+    ToriRS_Pacer_Init(
+        &host->pacing.frame_pacer, MainPacing_KindSelected(host), MainPacing_FramePeriodMs(), MainPacing_MindelMs());
+    /* REPORT, not LOG: TORIRS_LOG compiles out under NDEBUG, which is
+     * exactly the optimized build every measurement is taken on. An arm
+     * that cannot say which pacer it ran is not a result. */
+    TORIRS_REPORT(
+        "pacer: %s (period %d ms, mindel %d ms)\n",
+        ToriRS_Pacer_KindName(host->pacing.frame_pacer.kind),
+        MainPacing_FramePeriodMs(),
+        MainPacing_MindelMs());
+}
+

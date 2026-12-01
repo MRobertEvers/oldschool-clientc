@@ -794,17 +794,24 @@ LOGIN_SRCS = net/login/login_lc.c net/login/login_osrs.c
 # filter it out as $(OBJS_NO_MAIN).
 MAIN_SRCS = main.c \
 	main/main_args.c \
+	main/main_boot_app.c \
+	main/main_boot_net.c \
+	main/main_boot_window.c \
 	main/main_canvas.c \
+	main/main_config.c \
 	main/main_dump.c \
 	main/main_editor_launch.c \
 	main/main_executor_js5.c \
+	main/main_exit_report.c \
 	main/main_frame.c \
 	main/main_launch_service.c \
 	main/main_pacing.c \
 	main/main_present.c \
+	main/main_probe_boot.c \
 	main/main_renderer.c \
 	main/main_replay.c \
 	main/main_sim.c \
+	main/main_sim_boot.c \
 	main/main_sim_input.c \
 	main/main_teardown.c \
 	main/main_trace.c \
