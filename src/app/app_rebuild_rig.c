@@ -470,11 +470,13 @@ app_rebuild_rig_mix(
 }
 
 /*
- * Every live interface component and the hooks it holds, summed order-free:
- * a component's id is kept for a server interface's (group != 0) and masked
- * for one a script made (group 0: cc_create and entity overlays, numbered in
- * the order they were made), so two runs that made the same components in a
- * different order agree, and one that is missing a component does not.
+ * Every live interface component and the hooks it holds, summed order-free.
+ * A static component is named by its id; a script-made one by what does not
+ * depend on the order things were made in: a cc_create child by its
+ * interface and the child index the script gave it (its component id is the
+ * next free slot), an entity overlay's layer (group 0, numbered as made) by
+ * nothing but its hooks. Two runs that made the same components in a
+ * different order agree; one that is missing a component does not.
  */
 static uint32_t
 app_rebuild_rig_uiset(
@@ -499,7 +501,7 @@ app_rebuild_rig_uiset(
             continue;
         h = app_rebuild_rig_mix(h, group);
         if( group != 0 )
-            h = app_rebuild_rig_mix(h, c->component_id & 0xFFFF);
+            h = app_rebuild_rig_mix(h, c->dynamic ? 0x10000 + c->dynamic_child_index : c->component_id & 0xFFFF);
         hooks = UITree_Hooks(c);
         for( int k = 0; k < UITree_HooksSlotCount(); k++ )
         {
