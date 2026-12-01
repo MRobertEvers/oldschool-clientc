@@ -553,6 +553,7 @@ widget_icon_apply(struct Task_WidgetIconContinuation* self)
             scene_id,
             0,
             cell->item_num_mode);
+        RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
         UITree_HostInputsChanged(&app->ui_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_ASSETS));
         RedrawRequest_Raise(&app->redraw_request);
         return 1;
@@ -587,6 +588,7 @@ Task_WidgetIconContinuation_Run(
             self->due_tick = ground_state(app)->clock.now + 1u;
             continue;
         }
+        app_taskq_stats_event(app, "release", "WidgetIcon", (int)App_ContinuationLate(app, &self->cont));
         /* 1. The obj's model and its parts. Every count <= 1 resolves alike
          *    (obj_model_resolve_count_obj_id), so -- the icon-only form,
          *    `cc_setobject($obj, -1)` -- shares the base's load. */
@@ -669,12 +671,14 @@ app_cs2_widget_obj_icon_continuation(
              * finds its new due come and goes in the next release. */
             if( same->task.parked && same->task.park.clock == &ground_state(app)->clock )
                 ToriRS_TaskWake(&same->task, TORIRS_WAKE_CYCLE);
+            app_taskq_stats_event(app, "req_kept", "WidgetIcon", obj_id);
             return;
         }
         /* The cell wants something else now: the older load is not worth a
          * read. */
         RS_Pending_CancelKey(app->pending, APP_CONTINUATION_WIDGET_ICON, key);
     }
+    app_taskq_stats_event(app, pending ? "req_replaced" : "req_new", "WidgetIcon", obj_id);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_WidgetIconContinuation_VTable;

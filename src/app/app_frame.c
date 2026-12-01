@@ -366,11 +366,17 @@ app_contract_note_background_floor(void)
  * row per frame:
  *   F frame frame_us main_len parallel_len background_len parallel_passes
  *     background_passes parallel_reads background_reads parallel_reads_max
- *     background_reads_max
+ *     background_reads_max background_steps floor_us floor_over_us cycle
  * (lengths after the frame's background floor; passes and reads since the
- * last row; *_reads_max the most one pass handed the platform), and one row
+ * last row; *_reads_max the most one pass handed the platform; cycle the
+ * client cycle the frame's logic reached), and one row
  * per continuation as it is released:
- *   C kind name detached_frame ended_frame cancelled
+ *   C kind name detached_frame ended_frame cancelled cancel_cause applied
+ *     detached_cycle ended_cycle applied_cycle
+ * (cancel_cause RS_PENDING_PROF_CANCEL_*; the cycles are client cycles), and
+ * one row per event a continuation's starter or body reports
+ * (app_taskq_stats_event: a request and what came of it, a release):
+ *   E what name frame cycle value
  */
 static FILE*
 app_taskq_stats_file(void)
@@ -424,7 +430,7 @@ app_taskq_stats_frame(
         return;
     fprintf(
         file,
-        "F %u %llu %d %d %d %ld %ld %llu %llu %u %u %ld %llu %llu\n",
+        "F %u %llu %d %d %d %ld %ld %llu %llu %u %u %ld %llu %llu %u\n",
         (unsigned)FrameClockSerial_RunOnce(&app->frame_clock.serial),
         (unsigned long long)frame_us,
         app_taskq_queue_len(&app->packet_runner),
@@ -438,7 +444,8 @@ app_taskq_stats_frame(
         (unsigned)app->background_runner.prof.reads_sent_pass_max,
         app->background_runner.telemetry.tasks_run - runs_bg,
         (unsigned long long)g_stats_floor_us,
-        (unsigned long long)g_stats_floor_over_us);
+        (unsigned long long)g_stats_floor_over_us,
+        (unsigned)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
     passes_par = app->frame_runner.telemetry.passes;
     passes_bg = app->background_runner.telemetry.passes;
     runs_bg = app->background_runner.telemetry.tasks_run;
@@ -463,12 +470,41 @@ app_taskq_stats_continuation(
         return;
     fprintf(
         file,
-        "C %u %s %u %u %u\n",
+        "C %u %s %u %u %u %u %u %u %u %u\n",
         (unsigned)cont->kind,
         cont->task && cont->task->name[0] ? cont->task->name : "-",
         (unsigned)cont->prof_listed_frame,
         (unsigned)FrameClockSerial_RunOnce(&app->frame_clock.serial),
-        (unsigned)cont->cancelled);
+        (unsigned)cont->cancelled,
+        (unsigned)cont->prof_cancel_cause,
+        (unsigned)cont->prof_applied,
+        (unsigned)cont->arrived_cycle,
+        (unsigned)FrameClockSerial_LogicCycle(&app->frame_clock.serial),
+        (unsigned)cont->prof_applied_cycle);
+}
+
+void
+app_taskq_stats_event(
+    struct App const* app,
+    char const* what,
+    char const* name,
+    int value)
+{
+    FILE* file = app_taskq_stats_file();
+
+    assert(app);
+    assert(what);
+    assert(name);
+    if( !file )
+        return;
+    fprintf(
+        file,
+        "E %s %s %u %u %d\n",
+        what,
+        name,
+        (unsigned)FrameClockSerial_RunOnce(&app->frame_clock.serial),
+        (unsigned)FrameClockSerial_LogicCycle(&app->frame_clock.serial),
+        value);
 }
 
 int

@@ -226,6 +226,15 @@ RS_PendingKey_Equal(
 
 struct ToriRS_Task;
 
+/* RS_Continuation::prof_cancel_cause: a cancel by key (newest wins), or by a
+ * scope (RS_PENDING_PROF_CANCEL_SCOPE + the scope's kind). */
+enum
+{
+    RS_PENDING_PROF_CANCEL_NONE = 0,
+    RS_PENDING_PROF_CANCEL_KEY = 1,
+    RS_PENDING_PROF_CANCEL_SCOPE = 2,
+};
+
 struct RS_Continuation
 {
     /* What it is for: a kind from its family's range and the key of its
@@ -255,6 +264,12 @@ struct RS_Continuation
      * a TASK_PROFILING build's measurement of how many frames it took to
      * land. Read by nothing else. */
     uint32_t prof_listed_frame;
+    /* TORIRS_TASKQ_STATS too: what cancelled it (RS_PENDING_PROF_CANCEL_*),
+     * and the client cycle its change was applied on (prof_applied: it was;
+     * RS_Continuation_ProfApplied). Read by nothing else. */
+    uint8_t prof_cancel_cause;
+    uint8_t prof_applied;
+    uint32_t prof_applied_cycle;
     /* The asset wait: the join count Assets_AwaitOutcome counts on, and how
      * the last awaited attempt ended. */
     int join;

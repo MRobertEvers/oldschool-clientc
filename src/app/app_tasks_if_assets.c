@@ -783,6 +783,7 @@ Task_InvIconContinuation_Run(
     scene_id = UITreeSceneBridge_EnsureObjIcon(&app->bridge, self->obj_id, self->count);
     slot->scene_id = scene_id >= 0 ? scene_id : APP_INV_ICON_SCENE_FAILED;
     slot->atlas_index = 0;
+    RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
     UITree_HostInputsChanged(
         &app->ui_host,
         UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY) |
@@ -829,11 +830,15 @@ App_InvIconsContinuation(
 
         if( pending && wants && pending->obj_id == slot->obj_id &&
             pending->count == inv_icon_count(slot) )
+        {
+            app_taskq_stats_event(app, "req_kept", "InvIcon", slot->obj_id);
             continue; /* already on its way */
+        }
         if( pending )
             (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_INV_ICON, key);
         if( !wants )
             continue;
+        app_taskq_stats_event(app, pending ? "req_replaced" : "req_new", "InvIcon", slot->obj_id);
 
         task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
         assert(task);
@@ -915,7 +920,10 @@ Task_SpriteFillContinuation_Run(
             PT_EXIT(&self->pt);
         /* 4. Here: apply. */
         if( UITreeSceneBridge_FillSprite(&app->bridge, self->cache_id, self->scene_id) )
+        {
+            RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
             break;
+        }
         /* 3. The table says it will never arrive: the slot stays empty. */
         if( CacheProvider_SpriteAbsent(app->provider, self->cache_id) )
             PT_EXIT(&self->pt);
@@ -962,7 +970,11 @@ app_sprite_fill_continuation(
     assert(cache_graphic_id >= 0);
     assert(scene_id > 0);
     if( App_SpriteFillPending(app, cache_graphic_id) )
+    {
+        app_taskq_stats_event(app, "req_kept", "SpriteFill", 0);
         return;
+    }
+    app_taskq_stats_event(app, "req_new", "SpriteFill", 0);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_SpriteFillContinuation_VTable;

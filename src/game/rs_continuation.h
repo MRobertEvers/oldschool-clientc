@@ -153,6 +153,20 @@ RS_Continuation_Release(
     RS_Pending_Unlist(index, cont);
 }
 
+/** TORIRS_TASKQ_STATS (a TASK_PROFILING build): its change was applied on
+ * client cycle `cycle`. Nothing in a build without the switch. */
+static inline void
+RS_Continuation_ProfApplied(
+    struct RS_Continuation* cont,
+    uint32_t cycle)
+{
+    assert(cont);
+    if( !TASK_PROFILING )
+        return;
+    cont->prof_applied = 1;
+    cont->prof_applied_cycle = cycle;
+}
+
 /** Was it cancelled (a newer task replaced it, or its scope was cancelled)? */
 static inline bool
 RS_Continuation_Cancelled(struct RS_Continuation const* cont)

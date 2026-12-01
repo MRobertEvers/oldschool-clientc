@@ -1058,6 +1058,14 @@ void
 app_taskq_stats_continuation(
     struct App const* app,
     struct RS_Continuation const* cont);
+/* TORIRS_TASKQ_STATS: one E row (`what` happened to a `name`, with a value),
+ * stamped with the frame and the client cycle. Nothing without the switch. */
+void
+app_taskq_stats_event(
+    struct App const* app,
+    char const* what,
+    char const* name,
+    int value);
 /* Is a task left on the parallel queue waiting on WORK -- its read, a load,
  * a join, a trigger -- rather than only on game time? A task parked on a
  * CYCLE waits for the logic tick, not for loading, and is not pending work

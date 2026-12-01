@@ -492,6 +492,7 @@ Task_LocMergeContinuation_Run(
     host->ops->place(
         host->ctx, self->cont.view, world, &c,
         (int)(self->restore_at - host->ops->cycle(host->ctx)), 0, -1);
+    RS_Continuation_ProfApplied(&self->cont, host->ops->cycle(host->ctx));
 
     /* 2. Wait for the restore's time (t2+1). */
     PT_CONTINUATION_AWAIT_CYCLE(host->clock, self->restore_at);

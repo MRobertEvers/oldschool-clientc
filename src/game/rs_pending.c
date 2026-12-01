@@ -65,9 +65,13 @@ is_task_for(
 /* Cancel `t`: set its flag, and make it ready if it is parked, so it sees the
  * flag now rather than when what it waits on comes. */
 static void
-cancel_one(struct RS_Continuation* t)
+cancel_one(
+    struct RS_Continuation* t,
+    int prof_cause)
 {
     t->cancelled = 1;
+    if( TASK_PROFILING )
+        t->prof_cancel_cause = (uint8_t)prof_cause;
     if( t->task && t->task->parked )
         ToriRS_TaskWake(t->task, TORIRS_WAKE_CANCELLED);
 }
@@ -216,7 +220,7 @@ RS_Pending_CancelKey(
     {
         if( t->cancelled || !is_task_for(t, kind, key) )
             continue;
-        cancel_one(t);
+        cancel_one(t, RS_PENDING_PROF_CANCEL_KEY);
         cancelled++;
     }
     index->stats.cancelled_by_key += (uint32_t)cancelled;
@@ -300,7 +304,7 @@ RS_Pending_Cancel(
     {
         if( t->cancelled || !in_scope(t, &scope) )
             continue;
-        cancel_one(t);
+        cancel_one(t, RS_PENDING_PROF_CANCEL_SCOPE + (int)scope.kind);
         cancelled++;
     }
     index->stats.cancelled_by_scope[scope.kind] += (uint32_t)cancelled;
