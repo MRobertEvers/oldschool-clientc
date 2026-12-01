@@ -85,7 +85,6 @@ ToriPlatformSDL2_Renderer_GL3_Os235SailingRenderFrame(
 {
     struct GL3FrameState state;
     struct ToriRS_RenderCommand command;
-    uint64_t deadline;
     gl3_frame_begin(gl3, frame, &state);
     while( ToriRS_FrameNextCommand(frame, &command) )
     {
@@ -93,8 +92,6 @@ ToriPlatformSDL2_Renderer_GL3_Os235SailingRenderFrame(
         gl3_frame_command_timed(gl3, &state, &command);
     }
     gl3_frame_present(gl3, frame, &state);
-    deadline = gl3_frame_prefill_deadline(gl3, &state);
-    if( deadline )
-        gl3_world_prefill_os1(gl3, deadline);
+    gl3_world_prefill(gl3, &state, gl3_world_record_bake_os1);
     gl3_frame_finish(gl3, &state);
 }

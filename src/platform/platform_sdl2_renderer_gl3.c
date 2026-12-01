@@ -6,19 +6,20 @@
  * with every frame of every animated loc's tracks (ANIM_LOAD): 30-280 ms on
  * one frame. Now nothing is baked on arrival:
  *
- *   ADD          is a record (TRSPK_WorldRecord). The bake happens on the first
- *                draw that resolves to it (gl3_world_pose_os1), or in the
- *                prefill (gl3_world_prefill_os1), whichever is first.
+ *   ADD          is a record (TRSPK_WorldRecord), baked after a frame by the
+ *                bake scheduler (core/trspk_bake.h, gl3_world_prefill), never
+ *                inside a draw: a draw of a pose not baked and uploaded yet
+ *                draws nothing that frame (trspk_bake_hold).
  *   ANIM_LOAD    announces a track (TRSPK_AnimTrack); each pose is baked on the
  *                first draw that asks for it (gl3_bake_track_pose_os1).
  *   prefill      runs at the end of RenderFrame, after the frame is drawn, in
  *                what is left of the frame's work budget: up to
  *                prep_target_us (6 ms) of frame work, never more than
  *                prep_slice_us (4 ms), never less than prep_floor_us
- *                (2 ms), and the whole slice while the drawn build has
- *                records left (trspk_world_build_slice_us). The unit is one record's bake; the clock is read
- *                before each, so a slice overruns by at most one model
- *                (measured max 0.3 ms).
+ *                (2 ms), and prep_inplace_us (10 ms) while the drawn build
+ *                has records left (trspk_world_build_slice_us). The unit is
+ *                one record's bake; the clock is read before each, so a
+ *                slice overruns by at most one model (measured max 0.3 ms).
  *
  * A BACKGROUND rebuild goes further: the next scene's build is prepared
  * beside the drawn one (`stage`, its GPU buffer `stage_group`) before the
@@ -29,18 +30,19 @@
  *                        (ToriDraw_SceneStageBatchStep, run by the world job).
  *   prefill              bakes the drawn build's records first, then the
  *                        stage's, and uploads the span it baked to the
- *                        stage's GPU buffer, one range per frame. The buffer
- *                        is sized once before the first bake and is kept
- *                        across rebuilds (a fresh one stalled the swap 10-25
- *                        ms on this driver).
+ *                        stage's GPU buffer, one range per frame, from the
+ *                        frame after its adds were all sent. The buffer is
+ *                        made at STAGE_BEGIN and sized once before the first
+ *                        bake (a fresh one stalled the swap 10-25 ms on this
+ *                        driver when it was made there).
  *   prepared             when the stage is all baked and uploaded the
  *                        renderer says so (ToriDraw_SceneStageBatchMark-
  *                        Prepared); the world job waits for that, a frame at
  *                        a time, before it commits (bounded by its deadline).
  *   BATCH3D_SWAP         the stage and the drawn build change places, with
  *                        their GPU groups. The old build is dropped (records
- *                        reset, materials forgotten); its CPU storage is
- *                        released by a later prefill.
+ *                        reset, materials forgotten); its CPU storage and GPU
+ *                        buffer are released by the next frame's step.
  *
  * A blocking rebuild sends BEGIN / ADD.. / END as it always has; it gets the
  * deferred bake but never a second build or a second buffer.
@@ -50,6 +52,7 @@
  * (core/trspk_world_build.h); what is here is the bake, the buffers, the
  * upload and the draw.
  */
+#include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "engine/boot_bar.h"
@@ -3673,7 +3676,7 @@ gl3_world_record_count(
  * not detached -- a detached element's model may already be gone, and the
  * build would never draw it anyway.
  */
-static void
+void
 gl3_world_record_bake_os1(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct TRSPK_WorldSlot* w,
@@ -3692,161 +3695,154 @@ gl3_world_record_bake_os1(
     gl3_world_record_count(renderer, record->model);
 }
 
-void
-gl3_world_prefill_unit(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t t0)
+/* ---- the bake scheduler's back end (core/trspk_bake.h) ------------------------ */
+
+/* The performance counter in microseconds, without the multiply overflowing
+ * on a counter that ticks in nanoseconds. */
+static uint64_t
+gl3_bake_now_us(void* ctx)
 {
-    if( renderer->dbg_timing.on )
-    {
-        uint64_t const unit = SDL_GetPerformanceCounter() - t0;
-        renderer->dbg_timing.prefill_ticks += unit;
-        renderer->dbg_timing.prefill_bakes++;
-        if( unit > renderer->dbg_timing.prefill_max_unit_ticks )
-            renderer->dbg_timing.prefill_max_unit_ticks = unit;
-    }
+    uint64_t const freq = SDL_GetPerformanceFrequency();
+    uint64_t const now = SDL_GetPerformanceCounter();
+    (void)ctx;
+    return now / freq * 1000000u + now % freq * 1000000u / freq;
 }
 
-/* Bake `w`'s records in arrival order until `deadline` (performance-counter
- * ticks). 1: the deadline came first. */
+static void
+gl3_bake_record(
+    void* ctx,
+    struct TRSPK_WorldSlot* slot,
+    int record)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    assert(renderer->world_record_bake);
+    renderer->world_record_bake(renderer, slot, record);
+}
+
+/* The span the bakes dirtied, into the build's GPU buffer. Complete: the
+ * buffer holds all of it. */
+static uint64_t
+gl3_bake_upload(
+    void* ctx,
+    enum TRSPK_BakeSide side,
+    bool* out_complete)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    struct GL3ModelGroup* g =
+        side == TRSPK_BAKE_SIDE_WORLD ? &renderer->groups[TRSPK_VBO_GROUP_WORLD] : &renderer->stage_group;
+    uint64_t bytes = 0u;
+    bool ok;
+    if( g->vbo_cpu && trspk_vbo_is_dirty(g->vbo_cpu) )
+        bytes = (uint64_t)(g->vbo_cpu->dirty_end > g->vbo_cpu->dirty_first ? g->vbo_cpu->dirty_end - g->vbo_cpu->dirty_first
+                                                                           : g->vbo_cpu->vertex_count) *
+                renderer->vertex_size;
+    ok = gl3_upload_group(g);
+    if( side == TRSPK_BAKE_SIDE_WORLD )
+        renderer->world_upload_failed = !ok;
+    *out_complete = ok && g->vbo_gpu != 0u && !(g->vbo_cpu && trspk_vbo_is_dirty(g->vbo_cpu));
+    return bytes;
+}
+
+static void
+gl3_bake_stage_reserve(
+    void* ctx,
+    uint64_t vertices)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    gl3_world_reserve(&renderer->build.stage, &renderer->stage_group, vertices);
+}
+
 static bool
-gl3_world_prefill_slot_os1(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    struct TRSPK_WorldSlot* w,
-    uint64_t deadline)
+gl3_bake_stage_adds_sent(void* ctx)
 {
-    while( trspk_world_prefill_more(w) )
-    {
-        uint64_t const t0 = SDL_GetPerformanceCounter();
-        int r;
-        if( t0 >= deadline )
-            return true;
-        r = trspk_world_prefill_next(w);
-        if( r < 0 )
-            continue;
-        gl3_world_record_bake_os1(renderer, w, r);
-        gl3_world_prefill_unit(renderer, t0);
-    }
-    return false;
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    return renderer->scene && ToriDraw_SceneStageBatchSent(renderer->scene);
 }
 
-uint64_t
-gl3_world_stage_prefill_begin(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+/* The job may swap it in (it waits for this, app_world_job.c, up to its
+ * deadline). */
+static void
+gl3_bake_stage_prepared(
+    void* ctx,
+    int batch_id)
 {
-    struct TRSPK_WorldBuild* build = &renderer->build;
-    uint64_t const t0 = GL3_TICKS(renderer);
-    /* Sized once, before the first bake, for every add received (they
-     * arrive together: ToriDraw_SceneStageBatchStep sends a region's in
-     * one slice) plus an eighth, so neither buffer grows mid-bake. */
-    uint64_t const reserve = trspk_world_build_stage_reserve_wanted(build);
-    if( reserve > 0u )
-        gl3_world_reserve(&build->stage, &renderer->stage_group, reserve);
-    return t0;
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    if( renderer->scene )
+        ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, batch_id);
 }
 
-void
-gl3_world_stage_prefill_end(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t t0)
+/* The retired (or cancelled) stage's CPU storage and its GPU buffer and
+ * vertex array: nothing draws from them. The next STAGE_BEGIN makes them
+ * again (gl3_stage_ensure) -- a fresh buffer cost the swap 10-25 ms on this
+ * driver when it was made at the swap; it is made at the stage's begin now,
+ * while the old scene is still drawn. */
+static void
+gl3_bake_stage_release(void* ctx)
 {
-    struct TRSPK_WorldBuild* build = &renderer->build;
-    if( renderer->dbg_timing.on )
-        renderer->dbg_timing.stage_ticks += SDL_GetPerformanceCounter() - t0;
-    /* What this slice baked goes up now, one range per frame (the span
-     * the bakes dirtied), so no frame carries the whole build's upload. */
-    if( renderer->stage_group.vbo_cpu && trspk_vbo_is_dirty(renderer->stage_group.vbo_cpu) )
-    {
-        uint64_t const t1 = GL3_TICKS(renderer);
-        gl3_upload_group(&renderer->stage_group);
-        if( renderer->dbg_timing.on )
-            renderer->dbg_timing.stage_upload_ticks += SDL_GetPerformanceCounter() - t1;
-    }
-    /* Baked and uploaded: the job may swap it in (it waits for this,
-     * app_world_job.c, up to its deadline). */
-    if( build->stage.unbaked == 0u && renderer->scene &&
-        !(renderer->stage_group.vbo_cpu && trspk_vbo_is_dirty(renderer->stage_group.vbo_cpu)) )
-        ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, build->stage.batch_id);
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    struct GL3ModelGroup* g = &renderer->stage_group;
+    trspk_world_build_stage_release(&renderer->build);
+    g->vbo_cpu = trspk_batch32_vbo(renderer->build.stage.batch);
+    if( g->vao )
+        glDeleteVertexArrays(1, &g->vao);
+    if( g->vbo_gpu )
+        glDeleteBuffers(1, &g->vbo_gpu);
+    g->vao = 0u;
+    g->vbo_gpu = 0u;
+    g->gpu_capacity = 0u;
 }
 
-void
-gl3_world_stage_release(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t deadline)
+static void
+gl3_bake_world_whole(void* ctx)
 {
-    struct TRSPK_WorldBuild* build = &renderer->build;
-    /* Nothing left to bake: the retired build's storage goes now. */
-    if( build->stage_release_pending && SDL_GetPerformanceCounter() < deadline )
-    {
-        uint64_t const t0 = GL3_TICKS(renderer);
-        trspk_world_build_stage_release(build);
-        renderer->stage_group.vbo_cpu = trspk_batch32_vbo(build->stage.batch);
-        if( renderer->dbg_timing.on )
-            renderer->dbg_timing.release_ticks += SDL_GetPerformanceCounter() - t0;
-    }
+    (void)ctx;
 }
 
-/*
- * The world builds' records not yet baked, the drawn build's first, then the
- * stage's, until `deadline`. The record is the unit: the clock is read before
- * each, so the slice overruns by at most the largest model's bake. The stage's
- * baked span goes to its GPU buffer in the same slice, a slice's worth at a
- * time, so the swap has no upload left to do.
- */
-void
-gl3_world_prefill_os1(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t deadline)
+static void
+gl3_bake_report(
+    void* ctx,
+    char const* kind,
+    char const* json)
 {
-    struct TRSPK_WorldBuild* build = &renderer->build;
-    if( build->world.drawable && gl3_world_prefill_slot_os1(renderer, &build->world, deadline) )
-        return;
-    if( trspk_world_build_stage_open(build) )
-    {
-        uint64_t const t0 = gl3_world_stage_prefill_begin(renderer);
-        gl3_world_prefill_slot_os1(renderer, &build->stage, deadline);
-        gl3_world_stage_prefill_end(renderer, t0);
-        return;
-    }
-    gl3_world_stage_release(renderer, deadline);
+    (void)ctx;
+    TORIRS_REPORT("gl3_world: %s %s\n", kind, json);
 }
 
-int
-gl3_world_pose_unbaked(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    struct ToriRS_RenderCommand_Model const* mcmd,
-    int anim_index,
-    int pose_id)
+/* A desktop GL driver takes a ranged glBufferSubData into a buffer in use
+ * without copying all of it: the drawn build goes up every frame it changed. */
+static void
+gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
-    struct TRSPK_WorldSlot* w = &renderer->build.world;
-    int const index = ToriDraw_ElementIndexOfRaw(mcmd->element_id);
-    if( renderer->dbg_timing.on )
-    {
-        if( !w->drawable )
-            renderer->dbg_timing.miss_why[0]++;
-        else if( mcmd->element_id >= 0 && trspk_element_mask_test(&w->detached, mcmd->element_id) )
-            renderer->dbg_timing.miss_why[1]++;
-        else if( mcmd->element_id >= 0 &&
-                 !trspk_batch32_find_entry(w->batch, index, anim_index, pose_id) &&
-                 trspk_world_record_find(w, index, anim_index, pose_id) < 0 )
-            renderer->dbg_timing.miss_why[2]++;
-    }
-    if( !trspk_world_slot_describes(w, mcmd->element_id) )
-        return -1;
-    if( trspk_batch32_find_entry(w->batch, index, anim_index, pose_id) )
-        return -1;
-    return trspk_world_record_unbaked(w, index, anim_index, pose_id);
+    struct TRSPK_BakeBackend backend;
+    struct TRSPK_BakeCaps caps;
+    memset(&backend, 0, sizeof(backend));
+    backend.ctx = renderer;
+    backend.now_us = gl3_bake_now_us;
+    backend.bake = gl3_bake_record;
+    backend.upload = gl3_bake_upload;
+    backend.stage_reserve = gl3_bake_stage_reserve;
+    backend.stage_adds_sent = gl3_bake_stage_adds_sent;
+    backend.stage_prepared = gl3_bake_stage_prepared;
+    backend.stage_release = gl3_bake_stage_release;
+    backend.world_whole = gl3_bake_world_whole;
+    backend.report = gl3_bake_report;
+    memset(&caps, 0, sizeof(caps));
+    caps.stage_prebake = true;
+    caps.drawn_upload_whole = false;
+    caps.vertex_bytes = renderer->vertex_size;
+    trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 
 void
-gl3_world_draw_bake_timed(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t t0)
+gl3_world_prefill(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    const struct GL3FrameState* state,
+    void (*bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, struct TRSPK_WorldSlot* w, int r))
 {
-    if( renderer->dbg_timing.on )
-    {
-        renderer->dbg_timing.world_draw_bake_ticks += SDL_GetPerformanceCounter() - t0;
-        renderer->dbg_timing.world_draw_bakes++;
-    }
+    uint64_t const freq = SDL_GetPerformanceFrequency();
+    uint64_t const start = state->t_render_start;
+    gl3->world_record_bake = bake;
+    trspk_bake_frame(&gl3->bake, start / freq * 1000000u + start % freq * 1000000u / freq);
 }
 
 const struct TRSPK_Batch32Entry*
@@ -3866,26 +3862,6 @@ gl3_world_pose_entry(
         entry->vertex_count != (uint32_t)trspk_toridraw_face_count(mcmd->model) * 3u )
         return NULL;
     return entry;
-}
-
-/* The build's pose for this draw, or NULL when the build does not describe the
- * element as it is now. A pose the build holds but has not baked yet is baked
- * here, on the draw that first needs it. */
-static const struct TRSPK_Batch32Entry*
-gl3_world_pose_os1(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    struct ToriRS_RenderCommand_Model const* mcmd,
-    int anim_index,
-    int pose_id)
-{
-    int const r = gl3_world_pose_unbaked(renderer, mcmd, anim_index, pose_id);
-    if( r >= 0 )
-    {
-        uint64_t const t0 = GL3_TICKS(renderer);
-        gl3_world_record_bake_os1(renderer, &renderer->build.world, r);
-        gl3_world_draw_bake_timed(renderer, t0);
-    }
-    return gl3_world_pose_entry(renderer, mcmd, anim_index, pose_id);
 }
 
 /* Empty a slot: its detach marks, its contents, its records. The drawn
@@ -3913,12 +3889,19 @@ gl3_ev_batch3d_clear(
     assert(command->kind == TORIRSRC_BATCH3D_CLEAR);
     if( trspk_world_build_clear_hits_world(
             &renderer->build, command->u.batch.batch_id, command->u.batch.clear_all) )
+    {
         gl3_world_drop(renderer, &renderer->build.world);
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_CLEAR);
+    }
     /* The stage goes with a cancelled rebuild (its own id) or a whole-scene
-     * reset; view 0's static pool cleared for the swap leaves it. */
+     * reset; view 0's static pool cleared for the swap leaves it. Cancelled:
+     * everything it took goes now (gl3_bake_stage_release). */
     if( trspk_world_build_clear_hits_stage(
             &renderer->build, command->u.batch.batch_id, command->u.batch.scene_reset) )
+    {
         gl3_world_drop(renderer, &renderer->build.stage);
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_CANCEL);
+    }
     if( !command->u.batch.clear_all )
         return;
 
@@ -4334,6 +4317,7 @@ gl3_ev_batch3d_begin(
         return;
     gl3_world_drop(renderer, &renderer->build.world);
     trspk_world_slot_begin(&renderer->build.world, command->u.batch.batch_id);
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_BEGIN);
 }
 
 static void
@@ -4421,21 +4405,24 @@ gl3_ev_batch3d_end(
 {
     assert(command->kind == TORIRSRC_BATCH3D_END);
     /* Drawable now; the batch keeps taking reservations until every record
-     * is baked (gl3_world_record_bake_os1, gl3_world_prefill_os1). */
+     * is baked (core/trspk_bake.h, after each frame). */
     if( !trspk_world_build_end(&renderer->build, command->u.batch.batch_id) )
         return;
     gl3_world_reserve(&renderer->build.world, &renderer->groups[TRSPK_VBO_GROUP_WORLD],
         renderer->build.world.record_vertices);
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
 }
 
-/* The stage's slot and GPU buffer, made by the first STAGE_BEGIN. */
+/* The stage's slot, made by the first STAGE_BEGIN, and its GPU buffer, made
+ * by every STAGE_BEGIN after the last one's went back (gl3_bake_stage_release). */
 static void
 gl3_stage_ensure(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     struct GL3ModelGroup* g = &renderer->stage_group;
-    if( !trspk_world_build_stage_ensure(&renderer->build) )
-        return;
+    (void)trspk_world_build_stage_ensure(&renderer->build);
     g->vbo_cpu = trspk_batch32_vbo(renderer->build.stage.batch);
+    if( g->vbo_gpu )
+        return;
     glGenBuffers(1, &g->vbo_gpu);
     glGenVertexArrays(1, &g->vao);
     glBindVertexArray(g->vao);
@@ -4468,6 +4455,7 @@ gl3_ev_batch3d_stage_begin(
     gl3_stage_ensure(renderer);
     gl3_world_drop(renderer, &renderer->build.stage);
     trspk_world_build_stage_begin(&renderer->build, command->u.batch.batch_id);
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
 }
 
 /*
@@ -4476,7 +4464,8 @@ gl3_ev_batch3d_stage_begin(
  * their GPU groups change places: O(1) but for the drop. What the stage had
  * not baked yet bakes as the drawn build's would -- on first draw or in the
  * prefill -- and what it baked but had not uploaded goes with this frame's
- * upload. The retired CPU storage is released on a later frame.
+ * upload. The retired CPU storage and GPU buffer are released by the next
+ * frame's step (gl3_bake_stage_release).
  */
 static void
 gl3_ev_batch3d_swap(
@@ -4492,6 +4481,7 @@ gl3_ev_batch3d_swap(
     group = renderer->groups[TRSPK_VBO_GROUP_WORLD];
     renderer->groups[TRSPK_VBO_GROUP_WORLD] = renderer->stage_group;
     renderer->stage_group = group;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->dbg_timing.on )
         renderer->dbg_timing.swap_ticks += SDL_GetPerformanceCounter() - t0;
 }
@@ -4716,7 +4706,11 @@ gl3_model_vertices_os1(
             renderer, &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC], mcmd, anim_index, pose_id);
         return *out_vertex_base != UINT32_MAX;
     }
-    world_pose = gl3_world_pose_os1(renderer, mcmd, anim_index, pose_id);
+    /* A pose the drawn build holds but has not baked and uploaded yet is not
+     * drawn this frame (core/trspk_bake.h). */
+    if( trspk_bake_hold(&renderer->bake, mcmd->element_id, anim_index, pose_id) )
+        return false;
+    world_pose = gl3_world_pose_entry(renderer, mcmd, anim_index, pose_id);
     if( world_pose )
     {
         *out_group = TRSPK_VBO_GROUP_WORLD;
@@ -4837,7 +4831,14 @@ gl3_end_3d_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
         uint32_t const span = g->vbo_cpu && g->vbo_cpu->dirty_end > g->vbo_cpu->dirty_first
                                   ? g->vbo_cpu->dirty_end - g->vbo_cpu->dirty_first
                                   : (g->vbo_cpu ? g->vbo_cpu->vertex_count : 0u);
-        if( !gl3_upload_group(g) )
+        if( gi == TRSPK_VBO_GROUP_WORLD )
+        {
+            /* When the bake scheduler says it is due (core/trspk_bake.h). */
+            (void)trspk_bake_upload_world(&renderer->bake);
+            if( renderer->world_upload_failed )
+                return false;
+        }
+        else if( !gl3_upload_group(g) )
             return false;
         if( renderer->dbg_timing.on && gi < 4u )
         {
@@ -5864,6 +5865,7 @@ gl3_renderer_new(
 
     trspk_world_build_init(&renderer->build, renderer->vertex_format,
         torirs_env_prep_target_us(), torirs_env_prep_slice_us());
+    gl3_bake_init(renderer);
     renderer->groups[TRSPK_VBO_GROUP_WORLD].vbo_cpu = trspk_batch32_vbo(renderer->build.world.batch);
 
 
@@ -6008,6 +6010,7 @@ ToriPlatformSDL2_Renderer_GL3_Free(struct ToriPlatformSDL2_Renderer_GL3* rendere
     /* The WORLD group's CPU side is the build's own VBO. */
     renderer->groups[TRSPK_VBO_GROUP_WORLD].vbo_cpu = NULL;
     renderer->stage_group.vbo_cpu = NULL;
+    trspk_bake_free(&renderer->bake);
     trspk_world_build_free(&renderer->build);
     trspk_anim_tracks_free(&renderer->anim_tracks);
 
@@ -6694,13 +6697,11 @@ ToriPlatformSDL2_Renderer_GL3_TimingReport(
     double const frame_ms = (double)gl3->dbg_timing.frame_ticks * ms;
     if( batch_frame )
         gl3->dbg_timing.after_batch = 4;
-    if( gl3->dbg_timing.after_batch > 0 || gl3->dbg_timing.prefill_bakes > 0 ||
+    if( gl3->dbg_timing.after_batch > 0 || gl3->build.world.unbaked > 0u ||
         gl3->dbg_timing.kind_n[(unsigned)TORIRSRC_BATCH3D_MODEL_ADD & 63u] > 0 ||
         frame_ms + (double)present_us / 1000.0 >= 16.0 )
     {
-        uint64_t other = gl3->dbg_timing.frame_ticks - gl3->dbg_timing.compact_ticks -
-                         gl3->dbg_timing.prefill_ticks - gl3->dbg_timing.stage_upload_ticks -
-                         gl3->dbg_timing.release_ticks;
+        uint64_t other = gl3->dbg_timing.frame_ticks - gl3->dbg_timing.compact_ticks;
         unsigned const named[] = { k_add, k_anim_add, k_begin, k_end, k_clear, k_anim, k_load,
                                    k_unload, k_aunload, k_draw, k_begin3d, k_end3d, k_stage,
                                    k_swap };
@@ -6711,10 +6712,10 @@ ToriPlatformSDL2_Renderer_GL3_TimingReport(
             "compact=%.2f clear=%u/%.2f begin=%u/%.2f add=%u/%.2f(bake %.2f, %u faces) "
             "anim_add=%u/%.2f end=%u/%.2f anim_load=%u/%.2f(scan %.2f bake %.2f, %u poses) "
             "model_load=%u/%.2f unload=%u/%.2f anim_unload=%u/%.2f "
-            "draw=%u/%.2f(world %u, world_bake %u/%.2f, lazy %u/%.2f %u faces) begin3d=%.2f "
+            "draw=%u/%.2f(world %u, lazy %u/%.2f %u faces) begin3d=%.2f "
             "end3d=%.2f(up s %.2f/%.1fMB%s d %.2f/%.1fMB w %.2f/%.1fMB%s ibo %.2f/%u draw %.2f) "
-            "other=%.2f record=%.2f prefill=%u/%.2f(max unit %.3f, left %u) stage=%.2f(left %u) "
-            "stage_up=%.2f swap=%u/%.2f release=%.2f miss(nodraw %u det %u norec %u)",
+            "other=%.2f record=%.2f left %u stage left %u swap=%u/%.2f "
+            "(the bake's own breakdown: BAKE_PROFILING=1, core/trspk_bake_profiling.h)",
             gl3->frame_clock,
             batch_frame ? " BATCH" : "",
             (double)before_us / 1000.0,
@@ -6736,7 +6737,6 @@ ToriPlatformSDL2_Renderer_GL3_TimingReport(
             gl3->dbg_timing.kind_n[k_aunload], (double)gl3->dbg_timing.kind_ticks[k_aunload] * ms,
             gl3->dbg_timing.kind_n[k_draw], (double)gl3->dbg_timing.kind_ticks[k_draw] * ms,
             gl3->dbg_timing.world_hits,
-            gl3->dbg_timing.world_draw_bakes, (double)gl3->dbg_timing.world_draw_bake_ticks * ms,
             gl3->dbg_timing.lazy_bakes,
             (double)gl3->dbg_timing.lazy_bake_ticks * ms, gl3->dbg_timing.lazy_faces,
             (double)gl3->dbg_timing.kind_ticks[k_begin3d] * ms,
@@ -6753,14 +6753,10 @@ ToriPlatformSDL2_Renderer_GL3_TimingReport(
             (double)gl3->dbg_timing.draw_ticks * ms,
             (double)other * ms,
             (double)gl3->dbg_timing.record_ticks * ms,
-            gl3->dbg_timing.prefill_bakes, (double)gl3->dbg_timing.prefill_ticks * ms,
-            (double)gl3->dbg_timing.prefill_max_unit_ticks * ms, gl3->build.world.unbaked,
-            (double)gl3->dbg_timing.stage_ticks * ms, gl3->build.stage.unbaked,
-            (double)gl3->dbg_timing.stage_upload_ticks * ms,
+            gl3->build.world.unbaked,
+            gl3->build.stage.unbaked,
             gl3->dbg_timing.kind_n[(unsigned)TORIRSRC_BATCH3D_SWAP & 63u],
-            (double)gl3->dbg_timing.swap_ticks * ms,
-            (double)gl3->dbg_timing.release_ticks * ms,
-            gl3->dbg_timing.miss_why[0], gl3->dbg_timing.miss_why[1], gl3->dbg_timing.miss_why[2]);
+            (double)gl3->dbg_timing.swap_ticks * ms);
         /* The unnamed kinds that cost anything, by enum value. */
         for( unsigned k = 0; k < 64u; k++ )
         {
@@ -6913,27 +6909,6 @@ gl3_frame_present(
     }
 }
 
-/* The frame is drawn: what is left of the world build's bake takes a slice
- * now, and goes to the GPU with the next frame's upload. The slice's deadline
- * (performance-counter ticks), or 0 when there is nothing to bake. */
-uint64_t
-gl3_frame_prefill_deadline(
-    struct ToriPlatformSDL2_Renderer_GL3* gl3,
-    const struct GL3FrameState* state)
-{
-    if( !trspk_world_build_has_work(&gl3->build) )
-        return 0u;
-    {
-        /* What the frame has left of prep_target_us, clamped to the floor
-         * and the slice. */
-        uint64_t const freq = SDL_GetPerformanceFrequency();
-        uint64_t const now = SDL_GetPerformanceCounter();
-        uint64_t const slice_us = trspk_world_build_slice_us(
-            &gl3->build, (now - state->t_render_start) * 1000000u / freq);
-        return now + slice_us * freq / 1000000u;
-    }
-}
-
 /* The frame's timing and its debug dumps. */
 void
 gl3_frame_finish(
@@ -7028,7 +7003,6 @@ ToriPlatformSDL2_Renderer_GL3_RenderFrame(struct ToriPlatformSDL2_Renderer_GL3* 
 {
     struct GL3FrameState state;
     struct ToriRS_RenderCommand command;
-    uint64_t deadline;
     gl3_frame_begin(gl3, frame, &state);
     while( ToriRS_FrameNextCommand(frame, &command) )
     {
@@ -7036,9 +7010,7 @@ ToriPlatformSDL2_Renderer_GL3_RenderFrame(struct ToriPlatformSDL2_Renderer_GL3* 
         gl3_frame_command_timed(gl3, &state, &command);
     }
     gl3_frame_present(gl3, frame, &state);
-    deadline = gl3_frame_prefill_deadline(gl3, &state);
-    if( deadline )
-        gl3_world_prefill_os1(gl3, deadline);
+    gl3_world_prefill(gl3, &state, gl3_world_record_bake_os1);
     gl3_frame_finish(gl3, &state);
 }
 

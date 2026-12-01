@@ -134,63 +134,6 @@ gl3_os241_world_record_bake(
     gl3_world_record_count(renderer, record->model);
 }
 
-/* 1: the deadline came first. */
-static bool
-gl3_os241_world_prefill_slot(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    struct TRSPK_WorldSlot* w,
-    uint64_t deadline)
-{
-    while( trspk_world_prefill_more(w) )
-    {
-        uint64_t const t0 = SDL_GetPerformanceCounter();
-        int r;
-        if( t0 >= deadline )
-            return true;
-        r = trspk_world_prefill_next(w);
-        if( r < 0 )
-            continue;
-        gl3_os241_world_record_bake(renderer, w, r);
-        gl3_world_prefill_unit(renderer, t0);
-    }
-    return false;
-}
-
-static void
-gl3_os241_world_prefill(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t deadline)
-{
-    struct TRSPK_WorldBuild* build = &renderer->build;
-    if( build->world.drawable && gl3_os241_world_prefill_slot(renderer, &build->world, deadline) )
-        return;
-    if( trspk_world_build_stage_open(build) )
-    {
-        uint64_t const t0 = gl3_world_stage_prefill_begin(renderer);
-        gl3_os241_world_prefill_slot(renderer, &build->stage, deadline);
-        gl3_world_stage_prefill_end(renderer, t0);
-        return;
-    }
-    gl3_world_stage_release(renderer, deadline);
-}
-
-static const struct TRSPK_Batch32Entry*
-gl3_os241_world_pose(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    struct ToriRS_RenderCommand_Model const* mcmd,
-    int anim_index,
-    int pose_id)
-{
-    int const r = gl3_world_pose_unbaked(renderer, mcmd, anim_index, pose_id);
-    if( r >= 0 )
-    {
-        uint64_t const t0 = GL3_TICKS(renderer);
-        gl3_os241_world_record_bake(renderer, &renderer->build.world, r);
-        gl3_world_draw_bake_timed(renderer, t0);
-    }
-    return gl3_world_pose_entry(renderer, mcmd, anim_index, pose_id);
-}
-
 static uint32_t
 gl3_os241_bake_into_arena(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -269,7 +212,11 @@ gl3_os241_model_vertices(
             renderer, &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC], mcmd, anim_index, pose_id);
         return *out_vertex_base != UINT32_MAX;
     }
-    world_pose = gl3_os241_world_pose(renderer, mcmd, anim_index, pose_id);
+    /* A pose the drawn build holds but has not baked and uploaded yet is not
+     * drawn this frame (core/trspk_bake.h). */
+    if( trspk_bake_hold(&renderer->bake, mcmd->element_id, anim_index, pose_id) )
+        return false;
+    world_pose = gl3_world_pose_entry(renderer, mcmd, anim_index, pose_id);
     if( world_pose )
     {
         *out_group = TRSPK_VBO_GROUP_WORLD;
@@ -393,7 +340,6 @@ ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame(
 {
     struct GL3FrameState state;
     struct ToriRS_RenderCommand command;
-    uint64_t deadline;
     gl3_frame_begin(gl3, frame, &state);
     while( ToriRS_FrameNextCommand(frame, &command) )
     {
@@ -401,8 +347,6 @@ ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame(
         gl3_frame_command_timed(gl3, &state, &command);
     }
     gl3_frame_present(gl3, frame, &state);
-    deadline = gl3_frame_prefill_deadline(gl3, &state);
-    if( deadline )
-        gl3_os241_world_prefill(gl3, deadline);
+    gl3_world_prefill(gl3, &state, gl3_os241_world_record_bake);
     gl3_frame_finish(gl3, &state);
 }
