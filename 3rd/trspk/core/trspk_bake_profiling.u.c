@@ -150,13 +150,35 @@ trspk_bake_prof_rendered(
     g_trspk_bake_prof.last_render_start_us = render_start_us;
 }
 
+/* The back end's device string, fit for a JSON string: quotes, backslashes
+ * and control bytes become '. */
+static char const*
+trspk_bake_prof_device(
+    struct TRSPK_Bake const* bake,
+    char* out,
+    size_t cap)
+{
+    char const* name = bake && bake->backend.device ? bake->backend.device(bake->backend.ctx) : NULL;
+    size_t n = 0u;
+    assert(out);
+    assert(cap > 0u);
+    for( ; name && name[n] && n + 1u < cap; n++ )
+    {
+        unsigned char const c = (unsigned char)name[n];
+        out[n] = c == '"' || c == '\\' || c < 0x20u ? '\'' : (char)c;
+    }
+    out[n] = '\0';
+    return out;
+}
+
 static void
 trspk_bake_prof_close(struct TRSPK_Bake* bake)
 {
     struct TRSPK_BakeProfSummary* s = trspk_bake_prof_summary();
     double const to_baked_ms =
         s->baked_frame != UINT32_MAX && s->baked_us >= s->swap_us ? (double)(s->baked_us - s->swap_us) / 1000.0 : -1.0;
-    char json[1024];
+    char json[1280];
+    char device[192];
     g_trspk_bake_prof.open = false;
     if( !bake->backend.report )
         return;
@@ -167,7 +189,7 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         "\"bake\":[%.1f,%llu,%.1f],\"up_world\":[%.1f,%llu,%.1f,%.1f],\"up_stage\":[%.1f,%llu,%.1f],"
         "\"draw\":[%.1f,%.1f],\"held\":%llu,\"interval_max\":%.1f,\"render_max\":%.1f,\"gpu_lag_max\":%u,"
         "\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu,\"after_write\":[%u,%.2f,%.3f],\"other\":[%u,%.2f,%.3f],"
-        "\"vertex_bytes\":%u,\"layout\":\"%s\"}",
+        "\"vertex_bytes\":%u,\"layout\":\"%s\",\"device\":\"%s\"}",
         s->opened_by,
         s->records,
         s->unbaked_at_open,
@@ -199,7 +221,8 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         s->other_frames ? (double)s->other_interval_us / 1000.0 / s->other_frames : 0.0,
         s->other_frames ? (double)s->other_draw_us / 1000.0 / s->other_frames : 0.0,
         bake->caps.vertex_bytes,
-        bake->caps.layout ? bake->caps.layout : "");
+        bake->caps.layout ? bake->caps.layout : "",
+        trspk_bake_prof_device(bake, device, sizeof(device)));
     bake->backend.report(bake->backend.ctx, "bake_profile", json);
 }
 
@@ -326,7 +349,13 @@ trspk_bake_prof_json(int with_rows)
         g_trspk_bake_prof.capture_count > TRSPK_BAKE_PROF_MAX_CAPTURES ? g_trspk_bake_prof.capture_count - TRSPK_BAKE_PROF_MAX_CAPTURES : 0u;
     assert(out);
 #define TBP_PUT(...) at += (size_t)snprintf(out + at, at < cap ? cap - at : 0u, __VA_ARGS__)
-    TBP_PUT("{\"open\":%d,\"captures\":[", g_trspk_bake_prof.open ? 1 : 0);
+    {
+        char device[192];
+        TBP_PUT(
+            "{\"open\":%d,\"device\":\"%s\",\"captures\":[",
+            g_trspk_bake_prof.open ? 1 : 0,
+            trspk_bake_prof_device(g_trspk_bake_prof.bake, device, sizeof(device)));
+    }
     for( uint32_t c = first; c < g_trspk_bake_prof.capture_count; c++ )
     {
         struct TRSPK_BakeProfSummary const* s = &g_trspk_bake_prof.captures[c % TRSPK_BAKE_PROF_MAX_CAPTURES];

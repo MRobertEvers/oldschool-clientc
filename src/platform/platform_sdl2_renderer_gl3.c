@@ -3785,6 +3785,16 @@ gl3_bake_report(
 
 /* A desktop GL driver takes a ranged glBufferSubData into a buffer in use
  * without copying all of it: the drawn build goes up every frame it changed. */
+#if TORIRS_BAKE_PROFILING
+/* BAKE_PROFILING only: the GPU and driver the profile was taken on. */
+static char const*
+gl3_bake_device(void* ctx)
+{
+    (void)ctx;
+    return (char const*)glGetString(GL_RENDERER);
+}
+#endif
+
 static void
 gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
@@ -3797,6 +3807,7 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     backend.upload = gl3_bake_upload;
     backend.stage_reserve = gl3_bake_stage_reserve;
     backend.scene = &renderer->scene;
+    backend.device = TRSPK_BAKE_PROF_HOOK(gl3_bake_device);
     backend.stage_release = gl3_bake_stage_release;
     backend.report = gl3_bake_report;
     memset(&caps, 0, sizeof(caps));

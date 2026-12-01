@@ -2115,6 +2115,14 @@ es3_bake_layout(enum TRSPK_VertexFormat format)
 }
 
 #if TORIRS_BAKE_PROFILING
+/* BAKE_PROFILING only: the GPU the profile was taken on. */
+static char const*
+es3_bake_device(void* ctx)
+{
+    (void)ctx;
+    return ToriPlatformWeb_GpuRenderer();
+}
+
 /* BAKE_PROFILING only: fences issued at the end of earlier frames that the
  * GPU has not passed yet; this frame's goes in (the profile's gpu_lag). */
 static uint32_t
@@ -2179,6 +2187,7 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.world_whole = es3_bake_world_whole;
     backend.report = es3_bake_report;
     backend.gpu_lag = TRSPK_BAKE_PROF_HOOK(es3_bake_gpu_lag);
+    backend.device = TRSPK_BAKE_PROF_HOOK(es3_bake_device);
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, es3_bake_caps(renderer));
 }
 

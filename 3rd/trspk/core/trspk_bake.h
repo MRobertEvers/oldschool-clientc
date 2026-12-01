@@ -178,6 +178,9 @@ struct TRSPK_BakeBackend
     void (*world_whole)(void* ctx);
     /* Optional, profiling only: fences the GPU has not passed (NULL: 0). */
     uint32_t (*gpu_lag)(void* ctx);
+    /* Optional, profiling only: the GPU and driver as the platform names it
+     * (WebGL's unmasked renderer: "ANGLE (Intel, ... Direct3D11 ...)"). */
+    char const* (*device)(void* ctx);
     /* Optional, profiling only: a capture's summary, a JSON object, for the
      * black box or the log (NULL: nowhere). */
     void (*report)(void* ctx, char const* kind, char const* json);

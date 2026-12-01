@@ -2302,6 +2302,16 @@ es2_bake_report(
 /* What changes the scheduler's plan on this lane: the depth path draws from
  * one page buffer per side, and an upload into the drawn side is coalesced (a
  * browser's ANGLE, a phone's driver: either copies the whole buffer). */
+#if TORIRS_BAKE_PROFILING
+/* BAKE_PROFILING only: the GPU the profile was taken on. */
+static char const*
+es2_bake_device(void* ctx)
+{
+    (void)ctx;
+    return ToriPlatformWeb_GpuRenderer();
+}
+#endif
+
 static void
 es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
 {
@@ -2317,6 +2327,7 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.stage_prepared = es2_bake_stage_prepared;
     backend.stage_release = es2_bake_stage_release;
     backend.world_whole = es2_bake_world_whole;
+    backend.device = TRSPK_BAKE_PROF_HOOK(es2_bake_device);
     backend.report = es2_bake_report;
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = !renderer->low_memory;

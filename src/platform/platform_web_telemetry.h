@@ -35,4 +35,11 @@ ToriPlatformWeb_Telemetry(
 }
 #endif
 
+#if defined(TORIRS_PLATFORM_WEB) && TORIRS_BAKE_PROFILING
+/* BAKE_PROFILING only: the GPU behind the WebGL context, unmasked where the
+ * browser allows (the bake profile's "device"). */
+char const*
+ToriPlatformWeb_GpuRenderer(void);
+#endif
+
 #endif
