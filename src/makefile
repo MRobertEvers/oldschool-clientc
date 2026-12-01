@@ -1629,6 +1629,56 @@ else
 all: $(OBJ_DIR) $(TARGET) torirsmaped torirsmapedctl
 endif
 
+# The web lane's worker module (taskworker/taskworker.h, platform/
+# platform_worker_web.js): what a Web Worker the page starts runs, beside the
+# client's module. It links the worker program, the pairs and the cache format
+# and nothing of the App, with a heap of its own: INITIAL 8 MB, at most 32 MB
+# (what Platform_Worker_Budget reports as a worker's room). The page loads it
+# through web/torirs_worker.js.
+ifeq ($(PLATFORM),web)
+WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
+WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c \
+	taskworker/taskworker_store_web.c taskworker/taskworker_worker_main.c
+WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/taskworker/taskworker_worker_web.js
+WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
+	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=33554432 \
+	-sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 \
+	-sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
+	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+	--js-library $(WEB_WORKER_JS_LIBRARY)
+ifeq ($(OPT),1)
+WEB_WORKER_LDFLAGS += -O3 -g0 --emit-symbol-map
+else
+WEB_WORKER_LDFLAGS += -Og -sASSERTIONS=1
+endif
+# The browser test's page module (taskworker/test/taskworker_web_test.c;
+# web/test/taskworker_browser.html, tools/web/taskworker_browser_test.mjs):
+# the game thread's end of the contract and platform_worker_web.js, beside
+# the worker module above. Not part of `all`.
+WEB_WORKER_TEST_TARGET = $(dir $(TARGET))taskworker_web_test.js
+.PHONY: web-taskworker-test
+web-taskworker-test: $(WEB_WORKER_TARGET) $(WEB_WORKER_TEST_TARGET)
+	@cp $(SRC_DIR)/web/torirs_worker.js $(SRC_DIR)/web/test/taskworker_browser.html $(dir $(TARGET))
+$(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) \
+		taskworker/test/taskworker_web_test.c $(WEB_WORKER_OBJS) $(SRC_DIR)/platform/platform_worker_web.js | $(OBJ_DIR)
+	@mkdir -p $(dir $@)
+	$(CC) $(filter-out -flto -flto=thin -flto=auto -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ \
+		$(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) taskworker/test/taskworker_web_test.c \
+		perf/torirs_perf.c $(WEB_WORKER_OBJS) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
+		-sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
+		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
+		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+		--js-library $(SRC_DIR)/platform/platform_worker_web.js
+
+all: $(WEB_WORKER_TARGET)
+$(WEB_WORKER_TARGET): $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_JS_LIBRARY) | $(OBJ_DIR)
+	@mkdir -p $(dir $@)
+	$(CC) $(filter-out -flto -flto=thin -flto=auto,$(CFLAGS)) -o $@ $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) \
+		$(WEB_WORKER_LDFLAGS)
+endif
+
 release:
 	$(MAKE) OPT=1 all
 
@@ -1712,7 +1762,7 @@ WASM_FUNC_SIZE_CHECK   = python3 -I $(REPO_ROOT)/tools/wasm_func_size_check.py \
 # check-wasm-func-size can never pair a new module with a previous link's map.
 # tools/test_wasm_link_recipe.py (make test-wasm-link-recipe) runs this recipe
 # with a stub compiler and proves every failure leaves no module behind.
-$(TARGET): $(OBJS) $(ASAN_DYLD_SHIM) $(PLATFORM_JS_LIBRARY)
+$(TARGET): $(OBJS) $(ASAN_DYLD_SHIM) $(PLATFORM_JS_LIBRARY) $(PLATFORM_WORKER_JS_LIBRARY)
 	@mkdir -p $(dir $@) $(if $(LTO_CACHE_LDFLAGS),$(LTO_CACHE_DIR))
 	$(file >$(OBJ_DIR)/link_objs.rsp,$(OBJS))
 # A WEB_JS=1 link (platform.mk) makes no .wasm, so it has no functions to size.
@@ -1749,7 +1799,8 @@ WEB_ASSETS = $(SRC_DIR)/web/index.html $(SRC_DIR)/web/torirs_host.js \
 	$(SRC_DIR)/web/torirs_credentials.js $(SRC_DIR)/web/torirs_telemetry.js \
 	$(SRC_DIR)/web/torirs_devicecheck.js \
 	$(SRC_DIR)/web/devicebench.html $(SRC_DIR)/web/devicebench_lumbridge.tscn.gz \
-	$(SRC_DIR)/web/compat.html $(SRC_DIR)/web/torirs_pagecore.js
+	$(SRC_DIR)/web/compat.html $(SRC_DIR)/web/torirs_pagecore.js \
+	$(SRC_DIR)/web/torirs_worker.js
 # The page's icons, generated from res/torirs_icon.jpg by
 # tools/make_app_icons.py. index.html links the first four by name and
 # site.webmanifest names the last three, so every one of them has to land

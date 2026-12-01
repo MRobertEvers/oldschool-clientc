@@ -1,0 +1,170 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Worker contract test</title>
+<!--
+  The worker contract in a real browser (taskworker/test/taskworker_web_test.c
+  is the page's module; web/torirs_worker.js and torirs_worker_module.wasm the
+  worker). Run by tools/web/taskworker_browser_test.mjs, which serves this
+  directory with the seed containers beside it.
+
+  It seeds an IndexedDB database the way the client's torirs_idb.js lays it
+  out (store "groups", rows keyed "<cacheKey>|<table>|<archive>|<flags>"),
+  then renders each seeded sound effect attached (inline) and detached (on the
+  worker), and compares the replies. ?noworker=1 takes Worker away (the
+  budget answers no); every run ends with window.__done and window.__result.
+-->
+</head>
+<body>
+<pre id="log"></pre>
+<script>
+'use strict';
+const params = new URLSearchParams(location.search);
+const NO_WORKER = params.get('noworker') === '1';
+if (NO_WORKER) { window.TORIRS_NO_WORKERS = true; }
+const IDB = 'torirs-wtest';
+const KEY = 'wtest242';
+const twtLogEl = document.getElementById('log');
+function twtLog(line) { twtLogEl.textContent += line + '\n'; console.log(line); }
+
+let twtDb = null;
+function twtOpenDb() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(IDB, 1);
+    request.onupgradeneeded = () => {
+      const d = request.result;
+      if (!d.objectStoreNames.contains('groups')) {
+        d.createObjectStore('groups', { keyPath: 'k' }).createIndex('by_cache', 'c', { unique: false });
+      }
+      if (!d.objectStoreNames.contains('files')) { d.createObjectStore('files', { keyPath: 'k' }); }
+      if (!d.objectStoreNames.contains('boot')) { d.createObjectStore('boot', { keyPath: 'k' }); }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function twtSeed(manifest) {
+  twtDb = await twtOpenDb();
+  await new Promise((resolve) => {
+    const tx = twtDb.transaction(['groups'], 'readwrite');
+    tx.objectStore('groups').clear();
+    tx.oncomplete = resolve;
+  });
+  const rows = [];
+  for (const g of manifest.groups) {
+    const bytes = await (await fetch('seed/' + g.file)).arrayBuffer();
+    rows.push({ k: `${KEY}|${g.table}|${g.archive}|0`, c: KEY, t: g.table, a: g.archive, f: 0, d: bytes });
+  }
+  await new Promise((resolve) => {
+    const tx = twtDb.transaction(['groups'], 'readwrite');
+    for (const r of rows) { tx.objectStore('groups').put(r); }
+    tx.oncomplete = resolve;
+  });
+  return rows.length;
+}
+
+/* The page's own reader: what host.readStored is in the client. */
+function twtStoreRead(table, archive, flags) {
+  return new Promise((resolve) => {
+    const request = twtDb.transaction(['groups'], 'readonly').objectStore('groups')
+      .get(`${KEY}|${table}|${archive}|${flags | 0}`);
+    request.onsuccess = () => resolve(request.result ? new Uint8Array(request.result.d) : null);
+    request.onerror = () => resolve(null);
+  });
+}
+
+const twtTick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+async function twtUntil(index, timeoutMs) {
+  const t0 = performance.now();
+  for (;;) {
+    Module._twt_step();
+    const r = JSON.parse(Module.UTF8ToString(Module._twt_result_json(index)));
+    if (r.done) { return r; }
+    if (performance.now() - t0 > timeoutMs) { return r; }
+    await twtTick();
+  }
+}
+
+function twtWorkerStats(rec) {
+  return new Promise((resolve) => {
+    if (!rec || rec.state !== 1) { resolve(null); return; }
+    rec.onStats = resolve;
+    rec.worker.postMessage({ type: 'stats' });
+    setTimeout(() => resolve(null), 2000);
+  });
+}
+
+async function twtRun(manifest) {
+  const result = { noWorker: NO_WORKER, crossOriginIsolated: self.crossOriginIsolated, effects: [] };
+  Module._twt_init(1);
+  for (const id of manifest.effects) {
+    const a = await twtUntil(Module._twt_open(id, 0), 20000);
+    const d = await twtUntil(Module._twt_open(id, 1), 20000);
+    result.effects.push({ id: id, attached: a, detached: d, same: a.done && d.done && a.hash === d.hash && a.size === d.size });
+    twtLog(`effect ${id}: attached ${a.placement} ${a.size} B ${a.hash} ${a.ms.toFixed(2)} ms; ` +
+        `detached ${d.placement} ${d.size} B ${d.hash} ${d.ms.toFixed(2)} ms`);
+  }
+  const rec = Module.torirsWorkerLast || null;
+  if (rec) {
+    result.worker = { readyMs: rec.readyMs, moduleMs: rec.moduleMs, heapAtReady: rec.heapBytes,
+                      posted: rec.posted, received: rec.received };
+    const stats = await twtWorkerStats(rec);
+    if (stats) { result.worker.heapAfter = stats.heapBytes; result.worker.hosted = stats.hosted; }
+  }
+  /* Measured while the worker lives (it is killed below). */
+  if (self.crossOriginIsolated && performance.measureUserAgentSpecificMemory) {
+    try {
+      const m = await performance.measureUserAgentSpecificMemory();
+      result.memory = { bytes: m.bytes, breakdown: m.breakdown.filter((b) => b.bytes > 0).map((b) => ({
+        bytes: b.bytes, types: b.types, scope: b.attribution.map((a) => a.scope + ' ' + (a.url || '')) })) };
+    } catch (err) {
+      result.memoryError = String(err);
+    }
+  }
+  /* Not stored: the worker says so (the client would fetch it on the page). */
+  result.missing = await twtUntil(Module._twt_open(manifest.missing, 1), 20000);
+  twtLog(`missing ${manifest.missing}: status ${result.missing.status} (${result.missing.placement})`);
+  /* Worker lost mid-conversation: the client starts again inline. */
+  if (Module._twt_has_worker()) {
+    const k = Module._twt_open(manifest.effects[manifest.effects.length - 1], 1);
+    Module._twt_step();
+    Module._twt_kill();
+    result.killed = await twtUntil(k, 20000);
+    result.afterKill = await twtUntil(Module._twt_open(manifest.effects[0], 1), 20000);
+    twtLog(`killed: status ${result.killed.status} restarts ${result.killed.restarts}; ` +
+        `after: ${result.afterKill.placement}`);
+  }
+  result.stats = JSON.parse(Module.UTF8ToString(Module._twt_stats_json()));
+  window.__result = result;
+  window.__done = true;
+  twtLog('done');
+}
+
+var Module = {
+  torirsWorkerStore: { idb: IDB, cacheKey: KEY },
+  torirsWorkerUrl: 'torirs_worker.js',
+  torirsStoreRead: (t, a, f) => twtStoreRead(t, a, f),
+};
+
+(async () => {
+  try {
+    const manifest = await (await fetch('seed/manifest.json')).json();
+    const n = await twtSeed(manifest);
+    twtLog(`seeded ${n} group(s)`);
+    Module.onRuntimeInitialized = () => {
+      twtRun(manifest).catch((err) => { window.__result = { error: String(err && err.stack || err) }; window.__done = true; });
+    };
+    const script = document.createElement('script');
+    script.src = 'taskworker_web_test.js';
+    document.body.appendChild(script);
+  } catch (err) {
+    window.__result = { error: String(err && err.stack || err) };
+    window.__done = true;
+  }
+})();
+</script>
+</body>
+</html>

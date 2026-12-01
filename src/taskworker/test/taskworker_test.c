@@ -549,6 +549,23 @@ task_move_to(
     queue->tail = task;
 }
 
+/* FNV-1a, the browser test's hash (taskworker_web_test.c): the same reply in
+ * wasm and natively hashes the same. */
+static uint32_t
+fnv1a(
+    uint8_t const* bytes,
+    int size)
+{
+    uint32_t h = 2166136261u;
+
+    for( int i = 0; i < size; i++ )
+    {
+        h ^= bytes[i];
+        h *= 16777619u;
+    }
+    return h;
+}
+
 static int
 same_result(
     struct Result const* a,
@@ -685,8 +702,9 @@ test_same_bytes_every_placement(char const* root)
         CHECK(same_result(&r_trim_inline, &r_trim_thread), "effect %d: RENDER_TRIMMED bytes differ inline/thread", id);
         CHECK(same_result(&r_attached, &r_trim_inline), "effect %d: RENDER_TRIMMED differs from RENDER_ID", id);
         CHECK(reference_matches(&fx, id, &r_attached), "effect %d: not the one-call render", id);
-        printf("   effect %d: %d bytes, identical (inline %.2f ms, thread %.2f ms wall)\n", id,
-            r_attached.sizes[0], (double)t_attached / 1000.0, (double)t_thread / 1000.0);
+        printf("   effect %d: %d bytes, fnv1a %08x, identical (inline %.2f ms, thread %.2f ms wall)\n", id,
+            r_attached.sizes[0], fnv1a(r_attached.bytes[0], r_attached.sizes[0]), (double)t_attached / 1000.0,
+            (double)t_thread / 1000.0);
         result_free(&r_attached);
         result_free(&r_thread);
         result_free(&r_trim_inline);
