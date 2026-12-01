@@ -1587,11 +1587,10 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
         pose_id = 0;
     group = dynamic ? TRSPK_VBO_GROUP_DYNAMIC : TRSPK_VBO_GROUP_STATIC;
     binding = group;
-    /* A pose the drawn build holds but has not baked yet is baked here, on
-     * the draw that first needs it. */
-    if( !dynamic )
-        (void)es2_world_bake_on_draw(
-            renderer, command->element_id, anim_index, pose_id, es2z_world_record_bake);
+    /* A pose the drawn build holds but has not baked and uploaded yet is not
+     * drawn this frame (core/trspk_bake.h). */
+    if( !dynamic && trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
+        return;
     if( dynamic )
     {
         vertex_base =
@@ -1703,7 +1702,7 @@ es2z_end_3d(struct TRSPK_Renderer_ES2* renderer)
     if( !es2_upload_geometry(renderer) )
         goto done;
     es2_zbuffer_end_pass(renderer);
-    es2z_sequence_draw(renderer);
+    TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es2z_sequence_draw(renderer));
 
 done:
     renderer->has_3d = false;
@@ -2063,15 +2062,12 @@ es2z_render_frame_end(struct TRSPK_Renderer_ES2* renderer)
 void
 es2z_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_start_us)
 {
-    bool baked;
     assert(renderer);
     /* The frame is drawn: what is left of the world builds' bake takes its
-     * slice now; the drawn build's goes up with the next frame's upload, the
-     * stage's here, a range per chunk. A stage is prepared once it is baked
+     * slice now, and the bake scheduler sends the stage's (a range per chunk)
+     * and, when due, the drawn build's. A stage is prepared once it is baked
      * whole AND on the GPU: this path draws it from the page buffer. */
-    baked = es2_world_prefill(renderer, render_start_us, es2z_world_record_bake);
-    if( es2_world_stage_upload(renderer) && baked )
-        es2_world_stage_prepared(renderer);
+    es2_world_prefill(renderer, render_start_us, es2z_world_record_bake, false);
 }
 
 void

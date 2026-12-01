@@ -914,10 +914,10 @@ es2p_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
         es2p_emit_model(renderer, &placement);
         return;
     }
-    /* A pose the drawn build holds but has not baked yet is baked here, on
-     * the draw that first needs it. */
-    (void)es2_world_bake_on_draw(
-        renderer, command->element_id, anim_index, pose_id, es2p_world_record_bake);
+    /* A pose the drawn build holds but has not baked yet is not drawn this
+     * frame (core/trspk_bake.h). */
+    if( trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
+        return;
     if( (static_state=es2_static_resolve_recorded(renderer,command->element_id,anim_index,pose_id,&static_placement))!=0 )
     {
         if( static_state<0 ) return;
@@ -1006,7 +1006,7 @@ es2p_end_3d(struct TRSPK_Renderer_ES2* renderer)
      * are never read here and never uploaded. */
     es2_painter_flush(renderer);
     es2_frame_stream_upload(renderer);
-    es2p_sequence_draw(renderer);
+    TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es2p_sequence_draw(renderer));
     renderer->painter_stat_frames++;
     renderer->painter_stat_draws += renderer->draw_item_count;
     if( renderer->debug && renderer->painter_stat_frames == 300u )
@@ -1436,8 +1436,7 @@ es2p_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_s
     /* The frame is drawn: what is left of the world builds' bake takes its
      * slice now. The painter draws a build from its CPU pages, so a stage
      * baked whole is a stage prepared. */
-    if( es2_world_prefill(renderer, render_start_us, es2p_world_record_bake) )
-        es2_world_stage_prepared(renderer);
+    es2_world_prefill(renderer, render_start_us, es2p_world_record_bake, true);
 }
 
 void

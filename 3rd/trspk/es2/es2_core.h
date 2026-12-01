@@ -73,6 +73,8 @@
 #include "es2/trspk_es2.h"
 
 #include "core/trspk_atlas.h"
+#include "core/trspk_bake.h"
+#include "core/trspk_bake_profiling.h"
 #include "core/trspk_batch16.h"
 #include "core/trspk_ibo.h"
 #include "core/trspk_modelarena.h"
@@ -820,13 +822,23 @@ struct TRSPK_Renderer_ES2
 
     /*
      * The world build (core/trspk_world_build.h, paged): a BATCH3D add is a
-     * record, baked by the first draw that needs it or by the prefill after
-     * a frame (es2_world_prefill); a background rebuild stages the next
+     * record, baked after a frame by the bake scheduler (es2_world_prefill,
+     * core/trspk_bake.h), never inside a draw; a background rebuild stages the next
      * build beside the drawn one and swaps the two. `world_side` says which
      * of the two static_batches is the drawn build's.
      */
     struct TRSPK_WorldBuild build;
     uint32_t world_side;
+    /* When the builds are baked and sent, and when a pose of the drawn one
+     * may be drawn: the policy every retained renderer shares
+     * (core/trspk_bake.h); this lane supplies the mechanism (es2_bake_*). */
+    struct TRSPK_Bake bake;
+    /* The path drawing this frame (es2_world_prefill says): its record bake,
+     * and whether it draws builds from the CPU pages. */
+    void (*world_record_bake)(struct TRSPK_Renderer_ES2* renderer, struct TRSPK_WorldSlot* slot, int record);
+    bool world_from_cpu;
+    /* The drawn side's page buffer could not be made at its last upload. */
+    bool world_upload_failed;
     /* ANIM_LOAD's announced tracks: each pose is baked when a draw first
      * asks for it (es2_bake_track_pose). */
     struct TRSPK_AnimTracks anim_tracks;
@@ -1382,33 +1394,16 @@ es2_world_record_bake(
     struct TRSPK_WorldSlot* slot,
     int record);
 
-/** The draw of a pose the drawn build holds but has not baked: baked now.
- *  True when it was. */
-bool
-es2_world_bake_on_draw(
-    struct TRSPK_Renderer_ES2* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    ES2WorldRecordBake bake);
-
-/** After a frame is drawn: bake what the frame's budget allows, the drawn
- *  build first, then the stage. True when a stage is open and wholly baked. */
-bool
+/** After a frame is drawn: the bake scheduler's step (core/trspk_bake.h)
+ *  with this path's record bake. `draws_from_cpu`: the painter copies out of
+ *  the CPU pages, so nothing of a build has to reach the GPU before it is
+ *  drawn or prepared; the depth path draws from the page buffer. */
+void
 es2_world_prefill(
     struct TRSPK_Renderer_ES2* renderer,
     uint64_t render_start_us,
-    ES2WorldRecordBake bake);
-
-/** The depth path's half of a stage's preparation: what the stage baked goes
- *  to the static page buffer. True when all of it is there. */
-bool
-es2_world_stage_upload(struct TRSPK_Renderer_ES2* renderer);
-
-/** The stage is baked (and, on the depth path, uploaded): the scene may
- *  swap it in (ToriDraw_SceneStageBatchMarkPrepared). */
-void
-es2_world_stage_prepared(struct TRSPK_Renderer_ES2* renderer);
+    ES2WorldRecordBake bake,
+    bool draws_from_cpu);
 
 /** ANIM_LOAD: the track is announced, not baked (trspk_anim_track_announce). */
 void
