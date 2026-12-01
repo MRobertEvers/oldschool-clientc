@@ -51,7 +51,7 @@ trspk_world_build_init_common(
         prep_target_us && prep_target_us[0] ? strtoull(prep_target_us, NULL, 0) : 6000u;
     build->prep_slice_us =
         prep_slice_us && prep_slice_us[0] ? strtoull(prep_slice_us, NULL, 0) : 4000u;
-    build->prep_floor_us = 500u;
+    build->prep_floor_us = 2000u;
 }
 
 void
@@ -555,6 +555,12 @@ trspk_world_build_slice_us(
     slice_us = spent_us < build->prep_target_us ? build->prep_target_us - spent_us : 0u;
     if( slice_us < build->prep_floor_us )
         slice_us = build->prep_floor_us;
+    /* The drawn build has records left: what it lacks is missing from the
+     * screen (a lane that holds such draws back) or baked inside the draw
+     * (one that does not), so it gets the whole slice however long the
+     * frame already is. */
+    if( build->world.drawable && build->world.unbaked > 0u )
+        slice_us = build->prep_slice_us;
     if( slice_us > build->prep_slice_us )
         slice_us = build->prep_slice_us;
     return slice_us;

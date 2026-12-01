@@ -111,9 +111,14 @@ struct TRSPK_WorldSlot
  * The prefill's share of a frame: it fills the frame up to prep_target_us of
  * work (TORIRS_PREP_TARGET_US, default 6000), never more than prep_slice_us
  * (TORIRS_PREP_SLICE_US, default 4000) and never less than prep_floor_us
- * (500), so a frame that is already long still moves the bake forward a
- * little. frame_elapsed_us: the host's work before the render, told to the
- * lane each frame (its SetFrameElapsed).
+ * (2000), so a frame that is already long still moves the bake forward.
+ * While the DRAWN build has records left it always gets prep_slice_us. The
+ * floor was 500 us: a rebuild's frames carry the background job's slices,
+ * so on a slower machine every one of them was "already long" and the bake
+ * crawled at 0.5 ms a frame -- 63 of 25,480 records prebaked by the swap,
+ * and the rest over hundreds of frames after it (2026-12-01).
+ * frame_elapsed_us: the host's work before the render, told to the lane each
+ * frame (its SetFrameElapsed).
  */
 struct TRSPK_WorldBuild
 {
@@ -329,7 +334,7 @@ trspk_world_build_has_work(const struct TRSPK_WorldBuild* build);
 
 /* The prefill's slice for a frame whose render has taken `render_us` so far:
  * what the frame has left of prep_target_us, clamped to the floor and the
- * slice. */
+ * slice; the whole slice while the drawn build has records left. */
 uint64_t
 trspk_world_build_slice_us(
     const struct TRSPK_WorldBuild* build,

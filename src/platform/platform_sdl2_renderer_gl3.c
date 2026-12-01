@@ -15,7 +15,8 @@
  *                what is left of the frame's work budget: up to
  *                prep_target_us (6 ms) of frame work, never more than
  *                prep_slice_us (4 ms), never less than prep_floor_us
- *                (0.5 ms). The unit is one record's bake; the clock is read
+ *                (2 ms), and the whole slice while the drawn build has
+ *                records left (trspk_world_build_slice_us). The unit is one record's bake; the clock is read
  *                before each, so a slice overruns by at most one model
  *                (measured max 0.3 ms).
  *
