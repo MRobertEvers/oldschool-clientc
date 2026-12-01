@@ -1636,6 +1636,21 @@ endif
 # (what Platform_Worker_Budget reports as a worker's room). The page loads it
 # through web/torirs_worker.js.
 ifeq ($(PLATFORM),web)
+# The pair of modules is versioned together: one stamp, from everything the
+# worker module is made of, is compiled into both (a --pre-js setting
+# Module.torirsWorkerStamp). The page asks for torirs_worker.js?v=<stamp>, the
+# worker for its module with the same query, and a worker whose module says
+# another stamp (a page loaded before a deploy starting a worker after it) is
+# refused: no worker, everything inline (platform_worker_web.js).
+WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SRC_DIR)/taskworker/*.h \
+	$(SRC_DIR)/taskworker/*.js $(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
+	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
+	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h)) | cksum | cut -d' ' -f1)
+WEB_WORKER_STAMP_JS = $(OBJ_DIR)/taskworker_stamp_$(WEB_WORKER_STAMP).js
+$(WEB_WORKER_STAMP_JS): | $(OBJ_DIR)
+	@echo "Module['torirsWorkerStamp'] = '$(WEB_WORKER_STAMP)';" > $@
+$(TARGET): $(WEB_WORKER_STAMP_JS)
+LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
 WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c \
 	taskworker/taskworker_store_web.c taskworker/taskworker_worker_main.c
@@ -1647,7 +1662,7 @@ WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIR
 	-sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 \
 	-sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
 	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
-	--js-library $(WEB_WORKER_JS_LIBRARY)
+	--js-library $(WEB_WORKER_JS_LIBRARY) --pre-js $(WEB_WORKER_STAMP_JS)
 ifeq ($(OPT),1)
 WEB_WORKER_LDFLAGS += -O3 -g0 --emit-symbol-map
 else
@@ -1662,7 +1677,8 @@ WEB_WORKER_TEST_TARGET = $(dir $(TARGET))taskworker_web_test.js
 web-taskworker-test: $(WEB_WORKER_TARGET) $(WEB_WORKER_TEST_TARGET)
 	@cp $(SRC_DIR)/web/torirs_worker.js $(SRC_DIR)/web/test/taskworker_browser.html $(dir $(TARGET))
 $(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) \
-		taskworker/test/taskworker_web_test.c $(WEB_WORKER_OBJS) $(SRC_DIR)/platform/platform_worker_web.js | $(OBJ_DIR)
+		taskworker/test/taskworker_web_test.c $(WEB_WORKER_OBJS) $(SRC_DIR)/platform/platform_worker_web.js \
+		$(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out -flto -flto=thin -flto=auto -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ \
 		$(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) taskworker/test/taskworker_web_test.c \
@@ -1670,10 +1686,10 @@ $(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WE
 		-sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
 		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
 		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
-		--js-library $(SRC_DIR)/platform/platform_worker_web.js
+		--js-library $(SRC_DIR)/platform/platform_worker_web.js --pre-js $(WEB_WORKER_STAMP_JS)
 
 all: $(WEB_WORKER_TARGET)
-$(WEB_WORKER_TARGET): $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_JS_LIBRARY) | $(OBJ_DIR)
+$(WEB_WORKER_TARGET): $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_JS_LIBRARY) $(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out -flto -flto=thin -flto=auto,$(CFLAGS)) -o $@ $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) \
 		$(WEB_WORKER_LDFLAGS)

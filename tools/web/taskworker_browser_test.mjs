@@ -154,6 +154,16 @@ try {
   failures = failures.concat(check('with a worker', report.withWorker, true));
   report.noWorker = await runPage(c, `http://127.0.0.1:${httpPort}/taskworker_browser.html?noworker=1`);
   failures = failures.concat(check('no worker', report.noWorker, false));
+  /* A worker module from another build: refused, everything inline. */
+  report.stale = await runPage(c, `http://127.0.0.1:${httpPort}/taskworker_browser.html?stale=1`);
+  if (report.stale.error) { failures.push('stale: ' + report.stale.error); }
+  else {
+    for (const e of report.stale.effects) {
+      if (!e.same || !e.detached.done) { failures.push(`stale: effect ${e.id} not answered the same`); }
+    }
+    if (report.stale.stats.lost !== 1) { failures.push(`stale: the refused worker was not lost (${report.stale.stats.lost})`); }
+    if (report.stale.stats.replies_thread !== 0) { failures.push('stale: a refused worker answered'); }
+  }
   /* The same bytes across the two runs, and so across a worker, the page
    * and no worker at all. */
   for (let i = 0; i < (report.withWorker.effects || []).length; i++) {

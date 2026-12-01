@@ -44,9 +44,19 @@ function openStore(name, cacheKey) {
      * it, never a worker. Abandon the upgrade; the store answers "not
      * stored". */
     request.onupgradeneeded = () => { request.transaction.abort(); };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      /* The page upgrading its database must not wait on this connection:
+       * close, and open again at the next read. */
+      db.onversionchange = () => { db.close(); dbPromise = null; };
+      resolve(db);
+    };
     request.onerror = () => resolve(null);
     request.onblocked = () => resolve(null);
+  }).then((db) => {
+    /* A failed open is asked again at the next read, not kept for life. */
+    if (!db) { dbPromise = null; }
+    return db;
   }));
   return {
     get: async function (table, archive, flags) {
@@ -114,20 +124,27 @@ function turn() {
 function start(m) {
   startedAt = performance.now();
   self.TORIRS_WORKER_STORE = openStore(m.idb, m.cacheKey);
-  const base = self.location.href.replace(/[^/]*$/, '');
+  const base = self.location.href.replace(/[^/]*$/, '').replace(/\?.*$/, '');
+  const version = m.stamp ? '?v=' + encodeURIComponent(m.stamp) : '';
   try {
-    importScripts(m.moduleUrl || (base + 'torirs_worker_module.js'));
+    importScripts(m.moduleUrl || (base + 'torirs_worker_module.js' + version));
   } catch (err) {
     self.postMessage({ type: 'error', message: 'worker module did not load: ' + err });
     return;
   }
   /* global TorirsWorkerModule */
-  TorirsWorkerModule({ locateFile: (path) => base + path }).then((instance) => {
+  TorirsWorkerModule({ locateFile: (path) => base + path + version }).then((instance) => {
     mod = instance;
-    mod._tw_start();
     moduleMs = performance.now() - startedAt;
+    /* The page compares this with its own build's: another build is no
+     * worker. Reported before anything runs. */
+    if (mod.torirsWorkerStamp !== m.stamp) {
+      self.postMessage({ type: 'ready', stamp: mod.torirsWorkerStamp || '', heapBytes: 0, moduleMs: moduleMs });
+      return;
+    }
+    mod._tw_start();
     ready = true;
-    self.postMessage({ type: 'ready', heapBytes: mod.HEAPU8.length, moduleMs: moduleMs });
+    self.postMessage({ type: 'ready', stamp: mod.torirsWorkerStamp, heapBytes: mod.HEAPU8.length, moduleMs: moduleMs });
     schedule();
   }, (err) => {
     self.postMessage({ type: 'error', message: 'worker module did not start: ' + err });

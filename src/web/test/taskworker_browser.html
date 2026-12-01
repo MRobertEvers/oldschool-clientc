@@ -22,6 +22,8 @@
 'use strict';
 const params = new URLSearchParams(location.search);
 const NO_WORKER = params.get('noworker') === '1';
+/* ?stale=1: the page claims another build than its worker module's. */
+const STALE = params.get('stale') === '1';
 if (NO_WORKER) { window.TORIRS_NO_WORKERS = true; }
 const IDB = 'torirs-wtest';
 const KEY = 'wtest242';
@@ -98,7 +100,7 @@ function twtWorkerStats(rec) {
 }
 
 async function twtRun(manifest) {
-  const result = { noWorker: NO_WORKER, crossOriginIsolated: self.crossOriginIsolated, effects: [] };
+  const result = { noWorker: NO_WORKER, stale: STALE, crossOriginIsolated: self.crossOriginIsolated, effects: [] };
   Module._twt_init(1);
   for (const id of manifest.effects) {
     const a = await twtUntil(Module._twt_open(id, 0), 20000);
@@ -155,6 +157,7 @@ var Module = {
     const n = await twtSeed(manifest);
     twtLog(`seeded ${n} group(s)`);
     Module.onRuntimeInitialized = () => {
+      if (STALE) { Module.torirsWorkerStamp = 'not-this-build'; }
       twtRun(manifest).catch((err) => { window.__result = { error: String(err && err.stack || err) }; window.__done = true; });
     };
     const script = document.createElement('script');

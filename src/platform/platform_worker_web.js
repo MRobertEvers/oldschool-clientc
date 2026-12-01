@@ -50,7 +50,14 @@ mergeInto(LibraryManager.library, {
       return { idb: '', cacheKey: '' };
     },
 
-    url: function () { return Module.torirsWorkerUrl || 'torirs_worker.js'; },
+    /* This module's build of the worker pair (a --pre-js, makefile
+     * WEB_WORKER_STAMP): the worker must say the same or it is refused. */
+    stamp: function () { return Module.torirsWorkerStamp || ''; },
+
+    url: function () {
+      const base = Module.torirsWorkerUrl || 'torirs_worker.js';
+      return base + (base.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(this.stamp());
+    },
 
     /* A reply arrived: queued for the service, and the page's pump asked to
      * run, as a landed read does (torirs_web_io_pump steps App_PumpAsync,
@@ -87,6 +94,14 @@ mergeInto(LibraryManager.library, {
         rec.inbox.push(m.buf);
         TORIRS_WORKER.landed();
       } else if (m.type === 'ready') {
+        if (m.stamp !== TORIRS_WORKER.stamp()) {
+          /* A worker module from another build: not this page's pair. */
+          rec.state = 2;
+          console.warn(`torirs worker: module ${m.stamp} is not this page's ${TORIRS_WORKER.stamp()}; no worker`);
+          worker.terminate();
+          TORIRS_WORKER.landed();
+          return;
+        }
         rec.state = 1;
         rec.readyMs = performance.now() - rec.startedAt;
         rec.heapBytes = m.heapBytes;
@@ -111,7 +126,7 @@ mergeInto(LibraryManager.library, {
      * until its script runs, and the script holds them until its module is
      * ready. */
     worker.postMessage({ type: 'start', heapBytes: heapBytes >>> 0, idb: store.idb, cacheKey: store.cacheKey,
-                         moduleUrl: Module.torirsWorkerModuleUrl || '' });
+                         moduleUrl: Module.torirsWorkerModuleUrl || '', stamp: TORIRS_WORKER.stamp() });
     TORIRS_WORKER.workers.set(handle, rec);
     /* The newest worker's record, for a test page or a stats panel to read
      * (its load time, its heap). */
