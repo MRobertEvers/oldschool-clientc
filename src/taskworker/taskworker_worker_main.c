@@ -7,6 +7,7 @@
  *
  * The program is this module's one root: one module instance is one worker.
  */
+#include "mem/torimem_rscache.h"
 #include "taskworker/taskworker.h"
 
 #include <assert.h>
@@ -18,6 +19,12 @@ EMSCRIPTEN_KEEPALIVE void
 tw_start(void)
 {
     assert(!s_program);
+    /* rscache allocates through ToriMem here as in the client (main.c): a
+     * failed allocation dies instead of handing a decoder a NULL, which wasm
+     * would write through silently (address 0 is memory there). The module
+     * aborts, the Web Worker reports an error, the page marks it DEAD and its
+     * clients restart inline: out of memory is "worker lost". */
+    ToriMem_InstallRSCache();
     TaskWorker_PrepareStatics();
     s_program = TaskWorker_ProgramNew();
 }

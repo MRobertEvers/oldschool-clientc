@@ -138,6 +138,7 @@ ToriRS_SoundFromWorkerPcm(
     if( pcm.sample_count > 0 )
     {
         pcm.samples = RSCACHE_MALLOC((size_t)pcm.sample_count);
+        assert(pcm.samples);
         memcpy(pcm.samples, view->samples, (size_t)pcm.sample_count);
     }
     return ToriRS_SoundFromRSCachePcm(sound_id, &pcm, view->head.queue_delay);

@@ -45,6 +45,7 @@
 #include "task_runner.h"
 #include "taskworker/taskworker.h"
 #include "taskworker/taskworker_sound_render.h"
+#include "platform/platform_worker.h"
 
 #include <rscache.h>
 
@@ -1031,6 +1032,39 @@ test_attached_and_locked_never_use_the_thread(char const* root)
     fixture_close(&fx);
 }
 
+/* Admission is in total: a worker hosts at most heap / peak conversations of
+ * a pair at once; the next detached open runs inline (none is held). */
+static void
+test_admission_in_total(char const* root)
+{
+    struct Fixture fx;
+    struct Result results[20];
+    struct Platform_WorkerBudget budget;
+    int fit;
+    int n;
+
+    Platform_Worker_Budget(&budget);
+    fit = (int)(budget.heap_bytes / TaskWorker_TypeOf(TASKWORKER_KIND_SOUND_RENDER)->peak_bytes);
+    n = fit + 2 <= 20 ? fit + 2 : 20;
+    printf("TEST: admission in total: %d sound conversation(s) fit one worker; %d opened at once\n", fit, n);
+    memset(results, 0, sizeof(results));
+    fixture_open(&fx, root, NULL);
+    TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+    for( int i = 0; i < n; i++ )
+        ToriRS_TaskQueue_Add(fx.detached.queue, &sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &results[i])->task);
+    (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+    CHECK(TaskWorker_ServiceStats(fx.service)->opens_thread == (n < fit ? n : fit),
+        "%d opened on the thread, %d fit", TaskWorker_ServiceStats(fx.service)->opens_thread, fit);
+    CHECK(TaskWorker_ServiceStats(fx.service)->opens_inline == (n > fit ? n - fit : 0), "%d opened inline",
+        TaskWorker_ServiceStats(fx.service)->opens_inline);
+    for( int i = 0; i < n; i++ )
+    {
+        (void)fixture_run(&fx, 1, until_done, &results[i]);
+        result_free(&results[i]);
+    }
+    fixture_close(&fx);
+}
+
 static void
 test_cancel_with_reply_in_flight(char const* root)
 {
@@ -1348,6 +1382,7 @@ main(
     test_detached_becomes_attached(root);
     test_restart_replays_a_stateful_conversation(root);
     test_attached_and_locked_never_use_the_thread(root);
+    test_admission_in_total(root);
     test_cancel_with_reply_in_flight(root);
     test_worker_lost(root);
     test_missing_persisted_data(root);

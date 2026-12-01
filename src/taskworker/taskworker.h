@@ -42,6 +42,11 @@
  *            it -- cannot get a thread: the open does not offer one.
  *   INLINE   everything else.
  *
+ * A worker that runs out of memory dies (rscache and every half allocate
+ * through ToriMem, which aborts rather than return NULL): that is a worker
+ * LOST, and its clients run inline. Admission is in total: the open
+ * conversations' peak_bytes never exceed the worker's heap.
+ *
  * A thread conversation becomes inline when the client becomes attached (a
  * wake while it waits finds it no longer detached; TaskWorker_ClientAttach),
  * or its worker is lost: the client opens again inline from the start bytes

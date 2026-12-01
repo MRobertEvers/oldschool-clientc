@@ -215,7 +215,9 @@ decode_stored(
     if( !bytes || size <= 0 )
         return NULL;
     archive = RSCACHE_CALLOC(1, sizeof(*archive));
+    assert(archive);
     archive->data = RSCACHE_MALLOC((size_t)size);
+    assert(archive->data);
     memcpy(archive->data, bytes, (size_t)size);
     archive->data_size = size;
     archive->table_id = self->disk_table;
@@ -247,7 +249,9 @@ keep_ref_table(struct TaskWorker_SoundRender* self)
     if( !bytes || size <= 0 )
         return;
     archive = RSCACHE_CALLOC(1, sizeof(*archive));
+    assert(archive);
     archive->data = RSCACHE_MALLOC((size_t)size);
+    assert(archive->data);
     memcpy(archive->data, bytes, (size_t)size);
     archive->data_size = size;
     archive->table_id = 255;

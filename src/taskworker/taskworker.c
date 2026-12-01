@@ -781,6 +781,8 @@ struct TaskWorker_Conversation
     uint32_t id;
     /* NULL once its client let it go: its reply is dropped. */
     struct TaskWorker_Client* client;
+    /* Its pair's peak_bytes, admitted against the worker's heap. */
+    size_t peak_bytes;
 };
 
 struct TaskWorker_Service
@@ -801,6 +803,9 @@ struct TaskWorker_Service
     struct TaskWorker_Conversation* conversations;
     int conversation_count;
     int conversation_cap;
+    /* The sum of the open conversations' peak_bytes: what the worker's heap
+     * must hold at once. */
+    size_t admitted_bytes;
     /* Who fires a client's wake: the thread's reply, or a store read. */
     struct ToriRS_TriggerOwner thread_owner;
     struct ToriRS_TriggerOwner store_owner;
@@ -940,8 +945,9 @@ service_worker(
     }
     if( service->budget.workers <= 0 )
         return NULL;
-    /* Admission: a half that may not fit the worker's heap runs inline. */
-    if( type->peak_bytes > service->budget.heap_bytes )
+    /* Admission, in total: a half that would take the halves the worker
+     * already hosts past its heap runs inline. Nothing is held for room. */
+    if( service->admitted_bytes + type->peak_bytes > service->budget.heap_bytes )
         return NULL;
     if( !service->worker )
     {
@@ -980,6 +986,8 @@ service_conversation_remove(
 {
     int at = (int)(conversation - service->conversations);
 
+    assert(service->admitted_bytes >= conversation->peak_bytes);
+    service->admitted_bytes -= conversation->peak_bytes;
     service->conversations[at] = service->conversations[--service->conversation_count];
     if( service->conversation_count == 0 )
         service->idle_since_ms = service->now_ms;
@@ -988,7 +996,8 @@ service_conversation_remove(
 static uint32_t
 service_conversation_add(
     struct TaskWorker_Service* service,
-    struct TaskWorker_Client* client)
+    struct TaskWorker_Client* client,
+    size_t peak_bytes)
 {
     struct TaskWorker_Conversation* c;
 
@@ -1006,6 +1015,8 @@ service_conversation_add(
     if( c->id == 0 )
         c->id = ++service->next_conversation;
     c->client = client;
+    c->peak_bytes = peak_bytes;
+    service->admitted_bytes += peak_bytes;
     return c->id;
 }
 
@@ -1231,7 +1242,7 @@ TaskWorker_ClientOpen(
         struct TaskWorker_Wire* open;
 
         client->placement = TASKWORKER_PLACE_THREAD;
-        client->conversation = service_conversation_add(service, client);
+        client->conversation = service_conversation_add(service, client, type->peak_bytes);
         open = TaskWorker_BlockWire(TaskWorker_BlockCopy(start, TaskWorker_BlockSize(start)));
         open->what = TASKWORKER_WIRE_OPEN;
         open->conversation = client->conversation;
