@@ -826,12 +826,15 @@ static bool
 trspk_bake_slot(
     struct TRSPK_Bake* bake,
     struct TRSPK_WorldSlot* slot,
-    struct trspk_bake_budget* budget)
+    struct trspk_bake_budget* budget,
+    uint32_t vertex_room)
 {
     while( trspk_world_prefill_more(slot) )
     {
         int r;
         if( trspk_bake_spent(bake, budget) )
+            return true;
+        if( vertex_room != UINT32_MAX && trspk_batch32_vbo(slot->batch)->vertex_count >= vertex_room )
             return true;
         r = trspk_world_prefill_next(slot);
         if( r < 0 )
@@ -840,6 +843,27 @@ trspk_bake_slot(
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_BAKE, 1u, 0u, bake->backend.bake(bake->backend.ctx, slot, r));
     }
     return false;
+}
+
+/* THE GPU POOL: the vertices a stage may bake up to this step -- the arenas
+ * it holds, the spares free to take and the one this step may still make.
+ * A stage baked past them waited on the CPU for arenas made one a step (the
+ * Mac's prebake outran them: malloc high-water 424 -> 537-579 MB); held to
+ * them, a baked page goes up the step it is baked. No bound without a pool,
+ * nor at the arena limit. */
+static uint32_t
+trspk_bake_stage_room(struct TRSPK_Bake const* bake)
+{
+    struct TRSPK_BakePool const* pool = &bake->pool;
+    uint32_t arenas;
+    if( !bake->pooled )
+        return UINT32_MAX;
+    arenas = pool->arena_count[TRSPK_BAKE_SIDE_STAGE] + (pool->arena_made_this_step ? 0u : 1u);
+    for( uint32_t i = 0u; i < pool->spare_arena_count; i++ )
+        arenas += trspk_bake_spare_ready(bake, &pool->spare_arenas[i]) ? 1u : 0u;
+    if( arenas >= TRSPK_BAKE_ARENA_MAX )
+        return UINT32_MAX;
+    return arenas * TRSPK_BAKE_ARENA_VERTICES;
 }
 
 uint64_t
@@ -952,7 +976,7 @@ trspk_bake_frame(
             trspk_bake_prof_budget(slice_us);
         }
         if( build->world.drawable )
-            late = trspk_bake_wanted(bake, &budget) || trspk_bake_slot(bake, &build->world, &budget);
+            late = trspk_bake_wanted(bake, &budget) || trspk_bake_slot(bake, &build->world, &budget, UINT32_MAX);
         if( !late && stage_ready )
         {
             /* Sized once, before its first bake, for every add exactly as placed,
@@ -961,7 +985,7 @@ trspk_bake_frame(
             uint64_t const reserve = trspk_world_build_stage_reserve_wanted(build);
             if( reserve > 0u )
                 bake->backend.stage_reserve(bake->backend.ctx, reserve);
-            (void)trspk_bake_slot(bake, &build->stage, &budget);
+            (void)trspk_bake_slot(bake, &build->stage, &budget, trspk_bake_stage_room(bake));
         }
     }
     bake->wanted_count = 0u;
