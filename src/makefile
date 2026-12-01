@@ -6787,6 +6787,15 @@ test-trspk-modelarena-index: $(OBJ_DIR)
 	./$(OBJ_DIR)/trspk_modelarena_index_test
 
 # The 32-bit world build: contiguous bases, key lookup, rebuild and clear.
+# The bake scheduler (3rd/trspk/core/trspk_bake.h) against a fake back end:
+# budget, hold-back, staging after the adds, coalesced uploads, in place,
+# cancel, release, the byte limit, determinism.
+test-trspk-bake: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/trspk_bake_test \
+		render/test/trspk_bake_test.c $(TRSPK_UNITY_SRC) \
+		$(TORIDRAW_DIR)/graphics/shared_tables.c
+	./$(OBJ_DIR)/trspk_bake_test
+
 test-trspk-batch32: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_batch32_test \
 		render/test/trspk_batch32_test.c $(TRSPK_UNITY_SRC) \

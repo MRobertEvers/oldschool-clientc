@@ -1,0 +1,234 @@
+#ifndef TRSPK_BAKE_H
+#define TRSPK_BAKE_H
+
+/*
+ * THE BAKE SCHEDULER (2026-12-01): when a world build's records are baked,
+ * when what was baked goes to the GPU, and when a pose of it may be drawn --
+ * the POLICY every retained renderer shares. No GL, GLES, WebGL or D3D call
+ * is made here; a renderer supplies the mechanism through TRSPK_BakeBackend.
+ *
+ * Why it is one module. Each renderer used to carry its own copy of this
+ * (es3_/es2_/gl3_/d3d9_world_prefill, *_world_bake_on_draw, the stage's
+ * reserve/upload/prepared, the retired build's release), and the copies were
+ * where a Windows/Intel Arc browser session spent 6-16 s at 13-15 fps after
+ * each region change (2026-12-01): records not baked yet were baked inside the
+ * draw with no budget; the after-frame bake got 6 ms minus the frame's work,
+ * floor 0.5 ms; and every frame's baked span went up by glBufferSubData into
+ * the 254 MB buffer being drawn from, which ANGLE's D3D11 backend answers with
+ * a copy of the WHOLE buffer at the next draw.
+ *
+ * THE RULES
+ *
+ *   Nothing is baked inside a draw. A draw of a pose the drawn build holds but
+ *   has not baked AND uploaded yet draws nothing (trspk_bake_hold says so);
+ *   if it is unbaked, the record is asked of the after-frame bake, which takes
+ *   the frame's asked-for records first, then the rest in arrival order.
+ *
+ *   The after-frame bake has a real budget (trspk_world_build_slice_us): what
+ *   the frame left of prep_target_us, never less than prep_floor_us (2 ms).
+ *   While the DRAWN build has records left -- an in-place build (blocking
+ *   rebuild, first build, a renderer or a scene that cannot stage) or a stage
+ *   swapped in before it was baked -- what it lacks is missing from the
+ *   screen, and nothing else can be shown in its place, so it gets
+ *   prep_inplace_us (10 ms) a frame.
+ *
+ * TWO PATHS, by what the build is:
+ *
+ *   IN PLACE   the drawn build is begun, ENDed, and baked as it is drawn.
+ *              Nothing else exists: no second build's storage, no staging
+ *              copy; the stage slot is not even made (trspk_world_build.h).
+ *   STAGED     the next scene's build beside the drawn one, until the SWAP.
+ *              Two builds exist only between STAGE_BEGIN and the first frame
+ *              step after the SWAP, which releases the retired build's CPU
+ *              storage AND its GPU buffer (backend.stage_release). A stage
+ *              CANCELLED (a newer rebuild replaces it) releases both at once.
+ *              A stage whose storage would pass caps.stage_byte_limit is not
+ *              reserved or baked before the swap: it bakes after it as an
+ *              in-place build does, rather than fail an allocation.
+ *
+ *   A staged build (the next scene's, beside the drawn one) is baked only once
+ *   the scene has sent every one of its adds, from the frame after, so its
+ *   storage is sized once for all of it (backend.stage_reserve). Its baked
+ *   span goes up every frame: that buffer is not drawn from. Baked and
+ *   uploaded whole, it is reported prepared (backend.stage_prepared).
+ *   Without caps.stage_prebake (TORIRS_LOW_MEMORY, a lane that cannot hold a
+ *   second build's storage) it is not baked before the swap, and bakes as the
+ *   drawn build after it -- the same plan, one branch shorter.
+ *
+ *   The drawn build's uploads: with caps.drawn_upload_whole (an upload into a
+ *   buffer the frame draws from costs the whole buffer on that back end) they
+ *   are coalesced while the build has records left -- at once when what the
+ *   draws asked for is baked and nothing of the build is up yet, then at most
+ *   every TRSPK_BAKE_UPLOAD_SEEN_US for poses coming into view, every
+ *   TRSPK_BAKE_UPLOAD_BATCH_BYTES baked, or every TRSPK_BAKE_UPLOAD_IDLE_US.
+ *   Without it, and once the build is whole, every frame that changed it.
+ *
+ *   The retired build's storage is released by the first after-frame step
+ *   after a swap, before anything of the new one is baked.
+ *
+ * HOW A RENDERER USES IT
+ *
+ *   init        trspk_bake_init(&bake, &build, &backend, caps)
+ *   events      trspk_bake_event(&bake, TRSPK_BAKE_EV_*) at its BEGIN, END,
+ *               CLEAR of the drawn build, STAGE_BEGIN and SWAP
+ *   draw        if( trspk_bake_hold(&bake, element, track, pose) ) draw nothing
+ *   upload      trspk_bake_upload_world(&bake) where the renderer used to send
+ *               the drawn build's dirty span before its draws
+ *   frame end   trspk_bake_frame(&bake, render_start_us) after the frame is
+ *               drawn: release, bake, the stage's upload and prepared, the
+ *               drawn build's upload when due, the profile's row
+ *
+ * A pose is drawable once its record was baked (TRSPK_WorldRecord::bake_seq)
+ * no later than the slot's last upload (TRSPK_WorldSlot::uploaded_seq): the
+ * module counts, the back end only uploads "what is dirty", in whatever
+ * storage it has (one buffer, or pages).
+ */
+
+#include "trspk_world_build.h"
+
+#include <stdbool.h>
+#include <stdint.h>
+
+enum TRSPK_BakeSide
+{
+    TRSPK_BAKE_SIDE_WORLD,
+    TRSPK_BAKE_SIDE_STAGE,
+};
+
+enum TRSPK_BakeEvent
+{
+    TRSPK_BAKE_EV_BEGIN, /* the drawn build was dropped and a new one begun */
+    TRSPK_BAKE_EV_END, /* the drawn build is drawable (its records baked later) */
+    TRSPK_BAKE_EV_CLEAR, /* the drawn build was dropped */
+    TRSPK_BAKE_EV_STAGE_BEGIN, /* a staged build was begun */
+    TRSPK_BAKE_EV_STAGE_CANCEL, /* the staged build was dropped unswapped */
+    TRSPK_BAKE_EV_SWAP, /* the stage became the drawn build */
+};
+
+/* What changes the plan; the renderer's to say, at init and whenever it
+ * changes (trspk_bake_set_caps). */
+struct TRSPK_BakeCaps
+{
+    /* It can bake and upload a second build beside the drawn one. */
+    bool stage_prebake;
+    /* An upload into a buffer the frame draws from costs the whole buffer
+     * (ANGLE's D3D11 backend; a driver that renames a busy buffer): coalesce
+     * the drawn build's uploads. */
+    bool drawn_upload_whole;
+    /* Bytes a vertex of a build takes on the GPU (and in its CPU copy), for
+     * the coalescing's threshold and the stage's memory check. */
+    uint32_t vertex_bytes;
+    /* The most a drawn build and a stage may hold together, CPU copies and
+     * GPU buffers (vertices x vertex_bytes x 2 each); 0: no limit. */
+    uint64_t stage_byte_limit;
+};
+
+/* The mechanism, a renderer's. `ctx` is passed back to each. */
+struct TRSPK_BakeBackend
+{
+    void* ctx;
+    /* Its clock, microseconds. */
+    uint64_t (*now_us)(void* ctx);
+    /* Bake record `record` of `slot` into its build (trspk_world_record_take
+     * or _take_paged, then the renderer's vertex writer). */
+    void (*bake)(void* ctx, struct TRSPK_WorldSlot* slot, int record);
+    /* Send what is baked and not yet on the GPU of `side`'s build. Returns the
+     * bytes sent; *out_complete: the GPU now holds all of it (false without a
+     * context to send to). */
+    uint64_t (*upload)(void* ctx, enum TRSPK_BakeSide side, bool* out_complete);
+    /* Size the stage's storage (CPU and GPU) for `vertices` before its first
+     * bake. */
+    void (*stage_reserve)(void* ctx, uint64_t vertices);
+    /* The scene has sent every add of the open stage
+     * (ToriDraw_SceneStageBatchSent). */
+    bool (*stage_adds_sent)(void* ctx);
+    /* The stage is baked and uploaded whole: tell the scene
+     * (ToriDraw_SceneStageBatchMarkPrepared). Called every frame it holds. */
+    void (*stage_prepared)(void* ctx, int batch_id);
+    /* Release the stage's storage, CPU and GPU: the retired build's after a
+     * swap, a cancelled stage's at once (build->stage_release_pending is set;
+     * trspk_world_build_stage_release, the GPU buffer given back, whatever
+     * the renderer re-points at the new empty stage). */
+    void (*stage_release)(void* ctx);
+    /* The drawn build became whole (once per build). */
+    void (*world_whole)(void* ctx);
+    /* Optional, profiling only: fences the GPU has not passed (NULL: 0). */
+    uint32_t (*gpu_lag)(void* ctx);
+    /* Optional, profiling only: a capture's summary, a JSON object, for the
+     * black box or the log (NULL: nowhere). */
+    void (*report)(void* ctx, char const* kind, char const* json);
+};
+
+/* The drawn build's coalesced uploads (see the rules above). */
+#define TRSPK_BAKE_UPLOAD_SEEN_US 100000u
+#define TRSPK_BAKE_UPLOAD_IDLE_US 500000u
+#define TRSPK_BAKE_UPLOAD_BATCH_BYTES (32u << 20)
+
+struct TRSPK_Bake
+{
+    struct TRSPK_WorldBuild* build;
+    struct TRSPK_BakeBackend backend;
+    struct TRSPK_BakeCaps caps;
+    /* Records of the drawn build this frame's draws held back unbaked. */
+    int* wanted;
+    uint32_t wanted_count;
+    uint32_t wanted_cap;
+    /* The after-frame bake took every record the draws asked for. */
+    bool wanted_done;
+    /* The drawn build's last upload while it had records left; 0: none since
+     * its END or SWAP. */
+    uint64_t world_upload_us;
+    /* Vertices baked into the drawn build since its last upload. */
+    uint64_t world_pending_vertices;
+    /* After-frame steps since the stage's adds were all sent. */
+    uint32_t stage_sent_frames;
+    /* The open stage would pass caps.stage_byte_limit: not prebaked. */
+    bool stage_refused;
+    bool world_whole_said;
+};
+
+void
+trspk_bake_init(
+    struct TRSPK_Bake* bake,
+    struct TRSPK_WorldBuild* build,
+    const struct TRSPK_BakeBackend* backend,
+    struct TRSPK_BakeCaps caps);
+
+void
+trspk_bake_free(struct TRSPK_Bake* bake);
+
+void
+trspk_bake_set_caps(
+    struct TRSPK_Bake* bake,
+    struct TRSPK_BakeCaps caps);
+
+void
+trspk_bake_event(
+    struct TRSPK_Bake* bake,
+    enum TRSPK_BakeEvent event);
+
+/* A draw of (element, track, pose): true when the drawn build holds that pose
+ * but has not baked and uploaded it yet -- draw nothing (and NOT the model
+ * into an arena in its place). An unbaked record is asked of the after-frame
+ * bake. One test once the build is whole and up. */
+bool
+trspk_bake_hold(
+    struct TRSPK_Bake* bake,
+    int element_id,
+    int anim_index,
+    int pose_id);
+
+/* The drawn build's upload, if it is due (see the rules). The renderer calls
+ * this where it sends the drawn build before its draws; trspk_bake_frame
+ * calls it too. True: it uploaded. */
+bool
+trspk_bake_upload_world(struct TRSPK_Bake* bake);
+
+/* After the frame is drawn. `render_start_us`: the backend clock at the
+ * render's start (the budget is what the frame left). */
+void
+trspk_bake_frame(
+    struct TRSPK_Bake* bake,
+    uint64_t render_start_us);
+
+#endif

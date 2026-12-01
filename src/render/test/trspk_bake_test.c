@@ -1,0 +1,549 @@
+/*
+ * The bake scheduler (3rd/trspk/core/trspk_bake.h) against a fake back end:
+ * a clock that the bakes advance, bakes and uploads that are only counted.
+ *
+ *   make -C src test-trspk-bake
+ */
+#include "core/trspk_bake.h"
+#include "core/trspk_world_build.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int g_failures;
+
+#define CHECK(cond, ...)                                                                           \
+    do                                                                                             \
+    {                                                                                              \
+        if( !(cond) )                                                                              \
+        {                                                                                          \
+            printf("  FAIL %s:%d: ", __FILE__, __LINE__);                                          \
+            printf(__VA_ARGS__);                                                                   \
+            printf("\n");                                                                          \
+            g_failures++;                                                                          \
+        }                                                                                          \
+    } while( 0 )
+
+#define LOG_MAX 200000
+
+struct Fake
+{
+    struct TRSPK_WorldBuild build;
+    struct TRSPK_Bake bake;
+    uint64_t now;
+    uint64_t bake_cost_us;
+    bool adds_sent;
+    int bakes;
+    int bakes_in_draw; /* bakes while a draw is being asked about */
+    bool in_draw;
+    int world_uploads;
+    int stage_uploads;
+    /* records baked since the side's last upload, summed over its uploads */
+    uint32_t world_new_sent;
+    uint32_t stage_new_sent;
+    int stage_reserves;
+    int stage_releases;
+    int prepared;
+    int whole;
+    /* the plan, for determinism: 'b' side record, 'u' side */
+    int log[LOG_MAX];
+    int log_count;
+};
+
+static void
+fake_log(
+    struct Fake* f,
+    int a,
+    int b)
+{
+    if( f->log_count + 2 <= LOG_MAX )
+    {
+        f->log[f->log_count++] = a;
+        f->log[f->log_count++] = b;
+    }
+}
+
+static uint64_t
+fake_now(void* ctx)
+{
+    return ((struct Fake*)ctx)->now;
+}
+
+static void
+fake_bake(
+    void* ctx,
+    struct TRSPK_WorldSlot* slot,
+    int record)
+{
+    struct Fake* f = (struct Fake*)ctx;
+    struct TRSPK_Batch32Reservation reservation;
+    trspk_world_record_take(slot, record, &reservation);
+    f->bakes++;
+    if( f->in_draw )
+        f->bakes_in_draw++;
+    f->now += f->bake_cost_us;
+    fake_log(f, slot == &f->build.world ? 'w' : 's', record);
+}
+
+static uint64_t
+fake_upload(
+    void* ctx,
+    enum TRSPK_BakeSide side,
+    bool* out_complete)
+{
+    struct Fake* f = (struct Fake*)ctx;
+    if( side == TRSPK_BAKE_SIDE_WORLD )
+    {
+        f->world_uploads++;
+        f->world_new_sent += f->build.world.baked_seq - f->build.world.uploaded_seq;
+    }
+    else
+    {
+        f->stage_uploads++;
+        f->stage_new_sent += f->build.stage.baked_seq - f->build.stage.uploaded_seq;
+    }
+    fake_log(f, 'u', (int)side);
+    *out_complete = true;
+    return 1u;
+}
+
+static void
+fake_stage_reserve(
+    void* ctx,
+    uint64_t vertices)
+{
+    struct Fake* f = (struct Fake*)ctx;
+    f->stage_reserves++;
+    trspk_batch32_reserve_vertices(f->build.stage.batch, (uint32_t)vertices);
+}
+
+static bool
+fake_stage_adds_sent(void* ctx)
+{
+    return ((struct Fake*)ctx)->adds_sent;
+}
+
+static void
+fake_stage_prepared(
+    void* ctx,
+    int batch_id)
+{
+    (void)batch_id;
+    ((struct Fake*)ctx)->prepared++;
+}
+
+static void
+fake_stage_release(void* ctx)
+{
+    struct Fake* f = (struct Fake*)ctx;
+    f->stage_releases++;
+    trspk_world_build_stage_release(&f->build);
+}
+
+static void
+fake_world_whole(void* ctx)
+{
+    ((struct Fake*)ctx)->whole++;
+}
+
+static struct TRSPK_BakeCaps
+caps_default(void)
+{
+    struct TRSPK_BakeCaps caps;
+    memset(&caps, 0, sizeof(caps));
+    caps.stage_prebake = true;
+    caps.drawn_upload_whole = true;
+    caps.vertex_bytes = 52u;
+    return caps;
+}
+
+static void
+fake_init(
+    struct Fake* f,
+    struct TRSPK_BakeCaps caps)
+{
+    struct TRSPK_BakeBackend backend;
+    memset(f, 0, sizeof(*f));
+    f->now = 1000000u;
+    f->bake_cost_us = 10u;
+    trspk_world_build_init(&f->build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL);
+    memset(&backend, 0, sizeof(backend));
+    backend.ctx = f;
+    backend.now_us = fake_now;
+    backend.bake = fake_bake;
+    backend.upload = fake_upload;
+    backend.stage_reserve = fake_stage_reserve;
+    backend.stage_adds_sent = fake_stage_adds_sent;
+    backend.stage_prepared = fake_stage_prepared;
+    backend.stage_release = fake_stage_release;
+    backend.world_whole = fake_world_whole;
+    trspk_bake_init(&f->bake, &f->build, &backend, caps);
+}
+
+static void
+fake_free(struct Fake* f)
+{
+    trspk_bake_free(&f->bake);
+    trspk_world_build_free(&f->build);
+}
+
+static void
+add_records(
+    struct TRSPK_WorldSlot* slot,
+    int first_element,
+    int count)
+{
+    struct ToriDraw_ModelHandle model;
+    struct ToriDraw_Position position;
+    memset(&model, 0, sizeof(model));
+    memset(&position, 0, sizeof(position));
+    for( int i = 0; i < count; i++ )
+        trspk_world_record_add(slot, first_element + i, 0, 0, 3u * (uint32_t)(10 + i % 50), model, &position);
+}
+
+/* An in-place build: BEGIN, `count` adds, END. */
+static void
+in_place(
+    struct Fake* f,
+    int batch_id,
+    int count)
+{
+    trspk_world_slot_drop(&f->build.world);
+    trspk_world_slot_begin(&f->build.world, batch_id);
+    trspk_bake_event(&f->bake, TRSPK_BAKE_EV_BEGIN);
+    add_records(&f->build.world, 0, count);
+    CHECK(trspk_world_build_end(&f->build, batch_id), "END");
+    trspk_bake_event(&f->bake, TRSPK_BAKE_EV_END);
+}
+
+static void
+stage_begin(
+    struct Fake* f,
+    int batch_id,
+    int count)
+{
+    (void)trspk_world_build_stage_ensure(&f->build);
+    trspk_world_slot_drop(&f->build.stage);
+    trspk_world_build_stage_begin(&f->build, batch_id);
+    trspk_bake_event(&f->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
+    add_records(&f->build.stage, 0, count);
+}
+
+static void
+swap(
+    struct Fake* f,
+    int batch_id)
+{
+    trspk_world_slot_drop(&f->build.world);
+    trspk_world_build_swap(&f->build, batch_id);
+    trspk_bake_event(&f->bake, TRSPK_BAKE_EV_SWAP);
+}
+
+/* One frame: its draws ask for `drawn` elements, then the after-frame step.
+ * `frame_work_us`: what the frame cost before the step. */
+static int
+frame(
+    struct Fake* f,
+    int drawn,
+    uint64_t frame_work_us)
+{
+    int held = 0;
+    uint64_t const start = f->now;
+    f->in_draw = true;
+    f->build.frame_elapsed_us = 0u;
+    for( int e = 0; e < drawn; e++ )
+        held += trspk_bake_hold(&f->bake, e, 0, 0) ? 1 : 0;
+    (void)trspk_bake_upload_world(&f->bake);
+    f->in_draw = false;
+    f->now += frame_work_us;
+    trspk_bake_frame(&f->bake, start);
+    f->now += 1000u; /* to the next frame */
+    return held;
+}
+
+static void
+test_budget_never_collapses(void)
+{
+    struct Fake f;
+    printf("TEST: the budget never collapses on a heavy frame\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 100000);
+    f.build.frame_elapsed_us = 50000u; /* a 50 ms frame */
+    CHECK(trspk_world_build_slice_us(&f.build, 20000u) == f.build.prep_inplace_us,
+        "in place: %llu", (unsigned long long)trspk_world_build_slice_us(&f.build, 20000u));
+    for( int i = 0; i < 1000 && f.build.world.unbaked; i++ )
+        (void)frame(&f, 0, 50000u);
+    CHECK(f.build.world.unbaked == 0u, "in place finished (%u left)", f.build.world.unbaked);
+    /* A stage beside a whole drawn build, on heavy frames: the floor. */
+    stage_begin(&f, 2, 1000);
+    f.build.frame_elapsed_us = 50000u;
+    CHECK(trspk_world_build_slice_us(&f.build, 20000u) == f.build.prep_floor_us,
+        "stage on a heavy frame: %llu", (unsigned long long)trspk_world_build_slice_us(&f.build, 20000u));
+    CHECK(f.build.prep_floor_us >= 2000u, "floor %llu", (unsigned long long)f.build.prep_floor_us);
+    fake_free(&f);
+}
+
+static void
+test_nothing_baked_in_a_draw(void)
+{
+    struct Fake f;
+    int held;
+    printf("TEST: nothing is baked inside a draw; held poses are baked first after it\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 5000);
+    held = frame(&f, 300, 0u);
+    CHECK(held == 300, "held %d of 300 unbaked draws", held);
+    CHECK(f.bakes_in_draw == 0, "%d bakes inside the draw", f.bakes_in_draw);
+    /* The first bakes after the frame were the 300 asked for. */
+    for( int i = 0; i < 300; i++ )
+        CHECK(f.log[2 * i] == 'w' && f.log[2 * i + 1] == i, "bake %d was record %d", i, f.log[2 * i + 1]);
+    /* Next frame they are baked and up: drawn. */
+    held = frame(&f, 300, 0u);
+    CHECK(held == 0, "held %d after their bake and upload", held);
+    fake_free(&f);
+}
+
+static void
+test_stage_after_adds(void)
+{
+    struct Fake f;
+    printf("TEST: a staged build bakes only once all its adds arrived (and a frame after)\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 100);
+    for( int i = 0; i < 20; i++ )
+        (void)frame(&f, 0, 0u);
+    stage_begin(&f, 2, 2000);
+    f.adds_sent = false;
+    for( int i = 0; i < 5; i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(f.build.stage.unbaked == 2000u && f.stage_reserves == 0, "baked %u before the adds were all sent",
+        2000u - f.build.stage.unbaked);
+    f.adds_sent = true;
+    (void)frame(&f, 0, 0u);
+    CHECK(f.build.stage.unbaked == 2000u, "baked on the frame the adds were said sent");
+    (void)frame(&f, 0, 0u);
+    CHECK(f.stage_reserves == 1 && f.build.stage.unbaked < 2000u, "reserve %d, unbaked %u", f.stage_reserves,
+        f.build.stage.unbaked);
+    for( int i = 0; i < 100 && f.prepared == 0; i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(f.prepared > 0, "never prepared");
+    CHECK(f.stage_reserves == 1, "reserved %d times", f.stage_reserves);
+    fake_free(&f);
+}
+
+static void
+test_uploads_coalesced(void)
+{
+    struct Fake f;
+    int frames = 0;
+    int world_before;
+    printf("TEST: the drawn build's uploads are coalesced; the stage's go to the stage\n");
+    fake_init(&f, caps_default());
+    f.bake_cost_us = 20u;
+    in_place(&f, 1, 30000);
+    while( f.build.world.unbaked && frames < 2000 )
+    {
+        (void)frame(&f, 50, 0u);
+        frames++;
+    }
+    printf("   coalescing: %d frames to bake, %d world uploads\n", frames, f.world_uploads);
+    CHECK(f.world_uploads * 4 < frames, "%d uploads in %d frames", f.world_uploads, frames);
+    fake_free(&f);
+
+    fake_init(&f, caps_default());
+    f.bake.caps.drawn_upload_whole = false;
+    f.bake_cost_us = 20u;
+    in_place(&f, 1, 30000);
+    frames = 0;
+    while( f.build.world.unbaked && frames < 2000 )
+    {
+        (void)frame(&f, 50, 0u);
+        frames++;
+    }
+    printf("   per frame: %d frames to bake, %d world uploads\n", frames, f.world_uploads);
+    CHECK(f.world_uploads >= frames, "%d uploads in %d frames without coalescing", f.world_uploads, frames);
+
+    /* A stage's bake: nothing goes into the drawn buffer while it is whole. */
+    for( int i = 0; i < 3; i++ )
+        (void)frame(&f, 0, 0u);
+    world_before = (int)f.world_new_sent;
+    f.adds_sent = true;
+    stage_begin(&f, 2, 5000);
+    for( int i = 0; i < 200 && f.prepared == 0; i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(f.stage_uploads > 0, "stage never uploaded");
+    CHECK(f.prepared > 0, "stage never prepared");
+    /* The drawn build is whole: the stage's bakes went to the stage's buffer
+     * and nothing new went into the drawn one. */
+    CHECK((int)f.world_new_sent == world_before, "%d new records sent into the drawn buffer during the stage's bake",
+        (int)f.world_new_sent - world_before);
+    CHECK(f.stage_new_sent == 5000u, "the stage sent %u of 5000", f.stage_new_sent);
+    fake_free(&f);
+}
+
+static void
+test_no_staging_completes(void)
+{
+    struct Fake f;
+    printf("TEST: a renderer without staging still completes\n");
+    struct TRSPK_BakeCaps caps = caps_default();
+    caps.stage_prebake = false;
+    fake_init(&f, caps);
+    in_place(&f, 1, 100);
+    for( int i = 0; i < 10; i++ )
+        (void)frame(&f, 0, 0u);
+    f.adds_sent = true;
+    stage_begin(&f, 2, 3000);
+    for( int i = 0; i < 10; i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(f.build.stage.unbaked == 3000u && f.stage_reserves == 0, "a stage was prebaked without the capability");
+    swap(&f, 2);
+    for( int i = 0; i < 500 && f.build.world.unbaked; i++ )
+        (void)frame(&f, 100, 0u);
+    CHECK(f.build.world.unbaked == 0u, "%u left after the swap", f.build.world.unbaked);
+    CHECK(f.whole == 2, "whole said %d times (one per build)", f.whole);
+    CHECK(frame(&f, 3000, 0u) == 0, "held a draw of a whole build");
+    fake_free(&f);
+}
+
+static void
+run_plan(
+    struct Fake* f)
+{
+    fake_init(f, caps_default());
+    in_place(f, 1, 4000);
+    for( int i = 0; i < 30; i++ )
+        (void)frame(f, 200 + i, (uint64_t)(i % 7) * 900u);
+    f->adds_sent = true;
+    stage_begin(f, 2, 4000);
+    for( int i = 0; i < 30; i++ )
+        (void)frame(f, 100, (uint64_t)(i % 5) * 1100u);
+    swap(f, 2);
+    for( int i = 0; i < 60; i++ )
+        (void)frame(f, 300, 0u);
+}
+
+static void
+test_determinism(void)
+{
+    static struct Fake a;
+    static struct Fake b;
+    printf("TEST: the plan is deterministic\n");
+    run_plan(&a);
+    run_plan(&b);
+    CHECK(a.log_count == b.log_count && memcmp(a.log, b.log, (size_t)a.log_count * sizeof(int)) == 0,
+        "two runs differ (%d vs %d entries)", a.log_count, b.log_count);
+    CHECK(a.log_count > 100, "plan too short (%d)", a.log_count);
+    fake_free(&a);
+    fake_free(&b);
+}
+
+static void
+test_in_place_no_second_build(void)
+{
+    struct Fake f;
+    printf("TEST: the in-place path makes no second build\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 3000);
+    for( int i = 0; i < 100 && f.build.world.unbaked; i++ )
+        (void)frame(&f, 100, 0u);
+    in_place(&f, 2, 3000);
+    for( int i = 0; i < 100 && f.build.world.unbaked; i++ )
+        (void)frame(&f, 100, 0u);
+    CHECK(f.build.stage.batch == NULL && f.build.stage.pages == NULL, "a stage's storage exists");
+    CHECK(f.stage_reserves == 0 && f.stage_uploads == 0, "stage reserved %d, uploaded %d", f.stage_reserves,
+        f.stage_uploads);
+    fake_free(&f);
+}
+
+static void
+test_cancel_releases(void)
+{
+    struct Fake f;
+    printf("TEST: a cancelled stage releases everything at once\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 100);
+    for( int i = 0; i < 10; i++ )
+        (void)frame(&f, 0, 0u);
+    f.adds_sent = true;
+    stage_begin(&f, 2, 3000);
+    for( int i = 0; i < 4; i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(f.build.stage.unbaked < 3000u, "the stage was not being baked");
+    trspk_world_slot_drop(&f.build.stage);
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_STAGE_CANCEL);
+    CHECK(f.stage_releases == 1, "released %d times", f.stage_releases);
+    CHECK(!f.build.stage_release_pending, "release still pending");
+    CHECK(trspk_batch32_vbo(f.build.stage.batch)->page_count == 0u, "the stage still holds %u pages",
+        trspk_batch32_vbo(f.build.stage.batch)->page_count);
+    fake_free(&f);
+}
+
+static void
+test_swap_releases_old(void)
+{
+    struct Fake f;
+    printf("TEST: a swap releases the retired build on the next frame\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 2000);
+    for( int i = 0; i < 100 && f.build.world.unbaked; i++ )
+        (void)frame(&f, 0, 0u);
+    f.adds_sent = true;
+    stage_begin(&f, 2, 2000);
+    for( int i = 0; i < 100 && f.prepared == 0; i++ )
+        (void)frame(&f, 0, 0u);
+    swap(&f, 2);
+    CHECK(f.build.stage_release_pending && f.stage_releases == 0, "released before the frame step");
+    (void)frame(&f, 0, 0u);
+    CHECK(f.stage_releases == 1 && !f.build.stage_release_pending, "not released one frame after the swap");
+    fake_free(&f);
+}
+
+static void
+test_stage_over_limit_refused(void)
+{
+    struct Fake f;
+    struct TRSPK_BakeCaps caps = caps_default();
+    printf("TEST: a stage that would pass the byte limit is refused before it allocates\n");
+    caps.stage_byte_limit = 1u << 20; /* 1 MB: two ~200 KB builds do not fit with headroom */
+    fake_init(&f, caps);
+    in_place(&f, 1, 3000);
+    for( int i = 0; i < 100 && f.build.world.unbaked; i++ )
+        (void)frame(&f, 0, 0u);
+    f.adds_sent = true;
+    stage_begin(&f, 2, 3000);
+    for( int i = 0; i < 20; i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(f.bake.stage_refused, "not refused");
+    CHECK(f.stage_reserves == 0 && f.build.stage.unbaked == 3000u && f.prepared == 0,
+        "reserved %d, baked %u, prepared %d", f.stage_reserves, 3000u - f.build.stage.unbaked, f.prepared);
+    swap(&f, 2);
+    for( int i = 0; i < 200 && f.build.world.unbaked; i++ )
+        (void)frame(&f, 100, 0u);
+    CHECK(f.build.world.unbaked == 0u, "the refused stage did not finish in place");
+    fake_free(&f);
+}
+
+int
+main(void)
+{
+    test_budget_never_collapses();
+    test_nothing_baked_in_a_draw();
+    test_stage_after_adds();
+    test_uploads_coalesced();
+    test_no_staging_completes();
+    test_determinism();
+    test_in_place_no_second_build();
+    test_cancel_releases();
+    test_swap_releases_old();
+    test_stage_over_limit_refused();
+    if( g_failures )
+    {
+        printf("trspk_bake_test: %d FAILED\n", g_failures);
+        return 1;
+    }
+    printf("trspk_bake_test: all passed\n");
+    return 0;
+}

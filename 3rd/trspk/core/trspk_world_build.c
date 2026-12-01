@@ -52,6 +52,7 @@ trspk_world_build_init_common(
     build->prep_slice_us =
         prep_slice_us && prep_slice_us[0] ? strtoull(prep_slice_us, NULL, 0) : 4000u;
     build->prep_floor_us = 2000u;
+    build->prep_inplace_us = 10000u;
 }
 
 void
@@ -148,6 +149,8 @@ trspk_world_records_reset(struct TRSPK_WorldSlot* w)
     w->prefill_cursor = 0u;
     w->unbaked = 0u;
     w->record_vertices = 0u;
+    w->baked_seq = 0u;
+    w->uploaded_seq = 0u;
 }
 
 void
@@ -251,6 +254,7 @@ trspk_world_record_mark_taken(
     assert(!record->baked);
     assert(!trspk_element_mask_test(&w->detached, record->element_id));
     record->baked = true;
+    record->bake_seq = ++w->baked_seq;
     assert(w->unbaked > 0u);
     w->unbaked--;
     return record;
@@ -556,11 +560,10 @@ trspk_world_build_slice_us(
     if( slice_us < build->prep_floor_us )
         slice_us = build->prep_floor_us;
     /* The drawn build has records left: what it lacks is missing from the
-     * screen (a lane that holds such draws back) or baked inside the draw
-     * (one that does not), so it gets the whole slice however long the
-     * frame already is. */
+     * screen and nothing else can be drawn in its place, so it gets
+     * prep_inplace_us however long the frame already is. */
     if( build->world.drawable && build->world.unbaked > 0u )
-        slice_us = build->prep_slice_us;
+        return build->prep_inplace_us;
     if( slice_us > build->prep_slice_us )
         slice_us = build->prep_slice_us;
     return slice_us;
