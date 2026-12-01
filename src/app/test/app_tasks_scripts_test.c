@@ -136,6 +136,8 @@ fixture_init(struct Fixture* fx)
     Assets_SetLoader(app->assets, ASSET_KIND_MODEL, &loader);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
     app->packet_runner.queue = ToriRS_TaskQueue_New();
+    /* As App_Init: the main queue's awaited children go on the parallel queue. */
+    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
     /* As App_Init: a loader's siblings, and a script's wait task, go on the
      * parallel queue. */
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
@@ -162,6 +164,20 @@ fixture_init(struct Fixture* fx)
     /* Where every client script is posted, as App_Init points it. */
     app->host.main_queue = &app->packet_runner;
     g_started = 0;
+}
+
+/* A script run by hand, as the main queue's head would run it: a task learns
+ * its queue when it is added (ToriRS_Task::queue), so one run outside any
+ * queue is given the main queue's, which is how Task_Spawn finds where its
+ * wait task goes (the main queue's children queue: the parallel queue). */
+static void
+run_as_main_queue_task(
+    struct ToriRS_Task* task,
+    struct ToriRS_TaskQueue* main_queue)
+{
+    assert(task);
+    assert(main_queue);
+    task->queue = main_queue;
 }
 
 /* One pass of the parallel queue by hand: every task that is not parked. */
@@ -695,6 +711,7 @@ test_a_script_gone_mid_read_is_forgotten(void)
         CS2VM2_ScriptPrepare(&script); /* what a loader does */
         task = CreateTask_CS2RunScript(&fx.app->host, &script, -1, -1, NULL, 0);
         fx.io->task = task;
+        run_as_main_queue_task(task, fx.app->packet_runner.queue);
         CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its callee");
         /* Its wait task is queued beside it; that task asks the table. */
         CHECK(fx.app->frame_runner.queue->head && !fx.app->frame_runner.queue->head->next,
@@ -749,6 +766,7 @@ test_a_script_gone_mid_read_is_forgotten(void)
         CS2VM2_ScriptPrepare(&script); /* what a loader does */
         task = CreateTask_CS2RunScript(&fx.app->host, &script, child_id, dot_id, NULL, 0);
         fx.io->task = task;
+        run_as_main_queue_task(task, fx.app->packet_runner.queue);
         CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its callee");
         fixture_step_frame_queue(&fx);
         CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) == 1,

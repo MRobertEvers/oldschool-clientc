@@ -151,6 +151,20 @@ fixture_config_start(
         task, CreateTask_ClientScriptLoad(fx->host.provider, key.id), fx->asset_queue);
 }
 
+/* A script run by hand, as the main queue's head would run it: a task learns
+ * its queue when it is added (ToriRS_Task::queue), so one run outside any
+ * queue is given the main queue's, which is how Task_Spawn finds where its
+ * wait task goes (the main queue's children queue: the parallel queue). */
+static void
+run_as_main_queue_task(
+    struct ToriRS_Task* task,
+    struct ToriRS_TaskQueue* main_queue)
+{
+    assert(task);
+    assert(main_queue);
+    task->queue = main_queue;
+}
+
 /* One pass of the parallel queue by hand: every task that is not parked. */
 static void
 fixture_step_assets(
@@ -194,6 +208,8 @@ fixture_init(struct Fixture* fx)
                                   .resident = fixture_config_resident, .data = fx };
     fx->asset_queue = ToriRS_TaskQueue_New();
     CacheProvider_SetAssetQueue(provider, fx->asset_queue);
+    /* As App_Init: the main queue's awaited children go on the parallel queue. */
+    ToriRS_TaskQueue_SetChildren(fx->runner.queue, fx->asset_queue);
     fx->assets = Assets_New();
     Assets_SetLoader(fx->assets, ASSET_KIND_CONFIG, &loader);
     fx->host.assets = fx->assets;
@@ -1269,6 +1285,7 @@ test_callback_context_across_asset_yield(void)
             fx.tree->components[active_node].component_id, fx.tree->components[dot_node].component_id, NULL, 0);
         struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
         io->task = callback;
+        run_as_main_queue_task(callback, fx.runner.queue);
         CHECK(task_run(callback, io) == PT_YIELDED, "native callback yields for missing callee");
         CHECK(io->active_count == 0, "the callback reads nothing itself");
         /* Its wait task asks the table, whose loader queues the cache's load. */
@@ -1377,6 +1394,7 @@ test_registry_compaction_during_callback(void)
         struct ToriRS_Task* dispatch = test_transmit_task(&fx.host, channel);
         struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
         io->task = dispatch;
+        run_as_main_queue_task(dispatch, fx.runner.queue);
         CHECK(task_run(dispatch, io) == PT_YIELDED, "dispatch pauses in native callback channel=%d", channel);
         fixture_step_assets(&fx, io);
         fixture_step_assets(&fx, io);
