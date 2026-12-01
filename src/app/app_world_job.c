@@ -440,11 +440,33 @@ app_world_stage_headroom(void)
     return (int)headroom;
 }
 
+/*
+ * The element slots two scenes may take together. The scene holds
+ * TORIDRAW_SCENE_MAX_ELEMENTS (131,072), room for two dense regions (~25,500
+ * each); under TORIRS_LOW_MEMORY a staging build keeps the old bound of
+ * 65,536, so a dense region there is still built in place rather than held
+ * twice -- the second scene's models are what a 2 GB tablet cannot spare.
+ */
+#define APP_WORLD_STAGE_LOW_MEMORY_ELEMENTS 65536
+
+static int
+app_world_stage_element_limit(void)
+{
+    static int limit = -1;
+    if( limit < 0 )
+    {
+        char const* low_memory = torirs_env_low_memory();
+        limit = low_memory && low_memory[0] == '1' ? APP_WORLD_STAGE_LOW_MEMORY_ELEMENTS
+                                                   : TORIDRAW_SCENE_MAX_ELEMENTS;
+    }
+    return limit;
+}
+
 static int
 app_world_stage_crowded(struct App* app)
 {
     assert(app);
-    return TORIDRAW_SCENE_MAX_ELEMENTS - ToriDraw_SceneElementLiveCount(app->scene) <
+    return app_world_stage_element_limit() - ToriDraw_SceneElementLiveCount(app->scene) <
            app_world_stage_headroom();
 }
 
@@ -742,11 +764,11 @@ app_world_job_stage_begin(struct App* app)
         ToriDraw_SceneElementLiveCount(app->scene),
         estimate,
         ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
-                TORIDRAW_SCENE_MAX_ELEMENTS
+                app_world_stage_element_limit()
             ? 1
             : 0);
     if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
-        TORIDRAW_SCENE_MAX_ELEMENTS )
+        app_world_stage_element_limit() )
     {
         TORIRS_LOG(
             "world_job: zone %d,%d built in place: %d elements live, ~%d more for a staging scene, "
@@ -756,7 +778,7 @@ app_world_job_stage_begin(struct App* app)
             ToriDraw_SceneElementLiveCount(app->scene),
             estimate,
             app_world_stage_headroom(),
-            TORIDRAW_SCENE_MAX_ELEMENTS);
+            app_world_stage_element_limit());
         WorldRebuildJob_MarkCrowded(job);
         return;
     }
