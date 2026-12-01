@@ -45,6 +45,7 @@ python3 $T get net:820                   # by rsprox.net submission number (what
 python3 $T get 820 3389 --all-players    # every raider's movement/seqs (party rules)
 python3 $T get net:820 --raw             # untranslated instance tiles (player<->npc distances)
 python3 $T get 4286 --bas                # player BAS + worn equipment (stances, weapons)
+python3 $T get 4286 --wire               # every filter on: rebuild_region + build_area, packet groups, world entities
 # --bas prints worn OBJS only, never the identkits: a body-kit swap (the Keldagrim and Tourist Trap
 # mine cart is feet idk 82, 4494 [2820]) shows only in ~/.rsprox-index-cache/home-wire (every filter on;
 # memory wire-diff-ours-vs-jagex). Check it whenever a stance looks like it is missing a prop.
@@ -76,6 +77,7 @@ Generic tools (all take transcript paths):
 | `tools/rsprox/rsprox_attack_tells.py` | what each npc type's attack sends (tick-attributed) |
 | `tools/cox/rsprox_sound_pairs.py <txt>` | which event each area sound belongs to |
 | `tools/rsprox/rsprox_cutscene.py <txt> <from> <to> --origin X,Z --name P` | a cutscene window as draft RuneScript: cast, walks, seqs, camera, fades, sounds, locs, pages with moods (rsprox-content §12b) |
+| `tools/rsprox/rsprox_builds.py <index> [--from T --to E] [--square 47_54]` | every instance copy the session builds (`rebuild_region` build_area, hidden from the default transcript): zones per source -> copy level, the `~map_instance_copy_area` line, and what a whole-square copy would add (rsprox-content §12b) |
 | `tools/rsprox/rsprox_timeline.py <txt> <t0> <t1>`, `rsprox_pages.py`, `rsprox_annotate.py` | quest/dialogue: ops, pages, choices, varbits; names rev-227 ids |
 | `tools/rsprox_frame_check.py <translated> <raw>` | which room cells a translated transcript measures right |
 | `tools/cox/rsprox_room.py` | one CoX room in template tiles (fixes quarter-turn mirroring) |

@@ -127,7 +127,13 @@ def write_bas_filter(rsprox):
         handle.write(BAS_FILTER)
 
 
-def variant_home(all_players, raw, bas):
+def variant_home(all_players, raw, bas, wire=False):
+    if wire:
+        # every filter on (rebuilds, packet groups, world entities): the home is made by hand,
+        # memory wire-diff-ours-vs-jagex; its filters-1.txt has everything but mouse moves
+        home = os.path.join(CACHE, "home-wire")
+        assert os.path.isdir(os.path.join(home, ".rsprox", "settings")), "no " + home + " (see memory wire-diff-ours-vs-jagex)"
+        return home
     parts = [p for p, on in (("all", all_players), ("raw", raw), ("bas", bas)) if on]
     home = os.path.join(CACHE, "home-" + ("-".join(parts) or "default"))
     rsprox = os.path.join(home, ".rsprox")
@@ -169,14 +175,14 @@ def fetch_bin(session):
     return path
 
 
-def get(name, all_players, raw, bas, force):
+def get(name, all_players, raw, bas, force, wire=False):
     index_id = resolve(name)
     session = call("/api/sessions/%d" % index_id)
     if session["status"] != "indexed":
         # a failed or queued session is invisible to search, but its recording transcribes
         print("note: session %d is %s, so search cannot find it%s" % (
             index_id, session["status"], ": " + session["error"][:200] if session["error"] else ""), file=sys.stderr)
-    home = variant_home(all_players, raw, bas)
+    home = variant_home(all_players, raw, bas, wire)
     archive = os.path.join(home, ".rsprox", "binary", "archive")
     transcript = os.path.join(archive, "idx%d.txt" % index_id)
     with open(os.path.join(archive, "idx%d.lock" % index_id), "w") as lock:
@@ -222,6 +228,8 @@ def main():
     fetch.add_argument("--raw", action="store_true")
     fetch.add_argument("--bas", action="store_true")
     fetch.add_argument("--force", action="store_true", help="transcribe again")
+    fetch.add_argument("--wire", action="store_true",
+                       help="every filter on: rebuild_region and its build_area, packet groups, world entities")
     args = parser.parse_args()
 
     if args.command == "stats":
@@ -242,7 +250,7 @@ def main():
                                       count["count"]))
     else:
         for name in args.sessions:
-            print(get(name, args.all_players, args.raw, args.bas, args.force))
+            print(get(name, args.all_players, args.raw, args.bas, args.force, args.wire))
 
 
 if __name__ == "__main__":

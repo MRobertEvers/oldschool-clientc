@@ -1,6 +1,6 @@
 ---
 name: rsprox-content
-description: Implement or correct OSRS content (RuneScript in OSRS-Content) from RSProx recordings — loc/npc/obj ops and ap triggers, ladders/stairs/maplinks, doors and loc adds/changes, projectiles, area sounds and synths, spotanims and anims, interface packets (open/close/hide/move/text/highlights/hint arrows), npc info (movement, facing, transforms, ops), dialogues, cutscenes and cameras (instance copies, the lock/unlock frame, cam_moveto/cam_lookat/cam_shake/cam_reset, fades, the cast's walks and seqs; tools/rsprox/rsprox_cutscene.py drafts them), loc/obj/inventory interaction shapes (pickups, searches, use-on, locked and walk-through doors, ground items, notes), area-triggered scenes, player facing/movement/teleports/exactmove, damage (splats on the player, accuracy, max hits, prayer); and the step-by-step procedure for porting a whole QUEST or any session recorded end to end (every action and teleport in the recording given a verdict incl. teleport tablets and other generic interactions, stages and varp transmit, the start confirm and completion, every page, every op, the zone ambience, the quest journal, rewards). Trigger on "port/rebuild/correct <quest> from RSProx", "implement X from RSProx", "make this match the recording", "port this content from RSProx", or any content work where a recording shows the behaviour.
+description: Implement or correct OSRS content (RuneScript in OSRS-Content) from RSProx recordings — loc/npc/obj ops and ap triggers, ladders/stairs/maplinks, doors and loc adds/changes, projectiles, area sounds and synths, spotanims and anims, interface packets (open/close/hide/move/text/highlights/hint arrows), npc info (movement, facing, transforms, ops), dialogues, cutscenes and cameras (instance copies built from the recorded build area's zones and levels, the lock/unlock frame, cam_moveto/cam_lookat/cam_shake/cam_reset, fades, the cast's walks and seqs; tools/rsprox/rsprox_cutscene.py drafts them), loc/obj/inventory interaction shapes (pickups, searches, use-on, locked and walk-through doors, ground items, notes), area-triggered scenes, player facing/movement/teleports/exactmove, damage (splats on the player, accuracy, max hits, prayer); and the step-by-step procedure for porting a whole QUEST or any session recorded end to end (every action and teleport in the recording given a verdict incl. teleport tablets and other generic interactions, stages and varp transmit, the start confirm and completion, every page, every op, the zone ambience, the quest journal, rewards). Trigger on "port/rebuild/correct <quest> from RSProx", "implement X from RSProx", "make this match the recording", "port this content from RSProx", or any content work where a recording shows the behaviour.
 ---
 
 # Implementing content from RSProx recordings
@@ -90,8 +90,9 @@ when the quest gate is green.
    listed its scenes has not looked. Over EVERY session of the recording:
    `grep -n "cutscene_status (542)\|cam_moveto\|cam_lookat\|cam_shake\|cam_reset\|fade_overlay (948\|minimap_toggle\|midi_jingle\|hidenpcops\|mainmodal" <txt>`,
    then one row per scene in the doc: session, T..E, what starts it, whether it is a copy
-   (the `--raw` teleport), the cast (types, tiles, spawn angles), every camera line, the
-   pages, the tick the stage is written, verdict.
+   (the `--raw` teleport) and, if it is, its build (`rsprox_builds.py <index> --from T --to E`:
+   source zones, source and copy levels), the cast (types, tiles, spawn angles), every camera
+   line, the pages, the tick the stage is written, verdict.
    - **A scene need not set `cutscene_status`.** These are scenes too, and each is ported:
      a card or title interface opened in the main modal with a jingle (Monkey Madness I's
      chapter and "Meanwhile..." cards are interface `mm_message` 225, not message boxes); a
@@ -109,7 +110,8 @@ when the quest gate is green.
      gate with all five, from a LostCity port in which 862 of the recording's 1,092 distinct
      strings were already verbatim.
    - Done when each scene has a `t.cutscene.await` row in the test (op and height in a copy),
-     a row in `docs/quests/CUTSCENES.tsv`, its table in the doc, AND its cast-movement diff
+     a row in `docs/quests/CUTSCENES.tsv`, its table in the doc, a copy built from the
+     recorded zones and levels (§12b "Build the copy Jagex builds"), AND its cast-movement diff
      (§12b "The cast moves"): every recorded npc walk, facing and spawn angle, and the
      player's own walks, matched tick for tick on our tick log.
 3. **The zone's ambience is content.** Count what happens near the player that the player did
@@ -905,8 +907,32 @@ mist_cutscenes.rs2`); A Night at the Theatre's memories (`natt_memory.rs2`) are 
 outside the map (x/z > 6400, e.g. 1615,4828 -> 11855,8155), the static npcs `[del]`eted, the cast
 `[add]`ed with high indices. The default transcript translates that back to the template, so it
 looks like a one-tile move. Jagex makes a NEW copy for every scene (and for every re-entry of a
-room); ours: `~map_instance_from_square` into `%varp6600_map_instance_handle`, tiles as offsets
-from the square's SW tile (`~mist_at(dx, dz)`), the old copy freed after the move.
+room); ours goes into `%varp6600_map_instance_handle`, tiles as offsets from the square's SW tile
+(`~mist_at(dx, dz)`), the old copy freed after the move.
+
+**Build the copy Jagex builds: the same zones, the same LEVELS.** REQUIRED for every scene and
+every instanced room. Read it with `tools/rsprox/rsprox_builds.py <index> --from T --to E`
+(the `rebuild_region` `build_area`, which the default transcript hides; the tool reads
+`rsprox_index.py get <id> --wire`). Per build it prints each (source level -> copy level)
+group of zones and the `~map_instance_copy_area` line that builds it with every zone at its
+place in the square, so your `~X_at(dx, dz)` offsets do not change. Write the copy from those
+lines: `map_instance_alloc(^map_instance_square_zones, ^map_instance_square_zones)`, one
+`~map_instance_copy_area` (or `map_instance_setchunk` per zone, for a level move or a turn)
+per row, `map_instance_build`. **`~map_instance_from_square` and `~cutscene_copy_enter` copy all
+four levels of the whole square**; use them only when the build really is `L0..L3` of the whole
+square. Its "levels over the copy" line counts the locs and floor tiles on the levels Jagex left
+out, inside the zones it copied: anything there is a floor, roof or furniture your whole-square
+copy draws and Jagex's does not. The client does not hide it: a scripted camera more than 800
+above the ground draws all four levels (deob `Statics.method7854`), so "the roofs are removed in
+the real game" is a build-area difference (or the varbit below); the client has no cutscene
+roof rule to fix. Black Knights' Fortress
+(index 4368 [723], nine zones, level 0 only) showed the fortress's upper floor and roof over the
+witch's room until 2026-12-01. Jagex also copies a level onto a different one (Soulsbane [938]:
+50_53 level 0 into copy level 2; the Myreque inn: level 1 into level 0); copy those as recorded.
+The test's `t.cutscene.await` row passes either way, so check the build by reading the copy,
+not by a green test. Hidden roofs can also come from the server:
+`option_hide_rooftops_override` (varbit 17775) = 2 hides them (cache script 3647); copy that
+varbit when the recording sends it, never add it when it does not.
 
 **The frame** (identical in all 7 + 1 recorded; copy it whole, per scene only the tiles change):
 
