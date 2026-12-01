@@ -34,6 +34,7 @@
 #include "platform/platform_audio_null.h"
 #include "platform/platform_x_io.h"
 #include "varp/varp_manager.h"
+#include "taskworker/taskworker.h"
 #include "task_runner.h"
 #include "engine/asset_load_task.h"
 #include "engine/asset_requests.h"
@@ -736,6 +737,9 @@ struct harness
     struct Dat2BuildCache* dat2_bc;
     struct RSCache_Dat1Disk* dat1_disk;
     struct RSCache_Dat2Disk* dat2_disk;
+    /* Where the sound loaders open their render conversations
+     * (taskworker/taskworker.h): inline, the store this cache. */
+    struct TaskWorker_Service* workers;
 };
 
 static void
@@ -756,6 +760,8 @@ harness_free(struct harness* harness)
     g_assets = NULL;
     if( harness->io )
         ToriRS_IOBatch_Free(harness->io);
+    /* After the queues: their loaders closed their conversations. */
+    TaskWorker_ServiceFree(harness->workers);
     PlatformX_IO_Free(harness->px);
     if( harness->dat1_bc )
         dat1_buildcache_free(harness->dat1_bc);
@@ -865,6 +871,16 @@ harness_init(
     harness->runner.queue = harness->task_queue;
     harness->runner.io = harness->io;
     harness->runner.px = harness->px;
+    {
+        struct TaskWorker_StoreConfig store;
+
+        memset(&store, 0, sizeof(store));
+        store.epoch = dat1 ? RSCACHE_EPOCH_DAT1 : RSCACHE_EPOCH_DAT2;
+        snprintf(store.dir, sizeof(store.dir), "%s", cache_dir);
+        harness->workers = TaskWorker_ServiceNew(&store);
+        harness->io->workers = harness->workers;
+        harness->compute.io->workers = harness->workers;
+    }
     {
         struct AssetLoader loader = { harness_sound_start, harness_sound_resident, harness };
         g_assets = Assets_New();
