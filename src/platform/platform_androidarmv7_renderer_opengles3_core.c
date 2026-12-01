@@ -1584,12 +1584,14 @@ es3_ensure_build_vbo(
 
 /* Send what changed of a build: all of it after a new buffer or a context
  * that came back, otherwise the span the bakes (and a texture's scroll
- * bytes) dirtied since the last upload. */
+ * bytes) dirtied since the last upload. *out_bytes: what went up. False: its
+ * buffer could not be made. */
 static bool
 es3_upload_build(
     struct TRSPK_Renderer_ES3* renderer,
     struct TRSPK_WorldSlot* slot,
-    struct ES3WorldGpu* gpu)
+    struct ES3WorldGpu* gpu,
+    uint64_t* out_bytes)
 {
     struct TRSPK_VBO* vbo;
     uint32_t count;
@@ -1598,6 +1600,8 @@ es3_upload_build(
     assert(renderer);
     assert(slot);
     assert(gpu);
+    assert(out_bytes);
+    *out_bytes = 0u;
     vbo = trspk_batch32_vbo(slot->batch);
     if( !renderer->gl_context || (!gpu->upload_pending && !trspk_vbo_is_dirty(vbo)) )
         return true;
@@ -1615,6 +1619,7 @@ es3_upload_build(
                 size_t const byte_count = (size_t)(end - first) * renderer->vertex_size;
                 es3_bind_array_buffer(renderer, gpu->vbo);
                 es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, first, end);
+                *out_bytes = byte_count;
                 TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
                 TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
             }
@@ -1625,10 +1630,16 @@ es3_upload_build(
     return true;
 }
 
+static void
+es3_stage_gpu_release(struct TRSPK_Renderer_ES3* renderer);
+
+/* The drawn build's upload, when the bake scheduler says it is due
+ * (core/trspk_bake.h). False: its buffer could not be made. */
 static bool
 es3_upload_world(struct TRSPK_Renderer_ES3* renderer)
 {
-    return es3_upload_build(renderer, &renderer->build.world, &renderer->world_gpu);
+    (void)trspk_bake_upload_world(&renderer->bake);
+    return !renderer->world_upload_failed;
 }
 
 /* Storage for the whole build up front: one allocation where the bake would
@@ -1660,6 +1671,7 @@ es3_world_begin(
     trspk_world_slot_drop(&renderer->build.world);
     trspk_world_slot_begin(&renderer->build.world, batch_id);
     renderer->world_gpu.upload_pending = false;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_BEGIN);
     es3_static_primary_rebuild(renderer);
     renderer->static_primary_partial = false;
 }
@@ -1714,29 +1726,6 @@ es3_world_record_bake_os1(
         false);
 }
 
-bool
-es3_world_bake_on_draw(
-    struct TRSPK_Renderer_ES3* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    ES3WorldRecordBake bake)
-{
-    struct TRSPK_WorldSlot* world;
-    int record;
-    assert(renderer);
-    assert(bake);
-    world = &renderer->build.world;
-    if( world->unbaked == 0u || !trspk_world_slot_describes(world, element_id) ||
-        trspk_batch32_find_entry(world->batch, element_id, anim_index, pose_id) )
-        return false;
-    record = trspk_world_record_unbaked(world, element_id, anim_index, pose_id);
-    if( record < 0 )
-        return false;
-    bake(renderer, world, record);
-    return true;
-}
-
 void
 es3_batch_end(
     struct TRSPK_Renderer_ES3* renderer,
@@ -1745,16 +1734,17 @@ es3_batch_end(
     assert(renderer);
     assert(command);
     /* Drawable now; the batch keeps taking reservations until every record
-     * is baked (es3_world_bake_on_draw, es3_world_prefill). */
+     * is baked (core/trspk_bake.h, after each frame). */
     if( !trspk_world_build_end(&renderer->build, command->batch_id) )
         return;
     es3_world_reserve(
         renderer, &renderer->build.world, &renderer->world_gpu, renderer->build.world.record_vertices);
     es3_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     if( renderer->rebuild_log )
         es3_report_line(
-            "es3_world: end id=%d records=%u vertices=%llu (baked on draw and in the prefill)",
+            "es3_world: end id=%d records=%u vertices=%llu (baked in the after-frame step)",
             command->batch_id,
             renderer->build.world.record_count,
             (unsigned long long)renderer->build.world.record_vertices);
@@ -1771,19 +1761,25 @@ es3_world_clear(
     /* The stage goes with a cancelled rebuild (its own id) or a whole-scene
      * reset; view 0's static pool cleared for the swap leaves it. */
     if( trspk_world_build_clear_hits_stage(&renderer->build, batch_id, scene_reset) )
+    {
         trspk_world_slot_drop(&renderer->build.stage);
+        /* Cancelled: everything it took goes now (es3_bake_stage_release). */
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_CANCEL);
+    }
     if( !trspk_world_build_clear_hits_world(&renderer->build, batch_id, clear_all) )
         return;
     trspk_world_slot_drop(&renderer->build.world);
     renderer->world_gpu.upload_pending = false;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_CLEAR);
     es3_static_primary_rebuild(renderer);
     renderer->static_primary_partial = false;
 }
 
 /*
  * STAGE_BEGIN: the next scene's build, beside the drawn one. Its GPU buffer
- * is made (or grown) when the prefill reserves the stage's size, before its
- * first bake; after a swap it is the previous build's, still resident.
+ * is made when the bake scheduler reserves the stage's size, before its
+ * first bake (es3_bake_stage_reserve); the previous build's went back one
+ * frame after the last swap (es3_bake_stage_release).
  */
 void
 es3_world_stage_begin(
@@ -1797,6 +1793,7 @@ es3_world_stage_begin(
     trspk_world_build_stage_begin(&renderer->build, batch_id);
     renderer->stage_prepared_said = false;
     renderer->stage_prefill_frames = 0u;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
         es3_report_line("es3_world: stage_begin id=%d", batch_id);
 }
@@ -1805,8 +1802,8 @@ es3_world_stage_begin(
  * SWAP: the stage becomes the drawn build, with its GPU buffer. What it had
  * not baked yet bakes as the drawn build's would -- on first draw or in the
  * prefill -- and what it baked but had not uploaded goes with this frame's
- * upload. The retired CPU storage is released by a later prefill; the
- * retired GPU buffer stays resident for the next stage.
+ * upload. The retired build's CPU storage and GPU buffer are released by the
+ * next frame's step (es3_bake_stage_release).
  */
 void
 es3_world_swap(
@@ -1823,6 +1820,7 @@ es3_world_swap(
     renderer->stage_gpu.upload_pending = false;
     es3_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->rebuild_log )
         es3_report_line(
             "es3_world: swap id=%d records=%u unbaked=%u prepared_said=%d",
@@ -1832,26 +1830,163 @@ es3_world_swap(
             renderer->stage_prepared_said ? 1 : 0);
 }
 
-/* Bake `slot`'s records in arrival order until `deadline_us`. True: the
- * deadline came first. The clock is read before each record, so the slice
- * overruns by at most the largest model's bake. */
-static bool
-es3_world_prefill_slot(
-    struct TRSPK_Renderer_ES3* renderer,
-    struct TRSPK_WorldSlot* slot,
-    uint64_t deadline_us,
-    ES3WorldRecordBake bake)
+/* ---- the bake scheduler's back end (core/trspk_bake.h) ------------------------ */
+
+static uint64_t
+es3_bake_now_us(void* ctx)
 {
-    while( trspk_world_prefill_more(slot) )
+    (void)ctx;
+    return PlatformWindow_TicksUs();
+}
+
+static void
+es3_bake_record(
+    void* ctx,
+    struct TRSPK_WorldSlot* slot,
+    int record)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    assert(renderer->world_record_bake);
+    renderer->world_record_bake(renderer, slot, record);
+}
+
+/* Complete: the GPU holds all of it. The drawn build without a context is
+ * "complete" (nothing is held back for a GPU that is not there); a stage is
+ * not, and is never prepared without one. */
+static uint64_t
+es3_bake_upload(
+    void* ctx,
+    enum TRSPK_BakeSide side,
+    bool* out_complete)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    bool const world = side == TRSPK_BAKE_SIDE_WORLD;
+    struct TRSPK_WorldSlot* slot = world ? &renderer->build.world : &renderer->build.stage;
+    struct ES3WorldGpu* gpu = world ? &renderer->world_gpu : &renderer->stage_gpu;
+    uint64_t bytes = 0u;
+    bool const ok = es3_upload_build(renderer, slot, gpu, &bytes);
+    if( world )
+        renderer->world_upload_failed = !ok;
+    else
+        renderer->stage_prefill_frames++;
+    *out_complete = ok && (renderer->gl_context ? !gpu->upload_pending && !trspk_vbo_is_dirty(trspk_batch32_vbo(slot->batch))
+                                                : world);
+    return bytes;
+}
+
+static void
+es3_bake_stage_reserve(
+    void* ctx,
+    uint64_t vertices)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    es3_world_reserve(renderer, &renderer->build.stage, &renderer->stage_gpu, vertices);
+}
+
+static bool
+es3_bake_stage_adds_sent(void* ctx)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    return renderer->scene && ToriDraw_SceneStageBatchSent(renderer->scene);
+}
+
+static void
+es3_bake_stage_prepared(
+    void* ctx,
+    int batch_id)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, batch_id);
+    if( renderer->rebuild_log && !renderer->stage_prepared_said )
+        es3_report_line(
+            "es3_world: stage id=%d prepared records=%u vertices=%u gpu=%u frames=%u",
+            batch_id,
+            renderer->build.stage.record_count,
+            trspk_batch32_vbo(renderer->build.stage.batch)->vertex_count,
+            renderer->stage_gpu.vertex_capacity,
+            renderer->stage_prefill_frames);
+    renderer->stage_prepared_said = true;
+}
+
+/* The stage's GPU buffer back to the GL: nothing draws from it (a retired
+ * build, or a cancelled stage). The next stage makes its own at its size. */
+static void
+es3_stage_gpu_release(struct TRSPK_Renderer_ES3* renderer)
+{
+    if( !renderer->stage_gpu.vbo )
+        return;
+    if( renderer->gl_context )
     {
-        int record;
-        if( PlatformWindow_TicksUs() >= deadline_us )
-            return true;
-        record = trspk_world_prefill_next(slot);
-        if( record >= 0 )
-            bake(renderer, slot, record);
+        /* A deleted buffer lives on while a vertex array still names it; the
+         * world's array is made again on its next draw (es3_bind_stream). */
+        if( renderer->vao_world[ES3_WORLD_BINDING] && renderer->vao_world_buffer[ES3_WORLD_BINDING] == renderer->stage_gpu.vbo )
+        {
+            if( renderer->vao_bound == renderer->vao_world[ES3_WORLD_BINDING] )
+                es3_bind_vao(renderer, 0u);
+            glDeleteVertexArrays(1, &renderer->vao_world[ES3_WORLD_BINDING]);
+            renderer->vao_world[ES3_WORLD_BINDING] = 0u;
+        }
+        if( renderer->bound_array_buffer == renderer->stage_gpu.vbo )
+            es3_bind_array_buffer(renderer, 0u);
+        glDeleteBuffers(1, &renderer->stage_gpu.vbo);
     }
-    return false;
+    renderer->stage_gpu.vbo = 0u;
+    renderer->stage_gpu.vertex_capacity = 0u;
+    renderer->stage_gpu.upload_pending = false;
+}
+
+static void
+es3_bake_stage_release(void* ctx)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    trspk_world_build_stage_release(&renderer->build);
+    es3_stage_gpu_release(renderer);
+}
+
+/* The drawn build is whole: the static-primary table can describe it now. */
+static void
+es3_bake_world_whole(void* ctx)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    if( !renderer->static_primary_partial )
+        return;
+    es3_static_primary_rebuild(renderer);
+    renderer->static_primary_partial = false;
+}
+
+static void
+es3_bake_report(
+    void* ctx,
+    char const* kind,
+    char const* json)
+{
+    (void)ctx;
+    es3_report_line("es3_world: %s %s", kind, json);
+}
+
+/* A phone's GL driver renames (copies) a buffer the GPU is still reading when
+ * it is written: the drawn build's uploads are coalesced. */
+static void
+es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
+{
+    struct TRSPK_BakeBackend backend;
+    struct TRSPK_BakeCaps caps;
+    memset(&backend, 0, sizeof(backend));
+    backend.ctx = renderer;
+    backend.now_us = es3_bake_now_us;
+    backend.bake = es3_bake_record;
+    backend.upload = es3_bake_upload;
+    backend.stage_reserve = es3_bake_stage_reserve;
+    backend.stage_adds_sent = es3_bake_stage_adds_sent;
+    backend.stage_prepared = es3_bake_stage_prepared;
+    backend.stage_release = es3_bake_stage_release;
+    backend.world_whole = es3_bake_world_whole;
+    backend.report = es3_bake_report;
+    memset(&caps, 0, sizeof(caps));
+    caps.stage_prebake = true;
+    caps.drawn_upload_whole = true;
+    caps.vertex_bytes = renderer->vertex_size;
+    trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 
 void
@@ -1860,72 +1995,10 @@ es3_world_prefill(
     uint64_t render_start_us,
     ES3WorldRecordBake bake)
 {
-    struct TRSPK_WorldBuild* build;
-    uint64_t now_us;
-    uint64_t deadline_us;
-    bool finished_here;
     assert(renderer);
     assert(bake);
-    build = &renderer->build;
-    if( trspk_world_build_has_work(build) )
-    {
-        now_us = PlatformWindow_TicksUs();
-        deadline_us = now_us + trspk_world_build_slice_us(
-                                   build, now_us > render_start_us ? now_us - render_start_us : 0u);
-        /* True: the slice ran out on the drawn build. */
-        finished_here = build->world.drawable &&
-                        es3_world_prefill_slot(renderer, &build->world, deadline_us, bake);
-    }
-    else
-    {
-        /* Nothing to bake or release: only the table below may be due. */
-        deadline_us = 0u;
-        finished_here = true;
-    }
-    /* The drawn build is whole (here or by its draws): the static-primary
-     * table can describe it now. */
-    if( renderer->static_primary_partial && build->world.unbaked == 0u )
-    {
-        es3_static_primary_rebuild(renderer);
-        renderer->static_primary_partial = false;
-    }
-    if( finished_here )
-        return;
-    if( trspk_world_build_stage_open(build) )
-    {
-        /* Sized once, before the first bake, for every add received (they
-         * arrive together: ToriDraw_SceneStageBatchStep sends a region's in
-         * one slice) plus an eighth, so neither buffer grows mid-bake. */
-        uint64_t const reserve = trspk_world_build_stage_reserve_wanted(build);
-        if( reserve > 0u )
-            es3_world_reserve(renderer, &build->stage, &renderer->stage_gpu, reserve);
-        (void)es3_world_prefill_slot(renderer, &build->stage, deadline_us, bake);
-        /* What this slice baked goes up now, one range per frame, so no
-         * frame carries the whole build's upload. */
-        (void)es3_upload_build(renderer, &build->stage, &renderer->stage_gpu);
-        renderer->stage_prefill_frames++;
-        /* Baked and uploaded: the job may swap it in (it waits for this,
-         * app_world_job.c, up to its deadline). Without a context nothing
-         * was uploaded, and the job's deadline decides instead. */
-        if( build->stage.unbaked == 0u && renderer->gl_context && !renderer->stage_gpu.upload_pending &&
-            !trspk_vbo_is_dirty(trspk_batch32_vbo(build->stage.batch)) )
-        {
-            ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, build->stage.batch_id);
-            if( renderer->rebuild_log && !renderer->stage_prepared_said )
-                es3_report_line(
-                    "es3_world: stage id=%d prepared records=%u vertices=%u gpu=%u frames=%u",
-                    build->stage.batch_id,
-                    build->stage.record_count,
-                    trspk_batch32_vbo(build->stage.batch)->vertex_count,
-                    renderer->stage_gpu.vertex_capacity,
-                    renderer->stage_prefill_frames);
-            renderer->stage_prepared_said = true;
-        }
-        return;
-    }
-    /* Nothing left to bake: the retired build's storage goes now. */
-    if( build->stage_release_pending && PlatformWindow_TicksUs() < deadline_us )
-        trspk_world_build_stage_release(build);
+    renderer->world_record_bake = bake;
+    trspk_bake_frame(&renderer->bake, render_start_us);
 }
 
 bool
@@ -3639,6 +3712,7 @@ es3_renderer_new(
         char const* timing = torirs_env_rebuild_timing();
         renderer->rebuild_log = timing && timing[0] && timing[0] != '0';
     }
+    es3_bake_init(renderer);
     renderer->frame_stream_cpu = trspk_vbo_create(0u, renderer->vertex_format);
     trspk_vbo_set_label(renderer->frame_stream_cpu, "frame stream");
     assert(renderer->frame_stream_cpu);
@@ -4216,6 +4290,7 @@ TRSPK_Renderer_ES3_Free(struct TRSPK_Renderer_ES3* renderer)
     es3_zbuffer_destroy(renderer);
     es3_os235sailing_destroy(renderer);
     es3_os241tfa_destroy(renderer);
+    trspk_bake_free(&renderer->bake);
     trspk_world_build_free(&renderer->build);
     trspk_anim_tracks_free(&renderer->anim_tracks);
     if( trspk_atlas_is_initialized(&renderer->atlas) )
@@ -4318,9 +4393,10 @@ es3_init_gl(
      * has (es3_world_prefill). */
     if( renderer->build.world.drawable )
     {
+        uint64_t bytes = 0u;
         renderer->world_gpu.upload_pending = true;
         trspk_vbo_set_dirty(trspk_batch32_vbo(renderer->build.world.batch));
-        if( !es3_upload_world(renderer) )
+        if( !es3_upload_build(renderer, &renderer->build.world, &renderer->world_gpu, &bytes) )
             goto fail;
     }
     if( trspk_world_build_stage_open(&renderer->build) )

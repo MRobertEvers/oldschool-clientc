@@ -825,7 +825,7 @@ es3_os235_place_model(
     uint32_t vertex_base = UINT32_MAX;
     int world;
 
-    if( !placement->dynamic && es3_world_pending_on_draw(renderer, command->element_id, anim_index, pose_id) )
+    if( !placement->dynamic && trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
         return false;
     if( placement->dynamic )
         vertex_base = es3_os235_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
@@ -916,7 +916,7 @@ es3_os235_end_3d(struct TRSPK_Renderer_ES3* renderer)
     if( !es3_upload_geometry(renderer) )
         goto done;
     es3_os235_push_runs(renderer, world, &world->translucent, true);
-    ES3_BAKE_PROF(ES3_BAKE_PROF_DRAW, 1u, 0u, es3_os235_sequence_draw(renderer));
+    TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es3_os235_sequence_draw(renderer));
 
 done:
     renderer->has_3d = false;

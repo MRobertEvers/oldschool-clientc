@@ -606,7 +606,7 @@ es3p_draw_model(
     }
     /* A pose the drawn build holds but has not baked yet is asked of the
      * after-frame bake and not drawn this frame. */
-    if( es3_world_pending_on_draw(renderer, command->element_id, anim_index, pose_id) )
+    if( trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
         return;
     if( (static_state = es3_static_resolve_recorded(
              renderer, command->element_id, anim_index, pose_id, &static_placement)) != 0 )
@@ -727,7 +727,7 @@ es3p_end_3d(struct TRSPK_Renderer_ES3* renderer)
     if( !es3_upload_geometry(renderer) )
         goto done;
     es3_frame_stream_upload(renderer);
-    ES3_BAKE_PROF(ES3_BAKE_PROF_DRAW, 1u, 0u, es3p_sequence_draw(renderer));
+    TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es3p_sequence_draw(renderer));
     renderer->painter_stat_frames++;
     renderer->painter_stat_draws += renderer->draw_item_count;
     if( renderer->debug && renderer->painter_stat_frames == 300u )

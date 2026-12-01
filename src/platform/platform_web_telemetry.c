@@ -42,3 +42,16 @@ ToriPlatformWeb_Telemetry(
     va_end(ap);
     web_telemetry_event(kind, detail);
 }
+
+#if TORIRS_BAKE_PROFILING
+#include "core/trspk_bake_profiling.h"
+
+/* BAKE_PROFILING=1: the page's read of the bake profile (every capture's
+ * summary; with `with_rows`, the latest capture's rows). malloc'd; the page
+ * frees it with _free. core/trspk_bake_profiling.h. */
+EMSCRIPTEN_KEEPALIVE char*
+torirs_bake_profile_json(int with_rows)
+{
+    return trspk_bake_prof_json(with_rows);
+}
+#endif
