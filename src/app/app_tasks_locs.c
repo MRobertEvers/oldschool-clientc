@@ -1030,6 +1030,29 @@ App_ZonePacketsHeld(
     return RS_Pending_CountScope(app->pending, APP_CONTINUATION_ZONE_HELD, RS_PendingScope_View(view)) > 0;
 }
 
+/* A root view's held zone packet (Task_ZoneHeldContinuation). */
+static int
+zone_held_root_task(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    (void)ud;
+    return task->vtable == &Task_ZoneHeldContinuation_VTable &&
+           ((struct Task_ZoneHeldContinuation const*)task)->cont.view == WORLDVIEW_ROOT;
+}
+
+void
+App_ZoneHeldFinishRoot(struct App* app)
+{
+    assert(app);
+    /* Continuations run on the deferred queue, after the draw. The window's
+     * backlog must not wait for that: a packet the pump pops after the swap
+     * for a zone with one still held would be held behind it (per-zone
+     * order) and apply a frame late, which a blocking rebuild never does
+     * (rig: a projectile landing a tick late in replay241). */
+    App_DeferredFinishWhere(app, zone_held_root_task, NULL);
+}
+
 bool
 App_ZonePacketsHeldAt(
     struct App* app,

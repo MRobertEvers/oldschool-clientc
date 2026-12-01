@@ -1090,6 +1090,21 @@ app_rebuild_rig_ended(
     int committed);
 void
 app_rebuild_rig_tick(struct App* app);
+/* Run the deferred queue's tasks `only` accepts now, with no limit, the
+ * parallel queue pumped for the loads they wait on, until none of them can
+ * move (app_continuation.c). */
+void
+App_DeferredFinishWhere(
+    struct App* app,
+    int (*only)(
+        void* ud,
+        struct ToriRS_Task const* task),
+    void* ud);
+/* A background rebuild's swap: the zone packets its window held for the
+ * root apply now, in arrival order, as a blocking rebuild applies them in
+ * the pump (app_tasks_locs.c). */
+void
+App_ZoneHeldFinishRoot(struct App* app);
 /* The effects a background rebuild's window spawned, kept across its swap:
  * their bodies rekeyed to the new scene, landed graphics re-placed
  * (app_tasks_effects.c). */

@@ -337,6 +337,27 @@ app_deferred_finish(
 }
 
 void
+App_DeferredFinishWhere(
+    struct App* app,
+    int (*only)(
+        void* ud,
+        struct ToriRS_Task const* task),
+    void* ud)
+{
+    int left = 0;
+
+    assert(app);
+    assert(only);
+    for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
+        if( only(ud, t) )
+            left++;
+    /* Ends when a round moves neither queue: every task `only` accepts has
+     * ended, or what is left waits on what nothing here can answer. */
+    if( left > 0 )
+        app_deferred_finish(app, only, ud, &left);
+}
+
+void
 App_TaskJobFinish(
     struct App* app,
     struct ToriRS_TaskJob* job)

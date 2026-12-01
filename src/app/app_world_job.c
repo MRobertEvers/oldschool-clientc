@@ -1272,6 +1272,12 @@ app_world_job_commit(struct App* app)
     /* The rebuild of the root view has finished, its finish included. */
     app_world_job_end(app, 1);
     app_rebuild_rig_ended(app, 1);
+    /* What the window held for the new scene applies now, in arrival order,
+     * before the pump pops the next packet (they waited on the view's built
+     * trigger, which the end above fired): the owner stepping continuations
+     * of its own from inside the packet pump. */
+    app_background_entry_check(app, 1);
+    App_ZoneHeldFinishRoot(app);
     app_world_job_repeat_requested(app);
 }
 
