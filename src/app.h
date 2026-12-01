@@ -548,7 +548,8 @@ struct App
      *      current frame, so a parallel task waits, then does a little; a
      *      step that computes is named (TaskRunnerProf::compute_step_us,
      *      a TASK_PROFILING build).
-     *   4. THE BACKGROUND QUEUE (background_runner) is CPU-heavy work and is
+     *   4. THE BACKGROUND QUEUE (background_runner) is the DEFERRED queue:
+     *      detached work (App_TaskDetach) and CPU-heavy work, and it is
      *      GIVEN TIME: a floor slice every App_RunOnce
      *      (app_run_background_floor) plus whatever slack the platform loop
      *      has before its next frame is due (App_RunBackground; in the
@@ -563,9 +564,10 @@ struct App
      *      an explicit one.
      *   5. A PACKET HANDLER DETACHES work that waits on an asset it does not
      *      need in order to continue (App_ContinuationDetach -> App_TaskDetach,
-     *      today onto the parallel queue; app/app_continuation.h), and puts
-     *      work too long for a frame on the background queue (the REBUILD's
-     *      world job). What it needs in order to continue it AWAITS: inline,
+     *      onto the deferred queue; app/app_continuation.h), and puts work
+     *      too long for a frame there too (the REBUILD's world job). What a
+     *      detached task asks the assets table for is a table load on the
+     *      parallel queue, always pumped; the detached task waits on it. What it needs in order to continue it AWAITS: inline,
      *      or with Task_Spawn, which puts a main-queue task's children on the
      *      parallel queue (the main queue's children queue, set in App_Init).
      *   6. RESULTS BY QUEUE: RENDER is legal on the main queue only; SPENT on
@@ -597,9 +599,9 @@ struct App
      * every App_RunOnce with no time limit (App_PumpAsync), and stepped by
      * the main queue's drain while the main queue's head is parked on it. A
      * frame is never withheld for a task on it. The children main- and
-     * parallel-queue tasks await (Task_Spawn), the assets table's loads
-     * (CacheProvider_AssetLoadQueue), and every detached task
-     * (App_TaskDetach: continuations, sign-in, file saves) -- no client
+     * parallel-queue tasks await (Task_Spawn) and the assets table's loads
+     * (CacheProvider_AssetLoadQueue), whoever asked for them -- no detached
+     * task (App_TaskDetach puts those on background_runner) and no client
      * script. Owns queue + io + px. Nothing
      * settles a transaction on it, so its had_work latch is never set.
      */
@@ -628,8 +630,11 @@ struct App
      * component (RS_CS2_DispatchTimer). */
     struct TaskRunner packet_runner;
     /**
-     * The background queue: work nothing in the frame waits on. Parallel, own
-     * queue + io, SHARED px.
+     * The background queue, the DEFERRED queue (ToriRS_TaskQueue::deferred):
+     * work nothing in the frame waits on -- every detached task
+     * (App_TaskDetach: continuations, sign-in, file saves, plugin reads) with
+     * what it awaits by Task_Spawn or inline, the world job, and the
+     * decode halves loaders hand it. Parallel, own queue + io, SHARED px.
      * Given time rather than drained -- a floor slice every App_RunOnce, and
      * whatever slack the platform loop has before its frame deadline
      * (App_RunBackground) -- so neither the main queue's drain nor anything
@@ -643,7 +648,7 @@ struct App
      *  conversation goes to a worker thread only from a task on the
      *  background (deferred) queue, and never in a frame-locked run. */
     struct TaskWorker_Service* workers;
-    /** The pending index: every live continuation on frame_runner, found by
+    /** The pending index: every live continuation (on background_runner), found by
      *  what it is for and cancelled by key or scope; it holds no data of its
      *  own (game/rs_pending.h; app/app_continuation.h). */
     struct RS_Pending* pending;
@@ -3671,9 +3676,8 @@ App_MainQueueWaitsOnRead(const struct App* app);
  * DETACH `task`: start it and do not wait for it -- a file save, a sign-in,
  * a plugin read, a thumbnail's load, a continuation (App_ContinuationDetach).
  * Nothing may await a detached task; it ends on its own. The one place such
- * a task is queued: today the parallel queue (app_continuation.c), as every
- * one of these adds was before; the next phase moves it to the deferred
- * (background) queue there and nowhere else. No caller names a queue.
+ * a task is queued: the deferred (background) queue (app_continuation.c),
+ * given its slice after the draw. No caller names a queue.
  */
 void
 App_TaskDetach(

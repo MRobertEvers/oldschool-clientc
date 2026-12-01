@@ -14,7 +14,7 @@
  *
  * The handler makes ONE task carrying its own data, copied from the packet
  * (the resolved tile, ids, labels, the view, the scene serial, the arrival
- * cycle), adds it to the parallel queue as an ordinary (not render-blocking)
+ * cycle), detaches it (the client's deferred queue) as an ordinary (not render-blocking)
  * task, and returns. To see what happens next, read the task's run function,
  * which reads top to bottom:
  *

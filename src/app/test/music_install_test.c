@@ -94,6 +94,11 @@ fixture_init(struct Fixture* fx)
     CacheProvider_InitEngineCaches(&fx->provider);
     fx->app.provider = &fx->provider;
     fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
+    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+     * background queue); this fixture pumps one queue by hand, so it is
+     * that queue too. */
+    fx->app.background_runner.queue = fx->app.frame_runner.queue;
+    ToriRS_TaskQueue_SetDeferred(fx->app.frame_runner.queue);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
     /* No residency: every song reaches its loader (as asset_resident_leaf). */

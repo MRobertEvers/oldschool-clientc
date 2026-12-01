@@ -6,7 +6,7 @@
  *
  * A packet handler whose work must not hold the packet queue (it waits on an
  * asset that is only drawn or heard) makes ONE task, carrying its own data,
- * and adds it to the parallel queue (app->frame_runner) as an ordinary task.
+ * and detaches it onto the deferred queue (App_TaskDetach) as an ordinary task.
  * That task embeds the common header below, and while it is alive the header
  * is listed here. The index holds NO data of its own: it is a list of those
  * headers, and it answers

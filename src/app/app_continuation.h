@@ -6,14 +6,13 @@
  * shape): which queue it goes on, which index lists it, which clock it is
  * late by, and whether its scene is still live.
  *
- * THE QUEUE is the parallel queue that already exists, app->frame_runner. A
- * task is added there as an ordinary task, never render-blocking, so the
- * frame is not held for it; it runs whenever that queue is stepped: every
- * frame, until every task on it is done or parked (App_PumpAsync), inside a
- * client script's settle (app_settle_cs2_frame), and from the packet pump
- * while the packet queue's head is parked on its work (app_pump_net_packets).
- * A continuation must be safe to resume at any of those points, as the
- * placeholder and loc-change tasks are.
+ * THE QUEUE is the deferred queue, app->background_runner (App_TaskDetach).
+ * A task is added there as an ordinary task, never render-blocking, so the
+ * frame is not held for it; it runs in that queue's slice: once a frame
+ * after the draw (app_run_background_floor), plus the loop's slack, every
+ * ready task stepped at least once (so a continuation whose asset landed is
+ * applied in the frame it landed and drawn in the next). The loads it waits
+ * on are the assets table's, on the parallel queue, pumped as always.
  *
  * THE INDEX is app->pending (game/rs_pending.h). App_Logout cancels all of
  * it.

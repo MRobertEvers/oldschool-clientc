@@ -154,6 +154,25 @@ ckpt_now_ms(void)
 
 /* --- the moment ----------------------------------------------------------- */
 
+/*
+ * A DETACHED task still pending on the deferred queue: a continuation or a
+ * file save -- what was on the parallel queue before detached work moved to
+ * the deferred queue, and what a checkpoint would cut in half. Every task on
+ * the deferred queue that is counted on nothing: a job's root is counted on
+ * its job, the job's work and a loader's decode half on their parents, while
+ * a detached task is counted on nothing (its own children are found through
+ * it). NULL when there is none.
+ */
+static struct ToriRS_Task const*
+replay_checkpoint_detached_pending(struct App const* app)
+{
+    assert(app);
+    for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
+        if( !t->join )
+            return t;
+    return NULL;
+}
+
 int
 ReplayCheckpoint_CanTake(
     struct App const* app,
@@ -173,6 +192,14 @@ ReplayCheckpoint_CanTake(
         snprintf(runner_why, sizeof(runner_why), "a task is pending on the asset runner (%.32s)",
                  app->frame_runner.queue->head->name);
         reason = runner_why;
+    }
+    else if( replay_checkpoint_detached_pending(app) )
+    {
+        static char deferred_why[96];
+
+        snprintf(deferred_why, sizeof(deferred_why), "a detached task is pending on the deferred queue (%.32s)",
+                 replay_checkpoint_detached_pending(app)->name);
+        reason = deferred_why;
     }
     else if( app->packet_runner.frame_settle_pending || TaskRunner_HadWork(&app->packet_runner) )
         reason = "the frame's clientscript transaction has not settled";

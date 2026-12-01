@@ -462,6 +462,11 @@ pump_over_a_spinner(void)
     app->packet_runner.px = px;
     app->packet_runner.role = TASK_RUNNER_ROLE_MAIN;
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+     * background queue); this fixture pumps one queue by hand, so it is
+     * that queue too. */
+    app->background_runner.queue = app->frame_runner.queue;
+    ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
     ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
     app->frame_runner.io = ToriRS_IOBatch_New();

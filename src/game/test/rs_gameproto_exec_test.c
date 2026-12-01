@@ -1856,6 +1856,11 @@ main(void)
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+         * background queue); this fixture pumps one queue by hand, so it is
+         * that queue too. */
+        app->background_runner.queue = app->frame_runner.queue;
+        ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->provider = exec_test_provider_new();
@@ -2442,6 +2447,11 @@ main(void)
         app->provider = provider;
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+         * background queue); this fixture pumps one queue by hand, so it is
+         * that queue too. */
+        app->background_runner.queue = app->frame_runner.queue;
+        ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New();
@@ -2538,6 +2548,11 @@ main(void)
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+         * background queue); this fixture pumps one queue by hand, so it is
+         * that queue too. */
+        app->background_runner.queue = app->frame_runner.queue;
+        ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New();
@@ -2640,6 +2655,11 @@ main(void)
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+         * background queue); this fixture pumps one queue by hand, so it is
+         * that queue too. */
+        app->background_runner.queue = app->frame_runner.queue;
+        ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New();

@@ -96,6 +96,11 @@ fixture_init(struct Fixture* fx)
     fx->app = calloc(1, sizeof(*fx->app));
     assert(fx->app);
     fx->app->frame_runner.queue = ToriRS_TaskQueue_New();
+    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+     * background queue); this fixture pumps one queue by hand, so it is
+     * that queue too. */
+    fx->app->background_runner.queue = fx->app->frame_runner.queue;
+    ToriRS_TaskQueue_SetDeferred(fx->app->frame_runner.queue);
     fx->app->packet_runner.queue = ToriRS_TaskQueue_New();
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
     ToriRS_TaskQueue_SetChildren(fx->app->packet_runner.queue, fx->app->frame_runner.queue);

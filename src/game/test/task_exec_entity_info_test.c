@@ -463,6 +463,11 @@ test_npc_info_resident_sequence_queues_nothing(void)
     app.pending = RS_Pending_New();
     app.provider = &provider;
     app.frame_runner.queue = ToriRS_TaskQueue_New();
+    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+     * background queue); this fixture pumps one queue by hand, so it is
+     * that queue too. */
+    app.background_runner.queue = app.frame_runner.queue;
+    ToriRS_TaskQueue_SetDeferred(app.frame_runner.queue);
     /* As App_Init: the cache's loads go on the parallel queue. */
     CacheProvider_SetAssetQueue(&provider, app.frame_runner.queue);
     /* The sequence is wanted through the assets table, which asks the scene
@@ -630,6 +635,11 @@ test_multinpc_interface_head_loads_selected_child(void)
     /* The parallel queue: the head's task (Task_IfModelContinuation) runs there, listed
      * in the pending index. */
     app.frame_runner.queue = ToriRS_TaskQueue_New();
+    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+     * background queue); this fixture pumps one queue by hand, so it is
+     * that queue too. */
+    app.background_runner.queue = app.frame_runner.queue;
+    ToriRS_TaskQueue_SetDeferred(app.frame_runner.queue);
     CacheProvider_SetAssetQueue(&provider, app.frame_runner.queue);
     App_AssetsInit(&app);
     App_PendingInit(&app);
@@ -748,6 +758,11 @@ fixture_init(struct EntityFixture* fx)
     fx->app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&fx->app.esync);
     fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
+    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+     * background queue); this fixture pumps one queue by hand, so it is
+     * that queue too. */
+    fx->app.background_runner.queue = fx->app.frame_runner.queue;
+    ToriRS_TaskQueue_SetDeferred(fx->app.frame_runner.queue);
     CacheProvider_SetAssetQueue(&fx->provider, fx->app.frame_runner.queue);
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     App_AssetsInit(&fx->app);

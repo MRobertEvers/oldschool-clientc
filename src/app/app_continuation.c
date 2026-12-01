@@ -229,12 +229,16 @@ App_TaskDetach(
 {
     assert(app);
     assert(task);
-    assert(app->frame_runner.queue);
-    /* THE ONE PLACE a detached task is queued. The parallel queue for now,
-     * where every such add went before there was a verb for it; the next
-     * phase changes this line, and only this line, to the deferred
-     * (background) queue. */
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+    assert(app->background_runner.queue);
+    assert(app->background_runner.queue->deferred);
+    /* THE ONE PLACE a detached task is queued: the DEFERRED queue (the
+     * background queue). Nothing awaits it, so nothing holds a frame for it:
+     * the queue's one slice a frame, after the draw, steps every ready task
+     * at least once and goes round again while the slice lasts. What it
+     * awaits by Task_Spawn or inline goes with it; what it asks the assets
+     * table for does not -- those are table loads on the parallel queue,
+     * always pumped, and it simply waits on them. It never changes queue. */
+    ToriRS_TaskQueue_Add(app->background_runner.queue, task);
 }
 
 void

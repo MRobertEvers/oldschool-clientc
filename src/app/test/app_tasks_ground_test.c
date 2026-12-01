@@ -233,7 +233,15 @@ fixture_init(void)
     Assets_SetLoader(app->assets, ASSET_KIND_OBJ_MODEL, &loader);
     Assets_SetLoader(app->assets, ASSET_KIND_MODEL, &loader);
     App_PendingInit(app);
+    /* An empty main queue, as App_Init has one: what the frame reads of it
+     * (App_ClientBusy) must find a queue. */
+    app->packet_runner.queue = ToriRS_TaskQueue_New();
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
+     * background queue); this fixture pumps one queue by hand, so it is
+     * that queue too. */
+    app->background_runner.queue = app->frame_runner.queue;
+    ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
     g_fx.io = ToriRS_IOBatch_New();
 
     g_fx.world = World_New();
@@ -253,6 +261,7 @@ fixture_free(void)
 
     Assets_Close(app->assets);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
+    ToriRS_TaskQueue_Free(app->packet_runner.queue);
     ToriRS_IOBatch_Free(g_fx.io);
     App_PendingFree(app);
     Assets_Free(app->assets);
