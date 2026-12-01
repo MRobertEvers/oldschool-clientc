@@ -43,8 +43,9 @@
  *       waits, or it is empty -- the boot runs here for that reason. The only
  *       queue on which a task may ask for a frame.
  *   PARALLEL (app->frame_runner)  overlapping (`parallel` 1): IO-heavy work
- *       that must not hold the main queue: the loads a main-queue task
- *       awaits, and continuations. DRAINED: each pump steps every
+ *       that must not hold the main queue: the children a main-queue task
+ *       awaits (Task_Spawn: the main queue's children queue), and, for now,
+ *       detached tasks (App_TaskDetach). DRAINED: each pump steps every
  *       task that can run, then keeps stepping until every task is done or
  *       PARKED -- on its read, a trigger, a count or a cycle (task_trigger.h).
  *       No clock, no step count a real frame reaches, no task's request ends
@@ -882,7 +883,6 @@ TaskRunner_PrintParked(
     return n;
 }
 
-/*
 /* The runner of `runners` whose queue holds `task`, or NULL (run inline). */
 static inline struct TaskRunner const*
 task_tree_runner_of(
@@ -975,6 +975,7 @@ TaskRunner_PrintTree(
     return lines;
 }
 
+/*
  * End a pump and check the pump guarantee on what it left. `why` names what
  * ended it (a TaskRunner_StatName, or the owner's word). Returns how many
  * tasks were left in breach.

@@ -241,10 +241,10 @@ app_cs2jit_init(struct App* app)
         else
         {
             app->cs2jit_store = 1;
-            /* An ordinary task on the parallel queue: not on the main queue,
-             * so it holds no frame and no settle gate, and no script waits
-             * for it (a script that loads first is built in memory). */
-            ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_CS2JitPackLoad(app->cs2jit));
+            /* Detached: not on the main queue, so it holds no settle gate,
+             * and no script waits for it (a script that loads first is
+             * built in memory). */
+            App_TaskDetach(app, CreateTask_CS2JitPackLoad(app->cs2jit));
         }
     }
     CacheProvider_SetCS2Jit(app->provider, enabled, app->cs2jit);

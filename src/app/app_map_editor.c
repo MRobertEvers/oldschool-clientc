@@ -302,7 +302,7 @@ ui_service_loc_request(
         return;
     task = CreateTask_LocLoad(app->provider, loc_id);
     if( task )
-        ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+        App_TaskDetach(app, task);
 }
 
 static int
@@ -647,7 +647,7 @@ ui_service_worldmap_area(
             app_mapeditor_state(app)->wells.worldmap_load_asked = 1;
             if( !task )
                 return -1;
-            ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+            App_TaskDetach(app, task);
         }
         return -2;
     }
@@ -1079,7 +1079,7 @@ app_icon_obj(
     {
         struct ToriRS_Task* task = CreateTask_ObjLoad(app->provider, obj_id);
         if( task )
-            ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+            App_TaskDetach(app, task);
     }
     return NULL;
 }
@@ -1098,7 +1098,7 @@ app_icon_model(
     {
         struct ToriRS_Task* task = CreateTask_ModelLoad(app->provider, model_id);
         if( task )
-            ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+            App_TaskDetach(app, task);
     }
 }
 
@@ -1214,7 +1214,7 @@ ui_service_cache_sprite(
         {
             struct ToriRS_Task* task = CreateTask_SpriteLoad(app->provider, archive);
             if( task )
-                ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                App_TaskDetach(app, task);
         }
         return 0;
     }
@@ -1257,7 +1257,7 @@ ui_service_overlay_texture(
             struct ToriRS_Task* task = CreateTask_FlotypeLoad(app->provider, id - 1);
             app_mapeditor_state(app)->wells.asked_overlay[id] = 1;
             if( task )
-                ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                App_TaskDetach(app, task);
         }
         return 0;
     }
@@ -1275,7 +1275,7 @@ ui_service_overlay_texture(
             struct ToriRS_Task* task = CreateTask_TextureLoad(app->provider, flo->texture);
             app_mapeditor_state(app)->wells.asked_texture[flo->texture] = 1;
             if( task )
-                ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                App_TaskDetach(app, task);
         }
         return 0;
     }
@@ -2528,8 +2528,8 @@ app_map_editor_layout_tick(struct App* app)
             return;
         }
         Editor_UiLayoutHold(ui);
-        ToriRS_TaskQueue_Add(
-            app->frame_runner.queue, CreateTask_EditorLayoutLoad(&app_mapeditor_state(app)->files.layout.load, app_mapeditor_state(app)->files.layout.path));
+        App_TaskDetach(
+            app, CreateTask_EditorLayoutLoad(&app_mapeditor_state(app)->files.layout.load, app_mapeditor_state(app)->files.layout.path));
         app_mapeditor_state(app)->files.layout.state = 1;
         return;
     }
@@ -2565,7 +2565,7 @@ app_map_editor_layout_tick(struct App* app)
         {
             struct EditorLayoutFile file;
             Editor_UiLayoutCapture(ui, &file);
-            ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_EditorLayoutSave(&file, app_mapeditor_state(app)->files.layout.path));
+            App_TaskDetach(app, CreateTask_EditorLayoutSave(&file, app_mapeditor_state(app)->files.layout.path));
         }
         app_mapeditor_state(app)->files.layout.saved = now;
         app_mapeditor_state(app)->files.layout.saved_valid = 1;
@@ -2635,8 +2635,8 @@ app_map_editor_prefs_tick(struct App* app)
             app_mapeditor_state(app)->files.prefs.state = 3;
             return;
         }
-        ToriRS_TaskQueue_Add(
-            app->frame_runner.queue, CreateTask_EditorPrefsLoad(&app_mapeditor_state(app)->files.prefs.load, app_mapeditor_state(app)->files.prefs.path));
+        App_TaskDetach(
+            app, CreateTask_EditorPrefsLoad(&app_mapeditor_state(app)->files.prefs.load, app_mapeditor_state(app)->files.prefs.path));
         app_mapeditor_state(app)->files.prefs.state = 1;
         return;
     }
@@ -2664,7 +2664,7 @@ app_map_editor_prefs_tick(struct App* app)
     }
     if( ui->prefs_serial == app_mapeditor_state(app)->files.prefs.saved_serial )
         return;
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_EditorPrefsSave(&ui->prefs, app_mapeditor_state(app)->files.prefs.path));
+    App_TaskDetach(app, CreateTask_EditorPrefsSave(&ui->prefs, app_mapeditor_state(app)->files.prefs.path));
     app_mapeditor_state(app)->files.prefs.saved_serial = ui->prefs_serial;
 }
 
@@ -3990,7 +3990,7 @@ app_map_editor_ghost_place_edit(
         {
             struct ToriRS_Task* task = CreateTask_LocLoad(app->provider, wanted->loc_id);
             if( task )
-                ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                App_TaskDetach(app, task);
         }
         return 0;
     }
@@ -4282,7 +4282,7 @@ app_map_editor_spawn_ghost_land(struct App* app)
             app_mapeditor_state(app)->spawns.ghost_loads.npc_resolved = -1;
             task = CreateTask_NpcMultiLoad(app, spec->id, &app_mapeditor_state(app)->spawns.ghost_loads.npc_resolved);
             if( task )
-                ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                App_TaskDetach(app, task);
         }
         npctype = CacheProvider_NpctypeGet(app->provider, spec->id);
         if( !npctype || !app_world_npc_models_resident(app, npctype) )
@@ -4310,7 +4310,7 @@ app_map_editor_spawn_ghost_land(struct App* app)
             struct ToriRS_Task* task = CreateTask_ObjLoad(app->provider, spec->id);
             app_mapeditor_state(app)->spawns.ghost_loads.obj_requested = spec->id;
             if( task )
-                ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                App_TaskDetach(app, task);
         }
         obj = CacheProvider_ObjtypeGet(app->provider, spec->id);
         if( !obj )
@@ -4322,7 +4322,7 @@ app_map_editor_spawn_ghost_land(struct App* app)
                 struct ToriRS_Task* task = CreateTask_ModelLoad(app->provider, obj->inventory_model_id);
                 app_mapeditor_state(app)->spawns.ghost_loads.model_requested = obj->inventory_model_id;
                 if( task )
-                    ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                    App_TaskDetach(app, task);
             }
             return 0;
         }
@@ -4494,7 +4494,7 @@ app_spawn_preview_load(
      * the assets table's, which the game's packets and scripts use. */
     task = is_obj ? CreateTask_ObjLoad(app->provider, id) : CreateTask_NpcMultiLoad(app, id, &load->npc_resolved);
     assert(task);
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+    App_TaskDetach(app, task);
     return load;
 }
 
@@ -4534,7 +4534,7 @@ app_spawn_preview_land_npc(
                     {
                         struct ToriRS_Task* task = CreateTask_ModelLoad(app->provider, npctype->models[i]);
                         if( task )
-                            ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                            App_TaskDetach(app, task);
                     }
             }
             return 0;
@@ -4583,7 +4583,7 @@ app_spawn_preview_land_obj(
             struct ToriRS_Task* task = CreateTask_ModelLoad(app->provider, obj->inventory_model_id);
             assert(task);
             load->model_requested = obj->inventory_model_id;
-            ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+            App_TaskDetach(app, task);
         }
         return 0;
     }
@@ -4930,7 +4930,7 @@ app_player_body_spawn(
     {
         struct ToriRS_Task* task = CreateTask_PlayerAppearanceLoad(app->provider);
         if( task )
-            ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+            App_TaskDetach(app, task);
         app_mapeditor_state(app)->spawns.player_ghost.idk_asked = 1;
     }
     if( !app_player_ghost_slots(app, look, out_slots) )
@@ -6269,7 +6269,7 @@ ui_service_loc_thumbnail(
         {
             struct ToriRS_Task* task = CreateTask_LocLoad(app->provider, loc_id);
             if( task )
-                ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                App_TaskDetach(app, task);
             thumb->config_asked = 1;
         }
         return 0;
@@ -6285,7 +6285,7 @@ ui_service_loc_thumbnail(
                 {
                     struct ToriRS_Task* task = CreateTask_ModelLoad(app->provider, cfg->models[row][k]);
                     if( task )
-                        ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                        App_TaskDetach(app, task);
                 }
                 missing = 1;
             }
@@ -6404,7 +6404,7 @@ app_map_editor_shape_strip_update(struct App* app)
         {
             struct ToriRS_Task* task = CreateTask_LocLoad(app->provider, loc_id);
             if( task )
-                ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                App_TaskDetach(app, task);
             strip->requested_loc = loc_id;
         }
         return;
@@ -6415,7 +6415,7 @@ app_map_editor_shape_strip_update(struct App* app)
             {
                 struct ToriRS_Task* task = CreateTask_ModelLoad(app->provider, cfg->models[row][k]);
                 if( task )
-                    ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                    App_TaskDetach(app, task);
                 missing = 1;
             }
     if( missing )
@@ -6596,7 +6596,7 @@ app_map_editor_preview_update(struct App* app)
                 int const counts[1] = { 1 };
                 struct ToriRS_Task* task = CreateTask_ObjModelLoad(app->provider, ids, counts, 1);
                 if( task )
-                    ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                    App_TaskDetach(app, task);
             }
             return; /* retry next frame once it lands */
         }
@@ -6666,7 +6666,7 @@ app_map_editor_preview_update(struct App* app)
             {
                 struct ToriRS_Task* task = CreateTask_LocLoad(app->provider, preview_id);
                 if( task )
-                    ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                    App_TaskDetach(app, task);
                 well->requested_kind = cat_kind;
                 well->requested_id = preview_id;
             }
@@ -6701,7 +6701,7 @@ app_map_editor_preview_update(struct App* app)
             {
                 struct ToriRS_Task* task = CreateTask_ModelLoad(app->provider, model_id);
                 if( task )
-                    ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                    App_TaskDetach(app, task);
                 well->models_kind = cat_kind;
                 well->models_id = preview_id;
             }
@@ -6764,7 +6764,7 @@ app_map_editor_preview_update(struct App* app)
             {
                 struct ToriRS_Task* task = CreateTask_NpcLoad(app->provider, preview_id);
                 if( task )
-                    ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                    App_TaskDetach(app, task);
                 well->requested_kind = cat_kind;
                 well->requested_id = preview_id;
             }
@@ -6784,7 +6784,7 @@ app_map_editor_preview_update(struct App* app)
                 {
                     struct ToriRS_Task* task = CreateTask_ModelLoad(app->provider, npc->models[i]);
                     if( task )
-                        ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
+                        App_TaskDetach(app, task);
                 }
                 missing = 1;
             }

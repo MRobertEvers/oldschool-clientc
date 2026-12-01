@@ -178,9 +178,9 @@ struct RS_LocHostOps
     uint32_t (*cycle)(void* ctx);
     /* The server tick serial now (a task's `tick`). */
     unsigned (*tick)(void* ctx);
-    /* Add `task` to the parallel queue, `cont` listed as `kind` for `key` in
-     * `view` (RS_Continuation_Detach, with the view's scene serial and the
-     * arrival cycle now). */
+    /* Detach `task`, `cont` listed as `kind` for `key` in `view` (the
+     * client's App_ContinuationDetach, scriptrun's RS_Continuation_Detach:
+     * with the view's scene serial and the arrival cycle now). */
     void (*detach)(
         void* ctx,
         struct ToriRS_Task* task,

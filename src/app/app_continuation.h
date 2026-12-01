@@ -86,9 +86,9 @@ App_ContinuationCycle(struct App const* app);
 /**
  * Add a continuation: list `cont` in app->pending as `kind` for `key`, with
  * `view` (-1: none) and that view's scene serial (its World.load_seq now; 0
- * when the view has no world), arriving on this cycle, and add `task` to the
- * parallel queue as an ordinary task. Detached: it returns at once, and the
- * task's name says "Continuation" (RS_Continuation_Detach asserts it).
+ * when the view has no world), arriving on this cycle, and detach `task`
+ * (App_TaskDetach). It returns at once, and the task's name says
+ * "Continuation" (RS_Continuation_List asserts it).
  */
 void
 App_ContinuationDetach(
