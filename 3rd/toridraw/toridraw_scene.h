@@ -621,6 +621,12 @@ ToriDraw_SceneStageBatchMarkUnprepared(
 bool
 ToriDraw_SceneStageBatchPrepared(const struct ToriDraw_Scene* scene);
 
+/** 1: there is a stage and every one of its adds has been sent
+ *  (ToriDraw_SceneStageBatchStep returned true) -- a renderer can size its
+ *  storage for the whole build now. */
+bool
+ToriDraw_SceneStageBatchSent(const struct ToriDraw_Scene* scene);
+
 /** 1: a stage is open -- begun, and not yet swapped in, cleared or forgotten. */
 bool
 ToriDraw_SceneStageBatchOpen(const struct ToriDraw_Scene* scene);

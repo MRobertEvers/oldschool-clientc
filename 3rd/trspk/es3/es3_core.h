@@ -923,6 +923,9 @@ struct TRSPK_Renderer_ES3
     bool low_memory;
     bool stage_prepared_said;
     uint32_t stage_prefill_frames;
+    /* Prefills since the scene said every add of the stage was sent
+     * (ToriDraw_SceneStageBatchSent); the stage is baked from the second. */
+    uint32_t stage_sent_frames;
     /* The static-primary table was built while the drawn build still had
      * poses to bake: built again once it has none (es3_world_prefill). */
     bool static_primary_partial;

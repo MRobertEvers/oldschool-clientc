@@ -1967,6 +1967,7 @@ es3_world_stage_begin(
     renderer->stage_gpu.uploaded_vertices = 0u;
     renderer->stage_prepared_said = false;
     renderer->stage_prefill_frames = 0u;
+    renderer->stage_sent_frames = 0u;
     ES3_BakeProfWorldEvent("stage_begin", 0u, 0u);
     if( renderer->rebuild_log )
         es3_report_line("es3_world: stage_begin id=%d", batch_id);
@@ -2184,9 +2185,26 @@ es3_world_prefill_frame(
         return;
     if( trspk_world_build_stage_open(build) )
     {
-        /* Sized once, before the first bake, for every add received (they
-         * arrive together: ToriDraw_SceneStageBatchStep sends a region's in
-         * one slice) plus an eighth, so neither buffer grows mid-bake. */
+        /*
+         * Not before every add has arrived. The scene sends a stage's adds a
+         * few hundred a unit and yields when its slice is spent, so a dense
+         * region's arrive over several frames; a bake begun on the first of
+         * them reserved for those alone, and both buffers then grew under the
+         * bake -- each growth a whole re-upload (186 MB in one 43 ms call on
+         * an Iris Xe), and the drawn buffer made again at the swap. The
+         * frame the scene says "sent" its last adds may still be on their way
+         * (they reach the renderer with the next frame's commands), so the
+         * bake starts the frame after.
+         */
+        if( !ToriDraw_SceneStageBatchSent(renderer->scene) )
+        {
+            renderer->stage_sent_frames = 0u;
+            return;
+        }
+        if( renderer->stage_sent_frames++ == 0u )
+            return;
+        /* Sized once, before the first bake, for every add received plus an
+         * eighth, so neither buffer grows mid-bake. */
         uint64_t const reserve = trspk_world_build_stage_reserve_wanted(build);
         if( reserve > 0u )
             es3_world_reserve(renderer, &build->stage, &renderer->stage_gpu, reserve);

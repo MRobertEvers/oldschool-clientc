@@ -1744,6 +1744,13 @@ ToriDraw_SceneStageBatchPrepared(const struct ToriDraw_Scene* scene)
 }
 
 bool
+ToriDraw_SceneStageBatchSent(const struct ToriDraw_Scene* scene)
+{
+    assert(scene);
+    return scene->staged_batch_plus1 != 0 && scene->staged_sent;
+}
+
+bool
 ToriDraw_SceneStageBatchOpen(const struct ToriDraw_Scene* scene)
 {
     assert(scene);
