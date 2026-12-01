@@ -9,6 +9,7 @@
  */
 
 #include "app/app_internal.h"
+#include "app/app_frame_phases.h"
 
 void
 App_PendingInit(struct App* app)
@@ -239,6 +240,65 @@ App_TaskDetach(
      * table for does not -- those are table loads on the parallel queue,
      * always pumped, and it simply waits on them. It never changes queue. */
     ToriRS_TaskQueue_Add(app->background_runner.queue, task);
+}
+
+/* Is `task` in the job's tree: up its parent links (join_parent: the task
+ * awaiting it; inline_parent: the task running it inline) to the queued task
+ * nothing awaits, is that root counted on the job (ToriRS_TaskJob_Start)? */
+static int
+app_job_tree_has(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    struct ToriRS_TaskJob const* job = ud;
+
+    assert(job);
+    assert(task);
+    for( int hops = 0; hops < 256; hops++ )
+    {
+        if( task->join_parent )
+            task = task->join_parent;
+        else if( task->inline_parent )
+            task = task->inline_parent;
+        else
+            break;
+    }
+    return task->join == &job->join;
+}
+
+void
+App_TaskJobFinish(
+    struct App* app,
+    struct ToriRS_TaskJob* job)
+{
+    assert(app);
+    assert(job);
+    /* Past its deadline the job is finished here, with no limit: its own
+     * tasks on the deferred queue (the tree under its root), and the table
+     * loads they wait on, which are the parallel queue's and pumped with it
+     * as always. Every other deferred task -- continuations, saves -- keeps
+     * its slice. Ends when the job's root has ended, or when neither queue
+     * moves (reads only the platform can answer: the caller comes back). */
+    for( int rounds = 0; job->join > 0; rounds++ )
+    {
+        enum TaskRunnerStat stat;
+        int steps = 0;
+        int moved = 0;
+
+        /* A runaway backstop, as the parallel pump's: never a bound a real
+         * job reaches. */
+        if( rounds > APP_ASYNC_STEP_LIMIT )
+        {
+            TaskRunner_ContractBreach("the world job's finish ran past APP_ASYNC_STEP_LIMIT rounds");
+            abort();
+        }
+        stat = TaskRunner_RunTree(&app->background_runner, app_job_tree_has, job, &job->join);
+        if( job->join <= 0 )
+            break;
+        (void)app_pump_parallel(app, 0, &steps, &moved);
+        if( stat != TASK_RUNNER_PROGRESSED && !moved )
+            break;
+    }
 }
 
 void

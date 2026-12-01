@@ -1241,9 +1241,9 @@ App_WorldJobPoll(struct App* app)
         /* The owner finishing its own job: the one place the background
          * queue is stepped from inside the packet pump, and it says so. */
         app_background_entry_check(app, 1);
-        (void)TaskRunner_RunUntil(&app->background_runner, 0);
+        App_TaskJobFinish(app, &job->job);
         if( app_world_job_advance(app) == 0 && WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_STAGE )
-            (void)TaskRunner_RunUntil(&app->background_runner, 0);
+            App_TaskJobFinish(app, &job->job);
         t_after = TaskRunner_Now(&app->background_runner);
         WorldRebuildJob_NoteSlice(job, t_after - now, 0);
         if( !app_world_job_advance(app) )

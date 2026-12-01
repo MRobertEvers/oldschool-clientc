@@ -968,6 +968,15 @@ app_background_runner_init(struct App* app);
 void
 app_background_runner_free(struct App* app);
 
+/* Finish a job of the deferred queue now, past its deadline: only its own
+ * tree of tasks (the job's root and what it awaits, selected by parent
+ * links), pumping the parallel queue for the table loads they wait on; the
+ * rest of the deferred queue is left alone (app_continuation.c). */
+void
+App_TaskJobFinish(
+    struct App* app,
+    struct ToriRS_TaskJob* job);
+
 /* A local world load's job (app_world_load.c): the frame's poll, which
  * builds and finishes a load whose gather has ended on the background queue,
  * and its teardown (from app_background_runner_free, before the queue). */

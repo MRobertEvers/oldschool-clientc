@@ -117,6 +117,12 @@ struct TaskRunner
     int stepping;
     /** Why the last pump ended (TORIRS_QUEUE_CONTRACT_TRACE). */
     char const* pump_end;
+    /** While set (TaskRunner_RunTree), a pass runs only the tasks `only`
+     *  accepts; the rest are passed over as if they waited. */
+    int (*only)(
+        void* ud,
+        struct ToriRS_Task const* task);
+    void* only_ud;
 };
 
 /* Which queue a runner is. 0 (none) is a runner of a test or a private
@@ -751,6 +757,13 @@ TaskRunner_Step(struct TaskRunner* runner)
             int stat;
 
             next = task->next;
+            /* A pass for one tree of work (TaskRunner_RunTree): the rest of
+             * the queue is left alone. */
+            if( runner->only && !runner->only(runner->only_ud, task) )
+            {
+                waiting = 1;
+                continue;
+            }
             /* It stopped for its slice earlier in this pump: its next turn is
              * the next pump's. The rest go on while the slice lasts. */
             if( runner->parallel && runner->in_pump && task->spent_pump == runner->pump )
@@ -1282,6 +1295,40 @@ TaskRunner_RunUntil(
         }
     }
     (void)TaskRunner_PumpEnd(runner, TaskRunner_StatName(stat));
+    return stat;
+}
+
+/*
+ * Run ONE TREE of work on this queue with no limit, and nothing else on the
+ * queue: only the tasks `only` accepts are stepped, until `*done` reaches 0
+ * or a pass moves none of them (they wait -- on reads, or on another
+ * queue's work, which the caller pumps between calls). For an owner
+ * finishing its own work past its deadline -- a promoted world job
+ * (App_TaskJobFinish) -- without running every other deferred task unsliced
+ * beside it. Not a pump: no pump guarantee is checked, since the rest is
+ * passed over on purpose.
+ */
+static inline enum TaskRunnerStat
+TaskRunner_RunTree(
+    struct TaskRunner* runner,
+    int (*only)(
+        void* ud,
+        struct ToriRS_Task const* task),
+    void* only_ud,
+    int const* done)
+{
+    enum TaskRunnerStat stat = TASK_RUNNER_PROGRESSED;
+
+    assert(runner);
+    assert(only);
+    assert(done);
+    assert(!runner->only);
+    runner->only = only;
+    runner->only_ud = only_ud;
+    while( *done > 0 && stat == TASK_RUNNER_PROGRESSED )
+        stat = TaskRunner_StepUntil(runner, 0);
+    runner->only = NULL;
+    runner->only_ud = NULL;
     return stat;
 }
 
