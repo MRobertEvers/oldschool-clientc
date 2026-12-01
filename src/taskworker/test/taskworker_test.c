@@ -193,8 +193,21 @@ TestEcho_Create(
     return &self->half.task;
 }
 
+/* STATEFUL: its replies count the messages it has answered, so a restart
+ * gives the same bytes only if the conversation is replayed. */
 struct TaskWorker_Type const TaskWorker_TestEcho_Type = {
     .name = "TaskWorker_TestEcho",
+    .conversation = TASKWORKER_STATEFUL,
+    .peak_bytes = 4096,
+    .create = TestEcho_Create,
+    .prepare = NULL,
+};
+
+/* The same half declared STATELESS: every message meets a fresh half, so its
+ * count is 0 in every reply, in every placement -- it cannot carry state. */
+struct TaskWorker_Type const TaskWorker_TestTally_Type = {
+    .name = "TaskWorker_TestTally",
+    .conversation = TASKWORKER_STATELESS,
     .peak_bytes = 4096,
     .create = TestEcho_Create,
     .prepare = NULL,
@@ -207,6 +220,7 @@ enum ClientScript
     SCRIPT_ECHO = 1,  /* open, ECHO "hello", LAST "world": two replies */
     SCRIPT_SOUND_ID,  /* open, RENDER_ID; on MISSING, the record */
     SCRIPT_SOUND_TRIMMED,
+    SCRIPT_TALLY, /* SCRIPT_ECHO's lines with the stateless pair */
 };
 
 struct Result
@@ -286,17 +300,21 @@ TestClient_Run(
     void const* reply;
 
     PT_BEGIN(&self->pt);
-    if( self->script == SCRIPT_ECHO )
+    if( self->script == SCRIPT_ECHO || self->script == SCRIPT_TALLY )
     {
         struct EchoStart* start = TaskWorker_BlockNew((int)sizeof(*start));
 
         start->work_us = self->work_us;
-        TaskWorker_ClientOpen(io, &self->worker, TASKWORKER_KIND_TEST_ECHO, start);
+        TaskWorker_ClientOpen(
+            io, &self->worker, self->script == SCRIPT_ECHO ? TASKWORKER_KIND_TEST_ECHO : TASKWORKER_KIND_TEST_TALLY,
+            start);
         self->result->placement = self->worker.placement;
         TaskWorker_ClientSend(io, &self->worker, ECHO_OP_ECHO, TaskWorker_BlockCopy("hello", 5));
         TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         reply = TaskWorker_ClientReply(&self->worker, &op, &size);
         result_keep(self->result, reply, size);
+        while( self->hold_after_missing && !self->go )
+            PT_YIELD(&self->pt);
         TaskWorker_ClientSend(io, &self->worker, ECHO_OP_LAST, TaskWorker_BlockCopy("world!", 6));
         TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         reply = TaskWorker_ClientReply(&self->worker, &op, &size);
@@ -900,6 +918,60 @@ test_detached_becomes_attached(char const* root)
     fixture_close(&fx);
 }
 
+/* B5: a STATEFUL conversation restarted inline after its first reply gives
+ * the second reply the bytes an inline run gives (the restart replays the
+ * first message); a STATELESS pair's half never carries a count. */
+static void
+test_restart_replays_a_stateful_conversation(char const* root)
+{
+    struct Fixture fx;
+    struct Result r_ref = { 0 };
+    struct Result r = { 0 };
+    struct Result r_tally[2] = { { 0 }, { 0 } };
+    struct TestClient* c;
+    int count;
+
+    printf("TEST: a stateful conversation restarted mid-way is replayed; a stateless half carries nothing\n");
+    fixture_open(&fx, root, NULL);
+    run_one(&fx, 0, 1, client_new(SCRIPT_ECHO, &r_ref));
+    c = client_new(SCRIPT_ECHO, &r);
+    c->hold_after_missing = 1;
+    ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
+    for( int p = 0; p < 20000 && r.replies < 1; p++ )
+    {
+        TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+        (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+        sleep_us(200);
+    }
+    CHECK(r.placement == TASKWORKER_PLACE_THREAD && r.replies == 1, "the first reply did not come from the thread");
+    /* Attached between the two messages: the second is sent inline, into a
+     * fresh half that is first replayed the first message. */
+    queue_unlink(fx.detached.queue, &c->task);
+    task_move_to(fx.attached.queue, &c->task);
+    c->go = 1;
+    (void)fixture_run(&fx, 1, until_done, &r);
+    CHECK(r.done && same_result(&r, &r_ref), "the restarted stateful conversation's bytes differ from inline");
+    memcpy(&count, r.bytes[1] + r.sizes[1] - 4, 4);
+    CHECK(count == 1, "the second reply's count is %d, not 1", count);
+    for( int detached = 0; detached < 2; detached++ )
+    {
+        run_one(&fx, detached, 1, client_new(SCRIPT_TALLY, &r_tally[detached]));
+        for( int i = 0; i < r_tally[detached].replies; i++ )
+        {
+            memcpy(&count, r_tally[detached].bytes[i] + r_tally[detached].sizes[i] - 4, 4);
+            CHECK(count == 0, "a stateless half carried a count (%d) into message %d (%s)", count, i,
+                detached ? "thread" : "inline");
+        }
+    }
+    CHECK(r_tally[1].placement == TASKWORKER_PLACE_THREAD, "the tally did not run on the thread");
+    CHECK(same_result(&r_tally[0], &r_tally[1]), "the stateless pair's bytes differ between placements");
+    result_free(&r_ref);
+    result_free(&r);
+    result_free(&r_tally[0]);
+    result_free(&r_tally[1]);
+    fixture_close(&fx);
+}
+
 static void
 test_cancel_with_reply_in_flight(char const* root)
 {
@@ -1215,6 +1287,7 @@ main(
     test_placement_rule(root);
     test_one_message_out(root);
     test_detached_becomes_attached(root);
+    test_restart_replays_a_stateful_conversation(root);
     test_cancel_with_reply_in_flight(root);
     test_worker_lost(root);
     test_missing_persisted_data(root);

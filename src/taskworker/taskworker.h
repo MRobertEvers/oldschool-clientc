@@ -86,10 +86,51 @@ enum TaskWorker_Kind
 
 struct TaskWorker_Inbox;
 
+/*
+ * WHAT A RESTART REPLAYS. A conversation that started on a thread restarts
+ * inline when its client becomes attached or its worker is lost, in a FRESH
+ * worker half. What that half must be given to answer as the lost one would
+ * have is the pair's declaration, and each is made true by the infrastructure
+ * rather than promised:
+ *
+ *   TASKWORKER_STATELESS  every message is answered by a fresh half, in every
+ *                         placement (inline the client makes one per send; a
+ *                         worker program replaces the half before each SEND).
+ *                         A half cannot carry state from one message to the
+ *                         next because it never sees two, so a restart gives
+ *                         the fresh half the message out and nothing else.
+ *                         The sound render is one.
+ *   TASKWORKER_STATEFUL   one half answers the whole conversation and may
+ *                         keep state between messages. The client keeps every
+ *                         message it sent since the open, and a restart
+ *                         REPLAYS them into the fresh half before the message
+ *                         out; replies to replayed messages are discarded.
+ *                         The half's state after a message must follow from
+ *                         its start bytes and the messages (and the store,
+ *                         which only grows): a replayed message must get a
+ *                         reply with the op it got the first time, and the
+ *                         half must not end during the replay -- both
+ *                         asserted. The log is bounded: at most
+ *                         TASKWORKER_REPLAY_MESSAGES_MAX messages and
+ *                         TASKWORKER_REPLAY_BYTES_MAX bytes since the open,
+ *                         asserted at the send (send ids and small requests;
+ *                         large data belongs in replies, which are not kept).
+ */
+enum TaskWorker_Restart
+{
+    TASKWORKER_STATELESS = 1,
+    TASKWORKER_STATEFUL,
+};
+
+#define TASKWORKER_REPLAY_MESSAGES_MAX 64
+#define TASKWORKER_REPLAY_BYTES_MAX (64 * 1024)
+
 /* One row per pair (TaskWorker_<Camel>_Type, defined in the pair's .c). */
 struct TaskWorker_Type
 {
     char const* name;
+    /* enum TaskWorker_Restart: what a restart replays (above). */
+    int conversation;
     /* Worst-case live bytes of one worker half: what a worker must have room
      * for (platform/platform_worker.h's heap). */
     size_t peak_bytes;
@@ -375,6 +416,19 @@ struct TaskWorker_Client
     /* INLINE: the worker half, run by the await. */
     struct ToriRS_Task* half;
     struct TaskWorker_Inbox* inbox;
+    /* The half holds a replayed message, not the one out. */
+    int feeding_replay;
+    /* The inline half has answered a message (a STATELESS pair's next
+     * message gets a fresh one). */
+    int half_answered;
+    /* STATEFUL: every message since the open and the op of its reply, for a
+     * restart to replay; and how far the fresh half has been replayed. */
+    int log_count;
+    int log_bytes;
+    int replay_at;
+    int log_ops[TASKWORKER_REPLAY_MESSAGES_MAX];
+    int log_reply_ops[TASKWORKER_REPLAY_MESSAGES_MAX];
+    void* log_messages[TASKWORKER_REPLAY_MESSAGES_MAX];
 };
 
 /*

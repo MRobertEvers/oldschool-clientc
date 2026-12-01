@@ -43,6 +43,9 @@ TaskWorker_TypeOf(int kind)
     assert(kind > TASKWORKER_KIND_NONE);
     assert(kind < TASKWORKER_KIND_COUNT);
     assert(k_taskworker_types[kind]);
+    /* A pair says what a restart replays; there is no default. */
+    assert(k_taskworker_types[kind]->conversation == TASKWORKER_STATELESS ||
+           k_taskworker_types[kind]->conversation == TASKWORKER_STATEFUL);
     return k_taskworker_types[kind];
 }
 
@@ -177,6 +180,11 @@ struct TaskWorker_Hosted
     struct TaskWorker_Inbox* inbox;
     /* The SEND block it is answering (its inbox borrows the payload). */
     void* message;
+    /* The OPEN's start bytes: a STATELESS pair's half is made fresh from
+     * them before each SEND it has not answered yet. */
+    void* start;
+    /* Its half has answered a message. */
+    int answered;
 };
 
 struct TaskWorker_Program
@@ -227,6 +235,7 @@ TaskWorker_ProgramFree(struct TaskWorker_Program* program)
         TaskWorker_InboxRetire(h->inbox);
         task_free(h->half);
         TaskWorker_BlockFree(h->message);
+        TaskWorker_BlockFree(h->start);
     }
     for( int i = 0; i < program->outbox_count; i++ )
         ToriMem_Free(ToriMem_Net(), program->outbox[i]);
@@ -568,6 +577,7 @@ hosted_remove(
 
     half_free(h->half, h->inbox);
     TaskWorker_BlockFree(h->message);
+    TaskWorker_BlockFree(h->start);
     program->hosted[at] = program->hosted[--program->hosted_count];
 }
 
@@ -615,8 +625,8 @@ TaskWorker_ProgramMessage(
         memset(h, 0, sizeof(*h));
         h->conversation = wire->conversation;
         h->kind = wire->code;
-        h->half = half_new(program, wire->code, TaskWorker_WireBlock(wire), wire->size, &h->inbox);
-        ToriMem_Free(ToriMem_Net(), wire);
+        h->start = TaskWorker_WireBlock(wire);
+        h->half = half_new(program, wire->code, h->start, wire->size, &h->inbox);
         return;
     case TASKWORKER_WIRE_SEND:
         h = hosted_find(program, wire->conversation);
@@ -624,6 +634,13 @@ TaskWorker_ProgramMessage(
          * has not ended. */
         assert(h);
         assert(!h->message);
+        if( h->answered && TaskWorker_TypeOf(h->kind)->conversation == TASKWORKER_STATELESS )
+        {
+            /* A stateless pair never answers two messages with one half. */
+            half_free(h->half, h->inbox);
+            h->half = half_new(program, h->kind, h->start, TaskWorker_BlockSize(h->start), &h->inbox);
+            h->answered = 0;
+        }
         h->message = TaskWorker_WireBlock(wire);
         inbox_deliver(h->inbox, wire->code, h->message);
         return;
@@ -685,6 +702,7 @@ hosted_settle(
         outbox_push(program, wire);
         TaskWorker_BlockFree(h->message);
         h->message = NULL;
+        h->answered = 1;
     }
     if( ended )
     {
@@ -1121,18 +1139,29 @@ TaskWorker_ClientOpened(struct TaskWorker_Client const* client)
     return client->placement != TASKWORKER_PLACE_NONE;
 }
 
-/* Make the inline half from the kept start and hand it the message out. */
+/* A fresh inline half from the kept start (the old one, if any, freed). */
 static void
-client_open_inline(struct TaskWorker_Client* client)
+client_fresh_half(struct TaskWorker_Client* client)
 {
     struct TaskWorker_Program* program = TaskWorker_ServiceInlineProgram(client->service);
 
-    assert(!client->half);
-    client->placement = TASKWORKER_PLACE_INLINE;
+    if( client->half )
+        half_free(client->half, client->inbox);
     client->half = half_new(
         program, client->kind, client->start, TaskWorker_BlockSize(client->start), &client->inbox);
-    if( client->out && !client->replied )
-        inbox_deliver(client->inbox, client->op, client->message);
+    client->feeding_replay = 0;
+    client->half_answered = 0;
+}
+
+/* Inline from here, in a fresh half that is replayed every logged message
+ * (STATEFUL; a STATELESS conversation logs none) before the message out. The
+ * inline step feeds them (client_run_inline). */
+static void
+client_open_inline(struct TaskWorker_Client* client)
+{
+    client->placement = TASKWORKER_PLACE_INLINE;
+    client_fresh_half(client);
+    client->replay_at = 0;
 }
 
 /* A thread conversation goes inline: the client is attached now, or its
@@ -1219,13 +1248,30 @@ TaskWorker_ClientSend(
         (!service_worker_alive(client->service) || client->lost || !client->conversation) )
         client_restart_inline(client);
     TaskWorker_BlockFree(client->reply);
-    TaskWorker_BlockFree(client->message);
+    if( client->out && TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATEFUL )
+    {
+        /* Kept for a restart to replay, with the op it was answered with. */
+        assert(client->log_count < TASKWORKER_REPLAY_MESSAGES_MAX &&
+               "a stateful conversation sent more messages than a restart can replay");
+        client->log_ops[client->log_count] = client->op;
+        client->log_reply_ops[client->log_count] = client->reply_op;
+        client->log_messages[client->log_count] = client->message;
+        client->log_count++;
+    }
+    else
+        TaskWorker_BlockFree(client->message);
     client->reply = NULL;
     client->replied = 0;
     client->out = 1;
     client->op = op;
     /* An empty message is still a block, so every placement reads one. */
     client->message = message ? message : TaskWorker_BlockNew(0);
+    if( TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATEFUL )
+    {
+        client->log_bytes += TaskWorker_BlockSize(client->message);
+        assert(client->log_bytes <= TASKWORKER_REPLAY_BYTES_MAX &&
+               "a stateful conversation's messages outgrew what a restart can replay");
+    }
     if( client->placement == TASKWORKER_PLACE_THREAD )
     {
         struct TaskWorker_Wire* send;
@@ -1241,7 +1287,11 @@ TaskWorker_ClientSend(
         return;
     }
     client->service->stats.sends_inline++;
-    inbox_deliver(client->inbox, op, client->message);
+    /* STATELESS: this message gets a half of its own. The inline step hands
+     * it over (client_run_inline). */
+    if( TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATELESS && client->half_answered )
+        client_fresh_half(client);
+    client->replay_at = client->log_count;
 }
 
 /* Park `task` on the client's wake, primed by `owner` if it is not. */
@@ -1264,6 +1314,7 @@ client_take_inline(
 {
     client->reply = inbox_take_reply(client->inbox, &client->reply_op);
     client->replied = 1;
+    client->half_answered = 1;
     if( ended )
     {
         half_free(client->half, client->inbox);
@@ -1273,40 +1324,71 @@ client_take_inline(
     }
 }
 
-/* Run the inline half once in `io`. 1: replied. */
+/* Run the inline half in `io`, feeding it what it should answer: the logged
+ * messages a restart replays, then the message out. 1: the message out is
+ * answered. 0: the client yields (parked on a store read, or its slice). */
 static int
 client_run_inline(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client)
 {
-    struct TaskWorker_Inbox* in = client->inbox;
-    int res;
+    for( ;; )
+    {
+        struct TaskWorker_Inbox* in = client->inbox;
+        int res;
 
-    assert(client->half);
-    if( in->read.state == TASKWORKER_READ_PENDING )
-    {
-        in->read_wake = &client->wake;
-        client_park(task, client, &client->service->store_owner);
+        assert(client->half);
+        if( in->read.state == TASKWORKER_READ_PENDING )
+        {
+            in->read_wake = &client->wake;
+            client_park(task, client, &client->service->store_owner);
+            return 0;
+        }
+        if( !in->has_message )
+        {
+            if( client->replay_at < client->log_count )
+            {
+                inbox_deliver(in, client->log_ops[client->replay_at], client->log_messages[client->replay_at]);
+                client->feeding_replay = 1;
+            }
+            else
+            {
+                inbox_deliver(in, client->op, client->message);
+                client->feeding_replay = 0;
+            }
+        }
+        res = half_run(client->half, io);
+        if( in->replied && client->feeding_replay )
+        {
+            int op;
+            void* reply = inbox_take_reply(in, &op);
+
+            /* The stateful rule (taskworker.h): a replayed message gets the
+             * answer it got the first time, and the half lives on. */
+            assert(op == client->log_reply_ops[client->replay_at] &&
+                   "a replayed message got a different answer: a stateful half's state must follow from its start and "
+                   "its messages");
+            assert(!half_ended(res) && "a stateful half ended while its conversation was replayed");
+            (void)op;
+            TaskWorker_BlockFree(reply);
+            client->replay_at++;
+            client->feeding_replay = 0;
+            continue;
+        }
+        if( in->replied )
+        {
+            client_take_inline(client, half_ended(res));
+            return 1;
+        }
+        /* A half ends with its last message answered. */
+        assert(!half_ended(res) && "a worker half ended without replying");
+        if( in->read.state == TASKWORKER_READ_PENDING )
+            continue;
+        if( client->half->spent )
+            task->spent = 1;
         return 0;
     }
-    res = half_run(client->half, io);
-    if( in->replied )
-    {
-        client_take_inline(client, half_ended(res));
-        return 1;
-    }
-    /* A half ends with its last message answered. */
-    assert(!half_ended(res) && "a worker half ended without replying");
-    if( in->read.state == TASKWORKER_READ_PENDING )
-    {
-        in->read_wake = &client->wake;
-        client_park(task, client, &client->service->store_owner);
-        return 0;
-    }
-    if( client->half->spent )
-        task->spent = 1;
-    return 0;
 }
 
 int
@@ -1369,6 +1451,8 @@ TaskWorker_ClientClose(struct TaskWorker_Client* client)
     TaskWorker_BlockFree(client->start);
     TaskWorker_BlockFree(client->message);
     TaskWorker_BlockFree(client->reply);
+    for( int i = 0; i < client->log_count; i++ )
+        TaskWorker_BlockFree(client->log_messages[i]);
     memset(client, 0, sizeof(*client));
 }
 
@@ -1400,26 +1484,23 @@ TaskWorker_ClientFinish(struct TaskWorker_Client* client)
     assert(client->placement == TASKWORKER_PLACE_INLINE);
     if( client->inbox->read.state == TASKWORKER_READ_PENDING )
         return 0;
-    /* A batch of its own with no slice: the half runs to its reply unless it
-     * waits on the store. */
+    /* A batch of its own with no slice: the half is replayed and runs to its
+     * reply unless it waits on the store. */
     io = ToriRS_IOBatch_New();
     io->task = client->task;
     io->workers = client->service;
     for( ;; )
     {
-        struct TaskWorker_Inbox* in = client->inbox;
-        int res = half_run(client->half, io);
-
-        if( in->replied )
+        if( client_run_inline(client->task, io, client) )
         {
-            client_take_inline(client, half_ended(res));
             done = 1;
             break;
         }
-        assert(!half_ended(res) && "a worker half ended without replying");
-        if( in->read.state == TASKWORKER_READ_PENDING )
+        if( client->inbox->read.state == TASKWORKER_READ_PENDING )
             break;
     }
+    /* Asked of a task that is not running: the next run asks again. */
+    memset(&client->task->park_req, 0, sizeof(client->task->park_req));
     ToriRS_IOBatch_Free(io);
     return done;
 }

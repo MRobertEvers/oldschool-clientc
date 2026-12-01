@@ -6006,7 +6006,7 @@ TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskwo
 	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c perf/torirs_perf.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
-TASKWORKER_TEST_KINDS_FLAG = '-DTASKWORKER_TEST_KINDS=TASKWORKER_KIND(TEST_ECHO, TestEcho)'
+TASKWORKER_TEST_KINDS_FLAG = '-DTASKWORKER_TEST_KINDS=TASKWORKER_KIND(TEST_ECHO, TestEcho) TASKWORKER_KIND(TEST_TALLY, TestTally)'
 ifneq ($(filter win32 win64,$(PLATFORM)),)
 TASKWORKER_TEST_LIBS = -lm -static -static-libgcc $(filter -Wl$(COMMA)--subsystem% -mcrtdll%,$(PLATFORM_LDFLAGS)) -lkernel32
 else

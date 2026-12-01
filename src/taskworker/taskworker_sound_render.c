@@ -433,6 +433,8 @@ TaskWorker_SoundRender_Prepare(void)
 
 struct TaskWorker_Type const TaskWorker_SoundRender_Type = {
     .name = "TaskWorker_SoundRender",
+    /* Each message stands alone: RENDER_ID, or the record after a MISSING. */
+    .conversation = TASKWORKER_STATELESS,
     /* The record, its decode, the render's working buffers and the reply:
      * the longest osrs242 effect renders to about 200 KB; the reference
      * table of the effects table decodes to well under 1 MB. */
