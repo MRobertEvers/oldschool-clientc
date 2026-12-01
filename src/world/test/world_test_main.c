@@ -65,6 +65,7 @@ main(void)
     test_minusedlevel_entity_draw();
     test_spawned_entity_first_placement_snaps();
     test_rebuild_shift();
+    test_window_park_and_place();
     test_loc_changes_take_standing();
     test_exact_move_across_far_teleport();
     test_obj_raise();

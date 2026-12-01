@@ -1760,6 +1760,58 @@ test_spawned_entity_first_placement_snaps(void)
     World_Free(world);
 }
 
+/* A background rebuild's window parks a mover whose tile is off the old
+ * scene with its absolute tile kept; the swap places it from that tile, after
+ * the shift -- which would otherwise have "unparked" a 255 to 255 - d. */
+void
+test_window_park_and_place(void)
+{
+    printf("TEST: window park, placed at the swap from the absolute tile\n");
+
+    struct World* world = World_TestMakeReady(104);
+    struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
+    int pi = World_PlayerSpawn(world, 1, 0, 60, 70, idle);
+    int ni = World_NpcSpawn(world, 2, 5, 0, 20, 30, 1, idle);
+    int gone = World_NpcSpawn(world, 3, 6, 0, 10, 10, 1, idle);
+    struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
+    struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
+    struct WorldEntity_NPC* far = World_EntityPoolGet(&world->entities.npc, gone);
+
+    /* Old scene at 3152,3184; the window's new scene 8 tiles east and 192
+     * north. The player teleports to 3213,3424, the npc stands at 3220,3430:
+     * both off the old scene. A third npc is off both scenes. */
+    player->view_placement.abs_x = 3213;
+    player->view_placement.abs_z = 3424;
+    player->view_placement.has_abs = 1;
+    World_PlayerPark(world, pi);
+    npc->view_placement.abs_x = 3220;
+    npc->view_placement.abs_z = 3430;
+    npc->view_placement.has_abs = 1;
+    World_NpcPark(world, ni);
+    far->view_placement.abs_x = 9000;
+    far->view_placement.abs_z = 9000;
+    far->view_placement.has_abs = 1;
+    World_NpcPark(world, gone);
+    TEST_ASSERT(player->view_placement.parked && player->pathing.route_x[0] == 255 &&
+                    player->pathing.route_length == 0 && player->grid_position.x == 255,
+                "the player is parked off the scene");
+    TEST_ASSERT(player->draw_position.x == 255u * 128u + 64u, "its draw position is pinned there");
+
+    /* The swap: the scene moves, then the parked are placed. */
+    World_ShiftEntities(world, 8, 192);
+    TEST_ASSERT(World_PlaceParked(world, 3160, 3376) == 2, "two placed, one still off the scene");
+    TEST_ASSERT(!player->view_placement.parked && player->pathing.route_x[0] == 3213 - 3160 &&
+                    player->pathing.route_z[0] == 3424 - 3376,
+                "the player stands on its absolute tile in the new scene");
+    TEST_ASSERT(player->draw_position.x == (uint32_t)((3213 - 3160) * 128 + 64), "and is drawn there");
+    TEST_ASSERT(!npc->view_placement.parked && npc->pathing.route_x[0] == 3220 - 3160 &&
+                    npc->pathing.route_z[0] == 3430 - 3376,
+                "so does the npc");
+    TEST_ASSERT(far->view_placement.parked && far->pathing.route_x[0] == 255 && far->pathing.route_z[0] == 255,
+                "one off the new scene too stays parked, not unparked by the shift");
+    World_Free(world);
+}
+
 /* REBUILD_NORMAL relocation (Client-TS rebuild handler): the scene base moved
  * by (dx, dz) tiles; kept entities shift by the negation, out-of-scene ones
  * park on tile 255, and projectiles/spotanims clear at scene build. */
