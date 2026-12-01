@@ -456,7 +456,12 @@ App_TaskJobStep(
         int steps = 0;
         int moved = 0;
 
-        assert(rounds <= APP_ASYNC_STEP_LIMIT && "a job's slice is not converging");
+        /* A runaway backstop, as the parallel pump's. */
+        if( rounds > APP_ASYNC_STEP_LIMIT )
+        {
+            TaskRunner_ContractBreach("a job's slice ran past APP_ASYNC_STEP_LIMIT rounds");
+            abort();
+        }
         stat = TaskRunner_RunTreeUntil(&app->background_runner, app_job_tree_has, job, &job->join, deadline_us);
         if( job->join <= 0 || stat == TASK_RUNNER_SPENT || TaskRunner_Now(&app->background_runner) >= deadline_us )
             break;
