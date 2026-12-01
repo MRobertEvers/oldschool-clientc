@@ -2586,9 +2586,24 @@ world_builder_minimap_spread_mapfunctions(struct WorldBuilder* builder)
         int z = icon->z;
         int stx = x;
         int stz = z;
+        /* The walk's coin is the icon's own, not the process-wide rand():
+         * a hash of its ABSOLUTE tile, plane and function, stepped as an LCG.
+         * rand() made where an icon lands depend on how many rand() calls
+         * came before the build -- a client script's `random` in the packets
+         * a background rebuild executes before its swap moved every icon of
+         * the new scene off where the blocking flow put it -- and made the
+         * build draw from the sequence the scripts draw from after it. The
+         * spread is the reference's (±3 tiles, 10 collision-respecting
+         * steps); only which way each step goes is now the tile's. */
+        uint32_t seed = (uint32_t)(world->_base_tile_x + x) * 73856093u ^
+                        (uint32_t)(world->_base_tile_z + z) * 19349663u ^
+                        (uint32_t)icon->level * 83492791u ^ (uint32_t)func * 2654435761u;
         for( int step = 0; step < 10; step++ )
         {
-            int r = rand() & 3;
+            int r;
+
+            seed = seed * 1664525u + 1013904223u;
+            r = (int)(seed >> 16) & 3;
             if( r == 0 && stx > 0 && stx > x - 3 && collision_map_can_step_west(cm, stx, stz) )
                 stx--;
             if( r == 1 && stx < cm->size_x - 1 && stx < x + 3 &&
