@@ -76,6 +76,423 @@ trspk_bake_release_uploaded(
         bake->pages_released += trspk_vbo_release_pages_below(vbo, vbo->vertex_count >> TRSPK_PAGE_SHIFT);
 }
 
+/* ---- THE GPU POOL (trspk_bake.h) ------------------------------------------------ */
+
+/* The frame step from which a buffer last drawn at `drawn_frame` (if `drawn`)
+ * may be written: TRSPK_BAKE_FRAMES_IN_FLIGHT steps on, or now. */
+static uint32_t
+trspk_bake_pool_ready_from(
+    struct TRSPK_Bake const* bake,
+    bool drawn,
+    uint32_t drawn_frame)
+{
+    return drawn ? drawn_frame + TRSPK_BAKE_FRAMES_IN_FLIGHT : bake->frame_serial;
+}
+
+static bool
+trspk_bake_spare_ready(
+    struct TRSPK_Bake const* bake,
+    struct TRSPK_BakeSpare const* spare)
+{
+    return (int32_t)(bake->frame_serial - spare->ready_frame) >= 0;
+}
+
+/* A buffer given back: a spare, written again from `ready_frame`. A full
+ * list deletes it instead. */
+static void
+trspk_bake_spare_push(
+    struct TRSPK_Bake* bake,
+    struct TRSPK_BakeSpare* list,
+    uint32_t* count,
+    uint32_t buffer,
+    uint32_t ready_frame,
+    bool arena)
+{
+    assert(buffer);
+    if( *count == TRSPK_BAKE_SPARE_MAX )
+    {
+        bake->backend.buffer_delete(bake->backend.ctx, buffer);
+        if( arena )
+            bake->pool.arenas_deleted++;
+        else
+            bake->pool.pages_deleted++;
+        trspk_bake_prof_pool(bake);
+        return;
+    }
+    list[*count].buffer = buffer;
+    list[*count].ready_frame = ready_frame;
+    (*count)++;
+}
+
+/* The oldest spare that may be written, taken; 0 when none may. */
+static uint32_t
+trspk_bake_spare_take(
+    struct TRSPK_Bake const* bake,
+    struct TRSPK_BakeSpare* list,
+    uint32_t* count)
+{
+    for( uint32_t i = 0u; i < *count; i++ )
+    {
+        uint32_t const buffer = list[i].buffer;
+        if( !trspk_bake_spare_ready(bake, &list[i]) )
+            continue;
+        memmove(&list[i], &list[i + 1u], (size_t)(*count - i - 1u) * sizeof(*list));
+        (*count)--;
+        return buffer;
+    }
+    return 0u;
+}
+
+/* Buffers that are not a spare free to take now: the builds' and the held. */
+static uint32_t
+trspk_bake_pool_arenas_held(struct TRSPK_Bake const* bake)
+{
+    struct TRSPK_BakePool const* pool = &bake->pool;
+    uint32_t held = pool->arena_count[0] + pool->arena_count[1];
+    for( uint32_t i = 0u; i < pool->spare_arena_count; i++ )
+        held += trspk_bake_spare_ready(bake, &pool->spare_arenas[i]) ? 0u : 1u;
+    return held;
+}
+
+static uint32_t
+trspk_bake_pool_arena_total(struct TRSPK_Bake const* bake)
+{
+    return bake->pool.arena_count[0] + bake->pool.arena_count[1] + bake->pool.spare_arena_count;
+}
+
+static uint64_t
+trspk_bake_arena_bytes(struct TRSPK_Bake const* bake)
+{
+    return (uint64_t)TRSPK_BAKE_ARENA_VERTICES * bake->caps.vertex_bytes;
+}
+
+/* Arenas the pool may hold for a stage: the cap's two builds; no cap, two of
+ * the largest build. */
+static uint32_t
+trspk_bake_pool_arena_cap(struct TRSPK_Bake const* bake)
+{
+    uint64_t const arena_bytes = trspk_bake_arena_bytes(bake);
+    if( bake->caps.gpu_world_cap_bytes == 0u || arena_bytes == 0u )
+        return 2u * TRSPK_BAKE_ARENA_MAX;
+    return (uint32_t)(bake->caps.gpu_world_cap_bytes / arena_bytes);
+}
+
+/* One ARENA a frame step: 0 when this step made one already. Two exceptions:
+ *   - a drawn build on the REPLACE PATH takes what its upload reaches: no
+ *     world is drawn, the app shows "Loading - please wait.", and an upload
+ *     held to one arena a step kept the baked pages on the CPU (the login
+ *     build's malloc high-water 410 -> 550 MB, its whole 90 -> 225 ms on the
+ *     Mac); an in-place build used to make its one buffer of the whole size
+ *     at END, the same cost in one frame;
+ *   - a page buffer (a quarter of an arena) is made whenever asked: a pose is
+ *     drawn the frame it is baked, so its page cannot wait. */
+static uint32_t
+trspk_bake_pool_create(
+    struct TRSPK_Bake* bake,
+    uint32_t vertices)
+{
+    struct TRSPK_BakePool* pool = &bake->pool;
+    uint32_t buffer;
+    bool const arena = vertices == TRSPK_BAKE_ARENA_VERTICES;
+    if( arena && pool->arena_made_this_step && !bake->replacing )
+        return 0u;
+    buffer = bake->backend.buffer_create(bake->backend.ctx, vertices);
+    if( !buffer )
+        return 0u;
+    if( arena )
+    {
+        pool->arena_made_this_step = true; /* cleared at the step's end */
+        pool->arenas_made++;
+    }
+    else
+        pool->pages_made++;
+    trspk_bake_prof_pool(bake);
+    return buffer;
+}
+
+static void
+trspk_bake_pool_return_arenas(
+    struct TRSPK_Bake* bake,
+    enum TRSPK_BakeSide side,
+    uint32_t from,
+    bool drawn,
+    uint32_t drawn_frame)
+{
+    struct TRSPK_BakePool* pool = &bake->pool;
+    uint32_t const ready = trspk_bake_pool_ready_from(bake, drawn, drawn_frame);
+    if( !bake->pooled )
+        return;
+    for( uint32_t k = from; k < pool->arena_count[side]; k++ )
+        trspk_bake_spare_push(bake, pool->spare_arenas, &pool->spare_arena_count, pool->arenas[side][k], ready, true);
+    if( pool->arena_count[side] > from )
+        pool->arena_count[side] = from;
+    pool->active_frame = bake->frame_serial;
+}
+
+uint32_t
+trspk_bake_arena_take(
+    struct TRSPK_Bake* bake,
+    enum TRSPK_BakeSide side,
+    uint32_t k)
+{
+    struct TRSPK_BakePool* pool;
+    assert(bake);
+    assert(bake->pooled);
+    assert((unsigned)side < 2u);
+    /* More than TRSPK_BAKE_ARENA_MAX arenas is a build three times the
+     * densest region there is. */
+    assert(k < TRSPK_BAKE_ARENA_MAX);
+    pool = &bake->pool;
+    while( pool->arena_count[side] <= k )
+    {
+        uint32_t buffer = trspk_bake_spare_take(bake, pool->spare_arenas, &pool->spare_arena_count);
+        if( !buffer )
+            buffer = trspk_bake_pool_create(bake, TRSPK_BAKE_ARENA_VERTICES);
+        if( !buffer )
+            return 0u;
+        pool->arenas[side][pool->arena_count[side]++] = buffer;
+        pool->active_frame = bake->frame_serial;
+        if( trspk_bake_pool_arena_total(bake) > pool->arenas_high )
+            pool->arenas_high = trspk_bake_pool_arena_total(bake);
+    }
+    return pool->arenas[side][k];
+}
+
+uint32_t
+trspk_bake_arena_buffer(
+    struct TRSPK_Bake const* bake,
+    enum TRSPK_BakeSide side,
+    uint32_t k)
+{
+    assert(bake);
+    assert((unsigned)side < 2u);
+    return k < bake->pool.arena_count[side] ? bake->pool.arenas[side][k] : 0u;
+}
+
+uint32_t
+trspk_bake_arena_count(
+    struct TRSPK_Bake const* bake,
+    enum TRSPK_BakeSide side)
+{
+    assert(bake);
+    assert((unsigned)side < 2u);
+    return bake->pool.arena_count[side];
+}
+
+/* The last frame step before this one that drew `page`'s buffer. */
+static uint32_t
+trspk_bake_page_last_draw(
+    struct TRSPK_Bake const* bake,
+    uint32_t page)
+{
+    struct TRSPK_BakePool const* pool = &bake->pool;
+    return pool->page_drawn_frame[page] == bake->frame_serial + 1u ? pool->page_prev_drawn_frame[page]
+                                                                   : pool->page_drawn_frame[page];
+}
+
+uint32_t
+trspk_bake_page_write(
+    struct TRSPK_Bake* bake,
+    uint32_t page,
+    uint32_t* out_previous,
+    bool* out_fresh)
+{
+    struct TRSPK_BakePool* pool;
+    uint32_t const never = bake->frame_serial - TRSPK_BAKE_FRAMES_IN_FLIGHT;
+    uint32_t last;
+    uint32_t fresh;
+    assert(bake);
+    assert(bake->pooled);
+    assert(out_previous);
+    assert(out_fresh);
+    /* The pose cache's cap keeps the static group to about a third of this. */
+    assert(page < TRSPK_BAKE_POSE_PAGE_MAX);
+    pool = &bake->pool;
+    *out_previous = 0u;
+    *out_fresh = page >= pool->page_count;
+    while( pool->page_count <= page )
+    {
+        uint32_t buffer = trspk_bake_spare_take(bake, pool->spare_pages, &pool->spare_page_count);
+        if( !buffer )
+            buffer = trspk_bake_pool_create(bake, TRSPK_PAGE_VERTICES);
+        if( !buffer )
+            return 0u;
+        pool->pages[pool->page_count] = buffer;
+        pool->page_drawn_frame[pool->page_count] = never;
+        pool->page_prev_drawn_frame[pool->page_count] = never;
+        pool->page_count++;
+        pool->page_active_frame = bake->frame_serial;
+    }
+    last = trspk_bake_page_last_draw(bake, page);
+    if( (int32_t)(last + TRSPK_BAKE_FRAMES_IN_FLIGHT - bake->frame_serial) <= 0 )
+        return pool->pages[page];
+    /* A frame in flight may read it: the write goes to another buffer, which
+     * the page's draws use from now on (this frame's too: a draw names the
+     * page, not the buffer); the old one is held from its last draw. */
+    fresh = trspk_bake_spare_take(bake, pool->spare_pages, &pool->spare_page_count);
+    if( !fresh )
+        fresh = trspk_bake_pool_create(bake, TRSPK_PAGE_VERTICES);
+    if( !fresh )
+        return 0u;
+    *out_previous = pool->pages[page];
+    trspk_bake_spare_push(bake,
+        pool->spare_pages,
+        &pool->spare_page_count,
+        pool->pages[page],
+        last + TRSPK_BAKE_FRAMES_IN_FLIGHT,
+        false);
+    pool->pages[page] = fresh;
+    pool->page_prev_drawn_frame[page] = never;
+    if( pool->page_drawn_frame[page] != bake->frame_serial + 1u )
+        pool->page_drawn_frame[page] = never;
+    pool->page_renames++;
+    pool->page_active_frame = bake->frame_serial;
+    return fresh;
+}
+
+void
+trspk_bake_pages_trim(
+    struct TRSPK_Bake* bake,
+    uint32_t count)
+{
+    struct TRSPK_BakePool* pool;
+    assert(bake);
+    pool = &bake->pool;
+    while( pool->page_count > count )
+    {
+        uint32_t const page = --pool->page_count;
+        trspk_bake_spare_push(
+            bake,
+            pool->spare_pages,
+            &pool->spare_page_count,
+            pool->pages[page],
+            pool->page_drawn_frame[page] + TRSPK_BAKE_FRAMES_IN_FLIGHT,
+            false);
+    }
+}
+
+static void
+trspk_bake_pool_clear(
+    struct TRSPK_Bake* bake,
+    bool delete_buffers)
+{
+    struct TRSPK_BakePool* pool = &bake->pool;
+    if( delete_buffers && bake->pooled )
+    {
+        for( uint32_t side = 0u; side < 2u; side++ )
+            for( uint32_t k = 0u; k < pool->arena_count[side]; k++ )
+                bake->backend.buffer_delete(bake->backend.ctx, pool->arenas[side][k]);
+        for( uint32_t i = 0u; i < pool->spare_arena_count; i++ )
+            bake->backend.buffer_delete(bake->backend.ctx, pool->spare_arenas[i].buffer);
+        for( uint32_t i = 0u; i < pool->page_count; i++ )
+            bake->backend.buffer_delete(bake->backend.ctx, pool->pages[i]);
+        for( uint32_t i = 0u; i < pool->spare_page_count; i++ )
+            bake->backend.buffer_delete(bake->backend.ctx, pool->spare_pages[i].buffer);
+    }
+    pool->arena_count[0] = 0u;
+    pool->arena_count[1] = 0u;
+    pool->spare_arena_count = 0u;
+    pool->page_count = 0u;
+    pool->spare_page_count = 0u;
+    pool->stage_drawn = false;
+    trspk_bake_prof_pool(bake);
+}
+
+void
+trspk_bake_pool_release(struct TRSPK_Bake* bake)
+{
+    assert(bake);
+    trspk_bake_pool_clear(bake, true);
+}
+
+void
+trspk_bake_pool_forget(struct TRSPK_Bake* bake)
+{
+    assert(bake);
+    trspk_bake_pool_clear(bake, false);
+}
+
+uint64_t
+trspk_bake_pool_bytes(struct TRSPK_Bake const* bake)
+{
+    struct TRSPK_BakePool const* pool;
+    assert(bake);
+    pool = &bake->pool;
+    return (uint64_t)trspk_bake_pool_arena_total(bake) * trspk_bake_arena_bytes(bake) +
+           (uint64_t)(pool->page_count + pool->spare_page_count) * TRSPK_PAGE_VERTICES * bake->caps.vertex_bytes;
+}
+
+/* The stage's arenas go back: the retired build's after a swap (held until
+ * its last draw is in flight no more), a cancelled stage's at once. */
+static void
+trspk_bake_pool_release_stage(struct TRSPK_Bake* bake)
+{
+    struct TRSPK_BakePool* pool = &bake->pool;
+    trspk_bake_pool_return_arenas(bake, TRSPK_BAKE_SIDE_STAGE, 0u, pool->stage_drawn, pool->stage_drawn_frame);
+    pool->stage_drawn = false;
+}
+
+/* After the step's work: one arena made AHEAD of an open stage's need (what
+ * the scene it replaces took, or what the stage has placed if more, and a
+ * sixteenth for the pages a record skipped to), within the cap; or, after the
+ * quiet period, one spare deleted. */
+static void
+trspk_bake_pool_step(struct TRSPK_Bake* bake)
+{
+    struct TRSPK_BakePool* pool = &bake->pool;
+    struct TRSPK_WorldBuild const* build = bake->build;
+    if( !bake->pooled )
+        return;
+    if( trspk_world_build_stage_open(build) && bake->caps.stage_prebake )
+    {
+        uint64_t want_vertices = build->stage.record_vertices;
+        uint64_t want;
+        pool->active_frame = bake->frame_serial;
+        if( build->world.batch && trspk_batch32_vbo(build->world.batch)->vertex_count > want_vertices )
+            want_vertices = trspk_batch32_vbo(build->world.batch)->vertex_count;
+        want_vertices += want_vertices / 16u;
+        want = (want_vertices + TRSPK_BAKE_ARENA_VERTICES - 1u) / TRSPK_BAKE_ARENA_VERTICES;
+        if( want > TRSPK_BAKE_ARENA_MAX )
+            want = TRSPK_BAKE_ARENA_MAX;
+        if( pool->arena_count[TRSPK_BAKE_SIDE_STAGE] + pool->spare_arena_count < want &&
+            trspk_bake_pool_arena_total(bake) < trspk_bake_pool_arena_cap(bake) &&
+            pool->spare_arena_count < TRSPK_BAKE_SPARE_MAX )
+        {
+            uint32_t const buffer = trspk_bake_pool_create(bake, TRSPK_BAKE_ARENA_VERTICES);
+            if( buffer )
+            {
+                trspk_bake_spare_push(
+                    bake, pool->spare_arenas, &pool->spare_arena_count, buffer, bake->frame_serial, true);
+                if( trspk_bake_pool_arena_total(bake) > pool->arenas_high )
+                    pool->arenas_high = trspk_bake_pool_arena_total(bake);
+            }
+        }
+    }
+    else if( bake->frame_serial - pool->active_frame >= TRSPK_BAKE_POOL_QUIET_FRAMES &&
+             pool->spare_arena_count > 0u && trspk_bake_spare_ready(bake, &pool->spare_arenas[0]) )
+    {
+        /* Quiet: the spare arenas go, one a step. */
+        bake->backend.buffer_delete(bake->backend.ctx, pool->spare_arenas[0].buffer);
+        memmove(&pool->spare_arenas[0], &pool->spare_arenas[1],
+            (size_t)(pool->spare_arena_count - 1u) * sizeof(pool->spare_arenas[0]));
+        pool->spare_arena_count--;
+        pool->arenas_deleted++;
+        trspk_bake_prof_pool(bake);
+    }
+    /* No page made or renamed for as long: the spare pages go, one a step. */
+    if( bake->frame_serial - pool->page_active_frame >= TRSPK_BAKE_POOL_QUIET_FRAMES &&
+        pool->spare_page_count > 0u && trspk_bake_spare_ready(bake, &pool->spare_pages[0]) )
+    {
+        bake->backend.buffer_delete(bake->backend.ctx, pool->spare_pages[0].buffer);
+        memmove(&pool->spare_pages[0], &pool->spare_pages[1],
+            (size_t)(pool->spare_page_count - 1u) * sizeof(pool->spare_pages[0]));
+        pool->spare_page_count--;
+        pool->pages_deleted++;
+        trspk_bake_prof_pool(bake);
+    }
+    pool->arena_made_this_step = false; /* the next step may make one */
+}
+
 void
 trspk_bake_init(
     struct TRSPK_Bake* bake,
@@ -92,10 +509,13 @@ trspk_bake_init(
     assert(backend->stage_reserve);
     assert(backend->scene);
     assert(backend->stage_release);
+    /* The pool's two halves come together. */
+    assert(!backend->buffer_create == !backend->buffer_delete);
     memset(bake, 0, sizeof(*bake));
     bake->build = build;
     bake->backend = *backend;
     bake->caps = caps;
+    bake->pooled = backend->buffer_create != NULL;
     trspk_bake_prof_attach(bake);
 }
 
@@ -174,6 +594,10 @@ trspk_bake_event(
         trspk_bake_slot_transient(bake, &bake->build->stage);
         bake->stage_sent_frames = 0u;
         bake->stage_prepared_said = false;
+        /* A retired build's arenas not given back yet (a stage begun before
+         * the step after a swap) go now, held: the new stage writes none of
+         * them. */
+        trspk_bake_pool_release_stage(bake);
         trspk_bake_prof_event(bake, "stage_begin", 0u, 0u);
         return;
     }
@@ -182,6 +606,8 @@ trspk_bake_event(
         struct TRSPK_WorldBuild* build = bake->build;
         build->world.uploaded_seq = 0u;
         build->stage.uploaded_seq = 0u;
+        /* The pool's buffers went with the context: forgotten, not deleted. */
+        trspk_bake_pool_forget(bake);
         /* No CPU copy to send again: baked again, from the records. */
         if( bake->caps.free_after_upload )
         {
@@ -207,6 +633,7 @@ trspk_bake_event(
         bake->stage_sent_frames = 0u;
         bake->build->stage_release_pending = true;
         bake->backend.stage_release(bake->backend.ctx);
+        trspk_bake_pool_release_stage(bake);
         return;
     }
     trspk_bake_world_reset(bake);
@@ -224,9 +651,32 @@ trspk_bake_event(
         trspk_bake_set_replacing(bake, true);
     }
     else if( event == TRSPK_BAKE_EV_CLEAR )
+    {
         trspk_bake_set_replacing(bake, false);
+        trspk_bake_pool_return_arenas(
+            bake, TRSPK_BAKE_SIDE_WORLD, 0u, bake->world_drawn_ever, bake->world_drawn_frame);
+    }
     else if( event == TRSPK_BAKE_EV_SWAP )
+    {
+        /* The builds' arenas go with them; the retired build's are given
+         * back by the next step (stage_release), held from its last draw. */
+        struct TRSPK_BakePool* pool = &bake->pool;
+        for( uint32_t k = 0u; k < TRSPK_BAKE_ARENA_MAX; k++ )
+        {
+            uint32_t const arena = pool->arenas[0][k];
+            pool->arenas[0][k] = pool->arenas[1][k];
+            pool->arenas[1][k] = arena;
+        }
+        {
+            uint32_t const count = pool->arena_count[0];
+            pool->arena_count[0] = pool->arena_count[1];
+            pool->arena_count[1] = count;
+        }
+        pool->stage_drawn = bake->world_drawn_ever;
+        pool->stage_drawn_frame = bake->world_drawn_frame;
+        pool->active_frame = bake->frame_serial;
         trspk_bake_set_replacing(bake, world->unbaked > 0u || world->uploaded_seq != world->baked_seq);
+    }
     if( event == TRSPK_BAKE_EV_END )
         trspk_bake_prof_event(bake, "end", world->record_count, world->unbaked);
     else if( event == TRSPK_BAKE_EV_SWAP )
@@ -473,7 +923,10 @@ trspk_bake_frame(
      * inside that peak (2026-11-16).
      */
     if( build->stage_release_pending )
+    {
         bake->backend.stage_release(bake->backend.ctx);
+        trspk_bake_pool_release_stage(bake);
+    }
     stage_ready = trspk_bake_stage_ready(bake);
     if( trspk_world_build_has_work(build) || bake->wanted_count > 0u )
     {
@@ -544,7 +997,17 @@ trspk_bake_frame(
     (void)trspk_bake_upload_world(bake);
     {
         struct ToriDraw_Scene* const scene = *bake->backend.scene;
-        if( scene )
+        if( scene && bake->pooled && bake->caps.free_after_upload )
+        {
+            /* The pool against the cap: the builds' arenas and the held ones,
+             * and an arena less of room for the stage's last, part-filled
+             * one. A spare free to take costs the stage nothing new. */
+            uint64_t const arena_bytes = trspk_bake_arena_bytes(bake);
+            uint64_t const cap = bake->caps.gpu_world_cap_bytes;
+            ToriDraw_SceneSetStageGpu(
+                scene, (uint64_t)trspk_bake_pool_arenas_held(bake) * arena_bytes, cap > arena_bytes ? cap - arena_bytes : 1u);
+        }
+        else if( scene )
             ToriDraw_SceneSetStageGpu(
                 scene, trspk_bake_gpu_in_use(bake), bake->caps.free_after_upload ? bake->caps.gpu_world_cap_bytes : 0u);
     }
@@ -563,10 +1026,21 @@ trspk_bake_frame(
             ToriDraw_SceneSetStageRecordBytes(
                 scene,
                 (uint32_t)(build->world.record_vertices * bake->caps.vertex_bytes / build->world.record_count));
+        /* Arenas a larger build left past this one's end go back. */
+        if( bake->pooled && build->world.batch )
+        {
+            uint32_t const vertices = trspk_batch32_vbo(build->world.batch)->vertex_count;
+            trspk_bake_pool_return_arenas(bake,
+                TRSPK_BAKE_SIDE_WORLD,
+                (vertices + TRSPK_BAKE_ARENA_VERTICES - 1u) / TRSPK_BAKE_ARENA_VERTICES,
+                bake->world_drawn_ever,
+                bake->world_drawn_frame);
+        }
         if( bake->backend.world_whole )
             bake->backend.world_whole(bake->backend.ctx);
         trspk_bake_prof_event(bake, "baked", build->world.record_count, 0u);
     }
+    trspk_bake_pool_step(bake);
     trspk_bake_prof_frame_end(bake);
 }
 

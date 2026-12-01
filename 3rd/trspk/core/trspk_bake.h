@@ -167,6 +167,117 @@ trspk_bake_gpu_cap_bytes(
     uint32_t vertex_bytes,
     bool low_memory);
 
+/*
+ * THE GPU POOL (round 2b): a lane whose world lives in fixed-size GPU
+ * buffers. The back end only makes and deletes buffers of the two sizes
+ * below (backend.buffer_create / _delete); everything else is here.
+ *
+ *   ARENAS     a world build's vertices, TRSPK_BAKE_ARENA_VERTICES each: the
+ *              build's vertex v is vertex (v & mask) of its arena
+ *              (v >> TRSPK_BAKE_ARENA_SHIFT). A record never crosses a page,
+ *              and an arena is whole pages, so a record never crosses one.
+ *              A build takes its arenas as its upload reaches them; a swap
+ *              exchanges the two builds' lists; a retired, cancelled or
+ *              cleared build gives them back; a rebuild creates NO buffer
+ *              when the pool already holds enough.
+ *   POSE PAGES the retained static group (animated-loc poses, changed
+ *              locs), one TRSPK_PAGE_VERTICES buffer per page of its CPU
+ *              copy. A page whose buffer a frame in flight may read is never
+ *              written: its write goes to a spare page buffer (the back end
+ *              copies the page's old contents across on the GPU, then
+ *              writes the new span), which becomes the page's buffer, and
+ *              the old one is held back.
+ *
+ * The rules:
+ *   - a buffer given back is HELD until the last frame that may have drawn
+ *     from it is TRSPK_BAKE_FRAMES_IN_FLIGHT frame steps old;
+ *   - at most ONE arena is created a frame step (13 MiB at 52 B a vertex:
+ *     3.6 ms on an Iris Xe, ANGLE Vulkan, 2026-12-01) -- except for a drawn
+ *     build on the replace path, which draws no world -- and
+ *     while a stage is open the pool creates one a frame AHEAD of need, up
+ *     to what the scene it replaces took, so the stage's bake finds them;
+ *   - after TRSPK_BAKE_POOL_QUIET_FRAMES frame steps with no rebuild, the
+ *     spares go, one a frame step (the owner chose shrinking over keeping
+ *     the high-water mark);
+ *   - the job's stage decision counts the arenas the builds hold and the
+ *     held ones against the cap (ToriDraw_SceneSetStageGpu).
+ * Frame steps and counts only: a frame-locked run reads no clock here.
+ */
+#define TRSPK_BAKE_ARENA_PAGES 4u
+#define TRSPK_BAKE_ARENA_SHIFT (TRSPK_PAGE_SHIFT + 2u)
+#define TRSPK_BAKE_ARENA_VERTICES (1u << TRSPK_BAKE_ARENA_SHIFT)
+/* Arenas one build may hold: 192 pages, 2.9x the densest region seen (67). */
+#define TRSPK_BAKE_ARENA_MAX 48u
+/* Pages of the retained static group: the pose cache's cap is 32 pages on a
+ * desktop (TRSPK_POSE_CACHE_VERTICES), 8 on a low-memory device. */
+#define TRSPK_BAKE_POSE_PAGE_MAX 96u
+/* Spare buffers of each kind the pool keeps at most. */
+#define TRSPK_BAKE_SPARE_MAX 96u
+/* 600 frame steps: 5 s at 120 Hz, 10 s at 60 Hz. Long enough that a rebuild
+ * cancelled and begun again (a teleport chain) reuses the retired scene's
+ * arenas; short enough that a spare scene (~216 MB on the GPU) goes back well
+ * before the next ordinary region crossing (15-18 s apart in the reported
+ * session), whose arenas are then made again one a frame ahead of need. */
+#define TRSPK_BAKE_POOL_QUIET_FRAMES 600u
+
+static inline uint32_t
+trspk_bake_arena_of(uint32_t vertex)
+{
+    return vertex >> TRSPK_BAKE_ARENA_SHIFT;
+}
+
+static inline uint32_t
+trspk_bake_arena_offset(uint32_t vertex)
+{
+    return vertex & (TRSPK_BAKE_ARENA_VERTICES - 1u);
+}
+
+/* A spare buffer and the frame step from which it may be written. */
+struct TRSPK_BakeSpare
+{
+    uint32_t buffer;
+    uint32_t ready_frame;
+};
+
+struct TRSPK_BakePool
+{
+    /* Each build's arenas, in order (side TRSPK_BAKE_SIDE_*). */
+    uint32_t arenas[2][TRSPK_BAKE_ARENA_MAX];
+    uint32_t arena_count[2];
+    /* The last frame step that drew the STAGE side's arenas: after a swap
+     * they are the retired build's. */
+    uint32_t stage_drawn_frame;
+    bool stage_drawn;
+    struct TRSPK_BakeSpare spare_arenas[TRSPK_BAKE_SPARE_MAX];
+    uint32_t spare_arena_count;
+    /* The static group's page buffers; the frame step each was last drawn,
+     * and the one before that (a page is marked drawn as the frame places
+     * it, before the frame's upload: what may still be READING it then is
+     * the earlier draw). */
+    uint32_t pages[TRSPK_BAKE_POSE_PAGE_MAX];
+    uint32_t page_drawn_frame[TRSPK_BAKE_POSE_PAGE_MAX];
+    uint32_t page_prev_drawn_frame[TRSPK_BAKE_POSE_PAGE_MAX];
+    uint32_t page_count;
+    struct TRSPK_BakeSpare spare_pages[TRSPK_BAKE_SPARE_MAX];
+    uint32_t spare_page_count;
+    /* An arena was made this frame step (one a step). */
+    bool arena_made_this_step;
+    /* The frame step of the last rebuild event: the quiet period runs from
+     * it. */
+    uint32_t active_frame;
+    /* The frame step a page buffer was last made or renamed: spare pages go
+     * after the quiet period from it. */
+    uint32_t page_active_frame;
+    /* Counts, for the profile and the tests. */
+    uint32_t arenas_made;
+    uint32_t arenas_deleted;
+    uint32_t pages_made;
+    uint32_t pages_deleted;
+    uint32_t arenas_high;
+    /* Page writes that went to a fresh buffer because the page was in flight. */
+    uint64_t page_renames;
+};
+
 /* The mechanism, a renderer's. `ctx` is passed back to each. */
 struct TRSPK_BakeBackend
 {
@@ -205,6 +316,13 @@ struct TRSPK_BakeBackend
     /* Optional, profiling only: a capture's summary, a JSON object, for the
      * black box or the log (NULL: nowhere). */
     void (*report)(void* ctx, char const* kind, char const* json);
+    /* Optional, THE GPU POOL (both or neither): make a GPU buffer of
+     * `vertices` (TRSPK_BAKE_ARENA_VERTICES or TRSPK_PAGE_VERTICES) x
+     * caps.vertex_bytes, contents undefined; 0 when the GPU refused (the back
+     * end reports that itself). Delete one. Without them the lane keeps one
+     * buffer per build and the pool is not used. */
+    uint32_t (*buffer_create)(void* ctx, uint32_t vertices);
+    void (*buffer_delete)(void* ctx, uint32_t buffer);
 };
 
 /* Frame steps a buffer drawn from may still be read by the GPU after its
@@ -252,6 +370,9 @@ struct TRSPK_Bake
     /* The scene was told the open stage is prepared. */
     bool stage_prepared_said;
     bool world_whole_said;
+    /* THE GPU POOL, with backend.buffer_create. */
+    bool pooled;
+    struct TRSPK_BakePool pool;
 };
 
 void
@@ -280,6 +401,88 @@ trspk_bake_note_drawn_write(
 /* The drawn build is on the replace path: draw no world. */
 bool
 trspk_bake_world_pending(struct TRSPK_Bake const* bake);
+
+/*
+ * THE GPU POOL, for the back end's upload and draw (bake->pooled).
+ *
+ *   arena_take    the buffer of arena `k` of `side`'s build, taken from the
+ *                 spares (or made) if the build has none yet -- and every
+ *                 arena below it. 0: not this frame step (one creation a
+ *                 step, spent) or the GPU refused; the upload stops there
+ *                 and says it is not complete.
+ *   arena_buffer  arena `k` of `side`'s build, 0 if it has none (a draw).
+ *   arena_count   arenas `side`'s build holds.
+ *   page_write    the buffer to write page `page` of the static group into,
+ *                 made or taken if the page has none (*out_fresh: then the
+ *                 back end sends the page's whole used range). When its buffer
+ *                 may still be read by a frame in flight, a spare replaces
+ *                 it: *out_previous is the old one, whose contents the back
+ *                 end copies across on the GPU before it writes the new span
+ *                 (0: nothing to copy). Returns 0: not this frame step.
+ *   page_buffer   page `page`'s buffer for a draw (0 none); page_drawn marks
+ *                 it read by this frame.
+ *   pages_trim    the static group holds `count` pages now: the rest go back.
+ *   pool_release  every buffer deleted (the renderer's GL objects go);
+ *                 pool_forget, every one forgotten (the context lost them).
+ *   pool_bytes    the GPU bytes the pool's buffers take, all of them.
+ */
+uint32_t
+trspk_bake_arena_take(
+    struct TRSPK_Bake* bake,
+    enum TRSPK_BakeSide side,
+    uint32_t k);
+
+uint32_t
+trspk_bake_arena_buffer(
+    struct TRSPK_Bake const* bake,
+    enum TRSPK_BakeSide side,
+    uint32_t k);
+
+uint32_t
+trspk_bake_arena_count(
+    struct TRSPK_Bake const* bake,
+    enum TRSPK_BakeSide side);
+
+uint32_t
+trspk_bake_page_write(
+    struct TRSPK_Bake* bake,
+    uint32_t page,
+    uint32_t* out_previous,
+    bool* out_fresh);
+
+static inline uint32_t
+trspk_bake_page_buffer(
+    struct TRSPK_Bake const* bake,
+    uint32_t page)
+{
+    return page < bake->pool.page_count ? bake->pool.pages[page] : 0u;
+}
+
+static inline void
+trspk_bake_page_drawn(
+    struct TRSPK_Bake* bake,
+    uint32_t page)
+{
+    uint32_t const step = bake->frame_serial + 1u; /* this frame's */
+    if( page >= bake->pool.page_count || bake->pool.page_drawn_frame[page] == step )
+        return;
+    bake->pool.page_prev_drawn_frame[page] = bake->pool.page_drawn_frame[page];
+    bake->pool.page_drawn_frame[page] = step;
+}
+
+void
+trspk_bake_pages_trim(
+    struct TRSPK_Bake* bake,
+    uint32_t count);
+
+void
+trspk_bake_pool_release(struct TRSPK_Bake* bake);
+
+void
+trspk_bake_pool_forget(struct TRSPK_Bake* bake);
+
+uint64_t
+trspk_bake_pool_bytes(struct TRSPK_Bake const* bake);
 
 /* A draw of (element, track, pose): true when the drawn build holds that pose
  * but has not baked and uploaded it yet -- draw nothing (and NOT the model

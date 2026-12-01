@@ -111,6 +111,11 @@ trspk_bake_prof_event(
 char*
 trspk_bake_prof_json(int with_rows);
 
+/* The GPU pool changed size (a buffer made or deleted): a "bake_pool" report
+ * of its counts, for the pool's size over a session. */
+void
+trspk_bake_prof_pool(struct TRSPK_Bake* bake);
+
 #else
 
 #define TRSPK_BAKE_PROF_HOOK(fn) NULL
@@ -168,6 +173,12 @@ trspk_bake_prof_event(
     (void)kind;
     (void)records;
     (void)unbaked;
+}
+
+static inline void
+trspk_bake_prof_pool(struct TRSPK_Bake* bake)
+{
+    (void)bake;
 }
 
 #endif

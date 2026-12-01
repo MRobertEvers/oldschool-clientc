@@ -11,6 +11,12 @@
 #define TRSPK_BAKE_PROF_MAX_CAPTURES 16u
 /* Frames recorded after the drawn build is whole. */
 #define TRSPK_BAKE_PROF_TAIL_FRAMES 30u
+/* Frames remembered while no capture is open, and how far back a capture
+ * reaches into them: its "rebuild" figures run from 1 s before it opens --
+ * before the REBUILD packet, which comes ~0.1 s ahead of STAGE_BEGIN (the
+ * job's gather) -- to the world whole. */
+#define TRSPK_BAKE_PROF_PREROLL 256u
+#define TRSPK_BAKE_PROF_PREROLL_US 1000000u
 
 struct TRSPK_BakeProfRow
 {
@@ -46,6 +52,10 @@ struct TRSPK_BakeProfSummary
     uint32_t gpu_lag_max;
     /* frames whose interval was over 16.7 ms between swap/END and baked */
     uint32_t slow_frames;
+    /* the whole rebuild: from TRSPK_BAKE_PROF_PREROLL_US before the capture
+     * opened to baked, the longest interval and those over 16.7 ms */
+    uint32_t rebuild_max_us;
+    uint32_t rebuild_slow;
     /* Frames that wrote the DRAWN build's buffer, and the sum of that
      * buffer's size over them: ANGLE's D3D11 backend copies the whole buffer
      * from its staging copy at the next draw after any glBufferSubData
@@ -78,6 +88,9 @@ static struct
     uint32_t capture_count; /* ever opened */
     struct TRSPK_Bake* bake; /* the active renderer's: its clock */
     bool wrote_world; /* the last frame wrote the drawn buffer */
+    uint64_t pre_start_us[TRSPK_BAKE_PROF_PREROLL];
+    uint32_t pre_interval_us[TRSPK_BAKE_PROF_PREROLL];
+    uint32_t pre_count;
 } g_trspk_bake_prof;
 
 static struct TRSPK_BakeProfSummary*
@@ -191,7 +204,8 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         "\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu,\"after_write\":[%u,%.2f,%.3f],\"other\":[%u,%.2f,%.3f],"
         "\"vertex_bytes\":%u,\"layout\":\"%s\",\"device\":\"%s\","
         "\"drawn_writes\":[%llu,%llu,%llu],\"drawn_write_mb\":[%.1f,%.1f,%.1f],"
-        "\"cpu_pages\":[%u,%u],\"pages_released\":%llu}",
+        "\"cpu_pages\":[%u,%u],\"pages_released\":%llu,\"rebuild_max\":%.1f,\"rebuild_slow\":%u,"
+        "\"pool\":[%u,%u,%u,%u,%u,%u]}",
         s->opened_by,
         s->records,
         s->unbaked_at_open,
@@ -233,7 +247,15 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_POSE] / 1048576.0,
         bake->build->world.batch ? trspk_vbo_resident_pages(trspk_batch32_vbo(bake->build->world.batch)) : 0u,
         bake->build->stage.batch ? trspk_vbo_resident_pages(trspk_batch32_vbo(bake->build->stage.batch)) : 0u,
-        (unsigned long long)bake->pages_released);
+        (unsigned long long)bake->pages_released,
+        (double)s->rebuild_max_us / 1000.0,
+        s->rebuild_slow,
+        bake->pool.arena_count[0],
+        bake->pool.arena_count[1],
+        bake->pool.spare_arena_count,
+        bake->pool.page_count,
+        bake->pool.spare_page_count,
+        bake->pool.arenas_high);
     bake->backend.report(bake->backend.ctx, "bake_profile", json);
 }
 
@@ -273,6 +295,12 @@ trspk_bake_prof_frame_end(struct TRSPK_Bake* bake)
             s->gpu_lag_max = row->gpu_lag;
         if( s->swap_frame != UINT32_MAX && s->baked_frame == UINT32_MAX && row->interval_us > 16667u )
             s->slow_frames++;
+        if( s->baked_frame == UINT32_MAX )
+        {
+            if( row->interval_us > s->rebuild_max_us )
+                s->rebuild_max_us = row->interval_us;
+            s->rebuild_slow += row->interval_us > 16667u ? 1u : 0u;
+        }
         if( s->swap_frame != UINT32_MAX && s->baked_frame == UINT32_MAX )
         {
             if( g_trspk_bake_prof.wrote_world )
@@ -294,6 +322,12 @@ trspk_bake_prof_frame_end(struct TRSPK_Bake* bake)
         s->frames++;
         if( g_trspk_bake_prof.tail > 0u && --g_trspk_bake_prof.tail == 0u )
             trspk_bake_prof_close(bake);
+    }
+    else
+    {
+        uint32_t const at = g_trspk_bake_prof.pre_count++ % TRSPK_BAKE_PROF_PREROLL;
+        g_trspk_bake_prof.pre_start_us[at] = g_trspk_bake_prof.last_render_start_us;
+        g_trspk_bake_prof.pre_interval_us[at] = row->interval_us;
     }
     memset(row, 0, sizeof(*row));
 }
@@ -325,6 +359,15 @@ trspk_bake_prof_event(
         snprintf(s->opened_by, sizeof(s->opened_by), "%s", kind);
         s->swap_frame = UINT32_MAX;
         s->baked_frame = UINT32_MAX;
+        for( uint32_t i = 0u; i < TRSPK_BAKE_PROF_PREROLL && i < g_trspk_bake_prof.pre_count; i++ )
+        {
+            if( g_trspk_bake_prof.pre_start_us[i] + TRSPK_BAKE_PROF_PREROLL_US < now )
+                continue;
+            if( g_trspk_bake_prof.pre_interval_us[i] > s->rebuild_max_us )
+                s->rebuild_max_us = g_trspk_bake_prof.pre_interval_us[i];
+            s->rebuild_slow += g_trspk_bake_prof.pre_interval_us[i] > 16667u ? 1u : 0u;
+        }
+        g_trspk_bake_prof.pre_count = 0u;
     }
     if( !g_trspk_bake_prof.open )
         return;
@@ -381,7 +424,8 @@ trspk_bake_prof_json(int with_rows)
         TBP_PUT(
             "%s{\"n\":%u,\"by\":\"%s\",\"records\":%u,\"unbaked\":%u,\"frames\":%u,\"swap_frame\":%d,"
             "\"baked_frame\":%d,\"to_baked_ms\":%.2f,\"slow\":%u,\"interval_max_ms\":%.2f,\"render_max_ms\":%.2f,"
-            "\"gpu_lag_max\":%u,\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu",
+            "\"gpu_lag_max\":%u,\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu,\"rebuild_max_ms\":%.2f,"
+            "\"rebuild_slow\":%u",
             c == first ? "" : ",",
             c + 1u,
             s->opened_by,
@@ -396,7 +440,9 @@ trspk_bake_prof_json(int with_rows)
             (double)s->render_max_us / 1000.0,
             s->gpu_lag_max,
             s->up_world_frames,
-            (unsigned long long)s->up_world_buffer_mb);
+            (unsigned long long)s->up_world_buffer_mb,
+            (double)s->rebuild_max_us / 1000.0,
+            s->rebuild_slow);
         for( uint32_t p = 0u; p < TRSPK_BAKE_PROF_PHASE_COUNT; p++ )
             TBP_PUT(
                 ",\"%s\":{\"ms\":%.2f,\"n\":%llu,\"mb\":%.2f,\"max_ms\":%.2f}",
@@ -435,4 +481,34 @@ trspk_bake_prof_json(int with_rows)
 #undef TBP_PUT
     assert(at < cap);
     return out;
+}
+
+void
+trspk_bake_prof_pool(struct TRSPK_Bake* bake)
+{
+    struct TRSPK_BakePool const* pool;
+    char json[384];
+    assert(bake);
+    if( !bake->backend.report )
+        return;
+    pool = &bake->pool;
+    snprintf(
+        json,
+        sizeof(json),
+        "{\"frame\":%u,\"arenas\":[%u,%u,%u],\"pages\":[%u,%u],\"made\":[%u,%u],\"deleted\":[%u,%u],"
+        "\"arenas_high\":%u,\"renames\":%llu,\"mb\":%.1f}",
+        bake->frame_serial,
+        pool->arena_count[0],
+        pool->arena_count[1],
+        pool->spare_arena_count,
+        pool->page_count,
+        pool->spare_page_count,
+        pool->arenas_made,
+        pool->pages_made,
+        pool->arenas_deleted,
+        pool->pages_deleted,
+        pool->arenas_high,
+        (unsigned long long)pool->page_renames,
+        (double)trspk_bake_pool_bytes(bake) / 1048576.0);
+    bake->backend.report(bake->backend.ctx, "bake_pool", json);
 }

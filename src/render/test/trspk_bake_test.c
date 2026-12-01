@@ -56,6 +56,14 @@ struct Fake
     int prepared;
     int whole;
     int now_calls; /* the clock reads, behaviour's or not */
+    /* THE GPU POOL: arenas each side's upload reached, buffers made and
+     * deleted. */
+    uint32_t want_arenas[2];
+    uint32_t next_buffer;
+    int arenas_made;
+    int pages_made;
+    int buffers_deleted;
+    int incomplete_uploads;
     /* the plan, for determinism: 'b' side record, 'u' side */
     int log[LOG_MAX];
     int log_count;
@@ -116,7 +124,44 @@ fake_upload(
     }
     fake_log(f, 'u', (int)side);
     *out_complete = true;
+    /* A pooled back end sends each arena's run to its arena's buffer: the
+     * arenas the side's vertices reach. */
+    if( f->bake.pooled )
+    {
+        struct TRSPK_WorldSlot const* slot = side == TRSPK_BAKE_SIDE_WORLD ? &f->build.world : &f->build.stage;
+        uint32_t const vertices = slot->batch ? trspk_batch32_vbo(slot->batch)->vertex_count : 0u;
+        f->want_arenas[side] = (vertices + TRSPK_BAKE_ARENA_VERTICES - 1u) / TRSPK_BAKE_ARENA_VERTICES;
+        for( uint32_t k = 0u; k < f->want_arenas[side]; k++ )
+            if( !trspk_bake_arena_take(&f->bake, side, k) )
+            {
+                f->incomplete_uploads++;
+                *out_complete = false;
+                break;
+            }
+    }
     return 1u;
+}
+
+static uint32_t
+fake_buffer_create(
+    void* ctx,
+    uint32_t vertices)
+{
+    struct Fake* f = (struct Fake*)ctx;
+    if( vertices == TRSPK_BAKE_ARENA_VERTICES )
+        f->arenas_made++;
+    else
+        f->pages_made++;
+    return ++f->next_buffer;
+}
+
+static void
+fake_buffer_delete(
+    void* ctx,
+    uint32_t buffer)
+{
+    (void)buffer;
+    ((struct Fake*)ctx)->buffers_deleted++;
 }
 
 static void
@@ -182,9 +227,10 @@ caps_default(void)
 }
 
 static void
-fake_init(
+fake_init_with(
     struct Fake* f,
-    struct TRSPK_BakeCaps caps)
+    struct TRSPK_BakeCaps caps,
+    bool pooled)
 {
     struct TRSPK_BakeBackend backend;
     memset(f, 0, sizeof(*f));
@@ -205,7 +251,20 @@ fake_init(
     backend.stage_prepared = fake_stage_prepared;
     backend.stage_release = fake_stage_release;
     backend.world_whole = fake_world_whole;
+    if( pooled )
+    {
+        backend.buffer_create = fake_buffer_create;
+        backend.buffer_delete = fake_buffer_delete;
+    }
     trspk_bake_init(&f->bake, &f->build, &backend, caps);
+}
+
+static void
+fake_init(
+    struct Fake* f,
+    struct TRSPK_BakeCaps caps)
+{
+    fake_init_with(f, caps, false);
 }
 
 static void
@@ -799,6 +858,300 @@ test_stage_heap_rule(void)
     fake_free(&f);
 }
 
+/* ---- THE GPU POOL ------------------------------------------------------------------ */
+
+static struct TRSPK_BakeCaps
+caps_pooled(void)
+{
+    struct TRSPK_BakeCaps caps = caps_default();
+    caps.free_after_upload = true;
+    caps.gpu_world_cap_bytes = trspk_bake_gpu_cap_bytes(52u, false);
+    return caps;
+}
+
+/* Records of 32,766 vertices (a multiple of 3), two to a page and eight to an
+ * arena (a record never crosses a page): `arenas` arenas' worth. */
+static void
+add_arena_records(
+    struct TRSPK_WorldSlot* slot,
+    uint32_t arenas)
+{
+    struct ToriDraw_ModelHandle model;
+    struct ToriDraw_Position position;
+    memset(&model, 0, sizeof(model));
+    memset(&position, 0, sizeof(position));
+    for( uint32_t i = 0u; i < arenas * 8u; i++ )
+        trspk_world_record_add(slot, (int)i, 0, 0, 32766u, model, &position);
+}
+
+static void
+in_place_arenas(
+    struct Fake* f,
+    int batch_id,
+    uint32_t arenas)
+{
+    trspk_world_slot_drop(&f->build.world);
+    trspk_world_slot_begin(&f->build.world, batch_id);
+    trspk_bake_event(&f->bake, TRSPK_BAKE_EV_BEGIN);
+    add_arena_records(&f->build.world, arenas);
+    CHECK(trspk_world_build_end(&f->build, batch_id), "END");
+    trspk_bake_event(&f->bake, TRSPK_BAKE_EV_END);
+}
+
+static void
+stage_arenas(
+    struct Fake* f,
+    int batch_id,
+    uint32_t arenas)
+{
+    stage_begin(f, batch_id, 0);
+    add_arena_records(&f->build.stage, arenas);
+}
+
+/* Frames until the drawn build is whole and up (the replace path ended). */
+static int
+until_whole(
+    struct Fake* f,
+    int drawn)
+{
+    int frames = 0;
+    while( frames < 1000 && (f->build.world.unbaked > 0u || trspk_bake_world_pending(&f->bake)) )
+    {
+        (void)frame(f, drawn, 0u);
+        frames++;
+    }
+    return frames;
+}
+
+static int
+until_prepared(struct Fake* f)
+{
+    int frames = 0;
+    while( frames < 1000 && !f->bake.stage_prepared_said )
+    {
+        (void)frame(f, 100, 0u);
+        frames++;
+    }
+    return frames;
+}
+
+static void
+test_pool_reuse_and_hold(void)
+{
+    struct Fake f;
+    uint32_t drawn_at;
+    int frames;
+    int made;
+    printf("TEST: the pool -- a rebuild reuses the retired build's arenas, held after the swap\n");
+    fake_init_with(&f, caps_pooled(), true);
+    in_place_arenas(&f, 1, 5u);
+    /* The replace path draws no world: its upload takes all it reaches. */
+    frames = until_whole(&f, 100);
+    CHECK(frames < 1000, "the in-place build never became whole");
+    CHECK(f.arenas_made == 5, "in place made %d arenas, want 5", f.arenas_made);
+    CHECK(trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_WORLD) == 5u, "world holds %u",
+        trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_WORLD));
+    for( int i = 0; i < 5; i++ )
+        (void)frame(&f, 100, 0u);
+    /* A stage beside a drawn build: one arena a frame step, never more. */
+    stage_arenas(&f, 2, 5u);
+    adds_sent(&f, true);
+    {
+        int last = f.arenas_made;
+        for( int i = 0; i < 40 && trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_STAGE) < 5u; i++ )
+        {
+            (void)frame(&f, 100, 0u);
+            CHECK(f.arenas_made - last <= 1, "frame %d made %d arenas", i, f.arenas_made - last);
+            last = f.arenas_made;
+        }
+    }
+    frames = until_prepared(&f);
+    CHECK(frames < 1000, "the stage was never prepared");
+    /* Its five, and at most one made ahead for the sixteenth of slack. */
+    CHECK(f.arenas_made == 10 || f.arenas_made == 11, "a stage beside the drawn build made %d in all, want 10-11",
+        f.arenas_made);
+    made = f.arenas_made;
+    /* The swap: the retired arenas go back the next step, held until the
+     * last frame that drew them is TRSPK_BAKE_FRAMES_IN_FLIGHT steps old. */
+    drawn_at = f.bake.world_drawn_frame;
+    swap(&f, 2);
+    (void)frame(&f, 100, 0u);
+    CHECK(f.bake.pool.spare_arena_count == 5u + (uint32_t)(made - 10), "spares after the swap %u",
+        f.bake.pool.spare_arena_count);
+    {
+        uint32_t held = 0u;
+        for( uint32_t i = 0u; i < f.bake.pool.spare_arena_count; i++ )
+        {
+            if( f.bake.pool.spare_arenas[i].ready_frame != drawn_at + TRSPK_BAKE_FRAMES_IN_FLIGHT )
+                continue;
+            held++;
+            CHECK((int32_t)(f.bake.frame_serial - f.bake.pool.spare_arenas[i].ready_frame) < 0,
+                "a retired arena is free to write one step after the swap");
+        }
+        CHECK(held == 5u, "%u retired arenas held from their last draw (%u), want 5", held, drawn_at);
+    }
+    /* The next rebuild takes them, once held long enough: nothing is made. */
+    for( int i = 0; i < 4; i++ )
+        (void)frame(&f, 100, 0u);
+    stage_arenas(&f, 3, 5u);
+    adds_sent(&f, true);
+    (void)until_prepared(&f);
+    /* Its five are the retired ones; at most the sixteenth of slack is new. */
+    CHECK(f.arenas_made - made <= 1, "the second rebuild made %d more arenas", f.arenas_made - made);
+    CHECK(trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_STAGE) == 5u, "the stage holds %u",
+        trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_STAGE));
+    CHECK(f.buffers_deleted == 0, "deleted %d while in use", f.buffers_deleted);
+    fake_free(&f);
+}
+
+static void
+test_pool_shrinks_when_quiet(void)
+{
+    struct Fake f;
+    uint64_t const arena_bytes = (uint64_t)TRSPK_BAKE_ARENA_VERTICES * 52u;
+    printf("TEST: the pool -- spares go after the quiet period, one a frame step\n");
+    fake_init_with(&f, caps_pooled(), true);
+    in_place_arenas(&f, 1, 4u);
+    (void)until_whole(&f, 100);
+    stage_arenas(&f, 2, 4u);
+    adds_sent(&f, true);
+    (void)until_prepared(&f);
+    swap(&f, 2);
+    (void)frame(&f, 100, 0u);
+    CHECK(f.bake.pool.spare_arena_count == 4u, "spares %u", f.bake.pool.spare_arena_count);
+    CHECK(trspk_bake_pool_bytes(&f.bake) == 8u * arena_bytes, "pool %llu bytes",
+        (unsigned long long)trspk_bake_pool_bytes(&f.bake));
+    for( uint32_t i = 0u; i + 2u < TRSPK_BAKE_POOL_QUIET_FRAMES; i++ )
+        (void)frame(&f, 100, 0u);
+    CHECK(f.buffers_deleted == 0, "deleted %d before the quiet period", f.buffers_deleted);
+    for( int i = 0; i < 8; i++ )
+    {
+        int const before = f.buffers_deleted;
+        (void)frame(&f, 100, 0u);
+        CHECK(f.buffers_deleted - before <= 1, "%d deleted in one step", f.buffers_deleted - before);
+    }
+    CHECK(f.buffers_deleted == 4, "deleted %d, want the 4 spares", f.buffers_deleted);
+    CHECK(trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_WORLD) == 4u, "the drawn build's arenas went");
+    CHECK(trspk_bake_pool_bytes(&f.bake) == 4u * arena_bytes, "pool %llu bytes after the shrink",
+        (unsigned long long)trspk_bake_pool_bytes(&f.bake));
+    fake_free(&f);
+}
+
+/* Records that declare `vertices` each, never baked here (their adds are
+ * never sent): only what the pool sizes its pre-creation from. */
+static void
+add_big(
+    struct TRSPK_WorldSlot* slot,
+    int count,
+    uint32_t vertices)
+{
+    struct ToriDraw_ModelHandle model;
+    struct ToriDraw_Position position;
+    memset(&model, 0, sizeof(model));
+    memset(&position, 0, sizeof(position));
+    for( int i = 0; i < count; i++ )
+        trspk_world_record_add(slot, 10000 + i, 0, 0, vertices, model, &position);
+}
+
+static void
+test_pool_precreates_within_the_bound(void)
+{
+    struct Fake f;
+    struct TRSPK_BakeCaps caps = caps_pooled();
+    uint64_t const arena_bytes = (uint64_t)TRSPK_BAKE_ARENA_VERTICES * 52u;
+    uint64_t in_use = 0u;
+    uint64_t cap = 0u;
+    printf("TEST: the pool -- an open stage's arenas made one a step ahead of need, within the cap\n");
+    /* A cap of eight arenas: the drawn build's three and five more. */
+    caps.gpu_world_cap_bytes = 8u * arena_bytes;
+    fake_init_with(&f, caps, true);
+    in_place_arenas(&f, 1, 3u);
+    (void)until_whole(&f, 100);
+    CHECK(f.arenas_made == 3, "in place made %d", f.arenas_made);
+    /* The stage will want ceil(12 x 131,072 x 17/16 / 262,144) = 7 arenas;
+     * its adds are not sent, so nothing of it is baked or uploaded. */
+    stage_begin(&f, 2, 0);
+    add_big(&f.build.stage, 12, 131072u);
+    for( int i = 0; i < 20; i++ )
+    {
+        int const before = f.arenas_made;
+        (void)frame(&f, 100, 0u);
+        CHECK(f.arenas_made - before <= 1, "step %d made %d", i, f.arenas_made - before);
+        if( i < 5 )
+            CHECK(f.arenas_made - before == 1, "step %d made none ahead of need", i);
+    }
+    CHECK(f.bake.pool.spare_arena_count == 5u, "pre-made %u, want 5 (the cap)", f.bake.pool.spare_arena_count);
+    CHECK(trspk_bake_pool_bytes(&f.bake) <= caps.gpu_world_cap_bytes, "the pool passed its cap");
+    /* The job's stage decision: the builds' and the held arenas against the
+     * cap less one arena; the ready spares cost a stage nothing. */
+    ToriDraw_SceneStageGpu(f.scene, &in_use, &cap);
+    CHECK(in_use == 3u * arena_bytes, "in use %llu, want 3 arenas", (unsigned long long)in_use);
+    CHECK(cap == 7u * arena_bytes, "cap %llu, want 7 arenas", (unsigned long long)cap);
+    /* Cancelled: nothing it took is in flight, the spares stay for the next. */
+    trspk_world_slot_drop(&f.build.stage);
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_STAGE_CANCEL);
+    CHECK(f.buffers_deleted == 0, "the cancel deleted %d", f.buffers_deleted);
+    fake_free(&f);
+}
+
+static void
+test_pose_pages_never_written_in_flight(void)
+{
+    struct Fake f;
+    uint32_t drawn_step[64];
+    uint32_t previous = 0u;
+    bool fresh = false;
+    uint32_t first;
+    printf("TEST: pose pages -- a page a frame in flight may read is written into another buffer\n");
+    fake_init_with(&f, caps_pooled(), true);
+    memset(drawn_step, 0, sizeof(drawn_step));
+    first = trspk_bake_page_write(&f.bake, 0u, &previous, &fresh);
+    CHECK(first != 0u && fresh && previous == 0u, "a new page: buffer %u fresh %d previous %u", first, fresh, previous);
+    /* Drawn this frame, then written before the frame's draws are issued:
+     * nothing earlier drew it, so the same buffer. */
+    trspk_bake_page_drawn(&f.bake, 0u);
+    CHECK(trspk_bake_page_write(&f.bake, 0u, &previous, &fresh) == first && !fresh && previous == 0u,
+        "a page only this frame draws was renamed");
+    /* Drawn and written every frame: each write goes to a buffer no frame in
+     * flight reads, the old one held; a small ring of buffers serves it. */
+    for( int i = 0; i < 60; i++ )
+    {
+        uint32_t buffer;
+        (void)frame(&f, 0, 0u);
+        trspk_bake_page_drawn(&f.bake, 0u);
+        buffer = trspk_bake_page_write(&f.bake, 0u, &previous, &fresh);
+        CHECK(buffer != 0u && buffer < 64u, "frame %d: buffer %u", i, buffer);
+        if( buffer == 0u || buffer >= 64u )
+            break;
+        CHECK(!fresh, "frame %d: an existing page called fresh", i);
+        CHECK(previous != 0u, "frame %d: a page drawn last frame written in place", i);
+        /* `buffer` was last drawn at drawn_step[buffer]: that frame must be
+         * out of flight now (this frame's step is frame_serial + 1). */
+        CHECK(drawn_step[buffer] == 0u || f.bake.frame_serial + 1u - drawn_step[buffer] > TRSPK_BAKE_FRAMES_IN_FLIGHT,
+            "frame %d: buffer %u drawn at step %u is written at step %u", i, buffer, drawn_step[buffer],
+            f.bake.frame_serial + 1u);
+        drawn_step[buffer] = f.bake.frame_serial + 1u;
+    }
+    CHECK(f.pages_made <= (int)TRSPK_BAKE_FRAMES_IN_FLIGHT + 2, "a ring of %d page buffers", f.pages_made);
+    /* Not drawn for a while: written in place again. */
+    for( int i = 0; i < 5; i++ )
+        (void)frame(&f, 0, 0u);
+    {
+        uint32_t const current = trspk_bake_page_buffer(&f.bake, 0u);
+        CHECK(trspk_bake_page_write(&f.bake, 0u, &previous, &fresh) == current && previous == 0u,
+            "an idle page was renamed");
+    }
+    /* The group emptied: its pages go back, then after the quiet period. */
+    trspk_bake_pages_trim(&f.bake, 0u);
+    CHECK(f.bake.pool.page_count == 0u, "pages left %u", f.bake.pool.page_count);
+    for( uint32_t i = 0u; i < TRSPK_BAKE_POOL_QUIET_FRAMES + 16u; i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(f.bake.pool.spare_page_count == 0u, "spare pages left after the quiet period: %u",
+        f.bake.pool.spare_page_count);
+    CHECK(f.buffers_deleted == f.pages_made, "deleted %d of %d", f.buffers_deleted, f.pages_made);
+    fake_free(&f);
+}
+
 int
 main(void)
 {
@@ -818,6 +1171,10 @@ main(void)
     test_gpu_reset();
     test_free_after_upload();
     test_rebake_after_reset();
+    test_pool_reuse_and_hold();
+    test_pool_shrinks_when_quiet();
+    test_pool_precreates_within_the_bound();
+    test_pose_pages_never_written_in_flight();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);
