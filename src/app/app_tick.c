@@ -534,9 +534,18 @@ app_logic_tick(struct App* app)
                 World_PlayerGetByServerPid(app->world, app->world->local_pid);
             if( self )
             {
-                int const x = app->world->_base_tile_x + self->grid_position.x;
-                int const z = app->world->_base_tile_z + self->grid_position.z;
+                int x = app->world->_base_tile_x + self->grid_position.x;
+                int z = app->world->_base_tile_z + self->grid_position.z;
                 int const level = self->grid_position.level & 3;
+
+                /* Parked off the old scene in a background rebuild's window
+                 * (a teleport): it stands on its absolute tile, which is
+                 * what the reference, its scene already rebuilt, reports. */
+                if( self->view_placement.parked && self->view_placement.has_abs )
+                {
+                    x = self->view_placement.abs_x;
+                    z = self->view_placement.abs_z;
+                }
                 /* `Statics.method6754(plane, x, z) = plane << 28 | x << 14 | z`,
                  * over ABSOLUTE coords - the reference stores the player's
                  * absolute tile and subtracts the scene base where it wants a
