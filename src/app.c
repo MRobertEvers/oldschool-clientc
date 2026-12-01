@@ -610,9 +610,10 @@ App_Init(
         app->provider = CacheMounts_OpenDat1BuildCache(&app->cache_mounts);
     else
         app->provider = CacheMounts_OpenDat2BuildCache(&app->cache_mounts);
-    /* Every loader that fans out needs somewhere to put its siblings, and the
-     * parallel frame queue is that place; what one then has to compute goes
-     * on the background queue -- CacheProvider::asset_queue, ::compute_queue. */
+    /* The assets table's loads go on the parallel queue (asset_queue, read
+     * only through CacheProvider_AssetLoadQueue); what a loader then has to
+     * compute goes on the background queue (compute_queue). A loader's own
+     * siblings go where the loader is (Task_Spawn). */
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
     CacheProvider_SetComputeQueue(app->provider, app->background_runner.queue);
     App_AssetsInit(app);

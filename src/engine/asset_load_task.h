@@ -2,14 +2,16 @@
 #define SRC_ENGINE_ASSET_LOAD_TASK_H
 
 /*
- * The task a loader of the assets table puts on the parallel queue: it runs
+ * The task a loader of the assets table queues (on the queue the table
+ * chooses, CacheProvider_AssetLoadQueue: today the parallel queue): it runs
  * the cache's own load task (the child) to its end and reports the end to the
  * table, landed when `resident` says the asset is here.
  *
  * For a loader's `start` (engine/asset_requests.h):
  *
  *     struct AssetLoadTask* task = AssetLoadTask_New(assets, key, resident, data);
- *     return AssetLoadTask_Start(task, CreateTask_SoundLoad(provider, key.id), queue);
+ *     return AssetLoadTask_Start(task, CreateTask_SoundLoad(provider, key.id),
+ *         CacheProvider_AssetLoadQueue(provider));
  *
  * `args` is storage the child may read by pointer for as long as it runs (an
  * obj model load reads its obj and count arrays that way). A task freed
@@ -48,7 +50,8 @@ AssetLoadTask_New(
     void* data);
 
 /**
- * Queue `task` on `queue` to run `child`. A NULL child (the cache makes no
+ * Queue `task` on `queue` (CacheProvider_AssetLoadQueue's answer) to run
+ * `child`. A NULL child (the cache makes no
  * task for a record it holds) frees `task` and answers HERE when `resident`
  * says so, FAILED otherwise.
  */

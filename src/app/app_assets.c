@@ -150,7 +150,7 @@ asset_start_leaf(
      * song, cannot load it). */
     if( !child && key.kind == ASSET_KIND_MUSIC )
         task->resident = asset_resident_never;
-    return AssetLoadTask_Start(task, child, app->frame_runner.queue);
+    return AssetLoadTask_Start(task, child, CacheProvider_AssetLoadQueue(app->provider));
 }
 
 void

@@ -170,18 +170,16 @@ struct CacheProvider
     struct RSCache profile;
 
     /**
-     * Where a loader puts the loads it fans out. Required.
+     * Where the ASSETS TABLE's loads go: every loader's `start` queues its
+     * load task on the queue CacheProvider_AssetLoadQueue returns, which is
+     * this -- the one place the table's queue is chosen. Today the parallel
+     * frame queue (App's `frame_runner`), whoever asked.
      *
-     * The parallel frame queue (App's `frame_runner`). A task that needs several
-     * independent records -- an interface's sprites and fonts, an npc's body
-     * parts, a region's models -- queues one loader per record here and joins
-     * on the set (ToriRS_TaskQueue_AddParallelPoolSubTask / PT_TASK_JOIN), so the runner
-     * has every read on the wire at once instead of one per round trip.
-     *
-     * There is no serial fallback: a loader that fans out asserts this is set.
-     * An owner with a single queue names that queue here and runs it with
-     * TaskRunner::parallel on, since a strict-FIFO runner never steps the
-     * siblings queued behind a parent parked on PT_TASK_JOIN.
+     * Nothing else reads it to queue work: a loader's own siblings (an
+     * interface's sprites, a texture's layers, a song's patches) go where the
+     * loader is, by Task_Spawn. A test harness that names no queue here gets
+     * none of the fan-outs that ask whether one is set (the preload opens its
+     * indices inline then, task_dat2_preload.c).
      */
     struct ToriRS_TaskQueue* asset_queue;
 
@@ -200,8 +198,7 @@ struct CacheProvider
      * `background_runner`), which is given time and time-sliced, where the
      * asset queue is drained. The frame contract's split: reads on the asset
      * queue, CPU-heavy decoding here. A loader that hands work here joins it
-     * like any fan-out (ToriRS_TaskQueue_AddParallelPoolSubTask / a join), and
-     * asserts this is set. The loaders that do: music (task_dat2_music_load.c,
+     * like any fan-out (Task_SpawnOn / a join), and asserts this is set. The loaders that do: music (task_dat2_music_load.c,
      * the track's unpack and the sample decode), dat2 and dat1 sound effects
      * (task_dat2_sound_load.c, the render and a rev-727 sample's Vorbis
      * decode; task_dat1_sound_load.c, the render) and the world map
@@ -296,11 +293,18 @@ CacheProvider_SetAssets(
     struct CacheProvider* provider,
     struct Assets* assets);
 
-/** Name the queue loaders fan their siblings out on. See `asset_queue`. */
+/** Name the queue the assets table's loads go on. See `asset_queue`. */
 void
 CacheProvider_SetAssetQueue(
     struct CacheProvider* provider,
     struct ToriRS_TaskQueue* queue);
+
+/** THE ONE PLACE the assets table chooses the queue a load goes on: every
+ *  loader's `start` (asset_cache_loaders.c, app_assets.c, the reference
+ *  table's, the entity composites') queues its task here. Asserts one was
+ *  named (CacheProvider_SetAssetQueue). */
+struct ToriRS_TaskQueue*
+CacheProvider_AssetLoadQueue(struct CacheProvider* provider);
 
 /** Name the queue loaders hand their decoding to. See `compute_queue`. */
 void
