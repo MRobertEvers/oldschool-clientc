@@ -217,7 +217,7 @@ main(
     look_at(world, scene, &before);
     run_all(queue, io, px, CreateTask_SequenceLoad(provider, scene, SEQ_OGE_BANNER_FLUTTER));
     CHECK(ToriDraw_SceneAnimationGet(scene, SEQ_OGE_BANNER_FLUTTER) != NULL, "sequence 8490 did not load");
-    bound = WorldBuilder_BindLocSequence(builder, SEQ_OGE_BANNER_FLUTTER);
+    bound = WorldBuilder_BindLocSequence(builder, SEQ_OGE_BANNER_FLUTTER, 0);
     CHECK(bound >= 1, "the late bind bound %d element(s)", bound);
     look_at(world, scene, &late);
 

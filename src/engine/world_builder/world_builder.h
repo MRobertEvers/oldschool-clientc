@@ -546,13 +546,16 @@ WorldBuilder_LocSequencesMissing(
 
 /**
  * Sequence `seq_id` is here: bind it to every placed loc of the builder's
- * world that plays it and has none bound, as the build would have. Returns
- * how many it bound.
+ * world that plays it and has none bound, as the build would have, each
+ * advanced `catch_up_cycles` client cycles: how much later than a blocking
+ * build's the bind is (a background rebuild's commit is that many cycles
+ * after the REBUILD whose scene it is). Returns how many it bound.
  */
 int
 WorldBuilder_BindLocSequence(
     struct WorldBuilder* builder,
-    int seq_id);
+    int seq_id,
+    int catch_up_cycles);
 
 /** Apply a zone LOC change at runtime (Client-TS locChangeUnchecked): remove the
  * existing loc in the shape's layer on the tile (scene element + collision) and,

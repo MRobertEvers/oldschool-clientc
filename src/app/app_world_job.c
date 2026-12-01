@@ -1030,6 +1030,7 @@ App_WorldJobStart(
         gather,
         WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
     WorldRebuildJob_GatherStarted(job, gather);
+    app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
     app_rebuild_rig_job_started(app, zone_x, zone_z);
     /* While the window is translated (App_SceneFrame), the old World judges
      * the local player's scene-edge band in the scene the server addresses. */
@@ -1192,8 +1193,11 @@ app_world_job_commit(struct App* app)
         (double)(t_swapped - t_commit) / 1000.0,
         (double)(t_swapped - t_commit) / 1000.0,
         (double)(t_shifted - t_swapped) / 1000.0);
-    /* Lands the world load, unblanking what a stalled promotion blanked. */
+    /* Lands the world load, unblanking what a stalled promotion blanked; the
+     * loc sequences it binds late run on the REBUILD's clock. */
+    app->rebuild_window.commit_seq_lag = app->world ? app->world->cycle - app->rebuild_window.job_start_cycle : 0;
     App_WorldLoadFinish(app);
+    app->rebuild_window.commit_seq_lag = 0;
     /* The LOC_ANIMs the window showed, on the new scene's locs. */
     app_world_window_loc_anims_carry(app);
     t_finished = TaskRunner_Now(&app->background_runner);

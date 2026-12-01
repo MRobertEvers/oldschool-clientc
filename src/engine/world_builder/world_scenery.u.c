@@ -1566,10 +1566,54 @@ WorldBuilder_LocSequencesMissing(
     return count;
 }
 
+/* Advance a freshly bound loc element `cycles` client cycles, as the scene's
+ * animation tick would have (app_world_tick_animations): the bind is late by
+ * that much against the clock the scene was built on. */
+static void
+scenery_seq_catch_up(
+    struct WorldBuilder* builder,
+    int element_id,
+    int cycles)
+{
+    struct ToriDraw_SceneElement* element = ToriDraw_SceneElementGet(builder->scene, element_id);
+    struct ToriDraw_Animation* anim;
+
+    if( !element || cycles <= 0 )
+        return;
+    anim = element->animation;
+    for( int cycle = 0; cycle < cycles && anim && element->anim_seq_id != -1; cycle++ )
+    {
+        if( element->is_skeletal )
+        {
+            int play_frames = element->skeletal_play_frames;
+
+            if( play_frames <= 0 )
+                play_frames = anim->frame_count;
+            if( anim->frame_count == play_frames )
+            {
+                if( !ToriDraw_AnimationAdvanceObjectFrame(anim, &element->anim_frame) )
+                    ToriDraw_SceneElementSetAnimation(builder->scene, element_id, NULL, true);
+            }
+            else
+                element->anim_frame = (element->anim_frame + 1) % play_frames;
+            element->anim_cycle = 0;
+        }
+        else if( anim->frames && anim->frame_count > 0 )
+        {
+            if( element->anim_loop )
+                ToriDraw_AnimationAdvanceLoopCycles(anim, &element->anim_frame, &element->anim_cycle, 1);
+            else if( !ToriDraw_AnimationAdvanceObjectCycles(anim, &element->anim_frame, &element->anim_cycle, 1) )
+                ToriDraw_SceneElementSetAnimation(builder->scene, element_id, NULL, true);
+        }
+        anim = element->animation;
+    }
+}
+
 int
 WorldBuilder_BindLocSequence(
     struct WorldBuilder* builder,
-    int seq_id)
+    int seq_id,
+    int catch_up_cycles)
 {
     struct World_EntityPool* pool;
     int bound = 0;
@@ -1610,6 +1654,7 @@ WorldBuilder_BindLocSequence(
             ToriDraw_LightModelScene(hnd, cfg->contrast, cfg->ambient);
             ToriDraw_ModelFreeNormals(element->model.u.model.model);
         }
+        scenery_seq_catch_up(builder, sc->element_id, catch_up_cycles);
         bound++;
     }
     return bound;

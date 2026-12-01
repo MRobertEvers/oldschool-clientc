@@ -749,6 +749,9 @@ struct Task_LocSeqBindContinuation
     struct RS_Continuation cont;
     struct App* app;
     int seq_id;
+    /* Cycles the bind is late against the scene's clock (AppRebuildWindow's
+     * commit_seq_lag when the root's background commit made it, else 0). */
+    int catch_up;
 };
 
 static int
@@ -779,7 +782,7 @@ Task_LocSeqBindContinuation_Run(
     if( !App_ContinuationWorld(app, &self->cont, "loc sequence") )
         PT_EXIT(&self->pt);
     if( WorldBuilder_BindLocSequence(
-            WorldviewRegistry_Get(&app->worldviews, self->cont.view)->builder, self->seq_id) > 0 )
+            WorldviewRegistry_Get(&app->worldviews, self->cont.view)->builder, self->seq_id, self->catch_up) > 0 )
         RedrawRequest_Raise(&app->redraw_request);
     PT_END(&self->pt);
 }
@@ -820,6 +823,7 @@ loc_seq_bind_continuation(
         PT_INIT(&task->pt);
         task->app = app;
         task->seq_id = missing[i];
+        task->catch_up = view == WORLDVIEW_ROOT ? app->rebuild_window.commit_seq_lag : 0;
         App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_LOC_SEQ_BIND, key, view);
     }
 }

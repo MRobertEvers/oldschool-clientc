@@ -440,6 +440,13 @@ struct AppRebuildWindowLocAnim
 
 struct AppRebuildWindow
 {
+    /* The root World's cycle at the REBUILD whose job is pending (every
+     * App_WorldJobStart), and while that job's commit finishes the load, how
+     * many cycles later than the REBUILD it is: the loc sequences the commit
+     * binds late are advanced by that much, so they run on the clock a
+     * blocking build at the REBUILD would have started them on. */
+    int job_start_cycle;
+    int commit_seq_lag;
     int holds;
     int loc_anim_count;
     struct AppRebuildWindowLocAnim loc_anims[APP_REBUILD_WINDOW_LOC_ANIMS_MAX];
