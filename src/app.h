@@ -567,8 +567,11 @@ struct App
      *      onto the deferred queue; app/app_continuation.h), and puts work
      *      too long for a frame there too (the REBUILD's world job). What a
      *      detached task asks the assets table for is a table load on the
-     *      parallel queue, always pumped; the detached task waits on it. What it needs in order to continue it AWAITS: inline,
-     *      or with Task_Spawn, which puts a main-queue task's children on the
+     *      parallel queue, always pumped (by the frame's pumps, and by the
+     *      deferred pass for the loads its tasks asked for,
+     *      app_deferred_floor_pass); the detached task waits on it. What the
+     *      handler needs in order to continue it AWAITS: inline, or with
+     *      Task_Spawn, which puts a main-queue task's children on the
      *      parallel queue (the main queue's children queue, set in App_Init).
      *   6. RESULTS BY QUEUE: RENDER is legal on the main queue only; SPENT on
      *      the background queue only (asyncio.h has the table); there is no
