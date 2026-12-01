@@ -1067,6 +1067,38 @@ app_world_digest_loaded(struct App* app);
 void
 app_world_digest_tick(struct App* app);
 
+/* The rebuild-window rig (app_rebuild_rig.c): environment knobs that force
+ * the background flow, fix the window's length in frames, lift the pump's
+ * hold, digest every tick and trace what the old scene draws inside the
+ * window. Every one is inert unless its variable is set. */
+int
+app_rebuild_rig_force(void);
+long
+app_rebuild_rig_window_frames(void);
+int
+app_rebuild_rig_no_hold(void);
+uint64_t
+app_rebuild_rig_window_start(void);
+void
+app_rebuild_rig_job_started(
+    struct App* app,
+    int zone_x,
+    int zone_z);
+void
+app_rebuild_rig_packet(
+    struct App* app,
+    int packet_type);
+void
+app_rebuild_rig_fence(struct App* app);
+void
+app_rebuild_rig_before_commit(struct App* app);
+void
+app_rebuild_rig_ended(
+    struct App* app,
+    int committed);
+void
+app_rebuild_rig_tick(struct App* app);
+
 /* TORIRS_REBUILD_TIMING's frame window (app_world_job.c): opened by
  * App_WorldRebuildBegin, told the build/tail split by the background commit,
  * closed by App_WorldLoadFinish, fed by App_NoteFrameTime. Each is a no-op

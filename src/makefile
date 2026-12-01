@@ -904,6 +904,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_world_edit.c \
 	app/app_world_frame.c \
 	app/app_world_job.c \
+	app/app_rebuild_rig.c \
 	app/app_world_load.c \
 	app/app_world_paint.c \
 	app/app_world_project.c \

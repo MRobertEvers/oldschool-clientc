@@ -246,6 +246,20 @@ group_account(
     }
 }
 
+/* TORIRS_REPLAY_MAP_WAIT=0: see the REBUILD hand-out below. */
+static int
+replay_map_wait_off(void)
+{
+    static int off = -1;
+
+    if( off < 0 )
+    {
+        char const* value = getenv("TORIRS_REPLAY_MAP_WAIT");
+        off = value && value[0] == '0' ? 1 : 0;
+    }
+    return off;
+}
+
 /* The first tick none of whose packets has been handed out. */
 static int
 staged_frontier(struct ReplayScrub const* scrub)
@@ -1930,6 +1944,16 @@ ReplayScrub_Next(
                 trace = getenv("TORIRS_REPLAY_TRACE_REBUILD") != NULL;
             if( trace )
                 TORIRS_REPORT("replay: REBUILD handed out at tick %d (frame %d)\n", f->tick, out->frame);
+            /* TORIRS_REPLAY_MAP_WAIT=0 (the rebuild-window rig,
+             * app/app_rebuild_rig.c): hand the ticks behind a REBUILD out on
+             * the recording's clock, as the server sent them, instead of
+             * waiting for the client's MAP_BUILD_COMPLETE -- the traffic a
+             * background rebuild's window really has. */
+            if( replay_map_wait_off() )
+            {
+                scrub->client_scene_frame = out->frame;
+                return REPLAY_NEXT_FRAME;
+            }
             scrub->wait_map = 1;
             scrub->wait_tick = f->tick;
             scrub->map_built = 0;

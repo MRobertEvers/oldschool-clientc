@@ -693,18 +693,26 @@ app_pump_net_packets(struct App* app)
         if( fence_queued )
         {
             /* The tick is applied whole: the one point a digest of it is
-             * comparable between runs (TORIRS_WORLD_DIGEST_EVERY). */
+             * comparable between runs (TORIRS_WORLD_DIGEST_EVERY, and the
+             * rebuild-window rig's TORIRS_REBUILD_RIG_DIGEST/_TRACE). */
             app_world_digest_tick(app);
+            app_rebuild_rig_tick(app);
+            app_rebuild_rig_fence(app);
             break;
         }
 
         if( App_WorldJobPending(app) )
         {
-            if( !App_WorldJobPoll(app) )
+            if( App_WorldJobPoll(app) )
+            {
+                redraw = 1;
+                committed = 1;
+                continue;
+            }
+            /* TORIRS_WORLD_JOB_NO_HOLD (app_rebuild_rig.c): the rig's model
+             * of "nothing held" -- pop on, untranslated. */
+            if( !app_rebuild_rig_no_hold() )
                 break;
-            redraw = 1;
-            committed = 1;
-            continue;
         }
 
         if( App_PaceHoldsPop(app) )
@@ -826,6 +834,7 @@ app_pump_net_packets(struct App* app)
             /* Npc retypes the var writes before this packet wanted, applied
              * before it runs (app/app_varp_transforms.c). */
             App_EntityNpcRetypeBeforePacket(app, packet.packet_type);
+            app_rebuild_rig_packet(app, (int)packet.packet_type);
             TaskRunner_Post(&app->packet_runner, CreateTask_GameProtoExec(app, &packet));
             redraw = 1;
         }

@@ -471,12 +471,15 @@ App_WorldJobWanted(struct App const* app)
      * background path here: such a tick is not varps alone, and a held
      * script is held. Those REBUILDs are done the blocking way.
      */
+    /* TORIRS_WORLD_JOB_FORCE (app_rebuild_rig.c): the rebuild-window rig
+     * takes the background path past the two refusals. */
     return WorldRebuildJob_Wanted(
         &app->world_job,
         App_MapEditorOpen(app),
         WorldLoadState_Active(&app->world_load) && app->world && app->world->load_complete,
-        RS_ServerTick_IsOpen(&app->server_tick) && RS_ServerTick_OpenNonVar(&app->server_tick),
-        RS_ClientScriptQueue_Count(&app->pending_clientscripts) > 0);
+        !app_rebuild_rig_force() &&
+            RS_ServerTick_IsOpen(&app->server_tick) && RS_ServerTick_OpenNonVar(&app->server_tick),
+        !app_rebuild_rig_force() && RS_ClientScriptQueue_Count(&app->pending_clientscripts) > 0);
 }
 
 int
@@ -977,6 +980,7 @@ App_WorldJobStart(
      * Suspend the latch for the hold, or nothing would be published until the
      * commit; the commit re-arms it for the rest of the tick. */
     WorldRebuildJob_GatherStarted(job, gather, RS_ServerTick_Suspend(&app->server_tick));
+    app_rebuild_rig_job_started(app, zone_x, zone_z);
     if( WorldBuilder_TimingOn() )
         TORIRS_REPORT(
             "world_job: start zone=%d,%d squares=%d instance=%d cycle=%llu\n",
@@ -1055,6 +1059,7 @@ app_world_job_commit(struct App* app)
     assert(WorldRebuildJob_TasksDone(job));
     assert(WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_STAGE);
     assert(!job->stage_task);
+    app_rebuild_rig_before_commit(app);
     job->gather = NULL;
     root = WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT);
     swapped = !job->stage_crowded;
@@ -1194,6 +1199,7 @@ app_world_job_commit(struct App* app)
             ToriDraw_SceneBatchStagingSupported(app->scene));
     /* The rebuild of the root view has finished, its finish included. */
     app_world_job_end(app, 1);
+    app_rebuild_rig_ended(app, 1);
     app_world_job_repeat_requested(app);
 }
 
@@ -1209,6 +1215,36 @@ app_world_job_held_note(struct App* app)
         &app->rebuild_frames, (double)(TaskRunner_Now(&app->background_runner) - held_t0_us) / 1000.0);
 }
 
+/*
+ * TORIRS_WORLD_JOB_WINDOW_FRAMES (app_rebuild_rig.c): the window measured in
+ * frames. The job's own tasks are finished here, unsliced, at its first poll
+ * -- the deadline promotion's path below, taken at once -- so nothing about
+ * the window depends on the wall clock; the commit waits until the window's
+ * frames have run.
+ */
+static int
+app_world_job_poll_framed(struct App* app)
+{
+    struct WorldRebuildJob* job = &app->world_job;
+
+    for( int pass = 0; !app_world_job_advance(app); pass++ )
+    {
+        /* Two passes finish a desktop job (gather, then the build). One
+         * that is still waiting after many waits on reads only the platform
+         * answers, and the framed window cannot be made of those. */
+        if( pass >= 16 )
+            return 0;
+        (void)WorldRebuildJob_Promote(job);
+        app_background_entry_check(app, 1);
+        (void)TaskRunner_RunUntil(&app->background_runner, 0);
+    }
+    if( FrameClockSerial_RunOnce(&app->frame_clock.serial) - app_rebuild_rig_window_start() <
+        (uint64_t)app_rebuild_rig_window_frames() )
+        return 0;
+    app_world_job_commit(app);
+    return 1;
+}
+
 int
 App_WorldJobPoll(struct App* app)
 {
@@ -1218,6 +1254,8 @@ App_WorldJobPoll(struct App* app)
     job = &app->world_job;
     if( !WorldRebuildJob_Pending(job) )
         return 1;
+    if( app_rebuild_rig_window_frames() > 0 )
+        return app_world_job_poll_framed(app);
     if( !app_world_job_advance(app) )
     {
         uint64_t const now = TaskRunner_Now(&app->background_runner);
@@ -1322,6 +1360,7 @@ App_WorldJobCancel(
      * be skipped as the same zone. */
     WorldLoadState_Cancel(&app->world_load, WorldRebuildJob_Cancelled(job));
     app_world_job_end(app, 0);
+    app_rebuild_rig_ended(app, 0);
     RS_RebuildRegion_ForgetCentre(&app->rebuild_region);
     RebuildFrameStats_Drop(&app->rebuild_frames);
     RedrawRequest_Raise(&app->redraw_request);
