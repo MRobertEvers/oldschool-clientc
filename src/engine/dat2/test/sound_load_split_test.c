@@ -24,8 +24,9 @@
  *   - a detached load on a WORKER THREAD lands the same sound;
  *   - G3: a cold effect under catch-up frames is played, not lost to its
  *     render, whether the detached render is inline in slices or on a thread
- *     (the audio tick's deadline finishes it: CacheProvider_SoundRenderFinish
- *     attaches it, and a thread's conversation starts again inline);
+ *     (at the audio tick's deadline CacheProvider_SoundRenderFinish asks
+ *     again, attached: a load of its own, inline; the detached one runs on
+ *     and its answer is discarded);
  *   - nothing is left on either queue.
  *
  *   make -C src test-sound-load

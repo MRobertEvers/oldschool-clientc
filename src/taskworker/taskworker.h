@@ -47,11 +47,21 @@
  * LOST, and its clients run inline. Admission is in total: the open
  * conversations' peak_bytes never exceed the worker's heap.
  *
- * A thread conversation becomes inline when the client becomes attached (a
- * wake while it waits finds it no longer detached; TaskWorker_ClientAttach),
- * or its worker is lost: the client opens again inline from the start bytes
- * it kept, resends the message it kept, and the thread's reply, when it
- * comes, is dropped. There is no message to hurry or recall work.
+ * THE PLACEMENT IS FIXED AT THE OPEN. A task never moves between queues, so a
+ * detached client stays detached: its thread conversation runs until its
+ * reply arrives, it is closed (a freed or cancelled client: the reply is
+ * dropped when it lands), or the worker is lost. Something that needs the
+ * same work NOW (an audio deadline: CacheProvider_SoundRenderFinish) asks
+ * again as an attached asker, in a conversation of its own, inline; the
+ * thread's answer, when it comes, finds the work done and is discarded.
+ * There is no message to hurry or recall work.
+ *
+ * A thread conversation goes inline in exactly two cases: its worker is lost
+ * (it died, or was refused), or the run becomes frame-locked (a party host
+ * locking: TaskWorker_ServicePump with threads not allowed). The client
+ * starts again inline from the start bytes it kept, as the pair's
+ * declaration says (TaskWorker_Restart, below), and the thread's reply, if
+ * any comes, is dropped.
  *
  * One message out per client: a send while one is out asserts. A client that
  * is freed or cancelled closes its conversation (TaskWorker_ClientClose, in
@@ -93,8 +103,7 @@ struct TaskWorker_Inbox;
 
 /*
  * WHAT A RESTART REPLAYS. A conversation that started on a thread restarts
- * inline when its client becomes attached or its worker is lost, in a FRESH
- * worker half. What that half must be given to answer as the lost one would
+ * inline when its worker is lost or the run locks, in a FRESH worker half. What that half must be given to answer as the lost one would
  * have is the pair's declaration, and each is made true by the infrastructure
  * rather than promised:
  *
@@ -409,8 +418,9 @@ struct TaskWorker_Client
     void* reply;
     /* The worker half ended: nothing more may be sent. */
     int ended;
-    /* Sticky: from here the conversation runs inline. */
-    int attached;
+    /* The run became frame-locked while this conversation was on the
+     * thread: it goes inline at its next step or send. */
+    int locked;
     /* How many times it went inline after starting on a thread. */
     int restarts;
     /* THREAD: the service's id for it; its worker died. */
@@ -503,30 +513,6 @@ TaskWorker_ClientOpened(struct TaskWorker_Client const* client);
  */
 void
 TaskWorker_ClientClose(struct TaskWorker_Client* client);
-
-/*
- * The client BECOMES ATTACHED (something that must not wait for a thread now
- * waits for it): from here it runs inline and unsliced. A thread conversation
- * opens again inline and resends the message out; its reply is dropped. A
- * parked client is woken.
- */
-void
-TaskWorker_ClientAttach(struct TaskWorker_Client* client);
-
-/*
- * Attach, then run the inline worker half to its reply now, outside any
- * slice. 1 when the reply is in hand (the client's next step reads it); 0
- * when it waits on a store read still out (the browser's), which no caller
- * can finish on the spot.
- */
-int
-TaskWorker_ClientFinish(struct TaskWorker_Client* client);
-
-/* A mover's half of "becomes attached": `task` (moved to a queue that is not
- * the deferred one) is woken if it is parked on a worker reply, so its await
- * finds itself attached. */
-void
-TaskWorker_WakeIfWaiting(struct ToriRS_Task* task);
 
 /* ---- the service: the game thread's end ------------------------------------- */
 

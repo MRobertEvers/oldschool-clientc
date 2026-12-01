@@ -27,7 +27,7 @@ struct RSCache_Dat2ConfigDbTable;
 struct RSCache_WorldMapGeography;
 struct CS2JitCache;
 struct ToriRS_WorldMapRegionSource;
-struct TaskWorker_Client;
+struct TaskWorker_Service;
 
 /* The most sound renders in flight on the compute queue at once (one per
  * distinct sound being loaded). */
@@ -210,18 +210,17 @@ struct CacheProvider
     struct ToriRS_TaskQueue* compute_queue;
 
     /**
-     * The sound loads with a render out, by sound id, each from its open to
-     * its end (CacheProvider_SoundRenderBegin / _End, from the dat1 and dat2
-     * sound loaders): the loader and its TaskWorker_SoundRender conversation,
-     * which the owner of an effect's deadline finishes on the spot
-     * (CacheProvider_SoundRenderFinish) rather than let our own scheduling
-     * lose the effect. Full is an assert.
+     * The sound loads in flight, by sound id, each from its open to its end
+     * (CacheProvider_SoundRenderBegin / _End, from the dat1 and dat2 sound
+     * loaders), with the worker service they opened on: what the owner of an
+     * effect's deadline asks again, attached (CacheProvider_SoundRenderFinish),
+     * rather than let our own scheduling lose the effect. Full is an assert.
      */
     struct
     {
         int sound_id;
         struct ToriRS_Task* task;
-        struct TaskWorker_Client* client;
+        struct TaskWorker_Service* workers;
     } sound_renders[CACHE_PROVIDER_SOUND_RENDERS_MAX];
     int sound_render_count;
 
@@ -1207,14 +1206,13 @@ CacheProvider_SoundHas(
 void
 CacheProvider_SoundsCleanup(struct CacheProvider* provider);
 
-/** The sound load `task` opened the render of `sound_id` (`client`, its
- *  TaskWorker_SoundRender conversation, in `task`). */
+/** The sound load `task` opened the render of `sound_id`, on `workers`. */
 void
 CacheProvider_SoundRenderBegin(
     struct CacheProvider* provider,
     int sound_id,
     struct ToriRS_Task* task,
-    struct TaskWorker_Client* client);
+    struct TaskWorker_Service* workers);
 
 /** `task` (a sound load) has no render out any more, ended or freed. Accepts
  *  a task that never began one. */
@@ -1224,16 +1222,16 @@ CacheProvider_SoundRenderEnd(
     struct ToriRS_Task* task);
 
 /*
- * Finish the render of `sound_id` now, if one is out: the load BECOMES
- * ATTACHED (TaskWorker_ClientFinish: a worker thread's conversation starts
- * again inline and its reply is dropped), its worker half runs to its reply
- * outside any slice, and the load runs on to its install -- a job with a
- * deadline finished by its owner (the frame contract, app.h). True when the
- * sound is resident afterwards. For the audio tick, at the last tick an effect
- * may still be played: its clip's record is here and only our render of it is
- * late. A render still waiting on a read (its record not landed, or the
- * browser's store not answered) is not finished, as the reference drops a
- * clip it cannot have.
+ * The sound `sound_id` is needed NOW (the audio tick, at the last tick an
+ * effect may still be played) and a load of it is in flight. Ask again as an
+ * ATTACHED asker: a load of its own, run here outside any queue and slice,
+ * whose render conversation is inline (taskworker.h: a placement is fixed at
+ * the open, and an attached one is inline). It ends with the sound resident
+ * when the store answers at once (a disk); one that would wait on a read (the
+ * record not stored, or the browser's database) is dropped, as the reference
+ * drops a clip it cannot have. The load already in flight -- on a worker
+ * thread, say -- runs on, and its answer finds the sound resident and is
+ * discarded. True when the sound is resident afterwards.
  */
 bool
 CacheProvider_SoundRenderFinish(

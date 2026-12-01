@@ -15,10 +15,10 @@
  *      frame-locked run (threads not allowed), put it inline.
  *   3. One message out: a second send before the reply aborts (asserts-live
  *      builds; a forked child).
- *   4. A detached client that becomes attached (a mover wakes it on a queue
- *      that is not deferred; TaskWorker_ClientAttach) starts again inline;
- *      the thread's late reply is dropped (counted), and the answer is the
- *      inline one.
+ *   4. A placement is fixed at the open. Needed now, the work is asked again
+ *      attached (inline, beside the thread conversation, which runs on); a
+ *      thread conversation restarts inline only when its worker is lost or
+ *      the run locks, and a stateful one is then replayed from the open.
  *   5. Cancel and free with a reply in flight: the reply is dropped when it
  *      lands, the worker is told to close only once it has nothing out, and
  *      nothing leaks (the Net and Assets groups end where they began).
@@ -32,7 +32,7 @@
  *   9. Time-sharing: a short job sent after a long one on the same worker
  *      replies first.
  *  10. Stress: hundreds of conversations at once, detached and attached,
- *      some freed mid-flight, some attached mid-flight, under a short idle
+ *      some freed mid-flight, some asked again attached, under a short idle
  *      limit so the worker stops and starts between rounds; every survivor's
  *      reply is the inline one and nothing leaks (TORIRS_TASKWORKER_STRESS
  *      sets the rounds).
@@ -574,21 +574,6 @@ queue_unlink(
     task->queue = NULL;
 }
 
-/* Put an unlinked live task on `queue`'s tail. */
-static void
-task_move_to(
-    struct ToriRS_TaskQueue* queue,
-    struct ToriRS_Task* task)
-{
-    task->queue = queue;
-    task->prev = queue->tail;
-    if( queue->tail )
-        queue->tail->next = task;
-    else
-        queue->head = task;
-    queue->tail = task;
-}
-
 /* FNV-1a, the browser test's hash (taskworker_web_test.c): the same reply in
  * wasm and natively hashes the same. */
 static uint32_t
@@ -849,24 +834,27 @@ test_one_message_out(char const* root)
 #endif
 }
 
+/* NEEDED NOW: a detached conversation is on the thread and something cannot
+ * wait for it. It asks again, attached: a conversation of its own, inline,
+ * answered at once. The thread's conversation runs on (the stall report names
+ * its wait), finishes, and its answer is discarded cheaply by a client that
+ * no longer wants it -- or dropped by the service if the client was freed. */
 static void
-test_detached_becomes_attached(char const* root)
+test_needed_now_asks_again_attached(char const* root)
 {
     struct Fixture fx;
-    struct Result r_ref = { 0 };
-    struct Result r = { 0 };
+    struct Result r_thread = { 0 };
+    struct Result r_now = { 0 };
+    struct Result r_gone = { 0 };
     struct TestClient* c;
     int passes = 0;
 
-    printf("TEST: a detached client that becomes attached starts again inline; the late reply is dropped\n");
+    printf("TEST: needed now: an attached asker runs inline beside a thread conversation, which runs on\n");
     fixture_open(&fx, root, NULL);
-    /* The reference answer, inline. */
-    run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r_ref));
-
-    c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r);
+    c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r_thread);
     ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
     (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
-    CHECK(r.placement == TASKWORKER_PLACE_THREAD, "it did not start on the thread (%d)", r.placement);
+    CHECK(r_thread.placement == TASKWORKER_PLACE_THREAD, "it did not start on the thread (%d)", r_thread.placement);
     CHECK(c->task.parked && c->task.park.kind == TORIRS_TASK_WAIT_WORKER, "it is not parked on its worker");
     {
         char chain[256];
@@ -874,54 +862,42 @@ test_detached_becomes_attached(char const* root)
         printf("   parked: %s\n", chain);
         CHECK(strstr(chain, "worker") != NULL, "the stall report does not name the worker wait: %s", chain);
     }
-    /* THE MOVE: a mover takes it off the deferred queue (unlinked, not
-     * ended: its `ended` trigger stays primed) and wakes it. */
-    queue_unlink(fx.detached.queue, &c->task);
-    task_move_to(fx.attached.queue, &c->task);
-    TaskWorker_WakeIfWaiting(&c->task);
-    CHECK(!c->task.parked, "the mover's wake did not wake it");
+    /* The attached asker: inline, and done in one drain. */
+    ToriRS_TaskQueue_Add(fx.attached.queue, &sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r_now)->task);
     {
         int steps = 0;
         (void)TaskRunner_PumpToStandstill(&fx.attached, 1 << 20, &steps);
     }
-    CHECK(r.done, "attached, it did not finish in one drain");
-    CHECK(same_result(&r, &r_ref), "the restarted answer is not the inline one");
-    /* Let the thread's reply land and be dropped. */
+    CHECK(r_now.done && r_now.placement == TASKWORKER_PLACE_INLINE, "the attached asker did not finish inline");
+    CHECK(!r_thread.done && r_thread.placement == TASKWORKER_PLACE_THREAD, "the thread conversation moved");
+    /* The thread's answer arrives and is the same; the asker that wanted it
+     * first is long done. */
+    (void)fixture_run(&fx, 1, until_done, &r_thread);
+    CHECK(r_thread.done && same_result(&r_thread, &r_now), "the thread's answer differs");
+    CHECK(TaskWorker_ServiceStats(fx.service)->restarts == 0, "something restarted (%d)",
+        TaskWorker_ServiceStats(fx.service)->restarts);
+    /* A thread client freed in flight: its answer is dropped on arrival. */
+    c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r_gone);
+    ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
+    (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+    queue_unlink(fx.detached.queue, &c->task);
+    task_free(&c->task);
     while( TaskWorker_ServiceStats(fx.service)->replies_dropped == 0 && passes++ < 20000 )
     {
         TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
         sleep_us(200);
     }
-    CHECK(TaskWorker_ServiceStats(fx.service)->replies_dropped == 1, "the late reply was not dropped (%d)",
-        TaskWorker_ServiceStats(fx.service)->replies_dropped);
-    CHECK(TaskWorker_ServiceStats(fx.service)->restarts == 1, "restarts %d", TaskWorker_ServiceStats(fx.service)->restarts);
-    printf("   restarted inline; thread reply dropped after %d pump(s)\n", passes);
-    result_free(&r_ref);
-    result_free(&r);
-
-    /* The other way to become attached: ClientAttach (a deadline's finish). */
-    c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r);
-    ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
-    (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
-    CHECK(r.placement == TASKWORKER_PLACE_THREAD, "second: not on the thread");
-    CHECK(TaskWorker_ClientFinish(&c->worker) == 1, "ClientFinish did not finish it");
-    CHECK(c->worker.placement == TASKWORKER_PLACE_INLINE, "ClientFinish left it on the thread");
-    (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
-    CHECK(r.done, "after the finish, its next step did not end it");
-    passes = 0;
-    while( TaskWorker_ServiceStats(fx.service)->replies_dropped < 2 && passes++ < 20000 )
-    {
-        TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
-        sleep_us(200);
-    }
-    CHECK(TaskWorker_ServiceStats(fx.service)->replies_dropped == 2, "the second late reply was not dropped");
-    result_free(&r);
+    CHECK(TaskWorker_ServiceStats(fx.service)->replies_dropped == 1, "the freed client's answer was not dropped");
+    result_free(&r_thread);
+    result_free(&r_now);
+    result_free(&r_gone);
     fixture_close(&fx);
 }
 
-/* B5: a STATEFUL conversation restarted inline after its first reply gives
- * the second reply the bytes an inline run gives (the restart replays the
- * first message); a STATELESS pair's half never carries a count. */
+/* B5: a STATEFUL conversation restarted inline after its first reply (here:
+ * the run locks) gives the second reply the bytes an inline run gives -- the
+ * restart replays the first message -- and the same when its worker is lost
+ * instead; a STATELESS pair's half never carries a count. */
 static void
 test_restart_replays_a_stateful_conversation(char const* root)
 {
@@ -945,15 +921,32 @@ test_restart_replays_a_stateful_conversation(char const* root)
         sleep_us(200);
     }
     CHECK(r.placement == TASKWORKER_PLACE_THREAD && r.replies == 1, "the first reply did not come from the thread");
-    /* Attached between the two messages: the second is sent inline, into a
-     * fresh half that is first replayed the first message. */
-    queue_unlink(fx.detached.queue, &c->task);
-    task_move_to(fx.attached.queue, &c->task);
+    /* The run locks between the two messages: the second is sent inline,
+     * into a fresh half that is first replayed the first message. */
+    TaskWorker_ServicePump(fx.service, 0, ++fx.now_ms);
     c->go = 1;
-    (void)fixture_run(&fx, 1, until_done, &r);
+    (void)fixture_run(&fx, 0, until_done, &r);
     CHECK(r.done && same_result(&r, &r_ref), "the restarted stateful conversation's bytes differ from inline");
     memcpy(&count, r.bytes[1] + r.sizes[1] - 4, 4);
     CHECK(count == 1, "the second reply's count is %d, not 1", count);
+    result_free(&r);
+    /* The same, its worker lost between the two messages. */
+    c = client_new(SCRIPT_ECHO, &r);
+    c->hold_after_missing = 1;
+    ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
+    for( int p = 0; p < 20000 && r.replies < 1; p++ )
+    {
+        TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+        (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+        sleep_us(200);
+    }
+    CHECK(r.placement == TASKWORKER_PLACE_THREAD && r.replies == 1, "lost: the first reply was not the thread's");
+    TaskWorker_ServiceKillWorker(fx.service);
+    c->go = 1;
+    (void)fixture_run(&fx, 1, until_done, &r);
+    CHECK(r.done && same_result(&r, &r_ref), "lost: the restarted stateful conversation's bytes differ from inline");
+    fixture_close(&fx);
+    fixture_open(&fx, root, NULL);
     for( int detached = 0; detached < 2; detached++ )
     {
         run_one(&fx, detached, 1, client_new(SCRIPT_TALLY, &r_tally[detached]));
@@ -973,43 +966,19 @@ test_restart_replays_a_stateful_conversation(char const* root)
     fixture_close(&fx);
 }
 
-/* B2 and B4: a client attached while it holds a MISSING reply sends its next
- * message inline; a run that becomes frame-locked moves a conversation in
- * flight inline, and the thread's reply is dropped. */
+/* B4: a run that becomes frame-locked moves a conversation in flight inline,
+ * and the thread's reply is dropped. (B2, an attached client posting to the
+ * thread, cannot be written: a placement is fixed at the open, and ClientSend
+ * asserts that a thread conversation's task is detached.) */
 static void
-test_attached_and_locked_never_use_the_thread(char const* root)
+test_locking_moves_conversations_inline(char const* root)
 {
     struct Fixture fx;
-    char empty[1024];
     struct Result r = { 0 };
     struct Result r_ref = { 0 };
     struct TestClient* c;
-    int sends_before;
 
-    printf("TEST: an attached client never posts to the thread; locking mid-conversation goes inline\n");
-    snprintf(empty, sizeof(empty), "%s/logs/taskq/worker/empty_store", root);
-    fixture_open(&fx, root, empty);
-    c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r);
-    c->hold_after_missing = 1;
-    ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
-    for( int p = 0; p < 20000 && !r.missing_seen; p++ )
-    {
-        TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
-        (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
-        sleep_us(200);
-    }
-    CHECK(r.missing_seen && r.placement == TASKWORKER_PLACE_THREAD, "no MISSING from the thread");
-    sends_before = TaskWorker_ServiceStats(fx.service)->sends_thread;
-    queue_unlink(fx.detached.queue, &c->task);
-    task_move_to(fx.attached.queue, &c->task);
-    c->go = 1;
-    (void)fixture_run(&fx, 1, until_done, &r);
-    CHECK(r.done && r.status == TASKWORKER_SOUND_RENDERED, "the attached client did not finish (%d)", r.status);
-    CHECK(TaskWorker_ServiceStats(fx.service)->sends_thread == sends_before,
-        "an attached client posted its record to the thread");
-    result_free(&r);
-    fixture_close(&fx);
-
+    printf("TEST: a run that locks mid-conversation goes inline; the thread's reply is dropped\n");
     fixture_open(&fx, root, NULL);
     run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r_ref));
     c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r);
@@ -1271,7 +1240,7 @@ test_stress(char const* root)
     int differ = 0;
     uint32_t seed = 12345;
 
-    printf("TEST: stress: %d round(s) of %d conversations, frees and attaches mid-flight\n", rounds,
+    printf("TEST: stress: %d round(s) of %d conversations, frees and attached re-asks mid-flight\n", rounds,
         STRESS_CLIENTS);
     fixture_open(&fx, root, NULL);
     TaskWorker_ServiceSetIdleMs(fx.service, 5);
@@ -1292,7 +1261,7 @@ test_stress(char const* root)
         for( int i = 0; i < STRESS_CLIENTS; i++ )
         {
             seed = seed * 1103515245u + 12345u;
-            fate[i] = (int)((seed >> 16) % 4); /* 0 run, 1 free, 2 attach, 3 run attached */
+            fate[i] = (int)((seed >> 16) % 4); /* 0 run, 1 free, 2 asked again attached, 3 run attached */
             clients[i] = client_new(SCRIPT_ECHO, &results[i]);
             clients[i]->work_us = 500;
             ToriRS_TaskQueue_Add(fate[i] == 3 ? fx.attached.queue : fx.detached.queue, &clients[i]->task);
@@ -1310,9 +1279,21 @@ test_stress(char const* root)
             }
             else if( fate[i] == 2 )
             {
-                queue_unlink(fx.detached.queue, &clients[i]->task);
-                task_move_to(fx.attached.queue, &clients[i]->task);
-                TaskWorker_WakeIfWaiting(&clients[i]->task);
+                /* Needed now: the same work asked again, attached (its
+                 * result is the attached twin's slot, results[i] stays the
+                 * thread's). */
+                static struct Result twins[STRESS_CLIENTS];
+                struct TestClient* twin = client_new(SCRIPT_ECHO, &twins[i]);
+
+                memset(&twins[i], 0, sizeof(twins[i]));
+                twin->work_us = 500;
+                ToriRS_TaskQueue_Add(fx.attached.queue, &twin->task);
+                {
+                    int steps = 0;
+                    (void)TaskRunner_PumpToStandstill(&fx.attached, 1 << 20, &steps);
+                }
+                CHECK(twins[i].done && same_result(&twins[i], &ref), "an attached twin's answer differs");
+                result_free(&twins[i]);
             }
         }
         for( ;; )
@@ -1379,9 +1360,9 @@ main(
     test_same_bytes_every_placement(root);
     test_placement_rule(root);
     test_one_message_out(root);
-    test_detached_becomes_attached(root);
+    test_needed_now_asks_again_attached(root);
     test_restart_replays_a_stateful_conversation(root);
-    test_attached_and_locked_never_use_the_thread(root);
+    test_locking_moves_conversations_inline(root);
     test_admission_in_total(root);
     test_cancel_with_reply_in_flight(root);
     test_worker_lost(root);

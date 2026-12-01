@@ -1090,17 +1090,17 @@ TaskWorker_ServicePump(
     if( !service->worker )
         return;
     /* The run became frame-locked (a party host locking): every client still
-     * on the thread is attached from here and starts again inline at its next
-     * step or send, so a locked run never waits on thread timing. */
+     * on the thread starts again inline at its next step or send, so a locked
+     * run never waits on thread timing. */
     if( !threads_allowed )
     {
         for( int i = 0; i < service->conversation_count; i++ )
         {
             struct TaskWorker_Client* client = service->conversations[i].client;
 
-            if( !client || client->attached )
+            if( !client || client->locked )
                 continue;
-            client->attached = 1;
+            client->locked = 1;
             service->stats.locked_restarts++;
             if( ToriRS_Trigger_Primed(&client->wake) )
                 ToriRS_Trigger_Fire(&client->wake);
@@ -1192,8 +1192,9 @@ client_open_inline(struct TaskWorker_Client* client)
     client->replay_at = 0;
 }
 
-/* A thread conversation goes inline: the client is attached now, or its
- * worker died. The thread's reply, if it comes, is dropped. */
+/* A thread conversation goes inline, the only two ways one can: its worker
+ * died, or the run became frame-locked. The thread's reply, if it comes, is
+ * dropped. */
 static void
 client_restart_inline(struct TaskWorker_Client* client)
 {
@@ -1271,11 +1272,11 @@ TaskWorker_ClientSend(
     assert(!client->ended);
     /* A thread conversation whose worker died since the last reply (after a
      * MISSING, say) goes inline before this message is sent anywhere. */
-    /* An attached client never posts to the thread: one that became attached
-     * since its last reply (a MISSING, say) goes inline here too. */
+    /* The placement is the open's, for the conversation's life: an attached
+     * client is inline from open to close and never posts to the thread. */
+    assert(client->placement != TASKWORKER_PLACE_THREAD || Task_Detached(io->task));
     if( client->placement == TASKWORKER_PLACE_THREAD &&
-        (client->attached || !Task_Detached(io->task) || !service_worker_alive(client->service) || client->lost ||
-         !client->conversation) )
+        (client->locked || !service_worker_alive(client->service) || client->lost || !client->conversation) )
         client_restart_inline(client);
     TaskWorker_BlockFree(client->reply);
     if( client->out && TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATEFUL )
@@ -1440,9 +1441,9 @@ TaskWorker_ClientStep(
         return 1;
     if( client->placement == TASKWORKER_PLACE_THREAD )
     {
-        /* Attached now (a mover woke it, TaskWorker_WakeIfWaiting), or its
-         * worker died: the work starts again here. */
-        if( client->lost || client->attached || !Task_Detached(task) )
+        /* Its worker died, or the run locked: the work starts again here. */
+        assert(Task_Detached(task));
+        if( client->lost || client->locked )
             client_restart_inline(client);
         else
         {
@@ -1489,61 +1490,4 @@ TaskWorker_ClientClose(struct TaskWorker_Client* client)
     for( int i = 0; i < client->log_count; i++ )
         TaskWorker_BlockFree(client->log_messages[i]);
     memset(client, 0, sizeof(*client));
-}
-
-void
-TaskWorker_ClientAttach(struct TaskWorker_Client* client)
-{
-    assert(client);
-    assert(client->placement != TASKWORKER_PLACE_NONE);
-    client->attached = 1;
-    if( client->placement == TASKWORKER_PLACE_THREAD && !client->ended )
-    {
-        if( client->out && client->replied )
-            return; /* its answer is here already */
-        client_restart_inline(client);
-    }
-}
-
-int
-TaskWorker_ClientFinish(struct TaskWorker_Client* client)
-{
-    struct ToriRS_IOBatch* io;
-    int done = 0;
-
-    assert(client);
-    assert(client->task);
-    TaskWorker_ClientAttach(client);
-    if( !client->out || client->replied )
-        return client->replied;
-    assert(client->placement == TASKWORKER_PLACE_INLINE);
-    if( client->inbox->read.state == TASKWORKER_READ_PENDING )
-        return 0;
-    /* A batch of its own with no slice: the half is replayed and runs to its
-     * reply unless it waits on the store. */
-    io = ToriRS_IOBatch_New();
-    io->task = client->task;
-    io->workers = client->service;
-    for( ;; )
-    {
-        if( client_run_inline(client->task, io, client) )
-        {
-            done = 1;
-            break;
-        }
-        if( client->inbox->read.state == TASKWORKER_READ_PENDING )
-            break;
-    }
-    /* Asked of a task that is not running: the next run asks again. */
-    memset(&client->task->park_req, 0, sizeof(client->task->park_req));
-    ToriRS_IOBatch_Free(io);
-    return done;
-}
-
-void
-TaskWorker_WakeIfWaiting(struct ToriRS_Task* task)
-{
-    assert(task);
-    if( task->parked && task->park.kind == TORIRS_TASK_WAIT_WORKER )
-        ToriRS_TaskWake(task, TORIRS_WAKE_FIRED);
 }

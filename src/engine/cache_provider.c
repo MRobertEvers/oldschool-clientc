@@ -1,6 +1,6 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
-#include "taskworker/taskworker_sound_render.h"
+#include "taskworker/taskworker.h"
 #include "asyncio.h"
 
 #include "cs2vm2/cs2vm2_script.h"
@@ -3150,15 +3150,15 @@ CacheProvider_SoundRenderBegin(
     struct CacheProvider* provider,
     int sound_id,
     struct ToriRS_Task* task,
-    struct TaskWorker_Client* client)
+    struct TaskWorker_Service* workers)
 {
     assert(provider);
     assert(task);
-    assert(client);
+    assert(workers);
     assert(provider->sound_render_count < CACHE_PROVIDER_SOUND_RENDERS_MAX);
     provider->sound_renders[provider->sound_render_count].sound_id = sound_id;
     provider->sound_renders[provider->sound_render_count].task = task;
-    provider->sound_renders[provider->sound_render_count].client = client;
+    provider->sound_renders[provider->sound_render_count].workers = workers;
     provider->sound_render_count++;
 }
 
@@ -3183,38 +3183,33 @@ CacheProvider_SoundRenderFinish(
     struct CacheProvider* provider,
     int sound_id)
 {
-    struct ToriRS_Task* task = NULL;
-    struct TaskWorker_Client* client = NULL;
-    struct ToriRS_TaskQueue* queue;
+    struct TaskWorker_Service* workers = NULL;
+    struct ToriRS_Task* asker;
     struct ToriRS_IOBatch* io;
+    int res;
 
     assert(provider);
-    for( int i = 0; i < provider->sound_render_count && !task; i++ )
-    {
-        if( provider->sound_renders[i].sound_id != sound_id )
-            continue;
-        task = provider->sound_renders[i].task;
-        client = provider->sound_renders[i].client;
-    }
-    if( !task )
-        return CacheProvider_SoundHas(provider, sound_id);
-    /* Attached from here: the render runs to its reply now, inline. */
-    if( !TaskWorker_ClientFinish(client) )
-        return CacheProvider_SoundHas(provider, sound_id);
-    /* Not stored yet: the load reads it on the game thread next, which a
-     * deadline cannot wait for. */
-    if( TaskWorker_SoundRender_ClientStatus(client) == TASKWORKER_SOUND_MISSING )
-        return CacheProvider_SoundHas(provider, sound_id);
-    /* The reply is in hand and what follows the load's await is its install
-     * and its end, with no read: one run, in a batch of its own with no slice
-     * (the queue frees it, and its join wakes whoever counts it). */
-    queue = Task_QueueOf(task);
-    assert(queue);
-    if( task->parked )
-        ToriRS_TaskWake(task, TORIRS_WAKE_FIRED);
+    if( CacheProvider_SoundHas(provider, sound_id) )
+        return true;
+    for( int i = 0; i < provider->sound_render_count && !workers; i++ )
+        if( provider->sound_renders[i].sound_id == sound_id )
+            workers = provider->sound_renders[i].workers;
+    /* No load in flight: nothing has been read that a render could use. */
+    if( !workers )
+        return false;
+    asker = CreateTask_SoundLoad(provider, sound_id);
+    assert(asker);
+    /* On no queue: attached, so its conversation is inline; a batch of its
+     * own with no slice, so it runs as far as it can in one step. */
     io = ToriRS_IOBatch_New();
-    (void)ToriRS_TaskQueue_RunTask(queue, io, task);
-    assert(io->active_count == 0);
+    io->task = asker;
+    io->workers = workers;
+    res = task_run(asker, io);
+    if( res == PT_ENDED || res == PT_EXITED )
+        asker->completed = 1;
+    /* Ended, or stopped for a read this caller cannot wait for: either way it
+     * goes, and a read it queued goes with it unsent (task_free). */
+    task_free(asker);
     ToriRS_IOBatch_Free(io);
     return CacheProvider_SoundHas(provider, sound_id);
 }

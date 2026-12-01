@@ -98,7 +98,7 @@ Task_Dat1SoundLoad_Run(
 
         assert(size > 0);
         TaskWorker_SoundRender_ClientOpen(io, &task->worker, profile, task->sound_id);
-        CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, &task->worker);
+        CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, io->workers);
         TaskWorker_SoundRender_ClientRenderTrimmed(io, &task->worker, queue_delay, record, (int)size);
         ToriMem_Free(ToriMem_Assets(), record);
     }

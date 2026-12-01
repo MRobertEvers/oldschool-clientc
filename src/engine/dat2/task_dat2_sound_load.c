@@ -211,7 +211,7 @@ Task_Dat2SoundLoad_Run(
 
     /* The worker reads the stored effect and renders it. */
     TaskWorker_SoundRender_ClientOpen(io, &task->worker, CacheProvider_Profile(&task->bc->base), task->sound_id);
-    CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, &task->worker);
+    CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, io->workers);
     TaskWorker_SoundRender_ClientRenderId(io, &task->worker);
     TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
 
