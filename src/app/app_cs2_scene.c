@@ -190,6 +190,10 @@ app_cs2_set_active_player(
             player->grid_position.level,
             app->world->_base_tile_x + player->grid_position.x,
             app->world->_base_tile_z + player->grid_position.z);
+        /* Parked in a rebuild window: its absolute tile (app_client_trigger.c). */
+        if( player->view_placement.parked && player->view_placement.has_abs )
+            ctx.coord = RS_CLIENTOP_COORD(
+                player->grid_position.level, player->view_placement.abs_x, player->view_placement.abs_z);
         snprintf(ctx.name, sizeof(ctx.name), "%s", player->name);
     }
     RS_ClientOpActiveSet(&app->host.clientop, RS_CLIENTOP_PLAYER, &ctx);
