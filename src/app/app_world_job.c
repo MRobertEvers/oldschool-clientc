@@ -1508,7 +1508,7 @@ app_run_background_floor(struct App* app)
         return;
     app_contract_note_background_floor();
     g_job_tally.in_floor = 1;
-    App_RunBackground(app, app_background_deadline(app, APP_BACKGROUND_FLOOR_US));
+    app_deferred_floor_pass(app, app_background_deadline(app, APP_BACKGROUND_FLOOR_US));
     g_job_tally.in_floor = 0;
     app_background_step_report(app);
 }

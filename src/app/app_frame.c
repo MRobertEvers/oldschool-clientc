@@ -1300,6 +1300,42 @@ app_deferred_step_landed(struct App* app)
 #endif
 
 /*
+ * THE FRAME'S DEFERRED PASS: one slice for the whole deferred queue, after
+ * the draw. A detached task asks the assets table for what it needs when it
+ * first runs -- here -- and those are table loads on the parallel queue,
+ * which the frame has already pumped; left to the next frame's pump, every
+ * continuation would land a frame later than the frame its assets could
+ * land in. So when the deferred tasks left the parallel queue with work, it
+ * is pumped (to a standstill, as always: asset loads are never sliced) and
+ * the deferred queue gets its turn again under the SAME deadline: a pump of
+ * its own, so a continuation a landed load made ready is stepped once
+ * whatever the clock says (the owner's rule), and the rest only while the
+ * slice lasts. In a frame-locked run the deadline is none, so this runs to
+ * a standstill and stays deterministic.
+ */
+void
+app_deferred_floor_pass(
+    struct App* app,
+    uint64_t deadline_us)
+{
+    assert(app);
+    App_RunBackground(app, deadline_us);
+    for( int rounds = 0; rounds < APP_ASYNC_STEP_LIMIT; rounds++ )
+    {
+        int steps = 0;
+        int moved = 0;
+
+        if( !app->background_runner.queue->head || !TaskRunner_HasReady(&app->frame_runner) )
+            return;
+        (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
+        if( !moved || !TaskRunner_HasReady(&app->background_runner) )
+            return;
+        App_RunBackground(app, deadline_us);
+    }
+    app_pump_backstop("the deferred pass's loads", APP_ASYNC_STEP_LIMIT, RS_ClientPhase_Booting(&app->phase));
+}
+
+/*
  * One pump: the main queue while booting (its drain, App_DrainMain), a
  * client script's settle when one is owed (which drains the main queue too,
  * and may do so between frames: the scripts, and whatever was posted ahead

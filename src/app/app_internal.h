@@ -977,6 +977,17 @@ App_TaskJobFinish(
     struct App* app,
     struct ToriRS_TaskJob* job);
 
+/* The frame's DEFERRED PASS (app_run_background_floor's slice, app_frame.c):
+ * the deferred queue up to `deadline_us`, and, when its tasks asked the
+ * assets table for loads, the parallel queue pumped for them and the
+ * deferred queue given its turn again under the same deadline -- so a
+ * continuation whose assets are resident or land this frame is applied in
+ * this frame's pass. */
+void
+app_deferred_floor_pass(
+    struct App* app,
+    uint64_t deadline_us);
+
 /* At exit (App_Shutdown): run the detached work that is not a continuation
  * -- saves, writes, delivered reads -- with what it awaits, to its end; the
  * rest of the deferred queue is left to the teardown (app_continuation.c). */
