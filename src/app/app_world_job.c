@@ -1278,7 +1278,8 @@ app_world_job_commit(struct App* app)
 /*
  * TORIRS_WORLD_JOB_WINDOW_FRAMES (app_rebuild_rig.c): the window measured in
  * frames. The job's own tasks are finished here, unsliced, at its first poll
- * -- the deadline promotion's path below, taken at once -- so nothing about
+ * (App_TaskJobFinish) -- the deadline promotion's path below, taken at once
+ * -- so nothing about
  * the window depends on the wall clock; the commit waits until the window's
  * frames have run.
  */
@@ -1296,7 +1297,10 @@ app_world_job_poll_framed(struct App* app)
             return 0;
         (void)WorldRebuildJob_Promote(job);
         app_background_entry_check(app, 1);
-        (void)TaskRunner_RunUntil(&app->background_runner, 0);
+        /* Its own tasks only, as the deadline's path finishes them: the
+         * deferred queue's other work (continuations, saves) keeps its turn
+         * in the frame's deferred pass. */
+        App_TaskJobFinish(app, &job->job);
     }
     /* A full window (App_WorldWindowFull) commits now, as in a normal run. */
     if( !App_WorldWindowFull(app) &&
