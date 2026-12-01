@@ -6,6 +6,42 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* The host's frame (trspk_bake_host_frame_begin/_end): whether it is frame
+ * locked, the scheduler that baked last, and whether it has stepped in this
+ * host frame. One renderer draws at a time. */
+static bool g_trspk_bake_frame_locked;
+static struct TRSPK_Bake* g_trspk_bake_active;
+static bool g_trspk_bake_stepped;
+
+/* The frame's budget: a deadline on the back end's clock, or -- frame locked
+ * -- a count of vertices, so that nothing the scheduler decides reads a clock
+ * and two runs bake, upload and draw the same records on the same frames. */
+struct trspk_bake_budget
+{
+    bool locked;
+    uint64_t deadline_us;
+    uint64_t vertices_left;
+};
+
+static bool
+trspk_bake_spent(
+    struct TRSPK_Bake const* bake,
+    struct trspk_bake_budget const* budget)
+{
+    if( budget->locked )
+        return budget->vertices_left == 0u;
+    return bake->backend.now_us(bake->backend.ctx) >= budget->deadline_us;
+}
+
+static void
+trspk_bake_charge(
+    struct trspk_bake_budget* budget,
+    uint32_t vertices)
+{
+    if( budget->locked )
+        budget->vertices_left = vertices >= budget->vertices_left ? 0u : budget->vertices_left - vertices;
+}
+
 void
 trspk_bake_init(
     struct TRSPK_Bake* bake,
@@ -36,6 +72,8 @@ trspk_bake_free(struct TRSPK_Bake* bake)
 {
     if( !bake )
         return;
+    if( g_trspk_bake_active == bake )
+        g_trspk_bake_active = NULL;
     if( bake->wanted )
         TRSPK_FREE(bake->wanted);
     bake->wanted = NULL;
@@ -169,7 +207,8 @@ trspk_bake_upload_world(struct TRSPK_Bake* bake)
     bool complete = false;
     assert(bake);
     world = &bake->build->world;
-    if( world->drawable && world->unbaked > 0u && bake->caps.drawn_upload_whole )
+    /* Frame locked: every frame that baked something new, no clock. */
+    if( world->drawable && world->unbaked > 0u && bake->caps.drawn_upload_whole && !g_trspk_bake_frame_locked )
     {
         /* Nothing new: an empty upload would only restart the clock. */
         if( world->baked_seq == world->uploaded_seq )
@@ -185,7 +224,7 @@ trspk_bake_upload_world(struct TRSPK_Bake* bake)
         if( complete )
             world->uploaded_seq = sent_seq;
     }
-    if( world->unbaked > 0u )
+    if( world->unbaked > 0u && !g_trspk_bake_frame_locked )
         bake->world_upload_us = now_us ? now_us : bake->backend.now_us(bake->backend.ctx);
     bake->world_pending_vertices = 0u;
     bake->wanted_done = false;
@@ -193,14 +232,14 @@ trspk_bake_upload_world(struct TRSPK_Bake* bake)
     return true;
 }
 
-/* The records this frame's draws asked for, until `deadline_us`; the list is
+/* The records this frame's draws asked for, within `budget`; the list is
  * the frame's. True: the deadline came first. A record asked twice, or baked
  * or detached since, is passed over. Every one taken: what is on screen is
  * baked (trspk_bake_world_upload_due). */
 static bool
 trspk_bake_wanted(
     struct TRSPK_Bake* bake,
-    uint64_t deadline_us)
+    struct trspk_bake_budget* budget)
 {
     struct TRSPK_WorldSlot* world = &bake->build->world;
     uint32_t const count = bake->wanted_count;
@@ -214,11 +253,12 @@ trspk_bake_wanted(
         record = &world->records[r];
         if( record->baked || trspk_element_mask_test(&world->detached, record->element_id) )
             continue;
-        if( bake->backend.now_us(bake->backend.ctx) >= deadline_us )
+        if( trspk_bake_spent(bake, budget) )
         {
             late = true;
             break;
         }
+        trspk_bake_charge(budget, record->vertex_count);
         bake->world_pending_vertices += record->vertex_count;
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_BAKE, 1u, 0u, bake->backend.bake(bake->backend.ctx, world, r));
     }
@@ -228,24 +268,25 @@ trspk_bake_wanted(
     return late;
 }
 
-/* `slot`'s records in arrival order until `deadline_us`. True: the deadline
- * came first. The clock is read before each record, so the slice overruns by
- * at most the largest model's bake. */
+/* `slot`'s records in arrival order within `budget`. True: it ran out. It is
+ * checked before each record, so a slice overruns by at most the largest
+ * model's bake. */
 static bool
 trspk_bake_slot(
     struct TRSPK_Bake* bake,
     struct TRSPK_WorldSlot* slot,
-    uint64_t deadline_us)
+    struct trspk_bake_budget* budget)
 {
     bool const drawn = slot == &bake->build->world;
     while( trspk_world_prefill_more(slot) )
     {
         int r;
-        if( bake->backend.now_us(bake->backend.ctx) >= deadline_us )
+        if( trspk_bake_spent(bake, budget) )
             return true;
         r = trspk_world_prefill_next(slot);
         if( r < 0 )
             continue;
+        trspk_bake_charge(budget, slot->records[r].vertex_count);
         if( drawn )
             bake->world_pending_vertices += slot->records[r].vertex_count;
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_BAKE, 1u, 0u, bake->backend.bake(bake->backend.ctx, slot, r));
@@ -291,6 +332,8 @@ trspk_bake_frame(
     bool stage_ready;
     assert(bake);
     build = bake->build;
+    g_trspk_bake_active = bake;
+    g_trspk_bake_stepped = true;
     trspk_bake_prof_rendered(bake, render_start_us);
     /*
      * The retired build's storage goes FIRST, before a record of the new one
@@ -304,14 +347,29 @@ trspk_bake_frame(
     stage_ready = trspk_bake_stage_ready(bake);
     if( trspk_world_build_has_work(build) || bake->wanted_count > 0u )
     {
-        uint64_t const now_us = bake->backend.now_us(bake->backend.ctx);
-        uint64_t const slice_us =
-            trspk_world_build_slice_us(build, now_us > render_start_us ? now_us - render_start_us : 0u);
-        uint64_t const deadline_us = now_us + slice_us;
+        struct trspk_bake_budget budget;
         bool late = false;
-        trspk_bake_prof_budget(slice_us);
+        memset(&budget, 0, sizeof(budget));
+        budget.locked = g_trspk_bake_frame_locked;
+        if( budget.locked )
+        {
+            /* A count of vertices, the in-place one while the drawn build
+             * has holes: no clock is read. */
+            budget.vertices_left = build->world.drawable && build->world.unbaked > 0u
+                                       ? TRSPK_BAKE_LOCKED_INPLACE_VERTICES
+                                       : TRSPK_BAKE_LOCKED_VERTICES;
+            trspk_bake_prof_budget(0u);
+        }
+        else
+        {
+            uint64_t const now_us = bake->backend.now_us(bake->backend.ctx);
+            uint64_t const slice_us =
+                trspk_world_build_slice_us(build, now_us > render_start_us ? now_us - render_start_us : 0u);
+            budget.deadline_us = now_us + slice_us;
+            trspk_bake_prof_budget(slice_us);
+        }
         if( build->world.drawable )
-            late = trspk_bake_wanted(bake, deadline_us) || trspk_bake_slot(bake, &build->world, deadline_us);
+            late = trspk_bake_wanted(bake, &budget) || trspk_bake_slot(bake, &build->world, &budget);
         if( !late && stage_ready )
         {
             /* Sized once, before its first bake, for every add plus an eighth,
@@ -327,7 +385,7 @@ trspk_bake_frame(
             if( reserve > 0u && !bake->stage_refused )
                 bake->backend.stage_reserve(bake->backend.ctx, reserve);
             if( !bake->stage_refused )
-                (void)trspk_bake_slot(bake, &build->stage, deadline_us);
+                (void)trspk_bake_slot(bake, &build->stage, &budget);
         }
     }
     bake->wanted_count = 0u;
@@ -359,6 +417,25 @@ trspk_bake_frame(
         trspk_bake_prof_event(bake, "baked", build->world.record_count, 0u);
     }
     trspk_bake_prof_frame_end(bake);
+}
+
+void
+trspk_bake_host_frame_begin(bool frame_locked)
+{
+    g_trspk_bake_frame_locked = frame_locked;
+    g_trspk_bake_stepped = false;
+}
+
+void
+trspk_bake_host_frame_end(bool can_upload)
+{
+    struct TRSPK_Bake* bake = g_trspk_bake_active;
+    if( g_trspk_bake_stepped || !bake || !can_upload )
+        return;
+    /* A frame that drew nothing (render skip, a held or hidden frame) still
+     * bakes: the bake is the frame step's, not the draw's. Its budget starts
+     * now: no render was paid for. */
+    trspk_bake_frame(bake, g_trspk_bake_frame_locked ? 0u : bake->backend.now_us(bake->backend.ctx));
 }
 
 #if TORIRS_BAKE_PROFILING

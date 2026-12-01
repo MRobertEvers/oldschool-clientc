@@ -24,6 +24,13 @@
  *   if it is unbaked, the record is asked of the after-frame bake, which takes
  *   the frame's asked-for records first, then the rest in arrival order.
  *
+ *   A held pose is still PICKED. Every lane runs the pick test on the CPU
+ *   model (cull, project, hit test) before it places the model, and the hold
+ *   is in the placement: a held model is under the cursor and in the menu, it
+ *   is only missing from the picture for those frames. Frame locked, which
+ *   frames those are is a count of vertices, not the machine's speed, so the
+ *   picture is the same every run too.
+ *
  *   The after-frame bake has a real budget (trspk_world_build_slice_us): what
  *   the frame left of prep_target_us, never less than prep_floor_us (2 ms).
  *   While the DRAWN build has records left -- an in-place build (blocking
@@ -77,6 +84,9 @@
  *   frame end   trspk_bake_frame(&bake, render_start_us) after the frame is
  *               drawn: release, bake, the stage's upload and prepared, the
  *               drawn build's upload when due, the profile's row
+ *   host        trspk_bake_host_frame_begin/_end around the host's frame step:
+ *               the frame-locked rule, and the bake of a frame that did not
+ *               draw
  *
  * A pose is drawable once its record was baked (TRSPK_WorldRecord::bake_seq)
  * no later than the slot's last upload (TRSPK_WorldSlot::uploaded_seq): the
@@ -166,6 +176,10 @@ struct TRSPK_BakeBackend
 #define TRSPK_BAKE_UPLOAD_SEEN_US 100000u
 #define TRSPK_BAKE_UPLOAD_IDLE_US 500000u
 #define TRSPK_BAKE_UPLOAD_BATCH_BYTES (32u << 20)
+/* Frame locked: vertices baked a frame (one 65,536-vertex page), and while
+ * the drawn build has holes four pages. */
+#define TRSPK_BAKE_LOCKED_VERTICES 65536u
+#define TRSPK_BAKE_LOCKED_INPLACE_VERTICES (4u * 65536u)
 
 struct TRSPK_Bake
 {
@@ -233,5 +247,25 @@ void
 trspk_bake_frame(
     struct TRSPK_Bake* bake,
     uint64_t render_start_us);
+
+/*
+ * The host's frame, around everything the frame step does (main_frame.c's
+ * draw phase):
+ *
+ *   begin   `frame_locked` (App_FrameLocked): the frames are not the wall
+ *           clock's, so nothing the scheduler decides may read a clock: the
+ *           bake takes TRSPK_BAKE_LOCKED_VERTICES a frame
+ *           (TRSPK_BAKE_LOCKED_INPLACE_VERTICES while the drawn build has
+ *           holes), every frame that baked something uploads it, and two runs
+ *           hold back, draw and pick the same records on the same frames.
+ *   end     a frame that did not reach the renderer's after-frame step (render
+ *           skipped, held, hidden) steps the scheduler that baked last, so a
+ *           withheld frame still bakes. `can_upload`: there is a surface.
+ */
+void
+trspk_bake_host_frame_begin(bool frame_locked);
+
+void
+trspk_bake_host_frame_end(bool can_upload);
 
 #endif

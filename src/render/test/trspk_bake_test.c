@@ -47,6 +47,7 @@ struct Fake
     int stage_releases;
     int prepared;
     int whole;
+    int now_calls; /* the clock reads, behaviour's or not */
     /* the plan, for determinism: 'b' side record, 'u' side */
     int log[LOG_MAX];
     int log_count;
@@ -68,6 +69,7 @@ fake_log(
 static uint64_t
 fake_now(void* ctx)
 {
+    ((struct Fake*)ctx)->now_calls++;
     return ((struct Fake*)ctx)->now;
 }
 
@@ -501,6 +503,119 @@ test_swap_releases_old(void)
     fake_free(&f);
 }
 
+/* One frame-locked frame: the host's begin, the draws, the renderer's step,
+ * the host's end. `jitter_us` moves the clock as a loaded machine would; it
+ * must change nothing. */
+static int
+frame_locked(
+    struct Fake* f,
+    int drawn,
+    uint64_t jitter_us)
+{
+    int held = 0;
+    trspk_bake_host_frame_begin(true);
+    f->in_draw = true;
+    for( int e = 0; e < drawn; e++ )
+        held += trspk_bake_hold(&f->bake, e, 0, 0) ? 1 : 0;
+    (void)trspk_bake_upload_world(&f->bake);
+    f->in_draw = false;
+    f->now += jitter_us;
+    trspk_bake_frame(&f->bake, 0u);
+    trspk_bake_host_frame_end(true);
+    f->now += 1000u + jitter_us;
+    return held;
+}
+
+/* The frame the stage was first prepared on, and every frame's held count. */
+static int
+run_locked_plan(
+    struct Fake* f,
+    uint64_t bake_cost_us,
+    int jitter_seed,
+    int* held_out,
+    int held_cap)
+{
+    int prepared_frame = -1;
+    int n = 0;
+    fake_init(f, caps_default());
+    f->bake_cost_us = bake_cost_us;
+    in_place(f, 1, 20000);
+    for( int i = 0; i < 12; i++ )
+    {
+        int const held = frame_locked(f, 2000, (uint64_t)((i * jitter_seed) % 17) * 3000u);
+        if( n < held_cap )
+            held_out[n++] = held;
+    }
+    f->adds_sent = true;
+    stage_begin(f, 2, 6000);
+    for( int i = 0; i < 40; i++ )
+    {
+        int const held = frame_locked(f, 500, (uint64_t)((i * jitter_seed) % 13) * 5000u);
+        if( n < held_cap )
+            held_out[n++] = held;
+        if( f->prepared && prepared_frame < 0 )
+            prepared_frame = i;
+    }
+    trspk_bake_host_frame_begin(false);
+    return prepared_frame;
+}
+
+static void
+test_frame_locked_reads_no_clock(void)
+{
+    static struct Fake a;
+    static struct Fake b;
+    int held_a[64];
+    int held_b[64];
+    int prepared_a;
+    int prepared_b;
+    printf("TEST: frame locked, the bake reads no clock: a slow, loaded machine bakes, draws and swaps the same\n");
+    memset(held_a, 0, sizeof(held_a));
+    memset(held_b, 0, sizeof(held_b));
+    prepared_a = run_locked_plan(&a, 10u, 1, held_a, 64);
+    prepared_b = run_locked_plan(&b, 900u, 7, held_b, 64);
+    CHECK(a.log_count == b.log_count && memcmp(a.log, b.log, (size_t)a.log_count * sizeof(int)) == 0,
+        "the plans differ (%d vs %d entries)", a.log_count, b.log_count);
+    CHECK(memcmp(held_a, held_b, sizeof(held_a)) == 0, "the held draws differ");
+    CHECK(prepared_a >= 0 && prepared_a == prepared_b, "prepared on frame %d vs %d", prepared_a, prepared_b);
+#if !TORIRS_BAKE_PROFILING
+    CHECK(a.now_calls == 0 && b.now_calls == 0, "the clock was read %d / %d times", a.now_calls, b.now_calls);
+#endif
+    /* A fixed count of vertices a frame: the 2,000 drawn are asked first. */
+    CHECK(held_a[0] == 2000 && held_a[1] == 0, "held %d then %d", held_a[0], held_a[1]);
+    printf("   prepared on frame %d of the stage's\n", prepared_a);
+    fake_free(&a);
+    fake_free(&b);
+}
+
+static void
+test_withheld_frame_bakes(void)
+{
+    struct Fake f;
+    uint32_t before;
+    printf("TEST: a frame the renderer did not step (skipped, held) still bakes; a surfaceless one does not\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 20000);
+    (void)frame_locked(&f, 0, 0u); /* the renderer stepped once: it is the active one */
+    before = f.build.world.unbaked;
+    CHECK(before > 0u, "nothing left to bake");
+    trspk_bake_host_frame_begin(true);
+    trspk_bake_host_frame_end(false);
+    CHECK(f.build.world.unbaked == before, "a frame without a surface baked");
+    for( int i = 0; i < 10 && f.build.world.unbaked; i++ )
+    {
+        trspk_bake_host_frame_begin(true);
+        trspk_bake_host_frame_end(true);
+    }
+    CHECK(f.build.world.unbaked == 0u, "%u left after ten undrawn frames", f.build.world.unbaked);
+    CHECK(f.whole == 1, "whole said %d times", f.whole);
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
+    /* Freed: no scheduler is stepped. */
+    trspk_bake_host_frame_begin(false);
+    trspk_bake_host_frame_end(true);
+}
+
 static void
 test_stage_over_limit_refused(void)
 {
@@ -539,6 +654,8 @@ main(void)
     test_cancel_releases();
     test_swap_releases_old();
     test_stage_over_limit_refused();
+    test_frame_locked_reads_no_clock();
+    test_withheld_frame_bakes();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

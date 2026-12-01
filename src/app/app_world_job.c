@@ -94,8 +94,10 @@ app_runner_clock(void* ud)
  * walk's read batching (TASK_RUNNER_SLICE_READS_MAX) behave as in a timed
  * pass, and only "is the slice over?" always answers no. It terminates for
  * the reason RunUntil(0) does (no background task polls a frame; the stage
- * task's wait for the renderer, the one voluntary SPENT, is off in this mode:
- * Task_AppWorldStage_Run). A normal run never takes it.
+ * task's wait for the renderer, the one voluntary SPENT, ends the pass:
+ * TaskRunner_RunUntil stops on SPENT, and the renderer's bake it waits on is
+ * a count of vertices a frame in this mode, trspk_bake_host_frame_begin).
+ * A normal run never takes it.
  */
 #define APP_BACKGROUND_DEADLINE_NEVER UINT64_MAX
 
@@ -673,11 +675,12 @@ Task_AppWorldStage_Run(
          * uploaded -- its bake is paid in its own slice at the end of each
          * frame, not here. A promoted job (past its deadline) stops waiting:
          * the swap then takes what is ready and the rest bakes as drawn.
-         * So does deterministic mode (app_background_deadline): the
-         * renderer's bake slice is wall-budgeted, so the frame the swap
-         * lands on would be the machine's choice. */
+         * Frame locked (App_FrameLocked) the wait is the same: the bake
+         * there is a count of vertices a frame and the deadline a count of
+         * frames (trspk_bake_host_frame_begin), so the swap lands on the
+         * first frame the stage is prepared, the same frame every run. */
         while( ToriDraw_SceneStageBatchOpen(self->app->scene) &&
-               !ToriDraw_SceneStageBatchPrepared(self->app->scene) && !job->job.promoted && !App_FrameLocked() )
+               !ToriDraw_SceneStageBatchPrepared(self->app->scene) && !job->job.promoted )
         {
             WorldRebuildJob_NotePrepFrame(job);
             self->task.spent = 1;
