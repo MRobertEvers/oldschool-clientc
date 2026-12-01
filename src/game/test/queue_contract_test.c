@@ -957,7 +957,9 @@ named_fx_init(struct NamedFx* fx)
     struct AssetLoader loader;
 
     memset(fx, 0, sizeof(*fx));
-    runner_init(&fx->runner, &fx->px, NULL, TASK_RUNNER_ROLE_PARALLEL);
+    /* Continuations are detached work: the deferred (background) queue's.
+     * Only deferred work may wait on a client cycle (task_runner.h). */
+    runner_init(&fx->runner, &fx->px, NULL, TASK_RUNNER_ROLE_BACKGROUND);
     fx->assets = Assets_New();
     loader.start = named_fake_start;
     loader.resident = named_fake_resident;

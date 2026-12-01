@@ -942,7 +942,9 @@ test_cycle_waits(void)
     int order_len = 0;
 
     printf("TEST: cycle waits wake in due order as the clock advances, and on a scope cancel\n");
-    runner_init(&runner, &px, TASK_RUNNER_ROLE_PARALLEL);
+    /* Continuations: detached work, on the deferred (background) queue --
+     * only deferred work waits on the clock (task_runner.h). */
+    runner_init(&runner, &px, TASK_RUNNER_ROLE_BACKGROUND);
     ToriRS_Clock_Init(&clock, "the test cycle", 0);
     for( int i = 0; i < 4; i++ )
     {

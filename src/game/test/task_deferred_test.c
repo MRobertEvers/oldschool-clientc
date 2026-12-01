@@ -7,6 +7,10 @@
  *   1. A task that stops for its slice of its own accord (SPENT with time
  *      left -- the world stage's "wait a frame") waits for the next pump; the
  *      other tasks go round to their end in this one.
+ *   2. What a wait may be on (task_runner_check_park): a main- or
+ *      parallel-queue task waiting on a cycle, or a main-queue task waiting
+ *      on a trigger a detached task owns, is a named abort (child processes);
+ *      a deferred task may wait on either.
  *
  *   make -C src test-task-deferred
  */
@@ -226,12 +230,170 @@ test_own_accord_spent(void)
     printf("  a task that stops for its slice of its own accord waits a pump; the rest go round\n");
 }
 
+/* ---- 2: what a wait may be on, in child processes ------------------------- */
+
+/* Run `body` in a child; it must die by SIGABRT. */
+static void
+expect_abort(
+    void (*body)(void),
+    char const* what)
+{
+    pid_t pid;
+    int status = 0;
+
+    fflush(stdout);
+    fflush(stderr);
+    pid = fork();
+    TEST_CHECK(pid >= 0);
+    if( pid == 0 )
+    {
+        /* The breach line is expected; keep the test's output clean. */
+        (void)freopen("/dev/null", "w", stderr);
+        body();
+        _exit(0);
+    }
+    TEST_CHECK(waitpid(pid, &status, 0) == pid);
+    TEST_CHECK(WIFSIGNALED(status));
+    TEST_CHECK(WTERMSIG(status) == SIGABRT);
+    printf("  aborts: %s\n", what);
+}
+
+struct CycleWaiter
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+};
+
+static struct ToriRS_Clock g_clock;
+
+static int
+CycleWaiter_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct CycleWaiter* self = (struct CycleWaiter*)base;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    TASK_AWAIT_CYCLE(&self->task, &self->pt, &g_clock, 5u);
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_cycle_vtable = { .run = CycleWaiter_Run, .free = task_free_libc };
+
+static struct CycleWaiter*
+new_cycle_waiter(void)
+{
+    struct CycleWaiter* t = calloc(1, sizeof(*t));
+
+    assert(t);
+    t->task.vtable = &k_cycle_vtable;
+    snprintf(t->task.name, sizeof(t->task.name), "CycleWaiter");
+    PT_INIT(&t->pt);
+    return t;
+}
+
+static void
+body_main_waits_on_a_cycle(void)
+{
+    struct Queues q;
+
+    queues_init(&q);
+    ToriRS_Clock_Init(&g_clock, "the test's cycle", 0);
+    ToriRS_TaskQueue_Add(q.main.queue, &new_cycle_waiter()->task);
+    (void)TaskRunner_Step(&q.main);
+}
+
+static void
+body_parallel_waits_on_a_cycle(void)
+{
+    struct Queues q;
+
+    queues_init(&q);
+    ToriRS_Clock_Init(&g_clock, "the test's cycle", 0);
+    ToriRS_TaskQueue_Add(q.parallel.queue, &new_cycle_waiter()->task);
+    (void)TaskRunner_Step(&q.parallel);
+}
+
+/* Waits on another task's end (its `ended` trigger). */
+struct EndWaiter
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct ToriRS_Task* other;
+};
+
+static int
+EndWaiter_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct EndWaiter* self = (struct EndWaiter*)base;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_end_vtable = { .run = EndWaiter_Run, .free = task_free_libc };
+
+static struct EndWaiter*
+new_end_waiter(struct ToriRS_Task* other)
+{
+    struct EndWaiter* t = calloc(1, sizeof(*t));
+
+    assert(t);
+    t->task.vtable = &k_end_vtable;
+    snprintf(t->task.name, sizeof(t->task.name), "EndWaiter");
+    t->other = other;
+    PT_INIT(&t->pt);
+    return t;
+}
+
+static void
+body_main_waits_on_a_detached_trigger(void)
+{
+    struct Queues q;
+    struct Decode* detached = new_decode(5);
+
+    queues_init(&q);
+    ToriRS_TaskQueue_Add(q.deferred.queue, &detached->task);
+    ToriRS_TaskQueue_Add(q.main.queue, &new_end_waiter(&detached->task)->task);
+    (void)TaskRunner_Step(&q.main);
+}
+
+/* A deferred task may wait on a cycle and on a detached task's end. */
+static void
+test_deferred_waits(void)
+{
+    struct Queues q;
+    struct Decode* detached = new_decode(2);
+    struct CycleWaiter* timed = new_cycle_waiter();
+
+    queues_init(&q);
+    ToriRS_Clock_Init(&g_clock, "the test's cycle", 0);
+    ToriRS_TaskQueue_Add(q.deferred.queue, &detached->task);
+    ToriRS_TaskQueue_Add(q.deferred.queue, &new_end_waiter(&detached->task)->task);
+    ToriRS_TaskQueue_Add(q.deferred.queue, &timed->task);
+    TEST_CHECK(TaskRunner_RunUntil(&q.deferred, 0) == TASK_RUNNER_WAITING);
+    TEST_CHECK(q.deferred.queue->head == &timed->task && timed->task.next == NULL);
+    ToriRS_Clock_Advance(&g_clock, 5u);
+    TEST_CHECK(TaskRunner_RunUntil(&q.deferred, 0) == TASK_RUNNER_IDLE);
+    queues_free(&q);
+    printf("  a deferred task may wait on a cycle and on a detached task's end\n");
+}
+
 int
 main(void)
 {
     g_now_us = 1000;
     printf("task_deferred_test\n");
     test_own_accord_spent();
+    test_deferred_waits();
+    expect_abort(body_main_waits_on_a_cycle, "a main-queue task waiting on a cycle");
+    expect_abort(body_parallel_waits_on_a_cycle, "a parallel-queue task waiting on a cycle");
+    expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a detached task's trigger");
     printf("task_deferred_test: OK\n");
     return 0;
 }

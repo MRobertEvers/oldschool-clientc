@@ -99,7 +99,13 @@ ScriptrunTasks_New(struct ScriptrunCore* core)
     tasks->runner.px = PlatformX_IO_New();
     assert(tasks->runner.px);
     tasks->runner.parallel = 1;
-    tasks->runner.role = TASK_RUNNER_ROLE_PARALLEL;
+    /* Every task a bot runs is detached work -- continuations nothing
+     * awaits, some parked on the clock -- so its one queue is held to the
+     * deferred queue's rules (only deferred work waits on a cycle,
+     * task_runner_check_park); it is drained each tick all the same
+     * (ScriptrunTasks_Pump). Not marked deferred: a bot's work never goes to
+     * a worker thread. */
+    tasks->runner.role = TASK_RUNNER_ROLE_BACKGROUND;
     tasks->pending = RS_Pending_New();
     assert(tasks->pending);
     tasks->assets = Assets_New();

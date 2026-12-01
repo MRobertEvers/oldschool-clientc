@@ -624,6 +624,63 @@ TaskRunner_PumpBegin(struct TaskRunner* runner)
 /* What the runner measures (TASK_PROFILING): empty without the switch. */
 #include "task_runner_profiling.h"
 
+
+/*
+ * WHAT A WAIT MAY BE ON, by queue: checked when a task has parked.
+ *
+ *   - Only deferred work waits on the CLOCK. A main- or parallel-queue task
+ *     parked on a client cycle would hold what awaits it -- a packet, a
+ *     frame -- on game time; a timed continuation is detached.
+ *   - A MAIN-queue task never parks on a trigger a DETACHED task owns: the
+ *     packet queue would then wait on sliced work (one slice a frame), which
+ *     the owner's rule forbids. (A count on a loader's decode half on the
+ *     deferred queue is the heavy-half case the rule allows: a join, not a
+ *     trigger.)
+ *
+ * A breach is a contract line and an assert (TaskRunner_ContractBreach).
+ */
+static inline void
+task_runner_check_park(
+    struct TaskRunner const* runner,
+    struct ToriRS_Task const* task)
+{
+    char line[256];
+
+    assert(runner);
+    assert(task);
+    if( runner->role != TASK_RUNNER_ROLE_MAIN && runner->role != TASK_RUNNER_ROLE_PARALLEL )
+        return;
+    if( !task->parked )
+        return;
+    if( task->park.on == TORIRS_PARK_CYCLE )
+    {
+        snprintf(
+            line,
+            sizeof(line),
+            "%s on the %s queue waits on a client cycle: only deferred work waits on the clock",
+            task->name[0] ? task->name : "(unnamed)",
+            TaskRunner_RoleName(runner->role));
+        TaskRunner_ContractBreach(line);
+        assert(task->park.on != TORIRS_PARK_CYCLE);
+    }
+    if( runner->role == TASK_RUNNER_ROLE_MAIN && task->park.on == TORIRS_PARK_TRIGGER && task->park.trigger &&
+        task->park.trigger->owner && task->park.trigger->owner->kind == TORIRS_OWNER_TASK &&
+        task->park.trigger->owner->task && Task_Detached(task->park.trigger->owner->task) )
+    {
+        struct ToriRS_Task const* owner = task->park.trigger->owner->task;
+
+        snprintf(
+            line,
+            sizeof(line),
+            "%s on the main queue waits on trigger '%s', owned by the detached task %s",
+            task->name[0] ? task->name : "(unnamed)",
+            task->park.trigger->name ? task->park.trigger->name : "(unnamed)",
+            owner->name[0] ? owner->name : "(unnamed)");
+        TaskRunner_ContractBreach(line);
+        assert(!Task_Detached(owner));
+    }
+}
+
 /*
  * One pass: land what has arrived, run every task that can run, send what
  * they asked for.
@@ -766,6 +823,7 @@ TaskRunner_Step(struct TaskRunner* runner)
             }
 
             TaskRunnerTelemetry_Yielded(row, task);
+            task_runner_check_park(runner, task);
             next = task->next;
             if( !TaskRunner_ResultLegal(runner, stat) )
             {
