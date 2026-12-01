@@ -197,8 +197,17 @@ struct ToriPlatformAndroid_Renderer_GLES3;
  * redraw is followed by a render into a scratch canvas. */
 /* The headless harness: the SIM lane's canvas, the TORIRS_SIM_* knobs, the
  * TORIRS_MAX_FRAMES frame count and the TORIRS_BOOT_STATS report. */
+struct MainHost;
+
+/* How many per-frame TORIRS_SIM_* injectors there are (main/main_sim.c). */
+#define MAIN_SIM_KNOBS_MAX 32
+
 struct MainHarness
 {
+    /* The per-frame injectors this run turned on, in their order
+     * (MainSim_InjectBoot). */
+    void (*inject[MAIN_SIM_KNOBS_MAX])(struct MainHost* host);
+    int inject_count;
     /* The SIM lane's canvas, kept across frames and released by MainTeardown_Shutdown. */
     int* sim_pixels;
     size_t sim_pixel_count;
@@ -550,6 +559,41 @@ struct MainHost
 
 extern struct MainHost main_host;
 
+/*
+ * One iteration of the frame loop: what MainFrame_Step's phases hand each
+ * other. Zeroed at the top of every iteration.
+ */
+struct MainFrame
+{
+    /* The frame's real time: input stamps, plugin frame starts, animation. */
+    uint64_t now;
+    /*
+     * The clock App_RunOnce derives its logic tick count from. Equal to `now`
+     * under the deadline pacer; under the GameShell pacer it is the pacer's own
+     * clock, advanced by exactly the ticks its `ratio` owes this iteration.
+     * Nothing else in the frame may use it -- input stamps, plugin frame starts
+     * and animation all want real time.
+     */
+    uint64_t logic_now;
+    /* The pacing budget's origin (native), and the work timer's. */
+    uint64_t frame_start_ms;
+    uint64_t frame_start_us;
+    int app_redraw;
+    int app_committed;
+    /* A replay seek's held frame on a renderer that is handed its scene
+     * events without a draw (MainRenderer_LearnHeldFrame). */
+    int held_learns;
+    /* A hidden browser tab's frame: run whole, not drawn (main_hidden_skip_draw). */
+    int hidden_skip;
+    /* No surface to present to this frame (PlatformWindow_CanPresent). */
+    int surfaceless;
+    /* A frame with no surface on a lane that reads the scene directly: not
+     * drawn, and spent as a skipped frame is (MainTrace_Surfaceless). */
+    int surfaceless_spend;
+    /* How the loop waits at the end of the frame (native). */
+    enum ToriRS_LoopWait loop_wait;
+};
+
 /* What a boot phase returns to carry on; anything else is main()'s exit code. */
 #define MAIN_CONTINUE (-1)
 
@@ -566,17 +610,6 @@ void
 MainSim_RenderFrame(struct MainHost* host, struct App* app);
 
 /* main/main_sim_input.c */
-struct SimHotkey*
-MainSim_HotkeyParse(
-    char const* text,
-    int* out_count);
-void
-MainSim_HotkeyStep(
-    struct ToriRS_CmdBus* bus,
-    struct SimHotkey* entries,
-    int count,
-    unsigned* mods_held,
-    long frame);
 
 /* main/main_dump.c */
 int
@@ -888,5 +921,89 @@ MainSim_BootCameraYaw(struct MainHost* host);
 /* main/main_exit_report.c */
 void
 MainExitReport_Run(struct MainHost* host);
+
+/* main/main_sim.c */
+int
+MainSim_FrameGate(struct MainHost* host);
+void
+MainSim_BeforeInput(struct MainHost* host);
+
+/* main/main_pacing.c */
+void
+MainPacing_FrameBegin(struct MainHost* host, struct MainFrame* f);
+void
+MainPacing_Wait(struct MainHost* host, struct MainFrame* f);
+
+/* main/main_canvas.c */
+void
+MainCanvas_Reconcile(struct MainHost* host);
+void
+MainCanvas_AfterRun(struct MainHost* host);
+
+/* main/main_trace.c */
+void
+MainTrace_FpsReport(struct MainFrame const* f);
+
+/* main/main_sim_game.c */
+void
+MainSim_PluginConfig(struct MainHost* host);
+void
+MainSim_PluginToggle(struct MainHost* host);
+void
+MainSim_Hook(struct MainHost* host);
+void
+MainSim_OpLoc(struct MainHost* host);
+void
+MainSim_OpNpc(struct MainHost* host);
+void
+MainSim_RunScript(struct MainHost* host);
+void
+MainSim_Varbit(struct MainHost* host);
+void
+MainSim_Cmd(struct MainHost* host);
+void
+MainSim_Song(struct MainHost* host);
+void
+MainSim_ClickNpc(struct MainHost* host);
+
+/* main/main_sim_input.c */
+void
+MainSim_Drag(struct MainHost* host);
+void
+MainSim_Wheel(struct MainHost* host);
+void
+MainSim_Pinch(struct MainHost* host);
+void
+MainSim_Scroll(struct MainHost* host);
+void
+MainSim_Type(struct MainHost* host);
+void
+MainSim_Hotkey(struct MainHost* host);
+void
+MainSim_Gesture(struct MainHost* host);
+void
+MainSim_KeyHold(struct MainHost* host);
+void
+MainSim_ClickAt(struct MainHost* host);
+void
+MainSim_MenuRow(struct MainHost* host);
+void
+MainSim_MoveAt(struct MainHost* host);
+
+/* main/main_sim_window.c */
+void
+MainSim_SafeArea(struct MainHost* host);
+void
+MainSim_CameraYaw(struct MainHost* host);
+void
+MainSim_Resize(struct MainHost* host);
+void
+MainSim_Window(struct MainHost* host);
+
+/* main/main_sim.c, the per-frame injectors */
+void
+MainSim_InjectBoot(struct MainHost* host);
+void
+MainSim_Inject(struct MainHost* host);
 
 #endif /* TORIRS_MAIN_INTERNAL_H */

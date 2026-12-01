@@ -265,7 +265,7 @@
 # from the platform) arrived on v3 beside this branch's 146.
 struct-App-fields: 148
 
-src/main.c
+src/main/main_boot_window.c
 src/main/main_canvas.c
 src/main/main_dump.c
 src/main/main_present.c

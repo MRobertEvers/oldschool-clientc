@@ -205,5 +205,343 @@ MainSim_BootScenario(struct MainHost* host)
      * be inspected without a session. */
     host->harness.sim_settab = getenv("TORIRS_SIM_SETTAB");
     host->harness.sim_settab_done = 0;
+
+    MainSim_InjectBoot(host);
 }
 
+/* Counted whether or not a cap is set: the TORIRS_SIM_* harness knobs
+ * address frames by this number, and an uncapped run -- the only one
+ * whose logic ticks are wall-clock, so the only one that behaves like a
+ * player's -- used to leave it at zero and never fire them. */
+int
+MainSim_FrameGate(struct MainHost* host)
+{
+    assert(host);
+    if( host->harness.sim_after_ready )
+    {
+        uint64_t const simulation_now = PlatformWindow_Ticks64();
+        if( !host->harness.sim_ready )
+        {
+            if( RS_ClientPhase_Ready(&host->app.phase) && RS_ClientPhase_Screen(&host->app.phase) == APP_SCREEN_GAME &&
+                !App_AsyncPending(&host->app) &&
+                (!host->app.net || (host->app.net->state == TORIRS_NET_GAME && RS_RebuildRegion_CentreX(&host->app.rebuild_region) >= 0)) )
+            {
+                host->harness.sim_ready = 1;
+                host->harness.frame_count = 0;
+                host->harness.sim_next_frame_ms = simulation_now;
+                TORIRS_REPORT(
+                    "SIM_READY elapsed_ms=%llu tree_generation=%u\n",
+                    (unsigned long long)(simulation_now - host->harness.sim_ready_start_ms),
+                    host->app.tree ? host->app.tree->generation : 0);
+                if( g_torirs_perf_enabled )
+                {
+                    TorirsPerf_Shutdown();
+                    TorirsPerf_Init(1);
+                    TORIRS_REPORT(
+                        "SIM_PERF_BEGIN: native gameplay ready; startup samples excluded\n");
+                }
+            }
+            else if( simulation_now - host->harness.sim_ready_start_ms > 60000 )
+            {
+                TORIRS_ERR("SIM_READY failed: gameplay did not become ready within 60 seconds\n");
+                host->harness.sim_ready_failed = 1;
+                return 0;
+            }
+        }
+        /* Loading spins drain real IO; they are not scenario time. Advancing
+         * this clock at most once per 20 ms also prevents a later async mount
+         * from consuming the whole test before its server can answer. */
+        if( host->harness.sim_ready && simulation_now >= host->harness.sim_next_frame_ms )
+        {
+            host->harness.frame_count++;
+            host->harness.sim_next_frame_ms = simulation_now + 20;
+        }
+    }
+    else
+        host->harness.frame_count++;
+    if( host->harness.max_frames > 0 && host->harness.frame_count > host->harness.max_frames )
+    {
+        ToriDraw_EipSampleStop("frames");
+        ToriDraw_FrameAbDump("frames");
+        return 0;
+    }
+    /* t.finish(code): same branch as TORIRS_MAX_FRAMES above, so a quest
+     * script's own verdict stops the loop exactly the way a bounded smoke
+     * run does. PluginDrive_Finished answers 0 (never finished) outside a
+     * quest run and in every build without EMBED_SERVER -- see
+     * torirs_plugin_drive.h. */
+    {
+        int code = 0;
+        if( PluginDrive_Finished(&code) )
+        {
+            host->quest.quest_exit_pending = 1;
+            host->quest.quest_exit_code = code;
+            ToriDraw_EipSampleStop("frames");
+            ToriDraw_FrameAbDump("frames");
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* TORIRS_BMP_SERIES=dir,start,step,count: write a numbered App_Render frame
+ * every `step` loop iterations from `start` on — a film strip of a live
+ * sequence. Single frames (TORIRS_EXIT_BMP) cannot catch a two-tick
+ * animation whose start jitters with login time; a strip through the whole
+ * window can. */
+void
+MainSim_BeforeInput(struct MainHost* host)
+{
+    assert(host);
+    {
+        static char series_dir[512];
+        static long series_start = -1, series_step = 1, series_count = 0, series_written = 0;
+        static int series_parsed = 0;
+        if( !series_parsed )
+        {
+            char const* env = getenv("TORIRS_BMP_SERIES");
+            series_parsed = 1;
+            if( env )
+                sscanf(
+                    env,
+                    "%511[^,],%ld,%ld,%ld",
+                    series_dir,
+                    &series_start,
+                    &series_step,
+                    &series_count);
+        }
+        if( App_FrameSettled(&host->app) && series_start >= 0 && series_written < series_count &&
+            host->harness.frame_count >= series_start &&
+            (host->harness.frame_count - series_start) % (series_step > 0 ? series_step : 1) == 0 )
+        {
+            int* pixels = ToriMem_Calloc(ToriMem_Process(), (size_t)UITREE_LAYOUT_ROOT_W * UITREE_LAYOUT_ROOT_H, sizeof(int));
+            assert(pixels);
+            char path[600];
+            if( torirs_env_anim_debug() )
+                TORIRS_LOG("bmp_series: frame_count=%ld\n", host->harness.frame_count);
+            extern int g_torirs_painter_force;
+            /* TORIRS_PAINTER_ALT=1: write frame_N.bmp painted by world3d AND
+             * frame_N_bucket.bmp painted by the bucket painter, from the SAME
+             * frame — same scene, same camera, same animation phase, so a
+             * pixel diff is the painter alone. Without it, frame_N.bmp is the
+             * default painter. */
+            int alt = getenv("TORIRS_PAINTER_ALT") != NULL;
+            g_torirs_painter_force = alt ? 1 : 0;
+            App_Render(&host->app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+            snprintf(path, sizeof(path), "%s/frame_%05ld.bmp", series_dir, host->harness.frame_count);
+            bmp_write_file(path, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+            if( alt )
+            {
+                char path_b[600];
+                g_torirs_painter_force = 2;
+                App_Render(&host->app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+                snprintf(
+                    path_b, sizeof(path_b), "%s/frame_%05ld_bucket.bmp", series_dir, host->harness.frame_count);
+                bmp_write_file(path_b, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+            }
+            g_torirs_painter_force = 0;
+            ToriMem_Free(ToriMem_Process(), pixels);
+            series_written++;
+        }
+    }
+
+    if( host->harness.boot_stats && !host->harness.boot_reported && RS_ClientPhase_Ready(&host->app.phase) )
+    {
+        host->harness.boot_reported = 1;
+        TORIRS_ERR(
+            "boot: %llums  frames=%d steps=%ld capped=%d\n",
+            (unsigned long long)(PlatformWindow_Ticks64() - host->harness.boot_start_ms),
+            BootPumpStats_BootFrames(&host->app.pump_stats),
+            BootPumpStats_BootSteps(&host->app.pump_stats),
+            BootPumpStats_BootFramesCapped(&host->app.pump_stats));
+        ToriRS_BootTelemetry_Report(stderr, &host->app.frame_runner, &host->app.packet_runner);
+    }
+    /* The whole startup, once the world is in: the title's report above ends
+     * before login, and the marks after it (login, world load) are what a
+     * networked boot is mostly made of. */
+    if( host->harness.boot_stats && !host->harness.world_reported && RS_ClientPhase_Ready(&host->app.phase) && WorldLoadState_Active(&host->app.world_load) )
+    {
+        host->harness.world_reported = 1;
+        TORIRS_ERR("boot: world ready\n");
+        ToriRS_BootTelemetry_Report(stderr, &host->app.frame_runner, &host->app.packet_runner);
+    }
+    if( host->harness.boot_stats && host->harness.frame_count == host->harness.max_frames - 1 )
+        TORIRS_ERR(
+            "post-boot: busy_frames=%d busy_steps=%ld (frames that used the "
+            "whole budget with work still queued)\n",
+            BootPumpStats_BusyFrames(&host->app.pump_stats),
+            BootPumpStats_BusySteps(&host->app.pump_stats));
+
+    if( host->harness.sim_openmain > 0 && !host->harness.sim_openmain_done && RS_ClientPhase_Ready(&host->app.phase) )
+    {
+        TORIRS_LOG("sim_openmain: opening main modal iface=%d\n", host->harness.sim_openmain);
+        RS_UISlots_OpenMain(&host->app, host->harness.sim_openmain);
+        host->harness.sim_openmain_done = 1;
+    }
+
+    if( host->harness.sim_openside > 0 && !host->harness.sim_openside_done && RS_ClientPhase_Ready(&host->app.phase) )
+    {
+        TORIRS_LOG("sim_openside: opening side panel iface=%d\n", host->harness.sim_openside);
+        RS_UISlots_OpenSide(&host->app, host->harness.sim_openside);
+        host->harness.sim_openside_done = 1;
+    }
+
+    if( host->harness.sim_openchat > 0 && !host->harness.sim_openchat_done && RS_ClientPhase_Ready(&host->app.phase) )
+    {
+        TORIRS_LOG("sim_openchat: opening chat dialog iface=%d\n", host->harness.sim_openchat);
+        RS_UISlots_OpenChat(&host->app, host->harness.sim_openchat);
+        host->harness.sim_openchat_done = 1;
+    }
+
+    if( host->harness.sim_settab && !host->harness.sim_settab_done && RS_ClientPhase_Ready(&host->app.phase) )
+    {
+        char* tab_sep = NULL;
+        int tabno = (int)strtol(host->harness.sim_settab, &tab_sep, 0);
+        int tab_iface = tab_sep && *tab_sep == ':' ? (int)strtol(tab_sep + 1, NULL, 0) : -1;
+        TORIRS_LOG("sim_settab: tab=%d iface=%d\n", tabno, tab_iface);
+        RS_UISlots_SetTab(&host->app, tabno, tab_iface);
+        RS_UISlots_SetSideTab(&host->app, tabno);
+        host->harness.sim_settab_done = 1;
+    }
+
+    if( host->harness.sim_setvarp && RS_ClientPhase_Ready(&host->app.phase) )
+    {
+        char const* cur = host->harness.sim_setvarp;
+        while( *cur )
+        {
+            char* sep = NULL;
+            long varp = strtol(cur, &sep, 0);
+            long value = sep && *sep == ':' ? strtol(sep + 1, &sep, 0) : 0;
+            VarPManager_SetVarpOptimistic(&host->app.varps, (int)varp, (int)value);
+            while( sep && *sep && *sep != ',' )
+                sep++;
+            cur = sep && *sep == ',' ? sep + 1 : "";
+        }
+    }
+
+    /* TORIRS_SIM_SETHIDE="com:0|1,...": replay IF_SETHIDE offline. The
+     * chat dialogs ship both a narrow and a wide decoration layer and
+     * the server picks one, so without this there is no way to see the
+     * unhidden variant without a live session. */
+    if( host->harness.sim_sethide && !host->harness.sim_sethide_done && RS_ClientPhase_Ready(&host->app.phase) && host->app.tree &&
+        (host->harness.sim_openchat <= 0 || host->harness.sim_openchat_done) && (!host->harness.sim_settab || host->harness.sim_settab_done) )
+    {
+        char const* cur = host->harness.sim_sethide;
+        while( *cur )
+        {
+            char* sep = NULL;
+            long com = strtol(cur, &sep, 0);
+            int hide = sep && *sep == ':' ? (int)strtol(sep + 1, &sep, 0) : 1;
+            TORIRS_LOG("sim_sethide: com=%ld hide=%d\n", com, hide);
+            App_IfHideSet(&host->app, (int)com, hide);
+            while( sep && *sep && *sep != ',' )
+                sep++;
+            cur = sep && *sep == ',' ? sep + 1 : "";
+        }
+        App_RefreshAfterTreeMutation(&host->app);
+        host->harness.sim_sethide_done = 1;
+    }
+
+    if( (host->harness.sim_song_id >= 0 || host->harness.sim_jingle_id >= 0) && RS_ClientPhase_Ready(&host->app.phase) &&
+        !host->harness.sim_music_done )
+    {
+        if( host->harness.sim_song_id >= 0 )
+        {
+            TORIRS_LOG("sim_music: playing track %d\n", host->harness.sim_song_id);
+            App_PlaySong(&host->app, host->harness.sim_song_id, true, 0, 0);
+        }
+        if( host->harness.sim_jingle_id >= 0 )
+        {
+            TORIRS_LOG("sim_music: playing jingle %d\n", host->harness.sim_jingle_id);
+            App_PlayJingle(&host->app, host->harness.sim_jingle_id, 0);
+        }
+        host->harness.sim_music_done = 1;
+    }
+
+    /* TORIRS_SIM_SOUND=id[,loops[,every_ticks]]: queue a sound effect
+     * once the client is up, and again every `every_ticks` ticks. The
+     * only way to hear the audio path without a server, so it is the
+     * check that "the sound plays" means a speaker and not a counter. */
+    if( host->harness.sim_sound_id >= 0 && RS_ClientPhase_Ready(&host->app.phase) )
+    {
+        if( host->harness.sim_sound_next == 0 || (host->harness.sim_sound_every > 0 && host->harness.frame_count >= host->harness.sim_sound_next) )
+        {
+            TORIRS_LOG("sim_sound: queueing effect %d loops=%d\n", host->harness.sim_sound_id, host->harness.sim_sound_loops);
+            App_PlaySound(&host->app, host->harness.sim_sound_id, host->harness.sim_sound_loops, 0);
+            host->harness.sim_sound_next = host->harness.sim_sound_every > 0 ? host->harness.frame_count + host->harness.sim_sound_every : -1;
+        }
+    }
+}
+
+/* ---- the per-frame injectors ---------------------------------------------
+ *
+ * Each TORIRS_SIM_* lever that acts inside the frame loop is one function in
+ * main_sim_input.c, main_sim_game.c or main_sim_window.c, keeping its own
+ * schedule. This is the order they run in each frame -- before the drain,
+ * so what they push lands in this frame's input edges -- and the variables
+ * that turn each on. Nothing sets the environment while the client runs, so
+ * MainSim_InjectBoot reads it once: an ordinary run steps an empty list.
+ */
+struct MainSimKnob
+{
+    /* Any of these set turns the knob on; NULL-terminated. */
+    char const* env[8];
+    void (*step)(struct MainHost* host);
+};
+
+static struct MainSimKnob const main_sim_knobs[] = {
+    { { "TORIRS_SIM_PLUGIN_CONFIG" }, MainSim_PluginConfig },
+    { { "TORIRS_SIM_PLUGIN_TOGGLE" }, MainSim_PluginToggle },
+    { { "TORIRS_SIM_DRAG" }, MainSim_Drag },
+    { { "TORIRS_SIM_WHEEL" }, MainSim_Wheel },
+    { { "TORIRS_SIM_PINCH" }, MainSim_Pinch },
+    { { "TORIRS_SIM_SCROLL" }, MainSim_Scroll },
+    { { "TORIRS_SIM_HOOK" }, MainSim_Hook },
+    { { "TORIRS_SIM_OPLOC" }, MainSim_OpLoc },
+    { { "TORIRS_SIM_OPNPC", "TORIRS_SIM_OPNPC_EVERY" }, MainSim_OpNpc },
+    { { "TORIRS_SIM_RUNSCRIPT", "TORIRS_SCREENSHOT_FRAME", "TORIRS_SCREENSHOT_DIR", "TORIRS_CS2_HARNESS_FRAME", "TORIRS_CS2_HARNESS_OUT", "TORIRS_SCREENSHOT", "TORIRS_CS2_HARNESS" }, MainSim_RunScript },
+    { { "TORIRS_SIM_VARBIT" }, MainSim_Varbit },
+    { { "TORIRS_SIM_TYPE" }, MainSim_Type },
+    { { "TORIRS_SIM_HOTKEY" }, MainSim_Hotkey },
+    { { "TORIRS_SIM_GESTURE" }, MainSim_Gesture },
+    { { "TORIRS_SIM_CMD" }, MainSim_Cmd },
+    { { "TORIRS_SIM_SAFE_AREA" }, MainSim_SafeArea },
+    { { "TORIRS_SIM_SONG" }, MainSim_Song },
+    { { "TORIRS_SIM_KEYHOLD_FRAME", "TORIRS_SIM_KEYHOLD" }, MainSim_KeyHold },
+    { { "TORIRS_SIM_CAMERA_YAW_FRAME", "TORIRS_SIM_CAMERA_YAW" }, MainSim_CameraYaw },
+    { { "TORIRS_SIM_CLICK_AT" }, MainSim_ClickAt },
+    { { "TORIRS_SIM_CLICK_NPC" }, MainSim_ClickNpc },
+    { { "TORIRS_SIM_MENU_ROW" }, MainSim_MenuRow },
+    { { "TORIRS_SIM_MOVE_AT" }, MainSim_MoveAt },
+    { { "TORIRS_SIM_RESIZE" }, MainSim_Resize },
+    { { "TORIRS_SIM_WINDOW" }, MainSim_Window },
+};
+
+void
+MainSim_InjectBoot(struct MainHost* host)
+{
+    assert(host);
+    _Static_assert(
+        sizeof(main_sim_knobs) / sizeof(main_sim_knobs[0]) <= MAIN_SIM_KNOBS_MAX, "MAIN_SIM_KNOBS_MAX");
+    host->harness.inject_count = 0;
+    for( size_t i = 0; i < sizeof(main_sim_knobs) / sizeof(main_sim_knobs[0]); i++ )
+    {
+        struct MainSimKnob const* knob = &main_sim_knobs[i];
+        for( int e = 0; e < 8 && knob->env[e]; e++ )
+        {
+            if( getenv(knob->env[e]) )
+            {
+                host->harness.inject[host->harness.inject_count++] = knob->step;
+                break;
+            }
+        }
+    }
+}
+
+void
+MainSim_Inject(struct MainHost* host)
+{
+    assert(host);
+    for( int i = 0; i < host->harness.inject_count; i++ )
+        host->harness.inject[i](host);
+}

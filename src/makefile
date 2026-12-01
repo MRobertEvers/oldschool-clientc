@@ -812,7 +812,9 @@ MAIN_SRCS = main.c \
 	main/main_replay.c \
 	main/main_sim.c \
 	main/main_sim_boot.c \
+	main/main_sim_game.c \
 	main/main_sim_input.c \
+	main/main_sim_window.c \
 	main/main_teardown.c \
 	main/main_trace.c \
 	main/main_web.c

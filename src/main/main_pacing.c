@@ -324,3 +324,217 @@ MainPacing_Init(struct MainHost* host)
         MainPacing_MindelMs());
 }
 
+void
+MainPacing_FrameBegin(struct MainHost* host, struct MainFrame* f)
+{
+    assert(host);
+#if !defined(__EMSCRIPTEN__)
+    /* The pacing budget starts before any frame work. The input timestamp
+     * below is intentionally separate: using it as the origin omitted the
+     * pre-poll work and made nominal 20 ms frames longer than 20 ms. */
+    f->frame_start_ms = PlatformWindow_Ticks64();
+#endif
+    /* The developer overlay's readout (App_NoteFrameTime), which measures the
+     * same interval the perf harness calls a frame — and, like it, is closed
+     * before the pacing sleep so the number is work and not the cap. Sampled
+     * on every platform: the browser lane has no sleep to exclude but has the
+     * same question to answer. */
+    f->frame_start_us = PlatformWindow_TicksUs();
+#if defined(TORIRS_HAVE_GL3) || defined(TORIRS_HAVE_WEBGL2) || defined(TORIRS_HAVE_GLES3) || \
+    defined(TORIRS_HAVE_WEBGL1) || defined(TORIRS_HAVE_GLES2) || defined(TORIRS_HAVE_D3D9)
+    host->pacing.s_timing_frame_start_us = f->frame_start_us;
+#endif
+#if defined(TORIRS_FRAME_TIMES)
+    ToriRS_FrameTimes_Begin(f->frame_start_us);
+#endif
+    /* Carry the wall gap since the previous frame start, then open the frame:
+     * FRAME_BEGIN moves the carry into this frame's bucket. Work and pace each
+     * miss part of the loop, so only this is the period the player sees. */
+    if( host->pacing.prev_frame_start_us != 0 && f->frame_start_us > host->pacing.prev_frame_start_us )
+    {
+        uint64_t period_us = f->frame_start_us - host->pacing.prev_frame_start_us;
+        TORIRS_PERF_CARRY(TORIRS_PERF_STAGE_PERIOD, period_us * 1000u);
+#if defined(TORIRS_PLATFORM_WEB)
+        /* raf_baseline_us tracks the shortest raf-paced period seen as a
+         * proxy for "one vsync". A period 50% past that baseline means at
+         * least one requestAnimationFrame callback was skipped -- mark it
+         * rather than leaving the next investigation to reconstruct it from
+         * a raw trace. Timer-paced frames (boot drain, hidden tab) are
+         * excluded from both sides of the check, and the 4ms floor (240Hz)
+         * keeps a scheduling fluke on a raf frame from becoming a baseline
+         * every honest frame would then appear to miss. A period is judged
+         * by the mode that scheduled this callback (installed at the end of
+         * the previous frame, MainPacing_WebPaceNextFrame); the flip logs its own
+         * marker. */
+        if( g_torirs_perf_enabled && host->pacing.paced_mode == EM_TIMING_RAF )
+        {
+            if( period_us >= 4000 && (host->pacing.raf_baseline_us == 0 || period_us < host->pacing.raf_baseline_us) )
+                host->pacing.raf_baseline_us = period_us;
+            else if( host->pacing.raf_baseline_us != 0 && period_us > host->pacing.raf_baseline_us + host->pacing.raf_baseline_us / 2 )
+            {
+                char label[96];
+                snprintf(
+                    label,
+                    sizeof label,
+                    "torirs-raf-miss period=%.1fms baseline=%.1fms frame=%ld",
+                    (double)period_us / 1000.0,
+                    (double)host->pacing.raf_baseline_us / 1000.0,
+                    host->harness.frame_count);
+                web_mark_frame_event(label);
+            }
+        }
+        if( host->pacing.paced_mode == EM_TIMING_RAF && host->pacing.prev_paced_mode == EM_TIMING_RAF )
+            ToriRS_DisplayPeriod_Note(&host->pacing.display_period, period_us);
+#endif
+    }
+#if defined(TORIRS_PLATFORM_WEB)
+    host->pacing.prev_paced_mode = host->pacing.paced_mode;
+#endif
+    host->pacing.prev_frame_start_us = f->frame_start_us;
+}
+
+/* The browser paces us: emscripten_set_main_loop is backed by
+ * requestAnimationFrame, and a blocking sleep here would stall the page's
+ * whole main thread rather than yield it. */
+void
+MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
+{
+    assert(host);
+#if !defined(__EMSCRIPTEN__)
+    /* The frame cap. The selected pacer owns where the wait ends: the deadline
+     * pacer returns an absolute deadline, so an early wakeup is retried and the
+     * frame's complete workload counts against its 20 ms budget; the GameShell
+     * pacer returns now-plus-`del`, which is a duration and cannot recover the
+     * time an overrun cost. --uncapped performs no artificial wait at all. */
+    /*
+     * The cap paces the screen, not the pipeline.
+     *
+     * App_RunOnce pumps the parallel queue to a standstill every frame (no
+     * bound: APP_ASYNC_STEP_LIMIT is a runaway backstop that aborts), and it
+     * ends with work left only when that work waits -- on a read the
+     * platform has not answered, or on a join. Sleeping out the rest of the
+     * frame then would make the frame cap decide when those answers are
+     * taken up, which on a cold boot is the client's whole world download:
+     * the reason an uncapped run once reached the world visibly sooner than
+     * a capped one on the same machine. Nor does it go straight on: work
+     * that only waits cannot be moved by another frame, and a loop that
+     * went round again for it spun the parallel queue against reads still
+     * on the wire. So the wait is decided by what is queued
+     * (ToriRS_Pacer_LoopWait, pacer.h): nothing -- the ordinary sleep; work
+     * that can run now (the boot asked for its next frame) -- no wait; work
+     * that only waits -- the wait slept in naps with a pump between them
+     * (MainPacing_WaitNapping), ended the moment a pump moves anything.
+     *
+     * The background queue's slack below is taken whenever the loop waits.
+     * A frame that does not wait gives it the floor slice alone
+     * (app_run_background_floor), which every App_RunOnce pays.
+     */
+    ContentTest_End(&host->app, host->sock);
+    {
+        struct ToriRS_LoopWaitInput const wait_in = {
+            .uncapped = host->pacing.uncapped,
+            .replay = host->cmd_replay ? 1 : 0,
+            .content_test = ContentTest_Enabled() ? 1 : 0,
+            .async_pending = App_AsyncPending(&host->app),
+            .async_runnable = App_AsyncRunnable(&host->app),
+            .main_waits_on_read = App_MainQueueWaitsOnRead(&host->app),
+        };
+        f->loop_wait = ToriRS_Pacer_LoopWait(&wait_in);
+    }
+    /* TORIRS_LOOP_NAP=0: the A/B for the nap -- work that only waits goes
+     * straight into the next frame, as the loop did before it napped. */
+    {
+        static int nap = -1;
+        if( nap < 0 )
+        {
+            char const* env = getenv("TORIRS_LOOP_NAP");
+            nap = env && env[0] == '0' ? 0 : 1;
+        }
+        if( f->loop_wait == TORIRS_LOOP_WAIT_NAP && !nap )
+            f->loop_wait = TORIRS_LOOP_WAIT_NONE;
+    }
+    host->loop_trace.waits[f->loop_wait]++;
+    if( TaskRunner_ContractTrace() >= 3 )
+        fprintf(
+            stderr,
+            "queue_contract: trace loop frame t=%.3fs committed=%d wait=%s pending=%d runnable=%d main_read=%d "
+            "main_head=%s\n",
+            (double)(PlatformWindow_TicksUs() - host->loop_trace.start_us) / 1e6,
+            f->app_committed,
+            ToriRS_Pacer_LoopWaitName(f->loop_wait),
+            App_AsyncPending(&host->app),
+            App_AsyncRunnable(&host->app),
+            App_MainQueueWaitsOnRead(&host->app),
+            host->app.packet_runner.queue->head ? host->app.packet_runner.queue->head->name : "-");
+    if( f->loop_wait != TORIRS_LOOP_WAIT_NONE )
+    {
+        uint64_t pace_begin_us = PlatformWindow_TicksUs();
+        /*
+         * A frame-locked client pays one logic cycle a frame whatever the
+         * pacer asks for (app_frame.c), so GameShell's catch-up -- a 1 ms wait
+         * while it believes extra cycles are making up the time -- only runs
+         * the frame clock ahead of the wall. In a party that lands the leader
+         * on every boundary as a stall waiting for READY, and the stall itself
+         * reads as the next overrun.
+         */
+        uint64_t wait_until_ms =
+            App_FrameLocked()
+                ? ToriRS_Pacer_LockedDeadline(&host->pacing.frame_pacer, PlatformWindow_Ticks64())
+                : ToriRS_Pacer_WaitDeadline(&host->pacing.frame_pacer, f->frame_start_ms, PlatformWindow_Ticks64());
+
+        /* The slack before the deadline is the background queue's before it
+         * is the sleep's: work nothing in the frame waits on, run until the
+         * frame would have woken anyway (App_RunBackground; nothing queued
+         * costs nothing). The pace timer restarts after it, so the PACE stage
+         * stays the wait and not the work. */
+        MainPacing_GiveBackgroundSlack(host, wait_until_ms);
+        pace_begin_us = PlatformWindow_TicksUs();
+
+        if( host->pacing.pace_spin )
+        {
+            /* TORIRS_PACE_SPIN=1 holds the core busy across the wait instead of
+             * sleeping. Diagnostic only — it pins a core at 100% — but it is the
+             * only way to separate the cap's own cost from the cost of resuming
+             * a CPU that Windows parked during the sleep. */
+            while( PlatformWindow_Ticks64() < wait_until_ms )
+                ;
+        }
+        else if( f->loop_wait == TORIRS_LOOP_WAIT_NAP )
+            MainPacing_WaitNapping(host, wait_until_ms);
+        else
+            PlatformWindow_SleepUntil(wait_until_ms);
+
+        {
+            uint64_t const pace_end_us = PlatformWindow_TicksUs();
+            TORIRS_PERF_CARRY(TORIRS_PERF_STAGE_PACE, (pace_end_us - pace_begin_us) * 1000u);
+            ToriRS_Pacer_NoteFrame(&host->pacing.frame_pacer, pace_end_us, pace_end_us - pace_begin_us);
+        }
+    }
+#else
+    /* The browser has no wait to fill, so its slack is what is left after
+     * this frame's work before the next frame is due: the background queue's
+     * (App_RunBackground). Due is the draw period from the frame's start and,
+     * on requestAnimationFrame, no later than the display's next vsync less
+     * the compositor's share (ToriRS_Pacer_SlackEndUs) -- a 20 ms period on a
+     * 60 Hz display ran every callback 3 ms past its vsync while a background
+     * job had work, which costs the next frame, and the background queue
+     * never withholds one. A frame that has overrun has no slack and gives
+     * none: the floor in App_RunOnce has already stepped every background
+     * task once, whatever the clock said. */
+    {
+        uint64_t const period_us = (uint64_t)ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer) * 1000u;
+        uint64_t display_us;
+        uint64_t slack_end_us;
+
+        /* The next frame's timing first: the slack ends before the next
+         * vsync only when the next frame is a raf one. */
+        MainPacing_WebPaceNextFrame(host);
+        display_us = host->pacing.paced_mode == EM_TIMING_RAF ? host->pacing.display_period.estimate_us : 0;
+        slack_end_us =
+            period_us > 0 ? ToriRS_Pacer_SlackEndUs(f->frame_start_us, period_us, display_us, PlatformWindow_TicksUs()) : 0;
+        if( slack_end_us )
+            App_RunBackground(&host->app, slack_end_us);
+    }
+#endif
+}
+

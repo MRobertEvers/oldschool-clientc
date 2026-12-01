@@ -219,3 +219,62 @@ MainTrace_Surfaceless(
         events_high = events->count;
 }
 
+/*
+ * TORIRS_FPS_REPORT=1: frames per second, every two seconds.
+ *
+ * Not a nicety. A CPU percentage is only comparable between two clients
+ * that are drawing at the same rate, and that was assumed rather than
+ * checked for a long time -- the Java client turned out to be rendering 31
+ * fps against our 50, which invalidated every "% of one core" comparison
+ * made against it. It also decides whether an ablation is readable at all:
+ * a client that is missing its frame cap absorbs a deleted phase as frame
+ * time instead of as CPU, and the arm then shows no saving at all.
+ *
+ * So every measured arm should be able to state its own frame rate.
+ */
+void
+MainTrace_FpsReport(struct MainFrame const* f)
+{
+    assert(f);
+    {
+        static int report = -1;
+        static uint64_t win_start_ms;
+        static int win_frames;
+
+        if( report < 0 )
+            report = getenv("TORIRS_FPS_REPORT") ? 1 : 0;
+        if( report )
+        {
+            uint64_t now_ms = PlatformWindow_Ticks64();
+            if( win_start_ms == 0 )
+                win_start_ms = now_ms;
+            /*
+             * Frames PRESENTED, not iterations run.
+             *
+             * These were the same number until the loop learned to skip a
+             * draw -- once while the frame queue is draining, and again
+             * when the pacer steps the draw budget down on a machine that
+             * cannot hold the rate. Counting iterations after that reports a
+             * frame rate nobody is looking at: the loop can spin at 49/s
+             * while the screen updates 30 times, and the fps line would say
+             * 49.
+             *
+             * That matters more than a cosmetic mislabel, because this number
+             * is what says whether two clients are comparable at all -- the
+             * whole reason it exists (see above). A draw rate inflated by
+             * skipped presents would put the comparison back exactly where
+             * that comment says it was.
+             */
+            if( f->app_redraw )
+                win_frames++;
+            if( now_ms - win_start_ms >= 2000 )
+            {
+                TORIRS_REPORT(
+                    "[fps] %.1f\n", (double)win_frames * 1000.0 / (double)(now_ms - win_start_ms));
+                win_start_ms = now_ms;
+                win_frames = 0;
+            }
+        }
+    }
+}
+
