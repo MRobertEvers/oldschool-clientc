@@ -897,11 +897,11 @@ d3d9_reset_device(struct ToriPlatformWin32_Renderer_D3D9* renderer, int width, i
      * already reported prepared is not any more: the swap waits until the
      * prefill has sent it again (d3d9_bake_upload). */
     d3d9_mark_static_batches_dirty(renderer);
-    if( trspk_world_build_stage_open(&renderer->build) && renderer->scene )
-    {
-        ToriDraw_SceneStageBatchMarkUnprepared(renderer->scene, renderer->build.stage.batch_id);
-        renderer->stage_prepared_said = false;
-    }
+    /* The bake scheduler stops believing any of it is on the GPU: nothing is
+     * drawn until it is up again, and the scene hears the stage is not
+     * prepared any more (TRSPK_BAKE_EV_GPU_RESET). */
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
+    renderer->stage_prepared_said = false;
     if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
         trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
     return true;

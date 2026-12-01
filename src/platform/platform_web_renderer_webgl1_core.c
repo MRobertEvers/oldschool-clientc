@@ -1733,7 +1733,11 @@ es2_static_pages_ensure(struct TRSPK_Renderer_ES2* renderer, struct ES2StaticBat
     if( !es2_ensure_static_batch_vbo(renderer, batch, batch->pages_claimed, &recreated) )
         return false;
     if( recreated )
+    {
         es2_mark_static_side_dirty(renderer, batch);
+        /* A buffer made anew holds none of the side: held until re-sent. */
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
+    }
     return true;
 }
 
@@ -3999,7 +4003,13 @@ es2_init_gl(
      * es2_bake_upload), and a stage is not reported prepared until its
      * part has gone up. The painter never reads the buffer and never makes it. */
     if( renderer->static_page_count > 0u )
+    {
         es2_mark_static_batches_dirty(renderer);
+        /* What the old context held is gone: nothing of it is drawn until it
+         * is up again, and the scene hears a stage it was told is prepared
+         * is not any more (TRSPK_BAKE_EV_GPU_RESET). */
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
+    }
     /* Both world passes can hold a staged world build beside the drawn one
      * (TORIRSRC_BATCH3D_STAGE_BEGIN / _SWAP in render/torirs_render.h). */
     ToriDraw_SceneSetBatchStaging(scene, true);

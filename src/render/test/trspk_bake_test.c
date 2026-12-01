@@ -596,6 +596,52 @@ run_locked_plan(
 }
 
 static void
+test_gpu_reset(void)
+{
+    struct Fake f;
+    int held = 0;
+    int baked_held = 0;
+    printf("TEST: a GPU reset holds what was up until it is up again, sends it at once, and un-prepares the stage\n");
+    fake_init(&f, caps_default());
+    /* An in-place build part baked and up, its uploads coalescing. */
+    in_place(&f, 1, 30000);
+    for( int i = 0; i < 4; i++ )
+        (void)frame(&f, 50, 0u);
+    CHECK(f.build.world.unbaked > 0u && f.build.world.uploaded_seq > 0u, "nothing up, or all baked");
+    CHECK(!trspk_bake_upload_world(&f.bake), "an upload was due without a reset (the test proves nothing)");
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_GPU_RESET);
+    for( int e = 0; e < 50; e++ )
+    {
+        int const r = trspk_world_record_find(&f.build.world, e, 0, 0);
+        if( r >= 0 && f.build.world.records[r].baked )
+        {
+            baked_held += trspk_bake_hold(&f.bake, e, 0, 0) ? 1 : 0;
+            held++;
+        }
+    }
+    f.bake.wanted_count = 0u;
+    CHECK(held > 0 && baked_held == held, "drew %d of %d baked poses the GPU had lost", held - baked_held, held);
+    CHECK(trspk_bake_upload_world(&f.bake), "the drawn build's upload after a reset was coalesced");
+    CHECK(f.build.world.uploaded_seq == f.build.world.baked_seq, "not all up after the reset's upload");
+    CHECK(frame(&f, 50, 0u) == 0, "held baked poses after they went up again");
+    for( int i = 0; i < 2000 && f.build.world.unbaked; i++ )
+        (void)frame(&f, 0, 0u);
+    /* A prepared stage: the scene's stage id is the build's. */
+    f.scene->next_batch_id = 2;
+    adds_sent(&f, true);
+    stage_begin(&f, 2, 2000);
+    for( int i = 0; i < 200 && !ToriDraw_SceneStageBatchPrepared(f.scene); i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "the stage was never prepared");
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_GPU_RESET);
+    CHECK(!ToriDraw_SceneStageBatchPrepared(f.scene), "the scene still thinks a lost stage is prepared");
+    (void)frame(&f, 0, 0u);
+    CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "the stage was not prepared again after it went up");
+    CHECK(f.prepared == 2, "said prepared %d times (once, and once after the reset)", f.prepared);
+    fake_free(&f);
+}
+
+static void
 test_frame_locked_reads_no_clock(void)
 {
     static struct Fake a;
@@ -693,6 +739,7 @@ main(void)
     test_stage_heap_rule();
     test_frame_locked_reads_no_clock();
     test_withheld_frame_bakes();
+    test_gpu_reset();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

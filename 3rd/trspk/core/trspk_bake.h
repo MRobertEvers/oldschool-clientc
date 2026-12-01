@@ -118,6 +118,14 @@ enum TRSPK_BakeEvent
     TRSPK_BAKE_EV_STAGE_BEGIN, /* a staged build was begun */
     TRSPK_BAKE_EV_STAGE_CANCEL, /* the staged build was dropped unswapped */
     TRSPK_BAKE_EV_SWAP, /* the stage became the drawn build */
+    /* The GPU no longer holds what was uploaded of either build: a context
+     * that came back (WebGL, EGL), a D3D9 device Reset, a page buffer made
+     * anew. Every baked record is held back again until it is up, the drawn
+     * build's next upload is not coalesced, and a stage the scene was told is
+     * prepared is not any more until all of it is up again. The back end
+     * marks its own copies dirty; the module only stops believing they are
+     * on the GPU. */
+    TRSPK_BAKE_EV_GPU_RESET,
 };
 
 /* What changes the plan; the renderer's to say, at init. */
@@ -206,6 +214,9 @@ struct TRSPK_Bake
     uint32_t stage_sent_frames;
     /* The scene was told the open stage is prepared. */
     bool stage_prepared_said;
+    /* A GPU reset since the drawn build's last whole upload: the next one is
+     * not coalesced. */
+    bool gpu_reupload;
     bool world_whole_said;
 };
 

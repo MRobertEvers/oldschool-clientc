@@ -4403,7 +4403,10 @@ es3_init_gl(
      * the whole build: the new buffer has none of it. So does a stage that
      * was being prepared when the old context went: its baked span goes up
      * whole with the next prefill, and it is not reported prepared until it
-     * has (es3_world_prefill). */
+     * has (es3_world_prefill). The bake scheduler is told the GPU lost both:
+     * nothing it uploaded is drawn until it is up again, and the scene hears
+     * the stage is not prepared any more (TRSPK_BAKE_EV_GPU_RESET). */
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
     if( renderer->build.world.drawable )
     {
         uint64_t bytes = 0u;

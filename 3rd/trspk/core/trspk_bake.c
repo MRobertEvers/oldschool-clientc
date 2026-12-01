@@ -115,6 +115,20 @@ trspk_bake_event(
         trspk_bake_prof_event(bake, "stage_begin", 0u, 0u);
         return;
     }
+    if( event == TRSPK_BAKE_EV_GPU_RESET )
+    {
+        struct TRSPK_WorldBuild* build = bake->build;
+        build->world.uploaded_seq = 0u;
+        build->stage.uploaded_seq = 0u;
+        bake->gpu_reupload = true;
+        if( trspk_world_build_stage_open(build) )
+        {
+            ToriDraw_SceneStageBatchMarkUnprepared(trspk_bake_scene(bake), build->stage.batch_id);
+            bake->stage_prepared_said = false;
+        }
+        trspk_bake_prof_event(bake, "gpu_reset", world->record_count, world->unbaked);
+        return;
+    }
     if( event == TRSPK_BAKE_EV_STAGE_CANCEL )
     {
         /* Everything it took, now: its records were dropped by the caller. */
@@ -207,7 +221,8 @@ trspk_bake_upload_world(struct TRSPK_Bake* bake)
     assert(bake);
     world = &bake->build->world;
     /* Frame locked: every frame that baked something new, no clock. */
-    if( world->drawable && world->unbaked > 0u && bake->caps.drawn_upload_whole && !g_trspk_bake_frame_locked )
+    if( world->drawable && world->unbaked > 0u && bake->caps.drawn_upload_whole && !g_trspk_bake_frame_locked &&
+        !bake->gpu_reupload )
     {
         /* Nothing new: an empty upload would only restart the clock. */
         if( world->baked_seq == world->uploaded_seq )
@@ -221,7 +236,10 @@ trspk_bake_upload_world(struct TRSPK_Bake* bake)
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_UP_WORLD, 1u, bytes,
             bytes = bake->backend.upload(bake->backend.ctx, TRSPK_BAKE_SIDE_WORLD, &complete));
         if( complete )
+        {
             world->uploaded_seq = sent_seq;
+            bake->gpu_reupload = false;
+        }
     }
     if( world->unbaked > 0u && !g_trspk_bake_frame_locked )
         bake->world_upload_us = now_us ? now_us : bake->backend.now_us(bake->backend.ctx);
