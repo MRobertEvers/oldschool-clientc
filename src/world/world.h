@@ -424,6 +424,17 @@ struct World
      */
     int window_dx;
     int window_dz;
+    /**
+     * A background rebuild's window is open (from its first job's start to
+     * the swap; a REBUILD that cancels and restarts keeps it open), and
+     * `window_effect_mark` is effect_serial when it opened: a projectile or
+     * map graphic with a later serial was spawned inside the window, onto
+     * this scene's tiles, and is carried across the swap
+     * (World_ShiftEffectsSince); one at or before it is cleared there, as
+     * the blocking flow clears it at the REBUILD.
+     */
+    int window_open;
+    uint32_t window_effect_mark;
 
     bool load_complete;
     /** Generation counter, bumped every time a rebuild finishes
@@ -1432,6 +1443,16 @@ void
 World_NpcPark(
     struct World* world,
     int idx);
+
+/* The swap's half for effects (World::window_effect_mark): every projectile
+ * and map graphic spawned at or before `mark` is despawned; every later one
+ * is moved by (dx, dz) tiles with the scene. Returns how many were kept. */
+int
+World_ShiftEffectsSince(
+    struct World* world,
+    int dx,
+    int dz,
+    uint32_t mark);
 
 /* The swap's half of parking: after World_ShiftEntities has moved the scene
  * to the new base, every root mover parked in the window is put on its

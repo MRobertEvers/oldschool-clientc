@@ -324,6 +324,23 @@ RS_Pending_Count(
 }
 
 int
+RS_Pending_CountScope(
+    struct RS_Pending const* index,
+    int kind,
+    struct RS_PendingScope scope)
+{
+    int count = 0;
+
+    assert(index);
+    check_kind(kind);
+    assert(scope.kind <= RS_PENDING_SCOPE_KIND);
+    for( struct RS_Continuation const* t = index->head; t; t = t->next )
+        if( !t->cancelled && t->kind == (uint16_t)kind && in_scope(t, &scope) )
+            count++;
+    return count;
+}
+
+int
 RS_Pending_Listed(struct RS_Pending const* index)
 {
     assert(index);

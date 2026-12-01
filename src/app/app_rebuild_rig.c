@@ -382,6 +382,36 @@ app_rebuild_rig_ended(
         kinds);
 }
 
+void
+app_rebuild_rig_note_effect(
+    struct App* app,
+    int kind,
+    int id,
+    int src_x,
+    int src_z,
+    int dst_x,
+    int dst_z,
+    int cycles_left,
+    int held)
+{
+    long long const at = app->world ? (long long)app->world->cycle : 0;
+
+    if( !app_rebuild_rig()->trace )
+        return;
+    TORIRS_REPORT(
+        "rig_fx: kind=%d id=%d src=%d,%d dst=%d,%d end_cycle=%lld %s%s%s\n",
+        kind,
+        id,
+        src_x,
+        src_z,
+        dst_x,
+        dst_z,
+        at + cycles_left,
+        held ? "held" : "live",
+        held && cycles_left <= 0 && kind != 1 ? " expired" : "",
+        !held && App_WorldJobPending(app) ? " window" : "");
+}
+
 /* --- the per-tick digest ---------------------------------------------------- */
 
 /* Every client trigger fired so far (its subject's kind, type and coord, and

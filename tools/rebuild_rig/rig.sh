@@ -94,10 +94,10 @@ embed_scenario()
     done
 }
 
-# name | recording | tick
+# name | recording | tick | [window frames, default RIG_REPLAY_WINDOW]
 replay_scenario()
 {
-    name="$1"; rec="$2"; tick="$3"
+    name="$1"; rec="$2"; tick="$3"; win="${4:-$REPLAY_WINDOW}"
     [ -f "$rec" ] || { echo "rig: $name: no recording $rec; skipped"; return 0; }
     for mode in $MODES; do
         d="$OUT/$name/$mode"
@@ -109,7 +109,7 @@ replay_scenario()
             TORIRS_MAX_FRAMES=2000000 TORIRS_REPLAY_SEEK=fullsim TORIRS_REPLAY_MAP_WAIT=0 \
             TORIRS_REPLAY_TRACE_REBUILD=1 TORIRS_REPLAY_DIGEST_DUMP="$d/replaydump" \
             TORIRS_REBUILD_RIG_DUMP="$d/dump" \
-            $COMMON $(mode_env "$mode" "$REPLAY_WINDOW") \
+            $COMMON $(mode_env "$mode" "$win") \
             "$BIN" --manifest "$REPLAY_MANIFEST" --replay "$rec" --unlocked \
             --replay-at "$tick" --replay-digest) > "$d/log.txt" 2>&1 || echo "exit=$?" >> "$d/log.txt"
         e=$(date +%s)
@@ -163,5 +163,9 @@ want embed_step && embed_scenario embed_step 3000 "$FIX" "$PLAY" \
 # ground items, projectiles and spot anims behind them.
 want replay241 && replay_scenario replay241 "$LOCAL/20261022T192814-8945dd0.bin" 4000
 want replayand && replay_scenario replayand "$LOCAL/20261028T103055-f422064.bin" 900
+# The rev-241 recording with windows 40 ticks long, so the projectiles and map
+# graphics of real fights fall inside them: shown live on the old scene and
+# carried across the swap, or held and started at the swap with what is left.
+want replay241_long && replay_scenario replay241_long "$LOCAL/20261022T192814-8945dd0.bin" 4000 40
 
 python3 "$HERE/rig_compare.py" "$OUT" | tee "$OUT/verdict.txt"

@@ -429,6 +429,13 @@ RS_Pending_Count(
     struct RS_Pending const* index,
     int kind);
 
+/** Pending (listed, not cancelled) tasks of `kind` in `scope`. */
+int
+RS_Pending_CountScope(
+    struct RS_Pending const* index,
+    int kind,
+    struct RS_PendingScope scope);
+
 /** Listed tasks, cancelled ones included (they are listed until they exit). */
 int
 RS_Pending_Listed(struct RS_Pending const* index);

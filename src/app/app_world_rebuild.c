@@ -595,7 +595,17 @@ App_WorldRebuildShift(
     /* Movers a background rebuild's window parked off the old scene: on
      * their absolute tiles in this one (rs_entity_apply.c, window_off_scene). */
     (void)World_PlaceParked(world, world->_base_tile_x, world->_base_tile_z);
-    World_ClearProjectilesAndSpotanims(world);
+    /* The blocking flow clears every projectile and map graphic at the
+     * REBUILD; a background rebuild clears here those it found at its
+     * REBUILD and carries across the ones its window spawned onto the old
+     * scene's tiles -- still playing, now in the new scene's. */
+    if( world->window_open )
+    {
+        if( World_ShiftEffectsSince(world, base_dx, base_dz, world->window_effect_mark) > 0 )
+            App_EffectsCarryAcrossSwap(app, world);
+    }
+    else
+        World_ClearProjectilesAndSpotanims(world);
     /* Every pile is on a different tile now, and some fell off the scene
      * entirely -- so every ground-items overlay has to be rebuilt against the
      * new origin, and the ones with nothing left under them destroyed. */

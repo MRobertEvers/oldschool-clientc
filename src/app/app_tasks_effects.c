@@ -1036,3 +1036,60 @@ App_WorldModelProjectileSpawn(
         src_tile_x, src_tile_z, tile_x, tile_z, target);
     return idx;
 }
+
+/*
+ * A background rebuild's swap kept the projectiles and map graphics its
+ * window spawned (World_ShiftEffectsSince): their bodies still loading were
+ * made against the old scene's load_seq and would be dropped as "scene
+ * rebuilt" -- they belong to the new one now; and a graphic whose body has
+ * landed sits where the old scene had it. A projectile's element is placed
+ * every frame from its flight (app_world_sync.c).
+ */
+void
+App_EffectsCarryAcrossSwap(
+    struct App* app,
+    struct World* world)
+{
+    struct World_EntityPool* pool;
+
+    assert(app);
+    assert(world);
+    pool = &world->entities.projectile;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Projectile const* p = World_EntityPoolGet(pool, i);
+        struct RS_Continuation* body;
+
+        if( !p || p->element_id >= 0 )
+            continue;
+        body = RS_Pending_Find(app->pending, APP_CONTINUATION_PROJECTILE_BODY, RS_PendingKey_Projectile(i, p->serial));
+        if( body )
+            body->scene_serial = world->load_seq;
+    }
+    pool = &world->entities.spotanim;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Spotanim const* s = World_EntityPoolGet(pool, i);
+
+        if( !s )
+            continue;
+        if( s->element_id >= 0 )
+        {
+            ToriDraw_SceneElementSetPosition(
+                app->scene,
+                s->element_id,
+                (int)s->draw_position.x,
+                (int)s->draw_position.y,
+                (int)s->draw_position.z,
+                s->orientation.yaw);
+            continue;
+        }
+        {
+            struct RS_Continuation* body =
+                RS_Pending_Find(app->pending, APP_CONTINUATION_MAP_ANIM_BODY, RS_PendingKey_Id(i, s->serial));
+
+            if( body )
+                body->scene_serial = world->load_seq;
+        }
+    }
+}

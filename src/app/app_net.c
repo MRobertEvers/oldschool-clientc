@@ -704,6 +704,13 @@ app_pump_net_packets(struct App* app)
             redraw = 1;
             continue;
         }
+        /* A window at its bound (App_WorldWindowFull) keeps nothing more: the
+         * packets wait in the link until the job, finishing now, commits. */
+        if( App_WorldJobPending(app) && App_WorldWindowFull(app) )
+        {
+            TaskRunner_SetHadWork(&app->packet_runner, 1);
+            break;
+        }
 
         {
             struct RevPacket packet;

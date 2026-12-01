@@ -24,8 +24,12 @@ What is judged, and where:
     in the list yet), and when it lands follows the frame clock.
   Reported, not judged (they follow the frame clock, which a window shifts
     by design): ui and cs2 (clientclock-stamped varcs, transitions), seqs
-    (a seq ends after its frames), fx (effect lifetimes), camera (smoothing),
-    varps (holds the embedded server's wall-clock varps).
+    (a seq ends after its frames), fx (live effect counts; the effects
+    themselves are judged below), camera (smoothing), varps (holds the
+    embedded server's wall-clock varps).
+  Every projectile and map graphic (rig_fx lines: kind, id, absolute tiles,
+    the world cycle it lands or starts on) must be the blocking run's set:
+    shown live in the window, or started at the swap aged by its wait.
   The client's outgoing walk clicks (rig_out lines: the absolute tiles a
     MOVE_* packet carries) must be the blocking run's, in order.
   Also: the replay digests' other domains (ui and cs2 excepted), crashes,
@@ -84,13 +88,14 @@ NESTED = re.compile(r"^rig_window: window (\d+): a REBUILD .*popped while its jo
 BLOCKING_OVER = re.compile(r"^rebuild_frames: mode=blocking")
 BLOCK = re.compile(r"^rig_window: (first|fence|last) window=(\d+) frame=\+(\d+) server_tick=(\d+) "
                    r"drawn_base=(-?\d+),(-?\d+) logical_base=(-?\d+),(-?\d+)")
+FX = re.compile(r"^rig_fx: (kind=\d+ id=-?\d+ src=-?\d+,-?\d+ dst=-?\d+,-?\d+ end_cycle=-?\d+) (live|held)( expired)?( window)?")
 MOVER = re.compile(r"^rig_window:   (player|npc) .*route=(\d+),(\d+)")
 PLAYER_ABS = re.compile(r"^rig_window:   player .*route=(\d+),(\d+) .* abs=(-?\d+),(-?\d+) home=0 ")
 
 
 def parse(path):
     out = {"ticks": {}, "replay": {}, "windows": [], "opens": {}, "superseded": 0, "trouble": [],
-           "blocks": [], "modes": [], "nested": [], "moves": []}
+           "blocks": [], "modes": [], "nested": [], "moves": [], "fx": [], "fx_held": 0, "fx_expired": 0, "fx_window": 0}
     if not os.path.exists(path):
         out["trouble"].append("no log")
         return out
@@ -110,6 +115,16 @@ def parse(path):
         m = OPENS.match(line)
         if m:
             out["opens"][int(m.group(1))] = (int(m.group(2)), int(m.group(3)), int(m.group(4)))
+            continue
+        mfx = FX.match(line)
+        if mfx:
+            out["fx"].append(mfx.group(1))
+            if mfx.group(2) == "held":
+                out["fx_held"] += 1
+            if mfx.group(3):
+                out["fx_expired"] += 1
+            if mfx.group(4):
+                out["fx_window"] += 1
             continue
         if line.startswith("rig_out: move "):
             out["moves"].append(line[len("rig_out: move "):])
@@ -241,6 +256,15 @@ def judge(scen_dir, name):
             bad = [k for k in bd if k not in CLOCK_REPLAY and od.get(k) != bd[k]]
             if bad:
                 failures.append(f"replay digest {t}: {bad}")
+        # Every projectile and map graphic: where, and the cycle it ends
+        # (lands) or starts on. Shown live inside the window or started at
+        # the swap with what was left of its life, the set is the blocking
+        # run's -- an expired held one counted, as the blocking run showed it.
+        from collections import Counter
+        if Counter(o["fx"]) != Counter(base["fx"]):
+            extra = sum((Counter(o["fx"]) - Counter(base["fx"])).values())
+            missing = sum((Counter(base["fx"]) - Counter(o["fx"])).values())
+            failures.append(f"effects differ ({missing} missing, {extra} extra of {len(base['fx'])})")
         if o["moves"] != base["moves"]:
             first = next((i for i, (a, b) in enumerate(zip(base["moves"], o["moves"])) if a != b),
                          min(len(base["moves"]), len(o["moves"])))
@@ -258,6 +282,10 @@ def judge(scen_dir, name):
         ok = not failures and bool(common)
         verdicts[mode] = ok
         lines.append(f"  {mode}: {'PASS' if ok else 'FAIL: ' + '; '.join(failures)}")
+        if base["fx"] or o["fx"]:
+            lines.append(f"    effects: {len(o['fx'])} ({o['fx_window']} shown live inside a window and carried "
+                         f"across its swap, {o['fx_held']} held to the swap, {o['fx_expired']} of those landed "
+                         f"before it) vs blocking {len(base['fx'])}")
         lines.append(f"    windows={len(o['windows'])} "
                      f"superseded={o['superseded']} ticks common={len(common)} (in window {window_n}, "
                      f"after swap {after_n}) only_blocking={len(set(base['ticks']) - set(o['ticks']))} "

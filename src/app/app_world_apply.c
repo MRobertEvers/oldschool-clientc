@@ -89,10 +89,32 @@ App_WorldSceneryAnim(
     int loc_shape,
     int seq_id)
 {
+    assert(app);
+    App_WorldSceneryAnimAt(
+        app,
+        WorldviewRegistry_Active(&app->worldviews),
+        scene_x,
+        scene_z,
+        level,
+        loc_shape,
+        seq_id,
+        app->world ? app->world->cycle : 0);
+}
+
+void
+App_WorldSceneryAnimAt(
+    struct App* app,
+    int view,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_shape,
+    int seq_id,
+    int start_cycle)
+{
     struct World* world = NULL;
     struct Task_LocChangeContinuation* pending = NULL;
     struct Task_LocChangeContinuation* landed = NULL;
-    int const view = WorldviewRegistry_Active(&app->worldviews);
     int const layer = World_LocShapeToLayer(loc_shape);
     int stood = 0;
 
@@ -130,7 +152,7 @@ App_WorldSceneryAnim(
     }
     else if( world )
         stood = app_world_scenery_anim_apply(
-            app, world, scene_x, scene_z, level, loc_shape, seq_id);
+            app, world, scene_x, scene_z, level, loc_shape, seq_id, start_cycle);
     if( pending && pending != landed )
         app_loc_change_carry(pending, seq_id, stood);
     if( torirs_env_loc_lane_trace() )
@@ -155,7 +177,8 @@ app_world_scenery_anim_apply(
     int scene_z,
     int level,
     int loc_shape,
-    int seq_id)
+    int seq_id,
+    int start_cycle)
 {
     struct WorldEntity_Scenery* scenery;
     int idx;
@@ -231,7 +254,7 @@ app_world_scenery_anim_apply(
                         wanted_yaw);
                 }
             }
-            app_world_apply_seq(app, scenery->element_id, seq_id);
+            app_world_apply_seq_at(app, scenery->element_id, seq_id, start_cycle);
             RedrawRequest_Raise(&app->redraw_request);
         }
     }

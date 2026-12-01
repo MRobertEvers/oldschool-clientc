@@ -23,7 +23,9 @@ App_GameProto_Exec(
 /** A zone sub-packet held for a view that was not built yet
  *  (App_ZoneHeldContinuation), now that it is and its turn has come: applied at the
  *  zone base, plane and view as of its arrival. A FULL_FOLLOWS reset is one
- *  of them (name UPDATE_ZONE_FULL_FOLLOWS, no payload). */
+ *  of them (name UPDATE_ZONE_FULL_FOLLOWS, no payload). `age_cycles`: the
+ *  client cycles an effect held in a background rebuild's window has
+ *  already lived (it starts with what is left of its life), 0 otherwise. */
 void
 App_GameProto_ApplyHeldZoneOp(
     struct App* app,
@@ -32,7 +34,8 @@ App_GameProto_ApplyHeldZoneOp(
     int base_x,
     int base_z,
     int level,
-    int view);
+    int view,
+    int age_cycles);
 
 /* A replay seek's world keyframe (replay/replay_world_apply.c), through the
  * arms the zone packets themselves run through. */

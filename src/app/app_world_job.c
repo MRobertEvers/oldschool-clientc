@@ -810,6 +810,105 @@ app_world_job_advance(struct App* app)
     return 1;
 }
 
+/* --- what the window keeps for its swap (struct AppRebuildWindow) ---------- */
+
+int
+App_WorldWindowFull(struct App const* app)
+{
+    assert(app);
+    return app->rebuild_window.holds >= APP_REBUILD_WINDOW_HOLDS_MAX ||
+           app->rebuild_window.loc_anim_count >= APP_REBUILD_WINDOW_LOC_ANIMS_MAX;
+}
+
+static void
+app_world_window_full_report(struct App* app)
+{
+    if( App_WorldWindowFull(app) )
+        TORIRS_LOG(
+            "world_job: zone %d,%d: the window is full (%d zone packets held, %d loc anims kept); finishing it "
+            "now\n",
+            app->world_job.zone_x,
+            app->world_job.zone_z,
+            app->rebuild_window.holds,
+            app->rebuild_window.loc_anim_count);
+}
+
+void
+App_WorldWindowNoteHold(struct App* app)
+{
+    assert(app);
+    assert(WorldRebuildJob_Pending(&app->world_job));
+    app->rebuild_window.holds++;
+    if( app->rebuild_window.holds == APP_REBUILD_WINDOW_HOLDS_MAX )
+        app_world_window_full_report(app);
+}
+
+void
+App_WorldWindowNoteLocAnim(
+    struct App* app,
+    int abs_x,
+    int abs_z,
+    int level,
+    int shape,
+    int seq_id,
+    int start_cycle)
+{
+    struct AppRebuildWindowLocAnim* rec;
+
+    assert(app);
+    assert(WorldRebuildJob_Pending(&app->world_job));
+    assert(!App_WorldWindowFull(app));
+    /* A later LOC_ANIM for the same loc replaces the earlier one, as it does
+     * on the scene. */
+    for( int i = 0; i < app->rebuild_window.loc_anim_count; i++ )
+    {
+        rec = &app->rebuild_window.loc_anims[i];
+        if( rec->abs_x == abs_x && rec->abs_z == abs_z && rec->level == level && rec->shape == shape )
+        {
+            rec->seq_id = seq_id;
+            rec->start_cycle = start_cycle;
+            return;
+        }
+    }
+    rec = &app->rebuild_window.loc_anims[app->rebuild_window.loc_anim_count++];
+    rec->abs_x = abs_x;
+    rec->abs_z = abs_z;
+    rec->level = level;
+    rec->shape = shape;
+    rec->seq_id = seq_id;
+    rec->start_cycle = start_cycle;
+    if( app->rebuild_window.loc_anim_count == APP_REBUILD_WINDOW_LOC_ANIMS_MAX )
+        app_world_window_full_report(app);
+}
+
+/* The swap has built the new scene and carried the loc changes over
+ * (App_WorldLoadFinish): every LOC_ANIM the window showed on the old scene
+ * starts on the new scene's loc at the phase it reached -- applied once,
+ * not restarted. */
+static void
+app_world_window_loc_anims_carry(struct App* app)
+{
+    struct World* world = app->world;
+
+    for( int i = 0; world && i < app->rebuild_window.loc_anim_count; i++ )
+    {
+        struct AppRebuildWindowLocAnim const* rec = &app->rebuild_window.loc_anims[i];
+        int const x = rec->abs_x - world->_base_tile_x;
+        int const z = rec->abs_z - world->_base_tile_z;
+
+        if( x < 0 || z < 0 || x >= world->_scene_size || z >= world->_scene_size )
+            continue;
+        App_WorldSceneryAnimAt(app, WORLDVIEW_ROOT, x, z, rec->level, rec->shape, rec->seq_id, rec->start_cycle);
+    }
+}
+
+static void
+app_world_window_reset(struct App* app)
+{
+    app->rebuild_window.holds = 0;
+    app->rebuild_window.loc_anim_count = 0;
+}
+
 /*
  * THE ONE PLACE A WORLD JOB ENDS: `committed` (its scene is the live one) or
  * cancelled. It is unlisted as the root view's rebuild; committed, the view's
@@ -826,12 +925,17 @@ app_world_job_end(
     App_ViewRebuildEnd(app, &job->rebuild, committed);
     ToriRS_TaskJob_End(&job->job, committed);
     /* The window is over: the scene drawn is the one the server addresses
-     * (committed), or a REBUILD starting again sets its own. */
+     * (committed), or a REBUILD starting again sets its own and keeps the
+     * window open (App_WorldJobSupersede). */
     if( app->world )
     {
         app->world->window_dx = 0;
         app->world->window_dz = 0;
+        if( committed )
+            app->world->window_open = 0;
     }
+    if( committed )
+        app_world_window_reset(app);
 }
 
 void
@@ -897,6 +1001,14 @@ App_WorldJobStart(
         {
             app->world->window_dx = RS_SceneFrame_DeltaX(&frame);
             app->world->window_dz = RS_SceneFrame_DeltaZ(&frame);
+            /* The first job of a window marks which effects are the old
+             * scene's (World_ShiftEffectsSince); a restarted one keeps it. */
+            if( !app->world->window_open )
+            {
+                app->world->window_open = 1;
+                app->world->window_effect_mark = app->world->effect_serial;
+                app_world_window_reset(app);
+            }
             /* The cutscene camera's rebase, where a blocking rebuild does it:
              * before any packet behind the REBUILD. */
             CamScript_Rebase(&app->cam_script);
@@ -1042,6 +1154,8 @@ app_world_job_commit(struct App* app)
         (double)(t_shifted - t_swapped) / 1000.0);
     /* Lands the world load, unblanking what a stalled promotion blanked. */
     App_WorldLoadFinish(app);
+    /* The LOC_ANIMs the window showed, on the new scene's locs. */
+    app_world_window_loc_anims_carry(app);
     t_finished = TaskRunner_Now(&app->background_runner);
     /* After the finish, where a varp written after a build in place would
      * land: its re-place runs behind the standing loc changes'. */
@@ -1140,8 +1254,10 @@ app_world_job_poll_framed(struct App* app)
         app_background_entry_check(app, 1);
         (void)TaskRunner_RunUntil(&app->background_runner, 0);
     }
-    if( FrameClockSerial_RunOnce(&app->frame_clock.serial) - app_rebuild_rig_window_start() <
-        (uint64_t)app_rebuild_rig_window_frames() )
+    /* A full window (App_WorldWindowFull) commits now, as in a normal run. */
+    if( !App_WorldWindowFull(app) &&
+        FrameClockSerial_RunOnce(&app->frame_clock.serial) - app_rebuild_rig_window_start() <
+            (uint64_t)app_rebuild_rig_window_frames() )
         return 0;
     app_world_job_commit(app);
     return 1;
@@ -1163,7 +1279,8 @@ App_WorldJobPoll(struct App* app)
         uint64_t const now = TaskRunner_Now(&app->background_runner);
         uint64_t t_after;
 
-        if( !WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, now)) )
+        /* Past its deadline, or its window full (App_WorldWindowFull). */
+        if( !WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, now)) && !App_WorldWindowFull(app) )
             return 0;
         /*
          * Past its deadline: stop waiting for slices and finish it here, in
@@ -1206,10 +1323,36 @@ App_WorldJobPoll(struct App* app)
     return 1;
 }
 
+static void
+app_world_job_cancel(
+    struct App* app,
+    char const* why,
+    int restart);
+
+void
+App_WorldJobSupersede(struct App* app)
+{
+    assert(app);
+    app_world_job_cancel(app, "superseded by a new REBUILD", 1);
+}
+
 void
 App_WorldJobCancel(
     struct App* app,
     char const* why)
+{
+    assert(app);
+    app_world_job_cancel(app, why, 0);
+}
+
+/* Cancel the pending job. `restart`: a REBUILD replaces it at once, and the
+ * window it opened stays open (World::window_open); otherwise the window
+ * closes with it. */
+static void
+app_world_job_cancel(
+    struct App* app,
+    char const* why,
+    int restart)
 {
     struct WorldRebuildJob* job;
 
@@ -1264,6 +1407,10 @@ App_WorldJobCancel(
     app_world_job_end(app, 0);
     app_rebuild_rig_ended(app, 0);
     RS_RebuildRegion_ForgetCentre(&app->rebuild_region);
+    if( !restart && app->world )
+        app->world->window_open = 0;
+    if( !restart )
+        app_world_window_reset(app);
     RebuildFrameStats_Drop(&app->rebuild_frames);
     RedrawRequest_Raise(&app->redraw_request);
     TORIRS_LOG("world_job: zone %d,%d cancelled (%s)\n", job->zone_x, job->zone_z, why);

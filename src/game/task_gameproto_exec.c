@@ -327,7 +327,7 @@ Task_GameProtoExec_Run(
              * absolute tile, so it carries into the new job as it is. */
             if( App_WorldJobPending(app) &&
                 (force || !RS_RebuildRegion_IsCentre(&app->rebuild_region, self->zone_x, self->zone_z)) )
-                App_WorldJobCancel(app, "superseded by a new REBUILD");
+                App_WorldJobSupersede(app);
             /* Asked before Begin, which would otherwise blank the viewport
              * the background mode exists to keep. */
             self->background = App_WorldJobWanted(app);

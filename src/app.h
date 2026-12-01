@@ -417,6 +417,34 @@ struct AppTriggers
     struct ToriRS_TriggerOwner view_awaits[WORLDVIEW_MAX];
 };
 
+/*
+ * What a background rebuild's window keeps for its swap (app_world_job.c),
+ * bounded: the zone packets it holds (APP_REBUILD_WINDOW_HOLDS_MAX) and the
+ * LOC_ANIMs it showed on the old scene, to start on the new scene's locs at
+ * the phase they reached (APP_REBUILD_WINDOW_LOC_ANIMS_MAX). At either bound
+ * the window is FULL: the job is finished at the next poll, as one past its
+ * deadline is, and the pump pops nothing more until it has committed.
+ */
+#define APP_REBUILD_WINDOW_HOLDS_MAX 2048
+#define APP_REBUILD_WINDOW_LOC_ANIMS_MAX 256
+
+struct AppRebuildWindowLocAnim
+{
+    int abs_x;
+    int abs_z;
+    int level;
+    int shape;
+    int seq_id;
+    int start_cycle;
+};
+
+struct AppRebuildWindow
+{
+    int holds;
+    int loc_anim_count;
+    struct AppRebuildWindowLocAnim loc_anims[APP_REBUILD_WINDOW_LOC_ANIMS_MAX];
+};
+
 struct App
 {
     struct AppConfig cfg;
@@ -1529,13 +1557,13 @@ struct App
      * Background (TORIRS_WORLD_REBUILD=background): the gather runs on
      * background_runner while the old scene stays drawn and the packets behind
      * the REBUILD are held at the pump; the build and the tail run when it
-     * lands (app_world_job.c). While a job is pending the packet pump pops
-     * nothing: everything the server sent after the REBUILD addresses the
-     * scene it is building. Nothing else is held -- frames, input, interfaces
-     * and outgoing packets carry on against the old scene.
-     * @see App_WorldJobPending.
+     * lands (app_world_job.c). While a job is pending the packet pump goes
+     * on popping: what lands on the old scene is placed through the
+     * translating scene frame, and what cannot waits for the swap
+     * (`rebuild_window`). @see App_WorldJobPending.
      */
     struct WorldRebuildJob world_job;
+    struct AppRebuildWindow rebuild_window;
     /**
      * A LOCAL world load (offline, the map editor's opens and edits, the
      * reload hotkey): its gather a job on background_runner -- CPU-heavy
@@ -3054,6 +3082,39 @@ int
 App_WorldJobPoll(struct App* app);
 
 /**
+ * A REBUILD arrived while a job is pending: cancel it to start the new one
+ * (task_gameproto_exec.c). As App_WorldJobCancel, except that the window the
+ * cancelled job opened stays open -- what it placed, parked, held and
+ * spawned carries into the job that replaces it.
+ */
+void
+App_WorldJobSupersede(struct App* app);
+
+/** Is the open rebuild window at its bound (struct AppRebuildWindow)? Then
+ *  the job is finished at the next poll, as one past its deadline is, and
+ *  the pump pops nothing until it has committed. */
+int
+App_WorldWindowFull(struct App const* app);
+
+/** A zone packet held for the window's swap (zone_exec_or_hold). */
+void
+App_WorldWindowNoteHold(struct App* app);
+
+/** A LOC_ANIM shown on the old scene inside the window, at absolute tile
+ *  `abs_x`,`abs_z` (loc level `level`, shape `shape`), started on world
+ *  cycle `start_cycle`: the swap starts it on the new scene's loc there.
+ *  Not to be called when App_WorldWindowFull. */
+void
+App_WorldWindowNoteLocAnim(
+    struct App* app,
+    int abs_x,
+    int abs_z,
+    int level,
+    int shape,
+    int seq_id,
+    int start_cycle);
+
+/**
  * End a pending job without building anything: session teardown, logout,
  * shutdown, or an offline/editor load taking the scene over. The hold lifts,
  * nothing is acknowledged, and the loads already queued run out harmlessly.
@@ -3138,6 +3199,22 @@ App_WorldSceneryAnim(
     int level,
     int loc_shape,
     int seq_id);
+
+/** As App_WorldSceneryAnim, on view `view`'s scene and as if the sequence
+ *  had started on world cycle `start_cycle` (a background rebuild's swap
+ *  carries a LOC_ANIM shown in its window onto the new scene's loc with its
+ *  phase kept). A change still pending on the tile takes the sequence from
+ *  its own landing. */
+void
+App_WorldSceneryAnimAt(
+    struct App* app,
+    int view,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_shape,
+    int seq_id,
+    int start_cycle);
 
 /** SPOTANIM mask: start loading an entity-attached graphic the moment the
  * packet names it, rather than when its start delay has run out. A delayed
@@ -3398,8 +3475,30 @@ App_ZoneHeldContinuation(
     int level,
     int view);
 
-/** Is a zone sub-packet held for `view` (so a later one for it must be held
- *  behind it)? */
+/** As App_ZoneHeldContinuation, for a packet a background rebuild's window
+ *  holds: an effect it carries is aged at its apply by the cycles it waited
+ *  (App_GameProto_ApplyHeldZoneOp's `age_cycles`). */
+void
+App_ZoneHeldContinuationAged(
+    struct App* app,
+    struct PktZoneSubPacket const* pkt,
+    int base_x,
+    int base_z,
+    int level,
+    int view);
+
+/** Is a zone sub-packet held for the zone at `base_x`,`base_z` on `level` of
+ *  `view` (absolute for the root, as App_ZoneHeldContinuation keys it), so a
+ *  later one for that zone must be held behind it? */
+bool
+App_ZonePacketsHeldAt(
+    struct App* app,
+    int view,
+    int base_x,
+    int base_z,
+    int level);
+
+/** Is any zone sub-packet held for `view`? */
 bool
 App_ZonePacketsHeld(
     struct App* app,

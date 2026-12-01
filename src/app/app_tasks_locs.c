@@ -94,12 +94,19 @@ loc_view_gen(
     return (uint32_t)WorldviewRegistry_Get(&app->worldviews, view)->wire_id;
 }
 
+/* A held zone packet's key: its view and its ZONE (base tile and plane --
+ * absolute for the root, wire-local for a world entity's deck), so packets
+ * keep their arrival order within a zone and one zone's holds never hold
+ * another zone back. */
 static struct RS_PendingKey
 zone_key(
     struct App* app,
-    int view)
+    int view,
+    int base_x,
+    int base_z,
+    int level)
 {
-    return RS_PendingKey_View(view, 0, 0, 0, 0, loc_view_gen(app, view));
+    return RS_PendingKey_View(view, base_x, base_z, level, 0, loc_view_gen(app, view));
 }
 
 /* Is the view's scene being rebuilt right now -- the scene this task was made
@@ -224,7 +231,7 @@ loc_place(
          * -> method8559, whose seq argument wins when it is >= 0). */
         if( carried )
             (void)app_world_scenery_anim_apply(
-                app, world, c->x, c->z, c->level, c->shape, carried_seq);
+                app, world, c->x, c->z, c->level, c->shape, carried_seq, app->world ? app->world->cycle : 0);
         /*
          * The cache's "a loc was placed" script, for a loc that arrived AFTER
          * the scene was built (a Dwarf multicannon's hud, clientscript 6672,
@@ -862,6 +869,11 @@ struct Task_ZoneHeldContinuation
     int base_x;
     int base_z;
     int level;
+    /* Held by a background rebuild's window: an effect starts at its apply
+     * with what is left of its life, counted on the root World's cycle (the
+     * clock effects fly on) from `held_world_cycle`. */
+    int aged;
+    int held_world_cycle;
 };
 
 static int
@@ -924,7 +936,14 @@ Task_ZoneHeldContinuation_Run(
 
         App_ServerStateBind(app, &state);
         App_GameProto_ApplyHeldZoneOp(
-            app, &state, &self->pkt, self->base_x, self->base_z, self->level, self->cont.view);
+            app,
+            &state,
+            &self->pkt,
+            self->base_x,
+            self->base_z,
+            self->level,
+            self->cont.view,
+            self->aged && app->world ? app->world->cycle - self->held_world_cycle : 0);
         RedrawRequest_Raise(&app->redraw_request);
     }
 
@@ -940,14 +959,15 @@ Task_ZoneHeldContinuation_Free(struct ToriRS_Task* base)
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-void
-App_ZoneHeldContinuation(
+static void
+zone_held_continuation(
     struct App* app,
     struct PktZoneSubPacket const* pkt,
     int base_x,
     int base_z,
     int level,
-    int view)
+    int view,
+    int aged)
 {
     struct Task_ZoneHeldContinuation* task;
 
@@ -965,7 +985,34 @@ App_ZoneHeldContinuation(
     task->base_x = base_x;
     task->base_z = base_z;
     task->level = level;
-    App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_ZONE_HELD, zone_key(app, view), view);
+    task->aged = aged;
+    task->held_world_cycle = app->world ? app->world->cycle : 0;
+    App_ContinuationDetach(
+        app, &task->task, &task->cont, APP_CONTINUATION_ZONE_HELD, zone_key(app, view, base_x, base_z, level), view);
+}
+
+void
+App_ZoneHeldContinuation(
+    struct App* app,
+    struct PktZoneSubPacket const* pkt,
+    int base_x,
+    int base_z,
+    int level,
+    int view)
+{
+    zone_held_continuation(app, pkt, base_x, base_z, level, view, 0);
+}
+
+void
+App_ZoneHeldContinuationAged(
+    struct App* app,
+    struct PktZoneSubPacket const* pkt,
+    int base_x,
+    int base_z,
+    int level,
+    int view)
+{
+    zone_held_continuation(app, pkt, base_x, base_z, level, view, 1);
 }
 
 bool
@@ -976,7 +1023,22 @@ App_ZonePacketsHeld(
     assert(app);
     if( !WorldviewRegistry_IsLive(&app->worldviews, view) )
         return false;
-    return RS_Pending_Find(app->pending, APP_CONTINUATION_ZONE_HELD, zone_key(app, view)) != NULL;
+    return RS_Pending_CountScope(app->pending, APP_CONTINUATION_ZONE_HELD, RS_PendingScope_View(view)) > 0;
+}
+
+bool
+App_ZonePacketsHeldAt(
+    struct App* app,
+    int view,
+    int base_x,
+    int base_z,
+    int level)
+{
+    assert(app);
+    if( !WorldviewRegistry_IsLive(&app->worldviews, view) )
+        return false;
+    return RS_Pending_Find(app->pending, APP_CONTINUATION_ZONE_HELD, zone_key(app, view, base_x, base_z, level)) !=
+           NULL;
 }
 
 void

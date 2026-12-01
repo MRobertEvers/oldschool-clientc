@@ -1090,6 +1090,28 @@ app_rebuild_rig_ended(
     int committed);
 void
 app_rebuild_rig_tick(struct App* app);
+/* The effects a background rebuild's window spawned, kept across its swap:
+ * their bodies rekeyed to the new scene, landed graphics re-placed
+ * (app_tasks_effects.c). */
+void
+App_EffectsCarryAcrossSwap(
+    struct App* app,
+    struct World* world);
+/* TORIRS_REBUILD_RIG_TRACE: one `rig_fx:` line per projectile (kind 2, 3
+ * scripted) or map graphic (1) the packets make, with its absolute tiles and
+ * the world cycle it ends (lands) or starts on; `held`: started at a swap
+ * from a window's hold, aged. */
+void
+app_rebuild_rig_note_effect(
+    struct App* app,
+    int kind,
+    int id,
+    int src_x,
+    int src_z,
+    int dst_x,
+    int dst_z,
+    int cycles_left,
+    int held);
 void
 app_rebuild_rig_note_trigger(
     int kind,
@@ -3203,7 +3225,8 @@ app_wev_set_seq(
 
 /* ---- app_world_apply.c ---- */
 /* Attach `seq_id` to the loc standing on the tile's layer now (deob
- * Statics.method1508). Returns whether a loc stood there. */
+ * Statics.method1508), as if started on world cycle `start_cycle`. Returns
+ * whether a loc stood there. */
 int
 app_world_scenery_anim_apply(
     struct App* app,
@@ -3212,7 +3235,8 @@ app_world_scenery_anim_apply(
     int scene_z,
     int level,
     int loc_shape,
-    int seq_id);
+    int seq_id,
+    int start_cycle);
 
 /* Rebuild the player's body when the one it wants (appearance + held-item
  * override) differs from the one its element holds and is wholly resident;

@@ -1876,6 +1876,69 @@ World_ShiftEntities(
     }
 }
 
+int
+World_ShiftEffectsSince(
+    struct World* world,
+    int dx,
+    int dz,
+    uint32_t mark)
+{
+    struct World_EntityPool* pool;
+    int next;
+    int kept = 0;
+    int const fx = dx * 128;
+    int const fz = dz * 128;
+
+    assert(world);
+    pool = &world->entities.projectile;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = next )
+    {
+        struct WorldEntity_Projectile* p = World_EntityPoolGet(pool, i);
+
+        next = World_EntityPoolNext(pool, i);
+        if( !p )
+            continue;
+        if( (int32_t)(p->serial - mark) <= 0 )
+        {
+            World_ProjectileDespawn(world, i);
+            continue;
+        }
+        p->src_x -= fx;
+        p->src_z -= fz;
+        p->dst_x -= fx;
+        p->dst_z -= fz;
+        p->wire_dst_x -= fx;
+        p->wire_dst_z -= fz;
+        p->x -= fx;
+        p->z -= fz;
+        p->origin_x -= (float)fx;
+        p->origin_z -= (float)fz;
+        p->retarget_dst_x -= fx;
+        p->retarget_dst_z -= fz;
+        kept++;
+    }
+    pool = &world->entities.spotanim;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = next )
+    {
+        struct WorldEntity_Spotanim* s = World_EntityPoolGet(pool, i);
+
+        next = World_EntityPoolNext(pool, i);
+        if( !s )
+            continue;
+        if( (int32_t)(s->serial - mark) <= 0 )
+        {
+            World_SpotanimDespawn(world, i);
+            continue;
+        }
+        s->draw_position.x = (uint32_t)((int)s->draw_position.x - fx);
+        s->draw_position.z = (uint32_t)((int)s->draw_position.z - fz);
+        s->draw_position.fx -= (float)fx;
+        s->draw_position.fz -= (float)fz;
+        kept++;
+    }
+    return kept;
+}
+
 void
 World_ClearProjectilesAndSpotanims(struct World* world)
 {

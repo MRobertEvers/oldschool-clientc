@@ -69,6 +69,12 @@ struct AppGameProtoCtx
     /** RS_ServerState_Apply's answer for this packet (PASS for a zone op
      *  replayed from a hold or a keyframe: its model already ran). */
     enum RS_ServerStateApply modelled;
+    /** An effect held by a background rebuild's window: the client cycles it
+     *  has already lived (App_GameProto_ApplyHeldZoneOp). 0 otherwise. */
+    int age_cycles;
+    /** A zone packet a background rebuild's window applied live to the old
+     *  scene (zone_exec_or_hold): a LOC_ANIM is noted for the swap. */
+    int window_live;
 };
 
 /* The context every entry of this file runs a packet under. */
@@ -86,6 +92,8 @@ app_exec_ctx(
     ctx.tree = app->tree;
     ctx.app = app;
     ctx.modelled = RS_SERVER_STATE_PASS;
+    ctx.age_cycles = 0;
+    ctx.window_live = 0;
     return ctx;
 }
 
@@ -390,9 +398,9 @@ exec_zone_sub_packet_at(
     void const* payload,
     struct ZoneAt const* at);
 
-/* Is view `view` built, with nothing held for it ahead of a new packet? */
+/* Is view `view` built? */
 static int
-zone_view_ready(
+zone_view_built(
     struct App* app,
     int view)
 {
@@ -401,7 +409,7 @@ zone_view_ready(
     if( !WorldviewRegistry_IsLive(&app->worldviews, view) )
         return 0;
     world = WorldviewRegistry_Get(&app->worldviews, view)->world;
-    return world && world->load_complete && !App_ZonePacketsHeld(app, view);
+    return world && world->load_complete;
 }
 
 /*
@@ -413,8 +421,8 @@ zone_view_ready(
  * with the zone base, plane and view as of NOW -- a later header moves the
  * base, the tick fence resets the cursor -- and applies once the view is
  * built, in arrival order (App_ZoneHeldContinuation, app/app_tasks_locs.c). A
- * packet for a built view with packets still held for it is held behind
- * them, so arrival order holds within the view.
+ * packet for a zone with packets still held for it is held behind them, so
+ * arrival order holds within the zone; other zones are not held back.
  */
 /* A projectile or a map graphic: what a rebuild's swap clears. */
 static int
@@ -422,6 +430,52 @@ zone_packet_is_effect(enum GameProtoPktName name)
 {
     return name == PKT_NAME_MAP_ANIM || name == PKT_NAME_MAP_PROJANIM || name == PKT_NAME_SCRIPTEDPROJ_ADD ||
            name == PKT_NAME_SCRIPTEDPROJ_CHANGE;
+}
+
+/* Is the effect `name` (zone_packet_is_effect) wholly on the drawn scene:
+ * its source tile, and a projectile's landing tile? */
+static int
+zone_effect_on_scene(
+    struct App* app,
+    struct RS_SceneFrame const* frame,
+    enum GameProtoPktName name,
+    void const* payload,
+    struct ZoneAt const* at)
+{
+    int const size = app->world->_scene_size > 0 ? app->world->_scene_size : 104;
+    int const bx = RS_SceneFrame_PlaceWireX(frame, at->base_x);
+    int const bz = RS_SceneFrame_PlaceWireZ(frame, at->base_z);
+    int pos = 0;
+
+    if( name == PKT_NAME_MAP_ANIM )
+        pos = ((struct PktMapAnim const*)payload)->pos;
+    else if( name == PKT_NAME_MAP_PROJANIM )
+        pos = ((struct PktMapProjAnim const*)payload)->pos;
+    else if( name == PKT_NAME_SCRIPTEDPROJ_ADD )
+        pos = ((struct PktScriptedProjAdd const*)payload)->pos;
+    {
+        int const sx = bx + ((pos >> 4) & 7);
+        int const sz = bz + (pos & 7);
+
+        if( !RS_SceneFrame_InScene(sx, sz, size) )
+            return 0;
+        if( name == PKT_NAME_MAP_PROJANIM )
+        {
+            struct PktMapProjAnim const* p = payload;
+            int const dx = p->dst_abs ? RS_SceneFrame_PlaceAbsX(frame, p->dst_abs_x) : sx + p->dx_offset;
+            int const dz = p->dst_abs ? RS_SceneFrame_PlaceAbsZ(frame, p->dst_abs_z) : sz + p->dz_offset;
+
+            return RS_SceneFrame_InScene(dx, dz, size);
+        }
+        if( name == PKT_NAME_SCRIPTEDPROJ_ADD )
+        {
+            struct PktScriptedProjAdd const* p = payload;
+
+            return RS_SceneFrame_InScene(
+                RS_SceneFrame_PlaceAbsX(frame, p->target_x), RS_SceneFrame_PlaceAbsZ(frame, p->target_z), size);
+        }
+    }
+    return 1;
 }
 
 static void
@@ -434,36 +488,69 @@ zone_exec_or_hold(
     struct App* app = ctx->app;
     struct PktZoneSubPacket pkt;
     struct RS_SceneFrame frame;
-    int window_hold = 0;
+    int key_x;
+    int key_z;
+    int window;
+    int hold;
 
     assert(at);
     frame = zone_frame(app, at->view);
+    /* The root's holds are kept by ABSOLUTE tile: a REBUILD between now and
+     * the apply moves the frame a wire-local base is relative to
+     * (App_GameProto_ApplyHeldZoneOp turns it back). A deck's stay
+     * wire-local. */
+    key_x = at->view == WORLDVIEW_ROOT ? RS_SceneFrame_WireToAbsX(&frame, at->base_x) : at->base_x;
+    key_z = at->view == WORLDVIEW_ROOT ? RS_SceneFrame_WireToAbsZ(&frame, at->base_z) : at->base_z;
+    window = frame.translate && at->view == WORLDVIEW_ROOT;
+    /* Not built yet, or this zone has packets held ahead of this one: held
+     * behind them. */
+    hold = !zone_view_built(app, at->view) || App_ZonePacketsHeldAt(app, at->view, key_x, key_z, at->level);
     /*
      * Inside a background rebuild's window (the frame translates), the old
-     * scene takes what lands on it: a zone of the new scene that is off the
-     * old one waits for the swap, held by its absolute tile, as does a
-     * LOC_MERGE (its record does not survive the swap's loc carry-over) and
-     * every projectile and map graphic, which the swap would clear
-     * (App_WorldRebuildShift): they are spawned at the swap, late. A
-     * LOC_ANIM applies to the old scene now AND is held for the new one,
-     * whose map locs are built afresh. Zones are 8 tiles square and both
-     * bases multiples of 8, so a zone is in the old scene or out of it whole.
+     * scene takes what lands on it, live: a zone packet for a zone the old
+     * scene holds, and a projectile or map graphic whose tiles are all on it
+     * -- the swap carries those across (World_ShiftEffectsSince), as it
+     * carries the loc changes (loc_changes_carry_over). What the old scene
+     * cannot place waits for the swap, by absolute tile: a zone of the new
+     * scene that is off the old one (zones are 8 tiles square and both bases
+     * multiples of 8, so a zone is on the old scene or off it whole), an
+     * effect with a tile off it, and a LOC_MERGE (its record does not survive
+     * the swap's loc carry-over). A held effect starts at the swap with what
+     * is left of its life (App_GameProto_ApplyHeldZoneOp's `age_cycles`). A
+     * LOC_ANIM shown on the old scene is applied ONCE: the swap starts the
+     * same sequence on the new scene's loc at the phase it has reached
+     * (App_WorldWindowLocAnimsCarry).
+     *
+     * What a window may keep is bounded (App_WorldWindowFull): at the bound
+     * the job is finished at the next poll and nothing more is popped until
+     * it has committed.
      */
-    if( frame.translate && zone_view_ready(app, at->view) )
+    if( window && !hold )
     {
         int const size = app->world && app->world->_scene_size > 0 ? app->world->_scene_size : 104;
-        int const px = RS_SceneFrame_PlaceWireX(&frame, at->base_x);
-        int const pz = RS_SceneFrame_PlaceWireZ(&frame, at->base_z);
+        int on_scene;
 
-        if( !RS_SceneFrame_InScene(px, pz, size) || name == PKT_NAME_LOC_MERGE ||
-            zone_packet_is_effect(name) )
-            window_hold = 1;
-        else if( name == PKT_NAME_LOC_ANIM )
-            exec_zone_sub_packet_at(ctx, name, payload, at);
-        if( name == PKT_NAME_LOC_ANIM )
-            window_hold = 1;
+        if( zone_packet_is_effect(name) )
+            on_scene = zone_effect_on_scene(app, &frame, name, payload, at);
+        else
+            on_scene = RS_SceneFrame_InScene(
+                           RS_SceneFrame_PlaceWireX(&frame, at->base_x),
+                           RS_SceneFrame_PlaceWireZ(&frame, at->base_z),
+                           size) &&
+                       name != PKT_NAME_LOC_MERGE;
+        if( on_scene && name == PKT_NAME_LOC_ANIM && App_WorldWindowFull(app) )
+            on_scene = 0;
+        if( on_scene )
+        {
+            struct AppGameProtoCtx live = *ctx;
+
+            live.window_live = 1;
+            exec_zone_sub_packet_at(&live, name, payload, at);
+            return;
+        }
+        hold = 1;
     }
-    if( !window_hold && zone_view_ready(app, at->view) )
+    if( !hold )
     {
         exec_zone_sub_packet_at(ctx, name, payload, at);
         return;
@@ -471,19 +558,13 @@ zone_exec_or_hold(
     memset(&pkt, 0, sizeof(pkt));
     if( !zone_sub_packet_copy(&pkt, name, payload) )
         return;
-    /* The root's hold is kept by ABSOLUTE tile: a REBUILD between now and
-     * the apply moves the frame a wire-local base is relative to
-     * (App_GameProto_ApplyHeldZoneOp turns it back). */
-    if( at->view == WORLDVIEW_ROOT )
-        App_ZoneHeldContinuation(
-            app,
-            &pkt,
-            RS_SceneFrame_WireToAbsX(&frame, at->base_x),
-            RS_SceneFrame_WireToAbsZ(&frame, at->base_z),
-            at->level,
-            at->view);
+    if( window )
+    {
+        App_ZoneHeldContinuationAged(app, &pkt, key_x, key_z, at->level, at->view);
+        App_WorldWindowNoteHold(app);
+    }
     else
-        App_ZoneHeldContinuation(app, &pkt, at->base_x, at->base_z, at->level, at->view);
+        App_ZoneHeldContinuation(app, &pkt, key_x, key_z, at->level, at->view);
 }
 
 void
@@ -494,12 +575,15 @@ App_GameProto_ApplyHeldZoneOp(
     int base_x,
     int base_z,
     int level,
-    int view)
+    int view,
+    int age_cycles)
 {
     struct ZoneAt at = { base_x, base_z, level, view };
     struct AppGameProtoCtx ctx = app_exec_ctx(app, state);
 
     assert(pkt);
+    assert(age_cycles >= 0);
+    ctx.age_cycles = age_cycles;
     /* The root's hold kept its zone by absolute tile (zone_exec_or_hold):
      * wire-local again, in the frame of the scene the server addresses now. */
     if( view == WORLDVIEW_ROOT )
@@ -1140,8 +1224,27 @@ exec_zone_loc_anim(
 {
     struct App* app = ctx->app;
     int tile_x, tile_z, level;
+    /* Held by a rebuild window: started as of its arrival, its wait aged. */
+    int const start_cycle = (app->world ? app->world->cycle : 0) - ctx->age_cycles;
+
     zone_loc_tile_at(app, at, pkt->pos, &tile_x, &tile_z, &level);
-    App_WorldSceneryAnim(app, tile_x, tile_z, level, pkt->info >> 2, pkt->seq_id);
+    App_WorldSceneryAnimAt(
+        app, WorldviewRegistry_Active(&app->worldviews), tile_x, tile_z, level, pkt->info >> 2, pkt->seq_id, start_cycle);
+    /* Shown on the old scene in a rebuild window: the swap starts it on the
+     * new scene's loc at the phase it has reached. */
+    if( ctx->window_live )
+    {
+        struct RS_SceneFrame const frame = zone_frame(app, at->view);
+
+        App_WorldWindowNoteLocAnim(
+            app,
+            RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
+            RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
+            level,
+            pkt->info >> 2,
+            pkt->seq_id,
+            start_cycle);
+    }
     /* The driver reads the animation from the packet, not from the
      * scenery that waits on the loc's models (App_DriveLocAnimNote). */
     if( App_ActiveWorldview(app)->world == app->world )
@@ -1174,9 +1277,34 @@ exec_zone_map_anim(
         if( tile_x < 0 || tile_z < 0 || tile_x >= world->_scene_size ||
             tile_z >= world->_scene_size )
             return;
-        /* The row exists now; its body lands later. */
-        (void)App_WorldSpotanimSpawn(
-            app, tile_x, tile_z, level, pkt->id, pkt->height, pkt->delay);
+        /* The row exists now; its body lands later. Held by a rebuild
+         * window, it starts with what is left of its life: its delay less
+         * the cycles it waited, and past that, already playing. */
+        {
+            int const delay = pkt->delay - ctx->age_cycles;
+            int idx;
+
+            app_rebuild_rig_note_effect(
+                app,
+                1,
+                pkt->id,
+                RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
+                RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
+                -1,
+                -1,
+                delay,
+                ctx->age_cycles > 0);
+            idx = App_WorldSpotanimSpawn(
+                app, tile_x, tile_z, level, pkt->id, pkt->height, delay > 0 ? delay : 0);
+            if( delay < 0 )
+            {
+                struct WorldEntity_Spotanim* s =
+                    World_EntityPoolGet(&App_ActiveWorldview(app)->world->entities.spotanim, idx);
+
+                assert(s);
+                s->active_cycle = -delay;
+            }
+        }
         /* GraphicsObjectCreated: the root scene's graphics only, as the
          * loc rows are the root world's. */
         if( world == app->world )
@@ -1255,6 +1383,23 @@ exec_zone_map_projanim(
         dst_tx = tile_x + pkt->dx_offset;
         dst_tz = tile_z + pkt->dz_offset;
     }
+    /* The rebuild-window rig's record of it (app_rebuild_rig.c): where, and
+     * on which world cycle it lands -- the same in both flows when a held
+     * one starts with what is left of its flight. */
+    app_rebuild_rig_note_effect(
+        app,
+        2,
+        pkt->spotanim,
+        RS_SceneFrame_PlacedToAbsX(&frame, src_tx),
+        RS_SceneFrame_PlacedToAbsZ(&frame, src_tz),
+        RS_SceneFrame_PlacedToAbsX(&frame, dst_tx),
+        RS_SceneFrame_PlacedToAbsZ(&frame, dst_tz),
+        pkt->end_delay - ctx->age_cycles,
+        ctx->age_cycles > 0);
+    /* Held by a rebuild window: what is left of its flight; one that has
+     * landed meanwhile is not shown. */
+    if( ctx->age_cycles > 0 && pkt->end_delay - ctx->age_cycles <= 0 )
+        return;
     App_DriveProjectileNote(
             app,
             RS_SceneFrame_PlacedToAbsX(&frame, src_tx),
@@ -1264,8 +1409,8 @@ exec_zone_map_projanim(
             level,
             pkt->spotanim,
             pkt->target,
-            pkt->start_delay,
-            pkt->end_delay);
+            pkt->start_delay - ctx->age_cycles,
+            pkt->end_delay - ctx->age_cycles);
     /* The projectile exists and flies from now; its body lands later. */
     (void)App_WorldProjectileSpawn(
         app,
@@ -1278,8 +1423,8 @@ exec_zone_map_projanim(
         pkt->spotanim,
         pkt->src_height,
         pkt->dst_height,
-        pkt->start_delay,
-        pkt->end_delay,
+        pkt->start_delay - ctx->age_cycles,
+        pkt->end_delay - ctx->age_cycles,
         pkt->peak,
         pkt->arc,
         pkt->target,
@@ -1379,6 +1524,19 @@ exec_zone_scriptedproj_add(
      * for the same slot sees it, loaded or not. */
     if( World_ProjectileFindScriptedSlot(App_ActiveWorldview(app)->world, pkt->slot) >= 0 )
         return;
+    app_rebuild_rig_note_effect(
+        app,
+        3,
+        pkt->spotanim,
+        RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
+        RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
+        pkt->target_x,
+        pkt->target_z,
+        pkt->end_delay - ctx->age_cycles,
+        ctx->age_cycles > 0);
+    /* Held by a rebuild window: what is left of its flight (as MAP_PROJANIM). */
+    if( ctx->age_cycles > 0 && pkt->end_delay - ctx->age_cycles <= 0 )
+        return;
     App_DriveProjectileNote(
         app,
         RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
@@ -1388,8 +1546,8 @@ exec_zone_scriptedproj_add(
         pkt->target_level,
         pkt->spotanim,
         pkt->target,
-        pkt->start_delay,
-        pkt->end_delay);
+        pkt->start_delay - ctx->age_cycles,
+        pkt->end_delay - ctx->age_cycles);
     sp = (struct WorldEntity_ScriptedProjSpec){
         .src_x = tile_x,
         .src_z = tile_z,
@@ -1406,8 +1564,8 @@ exec_zone_scriptedproj_add(
         .dst_height = pkt->target_height,
         .target = pkt->target,
         .spotanim_id = pkt->spotanim,
-        .start_delay = pkt->start_delay,
-        .end_delay = pkt->end_delay,
+        .start_delay = pkt->start_delay - ctx->age_cycles,
+        .end_delay = pkt->end_delay - ctx->age_cycles,
         .curve = { pkt->curve_h, pkt->curve_a, pkt->curve_t },
         .slot = pkt->slot,
     };
