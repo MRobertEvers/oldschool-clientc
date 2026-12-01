@@ -305,7 +305,9 @@ void
 app_background_runner_free(struct App* app)
 {
     assert(app);
-    App_WorldJobCancel(app, "shutdown");
+    /* App_Shutdown cancelled the job before it freed the World and the
+     * scene the job writes to. */
+    assert(!WorldRebuildJob_Pending(&app->world_job));
     app_world_local_load_free(app);
     ToriRS_TaskQueue_Free(app->background_runner.queue);
     ToriRS_IOBatch_Free(app->background_runner.io);
@@ -1406,6 +1408,15 @@ app_world_job_cancel(
         (int)job->phase,
         job->zone_x,
         job->zone_z);
+    if( WorldBuilder_TimingOn() )
+        TORIRS_REPORT(
+        "world_job: zone %d,%d cancelling in the %s phase (%s)\n",
+        job->zone_x,
+        job->zone_z,
+        WorldRebuildJob_TasksDone(job)
+            ? "built, awaiting its commit"
+            : (WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_GATHER ? "gather" : "staging build"),
+        why);
     if( !WorldRebuildJob_TasksDone(job) )
     {
         if( WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_GATHER )

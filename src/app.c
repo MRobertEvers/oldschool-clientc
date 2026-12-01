@@ -1556,6 +1556,10 @@ void
 App_Shutdown(struct App* app)
 {
     assert(app);
+    /* A background rebuild still out ends FIRST, while the World, the scene
+     * and the provider it holds are all alive: its end writes the World's
+     * window and frees its staging scene's elements from the scene. */
+    App_WorldJobCancel(app, "shutdown");
     App_PendingTrace(app, "at exit");
     app_tick_trace();
     app_prefs_flush(app);
