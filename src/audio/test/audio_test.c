@@ -674,6 +674,93 @@ test_generator_asset(void)
     ToriRS_Mixer_Free(&mixer);
 }
 
+/*
+ * Two disjoint bus masks are two timelines over one mixer (the web backend
+ * renders music a second ahead of effects, WEB-AUDIO-004). A render of one
+ * mask must not mix, age or pull anything on the other, and the two blocks
+ * summed must be the one-call block.
+ */
+static void
+test_render_buses(void)
+{
+    const unsigned music = TORIRS_AUDIO_BUS_BIT(TORIRS_AUDIO_BUS_MUSIC);
+    const unsigned rest = TORIRS_AUDIO_BUS_ALL & ~music;
+    struct ToriRS_Mixer split;
+    struct ToriRS_Mixer whole;
+    struct ToriRS_AudioCommand command;
+    struct fake_generator gen_split;
+    struct fake_generator gen_whole;
+    int16_t* tone = make_tone(4410, 22050, 440.0);
+    int16_t effects_block[256 * 2];
+    int16_t music_block[256 * 2];
+    int16_t whole_block[256 * 2];
+    struct ToriRS_Mixer* mixers[2] = { &split, &whole };
+    struct fake_generator* gens[2] = { &gen_split, &gen_whole };
+
+    for( int m = 0; m < 2; m++ )
+    {
+        memset(gens[m], 0, sizeof(*gens[m]));
+        gens[m]->frames_left = -1;
+        ToriRS_Mixer_Init(mixers[m], 22050);
+        load_generator(mixers[m], gens[m], 7);
+
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_ASSET_LOAD);
+        command.asset_id = 8;
+        command.pcm = tone;
+        command.sample_count = 4410;
+        command.sample_rate = 22050;
+        ToriRS_Mixer_Apply(mixers[m], &command);
+
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_VOICE_START);
+        command.asset_id = 7;
+        command.voice_id = 1;
+        command.bus = TORIRS_AUDIO_BUS_MUSIC;
+        command.volume = 128;
+        command.loop_count = -1;
+        ToriRS_Mixer_Apply(mixers[m], &command);
+        CHECK_EQ(ToriRS_Mixer_LiveOnBuses(mixers[m], music, -1), 1);
+        CHECK_EQ(ToriRS_Mixer_LiveOnBuses(mixers[m], music, 1), 0);
+
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_VOICE_START);
+        command.asset_id = 8;
+        command.voice_id = 2;
+        command.bus = TORIRS_AUDIO_BUS_EFFECTS;
+        command.volume = 128;
+        ToriRS_Mixer_Apply(mixers[m], &command);
+        CHECK_EQ(ToriRS_Mixer_LiveOnBuses(mixers[m], rest, -1), 1);
+    }
+    free(tone);
+
+    /* Effects alone: the music generator is not pulled at all. */
+    ToriRS_Mixer_RenderBuses(&split, effects_block, 256, rest);
+    CHECK_EQ(gen_split.frames_asked, 0);
+    CHECK(block_peak(effects_block, 256 * 2) > 1000);
+
+    /* Music runs on ahead by several blocks; the effect voice stays put. */
+    for( int i = 0; i < 4; i++ )
+        ToriRS_Mixer_RenderBuses(&split, music_block, 256, music);
+    CHECK_EQ(gen_split.frames_asked, 4 * 256);
+
+    /* Block 2 of each timeline, summed, is block 2 of the one-call mixer --
+     * the effect voice resumed exactly where it was left. */
+    ToriRS_Mixer_Render(&whole, whole_block, 256);
+    ToriRS_Mixer_Render(&whole, whole_block, 256);
+    ToriRS_Mixer_RenderBuses(&split, effects_block, 256, rest);
+    {
+        int mismatches = 0;
+        for( int i = 0; i < 256 * 2; i++ )
+        {
+            /* The generator is a constant, so any music block will do. */
+            if( effects_block[i] + music_block[i] != whole_block[i] )
+                mismatches++;
+        }
+        CHECK_EQ(mismatches, 0);
+    }
+
+    ToriRS_Mixer_Free(&split);
+    ToriRS_Mixer_Free(&whole);
+}
+
 static void
 test_asset_clear_and_stop_all(void)
 {
@@ -1758,6 +1845,9 @@ main(
 
     GROUP("mixer: generator assets (music)");
     test_generator_asset();
+
+    GROUP("mixer: render buses (two timelines)");
+    test_render_buses();
 
     GROUP("mixer: clear and stop-all");
     test_asset_clear_and_stop_all();

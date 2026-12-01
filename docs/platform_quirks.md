@@ -1833,7 +1833,8 @@ that layout. A lane on another format refuses the flag at parse time.
   lead itself follows a decaying peak of the measured Update interval (floor
   `WASM_AUDIO_LEAD_MIN` 80 ms, ceiling `WASM_AUDIO_LEAD_MAX` 500 ms). A stall
   longer than the lead is still audible as a gap, because nothing runs to
-  refill it; `PlatformAudioStats.underruns` counts those.
+  refill it; `PlatformAudioStats.underruns` counts those. WEB-AUDIO-004
+  keeps music playing through such a stall and conceals the rest.
 - **Reason:** A fixed one block per Update caps playback at one block of audio
   per frame. With a block of one 50 Hz tick that breaks even at exactly 50 fps
   and starves below it, so every frame under 50 fps chopped the audio. A fixed
@@ -1846,6 +1847,81 @@ that layout. A lane on another format refuses the flag at parse time.
   -- the first Update always finds an empty schedule -- so `underruns` is the
   metric to read, not that one.
 - **Source:** [`src/platform/platform_audio_wasm.c`](../src/platform/platform_audio_wasm.c)
+
+### WEB-AUDIO-003 - Blocks start on whole frames, at the context's rate
+
+- **Status:** Implemented
+- **Applies to:** Web build
+- **Behavior:** Each mixed block is its own `AudioBufferSourceNode`, laid end
+  to end. The schedule's end is an integer frame count at the context's
+  sample rate and every block starts exactly there. When the browser will not
+  run the context at the mixer's 22050 Hz, `torirs_audio_js_push` resamples
+  into the context's rate with its position and last frame carried from block
+  to block. The schedule restarts only when it has run dry (or has less than
+  one 128-frame render quantum left), and that restart is counted in
+  `PlatformAudioStats.underruns`; a short schedule is appended to, never moved.
+  Gesture resume also listens for `touchend` and `pointerdown` (iOS).
+- **Reason:** A start between two frames is interpolated by the browser, so
+  both edges of every block blended against silence: a click at every seam,
+  fifty a second. The old playhead was `currentTime + 0.01` s = 220.5 frames,
+  so every block was half a frame off the grid -- the long-standing "scratchy"
+  web audio. Measured in Chrome against one continuous buffer, broadband
+  content: -26.2 dB error/signal, peak error 0.64 on a 0.6 signal. A block
+  resampled on its own by the browser (context not at 22050) is the same
+  defect: -29 to -30 dB. The old code also jumped the playhead forward
+  whenever under 10 ms remained, an uncounted gap.
+- **Verification:** the push function's own JS, extracted from the C file and
+  driven in an `OfflineAudioContext` with 441-frame blocks, matches a single
+  continuous buffer to float precision at 22050, 44100 and 48000 Hz (before:
+  -26 / -30 / -29 dB). In the live client (Lumbridge, `--offline`, headless
+  Chrome, every `start()` recorded): 0 off-grid starts of 1989 (before: 2243
+  of 2243), 0 gaps, 0 overlaps; the same with the context forced to 48 kHz.
+- **Source:** [`src/platform/platform_audio_wasm.c`](../src/platform/platform_audio_wasm.c)
+
+### WEB-AUDIO-004 - Music is scheduled a second ahead; a stall is concealed
+
+- **Status:** Implemented
+- **Applies to:** Web build
+- **Behavior:** The schedule is two layers over the one mixer
+  (`ToriRS_Mixer_RenderBuses`). **Near** carries effects and area sounds at
+  the WEB-AUDIO-002 lead (80-500 ms). **Bed** carries the music bus and is
+  kept `WASM_AUDIO_BED_LEAD` (1 s) ahead, refilled at most 4 blocks per Update
+  past the near lead. So a main-thread stall shorter than a second no longer
+  silences the music. Three things hide the bed's latency:
+  - the music bus volume is the bed layer's `GainNode` (the mixer runs that
+    bus at unity), so the slider and mute act at once;
+  - a VOICE_START that leaves its voice alone on the music bus, or a command
+    that leaves the bus empty, cuts the bed back to the near playhead, so a
+    new song or jingle starts when an effect from the same tick would;
+  - that cut never lands inside a fade-out: a VOICE_UPDATE to 0 or a
+    VOICE_STOP with `fade_ms` on the music bus holds the cut until the fade
+    has played out.
+
+  A layer that does run dry ends in a 5 ms decay tail (queued after each
+  Update's last block, stopped by the next push) and comes back with a 5 ms
+  fade-in, so the gap is a dip, not two clicks. Each underrun goes to the
+  page's black box as `audio_underrun` (`layer`, `gap_ms`, `total`,
+  `lead_ms`; at most 32 per session).
+- **Reason:** The black box recorded main-thread stalls of 580-730 ms in real
+  sessions, past the near layer's 500 ms ceiling. Nothing runs to refill a
+  schedule during a stall, and deepening the one schedule would have delayed
+  every click by the same amount.
+- **Remaining:** a music fade starts up to 1 s after the game asks for it,
+  and `ToriRS_Music_Swap` reads the outgoing track's position up to 1 s
+  ahead of what was heard. Effects and area sounds still gap (concealed) on a
+  stall longer than their lead; only a mixer off the main thread removes that.
+- **Verification:** `make -C src test-audio` ("render buses (two
+  timelines)"; fails on a mixer that ignores the mask). The schedule's own JS,
+  extracted from the C file and run in an `OfflineAudioContext` with Updates at
+  60 Hz and a 700 ms gap in them: bed 0 underruns, no step larger than the
+  tone's own; near 1 underrun, gap edges no steeper than the tone (a hard cut
+  would step up to the full amplitude); a song switch heard 67 ms after the
+  request instead of ~1 s; a cut requested during a held 400 ms fade refused,
+  and one after it landing exactly on the fade's end. Live client, three 700 ms
+  main-thread freezes injected: near 3 underruns, bed 0 underruns and 0 gaps,
+  bed lead ~990 ms.
+- **Source:** [`src/platform/platform_audio_wasm.c`](../src/platform/platform_audio_wasm.c),
+  [`src/audio/torirs_mixer.c`](../src/audio/torirs_mixer.c)
 
 ### AUDIO-THREAD-001 - Two backends render on a device thread
 

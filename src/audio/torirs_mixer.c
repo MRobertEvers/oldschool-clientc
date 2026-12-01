@@ -764,6 +764,16 @@ ToriRS_Mixer_Render(
     int16_t* out,
     int frames)
 {
+    ToriRS_Mixer_RenderBuses(mixer, out, frames, TORIRS_AUDIO_BUS_ALL);
+}
+
+void
+ToriRS_Mixer_RenderBuses(
+    struct ToriRS_Mixer* mixer,
+    int16_t* out,
+    int frames,
+    unsigned bus_mask)
+{
     int32_t* accumulator;
 
     if( frames <= 0 )
@@ -784,6 +794,8 @@ ToriRS_Mixer_Render(
         int bus_gain;
 
         if( !slot->voice.active )
+            continue;
+        if( !(bus_mask & TORIRS_AUDIO_BUS_BIT(slot->bus)) )
             continue;
         bus_gain = mixer->bus_volume[slot->bus];
         slot->voice.bus_gain = bus_gain * TORIRS_PCM_BUS_ONE / TORIRS_AUDIO_VOLUME_MAX;
@@ -840,7 +852,8 @@ ToriRS_Mixer_Render(
 
     for( int i = 0; i < TORIRS_MIXER_MAX_STREAMS; i++ )
     {
-        if( mixer->streams[i].stream_id >= 0 && mixer->streams[i].ring )
+        if( mixer->streams[i].stream_id >= 0 && mixer->streams[i].ring &&
+            (bus_mask & TORIRS_AUDIO_BUS_BIT(mixer->streams[i].bus)) )
             render_stream(mixer, &mixer->streams[i], accumulator, frames);
     }
 
@@ -894,6 +907,48 @@ ToriRS_Mixer_LiveVoiceCount(const struct ToriRS_Mixer* mixer)
             count++;
     }
     return count;
+}
+
+int
+ToriRS_Mixer_LiveOnBuses(
+    const struct ToriRS_Mixer* mixer,
+    unsigned bus_mask,
+    int except_voice_id)
+{
+    int count = 0;
+
+    assert(mixer);
+    for( int i = 0; i < TORIRS_MIXER_MAX_VOICES; i++ )
+    {
+        const struct ToriRS_MixerVoice* slot = &mixer->voices[i];
+
+        if( !slot->voice.active || !(bus_mask & TORIRS_AUDIO_BUS_BIT(slot->bus)) )
+            continue;
+        if( except_voice_id >= 0 && slot->voice_id == except_voice_id )
+            continue;
+        count++;
+    }
+    for( int i = 0; i < TORIRS_MIXER_MAX_STREAMS; i++ )
+    {
+        const struct ToriRS_MixerStream* stream = &mixer->streams[i];
+
+        if( stream->stream_id >= 0 && stream->buffered_frames > 0 &&
+            (bus_mask & TORIRS_AUDIO_BUS_BIT(stream->bus)) )
+            count++;
+    }
+    return count;
+}
+
+int
+ToriRS_Mixer_VoiceBus(
+    struct ToriRS_Mixer* mixer,
+    int voice_id)
+{
+    struct ToriRS_MixerVoice* slot;
+
+    assert(mixer);
+    slot = find_voice(mixer, voice_id);
+    return slot ? (int)slot->bus : -1;
 }
 
 struct ToriRS_MixerStats

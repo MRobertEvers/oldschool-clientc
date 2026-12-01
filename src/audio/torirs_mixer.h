@@ -230,6 +230,47 @@ ToriRS_Mixer_Render(
     int16_t* out,
     int frames);
 
+/** One bit per `enum ToriRS_AudioBus`, for the bus-selective calls below. */
+#define TORIRS_AUDIO_BUS_BIT(bus) (1u << (unsigned)(bus))
+#define TORIRS_AUDIO_BUS_ALL ((1u << TORIRS_AUDIO_BUS_COUNT) - 1u)
+
+/**
+ * Render only the voices and streams on the buses in `bus_mask`.
+ *
+ * Everything else is left exactly where it was: not mixed, not aged, not
+ * reaped. So two calls with disjoint masks are two independent timelines over
+ * one mixer, each advanced only by its own renders -- which is how the web
+ * backend keeps music a second ahead of the device while effects stay a frame
+ * or two ahead (WEB-AUDIO-004). Rendering every bus in one call is
+ * ToriRS_Mixer_Render; the two masks' blocks summed are that block, except
+ * where the sum would clip.
+ */
+void
+ToriRS_Mixer_RenderBuses(
+    struct ToriRS_Mixer* mixer,
+    int16_t* out,
+    int frames,
+    unsigned bus_mask);
+
+/**
+ * How many voices and streams on the buses in `bus_mask` still have something
+ * to play. A voice whose id is `except_voice_id` is not counted (pass a
+ * negative id to count every voice): a backend asks this right after applying
+ * a VOICE_START, to learn whether the voice it just started is the only thing
+ * left on those buses.
+ */
+int
+ToriRS_Mixer_LiveOnBuses(
+    const struct ToriRS_Mixer* mixer,
+    unsigned bus_mask,
+    int except_voice_id);
+
+/** The bus a live voice plays on, or -1 when no live voice has that id. */
+int
+ToriRS_Mixer_VoiceBus(
+    struct ToriRS_Mixer* mixer,
+    int voice_id);
+
 /** Fill `feedback` with per-stream headroom so the game knows how much music
  *  to synthesise this frame. */
 void
