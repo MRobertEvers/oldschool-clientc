@@ -977,6 +977,12 @@ App_TaskJobFinish(
     struct App* app,
     struct ToriRS_TaskJob* job);
 
+/* At exit (App_Shutdown): run the detached work that is not a continuation
+ * -- saves, writes, delivered reads -- with what it awaits, to its end; the
+ * rest of the deferred queue is left to the teardown (app_continuation.c). */
+void
+App_TaskDetachedFinish(struct App* app);
+
 /* A local world load's job (app_world_load.c): the frame's poll, which
  * builds and finishes a load whose gather has ended on the background queue,
  * and its teardown (from app_background_runner_free, before the queue). */

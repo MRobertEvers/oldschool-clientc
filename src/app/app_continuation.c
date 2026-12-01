@@ -242,17 +242,12 @@ App_TaskDetach(
     ToriRS_TaskQueue_Add(app->background_runner.queue, task);
 }
 
-/* Is `task` in the job's tree: up its parent links (join_parent: the task
+/* The root of `task`'s tree: up its parent links (join_parent: the task
  * awaiting it; inline_parent: the task running it inline) to the queued task
- * nothing awaits, is that root counted on the job (ToriRS_TaskJob_Start)? */
-static int
-app_job_tree_has(
-    void* ud,
-    struct ToriRS_Task const* task)
+ * nothing on the queue awaits. */
+static struct ToriRS_Task const*
+app_tree_root(struct ToriRS_Task const* task)
 {
-    struct ToriRS_TaskJob const* job = ud;
-
-    assert(job);
     assert(task);
     for( int hops = 0; hops < 256; hops++ )
     {
@@ -263,7 +258,80 @@ app_job_tree_has(
         else
             break;
     }
-    return task->join == &job->join;
+    return task;
+}
+
+/* Is `task` in the job's tree: is its root counted on the job
+ * (ToriRS_TaskJob_Start)? */
+static int
+app_job_tree_has(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    struct ToriRS_TaskJob const* job = ud;
+
+    assert(job);
+    return app_tree_root(task)->join == &job->join;
+}
+
+/* Is `task` in the tree of a DETACHED task that is not a continuation -- a
+ * save, a write, a read whose answer is delivered: its root is counted on
+ * nothing (no job, no loader) and its name does not say Continuation? */
+static int
+app_detached_work_has(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    struct ToriRS_Task const* root = app_tree_root(task);
+
+    (void)ud;
+    return !root->join && !strstr(root->name, "Continuation");
+}
+
+static int
+app_detached_work_count(struct App const* app)
+{
+    int n = 0;
+
+    for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
+        if( app_detached_work_has(NULL, t) )
+            n++;
+    return n;
+}
+
+/* Run the deferred queue's tasks `only` accepts with no limit, pumping the
+ * parallel queue between rounds for the table loads they wait on, until
+ * `*done` is 0 or neither queue moves (reads only the platform can answer:
+ * the caller comes back, or gives up). */
+static void
+app_deferred_finish(
+    struct App* app,
+    int (*only)(
+        void* ud,
+        struct ToriRS_Task const* task),
+    void* ud,
+    int const* done)
+{
+    for( int rounds = 0; *done > 0; rounds++ )
+    {
+        enum TaskRunnerStat stat;
+        int steps = 0;
+        int moved = 0;
+
+        /* A runaway backstop, as the parallel pump's: never a bound real
+         * work reaches. */
+        if( rounds > APP_ASYNC_STEP_LIMIT )
+        {
+            TaskRunner_ContractBreach("a deferred finish ran past APP_ASYNC_STEP_LIMIT rounds");
+            abort();
+        }
+        stat = TaskRunner_RunTree(&app->background_runner, only, ud, done);
+        if( *done <= 0 )
+            break;
+        (void)app_pump_parallel(app, 0, &steps, &moved);
+        if( stat != TASK_RUNNER_PROGRESSED && !moved )
+            break;
+    }
 }
 
 void
@@ -279,26 +347,31 @@ App_TaskJobFinish(
      * as always. Every other deferred task -- continuations, saves -- keeps
      * its slice. Ends when the job's root has ended, or when neither queue
      * moves (reads only the platform can answer: the caller comes back). */
-    for( int rounds = 0; job->join > 0; rounds++ )
-    {
-        enum TaskRunnerStat stat;
-        int steps = 0;
-        int moved = 0;
+    app_deferred_finish(app, app_job_tree_has, job, &job->join);
+}
 
-        /* A runaway backstop, as the parallel pump's: never a bound a real
-         * job reaches. */
-        if( rounds > APP_ASYNC_STEP_LIMIT )
-        {
-            TaskRunner_ContractBreach("the world job's finish ran past APP_ASYNC_STEP_LIMIT rounds");
-            abort();
-        }
-        stat = TaskRunner_RunTree(&app->background_runner, app_job_tree_has, job, &job->join);
-        if( job->join <= 0 )
-            break;
-        (void)app_pump_parallel(app, 0, &steps, &moved);
-        if( stat != TASK_RUNNER_PROGRESSED && !moved )
-            break;
-    }
+void
+App_TaskDetachedFinish(struct App* app)
+{
+    int left = 0;
+
+    assert(app);
+    if( !app->background_runner.queue )
+        return;
+    /* At exit: the detached work a frame would have finished -- a save, a
+     * write, a read whose answer is delivered -- is run to its end here, with
+     * no limit; the continuations (whose screen is going away) and the world
+     * job are left to the teardown. Before the deferred queue every detached
+     * task ran to a standstill in the frame that queued it; a save queued in
+     * the last frame must still reach the disk. */
+    left = app_detached_work_count(app);
+    if( left > 0 )
+        app_deferred_finish(app, app_detached_work_has, NULL, &left);
+    /* It stopped with both queues still: whatever is left waits on what
+     * nothing here can answer. */
+    left = app_detached_work_count(app);
+    if( left > 0 )
+        TORIRS_LOG("app: %d detached task(s) unfinished at exit\n", left);
 }
 
 void

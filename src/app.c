@@ -1559,6 +1559,8 @@ App_Shutdown(struct App* app)
     App_PendingTrace(app, "at exit");
     app_tick_trace();
     app_prefs_flush(app);
+    /* Before the editor and the plugins go: a save they detached reads them. */
+    App_TaskDetachedFinish(app);
     app_render_skip_shutdown(app);
     app_title_flames_stop(app); /* an exit from the title screen leaves them running */
     /* The quest driver's Lua thread (host state; buffers in PLUGINS, NET) goes before the host. */
