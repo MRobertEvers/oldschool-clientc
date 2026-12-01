@@ -143,7 +143,7 @@ struct App_DriveProjectile
     int32_t cycle; /**< world cycle at the apply */
 };
 /* A loc change the scene has not caught up with (LOC_ADD_CHANGE; LOC_DEL is
- * loc_id -1): the change is a parallel task that first awaits the new loc's
+ * loc_id -1): the change is a continuation that first awaits the new loc's
  * models (app/app_tasks_locs.c, the reference's changeLocAvailable gate), so
  * a first-seen loc type would reach api_drive.locs a tick late -- where
  * scriptrun, which keeps the packet, lists it in the packet's tick

@@ -1,5 +1,5 @@
 /*
- * PARALLEL TASKS: PROJECTILES AND SPOT ANIMATIONS.
+ * CONTINUATIONS: PROJECTILES AND SPOT ANIMATIONS.
  *
  * What belongs here: a scripted or plain projectile's models and sequences
  * (SCRIPTEDPROJ_ADD / _CHANGE, PROJANIM*) -- the projectile exists at packet
@@ -8,13 +8,13 @@
  * attached graphics), keyed on its view tile or its entity and spawn
  * serial.
  *
- * Each task here has the one shape (game/rs_parallel_task.h,
- * app/app_parallel_task.h): it embeds struct RS_ParallelTask, carries its
- * own data copied from the packet, is added with App_ParallelTaskAdd to the
+ * Each task here has the one shape (game/rs_continuation.h,
+ * app/app_continuation.h): it embeds struct RS_Continuation, carries its
+ * own data copied from the packet, is added with App_ContinuationDetach to the
  * parallel queue (app->frame_runner) as an ordinary task, and its run
  * function reads top to bottom -- await, cancelled?, still wanted?, apply --
  * with its policies as `if`s in that body and no `switch` in it. Its free
- * calls App_ParallelTaskRelease. Its kinds come from
+ * calls App_ContinuationRelease. Its kinds come from
  * RS_PENDING_KINDS_EFFECTS_FIRST .. RS_PENDING_KINDS_EFFECTS_LAST
  * (game/rs_pending.h), defined in this file; what other units of the layer
  * call into this family is declared in this family's own section of
@@ -26,8 +26,8 @@
  * delay and its lifetime count from the packet, a later SCRIPTEDPROJ_CHANGE
  * finds it, and a second SCRIPTEDPROJ_ADD for its slot sees the slot taken.
  * Only the BODY -- the model, the sequence, and for a scripted projectile the
- * curve scripts -- waits, in one task per row (Task_ProjectileBody,
- * Task_MapAnimBody), keyed on the row's pool index and spawn serial. When it
+ * curve scripts -- waits, in one task per row (Task_ProjectileBodyContinuation,
+ * Task_MapAnimBodyContinuation), keyed on the row's pool index and spawn serial. When it
  * lands it re-finds the row by that key, reads the spotanim from the cache at
  * that moment, and attaches the element where the row has got to; the
  * animation is bound from the row's own clock, so it is where it would have
@@ -57,21 +57,21 @@
 enum
 {
     /* A projectile's body: key RS_PendingKey_Projectile(pool index, serial). */
-    APP_TASK_PROJECTILE_BODY = RS_PENDING_KINDS_EFFECTS_FIRST,
+    APP_CONTINUATION_PROJECTILE_BODY = RS_PENDING_KINDS_EFFECTS_FIRST,
     /* A map graphic's body: key RS_PendingKey_Id(pool index, serial). */
-    APP_TASK_MAP_ANIM_BODY,
+    APP_CONTINUATION_MAP_ANIM_BODY,
 };
 
 int
 App_EffectsProjectileBodyKind(void)
 {
-    return APP_TASK_PROJECTILE_BODY;
+    return APP_CONTINUATION_PROJECTILE_BODY;
 }
 
 int
 App_EffectsMapAnimBodyKind(void)
 {
-    return APP_TASK_MAP_ANIM_BODY;
+    return APP_CONTINUATION_MAP_ANIM_BODY;
 }
 
 /* ---- narration ------------------------------------------------------------ */
@@ -256,11 +256,11 @@ enum
     APP_EFFECTS_CURVE_SCRIPTS_MAX = 8
 };
 
-struct Task_ProjectileBody
+struct Task_ProjectileBodyContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     /* The row: its pool index and spawn serial in the view's world. */
     int idx;
@@ -282,7 +282,7 @@ struct Task_ProjectileBody
  * once): the world runs them synchronously, so nothing may be loaded late. */
 static void
 app_effects_curve_callees(
-    struct Task_ProjectileBody* self,
+    struct Task_ProjectileBodyContinuation* self,
     struct CS2VM2_Script const* script)
 {
     assert(self);
@@ -362,11 +362,11 @@ app_effects_projectile_dress(
 }
 
 static int
-Task_ProjectileBody_Run(
+Task_ProjectileBodyContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_ProjectileBody* self = (struct Task_ProjectileBody*)base;
+    struct Task_ProjectileBodyContinuation* self = (struct Task_ProjectileBodyContinuation*)base;
     struct App* app = self->app;
     (void)io;
 
@@ -375,14 +375,14 @@ Task_ProjectileBody_Run(
     /* 1. The graphic: its type, model and sequence (a model-only one: the
      *    model, then the sequence). */
     if( self->spotanim_id >= 0 )
-        PT_PARALLEL_AWAIT_ASSET(
+        PT_CONTINUATION_AWAIT_ASSET(
             app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
     else
-        PT_PARALLEL_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
-    if( RS_ParallelTask_Cancelled(&self->par) )
+        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
     /* Failed or abandoned: the projectile flies its course unseen. */
-    if( !RS_ParallelTask_AssetHere(&self->par) )
+    if( !RS_Continuation_AssetHere(&self->cont) )
     {
         app_effects_trace("projectile body: spotanim %d model %d did not load\n",
             self->spotanim_id, self->model_id);
@@ -392,8 +392,8 @@ Task_ProjectileBody_Run(
     {
         /* Bound at launch whether or not it came: a model with no frames is
          * drawn still. */
-        PT_PARALLEL_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
-        if( RS_ParallelTask_Cancelled(&self->par) )
+        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
+        if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->pt);
     }
 
@@ -405,11 +405,11 @@ Task_ProjectileBody_Run(
         /* Through the assets table, as a client script's own wait is
          * (ASSET_CONFIG_SCRIPT): one read however many shots and scripts ask,
          * and a cancel ends the wait instead of riding the read out. */
-        PT_PARALLEL_AWAIT_ASSET(
+        PT_CONTINUATION_AWAIT_ASSET(
             app->assets,
             AssetKey_Make(
                 ASSET_KIND_CONFIG, self->curve_scripts[self->curve_script_cursor], ASSET_CONFIG_SCRIPT));
-        if( RS_ParallelTask_Cancelled(&self->par) )
+        if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->pt);
         {
             struct CS2VM2_Script* script = CacheProvider_ClientScriptGet(
@@ -429,7 +429,7 @@ Task_ProjectileBody_Run(
     /* 3. Still wanted: the scene it was made in, the row (not a later one in
      *    its slot), and a flight that is not over. */
     {
-        struct World* world = App_ParallelTaskWorld(app, &self->par, "projectile body");
+        struct World* world = App_ContinuationWorld(app, &self->cont, "projectile body");
         struct WorldEntity_Projectile* p;
         struct ToriRS_Spotanimtype* spot;
         struct ToriDraw_Model* model;
@@ -449,7 +449,7 @@ Task_ProjectileBody_Run(
             PT_EXIT(&self->pt);
 
         /* 4. Apply, reading the type and the model from the cache now. */
-        App_ParallelTraceApplyDuringGather(app, "ProjectileBody", -1);
+        App_ContinuationTraceApplyDuringGather(app, "ProjectileBodyContinuation", -1);
         if( self->spotanim_id < 0 )
         {
             int model_ids[1] = { self->model_id };
@@ -482,26 +482,26 @@ Task_ProjectileBody_Run(
 }
 
 static void
-Task_ProjectileBody_Free(struct ToriRS_Task* base)
+Task_ProjectileBodyContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_ProjectileBody* self = (struct Task_ProjectileBody*)base;
+    struct Task_ProjectileBodyContinuation* self = (struct Task_ProjectileBodyContinuation*)base;
 
-    App_ParallelTaskRelease(self->app, &self->par);
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_ProjectileBody_VTable = {
-    .run = Task_ProjectileBody_Run,
-    .free = Task_ProjectileBody_Free,
+static struct ToriRS_TaskVTable Task_ProjectileBodyContinuation_VTable = {
+    .run = Task_ProjectileBodyContinuation_Run,
+    .free = Task_ProjectileBodyContinuation_Free,
 };
 
-static struct Task_ProjectileBody*
-app_effects_projectile_body_new(
+static struct Task_ProjectileBodyContinuation*
+app_projectile_body_continuation_new(
     struct App* app,
     struct World const* world,
     int idx)
 {
-    struct Task_ProjectileBody* task;
+    struct Task_ProjectileBodyContinuation* task;
     struct WorldEntity_Projectile const* p;
 
     assert(app);
@@ -510,8 +510,8 @@ app_effects_projectile_body_new(
     assert(p);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_ProjectileBody_VTable;
-    strncpy(task->task.name, "ProjectileBody", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_ProjectileBodyContinuation_VTable;
+    strncpy(task->task.name, "ProjectileBodyContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->idx = idx;
     task->serial = p->serial;
@@ -523,29 +523,29 @@ app_effects_projectile_body_new(
 }
 
 static void
-app_effects_projectile_body_add(
+app_projectile_body_continuation(
     struct App* app,
-    struct Task_ProjectileBody* task,
+    struct Task_ProjectileBodyContinuation* task,
     int view)
 {
     assert(app);
     assert(task);
-    App_ParallelTaskAdd(
+    App_ContinuationDetach(
         app,
         &task->task,
-        &task->par,
-        APP_TASK_PROJECTILE_BODY,
+        &task->cont,
+        APP_CONTINUATION_PROJECTILE_BODY,
         RS_PendingKey_Projectile(task->idx, task->serial),
         view);
 }
 
 /* ---- a map graphic's body -------------------------------------------------- */
 
-struct Task_MapAnimBody
+struct Task_MapAnimBodyContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     int idx;
     uint32_t serial;
@@ -556,15 +556,15 @@ struct Task_MapAnimBody
  * never known does not keep it listed for ever. Only the row this task was
  * made for, and only while it is still bodiless. */
 static void
-app_effects_map_anim_drop(struct Task_MapAnimBody const* self)
+app_effects_map_anim_drop(struct Task_MapAnimBodyContinuation const* self)
 {
     struct App* app = self->app;
     struct Worldview* wv;
     struct WorldEntity_Spotanim* s;
 
-    if( !WorldviewRegistry_IsLive(&app->worldviews, self->par.view) )
+    if( !WorldviewRegistry_IsLive(&app->worldviews, self->cont.view) )
         return;
-    wv = WorldviewRegistry_Get(&app->worldviews, self->par.view);
+    wv = WorldviewRegistry_Get(&app->worldviews, self->cont.view);
     if( !wv->world )
         return;
     s = World_SpotanimFind(wv->world, self->idx, self->serial);
@@ -678,27 +678,27 @@ app_effects_map_anim_dress(
 }
 
 static int
-Task_MapAnimBody_Run(
+Task_MapAnimBodyContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_MapAnimBody* self = (struct Task_MapAnimBody*)base;
+    struct Task_MapAnimBodyContinuation* self = (struct Task_MapAnimBodyContinuation*)base;
     struct App* app = self->app;
 
     (void)io;
     PT_BEGIN(&self->pt);
 
     /* 1. The graphic: its type, model and sequence. */
-    PT_PARALLEL_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
+    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
 
     /* 2. Cancelled (a logout): it will never get a body. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
     {
         app_effects_map_anim_drop(self);
         PT_EXIT(&self->pt);
     }
     /* Failed or abandoned: nothing will ever draw it. */
-    if( !RS_ParallelTask_AssetHere(&self->par) )
+    if( !RS_Continuation_AssetHere(&self->cont) )
     {
         app_effects_trace("map anim body: spotanim %d did not load\n", self->spotanim_id);
         app_effects_map_anim_drop(self);
@@ -708,7 +708,7 @@ Task_MapAnimBody_Run(
     /* 3. Still wanted: the scene it was made in (a rebuild cleared its row
      *    with it), and the row itself. */
     {
-        struct World* world = App_ParallelTaskWorld(app, &self->par, "map anim body");
+        struct World* world = App_ContinuationWorld(app, &self->cont, "map anim body");
         struct WorldEntity_Spotanim* s;
         struct ToriRS_Spotanimtype* spot;
 
@@ -743,17 +743,17 @@ Task_MapAnimBody_Run(
 }
 
 static void
-Task_MapAnimBody_Free(struct ToriRS_Task* base)
+Task_MapAnimBodyContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_MapAnimBody* self = (struct Task_MapAnimBody*)base;
+    struct Task_MapAnimBodyContinuation* self = (struct Task_MapAnimBodyContinuation*)base;
 
-    App_ParallelTaskRelease(self->app, &self->par);
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_MapAnimBody_VTable = {
-    .run = Task_MapAnimBody_Run,
-    .free = Task_MapAnimBody_Free,
+static struct ToriRS_TaskVTable Task_MapAnimBodyContinuation_VTable = {
+    .run = Task_MapAnimBodyContinuation_Run,
+    .free = Task_MapAnimBodyContinuation_Free,
 };
 
 /* ---- the packet half ----------------------------------------------------- */
@@ -786,7 +786,7 @@ App_WorldSpotanimSpawn(
 {
     struct World* world;
     struct WorldEntity_Spotanim* s;
-    struct Task_MapAnimBody* task;
+    struct Task_MapAnimBodyContinuation* task;
     int view;
     int world_x;
     int world_z;
@@ -811,18 +811,18 @@ App_WorldSpotanimSpawn(
 
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_MapAnimBody_VTable;
-    strncpy(task->task.name, "MapAnimBody", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_MapAnimBodyContinuation_VTable;
+    strncpy(task->task.name, "MapAnimBodyContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->idx = idx;
     task->serial = s->serial;
     task->spotanim_id = spotanim_id;
     PT_INIT(&task->pt);
-    App_ParallelTaskAdd(
+    App_ContinuationDetach(
         app,
         &task->task,
-        &task->par,
-        APP_TASK_MAP_ANIM_BODY,
+        &task->cont,
+        APP_CONTINUATION_MAP_ANIM_BODY,
         RS_PendingKey_Id(idx, s->serial),
         view);
     return idx;
@@ -901,7 +901,7 @@ App_WorldProjectileSpawn(
     /* Which graphic it is, for the quest driver's hazard readers
      * (WorldEntity_Projectile.spotanim_id); World itself never reads it. */
     p->spotanim_id = spotanim_id;
-    app_effects_projectile_body_add(app, app_effects_projectile_body_new(app, world, idx), view);
+    app_projectile_body_continuation(app, app_projectile_body_continuation_new(app, world, idx), view);
     return idx;
 }
 
@@ -912,7 +912,7 @@ App_WorldScriptedProjSpawn(
 {
     struct World* world;
     struct WorldEntity_Projectile* p;
-    struct Task_ProjectileBody* task;
+    struct Task_ProjectileBodyContinuation* task;
     int view;
     int src_x;
     int src_z;
@@ -964,12 +964,12 @@ App_WorldScriptedProjSpawn(
     assert(p);
     p->spotanim_id = sp->spotanim_id;
 
-    task = app_effects_projectile_body_new(app, world, idx);
+    task = app_projectile_body_continuation_new(app, world, idx);
     task->scripted = 1;
     for( int i = 0; i < 3; i++ )
         task->curve_scripts[i] = sp->curve[i];
     task->curve_script_count = 3;
-    app_effects_projectile_body_add(app, task, view);
+    app_projectile_body_continuation(app, task, view);
     return idx;
 }
 
@@ -994,7 +994,7 @@ App_WorldModelProjectileSpawn(
     int target)
 {
     struct World* world;
-    struct Task_ProjectileBody* task;
+    struct Task_ProjectileBodyContinuation* task;
     int view;
     int src_x, src_z, src_y;
     int range;
@@ -1028,10 +1028,10 @@ App_WorldModelProjectileSpawn(
         64,
         target,
         WORLD_PROJECTILE_TARGET_NONE);
-    task = app_effects_projectile_body_new(app, world, idx);
+    task = app_projectile_body_continuation_new(app, world, idx);
     task->model_id = model_id;
     task->seq_id = seq_id;
-    app_effects_projectile_body_add(app, task, view);
+    app_projectile_body_continuation(app, task, view);
     app_effects_trace("spawn_projectile: %d,%d -> %d,%d target=%d\n",
         src_tile_x, src_tile_z, tile_x, tile_z, target);
     return idx;

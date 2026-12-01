@@ -8,7 +8,7 @@
  * later tasks and cancelled ones, and holds across the order counter's wrap;
  * many headers in one bucket unlist cleanly in any order. And the shapes the
  * lo-tables step's kinds lean on: a kind at its family range's LAST id (the
- * player body fetch, ENTITY_ASSETS_KIND_PLAYER_BODY) next to the family's
+ * player body fetch, ENTITY_ASSETS_CONTINUATION_PLAYER_BODY) next to the family's
  * first; two tasks under one hash key (two bodies whose hashes meet) both
  * listed and the newer found; a cancel of everything (a logout) followed by a
  * fresh listing for the same key (the scene bridge's sprite fill, wanted
@@ -46,9 +46,9 @@ static void
 test_find_newest_not_cancelled(void)
 {
     struct RS_Pending* index = RS_Pending_New();
-    struct RS_ParallelTask t1 = { 0 };
-    struct RS_ParallelTask t2 = { 0 };
-    struct RS_ParallelTask t3 = { 0 };
+    struct RS_Continuation t1 = { 0 };
+    struct RS_Continuation t2 = { 0 };
+    struct RS_Continuation t3 = { 0 };
     struct RS_PendingKey tile = RS_PendingKey_View(0, 10, 20, 0, 2, 7);
 
     TEST_ASSERT(RS_Pending_Find(index, KIND_A, tile) == NULL, "nothing pending yet");
@@ -86,9 +86,9 @@ static void
 test_scopes(void)
 {
     struct RS_Pending* index = RS_Pending_New();
-    struct RS_ParallelTask scene_old = { 0 }, scene_new = { 0 }, other_view = { 0 };
-    struct RS_ParallelTask npc = { 0 }, npc_later_spawn = { 0 }, player = { 0 };
-    struct RS_ParallelTask widget = { 0 }, other_group = { 0 }, song = { 0 };
+    struct RS_Continuation scene_old = { 0 }, scene_new = { 0 }, other_view = { 0 };
+    struct RS_Continuation npc = { 0 }, npc_later_spawn = { 0 }, player = { 0 };
+    struct RS_Continuation widget = { 0 }, other_group = { 0 }, song = { 0 };
 
     RS_Pending_List(index, &scene_old, KIND_A, RS_PendingKey_View(0, 1, 1, 0, 0, 1), 0, 5, 0);
     RS_Pending_List(index, &scene_new, KIND_A, RS_PendingKey_View(0, 1, 1, 0, 0, 1), 0, 6, 0);
@@ -125,7 +125,7 @@ test_scopes(void)
         "nothing pending, all listed until they exit");
 
     {
-        struct RS_ParallelTask* all[] = { &scene_old, &scene_new, &other_view, &npc, &npc_later_spawn,
+        struct RS_Continuation* all[] = { &scene_old, &scene_new, &other_view, &npc, &npc_later_spawn,
                                           &player, &widget, &other_group, &song };
         for( size_t i = 0; i < sizeof(all) / sizeof(all[0]); i++ )
             RS_Pending_Unlist(index, all[i]);
@@ -137,7 +137,7 @@ static void
 test_earlier_pending(void)
 {
     struct RS_Pending* index = RS_Pending_New();
-    struct RS_ParallelTask add = { 0 }, del = { 0 }, other_tile = { 0 }, other_kind = { 0 };
+    struct RS_Continuation add = { 0 }, del = { 0 }, other_tile = { 0 }, other_kind = { 0 };
     struct RS_PendingKey tile = RS_PendingKey_View(0, 4, 4, 1, 2, 1);
 
     RS_Pending_List(index, &add, KIND_A, tile, 0, 1, 0);
@@ -164,9 +164,9 @@ static void
 test_order_wraps(void)
 {
     struct RS_Pending* index = RS_Pending_New();
-    struct RS_ParallelTask before = { 0 }, after = { 0 };
+    struct RS_Continuation before = { 0 }, after = { 0 };
     struct RS_PendingKey key = RS_PendingKey_Id(1, 0);
-    struct RS_ParallelTask filler = { 0 };
+    struct RS_Continuation filler = { 0 };
 
     /* Walk the counter to just below the wrap, one listing at a time would
      * take four billion: list one to read the order, then fake it. */
@@ -192,7 +192,7 @@ test_many(void)
     {
         N = 2000
     };
-    static struct RS_ParallelTask tasks[N];
+    static struct RS_Continuation tasks[N];
     struct RS_Pending* index = RS_Pending_New();
     int ok = 1;
 
@@ -227,11 +227,11 @@ test_lo_tables_kinds(void)
     int const first_kind = RS_PENDING_KINDS_ENTITIES_FIRST;
     int const fill_kind = RS_PENDING_KINDS_IF_ASSETS_FIRST + 2;
     struct RS_PendingKey const hash = RS_PendingKey_Id((int)0x9e3779b9u, 0);
-    struct RS_ParallelTask body_a = { 0 };
-    struct RS_ParallelTask body_b = { 0 };
-    struct RS_ParallelTask npc = { 0 };
-    struct RS_ParallelTask fill_old = { 0 };
-    struct RS_ParallelTask fill_new = { 0 };
+    struct RS_Continuation body_a = { 0 };
+    struct RS_Continuation body_b = { 0 };
+    struct RS_Continuation npc = { 0 };
+    struct RS_Continuation fill_old = { 0 };
+    struct RS_Continuation fill_new = { 0 };
 
     RS_Pending_List(index, &npc, first_kind, hash, -1, 0, 1);
     RS_Pending_List(index, &body_a, body_kind, hash, -1, 0, 1);

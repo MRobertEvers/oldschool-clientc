@@ -84,7 +84,7 @@ App_DesignPredictIfButton(
             lp->idle_animations.walkanim_l, lp->idle_animations.walkanim_r,
             lp->idle_animations.runanim,
         };
-        (void)EntityAssets_WantPlayerBody(
+        (void)EntityAssets_PlayerBodyContinuation(
             app, lp->appearance.slots, lp->gender, seqs, APP_DESIGN_SEQ_COUNT);
     }
 

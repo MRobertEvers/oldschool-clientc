@@ -2,7 +2,7 @@
  * Interface models: the chathead and model stores and their bind, and the
  * player-model compositions and the tasks that load them. The tasks that load
  * a chathead, an IF_SETMODEL or an IF_SETOBJECT are the interface-assets
- * family's (Task_IfModel, app/app_tasks_if_assets.c).
+ * family's (Task_IfModelContinuation, app/app_tasks_if_assets.c).
  *
  * One translation unit of the App layer. Everything here may read and write
  * `struct App`; what crosses to another unit of the layer is declared in
@@ -14,8 +14,8 @@
 #include "mem/torirs_mem.h"
 
 /* Interface chathead: the store remembers what the server told a MODEL
- * widget to show (reference IfType model1Type/model1Id), a parallel task loads
- * and composites it (Task_IfModel), and app_if_head_poll binds the composite
+ * widget to show (reference IfType model1Type/model1Id), a continuation loads
+ * and composites it (Task_IfModelContinuation), and app_if_head_poll binds the composite
  * onto the widget whenever the tree moves. What a head shows is
  * enum UIIfHeadKind (ui/uitree_if_models.h). */
 
@@ -229,7 +229,7 @@ app_if_head_store(
     }
     App_IfModelCancel(app, com_id);
     (void)UIIfModels_SetHead(&app->if_models, com_id, kind, npc_id, zoom, app_if_close_serial_now(app));
-    App_IfModelWant(app, com_id);
+    App_IfModelContinuation(app, com_id);
     return 1;
 }
 
@@ -312,8 +312,8 @@ app_if_player_model_find_kit(
  * What a later packet reads is the COMPOSITION: the next op on the widget
  * starts from whatever this one committed. So the op is applied to the
  * widget's record here, by the packet, in wire order. Loading the wear
- * models and building only changes what is drawn; that is a parallel task
- * (App_IfPlayerModelBuildAdd, app/app_tasks_mounts.c) numbered with the
+ * models and building only changes what is drawn; that is a continuation
+ * (App_IfPlayerModelBuildContinuation, app/app_tasks_mounts.c) numbered with the
  * composition, so a build of an older composition never replaces a newer
  * one, and the widget keeps its last built model until the new one is
  * built. Before, the whole op -- its config, every wear model -- held the
@@ -391,7 +391,7 @@ app_if_player_model_compose(
     }
 
     model->composition = ++app->if_models.composition_serial;
-    App_IfPlayerModelBuildAdd(app, model);
+    App_IfPlayerModelBuildContinuation(app, model);
 }
 
 static int
@@ -410,7 +410,7 @@ Task_AppIfPlayerModel_Run(
      * this waits on the packet queue, in wire order. The idk CONFIGS only:
      * the default appearance's kit models (what CreateTask_PlayerAppearanceLoad
      * also fetched) are not what BODYTYPE draws, and what it draws is the
-     * build's (Task_IfPlayerModelBuild, a parallel task). Kit ids are
+     * build's (Task_IfPlayerModelBuildContinuation, a continuation). Kit ids are
      * contiguous from 0, so the first that does not load ends the table. */
     if( self->op == APP_IFPLAYER_BODYTYPE )
     {
@@ -492,11 +492,11 @@ app_if_player_model_op(
     TaskRunner_AddRenderBlockingSerialTask(&app->packet_runner, &task->task);
 }
 
-/* The CS2 host's lazy-model hooks (RS_CS2Host.widget_model_lazy and
- * widget_npc_head_lazy): the same store-then-land path the IF1 setters use,
- * reached through the host's world_user. */
+/* The CS2 host's model continuation hooks (RS_CS2Host.widget_model_continuation
+ * and widget_npc_head_continuation): the same store-then-land path the IF1
+ * setters use, reached through the host's world_user. */
 void
-app_cs2_widget_model_lazy(
+app_cs2_widget_model_continuation(
     void* user,
     int component_id,
     int model_id)
@@ -506,7 +506,7 @@ app_cs2_widget_model_lazy(
 }
 
 void
-app_cs2_widget_npc_head_lazy(
+app_cs2_widget_npc_head_continuation(
     void* user,
     int component_id,
     int npc_id)
@@ -564,7 +564,7 @@ App_PluginModelScene(
                 &app->bridge, lp->appearance.slots, lp->appearance.colors, lp->gender);
     }
     if( scene_id < 0 && request )
-        app_if_head_enqueue(app, (enum UIIfHeadKind)kind, -1, id);
+        app_if_model_loose_continuation(app, (enum UIIfHeadKind)kind, -1, id);
     return scene_id;
 }
 
@@ -616,7 +616,7 @@ App_SetInterfaceNpcHeadCustom(
     app->if_models.heads[i].custom_npc_slot = npc->server_slot;
     app->if_models.heads[i].custom_npc_spawn_serial = npc->spawn_serial;
     app_if_head_follow(&app->if_models.heads[i], npc);
-    App_IfModelWant(app, component_id);
+    App_IfModelContinuation(app, component_id);
 }
 
 void
@@ -863,7 +863,7 @@ app_if_head_wants(struct App* app)
         if( !head->landed ||
             (head->kind == UI_IFHEAD_NPC &&
              App_NpctypeResolveMultiId(app, head->npc_id) != head->landed_npc_id) )
-            App_IfModelWant(app, head->com_id);
+            App_IfModelContinuation(app, head->com_id);
     }
 }
 
@@ -872,7 +872,7 @@ app_if_head_wants(struct App* app)
  * is mounted, then only re-applies when the tree generation changes
  * (remount/rebuild) -- mirroring the reference resolving getModel every draw.
  * Nothing here loads or composites anything new: a head is attempted once, by
- * its task (Task_IfModel, app/app_tasks_if_assets.c). A head that needs a
+ * its task (Task_IfModelContinuation, app/app_tasks_if_assets.c). A head that needs a
  * want when the tree has moved -- left with no task (a logout cancelled it, a
  * checkpoint restored it), or an npc head whose varps now choose another npc
  * -- has it raised by app_if_head_wants, before the frame's last pump; this

@@ -588,7 +588,7 @@ struct World
     /** The last spawn serial World_PlayerSpawn / World_NpcSpawn handed out:
      *  every entity gets the next one, so (server slot, spawn serial) names
      *  ONE entity for its whole life, where the pool index and the slot are
-     *  both reused (the key a parallel task holds, game/rs_pending.h). */
+     *  both reused (the key a continuation holds, game/rs_pending.h). */
     uint32_t entity_spawn_serial;
     /** The last serial a body or chathead customisation took
      *  (WorldNpcOverride.serial; the reference's class86.field1242 / 1240). */

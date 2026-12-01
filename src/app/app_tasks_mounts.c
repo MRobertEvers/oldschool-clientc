@@ -1,5 +1,5 @@
 /*
- * PARALLEL TASKS: THE VISUAL PARTS OF INTERFACE MOUNTS, PLAYER MODELS.
+ * CONTINUATIONS: THE VISUAL PARTS OF INTERFACE MOUNTS, PLAYER MODELS.
  *
  * What belongs here: the visual half of an interface mount (IF_OPENTOP /
  * OPENSUB / MOVESUB / RESYNC and old-format slot mounts): the pack's models,
@@ -10,13 +10,13 @@
  * so a stale build never overwrites a newer one, the last built model kept
  * until the new one is applied.
  *
- * Each task here has the one shape (game/rs_parallel_task.h,
- * app/app_parallel_task.h): it embeds struct RS_ParallelTask, carries its
- * own data copied from the packet, is added with App_ParallelTaskAdd to the
+ * Each task here has the one shape (game/rs_continuation.h,
+ * app/app_continuation.h): it embeds struct RS_Continuation, carries its
+ * own data copied from the packet, is added with App_ContinuationDetach to the
  * parallel queue (app->frame_runner) as an ordinary task, and its run
  * function reads top to bottom -- await, cancelled?, still wanted?, apply --
  * with its policies as `if`s in that body and no `switch` in it. Its free
- * calls App_ParallelTaskRelease. Its kinds come from
+ * calls App_ContinuationRelease. Its kinds come from
  * RS_PENDING_KINDS_MOUNTS_FIRST .. RS_PENDING_KINDS_MOUNTS_LAST
  * (game/rs_pending.h), defined in this file; what other units of the layer
  * call into this family is declared in this family's own section of
@@ -41,11 +41,11 @@ enum
     APP_IF_PLAYER_MODEL_MAX_MODELS = 64,
 };
 
-struct Task_IfPlayerModelBuild
+struct Task_IfPlayerModelBuildContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     /* The widget, its record's close serial and the composition this build
      * is of, and the composition itself, copied when the packet committed
@@ -61,11 +61,11 @@ struct Task_IfPlayerModelBuild
 };
 
 static int
-Task_IfPlayerModelBuild_Run(
+Task_IfPlayerModelBuildContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_IfPlayerModelBuild* self = (struct Task_IfPlayerModelBuild*)base;
+    struct Task_IfPlayerModelBuildContinuation* self = (struct Task_IfPlayerModelBuildContinuation*)base;
     struct App* app = self->app;
     (void)io;
 
@@ -80,26 +80,26 @@ Task_IfPlayerModelBuild_Run(
             (void)Assets_Await(
                 app->assets,
                 AssetKey_Make(ASSET_KIND_CONFIG, Appearance_SlotKit(self->slots[i]), ASSET_CONFIG_IDK),
-                &self->par.join);
+                &self->cont.join);
         else if( kind == APPEARANCE_SLOT_OBJ )
             (void)Assets_Await(
                 app->assets,
                 AssetKey_Make(ASSET_KIND_CONFIG, Appearance_SlotObj(self->slots[i]), ASSET_CONFIG_OBJ),
-                &self->par.join);
+                &self->cont.join);
     }
-    PT_PARALLEL_AWAIT_ASSETS(app->assets);
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
     self->model_count = PlayerModel_CollectAppearanceModelIds(
         app->provider, self->slots, self->gender, self->model_ids, APP_IF_PLAYER_MODEL_MAX_MODELS);
     for( int i = 0; i < self->model_count; i++ )
         if( self->model_ids[i] >= 0 )
             (void)Assets_Await(
-                app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_ids[i], 0), &self->par.join);
-    PT_PARALLEL_AWAIT_ASSETS(app->assets);
+                app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_ids[i], 0), &self->cont.join);
+    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
 
     /* 2. A newer composition of the widget replaced this one. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
 
     /* 3. Still wanted: the record is still the widget's, of the same opening
@@ -133,24 +133,24 @@ Task_IfPlayerModelBuild_Run(
 }
 
 static void
-Task_IfPlayerModelBuild_Free(struct ToriRS_Task* base)
+Task_IfPlayerModelBuildContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_IfPlayerModelBuild* self = (struct Task_IfPlayerModelBuild*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_IfPlayerModelBuildContinuation* self = (struct Task_IfPlayerModelBuildContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_IfPlayerModelBuild_VTable = {
-    .run = Task_IfPlayerModelBuild_Run,
-    .free = Task_IfPlayerModelBuild_Free,
+static struct ToriRS_TaskVTable Task_IfPlayerModelBuildContinuation_VTable = {
+    .run = Task_IfPlayerModelBuildContinuation_Run,
+    .free = Task_IfPlayerModelBuildContinuation_Free,
 };
 
 void
-App_IfPlayerModelBuildAdd(
+App_IfPlayerModelBuildContinuation(
     struct App* app,
     struct UIIfPlayerModel const* model)
 {
-    struct Task_IfPlayerModelBuild* task;
+    struct Task_IfPlayerModelBuildContinuation* task;
     struct RS_PendingKey key;
 
     assert(app);
@@ -158,11 +158,11 @@ App_IfPlayerModelBuildAdd(
     assert(model->com_id >= 0);
     key = RS_PendingKey_Component(model->com_id, model->close_serial);
     /* Newest wins: an older composition still loading is never built. */
-    (void)RS_Pending_CancelKey(app->pending, APP_TASK_IF_PLAYER_MODEL_BUILD, key);
+    (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD, key);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_IfPlayerModelBuild_VTable;
-    strncpy(task->task.name, "IfPlayerModelBuild", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_IfPlayerModelBuildContinuation_VTable;
+    strncpy(task->task.name, "IfPlayerModelBuildContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->component_id = model->com_id;
     task->close_serial = model->close_serial;
@@ -171,21 +171,21 @@ App_IfPlayerModelBuildAdd(
     memcpy(task->colors, model->colors, sizeof(task->colors));
     task->gender = model->gender;
     PT_INIT(&task->pt);
-    App_ParallelTaskAdd(app, &task->task, &task->par, APP_TASK_IF_PLAYER_MODEL_BUILD, key, -1);
+    App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD, key, -1);
 }
 
 /* ---- a mounted interface's models ---------------------------------------- *
  *
  * One task per model a mounted widget still waits for: its model, its active
  * model, or the default avatar on a player-preview widget. Made by whatever
- * mounted it -- a sub mount (App_MountVisualsAdd, the group's nodes), an
- * old-format slot mount (App_SlotVisualsAdd, the nodes under the slot) or the
- * root build (App_RootVisualsAdd, every model node of the new tree) -- each
+ * mounted it -- a sub mount (App_MountVisualsContinuation, the group's nodes), an
+ * old-format slot mount (App_SlotVisualsContinuation, the nodes under the slot) or the
+ * root build (App_RootVisualsContinuation, every model node of the new tree) -- each
  * with the node's ref (index and incarnation) copied when it was made.
  *
  * One model per task, so a step binds one widget: binding a whole mount's
  * models in one step cost 5.85 ms on a loaded machine. The seed inventory
- * icons are the inventory-icon tasks' (App_InvIconsWant), one slot a task.
+ * icons are the inventory-icon tasks' (App_InvIconsContinuation), one slot a task.
  *
  * Keyed RS_PendingKey_Component(the node's component id, its group's close
  * serial), one kind per want, so a close of the group cancels the lot
@@ -195,11 +195,11 @@ App_IfPlayerModelBuildAdd(
  * cancels everything. A node with no component id (none a mount bakes from a
  * pack) gets none. */
 
-struct Task_MountModel
+struct Task_MountModelContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     /* The widget, and its group's close serial when it was mounted. */
     struct UITreeNodeRef ref;
@@ -211,18 +211,18 @@ struct Task_MountModel
 };
 
 static int
-Task_MountModel_Run(
+Task_MountModelContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_MountModel* self = (struct Task_MountModel*)base;
+    struct Task_MountModelContinuation* self = (struct Task_MountModelContinuation*)base;
     struct App* app = self->app;
     int32_t idx;
 
     PT_BEGIN(&self->pt);
 
     /* Replaced before it first ran: it asks for nothing. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
 
     /* 1. The model; or the default appearance's kit models, which no asset
@@ -230,13 +230,13 @@ Task_MountModel_Run(
     if( self->want == INTERFACE_OPEN_WANT_AVATAR )
         PT_TASK_AWAITSELF_IF(CreateTask_PlayerAppearanceLoad(app->provider));
     else
-        PT_PARALLEL_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
 
     /* 2. A close of its group, a remount of its slot, a new root or a logout
      *    cancelled it. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
-    if( self->want != INTERFACE_OPEN_WANT_AVATAR && !RS_ParallelTask_AssetHere(&self->par) )
+    if( self->want != INTERFACE_OPEN_WANT_AVATAR && !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->pt); /* it did not come: the widget stays empty, as it would have */
 
     /* 3. Still the widget it was made for, in the same opening of its
@@ -265,27 +265,27 @@ Task_MountModel_Run(
 }
 
 static void
-Task_MountModel_Free(struct ToriRS_Task* base)
+Task_MountModelContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_MountModel* self = (struct Task_MountModel*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_MountModelContinuation* self = (struct Task_MountModelContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_MountModel_VTable = {
-    .run = Task_MountModel_Run,
-    .free = Task_MountModel_Free,
+static struct ToriRS_TaskVTable Task_MountModelContinuation_VTable = {
+    .run = Task_MountModelContinuation_Run,
+    .free = Task_MountModelContinuation_Free,
 };
 
 static int
 mount_model_kind(enum InterfaceOpenModelWantKind want)
 {
     if( want == INTERFACE_OPEN_WANT_MODEL )
-        return APP_TASK_MOUNT_MODEL;
+        return APP_CONTINUATION_MOUNT_MODEL;
     if( want == INTERFACE_OPEN_WANT_ACTIVE_MODEL )
-        return APP_TASK_MOUNT_ACTIVE_MODEL;
+        return APP_CONTINUATION_MOUNT_ACTIVE_MODEL;
     assert(want == INTERFACE_OPEN_WANT_AVATAR);
-    return APP_TASK_MOUNT_AVATAR;
+    return APP_CONTINUATION_MOUNT_AVATAR;
 }
 
 /* The key of node `idx`'s tasks: its component id and its group's close
@@ -301,19 +301,19 @@ mount_model_key(
     return RS_PendingKey_Component(cid, UITree_GroupCloseSerial(tree, (cid >> 16) & 0xffff));
 }
 
-static struct Task_MountModel*
+static struct Task_MountModelContinuation*
 mount_model_pending(
     struct App const* app,
     int kind,
     struct RS_PendingKey key)
 {
-    struct RS_ParallelTask* par = RS_Pending_Find(app->pending, kind, key);
-    return par ? (struct Task_MountModel*)((char*)par - offsetof(struct Task_MountModel, par)) : NULL;
+    struct RS_Continuation* cont = RS_Pending_Find(app->pending, kind, key);
+    return cont ? (struct Task_MountModelContinuation*)((char*)cont - offsetof(struct Task_MountModelContinuation, cont)) : NULL;
 }
 
 /* A task for each model node `idx` waits for; returns how many it added. */
 static int
-mount_model_want_node(
+mount_model_continuation(
     struct App* app,
     int32_t idx)
 {
@@ -328,8 +328,8 @@ mount_model_want_node(
     {
         int const kind = mount_model_kind(wants[w].kind);
         struct RS_PendingKey const key = mount_model_key(app->tree, idx);
-        struct Task_MountModel* pending = mount_model_pending(app, kind, key);
-        struct Task_MountModel* task;
+        struct Task_MountModelContinuation* pending = mount_model_pending(app, kind, key);
+        struct Task_MountModelContinuation* task;
 
         if( pending && pending->model_id == wants[w].model_id &&
             pending->ref.incarnation == UITree_RefAt(app->tree, idx).incarnation )
@@ -340,8 +340,8 @@ mount_model_want_node(
             (void)RS_Pending_CancelKey(app->pending, kind, key);
         task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
         assert(task);
-        task->task.vtable = &Task_MountModel_VTable;
-        strncpy(task->task.name, "MountModel", sizeof(task->task.name) - 1);
+        task->task.vtable = &Task_MountModelContinuation_VTable;
+        strncpy(task->task.name, "MountModelContinuation", sizeof(task->task.name) - 1);
         task->app = app;
         task->ref = UITree_RefAt(app->tree, idx);
         task->group = (app->tree->components[idx].component_id >> 16) & 0xffff;
@@ -349,7 +349,7 @@ mount_model_want_node(
         task->want = wants[w].kind;
         task->model_id = wants[w].model_id;
         PT_INIT(&task->pt);
-        App_ParallelTaskAdd(app, &task->task, &task->par, kind, key, -1);
+        App_ContinuationDetach(app, &task->task, &task->cont, kind, key, -1);
         added++;
         if( TaskRunner_ContractTrace() )
             fprintf(
@@ -374,11 +374,11 @@ mount_want_seed_icons(struct App* app)
 
     for( size_t i = 0; i < sizeof(containers) / sizeof(containers[0]); i++ )
         if( InvManager_FindContainer(&app->invs, containers[i]) )
-            App_InvIconsWant(app, containers[i]);
+            App_InvIconsContinuation(app, containers[i]);
 }
 
 int
-App_MountVisualsAdd(
+App_MountVisualsContinuation(
     struct App* app,
     int group)
 {
@@ -391,12 +391,12 @@ App_MountVisualsAdd(
     mount_want_seed_icons(app);
     gset = UITree_GroupNodes(app->tree, group);
     for( int gi = 0; gset && gi < gset->count; gi++ )
-        added += mount_model_want_node(app, gset->slots[gi]);
+        added += mount_model_continuation(app, gset->slots[gi]);
     return added;
 }
 
 int
-App_SlotVisualsAdd(
+App_SlotVisualsContinuation(
     struct App* app,
     int32_t owner_index)
 {
@@ -410,7 +410,7 @@ App_SlotVisualsAdd(
     count = InterfaceOpen_SubtreeModelNodes(app->tree, owner_index, nodes, APP_MOUNT_SUBTREE_MODELS_MAX);
     assert(count <= APP_MOUNT_SUBTREE_MODELS_MAX);
     for( int i = 0; i < count; i++ )
-        added += mount_model_want_node(app, nodes[i]);
+        added += mount_model_continuation(app, nodes[i]);
     return added;
 }
 
@@ -433,14 +433,14 @@ App_SlotVisualsCancel(
         if( app->tree->components[nodes[i]].component_id < 0 )
             continue;
         key = mount_model_key(app->tree, nodes[i]);
-        (void)RS_Pending_CancelKey(app->pending, APP_TASK_MOUNT_MODEL, key);
-        (void)RS_Pending_CancelKey(app->pending, APP_TASK_MOUNT_ACTIVE_MODEL, key);
-        (void)RS_Pending_CancelKey(app->pending, APP_TASK_MOUNT_AVATAR, key);
+        (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_MOUNT_MODEL, key);
+        (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_MOUNT_ACTIVE_MODEL, key);
+        (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_MOUNT_AVATAR, key);
     }
 }
 
 int
-App_RootVisualsAdd(struct App* app)
+App_RootVisualsContinuation(struct App* app)
 {
     struct UITreeNodeSet const* models;
     int added = 0;
@@ -451,7 +451,7 @@ App_RootVisualsAdd(struct App* app)
     /* The tree's model nodes, not the tree: a candidate list. */
     models = &app->tree->models;
     for( int i = 0; i < models->count; i++ )
-        added += mount_model_want_node(app, models->slots[i]);
+        added += mount_model_continuation(app, models->slots[i]);
     if( TaskRunner_ContractTrace() )
         fprintf(
             stderr,
@@ -467,9 +467,9 @@ App_MountsTreeCleared(struct App* app)
 {
     assert(app);
     assert(app->pending);
-    (void)RS_Pending_Cancel(app->pending, RS_PendingScope_Kind(APP_TASK_MOUNT_MODEL));
-    (void)RS_Pending_Cancel(app->pending, RS_PendingScope_Kind(APP_TASK_MOUNT_ACTIVE_MODEL));
-    (void)RS_Pending_Cancel(app->pending, RS_PendingScope_Kind(APP_TASK_MOUNT_AVATAR));
+    (void)RS_Pending_Cancel(app->pending, RS_PendingScope_Kind(APP_CONTINUATION_MOUNT_MODEL));
+    (void)RS_Pending_Cancel(app->pending, RS_PendingScope_Kind(APP_CONTINUATION_MOUNT_ACTIVE_MODEL));
+    (void)RS_Pending_Cancel(app->pending, RS_PendingScope_Kind(APP_CONTINUATION_MOUNT_AVATAR));
 }
 
 void

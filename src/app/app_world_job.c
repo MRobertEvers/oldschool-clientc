@@ -1080,7 +1080,7 @@ app_world_job_commit(struct App* app)
             g_job_tally.floor_slices,
             g_job_tally.slack_slices,
             job->job.promoted);
-    App_ParallelTraceGatherCommitted(app);
+    App_ContinuationTraceGatherCommitted(app);
     g_job_tally.frames = 0;
     g_job_tally.committed = 0;
     g_job_tally.floor_slices = 0;

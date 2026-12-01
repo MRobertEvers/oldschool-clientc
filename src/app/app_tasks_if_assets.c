@@ -1,5 +1,5 @@
 /*
- * PARALLEL TASKS: INTERFACE MODELS, CHATHEADS, INVENTORY ICONS.
+ * CONTINUATIONS: INTERFACE MODELS, CHATHEADS, INVENTORY ICONS.
  *
  * What belongs here: what IF_SETMODEL, IF_SETOBJECT, IF_SETNPCHEAD(_ACTIVE),
  * IF_SETPLAYERHEAD and IF_SETANIM put on a widget once its models are in, and
@@ -7,13 +7,13 @@
  * close serial, checked before applying against what the widget asks for
  * now.
  *
- * Each task here has the one shape (game/rs_parallel_task.h,
- * app/app_parallel_task.h): it embeds struct RS_ParallelTask, carries its
- * own data copied from the packet, is added with App_ParallelTaskAdd to the
+ * Each task here has the one shape (game/rs_continuation.h,
+ * app/app_continuation.h): it embeds struct RS_Continuation, carries its
+ * own data copied from the packet, is added with App_ContinuationDetach to the
  * parallel queue (app->frame_runner) as an ordinary task, and its run
  * function reads top to bottom -- await, cancelled?, still wanted?, apply --
  * with its policies as `if`s in that body and no `switch` in it. Its free
- * calls App_ParallelTaskRelease. Its kinds come from
+ * calls App_ContinuationRelease. Its kinds come from
  * RS_PENDING_KINDS_IF_ASSETS_FIRST .. RS_PENDING_KINDS_IF_ASSETS_LAST
  * (game/rs_pending.h), defined in this file; what other units of the layer
  * call into this family is declared in this family's own section of
@@ -21,18 +21,21 @@
  *
  * The two tasks:
  *
- *   Task_IfModel   one per interface MODEL widget's head (the store in
+ *   Task_IfModelContinuation
+ *                  one per interface MODEL widget's head (the store in
  *                  ui/uitree_if_models.h is the record of what the server
  *                  asked for; app_if_head_poll in app/app_if_models.c binds
  *                  what landed whenever the tree moves). Keyed on the
  *                  component and the close serial its entry was set under; a
  *                  newer set on the component cancels it.
  *                  The same task loads a LOOSE head, one no component asked
- *                  for (app_if_head_enqueue), keyed on what it loads.
- *   Task_InvIcon   one per inventory slot whose item has no icon, raised when
+ *                  for (app_if_model_loose_continuation), keyed on what it loads.
+ *   Task_InvIconContinuation
+ *                  one per inventory slot whose item has no icon, raised when
  *                  the slot's container changes. Keyed on the container and
  *                  the slot; a slot that changes again cancels it.
- *   Task_SpriteFill one per scene id the bridge reserved for a sprite that was
+ *   Task_SpriteFillContinuation
+ *                  one per scene id the bridge reserved for a sprite that was
  *                  not resident when a node was bound to it
  *                  (UITreeSceneBridge_BindSprite). Keyed on the sprite's
  *                  cache id; it waits for the sprite through the assets
@@ -59,31 +62,31 @@ enum
 {
     /* A head on an interface MODEL widget: RS_PendingKey_Component(the
      * component, the close serial its store entry was set under). */
-    APP_TASK_IF_MODEL = RS_PENDING_KINDS_IF_ASSETS_FIRST,
+    APP_CONTINUATION_IF_MODEL = RS_PENDING_KINDS_IF_ASSETS_FIRST,
     /* An inventory slot's icon: RS_PendingKey_Id(app_inv_icon_slot_id, 0). */
-    APP_TASK_INV_ICON,
-    /* A head no component asked for (app_if_head_enqueue: a plugin's own
+    APP_CONTINUATION_INV_ICON,
+    /* A head no component asked for (app_if_model_loose_continuation: a plugin's own
      * MODEL control): RS_PendingKey_Id(the npc, obj or model id -- -1 for the
      * player's head --, the head kind). */
-    APP_TASK_IF_MODEL_LOOSE,
+    APP_CONTINUATION_IF_MODEL_LOOSE,
     /* A sprite reservation's fill: RS_PendingKey_Id(the sprite's cache id,
      * 0). */
-    APP_TASK_SPRITE_FILL,
+    APP_CONTINUATION_SPRITE_FILL,
 };
-_Static_assert((int)APP_TASK_SPRITE_FILL <= (int)RS_PENDING_KINDS_IF_ASSETS_LAST, "if_assets kinds fit the range");
+_Static_assert((int)APP_CONTINUATION_SPRITE_FILL <= (int)RS_PENDING_KINDS_IF_ASSETS_LAST, "if_assets kinds fit the range");
 
-/* ---- Task_IfModel ------------------------------------------------------- */
+/* ---- Task_IfModelContinuation -------------------------------------------- */
 
 #define APP_IFMODEL_MODELS_MAX 32
 #define APP_IFMODEL_TEXTURES_MAX 128
 /* The scene's texture map (UITreeSceneBridge_PublishTextures). */
 #define APP_IFMODEL_TEXTURE_ID_MAX 2048
 
-struct Task_IfModel
+struct Task_IfModelContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
 
     /* What the packet asked for, copied from the store entry it set. */
@@ -133,31 +136,31 @@ struct Task_IfModel
 
 /* Private to this unit, declared up front so definition order is free. */
 static int
-Task_IfModel_Run(
+Task_IfModelContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
-Task_IfModel_Free(struct ToriRS_Task* base);
+Task_IfModelContinuation_Free(struct ToriRS_Task* base);
 static void
-if_model_npc_head_models(struct Task_IfModel* self);
+if_model_npc_head_models(struct Task_IfModelContinuation* self);
 static void
-if_model_collect_textures(struct Task_IfModel* self);
+if_model_collect_textures(struct Task_IfModelContinuation* self);
 static int
-if_model_compose(struct Task_IfModel* self);
+if_model_compose(struct Task_IfModelContinuation* self);
 static void
 if_model_copy_appearance(
-    struct Task_IfModel* task,
+    struct Task_IfModelContinuation* task,
     struct App* app);
 static int
-Task_InvIcon_Run(
+Task_InvIconContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
-Task_InvIcon_Free(struct ToriRS_Task* base);
+Task_InvIconContinuation_Free(struct ToriRS_Task* base);
 
-static struct ToriRS_TaskVTable Task_IfModel_VTable = {
-    .run = Task_IfModel_Run,
-    .free = Task_IfModel_Free,
+static struct ToriRS_TaskVTable Task_IfModelContinuation_VTable = {
+    .run = Task_IfModelContinuation_Run,
+    .free = Task_IfModelContinuation_Free,
 };
 
 static struct RS_PendingKey
@@ -168,7 +171,7 @@ if_model_key(struct UIIfHead const* head)
 
 /* The npc's chathead models (reference NpcType.getHead skips a -1 slot). */
 static void
-if_model_npc_head_models(struct Task_IfModel* self)
+if_model_npc_head_models(struct Task_IfModelContinuation* self)
 {
     struct ToriRS_Npctype* npc;
 
@@ -190,7 +193,7 @@ if_model_npc_head_models(struct Task_IfModel* self)
  * faces to ask for.
  */
 static void
-if_model_collect_textures(struct Task_IfModel* self)
+if_model_collect_textures(struct Task_IfModelContinuation* self)
 {
     struct App* app = self->app;
 
@@ -224,7 +227,7 @@ if_model_collect_textures(struct Task_IfModel* self)
 
 /* Composite the head from what is resident now. -1: nothing to show. */
 static int
-if_model_compose(struct Task_IfModel* self)
+if_model_compose(struct Task_IfModelContinuation* self)
 {
     struct App* app = self->app;
 
@@ -271,11 +274,11 @@ if_model_compose(struct Task_IfModel* self)
 }
 
 static int
-Task_IfModel_Run(
+Task_IfModelContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_IfModel* self = (struct Task_IfModel*)base;
+    struct Task_IfModelContinuation* self = (struct Task_IfModelContinuation*)base;
     struct App* app = self->app;
     int index;
     int scene_id;
@@ -284,7 +287,7 @@ Task_IfModel_Run(
 
     /* Replaced before it first ran (two sets in one packet burst): it asks
      * for nothing. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
 
     /* 1. Wait for what the head needs: its configs, its models, then their
@@ -303,9 +306,9 @@ Task_IfModel_Run(
     {
         /* The obj, its inventory model and that model's textures: one asset
          * (OBJ_MODEL), which EnsureObjModel composites and publishes. */
-        PT_PARALLEL_AWAIT_ASSET(
+        PT_CONTINUATION_AWAIT_ASSET(
             app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, 1));
-        if( RS_ParallelTask_Cancelled(&self->par) )
+        if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->pt);
         /* U1: on an IF3 component the third field is a quantity and the
          * count variant is what draws (ObjType.getCountObj) -- another obj,
@@ -314,7 +317,7 @@ Task_IfModel_Run(
          * variant is loaded whenever the quantity names one. */
         self->shown_obj_id = app_if_obj_count_variant(app, self->source_id, self->zoom);
         if( self->shown_obj_id != self->source_id )
-            PT_PARALLEL_AWAIT_ASSET(
+            PT_CONTINUATION_AWAIT_ASSET(
                 app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->source_id, self->zoom));
     }
     else if( self->kind == UI_IFHEAD_MODEL )
@@ -329,16 +332,16 @@ Task_IfModel_Run(
         for( self->i = 0; self->has_appearance && self->i < 12; self->i++ )
         {
             if( Appearance_SlotKind(self->slots[self->i]) == APPEARANCE_SLOT_KIT )
-                PT_PARALLEL_AWAIT_ASSET(
+                PT_CONTINUATION_AWAIT_ASSET(
                     app->assets,
                     AssetKey_Make(
                         ASSET_KIND_CONFIG, Appearance_SlotKit(self->slots[self->i]), ASSET_CONFIG_IDK));
             else if( Appearance_SlotKind(self->slots[self->i]) == APPEARANCE_SLOT_OBJ )
-                PT_PARALLEL_AWAIT_ASSET(
+                PT_CONTINUATION_AWAIT_ASSET(
                     app->assets,
                     AssetKey_Make(
                         ASSET_KIND_CONFIG, Appearance_SlotObj(self->slots[self->i]), ASSET_CONFIG_OBJ));
-            if( RS_ParallelTask_Cancelled(&self->par) )
+            if( RS_Continuation_Cancelled(&self->cont) )
                 PT_EXIT(&self->pt);
         }
         self->model_count = self->has_appearance
@@ -368,9 +371,9 @@ Task_IfModel_Run(
     {
         if( self->await_ids[self->i] < 0 )
             continue;
-        PT_PARALLEL_AWAIT_ASSET(
+        PT_CONTINUATION_AWAIT_ASSET(
             app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->await_ids[self->i], 0));
-        if( RS_ParallelTask_Cancelled(&self->par) )
+        if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->pt);
     }
     /* U2: and the textures, for every kind of head. Only IF_SETMODEL asked
@@ -380,14 +383,14 @@ Task_IfModel_Run(
     if_model_collect_textures(self);
     for( self->i = 0; self->i < self->texture_count; self->i++ )
     {
-        PT_PARALLEL_AWAIT_ASSET(
+        PT_CONTINUATION_AWAIT_ASSET(
             app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, self->texture_ids[self->i], 0));
-        if( RS_ParallelTask_Cancelled(&self->par) )
+        if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->pt);
     }
 
     /* 2. Cancelled while it waited: a newer set replaced it. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
 
     /* 3. Still wanted: the component still holds the head this task was
@@ -399,7 +402,7 @@ Task_IfModel_Run(
     if( self->component_id >= 0 )
     {
         index = app_if_head_current(
-            app, self->component_id, self->kind, self->source_id, self->zoom, self->par.key.gen);
+            app, self->component_id, self->kind, self->source_id, self->zoom, self->cont.key.gen);
         if( index < 0 )
             PT_EXIT(&self->pt);
     }
@@ -427,10 +430,10 @@ Task_IfModel_Run(
 }
 
 static void
-Task_IfModel_Free(struct ToriRS_Task* base)
+Task_IfModelContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_IfModel* self = (struct Task_IfModel*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_IfModelContinuation* self = (struct Task_IfModelContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self->custom_models);
     ToriMem_Free(ToriMem_Process(), self->custom_recolours);
     ToriMem_Free(ToriMem_Process(), self->custom_retextures);
@@ -459,7 +462,7 @@ if_model_ints(
  * override. */
 static void
 if_model_copy_custom(
-    struct Task_IfModel* task,
+    struct Task_IfModelContinuation* task,
     struct App* app,
     struct UIIfHead const* head)
 {
@@ -487,11 +490,11 @@ if_model_copy_custom(
 }
 
 void
-App_IfModelWant(
+App_IfModelContinuation(
     struct App* app,
     int com_id)
 {
-    struct Task_IfModel* task;
+    struct Task_IfModelContinuation* task;
     struct UIIfHead* head;
     int index;
 
@@ -499,7 +502,7 @@ App_IfModelWant(
     index = UIIfModels_HeadIndex(&app->if_models, com_id);
     assert(index >= 0);
     head = &app->if_models.heads[index];
-    (void)RS_Pending_CancelKey(app->pending, APP_TASK_IF_MODEL, if_model_key(head));
+    (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_IF_MODEL, if_model_key(head));
     /* Pending again: what it lands is what the bind shows. */
     head->landed = 0;
     head->scene_id = -1;
@@ -507,8 +510,8 @@ App_IfModelWant(
 
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_IfModel_VTable;
-    strncpy(task->task.name, "IfModel", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_IfModelContinuation_VTable;
+    strncpy(task->task.name, "IfModelContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->kind = (enum UIIfHeadKind)head->kind;
     task->component_id = com_id;
@@ -525,14 +528,14 @@ App_IfModelWant(
      * and the bind shows it on whichever frame it lands, so nothing orders
      * this against the packets, and holding the frame for a chathead's round
      * trip is exactly the pause the store exists to avoid. */
-    App_ParallelTaskAdd(app, &task->task, &task->par, APP_TASK_IF_MODEL, if_model_key(head), -1);
+    App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_IF_MODEL, if_model_key(head), -1);
 }
 
 /* The appearance a player head is composited from: the local player's now
  * (`has` 0 when there is none). */
 static void
 if_model_copy_appearance(
-    struct Task_IfModel* task,
+    struct Task_IfModelContinuation* task,
     struct App* app)
 {
     struct WorldEntity_Player* lp = app_local_player(app);
@@ -545,37 +548,37 @@ if_model_copy_appearance(
     task->gender = lp->gender;
 }
 
-static struct Task_IfModel*
+static struct Task_IfModelContinuation*
 if_model_loose_pending(
     struct App const* app,
     struct RS_PendingKey key)
 {
-    struct RS_ParallelTask* par = RS_Pending_Find(app->pending, APP_TASK_IF_MODEL_LOOSE, key);
-    return par ? (struct Task_IfModel*)((char*)par - offsetof(struct Task_IfModel, par)) : NULL;
+    struct RS_Continuation* cont = RS_Pending_Find(app->pending, APP_CONTINUATION_IF_MODEL_LOOSE, key);
+    return cont ? (struct Task_IfModelContinuation*)((char*)cont - offsetof(struct Task_IfModelContinuation, cont)) : NULL;
 }
 
 /*
  * A head no component asked for: load and composite (kind, id) into the
  * scene, for a caller that binds the composite itself once the bridge has it
  * (a plugin's owned MODEL control, App_PluginModelScene). The same task as a
- * component's head (Task_IfModel), on the parallel queue, keyed on what it
+ * component's head (Task_IfModelContinuation), on the parallel queue, keyed on what it
  * loads; a request for a head already on its way adds nothing, and a player
  * head whose appearance changed since its task was made replaces that task.
  * A head that came with nothing to show is asked for again by the next
  * request (the assets table remembers what failed).
  *
  * `component_id` is -1: a head a component shows is the store's
- * (App_IfModelWant), which this is not.
+ * (App_IfModelContinuation), which this is not.
  */
 void
-app_if_head_enqueue(
+app_if_model_loose_continuation(
     struct App* app,
     enum UIIfHeadKind kind,
     int component_id,
     int npc_id)
 {
-    struct Task_IfModel* task;
-    struct Task_IfModel* pending;
+    struct Task_IfModelContinuation* task;
+    struct Task_IfModelContinuation* pending;
     struct RS_PendingKey key;
     int const source_id = kind == UI_IFHEAD_PLAYER ? -1 : npc_id;
 
@@ -586,8 +589,8 @@ app_if_head_enqueue(
 
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_IfModel_VTable;
-    strncpy(task->task.name, "IfModelLoose", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_IfModelContinuation_VTable;
+    strncpy(task->task.name, "IfModelLooseContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->kind = kind;
     task->component_id = -1;
@@ -610,9 +613,9 @@ app_if_head_enqueue(
         return;
     }
     if( pending )
-        (void)RS_Pending_CancelKey(app->pending, APP_TASK_IF_MODEL_LOOSE, key);
+        (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_IF_MODEL_LOOSE, key);
     PT_INIT(&task->pt);
-    App_ParallelTaskAdd(app, &task->task, &task->par, APP_TASK_IF_MODEL_LOOSE, key, -1);
+    App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_IF_MODEL_LOOSE, key, -1);
 }
 
 bool
@@ -638,7 +641,7 @@ App_IfModelCancel(
     if( index < 0 )
         return; /* no head, so no task */
     (void)RS_Pending_CancelKey(
-        app->pending, APP_TASK_IF_MODEL, if_model_key(&app->if_models.heads[index]));
+        app->pending, APP_CONTINUATION_IF_MODEL, if_model_key(&app->if_models.heads[index]));
 }
 
 bool
@@ -651,11 +654,11 @@ App_IfModelPending(
     assert(app);
     index = UIIfModels_HeadIndex(&app->if_models, com_id);
     return index >= 0 &&
-           RS_Pending_Find(app->pending, APP_TASK_IF_MODEL, if_model_key(&app->if_models.heads[index])) !=
+           RS_Pending_Find(app->pending, APP_CONTINUATION_IF_MODEL, if_model_key(&app->if_models.heads[index])) !=
                NULL;
 }
 
-/* ---- Task_InvIcon -------------------------------------------------------- *
+/* ---- Task_InvIconContinuation --------------------------------------------- *
  *
  * Server UPDATE_INV_FULL/PARTIAL (rs_gameproto_exec.c) write item ids into the
  * inv containers but leave scene_id = INV_MANAGER_NO_SCENE_ID, because the
@@ -665,7 +668,7 @@ App_IfModelPending(
  * UITreeSceneBridge_EnsureObjIcon and stamp the scene id back), for the items
  * that arrive after the interface is open.
  *
- * One task per slot, raised when its container changes (App_InvIconsWant):
+ * One task per slot, raised when its container changes (App_InvIconsContinuation):
  * the old pass scanned every slot of every container whenever one was due.
  *
  * A slot whose parts are all resident and still make no icon (an obj with no
@@ -680,11 +683,11 @@ App_IfModelPending(
 #define APP_INV_ICON_SCENE_FAILED (-2)
 #define APP_INV_ICON_SLOT_BITS 12
 
-struct Task_InvIcon
+struct Task_InvIconContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     /* The slot and what it held when the task was made. */
     int container_id;
@@ -696,9 +699,9 @@ struct Task_InvIcon
     uint32_t due_cycle;
 };
 
-static struct ToriRS_TaskVTable Task_InvIcon_VTable = {
-    .run = Task_InvIcon_Run,
-    .free = Task_InvIcon_Free,
+static struct ToriRS_TaskVTable Task_InvIconContinuation_VTable = {
+    .run = Task_InvIconContinuation_Run,
+    .free = Task_InvIconContinuation_Free,
 };
 
 static struct RS_PendingKey
@@ -722,7 +725,7 @@ inv_icon_count(struct InvSlot const* slot)
 
 /* The slot, if it still holds this task's item without an icon. */
 static struct InvSlot*
-inv_icon_slot(struct Task_InvIcon const* self)
+inv_icon_slot(struct Task_InvIconContinuation const* self)
 {
     struct InvContainer* c = InvManager_GetContainer(&self->app->invs, self->container_id);
     struct InvSlot* slot;
@@ -737,11 +740,11 @@ inv_icon_slot(struct Task_InvIcon const* self)
 }
 
 static int
-Task_InvIcon_Run(
+Task_InvIconContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_InvIcon* self = (struct Task_InvIcon*)base;
+    struct Task_InvIconContinuation* self = (struct Task_InvIconContinuation*)base;
     struct App* app = self->app;
     struct InvSlot* slot;
     int scene_id;
@@ -753,10 +756,10 @@ Task_InvIcon_Run(
      *    textures; ask again after a pause while they do not come. */
     for( ;; )
     {
-        PT_PARALLEL_AWAIT_ASSET(
+        PT_CONTINUATION_AWAIT_ASSET(
             app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count));
         /* 2. A newer item in the slot cancelled it. */
-        if( RS_ParallelTask_Cancelled(&self->par) )
+        if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->pt);
         /* 3. Still wanted: the slot holds the item and has no icon yet (the
          *    interface's own seed may have baked it meanwhile). */
@@ -766,9 +769,9 @@ Task_InvIcon_Run(
             break;
         /* The back-off, waited as a client cycle (a timer, by name). */
         self->wait_ms = Assets_BackoffNext(Assets_Policy(ASSET_KIND_INV_ICONS), self->wait_ms);
-        self->due_cycle = App_ParallelCycle(app) + App_ParallelCyclesFor(self->wait_ms);
-        PT_APP_AWAIT_CYCLE(app, self->due_cycle);
-        if( RS_ParallelTask_Cancelled(&self->par) )
+        self->due_cycle = App_ContinuationCycle(app) + App_ContinuationCyclesFor(self->wait_ms);
+        PT_APP_CONTINUATION_AWAIT_CYCLE(app, self->due_cycle);
+        if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->pt);
     }
 
@@ -790,24 +793,24 @@ Task_InvIcon_Run(
 }
 
 static void
-Task_InvIcon_Free(struct ToriRS_Task* base)
+Task_InvIconContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_InvIcon* self = (struct Task_InvIcon*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_InvIconContinuation* self = (struct Task_InvIconContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct Task_InvIcon*
+static struct Task_InvIconContinuation*
 inv_icon_pending(
     struct App const* app,
     struct RS_PendingKey key)
 {
-    struct RS_ParallelTask* par = RS_Pending_Find(app->pending, APP_TASK_INV_ICON, key);
-    return par ? (struct Task_InvIcon*)((char*)par - offsetof(struct Task_InvIcon, par)) : NULL;
+    struct RS_Continuation* cont = RS_Pending_Find(app->pending, APP_CONTINUATION_INV_ICON, key);
+    return cont ? (struct Task_InvIconContinuation*)((char*)cont - offsetof(struct Task_InvIconContinuation, cont)) : NULL;
 }
 
 void
-App_InvIconsWant(
+App_InvIconsContinuation(
     struct App* app,
     int container_id)
 {
@@ -820,22 +823,22 @@ App_InvIconsWant(
     {
         struct InvSlot const* slot = &c->slots[s];
         struct RS_PendingKey const key = inv_icon_key(container_id, s);
-        struct Task_InvIcon* pending = inv_icon_pending(app, key);
+        struct Task_InvIconContinuation* pending = inv_icon_pending(app, key);
         int const wants = InvManager_SlotWantsIcon(slot);
-        struct Task_InvIcon* task;
+        struct Task_InvIconContinuation* task;
 
         if( pending && wants && pending->obj_id == slot->obj_id &&
             pending->count == inv_icon_count(slot) )
             continue; /* already on its way */
         if( pending )
-            (void)RS_Pending_CancelKey(app->pending, APP_TASK_INV_ICON, key);
+            (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_INV_ICON, key);
         if( !wants )
             continue;
 
         task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
         assert(task);
-        task->task.vtable = &Task_InvIcon_VTable;
-        strncpy(task->task.name, "InvIcon", sizeof(task->task.name) - 1);
+        task->task.vtable = &Task_InvIconContinuation_VTable;
+        strncpy(task->task.name, "InvIconContinuation", sizeof(task->task.name) - 1);
         task->app = app;
         task->container_id = container_id;
         task->slot = s;
@@ -849,7 +852,7 @@ App_InvIconsWant(
          * queue held every packet, and the picture, on a wave of obj and
          * model reads; here the world moves and the cells fill as the icons
          * land. */
-        App_ParallelTaskAdd(app, &task->task, &task->par, APP_TASK_INV_ICON, key, -1);
+        App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_INV_ICON, key, -1);
     }
 }
 
@@ -857,7 +860,7 @@ int
 App_InvIconsPending(struct App const* app)
 {
     assert(app);
-    return RS_Pending_Count(app->pending, APP_TASK_INV_ICON);
+    return RS_Pending_Count(app->pending, APP_CONTINUATION_INV_ICON);
 }
 
 void
@@ -865,10 +868,10 @@ App_IfAssetsAfterRestore(struct App* app)
 {
     assert(app);
     for( int ci = 0; ci < app->invs.container_count; ci++ )
-        App_InvIconsWant(app, app->invs.containers[ci].inv_id);
+        App_InvIconsContinuation(app, app->invs.containers[ci].inv_id);
 }
 
-/* ---- Task_SpriteFill ----------------------------------------------------- *
+/* ---- Task_SpriteFillContinuation ------------------------------------------ *
  *
  * A node bound to a sprite that is not resident holds a scene id with nothing
  * behind it (UITreeSceneBridge_BindSprite): one read that came back empty
@@ -879,11 +882,11 @@ App_IfAssetsAfterRestore(struct App* app)
  * cycles, for as long as the sprites table may list it -- never given up on.
  * An id the table answers it does not list (CacheProvider_SpriteAbsent) ends
  * it: the slot stays empty, as an unlisted graphic always drew. */
-struct Task_SpriteFill
+struct Task_SpriteFillContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     int cache_id;
     int scene_id;
@@ -893,11 +896,11 @@ struct Task_SpriteFill
 };
 
 static int
-Task_SpriteFill_Run(
+Task_SpriteFillContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_SpriteFill* self = (struct Task_SpriteFill*)base;
+    struct Task_SpriteFillContinuation* self = (struct Task_SpriteFillContinuation*)base;
     struct App* app = self->app;
     (void)io;
 
@@ -906,9 +909,9 @@ Task_SpriteFill_Run(
     for( ;; )
     {
         /* 1. Wait for it. */
-        PT_PARALLEL_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SPRITE, self->cache_id, 0));
+        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SPRITE, self->cache_id, 0));
         /* 2. Cancelled: a logout (App_IfAssetsAfterLogout wants it again). */
-        if( RS_ParallelTask_Cancelled(&self->par) )
+        if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->pt);
         /* 4. Here: apply. */
         if( UITreeSceneBridge_FillSprite(&app->bridge, self->cache_id, self->scene_id) )
@@ -918,9 +921,9 @@ Task_SpriteFill_Run(
             PT_EXIT(&self->pt);
         /* The back-off, waited as a client cycle (a timer, by name). */
         self->wait_ms = Assets_BackoffNext(Assets_Policy(ASSET_KIND_SPRITE), self->wait_ms);
-        self->due_cycle = App_ParallelCycle(app) + App_ParallelCyclesFor(self->wait_ms);
-        PT_APP_AWAIT_CYCLE(app, self->due_cycle);
-        if( RS_ParallelTask_Cancelled(&self->par) )
+        self->due_cycle = App_ContinuationCycle(app) + App_ContinuationCyclesFor(self->wait_ms);
+        PT_APP_CONTINUATION_AWAIT_CYCLE(app, self->due_cycle);
+        if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->pt);
     }
 
@@ -932,28 +935,28 @@ Task_SpriteFill_Run(
 }
 
 static void
-Task_SpriteFill_Free(struct ToriRS_Task* base)
+Task_SpriteFillContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_SpriteFill* self = (struct Task_SpriteFill*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_SpriteFillContinuation* self = (struct Task_SpriteFillContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_SpriteFill_VTable = {
-    .run = Task_SpriteFill_Run,
-    .free = Task_SpriteFill_Free,
+static struct ToriRS_TaskVTable Task_SpriteFillContinuation_VTable = {
+    .run = Task_SpriteFillContinuation_Run,
+    .free = Task_SpriteFillContinuation_Free,
 };
 
 /* The bridge's filler (UITreeSceneBridgeSpriteBoundFn): one task per
  * reservation, none while one is pending for the sprite. */
 static void
-app_sprite_fill_want(
+app_sprite_fill_continuation(
     void* user,
     int cache_graphic_id,
     int scene_id)
 {
     struct App* app = user;
-    struct Task_SpriteFill* task;
+    struct Task_SpriteFillContinuation* task;
 
     assert(app);
     assert(cache_graphic_id >= 0);
@@ -962,16 +965,16 @@ app_sprite_fill_want(
         return;
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_SpriteFill_VTable;
-    strncpy(task->task.name, "SpriteFill", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_SpriteFillContinuation_VTable;
+    strncpy(task->task.name, "SpriteFillContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->cache_id = cache_graphic_id;
     task->scene_id = scene_id;
     PT_INIT(&task->pt);
     /* The parallel queue, as an ordinary task: the node draws nothing until
      * it is filled, and nothing else waits on it. */
-    App_ParallelTaskAdd(
-        app, &task->task, &task->par, APP_TASK_SPRITE_FILL, RS_PendingKey_Id(cache_graphic_id, 0), -1);
+    App_ContinuationDetach(
+        app, &task->task, &task->cont, APP_CONTINUATION_SPRITE_FILL, RS_PendingKey_Id(cache_graphic_id, 0), -1);
 }
 
 void
@@ -980,7 +983,7 @@ App_IfAssetsBindBridge(struct App* app)
     assert(app);
     assert(app->assets);
     assert(app->pending);
-    UITreeSceneBridge_SetSpriteFiller(&app->bridge, app_sprite_fill_want, app);
+    UITreeSceneBridge_SetSpriteFiller(&app->bridge, app_sprite_fill_continuation, app);
 }
 
 bool
@@ -989,14 +992,14 @@ App_SpriteFillPending(
     int cache_graphic_id)
 {
     assert(app);
-    return RS_Pending_Find(app->pending, APP_TASK_SPRITE_FILL, RS_PendingKey_Id(cache_graphic_id, 0)) != NULL;
+    return RS_Pending_Find(app->pending, APP_CONTINUATION_SPRITE_FILL, RS_PendingKey_Id(cache_graphic_id, 0)) != NULL;
 }
 
 int
 App_SpriteFillsPending(struct App const* app)
 {
     assert(app);
-    return RS_Pending_Count(app->pending, APP_TASK_SPRITE_FILL);
+    return RS_Pending_Count(app->pending, APP_CONTINUATION_SPRITE_FILL);
 }
 
 void

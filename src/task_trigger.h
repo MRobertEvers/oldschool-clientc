@@ -96,14 +96,14 @@ enum ToriRS_ParkOn
  * kind). Labels only -- what wakes it is `on` -- and a closed set:
  *
  *   ASSET    an asset load counted on the task's join (Assets_Await;
- *            PT_PARALLEL_AWAIT_ASSET / _ASSETS, TASK_AWAIT_ASSETS).
+ *            PT_CONTINUATION_AWAIT_ASSET / _ASSETS, TASK_AWAIT_ASSETS).
  *   JOIN     tasks it fanned out (ToriRS_TaskQueue_AddParallelPoolSubTask,
- *            PT_TASK_JOIN; PT_PARALLEL_AWAIT_JOIN when it can be cancelled).
- *   TURN     an earlier task for the same key ending (PT_PARALLEL_AWAIT_TURN:
+ *            PT_TASK_JOIN; PT_CONTINUATION_AWAIT_JOIN when it can be cancelled).
+ *   TURN     an earlier task for the same key ending (PT_CONTINUATION_AWAIT_TURN:
  *            that task's `ended` trigger).
- *   REBUILD  the rebuild of its view (PT_PARALLEL_AWAIT_REBUILD: the view's
+ *   REBUILD  the rebuild of its view (PT_CONTINUATION_AWAIT_REBUILD: the view's
  *            built trigger, primed by the rebuild).
- *   CYCLE    a client cycle (PT_PARALLEL_AWAIT_CYCLE).
+ *   CYCLE    a client cycle (PT_CONTINUATION_AWAIT_CYCLE).
  *   TRIGGER  any other trigger (PT_TASK_AWAIT_TRIGGER): the trigger's name
  *            says which.
  */

@@ -8,7 +8,7 @@
 
 #include "asyncio.h"
 #include "engine/asset_requests.h"
-#include "game/rs_parallel_task.h"
+#include "game/rs_continuation.h"
 #include "game/rs_pending.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_x_io.h"
@@ -216,10 +216,10 @@ loc_tick(void* ctx)
 }
 
 static void
-loc_add(
+loc_detach(
     void* ctx,
     struct ToriRS_Task* task,
-    struct RS_ParallelTask* par,
+    struct RS_Continuation* cont,
     int kind,
     struct RS_PendingKey key,
     int view)
@@ -228,19 +228,19 @@ loc_add(
 
     assert(view >= 0);
     assert(view < SCRIPTRUN_TASK_VIEWS);
-    RS_ParallelTask_Add(
-        tasks->runner.queue, tasks->pending, task, par, kind, key, view,
+    RS_Continuation_Detach(
+        tasks->runner.queue, tasks->pending, task, cont, kind, key, view,
         tasks->scene_serial[view], loc_cycle(ctx));
 }
 
 static void
 loc_release(
     void* ctx,
-    struct RS_ParallelTask* par)
+    struct RS_Continuation* cont)
 {
     struct ScriptrunTasks* tasks = ctx;
 
-    RS_ParallelTask_Release(tasks->pending, tasks->assets, par);
+    RS_Continuation_Release(tasks->pending, tasks->assets, cont);
 }
 
 static uint32_t
@@ -305,19 +305,19 @@ loc_varps(void* ctx)
 static struct World*
 loc_world(
     void* ctx,
-    struct RS_ParallelTask const* par,
+    struct RS_Continuation const* cont,
     char const* owner)
 {
     struct ScriptrunTasks* tasks = ctx;
     struct ScriptrunCore const* core = tasks->core;
 
     (void)owner; /* a drop is not said here */
-    if( tasks->scene_serial[par->view] != par->scene_serial )
+    if( tasks->scene_serial[cont->view] != cont->scene_serial )
         return NULL;
-    if( par->view != 0 &&
-        (!core->views[par->view].live || (uint32_t)core->views[par->view].wire_id != par->key.gen) )
+    if( cont->view != 0 &&
+        (!core->views[cont->view].live || (uint32_t)core->views[cont->view].wire_id != cont->key.gen) )
         return NULL;
-    return loc_view_world(ctx, par->view);
+    return loc_view_world(ctx, cont->view);
 }
 
 void
@@ -371,7 +371,7 @@ loc_place(
 static struct RS_LocHostOps const k_loc_ops = {
     .cycle = loc_cycle,
     .tick = loc_tick,
-    .add = loc_add,
+    .detach = loc_detach,
     .release = loc_release,
     .changed = NULL,
     .view_gen = loc_view_gen,

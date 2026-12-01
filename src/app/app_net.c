@@ -184,7 +184,7 @@ App_Logout(struct App* app)
     /* What the deob's logout reset clears (Statics.method5943's neighbours:
      * field1275, field3246, field1008, the group store). */
     CamScript_Logout(&app->cam_script);
-    /* No pending parallel task belongs to the screen we are going back to. */
+    /* No pending continuation belongs to the screen we are going back to. */
     (void)RS_Pending_Cancel(app->pending, RS_PendingScope_All());
     App_PendingTrace(app, "at logout");
     /* Except what the scene bridge reserved, which outlives the session. */
@@ -634,7 +634,7 @@ app_pump_net_packets(struct App* app)
              *
              * The commit's own work settles whole here; the pacing starts once
              * it has. (App_WorldLoadFinish's loc re-place is not part of it:
-             * each re-placed loc is a parallel task, app/app_tasks_locs.c.) */
+             * each re-placed loc is a continuation, app/app_tasks_locs.c.) */
             stat = TaskRunner_SettleFrameUntil(
                 &app->packet_runner, committed ? 0 : App_PacedDeadline(app));
             if( app->packet_runner.progressed )
@@ -767,7 +767,7 @@ app_pump_net_packets(struct App* app)
          * the rebuild is applied exactly where the wire put it. Work it queues
          * on this FIFO is settled by the next turn of the loop before anything
          * is popped; App_WorldLoadFinish's loc re-place is not on it (each
-         * re-placed loc is a parallel task, app/app_tasks_locs.c).
+         * re-placed loc is a continuation, app/app_tasks_locs.c).
          *
          * Nothing else is held: the pipeline is idle and the REBUILD's tick,
          * open on varps alone, has its latch suspended for the hold

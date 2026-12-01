@@ -1,5 +1,5 @@
 /*
- * PARALLEL TASKS: LOC CHANGES, LOC ANIMATIONS, MERGES, ZONE RESETS, ZONE
+ * CONTINUATIONS: LOC CHANGES, LOC ANIMATIONS, MERGES, ZONE RESETS, ZONE
  * PACKETS FOR UNBUILT VIEWS.
  *
  * The loc change and the merge write game state, so they are not this
@@ -11,12 +11,12 @@
  * that are this client's own: the zone packets held for an unbuilt view and
  * the loc sequence bind.
  *
- * Four tasks, each the one shape (game/rs_parallel_task.h,
- * app/app_parallel_task.h): it embeds struct RS_ParallelTask, carries its own
- * data copied from the packet, is added with App_ParallelTaskAdd to the
+ * Four tasks, each the one shape (game/rs_continuation.h,
+ * app/app_continuation.h): it embeds struct RS_Continuation, carries its own
+ * data copied from the packet, is added with App_ContinuationDetach to the
  * parallel queue (app->frame_runner) as an ordinary task, and its run
  * function reads top to bottom -- await, cancelled?, still wanted?, apply --
- * with no `switch` in it. Its free calls App_ParallelTaskRelease.
+ * with no `switch` in it. Its free calls App_ContinuationRelease.
  *
  * TASK_LOCCHANGE (LOC_ADD_CHANGE / LOC_DEL, a varp re-place, the editor, the
  * re-place after a rebuild). ONE pending change per view, tile, level and
@@ -72,15 +72,15 @@
 #include "net/rev/revpacket.h"
 #include "torirs_env.h"
 
-enum AppLocTaskKind
+enum AppLocContinuationKind
 {
     /* After the two the clients share (game/rs_loc_tasks.h: the change and
      * the merge). */
-    APP_TASK_ZONE_HELD = RS_LOC_TASKS_END,
-    APP_TASK_LOC_SEQ_BIND,
-    APP_TASK_LOCS_END
+    APP_CONTINUATION_ZONE_HELD = RS_LOC_CONTINUATIONS_END,
+    APP_CONTINUATION_LOC_SEQ_BIND,
+    APP_CONTINUATIONS_LOCS_END
 };
-_Static_assert(APP_TASK_LOCS_END - 1 <= RS_PENDING_KINDS_LOCS_LAST, "the locs family's range");
+_Static_assert(APP_CONTINUATIONS_LOCS_END - 1 <= RS_PENDING_KINDS_LOCS_LAST, "the locs family's range");
 
 /* ---- keys ---------------------------------------------------------------- */
 
@@ -107,16 +107,16 @@ zone_key(
 static bool
 loc_scene_building(
     struct App* app,
-    struct RS_ParallelTask const* par)
+    struct RS_Continuation const* cont)
 {
     struct Worldview* wv;
 
-    if( !WorldviewRegistry_IsLive(&app->worldviews, par->view) )
+    if( !WorldviewRegistry_IsLive(&app->worldviews, cont->view) )
         return false;
-    wv = WorldviewRegistry_Get(&app->worldviews, par->view);
-    if( (uint32_t)wv->wire_id != par->key.gen )
+    wv = WorldviewRegistry_Get(&app->worldviews, cont->view);
+    if( (uint32_t)wv->wire_id != cont->key.gen )
         return false;
-    return wv->world && !wv->world->load_complete && wv->world->load_seq == par->scene_serial;
+    return wv->world && !wv->world->load_complete && wv->world->load_seq == cont->scene_serial;
 }
 /* ---- the apply ------------------------------------------------------------ */
 
@@ -249,7 +249,7 @@ loc_place(
 static uint32_t
 loc_host_cycle(void* ctx)
 {
-    return App_ParallelCycle(ctx);
+    return App_ContinuationCycle(ctx);
 }
 
 static unsigned
@@ -259,23 +259,23 @@ loc_host_tick(void* ctx)
 }
 
 static void
-loc_host_add(
+loc_host_detach(
     void* ctx,
     struct ToriRS_Task* task,
-    struct RS_ParallelTask* par,
+    struct RS_Continuation* cont,
     int kind,
     struct RS_PendingKey key,
     int view)
 {
-    App_ParallelTaskAdd(ctx, task, par, kind, key, view);
+    App_ContinuationDetach(ctx, task, cont, kind, key, view);
 }
 
 static void
 loc_host_release(
     void* ctx,
-    struct RS_ParallelTask* par)
+    struct RS_Continuation* cont)
 {
-    App_ParallelTaskRelease(ctx, par);
+    App_ContinuationRelease(ctx, cont);
 }
 
 static void
@@ -339,18 +339,18 @@ loc_host_built_trigger(
 static bool
 loc_host_scene_building(
     void* ctx,
-    struct RS_ParallelTask const* par)
+    struct RS_Continuation const* cont)
 {
-    return loc_scene_building(ctx, par);
+    return loc_scene_building(ctx, cont);
 }
 
 static struct World*
 loc_host_world(
     void* ctx,
-    struct RS_ParallelTask const* par,
+    struct RS_Continuation const* cont,
     char const* owner)
 {
-    return App_ParallelTaskWorld(ctx, par, owner);
+    return App_ContinuationWorld(ctx, cont, owner);
 }
 
 static void
@@ -369,7 +369,7 @@ loc_host_place(
 static void
 loc_host_applied(
     void* ctx,
-    struct Task_LocChange const* self,
+    struct Task_LocChangeContinuation const* self,
     int carried,
     int carried_seq)
 {
@@ -386,9 +386,9 @@ loc_host_applied(
         self->change.x,
         self->change.z,
         self->change.level,
-        self->par.view,
+        self->cont.view,
         fences,
-        App_ParallelTaskLate(app, &self->par),
+        App_ContinuationLate(app, &self->cont),
         carried ? carried_seq : -1,
         self->carry.take_set ? " (taken)" : "",
         fences >= 2 ? " LATE" : "");
@@ -397,7 +397,7 @@ loc_host_applied(
 static struct RS_LocHostOps const k_loc_host_ops = {
     .cycle = loc_host_cycle,
     .tick = loc_host_tick,
-    .add = loc_host_add,
+    .detach = loc_host_detach,
     .release = loc_host_release,
     .changed = loc_host_changed,
     .view_gen = loc_host_view_gen,
@@ -468,7 +468,7 @@ App_WorldLocChangeOps(
 
     assert(ops);
     RS_LocChange_Fill(&c, scene_x, scene_z, level, loc_id, shape, angle, op_flags, ops);
-    (void)RS_LocChange_Add(
+    (void)RS_LocChangeContinuation(
         &host, WorldviewRegistry_Active(&app->worldviews), &c, NULL,
         RS_ServerTick_Serial(&app->server_tick), 1);
 }
@@ -498,10 +498,10 @@ app_world_loc_refresh_ops(
         RS_LocMerge_Pending(&host, view, scene_x, scene_z, level, layer) )
         return;
     RS_LocChange_Fill(&c, scene_x, scene_z, level, loc_id, shape, angle, op_flags, ops);
-    (void)RS_LocChange_Add(&host, view, &c, NULL, RS_ServerTick_Serial(&app->server_tick), 0);
+    (void)RS_LocChangeContinuation(&host, view, &c, NULL, RS_ServerTick_Serial(&app->server_tick), 0);
 }
 
-struct Task_LocChange*
+struct Task_LocChangeContinuation*
 app_loc_change_pending(
     struct App* app,
     int view,
@@ -528,7 +528,7 @@ App_DriveLocChangesPending(
     int cap)
 {
     /* The root's pending changes: the driver's loc rows are the root's. */
-    static struct Task_LocChange* tasks[WORLD_LOC_CHANGE_MAX];
+    static struct Task_LocChangeContinuation* tasks[WORLD_LOC_CHANGE_MAX];
     struct World* world;
     int n;
     int kept = 0;
@@ -546,12 +546,12 @@ App_DriveLocChangesPending(
     assert(n <= WORLD_LOC_CHANGE_MAX);
     for( int i = 0; i < n; i++ )
     {
-        struct Task_LocChange const* task = tasks[i];
+        struct Task_LocChangeContinuation const* task = tasks[i];
         struct App_DriveLocChange* row;
 
         /* Made in another scene: the rebuild's finish carries it over as a
          * new task in this one, or it is gone. */
-        if( task->par.scene_serial != world->load_seq || !task->drive_row )
+        if( task->cont.scene_serial != world->load_seq || !task->drive_row )
             continue;
         assert(kept < cap);
         row = &out[kept++];
@@ -590,7 +590,7 @@ App_WorldLocMerge(
 
     assert(app);
     /* No world yet is a real state (fa5680f77). A zone packet reaches here
-     * only for a built view (App_ZonePacketHold holds the rest). */
+     * only for a built view (App_ZoneHeldContinuation holds the rest). */
     if( !app->world )
         return;
     assert(App_ActiveWorldview(app)->world->load_complete);
@@ -599,7 +599,7 @@ App_WorldLocMerge(
      * Client-TS locChangeCreate(..., t1+1, t2+1), on the client's cycle for
      * whichever view it was sent to (game/rs_loc_tasks.h, the merge). */
     host = loc_host(app);
-    RS_LocMerge_Add(
+    RS_LocMergeContinuation(
         &host, WorldviewRegistry_Active(&app->worldviews), scene_x, scene_z, level, shape,
         start_cycle, end_cycle);
 
@@ -683,7 +683,7 @@ loc_changes_carry_over(
     /* ~54 KB: static, not on a web build's 64 KB stack. One App per process,
      * and nothing below re-enters this. */
     static struct World_LocChange standing[WORLD_LOC_CHANGE_MAX];
-    static struct Task_LocChange* older[WORLD_LOC_CHANGE_MAX];
+    static struct Task_LocChangeContinuation* older[WORLD_LOC_CHANGE_MAX];
     struct RS_LocHost const host = loc_host(app);
     struct World* world;
     unsigned const tick = RS_ServerTick_Serial(&app->server_tick);
@@ -702,9 +702,9 @@ loc_changes_carry_over(
     assert(n <= WORLD_LOC_CHANGE_MAX);
     for( int i = 0; i < n; i++ )
     {
-        if( older[i]->par.scene_serial == world->load_seq )
+        if( older[i]->cont.scene_serial == world->load_seq )
             continue;
-        (void)RS_Pending_CancelKey(app->pending, RS_LOC_TASK_CHANGE, older[i]->par.key);
+        (void)RS_Pending_CancelKey(app->pending, RS_CONTINUATION_LOC_CHANGE, older[i]->cont.key);
         older[kept++] = older[i];
     }
     for( int i = 0; i < count; i++ )
@@ -714,11 +714,11 @@ loc_changes_carry_over(
         RS_LocChange_Fill(
             &c, standing[i].x, standing[i].z, standing[i].level, standing[i].new_type,
             standing[i].new_shape, standing[i].new_angle, standing[i].op_flags, standing[i].ops);
-        (void)RS_LocChange_Add(&host, view, &c, NULL, tick, 0);
+        (void)RS_LocChangeContinuation(&host, view, &c, NULL, tick, 0);
     }
     for( int i = 0; i < kept; i++ )
     {
-        struct Task_LocChange const* old = older[i];
+        struct Task_LocChangeContinuation const* old = older[i];
         struct RS_LocChange c = old->change;
 
         c.x = old->abs_x - world->_base_tile_x;
@@ -726,8 +726,8 @@ loc_changes_carry_over(
         if( c.x < 0 || c.z < 0 || c.x >= world->_scene_size || c.z >= world->_scene_size )
             continue;
         {
-            struct Task_LocChange* carried =
-                RS_LocChange_Add(&host, view, &c, &old->carry, old->tick, old->drive_row);
+            struct Task_LocChangeContinuation* carried =
+                RS_LocChangeContinuation(&host, view, &c, &old->carry, old->tick, old->drive_row);
             carried->carried = 1;
         }
     }
@@ -735,61 +735,61 @@ loc_changes_carry_over(
 }
 /* ---- TASK_LOCSEQBIND ------------------------------------------------------ */
 
-struct Task_LocSeqBind
+struct Task_LocSeqBindContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     int seq_id;
 };
 
 static int
-Task_LocSeqBind_Run(
+Task_LocSeqBindContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
-Task_LocSeqBind_Free(struct ToriRS_Task* base);
+Task_LocSeqBindContinuation_Free(struct ToriRS_Task* base);
 
-static struct ToriRS_TaskVTable Task_LocSeqBind_VTable = {
-    .run = Task_LocSeqBind_Run,
-    .free = Task_LocSeqBind_Free,
+static struct ToriRS_TaskVTable Task_LocSeqBindContinuation_VTable = {
+    .run = Task_LocSeqBindContinuation_Run,
+    .free = Task_LocSeqBindContinuation_Free,
 };
 
 static int
-Task_LocSeqBind_Run(
+Task_LocSeqBindContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_LocSeqBind* self = (struct Task_LocSeqBind*)base;
+    struct Task_LocSeqBindContinuation* self = (struct Task_LocSeqBindContinuation*)base;
     struct App* app = self->app;
 
     (void)io;
     PT_BEGIN(&self->pt);
-    PT_PARALLEL_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
-    if( RS_ParallelTask_Cancelled(&self->par) || !RS_ParallelTask_AssetHere(&self->par) )
+    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
+    if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->pt);
-    if( !App_ParallelTaskWorld(app, &self->par, "loc sequence") )
+    if( !App_ContinuationWorld(app, &self->cont, "loc sequence") )
         PT_EXIT(&self->pt);
     if( WorldBuilder_BindLocSequence(
-            WorldviewRegistry_Get(&app->worldviews, self->par.view)->builder, self->seq_id) > 0 )
+            WorldviewRegistry_Get(&app->worldviews, self->cont.view)->builder, self->seq_id) > 0 )
         RedrawRequest_Raise(&app->redraw_request);
     PT_END(&self->pt);
 }
 
 static void
-Task_LocSeqBind_Free(struct ToriRS_Task* base)
+Task_LocSeqBindContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_LocSeqBind* self = (struct Task_LocSeqBind*)base;
+    struct Task_LocSeqBindContinuation* self = (struct Task_LocSeqBindContinuation*)base;
 
-    App_ParallelTaskRelease(self->app, &self->par);
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
 /* Want every sequence view `view`'s new scene plays and does not hold: one
  * task per sequence, binding it when it is here. */
 static void
-loc_sequences_want(
+loc_seq_bind_continuation(
     struct App* app,
     int view)
 {
@@ -802,18 +802,18 @@ loc_sequences_want(
     for( int i = 0; i < n; i++ )
     {
         struct RS_PendingKey const key = RS_PendingKey_Id(missing[i], loc_view_gen(app, view));
-        struct Task_LocSeqBind* task;
+        struct Task_LocSeqBindContinuation* task;
 
-        if( RS_Pending_Find(app->pending, APP_TASK_LOC_SEQ_BIND, key) )
+        if( RS_Pending_Find(app->pending, APP_CONTINUATION_LOC_SEQ_BIND, key) )
             continue;
         task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
         assert(task);
-        task->task.vtable = &Task_LocSeqBind_VTable;
-        strncpy(task->task.name, "LocSeqBind", sizeof(task->task.name) - 1);
+        task->task.vtable = &Task_LocSeqBindContinuation_VTable;
+        strncpy(task->task.name, "LocSeqBindContinuation", sizeof(task->task.name) - 1);
         PT_INIT(&task->pt);
         task->app = app;
         task->seq_id = missing[i];
-        App_ParallelTaskAdd(app, &task->task, &task->par, APP_TASK_LOC_SEQ_BIND, key, view);
+        App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_LOC_SEQ_BIND, key, view);
     }
 }
 
@@ -836,7 +836,7 @@ App_WorldViewLoadFinish(
      * (their loads gave up): asked for again, once per rebuild. */
     app_ground_stacks_sweep(app, world, view);
     /* The sequences its locs play that the build did not wait for. */
-    loc_sequences_want(app, view);
+    loc_seq_bind_continuation(app, view);
     /* Server-driven only: an offline or editor load builds from text that
      * already holds its edits. */
     if( server_driven )
@@ -851,11 +851,11 @@ App_WorldViewLoadFinish(
 
 /* ---- TASK_ZONEHELD -------------------------------------------------------- */
 
-struct Task_ZoneHeld
+struct Task_ZoneHeldContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     /* The packet, and where it applies as of its arrival. */
     struct PktZoneSubPacket pkt;
@@ -865,25 +865,25 @@ struct Task_ZoneHeld
 };
 
 static int
-Task_ZoneHeld_Run(
+Task_ZoneHeldContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
-Task_ZoneHeld_Free(struct ToriRS_Task* base);
+Task_ZoneHeldContinuation_Free(struct ToriRS_Task* base);
 
-static struct ToriRS_TaskVTable Task_ZoneHeld_VTable = {
-    .run = Task_ZoneHeld_Run,
-    .free = Task_ZoneHeld_Free,
+static struct ToriRS_TaskVTable Task_ZoneHeldContinuation_VTable = {
+    .run = Task_ZoneHeldContinuation_Run,
+    .free = Task_ZoneHeldContinuation_Free,
 };
 
 /* The held packet's view is gone (despawned, or its slot reused). */
 static bool
 zone_view_gone(
     struct App* app,
-    struct RS_ParallelTask const* par)
+    struct RS_Continuation const* cont)
 {
-    return !WorldviewRegistry_IsLive(&app->worldviews, par->view) ||
-           loc_view_gen(app, par->view) != par->key.gen;
+    return !WorldviewRegistry_IsLive(&app->worldviews, cont->view) ||
+           loc_view_gen(app, cont->view) != cont->key.gen;
 }
 
 static bool
@@ -897,11 +897,11 @@ zone_view_built(
 }
 
 static int
-Task_ZoneHeld_Run(
+Task_ZoneHeldContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_ZoneHeld* self = (struct Task_ZoneHeld*)base;
+    struct Task_ZoneHeldContinuation* self = (struct Task_ZoneHeldContinuation*)base;
     struct App* app = self->app;
 
     (void)io;
@@ -910,12 +910,12 @@ Task_ZoneHeld_Run(
     /* 1. Wait for ITS view to be built -- the rebuild of its view, by name:
      * none under way and one done (or the view gone) -- and for the packets
      * held for it before this one. */
-    PT_APP_AWAIT_VIEW_REBUILT(
-        app, zone_view_gone(app, &self->par) || zone_view_built(app, self->par.view));
-    PT_PARALLEL_AWAIT_TURN(app->pending);
+    PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT(
+        app, zone_view_gone(app, &self->cont) || zone_view_built(app, self->cont.view));
+    PT_CONTINUATION_AWAIT_TURN(app->pending);
 
     /* 2, 3. Cancelled (a logout, a replay's reset), or its view is gone. */
-    if( RS_ParallelTask_Cancelled(&self->par) || zone_view_gone(app, &self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) || zone_view_gone(app, &self->cont) )
         PT_EXIT(&self->pt);
 
     /* 4. Apply, under the cursor and zone base as of arrival. */
@@ -924,7 +924,7 @@ Task_ZoneHeld_Run(
 
         App_ServerStateBind(app, &state);
         App_GameProto_ApplyHeldZoneOp(
-            app, &state, &self->pkt, self->base_x, self->base_z, self->level, self->par.view);
+            app, &state, &self->pkt, self->base_x, self->base_z, self->level, self->cont.view);
         RedrawRequest_Raise(&app->redraw_request);
     }
 
@@ -932,16 +932,16 @@ Task_ZoneHeld_Run(
 }
 
 static void
-Task_ZoneHeld_Free(struct ToriRS_Task* base)
+Task_ZoneHeldContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_ZoneHeld* self = (struct Task_ZoneHeld*)base;
+    struct Task_ZoneHeldContinuation* self = (struct Task_ZoneHeldContinuation*)base;
 
-    App_ParallelTaskRelease(self->app, &self->par);
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
 void
-App_ZonePacketHold(
+App_ZoneHeldContinuation(
     struct App* app,
     struct PktZoneSubPacket const* pkt,
     int base_x,
@@ -949,7 +949,7 @@ App_ZonePacketHold(
     int level,
     int view)
 {
-    struct Task_ZoneHeld* task;
+    struct Task_ZoneHeldContinuation* task;
 
     assert(app);
     assert(pkt);
@@ -957,15 +957,15 @@ App_ZonePacketHold(
     assert(WorldviewRegistry_IsLive(&app->worldviews, view));
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_ZoneHeld_VTable;
-    strncpy(task->task.name, "ZoneHeld", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_ZoneHeldContinuation_VTable;
+    strncpy(task->task.name, "ZoneHeldContinuation", sizeof(task->task.name) - 1);
     PT_INIT(&task->pt);
     task->app = app;
     task->pkt = *pkt;
     task->base_x = base_x;
     task->base_z = base_z;
     task->level = level;
-    App_ParallelTaskAdd(app, &task->task, &task->par, APP_TASK_ZONE_HELD, zone_key(app, view), view);
+    App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_ZONE_HELD, zone_key(app, view), view);
 }
 
 bool
@@ -976,12 +976,12 @@ App_ZonePacketsHeld(
     assert(app);
     if( !WorldviewRegistry_IsLive(&app->worldviews, view) )
         return false;
-    return RS_Pending_Find(app->pending, APP_TASK_ZONE_HELD, zone_key(app, view)) != NULL;
+    return RS_Pending_Find(app->pending, APP_CONTINUATION_ZONE_HELD, zone_key(app, view)) != NULL;
 }
 
 void
 App_ZonePacketsDiscard(struct App* app)
 {
     assert(app);
-    (void)RS_Pending_Cancel(app->pending, RS_PendingScope_Kind(APP_TASK_ZONE_HELD));
+    (void)RS_Pending_Cancel(app->pending, RS_PendingScope_Kind(APP_CONTINUATION_ZONE_HELD));
 }

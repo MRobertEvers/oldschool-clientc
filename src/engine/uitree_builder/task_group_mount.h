@@ -46,8 +46,8 @@ GroupMount_AskComponentPackModels(
  * in which case it is reparented under that one (a script that reached into
  * a sub through its parent). Whoever opens the group clears the hide
  * (Task_InterfaceOpen's mount, IF_OPENTOP's root). Its models are VISUAL:
- * after a bake the host's pack_models_lazy, when it has one, starts the
- * parallel task that loads and binds them.
+ * after a bake the host's pack_models_continuation, when it has one, starts the
+ * continuation that loads and binds them.
  *
  * Queued beside the task that needs the group and joined by it
  * (ToriRS_TaskQueue_AddParallelPoolSubTask on the provider's asset queue, then

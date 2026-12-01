@@ -917,8 +917,8 @@ struct RS_CS2Host
      * per-frame poll binds the scene model when it has been composited.
      * Optional: with either NULL the host yields the script as before.
      */
-    void (*widget_model_lazy)(void* user, int component_id, int model_id);
-    void (*widget_npc_head_lazy)(void* user, int component_id, int npc_id);
+    void (*widget_model_continuation)(void* user, int component_id, int model_id);
+    void (*widget_npc_head_continuation)(void* user, int component_id, int npc_id);
     /*
      * A model the host bound itself, because it was resident: the app drops
      * any request it still holds for that component. The stored request is
@@ -946,7 +946,7 @@ struct RS_CS2Host
      * the same machine the inventory's icons use) bakes and binds the icons as
      * they land. Optional: with NULL the host yields the script as before.
      */
-    void (*widget_obj_icon_lazy)(
+    void (*widget_obj_icon_continuation)(
         void* user,
         int component_id,
         int obj_id,
@@ -955,28 +955,28 @@ struct RS_CS2Host
      * The rest of what a script only PUTS ON SCREEN (game/task_cs2_run.c, the
      * yield table's VISUAL rows), by the same bargain: the operation writes
      * what it can onto the widget now and returns, and the app adds one
-     * parallel task that waits for the asset and binds it
+     * continuation that waits for the asset and binds it
      * (app/app_tasks_scripts.c). Optional, each: with NULL the host yields the
      * script as before (a host with no app: the tests, the tools).
      *
-     *   widget_loc_model_lazy: cc_setlocmodel / if_setlocmodel whose loc
+     *   widget_loc_model_continuation: cc_setlocmodel / if_setlocmodel whose loc
      *     config or models are not resident.
-     *   widget_obj_model_lazy: cc_setobject on a MODEL widget whose obj model
-     *     is not resident (an icon cell is widget_obj_icon_lazy's).
-     *   pack_models_lazy: a pack the script's COMPONENT yield baked; its
+     *   widget_obj_model_continuation: cc_setobject on a MODEL widget whose obj model
+     *     is not resident (an icon cell is widget_obj_icon_continuation's).
+     *   pack_models_continuation: a pack the script's COMPONENT yield baked; its
      *     models (and the npc configs and player kit its widgets name) load
      *     and bind after the bake instead of before it.
      *   widget_visual_cancel: a newer set on this widget's model: drop the
      *     visual work still pending for it (the latest set wins).
      */
-    void (*widget_loc_model_lazy)(void* user, int component_id, int loc_id);
-    void (*widget_obj_model_lazy)(
+    void (*widget_loc_model_continuation)(void* user, int component_id, int loc_id);
+    void (*widget_obj_model_continuation)(
         void* user,
         int component_id,
         int obj_id,
         int count,
         int num_mode);
-    void (*pack_models_lazy)(void* user, int group_id);
+    void (*pack_models_continuation)(void* user, int group_id);
     void (*widget_visual_cancel)(void* user, int component_id);
     /*
      * The assets table (engine/asset_requests.h) a script's REQUIRED reads

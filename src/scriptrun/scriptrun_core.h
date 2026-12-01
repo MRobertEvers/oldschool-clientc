@@ -29,7 +29,7 @@
  * stacks, the effect log the projectiles and map graphics are read from
  * (game/rs_effect_log.h), the loc animations, and the root's loc change
  * records, which a rebuild re-places. That unit also holds the one list of
- * the real client's parallel task kinds and which this client runs, on its
+ * the real client's continuation kinds and which this client runs, on its
  * own parallel queue (scriptrun_tasks.h): the loc change and the loc merge.
  *
  * WHAT IT SHARES WITH THE ENTITY STREAMS. PLAYER_INFO and NPC_INFO are

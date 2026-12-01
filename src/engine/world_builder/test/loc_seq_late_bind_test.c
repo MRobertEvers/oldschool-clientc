@@ -6,7 +6,7 @@
  * (a sequence's frames are only drawn): the build binds those already
  * registered, and the rest are bound when they arrive
  * (WorldBuilder_LocSequencesMissing / WorldBuilder_BindLocSequence, from the
- * client's Task_LocSeqBind). An animated loc is built at its authored pose
+ * client's Task_LocSeqBindContinuation). An animated loc is built at its authored pose
  * with its orient, resize and offset left as post transforms, which the bind
  * applies after it has captured that pose. The build lights every model at
  * its end -- so a loc bound DURING the build is lit after its post

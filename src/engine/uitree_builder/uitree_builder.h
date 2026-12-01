@@ -98,7 +98,7 @@ struct UITreeBuilder
      *  build then waits only for what a later packet or script reads (the
      *  packs, their sprites, fonts and npc configs, the inventory objs'
      *  configs), not for the packs' models, the default avatar's kit models
-     *  or the seed inventory models. The client sets it (App_RootVisualsAdd
+     *  or the seed inventory models. The client sets it (App_RootVisualsContinuation
      *  binds the rest); 0, what both constructors leave, waits for all of it,
      *  as a builder test wants. */
     int defer_visual;

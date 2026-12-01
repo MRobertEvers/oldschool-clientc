@@ -21,7 +21,7 @@ App_GameProto_Exec(
     struct RevPacket* packet);
 
 /** A zone sub-packet held for a view that was not built yet
- *  (App_ZonePacketHold), now that it is and its turn has come: applied at the
+ *  (App_ZoneHeldContinuation), now that it is and its turn has come: applied at the
  *  zone base, plane and view as of its arrival. A FULL_FOLLOWS reset is one
  *  of them (name UPDATE_ZONE_FULL_FOLLOWS, no payload). */
 void

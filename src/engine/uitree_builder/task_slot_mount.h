@@ -13,7 +13,7 @@ struct App;
  * IF_OPENMAIN / IF_OPENSIDE / IF_OPENCHAT / IF_SETTAB): loads the pack and
  * what of its assets a later packet reads, clears the owner's children, and
  * re-bakes through the same path the initial RevConfig build used; its
- * models are App_SlotVisualsAdd's (below). iface_id <= 0 just clears the
+ * models are App_SlotVisualsContinuation's (below). iface_id <= 0 just clears the
  * slot.
  *
  * Runtime mounts carry no INI inv= binding; INV widgets in the pack keep
@@ -38,15 +38,15 @@ CreateTask_SlotMount(
  * What the mount waits for is what a later packet or script reads: the
  * ComponentPack, its sprites, fonts and npc configs (through the assets table,
  * GroupMount_AskComponentPackParts) and the bake. Its models and the default avatar only change what is drawn:
- * App_SlotVisualsAdd gives each model a widget under `owner_index` still
- * waits for one parallel task, which binds it when it arrives, and wants the
+ * App_SlotVisualsContinuation gives each model a widget under `owner_index` still
+ * waits for one continuation, which binds it when it arrives, and wants the
  * worn and backpack icons not baked yet. Returns how many model tasks it
  * added. App_SlotVisualsCancel cancels those of the nodes under
  * `owner_index` now, before the slot is cleared or remounted: a dat1
  * component id is flat, so its tasks cannot be found by an interface group.
  */
 int
-App_SlotVisualsAdd(
+App_SlotVisualsContinuation(
     struct App* app,
     int32_t owner_index);
 void

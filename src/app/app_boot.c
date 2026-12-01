@@ -772,9 +772,9 @@ Task_AppBoot_Run(
     PT_TASK_AWAITSELF(CreateTask_UITreeBuild(&app->builder));
     /* The build waited for what a later packet or script reads (packs,
      * sprites, fonts, configs); the models it shows, the default avatar and
-     * the seed inventory icons are drawn when they arrive, by parallel tasks
+     * the seed inventory icons are drawn when they arrive, by continuations
      * (builder.defer_visual, app_open_tree). */
-    (void)App_RootVisualsAdd(app);
+    (void)App_RootVisualsContinuation(app);
 
     /* Root-build already performs the reference client's initial var-transmit
      * pass after onLoad, so preview varp/varbit seeds reach listeners without a
@@ -1082,7 +1082,7 @@ app_open_tree(
             sizeof(app->builder.layout_group_exclude) - 1);
     /* Bake remaps sprite/font ids to scene ids so the tree renders directly. */
     app->builder.bridge = &app->bridge;
-    /* The bake waits only for what is read; App_RootVisualsAdd binds the
+    /* The bake waits only for what is read; App_RootVisualsContinuation binds the
      * models when they come. */
     app->builder.defer_visual = 1;
     /* Where a component's `role=` is interned. The table outlives the tree, so
@@ -1455,7 +1455,7 @@ Task_OpenSubRefresh_Run(
             self->interface_id = -1;
         }
         else
-            (void)App_MountVisualsAdd(app, self->interface_id);
+            (void)App_MountVisualsContinuation(app, self->interface_id);
     }
     else
     {

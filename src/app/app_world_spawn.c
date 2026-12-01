@@ -32,31 +32,31 @@ app_world_spawn_npc_unknown(
     int tile_z,
     int level);
 static void
-app_spawn_fan_spotanim_assets(struct Task_AppSpawn* self);
+app_spawn_fan_spotanim_assets(struct Task_SpawnContinuation* self);
 static int
-Task_AppSpawn_Run(
+Task_SpawnContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
-Task_AppSpawn_Free(struct ToriRS_Task* base);
+Task_SpawnContinuation_Free(struct ToriRS_Task* base);
 
-static struct ToriRS_TaskVTable Task_AppSpawn_VTable = {
-    .run = Task_AppSpawn_Run,
-    .free = Task_AppSpawn_Free,
+static struct ToriRS_TaskVTable Task_SpawnContinuation_VTable = {
+    .run = Task_SpawnContinuation_Run,
+    .free = Task_SpawnContinuation_Free,
 };
 
-struct Task_AppSpawn*
-app_spawn_task_new(
+struct Task_SpawnContinuation*
+app_spawn_continuation_new(
     struct App* app,
     enum AppSpawnKind kind,
     int tile_x,
     int tile_z,
     int level)
 {
-    struct Task_AppSpawn* task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
+    struct Task_SpawnContinuation* task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_AppSpawn_VTable;
-    strncpy(task->task.name, "AppSpawn", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_SpawnContinuation_VTable;
+    strncpy(task->task.name, "SpawnContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     /* Single capture point for every spawn kind: the enqueue happens while the
      * addressing SET_ACTIVE_WORLD is still in force. */
@@ -623,7 +623,7 @@ app_world_spawn_player_drawn_as(
 }
 
 /* Hotkey 9 body: default player model on the hovered tile. SYNCHRONOUS —
- * the appearance kit must be resident (Task_AppSpawn awaits).
+ * the appearance kit must be resident (Task_SpawnContinuation awaits).
  * Returns the world player-pool index, or -1. */
 int
 app_world_spawn_player_now(
@@ -704,7 +704,7 @@ app_npc_entity_facts(
 }
 
 /* Hotkey 8 body: npc on the hovered tile. SYNCHRONOUS — the npc config and
- * its models must be resident (Task_AppSpawn awaits them first).
+ * its models must be resident (Task_SpawnContinuation awaits them first).
  *
  * `npc_id` is the type whose MODEL is drawn (a multinpc rung, once resolved);
  * `base_npc_id` is the id the wire sent, and is what `app_npc_entity_facts`
@@ -1056,7 +1056,7 @@ app_world_spawn_npc_announced(
  * `pending`.
  */
 static void
-app_spawn_fan_spotanim_assets(struct Task_AppSpawn* self)
+app_spawn_fan_spotanim_assets(struct Task_SpawnContinuation* self)
 {
     struct App* app;
     struct ToriRS_Spotanimtype* spot;
@@ -1083,38 +1083,38 @@ app_spawn_fan_spotanim_assets(struct Task_AppSpawn* self)
 /*
  * The spawns no packet makes -- the developer hotkeys' player, npc and ground
  * item, and a plugin's object -- wait only for what they draw: a parallel
- * task each (app_spawn_task_add), never the packet queue, so nothing a later
+ * task each (app_spawn_continuation), never the packet queue, so nothing a later
  * packet reads waits behind a model. The body reads top to bottom: wait for
  * the parts, exit if cancelled (a logout) or no longer wanted (the view's
  * scene was replaced: a hotkey's tile is the old scene's), then apply.
  */
 static bool
-app_spawn_wanted(struct Task_AppSpawn* self)
+app_spawn_wanted(struct Task_SpawnContinuation* self)
 {
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         return false;
     /* A plugin object re-resolves its record by handle when it applies. */
     if( self->kind == APP_SPAWN_PLUGIN_OBJECT )
         return true;
-    return App_ParallelTaskWorld(self->app, &self->par, "spawn") != NULL;
+    return App_ContinuationWorld(self->app, &self->cont, "spawn") != NULL;
 }
 
 /* Count one part the spawn waits for on its join: a load of its own task
  * through the assets table, so the spawn's step does not decode it. */
 static void
 app_spawn_await_part(
-    struct Task_AppSpawn* self,
+    struct Task_SpawnContinuation* self,
     struct AssetKey key)
 {
     (void)Assets_Await(self->app->assets, key, &self->pending);
 }
 
 static int
-Task_AppSpawn_Run(
+Task_SpawnContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_AppSpawn* self = (struct Task_AppSpawn*)base;
+    struct Task_SpawnContinuation* self = (struct Task_SpawnContinuation*)base;
     struct App* app = self->app;
 
     PT_BEGIN(&self->pt);
@@ -1236,22 +1236,22 @@ Task_AppSpawn_Run(
 }
 
 static void
-Task_AppSpawn_Free(struct ToriRS_Task* base)
+Task_SpawnContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_AppSpawn* self = (struct Task_AppSpawn*)base;
+    struct Task_SpawnContinuation* self = (struct Task_SpawnContinuation*)base;
     /* Freed while its parts load: the table must stop counting them on this
      * task. At shutdown the table is closed and ignores it. */
     if( self->pending > 0 )
         Assets_Unjoin(self->app->assets, &self->pending);
-    if( self->par.listed )
-        App_ParallelTaskRelease(self->app, &self->par);
+    if( self->cont.listed )
+        App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), base);
 }
 
 void
-app_spawn_task_add(
+app_spawn_continuation(
     struct App* app,
-    struct Task_AppSpawn* task)
+    struct Task_SpawnContinuation* task)
 {
     /* Each developer spawn is its own target: two hotkey presses are two
      * spawns. */
@@ -1262,15 +1262,15 @@ app_spawn_task_add(
     assert(task->app == app);
     assert(task->kind != APP_SPAWN_ENTITY_SPOTANIM);
     if( task->kind == APP_SPAWN_PLUGIN_OBJECT )
-        App_ParallelTaskAdd(
+        App_ContinuationDetach(
             app,
             &task->task,
-            &task->par,
-            APP_TASK_SPAWN_PLUGIN_OBJECT,
+            &task->cont,
+            APP_CONTINUATION_SPAWN_PLUGIN_OBJECT,
             RS_PendingKey_Id(task->plugin_object, 0),
             -1);
     else
-        App_ParallelTaskAdd(
-            app, &task->task, &task->par, APP_TASK_SPAWN, RS_PendingKey_Id((int)++spawn_serial, 0), task->view);
+        App_ContinuationDetach(
+            app, &task->task, &task->cont, APP_CONTINUATION_SPAWN, RS_PendingKey_Id((int)++spawn_serial, 0), task->view);
 }
 

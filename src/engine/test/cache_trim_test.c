@@ -543,7 +543,7 @@ test_map_square_lru_keeps_recently_used(void)
 }
 
 /* The bridge's sprite reservations (UITreeSceneBridge_BindSprite) are filled
- * by a parallel task each, through the assets table: their cases are
+ * by a continuation each, through the assets table: their cases are
  * app/test/if_assets_tasks_test.c's (test-if-assets-tasks). */
 
 int

@@ -24,7 +24,7 @@
  * and queues one of these on the ASSET runner.
  *
  * An npc load applies nothing: each npc waiting on it has its own parallel
- * task (App_EntityNpcBodyWant), keyed on the npc's server slot and spawn
+ * task (App_NpcBodyContinuation), keyed on the npc's server slot and spawn
  * serial -- never a world index or scene element cached at queue time, both
  * recycled across yields -- which mounts the body when the load ends.
  *
@@ -57,8 +57,8 @@ EntityAssets_PlayerBodyResident(
     int seq_count);
 
 /* An npc's body (ASSET_KIND_NPC_BODY, id = the drawn type, variant = the
- * shell) is LOADED here and APPLIED by a parallel task per npc
- * (App_EntityNpcBodyWant, app/app_tasks_entities.c): one load per (type,
+ * shell) is LOADED here and APPLIED by a continuation per npc
+ * (App_NpcBodyContinuation, app/app_tasks_entities.c): one load per (type,
  * shell) in flight however many npcs wait on it. */
 
 /** Register the loaders of the composite kinds this unit owns. */
@@ -68,7 +68,7 @@ EntityAssets_RegisterLoaders(struct App* app);
 /* The pending-index kind of a player's body fetch: the LAST id of the
  * entities family's range (game/rs_pending.h), so app/app_tasks_entities.c's
  * kinds, counted up from the first, never meet it. */
-#define ENTITY_ASSETS_KIND_PLAYER_BODY RS_PENDING_KINDS_ENTITIES_LAST
+#define ENTITY_ASSETS_CONTINUATION_PLAYER_BODY RS_PENDING_KINDS_ENTITIES_LAST
 
 /* The most stances an appearance's fetch names (ready, turn, walk x4, run). */
 #define ENTITY_ASSETS_PLAYER_SEQS_MAX 7
@@ -78,14 +78,14 @@ EntityAssets_RegisterLoaders(struct App* app);
  * sequences `seq_ids`: the configs, the models they name, the stances. Every
  * read goes through the assets table (CONFIG, MODEL, SEQUENCE), so two
  * fetches for bodies that share parts read each part once; and the fetch
- * itself is ONE parallel task per distinct body in flight, listed in the
- * pending index (ENTITY_ASSETS_KIND_PLAYER_BODY, EntityAssets_PlayerBodyKey),
+ * itself is ONE continuation per distinct body in flight, listed in the
+ * pending index (ENTITY_ASSETS_CONTINUATION_PLAYER_BODY, EntityAssets_PlayerBodyKey),
  * so an appearance block naming a body already on its way adds nothing.
  * Nothing at all when the body is resident. The arrays are copied. Returns 1
  * when it added a fetch.
  */
 int
-EntityAssets_WantPlayerBody(
+EntityAssets_PlayerBodyContinuation(
     struct App* app,
     int const slots[12],
     int gender,

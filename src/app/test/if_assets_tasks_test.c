@@ -1,5 +1,5 @@
 /*
- * The interface-assets family's parallel tasks (app/app_tasks_if_assets.c):
+ * The interface-assets family's continuations (app/app_tasks_if_assets.c):
  * an interface head (IF_SETMODEL, IF_SETOBJECT, IF_SETNPCHEAD) and an
  * inventory slot's icon, each one task on the parallel queue, on a stack App
  * whose assets table has fake loaders the test answers by hand.
@@ -21,7 +21,7 @@
  *     adds none, a failed load ends it and is remembered, a cancel ends it.
  *   - Sprites (moved from engine/test/cache_trim_test.c with the bridge's
  *     own pending list): a node bound to a sprite that is not resident gets a
- *     scene id at once and one fill task (Task_SpriteFill) listed in the
+ *     scene id at once and one fill task (Task_SpriteFillContinuation) listed in the
  *     pending index; the sprite loads once through the assets table, is asked
  *     for again only after the SPRITE back-off, fills the reserved id when it
  *     lands; an id the sprites table does not list is never bound, and a
@@ -348,7 +348,7 @@ test_model_task_checks_its_head(void)
     TEST_ASSERT(head && head->npc_id == 91 && head->landed, "the newest landed");
     /* The head with no task (replaced behind its back) is wanted again by
      * the bind; here by hand, as the bind would. */
-    App_IfModelWant(&fx.app, com);
+    App_IfModelContinuation(&fx.app, com);
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 81, 0) == 1, "wanted again, it asks for its own model");
     Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_MODEL, 81, 0), false);
@@ -376,15 +376,15 @@ test_icons_wanted_on_change(void)
     InvManager_EnsureContainer(&fx.app.invs, backpack, 28, "Backpack");
 
     InvManager_ApplyFull(&fx.app.invs, backpack, ids, counts, 3);
-    App_InvIconsWant(&fx.app, backpack);
+    App_InvIconsContinuation(&fx.app, backpack);
     TEST_ASSERT(App_InvIconsPending(&fx.app) == 2, "one task per slot that lacks an icon");
-    App_InvIconsWant(&fx.app, backpack);
+    App_InvIconsContinuation(&fx.app, backpack);
     TEST_ASSERT(App_InvIconsPending(&fx.app) == 2 && queued(&fx) == 2, "a second change adds none");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_OBJ_MODEL, 2000, 1) == 1, "one load for the item, however many slots");
 
     InvManager_ApplyPartial(&fx.app.invs, backpack, slot2, empty_id, empty_count, 1);
-    App_InvIconsWant(&fx.app, backpack);
+    App_InvIconsContinuation(&fx.app, backpack);
     TEST_ASSERT(App_InvIconsPending(&fx.app) == 1, "an emptied slot's task is cancelled");
 
     /* The model never comes: the obj's chain is still missing its model. */
@@ -394,7 +394,7 @@ test_icons_wanted_on_change(void)
     TEST_ASSERT(App_InvIconsPending(&fx.app) == 1, "a load that did not come is not given up");
     TEST_ASSERT(loads_of(ASSET_KIND_OBJ_MODEL, 2000, 1) == 1, "and is not asked for at once");
     /* The pause (500 ms) is waited as client cycles of 20 ms: a named
-     * cycle wait, PT_PARALLEL_AWAIT_CYCLE. 400 ms in, not yet. */
+     * cycle wait, PT_CONTINUATION_AWAIT_CYCLE. 400 ms in, not yet. */
     fx.app.host.client.now_ms = 1400;
     for( int i = 0; i < 20; i++ )
         FrameClockSerial_NoteLogicCycle(&fx.app.frame_clock.serial);
@@ -414,7 +414,7 @@ test_icons_wanted_on_change(void)
         int zero[1] = { 0 };
         InvManager_ApplyFull(&fx.app.invs, backpack, none, zero, 1);
     }
-    App_InvIconsWant(&fx.app, backpack);
+    App_InvIconsContinuation(&fx.app, backpack);
     TEST_ASSERT(App_InvIconsPending(&fx.app) == 0, "an emptied container wants nothing");
     pump(&fx);
     fixture_free(&fx);
@@ -429,7 +429,7 @@ test_texture_publish_is_a_task(void)
     int const ids[] = { 41, 41, 42 };
     int const again[] = { 41 };
 
-    printf("TEST: a texture a model wants is one parallel task until it lands\n");
+    printf("TEST: a texture a model wants is one continuation until it lands\n");
     fixture_init(&fx);
     App_TexturesWant(&fx.app, ids, 3);
     TEST_ASSERT(App_TexturePublishPending(&fx.app, 41), "41 is a pending task");
@@ -1325,7 +1325,7 @@ test_active_head_follows_its_npc(void)
  * The heads' bind (app_if_head_poll) runs AFTER the frame's last parallel
  * pump, just before the publish; a task it added there was ready at the
  * publish, and the strict contract aborted ("the game frame published a frame
- * over a ready parallel task IfModel: the parallel queue was not pumped to a
+ * over a ready continuation IfModel: the parallel queue was not pumped to a
  * standstill", dragon on the test client with reads 16 frames slow and the
  * race clock: Oziach's head task cancelled with its dialogue, the head asked
  * for again by the bind). The want is raised before the last pump

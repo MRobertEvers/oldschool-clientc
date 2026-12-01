@@ -1846,10 +1846,10 @@ main(void)
         struct App* app = calloc(1, sizeof(*app));
         static struct World loc_world;
         static char loc_builder[1];
-        struct Task_LocChange* change;
-        struct Task_LocChange* newer;
-        struct Task_LocChange* newest;
-        struct Task_LocChange probe;
+        struct Task_LocChangeContinuation* change;
+        struct Task_LocChangeContinuation* newer;
+        struct Task_LocChangeContinuation* newest;
+        struct Task_LocChangeContinuation probe;
         int seq = -1;
         int carried;
 
@@ -1868,12 +1868,12 @@ main(void)
         App_WorldLocChange(app, 12, 34, 0, 32744 /* loc */, 22 /* grounddecor */, 0);
         App_WorldSceneryAnim(app, 12, 34, 0, 22, 8068 /* seq */);
         TEST_EXEC_ASSERT(app->packet_runner.queue->head == NULL, "nothing on the packet FIFO");
-        TEST_EXEC_ASSERT(app->frame_runner.queue->head != NULL, "the change is a parallel task");
+        TEST_EXEC_ASSERT(app->frame_runner.queue->head != NULL, "the change is a continuation");
         TEST_EXEC_ASSERT(
             app->frame_runner.queue->head->next == NULL, "and the anim queued no task behind it");
         change = app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3);
         TEST_EXEC_ASSERT(
-            change == (struct Task_LocChange*)app->frame_runner.queue->head,
+            change == (struct Task_LocChangeContinuation*)app->frame_runner.queue->head,
             "the pending index finds it by view, tile, level and layer");
         TEST_EXEC_ASSERT(change->carry.unfound_set == 1, "nothing stood: the change keeps it");
         TEST_EXEC_ASSERT(change->carry.unfound_seq == 8068, "the sequence it keeps");
@@ -1891,9 +1891,9 @@ main(void)
         /* A second change for the tile replaces the first: one pending spawn
          * per tile and layer, overwritten. */
         App_WorldLocChange(app, 12, 34, 0, 32743, 22, 0);
-        newer = (struct Task_LocChange*)app->frame_runner.queue->head->next;
+        newer = (struct Task_LocChangeContinuation*)app->frame_runner.queue->head->next;
         TEST_EXEC_ASSERT(newer != NULL, "the second change is queued");
-        TEST_EXEC_ASSERT(change->par.cancelled, "and the first is cancelled");
+        TEST_EXEC_ASSERT(change->cont.cancelled, "and the first is cancelled");
         TEST_EXEC_ASSERT(
             app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3) == newer,
             "the newest change stands for the tile");
@@ -1920,7 +1920,7 @@ main(void)
         App_WorldLocChange(app, 12, 34, 0, 32742, 22, 0);
         newest = app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3);
         TEST_EXEC_ASSERT(newest != newer, "the third change is the pending spawn");
-        TEST_EXEC_ASSERT(newer->par.cancelled, "the landed one is replaced");
+        TEST_EXEC_ASSERT(newer->cont.cancelled, "the landed one is replaced");
         App_WorldSceneryAnim(app, 12, 34, 0, 22, 8071);
         TEST_EXEC_ASSERT(newest->carry.unfound_seq == 8071, "nothing stood: an unfound carry");
         TEST_EXEC_ASSERT(newer->carry.take_seq == 8070, "the replaced change gets nothing");
@@ -1959,7 +1959,7 @@ main(void)
         TEST_EXEC_ASSERT(newest->carry.any_seq == 8071, "under either condition");
         app->cfg.cache_kind = APP_CACHE_DAT2;
 
-        /* (An EFFECT -- a spotanim, a projectile -- is a parallel task of its
+        /* (An EFFECT -- a spotanim, a projectile -- is a continuation of its
          * own now, with its World row made at the packet:
          * app/test/app_tasks_effects_test.c.) */
 
@@ -2622,7 +2622,7 @@ main(void)
     }
 
     /*
-     * IF_SETPLAYERMODEL_*: the build is a parallel task (it holds nothing on
+     * IF_SETPLAYERMODEL_*: the build is a continuation (it holds nothing on
      * the packet queue), keyed on the widget and its close serial, and a
      * newer composition's build replaces an older one still loading.
      */
@@ -2639,15 +2639,15 @@ main(void)
         model = UIIfModels_ClaimPlayerModel(
             &app->if_models, (84 << 16) | 4, UITREE_SCENE_IF_PLAYER_MODEL_BASE, 0);
         model->composition = ++app->if_models.composition_serial;
-        App_IfPlayerModelBuildAdd(app, model);
+        App_IfPlayerModelBuildContinuation(app, model);
         key = RS_PendingKey_Component((84 << 16) | 4, 0);
-        TEST_EXEC_ASSERT(RS_Pending_Find(app->pending, APP_TASK_IF_PLAYER_MODEL_BUILD, key) != NULL,
-                         "the build is a pending parallel task");
+        TEST_EXEC_ASSERT(RS_Pending_Find(app->pending, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD, key) != NULL,
+                         "the build is a pending continuation");
         TEST_EXEC_ASSERT(app->packet_runner.queue->head == NULL, "and nothing waits on the packet queue");
         TEST_EXEC_ASSERT(app->frame_runner.queue->head != NULL, "it is on the parallel queue");
         model->composition = ++app->if_models.composition_serial;
-        App_IfPlayerModelBuildAdd(app, model);
-        TEST_EXEC_ASSERT(RS_Pending_Count(app->pending, APP_TASK_IF_PLAYER_MODEL_BUILD) == 1,
+        App_IfPlayerModelBuildContinuation(app, model);
+        TEST_EXEC_ASSERT(RS_Pending_Count(app->pending, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD) == 1,
                          "a newer composition's build replaces the older one");
 
         ToriRS_TaskQueue_Free(app->frame_runner.queue);
@@ -2656,7 +2656,7 @@ main(void)
         Assets_Free(app->assets);
         UIIfModels_Free(&app->if_models);
         free(app);
-        printf("ok - a player-model build is a parallel task, newest composition wins\n");
+        printf("ok - a player-model build is a continuation, newest composition wins\n");
     }
 
     UIIfTextStore_Free(&base_app->if_texts);

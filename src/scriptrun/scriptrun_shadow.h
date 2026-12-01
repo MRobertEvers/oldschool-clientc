@@ -150,7 +150,7 @@ ScriptrunShadow_BeginTick(
 
 /**
  * THE INVARIANT. Both zones run the same rules (scriptrun_zone.h), and the
- * headless client raises no parallel task (none of the kinds that exist
+ * headless client raises no continuation (none of the kinds that exist
  * changes game state once its asset is answered at once: scriptrun_zone.h's
  * list), so its pending index is empty at every tick end and its world must
  * equal the shadow's. A row in the ground, projectiles, map_anims, loc_anims

@@ -2,7 +2,7 @@
 #define SRC_GAME_RS_PENDING_H
 
 /*
- * THE PENDING INDEX: how a live parallel task is FOUND by what it is for.
+ * THE PENDING INDEX: how a live continuation is FOUND by what it is for.
  *
  * A packet handler whose work must not hold the packet queue (it waits on an
  * asset that is only drawn or heard) makes ONE task, carrying its own data,
@@ -30,7 +30,7 @@
  *
  * App-free: it knows the task header and nothing else. The task shape that
  * uses it (await, cancelled, late, wait for an earlier task's turn) is
- * game/rs_parallel_task.h; the client's half is app/app_parallel_task.h.
+ * game/rs_continuation.h; the client's half is app/app_continuation.h.
  */
 
 #include "engine/asset_requests.h"
@@ -41,7 +41,7 @@
 
 /* ---- kinds: one range per family ----------------------------------------
  *
- * A kind names what a parallel task is for, so a query can ask for it. Kind 0
+ * A kind names what a continuation is for, so a query can ask for it. Kind 0
  * is never a kind. Each family picks its kinds inside its own range, in its
  * own file, so two families cannot pick the same id and neither edits the
  * other's lines. A range is 32 ids; a family that needs more takes the spare
@@ -50,7 +50,7 @@
 enum RS_PendingKindRange
 {
     /* Reserved for the tests (game/test/rs_pending_test.c,
-     * game/test/rs_parallel_task_test.c). */
+     * game/test/rs_continuation_test.c). */
     RS_PENDING_KINDS_TEST_FIRST = 1,
     RS_PENDING_KINDS_TEST_LAST = 31,
     /* app/app_tasks_ground.c: ground items and widget icons. */
@@ -77,8 +77,8 @@ enum RS_PendingKindRange
     /* app/app_tasks_scripts.c: visual script operations. */
     RS_PENDING_KINDS_SCRIPTS_FIRST = 224,
     RS_PENDING_KINDS_SCRIPTS_LAST = 255,
-    /* The scene's own work, listed so a parallel task can wait on it by
-     * name (rs_parallel_task.h, PT_PARALLEL_AWAIT_REBUILD). */
+    /* The scene's own work, listed so a continuation can wait on it by
+     * name (rs_continuation.h, PT_CONTINUATION_AWAIT_REBUILD). */
     RS_PENDING_KINDS_WORLD_FIRST = 256,
     RS_PENDING_KINDS_WORLD_LAST = 287,
     /* The App's own asset tasks that belong to no packet family
@@ -222,11 +222,11 @@ RS_PendingKey_Equal(
            a.id == b.id && a.x == b.x && a.z == b.z && a.gen == b.gen;
 }
 
-/* ---- the common header every parallel task embeds ------------------------ */
+/* ---- the common header every continuation embeds ------------------------ */
 
 struct ToriRS_Task;
 
-struct RS_ParallelTask
+struct RS_Continuation
 {
     /* What it is for: a kind from its family's range and the key of its
      * target. */
@@ -236,7 +236,7 @@ struct RS_ParallelTask
     /* Listed in an index (between add and free). */
     uint8_t listed;
     /* Parked on its view's rebuild in the current wait for it
-     * (PT_APP_AWAIT_VIEW_REBUILT): what the wake's trace line keys on. */
+     * (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT): what the wake's trace line keys on. */
     uint8_t rebuild_parked;
     struct RS_PendingKey key;
     /* The view it belongs to (-1: none, an interface's or a song's) and that
@@ -255,16 +255,16 @@ struct RS_ParallelTask
      * the last awaited attempt ended. */
     int join;
     enum AssetOutcome outcome;
-    /* The task this header is embedded in (RS_ParallelTask_Add sets it):
+    /* The task this header is embedded in (RS_Continuation_Detach sets it):
      * what a cancel wakes, and whose end a later task for the key waits on.
      * NULL for a header listed by hand (a rebuild's). */
     struct ToriRS_Task* task;
 
     /* The index's links: every listed header, and its key's bucket. */
-    struct RS_ParallelTask* prev;
-    struct RS_ParallelTask* next;
-    struct RS_ParallelTask* bucket_prev;
-    struct RS_ParallelTask* bucket_next;
+    struct RS_Continuation* prev;
+    struct RS_Continuation* next;
+    struct RS_Continuation* bucket_prev;
+    struct RS_Continuation* bucket_next;
 };
 
 /* ---- the index ----------------------------------------------------------- */
@@ -289,7 +289,7 @@ RS_Pending_Free(struct RS_Pending* index);
 void
 RS_Pending_List(
     struct RS_Pending* index,
-    struct RS_ParallelTask* task,
+    struct RS_Continuation* task,
     int kind,
     struct RS_PendingKey key,
     int view,
@@ -300,11 +300,11 @@ RS_Pending_List(
 void
 RS_Pending_Unlist(
     struct RS_Pending* index,
-    struct RS_ParallelTask* task);
+    struct RS_Continuation* task);
 
 /** The newest task of `kind` for `key` that is not cancelled; NULL when none
  *  is pending. Valid until that task is freed. */
-struct RS_ParallelTask*
+struct RS_Continuation*
 RS_Pending_Find(
     struct RS_Pending const* index,
     int kind,
@@ -321,19 +321,19 @@ RS_Pending_CancelKey(
 /**
  * Is a task of `task`'s kind for its key, listed before it and not cancelled,
  * still pending? A task whose work must apply after an earlier one's for the
- * same key waits while this is true (PT_PARALLEL_AWAIT_TURN).
+ * same key waits while this is true (PT_CONTINUATION_AWAIT_TURN).
  */
 bool
 RS_Pending_EarlierPending(
     struct RS_Pending const* index,
-    struct RS_ParallelTask const* task);
+    struct RS_Continuation const* task);
 
 /** The latest of those earlier tasks (the one listed last before `task`), or
  *  NULL when none is pending: the one whose end a turn waits for. */
-struct RS_ParallelTask*
+struct RS_Continuation*
 RS_Pending_EarlierTask(
     struct RS_Pending const* index,
-    struct RS_ParallelTask const* task);
+    struct RS_Continuation const* task);
 
 /* ---- scopes -------------------------------------------------------------- */
 
@@ -451,7 +451,7 @@ struct RS_PendingStats
 struct RS_PendingStats
 RS_Pending_Stats(struct RS_Pending const* index);
 
-/** A task parks for its turn behind an earlier one (RS_ParallelTask_AskTurn). */
+/** A task parks for its turn behind an earlier one (RS_Continuation_AskTurn). */
 void
 RS_Pending_NoteTurnWait(struct RS_Pending* index);
 

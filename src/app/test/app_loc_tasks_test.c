@@ -1,5 +1,5 @@
 /*
- * The locs family's parallel tasks (app/app_tasks_locs.c) on a real root
+ * The locs family's continuations (app/app_tasks_locs.c) on a real root
  * world and builder, a deck view with its own, the real parallel queue and the
  * real pending index, with a fake loader for the assets a loc change waits on.
  *
@@ -235,7 +235,7 @@ deck_unbuilt(void)
 
 /* A rebuild of a view, as a REBUILD's packet task runs one: begun (the scene
  * goes, the view's built trigger is primed by the rebuild) ... committed. */
-static struct RS_ParallelTask g_rebuild;
+static struct RS_Continuation g_rebuild;
 static struct ToriRS_TriggerOwner g_rebuild_owner;
 
 static void
@@ -319,7 +319,7 @@ test_a_later_change_replaces_the_pending_one(void)
 {
     struct App* app = g_fx.app;
     struct World* world = app->world;
-    struct Task_LocChange* add;
+    struct Task_LocChangeContinuation* add;
     struct World_LocChange const* rec;
 
     printf("loc tasks: a delete replaces the add pending for its tile and layer\n");
@@ -329,7 +329,7 @@ test_a_later_change_replaces_the_pending_one(void)
     /* Another layer of the tile is its own key. */
     App_WorldLocChange(app, 20, 10, 0, 1003, SHAPE_DECOR, 0);
     App_WorldLocChange(app, 20, 10, 0, -1, SHAPE_WALL, 0);
-    T_ASSERT(add->par.cancelled, "the delete cancelled the add");
+    T_ASSERT(add->cont.cancelled, "the delete cancelled the add");
     T_ASSERT(
         app_loc_change_pending(app, WORLDVIEW_ROOT, 20, 10, 0, LAYER_DECOR) != NULL,
         "the other layer's add is untouched");
@@ -481,7 +481,7 @@ hold(
         pkt._loc_del.pos = pos;
         pkt._loc_del.info = info;
     }
-    App_ZonePacketHold(g_fx.app, &pkt, 8, 8, 0, view);
+    App_ZoneHeldContinuation(g_fx.app, &pkt, 8, 8, 0, view);
 }
 
 static void
@@ -500,7 +500,7 @@ test_held_zone_packets_wait_for_their_own_view(void)
 
         memset(&reset, 0, sizeof(reset));
         reset.name = PKT_NAME_UPDATE_ZONE_FULL_FOLLOWS;
-        App_ZonePacketHold(app, &reset, 8, 8, 0, DECK_VIEW);
+        App_ZoneHeldContinuation(app, &reset, 8, 8, 0, DECK_VIEW);
     }
     hold(PKT_NAME_LOC_ADD_CHANGE, (5 << 4) | 5, 3002, SHAPE_WALL << 2, DECK_VIEW);
     T_ASSERT(App_ZonePacketsHeld(app, DECK_VIEW), "the deck has packets held");
@@ -569,8 +569,8 @@ test_a_rebuild_carries_a_pending_change_over(void)
     struct App* app = g_fx.app;
     struct World* world = app->world;
     struct World_LocChange const* rec;
-    struct Task_LocChange* old;
-    struct Task_LocChange* carried;
+    struct Task_LocChangeContinuation* old;
+    struct Task_LocChangeContinuation* carried;
     int const old_base_x = world->_base_tile_x;
 
     printf("loc tasks: a change loading across a rebuild lands in the new scene\n");
@@ -592,7 +592,7 @@ test_a_rebuild_carries_a_pending_change_over(void)
     view_rebuild_begin(WORLDVIEW_ROOT, world);
     config_arrives(1010);
     pump();
-    T_ASSERT(!old->par.cancelled, "mid-rebuild the loaded change waits");
+    T_ASSERT(!old->cont.cancelled, "mid-rebuild the loaded change waits");
     T_ASSERT(record_at(world, 52, 50, 0, LAYER_WALL) == NULL, "and has not applied");
     /* The build moves the base 8 tiles east and completes, the kept records
      * shift with it, and the finish runs -- before the queue runs again. */
@@ -602,7 +602,7 @@ test_a_rebuild_carries_a_pending_change_over(void)
         world->loc_changes[i].x -= 8;
     App_WorldViewLoadFinish(app, WORLDVIEW_ROOT, 1);
     view_rebuild_commit();
-    T_ASSERT(old->par.cancelled, "the old scene's task is cancelled");
+    T_ASSERT(old->cont.cancelled, "the old scene's task is cancelled");
     carried = app_loc_change_pending(app, WORLDVIEW_ROOT, 44, 50, 0, LAYER_WALL);
     T_ASSERT(carried != NULL, "and carried to its tile in the new scene");
     T_ASSERT(carried && carried->carried, "marked as carried");

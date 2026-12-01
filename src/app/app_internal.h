@@ -232,7 +232,7 @@ struct RS_ChatFilters;
 struct RS_MinimenuBuildCtx;
 struct RS_MinimenuSelection;
 struct RS_PreloadStep;
-struct Task_AppSpawn;
+struct Task_SpawnContinuation;
 struct ToriDraw_Model;
 struct ToriRSChrome;
 struct ToriRSChromePrim;
@@ -510,13 +510,13 @@ enum AppSpawnKind
 };
 
 
-struct Task_AppSpawn
+struct Task_SpawnContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    /* Listed in app->pending while it is a parallel task (app_spawn_task_add:
+    /* Listed in app->pending while it is a continuation (app_spawn_continuation:
      * every kind but APP_SPAWN_ENTITY_SPOTANIM, the assets table's loader). */
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     /* The worldview cursor AS OF ENQUEUE (WorldviewRegistry_Active). Spawn tasks run
      * at the END of the exec FIFO, behind later packets — including the
@@ -527,7 +527,7 @@ struct Task_AppSpawn
      * asserting. */
     int view;
     /* No kind left here carries a scene generation. Projectiles, map
-     * graphics and loc changes, which did, are parallel tasks with their own
+     * graphics and loc changes, which did, are continuations with their own
      * (app/app_tasks_effects.c, app/app_tasks_locs.c). */
     enum AppSpawnKind kind;
     int tile_x;
@@ -1044,8 +1044,8 @@ app_rebuild_frames_note(
 
 /* The world a task that deferred its load may land in, or NULL when the
  * scene it was aimed at is gone: the view died, a rebuild replaced the scene,
- * or a rebuild is in progress (app_parallel_task.c, beside
- * App_ParallelTaskWorld, which is this on a task's header). The effect
+ * or a rebuild is in progress (app_continuation.c, beside
+ * App_ContinuationWorld, which is this on a task's header). The effect
  * spawns use it directly. */
 struct World*
 app_deferred_land_world(
@@ -1077,15 +1077,15 @@ app_obj_stack_model_resident(
     struct WorldEntity_ObjStack const* stack);
 
 
-/* ---- app_if_models.c: the CS2 host's lazy-model hooks ---- */
+/* ---- app_if_models.c: the CS2 host's model continuation hooks ---- */
 void
-app_cs2_widget_model_lazy(
+app_cs2_widget_model_continuation(
     void* user,
     int component_id,
     int model_id);
 
 void
-app_cs2_widget_npc_head_lazy(
+app_cs2_widget_npc_head_continuation(
     void* user,
     int component_id,
     int npc_id);
@@ -2695,14 +2695,14 @@ app_sync_textures(struct App* app);
 
 /** The textures models built since the last call want (at most 256): each
  *  already in the provider is published now, each not is one
- *  Task_TexturePublish, a failed or resident or pending one nothing. */
+ *  Task_TexturePublishContinuation, a failed or resident or pending one nothing. */
 void
 App_TexturesWant(
     struct App* app,
     int const* ids,
     int id_count);
 
-/** Is a Task_TexturePublish pending for texture `id` (tests, the want). */
+/** Is a Task_TexturePublishContinuation pending for texture `id` (tests, the want). */
 int
 App_TexturePublishPending(
     struct App const* app,
@@ -2714,7 +2714,7 @@ int
 app_logic_tick(struct App* app);
 
 /* The tick's music step: a request the player holds is installed by a
- * parallel task that awaits it (Task_MusicInstall), a newer song cancelling
+ * continuation that awaits it (Task_MusicInstallContinuation), a newer song cancelling
  * the older task. */
 void
 app_music_tick(struct App* app);
@@ -3400,21 +3400,21 @@ app_seq_bind_pending_drop(
 
 
 /* ---- app_world_spawn.c ---- */
-struct Task_AppSpawn*
-app_spawn_task_new(
+struct Task_SpawnContinuation*
+app_spawn_continuation_new(
     struct App* app,
     enum AppSpawnKind kind,
     int tile_x,
     int tile_z,
     int level);
 
-/* Add a spawn made by app_spawn_task_new (any kind but
+/* Add a spawn made by app_spawn_continuation_new (any kind but
  * APP_SPAWN_ENTITY_SPOTANIM) to the parallel queue: what it waits for is only
  * drawn, and nothing a packet or script reads waits behind it. */
 void
-app_spawn_task_add(
+app_spawn_continuation(
     struct App* app,
-    struct Task_AppSpawn* task);
+    struct Task_SpawnContinuation* task);
 
 bool
 app_npc_wants_zbuffer(

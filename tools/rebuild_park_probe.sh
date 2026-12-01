@@ -1,10 +1,10 @@
 #!/bin/bash
 # rebuild_park_probe.sh <embedded-server client> <out dir> [seconds]
 #
-# A parallel task parked on a LIVE background rebuild, shown by a run rather
-# than a test. The frame contract (app.h) says a parallel task that reaches
+# A continuation parked on a LIVE background rebuild, shown by a run rather
+# than a test. The frame contract (app.h) says a continuation that reaches
 # its apply while its view is being rebuilt parks on the view's built trigger
-# (PT_APP_AWAIT_VIEW_REBUILT), is woken by the commit, re-checks and applies
+# (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT), is woken by the commit, re-checks and applies
 # to the NEW scene or exits because its target is gone -- and never applies
 # to the scene being replaced. Every live run before this one printed
 # "0 parked on it" at each fire: packets behind a REBUILD are held, so only a

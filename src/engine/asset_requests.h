@@ -32,7 +32,7 @@
  *    Assets_State then says whether the table goes back for it), or the
  *    attempt was abandoned or replaced (DROPPED). Which queue the task is on
  *    is what makes the wait REQUIRED (the packet queue, a client script) or
- *    VISUAL (a parallel task on the parallel queue, app/app_parallel_task.h);
+ *    VISUAL (a continuation on the parallel queue, app/app_continuation.h);
  *    the call is the same.
  *  - Assets_Want(key): start loading; nobody waits (a prefetch, or an owner
  *    that asks residency itself when it next looks).
@@ -41,7 +41,7 @@
  * awaited it, never in a function the table calls: the ground-stack model,
  * the npc body, the deferred sequence bind, the texture publish
  * (app/app_textures.c) and the music install (app/app_tick.c) are each a
- * parallel task that awaits. (The callback waiter this replaced -- a landing
+ * continuation that awaits. (The callback waiter this replaced -- a landing
  * function per want, called from a landing pass, with late and landed
  * policies only it read -- is gone, with its last user, the music install.)
  *
@@ -58,7 +58,7 @@
  *             loader of the kind in flight; the older's awaiters are released
  *             DROPPED -- at once, or, while its loader runs, when it ends).
  * How late an arrival may still apply is the awaiting task's own `if` (it
- * knows when its packet came: App_ParallelTaskLate), not the table's.
+ * knows when its packet came: App_ContinuationLate), not the table's.
  *
  * Capacities grow explicitly up to a fixed ceiling; reaching it is an assert,
  * never a silent stop of dedupe.
@@ -90,7 +90,7 @@ enum AssetKind
     ASSET_KIND_OBJ_MODEL,
     /* No entries and no loader: its row is the back-off an icon whose model
      * chain did not come waits out before asking again (an inventory slot's
-     * Task_InvIcon, a widget icon's Task_WidgetIcon). */
+     * Task_InvIconContinuation, a widget icon's Task_WidgetIconContinuation). */
     ASSET_KIND_INV_ICONS,
     /* An interface group's component pack. */
     ASSET_KIND_IF_GROUP,

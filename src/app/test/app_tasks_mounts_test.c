@@ -1,7 +1,7 @@
 /*
  * The visual waits that left the main queue (step lo-mounts): what a mount, a
  * root build, IF_SETPLAYERMODEL_BODYTYPE, a developer or plugin spawn and a
- * plugin's loose head wait for only to DRAW is a parallel task, on a stack
+ * plugin's loose head wait for only to DRAW is a continuation, on a stack
  * App whose assets table has fake loaders the test answers by hand.
  *
  * Pins, for each conversion: the task is on the parallel queue and listed in
@@ -9,20 +9,20 @@
  * out (a later packet applies at once), and the close of what it was for --
  * the interface group, the old-format slot, the root, a logout -- cancels it.
  *
- *   - A sub mount (App_MountVisualsAdd): one task a model a group's widget
+ *   - A sub mount (App_MountVisualsContinuation): one task a model a group's widget
  *     waits for, keyed on the node's component and its group's close serial;
  *     a remount adds none twice; the group's close cancels them.
- *   - An old-format (dat1) slot mount (App_SlotVisualsAdd): the nodes under
+ *   - An old-format (dat1) slot mount (App_SlotVisualsContinuation): the nodes under
  *     the slot, found by the subtree (a dat1 component id carries no group);
  *     App_SlotVisualsCancel, before the slot is cleared, cancels them.
- *   - The root build (App_RootVisualsAdd): every model node of the tree;
+ *   - The root build (App_RootVisualsContinuation): every model node of the tree;
  *     App_MountsTreeCleared (the next root) cancels them.
  *   - A model that arrives binds; a node replaced while it loaded binds
  *     nothing.
  *   - IF_SETPLAYERMODEL_BODYTYPE waits on the packet queue for the idk
  *     configs only, never the default appearance's kit models.
- *   - A plugin object's spawn is a parallel task, not a packet-queue one.
- *   - app_if_head_enqueue: a head with no component is a parallel task keyed
+ *   - A plugin object's spawn is a continuation, not a packet-queue one.
+ *   - app_if_model_loose_continuation: a head with no component is a continuation keyed
  *     on what it loads, added once while on its way, asked again after it
  *     came with nothing.
  *
@@ -156,7 +156,7 @@ fixture_init(struct Fixture* fx)
 static void
 fixture_free(struct Fixture* fx)
 {
-    TEST_ASSERT(fx->app.frame_runner.queue->head == NULL, "every parallel task ended");
+    TEST_ASSERT(fx->app.frame_runner.queue->head == NULL, "every continuation ended");
     TEST_ASSERT(RS_Pending_Listed(fx->app.pending) == 0, "and unlisted itself");
     ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
     ToriRS_TaskQueue_Free(fx->app.packet_runner.queue);
@@ -322,7 +322,7 @@ test_group_mount(void)
     int32_t a;
     int32_t b;
 
-    printf("TEST: a sub mount's models are parallel tasks, one a model; the close cancels them\n");
+    printf("TEST: a sub mount's models are continuations, one a model; the close cancels them\n");
     fixture_init(&fx);
     root = push_layer(&fx, -1, (group << 16) | 0);
     a = push_model(&fx, root, (group << 16) | 1, 70);
@@ -332,12 +332,12 @@ test_group_mount(void)
      * model, and its own task's. */
     (void)push_model(&fx, root, (group << 16) | 3, UITREE_SCENE_NPC_HEAD_BASE | 1012);
 
-    TEST_ASSERT(App_MountVisualsAdd(&fx.app, group) == 1, "one task, for the one model not here");
-    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_TASK_MOUNT_MODEL, node_key(&fx, a)) != NULL,
+    TEST_ASSERT(App_MountVisualsContinuation(&fx.app, group) == 1, "one task, for the one model not here");
+    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_CONTINUATION_MOUNT_MODEL, node_key(&fx, a)) != NULL,
                 "keyed on the node's component and its group's close serial");
-    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_TASK_MOUNT_MODEL, node_key(&fx, b)) == NULL,
+    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_CONTINUATION_MOUNT_MODEL, node_key(&fx, b)) == NULL,
                 "none for the model that is here");
-    TEST_ASSERT(App_MountVisualsAdd(&fx.app, group) == 0, "a remount adds none twice");
+    TEST_ASSERT(App_MountVisualsContinuation(&fx.app, group) == 0, "a remount adds none twice");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 70, 0) == 1, "it asked for the model");
     TEST_ASSERT(loads_of_kind(ASSET_KIND_MODEL) == 1, "and for no scene composite as a cache model");
@@ -347,16 +347,16 @@ test_group_mount(void)
     add_model(&fx, 70);
     Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_MODEL, 70, 0), true);
     pump(&fx);
-    TEST_ASSERT(RS_Pending_Count(fx.app.pending, APP_TASK_MOUNT_MODEL) == 0, "the bind ended the task");
+    TEST_ASSERT(RS_Pending_Count(fx.app.pending, APP_CONTINUATION_MOUNT_MODEL) == 0, "the bind ended the task");
 
     /* Mounted again with a model not here; then the group closes. */
     fx.app.tree->components[a].u.rs_model.gamecache_model_id = 72;
-    TEST_ASSERT(App_MountVisualsAdd(&fx.app, group) == 1, "the widget's new model is a task");
+    TEST_ASSERT(App_MountVisualsContinuation(&fx.app, group) == 1, "the widget's new model is a task");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 72, 0) == 1, "it asked for it");
-    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_TASK_MOUNT_MODEL, node_key(&fx, a)) != NULL, "pending");
+    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_CONTINUATION_MOUNT_MODEL, node_key(&fx, a)) != NULL, "pending");
     App_MountsGroupClosed(&fx.app, group);
-    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_TASK_MOUNT_MODEL, node_key(&fx, a)) == NULL,
+    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_CONTINUATION_MOUNT_MODEL, node_key(&fx, a)) == NULL,
                 "closing the group cancels it");
     pump(&fx);
     TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "and it ended without its model");
@@ -377,7 +377,7 @@ test_replaced_node_binds_nothing(void)
     fixture_init(&fx);
     root = push_layer(&fx, -1, (group << 16) | 0);
     a = push_model(&fx, root, (group << 16) | 1, 80);
-    TEST_ASSERT(App_MountVisualsAdd(&fx.app, group) == 1, "a task");
+    TEST_ASSERT(App_MountVisualsContinuation(&fx.app, group) == 1, "a task");
     pump(&fx);
     /* The node goes (a script deleted it); the index is reused. */
     UITree_ClearChildren(fx.app.tree, root);
@@ -415,8 +415,8 @@ test_dat1_slot_mount(void)
     TEST_ASSERT(InterfaceOpen_SubtreeModelNodes(fx.app.tree, owner, nodes, 4) == 2,
                 "the subtree finds both model widgets");
 
-    TEST_ASSERT(App_SlotVisualsAdd(&fx.app, owner) == 2, "one task a model");
-    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_TASK_MOUNT_MODEL, node_key(&fx, a)) != NULL, "listed");
+    TEST_ASSERT(App_SlotVisualsContinuation(&fx.app, owner) == 2, "one task a model");
+    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_CONTINUATION_MOUNT_MODEL, node_key(&fx, a)) != NULL, "listed");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 90, 0) == 1 && loads_of(ASSET_KIND_MODEL, 91, 0) == 1,
                 "both asked for");
@@ -438,12 +438,12 @@ test_root_build(void)
     struct Fixture fx;
     int32_t root;
 
-    printf("TEST: the root build's models are parallel tasks; the next root cancels them\n");
+    printf("TEST: the root build's models are continuations; the next root cancels them\n");
     fixture_init(&fx);
     root = push_layer(&fx, -1, (161 << 16) | 0);
     (void)push_model(&fx, root, (161 << 16) | 3, 100);
     (void)push_model(&fx, root, (162 << 16) | 4, 101);
-    TEST_ASSERT(App_RootVisualsAdd(&fx.app) == 2, "every model node of the tree not here");
+    TEST_ASSERT(App_RootVisualsContinuation(&fx.app) == 2, "every model node of the tree not here");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 100, 0) == 1, "asked for");
     later_packet_applies(&fx, 0x7f000003);
@@ -487,14 +487,14 @@ static void
 test_plugin_object_spawn(void)
 {
     struct Fixture fx;
-    struct Task_AppSpawn* task;
+    struct Task_SpawnContinuation* task;
 
-    printf("TEST: a plugin object's spawn is a parallel task\n");
+    printf("TEST: a plugin object's spawn is a continuation\n");
     fixture_init(&fx);
-    task = app_spawn_task_new(&fx.app, APP_SPAWN_PLUGIN_OBJECT, 0, 0, 0);
+    task = app_spawn_continuation_new(&fx.app, APP_SPAWN_PLUGIN_OBJECT, 0, 0, 0);
     task->plugin_object = 7; /* no such object: it was destroyed */
-    app_spawn_task_add(&fx.app, task);
-    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_TASK_SPAWN_PLUGIN_OBJECT, RS_PendingKey_Id(7, 0)) != NULL,
+    app_spawn_continuation(&fx.app, task);
+    TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_CONTINUATION_SPAWN_PLUGIN_OBJECT, RS_PendingKey_Id(7, 0)) != NULL,
                 "listed under its handle");
     TEST_ASSERT(fx.app.packet_runner.queue->head == NULL, "not on the packet queue");
     TEST_ASSERT(queued(fx.app.frame_runner.queue) == 1, "on the parallel queue");
@@ -512,14 +512,14 @@ test_loose_head(void)
 {
     struct Fixture fx;
 
-    printf("TEST: app_if_head_enqueue: a head with no component is a parallel task\n");
+    printf("TEST: app_if_model_loose_continuation: a head with no component is a continuation\n");
     fixture_init(&fx);
-    app_if_head_enqueue(&fx.app, UI_IFHEAD_MODEL, -1, 120);
+    app_if_model_loose_continuation(&fx.app, UI_IFHEAD_MODEL, -1, 120);
     TEST_ASSERT(App_IfModelLoosePending(&fx.app, UI_IFHEAD_MODEL, 120), "keyed on what it loads");
     TEST_ASSERT(fx.app.packet_runner.queue->head == NULL, "not on the packet queue");
-    app_if_head_enqueue(&fx.app, UI_IFHEAD_MODEL, -1, 120);
+    app_if_model_loose_continuation(&fx.app, UI_IFHEAD_MODEL, -1, 120);
     TEST_ASSERT(queued(fx.app.frame_runner.queue) == 1, "asked again while on its way: one task");
-    app_if_head_enqueue(&fx.app, UI_IFHEAD_OBJ, -1, 120);
+    app_if_model_loose_continuation(&fx.app, UI_IFHEAD_OBJ, -1, 120);
     TEST_ASSERT(queued(fx.app.frame_runner.queue) == 2, "another kind is another head");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 120, 0) == 1, "it asked for the model");
@@ -530,7 +530,7 @@ test_loose_head(void)
     TEST_ASSERT(!App_IfModelLoosePending(&fx.app, UI_IFHEAD_MODEL, 120), "it ended");
     TEST_ASSERT(fx.app.if_models.head_count == 0, "and stored no component's head");
     /* Came with nothing to show: the next request asks again. */
-    app_if_head_enqueue(&fx.app, UI_IFHEAD_MODEL, -1, 120);
+    app_if_model_loose_continuation(&fx.app, UI_IFHEAD_MODEL, -1, 120);
     TEST_ASSERT(App_IfModelLoosePending(&fx.app, UI_IFHEAD_MODEL, 120), "asked again after nothing came");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 120, 0) == 2, "and loads it again");

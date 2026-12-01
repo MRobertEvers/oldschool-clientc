@@ -150,7 +150,7 @@ app_world_catch_up_object_seq(
 
 /* Try binding a loaded scene animation onto an element. Returns 1 when bound
  * OR permanently unbindable (failed/empty sentinel), 0 while still loading.
- * Task_SeqBind (app/app_tasks_entities.c) calls it when the sequence lands. */
+ * Task_SeqBindContinuation (app/app_tasks_entities.c) calls it when the sequence lands. */
 int
 app_world_try_bind_seq(
     struct App* app,
@@ -249,13 +249,13 @@ app_world_apply_seq_at(
     if( seq_id < 0 )
         return;
     /* A newer sequence on the element replaces a bind still waiting for an
-     * older one (App_EntitySeqBindWant cancels it), bound now or not. */
+     * older one (App_SeqBindContinuation cancels it), bound now or not. */
     App_EntitySeqBindCancel(app, element_id);
     if( app_world_try_bind_seq(app, element_id, seq_id, start_cycle) )
         return;
-    /* Not resident: a parallel task waits for it and binds it, catching the
+    /* Not resident: a continuation waits for it and binds it, catching the
      * frames up from `start_cycle` -- the clock runs from arrival. */
-    App_EntitySeqBindWant(app, element_id, seq_id, start_cycle);
+    App_SeqBindContinuation(app, element_id, seq_id, start_cycle);
 }
 
 /*

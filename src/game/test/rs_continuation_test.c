@@ -1,5 +1,5 @@
 /*
- * THE WORKED EXAMPLE of a parallel task (game/rs_parallel_task.h): the shape
+ * THE WORKED EXAMPLE of a continuation (game/rs_continuation.h): the shape
  * every family writes, on a parallel runner with a fake assets loader.
  *
  * Task_PaintTile is what a packet handler would add for "put model M on tile
@@ -19,12 +19,12 @@
  * already here applies on the first pass; two tasks for one key apply in
  * order even when the second's asset arrives first.
  *
- * Run: make -C src test-parallel-task
+ * Run: make -C src test-continuation
  */
 
 #include "asyncio.h"
 #include "engine/asset_requests.h"
-#include "game/rs_parallel_task.h"
+#include "game/rs_continuation.h"
 #include "game/rs_pending.h"
 #include "mem/torirs_mem.h"
 #include "task_runner.h"
@@ -200,7 +200,7 @@ struct Task_PaintTile
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct Example* ex;
     /* Its own data, copied from the packet. */
     int model_id;
@@ -223,37 +223,37 @@ Task_PaintTile_Run(
 
     PT_BEGIN(&self->pt);
     /* 1. Wait for what it needs. */
-    PT_PARALLEL_AWAIT_ASSET(ex->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
-    if( self->next_model_id >= 0 && RS_ParallelTask_AssetHere(&self->par) )
-        PT_PARALLEL_AWAIT_ASSET(
+    PT_CONTINUATION_AWAIT_ASSET(ex->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+    if( self->next_model_id >= 0 && RS_Continuation_AssetHere(&self->cont) )
+        PT_CONTINUATION_AWAIT_ASSET(
             ex->assets, AssetKey_Make(ASSET_KIND_MODEL, self->next_model_id, 0));
     /* 2. Cancelled or superseded while it waited. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
     {
         note(ex, self->label, "cancelled");
         PT_EXIT(&self->pt);
     }
     /* An earlier task for this tile applies first. */
-    PT_PARALLEL_AWAIT_TURN(ex->index);
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    PT_CONTINUATION_AWAIT_TURN(ex->index);
+    if( RS_Continuation_Cancelled(&self->cont) )
     {
         note(ex, self->label, "cancelled");
         PT_EXIT(&self->pt);
     }
     /* 3. Does the game still want it? */
-    if( ex->scene_serial[self->par.view] != self->par.scene_serial )
+    if( ex->scene_serial[self->cont.view] != self->cont.scene_serial )
     {
         note(ex, self->label, "scene");
         PT_EXIT(&self->pt);
     }
-    if( self->late_limit && RS_ParallelTask_LateCycles(&self->par, ex->now_cycle) > self->late_limit )
+    if( self->late_limit && RS_Continuation_LateCycles(&self->cont, ex->now_cycle) > self->late_limit )
     {
         note(ex, self->label, "late");
         PT_EXIT(&self->pt);
     }
     /* 4. Apply, reading the asset from the cache now. The policy for a
      * model that failed: the tile draws nothing. */
-    if( !RS_ParallelTask_AssetHere(&self->par) )
+    if( !RS_Continuation_AssetHere(&self->cont) )
     {
         note(ex, self->label, "absent");
         PT_EXIT(&self->pt);
@@ -267,7 +267,7 @@ static void
 Task_PaintTile_Free(struct ToriRS_Task* base)
 {
     struct Task_PaintTile* self = (struct Task_PaintTile*)base;
-    RS_ParallelTask_Release(self->ex->index, self->ex->assets, &self->par);
+    RS_Continuation_Release(self->ex->index, self->ex->assets, &self->cont);
     free(self);
 }
 
@@ -299,7 +299,7 @@ packet_paint_tile(
 
     assert(t);
     t->task.vtable = &Task_PaintTile_VTable;
-    strcpy(t->task.name, "PaintTile");
+    strcpy(t->task.name, "PaintTileContinuation");
     PT_INIT(&t->pt);
     t->ex = ex;
     t->model_id = model_id;
@@ -307,11 +307,11 @@ packet_paint_tile(
     snprintf(t->label, sizeof(t->label), "%s", label);
     if( supersede )
         (void)RS_Pending_CancelKey(ex->index, KIND_PAINT_TILE, tile_key(view, x));
-    RS_ParallelTask_Add(
+    RS_Continuation_Detach(
         ex->runner.queue,
         ex->index,
         &t->task,
-        &t->par,
+        &t->cont,
         KIND_PAINT_TILE,
         tile_key(view, x),
         view,
@@ -333,7 +333,7 @@ test_applies_when_the_asset_arrives(void)
     pump(&ex);
     TEST_ASSERT(ex.log_count == 0, "nothing applies before the model is here");
     TEST_ASSERT(ex.started_count == 1 && ex.started[0] == 100, "one load started");
-    TEST_ASSERT(RS_Pending_Find(ex.index, KIND_PAINT_TILE, tile_key(0, 1)) == &t->par,
+    TEST_ASSERT(RS_Pending_Find(ex.index, KIND_PAINT_TILE, tile_key(0, 1)) == &t->cont,
         "a later packet finds it pending by kind and key");
     pump(&ex);
     TEST_ASSERT(ex.log_count == 0, "and pumping again does nothing");
@@ -531,10 +531,10 @@ main(void)
     test_two_for_one_key_apply_in_order();
     if( g_failures )
     {
-        printf("rs_parallel_task_test: %d FAILED\n", g_failures);
+        printf("rs_continuation_test: %d FAILED\n", g_failures);
         return 1;
     }
-    printf("rs_parallel_task_test: all passed\n");
+    printf("rs_continuation_test: all passed\n");
     ToriMem_Shutdown();
     return 0;
 }

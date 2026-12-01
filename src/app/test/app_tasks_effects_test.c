@@ -481,7 +481,7 @@ test_projanim_specific_held_for_the_new_scene(void)
 
     World_ResetScene(fx.root, 60, 60, 104);
     World_SetLoadComplete(fx.root, true);
-    /* The held packet is a parallel task waiting for its view to be built
+    /* The held packet is a continuation waiting for its view to be built
      * (app/app_tasks_locs.c); the pump applies it. */
     pump(&fx);
     CHECK(count_active(&fx.root->entities.projectile) == 1, "applied once the scene is built");

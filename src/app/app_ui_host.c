@@ -417,7 +417,7 @@ app_inv_ui_host_change(
 
     /* Every slot of it whose item has no icon is wanted now (a task each,
      * app/app_tasks_if_assets.c); nothing scans the inventories later. */
-    App_InvIconsWant(app, container_id);
+    App_InvIconsContinuation(app, container_id);
 
     UITree_HostInputsChanged(&app->ui_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY));
     RedrawRequest_Raise(&app->redraw_request);

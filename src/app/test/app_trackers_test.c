@@ -4,8 +4,8 @@
  * whose assets table has fake loaders the test answers by hand.
  *
  * Pins:
- *   - A player's body fetch (game/task_entity_assets.c, EntityAssets_
- *     WantPlayerBody) is ONE parallel task per distinct body in flight,
+ *   - A player's body fetch (game/task_entity_assets.c,
+ *     EntityAssets_PlayerBodyContinuation) is ONE continuation per distinct body in flight,
  *     listed in the pending index: a second appearance naming the same body
  *     adds nothing (each block queued its own fetch before), a different body
  *     is its own task, a resident body none; each part loads once however
@@ -222,12 +222,12 @@ test_player_body_is_one_listed_task(void)
     body(a, 7);
     body(b, 8);
 
-    TEST_ASSERT(EntityAssets_WantPlayerBody(&fx.app, a, 0, seqs, 7) == 1, "the first block fetches");
-    TEST_ASSERT(EntityAssets_WantPlayerBody(&fx.app, a, 0, seqs, 7) == 0,
+    TEST_ASSERT(EntityAssets_PlayerBodyContinuation(&fx.app, a, 0, seqs, 7) == 1, "the first block fetches");
+    TEST_ASSERT(EntityAssets_PlayerBodyContinuation(&fx.app, a, 0, seqs, 7) == 0,
         "a second block naming the same body adds nothing");
     TEST_ASSERT(EntityAssets_PlayerBodyPending(&fx.app) == 1 && queued(&fx) == 1, "one task");
-    TEST_ASSERT(EntityAssets_WantPlayerBody(&fx.app, a, 1, seqs, 7) == 1, "another gender is another body");
-    TEST_ASSERT(EntityAssets_WantPlayerBody(&fx.app, b, 0, seqs, 7) == 1, "another kit is another body");
+    TEST_ASSERT(EntityAssets_PlayerBodyContinuation(&fx.app, a, 1, seqs, 7) == 1, "another gender is another body");
+    TEST_ASSERT(EntityAssets_PlayerBodyContinuation(&fx.app, b, 0, seqs, 7) == 1, "another kit is another body");
     TEST_ASSERT(EntityAssets_PlayerBodyPending(&fx.app) == 3, "three bodies, three tasks");
     TEST_ASSERT(!RS_PendingKey_Equal(
                     EntityAssets_PlayerBodyKey(a, 0, seqs, 7), EntityAssets_PlayerBodyKey(b, 0, seqs, 7)),
@@ -246,7 +246,7 @@ test_player_body_is_one_listed_task(void)
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 70, 0) == 1, "then the kit's model, once");
     TEST_ASSERT(EntityAssets_PlayerBodyPending(&fx.app) == 3, "every fetch still waits");
-    TEST_ASSERT(EntityAssets_WantPlayerBody(&fx.app, a, 0, seqs, 7) == 0,
+    TEST_ASSERT(EntityAssets_PlayerBodyContinuation(&fx.app, a, 0, seqs, 7) == 0,
         "a block arriving meanwhile still finds its fetch");
 
     /* A logout cancels every fetch. */
@@ -267,7 +267,7 @@ test_player_body_resident_wants_nothing(void)
     fixture_init(&fx);
     for( int i = 0; i < 12; i++ )
         slots[i] = -1;
-    TEST_ASSERT(EntityAssets_WantPlayerBody(&fx.app, slots, 0, seqs, 1) == 0, "nothing to fetch");
+    TEST_ASSERT(EntityAssets_PlayerBodyContinuation(&fx.app, slots, 0, seqs, 1) == 0, "nothing to fetch");
     TEST_ASSERT(queued(&fx) == 0, "no task");
     fixture_free(&fx);
 }

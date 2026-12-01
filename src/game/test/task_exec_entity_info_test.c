@@ -190,7 +190,7 @@ test_npc_info_count_zero_despawns_all(void)
     app.net = test_net();
     app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&app.esync);
-    /* The parallel tasks an npc's removal cancels are found here. */
+    /* The continuations an npc's removal cancels are found here. */
     app.pending = RS_Pending_New();
 
     register_npc(&app, 101, 500, 10, 20, 20);
@@ -225,7 +225,7 @@ test_npc_origin_is_root_for_shore_and_aboard_observers(void)
     app.net = test_net();
     app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&app.esync);
-    /* The parallel tasks an npc's removal cancels are found here. */
+    /* The continuations an npc's removal cancels are found here. */
     app.pending = RS_Pending_New();
     register_local_player(&app, 100, 7, 4, 4);
     struct WorldEntity_Player* player = World_PlayerGetByServerPid(app.world, 7);
@@ -279,7 +279,7 @@ test_npc_info_unresolvable_entry_keeps_list_positions(void)
     app.net = test_net();
     app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&app.esync);
-    /* The parallel tasks an npc's removal cancels are found here. */
+    /* The continuations an npc's removal cancels are found here. */
     app.pending = RS_Pending_New();
 
     /* One tracked npc, but the wire says it is tracking two. */
@@ -313,7 +313,7 @@ test_npc_info_count_shrink_keeps_prefix(void)
     app.net = test_net();
     app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&app.esync);
-    /* The parallel tasks an npc's removal cancels are found here. */
+    /* The continuations an npc's removal cancels are found here. */
     app.pending = RS_Pending_New();
 
     register_npc(&app, 201, 500, 20, 30, 30);
@@ -359,7 +359,7 @@ test_player_info_unresolvable_entry_keeps_list_positions(void)
     app.net = test_net();
     app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&app.esync);
-    /* The parallel tasks an npc's removal cancels are found here. */
+    /* The continuations an npc's removal cancels are found here. */
     app.pending = RS_Pending_New();
 
     register_local_player(&app, 400, 7, 39, 40);
@@ -393,7 +393,7 @@ test_player_info_count_zero_despawns_others(void)
     app.net = test_net();
     app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&app.esync);
-    /* The parallel tasks an npc's removal cancels are found here. */
+    /* The continuations an npc's removal cancels are found here. */
     app.pending = RS_Pending_New();
 
     /* Local must already exist so SET_LOCAL does not try to spawn (needs a
@@ -459,7 +459,7 @@ test_npc_info_resident_sequence_queues_nothing(void)
 
     app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&app.esync);
-    /* The parallel tasks an npc's removal cancels are found here. */
+    /* The continuations an npc's removal cancels are found here. */
     app.pending = RS_Pending_New();
     app.provider = &provider;
     app.frame_runner.queue = ToriRS_TaskQueue_New();
@@ -627,7 +627,7 @@ test_multinpc_interface_head_loads_selected_child(void)
         VarPManager_SetVarpTypes(&app.varps, &varp_type, 1),
         "chathead fixture varps initialized");
     app.provider = &provider;
-    /* The parallel queue: the head's task (Task_IfModel) runs there, listed
+    /* The parallel queue: the head's task (Task_IfModelContinuation) runs there, listed
      * in the pending index. */
     app.frame_runner.queue = ToriRS_TaskQueue_New();
     CacheProvider_SetAssetQueue(&provider, app.frame_runner.queue);
@@ -757,7 +757,7 @@ fixture_init(struct EntityFixture* fx)
 static void
 fixture_free(struct EntityFixture* fx)
 {
-    /* The queue first: every parallel task unlists itself as it is freed. */
+    /* The queue first: every continuation unlists itself as it is freed. */
     ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
@@ -833,7 +833,7 @@ npc_in_slot(
 
 /*
  * (a) An npc whose body is not resident exists at once, draws nothing, and
- * one parallel task waits for its body; it is announced once its add record
+ * one continuation waits for its body; it is announced once its add record
  * has placed it (E1, E2), with its server slot (E10). Removing it cancels the
  * task.
  */
@@ -902,7 +902,7 @@ test_npc_retype_newest_body_wins(void)
     RsprotInfoOp ops[3];
     RsprotInfoOp change[2];
     struct WorldEntity_NPC* npc;
-    struct RS_ParallelTask* pending;
+    struct RS_Continuation* pending;
 
     fixture_init(&fx);
     fixture_npctype(&fx, 500, 777);

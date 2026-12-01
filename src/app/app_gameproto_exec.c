@@ -8,7 +8,7 @@
  * For each packet, in this order: the model (RS_ServerState_Apply, the one
  * copy of the rules both clients run), then what only this client does with
  * it -- tree pokes, CS2 transmits and hooks, redraws, client scripts, audio,
- * and the parallel tasks and asset wants for what must not hold the packet
+ * and the continuations and asset wants for what must not hold the packet
  * pump. The families whose record still lives in the scene or the tree
  * (zones, locs, ground items, projectiles, interface mounts, world entities)
  * are applied here whole. The arms that write only a tree are the game
@@ -407,7 +407,7 @@ zone_view_ready(
  * after REBUILD_REGION, docs/ORANGE_WEDGE.md §17). It is held for THAT view,
  * with the zone base, plane and view as of NOW -- a later header moves the
  * base, the tick fence resets the cursor -- and applies once the view is
- * built, in arrival order (App_ZonePacketHold, app/app_tasks_locs.c). A
+ * built, in arrival order (App_ZoneHeldContinuation, app/app_tasks_locs.c). A
  * packet for a built view with packets still held for it is held behind
  * them, so arrival order holds within the view.
  */
@@ -430,7 +430,7 @@ zone_exec_or_hold(
     memset(&pkt, 0, sizeof(pkt));
     if( !zone_sub_packet_copy(&pkt, name, payload) )
         return;
-    App_ZonePacketHold(app, &pkt, at->base_x, at->base_z, at->level, at->view);
+    App_ZoneHeldContinuation(app, &pkt, at->base_x, at->base_z, at->level, at->view);
 }
 
 void

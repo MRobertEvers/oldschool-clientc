@@ -5496,11 +5496,11 @@ exec_set_object(
          * An ICON cell does not wait. Store the obj on the node now — the
          * row's ops, tooltip and stack number all read it, and only the
          * picture is missing — and let the app bake and bind the icon off the
-         * script's back (see RS_CS2Host.widget_obj_icon_lazy).
+         * script's back (see RS_CS2Host.widget_obj_icon_continuation).
          *
          * A MODEL widget draws the obj in 3D: the set poses it now
          * (rs_cs2_pose_obj_model) and its task binds the model once it is
-         * here (widget_obj_model_lazy, just below). A host with neither hook
+         * here (widget_obj_model_continuation, just below). A host with neither hook
          * yields as before.
          */
         int32_t const pending_idx =
@@ -5508,10 +5508,10 @@ exec_set_object(
         bool const draws_model =
             pending_idx >= 0 && tree->components[pending_idx].type == UIELEM_RS_MODEL;
 
-        if( !draws_model && host->widget_obj_icon_lazy )
+        if( !draws_model && host->widget_obj_icon_continuation )
         {
             (void)UITree_ApplyObject(tree, component_id, obj_id, count, -1, 0, num_mode);
-            host->widget_obj_icon_lazy(host->world_user, component_id, obj_id, count);
+            host->widget_obj_icon_continuation(host->world_user, component_id, obj_id, count);
             return CS2VM_EXECNO_OK;
         }
         /* A MODEL widget's model is visual too (task_cs2_run.c, the yield
@@ -5523,12 +5523,12 @@ exec_set_object(
          * A set whose objtype is not resident yet cannot pose: the script
          * waits for the obj below, as every set did before the lazy path,
          * and poses when it resumes. */
-        if( draws_model && host->widget_obj_model_lazy && rs_cs2_obj_pose_ready(host, obj_id, count) )
+        if( draws_model && host->widget_obj_model_continuation && rs_cs2_obj_pose_ready(host, obj_id, count) )
         {
             (void)UITree_ApplyObject(tree, component_id, obj_id, count, -1, 0, num_mode);
             (void)rs_cs2_apply_model(host, component_id, -1);
             rs_cs2_pose_obj_model(host, component_id, ObjModelLoad_RenderObjId(provider, obj_id, count));
-            host->widget_obj_model_lazy(host->world_user, component_id, obj_id, count, num_mode);
+            host->widget_obj_model_continuation(host->world_user, component_id, obj_id, count, num_mode);
             return CS2VM_EXECNO_OK;
         }
         if( !rs_cs2_await_spent(thread, exact_request->kind, obj_id, count) )
@@ -6426,12 +6426,12 @@ exec_widget_set_model(
     if( model_id >= 0 && !rs_cs2_model_ready(host, model_id) )
     {
         /* Not resident: the app loads and binds it off the script's back and
-         * the script continues -- see RS_CS2Host.widget_model_lazy. */
-        if( host->widget_model_lazy )
+         * the script continues -- see RS_CS2Host.widget_model_continuation. */
+        if( host->widget_model_continuation )
         {
             if( host->widget_visual_cancel )
                 host->widget_visual_cancel(host->world_user, component_id);
-            host->widget_model_lazy(host->world_user, component_id, model_id);
+            host->widget_model_continuation(host->world_user, component_id, model_id);
             return CS2VM_EXECNO_OK;
         }
         if( !rs_cs2_await_spent(vm, exact_request->kind, model_id, -1) )
@@ -6467,12 +6467,12 @@ exec_widget_set_model_kind(
         !rs_cs2_model_ready(host, model_id) )
     {
         /* Not resident: the app loads and binds it off the script's back and
-         * the script continues -- see RS_CS2Host.widget_model_lazy. */
-        if( host->widget_model_lazy )
+         * the script continues -- see RS_CS2Host.widget_model_continuation. */
+        if( host->widget_model_continuation )
         {
             if( host->widget_visual_cancel )
                 host->widget_visual_cancel(host->world_user, component_id);
-            host->widget_model_lazy(host->world_user, component_id, model_id);
+            host->widget_model_continuation(host->world_user, component_id, model_id);
             return CS2VM_EXECNO_OK;
         }
         if( !rs_cs2_await_spent(vm, exact_request->kind, model_id, -1) )
@@ -6495,10 +6495,10 @@ exec_widget_set_model_kind(
              * now the loc's, which draws nothing until its config and models
              * are here -- the reference's IfType.getModel answers null and
              * the draw skips it -- and the app binds it when they are. */
-            if( host->widget_loc_model_lazy )
+            if( host->widget_loc_model_continuation )
             {
                 (void)rs_cs2_apply_model(host, component_id, -1);
-                host->widget_loc_model_lazy(host->world_user, component_id, model_id);
+                host->widget_loc_model_continuation(host->world_user, component_id, model_id);
                 return CS2VM_EXECNO_OK;
             }
             if( !rs_cs2_await_spent(vm, exact_request->kind, model_id, -1) )
@@ -6518,11 +6518,11 @@ exec_widget_set_model_kind(
     {
         if( !rs_cs2_npc_head_ready(host, model_id) )
         {
-            if( host->widget_npc_head_lazy )
+            if( host->widget_npc_head_continuation )
             {
                 if( host->widget_visual_cancel )
                     host->widget_visual_cancel(host->world_user, component_id);
-                host->widget_npc_head_lazy(host->world_user, component_id, model_id);
+                host->widget_npc_head_continuation(host->world_user, component_id, model_id);
                 return CS2VM_EXECNO_OK;
             }
             if( !rs_cs2_await_spent(vm, exact_request->kind, model_id, -1) )
@@ -13361,8 +13361,9 @@ RS_CS2Host_Exec(
     F(script_callback) F(script_callback_user) F(script_callback_running) F(loc_at_coord)          \
     F(item_search) F(item_search_user)                                                             \
     F(coord_in_scene) F(player_slot_by_name) F(worldentity_config_name) F(npc_by_uid)               \
-    F(widget_model_lazy) F(widget_npc_head_lazy) F(widget_model_direct) F(widget_obj_icon_lazy)    \
-    F(widget_loc_model_lazy) F(widget_obj_model_lazy) F(pack_models_lazy) F(widget_visual_cancel)  \
+    F(widget_model_continuation) F(widget_npc_head_continuation) F(widget_model_direct)            \
+    F(widget_obj_icon_continuation) F(widget_loc_model_continuation)                               \
+    F(widget_obj_model_continuation) F(pack_models_continuation) F(widget_visual_cancel)           \
     F(assets) F(player_route) F(objs_on_coord) F(world_user) F(varcs) F(loot) F(worldmap) F(viewport_w)      \
     F(viewport_h) F(battery_percent) F(battery_charging) F(network_kind) F(renderer_active)        \
     F(renderer_available) F(renderer_refused) F(renderer_launch_flagged) F(renderer_picked)        \

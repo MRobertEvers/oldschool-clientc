@@ -199,7 +199,7 @@ change(
     struct RS_LocChange c;
 
     RS_LocChange_Fill(&c, x, z, 0, loc_id, SHAPE_WALL, 0, 0x1f, none);
-    (void)RS_LocChange_Add(&host, 0, &c, NULL, (unsigned)s_core->tick, 1);
+    (void)RS_LocChangeContinuation(&host, 0, &c, NULL, (unsigned)s_core->tick, 1);
 }
 
 static void
@@ -211,7 +211,7 @@ merge(
 {
     struct RS_LocHost const host = ScriptrunTasks_LocHost(s_core->tasks);
 
-    RS_LocMerge_Add(&host, 0, x, z, 0, SHAPE_WALL, start, end);
+    RS_LocMergeContinuation(&host, 0, x, z, 0, SHAPE_WALL, start, end);
 }
 
 /* ---- the tests ------------------------------------------------------------- */

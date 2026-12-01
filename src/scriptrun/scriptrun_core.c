@@ -1068,7 +1068,7 @@ core_zone_sub(
         core_zone_loc_tile(core, &host, pkt->pos, &x, &z, &level);
         RS_LocChange_Fill(&c, x, z, level, pkt->loc_id, pkt->info >> 2, pkt->info & 3,
             pkt->op_flags & 0x1f, pkt->ops);
-        (void)RS_LocChange_Add(&host, core->active_world, &c, NULL, (unsigned)core->tick, 1);
+        (void)RS_LocChangeContinuation(&host, core->active_world, &c, NULL, (unsigned)core->tick, 1);
         break;
     }
     case PKT_NAME_LOC_DEL:
@@ -1076,7 +1076,7 @@ core_zone_sub(
         struct PktLocDel const* pkt = payload;
         core_zone_loc_tile(core, &host, pkt->pos, &x, &z, &level);
         RS_LocChange_Fill(&c, x, z, level, -1, pkt->info >> 2, pkt->info & 3, 0x1f, none);
-        (void)RS_LocChange_Add(&host, core->active_world, &c, NULL, (unsigned)core->tick, 1);
+        (void)RS_LocChangeContinuation(&host, core->active_world, &c, NULL, (unsigned)core->tick, 1);
         break;
     }
     case PKT_NAME_LOC_MERGE:
@@ -1084,7 +1084,7 @@ core_zone_sub(
         /* The loc model riding with the player is drawn, not kept. */
         struct PktLocMerge const* pkt = payload;
         core_zone_loc_tile(core, &host, pkt->pos, &x, &z, &level);
-        RS_LocMerge_Add(&host, core->active_world, x, z, level, pkt->info >> 2, pkt->start, pkt->end);
+        RS_LocMergeContinuation(&host, core->active_world, x, z, level, pkt->info >> 2, pkt->start, pkt->end);
         break;
     }
     case PKT_NAME_SOUND_AREA:
@@ -1322,7 +1322,7 @@ core_replace_standing(struct ScriptrunCore* core)
 
         RS_LocChange_Fill(&c, rec->x, rec->z, rec->level, rec->new_type, rec->new_shape,
             rec->new_angle, rec->op_flags, rec->ops);
-        (void)RS_LocChange_Add(&host, 0, &c, NULL, (unsigned)core->tick, 0);
+        (void)RS_LocChangeContinuation(&host, 0, &c, NULL, (unsigned)core->tick, 0);
     }
 }
 

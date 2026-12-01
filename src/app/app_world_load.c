@@ -257,7 +257,7 @@ app_world_map_poll(struct App* app)
  * App_PumpAsync). A load begun while another is still gathering replaces
  * it: the earlier gather is cancelled, its loaders run on into the cache.
  * The rebuild of the root view is listed in the pending index from the
- * begin to the finish (App_ViewRebuildBegin), so a parallel task waits for
+ * begin to the finish (App_ViewRebuildBegin), so a continuation waits for
  * it by name.
  */
 struct AppWorldLocalLoad
@@ -268,7 +268,7 @@ struct AppWorldLocalLoad
     int pending;
     int chunk_count;
     int chunks[WORLD_REBUILD_JOB_MAX_CHUNKS * 2];
-    struct RS_ParallelTask rebuild;
+    struct RS_Continuation rebuild;
     /* App_RunOnce's serial when it began (TORIRS_REBUILD_TIMING's frames). */
     uint64_t begun_run_once;
 };

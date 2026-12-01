@@ -1,6 +1,6 @@
 /*
  * The loc tasks both clients run (game/rs_loc_tasks.h): a loc change and a
- * loc merge, each the one shape of a parallel task (game/rs_parallel_task.h)
+ * loc merge, each the one shape of a continuation (game/rs_continuation.h)
  * -- it carries its own data, its run function reads top to bottom, await,
  * cancelled?, still wanted?, apply, with no `switch` in it, and its free
  * makes the one release call.
@@ -53,8 +53,8 @@ RS_LocTasks_CancelKey(
     int n;
 
     assert(host);
-    n = RS_Pending_CancelKey(host->pending, RS_LOC_TASK_CHANGE, key) +
-        RS_Pending_CancelKey(host->pending, RS_LOC_TASK_MERGE, key);
+    n = RS_Pending_CancelKey(host->pending, RS_CONTINUATION_LOC_CHANGE, key) +
+        RS_Pending_CancelKey(host->pending, RS_CONTINUATION_LOC_MERGE, key);
     if( n > 0 )
         host_changed(host);
     return n;
@@ -88,22 +88,22 @@ RS_LocChange_Fill(
 /* ---- TASK_LOCCHANGE ------------------------------------------------------- */
 
 static int
-Task_LocChange_Run(
+Task_LocChangeContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
-Task_LocChange_Free(struct ToriRS_Task* base);
+Task_LocChangeContinuation_Free(struct ToriRS_Task* base);
 
-static struct ToriRS_TaskVTable Task_LocChange_VTable = {
-    .run = Task_LocChange_Run,
-    .free = Task_LocChange_Free,
+static struct ToriRS_TaskVTable Task_LocChangeContinuation_VTable = {
+    .run = Task_LocChangeContinuation_Run,
+    .free = Task_LocChangeContinuation_Free,
 };
 
 /* One link of the chain: the record `self->resolved_id` is here (or failed).
  * Note what the change's own record says, and step to the child the varps
  * pick. Returns false when the chain ends here. Not a protothread. */
 static bool
-loc_change_resolve_step(struct Task_LocChange* self)
+loc_change_resolve_step(struct Task_LocChangeContinuation* self)
 {
     struct RS_LocHost const* host = &self->host;
     struct ToriRS_Location* cfg = host->ops->location(host->ctx, self->resolved_id);
@@ -138,7 +138,7 @@ loc_change_resolve_step(struct Task_LocChange* self)
  * one after another were a round trip each (an open-door variant is commonly
  * absent from the map build's preload). Not a protothread. */
 static void
-loc_change_want_models(struct Task_LocChange* self)
+loc_change_want_models(struct Task_LocChangeContinuation* self)
 {
     struct RS_LocHost const* host = &self->host;
     struct Assets* assets = host->assets;
@@ -146,7 +146,7 @@ loc_change_want_models(struct Task_LocChange* self)
         self->resolved_id >= 0 ? host->ops->location(host->ctx, self->resolved_id) : NULL;
     int entries = 0;
 
-    assert(self->par.join == 0);
+    assert(self->cont.join == 0);
     if( cfg && cfg->models && cfg->lengths )
         entries = cfg->shapes ? cfg->shapes_and_model_count : 1;
     for( int i = 0; i < entries; i++ )
@@ -154,19 +154,19 @@ loc_change_want_models(struct Task_LocChange* self)
             if( cfg->models[i][j] >= 0 )
                 (void)Assets_Await(
                     assets, AssetKey_Make(ASSET_KIND_MODEL, cfg->models[i][j], 0),
-                    &self->par.join);
+                    &self->cont.join);
     self->seq_id = cfg && cfg->seq_id >= 0 ? cfg->seq_id : self->base_seq;
     if( self->seq_id >= 0 )
         (void)Assets_Await(
-            assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0), &self->par.join);
+            assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0), &self->cont.join);
 }
 
 static int
-Task_LocChange_Run(
+Task_LocChangeContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_LocChange* self = (struct Task_LocChange*)base;
+    struct Task_LocChangeContinuation* self = (struct Task_LocChangeContinuation*)base;
     struct RS_LocHost const* host = &self->host;
     struct World* world;
     int carried_seq = -1;
@@ -186,32 +186,32 @@ Task_LocChange_Run(
              self->resolved_id >= 0 && self->resolve_depth < RS_LOC_RESOLVE_DEPTH;
              self->resolve_depth++ )
         {
-            PT_PARALLEL_AWAIT_ASSET(
+            PT_CONTINUATION_AWAIT_ASSET(
                 host->assets,
                 AssetKey_Make(ASSET_KIND_CONFIG, self->resolved_id, ASSET_CONFIG_LOC));
-            if( RS_ParallelTask_Cancelled(&self->par) )
+            if( RS_Continuation_Cancelled(&self->cont) )
                 PT_EXIT(&self->pt);
             if( !loc_change_resolve_step(self) )
                 break;
         }
         loc_change_want_models(self);
-        PT_PARALLEL_AWAIT_ASSETS(host->assets);
+        PT_CONTINUATION_AWAIT_ASSETS(host->assets);
     }
 
     /* 2. Replaced by a newer change for this key, or its scope went. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
 
     /* 3. Still wanted? Its scene mid-rebuild is not an answer yet: the
      * rebuild of its view is waited out, by name, and its finish carries
      * the change over (or drops it) by cancelling it. */
     if( host->ops->built_trigger )
-        PT_PARALLEL_AWAIT_REBUILD(
-            host->ops->built_trigger(host->ctx, self->par.view),
-            !host->ops->scene_building(host->ctx, &self->par));
-    if( RS_ParallelTask_Cancelled(&self->par) )
+        PT_CONTINUATION_AWAIT_REBUILD(
+            host->ops->built_trigger(host->ctx, self->cont.view),
+            !host->ops->scene_building(host->ctx, &self->cont));
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
-    world = host->ops->world(host->ctx, &self->par, "loc change");
+    world = host->ops->world(host->ctx, &self->cont, "loc change");
     if( !world )
         PT_EXIT(&self->pt);
     /* A loc whose own record the cache could not serve cannot be placed (the
@@ -227,7 +227,7 @@ Task_LocChange_Run(
 
     /* 4. Apply. */
     carried = self->change.loc_id >= 0 && RS_LocChange_Carried(self, &carried_seq);
-    host->ops->place(host->ctx, self->par.view, world, &self->change, -1, carried, carried_seq);
+    host->ops->place(host->ctx, self->cont.view, world, &self->change, -1, carried, carried_seq);
     if( host->ops->applied )
         host->ops->applied(host->ctx, self, carried, carried_seq);
 
@@ -235,18 +235,18 @@ Task_LocChange_Run(
 }
 
 static void
-Task_LocChange_Free(struct ToriRS_Task* base)
+Task_LocChangeContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_LocChange* self = (struct Task_LocChange*)base;
+    struct Task_LocChangeContinuation* self = (struct Task_LocChangeContinuation*)base;
     struct RS_LocHost const host = self->host;
 
-    host.ops->release(host.ctx, &self->par);
+    host.ops->release(host.ctx, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
     host_changed(&host);
 }
 
-struct Task_LocChange*
-RS_LocChange_Add(
+struct Task_LocChangeContinuation*
+RS_LocChangeContinuation(
     struct RS_LocHost const* host,
     int view,
     struct RS_LocChange const* c,
@@ -254,7 +254,7 @@ RS_LocChange_Add(
     unsigned tick,
     int drive_row)
 {
-    struct Task_LocChange* task;
+    struct Task_LocChangeContinuation* task;
     struct World const* world;
     struct RS_PendingKey key;
 
@@ -266,8 +266,8 @@ RS_LocChange_Add(
     (void)RS_LocTasks_CancelKey(host, key);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_LocChange_VTable;
-    strncpy(task->task.name, "LocChange", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_LocChangeContinuation_VTable;
+    strncpy(task->task.name, "LocChangeContinuation", sizeof(task->task.name) - 1);
     PT_INIT(&task->pt);
     task->host = *host;
     task->change = *c;
@@ -280,24 +280,24 @@ RS_LocChange_Add(
     task->seq_id = -1;
     if( carry )
         task->carry = *carry;
-    host->ops->add(host->ctx, &task->task, &task->par, RS_LOC_TASK_CHANGE, key, view);
+    host->ops->detach(host->ctx, &task->task, &task->cont, RS_CONTINUATION_LOC_CHANGE, key, view);
     host_changed(host);
     return task;
 }
 
-static struct Task_LocChange*
-loc_change_of(struct RS_ParallelTask* par)
+static struct Task_LocChangeContinuation*
+loc_change_of(struct RS_Continuation* cont)
 {
-    struct Task_LocChange* task;
+    struct Task_LocChangeContinuation* task;
 
-    if( !par )
+    if( !cont )
         return NULL;
-    task = (struct Task_LocChange*)((char*)par - offsetof(struct Task_LocChange, par));
-    assert(task->task.vtable == &Task_LocChange_VTable);
+    task = (struct Task_LocChangeContinuation*)((char*)cont - offsetof(struct Task_LocChangeContinuation, cont));
+    assert(task->task.vtable == &Task_LocChangeContinuation_VTable);
     return task;
 }
 
-struct Task_LocChange*
+struct Task_LocChangeContinuation*
 RS_LocChange_Pending(
     struct RS_LocHost const* host,
     int view,
@@ -309,7 +309,7 @@ RS_LocChange_Pending(
     assert(host);
     return loc_change_of(RS_Pending_Find(
         host->pending,
-        RS_LOC_TASK_CHANGE,
+        RS_CONTINUATION_LOC_CHANGE,
         RS_PendingKey_View(
             view, scene_x, scene_z, level, layer, host->ops->view_gen(host->ctx, view))));
 }
@@ -326,7 +326,7 @@ RS_LocMerge_Pending(
     assert(host);
     return RS_Pending_Find(
                host->pending,
-               RS_LOC_TASK_MERGE,
+               RS_CONTINUATION_LOC_MERGE,
                RS_PendingKey_View(
                    view, scene_x, scene_z, level, layer,
                    host->ops->view_gen(host->ctx, view))) != NULL;
@@ -336,7 +336,7 @@ int
 RS_LocChange_OfView(
     struct RS_LocHost const* host,
     int view,
-    struct Task_LocChange** out,
+    struct Task_LocChangeContinuation** out,
     int cap)
 {
     struct ToriRS_TaskQueue* queue;
@@ -348,12 +348,12 @@ RS_LocChange_OfView(
         return 0;
     for( struct ToriRS_Task* t = queue->head; t; t = t->next )
     {
-        struct Task_LocChange* task;
+        struct Task_LocChangeContinuation* task;
 
-        if( t->vtable != &Task_LocChange_VTable )
+        if( t->vtable != &Task_LocChangeContinuation_VTable )
             continue;
-        task = (struct Task_LocChange*)t;
-        if( task->par.cancelled || task->par.view != view )
+        task = (struct Task_LocChangeContinuation*)t;
+        if( task->cont.cancelled || task->cont.view != view )
             continue;
         if( n < cap )
             out[n] = task;
@@ -364,7 +364,7 @@ RS_LocChange_OfView(
 
 void
 RS_LocChange_Carry(
-    struct Task_LocChange* pending,
+    struct Task_LocChangeContinuation* pending,
     int seq_id,
     int stood)
 {
@@ -383,7 +383,7 @@ RS_LocChange_Carry(
 
 void
 RS_LocChange_Take(
-    struct Task_LocChange* landed,
+    struct Task_LocChangeContinuation* landed,
     int seq_id)
 {
     assert(landed);
@@ -394,7 +394,7 @@ RS_LocChange_Take(
 
 int
 RS_LocChange_Carried(
-    struct Task_LocChange const* task,
+    struct Task_LocChangeContinuation const* task,
     int* out_seq_id)
 {
     assert(task);
@@ -412,11 +412,11 @@ RS_LocChange_Carried(
 
 /* ---- TASK_LOCMERGE -------------------------------------------------------- */
 
-struct Task_LocMerge
+struct Task_LocMergeContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct RS_LocHost host;
     /* The tile and layer it hides (scene tile of its view, cache level). */
     int x;
@@ -429,15 +429,15 @@ struct Task_LocMerge
 };
 
 static int
-Task_LocMerge_Run(
+Task_LocMergeContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io);
 static void
-Task_LocMerge_Free(struct ToriRS_Task* base);
+Task_LocMergeContinuation_Free(struct ToriRS_Task* base);
 
-static struct ToriRS_TaskVTable Task_LocMerge_VTable = {
-    .run = Task_LocMerge_Run,
-    .free = Task_LocMerge_Free,
+static struct ToriRS_TaskVTable Task_LocMergeContinuation_VTable = {
+    .run = Task_LocMergeContinuation_Run,
+    .free = Task_LocMergeContinuation_Free,
 };
 
 /* The record for the merge's key after its hide: what the key's FIRST change
@@ -445,7 +445,7 @@ static struct ToriRS_TaskVTable Task_LocMerge_VTable = {
 static bool
 loc_merge_restore_of(
     struct World const* world,
-    struct Task_LocMerge const* self,
+    struct Task_LocMergeContinuation const* self,
     struct RS_LocChange* out)
 {
     static const char none[5][32] = { { 0 }, { 0 }, { 0 }, { 0 }, { 0 } };
@@ -467,12 +467,12 @@ loc_merge_restore_of(
 }
 
 static int
-Task_LocMerge_Run(
+Task_LocMergeContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
     static const char none[5][32] = { { 0 }, { 0 }, { 0 }, { 0 }, { 0 } };
-    struct Task_LocMerge* self = (struct Task_LocMerge*)base;
+    struct Task_LocMergeContinuation* self = (struct Task_LocMergeContinuation*)base;
     struct RS_LocHost const* host = &self->host;
     struct World* world;
     struct RS_LocChange c;
@@ -481,46 +481,46 @@ Task_LocMerge_Run(
     PT_BEGIN(&self->pt);
 
     /* 1. Wait for the hide's time (Client-TS locChangeCreate's t1+1). */
-    PT_PARALLEL_AWAIT_CYCLE(host->clock, self->hide_at);
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    PT_CONTINUATION_AWAIT_CYCLE(host->clock, self->hide_at);
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
-    world = host->ops->world(host->ctx, &self->par, "loc merge");
+    world = host->ops->world(host->ctx, &self->cont, "loc merge");
     if( !world )
         PT_EXIT(&self->pt);
     /* The hide: a delete, which loads nothing. Its record is a merge's. */
     RS_LocChange_Fill(&c, self->x, self->z, self->level, -1, self->shape, 0, 0x1f, none);
     host->ops->place(
-        host->ctx, self->par.view, world, &c,
+        host->ctx, self->cont.view, world, &c,
         (int)(self->restore_at - host->ops->cycle(host->ctx)), 0, -1);
 
     /* 2. Wait for the restore's time (t2+1). */
-    PT_PARALLEL_AWAIT_CYCLE(host->clock, self->restore_at);
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    PT_CONTINUATION_AWAIT_CYCLE(host->clock, self->restore_at);
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
-    world = host->ops->world(host->ctx, &self->par, "loc merge");
+    world = host->ops->world(host->ctx, &self->cont, "loc merge");
     if( !world )
         PT_EXIT(&self->pt);
     /* The restore is a change like any other: it waits for the old loc's
      * models, and replaces this task as its key's pending entry. */
     if( loc_merge_restore_of(world, self, &c) )
-        (void)RS_LocChange_Add(host, self->par.view, &c, NULL, host->ops->tick(host->ctx), 0);
+        (void)RS_LocChangeContinuation(host, self->cont.view, &c, NULL, host->ops->tick(host->ctx), 0);
 
     PT_END(&self->pt);
 }
 
 static void
-Task_LocMerge_Free(struct ToriRS_Task* base)
+Task_LocMergeContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_LocMerge* self = (struct Task_LocMerge*)base;
+    struct Task_LocMergeContinuation* self = (struct Task_LocMergeContinuation*)base;
     struct RS_LocHost const host = self->host;
 
-    host.ops->release(host.ctx, &self->par);
+    host.ops->release(host.ctx, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
     host_changed(&host);
 }
 
 void
-RS_LocMerge_Add(
+RS_LocMergeContinuation(
     struct RS_LocHost const* host,
     int view,
     int scene_x,
@@ -530,7 +530,7 @@ RS_LocMerge_Add(
     int start_cycle,
     int end_cycle)
 {
-    struct Task_LocMerge* task;
+    struct Task_LocMergeContinuation* task;
     struct RS_PendingKey key;
     uint32_t now;
 
@@ -541,8 +541,8 @@ RS_LocMerge_Add(
     (void)RS_LocTasks_CancelKey(host, key);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_LocMerge_VTable;
-    strncpy(task->task.name, "LocMerge", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_LocMergeContinuation_VTable;
+    strncpy(task->task.name, "LocMergeContinuation", sizeof(task->task.name) - 1);
     PT_INIT(&task->pt);
     task->host = *host;
     task->x = scene_x;
@@ -551,7 +551,7 @@ RS_LocMerge_Add(
     task->shape = shape;
     task->hide_at = now + (uint32_t)start_cycle + 1u;
     task->restore_at = now + (uint32_t)end_cycle + 1u;
-    host->ops->add(host->ctx, &task->task, &task->par, RS_LOC_TASK_MERGE, key, view);
+    host->ops->detach(host->ctx, &task->task, &task->cont, RS_CONTINUATION_LOC_MERGE, key, view);
     host_changed(host);
 }
 
@@ -584,8 +584,8 @@ RS_LocTasks_CancelZone(
             {
                 struct RS_PendingKey key = RS_PendingKey_View(view, x, z, level, layer, gen);
 
-                cancelled += RS_Pending_CancelKey(host->pending, RS_LOC_TASK_CHANGE, key);
-                cancelled += RS_Pending_CancelKey(host->pending, RS_LOC_TASK_MERGE, key);
+                cancelled += RS_Pending_CancelKey(host->pending, RS_CONTINUATION_LOC_CHANGE, key);
+                cancelled += RS_Pending_CancelKey(host->pending, RS_CONTINUATION_LOC_MERGE, key);
             }
         }
     }
@@ -679,7 +679,7 @@ RS_LocTasks_ZoneReset(
         (void)RS_LocTasks_CancelZone(host, view, base_x, base_z, zone_level);
     count = RS_LocZone_ResetRecords(world, base_x, base_z, levels, built, restores);
     for( int i = 0; i < count; i++ )
-        (void)RS_LocChange_Add(host, view, &restores[i], NULL, tick, 1);
+        (void)RS_LocChangeContinuation(host, view, &restores[i], NULL, tick, 1);
     return count;
 }
 
@@ -687,8 +687,8 @@ void
 RS_LocTasks_CancelAll(struct RS_LocHost const* host)
 {
     assert(host);
-    if( RS_Pending_Cancel(host->pending, RS_PendingScope_Kind(RS_LOC_TASK_CHANGE)) +
-            RS_Pending_Cancel(host->pending, RS_PendingScope_Kind(RS_LOC_TASK_MERGE)) >
+    if( RS_Pending_Cancel(host->pending, RS_PendingScope_Kind(RS_CONTINUATION_LOC_CHANGE)) +
+            RS_Pending_Cancel(host->pending, RS_PendingScope_Kind(RS_CONTINUATION_LOC_MERGE)) >
         0 )
         host_changed(host);
 }

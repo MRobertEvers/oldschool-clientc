@@ -54,9 +54,9 @@ struct Task_GameProtoExec
     int wev_scene_size;
     int32_t wev_zones[PKT_MAP_REBUILD_ZONES];
     /* A blocking rebuild, listed in the pending index from before its gather
-     * to after its finish (App_ViewRebuildBegin): what a parallel task
+     * to after its finish (App_ViewRebuildBegin): what a continuation
      * waiting out the rebuild of the view waits on, by name. */
-    struct RS_ParallelTask rebuild;
+    struct RS_Continuation rebuild;
     /* The session this packet arrived in (RS_EntitySync::epoch). */
     uint32_t epoch;
 };
@@ -287,7 +287,7 @@ Task_GameProtoExec_Run(
 
     /* Entity command streams decode + apply inside their own awaited tasks,
      * which wait only for the npc configs the stream names. Bodies, sequences
-     * and spot animations are not awaited: each is a parallel task
+     * and spot animations are not awaited: each is a continuation
      * (app/app_tasks_entities.c). Everything else applies
      * synchronously; handlers that mutate interfaces enqueue slot-mount
      * tasks BEHIND this one on the same serial queue, so ordering with later
@@ -360,7 +360,7 @@ Task_GameProtoExec_Run(
          * and in one piece. */
         memset(&self->gather_report, 0, sizeof(self->gather_report));
         /* This task owns the root view's built trigger from here to the
-         * finish: a parallel task waiting out the rebuild parks on it. */
+         * finish: a continuation waiting out the rebuild parks on it. */
         App_ViewRebuildBegin(app, &self->rebuild, WORLDVIEW_ROOT, ToriRS_TaskOwner(&self->task));
         PT_TASK_AWAITSELF_IF(CreateTask_WorldGather(
             app->provider, rebuild_view(self)->builder, app->frame_runner.queue, self->chunks,
@@ -383,7 +383,7 @@ Task_GameProtoExec_Run(
          *
          * After the gather, not before it. The old scene is live for as long
          * as the assets take, and a loc change that was waiting on its model
-         * lands on the frame queue in that time (Task_AppSpawn_Run ->
+         * lands on the frame queue in that time (Task_SpawnContinuation_Run ->
          * World_SceneryRemove). Drained before the await, those removals
          * reached the reset still queued: the build handed their element
          * ids to new scenery, the next tick's drain freed them, and the

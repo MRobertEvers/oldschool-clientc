@@ -46,7 +46,7 @@ int g_failures;
  * says so; the rest stays zeroed, the table's default models. `esync` has to
  * be Init'd because a zeroed one carries local pid 0, which the clear would
  * then try to remove from a world that does not exist here. The logout
- * cancels every pending parallel task, so the pending index (and the assets
+ * cancels every pending continuation, so the pending index (and the assets
  * table it is made after) is made too. A session's end empties the friend
  * and ignore lists through the host, so the host is handed the social store
  * as App_Init hands it (app.c, RS_CS2Host_SetSocial).

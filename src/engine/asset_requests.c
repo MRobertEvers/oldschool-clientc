@@ -43,7 +43,7 @@
  *               newer starting when the older's ends, and a song that finishes
  *               loading after a newer request is not installed (was
  *               request_loading, cleared under a running load). The install
- *               task that awaits it is app/app_tick.c's Task_MusicInstall.
+ *               task that awaits it is app/app_tick.c's Task_MusicInstallContinuation.
  *  SKYBOX       a new skybox replaces the old; a failed load is retried with
  *               back-off (was asked once per want and never again).
  *  REF_TABLE    loaded once while every map square waits on it (was

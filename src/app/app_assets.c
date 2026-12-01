@@ -139,7 +139,7 @@ asset_start_leaf(
     {
         /* The type, then its model and sequence together (each of those
          * through the table in turn). */
-        struct Task_AppSpawn* spawn = app_spawn_task_new(app, APP_SPAWN_ENTITY_SPOTANIM, 0, 0, 0);
+        struct Task_SpawnContinuation* spawn = app_spawn_continuation_new(app, APP_SPAWN_ENTITY_SPOTANIM, 0, 0, 0);
         spawn->spotanim_id = key.id;
         spawn->entity_element_id = -1;
         child = &spawn->task;

@@ -59,7 +59,7 @@ app_world_reconcile_player_transmog(
  * before it animates it.
  *
  * "Stands there NOW" maps onto this client's pending loc changes directly. A
- * change waits as a parallel task for its config and models, as the deob's
+ * change waits as a continuation for its config and models, as the deob's
  * waits in its pending list, and it applies to the scene only once they are
  * here; until then the scene holds exactly what the deob's holds -- the old
  * loc. So the sequence is applied to the scene synchronously, here, and the
@@ -90,8 +90,8 @@ App_WorldSceneryAnim(
     int seq_id)
 {
     struct World* world = NULL;
-    struct Task_LocChange* pending = NULL;
-    struct Task_LocChange* landed = NULL;
+    struct Task_LocChangeContinuation* pending = NULL;
+    struct Task_LocChangeContinuation* landed = NULL;
     int const view = WorldviewRegistry_Active(&app->worldviews);
     int const layer = World_LocShapeToLayer(loc_shape);
     int stood = 0;
@@ -266,7 +266,7 @@ app_world_npc_mount_body(
     else if( !app_world_npc_models_resident(app, npctype) )
     {
         /* The body is on the wire: the npc draws nothing until its body task
-         * (App_EntityNpcBodyWant) mounts it -- the one rule for "no body
+         * (App_NpcBodyContinuation) mounts it -- the one rule for "no body
          * yet", the spawn's too. Keeping the old type's model drew the npc
          * as what it no longer is (FAULTS E7). Not a failure: say nothing. */
         model = ToriDraw_ModelNew(0, 0, 0);
@@ -497,7 +497,7 @@ App_WorldApplyNpcType(
             /* The type's body, when it is not resident yet: an npc the
              * server named waits for it on the parallel queue. */
             if( npc->server_slot >= 0 )
-                App_EntityNpcBodyWant(app, world_idx);
+                App_NpcBodyContinuation(app, world_idx);
             /* The drawn type changed; base_npc_id -- the multinpc shell --
              * did not. A plugin keyed on the shell, which is how anything
              * tagging an npc has to be keyed, keeps its tag across this. */
@@ -879,7 +879,7 @@ app_world_reconcile_player_body(
      * whole too when a held item stands in for part of it -- the team below
      * reads its configs, and the override ends back on it. Both checks ask
      * for what they lack (CacheProvider_ModelReady), whether it is still
-     * coming from PlayerBodyLand / PlayerHeldLand or left the cache after it
+     * coming from PlayerBodyContinuation / PlayerHeldLand or left the cache after it
      * landed -- an eviction, a reload -- so both run every time. */
     {
         int const appearance_ready =

@@ -12,7 +12,7 @@
  * _ClearTile make (app/app_world_rebuild.c); the effect log is
  * game/rs_effect_log.h, the one push and decode both clients run. What the
  * real client does on top is presentation (models, plugin notices, the
- * overlay, redraws) and is left out, as is every parallel task those
+ * overlay, redraws) and is left out, as is every continuation those
  * families raise: each only attaches a body (a ground stack's model, a
  * projectile's or a map graphic's spotanim), so none changes game state and
  * none is raised here (scriptrun_core.h, the list of kinds).
@@ -38,7 +38,7 @@
  *     loc's cache level (zone_loc_tile_at's bridge climb), for
  *     RS_EFFECT_LOC_ANIM_LIFE_TICKS server ticks.
  *
- * THE PARALLEL TASKS, AND WHAT THIS CLIENT DOES WITH EACH. The ONE list of
+ * THE CONTINUATIONS, AND WHAT THIS CLIENT DOES WITH EACH. The ONE list of
  * every kind the real client raises on its parallel queue (game/rs_pending.h
  * ranges, app/app_tasks_*.c). A kind whose apply writes game state is an
  * App-free core in src/game that this client runs too, on its own parallel

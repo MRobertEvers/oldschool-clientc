@@ -281,7 +281,7 @@ host_npc_retype(
 /* A new player's appearance, past the World write: the local name to the
  * chatbox, and the body's assets. The body is derived from the entity each
  * frame (app_world_reconcile_player_body) and rebuilt only once every part is
- * resident; PlayerBodyLand is only the fetch, on the parallel queue, so the
+ * resident; PlayerBodyContinuation is only the fetch, on the parallel queue, so the
  * packet pipeline never parks on it. See game/task_entity_assets.h. */
 static void
 host_player_appearance(
@@ -300,7 +300,7 @@ host_player_appearance(
      * the assets table. The fetch below still runs for the stances. */
     if( appearance->npc_id >= 0 )
         EntityAssets_WantPlayerTransmog(app, appearance->npc_id);
-    (void)EntityAssets_WantPlayerBody(app, appearance->slots, appearance->gender, seqs, 7);
+    (void)EntityAssets_PlayerBodyContinuation(app, appearance->slots, appearance->gender, seqs, 7);
 }
 
 static void
@@ -317,9 +317,9 @@ host_present(
         App_EntityNpcGone(app, n->slot);
         break;
     case RS_ENTITY_NOTE_NPC_SPAWNED:
-        /* Its body: none yet unless it is resident; a parallel task mounts it
+        /* Its body: none yet unless it is resident; a continuation mounts it
          * when it is. */
-        App_EntityNpcBodyWant(app, n->idx);
+        App_NpcBodyContinuation(app, n->idx);
         break;
     case RS_ENTITY_NOTE_NPC_ADDED:
         /* Tell the drive ring and the plugins (FAULTS E2), and run the

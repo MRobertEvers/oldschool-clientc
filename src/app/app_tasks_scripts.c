@@ -1,5 +1,5 @@
 /*
- * PARALLEL TASKS: VISUAL SCRIPT OPERATIONS.
+ * CONTINUATIONS: VISUAL SCRIPT OPERATIONS.
  *
  * What belongs here: the client-script operations that only put something
  * on screen (a model set on a widget, an object on a MODEL widget, a
@@ -10,13 +10,13 @@
  * them made from inside a script keeps the remedy the client has for it
  * (released a bounded number per logic tick), expressed as tasks.
  *
- * Each task here has the one shape (game/rs_parallel_task.h,
- * app/app_parallel_task.h): it embeds struct RS_ParallelTask, carries its
- * own data copied from the packet, is added with App_ParallelTaskAdd to the
+ * Each task here has the one shape (game/rs_continuation.h,
+ * app/app_continuation.h): it embeds struct RS_Continuation, carries its
+ * own data copied from the packet, is added with App_ContinuationDetach to the
  * parallel queue (app->frame_runner) as an ordinary task, and its run
  * function reads top to bottom -- await, cancelled?, still wanted?, apply --
  * with its policies as `if`s in that body and no `switch` in it. Its free
- * calls App_ParallelTaskRelease. Its kinds come from
+ * calls App_ContinuationRelease. Its kinds come from
  * RS_PENDING_KINDS_SCRIPTS_FIRST .. RS_PENDING_KINDS_SCRIPTS_LAST
  * (game/rs_pending.h), defined in this file; what other units of the layer
  * call into this family is declared in this family's own section of
@@ -27,13 +27,16 @@
  * task here (the model, npc head and icon forms are app/app_if_models.c's and
  * app/app_tasks_ground.c's):
  *
- *   Task_ScriptLocModel    cc_setlocmodel: the loc's config, then each of
+ *   Task_ScriptLocModelContinuation
+ *                          cc_setlocmodel: the loc's config, then each of
  *                          its models (a chain: the ids are in the config).
- *   Task_ScriptObjModel    cc_setobject on a MODEL widget: the obj's model
+ *   Task_ScriptObjModelContinuation
+ *                          cc_setobject on a MODEL widget: the obj's model
  *                          composite, then the host's model half
  *                          (RS_CS2Host_SetObjectModelLanded; the set
  *                          already wrote the pose).
- *   Task_ScriptPackModels  a pack a script's COMPONENT yield baked: the
+ *   Task_ScriptPackModelsContinuation
+ *                          a pack a script's COMPONENT yield baked: the
  *                          models, npc configs and player kit its widgets
  *                          name, then the bind the bake did when they were
  *                          awaited before it.
@@ -108,13 +111,13 @@ app_script_widget_live(
     return idx;
 }
 
-/* ---- Task_ScriptLocModel -------------------------------------------------- */
+/* ---- Task_ScriptLocModelContinuation ------------------------------------- */
 
-struct Task_ScriptLocModel
+struct Task_ScriptLocModelContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     struct AppScriptWidget widget;
     int loc_id;
@@ -122,11 +125,11 @@ struct Task_ScriptLocModel
 };
 
 static int
-Task_ScriptLocModel_Run(
+Task_ScriptLocModelContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_ScriptLocModel* self = (struct Task_ScriptLocModel*)base;
+    struct Task_ScriptLocModelContinuation* self = (struct Task_ScriptLocModelContinuation*)base;
     struct App* app = self->app;
     int32_t idx;
     int scene_id;
@@ -135,9 +138,9 @@ Task_ScriptLocModel_Run(
     PT_BEGIN(&self->pt);
 
     /* The loc's config names its models; then each of them. */
-    PT_PARALLEL_AWAIT_ASSET(
+    PT_CONTINUATION_AWAIT_ASSET(
         app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->loc_id, ASSET_CONFIG_LOC));
-    for( self->model_i = 0; !RS_ParallelTask_Cancelled(&self->par); self->model_i++ )
+    for( self->model_i = 0; !RS_Continuation_Cancelled(&self->cont); self->model_i++ )
     {
         int const* ids;
         int count;
@@ -149,11 +152,11 @@ Task_ScriptLocModel_Run(
         count = loc ? UITreeSceneBridge_LocModelIds(loc, &ids) : 0;
         if( self->model_i >= count )
             break;
-        PT_PARALLEL_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, ids[self->model_i], 0));
+        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, ids[self->model_i], 0));
     }
 
     /* A newer set on the widget replaced this one. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
     /* Its interface closed, or the node went, while it loaded. */
     idx = app_script_widget_live(app, &self->widget);
@@ -171,54 +174,54 @@ Task_ScriptLocModel_Run(
 }
 
 static void
-Task_ScriptLocModel_Free(struct ToriRS_Task* base)
+Task_ScriptLocModelContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_ScriptLocModel* self = (struct Task_ScriptLocModel*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_ScriptLocModelContinuation* self = (struct Task_ScriptLocModelContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_ScriptLocModel_VTable = {
-    .run = Task_ScriptLocModel_Run,
-    .free = Task_ScriptLocModel_Free,
+static struct ToriRS_TaskVTable Task_ScriptLocModelContinuation_VTable = {
+    .run = Task_ScriptLocModelContinuation_Run,
+    .free = Task_ScriptLocModelContinuation_Free,
 };
 
 void
-app_cs2_widget_loc_model_lazy(
+app_cs2_widget_loc_model_continuation(
     void* user,
     int component_id,
     int loc_id)
 {
     struct App* app = (struct App*)user;
-    struct Task_ScriptLocModel* task;
+    struct Task_ScriptLocModelContinuation* task;
 
     assert(app);
     assert(loc_id >= 0);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_ScriptLocModel_VTable;
-    strncpy(task->task.name, "ScriptLocModel", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_ScriptLocModelContinuation_VTable;
+    strncpy(task->task.name, "ScriptLocModelContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->widget = app_script_widget(app, component_id);
     task->loc_id = loc_id;
     PT_INIT(&task->pt);
-    RS_Pending_CancelKey(app->pending, APP_SCRIPT_TASK_LOC_MODEL, app_script_widget_key(&task->widget));
-    App_ParallelTaskAdd(
+    RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_LOC_MODEL, app_script_widget_key(&task->widget));
+    App_ContinuationDetach(
         app,
         &task->task,
-        &task->par,
-        APP_SCRIPT_TASK_LOC_MODEL,
+        &task->cont,
+        APP_CONTINUATION_SCRIPT_LOC_MODEL,
         app_script_widget_key(&task->widget),
         -1);
 }
 
-/* ---- Task_ScriptObjModel -------------------------------------------------- */
+/* ---- Task_ScriptObjModelContinuation ------------------------------------- */
 
-struct Task_ScriptObjModel
+struct Task_ScriptObjModelContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     struct AppScriptWidget widget;
     int obj_id;
@@ -227,11 +230,11 @@ struct Task_ScriptObjModel
 };
 
 static int
-Task_ScriptObjModel_Run(
+Task_ScriptObjModelContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_ScriptObjModel* self = (struct Task_ScriptObjModel*)base;
+    struct Task_ScriptObjModelContinuation* self = (struct Task_ScriptObjModelContinuation*)base;
     struct App* app = self->app;
     int32_t idx;
 
@@ -240,10 +243,10 @@ Task_ScriptObjModel_Run(
 
     /* The objtype, its count variant, its inventory model and that model's
      * textures: one composite entry (ObjModelLoad). */
-    PT_PARALLEL_AWAIT_ASSET(
+    PT_CONTINUATION_AWAIT_ASSET(
         app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count));
 
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
     idx = app_script_widget_live(app, &self->widget);
     if( idx < 0 )
@@ -266,20 +269,20 @@ Task_ScriptObjModel_Run(
 }
 
 static void
-Task_ScriptObjModel_Free(struct ToriRS_Task* base)
+Task_ScriptObjModelContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_ScriptObjModel* self = (struct Task_ScriptObjModel*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_ScriptObjModelContinuation* self = (struct Task_ScriptObjModelContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_ScriptObjModel_VTable = {
-    .run = Task_ScriptObjModel_Run,
-    .free = Task_ScriptObjModel_Free,
+static struct ToriRS_TaskVTable Task_ScriptObjModelContinuation_VTable = {
+    .run = Task_ScriptObjModelContinuation_Run,
+    .free = Task_ScriptObjModelContinuation_Free,
 };
 
 void
-app_cs2_widget_obj_model_lazy(
+app_cs2_widget_obj_model_continuation(
     void* user,
     int component_id,
     int obj_id,
@@ -287,37 +290,37 @@ app_cs2_widget_obj_model_lazy(
     int num_mode)
 {
     struct App* app = (struct App*)user;
-    struct Task_ScriptObjModel* task;
+    struct Task_ScriptObjModelContinuation* task;
 
     assert(app);
     assert(obj_id >= 0);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_ScriptObjModel_VTable;
-    strncpy(task->task.name, "ScriptObjModel", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_ScriptObjModelContinuation_VTable;
+    strncpy(task->task.name, "ScriptObjModelContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->widget = app_script_widget(app, component_id);
     task->obj_id = obj_id;
     task->count = count;
     task->num_mode = num_mode;
     PT_INIT(&task->pt);
-    RS_Pending_CancelKey(app->pending, APP_SCRIPT_TASK_OBJ_MODEL, app_script_widget_key(&task->widget));
-    App_ParallelTaskAdd(
+    RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_OBJ_MODEL, app_script_widget_key(&task->widget));
+    App_ContinuationDetach(
         app,
         &task->task,
-        &task->par,
-        APP_SCRIPT_TASK_OBJ_MODEL,
+        &task->cont,
+        APP_CONTINUATION_SCRIPT_OBJ_MODEL,
         app_script_widget_key(&task->widget),
         -1);
 }
 
-/* ---- Task_ScriptPackModels ------------------------------------------------ */
+/* ---- Task_ScriptPackModelsContinuation ----------------------------------- */
 
-struct Task_ScriptPackModels
+struct Task_ScriptPackModelsContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     int group;
     uint32_t close_serial;
@@ -328,12 +331,12 @@ struct Task_ScriptPackModels
  * (what its bake did not wait for: Task_GroupMount waited for the sprites,
  * fonts and npc configs). */
 static void
-app_script_pack_models_want(struct Task_ScriptPackModels* self)
+app_script_pack_models_want(struct Task_ScriptPackModelsContinuation* self)
 {
     struct App* app = self->app;
     struct ToriRS_ComponentPack* pack;
 
-    assert(self->par.join == 0);
+    assert(self->cont.join == 0);
     if( !CacheProvider_ComponentPackHas(app->provider, self->group) )
         return;
     pack = CacheProvider_ComponentPackGet(app->provider, self->group);
@@ -343,20 +346,20 @@ app_script_pack_models_want(struct Task_ScriptPackModels* self)
         struct ToriRS_Component const* c = &pack->components[i];
         if( c->model_type == 1 && c->model_id >= 0 )
             (void)Assets_Await(
-                app->assets, AssetKey_Make(ASSET_KIND_MODEL, c->model_id, 0), &self->par.join);
+                app->assets, AssetKey_Make(ASSET_KIND_MODEL, c->model_id, 0), &self->cont.join);
         else if( c->model_type == 2 && c->model_id >= 0 )
             (void)Assets_Await(
                 app->assets,
                 AssetKey_Make(ASSET_KIND_CONFIG, c->model_id, ASSET_CONFIG_NPC),
-                &self->par.join);
+                &self->cont.join);
         if( c->active_model_type == 1 && c->active_model_id >= 0 )
             (void)Assets_Await(
-                app->assets, AssetKey_Make(ASSET_KIND_MODEL, c->active_model_id, 0), &self->par.join);
+                app->assets, AssetKey_Make(ASSET_KIND_MODEL, c->active_model_id, 0), &self->cont.join);
         else if( c->active_model_type == 2 && c->active_model_id >= 0 )
             (void)Assets_Await(
                 app->assets,
                 AssetKey_Make(ASSET_KIND_CONFIG, c->active_model_id, ASSET_CONFIG_NPC),
-                &self->par.join);
+                &self->cont.join);
         if( c->client_code == 327 || c->client_code == 328 )
             self->needs_player = 1;
     }
@@ -367,7 +370,7 @@ app_script_pack_models_want(struct Task_ScriptPackModels* self)
  * which is put in the scene now that it is here. Walks the tree's model
  * list, not the tree. */
 static void
-app_script_pack_models_bind(struct Task_ScriptPackModels* self)
+app_script_pack_models_bind(struct Task_ScriptPackModelsContinuation* self)
 {
     struct App* app = self->app;
     struct UITree* tree = app->tree;
@@ -398,24 +401,24 @@ app_script_pack_models_bind(struct Task_ScriptPackModels* self)
 }
 
 static int
-Task_ScriptPackModels_Run(
+Task_ScriptPackModelsContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_ScriptPackModels* self = (struct Task_ScriptPackModels*)base;
+    struct Task_ScriptPackModelsContinuation* self = (struct Task_ScriptPackModelsContinuation*)base;
     struct App* app = self->app;
 
     PT_BEGIN(&self->pt);
 
     /* Every model at once: independent records, one consumer. */
     app_script_pack_models_want(self);
-    PT_PARALLEL_AWAIT_ASSETS(app->assets);
+    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
     /* A player-design preview widget composes the default kit. */
-    if( self->needs_player && !RS_ParallelTask_Cancelled(&self->par) )
+    if( self->needs_player && !RS_Continuation_Cancelled(&self->cont) )
         PT_TASK_AWAITSELF_IF(CreateTask_PlayerAppearanceLoad(app->provider));
 
     /* A newer bake of the group replaced this one, or the group closed. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
     if( UITree_GroupCloseSerial(app->tree, self->group) != self->close_serial )
         PT_EXIT(&self->pt);
@@ -425,25 +428,25 @@ Task_ScriptPackModels_Run(
 }
 
 static void
-Task_ScriptPackModels_Free(struct ToriRS_Task* base)
+Task_ScriptPackModelsContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_ScriptPackModels* self = (struct Task_ScriptPackModels*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_ScriptPackModelsContinuation* self = (struct Task_ScriptPackModelsContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_ScriptPackModels_VTable = {
-    .run = Task_ScriptPackModels_Run,
-    .free = Task_ScriptPackModels_Free,
+static struct ToriRS_TaskVTable Task_ScriptPackModelsContinuation_VTable = {
+    .run = Task_ScriptPackModelsContinuation_Run,
+    .free = Task_ScriptPackModelsContinuation_Free,
 };
 
 void
-app_cs2_pack_models_lazy(
+app_cs2_pack_models_continuation(
     void* user,
     int group_id)
 {
     struct App* app = (struct App*)user;
-    struct Task_ScriptPackModels* task;
+    struct Task_ScriptPackModelsContinuation* task;
     struct RS_PendingKey key;
 
     assert(app);
@@ -451,15 +454,15 @@ app_cs2_pack_models_lazy(
     assert(app->tree);
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_ScriptPackModels_VTable;
-    strncpy(task->task.name, "ScriptPackModels", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_ScriptPackModelsContinuation_VTable;
+    strncpy(task->task.name, "ScriptPackModelsContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->group = group_id;
     task->close_serial = UITree_GroupCloseSerial(app->tree, group_id);
     PT_INIT(&task->pt);
     key = RS_PendingKey_Component(group_id << 16, task->close_serial);
-    RS_Pending_CancelKey(app->pending, APP_SCRIPT_TASK_PACK_MODELS, key);
-    App_ParallelTaskAdd(app, &task->task, &task->par, APP_SCRIPT_TASK_PACK_MODELS, key, -1);
+    RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_PACK_MODELS, key);
+    App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_SCRIPT_PACK_MODELS, key, -1);
 }
 
 /* ---- the host's hooks ------------------------------------------------------ */
@@ -469,9 +472,9 @@ app_tasks_scripts_bind_host(struct App* app)
 {
     assert(app);
     assert(app->assets);
-    app->host.widget_loc_model_lazy = app_cs2_widget_loc_model_lazy;
-    app->host.widget_obj_model_lazy = app_cs2_widget_obj_model_lazy;
-    app->host.pack_models_lazy = app_cs2_pack_models_lazy;
+    app->host.widget_loc_model_continuation = app_cs2_widget_loc_model_continuation;
+    app->host.widget_obj_model_continuation = app_cs2_widget_obj_model_continuation;
+    app->host.pack_models_continuation = app_cs2_pack_models_continuation;
     app->host.widget_visual_cancel = app_cs2_widget_visual_cancel;
     app->host.assets = app->assets;
 }
@@ -489,8 +492,8 @@ app_cs2_widget_visual_cancel(
     assert(app);
     assert(app->tree);
     w = app_script_widget(app, component_id);
-    (void)RS_Pending_CancelKey(app->pending, APP_SCRIPT_TASK_LOC_MODEL, app_script_widget_key(&w));
-    (void)RS_Pending_CancelKey(app->pending, APP_SCRIPT_TASK_OBJ_MODEL, app_script_widget_key(&w));
+    (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_LOC_MODEL, app_script_widget_key(&w));
+    (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_SCRIPT_OBJ_MODEL, app_script_widget_key(&w));
 }
 
 bool
@@ -503,8 +506,8 @@ App_ScriptVisualPending(
 
     assert(app);
     assert(app->tree);
-    assert(kind >= APP_SCRIPT_TASK_LOC_MODEL);
-    assert(kind <= APP_SCRIPT_TASK_PACK_MODELS);
+    assert(kind >= APP_CONTINUATION_SCRIPT_LOC_MODEL);
+    assert(kind <= APP_CONTINUATION_SCRIPT_PACK_MODELS);
     key = RS_PendingKey_Component(
         component_id, UITree_GroupCloseSerial(app->tree, (component_id >> 16) & 0xffff));
     return RS_Pending_Find(app->pending, kind, key) != NULL;

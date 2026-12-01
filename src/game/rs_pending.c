@@ -17,9 +17,9 @@
 
 struct RS_Pending
 {
-    struct RS_ParallelTask* head;
-    struct RS_ParallelTask* tail;
-    struct RS_ParallelTask* bucket[RS_PENDING_BUCKETS];
+    struct RS_Continuation* head;
+    struct RS_Continuation* tail;
+    struct RS_Continuation* bucket[RS_PENDING_BUCKETS];
     int listed;
     uint32_t next_order;
     struct RS_PendingStats stats;
@@ -55,7 +55,7 @@ order_before(
 
 static bool
 is_task_for(
-    struct RS_ParallelTask const* task,
+    struct RS_Continuation const* task,
     int kind,
     struct RS_PendingKey key)
 {
@@ -65,7 +65,7 @@ is_task_for(
 /* Cancel `t`: set its flag, and make it ready if it is parked, so it sees the
  * flag now rather than when what it waits on comes. */
 static void
-cancel_one(struct RS_ParallelTask* t)
+cancel_one(struct RS_Continuation* t)
 {
     t->cancelled = 1;
     if( t->task && t->task->parked )
@@ -102,7 +102,7 @@ RS_Pending_Free(struct RS_Pending* index)
 void
 RS_Pending_List(
     struct RS_Pending* index,
-    struct RS_ParallelTask* task,
+    struct RS_Continuation* task,
     int kind,
     struct RS_PendingKey key,
     int view,
@@ -143,7 +143,7 @@ RS_Pending_List(
 void
 RS_Pending_Unlist(
     struct RS_Pending* index,
-    struct RS_ParallelTask* task)
+    struct RS_Continuation* task)
 {
     uint32_t b;
 
@@ -182,17 +182,17 @@ RS_Pending_Unlist(
         index->stats.cancelled_exited++;
 }
 
-struct RS_ParallelTask*
+struct RS_Continuation*
 RS_Pending_Find(
     struct RS_Pending const* index,
     int kind,
     struct RS_PendingKey key)
 {
-    struct RS_ParallelTask* newest = NULL;
+    struct RS_Continuation* newest = NULL;
 
     assert(index);
     check_kind(kind);
-    for( struct RS_ParallelTask* t = index->bucket[bucket_of(kind, key)]; t; t = t->bucket_next )
+    for( struct RS_Continuation* t = index->bucket[bucket_of(kind, key)]; t; t = t->bucket_next )
     {
         if( t->cancelled || !is_task_for(t, kind, key) )
             continue;
@@ -212,7 +212,7 @@ RS_Pending_CancelKey(
 
     assert(index);
     check_kind(kind);
-    for( struct RS_ParallelTask* t = index->bucket[bucket_of(kind, key)]; t; t = t->bucket_next )
+    for( struct RS_Continuation* t = index->bucket[bucket_of(kind, key)]; t; t = t->bucket_next )
     {
         if( t->cancelled || !is_task_for(t, kind, key) )
             continue;
@@ -226,12 +226,12 @@ RS_Pending_CancelKey(
 bool
 RS_Pending_EarlierPending(
     struct RS_Pending const* index,
-    struct RS_ParallelTask const* task)
+    struct RS_Continuation const* task)
 {
     assert(index);
     assert(task);
     assert(task->listed);
-    for( struct RS_ParallelTask const* t = index->bucket[bucket_of(task->kind, task->key)]; t;
+    for( struct RS_Continuation const* t = index->bucket[bucket_of(task->kind, task->key)]; t;
          t = t->bucket_next )
     {
         if( t == task || t->cancelled || !is_task_for(t, task->kind, task->key) )
@@ -242,17 +242,17 @@ RS_Pending_EarlierPending(
     return false;
 }
 
-struct RS_ParallelTask*
+struct RS_Continuation*
 RS_Pending_EarlierTask(
     struct RS_Pending const* index,
-    struct RS_ParallelTask const* task)
+    struct RS_Continuation const* task)
 {
-    struct RS_ParallelTask* latest = NULL;
+    struct RS_Continuation* latest = NULL;
 
     assert(index);
     assert(task);
     assert(task->listed);
-    for( struct RS_ParallelTask* t = index->bucket[bucket_of(task->kind, task->key)]; t; t = t->bucket_next )
+    for( struct RS_Continuation* t = index->bucket[bucket_of(task->kind, task->key)]; t; t = t->bucket_next )
     {
         if( t == task || t->cancelled || !is_task_for(t, task->kind, task->key) )
             continue;
@@ -266,7 +266,7 @@ RS_Pending_EarlierTask(
 
 static bool
 in_scope(
-    struct RS_ParallelTask const* t,
+    struct RS_Continuation const* t,
     struct RS_PendingScope const* scope)
 {
     if( scope->kind == RS_PENDING_SCOPE_ALL )
@@ -296,7 +296,7 @@ RS_Pending_Cancel(
     assert(scope.kind <= RS_PENDING_SCOPE_KIND);
     if( scope.kind == RS_PENDING_SCOPE_KIND )
         check_kind(scope.id);
-    for( struct RS_ParallelTask* t = index->head; t; t = t->next )
+    for( struct RS_Continuation* t = index->head; t; t = t->next )
     {
         if( t->cancelled || !in_scope(t, &scope) )
             continue;
@@ -317,7 +317,7 @@ RS_Pending_Count(
     assert(index);
     if( kind != 0 )
         check_kind(kind);
-    for( struct RS_ParallelTask const* t = index->head; t; t = t->next )
+    for( struct RS_Continuation const* t = index->head; t; t = t->next )
         if( !t->cancelled && (kind == 0 || t->kind == (uint16_t)kind) )
             count++;
     return count;

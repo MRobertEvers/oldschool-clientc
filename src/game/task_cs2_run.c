@@ -125,11 +125,11 @@ enum TaskCS2YieldPlan
  *             rather than filled at boot, the fix is the boot fill (the db
  *             table index, revconfig [preload:dbtableindex]), not a non-wait.
  *   VISUAL    the operation only PUTS SOMETHING ON SCREEN: it writes what was
- *             asked onto the widget and returns, and one parallel task
+ *             asked onto the widget and returns, and one continuation
  *             (app/app_tasks_scripts.c, app/app_if_models.c,
  *             app/app_tasks_ground.c) waits for the asset and binds it. The
  *             plan is reached only on a host without that hook (rs_cs2_host.h:
- *             widget_*_lazy, pack_models_lazy), where it still yields.
+ *             widget_*_continuation, pack_models_continuation), where it still yields.
  *
  * `absent` is what the operation does when the wait ends without the asset
  * (a load that failed, an id the cache does not hold): the wait always ends,
@@ -237,20 +237,20 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
         TASK_CS2_LOADS2(TASK_CS2_CONFIG(OBJ), TASK_CS2_CONFIG(PARAM)) },
     [TASK_CS2_YIELD_COMPONENT] = { "component", TASK_CS2_WAIT_REQUIRED,
         "a group a cc_/if_ op looks into: its ComponentPack, sprites, fonts and npc configs, "
-        "baked into the tree (Task_GroupMount); its MODELS are visual (pack_models_lazy)",
+        "baked into the tree (Task_GroupMount); its MODELS are visual (pack_models_continuation)",
         "the op treats the component as not found",
         TASK_CS2_MAKE(task_cs2_make_group) },
     [TASK_CS2_YIELD_MODEL] = { "model", TASK_CS2_WAIT_VISUAL,
-        "cc_setmodel / if_setmodel: the model (widget_model_lazy)", "the widget draws nothing",
+        "cc_setmodel / if_setmodel: the model (widget_model_continuation)", "the widget draws nothing",
         TASK_CS2_LOADS1(TASK_CS2_KIND(MODEL)) },
     [TASK_CS2_YIELD_LOC_MODEL] = { "loc_model", TASK_CS2_WAIT_VISUAL,
-        "cc_setlocmodel: the loc config and its models (widget_loc_model_lazy)",
+        "cc_setlocmodel: the loc config and its models (widget_loc_model_continuation)",
         "the widget draws nothing",
         TASK_CS2_MAKE(task_cs2_make_loc_model) },
     [TASK_CS2_YIELD_NPC] = { "npc", TASK_CS2_WAIT_REQUIRED, "nc_name's npc config", "\"null\"",
         TASK_CS2_LOADS1(TASK_CS2_CONFIG(NPC)) },
     [TASK_CS2_YIELD_NPC_HEAD] = { "npc_head", TASK_CS2_WAIT_VISUAL,
-        "cc_setnpchead: the npc, its multinpc rung and its head models (widget_npc_head_lazy)",
+        "cc_setnpchead: the npc, its multinpc rung and its head models (widget_npc_head_continuation)",
         "the widget is left as it was",
         TASK_CS2_MAKE(task_cs2_make_npc_head) },
     [TASK_CS2_YIELD_NPC_PARAM] = { "npc_param", TASK_CS2_WAIT_REQUIRED,
@@ -260,8 +260,8 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
         "lc_param's loc config and ParamType", "the ParamType default",
         TASK_CS2_LOADS2(TASK_CS2_CONFIG(LOC), TASK_CS2_CONFIG(PARAM)) },
     [TASK_CS2_YIELD_SETOBJECT] = { "setobject", TASK_CS2_WAIT_VISUAL,
-        "cc_setobject: an icon cell's obj model (widget_obj_icon_lazy), a MODEL widget's "
-        "(widget_obj_model_lazy)",
+        "cc_setobject: an icon cell's obj model (widget_obj_icon_continuation), a MODEL widget's "
+        "(widget_obj_model_continuation)",
         "the icon is built from what arrived; a model-less obj shows its icon",
         TASK_CS2_MAKE(task_cs2_make_setobject) },
     [TASK_CS2_YIELD_SPRITE] = { "sprite", TASK_CS2_WAIT_REQUIRED,

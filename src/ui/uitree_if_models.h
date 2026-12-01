@@ -61,7 +61,7 @@ struct UIIfHead
     uint32_t wanted_gen;  /* tree generation its want was last raised at (app_if_head_wants) */
     uint32_t close_serial; /* tree->group_close_serial when set: a later close of
                             * the group unloads it (UITree_GroupCloseSerial) */
-    /* What the head's parallel task landed (Task_IfModel, app/
+    /* What the head's continuation landed (Task_IfModelContinuation, app/
      * app_tasks_if_assets.c): until `landed` its task is still loading, and
      * nothing is attempted for it -- an unresolved head was re-attempted
      * every frame forever. Once landed, `scene_id` is the composite to bind

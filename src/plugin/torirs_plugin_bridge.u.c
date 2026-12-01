@@ -5676,7 +5676,7 @@ app_plugin_obj_image(
      * they were written for exactly this reason: a goblin's coins and bones
      * are not in your backpack, so nobody had loaded their models.
      *
-     * The inventory does not rely on the bridge either -- a slot's Task_InvIcon
+     * The inventory does not rely on the bridge either -- a slot's Task_InvIconContinuation
      * awaits its obj's whole model chain (ASSET_KIND_OBJ_MODEL) before it
      * rasterises anything. This is that step, for the plugin lane.
      *

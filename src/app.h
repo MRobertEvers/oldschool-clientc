@@ -396,13 +396,13 @@ struct App_ZoneBase
 
 /*
  * What the client's parked tasks wait on that is neither a task's end nor a
- * join (task_trigger.h; app/app_parallel_task.h has the calls). Each is fired
+ * join (task_trigger.h; app/app_continuation.h has the calls). Each is fired
  * in one place.
  */
 struct AppTriggers
 {
-    /* The logic cycle (App_ParallelCycle), advanced at the top of every logic
-     * tick (app_logic_tick): what PT_PARALLEL_AWAIT_CYCLE parks on. */
+    /* The logic cycle (App_ContinuationCycle), advanced at the top of every logic
+     * tick (app_logic_tick): what PT_CONTINUATION_AWAIT_CYCLE parks on. */
     struct ToriRS_Clock cycle;
     /* "The boot has built the tree": primed by the boot task (app_open_tree)
      * for as long as the client phase is BOOTING, fired when it settles. An
@@ -517,7 +517,7 @@ struct App
      *      wait on an unprimed trigger asserts: a task that never ends is a
      *      crash, never a state (TORIRS_QUEUE_CONTRACT_TRACE prints what each
      *      parked task waits on, down to what it bottoms out in). The macros
-     *      are game/rs_parallel_task.h. Nothing else ends a pump: no clock,
+     *      are game/rs_continuation.h. Nothing else ends a pump: no clock,
      *      no step count a frame reaches, no task's request. A parked task
      *      costs a pump nothing. It is pumped every App_RunOnce
      *      (App_PumpAsync), between frames on the web when a batch of reads
@@ -541,7 +541,7 @@ struct App
      *      an explicit one.
      *   5. A PACKET HANDLER puts work that waits on an asset it does not need
      *      in order to continue on the parallel queue, as an ordinary task
-     *      (app/app_parallel_task.h), and work too long for a frame on the
+     *      (app/app_continuation.h), and work too long for a frame on the
      *      background queue (the REBUILD's world job). What it needs in
      *      order to continue it awaits on the main queue.
      *   6. RESULTS BY QUEUE: RENDER is legal on the main queue only; SPENT on
@@ -573,7 +573,7 @@ struct App
      * every App_RunOnce with no time limit (App_PumpAsync), and settled whole
      * when a client script is on it (app_settle_cs2_frame) -- a frame is
      * withheld until its render-blocking tasks are done, never for an
-     * ordinary task. Asset loads, parallel tasks, client scripts, sign-in,
+     * ordinary task. Asset loads, continuations, client scripts, sign-in,
      * file saves. Owns queue + io + px.
      *
      * Its had_work latch (TaskRunner_HadWork): tree-affecting async work (CS2
@@ -604,12 +604,12 @@ struct App
      * a transaction on it, so its had_work latch is never set.
      */
     struct TaskRunner background_runner;
-    /** The pending index: every live parallel task on frame_runner, found by
+    /** The pending index: every live continuation on frame_runner, found by
      *  what it is for and cancelled by key or scope; it holds no data of its
-     *  own (game/rs_pending.h; app/app_parallel_task.h). */
+     *  own (game/rs_pending.h; app/app_continuation.h). */
     struct RS_Pending* pending;
     /** The cycle clock and the boot's and the views' built triggers: what a
-     *  parked task waits on besides another task (app/app_parallel_task.h). */
+     *  parked task waits on besides another task (app/app_continuation.h). */
     struct AppTriggers triggers;
 
     /* Phase 2: asset pipeline. The disk (or the on-demand stream) and the
@@ -890,7 +890,7 @@ struct App
      * @see ui/uitree_if_models.h */
     struct UIIfModels if_models;
 
-    /* The widget icons a CLIENTSCRIPT asked for wait, as parallel tasks,
+    /* The widget icons a CLIENTSCRIPT asked for wait, as continuations,
      * for a logic tick to release them a bounded number at a time. A script
      * runs inside the settle, and the settle drains the parallel queue, so
      * an icon load made from one would be stepped by the very frame it was
@@ -902,7 +902,7 @@ struct App
     /* Projectile hotkey latch: first press = src tile, second = dst + fire. */
     /*
      * Moves whenever the set of pending loc changes does: one is added, or
-     * one ends (applied, replaced, dropped). A loc change is a parallel task
+     * one ends (applied, replaced, dropped). A loc change is a continuation
      * of app/app_tasks_locs.c, keyed per view, tile, level and layer; what
      * the quest driver reads as "a change the scene has not caught up with"
      * is that task (App_DriveLocChangesPending), and its caches key on this.
@@ -1456,8 +1456,8 @@ struct App
      *
      * A zone sub-packet for a view that is not built yet (a boat whose
      * REBUILD_WORLDENTITY has not landed, a replay's scene still loading) is
-     * not held here: it is a parallel task that wants THAT view, carrying the
-     * base, plane and view as of its arrival (App_ZonePacketHold,
+     * not held here: it is a continuation that wants THAT view, carrying the
+     * base, plane and view as of its arrival (App_ZoneHeldContinuation,
      * app/app_tasks_locs.c), applied in arrival order once the view is built.
      */
     struct App_ZoneBase zone_base;
@@ -2731,14 +2731,14 @@ App_WorldNpcTypeRecord(
 
 /** The npc at `world_idx` (registered, so it has a server slot) draws its
  *  type's body once that is resident: nothing to do when it is, else a
- *  parallel task waits for it, replacing any earlier one for the npc
+ *  continuation waits for it, replacing any earlier one for the npc
  *  (app/app_tasks_entities.c). */
 void
-App_EntityNpcBodyWant(
+App_NpcBodyContinuation(
     struct App* app,
     int world_idx);
 
-/** The npc in `server_slot` left: cancel every parallel task for it. */
+/** The npc in `server_slot` left: cancel every continuation for it. */
 void
 App_EntityNpcGone(
     struct App* app,
@@ -2973,20 +2973,20 @@ App_WorldJobStart(
 int
 App_WorldJobPending(struct App const* app);
 
-struct RS_ParallelTask;
+struct RS_Continuation;
 
 /**
  * A rebuild of view `view` begins: list `rebuild` (a header the rebuild owns,
  * not on any queue) in app->pending as RS_PENDING_KIND_REBUILD for the view,
  * and prime the view's built trigger with `owner` (the packet task a blocking
- * rebuild runs in, or the job): a parallel task waits on that
- * (PT_APP_AWAIT_VIEW_REBUILT). The background world job, a blocking REBUILD
+ * rebuild runs in, or the job): a continuation waits on that
+ * (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT). The background world job, a blocking REBUILD
  * inside its packet task and a local load each begin one at their start.
  */
 void
 App_ViewRebuildBegin(
     struct App* app,
-    struct RS_ParallelTask* rebuild,
+    struct RS_Continuation* rebuild,
     int view,
     struct ToriRS_TriggerOwner* owner);
 
@@ -2997,7 +2997,7 @@ App_ViewRebuildBegin(
 void
 App_ViewRebuildEnd(
     struct App* app,
-    struct RS_ParallelTask* rebuild,
+    struct RS_Continuation* rebuild,
     int built);
 
 /**
@@ -3135,7 +3135,7 @@ App_EntitySpotanimPrefetch(
 /* Spawn a free-standing spotanim (graphical effect) at a tile of the active
  * view — reference MapSpotAnim, driven by the MAP_ANIM zone packet. The world
  * entity exists at once (its delay and lifetime count from now); its body
- * (config, model, seq) lands later through a parallel task
+ * (config, model, seq) lands later through a continuation
  * (app/app_tasks_effects.c). Returns its pool index. */
 int
 App_WorldSpotanimSpawn(
@@ -3236,7 +3236,7 @@ App_CinemaCameraRotateTo(
 /* Spawn a projectile (reference ClientProj) from a spotanim config, driven by
  * the MAP_PROJANIM zone packet, in the active view's world. The projectile
  * exists and flies at once; its body (config, model, seq) lands later through
- * a parallel task (app/app_tasks_effects.c). Returns its pool index.
+ * a continuation (app/app_tasks_effects.c). Returns its pool index.
  * Coordinates are scene tiles;
  * `src_height`/`dst_height` are the raw wire bytes (×4 applied internally);
  * `start_delay`/`end_delay`/`peak`/`arc` are the wire trajectory params
@@ -3369,11 +3369,11 @@ struct PktZoneSubPacket;
 /**
  * Hold zone sub-packet `pkt` for view `view` (the base, plane and view as of
  * its arrival) until that view is built and every packet held for it before
- * this one has applied. A parallel task (app/app_tasks_locs.c); cancelled at
+ * this one has applied. A continuation (app/app_tasks_locs.c); cancelled at
  * logout. The packet is copied.
  */
 void
-App_ZonePacketHold(
+App_ZoneHeldContinuation(
     struct App* app,
     struct PktZoneSubPacket const* pkt,
     int base_x,

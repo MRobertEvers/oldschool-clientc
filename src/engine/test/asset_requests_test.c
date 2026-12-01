@@ -428,7 +428,7 @@ test_sound_one_load(void)
 
 /*
  * The music guard, as the music install awaits it (app/app_tick.c,
- * Task_MusicInstall): one loader of the kind; a newer song waits for the
+ * Task_MusicInstallContinuation): one loader of the kind; a newer song waits for the
  * older loader to end, which cannot be stopped mid-read; the older song's
  * awaiter is kept to that end and told DROPPED (its install task exits; the
  * player refuses the older install itself); a song wanted again before its

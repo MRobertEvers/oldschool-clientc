@@ -1,5 +1,5 @@
 /*
- * The client's half of a parallel task (app/app_parallel_task.h): the pending
+ * The client's half of a continuation (app/app_continuation.h): the pending
  * index on struct App, adding a task to the parallel queue, its release, and
  * the checks its body makes.
  *
@@ -17,7 +17,7 @@ App_PendingInit(struct App* app)
     assert(app->assets);
     assert(!app->pending);
     app->pending = RS_Pending_New();
-    ToriRS_Clock_Init(&app->triggers.cycle, "the logic cycle", App_ParallelCycle(app));
+    ToriRS_Clock_Init(&app->triggers.cycle, "the logic cycle", App_ContinuationCycle(app));
     ToriRS_Trigger_Init(&app->triggers.boot_built, "the boot's tree");
     for( int i = 0; i < WORLDVIEW_MAX; i++ )
         ToriRS_Trigger_Init(&app->triggers.view_built[i], i == WORLDVIEW_ROOT ? "the root view's scene" : "a view's scene");
@@ -70,7 +70,7 @@ static int g_gather_elements[APP_GATHER_TRACE_ELEMENTS];
 static int g_gather_element_count;
 
 void
-App_ParallelTraceApplyDuringGather(
+App_ContinuationTraceApplyDuringGather(
     struct App const* app,
     char const* name,
     int element_id)
@@ -88,7 +88,7 @@ App_ParallelTraceApplyDuringGather(
 }
 
 void
-App_ParallelTraceGatherCommitted(struct App const* app)
+App_ContinuationTraceGatherCommitted(struct App const* app)
 {
     assert(app);
     if( !TaskRunner_ContractTrace() )
@@ -134,7 +134,7 @@ void
 App_CycleClockTick(struct App* app)
 {
     assert(app);
-    ToriRS_Clock_Advance(&app->triggers.cycle, App_ParallelCycle(app));
+    ToriRS_Clock_Advance(&app->triggers.cycle, App_ContinuationCycle(app));
 }
 
 struct ToriRS_Trigger*
@@ -192,17 +192,17 @@ App_ViewReleased(
 }
 
 uint32_t
-App_ParallelCycle(struct App const* app)
+App_ContinuationCycle(struct App const* app)
 {
     assert(app);
     return (uint32_t)FrameClockSerial_LogicCycle(&app->frame_clock.serial);
 }
 
 void
-App_ParallelTaskAdd(
+App_ContinuationDetach(
     struct App* app,
     struct ToriRS_Task* task,
-    struct RS_ParallelTask* par,
+    struct RS_Continuation* cont,
     int kind,
     struct RS_PendingKey key,
     int view)
@@ -217,51 +217,51 @@ App_ParallelTaskAdd(
         if( world )
             scene_serial = world->load_seq;
     }
-    RS_ParallelTask_Add(
+    RS_Continuation_Detach(
         app->frame_runner.queue,
         app->pending,
         task,
-        par,
+        cont,
         kind,
         key,
         view,
         scene_serial,
-        App_ParallelCycle(app));
+        App_ContinuationCycle(app));
 }
 
 void
-App_ParallelTaskRelease(
+App_ContinuationRelease(
     struct App* app,
-    struct RS_ParallelTask* par)
+    struct RS_Continuation* cont)
 {
     assert(app);
-    RS_ParallelTask_Release(app->pending, app->assets, par);
+    RS_Continuation_Release(app->pending, app->assets, cont);
 }
 
 struct World*
-App_ParallelTaskWorld(
+App_ContinuationWorld(
     struct App* app,
-    struct RS_ParallelTask const* par,
+    struct RS_Continuation const* cont,
     char const* owner)
 {
     assert(app);
-    assert(par);
-    assert(par->view >= 0);
-    return app_deferred_land_world(app, par->view, par->scene_serial, owner, par->kind);
+    assert(cont);
+    assert(cont->view >= 0);
+    return app_deferred_land_world(app, cont->view, cont->scene_serial, owner, cont->kind);
 }
 
 uint32_t
-App_ParallelTaskLate(
+App_ContinuationLate(
     struct App const* app,
-    struct RS_ParallelTask const* par)
+    struct RS_Continuation const* cont)
 {
-    return RS_ParallelTask_LateCycles(par, App_ParallelCycle(app));
+    return RS_Continuation_LateCycles(cont, App_ContinuationCycle(app));
 }
 
 uint32_t
-App_ParallelCyclesFor(uint32_t ms)
+App_ContinuationCyclesFor(uint32_t ms)
 {
-    uint32_t const cycles = (ms + APP_PARALLEL_CYCLE_MS - 1u) / APP_PARALLEL_CYCLE_MS;
+    uint32_t const cycles = (ms + APP_CONTINUATION_CYCLE_MS - 1u) / APP_CONTINUATION_CYCLE_MS;
 
     return cycles > 0 ? cycles : 1u;
 }
@@ -334,9 +334,9 @@ app_view_rebuild_trace(
 }
 
 void
-App_ParallelTaskRebuildTrace(
+App_ContinuationRebuildTrace(
     struct App* app,
-    struct RS_ParallelTask const* par,
+    struct RS_Continuation const* cont,
     char const* what)
 {
     struct Worldview const* wv;
@@ -344,18 +344,18 @@ App_ParallelTaskRebuildTrace(
     int live;
 
     assert(app);
-    assert(par);
+    assert(cont);
     assert(what);
     if( !TaskRunner_ContractTrace() )
         return;
-    task = par->task;
-    live = par->view >= 0 && WorldviewRegistry_IsLive(&app->worldviews, par->view);
-    wv = live ? WorldviewRegistry_Get(&app->worldviews, par->view) : NULL;
+    task = cont->task;
+    live = cont->view >= 0 && WorldviewRegistry_IsLive(&app->worldviews, cont->view);
+    wv = live ? WorldviewRegistry_Get(&app->worldviews, cont->view) : NULL;
     fprintf(
         stderr,
         "queue_contract: trace rebuild view %d: %s %s its scene's rebuild%s; made in scene %u, the view "
         "holds scene %u%s%s\n",
-        par->view,
+        cont->view,
         task && task->name[0] ? task->name : "(unnamed)",
         what,
         task && what[0] == 'w'
@@ -363,16 +363,16 @@ App_ParallelTaskRebuildTrace(
                   : task->woke == TORIRS_WAKE_ABANDONED ? " (abandoned: its owner ended)"
                                                         : " (cancelled or not parked)")
             : "",
-        par->scene_serial,
+        cont->scene_serial,
         wv && wv->world ? wv->world->load_seq : 0u,
         wv && wv->world && !wv->world->load_complete ? " (still loading)" : "",
-        par->cancelled ? ", cancelled" : "");
+        cont->cancelled ? ", cancelled" : "");
 }
 
 void
 App_ViewRebuildBegin(
     struct App* app,
-    struct RS_ParallelTask* rebuild,
+    struct RS_Continuation* rebuild,
     int view,
     struct ToriRS_TriggerOwner* owner)
 {
@@ -394,7 +394,7 @@ App_ViewRebuildBegin(
         App_ViewRebuildKey(app, view),
         view,
         scene_serial,
-        App_ParallelCycle(app));
+        App_ContinuationCycle(app));
     /* What a task waiting out this view's rebuild parks on, from here to the
      * commit. A prime the view held for its first scene, or an older
      * rebuild's, is abandoned by this one (its waiters wait again). */
@@ -405,7 +405,7 @@ App_ViewRebuildBegin(
 void
 App_ViewRebuildEnd(
     struct App* app,
-    struct RS_ParallelTask* rebuild,
+    struct RS_Continuation* rebuild,
     int built)
 {
     int view;
@@ -431,7 +431,7 @@ App_ViewRebuildEnd(
 
 /*
  * The world a deferred apply belongs to, or NULL when the scene it was aimed
- * at is gone (App_ParallelTaskWorld is this on a task's header; the effect
+ * at is gone (App_ContinuationWorld is this on a task's header; the effect
  * spawns in app_world_spawn.c call it directly). Three reasons, all guards
  * rather than asserts -- a task cannot be told the world moved under it:
  *

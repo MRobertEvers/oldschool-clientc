@@ -128,9 +128,9 @@ struct WorldRebuildJob
     uint64_t held_t0_us;
     /** The job listed in the pending index as the rebuild of the root view
      *  (RS_PENDING_KIND_REBUILD), from its start to its commit or cancel, so a
-     *  parallel task waits on it by name (PT_APP_AWAIT_VIEW_REBUILT). The
+     *  continuation waits on it by name (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT). The
      *  App lists it (App_ViewRebuildBegin); nothing here touches it. */
-    struct RS_ParallelTask rebuild;
+    struct RS_Continuation rebuild;
 };
 
 /** No job, nothing counted, blocking mode, no deadline. */

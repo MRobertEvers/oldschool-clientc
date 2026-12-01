@@ -53,7 +53,7 @@
  * cache provider.
  */
 
-#include "game/rs_parallel_task.h"
+#include "game/rs_continuation.h"
 #include "game/rs_pending.h"
 
 #include <stdbool.h>
@@ -69,12 +69,12 @@ struct VarPManager;
 struct World;
 
 /* The kinds, the first of the locs family's range (game/rs_pending.h). The
- * real client's own loc kinds follow from RS_LOC_TASKS_END. */
-enum RS_LocTaskKind
+ * real client's own loc kinds follow from RS_LOC_CONTINUATIONS_END. */
+enum RS_LocContinuationKind
 {
-    RS_LOC_TASK_CHANGE = RS_PENDING_KINDS_LOCS_FIRST,
-    RS_LOC_TASK_MERGE,
-    RS_LOC_TASKS_END
+    RS_CONTINUATION_LOC_CHANGE = RS_PENDING_KINDS_LOCS_FIRST,
+    RS_CONTINUATION_LOC_MERGE,
+    RS_LOC_CONTINUATIONS_END
 };
 
 /* How deep a multiloc chain a change follows before it stops. */
@@ -140,11 +140,11 @@ struct RS_LocHost
 
 /* A loc change: one per view, tile, level and layer, the newest replacing
  * the one before. Its run function is rs_loc_tasks.c's. */
-struct Task_LocChange
+struct Task_LocChangeContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct RS_LocHost host;
     struct RS_LocChange change;
     /* Its tile in absolute tiles, for a rebuild's carry-over. */
@@ -178,20 +178,20 @@ struct RS_LocHostOps
     uint32_t (*cycle)(void* ctx);
     /* The server tick serial now (a task's `tick`). */
     unsigned (*tick)(void* ctx);
-    /* Add `task` to the parallel queue, `par` listed as `kind` for `key` in
-     * `view` (RS_ParallelTask_Add, with the view's scene serial and the
+    /* Add `task` to the parallel queue, `cont` listed as `kind` for `key` in
+     * `view` (RS_Continuation_Detach, with the view's scene serial and the
      * arrival cycle now). */
-    void (*add)(
+    void (*detach)(
         void* ctx,
         struct ToriRS_Task* task,
-        struct RS_ParallelTask* par,
+        struct RS_Continuation* cont,
         int kind,
         struct RS_PendingKey key,
         int view);
-    /* The one call a task's free makes (RS_ParallelTask_Release). */
+    /* The one call a task's free makes (RS_Continuation_Release). */
     void (*release)(
         void* ctx,
-        struct RS_ParallelTask* par);
+        struct RS_Continuation* cont);
     /* Something pending changed (added, cancelled, ended): a reader that
      * caches the pending set may stale it. NULL: nobody caches. */
     void (*changed)(void* ctx);
@@ -232,12 +232,12 @@ struct RS_LocHostOps
     /* Is the scene the task was made in being rebuilt right now? */
     bool (*scene_building)(
         void* ctx,
-        struct RS_ParallelTask const* par);
+        struct RS_Continuation const* cont);
     /* The world of the task's view when it is the scene the task was made in
      * and it is built, NULL otherwise (the drop is said, naming `owner`). */
     struct World* (*world)(
         void* ctx,
-        struct RS_ParallelTask const* par,
+        struct RS_Continuation const* cont,
         char const* owner);
 
     /* ---- apply ---- */
@@ -256,7 +256,7 @@ struct RS_LocHostOps
     /* A change was placed (a trace). NULL: none. */
     void (*applied)(
         void* ctx,
-        struct Task_LocChange const* task,
+        struct Task_LocChangeContinuation const* task,
         int carried,
         int carried_seq);
 };
@@ -295,8 +295,8 @@ RS_LocChange_Fill(
  * is pending for its key (a change or a merge). Its absolute tile is taken
  * from the view's world now (host->view_world).
  */
-struct Task_LocChange*
-RS_LocChange_Add(
+struct Task_LocChangeContinuation*
+RS_LocChangeContinuation(
     struct RS_LocHost const* host,
     int view,
     struct RS_LocChange const* c,
@@ -311,7 +311,7 @@ RS_LocChange_Add(
  * is pending for its key.
  */
 void
-RS_LocMerge_Add(
+RS_LocMergeContinuation(
     struct RS_LocHost const* host,
     int view,
     int scene_x,
@@ -324,7 +324,7 @@ RS_LocMerge_Add(
 /* ---- finding and cancelling ------------------------------------------------ */
 
 /** The change pending for the key, or NULL. */
-struct Task_LocChange*
+struct Task_LocChangeContinuation*
 RS_LocChange_Pending(
     struct RS_LocHost const* host,
     int view,
@@ -350,7 +350,7 @@ int
 RS_LocChange_OfView(
     struct RS_LocHost const* host,
     int view,
-    struct Task_LocChange** out,
+    struct Task_LocChangeContinuation** out,
     int cap);
 
 /** Cancel what is pending for the key (a change or a merge). Returns how
@@ -449,7 +449,7 @@ RS_LocTasks_ZoneReset(
  * sequence itself. */
 void
 RS_LocChange_Carry(
-    struct Task_LocChange* pending,
+    struct Task_LocChangeContinuation* pending,
     int seq_id,
     int stood);
 
@@ -458,7 +458,7 @@ RS_LocChange_Carry(
  * its loctype says. */
 void
 RS_LocChange_Take(
-    struct Task_LocChange* landed,
+    struct Task_LocChangeContinuation* landed,
     int seq_id);
 
 /* The sequence a change places its loc on instead of the loctype's `anim=`: a
@@ -466,7 +466,7 @@ RS_LocChange_Take(
  * has none. */
 int
 RS_LocChange_Carried(
-    struct Task_LocChange const* task,
+    struct Task_LocChangeContinuation const* task,
     int* out_seq_id);
 
 #endif /* SRC_GAME_RS_LOC_TASKS_H */

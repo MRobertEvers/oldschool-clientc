@@ -45,7 +45,7 @@
  */
 #include "asyncio.h"
 #include "engine/asset_requests.h"
-#include "game/rs_parallel_task.h"
+#include "game/rs_continuation.h"
 #include "game/rs_pending.h"
 #include "task_runner.h"
 #include "task_trigger.h"
@@ -561,7 +561,7 @@ struct Turn
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct RS_Pending* index;
     struct Assets* assets;
     /* What it waits on before its turn (its own load, as it were). */
@@ -580,11 +580,11 @@ Turn_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     (void)io;
     PT_BEGIN(&self->pt);
     /* 1. Its own wait. */
-    while( !self->par.cancelled && ToriRS_Trigger_Primed(&self->own) )
+    while( !self->cont.cancelled && ToriRS_Trigger_Primed(&self->own) )
         TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_ASSET, &self->own);
     /* Then its turn behind the earlier tasks for its key. */
-    PT_PARALLEL_AWAIT_TURN(self->index);
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    PT_CONTINUATION_AWAIT_TURN(self->index);
+    if( RS_Continuation_Cancelled(&self->cont) )
     {
         self->cancelled_seen = 1;
         PT_EXIT(&self->pt);
@@ -597,7 +597,7 @@ static void
 Turn_Free(struct ToriRS_Task* base)
 {
     struct Turn* self = (struct Turn*)base;
-    RS_ParallelTask_Release(self->index, self->assets, &self->par);
+    RS_Continuation_Release(self->index, self->assets, &self->cont);
     ToriRS_TriggerOwner_End(&self->own_owner, 0);
 }
 
@@ -615,7 +615,7 @@ turn_add(
 {
     memset(t, 0, sizeof(*t));
     t->task.vtable = &k_turn_vtable;
-    snprintf(t->task.name, sizeof(t->task.name), "turn%d", id);
+    snprintf(t->task.name, sizeof(t->task.name), "Turn%dContinuation", id);
     t->index = index;
     t->assets = assets;
     t->id = id;
@@ -625,7 +625,7 @@ turn_add(
     ToriRS_TriggerOwner_Init(&t->own_owner, TORIRS_OWNER_EXTERNAL, "its loader");
     ToriRS_Trigger_Prime(&t->own, &t->own_owner);
     PT_INIT(&t->pt);
-    RS_ParallelTask_Add(runner->queue, index, &t->task, &t->par, KIND_A, RS_PendingKey_Id(1, 0), -1, 0, 0);
+    RS_Continuation_Detach(runner->queue, index, &t->task, &t->cont, KIND_A, RS_PendingKey_Id(1, 0), -1, 0, 0);
 }
 
 static void
@@ -891,7 +891,7 @@ struct Sleeper
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct ToriRS_Clock* clock;
     struct RS_Pending* index;
     struct Assets* assets;
@@ -908,8 +908,8 @@ Sleeper_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     struct Sleeper* self = (struct Sleeper*)base;
     (void)io;
     PT_BEGIN(&self->pt);
-    PT_PARALLEL_AWAIT_CYCLE(self->clock, self->due);
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    PT_CONTINUATION_AWAIT_CYCLE(self->clock, self->due);
+    if( RS_Continuation_Cancelled(&self->cont) )
     {
         self->cancelled_seen = 1;
         PT_EXIT(&self->pt);
@@ -922,7 +922,7 @@ static void
 Sleeper_Free(struct ToriRS_Task* base)
 {
     struct Sleeper* self = (struct Sleeper*)base;
-    RS_ParallelTask_Release(self->index, self->assets, &self->par);
+    RS_Continuation_Release(self->index, self->assets, &self->cont);
 }
 
 static struct ToriRS_TaskVTable k_sleeper_vtable = { .run = Sleeper_Run, .free = Sleeper_Free };
@@ -949,7 +949,7 @@ test_cycle_waits(void)
         struct Sleeper* s = &sleepers[i];
         memset(s, 0, sizeof(*s));
         s->task.vtable = &k_sleeper_vtable;
-        snprintf(s->task.name, sizeof(s->task.name), "sleeper%d", i);
+        snprintf(s->task.name, sizeof(s->task.name), "Sleeper%dContinuation", i);
         s->clock = &clock;
         s->index = index;
         s->assets = assets;
@@ -958,7 +958,7 @@ test_cycle_waits(void)
         s->order = order;
         s->order_len = &order_len;
         PT_INIT(&s->pt);
-        RS_ParallelTask_Add(runner.queue, index, &s->task, &s->par, KIND_A, RS_PendingKey_Id(i, 0), 7, 0, 0);
+        RS_Continuation_Detach(runner.queue, index, &s->task, &s->cont, KIND_A, RS_PendingKey_Id(i, 0), 7, 0, 0);
     }
     CHECK(pump(&runner) == TASK_RUNNER_WAITING);
     CHECK(ToriRS_Clock_Parked(&clock) == 4);
@@ -1023,13 +1023,13 @@ BlockingRebuild_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
 
 static struct ToriRS_TaskVTable k_blocking_rebuild_vtable = { .run = BlockingRebuild_Run, .free = task_free_libc };
 
-/* A parallel task waiting out the view's rebuild, as the ground and loc
+/* A continuation waiting out the view's rebuild, as the ground and loc
  * tasks do. */
 struct ViewWaiter
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct ToriRS_Trigger* view_built;
     int* built;
     struct RS_Pending* index;
@@ -1044,7 +1044,7 @@ ViewWaiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     struct ViewWaiter* self = (struct ViewWaiter*)base;
     (void)io;
     PT_BEGIN(&self->pt);
-    PT_PARALLEL_AWAIT_REBUILD(self->view_built, *self->built != 0);
+    PT_CONTINUATION_AWAIT_REBUILD(self->view_built, *self->built != 0);
     self->woke = self->task.woke;
     self->applied = 1;
     PT_END(&self->pt);
@@ -1054,7 +1054,7 @@ static void
 ViewWaiter_Free(struct ToriRS_Task* base)
 {
     struct ViewWaiter* self = (struct ViewWaiter*)base;
-    RS_ParallelTask_Release(self->index, self->assets, &self->par);
+    RS_Continuation_Release(self->index, self->assets, &self->cont);
 }
 
 static struct ToriRS_TaskVTable k_view_waiter_vtable = { .run = ViewWaiter_Run, .free = ViewWaiter_Free };
@@ -1070,13 +1070,13 @@ view_waiter_add(
 {
     memset(w, 0, sizeof(*w));
     w->task.vtable = &k_view_waiter_vtable;
-    strcpy(w->task.name, "ground model");
+    strcpy(w->task.name, "GroundModelContinuation");
     w->view_built = view_built;
     w->built = built;
     w->index = index;
     w->assets = assets;
     PT_INIT(&w->pt);
-    RS_ParallelTask_Add(parallel->queue, index, &w->task, &w->par, KIND_A, RS_PendingKey_Id(9, 0), 0, 0, 0);
+    RS_Continuation_Detach(parallel->queue, index, &w->task, &w->cont, KIND_A, RS_PendingKey_Id(9, 0), 0, 0, 0);
 }
 
 static void

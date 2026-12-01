@@ -24,7 +24,7 @@
  *   3. NO TASK IS LEFT WITHOUT ITS TURN. A background pump that leaves a
  *      task that could run unstepped is caught.
  *   5. THE WAITS. The set of things a task on the parallel queue may wait on
- *      is closed (task_trigger.h has the kinds; game/rs_parallel_task.h the
+ *      is closed (task_trigger.h has the kinds; game/rs_continuation.h the
  *      macros): an asset, many assets, a join on tasks it fanned out, its
  *      turn behind an earlier task for the same key (that task's end), the
  *      rebuild of its view (the view's built trigger), a client cycle (a
@@ -54,7 +54,7 @@
  */
 #include "asyncio.h"
 #include "engine/asset_requests.h"
-#include "game/rs_parallel_task.h"
+#include "game/rs_continuation.h"
 #include "game/rs_pending.h"
 #include "task_runner.h"
 
@@ -798,7 +798,7 @@ struct Waiter
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct NamedFx* fx;
     int mode;
     int join;
@@ -861,12 +861,12 @@ Waiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     self->runs++;
     PT_BEGIN(&self->pt);
     if( self->mode == W_ASSET )
-        PT_PARALLEL_AWAIT_ASSET(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 7, 0));
+        PT_CONTINUATION_AWAIT_ASSET(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 7, 0));
     else if( self->mode == W_ASSETS )
     {
-        (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 8, 0), &self->par.join);
-        (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 9, 0), &self->par.join);
-        PT_PARALLEL_AWAIT_ASSETS(fx->assets);
+        (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 8, 0), &self->cont.join);
+        (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 9, 0), &self->cont.join);
+        PT_CONTINUATION_AWAIT_ASSETS(fx->assets);
     }
     else if( self->mode == W_JOIN )
     {
@@ -878,15 +878,15 @@ Waiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
         sib->due = self->due;
         PT_INIT(&sib->pt);
         ToriRS_TaskQueue_AddParallelPoolSubTask(fx->runner.queue, &sib->task, &self->join);
-        PT_PARALLEL_AWAIT_JOIN(fx->runner.queue, join);
+        PT_CONTINUATION_AWAIT_JOIN(fx->runner.queue, join);
     }
     else if( self->mode == W_TURN )
-        PT_PARALLEL_AWAIT_TURN(fx->index);
+        PT_CONTINUATION_AWAIT_TURN(fx->index);
     else if( self->mode == W_REBUILD )
-        PT_PARALLEL_AWAIT_REBUILD(&fx->view_built, fx->built);
+        PT_CONTINUATION_AWAIT_REBUILD(&fx->view_built, fx->built);
     else
-        PT_PARALLEL_AWAIT_CYCLE(&fx->clock, self->due);
-    if( RS_ParallelTask_Cancelled(&self->par) )
+        PT_CONTINUATION_AWAIT_CYCLE(&fx->clock, self->due);
+    if( RS_Continuation_Cancelled(&self->cont) )
     {
         *self->outcome = OUT_CANCELLED;
         PT_EXIT(&self->pt);
@@ -899,7 +899,7 @@ static void
 Waiter_Free(struct ToriRS_Task* base)
 {
     struct Waiter* self = (struct Waiter*)base;
-    RS_ParallelTask_Release(self->fx->index, self->fx->assets, &self->par);
+    RS_Continuation_Release(self->fx->index, self->fx->assets, &self->cont);
     free(self);
 }
 
@@ -911,7 +911,7 @@ struct Earlier
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct NamedFx* fx;
 };
 
@@ -921,7 +921,7 @@ Earlier_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
     struct Earlier* self = (struct Earlier*)base;
     (void)io;
     PT_BEGIN(&self->pt);
-    while( !self->par.cancelled && ToriRS_Trigger_Primed(&self->fx->gate) )
+    while( !self->cont.cancelled && ToriRS_Trigger_Primed(&self->fx->gate) )
         TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, &self->fx->gate);
     PT_END(&self->pt);
 }
@@ -930,7 +930,7 @@ static void
 Earlier_Free(struct ToriRS_Task* base)
 {
     struct Earlier* self = (struct Earlier*)base;
-    RS_ParallelTask_Release(self->fx->index, self->fx->assets, &self->par);
+    RS_Continuation_Release(self->fx->index, self->fx->assets, &self->cont);
     free(self);
 }
 
@@ -942,14 +942,14 @@ add_waiter(struct NamedFx* fx, int mode, uint32_t due, int* outcome)
     struct Waiter* t = calloc(1, sizeof(*t));
     assert(t);
     t->task.vtable = &k_waiter_vtable;
-    snprintf(t->task.name, sizeof(t->task.name), "wait_%s", k_mode_names[mode]);
+    snprintf(t->task.name, sizeof(t->task.name), "%sWaitContinuation", k_mode_names[mode]);
     t->fx = fx;
     t->mode = mode;
     t->due = due;
     t->outcome = outcome;
     *outcome = OUT_WAITING;
     PT_INIT(&t->pt);
-    RS_ParallelTask_Add(fx->runner.queue, fx->index, &t->task, &t->par, KIND_WAITER, waiter_key(), 0, 1, fx->clock.now);
+    RS_Continuation_Detach(fx->runner.queue, fx->index, &t->task, &t->cont, KIND_WAITER, waiter_key(), 0, 1, fx->clock.now);
     return t;
 }
 
@@ -1026,11 +1026,11 @@ named_arm(struct NamedFx* fx, int mode)
         struct Earlier* e = calloc(1, sizeof(*e));
         assert(e);
         e->task.vtable = &k_earlier_vtable;
-        strcpy(e->task.name, "earlier");
+        strcpy(e->task.name, "EarlierContinuation");
         e->fx = fx;
         PT_INIT(&e->pt);
         ToriRS_Trigger_Prime(&fx->gate, &fx->gate_owner);
-        RS_ParallelTask_Add(fx->runner.queue, fx->index, &e->task, &e->par, KIND_WAITER, waiter_key(), 0, 1, fx->clock.now);
+        RS_Continuation_Detach(fx->runner.queue, fx->index, &e->task, &e->cont, KIND_WAITER, waiter_key(), 0, 1, fx->clock.now);
     }
     else if( mode == W_REBUILD )
     {

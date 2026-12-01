@@ -76,8 +76,8 @@ Task_SlotMount_Run(
                     self->owner_index,
                     -1 /* no INI inv binding at runtime, see header */);
                 /* The bake bound the models that are here; the rest are
-                 * parallel tasks, and the mount goes on. */
-                (void)App_SlotVisualsAdd(self->app, self->owner_index);
+                 * continuations, and the mount goes on. */
+                (void)App_SlotVisualsContinuation(self->app, self->owner_index);
             }
             else
             {

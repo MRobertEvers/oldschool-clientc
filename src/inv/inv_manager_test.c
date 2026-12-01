@@ -206,7 +206,7 @@ test_apply_full_partial(void)
  *
  * A container is filled by a packet and an icon is baked asynchronously. The
  * client asks this of every slot of a container that changed and bakes one
- * for each that says yes (App_InvIconsWant). An inventory silently one icon
+ * for each that says yes (App_InvIconsContinuation). An inventory silently one icon
  * short looks like a cache problem rather than a want that was never raised,
  * which is why the predicate matters more than its line suggests.
  */

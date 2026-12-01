@@ -161,7 +161,7 @@ Task_UITreeBuild_Run(
      * config-driven one has to as well. */
     collect_seed_objs(self);
     /* Deferred, the icons are only drawn: the build binds the ones here and
-     * the owner wants the rest (App_RootVisualsAdd). */
+     * the owner wants the rest (App_RootVisualsContinuation). */
     if( !self->builder->defer_visual )
         PT_TASK_AWAITSELF_IF(CreateTask_ObjModelLoad(
             self->builder->provider, self->seed_obj_ids, NULL, self->seed_obj_count));

@@ -1,6 +1,6 @@
 /*
- * The music install as a parallel task that awaits (app/app_tick.c,
- * Task_MusicInstall), on an App with the parallel queue, the assets table,
+ * The music install as a continuation that awaits (app/app_tick.c,
+ * Task_MusicInstallContinuation), on an App with the parallel queue, the assets table,
  * the pending index and a fake ASSET_KIND_MUSIC loader:
  *
  *   - a request the player holds is one task and one load, however many ticks

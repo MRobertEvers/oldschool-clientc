@@ -1,9 +1,16 @@
-#ifndef SRC_GAME_RS_PARALLEL_TASK_H
-#define SRC_GAME_RS_PARALLEL_TASK_H
+#ifndef SRC_GAME_RS_CONTINUATION_H
+#define SRC_GAME_RS_CONTINUATION_H
 
 /*
- * THE SHAPE OF A PARALLEL TASK: work a packet handler hands to the parallel
+ * THE SHAPE OF A CONTINUATION: work a packet handler hands to the parallel
  * queue because it waits on something that must not hold the packet pump.
+ *
+ * THE NAME says so. The task is Task_<What>Continuation and its `task.name`
+ * is "<What>Continuation"; the call that starts one is
+ * <Layer>_<What>Continuation (App_NpcBodyContinuation,
+ * RS_LocChangeContinuation, a host hook widget_<what>_continuation). A caller
+ * can then see that the call returns at once and the change lands later.
+ * RS_Continuation_Detach asserts the name.
  *
  * The handler makes ONE task carrying its own data, copied from the packet
  * (the resolved tile, ids, labels, the view, the scene serial, the arrival
@@ -11,7 +18,7 @@
  * task, and returns. To see what happens next, read the task's run function,
  * which reads top to bottom:
  *
- *   1. wait for what it needs: PT_PARALLEL_AWAIT_ASSET (again for each link
+ *   1. wait for what it needs: PT_CONTINUATION_AWAIT_ASSET (again for each link
  *      of a chain that is only discovered step by step);
  *   2. if it was cancelled or superseded while it waited, exit;
  *   3. check the game still wants it (the scene serial, the target and its
@@ -20,23 +27,23 @@
  *
  * A policy (too late, failed to load, replaced) is an `if` in that body. No
  * `switch` between PT_BEGIN and PT_END. Where two tasks for one key must BOTH
- * apply, in order, the later one waits its turn (PT_PARALLEL_AWAIT_TURN)
+ * apply, in order, the later one waits its turn (PT_CONTINUATION_AWAIT_TURN)
  * before it applies.
  *
- * WHAT A PARALLEL TASK MAY WAIT ON is closed, and these are the ways. Each
+ * WHAT A CONTINUATION MAY WAIT ON is closed, and these are the ways. Each
  * PARKS the task (task_trigger.h): it is not stepped again until what it
  * parked on wakes it -- nothing is polled.
  *
- *   (a) an asset            PT_PARALLEL_AWAIT_ASSET, PT_PARALLEL_AWAIT_ASSETS:
+ *   (a) an asset            PT_CONTINUATION_AWAIT_ASSET, PT_CONTINUATION_AWAIT_ASSETS:
  *                           parked on the header's join, which the assets
  *                           table counts the loads on
- *   (b) tasks it fanned out PT_PARALLEL_AWAIT_JOIN (PT_TASK_JOIN when it
+ *   (b) tasks it fanned out PT_CONTINUATION_AWAIT_JOIN (PT_TASK_JOIN when it
  *                           cannot be cancelled): parked on the join count
- *   (c) another task        PT_PARALLEL_AWAIT_TURN: parked on the `ended`
+ *   (c) another task        PT_CONTINUATION_AWAIT_TURN: parked on the `ended`
  *       ending              trigger of the earlier task for the same key;
- *                           PT_PARALLEL_AWAIT_REBUILD: parked on the view's
+ *                           PT_CONTINUATION_AWAIT_REBUILD: parked on the view's
  *                           built trigger, which the rebuild primes
- *   (d) a client cycle      PT_PARALLEL_AWAIT_CYCLE ("not before cycle N"):
+ *   (d) a client cycle      PT_CONTINUATION_AWAIT_CYCLE ("not before cycle N"):
  *                           parked on the clock
  *
  * A cancel through the pending index wakes a parked task (RS_Pending_Cancel),
@@ -44,25 +51,25 @@
  * above follows each.
  *
  * The task embeds, after its `struct ToriRS_Task task` and `struct pt pt`,
- * the common header as a member named `par`:
+ * the common header as a member named `cont`:
  *
- *     struct Task_Example
+ *     struct Task_ExampleContinuation
  *     {
  *         struct ToriRS_Task task;
  *         struct pt pt;
- *         struct RS_ParallelTask par;
+ *         struct RS_Continuation cont;
  *         ...its own data...
  *     };
  *
- * The macros below read `self->task`, `self->pt` and `self->par`, as
+ * The macros below read `self->task`, `self->pt` and `self->cont`, as
  * PT_TASK_JOIN does. The header is listed in the pending index (game/
- * rs_pending.h) from when the task is added (RS_ParallelTask_Add) to when it
- * is freed (RS_ParallelTask_Release, the one call its free makes), so a later
+ * rs_pending.h) from when the task is added (RS_Continuation_Detach) to when it
+ * is freed (RS_Continuation_Release, the one call its free makes), so a later
  * packet, a rebuild, a logout or a test can find it and cancel it.
  *
  * App-free: the client's half (which queue, which index, which clock, "is my
- * scene still live") is app/app_parallel_task.h. The worked example is
- * game/test/rs_parallel_task_test.c.
+ * scene still live") is app/app_continuation.h. The worked example is
+ * game/test/rs_continuation_test.c.
  */
 
 #include "asyncio.h"
@@ -72,18 +79,19 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 
 /**
- * List `par` in `index` (see RS_Pending_List) and add `task` to `queue`, the
- * parallel queue, as an ordinary task. `task` is the task `par` is embedded
+ * List `cont` in `index` (see RS_Pending_List) and add `task` to `queue`, the
+ * parallel queue, as an ordinary task. `task` is the task `cont` is embedded
  * in, made and initialised (vtable, PT_INIT) and on no queue.
  */
 static inline void
-RS_ParallelTask_Add(
+RS_Continuation_Detach(
     struct ToriRS_TaskQueue* queue,
     struct RS_Pending* index,
     struct ToriRS_Task* task,
-    struct RS_ParallelTask* par,
+    struct RS_Continuation* cont,
     int kind,
     struct RS_PendingKey key,
     int view,
@@ -95,55 +103,59 @@ RS_ParallelTask_Add(
     assert(task);
     assert(task->vtable);
     assert(!task->render_blocking);
-    assert(par);
-    RS_Pending_List(index, par, kind, key, view, scene_serial, arrived_cycle);
+    assert(cont);
+    /* Every continuation says so in its name (Task_<What>Continuation), so
+     * that stall and profile output, and a reader of the call that starts
+     * one, can see it returns at once and its change lands later. */
+    assert(strstr(task->name, "Continuation"));
+    RS_Pending_List(index, cont, kind, key, view, scene_serial, arrived_cycle);
     /* So a cancel can wake it, and a later task for its key wait for its
-     * end (PT_PARALLEL_AWAIT_TURN). */
-    par->task = task;
+     * end (PT_CONTINUATION_AWAIT_TURN). */
+    cont->task = task;
     ToriRS_TaskQueue_Add(queue, task);
 }
 
 /**
  * The task is being freed: stop counting any load it still waits on, and
- * take it out of the index. The one call a parallel task's free makes,
+ * take it out of the index. The one call a continuation's free makes,
  * however the task ended (applied, exited, or freed with its queue).
  */
 static inline void
-RS_ParallelTask_Release(
+RS_Continuation_Release(
     struct RS_Pending* index,
     struct Assets* assets,
-    struct RS_ParallelTask* par)
+    struct RS_Continuation* cont)
 {
     assert(index);
     assert(assets);
-    assert(par);
-    if( par->join > 0 )
-        Assets_Unjoin(assets, &par->join);
-    RS_Pending_Unlist(index, par);
+    assert(cont);
+    if( cont->join > 0 )
+        Assets_Unjoin(assets, &cont->join);
+    RS_Pending_Unlist(index, cont);
 }
 
 /** Was it cancelled (a newer task replaced it, or its scope was cancelled)? */
 static inline bool
-RS_ParallelTask_Cancelled(struct RS_ParallelTask const* par)
+RS_Continuation_Cancelled(struct RS_Continuation const* cont)
 {
-    assert(par);
-    return par->cancelled != 0;
+    assert(cont);
+    return cont->cancelled != 0;
 }
 
 /** How many cycles after its packet arrived `now_cycle` is. */
 static inline uint32_t
-RS_ParallelTask_LateCycles(
-    struct RS_ParallelTask const* par,
+RS_Continuation_LateCycles(
+    struct RS_Continuation const* cont,
     uint32_t now_cycle)
 {
-    assert(par);
-    return now_cycle - par->arrived_cycle;
+    assert(cont);
+    return now_cycle - cont->arrived_cycle;
 }
 
 /** Has cycle `now` reached `due`? A signed difference, so it holds across
  *  the wrap of a 32-bit cycle count. */
 static inline bool
-RS_ParallelTask_CycleReached(
+RS_Continuation_CycleReached(
     uint32_t now,
     uint32_t due)
 {
@@ -151,25 +163,25 @@ RS_ParallelTask_CycleReached(
 }
 
 /*
- * The turn's one step: is a task of `par`'s kind for its key, listed before
+ * The turn's one step: is a task of `cont`'s kind for its key, listed before
  * it and not cancelled, still pending in `index`? Then ask to park `task` on
  * that task's end and return 1 (the caller yields); 0 when it is its turn.
  */
 static inline int
-RS_ParallelTask_AskTurn(
+RS_Continuation_AskTurn(
     struct RS_Pending* index,
-    struct RS_ParallelTask* par,
+    struct RS_Continuation* cont,
     struct ToriRS_Task* task)
 {
-    struct RS_ParallelTask* earlier;
+    struct RS_Continuation* earlier;
 
     assert(index);
-    assert(par);
+    assert(cont);
     assert(task);
-    earlier = RS_Pending_EarlierTask(index, par);
+    earlier = RS_Pending_EarlierTask(index, cont);
     if( !earlier )
         return 0;
-    /* Listed by RS_ParallelTask_Add, so it is a task, queued (its end is
+    /* Listed by RS_Continuation_Detach, so it is a task, queued (its end is
      * primed) until it is freed, which unlists it. */
     assert(earlier->task);
     RS_Pending_NoteTurnWait(index);
@@ -186,7 +198,7 @@ RS_ParallelTask_AskTurn(
  * naming both. `built_trigger` NULL: the view is gone, and `built` says so.
  */
 static inline int
-RS_ParallelTask_AskRebuild(
+RS_Continuation_AskRebuild(
     struct ToriRS_Task* task,
     struct ToriRS_Trigger* built_trigger,
     bool built)
@@ -206,20 +218,20 @@ RS_ParallelTask_AskRebuild(
 /** Did the last awaited asset arrive? (FAILED: it failed; DROPPED: its load
  *  was abandoned or replaced, or the wait was cut short by a cancel.) */
 static inline bool
-RS_ParallelTask_AssetHere(struct RS_ParallelTask const* par)
+RS_Continuation_AssetHere(struct RS_Continuation const* cont)
 {
-    assert(par);
-    return par->outcome == ASSET_OUTCOME_LANDED;
+    assert(cont);
+    return cont->outcome == ASSET_OUTCOME_LANDED;
 }
 
 /*
  * Park on the header's join until it is 0 or the task is cancelled (a cancel
  * wakes it). The body of (a) and (b).
  */
-#define RS_PARALLEL_PARK_COUNT(kind, count_ptr)                                                    \
+#define RS_CONTINUATION_PARK_COUNT(kind, count_ptr)                                                    \
     do                                                                                             \
     {                                                                                              \
-        while( *(count_ptr) > 0 && !self->par.cancelled )                                          \
+        while( *(count_ptr) > 0 && !self->cont.cancelled )                                          \
         {                                                                                          \
             ToriRS_TaskAskCount(&self->task, (kind), (count_ptr), 0);                              \
             PT_YIELD(&self->pt);                                                                   \
@@ -230,36 +242,36 @@ RS_ParallelTask_AssetHere(struct RS_ParallelTask const* par)
  * Wait for asset `key` in table `assets`: Assets_AwaitOutcome on the header's
  * join, then park on that join until the load ends -- its end takes the join
  * to 0 -- or the task is cancelled (the wait is then dropped from the
- * table). Afterwards `self->par.outcome` says how it ended
- * (RS_ParallelTask_AssetHere). Usable any number of times in one body, for a
+ * table). Afterwards `self->cont.outcome` says how it ended
+ * (RS_Continuation_AssetHere). Usable any number of times in one body, for a
  * chain. A suspension point: see PT_TASK_AWAITSELF for what that costs (hold
  * stable ids across it, never a derived index or a pointer into the cache).
  */
-#define PT_PARALLEL_AWAIT_ASSET(assets, key)                                                       \
+#define PT_CONTINUATION_AWAIT_ASSET(assets, key)                                                       \
     do                                                                                             \
     {                                                                                              \
-        assert(self->par.join == 0);                                                               \
-        (void)Assets_AwaitOutcome((assets), (key), &self->par.join, &self->par.outcome);           \
-        RS_PARALLEL_PARK_COUNT(TORIRS_TASK_WAIT_ASSET, &self->par.join);                           \
-        if( self->par.join > 0 )                                                                   \
+        assert(self->cont.join == 0);                                                               \
+        (void)Assets_AwaitOutcome((assets), (key), &self->cont.join, &self->cont.outcome);           \
+        RS_CONTINUATION_PARK_COUNT(TORIRS_TASK_WAIT_ASSET, &self->cont.join);                           \
+        if( self->cont.join > 0 )                                                                   \
         {                                                                                          \
-            Assets_Unjoin((assets), &self->par.join);                                              \
-            self->par.outcome = ASSET_OUTCOME_DROPPED;                                             \
+            Assets_Unjoin((assets), &self->cont.join);                                              \
+            self->cont.outcome = ASSET_OUTCOME_DROPPED;                                             \
         }                                                                                          \
     } while( 0 )
 
 /**
  * (a), many at once: wait for every load the task counted on its header's
- * join (several Assets_Await on `&self->par.join`, a fan-out of independent
+ * join (several Assets_Await on `&self->cont.join`, a fan-out of independent
  * records with one consumer), or for a cancel, which drops the waits. No
  * outcome: the body asks the cache what arrived. A suspension point.
  */
-#define PT_PARALLEL_AWAIT_ASSETS(assets)                                                           \
+#define PT_CONTINUATION_AWAIT_ASSETS(assets)                                                           \
     do                                                                                             \
     {                                                                                              \
-        RS_PARALLEL_PARK_COUNT(TORIRS_TASK_WAIT_ASSET, &self->par.join);                           \
-        if( self->par.join > 0 )                                                                   \
-            Assets_Unjoin((assets), &self->par.join);                                              \
+        RS_CONTINUATION_PARK_COUNT(TORIRS_TASK_WAIT_ASSET, &self->cont.join);                           \
+        if( self->cont.join > 0 )                                                                   \
+            Assets_Unjoin((assets), &self->cont.join);                                              \
     } while( 0 )
 
 /**
@@ -269,10 +281,10 @@ RS_ParallelTask_AssetHere(struct RS_ParallelTask const* par)
  * (they run on and end on their own, counting into nothing). A suspension
  * point.
  */
-#define PT_PARALLEL_AWAIT_JOIN(queue, join_field)                                                  \
+#define PT_CONTINUATION_AWAIT_JOIN(queue, join_field)                                                  \
     do                                                                                             \
     {                                                                                              \
-        RS_PARALLEL_PARK_COUNT(TORIRS_TASK_WAIT_JOIN, &self->join_field);                          \
+        RS_CONTINUATION_PARK_COUNT(TORIRS_TASK_WAIT_JOIN, &self->join_field);                          \
         if( self->join_field > 0 )                                                                 \
             ToriRS_TaskQueue_DetachJoin((queue), &self->join_field);                               \
     } while( 0 )
@@ -284,10 +296,10 @@ RS_ParallelTask_AssetHere(struct RS_ParallelTask const* par)
  * tasks for one key apply in the order they were added. Cancelled earlier
  * tasks do not count: they will not apply. A suspension point.
  */
-#define PT_PARALLEL_AWAIT_TURN(index)                                                              \
+#define PT_CONTINUATION_AWAIT_TURN(index)                                                              \
     do                                                                                             \
     {                                                                                              \
-        while( !self->par.cancelled && RS_ParallelTask_AskTurn((index), &self->par, &self->task) ) \
+        while( !self->cont.cancelled && RS_Continuation_AskTurn((index), &self->cont, &self->task) ) \
             PT_YIELD(&self->pt);                                                                   \
     } while( 0 )
 
@@ -301,10 +313,10 @@ RS_ParallelTask_AssetHere(struct RS_ParallelTask const* par)
  * world entity's deck, spawned before its REBUILD_WORLDENTITY): the view
  * itself primes its trigger until then. A suspension point.
  */
-#define PT_PARALLEL_AWAIT_REBUILD(built_trigger, built)                                            \
+#define PT_CONTINUATION_AWAIT_REBUILD(built_trigger, built)                                            \
     do                                                                                             \
     {                                                                                              \
-        while( !self->par.cancelled && RS_ParallelTask_AskRebuild(&self->task, (built_trigger), (built)) ) \
+        while( !self->cont.cancelled && RS_Continuation_AskRebuild(&self->task, (built_trigger), (built)) ) \
             PT_YIELD(&self->pt);                                                                   \
     } while( 0 )
 
@@ -314,14 +326,14 @@ RS_ParallelTask_AssetHere(struct RS_ParallelTask const* par)
  * clock, which its owner advances in one place; or until the task is
  * cancelled. A suspension point.
  */
-#define PT_PARALLEL_AWAIT_CYCLE(clock, due)                                                        \
+#define PT_CONTINUATION_AWAIT_CYCLE(clock, due)                                                        \
     do                                                                                             \
     {                                                                                              \
-        while( !self->par.cancelled && !ToriRS_CycleReached((clock)->now, (due)) )                 \
+        while( !self->cont.cancelled && !ToriRS_CycleReached((clock)->now, (due)) )                 \
         {                                                                                          \
             ToriRS_TaskAskCycle(&self->task, TORIRS_TASK_WAIT_CYCLE, (clock), (due));              \
             PT_YIELD(&self->pt);                                                                   \
         }                                                                                          \
     } while( 0 )
 
-#endif /* SRC_GAME_RS_PARALLEL_TASK_H */
+#endif /* SRC_GAME_RS_CONTINUATION_H */

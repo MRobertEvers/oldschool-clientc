@@ -14,7 +14,7 @@ struct HMap;
 
 /** Who fills a scene id BindSprite reserved before its sprite was resident:
  *  told the cache id and the scene id, it makes the work that waits for the
- *  sprite and fills the id (the client's: one parallel task per reservation,
+ *  sprite and fills the id (the client's: one continuation per reservation,
  *  app/app_tasks_if_assets.c). @see UITreeSceneBridge_BindSprite. */
 typedef void (*UITreeSceneBridgeSpriteBoundFn)(
     void* user,

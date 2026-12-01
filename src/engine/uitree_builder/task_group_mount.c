@@ -209,8 +209,8 @@ Task_GroupMount_Run(
     if( UITree_GroupPresent(self->host->tree, self->group) )
         PT_EXIT(&self->pt);
     group_mount_bake(self);
-    if( self->host->pack_models_lazy )
-        self->host->pack_models_lazy(self->host->world_user, self->group);
+    if( self->host->pack_models_continuation )
+        self->host->pack_models_continuation(self->host->world_user, self->group);
     PT_END(&self->pt);
 }
 

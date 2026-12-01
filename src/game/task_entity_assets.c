@@ -1,7 +1,7 @@
 #include "game/task_entity_assets.h"
 #include "mem/torirs_mem.h"
 
-#include "app/app_parallel_task.h"
+#include "app/app_continuation.h"
 
 #include "app.h"
 #include "engine/cache_provider.h"
@@ -199,7 +199,7 @@ Task_NpcBodyLand_Run(
     PT_TASK_JOIN(pending);
 
     /* The end wakes every npc's body task (app/app_tasks_entities.c,
-     * Task_NpcBody) that awaits this (type, base): each re-resolves its own
+     * Task_NpcBodyContinuation) that awaits this (type, base): each re-resolves its own
      * npc and mounts the body. */
     self->ended = 1;
     Assets_Finished(
@@ -263,8 +263,8 @@ npc_body_resident(
 /* --------------------------------------------------------------- player */
 
 /*
- * A player's body fetch: ONE parallel task per distinct appearance in flight,
- * listed in the pending index (ENTITY_ASSETS_KIND_PLAYER_BODY) under a hash
+ * A player's body fetch: ONE continuation per distinct appearance in flight,
+ * listed in the pending index (ENTITY_ASSETS_CONTINUATION_PLAYER_BODY) under a hash
  * of what it fetches, so a second appearance block naming the same body while
  * the first is still loading -- every PLAYER_INFO that re-sends a stranger's
  * appearance, or the design screen's prediction followed by the server's
@@ -281,11 +281,11 @@ npc_body_resident(
  * own data, so a collision is told apart by comparing it and costs at most a
  * second fetch, never a missing one.
  */
-struct Task_PlayerBodyLand
+struct Task_PlayerBodyContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     int slots[12];
     int gender;
@@ -296,11 +296,11 @@ struct Task_PlayerBodyLand
 };
 
 static int
-Task_PlayerBodyLand_Run(
+Task_PlayerBodyContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_PlayerBodyLand* self = (struct Task_PlayerBodyLand*)base;
+    struct Task_PlayerBodyContinuation* self = (struct Task_PlayerBodyContinuation*)base;
     struct App* app = self->app;
 
     (void)io;
@@ -308,11 +308,11 @@ Task_PlayerBodyLand_Run(
 
     /* The configs name the models, so they land first; the stances need
      * nothing and ride along with them. */
-    fanout_slot_configs(app, self->slots, &self->par.join);
-    fanout_seqs(app, self->seq_ids, self->seq_count, &self->par.join);
-    PT_PARALLEL_AWAIT_ASSETS(app->assets);
+    fanout_slot_configs(app, self->slots, &self->cont.join);
+    fanout_seqs(app, self->seq_ids, self->seq_count, &self->cont.join);
+    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
     /* A logout cancelled it: nothing is drawn from it any more. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
 
     self->model_count = PlayerModel_CollectAppearanceModelIds(
@@ -321,9 +321,9 @@ Task_PlayerBodyLand_Run(
         self->gender,
         self->model_ids,
         (int)(sizeof(self->model_ids) / sizeof(self->model_ids[0])));
-    fanout_models(app, self->model_ids, self->model_count, &self->par.join);
-    PT_PARALLEL_AWAIT_ASSETS(app->assets);
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    fanout_models(app, self->model_ids, self->model_count, &self->cont.join);
+    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
 
     /* Nothing to apply: every player whose wanted body this completes
@@ -334,18 +334,18 @@ Task_PlayerBodyLand_Run(
 }
 
 static void
-Task_PlayerBodyLand_Free(struct ToriRS_Task* base)
+Task_PlayerBodyContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_PlayerBodyLand* self = (struct Task_PlayerBodyLand*)base;
+    struct Task_PlayerBodyContinuation* self = (struct Task_PlayerBodyContinuation*)base;
     /* Unlists it, and forgets a join still counted (a queue torn down
      * mid-fetch). */
-    App_ParallelTaskRelease(self->app, &self->par);
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Session(), base);
 }
 
-static struct ToriRS_TaskVTable Task_PlayerBodyLand_VTable = {
-    .run = Task_PlayerBodyLand_Run,
-    .free = Task_PlayerBodyLand_Free,
+static struct ToriRS_TaskVTable Task_PlayerBodyContinuation_VTable = {
+    .run = Task_PlayerBodyContinuation_Run,
+    .free = Task_PlayerBodyContinuation_Free,
 };
 
 /* FNV-1a over what a body fetch reads: the slots, the gender, the stances. */
@@ -394,7 +394,7 @@ EntityAssets_PlayerBodyKey(
 
 static int
 player_body_same(
-    struct Task_PlayerBodyLand const* task,
+    struct Task_PlayerBodyContinuation const* task,
     int const slots[12],
     int gender,
     int const* seq_ids,
@@ -406,7 +406,7 @@ player_body_same(
 }
 
 int
-EntityAssets_WantPlayerBody(
+EntityAssets_PlayerBodyContinuation(
     struct App* app,
     int const slots[12],
     int gender,
@@ -414,19 +414,19 @@ EntityAssets_WantPlayerBody(
     int seq_count)
 {
     struct RS_PendingKey key;
-    struct RS_ParallelTask* pending;
-    struct Task_PlayerBodyLand* task;
+    struct RS_Continuation* pending;
+    struct Task_PlayerBodyContinuation* task;
 
     assert(app);
     assert(app->pending);
     key = EntityAssets_PlayerBodyKey(slots, gender, seq_ids, seq_count);
     if( EntityAssets_PlayerBodyResident(app, slots, gender, seq_ids, seq_count) )
         return 0;
-    pending = RS_Pending_Find(app->pending, ENTITY_ASSETS_KIND_PLAYER_BODY, key);
+    pending = RS_Pending_Find(app->pending, ENTITY_ASSETS_CONTINUATION_PLAYER_BODY, key);
     if( pending &&
         player_body_same(
-            (struct Task_PlayerBodyLand const*)((char const*)pending -
-                                                offsetof(struct Task_PlayerBodyLand, par)),
+            (struct Task_PlayerBodyContinuation const*)((char const*)pending -
+                                                offsetof(struct Task_PlayerBodyContinuation, cont)),
             slots,
             gender,
             seq_ids,
@@ -435,8 +435,8 @@ EntityAssets_WantPlayerBody(
 
     task = ToriMem_Calloc(ToriMem_Session(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_PlayerBodyLand_VTable;
-    strncpy(task->task.name, "PlayerBodyLand", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_PlayerBodyContinuation_VTable;
+    strncpy(task->task.name, "PlayerBodyContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     memcpy(task->slots, slots, sizeof(task->slots));
     task->gender = gender;
@@ -446,7 +446,7 @@ EntityAssets_WantPlayerBody(
     PT_INIT(&task->pt);
     /* The parallel queue, as an ordinary task: the body is only drawn, and
      * the reconcile keeps the last whole one until this is in. */
-    App_ParallelTaskAdd(app, &task->task, &task->par, ENTITY_ASSETS_KIND_PLAYER_BODY, key, -1);
+    App_ContinuationDetach(app, &task->task, &task->cont, ENTITY_ASSETS_CONTINUATION_PLAYER_BODY, key, -1);
     return 1;
 }
 
@@ -454,7 +454,7 @@ int
 EntityAssets_PlayerBodyPending(struct App const* app)
 {
     assert(app);
-    return RS_Pending_Count(app->pending, ENTITY_ASSETS_KIND_PLAYER_BODY);
+    return RS_Pending_Count(app->pending, ENTITY_ASSETS_CONTINUATION_PLAYER_BODY);
 }
 
 /* ------------------------------------------------------- player transmog

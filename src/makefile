@@ -821,7 +821,7 @@ SRCS = main.c executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_overlay.c \
 	app/app_overlay_entities.c \
 	app/app_assets.c \
-	app/app_parallel_task.c \
+	app/app_continuation.c \
 	app/app_tasks_ground.c \
 	app/app_tasks_effects.c \
 	app/app_tasks_locs.c \
@@ -2436,7 +2436,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-rs-event-ring
 	$(MAKE) test-rs-server-state
 	$(MAKE) test-pending
-	$(MAKE) test-parallel-task
+	$(MAKE) test-continuation
 	$(MAKE) test-scriptrun-shadow
 	$(MAKE) test-scriptrun-zone
 	$(MAKE) test-scriptrun-tasks
@@ -2630,17 +2630,17 @@ test-pending: $(OBJ_DIR)
 		$(TORIMEM_SRCS) game/test/rs_pending_test.c game/rs_pending.c $(LDFLAGS)
 	./$(OBJ_DIR)/rs_pending_test$(PLATFORM_EXE_SUFFIX)
 
-# The shape of a parallel task (game/rs_parallel_task.h), worked once: a task
+# The shape of a continuation (game/rs_continuation.h), worked once: a task
 # on a parallel runner with a fake assets loader applies when its asset
 # arrives, exits when a newer one cancelled it, when its scope was cancelled,
 # when its scene moved on and when too late, applies "absent" on a failed
 # load, follows a chain, and two tasks for one key apply in order.
-.PHONY: test-parallel-task
-test-parallel-task: $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_parallel_task_test$(PLATFORM_EXE_SUFFIX) \
-		$(TORIMEM_SRCS) game/test/rs_parallel_task_test.c game/rs_pending.c engine/asset_requests.c \
+.PHONY: test-continuation
+test-continuation: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_continuation_test$(PLATFORM_EXE_SUFFIX) \
+		$(TORIMEM_SRCS) game/test/rs_continuation_test.c game/rs_pending.c engine/asset_requests.c \
 		perf/torirs_perf.c $(LDFLAGS)
-	./$(OBJ_DIR)/rs_parallel_task_test$(PLATFORM_EXE_SUFFIX)
+	./$(OBJ_DIR)/rs_continuation_test$(PLATFORM_EXE_SUFFIX)
 
 # The last accepted REBUILD's centre zone and the shown scene's kept template
 # grid: the scene base every scene-local coord is measured from, and the
@@ -6744,8 +6744,8 @@ test-dat1-sound-load: $(OBJ_DIR) $(OBJS)
 		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
 	./$(OBJ_DIR)/dat1_sound_load_split_test ..
 
-# The music install (app/app_tick.c, Task_MusicInstall): a parallel task that
-# awaits the song; a newer song cancels the older task and loads after the
+# The music install (app/app_tick.c, Task_MusicInstallContinuation): a
+# continuation that awaits the song; a newer song cancels the older task and loads after the
 # older loader ends; a failed song is told to the player.
 .PHONY: test-music-install
 test-music-install: $(OBJ_DIR) $(OBJS)

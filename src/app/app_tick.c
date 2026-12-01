@@ -10,9 +10,9 @@
 #include "torirs_env.h"
 #include "game/rs_server_state.h"
 
-/* ---- Task_MusicInstall --------------------------------------------------- *
+/* ---- Task_MusicInstallContinuation ---------------------------------------- *
  *
- * The song the player asks for, as a parallel task that awaits it. The
+ * The song the player asks for, as a continuation that awaits it. The
  * loader (ASSET_KIND_MUSIC, engine/dat2/task_dat2_music_load.c) reads the
  * track, its instruments and their samples on this queue, decodes them on the
  * background queue, and installs the song into the player at its end, with
@@ -33,17 +33,17 @@
  * finds no task for it and adds one, which starts the load again. */
 enum
 {
-    APP_TASK_MUSIC_INSTALL = RS_PENDING_KINDS_ASSETS_FIRST + 1,
+    APP_CONTINUATION_MUSIC_INSTALL = RS_PENDING_KINDS_ASSETS_FIRST + 1,
 };
 _Static_assert(
-    (int)APP_TASK_MUSIC_INSTALL <= (int)RS_PENDING_KINDS_ASSETS_LAST,
+    (int)APP_CONTINUATION_MUSIC_INSTALL <= (int)RS_PENDING_KINDS_ASSETS_LAST,
     "the music install is in the App's assets range");
 
-struct Task_MusicInstall
+struct Task_MusicInstallContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     int song_id;
     enum ToriRS_MusicSource source;
@@ -57,77 +57,77 @@ app_music_install_key(void)
 }
 
 static int
-Task_MusicInstall_Run(
+Task_MusicInstallContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_MusicInstall* self = (struct Task_MusicInstall*)base;
+    struct Task_MusicInstallContinuation* self = (struct Task_MusicInstallContinuation*)base;
     struct App* app = self->app;
     (void)io;
 
     PT_BEGIN(&self->pt);
 
     /* 1. Wait for the song: read, decoded, and installed by its loader. */
-    PT_PARALLEL_AWAIT_ASSET(
+    PT_CONTINUATION_AWAIT_ASSET(
         app->assets, AssetKey_Make(ASSET_KIND_MUSIC, self->song_id, (int)self->source));
 
     /* 2. A newer song replaced it, or a logout. */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
 
     /* 3. No loader could be made: the player stops asking for it (it ignores
      *    a song that is no longer the one requested). */
-    if( self->par.outcome == ASSET_OUTCOME_FAILED )
+    if( self->cont.outcome == ASSET_OUTCOME_FAILED )
         ToriRS_Music_LoadFailed(&app->audio.music, self->song_id);
 
     PT_END(&self->pt);
 }
 
 static void
-Task_MusicInstall_Free(struct ToriRS_Task* base)
+Task_MusicInstallContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_MusicInstall* self = (struct Task_MusicInstall*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_MusicInstallContinuation* self = (struct Task_MusicInstallContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_MusicInstall_VTable = {
-    .run = Task_MusicInstall_Run,
-    .free = Task_MusicInstall_Free,
+static struct ToriRS_TaskVTable Task_MusicInstallContinuation_VTable = {
+    .run = Task_MusicInstallContinuation_Run,
+    .free = Task_MusicInstallContinuation_Free,
 };
 
 /* The player holds a request for `song_id` from `source`: unless a task is
  * already installing that song, replace whatever task is installing another
  * with one for it. */
 static void
-app_music_want(
+app_music_install_continuation(
     struct App* app,
     int song_id,
     enum ToriRS_MusicSource source)
 {
-    struct RS_ParallelTask* pending =
-        RS_Pending_Find(app->pending, APP_TASK_MUSIC_INSTALL, app_music_install_key());
-    struct Task_MusicInstall* task;
+    struct RS_Continuation* pending =
+        RS_Pending_Find(app->pending, APP_CONTINUATION_MUSIC_INSTALL, app_music_install_key());
+    struct Task_MusicInstallContinuation* task;
 
     assert(song_id >= 0);
     if( pending )
     {
-        struct Task_MusicInstall const* older = (struct Task_MusicInstall const*)pending->task;
+        struct Task_MusicInstallContinuation const* older = (struct Task_MusicInstallContinuation const*)pending->task;
         assert(older);
         if( older->song_id == song_id && older->source == source )
             return;
-        RS_Pending_CancelKey(app->pending, APP_TASK_MUSIC_INSTALL, app_music_install_key());
+        RS_Pending_CancelKey(app->pending, APP_CONTINUATION_MUSIC_INSTALL, app_music_install_key());
     }
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_MusicInstall_VTable;
-    strncpy(task->task.name, "MusicInstall", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_MusicInstallContinuation_VTable;
+    strncpy(task->task.name, "MusicInstallContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->song_id = song_id;
     task->source = source;
     PT_INIT(&task->pt);
-    App_ParallelTaskAdd(
-        app, &task->task, &task->par, APP_TASK_MUSIC_INSTALL, app_music_install_key(), -1);
+    App_ContinuationDetach(
+        app, &task->task, &task->cont, APP_CONTINUATION_MUSIC_INSTALL, app_music_install_key(), -1);
 }
 
 void
@@ -143,7 +143,7 @@ app_music_tick(struct App* app)
     if( !app->provider || !app->audio.device_present )
         return;
     if( ToriRS_Music_TakeLoadRequest(&app->audio.music, &song_id, &source) )
-        app_music_want(app, song_id, source);
+        app_music_install_continuation(app, song_id, source);
 }
 
 int
@@ -151,14 +151,14 @@ app_music_install_pending(
     struct App const* app,
     int* out_song_id)
 {
-    struct RS_ParallelTask const* pending;
+    struct RS_Continuation const* pending;
 
     assert(app);
-    pending = RS_Pending_Find(app->pending, APP_TASK_MUSIC_INSTALL, app_music_install_key());
+    pending = RS_Pending_Find(app->pending, APP_CONTINUATION_MUSIC_INSTALL, app_music_install_key());
     if( !pending )
         return 0;
     if( out_song_id )
-        *out_song_id = ((struct Task_MusicInstall const*)pending->task)->song_id;
+        *out_song_id = ((struct Task_MusicInstallContinuation const*)pending->task)->song_id;
     return 1;
 }
 
@@ -179,7 +179,7 @@ app_logic_tick(struct App* app)
 
     FrameClockSerial_NoteLogicCycle(&app->frame_clock.serial);
     /* The one place the cycle clock moves: every task parked until this
-     * cycle is made ready (PT_APP_AWAIT_CYCLE). */
+     * cycle is made ready (PT_APP_CONTINUATION_AWAIT_CYCLE). */
     App_CycleClockTick(app);
 
     /*
@@ -456,8 +456,8 @@ app_logic_tick(struct App* app)
             &app->audio_feedback,
             &app->audio_out);
 
-        /* A music request the player holds is installed by a parallel task
-         * that awaits it (Task_MusicInstall, above): a newer song replaces an
+        /* A music request the player holds is installed by a continuation
+         * that awaits it (Task_MusicInstallContinuation, above): a newer song replaces an
          * older one still loading. (The guard this replaces, `music_loading`,
          * was never written, and the player's own flag was cleared by a new
          * request under a running load, so a second loader started beside

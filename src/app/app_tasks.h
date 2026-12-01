@@ -2,7 +2,7 @@
 #define SRC_APP_APP_TASKS_H
 
 /*
- * The families of PARALLEL TASKS (app/app_parallel_task.h): one unit per
+ * The families of CONTINUATIONS (app/app_continuation.h): one unit per
  * family, each the home of that family's tasks, already in src/makefile.
  *
  * App layer only: every unit under src/app/ (and src/app.c) may include this;
@@ -14,7 +14,7 @@
  * game/rs_pending.h, and edits no other family's section, unit or range.
  */
 
-#include "app/app_parallel_task.h"
+#include "app/app_continuation.h"
 #include "game/rs_loc_tasks.h"
 
 /* ---- app_tasks_ground.c: ground items and widget icons ------------------- */
@@ -58,11 +58,11 @@ app_ground_stacks_sweep(
     struct World* world,
     int view);
 
-/* The CS2 host's lazy obj-icon hook (RS_CS2Host.widget_obj_icon_lazy): a
- * GRAPHIC cell whose obj is not resident takes a widget-icon task instead of
- * holding the script. */
+/* The CS2 host's obj-icon continuation hook
+ * (RS_CS2Host.widget_obj_icon_continuation): a GRAPHIC cell whose obj is not
+ * resident takes a widget-icon continuation instead of holding the script. */
 void
-app_cs2_widget_obj_icon_lazy(
+app_cs2_widget_obj_icon_continuation(
     void* user,
     int component_id,
     int obj_id,
@@ -91,7 +91,7 @@ app_tasks_ground_free(struct App* app);
 
 /* The packet half (App_WorldSpotanimSpawn, App_WorldProjectileSpawn and
  * App_WorldScriptedProjSpawn) is declared in app.h: the World row exists at
- * once, and its body is one parallel task keyed on the row's pool index and
+ * once, and its body is one continuation keyed on the row's pool index and
  * spawn serial. */
 
 /** The pending kind of a projectile's body (key RS_PendingKey_Projectile(pool
@@ -123,12 +123,12 @@ App_WorldModelProjectileSpawn(
 
 /* The loc change and the loc merge are the tasks both clients run
  * (game/rs_loc_tasks.h: struct RS_LocChange, struct RS_LocCarry, struct
- * Task_LocChange); this family unit is this client's host for them. */
+ * Task_LocChangeContinuation); this family unit is this client's host for them. */
 
 /* The change pending for view `view`'s tile, CACHE level and layer -- the
  * deob's pending spawn there (Statics.method5652) -- or NULL (also for a view
  * that is not live). */
-struct Task_LocChange*
+struct Task_LocChangeContinuation*
 app_loc_change_pending(
     struct App* app,
     int view,
@@ -141,7 +141,7 @@ app_loc_change_pending(
  * _Carried), under the names this layer reads them by. */
 static inline void
 app_loc_change_carry(
-    struct Task_LocChange* pending,
+    struct Task_LocChangeContinuation* pending,
     int seq_id,
     int stood)
 {
@@ -150,7 +150,7 @@ app_loc_change_carry(
 
 static inline void
 app_loc_change_take(
-    struct Task_LocChange* landed,
+    struct Task_LocChangeContinuation* landed,
     int seq_id)
 {
     RS_LocChange_Take(landed, seq_id);
@@ -158,7 +158,7 @@ app_loc_change_take(
 
 static inline int
 app_loc_change_carried(
-    struct Task_LocChange const* task,
+    struct Task_LocChangeContinuation const* task,
     int* out_seq_id)
 {
     return RS_LocChange_Carried(task, out_seq_id);
@@ -194,10 +194,10 @@ App_EntityNpcBodyPending(
     struct WorldEntity_NPC const* npc);
 
 /** Bind `seq_id` onto element `element_id` once resident, catching up from
- *  world cycle `start_cycle` (a parallel task; replaces an earlier one for
+ *  world cycle `start_cycle` (a continuation; replaces an earlier one for
  *  the element). */
 void
-App_EntitySeqBindWant(
+App_SeqBindContinuation(
     struct App* app,
     int element_id,
     int seq_id,
@@ -242,7 +242,7 @@ app_world_try_bind_seq(
  *  entry the store holds for it now; an older one is cancelled. The entry is
  *  pending again until the task lands. */
 void
-App_IfModelWant(
+App_IfModelContinuation(
     struct App* app,
     int com_id);
 
@@ -255,17 +255,17 @@ App_IfModelCancel(
 
 /** Load and composite head (`kind`, `npc_id`) -- the npc, obj or model id;
  *  ignored for the player's head -- for a caller with no component, which
- *  binds the composite itself once the bridge has it: a parallel task keyed
+ *  binds the composite itself once the bridge has it: a continuation keyed
  *  on what it loads, added once however often it is asked for while on its
- *  way. `component_id` is -1 (a component's head is App_IfModelWant's). */
+ *  way. `component_id` is -1 (a component's head is App_IfModelContinuation's). */
 void
-app_if_head_enqueue(
+app_if_model_loose_continuation(
     struct App* app,
     enum UIIfHeadKind kind,
     int component_id,
     int npc_id);
 
-/** Is the loose head (`kind`, `id`) on its way (app_if_head_enqueue)? */
+/** Is the loose head (`kind`, `id`) on its way (app_if_model_loose_continuation)? */
 bool
 App_IfModelLoosePending(
     struct App const* app,
@@ -283,7 +283,7 @@ App_IfModelPending(
  *  pending one whose slot no longer wants it is cancelled. The want raised
  *  when a slot changes -- nothing scans the inventories when a pass is due. */
 void
-App_InvIconsWant(
+App_InvIconsContinuation(
     struct App* app,
     int container_id);
 
@@ -298,7 +298,7 @@ void
 App_IfAssetsAfterRestore(struct App* app);
 
 /** Make this family the filler of the scene bridge's sprite reservations
- *  (UITreeSceneBridge_BindSprite): each is one Task_SpriteFill. After the
+ *  (UITreeSceneBridge_BindSprite): each is one Task_SpriteFillContinuation. After the
  *  bridge and the pending index exist. */
 void
 App_IfAssetsBindBridge(struct App* app);
@@ -325,51 +325,51 @@ App_IfAssetsAfterLogout(struct App* app);
 struct UIIfPlayerModel;
 
 /* The family's kinds (game/rs_pending.h, RS_PENDING_KINDS_MOUNTS_*). */
-enum AppTaskMountsKind
+enum AppMountsContinuationKind
 {
     /* A player-model widget's build (IF_SETPLAYERMODEL_*): key
      * RS_PendingKey_Component(widget, its close serial). */
-    APP_TASK_IF_PLAYER_MODEL_BUILD = RS_PENDING_KINDS_MOUNTS_FIRST,
+    APP_CONTINUATION_IF_PLAYER_MODEL_BUILD = RS_PENDING_KINDS_MOUNTS_FIRST,
     /* A mounted widget's model, its active model, and the default avatar on
      * a player-preview widget: key RS_PendingKey_Component(the node's
      * component id, its group's close serial). */
-    APP_TASK_MOUNT_MODEL,
-    APP_TASK_MOUNT_ACTIVE_MODEL,
-    APP_TASK_MOUNT_AVATAR,
-    /* Task_AppSpawn's parallel kinds (app/app_world_spawn.c): a developer
+    APP_CONTINUATION_MOUNT_MODEL,
+    APP_CONTINUATION_MOUNT_ACTIVE_MODEL,
+    APP_CONTINUATION_MOUNT_AVATAR,
+    /* Task_SpawnContinuation's parallel kinds (app/app_world_spawn.c): a developer
      * spawn, RS_PendingKey_Id(its serial, 0) in its view; a plugin object's
      * model, RS_PendingKey_Id(its handle, 0). */
-    APP_TASK_SPAWN,
-    APP_TASK_SPAWN_PLUGIN_OBJECT,
+    APP_CONTINUATION_SPAWN,
+    APP_CONTINUATION_SPAWN_PLUGIN_OBJECT,
 };
-_Static_assert((int)APP_TASK_SPAWN_PLUGIN_OBJECT <= (int)RS_PENDING_KINDS_MOUNTS_LAST, "mounts kinds fit the range");
+_Static_assert((int)APP_CONTINUATION_SPAWN_PLUGIN_OBJECT <= (int)RS_PENDING_KINDS_MOUNTS_LAST, "mounts kinds fit the range");
 
 /* The most model widgets one slot mount bakes (a dat1 slot holds a few). */
 #define APP_MOUNT_SUBTREE_MODELS_MAX 256
 
 /** Build the composition `model` now holds, when its parts are here, into its
- *  scene slot: a parallel task. A newer composition's build replaces it. */
+ *  scene slot: a continuation. A newer composition's build replaces it. */
 void
-App_IfPlayerModelBuildAdd(
+App_IfPlayerModelBuildContinuation(
     struct App* app,
     struct UIIfPlayerModel const* model);
 
 /** Group `group` has just been mounted: each model its widgets show that is
  *  not here (a model, an active model, the default avatar) is bound when it
- *  arrives, by one parallel task a model; the worn and backpack icons not
- *  baked yet are wanted (App_InvIconsWant). Returns how many model tasks it
+ *  arrives, by one continuation a model; the worn and backpack icons not
+ *  baked yet are wanted (App_InvIconsContinuation). Returns how many model tasks it
  *  added (0 when all of it is here). */
 int
-App_MountVisualsAdd(
+App_MountVisualsContinuation(
     struct App* app,
     int group);
 
 /** The same for every model node of the root the boot has just built
  *  (IF_OPENTOP, the title, a display-mode remount). An old-format (dat1) slot
- *  mount's are App_SlotVisualsAdd's, declared beside CreateTask_SlotMount
+ *  mount's are App_SlotVisualsContinuation's, declared beside CreateTask_SlotMount
  *  (engine/uitree_builder/task_slot_mount.h) for the engine's slot mount. */
 int
-App_RootVisualsAdd(struct App* app);
+App_RootVisualsContinuation(struct App* app);
 
 /** A new root is being built over the old tree: cancel every pending mount
  *  model task. */
@@ -389,23 +389,23 @@ App_MountsGroupClosed(
 void
 app_tasks_scripts_bind_host(struct App* app);
 
-/* The CS2 host's visual hooks (RS_CS2Host.widget_loc_model_lazy,
- * widget_obj_model_lazy, pack_models_lazy, widget_visual_cancel): each adds
- * one parallel task that waits for the asset and binds it. */
+/* The CS2 host's visual hooks (RS_CS2Host.widget_loc_model_continuation,
+ * widget_obj_model_continuation, pack_models_continuation, widget_visual_cancel): each adds
+ * one continuation that waits for the asset and binds it. */
 void
-app_cs2_widget_loc_model_lazy(
+app_cs2_widget_loc_model_continuation(
     void* user,
     int component_id,
     int loc_id);
 void
-app_cs2_widget_obj_model_lazy(
+app_cs2_widget_obj_model_continuation(
     void* user,
     int component_id,
     int obj_id,
     int count,
     int num_mode);
 void
-app_cs2_pack_models_lazy(
+app_cs2_pack_models_continuation(
     void* user,
     int group_id);
 void
@@ -413,7 +413,7 @@ app_cs2_widget_visual_cancel(
     void* user,
     int component_id);
 
-/* Is a script's visual task of `kind` (enum AppScriptTaskKind) pending for
+/* Is a script's visual task of `kind` (enum AppScriptContinuationKind) pending for
  * `component_id`? For tests and later packets. */
 bool
 App_ScriptVisualPending(
@@ -421,15 +421,15 @@ App_ScriptVisualPending(
     int kind,
     int component_id);
 
-enum AppScriptTaskKind
+enum AppScriptContinuationKind
 {
     /* cc_setlocmodel / if_setlocmodel: the loc's config, then its models. */
-    APP_SCRIPT_TASK_LOC_MODEL = RS_PENDING_KINDS_SCRIPTS_FIRST,
+    APP_CONTINUATION_SCRIPT_LOC_MODEL = RS_PENDING_KINDS_SCRIPTS_FIRST,
     /* cc_setobject on a MODEL widget: the obj's 3D interface model. */
-    APP_SCRIPT_TASK_OBJ_MODEL,
+    APP_CONTINUATION_SCRIPT_OBJ_MODEL,
     /* A pack a script baked (the COMPONENT yield): its models. Keyed on the
      * group's root component. */
-    APP_SCRIPT_TASK_PACK_MODELS,
+    APP_CONTINUATION_SCRIPT_PACK_MODELS,
 };
 
 #endif /* SRC_APP_APP_TASKS_H */

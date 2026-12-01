@@ -1,8 +1,8 @@
 /*
- * The scripts family's parallel tasks (app/app_tasks_scripts.c) and the two
+ * The scripts family's continuations (app/app_tasks_scripts.c) and the two
  * script-ordering faults of this step.
  *
- *   - A loc model a script set is ONE parallel task, listed in the pending
+ *   - A loc model a script set is ONE continuation, listed in the pending
  *     index while it waits; a newer set on the widget cancels it (the latest
  *     set wins), a second loc set replaces it, and a group closed while it
  *     loaded makes it exit without touching the widget.
@@ -235,8 +235,8 @@ test_a_newer_set_cancels_a_loc_model(void)
     printf("TEST: a loc model is one listed task; a newer set on the widget cancels it\n");
     fixture_init(&fx);
 
-    app_cs2_widget_loc_model_lazy(fx.app, WIDGET, 77);
-    CHECK(App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_LOC_MODEL, WIDGET),
+    app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 77);
+    CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the loc model is not pending");
     CHECK(queued(fx.app->frame_runner.queue) == 1, "not one task on the parallel queue");
     CHECK(queued(fx.app->packet_runner.queue) == 0, "the packet queue was given work");
@@ -248,7 +248,7 @@ test_a_newer_set_cancels_a_loc_model(void)
 
     /* A resident cc_setmodel on the same widget: the latest set wins. */
     app_cs2_widget_visual_cancel(fx.app, WIDGET);
-    CHECK(!App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_LOC_MODEL, WIDGET),
+    CHECK(!App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the cancelled loc model is still pending");
     step_parallel(&fx);
     CHECK(queued(fx.app->frame_runner.queue) == 0, "the cancelled task did not exit");
@@ -265,11 +265,11 @@ test_a_server_set_cancels_a_loc_model(void)
     printf("TEST: a server IF_SETMODEL cancels a script's loc model on the widget\n");
     fixture_init(&fx);
 
-    app_cs2_widget_loc_model_lazy(fx.app, WIDGET, 77);
-    CHECK(App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_LOC_MODEL, WIDGET),
+    app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 77);
+    CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the loc model is not pending");
     App_SetInterfaceModel(fx.app, WIDGET, 55);
-    CHECK(!App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_LOC_MODEL, WIDGET),
+    CHECK(!App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the script's loc model is still pending after the server's IF_SETMODEL; it would bind "
         "over the newer model when it lands");
     CHECK(App_IfModelPending(fx.app, WIDGET), "the server's model has no task");
@@ -298,19 +298,19 @@ test_a_server_player_model_cancels_script_models(void)
     world_idx = World_PlayerSpawn(fx.app->world, 7, 0, 20, 20, (struct WorldEntityFacet_IdleAnimations){ 0 });
     RS_EntitySync_RegisterPlayer(&fx.app->esync, 3, 7, world_idx);
 
-    app_cs2_widget_loc_model_lazy(fx.app, WIDGET, 77);
-    CHECK(App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_LOC_MODEL, WIDGET),
+    app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 77);
+    CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the loc model is not pending");
     App_SetInterfacePlayerModelSelf(fx.app, WIDGET, 1);
-    CHECK(!App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_LOC_MODEL, WIDGET),
+    CHECK(!App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the script's loc model is still pending after the server's IF_SETPLAYERMODEL_SELF; it "
         "would bind over the player's model when it lands");
 
-    app_cs2_widget_obj_model_lazy(fx.app, WIDGET, 4151, 1, 0);
-    CHECK(App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_OBJ_MODEL, WIDGET),
+    app_cs2_widget_obj_model_continuation(fx.app, WIDGET, 4151, 1, 0);
+    CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_OBJ_MODEL, WIDGET),
         "the obj model is not pending");
     App_SetInterfacePlayerModelBaseColour(fx.app, WIDGET, 0, 3);
-    CHECK(!App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_OBJ_MODEL, WIDGET),
+    CHECK(!App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_OBJ_MODEL, WIDGET),
         "the script's obj model is still pending after the server's IF_SETPLAYERMODEL_BASECOLOUR");
 
     /* The composition's build task is left unrun (this fixture has no
@@ -329,13 +329,13 @@ test_a_second_loc_set_replaces_the_first(void)
     printf("TEST: a second loc set on one widget replaces the first\n");
     fixture_init(&fx);
 
-    app_cs2_widget_loc_model_lazy(fx.app, WIDGET, 77);
+    app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 77);
     step_parallel(&fx);
-    app_cs2_widget_loc_model_lazy(fx.app, WIDGET, 78);
+    app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 78);
     CHECK(queued(fx.app->frame_runner.queue) == 2, "the second set did not add its task");
     step_parallel(&fx);
     CHECK(queued(fx.app->frame_runner.queue) == 1, "the replaced task did not exit");
-    CHECK(App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_LOC_MODEL, WIDGET),
+    CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the newer loc model is not pending");
     CHECK(g_last_started.id == 78, "the newer task did not ask for its own loc");
     fixture_free(&fx);
@@ -349,7 +349,7 @@ test_a_closed_group_drops_the_loc_model(void)
     printf("TEST: a loc model whose interface closed while it loaded exits untouched\n");
     fixture_init(&fx);
 
-    app_cs2_widget_loc_model_lazy(fx.app, WIDGET, 79);
+    app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 79);
     step_parallel(&fx);
     UITree_ReclaimInterfaceGroup(fx.app->tree, GROUP);
     /* The read ends without the loc: the wait still ends. Reaching the bind
@@ -370,13 +370,13 @@ test_a_pack_hands_its_models_to_one_task(void)
     printf("TEST: a baked pack's models are one task that ends when they are here\n");
     fixture_init(&fx);
 
-    app_cs2_pack_models_lazy(fx.app, GROUP);
-    CHECK(App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_PACK_MODELS, GROUP << 16),
+    app_cs2_pack_models_continuation(fx.app, GROUP);
+    CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_PACK_MODELS, GROUP << 16),
         "the pack's models are not pending");
     /* The fixture's provider holds no pack: nothing to wait for. */
     step_parallel(&fx);
     CHECK(queued(fx.app->frame_runner.queue) == 0, "the pack task did not end");
-    CHECK(!App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_PACK_MODELS, GROUP << 16),
+    CHECK(!App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_PACK_MODELS, GROUP << 16),
         "the ended pack task is still listed");
     fixture_free(&fx);
 }
@@ -440,7 +440,7 @@ test_dialog_abort_runs_on_the_packet_queue(void)
 #define COLD_OBJ_MODEL 99990
 
 /* A resident objtype whose inventory model is not: the set can pose the
- * widget at once, and its model is one parallel task. */
+ * widget at once, and its model is one continuation. */
 static void
 add_cold_model_obj(
     struct Fixture* fx,
@@ -530,7 +530,7 @@ host_set_object(
 }
 
 /*
- * A script sets a cold obj on a MODEL widget (one parallel task waits for its
+ * A script sets a cold obj on a MODEL widget (one continuation waits for its
  * model) and then clears the widget, `if_setobject(-1)`: a set that needs no
  * task, so it cancels none. The older task must not put its obj back when its
  * model lands -- the latest set wins. At 1528fc3a1 the first set held the
@@ -564,7 +564,7 @@ test_a_clear_outlives_an_obj_model(void)
     add_cold_model_obj(&fx, COLD_OBJ, 1500);
 
     CHECK(host_set_object(t, WIDGET, COLD_OBJ, 1) == CS2VM_EXECNO_OK, "the cold set stopped the script");
-    CHECK(App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_OBJ_MODEL, WIDGET),
+    CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_OBJ_MODEL, WIDGET),
         "the cold obj's model has no task");
     step_parallel(&fx);
     CHECK(host_set_object(t, WIDGET, -1, 0) == CS2VM_EXECNO_OK, "the clear stopped the script");
@@ -624,7 +624,7 @@ test_a_cold_obj_model_keeps_the_scripts_pose(void)
     add_cold_model_obj(&fx, COLD_OBJ, 1500);
 
     CHECK(host_set_object(t, WIDGET, COLD_OBJ, 1) == CS2VM_EXECNO_OK, "the cold set stopped the script");
-    CHECK(App_ScriptVisualPending(fx.app, APP_SCRIPT_TASK_OBJ_MODEL, WIDGET),
+    CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_OBJ_MODEL, WIDGET),
         "the cold obj's model has no task");
     CHECK(fx.app->tree->components[idx].u.rs_model.zoom == 1500 &&
               fx.app->tree->components[idx].u.rs_model.xan == 300 &&

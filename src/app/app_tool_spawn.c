@@ -104,6 +104,6 @@ app_world_spawn_player(
     int tile_z,
     int level)
 {
-    struct Task_AppSpawn* task = app_spawn_task_new(app, APP_SPAWN_PLAYER, tile_x, tile_z, level);
-    app_spawn_task_add(app, task);
+    struct Task_SpawnContinuation* task = app_spawn_continuation_new(app, APP_SPAWN_PLAYER, tile_x, tile_z, level);
+    app_spawn_continuation(app, task);
 }

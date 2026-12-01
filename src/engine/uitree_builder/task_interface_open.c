@@ -805,7 +805,7 @@ Task_InterfaceOpen_Run(
     PT_TASK_AWAITSELF_IF(CreateTask_StaticSpritesLoad(self->provider, self->bridge));
 
     /* 3. Icons for the worn and backpack objs whose models are here. The
-     * rest are VISUAL too: their models load on the parallel task, which
+     * rest are VISUAL too: their models load on the continuation, which
      * binds these icons again when they arrive. */
     InterfaceOpen_BindSeedIcons(self->invs, self->bridge);
 

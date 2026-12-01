@@ -143,7 +143,7 @@ App_AsyncPending(const struct App* app)
  * Is a task left on the parallel queue waiting on WORK? Every task the pump
  * leaves is done or parked (TaskRunner_PumpToStandstill), and what it is
  * parked on says whether anything is loading: a read, a load or a join
- * counted on it, a trigger is; a CYCLE (PT_PARALLEL_AWAIT_CYCLE: a timed loc
+ * counted on it, a trigger is; a CYCLE (PT_CONTINUATION_AWAIT_CYCLE: a timed loc
  * merge, an icon's back-off, the widget-icon release a tick after the
  * script asked) waits on game time, which only the logic tick moves.
  *
@@ -1378,7 +1378,7 @@ App_RunOnce(
  * per packet, in order, and the boot) and client scripts HOLD the frame:
  * nothing is published until they are settled. The parallel queue
  * (app->frame_runner) does NOT, except for a task added render-blocking: an
- * ordinary task on it (a loader, a parallel task, app/app_parallel_task.h)
+ * ordinary task on it (a loader, a continuation, app/app_continuation.h)
  * is carried across frames and a frame published over it is a correct
  * frame. The parallel queue is pumped near the top of every frame until
  * every task is done or parked (App_PumpAsync), inside a client script's
@@ -1779,7 +1779,7 @@ app_run_once_body(
          * it (app_net.c) and each tick's script settle, which stop when the
          * scripts are done, not at a standstill -- can leave an ordinary task
          * that could run (a loader whose desktop read Process answered, a
-         * parallel task a packet added with its asset resident), and it
+         * continuation a packet added with its asset resident), and it
          * waited for the next frame's pump while this frame was published
          * without it. Here, ahead of the world's cycle, it applies in the
          * order it would have at the next frame's top: before the world

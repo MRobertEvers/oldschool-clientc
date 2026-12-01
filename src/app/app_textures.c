@@ -17,7 +17,7 @@
  * until they land). The ids come from model construction itself
  * (ToriDraw_ModelTextureWantsTake) — whatever built a model reported the
  * textures it needs — so this costs nothing per tick when no geometry was
- * built. Each one not loaded yet is one parallel task (Task_TexturePublish)
+ * built. Each one not loaded yet is one continuation (Task_TexturePublishContinuation)
  * that awaits it through the assets table (ASSET_KIND_TEXTURE) and publishes
  * it into the scene when it lands. An id that fails is remembered by the
  * table and never asked for again. */
@@ -43,7 +43,7 @@ app_tex_trace_frame(void)
 }
 /* #endregion */
 
-/* ---- Task_TexturePublish ----------------------------------------------- *
+/* ---- Task_TexturePublishContinuation -------------------------------------- *
  *
  * One texture a built model wants and the provider does not hold yet: wait
  * for it, then publish it into the scene. Keyed on the texture id; the scene
@@ -54,24 +54,24 @@ app_tex_trace_frame(void)
  * callback waiter of the table's. */
 enum
 {
-    APP_TASK_TEXTURE_PUBLISH = RS_PENDING_KINDS_ASSETS_FIRST + 0,
+    APP_CONTINUATION_TEXTURE_PUBLISH = RS_PENDING_KINDS_ASSETS_FIRST + 0,
 };
 
-struct Task_TexturePublish
+struct Task_TexturePublishContinuation
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct RS_ParallelTask par;
+    struct RS_Continuation cont;
     struct App* app;
     int id;
 };
 
 static int
-Task_TexturePublish_Run(
+Task_TexturePublishContinuation_Run(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_TexturePublish* self = (struct Task_TexturePublish*)base;
+    struct Task_TexturePublishContinuation* self = (struct Task_TexturePublishContinuation*)base;
     struct App* app = self->app;
     int id = self->id;
     (void)io;
@@ -79,14 +79,14 @@ Task_TexturePublish_Run(
     PT_BEGIN(&self->pt);
 
     /* 1. Wait for it. */
-    PT_PARALLEL_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, id, 0));
+    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, id, 0));
 
     /* 2. Cancelled (a logout). */
-    if( RS_ParallelTask_Cancelled(&self->par) )
+    if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
 
     /* 3. Still wanted: it came, and nothing published it meanwhile. */
-    if( !RS_ParallelTask_AssetHere(&self->par) )
+    if( !RS_Continuation_AssetHere(&self->cont) )
     {
         if( app_tex_trace_enabled() )
             TORIRS_ERR("tex_trace: land id=%d -> MARKED FAILED (load ended without it)\n", id);
@@ -114,33 +114,33 @@ Task_TexturePublish_Run(
 }
 
 static void
-Task_TexturePublish_Free(struct ToriRS_Task* base)
+Task_TexturePublishContinuation_Free(struct ToriRS_Task* base)
 {
-    struct Task_TexturePublish* self = (struct Task_TexturePublish*)base;
-    App_ParallelTaskRelease(self->app, &self->par);
+    struct Task_TexturePublishContinuation* self = (struct Task_TexturePublishContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
-static struct ToriRS_TaskVTable Task_TexturePublish_VTable = {
-    .run = Task_TexturePublish_Run,
-    .free = Task_TexturePublish_Free,
+static struct ToriRS_TaskVTable Task_TexturePublishContinuation_VTable = {
+    .run = Task_TexturePublishContinuation_Run,
+    .free = Task_TexturePublishContinuation_Free,
 };
 
 static void
-app_texture_publish_add(
+app_texture_publish_continuation(
     struct App* app,
     int id)
 {
-    struct Task_TexturePublish* task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
+    struct Task_TexturePublishContinuation* task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
 
     assert(task);
-    task->task.vtable = &Task_TexturePublish_VTable;
-    strncpy(task->task.name, "TexturePublish", sizeof(task->task.name) - 1);
+    task->task.vtable = &Task_TexturePublishContinuation_VTable;
+    strncpy(task->task.name, "TexturePublishContinuation", sizeof(task->task.name) - 1);
     task->app = app;
     task->id = id;
     PT_INIT(&task->pt);
-    App_ParallelTaskAdd(
-        app, &task->task, &task->par, APP_TASK_TEXTURE_PUBLISH, RS_PendingKey_Id(id, 0), -1);
+    App_ContinuationDetach(
+        app, &task->task, &task->cont, APP_CONTINUATION_TEXTURE_PUBLISH, RS_PendingKey_Id(id, 0), -1);
 }
 
 int
@@ -149,7 +149,7 @@ App_TexturePublishPending(
     int id)
 {
     assert(app);
-    return RS_Pending_Find(app->pending, APP_TASK_TEXTURE_PUBLISH, RS_PendingKey_Id(id, 0)) != NULL;
+    return RS_Pending_Find(app->pending, APP_CONTINUATION_TEXTURE_PUBLISH, RS_PendingKey_Id(id, 0)) != NULL;
 }
 
 void
@@ -229,7 +229,7 @@ App_TexturesWant(
 
         if( app_tex_trace_enabled() )
             TORIRS_ERR("tex_trace: want id=%d -> wanted\n", id);
-        app_texture_publish_add(app, id);
+        app_texture_publish_continuation(app, id);
     }
 
     if( ready_count > 0 )

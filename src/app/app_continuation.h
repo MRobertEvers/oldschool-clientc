@@ -1,8 +1,8 @@
-#ifndef SRC_APP_APP_PARALLEL_TASK_H
-#define SRC_APP_APP_PARALLEL_TASK_H
+#ifndef SRC_APP_APP_CONTINUATION_H
+#define SRC_APP_APP_CONTINUATION_H
 
 /*
- * The client's half of a PARALLEL TASK (game/rs_parallel_task.h has the
+ * The client's half of a CONTINUATION (game/rs_continuation.h has the
  * shape): which queue it goes on, which index lists it, which clock it is
  * late by, and whether its scene is still live.
  *
@@ -12,7 +12,7 @@
  * frame, until every task on it is done or parked (App_PumpAsync), inside a
  * client script's settle (app_settle_cs2_frame), and from the packet pump
  * while the packet queue's head is parked on its work (app_pump_net_packets).
- * A parallel task must be safe to resume at any of those points, as the
+ * A continuation must be safe to resume at any of those points, as the
  * placeholder and loc-change tasks are.
  *
  * THE INDEX is app->pending (game/rs_pending.h). App_Logout cancels all of
@@ -21,38 +21,39 @@
  * A family's task, in its family's unit (app/app_tasks.h lists them):
  *
  *     static int
- *     Task_X_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
+ *     Task_XContinuation_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
  *     {
- *         struct Task_X* self = (struct Task_X*)base;
+ *         struct Task_XContinuation* self = (struct Task_XContinuation*)base;
  *         struct App* app = self->app;
  *
  *         PT_BEGIN(&self->pt);
- *         PT_PARALLEL_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model, 0));
- *         if( RS_ParallelTask_Cancelled(&self->par) )
+ *         PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model, 0));
+ *         if( RS_Continuation_Cancelled(&self->cont) )
  *             PT_EXIT(&self->pt);
- *         struct World* world = App_ParallelTaskWorld(app, &self->par, "x");
- *         if( !world || !RS_ParallelTask_AssetHere(&self->par) )
+ *         struct World* world = App_ContinuationWorld(app, &self->cont, "x");
+ *         if( !world || !RS_Continuation_AssetHere(&self->cont) )
  *             PT_EXIT(&self->pt);
  *         ...apply, reading the model from the cache now...
  *         PT_END(&self->pt);
  *     }
  *
  *     static void
- *     Task_X_Free(struct ToriRS_Task* base)
+ *     Task_XContinuation_Free(struct ToriRS_Task* base)
  *     {
- *         struct Task_X* self = (struct Task_X*)base;
- *         App_ParallelTaskRelease(self->app, &self->par);
+ *         struct Task_XContinuation* self = (struct Task_XContinuation*)base;
+ *         App_ContinuationRelease(self->app, &self->cont);
  *         ToriMem_Free(ToriMem_Process(), self);
  *     }
  *
- *     // the packet handler
- *     RS_Pending_CancelKey(app->pending, KIND_X, key);   // when newest wins
- *     App_ParallelTaskAdd(app, &task->task, &task->par, KIND_X, key, view);
+ *     // App_XContinuation, what the packet handler calls
+ *     strncpy(task->task.name, "XContinuation", sizeof(task->task.name) - 1);
+ *     RS_Pending_CancelKey(app->pending, APP_CONTINUATION_X, key);   // when newest wins
+ *     App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_X, key, view);
  *
  * App layer only, included through app/app_internal.h.
  */
 
-#include "game/rs_parallel_task.h"
+#include "game/rs_continuation.h"
 #include "game/rs_pending.h"
 
 #include <stdint.h>
@@ -72,37 +73,38 @@ App_PendingTrace(
     struct App const* app,
     char const* where);
 
-/** After the queues are freed: every parallel task has unlisted itself, and
+/** After the queues are freed: every continuation has unlisted itself, and
  *  every parked task has left the triggers it waited on. */
 void
 App_PendingFree(struct App* app);
 
-/** The client cycle a parallel task arrives and is late by (the logic
+/** The client cycle a continuation arrives and is late by (the logic
  *  cycle). */
 uint32_t
-App_ParallelCycle(struct App const* app);
+App_ContinuationCycle(struct App const* app);
 
 /**
- * Add a parallel task: list `par` in app->pending as `kind` for `key`, with
+ * Add a continuation: list `cont` in app->pending as `kind` for `key`, with
  * `view` (-1: none) and that view's scene serial (its World.load_seq now; 0
  * when the view has no world), arriving on this cycle, and add `task` to the
- * parallel queue as an ordinary task.
+ * parallel queue as an ordinary task. Detached: it returns at once, and the
+ * task's name says "Continuation" (RS_Continuation_Detach asserts it).
  */
 void
-App_ParallelTaskAdd(
+App_ContinuationDetach(
     struct App* app,
     struct ToriRS_Task* task,
-    struct RS_ParallelTask* par,
+    struct RS_Continuation* cont,
     int kind,
     struct RS_PendingKey key,
     int view);
 
-/** The one call a parallel task's free makes (RS_ParallelTask_Release on the
+/** The one call a continuation's free makes (RS_Continuation_Release on the
  *  client's index and assets table). */
 void
-App_ParallelTaskRelease(
+App_ContinuationRelease(
     struct App* app,
-    struct RS_ParallelTask* par);
+    struct RS_Continuation* cont);
 
 /**
  * Is my scene still live? The world of the task's view when it is the scene
@@ -115,9 +117,9 @@ App_ParallelTaskRelease(
  * background queue makes possible, kept visible in a run's log -- onto scene
  * element `element_id` (-1: none to follow). The job's commit then says
  * whether each such element still stands with its model
- * (App_ParallelTraceGatherCommitted). */
+ * (App_ContinuationTraceGatherCommitted). */
 void
-App_ParallelTraceApplyDuringGather(
+App_ContinuationTraceApplyDuringGather(
     struct App const* app,
     char const* name,
     int element_id);
@@ -125,41 +127,41 @@ App_ParallelTraceApplyDuringGather(
 /* The background rebuild committed: what applied during its gather, read
  * back (TORIRS_QUEUE_CONTRACT_TRACE). */
 void
-App_ParallelTraceGatherCommitted(struct App const* app);
+App_ContinuationTraceGatherCommitted(struct App const* app);
 
 struct World*
-App_ParallelTaskWorld(
+App_ContinuationWorld(
     struct App* app,
-    struct RS_ParallelTask const* par,
+    struct RS_Continuation const* cont,
     char const* owner);
 
 /** How late am I: client cycles since the task's packet arrived. */
 uint32_t
-App_ParallelTaskLate(
+App_ContinuationLate(
     struct App const* app,
-    struct RS_ParallelTask const* par);
+    struct RS_Continuation const* cont);
 
-/* ---- the waits, the client's half (rs_parallel_task.h has them) ----------- */
+/* ---- the waits, the client's half (rs_continuation.h has them) ----------- */
 
 /* A client cycle is 20 ms (the logic tick, 50 a second). */
-#define APP_PARALLEL_CYCLE_MS 20u
+#define APP_CONTINUATION_CYCLE_MS 20u
 
-/** The logic cycle's clock: what PT_APP_AWAIT_CYCLE parks on. */
+/** The logic cycle's clock: what PT_APP_CONTINUATION_AWAIT_CYCLE parks on. */
 struct ToriRS_Clock*
 App_CycleClock(struct App* app);
 
 /** The logic tick began (app_logic_tick, the one place): advance the clock to
- *  App_ParallelCycle, waking every task due by now. */
+ *  App_ContinuationCycle, waking every task due by now. */
 void
 App_CycleClockTick(struct App* app);
 
 /** (d) not before logic cycle `due`. */
-#define PT_APP_AWAIT_CYCLE(app, due) PT_PARALLEL_AWAIT_CYCLE(App_CycleClock(app), (due))
+#define PT_APP_CONTINUATION_AWAIT_CYCLE(app, due) PT_CONTINUATION_AWAIT_CYCLE(App_CycleClock(app), (due))
 
 /** The cycles a pause of `ms` takes, at least one: what a wait that was
  *  stated in milliseconds (an assets back-off) waits as a client cycle. */
 uint32_t
-App_ParallelCyclesFor(uint32_t ms);
+App_ContinuationCyclesFor(uint32_t ms);
 
 /**
  * The key a rebuild of `view` is listed under in app->pending
@@ -204,27 +206,27 @@ App_BootBuilt(struct App* app);
 /**
  * (c) the rebuild of this task's view: parked on the view's built trigger
  * while it is primed or `built` (the view has a built scene, or is gone) does
- * not hold; ends at once on a cancel. PT_PARALLEL_AWAIT_REBUILD on the
+ * not hold; ends at once on a cancel. PT_CONTINUATION_AWAIT_REBUILD on the
  * task's view.
  */
-#define PT_APP_AWAIT_VIEW_REBUILT(app, built)                                                      \
+#define PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT(app, built)                                                      \
     do                                                                                             \
     {                                                                                              \
-        self->par.rebuild_parked = 0;                                                              \
-        while( !self->par.cancelled &&                                                             \
-               RS_ParallelTask_AskRebuild(&self->task, App_ViewBuiltTrigger((app), self->par.view), (built)) ) \
+        self->cont.rebuild_parked = 0;                                                              \
+        while( !self->cont.cancelled &&                                                             \
+               RS_Continuation_AskRebuild(&self->task, App_ViewBuiltTrigger((app), self->cont.view), (built)) ) \
         {                                                                                          \
-            if( !self->par.rebuild_parked )                                                        \
-                App_ParallelTaskRebuildTrace((app), &self->par, "parks on");                       \
-            self->par.rebuild_parked = 1;                                                          \
+            if( !self->cont.rebuild_parked )                                                        \
+                App_ContinuationRebuildTrace((app), &self->cont, "parks on");                       \
+            self->cont.rebuild_parked = 1;                                                          \
             PT_YIELD(&self->pt);                                                                   \
         }                                                                                          \
-        if( self->par.rebuild_parked )                                                             \
-            App_ParallelTaskRebuildTrace((app), &self->par, "woke from");                          \
+        if( self->cont.rebuild_parked )                                                             \
+            App_ContinuationRebuildTrace((app), &self->cont, "woke from");                          \
     } while( 0 )
 
 /*
- * TORIRS_QUEUE_CONTRACT_TRACE: one line when a parallel task parks on its
+ * TORIRS_QUEUE_CONTRACT_TRACE: one line when a continuation parks on its
  * view's rebuild (`what` "parks on") and one when it is resumed past it
  * ("woke from"): the task, how the wait ended, and the scene serial it was
  * made in against the one the view holds now -- the evidence that a task
@@ -232,9 +234,9 @@ App_BootBuilt(struct App* app);
  * against the NEW scene. Silent otherwise.
  */
 void
-App_ParallelTaskRebuildTrace(
+App_ContinuationRebuildTrace(
     struct App* app,
-    struct RS_ParallelTask const* par,
+    struct RS_Continuation const* cont,
     char const* what);
 
-#endif /* SRC_APP_APP_PARALLEL_TASK_H */
+#endif /* SRC_APP_APP_CONTINUATION_H */

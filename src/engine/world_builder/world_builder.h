@@ -122,7 +122,7 @@ extern const struct WorldBuilderOps g_world_builder_ops_static;
 extern const struct WorldBuilderOps g_world_builder_ops_edit;
 
 /** Longest placement op label a hidden record keeps, NUL included -- the
- *  width of a zone LOC_ADD_CHANGE_V2 op label (Task_AppSpawn loc_ops). */
+ *  width of a zone LOC_ADD_CHANGE_V2 op label (Task_SpawnContinuation loc_ops). */
 #define WORLD_BUILDER_HIDDEN_LOC_OP_LEN 32
 
 /*

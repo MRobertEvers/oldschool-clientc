@@ -1,5 +1,5 @@
 /*
- * The ground family's parallel tasks (app/app_tasks_ground.c): a ground
+ * The ground family's continuations (app/app_tasks_ground.c): a ground
  * stack's model and a widget's obj icon, on a zeroed App with a hand-fed
  * cache, a real scene, and a fake assets loader whose reads the test answers.
  *
@@ -62,7 +62,7 @@ struct Fixture
     struct AssetKey started[STARTS_MAX];
     int started_count;
     /* A rebuild of the root, listed while one is under way. */
-    struct RS_ParallelTask rebuild;
+    struct RS_Continuation rebuild;
 };
 
 static struct Fixture g_fx;
@@ -528,11 +528,11 @@ test_widget_icons_one_task_per_cell_newest_wins(void)
     fixture_init();
     icons_tree();
     for( int i = 0; i < ICON_CELLS; i++ )
-        app_cs2_widget_obj_icon_lazy(g_fx.app, cell(i), 200 + i, 1);
+        app_cs2_widget_obj_icon_continuation(g_fx.app, cell(i), 200 + i, 1);
     CHECK(app_widget_icons_pending(g_fx.app) == ICON_CELLS, "every new cell is a task");
-    app_cs2_widget_obj_icon_lazy(g_fx.app, cell(0), 200, 1);
+    app_cs2_widget_obj_icon_continuation(g_fx.app, cell(0), 200, 1);
     CHECK(app_widget_icons_pending(g_fx.app) == ICON_CELLS, "asking again is still one task");
-    app_cs2_widget_obj_icon_lazy(g_fx.app, cell(0), 300, 1);
+    app_cs2_widget_obj_icon_continuation(g_fx.app, cell(0), 300, 1);
     CHECK(app_widget_icons_pending(g_fx.app) == ICON_CELLS, "a rewritten cell is still one task");
     CHECK(app_widget_icon_pending(g_fx.app, cell(0), &obj) && obj == 300, "naming the newest obj");
     pump();
@@ -548,7 +548,7 @@ test_widget_icons_released_twelve_a_tick(void)
     icons_tree();
     app_tasks_ground_tick(g_fx.app);
     for( int i = 0; i < ICON_CELLS; i++ )
-        app_cs2_widget_obj_icon_lazy(g_fx.app, cell(i), 200 + i, 1);
+        app_cs2_widget_obj_icon_continuation(g_fx.app, cell(i), 200 + i, 1);
     pump();
     CHECK(g_fx.started_count == 0, "nothing loads in the tick the script asked in");
     /* Parked on the release's cycle, they wait on game time, not on a load:
@@ -587,7 +587,7 @@ test_widget_icon_missing_parts_ask_again_after_backoff(void)
     printf("TEST: widget icons: a cell whose parts are missing asks again after a pause\n");
     fixture_init();
     icons_tree();
-    app_cs2_widget_obj_icon_lazy(g_fx.app, cell(1), 201, 1);
+    app_cs2_widget_obj_icon_continuation(g_fx.app, cell(1), 201, 1);
     app_tasks_ground_tick(g_fx.app);
     pump();
     CHECK(starts_of(ASSET_KIND_OBJ_MODEL, 201, 1) == 1, "released and loading");
@@ -599,7 +599,7 @@ test_widget_icon_missing_parts_ask_again_after_backoff(void)
     CHECK(starts == 1, "not asked again at once");
     CHECK(app_widget_icons_pending(g_fx.app) == 1, "never given up while the cell wants it");
     /* The pause (500 ms) is waited as ticks of 20 ms (a named cycle wait,
-     * PT_PARALLEL_AWAIT_CYCLE on the release's tick): 24 are not enough. */
+     * PT_CONTINUATION_AWAIT_CYCLE on the release's tick): 24 are not enough. */
     for( int i = 0; i < 24; i++ )
     {
         g_fx.app->host.client.now_ms += 20;
@@ -621,7 +621,7 @@ test_widget_icon_missing_parts_ask_again_after_backoff(void)
 
 /* A script asks again for the icon a cell is waiting out a pause for (a shop
  * whose stock was rewritten, an inventory redraw): the request is due at once,
- * in the next tick's release, as app_cs2_widget_obj_icon_lazy says -- not when
+ * in the next tick's release, as app_cs2_widget_obj_icon_continuation says -- not when
  * the older pause, up to 4 s, would have ended. */
 static void
 test_widget_icon_asked_again_in_its_pause_is_due_at_once(void)
@@ -631,7 +631,7 @@ test_widget_icon_asked_again_in_its_pause_is_due_at_once(void)
     printf("TEST: widget icons: asked again during its pause, a cell is released in the next tick\n");
     fixture_init();
     icons_tree();
-    app_cs2_widget_obj_icon_lazy(g_fx.app, cell(1), 201, 1);
+    app_cs2_widget_obj_icon_continuation(g_fx.app, cell(1), 201, 1);
     app_tasks_ground_tick(g_fx.app);
     pump();
     CHECK(starts_of(ASSET_KIND_OBJ_MODEL, 201, 1) == 1, "released and loading");
@@ -640,7 +640,7 @@ test_widget_icon_asked_again_in_its_pause_is_due_at_once(void)
     starts = starts_of(ASSET_KIND_OBJ_MODEL, 201, 1);
     CHECK(app_widget_icons_pending(g_fx.app) == 1, "in its pause");
     /* The script runs again and sets the same obj on the cell. */
-    app_cs2_widget_obj_icon_lazy(g_fx.app, cell(1), 201, 1);
+    app_cs2_widget_obj_icon_continuation(g_fx.app, cell(1), 201, 1);
     CHECK(app_widget_icons_pending(g_fx.app) == 1, "asking again is still one task");
     g_fx.app->host.client.now_ms += 20;
     app_tasks_ground_tick(g_fx.app);
@@ -653,7 +653,7 @@ test_widget_icon_asked_again_in_its_pause_is_due_at_once(void)
 int
 main(void)
 {
-    printf("=== ground items and widget icons as parallel tasks ===\n");
+    printf("=== ground items and widget icons as continuations ===\n");
     ToriDraw_InitSinTable();
     ToriDraw_InitCosTable();
 
