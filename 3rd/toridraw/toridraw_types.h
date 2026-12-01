@@ -1245,6 +1245,9 @@ struct ToriDraw_Scene
      *  vertex copy, in bytes (ToriDraw_SceneSetStageRecordBytes); 0: not
      *  known yet. */
     uint32_t stage_record_bytes;
+    /** The renderer's world is on the replace path: not whole, not drawn
+     *  (ToriDraw_SceneSetWorldPending). */
+    bool world_pending;
     /** Models of cleared elements whose free was deferred
      *  (ToriDraw_SceneClearPoolDeferFree), freed a few at a time by
      *  ToriDraw_SceneGraveyardDrain. */

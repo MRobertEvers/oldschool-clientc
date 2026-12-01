@@ -189,7 +189,8 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         "\"bake\":[%.1f,%llu,%.1f],\"up_world\":[%.1f,%llu,%.1f,%.1f],\"up_stage\":[%.1f,%llu,%.1f],"
         "\"draw\":[%.1f,%.1f],\"held\":%llu,\"interval_max\":%.1f,\"render_max\":%.1f,\"gpu_lag_max\":%u,"
         "\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu,\"after_write\":[%u,%.2f,%.3f],\"other\":[%u,%.2f,%.3f],"
-        "\"vertex_bytes\":%u,\"layout\":\"%s\",\"device\":\"%s\"}",
+        "\"vertex_bytes\":%u,\"layout\":\"%s\",\"device\":\"%s\","
+        "\"drawn_writes\":[%llu,%llu,%llu],\"drawn_write_mb\":[%.1f,%.1f,%.1f]}",
         s->opened_by,
         s->records,
         s->unbaked_at_open,
@@ -222,7 +223,13 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         s->other_frames ? (double)s->other_draw_us / 1000.0 / s->other_frames : 0.0,
         bake->caps.vertex_bytes,
         bake->caps.layout ? bake->caps.layout : "",
-        trspk_bake_prof_device(bake, device, sizeof(device)));
+        trspk_bake_prof_device(bake, device, sizeof(device)),
+        (unsigned long long)bake->drawn_writes[TRSPK_BAKE_WRITE_WORLD],
+        (unsigned long long)bake->drawn_writes[TRSPK_BAKE_WRITE_SCROLL],
+        (unsigned long long)bake->drawn_writes[TRSPK_BAKE_WRITE_POSE],
+        (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_WORLD] / 1048576.0,
+        (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_SCROLL] / 1048576.0,
+        (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_POSE] / 1048576.0);
     bake->backend.report(bake->backend.ctx, "bake_profile", json);
 }
 
@@ -351,10 +358,18 @@ trspk_bake_prof_json(int with_rows)
 #define TBP_PUT(...) at += (size_t)snprintf(out + at, at < cap ? cap - at : 0u, __VA_ARGS__)
     {
         char device[192];
+        struct TRSPK_Bake const* b = g_trspk_bake_prof.bake;
         TBP_PUT(
-            "{\"open\":%d,\"device\":\"%s\",\"captures\":[",
+            "{\"open\":%d,\"device\":\"%s\",\"drawn_writes\":[%llu,%llu,%llu],"
+            "\"drawn_write_mb\":[%.1f,%.1f,%.1f],\"captures\":[",
             g_trspk_bake_prof.open ? 1 : 0,
-            trspk_bake_prof_device(g_trspk_bake_prof.bake, device, sizeof(device)));
+            trspk_bake_prof_device(b, device, sizeof(device)),
+            (unsigned long long)(b ? b->drawn_writes[TRSPK_BAKE_WRITE_WORLD] : 0u),
+            (unsigned long long)(b ? b->drawn_writes[TRSPK_BAKE_WRITE_SCROLL] : 0u),
+            (unsigned long long)(b ? b->drawn_writes[TRSPK_BAKE_WRITE_POSE] : 0u),
+            b ? (double)b->drawn_write_bytes[TRSPK_BAKE_WRITE_WORLD] / 1048576.0 : 0.0,
+            b ? (double)b->drawn_write_bytes[TRSPK_BAKE_WRITE_SCROLL] / 1048576.0 : 0.0,
+            b ? (double)b->drawn_write_bytes[TRSPK_BAKE_WRITE_POSE] / 1048576.0 : 0.0);
     }
     for( uint32_t c = first; c < g_trspk_bake_prof.capture_count; c++ )
     {

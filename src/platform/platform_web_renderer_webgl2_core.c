@@ -1468,6 +1468,12 @@ es3_upload_group(
     if( byte_count > 0u )
     {
         es3_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, first, end);
+        /* The retained group is one buffer every frame draws from: a pose
+         * baked into it (an animated loc, a changed loc) is a write into a
+         * drawn buffer. Counted; its home is a page buffer of its own
+         * (logs/taskq/bake_design/NOTES.md 6.3), not done yet. */
+        if( group == &renderer->groups[TRSPK_VBO_GROUP_STATIC] )
+            trspk_bake_note_drawn_write(&renderer->bake, TRSPK_BAKE_WRITE_POSE, byte_count);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
     }
@@ -2165,7 +2171,6 @@ es3_bake_caps(const struct TRSPK_Renderer_ES3* renderer)
     struct TRSPK_BakeCaps caps;
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = !renderer->low_memory;
-    caps.drawn_upload_whole = true;
     caps.vertex_bytes = renderer->vertex_size;
     caps.layout = es3_bake_layout(renderer->vertex_format);
     return caps;

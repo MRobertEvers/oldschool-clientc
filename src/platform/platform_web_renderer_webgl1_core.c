@@ -2331,7 +2331,6 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.report = es2_bake_report;
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = !renderer->low_memory;
-    caps.drawn_upload_whole = true;
     caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2Os1);
     /* u8x4 not normalised is read as float: converted in the shader on
      * ANGLE's D3D11 (VERTEX_CONVERT_GPU), never on the CPU. */

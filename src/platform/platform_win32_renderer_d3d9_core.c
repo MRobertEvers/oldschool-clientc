@@ -6989,7 +6989,6 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     backend.report = d3d9_bake_report;
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;
-    caps.drawn_upload_whole = false;
     caps.vertex_bytes = (uint32_t)trspk_vbo_vertex_size(TRSPK_VERTEX_FORMAT_D3D9);
     caps.layout = "FVF XYZ DIFFUSE TEX1";
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);

@@ -177,7 +177,6 @@ caps_default(void)
     struct TRSPK_BakeCaps caps;
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;
-    caps.drawn_upload_whole = true;
     caps.vertex_bytes = 52u;
     return caps;
 }
@@ -327,18 +326,23 @@ test_nothing_baked_in_a_draw(void)
 {
     struct Fake f;
     int held;
-    printf("TEST: nothing is baked inside a draw; held poses are baked first after it\n");
+    int frames = 0;
+    printf("TEST: nothing is baked inside a draw; an in-place build is not drawn until it is whole\n");
     fake_init(&f, caps_default());
     in_place(&f, 1, 5000);
+    CHECK(ToriDraw_SceneWorldPending(f.scene), "an in-place build is not on the replace path");
     held = frame(&f, 300, 0u);
-    CHECK(held == 300, "held %d of 300 unbaked draws", held);
+    CHECK(held == 300, "held %d of 300 draws of a build that is not whole", held);
     CHECK(f.bakes_in_draw == 0, "%d bakes inside the draw", f.bakes_in_draw);
-    /* The first bakes after the frame were the 300 asked for. */
-    for( int i = 0; i < 300; i++ )
-        CHECK(f.log[2 * i] == 'w' && f.log[2 * i + 1] == i, "bake %d was record %d", i, f.log[2 * i + 1]);
-    /* Next frame they are baked and up: drawn. */
-    held = frame(&f, 300, 0u);
-    CHECK(held == 0, "held %d after their bake and upload", held);
+    while( ToriDraw_SceneWorldPending(f.scene) && frames < 1000 )
+    {
+        CHECK(frame(&f, 300, 0u) == 300, "drew part of a build that is not whole");
+        frames++;
+    }
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "never whole");
+    CHECK(f.build.world.unbaked == 0u && f.build.world.uploaded_seq == f.build.world.baked_seq,
+        "pending cleared before the build was whole and up");
+    CHECK(frame(&f, 300, 0u) == 0, "held a draw of a whole build");
     fake_free(&f);
 }
 
@@ -371,52 +375,64 @@ test_stage_after_adds(void)
 }
 
 static void
-test_uploads_coalesced(void)
+test_no_drawn_writes(void)
 {
     struct Fake f;
-    int frames = 0;
-    int world_before;
-    printf("TEST: the drawn build's uploads are coalesced; the stage's go to the stage\n");
+    uint32_t uploads_at_begin;
+    printf("TEST: no upload goes into a buffer a frame in flight drew from\n");
     fake_init(&f, caps_default());
-    f.bake_cost_us = 20u;
-    in_place(&f, 1, 30000);
-    while( f.build.world.unbaked && frames < 2000 )
-    {
+    in_place(&f, 1, 3000);
+    for( int i = 0; i < 200 && ToriDraw_SceneWorldPending(f.scene); i++ )
         (void)frame(&f, 50, 0u);
-        frames++;
-    }
-    printf("   coalescing: %d frames to bake, %d world uploads\n", frames, f.world_uploads);
-    CHECK(f.world_uploads * 4 < frames, "%d uploads in %d frames", f.world_uploads, frames);
-    fake_free(&f);
-
-    fake_init(&f, caps_default());
-    f.bake.caps.drawn_upload_whole = false;
-    f.bake_cost_us = 20u;
-    in_place(&f, 1, 30000);
-    frames = 0;
-    while( f.build.world.unbaked && frames < 2000 )
-    {
-        (void)frame(&f, 50, 0u);
-        frames++;
-    }
-    printf("   per frame: %d frames to bake, %d world uploads\n", frames, f.world_uploads);
-    CHECK(f.world_uploads >= frames, "%d uploads in %d frames without coalescing", f.world_uploads, frames);
-
-    /* A stage's bake: nothing goes into the drawn buffer while it is whole. */
-    for( int i = 0; i < 3; i++ )
-        (void)frame(&f, 0, 0u);
-    world_before = (int)f.world_new_sent;
+    for( int i = 0; i < 5; i++ )
+        CHECK(frame(&f, 50, 0u) == 0, "held a whole build");
+    /* A staged build: uploads go to the stage only; the drawn build is not
+     * written while it is drawn. */
     adds_sent(&f, true);
-    stage_begin(&f, 2, 5000);
+    stage_begin(&f, 2, 3000);
     for( int i = 0; i < 200 && f.prepared == 0; i++ )
+        (void)frame(&f, 50, 0u);
+    CHECK(f.prepared > 0 && f.stage_new_sent == 3000u, "prepared %d, stage sent %u of 3000", f.prepared,
+        f.stage_new_sent);
+    swap(&f, 2);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "a prepared stage swapped in on the replace path");
+    CHECK(frame(&f, 50, 0u) == 0, "held a draw of a prepared stage");
+    /* In place after drawn frames: the buffer is written only once the last
+     * frame that drew from it is TRSPK_BAKE_FRAMES_IN_FLIGHT steps old. */
+    in_place(&f, 3, 3000);
+    uploads_at_begin = (uint32_t)f.world_uploads;
+    for( uint32_t i = 0u; i + 1u < TRSPK_BAKE_FRAMES_IN_FLIGHT; i++ )
         (void)frame(&f, 0, 0u);
-    CHECK(f.stage_uploads > 0, "stage never uploaded");
-    CHECK(f.prepared > 0, "stage never prepared");
-    /* The drawn build is whole: the stage's bakes went to the stage's buffer
-     * and nothing new went into the drawn one. */
-    CHECK((int)f.world_new_sent == world_before, "%d new records sent into the drawn buffer during the stage's bake",
-        (int)f.world_new_sent - world_before);
-    CHECK(f.stage_new_sent == 5000u, "the stage sent %u of 5000", f.stage_new_sent);
+    CHECK((uint32_t)f.world_uploads == uploads_at_begin, "wrote the drawn buffer %d frame steps after its last draw",
+        (int)TRSPK_BAKE_FRAMES_IN_FLIGHT - 1);
+    for( int i = 0; i < 200 && ToriDraw_SceneWorldPending(f.scene); i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "never whole");
+    for( int c = 0; c < TRSPK_BAKE_WRITE_COUNT; c++ )
+        CHECK(f.bake.drawn_writes[c] == 0u, "%llu drawn writes of cause %d", (unsigned long long)f.bake.drawn_writes[c], c);
+    fake_free(&f);
+}
+
+static void
+test_stage_swapped_unprepared_replaces(void)
+{
+    struct Fake f;
+    printf("TEST: a stage swapped in before it was prepared takes the replace path\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 1000);
+    for( int i = 0; i < 100 && ToriDraw_SceneWorldPending(f.scene); i++ )
+        (void)frame(&f, 0, 0u);
+    adds_sent(&f, true);
+    stage_begin(&f, 2, 20000);
+    (void)frame(&f, 0, 0u);
+    (void)frame(&f, 0, 0u);
+    CHECK(f.prepared == 0, "the test's stage was prepared already");
+    swap(&f, 2);
+    CHECK(ToriDraw_SceneWorldPending(f.scene), "an unprepared stage was drawn at the swap");
+    CHECK(frame(&f, 200, 0u) == 200, "drew part of an unprepared stage");
+    for( int i = 0; i < 1000 && ToriDraw_SceneWorldPending(f.scene); i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene) && frame(&f, 200, 0u) == 0, "the swapped stage never became whole");
     fake_free(&f);
 }
 
@@ -601,31 +617,26 @@ test_gpu_reset(void)
     struct Fake f;
     int held = 0;
     int baked_held = 0;
-    printf("TEST: a GPU reset holds what was up until it is up again, sends it at once, and un-prepares the stage\n");
+    printf("TEST: a GPU reset puts the drawn build on the replace path until it is up again, and un-prepares the stage\n");
     fake_init(&f, caps_default());
-    /* An in-place build part baked and up, its uploads coalescing. */
-    in_place(&f, 1, 30000);
-    for( int i = 0; i < 4; i++ )
+    /* A whole, drawn build. */
+    in_place(&f, 1, 3000);
+    for( int i = 0; i < 200 && ToriDraw_SceneWorldPending(f.scene); i++ )
         (void)frame(&f, 50, 0u);
-    CHECK(f.build.world.unbaked > 0u && f.build.world.uploaded_seq > 0u, "nothing up, or all baked");
-    CHECK(!trspk_bake_upload_world(&f.bake), "an upload was due without a reset (the test proves nothing)");
+    CHECK(frame(&f, 50, 0u) == 0, "held a whole build");
     trspk_bake_event(&f.bake, TRSPK_BAKE_EV_GPU_RESET);
+    CHECK(ToriDraw_SceneWorldPending(f.scene), "a build the GPU lost is still drawn");
     for( int e = 0; e < 50; e++ )
     {
-        int const r = trspk_world_record_find(&f.build.world, e, 0, 0);
-        if( r >= 0 && f.build.world.records[r].baked )
-        {
-            baked_held += trspk_bake_hold(&f.bake, e, 0, 0) ? 1 : 0;
-            held++;
-        }
+        baked_held += trspk_bake_hold(&f.bake, e, 0, 0) ? 1 : 0;
+        held++;
     }
-    f.bake.wanted_count = 0u;
-    CHECK(held > 0 && baked_held == held, "drew %d of %d baked poses the GPU had lost", held - baked_held, held);
-    CHECK(trspk_bake_upload_world(&f.bake), "the drawn build's upload after a reset was coalesced");
-    CHECK(f.build.world.uploaded_seq == f.build.world.baked_seq, "not all up after the reset's upload");
-    CHECK(frame(&f, 50, 0u) == 0, "held baked poses after they went up again");
-    for( int i = 0; i < 2000 && f.build.world.unbaked; i++ )
+    CHECK(baked_held == held, "drew %d of %d poses the GPU had lost", held - baked_held, held);
+    for( int i = 0; i < 20 && ToriDraw_SceneWorldPending(f.scene); i++ )
         (void)frame(&f, 0, 0u);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "not drawn again after it went up");
+    CHECK(f.build.world.uploaded_seq == f.build.world.baked_seq, "drawn before all of it was up again");
+    CHECK(frame(&f, 50, 0u) == 0, "held poses after they went up again");
     /* A prepared stage: the scene's stage id is the build's. */
     f.scene->next_batch_id = 2;
     adds_sent(&f, true);
@@ -662,8 +673,8 @@ test_frame_locked_reads_no_clock(void)
 #if !TORIRS_BAKE_PROFILING
     CHECK(a.now_calls == 0 && b.now_calls == 0, "the clock was read %d / %d times", a.now_calls, b.now_calls);
 #endif
-    /* A fixed count of vertices a frame: the 2,000 drawn are asked first. */
-    CHECK(held_a[0] == 2000 && held_a[1] == 0, "held %d then %d", held_a[0], held_a[1]);
+    /* The in-place build is held whole until it is whole, then drawn. */
+    CHECK(held_a[0] == 2000 && held_a[11] == 0, "held %d first, %d at the end", held_a[0], held_a[11]);
     printf("   prepared on frame %d of the stage's\n", prepared_a);
     fake_free(&a);
     fake_free(&b);
@@ -730,7 +741,8 @@ main(void)
     test_budget_never_collapses();
     test_nothing_baked_in_a_draw();
     test_stage_after_adds();
-    test_uploads_coalesced();
+    test_no_drawn_writes();
+    test_stage_swapped_unprepared_replaces();
     test_no_staging_completes();
     test_determinism();
     test_in_place_no_second_build();

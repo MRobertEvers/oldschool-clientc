@@ -647,6 +647,20 @@ uint32_t
 ToriDraw_SceneStageRecordBytes(const struct ToriDraw_Scene* scene);
 
 /**
+ * The renderer's word that its world build is on the replace path -- begun
+ * in place, or swapped in before it was prepared -- and is drawn by nothing
+ * until it is whole: the app draws no world and shows "Loading - please
+ * wait." meanwhile (trspk_bake). False again on the frame it is whole.
+ */
+void
+ToriDraw_SceneSetWorldPending(
+    struct ToriDraw_Scene* scene,
+    bool pending);
+
+bool
+ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene);
+
+/**
  * The renderer is being replaced (a live renderer switch): the stage it held
  * goes with it. The stage is forgotten -- its pool's adoption sends an
  * ordinary BATCH_BEGIN .. END instead of a SWAP the next renderer could not

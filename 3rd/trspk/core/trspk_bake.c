@@ -89,15 +89,52 @@ trspk_bake_free(struct TRSPK_Bake* bake)
     bake->wanted_cap = 0u;
 }
 
-/* The drawn build changed: nothing it asked or sent before is its own. */
+/* The replace path's word to the scene: the drawn build is not whole, draw
+ * no world (the app shows "Loading - please wait." instead). */
+static void
+trspk_bake_set_replacing(
+    struct TRSPK_Bake* bake,
+    bool replacing)
+{
+    if( bake->replacing == replacing )
+        return;
+    bake->replacing = replacing;
+    ToriDraw_SceneSetWorldPending(trspk_bake_scene(bake), replacing);
+}
+
+/* The drawn build changed: nothing it asked before is its own. */
 static void
 trspk_bake_world_reset(struct TRSPK_Bake* bake)
 {
     bake->wanted_count = 0u;
-    bake->wanted_done = false;
-    bake->world_upload_us = 0u;
-    bake->world_pending_vertices = 0u;
     bake->world_whole_said = false;
+}
+
+/* Whether the drawn build's buffer may still be read by the GPU: a frame
+ * drew from it fewer than TRSPK_BAKE_FRAMES_IN_FLIGHT frame steps ago. */
+static bool
+trspk_bake_world_in_flight(struct TRSPK_Bake const* bake)
+{
+    return bake->world_drawn_ever && (int32_t)(bake->world_drawn_frame + TRSPK_BAKE_FRAMES_IN_FLIGHT - bake->frame_serial) > 0;
+}
+
+void
+trspk_bake_note_drawn_write(
+    struct TRSPK_Bake* bake,
+    enum TRSPK_BakeWrite cause,
+    uint64_t bytes)
+{
+    assert(bake);
+    assert((unsigned)cause < TRSPK_BAKE_WRITE_COUNT);
+    bake->drawn_writes[cause]++;
+    bake->drawn_write_bytes[cause] += bytes;
+}
+
+bool
+trspk_bake_world_pending(struct TRSPK_Bake const* bake)
+{
+    assert(bake);
+    return bake->replacing;
 }
 
 void
@@ -120,7 +157,10 @@ trspk_bake_event(
         struct TRSPK_WorldBuild* build = bake->build;
         build->world.uploaded_seq = 0u;
         build->stage.uploaded_seq = 0u;
-        bake->gpu_reupload = true;
+        /* The replace path until it is all up again: nothing is drawn from
+         * a buffer the GPU lost. */
+        if( build->world.drawable && build->world.record_count > 0u )
+            trspk_bake_set_replacing(bake, true);
         if( trspk_world_build_stage_open(build) )
         {
             ToriDraw_SceneStageBatchMarkUnprepared(trspk_bake_scene(bake), build->stage.batch_id);
@@ -138,6 +178,20 @@ trspk_bake_event(
         return;
     }
     trspk_bake_world_reset(bake);
+    /*
+     * THE REPLACE PATH. A build begun in place (a blocking rebuild, the first
+     * build after login, a stage refused at the memory bound, a lane that
+     * does not stage) or a stage swapped in before it was prepared (the
+     * job's safety cap) is not drawn at all until every record is baked and
+     * uploaded: no frame draws from its buffer while it is written. A
+     * prepared stage swaps in whole and is drawn at once.
+     */
+    if( event == TRSPK_BAKE_EV_BEGIN )
+        trspk_bake_set_replacing(bake, true);
+    else if( event == TRSPK_BAKE_EV_CLEAR )
+        trspk_bake_set_replacing(bake, false);
+    else if( event == TRSPK_BAKE_EV_SWAP )
+        trspk_bake_set_replacing(bake, world->unbaked > 0u || world->uploaded_seq != world->baked_seq);
     if( event == TRSPK_BAKE_EV_END )
         trspk_bake_prof_event(bake, "end", world->record_count, world->unbaked);
     else if( event == TRSPK_BAKE_EV_SWAP )
@@ -172,14 +226,26 @@ trspk_bake_hold(
     int r;
     assert(bake);
     world = &bake->build->world;
-    if( world->unbaked == 0u && world->uploaded_seq == world->baked_seq )
+    if( !bake->replacing && world->unbaked == 0u && world->uploaded_seq == world->baked_seq )
+    {
+        /* A whole build is drawn: its buffer is in flight from here. */
+        bake->world_drawn_frame = bake->frame_serial + 1u; /* this frame's step */
+        bake->world_drawn_ever = true;
         return false;
+    }
     if( !trspk_world_slot_describes(world, element_id) )
         return false;
     r = trspk_world_record_find(world, element_id, anim_index, pose_id);
     if( r < 0 )
         return false;
     record = &world->records[r];
+    if( bake->replacing )
+    {
+        /* Nothing of a build on the replace path is drawn before it is whole
+         * (the app draws no world then; this is the renderer's own guard). */
+        trspk_bake_prof_count(TRSPK_BAKE_PROF_HELD, 1u);
+        return true;
+    }
     if( !record->baked )
     {
         trspk_bake_want(bake, r);
@@ -191,61 +257,41 @@ trspk_bake_hold(
         trspk_bake_prof_count(TRSPK_BAKE_PROF_HELD, 1u);
         return true;
     }
+    bake->world_drawn_frame = bake->frame_serial + 1u; /* this frame's step */
+    bake->world_drawn_ever = true;
     return false;
-}
-
-/* Is the drawn build's upload due now? Only asked while it has records left
- * on a back end that coalesces, and something new was baked. */
-static bool
-trspk_bake_world_upload_due(
-    struct TRSPK_Bake const* bake,
-    uint64_t now_us)
-{
-    uint64_t const since_us = now_us - bake->world_upload_us;
-    if( bake->world_pending_vertices * bake->caps.vertex_bytes >= TRSPK_BAKE_UPLOAD_BATCH_BYTES )
-        return true;
-    if( bake->world_upload_us == 0u )
-        return bake->wanted_done;
-    if( bake->wanted_done && since_us >= TRSPK_BAKE_UPLOAD_SEEN_US )
-        return true;
-    return since_us >= TRSPK_BAKE_UPLOAD_IDLE_US;
 }
 
 bool
 trspk_bake_upload_world(struct TRSPK_Bake* bake)
 {
     struct TRSPK_WorldSlot* world;
-    uint64_t now_us = 0u;
     uint64_t bytes = 0u;
     bool complete = false;
+    bool in_flight;
     assert(bake);
     world = &bake->build->world;
-    /* Frame locked: every frame that baked something new, no clock. */
-    if( world->drawable && world->unbaked > 0u && bake->caps.drawn_upload_whole && !g_trspk_bake_frame_locked &&
-        !bake->gpu_reupload )
-    {
-        /* Nothing new: an empty upload would only restart the clock. */
-        if( world->baked_seq == world->uploaded_seq )
-            return false;
-        now_us = bake->backend.now_us(bake->backend.ctx);
-        if( !trspk_bake_world_upload_due(bake, now_us) )
-            return false;
-    }
+    if( world->baked_seq == world->uploaded_seq )
+        return false;
+    in_flight = trspk_bake_world_in_flight(bake);
+    /* The replace path writes a buffer only once no frame in flight drew
+     * from it: the old build's last draws had TRSPK_BAKE_FRAMES_IN_FLIGHT
+     * frame steps to finish. The bake goes on meanwhile. */
+    if( bake->replacing && in_flight )
+        return false;
     {
         uint32_t const sent_seq = world->baked_seq;
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_UP_WORLD, 1u, bytes,
             bytes = bake->backend.upload(bake->backend.ctx, TRSPK_BAKE_SIDE_WORLD, &complete));
         if( complete )
-        {
             world->uploaded_seq = sent_seq;
-            bake->gpu_reupload = false;
-        }
     }
-    if( world->unbaked > 0u && !g_trspk_bake_frame_locked )
-        bake->world_upload_us = now_us ? now_us : bake->backend.now_us(bake->backend.ctx);
-    bake->world_pending_vertices = 0u;
-    bake->wanted_done = false;
-    (void)bytes;
+    /* What is left of writes into a buffer the GPU may be drawing from: a
+     * whole, drawn build patched (a texture's scroll bytes landing late), or
+     * records added to a drawn build outside a rebuild. */
+    if( in_flight && bytes > 0u )
+        trspk_bake_note_drawn_write(
+            bake, world->unbaked == 0u ? TRSPK_BAKE_WRITE_SCROLL : TRSPK_BAKE_WRITE_WORLD, bytes);
     return true;
 }
 
@@ -276,12 +322,9 @@ trspk_bake_wanted(
             break;
         }
         trspk_bake_charge(budget, record->vertex_count);
-        bake->world_pending_vertices += record->vertex_count;
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_BAKE, 1u, 0u, bake->backend.bake(bake->backend.ctx, world, r));
     }
     bake->wanted_count = 0u;
-    if( count > 0u && !late )
-        bake->wanted_done = true;
     return late;
 }
 
@@ -294,7 +337,6 @@ trspk_bake_slot(
     struct TRSPK_WorldSlot* slot,
     struct trspk_bake_budget* budget)
 {
-    bool const drawn = slot == &bake->build->world;
     while( trspk_world_prefill_more(slot) )
     {
         int r;
@@ -304,8 +346,6 @@ trspk_bake_slot(
         if( r < 0 )
             continue;
         trspk_bake_charge(budget, slot->records[r].vertex_count);
-        if( drawn )
-            bake->world_pending_vertices += slot->records[r].vertex_count;
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_BAKE, 1u, 0u, bake->backend.bake(bake->backend.ctx, slot, r));
     }
     return false;
@@ -360,6 +400,7 @@ trspk_bake_frame(
     build = bake->build;
     g_trspk_bake_active = bake;
     g_trspk_bake_stepped = true;
+    bake->frame_serial++;
     trspk_bake_prof_rendered(bake, render_start_us);
     /*
      * The retired build's storage goes FIRST, before a record of the new one
@@ -435,6 +476,11 @@ trspk_bake_frame(
         }
     }
     (void)trspk_bake_upload_world(bake);
+    /* The replace path ends on the frame the build is whole and up: the next
+     * frame draws all of it. */
+    if( bake->replacing && build->world.drawable && build->world.unbaked == 0u &&
+        build->world.uploaded_seq == build->world.baked_seq )
+        trspk_bake_set_replacing(bake, false);
     if( build->world.drawable && build->world.unbaked == 0u && !bake->world_whole_said )
     {
         struct ToriDraw_Scene* const scene = *bake->backend.scene;

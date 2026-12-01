@@ -1668,6 +1668,22 @@ ToriDraw_SceneStageRecordBytes(const struct ToriDraw_Scene* scene)
 }
 
 void
+ToriDraw_SceneSetWorldPending(
+    struct ToriDraw_Scene* scene,
+    bool pending)
+{
+    assert(scene);
+    scene->world_pending = pending;
+}
+
+bool
+ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene)
+{
+    assert(scene);
+    return scene->world_pending;
+}
+
+void
 ToriDraw_SceneStageBatchBegin(
     struct ToriDraw_Scene* scene,
     int pool)
@@ -1778,6 +1794,9 @@ ToriDraw_SceneStageBatchForget(struct ToriDraw_Scene* scene)
 {
     assert(scene);
     scene->batch_staging_supported = false;
+    /* The renderer that was building a world goes with it; the next one
+     * replays the scene and says again (trspk_bake). */
+    scene->world_pending = false;
     if( scene->staged_batch_plus1 == 0 )
         return;
     /* What was sent went to the renderer that is gone: the adoption sends

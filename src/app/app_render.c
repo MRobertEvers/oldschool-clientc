@@ -758,7 +758,7 @@ App_Render(
 
     /* deob method5761 / Client-TS REBUILD_NORMAL: while the scene rebuilds,
      * the game area shows "Loading - please wait." instead of the world. */
-    if( WorldLoadState_ServerLoadBlanking(&app->world_load) )
+    if( app_world_blanking(app) )
     {
         int* const layer = ToriPlatform_Renderer_Soft3D_LayerBegin(
             app->soft, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);

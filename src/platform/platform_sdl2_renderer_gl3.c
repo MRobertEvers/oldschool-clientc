@@ -3812,7 +3812,6 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     backend.report = gl3_bake_report;
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;
-    caps.drawn_upload_whole = false;
     caps.vertex_bytes = renderer->vertex_size;
     caps.layout = "f32 attributes only, DYNAMIC (native GL)";
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
@@ -4823,8 +4822,20 @@ gl3_end_3d_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
             if( renderer->world_upload_failed )
                 return false;
         }
-        else if( !gl3_upload_group(g) )
-            return false;
+        else
+        {
+            /* The retained group is drawn every frame: a pose baked into it
+             * (an animated loc, a changed loc) is a write into a drawn
+             * buffer. Counted (core/trspk_bake.h); its own page buffers are
+             * not done yet. */
+            uint64_t const pose_bytes = gi == TRSPK_VBO_GROUP_STATIC && g->vbo_cpu && trspk_vbo_is_dirty(g->vbo_cpu)
+                                            ? (uint64_t)span * renderer->vertex_size
+                                            : 0u;
+            if( !gl3_upload_group(g) )
+                return false;
+            if( pose_bytes )
+                trspk_bake_note_drawn_write(&renderer->bake, TRSPK_BAKE_WRITE_POSE, pose_bytes);
+        }
         if( renderer->dbg_timing.on && gi < 4u )
         {
             renderer->dbg_timing.upload_ticks[gi] += SDL_GetPerformanceCounter() - t0;

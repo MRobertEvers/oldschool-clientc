@@ -65,13 +65,17 @@
  *   second build's storage) it is not baked before the swap, and bakes as the
  *   drawn build after it -- the same plan, one branch shorter.
  *
- *   The drawn build's uploads: with caps.drawn_upload_whole (an upload into a
- *   buffer the frame draws from costs the whole buffer on that back end) they
- *   are coalesced while the build has records left -- at once when what the
- *   draws asked for is baked and nothing of the build is up yet, then at most
- *   every TRSPK_BAKE_UPLOAD_SEEN_US for poses coming into view, every
- *   TRSPK_BAKE_UPLOAD_BATCH_BYTES baked, or every TRSPK_BAKE_UPLOAD_IDLE_US.
- *   Without it, and once the build is whole, every frame that changed it.
+ *   NO WRITE INTO A BUFFER A FRAME MAY BE DRAWING FROM. A staged build is
+ *   uploaded whole into its own buffer and swapped in only when prepared
+ *   (the job waits for that, app_world_job.c, up to a safety cap). Every
+ *   other build takes the REPLACE PATH: from its BEGIN (or a swap of a stage
+ *   that was not prepared, or a GPU reset) nothing of the world is drawn --
+ *   the scene says so (ToriDraw_SceneWorldPending) and the app shows
+ *   "Loading - please wait." -- its buffer is written only once the last
+ *   frame that drew from it is TRSPK_BAKE_FRAMES_IN_FLIGHT frame steps old,
+ *   and the world is drawn again on the frame after it is whole and up.
+ *   What still writes a drawn buffer is counted by cause
+ *   (trspk_bake_note_drawn_write; the profile's "drawn_writes").
  *
  *   The retired build's storage is released by the first after-frame step
  *   after a swap, before anything of the new one is baked.
@@ -120,8 +124,8 @@ enum TRSPK_BakeEvent
     TRSPK_BAKE_EV_SWAP, /* the stage became the drawn build */
     /* The GPU no longer holds what was uploaded of either build: a context
      * that came back (WebGL, EGL), a D3D9 device Reset, a page buffer made
-     * anew. Every baked record is held back again until it is up, the drawn
-     * build's next upload is not coalesced, and a stage the scene was told is
+     * anew. The drawn build takes the replace path (nothing of it is drawn)
+     * until it is all up again, and a stage the scene was told is
      * prepared is not any more until all of it is up again. The back end
      * marks its own copies dirty; the module only stops believing they are
      * on the GPU. */
@@ -133,10 +137,6 @@ struct TRSPK_BakeCaps
 {
     /* It can bake and upload a second build beside the drawn one. */
     bool stage_prebake;
-    /* An upload into a buffer the frame draws from costs the whole buffer
-     * (ANGLE's D3D11 backend; a driver that renames a busy buffer): coalesce
-     * the drawn build's uploads. */
-    bool drawn_upload_whole;
     /* Bytes a vertex of a build takes on the GPU (and in its CPU copy), for
      * the coalescing's threshold and what a staged record costs the heap
      * (ToriDraw_SceneSetStageRecordBytes). */
@@ -186,10 +186,18 @@ struct TRSPK_BakeBackend
     void (*report)(void* ctx, char const* kind, char const* json);
 };
 
-/* The drawn build's coalesced uploads (see the rules above). */
-#define TRSPK_BAKE_UPLOAD_SEEN_US 100000u
-#define TRSPK_BAKE_UPLOAD_IDLE_US 500000u
-#define TRSPK_BAKE_UPLOAD_BATCH_BYTES (32u << 20)
+/* Frame steps a buffer drawn from may still be read by the GPU after its
+ * last draw (the per-frame stream sets keep as many). */
+#define TRSPK_BAKE_FRAMES_IN_FLIGHT 3u
+
+/* What still writes into a buffer the GPU may be drawing from. */
+enum TRSPK_BakeWrite
+{
+    TRSPK_BAKE_WRITE_WORLD, /* records baked into a drawn build outside a rebuild */
+    TRSPK_BAKE_WRITE_SCROLL, /* a late texture's scroll bytes patched into a drawn build */
+    TRSPK_BAKE_WRITE_POSE, /* the retained (static) group: animated-loc poses, changed locs */
+    TRSPK_BAKE_WRITE_COUNT,
+};
 /* Frame locked: vertices baked a frame, and while the drawn build has holes
  * a page more. Three 65,536-vertex pages are ~5 ms of bake on a desktop; a
  * 25,000-record stage (~2.5M vertices) is then prepared in ~13 frames, inside
@@ -206,20 +214,20 @@ struct TRSPK_Bake
     int* wanted;
     uint32_t wanted_count;
     uint32_t wanted_cap;
-    /* The after-frame bake took every record the draws asked for. */
-    bool wanted_done;
-    /* The drawn build's last upload while it had records left; 0: none since
-     * its END or SWAP. */
-    uint64_t world_upload_us;
-    /* Vertices baked into the drawn build since its last upload. */
-    uint64_t world_pending_vertices;
+    /* The replace path: the drawn build is not drawn until it is whole. */
+    bool replacing;
+    /* Frame steps so far, and the last one whose frame drew from the drawn
+     * build's buffer. */
+    uint32_t frame_serial;
+    uint32_t world_drawn_frame;
+    bool world_drawn_ever;
+    /* Writes into a buffer the GPU may be drawing from, by cause. */
+    uint64_t drawn_writes[TRSPK_BAKE_WRITE_COUNT];
+    uint64_t drawn_write_bytes[TRSPK_BAKE_WRITE_COUNT];
     /* After-frame steps since the stage's adds were all sent. */
     uint32_t stage_sent_frames;
     /* The scene was told the open stage is prepared. */
     bool stage_prepared_said;
-    /* A GPU reset since the drawn build's last whole upload: the next one is
-     * not coalesced. */
-    bool gpu_reupload;
     bool world_whole_said;
 };
 
@@ -237,6 +245,18 @@ void
 trspk_bake_event(
     struct TRSPK_Bake* bake,
     enum TRSPK_BakeEvent event);
+
+/* A back end's write into a buffer the GPU may be drawing from (the
+ * retained group's poses): counted, by cause. */
+void
+trspk_bake_note_drawn_write(
+    struct TRSPK_Bake* bake,
+    enum TRSPK_BakeWrite cause,
+    uint64_t bytes);
+
+/* The drawn build is on the replace path: draw no world. */
+bool
+trspk_bake_world_pending(struct TRSPK_Bake const* bake);
 
 /* A draw of (element, track, pose): true when the drawn build holds that pose
  * but has not baked and uploaded it yet -- draw nothing (and NOT the model

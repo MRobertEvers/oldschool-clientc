@@ -2003,7 +2003,6 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.report = es3_bake_report;
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;
-    caps.drawn_upload_whole = true;
     caps.vertex_bytes = renderer->vertex_size;
     caps.layout = es3_bake_layout(renderer->vertex_format);
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);

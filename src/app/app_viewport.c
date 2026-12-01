@@ -266,6 +266,21 @@ App_WorldNodeIndex(struct App const* app)
     return app->tree->world_index;
 }
 
+/*
+ * The game area shows "Loading - please wait." instead of the world: a
+ * server-driven rebuild in flight (deob gameState 25), or a retained
+ * renderer whose world build is on the replace path -- begun in place, or
+ * swapped in before it was prepared -- and is drawn by nothing until it is
+ * whole (ToriDraw_SceneWorldPending, trspk_bake). Soft3D never says so.
+ */
+int
+app_world_blanking(struct App* app)
+{
+    assert(app);
+    return WorldLoadState_ServerLoadBlanking(&app->world_load) ||
+           (app->scene && ToriDraw_SceneWorldPending(app->scene));
+}
+
 int
 app_world_drawable(struct App* app)
 {
@@ -275,8 +290,7 @@ app_world_drawable(struct App* app)
      * 1) suppress the world so mid-load frames are not a frozen wrong scene —
      * App_Render draws the "Loading - please wait." overlay instead. */
     return app->world_views.emit_valid && app->world && app->world->load_complete &&
-           app->world->painter && app->painter_buffer &&
-           !WorldLoadState_ServerLoadBlanking(&app->world_load);
+           app->world->painter && app->painter_buffer && !app_world_blanking(app);
 }
 
 /* deob method5761 / Client-TS REBUILD_NORMAL: black fill of the game area plus
