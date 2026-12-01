@@ -366,7 +366,13 @@ TaskWorker_StoreRelease(struct TaskWorker_Inbox* inbox);
 /*
  * The decoded reference table of on-disk `table`, as this program last kept
  * it (TaskWorker_ProgramKeepRefTable), or NULL. A program decodes a table
- * once; the halves it hosts share it read-only.
+ * once; the halves it hosts share it read-only, and it is kept until the
+ * program ends: for a worker thread, its idle stop; for the inline program,
+ * the session. It MUST be dropped when the cache's table changes under a
+ * running client -- a live reload (CACHE_INVALIDATE of 255/table) -- which
+ * nothing does yet: until then a reloaded effect's file count can be stale.
+ * The sound pair is safe across JS5 hydration (a group the table does not
+ * list answers MISSING, and the client reads it on the game thread).
  */
 struct RSCache_ReferenceTable*
 TaskWorker_ProgramRefTable(
@@ -530,8 +536,6 @@ struct TaskWorker_Stats
     int lost;
     int workers_started;
     int workers_stopped;
-    int store_reads;
-    int store_misses;
 };
 
 /* A service reading `config`'s store (copied). */

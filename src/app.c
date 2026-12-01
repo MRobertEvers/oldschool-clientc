@@ -1642,7 +1642,19 @@ App_Shutdown(struct App* app)
     ToriRS_IOBatch_Free(app->packet_runner.io);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_IOBatch_Free(app->frame_runner.io);
-    /* After the queues: every client closed its conversation in its free. */
+    /* After the queues: every client closed its conversation in its free.
+     * A session that used a worker thread says what it did (a frame-locked
+     * run never does, so its log is unchanged). */
+    {
+        struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(app->workers);
+
+        if( st->opens_thread > 0 || st->lost > 0 )
+            fprintf(stderr,
+                "taskworker: opens %d inline %d thread; replies %d (dropped %d); restarts %d (locked %d); "
+                "lost %d; workers started %d stopped %d\n",
+                st->opens_inline, st->opens_thread, st->replies_thread, st->replies_dropped, st->restarts,
+                st->locked_restarts, st->lost, st->workers_started, st->workers_stopped);
+    }
     TaskWorker_ServiceFree(app->workers);
     app->workers = NULL;
     /* The queues are gone, so no packet task is left to finish. */
