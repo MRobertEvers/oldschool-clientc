@@ -648,7 +648,28 @@ struct Task_AppWorldStage
     struct pt pt;
     struct App* app;
     int done;
+    /* In the wait for the renderer's "prepared", since this deadline-clock
+     * reading (app_world_job_deadline_clock_us). */
+    int awaiting_prepared;
+    uint64_t prepare_wait_from_us;
 };
+
+/*
+ * The longest the swap waits for the renderer to have the whole stage baked
+ * and uploaded: a renderer that never says so (a lost context, a starved
+ * frame) swaps it in unprepared, and that build takes the replace path --
+ * nothing of it is drawn until it is whole (core/trspk_bake.h). On the
+ * deadline clock: 3 s of wall time, or 150 frames in a frame-locked run.
+ */
+#define APP_WORLD_STAGE_PREPARE_CAP_US 3000000u
+
+static int
+app_world_stage_prepare_capped(struct Task_AppWorldStage const* self)
+{
+    uint64_t const now =
+        app_world_job_deadline_clock_us(self->app, TaskRunner_Now(&self->app->background_runner));
+    return now - self->prepare_wait_from_us >= APP_WORLD_STAGE_PREPARE_CAP_US;
+}
 
 struct AppWorldStageSlice
 {
@@ -736,19 +757,24 @@ Task_AppWorldStage_Run(
             PT_TASK_YIELD_IF_SPENT();
         /* Then a frame at a time until the renderer has it baked and
          * uploaded -- its bake is paid in its own slice at the end of each
-         * frame, not here. A promoted job (past its deadline) stops waiting:
-         * the swap then takes what is ready and the rest bakes as drawn.
-         * Frame locked (App_FrameLocked) the wait is the same: the bake
-         * there is a count of vertices a frame and the deadline a count of
-         * frames (trspk_bake_host_frame_begin), so the swap lands on the
-         * first frame the stage is prepared, the same frame every run. */
+         * frame, not here. The swap happens only when it is: the job's
+         * deadline does not end this wait (App_WorldJobPoll leaves a job
+         * here alone), only APP_WORLD_STAGE_PREPARE_CAP_US does, and a stage
+         * swapped at the cap takes the replace path. Frame locked
+         * (App_FrameLocked) the bake is a count of vertices a frame and the
+         * cap a count of frames, so the swap lands on the first frame the
+         * stage is prepared, the same frame every run. */
+        self->awaiting_prepared = 1;
+        self->prepare_wait_from_us =
+            app_world_job_deadline_clock_us(self->app, TaskRunner_Now(&self->app->background_runner));
         while( ToriDraw_SceneStageBatchOpen(self->app->scene) &&
-               !ToriDraw_SceneStageBatchPrepared(self->app->scene) && !job->job.promoted )
+               !ToriDraw_SceneStageBatchPrepared(self->app->scene) && !app_world_stage_prepare_capped(self) )
         {
             WorldRebuildJob_NotePrepFrame(job);
             self->task.spent = 1;
             PT_YIELD(&self->pt);
         }
+        self->awaiting_prepared = 0;
     }
 
     PT_END(&self->pt);
@@ -1473,6 +1499,9 @@ App_WorldJobPoll(struct App* app)
         WorldRebuildJob_NoteSlice(job, t_after - now, 0);
         if( !app_world_job_advance(app) )
         {
+            /* Built: the wait for the renderer is no stall. */
+            if( job->stage_task && ((struct Task_AppWorldStage const*)job->stage_task)->awaiting_prepared )
+                return 0;
             /*
              * Waiting on reads only the platform can answer (JS5, the
              * browser): spinning here would answer nothing. Say what a
