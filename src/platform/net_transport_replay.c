@@ -989,6 +989,78 @@ static struct NetTransportVTable const k_replay_vtable = {
     .free_ = replay_free,
 };
 
+/*
+ * TORIRS_REPLAY_REBUILD_ACKS=1 (the rebuild-window rig, app/app_rebuild_rig.c):
+ * for every REBUILD in the recording, when the recorder's client sent its
+ * MAP_BUILD_COMPLETE -- the server packets and server ticks between the two --
+ * and what the server sent in that gap, by kind: the traffic a client's
+ * rebuild window really has, and whether the server waited for the ack.
+ * One `replay_acks:` line per REBUILD, at load.
+ */
+static void
+replay_rebuild_acks_report(struct NetTransportReplay* self)
+{
+    struct RsproxRecording const* rec = &self->rec;
+    char const* env = getenv("TORIRS_REPLAY_REBUILD_ACKS");
+    int next_input = 0;
+
+    if( !env || env[0] != '1' )
+        return;
+    for( int i = 0; i < rec->frame_count; i++ )
+    {
+        int const name = self->rev->packetin_code(rec->frames[i].opcode);
+        int ack = -1;
+        int counts[PKT_NAME_COUNT];
+        char kinds[1024];
+        int at = 0;
+
+        if( name != PKT_NAME_REBUILD_NORMAL && name != PKT_NAME_REBUILD_REGION )
+            continue;
+        while( next_input < rec->client_packet_count && rec->inputs[next_input].frame <= i )
+            next_input++;
+        for( int j = next_input; j < rec->client_packet_count; j++ )
+            if( rec->inputs[j].opcode == self->map_build_complete_wire )
+            {
+                ack = j;
+                break;
+            }
+        memset(counts, 0, sizeof(counts));
+        if( ack >= 0 )
+            for( int k = i + 1; k < rec->inputs[ack].frame && k < rec->frame_count; k++ )
+            {
+                int const kn = self->rev->packetin_code(rec->frames[k].opcode);
+                if( kn > 0 && kn < PKT_NAME_COUNT )
+                    counts[kn]++;
+            }
+        kinds[0] = '\0';
+        for( int k = 0; k < PKT_NAME_COUNT && at < (int)sizeof(kinds) - 16; k++ )
+            if( counts[k] )
+                at += snprintf(kinds + at, sizeof(kinds) - (size_t)at, "%s%d:%d", at ? "," : "", k, counts[k]);
+        if( ack < 0 )
+            TORIRS_REPORT("replay_acks: REBUILD at tick %d (packet %d): no MAP_BUILD_COMPLETE follows\n",
+                rec->frames[i].tick, name);
+        else
+        {
+            int const af = rec->inputs[ack].frame;
+            struct RsproxRecordingFrame const* after = af < rec->frame_count ? &rec->frames[af] : &rec->frames[rec->frame_count - 1];
+
+            TORIRS_REPORT(
+                "replay_acks: REBUILD at tick %d t=%llums (packet %d): ack before server packet %d, tick %d "
+                "t=%llums: %d server packets, %d ticks, %llu ms in the gap; kinds=[%s]\n",
+                rec->frames[i].tick,
+                (unsigned long long)rec->frames[i].t_ms,
+                name,
+                af,
+                after->tick,
+                (unsigned long long)after->t_ms,
+                af - i - 1,
+                after->tick - rec->frames[i].tick,
+                (unsigned long long)(after->t_ms - rec->frames[i].t_ms),
+                kinds);
+        }
+    }
+}
+
 struct NetTransport*
 NetTransport_NewReplay(
     struct RsproxRecording* rec,
@@ -1047,6 +1119,7 @@ NetTransport_NewReplay(
                            REPLAY_TICK_CYCLES);
         }
     }
+    replay_rebuild_acks_report(self);
     replay_reset(self);
     return &self->base;
 }
