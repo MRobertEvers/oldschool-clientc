@@ -1612,6 +1612,14 @@ App_Shutdown(struct App* app)
     App_TaskDetachedFinish(app);
     app_render_skip_shutdown(app);
     app_title_flames_stop(app); /* an exit from the title screen leaves them running */
+    /* The background world job before anything it holds is freed below: its
+     * cancel clears the staging pools out of the scene, frees the staging
+     * builder and world, releases the provider's trim and ends the view's
+     * rebuild. Left to app_background_runner_free, it ran after the scene,
+     * the world and the views were gone: an exit during a staged rebuild (a
+     * TORIRS_MAX_FRAMES replay) read the freed scene (td_scene_clear_pool).
+     * tools/exit_mid_rebuild.sh exits inside every phase of a job. */
+    App_WorldJobCancel(app, "shutdown");
     /* The quest driver's Lua thread (host state; buffers in PLUGINS, NET) goes before the host. */
     PluginDrive_Shutdown();
     /* Plugins first: on_stop callbacks may still read world state and the
