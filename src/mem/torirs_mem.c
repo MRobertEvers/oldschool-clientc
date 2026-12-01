@@ -393,7 +393,7 @@ ToriMem_Init(void)
 {
     /* The arena mode decides every block's layout; it cannot change under
      * blocks that already exist. */
-    if( s_any_alloc )
+    if( __atomic_load_n(&s_any_alloc, __ATOMIC_RELAXED) )
         die("ToriMem_Init after the first allocation", NULL);
     if( s_started && (s_registry != &s_process || s_process.reg_next) )
         die("ToriMem_Init after a group was made: call it first thing in main()", NULL);
@@ -1069,7 +1069,9 @@ alloc_impl(
     check_size(size, g);
     if( g->kind == TORIMEM_POOL )
         die("a pool hands out chunks to its arena children; allocate from a child", g);
-    s_any_alloc = 1;
+    /* Atomic: a heap group allocates from any thread (a worker thread, the
+     * audio callback), and a plain store from two of them is a data race. */
+    __atomic_store_n(&s_any_alloc, 1, __ATOMIC_RELAXED);
     BIG_BLOCK_CHECK(g, size, file, line);
     if( group_uses_chunks(g) )
     {
@@ -1408,7 +1410,7 @@ ToriMem_PageAllocAt(
     if( bytes < TORIMEM_PAGE_MIN_BYTES )
         die("a page smaller than TORIMEM_PAGE_MIN_BYTES: allocate a block", group);
     check_size(bytes, group);
-    s_any_alloc = 1;
+    __atomic_store_n(&s_any_alloc, 1, __ATOMIC_RELAXED);
 
     size_t const pre = page_prefix_bytes();
     unsigned char* base = NULL;

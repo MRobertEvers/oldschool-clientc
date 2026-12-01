@@ -109,6 +109,14 @@ void
 RSCache_SoundRenderFree(struct RSCache_SoundRender* render);
 
 /**
+ * Build the waveform tables every render reads, now. A render builds them on
+ * first use; a caller that will render on two threads calls this first, on
+ * one, so the tables are never written while another thread reads them.
+ */
+void
+RSCache_SoundRenderPrepare(void);
+
+/**
  * Repeat the loop span `loop_count` times in place of the single pass the
  * render produced (reference Wave.generate's loop expansion, which runs on the
  * rendered bytes and so composes with a render done once and cached).

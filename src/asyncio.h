@@ -564,6 +564,11 @@ struct ToriRS_IOBatch
     int active_capacity;
     /** The queue's time limit for the pass in progress (none on most). */
     struct ToriRS_Slice slice;
+    /** Where a task on this batch's queue opens a worker conversation
+     *  (taskworker/taskworker.h): the service that decides its placement and
+     *  carries its messages. Set once by the batch's owner (App_Init, a
+     *  test); NULL on a batch nothing opens a worker from. */
+    struct TaskWorker_Service* workers;
 };
 
 struct ToriRS_TaskVTable
@@ -586,6 +591,15 @@ struct ToriRS_TaskQueue
      * parallel and background queues keep theirs (app.c, App_Init).
      */
     struct ToriRS_TaskQueue* children;
+    /*
+     * The DEFERRED queue: a task on it is DETACHED -- nothing on the main
+     * queue awaits it, and it is given time rather than drained. Set once by
+     * the queue's owner (ToriRS_TaskQueue_SetDeferred; the client's
+     * background queue, App_Init). The one thing it decides today is where a
+     * worker conversation runs (Task_Detached, taskworker/taskworker.h): only
+     * a detached task may send work to a worker thread.
+     */
+    int deferred;
 };
 
 /**
@@ -1238,6 +1252,29 @@ Task_QueueOf(struct ToriRS_Task const* task)
     while( !task->queue && task->inline_parent )
         task = task->inline_parent;
     return task->queue;
+}
+
+/** Mark `queue` as the deferred queue (ToriRS_TaskQueue::deferred). Set
+ *  once, by the queue's owner. */
+static inline void
+ToriRS_TaskQueue_SetDeferred(struct ToriRS_TaskQueue* queue)
+{
+    assert(queue != NULL);
+    queue->deferred = 1;
+}
+
+/**
+ * Is `task` running DETACHED: on the deferred queue, or run inline by a task
+ * that is? A task on no queue (run by hand) is not.
+ */
+static inline int
+Task_Detached(struct ToriRS_Task const* task)
+{
+    struct ToriRS_TaskQueue const* queue;
+
+    assert(task != NULL);
+    queue = Task_QueueOf(task);
+    return queue && queue->deferred;
 }
 
 /** Where a child `parent` awaits goes: the children queue of the queue

@@ -106,6 +106,10 @@ enum ToriRS_ParkOn
  *   CYCLE    a client cycle (PT_CONTINUATION_AWAIT_CYCLE).
  *   TRIGGER  any other trigger (PT_TASK_AWAIT_TRIGGER): the trigger's name
  *            says which.
+ *   WORKER   the reply to a message it sent its worker (TASKWORKER_CLIENT_AWAIT,
+ *            taskworker/taskworker.h): on a worker thread, or a persisted
+ *            read its inline worker half is waiting for. The trigger's owner
+ *            is the outside party ("worker thread", "store").
  */
 enum ToriRS_TaskWait
 {
@@ -116,6 +120,7 @@ enum ToriRS_TaskWait
     TORIRS_TASK_WAIT_REBUILD,
     TORIRS_TASK_WAIT_CYCLE,
     TORIRS_TASK_WAIT_TRIGGER,
+    TORIRS_TASK_WAIT_WORKER,
 };
 
 char const*

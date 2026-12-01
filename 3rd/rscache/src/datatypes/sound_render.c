@@ -51,6 +51,12 @@ sound_tables_init(void)
     g_sound_tables_ready = true;
 }
 
+void
+RSCache_SoundRenderPrepare(void)
+{
+    sound_tables_init();
+}
+
 /* The reference's synth arithmetic is Java int arithmetic: it wraps, and
  * long tones and deep modulation rely on it (a phase accumulator runs past
  * 2^31 and comes round). Signed overflow is undefined in C, so the sums and

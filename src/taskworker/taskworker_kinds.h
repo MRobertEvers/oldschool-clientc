@@ -1,0 +1,22 @@
+#ifndef TASKWORKER_KINDS_H
+#define TASKWORKER_KINDS_H
+
+/*
+ * Every Task_X / TaskWorker_X pair, one line each: what adding a pair touches
+ * outside its own files.
+ *
+ *   TASKWORKER_KIND(UPPER, Camel)
+ *
+ * names `TASKWORKER_KIND_UPPER` (enum TaskWorker_Kind) and the pair's type row
+ * `TaskWorker_Camel_Type` (struct TaskWorker_Type, defined in the pair's .c).
+ * A test build may append rows of its own with -DTASKWORKER_TEST_KINDS=...
+ */
+#define TASKWORKER_KINDS_REAL TASKWORKER_KIND(SOUND_RENDER, SoundRender)
+
+#if defined(TASKWORKER_TEST_KINDS)
+#define TASKWORKER_KINDS TASKWORKER_KINDS_REAL TASKWORKER_TEST_KINDS
+#else
+#define TASKWORKER_KINDS TASKWORKER_KINDS_REAL
+#endif
+
+#endif

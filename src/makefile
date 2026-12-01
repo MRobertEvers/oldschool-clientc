@@ -1004,6 +1004,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_objtype_from_rscache.c engine/torirs_npctype_from_rscache.c \
 	engine/torirs_spotanimtype_from_rscache.c \
 	engine/torirs_sound_from_rscache.c \
+	taskworker/taskworker.c taskworker/taskworker_sound_render.c $(PLATFORM_WORKER_SRCS) \
 	engine/torirs_idk_from_rscache.c \
 	engine/torirs_map_from_rscache.c engine/torirs_location_from_rscache.c \
 	engine/torirs_flotype_from_rscache.c \
@@ -5942,6 +5943,38 @@ test-queue-contract: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTASK_PROFILING=1 -o $(OBJ_DIR)/queue_contract_test_prof $(TORIMEM_SRCS) \
 		game/test/queue_contract_test.c game/rs_pending.c engine/asset_requests.c perf/torirs_perf.c -lm
 	./$(OBJ_DIR)/queue_contract_test_prof
+
+# The worker contract (taskworker/taskworker.h) with the placements that run
+# natively, inline and a native thread: the same bytes everywhere, the
+# placement rule, one message out, a client that becomes attached, cancel and
+# worker loss with a reply in flight, a store that misses, idle termination,
+# time-sharing. Links the contract, the sound pair and rscache only. Asserts
+# live. Needs ../cache.osrs242.
+TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c \
+	taskworker/taskworker_store_native.c platform/platform_worker_pthread.c \
+	taskworker/test/taskworker_test.c perf/torirs_perf.c
+TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+TASKWORKER_TEST_KINDS_FLAG = '-DTASKWORKER_TEST_KINDS=TASKWORKER_KIND(TEST_ECHO, TestEcho)'
+.PHONY: test-taskworker test-taskworker-tsan
+test-taskworker: $(OBJ_DIR) $(TASKWORKER_TEST_OBJS)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(TASKWORKER_TEST_KINDS_FLAG) \
+		-o $(OBJ_DIR)/taskworker_test $(TASKWORKER_TEST_SRCS) $(TASKWORKER_TEST_OBJS) -lm -lpthread
+	./$(OBJ_DIR)/taskworker_test ..
+# The same under ThreadSanitizer (the native thread placement): every source
+# and rscache compiled with -fsanitize=thread, no LTO. On macOS a sanitizer
+# binary needs the dyld shim (CLAUDE.md; a bare TSan binary segfaults before
+# main here, as an ASan one spins).
+ifeq ($(PLATFORM),macos)
+TASKWORKER_TSAN_SHIM = $(OBJ_DIR)/asan_dyld_shim.dylib
+TASKWORKER_TSAN_ENV = DYLD_INSERT_LIBRARIES=$(abspath $(OBJ_DIR)/asan_dyld_shim.dylib)
+endif
+test-taskworker-tsan: $(OBJ_DIR) $(TASKWORKER_TSAN_SHIM)
+	$(CC) $(filter-out -DNDEBUG -flto=thin -flto,$(CFLAGS)) -UNDEBUG -O1 -g -fsanitize=thread \
+		$(TASKWORKER_TEST_KINDS_FLAG) -o $(OBJ_DIR)/taskworker_test_tsan $(TASKWORKER_TEST_SRCS) \
+		$(RSCACHE_UNITY_SRC) -I$(REPO_ROOT)/3rd/bzip -I$(REPO_ROOT)/3rd/miniz -I$(REPO_ROOT)/3rd/xteas -w \
+		$(filter-out $(OBJ_DIR)/rscache_unity.o,$(TASKWORKER_TEST_OBJS)) -lm -lpthread
+	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 ./$(OBJ_DIR)/taskworker_test_tsan ..
 
 # What a parked task waits on (task_trigger.h): prime, await, fire, the
 # owner's end, a second prime, cancel, loops, turns, counts, cycles, the

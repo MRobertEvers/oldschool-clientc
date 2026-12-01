@@ -37,6 +37,8 @@ ToriRS_TaskWaitName(int wait)
         return "cycle";
     if( wait == TORIRS_TASK_WAIT_TRIGGER )
         return "trigger";
+    if( wait == TORIRS_TASK_WAIT_WORKER )
+        return "worker";
     return "none";
 }
 
