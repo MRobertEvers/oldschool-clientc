@@ -1078,6 +1078,23 @@ TaskWorker_ServicePump(
     service->now_ms = now_ms;
     if( !service->worker )
         return;
+    /* The run became frame-locked (a party host locking): every client still
+     * on the thread is attached from here and starts again inline at its next
+     * step or send, so a locked run never waits on thread timing. */
+    if( !threads_allowed )
+    {
+        for( int i = 0; i < service->conversation_count; i++ )
+        {
+            struct TaskWorker_Client* client = service->conversations[i].client;
+
+            if( !client || client->attached )
+                continue;
+            client->attached = 1;
+            service->stats.locked_restarts++;
+            if( ToriRS_Trigger_Primed(&client->wake) )
+                ToriRS_Trigger_Fire(&client->wake);
+        }
+    }
     if( Platform_Worker_State(service->worker) == PLATFORM_WORKER_DEAD )
     {
         service_lose_worker(service);
@@ -1241,15 +1258,21 @@ TaskWorker_ClientSend(
     assert(!client->out || client->replied);
     /* The worker half ended: the conversation is over. */
     assert(!client->ended);
-    (void)io;
     /* A thread conversation whose worker died since the last reply (after a
      * MISSING, say) goes inline before this message is sent anywhere. */
+    /* An attached client never posts to the thread: one that became attached
+     * since its last reply (a MISSING, say) goes inline here too. */
     if( client->placement == TASKWORKER_PLACE_THREAD &&
-        (!service_worker_alive(client->service) || client->lost || !client->conversation) )
+        (client->attached || !Task_Detached(io->task) || !service_worker_alive(client->service) || client->lost ||
+         !client->conversation) )
         client_restart_inline(client);
     TaskWorker_BlockFree(client->reply);
     if( client->out && TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATEFUL )
     {
+        /* Did the inline half now holding the conversation answer it? Then
+         * it has seen every logged message; a fresh one (a restart) has not. */
+        int seen = client->placement == TASKWORKER_PLACE_INLINE && client->half_answered;
+
         /* Kept for a restart to replay, with the op it was answered with. */
         assert(client->log_count < TASKWORKER_REPLAY_MESSAGES_MAX &&
                "a stateful conversation sent more messages than a restart can replay");
@@ -1257,6 +1280,8 @@ TaskWorker_ClientSend(
         client->log_reply_ops[client->log_count] = client->reply_op;
         client->log_messages[client->log_count] = client->message;
         client->log_count++;
+        if( seen )
+            client->replay_at = client->log_count;
     }
     else
         TaskWorker_BlockFree(client->message);
@@ -1291,7 +1316,6 @@ TaskWorker_ClientSend(
      * it over (client_run_inline). */
     if( TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATELESS && client->half_answered )
         client_fresh_half(client);
-    client->replay_at = client->log_count;
 }
 
 /* Park `task` on the client's wake, primed by `owner` if it is not. */

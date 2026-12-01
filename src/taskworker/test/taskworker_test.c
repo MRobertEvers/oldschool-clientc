@@ -972,6 +972,65 @@ test_restart_replays_a_stateful_conversation(char const* root)
     fixture_close(&fx);
 }
 
+/* B2 and B4: a client attached while it holds a MISSING reply sends its next
+ * message inline; a run that becomes frame-locked moves a conversation in
+ * flight inline, and the thread's reply is dropped. */
+static void
+test_attached_and_locked_never_use_the_thread(char const* root)
+{
+    struct Fixture fx;
+    char empty[1024];
+    struct Result r = { 0 };
+    struct Result r_ref = { 0 };
+    struct TestClient* c;
+    int sends_before;
+
+    printf("TEST: an attached client never posts to the thread; locking mid-conversation goes inline\n");
+    snprintf(empty, sizeof(empty), "%s/logs/taskq/worker/empty_store", root);
+    fixture_open(&fx, root, empty);
+    c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r);
+    c->hold_after_missing = 1;
+    ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
+    for( int p = 0; p < 20000 && !r.missing_seen; p++ )
+    {
+        TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+        (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+        sleep_us(200);
+    }
+    CHECK(r.missing_seen && r.placement == TASKWORKER_PLACE_THREAD, "no MISSING from the thread");
+    sends_before = TaskWorker_ServiceStats(fx.service)->sends_thread;
+    queue_unlink(fx.detached.queue, &c->task);
+    task_move_to(fx.attached.queue, &c->task);
+    c->go = 1;
+    (void)fixture_run(&fx, 1, until_done, &r);
+    CHECK(r.done && r.status == TASKWORKER_SOUND_RENDERED, "the attached client did not finish (%d)", r.status);
+    CHECK(TaskWorker_ServiceStats(fx.service)->sends_thread == sends_before,
+        "an attached client posted its record to the thread");
+    result_free(&r);
+    fixture_close(&fx);
+
+    fixture_open(&fx, root, NULL);
+    run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r_ref));
+    c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r);
+    ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
+    (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+    CHECK(r.placement == TASKWORKER_PLACE_THREAD, "not on the thread before the lock");
+    /* The run locks: no thread from here. */
+    (void)fixture_run(&fx, 0, until_done, &r);
+    CHECK(r.done && same_result(&r, &r_ref), "after the lock the answer is not the inline one");
+    CHECK(TaskWorker_ServiceStats(fx.service)->locked_restarts == 1, "the lock moved %d client(s) inline",
+        TaskWorker_ServiceStats(fx.service)->locked_restarts);
+    for( int p = 0; p < 20000 && TaskWorker_ServiceStats(fx.service)->replies_dropped == 0; p++ )
+    {
+        TaskWorker_ServicePump(fx.service, 0, ++fx.now_ms);
+        sleep_us(200);
+    }
+    CHECK(TaskWorker_ServiceStats(fx.service)->replies_dropped == 1, "the thread's reply was not dropped");
+    result_free(&r_ref);
+    result_free(&r);
+    fixture_close(&fx);
+}
+
 static void
 test_cancel_with_reply_in_flight(char const* root)
 {
@@ -1288,6 +1347,7 @@ main(
     test_one_message_out(root);
     test_detached_becomes_attached(root);
     test_restart_replays_a_stateful_conversation(root);
+    test_attached_and_locked_never_use_the_thread(root);
     test_cancel_with_reply_in_flight(root);
     test_worker_lost(root);
     test_missing_persisted_data(root);

@@ -534,6 +534,8 @@ struct TaskWorker_Stats
     int replies_thread;
     int replies_dropped;
     int restarts;
+    /* Clients a run that became frame-locked moved inline. */
+    int locked_restarts;
     int lost;
     int workers_started;
     int workers_stopped;
