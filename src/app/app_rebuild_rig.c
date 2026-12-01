@@ -389,6 +389,11 @@ app_rebuild_rig_ended(
  * were told, which the packet-set domains do not see. */
 static uint32_t g_trigger_sum;
 static int g_trigger_count;
+/* The loc triggers apart: a scene's LOC_ADD triggers fire when it is built,
+ * so a REBUILD that a later one cancels before its swap never fires its
+ * scene's -- the one thing a superseded window cannot match. */
+static uint32_t g_loc_trigger_sum;
+static int g_loc_trigger_count;
 
 void
 app_rebuild_rig_note_trigger(
@@ -405,6 +410,12 @@ app_rebuild_rig_note_trigger(
     h = (h ^ (uint32_t)type) * 16777619u;
     h = (h ^ (uint32_t)coord) * 16777619u;
     h = (h ^ (uint32_t)script_id) * 16777619u;
+    if( kind == RS_CLIENTOP_LOC )
+    {
+        g_loc_trigger_sum += h;
+        g_loc_trigger_count++;
+        return;
+    }
     g_trigger_sum += h;
     g_trigger_count++;
 }
@@ -558,7 +569,7 @@ app_rebuild_rig_tick(struct App* app)
         line + at,
         sizeof(line) - (size_t)at,
         " varpsx=%08x routes=%08x seqs=%08x fx=%d/%d/%08x camera=%d,%d flag=%d,%d mapfuncs=%d/%08x "
-        "triggers=%d/%08x pending=%d cycle=%llu\n",
+        "triggers=%d/%08x loctriggers=%d/%08x pending=%d cycle=%llu\n",
         h_varps,
         h_route,
         h_seq,
@@ -573,6 +584,8 @@ app_rebuild_rig_tick(struct App* app)
         h_mapfuncs,
         g_trigger_count,
         g_trigger_sum,
+        g_loc_trigger_count,
+        g_loc_trigger_sum,
         App_WorldJobPending(app),
         (unsigned long long)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
     TORIRS_REPORT("%s", line);

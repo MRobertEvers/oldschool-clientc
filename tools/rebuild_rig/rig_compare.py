@@ -43,7 +43,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKTNAMES = os.path.join(HERE, "..", "..", "src", "net", "rev", "pktnames.h")
 SYNC = {"players", "ptable", "npcs", "routes", "scene", "flag", "varpsx", "invs", "stats", "mapfuncs"}
-SETTLED = {"zones", "triggers"}
+SETTLED = {"zones", "triggers", "loctriggers"}
 CLOCK_REPLAY = {"ui", "cs2"}
 
 
@@ -228,6 +228,10 @@ def judge(scen_dir, name):
         if not base["replay"] and common:
             last = common[-1]
             for k in sorted(SETTLED):
+                # A cancelled window's scene was never built: its LOC_ADD
+                # triggers never fire (the one-rebuild-at-a-time rule).
+                if k == "loctriggers" and any(w["how"] == "cancelled" for w in o["windows"]):
+                    continue
                 if base["ticks"][last].get(k) != o["ticks"][last].get(k):
                     failures.append(f"{k} at the last tick ({last})")
         for t, v in sorted(base["replay"].items()):
