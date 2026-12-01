@@ -186,7 +186,7 @@ app_rebuild_rig_dump(
         if( !p )
             continue;
         TORIRS_REPORT(
-            "rig_window:   player idx=%d route=%d,%d grid=%d,%d,l%d draw=%u,%u abs=%d,%d home=%d seq=%d\n",
+            "rig_window:   player idx=%d route=%d,%d grid=%d,%d,l%d draw=%u,%u abs=%d,%d home=%d seq=%d parked=%d%s\n",
             i,
             p->pathing.route_x[0],
             p->pathing.route_z[0],
@@ -198,7 +198,9 @@ app_rebuild_rig_dump(
             p->view_placement.has_abs ? p->view_placement.abs_x : -1,
             p->view_placement.has_abs ? p->view_placement.abs_z : -1,
             p->view_placement.home_view,
-            p->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)p->animation.primary.anim_id);
+            p->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)p->animation.primary.anim_id,
+            p->view_placement.parked,
+            p->view_placement.parked_by_step ? " by_step" : "");
     }
     pool = &world->entities.npc;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
@@ -514,6 +516,39 @@ app_rebuild_rig_tick(struct App* app)
                 for( int id = 0; id < app->varps.varp_count; id++ )
                     if( VarPManager_GetVarp(&app->varps, id) != 0 && !app_rebuild_rig_varp_skipped(id) )
                         fprintf(f, "varp %d %d\n", id, VarPManager_GetVarp(&app->varps, id));
+                /* Every actor's primary seq (the digest's `seqs`), by its
+                 * server slot / pool index. */
+                for( int i = World_EntityPoolHead(&world->entities.npc); i != WORLD_ENTITY_NIL;
+                     i = World_EntityPoolNext(&world->entities.npc, i) )
+                {
+                    struct WorldEntity_NPC const* e = World_EntityPoolGet(&world->entities.npc, i);
+
+                    if( e )
+                        fprintf(
+                            f,
+                            "seq npc %d %d parked=%d\n",
+                            e->server_slot,
+                            e->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)e->animation.primary.anim_id,
+                            e->view_placement.parked);
+                }
+                for( int i = World_EntityPoolHead(&world->entities.player); i != WORLD_ENTITY_NIL;
+                     i = World_EntityPoolNext(&world->entities.player, i) )
+                {
+                    struct WorldEntity_Player const* p = World_EntityPoolGet(&world->entities.player, i);
+
+                    if( p )
+                        fprintf(
+                            f,
+                            "seq player %d %d parked=%d draw=%.2f,%.2f route_length=%d grid=%d,%d\n",
+                            i,
+                            p->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)p->animation.primary.anim_id,
+                            p->view_placement.parked,
+                            p->draw_position.fx + world->_base_tile_x * 128.0f,
+                            p->draw_position.fz + world->_base_tile_z * 128.0f,
+                            p->pathing.route_length,
+                            p->grid_position.x + world->_base_tile_x,
+                            p->grid_position.z + world->_base_tile_z);
+                }
                 fclose(f);
             }
         }

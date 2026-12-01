@@ -810,14 +810,52 @@ app_world_job_advance(struct App* app)
     return 1;
 }
 
+struct World const*
+App_WorldJobBuiltScene(struct App const* app)
+{
+    struct WorldRebuildJob const* job;
+
+    assert(app);
+    job = &app->world_job;
+    if( !WorldRebuildJob_Pending(job) || WorldRebuildJob_Phase(job) != WORLD_REBUILD_JOB_STAGE ||
+        !WorldRebuildJob_TasksDone(job) || !job->stage_world || !job->stage_builder ||
+        WorldBuilder_BuildActive(job->stage_builder) )
+        return NULL;
+    return job->stage_world;
+}
+
 /* --- what the window keeps for its swap (struct AppRebuildWindow) ---------- */
+
+/* The local player walked off the drawn scene inside the window (a step
+ * parked it, rs_entity_apply.c player_step): the old scene cannot show where
+ * the player is going, so the window ends now -- unlike a teleport, which
+ * parks the player by its placement and waits behind "Loading - please
+ * wait." for the job as a blocking rebuild does. */
+static int
+app_world_window_player_walked_off(struct App const* app)
+{
+    struct WorldEntity_Player const* player;
+    int world_idx;
+
+    if( !app->world )
+        return 0;
+    if( !RS_EntitySync_FindPlayer(
+            (struct RS_EntitySync*)&app->esync,
+            app->esync.local_pid >= 0 ? app->esync.local_pid : 2047,
+            &world_idx,
+            NULL) )
+        return 0;
+    player = World_EntityPoolGet((struct World_EntityPool*)&app->world->entities.player, world_idx);
+    return player && player->view_placement.parked && player->view_placement.parked_by_step;
+}
 
 int
 App_WorldWindowFull(struct App const* app)
 {
     assert(app);
     return app->rebuild_window.holds >= APP_REBUILD_WINDOW_HOLDS_MAX ||
-           app->rebuild_window.loc_anim_count >= APP_REBUILD_WINDOW_LOC_ANIMS_MAX;
+           app->rebuild_window.loc_anim_count >= APP_REBUILD_WINDOW_LOC_ANIMS_MAX ||
+           app_world_window_player_walked_off(app);
 }
 
 static void

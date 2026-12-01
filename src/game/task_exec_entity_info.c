@@ -436,6 +436,7 @@ entity_apply_in(
     /* The root's scene frame: every root placement of the streams goes
      * through it (game/rs_scene_frame.h). */
     App_SceneFrame(app, WORLDVIEW_ROOT, &in->frame);
+    in->logical_world = in->frame.translate ? App_WorldJobBuiltScene(app) : NULL;
 }
 
 /* ------------------------------------------------------------------ */

@@ -2653,23 +2653,423 @@ World_NpcPathJump(
             world, &npc->animation, &npc->draw_position, &npc->grid_position, size, x, z);
 }
 
+/* Park a mover off the drawn scene (World_PlayerPark). An exact move in
+ * flight keeps its cycles; its tiles, the drawn scene's, are kept absolute
+ * (against the drawn base) for the swap, and the drawn ones go to 255 so
+ * nothing interpolates across the scene meanwhile. */
 static void
 world_mover_park(
+    struct World const* world,
     struct WorldEntityFacet_GridPosition* grid,
     struct WorldEntityFacet_DrawPosition* draw,
     struct WorldEntityFacet_Pathing* pathing,
     struct WorldEntityFacet_ExactMove* exact,
     struct WorldEntityFacet_ViewPlacement* placement)
 {
+    if( (exact->move_start != 0 || exact->move_end != 0) && exact->start_x != 255 && exact->end_x != 255 )
+    {
+        placement->has_exact_abs = 1;
+        placement->exact_abs_start_x = world->_base_tile_x + exact->start_x;
+        placement->exact_abs_start_z = world->_base_tile_z + exact->start_z;
+        placement->exact_abs_end_x = world->_base_tile_x + exact->end_x;
+        placement->exact_abs_end_z = world->_base_tile_z + exact->end_z;
+    }
+    exact->start_x = 255;
+    exact->start_z = 255;
+    exact->end_x = 255;
+    exact->end_z = 255;
     pathing->route_x[0] = 255;
     pathing->route_z[0] = 255;
     pathing->route_length = 0;
     grid->x = 255;
     grid->z = 255;
     World_DrawPositionSet(draw, 255 * 128 + 64, 255 * 128 + 64);
-    exact->move_start = 0;
-    exact->move_end = 0;
     placement->parked = 1;
+    placement->parked_by_step = 0;
+    placement->has_park_walk = 0;
+}
+
+/* A walking park's snapshot (WorldEntityFacet_ViewPlacement::has_park_walk):
+ * the route and draw position as they are, WORLD_PARK_WALK_PAD tiles in from
+ * the drawn base. Left unset when a queued tile is off that range. */
+static void
+world_park_walk_snapshot(
+    struct World const* world,
+    struct WorldEntityFacet_Pathing const* pathing,
+    struct WorldEntityFacet_DrawPosition const* draw,
+    struct WorldEntityFacet_GridPosition const* grid,
+    struct WorldEntityFacet_Pathing* out_pathing,
+    int* out_draw_x,
+    int* out_draw_z,
+    int* out_grid_x,
+    int* out_grid_z,
+    int* out_ok)
+{
+    *out_pathing = *pathing;
+    *out_ok = 0;
+    for( int j = 0; j <= pathing->route_length && j < 10; j++ )
+    {
+        if( pathing->route_x[j] == 255 || pathing->route_z[j] == 255 ||
+            pathing->route_x[j] + WORLD_PARK_WALK_PAD > 254 || pathing->route_z[j] + WORLD_PARK_WALK_PAD > 254 )
+            return;
+        out_pathing->route_x[j] = (uint8_t)(pathing->route_x[j] + WORLD_PARK_WALK_PAD);
+        out_pathing->route_z[j] = (uint8_t)(pathing->route_z[j] + WORLD_PARK_WALK_PAD);
+    }
+    (void)world;
+    *out_draw_x = (int)draw->x + WORLD_PARK_WALK_PAD * 128;
+    *out_draw_z = (int)draw->z + WORLD_PARK_WALK_PAD * 128;
+    *out_grid_x = grid->x + WORLD_PARK_WALK_PAD;
+    *out_grid_z = grid->z + WORLD_PARK_WALK_PAD;
+    *out_ok = 1;
+}
+
+/* After World_*Park: keep the snapshot taken before it. */
+static void
+world_park_walk_keep(
+    struct World const* world,
+    struct WorldEntityFacet_ViewPlacement* placement,
+    struct WorldEntityFacet_Pathing const* snap,
+    int draw_x,
+    int draw_z,
+    int grid_x,
+    int grid_z,
+    int ok)
+{
+    placement->parked_by_step = 1;
+    if( !ok )
+        return;
+    placement->has_park_walk = 1;
+    placement->park_walk_pathing = *snap;
+    placement->park_walk_base_x = world->_base_tile_x - WORLD_PARK_WALK_PAD;
+    placement->park_walk_base_z = world->_base_tile_z - WORLD_PARK_WALK_PAD;
+    placement->park_walk_draw_x = draw_x;
+    placement->park_walk_draw_z = draw_z;
+    placement->park_walk_grid_x = grid_x;
+    placement->park_walk_grid_z = grid_z;
+}
+
+/* A parked walker's next step, on its snapshot. One that would leave the
+ * snapshot's range drops it (the swap then puts the mover down). */
+static void
+world_park_walk_step(
+    struct WorldEntityFacet_ViewPlacement* placement,
+    int step_type,
+    int direction)
+{
+    int dx;
+    int dz;
+
+    if( !placement->has_park_walk )
+        return;
+    World_DirectionDelta(direction, &dx, &dz);
+    if( placement->park_walk_pathing.route_x[0] + dx < 0 || placement->park_walk_pathing.route_x[0] + dx > 254 ||
+        placement->park_walk_pathing.route_z[0] + dz < 0 || placement->park_walk_pathing.route_z[0] + dz > 254 )
+    {
+        placement->has_park_walk = 0;
+        return;
+    }
+    World_EntityPathingPushStep(&placement->park_walk_pathing, step_type, direction);
+}
+
+/* The swap: a parked walker back on its walk, in this scene's tiles. 0 when
+ * it has no snapshot or a tile of it is off this scene. */
+static int
+world_park_walk_restore(
+    struct World const* world,
+    struct WorldEntityFacet_Pathing* pathing,
+    struct WorldEntityFacet_DrawPosition* draw,
+    struct WorldEntityFacet_GridPosition* grid,
+    struct WorldEntityFacet_ViewPlacement* placement)
+{
+    struct WorldEntityFacet_Pathing restored;
+    int const size = world->_scene_size > 0 ? world->_scene_size : 104;
+    int const dx = placement->park_walk_base_x - world->_base_tile_x;
+    int const dz = placement->park_walk_base_z - world->_base_tile_z;
+    int draw_x;
+    int draw_z;
+
+    if( !placement->has_park_walk )
+        return 0;
+    placement->has_park_walk = 0;
+    restored = placement->park_walk_pathing;
+    for( int j = 0; j <= restored.route_length && j < 10; j++ )
+    {
+        int const x = restored.route_x[j] + dx;
+        int const z = restored.route_z[j] + dz;
+
+        if( x < 0 || z < 0 || x >= size || z >= size )
+            return 0;
+        restored.route_x[j] = (uint8_t)x;
+        restored.route_z[j] = (uint8_t)z;
+    }
+    draw_x = placement->park_walk_draw_x + dx * 128;
+    draw_z = placement->park_walk_draw_z + dz * 128;
+    if( draw_x < 0 || draw_z < 0 || draw_x >= size * 128 || draw_z >= size * 128 )
+        return 0;
+    if( placement->park_walk_grid_x + dx < 0 || placement->park_walk_grid_z + dz < 0 ||
+        placement->park_walk_grid_x + dx >= size || placement->park_walk_grid_z + dz >= size )
+        return 0;
+    *pathing = restored;
+    grid->x = (uint8_t)(placement->park_walk_grid_x + dx);
+    grid->z = (uint8_t)(placement->park_walk_grid_z + dz);
+    World_DrawPositionSet(draw, draw_x, draw_z);
+    return 1;
+}
+
+void
+World_PlayerParkWalking(
+    struct World* world,
+    int idx,
+    int step_type,
+    int direction)
+{
+    struct WorldEntity_Player* player;
+    struct WorldEntityFacet_Pathing snap;
+    int draw_x;
+    int draw_z;
+    int grid_x;
+    int grid_z;
+    int ok;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.player, idx));
+    player = World_EntityPoolAt(&world->entities.player, idx);
+    world_park_walk_snapshot(
+        world, &player->pathing, &player->draw_position, &player->grid_position, &snap, &draw_x, &draw_z, &grid_x,
+        &grid_z, &ok);
+    World_PlayerPark(world, idx);
+    world_park_walk_keep(world, &player->view_placement, &snap, draw_x, draw_z, grid_x, grid_z, ok);
+    if( direction >= 0 )
+        world_park_walk_step(&player->view_placement, step_type, direction);
+}
+
+void
+World_NpcParkWalking(
+    struct World* world,
+    int idx,
+    int step_type,
+    int direction)
+{
+    struct WorldEntity_NPC* npc;
+    struct WorldEntityFacet_Pathing snap;
+    int draw_x;
+    int draw_z;
+    int grid_x;
+    int grid_z;
+    int ok;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.npc, idx));
+    npc = World_EntityPoolAt(&world->entities.npc, idx);
+    world_park_walk_snapshot(
+        world, &npc->pathing, &npc->draw_position, &npc->grid_position, &snap, &draw_x, &draw_z, &grid_x, &grid_z,
+        &ok);
+    World_NpcPark(world, idx);
+    world_park_walk_keep(world, &npc->view_placement, &snap, draw_x, draw_z, grid_x, grid_z, ok);
+    if( direction >= 0 )
+        world_park_walk_step(&npc->view_placement, step_type, direction);
+}
+
+void
+World_PlayerParkedWalkTo(
+    struct World* world,
+    int idx,
+    int x,
+    int z,
+    int step_type,
+    struct CollisionMap* logical_collision)
+{
+    struct WorldEntity_Player* player;
+    struct WorldEntityFacet_ViewPlacement* placement;
+    struct WorldEntityFacet_Pathing tmp;
+    /* Snapshot tiles less this are the scene the server addresses (the one
+     * being built, World::window_dx): s = drawn + PAD, logical = drawn - D. */
+    int const ox = WORLD_PARK_WALK_PAD + world->window_dx;
+    int const oz = WORLD_PARK_WALK_PAD + world->window_dz;
+    int const size = world->_scene_size > 0 ? world->_scene_size : 104;
+    bool teleport;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.player, idx));
+    player = World_EntityPoolAt(&world->entities.player, idx);
+    placement = &player->view_placement;
+    assert(placement->parked);
+    if( !placement->has_park_walk )
+        return;
+    /* The walk as World_PlayerPathJumpCollisionAware takes it on the scene
+     * the server addresses: in its tiles, with its collision when the job
+     * has built it, the camera target's edge band judged there. */
+    tmp = placement->park_walk_pathing;
+    for( int j = 0; j <= tmp.route_length && j < 10; j++ )
+    {
+        int const lx = tmp.route_x[j] - ox;
+        int const lz = tmp.route_z[j] - oz;
+
+        if( lx < 0 || lz < 0 || lx > 254 || lz > 254 )
+        {
+            placement->has_park_walk = 0;
+            return;
+        }
+        tmp.route_x[j] = (uint8_t)lx;
+        tmp.route_z[j] = (uint8_t)lz;
+    }
+    teleport = false;
+    if( world->local_pid >= 0 && player->server_pid == world->local_pid )
+    {
+        int const fx = placement->park_walk_draw_x - ox * 128;
+        int const fz = placement->park_walk_draw_z - oz * 128;
+
+        if( fx < 1536 || fx >= 11776 || fz < 1536 || fz >= 11776 )
+            teleport = true;
+    }
+    if( teleport || World_EntityPathingJumpCollisionAware(
+                        &tmp, logical_collision, false, x - world->window_dx, z - world->window_dz, step_type, size) ==
+                        WORLD_PATHING_JUMP_TELEPORT )
+    {
+        placement->has_park_walk = 0;
+        return;
+    }
+    World_ActorRouteAbortAnim(world, &player->animation);
+    World_PlayerStepDropsFaceAngle(world, player);
+    for( int j = 0; j <= tmp.route_length && j < 10; j++ )
+    {
+        int const sx = tmp.route_x[j] + ox;
+        int const sz = tmp.route_z[j] + oz;
+
+        if( sx < 0 || sz < 0 || sx > 254 || sz > 254 )
+        {
+            placement->has_park_walk = 0;
+            return;
+        }
+        tmp.route_x[j] = (uint8_t)sx;
+        tmp.route_z[j] = (uint8_t)sz;
+    }
+    placement->park_walk_pathing = tmp;
+}
+
+void
+World_PlayerParkedStep(
+    struct World* world,
+    int idx,
+    int step_type,
+    int direction)
+{
+    struct WorldEntity_Player* player;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.player, idx));
+    player = World_EntityPoolAt(&world->entities.player, idx);
+    assert(player->view_placement.parked);
+    world_park_walk_step(&player->view_placement, step_type, direction);
+}
+
+void
+World_NpcParkedStep(
+    struct World* world,
+    int idx,
+    int step_type,
+    int direction)
+{
+    struct WorldEntity_NPC* npc;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.npc, idx));
+    npc = World_EntityPoolAt(&world->entities.npc, idx);
+    assert(npc->view_placement.parked);
+    world_park_walk_step(&npc->view_placement, step_type, direction);
+}
+
+/* The swap placed a parked mover: an exact move it kept, in this scene's
+ * tiles (255 for one off it, as the shift does). */
+static void
+world_mover_unpark_exact(
+    struct World const* world,
+    struct WorldEntityFacet_ExactMove* exact,
+    struct WorldEntityFacet_ViewPlacement* placement)
+{
+    if( !placement->has_exact_abs )
+        return;
+    placement->has_exact_abs = 0;
+    exact->start_x = world_shift_route_coord(placement->exact_abs_start_x, world->_base_tile_x);
+    exact->start_z = world_shift_route_coord(placement->exact_abs_start_z, world->_base_tile_z);
+    exact->end_x = world_shift_route_coord(placement->exact_abs_end_x, world->_base_tile_x);
+    exact->end_z = world_shift_route_coord(placement->exact_abs_end_z, world->_base_tile_z);
+}
+
+void
+World_PlayerUnpark(
+    struct World* world,
+    int idx)
+{
+    struct WorldEntity_Player* player;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.player, idx));
+    player = World_EntityPoolAt(&world->entities.player, idx);
+    player->view_placement.parked = 0;
+    player->view_placement.parked_by_step = 0;
+    player->view_placement.has_park_walk = 0;
+    world_mover_unpark_exact(world, &player->exact_move, &player->view_placement);
+}
+
+void
+World_NpcUnpark(
+    struct World* world,
+    int idx)
+{
+    struct WorldEntity_NPC* npc;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.npc, idx));
+    npc = World_EntityPoolAt(&world->entities.npc, idx);
+    npc->view_placement.parked = 0;
+    npc->view_placement.parked_by_step = 0;
+    npc->view_placement.has_park_walk = 0;
+    world_mover_unpark_exact(world, &npc->exact_move, &npc->view_placement);
+}
+
+void
+World_PlayerParkExactMove(
+    struct World* world,
+    int idx,
+    int abs_start_x,
+    int abs_start_z,
+    int abs_end_x,
+    int abs_end_z)
+{
+    struct WorldEntity_Player* player;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.player, idx));
+    player = World_EntityPoolAt(&world->entities.player, idx);
+    assert(player->view_placement.parked);
+    player->view_placement.has_exact_abs = 1;
+    player->view_placement.exact_abs_start_x = abs_start_x;
+    player->view_placement.exact_abs_start_z = abs_start_z;
+    player->view_placement.exact_abs_end_x = abs_end_x;
+    player->view_placement.exact_abs_end_z = abs_end_z;
+}
+
+void
+World_NpcParkExactMove(
+    struct World* world,
+    int idx,
+    int abs_start_x,
+    int abs_start_z,
+    int abs_end_x,
+    int abs_end_z)
+{
+    struct WorldEntity_NPC* npc;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.npc, idx));
+    npc = World_EntityPoolAt(&world->entities.npc, idx);
+    assert(npc->view_placement.parked);
+    npc->view_placement.has_exact_abs = 1;
+    npc->view_placement.exact_abs_start_x = abs_start_x;
+    npc->view_placement.exact_abs_start_z = abs_start_z;
+    npc->view_placement.exact_abs_end_x = abs_end_x;
+    npc->view_placement.exact_abs_end_z = abs_end_z;
 }
 
 void
@@ -2683,6 +3083,7 @@ World_PlayerPark(
     assert(World_EntityPoolIsActive(&world->entities.player, idx));
     player = World_EntityPoolAt(&world->entities.player, idx);
     world_mover_park(
+        world,
         &player->grid_position,
         &player->draw_position,
         &player->pathing,
@@ -2701,7 +3102,7 @@ World_NpcPark(
     assert(World_EntityPoolIsActive(&world->entities.npc, idx));
     npc = World_EntityPoolAt(&world->entities.npc, idx);
     world_mover_park(
-        &npc->grid_position, &npc->draw_position, &npc->pathing, &npc->exact_move, &npc->view_placement);
+        world, &npc->grid_position, &npc->draw_position, &npc->pathing, &npc->exact_move, &npc->view_placement);
 }
 
 int
@@ -2732,8 +3133,14 @@ World_PlaceParked(
             World_PlayerPark(world, i);
             continue;
         }
-        player->view_placement.parked = 0;
-        World_PlayerPathJump(world, i, true, x, z);
+        if( world_park_walk_restore(
+                world, &player->pathing, &player->draw_position, &player->grid_position, &player->view_placement) )
+            World_PlayerUnpark(world, i);
+        else
+        {
+            World_PlayerUnpark(world, i);
+            World_PlayerPathJump(world, i, true, x, z);
+        }
         placed++;
     }
     pool = &world->entities.npc;
@@ -2752,8 +3159,13 @@ World_PlaceParked(
             World_NpcPark(world, i);
             continue;
         }
-        npc->view_placement.parked = 0;
-        World_NpcPathJump(world, i, true, x, z);
+        if( world_park_walk_restore(world, &npc->pathing, &npc->draw_position, &npc->grid_position, &npc->view_placement) )
+            World_NpcUnpark(world, i);
+        else
+        {
+            World_NpcUnpark(world, i);
+            World_NpcPathJump(world, i, true, x, z);
+        }
         placed++;
     }
     return placed;

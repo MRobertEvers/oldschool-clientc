@@ -1432,9 +1432,11 @@ World_NpcPathJump(
 
 /* Park a mover off the scene: route head 255 (the tile World_ShiftEntities
  * parks a mover the rebuild left behind on), route empty, draw position
- * pinned there, any exact move dropped, `view_placement.parked` set. What
- * places it again is its next placement, or the swap (App_WorldRebuildShift)
- * from its absolute tile. */
+ * pinned there, `view_placement.parked` set. Its seq and spot anims are
+ * kept; an exact move in flight keeps its cycles and its tiles absolute
+ * (view_placement.exact_abs_*), and is not run while parked. What places it
+ * again is its next placement, a step back onto the drawn scene, or the swap
+ * (App_WorldRebuildShift) from its absolute tile. */
 void
 World_PlayerPark(
     struct World* world,
@@ -1443,6 +1445,81 @@ void
 World_NpcPark(
     struct World* world,
     int idx);
+
+/* Park a mover that is WALKING off the drawn scene: as World_PlayerPark, and
+ * its route queue and draw position are kept (with `direction` >= 0 the step
+ * that took it off pushed on), so the swap puts it back mid-walk rather than
+ * down on its tile; `parked_by_step` set. World_*ParkedStep: a later step of
+ * a parked mover, on what was kept. */
+void
+World_PlayerParkWalking(
+    struct World* world,
+    int idx,
+    int step_type,
+    int direction);
+void
+World_NpcParkWalking(
+    struct World* world,
+    int idx,
+    int step_type,
+    int direction);
+void
+World_PlayerParkedStep(
+    struct World* world,
+    int idx,
+    int step_type,
+    int direction);
+/* A parked walker's next move by placement (a v5 abs move that is not a
+ * jump) to the DRAWN tile x, z, on what was kept, walked as
+ * World_PlayerPathJumpCollisionAware walks it in the scene the server
+ * addresses (`logical_collision`: that scene's collision map on the move's
+ * level once the job has built it, else NULL); a teleport drops it (the swap
+ * puts the mover down). */
+void
+World_PlayerParkedWalkTo(
+    struct World* world,
+    int idx,
+    int x,
+    int z,
+    int step_type,
+    struct CollisionMap* logical_collision);
+void
+World_NpcParkedStep(
+    struct World* world,
+    int idx,
+    int step_type,
+    int direction);
+
+/* The mover is placed on the drawn scene again (its next placement, or a
+ * step back onto it): `parked` cleared, and an exact move it kept given back
+ * in this scene's tiles. The caller places it. */
+void
+World_PlayerUnpark(
+    struct World* world,
+    int idx);
+void
+World_NpcUnpark(
+    struct World* world,
+    int idx);
+
+/* An exact move given to a PARKED mover: its tiles absolute, kept for the
+ * swap (its cycles are set as for any exact move, its drawn tiles 255). */
+void
+World_PlayerParkExactMove(
+    struct World* world,
+    int idx,
+    int abs_start_x,
+    int abs_start_z,
+    int abs_end_x,
+    int abs_end_z);
+void
+World_NpcParkExactMove(
+    struct World* world,
+    int idx,
+    int abs_start_x,
+    int abs_start_z,
+    int abs_end_x,
+    int abs_end_z);
 
 /* The swap's half for effects (World::window_effect_mark): every projectile
  * and map graphic spawned at or before `mark` is despawned; every later one
@@ -1457,8 +1534,8 @@ World_ShiftEffectsSince(
 /* The swap's half of parking: after World_ShiftEntities has moved the scene
  * to the new base, every root mover parked in the window is put on its
  * absolute tile less `base_x`/`base_z` (the new scene's south-west corner),
- * or kept parked when that is off the new scene too. Returns how many were
- * placed. */
+ * with an exact move it kept, or kept parked when that is off the new scene
+ * too. Returns how many were placed. */
 int
 World_PlaceParked(
     struct World* world,

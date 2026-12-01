@@ -3090,9 +3090,15 @@ App_WorldJobPoll(struct App* app);
 void
 App_WorldJobSupersede(struct App* app);
 
-/** Is the open rebuild window at its bound (struct AppRebuildWindow)? Then
- *  the job is finished at the next poll, as one past its deadline is, and
- *  the pump pops nothing until it has committed. */
+/** The pending job's new scene once its staging build has ended (its
+ *  collision maps in the tiles the server addresses), else NULL. */
+struct World const*
+App_WorldJobBuiltScene(struct App const* app);
+
+/** Must the open rebuild window end now: at its bound (struct
+ *  AppRebuildWindow), or the local player has walked off the old scene?
+ *  Then the job is finished at the next poll, as one past its deadline is,
+ *  and the pump pops nothing until it has committed. */
 int
 App_WorldWindowFull(struct App const* app);
 

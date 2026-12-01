@@ -191,6 +191,10 @@ struct RS_EntityApplyIn
     struct GameProtoRevTable const* rev;
     struct RS_EntityApplyHost const* host;
     struct RS_SceneFrame frame;
+    /* Inside a background rebuild's window, the scene being built once it
+     * is built (its collision, in the tiles the server addresses), else
+     * NULL: a walk parked off the drawn scene is routed on it. */
+    struct World const* logical_world;
 };
 
 /* ---- the streams ---- */

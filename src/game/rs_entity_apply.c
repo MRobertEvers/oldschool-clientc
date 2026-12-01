@@ -34,11 +34,19 @@ static int
 window_off_scene(
     struct RS_EntityApplyIn const* in,
     int x,
-    int z)
+    int z,
+    int actor_size)
 {
     int const size = in->world->_scene_size > 0 ? in->world->_scene_size : 104;
+    /* Where it is drawn: its tile's corner plus half its footprint, fine. */
+    int const fx = x * 128 + actor_size * 64;
+    int const fz = z * 128 + actor_size * 64;
 
-    return in->frame.translate && !RS_SceneFrame_InScene(x, z, size);
+    /* Judged as the off-scene rule judges the drawn position
+     * (World_ActorLeftSceneReset): its outer ring is off the scene too, and
+     * an actor drawn there would lose the seq, spot anims and exact move the
+     * swap keeps for it. */
+    return in->frame.translate && (fx < 128 || fz < 128 || fx >= (size - 1) * 128 || fz >= (size - 1) * 128);
 }
 
 /* The local player's pid while UPDATE_PID has not arrived (rev 239 never
@@ -692,14 +700,68 @@ player_place(
 {
     struct WorldEntity_Player* player = World_EntityPoolGet(&in->world->entities.player, idx);
 
-    if( window_off_scene(in, x, z) )
+    if( window_off_scene(in, x, z, 1) )
     {
-        World_PlayerPark(in->world, idx);
+        /* A move that is not a jump walks it off the drawn scene: parked
+         * mid-walk (player_step). A jump is a teleport: put down. */
+        if( !jump && player && !player->pathing.unplaced )
+        {
+            if( !player->view_placement.parked )
+                World_PlayerParkWalking(in->world, idx, WORLD_PATHSTEP_WALK, -1);
+            World_PlayerParkedWalkTo(in->world, idx, x, z, WORLD_PATHSTEP_WALK, NULL);
+        }
+        else
+            World_PlayerPark(in->world, idx);
         return;
     }
     if( player )
-        player->view_placement.parked = 0;
+        World_PlayerUnpark(in->world, idx);
     World_PlayerPathJump(in->world, idx, jump, x, z);
+}
+
+/*
+ * A step (WALKDIR, RUNDIR) of the player at `idx`: its absolute tile moves;
+ * inside a rebuild window a step that takes it off the drawn scene parks it
+ * there (seq, spot anims and exact move kept for the swap) and one that
+ * brings a parked player back onto it places it; otherwise the step is
+ * walked. A step off the scene must not be walked: its route head would wrap
+ * to 255 and the off-scene reset would wipe what the swap is to keep.
+ */
+static void
+player_step(
+    struct RS_EntityApplyIn const* in,
+    int idx,
+    int step_kind,
+    int direction)
+{
+    struct World* world = in->world;
+    struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, idx);
+
+    player_abs_step(world, idx, direction);
+    if( player && in->frame.translate && player->view_placement.home_view == 0 &&
+        player->view_placement.has_abs )
+    {
+        int const x = RS_SceneFrame_PlaceAbsX(&in->frame, player->view_placement.abs_x);
+        int const z = RS_SceneFrame_PlaceAbsZ(&in->frame, player->view_placement.abs_z);
+
+        if( window_off_scene(in, x, z, 1) )
+        {
+            if( !player->view_placement.parked )
+                World_PlayerParkWalking(world, idx, step_kind, direction);
+            else
+                World_PlayerParkedStep(world, idx, step_kind, direction);
+            return;
+        }
+        if( player->view_placement.parked )
+        {
+            World_PlayerUnpark(world, idx);
+            World_PlayerPathJump(world, idx, true, x, z);
+            return;
+        }
+    }
+    /* A parked mover steps on its absolute tile alone. */
+    if( !player_parked(world, idx) )
+        World_PlayerPathPushStep(world, idx, step_kind, direction);
 }
 
 static void
@@ -798,15 +860,10 @@ player_apply_op(
     switch( op->kind )
     {
     case RSPROT_OP_WALKDIR:
-        /* A parked mover steps on its absolute tile alone. */
-        if( !player_parked(world, idx) )
-            World_PlayerPathPushStep(world, idx, WORLD_PATHSTEP_WALK, (int)op->value);
-        player_abs_step(world, idx, (int)op->value);
+        player_step(in, idx, WORLD_PATHSTEP_WALK, (int)op->value);
         break;
     case RSPROT_OP_RUNDIR:
-        if( !player_parked(world, idx) )
-            World_PlayerPathPushStep(world, idx, WORLD_PATHSTEP_RUN, (int)op->value);
-        player_abs_step(world, idx, (int)op->value);
+        player_step(in, idx, WORLD_PATHSTEP_RUN, (int)op->value);
         break;
     case RSPROT_OP_LOCAL_XZLEVEL:
     {
@@ -859,15 +916,38 @@ player_apply_op(
         /* Cancelled by an exact move in the same update: the coordinate is
          * the base its tiles are relative to, and nothing more. A player
          * never placed still needs its first snap. */
-        if( home_view == 0 && window_off_scene(in, next_x, next_z) )
+        if( home_view == 0 && window_off_scene(in, next_x, next_z, 1) )
         {
-            World_PlayerPark(world, idx);
+            int const walk_type =
+                op->xz_level.has_move_speed && op->xz_level.move_speed == RSPROT_TRAVERSAL_RUN     ? WORLD_PATHSTEP_RUN
+                : op->xz_level.has_move_speed && op->xz_level.move_speed == RSPROT_TRAVERSAL_CRAWL ? WORLD_PATHSTEP_CRAWL
+                                                                                                   : WORLD_PATHSTEP_WALK;
+
+            /* A move that is not a jump walks it off the drawn scene: parked
+             * mid-walk (player_step). A jump is a teleport: put down. */
+            if( !op->xz_level.jump && player && !player->pathing.unplaced )
+            {
+                if( !player->view_placement.parked )
+                    World_PlayerParkWalking(world, idx, walk_type, -1);
+                World_PlayerParkedWalkTo(
+                    world,
+                    idx,
+                    next_x,
+                    next_z,
+                    walk_type,
+                    in->logical_world && op->xz_level.level < COLLISION_LEVELS &&
+                            player->grid_position.level == op->xz_level.level
+                        ? in->logical_world->collision_maps[op->xz_level.level]
+                        : NULL);
+            }
+            else
+                World_PlayerPark(world, idx);
             if( player )
                 player->grid_position.level = op->xz_level.level;
             break;
         }
         if( player )
-            player->view_placement.parked = 0;
+            World_PlayerUnpark(world, idx);
         if( op->xz_level.route_only && player && !player->pathing.unplaced )
         {
             World_PlayerPathSetHead(world, idx, next_x, next_z);
@@ -1034,9 +1114,38 @@ player_apply_op(
     {
         int sx = op->exact_move.start_x;
 
-        /* Nothing of a parked mover is drawn: its exact move with it. */
+        /* A parked mover draws nothing: its exact move is kept, absolute,
+         * for the swap (World_PlayerParkExactMove). */
         if( player_parked(world, idx) )
+        {
+            struct WorldEntity_Player const* player = World_EntityPoolGet(&world->entities.player, idx);
+            int ax = op->exact_move.start_x;
+            int az = op->exact_move.start_z;
+            int bx = op->exact_move.end_x;
+            int bz = op->exact_move.end_z;
+
+            if( !player || !player->view_placement.has_abs )
+                break;
+            if( op->exact_move.relative )
+            {
+                ax += player->view_placement.abs_x;
+                az += player->view_placement.abs_z;
+                bx += player->view_placement.abs_x;
+                bz += player->view_placement.abs_z;
+            }
+            else
+            {
+                ax = RS_SceneFrame_WireToAbsX(&in->frame, ax);
+                az = RS_SceneFrame_WireToAbsZ(&in->frame, az);
+                bx = RS_SceneFrame_WireToAbsX(&in->frame, bx);
+                bz = RS_SceneFrame_WireToAbsZ(&in->frame, bz);
+            }
+            World_PlayerSetExactMoveDetailed(
+                world, idx, 255, 255, 255, 255, op->exact_move.start_cycle_delta, op->exact_move.end_cycle_delta,
+                op->exact_move.facing, op->exact_move.facing_is_yaw);
+            World_PlayerParkExactMove(world, idx, ax, az, bx, bz);
             break;
+        }
         int sz = op->exact_move.start_z;
         int ex = op->exact_move.end_x;
         int ez = op->exact_move.end_z;
@@ -1379,14 +1488,54 @@ npc_place(
         npc->view_placement.abs_x = RS_SceneFrame_PlacedToAbsX(&in->frame, x);
         npc->view_placement.abs_z = RS_SceneFrame_PlacedToAbsZ(&in->frame, z);
         npc->view_placement.has_abs = 1;
-        if( window_off_scene(in, x, z) )
+        if( window_off_scene(in, x, z, npc->size > 0 ? npc->size : 1) )
         {
             World_NpcPark(in->world, idx);
             return;
         }
-        npc->view_placement.parked = 0;
+        World_NpcUnpark(in->world, idx);
     }
     World_NpcPathJump(in->world, idx, jump, x, z);
+}
+
+/* A step of the npc at `idx` (WALKDIR, RUNDIR, CRAWLDIR): as player_step --
+ * off the drawn scene inside a window it parks, back onto it it is placed,
+ * otherwise it is walked. */
+static void
+npc_step(
+    struct NpcApply* self,
+    int idx,
+    int step_kind,
+    int direction)
+{
+    struct RS_EntityApplyIn const* in = self->in;
+    struct World* world = in->world;
+    struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, idx);
+
+    npc_abs_step(world, idx, direction);
+    if( npc && self->view == 0 && in->frame.translate && npc->view_placement.has_abs )
+    {
+        int const x = RS_SceneFrame_PlaceAbsX(&in->frame, npc->view_placement.abs_x);
+        int const z = RS_SceneFrame_PlaceAbsZ(&in->frame, npc->view_placement.abs_z);
+
+        if( window_off_scene(in, x, z, npc->size > 0 ? npc->size : 1) )
+        {
+            if( !npc->view_placement.parked )
+                World_NpcParkWalking(world, idx, step_kind, direction);
+            else
+                World_NpcParkedStep(world, idx, step_kind, direction);
+            return;
+        }
+        if( npc->view_placement.parked )
+        {
+            World_NpcUnpark(world, idx);
+            World_NpcPathJump(world, idx, true, x, z);
+            return;
+        }
+    }
+    /* A parked npc steps on its absolute tile alone. */
+    if( !npc_parked(world, idx) )
+        World_NpcPathPushStep(world, idx, step_kind, direction);
 }
 
 /* Remove the npc in `slot`, and whatever the client keeps for it. */
@@ -1582,7 +1731,7 @@ npc_spawn_now(struct NpcApply* self)
     /* An origin off the drawn scene inside a window: made at its corner and
      * parked below, once it exists; its placement follows (DELTA_XZ). */
     {
-        int const off = self->view == 0 && window_off_scene(in, tile_x, tile_z);
+        int const off = self->view == 0 && window_off_scene(in, tile_x, tile_z, 1);
 
         idx = in->host->npc_spawn(
             in->host->ctx, live, self->pending_base_type, off ? 0 : tile_x, off ? 0 : tile_z, level);
@@ -1749,10 +1898,7 @@ npc_apply_op(
         {
             npc_trace(world, npc_trace_type_of(world, idx), self->cur_slot, -1, idx, -1, "MOVE_WALK",
                 (int)op->value);
-            /* A parked npc steps on its absolute tile alone. */
-            if( !npc_parked(world, idx) )
-                World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_WALK, (int)op->value);
-            npc_abs_step(world, idx, (int)op->value);
+            npc_step(self, idx, WORLD_PATHSTEP_WALK, (int)op->value);
         }
         break;
     case RSPROT_OP_RUNDIR:
@@ -1760,10 +1906,7 @@ npc_apply_op(
         {
             npc_trace(world, npc_trace_type_of(world, idx), self->cur_slot, -1, idx, -1, "MOVE_RUN",
                 (int)op->value);
-            /* A parked npc steps on its absolute tile alone. */
-            if( !npc_parked(world, idx) )
-                World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_RUN, (int)op->value);
-            npc_abs_step(world, idx, (int)op->value);
+            npc_step(self, idx, WORLD_PATHSTEP_RUN, (int)op->value);
         }
         break;
     case RSPROT_OP_CRAWLDIR:
@@ -1771,10 +1914,7 @@ npc_apply_op(
         {
             npc_trace(world, npc_trace_type_of(world, idx), self->cur_slot, -1, idx, -1, "MOVE_CRAWL",
                 (int)op->value);
-            /* A parked npc steps on its absolute tile alone. */
-            if( !npc_parked(world, idx) )
-                World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_CRAWL, (int)op->value);
-            npc_abs_step(world, idx, (int)op->value);
+            npc_step(self, idx, WORLD_PATHSTEP_CRAWL, (int)op->value);
         }
         break;
     case RSPROT_OP_DELTA_XZ:
@@ -1911,7 +2051,39 @@ npc_apply_op(
         }
         break;
     case RSPROT_OP_EXACT_MOVE:
-        if( idx >= 0 && !npc_parked(world, idx) )
+        /* A parked npc draws nothing: its exact move is kept, absolute, for
+         * the swap (World_NpcParkExactMove). */
+        if( idx >= 0 && npc_parked(world, idx) )
+        {
+            struct WorldEntity_NPC const* npc = World_EntityPoolAt(&world->entities.npc, idx);
+            int ax = op->exact_move.start_x;
+            int az = op->exact_move.start_z;
+            int bx = op->exact_move.end_x;
+            int bz = op->exact_move.end_z;
+
+            if( self->view != 0 || !npc->view_placement.has_abs )
+                break;
+            if( op->exact_move.relative )
+            {
+                ax += npc->view_placement.abs_x;
+                az += npc->view_placement.abs_z;
+                bx += npc->view_placement.abs_x;
+                bz += npc->view_placement.abs_z;
+            }
+            else
+            {
+                ax = RS_SceneFrame_WireToAbsX(&in->frame, ax);
+                az = RS_SceneFrame_WireToAbsZ(&in->frame, az);
+                bx = RS_SceneFrame_WireToAbsX(&in->frame, bx);
+                bz = RS_SceneFrame_WireToAbsZ(&in->frame, bz);
+            }
+            World_NpcSetExactMoveDetailed(
+                world, idx, 255, 255, 255, 255, op->exact_move.start_cycle_delta, op->exact_move.end_cycle_delta,
+                op->exact_move.facing, op->exact_move.facing_is_yaw);
+            World_NpcParkExactMove(world, idx, ax, az, bx, bz);
+            break;
+        }
+        if( idx >= 0 )
         {
             struct WorldEntity_NPC* npc = World_EntityPoolAt(&world->entities.npc, idx);
             int sx = op->exact_move.start_x;

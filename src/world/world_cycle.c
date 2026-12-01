@@ -1488,8 +1488,10 @@ World_CycleActor(
 
     if( rev239 )
         World_EntityFaceTarget(info);
-    if( !World_UpdateExactMove(
-            world, exact, info->draw_position, info->orientation, info->animation, size) )
+    /* A mover parked off the drawn scene keeps its exact move for the swap
+     * (World_PlayerPark) and does not run it meanwhile. */
+    if( info->placement->parked ||
+        !World_UpdateExactMove(world, exact, info->draw_position, info->orientation, info->animation, size) )
     {
         int seqId = World_UpdateMoverMovementAndAnimation(info);
         World_ApplySecondaryAnim(world, info->animation, seqId);

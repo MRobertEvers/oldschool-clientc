@@ -221,6 +221,9 @@ World_DrawPositionSet(
  * painter at (x >> 7, z >> 7); the descent transform carries it back into root
  * space at emit time.
  */
+/* World_PlayerParkWalking's tile offset (WorldEntityFacet_ViewPlacement). */
+#define WORLD_PARK_WALK_PAD 64
+
 struct WorldEntityFacet_ViewPlacement
 {
     int view_id;
@@ -260,8 +263,33 @@ struct WorldEntityFacet_ViewPlacement
      * scene that is drawn (game/rs_scene_frame.h, `translate`): the route
      * head is 255, nothing is drawn, and abs_x/abs_z (kept, has_abs) are
      * where it is. The swap places it from them (App_WorldRebuildShift).
+     * Its seq and spot anims run on; an exact move it has is kept with its
+     * tiles absolute (`exact_abs_*`, `has_exact_abs`), not run while parked,
+     * and given back to it in the new scene's tiles at the swap.
      */
     int parked;
+    /* Parked by a step that walked it off the drawn scene, not by a
+     * placement (rs_entity_apply.c player_step): for the local player the
+     * window ends there (App_WorldJobPoll). */
+    int parked_by_step;
+    /* Parked WALKING (World_PlayerParkWalking): its route queue and draw
+     * position as they were, in tiles WORLD_PARK_WALK_PAD past the drawn
+     * scene's south-west corner (so a uint8 tile holds -PAD..255-PAD), and
+     * the steps it took since -- the swap puts it back mid-walk instead of
+     * down on its tile. */
+    int has_park_walk;
+    struct WorldEntityFacet_Pathing park_walk_pathing;
+    int park_walk_base_x;
+    int park_walk_base_z;
+    int park_walk_draw_x;
+    int park_walk_draw_z;
+    int park_walk_grid_x;
+    int park_walk_grid_z;
+    int has_exact_abs;
+    int exact_abs_start_x;
+    int exact_abs_start_z;
+    int exact_abs_end_x;
+    int exact_abs_end_z;
 };
 
 struct WorldEntityFacet_OrientationPYR

@@ -65,10 +65,10 @@ mode_env()
 
 COMMON="TORIRS_REBUILD_RIG_DIGEST=1 TORIRS_REBUILD_RIG_TRACE=1 TORIRS_REBUILD_TIMING=1"
 
-# name | frames | fixture | sim clicks | sim commands
+# name | frames | fixture | sim clicks | sim commands | [window frames, default RIG_WINDOW]
 embed_scenario()
 {
-    name="$1"; frames="$2"; fixture="$3"; clicks="$4"; cmds="$5"
+    name="$1"; frames="$2"; fixture="$3"; clicks="$4"; cmds="$5"; win="${6:-$WINDOW}"
     for mode in $MODES; do
         d="$OUT/$name/$mode"
         rm -rf "$d"; mkdir -p "$d/saves"
@@ -85,7 +85,7 @@ embed_scenario()
             TORIRSSERVER_SCRIPTS="$PACKS/scripts" TORIRSSERVER_PACK_DIR="$PACKS/servpack" \
             TORIRS_EXIT_BMP="$d/exit.bmp" TORIRS_DUMP_TREE_EXIT=1 \
             TORIRS_SIM_CLICK_AT="$clicks" TORIRS_SIM_CMD="$cmds" TORIRS_REBUILD_RIG_DUMP="$d/dump" \
-            $COMMON $(mode_env "$mode" "$WINDOW") \
+            $COMMON $(mode_env "$mode" "$win") \
             "$BIN" --manifest "$EMBED_MANIFEST" --user rigacct --pass test \
             --soft3d --window 765x503 --unlocked) > "$d/log.txt" 2>&1 || echo "exit=$?" >> "$d/log.txt"
         e=$(date +%s)
@@ -154,6 +154,13 @@ want embed_walk && embed_scenario embed_walk 4500 "$FIX" \
 # absolute tile the blocking run sends (rig_compare checks the rig_out lines).
 want embed_walk_click && embed_scenario embed_walk_click 4500 "$FIX" \
     "$PLAY;1700,575,186;1800,680,40;1890,680,40;1980,680,40;2070,680,40;2160,680,40;2250,680,40;2340,680,40;2430,680,40;2520,680,40;2610,680,40;2700,680,40;2790,680,40;2880,680,40;2970,680,40;3060,680,40;3150,680,40;3240,680,40;3330,680,40;3420,680,40;3510,680,40;3600,680,40" ""
+# A walk on past the old scene's edge inside a 900-frame window: minimap
+# clicks north every 90 frames, eleven of them inside the window and some
+# past the old scene's northern edge -- a tile on the new scene, sent as the
+# blocking run sends it; the npcs walking off the old scene meanwhile are
+# parked with their seqs (judged).
+want embed_walk_long && embed_scenario embed_walk_long 6000 "$FIX" \
+    "$PLAY;1700,575,186;1800,680,40;1890,680,40;1980,680,40;2070,680,40;2160,680,40;2250,680,40;2340,680,40;2430,680,40;2520,680,40;2610,680,40;2700,680,40;2790,680,40;2880,680,40;2970,680,40;3060,680,40;3150,680,40;3240,680,40;3330,680,40;3420,680,40;3510,680,40;3600,680,40;3690,680,40;3780,680,40;3870,680,40;3960,680,40;4050,680,40;4140,680,40;4230,680,40;4320,680,40;4410,680,40" "" 900
 # A short teleport across the scene's inner edge: the player stays inside the
 # old scene while the server rebuilds around it (D = 40 tiles east).
 want embed_step && embed_scenario embed_step 3000 "$FIX" "$PLAY" \

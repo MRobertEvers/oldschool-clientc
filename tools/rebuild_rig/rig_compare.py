@@ -13,8 +13,10 @@ What is judged, and where:
     appearance), ptable, npcs (ids and route heads, absolute), routes (the
     players' route heads, absolute), scene (base, centre, instance grid),
     flag (minimap flag, absolute), varpsx (varps less the wall-clock ones),
-    invs, stats, mapfuncs (the minimap's function icons, absolute). Each is
-    set by packets alone (or by the scene a REBUILD names).
+    invs, stats, mapfuncs (the minimap's function icons, absolute), seqs
+    (every player's and npc's primary seq: a mover the window parked keeps
+    its own, and one the frame clock ends ends on the same cycle in both
+    runs). Each is set by packets alone (or by the scene a REBUILD names).
   triggers (every client trigger fired so far, with the coord its subject
     was given: what plugin overlays and trigger scripts were told) and
   zones (loc changes and ground items, absolute), at SETTLED points only: the
@@ -23,10 +25,9 @@ What is judged, and where:
     change can still be loading its models (a pending Task_LocChange is not
     in the list yet), and when it lands follows the frame clock.
   Reported, not judged (they follow the frame clock, which a window shifts
-    by design): ui and cs2 (clientclock-stamped varcs, transitions), seqs
-    (a seq ends after its frames), fx (live effect counts; the effects
-    themselves are judged below), camera (smoothing), varps (holds the
-    embedded server's wall-clock varps).
+    by design): ui and cs2 (clientclock-stamped varcs, transitions), fx
+    (live effect counts; the effects themselves are judged below), camera
+    (smoothing), varps (holds the embedded server's wall-clock varps).
   Every projectile and map graphic (rig_fx lines: kind, id, absolute tiles,
     the world cycle it lands or starts on) must be the blocking run's set:
     shown live in the window, or started at the swap aged by its wait.
@@ -46,7 +47,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKTNAMES = os.path.join(HERE, "..", "..", "src", "net", "rev", "pktnames.h")
-SYNC = {"players", "ptable", "npcs", "routes", "scene", "flag", "varpsx", "invs", "stats", "mapfuncs"}
+SYNC = {"players", "ptable", "npcs", "routes", "scene", "flag", "varpsx", "invs", "stats", "mapfuncs", "seqs"}
 SETTLED = {"zones", "triggers", "loctriggers"}
 CLOCK_REPLAY = {"ui", "cs2"}
 
