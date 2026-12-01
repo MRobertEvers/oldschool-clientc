@@ -1077,6 +1077,8 @@ long
 app_rebuild_rig_window_frames(void);
 int
 app_rebuild_rig_no_hold(void);
+int
+app_rebuild_rig_translate(void);
 uint64_t
 app_rebuild_rig_window_start(void);
 void

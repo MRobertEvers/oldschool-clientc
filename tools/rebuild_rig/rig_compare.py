@@ -3,7 +3,7 @@
 
     rig_compare.py <rig output dir> [scenario ...]
 
-For every scenario, each background mode (bg_default, bg_hold, bg_nohold) against the
+For every scenario, each background mode (bg_default, bg_hold, bg_nohold, bg_translate) against the
 blocking run of the same scenario. rig_digest lines are matched by server
 tick (the fence serial). A tick at which the background run had a job
 pending is IN a window; every other tick both runs reached is AFTER the swap.
@@ -23,6 +23,8 @@ What is judged, and where:
     by design): ui and cs2 (clientclock-stamped varcs, transitions), seqs
     (a seq ends after its frames), fx (effect lifetimes), camera (smoothing),
     varps (holds the embedded server's wall-clock varps).
+  The client's outgoing walk clicks (rig_out lines: the absolute tiles a
+    MOVE_* packet carries) must be the blocking run's, in order.
   Also: the replay digests' other domains (ui and cs2 excepted), crashes,
   assertions, "exit=" lines, and whether a window opened at all.
 
@@ -76,6 +78,7 @@ ENDED = re.compile(r"^rig_window: window (\d+) (committed|cancelled) after (\d+)
 OPENS = re.compile(r"^rig_window: window (\d+) opens: zone (-?\d+),(-?\d+) server_tick=(\d+)")
 SUPERSEDED = re.compile(r"^rig_window: window (\d+) .*superseded")
 NESTED = re.compile(r"^rig_window: window (\d+): a REBUILD .*popped while its job is pending")
+BLOCKING_OVER = re.compile(r"^rebuild_frames: mode=blocking")
 BLOCK = re.compile(r"^rig_window: (first|fence|last) window=(\d+) frame=\+(\d+) server_tick=(\d+) "
                    r"drawn_base=(-?\d+),(-?\d+) logical_base=(-?\d+),(-?\d+)")
 MOVER = re.compile(r"^rig_window:   (player|npc) .*route=(\d+),(\d+)")
@@ -84,7 +87,7 @@ PLAYER_ABS = re.compile(r"^rig_window:   player .*route=(\d+),(\d+) .* abs=(-?\d
 
 def parse(path):
     out = {"ticks": {}, "replay": {}, "windows": [], "opens": {}, "superseded": 0, "trouble": [],
-           "blocks": [], "modes": [], "nested": []}
+           "blocks": [], "modes": [], "nested": [], "moves": []}
     if not os.path.exists(path):
         out["trouble"].append("no log")
         return out
@@ -104,6 +107,9 @@ def parse(path):
         m = OPENS.match(line)
         if m:
             out["opens"][int(m.group(1))] = (int(m.group(2)), int(m.group(3)), int(m.group(4)))
+            continue
+        if line.startswith("rig_out: move "):
+            out["moves"].append(line[len("rig_out: move "):])
             continue
         m = NESTED.match(line)
         if m:
@@ -207,7 +213,7 @@ def judge(scen_dir, name):
     if base["trouble"]:
         lines.append(f"  blocking: TROUBLE {base['trouble'][:3]}")
     lines.append(f"  blocking: {len(base['ticks'])} ticks digested, rebuild modes {sorted(set(base['modes']))}")
-    for mode in ("bg_default", "bg_hold", "bg_nohold"):
+    for mode in ("bg_default", "bg_hold", "bg_nohold", "bg_translate"):
         path = os.path.join(scen_dir, mode, "log.txt")
         if not os.path.exists(path):
             continue
@@ -227,10 +233,18 @@ def judge(scen_dir, name):
             bad = [k for k in bd if k not in CLOCK_REPLAY and od.get(k) != bd[k]]
             if bad:
                 failures.append(f"replay digest {t}: {bad}")
+        if o["moves"] != base["moves"]:
+            first = next((i for i, (a, b) in enumerate(zip(base["moves"], o["moves"])) if a != b),
+                         min(len(base["moves"]), len(o["moves"])))
+            failures.append(f"outgoing moves differ ({len(base['moves'])} vs {len(o['moves'])}, first at #{first})")
         if o["trouble"]:
             failures.append("trouble")
-        if o["nested"]:
-            failures.append(f"{len(o['nested'])} REBUILD(s) inside a window")
+        # A REBUILD inside a window must cancel the pending job and start
+        # again (the window ends "cancelled"); one that committed anyway had
+        # a blocking build run over it.
+        over = [w for w in o["windows"] if w["serial"] in o["nested"] and w["how"] == "committed"]
+        if over:
+            failures.append(f"{len(over)} REBUILD(s) built over a pending job")
         if not o["windows"]:
             failures.append("no window opened")
         ok = not failures and bool(common)
@@ -265,7 +279,8 @@ def judge(scen_dir, name):
                          f"closed at tick {w['tick']}: {w['packets']} packets / {w['fences']} ticks in it"
                          + (f": {kinds}" if kinds else ""))
             if w["serial"] in o["nested"]:
-                lines.append(f"      a REBUILD popped inside it and ran BLOCKING over the pending job")
+                lines.append("      a REBUILD popped inside it: " + ("cancelled, started again" if w["how"] == "cancelled"
+                                                                     else "it was built BLOCKING over the pending job"))
             blocks = [b for b in o["blocks"] if b["window"] == w["serial"]]
             if blocks:
                 d = blocks[0]

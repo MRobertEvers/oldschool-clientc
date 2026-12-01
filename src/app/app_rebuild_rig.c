@@ -31,6 +31,13 @@
  *       commit (app_net.c). This is the "nothing is held" model with no
  *       translation: what it gets wrong is the specification of the layer.
  *
+ *   TORIRS_WORLD_JOB_TRANSLATE=1
+ *       While a job is pending, the root's scene frame places with
+ *       `translate` on (game/rs_scene_frame.h, App_SceneFrame): a packet's
+ *       coordinate lands on the tile of the OLD scene that is drawn, and a
+ *       target outside it waits for the swap. With NO_HOLD, the rig's
+ *       bg_translate mode: "nothing held", translated.
+ *
  *   TORIRS_REBUILD_RIG_DIGEST=1
  *       At every server tick's fence (the point TORIRS_WORLD_DIGEST_EVERY
  *       digests), one `rig_digest:` line: the replay digest's ten domains
@@ -75,6 +82,7 @@ struct AppRebuildRig
     int force;
     long window_frames;
     int no_hold;
+    int translate;
     int digest;
     int trace;
     char const* dump;
@@ -115,6 +123,7 @@ app_rebuild_rig(void)
         g_rig.force = app_rebuild_rig_env_long("TORIRS_WORLD_JOB_FORCE") > 0;
         g_rig.window_frames = app_rebuild_rig_env_long("TORIRS_WORLD_JOB_WINDOW_FRAMES");
         g_rig.no_hold = app_rebuild_rig_env_long("TORIRS_WORLD_JOB_NO_HOLD") > 0;
+        g_rig.translate = app_rebuild_rig_env_long("TORIRS_WORLD_JOB_TRANSLATE") > 0;
         g_rig.digest = app_rebuild_rig_env_long("TORIRS_REBUILD_RIG_DIGEST") > 0;
         g_rig.trace = app_rebuild_rig_env_long("TORIRS_REBUILD_RIG_TRACE") > 0;
         if( g_rig.window_frames < 0 )
@@ -160,6 +169,12 @@ int
 app_rebuild_rig_no_hold(void)
 {
     return app_rebuild_rig()->no_hold;
+}
+
+int
+app_rebuild_rig_translate(void)
+{
+    return app_rebuild_rig()->translate;
 }
 
 uint64_t
@@ -340,8 +355,7 @@ app_rebuild_rig_packet(
     if( (packet_type == PKT_NAME_REBUILD_NORMAL || packet_type == PKT_NAME_REBUILD_REGION) &&
         app_rebuild_rig()->trace )
         TORIRS_REPORT(
-            "rig_window: window %d: a REBUILD (packet %d) popped while its job is pending: "
-            "App_WorldJobWanted refuses a second job, so it runs BLOCKING over the pending one\n",
+            "rig_window: window %d: a REBUILD (packet %d) popped while its job is pending\n",
             g_window.serial,
             packet_type);
     g_window.packets++;

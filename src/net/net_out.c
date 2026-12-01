@@ -5,6 +5,8 @@
 #include "net/proto/proto_out.h"
 
 #include <rsbuffer.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 int
@@ -574,6 +576,20 @@ out_move_args(
         idx--;
         a->route_dx[i] = route_x[idx] - route_x[route_len - 1];
         a->route_dz[i] = route_z[idx] - route_z[route_len - 1];
+    }
+    /* TORIRS_REBUILD_RIG_TRACE (app/app_rebuild_rig.c): what a walk click
+     * puts on the wire, absolute, so a background run's clicks can be
+     * checked against the blocking run's. */
+    {
+        static int trace = -1;
+
+        if( trace < 0 )
+        {
+            char const* value = getenv("TORIRS_REBUILD_RIG_TRACE");
+            trace = value && value[0] && value[0] != '0';
+        }
+        if( trace )
+            fprintf(stderr, "rig_out: move from=%d,%d to=%d,%d steps=%d\n", a->x, a->z, a->route_x, a->route_z, steps);
     }
     return 0;
 }
