@@ -2091,6 +2091,16 @@ es2_world_swap(
     renderer->batch_poses = renderer->stage_batch_poses;
     renderer->stage_batch_poses = poses;
     es2_world_sides_sync(renderer);
+    /* The build's whole size is known here, as it is at END (es2_batch_end):
+     * its side's pages are claimed once for it, as WebGL1 does. A stage
+     * swapped in before it was prebaked had claimed none, and its page buffer
+     * then grew a doubling at a time under the bake. */
+    es2_world_side_claim_pages(
+        renderer,
+        renderer->world_side,
+        renderer->build.world.record_vertices + renderer->build.world.record_vertices / 8u);
+    if( renderer->low_memory )
+        es2_world_side_gpu_release(renderer, 1u - renderer->world_side);
     renderer->static_batch_upload_pending = true;
     es2_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;

@@ -1822,6 +1822,16 @@ es3_world_swap(
     renderer->world_gpu = renderer->stage_gpu;
     renderer->stage_gpu = gpu;
     renderer->stage_gpu.upload_pending = false;
+    /* The build's whole size is known here, as it is at END: both of its
+     * buffers are sized once for it, as WebGL2 does. A stage swapped in
+     * before it was prebaked had reserved nothing, and with the retired
+     * buffer freed at every swap its CPU copy and GPU buffer would grow a
+     * doubling at a time under the bake, each growth a whole re-upload. */
+    es3_world_reserve(
+        renderer,
+        &renderer->build.world,
+        &renderer->world_gpu,
+        renderer->build.world.record_vertices + renderer->build.world.record_vertices / 8u);
     es3_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);

@@ -6837,6 +6837,14 @@ d3d9_world_swap(
     renderer->stage_batch_poses = poses;
     d3d9_world_sides_sync(renderer);
     d3d9_zbuffer_batch_swapped(renderer);
+    /* The build's whole size is known here, as it is at END: its side's
+     * pages are claimed once for it, as WebGL1/GLES2 do. A stage swapped in
+     * before it was prebaked had claimed none, and its vertex buffer then
+     * grew a doubling at a time under the bake. */
+    d3d9_world_side_claim_pages(
+        renderer,
+        renderer->world_side,
+        renderer->build.world.record_vertices + renderer->build.world.record_vertices / 8u);
     renderer->static_batch_upload_pending = true;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->rebuild_log )
