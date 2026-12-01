@@ -454,6 +454,9 @@ struct ToriRS_Task
      * (TaskRunner_Step: a task that stops OF ITS OWN ACCORD -- the world
      * stage's "wait a frame" -- does not end the round for the rest). */
     uint32_t spent_pump;
+    /* A detached SAVE (App_TaskDetachSave): its owner finishes it at exit
+     * (App_TaskDetachedFinish) rather than dropping it with the queue. */
+    uint8_t finish_at_exit;
 
     struct ToriRS_Task* next;
     struct ToriRS_Task* prev;

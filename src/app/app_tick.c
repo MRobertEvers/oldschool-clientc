@@ -939,7 +939,7 @@ app_logic_tick(struct App* app)
         {
             /* Queued, not written here: the write is the platform's, and this
              * is the middle of a frame. */
-            App_TaskDetach(
+            App_TaskDetachSave(
                 app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
             RS_SaveDebounce_Clear(&app->prefs_save);
         }
@@ -961,7 +961,7 @@ app_logic_tick(struct App* app)
                      FrameClockSerial_LogicCycle(&app->frame_clock.serial),
                      APP_PREFS_SAVE_SETTLE_TICKS) )
         {
-            App_TaskDetach(
+            App_TaskDetachSave(
                 app, CreateTask_PluginSave(app->plugins, PluginBootConfig_PrefsPath(&app->plugin_boot)));
             RS_SaveDebounce_Clear(&app->plugin_prefs_save);
         }

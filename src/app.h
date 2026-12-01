@@ -3771,6 +3771,14 @@ App_TaskDetach(
     struct App* app,
     struct ToriRS_Task* task);
 
+/** App_TaskDetach for a SAVE (a file write the player's state depends on):
+ *  the same, and App_Shutdown finishes it before the queues go
+ *  (ToriRS_Task::finish_at_exit). */
+void
+App_TaskDetachSave(
+    struct App* app,
+    struct ToriRS_Task* task);
+
 /** WHAT IS PARKED ON WHAT: one stderr line per task on any of the three
  *  queues that waits -- on its read, a trigger, a count or a cycle -- with
  *  its chain down to what it bottoms out in (ToriRS_TaskChainFormat).

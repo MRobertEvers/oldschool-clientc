@@ -416,7 +416,7 @@ app_accounts_save(struct App* app)
 {
     assert(app);
     if( RS_TitleAccounts_Path(&app->accounts) )
-        App_TaskDetach(app, CreateTask_AccountsSave(&app->accounts.device,
+        App_TaskDetachSave(app, CreateTask_AccountsSave(&app->accounts.device,
                                                      RS_TitleAccounts_Path(&app->accounts)));
 }
 

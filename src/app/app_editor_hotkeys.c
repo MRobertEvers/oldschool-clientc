@@ -632,7 +632,7 @@ app_hk_io_tick(
     }
     if( ui->hotkeys.serial != app_mapeditor_state(app)->hotkeys.saved_serial )
     {
-        App_TaskDetach(app, CreateTask_EditorHotkeysSave(&ui->hotkeys, app_mapeditor_state(app)->hotkeys.path));
+        App_TaskDetachSave(app, CreateTask_EditorHotkeysSave(&ui->hotkeys, app_mapeditor_state(app)->hotkeys.path));
         app_mapeditor_state(app)->hotkeys.saved_serial = ui->hotkeys.serial;
     }
 }
@@ -686,7 +686,7 @@ app_hk_recent_tick(
     }
     if( ui->recent.serial != app_mapeditor_state(app)->hotkeys.recent_saved_serial )
     {
-        App_TaskDetach(app, CreateTask_EditorRecentSave(&ui->recent, app_mapeditor_state(app)->hotkeys.recent_path));
+        App_TaskDetachSave(app, CreateTask_EditorRecentSave(&ui->recent, app_mapeditor_state(app)->hotkeys.recent_path));
         app_mapeditor_state(app)->hotkeys.recent_saved_serial = ui->recent.serial;
     }
 }

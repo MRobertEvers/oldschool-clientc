@@ -2565,7 +2565,7 @@ app_map_editor_layout_tick(struct App* app)
         {
             struct EditorLayoutFile file;
             Editor_UiLayoutCapture(ui, &file);
-            App_TaskDetach(app, CreateTask_EditorLayoutSave(&file, app_mapeditor_state(app)->files.layout.path));
+            App_TaskDetachSave(app, CreateTask_EditorLayoutSave(&file, app_mapeditor_state(app)->files.layout.path));
         }
         app_mapeditor_state(app)->files.layout.saved = now;
         app_mapeditor_state(app)->files.layout.saved_valid = 1;
@@ -2664,7 +2664,7 @@ app_map_editor_prefs_tick(struct App* app)
     }
     if( ui->prefs_serial == app_mapeditor_state(app)->files.prefs.saved_serial )
         return;
-    App_TaskDetach(app, CreateTask_EditorPrefsSave(&ui->prefs, app_mapeditor_state(app)->files.prefs.path));
+    App_TaskDetachSave(app, CreateTask_EditorPrefsSave(&ui->prefs, app_mapeditor_state(app)->files.prefs.path));
     app_mapeditor_state(app)->files.prefs.saved_serial = ui->prefs_serial;
 }
 

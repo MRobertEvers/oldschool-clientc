@@ -169,7 +169,7 @@ app_plugin_asset_write(
             name);
         return 0;
     }
-    App_TaskDetach(app, CreateTask_PluginAssetWrite(saved, data, size));
+    App_TaskDetachSave(app, CreateTask_PluginAssetWrite(saved, data, size));
     return 1;
 }
 
@@ -612,7 +612,7 @@ app_plugin_screenshots_write(
      * resolved when it was asked for. */
     for( char const* path = PluginScreenshots_Take(&app->plugin_screenshots); path;
          path = PluginScreenshots_Take(&app->plugin_screenshots) )
-        App_TaskDetach(
+        App_TaskDetachSave(
             app, CreateTask_PluginAssetWrite(path, png, (int)png_size));
 
     mz_free(png);

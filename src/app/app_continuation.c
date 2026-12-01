@@ -225,6 +225,17 @@ App_ContinuationDetach(
 }
 
 void
+App_TaskDetachSave(
+    struct App* app,
+    struct ToriRS_Task* task)
+{
+    assert(app);
+    assert(task);
+    task->finish_at_exit = 1;
+    App_TaskDetach(app, task);
+}
+
+void
 App_TaskDetach(
     struct App* app,
     struct ToriRS_Task* task)
@@ -275,20 +286,15 @@ app_job_tree_has(
     return app_tree_root(task)->join == &job->join;
 }
 
-/* Is `task` in the tree of a DETACHED task that is not a continuation -- a
- * save, a write, a read whose answer is delivered: its root is on the
- * deferred queue (not a table load's decode half, whose root is the loader
- * on the parallel queue), counted on nothing (no job) and its name does not
- * say Continuation? */
+/* Is `task` in the tree of a detached SAVE (App_TaskDetachSave marked its
+ * root: ToriRS_Task::finish_at_exit)? */
 static int
 app_detached_work_has(
     void* ud,
     struct ToriRS_Task const* task)
 {
-    struct ToriRS_Task const* root = app_tree_root(task);
-
     (void)ud;
-    return Task_Detached(root) && !root->join && !strstr(root->name, "Continuation");
+    return app_tree_root(task)->finish_at_exit;
 }
 
 static int
@@ -438,17 +444,17 @@ App_TaskDetachedFinish(struct App* app)
     int left = 0;
 
     assert(app);
-    if( !app->background_runner.queue )
-        return;
-    /* At exit: the detached work a frame would have finished -- a save, a
-     * write, a read whose answer is delivered -- is run to its end here, with
-     * no limit; the continuations (whose screen is going away) and the world
-     * job are left to the teardown. Before the deferred queue every detached
-     * task ran to a standstill in the frame that queued it; a save queued in
-     * the last frame must still reach the disk. */
+    assert(app->background_runner.queue);
+    /* At exit: the detached SAVES (App_TaskDetachSave) are run to their end
+     * here, with no limit -- before the deferred queue every detached task
+     * ran to a standstill in the frame that queued it, and a save queued in
+     * the last frame must still reach the disk. Nothing else: reads,
+     * continuations, launches and the world job are left to the teardown,
+     * and the parallel queue is not pumped (a save waits on its own write,
+     * not on a table load). */
     left = app_detached_work_count(app);
     if( left > 0 )
-        app_deferred_finish(app, app_detached_work_has, NULL, &left);
+        (void)TaskRunner_RunTree(&app->background_runner, app_detached_work_has, NULL, &left);
     /* It stopped with both queues still: whatever is left waits on what
      * nothing here can answer. */
     left = app_detached_work_count(app);
