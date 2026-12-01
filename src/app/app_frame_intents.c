@@ -35,6 +35,8 @@ app_drag_queue_open(
     if( dq->queue )
         return;
     dq->queue = ToriRS_TaskQueue_New();
+    /* A drag hook's awaited work runs where a main-queue script's does. */
+    ToriRS_TaskQueue_SetChildren(dq->queue, app->frame_runner.queue);
     /* Every other field zero, as the designated initializer makes them: left
      * as the stack had it, the telemetry's row count walked the row table off
      * the top of the main thread's stack in the first drain (SIGBUS in

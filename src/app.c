@@ -458,6 +458,10 @@ App_Init(
     app->packet_runner.io = ToriRS_IOBatch_New();
     app->packet_runner.queue = ToriRS_TaskQueue_New();
     app->packet_runner.px = app->frame_runner.px;
+    /* Only the main queue's head runs, so what a task on it awaits runs
+     * beside it on the parallel queue (Task_Spawn). The parallel and the
+     * background queue keep their children. */
+    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
 
     /* The background queue (app_world_job.c): given time, never drained. */
     app_background_runner_init(app);

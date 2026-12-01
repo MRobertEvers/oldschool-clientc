@@ -409,7 +409,7 @@ struct ToriRS_Task
     /*
      * The fan-out this task belongs to, or NULL.
      *
-     * A task queued as a SIBLING on another task's behalf (ToriRS_TaskQueue_AddParallelPoolSubTask)
+     * A task queued as a SIBLING on another task's behalf (Task_Spawn)
      * carries a pointer to that task's outstanding count, and the queue
      * decrements it when this task ends -- however it ends. That is what lets
      * the parent wait for "every load I queued has finished" (PT_TASK_JOIN)
@@ -419,9 +419,25 @@ struct ToriRS_Task
      * The count lives in the parent, and the parent must outlive its siblings.
      * It does by construction: it is parked on the count reaching zero, and a
      * queue freed whole (ToriRS_TaskQueue_Free) frees without decrementing. A
-     * parent cancelled early detaches them first (ToriRS_TaskQueue_DetachJoin).
+     * parent cancelled early detaches them first (Task_DropSpawned).
      */
     int* join;
+    /*
+     * The task that awaits this one through `join` (Task_Spawn, Task_SpawnOn),
+     * or NULL: a sibling counted on no task (a job's root,
+     * ToriRS_TaskJob_Start), or one whose parent let it go
+     * (ToriRS_TaskQueue_DetachJoin clears both). With `inline_parent` it is
+     * the whole of "who awaits whom": TaskRunner_PrintTree walks the two.
+     */
+    struct ToriRS_Task* join_parent;
+
+    /*
+     * The queue this task was added to (ToriRS_TaskQueue_Add), for as long as
+     * it lives: unlinking it frees it, so the pointer is never stale while
+     * the task can be read. NULL for a child run inline (TASK_AWAITEX), which
+     * is on no queue: its queue is its inline parent's (Task_QueueOf).
+     */
+    struct ToriRS_TaskQueue* queue;
 
     /* Telemetry only (task_runner_telemetry.h): reads issued back to back by
      * this task, each resumed on the previous one landing. */
@@ -562,6 +578,14 @@ struct ToriRS_TaskQueue
 {
     struct ToriRS_Task* head;
     struct ToriRS_Task* tail;
+    /*
+     * Where the children a task on this queue AWAITS go (Task_Spawn): set
+     * once by the queue's owner (ToriRS_TaskQueue_SetChildren), NULL for "on
+     * this queue itself". The client's main queue names the parallel queue,
+     * because its head runs alone and its children must run beside it; the
+     * parallel and background queues keep theirs (app.c, App_Init).
+     */
+    struct ToriRS_TaskQueue* children;
 };
 
 /**
@@ -1165,6 +1189,7 @@ ToriRS_TaskQueue_Add(
     if( !task->ended.name )
         ToriRS_Trigger_Init(&task->ended, "ended");
     ToriRS_Trigger_Prime(&task->ended, ToriRS_TaskOwner(task));
+    task->queue = queue;
     if( queue->head == NULL )
     {
         queue->head = task;
@@ -1180,20 +1205,57 @@ ToriRS_TaskQueue_Add(
     return 0;
 }
 
-/**
- * Queue `task` as one of a fan-out that `join` counts.
- *
- * `task` may be NULL -- every CreateTask_*Load returns NULL for a record that
- * is already resident, and a fan-out over a list of ids has no reason to test
- * each one before calling this. A NULL is simply not counted.
- *
- * `*join` is the number of siblings still running; the queue decrements it as
- * each one ends. The parent waits on it with PT_TASK_JOIN. Returns how many
- * tasks were actually queued (0 or 1), so a caller can tally a fan-out.
- */
-static inline int
-ToriRS_TaskQueue_AddParallelPoolSubTask(
+/** Name the queue the children a task on `queue` awaits go to (see
+ *  ToriRS_TaskQueue::children). Set once, by the queue's owner. */
+static inline void
+ToriRS_TaskQueue_SetChildren(
     struct ToriRS_TaskQueue* queue,
+    struct ToriRS_TaskQueue* children)
+{
+    assert(queue != NULL);
+    assert(children != NULL);
+    queue->children = children;
+}
+
+/** The queue the children a task on `queue` awaits go to. */
+static inline struct ToriRS_TaskQueue*
+ToriRS_TaskQueue_Children(struct ToriRS_TaskQueue* queue)
+{
+    assert(queue != NULL);
+    return queue->children ? queue->children : queue;
+}
+
+/**
+ * The queue `task` runs on: its own (ToriRS_Task::queue), or for a child run
+ * inline (TASK_AWAITEX) the queue of the queued task at the top of its
+ * inline chain. NULL for a task that is on no queue and run inline by none
+ * (one a caller runs by hand).
+ */
+static inline struct ToriRS_TaskQueue*
+Task_QueueOf(struct ToriRS_Task const* task)
+{
+    assert(task != NULL);
+    while( !task->queue && task->inline_parent )
+        task = task->inline_parent;
+    return task->queue;
+}
+
+/** Where a child `parent` awaits goes: the children queue of the queue
+ *  `parent` runs on (Task_QueueOf, ToriRS_TaskQueue_Children). */
+static inline struct ToriRS_TaskQueue*
+Task_ChildQueue(struct ToriRS_Task const* parent)
+{
+    struct ToriRS_TaskQueue* queue = Task_QueueOf(parent);
+
+    assert(queue && "a task that spawns is on a queue, or run inline by one that is");
+    return ToriRS_TaskQueue_Children(queue);
+}
+
+/* The one body of the counted adds below. */
+static inline int
+task_queue_add_counted(
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_Task* parent,
     struct ToriRS_Task* task,
     int* join)
 {
@@ -1202,9 +1264,73 @@ ToriRS_TaskQueue_AddParallelPoolSubTask(
     if( !task )
         return 0;
     task->join = join;
+    task->join_parent = parent;
     (*join)++;
     ToriRS_TaskQueue_Add(queue, task);
     return 1;
+}
+
+/**
+ * AWAIT SEVERAL: start `child` beside `parent`, counted on `join` (an int in
+ * `parent`), for a PT_TASK_JOIN on it. The child goes where the children of
+ * the parent's queue go (Task_ChildQueue): a task on the main queue puts it
+ * on the parallel queue, one on the parallel queue on the parallel queue, one
+ * on the background queue on the background queue. No call site names a
+ * queue. `child` records `parent` (ToriRS_Task::join_parent).
+ *
+ * `child` may be NULL: every CreateTask_*Load returns NULL for a record that
+ * is already resident (a sentinel, not a fault), and a fan-out over a list
+ * of ids has no reason to test each one first. A NULL is not counted.
+ *
+ * The queue decrements `*join` as each child ends, however it ends. Returns
+ * how many tasks were queued (0 or 1), so a caller can tally a fan-out.
+ */
+static inline int
+Task_Spawn(
+    struct ToriRS_Task* parent,
+    struct ToriRS_Task* child,
+    int* join)
+{
+    assert(parent != NULL);
+    assert(join != NULL);
+    if( !child )
+        return 0;
+    return task_queue_add_counted(Task_ChildQueue(parent), parent, child, join);
+}
+
+/**
+ * Task_Spawn onto a queue the CALLER names. Only for the children that do not
+ * yet go where Task_Spawn would put them: the decode and render work loaders
+ * hand to the background queue (CacheProvider::compute_queue). The next phase
+ * changes each such site to Task_Spawn; nothing new should call this.
+ */
+static inline int
+Task_SpawnOn(
+    struct ToriRS_Task* parent,
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_Task* child,
+    int* join)
+{
+    assert(parent != NULL);
+    assert(queue != NULL);
+    assert(join != NULL);
+    return task_queue_add_counted(queue, parent, child, join);
+}
+
+/**
+ * Queue `task` as one of a fan-out that `join` counts, on `queue`, with no
+ * parent task: what a non-task owner of a count uses (a job's root,
+ * ToriRS_TaskJob_Start), and the tests of the queue itself. A task awaiting
+ * its own children uses Task_Spawn. `task` may be NULL (not counted), as
+ * there. Returns how many tasks were queued (0 or 1).
+ */
+static inline int
+ToriRS_TaskQueue_AddParallelPoolSubTask(
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_Task* task,
+    int* join)
+{
+    return task_queue_add_counted(queue, NULL, task, join);
 }
 
 /**
@@ -1224,9 +1350,28 @@ ToriRS_TaskQueue_DetachJoin(
     assert(join != NULL);
     for( struct ToriRS_Task* task = queue->head; task; task = task->next )
         if( task->join == join )
+        {
             task->join = NULL;
+            task->join_parent = NULL;
+        }
     *join = 0;
     ToriRS_CountDropped(join);
+}
+
+/**
+ * ToriRS_TaskQueue_DetachJoin for the children `parent` started with
+ * Task_Spawn on `join`: they run on to their own end, counted by nothing and
+ * awaited by no one. For a parent freed or cancelled before its children
+ * ended. The queue searched is the one Task_Spawn put them on.
+ */
+static inline void
+Task_DropSpawned(
+    struct ToriRS_Task* parent,
+    int* join)
+{
+    assert(parent != NULL);
+    assert(join != NULL);
+    ToriRS_TaskQueue_DetachJoin(Task_ChildQueue(parent), join);
 }
 
 static inline void
@@ -1531,10 +1676,11 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
 
 /**
  * Wait until every sibling counted by `join_field` (an int on `self`, filled
- * by ToriRS_TaskQueue_AddParallelPoolSubTask) has ended.
+ * by Task_Spawn) has ended.
  *
- * The siblings run on their own queue -- the parallel frame queue, where the
- * runner puts all their reads on the wire together -- and the parent PARKS on
+ * The siblings run on the queue Task_Spawn chose -- for a task on the main or
+ * the parallel queue, the parallel queue, where the runner puts all their
+ * reads on the wire together -- and the parent PARKS on
  * the count (TASK_AWAIT_COUNT): it is not stepped until the last sibling's
  * end takes the count to zero. Unlike a residency wait it needs no budget: a
  * task always ends, so the count always reaches zero.

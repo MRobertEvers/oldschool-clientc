@@ -631,7 +631,7 @@ TaskRunner_PumpBegin(struct TaskRunner* runner)
  * deadline, once it has had its turn this pump and the slice is up. A task
  * that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its own
  * item, so a chain stays a chain. A task that fans loads out appends them
- * behind itself (ToriRS_TaskQueue_AddParallelPoolSubTask), and they belong
+ * behind itself (Task_Spawn, from a task on this queue), and they belong
  * to THIS pass: their reads are the ones meant to go out together, so the
  * successor is re-read after the run.
  *
@@ -883,6 +883,98 @@ TaskRunner_PrintParked(
 }
 
 /*
+/* The runner of `runners` whose queue holds `task`, or NULL (run inline). */
+static inline struct TaskRunner const*
+task_tree_runner_of(
+    struct ToriRS_Task const* task,
+    struct TaskRunner const* const* runners,
+    int runner_count)
+{
+    for( int i = 0; i < runner_count; i++ )
+        if( task->queue && task->queue == runners[i]->queue )
+            return runners[i];
+    return NULL;
+}
+
+/* One node of TaskRunner_PrintTree and, depth first, what it awaits. */
+static inline void
+task_tree_print_node(
+    struct ToriRS_Task const* task,
+    int depth,
+    struct TaskRunner const* const* runners,
+    int runner_count,
+    FILE* out,
+    int* lines)
+{
+    struct TaskRunner const* on;
+    char chain[512];
+
+    if( *lines >= 256 )
+        return;
+    (*lines)++;
+    if( depth >= 24 )
+    {
+        fprintf(out, "queue_contract: tree %*s... (deeper)\n", depth * 2, "");
+        return;
+    }
+    on = task_tree_runner_of(task, runners, runner_count);
+    chain[0] = '\0';
+    if( task->parked )
+        (void)ToriRS_TaskChainFormat(task, chain, sizeof(chain));
+    fprintf(
+        out,
+        "queue_contract: tree %*s%s [%s] %s%s\n",
+        depth * 2,
+        "",
+        task->name[0] ? task->name : "(unnamed)",
+        task->inline_parent && !task->queue ? "inline" : on ? TaskRunner_RoleName(on->role) : "?",
+        task->io.pending ? "reading" : task->parked ? "parked: " : task->inline_child ? "awaits inline" : "ready",
+        chain);
+    if( task->inline_child )
+        task_tree_print_node(task->inline_child, depth + 1, runners, runner_count, out, lines);
+    /* Every queue, per node: the stall report only, never a frame. */
+    for( int i = 0; i < runner_count; i++ )
+        for( struct ToriRS_Task const* t = runners[i]->queue->head; t; t = t->next )
+            if( t->join_parent == task )
+                task_tree_print_node(t, depth + 1, runners, runner_count, out, lines);
+}
+
+/*
+ * WHO AWAITS WHOM under the head of `main_queue`: the head, the child it runs
+ * inline (ToriRS_Task::inline_child), and every task counted on it
+ * (ToriRS_Task::join_parent) wherever it is queued -- `main_queue` and the
+ * `runner_count` runners in `runners` are searched -- each with the queue it
+ * is on and what it waits on (a read, or the park chain down to what it
+ * bottoms out in), depth first. A withheld frame's cause is the head's tree.
+ * A diagnostic: walks every queue per node, so only for the stall report
+ * (App_QueueParkedPrint). Returns how many lines it printed (0: no head).
+ */
+static inline int
+TaskRunner_PrintTree(
+    struct TaskRunner const* main_queue,
+    struct TaskRunner const* const* runners,
+    int runner_count,
+    FILE* out)
+{
+    struct TaskRunner const* all[8];
+    int n = 0;
+    int lines = 0;
+
+    assert(main_queue);
+    assert(main_queue->queue);
+    assert(runners || runner_count == 0);
+    assert(runner_count >= 0);
+    assert(runner_count < 8);
+    assert(out);
+    if( !main_queue->queue->head )
+        return 0;
+    all[n++] = main_queue;
+    for( int i = 0; i < runner_count; i++ )
+        all[n++] = runners[i];
+    task_tree_print_node(main_queue->queue->head, 0, all, n, out, &lines);
+    return lines;
+}
+
  * End a pump and check the pump guarantee on what it left. `why` names what
  * ended it (a TaskRunner_StatName, or the owner's word). Returns how many
  * tasks were left in breach.

@@ -1928,6 +1928,8 @@ app_inv_drag_drop(
         {
             struct UITreeRuntimeScriptHook hook_copy;
             struct ToriRS_TaskQueue* drag_queue = ToriRS_TaskQueue_New();
+            /* A drag hook's awaited work runs where a main-queue script's does. */
+            ToriRS_TaskQueue_SetChildren(drag_queue, app->frame_runner.queue);
             struct TaskRunner drag_runner = {
                 .queue = drag_queue,
                 .io = app->frame_runner.io,
