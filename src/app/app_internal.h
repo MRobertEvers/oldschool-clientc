@@ -1090,6 +1090,12 @@ app_rebuild_rig_ended(
     int committed);
 void
 app_rebuild_rig_tick(struct App* app);
+void
+app_rebuild_rig_note_trigger(
+    int kind,
+    int type,
+    int coord,
+    int script_id);
 
 /* TORIRS_REBUILD_TIMING's frame window (app_world_job.c): opened by
  * App_WorldRebuildBegin, told the build/tail split by the background commit,

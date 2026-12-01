@@ -1156,7 +1156,7 @@ App_WorldJobPoll(struct App* app)
     job = &app->world_job;
     if( !WorldRebuildJob_Pending(job) )
         return 1;
-    if( app_rebuild_rig_window_frames() > 0 )
+    if( app_rebuild_rig_window_frames() >= 0 )
         return app_world_job_poll_framed(app);
     if( !app_world_job_advance(app) )
     {

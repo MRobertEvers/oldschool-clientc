@@ -14,7 +14,10 @@
  *       depends on how much a 2 ms floor slice got done; the commit then
  *       waits until n frames have run since the REBUILD. Under --unlocked
  *       (one logic cycle a frame) the window is n logic cycles, n/30 server
- *       ticks, every run.
+ *       ticks, every run. 0 commits at the job's first poll: in the same
+ *       pump as the REBUILD, before the next packet -- the blocking flow's
+ *       order, the rig's control for "the window's length is the only
+ *       difference". Unset (-1): the job's own pace.
  *
  *   TORIRS_REBUILD_RIG_DIGEST=1
  *       At every server tick's fence (the point TORIRS_WORLD_DIGEST_EVERY
@@ -26,7 +29,10 @@
  *       Keyed by the server tick serial, so two runs whose packets landed at
  *       different frames compare tick by tick. `varpsx` is the varps less
  *       the ones the embedded server sets from the wall clock
- *       (TORIRS_REBUILD_RIG_VARP_SKIP, default 3077,3078,6496).
+ *       (TORIRS_REBUILD_RIG_VARP_SKIP, default 3077,3078,6496). `mapfuncs`:
+ *       the minimap's function icons, absolute; `triggers`: every client
+ *       trigger fired so far with its subject's coord (what plugin overlays
+ *       and trigger scripts are told), summed order-free.
  *       TORIRS_REBUILD_RIG_DUMP=<prefix>: every TORIRS_REBUILD_RIG_DUMP_EVERY
  *       (25) ticks, the digest's items and the varps to <prefix>.<tick>.txt.
  *
@@ -95,11 +101,15 @@ app_rebuild_rig(void)
     if( !g_rig.read )
     {
         g_rig.read = 1;
-        g_rig.window_frames = app_rebuild_rig_env_long("TORIRS_WORLD_JOB_WINDOW_FRAMES");
+        {
+            char const* value = getenv("TORIRS_WORLD_JOB_WINDOW_FRAMES");
+
+            g_rig.window_frames = value && value[0] ? strtol(value, NULL, 0) : -1;
+        }
         g_rig.digest = app_rebuild_rig_env_long("TORIRS_REBUILD_RIG_DIGEST") > 0;
         g_rig.trace = app_rebuild_rig_env_long("TORIRS_REBUILD_RIG_TRACE") > 0;
-        if( g_rig.window_frames < 0 )
-            g_rig.window_frames = 0;
+        if( g_rig.window_frames < -1 )
+            g_rig.window_frames = -1;
         g_rig.dump = getenv("TORIRS_REBUILD_RIG_DUMP");
         if( g_rig.dump && !g_rig.dump[0] )
             g_rig.dump = NULL;
@@ -374,6 +384,31 @@ app_rebuild_rig_ended(
 
 /* --- the per-tick digest ---------------------------------------------------- */
 
+/* Every client trigger fired so far (its subject's kind, type and coord, and
+ * the script), summed order-free: what plugin overlays and trigger scripts
+ * were told, which the packet-set domains do not see. */
+static uint32_t g_trigger_sum;
+static int g_trigger_count;
+
+void
+app_rebuild_rig_note_trigger(
+    int kind,
+    int type,
+    int coord,
+    int script_id)
+{
+    uint32_t h = 2166136261u;
+
+    if( !app_rebuild_rig()->digest )
+        return;
+    h = (h ^ (uint32_t)kind) * 16777619u;
+    h = (h ^ (uint32_t)type) * 16777619u;
+    h = (h ^ (uint32_t)coord) * 16777619u;
+    h = (h ^ (uint32_t)script_id) * 16777619u;
+    g_trigger_sum += h;
+    g_trigger_count++;
+}
+
 static uint32_t
 app_rebuild_rig_mix(
     uint32_t hash,
@@ -409,6 +444,7 @@ app_rebuild_rig_tick(struct App* app)
     uint32_t h_seq = 2166136261u;
     uint32_t h_fx = 2166136261u;
     uint32_t h_varps = 2166136261u;
+    uint32_t h_mapfuncs = 0;
     int n_proj = 0;
     int n_spot = 0;
     char line[1024];
@@ -475,6 +511,17 @@ app_rebuild_rig_tick(struct App* app)
         h_seq = app_rebuild_rig_mix(h_seq, e->server_slot);
         h_seq = app_rebuild_rig_mix(h_seq, e->animation.primary.anim_id);
     }
+    /* The minimap's function icons where the scene put them, absolute. */
+    for( int i = 0; i < world->mapfunc_count; i++ )
+    {
+        uint32_t h = 2166136261u;
+
+        h = app_rebuild_rig_mix(h, world->_base_tile_x + world->mapfuncs[i].x);
+        h = app_rebuild_rig_mix(h, world->_base_tile_z + world->mapfuncs[i].z);
+        h = app_rebuild_rig_mix(h, world->mapfuncs[i].level);
+        h = app_rebuild_rig_mix(h, world->mapfuncs[i].func);
+        h_mapfuncs += h;
+    }
     pool = &world->entities.projectile;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
     {
@@ -510,7 +557,8 @@ app_rebuild_rig_tick(struct App* app)
     snprintf(
         line + at,
         sizeof(line) - (size_t)at,
-        " varpsx=%08x routes=%08x seqs=%08x fx=%d/%d/%08x camera=%d,%d flag=%d,%d pending=%d cycle=%llu\n",
+        " varpsx=%08x routes=%08x seqs=%08x fx=%d/%d/%08x camera=%d,%d flag=%d,%d mapfuncs=%d/%08x "
+        "triggers=%d/%08x pending=%d cycle=%llu\n",
         h_varps,
         h_route,
         h_seq,
@@ -521,6 +569,10 @@ app_rebuild_rig_tick(struct App* app)
         (int)view->world_camera_pos.z + world->_base_tile_z * 128,
         MinimapView_HasFlag(&app->minimap) ? app->minimap.flag_tile_x + world->_base_tile_x : -1,
         MinimapView_HasFlag(&app->minimap) ? app->minimap.flag_tile_z + world->_base_tile_z : -1,
+        world->mapfunc_count,
+        h_mapfuncs,
+        g_trigger_count,
+        g_trigger_sum,
         App_WorldJobPending(app),
         (unsigned long long)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
     TORIRS_REPORT("%s", line);

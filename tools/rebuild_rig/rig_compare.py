@@ -13,7 +13,10 @@ What is judged, and where:
     appearance), ptable, npcs (ids and route heads, absolute), routes (the
     players' route heads, absolute), scene (base, centre, instance grid),
     flag (minimap flag, absolute), varpsx (varps less the wall-clock ones),
-    invs, stats. Each is set by packets alone.
+    invs, stats, mapfuncs (the minimap's function icons, absolute). Each is
+    set by packets alone (or by the scene a REBUILD names).
+  triggers (every client trigger fired so far, with the coord its subject
+    was given: what plugin overlays and trigger scripts were told) and
   zones (loc changes and ground items, absolute), at SETTLED points only: the
     replay's own `replay: digest` lines (T and T+64, taken once the client is
     settled) and an embedded run's last digested tick. Between ticks a loc
@@ -39,8 +42,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKTNAMES = os.path.join(HERE, "..", "..", "src", "net", "rev", "pktnames.h")
-SYNC = {"players", "ptable", "npcs", "routes", "scene", "flag", "varpsx", "invs", "stats"}
-SETTLED = {"zones"}
+SYNC = {"players", "ptable", "npcs", "routes", "scene", "flag", "varpsx", "invs", "stats", "mapfuncs"}
+SETTLED = {"zones", "triggers"}
 CLOCK_REPLAY = {"ui", "cs2"}
 
 

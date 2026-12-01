@@ -133,6 +133,11 @@ FIX=test/quests/fixtures/fresh_lumbridge.ini
 
 # A teleport far away: ::goto Varrock. The player leaves the old scene.
 want embed_goto && embed_scenario embed_goto 3000 "$FIX" "$PLAY" "2200,goto 3213 3424 0"
+# rerun.sh's embed_lumbridge_bootwait as it is: the Stats tab and a minimap
+# walk before the teleport, plugins on -- the item whose exit frame showed
+# what the packet-set domains missed (the minimap's icons, plugin overlays).
+want embed_lumbridge && embed_scenario embed_lumbridge 3000 "$FIX" "$PLAY;1700,575,186;1800,690,110" \
+    "2200,goto 3213 3424 0"
 # A second REBUILD before the first swaps: two teleports two ticks apart.
 want embed_goto_twice && embed_scenario embed_goto_twice 3000 "$FIX" "$PLAY" \
     "2200,goto 3213 3424 0;2260,goto 2965 3380 0"

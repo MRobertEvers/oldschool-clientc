@@ -90,6 +90,9 @@ app_client_trigger_queue(
 {
     assert(app);
     assert(ctx);
+    /* What the trigger scripts (and the plugin overlays they make) are told
+     * about their subject: the rebuild-window rig's `triggers` digest. */
+    app_rebuild_rig_note_trigger(ctx->kind, ctx->type, ctx->coord, script_id);
     RS_CS2_RunScriptAsSubject(&app->host, script_id, ctx);
 }
 
