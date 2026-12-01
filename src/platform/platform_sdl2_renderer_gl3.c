@@ -3830,6 +3830,7 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     caps.stage_prebake = true;
     caps.drawn_upload_whole = false;
     caps.vertex_bytes = renderer->vertex_size;
+    caps.layout = "f32 attributes only, DYNAMIC (native GL)";
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 

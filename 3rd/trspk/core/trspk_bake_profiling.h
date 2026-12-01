@@ -56,6 +56,10 @@ enum TRSPK_BakeProfPhase
 
 #if TORIRS_BAKE_PROFILING
 
+/* A back end's profiling-only hook (backend.gpu_lag), defined only when
+ * profiling: NULL otherwise. One line at the init site. */
+#define TRSPK_BAKE_PROF_HOOK(fn) (fn)
+
 uint64_t
 trspk_bake_prof_clock(void);
 
@@ -108,6 +112,8 @@ char*
 trspk_bake_prof_json(int with_rows);
 
 #else
+
+#define TRSPK_BAKE_PROF_HOOK(fn) NULL
 
 #define TRSPK_BAKE_PROF(phase, count, bytes, statement)                                            \
     do                                                                                             \

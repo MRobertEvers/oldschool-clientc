@@ -267,9 +267,12 @@ static const char* const es3_world_os241tfa_vertex_shader =
     "layout(location = 2) in vec4 a_color;\n"
     "layout(location = 3) in uvec4 a_texinfo;\n"
     "layout(location = 4) in int a_bias;\n"
-    "layout(location = 5) in vec3 a_proj_p;\n"
-    "layout(location = 6) in vec3 a_proj_u;\n"
-    "layout(location = 7) in vec3 a_proj_v;\n"
+    /* The projector's nine halves as half4 + half4 + half2
+     * (es3_specify_world_layout_os241tfa): every one a format D3D11 binds
+     * as it is, where three half3s made ANGLE convert the buffer on the CPU. */
+    "layout(location = 5) in vec4 a_proj_a;\n"
+    "layout(location = 6) in vec4 a_proj_b;\n"
+    "layout(location = 7) in vec2 a_proj_c;\n"
     ES3_WORLD_OS241TFA_BLOCK
     "out vec4 v_color;\n"
     "out vec2 v_texcoord;\n"
@@ -279,6 +282,9 @@ static const char* const es3_world_os241tfa_vertex_shader =
     "out vec3 v_ray_anim;\n"
     "const float KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;\n"
     "void main() {\n"
+    "    vec3 a_proj_p = a_proj_a.xyz;\n"
+    "    vec3 a_proj_u = vec3(a_proj_a.w, a_proj_b.xy);\n"
+    "    vec3 a_proj_v = vec3(a_proj_b.zw, a_proj_c.x);\n"
     "    gl_Position = u_matrix * vec4(a_position, 1.0);\n"
     "    if (u_clock_pad.y > 0.5) {\n"
     "        float depth = gl_Position.w - 2.0 * float(a_bias);\n"

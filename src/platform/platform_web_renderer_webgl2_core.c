@@ -1623,9 +1623,13 @@ es3_ensure_build_vbo(
     if( !gpu->vbo )
         glGenBuffers(1, &gpu->vbo);
     es3_bind_array_buffer(renderer, gpu->vbo);
-    /* DYNAMIC: a build is written a slice at a time over the frames after
-     * it arrives (and a stage while the drawn build is in use), not once. */
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)byte_capacity, NULL, GL_DYNAMIC_DRAW);
+    /* STATIC: a build's span is written once and drawn for the life of the
+     * build; the bake scheduler sends it in a few large uploads, and a
+     * stage's into a buffer nothing draws from. DYNAMIC made ANGLE's D3D11
+     * backend stream every draw's vertex range out of a system-memory copy
+     * until three buffer-sizes had gone by with no write, and each write
+     * started that count again (BufferD3D::updateD3DBufferUsage). */
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)byte_capacity, NULL, GL_STATIC_DRAW);
     if( !es3_check_error("world build buffer") )
     {
         ToriPlatformWeb_Telemetry(
@@ -2105,6 +2109,53 @@ es3_bake_report(
         es3_report_line("es3_world: %s %s", kind, json);
 }
 
+/* The world vertex's attributes as this lane specifies them
+ * (es3_specify_world_layout_*), for the bake profile: every one a format
+ * ANGLE's D3D11 backend binds without conversion. */
+static char const*
+es3_bake_layout(enum TRSPK_VertexFormat format)
+{
+    if( format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA )
+        return "52B f32x3 un8x4 f32x2 u8x4 i8x1 f16x4 f16x4 f16x2 STATIC";
+    if( format == TRSPK_VERTEX_FORMAT_ES3_OS235SAILING )
+        return "32B f32x3 un8x4 f32x2 u8x4 i8x1 STATIC";
+    return "28B f32x3 un8x4 f32x2 u8x4 STATIC";
+}
+
+#if TORIRS_BAKE_PROFILING
+/* BAKE_PROFILING only: fences issued at the end of earlier frames that the
+ * GPU has not passed yet; this frame's goes in (the profile's gpu_lag). */
+static uint32_t
+es3_bake_gpu_lag(void* ctx)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    static GLsync fences[8];
+    static uint32_t head;
+    uint32_t pending = 0u;
+    if( !renderer->gl_context )
+        return 0u;
+    for( uint32_t i = 0u; i < 8u; i++ )
+    {
+        GLint status = GL_UNSIGNALED;
+        if( !fences[i] )
+            continue;
+        glGetSynciv(fences[i], GL_SYNC_STATUS, (GLsizei)sizeof(status), NULL, &status);
+        if( status == GL_SIGNALED )
+        {
+            glDeleteSync(fences[i]);
+            fences[i] = NULL;
+        }
+        else
+            pending++;
+    }
+    if( fences[head % 8u] )
+        glDeleteSync(fences[head % 8u]);
+    fences[head % 8u] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    head++;
+    return pending;
+}
+#endif
+
 /* What changes the scheduler's plan on this lane. Every upload into a buffer
  * being drawn from is coalesced: a browser's WebGL is ANGLE, whose D3D11
  * backend copies the whole buffer for any of them. */
@@ -2116,6 +2167,7 @@ es3_bake_caps(const struct TRSPK_Renderer_ES3* renderer)
     caps.stage_prebake = !renderer->low_memory;
     caps.drawn_upload_whole = true;
     caps.vertex_bytes = renderer->vertex_size;
+    caps.layout = es3_bake_layout(renderer->vertex_format);
     return caps;
 }
 
@@ -2134,6 +2186,7 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.stage_release = es3_bake_stage_release;
     backend.world_whole = es3_bake_world_whole;
     backend.report = es3_bake_report;
+    backend.gpu_lag = TRSPK_BAKE_PROF_HOOK(es3_bake_gpu_lag);
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, es3_bake_caps(renderer));
 }
 
@@ -3022,15 +3075,18 @@ es3_specify_world_layout_os241tfa(uint32_t byte_offset)
     es3_specify_world_layout_common(byte_offset, stride);
     es3_specify_world_bias(byte_offset, stride);
     /* The texture projector, as halves. */
-    glEnableVertexAttribArray(ES3_ATTRIB_PROJECTOR_P);
-    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_P, 3, GL_HALF_FLOAT, GL_FALSE, stride,
+    /* The nine halves P, U, V (and the pad) are contiguous from byte 32: read
+     * as half4 + half4 + half2, formats every back end binds natively
+     * (es3_world_os241tfa_vertex_shader rebuilds the three vectors). */
+    glEnableVertexAttribArray(ES3_ATTRIB_PROJECTOR_A);
+    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_A, 4, GL_HALF_FLOAT, GL_FALSE, stride,
         (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, projector_p)));
-    glEnableVertexAttribArray(ES3_ATTRIB_PROJECTOR_U);
-    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_U, 3, GL_HALF_FLOAT, GL_FALSE, stride,
-        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, projector_u)));
-    glEnableVertexAttribArray(ES3_ATTRIB_PROJECTOR_V);
-    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_V, 3, GL_HALF_FLOAT, GL_FALSE, stride,
-        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, projector_v)));
+    glEnableVertexAttribArray(ES3_ATTRIB_PROJECTOR_B);
+    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_B, 4, GL_HALF_FLOAT, GL_FALSE, stride,
+        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, projector_p) + 8u));
+    glEnableVertexAttribArray(ES3_ATTRIB_PROJECTOR_C);
+    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_C, 2, GL_HALF_FLOAT, GL_FALSE, stride,
+        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, projector_p) + 16u));
 }
 
 /*

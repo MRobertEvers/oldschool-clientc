@@ -118,6 +118,9 @@ struct TRSPK_BakeCaps
     /* Bytes a vertex of a build takes on the GPU (and in its CPU copy), for
      * the coalescing's threshold and the stage's memory check. */
     uint32_t vertex_bytes;
+    /* The world vertex's attribute formats and the buffer's usage hint, for
+     * the bake profile (a static string, e.g. "f32x3 un8x4 ... STATIC"). */
+    char const* layout;
     /* The most a drawn build and a stage may hold together, CPU copies and
      * GPU buffers (vertices x vertex_bytes x 2 each); 0: no limit. */
     uint64_t stage_byte_limit;

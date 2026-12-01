@@ -1692,9 +1692,11 @@ es2_ensure_static_batch_vbo(
     /* Allocated once at its size and then written in ranges
      * (glBufferSubData): ES2 has no mapping, and WebGL zero-fills a
      * glBufferData(NULL) -- a buffer re-specified per build would pay that
-     * fill and a whole re-send every time. DYNAMIC: a build is written a
-     * slice at a time over the frames after it arrives. */
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)byte_capacity, NULL, GL_DYNAMIC_DRAW);
+     * fill and a whole re-send every time. STATIC: a page is written once
+     * per build, in the bake scheduler's few large uploads; DYNAMIC made
+     * ANGLE's D3D11 backend stream the draws out of a system-memory copy
+     * (BufferD3D::updateD3DBufferUsage). */
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)byte_capacity, NULL, GL_STATIC_DRAW);
     if( !es2_check_error("static batch page buffer") )
         return false;
     batch->gpu_page_capacity = capacity;
@@ -2257,6 +2259,9 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     caps.stage_prebake = !renderer->low_memory;
     caps.drawn_upload_whole = true;
     caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2Os1);
+    /* u8x4 not normalised is read as float: converted in the shader on
+     * ANGLE's D3D11 (VERTEX_CONVERT_GPU), never on the CPU. */
+    caps.layout = "28B f32x3 un8x4 f32x2 u8x4f STATIC";
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 

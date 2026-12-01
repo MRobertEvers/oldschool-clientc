@@ -222,9 +222,12 @@ struct TRSPK_PoseKey;
  * shaders alone. */
 #define ES3_ATTRIB_BIAS 4u
 /* The Post-TFA vertex's texture projector: P (relative to the corner), U, V. */
-#define ES3_ATTRIB_PROJECTOR_P 5u
-#define ES3_ATTRIB_PROJECTOR_U 6u
-#define ES3_ATTRIB_PROJECTOR_V 7u
+/* The Post-TFA vertex's projector, its nine halves read as half4 (P, U.x),
+ * half4 (U.yz, V.xy) and half2 (V.z, pad): no half3, which D3D11 cannot bind
+ * and ANGLE converts on the CPU for every draw after a write. */
+#define ES3_ATTRIB_PROJECTOR_A 5u
+#define ES3_ATTRIB_PROJECTOR_B 6u
+#define ES3_ATTRIB_PROJECTOR_C 7u
 
 /*
  * The frame's draw sequence.

@@ -32,7 +32,7 @@ ToriPlatformWeb_Telemetry(
     char const* fmt,
     ...)
 {
-    char detail[512];
+    char detail[1024];
     va_list ap;
 
     assert(kind);

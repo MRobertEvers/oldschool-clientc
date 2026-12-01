@@ -53,6 +53,16 @@ struct TRSPK_BakeProfSummary
      * is what such a driver copies, whatever the upload's own size. */
     uint32_t up_world_frames;
     uint64_t up_world_buffer_mb;
+    /* The frames right after one that wrote the drawn buffer, and the others,
+     * from the swap/END to baked: where a back end that re-syncs a written
+     * buffer at its next draw (ANGLE's D3D11: the whole buffer copied, and a
+     * half x3 attribute converted on the CPU) pays it. */
+    uint32_t after_write_frames;
+    uint64_t after_write_interval_us;
+    uint64_t after_write_draw_us;
+    uint32_t other_frames;
+    uint64_t other_interval_us;
+    uint64_t other_draw_us;
 };
 
 static struct
@@ -67,6 +77,7 @@ static struct
     struct TRSPK_BakeProfSummary captures[TRSPK_BAKE_PROF_MAX_CAPTURES];
     uint32_t capture_count; /* ever opened */
     struct TRSPK_Bake* bake; /* the active renderer's: its clock */
+    bool wrote_world; /* the last frame wrote the drawn buffer */
 } g_trspk_bake_prof;
 
 static struct TRSPK_BakeProfSummary*
@@ -145,7 +156,7 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
     struct TRSPK_BakeProfSummary* s = trspk_bake_prof_summary();
     double const to_baked_ms =
         s->baked_frame != UINT32_MAX && s->baked_us >= s->swap_us ? (double)(s->baked_us - s->swap_us) / 1000.0 : -1.0;
-    char json[512];
+    char json[1024];
     g_trspk_bake_prof.open = false;
     if( !bake->backend.report )
         return;
@@ -155,7 +166,8 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         "{\"by\":\"%s\",\"records\":%u,\"unbaked\":%u,\"frames\":%u,\"to_baked_ms\":%.1f,\"slow\":%u,"
         "\"bake\":[%.1f,%llu,%.1f],\"up_world\":[%.1f,%llu,%.1f,%.1f],\"up_stage\":[%.1f,%llu,%.1f],"
         "\"draw\":[%.1f,%.1f],\"held\":%llu,\"interval_max\":%.1f,\"render_max\":%.1f,\"gpu_lag_max\":%u,"
-        "\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu}",
+        "\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu,\"after_write\":[%u,%.2f,%.3f],\"other\":[%u,%.2f,%.3f],"
+        "\"vertex_bytes\":%u,\"layout\":\"%s\"}",
         s->opened_by,
         s->records,
         s->unbaked_at_open,
@@ -179,7 +191,15 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         (double)s->render_max_us / 1000.0,
         s->gpu_lag_max,
         s->up_world_frames,
-        (unsigned long long)s->up_world_buffer_mb);
+        (unsigned long long)s->up_world_buffer_mb,
+        s->after_write_frames,
+        s->after_write_frames ? (double)s->after_write_interval_us / 1000.0 / s->after_write_frames : 0.0,
+        s->after_write_frames ? (double)s->after_write_draw_us / 1000.0 / s->after_write_frames : 0.0,
+        s->other_frames,
+        s->other_frames ? (double)s->other_interval_us / 1000.0 / s->other_frames : 0.0,
+        s->other_frames ? (double)s->other_draw_us / 1000.0 / s->other_frames : 0.0,
+        bake->caps.vertex_bytes,
+        bake->caps.layout ? bake->caps.layout : "");
     bake->backend.report(bake->backend.ctx, "bake_profile", json);
 }
 
@@ -219,6 +239,22 @@ trspk_bake_prof_frame_end(struct TRSPK_Bake* bake)
             s->gpu_lag_max = row->gpu_lag;
         if( s->swap_frame != UINT32_MAX && s->baked_frame == UINT32_MAX && row->interval_us > 16667u )
             s->slow_frames++;
+        if( s->swap_frame != UINT32_MAX && s->baked_frame == UINT32_MAX )
+        {
+            if( g_trspk_bake_prof.wrote_world )
+            {
+                s->after_write_frames++;
+                s->after_write_interval_us += row->interval_us;
+                s->after_write_draw_us += row->phase_us[TRSPK_BAKE_PROF_DRAW];
+            }
+            else
+            {
+                s->other_frames++;
+                s->other_interval_us += row->interval_us;
+                s->other_draw_us += row->phase_us[TRSPK_BAKE_PROF_DRAW];
+            }
+        }
+        g_trspk_bake_prof.wrote_world = row->phase_bytes[TRSPK_BAKE_PROF_UP_WORLD] > 0u;
         if( g_trspk_bake_prof.row_count < TRSPK_BAKE_PROF_MAX_ROWS )
             g_trspk_bake_prof.rows[g_trspk_bake_prof.row_count++] = *row;
         s->frames++;
