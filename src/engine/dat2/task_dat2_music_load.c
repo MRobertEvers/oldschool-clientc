@@ -703,7 +703,7 @@ Task_Dat2MusicLoad_Run(
     /* Unpacked on the compute queue, in steps (the note at the top of this
      * file); the job takes the archive and writes the song here. */
     assert(task->bc->base.compute_queue);
-    /* Not Task_Spawn yet: the next phase puts it where its loader is. */
+    /* The heavy half, detached on the deferred queue (Task_SpawnOn). */
     Task_SpawnOn(
         &task->task, task->bc->base.compute_queue, create_unpack(task->song_id, archive, &task->song),
         &task->unpacking);
@@ -829,7 +829,7 @@ Task_Dat2MusicLoad_Run(
     if( task->setup_archive || task->slot_count > 0 )
     {
         assert(task->bc->base.compute_queue);
-        /* Not Task_Spawn yet: the next phase puts it where its loader is. */
+        /* The heavy half, detached on the deferred queue (Task_SpawnOn). */
         Task_SpawnOn(
             &task->task, task->bc->base.compute_queue,
             create_decode(

@@ -353,7 +353,8 @@ app_world_local_load_start(
     App_ViewRebuildBegin(app, &ll->rebuild, WORLDVIEW_ROOT, ToriRS_TaskJobOwner(&ll->job, "the local world load"));
     /* No deadline of its own: nothing waits on a local load but the frame
      * that shows it, and the background queue gets its floor every frame. */
-    /* Names its runner: the next phase makes the job a detached task. */
+    /* The job's root on the deferred queue (the background runner); its poll
+     * gives it a slice of its own (App_TaskJobStep). */
     ToriRS_TaskJob_Start(&ll->job, &app->background_runner, ll->gather, 0);
 }
 
