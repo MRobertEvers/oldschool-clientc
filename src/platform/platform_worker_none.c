@@ -1,8 +1,8 @@
 /*
- * A platform with no worker to give (Windows today: the client creates no
- * thread there, and XP has no condition variable; any build without a thread
- * library). The budget is 0, so every conversation runs inline and nothing
- * below is ever reached. See platform_worker.h.
+ * A platform with no worker to give (a build without a thread library; no
+ * lane selects it today: Windows has platform_worker_win32.c). The budget is
+ * 0, so every conversation runs inline and nothing below is ever reached.
+ * See platform_worker.h.
  */
 #include "platform/platform_worker.h"
 

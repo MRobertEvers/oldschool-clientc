@@ -132,6 +132,20 @@ TaskWorker_SoundRender_ClientRenderReply(
     return op;
 }
 
+/* TORIRS_AUDIO_DEBUG, read once on the game thread before any worker thread
+ * starts (TaskWorker_SoundRender_Prepare) and only read after: a worker that
+ * called getenv would race the game thread's setenv (the embedded server sets
+ * its environment; on Windows that rewrites the CRT's block). */
+static int s_audio_debug = -1;
+
+static int
+audio_debug(void)
+{
+    if( s_audio_debug < 0 )
+        s_audio_debug = getenv("TORIRS_AUDIO_DEBUG") != NULL;
+    return s_audio_debug;
+}
+
 /* ---- the worker half ----------------------------------------------------------- */
 
 struct TaskWorker_SoundRender
@@ -168,7 +182,7 @@ decode_record(
 
     if( RSCache_SoundIsSampleBlob(record, record_size) )
     {
-        if( getenv("TORIRS_AUDIO_DEBUG") )
+        if( audio_debug() )
             TORIRS_LOG("dat2 sound: effect %d is a compressed sample, not decoded\n", self->sound_id);
         return NULL;
     }
@@ -334,7 +348,7 @@ TaskWorker_SoundRender_Run(
     self->render = RSCache_SoundRenderNew(&self->profile, self->effect);
     if( !self->render )
     {
-        if( getenv("TORIRS_AUDIO_DEBUG") )
+        if( audio_debug() )
             TORIRS_LOG("%s sound: effect %d has no audible tone\n",
                 RSCache_IsDat1(&self->profile) ? "dat1" : "dat2",
                 self->sound_id);
@@ -414,6 +428,7 @@ static void
 TaskWorker_SoundRender_Prepare(void)
 {
     RSCache_SoundRenderPrepare();
+    (void)audio_debug();
 }
 
 struct TaskWorker_Type const TaskWorker_SoundRender_Type = {

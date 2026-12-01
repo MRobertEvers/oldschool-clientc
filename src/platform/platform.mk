@@ -895,13 +895,13 @@ endif
 # The worker seam (platform/platform_worker.h) and the persisted store a
 # worker program reads (taskworker/taskworker_store.h). A browser's are
 # JavaScript (PLATFORM_WORKER_JS_LIBRARY, with a C shim for the store); the
-# Windows lanes give no worker (the client makes no thread there, and XP has
-# no condition variable): every conversation runs inline.
+# Windows lanes' is a Win32 thread built from what XP has
+# (platform_worker_win32.c); everything else a pthread.
 ifeq ($(PLATFORM),web)
 PLATFORM_WORKER_SRCS := taskworker/taskworker_store_web.c
 PLATFORM_WORKER_JS_LIBRARY := $(SRC_DIR)/platform/platform_worker_web.js
 else ifneq ($(filter $(PLATFORM),win32 win64),)
-PLATFORM_WORKER_SRCS := taskworker/taskworker_store_native.c platform/platform_worker_none.c
+PLATFORM_WORKER_SRCS := taskworker/taskworker_store_native.c platform/platform_worker_win32.c
 PLATFORM_WORKER_JS_LIBRARY :=
 else
 PLATFORM_WORKER_SRCS := taskworker/taskworker_store_native.c platform/platform_worker_pthread.c

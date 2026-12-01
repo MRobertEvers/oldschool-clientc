@@ -20,6 +20,8 @@
 
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
+#elif defined(_WIN32)
+#include <windows.h>
 #endif
 
 /* ---- the pairs ------------------------------------------------------------ */
@@ -132,6 +134,16 @@ TaskWorker_NowUs(void)
 {
 #if defined(__EMSCRIPTEN__)
     return (uint64_t)(emscripten_get_now() * 1000.0);
+#elif defined(_WIN32)
+    /* QueryPerformanceCounter: on XP too, where mingw's clock_gettime would
+     * come from winpthreads. */
+    LARGE_INTEGER now;
+    LARGE_INTEGER freq;
+
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&now);
+    return (uint64_t)((now.QuadPart / freq.QuadPart) * 1000000 +
+                      (now.QuadPart % freq.QuadPart) * 1000000 / freq.QuadPart);
 #else
     struct timespec ts;
 

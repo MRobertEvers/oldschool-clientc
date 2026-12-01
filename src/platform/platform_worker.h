@@ -15,14 +15,17 @@
  *
  *   native (macOS, Linux, Android)   platform_worker_pthread.c: one pthread,
  *                                    a mutex and a condition variable.
+ *   Windows (XP and 10/11)           platform_worker_win32.c: one
+ *                                    _beginthreadex thread, a critical
+ *                                    section and an auto-reset event (what
+ *                                    XP has).
  *   browser                          platform_worker_web.js: a Web Worker
  *                                    running the worker module
  *                                    (torirs_worker.js / .wasm); blocks are
  *                                    copied out of the C heap, transferred
  *                                    as ArrayBuffers, copied into the other
  *                                    side's heap on receipt.
- *   Windows, and any build without   platform_worker_none.c: the budget is 0.
- *   either
+ *   any build without a thread       platform_worker_none.c: the budget is 0.
  *
  * The service (taskworker.c) is the only caller.
  */

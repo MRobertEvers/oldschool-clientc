@@ -18,6 +18,12 @@
 #include <stdio.h>
 #include <string.h>
 
+#if defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
+#include <windows.h>
+#endif
+
 #define STORE_TABLES 256
 
 struct TaskWorker_StoreBacking
@@ -29,6 +35,72 @@ struct TaskWorker_StoreBacking
     FILE* idx[STORE_TABLES];
 };
 
+#if defined(_WIN32)
+/*
+ * Windows: the file is opened through the Windows API so the sharing is
+ * stated, not left to the C runtime -- read, write and delete shared, so the
+ * game thread's JS5 client may keep appending to (and replacing) the cache
+ * while this handle is open -- and the path is wide, with the \\?\ prefix
+ * for an absolute one, so a cache deeper than MAX_PATH still opens. The
+ * directory is UTF-8 when it decodes as UTF-8 (the manifest's), else the
+ * ANSI code page. The handle becomes a FILE (rscache reads FILEs) with
+ * buffering off, as elsewhere.
+ */
+static FILE*
+store_open(
+    char const* dir,
+    char const* name)
+{
+    char path[640];
+    wchar_t wide[700];
+    wchar_t full[720];
+    HANDLE handle;
+    int fd;
+    FILE* file;
+    int n;
+
+    snprintf(path, sizeof(path), "%s\\%s", dir, name);
+    for( char* c = path; *c; c++ )
+        if( *c == '/' )
+            *c = '\\';
+    n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, (int)(sizeof(wide) / sizeof(wide[0])));
+    if( n <= 0 )
+        n = MultiByteToWideChar(CP_ACP, 0, path, -1, wide, (int)(sizeof(wide) / sizeof(wide[0])));
+    if( n <= 0 )
+        return NULL;
+    /* An absolute drive path ("C:\\...") takes the long-path prefix; a UNC or
+     * relative one is used as it is (the prefix needs a full path). */
+    if( wide[0] && wide[1] == L':' && wide[2] == L'\\' )
+        _snwprintf(full, sizeof(full) / sizeof(full[0]), L"\\\\?\\%ls", wide);
+    else
+        _snwprintf(full, sizeof(full) / sizeof(full[0]), L"%ls", wide);
+    full[sizeof(full) / sizeof(full[0]) - 1] = 0;
+    handle = CreateFileW(
+        full,
+        GENERIC_READ,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        NULL,
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS,
+        NULL);
+    if( handle == INVALID_HANDLE_VALUE )
+        return NULL;
+    fd = _open_osfhandle((intptr_t)handle, _O_RDONLY | _O_BINARY);
+    if( fd < 0 )
+    {
+        CloseHandle(handle);
+        return NULL;
+    }
+    file = _fdopen(fd, "rb");
+    if( !file )
+    {
+        _close(fd);
+        return NULL;
+    }
+    setvbuf(file, NULL, _IONBF, 0);
+    return file;
+}
+#else
 static FILE*
 store_open(
     char const* dir,
@@ -43,6 +115,7 @@ store_open(
         setvbuf(file, NULL, _IONBF, 0);
     return file;
 }
+#endif
 
 /* The stored container, or NULL: not stored (no idx record, an empty one, or
  * a read the sector checks refused). */
