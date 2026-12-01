@@ -28,12 +28,17 @@
  * As the dat2 loader (task_dat2_sound_load.c): RENDERING the record -- an FM
  * synthesiser program run sample by sample, about 1 ms natively for the
  * costliest effect of cache254, several times that in wasm -- is
- * TaskWorker_SoundRender's worker half (taskworker/taskworker_sound_render.h)
- * and this task is its client, with the same lines wherever the half runs.
- * The bank has no per-record address in the store, so this task sends the
- * record itself: trimmed here, on the bank's record, as it always was (the
- * first load of an id takes the lead-in, and the trim is idempotent after
- * that), then encoded. The sound is added in the step that reads the reply.
+ * TaskWorker_SoundRender's worker half (taskworker/taskworker_sound_render.h),
+ * and its client is a small DETACHED task this load hands it to and joins
+ * (Task_Dat1SoundRender, on the deferred queue): the load is a table load on
+ * the parallel queue, the render the heavy half the owner's rule time-slices
+ * (inline, sliced, or on the worker thread in an unlocked run). Run by hand
+ * on no queue (CacheProvider_SoundRenderFinish), the load runs the client
+ * inline, on the spot. The bank has no per-record address in the store, so
+ * the load prepares the record itself: trimmed here, on the bank's record,
+ * as it always was (the first load of an id takes the lead-in, and the trim
+ * is idempotent after that), then encoded and handed to the client, which
+ * sends it and adds the sound in the step that reads the reply.
  */
 
 struct Task_Dat1SoundLoad
@@ -42,9 +47,104 @@ struct Task_Dat1SoundLoad
     struct pt pt;
     struct Dat1BuildCache* bc;
     int sound_id;
+    /* The render client's join (TASK_AWAIT_JOIN). */
+    int rendering;
+};
+
+/* ---- the render's client: detached, on the compute queue -------------------- */
+
+struct Task_Dat1SoundRender
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct Dat1BuildCache* bc;
+    int sound_id;
+    int queue_delay;
+    /* The encoded, trimmed record (owned until it is sent). */
+    uint8_t* record;
+    uint32_t record_size;
     /* The render's conversation (TaskWorker_SoundRender). */
     struct TaskWorker_Client worker;
 };
+
+static int
+Task_Dat1SoundRender_Run(
+    struct ToriRS_Task* task_base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_Dat1SoundRender* task = (struct Task_Dat1SoundRender*)task_base;
+
+    PT_BEGIN(&task->pt);
+
+    TaskWorker_SoundRender_ClientOpen(io, &task->worker, CacheProvider_Profile(&task->bc->base), task->sound_id);
+    TaskWorker_SoundRender_ClientRenderTrimmed(
+        io, &task->worker, task->queue_delay, task->record, (int)task->record_size);
+    ToriMem_Free(ToriMem_Assets(), task->record);
+    task->record = NULL;
+    TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
+
+    {
+        struct TaskWorker_SoundRenderPcmView pcm;
+
+        /* Another load may have put it there while this one rendered. */
+        if( TaskWorker_SoundRender_ClientRenderReply(&task->worker, &pcm) == TASKWORKER_SOUND_RENDERED &&
+            !CacheProvider_SoundHas(&task->bc->base, task->sound_id) )
+        {
+            struct ToriRS_Sound* sound = ToriRS_SoundFromWorkerPcm(task->sound_id, &pcm);
+
+            CacheProvider_SoundAdd(&task->bc->base, task->sound_id, sound);
+            if( getenv("TORIRS_AUDIO_DEBUG") )
+                TORIRS_LOG("dat1 sound: effect %d rendered, %d samples, delay %d ticks\n",
+                    task->sound_id,
+                    sound->sample_count,
+                    sound->queue_delay);
+        }
+    }
+
+    PT_END(&task->pt);
+}
+
+static void
+Task_Dat1SoundRender_Free(struct ToriRS_Task* task_base)
+{
+    struct Task_Dat1SoundRender* task = (struct Task_Dat1SoundRender*)task_base;
+
+    /* A reply on its way is dropped. */
+    TaskWorker_ClientClose(&task->worker);
+    ToriMem_Free(ToriMem_Assets(), task->record);
+    ToriMem_Free(ToriMem_Assets(), task_base);
+}
+
+static struct ToriRS_TaskVTable Task_Dat1SoundRender_VTable = {
+    .run = Task_Dat1SoundRender_Run,
+    .free = Task_Dat1SoundRender_Free,
+};
+
+/* The client for `record` (`record_size` bytes), which it takes. */
+static struct ToriRS_Task*
+create_render(
+    struct Dat1BuildCache* bc,
+    int sound_id,
+    int queue_delay,
+    uint8_t* record,
+    uint32_t record_size)
+{
+    struct Task_Dat1SoundRender* task;
+
+    assert(bc);
+    assert(record);
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_Dat1SoundRender_VTable;
+    strcpy(task->task.name, "Dat1SoundRender");
+    task->bc = bc;
+    task->sound_id = sound_id;
+    task->queue_delay = queue_delay;
+    task->record = record;
+    task->record_size = record_size;
+    PT_INIT(&task->pt);
+    return &task->task;
+}
 
 /* ---- the read: on the asset queue ------------------------------------------- */
 
@@ -86,8 +186,9 @@ Task_Dat1SoundLoad_Run(
     }
 
     /* Trimmed here, before the render, as ToriRS_SoundFromRSCache orders it
-     * (it moves the tone starts, which size the render), and sent encoded:
-     * the worker renders it as it stands. */
+     * (it moves the tone starts, which size the render), and encoded for the
+     * client: the worker renders it as it stands. */
+    CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, io->workers);
     {
         struct RSCache_SoundEffect const* effect = bank->effects[task->sound_id];
         struct RSCache const* profile = CacheProvider_Profile(&task->bc->base);
@@ -96,31 +197,28 @@ Task_Dat1SoundLoad_Run(
         uint8_t* record = ToriMem_Alloc(ToriMem_Assets(), bound);
         uint32_t const size = RSCache_SoundEffectEncode(profile, effect, record, bound);
 
+        assert(record);
         assert(size > 0);
-        TaskWorker_SoundRender_ClientOpen(io, &task->worker, profile, task->sound_id);
-        CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, io->workers);
-        TaskWorker_SoundRender_ClientRenderTrimmed(io, &task->worker, queue_delay, record, (int)size);
-        ToriMem_Free(ToriMem_Assets(), record);
+        task->pt.user = create_render(task->bc, task->sound_id, queue_delay, record, size);
     }
-    TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
-
+    if( Task_QueueOf(&task->task) )
     {
-        struct TaskWorker_SoundRenderPcmView pcm;
+        /* Queued (a table load): the client goes to the deferred queue,
+         * detached, and this load joins it. */
+        struct ToriRS_Task* render = task->pt.user;
 
-        /* Another load may have put it there while this one rendered. */
-        if( TaskWorker_SoundRender_ClientRenderReply(&task->worker, &pcm) == TASKWORKER_SOUND_RENDERED &&
-            !CacheProvider_SoundHas(&task->bc->base, task->sound_id) )
-        {
-            struct ToriRS_Sound* sound = ToriRS_SoundFromWorkerPcm(task->sound_id, &pcm);
-
-            CacheProvider_SoundAdd(&task->bc->base, task->sound_id, sound);
-            if( getenv("TORIRS_AUDIO_DEBUG") )
-                TORIRS_LOG("dat1 sound: effect %d rendered, %d samples, delay %d ticks\n",
-                    task->sound_id,
-                    sound->sample_count,
-                    sound->queue_delay);
-        }
+        task->pt.user = NULL;
+        assert(task->bc->base.compute_queue);
+        Task_SpawnOn(&task->task, task->bc->base.compute_queue, render, &task->rendering);
+        TASK_AWAIT_JOIN(&task->task, &task->pt, task->rendering);
     }
+    else
+    {
+        /* Run by hand ("needed now"): the client inline, on the spot (the
+         * child made above, in pt.user). */
+        TASK_AWAITEX(&task->task, &task->pt, io, NULL);
+    }
+    CacheProvider_SoundRenderEnd(&task->bc->base, &task->task);
 
     PT_END(&task->pt);
 }
@@ -130,9 +228,8 @@ Task_Dat1SoundLoad_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat1SoundLoad* task = (struct Task_Dat1SoundLoad*)task_base;
 
-    /* No longer a render an owner can finish; a reply on its way is dropped. */
+    /* No longer a render an owner can finish. */
     CacheProvider_SoundRenderEnd(&task->bc->base, task_base);
-    TaskWorker_ClientClose(&task->worker);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

@@ -201,7 +201,7 @@ struct CacheProvider
      * queue, CPU-heavy decoding here. A loader that hands work here joins it
      * like any fan-out (Task_SpawnOn / a join), and asserts this is set. The loaders that do: music (task_dat2_music_load.c,
      * the track's unpack and the sample decode), dat2 and dat1 sound effects
-     * (task_dat2_sound_load.c, the render and a rev-727 sample's Vorbis
+     * (task_dat2_sound_load.c, the render's detached client and a rev-727 sample's Vorbis
      * decode; task_dat1_sound_load.c, the render) and the world map
      * (task_dat2_worldmap_load.c, the decode). (The dat1 ComponentPack's
      * jagfile decode is not here: the boot's preload does it,
@@ -1225,8 +1225,9 @@ CacheProvider_SoundRenderEnd(
  * The sound `sound_id` is needed NOW (the audio tick, at the last tick an
  * effect may still be played) and a load of it is in flight. Ask again as an
  * ATTACHED asker: a load of its own, run here outside any queue and slice,
- * whose render conversation is inline (taskworker.h: a placement is fixed at
- * the open, and an attached one is inline). It ends with the sound resident
+ * which runs its render client inline rather than detaching it (the sound
+ * loaders), so the conversation is inline too (taskworker.h: a placement is
+ * fixed at the open, and an attached one is inline). It ends with the sound resident
  * when the store answers at once (a disk); one that would wait on a read (the
  * record not stored, or the browser's database) is dropped, as the reference
  * drops a clip it cannot have. The load already in flight -- on a worker
