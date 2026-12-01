@@ -785,7 +785,13 @@ app_world_camera_smooth_reset_end(struct App* app);
 int
 app_wants_text_input(struct App const* app);
 
-/** What the settle gate (game/settle_gate.h) reads: the script latch, the
+/** TORIRS_QUEUE_CONTRACT_TRACE's line at exit on the timer pass (app_tick.c):
+ *  ticks that held their hooks, passes run, fires posted and not posted, and
+ *  the longest main queue after a tick. Prints nothing without the trace. */
+void
+app_tick_trace(void);
+
+/** What the settle gate (game/settle_gate.h) reads: the
  *  main queue's latch and its owed script settle, the server tick, the held scripts, the CS2 host's
  *  undrained requests, the packet queue and the world loader. */
 void

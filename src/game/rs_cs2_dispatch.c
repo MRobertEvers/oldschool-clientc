@@ -122,9 +122,7 @@ rs_cs2_post(
     assert(host);
     assert(host->main_queue);
     assert(task);
-    /* Marked a script here, where it is posted (ToriRS_Task::main_script):
-     * a parked script head pauses the logic ticks, a parked packet does not. */
-    TaskRunner_PostScript(host->main_queue, task);
+    TaskRunner_Post(host->main_queue, task);
     host->main_queue->frame_settle_pending = 1;
 }
 
@@ -208,7 +206,65 @@ struct Task_CS2TimerFire
     struct pt pt;
     struct RS_CS2Host* host;
     struct UITreeNodeRef ref;
+    /* On RS_CS2Host::timer_fires_pending from its post until it starts to
+     * run (or is freed unrun): the fire a later timer pass finds and does not
+     * post a second of. */
+    struct Task_CS2TimerFire* pending_next;
+    int pending;
 };
+
+/*
+ * ONE PENDING FIRE PER COMPONENT.
+ *
+ * The logic ticks do not pause for a parked main-queue head. A timer pass
+ * that ran under one would post behind it, every cycle, a fire for every
+ * timer component. The reference queues a component's onTimer once a cycle
+ * and runs the queue inside the same cycle, so it never holds two; and a
+ * fire binds to the hook the component holds when it RUNS, so a second fire
+ * queued behind the first would only run the same hook again, once per cycle
+ * the head was parked -- the flood this rule stops. A fire that has STARTED is
+ * no longer pending: the next pass posts a new one, as the reference's next
+ * cycle would.
+ *
+ * Today the tick holds its hooks, the timer pass included, while the main
+ * queue has work (app_logic_tick), so a pass never finds one of its own fires
+ * still pending (0 in every deferred-read run, logs/taskq/never_pause). The
+ * rule is what keeps that so if the hold is ever narrowed.
+ *
+ * RS_CS2_TIMER_ONE_PENDING=0 (a compile-time -D) posts every fire, for
+ * measuring the rule against the flood it stops.
+ */
+#ifndef RS_CS2_TIMER_ONE_PENDING
+#define RS_CS2_TIMER_ONE_PENDING 1
+#endif
+
+static uint64_t s_timer_fires_posted;
+static uint64_t s_timer_fires_coalesced;
+
+#if RS_CS2_TIMER_ONE_PENDING
+static int
+cs2_timer_ref_same(
+    struct UITreeNodeRef const* a,
+    struct UITreeNodeRef const* b)
+{
+    return a->tree_instance == b->tree_instance && a->incarnation == b->incarnation && a->index == b->index;
+}
+#endif
+
+/* Off the pending list: the fire started, or is freed without running. */
+static void
+cs2_timer_fire_unpend(struct Task_CS2TimerFire* self)
+{
+    struct Task_CS2TimerFire** link;
+
+    if( !self->pending )
+        return;
+    for( link = &self->host->timer_fires_pending; *link != self; link = &(*link)->pending_next )
+        assert(*link);
+    *link = self->pending_next;
+    self->pending_next = NULL;
+    self->pending = 0;
+}
 
 static struct ToriRS_Task*
 cs2_timer_fire_task(struct Task_CS2TimerFire* self)
@@ -250,6 +306,8 @@ Task_CS2TimerFire_Run(
     struct Task_CS2TimerFire* self = (struct Task_CS2TimerFire*)base;
 
     PT_BEGIN(&self->pt);
+    /* Running: the next timer pass may post this component's next fire. */
+    cs2_timer_fire_unpend(self);
     PT_TASK_AWAITSELF_IF(cs2_timer_fire_task(self));
     PT_END(&self->pt);
 }
@@ -258,6 +316,7 @@ static void
 Task_CS2TimerFire_Free(struct ToriRS_Task* base)
 {
     struct Task_CS2TimerFire* self = (struct Task_CS2TimerFire*)base;
+    cs2_timer_fire_unpend(self);
     RS_CS2TaskPool_Release(&self->host->timer_task_pool, self);
 }
 
@@ -272,16 +331,43 @@ RS_CS2_DispatchTimer(
     int32_t node_index)
 {
     struct Task_CS2TimerFire* task;
+    struct UITreeNodeRef ref;
 
     assert(host);
     assert(host->tree);
+    ref = UITree_RefAt(host->tree, node_index);
+#if RS_CS2_TIMER_ONE_PENDING
+    for( struct Task_CS2TimerFire const* p = host->timer_fires_pending; p; p = p->pending_next )
+    {
+        if( cs2_timer_ref_same(&p->ref, &ref) )
+        {
+            s_timer_fires_coalesced++;
+            return;
+        }
+    }
+#endif
     task = RS_CS2TaskPool_New(&host->timer_task_pool, sizeof(*task));
     task->task.vtable = &Task_CS2TimerFire_VTable;
     strncpy(task->task.name, "CS2TimerFire", sizeof(task->task.name) - 1);
     task->host = host;
-    task->ref = UITree_RefAt(host->tree, node_index);
+    task->ref = ref;
+    task->pending_next = host->timer_fires_pending;
+    task->pending = 1;
+    host->timer_fires_pending = task;
     PT_INIT(&task->pt);
+    s_timer_fires_posted++;
     rs_cs2_post(host, &task->task);
+}
+
+void
+RS_CS2_TimerFireCounts(
+    uint64_t* posted,
+    uint64_t* coalesced)
+{
+    assert(posted);
+    assert(coalesced);
+    *posted = s_timer_fires_posted;
+    *coalesced = s_timer_fires_coalesced;
 }
 
 static void

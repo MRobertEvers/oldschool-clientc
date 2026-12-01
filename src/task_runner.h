@@ -446,8 +446,13 @@ ToriRS_TaskJob_Done(struct ToriRS_TaskJob const* job)
  * one starts from what it wrote, not from the empty line (G1).
  *
  * Asserted onto a FIFO: on an overlapping queue nothing would keep the order.
- * A task posted here is not a client script (ToriRS_Task::main_script is
- * cleared); a script is posted with TaskRunner_PostScript.
+ *
+ * What a task is does not matter once it is posted: a parked head -- packet,
+ * mount, boot or script -- withholds the frame and holds back the logic
+ * tick's hooks (app_logic_tick) while it waits, and never pauses the logic
+ * ticks themselves. A timer pass that runs while a fire it posted earlier is
+ * still queued posts no second fire for that component
+ * (RS_CS2_DispatchTimer).
  */
 static inline void
 TaskRunner_Post(
@@ -457,23 +462,7 @@ TaskRunner_Post(
     assert(runner);
     assert(task);
     assert(!runner->parallel);
-    task->main_script = 0;
     ToriRS_TaskQueue_Add(runner->queue, task);
-}
-
-/*
- * TaskRunner_Post for a CLIENT SCRIPT (game/rs_cs2_dispatch.c, the one
- * caller): the same FIFO, and the task is marked a script
- * (ToriRS_Task::main_script), which is what lets a parked script head --
- * and only a script head -- pause the logic ticks (SettleGate_ScriptsLatched).
- */
-static inline void
-TaskRunner_PostScript(
-    struct TaskRunner* runner,
-    struct ToriRS_Task* task)
-{
-    TaskRunner_Post(runner, task);
-    task->main_script = 1;
 }
 
 /* Has a task on this queue asked for a frame that has not been shown yet?

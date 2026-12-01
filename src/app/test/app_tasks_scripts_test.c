@@ -920,9 +920,63 @@ test_a_typed_burst_keeps_every_key(void)
     fixture_free(&fx);
 }
 
+/*
+ * ONE PENDING TIMER FIRE PER COMPONENT. The logic ticks run under a parked
+ * main-queue head, so a timer pass can find a component's last late-bound fire
+ * (RS_CS2_DispatchTimer) still queued and not started: it posts no second one.
+ * Another component's fire is posted; once the pending fire has started, the
+ * component's next fire is posted again; a fire freed without running (the
+ * queue torn down) leaves the list.
+ */
+static void
+test_a_timer_fire_is_pending_once(void)
+{
+    struct Fixture fx;
+    uint64_t posted0;
+    uint64_t coalesced0;
+    uint64_t posted;
+    uint64_t coalesced;
+    int32_t widget;
+    int32_t root;
+
+    printf("TEST: a component's timer fire is not posted again while its last one is pending\n");
+    fixture_init(&fx);
+    widget = UITree_FindByComponentId(fx.app->tree, WIDGET);
+    root = UITree_FindByComponentId(fx.app->tree, GROUP << 16);
+    CHECK(widget >= 0 && root >= 0, "the fixture's two nodes");
+    RS_CS2_TimerFireCounts(&posted0, &coalesced0);
+
+    RS_CS2_DispatchTimer(&fx.app->host, widget);
+    RS_CS2_DispatchTimer(&fx.app->host, widget);
+    RS_CS2_DispatchTimer(&fx.app->host, widget);
+    CHECK(queued(fx.app->packet_runner.queue) == 1, "three passes, one pending fire (queued %d)",
+        queued(fx.app->packet_runner.queue));
+    RS_CS2_DispatchTimer(&fx.app->host, root);
+    CHECK(queued(fx.app->packet_runner.queue) == 2, "another component's fire is posted");
+    RS_CS2_TimerFireCounts(&posted, &coalesced);
+    CHECK(posted - posted0 == 2 && coalesced - coalesced0 == 2, "posted %llu, not posted %llu",
+        (unsigned long long)(posted - posted0), (unsigned long long)(coalesced - coalesced0));
+
+    /* The widget's fire starts (it is the head; with no hook set it fires
+     * nothing and ends): the next pass posts the widget's next fire. */
+    CHECK(main_pass(fx.app->packet_runner.queue, fx.io) == 1, "the head ran");
+    CHECK(queued(fx.app->packet_runner.queue) == 1, "the widget's fire ended");
+    RS_CS2_DispatchTimer(&fx.app->host, widget);
+    RS_CS2_DispatchTimer(&fx.app->host, root);
+    CHECK(queued(fx.app->packet_runner.queue) == 2, "the widget's next fire is posted, the root's is still pending");
+    CHECK(fx.app->host.timer_fires_pending != NULL, "two fires pending");
+
+    /* Torn down unrun: each leaves the pending list on its way out. */
+    while( fx.app->packet_runner.queue->head )
+        ToriRS_TaskQueue_Remove(fx.app->packet_runner.queue, fx.app->packet_runner.queue->head);
+    CHECK(fx.app->host.timer_fires_pending == NULL, "a fire freed unrun leaves the pending list");
+    fixture_free(&fx);
+}
+
 int
 main(void)
 {
+    test_a_timer_fire_is_pending_once();
     test_a_newer_set_cancels_a_loc_model();
     test_a_server_set_cancels_a_loc_model();
     test_a_server_player_model_cancels_script_models();

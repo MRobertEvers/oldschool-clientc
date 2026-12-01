@@ -171,6 +171,55 @@ app_music_install_pending(
  * the split is for READING. Same translation unit, same statics, same order.
  */
 
+/*
+ * What the timer pass did, for TORIRS_QUEUE_CONTRACT_TRACE (app_tick_trace,
+ * at exit): the ticks that held their hooks back under an open packet
+ * transaction (no timer pass), the passes that ran, the fires they posted
+ * bound now (the main queue empty) and the longest the main queue was after a
+ * pass. The late-bound fires are counted where they are posted
+ * (RS_CS2_TimerFireCounts).
+ */
+static uint64_t s_ticks_hooks_held;
+static uint64_t s_timer_passes;
+static uint64_t s_timer_fires_snapshot;
+static int s_main_queue_longest;
+
+static void
+app_tick_note_main_queue(struct App const* app)
+{
+    int n = 0;
+
+    if( !TaskRunner_ContractTrace() )
+        return;
+    for( struct ToriRS_Task const* t = app->packet_runner.queue->head; t; t = t->next )
+        n++;
+    if( n > s_main_queue_longest )
+        s_main_queue_longest = n;
+}
+
+void
+app_tick_trace(void)
+{
+    uint64_t posted;
+    uint64_t coalesced;
+
+    if( !TaskRunner_ContractTrace() )
+        return;
+    RS_CS2_TimerFireCounts(&posted, &coalesced);
+    fprintf(
+        stderr,
+        "queue_contract: timers at exit: ticks with hooks held %llu, timer passes %llu; fires posted "
+        "%llu (bound at the pass %llu, late-bound %llu), not posted (one pending per component) %llu; "
+        "longest main queue after a tick %d\n",
+        (unsigned long long)s_ticks_hooks_held,
+        (unsigned long long)s_timer_passes,
+        (unsigned long long)(s_timer_fires_snapshot + posted),
+        (unsigned long long)s_timer_fires_snapshot,
+        (unsigned long long)posted,
+        (unsigned long long)coalesced,
+        s_main_queue_longest);
+}
+
 /* One 20ms client tick: clock, widget timers, animation loads + advance. */
 int
 app_logic_tick(struct App* app)
@@ -239,7 +288,11 @@ app_logic_tick(struct App* app)
 
         app_settle_gate_input(app, &settle);
         if( SettleGate_PacketTransactionOpen(&settle) )
+        {
+            s_ticks_hooks_held++;
+            app_tick_note_main_queue(app);
             return redraw;
+        }
     }
 
     /* And open this tick's release of the widget icons a clientscript asked
@@ -783,10 +836,13 @@ app_logic_tick(struct App* app)
             if( late_bind )
                 RS_CS2_DispatchTimer(&app->host, idx);
             else
-                RS_CS2_DispatchHook(
-                    &app->host,
-                    com_id,
-                    &UITree_Hooks(&app->tree->components[idx])->on_timer);
+            {
+                struct UITreeRuntimeScriptHook const* on_timer =
+                    &UITree_Hooks(&app->tree->components[idx])->on_timer;
+                if( RS_CS2_HookIsSet(com_id, on_timer) )
+                    s_timer_fires_snapshot++;
+                RS_CS2_DispatchHook(&app->host, com_id, on_timer);
+            }
             /*
              * Unconditional, and it has to stay that way until the emit walk
              * reads the dirty bit.
@@ -818,6 +874,8 @@ app_logic_tick(struct App* app)
              */
             redraw = 1;
         }
+        s_timer_passes++;
+        app_tick_note_main_queue(app);
     }
 
     /* TORIRS_XPDROP_DEBUG=1: the XP-drop panel's decisive state, printed when it

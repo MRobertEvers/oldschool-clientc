@@ -597,40 +597,6 @@ test_only_the_background_queue_is_sliced(void)
     runner_free(&runner);
 }
 
-/* --- 1c. a script is marked where it is posted ----------------------------------- */
-
-/*
- * The tick-pause rule (SettleGate_ScriptsLatched) asks whether the main
- * queue's head is a client script; the answer is the mark TaskRunner_PostScript
- * sets and TaskRunner_Post clears -- never a guess from the task's name. A
- * task object reused by a pool keeps no stale mark across a plain Post.
- */
-static void
-test_a_script_is_marked_where_it_is_posted(void)
-{
-    struct TaskRunner runner;
-    struct PlatformX_IO px = { 0 };
-    struct FakeClock clock = { 0 };
-    struct Units* packet;
-    struct Units* script;
-    int ended = 0;
-
-    printf("TEST: TaskRunner_PostScript marks a script, TaskRunner_Post a packet-side task\n");
-    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_MAIN);
-    packet = new_units(&clock, 1, &ended);
-    packet->task.main_script = 1; /* as a recycled object might carry it */
-    TaskRunner_Post(&runner, &packet->task);
-    script = new_units(&clock, 1, &ended);
-    TaskRunner_PostScript(&runner, &script->task);
-    CHECK(runner.queue->head == &packet->task);
-    CHECK(!packet->task.main_script);
-    CHECK(runner.queue->head->next == &script->task);
-    CHECK(script->task.main_script);
-    CHECK(TaskRunner_SettleFrameUntil(&runner, 0) == TASK_RUNNER_IDLE);
-    CHECK(ended == 2);
-    runner_free(&runner);
-}
-
 /* --- 2. the parallel pump drains ------------------------------------------------ */
 
 static void
@@ -1617,7 +1583,6 @@ main(void)
     test_render_is_owed_until_a_frame_is_shown();
     test_render_and_spent_elsewhere_trip_the_assert();
     test_only_the_background_queue_is_sliced();
-    test_a_script_is_marked_where_it_is_posted();
     test_one_pump_drains_the_parallel_queue();
     test_a_pump_ended_early_is_caught();
     test_a_task_without_its_turn_is_caught();

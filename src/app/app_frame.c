@@ -1446,7 +1446,7 @@ app_frame_withheld(
         assert(SettleGate_WithholdPacketSide(why));
         return 0;
     }
-    if( why == SETTLE_GATE_WITHHOLD_SCRIPTS_LATCHED || why == SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING )
+    if( why == SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING )
     {
         int const backed = app->packet_runner.queue->head != NULL || app->packet_runner.frame_settle_pending;
         if( !backed )
@@ -1723,22 +1723,13 @@ app_run_once_body(
         return 1;
     }
 
-    /* A browser/cache request can be the one legitimate pause in a CS2 visual
-     * transaction.  Do not run input against the partially-mutated tree, and
-     * do not rebuild the emit list from it. THE SCRIPT LATCH
-     * (SettleGate_ScriptsLatched): a script settle is owed, the last drain
-     * left the main queue with work, and its head is a SCRIPT that waits --
-     * App_PumpAsync has just tried the settle (it runs whenever one is owed),
-     * so this is a script that could not finish: it waits on a read, or on
-     * parallel work that cannot move yet. A packet-side head parked -- with
-     * or without scripts queued behind it -- is the packet latch's, which
-     * lets the logic ticks run (app_logic_tick holds its own hooks back);
-     * the frame's settle and the gate below withhold the frame. */
-    if( App_ScriptsLatched(app) )
-    {
-        app_frame_latch_note(app, "scripts_latched");
-        return app_frame_withheld(app, SETTLE_GATE_WITHHOLD_SCRIPTS_LATCHED);
-    }
+    /* A head parked on the main queue -- on a browser/cache read, or on
+     * parallel work that cannot move yet -- does not stop this frame here,
+     * whatever kind of task it is (a packet, a mount, a client script): the
+     * logic ticks below run under it (app_logic_tick holds its own hooks
+     * back while the packet transaction is open), and the frame's settle and
+     * the gate after them withhold the frame, so no input runs against the
+     * partially-applied tree and no emit list is rebuilt from it. */
 
     app_rebuild_mark(app, "pre");
     /* Async completions: world load finish, texture publish, deferred seq
@@ -1811,9 +1802,9 @@ app_run_once_body(
 
         if( App_FrameLocked() )
         {
-            /* Plus the cycles a k > 1 frame was charged and did not run (the
-             * settle fence stopped it part way). Always 0 at k = 1, where the
-             * fence can only stop after the frame's one cycle. */
+            /* Plus any cycles owed to this frame (FrameClockStep_Owe). The
+             * frame loop owes none: nothing on the main queue stops a catch-up
+             * part way, so every cycle a frame is charged runs in it. */
             ticks = App_LogicClockHeld() ? FrameClockStep_PayHeld(&app->frame_clock.step)
                                          : FrameClockStep_PayLocked(
                                                &app->frame_clock.step, cycles_per_frame, APP_LOGIC_TICK_MS);
@@ -1825,7 +1816,6 @@ app_run_once_body(
                     cycles_per_frame);
             abort();
         }
-        int const ticks_paid = ticks;
 #ifdef TORIRS_EMBED_SERVER
         /* A party client's frame pays exactly k cycles (a fence's carry is
          * last frame's, not this one's); the accumulator's 0..N is refused. */
@@ -1902,18 +1892,13 @@ app_run_once_body(
                     app_rebuild_mark(app, "tick_cs2run");
                     if( stat != TASK_RUNNER_IDLE )
                     {
-                        /* A waiting SCRIPT at the head stops the catch-up
-                         * (the script latch). A packet-side head parked, or
-                         * the paced catch-up's deadline, does not: the
-                         * settle stays owed, the packet latch holds this
-                         * tick's hooks back (app_logic_tick), and the next
-                         * tick's pump and settle resume it. No later tick
-                         * crosses the fence: its packets queue behind. */
-                        if( App_ScriptsLatched(app) )
-                        {
-                            ticks = t + 1;
-                            break;
-                        }
+                        /* A parked head (a packet, a mount, a script) or the
+                         * paced catch-up's deadline does not stop the
+                         * catch-up: the settle stays owed, the main queue's
+                         * latch holds the next tick's hooks back
+                         * (app_logic_tick), and that tick's pump and settle
+                         * resume it. No later tick crosses the fence: its
+                         * packets queue behind. */
                         continue;
                     }
                     TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
@@ -1924,20 +1909,9 @@ app_run_once_body(
                     app_rebuild_mark(app, "tick_layout");
                 }
             }
-            /* The settle fence above can stop the catch-up part way through.
-             * The accumulator has already been charged for every tick it paid
-             * out, so hand back the ones that did not run -- otherwise a frame
-             * that stopped at the fence silently swallows simulation time and
-             * the world falls behind the clock it is supposed to keep. */
-            if( ticks < ticks_paid )
-            {
-                if( App_FrameLocked() )
-                    /* The accumulator is emptied every frame on this path:
-                     * owe the cycles to the next frame instead. */
-                    FrameClockStep_Owe(&app->frame_clock.step, ticks_paid - ticks);
-                else
-                    FrameClockStep_Refund(&app->frame_clock.step, ticks_paid - ticks, APP_LOGIC_TICK_MS);
-            }
+            /* Every tick paid out has run: nothing on the main queue stops
+             * the catch-up part way, so nothing is handed back to the
+             * accumulator. */
         }
         else
         {
@@ -2035,15 +2009,10 @@ app_run_once_body(
         {
             stat = app_settle_cs2_frame(app);
         }
-        if( stat != TASK_RUNNER_IDLE && App_ScriptsLatched(app) )
-        {
-            app_frame_latch_note(app, "cs2_pending");
-            return app_frame_withheld(app, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
-        }
-        /* Not finished, and not the scripts' doing: a packet-side head is
-         * parked ahead of them, or the paced catch-up stopped the drain. The
-         * main queue's latch is set, so the gate below withholds the frame
-         * and names it (packet_runner_had_work). */
+        /* Not finished: a head (a packet, a mount, a script) is parked, or
+         * the paced catch-up stopped the drain. The main queue's latch is
+         * set, so the gate below withholds the frame and names it
+         * (packet_runner_had_work). */
         if( stat != TASK_RUNNER_IDLE )
             assert(TaskRunner_HadWork(&app->packet_runner));
         else

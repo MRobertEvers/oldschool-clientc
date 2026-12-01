@@ -53,11 +53,20 @@ RS_CS2_HookTask(
  *  the fire runs rather than now. For a timer pass that runs while earlier
  *  tasks -- a held RUNCLIENTSCRIPT released at the tick fence -- are still
  *  queued ahead of it and may replace the hook. A node reclaimed or a hook
- *  cleared in between fires nothing. */
+ *  cleared in between fires nothing. One pending fire per component: while
+ *  an earlier fire for the same node is queued and has not started, nothing
+ *  is posted (RS_CS2Host::timer_fires_pending). */
 void
 RS_CS2_DispatchTimer(
     struct RS_CS2Host* host,
     int32_t node_index);
+
+/** Process-wide counts of RS_CS2_DispatchTimer: fires posted, and fires not
+ *  posted because the component's last one was still pending. */
+void
+RS_CS2_TimerFireCounts(
+    uint64_t* posted,
+    uint64_t* coalesced);
 
 /** Run a clientscript the server named (RUNCLIENTSCRIPT), with no component
  *  context — nothing in the tree triggered it, so `.cc_*` opcodes inside it

@@ -1520,6 +1520,7 @@ App_Shutdown(struct App* app)
 {
     assert(app);
     App_PendingTrace(app, "at exit");
+    app_tick_trace();
     app_prefs_flush(app);
     app_render_skip_shutdown(app);
     app_title_flames_stop(app); /* an exit from the title screen leaves them running */

@@ -488,7 +488,12 @@ struct App
      *      script -- its settle run to its fixed point before the frame is
      *      shown) or a script settle still owed (frame_settle_pending). No
      *      frame while the main queue has work, unless its head asked for one
-     *      (RENDER). A task on the parallel queue, or a job
+     *      (RENDER). A withheld frame still runs its logic ticks, whatever
+     *      kind of task the parked head is: nothing on the main queue pauses
+     *      them (each holds its hooks back while the queue has work,
+     *      app_logic_tick), and a timer fire is not posted again while the
+     *      component's last one is still queued (RS_CS2_DispatchTimer). A
+     *      task on the parallel queue, or a job
      *      on the background queue, never withholds a frame however long it
      *      waits. Every reason App_RunOnce returns no commit is named and
      *      classed (SettleGate_WithholdPacketSide); one that is not packet
@@ -608,11 +613,14 @@ struct App
      * drain: the queue was left with work -- its head yielded on real
      * external IO, or on parallel work that could not move, or the pump held
      * it behind the boot. Its partially-applied tree is not eligible for
-     * frame publication. With a script settle owed (frame_settle_pending)
-     * and a SCRIPT at the head waiting (ToriRS_Task::main_script) it is also
-     * the script latch (App_ScriptsLatched): no input, no logic tick, until
-     * the settle finishes. A packet-side head waiting does not pause the
-     * logic ticks, whatever is queued behind it. */
+     * frame publication: the frame is withheld, and the logic tick's hooks
+     * are held back (app_logic_tick), until the drain empties it. It never
+     * pauses the logic ticks themselves, whatever kind of task the head is
+     * -- a packet, a mount, the boot or a client script -- and whatever is
+     * queued behind it: the cycle clock, the movers and the packet pump keep
+     * their 50 Hz under a parked head. A timer pass that does run while a
+     * fire it posted is still queued posts no second fire for that
+     * component (RS_CS2_DispatchTimer). */
     struct TaskRunner packet_runner;
     /**
      * The background queue: work nothing in the frame waits on. Parallel, own
@@ -3841,18 +3849,6 @@ App_RunOnce(
  * calling App_Render against a partially-applied CS2/server transaction. */
 int
 App_FrameSettled(struct App const* app);
-
-/** The script latch (SettleGate_ScriptsLatched): a script settle is owed on
- *  the main queue (packet_runner.frame_settle_pending), the last drain of that
- *  queue left it with work (its had_work latch), and the head it left is a
- *  client script (ToriRS_Task::main_script) waiting on its read or parked --
- *  the settle was tried and a SCRIPT could not finish. While it holds, no
- *  input runs and no logic tick starts. A packet-side head parked with scripts
- *  queued behind it does not latch: the logic ticks run (app_logic_tick holds
- *  its hooks back while the packet transaction is open) and the frame is
- *  withheld by the settle and the gate instead. */
-int
-App_ScriptsLatched(struct App const* app);
 
 /**
  * The screen's frame cap, in frames per second; 0 is none.

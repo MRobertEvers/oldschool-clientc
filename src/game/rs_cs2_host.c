@@ -13347,8 +13347,8 @@ RS_CS2Host_Exec(
 #define RS_CS2_HOST_CKPT_WORLD_FIELDS(F) F(local_coord) F(local_pid) F(dest_coord) F(hover_coord)
 
 #define RS_CS2_HOST_CKPT_LIVE_FIELDS(F)                                                            \
-    F(run_task_pool) F(timer_task_pool) F(wait_task_pool)                                          \
-    F(tree) F(provider) F(invs) F(varps) F(stats) F(social) F(chat) F(chat_filter_mode) F(bridge)  \
+    F(run_task_pool) F(timer_task_pool) F(wait_task_pool) F(timer_fires_pending)                   \
+    F(tree)F(provider) F(invs) F(varps) F(stats) F(social) F(chat) F(chat_filter_mode) F(bridge)  \
     F(events_override_for_component) F(events_user) F(if_written) F(if_written_user)               \
     F(script_callback) F(script_callback_user) F(script_callback_running) F(loc_at_coord)          \
     F(item_search) F(item_search_user)                                                             \

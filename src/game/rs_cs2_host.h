@@ -781,6 +781,11 @@ struct RS_CS2Host
     struct RS_CS2TaskPool run_task_pool;
     struct RS_CS2TaskPool timer_task_pool;
     struct RS_CS2TaskPool wait_task_pool;
+    /** The late-bound onTimer fires (RS_CS2_DispatchTimer) posted on the
+     *  main queue that have not started running: at most one per component,
+     *  so a timer pass behind a long-parked head adds nothing for a component
+     *  whose last fire is still waiting (game/rs_cs2_dispatch.c). */
+    struct Task_CS2TimerFire* timer_fires_pending;
     /** The MAIN queue (borrowed: the App's packet_runner): every client
      *  script, hook, timer fire and transmit handler is posted on it
      *  (game/rs_cs2_dispatch.c), so no caller names a queue. */

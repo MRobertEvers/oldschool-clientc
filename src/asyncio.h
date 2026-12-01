@@ -407,21 +407,6 @@ struct ToriRS_Task
     struct ToriRS_IOItem io;
 
     /*
-     * A client script on the MAIN queue: posted through TaskRunner_PostScript
-     * (game/rs_cs2_dispatch.c posts every hook, timer fire, transmit handler
-     * and server-run script that way), as opposed to a packet, the boot or a
-     * follow-up a packet posts (TaskRunner_Post, which clears it). Set where
-     * the task is posted and by nothing else.
-     *
-     * It decides one thing: whether a head parked on the main queue pauses
-     * the logic ticks (SettleGate_ScriptsLatched). A parked SCRIPT does; a
-     * parked packet-side task does not, whatever is queued behind it -- the
-     * ticks run under it as they always have, and the frame is withheld
-     * either way.
-     */
-    int main_script;
-
-    /*
      * The fan-out this task belongs to, or NULL.
      *
      * A task queued as a SIBLING on another task's behalf (ToriRS_TaskQueue_AddParallelPoolSubTask)
