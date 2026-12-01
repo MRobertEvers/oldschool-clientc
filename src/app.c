@@ -18,6 +18,7 @@
 #include "editor/editor_lanerecs.h"
 #include "engine/cs2_opcode_dialect.h"
 #include "platform/platform_window.h"
+#include "taskworker/taskworker.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
 #include "ui/torirs_chrome_exec_web.h"
@@ -335,6 +336,36 @@ app_cs2jit_report(struct App* app)
 }
 
 /*
+ * The worker service (taskworker/taskworker.h): the background queue is the
+ * DEFERRED one -- a task on it is detached, and only a detached task may send
+ * work to a worker thread -- and every runner's batch names the service, so a
+ * task on any queue can open a conversation and the open decides where it
+ * runs. Its store is the cache this client persisted: the dat2 directory
+ * natively; the browser's database on the web (the page names it).
+ */
+static void
+app_workers_init(
+    struct App* app,
+    struct AppConfig const* cfg)
+{
+    struct TaskWorker_StoreConfig store;
+    struct RSCache_Dat2Disk* disk = CacheMounts_Dat2Disk(&app->cache_mounts);
+
+    memset(&store, 0, sizeof(store));
+    if( cfg->cache_kind == APP_CACHE_DAT1 )
+        store.epoch = RSCACHE_EPOCH_DAT1;
+    else
+        store.epoch = RSCACHE_EPOCH_DAT2;
+    if( disk && disk->directory )
+        snprintf(store.dir, sizeof(store.dir), "%s", disk->directory);
+    app->workers = TaskWorker_ServiceNew(&store);
+    ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
+    app->frame_runner.io->workers = app->workers;
+    app->packet_runner.io->workers = app->workers;
+    app->background_runner.io->workers = app->workers;
+}
+
+/*
  * Construction and teardown.
  *
  * Included into app.c rather than compiled on its own. App_Init names nearly
@@ -616,6 +647,7 @@ App_Init(
      * siblings go where the loader is (Task_Spawn). */
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
     CacheProvider_SetComputeQueue(app->provider, app->background_runner.queue);
+    app_workers_init(app, cfg);
     App_AssetsInit(app);
     App_PendingInit(app);
     app_provider_set_cache_profile(app, cfg);
@@ -1610,6 +1642,9 @@ App_Shutdown(struct App* app)
     ToriRS_IOBatch_Free(app->packet_runner.io);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_IOBatch_Free(app->frame_runner.io);
+    /* After the queues: every client closed its conversation in its free. */
+    TaskWorker_ServiceFree(app->workers);
+    app->workers = NULL;
     /* The queues are gone, so no packet task is left to finish. */
     GameProtoExec_TaskPoolFree();
     App_PendingFree(app);

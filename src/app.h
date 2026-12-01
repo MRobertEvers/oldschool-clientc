@@ -638,6 +638,11 @@ struct App
      * a transaction on it, so its had_work latch is never set.
      */
     struct TaskRunner background_runner;
+    /** Where a task opens a worker conversation (taskworker/taskworker.h):
+     *  named on the three runners' batches, pumped every App_PumpAsync. A
+     *  conversation goes to a worker thread only from a task on the
+     *  background (deferred) queue, and never in a frame-locked run. */
+    struct TaskWorker_Service* workers;
     /** The pending index: every live continuation on frame_runner, found by
      *  what it is for and cancelled by key or scope; it holds no data of its
      *  own (game/rs_pending.h; app/app_continuation.h). */

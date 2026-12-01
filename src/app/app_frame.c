@@ -11,6 +11,8 @@
 #include "app/app_catalog_palette.h"
 #include "app/app_record_thumbs.h"
 #include "app/app_internal.h"
+#include "platform/platform_window.h"
+#include "taskworker/taskworker.h"
 #include "app/app_frame_phases.h"
 #include "platform/platform_web_telemetry.h"
 #include "perf_audit.h"
@@ -1166,6 +1168,11 @@ App_PumpAsync(
     assert(app);
     if( !from_frame )
         app_between_frames_entry_check(app);
+    /* Replies from a worker thread land here, between frames as well as in
+     * them, as landed reads do; a frame-locked run never opens one. An App a
+     * test built by hand has no service (App_Init makes it). */
+    if( app->workers )
+        TaskWorker_ServicePump(app->workers, !App_FrameLocked(), PlatformWindow_Ticks64());
     main_passes_before = app->packet_runner.telemetry.passes;
     background_passes_before = app->background_runner.telemetry.passes;
     booting_before = RS_ClientPhase_Booting(&app->phase);
