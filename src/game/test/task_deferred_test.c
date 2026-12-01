@@ -7,6 +7,10 @@
  *   1. A task that stops for its slice of its own accord (SPENT with time
  *      left -- the world stage's "wait a frame") waits for the next pump; the
  *      other tasks go round to their end in this one.
+ *   3. A promoted job's tree (TaskRunner_RunTree): only the tasks under a
+ *      root counted on the job run; other deferred work is left alone.
+ *   4. The web's landed step (TaskRunner_StepLanded): only the deferred
+ *      tasks whose own reads have landed take a step.
  *   2. What a wait may be on (task_runner_check_park): a main- or
  *      parallel-queue task waiting on a cycle, or a main-queue task waiting
  *      on a trigger a detached task owns, is a named abort (child processes);
@@ -40,6 +44,11 @@
 struct PlatformX_IO
 {
     int process_calls;
+    /* Async mode: Process leaves each item pending here, and land_all()
+     * answers them later (a browser's executor). */
+    int async;
+    struct ToriRS_IOItem* wire[16];
+    int wire_count;
 };
 
 /* The mark an answered item carries. */
@@ -60,7 +69,14 @@ PlatformX_IO_Process(
     for( int i = 0; i < io->active_count; i++ )
     {
         assert(io->active[i]->pending == 0);
-        io->active[i]->error_code = ANSWERED;
+        if( px->async )
+        {
+            assert(px->wire_count < 16);
+            io->active[i]->pending = 1;
+            px->wire[px->wire_count++] = io->active[i];
+        }
+        else
+            io->active[i]->error_code = ANSWERED;
     }
     ToriRS_IOBatch_Reset(io);
     return 0;
@@ -230,6 +246,146 @@ test_own_accord_spent(void)
     printf("  a task that stops for its slice of its own accord waits a pump; the rest go round\n");
 }
 
+/* ---- 3: one tree of work (TaskRunner_RunTree) ----------------------------- */
+
+/* A root that fans out `children` decodes with Task_Spawn and joins them. */
+struct Root
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    int pending;
+    int children;
+};
+
+static int
+Root_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Root* self = (struct Root*)base;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    for( int i = 0; i < self->children; i++ )
+        (void)Task_Spawn(&self->task, &new_decode(3)->task, &self->pending);
+    TASK_AWAIT_JOIN(&self->task, &self->pt, self->pending);
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_root_vtable = { .run = Root_Run, .free = task_free_libc };
+
+static int
+in_job(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    int const* job_join = ud;
+
+    while( task->join_parent )
+        task = task->join_parent;
+    return task->join == job_join;
+}
+
+static void
+test_run_tree(void)
+{
+    struct Queues q;
+    struct Root* root = calloc(1, sizeof(*root));
+    struct Decode* other = new_decode(50);
+    int job_join = 0;
+
+    assert(root);
+    queues_init(&q);
+    ToriRS_TaskQueue_SetChildren(q.deferred.queue, q.deferred.queue);
+    root->task.vtable = &k_root_vtable;
+    snprintf(root->task.name, sizeof(root->task.name), "Root");
+    root->children = 3;
+    PT_INIT(&root->pt);
+    ToriRS_TaskQueue_Add(q.deferred.queue, &other->task);
+    (void)ToriRS_TaskQueue_AddParallelPoolSubTask(q.deferred.queue, &root->task, &job_join);
+    TEST_CHECK(job_join == 1);
+    (void)TaskRunner_RunTree(&q.deferred, in_job, &job_join, &job_join);
+    TEST_CHECK(job_join == 0);
+    TEST_CHECK(other->done == 0);
+    TEST_CHECK(q.deferred.queue->head == &other->task && other->task.next == NULL);
+    queues_free(&q);
+    printf("  a promoted job runs its own tree to its end and leaves other deferred work alone\n");
+}
+
+/* ---- 4: the landed step (TaskRunner_StepLanded) --------------------------- */
+
+/* Reads one item, then takes it up and ends. */
+struct Reader
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    int took;
+};
+
+static int
+Reader_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Reader* self = (struct Reader*)base;
+
+    PT_BEGIN(&self->pt);
+    ToriRS_IO_QueueCache(io, 0, 0, 2, 7, 0);
+    PT_YIELD(&self->pt);
+    self->took = 1;
+    ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_reader_vtable = { .run = Reader_Run, .free = task_free_libc };
+
+static void
+land_all(struct PlatformX_IO* px)
+{
+    for( int i = 0; i < px->wire_count; i++ )
+    {
+        px->wire[i]->error_code = ANSWERED;
+        px->wire[i]->pending = 0;
+    }
+    px->wire_count = 0;
+}
+
+static void
+test_step_landed(void)
+{
+    struct Queues q;
+    struct Reader* reader = calloc(1, sizeof(*reader));
+    struct Decode* busy = new_decode(50);
+    int busy_before;
+
+    assert(reader);
+    queues_init(&q);
+    q.px.async = 1;
+    reader->task.vtable = &k_reader_vtable;
+    snprintf(reader->task.name, sizeof(reader->task.name), "Reader");
+    PT_INIT(&reader->pt);
+    ToriRS_TaskQueue_Add(q.deferred.queue, &reader->task);
+    ToriRS_TaskQueue_Add(q.deferred.queue, &busy->task);
+    /* The frame's slice, already up: each runs once; the read goes out. */
+    (void)TaskRunner_RunUntil(&q.deferred, g_now_us);
+    TEST_CHECK(q.px.wire_count == 1);
+    TEST_CHECK(!TaskRunner_HasLanded(&q.deferred));
+    busy_before = busy->done;
+    /* Between frames, nothing landed: nothing runs. */
+    (void)TaskRunner_StepLanded(&q.deferred, g_now_us);
+    TEST_CHECK(busy->done == busy_before);
+    TEST_CHECK(!reader->took);
+    /* The read lands: only the reader takes its step. */
+    land_all(&q.px);
+    TEST_CHECK(TaskRunner_HasLanded(&q.deferred));
+    (void)TaskRunner_StepLanded(&q.deferred, g_now_us);
+    TEST_CHECK(busy->done == busy_before);
+    TEST_CHECK(q.deferred.queue->head == &busy->task && busy->task.next == NULL);
+    queues_free(&q);
+    printf("  between frames only the deferred tasks whose reads landed take a step\n");
+}
+
+
 /* ---- 2: what a wait may be on, in child processes ------------------------- */
 
 /* Run `body` in a child; it must die by SIGABRT. */
@@ -391,6 +547,8 @@ main(void)
     printf("task_deferred_test\n");
     test_own_accord_spent();
     test_deferred_waits();
+    test_run_tree();
+    test_step_landed();
     expect_abort(body_main_waits_on_a_cycle, "a main-queue task waiting on a cycle");
     expect_abort(body_parallel_waits_on_a_cycle, "a parallel-queue task waiting on a cycle");
     expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a detached task's trigger");

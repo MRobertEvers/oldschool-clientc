@@ -1254,6 +1254,51 @@ app_between_frames_exit_check(
         app->packet_runner.queue->head ? app->packet_runner.queue->head->name : NULL);
 }
 
+#if defined(TORIRS_PLATFORM_WEB)
+/*
+ * THE WEB'S DEFERRED STEP BETWEEN FRAMES. The browser has no naps (the native
+ * loop's, which give the deferred queue the frame's slack): its deferred
+ * queue runs in the floor slice at the end of App_RunOnce and in the slack
+ * before the next vsync, and a task's own read that lands after those would
+ * wait for the next frame to be taken up. So the between-frames pump
+ * (torirs_web_io_pump, after its drains) lets the deferred tasks whose reads
+ * have landed take their step (TaskRunner_StepLanded) -- out of what the
+ * floor left of the deferred queue's share of the frame: the floor's slice,
+ * APP_BACKGROUND_FLOOR_US in app_world_job.c, once a frame in all. Their
+ * asset loads need none of this: those are the parallel queue's, which this
+ * pump drains. Never inside a main drain or a settle.
+ */
+#define APP_DEFERRED_FRAME_SHARE_US 2000u
+
+static uint64_t g_deferred_share_left_us;
+
+/* The floor has run: what it left of the frame's share. */
+static void
+app_deferred_share_after_floor(uint64_t floor_us)
+{
+    g_deferred_share_left_us = floor_us >= APP_DEFERRED_FRAME_SHARE_US ? 0 : APP_DEFERRED_FRAME_SHARE_US - floor_us;
+}
+
+/* The landed step; returns the passes it ran. */
+static long
+app_deferred_step_landed(struct App* app)
+{
+    long const passes_before = app->background_runner.telemetry.passes;
+    uint64_t t0;
+    uint64_t spent;
+
+    assert(app);
+    if( g_deferred_share_left_us == 0 || !app->background_runner.queue->head ||
+        !TaskRunner_HasLanded(&app->background_runner) )
+        return 0;
+    t0 = TaskRunner_Now(&app->background_runner);
+    (void)TaskRunner_StepLanded(&app->background_runner, t0 + g_deferred_share_left_us);
+    spent = TaskRunner_Now(&app->background_runner) - t0;
+    g_deferred_share_left_us = spent >= g_deferred_share_left_us ? 0 : g_deferred_share_left_us - spent;
+    return app->background_runner.telemetry.passes - passes_before;
+}
+#endif
+
 /*
  * One pump: the main queue while booting (its drain, App_DrainMain), a
  * client script's settle when one is owed (which drains the main queue too,
@@ -1416,6 +1461,12 @@ App_PumpAsync(
         result = settling_cs2 ? settle : stat;
     }
     app->frame_runner.telemetry.in_pump = 0;
+#if defined(TORIRS_PLATFORM_WEB)
+    /* After the drains: the deferred tasks whose own reads landed (above).
+     * Its passes are the between-frames pump's own, not a breach. */
+    if( !from_frame )
+        background_passes_before += app_deferred_step_landed(app);
+#endif
     if( !from_frame )
         app_between_frames_exit_check(
             app,
@@ -1533,7 +1584,15 @@ App_RunOnce(
     /* Outside the body, so that none of its early returns (a latched frame,
      * a boot) can starve the background queue: every platform loop gives it
      * this floor, whatever else it does with its slack (App_RunBackground). */
+#if defined(TORIRS_PLATFORM_WEB)
+    {
+        uint64_t const floor_t0 = TaskRunner_Now(&app->background_runner);
+        app_run_background_floor(app);
+        app_deferred_share_after_floor(TaskRunner_Now(&app->background_runner) - floor_t0);
+    }
+#else
     app_run_background_floor(app);
+#endif
     /* The frame a main-queue task asked for (RENDER) has run: what it
      * leaves is what the platform draws, and the task may be resumed. Held
      * or not (a boot that keeps its last frame, App_BootHoldsLastFrame):

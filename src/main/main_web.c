@@ -242,8 +242,10 @@ int web_pump_armed;
  * frame contract's (app.h): the parallel queue drained to a standstill, the
  * script settle when one is pending, and while the client boots the main
  * queue, which holds the boot -- unless the boot asked for a frame that has
- * not been shown yet, which it then waits for. Never the packet pump (no
- * packet is popped here), never the background queue, never a frame
+ * not been shown yet, which it then waits for; then the deferred tasks whose
+ * own reads landed take their step, out of what the frame's floor left of
+ * the deferred queue's share (app_deferred_step_landed). Never the packet
+ * pump (no packet is popped here), never a deferred pump, never a frame
  * published: those are MainFrame_Step's.
  *
  * Returns 1 when it stepped anything, 0 when it was not armed.

@@ -294,8 +294,9 @@ TaskRunner_CheckBackgroundEntry(
  * the main queue (`main_allowed`) while the boot runs there, and after the
  * boot only through the script settle it ran because a settle was owed (the
  * main queue's drain: the scripts, and whatever was posted ahead of them);
- * it never pops a packet. It never steps the background queue, which is
- * given its floor and its slack by the frame and the loop. `main_head`
+ * it never pops a packet. It never pumps the background queue, which is
+ * given its floor and its slack by the frame and the loop (the web's landed
+ * step, App_PumpAsync, is counted out by its caller). `main_head`
  * names the main queue's head for the line (NULL: empty).
  */
 static inline void
@@ -1329,6 +1330,58 @@ TaskRunner_RunTree(
         stat = TaskRunner_StepUntil(runner, 0);
     runner->only = NULL;
     runner->only_ud = NULL;
+    return stat;
+}
+
+/* Has `task` an answer it has not yet taken up: its read landed since it
+ * last ran (TaskRunner_StepLanded)? */
+static inline int
+task_runner_read_landed(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    (void)ud;
+    assert(task);
+    return task->io.kind != TORIRS_IOK_NONE && !task->io.pending;
+}
+
+/** Does any task on `runner`'s queue hold an answer it has not taken up? */
+static inline int
+TaskRunner_HasLanded(struct TaskRunner const* runner)
+{
+    assert(runner);
+    assert(runner->queue);
+    for( struct ToriRS_Task const* task = runner->queue->head; task; task = task->next )
+        if( task_runner_read_landed(NULL, task) && !task->parked )
+            return 1;
+    return 0;
+}
+
+/*
+ * ONE PASS over the tasks whose reads have LANDED and nothing else, until
+ * `deadline_us`: each takes the step its answer allows (a timed pass outside
+ * a pump is a pump of its own, so each gets that one step whatever the
+ * clock says), and every other task is passed over as if it waited. For the
+ * web's between-frames pump (App_PumpAsync): a deferred task whose own read
+ * came in between two animation frames takes it up then, inside the
+ * deferred queue's share of the frame, instead of waiting for the next
+ * frame's floor. One pass, never a drain.
+ */
+static inline enum TaskRunnerStat
+TaskRunner_StepLanded(
+    struct TaskRunner* runner,
+    uint64_t deadline_us)
+{
+    enum TaskRunnerStat stat;
+
+    assert(runner);
+    assert(deadline_us != 0);
+    assert(!runner->only);
+    assert(!runner->in_pump);
+    runner->only = task_runner_read_landed;
+    runner->only_ud = NULL;
+    stat = TaskRunner_StepUntil(runner, deadline_us);
+    runner->only = NULL;
     return stat;
 }
 
