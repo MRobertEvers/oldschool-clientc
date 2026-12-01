@@ -862,6 +862,19 @@ if_setevents continue -1..-1 [PAUSEBUTTON], if_settext continue "Click here to c
   - The player gets `[facing] coord=` the npc's tile on each page.
   - The npc turns to the player (`[facing] player=`) when it is not walking. A wandering npc may keep walking for a page or two (Lara, 4286 [466..471]).
   - Ours freezes the npc for the whole dialogue (`playerfaceclose`). Check that against the recording for wanderers.
+  - **When the face ends** (measured 2026-12-01 over every cached session's Talk-to turns):
+    the npc's `[facing] player=` goes out the tick after the first page, stays through the
+    talk and after it closes, and resets on the first tick the player STARTS more than a
+    tile away (1,832 of 1,920 resets on that exact tick) -- `playerfaceclose`'s leash.
+  - **Across a counter the face holds.** Bankers and Grand Exchange clerks used from two
+    tiles turn and never reset while the player stands there (4634 [2947]; 8 of 9 such
+    talks). Ours: `~npc_face_across_counter` (`playerface`, which the chat pages keep)
+    at the top of the counter npc's talk. Other npcs talked to from two tiles drop it at
+    once, so this is per content, not a distance rule.
+  - **Ops that turn the npc without a page:** GE clerk Exchange (390/426, the tick after the
+    offers open), slayer master Rewards (10/10), a FAILED pickpocket (467/476; a success
+    never turns it), Shear (25/26), Tease (the animal attacks). Bank (op3) never turns a
+    banker (17/1278), and neither do Trade-without-a-page, Harvest, Poke, Charge or Collect.
 
 ## 11. Player facing and player info
 
