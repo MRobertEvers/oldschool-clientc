@@ -449,6 +449,11 @@ struct ToriRS_Task
      * already had one -- and checked when the pump returns
      * (TaskRunner_PumpEnd). 0: never run. */
     uint32_t turn;
+    /* The pump in which it stopped for its slice (returned SPENT). It is not
+     * run again in that pump; the other tasks are, while the slice lasts
+     * (TaskRunner_Step: a task that stops OF ITS OWN ACCORD -- the world
+     * stage's "wait a frame" -- does not end the round for the rest). */
+    uint32_t spent_pump;
 
     struct ToriRS_Task* next;
     struct ToriRS_Task* prev;

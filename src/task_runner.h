@@ -57,7 +57,8 @@
  *       done or the slice is up. The only queue whose passes carry a
  *       deadline: the walk checks it between tasks, a long task checks it
  *       itself (PT_TASK_YIELD_IF_SPENT), and a pass that stopped for it says
- *       so (TASK_RUNNER_SPENT).
+ *       so (TASK_RUNNER_SPENT); a task that stops of its own accord waits for
+ *       the next pump without ending the round for the others.
  *
  * A pump is TaskRunner_PumpBegin .. TaskRunner_PumpEnd; the runner numbers
  * them and stamps each task with the pump it last had a turn in
@@ -665,6 +666,8 @@ TaskRunner_Step(struct TaskRunner* runner)
     int render = 0;
     int spent = 0;
     int timed;
+    /* A task that stopped for its slice earlier in this pump was passed over. */
+    int passed_spent = 0;
     struct TaskProfPass prof;
 
     assert(runner);
@@ -691,6 +694,13 @@ TaskRunner_Step(struct TaskRunner* runner)
             int stat;
 
             next = task->next;
+            /* It stopped for its slice earlier in this pump: its next turn is
+             * the next pump's. The rest go on while the slice lasts. */
+            if( runner->parallel && runner->in_pump && task->spent_pump == runner->pump )
+            {
+                passed_spent = 1;
+                continue;
+            }
             /* Waiting on its read, or parked on a trigger, a count or a
              * cycle: passed over, and never run until that moves it. */
             if( task->io.pending || task->parked )
@@ -781,9 +791,14 @@ TaskRunner_Step(struct TaskRunner* runner)
             }
             else if( stat == TORIRS_ASYNCIO_STAT_SPENT )
             {
-                /* It ran, and stopped because the slice is over. */
+                /* It ran, and stopped for the slice: not again this pump. The
+                 * pass is spent only if the slice is (the clock said so); a
+                 * task that stops of its own accord does not end the round for
+                 * the others. */
                 ran = 1;
-                spent = 1;
+                task->spent_pump = runner->pump;
+                if( runner->io->slice.spent || !runner->parallel )
+                    spent = 1;
             }
             else
                 ran = 1; /* a yield, or a park: it ran up to it */
@@ -820,6 +835,13 @@ TaskRunner_Step(struct TaskRunner* runner)
     }
     if( ran )
         return TASK_RUNNER_PROGRESSED;
+    /* Nothing ran but a task waiting for the next pump: this pump is done.
+     * Only a sliced queue's task returns SPENT (TaskRunner_ResultLegal). */
+    if( passed_spent )
+    {
+        assert(runner->role != TASK_RUNNER_ROLE_PARALLEL);
+        return TASK_RUNNER_SPENT;
+    }
     /* A non-empty queue in which nothing ran: every task the walk visited
      * was parked (the walk visits at least the head). */
     assert(waiting);
