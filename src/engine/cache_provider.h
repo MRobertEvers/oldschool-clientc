@@ -204,9 +204,10 @@ struct CacheProvider
      * asserts this is set. The loaders that do: music (task_dat2_music_load.c,
      * the track's unpack and the sample decode), dat2 and dat1 sound effects
      * (task_dat2_sound_load.c, the render and a rev-727 sample's Vorbis
-     * decode; task_dat1_sound_load.c, the render), the world map
-     * (task_dat2_worldmap_load.c, the decode) and the dat1 component pack
-     * (task_dat1_component_pack_load.c, the decode). NULL until named.
+     * decode; task_dat1_sound_load.c, the render) and the world map
+     * (task_dat2_worldmap_load.c, the decode). (The dat1 ComponentPack's
+     * jagfile decode is not here: the boot's preload does it,
+     * task_dat1_preload.c.) NULL until named.
      */
     struct ToriRS_TaskQueue* compute_queue;
 

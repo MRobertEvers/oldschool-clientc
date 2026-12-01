@@ -7,7 +7,9 @@
  */
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
+#include "engine/dat1/dat1_tasks.h"
 #include "engine/static_sprites.h"
+#include "game/rs_preload.h"
 #include "engine/torirs_types.h"
 #include "engine/uitree_builder/task_interface_open.h"
 #include "engine/asset_cache_loaders.h"
@@ -69,9 +71,8 @@ test_host_request(
 }
 
 /* The asset queue drained, then the compute queue run, until neither moves:
- * the jagfile decode is a background job its loader joins
- * (Task_Dat1ComponentPackLoad, CacheProvider::compute_queue), as App_RunOnce
- * drains the one and gives the other its slice. */
+ * a loader that hands work to CacheProvider::compute_queue joins it, as
+ * App_RunOnce drains the one and gives the other its slice. */
 static void
 drain_both(
     struct TaskRunner* runner,
@@ -152,6 +153,35 @@ main(
     struct UITreeBuilder builder;
     UITreeBuilder_InitCS1(&builder, provider, tree, &invs, ui_ini, cache_ini);
     builder.bridge = &bridge;
+
+    /* The boot's preload first, as the client's boot runs it before it bakes
+     * anything: the media jagfile and the decoded interfaces list are what
+     * every ComponentPack load asserts resident. The two steps of the
+     * profile's [preload:] list (revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini)
+     * that matter here, without the bar. */
+    {
+        struct RS_PreloadStep steps[2];
+        struct RS_PreloadTable table;
+        struct ToriRS_Task* preload;
+
+        memset(steps, 0, sizeof(steps));
+        steps[0].kind = RS_PRELOAD_KIND_JAGFILE;
+        snprintf(steps[0].name, sizeof(steps[0].name), "interface");
+        snprintf(steps[0].archive, sizeof(steps[0].archive), "interface");
+        steps[1].kind = RS_PRELOAD_KIND_JAGFILE;
+        snprintf(steps[1].name, sizeof(steps[1].name), "media");
+        snprintf(steps[1].archive, sizeof(steps[1].archive), "media");
+        memset(&table, 0, sizeof(table));
+        table.steps = steps;
+        table.count = 2;
+        table.capacity = 2;
+        preload = CreateTask_Dat1Preload(provider, &table, NULL, 0);
+        assert(preload);
+        ToriRS_TaskQueue_Add(runner.queue, preload);
+        drain_both(&runner, &background);
+        CHECK(dat1_buildcache_get_interfaces_list(bc) != NULL, "the preload decoded the interfaces list");
+        CHECK(dat1_buildcache_get_media_2d_graphics_jagfile(bc) != NULL, "the preload kept the media jagfile");
+    }
 
     ToriRS_TaskQueue_Add(runner.queue, CreateTask_UITreeBuild(&builder));
     drain_both(&runner, &background);

@@ -24,7 +24,8 @@ struct Dat1BuildCache
     struct RSCache_FileListDat* versionlist_jagfile;
     struct RSCache_FileListDat* media_2d_graphics_jagfile;
     struct RSCache_FileListDat* title_fonts_jagfile;
-    /** Decoded INTERFACES jagfile "data" file; loaded once by pack-load tasks. */
+    /** Decoded INTERFACES jagfile "data" file; decoded once by the boot's
+     *  preload (task_dat1_preload.c), read by every ComponentPack load. */
     struct RSCache_Dat1ConfigComponentList* interfaces_list;
     /** "loc.idx" + "loc.dat" paired into id -> offset lookups. Held here
      * because building it copies the whole loc.dat, which must not happen once
