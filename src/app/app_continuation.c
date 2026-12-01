@@ -217,16 +217,23 @@ App_ContinuationDetach(
         if( world )
             scene_serial = world->load_seq;
     }
-    RS_Continuation_Detach(
-        app->frame_runner.queue,
-        app->pending,
-        task,
-        cont,
-        kind,
-        key,
-        view,
-        scene_serial,
-        App_ContinuationCycle(app));
+    RS_Continuation_List(app->pending, task, cont, kind, key, view, scene_serial, App_ContinuationCycle(app));
+    App_TaskDetach(app, task);
+}
+
+void
+App_TaskDetach(
+    struct App* app,
+    struct ToriRS_Task* task)
+{
+    assert(app);
+    assert(task);
+    assert(app->frame_runner.queue);
+    /* THE ONE PLACE a detached task is queued. The parallel queue for now,
+     * where every such add went before there was a verb for it; the next
+     * phase changes this line, and only this line, to the deferred
+     * (background) queue. */
+    ToriRS_TaskQueue_Add(app->frame_runner.queue, task);
 }
 
 void

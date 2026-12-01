@@ -140,6 +140,8 @@ fixture_init(struct Fixture* fx)
     (void)VarPManager_SetVarpTypes(&fx->app.varps, &varp_type, 1);
     fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
     fx->app.packet_runner.queue = ToriRS_TaskQueue_New();
+    /* As App_Init: the main queue's awaited children go on the parallel queue. */
+    ToriRS_TaskQueue_SetChildren(fx->app.packet_runner.queue, fx->app.frame_runner.queue);
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(fx->app.scene);
     UITreeSceneBridge_Init(&fx->app.bridge, fx->app.scene, &fx->provider);

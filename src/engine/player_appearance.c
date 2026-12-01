@@ -60,7 +60,7 @@ struct Task_PlayerAppearanceLoad
     int kits[PLAYER_APPEARANCE_PARTS];
     int model_part;
     int model_i;
-    /* Model loaders queued as siblings on the provider's frame queue. */
+    /* Model loads counted on this task (Assets_Await). */
     int pending;
 };
 

@@ -509,8 +509,8 @@ Task_Dat2Preload_Run(
             task->indices_asked_ms = PlatformWindow_Ticks64();
         }
         if( task->bc->base.asset_queue )
-            ToriRS_TaskQueue_AddParallelPoolSubTask(
-                task->bc->base.asset_queue,
+            Task_Spawn(
+                &task->task,
                 CreateTask_Dat2IndexOpen(task->bc, task->table_id, task->step->archive),
                 &task->pending);
         else
@@ -627,8 +627,8 @@ Task_Dat2Preload_Run(
             int n = task->fill_ref->id_count - task->fill_at;
             if( n > PREFETCH_WAVE )
                 n = PREFETCH_WAVE;
-            ToriRS_TaskQueue_AddParallelPoolSubTask(
-                task->bc->base.asset_queue,
+            Task_Spawn(
+                &task->task,
                 CreateTask_Dat2PrefetchWave(
                     task->bc,
                     task->table_id,

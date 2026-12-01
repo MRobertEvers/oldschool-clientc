@@ -468,7 +468,7 @@ app_request_cs1_eval(struct App* app)
     task->app = app;
     PT_INIT(&task->pt);
     RS_CS1Host_SetEvalInflight(&app->cs1_host, true);
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, &task->task);
+    App_TaskDetach(app, &task->task);
 }
 
 int

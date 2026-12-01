@@ -875,8 +875,8 @@ Waiter_Run(struct ToriRS_Task* base, struct ToriRS_IOBatch* io)
         sib->fx = fx;
         sib->due = self->due;
         PT_INIT(&sib->pt);
-        ToriRS_TaskQueue_AddParallelPoolSubTask(fx->runner.queue, &sib->task, &self->join);
-        PT_CONTINUATION_AWAIT_JOIN(fx->runner.queue, join);
+        Task_Spawn(&self->task, &sib->task, &self->join);
+        PT_CONTINUATION_AWAIT_JOIN(join);
     }
     else if( self->mode == W_TURN )
         PT_CONTINUATION_AWAIT_TURN(fx->index);

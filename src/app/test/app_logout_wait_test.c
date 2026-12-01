@@ -462,6 +462,8 @@ pump_over_a_spinner(void)
     app->packet_runner.px = px;
     app->packet_runner.role = TASK_RUNNER_ROLE_MAIN;
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    /* As App_Init: the main queue's awaited children go on the parallel queue. */
+    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
     app->frame_runner.io = ToriRS_IOBatch_New();
     app->frame_runner.px = px;
     app->frame_runner.parallel = 1;

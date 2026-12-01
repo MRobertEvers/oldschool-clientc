@@ -1637,9 +1637,10 @@ task_cs2_make_npc_head(struct Task_CS2Run* self)
 /* ---- the script's side of a wait ------------------------------------------ */
 
 /*
- * Queue `wait` beside the script, counted on its join, for the PT_TASK_JOIN
- * that follows. On the provider's asset queue: the parallel queue the script
- * itself is on. NULL (nothing to wait for) is not counted.
+ * Start `wait` beside the script, counted on its join, for the PT_TASK_JOIN
+ * that follows (Task_Spawn: a script on the main queue puts it on the
+ * parallel queue, one on the parallel queue there too). NULL (nothing to
+ * wait for) is not counted.
  */
 static void
 task_cs2_queue_wait(
@@ -1648,8 +1649,7 @@ task_cs2_queue_wait(
 {
     assert(self);
     assert(self->join == 0);
-    assert(self->provider->asset_queue);
-    (void)ToriRS_TaskQueue_AddParallelPoolSubTask(self->provider->asset_queue, wait, &self->join);
+    (void)Task_Spawn(&self->task, wait, &self->join);
 }
 
 /* The script is going away with its wait task still running: that task runs
@@ -1659,7 +1659,7 @@ task_cs2_drop_wait(struct Task_CS2Run* self)
 {
     assert(self);
     if( self->join > 0 )
-        ToriRS_TaskQueue_DetachJoin(self->host->provider->asset_queue, &self->join);
+        Task_DropSpawned(&self->task, &self->join);
 }
 
 static int

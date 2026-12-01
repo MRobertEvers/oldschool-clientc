@@ -311,6 +311,12 @@ App_QueueParkedPrint(struct App const* app)
     n += TaskRunner_PrintParked(&app->packet_runner, stderr);
     n += TaskRunner_PrintParked(&app->frame_runner, stderr);
     n += TaskRunner_PrintParked(&app->background_runner, stderr);
+    /* And who awaits whom under the main queue's head (its inline child and
+     * its spawned children, from the tasks' parent links). */
+    {
+        struct TaskRunner const* const others[2] = { &app->frame_runner, &app->background_runner };
+        (void)TaskRunner_PrintTree(&app->packet_runner, others, 2, stderr);
+    }
     return n;
 }
 

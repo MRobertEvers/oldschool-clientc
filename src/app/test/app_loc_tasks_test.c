@@ -195,6 +195,8 @@ fixture_init(void)
         Assets_SetLoader(app->assets, faked[i], &loader);
     app->packet_runner.queue = ToriRS_TaskQueue_New();
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    /* As App_Init: the main queue's awaited children go on the parallel queue. */
+    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
     app->frame_runner.io = ToriRS_IOBatch_New();
     app->frame_runner.px = g_fx.px;
     app->frame_runner.parallel = 1;

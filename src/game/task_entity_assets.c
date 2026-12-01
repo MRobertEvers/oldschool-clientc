@@ -248,7 +248,7 @@ npc_body_start(
     task->base_npc_id = key.variant;
     task->npc_id = key.id;
     PT_INIT(&task->pt);
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, &task->task);
+    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(app->provider), &task->task);
     return ASSET_START_LOADING;
 }
 
@@ -559,7 +559,7 @@ player_transmog_start(
     task->npc_id = key.id;
     task->resolved_npc_id = -1;
     PT_INIT(&task->pt);
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, &task->task);
+    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(app->provider), &task->task);
     return ASSET_START_LOADING;
 }
 
@@ -757,7 +757,7 @@ player_held_start(
     task->seq_id = key.id;
     task->gender = key.variant;
     PT_INIT(&task->pt);
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, &task->task);
+    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(app->provider), &task->task);
     return ASSET_START_LOADING;
 }
 

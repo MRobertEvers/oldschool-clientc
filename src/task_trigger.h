@@ -97,7 +97,7 @@ enum ToriRS_ParkOn
  *
  *   ASSET    an asset load counted on the task's join (Assets_Await;
  *            PT_CONTINUATION_AWAIT_ASSET / _ASSETS, TASK_AWAIT_ASSETS).
- *   JOIN     tasks it fanned out (ToriRS_TaskQueue_AddParallelPoolSubTask,
+ *   JOIN     tasks it fanned out (Task_Spawn,
  *            PT_TASK_JOIN; PT_CONTINUATION_AWAIT_JOIN when it can be cancelled).
  *   TURN     an earlier task for the same key ending (PT_CONTINUATION_AWAIT_TURN:
  *            that task's `ended` trigger).

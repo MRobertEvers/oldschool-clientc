@@ -50,7 +50,7 @@ GroupMount_AskComponentPackModels(
  * continuation that loads and binds them.
  *
  * Queued beside the task that needs the group and joined by it
- * (ToriRS_TaskQueue_AddParallelPoolSubTask on the provider's asset queue, then
+ * (Task_Spawn: beside a main-queue asker, on the parallel queue; then
  * PT_TASK_JOIN). When nobody waits for it any more by the time its loads end
  * -- the asker was cancelled or freed, which detaches the join -- it does not
  * bake. A ComponentPack the cache does not hold is not baked; the asker sees the group

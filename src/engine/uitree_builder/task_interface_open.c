@@ -785,10 +785,9 @@ Task_InterfaceOpen_Run(
      * VISUAL: the mount does not wait for them, and the client's parallel
      * task binds them when they arrive (app/app_tasks_mounts.c). */
     assert(self->host->bridge == self->bridge);
-    assert(self->provider->asset_queue);
     self->was_baked = interface_group_in_tree(self->tree, self->interface_id);
-    (void)ToriRS_TaskQueue_AddParallelPoolSubTask(
-        self->provider->asset_queue,
+    (void)Task_Spawn(
+        &self->task,
         CreateTask_GroupMount(self->host, self->interface_id, -1),
         &self->join);
     PT_TASK_JOIN(join);
@@ -1040,7 +1039,7 @@ Task_InterfaceOpen_Free(struct ToriRS_Task* base)
     assert(self);
     /* Freed mid-wait: its group mount runs on, counting into nothing. */
     if( self->join > 0 )
-        ToriRS_TaskQueue_DetachJoin(self->provider->asset_queue, &self->join);
+        Task_DropSpawned(&self->task, &self->join);
     /* Both lists are the task's own scratch (ToriRS_TaskMem). */
     ToriMem_Free(base->mem, self->onloads);
     ToriMem_Free(base->mem, self->runtime_hooks);

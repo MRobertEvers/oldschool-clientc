@@ -561,11 +561,13 @@ struct App
      *      settle nor the packet pump steps it; a job with a deadline is
      *      finished by its owner (App_WorldJobPoll), the one exception, and
      *      an explicit one.
-     *   5. A PACKET HANDLER puts work that waits on an asset it does not need
-     *      in order to continue on the parallel queue, as an ordinary task
-     *      (app/app_continuation.h), and work too long for a frame on the
-     *      background queue (the REBUILD's world job). What it needs in
-     *      order to continue it awaits on the main queue.
+     *   5. A PACKET HANDLER DETACHES work that waits on an asset it does not
+     *      need in order to continue (App_ContinuationDetach -> App_TaskDetach,
+     *      today onto the parallel queue; app/app_continuation.h), and puts
+     *      work too long for a frame on the background queue (the REBUILD's
+     *      world job). What it needs in order to continue it AWAITS: inline,
+     *      or with Task_Spawn, which puts a main-queue task's children on the
+     *      parallel queue (the main queue's children queue, set in App_Init).
      *   6. RESULTS BY QUEUE: RENDER is legal on the main queue only; SPENT on
      *      the background queue only (asyncio.h has the table); there is no
      *      "blocked" result on any queue -- a task that waits parks. Only the
@@ -594,8 +596,11 @@ struct App
      * The frame queue (the parallel queue): parallel, pumped to a standstill
      * every App_RunOnce with no time limit (App_PumpAsync), and stepped by
      * the main queue's drain while the main queue's head is parked on it. A
-     * frame is never withheld for a task on it. Asset loads, continuations,
-     * sign-in, file saves -- no client script. Owns queue + io + px. Nothing
+     * frame is never withheld for a task on it. The children main- and
+     * parallel-queue tasks await (Task_Spawn), the assets table's loads
+     * (CacheProvider_AssetLoadQueue), and every detached task
+     * (App_TaskDetach: continuations, sign-in, file saves) -- no client
+     * script. Owns queue + io + px. Nothing
      * settles a transaction on it, so its had_work latch is never set.
      */
     struct TaskRunner frame_runner;
@@ -811,7 +816,7 @@ struct App
      *
      * A plugin's call cannot wait, so it answers PENDING and queues the load;
      * `join` is the count the frame queue decrements when that load ENDS,
-     * however it ends (ToriRS_TaskQueue_AddParallelPoolSubTask). That is what
+     * however it ends (a counted add, as Task_Spawn makes). That is what
      * tells "still loading" from "the load ran and there is no such record" --
      * the second is MISSING (or, for a script, the lookup's own miss), never a
      * PENDING the caller would ask about for the rest of the session. Keyed
@@ -3656,6 +3661,19 @@ App_AsyncMoved(const struct App* app);
  *  it out, and goes back to its frames the moment the answer lands. */
 int
 App_MainQueueWaitsOnRead(const struct App* app);
+
+/**
+ * DETACH `task`: start it and do not wait for it -- a file save, a sign-in,
+ * a plugin read, a thumbnail's load, a continuation (App_ContinuationDetach).
+ * Nothing may await a detached task; it ends on its own. The one place such
+ * a task is queued: today the parallel queue (app_continuation.c), as every
+ * one of these adds was before; the next phase moves it to the deferred
+ * (background) queue there and nowhere else. No caller names a queue.
+ */
+void
+App_TaskDetach(
+    struct App* app,
+    struct ToriRS_Task* task);
 
 /** WHAT IS PARKED ON WHAT: one stderr line per task on any of the three
  *  queues that waits -- on its read, a trigger, a count or a cycle -- with

@@ -40,7 +40,7 @@
  *
  * Only two of those arrows are dependencies: the track names the instruments,
  * an instrument names its samples. The rest are SETS, and a set is one
- * sub-task per member (ToriRS_TaskQueue_AddParallelPoolSubTask) waited for
+ * sub-task per member (Task_Spawn) waited for
  * once at the end (PT_TASK_JOIN). So this file is a song task that fans out
  * instruments, an instrument task that fans out samples, and a sample task.
  *
@@ -703,8 +703,9 @@ Task_Dat2MusicLoad_Run(
     /* Unpacked on the compute queue, in steps (the note at the top of this
      * file); the job takes the archive and writes the song here. */
     assert(task->bc->base.compute_queue);
-    ToriRS_TaskQueue_AddParallelPoolSubTask(
-        task->bc->base.compute_queue, create_unpack(task->song_id, archive, &task->song),
+    /* Not Task_Spawn yet: the next phase puts it where its loader is. */
+    Task_SpawnOn(
+        &task->task, task->bc->base.compute_queue, create_unpack(task->song_id, archive, &task->song),
         &task->unpacking);
     archive = NULL;
     TASK_AWAIT_JOIN(&task->task, &task->pt, task->unpacking);
@@ -746,8 +747,8 @@ Task_Dat2MusicLoad_Run(
      * instruments that can never be installed is work thrown away.
      */
     for( int i = 0; i < task->song->patch_count && i < TORIRS_MUSIC_MAX_PATCHES; i++ )
-        ToriRS_TaskQueue_AddParallelPoolSubTask(
-            task->bc->base.asset_queue,
+        Task_Spawn(
+            &task->task,
             create_patch_load(
                 task->bc, task->player, task->song, i, task->rs2012_audio, &task->failed),
             &task->pending);
@@ -809,8 +810,8 @@ Task_Dat2MusicLoad_Run(
                 task->slots[task->slot_count].table = table;
                 task->slots[task->slot_count].id = id;
                 task->slots[task->slot_count].archive = NULL;
-                ToriRS_TaskQueue_AddParallelPoolSubTask(
-                    task->bc->base.asset_queue,
+                Task_Spawn(
+                    &task->task,
                     create_sample_read(&task->slots[task->slot_count]),
                     &task->pending);
                 task->slot_count++;
@@ -828,8 +829,9 @@ Task_Dat2MusicLoad_Run(
     if( task->setup_archive || task->slot_count > 0 )
     {
         assert(task->bc->base.compute_queue);
-        ToriRS_TaskQueue_AddParallelPoolSubTask(
-            task->bc->base.compute_queue,
+        /* Not Task_Spawn yet: the next phase puts it where its loader is. */
+        Task_SpawnOn(
+            &task->task, task->bc->base.compute_queue,
             create_decode(
                 task->bc, task->player, task->rs2012_audio, task->setup_archive,
                 task->slots, task->slot_count),

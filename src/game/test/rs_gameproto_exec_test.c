@@ -1856,6 +1856,8 @@ main(void)
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        /* As App_Init: the main queue's awaited children go on the parallel queue. */
+        ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->provider = exec_test_provider_new();
         App_AssetsInit(app);
         App_PendingInit(app);
@@ -2440,6 +2442,8 @@ main(void)
         app->provider = provider;
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        /* As App_Init: the main queue's awaited children go on the parallel queue. */
+        ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New();
         App_PendingInit(app);
         app->phase.app_state = APP_STATE_READY;
@@ -2534,6 +2538,8 @@ main(void)
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        /* As App_Init: the main queue's awaited children go on the parallel queue. */
+        ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New();
         App_PendingInit(app);
         app->phase.app_state = APP_STATE_READY;
@@ -2634,6 +2640,8 @@ main(void)
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        /* As App_Init: the main queue's awaited children go on the parallel queue. */
+        ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New();
         App_PendingInit(app);
         model = UIIfModels_ClaimPlayerModel(

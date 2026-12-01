@@ -355,8 +355,9 @@ Task_Dat2WorldMapLoad_Run(
     /* The decoding is the compute queue's; this task waits for it as for any
      * fan-out. The map is on the provider when it ends (or it said why not). */
     assert(task->bc->base.compute_queue);
-    ToriRS_TaskQueue_AddParallelPoolSubTask(
-        task->bc->base.compute_queue, create_worldmap_decode(task), &task->decoding);
+    /* Not Task_Spawn yet: the next phase puts it where its loader is. */
+    Task_SpawnOn(
+        &task->task, task->bc->base.compute_queue, create_worldmap_decode(task), &task->decoding);
     TASK_AWAIT_JOIN(&task->task, &task->pt, task->decoding);
 
     PT_END(&task->pt);

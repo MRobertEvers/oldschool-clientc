@@ -255,7 +255,7 @@ struct RS_Continuation
      * the last awaited attempt ended. */
     int join;
     enum AssetOutcome outcome;
-    /* The task this header is embedded in (RS_Continuation_Detach sets it):
+    /* The task this header is embedded in (RS_Continuation_List sets it):
      * what a cancel wakes, and whose end a later task for the key waits on.
      * NULL for a header listed by hand (a rebuild's). */
     struct ToriRS_Task* task;

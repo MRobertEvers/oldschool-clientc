@@ -113,8 +113,8 @@ app_plugin_asset_read(
     if( !app->plugins )
         return 0;
     app_plugin_asset_saved_path(app, plugin, name, saved, sizeof(saved));
-    ToriRS_TaskQueue_Add(
-        app->frame_runner.queue, CreateTask_PluginAssetRead(app->plugins, plugin, name, saved));
+    App_TaskDetach(
+        app, CreateTask_PluginAssetRead(app->plugins, plugin, name, saved));
     return 1;
 }
 
@@ -136,7 +136,7 @@ app_plugin_script_read(
 
     if( !app->plugins )
         return 0;
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_PluginScriptRead(path, serial, deliver, deliver_user));
+    App_TaskDetach(app, CreateTask_PluginScriptRead(path, serial, deliver, deliver_user));
     return 1;
 }
 
@@ -169,7 +169,7 @@ app_plugin_asset_write(
             name);
         return 0;
     }
-    ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_PluginAssetWrite(saved, data, size));
+    App_TaskDetach(app, CreateTask_PluginAssetWrite(saved, data, size));
     return 1;
 }
 
@@ -445,9 +445,8 @@ app_plugin_files_request(
     assert(verb);
     assert(body);
 
-    ToriRS_TaskQueue_Add(
-        app->frame_runner.queue,
-        CreateTask_PluginFiles(verb, body, size, serial, app_plugin_files_delivered, app));
+    App_TaskDetach(
+        app, CreateTask_PluginFiles(verb, body, size, serial, app_plugin_files_delivered, app));
     return 1;
 }
 
@@ -482,9 +481,8 @@ app_plugin_capture_read(
     assert(app);
     assert(path);
 
-    ToriRS_TaskQueue_Add(
-        app->frame_runner.queue,
-        CreateTask_PluginFileRead(path, serial, app_plugin_capture_delivered, app));
+    App_TaskDetach(
+        app, CreateTask_PluginFileRead(path, serial, app_plugin_capture_delivered, app));
     return 1;
 }
 
@@ -614,8 +612,8 @@ app_plugin_screenshots_write(
      * resolved when it was asked for. */
     for( char const* path = PluginScreenshots_Take(&app->plugin_screenshots); path;
          path = PluginScreenshots_Take(&app->plugin_screenshots) )
-        ToriRS_TaskQueue_Add(
-            app->frame_runner.queue, CreateTask_PluginAssetWrite(path, png, (int)png_size));
+        App_TaskDetach(
+            app, CreateTask_PluginAssetWrite(path, png, (int)png_size));
 
     mz_free(png);
 }

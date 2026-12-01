@@ -195,8 +195,9 @@ Task_Dat1SoundLoad_Run(
         int const queue_delay = RSCache_SoundEffectTrim(bank->effects[task->sound_id]);
 
         assert(task->bc->base.compute_queue);
-        ToriRS_TaskQueue_AddParallelPoolSubTask(
-            task->bc->base.compute_queue,
+        /* Not Task_Spawn yet: the next phase puts it where its loader is. */
+        Task_SpawnOn(
+            &task->task, task->bc->base.compute_queue,
             create_render(task->bc, task->sound_id, bank->effects[task->sound_id], queue_delay),
             &task->rendering);
     }

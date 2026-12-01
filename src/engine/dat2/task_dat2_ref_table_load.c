@@ -91,7 +91,6 @@ ref_table_start(
     assert(key.id < RSCACHE_DAT2_TABLE_COUNT);
     if( dat2_buildcache_reference_table_has(bc, key.id) )
         return ASSET_START_HERE;
-    assert(bc->base.asset_queue && "a reference table loads on the provider's asset queue");
     task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat2RefTableLoad_VTable;
@@ -99,7 +98,7 @@ ref_table_start(
     task->bc = bc;
     task->table_id = key.id;
     PT_INIT(&task->pt);
-    ToriRS_TaskQueue_Add(bc->base.asset_queue, &task->task);
+    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(&bc->base), &task->task);
     return ASSET_START_LOADING;
 }
 

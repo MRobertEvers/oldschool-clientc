@@ -3774,6 +3774,14 @@ CacheProvider_SetAssetQueue(
     provider->asset_queue = queue;
 }
 
+struct ToriRS_TaskQueue*
+CacheProvider_AssetLoadQueue(struct CacheProvider* provider)
+{
+    assert(provider);
+    assert(provider->asset_queue);
+    return provider->asset_queue;
+}
+
 void
 CacheProvider_SetComputeQueue(
     struct CacheProvider* provider,

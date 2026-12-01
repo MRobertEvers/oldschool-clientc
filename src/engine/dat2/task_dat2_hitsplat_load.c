@@ -212,21 +212,20 @@ Task_Dat2HitsplatLoad_Run(
      * precisely the bug this is fixing.
      */
     /*
-     * Queued as siblings on the frame queue and joined: the sprites are
+     * Started beside this task (Task_Spawn) and joined: the sprites are
      * independent of one another, and awaited one after another they were a
      * network round trip apiece on a streamed cache -- this loop and the
      * healthbar one were 200 of the 251 round trips a browser paid before the
      * title screen. The fan-out is this task's: it does not pass the join
-     * until every sibling has ended. AddParallelPoolSubTask does not count the NULL that
+     * until every sibling has ended. Task_Spawn does not count the NULL that
      * CreateTask_SpriteLoad returns for a sprite already resident.
      */
-    assert(task->bc->base.asset_queue);
     for( int i = 0; i < task->hitsplats->count; i++ )
     {
         if( task->hitsplats->sprite_ids[i] < 0 )
             continue;
-        ToriRS_TaskQueue_AddParallelPoolSubTask(
-            task->bc->base.asset_queue,
+        Task_Spawn(
+            &task->task,
             CreateTask_SpriteLoad(&task->bc->base, task->hitsplats->sprite_ids[i]),
             &task->pending);
     }

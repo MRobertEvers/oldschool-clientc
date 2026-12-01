@@ -97,6 +97,8 @@ fixture_init(struct Fixture* fx)
     assert(fx->app);
     fx->app->frame_runner.queue = ToriRS_TaskQueue_New();
     fx->app->packet_runner.queue = ToriRS_TaskQueue_New();
+    /* As App_Init: the main queue's awaited children go on the parallel queue. */
+    ToriRS_TaskQueue_SetChildren(fx->app->packet_runner.queue, fx->app->frame_runner.queue);
     fx->app->assets = Assets_New();
     loader.start = fake_start;
     loader.resident = fake_resident;

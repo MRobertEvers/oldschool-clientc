@@ -605,7 +605,7 @@ app_hk_io_tick(
             app_mapeditor_state(app)->hotkeys.io_state = 3;
             return;
         }
-        ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_EditorHotkeysLoad(&app_mapeditor_state(app)->hotkeys.load, app_mapeditor_state(app)->hotkeys.path));
+        App_TaskDetach(app, CreateTask_EditorHotkeysLoad(&app_mapeditor_state(app)->hotkeys.load, app_mapeditor_state(app)->hotkeys.path));
         app_mapeditor_state(app)->hotkeys.io_state = 1;
         return;
     }
@@ -632,7 +632,7 @@ app_hk_io_tick(
     }
     if( ui->hotkeys.serial != app_mapeditor_state(app)->hotkeys.saved_serial )
     {
-        ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_EditorHotkeysSave(&ui->hotkeys, app_mapeditor_state(app)->hotkeys.path));
+        App_TaskDetach(app, CreateTask_EditorHotkeysSave(&ui->hotkeys, app_mapeditor_state(app)->hotkeys.path));
         app_mapeditor_state(app)->hotkeys.saved_serial = ui->hotkeys.serial;
     }
 }
@@ -653,7 +653,7 @@ app_hk_recent_tick(
             app_mapeditor_state(app)->hotkeys.recent_state = 3;
             return;
         }
-        ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_EditorRecentLoad(&app_mapeditor_state(app)->hotkeys.recent_load, app_mapeditor_state(app)->hotkeys.recent_path));
+        App_TaskDetach(app, CreateTask_EditorRecentLoad(&app_mapeditor_state(app)->hotkeys.recent_load, app_mapeditor_state(app)->hotkeys.recent_path));
         app_mapeditor_state(app)->hotkeys.recent_state = 1;
         return;
     }
@@ -686,7 +686,7 @@ app_hk_recent_tick(
     }
     if( ui->recent.serial != app_mapeditor_state(app)->hotkeys.recent_saved_serial )
     {
-        ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_EditorRecentSave(&ui->recent, app_mapeditor_state(app)->hotkeys.recent_path));
+        App_TaskDetach(app, CreateTask_EditorRecentSave(&ui->recent, app_mapeditor_state(app)->hotkeys.recent_path));
         app_mapeditor_state(app)->hotkeys.recent_saved_serial = ui->recent.serial;
     }
 }

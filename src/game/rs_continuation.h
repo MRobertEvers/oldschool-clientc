@@ -10,7 +10,7 @@
  * <Layer>_<What>Continuation (App_NpcBodyContinuation,
  * RS_LocChangeContinuation, a host hook widget_<what>_continuation). A caller
  * can then see that the call returns at once and the change lands later.
- * RS_Continuation_Detach asserts the name.
+ * RS_Continuation_List asserts the name.
  *
  * The handler makes ONE task carrying its own data, copied from the packet
  * (the resolved tile, ids, labels, the view, the scene serial, the arrival
@@ -63,7 +63,7 @@
  *
  * The macros below read `self->task`, `self->pt` and `self->cont`, as
  * PT_TASK_JOIN does. The header is listed in the pending index (game/
- * rs_pending.h) from when the task is added (RS_Continuation_Detach) to when it
+ * rs_pending.h) from when the task is listed (RS_Continuation_List) to when it
  * is freed (RS_Continuation_Release, the one call its free makes), so a later
  * packet, a rebuild, a logout or a test can find it and cancel it.
  *
@@ -82,9 +82,40 @@
 #include <string.h>
 
 /**
- * List `cont` in `index` (see RS_Pending_List) and add `task` to `queue`, the
- * parallel queue, as an ordinary task. `task` is the task `cont` is embedded
+ * List `cont` in `index` (see RS_Pending_List) as the continuation `task`,
+ * which is then queued by the caller (RS_Continuation_Detach, or the
+ * client's App_ContinuationDetach). `task` is the task `cont` is embedded
  * in, made and initialised (vtable, PT_INIT) and on no queue.
+ */
+static inline void
+RS_Continuation_List(
+    struct RS_Pending* index,
+    struct ToriRS_Task* task,
+    struct RS_Continuation* cont,
+    int kind,
+    struct RS_PendingKey key,
+    int view,
+    uint32_t scene_serial,
+    uint32_t arrived_cycle)
+{
+    assert(index);
+    assert(task);
+    assert(task->vtable);
+    assert(cont);
+    /* Every continuation says so in its name (Task_<What>Continuation), so
+     * that stall and profile output, and a reader of the call that starts
+     * one, can see it returns at once and its change lands later. */
+    assert(strstr(task->name, "Continuation"));
+    RS_Pending_List(index, cont, kind, key, view, scene_serial, arrived_cycle);
+    /* So a cancel can wake it, and a later task for its key wait for its
+     * end (PT_CONTINUATION_AWAIT_TURN). */
+    cont->task = task;
+}
+
+/**
+ * List `cont` in `index` (RS_Continuation_List) and add `task` to `queue`,
+ * the owner's parallel queue, as an ordinary task: for an owner with no
+ * Task_Detach of its own (scriptrun, the tests).
  */
 static inline void
 RS_Continuation_Detach(
@@ -99,18 +130,7 @@ RS_Continuation_Detach(
     uint32_t arrived_cycle)
 {
     assert(queue);
-    assert(index);
-    assert(task);
-    assert(task->vtable);
-    assert(cont);
-    /* Every continuation says so in its name (Task_<What>Continuation), so
-     * that stall and profile output, and a reader of the call that starts
-     * one, can see it returns at once and its change lands later. */
-    assert(strstr(task->name, "Continuation"));
-    RS_Pending_List(index, cont, kind, key, view, scene_serial, arrived_cycle);
-    /* So a cancel can wake it, and a later task for its key wait for its
-     * end (PT_CONTINUATION_AWAIT_TURN). */
-    cont->task = task;
+    RS_Continuation_List(index, task, cont, kind, key, view, scene_serial, arrived_cycle);
     ToriRS_TaskQueue_Add(queue, task);
 }
 
@@ -180,7 +200,7 @@ RS_Continuation_AskTurn(
     earlier = RS_Pending_EarlierTask(index, cont);
     if( !earlier )
         return 0;
-    /* Listed by RS_Continuation_Detach, so it is a task, queued (its end is
+    /* Listed by RS_Continuation_List, so it is a task, queued (its end is
      * primed) until it is freed, which unlists it. */
     assert(earlier->task);
     RS_Pending_NoteTurnWait(index);
@@ -275,17 +295,16 @@ RS_Continuation_AssetHere(struct RS_Continuation const* cont)
 
 /**
  * (b) wait until every sibling counted on `self->join_field` (an int on the
- * task, filled by ToriRS_TaskQueue_AddParallelPoolSubTask on `queue`) has
- * ended, or the task is cancelled; on a cancel the siblings are detached
- * (they run on and end on their own, counting into nothing). A suspension
- * point.
+ * task, filled by Task_Spawn) has ended, or the task is cancelled; on a
+ * cancel the siblings are dropped (Task_DropSpawned: they run on and end on
+ * their own, counting into nothing). A suspension point.
  */
-#define PT_CONTINUATION_AWAIT_JOIN(queue, join_field)                                                  \
+#define PT_CONTINUATION_AWAIT_JOIN(join_field)                                                         \
     do                                                                                             \
     {                                                                                              \
         RS_CONTINUATION_PARK_COUNT(TORIRS_TASK_WAIT_JOIN, &self->join_field);                          \
         if( self->join_field > 0 )                                                                 \
-            ToriRS_TaskQueue_DetachJoin((queue), &self->join_field);                               \
+            Task_DropSpawned(&self->task, &self->join_field);                                      \
     } while( 0 )
 
 /**

@@ -241,10 +241,10 @@ app_cs2jit_init(struct App* app)
         else
         {
             app->cs2jit_store = 1;
-            /* An ordinary task on the parallel queue: not on the main queue,
-             * so it holds no frame and no settle gate, and no script waits
-             * for it (a script that loads first is built in memory). */
-            ToriRS_TaskQueue_Add(app->frame_runner.queue, CreateTask_CS2JitPackLoad(app->cs2jit));
+            /* Detached: not on the main queue, so it holds no settle gate,
+             * and no script waits for it (a script that loads first is
+             * built in memory). */
+            App_TaskDetach(app, CreateTask_CS2JitPackLoad(app->cs2jit));
         }
     }
     CacheProvider_SetCS2Jit(app->provider, enabled, app->cs2jit);
@@ -458,6 +458,10 @@ App_Init(
     app->packet_runner.io = ToriRS_IOBatch_New();
     app->packet_runner.queue = ToriRS_TaskQueue_New();
     app->packet_runner.px = app->frame_runner.px;
+    /* Only the main queue's head runs, so what a task on it awaits runs
+     * beside it on the parallel queue (Task_Spawn). The parallel and the
+     * background queue keep their children. */
+    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
 
     /* The background queue (app_world_job.c): given time, never drained. */
     app_background_runner_init(app);
@@ -606,9 +610,10 @@ App_Init(
         app->provider = CacheMounts_OpenDat1BuildCache(&app->cache_mounts);
     else
         app->provider = CacheMounts_OpenDat2BuildCache(&app->cache_mounts);
-    /* Every loader that fans out needs somewhere to put its siblings, and the
-     * parallel frame queue is that place; what one then has to compute goes
-     * on the background queue -- CacheProvider::asset_queue, ::compute_queue. */
+    /* The assets table's loads go on the parallel queue (asset_queue, read
+     * only through CacheProvider_AssetLoadQueue); what a loader then has to
+     * compute goes on the background queue (compute_queue). A loader's own
+     * siblings go where the loader is (Task_Spawn). */
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
     CacheProvider_SetComputeQueue(app->provider, app->background_runner.queue);
     App_AssetsInit(app);

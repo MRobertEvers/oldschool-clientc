@@ -211,9 +211,8 @@ cache_loader_start(
     struct CacheProvider* provider = (struct CacheProvider*)data;
     struct AssetLoadTask* task = AssetLoadTask_New(assets, key, cache_loader_resident, provider);
 
-    assert(provider->asset_queue);
     return AssetLoadTask_Start(
-        task, AssetCache_LoadTask(provider, key, task->args), provider->asset_queue);
+        task, AssetCache_LoadTask(provider, key, task->args), CacheProvider_AssetLoadQueue(provider));
 }
 
 void

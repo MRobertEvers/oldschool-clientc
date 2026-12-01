@@ -671,7 +671,7 @@ create_sprite_load(
     if( sprite_id < 0 )
         return NULL;
     /* Already resident in the procedural store: nothing to do, and NULL is
-     * what AddParallelPoolSubTask takes for that. */
+     * what Task_Spawn takes for that. */
     if( !out_pack && proctex_sprite_get(bc, sprite_id) )
         return NULL;
 
@@ -827,8 +827,8 @@ Task_Dat2TextureLoad_Run(
          * before it can name the next -- but the SPRITES it reaches are a set
          * the moment that walk ends. */
         for( int i = 0; i < task->dep_sprite_count; i++ )
-            ToriRS_TaskQueue_AddParallelPoolSubTask(
-                task->bc->base.asset_queue,
+            Task_Spawn(
+                &task->task,
                 create_sprite_load(task->bc, task->dep_sprites[i], NULL, NULL),
                 &task->pending);
         TASK_AWAIT_JOIN(&task->task, &task->pt, task->pending);
@@ -886,8 +886,8 @@ Task_Dat2TextureLoad_Run(
      * Each sibling hands its decoded pack back into the slot it was given,
      * which is stable because we are parked on the join that counts them. */
     for( int i = 0; i < task->def->sprite_ids_count; i++ )
-        ToriRS_TaskQueue_AddParallelPoolSubTask(
-            task->bc->base.asset_queue,
+        Task_Spawn(
+            &task->task,
             create_sprite_load(
                 task->bc, task->def->sprite_ids[i], &task->packs[i], &task->failed),
             &task->pending);
