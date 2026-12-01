@@ -477,6 +477,29 @@ CamScript_Rebase(struct CamScript* cam)
     CamScript_StopShakes(cam);
 }
 
+void
+CamScript_Shift(
+    struct CamScript* cam,
+    int dx,
+    int dz)
+{
+    assert(cam);
+    cam->move_lx -= dx;
+    cam->move_lz -= dz;
+    cam->look_lx -= dx;
+    cam->look_lz -= dz;
+    cam->move_cycles.x0 -= dx * 128;
+    cam->move_cycles.z0 -= dz * 128;
+    cam->move_cycles.x1 -= dx * 128;
+    cam->move_cycles.z1 -= dz * 128;
+    cam->move_cycles.arc_path.cx -= dx * 128;
+    cam->move_cycles.arc_path.cz -= dz * 128;
+    cam->look_cycles.x0 -= dx * 128;
+    cam->look_cycles.z0 -= dz * 128;
+    cam->look_cycles.x1 -= dx * 128;
+    cam->look_cycles.z1 -= dz * 128;
+}
+
 int
 CamScript_SetUnlock(
     struct CamScript* cam,

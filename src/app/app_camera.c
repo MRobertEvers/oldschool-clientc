@@ -1331,6 +1331,11 @@ app_world_camera_follow(
     player = World_EntityPoolGet(&app->world->entities.player, world_idx);
     if( !player )
         return;
+    /* Parked off the old scene in a background rebuild's window (a
+     * teleport): the camera stays where it is until the swap places the
+     * player in the new scene (rs_entity_apply.c, window_off_scene). */
+    if( player->view_placement.parked )
+        return;
 
     target_x = (int)player->draw_position.x;
     target_z = (int)player->draw_position.z;

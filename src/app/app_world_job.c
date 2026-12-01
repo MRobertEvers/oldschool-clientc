@@ -998,6 +998,9 @@ App_WorldJobStart(
         {
             app->world->window_dx = RS_SceneFrame_DeltaX(&frame);
             app->world->window_dz = RS_SceneFrame_DeltaZ(&frame);
+            /* The cutscene camera's rebase, where a blocking rebuild does it:
+             * before any packet behind the REBUILD. */
+            CamScript_Rebase(&app->cam_script);
         }
     }
     if( WorldBuilder_TimingOn() )
@@ -1445,6 +1448,33 @@ app_world_job_drop_requested(struct App* app)
 }
 
 
+/*
+ * A frame of a translated window: when the local player has left the old
+ * scene entirely (a teleport parks it, rs_entity_apply.c), the old scene has
+ * nothing of where the player is -- the viewport shows "Loading - please
+ * wait." until the swap lands the load (App_WorldLoadFinish), as a blocking
+ * rebuild does; the camera holds (app_camera.c).
+ */
+static void
+app_world_job_window_frame(struct App* app)
+{
+    struct WorldEntity_Player const* player;
+    int world_idx;
+
+    if( !app->world || (app->world->window_dx == 0 && app->world->window_dz == 0) )
+        return;
+    if( WorldLoadState_Inflight(&app->world_load) )
+        return;
+    if( !RS_EntitySync_FindPlayer(
+            &app->esync, app->esync.local_pid >= 0 ? app->esync.local_pid : 2047, &world_idx, NULL) )
+        return;
+    player = World_EntityPoolGet(&app->world->entities.player, world_idx);
+    if( !player || !player->view_placement.parked )
+        return;
+    WorldLoadState_Stall(&app->world_load);
+    RedrawRequest_Raise(&app->redraw_request);
+}
+
 void
 app_world_job_contract_frame(
     struct App* app,
@@ -1453,6 +1483,7 @@ app_world_job_contract_frame(
     assert(app);
     if( !WorldRebuildJob_Pending(&app->world_job) )
         return;
+    app_world_job_window_frame(app);
     g_job_tally.frames++;
     if( committed )
         g_job_tally.committed++;

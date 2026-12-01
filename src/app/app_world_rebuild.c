@@ -662,8 +662,13 @@ App_WorldRebuildShift(
     }
 
     /* Cutscene camera (deob client.java's rebase: field904 = false; the targets
-     * and rates stay, as there). */
-    CamScript_Rebase(&app->cam_script);
+     * and rates stay, as there). After a translated window the rebase was
+     * done at the REBUILD (App_WorldJobStart), and a script the window set is
+     * in the old scene's tiles: it moves with the scene instead. */
+    if( world->window_dx != 0 || world->window_dz != 0 )
+        CamScript_Shift(&app->cam_script, base_dx, base_dz);
+    else
+        CamScript_Rebase(&app->cam_script);
 
     /* Minimenu (deob field766 = 0): the rebuild closes an open popup, it does
      * not reconfigure it. Hide, never Reset — Reset also clears font_id, and
