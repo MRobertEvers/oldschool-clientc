@@ -1256,21 +1256,24 @@ es3_stream_set_append_vbo(
 }
 
 /* glBufferSubData of a VBO's vertices [first, end) into the bound `target`
- * buffer, which holds vertex i at byte i * stride: one call per run. */
+ * buffer, which holds vertex `buffer_first` + i at byte i * stride (an arena,
+ * a static page; 0 for a buffer that is the whole VBO): one call per run. */
 static void
 es3_buffer_sub_vbo(
     GLenum target,
     const struct TRSPK_VBO* vbo,
     uint32_t first,
-    uint32_t end)
+    uint32_t end,
+    uint32_t buffer_first)
 {
     assert(vbo);
+    assert(first >= buffer_first);
     while( first < end )
     {
         uint32_t const run = trspk_vbo_run(vbo, first, end);
         glBufferSubData(
             target,
-            (GLintptr)((uint64_t)first * vbo->stride),
+            (GLintptr)((uint64_t)(first - buffer_first) * vbo->stride),
             (GLsizeiptr)((size_t)run * vbo->stride),
             trspk_vbo_at(vbo, first));
         first += run;
@@ -1310,13 +1313,7 @@ es3_upload_group(
         return true;
     }
     if( !group->reset_each_frame && !trspk_vbo_is_dirty(group->vbo_cpu) )
-        return group->vbo_gpu != 0u;
-    if( !group->reset_each_frame )
-    {
-        if( !group->vbo_gpu )
-            glGenBuffers(1, &group->vbo_gpu);
-        es3_bind_array_buffer(renderer, group->vbo_gpu);
-    }
+        return true;
 
     if( group->reset_each_frame )
     {
@@ -1345,21 +1342,14 @@ es3_upload_group(
         return true;
     }
 
-    if( vertex_count > group->gpu_capacity )
-    {
-        uint32_t const capacity = trspk_gpu_capacity_for(ES3_GPU_BUFFER_INIT, vertex_count, 1024u);
-        glBufferData(
-            GL_ARRAY_BUFFER,
-            (GLsizeiptr)((size_t)capacity * renderer->vertex_size),
-            NULL,
-            GL_STATIC_DRAW);
-        group->gpu_capacity = capacity;
-        /* Nothing is in a buffer that did not exist a moment ago. */
-        trspk_vbo_set_dirty(group->vbo_cpu);
-    }
-    /* Upload only what changed. The static group is one buffer holding every
-     * retained model, and its flag is set by any one of them re-baking; the
-     * bake records which vertices it wrote, and this sends that span. */
+    /* The static group: one pool buffer per page of its CPU copy
+     * (core/trspk_bake.h, POSE PAGES). A page a frame in flight may read is
+     * never written: the module hands back a spare, the page's old contents
+     * are copied across on the GPU, the new span written over them, and the
+     * page's draws use the spare from now on. Pages past the group's end go
+     * back. */
+    assert(group == &renderer->groups[TRSPK_VBO_GROUP_STATIC]);
+    trspk_bake_pages_trim(&renderer->bake, (vertex_count + TRSPK_PAGE_VERTICES - 1u) >> TRSPK_PAGE_SHIFT);
     end = vertex_count;
     if( group->vbo_cpu->dirty_end > group->vbo_cpu->dirty_first )
     {
@@ -1370,12 +1360,49 @@ es3_upload_group(
         if( first > end )
             first = end;
     }
-    byte_count = (size_t)(end - first) * renderer->vertex_size;
-    if( byte_count > 0u )
+    while( first < end )
     {
-        es3_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, first, end);
+        uint32_t const page = first >> TRSPK_PAGE_SHIFT;
+        uint32_t const page_first = page << TRSPK_PAGE_SHIFT;
+        uint32_t const page_used = vertex_count - page_first < TRSPK_PAGE_VERTICES ? vertex_count - page_first
+                                                                                  : TRSPK_PAGE_VERTICES;
+        uint32_t span_first = first;
+        uint32_t span_end = end - page_first < TRSPK_PAGE_VERTICES ? end : page_first + TRSPK_PAGE_VERTICES;
+        uint32_t previous = 0u;
+        bool fresh = false;
+        GLuint const buffer = (GLuint)trspk_bake_page_write(&renderer->bake, page, &previous, &fresh);
+        uint32_t const next = span_end;
+        if( !buffer )
+            return false;
+        if( fresh )
+        {
+            /* A page buffer new to the page holds none of it. */
+            span_first = page_first;
+            span_end = page_first + page_used;
+        }
+        else if( previous )
+        {
+            /* What the write does not cover, from the buffer it replaces. */
+            uint32_t const stride = renderer->vertex_size;
+            glBindBuffer(GL_COPY_READ_BUFFER, (GLuint)previous);
+            glBindBuffer(GL_COPY_WRITE_BUFFER, buffer);
+            if( span_first > page_first )
+                glCopyBufferSubData(
+                    GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, (GLsizeiptr)((size_t)(span_first - page_first) * stride));
+            if( span_end < page_first + page_used )
+                glCopyBufferSubData(
+                    GL_COPY_READ_BUFFER,
+                    GL_COPY_WRITE_BUFFER,
+                    (GLintptr)((size_t)(span_end - page_first) * stride),
+                    (GLintptr)((size_t)(span_end - page_first) * stride),
+                    (GLsizeiptr)((size_t)(page_first + page_used - span_end) * stride));
+        }
+        es3_bind_array_buffer(renderer, buffer);
+        es3_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, span_first, span_end, page_first);
+        byte_count = (size_t)(span_end - span_first) * renderer->vertex_size;
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
+        first = next;
     }
     trspk_vbo_clear_dirty(group->vbo_cpu);
     return true;
@@ -1401,14 +1428,10 @@ es3_release_group(
     /* A whole region's animated scenery, every frame of it, can sit in the
      * static group (es3_*_bake_track_pose): 156 MB of pages and a 222 MB GL
      * buffer in a replay of Zanaris, kept after the region went because only
-     * the slots were cleared (2026-11-28). */
-    if( group->vbo_gpu && renderer->gl_context && group->gpu_capacity > ES3_GPU_BUFFER_INIT )
-    {
-        es3_bind_array_buffer(renderer, group->vbo_gpu);
-        glBufferData(
-            GL_ARRAY_BUFFER, (GLsizeiptr)((size_t)ES3_GPU_BUFFER_INIT * renderer->vertex_size), NULL, GL_STATIC_DRAW);
-        group->gpu_capacity = ES3_GPU_BUFFER_INIT;
-    }
+     * the slots were cleared (2026-11-28). Its page buffers go back to the
+     * pool, held until no frame in flight reads them. */
+    if( group == &renderer->groups[TRSPK_VBO_GROUP_STATIC] )
+        trspk_bake_pages_trim(&renderer->bake, 0u);
 }
 
 /* ---- the world build (core/trspk_world_build.h) ---------------------------------- */
@@ -1437,68 +1460,17 @@ es3_batch_detach(
         renderer->static_primary_bits[index >> 5] &= ~(1u << (index & 31u));
 }
 
-/* `gpu` holds `required_vertices` or more; growing it is a fresh allocation,
- * so the whole of `slot`'s build goes up again. */
-static bool
-es3_ensure_build_vbo(
-    struct TRSPK_Renderer_ES3* renderer,
-    struct TRSPK_WorldSlot* slot,
-    struct ES3WorldGpu* gpu,
-    uint32_t required_vertices)
-{
-    uint32_t capacity;
-    uint64_t byte_capacity;
-    assert(renderer);
-    assert(slot);
-    assert(gpu);
-    if( gpu->vbo && gpu->vertex_capacity >= required_vertices )
-        return true;
-    capacity = gpu->vertex_capacity ? gpu->vertex_capacity : ES3_WORLD_VBO_INIT_VERTICES;
-    while( capacity < required_vertices )
-    {
-        if( capacity > UINT32_MAX / 2u )
-        {
-            capacity = required_vertices;
-            break;
-        }
-        capacity *= 2u;
-    }
-    byte_capacity = (uint64_t)capacity * renderer->vertex_size;
-    if( byte_capacity > (uint64_t)INT32_MAX )
-        return false;
-    if( !gpu->vbo )
-        glGenBuffers(1, &gpu->vbo);
-    es3_bind_array_buffer(renderer, gpu->vbo);
-    /* STATIC: a build's span is written once and drawn for the life of the
-     * build; the bake scheduler sends it in a few large uploads, and a
-     * stage's into a buffer nothing draws from. DYNAMIC made ANGLE's D3D11
-     * backend stream every draw's vertex range out of a system-memory copy
-     * until three buffer-sizes had gone by with no write, and each write
-     * started that count again (BufferD3D::updateD3DBufferUsage). */
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)byte_capacity, NULL, GL_STATIC_DRAW);
-    if( !es3_check_error("world build buffer") )
-        return false;
-    gpu->vertex_capacity = capacity;
-    /* A buffer made anew holds none of the build. A transient one (no CPU
-     * copy) is baked again from its records; otherwise all of it goes up. */
-    if( trspk_batch32_vbo(slot->batch)->transient )
-    {
-        if( slot->baked_seq > 0u )
-            trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
-    }
-    else
-        trspk_vbo_set_dirty(trspk_batch32_vbo(slot->batch));
-    return true;
-}
-
-/* Send what changed of a build: all of it after a new buffer or a context
- * that came back, otherwise the span the bakes (and a texture's scroll
- * bytes) dirtied since the last upload. *out_bytes: what went up. False: its
- * buffer could not be made. */
+/* Send what changed of a build to its arenas (core/trspk_bake.h, THE GPU
+ * POOL): all of it after a context that came back, otherwise the span the
+ * bakes (and a texture's scroll bytes) dirtied since the last upload, each
+ * run to the arena it falls in. An arena the pool cannot give this frame
+ * step leaves the rest dirty: not complete. *out_bytes: what went up. False:
+ * the GPU refused a buffer. */
 static bool
 es3_upload_build(
     struct TRSPK_Renderer_ES3* renderer,
     struct TRSPK_WorldSlot* slot,
+    enum TRSPK_BakeSide side,
     struct ES3WorldGpu* gpu,
     uint64_t* out_bytes)
 {
@@ -1514,33 +1486,36 @@ es3_upload_build(
     vbo = trspk_batch32_vbo(slot->batch);
     if( !renderer->gl_context || (!gpu->upload_pending && !trspk_vbo_is_dirty(vbo)) )
         return true;
+    if( gpu->upload_pending )
+        trspk_vbo_set_dirty(vbo);
+    gpu->upload_pending = false;
     count = vbo->vertex_count;
-    if( count > 0u )
+    first = vbo->dirty_first;
+    end = vbo->dirty_end < count ? vbo->dirty_end : count;
+    while( first < end )
     {
-        if( !es3_ensure_build_vbo(renderer, slot, gpu, count) )
-            return false;
-        if( trspk_vbo_is_dirty(vbo) )
+        uint32_t const arena = trspk_bake_arena_of(first);
+        uint32_t const arena_first = arena << TRSPK_BAKE_ARENA_SHIFT;
+        uint32_t const run_end = end - arena_first < TRSPK_BAKE_ARENA_VERTICES ? end : arena_first + TRSPK_BAKE_ARENA_VERTICES;
+        GLuint const buffer = (GLuint)trspk_bake_arena_take(&renderer->bake, side, arena);
+        size_t byte_count;
+        if( !buffer )
         {
-            first = vbo->dirty_first;
-            end = vbo->dirty_end < count ? vbo->dirty_end : count;
-            if( first < end )
-            {
-                size_t const byte_count = (size_t)(end - first) * renderer->vertex_size;
-                es3_bind_array_buffer(renderer, gpu->vbo);
-                es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, first, end);
-                *out_bytes = byte_count;
-                TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
-                TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
-            }
+            trspk_vbo_clear_dirty(vbo);
+            trspk_vbo_mark_dirty_range(vbo, first, end - first);
+            return !renderer->pool_create_failed;
         }
+        byte_count = (size_t)(run_end - first) * renderer->vertex_size;
+        es3_bind_array_buffer(renderer, buffer);
+        es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, first, run_end, arena_first);
+        *out_bytes += byte_count;
+        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
+        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
+        first = run_end;
     }
     trspk_vbo_clear_dirty(vbo);
-    gpu->upload_pending = false;
     return true;
 }
-
-static void
-es3_stage_gpu_release(struct TRSPK_Renderer_ES3* renderer);
 
 /* The drawn build's upload, when the bake scheduler says it is due
  * (core/trspk_bake.h). False: its buffer could not be made. */
@@ -1551,22 +1526,19 @@ es3_upload_world(struct TRSPK_Renderer_ES3* renderer)
     return !renderer->world_upload_failed;
 }
 
-/* Storage for the whole build up front: one allocation where the bake would
- * otherwise grow the CPU copy by doubling (a copy of up to ~100 MB inside one
- * record's bake) and the GPU buffer likewise (a whole re-upload). */
+/* CPU storage for the whole build up front: one allocation where the bake
+ * would otherwise grow the CPU copy by doubling (a copy of up to ~100 MB
+ * inside one record's bake). The GPU side is arenas, taken as the upload
+ * reaches them: no buffer is made for a build's size. */
 static void
 es3_world_reserve(
-    struct TRSPK_Renderer_ES3* renderer,
     struct TRSPK_WorldSlot* slot,
-    struct ES3WorldGpu* gpu,
     uint64_t vertices)
 {
-    assert(renderer);
+    assert(slot);
     if( vertices == 0u || vertices > UINT32_MAX / 2u )
         return;
     trspk_batch32_reserve_vertices(slot->batch, (uint32_t)vertices);
-    if( renderer->gl_context )
-        (void)es3_ensure_build_vbo(renderer, slot, gpu, (uint32_t)vertices);
 }
 
 void
@@ -1646,8 +1618,7 @@ es3_batch_end(
      * is baked (core/trspk_bake.h, after each frame). */
     if( !trspk_world_build_end(&renderer->build, command->batch_id) )
         return;
-    es3_world_reserve(
-        renderer, &renderer->build.world, &renderer->world_gpu, renderer->build.world.record_vertices);
+    es3_world_reserve(&renderer->build.world, renderer->build.world.record_vertices);
     es3_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
@@ -1732,11 +1703,7 @@ es3_world_swap(
      * before it was prebaked had reserved nothing, and with the retired
      * buffer freed at every swap its CPU copy and GPU buffer would grow a
      * doubling at a time under the bake, each growth a whole re-upload. */
-    es3_world_reserve(
-        renderer,
-        &renderer->build.world,
-        &renderer->world_gpu,
-        trspk_world_slot_placed_vertices(&renderer->build.world));
+    es3_world_reserve(&renderer->build.world, trspk_world_slot_placed_vertices(&renderer->build.world));
     es3_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
@@ -1783,7 +1750,7 @@ es3_bake_upload(
     struct TRSPK_WorldSlot* slot = world ? &renderer->build.world : &renderer->build.stage;
     struct ES3WorldGpu* gpu = world ? &renderer->world_gpu : &renderer->stage_gpu;
     uint64_t bytes = 0u;
-    bool const ok = es3_upload_build(renderer, slot, gpu, &bytes);
+    bool const ok = es3_upload_build(renderer, slot, side, gpu, &bytes);
     if( world )
         renderer->world_upload_failed = !ok;
     else
@@ -1799,7 +1766,7 @@ es3_bake_stage_reserve(
     uint64_t vertices)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    es3_world_reserve(renderer, &renderer->build.stage, &renderer->stage_gpu, vertices);
+    es3_world_reserve(&renderer->build.stage, vertices);
 }
 
 static void
@@ -1814,44 +1781,111 @@ es3_bake_stage_prepared(
             batch_id,
             renderer->build.stage.record_count,
             trspk_batch32_vbo(renderer->build.stage.batch)->vertex_count,
-            renderer->stage_gpu.vertex_capacity,
+            trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * TRSPK_BAKE_ARENA_VERTICES,
             renderer->stage_prefill_frames);
     renderer->stage_prepared_said = true;
 }
 
-/* The stage's GPU buffer back to the GL: nothing draws from it (a retired
- * build, or a cancelled stage). The next stage makes its own at its size. */
+/* This lane has no black box: the pool's telemetry lines are WebGL2's. */
 static void
-es3_stage_gpu_release(struct TRSPK_Renderer_ES3* renderer)
+es3_pool_note(
+    char const* kind,
+    char const* format,
+    ...)
 {
-    if( !renderer->stage_gpu.vbo )
-        return;
-    if( renderer->gl_context )
-    {
-        /* A deleted buffer lives on while a vertex array still names it; the
-         * world's array is made again on its next draw (es3_bind_stream). */
-        if( renderer->vao_world[ES3_WORLD_BINDING] && renderer->vao_world_buffer[ES3_WORLD_BINDING] == renderer->stage_gpu.vbo )
-        {
-            if( renderer->vao_bound == renderer->vao_world[ES3_WORLD_BINDING] )
-                es3_bind_vao(renderer, 0u);
-            glDeleteVertexArrays(1, &renderer->vao_world[ES3_WORLD_BINDING]);
-            renderer->vao_world[ES3_WORLD_BINDING] = 0u;
-        }
-        if( renderer->bound_array_buffer == renderer->stage_gpu.vbo )
-            es3_bind_array_buffer(renderer, 0u);
-        glDeleteBuffers(1, &renderer->stage_gpu.vbo);
-    }
-    renderer->stage_gpu.vbo = 0u;
-    renderer->stage_gpu.vertex_capacity = 0u;
-    renderer->stage_gpu.upload_pending = false;
+    (void)kind;
+    (void)format;
 }
 
+/* THE GPU POOL's buffers (core/trspk_bake.h): `vertices` of this lane's
+ * vertex, STATIC (a build's span is written once and drawn for the life of
+ * the build; DYNAMIC made ANGLE's D3D11 backend stream every draw's vertex
+ * range out of a system-memory copy), contents undefined -- WebGL zero-fills
+ * it, which is the cost the module's one-arena-a-step bound is for. Nothing
+ * without a context. */
+static uint32_t
+es3_bake_buffer_create(
+    void* ctx,
+    uint32_t vertices)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    uint64_t const bytes = (uint64_t)vertices * renderer->vertex_size;
+    bool const arena = vertices == TRSPK_BAKE_ARENA_VERTICES;
+    GLuint buffer = 0u;
+    if( !renderer->gl_context )
+        return 0u;
+    glGenBuffers(1, &buffer);
+    es3_bind_array_buffer(renderer, buffer);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)bytes, NULL, GL_STATIC_DRAW);
+    if( !buffer || !es3_check_error("pool buffer") )
+    {
+        es3_pool_note(
+            "gpu_world_alloc",
+            "{\"renderer\":\"gles3\",\"ok\":0,\"bytes\":%llu,\"vertices\":%u}",
+            (unsigned long long)bytes,
+            vertices);
+        es3_bind_array_buffer(renderer, 0u);
+        if( buffer )
+            glDeleteBuffers(1, &buffer);
+        renderer->pool_create_failed = true;
+        return 0u;
+    }
+    renderer->pool_create_failed = false;
+    if( arena )
+    {
+        uint64_t const arena_bytes = (uint64_t)TRSPK_BAKE_ARENA_VERTICES * renderer->vertex_size;
+        es3_pool_note(
+            "gpu_world_alloc",
+            "{\"renderer\":\"gles3\",\"ok\":1,\"bytes\":%llu,\"vertices\":%u,"
+            "\"world_bytes\":%llu,\"stage_bytes\":%llu,\"pool_bytes\":%llu}",
+            (unsigned long long)bytes,
+            vertices,
+            (unsigned long long)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_WORLD) * arena_bytes,
+            (unsigned long long)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * arena_bytes,
+            (unsigned long long)trspk_bake_pool_bytes(&renderer->bake) + bytes);
+    }
+    return buffer;
+}
+
+static void
+es3_bake_buffer_delete(
+    void* ctx,
+    uint32_t buffer)
+{
+    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    GLuint name = (GLuint)buffer;
+    if( !renderer->gl_context )
+        return;
+    /* A deleted buffer lives on while a vertex array still names it, and a
+     * recycled name would match the array's cache (es3_bind_stream_vao): an
+     * array naming it goes with it, and is made again on its next draw. */
+    for( uint32_t binding = 0u; binding < ES3_BINDING_COUNT; binding++ )
+    {
+        if( !renderer->vao_world[binding] || renderer->vao_world_buffer[binding] != name )
+            continue;
+        if( renderer->vao_bound == renderer->vao_world[binding] )
+            es3_bind_vao(renderer, 0u);
+        glDeleteVertexArrays(1, &renderer->vao_world[binding]);
+        renderer->vao_world[binding] = 0u;
+        renderer->vao_world_buffer[binding] = 0u;
+    }
+    if( renderer->bound_array_buffer == name )
+        es3_bind_array_buffer(renderer, 0u);
+    glDeleteBuffers(1, &name);
+}
+
+/* The retired (or cancelled) stage's CPU storage; its arenas go back to the
+ * pool (the module, right after this). */
 static void
 es3_bake_stage_release(void* ctx)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    es3_pool_note(
+        "gpu_world_release",
+        "{\"renderer\":\"gles3\",\"arenas\":%u}",
+        trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE));
     trspk_world_build_stage_release(&renderer->build);
-    es3_stage_gpu_release(renderer);
+    renderer->stage_gpu.upload_pending = false;
 }
 
 /* The drawn build is whole: the static-primary table can describe it now. */
@@ -1910,6 +1944,8 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     caps.stage_prebake = true;
     caps.vertex_bytes = renderer->vertex_size;
     caps.layout = es3_bake_layout(renderer->vertex_format);
+    backend.buffer_create = es3_bake_buffer_create;
+    backend.buffer_delete = es3_bake_buffer_delete;
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 
@@ -1941,7 +1977,15 @@ es3_binding_cpu_source(
         *out_triangles = &renderer->groups[binding].triangles;
         return *out_vbo != NULL;
     }
-    if( binding == ES3_WORLD_BINDING )
+    if( es3_binding_is_static_page(binding) )
+    {
+        /* The page's slots, in the group's CPU copy (chunk_base is the
+         * group's vertex). */
+        *out_vbo = renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu;
+        *out_triangles = &renderer->groups[TRSPK_VBO_GROUP_STATIC].triangles;
+        return *out_vbo != NULL;
+    }
+    if( es3_binding_is_world(binding) )
     {
         if( !renderer->build.world.drawable )
             return false;
@@ -2890,9 +2934,14 @@ es3_bind_stream_vao(
         buffer = renderer->groups[binding].vbo_gpu;
         base_vertex = renderer->groups[binding].gpu_base_vertex;
     }
-    else if( binding == ES3_WORLD_BINDING )
+    else if( es3_binding_is_static_page(binding) )
     {
-        buffer = renderer->world_gpu.vbo;
+        buffer = (GLuint)trspk_bake_page_buffer(&renderer->bake, binding - ES3_STATIC_PAGE_BINDING);
+        base_vertex = 0u;
+    }
+    else if( es3_binding_is_world(binding) )
+    {
+        buffer = (GLuint)trspk_bake_arena_buffer(&renderer->bake, TRSPK_BAKE_SIDE_WORLD, binding - ES3_WORLD_BINDING);
         base_vertex = 0u;
     }
     else if( binding == ES3_FRAME_STREAM_BINDING )
@@ -3792,17 +3841,17 @@ es3_report_retained_memory(struct TRSPK_Renderer_ES3* renderer)
         (double)world_vbo_cpu / 1048576.0,
         trspk_batch32_entry_count(renderer->build.world.batch),
         (double)world_tri_cpu / 1048576.0,
-        (double)renderer->world_gpu.vertex_capacity * renderer->vertex_size /
-            1048576.0,
+        (double)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_WORLD) * TRSPK_BAKE_ARENA_VERTICES *
+            renderer->vertex_size / 1048576.0,
         renderer->build.stage.batch ? (double)trspk_batch32_vbo(renderer->build.stage.batch)->capacity *
                                           renderer->vertex_size / 1048576.0
                                     : 0.0,
-        (double)renderer->stage_gpu.vertex_capacity * renderer->vertex_size /
-            1048576.0,
+        (double)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * TRSPK_BAKE_ARENA_VERTICES *
+            renderer->vertex_size / 1048576.0,
         (double)group_vbo_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
         (double)group_tri_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
         (double)group_slots_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
-        (double)group_vbo_gpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
+        (double)renderer->bake.pool.page_count * TRSPK_PAGE_VERTICES * renderer->vertex_size / 1048576.0,
         (double)group_vbo_cpu[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
         (double)group_tri_cpu[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
         (double)group_vbo_gpu[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
@@ -4174,14 +4223,8 @@ es3_destroy_gl_resources(struct TRSPK_Renderer_ES3* renderer)
         renderer->groups[group].vbo_gpu = 0u;
         renderer->groups[group].gpu_capacity = 0u;
     }
-    if( renderer->world_gpu.vbo )
-        glDeleteBuffers(1, &renderer->world_gpu.vbo);
-    renderer->world_gpu.vbo = 0u;
-    renderer->world_gpu.vertex_capacity = 0u;
-    if( renderer->stage_gpu.vbo )
-        glDeleteBuffers(1, &renderer->stage_gpu.vbo);
-    renderer->stage_gpu.vbo = 0u;
-    renderer->stage_gpu.vertex_capacity = 0u;
+    /* Every arena and page buffer of the pool. */
+    trspk_bake_pool_release(&renderer->bake);
     es3_stream_set_destroy(&renderer->index_stream);
     es3_stream_set_destroy(&renderer->dynamic_stream);
     es3_stream_set_destroy(&renderer->frame_stream);
@@ -4342,7 +4385,7 @@ es3_init_gl(
         uint64_t bytes = 0u;
         renderer->world_gpu.upload_pending = true;
         trspk_vbo_set_dirty(trspk_batch32_vbo(renderer->build.world.batch));
-        if( !es3_upload_build(renderer, &renderer->build.world, &renderer->world_gpu, &bytes) )
+        if( !es3_upload_build(renderer, &renderer->build.world, TRSPK_BAKE_SIDE_WORLD, &renderer->world_gpu, &bytes) )
             goto fail;
     }
     if( !renderer->bake.caps.free_after_upload && trspk_world_build_stage_open(&renderer->build) )

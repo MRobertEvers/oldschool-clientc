@@ -209,9 +209,40 @@ struct TRSPK_PoseKey;
  * painter order hops chunks tile by tile -- so it copies each drawn model
  * into a ring it CAN index. With 32-bit indices the retained buffers are
  * directly indexable and the ring has nothing to do. */
-#define ES3_WORLD_BINDING TRSPK_VBO_GROUP_COUNT
-#define ES3_FRAME_STREAM_BINDING (TRSPK_VBO_GROUP_COUNT + 1u)
-#define ES3_BINDING_COUNT (TRSPK_VBO_GROUP_COUNT + 2u)
+/*
+ * Round 2b: the retained static group and the world build live in buffers of
+ * the bake module's GPU pool (core/trspk_bake.h), one binding each, so a
+ * draw breaks where its buffer changes as it always did between bindings:
+ *
+ *   [0, TRSPK_VBO_GROUP_COUNT)   the groups (the static one is no longer
+ *                                drawn through its own binding)
+ *   ES3_STATIC_PAGE_BINDING + p  page p of the static group (TRSPK_PAGE_VERTICES
+ *                                vertices; a slot never crosses a page)
+ *   ES3_WORLD_BINDING + k        arena k of the drawn world build
+ *                                (TRSPK_BAKE_ARENA_VERTICES; a record never
+ *                                crosses one)
+ *   ES3_FRAME_STREAM_BINDING     the painter's actors
+ *
+ * An index is relative to its binding's buffer. Every `binding <
+ * ES3_WORLD_BINDING` test still means "a model arena pose", and `>=` "the
+ * world build or the frame stream".
+ */
+#define ES3_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT
+#define ES3_WORLD_BINDING (ES3_STATIC_PAGE_BINDING + TRSPK_BAKE_POSE_PAGE_MAX)
+#define ES3_FRAME_STREAM_BINDING (ES3_WORLD_BINDING + TRSPK_BAKE_ARENA_MAX)
+#define ES3_BINDING_COUNT (ES3_FRAME_STREAM_BINDING + 1u)
+
+static inline bool
+es3_binding_is_world(uint32_t binding)
+{
+    return binding >= ES3_WORLD_BINDING && binding < ES3_FRAME_STREAM_BINDING;
+}
+
+static inline bool
+es3_binding_is_static_page(uint32_t binding)
+{
+    return binding >= ES3_STATIC_PAGE_BINDING && binding < ES3_WORLD_BINDING;
+}
 /* The painter path's frame stream: a ~40k-vertex world at 28 bytes. */
 #define ES3_FRAME_STREAM_INIT_BYTES (49152u * 28u)
 
@@ -497,18 +528,13 @@ struct ES3UIBatch
     struct ES3Rect scissor;
 };
 
-/* The world build's buffer starts at one 16-bit window's worth and doubles. */
-#define ES3_WORLD_VBO_INIT_VERTICES 65536u
 
-/* One world build's GPU side: the drawn build's or the stage's. Exchanged
- * with the slots at the swap; neither is ever shrunk, so storage that stays
- * resident takes the next build's ranged uploads (a fresh glBufferData is a
- * zero-fill of the whole size on WebGL). upload_pending: the CPU copy must be
- * sent whole (a new buffer, or the context came back). */
+/* One world build's GPU side: the drawn build's or the stage's. Its buffers
+ * are the bake module's arenas (trspk_bake_arena_*), exchanged with the
+ * slots at the swap. upload_pending: the CPU copy must be sent whole (the
+ * context came back on a lane that keeps one). */
 struct ES3WorldGpu
 {
-    GLuint vbo;
-    uint32_t vertex_capacity;
     bool upload_pending;
 };
 
@@ -918,6 +944,8 @@ struct TRSPK_Renderer_ES3
     void (*world_record_bake)(struct TRSPK_Renderer_ES3* renderer, struct TRSPK_WorldSlot* slot, int record);
     /* The drawn build's GPU buffer could not be made at its last upload. */
     bool world_upload_failed;
+    /* The GPU refused the pool's last buffer (es3_bake_buffer_create). */
+    bool pool_create_failed;
     /* ANIM_LOAD's tracks: each pose is baked into the static arena by the
      * first draw that asks for it (es3_bake_track_pose), not every frame of
      * every track at the announce. */

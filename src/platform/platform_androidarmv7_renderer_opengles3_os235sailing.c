@@ -833,7 +833,7 @@ es3_os235_place_model(
     {
         if( world < 0 )
             return false;
-        binding = ES3_WORLD_BINDING;
+        binding = placement->binding;
     }
     else if( !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
