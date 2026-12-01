@@ -231,6 +231,36 @@ test_a_cancel(void)
     TEST_ASSERT(job.stalled == 0, "and the stall is cleared");
 }
 
+/* One rebuild at a time: a REBUILD arriving while a job is pending is not
+ * a second job (Wanted refuses while one is pending); the REBUILD arm cancels
+ * the pending one first, and the record then takes the new one from clean --
+ * its zone, a fresh deadline, no stall carried over. */
+static void
+test_a_cancel_then_a_new_job(void)
+{
+    struct WorldRebuildJob job;
+    int32_t zones[WORLD_REBUILD_JOB_ZONES];
+
+    configured(&job, 1);
+    gathering(&job, NULL);
+    TEST_ASSERT(!WorldRebuildJob_Wanted(&job, 0, 1), "no second job while one is pending");
+    TEST_ASSERT(WorldRebuildJob_Stall(&job), "the first stalls");
+    job.job.join = 0;
+    (void)WorldRebuildJob_Cancelled(&job);
+    TEST_ASSERT(WorldRebuildJob_Wanted(&job, 0, 1), "cancelled: the new REBUILD may be a job");
+
+    memset(zones, 0, sizeof(zones));
+    WorldRebuildJob_Begin(&job, CHUNKS, 3, 370, 422, zones, START_AT + 3000);
+    job.job.join = 1;
+    job.job.must_finish_by_us = WorldRebuildJob_MustFinishBy(&job, START_AT + 3000);
+    WorldRebuildJob_GatherStarted(&job, GATHER);
+    TEST_ASSERT(WorldRebuildJob_Pending(&job) && WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_GATHER,
+        "the new job is gathering");
+    TEST_ASSERT(job.zone_x == 370 && job.zone_z == 422, "for the new zone");
+    TEST_ASSERT(!job.stalled, "with no stall carried over");
+    TEST_ASSERT(job.job.must_finish_by_us == START_AT + 3000 + DEADLINE_US, "and its own deadline");
+}
+
 static void
 test_the_staged_varps(void)
 {
@@ -289,6 +319,7 @@ main(void)
     test_the_deadline_promotion_and_stall();
     test_the_slice_counts();
     test_a_cancel();
+    test_a_cancel_then_a_new_job();
     test_the_staged_varps();
     if( g_failures )
     {
