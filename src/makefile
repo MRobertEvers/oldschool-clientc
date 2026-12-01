@@ -788,7 +788,29 @@ REV_EXEC_SRCS = $(sort $(wildcard net/rev/*/*_exec.c))
 REV_EXEC_OBJS = $(patsubst %.c,$(OBJ_DIR)/%.o,$(notdir $(REV_EXEC_SRCS)))
 LOGIN_SRCS = net/login/login_lc.c net/login/login_osrs.c
 
-SRCS = main.c executor_config.c app.c pacer.c boot_telemetry.c \
+# The client process: main() and the main/ modules it is split into
+# (main/main_internal.h). Test binaries link the client's objects WITHOUT
+# these -- they bring their own main() -- so name the set once, here, and
+# filter it out as $(OBJS_NO_MAIN).
+MAIN_SRCS = main.c \
+	main/main_args.c \
+	main/main_canvas.c \
+	main/main_dump.c \
+	main/main_editor_launch.c \
+	main/main_executor_js5.c \
+	main/main_frame.c \
+	main/main_launch_service.c \
+	main/main_pacing.c \
+	main/main_present.c \
+	main/main_renderer.c \
+	main/main_replay.c \
+	main/main_sim.c \
+	main/main_sim_input.c \
+	main/main_teardown.c \
+	main/main_trace.c \
+	main/main_web.c
+
+SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	$(TORIMEM_SRCS) \
 	app/app_audio.c \
 	app/app_boot.c \
@@ -1513,6 +1535,10 @@ OBJS = $(sort $(addprefix $(OBJ_DIR)/,$(notdir $(SRCS:.c=.o))) $(OBJC_OBJS) \
 	$(OBJ_DIR)/stb_image_impl.o \
 	$(WB_OBJS))
 
+# The objects main() and its modules compile to; every test link drops them.
+MAIN_OBJS = $(addprefix $(OBJ_DIR)/,$(notdir $(MAIN_SRCS:.c=.o)))
+OBJS_NO_MAIN = $(filter-out $(MAIN_OBJS),$(OBJS))
+
 # World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
 # translation unit that #includes its .u.c units). Built via the `world-builder` target.
 WB_DIR = engine/world_builder
@@ -2154,8 +2180,8 @@ $(OBJ_DIR)/wb_minimap.o: $(WB_DIR)/minimap.c | $(OBJ_DIR)
 
 world-builder: $(OBJ_DIR) $(WB_OBJS)
 
-# Reuse the main link set (which now includes the world_builder pipeline) minus main.o.
-WB_TEST_OBJS = $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+# Reuse the main link set (which now includes the world_builder pipeline) minus main().
+WB_TEST_OBJS = $(OBJS_NO_MAIN)
 WB_TEST_SRCS = engine/world_builder/test/world_builder_test_unit.c \
 	engine/world_builder/test/world_builder_test_cache.c \
 	engine/world_builder/test/world_builder_test_main.c
@@ -2219,107 +2245,107 @@ test-rebuild-frame-stats: $(OBJ_DIR)
 		engine/world_builder/test/rebuild_frame_stats_test.c engine/world_builder/rebuild_frame_stats.c $(LDFLAGS)
 	./$(OBJ_DIR)/rebuild_frame_stats_test$(PLATFORM_EXE_SUFFIX)
 
-# CS2 math/bit opcode unit test (pure VM): reuse the main link set minus main.o.
+# CS2 math/bit opcode unit test (pure VM): reuse the main link set minus main().
 .PHONY: test-cs2-invother
 .PHONY: test-cs2-array-sequence
-test-cs2-array-sequence: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-array-sequence: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_array_sequence_test \
-		cs2vm2/test/array_sequence_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/array_sequence_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_array_sequence_test
 
-test-cs2-invother: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-invother: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_invother_test \
-		cs2vm2/test/invother_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/invother_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_invother_test
 
-test-cs2-array-find: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-array-find: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_array_find_test \
-		cs2vm2/test/array_find_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/array_find_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_array_find_test
 
-test-cs2-math: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-math: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_math_ops_test \
-		cs2vm2/test/math_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/math_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_math_ops_test
 
 # The script hooks (ScriptPreFired / ScriptPostFired for watched ids).
-test-cs2-script-hooks: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-script-hooks: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_script_hook_test \
-		cs2vm2/test/script_hook_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/script_hook_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_script_hook_test
 
-test-cs2-long: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-long: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_long_ops_test \
-		cs2vm2/test/long_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/long_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_long_ops_test
 
-test-cs2-string: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-string: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_string_ops_test \
-		cs2vm2/test/string_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/string_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_string_ops_test
 
-test-cs2-component-param: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-component-param: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_component_param_ops_test \
-		cs2vm2/test/component_param_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/component_param_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_component_param_ops_test
 
-test-cs2-text-align: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-text-align: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_text_align_ops_test \
-		cs2vm2/test/text_align_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/text_align_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_text_align_ops_test
 
-test-cs2-target-verb: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-target-verb: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_target_verb_ops_test \
-		cs2vm2/test/target_verb_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/target_verb_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_target_verb_ops_test
 
-test-cs2-options: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-options: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_client_option_ops_test \
-		cs2vm2/test/client_option_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/client_option_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_client_option_ops_test
 
-test-cs2-highlight: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-highlight: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_highlight_ops_test \
-		cs2vm2/test/highlight_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/highlight_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_highlight_ops_test
 
-test-cs2-triggerop: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-triggerop: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_trigger_op_test \
-		cs2vm2/test/trigger_op_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/trigger_op_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_trigger_op_test
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_triggeroplocal_test \
-		cs2vm2/test/triggeroplocal_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/triggeroplocal_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_triggeroplocal_test
 
-test-cs2-dialect: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-dialect: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_opcode_dialect_test \
-		cs2vm2/test/opcode_dialect_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/opcode_dialect_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_opcode_dialect_test
 
 # RESUME_COUNTDIALOG (3104) â the opcode the bank PIN keypad answers with.
 # Declared on its own line rather than appended to the shared .PHONY list, which
 # several branches are editing at once.
 .PHONY: test-cs2-resume-countdialog
-test-cs2-resume-countdialog: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-resume-countdialog: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_resume_countdialog_test \
-		cs2vm2/test/resume_countdialog_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/resume_countdialog_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_resume_countdialog_test
 
 # POP_INT_DISCARD / POP_STRING_DISCARD (38/39) â the operand is not a count.
 # Own .PHONY line for the same reason as the target above it.
 .PHONY: test-cs2-discard
-test-cs2-discard: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-discard: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_discard_ops_test \
-		cs2vm2/test/discard_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/discard_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_discard_ops_test
 
 # What a yield puts back (cs2vm2.h, struct CS2VM2_Took): the instruction's own
 # pops, a host's own pops, and the debug-build stop when neither did. Run it
 # with OPT=0 for the last arm; a release build has no check to test.
 .PHONY: test-cs2-yield-restore
-test-cs2-yield-restore: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-yield-restore: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_yield_restore_test \
-		cs2vm2/test/yield_restore_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/yield_restore_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_yield_restore_test
 
 # The await record (cs2vm2.h, CS2VM2_AwaitSpent): a load that failed is not
@@ -2328,44 +2354,44 @@ test-cs2-yield-restore: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
 # neither yields nor is the retry. Own .PHONY line for the same reason as the
 # targets above it.
 .PHONY: test-cs2-await-record
-test-cs2-await-record: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-await-record: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_await_record_test \
-		cs2vm2/test/await_record_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/await_record_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_await_record_test
 
 # Remembered gosub callees (cs2vm2/cs2vm2_callee.h): asked once per site,
 # pushed without the host after that, stale once any script is freed. Own
 # .PHONY line for the same reason as the targets above it.
 .PHONY: test-cs2-callee
-test-cs2-callee: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-callee: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_callee_memory_test \
-		cs2vm2/test/callee_memory_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/callee_memory_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_callee_memory_test
 
 # CHILDREN_FINDNEXTID (214) - the iterator step proc 8490 loops on. Own .PHONY
 # line for the same reason as the targets above it.
 .PHONY: test-cs2-children-findnextid
-test-cs2-children-findnextid: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-children-findnextid: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_children_findnextid_test \
-		cs2vm2/test/children_findnextid_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/children_findnextid_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_children_findnextid_test
 
 # The array commands that reorder, copy, insert and remove (8001..8027), with
 # ARRAY_RANDOMISE checked against orders the JDK printed. Own .PHONY line for
 # the same reason as the targets above it.
 .PHONY: test-cs2-array-mutate
-test-cs2-array-mutate: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-array-mutate: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_array_mutate_ops_test \
-		cs2vm2/test/array_mutate_ops_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/array_mutate_ops_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_array_mutate_ops_test
 
 # Every implemented opcode's HANDLER pops what the client declares -- the tables
 # can agree with each other and still not with the code. Own .PHONY line for the
 # same reason as the targets above it.
 .PHONY: test-cs2-arity-conformance
-test-cs2-arity-conformance: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-arity-conformance: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_arity_conformance_test \
-		cs2vm2/test/opcode_arity_conformance_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/opcode_arity_conformance_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_arity_conformance_test
 
 .PHONY: test-cs2-opcode-groups
@@ -3234,7 +3260,7 @@ test-tasks-ground: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test \
 		-o $(OBJ_DIR)/app_tasks_ground_test \
 		app/test/app_tasks_ground_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_tasks_ground_test
 
 # The interface-assets family's parallel tasks (app/app_tasks_if_assets.c) on a
@@ -3246,7 +3272,7 @@ test-tasks-ground: $(OBJ_DIR) $(OBJS)
 test-if-assets-tasks: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/world -o $(OBJ_DIR)/if_assets_tasks_test$(PLATFORM_EXE_SUFFIX) \
 		app/test/if_assets_tasks_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/if_assets_tasks_test$(PLATFORM_EXE_SUFFIX)
 
 # The visual waits that left the main queue (app/app_tasks_mounts.c, the
@@ -3257,7 +3283,7 @@ test-if-assets-tasks: $(OBJ_DIR) $(OBJS)
 test-tasks-mounts: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/world -o $(OBJ_DIR)/app_tasks_mounts_test$(PLATFORM_EXE_SUFFIX) \
 		app/test/app_tasks_mounts_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_tasks_mounts_test$(PLATFORM_EXE_SUFFIX)
 
 # Work that kept a tracker of its own, on the assets table and the pending
@@ -3268,7 +3294,7 @@ test-tasks-mounts: $(OBJ_DIR) $(OBJS)
 test-app-trackers: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/world -o $(OBJ_DIR)/app_trackers_test$(PLATFORM_EXE_SUFFIX) \
 		app/test/app_trackers_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_trackers_test$(PLATFORM_EXE_SUFFIX)
 
 # Who has taken a part of this frame's input: keys by OSRS code, the frame as
@@ -3521,10 +3547,10 @@ test-pacer: $(OBJ_DIR)
 # no surface for N frames on a retained and a software lane against a real
 # scene queue (platform/surface_plan.h); a Windows lane's sleeps on a fake
 # clock (platform/sleep_plan.h); a lane that stops calling the loop for 2 s.
-test-loop-lane: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-loop-lane: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/loop_lane_test$(PLATFORM_EXE_SUFFIX) \
 		platform/test/loop_lane_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/loop_lane_test$(PLATFORM_EXE_SUFFIX)
 
 .PHONY: test-cs2-host-request-kinds
@@ -3550,15 +3576,15 @@ test-cs2-array-fill: $(OBJ_DIR)
 	./$(OBJ_DIR)/cs2_array_fill_test
 
 .PHONY: test-cs2-worldentity-limit
-test-cs2-worldentity-limit: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-worldentity-limit: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/cs2_worldentity_limit_test \
-		cs2vm2/test/worldentity_limit_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/worldentity_limit_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_worldentity_limit_test
 
 .PHONY: test-cs2-sailing-settings
-test-cs2-sailing-settings: $(OBJ_DIR) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+test-cs2-sailing-settings: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/cs2_sailing_settings_test \
-		cs2vm2/test/sailing_settings_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		cs2vm2/test/sailing_settings_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_sailing_settings_test
 
 .PHONY: test-cs2-array-bounds
@@ -3947,7 +3973,7 @@ rs2012-model-diff: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 		$(O
 # Sound end-to-end test: cache -> synth render -> game queue -> platform.
 # Links the SILENT audio backend instead of the SDL2 one (they define the same
 # symbols), so this runs headless with no device.
-AUDIO_TEST_OBJS = $(filter-out $(OBJ_DIR)/main.o $(OBJ_DIR)/platform_audio_sdl2.o,$(OBJS))
+AUDIO_TEST_OBJS = $(filter-out $(MAIN_OBJS) $(OBJ_DIR)/platform_audio_sdl2.o,$(OBJS))
 test-sound: $(OBJ_DIR) $(AUDIO_TEST_OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_audio_test \
 		game/test/rs_audio_test.c platform/platform_audio_null.c \
@@ -3989,7 +4015,7 @@ audio-harness: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 
 # Derived-cache LRU eviction. Never fires during a boot (one scene is well under
 # the keep threshold), so it needs a test of its own or it ships unexercised.
-CACHE_TRIM_TEST_OBJS = $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+CACHE_TRIM_TEST_OBJS = $(OBJS_NO_MAIN)
 test-cache-trim: $(OBJ_DIR) $(CACHE_TRIM_TEST_OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cache_trim_test \
 		engine/test/cache_trim_test.c $(CACHE_TRIM_TEST_OBJS) $(LDFLAGS)
@@ -4006,8 +4032,8 @@ test-scene-bridge-chrome: $(OBJ_DIR) $(CACHE_TRIM_TEST_OBJS)
 		engine/test/uitree_scene_bridge_chrome_test.c $(CACHE_TRIM_TEST_OBJS) $(LDFLAGS)
 	./$(OBJ_DIR)/scene_bridge_chrome_test
 
-# DB_* opcode integration test: reuse the main link set minus main.o.
-DB_TEST_OBJS = $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+# DB_* opcode integration test: reuse the main link set minus main().
+DB_TEST_OBJS = $(OBJS_NO_MAIN)
 test-db: $(OBJ_DIR) $(DB_TEST_OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/db_cache_test \
 		game/test/db_cache_test.c $(DB_TEST_OBJS) $(LDFLAGS)
@@ -4330,7 +4356,7 @@ test-hitsplat: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o game/rs_hitsplat.c \
 test-design-panel: $(OBJ_DIR) $(OBJS) game/test/rs_design_panel_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_design_panel_test \
 		game/test/rs_design_panel_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_design_panel_test
 
 test-clientop: $(OBJ_DIR) game/rs_clientop.c game/test/rs_clientop_test.c
@@ -4465,7 +4491,7 @@ test-trackers: $(OBJ_DIR) plugin/plugins/xp_tracker.c plugin/plugins/loot_tracke
 test-plugin-chat-kinds: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/plugin_chat_kinds_test \
 		app/test/app_plugin_chat_kinds_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/plugin_chat_kinds_test
 
 test-plugin-host: $(OBJ_DIR) plugin/torirs_plugin_host.c \
@@ -5039,7 +5065,7 @@ test-net-login: $(OBJ_DIR) $(NET_CORE_OBJS)
 .PHONY: test-net-out-clientscript-packets
 test-net-out-clientscript-packets: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) $(RSPROT_INCLUDES) -o $(OBJ_DIR)/net_out_clientscript_packets_test \
-		net/test/net_out_clientscript_packets_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		net/test/net_out_clientscript_packets_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/net_out_clientscript_packets_test
 
 # Every client packet writer at every revision, as bytes (net/test/net_out_dump.c):
@@ -5047,12 +5073,12 @@ test-net-out-clientscript-packets: $(OBJ_DIR) $(OBJS)
 .PHONY: net-out-dump
 net-out-dump: $(OBJ_DIR) $(OBJS)
 	@$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_out_dump \
-		net/test/net_out_dump.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		net/test/net_out_dump.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	@./$(OBJ_DIR)/net_out_dump
 
 test-net-out-resume: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_out_resume_test \
-		net/test/net_out_resume_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		net/test/net_out_resume_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/net_out_resume_test
 
 # CAM_MOVETO_ARC's path (render/cam_arc.h, deob class561): header-only.
@@ -5073,7 +5099,7 @@ test-cam-clamp: $(OBJ_DIR)
 .PHONY: rsprox-multirev-check
 rsprox-multirev-check: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) $(RSPROT_INCLUDES) -o $(OBJ_DIR)/rsprox_multirev_check \
-		net/test/rsprox_multirev_check.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		net/test/rsprox_multirev_check.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/rsprox_multirev_check $(RECORDINGS)
 
 # An RSProx recording played through the replay transport into a real rev-241
@@ -5082,7 +5108,7 @@ rsprox-multirev-check: $(OBJ_DIR) $(OBJS)
 .PHONY: test-rsprox-replay
 test-rsprox-replay: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rsprox_replay_test \
-		net/test/rsprox_replay_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		net/test/rsprox_replay_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/rsprox_replay_test
 
 # The replay scrubber's world ledger (replay/replay_ledger*.c): scenes, zone-op
@@ -5119,7 +5145,7 @@ replay-ledger-check: $(OBJ_DIR) $(NET_CORE_OBJS)
 .PHONY: test-replay-timeline
 test-replay-timeline: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/replay_timeline_test \
-		replay/test/replay_timeline_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		replay/test/replay_timeline_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/replay_timeline_test
 
 # The replay scrubber's playhead (replay/replay_scrub.c) driving the replay
@@ -5129,7 +5155,7 @@ test-replay-timeline: $(OBJ_DIR) $(OBJS)
 .PHONY: test-replay-scrub
 test-replay-scrub: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/replay_scrub_test \
-		replay/test/replay_scrub_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		replay/test/replay_scrub_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/replay_scrub_test
 
 # Packet groups across a seek on a real recording (not a suite test: it needs
@@ -5141,7 +5167,7 @@ test-replay-scrub: $(OBJ_DIR) $(OBJS)
 .PHONY: replay-group-check
 replay-group-check: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/replay_group_check \
-		replay/test/replay_group_check.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		replay/test/replay_group_check.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/replay_group_check $(RECORDINGS)
 
 # The real client replays a real recording headless for REPLAY_EXIT_FRAMES
@@ -5848,7 +5874,7 @@ test-entity-decode: $(OBJ_DIR) $(RSPROT_INFO_OBJS)
 test-runclientscript: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/runclientscript_test \
 		net/test/runclientscript_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/runclientscript_test
 
 # A task can interrupt the settle loop to have the screen drawn, and says
@@ -6433,7 +6459,7 @@ test-render-hd: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 scanline-compare: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/scanline_compare \
 		render/test/scanline_compare_sdl.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	@echo "built $(OBJ_DIR)/scanline_compare â run: $(OBJ_DIR)/scanline_compare $(DAT1_CACHE)"
 
 # Angle-unit guard for the compass/minimap rotated blit (camera yaw, 2048/turn).
@@ -6497,7 +6523,7 @@ bench-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 test-net-exec: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_exec_test \
 		game/test/rs_gameproto_exec_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/net_exec_test
 
 # The one table of packet kinds (net/rev/revpacket.c): every name has a row,
@@ -6519,7 +6545,7 @@ test-rs-server-state: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test \
 		-o $(OBJ_DIR)/rs_server_state_test \
 		game/test/rs_server_state_test.c game/rs_server_state.c \
-		$(filter-out $(OBJ_DIR)/main.o $(OBJ_DIR)/rs_server_state.o,$(OBJS)) $(LDFLAGS)
+		$(filter-out $(MAIN_OBJS) $(OBJ_DIR)/rs_server_state.o,$(OBJS)) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_server_state_test
 
 # The headless client's shadow of the packet model (scriptrun/scriptrun_shadow.h,
@@ -6534,7 +6560,7 @@ test-scriptrun-shadow: $(OBJ_DIR) $(OBJS)
 		-o $(OBJ_DIR)/scriptrun_shadow_test \
 		scriptrun/test/scriptrun_shadow_test.c scriptrun/scriptrun_model.c \
 		scriptrun/scriptrun_shadow.c scriptrun/scriptrun_zone.c game/rs_server_state.c \
-		$(filter-out $(OBJ_DIR)/main.o $(OBJ_DIR)/rs_server_state.o,$(OBJS)) $(LDFLAGS)
+		$(filter-out $(MAIN_OBJS) $(OBJ_DIR)/rs_server_state.o,$(OBJS)) $(LDFLAGS)
 	./$(OBJ_DIR)/scriptrun_shadow_test
 
 # The headless client's zone families (scriptrun/scriptrun_zone.h) and the
@@ -6545,7 +6571,7 @@ test-scriptrun-zone: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG \
 		-o $(OBJ_DIR)/scriptrun_zone_test \
 		scriptrun/test/scriptrun_zone_test.c scriptrun/scriptrun_zone.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/scriptrun_zone_test
 
 # The headless client's parallel queue (scriptrun/scriptrun_tasks.h) running
@@ -6559,7 +6585,7 @@ test-scriptrun-tasks: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG \
 		-o $(OBJ_DIR)/scriptrun_tasks_test \
 		scriptrun/test/scriptrun_tasks_test.c scriptrun/scriptrun_tasks.c scriptrun/scriptrun_zone.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/scriptrun_tasks_test
 
 # World entities (sailing, SAILING_PLAN C1): the WORLDENTITY_INFO delta
@@ -6569,7 +6595,7 @@ test-scriptrun-tasks: $(OBJ_DIR) $(OBJS)
 test-wev: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/wev_test \
 		world/test/wev_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/wev_test
 
 # How a flattened hull is drawn (render/wev_flat.h): the strategy lookup,
@@ -6579,7 +6605,7 @@ test-wev: $(OBJ_DIR) $(OBJS)
 test-wev-flat: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/wev_flat_test \
 		render/test/wev_flat_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/wev_flat_test
 
 # World entities (sailing, SAILING_PLAN C2): REBUILD_WORLDENTITY_V4 (op 109)
@@ -6593,7 +6619,7 @@ test-wev-flat: $(OBJ_DIR) $(OBJS)
 test-wev-rebuild: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/wev_rebuild_test \
 		world/test/wev_rebuild_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/wev_rebuild_test
 
 # The CLIENT half of friends / ignore / private chat: the store, the CS2 host
@@ -6609,13 +6635,13 @@ test-wev-rebuild: $(OBJ_DIR) $(OBJS)
 test-cs2-client-parity-ops: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_cs2_client_parity_ops_test \
 		game/test/rs_cs2_client_parity_ops_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_cs2_client_parity_ops_test
 
 test-social: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_social_test \
 		game/test/rs_social_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_social_test
 
 # The friends-chat and clan stores fed server-shaped payloads: the decoders
@@ -6633,14 +6659,14 @@ test-clan: $(OBJ_DIR)
 test-ground-items: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_ground_items_test \
 		game/test/rs_ground_items_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_ground_items_test
 
 # Player-pick stack expansion + local-skip (Client-TS addViewportOptions).
 test-sailing-navigation: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/sailing_navigation_test \
 		game/test/sailing_navigation_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/sailing_navigation_test
 
 # The logout button asks; the SERVER ends the session. Ending it locally was
@@ -6650,7 +6676,7 @@ test-sailing-navigation: $(OBJ_DIR) $(OBJS)
 test-logout-wait: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -o $(OBJ_DIR)/app_logout_wait_test \
 		app/test/app_logout_wait_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_logout_wait_test
 
 # The locs family's parallel tasks (app/app_tasks_locs.c) on a real root
@@ -6665,7 +6691,7 @@ test-logout-wait: $(OBJ_DIR) $(OBJS)
 test-loc-tasks: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test \
 		-o $(OBJ_DIR)/app_loc_tasks_test app/test/app_loc_tasks_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_loc_tasks_test
 
 # A hull's sequences are wanted where they change, not every frame
@@ -6675,7 +6701,7 @@ test-loc-tasks: $(OBJ_DIR) $(OBJS)
 test-wev-seq-wants: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG \
 		-o $(OBJ_DIR)/app_wev_seq_want_test app/test/app_wev_seq_want_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_wev_seq_want_test
 
 # The scripts family's parallel tasks (app/app_tasks_scripts.c): a visual
@@ -6688,7 +6714,7 @@ test-wev-seq-wants: $(OBJ_DIR) $(OBJS)
 test-music-load: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTASK_PROFILING=1 -o $(OBJ_DIR)/music_load_split_test \
 		engine/dat2/test/music_load_split_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/music_load_split_test ..
 
 # The world map's loader reads on the asset queue and decodes on the compute
@@ -6698,7 +6724,7 @@ test-music-load: $(OBJ_DIR) $(OBJS)
 test-worldmap-load: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTASK_PROFILING=1 -o $(OBJ_DIR)/worldmap_load_split_test \
 		engine/dat2/test/worldmap_load_split_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/worldmap_load_split_test ..
 
 # An animated loc whose sequence binds after the build (WorldBuilder_BindLocSequence)
@@ -6709,7 +6735,7 @@ test-loc-seq-bind: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/painters -I$(SRC_DIR)/engine/world_builder \
 		-I$(SRC_DIR)/world -o $(OBJ_DIR)/loc_seq_late_bind_test \
 		engine/world_builder/test/loc_seq_late_bind_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/loc_seq_late_bind_test ..
 
 # A sound effect's loader reads on the asset queue and renders on the compute
@@ -6724,14 +6750,14 @@ test-loc-seq-bind: $(OBJ_DIR) $(OBJS)
 test-loc-load-split: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTASK_PROFILING=1 -o $(OBJ_DIR)/loc_load_split_test \
 		engine/dat2/test/loc_load_split_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/loc_load_split_test ..
 
 .PHONY: test-sound-load
 test-sound-load: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTASK_PROFILING=1 -o $(OBJ_DIR)/sound_load_split_test \
 		engine/dat2/test/sound_load_split_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/sound_load_split_test ..
 
 # The same split for a dat1 effect (engine/dat1/task_dat1_sound_load.c):
@@ -6741,7 +6767,7 @@ test-sound-load: $(OBJ_DIR) $(OBJS)
 test-dat1-sound-load: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTASK_PROFILING=1 -o $(OBJ_DIR)/dat1_sound_load_split_test \
 		engine/dat1/test/dat1_sound_load_split_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/dat1_sound_load_split_test ..
 
 # The music install (app/app_tick.c, Task_MusicInstallContinuation): a
@@ -6751,13 +6777,13 @@ test-dat1-sound-load: $(OBJ_DIR) $(OBJS)
 test-music-install: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/music_install_test \
 		app/test/music_install_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/music_install_test
 
 test-tasks-scripts: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/app_tasks_scripts_test \
 		app/test/app_tasks_scripts_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_tasks_scripts_test
 
 # The mouseover ENTRY's four halves all come from one row (`_7100` / the FIND
@@ -6766,13 +6792,13 @@ test-tasks-scripts: $(OBJ_DIR) $(OBJS)
 test-mouseover-entry: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -o $(OBJ_DIR)/app_mouseover_entry_test \
 		app/test/app_mouseover_entry_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_mouseover_entry_test
 
 test-minimenu-world: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -o $(OBJ_DIR)/rs_minimenu_world_test \
 		game/test/rs_minimenu_world_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_minimenu_world_test
 
 # The one copy of PLAYER_INFO / NPC_INFO's rules both clients call
@@ -6781,21 +6807,21 @@ test-minimenu-world: $(OBJ_DIR) $(OBJS)
 test-entity-apply: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_entity_apply_test \
 		game/test/rs_entity_apply_test.c game/rs_entity_apply.c \
-		$(filter-out $(OBJ_DIR)/main.o $(OBJ_DIR)/rs_entity_apply.o,$(OBJS)) $(LDFLAGS)
+		$(filter-out $(MAIN_OBJS) $(OBJ_DIR)/rs_entity_apply.o,$(OBJS)) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_entity_apply_test
 
 # NPC_INFO / PLAYER_INFO count-shrinkage despawn (plane-change orphans).
 test-entity-info-shrink: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -o $(OBJ_DIR)/task_exec_entity_info_test \
 		game/test/task_exec_entity_info_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/task_exec_entity_info_test
 
 # NpcType.minimap (config opcode 93) gating the yellow npc dot.
 test-minimap-dots: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -o $(OBJ_DIR)/minimap_dots_test \
 		game/test/minimap_dots_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/minimap_dots_test
 
 # A player's overheads against deob Statics.method6709's player branch: what a
@@ -6803,7 +6829,7 @@ test-minimap-dots: $(OBJ_DIR) $(OBJS)
 test-player-overheads: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -o $(OBJ_DIR)/player_overheads_test \
 		app/test/player_overheads_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/player_overheads_test
 
 # RS_CS2_PumpTransmits' early-return guard, one dirty flag at a time. The guard
@@ -6817,7 +6843,7 @@ test-player-overheads: $(OBJ_DIR) $(OBJS)
 test-cs2-transmit-pump: $(OBJ_DIR) $(OBJS) $(ASAN_DYLD_SHIM)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_cs2_transmit_pump_test \
 		game/test/rs_cs2_transmit_pump_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	$(UITREE_TEST_ENV) ./$(OBJ_DIR)/rs_cs2_transmit_pump_test
 
 # Runtime interface-slot API contract test (IF_OPENMAIN/IF_OPENSIDE/IF_SETTAB
@@ -6825,7 +6851,7 @@ test-cs2-transmit-pump: $(OBJ_DIR) $(OBJS) $(ASAN_DYLD_SHIM)
 test-ui-slots: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_ui_slots_test \
 		game/test/rs_ui_slots_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_ui_slots_test $(DAT1_CACHE)
 
 # quest-driver events-core gate (docs/QUEST_DRIVER_PLAN.md 5.1): the drive
@@ -6834,7 +6860,7 @@ test-ui-slots: $(OBJ_DIR) $(OBJS)
 test-drive-event-ring: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/app_drive_event_ring_test \
 		app/test/app_drive_event_ring_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_drive_event_ring_test $(DAT1_CACHE)
 
 # Projectiles and map graphics exist at their packet and only their bodies
@@ -6846,7 +6872,7 @@ test-drive-event-ring: $(OBJ_DIR) $(OBJS)
 test-effects: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/app_tasks_effects_test \
 		app/test/app_tasks_effects_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/app_tasks_effects_test
 
 # End-to-end dat1 RevConfig build against a dat1 cache (default
@@ -6858,7 +6884,7 @@ DAT1_CACHE ?= ../cache254.lostcity
 test-uitree-builder-dat1: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/uitree_builder_dat1_test \
 		engine/uitree_builder/test/uitree_builder_test_dat1.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/uitree_builder_dat1_test $(DAT1_CACHE)
 
 test-revconfig: $(OBJ_DIR)
@@ -9691,7 +9717,7 @@ endif
 # The three revision-239 music packets: encode as RSProt does, parse back.
 test-midi-packets: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) $(RSPROT_INCLUDES) -o $(OBJ_DIR)/midi_packet_test \
-		net/rev/test/midi_packet_test.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS)
+		net/rev/test/midi_packet_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/midi_packet_test
 
 # seal_rig_scan: which sequence can drive which model, computed from the cache.
