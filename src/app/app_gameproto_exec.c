@@ -1409,7 +1409,10 @@ exec_zone_map_projanim(
             level,
             pkt->spotanim,
             pkt->target,
-            pkt->start_delay - ctx->age_cycles,
+            /* Held by a rebuild window and already in flight: it starts
+             * now as far as the log is concerned (its delays are cycles
+             * from now, never past). */
+            pkt->start_delay - ctx->age_cycles > 0 ? pkt->start_delay - ctx->age_cycles : 0,
             pkt->end_delay - ctx->age_cycles);
     /* The projectile exists and flies from now; its body lands later. */
     (void)App_WorldProjectileSpawn(
@@ -1546,7 +1549,8 @@ exec_zone_scriptedproj_add(
         pkt->target_level,
         pkt->spotanim,
         pkt->target,
-        pkt->start_delay - ctx->age_cycles,
+        /* As MAP_PROJANIM's note: a started flight starts now. */
+        pkt->start_delay - ctx->age_cycles > 0 ? pkt->start_delay - ctx->age_cycles : 0,
         pkt->end_delay - ctx->age_cycles);
     sp = (struct WorldEntity_ScriptedProjSpec){
         .src_x = tile_x,
