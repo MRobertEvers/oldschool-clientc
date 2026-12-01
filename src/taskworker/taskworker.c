@@ -1270,11 +1270,13 @@ TaskWorker_ClientSend(
     assert(!client->out || client->replied);
     /* The worker half ended: the conversation is over. */
     assert(!client->ended);
-    /* A thread conversation whose worker died since the last reply (after a
-     * MISSING, say) goes inline before this message is sent anywhere. */
     /* The placement is the open's, for the conversation's life: an attached
      * client is inline from open to close and never posts to the thread. */
     assert(client->placement != TASKWORKER_PLACE_THREAD || Task_Detached(io->task));
+    (void)io;
+    /* A thread conversation whose worker died since the last reply (after a
+     * MISSING, say), or whose run has locked, goes inline before this message
+     * is sent anywhere. */
     if( client->placement == TASKWORKER_PLACE_THREAD &&
         (client->locked || !service_worker_alive(client->service) || client->lost || !client->conversation) )
         client_restart_inline(client);
