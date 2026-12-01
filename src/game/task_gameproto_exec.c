@@ -315,6 +315,19 @@ Task_GameProtoExec_Run(
             int const forced = RS_RebuildRegion_TakeForced(&app->rebuild_region);
             int force = self->packet.packet_type == PKT_NAME_REBUILD_REGION || forced;
 
+            /* One rebuild at a time. A REBUILD that arrives while a
+             * background job is still pending -- possible once the pump
+             * executes the packets behind a REBUILD -- cancels it and starts
+             * again: the cancelled job never swaps, so it never sends
+             * MAP_BUILD_COMPLETE; only the rebuild that swaps does. One
+             * naming the pending job's own zone, unforced, is the same-zone
+             * early-out below (App_WorldRebuildBegin): the job goes on. What
+             * the window placed is in the drawn scene's frame, which the
+             * cancel does not move, and what it parked or held is kept by
+             * absolute tile, so it carries into the new job as it is. */
+            if( App_WorldJobPending(app) &&
+                (force || !RS_RebuildRegion_IsCentre(&app->rebuild_region, self->zone_x, self->zone_z)) )
+                App_WorldJobCancel(app, "superseded by a new REBUILD");
             /* Asked before Begin, which would otherwise blank the viewport
              * the background mode exists to keep. */
             self->background = App_WorldJobWanted(app);
