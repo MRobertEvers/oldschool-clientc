@@ -97,6 +97,12 @@ struct ReplayScrub
     int map_built;
     uint64_t wait_since_ms;
     uint64_t wall_ms;
+    /* A FRAME-CLOCKED client (ReplayScrub_FramesClocked: its frames are not
+     * the wall clock's) counts the bounds below in its frames as well, 20 ms
+     * each: `frame_ms` moves REPLAY_CYCLE_MS a ReplayScrub_Advance. */
+    int frames_clocked;
+    uint64_t frame_ms;
+    uint64_t wait_since_frame_ms;
 
     /* The client's executed SERVER_TICK_ENDs, ever, and at the session's
      * start. */
@@ -175,6 +181,9 @@ struct ReplayScrub
     uint64_t stall_run_ms;
     uint64_t stall_wait_ms;
     uint64_t stall_last_wall;
+    /* The same two counts in frame time (`frames_clocked`). */
+    uint64_t stall_run_frame_ms;
+    uint64_t stall_wait_frame_ms;
     /** The client's packet pipeline is held on a load it awaits
      *  (ReplayScrub_ClientBusy). */
     int client_busy;
@@ -777,6 +786,7 @@ world_step(
         scrub->wait_tick = tick - 1;
         scrub->map_built = 0;
         scrub->wait_since_ms = scrub->wall_ms;
+        scrub->wait_since_frame_ms = scrub->frame_ms;
         scrub->world_wait = 1;
     }
     if( d->kf.scene >= 0 )
@@ -1489,6 +1499,25 @@ seek_waiting_on(struct ReplayScrub const* scrub)
     return NULL;
 }
 
+/*
+ * Has the seek stood still past a bound? On the wall clock -- and, for a
+ * frame-clocked client (ReplayScrub_FramesClocked), in its frames as well:
+ * both must be past, so a machine slow enough to spend 20 s on fewer than
+ * 1000 frames does not restart a seek that a fast one would have let run
+ * (logs/taskq/determinism/NOTES.md R8). The watchdog still rescues a seek
+ * that is truly stuck: its frames keep coming.
+ */
+static int
+seek_stalled(struct ReplayScrub const* scrub)
+{
+    int const run = scrub->stall_run_ms >= REPLAY_SEEK_STALL_MS &&
+                    (!scrub->frames_clocked || scrub->stall_run_frame_ms >= REPLAY_SEEK_STALL_MS);
+    int const wait = scrub->stall_wait_ms >= REPLAY_SEEK_WAIT_STALL_MS &&
+                     (!scrub->frames_clocked || scrub->stall_wait_frame_ms >= REPLAY_SEEK_WAIT_STALL_MS);
+
+    return run || wait;
+}
+
 /* A seek that has stopped moving fails loudly and falls back to the login and
  * a full simulation, never an endless "seeking" (REPLAY_SEEK_STALL_MS). */
 static void
@@ -1504,7 +1533,9 @@ seek_watchdog(struct ReplayScrub* scrub)
     if( !scrub->seeking )
     {
         scrub->stall_run_ms = 0;
+        scrub->stall_run_frame_ms = 0;
         scrub->stall_wait_ms = 0;
+        scrub->stall_wait_frame_ms = 0;
         scrub->stall_step = -1;
         return;
     }
@@ -1515,7 +1546,9 @@ seek_watchdog(struct ReplayScrub* scrub)
         scrub->stall_reached = reached;
         scrub->stall_step = step;
         scrub->stall_run_ms = 0;
+        scrub->stall_run_frame_ms = 0;
         scrub->stall_wait_ms = 0;
+        scrub->stall_wait_frame_ms = 0;
         return;
     }
     dt = last && scrub->wall_ms > last ? scrub->wall_ms - last : 0;
@@ -1523,15 +1556,22 @@ seek_watchdog(struct ReplayScrub* scrub)
         dt = REPLAY_SEEK_STALL_POLL_MS;
     waiting = seek_waiting_on(scrub);
     if( waiting )
+    {
         scrub->stall_wait_ms += dt;
+        scrub->stall_wait_frame_ms += REPLAY_CYCLE_MS;
+    }
     else
+    {
         scrub->stall_run_ms += dt;
-    if( scrub->stall_run_ms < REPLAY_SEEK_STALL_MS && scrub->stall_wait_ms < REPLAY_SEEK_WAIT_STALL_MS )
+        scrub->stall_run_frame_ms += REPLAY_CYCLE_MS;
+    }
+    if( !seek_stalled(scrub) )
         return;
     {
         int const target = scrub->plan.target;
 
-        if( scrub->stall_run_ms >= REPLAY_SEEK_STALL_MS )
+        if( scrub->stall_run_ms >= REPLAY_SEEK_STALL_MS &&
+            (!scrub->frames_clocked || scrub->stall_run_frame_ms >= REPLAY_SEEK_STALL_MS) )
             TORIRS_ERR("replay: the seek to tick %d made no progress for %d s of running frames (phase %s, %d "
                        "ticks executed, cursor at frame %d); dropping %d checkpoints and restarting from the "
                        "login, simulating every tick\n",
@@ -1554,7 +1594,9 @@ seek_watchdog(struct ReplayScrub* scrub)
         scrub->restarting = 0;
         scrub->wait_map = 0;
         scrub->stall_run_ms = 0;
+        scrub->stall_run_frame_ms = 0;
         scrub->stall_wait_ms = 0;
+        scrub->stall_wait_frame_ms = 0;
         scrub->stall_step = -1;
         scrub->times.restarted = 1;
         scrub->times.restore_tick = -1;
@@ -1571,6 +1613,15 @@ ReplayScrub_ClientBusy(
 }
 
 void
+ReplayScrub_FramesClocked(
+    struct ReplayScrub* scrub,
+    int frames_clocked)
+{
+    assert(scrub);
+    scrub->frames_clocked = frames_clocked != 0;
+}
+
+void
 ReplayScrub_Advance(
     struct ReplayScrub* scrub,
     uint64_t step_ms,
@@ -1578,11 +1629,15 @@ ReplayScrub_Advance(
 {
     assert(scrub);
     scrub->wall_ms = wall_ms;
+    scrub->frame_ms += REPLAY_CYCLE_MS;
     seek_watchdog(scrub);
     /* Play going on from a chase that was cut short (a seek over it). */
     if( scrub->chase_sched_set && (!scrub->seeking || step_plays(seek_step(scrub))) )
         chase_sched_end(scrub);
-    if( scrub->wait_map && !scrub->map_built && wall_ms - scrub->wait_since_ms > REPLAY_MAP_WAIT_MS )
+    /* Past the bound on the wall clock and, for a frame-clocked client, in
+     * its frames too (seek_stalled says why both). */
+    if( scrub->wait_map && !scrub->map_built && wall_ms - scrub->wait_since_ms > REPLAY_MAP_WAIT_MS &&
+        (!scrub->frames_clocked || scrub->frame_ms - scrub->wait_since_frame_ms > REPLAY_MAP_WAIT_MS) )
     {
         TORIRS_ERR("replay: no MAP_BUILD_COMPLETE %d s after the tick %d rebuild; playing on\n",
                    REPLAY_MAP_WAIT_MS / 1000, scrub->wait_tick);
@@ -1879,6 +1934,7 @@ ReplayScrub_Next(
             scrub->wait_tick = f->tick;
             scrub->map_built = 0;
             scrub->wait_since_ms = scrub->wall_ms;
+            scrub->wait_since_frame_ms = scrub->frame_ms;
             scrub->client_scene_frame = out->frame;
         }
         return REPLAY_NEXT_FRAME;

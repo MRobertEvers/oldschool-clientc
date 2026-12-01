@@ -440,6 +440,14 @@ ToriRSServer_EmbedPending(
     return client ? ToriRSServer_PipeAvailable(&client->to_client) : 0;
 }
 
+void
+ToriRSServer_EmbedDateFromTicks(struct ToriRSServerEmbed* embed)
+{
+    assert(embed);
+    assert(embed->srv.tick == 0);
+    embed->srv.date_from_ticks = 1;
+}
+
 struct ToriRSServer*
 ToriRSServer_EmbedWorld(struct ToriRSServerEmbed* embed)
 {

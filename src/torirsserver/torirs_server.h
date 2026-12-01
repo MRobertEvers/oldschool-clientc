@@ -5662,6 +5662,21 @@ struct ToriRSServer
      */
     int clock_skip_minutes;
 
+    /**
+     * 1: this world's date is its ticks (2026-01-01T00:00Z plus 600 ms a
+     * tick, ToriRSServer_WorldRealtimeMs), as a seeded run's is, without
+     * reseeding anything else. Set once, when an embedded server starts under
+     * a client whose frames are not the wall clock's (App_FrameLocked:
+     * `--unlocked`, TORIRS_MAX_FRAMES -- the conformance gate, quest runs) --
+     * ToriRSServer_EmbedDateFromTicks. Such a run must not depend on when it
+     * ran: read off the wall, `date_vars` (varp3077, transmitted every tick)
+     * carried the seconds and milliseconds the machine happened to be at,
+     * and moved a later cheat a tick (drive.camera_aim, 2026-12-01). Never
+     * cleared, so the date only ever moves forward. 0 in a socket server and
+     * in a wall-clocked embed.
+     */
+    int date_from_ticks;
+
     /** 1 once ToriRSServer_WorldInit has built the scene and the entities. Both
      *  hosts call that on every login, so this is what stops the second one
      *  respawning the roster under the first player. */
@@ -9107,8 +9122,9 @@ ToriRSServer_RunCheatLadder(
 
 /*
  * This world's wall clock: CLOCK_REALTIME in milliseconds since the Unix
- * epoch, plus the minutes `::clockskip` has advanced it
- * (`srv->clock_skip_minutes`). Every wall-clock read content can see
+ * epoch -- or, in a seeded run (`npc_run_seed`) or a world whose date is its
+ * ticks (`date_from_ticks`), 2026-01-01T00:00Z plus 600 ms a tick -- plus the
+ * minutes `::clockskip` has advanced it (`srv->clock_skip_minutes`). Every wall-clock read content can see
  * (`date_minutes`, `date_runeday`) goes through here, so one skip moves all
  * of them together and none can disagree with another.
  */

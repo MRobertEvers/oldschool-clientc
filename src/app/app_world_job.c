@@ -73,6 +73,60 @@ app_runner_clock(void* ud)
     return PlatformWindow_TicksUs();
 }
 
+/*
+ * DETERMINISTIC MODE: a run whose frames are not the wall clock's
+ * (App_FrameLocked: `--unlocked`, every TORIRS_MAX_FRAMES run -- the
+ * conformance gate, quest runs, rerun.sh -- and a party host). Such a run
+ * must come out the same however busy the machine is, so nothing below may
+ * decide by the wall clock how far the background queue gets in a frame
+ * (logs/taskq/determinism/NOTES.md: a 2 ms floor slice that a 2.0 ms
+ * Dat2SoundRender sometimes overran moved embed_lumbridge's whole session by
+ * a frame).
+ *
+ * Its slice is one that never ends: every ready task runs to its end or to a
+ * real wait (a read, a park) in the frame it is pumped, exactly as a promoted
+ * job's RunUntil(0) runs it. A deadline that never passes rather than 0, so
+ * the pass is still a sliced one: the unit meter (TaskProf_UnitCheck) and the
+ * walk's read batching (TASK_RUNNER_SLICE_READS_MAX) behave as in a timed
+ * pass, and only "is the slice over?" always answers no. It terminates for
+ * the reason RunUntil(0) does (no background task polls a frame; the stage
+ * task's wait for the renderer, the one voluntary SPENT, is off in this mode:
+ * Task_AppWorldStage_Run). A normal run never takes it.
+ */
+#define APP_BACKGROUND_DEADLINE_NEVER UINT64_MAX
+
+/* The deadline a background pass of `slice_us` gets from now: the slice on
+ * the queue's clock, or none in deterministic mode. */
+uint64_t
+app_background_deadline(
+    struct App* app,
+    uint64_t slice_us)
+{
+    assert(app);
+    if( App_FrameLocked() )
+        return APP_BACKGROUND_DEADLINE_NEVER;
+    return TaskRunner_Now(&app->background_runner) + slice_us;
+}
+
+/*
+ * The clock a background world job's deadline is counted on
+ * (WorldRebuildJob_MustFinishBy / _Overdue): `queue_now_us`, the background
+ * queue's clock as the caller read it, or in deterministic mode the frames
+ * App_RunOnce has run, 20 ms each -- the 600 ms default is 30 frames whatever
+ * they cost. Only the promotion reads it; the job's timing report stays on
+ * the wall (t_begin_us).
+ */
+static uint64_t
+app_world_job_deadline_clock_us(
+    struct App* app,
+    uint64_t queue_now_us)
+{
+    assert(app);
+    if( App_FrameLocked() )
+        return FrameClockSerial_RunOnce(&app->frame_clock.serial) * (uint64_t)APP_LOGIC_TICK_MS * 1000u;
+    return queue_now_us;
+}
+
 /* --- who is stepping now (the frame contract's second run-time check) -----
  *
  * The background queue is given time by its own pump and by nothing else:
@@ -204,6 +258,12 @@ void
 App_PaceArm(struct App* app)
 {
     assert(app);
+    /* Deterministic mode paces nothing: a budget in wall microseconds would
+     * decide how many held packets each frame after the commit pops. The
+     * commit frame then pops on as a blocking rebuild's does (no window is
+     * opened, so App_PacedDeadline answers 0 to every pump). */
+    if( App_FrameLocked() )
+        return;
     RebuildPace_Arm(
         &app->pace,
         TaskRunner_Now(&app->background_runner),
@@ -682,9 +742,12 @@ Task_AppWorldStage_Run(
         /* Then a frame at a time until the renderer has it baked and
          * uploaded -- its bake is paid in its own slice at the end of each
          * frame, not here. A promoted job (past its deadline) stops waiting:
-         * the swap then takes what is ready and the rest bakes as drawn. */
+         * the swap then takes what is ready and the rest bakes as drawn.
+         * So does deterministic mode (app_background_deadline): the
+         * renderer's bake slice is wall-budgeted, so the frame the swap
+         * lands on would be the machine's choice. */
         while( ToriDraw_SceneStageBatchOpen(self->app->scene) &&
-               !ToriDraw_SceneStageBatchPrepared(self->app->scene) && !job->job.promoted )
+               !ToriDraw_SceneStageBatchPrepared(self->app->scene) && !job->job.promoted && !App_FrameLocked() )
         {
             WorldRebuildJob_NotePrepFrame(job);
             self->task.spent = 1;
@@ -902,7 +965,11 @@ App_WorldJobStart(
         APP_WORLD_JOB_SCENE_SIZE,
         job->have_zones ? job->zones : NULL,
         &job->report);
-    ToriRS_TaskJob_Start(&job->job, &app->background_runner, gather, WorldRebuildJob_MustFinishBy(job, now));
+    ToriRS_TaskJob_Start(
+        &job->job,
+        &app->background_runner,
+        gather,
+        WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
     /* The tick this REBUILD belongs to is open on varps alone (the only open
      * tick App_WorldJobWanted lets through); its fence is held behind us.
      * Suspend the latch for the hold, or nothing would be published until the
@@ -1154,7 +1221,7 @@ App_WorldJobPoll(struct App* app)
         uint64_t const now = TaskRunner_Now(&app->background_runner);
         uint64_t t_after;
 
-        if( !WorldRebuildJob_Overdue(job, now) )
+        if( !WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, now)) )
             return 0;
         /*
          * Past its deadline: stop waiting for slices and finish it here, in
@@ -1427,15 +1494,19 @@ app_run_background_floor(struct App* app)
      * the floor's slice lasts. A chunk of 512 measured ~0.07 ms. */
     if( app->scene && app->scene->graveyard_count > 0 )
     {
+        /* Deterministic mode frees the whole graveyard in the frame after
+         * the swap: which models are freed, and so which pool slots a later
+         * allocation reuses, must not be the wall clock's choice. */
+        int const all = App_FrameLocked();
         uint64_t const until = PlatformWindow_TicksUs() + APP_GRAVEYARD_SLICE_US;
-        while( ToriDraw_SceneGraveyardDrain(app->scene, 512) > 0 && PlatformWindow_TicksUs() < until )
+        while( ToriDraw_SceneGraveyardDrain(app->scene, 512) > 0 && (all || PlatformWindow_TicksUs() < until) )
             ;
     }
     if( !app->background_runner.queue->head )
         return;
     app_contract_note_background_floor();
     g_job_tally.in_floor = 1;
-    App_RunBackground(app, PlatformWindow_TicksUs() + APP_BACKGROUND_FLOOR_US);
+    App_RunBackground(app, app_background_deadline(app, APP_BACKGROUND_FLOOR_US));
     g_job_tally.in_floor = 0;
     app_background_step_report(app);
 }

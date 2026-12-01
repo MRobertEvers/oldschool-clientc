@@ -441,6 +441,13 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         };
         f->loop_wait = ToriRS_Pacer_LoopWait(&wait_in);
     }
+    /* A frame-locked run (App_FrameLocked) sleeps a NAP out whole: the
+     * pumps between naps would move the parallel and background queues by
+     * however many naps the wall clock fitted in, and such a run's frames
+     * must not depend on that (app_background_deadline). The next frame's
+     * pumps take up whatever answered meanwhile. */
+    if( f->loop_wait == TORIRS_LOOP_WAIT_NAP && App_FrameLocked() )
+        f->loop_wait = TORIRS_LOOP_WAIT_SLEEP;
     /* TORIRS_LOOP_NAP=0: the A/B for the nap -- work that only waits goes
      * straight into the next frame, as the loop did before it napped. */
     {
@@ -486,8 +493,11 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
          * is the sleep's: work nothing in the frame waits on, run until the
          * frame would have woken anyway (App_RunBackground; nothing queued
          * costs nothing). The pace timer restarts after it, so the PACE stage
-         * stays the wait and not the work. */
-        MainPacing_GiveBackgroundSlack(host, wait_until_ms);
+         * stays the wait and not the work. Not in a frame-locked run: its
+         * floor already ran the queue to a standstill, and slack measured
+         * on the wall clock is the machine's to give. */
+        if( !App_FrameLocked() )
+            MainPacing_GiveBackgroundSlack(host, wait_until_ms);
         pace_begin_us = PlatformWindow_TicksUs();
 
         if( host->pacing.pace_spin )
@@ -532,7 +542,8 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         display_us = host->pacing.paced_mode == EM_TIMING_RAF ? host->pacing.display_period.estimate_us : 0;
         slack_end_us =
             period_us > 0 ? ToriRS_Pacer_SlackEndUs(f->frame_start_us, period_us, display_us, PlatformWindow_TicksUs()) : 0;
-        if( slack_end_us )
+        /* None in a frame-locked run, as on the native loop. */
+        if( slack_end_us && !App_FrameLocked() )
             App_RunBackground(&host->app, slack_end_us);
     }
 #endif

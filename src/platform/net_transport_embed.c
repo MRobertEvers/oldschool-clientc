@@ -83,6 +83,16 @@ struct NetTransportEmbed
     int cycle_clock;
     unsigned long long cycle_now;
     unsigned long long cycle_last;
+    /* NetTransport_EmbedClientFrameLocked: the client's frames are not the
+     * wall clock's. Latched at the first poll in `frame_clocked`, for the
+     * transport's whole life: the world (a leader's, or the one a member
+     * plays in) then ticks on the client's cycles (the cycle clock), and a
+     * world this transport starts dates itself by its ticks
+     * (ToriRSServer_EmbedDateFromTicks). A client that locks later (a party
+     * host) keeps the clock it started on, which never runs backwards. */
+    int client_frame_locked;
+    int frame_clocked;
+    int frame_clocked_latched;
     /* TORIRS_LOGIC_CYCLES_PER_FRAME (k): a frame is k logic cycles, so each
      * clock step is k x 20 ms of game time. @see embed_clock_step. */
     int cycles_per_frame;
@@ -371,12 +381,18 @@ embed_clock_step(struct NetTransportEmbed* self)
         now = (long)(self->test_origin +
                      (self->test_now - self->test_origin) * (unsigned long long)self->cycles_per_frame);
     }
-    else if( self->cycle_clock )
+    else if( self->cycle_clock && self->frame_clocked )
     {
         /* The unlocked clock: world time is the client's cycles x 20 ms, so
          * the tick below falls on every 30th cycle however fast frames come,
          * and a frame that ran no cycle (a loading screen, a settle pause)
-         * moves the world not at all. Already k cycles a frame at k > 1. */
+         * moves the world not at all. Already k cycles a frame at k > 1.
+         * The same for every client frame-locked when this world started
+         * (TORIRS_MAX_FRAMES without --unlocked: a capped bounded run, the
+         * scan meter gate's), whose world ticked on the wall clock against
+         * frames that pay one cycle each -- so how many frames a tick took
+         * was the machine's speed. Not for a client that locks later (a
+         * party host): `frame_clocked` is latched at the first poll. */
         stepped = self->cycle_now != self->cycle_last;
         self->cycle_last = self->cycle_now;
         now = (long)(self->cycle_now * EMBED_CYCLE_MS);
@@ -434,6 +450,14 @@ embed_poll(
     int run_tick;
     int got;
 
+    /* Whose clock this transport's world runs on, decided once, at the first
+     * poll (the client says before every poll). */
+    if( !self->frame_clocked_latched )
+    {
+        self->frame_clocked_latched = 1;
+        self->frame_clocked = self->client_frame_locked;
+    }
+
     /* One poll per frame, one frame per poll, while a party link is up
      * (ToriRSServer_EmbedPartyAuditPoll aborts otherwise). */
     ToriRSServer_EmbedPartyAuditPoll();
@@ -467,6 +491,12 @@ embed_poll(
                     emit_status(self, bus, TORIRS_NET_STATUS_FAILED);
                     return;
                 }
+                /* A frame-locked client's world dates itself by its ticks,
+                 * so two runs of it agree on `date_vars`; decided here, once,
+                 * for the world's whole life (a party host that locks later
+                 * keeps the wall's date: it must never run backwards). */
+                if( self->frame_clocked )
+                    ToriRSServer_EmbedDateFromTicks(self->embed);
                 if( self->party_listener >= 0 )
                 {
                     ToriRSServer_EmbedPartyAttach(self->embed, self->party_listener,
@@ -1002,6 +1032,22 @@ NetTransport_CycleClock(struct NetTransport* t, unsigned long long cycles)
     self->cycle_now = cycles;
 }
 
+int
+NetTransport_IsEmbed(struct NetTransport const* t)
+{
+    assert(t);
+    return t->vtable == &k_embed_vtable;
+}
+
+void
+NetTransport_EmbedClientFrameLocked(struct NetTransport* t, int frame_locked)
+{
+    assert(t);
+    assert(t->vtable == &k_embed_vtable);
+    struct NetTransportEmbed* self = (struct NetTransportEmbed*)t;
+    self->client_frame_locked = frame_locked != 0;
+}
+
 struct NetTransport*
 NetTransport_NewEmbed(int default_port, char const* rev_name)
 {
@@ -1062,6 +1108,24 @@ NetTransport_CycleClock(struct NetTransport* t, unsigned long long cycles)
     (void)t;
     /* No embed transport exists in this build, so `t` is a socket one. */
     assert(!"NetTransport_CycleClock: this build has no embedded server");
+}
+
+int
+NetTransport_IsEmbed(struct NetTransport const* t)
+{
+    assert(t);
+    (void)t;
+    return 0;
+}
+
+void
+NetTransport_EmbedClientFrameLocked(struct NetTransport* t, int frame_locked)
+{
+    (void)frame_locked;
+    assert(t);
+    (void)t;
+    /* No embed transport exists in this build (NetTransport_IsEmbed is 0). */
+    assert(!"NetTransport_EmbedClientFrameLocked: this build has no embedded server");
 }
 
 #endif

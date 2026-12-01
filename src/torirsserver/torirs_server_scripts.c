@@ -3117,8 +3117,11 @@ ToriRSServer_WorldRealtimeMs(const struct ToriRSServer* srv)
      * the spellbook's clock) took whatever minute each lane happened to log
      * in on, and a live party and scriptrun of one seed differed in it
      * (2026-10-09). 2026-01-01T00:00Z plus 600 ms a server tick, the pace the
-     * real server keeps: the same on every lane, and still `::clockskip`able. */
-    if( srv->npc_run_seed != 0 )
+     * real server keeps: the same on every lane, and still `::clockskip`able.
+     * An embedded world under a frame-locked client (`date_from_ticks`) keeps
+     * the same date for the same reason, with its npc streams left as they
+     * are. */
+    if( srv->npc_run_seed != 0 || srv->date_from_ticks )
         return 1767225600000LL + (long long)srv->tick * 600LL +
                (long long)srv->clock_skip_minutes * 60000LL;
     if( clock_gettime(CLOCK_REALTIME, &ts) != 0 )

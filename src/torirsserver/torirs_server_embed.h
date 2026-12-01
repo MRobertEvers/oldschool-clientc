@@ -158,6 +158,13 @@ ToriRSServer_EmbedPump(
 struct ToriRSServer*
 ToriRSServer_EmbedWorld(struct ToriRSServerEmbed* embed);
 
+/** This world's date is its ticks from here on (`ToriRSServer.date_from_ticks`,
+ *  ToriRSServer_WorldRealtimeMs): for a host whose clock is not the wall's.
+ *  Call it right after ToriRSServer_EmbedStart, before the first tick, so the
+ *  date never runs backwards; it cannot be undone. */
+void
+ToriRSServer_EmbedDateFromTicks(struct ToriRSServerEmbed* embed);
+
 /** 1 once this client's login handshake finished. */
 int
 ToriRSServer_EmbedOnline(

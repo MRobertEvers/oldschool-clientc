@@ -57,13 +57,26 @@ NetTransport_Free(struct NetTransport* t)
 struct ToriRSServerEmbed;
 struct ToriRSServerEmbed* NetTransport_TestClock(struct NetTransport* t, unsigned long long now);
 
-/* The unlocked clock (App_SpeedUnlock): `cycles` is every client logic cycle
+/* The unlocked clock (App_SpeedUnlock), and any frame-locked client's
+ * (NetTransport_EmbedClientFrameLocked): `cycles` is every client logic cycle
  * run so far, handed over each frame before the poll. The in-process server
  * then runs on cycles x 20 ms instead of the wall clock, so its 600 ms tick is
  * exactly 30 client cycles however fast frames come. A test clock, when one is
  * handed over, still wins: its driver owns the world's time. Only the embed
  * transport has a server whose clock is this client's; `t` must be one. */
 void NetTransport_CycleClock(struct NetTransport* t, unsigned long long cycles);
+
+/* Is `t` the in-process transport (NetTransport_NewEmbed)? */
+int NetTransport_IsEmbed(struct NetTransport const* t);
+
+/* The client's frames are not the wall clock's (App_FrameLocked: `--unlocked`,
+ * TORIRS_MAX_FRAMES), handed over every frame before the poll. Read when the
+ * in-process server starts and kept for its life: such a client's world ticks
+ * on the cycles NetTransport_CycleClock hands over (a test clock still wins)
+ * and dates itself by its ticks (ToriRSServer_EmbedDateFromTicks), so neither
+ * its tick nor `date_vars` / `date_minutes` depends on the wall clock. `t` must
+ * be an embed transport. */
+void NetTransport_EmbedClientFrameLocked(struct NetTransport* t, int frame_locked);
 
 /*
  * RSProx replay (net_transport_replay.c): the server's half of a recorded

@@ -3091,7 +3091,9 @@ App_WorldSettled(struct App const* app);
  * run is stepped once even if the deadline has already passed, then more
  * while time remains. Called by App_RunOnce with a floor slice, and by a
  * platform loop with the slack before its frame deadline instead of sleeping
- * it. Never from inside the script settle, a logic tick or a task of another
+ * it. A frame-locked run (App_FrameLocked) gets no slack, and its floor has no
+ * limit (app_background_deadline): how far the queue gets in a frame is then
+ * the frame's, never the machine's. Never from inside the script settle, a logic tick or a task of another
  * queue (the frame contract, beside the runners above). Costs nothing when
  * the queue is empty.
  */

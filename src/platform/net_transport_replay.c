@@ -742,6 +742,10 @@ play(
     }
     self->cycles_last = self->cycles_now;
     self->wall_last = wall;
+    /* The client's frames are its own clock when it is unlocked (a seek
+     * unlocks it too: main_replay.c follows NetTransport_ReplayUnlocked) or
+     * frame-locked from boot. */
+    ReplayScrub_FramesClocked(self->scrub, replay_unlocked(self) || self->client_frame_locked);
     ReplayScrub_Advance(self->scrub, step, wall);
 
     /* A recorded RECONNECT or a LOGOUT_TRANSFER ends this connection: nothing

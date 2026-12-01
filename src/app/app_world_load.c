@@ -375,7 +375,7 @@ app_world_local_load_poll(struct App* app)
      * the floor and the slack as before.
      */
     if( !ToriRS_TaskJob_Done(&ll->job) )
-        App_RunBackground(app, TaskRunner_Now(&app->background_runner) + APP_WORLD_LOCAL_LOAD_SLICE_US);
+        App_RunBackground(app, app_background_deadline(app, APP_WORLD_LOCAL_LOAD_SLICE_US));
     if( !ToriRS_TaskJob_Done(&ll->job) )
         return;
     ll->gather = NULL;

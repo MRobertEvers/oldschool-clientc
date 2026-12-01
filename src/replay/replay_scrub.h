@@ -475,6 +475,16 @@ ReplayScrub_ClientBusy(
     struct ReplayScrub* scrub,
     int busy);
 
+/** The client's frames are not the wall clock's (App_FrameLocked: unlocked, a
+ *  seek, TORIRS_MAX_FRAMES), handed over before every ReplayScrub_Advance. The
+ *  stalled-seek watchdog and the map-build wait then fire only once their
+ *  bound has passed both on the wall clock and in the client's frames (20 ms
+ *  each), so how busy the machine is cannot decide them. */
+void
+ReplayScrub_FramesClocked(
+    struct ReplayScrub* scrub,
+    int frames_clocked);
+
 /** The client sent MAP_BUILD_COMPLETE (ignored unless a rebuild is waiting). */
 void
 ReplayScrub_MapBuilt(struct ReplayScrub* scrub);

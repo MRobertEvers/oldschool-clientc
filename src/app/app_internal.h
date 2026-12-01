@@ -987,9 +987,17 @@ App_QueueSiteLeave(char const* previous);
 char const*
 App_QueueSiteNow(void);
 /* App_RunOnce's floor slice: App_RunBackground for a couple of ms, so every
- * platform loop moves the queue with no change of its own. */
+ * platform loop moves the queue with no change of its own. In a frame-locked
+ * run (App_FrameLocked) the slice never ends: see app_background_deadline. */
 void
 app_run_background_floor(struct App* app);
+/* The deadline a background pass of `slice_us` gets from now: the slice on
+ * the background queue's clock, or, in a frame-locked run, a deadline that
+ * never passes (app_world_job.c, APP_BACKGROUND_DEADLINE_NEVER). */
+uint64_t
+app_background_deadline(
+    struct App* app,
+    uint64_t slice_us);
 /* TORIRS_QUEUE_CONTRACT_TRACE's tally of floor pumps that had work
  * (app_frame.c, App_QueueContractTraceLine). */
 void

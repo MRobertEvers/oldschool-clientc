@@ -1085,6 +1085,9 @@ main(void)
         fprintf(stderr, "embed: could not start the server\n");
         return 1;
     }
+    /* The date of a world under a frame-locked client: its ticks, set before
+     * the first one (checked at the end). */
+    ToriRSServer_EmbedDateFromTicks(embed);
 
     second_client = ToriRSServer_EmbedConnect(embed);
     check(second_client == 1, "the embed opened a second client");
@@ -2574,6 +2577,30 @@ main(void)
                 }
             }
         }
+    }
+
+    /*
+     * A world dated by its ticks (ToriRSServer_EmbedDateFromTicks, above): its
+     * date is 2026-01-01T00:00Z plus 600 ms a tick, whatever the wall clock
+     * says -- so `date_vars` and `date_minutes` are the same in every run of a
+     * frame-locked client -- and it moves exactly 600 ms with each tick.
+     */
+    {
+        long long const epoch = 1767225600000LL;
+        long long before;
+        int tick_before;
+
+        check(world->date_from_ticks, "the world is dated by its ticks");
+        check(ToriRSServer_WorldRealtimeMs(world) ==
+                  epoch + (long long)world->tick * 600LL + (long long)world->clock_skip_minutes * 60000LL,
+              "its date is 2026-01-01 plus 600 ms a tick (and any ::clockskip)");
+        before = ToriRSServer_WorldRealtimeMs(world);
+        tick_before = world->tick;
+        for( int round = 0; round < 3; round++ )
+            pump(peers, 2, embed, 1, 64);
+        check(world->tick > tick_before, "the pumps ran ticks");
+        check(ToriRSServer_WorldRealtimeMs(world) - before == (long long)(world->tick - tick_before) * 600LL,
+              "and the date moved 600 ms a tick");
     }
 
     ToriRS_Network_Free(&peers[0].net);
