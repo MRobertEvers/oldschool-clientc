@@ -4511,6 +4511,12 @@ es3_init_gl(
      * nothing it uploaded is drawn until it is up again, and the scene hears
      * the stage is not prepared any more (TRSPK_BAKE_EV_GPU_RESET). */
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
+    /* The static group's page buffers went with the old context (the event
+     * forgot them): every page is sent whole again on the next upload. Before
+     * the pool its one buffer was not re-sent either, and its poses were
+     * drawn from a buffer the new context did not have. */
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
+        trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
     /* No CPU copy (every lane but the painter): re-baked from the records,
      * behind the blanked viewport, by the event above. */
     renderer->bake.caps.free_after_upload = depth_bits > 0;
