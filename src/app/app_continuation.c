@@ -439,6 +439,34 @@ App_TaskNeededNowCheck(struct App* app)
 }
 
 void
+App_TaskJobStep(
+    struct App* app,
+    struct ToriRS_TaskJob* job,
+    uint64_t deadline_us)
+{
+    assert(app);
+    assert(job);
+    assert(deadline_us != 0);
+    /* A slice for the job's own tree, and the parallel queue pumped for the
+     * table loads it waits on between rounds; nothing else on the deferred
+     * queue is stepped. */
+    for( int rounds = 0; job->join > 0; rounds++ )
+    {
+        enum TaskRunnerStat stat;
+        int steps = 0;
+        int moved = 0;
+
+        assert(rounds <= APP_ASYNC_STEP_LIMIT && "a job's slice is not converging");
+        stat = TaskRunner_RunTreeUntil(&app->background_runner, app_job_tree_has, job, &job->join, deadline_us);
+        if( job->join <= 0 || stat == TASK_RUNNER_SPENT || TaskRunner_Now(&app->background_runner) >= deadline_us )
+            break;
+        (void)app_pump_parallel(app, 0, &steps, &moved);
+        if( !moved )
+            break;
+    }
+}
+
+void
 App_TaskDetachedFinish(struct App* app)
 {
     int left = 0;

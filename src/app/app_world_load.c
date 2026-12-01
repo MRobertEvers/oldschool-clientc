@@ -371,12 +371,13 @@ app_world_local_load_poll(struct App* app)
      * the floor slice runs after the frame body (App_RunOnce), so a gather
      * begun in this frame that ends in that floor -- every warm editor load
      * -- was built only by the NEXT frame's poll, a frame (~20 ms) owed
-     * between the two stages for nothing. Outside every queue site, so the
-     * background queue's own pump; a gather waiting on reads moves on in
-     * the floor and the slack as before.
+     * between the two stages for nothing. Only the job's own tree (App_TaskJobStep):
+     * the rest of the deferred queue -- continuations, saves -- keeps its
+     * slice after the draw. A gather waiting on reads moves on in the floor
+     * and the slack as before.
      */
     if( !ToriRS_TaskJob_Done(&ll->job) )
-        App_RunBackground(app, app_background_deadline(app, APP_WORLD_LOCAL_LOAD_SLICE_US));
+        App_TaskJobStep(app, &ll->job, app_background_deadline(app, APP_WORLD_LOCAL_LOAD_SLICE_US));
     if( !ToriRS_TaskJob_Done(&ll->job) )
         return;
     ll->gather = NULL;

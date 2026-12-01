@@ -1416,6 +1416,49 @@ TaskRunner_StepLanded(
 }
 
 /*
+ * TaskRunner_RunTree with a deadline: only the tasks `only` accepts, pass
+ * after pass, until `*done` reaches 0, a pass moves none of them, or the
+ * clock reaches `deadline_us` (each pass outside a pump is a pump of its
+ * own, so every accepted ready task gets its step in the first pass
+ * whatever the clock says). For an owner giving its own job a slice outside
+ * the deferred pass (a local world load's poll, app_world_load.c) without
+ * stepping the rest of the queue.
+ */
+static inline enum TaskRunnerStat
+TaskRunner_RunTreeUntil(
+    struct TaskRunner* runner,
+    int (*only)(
+        void* ud,
+        struct ToriRS_Task const* task),
+    void* only_ud,
+    int const* done,
+    uint64_t deadline_us)
+{
+    enum TaskRunnerStat stat = TASK_RUNNER_PROGRESSED;
+
+    assert(runner);
+    assert(only);
+    assert(done);
+    assert(deadline_us != 0);
+    assert(!runner->only);
+    assert(!runner->in_pump);
+    runner->only = only;
+    runner->only_ud = only_ud;
+    while( *done > 0 && stat == TASK_RUNNER_PROGRESSED )
+    {
+        stat = TaskRunner_StepUntil(runner, deadline_us);
+        if( stat == TASK_RUNNER_PROGRESSED && TaskRunner_Now(runner) >= deadline_us )
+        {
+            stat = TASK_RUNNER_SPENT;
+            break;
+        }
+    }
+    runner->only = NULL;
+    runner->only_ud = NULL;
+    return stat;
+}
+
+/*
  * ONE PUMP of a drained queue -- the parallel queue's, every frame: every
  * task that can run gets a turn, and passes go on until no task is ready
  * (every task done, or parked on its read, a trigger, a count or a cycle).

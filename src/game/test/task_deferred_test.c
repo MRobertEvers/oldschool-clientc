@@ -11,6 +11,9 @@
  *      root counted on the job run; other deferred work is left alone.
  *   4. The web's landed step (TaskRunner_StepLanded): only the deferred
  *      tasks whose own reads have landed take a step.
+ *   7. A job given a slice outside the deferred pass (TaskRunner_RunTreeUntil,
+ *      the local world load's poll): only its tree, and only until the
+ *      deadline once each of its tasks had its step.
  *   6. NEEDED NOW (AssetNeededNow): a main-queue task parked on a table
  *      load whose loader joined a heavy half on the deferred queue reaches
  *      it through the chain; finishing exactly that tree (RunTree) lands the
@@ -651,6 +654,42 @@ test_needed_now(void)
 }
 
 
+/* ---- 7: a job's own slice (TaskRunner_RunTreeUntil) ----------------------- */
+
+static void
+test_run_tree_until(void)
+{
+    struct Queues q;
+    struct Root* root = calloc(1, sizeof(*root));
+    struct Decode* other = new_decode(50);
+    int job_join = 0;
+    int one = 1;
+
+    assert(root);
+    queues_init(&q);
+    ToriRS_TaskQueue_SetChildren(q.deferred.queue, q.deferred.queue);
+    root->task.vtable = &k_root_vtable;
+    snprintf(root->task.name, sizeof(root->task.name), "Root");
+    root->children = 2;
+    PT_INIT(&root->pt);
+    ToriRS_TaskQueue_Add(q.deferred.queue, &other->task);
+    (void)ToriRS_TaskQueue_AddParallelPoolSubTask(q.deferred.queue, &root->task, &job_join);
+    /* A slice already over: each of the job's ready tasks gets its one step
+     * (the root runs and spawns), then it stops; the other task is not run. */
+    (void)TaskRunner_RunTreeUntil(&q.deferred, in_job, &job_join, &job_join, g_now_us);
+    TEST_CHECK(job_join == 1);
+    TEST_CHECK(other->done == 0);
+    /* With time: the tree runs to its end, the other task still untouched. */
+    (void)TaskRunner_RunTreeUntil(&q.deferred, in_job, &job_join, &job_join, g_now_us + 1000);
+    TEST_CHECK(job_join == 0);
+    TEST_CHECK(other->done == 0);
+    TEST_CHECK(q.deferred.queue->head == &other->task && other->task.next == NULL);
+    (void)one;
+    queues_free(&q);
+    printf("  a job's own slice runs only its tree, and stops at the deadline after each had its step\n");
+}
+
+
 /* ---- 2: what a wait may be on, in child processes ------------------------- */
 
 /* Run `body` in a child; it must die by SIGABRT. */
@@ -816,6 +855,7 @@ main(void)
     test_step_landed();
     test_idle_hook_within_slice();
     test_needed_now();
+    test_run_tree_until();
     expect_abort(body_main_waits_on_a_cycle, "a main-queue task waiting on a cycle");
     expect_abort(body_parallel_waits_on_a_cycle, "a parallel-queue task waiting on a cycle");
     expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a detached task's trigger");

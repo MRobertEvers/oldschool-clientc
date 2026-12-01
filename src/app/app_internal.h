@@ -1002,6 +1002,15 @@ App_TaskNeededNowFinish(struct App* app);
 void
 App_TaskNeededNowCheck(struct App* app);
 
+/* A slice for a deferred job's own tree, up to `deadline_us`, pumping the
+ * parallel queue for its loads between rounds; nothing else on the deferred
+ * queue is stepped (app_continuation.c). The local world load's poll. */
+void
+App_TaskJobStep(
+    struct App* app,
+    struct ToriRS_TaskJob* job,
+    uint64_t deadline_us);
+
 /* At exit (App_Shutdown): run the detached work that is not a continuation
  * -- saves, writes, delivered reads -- with what it awaits, to its end; the
  * rest of the deferred queue is left to the teardown (app_continuation.c). */
