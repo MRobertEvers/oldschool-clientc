@@ -1390,6 +1390,82 @@ app_frame_stop(
 }
 
 /*
+ * Settle the main queue's client scripts (app_settle_cs2_frame) and, when
+ * they reached their fixed point, resolve the layout they left. `mark`, when
+ * given, is the rebuild mark noted between the two (app_rebuild_mark).
+ * Returns the settle's status: anything but TASK_RUNNER_IDLE leaves the
+ * layout unresolved, for the caller to withhold the frame or carry on.
+ */
+enum TaskRunnerStat
+app_frame_settle_and_layout(
+    struct App* app,
+    char const* mark)
+{
+    enum TaskRunnerStat stat;
+
+    assert(app);
+    TORIRS_PERF_SCOPE_CS2()
+    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_CS2_SETTLE)
+    {
+        stat = app_settle_cs2_frame(app);
+    }
+    if( mark )
+        app_rebuild_mark(app, mark);
+    if( stat != TASK_RUNNER_IDLE )
+        return stat;
+    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
+    {
+        UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+    }
+    return stat;
+}
+
+/*
+ * All Settings rows, drained here and not inside the VM.
+ *
+ * The builtins that implement the Activities category read their own
+ * varbits and need nothing from this; what needs it is the pair of BUTTON
+ * rows, which have no varbit to read. See RS_CS2Host_TakeSettingsAction.
+ */
+static void
+app_frame_settings_actions(struct App* app)
+{
+    int setting_id;
+    int setting_value;
+
+    assert(app);
+    while( RS_CS2Host_TakeSettingsAction(&app->host, &setting_id, &setting_value) )
+    {
+        /*
+         * The two BUTTON rows, which the cache does not act on itself.
+         *
+         * "Clear your highlighted tiles" and "Clear your highlighted
+         * NPCs" both reach the settings apply hub, whose switch has no
+         * case for either -- the only thing it does for them is write the
+         * setting id to the settings-changed varbit, which is how they get
+         * here at all. The reference clears the group natively; so does
+         * this.
+         *
+         * Which group each is, and why they are different groups even
+         * though both are 6, is stated once in rs_highlight.h beside the
+         * two constants -- a cache id this client has to know by number
+         * belongs where it can be checked against the cache.
+         */
+        int const clear_tiles = app_setting_id(app, APP_SETTING_CLEAR_TILE_MARKERS);
+        int const clear_npcs = app_setting_id(app, APP_SETTING_CLEAR_NPC_TAGS);
+        /* Both tested for >= 0 first: an undeclared row is -1, and the id
+         * on the wire must never be allowed to match "there is no such
+         * row". */
+        if( clear_tiles >= 0 && setting_id == clear_tiles )
+            RS_HighlightClear(
+                &app->host.highlight, RS_HIGHLIGHT_TILE, RS_HIGHLIGHT_GROUP_TILE_MARKERS);
+        else if( clear_npcs >= 0 && setting_id == clear_npcs )
+            RS_HighlightClear(
+                &app->host.highlight, RS_HIGHLIGHT_NPC, RS_HIGHLIGHT_GROUP_NPC_TAGS);
+    }
+}
+
+/*
  * The frame's prologue: the FRAME memory group, the clock, the input claims,
  * the plugins' frame start, the settings drain, and the developer chrome and
  * side-apps that read input ahead of the game. Runs on every frame, boot
@@ -1437,46 +1513,7 @@ app_frame_begin(
     /* After the frame handlers, not before: a plugin that re-authors its
      * geometry from on_frame gets it on screen this frame rather than next. */
     app_plugin_geometry_settle(app);
-    /*
-     * All Settings rows, drained here and not inside the VM.
-     *
-     * The builtins that implement the Activities category read their own
-     * varbits and need nothing from this; what needs it is the pair of BUTTON
-     * rows, which have no varbit to read. See RS_CS2Host_TakeSettingsAction.
-     */
-    {
-        int setting_id;
-        int setting_value;
-        while( RS_CS2Host_TakeSettingsAction(&app->host, &setting_id, &setting_value) )
-        {
-            /*
-             * The two BUTTON rows, which the cache does not act on itself.
-             *
-             * "Clear your highlighted tiles" and "Clear your highlighted
-             * NPCs" both reach the settings apply hub, whose switch has no
-             * case for either -- the only thing it does for them is write the
-             * setting id to the settings-changed varbit, which is how they get
-             * here at all. The reference clears the group natively; so does
-             * this.
-             *
-             * Which group each is, and why they are different groups even
-             * though both are 6, is stated once in rs_highlight.h beside the
-             * two constants -- a cache id this client has to know by number
-             * belongs where it can be checked against the cache.
-             */
-            int const clear_tiles = app_setting_id(app, APP_SETTING_CLEAR_TILE_MARKERS);
-            int const clear_npcs = app_setting_id(app, APP_SETTING_CLEAR_NPC_TAGS);
-            /* Both tested for >= 0 first: an undeclared row is -1, and the id
-             * on the wire must never be allowed to match "there is no such
-             * row". */
-            if( clear_tiles >= 0 && setting_id == clear_tiles )
-                RS_HighlightClear(
-                    &app->host.highlight, RS_HIGHLIGHT_TILE, RS_HIGHLIGHT_GROUP_TILE_MARKERS);
-            else if( clear_npcs >= 0 && setting_id == clear_npcs )
-                RS_HighlightClear(
-                    &app->host.highlight, RS_HIGHLIGHT_NPC, RS_HIGHLIGHT_GROUP_NPC_TAGS);
-        }
-    }
+    app_frame_settings_actions(app);
 
     app_cs2_flush_settings_mirrors(app);
 
@@ -1662,29 +1699,14 @@ app_frame_settle_before_input(
     /* Timer hooks, packet-fence RUNCLIENTSCRIPTs, and other tick work enqueue
      * CS2 before interaction.  Settle them now so hit testing sees one coherent
      * tree rather than the intermediate state of a yielding script. */
-    if( f->ran_cs2 || app->packet_runner.frame_settle_pending )
+    if( app->packet_runner.frame_settle_pending )
     {
-        enum TaskRunnerStat stat;
-
-        TORIRS_PERF_SCOPE_CS2()
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_CS2_SETTLE)
-        {
-            stat = app_settle_cs2_frame(app);
-        }
         /* Not finished: a head (a packet, a mount, a script) is parked, or
          * the paced catch-up stopped the drain. The main queue's latch is
          * set, so the gate below withholds the frame and names it
          * (packet_runner_had_work). */
-        if( stat != TASK_RUNNER_IDLE )
+        if( app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
             assert(TaskRunner_HadWork(&app->packet_runner));
-        else
-        {
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
-            {
-                UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-            }
-            f->ran_cs2 = 0;
-        }
     }
 
     /* A server-pushed script is held until its tick fence so it observes all
@@ -1701,18 +1723,22 @@ app_frame_settle_before_input(
 }
 
 /*
- * Reconcile the plugin layout with the settled tree, and close any minimenu
- * whose rows that reconciliation took away.
+ * Reconcile the plugin layout with the settled tree (App_PluginLayoutTick),
+ * and close any minimenu whose rows that reconciliation took away: the
+ * current view's, then -- under the runner camera split -- `other`'s, leaving
+ * `back` as the frame's view. Run twice a frame: before interaction, and as
+ * the publication fence after it.
  */
-static void
-app_frame_reconcile(struct App* app)
+void
+app_frame_reconcile(
+    struct App* app,
+    struct App_WorldView* other,
+    struct App_WorldView* back)
 {
     assert(app);
+    assert(other);
+    assert(back);
 
-    /* Reconcile the gameframe only after the pre-interaction CS2 transaction
-     * is complete. Applying it at the head of App_RunOnce made every later
-     * CC_DELETEALL/CC_CREATE hand interaction a tree one generation newer
-     * than the semantic bindings it was using. */
     { uint64_t const pa_w0 = PerfAudit_Now(); App_PluginLayoutTick(app);
       PA_ADD(layout_tick_ns, PerfAudit_Now() - pa_w0); }
     /* A popup retained from the previous frame must not keep native rows live
@@ -1720,9 +1746,9 @@ app_frame_reconcile(struct App* app)
     app_minimenu_close_if_stale(app);
     if( app->world_views.split.attached )
     {
-        app->world_views.frame = &app->world_views.views[APP_VIEW_PLAYER_CLIENT];
+        app->world_views.frame = other;
         app_minimenu_close_if_stale(app);
-        app->world_views.frame = &app->world_views.views[APP_VIEW_RUNNER];
+        app->world_views.frame = back;
     }
 }
 
@@ -1783,8 +1809,8 @@ app_frame_after_input(
          * so the same press cannot also spawn something. */
         app_ui_hotkeys(app, input);
         app_world_hotkeys(app, input, &f->out);
-        app_inv_drag_tick(app, input, f->plugin_pointer_consumed);
-        app_worldmap_drag_tick(app, input, f->plugin_pointer_consumed);
+        app_inv_drag_tick(app, input, f->out.minimenu_consumed_pointer);
+        app_worldmap_drag_tick(app, input, f->out.minimenu_consumed_pointer);
     }
 
     /* Idle timer (reference IDLE_TIMER after ~90s of no input). */
@@ -1810,7 +1836,6 @@ app_frame_settle_after_input(
 {
     assert(app);
     assert(f);
-    struct LibToriRS_Input* const input = f->input;
 
     if( f->ran_cs2 )
     {
@@ -1834,69 +1859,11 @@ app_frame_settle_after_input(
             /* Press-time track onclick → cc_dragpickup stages pending during
              * the drain above. Consume it in the same frame so the thumb jumps
              * under the cursor now and keeps following it while held. */
-            if( app->tree && app->tree->pending_drag_pickup )
-            {
-                int32_t node = UITree_ResolveRef(app->tree, app->tree->pending_drag_pickup_ref);
-                if( node < 0 || app_displayable_component_node(
-                                    app, app->tree->components[node].component_id) < 0 )
-                    app->tree->pending_drag_pickup = 0;
-            }
-            if( app->tree && app->tree->pending_drag_pickup )
-            {
-                struct UIInteractOut pickup_out;
-                int n = UITree_InteractConsumePendingDragPickup(
-                    &app->interact, app->tree, &app->ui_host, input, &pickup_out);
-                if( n > 0 )
-                {
-                    struct UITreeRuntimeScriptHook hook_copies[UI_INTENT_MAX];
-                    struct ToriRS_TaskQueue* drag_queue = ToriRS_TaskQueue_New();
-                    struct TaskRunner drag_runner = {
-                        .queue = drag_queue,
-                        .io = app->frame_runner.io,
-                        .px = app->frame_runner.px,
-                    };
-                    for( int i = 0; i < pickup_out.intent_count; i++ )
-                        if( pickup_out.intents[i].hook &&
-                            app_intent_targets_live(app, &pickup_out.intents[i]) )
-                            hook_copies[i] = *pickup_out.intents[i].hook;
-                    for( int i = 0; i < pickup_out.intent_count; i++ )
-                    {
-                        struct UIIntent const* intent = &pickup_out.intents[i];
-                        if( !app_intent_targets_live(app, intent) )
-                            continue;
-                        RS_CS2_SetEventOp(
-                            &app->host, intent->op_index > 0 ? intent->op_index : 1, 0);
-                        if( intent->has_event_mouse )
-                            RS_CS2_SetEventMouse(
-                                &app->host, intent->event_mouse_x, intent->event_mouse_y);
-                        if( intent->has_drag_target )
-                            RS_CS2_SetEventDragTarget(
-                                &app->host, app->tree, intent->drag_target_id);
-                        /* Same side-queue as the main intent loop — must not
-                         * wait on a yielding main-queue head. */
-                        struct UITreeRuntimeScriptHook const* drag_hook =
-                            intent->hook ? &hook_copies[i] : NULL;
-                        if( RS_CS2_HookIsSet(intent->component_id, drag_hook) )
-                            ToriRS_TaskQueue_Add(
-                                drag_queue, RS_CS2_HookTask(&app->host, intent->component_id, drag_hook));
-                    }
-                    TaskRunner_Drain(&drag_runner);
-                    ToriRS_TaskQueue_Free(drag_queue);
-                    if( pickup_out.need_redraw )
-                        RedrawRequest_Raise(&app->redraw_request);
-                }
-            }
+            app_frame_drag_pickup(app, f->input);
             /* cc_dragpickup's hook can itself raise resize/trigger/transmit
              * work.  It belongs to the same click transaction. */
-            stat = app_settle_cs2_frame(app);
-            if( stat != TASK_RUNNER_IDLE )
-            {
+            if( app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
                 return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
-            }
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
-            {
-                UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-            }
         }
     }
     return 1;
@@ -1947,25 +1914,14 @@ app_frame_last_pump(
         for( int rounds = 0;; rounds++ )
         {
             int moved = 0;
-            enum TaskRunnerStat stat;
 
             if( rounds > APP_ASYNC_STEP_LIMIT )
                 app_pump_backstop("parallel (the frame's last pump)", rounds, 0);
             (void)app_pump_parallel(app, 0, &steps, &moved);
             if( !app->packet_runner.frame_settle_pending )
                 break;
-            TORIRS_PERF_SCOPE_CS2()
-            {
-                stat = app_settle_cs2_frame(app);
-            }
-            if( stat != TASK_RUNNER_IDLE )
-            {
+            if( app_frame_settle_and_layout(app, NULL) != TASK_RUNNER_IDLE )
                 return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);
-            }
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
-            {
-                UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-            }
         }
     }
     return 1;
@@ -2018,7 +1974,12 @@ app_run_once_body(
         return f.result;
     if( !app_frame_settle_before_input(app, &f) )
         return f.result;
-    app_frame_reconcile(app);
+    /* Reconcile the gameframe only after the pre-interaction CS2 transaction
+     * is complete. Applying it at the head of App_RunOnce made every later
+     * CC_DELETEALL/CC_CREATE hand interaction a tree one generation newer
+     * than the semantic bindings it was using. */
+    app_frame_reconcile(
+        app, &app->world_views.views[APP_VIEW_PLAYER_CLIENT], &app->world_views.views[APP_VIEW_RUNNER]);
     app_frame_latch_note(app, NULL);
 
     app_frame_interact(app, &f);

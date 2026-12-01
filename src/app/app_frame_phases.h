@@ -40,8 +40,6 @@ struct AppFrame
     int title_captures_keys;
     /* The dat1 chat line was sent this frame: its focus goes with it. */
     int chat_submit_pending;
-    /* The interact walk's minimenu consumed the pointer. */
-    int plugin_pointer_consumed;
     /* App_RunOnce's return value when a phase ends the frame. */
     int result;
 };
@@ -59,6 +57,15 @@ app_pump_parallel(
     int booting,
     int* steps_out,
     int* progressed);
+enum TaskRunnerStat
+app_frame_settle_and_layout(
+    struct App* app,
+    char const* mark);
+void
+app_frame_reconcile(
+    struct App* app,
+    struct App_WorldView* other,
+    struct App_WorldView* back);
 
 /* app_frame_logic.c */
 void
@@ -81,6 +88,19 @@ void
 app_frame_dispatch_intents(
     struct App* app,
     struct AppFrame* f);
+void
+app_frame_drag_pickup(
+    struct App* app,
+    struct LibToriRS_Input* input);
+typedef int (*AppIntentKeep)(
+    struct App* app,
+    struct UIInteractOut const* out,
+    struct UIIntent const* intent);
+void
+app_frame_intents_keep(
+    struct App* app,
+    struct UIInteractOut* out,
+    AppIntentKeep keep);
 
 /* app_frame_keys.c */
 void

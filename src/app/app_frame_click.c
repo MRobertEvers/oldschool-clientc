@@ -227,7 +227,6 @@ app_frame_interact(
     }
     FrameStats_Span(FRAME_STATS_INTERACT, t_interact);
     app_rebuild_mark(app, "interact");
-    f->plugin_pointer_consumed = f->out.minimenu_consumed_pointer;
 
     /* World hover: gate on the mouse being over the world element. The pick
      * itself runs inside App_Render (hittest right after each visible model
@@ -286,93 +285,56 @@ app_frame_interact(
     }
 }
 
-/*
- * Route the frame's clicks: the chat filter, the minimenu's select and open,
- * the minimap, a text field's focus, a component's default row, the world
- * click and a finger's held tap, and the selection a click off everything
- * drops.
- */
-void
-app_frame_route_clicks(
+/* The minimenu did not take this frame's click (closed it, or chose a row). */
+static int
+app_click_menu_free(struct UIInteractOut const* out)
+{
+    assert(out);
+    return !out->minimenu_closed && out->minimenu_select < 0;
+}
+
+/* Nothing took this frame's click: not the minimenu, not an inventory drag. */
+static int
+app_click_free(
+    struct App* app,
+    struct UIInteractOut const* out)
+{
+    assert(app);
+    return app->inv_drag.component_id < 0 && app_click_menu_free(out);
+}
+
+/* The world would take a click at (x, y): the pointer is over the world
+ * element and the world is drawn. */
+static int
+app_world_takes_click(
+    struct App* app,
+    int x,
+    int y)
+{
+    assert(app);
+    return app_world_mouse_gate(app, x, y) && app_world_drawable(app);
+}
+
+/* The default row ran: the legacy click intents of the component it ran for
+ * (and the id-less ones) must not run its hook a second time. */
+static int
+app_intent_keep_unclicked(
+    struct App* app,
+    struct UIInteractOut const* out,
+    struct UIIntent const* intent)
+{
+    (void)app;
+    return !(intent->is_click && (intent->component_id == out->clicked_com_id || intent->component_id < 0));
+}
+
+/* The text-field half of a click; returns 1 when the field took it. */
+static int
+app_click_text_field(
     struct App* app,
     struct AppFrame* f)
 {
     assert(app);
     assert(f);
-    struct LibToriRS_Input* const input = f->input;
-
-    /*
-     * A chat filter button, if nothing above took the click.
-     *
-     * Dispatched HERE and not in the interact walk that found it, because a
-     * plugin layout may own that rectangle: the modern frames make these
-     * buttons open and close the chatbox and leave the filter to the right
-     * click, and a walk that cycled on the way past would have changed the
-     * setting before the layout ever saw the press.
-     */
-    if( f->out.chat_button_filter >= 0 )
-    {
-        struct UITreeHostRequest cycle_req = {
-            .kind = UITREE_HOST_CYCLE_CHAT_FILTER_MODE,
-            .u.chat_filter.filter = f->out.chat_button_filter,
-        };
-        UITree_Host(&app->ui_host, &cycle_req);
-    }
-
-    /* Minimenu gesture results (see interact_minimenu): option selected on
-     * mousedown -> dispatch; right press with no menu open -> build + show. */
-    if( f->out.minimenu_select >= 0 )
-    {
-        /* Before the dispatch hides the popup: the afterimage is cut from the
-         * popup's geometry. Only where the pointer is a finger -- a mouse has
-         * the hover it watched turn yellow, and the reference shows nothing. */
-        if( DeviceCaps_TouchUi(&app->device_caps) )
-            UIMinimenu_AfterimageShow(app->world_views.frame->minimenu, f->out.minimenu_select);
-        if( app_minimenu_use_option(
-                app, f->out.minimenu_select, input->curr.mouse_x, input->curr.mouse_y) )
-            f->ran_cs2 = 1;
-    }
-    if( f->out.right_click )
-    {
-        /* The menu ctx reads app->world_views.frame->world_pickset — the set the last rendered
-         * frame hittested at the hover point (v1-style pickset-during-draw). */
-        int click_in_world = app_world_mouse_gate(app, f->out.right_click_x, f->out.right_click_y);
-        if( !click_in_world || !app_world_drawable(app) )
-            World_PickSetReset(&app->world_views.frame->world_pickset);
-        app_minimenu_open(app, f->out.right_click_x, f->out.right_click_y, click_in_world);
-    }
-
-    /* Left click executes the DEFAULT menu entry (reference
-     * chooseDefaultMenuEntry): build the same menu the right click would show
-     * and run its top normal-priority row, suppressing the legacy click
-     * intent. Components with no menu rows keep the legacy hook path — for
-     * them the scratch menu is Cancel-only and default_idx is -1. */
-    /* Minimap click-to-walk (chrome gesture from interact_click). */
-    if( f->out.minimap_click && !f->out.minimenu_closed && f->out.minimenu_select < 0 )
-    {
-        app_minimap_click(
-            app,
-            f->out.minimap_click_x,
-            f->out.minimap_click_y,
-            LibToriRS_Input_IsKeyHeld(input, TORIRSK_CTRL));
-        /* The minimap is a builtin widget with no component id, so this click
-         * reaches neither the component default-row path nor the world/empty
-         * space paths below — it is the one left click that bypasses every
-         * doAction tail. Clicking it with a "Use"/spell armed is still clicking
-         * off the selection, so disarm here. Done unconditionally, not only when
-         * the walk was consumed: a click on the minimap frame or compass is just
-         * as much a click away from the target. */
-        app_selection_clear(app);
-    }
-
-    /* A left press over a filled inventory slot is owned by the slot machine
-     * (app_inv_drag_tick): the reference freezes mouseLoop while objDragArea
-     * is armed, so the release must not ALSO fire the generic default-entry
-     * path here — the machine runs the default row itself on a short click. */
-    struct UITreeObjCell pressed_cell;
-    f->pressed_filled_obj =
-        f->out.clicked_com_id >= 0 &&
-        app_obj_cell_at(app, f->out.clicked_x, f->out.clicked_y, &pressed_cell);
 
     /*
      * An IF3 text-entry field takes the caret, and any other click gives it up.
@@ -391,7 +353,7 @@ app_frame_route_clicks(
      */
     int input_took_click = 0;
     if( (f->out.clicked_com_id >= 0 || f->out.clicked_node >= 0 || f->out.left_click_miss) &&
-        !f->out.minimenu_closed && f->out.minimenu_select < 0 )
+        app_click_menu_free(&f->out) )
     {
         int const field =
             f->out.clicked_com_id >= 0
@@ -413,14 +375,31 @@ app_frame_route_clicks(
         if( field >= 0 || had_focus )
             RS_CS2_PumpTransmits(&app->host);
     }
+    return input_took_click;
+}
 
+/*
+ * A click on a component that nothing else took.
+ */
+static void
+app_click_component_default(
+    struct App* app,
+    struct AppFrame* f)
+{
+    assert(app);
+    assert(f);
+
+    /* Left click executes the DEFAULT menu entry (reference
+     * chooseDefaultMenuEntry): build the same menu the right click would show
+     * and run its top normal-priority row, suppressing the legacy click
+     * intent. Components with no menu rows keep the legacy hook path — for
+     * them the scratch menu is Cancel-only and default_idx is -1. */
     /* Keyed on the clicked NODE, not only its component id: a plugin-owned
      * control has no component id, and keying on the id alone dropped its click
      * on the floor -- neither a UI click here nor a world click below, because
      * the interactive hit had already closed the world gate. */
-    if( !input_took_click && app->inv_drag.component_id < 0 &&
-        !f->pressed_filled_obj && (f->out.clicked_com_id >= 0 || f->out.clicked_node >= 0) &&
-        !f->out.minimenu_closed && f->out.minimenu_select < 0 )
+    if( app_click_free(app, &f->out) && !f->pressed_filled_obj &&
+        (f->out.clicked_com_id >= 0 || f->out.clicked_node >= 0) )
     {
         struct RS_MinimenuBuildCtx mctx = {
             .tree = app->tree,
@@ -502,18 +481,7 @@ app_frame_route_clicks(
              * hover/wheel/hold intents pass through untouched. Clicks carry
              * event_mouse too (slider tracks need it), so intent kind rather
              * than event context distinguishes them. */
-            {
-                int kept = 0;
-                for( int i = 0; i < f->out.intent_count; i++ )
-                {
-                    struct UIIntent const* intent = &f->out.intents[i];
-                    if( intent->is_click &&
-                        (intent->component_id == f->out.clicked_com_id || intent->component_id < 0) )
-                        continue;
-                    f->out.intents[kept++] = f->out.intents[i];
-                }
-                f->out.intent_count = kept;
-            }
+            app_frame_intents_keep(app, &f->out, app_intent_keep_unclicked);
         }
         else if( UITargetSelect_Armed(&app->target_select) )
         {
@@ -529,6 +497,19 @@ app_frame_route_clicks(
             app_selection_clear(app);
         }
     }
+}
+
+/*
+ * A click on the world, or a finger's tap still waiting for its pick.
+ */
+static void
+app_click_world(
+    struct App* app,
+    struct AppFrame* f)
+{
+    assert(app);
+    assert(f);
+    struct LibToriRS_Input* const input = f->input;
 
     /* Left click over bare world (no UI component hit): run the default menu
      * entry from world rows only — Walk here / nearest entity op (reference
@@ -547,10 +528,8 @@ app_frame_route_clicks(
             app->world_views.frame->world_pickset.count);
     {
         int const world_click =
-            app->inv_drag.component_id < 0 && f->out.left_click_miss && !f->out.minimenu_closed &&
-            f->out.minimenu_select < 0 &&
-            app_world_mouse_gate(app, f->out.left_click_miss_x, f->out.left_click_miss_y) &&
-            app_world_drawable(app);
+            f->out.left_click_miss && app_click_free(app, &f->out) &&
+            app_world_takes_click(app, f->out.left_click_miss_x, f->out.left_click_miss_y);
 
         if( world_click )
         {
@@ -579,9 +558,7 @@ app_frame_route_clicks(
                 /* Still a click the world takes: a menu or a drag that began
                  * since, or the viewport gone, drops it as it would a fresh
                  * one. */
-                if( app->inv_drag.component_id < 0 && !f->out.minimenu_closed &&
-                    f->out.minimenu_select < 0 && app_world_mouse_gate(app, tap_x, tap_y) &&
-                    app_world_drawable(app) &&
+                if( app_click_free(app, &f->out) && app_world_takes_click(app, tap_x, tap_y) &&
                     app_world_left_click(app, tap_x, tap_y, ToriRS_WorldTapFrames(&app->world_tap)) )
                     f->ran_cs2 = 1;
             }
@@ -589,6 +566,94 @@ app_frame_route_clicks(
                 RedrawRequest_Raise(&app->redraw_request);
         }
     }
+}
+
+/*
+ * Route the frame's clicks: the chat filter, the minimenu's select and open,
+ * the minimap, a text field's focus, a component's default row, the world
+ * click and a finger's held tap, and the selection a click off everything
+ * drops.
+ */
+void
+app_frame_route_clicks(
+    struct App* app,
+    struct AppFrame* f)
+{
+    assert(app);
+    assert(f);
+    struct LibToriRS_Input* const input = f->input;
+
+    /*
+     * A chat filter button, if nothing above took the click.
+     *
+     * Dispatched HERE and not in the interact walk that found it, because a
+     * plugin layout may own that rectangle: the modern frames make these
+     * buttons open and close the chatbox and leave the filter to the right
+     * click, and a walk that cycled on the way past would have changed the
+     * setting before the layout ever saw the press.
+     */
+    if( f->out.chat_button_filter >= 0 )
+    {
+        struct UITreeHostRequest cycle_req = {
+            .kind = UITREE_HOST_CYCLE_CHAT_FILTER_MODE,
+            .u.chat_filter.filter = f->out.chat_button_filter,
+        };
+        UITree_Host(&app->ui_host, &cycle_req);
+    }
+
+    /* Minimenu gesture results (see interact_minimenu): option selected on
+     * mousedown -> dispatch; right press with no menu open -> build + show. */
+    if( f->out.minimenu_select >= 0 )
+    {
+        /* Before the dispatch hides the popup: the afterimage is cut from the
+         * popup's geometry. Only where the pointer is a finger -- a mouse has
+         * the hover it watched turn yellow, and the reference shows nothing. */
+        if( DeviceCaps_TouchUi(&app->device_caps) )
+            UIMinimenu_AfterimageShow(app->world_views.frame->minimenu, f->out.minimenu_select);
+        if( app_minimenu_use_option(
+                app, f->out.minimenu_select, input->curr.mouse_x, input->curr.mouse_y) )
+            f->ran_cs2 = 1;
+    }
+    if( f->out.right_click )
+    {
+        /* The menu ctx reads app->world_views.frame->world_pickset — the set the last rendered
+         * frame hittested at the hover point (v1-style pickset-during-draw). */
+        int click_in_world = app_world_mouse_gate(app, f->out.right_click_x, f->out.right_click_y);
+        if( !click_in_world || !app_world_drawable(app) )
+            World_PickSetReset(&app->world_views.frame->world_pickset);
+        app_minimenu_open(app, f->out.right_click_x, f->out.right_click_y, click_in_world);
+    }
+
+    /* Minimap click-to-walk (chrome gesture from interact_click). */
+    if( f->out.minimap_click && app_click_menu_free(&f->out) )
+    {
+        app_minimap_click(
+            app,
+            f->out.minimap_click_x,
+            f->out.minimap_click_y,
+            LibToriRS_Input_IsKeyHeld(input, TORIRSK_CTRL));
+        /* The minimap is a builtin widget with no component id, so this click
+         * reaches neither the component default-row path nor the world/empty
+         * space paths below — it is the one left click that bypasses every
+         * doAction tail. Clicking it with a "Use"/spell armed is still clicking
+         * off the selection, so disarm here. Done unconditionally, not only when
+         * the walk was consumed: a click on the minimap frame or compass is just
+         * as much a click away from the target. */
+        app_selection_clear(app);
+    }
+
+    /* A left press over a filled inventory slot is owned by the slot machine
+     * (app_inv_drag_tick): the reference freezes mouseLoop while objDragArea
+     * is armed, so the release must not ALSO fire the generic default-entry
+     * path here — the machine runs the default row itself on a short click. */
+    struct UITreeObjCell pressed_cell;
+    f->pressed_filled_obj =
+        f->out.clicked_com_id >= 0 &&
+        app_obj_cell_at(app, f->out.clicked_x, f->out.clicked_y, &pressed_cell);
+
+    if( !app_click_text_field(app, f) )
+        app_click_component_default(app, f);
+    app_click_world(app, f);
 
     /* Left click on empty, non-world space — an inventory gap, the sidebar
      * chrome, the chat area — hits no component (RS_INV is pass-through, §21.4)
@@ -598,10 +663,9 @@ app_frame_route_clicks(
      * click off anything that can be a "use" target drops the armed selection
      * and its white outline. (A world miss with a default row is consumed above
      * and already cleared; a filled slot is owned by the drag machine.) */
-    if( app->inv_drag.component_id < 0 && f->out.left_click_miss && !f->out.minimenu_closed &&
-        f->out.minimenu_select < 0 && UITargetSelect_Armed(&app->target_select) &&
-        !(app_world_mouse_gate(app, f->out.left_click_miss_x, f->out.left_click_miss_y) &&
-          app_world_drawable(app)) )
+    if( f->out.left_click_miss && app_click_free(app, &f->out) &&
+        UITargetSelect_Armed(&app->target_select) &&
+        !app_world_takes_click(app, f->out.left_click_miss_x, f->out.left_click_miss_y) )
     {
         app_selection_clear(app);
     }
