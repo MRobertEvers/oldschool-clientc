@@ -268,8 +268,7 @@ struct-App-fields: 148
 src/main/main_boot_window.c
 src/main/main_canvas.c
 src/main/main_dump.c
-src/main/main_present.c
-src/main/main_renderer.c
+src/main/main_renderer_software.c
 src/main/main_sim.c
 src/main/main_teardown.c
 src/executor_config.c

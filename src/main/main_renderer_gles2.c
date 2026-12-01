@@ -1,0 +1,179 @@
+#include "main/main_internal.h"
+#if defined(TORIRS_HAVE_GLES2)
+/* The OpenGL ES 2 back end: ToriPlatformAndroid_Renderer_GLES2 on the client's frame. */
+static int
+capture_from_gles2(
+    void* user,
+    int* pixels,
+    int width,
+    int height)
+{
+    return ToriPlatformAndroid_Renderer_GLES2_ReadPixels((struct ToriPlatformAndroid_Renderer_GLES2*)user, pixels, width, height) ? 1 : 0;
+}
+
+static bool
+gles2_live(struct MainHost const* host)
+{
+    assert(host);
+    return host->renderer.gles2 != NULL;
+}
+
+/* Make it for `kind`, on a window already presenting GL/native; false leaves
+ * nothing behind. Also puts the App in the world mode it draws with. */
+static bool
+gles2_start(
+    struct MainHost* host,
+    enum ToriRS_RendererKind kind)
+{
+    assert(host);
+        bool const depth = kind == TORIRS_RENDERER_KIND_GLES2_DEPTH;
+        host->renderer.gles2 = ToriPlatformAndroid_Renderer_GLES2_New(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        assert(host->renderer.gles2);
+        if( !(depth ? ToriPlatformAndroid_Renderer_GLES2_ZBufferInit(host->renderer.gles2, PlatformWindow_GLWindow(host->platform), host->app.scene)
+                    : ToriPlatformAndroid_Renderer_GLES2_PainterInit(
+                          host->renderer.gles2, PlatformWindow_GLWindow(host->platform), host->app.scene)) )
+        {
+            TORIRS_ERR("GLES2 renderer init failed\n");
+            ToriPlatformAndroid_Renderer_GLES2_Free(host->renderer.gles2);
+            host->renderer.gles2 = NULL;
+            return false;
+        }
+        /* Same contract as D3D9 and GL3: the depth pass needs the app to
+         * stop collecting the visible set through the tile wavefront and
+         * the opaque face-distance sort. */
+        App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
+        App_SetRendererAnimatesTextures(&host->app, true);
+#if defined(TORIRS_HAVE_GLES2_DUALCORE)
+        /* The lane wraps the renderer made here and keeps driving through
+         * `gles2` for everything but the frame itself. */
+        if( host->renderer.gles2_dualcore )
+            host->renderer.gles2_dualcore_lane = ToriPlatformAndroid_Renderer_GLES2_DualCore_New(ToriPlatformAndroid_Renderer_GLES2_Core(host->renderer.gles2), depth);
+#endif
+        return true;
+}
+
+static void
+gles2_stop(struct MainHost* host)
+{
+    assert(host);
+#if defined(TORIRS_HAVE_GLES2_DUALCORE)
+    /* Before the renderer it wraps: the join must come first. */
+    ToriPlatformAndroid_Renderer_GLES2_DualCore_Free(host->renderer.gles2_dualcore_lane);
+    host->renderer.gles2_dualcore_lane = NULL;
+#endif
+    ToriPlatformAndroid_Renderer_GLES2_Free(host->renderer.gles2);
+    host->renderer.gles2 = NULL;
+}
+
+static void
+gles2_set_viewport(
+    struct MainHost* host,
+    int width,
+    int height)
+{
+    assert(host);
+    ToriPlatformAndroid_Renderer_GLES2_SetViewport(host->renderer.gles2, width, height);
+}
+
+static void
+gles2_present_frame(
+    struct MainHost* host,
+    struct MainPresent* p)
+{
+    struct ToriPlatformAndroid_Renderer_GLES2* const gles2 = host->renderer.gles2;
+
+    assert(host);
+    assert(p);
+    assert(gles2);
+    struct ToriRS_Frame frame;
+    int progress = 0;
+    int pick_armed = 0;
+
+    App_NoteFrameDrawn(p->app);
+    ToriPlatformAndroid_Renderer_GLES2_SetInterfaceScaleMode(gles2, p->interface_scale_mode);
+    ToriPlatformAndroid_Renderer_GLES2_SetClientScaling(gles2, &p->client_scale);
+
+    if( App_IsBooting(p->app, &progress) )
+    {
+        int caption_font_id = -1;
+        char const* caption = App_BootBarCaption(p->app, &caption_font_id);
+
+        if( p->world_depth )
+            ToriPlatformAndroid_Renderer_GLES2_ZBufferDrawBootBar(
+                gles2, App_BootTextOnly(p->app) ? -1 : progress, caption_font_id, caption);
+        else
+            ToriPlatformAndroid_Renderer_GLES2_PainterDrawBootBar(
+                gles2, App_BootTextOnly(p->app) ? -1 : progress, caption_font_id, caption);
+    }
+    else if( App_BuildFrame(p->app, &frame, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H) )
+    {
+        if( p->app->world_views.frame->world_mouse_in_viewport )
+        {
+            ToriPlatformAndroid_Renderer_GLES2_SetPick(
+                gles2, p->app->world_views.frame->world_mouse_x, p->app->world_views.frame->world_mouse_y);
+            pick_armed = 1;
+        }
+        /* The dual-core lane renders this same renderer: told once. */
+        ToriPlatformAndroid_Renderer_GLES2_SetFrameElapsed(
+            gles2, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
+        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
+        {
+#if defined(TORIRS_HAVE_GLES2_DUALCORE)
+            if( host->renderer.gles2_dualcore_lane )
+                ToriPlatformAndroid_Renderer_GLES2_DualCore_RenderFrame(host->renderer.gles2_dualcore_lane, &frame);
+            else
+#endif
+                if( p->world_depth )
+                    ToriPlatformAndroid_Renderer_GLES2_ZBufferRenderFrame(gles2, &frame);
+                else
+                    ToriPlatformAndroid_Renderer_GLES2_PainterRenderFrame(gles2, &frame);
+        }
+        if( torirs_env_frame_debug() )
+            TORIRS_LOG(
+                "frame: draws element=%d terrain=%d dropped not_live=%d no_model=%d\n",
+                frame.dbg_emit_element,
+                frame.dbg_emit_terrain,
+                frame.dbg_drop_not_live,
+                frame.dbg_drop_no_model);
+        if( pick_armed )
+        {
+            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PICK_FINISH)
+            {
+                App_PickFinish(p->app, ToriPlatformAndroid_Renderer_GLES2_PickHits(gles2));
+            }
+        }
+    }
+    /*
+     * BEFORE the swap, like D3D9 and unlike the desktop GL lane: an EGL
+     * window surface's back buffer is undefined after eglSwapBuffers
+     * (EGL_BUFFER_DESTROYED is the default swap behaviour), so this is
+     * the last instant the finished frame exists to be read.
+     */
+    App_DrawComplete(p->app, capture_from_gles2, gles2);
+    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
+    {
+#if defined(TORIRS_FRAME_TIMES)
+        uint64_t before_us = PlatformWindow_TicksUs();
+#endif
+        PlatformWindow_PresentGL(p->platform);
+#if defined(TORIRS_FRAME_TIMES)
+        ToriRS_FrameTimes_Present(before_us, PlatformWindow_TicksUs());
+#endif
+    }
+}
+
+struct MainRendererBackend const MainRenderer_GLES2 = {
+    .name = "gles2",
+    .kinds = TORIRS_RENDERER_KIND_BIT(TORIRS_RENDERER_KIND_GLES2) |
+             TORIRS_RENDERER_KIND_BIT(TORIRS_RENDERER_KIND_GLES2_DEPTH),
+    .sizes_own_target = true,
+    .live = gles2_live,
+    .start = gles2_start,
+    .stop = gles2_stop,
+    .set_viewport = gles2_set_viewport,
+    .present_frame = gles2_present_frame,
+    .present_retained = NULL,
+    .learn_held_frame = NULL,
+};
+
+#endif /* TORIRS_HAVE_GLES2 */

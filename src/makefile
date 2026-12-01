@@ -806,9 +806,15 @@ MAIN_SRCS = main.c \
 	main/main_frame.c \
 	main/main_launch_service.c \
 	main/main_pacing.c \
-	main/main_present.c \
 	main/main_probe_boot.c \
 	main/main_renderer.c \
+	main/main_renderer_d3d9.c \
+	main/main_renderer_gl3.c \
+	main/main_renderer_gles2.c \
+	main/main_renderer_gles3.c \
+	main/main_renderer_software.c \
+	main/main_renderer_webgl1.c \
+	main/main_renderer_webgl2.c \
 	main/main_replay.c \
 	main/main_sim.c \
 	main/main_sim_boot.c \

@@ -482,44 +482,15 @@ MainCanvas_Reconcile(struct MainHost* host)
         {
             int buffer_w = UITREE_LAYOUT_ROOT_W;
             int buffer_h = UITREE_LAYOUT_ROOT_H;
-            bool gpu = false;
-#if defined(TORIRS_HAVE_D3D9)
-            gpu = gpu || host->renderer.d3d9;
-#endif
-#if defined(TORIRS_HAVE_GL3)
-            gpu = gpu || host->renderer.gl3;
-#endif
-#if defined(TORIRS_HAVE_GLES2)
-            gpu = gpu || host->renderer.gles2;
-#endif
-            if( !gpu )
+            if( !MainRenderer_Live(host)->sizes_own_target )
                 MainRenderer_SoftwareBufferSize(&host->app, host->platform, &buffer_w, &buffer_h);
             PlatformWindow_Resize(host->platform, buffer_w, buffer_h);
         }
-#if defined(TORIRS_HAVE_D3D9)
-        if( host->renderer.d3d9 )
-            ToriPlatformWin32_Renderer_D3D9_SetViewport(host->renderer.d3d9, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-#endif
-#if defined(TORIRS_HAVE_GL3)
-        if( host->renderer.gl3 )
-            ToriPlatformSDL2_Renderer_GL3_SetViewport(host->renderer.gl3, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-#endif
-#if defined(TORIRS_HAVE_GLES2)
-        if( host->renderer.gles2 )
-            ToriPlatformAndroid_Renderer_GLES2_SetViewport(host->renderer.gles2, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-#endif
-#if defined(TORIRS_HAVE_WEBGL2)
-        if( host->renderer.webgl2 )
-            ToriPlatformWeb_Renderer_WebGL2_SetViewport(host->renderer.webgl2, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-#endif
-#if defined(TORIRS_HAVE_WEBGL1)
-        if( host->renderer.webgl1 )
-            ToriPlatformWeb_Renderer_WebGL1_SetViewport(host->renderer.webgl1, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-#endif
-#if defined(TORIRS_HAVE_GLES3)
-        if( host->renderer.gles3 )
-            ToriPlatformAndroid_Renderer_GLES3_SetViewport(host->renderer.gles3, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-#endif
+        {
+            struct MainRendererBackend const* const backend = MainRenderer_Live(host);
+            if( backend->set_viewport )
+                backend->set_viewport(host, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        }
     }
 }
 

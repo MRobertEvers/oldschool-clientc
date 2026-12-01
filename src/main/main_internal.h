@@ -66,9 +66,9 @@
 #include "platform/platform_sdl2_renderer_gl3.h"
 #else
 /* Software-only builds (e.g. the Win32/GDI backend) never include the GL header,
- * so struct ToriPlatformSDL2_Renderer_GL3 needs a file-scope forward declaration -- otherwise the
- * opaque `gl3` pointer in MainPresent_Frame() and the file-scope `gl3`
- * are two distinct incomplete types and the call is a type error. */
+ * so struct ToriPlatformSDL2_Renderer_GL3 needs a file-scope forward declaration --
+ * otherwise a prototype that names it declares a distinct incomplete type of
+ * its own, and struct MainRenderer's `gl3` would not match it. */
 struct ToriPlatformSDL2_Renderer_GL3;
 #endif
 #if defined(TORIRS_HAVE_D3D9)
@@ -594,6 +594,73 @@ struct MainFrame
     enum ToriRS_LoopWait loop_wait;
 };
 
+/* One frame's presentation inputs, handed to the back end that draws it
+ * (MainRenderer_PresentFrame). */
+struct MainPresent
+{
+    struct App* app;
+    struct PlatformWindow* platform;
+    int interface_scale_mode;
+    struct ClientScaleSettings client_scale;
+    bool world_depth;
+    enum MainOsrsRenderer world_osrs;
+};
+
+/*
+ * A renderer back end: main/main_renderer_<api>.c, compiled whole under its
+ * TORIRS_HAVE_* or not at all, and listed once in main_renderer.c's table.
+ * Software is always built and is what draws when no GPU back end is live.
+ *
+ * Where a presented frame comes from is the back end's too: each hands its
+ * own reader to App_DrawComplete after (or, where the API discards the back
+ * buffer, before) its present, and App_DrawComplete calls it ONLY when a
+ * capture is actually waiting.
+ */
+struct MainRendererBackend
+{
+    char const* name;
+    /* The renderer kinds it draws (TORIRS_RENDERER_KIND_BIT flags). */
+    unsigned kinds;
+    /* It sizes its own target from ClientScale_Present, so the window's
+     * software buffer stays at the layout (main_canvas.c). */
+    bool sizes_own_target;
+    /* Is it the one drawing? NULL for software, which draws when none is. */
+    bool (*live)(struct MainHost const* host);
+    /* Make it for `kind` on a window already presenting its way, and put the
+     * App in the world mode it draws with; false leaves nothing behind. */
+    bool (*start)(struct MainHost* host, enum ToriRS_RendererKind kind);
+    /* Free it; a no-op when it is not live. NULL when there is nothing. */
+    void (*stop)(struct MainHost* host);
+    void (*set_viewport)(struct MainHost* host, int width, int height);
+    /* Draw and present one frame. */
+    void (*present_frame)(struct MainHost* host, struct MainPresent* p);
+    /* Show the last committed frame again; NULL leaves the front buffer. */
+    void (*present_retained)(struct MainHost* host);
+    /* Hand a held frame's scene events to a renderer that learns from its
+     * draws (MainRenderer_LearnHeldFrame); NULL for the others. */
+    void (*learn_held_frame)(struct MainHost* host);
+};
+
+#if defined(TORIRS_HAVE_GL3)
+extern struct MainRendererBackend const MainRenderer_GL3;
+#endif
+#if defined(TORIRS_HAVE_D3D9)
+extern struct MainRendererBackend const MainRenderer_D3D9;
+#endif
+#if defined(TORIRS_HAVE_GLES2)
+extern struct MainRendererBackend const MainRenderer_GLES2;
+#endif
+#if defined(TORIRS_HAVE_GLES3)
+extern struct MainRendererBackend const MainRenderer_GLES3;
+#endif
+#if defined(TORIRS_HAVE_WEBGL1)
+extern struct MainRendererBackend const MainRenderer_WebGL1;
+#endif
+#if defined(TORIRS_HAVE_WEBGL2)
+extern struct MainRendererBackend const MainRenderer_WebGL2;
+#endif
+extern struct MainRendererBackend const MainRenderer_Software;
+
 /* What a boot phase returns to carry on; anything else is main()'s exit code. */
 #define MAIN_CONTINUE (-1)
 
@@ -625,29 +692,6 @@ MainDump_Tree(
 void
 MainDump_Roots(struct App* app);
 
-/* main/main_present.c */
-void
-MainPresent_Frame(
-    struct MainHost* host,
-    struct App* app,
-    struct PlatformWindow* platform,
-    struct ToriPlatformSDL2_Renderer_GL3* gl3,
-    struct ToriPlatformWin32_Renderer_D3D9* d3d9,
-    struct ToriPlatformAndroid_Renderer_GLES2* gles2,
-    struct ToriPlatformWeb_Renderer_WebGL2* webgl2,
-    struct ToriPlatformWeb_Renderer_WebGL1* webgl1,
-    struct ToriPlatformAndroid_Renderer_GLES3* gles3,
-    bool world_depth,
-    enum MainOsrsRenderer world_osrs);
-void
-MainPresent_Retained(
-    struct PlatformWindow* platform,
-    struct ToriPlatformSDL2_Renderer_GL3* gl3,
-    struct ToriPlatformWin32_Renderer_D3D9* d3d9,
-    struct ToriPlatformAndroid_Renderer_GLES2* gles2,
-    struct ToriPlatformWeb_Renderer_WebGL2* webgl2,
-    struct ToriPlatformWeb_Renderer_WebGL1* webgl1,
-    struct ToriPlatformAndroid_Renderer_GLES3* gles3);
 
 /* main/main_renderer.c */
 void
@@ -656,13 +700,6 @@ MainRenderer_SoftwareBufferSize(
     struct PlatformWindow* platform,
     int* out_w,
     int* out_h);
-void
-MainRenderer_DamageToBuffer(
-    struct PlatformWindow* platform,
-    int* x,
-    int* y,
-    int* w,
-    int* h);
 bool
 MainRenderer_ActiveIsDepth(struct MainHost* host);
 enum MainOsrsRenderer
@@ -674,7 +711,7 @@ MainRenderer_CanLearnHeldFrame(struct MainHost* host);
 void
 MainRenderer_LearnHeldFrame(struct MainHost* host);
 enum PlatformPresent
-MainRenderer_Present(enum ToriRS_RendererKind kind);
+MainRenderer_WindowPresent(enum ToriRS_RendererKind kind);
 bool
 MainRenderer_Built(enum ToriRS_RendererKind kind);
 unsigned
@@ -1005,5 +1042,13 @@ void
 MainSim_InjectBoot(struct MainHost* host);
 void
 MainSim_Inject(struct MainHost* host);
+
+/* main/main_renderer.c, the back ends */
+struct MainRendererBackend const*
+MainRenderer_Live(struct MainHost const* host);
+void
+MainRenderer_PresentFrame(struct MainHost* host);
+void
+MainRenderer_PresentRetained(struct MainHost* host);
 
 #endif /* TORIRS_MAIN_INTERNAL_H */

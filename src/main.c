@@ -236,9 +236,7 @@ main(
 
     MainSim_BootSeedChat(host);
 
-    MainPresent_Frame(host, 
-            &host->app, host->platform, host->renderer.gl3, host->renderer.d3d9, host->renderer.gles2, host->renderer.webgl2, host->renderer.webgl1, host->renderer.gles3,
-            MainRenderer_ActiveIsDepth(host), MainRenderer_ActiveOsrs(host));
+    MainRenderer_PresentFrame(host);
 
     /* --agent-port / TORIRS_AGENT_PORT: the control server an agent drives
      * the client through (docs/AGENT_API.md). Here, with the App and the

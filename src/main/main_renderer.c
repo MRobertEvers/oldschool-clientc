@@ -1,77 +1,114 @@
 #include "main/main_internal.h"
 
+/*
+ * The back ends this lane built, each compiled whole or not at all
+ * (main/main_renderer_<api>.c). The one #if ladder for renderers is here.
+ */
+static struct MainRendererBackend const* const main_renderer_backends[] = {
+#if defined(TORIRS_HAVE_GL3)
+    &MainRenderer_GL3,
+#endif
+#if defined(TORIRS_HAVE_D3D9)
+    &MainRenderer_D3D9,
+#endif
+#if defined(TORIRS_HAVE_GLES2)
+    &MainRenderer_GLES2,
+#endif
+#if defined(TORIRS_HAVE_GLES3)
+    &MainRenderer_GLES3,
+#endif
+#if defined(TORIRS_HAVE_WEBGL1)
+    &MainRenderer_WebGL1,
+#endif
+#if defined(TORIRS_HAVE_WEBGL2)
+    &MainRenderer_WebGL2,
+#endif
+    &MainRenderer_Software,
+};
+#define MAIN_RENDERER_BACKEND_COUNT (sizeof(main_renderer_backends) / sizeof(main_renderer_backends[0]))
 
-/* The software lane's buffer for this frame: the render size the present will
- * place the layout at. @see ClientScale_Present. */
-void
-MainRenderer_SoftwareBufferSize(
-    struct App* app,
-    struct PlatformWindow* platform,
-    int* out_w,
-    int* out_h)
+/* The back end that draws `kind`, or NULL when this lane did not build it. */
+static struct MainRendererBackend const*
+main_renderer_backend_of(enum ToriRS_RendererKind kind)
 {
-    struct ClientScaleSettings settings;
-    struct ClientScalePresent present;
-    int area_w = 0;
-    int area_h = 0;
-
-    assert(app);
-    assert(platform);
-    assert(out_w);
-    assert(out_h);
-    *out_w = UITREE_LAYOUT_ROOT_W;
-    *out_h = UITREE_LAYOUT_ROOT_H;
-    PlatformWindow_GameAreaPixels(platform, &area_w, &area_h);
-    if( area_w <= 0 || area_h <= 0 )
-        return;
-    App_ClientScaleSettings(app, &settings);
-    ClientScale_Present(
-        &settings, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, area_w, area_h, &present);
-    *out_w = present.render_w;
-    *out_h = present.render_h;
+    for( size_t i = 0; i < MAIN_RENDERER_BACKEND_COUNT; i++ )
+        if( main_renderer_backends[i]->kinds & TORIRS_RENDERER_KIND_BIT(kind) )
+            return main_renderer_backends[i];
+    return NULL;
 }
 
-/* A layout-pixel damage rect in the render buffer's pixels, rounded outward
- * so a scaled edge is never left stale. */
-void
-MainRenderer_DamageToBuffer(
-    struct PlatformWindow* platform,
-    int* x,
-    int* y,
-    int* w,
-    int* h)
+/* The back end drawing now: the GPU one that is live, or software. */
+struct MainRendererBackend const*
+MainRenderer_Live(struct MainHost const* host)
 {
-    int const bw = PlatformWindow_Width(platform);
-    int const bh = PlatformWindow_Height(platform);
-    int const lw = UITREE_LAYOUT_ROOT_W;
-    int const lh = UITREE_LAYOUT_ROOT_H;
-    long long x0;
-    long long y0;
-    long long x1;
-    long long y1;
-
-    assert(platform);
-    if( bw == lw && bh == lh )
-        return;
-    /* Two layout pixels wider each way: a Linear or Bicubic interface filter
-     * reads that far past a changed texel (soft3d_segment_end). */
-    x0 = ((long long)*x - 2) * bw / lw;
-    y0 = ((long long)*y - 2) * bh / lh;
-    x1 = ((long long)(*x + *w + 2) * bw + lw - 1) / lw;
-    y1 = ((long long)(*y + *h + 2) * bh + lh - 1) / lh;
-    if( x0 < 0 )
-        x0 = 0;
-    if( y0 < 0 )
-        y0 = 0;
-    if( x1 > bw )
-        x1 = bw;
-    if( y1 > bh )
-        y1 = bh;
-    *x = (int)x0;
-    *y = (int)y0;
-    *w = (int)(x1 - x0);
-    *h = (int)(y1 - y0);
+    assert(host);
+    for( size_t i = 0; i < MAIN_RENDERER_BACKEND_COUNT; i++ )
+        if( main_renderer_backends[i]->live && main_renderer_backends[i]->live(host) )
+            return main_renderer_backends[i];
+    return &MainRenderer_Software;
 }
+
+/*
+ * Draw and present one frame with the live back end.
+ *
+ * Device options 15 and 30..33 are presentation state, just like option 27's
+ * canvas size. Apply them immediately after the click that changed them and
+ * to every renderer lane; each setter is cheap while the value is unchanged.
+ * The interface filter (15) samples interface art a GPU lane draws larger than
+ * it is; the output filter samples the finished frame onto the window.
+ */
+void
+MainRenderer_PresentFrame(struct MainHost* host)
+{
+    struct MainPresent p;
+
+    assert(host);
+    p.app = &host->app;
+    p.platform = host->platform;
+    p.interface_scale_mode = RS_CS2Host_UiScaleMode(&host->app.host);
+    p.world_depth = MainRenderer_ActiveIsDepth(host);
+    p.world_osrs = MainRenderer_ActiveOsrs(host);
+    App_ClientScaleSettings(&host->app, &p.client_scale);
+    PlatformWindow_SetClientScaling(host->platform, &p.client_scale);
+    {
+        /* The readout the settings page shows. The renderers place the frame
+         * with the same function and the same inputs, so this is what they
+         * drew, not an estimate of it. */
+        struct ClientScalePresent present;
+        int area_w = 0;
+        int area_h = 0;
+        PlatformWindow_GameAreaPixels(host->platform, &area_w, &area_h);
+        ClientScale_Present(
+            &p.client_scale,
+            UITREE_LAYOUT_ROOT_W,
+            UITREE_LAYOUT_ROOT_H,
+            area_w,
+            area_h,
+            &present);
+        App_SetClientScalePresent(&host->app, &present);
+    }
+    MainRenderer_Live(host)->present_frame(host, &p);
+}
+
+/* App_RunOnce returned no frame commit. The software surface can safely
+ * re-upload its retained pixels (useful after a window expose), but swapping an
+ * undrawn GL backbuffer can alternate to older contents and a D3D9 DISCARD
+ * swapchain explicitly does not preserve its backbuffer. GPU back ends leave
+ * their front buffers alone; the window/compositor retains the last committed
+ * frame. */
+void
+MainRenderer_PresentRetained(struct MainHost* host)
+{
+    struct MainRendererBackend const* backend;
+
+    assert(host);
+    backend = MainRenderer_Live(host);
+    if( backend->present_retained )
+        backend->present_retained(host);
+}
+
+
+
 
 
 /*
@@ -137,51 +174,28 @@ MainRenderer_IsSoftware(enum ToriRS_RendererKind kind)
  * stays up, and the frame the seek lands on draws a scene the renderer is
  * level with. The caller spends the queue (ToriDraw_SceneFrameEnd) after.
  *
- * WebGL2 only, the replay page's renderer, which is where this was proved
- * (painter and depth run one ES3 core); false on any other lane, which keeps
- * drawing its held frames as before.
+ * WebGL2 only (main_renderer_webgl2.c), the replay page's renderer, which is
+ * where this was proved (painter and depth run one ES3 core); false on any
+ * other back end, which keeps drawing its held frames as before.
  */
 bool
 MainRenderer_CanLearnHeldFrame(struct MainHost* host)
 {
     assert(host);
-    (void)host; /* read only on some lanes */
-#if defined(TORIRS_HAVE_WEBGL2)
-    if( host->renderer.webgl2 )
-        return true;
-#endif
-    return false;
+    return MainRenderer_Live(host)->learn_held_frame != NULL;
 }
 
 void
 MainRenderer_LearnHeldFrame(struct MainHost* host)
 {
     assert(host);
-    (void)host; /* read only on some lanes */
     assert(MainRenderer_CanLearnHeldFrame(host));
-#if defined(TORIRS_HAVE_WEBGL2)
-    {
-        struct ToriRS_RenderCommand command;
-        int cursor = 0;
-
-        while( ToriRS_SceneNextResourceCommand(host->app.scene, &cursor, &command) )
-        {
-            if( MainRenderer_ActiveOsrs(host) == MAIN_OS241TFA )
-                ToriPlatformWeb_Renderer_WebGL2_Os241TfaExecute(host->renderer.webgl2, &command);
-            else if( MainRenderer_ActiveOsrs(host) == MAIN_OS235SAILING )
-                ToriPlatformWeb_Renderer_WebGL2_Os235SailingExecute(host->renderer.webgl2, &command);
-            else if( MainRenderer_ActiveIsDepth(host) )
-                ToriPlatformWeb_Renderer_WebGL2_ZBufferExecute(host->renderer.webgl2, &command);
-            else
-                ToriPlatformWeb_Renderer_WebGL2_PainterExecute(host->renderer.webgl2, &command);
-        }
-    }
-#endif
+    MainRenderer_Live(host)->learn_held_frame(host);
 }
 
 
 enum PlatformPresent
-MainRenderer_Present(enum ToriRS_RendererKind kind)
+MainRenderer_WindowPresent(enum ToriRS_RendererKind kind)
 {
     switch( kind )
     {
@@ -222,69 +236,7 @@ MainRenderer_Present(enum ToriRS_RendererKind kind)
 bool
 MainRenderer_Built(enum ToriRS_RendererKind kind)
 {
-    switch( kind )
-    {
-    case TORIRS_RENDERER_KIND_SOFTWARE:
-    case TORIRS_RENDERER_KIND_SOFTWARE_DEPTH:
-        return true;
-    case TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF:
-        /* The client's colour key and blend masks are XRGB8888's. */
-        return TORIPIXEL_IS_XRGB8888 != 0;
-    case TORIRS_RENDERER_KIND_OPENGL3:
-    case TORIRS_RENDERER_KIND_OPENGL3_DEPTH:
-    case TORIRS_RENDERER_KIND_OPENGL3_OS235SAILING:
-    case TORIRS_RENDERER_KIND_OPENGL3_OS241TFA:
-#if defined(TORIRS_HAVE_GL3)
-        return true;
-#else
-        return false;
-#endif
-    case TORIRS_RENDERER_KIND_GLES2:
-    case TORIRS_RENDERER_KIND_GLES2_DEPTH:
-#if defined(TORIRS_HAVE_GLES2)
-        return true;
-#else
-        return false;
-#endif
-    case TORIRS_RENDERER_KIND_D3D9:
-    case TORIRS_RENDERER_KIND_D3D9_DEPTH:
-    case TORIRS_RENDERER_KIND_D3D9_OS235SAILING:
-    case TORIRS_RENDERER_KIND_D3D9_OS241TFA:
-#if defined(TORIRS_HAVE_D3D9)
-        return true;
-#else
-        return false;
-#endif
-    case TORIRS_RENDERER_KIND_WEBGL2:
-    case TORIRS_RENDERER_KIND_WEBGL2_DEPTH:
-    case TORIRS_RENDERER_KIND_WEBGL2_OS235SAILING:
-    case TORIRS_RENDERER_KIND_WEBGL2_OS241TFA:
-#if defined(TORIRS_HAVE_WEBGL2)
-        return true;
-#else
-        return false;
-#endif
-    case TORIRS_RENDERER_KIND_WEBGL1:
-    case TORIRS_RENDERER_KIND_WEBGL1_DEPTH:
-#if defined(TORIRS_HAVE_WEBGL1)
-        return true;
-#else
-        return false;
-#endif
-    case TORIRS_RENDERER_KIND_GLES3:
-    case TORIRS_RENDERER_KIND_GLES3_DEPTH:
-    case TORIRS_RENDERER_KIND_GLES3_OS235SAILING:
-    case TORIRS_RENDERER_KIND_GLES3_OS241TFA:
-#if defined(TORIRS_HAVE_GLES3)
-        return true;
-#else
-        return false;
-#endif
-    case TORIRS_RENDERER_KIND_COUNT:
-        break;
-    }
-    assert(0 && "not a renderer kind");
-    return false;
+    return main_renderer_backend_of(kind) != NULL;
 }
 
 /* The renderers this build has AND this window can present, as
@@ -297,9 +249,9 @@ MainRenderer_Available(struct MainHost* host)
     for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
         if( MainRenderer_Built((enum ToriRS_RendererKind)kind) &&
             (PlatformWindow_PresentAvailable(
-                 host->platform, MainRenderer_Present((enum ToriRS_RendererKind)kind)) ||
+                 host->platform, MainRenderer_WindowPresent((enum ToriRS_RendererKind)kind)) ||
              PlatformWindow_PresentOnRestart(
-                 host->platform, MainRenderer_Present((enum ToriRS_RendererKind)kind))) )
+                 host->platform, MainRenderer_WindowPresent((enum ToriRS_RendererKind)kind))) )
             mask |= TORIRS_RENDERER_KIND_BIT(kind);
     /* A lane may be drawing with a renderer its window would not offer again
      * (Android, the browser): that one is still on the list. */
@@ -389,235 +341,16 @@ MainRenderer_Publish(struct MainHost* host)
 static bool
 renderer_start_kind(struct MainHost* host, enum ToriRS_RendererKind kind)
 {
+    struct MainRendererBackend const* const backend = main_renderer_backend_of(kind);
+
     assert(host);
-    assert(MainRenderer_Built(kind));
-#if defined(TORIRS_HAVE_GL3)
-    assert(!host->renderer.gl3);
-#endif
-#if defined(TORIRS_HAVE_D3D9)
-    assert(!host->renderer.d3d9);
-#endif
-#if defined(TORIRS_HAVE_GLES2)
-    assert(!host->renderer.gles2);
-#endif
-#if defined(TORIRS_HAVE_WEBGL2)
-    assert(!host->renderer.webgl2);
-#endif
-#if defined(TORIRS_HAVE_WEBGL1)
-    assert(!host->renderer.webgl1);
-#endif
-#if defined(TORIRS_HAVE_GLES3)
-    assert(!host->renderer.gles3);
-#endif
+    assert(backend);
+    for( size_t i = 0; i < MAIN_RENDERER_BACKEND_COUNT; i++ )
+        assert(!main_renderer_backends[i]->live || !main_renderer_backends[i]->live(host));
     /* Every start says it, so leaving the OSRS z-buffer for any other kind
      * turns it off. */
     App_SetSoftwareRsZBuffer(&host->app, kind == TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF);
-    switch( kind )
-    {
-    case TORIRS_RENDERER_KIND_SOFTWARE:
-    case TORIRS_RENDERER_KIND_SOFTWARE_DEPTH:
-    case TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF:
-        /* Nothing to start. The depth kind is the world mode alone: App_Render
-         * reads it and puts Soft3D on its frame-wide z-buffer -- the same
-         * contract as every GPU depth renderer. The OSRS z-buffer keeps the
-         * painter's world and is Soft3D's own two-pass mode. */
-        App_SetWorldRenderMode(
-            &host->app,
-            kind == TORIRS_RENDERER_KIND_SOFTWARE_DEPTH ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
-        App_SetRendererAnimatesTextures(&host->app, false);
-        return true;
-#if defined(TORIRS_HAVE_GL3)
-    case TORIRS_RENDERER_KIND_OPENGL3:
-    case TORIRS_RENDERER_KIND_OPENGL3_DEPTH:
-    case TORIRS_RENDERER_KIND_OPENGL3_OS235SAILING:
-    case TORIRS_RENDERER_KIND_OPENGL3_OS241TFA:
-    {
-        bool const tfa = kind == TORIRS_RENDERER_KIND_OPENGL3_OS241TFA;
-        bool const osrs = tfa || kind == TORIRS_RENDERER_KIND_OPENGL3_OS235SAILING;
-        /* The OSRS pass is a depth pass, but over the painter's world: its
-         * translucent half replays the painter's order. */
-        bool const depth = kind == TORIRS_RENDERER_KIND_OPENGL3_DEPTH;
-        /* Post-TFA OSRS's texture projectors live in its own vertex, so its
-         * handle is made for it; Sailing OSRS runs on the plain one. */
-        host->renderer.gl3 = tfa ? ToriPlatformSDL2_Renderer_GL3_NewOs241Tfa(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H)
-                  : ToriPlatformSDL2_Renderer_GL3_New(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        assert(host->renderer.gl3);
-        bool const started =
-            tfa    ? ToriPlatformSDL2_Renderer_GL3_Os241TfaInit(host->renderer.gl3, PlatformWindow_GLWindow(host->platform), host->app.scene)
-            : osrs ? ToriPlatformSDL2_Renderer_GL3_Os235SailingInit(host->renderer.gl3, PlatformWindow_GLWindow(host->platform), host->app.scene)
-                   : ToriPlatformSDL2_Renderer_GL3_Init(host->renderer.gl3, PlatformWindow_GLWindow(host->platform), host->app.scene, depth);
-        if( !started )
-        {
-            TORIRS_ERR("GL3 renderer init failed\n");
-            ToriPlatformSDL2_Renderer_GL3_Free(host->renderer.gl3);
-            host->renderer.gl3 = NULL;
-            return false;
-        }
-        /* The depth pass needs the app to stop collecting the visible set
-         * through the tile wavefront and the opaque face-distance sort;
-         * that is what TORIRS_WORLD_DEPTH selects. Same contract as D3D9. */
-        App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
-        App_SetRendererAnimatesTextures(&host->app, true);
-        return true;
-    }
-#endif
-#if defined(TORIRS_HAVE_GLES2)
-    case TORIRS_RENDERER_KIND_GLES2:
-    case TORIRS_RENDERER_KIND_GLES2_DEPTH:
-    {
-        bool const depth = kind == TORIRS_RENDERER_KIND_GLES2_DEPTH;
-        host->renderer.gles2 = ToriPlatformAndroid_Renderer_GLES2_New(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        assert(host->renderer.gles2);
-        if( !(depth ? ToriPlatformAndroid_Renderer_GLES2_ZBufferInit(host->renderer.gles2, PlatformWindow_GLWindow(host->platform), host->app.scene)
-                    : ToriPlatformAndroid_Renderer_GLES2_PainterInit(
-                          host->renderer.gles2, PlatformWindow_GLWindow(host->platform), host->app.scene)) )
-        {
-            TORIRS_ERR("GLES2 renderer init failed\n");
-            ToriPlatformAndroid_Renderer_GLES2_Free(host->renderer.gles2);
-            host->renderer.gles2 = NULL;
-            return false;
-        }
-        /* Same contract as D3D9 and GL3: the depth pass needs the app to
-         * stop collecting the visible set through the tile wavefront and
-         * the opaque face-distance sort. */
-        App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
-        App_SetRendererAnimatesTextures(&host->app, true);
-#if defined(TORIRS_HAVE_GLES2_DUALCORE)
-        /* The lane wraps the renderer made here and keeps driving through
-         * `gles2` for everything but the frame itself. */
-        if( host->renderer.gles2_dualcore )
-            host->renderer.gles2_dualcore_lane = ToriPlatformAndroid_Renderer_GLES2_DualCore_New(ToriPlatformAndroid_Renderer_GLES2_Core(host->renderer.gles2), depth);
-#endif
-        return true;
-    }
-#endif
-#if defined(TORIRS_HAVE_WEBGL1)
-    case TORIRS_RENDERER_KIND_WEBGL1:
-    case TORIRS_RENDERER_KIND_WEBGL1_DEPTH:
-    {
-        bool const depth = kind == TORIRS_RENDERER_KIND_WEBGL1_DEPTH;
-        host->renderer.webgl1 = ToriPlatformWeb_Renderer_WebGL1_New(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        assert(host->renderer.webgl1);
-        if( !(depth
-                  ? ToriPlatformWeb_Renderer_WebGL1_ZBufferInit(host->renderer.webgl1, PlatformWindow_GLWindow(host->platform), host->app.scene)
-                  : ToriPlatformWeb_Renderer_WebGL1_PainterInit(
-                        host->renderer.webgl1, PlatformWindow_GLWindow(host->platform), host->app.scene)) )
-        {
-            TORIRS_ERR("WebGL1 renderer init failed\n");
-            ToriPlatformWeb_Renderer_WebGL1_Free(host->renderer.webgl1);
-            host->renderer.webgl1 = NULL;
-            return false;
-        }
-        App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
-        App_SetRendererAnimatesTextures(&host->app, true);
-        return true;
-    }
-#endif
-#if defined(TORIRS_HAVE_GLES3)
-    case TORIRS_RENDERER_KIND_GLES3:
-    case TORIRS_RENDERER_KIND_GLES3_DEPTH:
-    case TORIRS_RENDERER_KIND_GLES3_OS235SAILING:
-    case TORIRS_RENDERER_KIND_GLES3_OS241TFA:
-    {
-        bool const depth = kind == TORIRS_RENDERER_KIND_GLES3_DEPTH;
-        bool const sailing = kind == TORIRS_RENDERER_KIND_GLES3_OS235SAILING;
-        bool const tfa = kind == TORIRS_RENDERER_KIND_GLES3_OS241TFA;
-        bool started;
-        /* Each OSRS renderer bakes the world in its own vertex, so its handle
-         * is made for it. Its world is the painter's (TORIRS_WORLD_PAINTER):
-         * the translucent pass replays that order. */
-        host->renderer.gles3 = tfa       ? ToriPlatformAndroid_Renderer_GLES3_NewOs241Tfa(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H)
-                : sailing ? ToriPlatformAndroid_Renderer_GLES3_NewOs235Sailing(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H)
-                          : ToriPlatformAndroid_Renderer_GLES3_New(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        assert(host->renderer.gles3);
-        started = tfa       ? ToriPlatformAndroid_Renderer_GLES3_Os241TfaInit(host->renderer.gles3, PlatformWindow_GLWindow(host->platform), host->app.scene)
-                  : sailing ? ToriPlatformAndroid_Renderer_GLES3_Os235SailingInit(host->renderer.gles3, PlatformWindow_GLWindow(host->platform), host->app.scene)
-                  : depth   ? ToriPlatformAndroid_Renderer_GLES3_ZBufferInit(host->renderer.gles3, PlatformWindow_GLWindow(host->platform), host->app.scene)
-                            : ToriPlatformAndroid_Renderer_GLES3_PainterInit(host->renderer.gles3, PlatformWindow_GLWindow(host->platform), host->app.scene);
-        if( !started )
-        {
-            TORIRS_ERR("GLES3 renderer init failed\n");
-            ToriPlatformAndroid_Renderer_GLES3_Free(host->renderer.gles3);
-            host->renderer.gles3 = NULL;
-            return false;
-        }
-        App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
-        App_SetRendererAnimatesTextures(&host->app, true);
-        return true;
-    }
-#endif
-#if defined(TORIRS_HAVE_WEBGL2)
-    case TORIRS_RENDERER_KIND_WEBGL2:
-    case TORIRS_RENDERER_KIND_WEBGL2_DEPTH:
-    case TORIRS_RENDERER_KIND_WEBGL2_OS235SAILING:
-    case TORIRS_RENDERER_KIND_WEBGL2_OS241TFA:
-    {
-        bool const depth = kind == TORIRS_RENDERER_KIND_WEBGL2_DEPTH;
-        bool const tfa = kind == TORIRS_RENDERER_KIND_WEBGL2_OS241TFA;
-        bool const osrs = tfa || kind == TORIRS_RENDERER_KIND_WEBGL2_OS235SAILING;
-        /* Each OSRS renderer's world is baked in its own vertex, so its
-         * handle is made for it. Its world is the painter's
-         * (TORIRS_WORLD_PAINTER): the translucent pass replays that order. */
-        host->renderer.webgl2 = tfa ? ToriPlatformWeb_Renderer_WebGL2_NewOs241Tfa(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H)
-                 : osrs
-                     ? ToriPlatformWeb_Renderer_WebGL2_NewOs235Sailing(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H)
-                     : ToriPlatformWeb_Renderer_WebGL2_New(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        assert(host->renderer.webgl2);
-        if( !(tfa ? ToriPlatformWeb_Renderer_WebGL2_Os241TfaInit(host->renderer.webgl2, PlatformWindow_GLWindow(host->platform), host->app.scene)
-              : osrs ? ToriPlatformWeb_Renderer_WebGL2_Os235SailingInit(host->renderer.webgl2, PlatformWindow_GLWindow(host->platform), host->app.scene)
-              : depth
-                  ? ToriPlatformWeb_Renderer_WebGL2_ZBufferInit(host->renderer.webgl2, PlatformWindow_GLWindow(host->platform), host->app.scene)
-                  : ToriPlatformWeb_Renderer_WebGL2_PainterInit(
-                        host->renderer.webgl2, PlatformWindow_GLWindow(host->platform), host->app.scene)) )
-        {
-            TORIRS_ERR("WebGL2 renderer init failed\n");
-            ToriPlatformWeb_Renderer_WebGL2_Free(host->renderer.webgl2);
-            host->renderer.webgl2 = NULL;
-            return false;
-        }
-        /* Same contract as every other GPU renderer: the depth pass needs the
-         * app to stop collecting the visible set through the tile wavefront
-         * and the opaque face-distance sort. */
-        App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
-        App_SetRendererAnimatesTextures(&host->app, true);
-        return true;
-    }
-#endif
-#if defined(TORIRS_HAVE_D3D9)
-    case TORIRS_RENDERER_KIND_D3D9:
-    case TORIRS_RENDERER_KIND_D3D9_DEPTH:
-    case TORIRS_RENDERER_KIND_D3D9_OS235SAILING:
-    case TORIRS_RENDERER_KIND_D3D9_OS241TFA:
-    {
-        bool const depth = kind == TORIRS_RENDERER_KIND_D3D9_DEPTH;
-        bool const sailing = kind == TORIRS_RENDERER_KIND_D3D9_OS235SAILING;
-        bool const tfa = kind == TORIRS_RENDERER_KIND_D3D9_OS241TFA;
-        void* const window = PlatformWindow_NativeWindowHandle(host->platform);
-        bool started;
-        host->renderer.d3d9 = ToriPlatformWin32_Renderer_D3D9_New(UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        assert(host->renderer.d3d9);
-        /* The OSRS renderers' world is the painter's (TORIRS_WORLD_PAINTER):
-         * the translucent pass replays that order. */
-        started = tfa       ? ToriPlatformWin32_Renderer_D3D9_Os241TfaInit(host->renderer.d3d9, window, host->app.scene)
-                  : sailing ? ToriPlatformWin32_Renderer_D3D9_Os235SailingInit(host->renderer.d3d9, window, host->app.scene)
-                            : ToriPlatformWin32_Renderer_D3D9_Init(host->renderer.d3d9, window, host->app.scene, depth);
-        if( !started )
-        {
-            TORIRS_ERR("D3D9 fixed-function renderer init failed\n");
-            ToriPlatformWin32_Renderer_D3D9_Free(host->renderer.d3d9);
-            host->renderer.d3d9 = NULL;
-            return false;
-        }
-        App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
-        App_SetRendererAnimatesTextures(&host->app, true);
-        return true;
-    }
-#endif
-    default:
-        break;
-    }
-    assert(0 && "renderer_built() said yes to a renderer with no start");
-    return false;
+    return backend->start(host, kind);
 }
 
 /*
@@ -651,35 +384,9 @@ void
 MainRenderer_Stop(struct MainHost* host)
 {
     assert(host);
-#if defined(TORIRS_HAVE_GLES2_DUALCORE)
-    /* Before the renderer it wraps: the join must come first. */
-    ToriPlatformAndroid_Renderer_GLES2_DualCore_Free(host->renderer.gles2_dualcore_lane);
-    host->renderer.gles2_dualcore_lane = NULL;
-#endif
-#if defined(TORIRS_HAVE_GLES2)
-    ToriPlatformAndroid_Renderer_GLES2_Free(host->renderer.gles2);
-    host->renderer.gles2 = NULL;
-#endif
-#if defined(TORIRS_HAVE_WEBGL2)
-    ToriPlatformWeb_Renderer_WebGL2_Free(host->renderer.webgl2);
-    host->renderer.webgl2 = NULL;
-#endif
-#if defined(TORIRS_HAVE_WEBGL1)
-    ToriPlatformWeb_Renderer_WebGL1_Free(host->renderer.webgl1);
-    host->renderer.webgl1 = NULL;
-#endif
-#if defined(TORIRS_HAVE_GLES3)
-    ToriPlatformAndroid_Renderer_GLES3_Free(host->renderer.gles3);
-    host->renderer.gles3 = NULL;
-#endif
-#if defined(TORIRS_HAVE_GL3)
-    ToriPlatformSDL2_Renderer_GL3_Free(host->renderer.gl3);
-    host->renderer.gl3 = NULL;
-#endif
-#if defined(TORIRS_HAVE_D3D9)
-    ToriPlatformWin32_Renderer_D3D9_Free(host->renderer.d3d9);
-    host->renderer.d3d9 = NULL;
-#endif
+    for( size_t i = 0; i < MAIN_RENDERER_BACKEND_COUNT; i++ )
+        if( main_renderer_backends[i]->stop )
+            main_renderer_backends[i]->stop(host);
     renderer_memory_end();
 }
 
@@ -688,7 +395,7 @@ static bool
 renderer_bring_up(struct MainHost* host, enum ToriRS_RendererKind kind)
 {
     assert(host);
-    if( !PlatformWindow_SetPresent(host->platform, MainRenderer_Present(kind)) )
+    if( !PlatformWindow_SetPresent(host->platform, MainRenderer_WindowPresent(kind)) )
     {
         TORIRS_ERR("renderer: this window cannot present for renderer %d\n", (int)kind);
         return false;
@@ -815,7 +522,7 @@ MainRenderer_FollowRequest(struct MainHost* host)
          * replay would bake them before the batch does. Next frame. */
         /* Only a new window presents that way (Android): the pick is in the
          * store, so the restart boots into it (MainRenderer_SavedPick). */
-        else if( !PlatformWindow_PresentAvailable(host->platform, MainRenderer_Present(wanted)) )
+        else if( !PlatformWindow_PresentAvailable(host->platform, MainRenderer_WindowPresent(wanted)) )
         {
             if( !host->renderer.restart_asked )
             {

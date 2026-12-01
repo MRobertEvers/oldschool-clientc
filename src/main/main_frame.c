@@ -563,9 +563,7 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
             host->app.world_views.split.presented_frames++;
         TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_DISPLAY)
         {
-            MainPresent_Frame(host, 
-                &host->app, host->platform, host->renderer.gl3, host->renderer.d3d9, host->renderer.gles2, host->renderer.webgl2, host->renderer.webgl1, host->renderer.gles3,
-                MainRenderer_ActiveIsDepth(host), MainRenderer_ActiveOsrs(host));
+            MainRenderer_PresentFrame(host);
         }
         host->app.world_views.frame = App_RunnerView(&host->app);
     }
@@ -588,7 +586,7 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
     {
         TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
         {
-            MainPresent_Retained(host->platform, host->renderer.gl3, host->renderer.d3d9, host->renderer.gles2, host->renderer.webgl2, host->renderer.webgl1, host->renderer.gles3);
+            MainRenderer_PresentRetained(host);
         }
     }
 

@@ -161,12 +161,12 @@ MainBoot_Window(struct MainHost* host)
             if( pick != RS_CS2_RENDERER_LAUNCH_DEFAULT && pick - 1 < TORIRS_RENDERER_KIND_COUNT &&
                 MainRenderer_Built((enum ToriRS_RendererKind)(pick - 1)) &&
                 PlatformWindow_PresentOnRestart(
-                    host->platform, MainRenderer_Present((enum ToriRS_RendererKind)(pick - 1))) )
+                    host->platform, MainRenderer_WindowPresent((enum ToriRS_RendererKind)(pick - 1))) )
                 host->renderer.launch = (enum ToriRS_RendererKind)(pick - 1);
         }
         assert(MainRenderer_Built(host->renderer.launch));
 
-        if( MainRenderer_Present(host->renderer.launch) == PLATFORM_PRESENT_GL
+        if( MainRenderer_WindowPresent(host->renderer.launch) == PLATFORM_PRESENT_GL
                 ? !PlatformWindow_InitForOpenGL3(
                       host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title)
                 : !PlatformWindow_Init(host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title) )
@@ -180,7 +180,7 @@ MainBoot_Window(struct MainHost* host)
          * once the window exists, before anything is drawn in it. */
         if( host->editor_launch.window_placed )
             PlatformWindow_SetWindowPosition(host->platform, host->editor_launch.window_x, host->editor_launch.window_y);
-        if( !PlatformWindow_SetPresent(host->platform, MainRenderer_Present(host->renderer.launch)) ||
+        if( !PlatformWindow_SetPresent(host->platform, MainRenderer_WindowPresent(host->renderer.launch)) ||
             !MainRenderer_Start(host, host->renderer.launch) )
         {
             /* A renderer that will not start is not a failed launch: Soft3D
