@@ -177,11 +177,13 @@ app_minimap_hint_offset(struct App* app, int px, int pz, int* out_fx, int* out_f
         /* Absolute, through the same origin the world pass converts with --
          * see the note there. A tile outside the loaded window is exactly what
          * the rim arrow is for, so nothing is clamped or rejected here. */
-        int const base_x = RS_RebuildRegion_SceneBaseX(&app->rebuild_region);
-        int const base_z = RS_RebuildRegion_SceneBaseZ(&app->rebuild_region);
+        /* The world pass's frame and base (app_overlay.c): notes C.3
+         * HINT_ARROW, the logical base today, the drawn one with translate. */
+        struct RS_SceneFrame frame;
 
-        fx = RS_HintArrow_CoordFineX(&app->hint_arrow, base_x);
-        fz = RS_HintArrow_CoordFineZ(&app->hint_arrow, base_z);
+        App_SceneFrame(app, WORLDVIEW_ROOT, &frame);
+        fx = RS_HintArrow_CoordFineX(&app->hint_arrow, RS_SceneFrame_PlacedBaseX(&frame));
+        fz = RS_HintArrow_CoordFineZ(&app->hint_arrow, RS_SceneFrame_PlacedBaseZ(&frame));
         break;
     }
     default:

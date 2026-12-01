@@ -102,8 +102,15 @@ RS_EntityInfo_NpcOrigin(
      * shore NPC or a projected deckhand. PLAYER_INFO never reads this state. */
     if( RS_NpcUpdateOrigin_IsSet(&app->npc_update_origin) )
     {
-        *out_x = RS_NpcUpdateOrigin_X(&app->npc_update_origin);
-        *out_z = RS_NpcUpdateOrigin_Z(&app->npc_update_origin);
+        /* SET_NPC_UPDATE_ORIGIN names a wire-local tile of the scene the
+         * server addresses. (The local player's route head above is already
+         * a tile of the drawn scene; notes C.3 NPC_INFO: the next stage
+         * takes it from the player's absolute tile.) */
+        struct RS_SceneFrame frame;
+
+        App_SceneFrame(app, WORLDVIEW_ROOT, &frame);
+        *out_x = RS_SceneFrame_PlaceWireX(&frame, RS_NpcUpdateOrigin_X(&app->npc_update_origin));
+        *out_z = RS_SceneFrame_PlaceWireZ(&frame, RS_NpcUpdateOrigin_Z(&app->npc_update_origin));
     }
     if( Wevs_AboardView(&app->wevs) > 0 && Wevs_IsLive(&app->wevs, Wevs_AboardView(&app->wevs)) )
         *out_level = Wevs_Get(&app->wevs, Wevs_AboardView(&app->wevs))->parent_level;
@@ -216,8 +223,15 @@ host_npc_origin(
         RS_EntityInfo_NpcOrigin(h->app, out_x, out_z, out_level);
         return;
     }
-    *out_x = RS_NpcUpdateOrigin_X(&h->app->npc_update_origin);
-    *out_z = RS_NpcUpdateOrigin_Z(&h->app->npc_update_origin);
+    {
+        /* A deck has one frame (both bases its World's), so the tile is
+         * placed as sent; its World is not read here, as it never was. */
+        struct RS_SceneFrame frame;
+
+        RS_SceneFrame_Set(&frame, 0, 0, 0, 0, 0);
+        *out_x = RS_SceneFrame_PlaceWireX(&frame, RS_NpcUpdateOrigin_X(&h->app->npc_update_origin));
+        *out_z = RS_SceneFrame_PlaceWireZ(&frame, RS_NpcUpdateOrigin_Z(&h->app->npc_update_origin));
+    }
     *out_level = App_WevDeckLevel(h->app, view);
 }
 
@@ -406,8 +420,9 @@ entity_apply_in(
     in->esync = &app->esync;
     in->rev = app->net->rev;
     in->host = host;
-    in->scene_base_x = RS_RebuildRegion_SceneBaseX(&app->rebuild_region);
-    in->scene_base_z = RS_RebuildRegion_SceneBaseZ(&app->rebuild_region);
+    /* The root's scene frame: every root placement of the streams goes
+     * through it (game/rs_scene_frame.h). */
+    App_SceneFrame(app, WORLDVIEW_ROOT, &in->frame);
 }
 
 /* ------------------------------------------------------------------ */

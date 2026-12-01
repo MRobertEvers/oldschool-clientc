@@ -564,11 +564,15 @@ app_overlay_build_hint_arrow(
          * RS_HintArrow_Set has already folded the edge forms (3..6) into
          * the fine offset pair, as `class268.method6676` does.
          */
-        int const base_x = RS_RebuildRegion_SceneBaseX(&app->rebuild_region);
-        int const base_z = RS_RebuildRegion_SceneBaseZ(&app->rebuild_region);
+        /* Placed through the root's scene frame. With its translate 0 that
+         * is the LOGICAL base, as it always was: notes C.3 HINT_ARROW, "the
+         * two draw sites must read the SHOWN base" -- wrong by D inside a
+         * background rebuild's window. Translate 1 makes it the drawn one. */
+        struct RS_SceneFrame frame;
 
-        world_x = RS_HintArrow_CoordFineX(&app->hint_arrow, base_x);
-        world_z = RS_HintArrow_CoordFineZ(&app->hint_arrow, base_z);
+        App_SceneFrame(app, WORLDVIEW_ROOT, &frame);
+        world_x = RS_HintArrow_CoordFineX(&app->hint_arrow, RS_SceneFrame_PlacedBaseX(&frame));
+        world_z = RS_HintArrow_CoordFineZ(&app->hint_arrow, RS_SceneFrame_PlacedBaseZ(&frame));
         height = app->hint_arrow.height * 2;
         break;
     }

@@ -19,6 +19,7 @@
 #include "game/rs_clientscript_queue.h"
 #include "game/rs_server_tick.h"
 #include "game/rs_rebuild_region.h"
+#include "game/rs_scene_frame.h"
 #include "game/rs_npc_update_origin.h"
 #include "game/rs_hint_arrow.h"
 #include "game/rs_player_ops.h"
@@ -2953,6 +2954,21 @@ App_WevHomeViewForAbsTile(
     int abs_tile_z,
     int* out_local_x,
     int* out_local_z);
+
+/**
+ * The scene frame of world view `view` (game/rs_scene_frame.h): for the root,
+ * the accepted REBUILD's base (RS_RebuildRegion_SceneBase*) as the logical
+ * base and the root World's own as the drawn one (0,0 while there is no
+ * World); for a deck, its World's base as both. Every frame it fills has
+ * `translate` 0: placements are what this client has always computed. Every
+ * packet that addresses the scene converts its wire coordinates through it
+ * (app/app_scene_frame.c).
+ */
+void
+App_SceneFrame(
+    struct App const* app,
+    int view,
+    struct RS_SceneFrame* out);
 
 /**
  * REBUILD_NORMAL (Client-TS / deob method3310): early-out when the centre

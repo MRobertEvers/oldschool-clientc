@@ -35,6 +35,7 @@
  * awaited.
  */
 
+#include "game/rs_scene_frame.h"
 #include "world/entity_facets.h"
 
 #include <stdbool.h>
@@ -181,16 +182,15 @@ struct RS_EntityApplyHost
     void (*present)(void* ctx, struct RS_EntityNote const* note);
 };
 
-/* What one call needs. `scene_base_x/z` is the root scene's south-west
- * corner, absolute (the rebuild's centre zone less its six zones of margin). */
+/* What one call needs. `frame` is the ROOT scene's (game/rs_scene_frame.h):
+ * where a root-placed wire coordinate lands in the scene that is drawn. */
 struct RS_EntityApplyIn
 {
     struct World* world;
     struct RS_EntitySync* esync;
     struct GameProtoRevTable const* rev;
     struct RS_EntityApplyHost const* host;
-    int scene_base_x;
-    int scene_base_z;
+    struct RS_SceneFrame frame;
 };
 
 /* ---- the streams ---- */

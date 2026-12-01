@@ -905,6 +905,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_world_frame.c \
 	app/app_world_job.c \
 	app/app_rebuild_rig.c \
+	app/app_scene_frame.c \
 	app/app_world_load.c \
 	app/app_world_paint.c \
 	app/app_world_project.c \
@@ -1115,6 +1116,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/settle_gate.c \
 	game/rs_pending.c \
 	game/rs_rebuild_region.c \
+	game/rs_scene_frame.c \
 	game/rs_npc_update_origin.c \
 	game/rs_hint_arrow.c \
 	game/rs_player_ops.c \
@@ -2575,6 +2577,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-rs-server-tick
 	$(MAKE) test-settle-gate
 	$(MAKE) test-rs-rebuild-region
+	$(MAKE) test-rs-scene-frame
 	$(MAKE) test-rs-npc-update-origin
 	$(MAKE) test-rs-sailing-hud
 	$(MAKE) test-rs-tile-highlight-watch
@@ -2765,6 +2768,14 @@ test-rs-rebuild-region: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_rebuild_region_test$(PLATFORM_EXE_SUFFIX) \
 		game/test/rs_rebuild_region_test.c game/rs_rebuild_region.c $(LDFLAGS)
 	./$(OBJ_DIR)/rs_rebuild_region_test$(PLATFORM_EXE_SUFFIX)
+
+# Where a packet's wire coordinate lands in the drawn scene: the logical and
+# drawn bases, equal outside a background rebuild's window (game/rs_scene_frame.h).
+.PHONY: test-rs-scene-frame
+test-rs-scene-frame: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_scene_frame_test$(PLATFORM_EXE_SUFFIX) \
+		game/test/rs_scene_frame_test.c game/rs_scene_frame.c $(LDFLAGS)
+	./$(OBJ_DIR)/rs_scene_frame_test$(PLATFORM_EXE_SUFFIX)
 
 # The tile SET_NPC_UPDATE_ORIGIN names, and whether one is named.
 .PHONY: test-rs-npc-update-origin
@@ -7115,7 +7126,7 @@ SCRIPTRUN_SRCS = torirsserver/torirs_server_scriptrun.c scriptrun/scriptrun_core
 	net/rev/packets/pkt_player_appearance.c \
 	world/world.c world/world_cycle.c world/entity_pool.c world/world_entity.c \
 	world/entity_pathing.c world/entity_registry.c game/rs_entity_sync.c game/rs_entity_apply.c \
-	game/entity_info_scratch.c \
+	game/entity_info_scratch.c game/rs_scene_frame.c \
 	scriptrun/scriptrun_collision.c engine/torirs_types.c engine/torirs_map_from_rscache.c \
 	engine/torirs_location_from_rscache.c \
 	scriptrun/scriptrun_tasks.c game/rs_loc_tasks.c game/rs_pending.c engine/asset_requests.c perf/torirs_perf.c \

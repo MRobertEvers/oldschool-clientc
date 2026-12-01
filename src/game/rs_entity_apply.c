@@ -18,6 +18,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* A deck view's scene frame: one World, so its logical and drawn bases are
+ * one and every placement of a wire-local tile is the tile itself
+ * (game/rs_scene_frame.h). */
+static struct RS_SceneFrame const k_view_frame = { 0, 0, 0, 0, 0 };
+
 /* The local player's pid while UPDATE_PID has not arrived (rev 239 never
  * sends one): the decoders' own sentinel. */
 #define RS_ENTITY_LOCAL_SENTINEL 2047
@@ -745,9 +750,18 @@ player_apply_op(
     case RSPROT_OP_LOCAL_XZLEVEL:
     {
         struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, idx);
-        /* Scene-local. */
-        player_abs_place(world, idx, in->scene_base_x + op->xz_level.x, in->scene_base_z + op->xz_level.z);
-        World_PlayerPathJump(world, idx, op->xz_level.jump, op->xz_level.x, op->xz_level.z);
+        /* Wire-local: relative to the scene the server addresses. */
+        player_abs_place(
+            world,
+            idx,
+            RS_SceneFrame_WireToAbsX(&in->frame, op->xz_level.x),
+            RS_SceneFrame_WireToAbsZ(&in->frame, op->xz_level.z));
+        World_PlayerPathJump(
+            world,
+            idx,
+            op->xz_level.jump,
+            RS_SceneFrame_PlaceWireX(&in->frame, op->xz_level.x),
+            RS_SceneFrame_PlaceWireZ(&in->frame, op->xz_level.z));
         if( player )
             player->grid_position.level = op->xz_level.level;
         break;
@@ -771,8 +785,8 @@ player_apply_op(
         player_abs_place(world, idx, op->xz_level.x, op->xz_level.z);
         if( home_view == 0 )
         {
-            next_x = op->xz_level.x - in->scene_base_x;
-            next_z = op->xz_level.z - in->scene_base_z;
+            next_x = RS_SceneFrame_PlaceAbsX(&in->frame, op->xz_level.x);
+            next_z = RS_SceneFrame_PlaceAbsZ(&in->frame, op->xz_level.z);
         }
         if( player )
             player->view_placement.home_view = home_view;
@@ -960,6 +974,19 @@ player_apply_op(
             sz += player->pathing.route_z[0];
             ex += player->pathing.route_x[0];
             ez += player->pathing.route_z[0];
+        }
+        else
+        {
+            /* Wire-local tiles of the scene the server addresses: the
+             * root's, or the deck's own for a rider (one frame there). */
+            struct WorldEntity_Player const* player = World_EntityPoolGet(&world->entities.player, idx);
+            struct RS_SceneFrame const* frame =
+                player && player->view_placement.home_view != 0 ? &k_view_frame : &in->frame;
+
+            sx = RS_SceneFrame_PlaceWireX(frame, sx);
+            sz = RS_SceneFrame_PlaceWireZ(frame, sz);
+            ex = RS_SceneFrame_PlaceWireX(frame, ex);
+            ez = RS_SceneFrame_PlaceWireZ(frame, ez);
         }
         /* The client half of TORIRSSERVER_EXT_DEBUG's exact-move line. */
         if( torirs_env_net_debug() )
@@ -1746,6 +1773,17 @@ npc_apply_op(
                 sz += npc->pathing.route_z[0];
                 ex += npc->pathing.route_x[0];
                 ez += npc->pathing.route_z[0];
+            }
+            else
+            {
+                /* Wire-local tiles of the scene the server addresses: the
+                 * root's, or a deck stream's own (one frame there). */
+                struct RS_SceneFrame const* frame = self->view == 0 ? &in->frame : &k_view_frame;
+
+                sx = RS_SceneFrame_PlaceWireX(frame, sx);
+                sz = RS_SceneFrame_PlaceWireZ(frame, sz);
+                ex = RS_SceneFrame_PlaceWireX(frame, ex);
+                ez = RS_SceneFrame_PlaceWireZ(frame, ez);
             }
             World_NpcSetExactMoveDetailed(
                 world, idx, sx, sz, ex, ez, op->exact_move.start_cycle_delta,

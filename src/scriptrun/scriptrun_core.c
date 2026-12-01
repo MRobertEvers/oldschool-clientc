@@ -870,9 +870,9 @@ core_entity_apply_in(
         .esync = core->esync,
         .rev = core->rev,
         .host = host,
-        .scene_base_x = core_base_x(core),
-        .scene_base_z = core_base_z(core),
     };
+    /* One scene, built in place: the logical and drawn bases are one. */
+    RS_SceneFrame_Set(&in->frame, core_base_x(core), core_base_z(core), core_base_x(core), core_base_z(core), 0);
 }
 
 /* app_varp_transforms.c: a varp change re-resolves every multinpc in view,

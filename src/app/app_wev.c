@@ -1393,10 +1393,15 @@ app_wev_route_actors(struct App* app)
             {
                 if( want == WORLDVIEW_ROOT )
                 {
-                    local_x = player->view_placement.abs_x -
-                              RS_RebuildRegion_SceneBaseX(&app->rebuild_region);
-                    local_z = player->view_placement.abs_z -
-                              RS_RebuildRegion_SceneBaseZ(&app->rebuild_region);
+                    /* Placed through the root's scene frame: the LOGICAL
+                     * base with its translate 0, as it always was (notes
+                     * C.3, the related read site in app_wev.c: "it must use
+                     * the shown base"); translate 1 makes it the drawn one. */
+                    struct RS_SceneFrame frame;
+
+                    App_SceneFrame(app, WORLDVIEW_ROOT, &frame);
+                    local_x = RS_SceneFrame_PlaceAbsX(&frame, player->view_placement.abs_x);
+                    local_z = RS_SceneFrame_PlaceAbsZ(&frame, player->view_placement.abs_z);
                 }
                 player->view_placement.home_view = want;
                 World_PlayerPathJump(world, pi, true, local_x, local_z);

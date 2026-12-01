@@ -243,35 +243,40 @@ struct ZoneAt
 };
 
 /*
- * The south-west tile, in absolute coordinates of the view's own frame, of the
- * scene a packet for `view` addresses: what an absolute coord the packet
- * carries is measured against. The root's is the accepted REBUILD's scene
- * (also while that scene is still being built, so a packet held for it is
- * placed in the scene it was sent for, not the one being torn down); a deck's
- * is its own world's.
+ * The scene frame of the view a packet addresses (game/rs_scene_frame.h,
+ * App_SceneFrame): the root's logical base (the accepted REBUILD's) and drawn
+ * base (its World's), or a deck's one base. Every wire coordinate a zone or
+ * *_SPECIFIC packet carries is converted through it: a zone's wire-local base
+ * is placed once, as the packet is applied (exec_zone_sub_packet_at), and an
+ * absolute coordinate with PlaceAbs. The root's logical base is the accepted
+ * REBUILD's also while that scene is still being built, so a packet held for
+ * it is placed in the scene it was sent for, not the one being torn down.
  */
-static void
-zone_view_origin(
+static struct RS_SceneFrame
+zone_frame(
     struct App* app,
-    int view,
-    int* out_x,
-    int* out_z)
+    int view)
 {
-    struct World const* world;
+    struct RS_SceneFrame frame;
 
     assert(app);
-    assert(out_x);
-    assert(out_z);
-    if( view == WORLDVIEW_ROOT )
-    {
-        *out_x = RS_RebuildRegion_SceneBaseX(&app->rebuild_region);
-        *out_z = RS_RebuildRegion_SceneBaseZ(&app->rebuild_region);
-        return;
-    }
-    world = WorldviewRegistry_Get(&app->worldviews, view)->world;
-    assert(world);
-    *out_x = world->_base_tile_x;
-    *out_z = world->_base_tile_z;
+    App_SceneFrame(app, view, &frame);
+    return frame;
+}
+
+/* The zone a packet named, placed into the client's scene-local terms: its
+ * wire-local base through the view's frame. What every zone arm below reads. */
+static struct ZoneAt
+zone_placed(
+    struct App* app,
+    struct ZoneAt const* at)
+{
+    struct RS_SceneFrame const frame = zone_frame(app, at->view);
+    struct ZoneAt placed = *at;
+
+    placed.base_x = RS_SceneFrame_PlaceWireX(&frame, at->base_x);
+    placed.base_z = RS_SceneFrame_PlaceWireZ(&frame, at->base_z);
+    return placed;
 }
 
 static void
@@ -703,10 +708,14 @@ exec_projanim_specific(
         return;
     /* Against the scene the server addressed, which is the REBUILD's while
      * the world is still building it: the root world's own base is the old
-     * scene's until then, and the packet is held for the new one. */
-    zone_view_origin(app, WORLDVIEW_ROOT, &local_x, &local_z);
-    local_x = pkt->x - local_x;
-    local_z = pkt->z - local_z;
+     * scene's until then, and the packet is held for the new one. The tile
+     * is wire-local from here; the zone arms place it (zone_placed). */
+    {
+        struct RS_SceneFrame const frame = zone_frame(app, WORLDVIEW_ROOT);
+
+        local_x = RS_SceneFrame_AbsToWireX(&frame, pkt->x);
+        local_z = RS_SceneFrame_AbsToWireZ(&frame, pkt->z);
+    }
     /* Wire data, as exec_obj_specific's. */
     if( local_x < 0 || local_z < 0 || local_x >= app->world->_scene_size ||
         local_z >= app->world->_scene_size )
@@ -764,9 +773,12 @@ exec_obj_customise_specific(
     if( !app->world )
         return;
     /* Against the scene the server addressed (exec_projanim_specific). */
-    zone_view_origin(app, WORLDVIEW_ROOT, &local_x, &local_z);
-    local_x = pkt->x - local_x;
-    local_z = pkt->z - local_z;
+    {
+        struct RS_SceneFrame const frame = zone_frame(app, WORLDVIEW_ROOT);
+
+        local_x = RS_SceneFrame_AbsToWireX(&frame, pkt->x);
+        local_z = RS_SceneFrame_AbsToWireZ(&frame, pkt->z);
+    }
     /* Wire data, as exec_obj_specific's. */
     if( local_x < 0 || local_z < 0 || local_x >= app->world->_scene_size ||
         local_z >= app->world->_scene_size )
@@ -834,9 +846,12 @@ exec_obj_specific(
      * accepted REBUILD's base, which during a rebuild is the new scene's while
      * app->world's is still the old one (F3's pattern; it converted against
      * app->world here, so a stack sent mid-rebuild landed one scene off). */
-    zone_view_origin(app, WORLDVIEW_ROOT, &local_x, &local_z);
-    local_x = pkt->x - local_x;
-    local_z = pkt->z - local_z;
+    {
+        struct RS_SceneFrame const frame = zone_frame(app, WORLDVIEW_ROOT);
+
+        local_x = RS_SceneFrame_AbsToWireX(&frame, pkt->x);
+        local_z = RS_SceneFrame_AbsToWireZ(&frame, pkt->z);
+    }
     /* Wire data: a stack outside the scene is a lagging or confused server,
      * refused rather than written past the map. */
     if( local_x < 0 || local_z < 0 || local_x >= app->world->_scene_size ||
@@ -1076,8 +1091,7 @@ exec_zone_map_anim(
         /* The view the packet names (the cursor as of arrival), its scene
          * and its frame: a deck's graphic is bounded by the deck. */
         struct World const* world = App_ActiveWorldview(app)->world;
-        int origin_x;
-        int origin_z;
+        struct RS_SceneFrame const frame = zone_frame(app, at->view);
 
         zone_tile_at(at, pkt->pos, &tile_x, &tile_z, &level);
         assert(world);
@@ -1095,8 +1109,12 @@ exec_zone_map_anim(
          * loc rows are the root world's. */
         if( world == app->world )
             App_PluginMapAnim(app, tile_x, tile_z, level, pkt->id, pkt->height, pkt->delay);
-        zone_view_origin(app, at->view, &origin_x, &origin_z);
-        App_DriveMapAnimNote(app, origin_x + tile_x, origin_z + tile_z, level, pkt->id);
+        App_DriveMapAnimNote(
+            app,
+            RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
+            RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
+            level,
+            pkt->id);
     }
 }
 
@@ -1138,11 +1156,9 @@ exec_zone_map_projanim(
     struct App* app = ctx->app;
     int tile_x, tile_z, level;
     int src_tx, src_tz, dst_tx, dst_tz, src_level;
-    /* Absolute coords are the named view's: the root's scene base, or a
-     * deck's own frame. */
-    int origin_x;
-    int origin_z;
-    zone_view_origin(app, at->view, &origin_x, &origin_z);
+    /* Absolute coords are the named view's: the root's scene frame, or a
+     * deck's own. */
+    struct RS_SceneFrame const frame = zone_frame(app, at->view);
     zone_tile_at(at, pkt->pos, &tile_x, &tile_z, &level);
     src_tx = tile_x;
     src_tz = tile_z;
@@ -1158,8 +1174,8 @@ exec_zone_map_projanim(
          * six zones of margin the client keeps on each side. Applied as
          * offsets, an absolute coord puts the arc a few tiles from the
          * scene's south-west corner and the shot flies off the map. */
-        dst_tx = pkt->dst_abs_x - origin_x;
-        dst_tz = pkt->dst_abs_z - origin_z;
+        dst_tx = RS_SceneFrame_PlaceAbsX(&frame, pkt->dst_abs_x);
+        dst_tz = RS_SceneFrame_PlaceAbsZ(&frame, pkt->dst_abs_z);
         level = pkt->dst_abs_level;
     }
     else
@@ -1169,10 +1185,10 @@ exec_zone_map_projanim(
     }
     App_DriveProjectileNote(
             app,
-            origin_x + src_tx,
-            origin_z + src_tz,
-            origin_x + dst_tx,
-            origin_z + dst_tz,
+            RS_SceneFrame_PlacedToAbsX(&frame, src_tx),
+            RS_SceneFrame_PlacedToAbsZ(&frame, src_tz),
+            RS_SceneFrame_PlacedToAbsX(&frame, dst_tx),
+            RS_SceneFrame_PlacedToAbsZ(&frame, dst_tz),
             level,
             pkt->spotanim,
             pkt->target,
@@ -1252,15 +1268,13 @@ exec_zone_scriptedproj_change(
      * landed, so a CHANGE right behind the ADD finds it. */
     if( pkt->target_x != -1 )
     {
-        int origin_x;
-        int origin_z;
+        struct RS_SceneFrame const frame = zone_frame(app, at->view);
 
-        zone_view_origin(app, at->view, &origin_x, &origin_z);
         World_ProjectileScriptedRetarget(
             world,
             idx,
-            (pkt->target_x - origin_x) * 128 + 64,
-            (pkt->target_z - origin_z) * 128 + 64,
+            RS_SceneFrame_PlaceAbsX(&frame, pkt->target_x) * 128 + 64,
+            RS_SceneFrame_PlaceAbsZ(&frame, pkt->target_z) * 128 + 64,
             pkt->target_level,
             pkt->target_offset_x,
             pkt->target_offset_z,
@@ -1283,11 +1297,9 @@ exec_zone_scriptedproj_add(
      * scene tiles against the rebuild origin as MAP_PROJANIM's is. */
     struct App* app = ctx->app;
     int tile_x, tile_z, level;
-    int origin_x;
-    int origin_z;
+    struct RS_SceneFrame const frame = zone_frame(app, at->view);
     struct WorldEntity_ScriptedProjSpec sp;
 
-    zone_view_origin(app, at->view, &origin_x, &origin_z);
     zone_tile_at(at, pkt->pos, &tile_x, &tile_z, &level);
     /* `if (var16 == null)` (rev-241 deob Statics.java ~48257): a slot in
      * use keeps its projectile and the packet does nothing else. The
@@ -1297,8 +1309,8 @@ exec_zone_scriptedproj_add(
         return;
     App_DriveProjectileNote(
         app,
-        origin_x + tile_x,
-        origin_z + tile_z,
+        RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
+        RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
         pkt->target_x,
         pkt->target_z,
         pkt->target_level,
@@ -1314,8 +1326,8 @@ exec_zone_scriptedproj_add(
         .src_offset_z = pkt->source_offset_z,
         .src_height = pkt->source_height,
         .source = pkt->source,
-        .dst_x = pkt->target_x - origin_x,
-        .dst_z = pkt->target_z - origin_z,
+        .dst_x = RS_SceneFrame_PlaceAbsX(&frame, pkt->target_x),
+        .dst_z = RS_SceneFrame_PlaceAbsZ(&frame, pkt->target_z),
         .dst_level = pkt->target_level,
         .dst_offset_x = pkt->target_offset_x,
         .dst_offset_z = pkt->target_offset_z,
@@ -1361,10 +1373,14 @@ exec_zone_sub_packet_at(
     struct AppGameProtoCtx const* ctx,
     enum GameProtoPktName name,
     void const* payload,
-    struct ZoneAt const* at)
+    struct ZoneAt const* at_wire)
 {
     struct App* app = ctx->app;
     int prev_view = WorldviewRegistry_Active(&app->worldviews);
+    /* The zone in the client's scene-local terms (zone_placed): every arm
+     * below reads this, never the wire's own base. */
+    struct ZoneAt const placed = zone_placed(app, at_wire);
+    struct ZoneAt const* at = &placed;
 
     /* Apply under the cursor AS OF ARRIVAL. A replayed pending packet was
      * queued behind a SET_ACTIVE_WORLD the tick fence has since reset, so the
@@ -1581,9 +1597,7 @@ exec_worldentity_info(
      * against the base the parent has when the packet lands. Moves are deltas
      * and need nothing.
      */
-    struct World const* parent = WorldviewRegistry_Get(&app->worldviews, view)->world;
-    int const origin_fx = parent->_base_tile_x * 128;
-    int const origin_fz = parent->_base_tile_z * 128;
+    struct RS_SceneFrame const frame = zone_frame(app, view);
 
     for( int i = 0; i < pkt->spawn_count; i++ )
     {
@@ -1605,8 +1619,13 @@ exec_worldentity_info(
             sp->size_x_tiles,
             sp->size_z_tiles,
             sp->priority_group,
-            origin_fx + sp->x,
-            origin_fz + sp->z,
+            /* The parent's drawn base plus the placed position. With the
+             * frame's translate 0 that is the DRAWN base plus the wire's
+             * offset, as it always was: notes C.3 WORLDENTITY_INFO, "wrong
+             * by D: the server meant the new build area". With translate 1
+             * the placement adds D, which makes it the logical base. */
+            RS_SceneFrame_DrawnToAbsX(&frame, 0) * 128 + RS_SceneFrame_PlaceWireFineX(&frame, sp->x),
+            RS_SceneFrame_DrawnToAbsZ(&frame, 0) * 128 + RS_SceneFrame_PlaceWireFineZ(&frame, sp->z),
             sp->angle,
             (unsigned)sp->op_mask);
         if( !wev )
@@ -2595,6 +2614,56 @@ exec_entity_spotanim_specific(
         App_EntitySpotanimPrefetch(ctx->app, p->id);
 }
 
+/*
+ * A camera or flag tile as the packet states it, in the root's drawn scene:
+ * an absolute tile (the V2 forms) less the drawn base -- already right inside
+ * a background rebuild's window -- or a classic wire-local tile, placed
+ * through the frame (wire-local tiles are the logical scene's: notes C.3,
+ * CAM_MOVETO / CAM_LOOKAT / *_CYCLES / UNSET_MAP_FLAG, "wrong by D in the
+ * window"; the frame's translate turns that on).
+ */
+static void
+cam_tile_place(
+    struct App* app,
+    int absolute,
+    int x,
+    int z,
+    int* out_x,
+    int* out_z)
+{
+    struct RS_SceneFrame const frame = zone_frame(app, WORLDVIEW_ROOT);
+
+    if( absolute )
+    {
+        *out_x = RS_SceneFrame_AbsToDrawnX(&frame, x);
+        *out_z = RS_SceneFrame_AbsToDrawnZ(&frame, z);
+        return;
+    }
+    *out_x = RS_SceneFrame_PlaceWireX(&frame, x);
+    *out_z = RS_SceneFrame_PlaceWireZ(&frame, z);
+}
+
+/* A drawn-scene camera tile back to absolute, for the cam script record. */
+static int
+cam_tile_abs_x(
+    struct App* app,
+    int x)
+{
+    struct RS_SceneFrame const frame = zone_frame(app, WORLDVIEW_ROOT);
+
+    return RS_SceneFrame_DrawnToAbsX(&frame, x);
+}
+
+static int
+cam_tile_abs_z(
+    struct App* app,
+    int z)
+{
+    struct RS_SceneFrame const frame = zone_frame(app, WORLDVIEW_ROOT);
+
+    return RS_SceneFrame_DrawnToAbsZ(&frame, z);
+}
+
 static void
 exec_cam_moveto(
     struct AppGameProtoCtx const* ctx,
@@ -2605,13 +2674,9 @@ exec_cam_moveto(
      * absolute world tiles (packet->absolute), converted here against
      * the scene the shot plays in. These only record where the camera
      * is headed; App_CinemaCamera walks it there. */
-    int cam_lx = p->local_x;
-    int cam_lz = p->local_z;
-    if( p->absolute && app->world )
-    {
-        cam_lx -= app->world->_base_tile_x;
-        cam_lz -= app->world->_base_tile_z;
-    }
+    int cam_lx;
+    int cam_lz;
+    cam_tile_place(app, p->absolute && app->world, p->local_x, p->local_z, &cam_lx, &cam_lz);
     /* The look half is left as it is (deob client.java, class243.field3026):
      * after a CAM_RESET its rates are 0, so the angles hold. */
     if( CamScript_MoveTo(
@@ -2625,8 +2690,8 @@ exec_cam_moveto(
     exec_cam_script_record(
         app,
         CAM_SCRIPT_OP_MOVETO,
-        cam_lx + (app->world ? app->world->_base_tile_x : 0),
-        cam_lz + (app->world ? app->world->_base_tile_z : 0),
+        cam_tile_abs_x(app, cam_lx),
+        cam_tile_abs_z(app, cam_lz),
         p->height,
         p->rate,
         p->rate2);
@@ -2640,13 +2705,9 @@ exec_cam_lookat(
 {
     struct App* app = ctx->app;
     /* Same absolute-vs-scene-local split as CAM_MOVETO above. */
-    int cam_lx = p->local_x;
-    int cam_lz = p->local_z;
-    if( p->absolute && app->world )
-    {
-        cam_lx -= app->world->_base_tile_x;
-        cam_lz -= app->world->_base_tile_z;
-    }
+    int cam_lx;
+    int cam_lz;
+    cam_tile_place(app, p->absolute && app->world, p->local_x, p->local_z, &cam_lx, &cam_lz);
     /* The move half is left as it is (deob client.java, class243.field3073):
      * after a CAM_RESET its rates are 0, so the eye holds where it was
      * -- Wanted!'s scans turn to Solus without moving (RSProx 4464
@@ -2662,8 +2723,8 @@ exec_cam_lookat(
     exec_cam_script_record(
         app,
         CAM_SCRIPT_OP_LOOKAT,
-        cam_lx + (app->world ? app->world->_base_tile_x : 0),
-        cam_lz + (app->world ? app->world->_base_tile_z : 0),
+        cam_tile_abs_x(app, cam_lx),
+        cam_tile_abs_z(app, cam_lz),
         p->height,
         p->rate,
         p->rate2);
@@ -2679,10 +2740,9 @@ exec_cam_moveto_cycles(
     {
         struct App* app = ctx->app;
         /* World tiles from v2 on; v0/v1 (222-236) send build-area tiles. */
-        int cam_lx = p->x -
-                     (p->absolute ? app->world->_base_tile_x : 0);
-        int cam_lz = p->z -
-                     (p->absolute ? app->world->_base_tile_z : 0);
+        int cam_lx;
+        int cam_lz;
+        cam_tile_place(app, p->absolute, p->x, p->z, &cam_lx, &cam_lz);
         App_CinemaCameraMoveCycles(
             app,
             cam_lx,
@@ -2695,8 +2755,8 @@ exec_cam_moveto_cycles(
         exec_cam_script_record(
             app,
             CAM_SCRIPT_OP_MOVETO_CYCLES,
-            cam_lx + app->world->_base_tile_x,
-            cam_lz + app->world->_base_tile_z,
+            cam_tile_abs_x(app, cam_lx),
+            cam_tile_abs_z(app, cam_lz),
             p->height,
             p->cycles,
             p->easing);
@@ -2767,10 +2827,15 @@ exec_cam_lookat_cycles(
         struct App* app = ctx->app;
         struct PktCamLookAtCycles const* l = p;
 
+        int cam_lx;
+        int cam_lz;
+
+        /* Always absolute. */
+        cam_tile_place(app, 1, l->x, l->z, &cam_lx, &cam_lz);
         CamScript_LookCycles(
             &app->cam_script,
-            l->x - app->world->_base_tile_x,
-            l->z - app->world->_base_tile_z,
+            cam_lx,
+            cam_lz,
             l->height,
             l->height_relative,
             app->world->cycle,
@@ -2791,15 +2856,19 @@ exec_cam_moveto_arc(
     {
         struct App* app = ctx->app;
         struct PktCamMoveToArc const* a = p;
-        int base_x = a->absolute ? app->world->_base_tile_x : 0;
-        int base_z = a->absolute ? app->world->_base_tile_z : 0;
+        int cam_lx;
+        int cam_lz;
+        int via_lx;
+        int via_lz;
 
+        cam_tile_place(app, a->absolute, a->x, a->z, &cam_lx, &cam_lz);
+        cam_tile_place(app, a->absolute, a->via_x, a->via_z, &via_lx, &via_lz);
         App_CinemaCameraMoveArc(
             app,
-            a->x - base_x,
-            a->z - base_z,
-            a->via_x - base_x,
-            a->via_z - base_z,
+            cam_lx,
+            cam_lz,
+            via_lx,
+            via_lz,
             a->height,
             a->cycles,
             a->ignore_terrain,
@@ -2808,8 +2877,8 @@ exec_cam_moveto_arc(
         exec_cam_script_record(
             app,
             CAM_SCRIPT_OP_MOVETO_ARC,
-            a->x - base_x + app->world->_base_tile_x,
-            a->z - base_z + app->world->_base_tile_z,
+            cam_tile_abs_x(app, cam_lx),
+            cam_tile_abs_z(app, cam_lz),
             a->height,
             a->cycles,
             a->easing);
@@ -2825,10 +2894,9 @@ exec_cam_rotateto_coordinate(
     if( ctx->app->world )
     {
         struct App* app = ctx->app;
-        int cam_lx = p->x -
-                     (p->absolute ? app->world->_base_tile_x : 0);
-        int cam_lz = p->z -
-                     (p->absolute ? app->world->_base_tile_z : 0);
+        int cam_lx;
+        int cam_lz;
+        cam_tile_place(app, p->absolute, p->x, p->z, &cam_lx, &cam_lz);
         App_CinemaCameraRotateCycles(
             app,
             cam_lx,
@@ -2840,8 +2908,8 @@ exec_cam_rotateto_coordinate(
         exec_cam_script_record(
             app,
             CAM_SCRIPT_OP_ROTATETO_COORDINATE,
-            cam_lx + app->world->_base_tile_x,
-            cam_lz + app->world->_base_tile_z,
+            cam_tile_abs_x(app, cam_lx),
+            cam_tile_abs_z(app, cam_lz),
             p->height,
             p->cycles,
             p->easing);
@@ -3387,13 +3455,19 @@ exec_unset_map_flag(
         if( view_id != WORLDVIEW_ROOT )
             MinimapView_SetFlagInView(&ctx->app->minimap, view_id, local_x, local_z);
         else
-            MinimapView_SetFlag(
-                &ctx->app->minimap,
-                p->x - (ctx->app->world ? ctx->app->world->_base_tile_x : 0),
-                p->z - (ctx->app->world ? ctx->app->world->_base_tile_z : 0));
+        {
+            cam_tile_place(ctx->app, 1, p->x, p->z, &local_x, &local_z);
+            MinimapView_SetFlag(&ctx->app->minimap, local_x, local_z);
+        }
     }
     else
-        MinimapView_SetFlag(&ctx->app->minimap, p->x, p->z);
+    {
+        int local_x;
+        int local_z;
+
+        cam_tile_place(ctx->app, 0, p->x, p->z, &local_x, &local_z);
+        MinimapView_SetFlag(&ctx->app->minimap, local_x, local_z);
+    }
     /* Both branches land here: a clear leaves flag_tile_{x,z} at the
      * -1 the first branch set, so one stamp of the settled value
      * covers "a=-1 when cleared, else a=tile_x b=tile_z" without
