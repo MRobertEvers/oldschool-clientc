@@ -135,11 +135,68 @@ app_woken_since_pump(const struct App* app)
     return ToriRS_TaskWakes() != g_wakes_at_pump && TaskRunner_HasReady(&app->frame_runner);
 }
 
+static int
+app_task_waits_on_work(struct ToriRS_Task const* task);
+
+/* Is `task` part of a JOB's tree on the deferred queue (a world job's gather
+ * or stage, a local load), not detached work: its root, up the parent links
+ * (join_parent: the task awaiting it; inline_parent: the task running it
+ * inline), is counted on something? App_WorldSettled is the question for a
+ * job; a loader's decode half is its loader's (the loader is a table load on
+ * the parallel queue, which the pump's report already covers). */
+static int
+app_deferred_not_detached(struct ToriRS_Task const* task)
+{
+    for( int hops = 0; hops < 256; hops++ )
+    {
+        if( task->join_parent )
+            task = task->join_parent;
+        else if( task->inline_parent )
+            task = task->inline_parent;
+        else
+            break;
+    }
+    return task->join != NULL;
+}
+
+/* Is DETACHED work on the deferred queue still working -- ready, reading, or
+ * parked on work (a load, a join, a trigger a task will fire) -- rather than
+ * only on game time (a cycle) or on the server? It can still change what is
+ * on screen or what a test reads. */
+static int
+app_detached_waits_on_work(const struct App* app)
+{
+    assert(app);
+    if( !app->background_runner.queue )
+        return 0;
+    for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
+    {
+        if( app_deferred_not_detached(t) )
+            continue;
+        if( (!t->parked && !t->io.pending) || app_task_waits_on_work(t) )
+            return 1;
+    }
+    return 0;
+}
+
+/*
+ * PENDING: work the client is still doing that can change what is on screen
+ * or what a test reads -- the frame-start pump's report (BootPumpStats: the
+ * boot, a settle, the parallel queue's loads), a parallel task a wake readied
+ * since, and DETACHED work on the deferred queue that is not waiting only on
+ * game time (continuations moved there from the parallel queue, where the
+ * pump's report used to see them). Not a job's work: App_WorldSettled
+ * answers for a rebuild, so a caller that waits on "pending" never starts
+ * waiting on a sliced world job. Every caller wants this: content_test's
+ * settled(), clock hold and observation gate, t.settle (DriveCore_Settled),
+ * the agent API's "loads in flight", SIM_READY, the scene export, the draw
+ * gate and the loop's naps (which give the deferred queue the slack).
+ */
 int
 App_AsyncPending(const struct App* app)
 {
     assert(app);
-    return BootPumpStats_Pending(&app->pump_stats) || app_woken_since_pump(app);
+    return BootPumpStats_Pending(&app->pump_stats) || app_woken_since_pump(app) || app_detached_waits_on_work(app);
 }
 
 /*

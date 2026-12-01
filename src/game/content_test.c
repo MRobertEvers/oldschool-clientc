@@ -595,7 +595,8 @@ static uint64_t quest_clock_step_ms(void)
  *
  * By default while the client has async work pending (App_AsyncPending): the
  * report of the frame-start pump, which does not see what the frame's packets
- * queue after it, nor what the main queue waits on. At disk speed that is
+ * queue after it, nor what the main queue waits on, and the detached work on
+ * the deferred queue that waits on work. At disk speed that is
  * nearly nothing; with slow reads (TORIRS_IO_DEFER_FRAMES) the server runs
  * ahead of the client's loads through it.
  *

@@ -3629,7 +3629,9 @@ App_DrainAudio(
  * residual of its 20 ms budget, and timing across that sleep reports the cap
  * back rather than the cost of the frame.
  */
-/** Whether the last App_RunOnce left async work queued. */
+/** Whether the last App_RunOnce left async work queued: what its pump
+ *  reported, plus detached work on the deferred queue that waits on work,
+ *  not on game time; never a world job's (App_WorldSettled). */
 int
 App_AsyncPending(const struct App* app);
 
