@@ -2447,11 +2447,9 @@ main(void)
         app->provider = provider;
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         app->frame_runner.queue = ToriRS_TaskQueue_New();
-        /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-         * background queue); this fixture pumps one queue by hand, so it is
-         * that queue too. */
-        app->background_runner.queue = app->frame_runner.queue;
-        ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
+        /* The deferred queue, its own as in App_Init. */
+        app->background_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New();
@@ -2490,13 +2488,15 @@ main(void)
         App_OpenSubInterface(app, slot, 777, 1);
         /* The open waits on its group mount, which runs on the parallel
          * queue: step both until both are empty. */
-        for( int pass = 0; pass < 16 && (app->packet_runner.queue->head ||
-                                         app->frame_runner.queue->head); pass++ )
+        for( int pass = 0; pass < 16 && (app->packet_runner.queue->head || app->frame_runner.queue->head ||
+                                         app->background_runner.queue->head); pass++ )
         {
             (void)ToriRS_TaskQueue_Run(app->packet_runner.queue, io);
             (void)ToriRS_TaskQueue_Run(app->frame_runner.queue, io);
+            (void)ToriRS_TaskQueue_Run(app->background_runner.queue, io);
         }
-        TEST_EXEC_ASSERT(!app->packet_runner.queue->head && !app->frame_runner.queue->head,
+        TEST_EXEC_ASSERT(!app->packet_runner.queue->head && !app->frame_runner.queue->head &&
+                             !app->background_runner.queue->head,
                          "the open and its group mount ended");
         for( uint32_t i = 0; i < app->drive_events.ring.count; i++ )
         {
@@ -2511,6 +2511,7 @@ main(void)
 
         ToriRS_TaskQueue_Free(app->packet_runner.queue);
         ToriRS_TaskQueue_Free(app->frame_runner.queue);
+        ToriRS_TaskQueue_Free(app->background_runner.queue);
         App_PendingFree(app);
         Assets_Free(app->assets);
         UITree_Free(app->tree);

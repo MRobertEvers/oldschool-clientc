@@ -135,11 +135,10 @@ fixture_init(struct Fixture* fx)
     Assets_SetLoader(app->assets, ASSET_KIND_CONFIG, &loader);
     Assets_SetLoader(app->assets, ASSET_KIND_MODEL, &loader);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
-     * that queue too. */
-    app->background_runner.queue = app->frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
+    /* The deferred queue App_TaskDetach queues on, its own as in App_Init:
+     * a continuation there waits on the table's loads here. */
+    app->background_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
     app->packet_runner.queue = ToriRS_TaskQueue_New();
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
     ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
@@ -185,19 +184,30 @@ run_as_main_queue_task(
     task->queue = main_queue;
 }
 
-/* One pass of the parallel queue by hand: every task that is not parked. */
+/* One pass by hand of `queue`: every task that is not parked. */
 static void
-fixture_step_frame_queue(struct Fixture* fx)
+fixture_step_queue(
+    struct Fixture* fx,
+    struct ToriRS_TaskQueue* queue)
 {
-    struct ToriRS_Task* task = fx->app->frame_runner.queue->head;
+    struct ToriRS_Task* task = queue->head;
 
     while( task )
     {
         struct ToriRS_Task* next = task->next;
         if( !task->parked )
-            (void)ToriRS_TaskQueue_RunTask(fx->app->frame_runner.queue, fx->io, task);
+            (void)ToriRS_TaskQueue_RunTask(queue, fx->io, task);
         task = next;
     }
+}
+
+/* One pass of the parallel queue, then the deferred queue, as a frame
+ * steps them. */
+static void
+fixture_step_frame_queue(struct Fixture* fx)
+{
+    fixture_step_queue(fx, fx->app->frame_runner.queue);
+    fixture_step_queue(fx, fx->app->background_runner.queue);
 }
 
 static void
@@ -206,6 +216,7 @@ fixture_free(struct Fixture* fx)
     struct App* app = fx->app;
 
     Assets_Close(app->assets);
+    ToriRS_TaskQueue_Free(app->background_runner.queue);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_TaskQueue_Free(app->packet_runner.queue);
     ToriRS_IOBatch_Free(fx->io);
@@ -227,25 +238,20 @@ queued(struct ToriRS_TaskQueue const* queue)
     return n;
 }
 
-/* Step every task on the parallel queue once. */
+/* The tasks on the parallel and the deferred queue together. */
+static int
+queued_all(struct App const* app)
+{
+    return queued(app->frame_runner.queue) + queued(app->background_runner.queue);
+}
+
+/* Step every task on the parallel queue once, then every task on the
+ * deferred queue (a parked task is not run: only what it parked on readies
+ * it). */
 static void
 step_parallel(struct Fixture* fx)
 {
-    struct ToriRS_TaskQueue* queue = fx->app->frame_runner.queue;
-    struct ToriRS_Task* task = queue->head;
-
-    while( task )
-    {
-        struct ToriRS_Task* next = task->next;
-        /* A parked task is not run: only what it parked on readies it. */
-        if( task->parked )
-        {
-            task = next;
-            continue;
-        }
-        (void)ToriRS_TaskQueue_RunTask(queue, fx->io, task);
-        task = next;
-    }
+    fixture_step_frame_queue(fx);
 }
 
 /* ---- the loc model -------------------------------------------------------- */
@@ -261,20 +267,20 @@ test_a_newer_set_cancels_a_loc_model(void)
     app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 77);
     CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the loc model is not pending");
-    CHECK(queued(fx.app->frame_runner.queue) == 1, "not one task on the parallel queue");
+    CHECK(queued_all(fx.app) == 1, "not one task on the parallel queue");
     CHECK(queued(fx.app->packet_runner.queue) == 0, "the packet queue was given work");
     step_parallel(&fx);
     CHECK(g_started == 1 && g_last_started.kind == ASSET_KIND_CONFIG &&
               g_last_started.id == 77 && g_last_started.variant == ASSET_CONFIG_LOC,
         "the task did not ask for the loc's config");
-    CHECK(queued(fx.app->frame_runner.queue) == 1, "the task ended before its asset came");
+    CHECK(queued_all(fx.app) == 1, "the task ended before its asset came");
 
     /* A resident cc_setmodel on the same widget: the latest set wins. */
     app_cs2_widget_visual_cancel(fx.app, WIDGET);
     CHECK(!App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the cancelled loc model is still pending");
     step_parallel(&fx);
-    CHECK(queued(fx.app->frame_runner.queue) == 0, "the cancelled task did not exit");
+    CHECK(queued_all(fx.app) == 0, "the cancelled task did not exit");
     fixture_free(&fx);
 }
 
@@ -355,9 +361,9 @@ test_a_second_loc_set_replaces_the_first(void)
     app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 77);
     step_parallel(&fx);
     app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 78);
-    CHECK(queued(fx.app->frame_runner.queue) == 2, "the second set did not add its task");
+    CHECK(queued_all(fx.app) == 2, "the second set did not add its task");
     step_parallel(&fx);
-    CHECK(queued(fx.app->frame_runner.queue) == 1, "the replaced task did not exit");
+    CHECK(queued_all(fx.app) == 1, "the replaced task did not exit");
     CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the newer loc model is not pending");
     CHECK(g_last_started.id == 78, "the newer task did not ask for its own loc");
@@ -379,7 +385,7 @@ test_a_closed_group_drops_the_loc_model(void)
      * here would assert on the fixture's absent scene. */
     Assets_Finished(fx.app->assets, AssetKey_Make(ASSET_KIND_CONFIG, 79, ASSET_CONFIG_LOC), false);
     step_parallel(&fx);
-    CHECK(queued(fx.app->frame_runner.queue) == 0, "the task outlived its closed interface");
+    CHECK(queued_all(fx.app) == 0, "the task outlived its closed interface");
     fixture_free(&fx);
 }
 
@@ -398,7 +404,7 @@ test_a_pack_hands_its_models_to_one_task(void)
         "the pack's models are not pending");
     /* The fixture's provider holds no pack: nothing to wait for. */
     step_parallel(&fx);
-    CHECK(queued(fx.app->frame_runner.queue) == 0, "the pack task did not end");
+    CHECK(queued_all(fx.app) == 0, "the pack task did not end");
     CHECK(!App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_PACK_MODELS, GROUP << 16),
         "the ended pack task is still listed");
     fixture_free(&fx);
@@ -447,7 +453,7 @@ test_dialog_abort_runs_on_the_packet_queue(void)
         App_GameProto_Exec(fx.app, &state, &packet);
     }
 
-    CHECK(queued(fx.app->frame_runner.queue) == 0,
+    CHECK(queued_all(fx.app) == 0,
         "a listener went to the parallel queue, where later packets overtake it");
     CHECK(queued(fx.app->packet_runner.queue) == 2,
         "the packet queue holds %d tasks, not the held script and the listener",
@@ -596,7 +602,7 @@ test_a_clear_outlives_an_obj_model(void)
     /* The older set's model comes. */
     Assets_Finished(fx.app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, COLD_OBJ, 1), true);
     step_parallel(&fx);
-    CHECK(queued(fx.app->frame_runner.queue) == 0, "the obj model task did not end");
+    CHECK(queued_all(fx.app) == 0, "the obj model task did not end");
     CHECK(fx.app->tree->components[idx].item_id == UITREE_NO_OBJ,
         "the widget holds obj %d again: the older set's task undid the later clear",
         fx.app->tree->components[idx].item_id);
@@ -667,7 +673,7 @@ test_a_cold_obj_model_keeps_the_scripts_pose(void)
     CacheProvider_ModelAdd(fx.app->provider, COLD_OBJ_MODEL, one_triangle());
     Assets_Finished(fx.app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, COLD_OBJ, 1), true);
     step_parallel(&fx);
-    CHECK(queued(fx.app->frame_runner.queue) == 0, "the obj model task did not end");
+    CHECK(queued_all(fx.app) == 0, "the obj model task did not end");
     CHECK(fx.app->tree->components[idx].item_id == COLD_OBJ, "the widget lost its obj");
     CHECK(fx.app->tree->components[idx].u.rs_model.gamecache_model_id > 0,
         "the landed model was not bound to the widget");
