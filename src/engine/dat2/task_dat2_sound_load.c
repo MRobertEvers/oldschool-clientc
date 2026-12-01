@@ -44,13 +44,16 @@
  * worker half (taskworker/taskworker_sound_render.h). Its CLIENT is not this
  * load but a small DETACHED task the load hands it to and joins
  * (Task_Dat2SoundRender, on the deferred queue, CacheProvider::compute_queue):
- * a load is a table load on the parallel queue, pumped without a clock, and a
+ * a table load runs on the parallel queue, pumped without a clock, and a
  * render is the heavy half the owner's rule time-slices. Detached, the client
  * is sliced with the deferred queue when its half runs inline, and in an
  * unlocked run on a platform with a worker its half runs on the worker thread
- * (taskworker/taskworker.h decides, at the open). Run by hand on no queue
- * (CacheProvider_SoundRenderFinish, "needed now"), the load runs the client
- * inline instead, and its half inline on the spot. The worker reads the
+ * (taskworker/taskworker.h decides, at the open). Anywhere but the asset
+ * queue the load runs the client inline instead: run by hand on no queue
+ * (CacheProvider_SoundRenderFinish, "needed now") or inline by a main-queue
+ * task (the boot's soundscape preload), its half runs inline on the spot, as
+ * the awaiter needs it now; inline in a detached task it is detached
+ * already. The worker reads the
  * effect's group from the persisted store itself; when the store does not
  * hold it yet, the client reads it -- the read that fetches and stores it --
  * and sends the record. The client adds the sound in its step that reads the
@@ -331,10 +334,11 @@ Task_Dat2SoundLoad_Run(
      * while this load waits for it. */
     CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, io->workers);
     task->outcome = DAT2_SOUND_RENDER_DONE;
-    if( Task_QueueOf(&task->task) )
+    if( Task_QueueOf(&task->task) && Task_QueueOf(&task->task) == task->bc->base.asset_queue )
     {
-        /* Queued (a table load): the render's client goes to the deferred
-         * queue, detached, and this load joins it. */
+        /* On the asset queue (a table load), which is pumped without a
+         * clock: the render's client goes to the deferred queue, detached,
+         * and this load joins it. */
         assert(task->bc->base.compute_queue);
         Task_SpawnOn(
             &task->task, task->bc->base.compute_queue, create_render(task->bc, task->sound_id, &task->outcome),
@@ -343,7 +347,10 @@ Task_Dat2SoundLoad_Run(
     }
     else
     {
-        /* Run by hand ("needed now"): the client inline, on the spot. */
+        /* Anywhere else the client runs inline: run by hand, or inline by a
+         * main-queue task, the sound is needed now (on the spot, unsliced);
+         * inline in a detached task, it is detached already (sliced, or the
+         * worker thread). */
         TASK_AWAITEX(&task->task, &task->pt, io, create_render(task->bc, task->sound_id, &task->outcome));
     }
     CacheProvider_SoundRenderEnd(&task->bc->base, &task->task);

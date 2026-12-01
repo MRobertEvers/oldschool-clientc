@@ -32,9 +32,10 @@
  * and its client is a small DETACHED task this load hands it to and joins
  * (Task_Dat1SoundRender, on the deferred queue): the load is a table load on
  * the parallel queue, the render the heavy half the owner's rule time-slices
- * (inline, sliced, or on the worker thread in an unlocked run). Run by hand
- * on no queue (CacheProvider_SoundRenderFinish), the load runs the client
- * inline, on the spot. The bank has no per-record address in the store, so
+ * (inline, sliced, or on the worker thread in an unlocked run). Anywhere but
+ * the asset queue -- run by hand (CacheProvider_SoundRenderFinish), inline by
+ * a main-queue task, inline in a detached task -- the load runs the client
+ * inline, as the dat2 load does. The bank has no per-record address in the store, so
  * the load prepares the record itself: trimmed here, on the bank's record,
  * as it always was (the first load of an id takes the lead-in, and the trim
  * is idempotent after that), then encoded and handed to the client, which
@@ -201,10 +202,11 @@ Task_Dat1SoundLoad_Run(
         assert(size > 0);
         task->pt.user = create_render(task->bc, task->sound_id, queue_delay, record, size);
     }
-    if( Task_QueueOf(&task->task) )
+    if( Task_QueueOf(&task->task) && Task_QueueOf(&task->task) == task->bc->base.asset_queue )
     {
-        /* Queued (a table load): the client goes to the deferred queue,
-         * detached, and this load joins it. */
+        /* On the asset queue (a table load), which is pumped without a
+         * clock: the client goes to the deferred queue, detached, and this
+         * load joins it. */
         struct ToriRS_Task* render = task->pt.user;
 
         task->pt.user = NULL;
@@ -214,8 +216,9 @@ Task_Dat1SoundLoad_Run(
     }
     else
     {
-        /* Run by hand ("needed now"): the client inline, on the spot (the
-         * child made above, in pt.user). */
+        /* Anywhere else the client runs inline (the child made above, in
+         * pt.user): by hand or inline by a main-queue task, needed now;
+         * inline in a detached task, detached already. */
         TASK_AWAITEX(&task->task, &task->pt, io, NULL);
     }
     CacheProvider_SoundRenderEnd(&task->bc->base, &task->task);
