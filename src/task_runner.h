@@ -131,17 +131,22 @@ struct TaskRunner
      *  lasts. Returns 1 when it moved anything. */
     int (*idle)(void* ud);
     void* idle_ud;
-    /** Rounds `idle` moved something in the current pump (asserted bound:
-     *  TASK_RUNNER_IDLE_ROUNDS_MAX). */
+    /** Rounds `idle` moved something in the current pump, and the bound
+     *  they are asserted against (TASK_RUNNER_IDLE_ROUNDS_BASE). */
     int idle_rounds;
+    int idle_rounds_max;
 };
 
-/* The most times one pump of a queue may hand its parked tasks' work to its
- * owner (TaskRunner::idle) and go on. Each round is one more link of a chain
- * of loads some task discovers step by step (a model, then its textures);
- * every task's link lands in the same round, so the rounds are the longest
- * chain, not the number of tasks. A pump past this is not converging. */
-#define TASK_RUNNER_IDLE_ROUNDS_MAX 64
+/* How many times one pump of a queue may hand its parked tasks' work to its
+ * owner (TaskRunner::idle) and go on. Each round wakes at least one task: a
+ * link of the chain of loads it discovers step by step (a model, then its
+ * textures). Most links of all tasks land in the same round, but a kind the
+ * assets table loads one at a time (REPLACE kinds) lands one task's link a
+ * round, so the bound is per task: TASK_RUNNER_IDLE_LINKS_PER_TASK links for
+ * every task on the queue when the pump began, plus a base for what they
+ * spawn. A pump past it is waking tasks that never finish. */
+#define TASK_RUNNER_IDLE_ROUNDS_BASE 64
+#define TASK_RUNNER_IDLE_LINKS_PER_TASK 8
 
 /* Which queue a runner is. 0 (none) is a runner of a test or a private
  * runner (the inventory drag's): it is held to no role's rules. */
@@ -1288,6 +1293,10 @@ TaskRunner_RunUntil(
     assert(runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE);
     TaskRunner_PumpBegin(runner);
     runner->idle_rounds = 0;
+    runner->idle_rounds_max = TASK_RUNNER_IDLE_ROUNDS_BASE;
+    if( runner->idle )
+        for( struct ToriRS_Task const* t = runner->queue->head; t; t = t->next )
+            runner->idle_rounds_max += TASK_RUNNER_IDLE_LINKS_PER_TASK;
     for( ;; )
     {
         stat = TaskRunner_StepUntil(runner, deadline_us);
@@ -1304,7 +1313,7 @@ TaskRunner_RunUntil(
         if( stat == TASK_RUNNER_WAITING && runner->idle && runner->idle(runner->idle_ud) )
         {
             runner->idle_rounds++;
-            assert(runner->idle_rounds <= TASK_RUNNER_IDLE_ROUNDS_MAX && "a pump's idle rounds are not converging");
+            assert(runner->idle_rounds <= runner->idle_rounds_max && "a pump's idle rounds are not converging");
             continue;
         }
         break;
