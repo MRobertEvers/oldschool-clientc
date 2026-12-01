@@ -1829,7 +1829,7 @@ es3_batch_end(
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     if( renderer->rebuild_log )
         es3_report_line(
-            "es3_world: end id=%d records=%u vertices=%llu (baked on draw and in the prefill)",
+            "es3_world: end id=%d records=%u vertices=%llu (baked after the frame, held-back poses first)",
             command->batch_id,
             renderer->build.world.record_count,
             (unsigned long long)renderer->build.world.record_vertices);
@@ -1885,8 +1885,8 @@ es3_world_stage_begin(
 
 /*
  * SWAP: the stage becomes the drawn build, with its GPU buffer. What it had
- * not baked yet bakes as the drawn build's would -- on first draw or in the
- * prefill -- and what it baked but had not uploaded goes with this frame's
+ * not baked yet bakes as the drawn build's would -- in the after-frame bake, the
+ * poses its draws held back first (core/trspk_bake.h) -- and what it baked but had not uploaded goes with this frame's
  * upload. The retired build's CPU storage and GPU buffer are released by the
  * next frame's step (es3_bake_stage_release); in TORIRS_LOW_MEMORY the GPU
  * buffer goes here, before the new build's buffer is sized.
@@ -1995,13 +1995,6 @@ es3_bake_stage_reserve(
     es3_world_reserve(renderer, &renderer->build.stage, &renderer->stage_gpu, vertices);
 }
 
-static bool
-es3_bake_stage_adds_sent(void* ctx)
-{
-    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    return renderer->scene && ToriDraw_SceneStageBatchSent(renderer->scene);
-}
-
 static void
 es3_bake_stage_prepared(
     void* ctx,
@@ -2009,7 +2002,6 @@ es3_bake_stage_prepared(
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
     struct TRSPK_WorldBuild const* build = &renderer->build;
-    ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, batch_id);
     if( renderer->stage_prepared_said )
         return;
     renderer->stage_prepared_said = true;
@@ -2181,7 +2173,7 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.bake = es3_bake_record;
     backend.upload = es3_bake_upload;
     backend.stage_reserve = es3_bake_stage_reserve;
-    backend.stage_adds_sent = es3_bake_stage_adds_sent;
+    backend.scene = &renderer->scene;
     backend.stage_prepared = es3_bake_stage_prepared;
     backend.stage_release = es3_bake_stage_release;
     backend.world_whole = es3_bake_world_whole;

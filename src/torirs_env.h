@@ -83,6 +83,12 @@ TORIRS_ENV_KNOB(torirs_env_rebuild_timing, "TORIRS_REBUILD_TIMING")
  * prebake a stage beside the drawn build and give the retired build's GPU
  * buffer back at the swap, so one build's storage is resident, not two. */
 TORIRS_ENV_KNOB(torirs_env_low_memory, "TORIRS_LOW_MEMORY")
+/* The heap the web page reserved before the module loaded, in MB
+ * (src/web/torirs_host.js heapReserve: 768 / 640 / 512 for WebGL2, 640 / 512
+ * / 384 for WebGL1). A background rebuild does not stage a second build the
+ * reservation cannot hold (app_world_stage_heap_fits). Unset on every other
+ * host: its heap is not a fixed reservation. */
+TORIRS_ENV_KNOB(torirs_env_heap_reserve_mb, "TORIRS_HEAP_RESERVE_MB")
 /* What the web page's device check (src/web/torirs_devicecheck.js) chose and
  * the player confirmed with OK, set for that one boot only. FPS is the Limit
  * Framerate value (5/15/20/30/60, 999 = Unlimited); RENDERER is the Client

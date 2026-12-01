@@ -632,6 +632,21 @@ bool
 ToriDraw_SceneStageBatchOpen(const struct ToriDraw_Scene* scene);
 
 /**
+ * What a staged build would cost the renderer's heap, per record: its CPU
+ * vertex copy (vertices per record x bytes per vertex) as of its last whole
+ * build. The renderer's bake scheduler says it (trspk_bake); the world job
+ * reads it before it begins a stage (app_world_job_stage_begin,
+ * trspk_bake_stage_fits). 0: not known yet.
+ */
+void
+ToriDraw_SceneSetStageRecordBytes(
+    struct ToriDraw_Scene* scene,
+    uint32_t bytes);
+
+uint32_t
+ToriDraw_SceneStageRecordBytes(const struct ToriDraw_Scene* scene);
+
+/**
  * The renderer is being replaced (a live renderer switch): the stage it held
  * goes with it. The stage is forgotten -- its pool's adoption sends an
  * ordinary BATCH_BEGIN .. END instead of a SWAP the next renderer could not

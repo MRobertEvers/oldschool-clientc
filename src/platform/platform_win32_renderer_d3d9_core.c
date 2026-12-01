@@ -6908,15 +6908,8 @@ d3d9_bake_stage_reserve(
     d3d9_world_side_claim_pages(renderer, 1u - renderer->world_side, vertices);
 }
 
-static bool
-d3d9_bake_stage_adds_sent(void* ctx)
-{
-    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
-    return renderer->scene && ToriDraw_SceneStageBatchSent(renderer->scene);
-}
-
-/* The job may swap it in now (it waits for this, app_world_job.c, up to its
- * deadline). */
+/* The stage was just reported prepared (the module told the scene, which
+ * the job's swap waits for): the renderer's own record of it. */
 static void
 d3d9_bake_stage_prepared(
     void* ctx,
@@ -6924,7 +6917,6 @@ d3d9_bake_stage_prepared(
 {
     struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
     struct TRSPK_WorldSlot* stage = &renderer->build.stage;
-    ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, batch_id);
     if( renderer->rebuild_log && !renderer->stage_prepared_said )
         TORIRS_REPORT(
             "d3d9_world: stage id=%d prepared records=%u chunks=%u pages=%u gpu_pages=%u frames=%u\n",
@@ -6960,12 +6952,6 @@ d3d9_bake_stage_release(void* ctx)
 }
 
 static void
-d3d9_bake_world_whole(void* ctx)
-{
-    (void)ctx;
-}
-
-static void
 d3d9_bake_report(
     void* ctx,
     char const* kind,
@@ -6989,10 +6975,9 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     backend.bake = d3d9_bake_record;
     backend.upload = d3d9_bake_upload;
     backend.stage_reserve = d3d9_bake_stage_reserve;
-    backend.stage_adds_sent = d3d9_bake_stage_adds_sent;
+    backend.scene = &renderer->scene;
     backend.stage_prepared = d3d9_bake_stage_prepared;
     backend.stage_release = d3d9_bake_stage_release;
-    backend.world_whole = d3d9_bake_world_whole;
     backend.report = d3d9_bake_report;
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;

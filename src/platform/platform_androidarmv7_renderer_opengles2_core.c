@@ -1981,7 +1981,7 @@ es2_batch_end(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     if( renderer->rebuild_log )
         es2_report_line(
-            "es2_world: end id=%d records=%u vertices=%llu (baked on draw and in the prefill)",
+            "es2_world: end id=%d records=%u vertices=%llu (baked after the frame, held-back poses first)",
             command->batch_id,
             world->record_count,
             (unsigned long long)world->record_vertices);
@@ -2068,7 +2068,8 @@ es2_world_side_gpu_release(
  * SWAP: the stage becomes the drawn build. Its side becomes the drawn side,
  * its pose table the drawn table; its pages are already in the page buffer,
  * so nothing moves. What it had not baked yet bakes as the drawn build's
- * would -- on first draw or in the prefill -- and what it baked but had not
+ * would -- in the after-frame bake, the poses its draws held back first
+ * (core/trspk_bake.h) -- and what it baked but had not
  * uploaded goes with this frame's upload. The retired CPU storage is
  * released by a later prefill.
  */
@@ -2172,15 +2173,8 @@ es2_bake_stage_reserve(
     es2_world_side_claim_pages(renderer, 1u - renderer->world_side, vertices);
 }
 
-static bool
-es2_bake_stage_adds_sent(void* ctx)
-{
-    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
-    return renderer->scene && ToriDraw_SceneStageBatchSent(renderer->scene);
-}
-
-/* The job may swap it in now (it waits for this, app_world_job.c, up to its
- * deadline). */
+/* The stage was just reported prepared (the module told the scene, which
+ * the job's swap waits for): the renderer's own record of it. */
 static void
 es2_bake_stage_prepared(
     void* ctx,
@@ -2188,7 +2182,6 @@ es2_bake_stage_prepared(
 {
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
     struct TRSPK_WorldSlot* stage = &renderer->build.stage;
-    ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, batch_id);
     if( renderer->rebuild_log && !renderer->stage_prepared_said )
         es2_report_line(
             "es2_world: stage id=%d prepared records=%u chunks=%u pages=%u gpu_pages=%u frames=%u",
@@ -2250,7 +2243,7 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.bake = es2_bake_record;
     backend.upload = es2_bake_upload;
     backend.stage_reserve = es2_bake_stage_reserve;
-    backend.stage_adds_sent = es2_bake_stage_adds_sent;
+    backend.scene = &renderer->scene;
     backend.stage_prepared = es2_bake_stage_prepared;
     backend.stage_release = es2_bake_stage_release;
     backend.world_whole = es2_bake_world_whole;

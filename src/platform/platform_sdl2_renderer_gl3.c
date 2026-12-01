@@ -3752,25 +3752,6 @@ gl3_bake_stage_reserve(
     gl3_world_reserve(&renderer->build.stage, &renderer->stage_group, vertices);
 }
 
-static bool
-gl3_bake_stage_adds_sent(void* ctx)
-{
-    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
-    return renderer->scene && ToriDraw_SceneStageBatchSent(renderer->scene);
-}
-
-/* The job may swap it in (it waits for this, app_world_job.c, up to its
- * deadline). */
-static void
-gl3_bake_stage_prepared(
-    void* ctx,
-    int batch_id)
-{
-    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
-    if( renderer->scene )
-        ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, batch_id);
-}
-
 /* The retired (or cancelled) stage's CPU storage and its GPU buffer and
  * vertex array: nothing draws from them. The next STAGE_BEGIN makes them
  * again (gl3_stage_ensure) -- a fresh buffer cost the swap 10-25 ms on this
@@ -3790,12 +3771,6 @@ gl3_bake_stage_release(void* ctx)
     g->vao = 0u;
     g->vbo_gpu = 0u;
     g->gpu_capacity = 0u;
-}
-
-static void
-gl3_bake_world_whole(void* ctx)
-{
-    (void)ctx;
 }
 
 static void
@@ -3821,10 +3796,8 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     backend.bake = gl3_bake_record;
     backend.upload = gl3_bake_upload;
     backend.stage_reserve = gl3_bake_stage_reserve;
-    backend.stage_adds_sent = gl3_bake_stage_adds_sent;
-    backend.stage_prepared = gl3_bake_stage_prepared;
+    backend.scene = &renderer->scene;
     backend.stage_release = gl3_bake_stage_release;
-    backend.world_whole = gl3_bake_world_whole;
     backend.report = gl3_bake_report;
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;
@@ -4304,8 +4277,8 @@ gl3_model_load_os1(
 
 /*
  * The world build. BEGIN starts a new one over whatever was there; the adds
- * are recorded (gl3_world_record_add) and baked on first draw or by the
- * prefill; END makes it drawable. Reservations go on after END, as records
+ * are recorded (gl3_world_record_add) and baked after the frame, the poses
+ * the draws held back first (core/trspk_bake.h); END makes it drawable. Reservations go on after END, as records
  * bake, and each frame's upload sends the span they dirtied.
  */
 static void
@@ -4463,8 +4436,8 @@ gl3_ev_batch3d_stage_begin(
  * SWAP: the stage becomes the drawn build. The old one is dropped (its
  * depth-pass materials forgotten, its records reset) and the two slots and
  * their GPU groups change places: O(1) but for the drop. What the stage had
- * not baked yet bakes as the drawn build's would -- on first draw or in the
- * prefill -- and what it baked but had not uploaded goes with this frame's
+ * not baked yet bakes as the drawn build's would -- in the after-frame bake, the
+ * poses its draws held back first (core/trspk_bake.h) -- and what it baked but had not uploaded goes with this frame's
  * upload. The retired CPU storage and GPU buffer are released by the next
  * frame's step (gl3_bake_stage_release).
  */

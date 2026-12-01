@@ -1241,6 +1241,10 @@ struct ToriDraw_Scene
      *  (ToriDraw_SceneStageBatchMarkPrepared). */
     bool staged_sent;
     bool staged_prepared;
+    /** What one record of the renderer's last whole build cost its CPU
+     *  vertex copy, in bytes (ToriDraw_SceneSetStageRecordBytes); 0: not
+     *  known yet. */
+    uint32_t stage_record_bytes;
     /** Models of cleared elements whose free was deferred
      *  (ToriDraw_SceneClearPoolDeferFree), freed a few at a time by
      *  ToriDraw_SceneGraveyardDrain. */

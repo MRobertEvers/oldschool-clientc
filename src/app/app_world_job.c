@@ -44,6 +44,11 @@
 #include "game/content_test.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_web_telemetry.h"
+#include "core/trspk_bake.h"
+
+#if defined(TORIRS_PLATFORM_WEB)
+#include <malloc.h>
+#endif
 
 extern uint64_t
 PlatformWindow_TicksUs(void);
@@ -464,6 +469,64 @@ app_world_stage_element_limit(void)
     return limit;
 }
 
+/*
+ * The heap a staged build may grow into: the page's reservation on the web
+ * (TORIRS_HEAP_RESERVE_MB), where growing past it copies the whole heap on
+ * Safari and a tablet's tab is killed inside the peak; 0 elsewhere, where the
+ * heap is not a fixed reservation (native: the OS's; Android: a process whose
+ * low-memory devices already never prebake a stage, TORIRS_LOW_MEMORY).
+ */
+static uint64_t
+app_world_stage_heap_reservation(void)
+{
+    static long long reserve = -1;
+    if( reserve < 0 )
+    {
+        char const* value = torirs_env_heap_reserve_mb();
+        reserve = value && value[0] ? strtoll(value, NULL, 0) : 0;
+    }
+    return (uint64_t)reserve << 20;
+}
+
+/* Bytes malloc has handed out (the web heap's in-use count, mallinfo). */
+static uint64_t
+app_world_heap_in_use(void)
+{
+#if defined(TORIRS_PLATFORM_WEB)
+    struct mallinfo const info = mallinfo();
+    return (uint64_t)(unsigned)info.uordblks;
+#else
+    return 0u;
+#endif
+}
+
+/*
+ * Whether a staging build of about `estimate` records fits the heap beside
+ * everything in it now (trspk_bake_stage_fits: in use + estimate x bytes a
+ * record x 9/8 <= reservation - 64 MB). Asked before anything of the stage is
+ * allocated; refused, the commit builds in place. A renderer that has not had
+ * a whole build yet has said no record size: nothing to estimate, staged.
+ */
+static int
+app_world_stage_heap_fits(
+    struct App* app,
+    int estimate,
+    uint64_t* out_in_use,
+    uint64_t* out_need)
+{
+    uint64_t const reservation = app_world_stage_heap_reservation();
+    uint64_t const record_bytes = ToriDraw_SceneStageRecordBytes(app->scene);
+    assert(out_in_use);
+    assert(out_need);
+    *out_in_use = 0u;
+    *out_need = 0u;
+    if( reservation == 0u || record_bytes == 0u || estimate <= 0 )
+        return 1;
+    *out_in_use = app_world_heap_in_use();
+    *out_need = trspk_bake_stage_heap_bytes((uint64_t)estimate, record_bytes);
+    return trspk_bake_stage_fits(*out_in_use, reservation, *out_need);
+}
+
 static int
 app_world_stage_crowded(struct App* app)
 {
@@ -784,6 +847,32 @@ app_world_job_stage_begin(struct App* app)
             app_world_stage_element_limit());
         WorldRebuildJob_MarkCrowded(job);
         return;
+    }
+    {
+        uint64_t in_use;
+        uint64_t need;
+        if( !app_world_stage_heap_fits(app, estimate, &in_use, &need) )
+        {
+            TORIRS_LOG(
+                "world_job: zone %d,%d built in place: the heap holds %llu MB of a %llu MB reservation, "
+                "a staging build of ~%d records needs ~%llu MB more\n",
+                job->zone_x,
+                job->zone_z,
+                (unsigned long long)(in_use >> 20),
+                (unsigned long long)(app_world_stage_heap_reservation() >> 20),
+                estimate,
+                (unsigned long long)(need >> 20));
+            ToriPlatformWeb_Telemetry(
+                "world_job_stage_refused",
+                "{\"zone_x\":%d,\"zone_z\":%d,\"heap_mb\":%llu,\"reserve_mb\":%llu,\"need_mb\":%llu}",
+                job->zone_x,
+                job->zone_z,
+                (unsigned long long)(in_use >> 20),
+                (unsigned long long)(app_world_stage_heap_reservation() >> 20),
+                (unsigned long long)(need >> 20));
+            WorldRebuildJob_MarkCrowded(job);
+            return;
+        }
     }
 
     job->stage_world = World_New();

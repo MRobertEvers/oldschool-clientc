@@ -6,6 +6,7 @@
  */
 #include "core/trspk_bake.h"
 #include "core/trspk_world_build.h"
+#include "toridraw_scene.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -28,10 +29,17 @@ static int g_failures;
 
 #define LOG_MAX 200000
 
+/* The scene's pool the stage is sent from: an empty one, so "every add sent"
+ * is one step (ToriDraw_SceneStageBatchStep). */
+#define FAKE_STAGE_POOL TORIDRAW_SCENE_POOL_STATIC_VIEW(3)
+
 struct Fake
 {
     struct TRSPK_WorldBuild build;
     struct TRSPK_Bake bake;
+    /* A real scene: the module asks it whether the stage's adds were all
+     * sent, and tells it the stage is prepared. */
+    struct ToriDraw_Scene* scene;
     uint64_t now;
     uint64_t bake_cost_us;
     bool adds_sent;
@@ -121,10 +129,23 @@ fake_stage_reserve(
     trspk_batch32_reserve_vertices(f->build.stage.batch, (uint32_t)vertices);
 }
 
-static bool
-fake_stage_adds_sent(void* ctx)
+/* The scene's stage is all sent when the fake says so. */
+static void
+fake_scene_sync(struct Fake* f)
 {
-    return ((struct Fake*)ctx)->adds_sent;
+    if( f->adds_sent && ToriDraw_SceneStageBatchOpen(f->scene) )
+        while( !ToriDraw_SceneStageBatchStep(f->scene, 1000) )
+        {
+        }
+}
+
+static void
+adds_sent(
+    struct Fake* f,
+    bool sent)
+{
+    f->adds_sent = sent;
+    fake_scene_sync(f);
 }
 
 static void
@@ -171,13 +192,17 @@ fake_init(
     f->now = 1000000u;
     f->bake_cost_us = 10u;
     trspk_world_build_init(&f->build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL);
+    f->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
+    assert(f->scene);
+    ToriDraw_SceneSetBatchStaging(f->scene, true);
+    ToriDraw_SceneSetDeferredPool(f->scene, FAKE_STAGE_POOL);
     memset(&backend, 0, sizeof(backend));
     backend.ctx = f;
     backend.now_us = fake_now;
     backend.bake = fake_bake;
     backend.upload = fake_upload;
     backend.stage_reserve = fake_stage_reserve;
-    backend.stage_adds_sent = fake_stage_adds_sent;
+    backend.scene = &f->scene;
     backend.stage_prepared = fake_stage_prepared;
     backend.stage_release = fake_stage_release;
     backend.world_whole = fake_world_whole;
@@ -189,6 +214,8 @@ fake_free(struct Fake* f)
 {
     trspk_bake_free(&f->bake);
     trspk_world_build_free(&f->build);
+    ToriDraw_SceneFree(f->scene);
+    f->scene = NULL;
 }
 
 static void
@@ -231,6 +258,14 @@ stage_begin(
     trspk_world_build_stage_begin(&f->build, batch_id);
     trspk_bake_event(&f->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     add_records(&f->build.stage, 0, count);
+    /* The scene's side: a stage of its own, its adds sent when the fake says. */
+    if( ToriDraw_SceneStageBatchOpen(f->scene) )
+    {
+        ToriDraw_SceneStageBatchForget(f->scene);
+        ToriDraw_SceneSetBatchStaging(f->scene, true);
+    }
+    ToriDraw_SceneStageBatchBegin(f->scene, FAKE_STAGE_POOL);
+    fake_scene_sync(f);
 }
 
 static void
@@ -317,12 +352,12 @@ test_stage_after_adds(void)
     for( int i = 0; i < 20; i++ )
         (void)frame(&f, 0, 0u);
     stage_begin(&f, 2, 2000);
-    f.adds_sent = false;
+    adds_sent(&f, false);
     for( int i = 0; i < 5; i++ )
         (void)frame(&f, 0, 0u);
     CHECK(f.build.stage.unbaked == 2000u && f.stage_reserves == 0, "baked %u before the adds were all sent",
         2000u - f.build.stage.unbaked);
-    f.adds_sent = true;
+    adds_sent(&f, true);
     (void)frame(&f, 0, 0u);
     CHECK(f.build.stage.unbaked == 2000u, "baked on the frame the adds were said sent");
     (void)frame(&f, 0, 0u);
@@ -371,7 +406,7 @@ test_uploads_coalesced(void)
     for( int i = 0; i < 3; i++ )
         (void)frame(&f, 0, 0u);
     world_before = (int)f.world_new_sent;
-    f.adds_sent = true;
+    adds_sent(&f, true);
     stage_begin(&f, 2, 5000);
     for( int i = 0; i < 200 && f.prepared == 0; i++ )
         (void)frame(&f, 0, 0u);
@@ -396,7 +431,7 @@ test_no_staging_completes(void)
     in_place(&f, 1, 100);
     for( int i = 0; i < 10; i++ )
         (void)frame(&f, 0, 0u);
-    f.adds_sent = true;
+    adds_sent(&f, true);
     stage_begin(&f, 2, 3000);
     for( int i = 0; i < 10; i++ )
         (void)frame(&f, 0, 0u);
@@ -418,7 +453,7 @@ run_plan(
     in_place(f, 1, 4000);
     for( int i = 0; i < 30; i++ )
         (void)frame(f, 200 + i, (uint64_t)(i % 7) * 900u);
-    f->adds_sent = true;
+    adds_sent(f, true);
     stage_begin(f, 2, 4000);
     for( int i = 0; i < 30; i++ )
         (void)frame(f, 100, (uint64_t)(i % 5) * 1100u);
@@ -469,7 +504,7 @@ test_cancel_releases(void)
     in_place(&f, 1, 100);
     for( int i = 0; i < 10; i++ )
         (void)frame(&f, 0, 0u);
-    f.adds_sent = true;
+    adds_sent(&f, true);
     stage_begin(&f, 2, 3000);
     for( int i = 0; i < 4; i++ )
         (void)frame(&f, 0, 0u);
@@ -492,7 +527,7 @@ test_swap_releases_old(void)
     in_place(&f, 1, 2000);
     for( int i = 0; i < 100 && f.build.world.unbaked; i++ )
         (void)frame(&f, 0, 0u);
-    f.adds_sent = true;
+    adds_sent(&f, true);
     stage_begin(&f, 2, 2000);
     for( int i = 0; i < 100 && f.prepared == 0; i++ )
         (void)frame(&f, 0, 0u);
@@ -546,7 +581,7 @@ run_locked_plan(
         if( n < held_cap )
             held_out[n++] = held;
     }
-    f->adds_sent = true;
+    adds_sent(f, true);
     stage_begin(f, 2, 6000);
     for( int i = 0; i < 40; i++ )
     {
@@ -617,27 +652,29 @@ test_withheld_frame_bakes(void)
 }
 
 static void
-test_stage_over_limit_refused(void)
+test_stage_heap_rule(void)
 {
     struct Fake f;
-    struct TRSPK_BakeCaps caps = caps_default();
-    printf("TEST: a stage that would pass the byte limit is refused before it allocates\n");
-    caps.stage_byte_limit = 1u << 20; /* 1 MB: two ~200 KB builds do not fit with headroom */
-    fake_init(&f, caps);
+    uint64_t const mb = 1ull << 20;
+    uint64_t record_bytes;
+    printf("TEST: a stage the heap reservation cannot hold is refused before it allocates\n");
+    /* No reservation (native, Android): always. */
+    CHECK(trspk_bake_stage_fits(4000u * mb, 0u, 4000u * mb), "refused without a reservation");
+    /* 768 MB reserved: in use + need <= 768 - 64. */
+    CHECK(trspk_bake_stage_fits(600u * mb, 768u * mb, 104u * mb), "704 MB of 704 refused");
+    CHECK(!trspk_bake_stage_fits(600u * mb, 768u * mb, 105u * mb), "705 MB of 704 allowed");
+    CHECK(!trspk_bake_stage_fits(0u, 64u * mb, 1u), "a reservation inside the margin allowed");
+    CHECK(trspk_bake_stage_heap_bytes(25000u, 5200u) == 25000ull * 5200u * 9u / 8u, "9/8 of %llu",
+        (unsigned long long)trspk_bake_stage_heap_bytes(25000u, 5200u));
+    /* What a record cost is the scene's once a build is whole. */
+    fake_init(&f, caps_default());
+    CHECK(ToriDraw_SceneStageRecordBytes(f.scene) == 0u, "a record size before any build");
     in_place(&f, 1, 3000);
     for( int i = 0; i < 100 && f.build.world.unbaked; i++ )
         (void)frame(&f, 0, 0u);
-    f.adds_sent = true;
-    stage_begin(&f, 2, 3000);
-    for( int i = 0; i < 20; i++ )
-        (void)frame(&f, 0, 0u);
-    CHECK(f.bake.stage_refused, "not refused");
-    CHECK(f.stage_reserves == 0 && f.build.stage.unbaked == 3000u && f.prepared == 0,
-        "reserved %d, baked %u, prepared %d", f.stage_reserves, 3000u - f.build.stage.unbaked, f.prepared);
-    swap(&f, 2);
-    for( int i = 0; i < 200 && f.build.world.unbaked; i++ )
-        (void)frame(&f, 100, 0u);
-    CHECK(f.build.world.unbaked == 0u, "the refused stage did not finish in place");
+    record_bytes = f.build.world.record_vertices * 52u / f.build.world.record_count;
+    CHECK(ToriDraw_SceneStageRecordBytes(f.scene) == record_bytes, "record bytes %u, want %llu",
+        ToriDraw_SceneStageRecordBytes(f.scene), (unsigned long long)record_bytes);
     fake_free(&f);
 }
 
@@ -653,7 +690,7 @@ main(void)
     test_in_place_no_second_build();
     test_cancel_releases();
     test_swap_releases_old();
-    test_stage_over_limit_refused();
+    test_stage_heap_rule();
     test_frame_locked_reads_no_clock();
     test_withheld_frame_bakes();
     if( g_failures )

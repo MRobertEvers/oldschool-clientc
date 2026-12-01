@@ -1,6 +1,7 @@
 #include "trspk_bake.h"
 #include "trspk_bake_profiling.h"
 #include "../trspk_alloc.h"
+#include "toridraw_scene.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -42,6 +43,15 @@ trspk_bake_charge(
         budget->vertices_left = vertices >= budget->vertices_left ? 0u : budget->vertices_left - vertices;
 }
 
+static struct ToriDraw_Scene*
+trspk_bake_scene(struct TRSPK_Bake const* bake)
+{
+    struct ToriDraw_Scene* const scene = *bake->backend.scene;
+    /* A stage is open only through the scene's events. */
+    assert(scene);
+    return scene;
+}
+
 void
 trspk_bake_init(
     struct TRSPK_Bake* bake,
@@ -56,10 +66,8 @@ trspk_bake_init(
     assert(backend->bake);
     assert(backend->upload);
     assert(backend->stage_reserve);
-    assert(backend->stage_adds_sent);
-    assert(backend->stage_prepared);
+    assert(backend->scene);
     assert(backend->stage_release);
-    assert(backend->world_whole);
     memset(bake, 0, sizeof(*bake));
     bake->build = build;
     bake->backend = *backend;
@@ -79,15 +87,6 @@ trspk_bake_free(struct TRSPK_Bake* bake)
     bake->wanted = NULL;
     bake->wanted_count = 0u;
     bake->wanted_cap = 0u;
-}
-
-void
-trspk_bake_set_caps(
-    struct TRSPK_Bake* bake,
-    struct TRSPK_BakeCaps caps)
-{
-    assert(bake);
-    bake->caps = caps;
 }
 
 /* The drawn build changed: nothing it asked or sent before is its own. */
@@ -112,7 +111,7 @@ trspk_bake_event(
     if( event == TRSPK_BAKE_EV_STAGE_BEGIN )
     {
         bake->stage_sent_frames = 0u;
-        bake->stage_refused = false;
+        bake->stage_prepared_said = false;
         trspk_bake_prof_event(bake, "stage_begin", 0u, 0u);
         return;
     }
@@ -294,18 +293,27 @@ trspk_bake_slot(
     return false;
 }
 
-/* The drawn build and a stage of `stage_vertices` fit caps.stage_byte_limit:
- * each vertex once in its CPU copy and once in its GPU buffer. */
-static bool
-trspk_bake_stage_fits(
-    struct TRSPK_Bake const* bake,
-    uint64_t stage_vertices)
+uint64_t
+trspk_bake_stage_heap_bytes(
+    uint64_t estimate,
+    uint64_t record_bytes)
 {
-    uint64_t const world_vertices = bake->build->world.record_vertices + bake->build->world.record_vertices / 8u;
-    if( bake->caps.stage_byte_limit == 0u )
-        return true;
-    return (world_vertices + stage_vertices) * bake->caps.vertex_bytes * 2u <= bake->caps.stage_byte_limit;
+    return estimate * record_bytes + estimate * record_bytes / 8u;
 }
+
+bool
+trspk_bake_stage_fits(
+    uint64_t heap_in_use,
+    uint64_t reservation,
+    uint64_t stage_heap_bytes)
+{
+    if( reservation == 0u )
+        return true;
+    if( reservation <= TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES )
+        return false;
+    return heap_in_use + stage_heap_bytes <= reservation - TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES;
+}
+
 
 /* The stage may be baked: it is open, the renderer can hold it, and every add
  * of it has been here a frame (the frame the scene says "sent", its last adds
@@ -313,9 +321,9 @@ trspk_bake_stage_fits(
 static bool
 trspk_bake_stage_ready(struct TRSPK_Bake* bake)
 {
-    if( !trspk_world_build_stage_open(bake->build) || !bake->caps.stage_prebake || bake->stage_refused )
+    if( !trspk_world_build_stage_open(bake->build) || !bake->caps.stage_prebake )
         return false;
-    if( !bake->backend.stage_adds_sent(bake->backend.ctx) )
+    if( !ToriDraw_SceneStageBatchSent(trspk_bake_scene(bake)) )
     {
         bake->stage_sent_frames = 0u;
         return false;
@@ -373,19 +381,12 @@ trspk_bake_frame(
         if( !late && stage_ready )
         {
             /* Sized once, before its first bake, for every add plus an eighth,
-             * so neither buffer grows under the bake -- unless the two builds
-             * would not fit: then it is not prebaked at all, and bakes after
-             * the swap as an in-place build does. */
+             * so neither buffer grows under the bake. (A stage the heap could
+             * not hold was never begun: trspk_bake_stage_fits.) */
             uint64_t const reserve = trspk_world_build_stage_reserve_wanted(build);
-            if( reserve > 0u && !trspk_bake_stage_fits(bake, reserve) )
-            {
-                bake->stage_refused = true;
-                trspk_bake_prof_event(bake, "stage_refused", build->stage.record_count, build->stage.unbaked);
-            }
-            if( reserve > 0u && !bake->stage_refused )
+            if( reserve > 0u )
                 bake->backend.stage_reserve(bake->backend.ctx, reserve);
-            if( !bake->stage_refused )
-                (void)trspk_bake_slot(bake, &build->stage, &budget);
+            (void)trspk_bake_slot(bake, &build->stage, &budget);
         }
     }
     bake->wanted_count = 0u;
@@ -405,15 +406,29 @@ trspk_bake_frame(
             stage->uploaded_seq = sent_seq;
         if( complete && stage->unbaked == 0u )
         {
-            bake->backend.stage_prepared(bake->backend.ctx, stage->batch_id);
-            trspk_bake_prof_event(bake, "prepared", stage->record_count, 0u);
+            ToriDraw_SceneStageBatchMarkPrepared(trspk_bake_scene(bake), stage->batch_id);
+            if( !bake->stage_prepared_said )
+            {
+                bake->stage_prepared_said = true;
+                if( bake->backend.stage_prepared )
+                    bake->backend.stage_prepared(bake->backend.ctx, stage->batch_id);
+                trspk_bake_prof_event(bake, "prepared", stage->record_count, 0u);
+            }
         }
     }
     (void)trspk_bake_upload_world(bake);
     if( build->world.drawable && build->world.unbaked == 0u && !bake->world_whole_said )
     {
+        struct ToriDraw_Scene* const scene = *bake->backend.scene;
         bake->world_whole_said = true;
-        bake->backend.world_whole(bake->backend.ctx);
+        /* What a record of this build cost its CPU copy: the job's estimate
+         * of the next stage (trspk_bake_stage_fits). */
+        if( scene && build->world.record_count > 0u )
+            ToriDraw_SceneSetStageRecordBytes(
+                scene,
+                (uint32_t)(build->world.record_vertices * bake->caps.vertex_bytes / build->world.record_count));
+        if( bake->backend.world_whole )
+            bake->backend.world_whole(bake->backend.ctx);
         trspk_bake_prof_event(bake, "baked", build->world.record_count, 0u);
     }
     trspk_bake_prof_frame_end(bake);

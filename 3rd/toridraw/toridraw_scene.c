@@ -1652,6 +1652,22 @@ ToriDraw_SceneBatchStagingSupported(const struct ToriDraw_Scene* scene)
 }
 
 void
+ToriDraw_SceneSetStageRecordBytes(
+    struct ToriDraw_Scene* scene,
+    uint32_t bytes)
+{
+    assert(scene);
+    scene->stage_record_bytes = bytes;
+}
+
+uint32_t
+ToriDraw_SceneStageRecordBytes(const struct ToriDraw_Scene* scene)
+{
+    assert(scene);
+    return scene->stage_record_bytes;
+}
+
+void
 ToriDraw_SceneStageBatchBegin(
     struct ToriDraw_Scene* scene,
     int pool)

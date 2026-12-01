@@ -1394,6 +1394,9 @@
    * used to live here had to move -- see Module.noInitialRun above. */
   Module.preRun = [() => {
     if (lowMemory.on) { ENV.TORIRS_LOW_MEMORY = '1'; }
+    /* What heapReserve got, for a background rebuild's check that a second
+     * world build fits beside the first (app_world_stage_heap_fits). */
+    if (heapReserve.mb) { ENV.TORIRS_HEAP_RESERVE_MB = String(heapReserve.mb); }
     /* The device check's OK (torirs_devicecheck.js), for app_boot.c to store
      * as the Limit Framerate and renderer picks. The renderer only when its
      * flag is the one booting: a command-line flag outranks the check. */

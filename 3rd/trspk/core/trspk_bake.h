@@ -49,15 +49,18 @@
  *              step after the SWAP, which releases the retired build's CPU
  *              storage AND its GPU buffer (backend.stage_release). A stage
  *              CANCELLED (a newer rebuild replaces it) releases both at once.
- *              A stage whose storage would pass caps.stage_byte_limit is not
- *              reserved or baked before the swap: it bakes after it as an
- *              in-place build does, rather than fail an allocation.
+ *              A stage the heap cannot hold beside the drawn build is never
+ *              begun: the job builds in place instead, before anything of the
+ *              stage is allocated (trspk_bake_stage_fits, asked by
+ *              app_world_job_stage_begin with the scene's
+ *              ToriDraw_SceneStageRecordBytes).
  *
  *   A staged build (the next scene's, beside the drawn one) is baked only once
  *   the scene has sent every one of its adds, from the frame after, so its
  *   storage is sized once for all of it (backend.stage_reserve). Its baked
  *   span goes up every frame: that buffer is not drawn from. Baked and
- *   uploaded whole, it is reported prepared (backend.stage_prepared).
+ *   uploaded whole, the module tells the scene
+ *   (ToriDraw_SceneStageBatchMarkPrepared), which the job's swap waits for.
  *   Without caps.stage_prebake (TORIRS_LOW_MEMORY, a lane that cannot hold a
  *   second build's storage) it is not baked before the swap, and bakes as the
  *   drawn build after it -- the same plan, one branch shorter.
@@ -99,6 +102,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+struct ToriDraw_Scene;
+
 enum TRSPK_BakeSide
 {
     TRSPK_BAKE_SIDE_WORLD,
@@ -115,8 +120,7 @@ enum TRSPK_BakeEvent
     TRSPK_BAKE_EV_SWAP, /* the stage became the drawn build */
 };
 
-/* What changes the plan; the renderer's to say, at init and whenever it
- * changes (trspk_bake_set_caps). */
+/* What changes the plan; the renderer's to say, at init. */
 struct TRSPK_BakeCaps
 {
     /* It can bake and upload a second build beside the drawn one. */
@@ -126,14 +130,12 @@ struct TRSPK_BakeCaps
      * the drawn build's uploads. */
     bool drawn_upload_whole;
     /* Bytes a vertex of a build takes on the GPU (and in its CPU copy), for
-     * the coalescing's threshold and the stage's memory check. */
+     * the coalescing's threshold and what a staged record costs the heap
+     * (ToriDraw_SceneSetStageRecordBytes). */
     uint32_t vertex_bytes;
     /* The world vertex's attribute formats and the buffer's usage hint, for
      * the bake profile (a static string, e.g. "f32x3 un8x4 ... STATIC"). */
     char const* layout;
-    /* The most a drawn build and a stage may hold together, CPU copies and
-     * GPU buffers (vertices x vertex_bytes x 2 each); 0: no limit. */
-    uint64_t stage_byte_limit;
 };
 
 /* The mechanism, a renderer's. `ctx` is passed back to each. */
@@ -152,18 +154,19 @@ struct TRSPK_BakeBackend
     /* Size the stage's storage (CPU and GPU) for `vertices` before its first
      * bake. */
     void (*stage_reserve)(void* ctx, uint64_t vertices);
-    /* The scene has sent every add of the open stage
-     * (ToriDraw_SceneStageBatchSent). */
-    bool (*stage_adds_sent)(void* ctx);
-    /* The stage is baked and uploaded whole: tell the scene
-     * (ToriDraw_SceneStageBatchMarkPrepared). Called every frame it holds. */
+    /* The renderer's scene, read when a stage is open: the module asks it
+     * whether every add was sent (ToriDraw_SceneStageBatchSent), and tells
+     * it the stage is prepared or, after a GPU reset, not any more. */
+    struct ToriDraw_Scene* const* scene;
+    /* Optional: the stage was just reported prepared (once per stage, and
+     * again after a GPU reset), for the renderer's telemetry. */
     void (*stage_prepared)(void* ctx, int batch_id);
     /* Release the stage's storage, CPU and GPU: the retired build's after a
      * swap, a cancelled stage's at once (build->stage_release_pending is set;
      * trspk_world_build_stage_release, the GPU buffer given back, whatever
      * the renderer re-points at the new empty stage). */
     void (*stage_release)(void* ctx);
-    /* The drawn build became whole (once per build). */
+    /* Optional: the drawn build became whole (once per build). */
     void (*world_whole)(void* ctx);
     /* Optional, profiling only: fences the GPU has not passed (NULL: 0). */
     uint32_t (*gpu_lag)(void* ctx);
@@ -176,9 +179,11 @@ struct TRSPK_BakeBackend
 #define TRSPK_BAKE_UPLOAD_SEEN_US 100000u
 #define TRSPK_BAKE_UPLOAD_IDLE_US 500000u
 #define TRSPK_BAKE_UPLOAD_BATCH_BYTES (32u << 20)
-/* Frame locked: vertices baked a frame (one 65,536-vertex page), and while
- * the drawn build has holes four pages. */
-#define TRSPK_BAKE_LOCKED_VERTICES 65536u
+/* Frame locked: vertices baked a frame, and while the drawn build has holes
+ * a page more. Three 65,536-vertex pages are ~5 ms of bake on a desktop; a
+ * 25,000-record stage (~2.5M vertices) is then prepared in ~13 frames, inside
+ * the job's 30-frame deadline -- at one page it was promoted every time. */
+#define TRSPK_BAKE_LOCKED_VERTICES (3u * 65536u)
 #define TRSPK_BAKE_LOCKED_INPLACE_VERTICES (4u * 65536u)
 
 struct TRSPK_Bake
@@ -199,8 +204,8 @@ struct TRSPK_Bake
     uint64_t world_pending_vertices;
     /* After-frame steps since the stage's adds were all sent. */
     uint32_t stage_sent_frames;
-    /* The open stage would pass caps.stage_byte_limit: not prebaked. */
-    bool stage_refused;
+    /* The scene was told the open stage is prepared. */
+    bool stage_prepared_said;
     bool world_whole_said;
 };
 
@@ -213,11 +218,6 @@ trspk_bake_init(
 
 void
 trspk_bake_free(struct TRSPK_Bake* bake);
-
-void
-trspk_bake_set_caps(
-    struct TRSPK_Bake* bake,
-    struct TRSPK_BakeCaps caps);
 
 void
 trspk_bake_event(
@@ -267,5 +267,31 @@ trspk_bake_host_frame_begin(bool frame_locked);
 
 void
 trspk_bake_host_frame_end(bool can_upload);
+
+/*
+ * Whether a staged build fits the heap beside everything already in it
+ * (logs/taskq/rebuild_bake_review: the interim guard until the GPU pool's
+ * cap replaces it, logs/taskq/bake_design/NOTES.md 10.5):
+ *
+ *   heap_in_use + estimate x record_bytes x 9/8  <=  reservation - 64 MB
+ *
+ * `record_bytes` is what one record of the drawn build cost its CPU copy
+ * (ToriDraw_SceneStageRecordBytes), `estimate` the records the stage will
+ * hold (about the scene it replaces). `reservation` 0: no limit -- a host
+ * whose heap is not a fixed reservation (native, Android) is not asked.
+ * Pure, for the job to ask before it allocates anything of the stage.
+ */
+#define TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES (64ull << 20)
+
+uint64_t
+trspk_bake_stage_heap_bytes(
+    uint64_t estimate,
+    uint64_t record_bytes);
+
+bool
+trspk_bake_stage_fits(
+    uint64_t heap_in_use,
+    uint64_t reservation,
+    uint64_t stage_heap_bytes);
 
 #endif
