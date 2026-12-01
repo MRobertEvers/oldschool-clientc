@@ -877,7 +877,9 @@ TaskWorker_ServiceKillWorker(struct TaskWorker_Service* service)
     Platform_Worker_Kill(service->worker);
 }
 
-/* Post one wire block to the worker. MOVES it. */
+/* Post one wire block to the worker. MOVES it. Callers post only to a worker
+ * they have just seen alive (service_worker_alive); the platform drops a
+ * block posted to one that died since. */
 static void
 service_post(
     struct TaskWorker_Service* service,
@@ -885,6 +887,23 @@ service_post(
 {
     assert(service->worker);
     Platform_Worker_Post(service->worker, wire, wire_total(wire));
+}
+
+static void service_lose_worker(struct TaskWorker_Service* service);
+
+/* Is the worker there and alive? One that died is LOST here and now -- its
+ * clients wake LOST -- not at the next pump: a send must never go to it. */
+static int
+service_worker_alive(struct TaskWorker_Service* service)
+{
+    if( !service->worker )
+        return 0;
+    if( Platform_Worker_State(service->worker) == PLATFORM_WORKER_DEAD )
+    {
+        service_lose_worker(service);
+        return 0;
+    }
+    return 1;
 }
 
 /* A worker to open on, starting one if there is none: NULL when the platform
@@ -990,7 +1009,7 @@ service_let_go(
         c->client = NULL;
         return;
     }
-    if( !client->ended && service->worker && !client->lost )
+    if( !client->ended && !client->lost && service_worker_alive(service) )
     {
         struct TaskWorker_Wire* close = TaskWorker_BlockWire(TaskWorker_BlockNew(0));
 
@@ -1194,6 +1213,11 @@ TaskWorker_ClientSend(
     /* The worker half ended: the conversation is over. */
     assert(!client->ended);
     (void)io;
+    /* A thread conversation whose worker died since the last reply (after a
+     * MISSING, say) goes inline before this message is sent anywhere. */
+    if( client->placement == TASKWORKER_PLACE_THREAD &&
+        (!service_worker_alive(client->service) || client->lost || !client->conversation) )
+        client_restart_inline(client);
     TaskWorker_BlockFree(client->reply);
     TaskWorker_BlockFree(client->message);
     client->reply = NULL;

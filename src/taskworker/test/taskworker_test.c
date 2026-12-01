@@ -232,6 +232,9 @@ struct TestClient
     int sound_id;
     /* SCRIPT_SOUND_*: where the game thread "fetches" a record from. */
     struct RSCache_Dat2Disk* fetch_disk;
+    /* SCRIPT_SOUND_ID: after a MISSING, wait until `go` before the record. */
+    int hold_after_missing;
+    int go;
     struct Result* result;
 };
 
@@ -308,6 +311,8 @@ TestClient_Run(
         if( TaskWorker_SoundRender_ClientStatus(&self->worker) == TASKWORKER_SOUND_MISSING )
         {
             self->result->missing_seen = 1;
+            while( self->hold_after_missing && !self->go )
+                PT_YIELD(&self->pt);
             fetch_record(self, io);
             TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         }
@@ -979,6 +984,41 @@ test_missing_persisted_data(char const* root)
     fixture_close(&fx);
 }
 
+/* B1: the worker dies between a MISSING reply and the client's next message:
+ * that message must not go to the dead worker. */
+static void
+test_worker_lost_after_missing(char const* root)
+{
+    struct Fixture fx;
+    char empty[1024];
+    struct Result r = { 0 };
+    struct TestClient* c;
+
+    printf("TEST: the worker dies after a MISSING reply: the next message goes inline\n");
+    snprintf(empty, sizeof(empty), "%s/logs/taskq/worker/empty_store", root);
+    fixture_open(&fx, root, empty);
+    c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r);
+    c->hold_after_missing = 1;
+    ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
+    for( int p = 0; p < 20000 && !r.missing_seen; p++ )
+    {
+        TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+        (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+        sleep_us(200);
+    }
+    CHECK(r.missing_seen && r.placement == TASKWORKER_PLACE_THREAD, "no MISSING from the thread");
+    /* Killed, and NOT pumped: the send itself must notice. */
+    TaskWorker_ServiceKillWorker(fx.service);
+    c->go = 1;
+    (void)fixture_run(&fx, 1, until_done, &r);
+    CHECK(r.done && r.status == TASKWORKER_SOUND_RENDERED, "after the loss the record did not render (%d)",
+        r.status);
+    CHECK(reference_matches(&fx, LONG_EFFECT, &r), "the answer after the loss is not the stored one");
+    CHECK(TaskWorker_ServiceStats(fx.service)->lost == 1, "the loss was not counted");
+    result_free(&r);
+    fixture_close(&fx);
+}
+
 static void
 test_idle_termination(char const* root)
 {
@@ -1178,6 +1218,7 @@ main(
     test_cancel_with_reply_in_flight(root);
     test_worker_lost(root);
     test_missing_persisted_data(root);
+    test_worker_lost_after_missing(root);
     test_idle_termination(root);
     test_time_sharing(root);
     test_stress(root);
