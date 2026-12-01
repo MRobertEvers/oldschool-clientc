@@ -6001,17 +6001,29 @@ test-queue-contract: $(OBJ_DIR)
 # worker loss with a reply in flight, a store that misses, idle termination,
 # time-sharing. Links the contract, the sound pair and rscache only. Asserts
 # live. Needs ../cache.osrs242.
+COMMA := ,
 TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c \
-	taskworker/taskworker_store_native.c platform/platform_worker_pthread.c \
-	taskworker/test/taskworker_test.c perf/torirs_perf.c
+	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c perf/torirs_perf.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 TASKWORKER_TEST_KINDS_FLAG = '-DTASKWORKER_TEST_KINDS=TASKWORKER_KIND(TEST_ECHO, TestEcho)'
-.PHONY: test-taskworker test-taskworker-tsan
-test-taskworker: $(OBJ_DIR) $(TASKWORKER_TEST_OBJS)
+ifneq ($(filter win32 win64,$(PLATFORM)),)
+TASKWORKER_TEST_LIBS = -lm -static -static-libgcc $(filter -Wl$(COMMA)--subsystem% -mcrtdll%,$(PLATFORM_LDFLAGS)) -lkernel32
+else
+TASKWORKER_TEST_LIBS = -lm -lpthread
+endif
+TASKWORKER_TEST_BIN = $(OBJ_DIR)/taskworker_test$(PLATFORM_EXE_SUFFIX)
+.PHONY: test-taskworker test-taskworker-tsan taskworker-test-exe
+$(TASKWORKER_TEST_BIN): $(TASKWORKER_TEST_SRCS) $(TASKWORKER_TEST_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(TASKWORKER_TEST_KINDS_FLAG) \
-		-o $(OBJ_DIR)/taskworker_test $(TASKWORKER_TEST_SRCS) $(TASKWORKER_TEST_OBJS) -lm -lpthread
-	./$(OBJ_DIR)/taskworker_test ..
+		-o $@ $(TASKWORKER_TEST_SRCS) $(TASKWORKER_TEST_OBJS) $(TASKWORKER_TEST_LIBS)
+test-taskworker: $(TASKWORKER_TEST_BIN)
+	./$(TASKWORKER_TEST_BIN) ..
+# The Windows lanes' contract test, built here and run on Windows:
+#   make -C src PLATFORM=win32 OPT=1 taskworker-test-exe   (or win64)
+#   taskworker_test.exe <directory holding cache.osrs242>
+taskworker-test-exe: $(TASKWORKER_TEST_BIN)
+	@echo "built $(TASKWORKER_TEST_BIN): on Windows run  taskworker_test.exe <dir holding cache.osrs242>"
 # The same under ThreadSanitizer (the native thread placement): every source
 # and rscache compiled with -fsanitize=thread, no LTO. On macOS a sanitizer
 # binary needs the dyld shim (CLAUDE.md; a bare TSan binary segfaults before

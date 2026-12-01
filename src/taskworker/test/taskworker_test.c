@@ -31,8 +31,15 @@
  *      stopped; the next detached open starts another.
  *   9. Time-sharing: a short job sent after a long one on the same worker
  *      replies first.
+ *  10. Stress: hundreds of conversations at once, detached and attached,
+ *      some freed mid-flight, some attached mid-flight, under a short idle
+ *      limit so the worker stops and starts between rounds; every survivor's
+ *      reply is the inline one and nothing leaks (TORIRS_TASKWORKER_STRESS
+ *      sets the rounds).
  *
  *   make -C src test-taskworker          (and test-taskworker-tsan)
+ *   Windows: make -C src PLATFORM=win32|win64 taskworker-test-exe, then
+ *            taskworker_test.exe <dir holding cache.osrs242>
  */
 #include "asyncio.h"
 #include "task_runner.h"
@@ -48,9 +55,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/wait.h>
 #include <time.h>
+#if defined(_WIN32)
+#include <process.h>
+#include <windows.h>
+#else
+#include <sys/wait.h>
 #include <unistd.h>
+#endif
 
 #if defined(__has_feature)
 #if __has_feature(thread_sanitizer)
@@ -459,9 +471,13 @@ fixture_close(struct Fixture* fx)
 static void
 sleep_us(int us)
 {
+#if defined(_WIN32)
+    Sleep((DWORD)((us + 999) / 1000));
+#else
     struct timespec ts = { 0, (long)us * 1000L };
 
     nanosleep(&ts, NULL);
+#endif
 }
 
 /* Pump and step both queues until `until` says done, a pass at a time, with
@@ -747,12 +763,39 @@ test_placement_rule(char const* root)
     unsetenv("TORIRS_WORKERS");
 }
 
+/* The child's body: two sends with the first unanswered. Never returns. */
+static void
+one_message_out_child(char const* root)
+{
+    struct Fixture fx;
+    struct TaskWorker_Client client;
+    struct ToriRS_Task task;
+    struct EchoStart* start;
+
+    freopen(
+#if defined(_WIN32)
+        "NUL",
+#else
+        "/dev/null",
+#endif
+        "w", stderr);
+    fixture_open(&fx, root, NULL);
+    memset(&client, 0, sizeof(client));
+    memset(&task, 0, sizeof(task));
+    ToriRS_TaskQueue_Add(fx.detached.queue, &task);
+    fx.detached.io->task = &task;
+    start = TaskWorker_BlockNew((int)sizeof(*start));
+    TaskWorker_ClientOpen(fx.detached.io, &client, TASKWORKER_KIND_TEST_ECHO, start);
+    TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_BlockCopy("a", 1));
+    TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_BlockCopy("b", 1));
+    exit(0);
+}
+
+static char const* g_argv0;
+
 static void
 test_one_message_out(char const* root)
 {
-    pid_t pid;
-    int status = 0;
-
     printf("TEST: a second send with a message out aborts\n");
     if( TASKWORKER_TEST_TSAN )
     {
@@ -760,29 +803,26 @@ test_one_message_out(char const* root)
         return;
     }
     fflush(stdout);
-    pid = fork();
-    if( pid == 0 )
+#if defined(_WIN32)
     {
-        struct Fixture fx;
-        struct TaskWorker_Client client;
-        struct ToriRS_Task task;
-        struct EchoStart* start;
+        /* A child process of this program; abort() exits with 3 there. */
+        char const* args[] = { g_argv0, "--one-message-out", root, NULL };
+        intptr_t code = _spawnv(_P_WAIT, g_argv0, args);
 
-        freopen("/dev/null", "w", stderr);
-        fixture_open(&fx, root, NULL);
-        memset(&client, 0, sizeof(client));
-        memset(&task, 0, sizeof(task));
-        ToriRS_TaskQueue_Add(fx.detached.queue, &task);
-        fx.detached.io->task = &task;
-        start = TaskWorker_BlockNew((int)sizeof(*start));
-        TaskWorker_ClientOpen(fx.detached.io, &client, TASKWORKER_KIND_TEST_ECHO, start);
-        TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_BlockCopy("a", 1));
-        TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_BlockCopy("b", 1));
-        _exit(0);
+        CHECK(code == 3, "a second message out did not abort (exit %ld)", (long)code);
     }
-    waitpid(pid, &status, 0);
-    CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT, "a second message out did not abort (status %d)",
-        status);
+#else
+    {
+        pid_t pid = fork();
+        int status = 0;
+
+        if( pid == 0 )
+            one_message_out_child(root);
+        waitpid(pid, &status, 0);
+        CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT, "a second message out did not abort (status %d)",
+            status);
+    }
+#endif
 }
 
 static void
@@ -1012,6 +1052,109 @@ test_time_sharing(char const* root)
     fixture_close(&fx);
 }
 
+/* The stress round's clients: what each was told to do mid-flight. */
+#define STRESS_CLIENTS 96
+
+static void
+test_stress(char const* root)
+{
+    struct Fixture fx;
+    struct Result ref = { 0 };
+    char const* env = getenv("TORIRS_TASKWORKER_STRESS");
+    int rounds = env && env[0] ? atoi(env) : 4;
+    int survivors = 0;
+    int differ = 0;
+    uint32_t seed = 12345;
+
+    printf("TEST: stress: %d round(s) of %d conversations, frees and attaches mid-flight\n", rounds,
+        STRESS_CLIENTS);
+    fixture_open(&fx, root, NULL);
+    TaskWorker_ServiceSetIdleMs(fx.service, 5);
+    {
+        struct TestClient* c = client_new(SCRIPT_ECHO, &ref);
+
+        c->work_us = 500;
+        run_one(&fx, 0, 1, c);
+    }
+    for( int round = 0; round < rounds; round++ )
+    {
+        static struct Result results[STRESS_CLIENTS];
+        struct TestClient* clients[STRESS_CLIENTS];
+        int fate[STRESS_CLIENTS];
+        int passes = 0;
+
+        memset(results, 0, sizeof(results));
+        for( int i = 0; i < STRESS_CLIENTS; i++ )
+        {
+            seed = seed * 1103515245u + 12345u;
+            fate[i] = (int)((seed >> 16) % 4); /* 0 run, 1 free, 2 attach, 3 run attached */
+            clients[i] = client_new(SCRIPT_ECHO, &results[i]);
+            clients[i]->work_us = 500;
+            ToriRS_TaskQueue_Add(fate[i] == 3 ? fx.attached.queue : fx.detached.queue, &clients[i]->task);
+        }
+        TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+        (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+        for( int i = 0; i < STRESS_CLIENTS; i++ )
+        {
+            if( results[i].done || results[i].freed )
+                continue;
+            if( fate[i] == 1 )
+            {
+                queue_unlink(fx.detached.queue, &clients[i]->task);
+                task_free(&clients[i]->task);
+            }
+            else if( fate[i] == 2 )
+            {
+                queue_unlink(fx.detached.queue, &clients[i]->task);
+                task_move_to(fx.attached.queue, &clients[i]->task);
+                TaskWorker_WakeIfWaiting(&clients[i]->task);
+            }
+        }
+        for( ;; )
+        {
+            int open = 0;
+
+            for( int i = 0; i < STRESS_CLIENTS; i++ )
+                if( !results[i].freed )
+                    open++;
+            if( !open || passes++ > 40000 )
+                break;
+            {
+                int steps = 0;
+
+                TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+                (void)TaskRunner_PumpToStandstill(&fx.attached, 1 << 20, &steps);
+                (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+            }
+            sleep_us(100);
+        }
+        for( int i = 0; i < STRESS_CLIENTS; i++ )
+        {
+            CHECK(results[i].freed, "round %d client %d never ended", round, i);
+            if( !results[i].done )
+                continue;
+            survivors++;
+            if( !same_result(&results[i], &ref) )
+                differ++;
+            result_free(&results[i]);
+        }
+        /* Let the dropped replies land, then the idle stop. */
+        for( int p = 0; p < 2000 && TaskWorker_ServiceHasWorker(fx.service); p++ )
+        {
+            fx.now_ms += 10;
+            TaskWorker_ServicePump(fx.service, 1, fx.now_ms);
+            sleep_us(200);
+        }
+    }
+    CHECK(differ == 0, "%d of %d survivors' replies differ from the inline one", differ, survivors);
+    CHECK(TaskWorker_ServiceStats(fx.service)->workers_started >= 1, "the stress never used a thread");
+    printf("   %d survivor(s); workers started %d, stopped %d; replies dropped %d; restarts %d\n", survivors,
+        TaskWorker_ServiceStats(fx.service)->workers_started, TaskWorker_ServiceStats(fx.service)->workers_stopped,
+        TaskWorker_ServiceStats(fx.service)->replies_dropped, TaskWorker_ServiceStats(fx.service)->restarts);
+    result_free(&ref);
+    fixture_close(&fx);
+}
+
 int
 main(
     int argc,
@@ -1019,6 +1162,10 @@ main(
 {
     char const* root = argc > 1 ? argv[1] : "..";
     long before;
+
+    g_argv0 = argv[0];
+    if( argc > 2 && strcmp(argv[1], "--one-message-out") == 0 )
+        one_message_out_child(argv[2]);
     long after;
 
     unsetenv("TORIRS_WORKERS");
@@ -1033,6 +1180,7 @@ main(
     test_missing_persisted_data(root);
     test_idle_termination(root);
     test_time_sharing(root);
+    test_stress(root);
     after = (long)__atomic_load_n(&ToriMem_Net()->live_blocks, __ATOMIC_RELAXED);
     printf("NET GROUP: %ld block(s) before, %ld after\n", before, after);
     CHECK(after == before, "message blocks leaked: %ld before, %ld after", before, after);
