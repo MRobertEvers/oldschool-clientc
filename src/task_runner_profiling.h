@@ -376,7 +376,29 @@ TaskProf_PassEnd(struct TaskRunner* runner)
     runner->io->slice.prof.unit_cost_us = NULL;
 }
 
+/* The pass hands `count` reads to the platform (TORIRS_TASKQ_STATS). */
+static inline void
+TaskProf_ReadsSent(
+    struct TaskRunner* runner,
+    int count)
+{
+    assert(runner);
+    assert(count >= 0);
+    runner->prof.reads_sent += (uint64_t)count;
+    if( (uint32_t)count > runner->prof.reads_sent_pass_max )
+        runner->prof.reads_sent_pass_max = (uint32_t)count;
+}
+
 #else /* !TASK_PROFILING */
+
+static inline void
+TaskProf_ReadsSent(
+    struct TaskRunner* runner,
+    int count)
+{
+    (void)runner;
+    (void)count;
+}
 
 static inline void
 TaskProf_PassBegin(

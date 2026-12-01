@@ -251,6 +251,10 @@ struct RS_Continuation
      * a signed difference, so it holds across the wrap). Two tasks for one
      * key apply in this order (RS_Pending_EarlierPending). */
     uint32_t order;
+    /* The frame it was detached on (App_RunOnce's count): TORIRS_TASKQ_STATS,
+     * a TASK_PROFILING build's measurement of how many frames it took to
+     * land. Read by nothing else. */
+    uint32_t prof_listed_frame;
     /* The asset wait: the join count Assets_AwaitOutcome counts on, and how
      * the last awaited attempt ended. */
     int join;

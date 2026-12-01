@@ -1002,6 +1002,13 @@ app_background_deadline(
  * (app_frame.c, App_QueueContractTraceLine). */
 void
 app_contract_note_background_floor(void);
+/* TORIRS_TASKQ_STATS=<file> in a TASK_PROFILING build (app_frame.c): one row
+ * per continuation as it is released, with the frame it was detached on and
+ * the frame it ended on. Nothing in a build without the switch. */
+void
+app_taskq_stats_continuation(
+    struct App const* app,
+    struct RS_Continuation const* cont);
 /* Is a task left on the parallel queue waiting on WORK -- its read, a load,
  * a join, a trigger -- rather than only on game time? A task parked on a
  * CYCLE waits for the logic tick, not for loading, and is not pending work

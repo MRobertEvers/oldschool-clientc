@@ -797,6 +797,7 @@ TaskRunner_Step(struct TaskRunner* runner)
     TaskProf_PassEnd(runner);
 
     TaskRunnerTelemetry_PassEnd(&runner->telemetry, runner->io->active_count, ran, waiting);
+    TaskProf_ReadsSent(runner, runner->io->active_count);
     TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_TASK_IO)
     {
         Platform_IO_Process(runner->px, runner->io);

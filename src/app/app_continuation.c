@@ -218,6 +218,7 @@ App_ContinuationDetach(
             scene_serial = world->load_seq;
     }
     RS_Continuation_List(app->pending, task, cont, kind, key, view, scene_serial, App_ContinuationCycle(app));
+    cont->prof_listed_frame = (uint32_t)FrameClockSerial_RunOnce(&app->frame_clock.serial);
     App_TaskDetach(app, task);
 }
 
@@ -242,6 +243,7 @@ App_ContinuationRelease(
     struct RS_Continuation* cont)
 {
     assert(app);
+    app_taskq_stats_continuation(app, cont);
     RS_Continuation_Release(app->pending, app->assets, cont);
 }
 

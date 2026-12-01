@@ -304,6 +304,104 @@ app_contract_note_background_floor(void)
     g_contract_tally.floor_pumps++;
 }
 
+/*
+ * TORIRS_TASKQ_STATS=<file>: the task-queue refactor's measurements, in a
+ * TASK_PROFILING build only (nothing is opened or written without it). One
+ * row per frame:
+ *   F frame frame_us main_len parallel_len background_len parallel_passes
+ *     background_passes parallel_reads background_reads parallel_reads_max
+ *     background_reads_max
+ * (lengths after the frame's background floor; passes and reads since the
+ * last row; *_reads_max the most one pass handed the platform), and one row
+ * per continuation as it is released:
+ *   C kind name detached_frame ended_frame cancelled
+ */
+static FILE*
+app_taskq_stats_file(void)
+{
+    static int opened;
+    static FILE* file;
+
+    if( !TASK_PROFILING )
+        return NULL;
+    if( !opened )
+    {
+        char const* path = getenv("TORIRS_TASKQ_STATS");
+
+        opened = 1;
+        if( path && path[0] )
+        {
+            file = fopen(path, "w");
+            assert(file);
+        }
+    }
+    return file;
+}
+
+static int
+app_taskq_queue_len(struct TaskRunner const* runner)
+{
+    int n = 0;
+
+    for( struct ToriRS_Task const* t = runner->queue ? runner->queue->head : NULL; t; t = t->next )
+        n++;
+    return n;
+}
+
+static void
+app_taskq_stats_frame(
+    struct App* app,
+    uint64_t frame_us)
+{
+    static long passes_par;
+    static long passes_bg;
+    FILE* file = app_taskq_stats_file();
+
+    if( !file )
+        return;
+    fprintf(
+        file,
+        "F %u %llu %d %d %d %ld %ld %llu %llu %u %u\n",
+        (unsigned)FrameClockSerial_RunOnce(&app->frame_clock.serial),
+        (unsigned long long)frame_us,
+        app_taskq_queue_len(&app->packet_runner),
+        app_taskq_queue_len(&app->frame_runner),
+        app_taskq_queue_len(&app->background_runner),
+        app->frame_runner.telemetry.passes - passes_par,
+        app->background_runner.telemetry.passes - passes_bg,
+        (unsigned long long)app->frame_runner.prof.reads_sent,
+        (unsigned long long)app->background_runner.prof.reads_sent,
+        (unsigned)app->frame_runner.prof.reads_sent_pass_max,
+        (unsigned)app->background_runner.prof.reads_sent_pass_max);
+    passes_par = app->frame_runner.telemetry.passes;
+    passes_bg = app->background_runner.telemetry.passes;
+    app->frame_runner.prof.reads_sent = 0;
+    app->frame_runner.prof.reads_sent_pass_max = 0;
+    app->background_runner.prof.reads_sent = 0;
+    app->background_runner.prof.reads_sent_pass_max = 0;
+}
+
+void
+app_taskq_stats_continuation(
+    struct App const* app,
+    struct RS_Continuation const* cont)
+{
+    FILE* file = app_taskq_stats_file();
+
+    assert(app);
+    assert(cont);
+    if( !file )
+        return;
+    fprintf(
+        file,
+        "C %u %s %u %u %u\n",
+        (unsigned)cont->kind,
+        cont->task && cont->task->name[0] ? cont->task->name : "-",
+        (unsigned)cont->prof_listed_frame,
+        (unsigned)FrameClockSerial_RunOnce(&app->frame_clock.serial),
+        (unsigned)cont->cancelled);
+}
+
 int
 App_QueueParkedPrint(struct App const* app)
 {
@@ -1356,6 +1454,7 @@ App_RunOnce(
     static int report_armed = 0;
     uint64_t const t0 = FrameStats_Now();
     int result;
+    uint64_t const stats_t0 = TASK_PROFILING ? TaskRunner_Now(&app->background_runner) : 0;
 
     FrameStats_FrameEnd();
     if( t0 && !report_armed )
@@ -1387,6 +1486,7 @@ App_RunOnce(
     g_app_run_once_depth--;
     app_rebuild_mark(app, "bg_floor");
     FrameStats_Span(FRAME_STATS_FRAME, t0);
+    app_taskq_stats_frame(app, TASK_PROFILING ? TaskRunner_Now(&app->background_runner) - stats_t0 : 0);
     return result;
 }
 
