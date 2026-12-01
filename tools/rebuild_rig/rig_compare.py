@@ -19,6 +19,9 @@ What is judged, and where:
     runs). Each is set by packets alone (or by the scene a REBUILD names).
   triggers (every client trigger fired so far, with the coord its subject
     was given: what plugin overlays and trigger scripts were told) and
+  uiset (every live interface component and the hooks it holds, a
+    script-made component's id masked: a label, overlay or panel one flow
+    made and the other did not) and
   zones (loc changes and ground items, absolute), at SETTLED points only: the
     replay's own `replay: digest` lines (T and T+64, taken once the client is
     settled) and an embedded run's last digested tick. Between ticks a loc
@@ -48,7 +51,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKTNAMES = os.path.join(HERE, "..", "..", "src", "net", "rev", "pktnames.h")
 SYNC = {"players", "ptable", "npcs", "routes", "scene", "flag", "varpsx", "invs", "stats", "mapfuncs", "seqs"}
-SETTLED = {"zones", "triggers", "loctriggers"}
+SETTLED = {"zones", "triggers", "loctriggers", "uiset"}
 CLOCK_REPLAY = {"ui", "cs2"}
 
 

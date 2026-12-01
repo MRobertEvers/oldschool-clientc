@@ -32,7 +32,9 @@
  *       (TORIRS_REBUILD_RIG_VARP_SKIP, default 3077,3078,6496). `mapfuncs`:
  *       the minimap's function icons, absolute; `triggers`: every client
  *       trigger fired so far with its subject's coord (what plugin overlays
- *       and trigger scripts are told), summed order-free.
+ *       and trigger scripts are told), summed order-free; `uiset`: every live
+ *       interface component and the hooks it holds, order-free, a scripted
+ *       component's id masked (app_rebuild_rig_uiset).
  *       TORIRS_REBUILD_RIG_DUMP=<prefix>: every TORIRS_REBUILD_RIG_DUMP_EVERY
  *       (25) ticks, the digest's items and the varps to <prefix>.<tick>.txt.
  *
@@ -467,6 +469,55 @@ app_rebuild_rig_mix(
     return hash;
 }
 
+/*
+ * Every live interface component and the hooks it holds, summed order-free:
+ * a component's id is kept for a server interface's (group != 0) and masked
+ * for one a script made (group 0: cc_create and entity overlays, numbered in
+ * the order they were made), so two runs that made the same components in a
+ * different order agree, and one that is missing a component does not.
+ */
+static uint32_t
+app_rebuild_rig_uiset(
+    struct App* app,
+    int* out_count)
+{
+    uint32_t sum = 0;
+    int count = 0;
+
+    *out_count = 0;
+    if( !app->tree )
+        return 0;
+    /* tree-walk-exempt: rebuild-window rig digest, only under TORIRS_REBUILD_RIG_DIGEST */
+    for( uint32_t i = 0; i < app->tree->component_count; i++ )
+    {
+        struct UITreeComponent* c = &app->tree->components[i];
+        struct UITreeRuntimeHooks const* hooks;
+        int const group = (c->component_id >> 16) & 0xFFFF;
+        uint32_t h = 2166136261u;
+
+        if( c->freed )
+            continue;
+        h = app_rebuild_rig_mix(h, group);
+        if( group != 0 )
+            h = app_rebuild_rig_mix(h, c->component_id & 0xFFFF);
+        hooks = UITree_Hooks(c);
+        for( int k = 0; k < UITree_HooksSlotCount(); k++ )
+        {
+            struct UITreeRuntimeScriptHook const* slot = UITree_HooksSlotAtConst(hooks, k);
+
+            if( !UITree_HookIsSet(slot) )
+                continue;
+            h = app_rebuild_rig_mix(h, k);
+            h = app_rebuild_rig_mix(h, slot->script_id);
+            h = app_rebuild_rig_mix(h, slot->argc);
+        }
+        sum += h;
+        count++;
+    }
+    *out_count = count;
+    return sum;
+}
+
 static int
 app_rebuild_rig_varp_skipped(int id)
 {
@@ -492,6 +543,8 @@ app_rebuild_rig_tick(struct App* app)
     int n_spot = 0;
     char line[1024];
     int at;
+    int ui_count;
+    uint32_t ui_sum;
 
     assert(app);
     if( !app_rebuild_rig()->digest )
@@ -618,6 +671,7 @@ app_rebuild_rig_tick(struct App* app)
         n_spot++;
         h_fx = app_rebuild_rig_mix(h_fx, s->spotanim_id);
     }
+    ui_sum = app_rebuild_rig_uiset(app, &ui_count);
     /* The runner's view (render/world_views.h): the one the game frame draws. */
     view = &app->world_views.views[0];
     at = snprintf(line, sizeof(line), "rig_digest: tick=%u", RS_ServerTick_Serial(&app->server_tick));
@@ -634,7 +688,7 @@ app_rebuild_rig_tick(struct App* app)
         line + at,
         sizeof(line) - (size_t)at,
         " varpsx=%08x routes=%08x seqs=%08x fx=%d/%d/%08x camera=%d,%d flag=%d,%d mapfuncs=%d/%08x "
-        "triggers=%d/%08x loctriggers=%d/%08x pending=%d cycle=%llu\n",
+        "triggers=%d/%08x loctriggers=%d/%08x uiset=%d/%08x pending=%d cycle=%llu\n",
         h_varps,
         h_route,
         h_seq,
@@ -651,6 +705,8 @@ app_rebuild_rig_tick(struct App* app)
         g_trigger_sum,
         g_loc_trigger_count,
         g_loc_trigger_sum,
+        ui_count,
+        ui_sum,
         App_WorldJobPending(app),
         (unsigned long long)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
     TORIRS_REPORT("%s", line);
