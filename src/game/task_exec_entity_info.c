@@ -95,6 +95,19 @@ RS_EntityInfo_NpcOrigin(
             *out_x = player->pathing.route_x[0];
             *out_z = player->pathing.route_z[0];
             *out_level = player->grid_position.level;
+            /* In a rebuild window the local player may be parked off the
+             * drawn scene (a teleport): its tile is its absolute one. */
+            if( player->view_placement.has_abs && player->view_placement.home_view == 0 )
+            {
+                struct RS_SceneFrame frame;
+
+                App_SceneFrame(app, WORLDVIEW_ROOT, &frame);
+                if( frame.translate )
+                {
+                    *out_x = RS_SceneFrame_PlaceAbsX(&frame, player->view_placement.abs_x);
+                    *out_z = RS_SceneFrame_PlaceAbsZ(&frame, player->view_placement.abs_z);
+                }
+            }
         }
     }
     /* Revision239 explicitly states the ROOT origin for NPC deltas. The

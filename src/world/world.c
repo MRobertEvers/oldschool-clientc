@@ -2538,10 +2538,15 @@ World_PlayerPathJumpCollisionAware(
      * sets to the local player; this client has no CAM_TARGET, so the target
      * is always the local player. */
     if( !force_teleport && player->view_placement.home_view == 0 && world->local_pid >= 0 &&
-        player->server_pid == world->local_pid &&
-        (player->draw_position.x < 1536u || player->draw_position.x >= 11776u ||
-         player->draw_position.z < 1536u || player->draw_position.z >= 11776u) )
-        force_teleport = true;
+        player->server_pid == world->local_pid )
+    {
+        /* Judged in the scene the server addresses (World::window_dx). */
+        int const fx = (int)player->draw_position.x - world->window_dx * 128;
+        int const fz = (int)player->draw_position.z - world->window_dz * 128;
+
+        if( fx < 1536 || fx >= 11776 || fz < 1536 || fz >= 11776 )
+            force_teleport = true;
+    }
 
     if( !force_teleport )
     {
@@ -2583,6 +2588,112 @@ World_NpcPathJump(
         WORLD_PATHING_JUMP_TELEPORT )
         World_ActorPlaced(
             world, &npc->animation, &npc->draw_position, &npc->grid_position, size, x, z);
+}
+
+static void
+world_mover_park(
+    struct WorldEntityFacet_GridPosition* grid,
+    struct WorldEntityFacet_DrawPosition* draw,
+    struct WorldEntityFacet_Pathing* pathing,
+    struct WorldEntityFacet_ExactMove* exact,
+    struct WorldEntityFacet_ViewPlacement* placement)
+{
+    pathing->route_x[0] = 255;
+    pathing->route_z[0] = 255;
+    pathing->route_length = 0;
+    grid->x = 255;
+    grid->z = 255;
+    World_DrawPositionSet(draw, 255 * 128 + 64, 255 * 128 + 64);
+    exact->move_start = 0;
+    exact->move_end = 0;
+    placement->parked = 1;
+}
+
+void
+World_PlayerPark(
+    struct World* world,
+    int idx)
+{
+    struct WorldEntity_Player* player;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.player, idx));
+    player = World_EntityPoolAt(&world->entities.player, idx);
+    world_mover_park(
+        &player->grid_position,
+        &player->draw_position,
+        &player->pathing,
+        &player->exact_move,
+        &player->view_placement);
+}
+
+void
+World_NpcPark(
+    struct World* world,
+    int idx)
+{
+    struct WorldEntity_NPC* npc;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.npc, idx));
+    npc = World_EntityPoolAt(&world->entities.npc, idx);
+    world_mover_park(
+        &npc->grid_position, &npc->draw_position, &npc->pathing, &npc->exact_move, &npc->view_placement);
+}
+
+int
+World_PlaceParked(
+    struct World* world,
+    int base_x,
+    int base_z)
+{
+    struct World_EntityPool* pool;
+    int const size = world->_scene_size > 0 ? world->_scene_size : 104;
+    int placed = 0;
+
+    assert(world);
+    pool = &world->entities.player;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Player* player = World_EntityPoolGet(pool, i);
+        int x;
+        int z;
+
+        if( !player || !player->view_placement.parked || player->view_placement.home_view != 0 )
+            continue;
+        x = player->view_placement.abs_x - base_x;
+        z = player->view_placement.abs_z - base_z;
+        if( !player->view_placement.has_abs || x < 0 || z < 0 || x >= size || z >= size )
+        {
+            /* The shift moved its 255; it is off this scene too. */
+            World_PlayerPark(world, i);
+            continue;
+        }
+        player->view_placement.parked = 0;
+        World_PlayerPathJump(world, i, true, x, z);
+        placed++;
+    }
+    pool = &world->entities.npc;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_NPC* npc = World_EntityPoolGet(pool, i);
+        int x;
+        int z;
+
+        if( !npc || !npc->view_placement.parked || npc->view_placement.home_view != 0 )
+            continue;
+        x = npc->view_placement.abs_x - base_x;
+        z = npc->view_placement.abs_z - base_z;
+        if( !npc->view_placement.has_abs || x < 0 || z < 0 || x >= size || z >= size )
+        {
+            World_NpcPark(world, i);
+            continue;
+        }
+        npc->view_placement.parked = 0;
+        World_NpcPathJump(world, i, true, x, z);
+        placed++;
+    }
+    return placed;
 }
 
 void

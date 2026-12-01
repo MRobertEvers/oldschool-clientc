@@ -922,6 +922,13 @@ app_world_job_end(
 
     App_ViewRebuildEnd(app, &job->rebuild, committed);
     ToriRS_TaskJob_End(&job->job, committed);
+    /* The window is over: the scene drawn is the one the server addresses
+     * (committed), or a REBUILD starting again sets its own. */
+    if( app->world )
+    {
+        app->world->window_dx = 0;
+        app->world->window_dz = 0;
+    }
 }
 
 void
@@ -981,6 +988,18 @@ App_WorldJobStart(
      * commit; the commit re-arms it for the rest of the tick. */
     WorldRebuildJob_GatherStarted(job, gather, RS_ServerTick_Suspend(&app->server_tick));
     app_rebuild_rig_job_started(app, zone_x, zone_z);
+    /* While the window is translated (App_SceneFrame), the old World judges
+     * the local player's scene-edge band in the scene the server addresses. */
+    {
+        struct RS_SceneFrame frame;
+
+        App_SceneFrame(app, WORLDVIEW_ROOT, &frame);
+        if( frame.translate && app->world )
+        {
+            app->world->window_dx = RS_SceneFrame_DeltaX(&frame);
+            app->world->window_dz = RS_SceneFrame_DeltaZ(&frame);
+        }
+    }
     if( WorldBuilder_TimingOn() )
         TORIRS_REPORT(
             "world_job: start zone=%d,%d squares=%d instance=%d cycle=%llu\n",

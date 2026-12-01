@@ -412,6 +412,18 @@ struct World
     int _offset_x;
     int _offset_z;
     int _scene_size;
+    /**
+     * Inside a background rebuild's window, while packets are placed onto
+     * this (old) scene: the scene the server addresses less this one, in
+     * tiles (logical base - drawn base); 0 otherwise. The local player's
+     * scene-edge band -- the placement rule (World_PlayerPathJumpCollisionAware)
+     * and the off-band reset (World_ActorLeftSceneReset) -- is judged in THAT
+     * scene, where the reference already stands: a walk that nears the old
+     * scene's edge is still a walk. Not part of the swapped scene half. Set
+     * and cleared by the App (app_world_job.c).
+     */
+    int window_dx;
+    int window_dz;
 
     bool load_complete;
     /** Generation counter, bumped every time a rebuild finishes
@@ -1406,6 +1418,31 @@ World_NpcPathJump(
     bool force_teleport,
     int x,
     int z);
+
+/* Park a mover off the scene: route head 255 (the tile World_ShiftEntities
+ * parks a mover the rebuild left behind on), route empty, draw position
+ * pinned there, any exact move dropped, `view_placement.parked` set. What
+ * places it again is its next placement, or the swap (App_WorldRebuildShift)
+ * from its absolute tile. */
+void
+World_PlayerPark(
+    struct World* world,
+    int idx);
+void
+World_NpcPark(
+    struct World* world,
+    int idx);
+
+/* The swap's half of parking: after World_ShiftEntities has moved the scene
+ * to the new base, every root mover parked in the window is put on its
+ * absolute tile less `base_x`/`base_z` (the new scene's south-west corner),
+ * or kept parked when that is off the new scene too. Returns how many were
+ * placed. */
+int
+World_PlaceParked(
+    struct World* world,
+    int base_x,
+    int base_z);
 
 /** Lock an entity's facing onto another (reference faceEntity): the server
  * slot, npc slots as-is and player slots + WORLD_FACING_PLAYER_BASE;

@@ -1430,8 +1430,10 @@ World_ActorLeftSceneReset(
     uint32_t const z = draw_position->z;
     uint32_t const scene_limit = (uint32_t)((world->_scene_size - 1) << 7);
     bool const off_scene = x < 128u || x >= scene_limit || z < 128u || z >= scene_limit;
-    bool const local_off_band =
-        is_local_player && (x < 1536u || x >= 11776u || z < 1536u || z >= 11776u);
+    /* The band in the scene the server addresses (World::window_dx). */
+    int const bx = (int)x - world->window_dx * 128;
+    int const bz = (int)z - world->window_dz * 128;
+    bool const local_off_band = is_local_player && (bx < 1536 || bx >= 11776 || bz < 1536 || bz >= 11776);
     if( !off_scene && !local_off_band )
         return;
 

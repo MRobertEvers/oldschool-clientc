@@ -23,6 +23,24 @@
  * (game/rs_scene_frame.h). */
 static struct RS_SceneFrame const k_view_frame = { 0, 0, 0, 0, 0 };
 
+/*
+ * Inside a background rebuild's window (the root frame's `translate`), is the
+ * placed tile (x, z) off the scene that is drawn? Such a mover cannot stand in
+ * it: it is parked with its absolute tile kept (World_PlayerPark /
+ * World_NpcPark) and the swap places it (App_WorldRebuildShift). Outside a
+ * window nothing is ever parked here: 0.
+ */
+static int
+window_off_scene(
+    struct RS_EntityApplyIn const* in,
+    int x,
+    int z)
+{
+    int const size = in->world->_scene_size > 0 ? in->world->_scene_size : 104;
+
+    return in->frame.translate && !RS_SceneFrame_InScene(x, z, size);
+}
+
 /* The local player's pid while UPDATE_PID has not arrived (rev 239 never
  * sends one): the decoders' own sentinel. */
 #define RS_ENTITY_LOCAL_SENTINEL 2047
@@ -494,6 +512,13 @@ player_local_tile(
             *out_x = player->pathing.route_x[0];
             *out_z = player->pathing.route_z[0];
             *out_level = player->grid_position.level;
+            /* In a window the local player may be parked off the drawn
+             * scene (a teleport): its tile is its absolute one, placed. */
+            if( in->frame.translate && player->view_placement.has_abs && player->view_placement.home_view == 0 )
+            {
+                *out_x = RS_SceneFrame_PlaceAbsX(&in->frame, player->view_placement.abs_x);
+                *out_z = RS_SceneFrame_PlaceAbsZ(&in->frame, player->view_placement.abs_z);
+            }
         }
     }
 }
@@ -644,6 +669,39 @@ player_abs_step(
     player_abs_move(world, idx, dx, dz);
 }
 
+static int
+player_parked(
+    struct World* world,
+    int idx)
+{
+    struct WorldEntity_Player const* player = World_EntityPoolGet(&world->entities.player, idx);
+
+    return player && player->view_placement.parked;
+}
+
+/* A root placement of the player at `idx` on the placed tile (x, z): parked
+ * when it is off the drawn scene inside a window (window_off_scene), else
+ * put there (World_PlayerPathJump). */
+static void
+player_place(
+    struct RS_EntityApplyIn const* in,
+    int idx,
+    bool jump,
+    int x,
+    int z)
+{
+    struct WorldEntity_Player* player = World_EntityPoolGet(&in->world->entities.player, idx);
+
+    if( window_off_scene(in, x, z) )
+    {
+        World_PlayerPark(in->world, idx);
+        return;
+    }
+    if( player )
+        player->view_placement.parked = 0;
+    World_PlayerPathJump(in->world, idx, jump, x, z);
+}
+
 static void
 player_note_op(
     struct PlayerApply* self,
@@ -740,11 +798,14 @@ player_apply_op(
     switch( op->kind )
     {
     case RSPROT_OP_WALKDIR:
-        World_PlayerPathPushStep(world, idx, WORLD_PATHSTEP_WALK, (int)op->value);
+        /* A parked mover steps on its absolute tile alone. */
+        if( !player_parked(world, idx) )
+            World_PlayerPathPushStep(world, idx, WORLD_PATHSTEP_WALK, (int)op->value);
         player_abs_step(world, idx, (int)op->value);
         break;
     case RSPROT_OP_RUNDIR:
-        World_PlayerPathPushStep(world, idx, WORLD_PATHSTEP_RUN, (int)op->value);
+        if( !player_parked(world, idx) )
+            World_PlayerPathPushStep(world, idx, WORLD_PATHSTEP_RUN, (int)op->value);
         player_abs_step(world, idx, (int)op->value);
         break;
     case RSPROT_OP_LOCAL_XZLEVEL:
@@ -756,8 +817,8 @@ player_apply_op(
             idx,
             RS_SceneFrame_WireToAbsX(&in->frame, op->xz_level.x),
             RS_SceneFrame_WireToAbsZ(&in->frame, op->xz_level.z));
-        World_PlayerPathJump(
-            world,
+        player_place(
+            in,
             idx,
             op->xz_level.jump,
             RS_SceneFrame_PlaceWireX(&in->frame, op->xz_level.x),
@@ -798,6 +859,15 @@ player_apply_op(
         /* Cancelled by an exact move in the same update: the coordinate is
          * the base its tiles are relative to, and nothing more. A player
          * never placed still needs its first snap. */
+        if( home_view == 0 && window_off_scene(in, next_x, next_z) )
+        {
+            World_PlayerPark(world, idx);
+            if( player )
+                player->grid_position.level = op->xz_level.level;
+            break;
+        }
+        if( player )
+            player->view_placement.parked = 0;
         if( op->xz_level.route_only && player && !player->pathing.unplaced )
         {
             World_PlayerPathSetHead(world, idx, next_x, next_z);
@@ -831,7 +901,7 @@ player_apply_op(
     {
         int lx, lz, llevel;
         player_local_tile(in, &lx, &lz, &llevel);
-        World_PlayerPathJump(world, idx, op->delta_xz.jump, lx + op->delta_xz.dx, lz + op->delta_xz.dz);
+        player_place(in, idx, op->delta_xz.jump, lx + op->delta_xz.dx, lz + op->delta_xz.dz);
         player_abs_move(world, idx, op->delta_xz.dx, op->delta_xz.dz);
         break;
     }
@@ -963,6 +1033,10 @@ player_apply_op(
     case RSPROT_OP_EXACT_MOVE:
     {
         int sx = op->exact_move.start_x;
+
+        /* Nothing of a parked mover is drawn: its exact move with it. */
+        if( player_parked(world, idx) )
+            break;
         int sz = op->exact_move.start_z;
         int ex = op->exact_move.end_x;
         int ez = op->exact_move.end_z;
@@ -1255,6 +1329,66 @@ npc_origin(
     self->in->host->npc_origin(self->in->host->ctx, self->view, out_x, out_z, out_level);
 }
 
+static int
+npc_parked(
+    struct World* world,
+    int idx)
+{
+    struct WorldEntity_NPC const* npc = World_EntityPoolGet(&world->entities.npc, idx);
+
+    return npc && npc->view_placement.parked;
+}
+
+/* An npc's absolute tile (entity_facets.h abs_x/abs_z), as the player's is
+ * kept: a placement sets it, a step moves it. Root npcs only: a deck's npcs
+ * stand in that view's own tiles. Read by nothing but the swap, which places
+ * an npc parked in a rebuild window from it. */
+static void
+npc_abs_step(
+    struct World* world,
+    int idx,
+    int direction)
+{
+    struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, idx);
+    int dx;
+    int dz;
+
+    if( !npc || !npc->view_placement.has_abs )
+        return;
+    World_DirectionDelta(direction, &dx, &dz);
+    npc->view_placement.abs_x += dx;
+    npc->view_placement.abs_z += dz;
+}
+
+/* A placement of the npc at `idx` on the placed tile (x, z): its absolute
+ * tile kept, then parked when it is off the drawn scene inside a window
+ * (window_off_scene), else put there (World_NpcPathJump). */
+static void
+npc_place(
+    struct NpcApply* self,
+    int idx,
+    bool jump,
+    int x,
+    int z)
+{
+    struct RS_EntityApplyIn const* in = self->in;
+    struct WorldEntity_NPC* npc = World_EntityPoolGet(&in->world->entities.npc, idx);
+
+    if( self->view == 0 && npc )
+    {
+        npc->view_placement.abs_x = RS_SceneFrame_PlacedToAbsX(&in->frame, x);
+        npc->view_placement.abs_z = RS_SceneFrame_PlacedToAbsZ(&in->frame, z);
+        npc->view_placement.has_abs = 1;
+        if( window_off_scene(in, x, z) )
+        {
+            World_NpcPark(in->world, idx);
+            return;
+        }
+        npc->view_placement.parked = 0;
+    }
+    World_NpcPathJump(in->world, idx, jump, x, z);
+}
+
 /* Remove the npc in `slot`, and whatever the client keeps for it. */
 static void
 npc_remove(
@@ -1445,7 +1579,16 @@ npc_spawn_now(struct NpcApply* self)
     if( hidden )
         live = self->pending_base_type;
     npc_origin(self, &tile_x, &tile_z, &level);
-    idx = in->host->npc_spawn(in->host->ctx, live, self->pending_base_type, tile_x, tile_z, level);
+    /* An origin off the drawn scene inside a window: made at its corner and
+     * parked below, once it exists; its placement follows (DELTA_XZ). */
+    {
+        int const off = self->view == 0 && window_off_scene(in, tile_x, tile_z);
+
+        idx = in->host->npc_spawn(
+            in->host->ctx, live, self->pending_base_type, off ? 0 : tile_x, off ? 0 : tile_z, level);
+        if( idx >= 0 && off )
+            World_NpcPark(in->world, idx);
+    }
     if( idx < 0 )
     {
         /* The one failure with no retry: the slot stays in the tracked list
@@ -1606,7 +1749,10 @@ npc_apply_op(
         {
             npc_trace(world, npc_trace_type_of(world, idx), self->cur_slot, -1, idx, -1, "MOVE_WALK",
                 (int)op->value);
-            World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_WALK, (int)op->value);
+            /* A parked npc steps on its absolute tile alone. */
+            if( !npc_parked(world, idx) )
+                World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_WALK, (int)op->value);
+            npc_abs_step(world, idx, (int)op->value);
         }
         break;
     case RSPROT_OP_RUNDIR:
@@ -1614,7 +1760,10 @@ npc_apply_op(
         {
             npc_trace(world, npc_trace_type_of(world, idx), self->cur_slot, -1, idx, -1, "MOVE_RUN",
                 (int)op->value);
-            World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_RUN, (int)op->value);
+            /* A parked npc steps on its absolute tile alone. */
+            if( !npc_parked(world, idx) )
+                World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_RUN, (int)op->value);
+            npc_abs_step(world, idx, (int)op->value);
         }
         break;
     case RSPROT_OP_CRAWLDIR:
@@ -1622,7 +1771,10 @@ npc_apply_op(
         {
             npc_trace(world, npc_trace_type_of(world, idx), self->cur_slot, -1, idx, -1, "MOVE_CRAWL",
                 (int)op->value);
-            World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_CRAWL, (int)op->value);
+            /* A parked npc steps on its absolute tile alone. */
+            if( !npc_parked(world, idx) )
+                World_NpcPathPushStep(world, idx, WORLD_PATHSTEP_CRAWL, (int)op->value);
+            npc_abs_step(world, idx, (int)op->value);
         }
         break;
     case RSPROT_OP_DELTA_XZ:
@@ -1643,7 +1795,7 @@ npc_apply_op(
             if( getenv("TORIRS_SCRIPTRUN_NPC_MOVE_TRACE") )
                 fprintf(stderr, "scriptrun_npc_move: slot=%d tile=%d,%d jump=%d\n", self->cur_slot,
                     lx + op->delta_xz.dx, lz + op->delta_xz.dz, op->delta_xz.jump ? 1 : 0);
-            World_NpcPathJump(world, idx, op->delta_xz.jump, lx + op->delta_xz.dx, lz + op->delta_xz.dz);
+            npc_place(self, idx, op->delta_xz.jump, lx + op->delta_xz.dx, lz + op->delta_xz.dz);
         }
         break;
     case RSPROT_OP_SEQUENCE:
@@ -1759,7 +1911,7 @@ npc_apply_op(
         }
         break;
     case RSPROT_OP_EXACT_MOVE:
-        if( idx >= 0 )
+        if( idx >= 0 && !npc_parked(world, idx) )
         {
             struct WorldEntity_NPC* npc = World_EntityPoolAt(&world->entities.npc, idx);
             int sx = op->exact_move.start_x;

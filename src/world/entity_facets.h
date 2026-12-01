@@ -255,6 +255,13 @@ struct WorldEntityFacet_ViewPlacement
     int abs_x;
     int abs_z;
     int has_abs;
+    /**
+     * Placed, inside a background rebuild's window, on a tile outside the
+     * scene that is drawn (game/rs_scene_frame.h, `translate`): the route
+     * head is 255, nothing is drawn, and abs_x/abs_z (kept, has_abs) are
+     * where it is. The swap places it from them (App_WorldRebuildShift).
+     */
+    int parked;
 };
 
 struct WorldEntityFacet_OrientationPYR
