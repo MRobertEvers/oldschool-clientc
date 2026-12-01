@@ -727,7 +727,7 @@ es3p_end_3d(struct TRSPK_Renderer_ES3* renderer)
     if( !es3_upload_geometry(renderer) )
         goto done;
     es3_frame_stream_upload(renderer);
-    es3p_sequence_draw(renderer);
+    ES3_BAKE_PROF(ES3_BAKE_PROF_DRAW, 1u, 0u, es3p_sequence_draw(renderer));
     renderer->painter_stat_frames++;
     renderer->painter_stat_draws += renderer->draw_item_count;
     if( renderer->debug && renderer->painter_stat_frames == 300u )

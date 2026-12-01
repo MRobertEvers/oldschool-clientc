@@ -463,6 +463,10 @@ else ifeq ($(PLATFORM),web)
   # UTF8ArrayToString/UTF8ToString read paths out of the queue; setValue is used
   # by the store's EM_JS bodies and the ABI read.
   WEB_CACHE_RUNTIME := ,"setValue","UTF8ToString","UTF8ArrayToString"
+  # BAKE_PROFILING=1 (src/Makefile): the page's read of the bake profile.
+  ifeq ($(BAKE_PROFILING),1)
+    WEB_CACHE_EXPORTS := $(WEB_CACHE_EXPORTS),"_torirs_bake_profile_json"
+  endif
 
   # TORIRS_PLATFORM_WEB is the source-level switch (there is no local disk, so
   # App_Init must not open one). -sUSE_SDL=2 must be a *compile* flag too: it

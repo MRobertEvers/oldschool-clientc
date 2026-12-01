@@ -188,11 +188,23 @@ TASK_PROFILING_SUFFIX =
 ifeq ($(TASK_PROFILING),1)
 TASK_PROFILING_SUFFIX = _taskprof
 endif
+# BAKE_PROFILING=1 compiles in the WebGL2 renderer's per-frame account of a
+# world build's bake: bakes in the draw and after it, the uploads into the drawn
+# and the staged buffer, the draw, GPU lag by fence
+# (3rd/trspk/es3/es3_bake_profiling.h). The page reads it with
+# Module._torirs_bake_profile_json() and the black box gets a `bake_profile`
+# event per rebuild. Off by default, where every hook is an empty inline. It
+# changes CFLAGS for every unit, so it owns its object directory suffix.
+BAKE_PROFILING ?= 0
+BAKE_PROFILING_SUFFIX =
+ifeq ($(BAKE_PROFILING),1)
+BAKE_PROFILING_SUFFIX = _bakeprof
+endif
 ifeq ($(OPT),1)
-OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)
 O_LEVEL = -O3
 else
-OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)
 O_LEVEL = $(PLATFORM_DEBUG_O_LEVEL)
 endif
 
@@ -464,6 +476,9 @@ CFLAGS += -DCS2VM2_PROFILING=1
 endif
 ifeq ($(TASK_PROFILING),1)
 CFLAGS += -DTASK_PROFILING=1
+endif
+ifeq ($(BAKE_PROFILING),1)
+CFLAGS += -DTORIRS_BAKE_PROFILING=1
 endif
 
 # Just the two directories holding rsprot's headers, for the main build.

@@ -99,6 +99,10 @@ es3_bake_ordered_fast(
 #include "es3/es3_chain_capture.u.c"
 #endif
 
+#if TORIRS_BAKE_PROFILING
+#include "es3/es3_bake_profiling.u.c"
+#endif
+
 _Static_assert(
     ES3_ATLAS_COLS* TRSPK_ATLAS_TILE == ES3_ATLAS_DIM,
     "the atlas grid must tile the atlas exactly");
@@ -1467,7 +1471,8 @@ es3_upload_group(
     byte_count = (size_t)(end - first) * renderer->vertex_size;
     if( byte_count > 0u )
     {
-        es3_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, first, end);
+        ES3_BAKE_PROF(ES3_BAKE_PROF_UP_GROUPS, 1u, byte_count,
+            es3_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, first, end));
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
     }
@@ -1625,7 +1630,8 @@ es3_ensure_build_vbo(
     es3_bind_array_buffer(renderer, gpu->vbo);
     /* DYNAMIC: a build is written a slice at a time over the frames after
      * it arrives (and a stage while the drawn build is in use), not once. */
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)byte_capacity, NULL, GL_DYNAMIC_DRAW);
+    ES3_BAKE_PROF(gpu == &renderer->world_gpu ? ES3_BAKE_PROF_UP_WORLD : ES3_BAKE_PROF_UP_STAGE, 0u, 0u,
+        glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)byte_capacity, NULL, GL_DYNAMIC_DRAW));
     if( !es3_check_error("world build buffer") )
     {
         ToriPlatformWeb_Telemetry(
@@ -1682,7 +1688,8 @@ es3_upload_build(
             {
                 size_t const byte_count = (size_t)(end - first) * renderer->vertex_size;
                 es3_bind_array_buffer(renderer, gpu->vbo);
-                es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, first, end);
+                ES3_BAKE_PROF(gpu == &renderer->world_gpu ? ES3_BAKE_PROF_UP_WORLD : ES3_BAKE_PROF_UP_STAGE,
+                    1u, byte_count, es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, first, end));
                 TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
                 TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
             }
@@ -1801,7 +1808,7 @@ es3_world_bake_on_draw(
     record = trspk_world_record_unbaked(world, element_id, anim_index, pose_id);
     if( record < 0 )
         return false;
-    bake(renderer, world, record);
+    ES3_BAKE_PROF(ES3_BAKE_PROF_ON_DRAW, 1u, 0u, bake(renderer, world, record));
     return true;
 }
 
@@ -1831,6 +1838,7 @@ es3_batch_end(
             (unsigned long long)renderer->build.world.record_vertices * renderer->vertex_size,
             arena);
     }
+    ES3_BakeProfWorldEvent("end", renderer->build.world.record_count, renderer->build.world.unbaked);
     if( renderer->rebuild_log )
         es3_report_line(
             "es3_world: end id=%d records=%u vertices=%llu (baked on draw and in the prefill)",
@@ -1876,6 +1884,7 @@ es3_world_stage_begin(
     trspk_world_build_stage_begin(&renderer->build, batch_id);
     renderer->stage_prepared_said = false;
     renderer->stage_prefill_frames = 0u;
+    ES3_BakeProfWorldEvent("stage_begin", 0u, 0u);
     if( renderer->rebuild_log )
         es3_report_line("es3_world: stage_begin id=%d", batch_id);
 }
@@ -1952,6 +1961,7 @@ es3_world_swap(
             (unsigned long long)renderer->build.world.record_vertices,
             arena);
     }
+    ES3_BakeProfWorldEvent("swap", renderer->build.world.record_count, renderer->build.world.unbaked);
     if( renderer->rebuild_log )
         es3_report_line(
             "es3_world: swap id=%d records=%u unbaked=%u prepared_said=%d",
@@ -1978,13 +1988,13 @@ es3_world_prefill_slot(
             return true;
         record = trspk_world_prefill_next(slot);
         if( record >= 0 )
-            bake(renderer, slot, record);
+            ES3_BAKE_PROF(ES3_BAKE_PROF_PREFILL, 1u, 0u, bake(renderer, slot, record));
     }
     return false;
 }
 
-void
-es3_world_prefill(
+static void
+es3_world_prefill_frame(
     struct TRSPK_Renderer_ES3* renderer,
     uint64_t render_start_us,
     ES3WorldRecordBake bake)
@@ -2012,6 +2022,7 @@ es3_world_prefill(
         now_us = PlatformWindow_TicksUs();
         deadline_us = now_us + trspk_world_build_slice_us(
                                    build, now_us > render_start_us ? now_us - render_start_us : 0u);
+        ES3_BakeProfBudget(deadline_us - now_us);
         /* True: the slice ran out on the drawn build. */
         finished_here = build->world.drawable &&
                         es3_world_prefill_slot(renderer, &build->world, deadline_us, bake);
@@ -2040,6 +2051,7 @@ es3_world_prefill(
         }
         es3_static_primary_rebuild(renderer);
         renderer->static_primary_partial = false;
+        ES3_BakeProfWorldEvent("baked", build->world.record_count, 0u);
     }
     if( finished_here )
         return;
@@ -2070,6 +2082,8 @@ es3_world_prefill(
         {
             ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, build->stage.batch_id);
             if( !renderer->stage_prepared_said )
+                ES3_BakeProfWorldEvent("prepared", build->stage.record_count, 0u);
+            if( !renderer->stage_prepared_said )
                 ToriPlatformWeb_Telemetry(
                     "gpu_stage_prepared",
                     "{\"renderer\":\"webgl2\",\"records\":%u,\"vertices\":%u,"
@@ -2091,6 +2105,17 @@ es3_world_prefill(
         }
         return;
     }
+}
+
+void
+es3_world_prefill(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint64_t render_start_us,
+    ES3WorldRecordBake bake)
+{
+    ES3_BakeProfRendered(render_start_us);
+    es3_world_prefill_frame(renderer, render_start_us, bake);
+    ES3_BakeProfFrameEnd(renderer);
 }
 
 bool

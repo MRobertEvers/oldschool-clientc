@@ -1897,7 +1897,7 @@ es3z_end_3d(struct TRSPK_Renderer_ES3* renderer)
     if( !es3_upload_geometry(renderer) )
         goto done;
     es3_zbuffer_end_pass(renderer);
-    es3z_sequence_draw(renderer);
+    ES3_BAKE_PROF(ES3_BAKE_PROF_DRAW, 1u, 0u, es3z_sequence_draw(renderer));
 
 done:
     renderer->has_3d = false;

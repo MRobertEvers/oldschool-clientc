@@ -110,6 +110,7 @@
 
 #include "platform/client_scale.h"
 #include "es3/trspk_es3.h"
+#include "es3/es3_bake_profiling.h"
 
 #include "core/trspk_atlas.h"
 #include "core/trspk_batch32.h"
