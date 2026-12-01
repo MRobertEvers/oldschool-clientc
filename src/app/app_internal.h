@@ -1219,9 +1219,12 @@ app_cs2_set_active_player(
     struct App* app,
     int pid);
 
+/* Queue `script_id` to run about tile `coord` (its `_6950`), the tile
+ * carried with the script to when it runs. */
 void
-app_cs2_set_active_tile(
+app_cs2_run_on_tile(
     struct App* app,
+    int script_id,
     int coord);
 
 int

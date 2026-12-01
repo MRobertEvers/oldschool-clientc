@@ -705,15 +705,7 @@ app_logic_tick(struct App* app)
                 if( hover_coord >= 0 )
                 {
                     app_cs2_set_active_player(app, app->world->local_pid);
-                    app_cs2_set_active_tile(app, hover_coord);
-                    RS_CS2_RunScript(
-                        &app->host,
-                        app->host.script_highlight_hover_tile,
-                        NULL,
-                        0,
-                        0,
-                        NULL,
-                        0);
+                    app_cs2_run_on_tile(app, app->host.script_highlight_hover_tile, hover_coord);
                 }
             }
             /* The current tile: the local player's route changed, which is
@@ -755,15 +747,7 @@ app_logic_tick(struct App* app)
                 if( fire_coord >= 0 )
                 {
                     app_cs2_set_active_player(app, app->world->local_pid);
-                    app_cs2_set_active_tile(app, fire_coord);
-                    RS_CS2_RunScript(
-                        &app->host,
-                        app->host.script_highlight_dest_tile,
-                        NULL,
-                        0,
-                        0,
-                        NULL,
-                        0);
+                    app_cs2_run_on_tile(app, app->host.script_highlight_dest_tile, fire_coord);
                 }
             }
         }
