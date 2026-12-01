@@ -1312,19 +1312,40 @@ app_deferred_step_landed(struct App* app)
 }
 #endif
 
+/* The deferred pass's idle hook (TaskRunner::idle): every deferred task is
+ * parked; pump the parallel queue for the loads they asked for (to a
+ * standstill, as always: loads are never sliced). 1 when that readied a
+ * deferred task. */
+static int
+app_deferred_pump_loads(void* ud)
+{
+    struct App* app = ud;
+    int steps = 0;
+    int moved = 0;
+
+    assert(app);
+    if( !TaskRunner_HasReady(&app->frame_runner) )
+        return 0;
+    (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
+    return moved && TaskRunner_HasReady(&app->background_runner);
+}
+
 /*
- * THE FRAME'S DEFERRED PASS: one slice for the whole deferred queue, after
- * the draw. A detached task asks the assets table for what it needs when it
- * first runs -- here -- and those are table loads on the parallel queue,
- * which the frame has already pumped; left to the next frame's pump, every
- * continuation would land a frame later than the frame its assets could
- * land in. So when the deferred tasks left the parallel queue with work, it
- * is pumped (to a standstill, as always: asset loads are never sliced) and
- * the deferred queue gets its turn again under the SAME deadline: a pump of
- * its own, so a continuation a landed load made ready is stepped once
- * whatever the clock says (the owner's rule), and the rest only while the
- * slice lasts. In a frame-locked run the deadline is none, so this runs to
- * a standstill and stays deterministic.
+ * THE FRAME'S DEFERRED PASS: ONE slice for the whole deferred queue, after
+ * the draw (the owner's rule): every ready task is stepped at least once
+ * whatever the clock says, then round again only until the slice runs out.
+ *
+ * A detached task asks the assets table for what it needs when it first runs
+ * -- here -- and those are table loads on the parallel queue, which the
+ * frame has already pumped. So inside the one pump, when every deferred task
+ * is parked and the slice has time left, the parallel queue is pumped for
+ * those loads (TaskRunner::idle) and the pump goes on: a continuation whose
+ * load landed has had its turn, so it is stepped again only while the slice
+ * lasts -- in a frame-locked run, which has no deadline, always, so it lands
+ * in the frame its assets land in. Past the deadline nothing on the deferred
+ * queue is stepped again; the loads it asked for are pumped once more on the
+ * way out (they are always pumped; the next frame's pump would run them
+ * anyway) and their continuations get their step in the next frame's pass.
  */
 static void
 app_deferred_floor_pass_body(
@@ -1357,20 +1378,20 @@ app_deferred_floor_pass_body(
     uint64_t deadline_us)
 {
     assert(app);
+    assert(app->background_runner.queue);
+    assert(!app->background_runner.idle);
+    app->background_runner.idle = app_deferred_pump_loads;
+    app->background_runner.idle_ud = app;
     App_RunBackground(app, deadline_us);
-    for( int rounds = 0; rounds < APP_ASYNC_STEP_LIMIT; rounds++ )
+    app->background_runner.idle = NULL;
+    app->background_runner.idle_ud = NULL;
+    if( TaskRunner_HasReady(&app->frame_runner) )
     {
         int steps = 0;
         int moved = 0;
 
-        if( !app->background_runner.queue->head || !TaskRunner_HasReady(&app->frame_runner) )
-            return;
         (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
-        if( !moved || !TaskRunner_HasReady(&app->background_runner) )
-            return;
-        App_RunBackground(app, deadline_us);
     }
-    app_pump_backstop("the deferred pass's loads", APP_ASYNC_STEP_LIMIT, RS_ClientPhase_Booting(&app->phase));
 }
 
 /*

@@ -11,6 +11,8 @@
  *      root counted on the job run; other deferred work is left alone.
  *   4. The web's landed step (TaskRunner_StepLanded): only the deferred
  *      tasks whose own reads have landed take a step.
+ *   5. The deferred pass's load pump (TaskRunner::idle): a task a landed
+ *      load readied steps on in the same pump only while the slice lasts.
  *   2. What a wait may be on (task_runner_check_park): a main- or
  *      parallel-queue task waiting on a cycle, or a main-queue task waiting
  *      on a trigger a detached task owns, is a named abort (child processes);
@@ -386,6 +388,122 @@ test_step_landed(void)
 }
 
 
+/* ---- 5: the deferred pass's idle hook stays inside the slice -------------- */
+
+/* Parks on a count until `*gate` drops to 0 (as a continuation parks on its
+ * load), then takes `after` steps. */
+struct Gated
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    int* gate;
+    int after;
+    int steps;
+};
+
+static int
+Gated_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Gated* self = (struct Gated*)base;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    TASK_AWAIT_JOIN(&self->task, &self->pt, *self->gate);
+    while( self->steps < self->after )
+    {
+        self->steps++;
+        PT_YIELD(&self->pt);
+    }
+    PT_END(&self->pt);
+}
+
+static struct ToriRS_TaskVTable k_gated_vtable = { .run = Gated_Run, .free = task_free_libc };
+
+static struct Gated*
+new_gated(
+    int* gate,
+    int after)
+{
+    struct Gated* t = calloc(1, sizeof(*t));
+
+    assert(t);
+    t->task.vtable = &k_gated_vtable;
+    snprintf(t->task.name, sizeof(t->task.name), "Gated");
+    t->gate = gate;
+    t->after = after;
+    PT_INIT(&t->pt);
+    return t;
+}
+
+/* The hook: "the parallel pump landed the load" -- drop the gate, once; the
+ * clock moves by `cost` as the pump takes its time. */
+struct IdleHook
+{
+    int* gate;
+    int calls;
+    uint64_t cost;
+};
+
+static int
+idle_hook(void* ud)
+{
+    struct IdleHook* h = ud;
+
+    h->calls++;
+    g_now_us += h->cost;
+    if( *h->gate <= 0 )
+        return 0;
+    *h->gate = 0;
+    ToriRS_CountDropped(h->gate);
+    return 1;
+}
+
+static void
+test_idle_hook_within_slice(void)
+{
+    /* Time left after the hook: the woken task steps on in the same pump,
+     * and a busy task that already had its turn steps only while the slice
+     * lasts. */
+    for( int spent = 0; spent < 2; spent++ )
+    {
+        struct Queues q;
+        int gate = 1;
+        struct Gated* woken = new_gated(&gate, 3);
+        struct IdleHook hook = { &gate, 0, spent ? 5000u : 10u };
+        enum TaskRunnerStat stat;
+
+        queues_init(&q);
+        ToriRS_TaskQueue_Add(q.deferred.queue, &woken->task);
+        q.deferred.idle = idle_hook;
+        q.deferred.idle_ud = &hook;
+        stat = TaskRunner_RunUntil(&q.deferred, g_now_us + 1000);
+        q.deferred.idle = NULL;
+        TEST_CHECK(hook.calls == 1);
+        if( !spent )
+        {
+            /* Woken with 990 us left: it runs to its end in this pump. */
+            TEST_CHECK(stat == TASK_RUNNER_IDLE);
+            TEST_CHECK(q.deferred.queue->head == NULL);
+        }
+        else
+        {
+            /* The hook took the slice: the woken task, which had its turn,
+             * is not stepped again past the deadline. */
+            TEST_CHECK(q.deferred.queue->head == &woken->task);
+            TEST_CHECK(woken->steps == 0);
+            TEST_CHECK(stat == TASK_RUNNER_SPENT || stat == TASK_RUNNER_WAITING);
+            /* The next frame's pump gives it its step. */
+            (void)TaskRunner_RunUntil(&q.deferred, g_now_us);
+            TEST_CHECK(woken->steps == 1);
+        }
+        queues_free(&q);
+    }
+    printf("  the deferred pass's load pump: a woken task steps on only while the slice lasts\n");
+}
+
+
 /* ---- 2: what a wait may be on, in child processes ------------------------- */
 
 /* Run `body` in a child; it must die by SIGABRT. */
@@ -549,6 +667,7 @@ main(void)
     test_deferred_waits();
     test_run_tree();
     test_step_landed();
+    test_idle_hook_within_slice();
     expect_abort(body_main_waits_on_a_cycle, "a main-queue task waiting on a cycle");
     expect_abort(body_parallel_waits_on_a_cycle, "a parallel-queue task waiting on a cycle");
     expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a detached task's trigger");

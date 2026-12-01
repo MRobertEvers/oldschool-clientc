@@ -123,7 +123,25 @@ struct TaskRunner
         void* ud,
         struct ToriRS_Task const* task);
     void* only_ud;
+    /** While set (the frame's deferred pass, app_deferred_floor_pass): a
+     *  pump (TaskRunner_RunUntil) whose tasks are all parked, with time left
+     *  in its slice, asks this to move what they wait on -- the parallel
+     *  queue's loads -- and goes on in the SAME pump if it did: a task it
+     *  readied has had its turn, so it is stepped again only while the slice
+     *  lasts. Returns 1 when it moved anything. */
+    int (*idle)(void* ud);
+    void* idle_ud;
+    /** Rounds `idle` moved something in the current pump (asserted bound:
+     *  TASK_RUNNER_IDLE_ROUNDS_MAX). */
+    int idle_rounds;
 };
+
+/* The most times one pump of a queue may hand its parked tasks' work to its
+ * owner (TaskRunner::idle) and go on. Each round is one more link of a chain
+ * of loads some task discovers step by step (a model, then its textures);
+ * every task's link lands in the same round, so the rounds are the longest
+ * chain, not the number of tasks. A pump past this is not converging. */
+#define TASK_RUNNER_IDLE_ROUNDS_MAX 64
 
 /* Which queue a runner is. 0 (none) is a runner of a test or a private
  * runner (the inventory drag's): it is held to no role's rules. */
@@ -1269,16 +1287,27 @@ TaskRunner_RunUntil(
     assert(runner);
     assert(runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE);
     TaskRunner_PumpBegin(runner);
+    runner->idle_rounds = 0;
     for( ;; )
     {
         stat = TaskRunner_StepUntil(runner, deadline_us);
-        if( stat != TASK_RUNNER_PROGRESSED )
-            break;
-        if( deadline_us != 0 && TaskRunner_Now(runner) >= deadline_us )
+        if( deadline_us != 0 && (stat == TASK_RUNNER_PROGRESSED || stat == TASK_RUNNER_WAITING) &&
+            TaskRunner_Now(runner) >= deadline_us )
         {
-            stat = TASK_RUNNER_SPENT;
+            stat = stat == TASK_RUNNER_WAITING ? stat : TASK_RUNNER_SPENT;
             break;
         }
+        if( stat == TASK_RUNNER_PROGRESSED )
+            continue;
+        /* Every task parked, time left: the owner moves what they wait on
+         * (TaskRunner::idle), and the pump goes on with what that readied. */
+        if( stat == TASK_RUNNER_WAITING && runner->idle && runner->idle(runner->idle_ud) )
+        {
+            runner->idle_rounds++;
+            assert(runner->idle_rounds <= TASK_RUNNER_IDLE_ROUNDS_MAX && "a pump's idle rounds are not converging");
+            continue;
+        }
+        break;
     }
     /* The slice is up, but a task a wake readied after the walk had passed
      * it -- a parent whose last sibling ended behind it -- has not had its

@@ -978,11 +978,11 @@ App_TaskJobFinish(
     struct ToriRS_TaskJob* job);
 
 /* The frame's DEFERRED PASS (app_run_background_floor's slice, app_frame.c):
- * the deferred queue up to `deadline_us`, and, when its tasks asked the
- * assets table for loads, the parallel queue pumped for them and the
- * deferred queue given its turn again under the same deadline -- so a
+ * ONE pump of the deferred queue up to `deadline_us`; when every task in it
+ * is parked with time left, the parallel queue is pumped for the loads they
+ * asked for and the same pump goes on while the slice lasts -- so a
  * continuation whose assets are resident or land this frame is applied in
- * this frame's pass. */
+ * this frame's pass when the slice allows, and in a frame-locked run always. */
 void
 app_deferred_floor_pass(
     struct App* app,
