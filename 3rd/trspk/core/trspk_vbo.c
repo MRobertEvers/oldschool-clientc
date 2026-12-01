@@ -117,7 +117,8 @@ trspk_vbo_storage_ensure(
     {
         uint32_t const before = vbo->page_count;
         while( vbo->page_count < pages_needed )
-            vbo->pages[vbo->page_count++] = (uint8_t*)TRSPK_PageAlloc(trspk_vbo_page_bytes(vbo));
+            vbo->pages[vbo->page_count++] =
+                vbo->transient ? NULL : (uint8_t*)TRSPK_PageAlloc(trspk_vbo_page_bytes(vbo));
         assert(vbo->page_count <= (UINT32_MAX >> TRSPK_PAGE_SHIFT));
         vbo->capacity = vbo->page_count << TRSPK_PAGE_SHIFT;
         if( s_storage_hook &&
@@ -210,6 +211,11 @@ trspk_vbo_place(
     assert(first <= UINT32_MAX - count);
     end = first + count;
     trspk_vbo_storage_ensure(vbo, end);
+    if( vbo->transient && vbo->pages )
+    {
+        uint32_t const from = vbo->vertex_count < first ? vbo->vertex_count : first;
+        trspk_vbo_materialize(vbo, from, end - from);
+    }
     if( end > vbo->vertex_count )
     {
         /* The page tail a pose skipped is zeroed too: an upload of the span
@@ -267,13 +273,75 @@ trspk_vbo_move(
 }
 
 void
+trspk_vbo_set_transient(
+    struct TRSPK_VBO* vbo,
+    bool transient)
+{
+    assert(vbo);
+    vbo->transient = transient;
+}
+
+void
+trspk_vbo_materialize(
+    struct TRSPK_VBO* vbo,
+    uint32_t first,
+    uint32_t count)
+{
+    assert(vbo);
+    if( count == 0u || !vbo->pages )
+        return;
+    assert(first + count <= vbo->capacity);
+    for( uint32_t page = first >> TRSPK_PAGE_SHIFT; page <= (first + count - 1u) >> TRSPK_PAGE_SHIFT; page++ )
+        if( !vbo->pages[page] )
+        {
+            vbo->pages[page] = (uint8_t*)TRSPK_PageAlloc(trspk_vbo_page_bytes(vbo));
+            assert(vbo->pages[page]);
+        }
+}
+
+uint32_t
+trspk_vbo_release_pages_below(
+    struct TRSPK_VBO* vbo,
+    uint32_t page)
+{
+    uint32_t released = 0u;
+    assert(vbo);
+    assert(vbo->transient);
+    if( !vbo->pages )
+        return 0u;
+    if( page > vbo->page_count )
+        page = vbo->page_count;
+    for( uint32_t i = 0u; i < page; i++ )
+        if( vbo->pages[i] )
+        {
+            TRSPK_PageFree(vbo->pages[i]);
+            vbo->pages[i] = NULL;
+            released++;
+        }
+    return released;
+}
+
+uint32_t
+trspk_vbo_resident_pages(const struct TRSPK_VBO* vbo)
+{
+    uint32_t n = 0u;
+    assert(vbo);
+    if( !vbo->pages )
+        return vbo->small ? 1u : 0u;
+    for( uint32_t i = 0u; i < vbo->page_count; i++ )
+        n += vbo->pages[i] ? 1u : 0u;
+    return n;
+}
+
+void
 trspk_vbo_release(struct TRSPK_VBO* vbo)
 {
     assert(vbo);
     if( vbo->pages )
     {
         for( uint32_t i = 0u; i < vbo->page_count; i++ )
-            TRSPK_PageFree(vbo->pages[i]);
+            if( vbo->pages[i] )
+                TRSPK_PageFree(vbo->pages[i]);
         TRSPK_FREE(vbo->pages);
     }
     TRSPK_FREE(vbo->small);

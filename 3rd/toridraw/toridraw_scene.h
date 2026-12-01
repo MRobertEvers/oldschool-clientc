@@ -661,6 +661,24 @@ bool
 ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene);
 
 /**
+ * The retained renderer's GPU world bytes in use (its builds' buffers) and
+ * the most two builds may take on this device; `cap` 0 when it keeps a CPU
+ * copy of its vertices, and the job's stage decision is then the heap's
+ * (trspk_bake). Said every frame step.
+ */
+void
+ToriDraw_SceneSetStageGpu(
+    struct ToriDraw_Scene* scene,
+    uint64_t in_use,
+    uint64_t cap);
+
+void
+ToriDraw_SceneStageGpu(
+    const struct ToriDraw_Scene* scene,
+    uint64_t* out_in_use,
+    uint64_t* out_cap);
+
+/**
  * The renderer is being replaced (a live renderer switch): the stage it held
  * goes with it. The stage is forgotten -- its pool's adoption sends an
  * ordinary BATCH_BEGIN .. END instead of a SWAP the next renderer could not

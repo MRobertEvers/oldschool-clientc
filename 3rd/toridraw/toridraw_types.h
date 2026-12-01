@@ -1248,6 +1248,11 @@ struct ToriDraw_Scene
     /** The renderer's world is on the replace path: not whole, not drawn
      *  (ToriDraw_SceneSetWorldPending). */
     bool world_pending;
+    /** The renderer's GPU world bytes in use and its cap for two builds
+     *  (ToriDraw_SceneSetStageGpu); cap 0: the renderer keeps a CPU copy,
+     *  and the heap decides. */
+    uint64_t stage_gpu_in_use;
+    uint64_t stage_gpu_cap;
     /** Models of cleared elements whose free was deferred
      *  (ToriDraw_SceneClearPoolDeferFree), freed a few at a time by
      *  ToriDraw_SceneGraveyardDrain. */

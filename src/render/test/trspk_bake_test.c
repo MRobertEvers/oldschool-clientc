@@ -653,6 +653,70 @@ test_gpu_reset(void)
 }
 
 static void
+test_free_after_upload(void)
+{
+    struct Fake f;
+    struct TRSPK_BakeCaps caps = caps_default();
+    struct TRSPK_VBO* vbo;
+    uint32_t most = 0u;
+    uint64_t in_use;
+    uint64_t cap;
+    printf("TEST: no CPU copy: a build's pages go once uploaded, at most two are resident\n");
+    caps.free_after_upload = true;
+    caps.gpu_world_cap_bytes = trspk_bake_gpu_cap_bytes(52u, false);
+    fake_init(&f, caps);
+    in_place(&f, 1, 20000);
+    vbo = trspk_batch32_vbo(f.build.world.batch);
+    CHECK(vbo->transient, "the drawn build's VBO is not transient");
+    for( int i = 0; i < 400 && ToriDraw_SceneWorldPending(f.scene); i++ )
+    {
+        (void)frame(&f, 0, 0u);
+        if( trspk_vbo_resident_pages(vbo) > most )
+            most = trspk_vbo_resident_pages(vbo);
+    }
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "never whole");
+    CHECK(vbo->page_count >= 20u, "the test build has %u pages", vbo->page_count);
+    CHECK(most <= 2u, "%u pages resident at once", most);
+    CHECK(trspk_vbo_resident_pages(vbo) <= 1u, "%u pages kept after the build", trspk_vbo_resident_pages(vbo));
+    CHECK(f.world_new_sent == 20000u, "uploaded %u of 20000 records", f.world_new_sent);
+    /* The stage rule's inputs: GPU bytes in use and the cap, on the scene. */
+    ToriDraw_SceneStageGpu(f.scene, &in_use, &cap);
+    CHECK(cap == caps.gpu_world_cap_bytes, "cap %llu", (unsigned long long)cap);
+    CHECK(in_use == (uint64_t)vbo->capacity * 52u, "in use %llu, buffer %llu", (unsigned long long)in_use,
+        (unsigned long long)vbo->capacity * 52u);
+    CHECK(vbo->capacity == trspk_world_slot_placed_vertices(&f.build.world) ||
+              vbo->capacity >= trspk_world_slot_placed_vertices(&f.build.world),
+        "sized below its placement");
+    fake_free(&f);
+}
+
+static void
+test_rebake_after_reset(void)
+{
+    struct Fake f;
+    struct TRSPK_BakeCaps caps = caps_default();
+    int bakes_before;
+    printf("TEST: no CPU copy: a GPU reset re-bakes the build from its records behind the blanked viewport\n");
+    caps.free_after_upload = true;
+    fake_init(&f, caps);
+    in_place(&f, 1, 5000);
+    for( int i = 0; i < 200 && ToriDraw_SceneWorldPending(f.scene); i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(frame(&f, 100, 0u) == 0, "held a whole build");
+    bakes_before = f.bakes;
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_GPU_RESET);
+    CHECK(ToriDraw_SceneWorldPending(f.scene), "a lost build is drawn");
+    CHECK(f.build.world.unbaked == 5000u, "%u of 5000 to bake again", f.build.world.unbaked);
+    for( int i = 0; i < 200 && ToriDraw_SceneWorldPending(f.scene); i++ )
+        CHECK(frame(&f, 100, 0u) == 100, "drew part of a build being baked again");
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "never whole again");
+    CHECK(f.bakes - bakes_before == 5000, "baked %d records again", f.bakes - bakes_before);
+    CHECK(f.build.world.uploaded_seq == f.build.world.baked_seq, "drawn before all of it was up");
+    CHECK(trspk_vbo_resident_pages(trspk_batch32_vbo(f.build.world.batch)) <= 1u, "the re-bake kept its pages");
+    fake_free(&f);
+}
+
+static void
 test_frame_locked_reads_no_clock(void)
 {
     static struct Fake a;
@@ -721,7 +785,7 @@ test_stage_heap_rule(void)
     CHECK(trspk_bake_stage_fits(600u * mb, 768u * mb, 104u * mb), "704 MB of 704 refused");
     CHECK(!trspk_bake_stage_fits(600u * mb, 768u * mb, 105u * mb), "705 MB of 704 allowed");
     CHECK(!trspk_bake_stage_fits(0u, 64u * mb, 1u), "a reservation inside the margin allowed");
-    CHECK(trspk_bake_stage_heap_bytes(25000u, 5200u) == 25000ull * 5200u * 9u / 8u, "9/8 of %llu",
+    CHECK(trspk_bake_stage_heap_bytes(25000u, 5200u) == 25000ull * 5200u, "no headroom: %llu",
         (unsigned long long)trspk_bake_stage_heap_bytes(25000u, 5200u));
     /* What a record cost is the scene's once a build is whole. */
     fake_init(&f, caps_default());
@@ -752,6 +816,8 @@ main(void)
     test_frame_locked_reads_no_clock();
     test_withheld_frame_bakes();
     test_gpu_reset();
+    test_free_after_upload();
+    test_rebake_after_reset();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

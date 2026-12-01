@@ -52,6 +52,30 @@ trspk_bake_scene(struct TRSPK_Bake const* bake)
     return scene;
 }
 
+/* A slot's VBO, transient on a back end that keeps no CPU copy. */
+static void
+trspk_bake_slot_transient(
+    struct TRSPK_Bake* bake,
+    struct TRSPK_WorldSlot* slot)
+{
+    if( bake->caps.free_after_upload && slot->batch )
+        trspk_vbo_set_transient(trspk_batch32_vbo(slot->batch), true);
+}
+
+/* Up whole: what is below the page being filled is on the GPU alone now. */
+static void
+trspk_bake_release_uploaded(
+    struct TRSPK_Bake* bake,
+    struct TRSPK_WorldSlot* slot)
+{
+    struct TRSPK_VBO* vbo;
+    if( !bake->caps.free_after_upload || !slot->batch )
+        return;
+    vbo = trspk_batch32_vbo(slot->batch);
+    if( vbo->transient )
+        bake->pages_released += trspk_vbo_release_pages_below(vbo, vbo->vertex_count >> TRSPK_PAGE_SHIFT);
+}
+
 void
 trspk_bake_init(
     struct TRSPK_Bake* bake,
@@ -147,6 +171,7 @@ trspk_bake_event(
     world = &bake->build->world;
     if( event == TRSPK_BAKE_EV_STAGE_BEGIN )
     {
+        trspk_bake_slot_transient(bake, &bake->build->stage);
         bake->stage_sent_frames = 0u;
         bake->stage_prepared_said = false;
         trspk_bake_prof_event(bake, "stage_begin", 0u, 0u);
@@ -157,6 +182,13 @@ trspk_bake_event(
         struct TRSPK_WorldBuild* build = bake->build;
         build->world.uploaded_seq = 0u;
         build->stage.uploaded_seq = 0u;
+        /* No CPU copy to send again: baked again, from the records. */
+        if( bake->caps.free_after_upload )
+        {
+            trspk_world_slot_rebake(&build->world);
+            if( trspk_world_build_stage_open(build) )
+                trspk_world_slot_rebake(&build->stage);
+        }
         /* The replace path until it is all up again: nothing is drawn from
          * a buffer the GPU lost. */
         if( build->world.drawable && build->world.record_count > 0u )
@@ -187,7 +219,10 @@ trspk_bake_event(
      * prepared stage swaps in whole and is drawn at once.
      */
     if( event == TRSPK_BAKE_EV_BEGIN )
+    {
+        trspk_bake_slot_transient(bake, &bake->build->world);
         trspk_bake_set_replacing(bake, true);
+    }
     else if( event == TRSPK_BAKE_EV_CLEAR )
         trspk_bake_set_replacing(bake, false);
     else if( event == TRSPK_BAKE_EV_SWAP )
@@ -283,8 +318,14 @@ trspk_bake_upload_world(struct TRSPK_Bake* bake)
         uint32_t const sent_seq = world->baked_seq;
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_UP_WORLD, 1u, bytes,
             bytes = bake->backend.upload(bake->backend.ctx, TRSPK_BAKE_SIDE_WORLD, &complete));
-        if( complete )
+        /* A re-bake begun inside the upload (a GPU loss) restarted the
+         * sequence: what was sent is not this build's any more. */
+        if( complete && world->baked_seq >= sent_seq )
+        {
             world->uploaded_seq = sent_seq;
+            if( world->unbaked == 0u || world->baked_seq == sent_seq )
+                trspk_bake_release_uploaded(bake, world);
+        }
     }
     /* What is left of writes into a buffer the GPU may be drawing from: a
      * whole, drawn build patched (a texture's scroll bytes landing late), or
@@ -356,7 +397,29 @@ trspk_bake_stage_heap_bytes(
     uint64_t estimate,
     uint64_t record_bytes)
 {
-    return estimate * record_bytes + estimate * record_bytes / 8u;
+    return estimate * record_bytes;
+}
+
+uint64_t
+trspk_bake_gpu_cap_bytes(
+    uint32_t vertex_bytes,
+    bool low_memory)
+{
+    uint64_t const page_bytes = (uint64_t)TRSPK_PAGE_VERTICES * vertex_bytes;
+    return (low_memory ? TRSPK_BAKE_SCENE_PAGE_CAP + 16u : 2u * TRSPK_BAKE_SCENE_PAGE_CAP) * page_bytes;
+}
+
+/* The GPU world bytes in use: the two builds' buffers as sized. */
+static uint64_t
+trspk_bake_gpu_in_use(struct TRSPK_Bake const* bake)
+{
+    struct TRSPK_WorldBuild const* build = bake->build;
+    uint64_t bytes = 0u;
+    if( build->world.batch )
+        bytes += (uint64_t)trspk_batch32_vbo(build->world.batch)->capacity * bake->caps.vertex_bytes;
+    if( build->stage.batch )
+        bytes += (uint64_t)trspk_batch32_vbo(build->stage.batch)->capacity * bake->caps.vertex_bytes;
+    return bytes;
 }
 
 bool
@@ -439,7 +502,7 @@ trspk_bake_frame(
             late = trspk_bake_wanted(bake, &budget) || trspk_bake_slot(bake, &build->world, &budget);
         if( !late && stage_ready )
         {
-            /* Sized once, before its first bake, for every add plus an eighth,
+            /* Sized once, before its first bake, for every add exactly as placed,
              * so neither buffer grows under the bake. (A stage the heap could
              * not hold was never begun: trspk_bake_stage_fits.) */
             uint64_t const reserve = trspk_world_build_stage_reserve_wanted(build);
@@ -461,8 +524,11 @@ trspk_bake_frame(
         TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_UP_STAGE, 1u, bytes,
             bytes = bake->backend.upload(bake->backend.ctx, TRSPK_BAKE_SIDE_STAGE, &complete));
         (void)bytes;
-        if( complete )
+        if( complete && stage->baked_seq >= sent_seq )
+        {
             stage->uploaded_seq = sent_seq;
+            trspk_bake_release_uploaded(bake, stage);
+        }
         if( complete && stage->unbaked == 0u )
         {
             ToriDraw_SceneStageBatchMarkPrepared(trspk_bake_scene(bake), stage->batch_id);
@@ -476,6 +542,12 @@ trspk_bake_frame(
         }
     }
     (void)trspk_bake_upload_world(bake);
+    {
+        struct ToriDraw_Scene* const scene = *bake->backend.scene;
+        if( scene )
+            ToriDraw_SceneSetStageGpu(
+                scene, trspk_bake_gpu_in_use(bake), bake->caps.free_after_upload ? bake->caps.gpu_world_cap_bytes : 0u);
+    }
     /* The replace path ends on the frame the build is whole and up: the next
      * frame draws all of it. */
     if( bake->replacing && build->world.drawable && build->world.unbaked == 0u &&

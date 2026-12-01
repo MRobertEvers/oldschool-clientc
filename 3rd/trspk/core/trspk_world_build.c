@@ -520,7 +520,45 @@ trspk_world_build_stage_reserve_wanted(struct TRSPK_WorldBuild* build)
                             : trspk_batch32_vbo(build->stage.batch)->vertex_count != 0u) ||
         build->stage.record_vertices == 0u )
         return 0u;
-    return build->stage.record_vertices + build->stage.record_vertices / 8u;
+    return trspk_world_slot_placed_vertices(&build->stage);
+}
+
+uint64_t
+trspk_world_slot_placed_vertices(const struct TRSPK_WorldSlot* w)
+{
+    uint64_t cursor = 0u;
+    assert(w);
+    /* Records are placed in arrival order, a pose never crossing a page
+     * (trspk_vbo_place): the exact span, with no headroom guessed. */
+    for( uint32_t r = 0u; r < w->record_count; r++ )
+    {
+        uint64_t const n = w->records[r].vertex_count;
+        if( n == 0u )
+            continue;
+        if( (cursor >> TRSPK_PAGE_SHIFT) != ((cursor + n - 1u) >> TRSPK_PAGE_SHIFT) )
+            cursor = ((cursor >> TRSPK_PAGE_SHIFT) + 1u) << TRSPK_PAGE_SHIFT;
+        cursor += n;
+    }
+    return cursor;
+}
+
+void
+trspk_world_slot_rebake(struct TRSPK_WorldSlot* w)
+{
+    assert(w);
+    /* Every record baked again into the place it already has (its pose
+     * reservation stands); detached ones stay out. */
+    w->unbaked = 0u;
+    for( uint32_t r = 0u; r < w->record_count; r++ )
+    {
+        w->records[r].baked = false;
+        w->records[r].bake_seq = 0u;
+        if( !trspk_element_mask_test(&w->detached, w->records[r].element_id) )
+            w->unbaked++;
+    }
+    w->baked_seq = 0u;
+    w->uploaded_seq = 0u;
+    w->prefill_cursor = 0u;
 }
 
 void

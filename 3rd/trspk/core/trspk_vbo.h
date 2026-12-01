@@ -87,7 +87,36 @@ struct TRSPK_VBO
     /* What this buffer is ("world build", "static models"), for the storage
      * hook. A string literal; NULL reads as "vbo". */
     char const* label;
+    /* TRANSIENT (a world build on a back end that keeps no CPU copy): a page
+     * is made only when a pose is placed in it, and given back once it has
+     * been uploaded (trspk_vbo_release_pages_below); a released page's slot
+     * stays NULL and its vertices live on the GPU alone. */
+    bool transient;
 };
+
+void
+trspk_vbo_set_transient(
+    struct TRSPK_VBO* vbo,
+    bool transient);
+
+/* Make the pages under [first, first + count) resident again (a pose baked
+ * a second time into a released page: a re-bake after a GPU loss). */
+void
+trspk_vbo_materialize(
+    struct TRSPK_VBO* vbo,
+    uint32_t first,
+    uint32_t count);
+
+/* Give back every resident page below `page` (the caller has uploaded them);
+ * returns how many. Only a transient VBO. */
+uint32_t
+trspk_vbo_release_pages_below(
+    struct TRSPK_VBO* vbo,
+    uint32_t page);
+
+/* Pages that hold CPU memory now. */
+uint32_t
+trspk_vbo_resident_pages(const struct TRSPK_VBO* vbo);
 
 /*
  * Told when a VBO's pages pass another TRSPK_VBO_REPORT_PAGES: which buffer,

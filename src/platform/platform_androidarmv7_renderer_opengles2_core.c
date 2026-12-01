@@ -1978,7 +1978,7 @@ es2_batch_end(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     if( !trspk_world_build_end(&renderer->build, command->batch_id) )
         return;
     es2_world_side_claim_pages(
-        renderer, renderer->world_side, world->record_vertices + world->record_vertices / 8u);
+        renderer, renderer->world_side, trspk_world_slot_placed_vertices(world));
     es2_world_sides_sync(renderer);
     es2_static_primary_rebuild(renderer);
     renderer->static_primary_partial = world->unbaked > 0u;
@@ -2098,7 +2098,7 @@ es2_world_swap(
     es2_world_side_claim_pages(
         renderer,
         renderer->world_side,
-        renderer->build.world.record_vertices + renderer->build.world.record_vertices / 8u);
+        trspk_world_slot_placed_vertices(&renderer->build.world));
     if( renderer->low_memory )
         es2_world_side_gpu_release(renderer, 1u - renderer->world_side);
     renderer->static_batch_upload_pending = true;

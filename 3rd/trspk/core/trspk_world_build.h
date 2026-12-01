@@ -326,13 +326,23 @@ trspk_world_build_swap(
     struct TRSPK_WorldBuild* build,
     int batch_id);
 
-/* The stage's whole size plus an eighth, to reserve before its first bake
+/* The stage's whole size as placed, to reserve before its first bake
  * (its adds arrive together, so neither buffer grows mid-bake), or 0 once
  * reserved or while empty. "Reserved" is "has baked anything": a paged
  * build's pages grow a page at a time, so its lane reserves GPU pages for
  * this many vertices rather than CPU storage. */
 uint64_t
 trspk_world_build_stage_reserve_wanted(struct TRSPK_WorldBuild* build);
+
+/* The vertices `w`'s records take once placed in arrival order, page breaks
+ * included: what its storage is sized to (no headroom). */
+uint64_t
+trspk_world_slot_placed_vertices(const struct TRSPK_WorldSlot* w);
+
+/* Every record of `w` unbaked again, in place (a re-bake after a GPU loss on
+ * a back end that keeps no CPU copy). */
+void
+trspk_world_slot_rebake(struct TRSPK_WorldSlot* w);
 
 /* Free the retired build's storage and start the stage empty. The lane
  * re-points anything that held the old batch's VBO. */

@@ -6747,7 +6747,7 @@ d3d9_world_end(
     if( !trspk_world_build_end(&renderer->build, command->batch_id) )
         return;
     d3d9_world_side_claim_pages(
-        renderer, renderer->world_side, world->record_vertices + world->record_vertices / 8u);
+        renderer, renderer->world_side, trspk_world_slot_placed_vertices(world));
     d3d9_world_sides_sync(renderer);
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_BATCH_BUILDS, 1);
@@ -6844,7 +6844,7 @@ d3d9_world_swap(
     d3d9_world_side_claim_pages(
         renderer,
         renderer->world_side,
-        renderer->build.world.record_vertices + renderer->build.world.record_vertices / 8u);
+        trspk_world_slot_placed_vertices(&renderer->build.world));
     renderer->static_batch_upload_pending = true;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->rebuild_log )

@@ -144,7 +144,28 @@ struct TRSPK_BakeCaps
     /* The world vertex's attribute formats and the buffer's usage hint, for
      * the bake profile (a static string, e.g. "f32x3 un8x4 ... STATIC"). */
     char const* layout;
+    /* NO CPU COPY: a build's pages are given back once uploaded (its VBOs are
+     * transient, trspk_vbo.h), a GPU loss re-bakes it from its records, and
+     * nothing reads baked vertices back (no texture scroll is patched into
+     * them). False on a lane that reads them every frame (the ES2/ES3
+     * painters) or keeps them for a device reset (D3D9, GL3 here). */
+    bool free_after_upload;
+    /* The GPU world bytes two builds may hold together; with
+     * free_after_upload the job's stage decision is in these bytes
+     * (ToriDraw_SceneStageGpu), not the heap. trspk_bake_gpu_cap_bytes. */
+    uint64_t gpu_world_cap_bytes;
 };
+
+/* The world vertex pages a scene may take (the largest seen, Falador's 67,
+ * plus a fifth: logs/taskq/bake_design/NOTES.md 6.4), and the GPU cap that
+ * gives: two scenes on a desktop, one scene and two 8-page arenas spare on a
+ * low-memory device. */
+#define TRSPK_BAKE_SCENE_PAGE_CAP 80u
+
+uint64_t
+trspk_bake_gpu_cap_bytes(
+    uint32_t vertex_bytes,
+    bool low_memory);
 
 /* The mechanism, a renderer's. `ctx` is passed back to each. */
 struct TRSPK_BakeBackend
@@ -224,6 +245,8 @@ struct TRSPK_Bake
     /* Writes into a buffer the GPU may be drawing from, by cause. */
     uint64_t drawn_writes[TRSPK_BAKE_WRITE_COUNT];
     uint64_t drawn_write_bytes[TRSPK_BAKE_WRITE_COUNT];
+    /* Pages given back after their upload (free_after_upload). */
+    uint64_t pages_released;
     /* After-frame steps since the stage's adds were all sent. */
     uint32_t stage_sent_frames;
     /* The scene was told the open stage is prepared. */
@@ -307,7 +330,7 @@ trspk_bake_host_frame_end(bool can_upload);
  * (logs/taskq/rebuild_bake_review: the interim guard until the GPU pool's
  * cap replaces it, logs/taskq/bake_design/NOTES.md 10.5):
  *
- *   heap_in_use + estimate x record_bytes x 9/8  <=  reservation - 64 MB
+ *   heap_in_use + estimate x record_bytes  <=  reservation - 64 MB
  *
  * `record_bytes` is what one record of the drawn build cost its CPU copy
  * (ToriDraw_SceneStageRecordBytes), `estimate` the records the stage will

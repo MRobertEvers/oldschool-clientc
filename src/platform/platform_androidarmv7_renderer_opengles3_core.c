@@ -968,126 +968,23 @@ es3_scene_texture(
     return ToriDraw_TextureMapGet(&ToriDraw_SceneTexState(renderer->scene)->texture_map, tex_id);
 }
 
-/*
- * Patch the anim bytes of every baked triangle that samples `tex_id`.
- *
- * Geometry can be baked before its asynchronously requested texture is in the
- * scene map, and at that point its scroll is unknown. When the texture lands
- * this walks the retained buffers once -- the triangle config words say which
- * faces are its -- and rewrites three bytes per corner. UVs are untouched:
- * the wrap and the tile mapping are per fragment, so nothing else about the
- * vertex depended on knowing the texture.
- */
-static bool
-es3_refresh_anim_range(
-    struct TRSPK_VBO* vbo,
-    const struct TRSPK_Triangles* triangles,
-    uint32_t vertex_base,
-    uint32_t vertex_count,
-    int tex_id,
-    uint8_t anim_u,
-    uint8_t anim_v)
-{
-    bool changed = false;
-    uint32_t vertex_offset;
-    uint32_t first_changed = UINT32_MAX;
-    uint32_t last_changed = 0u;
-
-    assert(vbo);
-    assert(triangles);
-    /* Every world format here begins with the same 28 bytes
-     * (es3_os235sailing_vertex.h, es3_os241tfa_vertex.h), so the scroll bytes
-     * are at the same offset at any stride. */
-    assert(vbo->format == TRSPK_VERTEX_FORMAT_GLES2_OS1 || vbo->format == TRSPK_VERTEX_FORMAT_ES3_OS235SAILING ||
-           vbo->format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA);
-    if( vbo->capacity == 0u || triangles->cap == 0u ||
-        vertex_count % 3u != 0u || vertex_base > vbo->vertex_count ||
-        vertex_count > vbo->vertex_count - vertex_base )
-        return false;
-    for( vertex_offset = 0u; vertex_offset < vertex_count; vertex_offset += 3u )
-    {
-        uint32_t vertex_index = vertex_base + vertex_offset;
-        uint32_t triangle_index = trspk_triangles_index_from_vertex(vertex_index);
-        uint32_t corner;
-        if( triangle_index >= triangles->cap ||
-            trspk_triangles_get(triangles, triangle_index) != tex_id )
-            continue;
-        for( corner = 0u; corner < 3u; corner++ )
-        {
-            struct TRSPK_VertexGLES2Os1* vertex =
-                TRSPK_VBO_AT(vbo, struct TRSPK_VertexGLES2Os1, vertex_index + corner);
-            if( vertex->anim_u == anim_u && vertex->anim_v == anim_v )
-                continue;
-            vertex->anim_u = anim_u;
-            vertex->anim_v = anim_v;
-            changed = true;
-        }
-        if( changed )
-        {
-            if( vertex_index < first_changed )
-                first_changed = vertex_index;
-            last_changed = vertex_index + 3u;
-        }
-    }
-    if( changed )
-        trspk_vbo_mark_dirty_range(vbo, first_changed, last_changed - first_changed);
-    return changed;
-}
-
+/* A texture's scroll, known now (its texels landed): its tile's entry in the
+ * scroll table. No baked vertex is touched (es3_core.h, tile_anim). */
 static void
 es3_refresh_texture_animation(
     struct TRSPK_Renderer_ES3* renderer,
     int tex_id)
 {
-    const struct ToriDraw_Texture* texture = es3_scene_texture(renderer, tex_id);
     uint8_t anim_u;
     uint8_t anim_v;
-    uint32_t group_index;
-
+    int slot;
     assert(renderer);
-    es3_texture_anim_bytes(texture, &anim_u, &anim_v);
-    for( group_index = 0u; group_index < TRSPK_VBO_GROUP_COUNT; group_index++ )
-    {
-        struct ES3ModelGroup* group = &renderer->groups[group_index];
-        uint32_t slot_index;
-        if( !group->arena || !group->vbo_cpu )
-            continue;
-        for( slot_index = 0u; slot_index < group->arena->slot_count; slot_index++ )
-        {
-            const struct TRSPK_ModelSlot* model_slot = &group->arena->slots[slot_index];
-            if( !trspk_modelslot_is_alive(model_slot) )
-                continue;
-            (void)es3_refresh_anim_range(
-                group->vbo_cpu,
-                &group->triangles,
-                model_slot->vertex_base,
-                model_slot->tri_count * 3u,
-                tex_id,
-                anim_u,
-                anim_v);
-        }
-    }
-    /* Both builds: a stage baked before the texture arrived is drawn after
-     * the swap. The span a refresh changes is marked dirty, and a build's
-     * upload sends whatever is dirty. */
-    {
-        struct TRSPK_WorldSlot* const slots[2] = { &renderer->build.world, &renderer->build.stage };
-        for( uint32_t s = 0u; s < 2u; s++ )
-        {
-            struct TRSPK_VBO* vbo;
-            if( !slots[s]->batch )
-                continue;
-            vbo = trspk_batch32_vbo(slots[s]->batch);
-            (void)es3_refresh_anim_range(
-                vbo,
-                trspk_batch32_triangles(slots[s]->batch),
-                0u,
-                vbo->vertex_count,
-                tex_id,
-                anim_u,
-                anim_v);
-        }
-    }
+    assert(tex_id >= 0 && tex_id < TORIDRAW_TEXTURE_ID_CAPACITY);
+    slot = renderer->tex_slot_of_id[tex_id];
+    if( slot < 0 )
+        return;
+    es3_texture_anim_bytes(es3_scene_texture(renderer, tex_id), &anim_u, &anim_v);
+    renderer->tile_anim[slot] = (uint16_t)(anim_u | ((uint16_t)anim_v << 8));
 }
 
 bool
@@ -1582,7 +1479,15 @@ es3_ensure_build_vbo(
     if( !es3_check_error("world build buffer") )
         return false;
     gpu->vertex_capacity = capacity;
-    trspk_vbo_set_dirty(trspk_batch32_vbo(slot->batch));
+    /* A buffer made anew holds none of the build. A transient one (no CPU
+     * copy) is baked again from its records; otherwise all of it goes up. */
+    if( trspk_batch32_vbo(slot->batch)->transient )
+    {
+        if( slot->baked_seq > 0u )
+            trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
+    }
+    else
+        trspk_vbo_set_dirty(trspk_batch32_vbo(slot->batch));
     return true;
 }
 
@@ -1831,7 +1736,7 @@ es3_world_swap(
         renderer,
         &renderer->build.world,
         &renderer->world_gpu,
-        renderer->build.world.record_vertices + renderer->build.world.record_vertices / 8u);
+        trspk_world_slot_placed_vertices(&renderer->build.world));
     es3_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
@@ -2178,6 +2083,11 @@ es3_bake_face_atlas(
             out->tile_row = (uint8_t)((uint32_t)slot / ES3_ATLAS_COLS);
             es3_texture_anim_bytes(
                 es3_scene_texture(renderer, face->tex_id), &out->anim_u, &out->anim_v);
+            /* The scroll is the tile's (the scroll table), not the vertex's:
+             * a texture landing later changes the table, never this vertex. */
+            renderer->tile_anim[slot] = (uint16_t)(out->anim_u | ((uint16_t)out->anim_v << 8));
+            out->anim_u = ES3_ANIM_FROM_TILE;
+            out->anim_v = ES3_ANIM_FROM_TILE;
         }
         else
         {
@@ -3259,7 +3169,9 @@ es3_ring_upload(
 void
 es3_world_block_upload(struct TRSPK_Renderer_ES3* renderer)
 {
-    float block[24];
+    /* 24 floats (matrix, clock, eye), then the scroll table: 256 tiles of two
+     * bytes in 32 uvec4 (es3_shaders.h, u_tile_anim). */
+    float block[24 + ES3_ATLAS_SLOTS / 2u];
     assert(renderer);
     if( !renderer->world_ubo )
     {
@@ -3281,6 +3193,8 @@ es3_world_block_upload(struct TRSPK_Renderer_ES3* renderer)
     block[21] = renderer->world_block_eye[1];
     block[22] = renderer->world_block_eye[2];
     block[23] = 1.0f;
+    _Static_assert(sizeof(renderer->tile_anim) == (ES3_ATLAS_SLOTS / 2u) * sizeof(float), "the table fills its words");
+    memcpy(&block[24], renderer->tile_anim, sizeof(renderer->tile_anim));
     glBindBuffer(GL_UNIFORM_BUFFER, renderer->world_ubo);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, (GLsizeiptr)sizeof(block), block);
 }
@@ -3727,6 +3641,8 @@ es3_renderer_new(
     renderer->actor_world_cache_enabled = es3_lever_neon_default("TORIRS_ES3_ACTOR_WORLD_CACHE");
     for( texture = 0; texture < TORIDRAW_TEXTURE_ID_CAPACITY; texture++ )
         renderer->tex_slot_of_id[texture] = -1;
+    for( uint32_t tile = 0u; tile < ES3_ATLAS_SLOTS; tile++ )
+        renderer->tile_anim[tile] = (uint16_t)(TRSPK_VERTEX_GLES2_ANIM_STILL | (TRSPK_VERTEX_GLES2_ANIM_STILL << 8));
     trspk_pose_table_init(&renderer->poses);
     trspk_world_build_init(&renderer->build, renderer->vertex_format,
         torirs_env_prep_target_us(), torirs_env_prep_slice_us());
@@ -4416,7 +4332,12 @@ es3_init_gl(
      * nothing it uploaded is drawn until it is up again, and the scene hears
      * the stage is not prepared any more (TRSPK_BAKE_EV_GPU_RESET). */
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
-    if( renderer->build.world.drawable )
+    /* No CPU copy (every lane but the painter): re-baked from the records,
+     * behind the blanked viewport, by the event above. */
+    renderer->bake.caps.free_after_upload = depth_bits > 0;
+    renderer->bake.caps.gpu_world_cap_bytes =
+        trspk_bake_gpu_cap_bytes(renderer->vertex_size, renderer->low_memory);
+    if( !renderer->bake.caps.free_after_upload && renderer->build.world.drawable )
     {
         uint64_t bytes = 0u;
         renderer->world_gpu.upload_pending = true;
@@ -4424,7 +4345,7 @@ es3_init_gl(
         if( !es3_upload_build(renderer, &renderer->build.world, &renderer->world_gpu, &bytes) )
             goto fail;
     }
-    if( trspk_world_build_stage_open(&renderer->build) )
+    if( !renderer->bake.caps.free_after_upload && trspk_world_build_stage_open(&renderer->build) )
     {
         renderer->stage_gpu.upload_pending = true;
         trspk_vbo_set_dirty(trspk_batch32_vbo(renderer->build.stage.batch));

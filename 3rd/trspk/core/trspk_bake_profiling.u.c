@@ -190,7 +190,8 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         "\"draw\":[%.1f,%.1f],\"held\":%llu,\"interval_max\":%.1f,\"render_max\":%.1f,\"gpu_lag_max\":%u,"
         "\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu,\"after_write\":[%u,%.2f,%.3f],\"other\":[%u,%.2f,%.3f],"
         "\"vertex_bytes\":%u,\"layout\":\"%s\",\"device\":\"%s\","
-        "\"drawn_writes\":[%llu,%llu,%llu],\"drawn_write_mb\":[%.1f,%.1f,%.1f]}",
+        "\"drawn_writes\":[%llu,%llu,%llu],\"drawn_write_mb\":[%.1f,%.1f,%.1f],"
+        "\"cpu_pages\":[%u,%u],\"pages_released\":%llu}",
         s->opened_by,
         s->records,
         s->unbaked_at_open,
@@ -229,7 +230,10 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         (unsigned long long)bake->drawn_writes[TRSPK_BAKE_WRITE_POSE],
         (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_WORLD] / 1048576.0,
         (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_SCROLL] / 1048576.0,
-        (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_POSE] / 1048576.0);
+        (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_POSE] / 1048576.0,
+        bake->build->world.batch ? trspk_vbo_resident_pages(trspk_batch32_vbo(bake->build->world.batch)) : 0u,
+        bake->build->stage.batch ? trspk_vbo_resident_pages(trspk_batch32_vbo(bake->build->stage.batch)) : 0u,
+        (unsigned long long)bake->pages_released);
     bake->backend.report(bake->backend.ctx, "bake_profile", json);
 }
 

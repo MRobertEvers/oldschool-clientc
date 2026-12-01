@@ -81,8 +81,17 @@
     "layout(std140) uniform WorldBlock {\n" \
     "    mat4 u_matrix;\n" \
     "    vec4 u_clock_pad;\n" \
+    "    vec4 u_eye_unused;\n" \
+    "    uvec4 u_tile_anim[32];\n" \
     "};\n" \
-    "#define u_clock (u_clock_pad.x)\n"
+    "#define u_clock (u_clock_pad.x)\n" \
+    "vec2 es3_tile_anim(uvec4 info) {\n" \
+    "    if (info.z != 255u || info.w != 255u) return (vec2(info.zw) - 128.0) * (1.0 / 128.0);\n" \
+    "    uint tile = info.y * 16u + info.x;\n" \
+    "    uint word = u_tile_anim[tile >> 3u][(tile >> 1u) & 3u];\n" \
+    "    uint pair = (word >> ((tile & 1u) * 16u)) & 65535u;\n" \
+    "    return (vec2(float(pair & 255u), float(pair >> 8u)) - 128.0) * (1.0 / 128.0);\n" \
+    "}\n"
 
 static const char* const es3_world_vertex_shader =
     ES3_VERTEX_PREAMBLE
@@ -98,7 +107,7 @@ static const char* const es3_world_vertex_shader =
     "void main() {\n"
     "    gl_Position = u_matrix * vec4(a_position, 1.0);\n"
     "    v_color = a_color;\n"
-    "    vec2 anim = (vec2(a_texinfo.zw) - 128.0) * (1.0 / 128.0);\n"
+    "    vec2 anim = es3_tile_anim(a_texinfo);\n"
     "    v_texcoord = a_texcoord + u_clock * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
     "    v_tile = vec2(a_texinfo.xy) * " ES3_SHADER_ATLAS_CELL ";\n"
@@ -219,7 +228,7 @@ static const char* const es3_world_os235sailing_vertex_shader =
     "        gl_Position.z = min(2.0 * key / KEY_MAX - 1.0, 1.0) * gl_Position.w;\n"
     "    }\n"
     "    v_color = a_color;\n"
-    "    vec2 anim = (vec2(a_texinfo.zw) - 128.0) * (1.0 / 128.0);\n"
+    "    vec2 anim = es3_tile_anim(a_texinfo);\n"
     "    v_texcoord = a_texcoord + u_clock * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
     "    v_tile = vec2(a_texinfo.xy) * " ES3_SHADER_ATLAS_CELL ";\n"
@@ -240,8 +249,16 @@ static const char* const es3_world_os235sailing_vertex_shader =
     "    mat4 u_matrix;\n" \
     "    vec4 u_clock_pad;\n" \
     "    vec4 u_eye;\n" \
+    "    uvec4 u_tile_anim[32];\n" \
     "};\n" \
-    "#define u_clock (u_clock_pad.x)\n"
+    "#define u_clock (u_clock_pad.x)\n" \
+    "vec2 es3_tile_anim(uvec4 info) {\n" \
+    "    if (info.z != 255u || info.w != 255u) return (vec2(info.zw) - 128.0) * (1.0 / 128.0);\n" \
+    "    uint tile = info.y * 16u + info.x;\n" \
+    "    uint word = u_tile_anim[tile >> 3u][(tile >> 1u) & 3u];\n" \
+    "    uint pair = (word >> ((tile & 1u) * 16u)) & 65535u;\n" \
+    "    return (vec2(float(pair & 255u), float(pair >> 8u)) - 128.0) * (1.0 / 128.0);\n" \
+    "}\n"
 
 /*
  * And its texel lookup, the client's [class171.method5476]: a textured
@@ -294,7 +311,7 @@ static const char* const es3_world_os241tfa_vertex_shader =
     "        gl_Position.z = min(2.0 * key / KEY_MAX - 1.0, 1.0) * gl_Position.w;\n"
     "    }\n"
     "    v_color = a_color;\n"
-    "    vec2 anim = (vec2(a_texinfo.zw) - 128.0) * (1.0 / 128.0);\n"
+    "    vec2 anim = es3_tile_anim(a_texinfo);\n"
     "    v_texcoord = a_texcoord + u_clock * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
     "    v_tile = vec2(a_texinfo.xy) * " ES3_SHADER_ATLAS_CELL ";\n"

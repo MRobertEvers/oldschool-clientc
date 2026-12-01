@@ -145,6 +145,10 @@ struct TRSPK_PoseKey;
 #define ES3_ATLAS_DIM 2048u
 #define ES3_ATLAS_COLS 16u
 #define ES3_ATLAS_SLOTS 256u
+/* A textured vertex's scroll bytes: "my tile's entry in the scroll table".
+ * Never a real pair: a texture scrolls along one axis, so the other byte is
+ * the still 128. */
+#define ES3_ANIM_FROM_TILE 255u
 /*
  * The model arena's page. A slot never crosses a page boundary, which under
  * 16-bit indexing was what made every model reachable from one attribute
@@ -803,6 +807,13 @@ struct TRSPK_Renderer_ES3
     int tex_slot_of_id[TORIDRAW_TEXTURE_ID_CAPACITY];
     uint8_t tex_resident[ES3_ATLAS_SLOTS];
     uint32_t tex_slot_next;
+    /* THE SCROLL TABLE: each atlas tile's texture scroll, the two biased
+     * bytes (u | v << 8) a vertex used to carry, sent every frame in the world
+     * block (u_tile_anim). A textured vertex stores ES3_ANIM_FROM_TILE and the
+     * shader looks its tile up, so a texture that lands after its faces were
+     * baked changes one entry and no vertex: nothing reads baked vertices
+     * back, and a build keeps no CPU copy (core/trspk_bake.h). */
+    uint16_t tile_anim[ES3_ATLAS_SLOTS];
     /* Scratch for an upload whose SOURCE is not a straight sub-rectangle of
      * one buffer (an ARGB->RGBA swizzle, a glyph expansion). A plain
      * sub-rectangle needs none: GL_UNPACK_ROW_LENGTH hands the wider buffer

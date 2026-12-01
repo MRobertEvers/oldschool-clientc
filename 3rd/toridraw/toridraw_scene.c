@@ -1684,6 +1684,30 @@ ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene)
 }
 
 void
+ToriDraw_SceneSetStageGpu(
+    struct ToriDraw_Scene* scene,
+    uint64_t in_use,
+    uint64_t cap)
+{
+    assert(scene);
+    scene->stage_gpu_in_use = in_use;
+    scene->stage_gpu_cap = cap;
+}
+
+void
+ToriDraw_SceneStageGpu(
+    const struct ToriDraw_Scene* scene,
+    uint64_t* out_in_use,
+    uint64_t* out_cap)
+{
+    assert(scene);
+    assert(out_in_use);
+    assert(out_cap);
+    *out_in_use = scene->stage_gpu_in_use;
+    *out_cap = scene->stage_gpu_cap;
+}
+
+void
 ToriDraw_SceneStageBatchBegin(
     struct ToriDraw_Scene* scene,
     int pool)
@@ -1797,6 +1821,7 @@ ToriDraw_SceneStageBatchForget(struct ToriDraw_Scene* scene)
     /* The renderer that was building a world goes with it; the next one
      * replays the scene and says again (trspk_bake). */
     scene->world_pending = false;
+    scene->stage_gpu_cap = 0u;
     if( scene->staged_batch_plus1 == 0 )
         return;
     /* What was sent went to the renderer that is gone: the adoption sends
