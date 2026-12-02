@@ -328,7 +328,6 @@
    * until it completes, so "committed through" is known (committedThrough). */
   let groupPutSerial = 0;
   const groupCommitting = new Set();
-
   /* For the page's long_frame (torirs_telemetry.js): plain numbers, mutated
    * in place, so reading them every frame allocates nothing. `putMs` is the
    * main-thread time spent handing rows to a transaction (each row's bytes

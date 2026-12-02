@@ -880,7 +880,7 @@ wr_part_block(
         size_t const size =
             (size_t)self->scene_bytes - from < budget ? (size_t)self->scene_bytes - from : budget;
 
-        block = TaskWorker_Threaded_BlockNew((int)size);
+        block = TaskWorker_Threaded_BlockNewUninit((int)size);
         ToriDraw_WireOutWindow(&out, block, from, size);
         wr_put_scene_part(&out, self);
         assert(out.at == (size_t)self->scene_bytes);
@@ -889,7 +889,7 @@ wr_part_block(
     }
     ToriDraw_WireOutCount(&out);
     wr_put_element_part(&out, self, part);
-    block = TaskWorker_Threaded_BlockNew((int)out.at);
+    block = TaskWorker_Threaded_BlockNewUninit((int)out.at);
     {
         size_t const size = out.at;
 
@@ -940,6 +940,7 @@ wr_built_block(struct TaskWorker_WorldRebuild* self)
     head.units = self->units;
     head.build_ms = self->build_ms;
     head.part_bytes = self->part_bytes;
+    head.scene_bytes = self->scene_bytes;
     block = TaskWorker_Threaded_BlockNew((int)sizeof(head) + placed.count * (int)sizeof(int32_t));
     memcpy(block, &head, sizeof(head));
     ids = (int32_t*)((uint8_t*)block + sizeof(head));

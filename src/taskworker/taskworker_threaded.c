@@ -322,7 +322,7 @@ service_lose_worker(struct TaskWorker_Service* service)
     service->worker_lost = 1;
     /* What it had sent and was not taken goes with it. */
     while( (wire = ToriPlatform_WorkerThread_Take(service->thread, TORIPLATFORM_WORKER_CHANNEL_TASKS)) )
-        ToriMem_Free(ToriMem_Net(), wire);
+        TaskWorker_Threaded_WireFree(wire);
     /* The thread is lost for every subsystem: the platform's
      * (ToriPlatform_WorkerThread_Lost); this service stops using it. */
     service->worker = NULL;
@@ -400,7 +400,7 @@ TaskWorker_ServicePump(
                 service_post(service, close);
             }
             service_conversation_remove(service, c);
-            ToriMem_Free(ToriMem_Net(), wire);
+            TaskWorker_Threaded_WireFree(wire);
             continue;
         }
         service->stats.replies_thread++;

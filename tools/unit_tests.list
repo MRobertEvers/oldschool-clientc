@@ -391,12 +391,14 @@ test-wev-rebuild needs=cache.osrs239
 test-wev-seq-wants
 test-wev-visibility
 test-wire-player-info
+test-worker-io-exec needs=cache.osrs242,cache.osrs231
 test-world
 test-world-builder needs=cache.osrs243
 test-world-camera
 test-world-load-state
 test-world-player-hidden
 test-world-rebuild-job
+test-world-rebuild-worker needs=cache.osrs242
 test-world-seq-source
 test-world-tap
 test-world-views
@@ -409,3 +411,11 @@ test-ws-frame
 test-zbuffer
 test-plugin-lua-api-inventory
 test-plugin-lua
+# Static, no build, under a second: every verb the quest driver defines
+# (script/plugins/quest_driver/*.lua) has exactly one conformance row in
+# test/quests/_conformance.lua, and both declared counts hold
+# (tools/quest_gate/verb_list.py --check). The conformance run itself is
+# minutes on a live client and stops at this same check, so a verb landed
+# without a row (drive.api, e253c9db0, 2026-12-02) was found only at the next
+# agent's proof run; here it fails in the commit that added it.
+check-quest-verbs

@@ -268,7 +268,7 @@ ToriPlatform_WorkerDecode_Take(
     else
         decode->stats.failed++;
     flight_end(decode, at, out->status, out->size);
-    ToriMem_Free(ToriMem_Net(), wire);
+    TaskWorker_Threaded_WireFree(wire);
     return 1;
 }
 
@@ -356,7 +356,7 @@ ToriPlatform_WorkerDecodeServer_Free(struct ToriPlatform_WorkerDecodeServer* ser
     if( server->exec && ToriPlatform_WorkerIOExec_InFlight(server->exec) == 0 )
         ToriPlatform_WorkerIOExec_Free(server->exec);
     for( int i = 0; i < server->reply_count; i++ )
-        ToriMem_Free(ToriMem_Net(), server->replies[server->reply_head + i]);
+        TaskWorker_Threaded_WireFree(server->replies[server->reply_head + i]);
     ToriMem_Free(ToriMem_Assets(), server->replies);
     ToriMem_Free(ToriMem_Assets(), server->queue);
     ToriMem_Free(ToriMem_Assets(), server);
@@ -461,7 +461,7 @@ ToriPlatform_WorkerDecodeServer_Message(
         server->queue[server->queue_head + server->queue_count].archive = ask.archive;
         server->queue_count++;
     }
-    ToriMem_Free(ToriMem_Net(), wire);
+    TaskWorker_Threaded_WireFree(wire);
 }
 
 /* The current command's read has landed: answer it, and keep nothing. */

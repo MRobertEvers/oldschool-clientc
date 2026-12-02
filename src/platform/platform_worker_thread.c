@@ -78,7 +78,7 @@ queue_free(struct WorkerThreadQueue* q)
     struct TaskWorker_Wire* wire;
 
     while( (wire = queue_pop(q)) )
-        ToriMem_Free(ToriMem_Net(), wire);
+        TaskWorker_Threaded_WireFree(wire);
     ToriMem_Free(ToriMem_Net(), q->items);
     memset(q, 0, sizeof(*q));
 }

@@ -185,12 +185,53 @@ test_the_two_traps(void)
     }
 }
 
+/*
+ * A cache chatbox's typed line takes the PRINTABLE keys and nothing else.
+ *
+ * `::tele 0_48_50_30_20` typed into the web's open chat line fired the
+ * `8=spawn_whisperer` debug binding under it: one client-side npc per
+ * teleport, never removed, each drawn every frame after (4,421 faces a copy,
+ * +0.48 MB of heap a rebuild between two scenes). The line is not focus in the
+ * reference sense -- the arrow keys still turn the camera while a message is
+ * typed -- so it must not count for UIKeyboard_TextInputFocused.
+ */
+static void
+test_cache_chat_line_takes_printable_keys_only(void)
+{
+    struct UIKeyboardOwners owners = nobody();
+
+    CHECK(!UIKeyboard_PrintableKeysTaken(&owners), "an idle client held the printable keys");
+
+    owners.chat_line_typing = true;
+    CHECK(
+        UIKeyboard_PrintableKeysTaken(&owners),
+        "a digit typed into the cache chat line also fired a debug binding");
+    CHECK(
+        !UIKeyboard_TextInputFocused(&owners),
+        "the cache chat line took the game's own keys; the arrows stop turning the camera "
+        "while a message is typed");
+
+    /* Every source TextInputFocused counts holds the printable keys too. */
+    {
+        struct UIKeyboardOwners other = nobody();
+
+        other.tree_input_focus_id = 7;
+        CHECK(UIKeyboard_PrintableKeysTaken(&other), "an IF3 field did not take the printable keys");
+        other = nobody();
+        other.interface_input_active_varc = 1;
+        CHECK(
+            UIKeyboard_PrintableKeysTaken(&other),
+            "an interface search field did not take the printable keys");
+    }
+}
+
 int
 main(void)
 {
     test_nobody_typing_leaves_the_hotkeys_live();
     test_each_source_takes_it();
     test_the_two_traps();
+    test_cache_chat_line_takes_printable_keys_only();
 
     if( g_failures )
     {

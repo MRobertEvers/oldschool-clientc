@@ -627,7 +627,7 @@ main(
                 if( s > 0 )
                 {
                     TaskWorker_ServiceFree(fx.service);
-                    fx.service = TaskWorker_ServiceNew(&config);
+                    fx.service = TaskWorker_ServiceNewTest(&config);
                     fx.attached.io->workers = fx.service;
                     fx.detached.io->workers = fx.service;
                     TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);

@@ -41,7 +41,7 @@ function schedule() {
 function deliver() {
   while (pending.length) {
     const buf = pending.shift();
-    const ptr = mod._TaskWorker_Threaded_WireNew(buf.byteLength);
+    const ptr = mod._TaskWorker_Threaded_WireNewUninit(buf.byteLength);
     mod.HEAPU8.set(new Uint8Array(buf), ptr);
     mod._tw_message(ptr);
   }

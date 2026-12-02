@@ -244,6 +244,11 @@ enum TaskWorker_WireWhat
 void*
 TaskWorker_Threaded_BlockNew(int size);
 
+/* TaskWorker_Threaded_BlockNew without zeroing the payload: for a block the
+ * caller writes whole before it is sent. */
+void*
+TaskWorker_Threaded_BlockNewUninit(int size);
+
 /* A new block holding a copy of `bytes`. */
 void*
 TaskWorker_Threaded_BlockCopy(
@@ -273,6 +278,16 @@ TaskWorker_Threaded_WireBlock(struct TaskWorker_Wire* wire);
  * received one as bytes (the browser's copy in). Returns the header. */
 struct TaskWorker_Wire*
 TaskWorker_Threaded_WireNew(int size);
+
+/* The same with its payload left as the allocator gives it (the header is
+ * zeroed): for a block about to be written whole -- a copy in, a part. */
+struct TaskWorker_Wire*
+TaskWorker_Threaded_WireNewUninit(int size);
+
+/* Free a wire block, header first (NULL accepted): every wire is freed here
+ * (a big one is a page). */
+void
+TaskWorker_Threaded_WireFree(struct TaskWorker_Wire* wire);
 
 /* ---- the persisted store ---------------------------------------------------- */
 

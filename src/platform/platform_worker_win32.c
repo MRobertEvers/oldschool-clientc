@@ -112,7 +112,7 @@ static void
 list_free_all(struct WireList* list)
 {
     for( int i = 0; i < list->count; i++ )
-        ToriMem_Free(ToriMem_Net(), list->items[i]);
+        TaskWorker_Threaded_WireFree(list->items[i]);
     ToriMem_Free(ToriMem_Net(), list->items);
     memset(list, 0, sizeof(*list));
 }
@@ -184,6 +184,9 @@ worker_main(void* arg)
         ToriMem_Free(ToriMem_Net(), worker->taken.items);
         memset(&worker->taken, 0, sizeof(worker->taken));
         t_worker_out = NULL;
+        /* This thread's FRAME group goes with it (else the registry keeps a
+         * group in freed thread storage, and the process's end walks it). */
+        ToriMem_ThreadExit();
         return 0;
     }
     ToriMem_CapEnterThread(cap);
@@ -230,7 +233,7 @@ worker_main(void* arg)
         while( (reply = ToriPlatform_WorkerHost_TakeReply(host)) )
         {
             if( worker->killed )
-                ToriMem_Free(ToriMem_Net(), reply);
+                TaskWorker_Threaded_WireFree(reply);
             else
                 list_push(&worker->out, reply);
         }
@@ -241,6 +244,7 @@ worker_main(void* arg)
     ToriPlatform_WorkerHost_Free(host);
     ToriMem_CapEnterThread(NULL);
     t_worker_out = NULL;
+    ToriMem_ThreadExit();
     return 0;
 }
 
@@ -289,7 +293,7 @@ Platform_Worker_Post(
     {
         /* A dead worker reads nothing. */
         LeaveCriticalSection(&worker->lock);
-        ToriMem_Free(ToriMem_Net(), wire);
+        TaskWorker_Threaded_WireFree(wire);
         return;
     }
     list_push(&worker->in, wire);
