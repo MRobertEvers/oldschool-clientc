@@ -16,7 +16,7 @@
 #include "net/torirs_control.h"
 #include "scriptrun/scriptrun_shadow.h"
 #include "scriptrun/scriptrun_tasks.h"
-#include "torirsserver/wire/osrs242/osrs242_prots.h" /* the opcode names, for the wirelog's every-packet line */
+#include "torirsserver/torirs_server_wire.h" /* the opcode names, for the wirelog's every-packet line */
 
 #include <assert.h>
 #include <datatypes/dat2_configs.h>
@@ -36,6 +36,11 @@ core_wirelog_file(void);
 
 static char const*
 core_pkt_name(int pkt_name);
+
+/* The server wire of the bot's revision (the same name as its client table),
+ * set when the core is made: the wirelog names packets by it. A process runs
+ * one revision. */
+static const struct ToriRSServerWire* g_core_wire;
 
 /* world/world.h's hitmark defaults: the values the client falls back to when
  * the hitsplat config has no record (game/rs_hitsplat.c). */
@@ -104,6 +109,8 @@ ScriptrunCore_New(struct GameProtoRevTable const* rev)
             ToriMem_Calloc(ToriMem_ServerPlayers(), 1, rev->player_info_state_size());
         assert(core->player_decoder_state);
     }
+    g_core_wire = ToriRSServer_WireByName(rev->name);
+    assert(g_core_wire);
     {
         /* Unset or empty: no shadow. */
         char const* shadow_path = getenv("TORIRS_SCRIPTRUN_SHADOW");
@@ -1743,12 +1750,15 @@ core_wirelog_file(void)
     return f;
 }
 
-/* RSProt's name for a decoded packet kind, for the wirelog. */
+/* RSProt's name for a decoded packet kind at the bot's revision, for the
+ * wirelog: the wire says which prot carries it. */
 static char const*
 core_pkt_name(int pkt_name)
 {
-    char const* prot =
-        wire_prot_in_protname(&g_osrs242_prots, wire_prot_in_code(&g_osrs242_prots, pkt_name));
+    const struct ToriRSServerWire* wire = g_core_wire;
+    int const opcode = wire ? wire->opcode(pkt_name) : -1;
+    char const* prot = opcode >= 0 && wire->prot_name ? wire->prot_name(opcode) : NULL;
+
     return prot ? prot : "?";
 }
 

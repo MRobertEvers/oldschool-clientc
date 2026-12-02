@@ -43,6 +43,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
+# The revision the gate runs: its manifest (manifests/manifest_<rev>.ini), its
+# cache (cache.<rev>) and, unless QUEST_PROTO_REV says otherwise, its protocol.
+# QUEST_REV=osrs242 runs the previous revision's pair.
+QUEST_REV = os.environ.get("QUEST_REV", "osrs243")
 
 import build_support  # noqa: E402
 import pack_fingerprint  # noqa: E402
@@ -129,23 +133,23 @@ def manifest():
     manifests/ 50/78, session dir 46/78. The name is a dotfile this gate owns
     and rewrites every run; `dir=` inside it is absolute, so two sessions
     racing it write the same bytes.""" 
-    source = os.path.join(REPO_ROOT, "manifests", "manifest_osrs242.ini")
+    source = os.path.join(REPO_ROOT, "manifests", "manifest_%s.ini" % QUEST_REV)
     out = os.path.join(REPO_ROOT, "manifests", ".conformance.ini")
     lines = []
     with open(source, "r", encoding="utf-8") as handle:
         for line in handle:
             if line.startswith("dir="):
-                line = "dir=%s\n" % os.path.join(REPO_ROOT, "cache.osrs242")
+                line = "dir=%s\n" % os.path.join(REPO_ROOT, "cache.%s" % QUEST_REV)
             elif line.startswith("transport="):
                 line = "transport=embed\n"
-            # The PROTOCOL is revision 242 (src/net/rev/osrs242), the cache's
-            # and content's own. Set QUEST_PROTO_REV=osrs241 to run the same
-            # test on the 241 pair.
+            # The PROTOCOL is the cache's and content's own revision
+            # (QUEST_REV). Set QUEST_PROTO_REV to run the same test on
+            # another revision's protocol against that cache.
             elif line.startswith("rev="):
-                line = "rev=%s\n" % os.environ.get("QUEST_PROTO_REV", "osrs242")
+                line = "rev=%s\n" % os.environ.get("QUEST_PROTO_REV", QUEST_REV)
             elif line.startswith("client_version="):
                 line = "client_version=%s\n" % (
-                    os.environ.get("QUEST_PROTO_REV", "osrs242")[len("osrs"):])
+                    os.environ.get("QUEST_PROTO_REV", QUEST_REV)[len("osrs"):])
             lines.append(line)
     with open(out, "w", encoding="utf-8") as handle:
         handle.writelines(lines)

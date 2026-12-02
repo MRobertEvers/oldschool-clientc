@@ -6110,21 +6110,21 @@ ToriRSServer_ScriptRun(
         fprintf(stderr, "scriptrun: cannot read %s\n", run.test_path);
         return 2;
     }
-    /* The bots decode revision 242 -- the selected revision -- with the
-     * client's own parser, so the world writes 242's bytes whatever the
-     * standalone server's default wire is. TORIRS_SCRIPTRUN_REV=osrs241 (or
-     * osrs239) runs the same test on that pair (both ends are chosen by the
-     * one name). */
+    /* The bots decode the selected revision -- the server's cache revision,
+     * TORIRSSERVER_CACHE_REVISION -- with the client's own parser, so the world
+     * writes that revision's bytes whatever the standalone server's default
+     * wire is. TORIRS_SCRIPTRUN_REV=osrs242 (or any revision both ends have)
+     * runs the same test on that pair: both ends are chosen by the one name. */
     {
         char const* rev_name = getenv("TORIRS_SCRIPTRUN_REV");
+        char default_rev[16];
 
         if( !rev_name || !rev_name[0] )
-            rev_name = "osrs242";
-        /* Only the modern tables are linked into the server. */
-        run.rev = strcmp(rev_name, "osrs239") == 0   ? GameProtoRev_OSRS239()
-                  : strcmp(rev_name, "osrs241") == 0 ? GameProtoRev_OSRS241()
-                  : strcmp(rev_name, "osrs242") == 0 ? GameProtoRev_OSRS242()
-                                                     : NULL;
+        {
+            snprintf(default_rev, sizeof(default_rev), "osrs%d", TORIRSSERVER_CACHE_REVISION);
+            rev_name = default_rev;
+        }
+        run.rev = GameProtoRev_ByName(rev_name);
         srv->wire = ToriRSServer_WireByName(rev_name);
         if( !run.rev || !srv->wire )
         {

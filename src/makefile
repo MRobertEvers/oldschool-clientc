@@ -90,6 +90,12 @@ REPO_ROOT    := $(call win_drive_upper,$(REPO_ROOT))
 endif
 SRC_DIR      := $(REPO_ROOT)/src
 
+# The OSRS revision the tree runs: its cache (cache.$(OSRS_REV), and the
+# derived caches the bake rules below make from it), the --rev the tools are
+# given, the manifests the replay and selftest rules boot. One place to say it;
+# OSRS_REV=osrs242 runs the same rules against the previous revision.
+OSRS_REV ?= osrs243
+
 # Every text file in this tree is UTF-8, and the python3 check/generate scripts
 # read them with the interpreter's default encoding. On Windows that default is
 # the ANSI codepage (cp1252), which dies on the first curly quote in a docs
@@ -2159,7 +2165,7 @@ test-ondemand-wire: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 # Protocol + persistence integration against a caller-supplied, read-only
 # canonical cache. The binary creates and owns its disposable target directory;
 # only the mock response builder reads JS5_TEST_CACHE.
-JS5_TEST_CACHE ?= $(REPO_ROOT)/cache.osrs242
+JS5_TEST_CACHE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 ifeq ($(OS),Windows_NT)
 JS5_SOCKET_LIBS := -lws2_32
 JS5_EXE_SUFFIX := .exe
@@ -3542,7 +3548,7 @@ test-cache-provider-obj-index: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_u
 #   make -C src test-cfgstore  [CFGSTORE_CACHE=<dat2 dir>]
 #   make -C src bench-cfgstore [CFGSTORE_CACHE=<dat2 dir>] [CFGSTORE_TRACE=<cfgprobe trace>]
 CFGSTORE_SRCS = cfgstore/cfgstore.c cfgstore/cfgstore_build.c cfgstore/cfgstore_disk.c
-CFGSTORE_CACHE ?= ../cache.osrs242
+CFGSTORE_CACHE ?= ../cache.$(OSRS_REV)
 CFGSTORE_LIBS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 
@@ -3922,7 +3928,7 @@ plugin-model-extract: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(TORIDRAW_UNITY_LIN
 # to refresh them or to re-point the plugin at different geometry; the source
 # cache is ~ a gigabyte and is NOT carried by a clone (.gitignore's `cache.*/`),
 # so the recipe names it rather than assuming it.
-PLUGIN_BEAM_SRC_CACHE ?= $(REPO_ROOT)/cache.osrs242
+PLUGIN_BEAM_SRC_CACHE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 PLUGIN_BEAM_ASSETS = $(REPO_ROOT)/script/plugins/assets/loot-beam
 
 plugin-beam-assets: plugin-model-extract
@@ -3930,9 +3936,9 @@ plugin-beam-assets: plugin-model-extract
 		echo "plugin-beam-assets: $(PLUGIN_BEAM_SRC_CACHE) is missing;"; \
 		echo "  obtain the OSRS 239 cache or set PLUGIN_BEAM_SRC_CACHE=<dir>"; \
 		exit 1; }
-	./$(OBJ_DIR)/plugin_model_extract --cache $(PLUGIN_BEAM_SRC_CACHE) --rev osrs242 \
+	./$(OBJ_DIR)/plugin_model_extract --cache $(PLUGIN_BEAM_SRC_CACHE) --rev $(OSRS_REV) \
 		--model 43330 --out $(PLUGIN_BEAM_ASSETS)/beam_modern.model
-	./$(OBJ_DIR)/plugin_model_extract --cache $(PLUGIN_BEAM_SRC_CACHE) --rev osrs242 \
+	./$(OBJ_DIR)/plugin_model_extract --cache $(PLUGIN_BEAM_SRC_CACHE) --rev $(OSRS_REV) \
 		--model 5809 --out $(PLUGIN_BEAM_ASSETS)/beam_light.model
 
 rs2012-material-bake: $(OBJ_DIR) $(OBJ_DIR)/proctex_generator.o $(OBJ_DIR)/rscache_unity.o \
@@ -4504,7 +4510,7 @@ test-preview-state: $(OBJ_DIR) game/preview_state.c game/test/preview_state_test
 # The content root the editor edits. Both map-editor tests are read-only over
 # it; neither writes into a content tree.
 EDITOR_CONTENT_DIR ?= $(REPO_ROOT)/OSRS-Content/osrs-content
-EDITOR_CACHE_DIR   ?= $(REPO_ROOT)/cache.osrs242
+EDITOR_CACHE_DIR   ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 
 # Document and command layer: undo restoring an authored *absence*, strokes
 # undoing as one step, edits at a square edge reaching the neighbour. Pure
@@ -4535,7 +4541,7 @@ test-highlight: $(OBJ_DIR) game/rs_highlight.c game/test/rs_highlight_test.c
 # fails and the trigger is wanted (fault E10).
 .PHONY: check-client-triggers
 check-client-triggers:
-	@python3 -I $(REPO_ROOT)/tools/client_trigger_scan.py $(REPO_ROOT)/cache.osrs242 --expect-none 36 41 42
+	@python3 -I $(REPO_ROOT)/tools/client_trigger_scan.py $(REPO_ROOT)/cache.$(OSRS_REV) --expect-none 36 41 42
 
 test-client-trigger: $(OBJ_DIR) game/rs_client_trigger.c game/rs_entity_overlay.c game/test/rs_client_trigger_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_client_trigger_test \
@@ -4619,8 +4625,8 @@ endif
 test-plugin-native-hooks:
 	python3 $(REPO_ROOT)/tools/test_plugin_engine_script_hooks.py
 
-PLUGIN_HOOK_CACHE_BASE ?= $(REPO_ROOT)/cache.osrs242-curses
-PLUGIN_HOOK_CACHE_DIR ?= $(REPO_ROOT)/cache.osrs242-plugin-hooks
+PLUGIN_HOOK_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV)-curses
+PLUGIN_HOOK_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV)-plugin-hooks
 plugin-engine-cache-hooks:
 	python3 $(REPO_ROOT)/tools/plugin_engine_script_hooks.py --build \
 		--base "$(PLUGIN_HOOK_CACHE_BASE)" --cache "$(PLUGIN_HOOK_CACHE_DIR)"
@@ -5386,7 +5392,7 @@ replay-exit-check: $(OBJ_DIR)
 		TORIRS_PREFS="$(CURDIR)/$(OBJ_DIR)/replay_exit_prefs.ini" \
 		TORIRS_EDITOR_LAYOUT="$(CURDIR)/$(OBJ_DIR)/replay_exit_layout.ini" \
 		TORIRS_MAX_FRAMES=$(REPLAY_EXIT_FRAMES) TORIRS_MEM_STRICT=1 \
-		"$(CURDIR)/$(REPLAY_EXIT_BINARY)" --manifest manifests/manifest_osrs242_replay.ini \
+		"$(CURDIR)/$(REPLAY_EXIT_BINARY)" --manifest manifests/manifest_$(OSRS_REV)_replay.ini \
 		--replay "$(REPLAY_EXIT_RECORDING)" --soft3d > "$(CURDIR)/$(OBJ_DIR)/replay_exit.log" 2>&1 \
 		|| { grep "torimem" "$(CURDIR)/$(OBJ_DIR)/replay_exit.log"; echo "replay-exit-check FAILED"; exit 1; }
 	@echo "replay-exit-check: $(REPLAY_EXIT_FRAMES) frames, nothing held at exit"
@@ -5420,7 +5426,7 @@ CKPT_CHECK_WINDOWS ?= 1000,150 2110,130
 replay-checkpoint-check:
 	$(MAKE) OPT=1 PLATFORM_OBJ_BASE=build_ckptcheck PLATFORM_TARGET=build_ckptcheck/torirs build_ckptcheck/torirs
 	cd $(REPO_ROOT) && python3 -I $(SRC_DIR)/replay/test/replay_checkpoint_check.py \
-		"$(SRC_DIR)/build_ckptcheck/torirs" "$(CKPT_CHECK_RECORDING)" manifests/manifest_osrs242_replay.ini \
+		"$(SRC_DIR)/build_ckptcheck/torirs" "$(CKPT_CHECK_RECORDING)" manifests/manifest_$(OSRS_REV)_replay.ini \
 		$(CKPT_CHECK_WINDOWS)
 
 # Full login -> GAME -> parsed-packet pipeline through a scripted mock server.
@@ -6159,7 +6165,7 @@ test-taskworker: $(TASKWORKER_TEST_BIN)
 #   make -C src PLATFORM=win32 OPT=1 taskworker-test-exe   (or win64)
 #   taskworker_test.exe <directory holding cache.osrs242>
 taskworker-test-exe: $(TASKWORKER_TEST_BIN)
-	@echo "built $(TASKWORKER_TEST_BIN): on Windows run  taskworker_test.exe <dir holding cache.osrs242>"
+	@echo "built $(TASKWORKER_TEST_BIN): on Windows run  taskworker_test.exe <dir holding cache.$(OSRS_REV)>"
 # The same under ThreadSanitizer (the native thread placement): every source
 # and rscache compiled with -fsanitize=thread, no LTO. On macOS a sanitizer
 # binary needs the dyld shim (CLAUDE.md; a bare TSan binary segfaults before
@@ -7213,7 +7219,7 @@ TORIRSSERVER_ACCOUNT_SRCS = torirsserver/torirs_server_hiscoreslink.c \
 SCRIPTRUN_SRCS = torirsserver/torirs_server_scriptrun.c scriptrun/scriptrun_core.c \
 	game/rs_event_ring.c render/cam_script.c \
 	scriptrun/scriptrun_stubs.c ui/uitree_if_events.c \
-	net/rev/revpacket.c net/proto/proto_adapt.c $(REV_EXEC_SRCS) \
+	net/rev/revpacket.c net/proto/proto_adapt.c $(REV_EXEC_SRCS) net/rev/gameproto_rev_params.c \
 	net/login/login_osrs.c net/pow_sha256.c net/sha256.c \
 	net/rev/packets/pkt_player_appearance.c \
 	world/world.c world/world_cycle.c world/entity_pool.c world/world_entity.c \
@@ -8129,8 +8135,8 @@ torirsserver-packs: sscompile
 # were spelled literally in the recipe while TORIRSSERVER_CACHE_DIR was used only by
 # the `rm -rf` above them, so the two could disagree and the wrong tree would be
 # cleared.
-TORIRSSERVER_CACHE_BASE ?= $(REPO_ROOT)/cache.osrs242
-TORIRSSERVER_CACHE_DIR ?= $(REPO_ROOT)/cache.osrs242.baked
+TORIRSSERVER_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
+TORIRSSERVER_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).baked
 # RuneStar's CS2 name tables, for the lane decompile tests below only (they
 # print names when they list a lane's scripts). `cachepack` never reads them: a
 # bake takes every name from the content tree, and its own `decompile.ini`
@@ -8148,7 +8154,7 @@ torirsserver-cache: check-crystal-set-contract check-design-panel
 		--src $(TORIRSSERVER_CONTENT_DIR) \
 		$(if $(wildcard $(TORIRSSERVER_CACHE_BASE)),--base $(TORIRSSERVER_CACHE_BASE),) \
 		--out $(TORIRSSERVER_CACHE_DIR) \
-		--rev osrs242 --assets --binary --gamevals
+		--rev $(OSRS_REV) --assets --binary --gamevals
 	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(TORIRSSERVER_CACHE_DIR)
 
 # Every dat2 table an OldSchool cache carries, by idx id â the OSRS column of
@@ -8183,8 +8189,8 @@ torirsserver-cache-check:
 # client at this directory; main.c hands the same resolved path to the embedded
 # mock, so scene/NPC reads and JS5 cannot fall back to pristine cache.osrs239.
 RS2012_OVERLAY_DIR = $(REPO_ROOT)/build/rs2012-overlay
-RS2012_CACHE_BASE ?= $(REPO_ROOT)/cache.osrs242
-RS2012_CACHE_DIR ?= $(REPO_ROOT)/cache.osrs242.rs2012
+RS2012_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
+RS2012_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).rs2012
 
 torirsserver-cache-rs2012: check-crystal-set-contract test-rs2012-server-overlay test-cache-overlay-stale
 	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack audioprobe
@@ -8208,11 +8214,11 @@ torirsserver-cache-rs2012: check-crystal-set-contract test-rs2012-server-overlay
 	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack \
 		--src $(RS2012_OVERLAY_DIR) \
 		$(if $(wildcard $(RS2012_CACHE_BASE)),--base $(RS2012_CACHE_BASE),) \
-		--out $(RS2012_CACHE_DIR) --rev osrs242 --assets --binary --gamevals
+		--out $(RS2012_CACHE_DIR) --rev $(OSRS_REV) --assets --binary --gamevals
 	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(RS2012_CACHE_DIR)
 	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 		cd $(REPO_ROOT) && $(CACHEPACK_BIN) verify \
-			--cache $(RS2012_CACHE_DIR) --rev osrs242 --src $(RS2012_OVERLAY_DIR) \
+			--cache $(RS2012_CACHE_DIR) --rev $(OSRS_REV) --src $(RS2012_OVERLAY_DIR) \
 			--assets=interfaces,sprites,scripts,synth,songs,samples,patches --tmp "$$tmp"
 	@cd $(REPO_ROOT) && python3 tools/test_rs2012_audio_bridge.py \
 		--content $(TORIRSSERVER_CONTENT_DIR) \
@@ -8226,8 +8232,8 @@ torirsserver-cache-rs2012: check-crystal-set-contract test-rs2012-server-overlay
 # source declines, so only an exact non-zero `compiled N, failed 0` is evidence.
 SUMMONING_LANE = $(TORIRSSERVER_CONTENT_DIR)/ported/scape2009_summoning
 SUMMONING_OVERLAY_DIR = $(REPO_ROOT)/build/summoning-overlay
-SUMMONING_CACHE_BASE ?= $(REPO_ROOT)/cache.osrs242.baked
-SUMMONING_CACHE_DIR ?= $(REPO_ROOT)/cache.osrs242.summoning
+SUMMONING_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV).baked
+SUMMONING_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).summoning
 
 test-summoning-cs2:
 	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cs2
@@ -8237,7 +8243,7 @@ test-summoning-cs2:
 		expected=$$(find "$(SUMMONING_LANE)/scripts" -type f -name '*.cs2' | wc -l | tr -d ' '); \
 		[ "$$expected" -gt 0 ] || { echo "test-summoning-cs2: zero scripts" >&2; exit 1; }; \
 		$(CS2_BIN) compile --src "$(SUMMONING_LANE)/scripts" \
-			--raw "$(TORIRSSERVER_CACHE_BASE)" --rev osrs242 \
+			--raw "$(TORIRSSERVER_CACHE_BASE)" --rev $(OSRS_REV) \
 			--names "$(RUNESTAR_CS2_NAMES)" --out "$$tmp" >"$$log" 2>&1; \
 		cat "$$log"; \
 		grep -qx "compiled $$expected, failed 0" "$$log" || { \
@@ -8372,8 +8378,8 @@ test-summoning-byte-identity:
 # the third book's arm. `cachepack pack` itself now fails on a script that does
 # not compile or does not link, so a pack that exits zero shipped every script
 # the tree states; the assertions check the lane's own content landed.
-CURSES_CACHE_BASE ?= $(REPO_ROOT)/cache.osrs242.baked
-CURSES_CACHE_DIR ?= $(REPO_ROOT)/cache.osrs242.curses
+CURSES_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV).baked
+CURSES_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).curses
 CURSES_OVERLAY_DIR = $(REPO_ROOT)/build/curses-overlay
 # As with SUMMONING_LANE: the cs2 test compiles the lane's own scripts, so it
 # needs the path, not the lane.ini discovery the server-script build uses.
@@ -8389,10 +8395,10 @@ torirsserver-cache-curses: check-crystal-set-contract test-curses-isolation test
 	@cd $(REPO_ROOT) && \
 		$(CACHEPACK_BIN) pack --src $(CURSES_OVERLAY_DIR) \
 		--base $(CURSES_CACHE_BASE) --out $(CURSES_CACHE_DIR) \
-		--rev osrs242 --assets --binary --gamevals
+		--rev $(OSRS_REV) --assets --binary --gamevals
 	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(CURSES_CACHE_DIR)
 	@tmp=$$(mktemp -d); log=$$(mktemp); trap 'rm -rf "$$tmp" "$$log"' EXIT; \
-		$(CS2_BIN) decompile --cache "$(CURSES_CACHE_DIR)" --rev osrs242 \
+		$(CS2_BIN) decompile --cache "$(CURSES_CACHE_DIR)" --rev $(OSRS_REV) \
 		--names "$(RUNESTAR_CS2_NAMES)" --out "$$tmp" 463 547 6723 7053 7054 7055 7823 >"$$log" 2>&1; \
 		cat "$$log"; \
 		grep -Rqs 'return(6035)' "$$tmp" || { echo "torirsserver-cache-curses: script 7823 has no curses arm in the baked cache" >&2; exit 1; }; \
@@ -8407,8 +8413,8 @@ torirsserver-cache-curses: check-crystal-set-contract test-curses-isolation test
 # a script pack with BOTH content flags set and a cache with all three lanes
 # staged. The lanes are independent, so this is a chain rather than a merge:
 # rs2012-summoning is baked first and the curses overlay goes on top of it.
-CURSES_ALL_CACHE_BASE = $(REPO_ROOT)/cache.osrs242.rs2012-summoning
-CURSES_ALL_CACHE_DIR = $(REPO_ROOT)/cache.osrs242.rs2012-summoning-curses
+CURSES_ALL_CACHE_BASE = $(REPO_ROOT)/cache.$(OSRS_REV).rs2012-summoning
+CURSES_ALL_CACHE_DIR = $(REPO_ROOT)/cache.$(OSRS_REV).rs2012-summoning-curses
 
 # Both gated lanes at once, for manifests/manifest_osrs239_torirs.ini. Two names on one
 # line rather than a third recipe: that the combination is expressible at all,
@@ -8451,7 +8457,7 @@ test-curses-cs2:
 		expected=$$(find "$(CURSES_LANE)/scripts" -type f -name '*.cs2' | wc -l | tr -d ' '); \
 		[ "$$expected" -gt 0 ] || { echo "test-curses-cs2: zero scripts" >&2; exit 1; }; \
 		$(CS2_BIN) compile --src "$(CURSES_LANE)/scripts" \
-			--cache "$(TORIRSSERVER_CACHE_BASE)" --rev osrs242 \
+			--cache "$(TORIRSSERVER_CACHE_BASE)" --rev $(OSRS_REV) \
 			--names "$(RUNESTAR_CS2_NAMES)" --out "$$tmp" >"$$log" 2>&1; \
 		cat "$$log"; \
 		grep -qx "compiled $$expected, failed 0" "$$log" || { \
@@ -8471,11 +8477,11 @@ torirsserver-cache-summoning: check-crystal-set-contract test-summoning-isolatio
 	@cd $(REPO_ROOT) && \
 		$(CACHEPACK_BIN) pack --src $(SUMMONING_OVERLAY_DIR) \
 		--base $(SUMMONING_CACHE_BASE) --out $(SUMMONING_CACHE_DIR) \
-		--rev osrs242 --assets --binary --gamevals
+		--rev $(OSRS_REV) --assets --binary --gamevals
 	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(SUMMONING_CACHE_DIR)
 	@$(MAKE) --no-print-directory test-summoning-phase6-cache
 	@tmp=$$(mktemp -d); log=$$(mktemp); trap 'rm -rf "$$tmp" "$$log"' EXIT; \
-		$(CS2_BIN) decompile --cache "$(SUMMONING_CACHE_DIR)" --rev osrs242 \
+		$(CS2_BIN) decompile --cache "$(SUMMONING_CACHE_DIR)" --rev $(OSRS_REV) \
 		--names "$(RUNESTAR_CS2_NAMES)" --out "$$tmp" 393 1198 1904 8950 12000 12001 12002 12003 12004 >"$$log" 2>&1; \
 		cat "$$log"; grep -qx 'decompiled 9, failed 0, total 9' "$$log"; \
 		grep -Rqs '^\[clientscript,.*\](component .*int .*int .*int .*)' "$$tmp"; \
@@ -8498,8 +8504,8 @@ torirsserver-cache-summoning: check-crystal-set-contract test-summoning-isolatio
 # Passes 2 and 3 are --asset-only IN PLACE: no --base, which would copy the
 # pristine cache over pass 1.
 TORIRSLIVE_LANE = $(TORIRSSERVER_CONTENT_DIR)/ported/torirslive
-TORIRSLIVE_CACHE_BASE ?= $(REPO_ROOT)/cache.osrs242
-TORIRSLIVE_CACHE_DIR ?= $(REPO_ROOT)/cache.osrs242.torirslive
+TORIRSLIVE_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
+TORIRSLIVE_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).torirslive
 TORIRSLIVE_OVERLAY_DIR ?= $(REPO_ROOT)/build/torirslive-overlay
 
 .PHONY: torirsserver-cache-torirslive
@@ -8515,13 +8521,13 @@ torirsserver-cache-torirslive:
 	@cd $(REPO_ROOT) && python3 tools/stage_torirslive_overlay.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --out $(TORIRSLIVE_OVERLAY_DIR)
 	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack --src $(TORIRSLIVE_OVERLAY_DIR) \
-		--base $(TORIRSLIVE_CACHE_BASE) --out $(TORIRSLIVE_CACHE_DIR) --rev osrs242
+		--base $(TORIRSLIVE_CACHE_BASE) --out $(TORIRSLIVE_CACHE_DIR) --rev $(OSRS_REV)
 	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack --src $(TORIRSLIVE_OVERLAY_DIR) \
-		--out $(TORIRSLIVE_CACHE_DIR) --rev osrs242 --asset-only --assets=scripts \
+		--out $(TORIRSLIVE_CACHE_DIR) --rev $(OSRS_REV) --asset-only --assets=scripts \
 		--archive-list $(TORIRSLIVE_OVERLAY_DIR)/archives.txt
 	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack --src $(TORIRSLIVE_LANE)/cache \
 		--out $(TORIRSLIVE_CACHE_DIR) \
-		--rev osrs242 --asset-only --assets=binary,sprites,songs
+		--rev $(OSRS_REV) --asset-only --assets=binary,sprites,songs
 	rm -rf "$(TORIRSLIVE_OVERLAY_DIR)"
 
 # Both marked lanes in one cache, for manifests/manifest_osrs239_rs2012_summoning.ini.
@@ -8544,7 +8550,7 @@ torirsserver-cache-torirslive:
 # mid-recipe. The QBD/TD cache is reused as-is rather than rebuilt into a
 # private copy â it is the same bytes manifests/manifest_osrs239_rs2012.ini boots, which
 # is what makes a defect seen here reproducible there.
-RS2012_SUMMONING_CACHE_DIR ?= $(REPO_ROOT)/cache.osrs242.rs2012-summoning
+RS2012_SUMMONING_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).rs2012-summoning
 
 .PHONY: torirsserver-cache-rs2012-summoning
 torirsserver-cache-rs2012-summoning:
@@ -8565,7 +8571,7 @@ test-summoning-phase1: torirsserver-cache-summoning torirsserver-scripts-summoni
 		EMBED_SERVER=1 TORIDRAW_OPT=1 all
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase1.py \
 		--client $(SRC_DIR)/torirs --flag-on $(SUMMONING_CACHE_DIR) \
-		--flag-off $(REPO_ROOT)/cache.osrs242 --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
+		--flag-off $(REPO_ROOT)/cache.$(OSRS_REV) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
 		--manifest $(REPO_ROOT)/manifests/manifest_osrs239.ini
 
 test-summoning-phase4: torirsserver-cache-summoning torirsserver-scripts-summoning torirsserver-servpack-summoning
@@ -10026,11 +10032,11 @@ content-test-client:
 
 test-canoes-server:
 	$(MAKE) OPT=1 torirsserver
-	cd $(REPO_ROOT) && TORIRSSERVER_SELFTEST_CANOES_ONLY=1 TORIRSSERVER_CACHE=cache.osrs242 ./src/build_opt/torirsserver --selftest
+	cd $(REPO_ROOT) && TORIRSSERVER_SELFTEST_CANOES_ONLY=1 TORIRSSERVER_CACHE=cache.$(OSRS_REV) ./src/build_opt/torirsserver --selftest
 
 # Same S0/S1/S2 runtime assertions as the complete world selftest, without
 # requiring unrelated content suites to reach the sailing section first.
 .PHONY: test-sailing-server
 test-sailing-server: torirsserver
 	cd $(REPO_ROOT) && TORIRSSERVER_SELFTEST_SAILING_ONLY=1 TORIRSSERVER_REV=osrs239 \
-		TORIRSSERVER_CACHE=cache.osrs242 ./src/$(OBJ_DIR)/torirsserver --selftest
+		TORIRSSERVER_CACHE=cache.$(OSRS_REV) ./src/$(OBJ_DIR)/torirsserver --selftest
