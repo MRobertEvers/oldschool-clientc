@@ -1465,8 +1465,18 @@
       telemetry.setHeapProvider(() => (Module.HEAPU8 ? Module.HEAPU8.buffer.byteLength : 0));
       if (typeof Module._torirs_mem_tree_json === 'function') {
         telemetry.setMemTreeProvider(() => {
-          const used = typeof Module._torirs_heap_in_use === 'function' ? Module._torirs_heap_in_use() : null;
-          const peak = typeof Module._torirs_heap_peak === 'function' ? Module._torirs_heap_peak() : null;
+          /* One walk of the allocator for both numbers: each of
+           * torirs_heap_in_use and torirs_heap_peak walks every chunk
+           * (10-16 ms on a grown heap), and this runs in a frame. */
+          let used = null;
+          let peak = null;
+          if (typeof Module._torirs_heap_measure === 'function') {
+            used = Module._torirs_heap_measure();
+            peak = Module._torirs_heap_peak_measured();
+          } else {
+            used = typeof Module._torirs_heap_in_use === 'function' ? Module._torirs_heap_in_use() : null;
+            peak = typeof Module._torirs_heap_peak === 'function' ? Module._torirs_heap_peak() : null;
+          }
           const ptr = Module._torirs_mem_tree_json();
           try { return { used, peak, tree: JSON.parse(Module.UTF8ToString(ptr)) }; } finally { Module._free(ptr); }
         });

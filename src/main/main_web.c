@@ -498,6 +498,27 @@ torirs_heap_peak(void)
     return (double)(unsigned)info.usmblks;
 }
 
+/* The two numbers above from ONE walk. mallinfo() visits every chunk the
+ * allocator holds (10-16 ms on a 400 MB heap), so a page that wants both asks
+ * here once and reads the peak of that same walk from
+ * torirs_heap_peak_measured(), instead of walking twice in one frame. */
+static double s_heap_peak_measured = -1.0;
+
+EMSCRIPTEN_KEEPALIVE double
+torirs_heap_measure(void)
+{
+    struct mallinfo const info = mallinfo();
+    s_heap_peak_measured = (double)(unsigned)info.usmblks;
+    return (double)(unsigned)info.uordblks;
+}
+
+EMSCRIPTEN_KEEPALIVE double
+torirs_heap_peak_measured(void)
+{
+    assert(s_heap_peak_measured >= 0.0);
+    return s_heap_peak_measured;
+}
+
 /* The browser owns the frame clock, so the loop is inverted: instead of the
  * client calling the platform once per iteration, the platform calls the
  * client. Same step function either way. `arg` is main_host, handed to
