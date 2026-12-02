@@ -3914,17 +3914,22 @@ gl3_bake_device(void* ctx)
 #endif
 
 /* A world became whole: under TORIRS_REBUILD_TIMING, a Post-TFA handle
- * reports the faces its bakes sent to each stream since the last one. */
+ * reports the faces its bakes sent to each stream since the last one, and the
+ * build's buffer: the bytes it holds and the GPU storage made for it. */
 static void
 gl3_bake_world_whole(void* ctx)
 {
     struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    struct GL3ModelGroup const* g = &renderer->groups[TRSPK_VBO_GROUP_WORLD];
     if( renderer->dbg_timing.on && renderer->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
-        TORIRS_REPORT("gl3_world: whole records=%u common_faces=%llu projector_faces=%llu vertex_bytes=%u+%u\n",
+        TORIRS_REPORT("gl3_world: whole records=%u common_faces=%llu projector_faces=%llu vertex_bytes=%u+%u "
+                      "buffer_bytes=%llu gpu_bytes=%llu\n",
             renderer->build.world.record_count,
             (unsigned long long)(renderer->os241_common_faces - renderer->os241_reported_common),
             (unsigned long long)(renderer->os241_projector_faces - renderer->os241_reported_projector),
-            renderer->vertex_size, renderer->group_vertex_size);
+            renderer->vertex_size, renderer->group_vertex_size,
+            g->vbo_cpu ? (unsigned long long)g->vbo_cpu->vertex_count * renderer->vertex_size : 0ull,
+            (unsigned long long)g->gpu_capacity * renderer->vertex_size);
     renderer->os241_reported_common = renderer->os241_common_faces;
     renderer->os241_reported_projector = renderer->os241_projector_faces;
 }
