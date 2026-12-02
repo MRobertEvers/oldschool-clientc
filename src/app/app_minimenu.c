@@ -1886,11 +1886,21 @@ app_inv_drag_drop(
         return;
     }
 
-    /* Rev-230: onDragComplete first, then the dual-endpoint packet. The
-     * gamepack invokes this ScriptEvent synchronously; use an isolated queue so
-     * an unrelated yielding clientscript cannot delay the optimistic redraw
-     * until after the server's UPDATE_INV echo. */
+    /* onDragComplete first, then the dual-endpoint packet: the reference's
+     * drag pass runs the script to its end and then writes IF_BUTTOND (deob
+     * 242 Statics.method10135, Statics.java 36333-36336). The script is posted
+     * on the main queue and the packet in a task behind it, so the order
+     * holds whatever the script waits on, and the server's UPDATE_INV echo
+     * cannot overtake the script's optimistic redraw. */
     {
+        struct AppButtonD const drop = {
+            .src_com = app->inv_drag.component_id,
+            .src_obj = src_obj,
+            .src_sub = app->inv_drag.from_slot,
+            .dst_com = dst_com,
+            .dst_obj = dst_obj,
+            .dst_sub = to_slot,
+        };
         int hook_com = app->inv_drag.component_id;
         struct UITreeRuntimeScriptHook const* hook = NULL;
         int32_t hook_idx = src_node;
@@ -1924,17 +1934,9 @@ app_inv_drag_drop(
             UITree_AccumScrollOffset(app->tree, parent_idx, &offx, &offy);
         }
 
-        if( hook && hook->script_id > 0 )
+        if( RS_CS2_HookIsSet(hook_com, hook) )
         {
             struct UITreeRuntimeScriptHook hook_copy;
-            struct ToriRS_TaskQueue* drag_queue = ToriRS_TaskQueue_New();
-            /* A drag hook's awaited work runs where a main-queue script's does. */
-            ToriRS_TaskQueue_SetChildren(drag_queue, app->frame_runner.queue);
-            struct TaskRunner drag_runner = {
-                .queue = drag_queue,
-                .io = app->frame_runner.io,
-                .px = app->frame_runner.px,
-            };
             int target_id = dst_com;
             UITree_HookInitCopy(&hook_copy, hook);
             if( dst_node >= 0 )
@@ -1942,19 +1944,27 @@ app_inv_drag_drop(
             RS_CS2_SetEventOp(&app->host, 1, 0);
             RS_CS2_SetEventMouse(&app->host, mouse_x - (bx - offx), mouse_y - (by - offy));
             RS_CS2_SetEventDragTarget(&app->host, app->tree, target_id);
-            {
-                /* Run to its end here, on the drag's private runner: never
-                 * posted behind the main queue's head (RS_CS2_HookTask). */
-                if( RS_CS2_HookIsSet(hook_com, &hook_copy) )
-                    ToriRS_TaskQueue_Add(drag_queue, RS_CS2_HookTask(&app->host, hook_com, &hook_copy));
-            }
-            TaskRunner_Drain(&drag_runner);
-            ToriRS_TaskQueue_Free(drag_queue);
+            /* Posted on the main queue like every client script; the packet
+             * is posted behind it, so it is written once the script ends. */
+            RS_CS2_DispatchHook(&app->host, hook_com, &hook_copy);
             UITree_HookClear(&hook_copy);
             RedrawRequest_Raise(&app->redraw_request);
+            app_buttond_post(app, &drop);
+        }
+        else
+        {
+            app_buttond_send(app, &drop);
         }
     }
+}
 
+void
+app_buttond_send(
+    struct App* app,
+    struct AppButtonD const* drop)
+{
+    assert(app);
+    assert(drop);
     APP_NET_SEND(
         app,
         net_out_inv_buttond(
@@ -1962,13 +1972,64 @@ app_inv_drag_drop(
             app->net->random_out,
             _nsbuf,
             sizeof(_nsbuf),
-            app->inv_drag.component_id,
-            src_obj,
-            app->inv_drag.from_slot,
-            dst_com,
-            dst_obj,
-            to_slot,
+            drop->src_com,
+            drop->src_obj,
+            drop->src_sub,
+            drop->dst_com,
+            drop->dst_obj,
+            drop->dst_sub,
             0));
+}
+
+struct Task_ButtonDSend
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct App* app;
+    struct AppButtonD drop;
+};
+
+static int
+Task_ButtonDSend_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_ButtonDSend* self = (struct Task_ButtonDSend*)base;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+    app_buttond_send(self->app, &self->drop);
+    PT_END(&self->pt);
+}
+
+static void
+Task_ButtonDSend_Free(struct ToriRS_Task* base)
+{
+    ToriMem_Free(ToriMem_Ui(), base);
+}
+
+static struct ToriRS_TaskVTable Task_ButtonDSend_VTable = {
+    .run = Task_ButtonDSend_Run,
+    .free = Task_ButtonDSend_Free,
+};
+
+void
+app_buttond_post(
+    struct App* app,
+    struct AppButtonD const* drop)
+{
+    struct Task_ButtonDSend* task;
+
+    assert(app);
+    assert(drop);
+    task = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_ButtonDSend_VTable;
+    strncpy(task->task.name, "ButtonDSend", sizeof(task->task.name) - 1);
+    task->app = app;
+    task->drop = *drop;
+    PT_INIT(&task->pt);
+    TaskRunner_Post(&app->packet_runner, &task->task);
 }
 
 /* A press has become a real drag once it clears the deadzone and the dead
