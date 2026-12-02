@@ -725,11 +725,11 @@ app_world_job_varp_poke(struct App* app)
  * unit measured ~0.05 ms (each add is an event; its bake is the renderer's). */
 #define APP_WORLD_STAGE_ADDS_PER_UNIT 512
 
-/* What a GATHER that found nothing new after a load means: the store cannot
- * get the record (a lane's record that is not in the cache). The rebuild is
- * then built in place on this thread from the provider, as a scene too large
- * to stage is. */
-#define APP_WORLD_REBUILD_GATHER_ROUNDS_MAX 6
+/* GATHERs in a row that found nothing new after a load, a few frames apart,
+ * before the client decides the store cannot get the record (a lane's record
+ * that is not in the cache): the rebuild is then built in place on this
+ * thread from the provider, as a scene too large to stage is. */
+#define APP_WORLD_REBUILD_GATHER_ROUNDS_MAX 24
 
 /* Background world jobs started this process (the diagnostics below name a
  * job by it). */
@@ -746,6 +746,8 @@ struct Task_WorldRebuild
     int gather_join;
     int pending;
     int rounds;
+    int stale_rounds;
+    int wait_passes;
     int last_missing;
     int32_t* textures;
     int texture_count;
@@ -1078,6 +1080,13 @@ app_world_rebuild_stage_fits(struct App* app)
     if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
         app_world_stage_element_limit() )
     {
+        if( WorldBuilder_TimingOn() )
+            TORIRS_REPORT(
+                "world_job: zone %d,%d built in place: %d elements live, ~%d more\n",
+                job->zone_x,
+                job->zone_z,
+                ToriDraw_SceneElementLiveCount(app->scene),
+                estimate);
         TORIRS_LOG(
             "world_job: zone %d,%d built in place: %d elements live, ~%d more for a staging scene, "
             "%d free a unit needs, of %d\n",
@@ -1091,6 +1100,15 @@ app_world_rebuild_stage_fits(struct App* app)
     }
     if( !app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap) )
     {
+        if( WorldBuilder_TimingOn() )
+            TORIRS_REPORT(
+                "world_job: zone %d,%d built in place: %llu MB in use, cap %llu MB, ~%d records need ~%llu MB\n",
+                job->zone_x,
+                job->zone_z,
+                (unsigned long long)(in_use >> 20),
+                (unsigned long long)(cap >> 20),
+                estimate,
+                (unsigned long long)(need >> 20));
         TORIRS_LOG(
             "world_job: zone %d,%d built in place: %llu MB in use (reservation, GPU or device cap %llu MB), "
             "a staging build of ~%d records needs ~%llu MB more\n",
@@ -1254,11 +1272,25 @@ Task_WorldRebuild_Run(
                     view.head.missing_count,
                     view.missing[0],
                     view.missing[1]);
-            /* The worker found nothing new since the last load: the store
-             * cannot have it. */
-            if( self->rounds > 0 && view.head.missing_count >= self->last_missing &&
-                (self->rounds >= APP_WORLD_REBUILD_GATHER_ROUNDS_MAX || self->gather_join == 0) )
+            /* Nothing new since the last load. The worker reads the store
+             * through a connection of its own, which sees a record this
+             * thread fetched only once the page's write queue has committed
+             * it (the browser): the next GATHER waits a few frames, and only
+             * a store that still lacks it after that cannot have it. */
+            if( self->rounds > 0 && view.head.missing_count >= self->last_missing )
+                self->stale_rounds++;
+            else
+                self->stale_rounds = 0;
+            if( self->stale_rounds >= APP_WORLD_REBUILD_GATHER_ROUNDS_MAX && self->gather_join == 0 )
             {
+                if( WorldBuilder_TimingOn() )
+                    TORIRS_REPORT(
+                        "world_job: zone %d,%d: the store still lacks %d record(s) after %d load round(s); built in "
+                        "place\n",
+                        job->zone_x,
+                        job->zone_z,
+                        view.head.missing_count,
+                        self->rounds);
                 TORIRS_LOG(
                     "world_job: zone %d,%d: the store still lacks %d record(s) after %d load round(s); built in "
                     "place\n",
@@ -1274,6 +1306,8 @@ Task_WorldRebuild_Run(
         }
         TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
         self->rounds++;
+        for( self->wait_passes = 0; self->stale_rounds > 0 && self->wait_passes < 4; self->wait_passes++ )
+            PT_YIELD(&self->pt);
     }
     self->t_gathered_us = app_wr_now_us();
 
@@ -1311,6 +1345,13 @@ Task_WorldRebuild_Run(
     {
         if( app_world_stage_crowded(app) )
         {
+            if( WorldBuilder_TimingOn() )
+                TORIRS_REPORT(
+                    "world_job: zone %d,%d staging stopped at part %d: %d elements live\n",
+                    job->zone_x,
+                    job->zone_z,
+                    self->part,
+                    ToriDraw_SceneElementLiveCount(app->scene));
             TORIRS_LOG(
                 "world_job: zone %d,%d staging stopped at part %d: %d elements live; built in place\n",
                 job->zone_x,
