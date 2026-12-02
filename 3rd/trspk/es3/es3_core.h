@@ -1509,8 +1509,10 @@ es3_chain_capture(
  * What a world pass does with a build's baked vertices once they are on the
  * GPU (es3_init_gl): RELEASED, nothing reads them back, so a build's pages are
  * given back as they go up and a GPU loss re-bakes from the records
- * (TRSPK_BakeCaps::free_after_upload); KEPT, the pass reads its CPU copy (the
- * painter's per-frame placement), so the copy stays and a loss re-sends it.
+ * (TRSPK_BakeCaps::free_after_upload); KEPT, the pass reads its CPU copy, so
+ * the copy stays and a loss re-sends it. Every ES3 pass releases: the painter
+ * too, which indexes a build where it was baked and reads only its vertex
+ * count (logs/taskq/world_cpu_copy/NOTES.md).
  */
 enum ES3WorldCopy
 {
@@ -1521,8 +1523,8 @@ enum ES3WorldCopy
 /*
  * The GL context, the programs, the atlas, the UI unit and the attribute
  * state. `depth_bits`, `world_pass` and `world_copy` are data, not a test:
- * the painter asks for 0, "painter" and a kept copy, the depth renderer for
- * 16, "depth-buffered" and a released one.
+ * the painter asks for 0 and "painter", the depth renderer for 16 and
+ * "depth-buffered"; both release their copy.
  */
 bool
 es3_init_gl(
