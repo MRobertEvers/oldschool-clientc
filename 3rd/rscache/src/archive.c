@@ -253,8 +253,7 @@ RSCache_ArchiveDecryptDecompress(
         if( uncompressed_length < 0 )
             return false;
         uint8_t* compressed_data = RSCACHE_MALLOC((size_t)size);
-        if( !compressed_data )
-            return false;
+        assert(compressed_data);
 
         bytes_read = greadto(&buffer, (char*)compressed_data, size, size);
         if( bytes_read < size )
@@ -264,11 +263,7 @@ RSCache_ArchiveDecryptDecompress(
         }
 
         char* decompressed_data = RSCACHE_MALLOC((size_t)uncompressed_length);
-        if( !decompressed_data )
-        {
-            RSCACHE_FREE(compressed_data);
-            return false;
-        }
+        assert(decompressed_data);
 
         /* Same contract as the bzip branch above: 0 means the buffer was not
          * filled and must not be published as archive data. */

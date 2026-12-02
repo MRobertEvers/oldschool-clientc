@@ -56,11 +56,23 @@ chat_huffman_unpack(
     uint8_t const* data,
     int length)
 {
+    return chat_huffman_unpack_max(data, length, CHAT_HUFFMAN_DECODE_MAX);
+}
+
+char*
+chat_huffman_unpack_max(
+    uint8_t const* data,
+    int length,
+    int max_chars)
+{
     RsprotHuffman h;
     RsprotBuf b;
     char* out;
     int32_t count;
     int32_t got;
+
+    assert(max_chars >= 0);
+    assert(max_chars <= CHAT_HUFFMAN_DECODE_MAX);
 
     /* The count leads: pSmart1or2, so its first byte says how wide it is.
      * An empty tail is a frame that ended early, not a caller's bug. */
@@ -73,12 +85,16 @@ chat_huffman_unpack(
         count = length < 2 ? -1 : ((data[0] << 8) | data[1]) & 0x7fff;
     if( count < 0 )
         return chat_huffman_unreadable();
+    /* A longer line than the reader takes is cut, not refused: the rest of
+     * its codes are never read (deob Statics.method6719). */
+    if( count > max_chars )
+        count = max_chars;
 
     out = ToriMem_Alloc(ToriMem_Net(), (size_t)count + 1);
     assert(out);
     chat_huffman_create(&h);
     rsprot_buf_wrap_read(&b, data, length);
-    got = rsprot_huffman_decode(&h, &b, out, count + 1);
+    got = rsprot_huffman_decode_max(&h, &b, out, count + 1, count);
     rsprot_huffman_destroy(&h);
     if( got != count || !rsprot_buf_ok(&b) )
     {
@@ -99,7 +115,9 @@ chat_huffman_pack(
 
     assert(out);
     assert(text);
+    assert(cap >= CHAT_HUFFMAN_PACK_CAP((int)strlen(text)));
     chat_huffman_create(&h);
+    assert(h.max_bits_per_char == CHAT_HUFFMAN_CODE_BITS_MAX);
     rsprot_buf_wrap(&b, out, cap);
     rsprot_huffman_encode(&h, &b, text);
     rsprot_huffman_destroy(&h);

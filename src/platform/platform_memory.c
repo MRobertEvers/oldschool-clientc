@@ -1,5 +1,6 @@
 #include "platform/platform_memory.h"
 
+#include <assert.h>
 #include <stddef.h>
 
 #if defined(__EMSCRIPTEN__)
@@ -9,8 +10,7 @@
 bool
 PlatformMemory_FootprintBytes(uint64_t* out_bytes)
 {
-    if( !out_bytes )
-        return false;
+    assert(out_bytes);
     /* A browser does not expose a process RSS. The live WebAssembly heap is
      * the client-owned memory visible from this lane. */
     *out_bytes = (uint64_t)emscripten_get_heap_size();
@@ -35,8 +35,7 @@ PlatformMemory_FootprintBytes(uint64_t* out_bytes)
 {
     PROCESS_MEMORY_COUNTERS info;
 
-    if( !out_bytes )
-        return false;
+    assert(out_bytes);
     if( !GetProcessMemoryInfo(GetCurrentProcess(), &info, sizeof(info)) )
     {
         *out_bytes = 0;
@@ -56,8 +55,7 @@ PlatformMemory_FootprintBytes(uint64_t* out_bytes)
     mach_task_basic_info_data_t info;
     mach_msg_type_number_t count = MACH_TASK_BASIC_INFO_COUNT;
 
-    if( !out_bytes )
-        return false;
+    assert(out_bytes);
     if( task_info(
             mach_task_self(),
             MACH_TASK_BASIC_INFO,
@@ -84,8 +82,7 @@ PlatformMemory_FootprintBytes(uint64_t* out_bytes)
     unsigned long resident_pages;
     long page_size;
 
-    if( !out_bytes )
-        return false;
+    assert(out_bytes);
     statm = fopen("/proc/self/statm", "r");
     if( !statm )
     {
@@ -116,8 +113,8 @@ PlatformMemory_FootprintBytes(uint64_t* out_bytes)
 bool
 PlatformMemory_FootprintBytes(uint64_t* out_bytes)
 {
-    if( out_bytes )
-        *out_bytes = 0;
+    assert(out_bytes);
+    *out_bytes = 0;
     return false;
 }
 

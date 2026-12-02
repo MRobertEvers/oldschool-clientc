@@ -411,6 +411,7 @@ torirs_replay_status_json(void)
     if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return NULL;
     NetTransport_ReplayGetStatus(host->sock, &st);
+    /* torimem-bare: the JSON goes to the web page, which frees it with _free */
     json = malloc((size_t)cap);
     assert(json);
     snprintf(json, (size_t)cap,

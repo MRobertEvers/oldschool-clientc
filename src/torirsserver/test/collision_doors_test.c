@@ -63,6 +63,7 @@
  */
 
 #include "torirs_server_scene.h"
+#include "test_server_cache.h"
 #include "torirs_server_servpack.h"
 #include <assert.h>
 
@@ -340,7 +341,7 @@ door_swing(
 
 static void
 sweep_scene(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int tile_x,
     int tile_z,
     struct Totals* t)
@@ -348,7 +349,7 @@ sweep_scene(
     int base_x, base_z;
     int* before[COLLISION_LEVELS];
 
-    if( !ToriRSServer_SceneBuild(cache_dir, tile_x >> 3, tile_z >> 3) )
+    if( !ToriRSServer_SceneBuild(disk, tile_x >> 3, tile_z >> 3) )
         return;
     t->zones++;
     base_x = ToriRSServer_SceneBaseX();
@@ -556,11 +557,17 @@ int
 main(int argc, char** argv)
 {
     const char* cache_dir = argc > 1 ? argv[1] : "cache.osrs239";
+    struct RSCache_Dat2Disk* disk = TestServerCache_Open(cache_dir);
     struct Totals t;
 
     memset(&t, 0, sizeof(t));
 
     printf("collision_doors_test: cache %s\n", cache_dir);
+    if( !disk )
+    {
+        printf("FAIL no cache at %s\n", cache_dir);
+        return 1;
+    }
     load_loc_configs(cache_dir);
     if( getenv("TORIRS_COLLISION_DOORS_FULL") )
     {
@@ -568,12 +575,12 @@ main(int argc, char** argv)
          * nothing between the samples goes unbuilt. */
         for( int x = 1088; x < 3968; x += 96 )
             for( int z = 2496; z < 4032; z += 96 )
-                sweep_scene(cache_dir, x, z, &t);
+                sweep_scene(disk, x, z, &t);
     }
     else
     {
         for( size_t i = 0; i < sizeof(k_spots) / sizeof(k_spots[0]); i++ )
-            sweep_scene(cache_dir, k_spots[i][0], k_spots[i][1], &t);
+            sweep_scene(disk, k_spots[i][0], k_spots[i][1], &t);
     }
     ToriRSServer_SceneFree();
 
@@ -603,7 +610,7 @@ main(int argc, char** argv)
  */
 int
 ToriRSServer_VarbitGet(
-    struct ToriRSServerPlayer* player,
+    const struct ToriRSServerPlayer* player,
     int varbit_id)
 {
     (void)player;

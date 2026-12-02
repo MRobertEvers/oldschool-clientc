@@ -234,9 +234,13 @@ struct TRSPK_PoseKey;
  * ES3_WORLD_BINDING` test still means "a model arena pose", and `>=` "the
  * world build or the frame stream".
  */
-/* The pool's arena on this lane (caps.arena_pages): 4 pages, 13 MiB at 52 B
- * a vertex, 3.6 ms to make on an Iris Xe (ANGLE Vulkan); 8 pages measured
- * 6.3 ms, a third of a 60 Hz frame for one creation. */
+/* The pool's arena on this lane (caps.arena_pages): 4 pages -- 4 MiB at the
+ * 16-byte Post-TFA world vertex, 8 MiB at os235's 32 B, 7 MiB at the ES2
+ * format's 28 B (13 MiB at the old 52 B: 3.6 ms to make on an Iris Xe, ANGLE
+ * Vulkan; 8 pages measured 6.3 ms). Kept at 4 pages: the pool's step budget
+ * is in bytes (TRSPK_BAKE_POOL_STEP_BYTES), so smaller arenas cost no more
+ * frames; the part-filled last arena of a build wastes at most 4 MiB, not 8;
+ * and the floor and its shrink move in finer steps. */
 #define ES3_ARENA_PAGES 4u
 #define ES3_WORLD_ARENA_MAX (TRSPK_BAKE_BUILD_PAGE_MAX / ES3_ARENA_PAGES)
 #define ES3_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT
@@ -571,6 +575,8 @@ struct ES3ModelGroup
     struct TRSPK_ModelArena* arena;
     struct TRSPK_Triangles triangles;
     bool reset_each_frame;
+    /* Frame resets since its CPU pages were last trimmed (es3_reset_group). */
+    uint32_t resets_since_trim;
 };
 
 struct ES3ZBufferWorld;
@@ -894,6 +900,8 @@ struct TRSPK_Renderer_ES3
     uint32_t* ibo_staging;
     uint32_t ibo_staging_count;
     uint32_t ibo_staging_capacity;
+    /* es3_sequence_reset calls since the staging was last freed (es3_sequence_reset). */
+    uint32_t ibo_staging_resets;
     /* The draw sequence. */
     struct ES3DrawItem* draw_items;
     uint32_t draw_item_count;
@@ -1869,9 +1877,27 @@ es3_upload_atlas(struct TRSPK_Renderer_ES3* renderer);
 bool
 es3_reserve_model_indices(struct TRSPK_Renderer_ES3* renderer, uint32_t needed);
 
+/* Per-frame queues that grow by doubling (the index staging, the z-buffer's
+ * pass queues) are freed, empty, every this many resets -- 10 s at 60 Hz --
+ * and regrow within a frame to what the scene in view asks for. */
+#define ES3_QUEUE_TRIM_RESETS 600u
+
 /* The draw sequence (see struct ES3DrawItem). */
 void
 es3_sequence_reset(struct TRSPK_Renderer_ES3* renderer);
+/* Write an RGBA rectangle into an atlas: its CPU copy while it has one, else
+ * its texture (the copy is released after the first upload). */
+bool
+es3_atlas_write(
+    struct TRSPK_Renderer_ES3* renderer,
+    struct TRSPK_Atlas* atlas,
+    GLuint texture,
+    uint32_t x,
+    uint32_t y,
+    uint32_t w,
+    uint32_t h,
+    const uint8_t* rgba,
+    uint32_t stride_bytes);
 void
 es3_sequence_push_indexed(
     struct TRSPK_Renderer_ES3* renderer,

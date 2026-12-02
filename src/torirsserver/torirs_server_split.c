@@ -17,6 +17,7 @@
 #include <rscache.h>
 #include <datatypes/dat2_font_metrics.h>
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,34 +37,15 @@ struct SplitFont
 
 static struct SplitFont g_fonts[SPLIT_FONT_CACHE_MAX];
 
-static struct RSCache_Dat2Disk*
-open_cache(void)
-{
-    struct RSCache profile = RSCache_ProfileZero();
-    struct RSCache_Dat2Disk* disk;
-    const char* cache_dir = ToriRSServer_WorldCacheDir();
-
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
-    disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
-    if( !disk )
-    {
-        char fallback[512];
-
-        snprintf(fallback, sizeof(fallback), "../%s", cache_dir);
-        disk = RSCache_Dat2DiskNewFromDirectory(fallback);
-    }
-    if( disk )
-        RSCache_Dat2DiskSetProfile(disk, &profile);
-    return disk;
-}
-
+/* One font's metrics, decoded once per process from the server's cache (the
+ * handle it opened at boot; this used to open the cache directory for each
+ * font it had not seen). */
 static const struct RSCache_Dat2FontMetrics*
-font_metrics(int font_id)
+font_metrics(
+    struct RSCache_Dat2Disk* disk,
+    int font_id)
 {
     struct SplitFont* slot = NULL;
-    struct RSCache_Dat2Disk* disk;
     struct RSCache_Dat2DiskArchive* archive = NULL;
     struct RSCache_FileList* files = NULL;
     int table;
@@ -78,9 +60,6 @@ font_metrics(int font_id)
     if( !slot )
         return NULL;
 
-    disk = open_cache();
-    if( !disk )
-        return NULL;
     table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_FONTS);
     archive = RSCache_Dat2DiskArchiveNewLoad(disk, table, font_id);
     if( !archive || !RSCache_Dat2DiskArchiveInitMetadata(disk, archive) ||
@@ -98,9 +77,7 @@ font_metrics(int font_id)
 
 done:
     RSCache_FileListFree(files);
-    if( archive )
-        RSCache_Dat2DiskArchiveFree(archive);
-    RSCache_Dat2DiskFree(disk);
+    RSCache_Dat2DiskArchiveFree(archive);
     return slot->loaded ? &slot->metrics : NULL;
 }
 
@@ -244,13 +221,18 @@ styles_at(
 int
 ToriRSServer_SplitInit(
     struct SSVM_State* state,
+    struct RSCache_Dat2Disk* disk,
     const char* text,
     int max_width,
     int lines_per_page,
     int font_id)
 {
-    const struct RSCache_Dat2FontMetrics* metrics = font_metrics(font_id);
+    const struct RSCache_Dat2FontMetrics* metrics;
     char* work;
+
+    assert(state);
+    assert(disk);
+    metrics = font_metrics(disk, font_id);
 
     state->split_line_count = 0;
     state->split_lines_per_page = lines_per_page > 0 ? lines_per_page : 1;

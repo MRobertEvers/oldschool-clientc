@@ -1715,6 +1715,47 @@ ToriDraw_SceneStageGpu(
 }
 
 void
+ToriDraw_SceneSetStageExpected(
+    struct ToriDraw_Scene* scene,
+    int records)
+{
+    assert(scene);
+    assert(records >= 0);
+    scene->stage_expected_records = records;
+}
+
+int
+ToriDraw_SceneStageExpected(const struct ToriDraw_Scene* scene)
+{
+    assert(scene);
+    return scene->stage_expected_records;
+}
+
+void
+ToriDraw_SceneSetStagePoolPolicy(
+    struct ToriDraw_Scene* scene,
+    uint64_t cap,
+    bool keep)
+{
+    assert(scene);
+    scene->stage_pool_cap = cap;
+    scene->stage_pool_keep = keep;
+}
+
+void
+ToriDraw_SceneStagePoolPolicy(
+    const struct ToriDraw_Scene* scene,
+    uint64_t* out_cap,
+    bool* out_keep)
+{
+    assert(scene);
+    assert(out_cap);
+    assert(out_keep);
+    *out_cap = scene->stage_pool_cap;
+    *out_keep = scene->stage_pool_keep;
+}
+
+void
 ToriDraw_SceneStageBatchBegin(
     struct ToriDraw_Scene* scene,
     int pool)

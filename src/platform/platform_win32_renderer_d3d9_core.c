@@ -7395,7 +7395,8 @@ ToriPlatformWin32_Renderer_D3D9_New(int width, int height)
     /* The world build's two sides (struct D3D9StaticBatch); the drawn one is
      * side 0 until the first swap. */
     trspk_world_build_init_paged(&renderer->build, TRSPK_VERTEX_FORMAT_D3D9,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us());
+        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
+        TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     renderer->static_batches = (struct D3D9StaticBatch*)ToriMem_Calloc(
         ToriMem_Renderer(), 2u, sizeof(*renderer->static_batches));
     assert(renderer->static_batches);

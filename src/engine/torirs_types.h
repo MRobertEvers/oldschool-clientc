@@ -1170,8 +1170,6 @@ enum ToriRS_ComponentType
 #define TORIRS_COMPONENT_HOOK_ARG_MAX 64
 /** Matches OSRS INV slotGraphic array length (equipment silhouettes, etc.). */
 #define TORIRS_INV_SLOT_MAX 20
-#define TORIRS_INVENTORY_TRIGGER_MAX 8
-#define TORIRS_VARP_TRIGGER_MAX 8
 
 /**
  * Target-mask flags — "what may this component be aimed at".
@@ -1421,12 +1419,15 @@ struct ToriRS_Component
      * one or not). Indexed by ToriRS_ComponentHookKind; go through the
      * accessors, which distinguish "absent" from "present but empty". */
     struct ToriRS_ScriptHook* hooks[TORIRS_COMPONENT_HOOK_COUNT];
+    /* The transmit hooks' trigger lists, as long as the cache says (it
+     * counts them in a byte). Owned, ToriMem_Assets(), NULL when empty:
+     * they were inline arrays of 8 that cut longer lists without a word. */
     int inventory_triggers_count;
-    int inventory_triggers[TORIRS_INVENTORY_TRIGGER_MAX];
+    int* inventory_triggers;
     int varp_triggers_count;
-    int varp_triggers[TORIRS_VARP_TRIGGER_MAX];
+    int* varp_triggers;
     int stat_triggers_count;
-    int stat_triggers[TORIRS_VARP_TRIGGER_MAX];
+    int* stat_triggers;
     /** GRAPHIC with no sprite refs: draw nothing, keep layout hitbox. */
     uint8_t graphic_hitbox_only;
     /** dat2 tiled: repeat sprite across IF3 layout rect. */

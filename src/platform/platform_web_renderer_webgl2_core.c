@@ -770,6 +770,14 @@ es3_reserve_upload_stage(
  * -- a full copy of every dirty rectangle, every time one moves -- because
  * GL_UNPACK_ROW_LENGTH is GLES3 and above. The first upload allocates the
  * texture from the whole CPU atlas, with a sized internal format.
+ *
+ * And then the CPU atlas goes (trspk_atlas_release_pixels): every later tile
+ * is written straight to the texture (es3_atlas_write). Kept, the two
+ * atlases' copies were 32 MB of the game thread's heap, there only to be
+ * uploaded from, or to restore a lost context from -- which a browser tab
+ * never does: the page replaces a renderer whose context is lost
+ * (src/web/torirs_host.js, rendererMemory) and the new one builds its own
+ * (logs/taskq/heap512).
  */
 static bool
 es3_upload_atlas_texture(
@@ -787,8 +795,12 @@ es3_upload_atlas_texture(
     assert(allocated);
     assert(out_bytes);
     *out_bytes = 0;
-    if( !trspk_atlas_is_initialized(atlas) || !atlas->pixels || texture == 0u )
+    if( !trspk_atlas_is_initialized(atlas) || texture == 0u )
         return false;
+    if( !atlas->pixels )
+        /* Released after the first upload: there is nothing to push, and a
+         * texture lost since cannot be rebuilt from here. */
+        return *allocated;
     es3_bind_texture0(renderer, texture);
     if( !*allocated )
     {
@@ -808,7 +820,7 @@ es3_upload_atlas_texture(
             atlas->pixels);
         *allocated = true;
         *out_bytes = (int64_t)atlas->width * (int64_t)atlas->height * 4;
-        trspk_atlas_clear_dirty(atlas);
+        trspk_atlas_release_pixels(atlas);
         return true;
     }
     if( !trspk_atlas_get_dirty_rect(atlas, &dirty) || dirty.w == 0u || dirty.h == 0u )
@@ -859,6 +871,41 @@ es3_upload_atlas(struct TRSPK_Renderer_ES3* renderer)
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES, bytes);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
     }
+    return true;
+}
+
+/*
+ * Write one RGBA rectangle into an atlas: into its CPU copy while it has one
+ * (the next es3_upload_atlas_texture takes it up), else straight into its
+ * texture. False when neither can take it now (no GL context): the caller
+ * leaves the tile not resident and asks again.
+ */
+bool
+es3_atlas_write(
+    struct TRSPK_Renderer_ES3* renderer,
+    struct TRSPK_Atlas* atlas,
+    GLuint texture,
+    uint32_t x,
+    uint32_t y,
+    uint32_t w,
+    uint32_t h,
+    const uint8_t* rgba,
+    uint32_t stride_bytes)
+{
+    assert(renderer);
+    assert(atlas);
+    assert(rgba);
+    assert(stride_bytes % 4u == 0u);
+    if( atlas->pixels )
+        return trspk_atlas_update_rect(atlas, x, y, rgba, stride_bytes, w, h);
+    if( !renderer->gl_context || texture == 0u )
+        return false;
+    es3_bind_texture0(renderer, texture);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, (GLint)(stride_bytes / 4u));
+    glTexSubImage2D(GL_TEXTURE_2D, 0, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES, (int64_t)w * (int64_t)h * 4);
+    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
     return true;
 }
 
@@ -993,15 +1040,22 @@ es3_load_texture_object(
     if( slot < 0 )
         return false;
     es3_decode_texture_rgba(texture, TRSPK_ATLAS_TILE, rgba);
-    if( !trspk_atlas_grid_insert_at(
-            &renderer->atlas,
-            (uint32_t)slot,
-            rgba,
-            TRSPK_ATLAS_TILE * 4u,
-            TRSPK_ATLAS_TILE,
-            TRSPK_ATLAS_TILE,
-            NULL) )
-        return false;
+    {
+        struct TRSPK_AtlasTile tile;
+        if( !trspk_atlas_grid_tile_for_slot(&renderer->atlas, (uint32_t)slot, &tile) )
+            return false;
+        if( !es3_atlas_write(
+                renderer,
+                &renderer->atlas,
+                renderer->atlas_texture,
+                tile.x,
+                tile.y,
+                TRSPK_ATLAS_TILE,
+                TRSPK_ATLAS_TILE,
+                rgba,
+                TRSPK_ATLAS_TILE * 4u) )
+            return false;
+    }
     renderer->tex_resident[slot] = 1u;
     if( texture->animation_direction != TORIDRAW_TEXANIM_DIRECTION_NONE )
         es3_refresh_texture_animation(renderer, tex_id);
@@ -1041,8 +1095,9 @@ es3_unload_texture(
     if( tex_id < 0 || tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY )
         return;
     slot = renderer->tex_slot_of_id[tex_id];
-    if( slot >= 0 && (uint32_t)slot < ES3_ATLAS_SLOTS && renderer->atlas.pixels )
+    if( slot >= 0 && (uint32_t)slot < ES3_ATLAS_SLOTS )
     {
+        static const uint8_t zeros[TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u];
         struct TRSPK_AtlasTile tile;
         /* A deferred widget-model draw samples the world atlas when it is
          * ISSUED, not when it was recorded; clearing this tile now would
@@ -1052,7 +1107,12 @@ es3_unload_texture(
             es3_ui_flush(renderer);
         if( trspk_atlas_grid_tile_for_slot(&renderer->atlas, (uint32_t)slot, &tile) )
         {
-            (void)trspk_atlas_clear_rect(&renderer->atlas, tile.x, tile.y, tile.w, tile.h);
+            if( renderer->atlas.pixels )
+                (void)trspk_atlas_clear_rect(&renderer->atlas, tile.x, tile.y, tile.w, tile.h);
+            else
+                (void)es3_atlas_write(
+                    renderer, &renderer->atlas, renderer->atlas_texture, tile.x, tile.y,
+                    tile.w, tile.h, zeros, TRSPK_ATLAS_TILE * 4u);
             renderer->tex_resident[slot] = 0u;
         }
     }
@@ -1402,8 +1462,20 @@ void
 es3_reset_group(struct ES3ModelGroup* group)
 {
     assert(group);
-    if( group->arena )
-        trspk_modelarena_clear(group->arena);
+    if( !group->arena )
+        return;
+    trspk_modelarena_clear(group->arena);
+    /* Emptied every frame, the dynamic models' CPU copy kept the pages of its
+     * busiest frame ever: 6 -> 12 MB of 2 MB pages over 40 rebuilds between
+     * two ordinary scenes (logs/taskq/heap512). Every ES3_QUEUE_TRIM_RESETS
+     * frames its pages go back to the page pool, and the frame takes what the
+     * scene in view needs from there again. */
+    if( ++group->resets_since_trim >= ES3_QUEUE_TRIM_RESETS )
+    {
+        group->resets_since_trim = 0u;
+        if( !group->arena->vbo_chain )
+            (void)trspk_vbo_trim_pages(group->arena->vbo);
+    }
 }
 
 void
@@ -1739,7 +1811,14 @@ es3_world_stage_begin(
     renderer->stage_prefill_frames = 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
-        es3_report_line("es3_world: stage_begin id=%d", batch_id);
+        es3_report_line("es3_world: stage_begin id=%d pool made=%u staged=%u floor=%u deleted=%u spares=%u pool_mb=%llu",
+            batch_id,
+            renderer->bake.pool.arenas_made,
+            renderer->bake.pool.arenas_made_staged,
+            renderer->bake.pool.arenas_made_floor,
+            renderer->bake.pool.arenas_deleted,
+            renderer->bake.pool.spare_arena_count,
+            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
 }
 
 /*
@@ -1869,19 +1948,26 @@ es3_bake_stage_prepared(
         renderer->stage_prefill_frames);
     if( renderer->rebuild_log )
         es3_report_line(
-            "es3_world: stage id=%d prepared records=%u vertices=%u gpu=%u frames=%u",
+            "es3_world: stage id=%d prepared records=%u vertices=%u gpu=%u frames=%u made=%u staged=%u floor=%u "
+            "deleted=%u spares=%u pool_mb=%llu",
             batch_id,
             build->stage.record_count,
             trspk_batch32_vbo(build->stage.batch)->vertex_count,
             trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * trspk_bake_arena_vertices(&renderer->bake),
-            renderer->stage_prefill_frames);
+            renderer->stage_prefill_frames,
+            renderer->bake.pool.arenas_made,
+            renderer->bake.pool.arenas_made_staged,
+            renderer->bake.pool.arenas_made_floor,
+            renderer->bake.pool.arenas_deleted,
+            renderer->bake.pool.spare_arena_count,
+            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
 }
 
 /* THE GPU POOL's buffers (core/trspk_bake.h): `vertices` of this lane's
  * vertex, STATIC (a build's span is written once and drawn for the life of
  * the build; DYNAMIC made ANGLE's D3D11 backend stream every draw's vertex
  * range out of a system-memory copy), contents undefined -- WebGL zero-fills
- * it, which is the cost the module's one-arena-a-step bound is for. Nothing
+ * it, which is the cost the module's step budget (TRSPK_BAKE_POOL_STEP_BYTES) is for. Nothing
  * without a context. */
 static uint32_t
 es3_bake_buffer_create(
@@ -1893,11 +1979,20 @@ es3_bake_buffer_create(
     /* An arena holds the world build's vertices, a page the static group's. */
     uint64_t const bytes = (uint64_t)vertices * (arena ? renderer->vertex_size : renderer->group_vertex_size);
     GLuint buffer = 0u;
+    uint64_t const t0 = renderer->rebuild_log ? es3_bake_now_us(ctx) : 0u;
     if( !renderer->gl_context )
         return 0u;
     glGenBuffers(1, &buffer);
     es3_bind_array_buffer(renderer, buffer);
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)bytes, NULL, GL_STATIC_DRAW);
+    /* TORIRS_REBUILD_TIMING: what one creation cost this frame (the pool's
+     * step budget, core/trspk_bake.h). */
+    if( renderer->rebuild_log && arena )
+        es3_report_line("es3_pool: made kb=%llu us=%llu frame=%u pool_mb=%llu",
+            (unsigned long long)(bytes >> 10),
+            (unsigned long long)(es3_bake_now_us(ctx) - t0),
+            renderer->bake.frame_serial,
+            (unsigned long long)((trspk_bake_pool_bytes(&renderer->bake) + bytes) >> 20));
     if( !buffer || !es3_check_error("pool buffer") )
     {
         ToriPlatformWeb_Telemetry(
@@ -1953,6 +2048,10 @@ es3_bake_buffer_delete(
     if( renderer->bound_array_buffer == name )
         es3_bind_array_buffer(renderer, 0u);
     glDeleteBuffers(1, &name);
+    if( renderer->rebuild_log )
+        es3_report_line("es3_pool: deleted frame=%u pool_mb=%llu",
+            renderer->bake.frame_serial,
+            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
 }
 
 /* The retired (or cancelled) stage's CPU storage; its arenas go back to the
@@ -2214,12 +2313,22 @@ es3_compact_static_group(struct TRSPK_Renderer_ES3* renderer)
         return;
     /* The cap on cached poses -- every frame of a region's animated scenery
      * otherwise stays baked for the region's life -- once a frame, right before
-     * the gc that reclaims what it evicts (trspk_pose_cache_trim). */
+     * the gc that reclaims what it evicts (trspk_pose_cache_trim).
+     *
+     * A browser tab gets the low-memory cap whatever the device: the cached
+     * poses' CPU copy is on the game thread's heap, and the desktop cap
+     * (2M vertices, 64 MB of 2 MB pages) is an eighth of the 512 MB that heap
+     * is budgeted. (The sessions measured held 67K-134K vertices, under
+     * either cap: this is the ceiling for one that fills it.) */
     trspk_pose_table_tick(&renderer->poses);
-    (void)trspk_pose_cache_trim(&renderer->poses, arena, renderer->low_memory ? TRSPK_POSE_CACHE_LOW_VERTICES : TRSPK_POSE_CACHE_VERTICES);
+    (void)trspk_pose_cache_trim(&renderer->poses, arena, TRSPK_POSE_CACHE_LOW_VERTICES);
     result = trspk_modelarena_gc(arena);
     if( result.did_compact )
         es3_rebuild_static_pose_table(renderer);
+    /* And the CPU pages past the cache's end go back, as its GPU pages do at
+     * the next upload (trspk_bake_pages_trim): kept, the copy would hold its
+     * high-water mark for the renderer's life. */
+    (void)trspk_vbo_trim_pages(arena->vbo);
 }
 
 static bool
@@ -3514,6 +3623,16 @@ es3_sequence_reset(struct TRSPK_Renderer_ES3* renderer)
     renderer->draw_item_count = 0u;
     renderer->ibo_staging_count = 0u;
     renderer->frame_stream_count = 0u;
+    /* The staging only ever grew: 0.2 -> 1.0 MB over 40 rebuilds between two
+     * ordinary scenes (logs/taskq/heap512). Freed now and then while empty,
+     * it regrows within a frame to what the scene in view asks for. */
+    if( ++renderer->ibo_staging_resets >= ES3_QUEUE_TRIM_RESETS )
+    {
+        renderer->ibo_staging_resets = 0u;
+        ToriMem_Free(ToriMem_Renderer(), renderer->ibo_staging);
+        renderer->ibo_staging = NULL;
+        renderer->ibo_staging_capacity = 0u;
+    }
 }
 
 static struct ES3DrawItem*
@@ -3928,7 +4047,8 @@ es3_renderer_new(
         renderer->tile_anim[tile] = (uint16_t)(TRSPK_VERTEX_GLES2_ANIM_STILL | (TRSPK_VERTEX_GLES2_ANIM_STILL << 8));
     trspk_pose_table_init(&renderer->poses);
     trspk_world_build_init(&renderer->build, renderer->vertex_format,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us());
+        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
+        TRSPK_PREP_TARGET_US_WEBGL2, TRSPK_PREP_SLICE_US_WEBGL2);
     {
         char const* timing = torirs_env_rebuild_timing();
         char const* low_memory = torirs_env_low_memory();

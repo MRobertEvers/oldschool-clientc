@@ -37,7 +37,8 @@ struct TRSPK_PoseTable
 struct TRSPK_ModelArena;
 
 /* The cap trspk_pose_cache_trim is run with, in vertices: a desktop's, and a
- * phone's or a low-memory browser tab's (26 MB of the WebGL2 OSRS vertex). */
+ * phone's, a WebGL2 browser tab's (its heap is budgeted at 512 MB) or a
+ * low-memory WebGL1 tab's (26 MB of the WebGL2 OSRS vertex). */
 #define TRSPK_POSE_CACHE_VERTICES (2u * 1024u * 1024u)
 #define TRSPK_POSE_CACHE_LOW_VERTICES (512u * 1024u)
 

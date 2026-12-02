@@ -698,7 +698,20 @@ struct RS_CS2TriggerOpLocal
  */
 #define RS_CS2_HOST_INV_TRANSMIT_HOOK_MAX 512
 #define RS_CS2_HOST_VAR_TRANSMIT_HOOK_MAX 512
-#define RS_CS2_HOST_TRANSMIT_TRIGGER_MAX 32
+/*
+ * A hook's trigger list has no ceiling.
+ *
+ * It had one, 32, and the cut was silent. The quest list registers ONE
+ * var-transmit hook naming ~270 quest varps (script 1340); the client kept the
+ * first 32, mostly free-to-play quests, so starting Gertrude's Cat (varp 180,
+ * the 68th) left the list white until something else redrew it (2026-12-02).
+ *
+ * Every hook's list is the host's interned copy (struct RS_CS2TriggerLists):
+ * sorted, without duplicates, kept once however many hooks name it, alive for
+ * the host's lifetime. A hook borrows it, so the hook records stay plain data
+ * (memset, struct copy, checkpoint copy) and nothing is owned per hook.
+ * Matching is a binary search (RS_CS2_TriggersContain).
+ */
 /** Var ids remembered per tick for transmit-hook matching; past this the tick
  *  degrades to "every hook re-runs" (correct, just not selective). */
 #define RS_CS2_HOST_VAR_CHANGED_MAX 64
@@ -721,7 +734,9 @@ struct RS_CS2InvTransmitHook
     uint64_t str_arg_mask;
     int str_arg_count;
     char str_args[CS2VM_SETON_STR_ARG_MAX][CS2VM_SETON_STR_ARG_LEN];
-    int trigger_ids[RS_CS2_HOST_TRANSMIT_TRIGGER_MAX];
+    /** The host's interned list (RS_CS2Host::trigger_lists): sorted, no
+     *  duplicates, borrowed. NULL with trigger_count 0 = any change. */
+    int const* trigger_ids;
     int trigger_count;
     /** inv_change_serial this hook last fired for (0 = never fired). Hooks fire
      *  once when first dispatched visible, then only when the serial advances
@@ -743,7 +758,9 @@ struct RS_CS2VarTransmitHook
     uint64_t str_arg_mask;
     int str_arg_count;
     char str_args[CS2VM_SETON_STR_ARG_MAX][CS2VM_SETON_STR_ARG_LEN];
-    int trigger_ids[RS_CS2_HOST_TRANSMIT_TRIGGER_MAX];
+    /** The host's interned list (RS_CS2Host::trigger_lists): sorted, no
+     *  duplicates, borrowed. NULL with trigger_count 0 = any change. */
+    int const* trigger_ids;
     int trigger_count;
     /** var_change_serial this hook last fired for (0 = never fired). */
     uint32_t last_seen_serial;
@@ -767,13 +784,65 @@ struct RS_CS2StatTransmitHook
     uint64_t str_arg_mask;
     int str_arg_count;
     char str_args[CS2VM_SETON_STR_ARG_MAX][CS2VM_SETON_STR_ARG_LEN];
-    int trigger_ids[RS_CS2_HOST_TRANSMIT_TRIGGER_MAX];
+    /** The host's interned list (RS_CS2Host::trigger_lists): sorted, no
+     *  duplicates, borrowed. NULL with trigger_count 0 = any change. */
+    int const* trigger_ids;
     int trigger_count;
     /** stat_change_serial this hook last fired for (0 = never fired). */
     uint32_t last_seen_serial;
     /** A matching skill changed while this hook was hidden. */
     uint8_t pending_unhide;
 };
+
+/*
+ * Every distinct trigger list a transmit hook has named, kept once.
+ *
+ * A list comes from a script literal or a cache component, so the set is
+ * bounded by the content, not by how often a panel is opened: re-registering
+ * finds the list it named last time. Each list's ids are their own block and
+ * never move or go away before RS_CS2Host_Free, so a hook (or a checkpoint's
+ * copy of one) can hold the pointer; only `slots` is reallocated as it grows.
+ */
+struct RS_CS2TriggerList
+{
+    uint32_t hash;
+    int count;
+    /** NULL = an empty slot. */
+    int* ids;
+};
+
+struct RS_CS2TriggerLists
+{
+    /** Open addressing, linear probing; slot_cap is 0 or a power of two. */
+    struct RS_CS2TriggerList* slots;
+    int slot_cap;
+    int count;
+};
+
+/** Is `id` in a sorted trigger list? The one membership test every transmit
+ *  matcher uses; an interned list is sorted, so this is a binary search. */
+static inline int
+RS_CS2_TriggersContain(
+    int const* ids,
+    int count,
+    int id)
+{
+    int lo = 0;
+    int hi = count - 1;
+
+    while( lo <= hi )
+    {
+        int const mid = lo + (hi - lo) / 2;
+
+        if( ids[mid] == id )
+            return 1;
+        if( ids[mid] < id )
+            lo = mid + 1;
+        else
+            hi = mid - 1;
+    }
+    return 0;
+}
 
 struct RS_CS2Host
 {
@@ -1643,6 +1712,10 @@ struct RS_CS2Host
     struct RS_CS2StatTransmitHook* stat_transmit_hooks;
     int stat_transmit_hook_count;
     int stat_transmit_hook_cap;
+
+    /** The trigger lists the three tables above borrow. Live across a
+     *  checkpoint restore: a checkpoint's hooks point into it too. */
+    struct RS_CS2TriggerLists trigger_lists;
 
     /** Set when IF_SETHIDE unhides a subtree (TS markWidgetsLoaded). Consumed once
      *  per logic tick by RS_CS2_PumpTransmits; per-hook last_seen_serial gating

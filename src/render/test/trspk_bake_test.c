@@ -277,7 +277,8 @@ fake_init_with(
     memset(f, 0, sizeof(*f));
     f->now = 1000000u;
     f->bake_cost_us = 10u;
-    trspk_world_build_init(&f->build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL);
+    trspk_world_build_init(&f->build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL, TRSPK_PREP_TARGET_US,
+        TRSPK_PREP_SLICE_US);
     f->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(f->scene);
     ToriDraw_SceneSetBatchStaging(f->scene, true);
@@ -365,6 +366,12 @@ stage_begin(
         ToriDraw_SceneStageBatchForget(f->scene);
         ToriDraw_SceneSetBatchStaging(f->scene, true);
     }
+    /* The pool the stage builds is deferred for the build, as the job sets it
+     * before each staged build (app_world_job.c). fake_init sets it for the
+     * first; the commit's adoption (scene_adopt_stage) clears it, so a stage
+     * after an adoption sets it again. */
+    if( f->scene->deferred_pool_plus1 == 0 )
+        ToriDraw_SceneSetDeferredPool(f->scene, FAKE_STAGE_POOL);
     ToriDraw_SceneStageBatchBegin(f->scene, FAKE_STAGE_POOL);
     fake_scene_sync(f);
 }
@@ -1256,6 +1263,233 @@ test_pool_precreates_within_the_bound(void)
     fake_free(&f);
 }
 
+/* ---- THE FLOOR (the pool kept for the next rebuild) ------------------------------ */
+
+static void
+pool_keep(
+    struct Fake* f,
+    uint64_t app_cap)
+{
+    ToriDraw_SceneSetStagePoolPolicy(f->scene, app_cap, true);
+}
+
+static void
+frames(
+    struct Fake* f,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+        (void)frame(f, 100, 0u);
+}
+
+/* Records of a whole arena's worth each: 5 arenas of them want ceil(5 x 8 x
+ * 32,766 x 17/16 / 262,144) = 6 arenas for a stage of the same size. */
+#define FLOOR_OF_5 6u
+
+static void
+test_pool_floor_keeps_a_scene(void)
+{
+    struct Fake f;
+    uint64_t const arena_bytes = (uint64_t)FAKE_ARENA_VERTICES * 52u;
+    int made;
+    printf("TEST: the floor -- a second scene's arenas kept at rest; an ordinary rebuild makes none\n");
+    fake_init_with(&f, caps_pooled(), true);
+    pool_keep(&f, 0u);
+    in_place_arenas(&f, 1, 5u);
+    CHECK(until_whole(&f, 100) < 1000, "the in-place build never became whole");
+    /* At rest the floor is made, within the step's budget (one 13 MiB arena
+     * a step at 52 B). */
+    for( int i = 0; i < 20; i++ )
+    {
+        int const before = f.arenas_made;
+        (void)frame(&f, 100, 0u);
+        CHECK(f.arenas_made - before <= 1, "step %d made %d at 52 B", i, f.arenas_made - before);
+    }
+    CHECK(f.bake.pool.spare_arena_count == FLOOR_OF_5, "floor %u spares, want %u", f.bake.pool.spare_arena_count,
+        FLOOR_OF_5);
+    CHECK(f.bake.pool.arenas_made_floor == FLOOR_OF_5, "made %u for the floor", f.bake.pool.arenas_made_floor);
+    /* The floor is no stage: the job's decision is unchanged by it. */
+    {
+        uint64_t in_use = 0u;
+        uint64_t cap = 0u;
+        ToriDraw_SceneStageGpu(f.scene, &in_use, &cap);
+        CHECK(in_use == 5u * arena_bytes, "in use %llu, want the drawn 5 arenas", (unsigned long long)in_use);
+    }
+    /* An ordinary rebuild: a stage of the same size makes nothing. */
+    made = f.arenas_made;
+    stage_arenas(&f, 2, 5u);
+    adds_sent(&f, true);
+    CHECK(until_prepared(&f) < 1000, "the stage was never prepared");
+    CHECK(f.arenas_made == made, "the stage made %d arenas with the floor there", f.arenas_made - made);
+    swap(&f, 2);
+    frames(&f, 10);
+    CHECK(f.arenas_made == made, "the swap made %d", f.arenas_made - made);
+    /* The retired build's arenas ARE the next floor: nothing goes when quiet. */
+    frames(&f, (int)TRSPK_BAKE_POOL_QUIET_FRAMES + 20);
+    CHECK(f.buffers_deleted == 0, "deleted %d of the floor when quiet", f.buffers_deleted);
+    CHECK(f.bake.pool.spare_arena_count == FLOOR_OF_5, "spares %u at rest, want %u", f.bake.pool.spare_arena_count,
+        FLOOR_OF_5);
+    CHECK(trspk_bake_pool_bytes(&f.bake) == (5u + FLOOR_OF_5) * arena_bytes, "pool %llu bytes at rest",
+        (unsigned long long)trspk_bake_pool_bytes(&f.bake));
+    fake_free(&f);
+}
+
+static void
+test_pool_floor_shrinks_only_the_excess(void)
+{
+    struct Fake f;
+    uint64_t const arena_bytes = (uint64_t)FAKE_ARENA_VERTICES * 52u;
+    printf("TEST: the floor -- after a large scene only the spares above the floor go when quiet\n");
+    fake_init_with(&f, caps_pooled(), true);
+    pool_keep(&f, 0u);
+    in_place_arenas(&f, 1, 5u);
+    (void)until_whole(&f, 100);
+    frames(&f, 10);
+    /* A large scene (12 arenas) in, then an ordinary one (5) again. */
+    stage_arenas(&f, 2, 12u);
+    adds_sent(&f, true);
+    CHECK(until_prepared(&f) < 1000, "the large stage was never prepared");
+    swap(&f, 2);
+    frames(&f, 20);
+    adds_sent(&f, false);
+    stage_arenas(&f, 3, 5u);
+    adds_sent(&f, true);
+    CHECK(until_prepared(&f) < 1000, "the ordinary stage was never prepared");
+    swap(&f, 3);
+    frames(&f, 10);
+    CHECK(f.bake.pool.spare_arena_count > FLOOR_OF_5, "only %u spares after the large scene left",
+        f.bake.pool.spare_arena_count);
+    CHECK(f.buffers_deleted == 0, "deleted %d before the quiet period", f.buffers_deleted);
+    frames(&f, (int)TRSPK_BAKE_POOL_QUIET_FRAMES + 40);
+    CHECK(f.bake.pool.spare_arena_count == FLOOR_OF_5, "spares %u after the quiet shrink, want the floor %u",
+        f.bake.pool.spare_arena_count, FLOOR_OF_5);
+    CHECK(trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_WORLD) == 5u, "the drawn build holds %u",
+        trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_WORLD));
+    CHECK(trspk_bake_pool_bytes(&f.bake) == (5u + FLOOR_OF_5) * arena_bytes, "pool %llu bytes after the shrink",
+        (unsigned long long)trspk_bake_pool_bytes(&f.bake));
+    fake_free(&f);
+}
+
+static void
+test_pool_floor_within_the_caps(void)
+{
+    struct Fake f;
+    struct TRSPK_BakeCaps caps = caps_pooled();
+    uint64_t const arena_bytes = (uint64_t)FAKE_ARENA_VERTICES * 52u;
+    printf("TEST: the floor -- within the app's cap; none on a lane that does not prebake, none without the policy\n");
+    /* The app's cap: seven arenas for two scenes, five drawn: a floor of 2. */
+    fake_init_with(&f, caps_pooled(), true);
+    pool_keep(&f, 7u * arena_bytes);
+    in_place_arenas(&f, 1, 5u);
+    (void)until_whole(&f, 100);
+    frames(&f, 20);
+    CHECK(f.bake.pool.spare_arena_count == 2u, "floor %u under the app's cap, want 2", f.bake.pool.spare_arena_count);
+    fake_free(&f);
+    /* No prebake (low memory): the pool as it was. */
+    caps.stage_prebake = false;
+    fake_init_with(&f, caps, true);
+    pool_keep(&f, 0u);
+    in_place_arenas(&f, 1, 5u);
+    (void)until_whole(&f, 100);
+    frames(&f, 20);
+    CHECK(f.bake.pool.spare_arena_count == 0u, "a low-memory lane kept %u spares", f.bake.pool.spare_arena_count);
+    fake_free(&f);
+    /* No policy (TORIRS_REBUILD_EARLY_ARENAS=0): none either. */
+    fake_init_with(&f, caps_pooled(), true);
+    in_place_arenas(&f, 1, 5u);
+    (void)until_whole(&f, 100);
+    frames(&f, 20);
+    CHECK(f.bake.pool.spare_arena_count == 0u, "without the policy %u spares", f.bake.pool.spare_arena_count);
+    fake_free(&f);
+}
+
+static void
+test_pool_step_budget_in_bytes(void)
+{
+    struct Fake f;
+    struct TRSPK_BakeCaps caps = caps_pooled();
+    int most = 0;
+    printf("TEST: the pool -- arenas made within a byte budget a step: three 4 MiB arenas at 16 B\n");
+    caps.vertex_bytes = 16u;
+    caps.gpu_world_cap_bytes = trspk_bake_gpu_cap_bytes(16u, false);
+    fake_init_with(&f, caps, true);
+    pool_keep(&f, 0u);
+    in_place_arenas(&f, 1, 9u);
+    (void)until_whole(&f, 100);
+    for( int i = 0; i < 10; i++ )
+    {
+        int const before = f.arenas_made;
+        (void)frame(&f, 100, 0u);
+        if( f.arenas_made - before > most )
+            most = f.arenas_made - before;
+    }
+    CHECK(most == 3, "at most %d arenas a step at 16 B, want 3 (13 MiB)", most);
+    fake_free(&f);
+    /* Without the policy: one a step, as before. */
+    fake_init_with(&f, caps, true);
+    in_place_arenas(&f, 1, 2u);
+    (void)until_whole(&f, 100);
+    frames(&f, 5);
+    stage_arenas(&f, 2, 9u);
+    adds_sent(&f, true);
+    most = 0;
+    for( int i = 0; i < 30; i++ )
+    {
+        int const before = f.arenas_made;
+        (void)frame(&f, 100, 0u);
+        if( f.arenas_made - before > most )
+            most = f.arenas_made - before;
+    }
+    CHECK(most == 1, "without the policy %d arenas a step", most);
+    fake_free(&f);
+}
+
+static void
+test_pool_expected_stage_made_ahead(void)
+{
+    struct Fake f;
+    struct TRSPK_BakeCaps caps = caps_pooled();
+    int made;
+    printf("TEST: the pool -- a stage the job expects, larger than the floor, has its arenas made before it opens\n");
+    fake_init_with(&f, caps, true);
+    pool_keep(&f, 0u);
+    in_place_arenas(&f, 1, 3u);
+    (void)until_whole(&f, 100);
+    frames(&f, 20);
+    CHECK(f.bake.pool.spare_arena_count == 4u, "floor %u, want 4", f.bake.pool.spare_arena_count);
+    /* The REBUILD: about three times the records (72): ceil(72 x 32,766 x
+     * 17/16 / 262,144) = 10 arenas, made a step at a time before any stage. */
+    ToriDraw_SceneSetStageExpected(f.scene, 72);
+    frames(&f, 20);
+    CHECK(f.bake.pool.spare_arena_count == 10u, "%u spares for the expected stage, want 10",
+        f.bake.pool.spare_arena_count);
+    CHECK(f.bake.pool.arenas_made_staged == 6u, "made %u ahead of it", f.bake.pool.arenas_made_staged);
+    /* Then it opens: it makes nothing. */
+    made = f.arenas_made;
+    stage_arenas(&f, 2, 9u);
+    adds_sent(&f, true);
+    CHECK(until_prepared(&f) < 1000, "the stage was never prepared");
+    CHECK(f.arenas_made == made, "the stage made %d arenas", f.arenas_made - made);
+    fake_free(&f);
+    /* Superseded before it opens: the word is withdrawn, the arenas stay
+     * spares, and only the excess over the floor goes when quiet. */
+    fake_init_with(&f, caps, true);
+    pool_keep(&f, 0u);
+    in_place_arenas(&f, 1, 3u);
+    (void)until_whole(&f, 100);
+    frames(&f, 20);
+    ToriDraw_SceneSetStageExpected(f.scene, 72);
+    frames(&f, 20);
+    ToriDraw_SceneSetStageExpected(f.scene, 0);
+    frames(&f, 10);
+    CHECK(f.bake.pool.spare_arena_count == 10u, "withdrawn: %u spares", f.bake.pool.spare_arena_count);
+    CHECK(f.buffers_deleted == 0, "withdrawn: %d deleted at once", f.buffers_deleted);
+    frames(&f, (int)TRSPK_BAKE_POOL_QUIET_FRAMES + 20);
+    CHECK(f.bake.pool.spare_arena_count == 4u, "%u spares after the quiet period, want the floor 4",
+        f.bake.pool.spare_arena_count);
+    fake_free(&f);
+}
+
 static void
 test_pose_pages_never_written_in_flight(void)
 {
@@ -1621,7 +1855,8 @@ test_paged_release(void)
     printf("TEST: no CPU copy, paged: uploaded chunks go, a re-bake makes one again, a re-add into one detaches\n");
     memset(&model, 0, sizeof(model));
     memset(&position, 0, sizeof(position));
-    trspk_world_build_init_paged(&build, TRSPK_VERTEX_FORMAT_GLES2_OS1, NULL, NULL);
+    trspk_world_build_init_paged(
+        &build, TRSPK_VERTEX_FORMAT_GLES2_OS1, NULL, NULL, TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     w = &build.world;
     trspk_world_slot_begin(w, 1);
     /* 400 records of 600 vertices: 240,000 vertices, four chunks. */
@@ -1670,6 +1905,37 @@ test_paged_release(void)
     trspk_world_build_free(&build);
 }
 
+/* The prefill budget is the lane's (trspk_world_build.h): a native lane keeps
+ * 6/4 ms -- its frame's work is on screen as it is -- and WebGL2's
+ * rAF-paced, pooled lane takes 12/10; TORIRS_PREP_TARGET_US / _SLICE_US
+ * override either. */
+static void
+test_prep_budget_per_lane(void)
+{
+    struct TRSPK_WorldBuild build;
+    printf("TEST: the prefill budget is the lane's: 6/4 ms natively, 12/10 ms on WebGL2, the environment over both\n");
+    trspk_world_build_init(
+        &build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL, TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
+    CHECK(build.prep_target_us == 6000u, "native target %llu", (unsigned long long)build.prep_target_us);
+    CHECK(build.prep_slice_us == 4000u, "native slice %llu", (unsigned long long)build.prep_slice_us);
+    trspk_world_build_free(&build);
+    trspk_world_build_init_paged(
+        &build, TRSPK_VERTEX_FORMAT_GLES2_OS1, "", "", TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
+    CHECK(build.prep_target_us == 6000u, "paged target %llu", (unsigned long long)build.prep_target_us);
+    CHECK(build.prep_slice_us == 4000u, "paged slice %llu", (unsigned long long)build.prep_slice_us);
+    trspk_world_build_free(&build);
+    trspk_world_build_init(&build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL, TRSPK_PREP_TARGET_US_WEBGL2,
+        TRSPK_PREP_SLICE_US_WEBGL2);
+    CHECK(build.prep_target_us == 12000u, "WebGL2 target %llu", (unsigned long long)build.prep_target_us);
+    CHECK(build.prep_slice_us == 10000u, "WebGL2 slice %llu", (unsigned long long)build.prep_slice_us);
+    trspk_world_build_free(&build);
+    trspk_world_build_init(&build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, "7000", "3000", TRSPK_PREP_TARGET_US_WEBGL2,
+        TRSPK_PREP_SLICE_US_WEBGL2);
+    CHECK(build.prep_target_us == 7000u, "environment target %llu", (unsigned long long)build.prep_target_us);
+    CHECK(build.prep_slice_us == 3000u, "environment slice %llu", (unsigned long long)build.prep_slice_us);
+    trspk_world_build_free(&build);
+}
+
 int
 main(void)
 {
@@ -1695,6 +1961,11 @@ main(void)
     test_pool_partial_upload_releases_sent();
     test_pool_shrinks_when_quiet();
     test_pool_precreates_within_the_bound();
+    test_pool_floor_keeps_a_scene();
+    test_pool_floor_shrinks_only_the_excess();
+    test_pool_floor_within_the_caps();
+    test_pool_step_budget_in_bytes();
+    test_pool_expected_stage_made_ahead();
     test_pose_pages_never_written_in_flight();
     test_stage_buffer_remade_keeps_world_drawn();
     test_world_pending_before_the_renderer_takes_it();
@@ -1703,6 +1974,7 @@ main(void)
     test_stage_begun_before_the_step_after_a_swap();
     test_device_cap_decides_staging();
     test_paged_release();
+    test_prep_budget_per_lane();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

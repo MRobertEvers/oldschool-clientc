@@ -110,7 +110,7 @@ selftest_sailing_stale_queues(struct ToriRSServer* srv,
      * (boat_customisation.rs2 ~sailing_at_shipyard): stand this one there --
      * a Shipyard copy that records the hull, named by the captain's varp. */
     int shipyard_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp8155_sailing_shipyard_instance");
-    int shipyard = ToriRSServer_MapInstanceAlloc(ToriRSServer_WorldCacheDir(), 1, 1);
+    int shipyard = ToriRSServer_MapInstanceAlloc(srv->cache, 1, 1);
     int saved_shipyard = 0;
     SELFTEST_CHECK(shipyard_varp >= 0 && shipyard > 0, "a Shipyard copy can be stood up for the arrival");
     if( shipyard_varp >= 0 && shipyard > 0 )
@@ -132,7 +132,7 @@ selftest_sailing_stale_queues(struct ToriRSServer* srv,
     if( shipyard_varp >= 0 && shipyard > 0 )
     {
         ToriRSServer_VarpPut(player, shipyard_varp, saved_shipyard);
-        ToriRSServer_MapInstanceFree(shipyard);
+        ToriRSServer_MapInstanceFree(srv->cache, shipyard);
     }
     for( int i=0; i<7; ++i ) ToriRSServer_MapInstanceVarSet(boat->instance,8+i,saved_regs[i]);
     ToriRSServer_MapInstanceVarSet(boat->instance,110,building);

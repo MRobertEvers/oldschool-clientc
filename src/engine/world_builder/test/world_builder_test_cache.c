@@ -4,7 +4,9 @@
 #include "asyncio.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
+#include "engine/asset_requests.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_types.h"
 #include "engine/world_builder/collision_map.h"
 #include "engine/world_builder/heightmap.h"
@@ -38,7 +40,10 @@
 #include <toridraw_scene.h>
 #include <toridraw_element_id.h>
 
-#define DEFAULT_CACHE_DIR "/Users/matthewevers/Documents/git_repos/3draster/cache.jan2026"
+/* The current revision's cache, beside src/ where the target runs it. It
+ * was an absolute path to cache.jan2026, which no checkout has and whose name
+ * maps to no profile, so the test SKIPped everywhere and rotted unseen. */
+#define DEFAULT_CACHE_DIR "../cache.osrs243"
 
 #define MAP_X 50
 #define MAP_Z 50
@@ -57,6 +62,10 @@ profile_name_for_cache_dir(const char* cache_dir)
         return "osrs230";
     if( strcmp(base, "cache.osrs239") == 0 )
         return "osrs239";
+    if( strcmp(base, "cache.osrs242") == 0 )
+        return "osrs242";
+    if( strcmp(base, "cache.osrs243") == 0 )
+        return "osrs243";
     if( strcmp(base, "cache.643") == 0 || strcmp(base, "cache.rs643") == 0 )
         return "643";
     return NULL;
@@ -314,7 +323,11 @@ test_world_builder_cache_render(void)
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
     /* Every load goes through an assets table, as the client's does. */
-    AssetCache_RegisterLoaders(Assets_New(), provider);
+    /* An assets table, attached to the build cache as App_AssetsInit does
+     * (the map loads await their reference tables through it). */
+    struct Assets* assets = Assets_New();
+    Dat2BuildCache_AttachAssets(bc, assets);
+    AssetCache_RegisterLoaders(assets, provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {
@@ -322,6 +335,7 @@ test_world_builder_cache_render(void)
         ToriRS_TaskQueue_Free(queue);
         ToriRS_IOBatch_Free(io);
         dat2_buildcache_free(bc);
+        Assets_Free(assets);
         return;
     }
 
@@ -336,6 +350,7 @@ test_world_builder_cache_render(void)
         ToriRS_TaskQueue_Free(queue);
         ToriRS_IOBatch_Free(io);
         dat2_buildcache_free(bc);
+        Assets_Free(assets);
         return;
     }
     RSCache_Dat2DiskSetProfile(disk, &profile);
@@ -664,6 +679,7 @@ cleanup:
     ToriRS_TaskQueue_Free(queue);
     ToriRS_IOBatch_Free(io);
     dat2_buildcache_free(bc);
+    Assets_Free(assets);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1046,7 +1062,11 @@ test_world_builder_bench(void)
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
     /* Every load goes through an assets table, as the client's does. */
-    AssetCache_RegisterLoaders(Assets_New(), provider);
+    /* An assets table, attached to the build cache as App_AssetsInit does
+     * (the map loads await their reference tables through it). */
+    struct Assets* assets = Assets_New();
+    Dat2BuildCache_AttachAssets(bc, assets);
+    AssetCache_RegisterLoaders(assets, provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {
@@ -1054,6 +1074,7 @@ test_world_builder_bench(void)
         ToriRS_TaskQueue_Free(queue);
         ToriRS_IOBatch_Free(io);
         dat2_buildcache_free(bc);
+        Assets_Free(assets);
         return;
     }
 
@@ -1066,6 +1087,7 @@ test_world_builder_bench(void)
         ToriRS_TaskQueue_Free(queue);
         ToriRS_IOBatch_Free(io);
         dat2_buildcache_free(bc);
+        Assets_Free(assets);
         return;
     }
     RSCache_Dat2DiskSetProfile(disk, &profile);
@@ -1200,6 +1222,7 @@ test_world_builder_bench(void)
     ToriRS_TaskQueue_Free(queue);
     ToriRS_IOBatch_Free(io);
     dat2_buildcache_free(bc);
+    Assets_Free(assets);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1286,7 +1309,11 @@ test_world_builder_stepped(void)
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
     /* Every load goes through an assets table, as the client's does. */
-    AssetCache_RegisterLoaders(Assets_New(), provider);
+    /* An assets table, attached to the build cache as App_AssetsInit does
+     * (the map loads await their reference tables through it). */
+    struct Assets* assets = Assets_New();
+    Dat2BuildCache_AttachAssets(bc, assets);
+    AssetCache_RegisterLoaders(assets, provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {
@@ -1294,6 +1321,7 @@ test_world_builder_stepped(void)
         ToriRS_TaskQueue_Free(queue);
         ToriRS_IOBatch_Free(io);
         dat2_buildcache_free(bc);
+        Assets_Free(assets);
         return;
     }
 
@@ -1306,6 +1334,7 @@ test_world_builder_stepped(void)
         ToriRS_TaskQueue_Free(queue);
         ToriRS_IOBatch_Free(io);
         dat2_buildcache_free(bc);
+        Assets_Free(assets);
         return;
     }
     RSCache_Dat2DiskSetProfile(disk, &profile);
@@ -1496,6 +1525,7 @@ test_world_builder_stepped(void)
     ToriRS_TaskQueue_Free(queue);
     ToriRS_IOBatch_Free(io);
     dat2_buildcache_free(bc);
+    Assets_Free(assets);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1603,7 +1633,11 @@ test_world_builder_hot_swap(void)
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
     /* Every load goes through an assets table, as the client's does. */
-    AssetCache_RegisterLoaders(Assets_New(), provider);
+    /* An assets table, attached to the build cache as App_AssetsInit does
+     * (the map loads await their reference tables through it). */
+    struct Assets* assets = Assets_New();
+    Dat2BuildCache_AttachAssets(bc, assets);
+    AssetCache_RegisterLoaders(assets, provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {
@@ -1611,6 +1645,7 @@ test_world_builder_hot_swap(void)
         ToriRS_TaskQueue_Free(queue);
         ToriRS_IOBatch_Free(io);
         dat2_buildcache_free(bc);
+        Assets_Free(assets);
         return;
     }
 
@@ -1623,6 +1658,7 @@ test_world_builder_hot_swap(void)
         ToriRS_TaskQueue_Free(queue);
         ToriRS_IOBatch_Free(io);
         dat2_buildcache_free(bc);
+        Assets_Free(assets);
         return;
     }
     RSCache_Dat2DiskSetProfile(disk, &profile);
@@ -1857,4 +1893,5 @@ test_world_builder_hot_swap(void)
     ToriRS_TaskQueue_Free(queue);
     ToriRS_IOBatch_Free(io);
     dat2_buildcache_free(bc);
+    Assets_Free(assets);
 }

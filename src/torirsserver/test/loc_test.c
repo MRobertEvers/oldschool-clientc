@@ -48,6 +48,7 @@
 #include "torirs_server_content.h"
 #include "torirs_server_paramtable.h"
 #include "torirs_server_scene.h"
+#include "test_server_cache.h"
 
 #include "ss_opcode.h"
 #include "ssc.h"
@@ -637,10 +638,24 @@ test_ops(const char* cache_dir)
      * locs added to it — the active loc has to be a slot the scene will hand
      * back or the slot-not-pointer convention is not what is under test.
      */
-    if( !ToriRSServer_SceneBuild(cache_dir, 426, 408) )
     {
-        CHECK(0, "the scene builds (map squares and XTEA keys are present)");
-        return;
+        /* The test's own handle; the squares the build loads are copies, so it
+         * is done with once they are in the store. */
+        struct RSCache_Dat2Disk* disk = TestServerCache_Open(cache_dir);
+        int built;
+
+        if( !disk )
+        {
+            CHECK(0, "the cache opens");
+            return;
+        }
+        built = ToriRSServer_SceneBuild(disk, 426, 408);
+        RSCache_Dat2DiskFree(disk);
+        if( !built )
+        {
+            CHECK(0, "the scene builds (map squares and XTEA keys are present)");
+            return;
+        }
     }
     base_x = ToriRSServer_SceneBaseX();
     base_z = ToriRSServer_SceneBaseZ();

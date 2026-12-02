@@ -644,6 +644,12 @@ RSPROT_CFLAGS   += $(PLATFORM_BASE_CFLAGS)
 COMPRESS_CFLAGS += $(PLATFORM_BASE_CFLAGS)
 TORIDRAW_CFLAGS += $(PLATFORM_BASE_CFLAGS)
 LDFLAGS = $(PLATFORM_LDFLAGS) $(PLATFORM_STRIP_LDFLAGS)
+# The long-frame telemetry (perf/long_frame.h): on by default on the web lane
+# only. LONG_FRAME=1 turns it on natively (stderr, TORIRS_LONG_FRAME_LOG=1),
+# LONG_FRAME=0 off on the web -- both for the overhead comparison.
+ifneq ($(LONG_FRAME),)
+CFLAGS += -DTORIRS_LONG_FRAME=$(LONG_FRAME)
+endif
 
 # Empty unless OPT=1; see the definition above. Every compile that feeds the
 # final link gets these, because a partly-LTO link is a silently partly-
@@ -828,6 +834,7 @@ MAIN_SRCS = main.c \
 	main/main_exit_report.c \
 	main/main_frame.c \
 	main/main_launch_service.c \
+	main/main_long_frame.c \
 	main/main_pacing.c \
 	main/main_probe_boot.c \
 	main/main_renderer.c \
@@ -1261,7 +1268,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_world_selftest.c \
 	torirsserver/torirs_server_cox_sim.c \
 	torirsserver/torirs_server_botrun.c \
-	torirsserver/torirs_server_encode.c js5/server/js5_server_cache.c \
+	torirsserver/torirs_server_encode.c torirsserver/torirs_server_mapkeys.c js5/server/js5_server_cache.c \
 	torirsserver/torirs_server_interface_state.c \
 	torirsserver/torirs_server_poh.c \
 	net/proto/proto_info.c \
@@ -3555,6 +3562,7 @@ test-cache-provider-invalidate: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cache_provider_invalidate_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		engine/test/cache_provider_invalidate_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c \
+		$(CFGSTORE_SRCS) \
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
 		engine/dat2/dat2_group_cache.c engine/torirs_db.c engine/torirs_component_hook.c \
@@ -3571,6 +3579,7 @@ test-cache-provider-obj-index: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_u
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/obj_index_memo_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		engine/test/obj_index_memo_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c \
+		$(CFGSTORE_SRCS) \
 		engine/obj_icon_memo.c \
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
@@ -4577,7 +4586,7 @@ EDITOR_CACHE_DIR   ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 # reading the wrong one gives a plausible group number every time.
 test-highlight: $(OBJ_DIR) game/rs_highlight.c game/test/rs_highlight_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_highlight_test \
-		game/rs_highlight.c game/test/rs_highlight_test.c $(LDFLAGS)
+		game/rs_highlight.c game/test/rs_highlight_test.c cs2vm2/cs2_opcode_meta.c $(LDFLAGS)
 	./$(OBJ_DIR)/rs_highlight_test
 
 # The cache's CLIENTOP_* registry and its context getters. Pure data. Every
@@ -5204,7 +5213,7 @@ test-cs1: $(OBJ_DIR)
 # against. TEST_CHECK survived, the payload comparisons did not.
 test-cmdbus: $(OBJ_DIR) cmd/cmdring.c cmd/cmdbus.c cmd/test/cmdbus_test.c
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/cmdbus_test cmd/cmdring.c cmd/cmdbus.c cmd/test/cmdbus_test.c
-	./$(OBJ_DIR)/cmdbus_test
+	./$(OBJ_DIR)/cmdbus_test $(OBJ_DIR)/cmdbus_test_record.trscmd
 
 # Login handshake + packet framing, deterministic (fixed seed + tommath RSA).
 NET_CORE_OBJS = $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/ringbuf.o \
@@ -6356,6 +6365,23 @@ check-scan-meter:
 		PLATFORM_TARGET=torirs_scanmeter torirs_scanmeter
 	OSRS_REV=$(OSRS_REV) $(REPO_ROOT)/tools/scan_meter_gate.sh $(SRC_DIR)/torirs_scanmeter
 
+# The fast, self-contained unit tests (tools/unit_tests.list), each built and
+# run at OPT=0 -- asserts on: at OPT=1 every client object is -DNDEBUG and
+# several tests were green only because their asserts could not fire -- in an
+# object directory of its own (UNIT_TESTS_OBJ_BASE, default build_unit_tests),
+# so it runs beside other sessions' builds. One line per test that did not pass
+# and a total; non-zero on any failure. Until 2026-12-02 nothing ran these and
+# twenty had rotted (logs/taskq/fix_broken_tests/NOTES.md). A test that reads a
+# cache takes it from UNIT_TESTS_CACHES (default: the main checkout) and is a
+# printed SKIP when neither place has it. No quest, content or server-pack test
+# is in the list: those build or read the packs, and are run one at a time.
+# UNIT_TESTS_ONLY='test-a test-b' runs just those of the list.
+UNIT_TESTS_OBJ_BASE ?= build_unit_tests
+.PHONY: check-unit-tests
+check-unit-tests:
+	@python3 $(REPO_ROOT)/tools/check_unit_tests.py --obj-base $(UNIT_TESTS_OBJ_BASE) \
+		--make "$(MAKE)" $(if $(UNIT_TESTS_CACHES),--caches "$(UNIT_TESTS_CACHES)")
+
 # Generated revconfig roles must match the cache packs they were generated
 # from, and every derive= fact must be one App_RoleDeriveFallback knows. Shaped
 # like check-pt-switch: the tool is the gate, the makefile only names it.
@@ -6796,10 +6822,10 @@ test-rotate-blit: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 
 # The indexed arena find must answer what the old linear scan answered.
 # The depth renderers' draw order: radix words against a stable sort.
-test-trspk-order-sort: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_order_sort_test \
+test-trspk-order-sort: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_order_sort_test $(TORIMEM_SRCS) \
 		render/test/trspk_order_sort_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_DIR)/graphics/shared_tables.c
+		$(TORIDRAW_UNITY_LINK_OBJS) -lm
 	./$(OBJ_DIR)/trspk_order_sort_test
 
 test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o

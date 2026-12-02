@@ -20,6 +20,7 @@
 #include "torirs_server_content.h"
 #include "torirs_server_ids.h"
 #include "torirs_server_mapinstance.h"
+#include "torirs_server_mapkeys.h"
 #include "torirs_server_session.h"
 #include "torirs_server_vessel.h"
 #include "torirsserver/wire/core/wire_runclientscript.h"
@@ -48,6 +49,9 @@
 #include "ss_trigger.h"
 
 #include "rsprot_buf.h"
+#include "rsprot_exec.h"
+#include "packets/rebuild_normal.h"
+#include "packets/rebuild_region.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -1078,6 +1082,43 @@ ToriRSServer_SendReconnectOk(struct ToriRSServerPlayer* player)
 /* Scene                                                               */
 /* ------------------------------------------------------------------ */
 
+/*
+ * A packet whose layout the wire leaves to RSProt's table for its revision
+ * (the classic wire, `payload` NULL: REBUILD_NORMAL and REBUILD_REGION), run
+ * into `buf` -- the per-revision layout is the table's row, as the
+ * osrs<N> wires' WOSRS writers run theirs. The client decodes the same row
+ * (src/net/rev/osrs<N>/osrs<N>_exec.c).
+ */
+#define CLASSIC_PACKET_MAX 8192
+
+static void
+classic_codec_run(
+    struct RsprotBuf* buf,
+    int revision,
+    RsprotVersionRange const* ranges,
+    int count,
+    void* msg)
+{
+    uint8_t tmp[CLASSIC_PACKET_MAX];
+    RsprotBuf b;
+    RsprotExec x;
+    RsprotCodecFn fn = rsprot_version_pick(ranges, count, rsprot_osrs(revision));
+
+    /* A classic wire names a revision the table has a row for. */
+    assert(fn);
+    rsprot_buf_wrap(&b, tmp, (int32_t)sizeof(tmp));
+    rsprot_exec_encode(&x, &b);
+    fn(&x, msg);
+    assert(rsprot_exec_ok(&x));
+    if( b.err )
+    {
+        fprintf(stderr, "torirsserver: an osrs%d rebuild outgrew %d bytes\n", revision,
+                CLASSIC_PACKET_MAX);
+        abort();
+    }
+    rsprot_pdata(buf, tmp, (size_t)b.wpos);
+}
+
 static void
 send_rebuild_normal_at(
     struct ToriRSServerPlayer* player,
@@ -1130,27 +1171,50 @@ send_rebuild_normal_at(
         player->v5_last_level = player->level;
     }
 
-    /* RSProt RebuildNormalEncoder: worldArea, zoneX (p2Alt2), zoneZ, keyCount,
-     * then keyCount * 4 XTEA ints. Zero keys: unencrypted regions load, and
-     * this cache ships its keys client-side via xteas.json. */
+    /* The squares the scene covers, x-major then z -- the client's walk
+     * (the deob's: x from (zoneX - 6) / 8 to (zoneX + 6) / 8, z inside it),
+     * which is the order a key block pairs keys with squares in -- and each
+     * one's loc key (torirs_server_mapkeys.h: zero unless the served cache
+     * encrypts its map locs). */
     {
         const struct ToriRSServerWirePayload* pl = wire_payload(player);
+        int squares[9 * 2];
+        int32_t keys[9 * 4];
+        int n = 0;
+
+        assert(count <= 9);
+        for( int mx = sq_x0; mx <= sq_x1; mx++ )
+            for( int mz = sq_z0; mz <= sq_z1; mz++ )
+            {
+                squares[n * 2] = mx;
+                squares[n * 2 + 1] = mz;
+                n++;
+            }
+        assert(n == count);
+        ToriRSServer_MapKeysFill(wire_for(player), squares, count, keys);
         if( pl && pl->rebuild_normal )
         {
-            /* V2 carries no key block at all — OldSchool stores map archives
-             * in the clear from revision 237 — so the writer is handed the
-             * square count and ignores it, rather than this branch quietly
-             * omitting a field. */
-            pl->rebuild_normal(&buf, 0, zone_x, zone_z, NULL, count);
+            /* Every writer is handed the keys; its layout decides. V2 (237 on)
+             * has no key block -- OldSchool stores map archives in the clear
+             * from 237 -- and ignores them. */
+            pl->rebuild_normal(&buf, 0, zone_x, zone_z, keys, count);
         }
         else
         {
-            rsprot_p2_12(&buf, 0);
-            rsprot_p2_12_add128(&buf, zone_x);
-            rsprot_p2_12(&buf, zone_z);
-            rsprot_p2_12(&buf, count);
-            for( int i = 0; i < count * 4; i++ )
-                rsprot_p4_1234(&buf, 0);
+            /* The classic wire: RSProt's REBUILD_NORMAL row for its revision
+             * (3rd/rsprot/spec/packets/rebuild_normal.ini; at 230: worldArea
+             * I2, zoneX U2 add128, zoneZ U2, keyCount U2, keyCount * 4 U4
+             * big-endian). */
+            static MsgRebuildNormal m;
+
+            memset(&m, 0, sizeof(m));
+            m.world_area = 0;
+            m.zone_x = zone_x;
+            m.zone_z = zone_z;
+            m.xtea_count = count;
+            memcpy(m.keys, keys, (size_t)count * 4 * sizeof(int32_t));
+            classic_codec_run(&buf, wire_for(player)->revision, rsprot_rebuild_normal_out,
+                              rsprot_rebuild_normal_out_count, &m);
         }
     }
 
@@ -1219,8 +1283,10 @@ ToriRSServer_SendRebuildNormalAt(
  * while every source it copies from is real map (all of this cache's squares are
  * within x 15..98).
  *
- * Keys are zeros, for the same reason REBUILD_NORMAL's are: this client reads
- * its XTEA keys from xteas.json beside the cache.
+ * Keys: one per distinct source square, in first-sight order over the grid
+ * (the order the client lists them in), each that square's loc key
+ * (torirs_server_mapkeys.h: zero unless the served cache encrypts its map
+ * locs). Every writer is handed them; the V2 layouts (237 on) have no block.
  */
 void
 ToriRSServer_SendRebuildRegion(struct ToriRSServerPlayer* player)
@@ -1231,6 +1297,10 @@ ToriRSServer_SendRebuildRegion(struct ToriRSServerPlayer* player)
     int32_t zones[TORIRSSERVER_MAPINSTANCE_LEVELS * TORIRSSERVER_MAPINSTANCE_SCENE_ZONES *
                   TORIRSSERVER_MAPINSTANCE_SCENE_ZONES];
     int key_count = 0;
+    static int squares[TORIRSSERVER_MAPINSTANCE_LEVELS * TORIRSSERVER_MAPINSTANCE_SCENE_ZONES *
+                       TORIRSSERVER_MAPINSTANCE_SCENE_ZONES * 2];
+    static int32_t keys[TORIRSSERVER_MAPINSTANCE_LEVELS * TORIRSSERVER_MAPINSTANCE_SCENE_ZONES *
+                        TORIRSSERVER_MAPINSTANCE_SCENE_ZONES * 4];
 
     ToriRSServer_MapInstanceWindow(player->zone_x, player->zone_z, &window);
 
@@ -1269,9 +1339,12 @@ ToriRSServer_SendRebuildRegion(struct ToriRSServerPlayer* player)
                         continue;
                     seen_x[key_count] = map_x;
                     seen_z[key_count] = map_z;
+                    squares[key_count * 2] = map_x;
+                    squares[key_count * 2 + 1] = map_z;
                     key_count++;
                 }
     }
+    ToriRSServer_MapKeysFill(wire_for(player), squares, key_count, keys);
 
     open_packet(&buf, 8192);
     {
@@ -1280,25 +1353,28 @@ ToriRSServer_SendRebuildRegion(struct ToriRSServerPlayer* player)
          * field) does not leave the mark for a later one. */
         int reload = ToriRSServer_WorldTakeRebuildReload(player);
         if( pl && pl->rebuild_region )
-            pl->rebuild_region(&buf, player->zone_x, player->zone_z, reload, zones, key_count);
+            pl->rebuild_region(&buf, player->zone_x, player->zone_z, reload, zones, key_count, keys);
         else
         {
-            /* The classic packet: header, grid, then one key block per source
-             * square. */
-            rsprot_p2_12(&buf, 0);
-            rsprot_p2_12_add128(&buf, player->zone_x);
-            rsprot_p2_12(&buf, player->zone_z);
-            rsprot_buf_bit_begin(&buf);
-            for( int i = 0; i < (int)(sizeof(zones) / sizeof(zones[0])); i++ )
-            {
-                rsprot_pbits(&buf, 1, zones[i] != -1);
-                if( zones[i] != -1 )
-                    rsprot_pbits(&buf, 26, zones[i]);
-            }
-            rsprot_buf_bit_end(&buf);
-            rsprot_p2_12(&buf, key_count);
-            for( int i = 0; i < key_count * 4; i++ )
-                rsprot_p4_1234(&buf, 0);
+            /* The classic wire: RSProt's REBUILD_REGION row for its revision
+             * (3rd/rsprot/spec/packets/rebuild_region.ini; at 230: zoneX U2
+             * little-endian, zoneZ U2 little-endian add128, reload BOOL,
+             * keyCount U2, the grid, keyCount * 4 U4 big-endian). This wrote
+             * a header of its own before (p2 0, zoneX add128, zoneZ, the grid,
+             * then the count), which the client's 230 decoder of the same row
+             * read as a different packet. */
+            static MsgRebuildRegion m;
+
+            _Static_assert(sizeof(m.zones) == sizeof(zones), "the codec's grid is the instance window");
+            memset(&m, 0, sizeof(m));
+            m.reload = reload ? 1 : 0;
+            m.zone_x = player->zone_x;
+            m.zone_z = player->zone_z;
+            m.xtea_count = key_count;
+            memcpy(m.zones, zones, sizeof(m.zones));
+            memcpy(m.keys, keys, (size_t)key_count * 4 * sizeof(int32_t));
+            classic_codec_run(&buf, wire_for(player)->revision, rsprot_rebuild_region_out,
+                              rsprot_rebuild_region_out_count, &m);
         }
     }
 
@@ -3954,13 +4030,15 @@ ToriRSServer_SendMessageFriendchannel(
     const char* text)
 {
     struct RsprotBuf buf;
-    uint8_t packed[512];
+    uint8_t packed[CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
     int packed_len;
     const struct ToriRSServerWirePayload* pl = wire_payload(player);
 
     assert(player);
     assert(sender);
     assert(text);
+    /* What the server read, cut at the chatbox's length (handle_message_public). */
+    assert(strlen(text) <= CHAT_HUFFMAN_TEXT_MAX);
     if( !pl || !pl->message_friendchannel )
         return;
     packed_len = chat_huffman_pack(packed, (int)sizeof(packed), text);
@@ -4089,10 +4167,12 @@ ToriRSServer_SendMessagePrivate(
      * re-check, because a caller that made one up should fail visibly.
      */
     struct RsprotBuf buf;
-    uint8_t packed[512];
+    uint8_t packed[CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
     int packed_len;
 
     assert(text);
+    /* What the server read, cut at the chatbox's length (handle_message_private). */
+    assert(strlen(text) <= CHAT_HUFFMAN_TEXT_MAX);
     packed_len = chat_huffman_pack(packed, (int)sizeof(packed), text);
 
     open_packet(&buf, 16 + 13 + packed_len);

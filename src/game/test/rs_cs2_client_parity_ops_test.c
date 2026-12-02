@@ -87,6 +87,18 @@ fixture_init(struct Fixture* fx)
     fx->tree = UITree_New(256);
     fx->bc = dat2_buildcache_new();
     fx->provider = dat2_buildcache_as_provider(fx->bc);
+    /* Every provider the client makes carries its cache's identity, and
+     * the host asks it (RS_CS2Host_GePricesAreLong: rev 241 on, Grand
+     * Exchange prices are longs); CacheProvider_Profile asserts one is set.
+     * The current revision's. */
+    {
+        struct RSCache profile;
+        bool const known = RSCache_ProfileByName("osrs243", &profile);
+
+        assert(known);
+        (void)known;
+        CacheProvider_SetProfile(fx->provider, &profile);
+    }
     InvManager_Init(&fx->invs);
     RS_CS2Host_Init(&fx->host, fx->tree, fx->provider, &fx->invs, NULL, NULL, NULL);
     CS2VM2_Init(&fx->vm);
@@ -596,9 +608,14 @@ test_stockmarket_offer(void)
     CHECK(run(&fx, read, 10) == CS2VM_EXECNO_DONE, "the getters run");
     CHECK(pop_int(&fx) == 1, "slot 0 is empty");
     CHECK(pop_int(&fx) == 1, "state 5 is finished");
-    CHECK(pop_int(&fx) == 4800, "completed gold");
     CHECK(pop_int(&fx) == 4151, "item");
     CHECK(pop_int(&fx) == 1, "status bit 8 is a sell offer");
+    {
+        int64_t gold = 0;
+
+        /* Rev 241 on, a price is a long, on the long stack. */
+        CHECK(CS2VM2_PopLong(fx.thread, &gold) == CS2VM_EXECNO_OK && gold == 4800, "completed gold, a long");
+    }
 
     struct Step const outside[] = { INT(8), OP(CS2_OP_STOCKMARKET_GETOFFERPRICE) };
     CHECK(run(&fx, outside, 2) == CS2VM_EXECNO_ERROR, "slot 8 aborts the script, as the client throws");

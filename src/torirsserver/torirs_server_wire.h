@@ -342,14 +342,18 @@ struct ToriRSServerWirePayload
 
     /** The whole REBUILD_REGION: header, the distinct source-square count and
      *  the descriptor grid. `zones` is level-major, then x, then z, with -1
-     *  where the window has no zone (TORIRSSERVER_MAPINSTANCE_* dimensions). */
+     *  where the window has no zone (TORIRSSERVER_MAPINSTANCE_* dimensions).
+     *  `keys` is each distinct square's loc key (distinct_squares * 4 words,
+     *  torirs_server_mapkeys.h), for a layout with a key block; the V2 layouts
+     *  (237 on) have none and ignore it. */
     void (*rebuild_region)(
         struct RsprotBuf* buf,
         int zone_x,
         int zone_z,
         int reload,
         int32_t const* zones,
-        int distinct_squares);
+        int distinct_squares,
+        int32_t const* keys);
 
     /**
      * REBUILD_WORLDENTITY_V4's header (op 109, revision 237+): the SW tile of
@@ -407,6 +411,9 @@ struct ToriRSServerWirePayload
      * 0x2. Read through ToriRSServer_WireWevSeqFlag / ToriRSServer_WireWevOpsFlag. */
     int wev_seq_flag;
     int wev_ops_flag;
+    /** REBUILD_NORMAL after any login block: `keys` is each square's loc key
+     *  (key_squares * 4 words, x-major, torirs_server_mapkeys.h), for a layout
+     *  with a key block; the V2 layouts (237 on) have none and ignore it. */
     void (*rebuild_normal)(
         struct RsprotBuf* buf,
         int world_area,

@@ -72,6 +72,14 @@ function QD.core_bind(api)
     api_core = api.core
 end
 
+-- t.drive.api() -> the raw api.drive table. For a test that must send one
+-- click a tick and read what each tick said (test/thieving/pickpocket_stun.lua):
+-- the t.player verbs fence on the last action's delay, which is the very
+-- timing such a test measures. Everything else goes through the verbs.
+function QD.drive.api()
+    return api_drive
+end
+
 -- ------------------------------------------------------------ terminal finish
 --
 -- t.finish(code) and t.blocked(reason) END THE RUN. `finished` is how every

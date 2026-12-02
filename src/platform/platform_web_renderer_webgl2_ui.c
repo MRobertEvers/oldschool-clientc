@@ -1035,28 +1035,48 @@ es3_ui_upload_sprite_pixels(
      * same size, and only ask the packer for a new one otherwise. */
     if( tile_io && tile_io->valid && tile_io->w == padded_width && tile_io->h == padded_height )
     {
-        inserted = trspk_atlas_update_rect(
+        /* Once the atlas has no CPU copy the write reaches the texture now,
+         * not at the next batch's upload: draws already recorded from this
+         * tile are issued first. */
+        if( !renderer->ui_sprite_atlas.pixels && renderer->in2d )
+            es3_ui_flush(renderer);
+        inserted = es3_atlas_write(
+            renderer,
             &renderer->ui_sprite_atlas,
+            renderer->ui_sprite_atlas_texture,
             tile_io->x,
             tile_io->y,
-            (const uint8_t*)padded,
-            padded_width * 4u,
             padded_width,
-            padded_height);
+            padded_height,
+            (const uint8_t*)padded,
+            padded_width * 4u);
         tile.x = tile_io->x;
         tile.y = tile_io->y;
     }
     else
     {
+        /* Placed, then written (es3_atlas_write: the CPU copy while there is
+         * one, else the texture). A free rectangle no recorded draw reads. */
         inserted = trspk_atlas_binpack_insert(
             &renderer->ui_sprite_atlas,
-            (const uint8_t*)padded,
+            NULL,
             padded_width * 4u,
             padded_width,
             padded_height,
             &tile);
         if( !inserted )
             renderer->ui_sprite_sheet_full = true;
+        else
+            inserted = es3_atlas_write(
+                renderer,
+                &renderer->ui_sprite_atlas,
+                renderer->ui_sprite_atlas_texture,
+                tile.x,
+                tile.y,
+                padded_width,
+                padded_height,
+                (const uint8_t*)padded,
+                padded_width * 4u);
     }
     ToriMem_Free(ToriMem_Renderer(), padded);
     if( !inserted )

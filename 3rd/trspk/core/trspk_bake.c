@@ -199,7 +199,92 @@ trspk_bake_pool_arena_cap(struct TRSPK_Bake const* bake)
     return (uint32_t)(bake->caps.gpu_world_cap_bytes / arena_bytes);
 }
 
-/* One ARENA a frame step: 0 when this step made one already. Two exceptions:
+/* The app's policy (ToriDraw_SceneSetStagePoolPolicy): true when the pool
+ * keeps a floor and makes ahead of an expected stage; *out_app_cap the app's
+ * own cap on two scenes' world bytes (0: none). A lane that does not prebake
+ * a stage (low memory) keeps neither: the pool as it was. */
+static bool
+trspk_bake_pool_keeps(
+    struct TRSPK_Bake const* bake,
+    uint64_t* out_app_cap)
+{
+    struct ToriDraw_Scene* const scene = *bake->backend.scene;
+    bool keep = false;
+    *out_app_cap = 0u;
+    if( !scene || !bake->pooled || !bake->caps.stage_prebake )
+        return false;
+    ToriDraw_SceneStagePoolPolicy(scene, out_app_cap, &keep);
+    return keep;
+}
+
+/* Arenas the pool may still create this frame step: within
+ * TRSPK_BAKE_POOL_STEP_BYTES (at least one a step); one a step without the
+ * policy, as before. */
+static uint32_t
+trspk_bake_pool_step_room(struct TRSPK_Bake const* bake)
+{
+    uint64_t const arena_bytes = trspk_bake_arena_bytes(bake);
+    uint64_t const made = bake->pool.arena_bytes_this_step;
+    uint64_t app_cap;
+    if( !trspk_bake_pool_keeps(bake, &app_cap) || arena_bytes == 0u )
+        return made > 0u ? 0u : 1u;
+    if( made == 0u )
+        return TRSPK_BAKE_POOL_STEP_BYTES >= arena_bytes ? (uint32_t)(TRSPK_BAKE_POOL_STEP_BYTES / arena_bytes) : 1u;
+    return made >= TRSPK_BAKE_POOL_STEP_BYTES ? 0u : (uint32_t)((TRSPK_BAKE_POOL_STEP_BYTES - made) / arena_bytes);
+}
+
+/* The vertices `slot`'s GPU storage spans: its one buffer's count, or a
+ * paged build's (WebGL1/GLES2) chunks as whole pages; 0 with no build. */
+static uint64_t
+trspk_bake_world_extent(struct TRSPK_WorldSlot const* slot)
+{
+    if( slot->batch )
+        return trspk_batch32_vbo(slot->batch)->vertex_count;
+    if( slot->pages )
+        return (uint64_t)trspk_batch16_chunk_count(slot->pages) << TRSPK_PAGE_SHIFT;
+    return 0u;
+}
+
+/* Arenas a build of `vertices` takes, and a sixteenth for the pages its
+ * records skip to (a record never crosses a page). */
+static uint32_t
+trspk_bake_pool_arenas_for(
+    struct TRSPK_Bake const* bake,
+    uint64_t vertices)
+{
+    uint64_t want;
+    vertices += vertices / 16u;
+    want = (vertices + trspk_bake_arena_vertices(bake) - 1u) / trspk_bake_arena_vertices(bake);
+    return want > trspk_bake_arena_max(bake) ? trspk_bake_arena_max(bake) : (uint32_t)want;
+}
+
+/* THE FLOOR: the spare arenas kept at rest -- a stage the size of the drawn
+ * build, within the cap (the renderer's, and the app's when it has one) less
+ * what the builds hold. 0 without the policy, or with nothing drawn. */
+static uint32_t
+trspk_bake_pool_floor(struct TRSPK_Bake const* bake)
+{
+    struct TRSPK_BakePool const* pool = &bake->pool;
+    struct TRSPK_WorldSlot const* world = &bake->build->world;
+    uint64_t app_cap;
+    uint32_t cap;
+    uint32_t builds;
+    uint32_t floor;
+    if( !trspk_bake_pool_keeps(bake, &app_cap) || !world->drawable )
+        return 0u;
+    floor = trspk_bake_pool_arenas_for(bake, trspk_bake_world_extent(world));
+    cap = trspk_bake_pool_arena_cap(bake);
+    if( app_cap > 0u && app_cap / trspk_bake_arena_bytes(bake) < cap )
+        cap = (uint32_t)(app_cap / trspk_bake_arena_bytes(bake));
+    builds = pool->arena_count[0] + pool->arena_count[1];
+    if( builds >= cap )
+        return 0u;
+    if( floor > cap - builds )
+        floor = cap - builds;
+    return floor > TRSPK_BAKE_SPARE_MAX ? TRSPK_BAKE_SPARE_MAX : floor;
+}
+
+/* Arenas within the step's budget (trspk_bake_pool_step_room). Two exceptions:
  *   - a drawn build on the REPLACE PATH takes what its upload reaches: no
  *     world is drawn, the app shows "Loading - please wait.", and an upload
  *     held to one arena a step kept the baked pages on the CPU (the login
@@ -217,14 +302,14 @@ trspk_bake_pool_create(
     struct TRSPK_BakePool* pool = &bake->pool;
     uint32_t buffer;
     bool const arena = !page;
-    if( arena && pool->arena_made_this_step && !bake->replacing )
+    if( arena && trspk_bake_pool_step_room(bake) == 0u && !bake->replacing )
         return 0u;
     buffer = bake->backend.buffer_create(bake->backend.ctx, vertices, arena);
     if( !buffer )
         return 0u;
     if( arena )
     {
-        pool->arena_made_this_step = true; /* cleared at the step's end */
+        pool->arena_bytes_this_step += trspk_bake_arena_bytes(bake); /* cleared at the step's end */
         pool->arenas_made++;
     }
     else
@@ -456,56 +541,84 @@ trspk_bake_pool_release_stage(struct TRSPK_Bake* bake)
     pool->stage_drawn = false;
 }
 
-/* After the step's work: one arena made AHEAD of an open stage's need (what
- * the scene it replaces took, or what the stage has placed if more, and a
- * sixteenth for the pages a record skipped to), within the cap; or, after the
- * quiet period, one spare deleted. */
+/* One arena made, a spare from this step (`for_stage`: ahead of a stage open
+ * or expected; else for the floor). False: none this step. */
+static bool
+trspk_bake_pool_make_spare(
+    struct TRSPK_Bake* bake,
+    bool for_stage)
+{
+    struct TRSPK_BakePool* pool = &bake->pool;
+    uint32_t buffer;
+    if( pool->spare_arena_count >= TRSPK_BAKE_SPARE_MAX )
+        return false;
+    buffer = trspk_bake_pool_create(bake, trspk_bake_arena_vertices(bake), false);
+    if( !buffer )
+        return false;
+    trspk_bake_spare_push(bake, pool->spare_arenas, &pool->spare_arena_count, buffer, bake->frame_serial, true);
+    if( for_stage )
+        pool->arenas_made_staged++;
+    else
+        pool->arenas_made_floor++;
+    if( trspk_bake_pool_arena_total(bake) > pool->arenas_high )
+        pool->arenas_high = trspk_bake_pool_arena_total(bake);
+    return true;
+}
+
+/* After the step's work, within the step's budget: arenas made AHEAD of an
+ * open stage's need (what it has placed, or the scene it replaces if more) or
+ * of an expected one's (the job's estimate, or the scene it replaces), within
+ * the cap; at rest, the floor kept up; after the quiet period, one spare
+ * above the floor deleted. */
 static void
 trspk_bake_pool_step(struct TRSPK_Bake* bake)
 {
     struct TRSPK_BakePool* pool = &bake->pool;
     struct TRSPK_WorldBuild const* build = bake->build;
+    struct ToriDraw_Scene* const scene = *bake->backend.scene;
+    bool const stage_open = trspk_world_build_stage_open(build) && bake->caps.stage_prebake;
+    uint64_t app_cap;
+    bool const keep = trspk_bake_pool_keeps(bake, &app_cap);
+    int const expected = keep && scene && !stage_open ? ToriDraw_SceneStageExpected(scene) : 0;
     if( !bake->pooled )
         return;
-    if( trspk_world_build_stage_open(build) && bake->caps.stage_prebake )
+    if( stage_open || expected > 0 )
     {
-        uint64_t want_vertices = build->stage.record_vertices;
-        uint64_t want;
+        uint64_t want_vertices = stage_open ? build->stage.record_vertices : 0u;
+        uint32_t want;
         pool->active_frame = bake->frame_serial;
-        if( build->world.batch && trspk_batch32_vbo(build->world.batch)->vertex_count > want_vertices )
-            want_vertices = trspk_batch32_vbo(build->world.batch)->vertex_count;
-        /* A paged build (WebGL1/GLES2): its chunks, a page each. */
-        if( build->world.pages &&
-            ((uint64_t)trspk_batch16_chunk_count(build->world.pages) << TRSPK_PAGE_SHIFT) > want_vertices )
-            want_vertices = (uint64_t)trspk_batch16_chunk_count(build->world.pages) << TRSPK_PAGE_SHIFT;
-        want_vertices += want_vertices / 16u;
-        want = (want_vertices + trspk_bake_arena_vertices(bake) - 1u) / trspk_bake_arena_vertices(bake);
-        if( want > trspk_bake_arena_max(bake) )
-            want = trspk_bake_arena_max(bake);
-        if( pool->arena_count[TRSPK_BAKE_SIDE_STAGE] + pool->spare_arena_count < want &&
-            trspk_bake_pool_arena_total(bake) < trspk_bake_pool_arena_cap(bake) &&
-            pool->spare_arena_count < TRSPK_BAKE_SPARE_MAX )
+        if( expected > 0 && build->world.record_count > 0u )
+            want_vertices = (uint64_t)expected * build->world.record_vertices / build->world.record_count;
+        /* The drawn build's extent: its one buffer, or a paged build's
+         * (WebGL1/GLES2) chunks, a page each. */
+        if( trspk_bake_world_extent(&build->world) > want_vertices )
+            want_vertices = trspk_bake_world_extent(&build->world);
+        want = trspk_bake_pool_arenas_for(bake, want_vertices);
+        while( pool->arena_count[TRSPK_BAKE_SIDE_STAGE] + pool->spare_arena_count < want &&
+               trspk_bake_pool_arena_total(bake) < trspk_bake_pool_arena_cap(bake) &&
+               trspk_bake_pool_make_spare(bake, true) )
         {
-            uint32_t const buffer = trspk_bake_pool_create(bake, trspk_bake_arena_vertices(bake), false);
-            if( buffer )
-            {
-                trspk_bake_spare_push(
-                    bake, pool->spare_arenas, &pool->spare_arena_count, buffer, bake->frame_serial, true);
-                if( trspk_bake_pool_arena_total(bake) > pool->arenas_high )
-                    pool->arenas_high = trspk_bake_pool_arena_total(bake);
-            }
         }
     }
-    else if( bake->frame_serial - pool->active_frame >= TRSPK_BAKE_POOL_QUIET_FRAMES &&
-             pool->spare_arena_count > 0u && trspk_bake_spare_ready(bake, &pool->spare_arenas[0]) )
+    else
     {
-        /* Quiet: the spare arenas go, one a step. */
-        bake->backend.buffer_delete(bake->backend.ctx, pool->spare_arenas[0].buffer);
-        memmove(&pool->spare_arenas[0], &pool->spare_arenas[1],
-            (size_t)(pool->spare_arena_count - 1u) * sizeof(pool->spare_arenas[0]));
-        pool->spare_arena_count--;
-        pool->arenas_deleted++;
-        trspk_bake_prof_pool(bake);
+        uint32_t const floor = trspk_bake_pool_floor(bake);
+        /* At rest, the drawn build whole and up: the floor made up. */
+        if( !bake->replacing && build->world.unbaked == 0u )
+            while( pool->spare_arena_count < floor && trspk_bake_pool_make_spare(bake, false) )
+            {
+            }
+        if( bake->frame_serial - pool->active_frame >= TRSPK_BAKE_POOL_QUIET_FRAMES &&
+            pool->spare_arena_count > floor && trspk_bake_spare_ready(bake, &pool->spare_arenas[0]) )
+        {
+            /* Quiet: the spares above the floor go, one a step. */
+            bake->backend.buffer_delete(bake->backend.ctx, pool->spare_arenas[0].buffer);
+            memmove(&pool->spare_arenas[0], &pool->spare_arenas[1],
+                (size_t)(pool->spare_arena_count - 1u) * sizeof(pool->spare_arenas[0]));
+            pool->spare_arena_count--;
+            pool->arenas_deleted++;
+            trspk_bake_prof_pool(bake);
+        }
     }
     /* No page made or renamed for as long: the spare pages go, one a step. */
     if( bake->frame_serial - pool->page_active_frame >= TRSPK_BAKE_POOL_QUIET_FRAMES &&
@@ -518,7 +631,7 @@ trspk_bake_pool_step(struct TRSPK_Bake* bake)
         pool->pages_deleted++;
         trspk_bake_prof_pool(bake);
     }
-    pool->arena_made_this_step = false; /* the next step may make one */
+    pool->arena_bytes_this_step = 0u; /* the next step has its budget */
 }
 
 void
@@ -965,7 +1078,7 @@ trspk_bake_stage_room(struct TRSPK_Bake const* bake)
     uint32_t arenas;
     if( !bake->pooled )
         return UINT32_MAX;
-    arenas = pool->arena_count[TRSPK_BAKE_SIDE_STAGE] + (pool->arena_made_this_step ? 0u : 1u);
+    arenas = pool->arena_count[TRSPK_BAKE_SIDE_STAGE] + trspk_bake_pool_step_room(bake);
     for( uint32_t i = 0u; i < pool->spare_arena_count; i++ )
         arenas += trspk_bake_spare_ready(bake, &pool->spare_arenas[i]) ? 1u : 0u;
     if( arenas >= trspk_bake_arena_max(bake) )
