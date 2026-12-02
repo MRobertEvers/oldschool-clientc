@@ -1,0 +1,119 @@
+#ifndef CFGSTORE_CFGSTORE_BUILD_H
+#define CFGSTORE_CFGSTORE_BUILD_H
+
+/*
+ * Building a CfgStore from the cache's own group files.
+ *
+ * The input is the split files of each config group (as a Dat2Group's file
+ * list holds them) plus the db index archive's groups. The records are
+ * decoded with rscache's decoders -- the one place each revision's opcodes
+ * are known -- and the fields script ops read are written into the store's
+ * block (cfgstore.h). Nothing in the input is kept or modified.
+ *
+ * Two ways to run it, same bytes out:
+ *  - CfgStore_Build: to completion.
+ *  - CfgStore_BuilderNew, then CfgStore_BuilderStep until it returns 1, then
+ *    CfgStore_BuilderFinish: at most `budget` records per step, so a boot
+ *    frame under the loading bar can take a slice.
+ * The input must stay alive and unchanged until Finish.
+ */
+
+#include "cfgstore/cfgstore.h"
+
+#include <stdint.h>
+
+struct RSCache;
+
+/* One group's files: file ids ascending, the bytes and sizes beside them. */
+struct CfgStore_Group
+{
+    int count;
+    const int* ids;
+    char* const* data;
+    const int* sizes;
+};
+
+struct CfgStore_Input
+{
+    const struct RSCache* profile; /* the revision the records are decoded as */
+
+    struct CfgStore_Group obj;        /* config group 10 */
+    struct CfgStore_Group npc;        /* 9 */
+    struct CfgStore_Group loc;        /* 6 */
+    struct CfgStore_Group enums;      /* 8 */
+    struct CfgStore_Group structs;    /* 34 */
+    struct CfgStore_Group params;     /* 11 */
+    struct CfgStore_Group inv;        /* 5 */
+    struct CfgStore_Group mapelement; /* 35 */
+    struct CfgStore_Group dbrow;      /* 38 */
+    struct CfgStore_Group dbtable;    /* 39 */
+
+    /* Archive 21: one group per db table (ascending table ids), whose file
+     * N is column N - 1's index and file 0 the table's row list. */
+    int dbindex_count;
+    const int* dbindex_tables;
+    const struct CfgStore_Group* dbindex;
+};
+
+/* What a build measured (for the benchmark and the boot switch's line). */
+struct CfgStore_BuildStats
+{
+    uint32_t bytes_total;
+    uint32_t bytes_strings;
+    uint32_t bytes_obj;
+    uint32_t bytes_npc;
+    uint32_t bytes_loc;
+    uint32_t bytes_enum;
+    uint32_t bytes_struct;
+    uint32_t bytes_param;
+    uint32_t bytes_runs;
+    uint32_t bytes_inv;
+    uint32_t bytes_mapelement;
+    uint32_t bytes_db;
+    uint32_t bytes_dbindex;
+
+    uint32_t strings_seen;    /* string fields written before deduplication */
+    uint32_t strings_unique;
+    uint32_t runs_seen;       /* param runs before deduplication */
+    uint32_t runs_unique;
+    uint32_t param_kind_mismatch; /* a record's value whose kind is not its ParamType's */
+    uint32_t enums_direct;
+    uint32_t enums_sorted;
+    uint32_t enum_records_unique;
+    uint32_t iopsets;
+    uint32_t opsets;
+    uint32_t db_type_mismatch;  /* a row column whose types are not its table's */
+    uint32_t db_columns_fixed;
+    uint32_t db_columns_blocks;
+
+    uint64_t peak_staging_bytes; /* the builder's own transient high water */
+    uint32_t steps;
+};
+
+struct CfgStore_Builder;
+
+struct CfgStore_Builder*
+CfgStore_BuilderNew(const struct CfgStore_Input* input);
+
+/* Decode up to `budget` records (> 0). Returns 1 when every kind is done. */
+int
+CfgStore_BuilderStep(
+    struct CfgStore_Builder* builder,
+    int budget);
+
+/* Assemble the block and free the builder. `stats` may be NULL. */
+struct CfgStore*
+CfgStore_BuilderFinish(
+    struct CfgStore_Builder* builder,
+    struct CfgStore_BuildStats* stats);
+
+struct CfgStore*
+CfgStore_Build(
+    const struct CfgStore_Input* input,
+    struct CfgStore_BuildStats* stats);
+
+/* FNV-1a of a block with its digest field taken as zero. */
+uint32_t
+CfgStore_Digest(const struct CfgStore* store);
+
+#endif
