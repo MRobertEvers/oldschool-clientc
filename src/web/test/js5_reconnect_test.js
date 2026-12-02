@@ -6,8 +6,9 @@
  * did, at 120 s) must not take the cache producer down with it: the next
  * request reconnects, and a request that was in flight when the socket went
  * is re-sent on the new one. A server that has answered once and then
- * refuses the socket is restarting: the request waits for it. Only a refused
- * handshake, or a server that never answered at all, is a failure.
+ * refuses the socket is restarting, and one that has never answered is not up
+ * yet: the request waits for it either way. Only a refused handshake is a
+ * failure.
  *
  * Runs under plain node (22+, for the global WebSocket): the server is a
  * hand-rolled RFC 6455 endpoint on a loopback port, so nothing is installed.
@@ -177,17 +178,35 @@ async function main() {
     passed++;
   }
 
-  /* 5. A server that never answered: an outage, failed at once and for good. */
+  /* 5. A server not up yet (a deploy's restart, the page reloaded into it
+   * on a cold cache): the first request waits, the status says down, and
+   * the server that comes up on that port answers it. Failing here at once
+   * left the boot with no reference table, and the config store's gather
+   * aborted the client (2026-12-01). */
   {
     const gone = await fakeServer({ idleMs: 0 });
     const port = gone.port;
     await new Promise(resolve => gone.server.close(resolve));
     const js5 = create('127.0.0.1', port, 239, `ws://127.0.0.1:${port}/`);
+    let settled = false;
     let err = null;
-    try { await js5.group(2, 1); } catch (e) { err = e; }
-    assert.ok(err && err.torirsUnreachable, 'an unreachable server is an outage');
-    assert.ok(js5.stats().failed, 'and the client stays failed');
-    assert.strictEqual(js5.stats().retries, 0, 'without dialling again');
+    const waiting = js5.group(255, 2).then(
+      bytes => { settled = true; return bytes; },
+      e => { settled = true; err = e; return null; });
+    await sleep(1200);
+    assert.strictEqual(err, null, `a server not up yet is not an outage (${err && err.message})`);
+    assert.strictEqual(settled, false, 'the request waits for the server');
+    assert.strictEqual(js5.stats().failed, null, 'and the client is not failed');
+    assert.ok(js5.stats().retries > 0, 'the client kept dialling');
+    assert.ok(js5.stats().down, 'the status says JS5 is down meanwhile');
+    const up = await fakeServer({ idleMs: 0, port });
+    const answer = await waiting;
+    assert.strictEqual(err, null, err && err.message);
+    assert.ok(answer, 'answered by the server that came up');
+    assert.strictEqual(answer[7], 2);
+    assert.strictEqual(up.connections, 1);
+    assert.strictEqual(js5.stats().down, null, 'and the status says up');
+    up.server.close();
     passed++;
   }
 
