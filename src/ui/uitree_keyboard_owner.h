@@ -72,10 +72,34 @@ struct UIKeyboardOwners
      * line underneath.
      */
     bool chrome_field_focused;
+
+    /**
+     * A CACHE chatbox's typed line is taking printable keys: on the web, its
+     * press-Enter line is open (app_chat_lock_keys); elsewhere, the line
+     * already holds typed text (the chatbox_input_string varc, which script 73
+     * appends every printable key to).
+     *
+     * Counted by UIKeyboard_PrintableKeysTaken only, not by
+     * UIKeyboard_TextInputFocused. A cache lane has no focus in the reference
+     * sense: every key goes to the chatbox AND to the game's own keys, so the
+     * arrow keys still turn the camera while a message is typed. What must not
+     * fire under it is a key the line types -- a debug binding on a digit or a
+     * letter. `::tele 0_48_50_30_20` typed into the web's chat line spawned
+     * one The Whisperer per teleport from the `8=spawn_whisperer` binding,
+     * never removed, every one of them drawn each frame in every later scene
+     * (logs/taskq/rebuild_growth/NOTES.md).
+     */
+    bool chat_line_typing;
 };
 
 /** True when any of the sources above has the keyboard. */
 bool
 UIKeyboard_TextInputFocused(struct UIKeyboardOwners const* owners);
+
+/** True when a printable key would be typed into something: everything
+ *  UIKeyboard_TextInputFocused counts, and a cache chatbox's typed line. The
+ *  gate for a binding on a printable key (the debug hotkeys). */
+bool
+UIKeyboard_PrintableKeysTaken(struct UIKeyboardOwners const* owners);
 
 #endif /* SRC_UI_UITREE_KEYBOARD_OWNER_H */
