@@ -261,18 +261,23 @@ static void
 lanes_service(struct ToriRSMapEd* maped);
 
 /** A walk of `lane` is wanted: start it, or queue it behind the one running
- *  (once; the main tree has no base and is never walked). Nothing here walks
- *  on this thread, except where the platform has no worker thread. */
+ *  (once; the main tree has no base and is never walked). A walk of the same
+ *  lane already running answers the want -- unless `again`: a Refresh wants a
+ *  walk that starts after it was asked, and the running one may have listed
+ *  the mirror before the change the person refreshed for (2026-12-01: a file
+ *  removed outside the editor, then Refresh, still counted). Nothing here
+ *  walks on this thread, except where the platform has no worker thread. */
 static void
 lanes_scan_want(
     struct ToriRSMapEd* maped,
-    const struct ToriRSMapEdLaneDef* lane)
+    const struct ToriRSMapEdLaneDef* lane,
+    int again)
 {
     if( lane->is_main || !lane->base[0] )
         return;
     if( maped->lane_scan )
     {
-        if( strcmp(maped->lane_scan->lane.name, lane->name) == 0 )
+        if( !again && strcmp(maped->lane_scan->lane.name, lane->name) == 0 )
             return;
         for( int i = 0; i < maped->lane_scan_queue_count; i++ )
             if( strcmp(maped->lane_scan_queue[i], lane->name) == 0 )
@@ -309,7 +314,7 @@ lanes_own_recount(struct ToriRSMapEd* maped)
         if( !entry->used || strcmp(entry->name, maped->lane.name) != 0 )
             continue;
         if( entry->writes_own != maped->lane_writes_own || entry->writes_all != maped->lane_writes_all )
-            lanes_scan_want(maped, &maped->lane);
+            lanes_scan_want(maped, &maped->lane, 0);
         return;
     }
 }
@@ -407,7 +412,7 @@ lanes_scan_begin(
     lanes_put_changes(&payload, TORIRSMAPED_LANE_CHANGES_SCANNING, NULL);
     send_buf(session, TORIRSMAPED_FACT_LANE_CHANGES, &payload);
     ToriRSMapEd_BufFree(&payload);
-    lanes_scan_want(maped, &maped->lane);
+    lanes_scan_want(maped, &maped->lane, 0);
 }
 
 /** The local host's write guard on a lane (Editor_HostLocalSetWriteGuard):
@@ -1278,7 +1283,8 @@ lanes_count_store(
 static void
 lanes_scan_want(
     struct ToriRSMapEd* maped,
-    const struct ToriRSMapEdLaneDef* lane);
+    const struct ToriRSMapEdLaneDef* lane,
+    int again);
 
 /** 1 when the cache's entry for `lane` answers for it now (above). */
 static int
@@ -1318,7 +1324,7 @@ lanes_count(
             " writable %d age %lld s\n",
             lane->name, rescan, entry->used, entry->writes_all, maped->lane_writes_all, entry->writes_own,
             maped->lane_writes_own, maped->writable, (long long)time(NULL) - entry->walked_at);
-    lanes_scan_want(maped, lane);
+    lanes_scan_want(maped, lane, rescan);
     /* Inline (no worker thread): the walk has landed into the cache. */
     entry = lanes_count_slot(maped, lane->name);
     if( entry->used && strcmp(entry->name, lane->name) == 0 )

@@ -1768,7 +1768,10 @@ ToriRSMapEd_Busy(const struct ToriRSMapEd* maped)
     jobs = maped->jobs;
     return jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE
            || jobs->live_state == TORIRSMAPED_LIVE_CONNECTING || jobs->play_wait_lane
-           || (maped->catalog && ToriRSMapEdCatalog_Working(maped->catalog));
+           || (maped->catalog && ToriRSMapEdCatalog_Working(maped->catalog))
+           /* A lane walk on its worker, or one queued behind it: its count
+            * lands on a service pass (torirs_maped_lanes_wire.c). */
+           || maped->lane_scan || maped->lane_scan_queue_count > 0;
 }
 
 void

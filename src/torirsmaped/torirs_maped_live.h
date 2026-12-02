@@ -312,7 +312,8 @@ ToriRSMapEd_LaneTakesMapInstances(const struct ToriRSMapEdLane* lane);
 void
 ToriRSMapEd_Service(struct ToriRSMapEd* maped);
 
-/** 1 while a build, a RUN or a connecting link wants servicing soon. */
+/** 1 while a build, a RUN, a connecting link, the catalog's warm build or a
+ *  lane walk wants servicing soon. */
 int
 ToriRSMapEd_Busy(const struct ToriRSMapEd* maped);
 
