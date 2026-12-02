@@ -2023,6 +2023,77 @@ load_cache_item_dat2(
     return 0;
 }
 
+/*
+ * TORIRS_IOK_CACHE_GATHER on the desktop: the raw containers of a range of
+ * groups, read from the disk this executor owns and handed over undecoded
+ * (asyncio.h states the answer's layout). Always local: on a lane with a JS5
+ * backing the preload prefetches the same range first, which is what brings
+ * the groups onto that disk.
+ */
+static int
+load_cache_gather_item(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item)
+{
+    int const logical_table = item->u.cache.table_id;
+    int const first = item->u.cache.archive_id;
+    int const count = item->u.cache.count;
+    int table_id;
+    struct RSCache_ReferenceTable* listing;
+    struct RSCache_Dat2DiskArchive** raw;
+    uint8_t* out;
+    uint32_t* header;
+    size_t total;
+    size_t at;
+
+    assert(count > 0);
+    assert(first >= 0);
+    if( cache_item_is_dat1(item) || !px->dat2_disk )
+    {
+        item->error_code = -1;
+        return -1;
+    }
+    table_id = dat2_resolve_table(px, logical_table);
+    if( table_id == RSCACHE_DAT2_DISK_TABLE_ABSENT )
+    {
+        item->error_code = -1;
+        return -1;
+    }
+    listing = RSCache_Dat2DiskReferenceTable(px->dat2_disk, table_id);
+    raw = ToriMem_Calloc(ToriMem_Net(), (size_t)count, sizeof(*raw));
+    assert(raw);
+    total = 4u + 4u * (size_t)count;
+    for( int i = 0; i < count; i++ )
+    {
+        int const id = first + i;
+        if( !listing || !RSCache_ReferenceTableHasArchive(listing, id) )
+            continue;
+        raw[i] = RSCache_Dat2DiskArchiveNewLoadRaw(px->dat2_disk, table_id, id);
+        if( raw[i] )
+            total += (size_t)raw[i]->data_size;
+    }
+    out = ToriMem_Alloc(ToriMem_Net(), total);
+    assert(out);
+    header = (uint32_t*)out;
+    header[0] = (uint32_t)count;
+    at = 4u + 4u * (size_t)count;
+    for( int i = 0; i < count; i++ )
+    {
+        uint32_t const size = raw[i] ? (uint32_t)raw[i]->data_size : 0u;
+        header[1 + i] = size;
+        if( !raw[i] )
+            continue;
+        memcpy(out + at, raw[i]->data, size);
+        at += size;
+        RSCache_Dat2DiskArchiveFree(raw[i]);
+    }
+    ToriMem_Free(ToriMem_Net(), raw);
+    item->data = out;
+    item->data_size = (int)total;
+    item->error_code = 0;
+    return 0;
+}
+
 /* A free row in the parked-read table, growing it when there is none. */
 static struct RemotePendingItem*
 remote_pending_alloc(struct PlatformX_IO* px)
@@ -2682,6 +2753,8 @@ PlatformX_IO_LoadItem(
     {
     case TORIRS_IOK_CACHE:
         return load_cache_item(px, item);
+    case TORIRS_IOK_CACHE_GATHER:
+        return load_cache_gather_item(px, item);
     case TORIRS_IOK_CONFIG_FILE:
         return load_file_item(px, item, px->config_dir, item->u.config_file.path);
     case TORIRS_IOK_SCRIPT:
@@ -2799,7 +2872,8 @@ PlatformX_IO_Process(
         else
 #endif
 #if !defined(TORIRS_PLATFORM_X_IO_NO_JS5)
-            if( item->kind == TORIRS_IOK_CACHE && io_defer_active(px, item) )
+            if( (item->kind == TORIRS_IOK_CACHE || item->kind == TORIRS_IOK_CACHE_GATHER) &&
+                io_defer_active(px, item) )
         {
             io_defer_park(px, item);
             processed++;

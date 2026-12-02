@@ -81,6 +81,8 @@ enum
     /* IOA4: the derived-record kinds (TORIRS_IOK_DERIVED_READ / _WRITE). */
     TORIRS_IO_ABI_DERIVED_NAME_OFF,
     TORIRS_IO_ABI_DERIVED_NAME_MAX,
+    /* IOA5: a gather's group count (TORIRS_IOK_CACHE_GATHER). */
+    TORIRS_IO_ABI_CACHE_COUNT_OFF,
 
     TORIRS_IO_ABI_COUNT
 };
@@ -96,8 +98,11 @@ enum
  *
  * IOA4: two slots appended for the derived-record name (IOItem_Derived). An
  * IOA3 reader would not know the kinds that use them, so it refuses.
+ *
+ * IOA5: one slot appended for IOItem_Cache::count, which only the gather kind
+ * (TORIRS_IOK_CACHE_GATHER) reads.
  */
-#define TORIRS_IO_ABI_MAGIC 0x494f4134 /* "IOA4" */
+#define TORIRS_IO_ABI_MAGIC 0x494f4135 /* "IOA5" */
 
 /**
  * Fill `out` with TORIRS_IO_ABI_COUNT int32 values, in the order above.
@@ -143,6 +148,7 @@ ToriRS_IO_DescribeAbi(int32_t* out)
     out[TORIRS_IO_ABI_MAX_PATH] = TORIRS_IOITEM_MAX_PATH;
     out[TORIRS_IO_ABI_DERIVED_NAME_OFF] = (int32_t)offsetof(struct IOItem_Derived, name);
     out[TORIRS_IO_ABI_DERIVED_NAME_MAX] = TORIRS_IOITEM_DERIVED_NAME_MAX;
+    out[TORIRS_IO_ABI_CACHE_COUNT_OFF] = (int32_t)offsetof(struct IOItem_Cache, count);
 }
 
 /** A buffer for the executor to answer an item's bytes into. NET, because

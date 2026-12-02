@@ -146,6 +146,25 @@ enum ToriRS_IOKind
      */
     TORIRS_IOK_DERIVED_READ,  /* 8 */
     TORIRS_IOK_DERIVED_WRITE, /* 9 */
+    /*
+     * The RAW containers of a range of groups, handed to the client to keep.
+     *
+     * What a table the client holds resident from boot is filled with
+     * (engine/dat2/dat2_resident.h: the clientscripts and the interfaces, the
+     * two archives a client script may reach into synchronously). Unlike
+     * PREFETCH, which makes groups resident in the EXECUTOR's store, this
+     * hands the bytes over: a decode from them is then a plain function call
+     * on the main thread, which no read through the executor can be.
+     *
+     * Addressed like a CACHE item: `archive_id` is the FIRST group id and
+     * `count` how many consecutive ids follow. The executor answers a NET
+     * buffer (freed by ClearItem like FILE_READ's, or taken by the consumer):
+     * a uint32 count, `count` uint32 container sizes (0 for an id the table's
+     * reference table does not list, or the producer had no bytes for), then
+     * the containers back to back, exactly as an idx record addresses them --
+     * compressed, never decoded. error_code -1 only for a dead transport.
+     */
+    TORIRS_IOK_CACHE_GATHER, /* 10 */
 };
 
 /* The size of IOItem_Derived::name, terminator included. */
@@ -157,6 +176,8 @@ struct IOItem_Cache
     int table_id;
     int archive_id;
     int flags;
+    /* TORIRS_IOK_CACHE_GATHER: how many group ids from archive_id. */
+    int count;
 };
 
 struct IOItem_ConfigFile
@@ -275,6 +296,7 @@ ToriRS_IO_ClearItem(struct ToriRS_IOItem* item)
     case TORIRS_IOK_SCRIPT:
     case TORIRS_IOK_FILE_READ:
     case TORIRS_IOK_DERIVED_READ:
+    case TORIRS_IOK_CACHE_GATHER:
         /* A plain buffer the executor allocated for this item, in NET: an IO
          * payload is the net group's until a consumer takes it (and frees it
          * from NET, or moves it into its own group). */
@@ -1149,6 +1171,37 @@ ToriRS_IO_QueueDerivedWrite(
     snprintf(item->u.derived.name, sizeof(item->u.derived.name), "%s", name);
     item->data = data;
     item->data_size = data_size;
+    push_active(io, item);
+}
+
+/**
+ * The raw containers of groups [first_id, first_id + count) of `table_id`
+ * (see TORIRS_IOK_CACHE_GATHER). The answer is a NET buffer in `data`.
+ */
+static inline void
+ToriRS_IO_QueueCacheGather(
+    struct ToriRS_IOBatch* io,
+    int slot_id,
+    int epoch,
+    int table_id,
+    int flags,
+    int first_id,
+    int count)
+{
+    struct ToriRS_IOItem* item;
+
+    assert(io != NULL);
+    assert(table_id >= 0);
+    assert(flags >= 0);
+    assert(first_id >= 0);
+    assert(count > 0);
+    item = io_item_to_fill(io, slot_id);
+    item->kind = TORIRS_IOK_CACHE_GATHER;
+    item->u.cache.epoch = epoch;
+    item->u.cache.table_id = table_id;
+    item->u.cache.archive_id = first_id;
+    item->u.cache.flags = flags;
+    item->u.cache.count = count;
     push_active(io, item);
 }
 
