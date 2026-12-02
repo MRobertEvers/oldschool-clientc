@@ -268,12 +268,16 @@ es3_material_pose_set(
     pose->face_passes = passes;
     pose->face_count = (uint32_t)face_count;
     /* A pose classified again is baked again: its projector faces, if any,
-     * are said afresh (es3_zbuffer_batch_pose_projector). */
-    ToriMem_Free(ToriMem_Renderer(), pose->projector_rank);
-    pose->projector_rank = NULL;
-    pose->projector_faces = 0u;
-    pose->projector_binding = 0u;
-    pose->projector_first = 0u;
+     * are said afresh (es3_zbuffer_batch_pose_projector). A pose with none
+     * (every dynamic model, every frame) has nothing to drop. */
+    if( pose->projector_rank )
+    {
+        ToriMem_Free(ToriMem_Renderer(), pose->projector_rank);
+        pose->projector_rank = NULL;
+        pose->projector_faces = 0u;
+        pose->projector_binding = 0u;
+        pose->projector_first = 0u;
+    }
     pose->opaque_count = 0u;
     pose->cutout_count = 0u;
     pose->blended_count = 0u;
