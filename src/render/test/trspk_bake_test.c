@@ -526,6 +526,39 @@ test_no_staging_completes(void)
 }
 
 static void
+test_no_prebake_prepared_once_sent(void)
+{
+    struct Fake f;
+    struct TRSPK_BakeCaps caps = caps_default();
+    printf("TEST: a lane that does not prebake says \"prepared\" once the adds are in, unbaked\n");
+    caps.stage_prebake = false;
+    fake_init(&f, caps);
+    in_place(&f, 1, 100);
+    for( int i = 0; i < 10; i++ )
+        (void)frame(&f, 0, 0u);
+    adds_sent(&f, false);
+    stage_begin(&f, 2, 3000);
+    for( int i = 0; i < 5; i++ )
+        (void)frame(&f, 0, 0u);
+    /* (The fake's scene numbers its batches apart from the build's: the
+     * renderer's report, stage_prepared, is what the test reads.) */
+    CHECK(f.prepared == 0, "prepared before its adds were all sent");
+    adds_sent(&f, true);
+    (void)frame(&f, 0, 0u);
+    CHECK(f.prepared == 1, "not prepared the frame its adds were all in (said %d times)", f.prepared);
+    (void)frame(&f, 0, 0u);
+    CHECK(f.prepared == 1, "prepared said %d times", f.prepared);
+    CHECK(f.build.stage.unbaked == 3000u && f.stage_reserves == 0, "the stage was baked before the swap");
+    /* The swap that follows takes the replace path and the build completes. */
+    swap(&f, 2);
+    CHECK(ToriDraw_SceneWorldPending(f.scene), "an unbaked swap was drawn");
+    for( int i = 0; i < 500 && ToriDraw_SceneWorldPending(f.scene); i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene) && f.build.world.unbaked == 0u, "never whole after the swap");
+    fake_free(&f);
+}
+
+static void
 run_plan(
     struct Fake* f)
 {
@@ -1235,6 +1268,7 @@ main(void)
     test_no_drawn_writes();
     test_stage_swapped_unprepared_replaces();
     test_no_staging_completes();
+    test_no_prebake_prepared_once_sent();
     test_determinism();
     test_in_place_no_second_build();
     test_cancel_releases();

@@ -62,12 +62,16 @@
  *   uploaded whole, the module tells the scene
  *   (ToriDraw_SceneStageBatchMarkPrepared), which the job's swap waits for.
  *   Without caps.stage_prebake (TORIRS_LOW_MEMORY, a lane that cannot hold a
- *   second build's storage) it is not baked before the swap, and bakes as the
- *   drawn build after it -- the same plan, one branch shorter.
+ *   second build's storage) it is not baked before the swap: the module says
+ *   "prepared" as soon as every add has arrived, so the swap does not wait,
+ *   and it bakes as the drawn build after it on the replace path -- the same
+ *   plan, one branch shorter.
  *
  *   NO WRITE INTO A BUFFER A FRAME MAY BE DRAWING FROM. A staged build is
  *   uploaded whole into its own buffer and swapped in only when prepared
- *   (the job waits for that, app_world_job.c, up to a safety cap). Every
+ *   (the swap waits for that, app_world_job_swap_now, holding no packet; a
+ *   swap that must happen first -- a full window, the player off the old
+ *   scene, its deadline -- swaps it unprepared onto the replace path). Every
  *   other build takes the REPLACE PATH: from its BEGIN (or a swap of a stage
  *   that was not prepared, or a GPU reset) nothing of the world is drawn --
  *   the scene says so (ToriDraw_SceneWorldPending) and the app shows

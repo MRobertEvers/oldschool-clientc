@@ -978,6 +978,26 @@ trspk_bake_frame(
         trspk_bake_pool_release_stage(bake);
     }
     stage_ready = trspk_bake_stage_ready(bake);
+    /*
+     * A lane that does not prebake a stage (caps.stage_prebake false: WebGL2
+     * in low memory, WebGL1, GLES2) has nothing to do for it before the swap
+     * once every add has arrived, so it says "prepared" then: the swap must
+     * not wait for a bake that is never coming (its deadline, then the
+     * loading box after it). The new scene is baked after the swap, on the
+     * replace path. Chosen over not staging at all on such a lane: the
+     * staging BUILD (the job's slices) still runs while the old world is
+     * drawn, so the player's blank time is the bake and upload only, where a
+     * build in place at the commit would blank the build too.
+     */
+    if( trspk_world_build_stage_open(build) && !bake->caps.stage_prebake && !bake->stage_prepared_said &&
+        ToriDraw_SceneStageBatchSent(trspk_bake_scene(bake)) )
+    {
+        ToriDraw_SceneStageBatchMarkPrepared(trspk_bake_scene(bake), build->stage.batch_id);
+        bake->stage_prepared_said = true;
+        if( bake->backend.stage_prepared )
+            bake->backend.stage_prepared(bake->backend.ctx, build->stage.batch_id);
+        trspk_bake_prof_event(bake, "prepared_unbaked", build->stage.record_count, build->stage.unbaked);
+    }
     if( trspk_world_build_has_work(build) || bake->wanted_count > 0u )
     {
         struct trspk_bake_budget budget;
