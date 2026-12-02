@@ -177,8 +177,8 @@ mergeInto(LibraryManager.library, {
       if (this.abi) { return this.abi; }
 
       const count = _ToriRS_IO_DescribeAbiCount();
-      const EXPECTED_MAGIC = 0x494f4136; /* "IOA6", see asyncio_abi.c */
-      const EXPECTED_COUNT = 24;
+      const EXPECTED_MAGIC = 0x494f4137; /* "IOA7", see asyncio_abi.c */
+      const EXPECTED_COUNT = 29;
 
       if (count !== EXPECTED_COUNT) {
         throw new Error(
@@ -208,6 +208,8 @@ mergeInto(LibraryManager.library, {
           derivedNameOff: v[20], derivedNameMax: v[21],
           cacheCountOff: v[22],
           cacheKeepOff: v[23],
+          cacheKeyedOff: v[24], cacheKeyOff: v[25],
+          mapKeyXOff: v[26], mapKeyZOff: v[27], mapKeyKeyOff: v[28],
         };
       } finally {
         _free(ptr);
@@ -503,7 +505,20 @@ mergeInto(LibraryManager.library, {
         /* dat1 numbers its own tables and has no roles to resolve; the flags
          * are what says which container space this read is in. */
         const table = this.isDat1(c.flags) ? c.table : this.dat2DiskTable(inst, c.table);
-        return { kind: kind, table: table, archive: c.archive, flags: c.flags, epoch: c.epoch };
+        /* A keyed read (a square's loc archive, asyncio.h IOItem_Cache::keyed)
+         * carries the key its MAP_KEY read answered; copied out here, before
+         * any await, like every other field. */
+        const keyed = HEAP32[(item + a.uOff + a.cacheKeyedOff) >> 2] !== 0;
+        const at = (item + a.uOff + a.cacheKeyOff) >> 2;
+        const key = keyed ? [HEAP32[at], HEAP32[at + 1], HEAP32[at + 2], HEAP32[at + 3]] : null;
+        return { kind: kind, table: table, archive: c.archive, flags: c.flags, epoch: c.epoch, key: key };
+      }
+      if (kind === K.MAP_KEY) {
+        return {
+          kind: kind,
+          x: HEAP32[(item + a.uOff + a.mapKeyXOff) >> 2],
+          z: HEAP32[(item + a.uOff + a.mapKeyZOff) >> 2],
+        };
       }
       if (kind === K.CACHE_PREFETCH) {
         /* Addressed like a CACHE item with the count in archive_id and the
@@ -625,17 +640,10 @@ mergeInto(LibraryManager.library, {
         if (listing && !_ToriRS_WebApi_ReferenceTableHasArchive(listing, req.archive)) { return null; }
       }
 
-      /*
-       * Two awaits, and the order matters only in that both must finish
-       * before the decode: the group's bytes, and the key the cache profile
-       * says this table needs (null for everything but encrypted maps -- the
-       * host decides, because that is a property of the profile and not of
-       * these bytes).
-       */
-      const [bytes, xtea] = await Promise.all([
-        inst.host.readArchive(req.table, req.archive, req.flags),
-        inst.host.xteaKey(req.table, req.archive),
-      ]);
+      /* The group's bytes. A square's loc archive of a cache that encrypts
+       * its map locs is decrypted with the key the read carries (req.key,
+       * the platform's key store's answer to the load's MAP_KEY read). */
+      const bytes = await inst.host.readArchive(req.table, req.archive, req.flags);
       if (stale()) { return this.STALE; }
       if (!bytes) { return null; }
       if (!this.isDat1(req.flags)) {
@@ -674,8 +682,11 @@ mergeInto(LibraryManager.library, {
       const cached = this.decodedArchive(inst, req.flags, req.table, req.archive);
       if (cached) { return { ptr: cached, size: _ToriRS_WebApi_ArchiveStructSize() }; }
 
-      const ptr = this.decodeArchive(bytes, req.table, req.archive, xtea);
-      if (!ptr) { return null; }
+      const ptr = this.decodeArchive(bytes, req.table, req.archive, req.key);
+      if (!ptr) {
+        if (req.key) { return this.mapKeyRefused(inst, req); }
+        return null;
+      }
 
       /* Metadata is a separate fetch, and a group whose table has no entry
        * for it is a missing archive rather than a failure -- the same
@@ -803,6 +814,83 @@ mergeInto(LibraryManager.library, {
      * asynchronous path awaits that has no synchronous twin is the XTEA key,
      * and the host answers null for every key, so nothing is lost.
      */
+    /*
+     * THE MAP KEY STORE's browser half (platform/platform_map_keys.h): the
+     * store is the page module's C one (platform_web_api.c); this asks it,
+     * reads an earlier session's persisted key when it has none, and writes
+     * the item's answer.
+     */
+    mapKeyWrite: function (item, key) {
+      const a = this.layout();
+      const at = (item + a.uOff + a.mapKeyKeyOff) >> 2;
+      for (let i = 0; i < 4; i++) { HEAP32[at + i] = key[i] | 0; }
+      HEAP32[(item + a.dataOff) >> 2] = 0;
+      HEAP32[(item + a.dataSizeOff) >> 2] = 0;
+      HEAP32[(item + a.errorOff) >> 2] = 0;
+    },
+    mapKeySync: function (inst, req, item) {
+      const ptr = _malloc(16);
+      if (!ptr) { throw new Error('torirs: out of memory for a map key'); }
+      try {
+        if (!_ToriRS_WebApi_MapKeyGet(req.x, req.z, ptr)) { return false; }
+        this.mapKeyWrite(item, Array.from(new Int32Array(HEAP32.buffer, ptr, 4)));
+        return true;
+      } finally {
+        _free(ptr);
+      }
+    },
+    mapKeyAnswer: function (item, found) {
+      if (!found) { this.answerError(item, -1); return; }
+      const ptr = _malloc(16);
+      if (!ptr) { throw new Error('torirs: out of memory for a map key'); }
+      try {
+        for (let i = 0; i < 4; i++) { HEAP32[(ptr >> 2) + i] = found.key[i] | 0; }
+        _ToriRS_WebApi_MapKeyLearned(found.x, found.z, ptr);
+      } finally {
+        _free(ptr);
+      }
+      this.mapKeyWrite(item, found.key);
+    },
+    answerError: function (item, code) {
+      const a = this.layout();
+      HEAP32[(item + a.dataOff) >> 2] = 0;
+      HEAP32[(item + a.dataSizeOff) >> 2] = 0;
+      HEAP32[(item + a.errorOff) >> 2] = code;
+    },
+    /* A keyed read whose bytes would not decrypt: the key is refused in the
+     * store, its persisted copy follows, and the read answers BAD_KEY (-403,
+     * asyncio.h TORIRS_IO_ERR_BAD_KEY), never "no locs". */
+    mapKeyRefused: function (inst, req) {
+      console.error(`torirs io: map archive ${req.archive} does not decrypt with the key it was given`);
+      const table = inst.refTablesReady.get(req.table) || 0;
+      const ptr = _malloc(16);
+      if (!ptr) { throw new Error('torirs: out of memory for a map key'); }
+      try {
+        for (let i = 0; i < 4; i++) { HEAP32[(ptr >> 2) + i] = req.key[i] | 0; }
+        const square = table ? _ToriRS_WebApi_MapKeyRefuse(table, req.archive, ptr) : -1;
+        if (square >= 0) { this.mapKeyPersist(inst, square); }
+      } finally {
+        _free(ptr);
+      }
+      return { badKey: true };
+    },
+    /* The square's effective key (or none) into the persisted store. */
+    mapKeyPersist: function (inst, square) {
+      if (typeof inst.host.writeMapKey !== 'function') { return; }
+      const ptr = _malloc(16);
+      if (!ptr) { throw new Error('torirs: out of memory for a map key'); }
+      let bytes;
+      try {
+        bytes = _ToriRS_WebApi_MapKeyGet((square >> 8) & 0xff, square & 0xff, ptr)
+          ? HEAPU8.slice(ptr, ptr + 16) : new Uint8Array(0);
+      } finally {
+        _free(ptr);
+      }
+      inst.host.writeMapKey(square, bytes).catch((err) => {
+        console.error(`torirs io: map key ${square} not persisted: ${err && err.message}`);
+      });
+    },
+
     answerSync: function (inst, req, item) {
       if (req.table < 0 || this.isDat1(req.flags)) { return false; }
       const cached = this.decodedArchive(inst, req.flags, req.table, req.archive);
@@ -814,7 +902,9 @@ mergeInto(LibraryManager.library, {
       if (!inst.refTablesReady.has(req.table)) { return false; }
       const bytes = this.residentGet(inst, `${req.flags}|${req.table}|${req.archive}`);
       if (!bytes) { return false; }
-      const ptr = this.decodeArchive(bytes, req.table, req.archive, null);
+      /* A keyed read that will not decrypt goes the long way, which says so
+       * (BAD_KEY) and refuses the key. */
+      const ptr = this.decodeArchive(bytes, req.table, req.archive, req.key);
       if (!ptr) { return false; }
       const table = inst.refTablesReady.get(req.table);
       if (table) { _ToriRS_WebApi_ArchiveApplyMetadata(ptr, table); }
@@ -885,8 +975,7 @@ mergeInto(LibraryManager.library, {
         }
         /* No host key: the one the server sent for this square, if any
          * (REBUILD_* below rev 237). rscache owns it -- never freed here. */
-        const decodeKey = keyPtr || _ToriRS_WebApi_XteaKey(table, archive);
-        return _ToriRS_WebApi_ArchiveDecode(scratch, bytes.length, table, archive, decodeKey);
+        return _ToriRS_WebApi_ArchiveDecode(scratch, bytes.length, table, archive, keyPtr);
       } finally {
         _free(scratch);
         if (keyPtr) { _free(keyPtr); }
@@ -1003,6 +1092,18 @@ mergeInto(LibraryManager.library, {
           if (ok) { d.writeBytes += req.bytes.length; } else { d.writeFailures++; }
         }
         return ok ? { written: true } : null;
+      }
+
+      if (req.kind === K.MAP_KEY) {
+        /* Not in the page's key store: an earlier session's persisted key
+         * (the cache's own store, platform/platform_map_keys.h), taken in as
+         * SENT; else none. */
+        const bytes = typeof inst.host.readMapKey === 'function'
+          ? await inst.host.readMapKey(((req.x & 0xff) << 8) | (req.z & 0xff)) : null;
+        if (!bytes || bytes.length !== 16) { return null; }
+        const key = new Int32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + 16));
+        if (!key[0] && !key[1] && !key[2] && !key[3]) { return null; }
+        return { key: Array.from(key), x: req.x, z: req.z };
       }
 
       if (req.kind === K.CACHE) {
@@ -1205,6 +1306,10 @@ mergeInto(LibraryManager.library, {
       const started = traced ? performance.now() : 0;
       /* Answered before Process returns: never pending, and the runner steps
        * the asking task again this pass. */
+      if (req.kind === inst.kinds.MAP_KEY && this.mapKeySync(inst, req, item)) {
+        this.telemetry.sync++;
+        return;
+      }
       if (req.kind === inst.kinds.CACHE && this.answerSync(inst, req, item)) {
         this.telemetry.sync++;
         if (traced) {
@@ -1216,7 +1321,9 @@ mergeInto(LibraryManager.library, {
       this.setPending(item, true);
       try {
         const bytes = await this.execute(inst, req);
-        this.answer(item, bytes);
+        if (req.kind === inst.kinds.MAP_KEY) { this.mapKeyAnswer(item, bytes); }
+        else if (bytes && bytes.badKey) { this.answerError(item, -403); }
+        else { this.answer(item, bytes); }
         if (traced) {
           const now = performance.now();
           const size = !bytes ? 0
@@ -1286,7 +1393,7 @@ mergeInto(LibraryManager.library, {
         NONE: 0, CACHE: 1, CONFIG_FILE: 2, SCRIPT: 3,
         REFERENCE_TABLE: 4, FILE_READ: 5, FILE_WRITE: 6,
         CACHE_PREFETCH: 7, DERIVED_READ: 8, DERIVED_WRITE: 9,
-        CACHE_GATHER: 10,
+        CACHE_GATHER: 10, MAP_KEY: 11,
       },
       join: function (base, path) {
         return base && base.length ? `${base}/${path}` : path;
@@ -1342,6 +1449,19 @@ mergeInto(LibraryManager.library, {
   PlatformWeb_IO_InitCacheId__deps: ['$TORIRS_WEB_IO'],
   PlatformWeb_IO_InitCacheId: function (px, epoch, game, revision, quirks, dir) {
     TORIRS_WEB_IO.instances.get(px).cacheGame = game;
+    /* The key store, for a cache whose map locs are encrypted, with the
+     * lane's staged xteas.json (platform/platform_map_keys.h). */
+    _ToriRS_WebApi_MapKeysInit(epoch, game, revision, quirks, dir);
+  },
+
+  /* platform_web_api.c's key store changed square `square`'s key: persist it
+   * (the page's store, where the worker reads it). */
+  PlatformWeb_MapKeyStore__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_MapKeyStore: function (px, square) {
+    const inst = TORIRS_WEB_IO.instances.get(px);
+    if (!inst) { return 0; }
+    TORIRS_WEB_IO.mapKeyPersist(inst, square);
+    return typeof inst.host.writeMapKey === 'function' ? 1 : 0;
   },
   /* The page is served by the file server and reads every stored file relative
    * to its own boot URL, so there is no other server to be named. */

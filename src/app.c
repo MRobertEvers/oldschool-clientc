@@ -181,11 +181,15 @@ App_FrameLockEngage(void)
 }
 /*
  * Map loc keys, for a cache that encrypts them (OldSchool below 237, RS2 dat2
- * from 414): the cache's own xteas.json, into the rscache table the archive
- * reads consult -- only when the identity gate says so, because a key applied
- * to plain data corrupts it. A server's REBUILD keys fill the squares this
- * file lacks (task_gameproto_exec.c). The browser has no cache directory, but
- * torirs_host.js stages the file at the same path before main() runs.
+ * from 414). The PLATFORM owns them: its IO executor loads the cache's own
+ * xteas.json into its key store when it is told the cache's identity
+ * (Platform_IO_InitCacheId; platform/platform_map_keys.h), and every loc load
+ * asks it. What this still does is fill rscache's process-global table with
+ * the same file, for the one reader that has not moved: the world rebuild
+ * conversation's OPEN message (app_world_job.c). It goes when the worker's
+ * harness serves the keys (logs/taskq/xtea_platform/NOTES.md). The browser has
+ * no cache directory, but torirs_host.js stages the file at the same path
+ * before main() runs.
  */
 static void
 app_load_map_keys(struct AppConfig const* cfg)
@@ -201,8 +205,7 @@ app_load_map_keys(struct AppConfig const* cfg)
     }
     snprintf(xtea_path, sizeof(xtea_path), "%s/xteas.json", cfg->cache_dir);
     if( RSCache_XteaConfigLoadKeys(xtea_path) <= 0 )
-        TORIRS_ERR("app: no xtea keys at %s (only the server's REBUILD keys will open "
-                   "map locs)\n", xtea_path);
+        TORIRS_LOG("app: no xtea keys at %s for the rebuild conversation's mirror\n", xtea_path);
 }
 
 /*

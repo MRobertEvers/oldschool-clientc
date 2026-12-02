@@ -1,6 +1,8 @@
 #ifndef PLATFORM_WEB_IO_H
 #define PLATFORM_WEB_IO_H
 
+#include <stdint.h>
+
 #include <asyncio.h>
 
 /*
@@ -141,6 +143,22 @@ PlatformWeb_IO_Pump(struct PlatformWeb_IO* px);
  */
 int
 PlatformWeb_IO_ServerReachable(struct PlatformWeb_IO* px);
+
+/* The map key store's game-thread writes (platform_io.h, MAP KEYS;
+ * platform/platform_map_keys.h), in C: the store is platform_web_api.c's,
+ * persisted through the page's store by platform_web_io.js. */
+int
+PlatformWeb_IO_MapKeyPut(
+    struct PlatformWeb_IO* px,
+    int map_x,
+    int map_z,
+    int32_t const key[4]);
+
+int
+PlatformWeb_IO_MapKeyPersist(
+    struct PlatformWeb_IO* px,
+    int map_x,
+    int map_z);
 
 /* --- the frame loop's host-facing calls ---------------------------------- */
 /*

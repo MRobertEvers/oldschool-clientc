@@ -1684,7 +1684,7 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SR
 	$(SRC_DIR)/world/*.h $(SRC_DIR)/painters/*.c $(SRC_DIR)/painters/*.h $(REPO_ROOT)/3rd/toridraw/*.c \
 	$(REPO_ROOT)/3rd/toridraw/*.h \
 	$(SRC_DIR)/platform/platform_web_worker_io.* $(SRC_DIR)/platform/platform_worker_io.h \
-	$(SRC_DIR)/platform/platform_worker_io_exec.c \
+	$(SRC_DIR)/platform/platform_worker_io_exec.c $(SRC_DIR)/platform/platform_map_keys.* \
 	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
 	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
 	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h)) | cksum | cut -d' ' -f1)
@@ -1696,7 +1696,8 @@ LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
 WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c \
 	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
-	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c taskworker/taskworker_worker_main.c
+	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
+	taskworker/taskworker_worker_main.c
 # The world rebuild's worker half builds a scene: the world builder, the
 # World, the painter, the scene and model code, the record decoders, as the
 # client compiled them (its objects; nothing of the App, the provider or a
@@ -2107,7 +2108,7 @@ JS5_SERVER_LIB_SRCS = js5/server/js5_server.c js5/server/js5_server_conn.c \
 	js5/server/js5_server_session.c js5/server/js5_server_cache.c \
 	platform/net_transport_ws_frame.c platform/net_transport_ws_handshake.c
 IO_SERVER_CORE_SRCS = ioserver/io_server.c \
-	platform/io_wire.c platform/platform_x_io.c \
+	platform/io_wire.c platform/platform_x_io.c platform/platform_map_keys.c \
 	platform/platform_x_io_ondemand.c \
 	bootmanifest/bootmanifest.c input/torirs_keymap.c features/features.c \
 	ui/torirs_chrome_exec_kind.c $(JS5_SERVER_LIB_SRCS)
@@ -2195,7 +2196,7 @@ test-io-wire: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -DTORIRS_PLATFORM_X_IO_NO_JS5=1 -DTORIRS_PLATFORM_X_IO_NO_ONDEMAND=1 \
 		-DTORIRS_PLATFORM_X_IO_NO_LAUNCH=1 -o $(OBJ_DIR)/io_wire_test $(TORIMEM_SRCS) \
-		platform/io_wire.c platform/platform_x_io.c platform/platform_x_http.c \
+		platform/io_wire.c platform/platform_x_io.c platform/platform_map_keys.c platform/platform_x_http.c \
 		platform/sockstream.c platform/platform_mdns.c platform/test/io_wire_test.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
@@ -3923,7 +3924,7 @@ test-cs2-jit-strings: $(OBJ_DIR) $(ASAN_DYLD_SHIM)
 # replaces).
 CS2_JIT_HOST_IO_DEFS = -DTORIRS_PLATFORM_X_IO_NO_JS5=1 -DTORIRS_PLATFORM_X_IO_NO_ONDEMAND=1 \
 	-DTORIRS_PLATFORM_X_IO_NO_LAUNCH=1
-CS2_JIT_HOST_IO_SRCS = platform/platform_x_io.c platform/platform_x_http.c \
+CS2_JIT_HOST_IO_SRCS = platform/platform_x_io.c platform/platform_map_keys.c platform/platform_x_http.c \
 	platform/sockstream.c platform/platform_mdns.c
 CS2_JIT_HOST_IO_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
