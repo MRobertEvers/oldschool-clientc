@@ -2972,10 +2972,14 @@ exec_enum_lookup(
                 return rs_cs2_yield_load(
                     host, thread, exact_request, enum_id, -1);
         }
-        /* Enum still missing after its load: answer like a key that misses. */
+        /* An enum the cache does not have. The reference builds a default
+         * enum for it (Statics.method7402 decodes null bytes: class422 with
+         * no entries and input/output types 0), whose types match nothing the
+         * script asks for, so ENUM answers its type-mismatch defaults:
+         * "null" for a string, 0 for an int (Statics.method10211, op 3408). */
         if( output_type == (int)'s' )
             return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, "null"));
-        return CS2VM2_PushInt(thread, -1);
+        return CS2VM2_PushInt(thread, 0);
     }
 
     (void)input_type;
