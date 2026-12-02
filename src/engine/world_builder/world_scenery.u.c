@@ -1091,6 +1091,11 @@ scenery_load_model(
      * world -- the element below -- is made after the scope ends. */
     struct ToriMem_Scope world_scope = { 0 };
     bool const in_world_arena = world->arena != NULL;
+    /* The scene's stores are made on first use and live as long as the scene:
+     * made here, before the scope, never in a world's arena (the walk at the
+     * login world's end found both in it). */
+    struct ToriDraw_SharedModelStore* const shared_models = ToriDraw_SceneSharedModels(builder->scene);
+    struct ToriDraw_SharedFacesStore* const shared_faces = ToriDraw_SceneSharedFaces(builder->scene);
     if( in_world_arena )
         world_scope = ToriMem_ScopeEnter(world->arena);
 
@@ -1125,7 +1130,7 @@ scenery_load_model(
     {
         proto_key = World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation));
         hnd = ToriDraw_SharedModelStoreAcquire(
-            ToriDraw_SceneSharedModels(builder->scene), proto_key);
+            shared_models, proto_key);
     }
     else
     {
@@ -1156,7 +1161,7 @@ scenery_load_model(
         !WB_ENV_NO_FACE_CLONE() )
     {
         hnd = ToriDraw_SharedFacesStoreClone(
-            ToriDraw_SceneSharedFaces(builder->scene),
+            shared_faces,
             World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation)));
         if( hnd.kind != TORIDRAWMK_NONE )
         {
@@ -1216,7 +1221,7 @@ scenery_load_model(
              * with this placement as its first holder and a handle that says
              * so. */
             hnd = ToriDraw_SharedModelStorePublish(
-                ToriDraw_SceneSharedModels(builder->scene), proto_key, hnd);
+                shared_models, proto_key, hnd);
         }
         else if( config_loc->seq_id == -1 )
         {
@@ -1247,7 +1252,7 @@ scenery_load_model(
              * TORIDRAW_SHARED_FACE_FIELDS.
              */
             hnd = ToriDraw_SharedFacesStoreBorrow(
-                ToriDraw_SceneSharedFaces(builder->scene),
+                shared_faces,
                 World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation)),
                 hnd);
         }
