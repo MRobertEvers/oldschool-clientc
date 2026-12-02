@@ -324,6 +324,61 @@ main(
             printf("   %d sent; all answered in %.1f ms\n", sent, ms);
         }
 
+        printf("TEST: three reads of one group out at once: one decompression on the thread, shared\n");
+        {
+            struct ToriRS_IOItem items[3];
+            struct ToriRS_IOItem* active[3];
+            struct ToriRS_IOBatch io;
+            uint64_t blocks0;
+            int pending;
+
+            px = executor_new(disk, &profile, dir, thread);
+            /* The channel's CONFIG goes with the first send: one read first. */
+            read_all(px, thread, 0, 0, got, &sent, &ms);
+            free_all(got);
+            memset(items, 0, sizeof(items));
+            memset(&io, 0, sizeof(io));
+            for( int i = 0; i < 3; i++ )
+            {
+                items[i].kind = TORIRS_IOK_CACHE;
+                items[i].u.cache.table_id = RSCACHE_DAT2_TABLE_CONFIGS;
+                items[i].u.cache.archive_id = 10;
+                items[i].u.cache.flags = TORIRS_IO_CACHE_DAT2;
+                active[i] = &items[i];
+            }
+            /* Not in the LRU: an executor of its own, made after the round above. */
+            PlatformX_IO_Free(px);
+            px = executor_new(disk, &profile, dir, thread);
+            io.active = active;
+            io.active_count = 3;
+            io.active_capacity = 3;
+            io.needed_now = needed_now;
+            g_needed_now = 0;
+            blocks0 = TaskWorker_Threaded_BlocksMade();
+            PlatformX_IO_Process(px, &io);
+            CHECK(items[0].pending && items[1].pending && items[2].pending, "the three reads are not all parked");
+            for( int spins = 0;; spins++ )
+            {
+                pending = items[0].pending + items[1].pending + items[2].pending;
+                if( !pending )
+                    break;
+                assert(spins < 200000 && "the worker thread never answered");
+                sleep_us(100);
+                PlatformX_IO_Pump(px);
+            }
+            /* CONFIG (a new executor's channel), one DECOMPRESS, one answer. */
+            CHECK(TaskWorker_Threaded_BlocksMade() - blocks0 == 3, "%llu blocks for one group read three times",
+                (unsigned long long)(TaskWorker_Threaded_BlocksMade() - blocks0));
+            for( int i = 0; i < 3; i++ )
+            {
+                CHECK(same_archive(items[i].data, rsc[3]), "follower %d: config obj differs", i);
+                RSCache_Dat2DiskArchiveFree(items[i].data);
+            }
+            CHECK(items[0].data == items[1].data && items[1].data == items[2].data, "the three do not share one archive");
+            PlatformX_IO_Free(px);
+            printf("   %llu blocks\n", (unsigned long long)(TaskWorker_Threaded_BlocksMade() - blocks0));
+        }
+
         printf("TEST: the thread killed with reads out: LOST, decompressed here, the same archives\n");
         px = executor_new(disk, &profile, dir, thread);
         read_all(px, thread, 0, 1, got, &sent, &ms);

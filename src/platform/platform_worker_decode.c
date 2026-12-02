@@ -143,9 +143,12 @@ ToriPlatform_WorkerDecode_Could(
     if( !ToriPlatform_WorkerThread_Allowed(thread) || ToriPlatform_WorkerThread_Lost(thread) ||
         ToriPlatform_WorkerThread_Budget(thread)->workers <= 0 )
         return 0;
-    /* What the main queue is draining on is decompressed now; a batch that
-     * cannot say is served inline. */
-    if( !io->needed_now || io->needed_now(io->needed_now_ud, item) )
+    /* What the main queue is draining on is decompressed now -- unless its
+     * reader took the thread's latency on (the boot's warm-up, behind the
+     * loading bar); a batch that cannot say is served inline. */
+    if( !io->needed_now )
+        return 0;
+    if( !item->u.cache.off_thread_ok && io->needed_now(io->needed_now_ud, item) )
         return 0;
     return 1;
 }

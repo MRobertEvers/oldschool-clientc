@@ -96,11 +96,23 @@ CreateTask_Dat2NpcLoad(
     struct CacheProvider* provider,
     int npc_id);
 
-/* The login's config groups (loc, seq, npc, obj) read and split into the
- * provider's parsed-group cache ahead of the login, by a detached task
- * (App_LoginWarmStart): task_dat2_config_warm.c. Holds nothing itself. */
+/* The login's config groups (loc, seq, npc, obj): group `which` (0..3) read
+ * and split into the provider's parsed-group cache, by the boot behind its
+ * loading bar (task_dat2_config_warm.c). Holds nothing itself. NULL when the
+ * cache shards that record type (no one group). Its read may be
+ * decompressed on the worker thread (IOItem_Cache::off_thread_ok). */
+#define DAT2_CONFIG_WARM_GROUPS 4
+
 struct ToriRS_Task*
-CreateTask_Dat2ConfigWarm(struct CacheProvider* provider);
+CreateTask_Dat2ConfigWarm(
+    struct CacheProvider* provider,
+    int which);
+
+/* Group `which` is split in the provider's parsed-group cache now. */
+int
+Dat2_ConfigWarmIsResident(
+    struct CacheProvider* provider,
+    int which);
 
 struct ToriRS_Task*
 CreateTask_Dat2SpotanimLoad(

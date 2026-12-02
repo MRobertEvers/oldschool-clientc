@@ -201,6 +201,13 @@ struct IOItem_Cache
      * bytes will not decrypt with it answers TORIRS_IO_ERR_BAD_KEY. */
     int keyed;
     int32_t key[4];
+    /* TORIRS_IOK_CACHE: 1 when the task that reads it accepts the worker
+     * thread's latency even with the main queue waiting on it -- the boot's
+     * config warm-up behind the loading bar (task_dat2_config_warm.c): the
+     * executor may decompress it on the platform's worker thread
+     * (platform/platform_worker_decode.h). Set after queueing; 0 for every
+     * other read. */
+    int off_thread_ok;
 };
 
 /* TORIRS_IOK_MAP_KEY: the square in, its loc key out. */

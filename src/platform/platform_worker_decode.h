@@ -34,8 +34,10 @@
  *     round trip is not worth it);
  *   - the MAIN queue is not draining on it: its batch says so
  *     (ToriRS_IOBatch::needed_now -- the App's: the parked main-queue head's
- *     wait does not reach the item's task). A batch without the question
- *     (the main queue's own, a test's) never sends.
+ *     wait does not reach the item's task), or its reader took the thread's
+ *     latency on (IOItem_Cache::off_thread_ok: the boot's config warm-up,
+ *     behind the loading bar). A batch without the question (the main
+ *     queue's own, a test's) never sends.
  * Otherwise the executor decompresses inline, exactly as before this
  * existed. An answer other than the decoded bytes -- NOT RESIDENT (not in the
  * store yet: a group fetched this session whose write has not landed),

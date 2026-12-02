@@ -504,6 +504,13 @@ struct Task_AppBoot
     struct CfgStore_Containers cfgstore_containers;
     struct CfgStore_Staged* cfgstore_staged;
     uint64_t cfgstore_slice_t0;
+    /** The "Loading config" step: the login's config groups
+     *  (app_login_warm_wanted): the one being read, its join, how many were
+     *  split, when the step began. */
+    int warm_at;
+    int warm_join;
+    int warm_split;
+    uint64_t warm_t0_us;
 };
 
 

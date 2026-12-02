@@ -52,6 +52,7 @@ void PlatformX_IO_SetLaunchAnswer(PlatformX_IO_LaunchAnswerFn answer, void* cont
 #if !defined(TORIRS_PLATFORM_X_IO_NO_JS5)
 #define TORIRS_PLATFORM_X_IO_WORKER_DECODE 1
 #include "platform/platform_worker_decode.h"
+#include "platform/platform_worker_thread.h"
 #include "dat2disk.h"
 #include "rscache_alloc.h"
 #else
@@ -195,6 +196,9 @@ struct PlatformX_IO
      * none was given (PlatformX_IO_SetWorkerThread); the batch being
      * processed (its needed_now); the reads parked on the thread. */
     struct ToriPlatform_WorkerThread* worker_thread;
+    /* The identity InitCacheId named (the disk's own profile may be set
+     * later than the boot's first reads). */
+    struct RSCache cache_profile;
     struct ToriPlatform_WorkerDecode* worker_decode;
     struct ToriRS_IOBatch* current_io;
     struct WorkerDecodeRow* worker_rows;
@@ -413,6 +417,9 @@ PlatformX_IO_InitCacheId(
     ToriPlatform_MapKeys_Free(px->map_keys);
     px->map_keys = NULL;
     px->map_keys_path[0] = '\0';
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    px->cache_profile = RSCache_ProfileForIdentity(game, epoch, revision, quirks);
+#endif
     if( dir )
     {
         struct RSCache probe = RSCache_ProfileForIdentity(game, epoch, revision, quirks);
@@ -2184,6 +2191,23 @@ dat2_answer_archive(
 }
 
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+static struct WorkerDecodeRow*
+worker_row_new(struct PlatformX_IO* px)
+{
+    struct WorkerDecodeRow* row;
+
+    if( px->worker_rows_count == px->worker_rows_cap )
+    {
+        px->worker_rows_cap = px->worker_rows_cap ? px->worker_rows_cap * 2 : 8;
+        px->worker_rows =
+            ToriMem_Realloc(ToriMem_Net(), px->worker_rows, (size_t)px->worker_rows_cap * sizeof(*px->worker_rows));
+        assert(px->worker_rows);
+    }
+    row = &px->worker_rows[px->worker_rows_count++];
+    memset(row, 0, sizeof(*row));
+    return row;
+}
+
 /* Raw container bytes decompressed here, as RSCache_Dat2DiskArchiveNewLoad
  * would have (a plain read: never keyed). Takes `raw`. NULL: they will not
  * decompress. */
@@ -2236,13 +2260,29 @@ worker_decode_try(
      * thread). An unidentified cache sends nothing. */
     if( !px->worker_decode )
     {
-        if( !RSCache_ProfileIsIdentified(&px->dat2_disk->profile) )
+        struct RSCache const* profile = RSCache_ProfileIsIdentified(&px->dat2_disk->profile) ? &px->dat2_disk->profile
+                                                                                           : &px->cache_profile;
+
+        if( !RSCache_ProfileIsIdentified(profile) )
             return 0;
-        px->worker_decode =
-            ToriPlatform_WorkerDecode_New(px->worker_thread, &px->dat2_disk->profile, px->dat2_disk->directory);
+        px->worker_decode = ToriPlatform_WorkerDecode_New(px->worker_thread, profile, px->dat2_disk->directory);
     }
     if( !ToriPlatform_WorkerDecode_Could(px->worker_decode, px->current_io, item) )
         return 0;
+    /* The group is out on the thread already (a burst of record loads all
+     * asking for one config group before any has it): this read follows that
+     * one, answered from the LRU when it lands -- one decompression, as the
+     * game thread's path shares one. */
+    for( int i = 0; i < px->worker_rows_count; i++ )
+        if( px->worker_rows[i].table_id == table_id && px->worker_rows[i].archive_id == archive_id )
+        {
+            row = worker_row_new(px);
+            *row = px->worker_rows[i];
+            row->item = item;
+            row->raw = NULL;
+            item->pending++;
+            return 1;
+        }
     raw = RSCache_Dat2DiskArchiveNewLoadRaw(px->dat2_disk, table_id, archive_id);
     if( !raw )
         return 0;
@@ -2260,14 +2300,7 @@ worker_decode_try(
         (void)dat2_answer_archive(px, item, archive, table_id, archive_id);
         return 1;
     }
-    if( px->worker_rows_count == px->worker_rows_cap )
-    {
-        px->worker_rows_cap = px->worker_rows_cap ? px->worker_rows_cap * 2 : 8;
-        px->worker_rows =
-            ToriMem_Realloc(ToriMem_Net(), px->worker_rows, (size_t)px->worker_rows_cap * sizeof(*px->worker_rows));
-        assert(px->worker_rows);
-    }
-    row = &px->worker_rows[px->worker_rows_count++];
+    row = worker_row_new(px);
     row->token = token;
     row->item = item;
     row->raw = raw;
@@ -2293,8 +2326,9 @@ worker_decode_service(struct PlatformX_IO* px)
         struct RSCache_Dat2DiskArchive* archive;
         int at;
 
+        /* The read that sent it (it holds the raw bytes) ... */
         for( at = 0; at < px->worker_rows_count; at++ )
-            if( px->worker_rows[at].token == result.token )
+            if( px->worker_rows[at].token == result.token && px->worker_rows[at].raw )
                 break;
         assert(at < px->worker_rows_count && "an answer for a read that was not parked");
         row = px->worker_rows[at];
@@ -2318,6 +2352,31 @@ worker_decode_service(struct PlatformX_IO* px)
             row.item->error_code = -1;
         assert(row.item->pending > 0);
         row.item->pending--;
+        /* ... and every read that followed it: the LRU's archive, shared. */
+        for( at = 0; at < px->worker_rows_count; )
+        {
+            struct WorkerDecodeRow follower = px->worker_rows[at];
+            struct RSCache_Dat2DiskArchive* shared;
+
+            if( follower.token != result.token )
+            {
+                at++;
+                continue;
+            }
+            px->worker_rows[at] = px->worker_rows[--px->worker_rows_count];
+            shared = archive ? dat2_archive_cache_get(px, follower.table_id, follower.archive_id) : NULL;
+            if( shared )
+            {
+                RSCache_Dat2DiskArchiveRetain(shared);
+                follower.item->data = shared;
+                follower.item->data_size = sizeof(struct RSCache_Dat2DiskArchive);
+                follower.item->error_code = 0;
+            }
+            else
+                follower.item->error_code = -1;
+            assert(follower.item->pending > 0);
+            follower.item->pending--;
+        }
     }
 }
 
