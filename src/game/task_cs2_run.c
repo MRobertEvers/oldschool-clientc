@@ -272,7 +272,9 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
         "cc_settextfont, paraheight, parawidth: the font (text is measured with it)",
         "no font; measured as 0",
         TASK_CS2_LOADS1(TASK_CS2_CONFIG(FONT)) },
-    [TASK_CS2_YIELD_WORLDMAP] = { "worldmap", TASK_CS2_WAIT_REQUIRED, "worldmap_* and mel_*: the map",
+    [TASK_CS2_YIELD_WORLDMAP] = { "worldmap", TASK_CS2_WAIT_VISUAL,
+        "worldmap_* and mel_*: the map's composite half, which only the drawing and the "
+        "loaded-state ops need (worldmap_continuation; the areas are the boot's)",
         "the map ops answer as for a cache with no map",
         TASK_CS2_LOADS1(TASK_CS2_WHOLE(WORLDMAP)) },
     [TASK_CS2_YIELD_MAPELEMENT] = { "mapelement", TASK_CS2_WAIT_REQUIRED,
@@ -684,7 +686,8 @@ task_cs2_plan_db(struct Task_CS2Run* self)
 }
 
 /* The world map is one object for the whole cache, so there is no id to wait
- * on — the load task itself is the wait. */
+ * on — the load task itself is the wait. Reached only on a host without
+ * RS_CS2Host.worldmap_continuation: with it, no world map op yields. */
 static void
 task_cs2_plan_worldmap(struct Task_CS2Run* self)
 {

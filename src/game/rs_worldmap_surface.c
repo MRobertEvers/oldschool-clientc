@@ -3,6 +3,7 @@
 #include "game/rs_worldmap.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 
 void
@@ -15,6 +16,67 @@ RS_WorldMapSurface_Init(
     surface->render = render;
     surface->overview_scene_id = 0;
     surface->overview_area_id = -1;
+}
+
+/* One filled rect of the loading bar, red as the reference's (-65536). */
+static void
+loading_rect(
+    struct UITreeEntityOverlay* item,
+    int x,
+    int y,
+    int w,
+    int h)
+{
+    memset(item, 0, sizeof(*item));
+    item->kind = UITREE_ENTITY_OVERLAY_RECT;
+    item->x = x;
+    item->y = y;
+    item->w = w;
+    item->h = h;
+    item->color = 0xFF0000u;
+}
+
+int
+RS_WorldMapSurface_LoadingBar(
+    struct RS_WorldMapSurface* surface,
+    int box_x,
+    int box_y,
+    int box_w,
+    int box_h,
+    int percent,
+    int font_id)
+{
+    /* class652.method13775: var8 the box's centre x, var9 the outline's top. */
+    int const text_drop = 20;
+    int const centre_x = box_w / 2 + box_x;
+    int const top = box_h / 2 + box_y - 18 - text_drop;
+    int n = 0;
+
+    assert(surface);
+    assert(percent >= 0);
+    assert(percent <= 100);
+    /* method15067(var8 - 152, var9, 304, 34): the outline, edge by edge. */
+    loading_rect(&surface->loading[n++], centre_x - 152, top, 304, 1);
+    loading_rect(&surface->loading[n++], centre_x - 152, top + 33, 304, 1);
+    loading_rect(&surface->loading[n++], centre_x - 152, top, 1, 34);
+    loading_rect(&surface->loading[n++], centre_x - 152 + 303, top, 1, 34);
+    /* method15063(var8 - 150, var9 + 2, var5 * 3, 30): the bar. */
+    if( percent > 0 )
+        loading_rect(&surface->loading[n++], centre_x - 150, top + 2, percent * 3, 30);
+    /* method183(field4023, var8, var9 + var7, -1, -1): centred, baseline. */
+    if( font_id >= 0 )
+    {
+        struct UITreeEntityOverlay* text = &surface->loading[n++];
+        memset(text, 0, sizeof(*text));
+        text->kind = UITREE_ENTITY_OVERLAY_TEXT;
+        text->x = centre_x;
+        text->y = top + text_drop;
+        text->color = 0xFFFFFFu;
+        text->font_id = font_id;
+        snprintf(text->text, sizeof(text->text), "%s", "Loading...");
+    }
+    assert(n <= RS_WORLDMAP_LOADING_ITEMS);
+    return n;
 }
 
 struct RS_WorldMapRender*
