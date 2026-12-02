@@ -86,7 +86,9 @@ CS2VM2_DialectWireOf(
 void
 CS2VM2_ScriptResolveDialect(struct CS2VM2_Script* script);
 
-/* OldSchool from rev 231: CC_CREATE_V2, handle arrays (the V2s). */
+/* OldSchool from rev 243: as OSRS, and MOBILE_KEYBOARDSHOWSTRING_V2. */
+extern struct CS2VM2_Dialect const CS2VM2_DIALECT_OSRS_243;
+/* OldSchool revs 231-242: CC_CREATE_V2, handle arrays (the V2s). */
 extern struct CS2VM2_Dialect const CS2VM2_DIALECT_OSRS;
 /* OldSchool rev 230: CC_CREATE_V2, numbered arrays (the V1s). */
 extern struct CS2VM2_Dialect const CS2VM2_DIALECT_OSRS_230;

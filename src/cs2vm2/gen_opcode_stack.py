@@ -54,6 +54,7 @@ COMMAND_GEN_H = REPO / "3rd" / "rscache" / "src" / "cs2" / "cs2_command.gen.h"
 CS2_TYPES_C = REPO / "3rd" / "rscache" / "src" / "cs2" / "cs2_types.c"
 sys.path.insert(0, str(REPO / "tools" / "cs2_gen_opcodes"))
 import catalogue  # noqa: E402
+import canonical  # noqa: E402
 import gen_opcodes  # noqa: E402
 
 
@@ -722,8 +723,9 @@ def parse_opcode_h(instructions) -> tuple[
 
     Returns (entries, documented, own_entries, own_documented). The first pair
     is keyed by OldSchool wire id, for every instruction that is plainly an
-    OldSchool command -- and, for a versioned family, its newest version, which
-    is what the wire id means to the rev-239 client the catalogue describes.
+    OldSchool command -- and, for a versioned family, the version the revs
+    231-242 dialect runs, which is what the wire id means to the rev-239 client
+    the catalogue describes.
     The second pair is keyed by instruction name, for the instructions that are
     not that: a family's older versions and the RS2 634 commands. `documented`
     is every opcode carrying a stack doc comment, including ones whose counts
@@ -743,8 +745,13 @@ def parse_opcode_h(instructions) -> tuple[
         if ins is None or (ins.wire is None and ins.group == "JIT"):
             continue
         sig, saw = _parse_stack_comment(comment)
-        newest = ins.version_of is not None and gen_opcodes.canonical_name_of(ins.version_of) == ins.name
-        if ins.rs2 or ins.wire is None or (ins.version_of is not None and not newest):
+        # The version the rev-239 client's catalogue describes: the one the
+        # revs 231-242 dialect runs (canonical.OSRS_VERSIONS), not always the
+        # newest (6522's V2 is 243's).
+        catalogue_version = ins.version_of is not None and (
+            canonical.VERSIONED[ins.wire][canonical.OSRS_VERSIONS[ins.wire]] == ins.name
+        )
+        if ins.rs2 or ins.wire is None or (ins.version_of is not None and not catalogue_version):
             own[name] = sig
             if saw:
                 own_documented.add(name)
@@ -1189,8 +1196,12 @@ def main() -> None:
         return 2
 
     for ins in instructions:
-        newest = ins.version_of is None or gen_opcodes.canonical_name_of(ins.version_of) == ins.name
-        if ins.rs2 or ins.wire is None or not newest:
+        # The wire-keyed row is the catalogue's version (canonical.OSRS_VERSIONS,
+        # as parse_opcode_h keyed it); every other version has its own row.
+        catalogue_version = ins.version_of is None or (
+            canonical.VERSIONED[ins.wire][canonical.OSRS_VERSIONS[ins.wire]] == ins.name
+        )
+        if ins.rs2 or ins.wire is None or not catalogue_version:
             ii, si, io, so = own_entries.get(ins.name, (0, 0, 0, 0))
             key = ins.name if ins.rs2 or ins.wire is None else ins.wire
             kn = tier(key, ins.name in own_documented)

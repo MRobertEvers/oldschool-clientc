@@ -15,6 +15,8 @@ CS2_DialectForCache(const struct RSCache* cache)
             return &CS2VM2_DIALECT_OSRS_229;
         if( cache->revision == 230 )
             return &CS2VM2_DIALECT_OSRS_230;
+        if( cache->revision >= 243 )
+            return &CS2VM2_DIALECT_OSRS_243;
     }
     return &CS2VM2_DIALECT_OSRS;
 }

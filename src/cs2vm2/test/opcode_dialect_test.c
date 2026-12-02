@@ -280,6 +280,15 @@ test_dialect_for_cache(void)
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS, "osrs 231 -> OSRS");
     osrs.revision = 229;
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS_229, "osrs 229 -> OSRS_229");
+    osrs.revision = 242;
+    CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS, "osrs 242 -> OSRS");
+    osrs.revision = 243;
+    CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS_243, "osrs 243 -> OSRS_243");
+    /* 243's string keyboard takes a third int (script 1838). */
+    CHECK_EQ(CS2VM2_DialectTranslate(&CS2VM2_DIALECT_OSRS_243, 6522), CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V2,
+             "osrs 243: 6522 is the three-argument keyboard");
+    CHECK_EQ(CS2VM2_DialectTranslate(&CS2VM2_DIALECT_OSRS, 6522), CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V1,
+             "osrs 231-242: 6522 is the two-argument keyboard");
     osrs.revision = RSCACHE_REVISION_UNKNOWN;
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS, "osrs of unknown revision -> OSRS");
     CHECK_EQ(CS2VM2_DialectTranslate(&CS2VM2_DIALECT_OSRS_229, 51), CS2_OP_PUSH_VARC_LONG, "osrs 229: 51");
@@ -751,7 +760,8 @@ test_dialect_tables(void)
      * is a plain instruction, and prints name the wire id back (the era's own
      * spelling where two reach one instruction). */
     struct CS2VM2_Dialect const* const dialects[] = {
-        &CS2VM2_DIALECT_OSRS, &CS2VM2_DIALECT_OSRS_230, &CS2VM2_DIALECT_OSRS_229, &CS2VM2_DIALECT_RS2_634
+        &CS2VM2_DIALECT_OSRS_243, &CS2VM2_DIALECT_OSRS, &CS2VM2_DIALECT_OSRS_230, &CS2VM2_DIALECT_OSRS_229,
+        &CS2VM2_DIALECT_RS2_634
     };
     for( size_t d = 0; d < sizeof(dialects) / sizeof(dialects[0]); d++ )
     {

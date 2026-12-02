@@ -937,7 +937,8 @@ static struct CS2VM2OpcodeStack const g_cs2vm2_opcode_stack[CS2VM2_OPCODE_STACK_
     [CS2_OP_CLIENTTYPE] = { 0, 0, 1, 0, 1 }, /* wire 6519 */
     [CS2_OP_MOBILE_KEYBOARDSHOW] = { 0, 0, 0, 0, 1 }, /* wire 6520 */
     [CS2_OP_MOBILE_KEYBOARDHIDE] = { 0, 0, 0, 0, 1 }, /* wire 6521 */
-    [CS2_OP_MOBILE_KEYBOARDSHOWSTRING] = { 1, 1, 0, 0, 1 }, /* wire 6522 */
+    [CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V1] = { 1, 1, 0, 0, 1 }, /* wire 6522 */
+    [CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V2] = { 2, 1, 0, 0, 1 },
     [CS2_OP_MOBILE_KEYBOARDSHOWINTEGER] = { 1, 1, 0, 0, 1 }, /* wire 6523 */
     [CS2_OP_MOBILE_BATTERYLEVEL] = { 0, 0, 1, 0, 1 }, /* wire 6524 */
     [CS2_OP_MOBILE_BATTERYCHARGING] = { 0, 0, 1, 0, 1 }, /* wire 6525 */

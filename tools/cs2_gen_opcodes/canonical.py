@@ -69,7 +69,16 @@ VERSIONED: dict[int, tuple[str, ...]] = {
     44: ("DEFINE_ARRAY_V1", "DEFINE_ARRAY_V2"),
     45: ("PUSH_ARRAY_INT_V1", "PUSH_ARRAY_INT_V2"),
     46: ("POP_ARRAY_INT_V1", "POP_ARRAY_INT_V2"),
+    # Rev 243 gave the mobile string keyboard a third argument: script 1838
+    # pushes a constant int after the text and the limit it passed at 242.
+    6522: ("MOBILE_KEYBOARDSHOWSTRING_V1", "MOBILE_KEYBOARDSHOWSTRING_V2"),
 }
+
+# Which version of each VERSIONED family the OldSchool dialect of revs 231-242
+# (`osrs`) runs: the meaning the rev-239 client's command catalogue describes,
+# which gen_opcode_stack.py checks the hand-written signatures against. Not
+# always the newest: 6522's second version is 243's.
+OSRS_VERSIONS: dict[int, int] = {100: 1, 44: 1, 45: 1, 46: 1, 6522: 0}
 
 # The RS2 634 client's commands whose wire id names a different command (or a
 # command this VM does not implement for 634) than OldSchool's: wire id ->
@@ -219,10 +228,14 @@ def build_dialects(entries: list[tuple[str, int]]) -> list[Dialect]:
     arrays_v1 = {44: 0, 45: 0, 46: 0}
     arrays_v2 = {44: 1, 45: 1, 46: 1}
 
-    osrs = base({100: 1, **arrays_v2})
-    osrs230 = base({100: 1, **arrays_v1})
-    osrs229 = base({100: 0, **arrays_v1})
-    rs2 = base({100: 0, **arrays_v2})
+    keyboard_v1 = {6522: 0}
+    keyboard_v2 = {6522: 1}
+
+    osrs243 = base({100: 1, **arrays_v2, **keyboard_v2})
+    osrs = base(OSRS_VERSIONS)
+    osrs230 = base({100: 1, **arrays_v1, **keyboard_v1})
+    osrs229 = base({100: 0, **arrays_v1, **keyboard_v1})
+    rs2 = base({100: 0, **arrays_v2, **keyboard_v1})
     rs2_preferred: dict[str, int] = {}
     for wire, name in RS2_634_RENUMBERED.items():
         rs2[wire] = name
@@ -231,7 +244,9 @@ def build_dialects(entries: list[tuple[str, int]]) -> list[Dialect]:
         rs2[wire] = name
 
     return [
-        Dialect("OSRS", "osrs", "OldSchool from rev 231: CC_CREATE_V2, handle arrays (V2)", osrs, {}),
+        Dialect("OSRS_243", "osrs243",
+                "OldSchool from rev 243: as osrs, and MOBILE_KEYBOARDSHOWSTRING_V2", osrs243, {}),
+        Dialect("OSRS", "osrs", "OldSchool revs 231-242: CC_CREATE_V2, handle arrays (V2)", osrs, {}),
         Dialect("OSRS_230", "osrs230", "OldSchool rev 230: CC_CREATE_V2, numbered arrays (V1)", osrs230, {}),
         Dialect("OSRS_229", "osrs229", "OldSchool through rev 229: CC_CREATE_V1, numbered arrays (V1)", osrs229, {}),
         Dialect(

@@ -15326,17 +15326,26 @@ CS2VM2_RunOp(
         request.kind = CS2VM_HOST_REQUEST_MOBILE_WIFIAVAILABLE;
         return CS2VM2_Ask(vm, &request, took);
     }
-    case CS2_OP_MOBILE_KEYBOARDSHOWSTRING:
+    case CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V1:
+    case CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V2:
     case CS2_OP_MOBILE_KEYBOARDSHOWINTEGER:
     {
         struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
         /* (string text, int limit): the mobile client opens its soft keyboard
          * on the line the script hands it -- the chatbox's "Start chatting"
          * stone passes the message being typed. The host says what a
-         * keyboard is on this platform. */
+         * keyboard is on this platform. From rev 243 the string form (V2)
+         * takes one more int, pushed last, whose meaning is not read yet. */
         struct CS2VM_HostRequest request;
         struct CS2VM2_Str* text = NULL;
         int limit;
+        if( opcode == CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V2 )
+        {
+            int unknown_243;
+
+            if( CS2VM2_TakeInt(vm, &took, &unknown_243) != CS2VM_EXECNO_OK )
+                return CS2VM_EXECNO_ERROR;
+        }
         if( CS2VM2_TakeInt(vm, &took, &limit) != CS2VM_EXECNO_OK )
             return CS2VM_EXECNO_ERROR;
         if( CS2VM2_TakeStr(vm, &took, &text) != CS2VM_EXECNO_OK )

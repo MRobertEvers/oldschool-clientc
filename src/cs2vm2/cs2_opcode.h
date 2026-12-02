@@ -2740,18 +2740,31 @@ enum CS2_Op
     CS2_OP_CLIENTTYPE = 902, /* wire 6519 */
     CS2_OP_MOBILE_KEYBOARDSHOW = 903, /* wire 6520 */
     CS2_OP_MOBILE_KEYBOARDHIDE = 904, /* wire 6521 */
-    CS2_OP_MOBILE_KEYBOARDSHOWSTRING = 905, /* wire 6522 */
-    CS2_OP_MOBILE_KEYBOARDSHOWINTEGER = 906, /* wire 6523 */
+    /* MOBILE_KEYBOARDSHOWSTRING_V1 — Open the soft keyboard on a line of text.
+     * int stack in:   limit
+     * str stack in:   text
+     * int stack out:  -
+     * str stack out:  -
+     * notes: MOBILE_KEYBOARDSHOWSTRING (6522) through rev 242: the text and the length limit (the chatbox's line being typed). The host says what a keyboard is on this platform.
+     */
+    CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V1 = 905, /* wire 6522 */
+    /* MOBILE_KEYBOARDSHOWSTRING_V2 — Open the soft keyboard on a line of text, with a third int.
+     * int stack in:   limit, unknown_243  (unknown_243 = top)
+     * str stack in:   text
+     * int stack out:  -
+     * str stack out:  -
+     * notes: MOBILE_KEYBOARDSHOWSTRING (6522) from rev 243: V1 and one more int, pushed last (script 1838 passes a constant 0). Its meaning is not read yet; the host gets V1's request.
+     */
+    CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V2 = 906, /* wire 6522 */
+    CS2_OP_MOBILE_KEYBOARDSHOWINTEGER = 907, /* wire 6523 */
     /* MOBILE_BATTERYLEVEL — Battery charge percentage (0..100).
      * int stack in:   -
      * str stack in:   -
      * int stack out:  percent
      * str stack out:  -
-     * notes: Desktop has no battery; we report a full charge. A browser that
-     *        cannot read its battery reports -1 (toplevel_redraw hides the
-     *        button on it).
+     * notes: Desktop has no battery; we report a full charge.
      */
-    CS2_OP_MOBILE_BATTERYLEVEL = 907, /* wire 6524 */
+    CS2_OP_MOBILE_BATTERYLEVEL = 908, /* wire 6524 */
     /* MOBILE_BATTERYCHARGING — Is the device charging.
      * int stack in:   -
      * str stack in:   -
@@ -2759,7 +2772,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Desktop is always on mains power.
      */
-    CS2_OP_MOBILE_BATTERYCHARGING = 908, /* wire 6525 */
+    CS2_OP_MOBILE_BATTERYCHARGING = 909, /* wire 6525 */
     /* MOBILE_WIFIAVAILABLE — Is a wifi (non-metered) connection available.
      * int stack in:   -
      * str stack in:   -
@@ -2767,11 +2780,11 @@ enum CS2_Op
      * str stack out:  -
      * notes: Desktop is treated as an unmetered connection.
      */
-    CS2_OP_MOBILE_WIFIAVAILABLE = 909, /* wire 6526 */
-    CS2_OP_PLATFORMTYPE = 910, /* wire 6527 */
-    CS2_OP_INV_PARAM = 911, /* wire 6528 */
-    CS2_OP_HAPTIC = 912, /* wire 6530 */
-    CS2_OP_CLIENT_VERSION = 913, /* wire 6531 */
+    CS2_OP_MOBILE_WIFIAVAILABLE = 910, /* wire 6526 */
+    CS2_OP_PLATFORMTYPE = 911, /* wire 6527 */
+    CS2_OP_INV_PARAM = 912, /* wire 6528 */
+    CS2_OP_HAPTIC = 913, /* wire 6530 */
+    CS2_OP_CLIENT_VERSION = 914, /* wire 6531 */
     /* RUNELITE_CALLBACK — Invoke a synchronous named plugin callback.
      * int stack in:   -
      * str stack in:   event_name
@@ -2779,7 +2792,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Remaining stack slots are live callback arguments/results. The host must not yield or recursively run scripts.
      */
-    CS2_OP_RUNELITE_CALLBACK = 914, /* wire 6599 */
+    CS2_OP_RUNELITE_CALLBACK = 915, /* wire 6599 */
 
     /* === CS2 opcode group: worldmap (6600..6699) ===
      * world-map and map-element commands.
@@ -2795,273 +2808,273 @@ enum CS2_Op
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_JUMPTOPLAYER = 915, /* wire 6600 */
+    CS2_OP_WORLDMAP_JUMPTOPLAYER = 916, /* wire 6600 */
     /* WORLDMAP_GETMAPNAME — External (display) name of a map area.
      * int stack in:   mapId
      * str stack in:   -
      * int stack out:  -
      * str stack out:  name
      */
-    CS2_OP_WORLDMAP_GETMAPNAME = 916, /* wire 6601 */
+    CS2_OP_WORLDMAP_GETMAPNAME = 917, /* wire 6601 */
     /* WORLDMAP_SETMAP — Make a map area current (resets zoom + position).
      * int stack in:   mapId
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_SETMAP = 917, /* wire 6602 */
+    CS2_OP_WORLDMAP_SETMAP = 918, /* wire 6602 */
     /* WORLDMAP_GETZOOM — Current zoom percentage (25/37/50/75/100/200).
      * int stack in:   -
      * str stack in:   -
      * int stack out:  zoom
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETZOOM = 918, /* wire 6603 */
+    CS2_OP_WORLDMAP_GETZOOM = 919, /* wire 6603 */
     /* WORLDMAP_SETZOOM — Set the zoom percentage.
      * int stack in:   zoom
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_SETZOOM = 919, /* wire 6604 */
+    CS2_OP_WORLDMAP_SETZOOM = 920, /* wire 6604 */
     /* WORLDMAP_ISLOADED — Are the world map area configs available.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  loaded
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_ISLOADED = 920, /* wire 6605 */
+    CS2_OP_WORLDMAP_ISLOADED = 921, /* wire 6605 */
     /* WORLDMAP_JUMPTODISPLAYCOORD — Pan towards a display coord.
      * int stack in:   coord
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_JUMPTODISPLAYCOORD = 921, /* wire 6606 */
+    CS2_OP_WORLDMAP_JUMPTODISPLAYCOORD = 922, /* wire 6606 */
     /* WORLDMAP_JUMPTODISPLAYCOORD_INSTANT — Snap to a display coord.
      * int stack in:   coord
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_JUMPTODISPLAYCOORD_INSTANT = 922, /* wire 6607 */
+    CS2_OP_WORLDMAP_JUMPTODISPLAYCOORD_INSTANT = 923, /* wire 6607 */
     /* WORLDMAP_JUMPTOSOURCECOORD — Pan towards a world coord.
      * int stack in:   coord
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_JUMPTOSOURCECOORD = 923, /* wire 6608 */
+    CS2_OP_WORLDMAP_JUMPTOSOURCECOORD = 924, /* wire 6608 */
     /* WORLDMAP_JUMPTOSOURCECOORD_INSTANT — Snap to a world coord.
      * int stack in:   coord
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_JUMPTOSOURCECOORD_INSTANT = 924, /* wire 6609 */
+    CS2_OP_WORLDMAP_JUMPTOSOURCECOORD_INSTANT = 925, /* wire 6609 */
     /* WORLDMAP_GETDISPLAYPOSITION — Centre of the view, in display tiles.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  x, y  (y = top)
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETDISPLAYPOSITION = 925, /* wire 6610 */
+    CS2_OP_WORLDMAP_GETDISPLAYPOSITION = 926, /* wire 6610 */
     /* WORLDMAP_GETCONFIGORIGIN — Packed origin coord of a map area.
      * int stack in:   mapId
      * str stack in:   -
      * int stack out:  coord
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETCONFIGORIGIN = 926, /* wire 6611 */
+    CS2_OP_WORLDMAP_GETCONFIGORIGIN = 927, /* wire 6611 */
     /* WORLDMAP_GETCONFIGSIZE — Size of a map area in tiles.
      * int stack in:   mapId
      * str stack in:   -
      * int stack out:  width, height  (height = top)
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETCONFIGSIZE = 927, /* wire 6612 */
+    CS2_OP_WORLDMAP_GETCONFIGSIZE = 928, /* wire 6612 */
     /* WORLDMAP_GETCONFIGBOUNDS — Tile bounds of a map area.
      * int stack in:   mapId
      * str stack in:   -
      * int stack out:  minX, minY, maxX, maxY  (maxY = top)
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETCONFIGBOUNDS = 928, /* wire 6613 */
+    CS2_OP_WORLDMAP_GETCONFIGBOUNDS = 929, /* wire 6613 */
     /* WORLDMAP_GETCONFIGZOOM — Default zoom percentage of a map area.
      * int stack in:   mapId
      * str stack in:   -
      * int stack out:  zoom
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETCONFIGZOOM = 929, /* wire 6614 */
+    CS2_OP_WORLDMAP_GETCONFIGZOOM = 930, /* wire 6614 */
     /* WORLDMAP_GETSOURCEPOSITION — World coord under the view centre.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  x, y  (y = top)
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETSOURCEPOSITION = 930, /* wire 6615 */
+    CS2_OP_WORLDMAP_GETSOURCEPOSITION = 931, /* wire 6615 */
     /* WORLDMAP_GETCURRENTMAP — Id of the current map area (-1 when none).
      * int stack in:   -
      * str stack in:   -
      * int stack out:  mapId
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETCURRENTMAP = 931, /* wire 6616 */
+    CS2_OP_WORLDMAP_GETCURRENTMAP = 932, /* wire 6616 */
     /* WORLDMAP_GETDISPLAYCOORD — Map a world coord to a display position.
      * int stack in:   coord
      * str stack in:   -
      * int stack out:  x, y   (y = top)
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETDISPLAYCOORD = 932, /* wire 6617 */
+    CS2_OP_WORLDMAP_GETDISPLAYCOORD = 933, /* wire 6617 */
     /* WORLDMAP_GETSOURCECOORD — Map a display coord back to a world coord.
      * int stack in:   coord
      * str stack in:   -
      * int stack out:  coord
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETSOURCECOORD = 933, /* wire 6618 */
+    CS2_OP_WORLDMAP_GETSOURCECOORD = 934, /* wire 6618 */
     /* WORLDMAP_SETMAP_COORD — Switch map area, panning to the player when it is in range and to the fallback coord otherwise.
      * int stack in:   mapId, fallbackCoord  (fallbackCoord = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_SETMAP_COORD = 934, /* wire 6619 */
+    CS2_OP_WORLDMAP_SETMAP_COORD = 935, /* wire 6619 */
     /* WORLDMAP_SETMAP_COORD_OVERRIDE — JUMPTOMAP, always using the fallback coord.
      * int stack in:   mapId, fallbackCoord  (fallbackCoord = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_SETMAP_COORD_OVERRIDE = 935, /* wire 6620 */
+    CS2_OP_WORLDMAP_SETMAP_COORD_OVERRIDE = 936, /* wire 6620 */
     /* WORLDMAP_COORDINMAP — Does a map area cover a world coord.
      * int stack in:   mapId, coord  (coord = top)
      * str stack in:   -
      * int stack out:  inMap
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_COORDINMAP = 936, /* wire 6621 */
+    CS2_OP_WORLDMAP_COORDINMAP = 937, /* wire 6621 */
     /* WORLDMAP_GETSIZE — Visible size of the map surface, in tiles.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  width, height  (height = top)
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETSIZE = 937, /* wire 6622 */
+    CS2_OP_WORLDMAP_GETSIZE = 938, /* wire 6622 */
     /* WORLDMAP_GETMAP — Map area covering a world coord (-1 when none).
      * int stack in:   coord
      * str stack in:   -
      * int stack out:  mapId
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETMAP = 938, /* wire 6623 */
+    CS2_OP_WORLDMAP_GETMAP = 939, /* wire 6623 */
     /* WORLDMAP_SETFLASHLOOPS — How many times a flashing element blinks.
      * int stack in:   count
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_SETFLASHLOOPS = 939, /* wire 6624 */
+    CS2_OP_WORLDMAP_SETFLASHLOOPS = 940, /* wire 6624 */
     /* WORLDMAP_SETFLASHLOOPS_DEFAULT — Restore the default flash count.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_SETFLASHLOOPS_DEFAULT = 940, /* wire 6625 */
+    CS2_OP_WORLDMAP_SETFLASHLOOPS_DEFAULT = 941, /* wire 6625 */
     /* WORLDMAP_SETFLASHTICS — Client cycles between flash toggles.
      * int stack in:   cycles
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_SETFLASHTICS = 941, /* wire 6626 */
+    CS2_OP_WORLDMAP_SETFLASHTICS = 942, /* wire 6626 */
     /* WORLDMAP_SETFLASHTICS_DEFAULT — Restore the default flash rate.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_SETFLASHTICS_DEFAULT = 942, /* wire 6627 */
+    CS2_OP_WORLDMAP_SETFLASHTICS_DEFAULT = 943, /* wire 6627 */
     /* WORLDMAP_PERPETUALFLASH — Flash forever instead of maxFlashCount times.
      * int stack in:   enabled
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_PERPETUALFLASH = 943, /* wire 6628 */
+    CS2_OP_WORLDMAP_PERPETUALFLASH = 944, /* wire 6628 */
     /* WORLDMAP_FLASHELEMENT — Start flashing one map element.
      * int stack in:   elementId
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_FLASHELEMENT = 944, /* wire 6629 */
+    CS2_OP_WORLDMAP_FLASHELEMENT = 945, /* wire 6629 */
     /* WORLDMAP_FLASHELEMENTCATEGORY — Start flashing an element category.
      * int stack in:   categoryId
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_FLASHELEMENTCATEGORY = 945, /* wire 6630 */
+    CS2_OP_WORLDMAP_FLASHELEMENTCATEGORY = 946, /* wire 6630 */
     /* WORLDMAP_STOPCURRENTFLASHES — Clear every active flash.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_STOPCURRENTFLASHES = 946, /* wire 6631 */
+    CS2_OP_WORLDMAP_STOPCURRENTFLASHES = 947, /* wire 6631 */
     /* WORLDMAP_DISABLEELEMENTS — Master switch for drawing map elements.
      * int stack in:   enabled
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_DISABLEELEMENTS = 947, /* wire 6632 */
+    CS2_OP_WORLDMAP_DISABLEELEMENTS = 948, /* wire 6632 */
     /* WORLDMAP_DISABLEELEMENT — Enable/disable a single element.
      * int stack in:   elementId, enabled  (enabled = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_DISABLEELEMENT = 948, /* wire 6633 */
+    CS2_OP_WORLDMAP_DISABLEELEMENT = 949, /* wire 6633 */
     /* WORLDMAP_DISABLEELEMENTCATEGORY — Enable/disable an element category.
      * int stack in:   categoryId, enabled  (enabled = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_DISABLEELEMENTCATEGORY = 949, /* wire 6634 */
+    CS2_OP_WORLDMAP_DISABLEELEMENTCATEGORY = 950, /* wire 6634 */
     /* WORLDMAP_GETDISABLEELEMENTS — Is element drawing enabled.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  enabled
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETDISABLEELEMENTS = 950, /* wire 6635 */
+    CS2_OP_WORLDMAP_GETDISABLEELEMENTS = 951, /* wire 6635 */
     /* WORLDMAP_GETDISABLEELEMENT — Is one element enabled.
      * int stack in:   elementId
      * str stack in:   -
      * int stack out:  enabled
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETDISABLEELEMENT = 951, /* wire 6636 */
+    CS2_OP_WORLDMAP_GETDISABLEELEMENT = 952, /* wire 6636 */
     /* WORLDMAP_GETDISABLEELEMENTCATEGORY — Is an element category enabled.
      * int stack in:   categoryId
      * str stack in:   -
      * int stack out:  enabled
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_GETDISABLEELEMENTCATEGORY = 952, /* wire 6637 */
+    CS2_OP_WORLDMAP_GETDISABLEELEMENTCATEGORY = 953, /* wire 6637 */
     /* WORLDMAP_FINDNEARESTELEMENT — Display coord of the nearest icon of an element.
      * int stack in:   elementId, sourceCoord  (sourceCoord = top)
      * str stack in:   -
      * int stack out:  coord
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_FINDNEARESTELEMENT = 953, /* wire 6638 */
+    CS2_OP_WORLDMAP_FINDNEARESTELEMENT = 954, /* wire 6638 */
     /* WORLDMAP_LISTELEMENT_START — Begin iterating visible icons.
      * int stack in:   -
      * str stack in:   -
@@ -3069,107 +3082,107 @@ enum CS2_Op
      * str stack out:  -
      * notes: yields (-1, -1) when the iteration is exhausted.
      */
-    CS2_OP_WORLDMAP_LISTELEMENT_START = 954, /* wire 6639 */
+    CS2_OP_WORLDMAP_LISTELEMENT_START = 955, /* wire 6639 */
     /* WORLDMAP_LISTELEMENT_NEXT — Continue iterating visible icons.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  element, coord  (coord = top)
      * str stack out:  -
      */
-    CS2_OP_WORLDMAP_LISTELEMENT_NEXT = 955, /* wire 6640 */
+    CS2_OP_WORLDMAP_LISTELEMENT_NEXT = 956, /* wire 6640 */
     /* MEC_TEXT — Map element label.
      * int stack in:   mecId
      * str stack in:   -
      * int stack out:  -
      * str stack out:  text
      */
-    CS2_OP_MEC_TEXT = 956, /* wire 6693 */
+    CS2_OP_MEC_TEXT = 957, /* wire 6693 */
     /* MEC_TEXTSIZE — Map element label size.
      * int stack in:   mecId
      * str stack in:   -
      * int stack out:  size
      * str stack out:  -
      */
-    CS2_OP_MEC_TEXTSIZE = 957, /* wire 6694 */
+    CS2_OP_MEC_TEXTSIZE = 958, /* wire 6694 */
     /* MEC_CATEGORY — Map element category (-1 when uncategorised).
      * int stack in:   mecId
      * str stack in:   -
      * int stack out:  category
      * str stack out:  -
      */
-    CS2_OP_MEC_CATEGORY = 958, /* wire 6695 */
+    CS2_OP_MEC_CATEGORY = 959, /* wire 6695 */
     /* MEC_SPRITE — Map element icon sprite id (-1 when none).
      * int stack in:   mecId
      * str stack in:   -
      * int stack out:  spriteId
      * str stack out:  -
      */
-    CS2_OP_MEC_SPRITE = 959, /* wire 6696 */
+    CS2_OP_MEC_SPRITE = 960, /* wire 6696 */
     /* MEL_TYPE — Element id of the map element event being handled.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  elementId
      * str stack out:  -
      */
-    CS2_OP_MEL_TYPE = 960, /* wire 6697 */
+    CS2_OP_MEL_TYPE = 961, /* wire 6697 */
     /* MEL_SOURCECOORD — First coord of the map element event.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  coord
      * str stack out:  -
      */
-    CS2_OP_MEL_SOURCECOORD = 961, /* wire 6698 */
+    CS2_OP_MEL_SOURCECOORD = 962, /* wire 6698 */
     /* MEL_DISPLAYCOORD — Second coord of the map element event.
      * int stack in:   -
      * str stack in:   -
      * int stack out:  coord
      * str stack out:  -
      */
-    CS2_OP_MEL_DISPLAYCOORD = 962, /* wire 6699 */
+    CS2_OP_MEL_DISPLAYCOORD = 963, /* wire 6699 */
 
     /* === CS2 opcode group: clientop-npc (6700..6799) ===
      * client ops and active NPC queries.
      * rev-239 dispatch: Statics.method6889 -> method12492.
      */
-    CS2_OP_CLIENTOP_NPC_SET = 963, /* wire 6700 */
-    CS2_OP_CLIENTOP_NPC_DEL = 964, /* wire 6701 */
-    CS2_OP_CLIENTOP_LOC_SET = 965, /* wire 6702 */
-    CS2_OP_CLIENTOP_LOC_DEL = 966, /* wire 6703 */
-    CS2_OP_CLIENTOP_OBJ_SET = 967, /* wire 6704 */
-    CS2_OP_CLIENTOP_OBJ_DEL = 968, /* wire 6705 */
-    CS2_OP_CLIENTOP_PLAYER_SET = 969, /* wire 6706 */
-    CS2_OP_CLIENTOP_PLAYER_DEL = 970, /* wire 6707 */
-    CS2_OP_CLIENTOP_TILE_SET = 971, /* wire 6708 */
-    CS2_OP_CLIENTOP_TILE_DEL = 972, /* wire 6709 */
-    CS2_OP_NPC_NAME = 973, /* wire 6750 */
+    CS2_OP_CLIENTOP_NPC_SET = 964, /* wire 6700 */
+    CS2_OP_CLIENTOP_NPC_DEL = 965, /* wire 6701 */
+    CS2_OP_CLIENTOP_LOC_SET = 966, /* wire 6702 */
+    CS2_OP_CLIENTOP_LOC_DEL = 967, /* wire 6703 */
+    CS2_OP_CLIENTOP_OBJ_SET = 968, /* wire 6704 */
+    CS2_OP_CLIENTOP_OBJ_DEL = 969, /* wire 6705 */
+    CS2_OP_CLIENTOP_PLAYER_SET = 970, /* wire 6706 */
+    CS2_OP_CLIENTOP_PLAYER_DEL = 971, /* wire 6707 */
+    CS2_OP_CLIENTOP_TILE_SET = 972, /* wire 6708 */
+    CS2_OP_CLIENTOP_TILE_DEL = 973, /* wire 6709 */
+    CS2_OP_NPC_NAME = 974, /* wire 6750 */
     CS2_OP__6750 = CS2_OP_NPC_NAME,
-    CS2_OP_NPC_UID = 974, /* wire 6751 */
+    CS2_OP_NPC_UID = 975, /* wire 6751 */
     CS2_OP__6751 = CS2_OP_NPC_UID,
-    CS2_OP_NPC_CREATIONCYCLE = 975, /* wire 6752 */
+    CS2_OP_NPC_CREATIONCYCLE = 976, /* wire 6752 */
     CS2_OP__6752 = CS2_OP_NPC_CREATIONCYCLE,
-    CS2_OP_NPC_TYPE = 976, /* wire 6753 */
+    CS2_OP_NPC_TYPE = 977, /* wire 6753 */
     CS2_OP__6753 = CS2_OP_NPC_TYPE,
-    CS2_OP_NC_NAME = 977, /* wire 6754 */
-    CS2_OP_NPC_ROUTE_LENGTH = 978, /* wire 6755 */
-    CS2_OP_NPC_ROUTE_GET = 979, /* wire 6756 */
-    CS2_OP_NPC_SAY = 980, /* wire 6757 */
-    CS2_OP_NPC_FINDUID = 981, /* wire 6758 */
-    CS2_OP_NPC_GETOPBASE = 982, /* wire 6759 */
-    CS2_OP_NPC_GETOP = 983, /* wire 6760 */
-    CS2_OP_NC_GETOPBASE = 984, /* wire 6761 */
-    CS2_OP_NC_GETOP = 985, /* wire 6762 */
-    CS2_OP_NC_GETMULTINPC = 986, /* wire 6763 */
-    CS2_OP_NC_HEADICON = 987, /* wire 6764 */
-    CS2_OP_NC_VISLEVEL = 988, /* wire 6765 */
+    CS2_OP_NC_NAME = 978, /* wire 6754 */
+    CS2_OP_NPC_ROUTE_LENGTH = 979, /* wire 6755 */
+    CS2_OP_NPC_ROUTE_GET = 980, /* wire 6756 */
+    CS2_OP_NPC_SAY = 981, /* wire 6757 */
+    CS2_OP_NPC_FINDUID = 982, /* wire 6758 */
+    CS2_OP_NPC_GETOPBASE = 983, /* wire 6759 */
+    CS2_OP_NPC_GETOP = 984, /* wire 6760 */
+    CS2_OP_NC_GETOPBASE = 985, /* wire 6761 */
+    CS2_OP_NC_GETOP = 986, /* wire 6762 */
+    CS2_OP_NC_GETMULTINPC = 987, /* wire 6763 */
+    CS2_OP_NC_HEADICON = 988, /* wire 6764 */
+    CS2_OP_NC_VISLEVEL = 989, /* wire 6765 */
 
     /* === CS2 opcode group: clientop-loc (6800..6899) ===
      * active location and object queries.
      * rev-239 dispatch: Statics.method6889 -> method3101.
      */
-    CS2_OP_LOC_NAME = 989, /* wire 6800 */
-    CS2_OP_LOC_COORD = 990, /* wire 6801 */
+    CS2_OP_LOC_NAME = 990, /* wire 6800 */
+    CS2_OP_LOC_COORD = 991, /* wire 6801 */
     CS2_OP__6801 = CS2_OP_LOC_COORD,
-    CS2_OP_LOC_TYPE = 991, /* wire 6802 */
+    CS2_OP_LOC_TYPE = 992, /* wire 6802 */
     CS2_OP__6802 = CS2_OP_LOC_TYPE,
     /* LOC_FIND — Find a location of a given type at a tile and make it active.
      * int stack in:   coord, loc_type                     (loc_type = top)
@@ -3178,37 +3191,37 @@ enum CS2_Op
      * str stack out:  -
      * notes: Static-overlay scripts use this as their scene-presence gate; later active-loc and OVERLAY_LOC operations address the selected location.
      */
-    CS2_OP_LOC_FIND = 992, /* wire 6803 */
-    CS2_OP_LOC_GETOPBASE = 993, /* wire 6804 */
-    CS2_OP_LOC_GETOP = 994, /* wire 6805 */
-    CS2_OP_LC_GETOPBASE = 995, /* wire 6806 */
-    CS2_OP_LC_GETOP = 996, /* wire 6807 */
-    CS2_OP_LC_GETMULTILOC = 997, /* wire 6808 */
-    CS2_OP_LC_NAME = 998, /* wire 6809 */
-    CS2_OP_LOC_WIDTH = 999, /* wire 6810 */
-    CS2_OP_LOC_LENGTH = 1000, /* wire 6811 */
-    CS2_OP_OBJ_NAME = 1001, /* wire 6850 */
-    CS2_OP_OBJ_COORD = 1002, /* wire 6851 */
+    CS2_OP_LOC_FIND = 993, /* wire 6803 */
+    CS2_OP_LOC_GETOPBASE = 994, /* wire 6804 */
+    CS2_OP_LOC_GETOP = 995, /* wire 6805 */
+    CS2_OP_LC_GETOPBASE = 996, /* wire 6806 */
+    CS2_OP_LC_GETOP = 997, /* wire 6807 */
+    CS2_OP_LC_GETMULTILOC = 998, /* wire 6808 */
+    CS2_OP_LC_NAME = 999, /* wire 6809 */
+    CS2_OP_LOC_WIDTH = 1000, /* wire 6810 */
+    CS2_OP_LOC_LENGTH = 1001, /* wire 6811 */
+    CS2_OP_OBJ_NAME = 1002, /* wire 6850 */
+    CS2_OP_OBJ_COORD = 1003, /* wire 6851 */
     CS2_OP__6851 = CS2_OP_OBJ_COORD,
-    CS2_OP_OBJ_TYPE = 1003, /* wire 6852 */
+    CS2_OP_OBJ_TYPE = 1004, /* wire 6852 */
     CS2_OP__6852 = CS2_OP_OBJ_TYPE,
-    CS2_OP_OBJ_COUNT = 1004, /* wire 6853 */
-    CS2_OP_OBJ_FIND = 1005, /* wire 6854 */
-    CS2_OP_OBJ_GETOPBASE = 1006, /* wire 6855 */
-    CS2_OP_OBJ_GETOP = 1007, /* wire 6856 */
-    CS2_OP_OC_GETOPBASE = 1008, /* wire 6857 */
-    CS2_OP_OC_GETOP = 1009, /* wire 6858 */
-    CS2_OP_OBJ_FINDBYINDEX = 1010, /* wire 6859 */
-    CS2_OP_OBJ_DESPAWNTIME = 1011, /* wire 6860 */
-    CS2_OP_OBJ_REVEALTIME = 1012, /* wire 6861 */
-    CS2_OP_OBJ_REVEALED = 1013, /* wire 6862 */
-    CS2_OP_OBJ_OWNER = 1014, /* wire 6863 */
+    CS2_OP_OBJ_COUNT = 1005, /* wire 6853 */
+    CS2_OP_OBJ_FIND = 1006, /* wire 6854 */
+    CS2_OP_OBJ_GETOPBASE = 1007, /* wire 6855 */
+    CS2_OP_OBJ_GETOP = 1008, /* wire 6856 */
+    CS2_OP_OC_GETOPBASE = 1009, /* wire 6857 */
+    CS2_OP_OC_GETOP = 1010, /* wire 6858 */
+    CS2_OP_OBJ_FINDBYINDEX = 1011, /* wire 6859 */
+    CS2_OP_OBJ_DESPAWNTIME = 1012, /* wire 6860 */
+    CS2_OP_OBJ_REVEALTIME = 1013, /* wire 6861 */
+    CS2_OP_OBJ_REVEALED = 1014, /* wire 6862 */
+    CS2_OP_OBJ_OWNER = 1015, /* wire 6863 */
 
     /* === CS2 opcode group: clientop-player (6900..6999) ===
      * active player and login-state commands.
      * rev-239 dispatch: Statics.method6889 -> method6167.
      */
-    CS2_OP_P_NAME = 1015, /* wire 6900 */
+    CS2_OP_P_NAME = 1016, /* wire 6900 */
     CS2_OP__6900 = CS2_OP_P_NAME,
     /* P_FINDSELF — Make the local player the active player.
      * int stack in:   -
@@ -3217,7 +3230,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: The only setter in the 6901..6905 active-player block. The NXT reference selects m_localPlayerIndex before pushing the result.
      */
-    CS2_OP_P_FINDSELF = 1016, /* wire 6901 */
+    CS2_OP_P_FINDSELF = 1017, /* wire 6901 */
     CS2_OP_ACTIVEPLAYER_SETLOCAL = CS2_OP_P_FINDSELF,
     /* P_ROUTELENGTH — Active player's route length.
      * int stack in:   -
@@ -3229,7 +3242,7 @@ enum CS2_Op
      *        clientscript 5203 reads it exactly that way: with a route it marks
      *        P_ROUTE(0), without one it marks `coord`.
      */
-    CS2_OP_P_ROUTELENGTH = 1017, /* wire 6902 */
+    CS2_OP_P_ROUTELENGTH = 1018, /* wire 6902 */
     CS2_OP_ACTIVEPLAYER_GETROUTELENGTH = CS2_OP_P_ROUTELENGTH,
     /* P_ROUTE — Active player's route coord at an index.
      * int stack in:   index
@@ -3242,7 +3255,7 @@ enum CS2_Op
      *        walking. The reference packs it as plane << 28 | x << 14 | z after
      *        WorldCoordFromBuildCoord, and asserts index < m_routeLength.
      */
-    CS2_OP_P_ROUTE = 1018, /* wire 6903 */
+    CS2_OP_P_ROUTE = 1019, /* wire 6903 */
     CS2_OP_ACTIVEPLAYER_GETROUTECOORD = CS2_OP_P_ROUTE,
     /* UID — Active player's uid.
      * int stack in:   -
@@ -3250,7 +3263,7 @@ enum CS2_Op
      * int stack out:  uid or -1
      * str stack out:  -
      */
-    CS2_OP_UID = 1019, /* wire 6904 */
+    CS2_OP_UID = 1020, /* wire 6904 */
     CS2_OP_ACTIVEPLAYER_GETUID = CS2_OP_UID,
     /* SELF_PLAYER_UID — Local player's uid.
      * int stack in:   -
@@ -3262,10 +3275,10 @@ enum CS2_Op
      *        own -- clientscript 5203 (the current-tile indicator) is the cache's
      *        only user of either.
      */
-    CS2_OP_SELF_PLAYER_UID = 1020, /* wire 6905 */
+    CS2_OP_SELF_PLAYER_UID = 1021, /* wire 6905 */
     CS2_OP_LOCALPLAYER_GETUID = CS2_OP_SELF_PLAYER_UID,
-    CS2_OP_P_SAY = 1021, /* wire 6906 */
-    CS2_OP_P_GETOP = 1022, /* wire 6907 */
+    CS2_OP_P_SAY = 1022, /* wire 6906 */
+    CS2_OP_P_GETOP = 1023, /* wire 6907 */
     /* LOGIN_INT24 — rev 634 login/account int getter (Class24.anInt359).
      * operand: unused
      * int stack in:   -
@@ -3275,8 +3288,8 @@ enum CS2_Op
      * notes: set at jagex-account login and by packet 54 (signed 24-bit
      *        alongside the membership flag). Scripts probe 8388605
      *        (0x7FFFFD). Offline/unlogged stub pushes 0 (static default). */
-    CS2_OP_LOGIN_INT24 = 1023, /* wire 6910 */
-    CS2_OP_TILE_COORD = 1024, /* wire 6950 */
+    CS2_OP_LOGIN_INT24 = 1024, /* wire 6910 */
+    CS2_OP_TILE_COORD = 1025, /* wire 6950 */
     CS2_OP__6950 = CS2_OP_TILE_COORD,
     /* TILE_FIND — Test whether a packed coordinate is inside the loaded scene.
      * int stack in:   coord
@@ -3285,7 +3298,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: The coordinate-anchored twin of LOC_FIND; overlays recheck it as the scene window moves.
      */
-    CS2_OP_TILE_FIND = 1025, /* wire 6951 */
+    CS2_OP_TILE_FIND = 1026, /* wire 6951 */
 
     /* === CS2 opcode group: highlight (7000..7099) ===
      * entity highlighting.
@@ -3297,287 +3310,287 @@ enum CS2_Op
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPC_SETUP = 1026, /* wire 7000 */
+    CS2_OP_HIGHLIGHT_NPC_SETUP = 1027, /* wire 7000 */
     /* HIGHLIGHT_NPC_ON — Put one npc into a highlight group.
      * int stack in:   npc_uid, coord, group  (group = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPC_ON = 1027, /* wire 7001 */
+    CS2_OP_HIGHLIGHT_NPC_ON = 1028, /* wire 7001 */
     /* HIGHLIGHT_NPC_OFF — Take one npc out of a highlight group.
      * int stack in:   npc_uid, coord, group  (group = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPC_OFF = 1028, /* wire 7002 */
+    CS2_OP_HIGHLIGHT_NPC_OFF = 1029, /* wire 7002 */
     /* HIGHLIGHT_NPC_GET — Is this npc in the highlight group.
      * int stack in:   npc_uid, coord, group  (group = top)
      * str stack in:   -
      * int stack out:  highlighted
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPC_GET = 1029, /* wire 7003 */
+    CS2_OP_HIGHLIGHT_NPC_GET = 1030, /* wire 7003 */
     /* HIGHLIGHT_NPC_CLEAR — Empty a whole highlight group.
      * int stack in:   group
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPC_CLEAR = 1030, /* wire 7004 */
+    CS2_OP_HIGHLIGHT_NPC_CLEAR = 1031, /* wire 7004 */
     /* HIGHLIGHT_NPCTYPE_SETUP — Define what highlight group N looks like.
      * int stack in:   group, colour, style, opacity, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPCTYPE_SETUP = 1031, /* wire 7005 */
+    CS2_OP_HIGHLIGHT_NPCTYPE_SETUP = 1032, /* wire 7005 */
     /* HIGHLIGHT_NPCTYPE_ON — Put one npc type into a highlight group.
      * int stack in:   npc_type, group  (group = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPCTYPE_ON = 1032, /* wire 7006 */
+    CS2_OP_HIGHLIGHT_NPCTYPE_ON = 1033, /* wire 7006 */
     /* HIGHLIGHT_NPCTYPE_OFF — Take one npc type out of a highlight group.
      * int stack in:   npc_type, group  (group = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPCTYPE_OFF = 1033, /* wire 7007 */
+    CS2_OP_HIGHLIGHT_NPCTYPE_OFF = 1034, /* wire 7007 */
     /* HIGHLIGHT_NPCTYPE_GET — Is this npc type in the highlight group.
      * int stack in:   npc_type, group  (group = top)
      * str stack in:   -
      * int stack out:  highlighted
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPCTYPE_GET = 1034, /* wire 7008 */
+    CS2_OP_HIGHLIGHT_NPCTYPE_GET = 1035, /* wire 7008 */
     /* HIGHLIGHT_NPCTYPE_CLEAR — Empty a whole highlight group.
      * int stack in:   group
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_NPCTYPE_CLEAR = 1035, /* wire 7009 */
+    CS2_OP_HIGHLIGHT_NPCTYPE_CLEAR = 1036, /* wire 7009 */
     /* HIGHLIGHT_LOC_SETUP — Define what highlight group N looks like.
      * int stack in:   group, colour, style, opacity, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOC_SETUP = 1036, /* wire 7010 */
+    CS2_OP_HIGHLIGHT_LOC_SETUP = 1037, /* wire 7010 */
     /* HIGHLIGHT_LOC_ON — Put one loc into a highlight group.
      * int stack in:   loc_type, coord, group, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOC_ON = 1037, /* wire 7011 */
+    CS2_OP_HIGHLIGHT_LOC_ON = 1038, /* wire 7011 */
     /* HIGHLIGHT_LOC_OFF — Take one loc out of a highlight group.
      * int stack in:   loc_type, coord, group, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOC_OFF = 1038, /* wire 7012 */
+    CS2_OP_HIGHLIGHT_LOC_OFF = 1039, /* wire 7012 */
     /* HIGHLIGHT_LOC_GET — Is this loc in the highlight group.
      * int stack in:   loc_type, coord, group, flags  (flags = top)
      * str stack in:   -
      * int stack out:  highlighted
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOC_GET = 1039, /* wire 7013 */
+    CS2_OP_HIGHLIGHT_LOC_GET = 1040, /* wire 7013 */
     /* HIGHLIGHT_LOC_CLEAR — Empty a whole highlight group.
      * int stack in:   group
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOC_CLEAR = 1040, /* wire 7014 */
+    CS2_OP_HIGHLIGHT_LOC_CLEAR = 1041, /* wire 7014 */
     /* HIGHLIGHT_LOCTYPE_SETUP — Define what highlight group N looks like.
      * int stack in:   group, colour, style, opacity, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOCTYPE_SETUP = 1041, /* wire 7015 */
+    CS2_OP_HIGHLIGHT_LOCTYPE_SETUP = 1042, /* wire 7015 */
     /* HIGHLIGHT_LOCTYPE_ON — Put one loc type into a highlight group.
      * int stack in:   loc_type, group  (group = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOCTYPE_ON = 1042, /* wire 7016 */
+    CS2_OP_HIGHLIGHT_LOCTYPE_ON = 1043, /* wire 7016 */
     /* HIGHLIGHT_LOCTYPE_OFF — Take one loc type out of a highlight group.
      * int stack in:   loc_type, group  (group = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOCTYPE_OFF = 1043, /* wire 7017 */
+    CS2_OP_HIGHLIGHT_LOCTYPE_OFF = 1044, /* wire 7017 */
     /* HIGHLIGHT_LOCTYPE_GET — Is this loc type in the highlight group.
      * int stack in:   loc_type, group  (group = top)
      * str stack in:   -
      * int stack out:  highlighted
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOCTYPE_GET = 1044, /* wire 7018 */
+    CS2_OP_HIGHLIGHT_LOCTYPE_GET = 1045, /* wire 7018 */
     /* HIGHLIGHT_LOCTYPE_CLEAR — Empty a whole highlight group.
      * int stack in:   group
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_LOCTYPE_CLEAR = 1045, /* wire 7019 */
+    CS2_OP_HIGHLIGHT_LOCTYPE_CLEAR = 1046, /* wire 7019 */
     /* HIGHLIGHT_OBJ_SETUP — Define what highlight group N looks like.
      * int stack in:   group, colour, style, opacity, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJ_SETUP = 1046, /* wire 7020 */
+    CS2_OP_HIGHLIGHT_OBJ_SETUP = 1047, /* wire 7020 */
     /* HIGHLIGHT_OBJ_ON — Put one obj into a highlight group.
      * int stack in:   obj_type, coord, group, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJ_ON = 1047, /* wire 7021 */
+    CS2_OP_HIGHLIGHT_OBJ_ON = 1048, /* wire 7021 */
     /* HIGHLIGHT_OBJ_OFF — Take one obj out of a highlight group.
      * int stack in:   obj_type, coord, group, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJ_OFF = 1048, /* wire 7022 */
+    CS2_OP_HIGHLIGHT_OBJ_OFF = 1049, /* wire 7022 */
     /* HIGHLIGHT_OBJ_GET — Is this obj in the highlight group.
      * int stack in:   obj_type, coord, group, flags  (flags = top)
      * str stack in:   -
      * int stack out:  highlighted
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJ_GET = 1049, /* wire 7023 */
+    CS2_OP_HIGHLIGHT_OBJ_GET = 1050, /* wire 7023 */
     /* HIGHLIGHT_OBJ_CLEAR — Empty a whole highlight group.
      * int stack in:   group
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJ_CLEAR = 1050, /* wire 7024 */
+    CS2_OP_HIGHLIGHT_OBJ_CLEAR = 1051, /* wire 7024 */
     /* HIGHLIGHT_OBJTYPE_SETUP — Define what highlight group N looks like.
      * int stack in:   group, colour, style, opacity, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJTYPE_SETUP = 1051, /* wire 7025 */
+    CS2_OP_HIGHLIGHT_OBJTYPE_SETUP = 1052, /* wire 7025 */
     /* HIGHLIGHT_OBJTYPE_ON — Put one obj type into a highlight group.
      * int stack in:   obj_type, group  (group = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJTYPE_ON = 1052, /* wire 7026 */
+    CS2_OP_HIGHLIGHT_OBJTYPE_ON = 1053, /* wire 7026 */
     /* HIGHLIGHT_OBJTYPE_OFF — Take one obj type out of a highlight group.
      * int stack in:   obj_type, group  (group = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJTYPE_OFF = 1053, /* wire 7027 */
+    CS2_OP_HIGHLIGHT_OBJTYPE_OFF = 1054, /* wire 7027 */
     /* HIGHLIGHT_OBJTYPE_GET — Is this obj type in the highlight group.
      * int stack in:   obj_type, group  (group = top)
      * str stack in:   -
      * int stack out:  highlighted
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJTYPE_GET = 1054, /* wire 7028 */
+    CS2_OP_HIGHLIGHT_OBJTYPE_GET = 1055, /* wire 7028 */
     /* HIGHLIGHT_OBJTYPE_CLEAR — Empty a whole highlight group.
      * int stack in:   group
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_OBJTYPE_CLEAR = 1055, /* wire 7029 */
+    CS2_OP_HIGHLIGHT_OBJTYPE_CLEAR = 1056, /* wire 7029 */
     /* HIGHLIGHT_PLAYER_SETUP — Define what highlight group N looks like.
      * int stack in:   group, colour, style, opacity, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_PLAYER_SETUP = 1056, /* wire 7030 */
+    CS2_OP_HIGHLIGHT_PLAYER_SETUP = 1057, /* wire 7030 */
     /* HIGHLIGHT_PLAYER_ON — Put one player into a highlight group.
      * int stack in:   group
      * str stack in:   name
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_PLAYER_ON = 1057, /* wire 7031 */
+    CS2_OP_HIGHLIGHT_PLAYER_ON = 1058, /* wire 7031 */
     /* HIGHLIGHT_PLAYER_OFF — Take one player out of a highlight group.
      * int stack in:   group
      * str stack in:   name
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_PLAYER_OFF = 1058, /* wire 7032 */
+    CS2_OP_HIGHLIGHT_PLAYER_OFF = 1059, /* wire 7032 */
     /* HIGHLIGHT_PLAYER_GET — Is this player in the highlight group.
      * int stack in:   group
      * str stack in:   name
      * int stack out:  highlighted
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_PLAYER_GET = 1059, /* wire 7033 */
+    CS2_OP_HIGHLIGHT_PLAYER_GET = 1060, /* wire 7033 */
     /* HIGHLIGHT_PLAYER_CLEAR — Empty a whole highlight group.
      * int stack in:   group
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_PLAYER_CLEAR = 1060, /* wire 7034 */
+    CS2_OP_HIGHLIGHT_PLAYER_CLEAR = 1061, /* wire 7034 */
     /* HIGHLIGHT_TILE_SETUP — Define what highlight group N looks like.
      * int stack in:   group, colour, style, opacity, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_TILE_SETUP = 1061, /* wire 7035 */
+    CS2_OP_HIGHLIGHT_TILE_SETUP = 1062, /* wire 7035 */
     /* HIGHLIGHT_TILE_ON — Put one tile into a highlight group.
      * int stack in:   coord, group, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_TILE_ON = 1062, /* wire 7036 */
+    CS2_OP_HIGHLIGHT_TILE_ON = 1063, /* wire 7036 */
     /* HIGHLIGHT_TILE_OFF — Take one tile out of a highlight group.
      * int stack in:   coord, group, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_TILE_OFF = 1063, /* wire 7037 */
+    CS2_OP_HIGHLIGHT_TILE_OFF = 1064, /* wire 7037 */
     /* HIGHLIGHT_TILE_GET — Is this tile in the highlight group.
      * int stack in:   coord, group, flags  (flags = top)
      * str stack in:   -
      * int stack out:  highlighted
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_TILE_GET = 1064, /* wire 7038 */
+    CS2_OP_HIGHLIGHT_TILE_GET = 1065, /* wire 7038 */
     /* HIGHLIGHT_TILE_CLEAR — Empty a whole highlight group.
      * int stack in:   group
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_TILE_CLEAR = 1065, /* wire 7039 */
+    CS2_OP_HIGHLIGHT_TILE_CLEAR = 1066, /* wire 7039 */
     /* HIGHLIGHT_GROUP_SETUP — Define what highlight group N looks like.
      * int stack in:   group, colour, style, opacity, flags  (flags = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_GROUP_SETUP = 1066, /* wire 7040 */
+    CS2_OP_HIGHLIGHT_GROUP_SETUP = 1067, /* wire 7040 */
     CS2_OP_HIGHLIGHT_OPGROUP_SETUP = CS2_OP_HIGHLIGHT_GROUP_SETUP,
     /* HIGHLIGHT_GROUP_ON — Put one named operation group into a highlight group.
      * int stack in:   group
@@ -3585,7 +3598,7 @@ enum CS2_Op
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_GROUP_ON = 1067, /* wire 7041 */
+    CS2_OP_HIGHLIGHT_GROUP_ON = 1068, /* wire 7041 */
     CS2_OP_HIGHLIGHT_OPGROUP_ON = CS2_OP_HIGHLIGHT_GROUP_ON,
     /* HIGHLIGHT_GROUP_OFF — Take one named operation group out of a highlight group.
      * int stack in:   group
@@ -3593,7 +3606,7 @@ enum CS2_Op
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_GROUP_OFF = 1068, /* wire 7042 */
+    CS2_OP_HIGHLIGHT_GROUP_OFF = 1069, /* wire 7042 */
     CS2_OP_HIGHLIGHT_OPGROUP_OFF = CS2_OP_HIGHLIGHT_GROUP_OFF,
     /* HIGHLIGHT_GROUP_GET — Is this named operation group in the highlight group.
      * int stack in:   group
@@ -3601,7 +3614,7 @@ enum CS2_Op
      * int stack out:  highlighted
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_GROUP_GET = 1069, /* wire 7043 */
+    CS2_OP_HIGHLIGHT_GROUP_GET = 1070, /* wire 7043 */
     CS2_OP_HIGHLIGHT_OPGROUP_GET = CS2_OP_HIGHLIGHT_GROUP_GET,
     /* HIGHLIGHT_GROUP_CLEAR — Empty a whole highlight group.
      * int stack in:   group
@@ -3609,42 +3622,42 @@ enum CS2_Op
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_HIGHLIGHT_GROUP_CLEAR = 1070, /* wire 7044 */
+    CS2_OP_HIGHLIGHT_GROUP_CLEAR = 1071, /* wire 7044 */
     CS2_OP_HIGHLIGHT_OPGROUP_CLEAR = CS2_OP_HIGHLIGHT_GROUP_CLEAR,
-    CS2_OP_OBJTAG_ADD = 1071, /* wire 7060 */
-    CS2_OP_OBJTAG_DEL = 1072, /* wire 7061 */
-    CS2_OP_OBJTAG_REMOVE = 1073, /* wire 7062 */
-    CS2_OP_OBJTAG_FINDTAGS_BYOBJ = 1074, /* wire 7063 */
-    CS2_OP_OBJTAG_FINDTAGS_BYGROUP = 1075, /* wire 7064 */
-    CS2_OP_OBJTAG_FINDTAGS_NEXT = 1076, /* wire 7065 */
-    CS2_OP_OBJTAG_FINDTAGS_RESET = 1077, /* wire 7066 */
-    CS2_OP_OBJTAG_FINDOBJS_BYTAG = 1078, /* wire 7067 */
-    CS2_OP_OBJTAG_FINDOBJS_BYGROUP = 1079, /* wire 7068 */
-    CS2_OP_OBJTAG_FINDOBJS_NEXT = 1080, /* wire 7069 */
-    CS2_OP_OBJTAG_FINDOBJS_RESET = 1081, /* wire 7070 */
-    CS2_OP_OBJTAG_HAS = 1082, /* wire 7071 */
-    CS2_OP_OBJTAG_ALLEMPTY = 1083, /* wire 7072 */
-    CS2_OP_OBJTAG_DELALL = 1084, /* wire 7073 */
-    CS2_OP_OBJTAG_DELGROUP = 1085, /* wire 7074 */
+    CS2_OP_OBJTAG_ADD = 1072, /* wire 7060 */
+    CS2_OP_OBJTAG_DEL = 1073, /* wire 7061 */
+    CS2_OP_OBJTAG_REMOVE = 1074, /* wire 7062 */
+    CS2_OP_OBJTAG_FINDTAGS_BYOBJ = 1075, /* wire 7063 */
+    CS2_OP_OBJTAG_FINDTAGS_BYGROUP = 1076, /* wire 7064 */
+    CS2_OP_OBJTAG_FINDTAGS_NEXT = 1077, /* wire 7065 */
+    CS2_OP_OBJTAG_FINDTAGS_RESET = 1078, /* wire 7066 */
+    CS2_OP_OBJTAG_FINDOBJS_BYTAG = 1079, /* wire 7067 */
+    CS2_OP_OBJTAG_FINDOBJS_BYGROUP = 1080, /* wire 7068 */
+    CS2_OP_OBJTAG_FINDOBJS_NEXT = 1081, /* wire 7069 */
+    CS2_OP_OBJTAG_FINDOBJS_RESET = 1082, /* wire 7070 */
+    CS2_OP_OBJTAG_HAS = 1083, /* wire 7071 */
+    CS2_OP_OBJTAG_ALLEMPTY = 1084, /* wire 7072 */
+    CS2_OP_OBJTAG_DELALL = 1085, /* wire 7073 */
+    CS2_OP_OBJTAG_DELGROUP = 1086, /* wire 7074 */
 
     /* === CS2 opcode group: minimenu (7100..7199) ===
      * minimenu introspection.
      * rev-239 dispatch: Statics.method6889 -> method1135.
      */
-    CS2_OP_MINIMENU_TYPE = 1086, /* wire 7100 */
-    CS2_OP_MINIMENU_ENTRY = 1087, /* wire 7101 */
-    CS2_OP_MINIMENU_FINDNPC = 1088, /* wire 7102 */
-    CS2_OP_MINIMENU_FINDLOC = 1089, /* wire 7103 */
-    CS2_OP_MINIMENU_FINDOBJ = 1090, /* wire 7104 */
-    CS2_OP_MINIMENU_FINDPLAYER = 1091, /* wire 7105 */
-    CS2_OP_MINIMENU_COORD = 1092, /* wire 7106 */
-    CS2_OP_MINIMENU_OBJTYPE = 1093, /* wire 7107 */
-    CS2_OP_MINIMENU_ISOPEN = 1094, /* wire 7108 */
-    CS2_OP_MINIMENU_FINDCOMPONENT = 1095, /* wire 7109 */
-    CS2_OP_MINIMENU_NUMOPS = 1096, /* wire 7110 */
-    CS2_OP_OBJSTACK_SIZE = 1097, /* wire 7120 */
-    CS2_OP_OBJSTACK_OBJ = 1098, /* wire 7121 */
-    CS2_OP_OBJSTACK_COUNT = 1099, /* wire 7122 */
+    CS2_OP_MINIMENU_TYPE = 1087, /* wire 7100 */
+    CS2_OP_MINIMENU_ENTRY = 1088, /* wire 7101 */
+    CS2_OP_MINIMENU_FINDNPC = 1089, /* wire 7102 */
+    CS2_OP_MINIMENU_FINDLOC = 1090, /* wire 7103 */
+    CS2_OP_MINIMENU_FINDOBJ = 1091, /* wire 7104 */
+    CS2_OP_MINIMENU_FINDPLAYER = 1092, /* wire 7105 */
+    CS2_OP_MINIMENU_COORD = 1093, /* wire 7106 */
+    CS2_OP_MINIMENU_OBJTYPE = 1094, /* wire 7107 */
+    CS2_OP_MINIMENU_ISOPEN = 1095, /* wire 7108 */
+    CS2_OP_MINIMENU_FINDCOMPONENT = 1096, /* wire 7109 */
+    CS2_OP_MINIMENU_NUMOPS = 1097, /* wire 7110 */
+    CS2_OP_OBJSTACK_SIZE = 1098, /* wire 7120 */
+    CS2_OP_OBJSTACK_OBJ = 1099, /* wire 7121 */
+    CS2_OP_OBJSTACK_COUNT = 1100, /* wire 7122 */
 
     /* === CS2 opcode group: overlay (7200..7499) ===
      * entity overlays, minimap and native extension commands.
@@ -3661,7 +3674,7 @@ enum CS2_Op
      * int stack out:  overlay index (-1 when none)
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_CREATE_NPC = 1100, /* wire 7200 */
+    CS2_OP_ENTITYOVERLAY_CREATE_NPC = 1101, /* wire 7200 */
     /* ENTITYOVERLAY_CREATE_LOC — Attach an overlay to the active location.
      * int stack in:   slot, band, width, height, source_coord  (source_coord = top)
      * str stack in:   -
@@ -3669,22 +3682,22 @@ enum CS2_Op
      * str stack out:  -
      * notes: Anchored at the location coord and layer, so separate locations on one tile retain separate overlays.
      */
-    CS2_OP_ENTITYOVERLAY_CREATE_LOC = 1101, /* wire 7201 */
-    CS2_OP__7202 = 1102, /* wire 7202 */
+    CS2_OP_ENTITYOVERLAY_CREATE_LOC = 1102, /* wire 7201 */
+    CS2_OP__7202 = 1103, /* wire 7202 */
     /* ENTITYOVERLAY_CREATE_PLAYER — Attach an overlay to the active player.
      * int stack in:   slot, band, width, height, source_coord  (source_coord = top)
      * str stack in:   -
      * int stack out:  overlay index (-1 when none)
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_CREATE_PLAYER = 1103, /* wire 7203 */
+    CS2_OP_ENTITYOVERLAY_CREATE_PLAYER = 1104, /* wire 7203 */
     /* ENTITYOVERLAY_CREATE_COORD — Attach an overlay to a bare tile.
      * int stack in:   coord, slot, band, width, height, source_coord  (source_coord = top)
      * str stack in:   -
      * int stack out:  overlay index (-1 when none)
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_CREATE_COORD = 1104, /* wire 7204 */
+    CS2_OP_ENTITYOVERLAY_CREATE_COORD = 1105, /* wire 7204 */
     /* ENTITYOVERLAY_GET_NPC — Get one overlay attached to the active NPC.
      * int stack in:   slot
      * str stack in:   -
@@ -3692,106 +3705,106 @@ enum CS2_Op
      * str stack out:  -
      * notes: The vendored signature incorrectly recorded zero inputs; the slot must be popped or the integer stack leaks.
      */
-    CS2_OP_ENTITYOVERLAY_GET_NPC = 1105, /* wire 7205 */
+    CS2_OP_ENTITYOVERLAY_GET_NPC = 1106, /* wire 7205 */
     /* ENTITYOVERLAY_GET_LOC — Get one overlay attached to the active location.
      * int stack in:   slot
      * str stack in:   -
      * int stack out:  overlay index (-1 when none)
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_GET_LOC = 1106, /* wire 7206 */
-    CS2_OP__7207 = 1107, /* wire 7207 */
+    CS2_OP_ENTITYOVERLAY_GET_LOC = 1107, /* wire 7206 */
+    CS2_OP__7207 = 1108, /* wire 7207 */
     /* ENTITYOVERLAY_GET_PLAYER — Get one overlay attached to the active player.
      * int stack in:   slot
      * str stack in:   -
      * int stack out:  overlay index (-1 when none)
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_GET_PLAYER = 1108, /* wire 7208 */
+    CS2_OP_ENTITYOVERLAY_GET_PLAYER = 1109, /* wire 7208 */
     /* ENTITYOVERLAY_GET_COORD — Get one overlay attached to a tile.
      * int stack in:   coord, slot                   (slot = top)
      * str stack in:   -
      * int stack out:  overlay index (-1 when none)
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_GET_COORD = 1109, /* wire 7209 */
+    CS2_OP_ENTITYOVERLAY_GET_COORD = 1110, /* wire 7209 */
     /* ENTITYOVERLAY_DELETE_NPC — Destroy one overlay attached to the active NPC.
      * int stack in:   slot
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_DELETE_NPC = 1110, /* wire 7210 */
+    CS2_OP_ENTITYOVERLAY_DELETE_NPC = 1111, /* wire 7210 */
     /* ENTITYOVERLAY_DELETE_LOC — Destroy one overlay attached to the active location.
      * int stack in:   slot
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_DELETE_LOC = 1111, /* wire 7211 */
-    CS2_OP__7212 = 1112, /* wire 7212 */
+    CS2_OP_ENTITYOVERLAY_DELETE_LOC = 1112, /* wire 7211 */
+    CS2_OP__7212 = 1113, /* wire 7212 */
     /* ENTITYOVERLAY_DELETE_PLAYER — Destroy one overlay attached to the active player.
      * int stack in:   slot
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_DELETE_PLAYER = 1113, /* wire 7213 */
+    CS2_OP_ENTITYOVERLAY_DELETE_PLAYER = 1114, /* wire 7213 */
     /* ENTITYOVERLAY_DELETE_COORD — Destroy one overlay attached to a tile.
      * int stack in:   coord, slot  (slot = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_ENTITYOVERLAY_DELETE_COORD = 1114, /* wire 7214 */
-    CS2_OP_MINIMAP_SETZOOMABLE = 1115, /* wire 7250 */
-    CS2_OP_MINIMAP_GETZOOMABLE = 1116, /* wire 7251 */
-    CS2_OP_MINIMAP_SETZOOM = 1117, /* wire 7252 */
-    CS2_OP_MINIMAP_GETZOOM = 1118, /* wire 7253 */
-    CS2_OP_MINIMAP_SETICONZOOMLIMIT = 1119, /* wire 7254 */
-    CS2_OP_MINIMAP_GETICONZOOMLIMIT = 1120, /* wire 7255 */
-    CS2_OP_MINIMAP_REDRAW = 1121, /* wire 7256 */
-    CS2_OP_MINIMAP_SETDOTSTYLE = 1122, /* wire 7257 */
-    CS2_OP_MINIMAP_GETDOTSTYLE = 1123, /* wire 7258 */
-    CS2_OP_MINIMAP_SETDOTVISIBLE = 1124, /* wire 7259 */
-    CS2_OP_MINIMAP_GETDOTVISIBLE = 1125, /* wire 7260 */
-    CS2_OP_UNKNOWN_COMMAND_7261 = 1126, /* wire 7261 */
-    CS2_OP_UNKNOWN_COMMAND_7262 = 1127, /* wire 7262 */
-    CS2_OP_MINIMAP_SETDRAWDISPLAYNAME = 1128, /* wire 7263 */
-    CS2_OP_MINIMAP_GETDRAWDISPLAYNAME = 1129, /* wire 7264 */
+    CS2_OP_ENTITYOVERLAY_DELETE_COORD = 1115, /* wire 7214 */
+    CS2_OP_MINIMAP_SETZOOMABLE = 1116, /* wire 7250 */
+    CS2_OP_MINIMAP_GETZOOMABLE = 1117, /* wire 7251 */
+    CS2_OP_MINIMAP_SETZOOM = 1118, /* wire 7252 */
+    CS2_OP_MINIMAP_GETZOOM = 1119, /* wire 7253 */
+    CS2_OP_MINIMAP_SETICONZOOMLIMIT = 1120, /* wire 7254 */
+    CS2_OP_MINIMAP_GETICONZOOMLIMIT = 1121, /* wire 7255 */
+    CS2_OP_MINIMAP_REDRAW = 1122, /* wire 7256 */
+    CS2_OP_MINIMAP_SETDOTSTYLE = 1123, /* wire 7257 */
+    CS2_OP_MINIMAP_GETDOTSTYLE = 1124, /* wire 7258 */
+    CS2_OP_MINIMAP_SETDOTVISIBLE = 1125, /* wire 7259 */
+    CS2_OP_MINIMAP_GETDOTVISIBLE = 1126, /* wire 7260 */
+    CS2_OP_UNKNOWN_COMMAND_7261 = 1127, /* wire 7261 */
+    CS2_OP_UNKNOWN_COMMAND_7262 = 1128, /* wire 7262 */
+    CS2_OP_MINIMAP_SETDRAWDISPLAYNAME = 1129, /* wire 7263 */
+    CS2_OP_MINIMAP_GETDRAWDISPLAYNAME = 1130, /* wire 7264 */
     /* Loot-tracker auxiliary-list ops inside the 7200..7499 native group. */
-    CS2_OP_STRINGVECTOR_ADD = 1130, /* wire 7400 */
-    CS2_OP_STRINGVECTOR_ADDUNIQUE = 1131, /* wire 7401 */
-    CS2_OP_STRINGVECTOR_INSERT = 1132, /* wire 7402 */
-    CS2_OP_STRINGVECTOR_SET = 1133, /* wire 7403 */
-    CS2_OP_STRINGVECTOR_REMOVE = 1134, /* wire 7404 */
-    CS2_OP_STRINGVECTOR_REMOVEAT = 1135, /* wire 7405 */
-    CS2_OP_STRINGVECTOR_GET = 1136, /* wire 7406 */
-    CS2_OP_STRINGVECTOR_SIZE = 1137, /* wire 7407 */
-    CS2_OP_STRINGVECTOR_CONTAINS = 1138, /* wire 7408 */
-    CS2_OP_STRINGVECTOR_CLEAR = 1139, /* wire 7409 */
-    CS2_OP_MINIMENU_NUMENTRIES = 1140, /* wire 7450 */
-    CS2_OP_MINIMENU_TYPEAT = 1141, /* wire 7451 */
-    CS2_OP_MINIMENU_ENTRYAT = 1142, /* wire 7452 */
-    CS2_OP_MINIMENU_FINDNPCAT = 1143, /* wire 7453 */
-    CS2_OP_MINIMENU_FINDLOCAT = 1144, /* wire 7454 */
-    CS2_OP_MINIMENU_FINDOBJAT = 1145, /* wire 7455 */
-    CS2_OP_MINIMENU_FINDPLAYERAT = 1146, /* wire 7456 */
-    CS2_OP_MINIMENU_COORDAT = 1147, /* wire 7457 */
-    CS2_OP_MINIMENU_OBJTYPEAT = 1148, /* wire 7458 */
-    CS2_OP_MINIMENU_FINDCOMPONENTAT = 1149, /* wire 7459 */
-    CS2_OP_MINIMENU_HOVERED_INDEX = 1150, /* wire 7460 */
-    CS2_OP_MINIMENU_SETADDMODE = 1151, /* wire 7461 */
-    CS2_OP_MINIMENU_SETBLOCKMODE = 1152, /* wire 7462 */
-    CS2_OP_MINIMENU_SETSINGLECLICK = 1153, /* wire 7463 */
-    CS2_OP_MINIMENU_SETPRIORITYMODE = 1154, /* wire 7464 */
-    CS2_OP_MINIMENU_RESETORDER = 1155, /* wire 7465 */
-    CS2_OP_MINIMENU_SETORDEREDIT = 1156, /* wire 7466 */
-    CS2_OP_MINIMENU_GETORDEREDIT = 1157, /* wire 7467 */
-    CS2_OP_MINIMENU_SETSCROLLHEIGHT = 1158, /* wire 7468 */
-    CS2_OP_MINIMENU_GETSCROLLHEIGHT = 1159, /* wire 7469 */
-    CS2_OP_MINIMENU_TOGGLESCROLL = 1160, /* wire 7470 */
-    CS2_OP_MINIMENU_GETSCROLL = 1161, /* wire 7471 */
+    CS2_OP_STRINGVECTOR_ADD = 1131, /* wire 7400 */
+    CS2_OP_STRINGVECTOR_ADDUNIQUE = 1132, /* wire 7401 */
+    CS2_OP_STRINGVECTOR_INSERT = 1133, /* wire 7402 */
+    CS2_OP_STRINGVECTOR_SET = 1134, /* wire 7403 */
+    CS2_OP_STRINGVECTOR_REMOVE = 1135, /* wire 7404 */
+    CS2_OP_STRINGVECTOR_REMOVEAT = 1136, /* wire 7405 */
+    CS2_OP_STRINGVECTOR_GET = 1137, /* wire 7406 */
+    CS2_OP_STRINGVECTOR_SIZE = 1138, /* wire 7407 */
+    CS2_OP_STRINGVECTOR_CONTAINS = 1139, /* wire 7408 */
+    CS2_OP_STRINGVECTOR_CLEAR = 1140, /* wire 7409 */
+    CS2_OP_MINIMENU_NUMENTRIES = 1141, /* wire 7450 */
+    CS2_OP_MINIMENU_TYPEAT = 1142, /* wire 7451 */
+    CS2_OP_MINIMENU_ENTRYAT = 1143, /* wire 7452 */
+    CS2_OP_MINIMENU_FINDNPCAT = 1144, /* wire 7453 */
+    CS2_OP_MINIMENU_FINDLOCAT = 1145, /* wire 7454 */
+    CS2_OP_MINIMENU_FINDOBJAT = 1146, /* wire 7455 */
+    CS2_OP_MINIMENU_FINDPLAYERAT = 1147, /* wire 7456 */
+    CS2_OP_MINIMENU_COORDAT = 1148, /* wire 7457 */
+    CS2_OP_MINIMENU_OBJTYPEAT = 1149, /* wire 7458 */
+    CS2_OP_MINIMENU_FINDCOMPONENTAT = 1150, /* wire 7459 */
+    CS2_OP_MINIMENU_HOVERED_INDEX = 1151, /* wire 7460 */
+    CS2_OP_MINIMENU_SETADDMODE = 1152, /* wire 7461 */
+    CS2_OP_MINIMENU_SETBLOCKMODE = 1153, /* wire 7462 */
+    CS2_OP_MINIMENU_SETSINGLECLICK = 1154, /* wire 7463 */
+    CS2_OP_MINIMENU_SETPRIORITYMODE = 1155, /* wire 7464 */
+    CS2_OP_MINIMENU_RESETORDER = 1156, /* wire 7465 */
+    CS2_OP_MINIMENU_SETORDEREDIT = 1157, /* wire 7466 */
+    CS2_OP_MINIMENU_GETORDEREDIT = 1158, /* wire 7467 */
+    CS2_OP_MINIMENU_SETSCROLLHEIGHT = 1159, /* wire 7468 */
+    CS2_OP_MINIMENU_GETSCROLLHEIGHT = 1160, /* wire 7469 */
+    CS2_OP_MINIMENU_TOGGLESCROLL = 1161, /* wire 7470 */
+    CS2_OP_MINIMENU_GETSCROLL = 1162, /* wire 7471 */
 
     /* === CS2 opcode group: db (7500..7599) ===
      * client database commands.
@@ -3799,29 +3812,29 @@ enum CS2_Op
      */
     /* Client database family. Read DBROW config (kind 38) and the DBTABLEINDEX
      * (cache table 21); see CS2VM2_Op_Db / exec_db. */
-    CS2_OP_DB_FIND = 1162, /* wire 7500 */
-    CS2_OP_DB_FINDNEXT = 1163, /* wire 7501 */
-    CS2_OP_DB_GETFIELD = 1164, /* wire 7502 */
-    CS2_OP_DB_GETFIELDCOUNT = 1165, /* wire 7503 */
-    CS2_OP_DB_LISTALL = 1166, /* wire 7504 */
-    CS2_OP_DB_GETROWTABLE = 1167, /* wire 7505 */
-    CS2_OP_DB_FIND_GET = 1168, /* wire 7506 */
-    CS2_OP_DB_FIND_REFINE = 1169, /* wire 7507 */
-    CS2_OP_DB_FIND_PRE228 = 1170, /* wire 7508 */
-    CS2_OP_DB_FIND_REFINE_PRE228 = 1171, /* wire 7509 */
-    CS2_OP_DB_LISTALL_PRE228 = 1172, /* wire 7510 */
+    CS2_OP_DB_FIND = 1163, /* wire 7500 */
+    CS2_OP_DB_FINDNEXT = 1164, /* wire 7501 */
+    CS2_OP_DB_GETFIELD = 1165, /* wire 7502 */
+    CS2_OP_DB_GETFIELDCOUNT = 1166, /* wire 7503 */
+    CS2_OP_DB_LISTALL = 1167, /* wire 7504 */
+    CS2_OP_DB_GETROWTABLE = 1168, /* wire 7505 */
+    CS2_OP_DB_FIND_GET = 1169, /* wire 7506 */
+    CS2_OP_DB_FIND_REFINE = 1170, /* wire 7507 */
+    CS2_OP_DB_FIND_PRE228 = 1171, /* wire 7508 */
+    CS2_OP_DB_FIND_REFINE_PRE228 = 1172, /* wire 7509 */
+    CS2_OP_DB_LISTALL_PRE228 = 1173, /* wire 7510 */
 
     /* === CS2 opcode group: loot (7600..7699) ===
      * loot-tracker native commands.
      * rev-239 dispatch: Statics.method6889 -> method10020.
      */
-    CS2_OP_LOOTTRACKER_SOURCEADD = 1173, /* wire 7600 */
+    CS2_OP_LOOTTRACKER_SOURCEADD = 1174, /* wire 7600 */
     /* Loot-tracker native store (7600-family host ops). The rev-239 Java
      * range handler returns unhandled; this port implements the cache's
      * native loot-tracker extension. */
-    CS2_OP_LOOTTRACKER_SOURCENAMECOUNT = 1174, /* wire 7601 */
-    CS2_OP_LOOTTRACKER_SOURCENAME = 1175, /* wire 7602 */
-    CS2_OP_LOOTTRACKER_SOURCEID = 1176, /* wire 7603 */
+    CS2_OP_LOOTTRACKER_SOURCENAMECOUNT = 1175, /* wire 7601 */
+    CS2_OP_LOOTTRACKER_SOURCENAME = 1176, /* wire 7602 */
+    CS2_OP_LOOTTRACKER_SOURCEID = 1177, /* wire 7603 */
     /* LOOTTRACKER_SOURCECOUNT — Get the recorded kill count for one loot source.
      * int stack in:   -
      * str stack in:   source_name
@@ -3829,30 +3842,30 @@ enum CS2_Op
      * str stack out:  -
      * notes: The historical name says TOTALVAL, but scripts use this as a source kill count. GP totals are calculated from item widgets.
      */
-    CS2_OP_LOOTTRACKER_SOURCECOUNT = 1177, /* wire 7604 */
-    CS2_OP_LOOTTRACKER_SOURCEQUERY_NEW = 1178, /* wire 7605 */
-    CS2_OP_LOOTTRACKER_SOURCEQUERY_GET = 1179, /* wire 7606 */
-    CS2_OP_UNKNOWN_COMMAND_7607 = 1180, /* wire 7607 */
-    CS2_OP_LOOTTRACKER_GETDROPLIMIT = 1181, /* wire 7608 */
-    CS2_OP_LOOTTRACKER_LOOTCOUNT_BYNAME = 1182, /* wire 7609 */
-    CS2_OP_LOOTTRACKER_LOOTCOUNT_BYID = 1183, /* wire 7610 */
-    CS2_OP_LOOTTRACKER_LOOTGET_BYNAME = 1184, /* wire 7611 */
-    CS2_OP_LOOTTRACKER_LOOTGET_BYID = 1185, /* wire 7612 */
-    CS2_OP_LOOTTRACKER_CLEAR = 1186, /* wire 7613 */
-    CS2_OP_LOOTTRACKER_LOOTDEL_BYNAME = 1187, /* wire 7614 */
-    CS2_OP_LOOTTRACKER_LOOTDEL_BYID = 1188, /* wire 7615 */
-    CS2_OP_LOOTTRACKER_IGNORELOOTADD = 1189, /* wire 7616 */
-    CS2_OP_LOOTTRACKER_IGNORELOOTDEL = 1190, /* wire 7617 */
-    CS2_OP_LOOTTRACKER_IGNORELOOTDELAT = 1191, /* wire 7618 */
-    CS2_OP_LOOTTRACKER_IGNORELOOTCOUNT = 1192, /* wire 7619 */
-    CS2_OP_LOOTTRACKER_IGNORELOOTGET = 1193, /* wire 7620 */
-    CS2_OP_LOOTTRACKER_IGNORELOOTCLEAR = 1194, /* wire 7621 */
-    CS2_OP_LOOTTRACKER_IGNORESOURCEADD = 1195, /* wire 7622 */
-    CS2_OP_LOOTTRACKER_IGNORESOURCEDEL = 1196, /* wire 7623 */
-    CS2_OP_LOOTTRACKER_IGNORESOURCEDELAT = 1197, /* wire 7624 */
-    CS2_OP_LOOTTRACKER_IGNORESOURCECOUNT = 1198, /* wire 7625 */
-    CS2_OP_LOOTTRACKER_IGNORESOURCEGET = 1199, /* wire 7626 */
-    CS2_OP_LOOTTRACKER_IGNORESOURCECLEAR = 1200, /* wire 7627 */
+    CS2_OP_LOOTTRACKER_SOURCECOUNT = 1178, /* wire 7604 */
+    CS2_OP_LOOTTRACKER_SOURCEQUERY_NEW = 1179, /* wire 7605 */
+    CS2_OP_LOOTTRACKER_SOURCEQUERY_GET = 1180, /* wire 7606 */
+    CS2_OP_UNKNOWN_COMMAND_7607 = 1181, /* wire 7607 */
+    CS2_OP_LOOTTRACKER_GETDROPLIMIT = 1182, /* wire 7608 */
+    CS2_OP_LOOTTRACKER_LOOTCOUNT_BYNAME = 1183, /* wire 7609 */
+    CS2_OP_LOOTTRACKER_LOOTCOUNT_BYID = 1184, /* wire 7610 */
+    CS2_OP_LOOTTRACKER_LOOTGET_BYNAME = 1185, /* wire 7611 */
+    CS2_OP_LOOTTRACKER_LOOTGET_BYID = 1186, /* wire 7612 */
+    CS2_OP_LOOTTRACKER_CLEAR = 1187, /* wire 7613 */
+    CS2_OP_LOOTTRACKER_LOOTDEL_BYNAME = 1188, /* wire 7614 */
+    CS2_OP_LOOTTRACKER_LOOTDEL_BYID = 1189, /* wire 7615 */
+    CS2_OP_LOOTTRACKER_IGNORELOOTADD = 1190, /* wire 7616 */
+    CS2_OP_LOOTTRACKER_IGNORELOOTDEL = 1191, /* wire 7617 */
+    CS2_OP_LOOTTRACKER_IGNORELOOTDELAT = 1192, /* wire 7618 */
+    CS2_OP_LOOTTRACKER_IGNORELOOTCOUNT = 1193, /* wire 7619 */
+    CS2_OP_LOOTTRACKER_IGNORELOOTGET = 1194, /* wire 7620 */
+    CS2_OP_LOOTTRACKER_IGNORELOOTCLEAR = 1195, /* wire 7621 */
+    CS2_OP_LOOTTRACKER_IGNORESOURCEADD = 1196, /* wire 7622 */
+    CS2_OP_LOOTTRACKER_IGNORESOURCEDEL = 1197, /* wire 7623 */
+    CS2_OP_LOOTTRACKER_IGNORESOURCEDELAT = 1198, /* wire 7624 */
+    CS2_OP_LOOTTRACKER_IGNORESOURCECOUNT = 1199, /* wire 7625 */
+    CS2_OP_LOOTTRACKER_IGNORESOURCEGET = 1200, /* wire 7626 */
+    CS2_OP_LOOTTRACKER_IGNORESOURCECLEAR = 1201, /* wire 7627 */
     /* LOOTTRACKER_LOOTADD — Write one kill-drop row into the native loot store.
      * int stack in:   obj, qty, event_id  (event_id = top)
      * str stack in:   source_name
@@ -3860,42 +3873,42 @@ enum CS2_Op
      * str stack out:  -
      * notes: event_id batches multi-item kills so each event increments the kill count once; rows merge by (source name, object id).
      */
-    CS2_OP_LOOTTRACKER_LOOTADD = 1201, /* wire 7628 */
-    CS2_OP_LOOTTRACKER_SETDROPLIMIT = 1202, /* wire 7629 */
-    CS2_OP_LOOTTRACKER_SOURCEDROPNAME = 1203, /* wire 7630 */
+    CS2_OP_LOOTTRACKER_LOOTADD = 1202, /* wire 7628 */
+    CS2_OP_LOOTTRACKER_SETDROPLIMIT = 1203, /* wire 7629 */
+    CS2_OP_LOOTTRACKER_SOURCEDROPNAME = 1204, /* wire 7630 */
 
     /* === CS2 opcode group: extension (7700..7999) ===
      * native extension and client-setting commands.
      * rev-239 dispatch: Statics.method6889 -> method11128.
      */
-    CS2_OP_HISCORE_LOOKUP = 1204, /* wire 7800 */
-    CS2_OP_HISCORE_GETRANK = 1205, /* wire 7801 */
-    CS2_OP_HISCORE_GETVALUE = 1206, /* wire 7802 */
-    CS2_OP_HISCORE_GETSKILLRANK = 1207, /* wire 7803 */
-    CS2_OP_HISCORE_GETGAMERANK = 1208, /* wire 7804 */
-    CS2_OP_HISCORE_GETSKILLXP = 1209, /* wire 7805 */
-    CS2_OP_HISCORE_GETGAMECOMPLETIONS = 1210, /* wire 7806 */
-    CS2_OP_HISCORE_GETOVERALLRANK = 1211, /* wire 7807 */
-    CS2_OP_HISCORE_GETOVERALLXP = 1212, /* wire 7808 */
+    CS2_OP_HISCORE_LOOKUP = 1205, /* wire 7800 */
+    CS2_OP_HISCORE_GETRANK = 1206, /* wire 7801 */
+    CS2_OP_HISCORE_GETVALUE = 1207, /* wire 7802 */
+    CS2_OP_HISCORE_GETSKILLRANK = 1208, /* wire 7803 */
+    CS2_OP_HISCORE_GETGAMERANK = 1209, /* wire 7804 */
+    CS2_OP_HISCORE_GETSKILLXP = 1210, /* wire 7805 */
+    CS2_OP_HISCORE_GETGAMECOMPLETIONS = 1211, /* wire 7806 */
+    CS2_OP_HISCORE_GETOVERALLRANK = 1212, /* wire 7807 */
+    CS2_OP_HISCORE_GETOVERALLXP = 1213, /* wire 7808 */
     /* Hiscores native-extension stubs (7809/7811). */
-    CS2_OP_HISCORE_GETSTATUS = 1213, /* wire 7809 */
-    CS2_OP_HISCORE_CLEAR = 1214, /* wire 7810 */
-    CS2_OP_HISCORE_GETERROR = 1215, /* wire 7811 */
-    CS2_OP_HISCORE_SETAPI = 1216, /* wire 7812 */
-    CS2_OP_HISCORE_GETBOSSRANK = 1217, /* wire 7813 */
-    CS2_OP_HISCORE_GETBOSSKILLS = 1218, /* wire 7814 */
-    CS2_OP_HISCORE_GETGROUPTOTALLEVEL = 1219, /* wire 7815 */
-    CS2_OP_HISCORE_GETGROUPTOTALXP = 1220, /* wire 7816 */
-    CS2_OP_HISCORE_GETGROUPSIZE = 1221, /* wire 7817 */
-    CS2_OP_HISCORE_GETMEMBERCOUNT = 1222, /* wire 7818 */
-    CS2_OP_HISCORE_GETMEMBERLEVEL = 1223, /* wire 7819 */
-    CS2_OP_HISCORE_GETMEMBERCONTRIBUTEDXP_BYNAME = 1224, /* wire 7820 */
-    CS2_OP_HISCORE_GETMEMBERLEVEL_BYINDEX = 1225, /* wire 7821 */
-    CS2_OP_HISCORE_GETMEMBERCONTRIBUTEDXP_BYINDEX = 1226, /* wire 7822 */
-    CS2_OP_HISCORE_GETMEMBERNAME = 1227, /* wire 7823 */
-    CS2_OP_HISCORE_GETMEMBERHISCORES = 1228, /* wire 7824 */
-    CS2_OP_WORLDENTITY_SETRENDERLIMIT = 1229, /* wire 7900 */
-    CS2_OP_WORLDENTITY_GETRENDERLIMIT = 1230, /* wire 7901 */
+    CS2_OP_HISCORE_GETSTATUS = 1214, /* wire 7809 */
+    CS2_OP_HISCORE_CLEAR = 1215, /* wire 7810 */
+    CS2_OP_HISCORE_GETERROR = 1216, /* wire 7811 */
+    CS2_OP_HISCORE_SETAPI = 1217, /* wire 7812 */
+    CS2_OP_HISCORE_GETBOSSRANK = 1218, /* wire 7813 */
+    CS2_OP_HISCORE_GETBOSSKILLS = 1219, /* wire 7814 */
+    CS2_OP_HISCORE_GETGROUPTOTALLEVEL = 1220, /* wire 7815 */
+    CS2_OP_HISCORE_GETGROUPTOTALXP = 1221, /* wire 7816 */
+    CS2_OP_HISCORE_GETGROUPSIZE = 1222, /* wire 7817 */
+    CS2_OP_HISCORE_GETMEMBERCOUNT = 1223, /* wire 7818 */
+    CS2_OP_HISCORE_GETMEMBERLEVEL = 1224, /* wire 7819 */
+    CS2_OP_HISCORE_GETMEMBERCONTRIBUTEDXP_BYNAME = 1225, /* wire 7820 */
+    CS2_OP_HISCORE_GETMEMBERLEVEL_BYINDEX = 1226, /* wire 7821 */
+    CS2_OP_HISCORE_GETMEMBERCONTRIBUTEDXP_BYINDEX = 1227, /* wire 7822 */
+    CS2_OP_HISCORE_GETMEMBERNAME = 1228, /* wire 7823 */
+    CS2_OP_HISCORE_GETMEMBERHISCORES = 1229, /* wire 7824 */
+    CS2_OP_WORLDENTITY_SETRENDERLIMIT = 1230, /* wire 7900 */
+    CS2_OP_WORLDENTITY_GETRENDERLIMIT = 1231, /* wire 7901 */
 
     /* === CS2 opcode group: array (8000..8099) ===
      * typed list and array commands.
@@ -3908,64 +3921,64 @@ enum CS2_Op
      * str stack out:  -
      * notes: Sorts primary ascending (lexically for strings, numerically otherwise) and applies the same permutation to secondary. Array handles travel on the string stack at this revision.
      */
-    CS2_OP_ARRAY_SORT = 1231, /* wire 8000 */
-    CS2_OP_ARRAY_RANDOMISE = 1232, /* wire 8001 */
-    CS2_OP_ARRAY_ISNULL = 1233, /* wire 8002 */
+    CS2_OP_ARRAY_SORT = 1232, /* wire 8000 */
+    CS2_OP_ARRAY_RANDOMISE = 1233, /* wire 8001 */
+    CS2_OP_ARRAY_ISNULL = 1234, /* wire 8002 */
     /* ARRAY_SIZE — Get the element count of an array handle.
      * int stack in:   -
      * str stack in:   array handle
      * int stack out:  length
      * str stack out:  -
      */
-    CS2_OP_ARRAY_SIZE = 1234, /* wire 8003 */
-    CS2_OP_ARRAY_COMPARE = 1235, /* wire 8004 */
-    CS2_OP_ARRAY_INDEXOF = 1236, /* wire 8005 */
-    CS2_OP_ARRAY_LASTINDEXOF = 1237, /* wire 8006 */
+    CS2_OP_ARRAY_SIZE = 1235, /* wire 8003 */
+    CS2_OP_ARRAY_COMPARE = 1236, /* wire 8004 */
+    CS2_OP_ARRAY_INDEXOF = 1237, /* wire 8005 */
+    CS2_OP_ARRAY_LASTINDEXOF = 1238, /* wire 8006 */
     /* ARRAY_COUNT — count cells in [start, end) equal to a typed value.
      * A negative end means "to the end". The array is a handle on the
      * string stack; value_type selects whether the search value is popped
      * from the int or string stack, so this opcode has variable arity. */
-    CS2_OP_ARRAY_COUNT = 1238, /* wire 8007 */
-    CS2_OP_ARRAY_MIN = 1239, /* wire 8008 */
-    CS2_OP_ARRAY_MAX = 1240, /* wire 8009 */
-    CS2_OP_ARRAY_FILL = 1241, /* wire 8010 */
-    CS2_OP_ARRAY_GENERATERANGE = 1242, /* wire 8011 */
-    CS2_OP_ARRAY_REVERSE = 1243, /* wire 8012 */
-    CS2_OP_ARRAY_ROTATE = 1244, /* wire 8013 */
-    CS2_OP_ARRAY_SWAP = 1245, /* wire 8014 */
-    CS2_OP_ARRAY_COPY = 1246, /* wire 8015 */
-    CS2_OP_ARRAY_TOTAL = 1247, /* wire 8016 */
-    CS2_OP_ARRAY_INDEXOFSUM = 1248, /* wire 8017 */
+    CS2_OP_ARRAY_COUNT = 1239, /* wire 8007 */
+    CS2_OP_ARRAY_MIN = 1240, /* wire 8008 */
+    CS2_OP_ARRAY_MAX = 1241, /* wire 8009 */
+    CS2_OP_ARRAY_FILL = 1242, /* wire 8010 */
+    CS2_OP_ARRAY_GENERATERANGE = 1243, /* wire 8011 */
+    CS2_OP_ARRAY_REVERSE = 1244, /* wire 8012 */
+    CS2_OP_ARRAY_ROTATE = 1245, /* wire 8013 */
+    CS2_OP_ARRAY_SWAP = 1246, /* wire 8014 */
+    CS2_OP_ARRAY_COPY = 1247, /* wire 8015 */
+    CS2_OP_ARRAY_TOTAL = 1248, /* wire 8016 */
+    CS2_OP_ARRAY_INDEXOFSUM = 1249, /* wire 8017 */
     /* STRING_SPLIT — Split a string into a new string-array handle.
      * int stack in:   -
      * str stack in:   text, separator  (separator = top)
      * int stack out:  -
      * str stack out:  array handle
      */
-    CS2_OP_STRING_SPLIT = 1249, /* wire 8018 */
+    CS2_OP_STRING_SPLIT = 1250, /* wire 8018 */
     /* STRING_JOIN — Join a string array with a separator.
      * int stack in:   -
      * str stack in:   array handle, separator  (separator = top)
      * int stack out:  -
      * str stack out:  joined text
      */
-    CS2_OP_STRING_JOIN = 1250, /* wire 8019 */
-    CS2_OP_ENUM_GETINPUTS = 1251, /* wire 8020 */
-    CS2_OP_ENUM_GETOUTPUTS = 1252, /* wire 8021 */
+    CS2_OP_STRING_JOIN = 1251, /* wire 8019 */
+    CS2_OP_ENUM_GETINPUTS = 1252, /* wire 8020 */
+    CS2_OP_ENUM_GETOUTPUTS = 1253, /* wire 8021 */
     /* ARRAY_CREATE — Create a typed array handle.
      * int stack in:   type_code, length, capacity  (capacity = top)
      * str stack in:   -
      * int stack out:  -
      * str stack out:  array handle
      */
-    CS2_OP_ARRAY_CREATE = 1253, /* wire 8022 */
+    CS2_OP_ARRAY_CREATE = 1254, /* wire 8022 */
     /* ARRAY_RESIZE — Resize an array handle.
      * int stack in:   length
      * str stack in:   array handle
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_ARRAY_RESIZE = 1254, /* wire 8023 */
+    CS2_OP_ARRAY_RESIZE = 1255, /* wire 8023 */
     /* ARRAY_PUSH — Append a typed value to an array handle.
      * int stack in:   typed value, value_type                (value_type = top)
      * str stack in:   array handle, typed value when string  (typed value when string = top)
@@ -3973,67 +3986,67 @@ enum CS2_Op
      * str stack out:  -
      * notes: Variable arity: value_type selects the value stack.
      */
-    CS2_OP_ARRAY_PUSH = 1255, /* wire 8024 */
-    CS2_OP_ARRAY_INSERT = 1256, /* wire 8025 */
-    CS2_OP_ARRAY_DELETE = 1257, /* wire 8026 */
-    CS2_OP_ARRAY_PUSHALL = 1258, /* wire 8027 */
-    CS2_OP_ARRAY_INSERTALL = 1259, /* wire 8028 */
-    CS2_OP_ARRAY_DELETEALL = 1260, /* wire 8029 */
+    CS2_OP_ARRAY_PUSH = 1256, /* wire 8024 */
+    CS2_OP_ARRAY_INSERT = 1257, /* wire 8025 */
+    CS2_OP_ARRAY_DELETE = 1258, /* wire 8026 */
+    CS2_OP_ARRAY_PUSHALL = 1259, /* wire 8027 */
+    CS2_OP_ARRAY_INSERTALL = 1260, /* wire 8028 */
+    CS2_OP_ARRAY_DELETEALL = 1261, /* wire 8029 */
 
     /* === CS2 opcode group: typed-data (8100..8599) ===
      * typed long-keyed data commands.
      * rev-239 dispatch: Statics.method6889 -> method4514.
      */
-    CS2_OP_PLUGIN_SETTING_COUNT = 1261, /* wire 8202 */
-    CS2_OP_PLUGIN_SETTING_GET_TYPE = 1262, /* wire 8203 */
-    CS2_OP_PLUGIN_SETTING_GET_LABEL = 1263, /* wire 8204 */
-    CS2_OP_PLUGIN_SETTING_GET_VALUE = 1264, /* wire 8205 */
-    CS2_OP_PLUGIN_SETTING_SET_VALUE = 1265, /* wire 8206 */
-    CS2_OP_PLUGIN_QUERY = 1266, /* wire 8300 */
-    CS2_OP_PLUGIN_QUERY_GET = 1267, /* wire 8301 */
-    CS2_OP_PLUGIN_QUERY_SET_SORT = 1268, /* wire 8302 */
-    CS2_OP_PLUGIN_QUERY_COUNT = 1269, /* wire 8303 */
-    CS2_OP_PLUGIN_NAME = 1270, /* wire 8304 */
-    CS2_OP_PLUGIN_NAME_ID = 1271, /* wire 8305 */
-    CS2_OP_UNKNOWN_COMMAND_8306 = 1272, /* wire 8306 */
-    CS2_OP_PLUGIN_INSTALLED = 1273, /* wire 8307 */
-    CS2_OP_PLUGIN_INSTALL = 1274, /* wire 8308 */
-    CS2_OP_PLUGIN_UNINSTALL = 1275, /* wire 8309 */
-    CS2_OP_UNKNOWN_COMMAND_8310 = 1276, /* wire 8310 */
-    CS2_OP_UNKNOWN_COMMAND_8311 = 1277, /* wire 8311 */
-    CS2_OP_UNKNOWN_COMMAND_8312 = 1278, /* wire 8312 */
-    CS2_OP_UNKNOWN_COMMAND_8313 = 1279, /* wire 8313 */
-    CS2_OP_PLUGIN_ENABLED = 1280, /* wire 8314 */
-    CS2_OP_PLUGIN_ENABLE = 1281, /* wire 8315 */
-    CS2_OP_PLUGIN_DISABLE = 1282, /* wire 8316 */
-    CS2_OP_PLUGIN_SUBMITTED_BY = 1283, /* wire 8317 */
-    CS2_OP_PLUGIN_SUMMARY = 1284, /* wire 8318 */
-    CS2_OP_PLUGIN_LOGO = 1285, /* wire 8319 */
-    CS2_OP_PLUGIN_OUTDATED = 1286, /* wire 8320 */
-    CS2_OP_PLUGIN_VERSION = 1287, /* wire 8321 */
-    CS2_OP_PLUGIN_VERSION_INSTALLED = 1288, /* wire 8322 */
-    CS2_OP_PLUGIN_QUERY_SET_INSTALLED_ONLY = 1289, /* wire 8323 */
-    CS2_OP_PLUGIN_QUERY_ADD_TAG = 1290, /* wire 8324 */
-    CS2_OP_PLUGIN_QUERY_SET_TAG = 1291, /* wire 8325 */
-    CS2_OP_PLUGIN_QUERY_DEL_TAG = 1292, /* wire 8326 */
-    CS2_OP_PLUGIN_QUERY_CLEAR_TAGS = 1293, /* wire 8327 */
-    CS2_OP_PLUGIN_QUERY_ADD_TERM = 1294, /* wire 8328 */
-    CS2_OP_PLUGIN_QUERY_SET_TERM = 1295, /* wire 8329 */
-    CS2_OP_PLUGIN_QUERY_DEL_TERM = 1296, /* wire 8330 */
-    CS2_OP_PLUGIN_QUERY_CLEAR_TERMS = 1297, /* wire 8331 */
-    CS2_OP_PLUGIN_QUERY_STATUS = 1298, /* wire 8332 */
-    CS2_OP_GROUP_CHECK = 1299, /* wire 8501 */
-    CS2_OP_GROUP_GET = 1300, /* wire 8520 */
-    CS2_OP_GROUP_GETINDEX = 1301, /* wire 8521 */
-    CS2_OP_GROUP_GETVAR = 1302, /* wire 8560 */
-    CS2_OP_GROUP_GETMEMBERVAR = 1303, /* wire 8561 */
-    CS2_OP_GROUP_GETVAR_SCOPED = 1304, /* wire 8570 */
+    CS2_OP_PLUGIN_SETTING_COUNT = 1262, /* wire 8202 */
+    CS2_OP_PLUGIN_SETTING_GET_TYPE = 1263, /* wire 8203 */
+    CS2_OP_PLUGIN_SETTING_GET_LABEL = 1264, /* wire 8204 */
+    CS2_OP_PLUGIN_SETTING_GET_VALUE = 1265, /* wire 8205 */
+    CS2_OP_PLUGIN_SETTING_SET_VALUE = 1266, /* wire 8206 */
+    CS2_OP_PLUGIN_QUERY = 1267, /* wire 8300 */
+    CS2_OP_PLUGIN_QUERY_GET = 1268, /* wire 8301 */
+    CS2_OP_PLUGIN_QUERY_SET_SORT = 1269, /* wire 8302 */
+    CS2_OP_PLUGIN_QUERY_COUNT = 1270, /* wire 8303 */
+    CS2_OP_PLUGIN_NAME = 1271, /* wire 8304 */
+    CS2_OP_PLUGIN_NAME_ID = 1272, /* wire 8305 */
+    CS2_OP_UNKNOWN_COMMAND_8306 = 1273, /* wire 8306 */
+    CS2_OP_PLUGIN_INSTALLED = 1274, /* wire 8307 */
+    CS2_OP_PLUGIN_INSTALL = 1275, /* wire 8308 */
+    CS2_OP_PLUGIN_UNINSTALL = 1276, /* wire 8309 */
+    CS2_OP_UNKNOWN_COMMAND_8310 = 1277, /* wire 8310 */
+    CS2_OP_UNKNOWN_COMMAND_8311 = 1278, /* wire 8311 */
+    CS2_OP_UNKNOWN_COMMAND_8312 = 1279, /* wire 8312 */
+    CS2_OP_UNKNOWN_COMMAND_8313 = 1280, /* wire 8313 */
+    CS2_OP_PLUGIN_ENABLED = 1281, /* wire 8314 */
+    CS2_OP_PLUGIN_ENABLE = 1282, /* wire 8315 */
+    CS2_OP_PLUGIN_DISABLE = 1283, /* wire 8316 */
+    CS2_OP_PLUGIN_SUBMITTED_BY = 1284, /* wire 8317 */
+    CS2_OP_PLUGIN_SUMMARY = 1285, /* wire 8318 */
+    CS2_OP_PLUGIN_LOGO = 1286, /* wire 8319 */
+    CS2_OP_PLUGIN_OUTDATED = 1287, /* wire 8320 */
+    CS2_OP_PLUGIN_VERSION = 1288, /* wire 8321 */
+    CS2_OP_PLUGIN_VERSION_INSTALLED = 1289, /* wire 8322 */
+    CS2_OP_PLUGIN_QUERY_SET_INSTALLED_ONLY = 1290, /* wire 8323 */
+    CS2_OP_PLUGIN_QUERY_ADD_TAG = 1291, /* wire 8324 */
+    CS2_OP_PLUGIN_QUERY_SET_TAG = 1292, /* wire 8325 */
+    CS2_OP_PLUGIN_QUERY_DEL_TAG = 1293, /* wire 8326 */
+    CS2_OP_PLUGIN_QUERY_CLEAR_TAGS = 1294, /* wire 8327 */
+    CS2_OP_PLUGIN_QUERY_ADD_TERM = 1295, /* wire 8328 */
+    CS2_OP_PLUGIN_QUERY_SET_TERM = 1296, /* wire 8329 */
+    CS2_OP_PLUGIN_QUERY_DEL_TERM = 1297, /* wire 8330 */
+    CS2_OP_PLUGIN_QUERY_CLEAR_TERMS = 1298, /* wire 8331 */
+    CS2_OP_PLUGIN_QUERY_STATUS = 1299, /* wire 8332 */
+    CS2_OP_GROUP_CHECK = 1300, /* wire 8501 */
+    CS2_OP_GROUP_GET = 1301, /* wire 8520 */
+    CS2_OP_GROUP_GETINDEX = 1302, /* wire 8521 */
+    CS2_OP_GROUP_GETVAR = 1303, /* wire 8560 */
+    CS2_OP_GROUP_GETMEMBERVAR = 1304, /* wire 8561 */
+    CS2_OP_GROUP_GETVAR_SCOPED = 1305, /* wire 8570 */
 
     /* === CS2 opcode group: op-count (13000..13999) ===
      * interpreter operation-count introspection.
      * rev-239 dispatch: Statics.method6889 -> method6817.
      */
-    CS2_OP_OPCOUNT = 1305, /* wire 13337 */
+    CS2_OP_OPCOUNT = 1306, /* wire 13337 */
 
     /* === CS2 opcode group: rs2-634 (no wire range) ===
      * the RS2 634 client's commands that differ from OldSchool's.
@@ -4045,7 +4058,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Remove a widget from its group array (Class66.method714); canonical 202 is IF_FIND_ENTITYOVERLAY. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 202 here.
      */
-    CS2_OP_RS2_IF_REMOVEFROMGROUP = 1306, /* rs2_634 wire 202 */
+    CS2_OP_RS2_IF_REMOVEFROMGROUP = 1307, /* rs2_634 wire 202 */
     /* RS2_CC_SETGRAPHICFLAG — RS2 634 command 1122, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4053,7 +4066,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: CC_ set of the type-5 flag bit 1 (Class46.aBoolean745). Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 1122 here.
      */
-    CS2_OP_RS2_CC_SETGRAPHICFLAG = 1307, /* rs2_634 wire 1122 */
+    CS2_OP_RS2_CC_SETGRAPHICFLAG = 1308, /* rs2_634 wire 1122 */
     /* RS2_CC_SETANINT713 — RS2 634 command 1311, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4061,7 +4074,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: A one-int widget setter (Class46.anInt713); canonical 1311 is CC_SETSUBOP. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 1311 here.
      */
-    CS2_OP_RS2_CC_SETANINT713 = 1308, /* rs2_634 wire 1311 */
+    CS2_OP_RS2_CC_SETANINT713 = 1309, /* rs2_634 wire 1311 */
     /* RS2_CC_GETPARAM — Read a param off the active widget (RS2 634).
      * int stack in:   param_id
      * str stack in:   -
@@ -4069,7 +4082,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Wire 1613 at 634, where OldSchool's 1613 is CC_GETBLENDMODE. Type-polymorphic: the ParamType decides whether an int or a string comes back. No 634-era widget carries a param table, so the answer is the ParamType's default. The RS2 634 dialect maps wire 1613 here.
      */
-    CS2_OP_RS2_CC_GETPARAM = 1309, /* rs2_634 wire 1613 */
+    CS2_OP_RS2_CC_GETPARAM = 1310, /* rs2_634 wire 1613 */
     /* RS2_IF_SETGRAPHICFLAG — RS2 634 command 2122, stubbed to its 634 signature.
      * int stack in:   a1, a2  (a2 = top)
      * str stack in:   -
@@ -4077,7 +4090,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: IF_ set of the type-5 flag bit 1; pops the component id first (Class66:2731). Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 2122 here.
      */
-    CS2_OP_RS2_IF_SETGRAPHICFLAG = 1310, /* rs2_634 wire 2122 */
+    CS2_OP_RS2_IF_SETGRAPHICFLAG = 1311, /* rs2_634 wire 2122 */
     /* RS2_IF_SETANINT719 — RS2 634 command 2314, stubbed to its 634 signature.
      * int stack in:   a1, a2  (a2 = top)
      * str stack in:   -
@@ -4085,7 +4098,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: A one-int widget setter on an explicit component (Class46.anInt719); canonical 2314 is IF_SETOPPRIORITY. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 2314 here.
      */
-    CS2_OP_RS2_IF_SETANINT719 = 1311, /* rs2_634 wire 2314 */
+    CS2_OP_RS2_IF_SETANINT719 = 1312, /* rs2_634 wire 2314 */
     /* RS2_IF_GETDYNAMICCHILDCOUNT — RS2 634 command 2703, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4093,7 +4106,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Count of a widget's dynamic children (Class46.aClass46Array798). Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 2703 here.
      */
-    CS2_OP_RS2_IF_GETDYNAMICCHILDCOUNT = 1312, /* rs2_634 wire 2703 */
+    CS2_OP_RS2_IF_GETDYNAMICCHILDCOUNT = 1313, /* rs2_634 wire 2703 */
     /* RS2_GETABOOLEAN5233 — RS2 634 command 3329, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4101,7 +4114,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Class50_Sub2.aBoolean5233. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 3329 here.
      */
-    CS2_OP_RS2_GETABOOLEAN5233 = 1313, /* rs2_634 wire 3329 */
+    CS2_OP_RS2_GETABOOLEAN5233 = 1314, /* rs2_634 wire 3329 */
     /* RS2_GETLANGUAGE — RS2 634 command 3335, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4109,7 +4122,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Language index (Class348_Sub33.anInt6967). Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 3335 here.
      */
-    CS2_OP_RS2_GETLANGUAGE = 1314, /* rs2_634 wire 3335 */
+    CS2_OP_RS2_GETLANGUAGE = 1315, /* rs2_634 wire 3335 */
     /* RS2_GETABOOLEAN2329 — RS2 634 command 3340, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4117,7 +4130,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Class175.aBoolean2329. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 3340 here.
      */
-    CS2_OP_RS2_GETABOOLEAN2329 = 1315, /* rs2_634 wire 3340 */
+    CS2_OP_RS2_GETABOOLEAN2329 = 1316, /* rs2_634 wire 3340 */
     /* RS2_GETMOUSEBUTTONS — RS2 634 command 3351, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4125,7 +4138,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Three mouse-button booleans, one call. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 3351 here.
      */
-    CS2_OP_RS2_GETMOUSEBUTTONS = 1316, /* rs2_634 wire 3351 */
+    CS2_OP_RS2_GETMOUSEBUTTONS = 1317, /* rs2_634 wire 3351 */
     /* RS2_FRIEND_TEST — RS2 634 command 3609, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   s1
@@ -4133,7 +4146,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Friend test by display name (the canonical command takes an int). Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 3609 here.
      */
-    CS2_OP_RS2_FRIEND_TEST = 1317, /* rs2_634 wire 3609 */
+    CS2_OP_RS2_FRIEND_TEST = 1318, /* rs2_634 wire 3609 */
     /* RS2_FRIENDSCHAT_JOINCHAT — RS2 634 command 3619, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   s1
@@ -4141,7 +4154,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Join clan chat by owner name (the canonical command takes an int). Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 3619 here.
      */
-    CS2_OP_RS2_FRIENDSCHAT_JOINCHAT = 1318, /* rs2_634 wire 3619 */
+    CS2_OP_RS2_FRIENDSCHAT_JOINCHAT = 1319, /* rs2_634 wire 3619 */
     /* RS2_TOSTRING_GROUPED — RS2 634 command 4124, stubbed to its 634 signature.
      * int stack in:   a1, a2  (a2 = top)
      * str stack in:   -
@@ -4149,7 +4162,7 @@ enum CS2_Op
      * str stack out:  t1
      * notes: (value, comma-group) -> formatted number; OldSchool 239 script 5031 calls canonical 4124 with an empty stack. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 4124 here.
      */
-    CS2_OP_RS2_TOSTRING_GROUPED = 1319, /* rs2_634 wire 4124 */
+    CS2_OP_RS2_TOSTRING_GROUPED = 1320, /* rs2_634 wire 4124 */
     /* RS2_STRINGWIDTH — RS2 634 command 4125, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   s1
@@ -4157,7 +4170,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: (font, text) -> rendered width. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 4125 here.
      */
-    CS2_OP_RS2_STRINGWIDTH = 1320, /* rs2_634 wire 4125 */
+    CS2_OP_RS2_STRINGWIDTH = 1321, /* rs2_634 wire 4125 */
     /* RS2_FRIENDRECORD_GETTEXT_A — RS2 634 command 5003, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4165,7 +4178,7 @@ enum CS2_Op
      * str stack out:  t1
      * notes: Friend/ignore record field by list index (s.method3985); canonical 5003.. is the chat history family. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5003 here.
      */
-    CS2_OP_RS2_FRIENDRECORD_GETTEXT_A = 1321, /* rs2_634 wire 5003 */
+    CS2_OP_RS2_FRIENDRECORD_GETTEXT_A = 1322, /* rs2_634 wire 5003 */
     /* RS2_FRIENDRECORD_GETINT_A — RS2 634 command 5004, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4173,7 +4186,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Friend/ignore record field by list index. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5004 here.
      */
-    CS2_OP_RS2_FRIENDRECORD_GETINT_A = 1322, /* rs2_634 wire 5004 */
+    CS2_OP_RS2_FRIENDRECORD_GETINT_A = 1323, /* rs2_634 wire 5004 */
     /* RS2_FRIENDRECORD_GETTEXT_B — RS2 634 command 5010, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4181,7 +4194,7 @@ enum CS2_Op
      * str stack out:  t1
      * notes: Friend/ignore record field by list index. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5010 here.
      */
-    CS2_OP_RS2_FRIENDRECORD_GETTEXT_B = 1323, /* rs2_634 wire 5010 */
+    CS2_OP_RS2_FRIENDRECORD_GETTEXT_B = 1324, /* rs2_634 wire 5010 */
     /* RS2_FRIENDRECORD_GETTEXT_C — RS2 634 command 5011, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4189,7 +4202,7 @@ enum CS2_Op
      * str stack out:  t1
      * notes: Friend/ignore record field by list index. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5011 here.
      */
-    CS2_OP_RS2_FRIENDRECORD_GETTEXT_C = 1324, /* rs2_634 wire 5011 */
+    CS2_OP_RS2_FRIENDRECORD_GETTEXT_C = 1325, /* rs2_634 wire 5011 */
     /* RS2_FRIENDRECORD_GETINT_B — RS2 634 command 5012, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4197,7 +4210,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Friend/ignore record field by list index. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5012 here.
      */
-    CS2_OP_RS2_FRIENDRECORD_GETINT_B = 1325, /* rs2_634 wire 5012 */
+    CS2_OP_RS2_FRIENDRECORD_GETINT_B = 1326, /* rs2_634 wire 5012 */
     /* RS2_FRIENDRECORD_GETTEXT_D — RS2 634 command 5019, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4205,7 +4218,7 @@ enum CS2_Op
      * str stack out:  t1
      * notes: Friend/ignore record field by list index. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5019 here.
      */
-    CS2_OP_RS2_FRIENDRECORD_GETTEXT_D = 1326, /* rs2_634 wire 5019 */
+    CS2_OP_RS2_FRIENDRECORD_GETTEXT_D = 1327, /* rs2_634 wire 5019 */
     /* RS2_FRIENDRECORD_GETINT_C — RS2 634 command 5024, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4213,7 +4226,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Friend/ignore record field by list index. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5024 here.
      */
-    CS2_OP_RS2_FRIENDRECORD_GETINT_C = 1327, /* rs2_634 wire 5024 */
+    CS2_OP_RS2_FRIENDRECORD_GETINT_C = 1328, /* rs2_634 wire 5024 */
     /* RS2_ARRAY_GETLENGTH — RS2 634 command 5056, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4221,7 +4234,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Array length or 0. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5056 here.
      */
-    CS2_OP_RS2_ARRAY_GETLENGTH = 1328, /* rs2_634 wire 5056 */
+    CS2_OP_RS2_ARRAY_GETLENGTH = 1329, /* rs2_634 wire 5056 */
     /* RS2_KEY_ISDOWN — RS2 634 command 5102, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4229,7 +4242,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Key-down test. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5102 here.
      */
-    CS2_OP_RS2_KEY_ISDOWN = 1329, /* rs2_634 wire 5102 */
+    CS2_OP_RS2_KEY_ISDOWN = 1330, /* rs2_634 wire 5102 */
     /* RS2_GETINT_A — RS2 634 command 5420, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4237,7 +4250,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: An int query. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5420 here.
      */
-    CS2_OP_RS2_GETINT_A = 1330, /* rs2_634 wire 5420 */
+    CS2_OP_RS2_GETINT_A = 1331, /* rs2_634 wire 5420 */
     /* RS2_CHAT_SETSCROLLBARSKIN — RS2 634 command 5424, stubbed to its 634 signature.
      * int stack in:   a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11  (a11 = top)
      * str stack in:   -
@@ -4245,7 +4258,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Chat scrollbar skin: four geometry values, five sprite ids the client preloads, two more. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5424 here.
      */
-    CS2_OP_RS2_CHAT_SETSCROLLBARSKIN = 1331, /* rs2_634 wire 5424 */
+    CS2_OP_RS2_CHAT_SETSCROLLBARSKIN = 1332, /* rs2_634 wire 5424 */
     /* RS2_GETINT_OF2_A — RS2 634 command 5428, stubbed to its 634 signature.
      * int stack in:   a1, a2  (a2 = top)
      * str stack in:   -
@@ -4253,7 +4266,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: A two-int query. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5428 here.
      */
-    CS2_OP_RS2_GETINT_OF2_A = 1332, /* rs2_634 wire 5428 */
+    CS2_OP_RS2_GETINT_OF2_A = 1333, /* rs2_634 wire 5428 */
     /* RS2_CAM_FORCEANGLE — RS2 634 command 5504, stubbed to its 634 signature.
      * int stack in:   a1, a2  (a2 = top)
      * str stack in:   -
@@ -4261,7 +4274,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: CAM_FORCEANGLE. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5504 here.
      */
-    CS2_OP_RS2_CAM_FORCEANGLE = 1333, /* rs2_634 wire 5504 */
+    CS2_OP_RS2_CAM_FORCEANGLE = 1334, /* rs2_634 wire 5504 */
     /* RS2_CAM_GETANGLE_XA — RS2 634 command 5505, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4269,7 +4282,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: CAM_GETANGLE_XA. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5505 here.
      */
-    CS2_OP_RS2_CAM_GETANGLE_XA = 1334, /* rs2_634 wire 5505 */
+    CS2_OP_RS2_CAM_GETANGLE_XA = 1335, /* rs2_634 wire 5505 */
     /* RS2_CAM_GETANGLE_YA — RS2 634 command 5506, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4277,7 +4290,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: CAM_GETANGLE_YA. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5506 here.
      */
-    CS2_OP_RS2_CAM_GETANGLE_YA = 1335, /* rs2_634 wire 5506 */
+    CS2_OP_RS2_CAM_GETANGLE_YA = 1336, /* rs2_634 wire 5506 */
     /* RS2_CAM_ACTION_A — RS2 634 command 5507, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4285,7 +4298,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: A camera command with no stack effect. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5507 here.
      */
-    CS2_OP_RS2_CAM_ACTION_A = 1336, /* rs2_634 wire 5507 */
+    CS2_OP_RS2_CAM_ACTION_A = 1337, /* rs2_634 wire 5507 */
     /* RS2_CAM_ACTION_B — RS2 634 command 5508, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4293,7 +4306,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: A camera command with no stack effect. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5508 here.
      */
-    CS2_OP_RS2_CAM_ACTION_B = 1337, /* rs2_634 wire 5508 */
+    CS2_OP_RS2_CAM_ACTION_B = 1338, /* rs2_634 wire 5508 */
     /* RS2_CAM_ACTION_C — RS2 634 command 5509, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4301,7 +4314,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: A camera command with no stack effect. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5509 here.
      */
-    CS2_OP_RS2_CAM_ACTION_C = 1338, /* rs2_634 wire 5509 */
+    CS2_OP_RS2_CAM_ACTION_C = 1339, /* rs2_634 wire 5509 */
     /* RS2_CAM_ACTION_D — RS2 634 command 5510, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4309,7 +4322,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: A camera command with no stack effect. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5510 here.
      */
-    CS2_OP_RS2_CAM_ACTION_D = 1339, /* rs2_634 wire 5510 */
+    CS2_OP_RS2_CAM_ACTION_D = 1340, /* rs2_634 wire 5510 */
     /* RS2_GETINT_B — RS2 634 command 5547, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4317,7 +4330,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: An int query. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 5547 here.
      */
-    CS2_OP_RS2_GETINT_B = 1340, /* rs2_634 wire 5547 */
+    CS2_OP_RS2_GETINT_B = 1341, /* rs2_634 wire 5547 */
     /* RS2_WORLDLIST_SPECIFIC — RS2 634 command 6506, stubbed to its 634 signature.
      * int stack in:   a1
      * str stack in:   -
@@ -4325,7 +4338,7 @@ enum CS2_Op
      * str stack out:  t1, t2, t3      (t3 = top)
      * notes: WORLDLIST_SPECIFIC(world) -> id, name, loc-id, loc-name, flags, players, activity; OldSchool 239 script 6918 stores 4 ints + 2. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 6506 here.
      */
-    CS2_OP_RS2_WORLDLIST_SPECIFIC = 1341, /* rs2_634 wire 6506 */
+    CS2_OP_RS2_WORLDLIST_SPECIFIC = 1342, /* rs2_634 wire 6506 */
     /* RS2_GETINT_C — RS2 634 command 6510, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4333,7 +4346,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: An int query. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 6510 here.
      */
-    CS2_OP_RS2_GETINT_C = 1342, /* rs2_634 wire 6510 */
+    CS2_OP_RS2_GETINT_C = 1343, /* rs2_634 wire 6510 */
     /* RS2_GETINT_D — RS2 634 command 6900, stubbed to its 634 signature.
      * int stack in:   -
      * str stack in:   -
@@ -4341,7 +4354,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: An int query; canonical 6900 is P_NAME. Not implemented: the stack stays balanced and every result is 0 or empty. The RS2 634 dialect maps wire 6900 here.
      */
-    CS2_OP_RS2_GETINT_D = 1343, /* rs2_634 wire 6900 */
+    CS2_OP_RS2_GETINT_D = 1344, /* rs2_634 wire 6900 */
 
     /* === CS2 opcode group: undefined (no wire range) ===
      * what a wire id the script's dialect does not define becomes at load.
@@ -4353,7 +4366,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: Not a command of any cache. CS2VM2_ScriptResolveDialect puts it where a script holds a wire id its dialect's table has no row for and keeps the wire id beside the script (undefined_wires). Run, it takes the path of an instruction with no stack signature, naming the wire id: a report and an assert, a report and nothing else under NDEBUG, one survey line under TORIRS_CS2_SURVEY. A script that never reaches it runs as any other.
      */
-    CS2_OP_UNDEFINED_WIRE_ID = 1344,
+    CS2_OP_UNDEFINED_WIRE_ID = 1345,
 
     /* === FAST: the instructions the interpreter's loop runs itself ===
      * Marked in tools/cs2_gen_opcodes/fast_instructions.py; each keeps
@@ -4365,7 +4378,7 @@ enum CS2_Op
      * int stack out:  operand
      * str stack out:  -
      */
-    CS2_OP_PUSH_CONSTANT_INT = 1345, /* wire 0 */
+    CS2_OP_PUSH_CONSTANT_INT = 1346, /* wire 0 */
     /* BRANCH — Unconditional branch.
      * operand: branch offset
      * int stack in:   -
@@ -4374,7 +4387,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: pc += operand
      */
-    CS2_OP_BRANCH = 1346, /* wire 6 */
+    CS2_OP_BRANCH = 1347, /* wire 6 */
     /* BRANCH_NOT — Branch if not equal.
      * operand: branch offset
      * int stack in:   a, b  (b = top)
@@ -4383,7 +4396,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: pc += operand if a != b
      */
-    CS2_OP_BRANCH_NOT = 1347, /* wire 7 */
+    CS2_OP_BRANCH_NOT = 1348, /* wire 7 */
     /* BRANCH_EQUALS — Branch if equal.
      * operand: branch offset
      * int stack in:   a, b  (b = top)
@@ -4392,7 +4405,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: pc += operand if a == b
      */
-    CS2_OP_BRANCH_EQUALS = 1348, /* wire 8 */
+    CS2_OP_BRANCH_EQUALS = 1349, /* wire 8 */
     /* BRANCH_LESS_THAN — Branch if less.
      * operand: branch offset
      * int stack in:   a, b  (b = top)
@@ -4401,7 +4414,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: pc += operand if a < b
      */
-    CS2_OP_BRANCH_LESS_THAN = 1349, /* wire 9 */
+    CS2_OP_BRANCH_LESS_THAN = 1350, /* wire 9 */
     /* BRANCH_GREATER_THAN — Branch if greater.
      * operand: branch offset
      * int stack in:   a, b  (b = top)
@@ -4410,7 +4423,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: pc += operand if a > b
      */
-    CS2_OP_BRANCH_GREATER_THAN = 1350, /* wire 10 */
+    CS2_OP_BRANCH_GREATER_THAN = 1351, /* wire 10 */
     /* BRANCH_LESS_THAN_OR_EQUALS — Branch if less than or equal.
      * operand: branch offset
      * int stack in:   a, b  (b = top)
@@ -4419,7 +4432,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: pc += operand if a <= b
      */
-    CS2_OP_BRANCH_LESS_THAN_OR_EQUALS = 1351, /* wire 31 */
+    CS2_OP_BRANCH_LESS_THAN_OR_EQUALS = 1352, /* wire 31 */
     /* BRANCH_GREATER_THAN_OR_EQUALS — Branch if greater than or equal.
      * operand: branch offset
      * int stack in:   a, b  (b = top)
@@ -4428,7 +4441,7 @@ enum CS2_Op
      * str stack out:  -
      * notes: pc += operand if a >= b
      */
-    CS2_OP_BRANCH_GREATER_THAN_OR_EQUALS = 1352, /* wire 32 */
+    CS2_OP_BRANCH_GREATER_THAN_OR_EQUALS = 1353, /* wire 32 */
     /* PUSH_INT_LOCAL — Push int local.
      * operand: local index
      * int stack in:   -
@@ -4436,7 +4449,7 @@ enum CS2_Op
      * int stack out:  int_local[operand]
      * str stack out:  -
      */
-    CS2_OP_PUSH_INT_LOCAL = 1353, /* wire 33 */
+    CS2_OP_PUSH_INT_LOCAL = 1354, /* wire 33 */
     /* POP_INT_LOCAL — Pop int local.
      * operand: local index
      * int stack in:   value
@@ -4445,28 +4458,28 @@ enum CS2_Op
      * str stack out:  -
      * notes: int_local[operand] = value
      */
-    CS2_OP_POP_INT_LOCAL = 1354, /* wire 34 */
+    CS2_OP_POP_INT_LOCAL = 1355, /* wire 34 */
     /* ADD — Integer add.
      * int stack in:   a, b   (b = top)
      * str stack in:   -
      * int stack out:  a + b
      * str stack out:  -
      */
-    CS2_OP_ADD = 1355, /* wire 4000 */
+    CS2_OP_ADD = 1356, /* wire 4000 */
     /* SUB — Integer subtract.
      * int stack in:   a, b   (b = top)
      * str stack in:   -
      * int stack out:  a - b
      * str stack out:  -
      */
-    CS2_OP_SUB = 1356, /* wire 4001 */
+    CS2_OP_SUB = 1357, /* wire 4001 */
     /* MULTIPLY — Integer multiply.
      * int stack in:   a, b   (b = top)
      * str stack in:   -
      * int stack out:  a * b
      * str stack out:  -
      */
-    CS2_OP_MULTIPLY = 1357, /* wire 4002 */
+    CS2_OP_MULTIPLY = 1358, /* wire 4002 */
     /* DIVIDE — Integer divide.
      * int stack in:   a, b   (b = top)
      * str stack in:   -
@@ -4474,29 +4487,29 @@ enum CS2_Op
      * str stack out:  -
      * notes: VM error if b == 0; otherwise truncates toward zero
      */
-    CS2_OP_DIVIDE = 1358, /* wire 4003 */
-    CS2_OP_ADDPERCENT = 1359, /* wire 4007 */
+    CS2_OP_DIVIDE = 1359, /* wire 4003 */
+    CS2_OP_ADDPERCENT = 1360, /* wire 4007 */
     /* SETBIT — Set bit in value.
      * int stack in:   value, bit          (bit = top)
      * str stack in:   -
      * int stack out:  value with bit set
      * str stack out:  -
      */
-    CS2_OP_SETBIT = 1360, /* wire 4008 */
+    CS2_OP_SETBIT = 1361, /* wire 4008 */
     /* CLEARBIT — Clear bit in value.
      * int stack in:   value, bit              (bit = top)
      * str stack in:   -
      * int stack out:  value with bit cleared
      * str stack out:  -
      */
-    CS2_OP_CLEARBIT = 1361, /* wire 4009 */
+    CS2_OP_CLEARBIT = 1362, /* wire 4009 */
     /* TESTBIT — Test bit set.
      * int stack in:   value, bit                 (bit = top)
      * str stack in:   -
      * int stack out:  (value & (1 << bit)) != 0
      * str stack out:  -
      */
-    CS2_OP_TESTBIT = 1362, /* wire 4010 */
+    CS2_OP_TESTBIT = 1363, /* wire 4010 */
     /* MODULO — Integer modulo.
      * int stack in:   a, b   (b = top)
      * str stack in:   -
@@ -4504,35 +4517,35 @@ enum CS2_Op
      * str stack out:  -
      * notes: VM error if b == 0; remainder has the dividend's sign
      */
-    CS2_OP_MODULO = 1363, /* wire 4011 */
+    CS2_OP_MODULO = 1364, /* wire 4011 */
     /* AND — Bitwise and.
      * int stack in:   a, b   (b = top)
      * str stack in:   -
      * int stack out:  a & b
      * str stack out:  -
      */
-    CS2_OP_AND = 1364, /* wire 4014 */
+    CS2_OP_AND = 1365, /* wire 4014 */
     /* OR — Bitwise or.
      * int stack in:   a, b   (b = top)
      * str stack in:   -
      * int stack out:  a | b
      * str stack out:  -
      */
-    CS2_OP_OR = 1365, /* wire 4015 */
+    CS2_OP_OR = 1366, /* wire 4015 */
     /* MIN — Minimum of two ints.  int in: a, b (b = top)  int out: min(a, b).
      * int stack in:   -
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_MIN = 1366, /* wire 4016 */
+    CS2_OP_MIN = 1367, /* wire 4016 */
     /* MAX — Maximum of two ints.  int in: a, b (b = top)  int out: max(a, b).
      * int stack in:   -
      * str stack in:   -
      * int stack out:  -
      * str stack out:  -
      */
-    CS2_OP_MAX = 1367, /* wire 4017 */
+    CS2_OP_MAX = 1368, /* wire 4017 */
     /* SCALE — Scale interpolate (c*a)/b.
      * int stack in:   a, b, c  (c = top)
      * str stack in:   -
@@ -4540,94 +4553,94 @@ enum CS2_Op
      * str stack out:  -
      * notes: b == 0 yields 0
      */
-    CS2_OP_SCALE = 1368, /* wire 4018 */
-    CS2_OP_BITCOUNT = 1369, /* wire 4025 */
-    CS2_OP_TOGGLEBIT = 1370, /* wire 4026 */
-    CS2_OP_SETBIT_RANGE = 1371, /* wire 4027 */
-    CS2_OP_CLEARBIT_RANGE = 1372, /* wire 4028 */
-    CS2_OP_GETBIT_RANGE = 1373, /* wire 4029 */
+    CS2_OP_SCALE = 1369, /* wire 4018 */
+    CS2_OP_BITCOUNT = 1370, /* wire 4025 */
+    CS2_OP_TOGGLEBIT = 1371, /* wire 4026 */
+    CS2_OP_SETBIT_RANGE = 1372, /* wire 4027 */
+    CS2_OP_CLEARBIT_RANGE = 1373, /* wire 4028 */
+    CS2_OP_GETBIT_RANGE = 1374, /* wire 4029 */
     /* SETBIT_RANGE_VALUE (a.k.a. SETBIT_RANGE_TOINT): clear the [low,high] bit range
      * of `value` then write `newBits` (clamped to the range width) into it.
      * int in: value, newBits, low, high (high = top)  int out: result */
-    CS2_OP_SETBIT_RANGE_TOINT = 1374, /* wire 4030 */
+    CS2_OP_SETBIT_RANGE_TOINT = 1375, /* wire 4030 */
     CS2_OP_SETBIT_RANGE_VALUE = CS2_OP_SETBIT_RANGE_TOINT,
-    CS2_OP_ABS = 1375, /* wire 4035 */
+    CS2_OP_ABS = 1376, /* wire 4035 */
 
     /* === CS2 opcode group: jit (no wire range) ===
      * what only the loader writes into the array the loop runs: the end, the hand to a handler, the jit's proven and fused forms.
      */
     /* END_OF_SCRIPT -- at index op_count of every run array: running off the script's last instruction ends the run. */
-    CS2_OP_END_OF_SCRIPT = 1376,
+    CS2_OP_END_OF_SCRIPT = 1377,
     /* RUN_HANDLER -- gives the pc's own instruction (opcodes[pc]) to its handler: a FAST instruction whose loop case cannot be trusted there. */
-    CS2_OP_RUN_HANDLER = 1377,
+    CS2_OP_RUN_HANDLER = 1378,
     /* PUSH_INT_LOCAL_DECLARED -- PUSH_INT_LOCAL of a local below the script's declared int-local count. */
-    CS2_OP_PUSH_INT_LOCAL_DECLARED = 1378,
+    CS2_OP_PUSH_INT_LOCAL_DECLARED = 1379,
     /* POP_INT_LOCAL_DECLARED -- POP_INT_LOCAL of a local below the script's declared int-local count. */
-    CS2_OP_POP_INT_LOCAL_DECLARED = 1379,
+    CS2_OP_POP_INT_LOCAL_DECLARED = 1380,
     /* PUSH_CONSTANT_STRING_PRESENT -- PUSH_CONSTANT_STRING whose constant exists: pushed by pointer. */
-    CS2_OP_PUSH_CONSTANT_STRING_PRESENT = 1380,
+    CS2_OP_PUSH_CONSTANT_STRING_PRESENT = 1381,
     /* PUSH_INT_LOCAL__PUSH_INT_LOCAL -- push loc[a], loc[b]. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL = 1381,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL = 1382,
     /* PUSH_INT_LOCAL__PUSH_CONSTANT_INT -- push loc[a], x. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT = 1382,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT = 1383,
     /* PUSH_CONSTANT_INT__PUSH_INT_LOCAL -- push x, loc[a]. */
-    CS2_OP_PUSH_CONSTANT_INT__PUSH_INT_LOCAL = 1383,
+    CS2_OP_PUSH_CONSTANT_INT__PUSH_INT_LOCAL = 1384,
     /* PUSH_CONSTANT_INT__PUSH_CONSTANT_INT -- push x, y. */
-    CS2_OP_PUSH_CONSTANT_INT__PUSH_CONSTANT_INT = 1384,
+    CS2_OP_PUSH_CONSTANT_INT__PUSH_CONSTANT_INT = 1385,
     /* PUSH_INT_LOCAL__PUSH_INT_LOCAL__PUSH_INT_LOCAL -- push loc[a], loc[b], loc[c]. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__PUSH_INT_LOCAL = 1385,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__PUSH_INT_LOCAL = 1386,
     /* PUSH_INT_LOCAL__PUSH_CONSTANT_INT__ADD__POP_INT_LOCAL -- loc[b] = add(loc[a], x). */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__ADD__POP_INT_LOCAL = 1386,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__ADD__POP_INT_LOCAL = 1387,
     /* PUSH_INT_LOCAL__PUSH_CONSTANT_INT__ADD -- push add(loc[a], x). */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__ADD = 1387,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__ADD = 1388,
     /* PUSH_CONSTANT_INT__ADD -- top = add(top, x). */
-    CS2_OP_PUSH_CONSTANT_INT__ADD = 1388,
+    CS2_OP_PUSH_CONSTANT_INT__ADD = 1389,
     /* ADD__POP_INT_LOCAL -- loc[b] = add(s[-2], s[-1]); pop 2. */
-    CS2_OP_ADD__POP_INT_LOCAL = 1389,
+    CS2_OP_ADD__POP_INT_LOCAL = 1390,
     /* PUSH_CONSTANT_INT__POP_INT_LOCAL -- loc[b] = x. */
-    CS2_OP_PUSH_CONSTANT_INT__POP_INT_LOCAL = 1390,
+    CS2_OP_PUSH_CONSTANT_INT__POP_INT_LOCAL = 1391,
     /* PUSH_INT_LOCAL__POP_INT_LOCAL -- loc[b] = loc[a]. */
-    CS2_OP_PUSH_INT_LOCAL__POP_INT_LOCAL = 1391,
+    CS2_OP_PUSH_INT_LOCAL__POP_INT_LOCAL = 1392,
     /* POP_INT_LOCAL__BRANCH -- loc[b] = pop; branch. */
-    CS2_OP_POP_INT_LOCAL__BRANCH = 1392,
+    CS2_OP_POP_INT_LOCAL__BRANCH = 1393,
     /* PUSH_CONSTANT_INT__BRANCH_EQUALS -- v = pop; branch if v == x. */
-    CS2_OP_PUSH_CONSTANT_INT__BRANCH_EQUALS = 1393,
+    CS2_OP_PUSH_CONSTANT_INT__BRANCH_EQUALS = 1394,
     /* PUSH_CONSTANT_INT__BRANCH_NOT -- v = pop; branch if v != x. */
-    CS2_OP_PUSH_CONSTANT_INT__BRANCH_NOT = 1394,
+    CS2_OP_PUSH_CONSTANT_INT__BRANCH_NOT = 1395,
     /* PUSH_CONSTANT_INT__BRANCH_LESS_THAN -- v = pop; branch if v < x. */
-    CS2_OP_PUSH_CONSTANT_INT__BRANCH_LESS_THAN = 1395,
+    CS2_OP_PUSH_CONSTANT_INT__BRANCH_LESS_THAN = 1396,
     /* PUSH_CONSTANT_INT__BRANCH_GREATER_THAN -- v = pop; branch if v > x. */
-    CS2_OP_PUSH_CONSTANT_INT__BRANCH_GREATER_THAN = 1396,
+    CS2_OP_PUSH_CONSTANT_INT__BRANCH_GREATER_THAN = 1397,
     /* PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_EQUALS -- branch if loc[a] == x. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_EQUALS = 1397,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_EQUALS = 1398,
     /* PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_NOT -- branch if loc[a] != x. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_NOT = 1398,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_NOT = 1399,
     /* PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_LESS_THAN -- branch if loc[a] < x. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_LESS_THAN = 1399,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_LESS_THAN = 1400,
     /* PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_GREATER_THAN -- branch if loc[a] > x. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_GREATER_THAN = 1400,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_CONSTANT_INT__BRANCH_GREATER_THAN = 1401,
     /* PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_EQUALS -- branch if loc[a] == loc[b]. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_EQUALS = 1401,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_EQUALS = 1402,
     /* PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_NOT -- branch if loc[a] != loc[b]. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_NOT = 1402,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_NOT = 1403,
     /* PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_LESS_THAN -- branch if loc[a] < loc[b]. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_LESS_THAN = 1403,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_LESS_THAN = 1404,
     /* PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_GREATER_THAN -- branch if loc[a] > loc[b]. */
-    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_GREATER_THAN = 1404,
+    CS2_OP_PUSH_INT_LOCAL__PUSH_INT_LOCAL__BRANCH_GREATER_THAN = 1405,
 };
 
 /* GENERAL is [0, CS2_OP_FAST_BEGIN); FAST is [CS2_OP_FAST_BEGIN, CS2_OP_PLAIN_COUNT). */
-#define CS2_OP_FAST_BEGIN 1345
+#define CS2_OP_FAST_BEGIN 1346
 /* Instructions a loaded script can hold (its opcodes[]); the JIT section follows. */
-#define CS2_OP_PLAIN_COUNT 1376
+#define CS2_OP_PLAIN_COUNT 1377
 /* The JIT section, [CS2_OP_JIT_FIRST, CS2_OP_COUNT): only the loader writes these,
  * into the array the loop runs. Its order is the jit blob's (jit_instructions.py). */
 #define CS2_OP_JIT_FIRST CS2_OP_PLAIN_COUNT
 /* Every instruction, the JIT section's included: what the interpreter's loop switches on. */
-#define CS2_OP_COUNT 1405
+#define CS2_OP_COUNT 1406
 /* Names this exact numbering (canonical.numbering_hash); the jit's blob
  * format folds it in, so a regenerated numbering never reads an old blob. */
-#define CS2_OP_NUMBERING_HASH 0xf753f30eu
+#define CS2_OP_NUMBERING_HASH 0x343a45dau
 
 /* Each group's instructions: [BEGIN, END). A component group the reference
  * client gives two ranges (the active-component CC_ commands and the
@@ -4712,41 +4725,41 @@ enum CS2_Op
 #define CS2_OPS_VIEWPORT_BEGIN 872
 #define CS2_OPS_VIEWPORT_END 890
 #define CS2_OPS_WORLD_BEGIN 890
-#define CS2_OPS_WORLD_END 915
-#define CS2_OPS_WORLDMAP_BEGIN 915
-#define CS2_OPS_WORLDMAP_END 963
-#define CS2_OPS_CLIENTOP_NPC_BEGIN 963
-#define CS2_OPS_CLIENTOP_NPC_END 989
-#define CS2_OPS_CLIENTOP_LOC_BEGIN 989
-#define CS2_OPS_CLIENTOP_LOC_END 1015
-#define CS2_OPS_CLIENTOP_PLAYER_BEGIN 1015
-#define CS2_OPS_CLIENTOP_PLAYER_END 1026
-#define CS2_OPS_HIGHLIGHT_BEGIN 1026
-#define CS2_OPS_HIGHLIGHT_END 1086
-#define CS2_OPS_MINIMENU_BEGIN 1086
-#define CS2_OPS_MINIMENU_END 1100
-#define CS2_OPS_OVERLAY_BEGIN 1100
-#define CS2_OPS_OVERLAY_END 1162
-#define CS2_OPS_DB_BEGIN 1162
-#define CS2_OPS_DB_END 1173
-#define CS2_OPS_LOOT_BEGIN 1173
-#define CS2_OPS_LOOT_END 1204
-#define CS2_OPS_EXTENSION_BEGIN 1204
-#define CS2_OPS_EXTENSION_END 1231
-#define CS2_OPS_ARRAY_BEGIN 1231
-#define CS2_OPS_ARRAY_END 1261
-#define CS2_OPS_TYPED_DATA_BEGIN 1261
-#define CS2_OPS_TYPED_DATA_END 1305
-#define CS2_OPS_OP_COUNT_BEGIN 1305
-#define CS2_OPS_OP_COUNT_END 1306
-#define CS2_OPS_RS2_634_BEGIN 1306
-#define CS2_OPS_RS2_634_END 1344
-#define CS2_OPS_UNDEFINED_BEGIN 1344
-#define CS2_OPS_UNDEFINED_END 1345
-#define CS2_OPS_JIT_BEGIN 1376
-#define CS2_OPS_JIT_END 1405
+#define CS2_OPS_WORLD_END 916
+#define CS2_OPS_WORLDMAP_BEGIN 916
+#define CS2_OPS_WORLDMAP_END 964
+#define CS2_OPS_CLIENTOP_NPC_BEGIN 964
+#define CS2_OPS_CLIENTOP_NPC_END 990
+#define CS2_OPS_CLIENTOP_LOC_BEGIN 990
+#define CS2_OPS_CLIENTOP_LOC_END 1016
+#define CS2_OPS_CLIENTOP_PLAYER_BEGIN 1016
+#define CS2_OPS_CLIENTOP_PLAYER_END 1027
+#define CS2_OPS_HIGHLIGHT_BEGIN 1027
+#define CS2_OPS_HIGHLIGHT_END 1087
+#define CS2_OPS_MINIMENU_BEGIN 1087
+#define CS2_OPS_MINIMENU_END 1101
+#define CS2_OPS_OVERLAY_BEGIN 1101
+#define CS2_OPS_OVERLAY_END 1163
+#define CS2_OPS_DB_BEGIN 1163
+#define CS2_OPS_DB_END 1174
+#define CS2_OPS_LOOT_BEGIN 1174
+#define CS2_OPS_LOOT_END 1205
+#define CS2_OPS_EXTENSION_BEGIN 1205
+#define CS2_OPS_EXTENSION_END 1232
+#define CS2_OPS_ARRAY_BEGIN 1232
+#define CS2_OPS_ARRAY_END 1262
+#define CS2_OPS_TYPED_DATA_BEGIN 1262
+#define CS2_OPS_TYPED_DATA_END 1306
+#define CS2_OPS_OP_COUNT_BEGIN 1306
+#define CS2_OPS_OP_COUNT_END 1307
+#define CS2_OPS_RS2_634_BEGIN 1307
+#define CS2_OPS_RS2_634_END 1345
+#define CS2_OPS_UNDEFINED_BEGIN 1345
+#define CS2_OPS_UNDEFINED_END 1346
+#define CS2_OPS_JIT_BEGIN 1377
+#define CS2_OPS_JIT_END 1406
 /* The JIT section's fused instructions: [BEGIN, END). */
-#define CS2_OPS_JIT_FUSED_BEGIN 1381
-#define CS2_OPS_JIT_FUSED_END 1405
+#define CS2_OPS_JIT_FUSED_BEGIN 1382
+#define CS2_OPS_JIT_FUSED_END 1406
 
 #endif

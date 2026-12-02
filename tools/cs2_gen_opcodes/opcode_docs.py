@@ -1967,6 +1967,18 @@ OPCODE_DOCS: dict[str, OpcodeDoc] = {
         int_in=("group",),
     ),
     # --- canonical instructions of their own: OldSchool V1 versions and the RS2 634 section ---
+    "MOBILE_KEYBOARDSHOWSTRING_V1": OpcodeDoc(
+        summary="Open the soft keyboard on a line of text",
+        int_in=("limit",),
+        str_in=("text",),
+        notes="MOBILE_KEYBOARDSHOWSTRING (6522) through rev 242: the text and the length limit (the chatbox's line being typed). The host says what a keyboard is on this platform.",
+    ),
+    "MOBILE_KEYBOARDSHOWSTRING_V2": OpcodeDoc(
+        summary="Open the soft keyboard on a line of text, with a third int",
+        int_in=("limit", "unknown_243"),
+        str_in=("text",),
+        notes="MOBILE_KEYBOARDSHOWSTRING (6522) from rev 243: V1 and one more int, pushed last (script 1838 passes a constant 0). Its meaning is not read yet; the host gets V1's request.",
+    ),
     "CC_CREATE_V1": OpcodeDoc(
         summary="Create dynamic child component, three arguments",
         operand="0 = active component, 1 = dot component",
