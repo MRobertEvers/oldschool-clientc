@@ -40,6 +40,7 @@
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_types.h"
 #include "mem/torirs_mem.h"
+#include "platform/platform_map_keys.h"
 #include "platform/platform_worker_io.h"
 #include "task_runner.h"
 
@@ -413,16 +414,29 @@ side_result(
     }
 }
 
-/* A store variant: which keys' records it lacks. */
+/* A store variant: which keys' records it lacks. The E_ ones are the
+ * ENCRYPTED square of an older cache (cache.osrs231, below 237): its loc
+ * archive opens only with the square's key, read from the persisted key store
+ * (platform/platform_map_keys.h). E_KEYED: the store holds the right key;
+ * E_NOKEY: none (NOT_RESIDENT, the client persists it and asks again);
+ * E_BADKEY: a wrong one (FAILED through BAD_KEY -- never "no locs", never
+ * NOT_RESIDENT, which would be asked again forever). */
 enum Variant
 {
     V_FULL = 0,
     V_HOLES,
     V_NOMAPS,
+    E_KEYED,
+    E_NOKEY,
+    E_BADKEY,
     V_COUNT
 };
 
-static char const* const k_variant_names[V_COUNT] = { "full", "holes", "nomaps" };
+#define V_PLAIN_COUNT E_KEYED
+#define ENC_CACHE "osrs231"
+
+static char const* const k_variant_names[V_COUNT] = { "full", "holes", "nomaps", "enc_keyed", "enc_nokey",
+                                                     "enc_badkey" };
 
 static int
 expect_not_resident(
@@ -436,7 +450,18 @@ expect_not_resident(
         return k == K_TERRAIN || k == K_SCENERY || k == K_MODEL;
     if( variant == V_NOMAPS )
         return k == K_TERRAIN || k == K_SCENERY || k == K_MODEL || k == K_REF_MAPS;
+    /* Only the loc archive is keyed: terrain (mX_Z) is plain. */
+    if( variant == E_NOKEY )
+        return k == K_SCENERY;
     return 0;
+}
+
+static int
+expect_failed(
+    int variant,
+    int k)
+{
+    return variant == E_BADKEY && k == K_SCENERY;
 }
 
 /* The worker's result against the game thread's: a key the store lacks ends
@@ -453,7 +478,14 @@ compare(
     {
         CHECK(game->outcome[k] == ASSET_OUTCOME_LANDED, "%s: the game thread's %s: %s", where, k_key_names[k],
             outcome_name(game->outcome[k]));
-        if( expect_not_resident(variant, k) )
+        if( expect_failed(variant, k) )
+        {
+            CHECK(worker->outcome[k] == ASSET_OUTCOME_FAILED, "%s %s: %s: %s, not FAILED", where,
+                k_variant_names[variant], k_key_names[k], outcome_name(worker->outcome[k]));
+            CHECK(worker->digest[k] == 0, "%s %s: %s: landed with a wrong key", where, k_variant_names[variant],
+                k_key_names[k]);
+        }
+        else if( expect_not_resident(variant, k) )
         {
             CHECK(worker->outcome[k] == ASSET_OUTCOME_NOT_RESIDENT, "%s %s: %s: %s, not NOT_RESIDENT", where,
                 k_variant_names[variant], k_key_names[k], outcome_name(worker->outcome[k]));
@@ -496,6 +528,70 @@ static int g_scenery_archive;
 static int g_model_id;
 /* The variant being run: which records its store lacks (lacks()). */
 static int g_variant;
+/* The encrypted square's key (cache.osrs231's xteas.json), and the wrong one
+ * the E_BADKEY store holds. */
+static int32_t g_enc_key[4];
+static int32_t g_enc_bad_key[4];
+
+/* Open `<root>/cache.<name>` as the cache under test: its tables, the
+ * square's archives, a model, the keys. */
+static int model_for_test(void);
+static int
+name_archive(
+    struct RSCache_ReferenceTable const* table,
+    char const* fmt,
+    int x,
+    int z);
+static void
+cache_open(
+    char const* root,
+    char const* name,
+    struct RSCache* profile,
+    struct AssetKey keys[K_COUNT])
+{
+    char path[1100];
+    struct RSCache_RecordAddress addr;
+    struct RSCache_ReferenceTable* maps;
+
+    snprintf(path, sizeof(path), "%s/cache.%s", root, name);
+    g_full_disk = RSCache_Dat2DiskNewFromDirectory(path);
+    if( !g_full_disk )
+    {
+        printf("FAIL %s: not present\n", path);
+        exit(1);
+    }
+    if( !RSCache_ProfileByName(name, profile) )
+        abort();
+    RSCache_Dat2DiskSetProfile(g_full_disk, profile);
+    g_maps_table = RSCache_Dat2DiskTableForGame(profile->game, RSCACHE_DAT2_TABLE_MAPS);
+    g_model_table = RSCache_Dat2DiskTableForGame(profile->game, RSCACHE_DAT2_TABLE_MODELS);
+    g_configs_table = RSCache_Dat2DiskTableForGame(profile->game, RSCACHE_DAT2_TABLE_CONFIGS);
+    addr = RSCache_RecordAddressFor(profile, RSCACHE_TYPE_LOC);
+    assert(addr.group_shift == 0);
+    g_loc_group = addr.group;
+    maps = RSCache_Dat2DiskReferenceTable(g_full_disk, g_maps_table);
+    assert(maps);
+    g_terrain_archive = name_archive(maps, "m%d_%d", MAP_X, MAP_Z);
+    g_scenery_archive = name_archive(maps, "l%d_%d", MAP_X, MAP_Z);
+    assert(g_terrain_archive >= 0);
+    assert(g_scenery_archive >= 0);
+    g_model_id = model_for_test();
+    keys_make(keys, g_model_id);
+    if( RSCache_MapLocsEncrypted(profile) )
+    {
+        struct RSCache_XteaTable* table;
+        char keys_path[1200];
+
+        snprintf(keys_path, sizeof(keys_path), "%s/xteas.json", path);
+        table = RSCache_XteaTableLoad(keys_path);
+        assert(table);
+        if( !RSCache_XteaTableSquareKey(table, MAP_X, MAP_Z, g_enc_key) )
+            abort();
+        RSCache_XteaTableFree(table);
+        for( int i = 0; i < 4; i++ )
+            g_enc_bad_key[i] = g_enc_key[i] ^ 0x5a5a5a5a;
+    }
+}
 
 static int
 name_archive(
@@ -526,7 +622,9 @@ lacks(
     int table,
     int archive)
 {
-    if( g_variant == V_FULL )
+    /* The encrypted variants differ only in the persisted key: every record
+     * is stored. */
+    if( g_variant == V_FULL || g_variant >= E_KEYED )
         return 0;
     if( table == g_maps_table && (archive == g_terrain_archive || archive == g_scenery_archive) )
         return 1;
@@ -552,6 +650,19 @@ wtest_store_get(
     uint8_t* data = NULL;
 
     *size = 0;
+    /* The persisted key store's record of a square (platform_map_keys.h): the
+     * variant's. */
+    if( table == TORIPLATFORM_MAP_KEYS_TABLE )
+    {
+        if( (g_variant != E_KEYED && g_variant != E_BADKEY) ||
+            archive != ToriPlatform_MapKeys_Square(MAP_X, MAP_Z) )
+            return NULL;
+        data = RSCACHE_MALLOC(TORIPLATFORM_MAP_KEY_BYTES);
+        assert(data);
+        ToriPlatform_MapKeys_Encode(g_variant == E_KEYED ? g_enc_key : g_enc_bad_key, data);
+        *size = TORIPLATFORM_MAP_KEY_BYTES;
+        return data;
+    }
     if( lacks(table, archive) )
         return NULL;
     if( store.get(store.user, table, archive, &data, size) != 1 )
@@ -572,18 +683,18 @@ wtest_store_free(uint8_t* data)
 #if !defined(__EMSCRIPTEN__)
 
 #if !defined(WORKER_IO_EXEC_NO_GAME_THREAD)
+/* The game thread's path over `px` (the caller's: its disk and identity set). */
 static void
-run_game_thread(
+run_game_thread_px(
+    struct PlatformX_IO* px,
     struct RSCache const* profile,
     struct AssetKey const keys[K_COUNT],
     struct Result* out)
 {
     struct Side s;
-    struct PlatformX_IO* px = PlatformX_IO_New();
     struct TaskRunner runner;
 
     side_init(&s, profile);
-    PlatformX_IO_InitDat2Disk(px, g_full_disk);
     memset(&runner, 0, sizeof(runner));
     runner.queue = s.queue;
     runner.io = s.io;
@@ -596,6 +707,18 @@ run_game_thread(
     }
     side_result(&s, out);
     side_free(&s);
+}
+
+static void
+run_game_thread(
+    struct RSCache const* profile,
+    struct AssetKey const keys[K_COUNT],
+    struct Result* out)
+{
+    struct PlatformX_IO* px = PlatformX_IO_New();
+
+    PlatformX_IO_InitDat2Disk(px, g_full_disk);
+    run_game_thread_px(px, profile, keys, out);
     PlatformX_IO_Free(px);
 }
 #endif
@@ -675,6 +798,131 @@ worker_run(
     side_free(&s);
     ToriPlatform_WorkerIOExec_Free(exec);
 }
+
+#if !defined(WORKER_IO_EXEC_NO_GAME_THREAD)
+/* ---- the encrypted square of an older cache ------------------------------ */
+
+static int
+key_file_holds(
+    char const* path,
+    int32_t const want[4])
+{
+    int32_t key[4];
+
+    if( !ToriPlatform_MapKeys_FileRead(path, ToriPlatform_MapKeys_Square(MAP_X, MAP_Z), key) )
+        return 0;
+    return memcmp(key, want, sizeof(key)) == 0 ? 1 : -1;
+}
+
+static void
+worker_variant(
+    int variant,
+    char const* cache_dir,
+    struct RSCache const* profile,
+    struct AssetKey const keys[K_COUNT],
+    struct Result const* game)
+{
+    struct Result w;
+    struct ToriPlatform_WorkerIOExecStats st;
+
+    g_variant = variant;
+    worker_run(cache_dir, profile, keys, &w, &st);
+    print_result(k_variant_names[variant], &w);
+    printf("  %-14s exec: %u reads, %u landed, %u not resident, %u failed\n", "", st.reads, st.landed,
+        st.not_resident, st.failed);
+    compare("native", variant, game, &w);
+    if( variant == E_BADKEY )
+        CHECK(st.not_resident == 0 && st.failed >= 1, "enc_badkey: the wrong key read as %u not resident, %u failed",
+            st.not_resident, st.failed);
+}
+
+/*
+ * cache.osrs231 (map locs encrypted), square MAP_X,MAP_Z. The game thread's
+ * store has the lane's LOADED key (xteas.json); the persisted store -- what a
+ * worker reads -- is a scratch TORIRS_DERIVED_DIR, so nothing is written
+ * beside the shared cache.
+ */
+static void
+encrypted_phase(
+    char const* root,
+    struct Result* game)
+{
+    struct RSCache profile;
+    struct AssetKey keys[K_COUNT];
+    struct PlatformX_IO* px;
+    struct Result r;
+    char derived[1100];
+    char cache_dir[1100];
+    char nokeys_dir[1300];
+    char keys_file[1400];
+    char cmd[1300];
+
+    snprintf(derived, sizeof(derived), "%s/worker_io_exec_keys_%d", P_tmpdir, (int)getpid());
+    snprintf(cmd, sizeof(cmd), "rm -rf '%s' && mkdir -p '%s'", derived, derived);
+    if( system(cmd) != 0 )
+        abort();
+    setenv("TORIRS_DERIVED_DIR", derived, 1);
+    cache_open(root, ENC_CACHE, &profile, keys);
+    assert(RSCache_MapLocsEncrypted(&profile));
+    snprintf(cache_dir, sizeof(cache_dir), "%s/cache.%s", root, ENC_CACHE);
+    if( !ToriPlatform_MapKeys_FilePath(cache_dir, keys_file, sizeof(keys_file)) )
+        abort();
+    printf("TEST: the encrypted square, cache.%s: square %d,%d (m %d, l %d), key %08x..., persisted at %s\n",
+        ENC_CACHE, MAP_X, MAP_Z, g_terrain_archive, g_scenery_archive, (unsigned)g_enc_key[0], keys_file);
+
+    /* The game thread, the lane's key file loaded. */
+    px = PlatformX_IO_New();
+    PlatformX_IO_InitDat2Disk(px, g_full_disk);
+    PlatformX_IO_InitCacheId(px, profile.epoch, profile.game, profile.revision, profile.quirks, cache_dir);
+    run_game_thread_px(px, &profile, keys, game);
+    print_result("game thread", game);
+    CHECK(key_file_holds(keys_file, g_enc_key) == 0, "a loaded key was persisted before anyone asked");
+
+    /* No key persisted: NOT_RESIDENT for the locs, terrain plain. Then the
+     * client's warm step, and the same ask lands. */
+    worker_variant(E_NOKEY, cache_dir, &profile, keys, game);
+    CHECK(PlatformX_IO_MapKeyPersist(px, MAP_X, MAP_Z) == 1, "the game thread had no key to persist");
+    CHECK(key_file_holds(keys_file, g_enc_key) == 1, "the warm step did not persist the key");
+    worker_variant(E_KEYED, cache_dir, &profile, keys, game);
+
+    /* A wrong key in the persisted store: FAILED (BAD_KEY), not "no locs". */
+    CHECK(ToriPlatform_MapKeys_FileWrite(keys_file, ToriPlatform_MapKeys_Square(MAP_X, MAP_Z), g_enc_bad_key) == 1,
+        "could not write the wrong key");
+    worker_variant(E_BADKEY, cache_dir, &profile, keys, game);
+    PlatformX_IO_Free(px);
+
+    /* The game thread with no key file of its own: a server's stale key
+     * fails the load and is refused (store and persisted copy); the next one
+     * sent is used and persisted. */
+    snprintf(nokeys_dir, sizeof(nokeys_dir), "%s/nokeys/cache.%s", derived, ENC_CACHE);
+    px = PlatformX_IO_New();
+    PlatformX_IO_InitDat2Disk(px, g_full_disk);
+    PlatformX_IO_InitCacheId(px, profile.epoch, profile.game, profile.revision, profile.quirks, nokeys_dir);
+    CHECK(ToriPlatform_MapKeys_FileWrite(keys_file, ToriPlatform_MapKeys_Square(MAP_X, MAP_Z), NULL) == 1,
+        "could not clear the persisted key");
+    CHECK(PlatformX_IO_MapKeyPut(px, MAP_X, MAP_Z, g_enc_bad_key) == 1, "a sent key was not taken");
+    CHECK(key_file_holds(keys_file, g_enc_bad_key) == 1, "a sent key was not persisted");
+    run_game_thread_px(px, &profile, keys, &r);
+    print_result("game, stale", &r);
+    CHECK(r.outcome[K_SCENERY] == ASSET_OUTCOME_FAILED && r.digest[K_SCENERY] == 0,
+        "the game thread's load with a stale key: %s", outcome_name(r.outcome[K_SCENERY]));
+    CHECK(key_file_holds(keys_file, g_enc_bad_key) == 0, "the refused key is still persisted");
+    CHECK(PlatformX_IO_MapKeyPut(px, MAP_X, MAP_Z, g_enc_key) == 1, "the next sent key was not taken");
+    run_game_thread_px(px, &profile, keys, &r);
+    print_result("game, resent", &r);
+    CHECK(r.outcome[K_SCENERY] == ASSET_OUTCOME_LANDED && r.digest[K_SCENERY] == game->digest[K_SCENERY],
+        "the game thread's load with the resent key: %s", outcome_name(r.outcome[K_SCENERY]));
+    CHECK(key_file_holds(keys_file, g_enc_key) == 1, "the resent key was not persisted");
+    PlatformX_IO_Free(px);
+
+    RSCache_Dat2DiskFree(g_full_disk);
+    g_full_disk = NULL;
+    unsetenv("TORIRS_DERIVED_DIR");
+    snprintf(cmd, sizeof(cmd), "rm -rf '%s'", derived);
+    if( system(cmd) != 0 )
+        abort();
+}
+#endif
 
 /* ---- two runners at once ------------------------------------------------- */
 
@@ -810,7 +1058,7 @@ main(
     }
     else
     {
-        for( int v = 0; v < V_COUNT; v++ )
+        for( int v = 0; v < V_PLAIN_COUNT; v++ )
         {
             struct Result w;
             struct ToriPlatform_WorkerIOExecStats st;
@@ -839,17 +1087,36 @@ main(
             }
         }
     }
-    if( emit )
     {
-        FILE* f = fopen(emit, "w");
+        FILE* f = emit ? fopen(emit, "w") : NULL;
+#if !defined(WORKER_IO_EXEC_NO_GAME_THREAD)
+        struct Result game_enc;
+#endif
 
-        assert(f);
-        fprintf(f, "%d\n", g_model_id);
-        for( int k = 0; k < K_COUNT; k++ )
-            fprintf(f, "%d %llu\n", game.outcome[k], (unsigned long long)game.digest[k]);
-        fclose(f);
+        assert(!emit || f);
+        if( f )
+        {
+            fprintf(f, "%d\n", g_model_id);
+            for( int k = 0; k < K_COUNT; k++ )
+                fprintf(f, "%d %llu\n", game.outcome[k], (unsigned long long)game.digest[k]);
+        }
+        RSCache_Dat2DiskFree(g_full_disk);
+        g_full_disk = NULL;
+#if !defined(WORKER_IO_EXEC_NO_GAME_THREAD)
+        if( !two_runners )
+        {
+            encrypted_phase(root, &game_enc);
+            if( f )
+            {
+                fprintf(f, "%d\n", g_model_id);
+                for( int k = 0; k < K_COUNT; k++ )
+                    fprintf(f, "%d %llu\n", game_enc.outcome[k], (unsigned long long)game_enc.digest[k]);
+            }
+        }
+#endif
+        if( f )
+            fclose(f);
     }
-    RSCache_Dat2DiskFree(g_full_disk);
     if( g_failures )
     {
         printf("worker_io_exec_test: %d FAILED\n", g_failures);
@@ -869,6 +1136,10 @@ static char g_root[1024];
 static struct RSCache g_profile;
 static struct AssetKey g_keys[K_COUNT];
 static struct Result g_game;
+/* The encrypted square's game-thread result (the native run's second section). */
+static struct Result g_game_enc;
+static int g_enc_model = -1;
+static int g_enc_open;
 static struct Side g_side;
 static struct ToriPlatform_WorkerIOExec* g_exec;
 
@@ -923,6 +1194,16 @@ main(
             abort();
         g_game.digest[k] = d;
     }
+    if( fscanf(f, "%d", &g_enc_model) != 1 )
+        abort();
+    for( int k = 0; k < K_COUNT; k++ )
+    {
+        unsigned long long d = 0;
+
+        if( fscanf(f, "%d %llu", &g_game_enc.outcome[k], &d) != 2 )
+            abort();
+        g_game_enc.digest[k] = d;
+    }
     fclose(f);
     printf("TEST (wasm): worker load executor through the browser harness's pool, cache.osrs242: square %d,%d, "
            "loc %d, model %d\n",
@@ -934,6 +1215,19 @@ main(
 EMSCRIPTEN_KEEPALIVE void
 wtest_begin(int variant)
 {
+    /* The encrypted variants run on the older cache. */
+    if( variant >= E_KEYED && !g_enc_open )
+    {
+        RSCache_Dat2DiskFree(g_full_disk);
+        cache_open(g_root, ENC_CACHE, &g_profile, g_keys);
+        CHECK(g_model_id == g_enc_model, "wasm picked model %d on cache.%s, native %d", g_model_id, ENC_CACHE,
+            g_enc_model);
+        g_game = g_game_enc;
+        g_enc_open = 1;
+        printf("TEST (wasm): the encrypted square, cache.%s: square %d,%d, key %08x...\n", ENC_CACHE, MAP_X, MAP_Z,
+            (unsigned)g_enc_key[0]);
+        print_result("game thread", &g_game);
+    }
     g_variant = variant;
     side_init(&g_side, &g_profile);
     /* The browser's store is the module's (here the page reader the script
@@ -970,6 +1264,9 @@ wtest_end(
     printf("  %-14s exec: %u reads, %u landed, %u not resident, %u failed\n", "", st.reads, st.landed,
         st.not_resident, st.failed);
     compare("wasm", variant, &g_game, &w);
+    if( variant == E_BADKEY )
+        CHECK(st.not_resident == 0 && st.failed >= 1, "wasm enc_badkey: %u not resident, %u failed", st.not_resident,
+            st.failed);
     side_free(&g_side);
     ToriPlatform_WorkerIOExec_Free(g_exec);
     g_exec = NULL;

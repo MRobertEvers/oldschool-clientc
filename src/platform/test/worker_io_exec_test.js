@@ -21,7 +21,8 @@ Module['torirsStoreRead'] = function (table, archive, flags) {
 Module['onRuntimeInitialized'] = async function () {
   const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
   if (callMain(process.argv.slice(2)) !== 0) { process.exit(2); }
-  for (let v = 0; v < 3; v++) {
+  /* 0..2 the plain variants (osrs242), 3..5 the encrypted square (osrs231). */
+  for (let v = 0; v < 6; v++) {
     _wtest_begin(v);
     let r;
     let passes = 0;
