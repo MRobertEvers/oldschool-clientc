@@ -67,6 +67,11 @@ UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene, struct UITreeModelRenderCa
      * asynchronous and land a tick after the model, so drawing the unposed
      * model here would show it on every login; staying empty does not.
      *
+     * DEVIATION, accepted by the owner 2026-12-02: the reference draws the
+     * guardian posed in the welcome screen's first frame; here its box is
+     * empty for a frame or two until the sequence lands. That is fine. Do not
+     * "restore parity" by drawing the unposed model while loading.
+     *
      * Registered but empty is the load task's "unavailable" sentinel: no
      * frames will ever come, so the rest pose is the only pose there is.
      */
