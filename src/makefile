@@ -1667,9 +1667,11 @@ endif
 # The web lane's worker module (taskworker/taskworker.h, platform/
 # platform_worker_web.js): what a Web Worker the page starts runs, beside the
 # client's module. It links the worker program, the pairs and the cache format
-# and nothing of the App, with a heap of its own: INITIAL 8 MB, at most 32 MB
-# (what Platform_Worker_Budget reports as a worker's room). The page loads it
-# through web/torirs_worker.js.
+# and nothing of the App, with a heap of its own: INITIAL 8 MB, growing to at
+# most 1 GB; Platform_Worker_Budget reports the room a device gives it (a
+# quarter of navigator.deviceMemory). A heap that grew is given back when the
+# worker is stopped (idle, TASKWORKER_IDLE_MS). The page loads it through
+# web/torirs_worker.js.
 ifeq ($(PLATFORM),web)
 # The pair of modules is versioned together: one stamp, from everything the
 # worker module is made of, is compiled into both (a --pre-js setting
@@ -1678,6 +1680,9 @@ ifeq ($(PLATFORM),web)
 # another stamp (a page loaded before a deploy starting a worker after it) is
 # refused: no worker, everything inline (platform_worker_web.js).
 WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SRC_DIR)/taskworker/*.h \
+	$(SRC_DIR)/engine/world_builder/*.c $(SRC_DIR)/engine/world_builder/*.h $(SRC_DIR)/world/*.c \
+	$(SRC_DIR)/world/*.h $(SRC_DIR)/painters/*.c $(SRC_DIR)/painters/*.h $(REPO_ROOT)/3rd/toridraw/*.c \
+	$(REPO_ROOT)/3rd/toridraw/*.h \
 	$(SRC_DIR)/taskworker/*.js $(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
 	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
 	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h)) | cksum | cut -d' ' -f1)
@@ -1688,13 +1693,24 @@ $(TARGET): $(WEB_WORKER_STAMP_JS)
 LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
 WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c \
-	taskworker/taskworker_world_rebuild_absent.c \
+	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
 	taskworker/taskworker_store_web.c taskworker/taskworker_worker_main.c
+# The world rebuild's worker half builds a scene: the world builder, the
+# World, the painter, the scene and model code, the record decoders, as the
+# client compiled them (its objects; nothing of the App, the provider or a
+# renderer: a half that named one would not link).
+WEB_WORKER_WB_OBJS = world_builder.o blendmap.o overlaymap.o lightmap.o shademap.o sharelight_map.o \
+	terrain_shapemap.o contour_ground.o decor_buildmap.o occluder_buildmap.o world_decode_tile.o heightmap.o \
+	collision_map.o action_plan.o wb_minimap.o world_rebuild_job.o rebuild_frame_stats.o world_load_state.o \
+	toridraw_model_from_torirs.o world.o world_cycle.o entity_pool.o world_entity.o entity_registry.o \
+	world_pickset.o entity_pathing.o proj_spawn_latch.o painters.o scene_occluders.o painters_cull_project.o \
+	toridraw_unity.o varp_manager.o torirs_types.o torirs_model_from_rscache.o torirs_location_from_rscache.o \
+	torirs_map_from_rscache.o torirs_flotype_from_rscache.o features.o torirs_perf.o
 WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
-	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(addprefix $(OBJ_DIR)/,$(WEB_WORKER_WB_OBJS))
 WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/taskworker/taskworker_worker_web.js
 WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
-	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=33554432 \
+	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=1073741824 \
 	-sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 \
 	-sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
 	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \

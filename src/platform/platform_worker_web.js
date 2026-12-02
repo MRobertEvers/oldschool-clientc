@@ -70,9 +70,17 @@ mergeInto(LibraryManager.library, {
 
   Platform_Worker_Budget__deps: ['$TORIRS_WORKER'],
   Platform_Worker_Budget: function (out) {
-    /* struct Platform_WorkerBudget on wasm32: int workers; size_t heap_bytes. */
+    /* struct Platform_WorkerBudget on wasm32: int workers; size_t heap_bytes.
+     * The room a worker module's heap may grow to (it is built with at most
+     * 1 GB): a quarter of the device's memory, as natively. Where the browser
+     * does not say (Safari, Firefox), 256 MB: one world rebuild, no more. */
+    const g = (typeof window !== 'undefined') ? window : self;
+    const gb = (typeof navigator.deviceMemory === 'number') ? navigator.deviceMemory : 1;
+    let mb = Math.floor(gb * 1024 / 4);
+    if (g.TORIRS_WORKER_HEAP_MB) { mb = g.TORIRS_WORKER_HEAP_MB | 0; }
+    mb = Math.max(32, Math.min(1024, mb));
     HEAP32[out >> 2] = TORIRS_WORKER.available();
-    HEAPU32[(out + 4) >> 2] = 32 * 1024 * 1024;
+    HEAPU32[(out + 4) >> 2] = mb * 1024 * 1024;
   },
 
   Platform_Worker_Start__deps: ['$TORIRS_WORKER'],
