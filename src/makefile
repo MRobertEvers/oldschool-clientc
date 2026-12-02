@@ -3354,7 +3354,9 @@ test-tasks-ground: $(OBJ_DIR) $(OBJS)
 # stack App with fake loaders: IF_SETOBJECT wants its count variant's chain
 # (U1), an npc head its textures and a head task applies only to its own head
 # (U2), and inventory icons are wanted when a slot changes, deduped, cancelled
-# when the slot empties, and asked again after the back-off. Asserts on.
+# when the slot empties, and asked again after the back-off; one whose parts
+# are resident is baked at once with no task, and a task's load is asked for
+# when the task is made. Asserts on.
 .PHONY: test-if-assets-tasks
 test-if-assets-tasks: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/world -o $(OBJ_DIR)/if_assets_tasks_test$(PLATFORM_EXE_SUFFIX) \

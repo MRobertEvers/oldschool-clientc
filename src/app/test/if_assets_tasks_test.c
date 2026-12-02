@@ -1583,6 +1583,47 @@ test_custom_heads_are_released(void)
     fixture_free(&fx);
 }
 
+/* An inventory slot whose every part is resident is baked by the packet that
+ * changed it, with no task: a task would bake it only in the deferred pass,
+ * after the frame is drawn. One whose parts are missing gets its task, and
+ * the load is asked for as the task is made, not when it first runs. */
+static void
+test_inv_icon_resident_at_request_applies_on_the_spot(void)
+{
+    struct Fixture fx;
+    int ids[2] = { 2001, 2002 };
+    int counts[2] = { 1, 1 };
+    int none[2] = { INV_MANAGER_EMPTY_OBJ_ID, INV_MANAGER_EMPTY_OBJ_ID };
+    int zero[2] = { 0, 0 };
+    int const backpack = INV_MANAGER_CONTAINER_BACKPACK;
+    struct InvContainer* c;
+
+    printf("TEST: an inventory icon whose parts are resident is baked on the spot\n");
+    fixture_init(&fx);
+    add_obj(&fx, 2001, 81, 0, 0);
+    CacheProvider_ModelAdd(&fx.provider, 81, a3_triangle());
+    add_obj(&fx, 2002, 82, 0, 0);
+    InvManager_EnsureContainer(&fx.app.invs, backpack, 28, "Backpack");
+    InvManager_ApplyFull(&fx.app.invs, backpack, ids, counts, 2);
+    App_InvIconsContinuation(&fx.app, backpack);
+    c = InvManager_GetContainer(&fx.app.invs, backpack);
+    TEST_ASSERT(c != NULL, "the backpack");
+    TEST_ASSERT(!InvManager_SlotWantsIcon(&c->slots[0]), "the resident item's slot is stamped now");
+    TEST_ASSERT(loads_of(ASSET_KIND_OBJ_MODEL, 2001, 1) == 0, "and nothing is loaded for it");
+    TEST_ASSERT(App_InvIconsPending(&fx.app) == 1, "only the missing item has a task");
+    TEST_ASSERT(InvManager_SlotWantsIcon(&c->slots[1]), "whose slot still wants its icon");
+    TEST_ASSERT(loads_of(ASSET_KIND_OBJ_MODEL, 2002, 1) == 1,
+        "its load is asked for when the task is made, before the task first runs");
+    pump(&fx);
+    TEST_ASSERT(loads_of(ASSET_KIND_OBJ_MODEL, 2002, 1) == 1, "and its first step joins that load");
+
+    InvManager_ApplyFull(&fx.app.invs, backpack, none, zero, 2);
+    App_InvIconsContinuation(&fx.app, backpack);
+    pump(&fx);
+    TEST_ASSERT(App_InvIconsPending(&fx.app) == 0, "an emptied container wants nothing");
+    fixture_free(&fx);
+}
+
 int
 main(void)
 {
@@ -1593,6 +1634,7 @@ main(void)
     test_npc_head_wants_textures();
     test_model_task_checks_its_head();
     test_icons_wanted_on_change();
+    test_inv_icon_resident_at_request_applies_on_the_spot();
     test_texture_publish_is_a_task();
     test_sprite_reservation_fills_when_it_lands();
     test_sprite_reservation_outlives_a_logout();

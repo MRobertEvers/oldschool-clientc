@@ -739,6 +739,29 @@ inv_icon_slot(struct Task_InvIconContinuation const* self)
     return slot;
 }
 
+/* Bake the slot's icon and stamp it: every part resident and still no icon
+ * is the sentinel, so the slot is not asked for again until it changes. Not
+ * a protothread: the task's apply, and its starter's when every part is
+ * resident already. */
+static void
+inv_icon_bake(
+    struct App* app,
+    struct InvSlot* slot,
+    int obj_id,
+    int count)
+{
+    int scene_id;
+
+    scene_id = UITreeSceneBridge_EnsureObjIcon(&app->bridge, obj_id, count);
+    slot->scene_id = scene_id >= 0 ? scene_id : APP_INV_ICON_SCENE_FAILED;
+    slot->atlas_index = 0;
+    UITree_HostInputsChanged(
+        &app->ui_host,
+        UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY) |
+            UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_ASSETS));
+    RedrawRequest_Raise(&app->redraw_request);
+}
+
 static int
 Task_InvIconContinuation_Run(
     struct ToriRS_Task* base,
@@ -747,7 +770,6 @@ Task_InvIconContinuation_Run(
     struct Task_InvIconContinuation* self = (struct Task_InvIconContinuation*)base;
     struct App* app = self->app;
     struct InvSlot* slot;
-    int scene_id;
     (void)io;
 
     PT_BEGIN(&self->pt);
@@ -775,20 +797,11 @@ Task_InvIconContinuation_Run(
             PT_EXIT(&self->pt);
     }
 
-    /* 4. Apply: bake the icon and stamp it on the slot; every part resident
-     *    and still no icon is the sentinel, so the slot is not asked for
-     *    again until it changes. */
+    /* 4. Apply: bake the icon and stamp it on the slot. */
     slot = inv_icon_slot(self);
     assert(slot);
-    scene_id = UITreeSceneBridge_EnsureObjIcon(&app->bridge, self->obj_id, self->count);
-    slot->scene_id = scene_id >= 0 ? scene_id : APP_INV_ICON_SCENE_FAILED;
-    slot->atlas_index = 0;
+    inv_icon_bake(app, slot, self->obj_id, self->count);
     RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
-    UITree_HostInputsChanged(
-        &app->ui_host,
-        UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY) |
-            UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_ASSETS));
-    RedrawRequest_Raise(&app->redraw_request);
 
     PT_END(&self->pt);
 }
@@ -822,7 +835,7 @@ App_InvIconsContinuation(
     assert(c);
     for( int s = 0; c->slots && s < c->slot_count; s++ )
     {
-        struct InvSlot const* slot = &c->slots[s];
+        struct InvSlot* slot = &c->slots[s];
         struct RS_PendingKey const key = inv_icon_key(container_id, s);
         struct Task_InvIconContinuation* pending = inv_icon_pending(app, key);
         int const wants = InvManager_SlotWantsIcon(slot);
@@ -838,6 +851,15 @@ App_InvIconsContinuation(
             (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_INV_ICON, key);
         if( !wants )
             continue;
+        /* Every part here already: the icon is baked now, in the frame
+         * whose packet changed the slot, and no task waits for a pass of
+         * the deferred queue (after this frame is drawn) to do it. */
+        if( !ObjModelLoad_NeedsWork(app->provider, slot->obj_id, inv_icon_count(slot)) )
+        {
+            app_taskq_stats_event(app, "req_spot", "InvIcon", slot->obj_id);
+            inv_icon_bake(app, slot, slot->obj_id, inv_icon_count(slot));
+            continue;
+        }
         app_taskq_stats_event(app, pending ? "req_replaced" : "req_new", "InvIcon", slot->obj_id);
 
         task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
@@ -858,6 +880,17 @@ App_InvIconsContinuation(
          * model reads; here the world moves and the cells fill as the icons
          * land. */
         App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_INV_ICON, key, -1);
+        /* And its load asked for now, not when the deferred pass first
+         * steps the task: the assets table's loads are on the parallel
+         * queue, which the frame's body pumps, so the models come in while
+         * this frame's scripts still run. A bank opens with its UPDATE_INV
+         * and its build script in one cycle; the script's cc_setobject finds
+         * the items it shares with the slots resident and bakes them itself.
+         * Asked only at the task's first step, the 515 items of a bank were
+         * all missing for that script, which made a widget icon task of
+         * each (530 against 54, paced at twelve a tick: 44 frames to fill
+         * against 4). Nothing paces this kind, so nothing is skipped. */
+        (void)Assets_Want(app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, task->obj_id, task->count));
     }
 }
 
