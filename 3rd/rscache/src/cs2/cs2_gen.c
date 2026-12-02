@@ -90,14 +90,53 @@ cs2_put_cache_string(struct cs2_writer* writer, const char* text)
         }
         RSCache_Cp1252ToUtf8(text, buffer, needed + 1);
     }
-    /* Quote the two bytes that delimit source strings. The compiler removes
-     * these escapes before converting the text back to cache bytes. */
-    for( const char* cursor = buffer; *cursor; cursor++ )
+    /* A '<' this constant never closes is text, not markup or interpolation:
+     * 243's template strings split one tag across several join pieces
+     * (`"<long_0="`, an expression, `">"`), and a comparison inside a tag
+     * (`<cond,long_0<100000,...>`) leaves one open. Unescaped, the compiler's
+     * string scan counts it and reads to the end of the file. Matched as a
+     * stack, so only the '<' left open is escaped; every string whose brackets
+     * close prints exactly as before. */
+    int length = (int)strlen(buffer);
+    int open_stack[64];
+    int open_count = 0;
+    bool open_overflow = false;
+    char* unmatched = (char*)RSCACHE_MALLOC((size_t)length + 1);
+    if( !unmatched )
     {
-        if( *cursor == '"' || *cursor == '\\' )
-            RSCache_CS2_StrBufAppendChar(writer->out, '\\');
-        RSCache_CS2_StrBufAppendChar(writer->out, *cursor);
+        cs2_gen_fail(writer, "out of memory converting a string constant");
+        if( buffer != stack_buffer )
+            RSCACHE_FREE(buffer);
+        return;
     }
+    memset(unmatched, 0, (size_t)length + 1);
+    for( int i = 0; i < length; i++ )
+    {
+        if( buffer[i] == '<' )
+        {
+            if( open_count < (int)(sizeof(open_stack) / sizeof(open_stack[0])) )
+                open_stack[open_count++] = i;
+            else
+                open_overflow = true;
+        }
+        else if( buffer[i] == '>' && open_count > 0 )
+            open_count--;
+    }
+    for( int i = 0; i < open_count; i++ )
+        unmatched[open_stack[i]] = 1;
+    if( open_overflow )
+        cs2_gen_fail(writer, "a string constant nests '<' more than 64 deep");
+    /* Quote the bytes that delimit source strings, and the open '<'. The
+     * compiler removes these escapes before converting the text back to cache
+     * bytes. */
+    for( int i = 0; i < length; i++ )
+    {
+        char ch = buffer[i];
+        if( ch == '"' || ch == '\\' || unmatched[i] )
+            RSCache_CS2_StrBufAppendChar(writer->out, '\\');
+        RSCache_CS2_StrBufAppendChar(writer->out, ch);
+    }
+    RSCACHE_FREE(unmatched);
     if( buffer != stack_buffer )
         RSCACHE_FREE(buffer);
 }

@@ -145,6 +145,10 @@ RSCache_ProfileDat2Osrs241(void);
 struct RSCache
 RSCache_ProfileDat2Osrs242(void);
 
+/** OSRS 243 (`cache.osrs243`, OpenRS2 #2778; first taken as #2777). */
+struct RSCache
+RSCache_ProfileDat2Osrs243(void);
+
 /* --- lookup ------------------------------------------------------------- */
 
 /**

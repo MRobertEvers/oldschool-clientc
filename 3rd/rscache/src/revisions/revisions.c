@@ -39,6 +39,7 @@ static const struct revision_entry REVISIONS[] = {
     { "osrs239", RSCache_ProfileDat2Osrs239 },
     { "osrs241", RSCache_ProfileDat2Osrs241 },
     { "osrs242", RSCache_ProfileDat2Osrs242 },
+    { "osrs243", RSCache_ProfileDat2Osrs243 },
     { "530", RSCache_ProfileDat2Rs530 },
     { "rs530", RSCache_ProfileDat2Rs530 },
     { "558", RSCache_ProfileDat2Rs558 },

@@ -421,9 +421,11 @@ cs2_cc_scan(struct cs2_cc_compiler* cc, struct cs2_cc_token* token)
         while( cc->source[cc->position] )
         {
             char current = cc->source[cc->position];
+            /* `\<` and `\>` are text, not brackets (cs2_gen.c escapes a '<'
+             * its constant never closes). */
             if( current == '\\' &&
-                (cc->source[cc->position + 1] == '"' ||
-                 cc->source[cc->position + 1] == '\\') )
+                (cc->source[cc->position + 1] == '"' || cc->source[cc->position + 1] == '\\' ||
+                 cc->source[cc->position + 1] == '<' || cc->source[cc->position + 1] == '>') )
             {
                 cc->position += 2;
                 continue;
@@ -1048,7 +1050,8 @@ cs2_cc_decode_string(struct cs2_cc_compiler* cc, const char* utf8, int length)
     for( int i = 0; i < length; i++ )
     {
         if( utf8[i] == '\\' && i + 1 < length &&
-            (utf8[i + 1] == '"' || utf8[i + 1] == '\\') )
+            (utf8[i + 1] == '"' || utf8[i + 1] == '\\' || utf8[i + 1] == '<' ||
+             utf8[i + 1] == '>') )
             i++;
         scratch[written++] = utf8[i];
     }
@@ -1089,6 +1092,13 @@ cs2_cc_string_literal(struct cs2_cc_compiler* cc, const char* body)
     for( ;; )
     {
         char ch = body[index];
+        /* An escaped character is literal text in the run: `\<` most of all,
+         * which must not open a tag. */
+        if( ch == '\\' && body[index + 1] != '\0' )
+        {
+            index += 2;
+            continue;
+        }
         if( ch != '\0' && ch != '<' )
         {
             index++;
@@ -1114,6 +1124,11 @@ cs2_cc_string_literal(struct cs2_cc_compiler* cc, const char* body)
         int expression_start = ++index;
         while( body[index] && depth > 0 )
         {
+            if( body[index] == '\\' && body[index + 1] != '\0' )
+            {
+                index += 2;
+                continue;
+            }
             if( body[index] == '<' )
                 depth++;
             else if( body[index] == '>' && --depth == 0 )

@@ -208,11 +208,12 @@ RSCache_CS2_CommandClearOverrides(void);
 struct RSCache;
 
 /**
- * Fit the table to one cache's era. The generated table is the content tree's
- * revision (osrs241); a cache older than 241 still has the Grand Exchange's
- * values on the int stack (3905, 3908, 3932 pushed ints until 241 moved them
- * to longs), so those three get their earlier shapes as overrides. An unknown
- * revision is taken as the tree's. Call once the profile is resolved.
+ * Fit the table to one cache's era. A cache older than 241 still has the
+ * Grand Exchange's values on the int stack (3905, 3908, 3932 pushed ints until
+ * 241 moved them to longs), so those three get their earlier shapes as
+ * overrides; mobile_keyboardshowstring (6522) takes a third int from 243 and is
+ * set to its era's shape either way. An unknown revision is taken as the
+ * tree's (243). Call once the profile is resolved.
  */
 void
 RSCache_CS2_CommandApplyProfile(const struct RSCache* cache);

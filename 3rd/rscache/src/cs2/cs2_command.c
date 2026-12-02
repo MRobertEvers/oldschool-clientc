@@ -346,4 +346,20 @@ RSCache_CS2_CommandApplyProfile(const struct RSCache* cache)
                               pre241[i].def_count, false);
         assert(ok);
     }
+
+    /* mobile_keyboardshowstring (6522) takes a third int from 243 (script 1838
+     * pushes it). Both shapes are set here rather than one left to the
+     * generated table, which still has 242's. An unknown revision is the
+     * tree's, 243. */
+    static const enum RSCache_CS2_ProtoId keyboard242[] = { RSCACHE_CS2_PROTO_STRING,
+                                                            RSCACHE_CS2_PROTO_INT };
+    static const enum RSCache_CS2_ProtoId keyboard243[] = {
+        RSCACHE_CS2_PROTO_STRING, RSCACHE_CS2_PROTO_INT, RSCACHE_CS2_PROTO_INT
+    };
+    bool keyboard_243 = RSCache_RevisionAtLeastOsrs(
+        cache, RSCACHE_TYPE_CLIENTSCRIPT, 243, RSCACHE_GROUP_REVISION_UNKNOWN, true);
+    bool ok = keyboard_243
+                  ? RSCache_CS2_CommandOverride(6522, NULL, keyboard243, 3, NULL, 0, false)
+                  : RSCache_CS2_CommandOverride(6522, NULL, keyboard242, 2, NULL, 0, false);
+    assert(ok);
 }
