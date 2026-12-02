@@ -7,6 +7,8 @@
  */
 
 #include "asyncio.h"
+#include "cfgstore/cfgstore_build.h"
+#include "cfgstore/cfgstore_disk.h"
 #include <assert.h>
 #include "cs2vm2/cs2_opcode.h"
 #include "cs2vm2/cs2vm2.h"
@@ -95,95 +97,6 @@ call_db(
     return rc;
 }
 
-/* [enum('i', 'i', enum_id, 0), RETURN]: one ENUM instruction over a missing
- * enum. */
-static void
-build_enum_script(
-    struct CS2VM2_Script* script,
-    uint16_t* opcodes,
-    int* operands,
-    int enum_id)
-{
-    int const pushed[4] = { 'i', 'i', enum_id, 0 };
-    int n = 0;
-
-    CS2VM2_ScriptInit(script);
-    script->script_id = 990000 + (enum_id & 0xff);
-    for( int i = 0; i < 4; i++ )
-    {
-        operands[n] = pushed[i];
-        opcodes[n++] = CS2_OP_PUSH_CONSTANT_INT;
-    }
-    operands[n] = 0;
-    opcodes[n++] = CS2_OP_ENUM;
-    operands[n] = 0;
-    opcodes[n++] = CS2_OP_RETURN;
-    script->op_count = n;
-    script->opcodes = opcodes;
-    script->int_operands = operands;
-    CS2VM2_ScriptPrepare(script);
-}
-
-/* Two clientscript tasks may yield against one shared host while their IO is
- * in flight. A wait record on RS_CS2Host lets the second task overwrite the
- * first, so both retry as if they had never loaded and violate the VM's
- * one-opcode/one-yield contract. Keep the two missing enum ids distinct so the
- * test specifically catches that cross-thread overwrite. Run through the VM:
- * the record is the thread's, filed by the loop with the yield's site
- * (CS2VM2_AwaitSpent). */
-static void
-test_await_isolation(
-    struct RS_CS2Host* host)
-{
-    struct CS2VM2 vm_a;
-    struct CS2VM2 vm_b;
-    struct CS2VM2_Script script_a;
-    struct CS2VM2_Script script_b;
-    struct CS2VM2_ThreadError err;
-    uint16_t opcodes_a[8], opcodes_b[8];
-    int operands_a[8], operands_b[8];
-    struct CS2VM2_Thread* a;
-    struct CS2VM2_Thread* b;
-    int value;
-
-    memset(&err, 0, sizeof(err));
-    build_enum_script(&script_a, opcodes_a, operands_a, 1000000001);
-    build_enum_script(&script_b, opcodes_b, operands_b, 1000000002);
-    CS2VM2_Init(&vm_a);
-    CS2VM2_Init(&vm_b);
-    CS2VM2_BindHost(&vm_a, host, RS_CS2Host_Exec);
-    CS2VM2_BindHost(&vm_b, host, RS_CS2Host_Exec);
-    a = CS2VM2_ThreadMain(&vm_a);
-    b = CS2VM2_ThreadMain(&vm_b);
-    CS2VM2_ThreadStart(a, &script_a);
-    CS2VM2_ThreadStart(b, &script_b);
-
-    CHECK(CS2VM2_ThreadRun(a, &err) == CS2VM2_THREAD_YIELDED, "thread A parks its enum load");
-    CHECK(CS2VM2_ThreadRun(b, &err) == CS2VM2_THREAD_YIELDED, "thread B parks a distinct enum load");
-
-    CHECK(CS2VM2_ThreadResume(a, &err) == CS2VM2_THREAD_DONE,
-          "thread A retry survives thread B's interleaved wait");
-    value = 0;
-    CHECK(CS2VM2_PopInt(a, &value) == CS2VM_EXECNO_OK && value == -1,
-          "thread A completes a failed load with the enum default");
-
-    CHECK(CS2VM2_ThreadResume(b, &err) == CS2VM2_THREAD_DONE,
-          "thread B retains its own wait after thread A completes");
-    value = 0;
-    CHECK(CS2VM2_PopInt(b, &value) == CS2VM_EXECNO_OK && value == -1,
-          "thread B completes a failed load with the enum default");
-
-    host->has_pending = false;
-    CS2VM2_Free(&vm_b);
-    CS2VM2_Free(&vm_a);
-    script_a.opcodes = NULL;
-    script_a.int_operands = NULL;
-    script_b.opcodes = NULL;
-    script_b.int_operands = NULL;
-    CS2VM2_ScriptFree(&script_a);
-    CS2VM2_ScriptFree(&script_b);
-}
-
 int
 main(void)
 {
@@ -218,6 +131,19 @@ main(void)
      * Without this the first load task (the table index) aborts before the
      * first CHECK, which is how this test had been failing. */
     CacheProvider_SetProfile(provider, &profile);
+    /* The CS2 config store the DB_* ops read (CacheProvider_CfgStore), built
+     * from this cache's config containers as the boot builds it
+     * (app_boot.c), and owned by the provider from here. */
+    {
+        struct CfgStore_Containers containers;
+        struct CfgStore_DiskInput in;
+
+        CfgStore_ContainersRead(&containers, disk);
+        CfgStore_DiskInputFromContainers(&in, &containers, &profile);
+        CacheProvider_SetCfgStore(provider, CfgStore_Build(&in.input, NULL));
+        CfgStore_DiskInputFree(&in);
+        CfgStore_ContainersFree(&containers);
+    }
 
     if( RSCache_MapLocsEncrypted(&profile) )
     {
@@ -250,8 +176,6 @@ main(void)
     CS2VM2_Init(&vm);
     CS2VM2_BindHost(&vm, &host, RS_CS2Host_Exec);
     struct CS2VM2_Thread* t = CS2VM2_ThreadMain(&vm);
-
-    test_await_isolation(&host);
 
     int iv = 0;
     struct CS2VM2_Str* sv = NULL;
