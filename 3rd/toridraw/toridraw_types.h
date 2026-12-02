@@ -490,6 +490,11 @@ struct ToriDraw_SharedModel
     int64_t key;
     /** Placements holding this model. The store is not one of them. */
     int holders;
+    /** Per face, 1 when its texture lies off its own plane (the Post-TFA
+     *  renderers' projector vertex), or NULL until a bake first asks
+     *  (trspk_toridraw_face_needs_projector). The geometry is no holder's to
+     *  write, so it is asked once for every placement. */
+    uint8_t* projector_faces;
 };
 
 /**

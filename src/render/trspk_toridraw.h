@@ -110,7 +110,13 @@ trspk_toridraw_face_projector(
  * says true, because the projector is always right and a false "coplanar" is
  * a visible fault.
  *
- * The test runs on the face's placed corners, as the bake writes them.
+ * Coplanarity is the MODEL's: a translation, a quarter turn and a mirror keep
+ * it exactly. So a shared model (TORIDRAWMK_MODEL_SHARED, whose geometry no
+ * holder may write) computes one byte per face the first time it is asked,
+ * keeps it on the model, and each exact placement reads it. A placement whose
+ * transform is not exact in integers (a yaw that is not a quarter turn, any
+ * pitch) and every model that owns or may rewrite its vertices (contoured,
+ * resized, relit copies) runs the test on its own placed corners.
  */
 bool
 trspk_toridraw_face_needs_projector(

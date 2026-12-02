@@ -4,6 +4,7 @@
 #include "core/trspk_uv_pnm.h"
 #include "core/trspk_vbo.h"
 #include "toridraw.h"
+#include "toridraw_alloc.h"
 #include "toridraw_hsl16.h"
 #include "toridraw_math.h"
 #include "toridraw_model.h"
@@ -326,6 +327,34 @@ trspk_toridraw_placement_exact(const struct TRSPK_WorldPlacement* placement)
            (placement->sin_yaw == 0 || placement->sin_yaw == 65536 || placement->sin_yaw == -65536);
 }
 
+/* A shared model's per-face answers, made the first time it is asked. */
+static const uint8_t*
+trspk_toridraw_shared_projector_faces(struct ToriDraw_SharedModel* shared)
+{
+    const struct ToriDraw_Model* model = &shared->base;
+    uint8_t* faces;
+    assert(shared);
+    if( shared->projector_faces )
+        return shared->projector_faces;
+    faces = (uint8_t*)TORIDRAW_CALLOC((size_t)model->face_count, 1u);
+    assert(faces);
+    for( uint32_t face = 0u; face < (uint32_t)model->face_count; face++ )
+    {
+        uint32_t p;
+        uint32_t m;
+        uint32_t n;
+        if( !model->face_textures || model->face_textures[face] < 0 || !model->face_texture_coords ||
+            model->face_texture_coords[face] == -1 )
+            continue;
+        trspk_toridraw_face_pmn(model, face, &p, &m, &n);
+        if( trspk_toridraw_mapping_is_own(model, face, p, m, n) )
+            continue;
+        faces[face] = trspk_toridraw_face_off_plane_model(model, face, p, m, n) ? 1u : 0u;
+    }
+    shared->projector_faces = faces;
+    return faces;
+}
+
 bool
 trspk_toridraw_face_needs_projector(
     struct ToriDraw_ModelHandle model_handle,
@@ -347,6 +376,8 @@ trspk_toridraw_face_needs_projector(
         return false;
     if( !model->face_texture_coords || model->face_texture_coords[face_index] == -1 )
         return false;
+    if( model_handle.kind == TORIDRAWMK_MODEL_SHARED && trspk_toridraw_placement_exact(placement) )
+        return trspk_toridraw_shared_projector_faces(model_handle.u.shared)[face_index] != 0u;
     trspk_toridraw_face_pmn(model, face_index, &p, &m, &n);
     if( trspk_toridraw_mapping_is_own(model, face_index, p, m, n) )
         return false;
