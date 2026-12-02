@@ -106,6 +106,10 @@ CreateTask_WorldGather(
  *   not_resident     the keys whose loads ended ASSET_OUTCOME_NOT_RESIDENT,
  *                    each once: the persisted store lacks them and nothing
  *                    was fetched. The owner warms the store and gathers again.
+ *   failed           the keys whose loads ended ASSET_OUTCOME_FAILED, each
+ *                    once (an encrypted square's scenery whose key will not
+ *                    decrypt it, a record that will not decode): absent from
+ *                    the build, as on the game thread, and said.
  *   textures, seqs   what the build will ask about and this thread cannot
  *                    answer (listed textures; the locs' sequences, never
  *                    loaded by a gather).
@@ -121,6 +125,8 @@ struct WorldLoadGatherOut
     int done;
     struct AssetKey* not_resident;
     int not_resident_count;
+    struct AssetKey* failed;
+    int failed_count;
     int* textures;
     int texture_count;
     int* seqs;

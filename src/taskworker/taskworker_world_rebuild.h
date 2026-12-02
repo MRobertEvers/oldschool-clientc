@@ -11,15 +11,25 @@
  * The conversation, the same messages in every placement:
  *
  *   open     the cache profile, the window (a zone centre, a square list or an
- *            instance grid), the squares' XTEA keys, the varp values and the
- *            varbit table the multilocs resolve against.
+ *            instance grid), the varp values and the varbit table the
+ *            multilocs resolve against. No XTEA keys: a square's loc key is
+ *            read like any other record, through the executor from the
+ *            platform's persisted key store (platform/platform_map_keys.h).
  *   GATHER   the worker runs the game thread's gather (CreateTask_WorldGather's
  *            task, TaskWorker_WorldRebuild_Gather) on its program's runner --
  *            the same Assets table, loaders, load tasks and provider, its own
  *            instances, reading only the persisted store -- and replies
  *            GATHERED: the keys whose loads ended not resident (empty when
- *            the store had everything), and the textures and loc sequences
- *            the build will ask about, which live on the game thread only.
+ *            the store had everything: for an encrypted square's scenery,
+ *            also a loc key not persisted yet -- the client persists it,
+ *            Platform_IO_MapKeyPersist, and asks again), the keys whose loads
+ *            FAILED (a scenery whose persisted key does not decrypt it:
+ *            BAD_KEY), and the textures and loc sequences the build will ask
+ *            about, which live on the game thread only. A FAILED record is
+ *            built as the game thread's build has it after the same failure
+ *            (a square whose scenery failed places no locs, and the load
+ *            said so loudly on its own line); the client may instead build
+ *            that rebuild on the game thread, whose executor refuses the key.
  *            Asked again after the client has loaded what was missing. The
  *            store only grows, so a later GATHER finds more.
  *   BUILD    the facts about those textures and sequences, as the client's
@@ -88,17 +98,6 @@ enum TaskWorker_WorldRebuildMissing
 
 #define TASKWORKER_WORLD_REBUILD_MAX_CHUNKS 64
 #define TASKWORKER_WORLD_REBUILD_ZONES (4 * 13 * 13)
-#define TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE 2
-
-/* One XTEA key the client's table holds for a square (group -1: not bound to
- * a group yet; see RSCache_XteaConfigKeysForSquare). */
-struct TaskWorker_WorldRebuildKey
-{
-    int32_t map_x;
-    int32_t map_z;
-    int32_t group;
-    int32_t key[4];
-};
 
 /* One varbit of the table, as VarPManager_GetVarbit reads it. */
 struct TaskWorker_WorldRebuildVarbit
@@ -123,8 +122,6 @@ struct TaskWorker_WorldRebuildStart
     int32_t chunk_count;
     int32_t chunks[TASKWORKER_WORLD_REBUILD_MAX_CHUNKS * 2];
     int32_t zones[TASKWORKER_WORLD_REBUILD_ZONES];
-    int32_t key_count;
-    struct TaskWorker_WorldRebuildKey keys[TASKWORKER_WORLD_REBUILD_MAX_CHUNKS * TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE];
     int32_t varp_count;
     int32_t varbit_count;
     int32_t readbit[32];
@@ -134,7 +131,9 @@ struct TaskWorker_WorldRebuildStart
 };
 
 /* A GATHERED reply's head; `missing_count` (kind, id) int32 pairs follow,
- * then `texture_count` texture ids and `seq_count` sequence ids. */
+ * then `texture_count` texture ids, `seq_count` sequence ids, and
+ * `failed_count` (kind, id) pairs: the records whose loads FAILED (kinds as
+ * for missing). */
 struct TaskWorker_WorldRebuildGathered
 {
     int32_t missing_count;
@@ -151,7 +150,7 @@ struct TaskWorker_WorldRebuildGathered
     int32_t placements;
     int32_t model_faces;
     int32_t placed_faces;
-    int32_t reserved;
+    int32_t failed_count;
 };
 
 /* One texture the build asks about, as the client's provider answers. */
@@ -295,6 +294,7 @@ struct TaskWorker_WorldRebuildGatheredView
     int32_t const* missing; /* (kind, id) pairs */
     int32_t const* textures;
     int32_t const* seqs;
+    int32_t const* failed; /* (kind, id) pairs */
 };
 
 void

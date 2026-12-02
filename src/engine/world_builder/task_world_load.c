@@ -125,10 +125,14 @@ struct Task_WorldLoad
     struct WorldLoadGatherOut* out;
     struct WorldLoadAsked asked[WORLD_LOAD_ASKED_MAX];
     int asked_count;
-    /* The keys whose attempts ended NOT_RESIDENT, each once (task arena). */
+    /* The keys whose attempts ended NOT_RESIDENT, and FAILED, each once
+     * (task arena). */
     struct AssetKey* not_resident;
     int not_resident_count;
     int not_resident_cap;
+    struct AssetKey* failed;
+    int failed_count;
+    int failed_cap;
 
     struct WorldLoadIdSet underlays;
     struct WorldLoadIdSet overlays;
@@ -243,8 +247,29 @@ world_load_asked_free(
     memset(asked, 0, sizeof(*asked));
 }
 
+/* `key` into a list of keys, once. */
+static void
+world_load_note_key(
+    struct Task_WorldLoad* self,
+    struct AssetKey** list,
+    int* count,
+    int* cap,
+    struct AssetKey key)
+{
+    for( int k = 0; k < *count; k++ )
+        if( (*list)[k].kind == key.kind && (*list)[k].id == key.id && (*list)[k].variant == key.variant )
+            return;
+    if( *count == *cap )
+    {
+        *cap = *cap ? *cap * 2 : 64;
+        *list = ToriMem_Realloc(ToriRS_TaskMem(&self->task), *list, (size_t)*cap * sizeof(**list));
+        assert(*list);
+    }
+    (*list)[(*count)++] = key;
+}
+
 /* After a wait: the keys of its fan-outs whose attempts ended NOT_RESIDENT,
- * each noted once; the fan-outs are done with. */
+ * or FAILED, each noted once; the fan-outs are done with. */
 static void
 world_load_note_outcomes(struct Task_WorldLoad* self)
 {
@@ -257,24 +282,11 @@ world_load_note_outcomes(struct Task_WorldLoad* self)
 
         for( int i = 0; i < asked->count; i++ )
         {
-            struct AssetKey const key = asked->keys[i];
-            int seen = 0;
-
-            if( asked->outcomes[i] != ASSET_OUTCOME_NOT_RESIDENT )
-                continue;
-            for( int k = 0; k < self->not_resident_count && !seen; k++ )
-                seen = self->not_resident[k].kind == key.kind && self->not_resident[k].id == key.id &&
-                       self->not_resident[k].variant == key.variant;
-            if( seen )
-                continue;
-            if( self->not_resident_count == self->not_resident_cap )
-            {
-                self->not_resident_cap = self->not_resident_cap ? self->not_resident_cap * 2 : 64;
-                self->not_resident = ToriMem_Realloc(ToriRS_TaskMem(&self->task), self->not_resident,
-                    (size_t)self->not_resident_cap * sizeof(*self->not_resident));
-                assert(self->not_resident);
-            }
-            self->not_resident[self->not_resident_count++] = key;
+            if( asked->outcomes[i] == ASSET_OUTCOME_NOT_RESIDENT )
+                world_load_note_key(self, &self->not_resident, &self->not_resident_count, &self->not_resident_cap,
+                    asked->keys[i]);
+            else if( asked->outcomes[i] == ASSET_OUTCOME_FAILED )
+                world_load_note_key(self, &self->failed, &self->failed_count, &self->failed_cap, asked->keys[i]);
         }
     }
     for( int a = 0; a < self->asked_count; a++ )
@@ -331,6 +343,12 @@ world_load_write_out(struct Task_WorldLoad* self)
     if( self->not_resident_count > 0 )
         memcpy(out->not_resident, self->not_resident, (size_t)self->not_resident_count * sizeof(struct AssetKey));
     out->not_resident_count = self->not_resident_count;
+    out->failed = ToriMem_Alloc(
+        ToriMem_Assets(), (size_t)(self->failed_count > 0 ? self->failed_count : 1) * sizeof(struct AssetKey));
+    assert(out->failed);
+    if( self->failed_count > 0 )
+        memcpy(out->failed, self->failed, (size_t)self->failed_count * sizeof(struct AssetKey));
+    out->failed_count = self->failed_count;
     out->textures = world_load_ids_out(self->textures.items, self->textures.count);
     out->texture_count = self->textures.count;
     out->seqs = world_load_ids_out(self->seqs.items, self->seqs.count);
@@ -347,6 +365,7 @@ WorldLoadGatherOut_Reset(struct WorldLoadGatherOut* out)
 {
     assert(out);
     ToriMem_Free(ToriMem_Assets(), out->not_resident);
+    ToriMem_Free(ToriMem_Assets(), out->failed);
     ToriMem_Free(ToriMem_Assets(), out->textures);
     ToriMem_Free(ToriMem_Assets(), out->seqs);
     ToriMem_Free(ToriMem_Assets(), out->models);
@@ -768,6 +787,7 @@ Task_WorldLoad_Free(struct ToriRS_Task* task_base)
     for( int a = 0; a < self->asked_count; a++ )
         world_load_asked_free(self, &self->asked[a]);
     ToriMem_Free(ToriRS_TaskMem(&self->task), self->not_resident);
+    ToriMem_Free(ToriRS_TaskMem(&self->task), self->failed);
     idset_free(&self->underlays);
     idset_free(&self->overlays);
     idset_free(&self->textures);

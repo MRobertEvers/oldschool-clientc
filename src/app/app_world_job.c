@@ -854,22 +854,6 @@ app_world_rebuild_start(struct App* app)
     memcpy(st->chunks, job->chunks, (size_t)job->chunk_count * 2 * sizeof(int32_t));
     if( job->have_zones )
         memcpy(st->zones, job->zones, sizeof(st->zones));
-    for( int c = 0; c < job->chunk_count; c++ )
-    {
-        struct RSCache_XteaSquareKey keys[TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE];
-        int const n = RSCache_XteaConfigKeysForSquare(
-            job->chunks[c * 2], job->chunks[c * 2 + 1], keys, TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE);
-
-        for( int k = 0; k < n; k++ )
-        {
-            struct TaskWorker_WorldRebuildKey* out = &st->keys[st->key_count++];
-
-            out->map_x = job->chunks[c * 2];
-            out->map_z = job->chunks[c * 2 + 1];
-            out->group = keys[k].group;
-            memcpy(out->key, keys[k].key, sizeof(out->key));
-        }
-    }
     st->varp_count = varps->varp_count;
     st->varbit_count = varps->varbit_count;
     _Static_assert(sizeof(st->readbit) == sizeof(varps->readbit), "the readbit masks travel whole");

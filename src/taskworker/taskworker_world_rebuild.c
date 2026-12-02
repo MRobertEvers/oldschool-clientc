@@ -133,12 +133,13 @@ TaskWorker_WorldRebuild_ClientGathered(
     assert(reply);
     assert(size >= (int)sizeof(out->head));
     memcpy(&out->head, reply, sizeof(out->head));
-    assert(size == (int)sizeof(out->head) +
-                       (out->head.missing_count * 2 + out->head.texture_count + out->head.seq_count) *
-                           (int)sizeof(int32_t));
+    assert(size == (int)sizeof(out->head) + (out->head.missing_count * 2 + out->head.texture_count +
+                                                out->head.seq_count + out->head.failed_count * 2) *
+                                               (int)sizeof(int32_t));
     out->missing = (int32_t const*)(reply + sizeof(out->head));
     out->textures = out->missing + out->head.missing_count * 2;
     out->seqs = out->textures + out->head.texture_count;
+    out->failed = out->seqs + out->head.seq_count;
 }
 
 void
@@ -958,7 +959,7 @@ wr_placed_faces(
     return faces > INT32_MAX ? INT32_MAX : (int32_t)faces;
 }
 
-/* A key the gather found not resident, as GATHERED names it (the kinds a
+/* A key the gather found not resident, or failed, as GATHERED names it (the kinds a
  * gather asks for: squares, underlays, flotypes, locs, models; textures are
  * the client's). */
 static void
@@ -999,12 +1000,13 @@ wr_gathered_block(struct TaskWorker_WorldRebuild* self)
     struct ToriPlatform_WorkerIOExecStats const now = ToriPlatform_WorkerIOExec_Stats(self->runner->exec);
     int32_t* at;
     void* block;
-    int const n = out->not_resident_count * 2 + out->texture_count + out->seq_count;
+    int const n = out->not_resident_count * 2 + out->texture_count + out->seq_count + out->failed_count * 2;
 
     memset(&head, 0, sizeof(head));
     head.missing_count = out->not_resident_count;
     head.texture_count = out->texture_count;
     head.seq_count = out->seq_count;
+    head.failed_count = out->failed_count;
     head.store_reads = (int32_t)(now.reads - self->exec_t0.reads);
     head.squares = self->window.chunk_count;
     head.locs = out->loc_count;
@@ -1029,6 +1031,11 @@ wr_gathered_block(struct TaskWorker_WorldRebuild* self)
         *at++ = out->textures[i];
     for( int i = 0; i < out->seq_count; i++ )
         *at++ = out->seqs[i];
+    for( int i = 0; i < out->failed_count; i++ )
+    {
+        wr_missing_of(out->failed[i], &at[0], &at[1]);
+        at += 2;
+    }
     return block;
 }
 
@@ -1041,7 +1048,7 @@ wr_gather_report(struct TaskWorker_WorldRebuild* self)
     if( self->start.timing )
         TORIRS_REPORT(
             "world_rebuild_worker: gather zone=%d,%d round=%d reads=%u read_rounds=%u not_resident=%u "
-            "total=%.1fms missing=%d models=%d locs=%d\n",
+            "total=%.1fms missing=%d failed=%d models=%d locs=%d\n",
             self->start.zone_x,
             self->start.zone_z,
             self->gather_rounds,
@@ -1050,6 +1057,7 @@ wr_gather_report(struct TaskWorker_WorldRebuild* self)
             now.not_resident - self->exec_t0.not_resident,
             wr_now_ms() - self->gather_t0_ms,
             self->out.not_resident_count,
+            self->out.failed_count,
             self->out.model_count,
             self->out.loc_count);
     self->gather_rounds++;
@@ -1296,10 +1304,9 @@ TaskWorker_WorldRebuild_Create(
     self->varps.varbit_types = self->varbits;
     memcpy(self->varps.readbit, self->start.readbit, sizeof(self->varps.readbit));
 
-    /* The window, as the shared gather and build take it. The squares' XTEA
-     * keys the start carries are not read here: the runner's executor reads
-     * a square the store holds unencrypted, and a key's way to it is the
-     * platform's (branch xtea-platform). */
+    /* The window, as the shared gather and build take it. An encrypted
+     * square's loc key is the scenery load's own read (TORIRS_IOK_MAP_KEY),
+     * answered by the runner's executor from the persisted key store. */
     assert(self->start.chunk_count >= 0);
     assert(self->start.chunk_count <= TASKWORKER_WORLD_REBUILD_MAX_CHUNKS);
     self->window.kind = self->start.kind;
