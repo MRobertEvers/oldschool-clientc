@@ -16,6 +16,10 @@ app_point_in_chat(
     struct App const* app,
     int x,
     int y);
+static int
+app_chat_lock_wanted(void);
+static int32_t
+app_chat_lock_line(struct App const* app);
 
 struct RS_ChatFilters
 app_chat_filters(struct App const* app)
@@ -38,7 +42,8 @@ app_chat_node_index(struct App const* app)
     struct UITreeComponent const* node;
     int32_t idx;
 
-    if( !app || !app->tree )
+    assert(app);
+    if( !app->tree )
         return -1;
     idx = app->slots.chat_index;
     if( idx < 0 || (uint32_t)idx >= app->tree->component_count )
@@ -137,24 +142,50 @@ app_point_in_chat(
 int
 app_iface_text_input_focused(struct App const* app)
 {
-    struct VarCIds const* ids =
-        varc_ids_for_revision(app->net && app->net->rev ? (int)app->net->rev->revision : 0);
+    struct VarCIds const* ids;
 
     assert(app);
+    ids = varc_ids_for_revision(app->net && app->net->rev ? (int)app->net->rev->revision : 0);
     if( ids->interface_input_active < 0 )
         return 0;
     return VarCManager_GetInt(&app->varcs, ids->interface_input_active) == 1;
 }
 
+/*
+ * A cache chatbox's typed line is taking printable keys (UIKeyboardOwners::
+ * chat_line_typing). On the web the press-Enter line says so itself: open or
+ * not. Elsewhere a cache lane has no open state -- script 73 types every
+ * printable key into the line -- and the line holding text is the sign that a
+ * message is being typed. A lane whose client paints its own chatbox has
+ * real focus instead (app_chat_focus_tick), and it is counted there.
+ */
 static int
-app_text_input_owned(
+app_chat_line_typing(struct App const* app)
+{
+    struct VarCIds const* ids;
+
+    assert(app);
+    if( !app->tree || app_chat_node_index(app) >= 0 )
+        return 0;
+    if( app_chat_lock_wanted() )
+        return app_chat_lock_line(app) >= 0 && UIChatLine_Open(&app->chat_line);
+    ids = varc_ids_for_revision(app->net && app->net->rev ? (int)app->net->rev->revision : 0);
+    if( ids->chatbox_input_string < 0 )
+        return 0;
+    return VarCManager_GetString(&app->varcs, ids->chatbox_input_string)[0] != '\0';
+}
+
+static void
+app_keyboard_owners(
     struct App const* app,
-    int count_chrome)
+    int count_chrome,
+    struct UIKeyboardOwners* out)
 {
     struct UIKeyboardOwners owners;
     struct VarCIds const* ids;
 
     assert(app);
+    assert(out);
     ids = varc_ids_for_revision(app->net && app->net->rev ? (int)app->net->rev->revision : 0);
 
     owners.chat_line_present = app_chat_node_index(app) >= 0;
@@ -167,8 +198,33 @@ app_text_input_owned(
             : -1;
     owners.tree_input_focus_id = app->tree ? UITree_InputFocusId(app->tree) : -1;
     owners.chrome_field_focused = count_chrome && app_chrome_holds_keyboard(app) != 0;
+    owners.chat_line_typing = app_chat_line_typing(app) != 0;
+    *out = owners;
+}
 
+static int
+app_text_input_owned(
+    struct App const* app,
+    int count_chrome)
+{
+    struct UIKeyboardOwners owners;
+
+    assert(app);
+    app_keyboard_owners(app, count_chrome, &owners);
     return UIKeyboard_TextInputFocused(&owners) ? 1 : 0;
+}
+
+/* A binding on a printable key -- the side-apps' debug hotkeys -- is held
+ * while that key would be typed into something, the cache chat line included
+ * (UIKeyboard_PrintableKeysTaken). */
+int
+app_printable_keys_taken(struct App const* app)
+{
+    struct UIKeyboardOwners owners;
+
+    assert(app);
+    app_keyboard_owners(app, 1, &owners);
+    return UIKeyboard_PrintableKeysTaken(&owners) ? 1 : 0;
 }
 
 int
@@ -346,14 +402,15 @@ app_chat_lock_wanted(void)
  * and Space are left alone. -1 too where the client paints its own chatbox:
  * app_chat_focus_tick owns focus there. */
 static int32_t
-app_chat_lock_line(struct App* app)
+app_chat_lock_line(struct App const* app)
 {
     int32_t idx;
 
     assert(app);
     if( !app_chat_lock_wanted() || !app->tree || app_chat_node_index(app) >= 0 )
         return -1;
-    idx = UITree_RoleNodeByName(app->tree, &app->ui_roles, "chat_input");
+    /* The role table memoises its answers: a const App still fills it. */
+    idx = UITree_RoleNodeByName(app->tree, (struct UITreeRoleTable*)&app->ui_roles, "chat_input");
     if( idx < 0 || UITree_NodeOrAncestorDisplayHidden(app->tree, idx) )
         return -1;
     return idx;

@@ -842,6 +842,11 @@ app_text_input_focused(struct App const* app);
 int
 app_text_input_focused_outside_chrome(struct App const* app);
 
+/* A binding on a printable key may not fire: a text input has focus, or a
+ * cache chatbox's typed line is taking the key (UIKeyboard_PrintableKeysTaken). */
+int
+app_printable_keys_taken(struct App const* app);
+
 int
 app_chrome_holds_keyboard(struct App const* app);
 
