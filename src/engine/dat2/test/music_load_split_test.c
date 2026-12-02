@@ -424,6 +424,23 @@ main(
     uint64_t longest_read = 0;
     uint64_t whole_us;
 
+    /* Every check below compares runs against the cache; without it each song
+     * would only SKIP and the thread check would read a run that never
+     * happened as "no decode went to the worker thread" (a worktree's `..`
+     * holds no cache: pass the main checkout, as the make target cannot). */
+    {
+        char path[1024];
+        struct RSCache_Dat2Disk* probe;
+
+        snprintf(path, sizeof(path), "%s/cache.osrs239", root);
+        probe = RSCache_Dat2DiskNewFromDirectory(path);
+        if( !probe )
+        {
+            printf("music_load_split_test: %s is needed (run it with the directory that holds it)\n", path);
+            return 2;
+        }
+        RSCache_Dat2DiskFree(probe);
+    }
     whole_us = uncut_unpack_us(root, "cache.osrs239", "osrs239", UNCUT_TRACK);
     g_unit_limit_us = whole_us / LONGEST_DECODE_STEP_DIVISOR;
     run_song(root, "cache.osrs239", "osrs239", 0, 0, 0, NULL, NULL, NULL);
