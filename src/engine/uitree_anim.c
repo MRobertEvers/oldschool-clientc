@@ -34,8 +34,9 @@ struct ToriDraw_ModelHandle
 UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene, struct UITreeModelRenderCache* cache,
                        int model_id, int sequence, int frame)
 {
+    assert(scene);
+    assert(cache);
     struct ToriDraw_ModelHandle source = ToriDraw_SceneModelGet(scene, model_id);
-    if( !cache ) return source;
     if( sequence < 0 || !ToriDraw_ModelKindIsFull(source.kind) || !source.u.model.model )
     {
         if( cache->release ) cache->release(cache->data);
@@ -44,7 +45,38 @@ UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene, struct UITreeModelRenderCa
         return source;
     }
     struct ToriDraw_Animation* animation = ToriDraw_SceneAnimationGet(scene, sequence);
-    if( !animation || (!animation->base && !animation->skeletal) || animation->frame_count <= 0 ) return source;
+    /*
+     * Not registered: the sequence is still loading. Draw nothing until it
+     * lands, rather than the bind pose. The welcome screen's model1 (the
+     * archive guardian, seq 14746, skeletal) arrives in the same packet as
+     * its sequence; its model is resident a tick before the sequence, and
+     * drawing it then showed one frame of the guardian hanging limp, high in
+     * its box. UITreeAnim_Advance returns non-zero on the tick the sequence
+     * lands, which redraws the widget, now posed.
+     *
+     * What a player of the reference sees, reached a different way. The
+     * deob's IfType model getter (class308.method7279) poses through
+     * class371.method8570, which does return the unposed model
+     * (method4808(true)) when the frameset (Statics.method2683) or skeleton
+     * (method8563, Statics.method5169) is missing. But its archive read
+     * (class532.method11882 -> class535.method11792) reads a group that is on
+     * disk SYNCHRONOUSLY (ArchiveDisk class527.method11638, stored by
+     * method11932) inside that same call, so with the cache on disk the
+     * frames are there on the first draw and the unposed branch is only
+     * reached for a group still to be fetched from the network. Our loads are
+     * asynchronous and land a tick after the model, so drawing the unposed
+     * model here would show it on every login; staying empty does not.
+     *
+     * DEVIATION, accepted by the owner 2026-12-02: the reference draws the
+     * guardian posed in the welcome screen's first frame; here its box is
+     * empty for a frame or two until the sequence lands. That is fine. Do not
+     * "restore parity" by drawing the unposed model while loading.
+     *
+     * Registered but empty is the load task's "unavailable" sentinel: no
+     * frames will ever come, so the rest pose is the only pose there is.
+     */
+    if( !animation ) return (struct ToriDraw_ModelHandle){ .kind = TORIDRAWMK_NONE };
+    if( (!animation->base && !animation->skeletal) || animation->frame_count <= 0 ) return source;
     if( frame < 0 || frame >= animation->frame_count ) frame = 0;
     uint64_t revision = ToriDraw_SceneModelRevision(scene, model_id);
     struct WidgetModelPose* pose = cache->data;
@@ -171,7 +203,7 @@ UITreeAnim_Advance(
             continue;
 
         anim = ToriDraw_SceneAnimationGet(scene, seq);
-        /* Not registered: load still in flight — rest pose until it lands.
+        /* Not registered: load still in flight — not drawn until it lands.
          * Registered but empty: the load task's unavailable sentinel — skip. */
         if( !anim || (!anim->base && !anim->skeletal) || anim->frame_count <= 0 )
         {

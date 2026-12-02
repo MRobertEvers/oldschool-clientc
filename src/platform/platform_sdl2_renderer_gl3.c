@@ -2131,27 +2131,38 @@ gl3_draw_font_glyphs(
     gl3_batch2d_reset(renderer);
 }
 
+/* One laid-out box line, from the style it starts in: a line the box wrapped
+ * onto keeps the colour the line before it ended in. */
 static void
-gl3_draw_font_glyphs_len(
+gl3_draw_font_box_line(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3FontSlot* slot,
     struct ToriDraw_Font* font,
-    char const* text,
-    int len,
-    int x,
-    int y,
-    int default_color_rgb,
-    float alpha,
+    struct ToriDraw_FontBoxLine const* line,
+    int dx,
+    int dy,
+    int color,
     bool shadow)
 {
-    char tmp[4096];
-    if( len <= 0 )
+    assert(slot);
+    assert(slot->baked);
+    if( slot->texture == 0u )
         return;
-    if( len >= (int)sizeof(tmp) )
-        len = (int)sizeof(tmp) - 1;
-    memcpy(tmp, text, (size_t)len);
-    tmp[len] = '\0';
-    gl3_draw_font_glyphs(renderer, slot, font, tmp, x, y, default_color_rgb, alpha, shadow, false);
+
+    gl3_flush_2d_batch(renderer);
+
+    struct GL3FontGlyphCtx ctx = {
+        .renderer = renderer,
+        .slot = slot,
+        .alpha = 1.0f,
+        .shadow = shadow,
+        .quad_count = 0,
+    };
+    ToriDraw_FontVisitBoxLine(
+        font, line, dx, dy, color, gl3_font_glyph_callback, gl3_font_icon_callback, &ctx);
+
+    gl3_flush_2d_batch(renderer);
+    gl3_batch2d_reset(renderer);
 }
 
 static void
@@ -2163,7 +2174,7 @@ gl3_draw_font_box(
 {
     struct ToriDraw_FontBoxLine lines[TORIDRAW_FONT_BOX_MAX_LINES];
     int const line_count = ToriDraw2D_LayoutStringBox(
-        font, cmd->x, cmd->y, cmd->w, cmd->h, cmd->text, cmd->center, cmd->y_align,
+        font, cmd->x, cmd->y, cmd->w, cmd->h, cmd->text, cmd->color, cmd->center, cmd->y_align,
         cmd->line_height, lines);
 
     for( int i = 0; i < line_count; i++ )
@@ -2172,29 +2183,9 @@ gl3_draw_font_box(
         for( int pass=0;pass<ToriDraw_FontShadowPassCount(cmd->shadowed);++pass )
         {
             int dx,dy;ToriDraw_FontShadowOffset(cmd->shadowed,pass,&dx,&dy);
-            gl3_draw_font_glyphs_len(
-                renderer,
-                slot,
-                font,
-                line->text,
-                line->len,
-                line->x + dx,
-                line->y + dy,
-                cmd->color,
-                1.0f,
-                true);
+            gl3_draw_font_box_line(renderer, slot, font, line, dx, dy, cmd->color, true);
         }
-        gl3_draw_font_glyphs_len(
-            renderer,
-            slot,
-            font,
-            line->text,
-            line->len,
-            line->x,
-            line->y,
-            cmd->color,
-            1.0f,
-            false);
+        gl3_draw_font_box_line(renderer, slot, font, line, 0, 0, cmd->color, false);
     }
 }
 
@@ -2897,6 +2888,7 @@ gl3_ev_font(
                 command->u.font.w,
                 command->u.font.h,
                 command->u.font.text,
+                command->u.font.color,
                 command->u.font.center,
                 command->u.font.y_align,
                 command->u.font.line_height,

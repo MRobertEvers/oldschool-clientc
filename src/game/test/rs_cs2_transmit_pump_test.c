@@ -1596,6 +1596,16 @@ test_widget_animation_instances(void)
     (void)UITreeAnim_ModelForDraw(scene, cache, 102, 202, 0);
     posed = UITreeAnim_ModelForDraw(scene, cache, 102, 202, 1);
     CHECK(posed.u.model.model->vertices_x[0] == 207, "private pose captures a missing bind pose before animation");
+    /* A sequence not registered yet is still loading: nothing is drawn. The
+     * welcome screen's guardian (model1, seq 14746) used to show one frame of
+     * its bind pose -- limp, high in the box -- before the sequence landed. */
+    struct ToriDraw_ModelHandle loading = UITreeAnim_ModelForDraw(scene, cache, 101, 404, 0);
+    CHECK(loading.kind == TORIDRAWMK_NONE, "a widget whose sequence is still loading is not drawn");
+    /* The load task's unavailable sentinel (registered, no frames) will never
+     * pose, so the rest pose is drawn. */
+    ToriDraw_SceneAnimationAdd(scene, 404, calloc(1, sizeof(struct ToriDraw_Animation)));
+    struct ToriDraw_ModelHandle rest = UITreeAnim_ModelForDraw(scene, cache, 101, 404, 0);
+    CHECK(rest.u.model.model == replacement, "a widget whose sequence is unavailable draws its rest pose");
     fixture_free(&fx);
     ToriDraw_SceneFree(scene);
 }

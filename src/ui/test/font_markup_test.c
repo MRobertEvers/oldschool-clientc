@@ -202,6 +202,33 @@ visit_glyph_count(
     return ctx.count;
 }
 
+/** Glyphs a laid-out box line walks to, and how many of them came in `rgb`. */
+struct ColorVisit
+{
+    int rgb;
+    int count;
+    int matching;
+};
+
+static void
+color_visit_glyph(
+    void* ctx,
+    struct ToriDraw_Font* font,
+    int gi,
+    int x,
+    int y,
+    int color_rgb)
+{
+    struct ColorVisit* visit = ctx;
+    (void)font;
+    (void)gi;
+    (void)x;
+    (void)y;
+    visit->count++;
+    if( color_rgb == visit->rgb )
+        visit->matching++;
+}
+
 struct IconVisit
 {
     int count;
@@ -375,11 +402,11 @@ main(void)
         int const lh = font->line_height > 0 ? font->line_height : 1;
         int const box_h = lh * 2 + 4;
         int const top_n =
-            ToriDraw2D_LayoutStringBox(font, 0, 0, 56, box_h, "Game<br> ", 1, 1, 0, top);
+            ToriDraw2D_LayoutStringBox(font, 0, 0, 56, box_h, "Game<br> ", TEXT_RGB, 1, 1, 0, top);
         int const bottom_n =
-            ToriDraw2D_LayoutStringBox(font, 0, 0, 56, box_h, "<br>On", 1, 1, 0, bottom);
+            ToriDraw2D_LayoutStringBox(font, 0, 0, 56, box_h, "<br>On", TEXT_RGB, 1, 1, 0, bottom);
         int const alone_n =
-            ToriDraw2D_LayoutStringBox(font, 0, 0, 56, box_h, "Game", 1, 1, 0, alone);
+            ToriDraw2D_LayoutStringBox(font, 0, 0, 56, box_h, "Game", TEXT_RGB, 1, 1, 0, alone);
         check(top_n == 1 && bottom_n == 1 && alone_n == 1, "blank lines are not handed out to draw");
         check(
             top_n == 1 && bottom_n == 1 && bottom[0].y - top[0].y == lh,
@@ -387,6 +414,67 @@ main(void)
         check(
             top_n == 1 && alone_n == 1 && top[0].y < alone[0].y,
             "\"Game<br> \" sits above a lone \"Game\" in the same box");
+    }
+    /* A wrap is not a `<br>`. The deob's drawLines (class671 method14513)
+     * resets the style once, before its first line, and its per-line draw
+     * (method14490) never does: a colour, underline or strike set before a
+     * wrap is still on after it, and only `<br>` (method14556) ends it. The
+     * chat's green "Did you know? ..." tip turned black where it wrapped. */
+    printf("a wrapped line keeps the style the line before it ended in\n");
+    {
+        struct ToriDraw_FontBoxLine lines[TORIDRAW_FONT_BOX_MAX_LINES];
+        int const box_w = ToriDraw2D_MeasureString(font, "aaaa") + 2;
+        int const box_h = CANVAS_H - 4;
+        int n;
+
+        n = ToriDraw2D_LayoutStringBox(
+            font, 0, 0, box_w, box_h, "<col=00ff00>aaaa bbbb", TEXT_RGB, 0, 0, 0, lines);
+        check(n == 2, "two words in a one-word box take two lines");
+        check(n == 2 && lines[0].style.color == TEXT_RGB, "the first line starts in the box colour");
+        check(
+            n == 2 && lines[1].style.color == 0x00ff00,
+            "the wrapped line starts in the colour the first line ended in");
+        if( n == 2 )
+        {
+            struct ColorVisit visit = { 0x00ff00, 0, 0 };
+            ToriDraw_FontVisitBoxLine(font, &lines[1], 0, 0, TEXT_RGB, color_visit_glyph, NULL, &visit);
+            check(
+                visit.count == 4 && visit.matching == 4,
+                "the GPU glyph walk draws the wrapped word in that colour");
+        }
+
+        n = ToriDraw2D_LayoutStringBox(
+            font, 0, 0, box_w, box_h, "<col=00ff00>aaaa</col> bbbb", TEXT_RGB, 0, 0, 0, lines);
+        check(n == 2 && lines[1].style.color == TEXT_RGB, "a </col> before the wrap still ends it");
+
+        n = ToriDraw2D_LayoutStringBox(
+            font, 0, 0, box_w, box_h, "<u=ff0000><str>aaaa bbbb", TEXT_RGB, 0, 0, 0, lines);
+        check(
+            n == 2 && lines[1].style.underline == 0xff0000 &&
+                lines[1].style.strike == TORIDRAW_FONT_STRIKE_DEFAULT_RGB,
+            "an underline and a strike carry past the wrap too");
+
+        n = ToriDraw2D_LayoutStringBox(
+            font, 0, 0, CANVAS_W, box_h, "<col=00ff00><u=ff0000><str>aaaa<br>bbbb", TEXT_RGB, 0, 0, 0,
+            lines);
+        check(
+            n == 2 && lines[1].style.color == TEXT_RGB && lines[1].style.underline == -1 &&
+                lines[1].style.strike == -1,
+            "a <br> puts the box style back");
+
+        canvas_init(canvas);
+        ToriDraw2D_DrawStringBox(
+            font, &canvas->view_port, 0, 0, CANVAS_W, box_h, "<col=00ff00>aaaa bbbb", TEXT_RGB, 0, 0, 0,
+            0, canvas->pixels);
+        int const wide_green = canvas_count(canvas, (int)0xFF00FF00);
+        canvas_init(canvas);
+        ToriDraw2D_DrawStringBox(
+            font, &canvas->view_port, 0, 0, box_w, box_h, "<col=00ff00>aaaa bbbb", TEXT_RGB, 0, 0, 0,
+            0, canvas->pixels);
+        check(
+            wide_green > 0 && canvas_count(canvas, (int)0xFF00FF00) == wide_green &&
+                canvas_count(canvas, (int)(0xFF000000u | TEXT_RGB)) == 0,
+            "the software draw paints both lines green, none in the box colour");
     }
     /* `<img=N>` draws mod icon N with its bottom on the line's baseline and
      * advances by its width (deob class671 method14459 and the draw loop); an
