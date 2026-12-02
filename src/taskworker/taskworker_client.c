@@ -59,6 +59,48 @@ TaskWorker_ClientWouldThreadDetached(
     return taskworker_threaded_admits(service, peak_bytes ? peak_bytes : type->peak_bytes, 0);
 }
 
+size_t
+TaskWorker_ClientReserve(
+    struct TaskWorker_Service* service,
+    int kind)
+{
+    size_t peak_bytes;
+
+    assert(service);
+    peak_bytes = TaskWorker_TypeOf(kind)->peak_bytes;
+    assert(peak_bytes > 0);
+    if( !taskworker_threaded_admits(service, peak_bytes, 0) )
+        return 0;
+    service->reserved_bytes += peak_bytes;
+    return peak_bytes;
+}
+
+void
+TaskWorker_ClientReserveRelease(
+    struct TaskWorker_Service* service,
+    size_t reserved_bytes)
+{
+    assert(service);
+    if( reserved_bytes == 0 )
+        return;
+    assert(service->reserved_bytes >= reserved_bytes);
+    service->reserved_bytes -= reserved_bytes;
+}
+
+int
+TaskWorker_ClientChooseReserved(
+    struct ToriRS_IOBatch* io,
+    int kind,
+    size_t* reserved_bytes)
+{
+    assert(io);
+    assert(io->workers);
+    assert(reserved_bytes);
+    TaskWorker_ClientReserveRelease(io->workers, *reserved_bytes);
+    *reserved_bytes = 0;
+    return TaskWorker_ClientChoose(io, kind, 0);
+}
+
 int
 TaskWorker_ClientImpl(struct TaskWorker_Client const* client)
 {

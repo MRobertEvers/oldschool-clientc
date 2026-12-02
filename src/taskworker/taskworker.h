@@ -741,6 +741,35 @@ TaskWorker_ClientWouldThreadDetached(
     int kind,
     size_t peak_bytes);
 
+/*
+ * THE PLAN THAT HOLDS: TaskWorker_ClientWouldThreadDetached's answer, and
+ * when it is yes the room it found is RESERVED for the client until its
+ * open, so nothing admitted in between (an audio conversation opened by the
+ * same packets) can take it. Returns the bytes reserved (0: no thread; the
+ * client is the inline implementation from the start). The client opens with
+ * TaskWorker_ClientChooseReserved, which gives the reservation back and
+ * chooses in one step; a client that never opens gives it back with
+ * TaskWorker_ClientReserveRelease (0 accepted).
+ */
+size_t
+TaskWorker_ClientReserve(
+    struct TaskWorker_Service* service,
+    int kind);
+
+void
+TaskWorker_ClientReserveRelease(
+    struct TaskWorker_Service* service,
+    size_t reserved_bytes);
+
+/* TaskWorker_ClientChoose for a client that holds a reservation: the room it
+ * reserved is given back and the choice made in the same step (*reserved is
+ * zeroed). THREADED unless the worker was lost meanwhile. */
+int
+TaskWorker_ClientChooseReserved(
+    struct ToriRS_IOBatch* io,
+    int kind,
+    size_t* reserved_bytes);
+
 /* The implementation the client's conversation is (TASKWORKER_IMPL_NONE when
  * closed). */
 int

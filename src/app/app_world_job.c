@@ -653,20 +653,74 @@ app_world_stage_expect_fits(
     return app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap);
 }
 
+/*
+ * The scenes this session has built, by zone: how many records each was
+ * (the static pool after its commit). A revisit's size is known before
+ * anything is gathered -- GATHERED cannot say it (the elements a build makes
+ * are 0.7 to 2.8 times the loc placements GATHERED counts, measured on twelve
+ * scenes), BUILT can only after the conversation has gathered and built.
+ */
+#define APP_WORLD_SIZES_KEPT 16
+
+static struct
+{
+    int zone_x;
+    int zone_z;
+    int records;
+} s_world_sizes[APP_WORLD_SIZES_KEPT];
+static int s_world_sizes_next;
+
+static int
+app_world_size_known(
+    int zone_x,
+    int zone_z)
+{
+    for( int i = 0; i < APP_WORLD_SIZES_KEPT; i++ )
+        if( s_world_sizes[i].records > 0 && s_world_sizes[i].zone_x == zone_x && s_world_sizes[i].zone_z == zone_z )
+            return s_world_sizes[i].records;
+    return 0;
+}
+
+static void
+app_world_size_note(
+    int zone_x,
+    int zone_z,
+    int records)
+{
+    for( int i = 0; i < APP_WORLD_SIZES_KEPT; i++ )
+        if( s_world_sizes[i].records > 0 && s_world_sizes[i].zone_x == zone_x && s_world_sizes[i].zone_z == zone_z )
+        {
+            s_world_sizes[i].records = records;
+            return;
+        }
+    s_world_sizes[s_world_sizes_next].zone_x = zone_x;
+    s_world_sizes[s_world_sizes_next].zone_z = zone_z;
+    s_world_sizes[s_world_sizes_next].records = records;
+    s_world_sizes_next = (s_world_sizes_next + 1) % APP_WORLD_SIZES_KEPT;
+}
+
 /* Whether the job could stage now -- app_world_rebuild_stage_fits's two
- * bounds on the same estimate, asked quietly at the job's start. A job that
- * could not is built in place at its commit, from records on this thread:
- * the threaded implementation would only add its conversation in front of
- * that build, so such a job is never threaded. */
+ * bounds, asked quietly at the job's start, on the larger of the scene it
+ * replaces and, for a zone built before this session, that build's size. A
+ * job that could not is built in place at its commit, from records on this
+ * thread: the threaded implementation would only add its conversation in
+ * front of that build, so such a job is never threaded. */
 static int
 app_world_stage_would_fit(struct App* app)
 {
-    int const estimate = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
+    struct WorldRebuildJob const* job;
+    int replaced;
+    int known;
+    int estimate;
     uint64_t in_use;
     uint64_t need;
     uint64_t cap;
 
     assert(app);
+    job = &app->world_job;
+    replaced = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
+    known = job->have_zones || job->zone_x < 0 ? 0 : app_world_size_known(job->zone_x, job->zone_z);
+    estimate = known > replaced ? known : replaced;
     if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
         app_world_stage_element_limit() )
         return 0;
@@ -851,6 +905,9 @@ struct TaskWorker_Threaded_WorldRebuild
     struct App* app;
     long serial;
     struct TaskWorker_Client worker;
+    /* The worker room the job reserved for this client's open (bytes; 0 once
+     * opened or given back). */
+    size_t reserved;
     int pending;
     /* A cold store's missing models, fetched into the store for the worker
      * and dropped (CreateTask_Dat2GroupTouch): this thread never decodes
@@ -1532,10 +1589,10 @@ TaskWorker_Threaded_WorldRebuild_Run(
     if( WorldBuilder_TimingOn() )
         job->report.t_start_ms = WorldBuilder_TimingNowMs();
     /* THE ONE CHOICE (taskworker.h), at the open: the job asked
-     * TaskWorker_ClientWouldThread when it chose this implementation; a
-     * thread that is not there now (it could not start) sends the rebuild to
-     * TaskWorker_Inline_WorldRebuild. */
-    if( TaskWorker_ClientChoose(io, TASKWORKER_KIND_WORLD_REBUILD, 0) != TASKWORKER_IMPL_THREADED )
+     * TaskWorker_ClientReserve when it chose this implementation and holds
+     * the room; a thread that is not there now (it could not start, or was
+     * lost) sends the rebuild to TaskWorker_Inline_WorldRebuild. */
+    if( TaskWorker_ClientChooseReserved(io, TASKWORKER_KIND_WORLD_REBUILD, &self->reserved) != TASKWORKER_IMPL_THREADED )
     {
         app_world_rebuild_abandon(self, "found no thread at its open");
         PT_EXIT(&self->pt);
@@ -1883,6 +1940,8 @@ TaskWorker_Threaded_WorldRebuild_Free(struct ToriRS_Task* task_base)
     struct TaskWorker_Threaded_WorldRebuild* self = (struct TaskWorker_Threaded_WorldRebuild*)task_base;
     struct App* app = self->app;
 
+    /* Cancelled before its open: the room the job reserved goes back. */
+    TaskWorker_ClientReserveRelease(app->workers, self->reserved);
     /* A cancel mid-round: the store fetches run to their end uncounted. */
     if( self->fetch_join > 0 )
         ToriRS_TaskQueue_DetachJoin(app->provider->asset_queue, &self->fetch_join);
@@ -1921,7 +1980,9 @@ static struct ToriRS_TaskVTable TaskWorker_Threaded_WorldRebuild_VTable = {
 };
 
 static struct ToriRS_Task*
-TaskWorker_Threaded_WorldRebuild_Create(struct App* app)
+TaskWorker_Threaded_WorldRebuild_Create(
+    struct App* app,
+    size_t reserved)
 {
     struct TaskWorker_Threaded_WorldRebuild* task = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*task));
 
@@ -1930,6 +1991,7 @@ TaskWorker_Threaded_WorldRebuild_Create(struct App* app)
     strcpy(task->task.name, "WorldRebuild");
     task->app = app;
     task->serial = ++g_world_job_serial;
+    task->reserved = reserved;
     PT_INIT(&task->pt);
     return &task->task;
 }
@@ -2484,14 +2546,16 @@ app_world_job_end(
 /*
  * THE PLAN, once per rebuild: would the pair's conversation, opened by the
  * job's root (a detached task on the deferred queue), get a worker thread
- * (TaskWorker_ClientWouldThreadDetached: threads allowed -- not frame-locked
- * --, no worker lost, the platform gives one, admission has room at the
- * row's figure)? Then the threaded implementation, whose open asks
- * TaskWorker_ClientChoose (the answer that holds: INLINE there is an
- * abandonment, and the rebuild starts again inline); else the inline one.
- * TORIRS_WORLD_JOB_THREADED=0 forces inline (diagnostics).
+ * (threads allowed -- not frame-locked --, no worker lost, the platform gives
+ * one, admission has room at the row's figure)? Asked through
+ * TaskWorker_ClientReserve, which keeps that room for the client until its
+ * open (TaskWorker_ClientChooseReserved), so the plan and the open cannot
+ * disagree over room (they did: an audio conversation admitted between the
+ * REBUILD and the client's first step sent a Civitas-back inline after the
+ * job had planned it threaded). Returns the bytes reserved, 0 = the inline
+ * implementation. TORIRS_WORLD_JOB_THREADED=0 forces inline (diagnostics).
  */
-static int
+static size_t
 app_world_rebuild_threaded(struct App* app)
 {
     static int forced = -2;
@@ -2504,7 +2568,7 @@ app_world_rebuild_threaded(struct App* app)
      * a dat1 cache's rebuild is the inline implementation's. */
     if( forced == 0 || !app->workers || App_FrameLocked() || app->cfg.cache_kind == APP_CACHE_DAT1 )
         return 0;
-    return TaskWorker_ClientWouldThreadDetached(app->workers, TASKWORKER_KIND_WORLD_REBUILD, 0);
+    return TaskWorker_ClientReserve(app->workers, TASKWORKER_KIND_WORLD_REBUILD);
 }
 
 void
@@ -2518,6 +2582,7 @@ App_WorldJobStart(
 {
     struct WorldRebuildJob* job;
     struct ToriRS_Task* client;
+    size_t reserved;
     uint64_t now;
 
     assert(app);
@@ -2545,9 +2610,9 @@ App_WorldJobStart(
     /* The job's root on the deferred queue (the background runner): through
      * the threaded implementation when a conversation opened now would get a
      * worker thread, else the inline one (live v3's). */
-    if( app_world_rebuild_threaded(app) && app_world_stage_would_fit(app) )
+    if( app_world_stage_would_fit(app) && (reserved = app_world_rebuild_threaded(app)) > 0 )
     {
-        client = TaskWorker_Threaded_WorldRebuild_Create(app);
+        client = TaskWorker_Threaded_WorldRebuild_Create(app, reserved);
         ToriRS_TaskJob_Start(
             &job->job,
             &app->background_runner,
@@ -2771,6 +2836,9 @@ app_world_job_commit(struct App* app)
     /* The old scene (the swap left it on the staging side) and everything
      * that kept the job's own: one scene resident from here on. */
     app_world_job_stage_free(app);
+    /* Its size, for the next visit's plan (app_world_stage_would_fit). */
+    if( !job->have_zones && job->zone_x >= 0 )
+        app_world_size_note(job->zone_x, job->zone_z, ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
     t_done = TaskRunner_Now(&app->background_runner);
     if( WorldBuilder_TimingOn() )
         TORIRS_REPORT("rebuild_timing: commit finish load_finish=%.2fms varps=%.2fms stage_free=%.2fms\n",

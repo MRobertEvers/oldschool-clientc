@@ -183,6 +183,9 @@ struct TaskWorker_Service
     /* The sum of the open conversations' peak_bytes: what the worker's heap
      * must hold at once. */
     size_t admitted_bytes;
+    /* Room held for a client that will open (TaskWorker_ClientReserve), so
+     * nothing admitted between its plan and its open takes it. */
+    size_t reserved_bytes;
     /* Who fires a client's wake: the thread's reply, or a store read. */
     struct ToriRS_TriggerOwner thread_owner;
     struct ToriRS_TriggerOwner store_owner;
