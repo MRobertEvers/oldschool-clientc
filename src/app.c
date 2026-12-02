@@ -7,6 +7,7 @@
  * layer may include that header or name `struct App`.
  */
 
+#include "engine/uitree_builder/task_group_mount.h"
 #include "game/task_gameproto_exec.h"
 #include "app/app_internal.h"
 #include "mem/torirs_mem.h"
@@ -249,6 +250,21 @@ app_cs2jit_init(struct App* app)
         }
     }
     CacheProvider_SetCS2Jit(app->provider, enabled, app->cs2jit);
+}
+
+/* RS_CS1Host.mount_group: the component's group, mounted now. */
+static bool
+app_cs1_mount_group(
+    void* user,
+    int component_id)
+{
+    struct App* app = user;
+    int const group = (component_id >> 16) & 0xffff;
+
+    assert(app);
+    if( group <= 0 )
+        return false;
+    return GroupMount_Inline(&app->host, group, component_id);
 }
 
 /*
@@ -961,6 +977,14 @@ App_Init(
     VarPManager_SetServerUpdateCallback(&app->varps, app_varp_server_update, app);
     RS_PlayerStats_Init(&app->stats);
     RS_CS1Host_Init(&app->cs1_host, app->tree, app->provider, &app->invs, &app->varps, &app->stats);
+    /* An IF1 inventory opcode on a group that is not mounted mounts it now
+     * (dat2: the group is id >> 16, from resident interface data). dat1 keys
+     * its packs by subtree root and keeps the opcode's yield. */
+    if( cfg->cache_kind != APP_CACHE_DAT1 )
+    {
+        app->cs1_host.mount_group = app_cs1_mount_group;
+        app->cs1_host.mount_user = app;
+    }
 
     /* Phase 5: frame state. */
     UITree_EmitBufferInit(&app->emit);
