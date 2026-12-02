@@ -13,7 +13,7 @@
  *      App_WorldJobStart instead of awaiting the load. It ends; no packet task
  *      is left parked for the job's duration. A REBUILD that arrives while
  *      a job is pending cancels it and starts again (task_gameproto_exec.c).
- *   2. The gather (CreateTask_WorldGather) and the staging build run on
+ *   2. The gather (TaskWorker_WorldRebuild_Gather) and the staging build run on
  *      background_runner, in whatever time they are given (App_RunBackground).
  *   3. The packet pump goes on popping. Until the swap, every packet that
  *      addresses the scene is placed onto the OLD scene through the
@@ -919,6 +919,24 @@ app_wr_timeline(struct TaskWorker_Threaded_WorldRebuild* self)
 }
 
 /* The start bytes: the window, the squares' keys, the REBUILD's varps. */
+/* The window the REBUILD names, as both implementations' shared gather and
+ * build take it (taskworker_world_rebuild_work.c). Borrows the job's arrays. */
+static struct TaskWorker_WorldRebuildWindow
+app_world_rebuild_window(struct WorldRebuildJob const* job)
+{
+    struct TaskWorker_WorldRebuildWindow window;
+
+    memset(&window, 0, sizeof(window));
+    window.kind = job->have_zones ? WORLD_BUILD_INSTANCE : job->zone_x >= 0 ? WORLD_BUILD_CENTERZONE : WORLD_BUILD_CHUNKLIST;
+    window.zone_x = job->zone_x;
+    window.zone_z = job->zone_z;
+    window.scene_size = APP_WORLD_JOB_SCENE_SIZE;
+    window.chunks = job->chunks;
+    window.chunk_count = job->chunk_count;
+    window.zones = job->have_zones ? job->zones : NULL;
+    return window;
+}
+
 static void*
 app_world_rebuild_start(struct App* app)
 {
@@ -1414,17 +1432,12 @@ TaskWorker_Threaded_WorldRebuild_Run(
     PT_BEGIN(&self->pt);
 
     /* The game thread's loads, beside the conversation, as they were made. */
-    self->gather = CreateTask_WorldGather(
-        app->provider,
-        WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT)->builder,
-        app->background_runner.queue,
-        job->chunks,
-        job->chunk_count,
-        job->zone_x,
-        job->zone_z,
-        APP_WORLD_JOB_SCENE_SIZE,
-        job->have_zones ? job->zones : NULL,
-        &job->report);
+    {
+        struct TaskWorker_WorldRebuildWindow const window = app_world_rebuild_window(job);
+
+        self->gather = TaskWorker_WorldRebuild_Gather(
+            app->provider, app->background_runner.queue, &window, &job->report, NULL);
+    }
     Task_Spawn(&self->task, self->gather, &self->gather_join);
 
     self->t_open_us = app_wr_now_us();
@@ -2066,14 +2079,11 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
     CacheProvider_TrimHold(app->provider);
     job->trim_held = 1;
 
-    if( job->have_zones )
-        WorldBuilder_BuildBeginInstance(
-            job->stage_builder, job->zone_x, job->zone_z, APP_WORLD_JOB_SCENE_SIZE, job->zones);
-    else if( job->zone_x >= 0 )
-        WorldBuilder_BuildBeginCenterzone(
-            job->stage_builder, job->zone_x, job->zone_z, APP_WORLD_JOB_SCENE_SIZE);
-    else
-        WorldBuilder_BuildBeginChunklist(job->stage_builder, job->chunks, job->chunk_count);
+    {
+        struct TaskWorker_WorldRebuildWindow const window = app_world_rebuild_window(job);
+
+        TaskWorker_WorldRebuild_BuildBegin(job->stage_builder, &window);
+    }
 
     task = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*task));
     assert(task);
@@ -2097,19 +2107,9 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
 static struct ToriRS_Task*
 app_world_job_inline_gather(struct App* app)
 {
-    struct WorldRebuildJob* job = &app->world_job;
+    struct TaskWorker_WorldRebuildWindow const window = app_world_rebuild_window(&app->world_job);
 
-    return CreateTask_WorldGather(
-        app->provider,
-        WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT)->builder,
-        app->background_runner.queue,
-        job->chunks,
-        job->chunk_count,
-        job->zone_x,
-        job->zone_z,
-        APP_WORLD_JOB_SCENE_SIZE,
-        job->have_zones ? job->zones : NULL,
-        &job->report);
+    return TaskWorker_WorldRebuild_Gather(app->provider, app->background_runner.queue, &window, &app->world_job.report, NULL);
 }
 
 /* A threaded conversation was abandoned: whatever it read into the staging
