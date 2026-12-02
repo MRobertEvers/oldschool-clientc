@@ -4445,11 +4445,16 @@ exec_type_param(
 }
 
 /*
- * OC_COST / OC_STACKABLE / OC_MEMBERS / OC_CERT / OC_UNCERT, read from the
+ * OC_CERT / OC_UNCERT are answered in RS_CS2Host_Exec: the noted form of an
+ * unnoted obj (a cert link with no cert template), the unnoted form of a
+ * note (link and template both stated), else the id itself (deob
+ * Statics.java 55049-55068, 55069-55080).
+ *
+ * OC_COST / OC_STACKABLE / OC_MEMBERS, read from the
  * config store, where a note, a bought form and a placeholder already carry
  * the fields they take from their link and their template (deob
  * class411.java 716-796). OC_STACKABLE answers 1 only for a stackable of 1
- * (Statics.java 54980-54992).
+ * (Statics.java 55031-55048).
  */
 static int
 exec_oc_int_param(
@@ -4563,7 +4568,7 @@ exec_oc_op(
     if( item_id < 0 )
         return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
     /* op_index is the script's 1..5 less one; out of range answers "" (deob
-     * Statics.java 54920-54960). A bought form's and a placeholder's iops are
+     * Statics.java 54923-54970). A bought form's and a placeholder's iops are
      * the ones their link and template give them (class411.java 716-796). */
     action = opcode == CS2_OP_OC_IOP ? CfgStore_ObjIop(store, item_id, op_index)
                                      : CfgStore_ObjOp(store, item_id, op_index);
@@ -5013,7 +5018,7 @@ rs_cs2_pose_obj_model(
 {
     struct UITree* tree = rs_cs2_tree(host);
     /* The objtype's 2D pose, from the config store: written inside the op, as
-     * the reference writes it (deob Statics.java 42788-42800), whatever of
+     * the reference writes it (deob Statics.java 42794-42800), whatever of
      * the model has arrived. */
     struct CfgStore_ObjCold const* pose = CfgStore_ObjCold(rs_cs2_store(host), render_obj);
 
@@ -11929,9 +11934,11 @@ RS_CS2Host_Exec(
 
         RS_CS2_OC_INT_CASE(OC_STACKABLE);
 
-        RS_CS2_OC_INT_CASE(OC_CERT);
+    case CS2VM_HOST_REQUEST_OC_CERT:
+        return CS2VM2_PushInt(vm, CfgStore_ObjCert(rs_cs2_store(host), request->u.OC_CERT.item_id));
 
-        RS_CS2_OC_INT_CASE(OC_UNCERT);
+    case CS2VM_HOST_REQUEST_OC_UNCERT:
+        return CS2VM2_PushInt(vm, CfgStore_ObjUncert(rs_cs2_store(host), request->u.OC_UNCERT.item_id));
 
         RS_CS2_OC_INT_CASE(OC_MEMBERS);
 
