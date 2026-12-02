@@ -247,11 +247,13 @@
        * and a drop there is not an outage. */
       this.drops = 0;
       /* Handshakes the server has accepted, and attempts that found it
-       * gone since. One accepted handshake is what makes a refused socket a
-       * restart to wait out rather than an outage -- see
-       * #connectUntilAnswered. */
+       * not answering (see #connectUntilAnswered). */
       this.handshakes = 0;
       this.retries = 0;
+      /* Why the last attempt to connect failed, while no handshake has
+       * landed since: the server is not answering (JS5 DOWN on the status
+       * line). Null once one does. */
+      this.down = null;
       /* The master index, parsed into "which tables exist" — see
        * #tablesPresent. One request per session. */
       this.tablesPromise = null;
@@ -327,29 +329,39 @@
     }
 
     /*
-     * Connect, and keep connecting while the server is one that has answered.
+     * Connect, and keep connecting until the server answers.
      *
-     * A server that has never completed a handshake this session is an
-     * outage or a wrong address, and failing is the right answer: the boot
-     * says so instead of sitting on its bar. A server that HAS answered and
-     * now refuses the socket is restarting, or the network blinked, and
-     * failing then was the bug: every waiter was rejected, every later
-     * request threw, and the session ran on for good with whatever the
-     * database already held -- an interface with half its sprites, a world
-     * map with grey regions -- although the server was back two seconds
-     * later. So the outstanding requests stay registered, and the attempt
-     * repeats with a growing pause until a handshake lands, when #connect
-     * re-sends all of them. A refused revision is permanent either way.
+     * A server that refuses the socket is restarting, or not up yet, or the
+     * network blinked, and failing then was the bug: every waiter was
+     * rejected, every later request threw, and the session ran on for good
+     * with whatever the database already held -- an interface with half its
+     * sprites, a world map with grey regions -- although the server was back
+     * two seconds later. So the outstanding requests stay registered, and the
+     * attempt repeats with a growing pause until a handshake lands, when
+     * #connect re-sends all of them. The status line says JS5 DOWN meanwhile
+     * (stats().down). A refused revision is permanent either way.
+     *
+     * That holds for a server this session has never reached as well. It
+     * used to fail at once, on the theory that it was an outage or a wrong
+     * address; but a deploy restarts the game server (about 15 s to load its
+     * content) and every page reloads into that window on a cold cache, and
+     * failing there left the boot with no reference tables at all: the
+     * config store's gather then had nothing to build from and the client
+     * aborted (2026-12-01). Waiting is what the boot needs: every read stays
+     * outstanding, and the boot carries on, the same boot as one that found
+     * the server up, the moment it answers.
      */
     async #connectUntilAnswered() {
       for (let attempt = 0; ; attempt++) {
         try {
-          return await this.#connect();
+          const ready = await this.#connect();
+          this.down = null;
+          return ready;
         } catch (err) {
           if (this.failed) { throw this.failed; }
-          if (this.handshakes === 0) { throw this.#fail(err.message); }
           const waitMs = Math.min(RECONNECT_MAX_MS, RECONNECT_FIRST_MS << Math.min(attempt, 5));
           this.retries++;
+          this.down = err.message;
           console.warn(`js5: ${err.message}; retrying in ${waitMs} ms ` +
             `(${this.pending.size} outstanding)`);
           await new Promise(resolve => setTimeout(resolve, waitMs));
@@ -749,6 +761,7 @@
         reprimes: this.reprimes,
         retries: this.retries,
         failed: this.failed ? this.failed.message : null,
+        down: this.down,
       };
     }
   }

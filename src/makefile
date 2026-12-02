@@ -3597,6 +3597,19 @@ test-cfgstore: $(OBJ_DIR) $(CFGSTORE_LIBS)
 		$(CFGSTORE_SRCS) cfgstore/test/cfgstore_test.c $(CFGSTORE_LIBS) $(LDFLAGS)
 	./$(OBJ_DIR)/cfgstore_test$(PLATFORM_EXE_SUFFIX) $(CFGSTORE_CACHE)
 
+# The boot's gather of the store's containers (engine/dat2/
+# task_dat2_cfgstore_gather.c): it waits for reads the producer holds back (a
+# JS5 server not up yet) and then hands over the same containers; with no
+# config reference table, or one without a group the store needs, it stops the
+# process naming the table, in a release build too.
+#   make -C src test-cfgstore-gather [OSRS_REV=osrs243]
+.PHONY: test-cfgstore-gather
+test-cfgstore-gather: $(OBJ_DIR) $(OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cfgstore_gather_test$(PLATFORM_EXE_SUFFIX) \
+		engine/dat2/test/cfgstore_gather_test.c \
+		$(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/cfgstore_gather_test$(PLATFORM_EXE_SUFFIX) $(CFGSTORE_CACHE) $(OSRS_REV)
+
 .PHONY: bench-cfgstore
 bench-cfgstore: $(OBJ_DIR) $(CFGSTORE_LIBS) $(OBJ_DIR)/hmap.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cfgstore_bench$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
