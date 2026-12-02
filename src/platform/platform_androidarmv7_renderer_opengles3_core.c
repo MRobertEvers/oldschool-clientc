@@ -1686,7 +1686,14 @@ es3_world_stage_begin(
     renderer->stage_prefill_frames = 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
-        es3_report_line("es3_world: stage_begin id=%d", batch_id);
+        es3_report_line("es3_world: stage_begin id=%d pool made=%u staged=%u floor=%u deleted=%u spares=%u pool_mb=%llu",
+            batch_id,
+            renderer->bake.pool.arenas_made,
+            renderer->bake.pool.arenas_made_staged,
+            renderer->bake.pool.arenas_made_floor,
+            renderer->bake.pool.arenas_deleted,
+            renderer->bake.pool.spare_arena_count,
+            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
 }
 
 /*

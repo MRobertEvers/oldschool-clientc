@@ -339,6 +339,27 @@ app_background_runner_free(struct App* app)
     app->background_runner.io = NULL;
 }
 
+/*
+ * TORIRS_REBUILD_EARLY_ARENAS=0: the renderer's GPU pool as it was before the
+ * floor -- no second scene's arenas kept at rest, none made for a stage the
+ * job expects, one made a frame step while a stage is open. Read once; the
+ * A/B switch for the measurements (logs/taskq/rebuild_worker_stage).
+ */
+static int
+app_world_early_arenas(void)
+{
+    static int on = -1;
+    if( on < 0 )
+    {
+        char const* value = getenv("TORIRS_REBUILD_EARLY_ARENAS");
+        on = !(value && value[0] == '0');
+    }
+    return on;
+}
+
+static uint64_t
+app_world_stage_device_cap(void);
+
 void
 App_WorldRebuildModeInit(struct App* app)
 {
@@ -386,6 +407,13 @@ App_WorldRebuildModeInit(struct App* app)
     WorldRebuildJob_Configure(&app->world_job, background, (uint64_t)deadline_ms * 1000u);
     if( WorldRebuildJob_Background(&app->world_job) )
         TORIRS_LOG("world rebuild: background (job deadline %ld ms)\n", deadline_ms);
+    /* The renderer's GPU pool keeps a second scene's arenas and makes a
+     * stage's ahead of it only where rebuilds are staged (core/trspk_bake.h,
+     * THE FLOOR); held to the device's cap as the stage decision is. */
+    if( app->scene )
+        ToriDraw_SceneSetStagePoolPolicy(app->scene,
+            app_world_stage_device_cap(),
+            WorldRebuildJob_Background(&app->world_job) && app_world_early_arenas());
 }
 
 int
@@ -598,6 +626,39 @@ app_world_stage_heap_fits(
     *out_in_use = app_world_heap_in_use();
     *out_need = trspk_bake_stage_heap_bytes((uint64_t)estimate, record_bytes);
     return trspk_bake_stage_fits(*out_in_use, reservation, *out_need);
+}
+
+/* Whether a stage of about `estimate` records would be allowed now -- the
+ * element bound and the memory cap of app_world_rebuild_stage_fits, asked
+ * quietly: the job's word to the renderer's pool that one is coming
+ * (ToriDraw_SceneSetStageExpected) is given only then, so nothing is made for
+ * a stage the cap would refuse. The decision itself is still the BUILT one. */
+static int
+app_world_stage_expect_fits(
+    struct App* app,
+    int estimate)
+{
+    uint64_t in_use;
+    uint64_t need;
+    uint64_t cap;
+    assert(app);
+    if( !ToriDraw_SceneBatchStagingSupported(app->scene) || estimate <= 0 )
+        return 0;
+    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+        app_world_stage_element_limit() )
+        return 0;
+    return app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap);
+}
+
+/* The job's word to the renderer's pool: a stage of about `estimate` records
+ * is coming, if it would be allowed (else none). */
+static void
+app_world_stage_expect(
+    struct App* app,
+    int estimate)
+{
+    int const records = app_world_early_arenas() && app_world_stage_expect_fits(app, estimate) ? estimate : 0;
+    ToriDraw_SceneSetStageExpected(app->scene, records);
 }
 
 static int
@@ -1387,6 +1448,8 @@ Task_WorldRebuild_Run(
                 app->provider->assets, AssetKey_Make(ASSET_KIND_CONFIG, loc_ids[i], ASSET_CONFIG_LOC), &self->pending);
     }
     self->t_built_us = app_wr_now_us();
+    /* The real count: the pool tops its arenas up to it. */
+    app_world_stage_expect(app, self->built.element_count);
     app_world_rebuild_kill_requested(self);
     TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
     app_wr_mark(self, "locs", self->built.loc_count);
@@ -1518,6 +1581,9 @@ Task_WorldRebuild_Free(struct ToriRS_Task* task_base)
          * the commit builds in place. */
         if( app->world_job.phase == WORLD_REBUILD_JOB_GATHER || !app->world_job.stage_world )
             WorldRebuildJob_MarkCrowded(&app->world_job);
+        /* Built in place: no stage is coming. */
+        if( app->world_job.stage_crowded )
+            ToriDraw_SceneSetStageExpected(app->scene, 0);
         if( self->t_read_us == 0 )
             app_world_rebuild_report(self, "ended");
         app_wr_mark(self, "exit", -1);
@@ -1781,6 +1847,9 @@ app_world_job_end(
 
     App_ViewRebuildEnd(app, &job->rebuild, committed);
     ToriRS_TaskJob_End(&job->job, committed);
+    /* No stage is coming any more: what the pool made for it are spares,
+     * kept or shrunk by its own rules. */
+    ToriDraw_SceneSetStageExpected(app->scene, 0);
     /* The window is over: the scene drawn is the one the server addresses
      * (committed), or a REBUILD starting again sets its own and keeps the
      * window open (App_WorldJobSupersede). */
@@ -1839,6 +1908,9 @@ App_WorldJobStart(
         client,
         WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
     WorldRebuildJob_ClientStarted(job, client);
+    /* The renderer may begin the stage's arenas now, while the worker builds
+     * it, from the size of the scene it replaces (topped up at BUILT). */
+    app_world_stage_expect(app, ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
     app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
     app->rebuild_window.swap_by_us = app_world_job_deadline_clock_us(app, now) + APP_WORLD_SWAP_DEADLINE_US;
     app->rebuild_window.swap = 0;

@@ -1739,7 +1739,14 @@ es3_world_stage_begin(
     renderer->stage_prefill_frames = 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
-        es3_report_line("es3_world: stage_begin id=%d", batch_id);
+        es3_report_line("es3_world: stage_begin id=%d pool made=%u staged=%u floor=%u deleted=%u spares=%u pool_mb=%llu",
+            batch_id,
+            renderer->bake.pool.arenas_made,
+            renderer->bake.pool.arenas_made_staged,
+            renderer->bake.pool.arenas_made_floor,
+            renderer->bake.pool.arenas_deleted,
+            renderer->bake.pool.spare_arena_count,
+            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
 }
 
 /*
@@ -1869,19 +1876,26 @@ es3_bake_stage_prepared(
         renderer->stage_prefill_frames);
     if( renderer->rebuild_log )
         es3_report_line(
-            "es3_world: stage id=%d prepared records=%u vertices=%u gpu=%u frames=%u",
+            "es3_world: stage id=%d prepared records=%u vertices=%u gpu=%u frames=%u made=%u staged=%u floor=%u "
+            "deleted=%u spares=%u pool_mb=%llu",
             batch_id,
             build->stage.record_count,
             trspk_batch32_vbo(build->stage.batch)->vertex_count,
             trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * trspk_bake_arena_vertices(&renderer->bake),
-            renderer->stage_prefill_frames);
+            renderer->stage_prefill_frames,
+            renderer->bake.pool.arenas_made,
+            renderer->bake.pool.arenas_made_staged,
+            renderer->bake.pool.arenas_made_floor,
+            renderer->bake.pool.arenas_deleted,
+            renderer->bake.pool.spare_arena_count,
+            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
 }
 
 /* THE GPU POOL's buffers (core/trspk_bake.h): `vertices` of this lane's
  * vertex, STATIC (a build's span is written once and drawn for the life of
  * the build; DYNAMIC made ANGLE's D3D11 backend stream every draw's vertex
  * range out of a system-memory copy), contents undefined -- WebGL zero-fills
- * it, which is the cost the module's one-arena-a-step bound is for. Nothing
+ * it, which is the cost the module's step budget (TRSPK_BAKE_POOL_STEP_BYTES) is for. Nothing
  * without a context. */
 static uint32_t
 es3_bake_buffer_create(
@@ -1893,11 +1907,20 @@ es3_bake_buffer_create(
     /* An arena holds the world build's vertices, a page the static group's. */
     uint64_t const bytes = (uint64_t)vertices * (arena ? renderer->vertex_size : renderer->group_vertex_size);
     GLuint buffer = 0u;
+    uint64_t const t0 = renderer->rebuild_log ? es3_bake_now_us(ctx) : 0u;
     if( !renderer->gl_context )
         return 0u;
     glGenBuffers(1, &buffer);
     es3_bind_array_buffer(renderer, buffer);
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)bytes, NULL, GL_STATIC_DRAW);
+    /* TORIRS_REBUILD_TIMING: what one creation cost this frame (the pool's
+     * step budget, core/trspk_bake.h). */
+    if( renderer->rebuild_log && arena )
+        es3_report_line("es3_pool: made kb=%llu us=%llu frame=%u pool_mb=%llu",
+            (unsigned long long)(bytes >> 10),
+            (unsigned long long)(es3_bake_now_us(ctx) - t0),
+            renderer->bake.frame_serial,
+            (unsigned long long)((trspk_bake_pool_bytes(&renderer->bake) + bytes) >> 20));
     if( !buffer || !es3_check_error("pool buffer") )
     {
         ToriPlatformWeb_Telemetry(
@@ -1953,6 +1976,10 @@ es3_bake_buffer_delete(
     if( renderer->bound_array_buffer == name )
         es3_bind_array_buffer(renderer, 0u);
     glDeleteBuffers(1, &name);
+    if( renderer->rebuild_log )
+        es3_report_line("es3_pool: deleted frame=%u pool_mb=%llu",
+            renderer->bake.frame_serial,
+            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
 }
 
 /* The retired (or cancelled) stage's CPU storage; its arenas go back to the
