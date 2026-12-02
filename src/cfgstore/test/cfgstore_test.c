@@ -884,6 +884,34 @@ test_determinism(
     CfgStore_Free(whole);
     CfgStore_Free(sliced);
     CfgStore_DiskInputFree(&again);
+
+    /* The boot's road: the containers handed over as bytes (copied, as the
+     * IO queue's gather hands them), decompressed and split a piece at a
+     * time with the build (CfgStore_Staged). */
+    {
+        struct CfgStore_Containers copy;
+        struct CfgStore_Staged* staged;
+        struct CfgStore* booted;
+        int staged_steps = 1;
+        CfgStore_ContainersInit(&copy, containers->count);
+        for( int i = 0; i < containers->count; i++ )
+        {
+            const struct CfgStore_Container* c = &containers->items[i];
+            CfgStore_ContainersAdd(&copy, c->table, c->archive, c->bytes, c->size, c->file_count, c->file_ids);
+        }
+        CHECK(CfgStore_ContainersBytes(&copy) == CfgStore_ContainersBytes(containers),
+            "the copied containers hold the same bytes");
+        staged = CfgStore_StagedNew(&copy, profile);
+        while( !CfgStore_StagedStep(staged) )
+            staged_steps++;
+        booted = CfgStore_StagedFinish(staged, NULL);
+        CHECK(booted->total_bytes == S->total_bytes && memcmp(booted, S, S->total_bytes) == 0,
+            "a staged build from copied containers in %d steps is the same bytes", staged_steps);
+        printf("cfgstore-test: determinism: staged build from copied containers in %d steps identical\n",
+            staged_steps);
+        CfgStore_Free(booted);
+        CfgStore_ContainersFree(&copy);
+    }
 }
 
 int

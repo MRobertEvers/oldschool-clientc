@@ -742,6 +742,76 @@ static void bzip_report(int retval) {
  * length only per block, so without it a stream that inflates past the
  * container's declared size walks off the end of the caller's buffer.
  */
+/* A cache bzip2 payload decoded a piece at a time (bzip.h, bzip_stream_*).
+ * read_bunzip is already resumable -- bzip_decompress below calls it 4 KB at
+ * a time -- so a stream is that loop with the caller deciding when to stop. */
+struct bzip_stream {
+    bunzip_data *bd;
+    uint8_t *headered;
+    int ended;
+};
+
+struct bzip_stream *bzip_stream_open(const int8_t *archive_data, int archive_size) {
+    struct bzip_stream *s;
+    int retval;
+
+    if (!archive_data || archive_size < 0) {
+        return NULL;
+    }
+    s = BZIP_CALLOC(1, sizeof(*s));
+    if (!s) {
+        return NULL;
+    }
+    s->headered = BZIP_MALLOC((size_t)archive_size + 4);
+    if (!s->headered) {
+        BZIP_FREE(s);
+        return NULL;
+    }
+    memcpy(s->headered, BZIP_HEADER, 4);
+    memcpy(s->headered + 4, archive_data, (size_t)archive_size);
+    retval = start_bunzip(&s->bd, -1, s->headered, archive_size + 4);
+    if (retval < 0) {
+        bzip_report(retval);
+        bzip_stream_close(s);
+        return NULL;
+    }
+    return s;
+}
+
+int bzip_stream_read(struct bzip_stream *s, int8_t *out, int capacity) {
+    int retval;
+
+    if (!s || !out || capacity <= 0) {
+        return RETVAL_DATA_ERROR;
+    }
+    if (s->ended) {
+        return 0;
+    }
+    retval = read_bunzip(s->bd, out, capacity);
+    /* The end shows up two ways, both benign (see bzip_decompress): the
+     * final block's marker, or a call that found it before writing a byte. */
+    if (retval == RETVAL_LAST_BLOCK || retval == 0) {
+        s->ended = 1;
+        return 0;
+    }
+    if (retval < 0) {
+        bzip_report(retval);
+    }
+    return retval;
+}
+
+void bzip_stream_close(struct bzip_stream *s) {
+    if (!s) {
+        return;
+    }
+    if (s->bd) {
+        BZIP_FREE(s->bd->dbuf);
+        BZIP_FREE(s->bd);
+    }
+    BZIP_FREE(s->headered);
+    BZIP_FREE(s);
+}
+
 int bzip_decompress(int8_t *file_data, int file_capacity, int8_t *archive_data,
                     int archive_size, int offset) {
     if (!file_data || !archive_data || file_capacity < 0 || archive_size < 0) {
