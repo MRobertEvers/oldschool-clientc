@@ -761,6 +761,87 @@ static struct ToriRS_TaskVTable Task_MapAnimBodyContinuation_VTable = {
 
 /* ---- the packet half ----------------------------------------------------- */
 
+/*
+ * A body whose assets are all resident when its packet arrives is put on
+ * at once, by the packet, with no task: a task would dress it only in the
+ * deferred pass after this frame is drawn, a frame late (and a short flight
+ * could be over by then and never be drawn at all). The task's own checks
+ * hold here by construction -- the row was just made in `world`, so it is
+ * there, its key is new (no earlier task can be pending for it), and the
+ * scene is the one it was made in -- except a scene still being built, which
+ * is left to the task as before. Not protothreads.
+ */
+static bool
+app_effects_body_resident(
+    struct App* app,
+    struct World const* world,
+    struct AssetKey key)
+{
+    assert(app);
+    assert(world);
+    return world->load_complete && App_AssetResident(app, key);
+}
+
+static void
+app_effects_map_anim_now(
+    struct App* app,
+    struct World* world,
+    int idx)
+{
+    struct WorldEntity_Spotanim* s = World_EntityPoolGet(&world->entities.spotanim, idx);
+    struct ToriRS_Spotanimtype* spot;
+
+    assert(s);
+    spot = CacheProvider_SpotanimtypeGet(app->provider, s->spotanim_id);
+    /* Resident means its type is here (app_entity_spotanim_resident). */
+    assert(spot);
+    app_effects_map_anim_dress(app, world, idx, s, spot);
+}
+
+/* A plain projectile (`model_id` < 0: its spotanim's model and sequence) or a
+ * model one. Building the model can fail: said, and the shot flies unseen, as
+ * the task's apply does. */
+static void
+app_effects_projectile_now(
+    struct App* app,
+    struct World* world,
+    int idx,
+    int model_id,
+    int seq_id)
+{
+    struct WorldEntity_Projectile* p = World_EntityPoolGet(&world->entities.projectile, idx);
+    struct ToriDraw_Model* model;
+
+    assert(p);
+    if( model_id >= 0 )
+    {
+        int model_ids[1] = { model_id };
+
+        model = app_world_build_model(app, model_ids, 1, NULL, 128, 128, APP_LIGHT_ACTOR, 0, 0);
+        if( !model )
+        {
+            TORIRS_ERR("projectile body: model %d failed to build\n", model_id);
+            return;
+        }
+        app_effects_projectile_dress(app, p, model, seq_id, 0);
+        return;
+    }
+    {
+        struct ToriRS_Spotanimtype* spot =
+            CacheProvider_SpotanimtypeGet(app->provider, p->spotanim_id);
+
+        assert(spot);
+        model = app_world_build_spotanim_model(app, spot);
+        if( !model )
+        {
+            TORIRS_ERR(
+                "projectile body: spotanim %d model %d failed\n", p->spotanim_id, spot->model);
+            return;
+        }
+        app_effects_projectile_dress(app, p, model, spot->seq, 0);
+    }
+}
+
 /* The world of the view the packet names: the active view at arrival. */
 static struct World*
 app_effects_view_world(
@@ -818,6 +899,12 @@ App_WorldSpotanimSpawn(
                                                                                        : "req_miss",
             "MapAnimBody",
             spotanim_id);
+    if( app_effects_body_resident(app, world, AssetKey_Make(ASSET_KIND_SPOTANIM, spotanim_id, 0)) )
+    {
+        app_taskq_stats_event(app, "req_spot", "MapAnimBody", spotanim_id);
+        app_effects_map_anim_now(app, world, idx);
+        return idx;
+    }
 
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
@@ -918,6 +1005,12 @@ App_WorldProjectileSpawn(
                                                                                        : "req_miss",
             "ProjectileBody",
             spotanim_id);
+    if( app_effects_body_resident(app, world, AssetKey_Make(ASSET_KIND_SPOTANIM, spotanim_id, 0)) )
+    {
+        app_taskq_stats_event(app, "req_spot", "ProjectileBody", spotanim_id);
+        app_effects_projectile_now(app, world, idx, -1, -1);
+        return idx;
+    }
     app_projectile_body_continuation(app, app_projectile_body_continuation_new(app, world, idx), view);
     return idx;
 }
@@ -1046,9 +1139,6 @@ App_WorldModelProjectileSpawn(
         64,
         target,
         WORLD_PROJECTILE_TARGET_NONE);
-    task = app_projectile_body_continuation_new(app, world, idx);
-    task->model_id = model_id;
-    task->seq_id = seq_id;
     if( TASK_PROFILING )
         app_taskq_stats_event(
             app,
@@ -1059,6 +1149,16 @@ App_WorldModelProjectileSpawn(
                 : "req_miss",
             "ProjectileModel",
             model_id);
+    if( app_effects_body_resident(app, world, AssetKey_Make(ASSET_KIND_MODEL, model_id, 0)) &&
+        (seq_id < 0 || App_AssetResident(app, AssetKey_Make(ASSET_KIND_SEQUENCE, seq_id, 0))) )
+    {
+        app_taskq_stats_event(app, "req_spot", "ProjectileModel", model_id);
+        app_effects_projectile_now(app, world, idx, model_id, seq_id);
+        return idx;
+    }
+    task = app_projectile_body_continuation_new(app, world, idx);
+    task->model_id = model_id;
+    task->seq_id = seq_id;
     app_projectile_body_continuation(app, task, view);
     app_effects_trace("spawn_projectile: %d,%d -> %d,%d target=%d\n",
         src_tile_x, src_tile_z, tile_x, tile_z, target);

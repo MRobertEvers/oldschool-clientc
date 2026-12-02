@@ -104,6 +104,15 @@ fixture_init(struct Fixture* fx)
     fx->app->packet_runner.queue = ToriRS_TaskQueue_New();
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
     ToriRS_TaskQueue_SetChildren(fx->app->packet_runner.queue, fx->app->frame_runner.queue);
+    /* A provider and a scene: what a body put on at once is built from
+     * (empty unless a case adds to it, so nothing is resident). */
+    fx->app->provider = calloc(1, sizeof(*fx->app->provider));
+    assert(fx->app->provider);
+    CacheProvider_InitEngineCaches(fx->app->provider);
+    fx->app->scene = ToriDraw_SceneNew(
+        TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER,
+        TORIDRAW_SCRATCH_BUFFER_VERYHIGH_16K);
+    assert(fx->app->scene);
     fx->app->assets = Assets_New();
     loader.start = fake_start;
     loader.resident = fake_resident;
@@ -159,6 +168,9 @@ fixture_free(struct Fixture* fx)
     World_Free(fx->root);
     World_Free(fx->deck);
     UITree_Free(fx->app->tree);
+    ToriDraw_SceneFree(fx->app->scene);
+    CacheProvider_FreeEngineCaches(fx->app->provider);
+    free(fx->app->provider);
     free(fx->app);
 }
 
@@ -536,11 +548,119 @@ test_obj_specific_held_for_the_new_scene(void)
     printf("PASS\n");
 }
 
+/* A spotanim whose type, model and sequence are here -- what
+ * app_entity_spotanim_resident calls resident (a sequence with a frame). */
+static void
+add_resident_spotanim(
+    struct Fixture* fx,
+    int spotanim_id,
+    int model_id)
+{
+    struct ToriRS_Spotanimtype* spot = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*spot));
+    struct ToriRS_Model* m = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m));
+    struct ToriDraw_Animation* anim = calloc(1, sizeof(*anim));
+
+    assert(spot);
+    assert(m);
+    assert(anim);
+    /* One frame of an empty transform: enough to count as loaded. */
+    anim->frame_count = 1;
+    anim->base = calloc(1, sizeof(*anim->base));
+    anim->frames = calloc(1, sizeof(*anim->frames));
+    assert(anim->base);
+    assert(anim->frames);
+    ToriDraw_SceneAnimationAdd(fx->app->scene, 700 + spotanim_id, anim);
+    spot->id = spotanim_id;
+    spot->model = model_id;
+    spot->seq = 700 + spotanim_id;
+    spot->resizeh = spot->resizev = 128;
+    CacheProvider_SpotanimtypeAdd(fx->app->provider, spotanim_id, spot);
+    m->vertex_count = 3;
+    m->face_count = 1;
+    m->vertices_x = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(*m->vertices_x));
+    m->vertices_y = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(*m->vertices_y));
+    m->vertices_z = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(*m->vertices_z));
+    m->vertices_x[1] = 64;
+    m->vertices_z[2] = 64;
+    m->face_indices_a = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_indices_a));
+    m->face_indices_b = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_indices_b));
+    m->face_indices_c = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_indices_c));
+    m->face_indices_b[0] = 1;
+    m->face_indices_c[0] = 2;
+    m->face_colors = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors));
+    m->face_colors_a = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors_a));
+    m->face_colors_b = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors_b));
+    m->face_colors_c = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*m->face_colors_c));
+    CacheProvider_ModelAdd(fx->app->provider, model_id, m);
+}
+
+/* A map graphic or a projectile whose spotanim is resident at its packet has
+ * its body put on by the packet, with no task and no load: a task would put
+ * it on only in the deferred pass, after the frame is drawn. */
+static void
+test_resident_bodies_are_put_on_at_the_packet(void)
+{
+    struct Fixture fx;
+    struct RevPacket p;
+
+    printf("MAP_ANIM and MAP_PROJANIM whose spotanim is resident: dressed at the packet, no task\n");
+    fixture_init(&fx);
+    fx.app->zone_base = (struct App_ZoneBase){ .base_x = 40, .base_z = 48, .level = 0 };
+    add_resident_spotanim(&fx, 95, 81);
+
+    memset(&p, 0, sizeof(p));
+    p.packet_type = PKT_NAME_MAP_ANIM;
+    p._map_anim.pos = (1 << 4) | 2;
+    p._map_anim.id = 95;
+    exec(&fx, &p);
+    CHECK(count_active(&fx.root->entities.spotanim) == 1, "the map graphic is in the world");
+    {
+        int s_idx = World_EntityPoolHead(&fx.root->entities.spotanim);
+        struct WorldEntity_Spotanim const* s = World_EntityPoolGet(&fx.root->entities.spotanim, s_idx);
+        CHECK(s->element_id >= 0, "with its body already");
+        CHECK(s->lifetime != WORLD_SPOTANIM_LIFETIME_PENDING, "and its lifetime said");
+        CHECK(RS_Pending_Find(fx.app->pending, App_EffectsMapAnimBodyKind(),
+                  RS_PendingKey_Id(s_idx, s->serial)) == NULL,
+            "no body pending for it");
+    }
+
+    memset(&p, 0, sizeof(p));
+    p.packet_type = PKT_NAME_MAP_PROJANIM;
+    p._map_projanim.pos = (2 << 4) | 3;
+    p._map_projanim.dx_offset = 4;
+    p._map_projanim.spotanim = 95;
+    p._map_projanim.start_delay = 31;
+    p._map_projanim.end_delay = 60;
+    exec(&fx, &p);
+    CHECK(count_active(&fx.root->entities.projectile) == 1, "the projectile is in the world");
+    {
+        struct WorldEntity_Projectile const* proj = World_EntityPoolGet(
+            &fx.root->entities.projectile, World_EntityPoolHead(&fx.root->entities.projectile));
+        CHECK(proj->element_id >= 0, "with its body already");
+    }
+    CHECK(fx.app->frame_runner.queue->head == NULL, "no task was made for either");
+    CHECK(g_started_count == 0, "and nothing was loaded");
+
+    /* Not resident: a task, as before. */
+    memset(&p, 0, sizeof(p));
+    p.packet_type = PKT_NAME_MAP_ANIM;
+    p._map_anim.pos = (1 << 4) | 2;
+    p._map_anim.id = 96;
+    exec(&fx, &p);
+    CHECK(fx.app->frame_runner.queue->head != NULL, "a missing graphic still gets its task");
+    CHECK(RS_Pending_Cancel(fx.app->pending, RS_PendingScope_All()) == 1, "cancelled");
+    pump(&fx);
+    fixture_free(&fx);
+    g_started_count = 0;
+    printf("PASS\n");
+}
+
 int
 main(void)
 {
     test_scripted_projectile_exists_at_its_add();
     test_projanim_and_map_anim_exist_at_once();
+    test_resident_bodies_are_put_on_at_the_packet();
     test_deck_map_anim_uses_the_deck();
     test_deck_map_anim_dropped_by_a_rebuild_takes_its_row();
     test_projanim_specific_held_for_the_new_scene();
