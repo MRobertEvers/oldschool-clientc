@@ -365,6 +365,12 @@ stage_begin(
         ToriDraw_SceneStageBatchForget(f->scene);
         ToriDraw_SceneSetBatchStaging(f->scene, true);
     }
+    /* The pool the stage builds is deferred for the build, as the job sets it
+     * before each staged build (app_world_job.c). fake_init sets it for the
+     * first; the commit's adoption (scene_adopt_stage) clears it, so a stage
+     * after an adoption sets it again. */
+    if( f->scene->deferred_pool_plus1 == 0 )
+        ToriDraw_SceneSetDeferredPool(f->scene, FAKE_STAGE_POOL);
     ToriDraw_SceneStageBatchBegin(f->scene, FAKE_STAGE_POOL);
     fake_scene_sync(f);
 }
