@@ -4,6 +4,7 @@
 
 #include <rscache.h>
 #include "archive.h"
+#include "3rd/bzip/bzip.h"
 #include "dat2disk.h"
 #include "datatypes/dat2_configs.h"
 #include "filelist.h"
@@ -11,7 +12,6 @@
 #include "rscache_alloc.h"
 
 #include <assert.h>
-#include <stdlib.h>
 #include <string.h>
 
 /* The config groups the store holds, in CfgStore_Input's order. */
@@ -22,14 +22,43 @@ static const int k_config_kinds[] = {
     RSCACHE_DAT2_CONFIG_KIND_DBTABLE,
 };
 #define CONFIG_KINDS ((int)(sizeof(k_config_kinds) / sizeof(k_config_kinds[0])))
-#define TABLE_CONFIGS 2
-#define TABLE_DBINDEX 21
 
+int
+CfgStore_ConfigGroups(const int** out_groups)
+{
+    assert(out_groups);
+    *out_groups = k_config_kinds;
+    return CONFIG_KINDS;
+}
+
+/* ------------------------------------------------------------ containers --- */
+
+/* What a container list owns: the disk's raw archives (ContainersRead), or
+ * copies made by ContainersAdd. */
 struct containers_owned
 {
-    struct RSCache_Dat2DiskArchive** archives;
+    struct RSCache_Dat2DiskArchive** archives; /* ContainersRead */
+    uint8_t** bytes;                           /* ContainersAdd */
+    int** ids;
     int count;
+    int cap;
 };
+
+static struct containers_owned*
+containers_owned_new(int cap)
+{
+    struct containers_owned* own = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*own));
+    assert(own);
+    assert(cap > 0);
+    own->cap = cap;
+    own->archives = ToriMem_Calloc(ToriMem_Assets(), (size_t)cap, sizeof(*own->archives));
+    assert(own->archives);
+    own->bytes = ToriMem_Calloc(ToriMem_Assets(), (size_t)cap, sizeof(*own->bytes));
+    assert(own->bytes);
+    own->ids = ToriMem_Calloc(ToriMem_Assets(), (size_t)cap, sizeof(*own->ids));
+    assert(own->ids);
+    return own;
+}
 
 static int
 container_of(
@@ -72,17 +101,14 @@ CfgStore_ContainersRead(
     assert(out);
     assert(disk);
     memset(out, 0, sizeof(*out));
-    index = RSCache_Dat2DiskReferenceTable(disk, TABLE_DBINDEX);
+    index = RSCache_Dat2DiskReferenceTable(disk, CFGSTORE_TABLE_DBINDEX);
     cap = CONFIG_KINDS + (index ? index->archive_count : 0);
-    own = calloc(1, sizeof(*own));
-    assert(own);
-    own->archives = calloc((size_t)cap, sizeof(*own->archives));
-    assert(own->archives);
-    out->items = calloc((size_t)cap, sizeof(*out->items));
+    own = containers_owned_new(cap);
+    out->items = ToriMem_Calloc(ToriMem_Assets(), (size_t)cap, sizeof(*out->items));
     assert(out->items);
     for( int k = 0; k < CONFIG_KINDS; k++ )
     {
-        int ok = container_of(disk, TABLE_CONFIGS, k_config_kinds[k], &out->items[out->count],
+        int ok = container_of(disk, CFGSTORE_TABLE_CONFIGS, k_config_kinds[k], &out->items[out->count],
             &own->archives[out->count]);
         assert(ok && "cfgstore: a config group the store needs is not in the cache");
         (void)ok;
@@ -92,11 +118,77 @@ CfgStore_ContainersRead(
     {
         if( !RSCache_ReferenceTableHasArchive(index, t) )
             continue;
-        if( container_of(disk, TABLE_DBINDEX, t, &out->items[out->count], &own->archives[out->count]) )
+        if( container_of(disk, CFGSTORE_TABLE_DBINDEX, t, &out->items[out->count], &own->archives[out->count]) )
             out->count++;
     }
     own->count = out->count;
     out->owned = own;
+}
+
+void
+CfgStore_ContainersInit(
+    struct CfgStore_Containers* out,
+    int cap)
+{
+    assert(out);
+    assert(cap > 0);
+    memset(out, 0, sizeof(*out));
+    out->owned = containers_owned_new(cap);
+    out->items = ToriMem_Calloc(ToriMem_Assets(), (size_t)cap, sizeof(*out->items));
+    assert(out->items);
+}
+
+void
+CfgStore_ContainersAdd(
+    struct CfgStore_Containers* c,
+    int table,
+    int archive,
+    const uint8_t* bytes,
+    int size,
+    int file_count,
+    const int* file_ids)
+{
+    struct containers_owned* own;
+    struct CfgStore_Container* item;
+    size_t container = 0;
+    bool ok;
+
+    assert(c);
+    assert(c->owned);
+    assert(bytes);
+    assert(size > 0);
+    assert(file_count > 0);
+    assert(file_ids);
+    own = (struct containers_owned*)c->owned;
+    assert(c->count < own->cap);
+    ok = RSCache_ArchiveRawContainerLength(bytes, (size_t)size, &container);
+    assert(ok && "cfgstore: a gathered container is malformed");
+    (void)ok;
+    own->bytes[c->count] = ToriMem_Alloc(ToriMem_Assets(), container);
+    assert(own->bytes[c->count]);
+    memcpy(own->bytes[c->count], bytes, container);
+    own->ids[c->count] = ToriMem_Alloc(ToriMem_Assets(), (size_t)file_count * sizeof(int));
+    assert(own->ids[c->count]);
+    memcpy(own->ids[c->count], file_ids, (size_t)file_count * sizeof(int));
+    item = &c->items[c->count];
+    item->table = table;
+    item->archive = archive;
+    item->size = (int)container;
+    item->bytes = own->bytes[c->count];
+    item->file_count = file_count;
+    item->file_ids = own->ids[c->count];
+    c->count++;
+    own->count = c->count;
+}
+
+uint64_t
+CfgStore_ContainersBytes(const struct CfgStore_Containers* c)
+{
+    uint64_t n = 0;
+    assert(c);
+    for( int i = 0; i < c->count; i++ )
+        n += (uint64_t)c->items[i].size;
+    return n;
 }
 
 void
@@ -107,21 +199,128 @@ CfgStore_ContainersFree(struct CfgStore_Containers* c)
         return;
     own = (struct containers_owned*)c->owned;
     for( int i = 0; i < own->count; i++ )
-        RSCache_Dat2DiskArchiveFree(own->archives[i]);
-    free(own->archives);
-    free(own);
-    free(c->items);
+    {
+        if( own->archives[i] )
+            RSCache_Dat2DiskArchiveFree(own->archives[i]);
+        ToriMem_Free(ToriMem_Assets(), own->bytes[i]);
+        ToriMem_Free(ToriMem_Assets(), own->ids[i]);
+    }
+    ToriMem_Free(ToriMem_Assets(), own->archives);
+    ToriMem_Free(ToriMem_Assets(), own->bytes);
+    ToriMem_Free(ToriMem_Assets(), own->ids);
+    ToriMem_Free(ToriMem_Assets(), own);
+    ToriMem_Free(ToriMem_Assets(), c->items);
     memset(c, 0, sizeof(*c));
 }
 
+/* ----------------------------------------------------------------- input --- */
+
+/* The decompressed groups and their file lists. */
 struct input_owned
 {
-    struct RSCache_Dat2DiskArchive* archives;
+    char** raw;       /* decompressed group bytes (RSCACHE_MALLOC) */
+    int* raw_size;
     struct RSCache_FileList** lists;
+    char** blobs;     /* the lists' shared member blocks */
     struct CfgStore_Group* dbindex;
     int* dbindex_tables;
     int count;
+    int ndb;
 };
+
+static struct input_owned*
+input_owned_new(
+    struct CfgStore_DiskInput* out,
+    const struct CfgStore_Containers* containers,
+    const struct RSCache* profile)
+{
+    struct input_owned* own;
+    int const n = containers->count;
+
+    memset(out, 0, sizeof(*out));
+    out->input.profile = profile;
+    own = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*own));
+    assert(own);
+    assert(n > 0);
+    own->count = n;
+    own->raw = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->raw));
+    own->raw_size = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->raw_size));
+    own->lists = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->lists));
+    own->blobs = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->blobs));
+    own->dbindex = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->dbindex));
+    own->dbindex_tables = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->dbindex_tables));
+    assert(own->raw);
+    assert(own->raw_size);
+    assert(own->lists);
+    assert(own->blobs);
+    assert(own->dbindex);
+    assert(own->dbindex_tables);
+    out->owned = own;
+    return own;
+}
+
+/* Container i's group, decompressed and split, joins the input. */
+static void
+input_attach(
+    struct CfgStore_DiskInput* out,
+    const struct CfgStore_Container* c,
+    int i)
+{
+    struct input_owned* own = (struct input_owned*)out->owned;
+    struct CfgStore_Group* g = NULL;
+
+    assert(own->lists[i]);
+    out->bytes_compressed += (uint64_t)c->size;
+    out->bytes_raw += (uint64_t)own->raw_size[i];
+    if( c->table == CFGSTORE_TABLE_CONFIGS )
+    {
+        struct CfgStore_Group* config_groups[CONFIG_KINDS] = {
+            &out->input.obj,   &out->input.npc,    &out->input.loc,        &out->input.enums, &out->input.structs,
+            &out->input.params, &out->input.inv,   &out->input.mapelement, &out->input.dbrow, &out->input.dbtable,
+        };
+        for( int k = 0; k < CONFIG_KINDS; k++ )
+            if( k_config_kinds[k] == c->archive )
+                g = config_groups[k];
+        assert(g);
+    }
+    else
+    {
+        assert(c->table == CFGSTORE_TABLE_DBINDEX);
+        own->dbindex_tables[own->ndb] = c->archive;
+        g = &own->dbindex[own->ndb++];
+        out->input.dbindex_count = own->ndb;
+        out->input.dbindex_tables = own->dbindex_tables;
+        out->input.dbindex = own->dbindex;
+    }
+    g->count = c->file_count;
+    g->ids = c->file_ids;
+    g->data = own->lists[i]->files;
+    g->sizes = own->lists[i]->file_sizes;
+}
+
+/* Container i decompressed whole (any compression), into own->raw[i]. */
+static void
+input_decompress_whole(
+    struct input_owned* own,
+    const struct CfgStore_Container* c,
+    int i)
+{
+    struct RSCache_Dat2DiskArchive a;
+    bool ok;
+
+    memset(&a, 0, sizeof(a));
+    a.data = RSCACHE_MALLOC((size_t)c->size);
+    assert(a.data);
+    memcpy(a.data, c->bytes, (size_t)c->size);
+    a.data_size = c->size;
+    a.table_id = c->table;
+    a.archive_id = c->archive;
+    ok = RSCache_ArchiveDecryptDecompress(&a, NULL);
+    assert(ok && "cfgstore: a container did not decompress");
+    (void)ok;
+    own->raw[i] = a.data;
+    own->raw_size[i] = a.data_size;
+}
 
 void
 CfgStore_DiskInputFromContainers(
@@ -130,76 +329,19 @@ CfgStore_DiskInputFromContainers(
     const struct RSCache* profile)
 {
     struct input_owned* own;
-    struct CfgStore_Group* config_groups[CONFIG_KINDS];
-    int ndb = 0;
     assert(out);
     assert(containers);
     assert(profile);
-    memset(out, 0, sizeof(*out));
-    out->input.profile = profile;
-    config_groups[0] = &out->input.obj;
-    config_groups[1] = &out->input.npc;
-    config_groups[2] = &out->input.loc;
-    config_groups[3] = &out->input.enums;
-    config_groups[4] = &out->input.structs;
-    config_groups[5] = &out->input.params;
-    config_groups[6] = &out->input.inv;
-    config_groups[7] = &out->input.mapelement;
-    config_groups[8] = &out->input.dbrow;
-    config_groups[9] = &out->input.dbtable;
-
-    own = calloc(1, sizeof(*own));
-    assert(own);
-    own->count = containers->count;
-    own->archives = calloc((size_t)containers->count, sizeof(*own->archives));
-    own->lists = calloc((size_t)containers->count, sizeof(*own->lists));
-    own->dbindex = calloc((size_t)containers->count, sizeof(*own->dbindex));
-    own->dbindex_tables = calloc((size_t)containers->count, sizeof(*own->dbindex_tables));
-    assert(own->archives);
-    assert(own->lists);
-    assert(own->dbindex);
-    assert(own->dbindex_tables);
-
+    own = input_owned_new(out, containers, profile);
     for( int i = 0; i < containers->count; i++ )
     {
         const struct CfgStore_Container* c = &containers->items[i];
-        struct RSCache_Dat2DiskArchive* a = &own->archives[i];
-        struct CfgStore_Group* g = NULL;
-        bool ok;
-        a->data = RSCACHE_MALLOC((size_t)c->size);
-        assert(a->data);
-        memcpy(a->data, c->bytes, (size_t)c->size);
-        a->data_size = c->size;
-        a->table_id = c->table;
-        a->archive_id = c->archive;
-        out->bytes_compressed += (uint64_t)c->size;
-        ok = RSCache_ArchiveDecryptDecompress(a, NULL);
-        assert(ok && "cfgstore: a container did not decompress");
-        (void)ok;
-        out->bytes_raw += (uint64_t)a->data_size;
-        own->lists[i] = RSCache_FileListNewFromDecode(a->data, a->data_size, c->file_count);
+        input_decompress_whole(own, c, i);
+        own->lists[i] =
+            RSCache_FileListNewFromDecodeShared(own->raw[i], own->raw_size[i], c->file_count, &own->blobs[i]);
         assert(own->lists[i]);
-        if( c->table == TABLE_CONFIGS )
-        {
-            for( int k = 0; k < CONFIG_KINDS; k++ )
-                if( k_config_kinds[k] == c->archive )
-                    g = config_groups[k];
-            assert(g);
-        }
-        else
-        {
-            own->dbindex_tables[ndb] = c->archive;
-            g = &own->dbindex[ndb++];
-        }
-        g->count = c->file_count;
-        g->ids = c->file_ids;
-        g->data = own->lists[i]->files;
-        g->sizes = own->lists[i]->file_sizes;
+        input_attach(out, c, i);
     }
-    out->input.dbindex_count = ndb;
-    out->input.dbindex_tables = own->dbindex_tables;
-    out->input.dbindex = own->dbindex;
-    out->owned = own;
 }
 
 void
@@ -212,13 +354,209 @@ CfgStore_DiskInputFree(struct CfgStore_DiskInput* in)
     for( int i = 0; i < own->count; i++ )
     {
         if( own->lists[i] )
-            RSCache_FileListFree(own->lists[i]);
-        RSCACHE_FREE(own->archives[i].data);
+            RSCache_FileListFreeShared(own->lists[i], own->blobs[i]);
+        if( own->raw[i] )
+            RSCACHE_FREE(own->raw[i]);
     }
-    free(own->archives);
-    free(own->lists);
-    free(own->dbindex);
-    free(own->dbindex_tables);
-    free(own);
+    ToriMem_Free(ToriMem_Assets(), own->raw);
+    ToriMem_Free(ToriMem_Assets(), own->raw_size);
+    ToriMem_Free(ToriMem_Assets(), own->lists);
+    ToriMem_Free(ToriMem_Assets(), own->blobs);
+    ToriMem_Free(ToriMem_Assets(), own->dbindex);
+    ToriMem_Free(ToriMem_Assets(), own->dbindex_tables);
+    ToriMem_Free(ToriMem_Assets(), own);
     memset(in, 0, sizeof(*in));
+}
+
+/* ---------------------------------------------------------------- staged --- */
+
+enum
+{
+    STAGED_DECOMPRESS = 0, /* container `at`, a piece at a time */
+    STAGED_SPLIT,          /* container `at`'s split, a piece at a time */
+    STAGED_BUILD,          /* the builder */
+    STAGED_READY,
+};
+
+struct CfgStore_Staged
+{
+    const struct CfgStore_Containers* containers;
+    struct CfgStore_DiskInput in;
+    int phase;
+    int at;
+    /* container `at`, when it is a bzip2 one being streamed */
+    struct bzip_stream* stream;
+    int written;
+    struct RSCache_FileListSplit split;
+    struct CfgStore_Builder* builder;
+};
+
+static uint32_t
+staged_be32(const uint8_t* p)
+{
+    return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | (uint32_t)p[3];
+}
+
+struct CfgStore_Staged*
+CfgStore_StagedNew(
+    const struct CfgStore_Containers* containers,
+    const struct RSCache* profile)
+{
+    struct CfgStore_Staged* s;
+
+    assert(containers);
+    assert(profile);
+    assert(containers->count > 0);
+    s = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*s));
+    assert(s);
+    s->containers = containers;
+    (void)input_owned_new(&s->in, containers, profile);
+    s->phase = STAGED_DECOMPRESS;
+    return s;
+}
+
+/* Begin container `at`'s decompress: a bzip2 container (every config group
+ * the store reads) is streamed; anything else is small and done whole. */
+static void
+staged_decompress_begin(struct CfgStore_Staged* s)
+{
+    struct input_owned* own = (struct input_owned*)s->in.owned;
+    const struct CfgStore_Container* c = &s->containers->items[s->at];
+
+    if( c->size >= 9 && c->bytes[0] == 1 )
+    {
+        uint32_t const clen = staged_be32(c->bytes + 1);
+        uint32_t const ulen = staged_be32(c->bytes + 5);
+        assert(9u + clen <= (uint32_t)c->size);
+        own->raw[s->at] = RSCACHE_MALLOC(ulen ? (size_t)ulen : 1u);
+        assert(own->raw[s->at]);
+        own->raw_size[s->at] = (int)ulen;
+        s->stream = bzip_stream_open((const int8_t*)(c->bytes + 9), (int)clen);
+        assert(s->stream && "cfgstore: a bzip2 container did not open");
+        s->written = 0;
+        return;
+    }
+    input_decompress_whole(own, c, s->at);
+}
+
+/* A piece of container `at`'s decompress. 1 when it is whole. */
+static int
+staged_decompress_step(struct CfgStore_Staged* s)
+{
+    struct input_owned* own = (struct input_owned*)s->in.owned;
+    int room;
+    int n;
+
+    if( !s->stream )
+        return 1;
+    room = own->raw_size[s->at] - s->written;
+    if( room > CFGSTORE_STAGED_RAW_BYTES )
+        room = CFGSTORE_STAGED_RAW_BYTES;
+    if( room > 0 )
+    {
+        n = bzip_stream_read(s->stream, (int8_t*)own->raw[s->at] + s->written, room);
+        assert(n >= 0 && "cfgstore: a bzip2 container is corrupt");
+        s->written += n;
+        if( n > 0 && s->written < own->raw_size[s->at] )
+            return 0;
+    }
+    /* Full, or the stream ended: it must have ended exactly at the stated size. */
+    {
+        int8_t probe;
+        n = bzip_stream_read(s->stream, &probe, 1);
+        assert(n == 0 && "cfgstore: a bzip2 container is longer than it says");
+        assert(s->written == own->raw_size[s->at] && "cfgstore: a bzip2 container is shorter than it says");
+    }
+    bzip_stream_close(s->stream);
+    s->stream = NULL;
+    return 1;
+}
+
+int
+CfgStore_StagedStep(struct CfgStore_Staged* s)
+{
+    struct input_owned* own;
+
+    assert(s);
+    own = (struct input_owned*)s->in.owned;
+    if( s->phase == STAGED_DECOMPRESS )
+    {
+        if( !s->stream && !own->raw[s->at] )
+            staged_decompress_begin(s);
+        if( !staged_decompress_step(s) )
+            return 0;
+        {
+            int const rc = RSCache_FileListSplitBegin(
+                &s->split, own->raw[s->at], own->raw_size[s->at], s->containers->items[s->at].file_count);
+            assert(rc == 0 && "cfgstore: a config group is malformed");
+            (void)rc;
+        }
+        s->phase = STAGED_SPLIT;
+        return 0;
+    }
+    if( s->phase == STAGED_SPLIT )
+    {
+        int const rc = RSCache_FileListSplitStep(&s->split, CFGSTORE_STAGED_SPLIT_ENTRIES);
+        assert(rc >= 0 && "cfgstore: a config group is malformed");
+        if( rc == 0 )
+            return 0;
+        own->lists[s->at] = RSCache_FileListSplitTake(&s->split, &own->blobs[s->at]);
+        assert(own->lists[s->at]);
+        input_attach(&s->in, &s->containers->items[s->at], s->at);
+        s->at++;
+        s->phase = s->at < s->containers->count ? STAGED_DECOMPRESS : STAGED_BUILD;
+        return 0;
+    }
+    if( s->phase == STAGED_BUILD )
+    {
+        if( !s->builder )
+            s->builder = CfgStore_BuilderNew(&s->in.input);
+        if( !CfgStore_BuilderStep(s->builder, CFGSTORE_STAGED_RECORDS) )
+            return 0;
+        s->phase = STAGED_READY;
+        return 1;
+    }
+    return 1;
+}
+
+void
+CfgStore_StagedBytes(
+    const struct CfgStore_Staged* s,
+    uint64_t* out_compressed,
+    uint64_t* out_raw)
+{
+    assert(s);
+    assert(out_compressed);
+    assert(out_raw);
+    *out_compressed = s->in.bytes_compressed;
+    *out_raw = s->in.bytes_raw;
+}
+
+struct CfgStore*
+CfgStore_StagedFinish(
+    struct CfgStore_Staged* s,
+    struct CfgStore_BuildStats* stats)
+{
+    struct CfgStore* store;
+
+    assert(s);
+    assert(s->phase == STAGED_READY);
+    store = CfgStore_BuilderFinish(s->builder, stats);
+    s->builder = NULL;
+    CfgStore_StagedFree(s);
+    return store;
+}
+
+void
+CfgStore_StagedFree(struct CfgStore_Staged* s)
+{
+    if( !s )
+        return;
+    if( s->stream )
+        bzip_stream_close(s->stream);
+    if( s->phase == STAGED_SPLIT )
+        RSCache_FileListSplitAbandon(&s->split);
+    assert(!s->builder && "cfgstore: a staged build given up mid-build");
+    CfgStore_DiskInputFree(&s->in);
+    ToriMem_Free(ToriMem_Assets(), s);
 }

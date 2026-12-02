@@ -1395,6 +1395,7 @@ app_plugin_frame_work_us(void* user)
     return App_LastFrameUs(app);
 }
 
+#include "cfgstore/cfgstore.h"
 #include "plugin/native_script_hooks.gen.h"
 #include "torirs_env.h"
 struct ToriRS_WidgetRef app_widget_ref(struct UITree const*,int32_t);
@@ -2456,37 +2457,48 @@ app_plugin_enum_def(
     int capacity)
 {
     struct App* app = (struct App*)user;
-    struct ToriRS_Enum* e;
+    struct CfgStore const* store;
+    struct CfgStore_Enum const* e;
+    int32_t* keys;
+    int n;
 
     assert(app);
     assert(out);
     if( capacity > 0 )
         assert(entries);
-    if( !app->provider )
+    /* The CS2 config store (cfgstore/cfgstore.h): every enum, resident from
+     * the boot, as the scripts read it. Pending only before the boot built
+     * it; an id past the cache's enums is missing. */
+    if( !app->provider || !CacheProvider_HasCfgStore(app->provider) )
+        return TORIRS_ASSET_PENDING;
+    store = CacheProvider_CfgStore(app->provider);
+    if( id < 0 || (uint32_t)id >= store->enum_count )
         return TORIRS_ASSET_MISSING;
-    e = CacheProvider_EnumGet(app->provider, id);
-    if( !e )
-        return app_plugin_record_miss(app, APP_PLUGIN_LOAD_ENUM, id);
+    e = CfgStore_Enum(store, id);
 
     memset(out, 0, sizeof(*out));
     out->id = id;
-    out->key_type = (unsigned char)e->input_type;
-    /* The decoded record keeps only whether its values are strings, not the
-     * output type character, so an obj- or coord-valued enum reads 'i'. */
-    out->value_type = e->output_is_string ? 's' : 'i';
-    out->value_is_string = e->output_is_string;
-    out->default_int = e->default_int;
-    app_plugin_def_text(out->default_string, sizeof(out->default_string), e->default_string);
+    out->key_type = e->input_type;
+    out->value_type = e->output_type ? e->output_type : 'i';
+    out->value_is_string = (e->flags & CFGSTORE_ENUM_STRING_OUT) != 0;
+    out->default_int = out->value_is_string ? 0 : (int)e->default_value;
+    app_plugin_def_text(out->default_string, sizeof(out->default_string), CfgStore_String(store, e->default_string));
     out->count = e->count;
-    for( int i = 0; i < e->count && i < capacity; i++ )
+    if( e->count <= 0 || capacity <= 0 )
+        return TORIRS_ASSET_READY;
+    keys = ToriMem_Alloc(ToriMem_Plugins(), (size_t)e->count * sizeof(*keys));
+    assert(keys);
+    n = CfgStore_EnumKeys(store, id, keys, e->count);
+    for( int i = 0; i < n && i < capacity; i++ )
     {
-        entries[i].key = e->keys ? e->keys[i] : 0;
-        entries[i].int_value = !e->output_is_string && e->int_values ? e->int_values[i] : 0;
+        entries[i].key = keys[i];
+        entries[i].int_value = out->value_is_string ? 0 : CfgStore_EnumInt(store, id, keys[i]);
         app_plugin_def_text(
             entries[i].string_value,
             sizeof(entries[i].string_value),
-            e->output_is_string && e->string_values ? e->string_values[i] : "");
+            out->value_is_string ? CfgStore_EnumString(store, id, keys[i]) : "");
     }
+    ToriMem_Free(ToriMem_Plugins(), keys);
     return TORIRS_ASSET_READY;
 }
 
@@ -8180,20 +8192,36 @@ app_plugin_frame_role_enum_id(struct App* app, int root_group, int* control)
     return value;
 }
 
-/* A present -1 is an authored absence, distinct from a missing enum/key. */
+/* A present -1 is an authored absence, distinct from a missing enum/key.
+ * Read from the CS2 config store, as the scripts read the same enums. */
 static int
 app_plugin_frame_enum_value(struct App* app, int enum_id, int key, int* value)
 {
-    struct ToriRS_Enum const* e = CacheProvider_EnumGet(app->provider, enum_id);
-    if( !e || e->output_is_string || !e->keys || !e->int_values ) return 0;
+    struct CfgStore const* store = CacheProvider_CfgStore(app->provider);
+    struct CfgStore_Enum const* e = CfgStore_Enum(store, enum_id);
+    if( (e->flags & CFGSTORE_ENUM_STRING_OUT) || e->count <= 0 ) return 0;
     UITREE_SCAN_METER_NODES(e->count);
-    for( int i = 0; i < e->count; i++ )
-        if( e->keys[i] == key )
-        {
-            *value = e->int_values[i];
-            return 1;
-        }
-    return 0;
+    if( !CfgStore_EnumHasKey(store, enum_id, key) ) return 0;
+    *value = CfgStore_EnumInt(store, enum_id, key);
+    return 1;
+}
+
+/* Whether enum `enum_id`'s int values include `value`. */
+static int
+app_plugin_frame_enum_lists(struct App* app, int enum_id, int value)
+{
+    struct CfgStore const* store = CacheProvider_CfgStore(app->provider);
+    int const count = CfgStore_EnumCount(store, enum_id);
+    int32_t* keys;
+    int found = 0;
+    if( count <= 0 ) return 0;
+    keys = ToriMem_Alloc(ToriMem_Plugins(), (size_t)count * sizeof(*keys));
+    assert(keys);
+    (void)CfgStore_EnumKeys(store, enum_id, keys, count);
+    for( int j = 0; j < count && !found; j++ )
+        found = CfgStore_EnumInt(store, enum_id, keys[j]) == value;
+    ToriMem_Free(ToriMem_Plugins(), keys);
+    return found;
 }
 
 /* The plate is the unique authored graphic child of a filter container.
@@ -8203,10 +8231,11 @@ app_plugin_chat_plate_expected(struct App* app, int filter)
 {
     int const enum_id = RevConfigRefs_Get(&app->revconfig_refs, "enum", "chat_filters");
     int const chat = RevConfigRefs_Get(&app->revconfig_refs, "iface", "chat");
-    struct ToriRS_Enum const* filters = CacheProvider_EnumGet(app->provider, enum_id);
     struct ToriRS_ComponentPack const* pack = CacheProvider_ComponentPackGet(app->provider, chat);
     int container = -1, graphic = -1;
-    if( !filters || !pack ) return -1;
+    int filter_count;
+    if( enum_id < 0 || !pack || !CacheProvider_HasCfgStore(app->provider) ) return -1;
+    filter_count = CfgStore_EnumCount(CacheProvider_CfgStore(app->provider), enum_id);
     /* Up to two linear reads of the chat pack (@see UITREE_SCAN_METER). */
     UITREE_SCAN_METER_NODES(pack->component_count);
     if( !app_plugin_frame_enum_value(app, enum_id, filter, &container) )
@@ -8216,7 +8245,7 @@ app_plugin_chat_plate_expected(struct App* app, int filter)
          * or translated caption is needed to identify it. */
         int first = -1;
         struct ToriRS_Component const* first_component;
-        if( filter != filters->count ||
+        if( filter != filter_count ||
             !app_plugin_frame_enum_value(app, enum_id, 0, &first) ) return -1;
         first_component = CacheProvider_ComponentGet(app->provider, first);
         if( !first_component ) return -1;
@@ -8225,8 +8254,7 @@ app_plugin_chat_plate_expected(struct App* app, int filter)
             struct ToriRS_Component const* c = &pack->components[i];
             int listed = 0, actionable = 0;
             if( c->parent_id != first_component->parent_id ) continue;
-            for( int j = 0; j < filters->count; j++ )
-                if( filters->int_values[j] == c->id ) listed = 1;
+            listed = app_plugin_frame_enum_lists(app, enum_id, c->id);
             for( int j = 0; j < TORIRS_MENU_ACTION_SLOTS; j++ )
                 if( c->ops[j][0] ) actionable = 1;
             if( listed || !actionable ) continue;
@@ -8290,8 +8318,7 @@ app_plugin_frame_role_fallback(struct UITree const* tree, struct UITreeRoleTable
         char* end;
         long filter = strtol(name + 11, &end, 10);
         if( end == name + 11 || *end || filter < 0 || filter > 255 ) return -1;
-        if( !CacheProvider_EnumGet(
-                app->provider, RevConfigRefs_Get(&app->revconfig_refs, "enum", "chat_filters")) ||
+        if( !CacheProvider_HasCfgStore(app->provider) ||
             !CacheProvider_ComponentPackGet(
                 app->provider, RevConfigRefs_Get(&app->revconfig_refs, "iface", "chat")) )
             return -3;
@@ -8308,7 +8335,7 @@ app_plugin_frame_role_fallback(struct UITree const* tree, struct UITreeRoleTable
         return -3;
     int element_map = app_plugin_frame_role_enum_id(app, root, &control);
     if( element_map < 0 ) return -1;
-    if( !CacheProvider_EnumGet(app->provider, element_map) ) return -3;
+    if( !CacheProvider_HasCfgStore(app->provider) ) return -3;
     if( !app_plugin_frame_enum_value(app, element_map, key, &uid) || uid < 0 ) return -1;
     int32_t node = UITree_FindByComponentId(tree, uid);
     if( node >= 0 && torirs_env_frame_role_audit() )
@@ -8328,7 +8355,7 @@ app_plugin_frame_role_audit(struct App* app, struct UITree* tree)
     struct ToriRS_ComponentPack const* chat_pack = CacheProvider_ComponentPackGet(app->provider, chat);
     /* The chat is server-mounted after the root; wait for the pack before
      * auditing its plates rather than permanently reporting startup misses. */
-    if( root <= 0 || enum_id < 0 || !CacheProvider_EnumGet(app->provider, enum_id) ||
+    if( root <= 0 || enum_id < 0 || !CacheProvider_HasCfgStore(app->provider) ||
         !chat_pack || chat_pack->component_count == 0 ||
         UITree_FindByComponentId(tree, chat_pack->components[0].id) < 0 ||
         app_plugin_chat_plate_expected(app, 0) < 0 ) return 0;

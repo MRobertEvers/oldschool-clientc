@@ -177,8 +177,8 @@ mergeInto(LibraryManager.library, {
       if (this.abi) { return this.abi; }
 
       const count = _ToriRS_IO_DescribeAbiCount();
-      const EXPECTED_MAGIC = 0x494f4135; /* "IOA5", see asyncio_abi.c */
-      const EXPECTED_COUNT = 23;
+      const EXPECTED_MAGIC = 0x494f4136; /* "IOA6", see asyncio_abi.c */
+      const EXPECTED_COUNT = 24;
 
       if (count !== EXPECTED_COUNT) {
         throw new Error(
@@ -207,6 +207,7 @@ mergeInto(LibraryManager.library, {
           maxPath: v[19],
           derivedNameOff: v[20], derivedNameMax: v[21],
           cacheCountOff: v[22],
+          cacheKeepOff: v[23],
         };
       } finally {
         _free(ptr);
@@ -521,8 +522,9 @@ mergeInto(LibraryManager.library, {
          * (asyncio.h TORIRS_IOK_CACHE_GATHER). Nothing is lent. */
         const c = this.itemCache(item);
         const count = HEAP32[(item + a.uOff + a.cacheCountOff) >> 2];
+        const keep = HEAP32[(item + a.uOff + a.cacheKeepOff) >> 2] !== 0;
         const table = this.isDat1(c.flags) ? -1 : this.dat2DiskTable(inst, c.table);
-        return { kind: kind, table: table, flags: c.flags, epoch: c.epoch, first: c.archive, count: count };
+        return { kind: kind, table: table, flags: c.flags, epoch: c.epoch, first: c.archive, count: count, keep: keep };
       }
       if (kind === K.REFERENCE_TABLE) {
         /* dat2 only — dat1 has a versionlist, not reference tables. */
@@ -1089,7 +1091,10 @@ mergeInto(LibraryManager.library, {
          * asyncio.h states: a uint32 count, the sizes, then the bytes. A group
          * the fill's PREFETCH left in the resident store is TAKEN from it --
          * the client keeps it from here on, and two copies would be the same
-         * bytes twice -- and one that is not there is read from the host.
+         * bytes twice -- unless the request says `keep` (the client still
+         * reads these groups through this store later: the config groups the
+         * CS2 config store is built from), and one that is not there is read
+         * from the host (and, with `keep`, kept in the store).
          * Absent (unlisted, or the host had nothing) is a size of 0.
          */
         if (req.table < 0) { return null; }
@@ -1100,10 +1105,12 @@ mergeInto(LibraryManager.library, {
           const id = req.first + i;
           if (!listing || !_ToriRS_WebApi_ReferenceTableHasArchive(listing, id)) { continue; }
           const key = `${req.flags}|${req.table}|${id}`;
-          const held = inst.resident.get(key);
+          const held = req.keep ? this.residentGet(inst, key) : inst.resident.get(key);
           if (held) {
-            inst.resident.delete(key);
-            inst.residentBytes -= held.length;
+            if (!req.keep) {
+              inst.resident.delete(key);
+              inst.residentBytes -= held.length;
+            }
             parts[i] = held;
           } else {
             misses.push(i);
@@ -1114,7 +1121,12 @@ mergeInto(LibraryManager.library, {
           const answers = typeof inst.host.readArchives === 'function'
             ? await inst.host.readArchives(req.table, ids, req.flags)
             : await Promise.all(ids.map(id => inst.host.readArchive(req.table, id, req.flags)));
-          for (let k = 0; k < misses.length; k++) { parts[misses[k]] = answers[k] || null; }
+          for (let k = 0; k < misses.length; k++) {
+            parts[misses[k]] = answers[k] || null;
+            if (req.keep && answers[k]) {
+              this.residentKeep(inst, `${req.flags}|${req.table}|${ids[k]}`, answers[k]);
+            }
+          }
         }
         let total = 4 + 4 * req.count;
         for (const p of parts) { if (p) { total += p.length; } }

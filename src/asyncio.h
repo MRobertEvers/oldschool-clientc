@@ -178,6 +178,11 @@ struct IOItem_Cache
     int flags;
     /* TORIRS_IOK_CACHE_GATHER: how many group ids from archive_id. */
     int count;
+    /* TORIRS_IOK_CACHE_GATHER: 1 when the executor keeps its own copy of
+     * what it hands over (a store of raw containers it serves later reads
+     * from: the browser's), because the client will still read the same
+     * groups through it; 0 when the client keeps the only copy from here on. */
+    int keep;
 };
 
 struct IOItem_ConfigFile
@@ -1174,19 +1179,16 @@ ToriRS_IO_QueueDerivedWrite(
     push_active(io, item);
 }
 
-/**
- * The raw containers of groups [first_id, first_id + count) of `table_id`
- * (see TORIRS_IOK_CACHE_GATHER). The answer is a NET buffer in `data`.
- */
 static inline void
-ToriRS_IO_QueueCacheGather(
+io_queue_cache_gather(
     struct ToriRS_IOBatch* io,
     int slot_id,
     int epoch,
     int table_id,
     int flags,
     int first_id,
-    int count)
+    int count,
+    int keep)
 {
     struct ToriRS_IOItem* item;
 
@@ -1202,7 +1204,46 @@ ToriRS_IO_QueueCacheGather(
     item->u.cache.archive_id = first_id;
     item->u.cache.flags = flags;
     item->u.cache.count = count;
+    item->u.cache.keep = keep;
     push_active(io, item);
+}
+
+/**
+ * The raw containers of groups [first_id, first_id + count) of `table_id`
+ * (see TORIRS_IOK_CACHE_GATHER). The answer is a NET buffer in `data`. The
+ * client keeps the only copy from here on (IOItem_Cache::keep 0).
+ */
+static inline void
+ToriRS_IO_QueueCacheGather(
+    struct ToriRS_IOBatch* io,
+    int slot_id,
+    int epoch,
+    int table_id,
+    int flags,
+    int first_id,
+    int count)
+{
+    io_queue_cache_gather(io, slot_id, epoch, table_id, flags, first_id, count, 0);
+}
+
+/**
+ * As ToriRS_IO_QueueCacheGather, but the executor keeps its own copy of the
+ * groups (IOItem_Cache::keep 1): for groups the client builds a resident
+ * store from AND still reads through the executor afterwards (the config
+ * groups the CS2 config store is built from, which the decoded config tables
+ * read too).
+ */
+static inline void
+ToriRS_IO_QueueCacheGatherKeep(
+    struct ToriRS_IOBatch* io,
+    int slot_id,
+    int epoch,
+    int table_id,
+    int flags,
+    int first_id,
+    int count)
+{
+    io_queue_cache_gather(io, slot_id, epoch, table_id, flags, first_id, count, 1);
 }
 
 /** How many of a prefetch's groups landed, once the item has been answered. */

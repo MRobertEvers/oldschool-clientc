@@ -44,6 +44,7 @@
  *   make -C src test-tasks-scripts
  */
 
+#include "cfgstore/test/cfgstore_test_store.h"
 #include "app/app_gameproto_exec.h"
 #include "app.h"
 #include "app/app_internal.h"
@@ -125,6 +126,11 @@ struct Fixture
     struct InvManager invs;
 };
 
+/* The CS2 config store every fixture's provider reads (built once from the
+ * cache, cfgstore_test_store.h; NULL without one, which only a case that
+ * reads a value would notice: its op asserts). */
+static struct CfgStore* g_store;
+
 static void
 fixture_init(struct Fixture* fx)
 {
@@ -141,6 +147,7 @@ fixture_init(struct Fixture* fx)
     fx->app = app;
     fx->bc = dat2_buildcache_new();
     app->provider = dat2_buildcache_as_provider(fx->bc);
+    app->provider->cfgstore = g_store;
     if( !RSCache_ProfileByName("osrs239", &profile) )
         abort();
     CacheProvider_SetProfile(app->provider, &profile);
@@ -229,6 +236,8 @@ fixture_free(struct Fixture* fx)
 {
     struct App* app = fx->app;
 
+    /* The shared store is not the provider's to free. */
+    app->provider->cfgstore = NULL;
     Assets_Close(app->assets);
     ToriRS_TaskQueue_Free(app->background_runner.queue);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
@@ -868,10 +877,14 @@ test_a_cold_obj_model_keeps_the_scripts_pose(void)
     CHECK(host_set_object(t, WIDGET, COLD_OBJ, 1) == CS2VM_EXECNO_OK, "the cold set stopped the script");
     CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_OBJ_MODEL, WIDGET),
         "the cold obj's model has no task");
-    CHECK(fx.app->tree->components[idx].u.rs_model.zoom == 1500 &&
-              fx.app->tree->components[idx].u.rs_model.xan == 300 &&
-              fx.app->tree->components[idx].u.rs_model.yan == 600,
-        "the set did not pose the widget from its objtype (zoom %d, xan %d, yan %d): "
+    /* The pose is the config store's record of the obj (the cache's, here
+     * 4151), written inside the op: the fake objtype above only supplies the
+     * model the continuation waits for. */
+    assert(g_store);
+    CHECK(fx.app->tree->components[idx].u.rs_model.zoom == CfgStore_ObjCold(g_store, COLD_OBJ)->zoom2d &&
+              fx.app->tree->components[idx].u.rs_model.xan == CfgStore_ObjCold(g_store, COLD_OBJ)->xan2d &&
+              fx.app->tree->components[idx].u.rs_model.yan == CfgStore_ObjCold(g_store, COLD_OBJ)->yan2d,
+        "the set did not pose the widget from the store's obj (zoom %d, xan %d, yan %d): "
         "cc_getmodelzoom after cc_setobject reads what the reference's opcode wrote",
         fx.app->tree->components[idx].u.rs_model.zoom,
         fx.app->tree->components[idx].u.rs_model.xan,
@@ -908,32 +921,31 @@ test_a_cold_obj_model_keeps_the_scripts_pose(void)
 
 /* ---- a script that goes away mid-read is forgotten by the table ---------- */
 
-/* A required read a script may still wait on (task_cs2_run.c,
- * k_task_cs2_may_wait): an enum the cache has not given it yet. A script's
- * callee is never waited for any more (it is prepared from the resident
- * archive or the gosub is an error), so these cases wait on an enum. */
-#define MISSING_ENUM 99996
-#define ENUM_TYPE_INT 105
+/* No value op waits any more (the CS2 config store answers them), and a
+ * script's callee is prepared from the resident archive, so the one wait a
+ * script can still make is a VISUAL op's on a host with no continuation hook
+ * (task_cs2_run.c): a model set here, on the fixture's MODEL widget, with a
+ * model that is not resident. */
+#define MISSING_MODEL 99996
 
 static void
 test_a_script_gone_mid_read_is_forgotten(void)
 {
     struct Fixture fx;
-    struct AssetKey missing = AssetKey_Make(ASSET_KIND_CONFIG, MISSING_ENUM, ASSET_CONFIG_ENUM);
+    struct AssetKey missing = AssetKey_Make(ASSET_KIND_MODEL, MISSING_MODEL, 0);
     struct ToriRS_Task* task;
     int32_t root;
     int32_t child;
     int child_id;
 
-    printf("TEST: a script that goes away while it waits on a required read leaves its wait counting into nothing\n");
+    printf("TEST: a script that goes away while it waits on a read leaves its wait counting into nothing\n");
 
-    /* Freed mid-wait: an enum the cache has not given it yet. */
+    /* Freed mid-wait: a model the cache has not given it yet. */
     {
-        uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
-                           CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM, CS2_OP_RETURN };
-        int operands[] = { ENUM_TYPE_INT, ENUM_TYPE_INT, MISSING_ENUM, 0, 0, 0 };
-        char* strings[] = { NULL, NULL, NULL, NULL, NULL, NULL };
-        struct CS2VM2_Script script = { .script_id = 99995, .op_count = 6, .opcodes = ops,
+        uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETMODEL, CS2_OP_RETURN };
+        int operands[] = { MISSING_MODEL, WIDGET, 0, 0 };
+        char* strings[] = { NULL, NULL, NULL, NULL };
+        struct CS2VM2_Script script = { .script_id = 99995, .op_count = 4, .opcodes = ops,
                                         .int_operands = operands, .string_operands = strings,
                                         .int_stack_depth = 4 };
 
@@ -943,21 +955,21 @@ test_a_script_gone_mid_read_is_forgotten(void)
         task = CreateTask_CS2RunScript(&fx.app->host, &script, -1, -1, NULL, 0);
         fx.io->task = task;
         run_as_main_queue_task(task, fx.app->packet_runner.queue);
-        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its enum");
+        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its model");
         /* Its wait task is queued beside it; that task asks the table. */
         CHECK(fx.app->frame_runner.queue->head && !fx.app->frame_runner.queue->head->next,
             "the script did not queue one wait task");
         fixture_step_frame_queue(&fx);
-        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) == 1,
+        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) == 1,
             "the wait task's read is not counted on the table (%d)",
-            Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG));
+            Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL));
         task_free(task);
         CHECK(fx.app->frame_runner.queue->head && !fx.app->frame_runner.queue->head->join,
             "the wait task still counts into the freed script");
         /* The load's end: the wait task ends on its own, counting into
          * nothing. */
         Assets_Finished(fx.app->assets, missing, false);
-        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) == 0,
+        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) == 0,
             "the table still counts the ended load");
         fixture_step_frame_queue(&fx);
         CHECK(!fx.app->frame_runner.queue->head, "the wait task did not end with its load");
@@ -965,17 +977,16 @@ test_a_script_gone_mid_read_is_forgotten(void)
     }
 
     /* Its active component deleted (and its id taken by a new one) while it
-     * waits on its enum through the table: when the read ends the script
+     * waits on its model through the table: when the read ends the script
      * carries on, its writes through the stale context go nowhere, its live
      * dot context is still written, and the table counts nothing. */
     {
-        uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
-                           CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM, CS2_OP_POP_INT_DISCARD,
+        uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETMODEL,
                            CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_PUSH_CONSTANT_INT,
                            CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN };
-        int operands[] = { ENUM_TYPE_INT, ENUM_TYPE_INT, MISSING_ENUM, 0, 0, 0, 0x234567, 0, 0x345678, 1, 0 };
-        char* strings[] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
-        struct CS2VM2_Script script = { .script_id = 99997, .op_count = 11, .opcodes = ops,
+        int operands[] = { MISSING_MODEL, WIDGET, 0, 0x234567, 0, 0x345678, 1, 0 };
+        char* strings[] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+        struct CS2VM2_Script script = { .script_id = 99997, .op_count = 8, .opcodes = ops,
                                         .int_operands = operands, .string_operands = strings,
                                         .int_stack_depth = 4 };
         int32_t dot;
@@ -993,25 +1004,25 @@ test_a_script_gone_mid_read_is_forgotten(void)
         task = CreateTask_CS2RunScript(&fx.app->host, &script, child_id, dot_id, NULL, 0);
         fx.io->task = task;
         run_as_main_queue_task(task, fx.app->packet_runner.queue);
-        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its enum");
+        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its model");
         fixture_step_frame_queue(&fx);
-        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) == 1,
-            "the enum read is not counted on the table (%d)",
-            Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG));
+        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) == 1,
+            "the model read is not counted on the table (%d)",
+            Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL));
         UITree_CcDelete(fx.app->tree, child);
         fx.app->tree->next_dynamic_uid = (uint16_t)(child_id & 0xffff);
         child = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 0);
         CHECK(fx.app->tree->components[child].component_id == child_id, "the id was not reused");
-        /* The read ends without the enum: the op answers its default. */
+        /* The read ends without the model: the set leaves the widget. */
         Assets_Finished(fx.app->assets, missing, false);
-        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) == 0,
+        CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) == 0,
             "the ended read is still counted");
         /* The wait task ends, which is what the script is joined on. */
         fixture_step_frame_queue(&fx);
         CHECK(!fx.app->frame_runner.queue->head, "the wait task did not end with its load");
         ToriRS_IOBatch_Reset(fx.io);
         fx.io->task = task;
-        CHECK(task_run(task, fx.io) == PT_ENDED, "the script did not carry on past its enum");
+        CHECK(task_run(task, fx.io) == PT_ENDED, "the script did not carry on past its model");
         CHECK(fx.app->tree->components[child].colour == 0,
             "a write through the stale context reached the component that took its id");
         CHECK(fx.app->tree->components[dot].colour == 0x345678,
@@ -1070,19 +1081,18 @@ main_pass(
 static void
 test_a_typed_burst_keeps_every_key(void)
 {
-    /* chatdefault_onkey's shape (clientscript 73): read the line, read a
-     * record, write the line plus the key. The record is not resident the
-     * first time anything is typed, so the first key's script waits for it
-     * with the line it read already on its stack. (It was a proc the line's
-     * script calls; a script's callee is never waited for any more, so the
-     * read is an enum, which still is.) */
+    /* chatdefault_onkey's shape (clientscript 73): read the line, wait for
+     * something, write the line plus the key. What is waited for is not
+     * resident the first time anything is typed, so the first key's script
+     * waits for it with the line it read already on its stack. (It was a
+     * proc the line's script calls, then an enum; neither waits any more,
+     * so it is a model set on this host, which has no continuation hook.) */
     static char const keys[] = "abcd";
     uint16_t ops[] = { CS2_OP_PUSH_VARC_STRING, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
-                       CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM,
-                       CS2_OP_POP_INT_DISCARD, CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_JOIN_STRING,
+                       CS2_OP_IF_SETMODEL, CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_JOIN_STRING,
                        CS2_OP_POP_VARC_STRING, CS2_OP_RETURN };
-    enum { G1_OPS = 11 };
-    struct AssetKey missing = AssetKey_Make(ASSET_KIND_CONFIG, LINE_CALLEE, ASSET_CONFIG_ENUM);
+    enum { G1_OPS = 8 };
+    struct AssetKey missing = AssetKey_Make(ASSET_KIND_MODEL, LINE_CALLEE, 0);
     struct VarCManager varcs;
     struct Fixture fx;
     char key_text[sizeof(keys)][2];
@@ -1094,6 +1104,14 @@ test_a_typed_burst_keeps_every_key(void)
     printf("TEST: a burst of keys typed in one frame keeps every key (G1)\n");
     fixture_init(&fx);
     fx.app->host.assets = fx.app->assets;
+    /* A resident model is bound through the bridge into a scene. */
+    fx.app->scene = ToriDraw_SceneNew(
+        TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER,
+        TORIDRAW_SCRATCH_BUFFER_VERYHIGH_16K);
+    if( !fx.app->scene )
+        abort();
+    UITreeSceneBridge_Init(&fx.app->bridge, fx.app->scene, fx.app->provider);
+    RS_CS2Host_SetBridge(&fx.app->host, &fx.app->bridge);
     VarCManager_Init(&varcs);
     fx.app->host.varcs = &varcs;
 
@@ -1103,13 +1121,11 @@ test_a_typed_burst_keeps_every_key(void)
 
         key_text[k][0] = keys[k];
         key_text[k][1] = '\0';
-        int const line_operands[G1_OPS] = {
-            LINE_VARC, ENUM_TYPE_INT, ENUM_TYPE_INT, LINE_CALLEE, 0, 0, 0, 0, 2, LINE_VARC, 0
-        };
+        int const line_operands[G1_OPS] = { LINE_VARC, LINE_CALLEE, WIDGET, 0, 0, 2, LINE_VARC, 0 };
         memcpy(operands[k], line_operands, sizeof(line_operands));
         for( int i = 0; i < G1_OPS; i++ )
             strings[k][i] = NULL;
-        strings[k][7] = key_text[k];
+        strings[k][4] = key_text[k];
         memset(&scripts[k], 0, sizeof(scripts[k]));
         scripts[k].script_id = 99981 + k;
         scripts[k].op_count = G1_OPS;
@@ -1133,16 +1149,10 @@ test_a_typed_burst_keeps_every_key(void)
     CHECK(fx.app->packet_runner.queue->head && fx.app->packet_runner.queue->head->parked,
         "the first key's script waits for the record at the head (%s)",
         fx.app->packet_runner.queue->head ? ToriRS_TaskWaitName(fx.app->packet_runner.queue->head->park.kind) : "-");
-    CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) >= 1, "nothing waits on the record");
+    CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) >= 1, "nothing waits on the record");
 
-    /* The record lands: every later key's script finds it resident. */
-    {
-        struct ToriRS_Enum* e = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*e));
-        assert(e);
-        e->id = LINE_CALLEE;
-        e->input_type = (char)ENUM_TYPE_INT;
-        CacheProvider_EnumAdd(fx.app->provider, LINE_CALLEE, e);
-    }
+    /* The model lands: every later key's script finds it resident. */
+    CacheProvider_ModelAdd(fx.app->provider, LINE_CALLEE, one_triangle());
     Assets_Finished(fx.app->assets, missing, true);
 
     while( fx.app->packet_runner.queue->head && passes++ < 32 )
@@ -1158,6 +1168,9 @@ test_a_typed_burst_keeps_every_key(void)
         VarCManager_GetString(&varcs, LINE_VARC));
     fx.app->host.varcs = NULL;
     VarCManager_Free(&varcs);
+    UITreeSceneBridge_Free(&fx.app->bridge);
+    ToriDraw_SceneFree(fx.app->scene);
+    fx.app->scene = NULL;
     fixture_free(&fx);
 }
 
@@ -1322,6 +1335,9 @@ test_a_drag_complete_hook_runs_on_the_main_queue(void)
 int
 main(void)
 {
+    g_store = CfgStoreTest_BuildFromCache();
+    if( !g_store )
+        printf("note: no cache for the config store (CFGSTORE_CACHE): a case whose script reads a value would assert\n");
     test_a_drag_complete_hook_runs_on_the_main_queue();
     test_a_timer_fire_is_pending_once();
     test_a_newer_set_cancels_a_loc_model();

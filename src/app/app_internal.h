@@ -129,6 +129,7 @@ app_from_side_app_host(struct SideAppHost* host)
 #include "engine/dat1/dat1_tasks.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "cfgstore/cfgstore_disk.h"
 #include "engine/cs2_jit_cache.h"
 #include "engine/task_cs2_jit_pack.h"
 #include "engine/entity_model_build.h"
@@ -497,6 +498,11 @@ struct Task_AppBoot
     struct ToriRS_Task* preload;
     /** A record the boot asked of the assets table, until it ends. */
     int join;
+    /** The CS2 config store's build (app_boot.c): its gathered containers,
+     *  the staged build over them, and when the current slice began. */
+    struct CfgStore_Containers cfgstore_containers;
+    struct CfgStore_Staged* cfgstore_staged;
+    uint64_t cfgstore_slice_t0;
 };
 
 

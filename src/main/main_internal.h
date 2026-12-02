@@ -545,9 +545,6 @@ struct MainHost
     char const* agent_port_text;
     char const* agent_port_file;
     struct AgentServer* agent_server;
-    /* TORIRS_CFGSTORE=1 (main/main_cfgstore.c): built at boot, unread. */
-    struct CfgStore* cfgstore;
-    struct RSCache cfgstore_profile;
     struct MainPacing pacing;
     struct MainHarness harness;
     struct MainQuestVerdict quest;
@@ -945,11 +942,6 @@ MainPacing_Init(struct MainHost* host);
 /* main/main_boot_net.c */
 void
 MainBoot_Net(struct MainHost* host);
-
-/* main/main_cfgstore.c: TORIRS_CFGSTORE=1 builds the CS2 config store at
- * boot and prints its numbers; nothing reads it in this round. */
-void
-MainBoot_CfgStore(struct MainHost* host);
 
 /* main/main_sim_boot.c */
 void

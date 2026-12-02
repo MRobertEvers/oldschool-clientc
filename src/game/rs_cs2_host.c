@@ -11,6 +11,7 @@
 #include "game/rs_ui_slots.h"
 #include "game/sailing_settings.h"
 
+#include "cfgstore/cfgstore.h"
 #include "cs2vm2/cs2_opcode_meta.h"
 #include "cs2vm2/cs2vm2.h"
 #include "engine/cache_provider.h"
@@ -161,6 +162,14 @@ rs_cs2_provider(struct RS_CS2Host* host)
     assert(host);
     assert(host->provider);
     return host->provider;
+}
+
+/* The CS2 config store (cfgstore/cfgstore.h): every value an op reads out of
+ * a config, resident since the boot. An op that reads one never waits. */
+static struct CfgStore const*
+rs_cs2_store(struct RS_CS2Host* host)
+{
+    return CacheProvider_CfgStore(rs_cs2_provider(host));
 }
 
 static int32_t
@@ -443,6 +452,35 @@ rs_cs2_npc_head_ready(
     return true;
 }
 
+/*
+ * The string a script hands a text op, its text templates expanded as the
+ * reference expands them inside the op before storing or measuring it
+ * (game/cs2_text_template.h; deob Statics.java 4420-4446, method10030):
+ * `<int_0=12><int_1=223>Completed: <int_0:spacer>/<int_1:spacer>` is
+ * "Completed: 12/223". Text with no tag is handed back as it is; otherwise
+ * the answer lives in the host's buffer until the next text op. The pronoun
+ * is the reference's with no local appearance (method1936: 2): the client
+ * does not keep the local player's pronoun.
+ */
+static char const*
+rs_cs2_expand_text(
+    struct RS_CS2Host* host,
+    char const* text,
+    size_t len,
+    size_t* out_len)
+{
+    assert(host);
+    assert(text || len == 0);
+    assert(out_len);
+    if( !CS2TextTemplate_HasTag(text, len) )
+    {
+        *out_len = len;
+        return text ? text : "";
+    }
+    *out_len = CS2TextTemplate_Expand(text, len, 2, host->local_player_name, &host->text_template);
+    return host->text_template.text;
+}
+
 /* CC/IF_SETOP: the op text arrives as the VM's string, length and all, and is
  * stored as a UITree_String -- copied, not measured, not padded. */
 static void
@@ -450,10 +488,10 @@ rs_cs2_apply_op(
     struct UITree* tree,
     int component_id,
     int index,
-    struct CS2VM2_Str const* str)
+    char const* text,
+    size_t len)
 {
     int32_t idx;
-    char const* const text = CS2VM2_StrText(str);
     assert(tree);
     if( index < 1 || index > UITREE_MENU_OPTION_SLOTS )
         return;
@@ -463,7 +501,7 @@ rs_cs2_apply_op(
     UITree_StringSet(
         &UITree_MenuOptionsMutIn(tree, &tree->components[idx])->ops[index - 1],
         text,
-        CS2VM2_StrLen(str));
+        len);
     /* TORIRS_OPS_DEBUG=1: which script wrote which verb onto which component.
      * The rev-230 inventory's rows are entirely script-assigned, so a wrong or
      * missing verb there is invisible until the menu is opened. */
@@ -519,7 +557,8 @@ rs_cs2_apply_op_submenu(
     int component_id,
     int op_index,
     int sub_index,
-    struct CS2VM2_Str const* text)
+    char const* text,
+    size_t len)
 {
     int32_t idx;
     assert(tree);
@@ -535,8 +574,8 @@ rs_cs2_apply_op_submenu(
         UITree_MenuOptionsMutIn(tree, &tree->components[idx]),
         op_index,
         sub_index,
-        CS2VM2_StrText(text),
-        CS2VM2_StrLen(text));
+        text,
+        len);
     UITree_MarkNodeDirty(tree, idx);
 }
 
@@ -680,7 +719,7 @@ rs_cs2_line_break_at(char const* p)
 /* The drawn width of one span, markup consumed the way the renderer consumes it. */
 static int
 rs_cs2_measure_span(
-    struct ToriRS_Font const* font,
+    int const* draw_width,
     char const* text,
     int len)
 {
@@ -697,10 +736,10 @@ rs_cs2_measure_span(
             width += ToriDraw_FontMarkupIconAdvance(text, len, i);
             i += token;
             if( emitted )
-                width += font->draw_width[emitted];
+                width += draw_width[emitted];
             continue;
         }
-        width += font->draw_width[(unsigned char)text[i]];
+        width += draw_width[(unsigned char)text[i]];
         i++;
     }
     return width;
@@ -708,7 +747,7 @@ rs_cs2_measure_span(
 
 static void
 rs_cs2_font_wrap(
-    struct ToriRS_Font const* font,
+    int const* draw_width,
     char const* text,
     int max_width,
     int* out_lines,
@@ -718,7 +757,7 @@ rs_cs2_font_wrap(
     int best = 0;
     char const* rest;
 
-    assert(font);
+    assert(draw_width);
     *out_lines = 0;
     *out_width = 0;
     assert(text);
@@ -733,7 +772,7 @@ rs_cs2_font_wrap(
         int span_len;
         int cur_w = 0;
         int word_start = 0;
-        int space_adv = font->draw_width[(unsigned char)' '];
+        int space_adv = draw_width[(unsigned char)' '];
 
         while( *p && (brk = rs_cs2_line_break_at(p)) == 0 )
             p++;
@@ -760,7 +799,7 @@ rs_cs2_font_wrap(
                 word_start = i + 1;
                 continue;
             }
-            word_w = rs_cs2_measure_span(font, rest + word_start, word_len);
+            word_w = rs_cs2_measure_span(draw_width, rest + word_start, word_len);
             candidate = cur_w == 0 ? word_w : cur_w + space_adv + word_w;
             if( cur_w > 0 && max_width > 0 && candidate > max_width )
             {
@@ -789,7 +828,7 @@ rs_cs2_font_wrap(
 
 static int
 rs_cs2_font_wrap_line_count(
-    struct ToriRS_Font const* font,
+    int const* draw_width,
     char const* text,
     int max_width)
 {
@@ -799,131 +838,51 @@ rs_cs2_font_wrap_line_count(
         return 0;
     if( max_width <= 0 )
         return 1;
-    rs_cs2_font_wrap(font, text, max_width, &lines, &width);
+    rs_cs2_font_wrap(draw_width, text, max_width, &lines, &width);
     return lines;
 }
 
 static int
 rs_cs2_font_wrap_max_line_width(
-    struct ToriRS_Font const* font,
+    int const* draw_width,
     char const* text,
     int max_width)
 {
     int lines, width;
-    rs_cs2_font_wrap(font, text, max_width, &lines, &width);
+    rs_cs2_font_wrap(draw_width, text, max_width, &lines, &width);
     return width;
 }
 
-static int
-rs_cs2_enum_lookup_int(
-    struct ToriRS_Enum const* e,
-    int key)
-{
-    int i;
-    assert(e);
-    if( e->output_is_string )
-        return -1;
-    if( !e->keys || e->count <= 0 )
-        return e->default_int;
-    for( i = 0; i < e->count; i++ )
-    {
-        if( e->keys[i] == key )
-            return e->int_values ? e->int_values[i] : e->default_int;
-    }
-    return e->default_int;
-}
-
-static char const*
-rs_cs2_enum_lookup_string(
-    struct ToriRS_Enum const* e,
-    int key)
-{
-    int i;
-    assert(e);
-    if( !e->output_is_string || !e->keys )
-        return NULL;
-    if( e->count <= 0 )
-        return e->default_string;
-    for( i = 0; i < e->count; i++ )
-    {
-        if( e->keys[i] == key )
-            return e->string_values ? e->string_values[i] : e->default_string;
-    }
-    return e->default_string;
-}
-
-static bool
-rs_cs2_obj_param_lookup(
-    struct ToriRS_Objtype const* obj,
-    int param_id,
-    bool* out_is_string,
-    int* out_int,
-    char const** out_str)
-{
-    int i;
-    if( out_is_string )
-        *out_is_string = false;
-    if( out_int )
-        *out_int = 0;
-    if( out_str )
-        *out_str = NULL;
-    assert(obj);
-    if( param_id < 0 || !obj->params || obj->param_count <= 0 )
-        return false;
-    for( i = 0; i < obj->param_count; i++ )
-    {
-        if( obj->params[i].key != param_id )
-            continue;
-        if( obj->params[i].string_value )
-        {
-            if( out_is_string )
-                *out_is_string = true;
-            if( out_str )
-                *out_str = obj->params[i].string_value;
-            return true;
-        }
-        if( out_int )
-            *out_int = obj->params[i].int_value;
-        return true;
-    }
-    return false;
-}
-
+/* A struct's own param entry in the CS2 config store, for the settings rows'
+ * click handlers below: true when the struct states it, with the value as its
+ * ParamType says (a string through *out_str, an int through *out_int). */
 static bool
 rs_cs2_struct_param_lookup(
-    struct ToriRS_Struct const* s,
+    struct CfgStore const* store,
+    int struct_id,
     int param_id,
-    bool* out_is_string,
     int* out_int,
     char const** out_str)
 {
-    int i;
-    if( out_is_string )
-        *out_is_string = false;
+    uint32_t run;
+    uint32_t cell;
+
+    assert(store);
     if( out_int )
         *out_int = 0;
     if( out_str )
         *out_str = NULL;
-    assert(s);
-    if( param_id < 0 || !s->params || s->param_count <= 0 )
+    run = cfgstore_struct_run(store, struct_id);
+    if( param_id < 0 || !run || !cfgstore_run_find(store, run, param_id, &cell) )
         return false;
-    for( i = 0; i < s->param_count; i++ )
+    if( CfgStore_ParamType(store, param_id)->base == CFGSTORE_PARAM_STRING )
     {
-        if( s->params[i].key != param_id )
-            continue;
-        if( s->params[i].string_value )
-        {
-            if( out_is_string )
-                *out_is_string = true;
-            if( out_str )
-                *out_str = s->params[i].string_value;
-            return true;
-        }
-        if( out_int )
-            *out_int = s->params[i].int_value;
-        return true;
+        if( out_str )
+            *out_str = CfgStore_String(store, cell);
     }
-    return false;
+    else if( out_int )
+        *out_int = (int32_t)cell;
+    return true;
 }
 
 /* =========================================================================
@@ -1565,7 +1524,7 @@ RS_CS2Host_SettingsColourVarp(
  * check is one function, and the two callers differ only in what they build
  * out of the struct.
  */
-static struct ToriRS_Struct*
+static int
 rs_cs2_settings_row_struct(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
@@ -1573,8 +1532,6 @@ rs_cs2_settings_row_struct(
     char const* what)
 {
     struct CS2VM2_Frame* frame;
-    struct CacheProvider* provider;
-    struct ToriRS_Struct* setting;
     int struct_id;
 
     assert(host);
@@ -1583,37 +1540,33 @@ rs_cs2_settings_row_struct(
     /* An id of 0 is the feature switched off (an undeclared `[script:...]`),
      * and an empty frame stack is a VM that could not push one. */
     if( want_script_id <= 0 || thread->frame_sp <= 0 )
-        return NULL;
+        return -1;
     frame = thread->frames[thread->frame_sp - 1];
     if( !frame || !frame->script )
-        return NULL;
+        return -1;
     if( frame->script->script_id != want_script_id )
-        return NULL;
+        return -1;
     /* A frame with the wrong arity is not this script however its id reads,
      * and int_locals[1] on a one-parameter frame is whatever was left in the
      * slot. */
     if( frame->script->int_argument_count < 2 )
-        return NULL;
+        return -1;
     /* The row's own gate, and the reason the script's first statement is
      * `if (~settings_op_checker($struct, $int) = 0) return`: a row blocked by
      * a requirement has already said so with a chat message, and opening an
      * editor over the top of that would be this client disagreeing with the
      * cache about whether the row can be used. */
     if( frame->int_locals[1] == 0 )
-        return NULL;
+        return -1;
 
     struct_id = frame->int_locals[0];
-    provider = rs_cs2_provider(host);
-    setting = struct_id >= 0 ? CacheProvider_StructGet(provider, struct_id) : NULL;
-    if( !setting )
+    /* The struct's params are the config store's, resident from the boot. */
+    if( struct_id < 0 )
     {
-        /* Never awaited, unlike STRUCT_PARAM's own handler: the panel read this
-         * struct's title and description out of the cache to draw the row that
-         * was just clicked, so a miss here is not a cold cache. */
-        TORIRS_LOG("settings: %s row struct %d is not loaded\n", what, struct_id);
-        return NULL;
+        TORIRS_LOG("settings: %s row has no struct\n", what);
+        return -1;
     }
-    return setting;
+    return struct_id;
 }
 
 /* The number-input half of RS_CS2Host_ScriptStarted, split out so that neither
@@ -1624,36 +1577,33 @@ rs_cs2_settings_number_started(
     struct CS2VM2_Thread* thread,
     int component_id)
 {
-    struct ToriRS_Struct* setting;
+    int setting;
     struct RS_CS2SettingsNumberRequest* req;
     char const* text = NULL;
 
     setting = rs_cs2_settings_row_struct(
         host, thread, host->script_settings_number_click, "number");
-    if( !setting )
+    if( setting < 0 )
         return;
 
     req = &host->settings_number_request;
     memset(req, 0, sizeof(*req));
     req->component_id = component_id;
     req->varp_id = -1;
-    if( !rs_cs2_struct_param_lookup(
-            setting, RS_CS2_PARAM_SETTING_ID, NULL, &req->setting_id, NULL) )
+    if( !rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_ID, &req->setting_id, NULL) )
     {
         TORIRS_LOG("settings: number row struct carries no setting id\n");
         return;
     }
-    if( rs_cs2_struct_param_lookup(setting, RS_CS2_PARAM_SETTING_LABEL, NULL, NULL, &text) &&
+    if( rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_LABEL, NULL, &text) &&
         text )
         snprintf(req->label, sizeof(req->label), "%s", text);
     text = NULL;
-    if( rs_cs2_struct_param_lookup(
-            setting, RS_CS2_PARAM_SETTING_NUMBER_SUFFIX, NULL, NULL, &text) &&
+    if( rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_NUMBER_SUFFIX, NULL, &text) &&
         text )
         snprintf(req->suffix, sizeof(req->suffix), "%s", text);
     text = NULL;
-    if( rs_cs2_struct_param_lookup(
-            setting, RS_CS2_PARAM_SETTING_NUMBER_ZERO, NULL, NULL, &text) &&
+    if( rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_NUMBER_ZERO, NULL, &text) &&
         text )
         snprintf(req->zero_label, sizeof(req->zero_label), "%s", text);
 
@@ -1679,7 +1629,7 @@ RS_CS2Host_ScriptStarted(
     struct CS2VM2_Thread* thread,
     int component_id)
 {
-    struct ToriRS_Struct* setting;
+    int setting;
     struct RS_CS2SettingsColourRequest* req;
     char const* label = NULL;
     int value;
@@ -1691,22 +1641,19 @@ RS_CS2Host_ScriptStarted(
 
     setting = rs_cs2_settings_row_struct(
         host, thread, host->script_settings_colour_click, "colour");
-    if( !setting )
+    if( setting < 0 )
         return;
 
     req = &host->settings_colour_request;
     memset(req, 0, sizeof(*req));
     req->component_id = component_id;
-    if( !rs_cs2_struct_param_lookup(
-            setting, RS_CS2_PARAM_SETTING_ID, NULL, &req->setting_id, NULL) )
+    if( !rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_ID, &req->setting_id, NULL) )
     {
         TORIRS_LOG("settings: colour row struct carries no setting id\n");
         return;
     }
-    (void)rs_cs2_struct_param_lookup(
-        setting, RS_CS2_PARAM_SETTING_COLOUR_DEFAULT, NULL, &req->default_colour, NULL);
-    (void)rs_cs2_struct_param_lookup(
-        setting, RS_CS2_PARAM_SETTING_LABEL, NULL, NULL, &label);
+    (void)rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_COLOUR_DEFAULT, &req->default_colour, NULL);
+    (void)rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_LABEL, NULL, &label);
     if( label )
     {
         strncpy(req->label, label, sizeof(req->label) - 1);
@@ -2356,7 +2303,7 @@ rs_cs2_input_fits(
         UITree_LayoutGetBounds(&node->position, NULL, NULL, &limit, NULL);
     if( limit <= 0 )
         return 1;
-    return rs_cs2_measure_span(font, text, (int)strlen(text)) <= limit;
+    return rs_cs2_measure_span(font->draw_width, text, (int)strlen(text)) <= limit;
 }
 
 /* The focused field when eligible for keyboard input; logical focus is separate. */
@@ -2549,6 +2496,7 @@ RS_CS2Host_Free(struct RS_CS2Host* host)
     RS_GroupStore_Free(&host->groups);
     ToriMem_Free(ToriMem_Script(), host->trading_post.offers);
     memset(&host->trading_post, 0, sizeof(host->trading_post));
+    CS2TextTemplate_BufFree(&host->text_template);
     RS_WorldMap_Free(host->worldmap);
     host->worldmap = NULL;
     ToriMem_Free(ToriMem_Script(), host->item_search_results);
@@ -2643,44 +2591,27 @@ static int
 exec_inv_size(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int inv_id)
 {
-    struct CacheProvider* provider;
-    int size = 0;
+    int size;
 
     assert(host);
     assert(thread);
-
-    provider = rs_cs2_provider(host);
-    if( inv_id >= 0 && CacheProvider_InvtypeGet(provider, inv_id, &size) )
-    {
-        /* The cache answered 0: no record for this id (the loader caches a
-         * miss as size 0). A server that allocates invs of its own --
-         * `pack/inv.alloc` shops sized with `size=` -- states their size only
-         * on the wire, as UPDATE_INV_FULL's capacity, so that container is
-         * the one place the client can learn it. Without this,
-         * `shop_main_init` built `inv_size($shop)` = 0 cells and the
-         * Ardougne silver stall opened empty. */
-        if( size <= 0 && host->invs )
-            size = InvManager_Size(host->invs, inv_id);
-        return CS2VM2_PushInt(thread, size);
-    }
-
-    /* INV_SIZE reads the immutable inventory type, not the live container. A
-     * script can ask before UPDATE_INV_FULL has created that container (the
-     * equipment and inventory onLoads both do), so a runtime-state miss says
-     * nothing about the answer. Await the cache record once; if this revision
-     * has no such record/provider, complete the retry with the opcode default
-     * instead of yielding forever. */
-    if( inv_id >= 0 )
-    {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, inv_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, inv_id, -1);
-        assert(host->invs);
-        return CS2VM2_PushInt(thread, InvManager_Size(host->invs, inv_id));
-    }
-    return CS2VM2_PushInt(thread, 0);
+    if( inv_id < 0 )
+        return CS2VM2_PushInt(thread, 0);
+    /* INV_SIZE reads the immutable inventory type, not the live container: a
+     * script can ask before UPDATE_INV_FULL has created it (the equipment and
+     * inventory onLoads both do). */
+    size = CfgStore_InvSize(rs_cs2_store(host), inv_id);
+    /* 0: the cache has no record for this id. A server that allocates invs
+     * of its own -- `pack/inv.alloc` shops sized with `size=` -- states their
+     * size only on the wire, as UPDATE_INV_FULL's capacity, so that container
+     * is the one place the client can learn it. Without this,
+     * `shop_main_init` built `inv_size($shop)` = 0 cells and the Ardougne
+     * silver stall opened empty. */
+    if( size <= 0 && host->invs )
+        size = InvManager_Size(host->invs, inv_id);
+    return CS2VM2_PushInt(thread, size);
 }
 
 static int
@@ -2760,34 +2691,45 @@ exec_push_script(
     return CS2VM2_PushCallScript(thread, script);
 }
 
+/*
+ * PARAHEIGHT / PARAWIDTH: text measured with a font, which never waits. The
+ * reference measures with the font's metrics, resident from boot (deob
+ * Statics.java 54355-54380: archive 13's record, class3); here the loaded
+ * font's widths, or, when the font (glyph sprites and all) is not loaded yet,
+ * the same widths decoded now from the resident metrics
+ * (CacheProvider_FontWidthsResident). A font the cache does not have
+ * measures 0.
+ */
 static int
 exec_para_height(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int font_id,
     int max_width,
     char const* request_text,
     int is_width)
 {
     int result = 0;
-    char const* text = request_text ? request_text : "";
+    size_t len = 0;
+    /* Measured as the reference measures it: expanded first (Statics.java
+     * 54365, 54378). */
+    char const* text =
+        rs_cs2_expand_text(host, request_text, request_text ? strlen(request_text) : 0, &len);
     if( text[0] != '\0' )
     {
-        struct ToriRS_Font* font =
-            rs_cs2_provider(host) ? CacheProvider_FontGet(rs_cs2_provider(host), font_id)
-                                  : NULL;
-        if( !font )
+        struct CacheProvider* provider = rs_cs2_provider(host);
+        struct ToriRS_Font* font = CacheProvider_FontGet(provider, font_id);
+        int widths[256];
+        int const* draw_width = NULL;
+
+        if( font )
+            draw_width = font->draw_width;
+        else if( CacheProvider_FontWidthsResident(provider, font_id, widths) )
+            draw_width = widths;
+        if( draw_width )
         {
-            /* Font still missing after its load: measure as 0. */
-            if( !rs_cs2_await_spent(thread, exact_request->kind, font_id, -1) )
-                return rs_cs2_yield_load(
-                    host, thread, exact_request, font_id, -1);
-        }
-        else
-        {
-            result = is_width ? rs_cs2_font_wrap_max_line_width(font, text, max_width)
-                              : rs_cs2_font_wrap_line_count(font, text, max_width);
+            result = is_width ? rs_cs2_font_wrap_max_line_width(draw_width, text, max_width)
+                              : rs_cs2_font_wrap_line_count(draw_width, text, max_width);
             /* TORIRS_PARA_DEBUG=1 prints the measured string with the number
              * that came back. It is the only way to tell a wrap that measured
              * wrong from a string that arrived wrong — the Ancient Curses
@@ -2797,9 +2739,9 @@ exec_para_height(
             if( para_debug < 0 )
                 para_debug = getenv("TORIRS_PARA_DEBUG") != NULL;
             if( para_debug )
-                TORIRS_LOG("para%s: font=%d max_w=%d lh=%d -> %d  \"%s\"\n",
+                TORIRS_LOG("para%s: font=%d max_w=%d %s -> %d  \"%s\"\n",
                         is_width ? "width" : "height", font_id, max_width,
-                        font->line_height, result, text);
+                        font ? "loaded" : "metrics", result, text);
         }
     }
     return CS2VM2_PushInt(thread, result);
@@ -2946,50 +2888,73 @@ exec_vars_read_varbit(
     return CS2VM2_PushInt(thread, VarPManager_GetVarbit(host->varps, varbit_id));
 }
 
+/* The long an enum cell names (a long-output enum's value is a long ref). */
+static int64_t
+rs_cs2_store_long(
+    struct CfgStore const* store,
+    uint32_t ref)
+{
+    return ((int64_t const*)((uint8_t const*)store + store->longs))[ref];
+}
+
+/*
+ * ENUM (3408) and ENUM_STRING (3400), as the reference answers them (deob
+ * Statics.method10211, Statics.java 50852-50914; class422.java 193-283):
+ *
+ *   ENUM_STRING looks the key up as a string whatever the enum's types; an
+ *   enum whose outputs are not strings and that HAS the key throws (its
+ *   string values are null), the script ends; one without the key answers
+ *   its default string ("null" unless the enum states one).
+ *   ENUM looks up only when the asked input and output types are the
+ *   enum's own; otherwise -- and for an enum the cache does not have, whose
+ *   default record has types 0 -- it answers the asked output type's
+ *   default: "null", 0L or 0.
+ *
+ * A negative id is an enum the cache does not have (the world map's onload
+ * (1707) picks its layout enum through script 900, which answers -1 for a
+ * top-level interface it does not know).
+ */
 static int
 exec_enum_lookup(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
+    bool is_enum_string,
     int input_type,
     int output_type,
     int enum_id,
     int key)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Enum* e = CacheProvider_EnumGet(provider, enum_id);
-    if( !e )
+    struct CfgStore const* store = rs_cs2_store(host);
+    struct CfgStore_Enum const* e = CfgStore_Enum(store, enum_id);
+
+    if( is_enum_string )
     {
-        /* A computed enum id can legitimately be negative — the world map's
-         * onload (1707) picks its layout enum through script 900, which maps
-         * IF_GETTOP to an enum id and returns -1 for a top-level interface it
-         * does not know (booting 595 on its own, with no gameframe, is exactly
-         * that). There is no archive to wait for, so answer the miss now:
-         * yielding would queue a load for a negative id, which asserts. */
-        if( enum_id >= 0 )
+        char const* value;
+        if( !(e->flags & CFGSTORE_ENUM_STRING_OUT) && CfgStore_EnumHasKey(store, enum_id, key) )
         {
-            if( !rs_cs2_await_spent(thread, exact_request->kind, enum_id, -1) )
-                return rs_cs2_yield_load(
-                    host, thread, exact_request, enum_id, -1);
+            TORIRS_LOG("cs2: ENUM_STRING: enum %d's values are not strings and it has key %d\n", enum_id, key);
+            return CS2VM_EXECNO_ERROR;
         }
-        /* An enum the cache does not have. The reference builds a default
-         * enum for it (Statics.method7402 decodes null bytes: class422 with
-         * no entries and input/output types 0), whose types match nothing the
-         * script asks for, so ENUM answers its type-mismatch defaults:
-         * "null" for a string, 0 for an int (Statics.method10211, op 3408). */
-        if( output_type == (int)'s' )
-            return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, "null"));
-        return CS2VM2_PushInt(thread, 0);
+        value = CfgStore_EnumString(store, enum_id, key);
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : ""));
     }
 
-    (void)input_type;
-    if( output_type == (int)'s' || e->output_is_string )
+    if( (input_type & 0xFFFF) == e->input_type && (output_type & 0xFFFF) == e->output_type )
     {
-        char const* value = rs_cs2_enum_lookup_string(e, key);
-        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : "null"));
+        if( output_type == (int)'s' )
+        {
+            char const* value = CfgStore_EnumString(store, enum_id, key);
+            return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : ""));
+        }
+        if( e->flags & CFGSTORE_ENUM_LONG_OUT )
+            return CS2VM2_PushLong(thread, rs_cs2_store_long(store, (uint32_t)CfgStore_EnumInt(store, enum_id, key)));
+        return CS2VM2_PushInt(thread, CfgStore_EnumInt(store, enum_id, key));
     }
-
-    return CS2VM2_PushInt(thread, rs_cs2_enum_lookup_int(e, key));
+    if( output_type == (int)'s' )
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, "null"));
+    if( output_type == 207 )
+        return CS2VM2_PushLong(thread, 0);
+    return CS2VM2_PushInt(thread, 0);
 }
 
 /* =========================================================================
@@ -3284,37 +3249,27 @@ static int
 exec_mec(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int opcode,
     int mec_id)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_MapElement* element =
-        CacheProvider_MapElementGet(provider, mec_id);
+    struct CfgStore const* store = rs_cs2_store(host);
+    struct CfgStore_MapElement const* element = CfgStore_MapElement(store, mec_id);
 
-    if( !element )
-    {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, mec_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, mec_id, -1);
-        /* Still missing after its load: answer as the reference does for an
-         * absent map element config. */
-        if( opcode == CS2_OP_MEC_TEXT )
-            return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
-        if( opcode == CS2_OP_MEC_TEXTSIZE )
-            return CS2VM2_PushInt(thread, 0);
-        return CS2VM2_PushInt(thread, -1);
-    }
-
+    /* A missing element is the store's default record: no text, size 0,
+     * category and sprite -1 (deob class440.java 71-190). */
     switch( opcode )
     {
     case CS2_OP_MEC_TEXT:
-        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, element->name ? element->name : ""));
+    {
+        char const* text = CfgStore_MapElementText(store, mec_id);
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, text ? text : ""));
+    }
     case CS2_OP_MEC_TEXTSIZE:
         return CS2VM2_PushInt(thread, element->text_size);
     case CS2_OP_MEC_CATEGORY:
         return CS2VM2_PushInt(thread, element->category);
     case CS2_OP_MEC_SPRITE:
-        return CS2VM2_PushInt(thread, element->sprite_id);
+        return CS2VM2_PushInt(thread, element->sprite);
     default:
         TORIRS_LOG("exec_mec: unhandled opcode %s\n", CS2_OpCode_String(opcode));
         return CS2VM_EXECNO_ERROR;
@@ -4375,32 +4330,18 @@ static int
 exec_enum_output_count(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int enum_id)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Enum* e = CacheProvider_EnumGet(provider, enum_id);
-    if( !e )
-    {
-        /* Same unloadable-id rule as exec_enum_lookup: a negative id has no
-         * archive to wait for. */
-        if( enum_id >= 0 )
-        {
-            if( !rs_cs2_await_spent(thread, exact_request->kind, enum_id, -1) )
-                return rs_cs2_yield_load(
-                    host, thread, exact_request, enum_id, -1);
-        }
-        /* Enum still missing after its load: an empty enum has no outputs. */
-        return CS2VM2_PushInt(thread, 0);
-    }
-    return CS2VM2_PushInt(thread, e->count);
+    /* A missing enum (a negative id too) has no outputs. */
+    return CS2VM2_PushInt(thread, CfgStore_EnumCount(rs_cs2_store(host), enum_id));
 }
 
 /*
  * ENUM_GETINPUTS (8020): the enum's keys, as an int array, in the enum's own
- * order. Statics.java:57736 method5541 throws when the enum's input type is not
- * the one asked for, and dereferences a null key array for an enum with no
- * entries; both abort the script here. The client hands back one cached
+ * order. The reference throws when the enum's input type is not exactly the
+ * one asked for (deob Statics.java 59728-59737; a missing enum's is 0), and
+ * dereferences a null key array for an enum with no entries; both abort the
+ * script here. The client hands back one cached
  * read-only array; this VM has no read-only arrays, so each call gets a copy.
  */
 static int
@@ -4411,29 +4352,31 @@ exec_enum_get_inputs(
 {
     int const enum_id = exact_request->u.ENUM_GETINPUTS.enum_id;
     int const input_type = exact_request->u.ENUM_GETINPUTS.input_type;
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Enum* e = enum_id >= 0 ? CacheProvider_EnumGet(provider, enum_id) : NULL;
-    if( !e && enum_id >= 0 && !rs_cs2_await_spent(thread, exact_request->kind, enum_id, -1) )
-        return rs_cs2_yield_load(host, thread, exact_request, enum_id, -1);
-    if( !e )
-    {
-        TORIRS_LOG("cs2: ENUM_GETINPUTS: enum %d does not exist\n", enum_id);
-        return CS2VM_EXECNO_ERROR;
-    }
-    if( e->input_type != 0 && e->input_type != (char)input_type )
+    struct CfgStore const* store = rs_cs2_store(host);
+    int const count = CfgStore_EnumCount(store, enum_id);
+    int const enum_input = CfgStore_EnumInputType(store, enum_id);
+    struct CS2VM2_Array* array;
+    int32_t* keys;
+
+    if( enum_input != (input_type & 0xFFFF) )
     {
         TORIRS_LOG("cs2: ENUM_GETINPUTS: enum %d has input type '%c', asked for '%c'\n",
             enum_id,
-            e->input_type,
+            (char)enum_input,
             (char)input_type);
         return CS2VM_EXECNO_ERROR;
     }
-    if( !e->keys )
+    if( count <= 0 )
     {
+        /* A missing enum is the default record, which has none either. */
         TORIRS_LOG("cs2: ENUM_GETINPUTS: enum %d has no entries\n", enum_id);
         return CS2VM_EXECNO_ERROR;
     }
-    struct CS2VM2_Array* const array = CS2VM2_ArrayNewInts(thread, e->keys, e->count);
+    keys = ToriMem_Alloc(ToriMem_Script(), (size_t)count * sizeof(*keys));
+    assert(keys);
+    (void)CfgStore_EnumKeys(store, enum_id, keys, count);
+    array = CS2VM2_ArrayNewInts(thread, keys, count);
+    ToriMem_Free(ToriMem_Script(), keys);
     if( !array )
     {
         TORIRS_LOG("cs2: ENUM_GETINPUTS: array pool exhausted\n");
@@ -4446,47 +4389,21 @@ static int
 exec_struct_param(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int struct_id,
     int param_id)
 {
-    bool is_string = false;
-    int intval = 0;
-    char const* strval = NULL;
-    bool found;
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Struct* s =
-        CacheProvider_StructGet(provider, struct_id);
-    struct ToriRS_ParamType* param =
-        CacheProvider_ParamGet(provider, param_id);
+    struct CfgStore const* store = rs_cs2_store(host);
 
-    /* Both configs are needed: the struct carries the value, the ParamType
-     * decides string-vs-int and supplies the default the struct may omit. One
-     * yield loads both. struct -1 ("no struct") is a valid script input — an
-     * enum lookup that misses pushes -1 straight into struct_param — so it is
-     * never awaited, it just falls through to the param default. */
-    if( (!s && struct_id >= 0) || (!param && param_id >= 0) )
+    /* The ParamType decides the stack and supplies the default a struct
+     * omits; struct -1 ("no struct", what a missed enum lookup pushes) is the
+     * store's empty record and answers that default (deob class433.java
+     * 19-36, Statics.java 57608-57626). */
+    if( CfgStore_ParamType(store, param_id)->base == CFGSTORE_PARAM_STRING )
     {
-        if( !rs_cs2_await_spent(
-                thread, exact_request->kind, struct_id, param_id) )
-            return rs_cs2_yield_load(
-                host, thread, exact_request, struct_id, param_id);
-        /* Still missing after the load: complete with whatever did arrive. */
+        char const* value = CfgStore_StructParamString(store, struct_id, param_id);
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : ""));
     }
-
-    found = s && rs_cs2_struct_param_lookup(s, param_id, &is_string, &intval, &strval);
-    if( param && param->is_string )
-    {
-        if( found && strval )
-            return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, strval));
-        return CS2VM2_PushStr(
-            thread, CS2VM2_StrDup(thread, param->default_string ? param->default_string : ""));
-    }
-    if( found && is_string )
-        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, strval ? strval : ""));
-    if( found )
-        return CS2VM2_PushInt(thread, intval);
-    return CS2VM2_PushInt(thread, param ? param->default_int : 0);
+    return CS2VM2_PushInt(thread, CfgStore_StructParamInt(store, struct_id, param_id));
 }
 
 /*
@@ -4494,8 +4411,8 @@ exec_struct_param(
  *
  * A miss is the common case, not an error — the table starts empty and only
  * CC_SETPARAM fills it — and it answers with the ParamType's own
- * default, which is what the scripts' `= -1` guards are testing for. That is the
- * one thing here that can need a load, hence the yield. Unlike STRUCT_PARAM this
+ * default, which is what the scripts' `= -1` guards are testing for, read from
+ * the config store. Unlike STRUCT_PARAM this
  * never pushes a string: the opcode's arity is int-out, so a string-typed param
  * (which no read site in cache.osrs239 asks for) answers with 0 rather than
  * unbalancing the caller's stack.
@@ -4504,26 +4421,17 @@ static int
 exec_cc_getcomponentparam(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int component_id,
     int param_id)
 {
     struct UITree* tree = rs_cs2_tree(host);
+    struct CfgStore_ParamType const* param;
     int value = 0;
     if( UITree_ComponentParamGet(tree, component_id, param_id, &value) )
         return CS2VM2_PushInt(thread, value);
 
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_ParamType* param =
-        CacheProvider_ParamGet(provider, param_id);
-    if( !param && param_id >= 0 )
-    {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, -1, param_id) )
-            return rs_cs2_yield_load(
-                host, thread, exact_request, -1, param_id);
-        /* Still missing after the load: 0 is the answer a param-less id gets. */
-    }
-    return CS2VM2_PushInt(thread, param && !param->is_string ? param->default_int : 0);
+    param = CfgStore_ParamType(rs_cs2_store(host), param_id);
+    return CS2VM2_PushInt(thread, param->base != CFGSTORE_PARAM_STRING ? param->default_int : 0);
 }
 
 /*
@@ -4550,163 +4458,118 @@ exec_if_getcomponentparam(
     return CS2VM2_PushInt(thread, default_value);
 }
 
+/*
+ * A members obj seen from a free world. The reference rebuilds such an obj
+ * when it decodes it on a world without the members flag (deob
+ * class411.java 797-825; its obj cache is cleared on a world change,
+ * Statics.java 44895-44906): the name gains " (Members)" unless it is a
+ * note, bought form or placeholder; the examine text says to log in to a
+ * members' server; the ground ops are only "Take" (op 3); every inventory op
+ * but the fifth goes, with its sub-ops; the shift-click op falls back to the
+ * "Drop" rule; it is neither tradeable nor buyable; and every param whose
+ * ParamType says autodisable goes. The config store keeps the obj as the
+ * cache states it; the ops apply the rule. The world's members flag is bit 0
+ * of WORLDFLAGS (RS_CS2ClientState::world_flags).
+ */
+static bool
+rs_cs2_obj_members_on_free_world(
+    struct RS_CS2Host* host,
+    struct CfgStore const* store,
+    int item_id)
+{
+    return (host->client.world_flags & 1) == 0 && CfgStore_ObjMembers(store, item_id);
+}
+
+#define RS_CS2_OBJ_FREE_WORLD_SUFFIX " (Members)"
+#define RS_CS2_OBJ_FREE_WORLD_DESC "Login to a members' server to use this object."
+
 static int
 exec_oc_param(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int param_id,
     int item_id)
 {
-    bool is_string = false;
-    int intval = 0;
-    char const* strval = NULL;
-    bool found;
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Objtype* obj =
-        CacheProvider_ObjtypeGet(provider, item_id);
-    struct ToriRS_ParamType* param =
-        CacheProvider_ParamGet(provider, param_id);
+    struct CfgStore const* store = rs_cs2_store(host);
 
-    /* Objtype and ParamType both feed the answer, so one yield loads both (see
-     * exec_struct_param). item -1 (empty slot) is a valid script input and is
-     * never awaited — the param default answers it. */
-    if( (!obj && item_id >= 0) || (!param && param_id >= 0) )
-    {
-        if( !rs_cs2_await_spent(
-                thread, exact_request->kind, item_id, param_id) )
-            return rs_cs2_yield_load(
-                host, thread, exact_request, item_id, param_id);
-        /* Still missing after the load: complete with whatever did arrive. */
-    }
+    struct CfgStore_ParamType const* type = CfgStore_ParamType(store, param_id);
+    /* An autodisable param is gone from a members obj on a free world: the
+     * ParamType default answers, as for an obj without it. */
+    int const id = type->autodisable && rs_cs2_obj_members_on_free_world(host, store, item_id) ? -1 : item_id;
 
-    found = obj && rs_cs2_obj_param_lookup(obj, param_id, &is_string, &intval, &strval);
-    if( param && param->is_string )
+    /* item -1 (an empty slot) is the store's default obj and answers the
+     * ParamType default. */
+    if( type->base == CFGSTORE_PARAM_STRING )
     {
-        if( found && strval )
-            return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, strval));
-        return CS2VM2_PushStr(
-            thread, CS2VM2_StrDup(thread, param->default_string ? param->default_string : ""));
+        char const* value = CfgStore_ObjParamString(store, id, param_id);
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : ""));
     }
-    if( found )
-        return CS2VM2_PushInt(thread, intval);
-    return CS2VM2_PushInt(thread, param ? param->default_int : 0);
+    return CS2VM2_PushInt(thread, CfgStore_ObjParamInt(store, id, param_id));
 }
 
-/*
- * NC_PARAM / LC_PARAM: the same answer as exec_oc_param, over an npc or a loc.
- *
- * The yield-and-retry shape is copied from it deliberately -- both the record
- * and the ParamType have to be resident before an answer is possible, and a
- * miss on either is a load rather than a wrong value. A type id below zero is
- * a legitimate script input (an empty target) and is never awaited; the
- * param's own default answers it.
- */
+/* NC_PARAM / LC_PARAM: the same answer as exec_oc_param, over an npc or a loc. */
 static int
 exec_type_param(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int param_id,
     int type_id,
     bool is_npc)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Param const* params = NULL;
-    int param_count = 0;
-    bool have_record = false;
-    struct ToriRS_ParamType* param =
-        CacheProvider_ParamGet(provider, param_id);
+    struct CfgStore const* store = rs_cs2_store(host);
 
-    if( type_id >= 0 )
+    /* A type id below zero (an empty target) is the store's empty record and
+     * answers the ParamType default. Neither op transforms a multinpc or a
+     * multiloc (deob Statics.java 57564-57585, 58598-58634). */
+    if( CfgStore_ParamType(store, param_id)->base == CFGSTORE_PARAM_STRING )
     {
-        if( is_npc )
-        {
-            struct ToriRS_Npctype* npc = CacheProvider_NpctypeGet(provider, type_id);
-            have_record = npc != NULL;
-            if( npc )
-            {
-                params = npc->params;
-                param_count = npc->param_count;
-            }
-        }
-        else
-        {
-            struct ToriRS_Location* loc = CacheProvider_LocationGet(provider, type_id);
-            have_record = loc != NULL;
-            if( loc )
-            {
-                params = loc->params;
-                param_count = loc->param_count;
-            }
-        }
+        char const* value = is_npc ? CfgStore_NpcParamString(store, type_id, param_id)
+                                   : CfgStore_LocParamString(store, type_id, param_id);
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : ""));
     }
-
-    if( (!have_record && type_id >= 0) || (!param && param_id >= 0) )
-    {
-        if( !rs_cs2_await_spent(
-                thread, exact_request->kind, type_id, param_id) )
-            return rs_cs2_yield_load(
-                host, thread, exact_request, type_id, param_id);
-        /* Still missing after the load: complete with whatever did arrive. */
-    }
-
-    for( int i = 0; i < param_count; i++ )
-    {
-        if( params[i].key != param_id )
-            continue;
-        if( param && param->is_string )
-            return CS2VM2_PushStr(
-                thread,
-                CS2VM2_StrDup(thread, params[i].string_value ? params[i].string_value : ""));
-        if( params[i].string_value )
-            continue; /* a string value where an int was asked for is not one. */
-        return CS2VM2_PushInt(thread, params[i].int_value);
-    }
-
-    if( param && param->is_string )
-        return CS2VM2_PushStr(
-            thread, CS2VM2_StrDup(thread, param->default_string ? param->default_string : ""));
-    return CS2VM2_PushInt(thread, param ? param->default_int : 0);
+    return CS2VM2_PushInt(
+        thread,
+        is_npc ? CfgStore_NpcParamInt(store, type_id, param_id) : CfgStore_LocParamInt(store, type_id, param_id));
 }
 
+/*
+ * OC_CERT / OC_UNCERT are answered in RS_CS2Host_Exec: the noted form of an
+ * unnoted obj (a cert link with no cert template), the unnoted form of a
+ * note (link and template both stated), else the id itself (deob
+ * Statics.java 55049-55068, 55069-55080).
+ *
+ * OC_COST / OC_STACKABLE / OC_MEMBERS, read from the
+ * config store, where a note, a bought form and a placeholder already carry
+ * the fields they take from their link and their template (deob
+ * class411.java 716-796). OC_STACKABLE answers 1 only for a stackable of 1
+ * (Statics.java 55031-55048).
+ */
 static int
 exec_oc_int_param(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int item_id,
     enum CS2VM_OC_IntField field)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Objtype* obj =
-        CacheProvider_ObjtypeGet(provider, item_id);
+    struct CfgStore const* store = rs_cs2_store(host);
     int value = 0;
 
     if( item_id < 0 )
         return CS2VM2_PushInt(thread, 0);
 
-    if( !obj )
-    {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, item_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, item_id, -1);
-        /* Objtype still missing after its load: answer like the empty slot. */
-        return CS2VM2_PushInt(thread, 0);
-    }
-
     switch( field )
     {
     case CS2VM_OC_INT_COST:
-        value = obj->cost;
+        value = CfgStore_ObjCost(store, item_id);
         break;
     case CS2VM_OC_INT_STACKABLE:
-        value = obj->stackable;
+        value = CfgStore_ObjStackable(store, item_id) == 1;
         break;
     case CS2VM_OC_INT_MEMBERS:
-        value = obj->members;
+        value = CfgStore_ObjMembers(store, item_id);
         break;
     case CS2VM_OC_INT_ID:
-        value = obj->id;
+        value = item_id;
         break;
     }
     return CS2VM2_PushInt(thread, value);
@@ -4716,27 +4579,23 @@ static int
 exec_oc_name(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int item_id)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Objtype* obj =
-        CacheProvider_ObjtypeGet(provider, item_id);
-    char const* name = "null";
+    struct CfgStore const* store = rs_cs2_store(host);
+    char const* name = CfgStore_ObjName(store, item_id);
 
-    if( item_id < 0 )
-        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, name));
-
-    if( !obj )
+    /* A missing obj (an empty slot's -1 too) is the default type, named
+     * "null" (deob Statics.java 24438). */
+    if( !name )
+        name = "null";
+    if( rs_cs2_obj_members_on_free_world(host, store, item_id) &&
+        !(CfgStore_ObjHot(store, item_id)->flags &
+          (CFGSTORE_OBJ_CERT_TEMPLATE | CFGSTORE_OBJ_PLACEHOLDER_TEMPLATE | CFGSTORE_OBJ_BOUGHT_TEMPLATE)) )
     {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, item_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, item_id, -1);
-        /* Objtype still missing after its load: the reference "null" name. */
-        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, name));
+        char named[256];
+        snprintf(named, sizeof(named), "%s%s", name, RS_CS2_OBJ_FREE_WORLD_SUFFIX);
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, named));
     }
-
-    if( obj->name[0] != '\0' )
-        name = obj->name;
     return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, name));
 }
 
@@ -4744,26 +4603,13 @@ static int
 exec_nc_name(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int npc_id)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Npctype* npc =
-        CacheProvider_NpctypeGet(provider, npc_id);
-    char const* name = "null";
+    char const* name = CfgStore_NpcName(rs_cs2_store(host), npc_id);
 
-    if( npc_id < 0 )
-        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, name));
-
-    if( !npc )
-    {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, npc_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, npc_id, -1);
-        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, name));
-    }
-
-    if( npc->name[0] != '\0' )
-        name = npc->name;
+    /* A missing npc (a negative id too) is the default record, named "null". */
+    if( !name || name[0] == '\0' )
+        name = "null";
     return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, name));
 }
 
@@ -4785,32 +4631,14 @@ exec_oc_placeholder_pair(
     struct CS2VM_HostRequest const* exact_request,
     int item_id)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Objtype* obj = NULL;
+    struct CfgStore const* store = rs_cs2_store(host);
 
-    /* item -1 (empty slot) is a valid script input: never yield for it — the
-     * yield planner requires a loadable id — and there is nothing to resolve,
-     * so pass the id straight through. */
+    /* item -1 (empty slot) passes straight through. */
     if( item_id < 0 )
         return CS2VM2_PushInt(thread, item_id);
-
-    obj = CacheProvider_ObjtypeGet(provider, item_id);
-    if( !obj )
-    {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, item_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, item_id, -1);
-        /* Objtype still missing after its load: pass the id through unresolved. */
-        return CS2VM2_PushInt(thread, item_id);
-    }
-
-    if( obj->placeholder_link >= 0 ) /* obj 0 can be a link target */
-    {
-        bool is_placeholder = obj->placeholder_template >= 0;
-        bool want_placeholder = exact_request->kind == CS2VM_HOST_REQUEST_OC_PLACEHOLDER;
-        if( is_placeholder != want_placeholder )
-            return CS2VM2_PushInt(thread, obj->placeholder_link);
-    }
-    return CS2VM2_PushInt(thread, item_id);
+    if( exact_request->kind == CS2VM_HOST_REQUEST_OC_PLACEHOLDER )
+        return CS2VM2_PushInt(thread, CfgStore_ObjPlaceholder(store, item_id));
+    return CS2VM2_PushInt(thread, CfgStore_ObjUnplaceholder(store, item_id));
 }
 
 static int
@@ -4829,57 +4657,47 @@ static int
 exec_oc_op(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int opcode,
     int item_id,
     int op_index)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Objtype* obj =
-        CacheProvider_ObjtypeGet(provider, item_id);
+    struct CfgStore const* store = rs_cs2_store(host);
+    char const* action;
 
     if( item_id < 0 )
         return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
-
-    if( !obj )
+    /* op_index is the script's 1..5 less one; out of range answers "" (deob
+     * Statics.java 54923-54970). A bought form's and a placeholder's iops are
+     * the ones their link and template give them (class411.java 716-796). */
+    if( rs_cs2_obj_members_on_free_world(host, store, item_id) )
     {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, item_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, item_id, -1);
-        /* Objtype still missing after its load: no action string to give. */
-        return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
+        /* Ground ops: only "Take"; inventory ops: only the fifth. */
+        if( opcode == CS2_OP_OC_IOP )
+            action = op_index == 4 ? CfgStore_ObjIop(store, item_id, 4) : NULL;
+        else
+            action = op_index == 2 ? "Take" : NULL;
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, action ? action : ""));
     }
-
-    if( op_index < 0 || op_index >= TORIRS_MENU_ACTION_SLOTS )
-        return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
-
-    char const* action = opcode == CS2_OP_OC_IOP ? obj->inv_actions[op_index]
-                                                         : obj->ground_actions[op_index];
+    action = opcode == CS2_OP_OC_IOP ? CfgStore_ObjIop(store, item_id, op_index)
+                                     : CfgStore_ObjOp(store, item_id, op_index);
     return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, action ? action : ""));
 }
 
-/* OC_DESC: real data (ToriRS_Objtype.desc), following the OC_NAME shape. */
+/* OC_DESC: the examine text, a note's synthesised from its link's. */
 static int
 exec_oc_examine(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int item_id)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Objtype* obj =
-        CacheProvider_ObjtypeGet(provider, item_id);
+    char const* desc;
 
     if( item_id < 0 )
         return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
-
-    if( !obj )
-    {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, item_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, item_id, -1);
-        return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
-    }
-
-    return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, obj->desc[0] != '\0' ? obj->desc : ""));
+    if( rs_cs2_obj_members_on_free_world(host, rs_cs2_store(host), item_id) )
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, RS_CS2_OBJ_FREE_WORLD_DESC));
+    desc = CfgStore_ObjDesc(rs_cs2_store(host), item_id);
+    return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, desc ? desc : ""));
 }
 
 static int
@@ -4890,20 +4708,6 @@ exec_oc_placeholder(
     int item_id)
 {
     return exec_oc_placeholder_pair(host, thread, exact_request, item_id);
-}
-
-/* OC_FIND needs every objtype name resident to scan. The dat2 provider can
- * bulk-load the whole obj group in one task; a provider that cannot (dat1)
- * reports ready immediately and the search runs over whatever is cached. */
-static bool
-rs_cs2_objtypes_ready(struct RS_CS2Host* host)
-{
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    if( provider->objtypes_all_loaded )
-        return true;
-    if( !provider->vtable || !provider->vtable->Task_ObjLoadAll )
-        return true;
-    return false;
 }
 
 /*
@@ -4926,19 +4730,16 @@ exec_stockmarket_obj_flag(
     struct CS2VM_HostSignatureArgs const* const args =
         (struct CS2VM_HostSignatureArgs const*)&exact_request->u;
     int const item_id = args->ints[0];
-    struct CacheProvider* provider = rs_cs2_provider(host);
+    struct CfgStore const* store = rs_cs2_store(host);
+    bool flag;
     if( item_id < 0 )
         return CS2VM2_PushInt(thread, 0);
-    struct ToriRS_Objtype* obj = CacheProvider_ObjtypeGet(provider, item_id);
-    if( !obj )
-    {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, item_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, item_id, -1);
-        return CS2VM2_PushInt(thread, 0);
-    }
-    bool flag = obj->ge_tradeable && obj->placeholder_template < 0 && obj->bought_template < 0;
-    if( exact_request->kind == CS2VM_HOST_REQUEST_STOCKMARKET_BUYABLE && obj->members &&
-        (host->client.world_flags & 1) == 0 )
+    /* field5058 / field5107 in the store: a placeholder's and a bought
+     * form's are clear already. */
+    if( exact_request->kind == CS2VM_HOST_REQUEST_STOCKMARKET_SELLABLE )
+        return CS2VM2_PushInt(thread, CfgStore_ObjGeSellable(store, item_id));
+    flag = CfgStore_ObjGeBuyable(store, item_id) != 0;
+    if( CfgStore_ObjMembers(store, item_id) && (host->client.world_flags & 1) == 0 )
         flag = false;
     return CS2VM2_PushInt(thread, flag ? 1 : 0);
 }
@@ -4964,31 +4765,15 @@ exec_stockmarket_value(
     return CS2VM2_PushInt(thread, -1);
 }
 
-/*
- * OC_BYID (4224): Statics.java:54420 keeps an id in 0..(obj group file count - 1)
- * and answers -1 for anything else. The count is only known once the obj group
- * has been read whole, so the first call loads it the way OC_FIND does. A
- * provider with no bulk load (dat1) has no count to bound with; there the id
- * passes through when it is not negative.
- */
+/* OC_BYID (4224): an id in 0..(the obj group's file count - 1), else -1
+ * (deob Statics.java 55250-55262). */
 static int
 exec_oc_byid(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int item_id)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    if( !rs_cs2_objtypes_ready(host) )
-    {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, -1, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, -1, -1);
-    }
-    if( item_id < 0 )
-        return CS2VM2_PushInt(thread, -1);
-    if( provider->objtype_count > 0 && item_id >= provider->objtype_count )
-        return CS2VM2_PushInt(thread, -1);
-    return CS2VM2_PushInt(thread, item_id);
+    return CS2VM2_PushInt(thread, CfgStore_ObjById(rs_cs2_store(host), item_id));
 }
 
 static void
@@ -5005,10 +4790,88 @@ rs_cs2_item_search_clear(struct RS_CS2Host* host)
  * own at 250). */
 #define RS_CS2_ITEM_SEARCH_HOOK_MAX 256
 
-/* OC_FIND/OC_FINDNEXT/OC_FINDRESET: a stateful item-name search. FIND scans
- * every resident objtype for a lowercased name substring (yielding once to
- * bulk-load the obj group first), FINDNEXT walks the matches in ascending id
- * order, FINDRESET clears them. */
+/* A CP-1252 byte as the Java char the reference compares names by (String
+ * compareTo): the same code unit for every byte but 0x80..0x9F, which
+ * windows-1252 maps above 0xFF. */
+static int
+rs_cs2_cp1252_char(unsigned char c)
+{
+    static unsigned short const k_c1[32] = {
+        0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160,
+        0x2039, 0x0152, 0x008D, 0x017D, 0x008F, 0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022,
+        0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178,
+    };
+    return c >= 0x80 && c < 0xA0 ? k_c1[c - 0x80] : c;
+}
+
+/* Java's String.compareTo over two CP-1252 names. */
+static int
+rs_cs2_name_compare(
+    char const* a,
+    char const* b)
+{
+    for( ; *a && *b; a++, b++ )
+    {
+        int const d = rs_cs2_cp1252_char((unsigned char)*a) - rs_cs2_cp1252_char((unsigned char)*b);
+        if( d )
+            return d;
+    }
+    return (int)strlen(a) - (int)strlen(b);
+}
+
+/* The reference's sort of a search's results by name, as it is (deob
+ * Statics.method8442, Statics.java 1699-1739): a quicksort on the middle
+ * element whose comparison alternates between < and <= by position, so names
+ * that tie land where it puts them. The names are the ones the search read
+ * (CfgStore_ObjSearchName: a free world's " (Members)" included). */
+static void
+rs_cs2_item_search_sort(
+    struct CfgStore const* store,
+    int free_world,
+    int* ids,
+    int lo,
+    int hi)
+{
+    int mid, at, pivot_id;
+    char const* pivot;
+    char pivot_buf[512];
+    char name_buf[512];
+
+    if( lo >= hi )
+        return;
+    mid = (lo + hi) / 2;
+    pivot_id = ids[mid];
+    ids[mid] = ids[hi];
+    ids[hi] = pivot_id;
+    pivot = CfgStore_ObjSearchName(store, pivot_id, free_world, pivot_buf, sizeof(pivot_buf));
+    at = lo;
+    for( int i = lo; i < hi; i++ )
+    {
+        int const tmp = ids[i];
+        char const* const name = CfgStore_ObjSearchName(store, ids[i], free_world, name_buf, sizeof(name_buf));
+        if( rs_cs2_name_compare(name, pivot) >= (i & 1) )
+            continue;
+        ids[i] = ids[at];
+        ids[at++] = tmp;
+    }
+    ids[hi] = ids[at];
+    ids[at] = pivot_id;
+    rs_cs2_item_search_sort(store, free_world, ids, lo, at - 1);
+    rs_cs2_item_search_sort(store, free_world, ids, at + 1, hi);
+}
+
+/* The most matches a search keeps; one more and it answers -1 with none
+ * (deob Statics.java 36503-36578). */
+#define RS_CS2_ITEM_SEARCH_MAX 250
+
+/*
+ * OC_FIND/OC_FINDNEXT/OC_FINDRESET: the stateful item-name search, as the
+ * reference makes it (Statics.method6541): every obj id in the group, notes
+ * and placeholders skipped, GE-buyable ones only when asked, whose name
+ * contains the lowercased query; more than 250 is a count of -1 and no
+ * results; the results sorted by name. FINDNEXT walks them, -1 past the end;
+ * FINDRESET puts the cursor back to the start.
+ */
 static int
 exec_oc_find(
     struct RS_CS2Host* host,
@@ -5017,13 +4880,18 @@ exec_oc_find(
     int opcode,
     char const* query)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
+    struct CfgStore const* store = rs_cs2_store(host);
     bool const ge_tradeable_only =
         opcode == CS2_OP_OC_FIND && exact_request->u.OC_FIND.ge_tradeable_only;
+    int const free_world = (host->client.world_flags & 1) == 0;
+    char lower[256];
+    size_t qidx = 0;
+    int ids[RS_CS2_ITEM_SEARCH_MAX];
+    int n;
 
     if( opcode == CS2_OP_OC_FINDRESET )
     {
-        rs_cs2_item_search_clear(host);
+        host->item_search_index = 0;
         return CS2VM_EXECNO_OK;
     }
 
@@ -5037,63 +4905,63 @@ exec_oc_find(
 
     /* OC_FIND: start a fresh search, discarding any previous results. */
     rs_cs2_item_search_clear(host);
+    if( !query )
+        query = "";
 
     /* The GE search, offered to the plugins first (RuneLite's
-     * GrandExchangeSearched): an answer replaces the scan. */
-    if( ge_tradeable_only && host->item_search && query && query[0] != '\0' )
+     * GrandExchangeSearched, which the reference posts before its scan): an
+     * answer replaces the scan. */
+    if( ge_tradeable_only && host->item_search && query[0] != '\0' )
     {
-        int ids[RS_CS2_ITEM_SEARCH_HOOK_MAX];
-        int const n = host->item_search(
-            host->item_search_user, query, true, ids, RS_CS2_ITEM_SEARCH_HOOK_MAX);
-        if( n >= 0 )
+        int hook_ids[RS_CS2_ITEM_SEARCH_HOOK_MAX];
+        int const hn = host->item_search(
+            host->item_search_user, query, true, hook_ids, RS_CS2_ITEM_SEARCH_HOOK_MAX);
+        if( hn >= 0 )
         {
-            if( n > 0 )
+            if( hn > 0 )
             {
-                host->item_search_results = ToriMem_Calloc(ToriMem_Script(), (size_t)n, sizeof(int));
+                host->item_search_results = ToriMem_Calloc(ToriMem_Script(), (size_t)hn, sizeof(int));
                 assert(host->item_search_results);
-                memcpy(host->item_search_results, ids, sizeof(int) * (size_t)n);
+                memcpy(host->item_search_results, hook_ids, sizeof(int) * (size_t)hn);
             }
-            host->item_search_count = n;
-            host->item_search_cap = n;
+            host->item_search_count = hn;
+            host->item_search_cap = hn;
             host->item_search_index = 0;
-            return CS2VM2_PushInt(thread, n);
+            return CS2VM2_PushInt(thread, hn);
         }
     }
 
-    if( query && query[0] != '\0' )
+    /* The reference lowercases the query (String.toLowerCase); the store
+     * lowercases names the same way as it scans. */
+    for( ; query[qidx] != '\0' && qidx + 1 < sizeof(lower); qidx++ )
     {
-        char lower[256];
-        size_t qidx = 0;
-
-        /* The scan needs every objtype name in memory; load the whole group
-         * once (one yield), then search on the retry. */
-        if( !rs_cs2_objtypes_ready(host) )
-        {
-            if( !rs_cs2_await_spent(thread, exact_request->kind, -1, -1) )
-                return rs_cs2_yield_load(host, thread, exact_request, -1, -1);
-            /* Awaited but still not fully loaded (load failed / unsupported):
-             * search whatever is resident rather than yield a second time. */
-        }
-
-        /* Lowercase the query (reference: query.toLowerCase()); provider-side
-         * the objtype names are lowercased per entry for the substring match. */
-        for( ; query[qidx] != '\0' && qidx + 1 < sizeof(lower); qidx++ )
-        {
-            char ch = query[qidx];
-            if( ch >= 'A' && ch <= 'Z' )
-                ch = (char)(ch - 'A' + 'a');
-            lower[qidx] = ch;
-        }
-        lower[qidx] = '\0';
-
-        host->item_search_count =
-            CacheProvider_ObjtypeSearchByName(
-                provider, lower, ge_tradeable_only, ToriMem_Script(), &host->item_search_results);
-        host->item_search_cap = host->item_search_count;
-        host->item_search_index = 0;
+        char ch = query[qidx];
+        if( ch >= 'A' && ch <= 'Z' )
+            ch = (char)(ch - 'A' + 'a');
+        lower[qidx] = ch;
     }
+    lower[qidx] = '\0';
 
-    return CS2VM2_PushInt(thread, host->item_search_count);
+    /* On a free world the scan meets each obj as the reference decodes it
+     * there -- a members obj not buyable, its name with " (Members)" -- before
+     * the 250 cap counts it (CfgStore_ObjFind). */
+    n = CfgStore_ObjFind(store, lower, ge_tradeable_only, free_world, ids, RS_CS2_ITEM_SEARCH_MAX);
+    if( n < 0 )
+    {
+        host->item_search_count = -1;
+        return CS2VM2_PushInt(thread, -1);
+    }
+    rs_cs2_item_search_sort(store, free_world, ids, 0, n - 1);
+    if( n > 0 )
+    {
+        host->item_search_results = ToriMem_Calloc(ToriMem_Script(), (size_t)n, sizeof(int));
+        assert(host->item_search_results);
+        memcpy(host->item_search_results, ids, sizeof(int) * (size_t)n);
+    }
+    host->item_search_count = n;
+    host->item_search_cap = n;
+    host->item_search_index = 0;
+    return CS2VM2_PushInt(thread, n);
 }
 
 /*
@@ -5120,69 +4988,69 @@ static int
 exec_oc_shiftclickiop(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
     int item_id)
 {
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_Objtype* obj = NULL;
     int index;
 
     if( item_id < 0 )
         return CS2VM2_PushInt(thread, -1);
-
-    obj = CacheProvider_ObjtypeGet(provider, item_id);
-    if( !obj )
+    if( rs_cs2_obj_members_on_free_world(host, rs_cs2_store(host), item_id) )
     {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, item_id, -1) )
-            return rs_cs2_yield_load(host, thread, exact_request, item_id, -1);
-        /* Objtype still missing after its load: no shift-click op. */
-        return CS2VM2_PushInt(thread, -1);
-    }
-
-    index = obj->shift_click_drop_index;
-    if( index >= 0 )
-    {
-        if( index >= TORIRS_MENU_ACTION_SLOTS || obj->inv_actions[index][0] == '\0' )
-            index = -1;
-    }
-    else if( index == -1 )
-    {
-        /* Stated as "no shift-click op". */
+        /* Stated as -2 on a free world: "Drop" as the fifth op, or none. */
+        char const* drop = CfgStore_ObjIop(rs_cs2_store(host), item_id, 4);
+        index = drop && strcasecmp(drop, "Drop") == 0 ? 4 : -1;
     }
     else
-    {
-        index = strcasecmp(obj->inv_actions[TORIRS_MENU_ACTION_SLOTS - 1], "Drop") == 0
-                    ? TORIRS_MENU_ACTION_SLOTS - 1
-                    : -1;
-    }
-
+        index = CfgStore_ObjShiftClickIop(rs_cs2_store(host), item_id);
     return CS2VM2_PushInt(thread, index < 0 ? -1 : index + 1);
 }
 
-/* OC_WEARPOS/WEARPOS2/WEARPOS3: no equip slot data exists on ToriRS_Objtype
- * yet, so every variant answers "not equippable". */
+/* OC_WEARPOS / WEARPOS2 / WEARPOS3 (4214-4216): the obj's equip slots
+ * (field5118, field5085, field5098), -1 where it states none; OC_WEIGHT
+ * (4217): its weight (field5103). Deob Statics.java 55184-55212. */
 static int
 exec_oc_wearpos(
-    struct CS2VM2_Thread* thread)
+    struct RS_CS2Host* host,
+    struct CS2VM2_Thread* thread,
+    int item_id,
+    int which)
 {
-    return CS2VM2_PushInt(thread, -1);
+    assert(which >= 0);
+    assert(which < 3);
+    return CS2VM2_PushInt(thread, CfgStore_ObjCold(rs_cs2_store(host), item_id)->wearpos[which]);
 }
 
-/* OC_WEIGHT: no weight data exists on ToriRS_Objtype yet. */
 static int
 exec_oc_weight(
-    struct CS2VM2_Thread* thread)
+    struct RS_CS2Host* host,
+    struct CS2VM2_Thread* thread,
+    int item_id)
 {
-    return CS2VM2_PushInt(thread, 0);
+    return CS2VM2_PushInt(thread, CfgStore_ObjCold(rs_cs2_store(host), item_id)->weight);
 }
 
-/* oc_isubop(obj, opIndex, subIndex) -> string. No sub-menu nesting exists on
- * ToriRS_Objtype yet. */
+/*
+ * OC_ISUBOP (4222): obj, inventory op 1..5, sub-op 1..n -> the sub-op's text,
+ * "" when the op, the obj's sub-ops or that sub-op is absent (deob
+ * Statics.java 54971-55030). The bank's item draw asks it for every op of
+ * every item it draws.
+ */
 static int
 exec_oc_isubop(
-    struct CS2VM2_Thread* thread)
+    struct RS_CS2Host* host,
+    struct CS2VM2_Thread* thread,
+    int item_id,
+    int op,
+    int sub)
 {
-    return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
+    struct CfgStore const* store = rs_cs2_store(host);
+    char const* text = NULL;
+
+    if( rs_cs2_obj_members_on_free_world(host, store, item_id) && op != 5 )
+        return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
+    if( op >= 1 && op <= 5 && sub >= 1 && CfgStore_ObjIop(store, item_id, op - 1) )
+        text = CfgStore_ObjIopSubop(store, item_id, op - 1, sub - 1);
+    return CS2VM2_PushStr(thread, text ? CS2VM2_StrDup(thread, text) : CS2VM2_StrEmpty(thread));
 }
 
 static int
@@ -5297,27 +5165,22 @@ rs_cs2_pose_obj_model(
     int render_obj)
 {
     struct UITree* tree = rs_cs2_tree(host);
-    struct ToriRS_Objtype* objtype = CacheProvider_ObjtypeGet(rs_cs2_provider(host), render_obj);
+    /* The objtype's 2D pose, from the config store: written inside the op, as
+     * the reference writes it (deob Statics.java 42794-42800), whatever of
+     * the model has arrived -- all six, the z angle (zan2d) included: the
+     * component's modelAngleZ (field4445) is what the draw rolls the model by
+     * (class212.java 772-774), and cc_getmodelangle_z reads it back. */
+    struct CfgStore_ObjCold const* pose = CfgStore_ObjCold(rs_cs2_store(host), render_obj);
 
-    assert(objtype);
-    (void)UITree_ApplyModelAngle(
-        tree, component_id, objtype->xan2d, objtype->yan2d, objtype->zoom2d > 0 ? objtype->zoom2d : 2000);
-    (void)UITree_ApplyModelOffset(tree, component_id, objtype->offset_x2d, objtype->offset_y2d);
-}
-
-/* The objtype the pose reads -- the stack variant's when `count` selects one
- * -- is resident, so cc_setobject can pose the widget now. */
-static bool
-rs_cs2_obj_pose_ready(
-    struct RS_CS2Host* host,
-    int obj_id,
-    int count)
-{
-    struct CacheProvider* provider = rs_cs2_provider(host);
-
-    if( !CacheProvider_ObjtypeHas(provider, obj_id) )
-        return false;
-    return CacheProvider_ObjtypeHas(provider, ObjModelLoad_RenderObjId(provider, obj_id, count));
+    (void)UITree_SetModelPoseAt(
+        tree,
+        UITree_FindByComponentId(tree, component_id),
+        pose->offset_x2d,
+        pose->offset_y2d,
+        pose->xan2d,
+        pose->yan2d,
+        pose->zan2d,
+        pose->zoom2d > 0 ? pose->zoom2d : 2000);
 }
 
 /* cc_setobject's model, once the obj's model is here (or will never be): on a
@@ -5424,8 +5287,11 @@ rs_cs2_set_object_resident(
     int const render_obj =
         rs_cs2_bind_object_model(host, component_id, obj_id, count, num_mode, &icon);
 
-    if( render_obj >= 0 && CacheProvider_ObjtypeHas(rs_cs2_provider(host), render_obj) )
-        rs_cs2_pose_obj_model(host, component_id, render_obj);
+    /* Posed from the obj itself, not the stack variant its count draws as:
+     * the reference reads the pose off the obj the op names (deob
+     * Statics.java 42794-42800). */
+    if( render_obj >= 0 )
+        rs_cs2_pose_obj_model(host, component_id, obj_id);
     return icon;
 }
 
@@ -5530,18 +5396,19 @@ exec_set_object(
          * it is here, and the app binds it when it is
          * (RS_CS2Host_SetObjectModelLanded). Its pose is not visual -- the
          * reference writes it in the opcode, and the script's next
-         * cc_setmodelangle must land on top of it -- so it is written now.
-         * A set whose objtype is not resident yet cannot pose: the script
-         * waits for the obj below, as every set did before the lazy path,
-         * and poses when it resumes. */
-        if( draws_model && host->widget_obj_model_continuation && rs_cs2_obj_pose_ready(host, obj_id, count) )
+         * cc_setmodelangle must land on top of it -- so it is written now,
+         * from the config store's record of the obj the op names (not its
+         * stack variant: deob Statics.java 42794-42800). */
+        if( draws_model && host->widget_obj_model_continuation )
         {
             (void)UITree_ApplyObject(tree, component_id, obj_id, count, -1, 0, num_mode);
             (void)rs_cs2_apply_model(host, component_id, -1);
-            rs_cs2_pose_obj_model(host, component_id, ObjModelLoad_RenderObjId(provider, obj_id, count));
+            rs_cs2_pose_obj_model(host, component_id, obj_id);
             host->widget_obj_model_continuation(host->world_user, component_id, obj_id, count, num_mode);
             return CS2VM_EXECNO_OK;
         }
+        /* A host without the hooks (a test, a tool) waits for the obj's
+         * model, as every set did before the continuations. */
         if( !rs_cs2_await_spent(thread, exact_request->kind, obj_id, count) )
             return rs_cs2_yield_load(host, thread, exact_request, obj_id, count);
         /* Still incomplete after the load — a texture that failed, say. Build
@@ -6257,15 +6124,8 @@ exec_if_query_refine(
     int const value_type = exact_request->u.IF_QUERY_REFINE.value_type;
     int const value = exact_request->u.IF_QUERY_REFINE.value;
     char const* const str_value = CS2VM2_StrCStr(exact_request->u.IF_QUERY_REFINE.str_value);
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_ParamType* param =
-        CacheProvider_ParamGet(provider, param_id);
-    if( !param && param_id >= 0 )
-    {
-        if( !rs_cs2_await_spent(vm, exact_request->kind, -1, param_id) )
-            return rs_cs2_yield_load(host, vm, exact_request, -1, param_id);
-        /* Still missing after the load: the default is null. */
-    }
+    struct CfgStore const* store = rs_cs2_store(host);
+    struct CfgStore_ParamType const* param = CfgStore_ParamType(store, param_id);
 
     struct UITree* tree = rs_cs2_tree(host);
     int const parent_id = vm->children_iter_parent;
@@ -6289,9 +6149,9 @@ exec_if_query_refine(
         {
             if( UITree_ComponentParamGet(tree, component_id, param_id, &component_int) )
                 component_is_int = true;
-            else if( param && param->is_string )
-                component_str = param->default_string;
-            else if( param )
+            else if( param->base == CFGSTORE_PARAM_STRING )
+                component_str = CfgStore_String(store, param->default_ref);
+            else
             {
                 component_int = param->default_int;
                 component_is_int = true;
@@ -6322,7 +6182,7 @@ exec_if_query_refine(
 static bool
 rs_cs2_component_param_equals(
     struct UITree const* tree,
-    struct ToriRS_ParamType const* param,
+    struct CfgStore const* store,
     int component_id,
     int param_id,
     int value_type,
@@ -6330,6 +6190,7 @@ rs_cs2_component_param_equals(
     char const* str_value)
 {
     assert(tree);
+    struct CfgStore_ParamType const* param = CfgStore_ParamType(store, param_id);
     char const* component_str = UITree_ComponentParamGetStr(tree, component_id, param_id);
     int component_int = 0;
     bool component_is_int = false;
@@ -6337,9 +6198,9 @@ rs_cs2_component_param_equals(
     {
         if( UITree_ComponentParamGet(tree, component_id, param_id, &component_int) )
             component_is_int = true;
-        else if( param && param->is_string )
-            component_str = param->default_string;
-        else if( param )
+        else if( param->base == CFGSTORE_PARAM_STRING )
+            component_str = CfgStore_String(store, param->default_ref);
+        else
         {
             component_int = param->default_int;
             component_is_int = true;
@@ -6359,8 +6220,8 @@ rs_cs2_component_param_equals(
  * below 0 is not compared. A miss pushes 0 and leaves the target alone
  * (method2627). An absent layer is a miss, as method7196 returning null is.
  *
- * Both ParamTypes are loaded BEFORE the walk, in one yield: the default is
- * part of the answer for a child with no entry of its own.
+ * Both ParamTypes' defaults are part of the answer for a child with no entry
+ * of its own; they are the config store's.
  */
 static int
 exec_cc_find_param(
@@ -6371,15 +6232,7 @@ exec_cc_find_param(
     int const layer_id = exact_request->u.CC_FIND_PARAM.layer_id;
     int const param1 = exact_request->u.CC_FIND_PARAM.param1;
     int const param2 = exact_request->u.CC_FIND_PARAM.param2;
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_ParamType* type1 =
-        param1 >= 0 ? CacheProvider_ParamGet(provider, param1) : NULL;
-    struct ToriRS_ParamType* type2 =
-        param2 >= 0 ? CacheProvider_ParamGet(provider, param2) : NULL;
-    if( ((param1 >= 0 && !type1) || (param2 >= 0 && !type2)) &&
-        !rs_cs2_await_spent(vm, exact_request->kind, param1, param2) )
-        return rs_cs2_yield_load(host, vm, exact_request, param1, param2);
-    /* Still missing after the load: that param's default is null. */
+    struct CfgStore const* store = rs_cs2_store(host);
 
     struct UITree* tree = rs_cs2_tree(host);
     int32_t const layer_idx = layer_id >= 0 ? UITree_FindByComponentId(tree, layer_id) : -1;
@@ -6398,14 +6251,14 @@ exec_cc_find_param(
             continue;
         if( param1 >= 0 &&
             !rs_cs2_component_param_equals(
-                tree, type1, c->component_id, param1,
+                tree, store, c->component_id, param1,
                 exact_request->u.CC_FIND_PARAM.type1,
                 exact_request->u.CC_FIND_PARAM.value1,
                 CS2VM2_StrCStr(exact_request->u.CC_FIND_PARAM.str_value1)) )
             continue;
         if( param2 >= 0 &&
             !rs_cs2_component_param_equals(
-                tree, type2, c->component_id, param2,
+                tree, store, c->component_id, param2,
                 exact_request->u.CC_FIND_PARAM.type2,
                 exact_request->u.CC_FIND_PARAM.value2,
                 CS2VM2_StrCStr(exact_request->u.CC_FIND_PARAM.str_value2)) )
@@ -8228,10 +8081,11 @@ exec_set_on_cc_event(
 /* =========================================================================
  * Client database (DB_* opcodes 7500..7510)
  *
- * DB_FIND_GET/DB_GETFIELD/DB_GETROWTABLE read a DBROW (config kind 38, resolved
- * through CacheProvider_DbRowGet). DB_FIND_PRE228/DB_FIND_REFINE_PRE228 read a table's inverted
- * index (cache table 21) to build the host find-iterator, which DB_FINDNEXT
- * then walks one row at a time.
+ * DB_GETFIELD/DB_GETFIELDCOUNT/DB_GETROWTABLE read a DBROW (config kind 38) and
+ * its table's defaults (39); the find family reads a table's inverted index
+ * (cache table 21) to build the host find-iterator, which DB_FINDNEXT then
+ * walks one row at a time. All of it from the CS2 config store, resident since
+ * the boot: no db op waits.
  *
  * A dbcolumn operand packs (tableId, columnId, tupleIndex). The bit layout
  * below is the widely-referenced OSRS convention. `tupleIndex == 0xF` is the
@@ -8267,21 +8121,9 @@ exec_set_on_cc_event(
  * assigns four values while `db_getfield(row, 0xA6204, i)` (nibble 4) assigns
  * one. Reading it zero-based gets both ends wrong: the common nibble-0 case
  * pushes one value where the script pops four, and the highest field reads as
- * out-of-range and pushes the whole tuple.
+ * out-of-range and pushes the whole tuple. So the field is `(column & 0xF) - 1`,
+ * -1 for the whole tuple.
  */
-#define DB_TUPLE_WHOLE (-1)
-
-static void
-db_unpack_column(
-    int packed,
-    int* table_id,
-    int* column_id,
-    int* tuple_index)
-{
-    *table_id = (packed >> 12) & 0xFFFFF;
-    *column_id = (packed >> 4) & 0xFF;
-    *tuple_index = (packed & 0xF) - 1;
-}
 
 static void
 db_set_iterator(
@@ -8299,123 +8141,6 @@ db_set_iterator(
     assert(host->db_find_rows);
     memcpy(host->db_find_rows, rows, (size_t)count * sizeof(int));
     host->db_find_count = count;
-}
-
-/* Park a yield for a DB resource (a row or a table index). Returns the yield
- * exec code; the caller returns it straight up. */
-static int
-db_yield_load(
-    struct RS_CS2Host* host,
-    struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
-    int load_kind,
-    int load_id)
-{
-    struct CS2VM_HostRequest req = *exact_request;
-    switch( req.kind )
-    {
-#define RS_CS2_DB_RETRY(name)             \
-    case CS2VM_HOST_REQUEST_##name:       \
-        req.u.name.load_kind = load_kind; \
-        req.u.name.load_id = load_id;     \
-        break
-        RS_CS2_DB_RETRY(DB_FIND);
-        RS_CS2_DB_RETRY(DB_FINDNEXT);
-        RS_CS2_DB_RETRY(DB_GETFIELD);
-        RS_CS2_DB_RETRY(DB_GETFIELDCOUNT);
-        RS_CS2_DB_RETRY(DB_LISTALL);
-        RS_CS2_DB_RETRY(DB_GETROWTABLE);
-        RS_CS2_DB_RETRY(DB_FIND_GET);
-        RS_CS2_DB_RETRY(DB_FIND_REFINE);
-        RS_CS2_DB_RETRY(DB_FIND_PRE228);
-        RS_CS2_DB_RETRY(DB_FIND_REFINE_PRE228);
-        RS_CS2_DB_RETRY(DB_LISTALL_PRE228);
-#undef RS_CS2_DB_RETRY
-    default:
-        assert(0 && "non-DB request passed to db_yield_load");
-        return CS2VM_EXECNO_ERROR;
-    }
-    return rs_cs2_yield_load(host, thread, &req, load_id, load_kind);
-}
-
-/* Resolve a DBROW, loading it once if needed. On the first miss this yields
- * (returns true via *yielded with the yield code in *out_code); on a second
- * miss after the load it returns NULL with *yielded false (genuinely absent). */
-static struct RSCache_Dat2ConfigDbRow*
-db_row_or_yield(
-    struct RS_CS2Host* host,
-    struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
-    int row_id,
-    bool* yielded,
-    int* out_code)
-{
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct RSCache_Dat2ConfigDbRow* row =
-        (row_id >= 0) ? CacheProvider_DbRowGet(provider, row_id) : NULL;
-
-    *yielded = false;
-    if( row || row_id < 0 )
-        return row;
-    if( !rs_cs2_await_spent(thread, exact_request->kind, row_id, CS2VM_DB_LOAD_ROW) )
-    {
-        *yielded = true;
-        *out_code =
-            db_yield_load(host, thread, exact_request, CS2VM_DB_LOAD_ROW, row_id);
-    }
-    return NULL;
-}
-
-static struct ToriRS_DbTableIndex*
-db_index_or_yield(
-    struct RS_CS2Host* host,
-    struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
-    int table_id,
-    bool* yielded,
-    int* out_code)
-{
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct ToriRS_DbTableIndex* idx =
-        (table_id >= 0) ? CacheProvider_DbTableIndexGet(provider, table_id) : NULL;
-
-    *yielded = false;
-    if( idx || table_id < 0 )
-        return idx;
-    if( !rs_cs2_await_spent(
-            thread, exact_request->kind, table_id, CS2VM_DB_LOAD_INDEX) )
-    {
-        *yielded = true;
-        *out_code =
-            db_yield_load(host, thread, exact_request, CS2VM_DB_LOAD_INDEX, table_id);
-    }
-    return NULL;
-}
-
-static struct RSCache_Dat2ConfigDbTable*
-db_table_or_yield(
-    struct RS_CS2Host* host,
-    struct CS2VM2_Thread* thread,
-    struct CS2VM_HostRequest const* exact_request,
-    int table_id,
-    bool* yielded,
-    int* out_code)
-{
-    struct CacheProvider* provider = rs_cs2_provider(host);
-    struct RSCache_Dat2ConfigDbTable* table =
-        (table_id >= 0) ? CacheProvider_DbTableGet(provider, table_id) : NULL;
-
-    *yielded = false;
-    if( table || table_id < 0 )
-        return table;
-    if( !rs_cs2_await_spent(
-            thread, exact_request->kind, table_id, CS2VM_DB_LOAD_TABLE) )
-    {
-        *yielded = true;
-        *out_code =
-            db_yield_load(host, thread, exact_request, CS2VM_DB_LOAD_TABLE, table_id);
-    }
-    return NULL;
 }
 
 /*
@@ -8441,24 +8166,6 @@ db_push_default(
     return CS2VM2_PushInt(vm, -1);
 }
 
-/* The column record that states a column's shape: the row's when the row sets
- * that column, otherwise the table's. Only the table lists a column the row
- * omits, and only the table carries default values. NULL when neither has it. */
-static struct RSCache_DbColumn const*
-db_column_of(
-    struct RSCache_Dat2ConfigDbRow const* row,
-    struct RSCache_Dat2ConfigDbTable const* table,
-    int col_id)
-{
-    if( col_id < 0 )
-        return NULL;
-    if( row && col_id < row->column_count && row->columns[col_id].present )
-        return &row->columns[col_id];
-    if( table && col_id < table->column_count && table->columns[col_id].present )
-        return &table->columns[col_id];
-    return NULL;
-}
-
 /*
  * Answer a DB_GETFIELD whose row / column / index resolved to no value.
  *
@@ -8467,28 +8174,28 @@ db_column_of(
  * surfaces at an unrelated opcode (script 4029 read dbcolumn 48 off a row absent
  * from our partial cache and died on the following BRANCH_EQUALS).
  *
- * The *arity* matters just as much as the value, and it is the half that was
- * missing: a whole-tuple read pushes one value per field, so a 5-field column
- * answered with one integer shifts every local the assignment writes. Only the
- * DBTABLE lists the fields of a column its rows omit, which is why `col` here
- * has to be able to come from the table (see db_column_of).
+ * The *arity* matters just as much as the value: a whole-tuple read pushes one
+ * value per field, so a 5-field column answered with one integer shifts every
+ * local the assignment writes. Only the DBTABLE lists the fields of a column
+ * its rows omit, which is why the types come from the table
+ * (CfgStore_DbColumnTypes) when the row has none.
  */
 static int
 db_push_missing(
     struct CS2VM2_Thread* vm,
-    struct RSCache_DbColumn const* col,
+    int32_t const* types,
+    int type_count,
     int tuple)
 {
-    assert(col);
-    if( col->type_count <= 0 || !col->types )
+    if( type_count <= 0 || !types )
         return CS2VM2_PushInt(vm, -1);
 
-    if( tuple >= 0 && tuple < col->type_count )
-        return db_push_default(vm, col->types[tuple]);
+    if( tuple >= 0 && tuple < type_count )
+        return db_push_default(vm, types[tuple]);
 
-    for( int i = 0; i < col->type_count; i++ )
+    for( int i = 0; i < type_count; i++ )
     {
-        int rc = db_push_default(vm, col->types[i]);
+        int rc = db_push_default(vm, types[i]);
         if( rc != CS2VM_EXECNO_OK )
             return rc;
     }
@@ -8499,59 +8206,67 @@ db_push_missing(
 static int
 db_push_value(
     struct CS2VM2_Thread* vm,
-    struct RSCache_DbValue const* value)
+    struct CfgStore const* store,
+    int type,
+    uint32_t cell)
 {
-    if( value->is_string )
-        return CS2VM2_PushStr(
-            vm, CS2VM2_StrDup(vm, value->string_value ? value->string_value : ""));
-    return CS2VM2_PushInt(vm, value->int_value);
+    if( RSCache_DbTypeIsString(type) )
+    {
+        char const* text = CfgStore_String(store, cell);
+        return CS2VM2_PushStr(vm, CS2VM2_StrDup(vm, text ? text : ""));
+    }
+    return CS2VM2_PushInt(vm, (int32_t)cell);
 }
 
-/* DB_FIND_PRE228 value lookup: scan the column index for an entry matching `value`
- * (int or string), and copy its row-id list into the iterator. A whole-tuple
- * column (nibble 0) matches on any field, which is what makes a single-field
- * query against a multi-field column work; a field selector searches only that
- * field. Sets an empty iterator when nothing matches. */
+/* The rows a find named, as the iterator holds them (ints). */
+static void
+db_set_iterator_rows16(
+    struct RS_CS2Host* host,
+    uint16_t const* rows,
+    int count)
+{
+    int* ints;
+
+    if( count <= 0 )
+    {
+        db_set_iterator(host, NULL, 0);
+        return;
+    }
+    ints = ToriMem_Alloc(ToriMem_Script(), (size_t)count * sizeof(int));
+    assert(ints);
+    for( int i = 0; i < count; i++ )
+        ints[i] = rows[i];
+    db_set_iterator(host, ints, count);
+    ToriMem_Free(ToriMem_Script(), ints);
+}
+
+/* DB_FIND's value lookup: the column index's entry for `value` (int or
+ * string), its row ids into the iterator, an empty iterator when nothing
+ * matches. The column ref names one field of the tuple, and a whole-tuple
+ * ref (nibble 0) names field 0 -- not any field: the reference looks the
+ * value up in field (ref & 0xF) - 1, a field below 0 taken as 0 (deob
+ * Statics.java 58710-58717, method1978; class692.java 96-102), which is what
+ * the store's find answers for the ref as it is. */
 static void
 db_find_value(
     struct RS_CS2Host* host,
-    struct ToriRS_DbTableIndex const* idx,
-    int column_id,
-    int tuple_index,
+    int column,
     bool value_is_string,
     int value_int,
     char const* value_str)
 {
-    struct RSCache_DbIndexFile* file = ToriRS_DbTableIndex_Column(idx, column_id);
-    int first, last;
+    struct CfgStore const* store = rs_cs2_store(host);
+    uint16_t const* rows = NULL;
+    int n;
 
     db_set_iterator(host, NULL, 0);
-    if( !file || file->tuple_size <= 0 )
-        return;
-    if( tuple_index >= 0 && tuple_index < file->tuple_size )
-        first = last = tuple_index;
+    /* A null string (a VM value, not a missing argument) is in no index. */
+    if( value_is_string )
+        n = value_str ? CfgStore_DbFindString(store, column, value_str, &rows) : 0;
     else
-        first = 0, last = file->tuple_size - 1;
-
-    for( int pos = first; pos <= last; pos++ )
-    {
-        struct RSCache_DbIndexTuple* tuple = &file->tuples[pos];
-        for( int i = 0; i < tuple->entry_count; i++ )
-        {
-            struct RSCache_DbIndexEntry* entry = &tuple->entries[i];
-            bool match;
-            if( value_is_string || tuple->base_type == RSCACHE_DB_BASE_STRING )
-                match =
-                    entry->string_value && value_str && strcmp(entry->string_value, value_str) == 0;
-            else
-                match = (entry->int_value == value_int);
-            if( match )
-            {
-                db_set_iterator(host, entry->row_ids, entry->row_count);
-                return;
-            }
-        }
-    }
+        n = CfgStore_DbFindInt(store, column, value_int, &rows);
+    if( n > 0 )
+        db_set_iterator_rows16(host, rows, n);
 }
 
 /* Handles the full DB_* opcode family. The VM popped the arguments into the
@@ -8564,9 +8279,6 @@ exec_db(
     struct CS2VM_HostRequest const* exact_request,
     int opcode)
 {
-    bool yielded;
-    int code;
-
     switch( opcode )
     {
     case CS2_OP_DB_FINDNEXT:
@@ -8592,41 +8304,21 @@ exec_db(
     }
 
     case CS2_OP_DB_GETROWTABLE:
-    {
-        int const row_id = exact_request->u.DB_GETROWTABLE.row_id;
-        struct RSCache_Dat2ConfigDbRow* row;
-        row = db_row_or_yield(host, vm, exact_request, row_id, &yielded, &code);
-        if( yielded )
-            return code;
-        return CS2VM2_PushInt(vm, row ? row->table_id : -1);
-    }
+        return CS2VM2_PushInt(vm, CfgStore_DbRowTable(rs_cs2_store(host), exact_request->u.DB_GETROWTABLE.row_id));
 
     case CS2_OP_DB_GETFIELDCOUNT:
     {
         int const column = exact_request->u.DB_GETFIELDCOUNT.column;
         int const row_id = exact_request->u.DB_GETFIELDCOUNT.row_id;
-        int table, col_id, tuple;
-        struct RSCache_Dat2ConfigDbRow* row;
-        struct RSCache_Dat2ConfigDbTable* dbtable;
-        struct RSCache_DbColumn const* col;
-        row = db_row_or_yield(host, vm, exact_request, row_id, &yielded, &code);
-        if( yielded )
-            return code;
-        db_unpack_column(column, &table, &col_id, &tuple);
-        if( row && col_id >= 0 && col_id < row->column_count && row->columns[col_id].present )
-            return CS2VM2_PushInt(vm, row->columns[col_id].tuple_count);
-        /* Column absent from the row: the table's default block stands in for
-         * it, tuples and all — script 9343 walks `skill` this way and guards the
-         * first field against 0, which is exactly that column's default.
-         * Row-present only, for the ping-pong reason spelled out in
-         * DB_GETFIELD below. */
-        dbtable = row ? db_table_or_yield(
-                            host, vm, exact_request, table, &yielded, &code)
-                      : NULL;
-        if( yielded )
-            return code;
-        col = db_column_of(row, dbtable, col_id);
-        return CS2VM2_PushInt(vm, col ? col->tuple_count : 0);
+        struct CfgStore const* store = rs_cs2_store(host);
+        struct CfgStore_DbField field;
+        /* A row the cache does not have counts no tuples. One that lacks the
+         * column: the table's default block stands in for it, tuples and all
+         * -- script 9343 walks `skill` this way and guards the first field
+         * against 0, which is exactly that column's default. */
+        if( cfgstore_dbrow_meta(store, row_id) == CFGSTORE_DBROW_NONE )
+            return CS2VM2_PushInt(vm, 0);
+        return CS2VM2_PushInt(vm, CfgStore_DbFieldOf(store, row_id, column, &field) ? field.tuple_count : 0);
     }
 
     case CS2_OP_DB_GETFIELD:
@@ -8634,68 +8326,36 @@ exec_db(
         int const index = exact_request->u.DB_GETFIELD.index;
         int const column = exact_request->u.DB_GETFIELD.column;
         int const row_id = exact_request->u.DB_GETFIELD.row_id;
-        int table, col_id, tuple;
-        struct RSCache_Dat2ConfigDbRow* row;
-        struct RSCache_Dat2ConfigDbTable* dbtable;
-        struct RSCache_DbColumn const* col;
-        int arity, base;
-        row = db_row_or_yield(host, vm, exact_request, row_id, &yielded, &code);
-        if( yielded )
-            return code;
-        db_unpack_column(column, &table, &col_id, &tuple);
+        int const tuple = (column & 0xF) - 1;
+        struct CfgStore const* store = rs_cs2_store(host);
+        struct CfgStore_DbField field;
+        int base;
+
         /* A DBROW lists only the columns it sets, so a column it omits falls
          * back to the DBTABLE: its default value block if it declares one, and
-         * its field types either way. Load the table before deciding — it is the
-         * only record that knows how many values this read owes the stack.
-         *
-         * Missing row/column/index still has to honour the stack contract: this op
-         * always yields a value, so the caller's next opcode underflows if we pop
-         * three and push nothing (script 4029 read dbcolumn 48 off a row absent
-         * from our partial cache and aborted on the following BRANCH_EQUALS). */
-        if( !row || col_id < 0 || col_id >= row->column_count ||
-            !row->columns[col_id].present )
+         * its field types either way -- the only record that knows how many
+         * values this read owes the stack. A row the cache does not have, or
+         * a column neither declares, has no arity to answer with: a single
+         * -1. */
+        if( cfgstore_dbrow_meta(store, row_id) == CFGSTORE_DBROW_NONE )
+            return CS2VM2_PushInt(vm, -1);
+        if( !CfgStore_DbFieldOf(store, row_id, column, &field) )
         {
-            /* Only chase the table when the row itself resolved. Yielding twice
-             * from one opcode is safe in that order (the row is resident on the
-             * retry, so its lookup cannot yield again), but a row that is
-             * genuinely absent would re-arm its own yield each time the table
-             * yield overwrote the single `awaited` slot, and the two would
-             * ping-pong forever. */
-            dbtable = row ? db_table_or_yield(
-                                host, vm, exact_request, table, &yielded, &code)
-                          : NULL;
-            if( yielded )
-                return code;
-            col = db_column_of(row, dbtable, col_id);
-            arity = col ? col->type_count : 0;
-            /* No column at all in either the row or the table: there is no
-             * arity to answer with, so it is a single -1. */
-            if( !col )
+            int32_t type_count = 0;
+            int32_t const* types = CfgStore_DbColumnTypes(store, column, &type_count);
+            if( !types )
                 return CS2VM2_PushInt(vm, -1);
-            if( arity <= 0 || index < 0 || index >= col->tuple_count || !col->values )
-                return db_push_missing(vm, col, tuple);
-            base = index * arity;
-            if( tuple >= 0 && tuple < arity )
-                return db_push_value(vm, &col->values[base + tuple]);
-            for( int i = 0; i < arity; i++ )
-            {
-                int rc = db_push_value(vm, &col->values[base + i]);
-                if( rc != CS2VM_EXECNO_OK )
-                    return rc;
-            }
-            return CS2VM_EXECNO_OK;
+            return db_push_missing(vm, types, type_count, tuple);
         }
-        col = &row->columns[col_id];
-        arity = col->type_count;
-        if( index < 0 || index >= col->tuple_count || arity <= 0 )
-            return db_push_missing(vm, col, tuple);
-        base = index * arity;
-        if( tuple >= 0 && tuple < arity )
-            return db_push_value(vm, &col->values[base + tuple]);
+        if( index < 0 || index >= field.tuple_count || field.type_count <= 0 )
+            return db_push_missing(vm, field.types, field.type_count, tuple);
+        base = index * field.type_count;
+        if( tuple >= 0 && tuple < field.type_count )
+            return db_push_value(vm, store, field.types[tuple], field.values[base + tuple]);
         /* Sentinel / whole tuple: push every component in field order. */
-        for( int i = 0; i < arity; i++ )
+        for( int i = 0; i < field.type_count; i++ )
         {
-            int rc = db_push_value(vm, &col->values[base + i]);
+            int rc = db_push_value(vm, store, field.types[i], field.values[base + i]);
             if( rc != CS2VM_EXECNO_OK )
                 return rc;
         }
@@ -8713,34 +8373,9 @@ exec_db(
         bool const with_count = (opcode == CS2_OP_DB_LISTALL);
         int const table_id = with_count ? exact_request->u.DB_LISTALL.table_id
                                         : exact_request->u.DB_LISTALL_PRE228.table_id;
-        struct ToriRS_DbTableIndex* idx;
-        struct RSCache_DbIndexFile* master;
-        idx = db_index_or_yield(
-            host, vm, exact_request, table_id, &yielded, &code);
-        if( yielded )
-            return code;
-        db_set_iterator(host, NULL, 0);
-        master = ToriRS_DbTableIndex_Master(idx);
-        /* The master file has one tuple position; every value entry's rows,
-         * concatenated, are all the rows in the table. */
-        if( master && master->tuple_size > 0 && master->tuples[0].entry_count > 0 )
-        {
-            struct RSCache_DbIndexTuple* t0 = &master->tuples[0];
-            int total = 0;
-            for( int i = 0; i < t0->entry_count; i++ )
-                total += t0->entries[i].row_count;
-            if( total > 0 )
-            {
-                int* rows = ToriMem_Alloc(ToriMem_Script(), (size_t)total * sizeof(int));
-                int n = 0;
-                assert(rows);
-                for( int i = 0; i < t0->entry_count; i++ )
-                    for( int r = 0; r < t0->entries[i].row_count; r++ )
-                        rows[n++] = t0->entries[i].row_ids[r];
-                db_set_iterator(host, rows, total);
-                ToriMem_Free(ToriMem_Script(), rows);
-            }
-        }
+        uint16_t const* rows = NULL;
+        int const n = CfgStore_DbListAll(rs_cs2_store(host), table_id, &rows);
+        db_set_iterator_rows16(host, rows, n);
         if( with_count )
             return CS2VM2_PushInt(vm, host->db_find_count);
         return CS2VM_EXECNO_OK;
@@ -8751,8 +8386,7 @@ exec_db(
     case CS2_OP_DB_FIND_REFINE_PRE228:
     case CS2_OP_DB_FIND_REFINE:
     {
-        int column, table, col_id, tuple, type_tag;
-        struct ToriRS_DbTableIndex* idx;
+        int column, type_tag;
         bool with_count =
             (opcode == CS2_OP_DB_FIND || opcode == CS2_OP_DB_FIND_REFINE);
         /* A "filter" narrows the query already in flight rather than starting a
@@ -8789,11 +8423,6 @@ exec_db(
         }
         value_is_string = (type_tag == 2);
 
-        db_unpack_column(column, &table, &col_id, &tuple);
-        idx = db_index_or_yield(host, vm, exact_request, table, &yielded, &code);
-        if( yielded )
-            return code;
-
         /* Hold the query being narrowed: db_find_value overwrites the iterator,
          * so a filter has to intersect against a copy taken beforehand. */
         if( is_filter && host->db_find_count > 0 && host->db_find_rows )
@@ -8804,7 +8433,7 @@ exec_db(
             memcpy(prior_rows, host->db_find_rows, (size_t)prior_count * sizeof(int));
         }
 
-        db_find_value(host, idx, col_id, tuple, value_is_string, value_int, CS2VM2_StrCStr(value_str));
+        db_find_value(host, column, value_is_string, value_int, value_is_string ? CS2VM2_StrCStr(value_str) : NULL);
 
         if( is_filter )
         {
@@ -9806,8 +9435,13 @@ exec_chat(
         /* A script's own line, on the game channel -- `mes` is how the
          * cache's scripts talk to the player, and it lands in the same store
          * as a server message and wakes the same rebuild. */
-        RS_CS2Host_ChatAdd(host, RS_CHAT_TYPE_GAME, NULL, NULL, text ? text : "");
+    {
+        /* Expanded as the reference expands it (Statics.java 47696). */
+        size_t len = 0;
+        RS_CS2Host_ChatAdd(host, RS_CHAT_TYPE_GAME, NULL, NULL,
+            rs_cs2_expand_text(host, text, text ? strlen(text) : 0, &len));
         return CS2VM_EXECNO_OK;
+    }
 
     case CS2_OP_STAFFMODLEVEL:
         /* The login response's staffModLevel, but only a moderator's: the deob
@@ -10243,6 +9877,8 @@ exec_widget_set_text(
     int component_id,
     char const* text)
 {
+    size_t len = 0;
+    text = rs_cs2_expand_text(host, text, text ? strlen(text) : 0, &len);
 #if UITREE_CLICK_DEBUG
     TORIRS_LOG("uitree_click: SETTEXT component_id=%d text=\"%.48s\"\n",
         component_id,
@@ -10397,7 +10033,9 @@ exec_widget_set_op(
     int index,
     struct CS2VM2_Str const* text)
 {
-    rs_cs2_apply_op(rs_cs2_tree(host), component_id, index, text);
+    size_t len = 0;
+    char const* const shown = rs_cs2_expand_text(host, CS2VM2_StrText(text), CS2VM2_StrLen(text), &len);
+    rs_cs2_apply_op(rs_cs2_tree(host), component_id, index, shown, len);
     return CS2VM_EXECNO_OK;
 }
 
@@ -10407,8 +10045,9 @@ exec_widget_set_op_base(
     int component_id,
     struct CS2VM2_Str const* text)
 {
-    (void)UITree_ApplyOpBaseLen(
-        rs_cs2_tree(host), component_id, CS2VM2_StrText(text), CS2VM2_StrLen(text));
+    size_t len = 0;
+    char const* const shown = rs_cs2_expand_text(host, CS2VM2_StrText(text), CS2VM2_StrLen(text), &len);
+    (void)UITree_ApplyOpBaseLen(rs_cs2_tree(host), component_id, shown, len);
     return CS2VM_EXECNO_OK;
 }
 
@@ -10433,8 +10072,9 @@ exec_widget_set_target_verb(
     int component_id,
     struct CS2VM2_Str const* text)
 {
-    (void)UITree_ApplyTargetVerbLen(
-        rs_cs2_tree(host), component_id, CS2VM2_StrText(text), CS2VM2_StrLen(text));
+    size_t len = 0;
+    char const* const shown = rs_cs2_expand_text(host, CS2VM2_StrText(text), CS2VM2_StrLen(text), &len);
+    (void)UITree_ApplyTargetVerbLen(rs_cs2_tree(host), component_id, shown, len);
     return CS2VM_EXECNO_OK;
 }
 
@@ -10446,8 +10086,9 @@ exec_widget_set_op_submenu(
     int sub_index,
     struct CS2VM2_Str const* text)
 {
-    rs_cs2_apply_op_submenu(
-        rs_cs2_tree(host), component_id, op_index, sub_index, text);
+    size_t len = 0;
+    char const* const shown = rs_cs2_expand_text(host, CS2VM2_StrText(text), CS2VM2_StrLen(text), &len);
+    rs_cs2_apply_op_submenu(rs_cs2_tree(host), component_id, op_index, sub_index, shown, len);
     return CS2VM_EXECNO_OK;
 }
 
@@ -10579,15 +10220,14 @@ RS_CS2Host_Exec(
         return exec_enum_lookup(                                                \
             host,                                                               \
             vm,                                                                 \
-            request,                                                            \
+            CS2VM_HOST_REQUEST_##name == CS2VM_HOST_REQUEST_ENUM_STRING,        \
             request->u.name.input_type,                                         \
             request->u.name.output_type,                                        \
             request->u.name.enum_id,                                            \
             request->u.name.key)
 #define RS_CS2_OC_INT_CASE(name)                                                \
     case CS2VM_HOST_REQUEST_##name:                                             \
-        return exec_oc_int_param(                                               \
-            host, vm, request, request->u.name.item_id, request->u.name.field)
+        return exec_oc_int_param(host, vm, request->u.name.item_id, request->u.name.field)
 #define RS_CS2_OC_FIND_CASE(name)                                               \
     case CS2VM_HOST_REQUEST_##name:                                             \
         return exec_oc_find(host, vm, request, request->u.name.opcode, CS2VM2_StrCStr(request->u.name.query))
@@ -10700,7 +10340,7 @@ RS_CS2Host_Exec(
         return exec_worldmap(host, vm, request, request->u.opname.opcode, request->u.opname.arg0, request->u.opname.arg1)
 #define RS_CS2_MEC_CASE(opname) \
     case CS2VM_HOST_REQUEST_##opname: \
-        return exec_mec(host, vm, request, request->u.opname.opcode, request->u.opname.mec_id)
+        return exec_mec(host, vm, request->u.opname.opcode, request->u.opname.mec_id)
 #define RS_CS2_UNMODELED_EVENT_CASE(opname) \
     case CS2VM_HOST_REQUEST_##opname: \
         (void)request->u.opname.component_id; \
@@ -11753,7 +11393,6 @@ RS_CS2Host_Exec(
         return exec_cc_getcomponentparam(
             host,
             vm,
-            request,
             request->u.CC_PARAM.component_id,
             request->u.CC_PARAM.param_id);
 
@@ -12325,7 +11964,7 @@ RS_CS2Host_Exec(
                 host, request->u.INV_TOTAL.inv_id, request->u.INV_TOTAL.item_id));
 
     case CS2VM_HOST_REQUEST_INV_SIZE:
-        return exec_inv_size(host, vm, request, request->u.INV_SIZE.inv_id);
+        return exec_inv_size(host, vm, request->u.INV_SIZE.inv_id);
 
         RS_CS2_STAT_CASE(STAT, current_level)
 
@@ -12371,8 +12010,7 @@ RS_CS2Host_Exec(
         RS_CS2_ENUM_CASE(ENUM);
 
     case CS2VM_HOST_REQUEST_ENUM_GETOUTPUTCOUNT:
-        return exec_enum_output_count(
-            host, vm, request, request->u.ENUM_GETOUTPUTCOUNT.enum_id);
+        return exec_enum_output_count(host, vm, request->u.ENUM_GETOUTPUTCOUNT.enum_id);
 
     case CS2VM_HOST_REQUEST_ENUM_GETINPUTS:
         return exec_enum_get_inputs(host, vm, request);
@@ -12425,7 +12063,6 @@ RS_CS2Host_Exec(
         return exec_para_height(
             host,
             vm,
-            request,
             request->u.PARAHEIGHT.font_id,
             request->u.PARAHEIGHT.max_width,
             CS2VM2_StrCStr(request->u.PARAHEIGHT.text),
@@ -12435,20 +12072,18 @@ RS_CS2Host_Exec(
         return exec_para_height(
             host,
             vm,
-            request,
             request->u.PARAWIDTH.font_id,
             request->u.PARAWIDTH.max_width,
             CS2VM2_StrCStr(request->u.PARAWIDTH.text),
             1);
 
     case CS2VM_HOST_REQUEST_OC_NAME:
-        return exec_oc_name(host, vm, request, request->u.OC_NAME.item_id);
+        return exec_oc_name(host, vm, request->u.OC_NAME.item_id);
 
     case CS2VM_HOST_REQUEST_OC_OP:
         return exec_oc_op(
             host,
             vm,
-            request,
             request->u.OC_OP.opcode,
             request->u.OC_OP.item_id,
             request->u.OC_OP.op_index);
@@ -12457,7 +12092,6 @@ RS_CS2Host_Exec(
         return exec_oc_op(
             host,
             vm,
-            request,
             request->u.OC_IOP.opcode,
             request->u.OC_IOP.item_id,
             request->u.OC_IOP.op_index);
@@ -12466,9 +12100,11 @@ RS_CS2Host_Exec(
 
         RS_CS2_OC_INT_CASE(OC_STACKABLE);
 
-        RS_CS2_OC_INT_CASE(OC_CERT);
+    case CS2VM_HOST_REQUEST_OC_CERT:
+        return CS2VM2_PushInt(vm, CfgStore_ObjCert(rs_cs2_store(host), request->u.OC_CERT.item_id));
 
-        RS_CS2_OC_INT_CASE(OC_UNCERT);
+    case CS2VM_HOST_REQUEST_OC_UNCERT:
+        return CS2VM2_PushInt(vm, CfgStore_ObjUncert(rs_cs2_store(host), request->u.OC_UNCERT.item_id));
 
         RS_CS2_OC_INT_CASE(OC_MEMBERS);
 
@@ -12482,38 +12118,36 @@ RS_CS2Host_Exec(
 
         RS_CS2_OC_FIND_CASE(OC_FIND);
     case CS2VM_HOST_REQUEST_OC_BYID:
-        return exec_oc_byid(host, vm, request, request->u.OC_BYID.item_id);
+        return exec_oc_byid(host, vm, request->u.OC_BYID.item_id);
 
         RS_CS2_OC_FIND_CASE(OC_FINDNEXT);
 
         RS_CS2_OC_FIND_CASE(OC_FINDRESET);
 
     case CS2VM_HOST_REQUEST_OC_SHIFTCLICKIOP:
-        return exec_oc_shiftclickiop(
-            host, vm, request, request->u.OC_SHIFTCLICKIOP.item_id);
+        return exec_oc_shiftclickiop(host, vm, request->u.OC_SHIFTCLICKIOP.item_id);
 
     case CS2VM_HOST_REQUEST_OC_WEARPOS:
-        (void)request->u.OC_WEARPOS.opcode;
-        return exec_oc_wearpos(vm);
+        return exec_oc_wearpos(host, vm, request->u.OC_WEARPOS.item_id, 0);
 
     case CS2VM_HOST_REQUEST_OC_WEARPOS2:
-        (void)request->u.OC_WEARPOS2.opcode;
-        return exec_oc_wearpos(vm);
+        return exec_oc_wearpos(host, vm, request->u.OC_WEARPOS2.item_id, 1);
 
     case CS2VM_HOST_REQUEST_OC_WEARPOS3:
-        (void)request->u.OC_WEARPOS3.opcode;
-        return exec_oc_wearpos(vm);
+        return exec_oc_wearpos(host, vm, request->u.OC_WEARPOS3.item_id, 2);
 
     case CS2VM_HOST_REQUEST_OC_WEIGHT:
-        (void)request->u.OC_WEIGHT.item_id;
-        return exec_oc_weight(vm);
+        return exec_oc_weight(host, vm, request->u.OC_WEIGHT.item_id);
 
     case CS2VM_HOST_REQUEST_OC_DESC:
-        return exec_oc_examine(host, vm, request, request->u.OC_DESC.item_id);
+        return exec_oc_examine(host, vm, request->u.OC_DESC.item_id);
 
     case CS2VM_HOST_REQUEST_OC_ISUBOP:
-        (void)request->u.OC_ISUBOP.item_id;
-        return exec_oc_isubop(vm);
+        return exec_oc_isubop(host,
+            vm,
+            request->u.OC_ISUBOP.item_id,
+            request->u.OC_ISUBOP.op_index,
+            request->u.OC_ISUBOP.sub_index);
 
         RS_CS2_CHAT_CASE(CHAT_GETFILTER_PUBLIC);
 
@@ -12717,7 +12351,6 @@ RS_CS2Host_Exec(
         return exec_type_param(
             host,
             vm,
-            request,
             request->u.NC_PARAM.param_id,
             request->u.NC_PARAM.type_id,
             true);
@@ -12726,7 +12359,6 @@ RS_CS2Host_Exec(
         return exec_type_param(
             host,
             vm,
-            request,
             request->u.LC_PARAM.param_id,
             request->u.LC_PARAM.type_id,
             false);
@@ -12735,7 +12367,6 @@ RS_CS2Host_Exec(
         return exec_oc_param(
             host,
             vm,
-            request,
             request->u.OC_PARAM.param_id,
             request->u.OC_PARAM.item_id);
 
@@ -12743,7 +12374,6 @@ RS_CS2Host_Exec(
         return exec_struct_param(
             host,
             vm,
-            request,
             request->u.STRUCT_PARAM.struct_id,
             request->u.STRUCT_PARAM.param_id);
 
@@ -12872,7 +12502,7 @@ RS_CS2Host_Exec(
         RS_CS2_CLIENTOP_CONTEXT_CASE(_6753);
 
     case CS2VM_HOST_REQUEST_NC_NAME:
-        return exec_nc_name(host, vm, request, request->u.NC_NAME.npc_id);
+        return exec_nc_name(host, vm, request->u.NC_NAME.npc_id);
 
         RS_CS2_CLIENTOP_CONTEXT_CASE(LOC_NAME);
 

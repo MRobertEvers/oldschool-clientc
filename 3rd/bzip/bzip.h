@@ -106,6 +106,17 @@ extern const char *bunzip_errors[];
 int bzip_decompress(int8_t *file_data, int file_capacity, int8_t *archive_data,
                     int archive_size, int offset);
 
+/* The same decode a piece at a time, so a caller can bound how much work one
+ * call does (a boot step under the loading bar). `archive_data` is a cache
+ * bzip2 payload without its "BZh1" magic, as bzip_decompress takes it; it is
+ * copied. bzip_stream_read writes at most `capacity` bytes and returns how
+ * many (> 0), 0 at the end of the stream, or a negative RETVAL_* on corrupt
+ * input. Open returns NULL on bad input or no memory. Close accepts NULL. */
+struct bzip_stream;
+struct bzip_stream *bzip_stream_open(const int8_t *archive_data, int archive_size);
+int bzip_stream_read(struct bzip_stream *s, int8_t *out, int capacity);
+void bzip_stream_close(struct bzip_stream *s);
+
 /* --- compression (bzip_encode.c) --- */
 
 /* bzip2's internal checksum is the *unreflected* CRC-32 (poly 0x04C11DB7,

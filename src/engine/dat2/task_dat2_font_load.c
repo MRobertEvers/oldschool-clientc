@@ -2,6 +2,7 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/dat2/dat2_resident.h"
 #include "engine/torirs_font_from_rscache.h"
 
 #include "asyncio.h"
@@ -108,4 +109,35 @@ CreateTask_Dat2FontLoad(
     task->font_id = font_id;
     PT_INIT(&task->pt);
     return &task->task;
+}
+
+/*
+ * A font's text widths from the resident fonts table (task_dat2_resident_load.c
+ * makes it resident with the clientscripts and the interfaces), decoded on the
+ * calling thread: parawidth and paraheight never wait for a font, as the
+ * reference measures with the metrics it holds from boot (deob Statics.java
+ * 54355-54380).
+ */
+bool
+Dat2_FontWidthsDecodeResident(
+    struct CacheProvider* provider,
+    int font_id,
+    int out_draw_width[256])
+{
+    struct Dat2BuildCache* bc = (struct Dat2BuildCache*)provider;
+    struct Dat2ResidentTable const* table;
+    struct RSCache_ReferenceTable* listing;
+    struct RSCache_Dat2DiskArchive* archive;
+
+    assert(provider);
+    assert(out_draw_width);
+    table = bc->resident[RSCACHE_DAT2_TABLE_FONTS];
+    if( !table || !Dat2Resident_Has(table, font_id) )
+        return false;
+    listing = dat2_buildcache_reference_table_get(bc, RSCACHE_DAT2_TABLE_FONTS);
+    assert(listing);
+    archive = Dat2Resident_Decode(table, font_id, listing);
+    if( !archive )
+        return false;
+    return ToriRS_FontDrawWidthsFromDat2Metrics(CacheProvider_Profile(provider), archive, out_draw_width);
 }

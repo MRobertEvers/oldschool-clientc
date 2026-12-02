@@ -5,6 +5,7 @@
 #include "cfgstore/cfgstore.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 
 int32_t
@@ -69,15 +70,39 @@ contains_lower(
     return 0;
 }
 
+const char*
+CfgStore_ObjSearchName(
+    const struct CfgStore* s,
+    int32_t obj_id,
+    int32_t free_world,
+    char* buf,
+    size_t buf_len)
+{
+    const struct CfgStore_ObjHot* o;
+    const char* name;
+    assert(s);
+    assert(buf);
+    assert(buf_len > 0);
+    o = CfgStore_ObjHot(s, obj_id);
+    name = CfgStore_String(s, o->name);
+    if( !free_world || !(o->flags & CFGSTORE_OBJ_MEMBERS) ||
+        (o->flags & (CFGSTORE_OBJ_CERT_TEMPLATE | CFGSTORE_OBJ_PLACEHOLDER_TEMPLATE | CFGSTORE_OBJ_BOUGHT_TEMPLATE)) )
+        return name;
+    snprintf(buf, buf_len, "%s%s", name, CFGSTORE_OBJ_FREE_WORLD_SUFFIX);
+    return buf;
+}
+
 int32_t
 CfgStore_ObjFind(
     const struct CfgStore* s,
     const char* query_lower,
     int32_t buyable_only,
+    int32_t free_world,
     int32_t* out_ids,
     int32_t cap)
 {
     int32_t found = 0;
+    char named[512];
     assert(s);
     assert(query_lower);
     for( uint32_t id = 0; id < s->obj_count; id++ )
@@ -87,7 +112,12 @@ CfgStore_ObjFind(
             continue;
         if( buyable_only && !(o->flags & CFGSTORE_OBJ_GE_BUYABLE) )
             continue;
-        if( !contains_lower(CfgStore_String(s, o->name), query_lower) )
+        /* On a free world a members obj is not buyable (the reference clears
+         * field5107 as it decodes the obj), so it is skipped here, before the
+         * 250 cap counts it, as the reference's scan skips it. */
+        if( buyable_only && free_world && (o->flags & CFGSTORE_OBJ_MEMBERS) )
+            continue;
+        if( !contains_lower(CfgStore_ObjSearchName(s, (int32_t)id, free_world, named, sizeof(named)), query_lower) )
             continue;
         if( found == 250 )
             return -1;

@@ -86,6 +86,11 @@ struct CfgStore_BuildStats
     uint32_t db_type_mismatch;  /* a row column whose types are not its table's */
     uint32_t db_columns_fixed;
     uint32_t db_columns_blocks;
+    /* Objs whose ground ops state conditional forms (opcodes 200-202: an op
+     * text that depends on a varp or varbit, deob class445.java 200-296).
+     * The store keeps only the base text; 0 in every cache it was built from
+     * so far, and the boot says so when one is not. */
+    uint32_t obj_cond_ops;
 
     uint64_t peak_staging_bytes; /* the builder's own transient high water */
     uint32_t steps;

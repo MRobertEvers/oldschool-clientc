@@ -185,14 +185,6 @@ enum CS2VM_OC_IntField
 /** CC/IF_SETOPKEYRATE and SETOPKEYIGNOREHELD carry the same rate fields in
  * their distinct exact payloads. */
 
-enum CS2VM_DbLoadKind
-{
-    CS2VM_DB_LOAD_NONE = 0,
-    CS2VM_DB_LOAD_ROW = 1,
-    CS2VM_DB_LOAD_INDEX = 2,
-    CS2VM_DB_LOAD_TABLE = 3,
-};
-
 /** CC_COPY: clone dynamic child src_sub_id of parent_id into dst_sub_id. */
 
 /* Hook string args ('s'/'W'/'X' signature chars). str_arg_mask bit i marks

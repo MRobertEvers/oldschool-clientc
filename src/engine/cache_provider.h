@@ -43,6 +43,8 @@ enum CacheProviderMissKind
     CACHE_PROVIDER_MISS_NPC,
 };
 
+struct CfgStore;
+
 struct CacheProvider
 {
     // This MUST be the very first member of the struct.
@@ -175,6 +177,16 @@ struct CacheProvider
      *  load-all above has run; 0 until then. OC_BYID bounds an id with it, as
      *  the client bounds it with the group's file count. */
     int objtype_count;
+    /*
+     * THE CS2 CONFIG STORE (cfgstore/cfgstore.h): every value a client script
+     * reads out of a config -- an enum value, an obj's name, a struct or db
+     * field -- resident and answered synchronously, as the reference answers
+     * them from its resident config archive (logs/taskq/cs2_store/DESIGN.md).
+     * Built once by the boot under the loading bar (app/app_boot.c), before
+     * any script can run; freed with the provider. NULL before then, and on a
+     * cache with no client scripts (dat1).
+     */
+    struct CfgStore* cfgstore;
     /** Every world map area, loaded as one object (cache table 19) in two
      *  halves (struct ToriRS_WorldMapAreas). NULL until the areas load, and on
      *  caches that have no world map at all. */
@@ -372,6 +384,39 @@ CacheProvider_Profile(const struct CacheProvider* provider)
     return &provider->profile;
 }
 
+/** The CS2 config store. Asserts it was built: a script op that reads a
+ *  value runs only after the boot has built it. */
+static inline const struct CfgStore*
+CacheProvider_CfgStore(const struct CacheProvider* provider)
+{
+    assert(provider);
+    assert(provider->cfgstore);
+    return provider->cfgstore;
+}
+
+/** Font `font_id`'s text widths from the resident metrics, decoded now (the
+ *  provider's FontWidthsDecode). False when the font is not in the cache or
+ *  the provider keeps no resident metrics (dat1, a test provider). */
+bool
+CacheProvider_FontWidthsResident(
+    struct CacheProvider* provider,
+    int font_id,
+    int out_draw_width[256]);
+
+/** Whether the boot has built the store yet. */
+static inline bool
+CacheProvider_HasCfgStore(const struct CacheProvider* provider)
+{
+    assert(provider);
+    return provider->cfgstore != NULL;
+}
+
+/** Hand the provider the store the boot built; the provider frees it. Once. */
+void
+CacheProvider_SetCfgStore(
+    struct CacheProvider* provider,
+    struct CfgStore* store);
+
 /** World-builder map key: encodes a map square (map_x, map_z) into a single int. */
 static inline int
 CacheProvider_MapId(
@@ -437,6 +482,17 @@ struct CacheProviderVTable
     struct ToriRS_ComponentPack* (*ComponentPackDecode)(
         struct CacheProvider* provider,
         int iface_id);
+    /**
+     * Font `font_id`'s text widths (ToriRS_Font::draw_width) decoded NOW from
+     * the font metrics the boot made resident (dat2: the fonts table): what
+     * parawidth / paraheight measure with when the full font, glyph sprites
+     * and all, is not loaded yet. False when the cache has no such font. NULL
+     * on a provider with no resident metrics (dat1, test providers).
+     */
+    bool (*FontWidthsDecode)(
+        struct CacheProvider* provider,
+        int font_id,
+        int out_draw_width[256]);
     /**
      * Load the clientscript index's reference table, so the trigger lookup
      * below can answer. NULL on providers with no such table (dat1 has no

@@ -450,43 +450,56 @@ test_objs(void)
     }
 }
 
-/* The reference's OC_FIND filter (S:36503-36578), without its sort. */
+/* The reference's OC_FIND filter (S:36503-36578), without its sort. On a
+ * free world it scans the objs as it decodes them there (class411.java
+ * 795-825): a members obj not buyable, its name with " (Members)" unless it
+ * is a note, bought form or placeholder -- both met before the 250 cap. */
 static void
 test_obj_find(void)
 {
-    static const char* queries[] = { "rune", "dragon", "coins", "zzzz", "", "a", "(", "potion(4)" };
+    static const char* queries[] = { "rune", "dragon", "coins", "zzzz", "", "a", "(", "potion(4)", "(members)",
+        "bolts" };
     static int32_t got[256];
     for( int q = 0; q < (int)(sizeof(queries) / sizeof(queries[0])); q++ )
         for( int buy = 0; buy < 2; buy++ )
-        {
-            int32_t n = CfgStore_ObjFind(S, queries[q], buy, got, 256);
-            int want = 0, over = 0;
-            for( int id = 0; id < g_obj_n && !over; id++ )
+            for( int free_world = 0; free_world < 2; free_world++ )
             {
-                struct oobj* o = &g_objs[id];
-                char lower[512];
-                size_t k;
-                if( o->r && (o->r->noted_template != -1 || o->r->placeholder_template_id != -1) )
-                    continue;
-                if( buy && !o->ge_buy )
-                    continue;
-                for( k = 0; o->name[k] && k < sizeof(lower) - 1; k++ )
-                    lower[k] = (char)((o->name[k] >= 'A' && o->name[k] <= 'Z') ? o->name[k] + 32 : o->name[k]);
-                lower[k] = 0;
-                if( !strstr(lower, queries[q]) )
-                    continue;
-                if( want == 250 )
+                int32_t n = CfgStore_ObjFind(S, queries[q], buy, free_world, got, 256);
+                int want = 0, over = 0;
+                for( int id = 0; id < g_obj_n && !over; id++ )
                 {
-                    over = 1;
-                    break;
+                    struct oobj* o = &g_objs[id];
+                    char named[600];
+                    char lower[600];
+                    size_t k;
+                    int const members_here = free_world && o->members;
+                    if( o->r && (o->r->noted_template != -1 || o->r->placeholder_template_id != -1) )
+                        continue;
+                    if( buy && (!o->ge_buy || members_here) )
+                        continue;
+                    snprintf(named, sizeof(named), "%s%s", o->name,
+                        members_here && !(o->r && o->r->bought_template_id != -1) ? " (Members)" : "");
+                    for( k = 0; named[k] && k < sizeof(lower) - 1; k++ )
+                        lower[k] = (char)((named[k] >= 'A' && named[k] <= 'Z') ? named[k] + 32 : named[k]);
+                    lower[k] = 0;
+                    if( !strstr(lower, queries[q]) )
+                        continue;
+                    if( want == 250 )
+                    {
+                        over = 1;
+                        break;
+                    }
+                    if( n >= 0 && want < n )
+                        CHECK(got[want] == id, "oc_find '%s' free=%d #%d", queries[q], free_world, want);
+                    want++;
                 }
-                if( n >= 0 && want < n )
-                    CHECK(got[want] == id, "oc_find '%s' #%d", queries[q], want);
-                want++;
+                CHECK(n == (over ? -1 : want), "oc_find '%s' buy=%d free=%d count %d want %d", queries[q], buy,
+                    free_world, n, over ? -1 : want);
+                /* "(": more than 250 GE-buyable objs on a members world, fewer on a
+                 * free one -- the pair that tells "before the cap" from "after". */
+                if( buy && strcmp(queries[q], "(") == 0 )
+                    printf("cfgstore-test: oc_find '%s' buy=%d free=%d: %d\n", queries[q], buy, free_world, n);
             }
-            CHECK(n == (over ? -1 : want), "oc_find '%s' buy=%d count %d want %d", queries[q], buy, n,
-                over ? -1 : want);
-        }
 }
 
 /* ---------------------------------------------------------- npc, loc --- */
@@ -705,6 +718,51 @@ check_field(
     }
 }
 
+/* DB_FIND's whole-tuple ref (field nibble 0) searches field 0 of the tuple
+ * and no other, as the reference does (class692.java 96-102: a field below
+ * 0 is 0; Statics.java 58710-58717): for any field's value, it finds exactly
+ * the rows field 0 holds that value in -- none when field 0 never holds it,
+ * or holds another type. */
+static void
+check_whole_tuple(
+    const struct RSCache_DbIndexFile* x,
+    int table,
+    int t,
+    const struct RSCache_DbIndexEntry* en)
+{
+    static int g_example_shown;
+    const struct RSCache_DbIndexTuple* tu = &x->tuples[t];
+    const struct RSCache_DbIndexTuple* t0 = &x->tuples[0];
+    const struct RSCache_DbIndexEntry* want = NULL;
+    const uint16_t* rows = NULL;
+    int whole = (table << 12) | ((x->file_id - 1) << 4);
+    int32_t n;
+
+    if( t0->base_type == tu->base_type )
+        for( int e = 0; e < t0->entry_count && !want; e++ )
+        {
+            const struct RSCache_DbIndexEntry* e0 = &t0->entries[e];
+            if( tu->base_type == RSCACHE_DB_BASE_STRING
+                    ? strcmp(e0->string_value ? e0->string_value : "", en->string_value ? en->string_value : "") == 0
+                    : e0->int_value == en->int_value )
+                want = e0;
+        }
+    if( tu->base_type == RSCACHE_DB_BASE_STRING )
+        n = CfgStore_DbFindString(S, whole, en->string_value ? en->string_value : "", &rows);
+    else
+        n = CfgStore_DbFindInt(S, whole, en->int_value, &rows);
+    CHECK(n == (want ? want->row_count : 0), "dbindex %d column %d whole-tuple ref, field %d's value: %d rows want %d",
+        table, x->file_id - 1, t, n, want ? want->row_count : 0);
+    for( int q = 0; want && q < n && q < want->row_count; q++ )
+        CHECK(rows[q] == want->row_ids[q], "dbindex %d whole-tuple row order", table);
+    if( t > 0 && !want && tu->base_type == RSCACHE_DB_BASE_INT && !g_example_shown )
+    {
+        g_example_shown = 1;
+        printf("cfgstore-test: whole-tuple: table %d column %d field %d holds %d in %d rows; field 0 never does\n",
+            table, x->file_id - 1, t, en->int_value, en->row_count);
+    }
+}
+
 static void
 test_db(void)
 {
@@ -772,13 +830,7 @@ test_db(void)
                             n = CfgStore_DbFindInt(S, ref, en->int_value, &rows);
                         else
                             continue;
-                        /* Tuple field 0 is also named by the ref's "whole tuple" form. */
-                        if( t == 0 && tu->base_type == RSCACHE_DB_BASE_INT )
-                        {
-                            const uint16_t* rows0 = NULL;
-                            CHECK(CfgStore_DbFindInt(S, ref & ~0xF, en->int_value, &rows0) == n,
-                                "dbindex %d whole-tuple ref", table);
-                        }
+                        check_whole_tuple(&x, table, t, en);
                     }
                     CHECK(n == en->row_count, "dbindex table %d file %d tuple %d entry %d rows %d want %d", table,
                         x.file_id, t, e, n, en->row_count);
@@ -884,6 +936,34 @@ test_determinism(
     CfgStore_Free(whole);
     CfgStore_Free(sliced);
     CfgStore_DiskInputFree(&again);
+
+    /* The boot's road: the containers handed over as bytes (copied, as the
+     * IO queue's gather hands them), decompressed and split a piece at a
+     * time with the build (CfgStore_Staged). */
+    {
+        struct CfgStore_Containers copy;
+        struct CfgStore_Staged* staged;
+        struct CfgStore* booted;
+        int staged_steps = 1;
+        CfgStore_ContainersInit(&copy, containers->count);
+        for( int i = 0; i < containers->count; i++ )
+        {
+            const struct CfgStore_Container* c = &containers->items[i];
+            CfgStore_ContainersAdd(&copy, c->table, c->archive, c->bytes, c->size, c->file_count, c->file_ids);
+        }
+        CHECK(CfgStore_ContainersBytes(&copy) == CfgStore_ContainersBytes(containers),
+            "the copied containers hold the same bytes");
+        staged = CfgStore_StagedNew(&copy, profile);
+        while( !CfgStore_StagedStep(staged) )
+            staged_steps++;
+        booted = CfgStore_StagedFinish(staged, NULL);
+        CHECK(booted->total_bytes == S->total_bytes && memcmp(booted, S, S->total_bytes) == 0,
+            "a staged build from copied containers in %d steps is the same bytes", staged_steps);
+        printf("cfgstore-test: determinism: staged build from copied containers in %d steps identical\n",
+            staged_steps);
+        CfgStore_Free(booted);
+        CfgStore_ContainersFree(&copy);
+    }
 }
 
 int

@@ -2,6 +2,7 @@
 #define RS_CS2_HOST_H
 
 #include "cs2vm2/cs2vm2_host.h"
+#include "game/cs2_text_template.h"
 #include "game/rs_clan.h"
 #include "game/rs_cs2_task_pool.h"
 #include "game/rs_group_store.h"
@@ -826,6 +827,9 @@ struct RS_CS2Host
      * has), so the two cannot disagree.
      */
     char local_player_name[RS_CS2_HOST_SOCIAL_NAME_LEN];
+    /** The text ops' expansion of a script's text templates
+     * (rs_cs2_expand_text): one buffer, reused op to op. */
+    struct CS2TextTemplate_Buf text_template;
     /** The login response's staffModLevel (ToriRS_Network.staff_mod_level),
      * copied in each frame by the app: STAFFMODLEVEL answers it. */
     int staff_mod_level;

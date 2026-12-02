@@ -619,16 +619,36 @@ CfgStore_ObjCountVariant(
     int32_t obj_id,
     int32_t count);
 
+/* What a members obj's name reads on a free world (class316.java 34). */
+#define CFGSTORE_OBJ_FREE_WORLD_SUFFIX " (Members)"
+
+/* An obj's name as the reference's obj search reads it: on a free world
+ * (`free_world` nonzero) a members obj that is not a note, bought form or
+ * placeholder gains " (Members)" (class411.java 797-799), written into
+ * `buf`; else the store's own name. */
+const char*
+CfgStore_ObjSearchName(
+    const struct CfgStore* s,
+    int32_t obj_id,
+    int32_t free_world,
+    char* buf,
+    size_t buf_len);
+
 /* OC_FIND 4210: names containing `query_lower` (lowercase, CP-1252), notes and
- * placeholders excluded, optionally GE-buyable only, sorted as the reference
- * sorts them. Writes at most `cap` ids; returns the count, or -1 when more
- * than 250 match (the reference's own abort). A scan: no index is kept for a
- * lookup no measured session made. */
+ * placeholders excluded, optionally GE-buyable only, in id order (the caller
+ * sorts them as the reference does). On a free world (`free_world` nonzero)
+ * the obj is the one the reference decodes there: a members obj is not
+ * buyable and its name has " (Members)" (CfgStore_ObjSearchName), both
+ * applied as the scan meets it, before the 250 cap counts it (deob
+ * Statics.java 36513-36540). Writes at most `cap` ids; returns the count, or
+ * -1 when more than 250 match (the reference's own abort). A scan: no index
+ * is kept for a lookup no measured session made. */
 int32_t
 CfgStore_ObjFind(
     const struct CfgStore* s,
     const char* query_lower,
     int32_t buyable_only,
+    int32_t free_world,
     int32_t* out_ids,
     int32_t cap);
 
@@ -1007,7 +1027,10 @@ CfgStore_DbColumnTypes(
 /* DB_FIND 7500 / DB_FIND_REFINE 7507 / DB_LISTALL 7504: the rows whose
  * column holds `value` (an int, or for a string column a CP-1252 string
  * through ..._DbFindString). Returns the count and points *out_rows at the
- * row ids (uint16, ascending as the cache lists them); 0 when absent. */
+ * row ids (uint16, ascending as the cache lists them); 0 when absent. The
+ * ref's low nibble names the tuple field searched, field (nibble - 1); a
+ * whole-tuple ref (nibble 0) searches field 0 and no other, as the reference
+ * does (class692.java 96-102), so the op hands it the ref as it is. */
 int32_t
 CfgStore_DbFindInt(
     const struct CfgStore* s,

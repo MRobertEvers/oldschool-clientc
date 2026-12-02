@@ -17,8 +17,9 @@
  *   8020  enum_getinputs        the enum's keys as an array
  *   3630, 3639                  a friend-list sort through dispatch
  *
- * No cache: the provider is an empty dat2 build cache and every config a case
- * reads is added by hand, so nothing here can skip.
+ * No cache: the provider is an empty dat2 build cache, and every config a case
+ * reads is written by hand into a CS2 config store (cfgstore_test_synth.h),
+ * which is where the ops read them; so nothing here can skip.
  */
 
 #include "cs2vm2/cs2_opcode.h"
@@ -27,6 +28,7 @@
 #include "cs2vm2/cs2vm2_script.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "cfgstore/test/cfgstore_test_synth.h"
 #include "engine/torirs_types.h"
 #include "game/rs_clientop.h"
 #include "game/rs_cs2_host.h"
@@ -198,16 +200,13 @@ test_query_refine(void)
         CHECK(child >= 0, "dynamic child %d created", sub);
     }
 
-    struct ToriRS_ParamType* int_param = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*int_param));
-    assert(int_param);
-    int_param->id = 50;
-    int_param->default_int = 7;
-    CacheProvider_ParamAdd(fx.provider, 50, int_param);
-    struct ToriRS_ParamType* string_param = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*string_param));
-    assert(string_param);
-    string_param->id = 51;
-    string_param->is_string = 1;
-    CacheProvider_ParamAdd(fx.provider, 51, string_param);
+    {
+        static struct CfgStoreSynth sy;
+        memset(&sy, 0, sizeof(sy));
+        CfgStoreSynth_ParamInt(&sy, 50, 7);
+        CfgStoreSynth_ParamString(&sy, 51, NULL);
+        fx.provider->cfgstore = CfgStoreSynth_Build(&sy);
+    }
 
     int const child1 = fx.tree->components[UITree_FindChildBySubid(fx.tree, parent, parent_id, 1)].component_id;
     int const child0 = fx.tree->components[UITree_FindChildBySubid(fx.tree, parent, parent_id, 0)].component_id;
@@ -270,21 +269,14 @@ test_find_param(void)
     for( int i = 0; i < 3; i++ )
         CHECK(UITree_CcCreate(fx.tree, layer, layer_id, 0, subs[i]) >= 0, "child %d created", subs[i]);
 
-    struct ToriRS_ParamType* kind_param = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*kind_param));
-    assert(kind_param);
-    kind_param->id = 60;
-    kind_param->default_int = -1;
-    CacheProvider_ParamAdd(fx.provider, 60, kind_param);
-    struct ToriRS_ParamType* id_param = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*id_param));
-    assert(id_param);
-    id_param->id = 61;
-    id_param->default_int = 5;
-    CacheProvider_ParamAdd(fx.provider, 61, id_param);
-    struct ToriRS_ParamType* name_param = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*name_param));
-    assert(name_param);
-    name_param->id = 62;
-    name_param->is_string = 1;
-    CacheProvider_ParamAdd(fx.provider, 62, name_param);
+    {
+        static struct CfgStoreSynth sy;
+        memset(&sy, 0, sizeof(sy));
+        CfgStoreSynth_ParamInt(&sy, 60, -1);
+        CfgStoreSynth_ParamInt(&sy, 61, 5);
+        CfgStoreSynth_ParamString(&sy, 62, NULL);
+        fx.provider->cfgstore = CfgStoreSynth_Build(&sy);
+    }
 
     int child[3];
     for( int sub = 0; sub < 3; sub++ )
@@ -526,19 +518,14 @@ test_enum_get_inputs(void)
     printf("8020 enum_getinputs\n");
 
     fixture_init(&fx);
-    struct ToriRS_Enum* e = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*e));
-    assert(e);
-    e->id = 77;
-    e->input_type = 'i';
-    e->count = 3;
-    e->keys = ToriMem_Alloc(ToriMem_Assets(), 3 * sizeof(int));
-    e->int_values = ToriMem_Calloc(ToriMem_Assets(), 3, sizeof(int));
-    assert(e->keys);
-    assert(e->int_values);
-    e->keys[0] = 3;
-    e->keys[1] = 1;
-    e->keys[2] = 4;
-    CacheProvider_EnumAdd(fx.provider, 77, e);
+    {
+        static struct CfgStoreSynth sy;
+        static int const keys[3] = { 3, 1, 4 };
+        static int const values[3] = { 0, 0, 0 };
+        memset(&sy, 0, sizeof(sy));
+        CfgStoreSynth_EnumInts(&sy, 77, 'i', 'i', keys, values, 3);
+        fx.provider->cfgstore = CfgStoreSynth_Build(&sy);
+    }
 
     struct Step const inputs[] = { INT('i'), INT(77), OP(CS2_OP_ENUM_GETINPUTS), OP(CS2_OP_ARRAY_SIZE) };
     CHECK(run(&fx, inputs, 4) == CS2VM_EXECNO_DONE, "enum_getinputs runs");

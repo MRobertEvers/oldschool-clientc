@@ -41,6 +41,8 @@ const abiFor = (magic, withDerived) => {
     MAX_PATH,
   ];
   if (withDerived) { v.push(NAME_OFF, NAME_MAX); }
+  /* IOA5 and IOA6: a gather's group count and keep flag (IOItem_Cache). */
+  if (magic >= 0x494f4136) { v.push(16, 20); }
   return v;
 };
 
@@ -110,7 +112,7 @@ async function main() {
 
   /* 1. Reads. */
   {
-    const rt = makeRuntime(abiFor(0x494f4134, true));
+    const rt = makeRuntime(abiFor(0x494f4136, true));
     const store = new Map([['cs2jit-1a2b3c4d-v1.pack', new Uint8Array([1, 2, 3, 4, 5])]]);
     const gates = [];
     rt.ctx.Module.torirsHostIO = {
@@ -165,7 +167,7 @@ async function main() {
 
   /* 2. A host without the functions: absent / failed, never an error. */
   {
-    const rt = makeRuntime(abiFor(0x494f4134, true));
+    const rt = makeRuntime(abiFor(0x494f4136, true));
     rt.ctx.Module.torirsHostIO = {};
     const px = rt.L.PlatformWeb_IO_New();
     let item = queueItem(rt, 0, K.DERIVED_READ, 'x.pack');
@@ -183,7 +185,7 @@ async function main() {
 
   /* 3. Writes: bytes copied before the await; commit / refusal answered. */
   {
-    const rt = makeRuntime(abiFor(0x494f4134, true));
+    const rt = makeRuntime(abiFor(0x494f4136, true));
     const seen = [];
     let commit = true;
     const gates = [];

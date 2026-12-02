@@ -24,6 +24,15 @@ CreateTask_Dat2ClientScriptTableLoad(struct CacheProvider* provider);
 struct ToriRS_Task*
 CreateTask_Dat2ResidentLoad(struct CacheProvider* provider);
 
+/* The containers the CS2 config store is built from (cfgstore/cfgstore.h):
+ * the config groups it reads and the db table index, gathered into `out`
+ * (CfgStore_ContainersInit'd here; the caller frees it after the build). */
+struct CfgStore_Containers;
+struct ToriRS_Task*
+CreateTask_Dat2CfgStoreGather(
+    struct CacheProvider* provider,
+    struct CfgStore_Containers* out);
+
 /* A live reload rebuilt group `group` of resident table `table_id`: forget
  * its bytes and gather the new ones, detached. */
 void
@@ -34,6 +43,12 @@ Dat2Resident_Refresh(
 
 /* The provider's ClientScriptDecode / ComponentPackDecode (cache_provider.h):
  * one group decoded now from the resident archive (dat2_resident.h). */
+bool
+Dat2_FontWidthsDecodeResident(
+    struct CacheProvider* provider,
+    int font_id,
+    int out_draw_width[256]);
+
 struct CS2VM2_Script*
 Dat2_ClientScriptDecodeResident(
     struct CacheProvider* provider,

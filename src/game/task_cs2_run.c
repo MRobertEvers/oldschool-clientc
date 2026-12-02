@@ -81,29 +81,13 @@ enum TaskCS2YieldPlan
 {
     TASK_CS2_YIELD_NONE = 0,
     TASK_CS2_YIELD_SCRIPT,
-    TASK_CS2_YIELD_INVTYPE,
-    TASK_CS2_YIELD_ENUM,
-    TASK_CS2_YIELD_STRUCT,
-    /* await_id and await_id2 are both ParamType ids (CC_FIND_PARAM). */
-    TASK_CS2_YIELD_PARAMS,
-    TASK_CS2_YIELD_OBJ,
     TASK_CS2_YIELD_COMPONENT,
     TASK_CS2_YIELD_MODEL,
     TASK_CS2_YIELD_LOC_MODEL,
-    TASK_CS2_YIELD_NPC,
     TASK_CS2_YIELD_NPC_HEAD,
-    /* NC_PARAM / LC_PARAM: the record plus its ParamType, like YIELD_OBJ. */
-    TASK_CS2_YIELD_NPC_PARAM,
-    TASK_CS2_YIELD_LOC_PARAM,
     TASK_CS2_YIELD_SETOBJECT,
     TASK_CS2_YIELD_SPRITE,
-    TASK_CS2_YIELD_FONT,
     TASK_CS2_YIELD_WORLDMAP,
-    TASK_CS2_YIELD_MAPELEMENT,
-    TASK_CS2_YIELD_OBJALL,
-    TASK_CS2_YIELD_DBROW,
-    TASK_CS2_YIELD_DBINDEX,
-    TASK_CS2_YIELD_DBTABLE,
     TASK_CS2_YIELD_ABORT,
     TASK_CS2_YIELD_COUNT
 };
@@ -218,23 +202,6 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
         "never waits: a gosub's script and the task's own are prepared now from the resident archive (CacheProvider_ClientScriptGet)",
         "the call is an error (its return values cannot be made up)",
         TASK_CS2_LOADS1(TASK_CS2_CONFIG(SCRIPT)) },
-    [TASK_CS2_YIELD_INVTYPE] = { "invtype", TASK_CS2_WAIT_REQUIRED, "inv_size's inventory type",
-        "size 0",
-        TASK_CS2_LOADS1(TASK_CS2_CONFIG(INVTYPE)) },
-    [TASK_CS2_YIELD_ENUM] = { "enum", TASK_CS2_WAIT_REQUIRED, "enum, enum_string, enum counts",
-        "the enum's default / empty",
-        TASK_CS2_LOADS1(TASK_CS2_CONFIG(ENUM)) },
-    [TASK_CS2_YIELD_STRUCT] = { "struct", TASK_CS2_WAIT_REQUIRED,
-        "struct_param's struct and ParamType; cc_param, if_query_refine's ParamType",
-        "the ParamType default (null when that is missing too)",
-        TASK_CS2_LOADS2(TASK_CS2_CONFIG(STRUCT), TASK_CS2_CONFIG(PARAM)) },
-    [TASK_CS2_YIELD_PARAMS] = { "params", TASK_CS2_WAIT_REQUIRED, "cc_find_param's two ParamTypes",
-        "a missing param's default is null",
-        TASK_CS2_LOADS2(TASK_CS2_CONFIG(PARAM), TASK_CS2_CONFIG(PARAM)) },
-    [TASK_CS2_YIELD_OBJ] = { "obj", TASK_CS2_WAIT_REQUIRED,
-        "oc_* (name, ops, cost, cert, param, ...) and stockmarket_*: the objtype (+ ParamType)",
-        "the objtype's defaults (null name, no ops, the ParamType default)",
-        TASK_CS2_LOADS2(TASK_CS2_CONFIG(OBJ), TASK_CS2_CONFIG(PARAM)) },
     [TASK_CS2_YIELD_COMPONENT] = { "component", TASK_CS2_WAIT_NONE,
         "never waits: a group a cc_/if_ op looks into is decoded from resident interface data and baked inline "
         "(GroupMount_Inline); sprites, fonts, models and npc configs follow by continuation",
@@ -247,18 +214,10 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
         "cc_setlocmodel: the loc config and its models (widget_loc_model_continuation)",
         "the widget draws nothing",
         TASK_CS2_MAKE(task_cs2_make_loc_model) },
-    [TASK_CS2_YIELD_NPC] = { "npc", TASK_CS2_WAIT_REQUIRED, "nc_name's npc config", "\"null\"",
-        TASK_CS2_LOADS1(TASK_CS2_CONFIG(NPC)) },
     [TASK_CS2_YIELD_NPC_HEAD] = { "npc_head", TASK_CS2_WAIT_VISUAL,
         "cc_setnpchead: the npc, its multinpc rung and its head models (widget_npc_head_continuation)",
         "the widget is left as it was",
         TASK_CS2_MAKE(task_cs2_make_npc_head) },
-    [TASK_CS2_YIELD_NPC_PARAM] = { "npc_param", TASK_CS2_WAIT_REQUIRED,
-        "nc_param's npc config and ParamType", "the ParamType default",
-        TASK_CS2_LOADS2(TASK_CS2_CONFIG(NPC), TASK_CS2_CONFIG(PARAM)) },
-    [TASK_CS2_YIELD_LOC_PARAM] = { "loc_param", TASK_CS2_WAIT_REQUIRED,
-        "lc_param's loc config and ParamType", "the ParamType default",
-        TASK_CS2_LOADS2(TASK_CS2_CONFIG(LOC), TASK_CS2_CONFIG(PARAM)) },
     [TASK_CS2_YIELD_SETOBJECT] = { "setobject", TASK_CS2_WAIT_VISUAL,
         "cc_setobject: an icon cell's obj model (widget_obj_icon_continuation), a MODEL widget's "
         "(widget_obj_model_continuation)",
@@ -268,29 +227,11 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
         "never waits: cc_setgraphic, setfeedbacksprite bind a scene id that Task_SpriteFillContinuation fills",
         "no graphic",
         TASK_CS2_LOADS1(TASK_CS2_KIND(SPRITE)) },
-    [TASK_CS2_YIELD_FONT] = { "font", TASK_CS2_WAIT_REQUIRED,
-        "paraheight, parawidth: the font text is measured with (cc_settextfont never waits: font_fill_continuation)",
-        "no font; measured as 0",
-        TASK_CS2_LOADS1(TASK_CS2_CONFIG(FONT)) },
     [TASK_CS2_YIELD_WORLDMAP] = { "worldmap", TASK_CS2_WAIT_VISUAL,
         "worldmap_* and mel_*: the map's composite half, which only the drawing and the "
         "loaded-state ops need (worldmap_continuation; the areas are the boot's)",
         "the map ops answer as for a cache with no map",
         TASK_CS2_LOADS1(TASK_CS2_WHOLE(WORLDMAP)) },
-    [TASK_CS2_YIELD_MAPELEMENT] = { "mapelement", TASK_CS2_WAIT_REQUIRED,
-        "mec_*: the map element config", "the element's defaults",
-        TASK_CS2_LOADS1(TASK_CS2_CONFIG(MAPELEMENT)) },
-    [TASK_CS2_YIELD_OBJALL] = { "objall", TASK_CS2_WAIT_REQUIRED, "oc_find, oc_byid: every objtype",
-        "the search finds what is resident",
-        TASK_CS2_LOADS1(TASK_CS2_WHOLE(OBJ_ALL)) },
-    [TASK_CS2_YIELD_DBROW] = { "dbrow", TASK_CS2_WAIT_REQUIRED, "db_*: a row", "the row is absent",
-        TASK_CS2_LOADS1(TASK_CS2_CONFIG(DBROW)) },
-    [TASK_CS2_YIELD_DBINDEX] = { "dbindex", TASK_CS2_WAIT_REQUIRED,
-        "db_find*: a table's index (cache table 21, filled at boot)", "an empty index: no match",
-        TASK_CS2_LOADS1(TASK_CS2_CONFIG(DBINDEX)) },
-    [TASK_CS2_YIELD_DBTABLE] = { "dbtable", TASK_CS2_WAIT_REQUIRED,
-        "db_getfield's column defaults: the table", "no default",
-        TASK_CS2_LOADS1(TASK_CS2_CONFIG(DBTABLE)) },
     [TASK_CS2_YIELD_ABORT] = { "abort", TASK_CS2_WAIT_NONE, "nothing: the script ends", "-",
         TASK_CS2_MAKE(NULL) },
 };
@@ -304,39 +245,19 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
  * continues (a continuation fills it in); an op that returns a value reads
  * data that is resident before any script runs, as the reference has it.
  *
- * The plans below may still park a script, and only these: the value-
- * returning config kinds, whose resident store is being built elsewhere
- * (branch cs2-store); the font's value half (paraheight/parawidth measure
- * text with it); and setobject on a MODEL widget whose objtype is not
- * resident (its pose is objtype values the script reads back:
- * cc_getmodelzoom). The VISUAL plans -- model, loc model, npc head, the world
- * map -- are converted: the op hands the asset to the app's continuation hook
- * and goes on, and parks only on a host that has no such hook (a test, a
- * tool), which the assert allows (task_cs2_visual_hook_present). A debug
- * build aborts when a script would park on any other plan
+ * No plan may park a script. The value-returning kinds read the CS2 config
+ * store, built at boot (cfgstore/cfgstore.h, app/app_boot.c); scripts, groups
+ * and font metrics are decoded from archives the boot made resident; sprites,
+ * fonts, models, loc models, npc heads, an obj's model and the world map are
+ * filled by continuations. The VISUAL plans -- model, loc model, npc head,
+ * setobject, the world map -- park only on a host that has no continuation
+ * hook (a test, a tool), the documented fallback
+ * (task_cs2_visual_hook_present). A debug build aborts when a script would
+ * park on any other plan, and when a host op yields with no plan at all
  * (task_cs2_assert_plan_may_wait), and `make -C src check-cs2-asset-waits`
- * fails when a REQUIRED plan, or a host op that yields for a load, is not on
- * this list or its own. The list only shrinks.
+ * fails when a REQUIRED plan, or a host op that yields for a load outside the
+ * VISUAL ops, comes back.
  */
-/* clang-format off */
-static bool const k_task_cs2_may_wait[TASK_CS2_YIELD_COUNT] = {
-    [TASK_CS2_YIELD_INVTYPE] = true,
-    [TASK_CS2_YIELD_ENUM] = true,
-    [TASK_CS2_YIELD_STRUCT] = true,
-    [TASK_CS2_YIELD_PARAMS] = true,
-    [TASK_CS2_YIELD_OBJ] = true,
-    [TASK_CS2_YIELD_NPC] = true,
-    [TASK_CS2_YIELD_NPC_PARAM] = true,
-    [TASK_CS2_YIELD_LOC_PARAM] = true,
-    [TASK_CS2_YIELD_MAPELEMENT] = true,
-    [TASK_CS2_YIELD_OBJALL] = true,
-    [TASK_CS2_YIELD_DBROW] = true,
-    [TASK_CS2_YIELD_DBINDEX] = true,
-    [TASK_CS2_YIELD_DBTABLE] = true,
-    [TASK_CS2_YIELD_FONT] = true,
-    [TASK_CS2_YIELD_SETOBJECT] = true,
-};
-/* clang-format on */
 
 /* The name a plan is traced by (TORIRS_TRACE_CS2_YIELD). */
 static char const*
@@ -659,74 +580,6 @@ task_cs2_plan_pushscript(struct Task_CS2Run* self)
     self->yield_plan = TASK_CS2_YIELD_SCRIPT;
 }
 
-static void
-task_cs2_plan_enum(struct Task_CS2Run* self)
-{
-    switch( self->pending->kind )
-    {
-    case CS2VM_HOST_REQUEST_ENUM_STRING:
-        self->await_id = self->pending->u.ENUM_STRING.enum_id;
-        break;
-    case CS2VM_HOST_REQUEST_ENUM:
-        self->await_id = self->pending->u.ENUM.enum_id;
-        break;
-    case CS2VM_HOST_REQUEST_ENUM_GETOUTPUTCOUNT:
-        self->await_id = self->pending->u.ENUM_GETOUTPUTCOUNT.enum_id;
-        break;
-    case CS2VM_HOST_REQUEST_ENUM_GETINPUTS:
-        self->await_id = self->pending->u.ENUM_GETINPUTS.enum_id;
-        break;
-    default:
-        assert(0 && "task_cs2_plan_enum: unexpected kind");
-        self->yield_plan = TASK_CS2_YIELD_ABORT;
-        return;
-    }
-    assert(self->await_id >= 0);
-    self->yield_plan = TASK_CS2_YIELD_ENUM;
-}
-
-/* DB opcodes yield for either a DBROW (config kind 38) or a table's
- * DBTABLEINDEX (cache table 21); the request's load_kind/load_id say which. */
-static void
-task_cs2_plan_db(struct Task_CS2Run* self)
-{
-    int load_kind;
-
-    switch( self->pending->kind )
-    {
-#define TASK_CS2_DB_CASE(name)                                                                     \
-    case CS2VM_HOST_REQUEST_##name:                                                                \
-        self->await_id = self->pending->u.name.load_id;                                            \
-        load_kind = self->pending->u.name.load_kind;                                               \
-        break
-        TASK_CS2_DB_CASE(DB_FIND);
-        TASK_CS2_DB_CASE(DB_FINDNEXT);
-        TASK_CS2_DB_CASE(DB_GETFIELD);
-        TASK_CS2_DB_CASE(DB_GETFIELDCOUNT);
-        TASK_CS2_DB_CASE(DB_LISTALL);
-        TASK_CS2_DB_CASE(DB_GETROWTABLE);
-        TASK_CS2_DB_CASE(DB_FIND_GET);
-        TASK_CS2_DB_CASE(DB_FIND_REFINE);
-        TASK_CS2_DB_CASE(DB_FIND_PRE228);
-        TASK_CS2_DB_CASE(DB_FIND_REFINE_PRE228);
-        TASK_CS2_DB_CASE(DB_LISTALL_PRE228);
-#undef TASK_CS2_DB_CASE
-    default:
-        assert(0 && "task_cs2_plan_db: unexpected kind");
-        self->yield_plan = TASK_CS2_YIELD_ABORT;
-        return;
-    }
-
-    if( load_kind == CS2VM_DB_LOAD_ROW )
-        self->yield_plan = TASK_CS2_YIELD_DBROW;
-    else if( load_kind == CS2VM_DB_LOAD_INDEX )
-        self->yield_plan = TASK_CS2_YIELD_DBINDEX;
-    else if( load_kind == CS2VM_DB_LOAD_TABLE )
-        self->yield_plan = TASK_CS2_YIELD_DBTABLE;
-    else
-        self->yield_plan = TASK_CS2_YIELD_NONE;
-}
-
 /* The world map is one object for the whole cache, so there is no id to wait
  * on — the load task itself is the wait. Reached only on a host without
  * RS_CS2Host.worldmap_continuation: with it, no world map op yields. */
@@ -735,124 +588,6 @@ task_cs2_plan_worldmap(struct Task_CS2Run* self)
 {
     self->await_id = -1;
     self->yield_plan = TASK_CS2_YIELD_WORLDMAP;
-}
-
-static void
-task_cs2_plan_mapelement(struct Task_CS2Run* self)
-{
-    switch( self->pending->kind )
-    {
-#define TASK_CS2_MEC_CASE(name)                                                                    \
-    case CS2VM_HOST_REQUEST_##name:                                                                \
-        self->await_id = self->pending->u.name.mec_id;                                             \
-        break
-        TASK_CS2_MEC_CASE(MEC_TEXT);
-        TASK_CS2_MEC_CASE(MEC_TEXTSIZE);
-        TASK_CS2_MEC_CASE(MEC_CATEGORY);
-        TASK_CS2_MEC_CASE(MEC_SPRITE);
-#undef TASK_CS2_MEC_CASE
-    default:
-        assert(0 && "task_cs2_plan_mapelement: unexpected kind");
-        self->yield_plan = TASK_CS2_YIELD_ABORT;
-        return;
-    }
-    self->yield_plan = self->await_id >= 0 ? TASK_CS2_YIELD_MAPELEMENT : TASK_CS2_YIELD_NONE;
-}
-
-/* A struct param answer needs the struct *and* the ParamType behind it; either
- * may be the missing one, so the single yield loads both. struct -1 ("no
- * struct", what a missed enum lookup pushes) is not loadable — the ParamType
- * default answers it. */
-static void
-task_cs2_plan_struct(struct Task_CS2Run* self)
-{
-    switch( self->pending->kind )
-    {
-        break;
-    case CS2VM_HOST_REQUEST_STRUCT_PARAM:
-        self->await_id = self->pending->u.STRUCT_PARAM.struct_id;
-        self->await_id2 = self->pending->u.STRUCT_PARAM.param_id;
-        break;
-    default:
-        assert(0 && "task_cs2_plan_struct: unexpected kind");
-        self->yield_plan = TASK_CS2_YIELD_ABORT;
-        return;
-    }
-    assert(self->await_id >= 0 || self->await_id2 >= 0);
-    self->yield_plan = TASK_CS2_YIELD_STRUCT;
-}
-
-static void
-task_cs2_plan_obj(struct Task_CS2Run* self)
-{
-    switch( self->pending->kind )
-    {
-    case CS2VM_HOST_REQUEST_OC_NAME:
-        self->await_id = self->pending->u.OC_NAME.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_OP:
-        self->await_id = self->pending->u.OC_OP.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_IOP:
-        self->await_id = self->pending->u.OC_IOP.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_COST:
-        self->await_id = self->pending->u.OC_COST.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_STACKABLE:
-        self->await_id = self->pending->u.OC_STACKABLE.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_CERT:
-        self->await_id = self->pending->u.OC_CERT.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_UNCERT:
-        self->await_id = self->pending->u.OC_UNCERT.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_MEMBERS:
-        self->await_id = self->pending->u.OC_MEMBERS.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_PLACEHOLDER:
-        self->await_id = self->pending->u.OC_PLACEHOLDER.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_UNPLACEHOLDER:
-        self->await_id = self->pending->u.OC_UNPLACEHOLDER.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_SHIFTCLICKIOP:
-        self->await_id = self->pending->u.OC_SHIFTCLICKIOP.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_OC_DESC:
-        self->await_id = self->pending->u.OC_DESC.item_id;
-        break;
-    case CS2VM_HOST_REQUEST_STOCKMARKET_SELLABLE:
-    case CS2VM_HOST_REQUEST_STOCKMARKET_BUYABLE:
-        self->await_id = ((struct CS2VM_HostSignatureArgs const*)&self->pending->u)->ints[0];
-        break;
-    case CS2VM_HOST_REQUEST_OC_PARAM:
-        /* Same pairing as task_cs2_plan_struct: objtype + ParamType. */
-        self->await_id = self->pending->u.OC_PARAM.item_id;
-        self->await_id2 = self->pending->u.OC_PARAM.param_id;
-        break;
-    default:
-        assert(0 && "task_cs2_plan_obj: unexpected kind");
-        self->yield_plan = TASK_CS2_YIELD_ABORT;
-        return;
-    }
-    /* item -1 (empty slot) with a missing ParamType is a valid wait. */
-    assert(self->await_id >= 0 || self->await_id2 >= 0);
-    self->yield_plan = TASK_CS2_YIELD_OBJ;
-}
-
-static void
-task_cs2_plan_npc_name(struct Task_CS2Run* self)
-{
-    assert(self->pending->kind == CS2VM_HOST_REQUEST_NC_NAME);
-    self->await_id = self->pending->u.NC_NAME.npc_id;
-    if( self->await_id < 0 )
-    {
-        self->yield_plan = TASK_CS2_YIELD_NONE;
-        return;
-    }
-    self->yield_plan = TASK_CS2_YIELD_NPC;
 }
 
 static void
@@ -1015,54 +750,12 @@ task_cs2_plan_setgraphic(struct Task_CS2Run* self)
     self->yield_plan = TASK_CS2_YIELD_SPRITE;
 }
 
-static void
-task_cs2_plan_font(struct Task_CS2Run* self)
-{
-    switch( self->pending->kind )
-    {
-    case CS2VM_HOST_REQUEST_CC_SETTEXTFONT:
-        self->await_id = self->pending->u.CC_SETTEXTFONT.font_id;
-        break;
-    case CS2VM_HOST_REQUEST_IF_SETTEXTFONT:
-        self->await_id = self->pending->u.IF_SETTEXTFONT.font_id;
-        break;
-    case CS2VM_HOST_REQUEST_PARAHEIGHT:
-        self->await_id = self->pending->u.PARAHEIGHT.font_id;
-        break;
-    case CS2VM_HOST_REQUEST_PARAWIDTH:
-        self->await_id = self->pending->u.PARAWIDTH.font_id;
-        break;
-    default:
-        assert(0 && "task_cs2_plan_font: unexpected kind");
-        self->yield_plan = TASK_CS2_YIELD_ABORT;
-        return;
-    }
-    if( self->await_id < 0 )
-    {
-        self->yield_plan = TASK_CS2_YIELD_NONE;
-        return;
-    }
-    self->yield_plan = TASK_CS2_YIELD_FONT;
-}
-
 static bool
 task_cs2_kind_is_worldmap(enum CS2VM_HostRequestKind kind)
 {
     return (kind >= CS2VM_HOST_REQUEST_WORLDMAP_JUMPTOPLAYER &&
             kind <= CS2VM_HOST_REQUEST_WORLDMAP_LISTELEMENT_NEXT) ||
            (kind >= CS2VM_HOST_REQUEST_MEL_TYPE && kind <= CS2VM_HOST_REQUEST_MEL_DISPLAYCOORD);
-}
-
-static bool
-task_cs2_kind_is_mapelement(enum CS2VM_HostRequestKind kind)
-{
-    return kind >= CS2VM_HOST_REQUEST_MEC_TEXT && kind <= CS2VM_HOST_REQUEST_MEC_SPRITE;
-}
-
-static bool
-task_cs2_kind_is_db(enum CS2VM_HostRequestKind kind)
-{
-    return kind >= CS2VM_HOST_REQUEST_DB_FIND && kind <= CS2VM_HOST_REQUEST_DB_LISTALL_PRE228;
 }
 
 static void
@@ -1085,16 +778,6 @@ task_cs2_plan_yield(struct Task_CS2Run* self)
     if( task_cs2_kind_is_worldmap(self->pending->kind) )
     {
         task_cs2_plan_worldmap(self);
-        return;
-    }
-    if( task_cs2_kind_is_mapelement(self->pending->kind) )
-    {
-        task_cs2_plan_mapelement(self);
-        return;
-    }
-    if( task_cs2_kind_is_db(self->pending->kind) )
-    {
-        task_cs2_plan_db(self);
         return;
     }
 
@@ -1145,9 +828,6 @@ task_cs2_plan_yield(struct Task_CS2Run* self)
         task_cs2_plan_widget_set_model(self);
         break;
 
-    case CS2VM_HOST_REQUEST_CC_SETTEXTFONT:
-        task_cs2_plan_font(self);
-        break;
 
     case CS2VM_HOST_REQUEST_CC_SETOBJECT:
         task_cs2_plan_setobject(self);
@@ -1173,30 +853,6 @@ task_cs2_plan_yield(struct Task_CS2Run* self)
         task_cs2_plan_setobject(self);
         break;
 
-    /* A component param that misses falls through to the ParamType default, so
-     * only the ParamType half of the struct yield is wanted here (await_id -1
-     * skips the struct load). */
-    case CS2VM_HOST_REQUEST_CC_PARAM:
-        self->await_id = -1;
-        self->await_id2 = self->pending->u.CC_PARAM.param_id;
-        self->yield_plan = self->await_id2 >= 0 ? TASK_CS2_YIELD_STRUCT : TASK_CS2_YIELD_NONE;
-        break;
-    /* IF_QUERY_REFINE compares against the ParamType default for components
-     * with no entry: the same ParamType-only load. */
-    case CS2VM_HOST_REQUEST_IF_QUERY_REFINE:
-        self->await_id = -1;
-        self->await_id2 = self->pending->u.IF_QUERY_REFINE.param_id;
-        self->yield_plan = self->await_id2 >= 0 ? TASK_CS2_YIELD_STRUCT : TASK_CS2_YIELD_NONE;
-        break;
-    /* CC_FIND_PARAM compares two params, each against its ParamType default
-     * where a child has no entry: both ParamTypes in one yield. */
-    case CS2VM_HOST_REQUEST_CC_FIND_PARAM:
-        self->await_id = self->pending->u.CC_FIND_PARAM.param1;
-        self->await_id2 = self->pending->u.CC_FIND_PARAM.param2;
-        self->yield_plan = self->await_id >= 0 || self->await_id2 >= 0 ? TASK_CS2_YIELD_PARAMS
-                                                                       : TASK_CS2_YIELD_NONE;
-        break;
-
     case CS2VM_HOST_REQUEST_IF_SETGRAPHIC:
         task_cs2_plan_setgraphic(self);
         break;
@@ -1211,9 +867,6 @@ task_cs2_plan_yield(struct Task_CS2Run* self)
         task_cs2_plan_widget_set_model(self);
         break;
 
-    case CS2VM_HOST_REQUEST_IF_SETTEXTFONT:
-        task_cs2_plan_font(self);
-        break;
 
     case CS2VM_HOST_REQUEST_IF_SETOBJECT:
         task_cs2_plan_setobject(self);
@@ -1235,103 +888,8 @@ task_cs2_plan_yield(struct Task_CS2Run* self)
         task_cs2_plan_setobject(self);
         break;
 
-    case CS2VM_HOST_REQUEST_INV_SIZE:
-        self->await_id = self->pending->u.INV_SIZE.inv_id;
-        self->yield_plan = self->await_id >= 0 ? TASK_CS2_YIELD_INVTYPE : TASK_CS2_YIELD_NONE;
-        break;
 
-    case CS2VM_HOST_REQUEST_ENUM_STRING:
-        task_cs2_plan_enum(self);
-        break;
-    case CS2VM_HOST_REQUEST_ENUM:
-        task_cs2_plan_enum(self);
-        break;
-    case CS2VM_HOST_REQUEST_ENUM_GETOUTPUTCOUNT:
-        task_cs2_plan_enum(self);
-        break;
-    case CS2VM_HOST_REQUEST_ENUM_GETINPUTS:
-        task_cs2_plan_enum(self);
-        break;
 
-    case CS2VM_HOST_REQUEST_PARAHEIGHT:
-        task_cs2_plan_font(self);
-        break;
-    case CS2VM_HOST_REQUEST_PARAWIDTH:
-        task_cs2_plan_font(self);
-        break;
-
-    case CS2VM_HOST_REQUEST_OC_NAME:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_OP:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_IOP:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_COST:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_STACKABLE:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_CERT:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_UNCERT:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_MEMBERS:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_PLACEHOLDER:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_UNPLACEHOLDER:
-        task_cs2_plan_obj(self);
-        break;
-
-    /* OC_FIND yields once to bulk-load the whole obj group before its item-name
-     * scan; there is no single id to wait on, so the load task is the wait. */
-    case CS2VM_HOST_REQUEST_OC_FIND:
-    case CS2VM_HOST_REQUEST_OC_BYID:
-        self->await_id = -1;
-        self->yield_plan = TASK_CS2_YIELD_OBJALL;
-        break;
-
-    case CS2VM_HOST_REQUEST_OC_SHIFTCLICKIOP:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_OC_DESC:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_STOCKMARKET_SELLABLE:
-    case CS2VM_HOST_REQUEST_STOCKMARKET_BUYABLE:
-        task_cs2_plan_obj(self);
-        break;
-    case CS2VM_HOST_REQUEST_NC_PARAM:
-        self->await_id = self->pending->u.NC_PARAM.type_id;
-        self->await_id2 = self->pending->u.NC_PARAM.param_id;
-        self->yield_plan = TASK_CS2_YIELD_NPC_PARAM;
-        break;
-
-    case CS2VM_HOST_REQUEST_LC_PARAM:
-        self->await_id = self->pending->u.LC_PARAM.type_id;
-        self->await_id2 = self->pending->u.LC_PARAM.param_id;
-        self->yield_plan = TASK_CS2_YIELD_LOC_PARAM;
-        break;
-
-    case CS2VM_HOST_REQUEST_OC_PARAM:
-        task_cs2_plan_obj(self);
-        break;
-
-    case CS2VM_HOST_REQUEST_STRUCT_PARAM:
-        task_cs2_plan_struct(self);
-        break;
-
-    case CS2VM_HOST_REQUEST_NC_NAME:
-        task_cs2_plan_npc_name(self);
-        break;
 
     default:
         TORIRS_LOG(
@@ -1730,6 +1288,8 @@ task_cs2_visual_hook_present(
         return host->widget_npc_head_continuation != NULL;
     case TASK_CS2_YIELD_WORLDMAP:
         return host->worldmap_continuation != NULL;
+    case TASK_CS2_YIELD_SETOBJECT:
+        return host->widget_obj_icon_continuation != NULL && host->widget_obj_model_continuation != NULL;
     default:
         return true;
     }
@@ -1738,7 +1298,8 @@ task_cs2_visual_hook_present(
 
 /*
  * The debug build's half of "a client script never waits on an asset": a
- * script about to park on a plan that is not on k_task_cs2_may_wait aborts,
+ * script about to park on any plan aborts -- but a VISUAL one on a host with
+ * no continuation hook --
  * naming its call chain (script@pc, outermost first), the op, the plan and the
  * asset key. A plan whose wait makes no task (NONE, a cleared id) parks
  * nothing and passes. An NDEBUG build compiles this to nothing.
@@ -1759,7 +1320,7 @@ task_cs2_assert_plan_may_wait(
     size_t at = 0;
 
     assert(request);
-    if( k_task_cs2_may_wait[plan] || plan == TASK_CS2_YIELD_NONE || plan == TASK_CS2_YIELD_ABORT )
+    if( plan == TASK_CS2_YIELD_NONE )
         return;
     if( k_task_cs2_yields[plan].wait == TASK_CS2_WAIT_VISUAL && !task_cs2_visual_hook_present(host, plan) )
         return;
@@ -1783,7 +1344,7 @@ task_cs2_assert_plan_may_wait(
     fprintf(
         stderr,
         "cs2: script %d (frames %s) stopped on %s (wire %d) for plan \"%s\" (asset id %d / id2 %d): "
-        "a client script must not wait on an asset (task_cs2_run.c k_task_cs2_may_wait)\n",
+        "a client script must not wait on an asset (task_cs2_run.c, the yield table)\n",
         script_id,
         chain[0] ? chain : "-",
         top && top->script && top->pc >= 0 && top->pc < top->script->op_count
@@ -1802,7 +1363,6 @@ task_cs2_assert_plan_may_wait(
     (void)request;
     (void)script_id;
     (void)thread;
-    (void)k_task_cs2_may_wait;
 #endif
 }
 

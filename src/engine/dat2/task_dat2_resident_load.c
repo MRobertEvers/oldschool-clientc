@@ -1,6 +1,7 @@
 /*
  * Make the tables a client script reaches into synchronously resident, under
- * the loading bar: the clientscripts and the interfaces (dat2_resident.h).
+ * the loading bar: the clientscripts, the interfaces and the font metrics
+ * (dat2_resident.h).
  *
  * The reference loads both whole before it says "Loaded interfaces" (deob
  * Statics.java 38779-38783: archive 3 and archive 12 among the five it waits
@@ -42,6 +43,10 @@ enum
 static enum RSCache_Dat2Table const k_resident_tables[] = {
     RSCACHE_DAT2_TABLE_INTERFACES,
     RSCACHE_DAT2_TABLE_CLIENTSCRIPT,
+    /* The font metrics (archive 13, 21 small groups): what parawidth and
+     * paraheight measure text with, as the reference holds them from the
+     * same boot step (Statics.java 38783). */
+    RSCACHE_DAT2_TABLE_FONTS,
 };
 #define RESIDENT_TABLE_COUNT ((int)(sizeof(k_resident_tables) / sizeof(k_resident_tables[0])))
 

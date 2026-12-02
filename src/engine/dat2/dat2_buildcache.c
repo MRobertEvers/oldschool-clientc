@@ -322,6 +322,7 @@ static struct CacheProviderVTable dat2_vtable = {
     .Task_ClientScriptLoad = CreateTask_Dat2ClientScriptLoad,
     .ClientScriptDecode = Dat2_ClientScriptDecodeResident,
     .ComponentPackDecode = Dat2_ComponentPackDecodeResident,
+    .FontWidthsDecode = Dat2_FontWidthsDecodeResident,
     .Task_ClientScriptTableLoad = CreateTask_Dat2ClientScriptTableLoad,
     .ClientScriptIdByNameHash = dat2_clientscript_id_by_name_hash,
     .Task_ObjLoad = CreateTask_Dat2ObjLoad,
