@@ -96,6 +96,12 @@ CreateTask_Dat2NpcLoad(
     struct CacheProvider* provider,
     int npc_id);
 
+/* The login's config groups (loc, seq, npc, obj) read and split into the
+ * provider's parsed-group cache ahead of the login, by a detached task
+ * (App_LoginWarmStart): task_dat2_config_warm.c. Holds nothing itself. */
+struct ToriRS_Task*
+CreateTask_Dat2ConfigWarm(struct CacheProvider* provider);
+
 struct ToriRS_Task*
 CreateTask_Dat2SpotanimLoad(
     struct CacheProvider* provider,

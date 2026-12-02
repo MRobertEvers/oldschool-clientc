@@ -14,6 +14,8 @@
 
 #include "cs2vm2.h"
 #include "boot_telemetry.h"
+#include "engine/dat2/dat2_tasks.h"
+#include "platform/platform_worker_thread.h"
 
 /* IF_OPENSUB wrapper: mount a cache interface pack under a component slot of an
  * already-open root, then relayout + re-request CS1 over the new subtree. Runs
@@ -413,6 +415,31 @@ app_boot_take_preload(struct Task_AppBoot* self)
     preload = self->preload;
     self->preload = NULL;
     return preload;
+}
+
+/*
+ * THE LOGIN WARM-UP (logs/taskq/worker_archive_decode/NOTES.md): the four
+ * config groups every login reads (CreateTask_Dat2ConfigWarm) read by a
+ * DETACHED task at the title screen, so their decompression goes to the
+ * platform's worker thread and the login finds them split. Only with a
+ * worker thread to be had, an unlocked run and a dat2 cache: without one the
+ * login reads them as it always has (nothing here runs, nothing changes).
+ * TORIRS_LOGIN_WARM=0 turns it off.
+ */
+static void
+app_login_warm_start(struct App* app)
+{
+    char const* env = getenv("TORIRS_LOGIN_WARM");
+    struct ToriPlatform_WorkerThread* thread = app->worker_thread;
+
+    if( env && env[0] == '0' )
+        return;
+    if( !thread || !app->provider || app->cfg.cache_kind == APP_CACHE_DAT1 )
+        return;
+    if( !ToriPlatform_WorkerThread_Allowed(thread) || App_FrameLocked() || ToriPlatform_WorkerThread_Lost(thread) ||
+        ToriPlatform_WorkerThread_Budget(thread)->workers <= 0 )
+        return;
+    App_TaskDetach(app, CreateTask_Dat2ConfigWarm(app->provider));
 }
 
 static int
@@ -1059,6 +1086,9 @@ Task_AppBoot_Run(
     {
         app_title_sync_groups(app);
         app_title_flames_start(app);
+        /* While the player types: the login's config groups, decompressed
+         * on the platform's worker thread (only when there is one). */
+        app_login_warm_start(app);
     }
     UITreeRefresh_Raise(&app->tree_refresh);
     RedrawRequest_Raise(&app->redraw_request);

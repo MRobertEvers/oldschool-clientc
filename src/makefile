@@ -1068,7 +1068,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/dat2/task_dat2_component_pack_load.c engine/dat2/task_dat2_clientscript_load.c \
 	engine/cs2_jit_cache.c engine/task_cs2_jit_pack.c \
 	engine/dat2/task_dat2_clientscript_table_load.c \
-	engine/dat2/task_dat2_obj_load.c engine/dat2/task_dat2_npc_load.c \
+	engine/dat2/task_dat2_obj_load.c engine/dat2/task_dat2_npc_load.c engine/dat2/task_dat2_config_warm.c \
 	engine/dat2/task_dat2_spotanim_load.c engine/dat2/task_dat2_sound_load.c \
 	engine/dat2/task_dat2_idk_load.c \
 	engine/dat2/task_dat2_map_load.c engine/dat2/task_dat2_ref_table_load.c engine/dat2/task_dat2_loc_load.c \
