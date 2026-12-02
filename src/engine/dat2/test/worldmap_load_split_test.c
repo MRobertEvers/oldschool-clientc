@@ -167,6 +167,7 @@ main(
     int icons = 0;
     int textured = 0;
     uint64_t areas_us;
+    uint64_t decode_us = 0;
 
     printf("TEST: cache.osrs242 world map: the areas inline, then the composite read on the asset queue and "
            "decoded on the compute queue into the same areas\n");
@@ -237,7 +238,11 @@ main(
                       CacheProvider_WorldMapCompositePercent(provider) < 100,
                 "the loading bar read %d mid-decode", CacheProvider_WorldMapCompositePercent(provider));
         }
-        (void)TaskRunner_RunUntil(&background, cpu_now(NULL));
+        {
+            uint64_t const t0 = cpu_now(NULL);
+            (void)TaskRunner_RunUntil(&background, t0);
+            decode_us += cpu_now(NULL) - t0;
+        }
         frames++;
     }
 
@@ -245,6 +250,7 @@ main(
     printf("   composite: %d frame(s); the decode on the compute queue across %d; regions/icons/overviews on "
            "%d/%d/%d area(s)\n",
         frames, decode_seen_frames, regions, icons, textured);
+    printf("   the decode's processor time in all, across its steps: %.3f ms\n", (double)decode_us / 1000.0);
     printf("   longest read step on the parallel queue %.3f ms (%s); longest background step %.3f ms (%s)\n",
         (double)parallel.prof.longest_step_us / 1000.0, parallel.prof.longest_step_name,
         (double)background.prof.longest_step_us / 1000.0,
