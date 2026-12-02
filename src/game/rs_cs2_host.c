@@ -2872,10 +2872,37 @@ exec_vars_read_varbit(
     return CS2VM2_PushInt(thread, VarPManager_GetVarbit(host->varps, varbit_id));
 }
 
+/* The long an enum cell names (a long-output enum's value is a long ref). */
+static int64_t
+rs_cs2_store_long(
+    struct CfgStore const* store,
+    uint32_t ref)
+{
+    return ((int64_t const*)((uint8_t const*)store + store->longs))[ref];
+}
+
+/*
+ * ENUM (3408) and ENUM_STRING (3400), as the reference answers them (deob
+ * Statics.method10211, Statics.java 50852-50914; class422.java 193-283):
+ *
+ *   ENUM_STRING looks the key up as a string whatever the enum's types; an
+ *   enum whose outputs are not strings and that HAS the key throws (its
+ *   string values are null), the script ends; one without the key answers
+ *   its default string ("null" unless the enum states one).
+ *   ENUM looks up only when the asked input and output types are the
+ *   enum's own; otherwise -- and for an enum the cache does not have, whose
+ *   default record has types 0 -- it answers the asked output type's
+ *   default: "null", 0L or 0.
+ *
+ * A negative id is an enum the cache does not have (the world map's onload
+ * (1707) picks its layout enum through script 900, which answers -1 for a
+ * top-level interface it does not know).
+ */
 static int
 exec_enum_lookup(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
+    bool is_enum_string,
     int input_type,
     int output_type,
     int enum_id,
@@ -2884,20 +2911,34 @@ exec_enum_lookup(
     struct CfgStore const* store = rs_cs2_store(host);
     struct CfgStore_Enum const* e = CfgStore_Enum(store, enum_id);
 
-    /* An enum the cache does not have -- a negative id included: the world
-     * map's onload (1707) picks its layout enum through script 900, which
-     * answers -1 for a top-level interface it does not know -- is the
-     * store's default record: no entries, types 0, so ENUM answers its
-     * type-mismatch defaults, "null" for a string and 0 for an int (deob
-     * Statics.method7402 builds that default enum; method10211, op 3408). */
-    (void)input_type;
-    if( output_type == (int)'s' || (e->flags & CFGSTORE_ENUM_STRING_OUT) )
+    if( is_enum_string )
     {
-        char const* value =
-            (e->flags & CFGSTORE_ENUM_STRING_OUT) ? CfgStore_EnumString(store, enum_id, key) : NULL;
-        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : "null"));
+        char const* value;
+        if( !(e->flags & CFGSTORE_ENUM_STRING_OUT) && CfgStore_EnumHasKey(store, enum_id, key) )
+        {
+            TORIRS_LOG("cs2: ENUM_STRING: enum %d's values are not strings and it has key %d\n", enum_id, key);
+            return CS2VM_EXECNO_ERROR;
+        }
+        value = CfgStore_EnumString(store, enum_id, key);
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : ""));
     }
-    return CS2VM2_PushInt(thread, CfgStore_EnumInt(store, enum_id, key));
+
+    if( (input_type & 0xFFFF) == e->input_type && (output_type & 0xFFFF) == e->output_type )
+    {
+        if( output_type == (int)'s' )
+        {
+            char const* value = CfgStore_EnumString(store, enum_id, key);
+            return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : ""));
+        }
+        if( e->flags & CFGSTORE_ENUM_LONG_OUT )
+            return CS2VM2_PushLong(thread, rs_cs2_store_long(store, (uint32_t)CfgStore_EnumInt(store, enum_id, key)));
+        return CS2VM2_PushInt(thread, CfgStore_EnumInt(store, enum_id, key));
+    }
+    if( output_type == (int)'s' )
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, "null"));
+    if( output_type == 207 )
+        return CS2VM2_PushLong(thread, 0);
+    return CS2VM2_PushInt(thread, 0);
 }
 
 /* =========================================================================
@@ -4281,9 +4322,10 @@ exec_enum_output_count(
 
 /*
  * ENUM_GETINPUTS (8020): the enum's keys, as an int array, in the enum's own
- * order. Statics.java:57736 method5541 throws when the enum's input type is not
- * the one asked for, and dereferences a null key array for an enum with no
- * entries; both abort the script here. The client hands back one cached
+ * order. The reference throws when the enum's input type is not exactly the
+ * one asked for (deob Statics.java 59728-59737; a missing enum's is 0), and
+ * dereferences a null key array for an enum with no entries; both abort the
+ * script here. The client hands back one cached
  * read-only array; this VM has no read-only arrays, so each call gets a copy.
  */
 static int
@@ -4300,7 +4342,7 @@ exec_enum_get_inputs(
     struct CS2VM2_Array* array;
     int32_t* keys;
 
-    if( enum_input != 0 && enum_input != (input_type & 0xFF) )
+    if( enum_input != (input_type & 0xFFFF) )
     {
         TORIRS_LOG("cs2: ENUM_GETINPUTS: enum %d has input type '%c', asked for '%c'\n",
             enum_id,
@@ -10075,6 +10117,7 @@ RS_CS2Host_Exec(
         return exec_enum_lookup(                                                \
             host,                                                               \
             vm,                                                                 \
+            CS2VM_HOST_REQUEST_##name == CS2VM_HOST_REQUEST_ENUM_STRING,        \
             request->u.name.input_type,                                         \
             request->u.name.output_type,                                        \
             request->u.name.enum_id,                                            \
