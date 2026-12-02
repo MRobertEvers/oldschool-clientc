@@ -4,6 +4,7 @@
 #include "task_trigger.h"
 #include "torirs_types.h"
 #include "engine/cache_provider_obj_index.h"
+#include "engine/torirs_lru.h"
 
 #include <assert.h>
 #include <hmap.h>
@@ -73,18 +74,53 @@ struct CacheProvider
      *  written everywhere the map's objtype pointers are. */
     struct CacheProvider_ObjIndex objtype_index;
 
-    /** Recent answers of CacheProvider_ClientScriptGet, in front of the map:
+    /** Recent answers of CacheProvider_ClientScriptGet, in front of the LRU:
      *  a script calls other scripts by id thousands of times in one
      *  interface build (10,000 on a bank open) and they are the same hundred
      *  scripts. Direct-mapped on the id's low bits; id + 1 is stored, so a
-     *  zeroed slot holds none. A loaded script is never replaced
-     *  (CacheProvider_ClientScriptAdd keeps the first), so an entry is good
-     *  until the whole script cache is dropped, which empties this too. */
+     *  zeroed slot holds none. An entry names a slot of the LRU below and is
+     *  cleared when that slot is evicted, and every entry when the whole
+     *  script cache is dropped. */
     struct CacheProvider_ScriptFront
     {
         int id_plus1;
-        struct CS2VM2_Script* script;
+        struct CacheProvider_ScriptSlot* slot;
     } clientscript_front[256];
+
+    /*
+     * THE PREPARED CLIENT SCRIPTS, an LRU (owner 2026-12-01: "Use an LRU cache
+     * for loaded scripts").
+     *
+     * A script is decoded and prepared (CS2VM2_ScriptPrepare and the load-time
+     * jit) on the calling thread the first time it is asked for, from the
+     * clientscript archive the boot made resident (engine/dat2/dat2_resident.h;
+     * the provider's ClientScriptDecode), and kept here; nobody waits for one.
+     * The reference does the same with a 128-entry cache (deob class64.field477
+     * = class284(128), filled by Statics.method6974).
+     *
+     * `clientscript_bound` is how many are kept (CacheProvider_SetClientScriptBound;
+     * 0 keeps every one). Past it the least recently asked-for one goes, freed
+     * whole (CS2VM2_ScriptFree: its arrays, its jit overlay, its callee table) --
+     * unless a VM has it on a call stack (CS2VM2_ScriptsInUseMark), which is
+     * never evicted: the cache then runs over its bound until the next insert.
+     */
+    struct TorirsLru clientscript_lru;
+    uint32_t clientscript_bound;
+    struct CacheProvider_ScriptStats
+    {
+        /* Counted only in a TORIRS_CS2_SCRIPT_STATS build (cache_provider.c). */
+        uint64_t asks;
+        uint64_t hits;
+        uint64_t decoded;
+        uint64_t absent;
+        uint64_t evicted;
+        uint64_t pinned_skips;
+        uint64_t decode_ns_total;
+        uint64_t decode_ns_max;
+        uint64_t bytes_held;
+        uint64_t bytes_peak;
+        uint32_t held_peak;
+    } clientscript_stats;
 
     struct HMap* model_cache;
     struct HMap* sprite_cache;
@@ -101,7 +137,6 @@ struct CacheProvider
      *  than pointers so a cached zero can represent an absent config record. */
     struct HMap* invtype_cache;
     struct HMap* componentpack_cache;
-    struct HMap* clientscript_cache;
     struct HMap* objtype_cache;
     struct HMap* npctype_cache;
     struct HMap* spotanimtype_cache;
@@ -379,6 +414,25 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_ClientScriptLoad)(
         struct CacheProvider* provider,
         int script_id);
+    /**
+     * Client script `script_id` decoded and prepared NOW, from the archive the
+     * boot made resident: no IO and no wait. NULL when the cache has no such
+     * script (or the provider holds no resident archive: dat1, and a test
+     * provider, whose scripts are put in by hand). The caller owns the script
+     * (CacheProvider_ClientScriptGet files it in the LRU).
+     */
+    struct CS2VM2_Script* (*ClientScriptDecode)(
+        struct CacheProvider* provider,
+        int script_id);
+    /**
+     * Interface group `iface_id`'s ComponentPack decoded NOW from resident
+     * interface data (dat2: the archive the boot made resident; dat1: the
+     * interfaces list its preload decoded). NULL when the cache has no such
+     * group. The caller owns it (CacheProvider_ComponentPackRequire files it).
+     */
+    struct ToriRS_ComponentPack* (*ComponentPackDecode)(
+        struct CacheProvider* provider,
+        int iface_id);
     /**
      * Load the clientscript index's reference table, so the trigger lookup
      * below can answer. NULL on providers with no such table (dat1 has no
@@ -1104,18 +1158,62 @@ CacheProvider_ClientScriptAdd(
     int script_id,
     struct CS2VM2_Script* script);
 
+/**
+ * Client script `script_id`, prepared: from the LRU, else decoded and prepared
+ * now from the resident archive (the provider's ClientScriptDecode) and filed.
+ * Never waits. NULL only when the cache has no such script. The pointer is good
+ * while the script is on a call stack, or until the next call that can decode
+ * (an eviction may free any script no VM is running).
+ */
 struct CS2VM2_Script*
 CacheProvider_ClientScriptGet(
     struct CacheProvider* provider,
     int script_id);
 
+/** Whether the cache has script `script_id`: CacheProvider_ClientScriptGet's
+ *  answer, so it decodes on a miss. */
 bool
 CacheProvider_ClientScriptHas(
     struct CacheProvider* provider,
     int script_id);
 
+/** The script if it is prepared and kept now, else NULL: no decode, no
+ *  change to the LRU's order (a debug dump, the jit pack's planner). */
+struct CS2VM2_Script*
+CacheProvider_ClientScriptPeek(
+    struct CacheProvider const* provider,
+    int script_id);
+
+/** How many prepared scripts the LRU keeps (0: every one). Evicts down to it. */
+void
+CacheProvider_SetClientScriptBound(
+    struct CacheProvider* provider,
+    uint32_t bound);
+
+/** Prepared scripts kept now. */
+uint32_t
+CacheProvider_ClientScriptCount(struct CacheProvider const* provider);
+
 void
 CacheProvider_ClientScriptsCleanup(struct CacheProvider* provider);
+
+/** One `cs2-scripts:` line of the LRU's counters (a TORIRS_CS2_SCRIPT_STATS
+ *  build; nothing in any other). */
+void
+CacheProvider_ClientScriptStatsReport(
+    struct CacheProvider const* provider,
+    char const* when);
+
+/**
+ * Interface group `iface_id`'s ComponentPack: resident, else decoded now from
+ * resident interface data (the provider's ComponentPackDecode) and filed.
+ * Never waits. NULL when the cache has no such group, or the provider has no
+ * resident interface data and the pack is not loaded.
+ */
+struct ToriRS_ComponentPack*
+CacheProvider_ComponentPackRequire(
+    struct CacheProvider* provider,
+    int iface_id);
 
 void
 CacheProvider_ObjtypeAdd(

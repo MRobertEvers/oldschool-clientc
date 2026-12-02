@@ -154,6 +154,17 @@ rs_cs1_exec_inv(
         return CS1VM_EXECNO_OK;
 
     struct UITreeComponent const* component = rs_cs1_node(host, component_id);
+    if( !component && host->mount_group )
+    {
+        /* The reference reads the component from its group, decoded then and
+         * there (Statics.method4840 op 4: method7918 on (a << 16) + b), so
+         * this mounts the GROUP now and never waits. A component the mounted
+         * group does not have counts 0. */
+        if( host->mount_group(host->mount_user, component_id) )
+            component = rs_cs1_node(host, component_id);
+        if( !component )
+            return CS1VM_EXECNO_OK;
+    }
     if( !component )
     {
         if( rs_cs1_await_spent(host, request->kind, component_id) )

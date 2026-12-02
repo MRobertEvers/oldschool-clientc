@@ -209,10 +209,13 @@ struct MapEntry_ProviderComponentPack
     struct ToriRS_ComponentPack* pack;
 };
 
-struct MapEntry_ProviderClientScript
+/* One prepared client script in the provider's LRU (clientscript_lru). */
+struct CacheProvider_ScriptSlot
 {
-    int id;
+    struct TorirsLruNode node;
     struct CS2VM2_Script* script;
+    /* What its decode and preparation took from ToriMem_Script. */
+    size_t bytes;
 };
 
 struct MapEntry_ProviderObjtype
@@ -460,8 +463,8 @@ CacheProvider_InitEngineCaches(struct CacheProvider* provider)
         sizeof(struct MapEntry_ProviderInvtype), CACHE_PROVIDER_INVTYPE_CAPACITY);
     provider->componentpack_cache = cache_provider_hmap_new(
         sizeof(struct MapEntry_ProviderComponentPack), CACHE_PROVIDER_COMPONENTPACK_CAPACITY);
-    provider->clientscript_cache = cache_provider_hmap_new(
-        sizeof(struct MapEntry_ProviderClientScript), CACHE_PROVIDER_CLIENTSCRIPT_CAPACITY);
+    (void)TorirsLru_Init(&provider->clientscript_lru, CACHE_PROVIDER_CLIENTSCRIPT_CAPACITY, 0);
+    provider->clientscript_bound = 0;
     provider->objtype_cache = cache_provider_hmap_new(
         sizeof(struct MapEntry_ProviderObjtype), CACHE_PROVIDER_OBJTYPE_CAPACITY);
     provider->npctype_cache = cache_provider_hmap_new(
@@ -569,9 +572,8 @@ CacheProvider_FreeEngineCaches(struct CacheProvider* provider)
     provider->invtype_cache = NULL;
     cache_provider_hmap_free(provider->componentpack_cache);
     provider->componentpack_cache = NULL;
-    cache_provider_hmap_free(provider->clientscript_cache);
-    provider->clientscript_cache = NULL;
-    memset(provider->clientscript_front, 0, sizeof(provider->clientscript_front));
+    CacheProvider_ClientScriptsCleanup(provider);
+    TorirsLru_Free(&provider->clientscript_lru);
     cache_provider_hmap_free(provider->objtype_cache);
     provider->objtype_cache = NULL;
     CacheProvider_ObjIndexFree(&provider->objtype_index);
@@ -2370,6 +2372,11 @@ CacheProvider_InvalidateArchive(
     {
         struct MapEntry_ProviderComponentPack* entry;
 
+        /* The resident interface data's copy of the group (the provider's
+         * ComponentPackDecode reads it), whether or not a pack was decoded
+         * from it: refreshed from the rebuilt bytes. */
+        if( provider->vtable && provider->vtable->InvalidateArchive )
+            provider->vtable->InvalidateArchive(provider, index, archive);
         if( !provider->componentpack_cache )
             return CACHE_PROVIDER_INVALIDATE_NONE;
         entry = (struct MapEntry_ProviderComponentPack*)hmap_search(
@@ -2526,35 +2533,141 @@ CacheProvider_SetCS2Jit(
     provider->cs2jit = cache;
 }
 
+/*
+ * The LRU's counters: a TORIRS_CS2_SCRIPT_STATS build counts and times, any
+ * other compiles each of these to nothing (owner 2026-11-25: profiling is
+ * compiled out, one line per call site).
+ */
+#ifndef TORIRS_CS2_SCRIPT_STATS
+#define TORIRS_CS2_SCRIPT_STATS 0
+#endif
+#if TORIRS_CS2_SCRIPT_STATS
+#include <time.h>
+static inline uint64_t
+cs2_script_stats_now(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+#define CS2_SCRIPT_STAT(provider, field, n) ((provider)->clientscript_stats.field += (n))
+#define CS2_SCRIPT_STAT_CLOCK() cs2_script_stats_now()
+#else
+#define CS2_SCRIPT_STAT(provider, field, n) ((void)0)
+#define CS2_SCRIPT_STAT_CLOCK() ((uint64_t)0)
+#endif
+
+static void
+cache_provider_script_slot_free(
+    struct CacheProvider* provider,
+    struct CacheProvider_ScriptSlot* slot)
+{
+    int const id = slot->script->script_id;
+    struct CacheProvider_ScriptFront* front = &provider->clientscript_front[(unsigned)id & 255u];
+
+    if( front->slot == slot )
+        memset(front, 0, sizeof(*front));
+#if TORIRS_CS2_SCRIPT_STATS
+    provider->clientscript_stats.bytes_held -= slot->bytes;
+#endif
+    /* Everything the prepared form owns: arrays, jit overlay, callee table
+     * (and every remembered callee anywhere goes stale with it). */
+    CS2VM2_ScriptFree(slot->script);
+    ToriMem_Free(ToriMem_Script(), slot->script);
+    ToriMem_Free(ToriMem_Assets(), slot);
+}
+
+/*
+ * Down to the bound, least recently asked-for first, never a script a VM has
+ * on a call stack. Which scripts those are is asked once per trim
+ * (CS2VM2_ScriptsInUseMark walks every live VM's frames), so nothing in the
+ * call path pays for it; a trim happens only when a decode pushed the count
+ * past the bound.
+ */
+static void
+cache_provider_scripts_trim(struct CacheProvider* provider)
+{
+    static uint32_t s_stamp;
+    struct TorirsLruNode* node;
+    uint32_t stamp;
+
+    if( provider->clientscript_bound == 0 ||
+        provider->clientscript_lru.size <= provider->clientscript_bound )
+        return;
+    stamp = ++s_stamp;
+    if( stamp == 0 )
+        stamp = ++s_stamp;
+    CS2VM2_ScriptsInUseMark(stamp);
+    node = provider->clientscript_lru.tail;
+    while( node && provider->clientscript_lru.size > provider->clientscript_bound )
+    {
+        struct CacheProvider_ScriptSlot* slot = (struct CacheProvider_ScriptSlot*)node;
+        struct TorirsLruNode* newer = node->prev;
+
+        if( slot->script->in_use_stamp == stamp )
+        {
+            CS2_SCRIPT_STAT(provider, pinned_skips, 1);
+            node = newer;
+            continue;
+        }
+        TorirsLru_Remove(&provider->clientscript_lru, node);
+        cache_provider_script_slot_free(provider, slot);
+        CS2_SCRIPT_STAT(provider, evicted, 1);
+        node = newer;
+    }
+}
+
+/* File `script` (prepared, owned by the caller until now) as the most recent. */
+static struct CacheProvider_ScriptSlot*
+cache_provider_script_insert(
+    struct CacheProvider* provider,
+    int script_id,
+    struct CS2VM2_Script* script,
+    size_t bytes)
+{
+    struct CacheProvider_ScriptSlot* slot;
+
+    slot = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*slot));
+    assert(slot);
+    slot->script = script;
+    slot->bytes = bytes;
+    TorirsLru_Insert(&provider->clientscript_lru, &slot->node, script_id, NULL);
+#if TORIRS_CS2_SCRIPT_STATS
+    provider->clientscript_stats.bytes_held += bytes;
+    if( provider->clientscript_stats.bytes_held > provider->clientscript_stats.bytes_peak )
+        provider->clientscript_stats.bytes_peak = provider->clientscript_stats.bytes_held;
+    if( provider->clientscript_lru.size > provider->clientscript_stats.held_peak )
+        provider->clientscript_stats.held_peak = provider->clientscript_lru.size;
+#endif
+    return slot;
+}
+
 void
 CacheProvider_ClientScriptAdd(
     struct CacheProvider* provider,
     int script_id,
     struct CS2VM2_Script* script)
 {
-    struct MapEntry_ProviderClientScript* entry;
+    struct TorirsLruNode* node;
 
     assert(provider);
     assert(script);
 
-    cache_provider_hmap_prepare_insert(&provider->clientscript_cache);
-    entry = (struct MapEntry_ProviderClientScript*)hmap_search(
-        provider->clientscript_cache, &script_id, HMAP_INSERT);
-    assert(entry && "Client script must be inserted into hmap");
-
-    entry->id = script_id;
-    /* Already cached: keep that one and drop the new decode. A running frame
-     * may hold the cached script (CS2VM2_Frame::script), so replacing it would
-     * free the bytecode under the VM -- which the old code hid by zeroing the
-     * script and leaking its struct, so a racing second load silently ended
-     * whatever was running it. Both decodes are of the same script. */
-    if( entry->script && entry->script != script )
+    /* Already kept: keep that one and drop the new decode. A running frame
+     * may hold the kept script (CS2VM2_Frame::script), so replacing it would
+     * free the bytecode under the VM. Both decodes are of the same script. */
+    node = TorirsLru_Find(&provider->clientscript_lru, script_id);
+    if( node )
     {
-        CS2VM2_ScriptFree(script);
-        ToriMem_Free(ToriMem_Script(), script);
+        if( ((struct CacheProvider_ScriptSlot*)node)->script != script )
+        {
+            CS2VM2_ScriptFree(script);
+            ToriMem_Free(ToriMem_Script(), script);
+        }
         return;
     }
-    entry->script = script;
+    (void)cache_provider_script_insert(provider, script_id, script, 0);
+    cache_provider_scripts_trim(provider);
 }
 
 struct CS2VM2_Script*
@@ -2562,26 +2675,73 @@ CacheProvider_ClientScriptGet(
     struct CacheProvider* provider,
     int script_id)
 {
-    struct MapEntry_ProviderClientScript* entry;
     struct CacheProvider_ScriptFront* front;
+    struct TorirsLruNode* node;
+    struct CacheProvider_ScriptSlot* slot;
+    struct CS2VM2_Script* script;
+    intptr_t before;
+    uint64_t t0;
 
     assert(provider);
+    CS2_SCRIPT_STAT(provider, asks, 1);
+    if( script_id < 0 )
+        return NULL;
 
     front = &provider->clientscript_front[(unsigned)script_id & 255u];
-    if( script_id >= 0 && front->id_plus1 == script_id + 1 )
-        return front->script;
-
-    entry = (struct MapEntry_ProviderClientScript*)hmap_search(
-        provider->clientscript_cache, &script_id, HMAP_FIND);
-    if( !entry )
-        return NULL;
-    /* Only a loaded script is remembered: a miss is a load in flight. */
-    if( entry->script && script_id >= 0 )
+    if( front->id_plus1 == script_id + 1 )
     {
-        front->id_plus1 = script_id + 1;
-        front->script = entry->script;
+        TorirsLru_Touch(&provider->clientscript_lru, &front->slot->node);
+        CS2_SCRIPT_STAT(provider, hits, 1);
+        return front->slot->script;
     }
-    return entry->script;
+
+    node = TorirsLru_Find(&provider->clientscript_lru, script_id);
+    if( node )
+    {
+        slot = (struct CacheProvider_ScriptSlot*)node;
+        TorirsLru_Touch(&provider->clientscript_lru, node);
+        CS2_SCRIPT_STAT(provider, hits, 1);
+    }
+    else
+    {
+        /* Not kept: decode and prepare it now, from the resident archive. */
+        if( !provider->vtable || !provider->vtable->ClientScriptDecode )
+            return NULL;
+        t0 = CS2_SCRIPT_STAT_CLOCK();
+        before = ToriMem_Script()->live_bytes;
+        script = provider->vtable->ClientScriptDecode(provider, script_id);
+        if( !script )
+        {
+            CS2_SCRIPT_STAT(provider, absent, 1);
+            return NULL;
+        }
+        slot = cache_provider_script_insert(
+            provider, script_id, script, (size_t)(ToriMem_Script()->live_bytes - before));
+#if TORIRS_CS2_SCRIPT_STATS
+        {
+            uint64_t const ns = cs2_script_stats_now() - t0;
+            provider->clientscript_stats.decoded++;
+            provider->clientscript_stats.decode_ns_total += ns;
+            if( ns > provider->clientscript_stats.decode_ns_max )
+                provider->clientscript_stats.decode_ns_max = ns;
+            if( ns > 1000000ull )
+                fprintf(stderr, "cs2-scripts: slow decode script=%d us=%llu bytes=%zu\n",
+                    script_id, (unsigned long long)(ns / 1000ull), slot->bytes);
+            /* A line at 64, 128, 256... decodes: a page that never exits
+             * (the browser) still says what its scripts cost. */
+            if( provider->clientscript_stats.decoded >= 64 &&
+                (provider->clientscript_stats.decoded & (provider->clientscript_stats.decoded - 1)) == 0 )
+                CacheProvider_ClientScriptStatsReport(provider, "decoded");
+        }
+#else
+        (void)t0;
+#endif
+        /* The new script is the most recent, so the trim never takes it. */
+        cache_provider_scripts_trim(provider);
+    }
+    front->id_plus1 = script_id + 1;
+    front->slot = slot;
+    return slot->script;
 }
 
 bool
@@ -2592,33 +2752,104 @@ CacheProvider_ClientScriptHas(
     return CacheProvider_ClientScriptGet(provider, script_id) != NULL;
 }
 
+struct CS2VM2_Script*
+CacheProvider_ClientScriptPeek(
+    struct CacheProvider const* provider,
+    int script_id)
+{
+    struct TorirsLruNode* node;
+
+    assert(provider);
+    if( script_id < 0 )
+        return NULL;
+    node = TorirsLru_Find(&provider->clientscript_lru, script_id);
+    return node ? ((struct CacheProvider_ScriptSlot*)node)->script : NULL;
+}
+
+void
+CacheProvider_SetClientScriptBound(
+    struct CacheProvider* provider,
+    uint32_t bound)
+{
+    assert(provider);
+    provider->clientscript_bound = bound;
+    cache_provider_scripts_trim(provider);
+}
+
+uint32_t
+CacheProvider_ClientScriptCount(struct CacheProvider const* provider)
+{
+    assert(provider);
+    return provider->clientscript_lru.size;
+}
+
 void
 CacheProvider_ClientScriptsCleanup(struct CacheProvider* provider)
 {
-    struct HMapIter* iter;
-    struct MapEntry_ProviderClientScript* entry;
+    struct TorirsLruNode* node;
 
     assert(provider);
-    if( !provider->clientscript_cache )
-        return;
-
-    iter = hmap_iter_new(provider->clientscript_cache);
-    while( (entry = (struct MapEntry_ProviderClientScript*)hmap_iter_next(iter)) )
-    {
-        if( entry->script )
-        {
-            /* CS2VM2_ScriptFree releases the arrays; the struct was leaked. */
-            CS2VM2_ScriptFree(entry->script);
-            ToriMem_Free(ToriMem_Script(), entry->script);
-        }
-    }
-    hmap_iter_free(iter);
-
-    cache_provider_hmap_free(provider->clientscript_cache);
-    provider->clientscript_cache = cache_provider_hmap_new(
-        sizeof(struct MapEntry_ProviderClientScript), CACHE_PROVIDER_CLIENTSCRIPT_CAPACITY);
+    while( (node = TorirsLru_EvictOldest(&provider->clientscript_lru)) )
+        cache_provider_script_slot_free(provider, (struct CacheProvider_ScriptSlot*)node);
     /* Every script the front table names has just been freed. */
     memset(provider->clientscript_front, 0, sizeof(provider->clientscript_front));
+}
+
+void
+CacheProvider_ClientScriptStatsReport(
+    struct CacheProvider const* provider,
+    char const* when)
+{
+    assert(provider);
+    assert(when);
+#if TORIRS_CS2_SCRIPT_STATS
+    {
+        struct CacheProvider_ScriptStats const* st = &provider->clientscript_stats;
+        fprintf(stderr,
+            "cs2-scripts: %s bound=%u held=%u held_peak=%u asks=%llu hits=%llu decoded=%llu "
+            "absent=%llu evicted=%llu pinned_skips=%llu hit_rate=%.4f bytes_held=%llu "
+            "bytes_peak=%llu bytes_per_script=%.0f decode_us_mean=%.1f decode_us_max=%.1f\n",
+            when,
+            provider->clientscript_bound,
+            provider->clientscript_lru.size,
+            st->held_peak,
+            (unsigned long long)st->asks,
+            (unsigned long long)st->hits,
+            (unsigned long long)st->decoded,
+            (unsigned long long)st->absent,
+            (unsigned long long)st->evicted,
+            (unsigned long long)st->pinned_skips,
+            st->hits + st->decoded ? (double)st->hits / (double)(st->hits + st->decoded) : 0.0,
+            (unsigned long long)st->bytes_held,
+            (unsigned long long)st->bytes_peak,
+            provider->clientscript_lru.size ? (double)st->bytes_held / provider->clientscript_lru.size : 0.0,
+            st->decoded ? (double)st->decode_ns_total / (double)st->decoded / 1000.0 : 0.0,
+            (double)st->decode_ns_max / 1000.0);
+    }
+#else
+    (void)provider;
+    (void)when;
+#endif
+}
+
+struct ToriRS_ComponentPack*
+CacheProvider_ComponentPackRequire(
+    struct CacheProvider* provider,
+    int iface_id)
+{
+    struct ToriRS_ComponentPack* pack;
+
+    assert(provider);
+    pack = CacheProvider_ComponentPackGet(provider, iface_id);
+    if( pack || iface_id < 0 )
+        return pack;
+    if( !provider->vtable || !provider->vtable->ComponentPackDecode )
+        return NULL;
+    pack = provider->vtable->ComponentPackDecode(provider, iface_id);
+    if( !pack )
+        return NULL;
+    CacheProvider_ComponentPackAdd(provider, iface_id, pack);
+    return pack;
 }
 
 /* Lowercase `name` into `out` (NUL-terminated, capped at out_size) and return a

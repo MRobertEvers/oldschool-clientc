@@ -1055,10 +1055,10 @@ app_logic_tick(struct App* app)
             if( app->bridge.obj_icon_map )
                 TORIRS_PERF_COUNT_SET(
                     TORIRS_PERF_CTR_BRIDGE_OBJ_ICON_MAP, (int64_t)app->bridge.obj_icon_map->size);
-            if( app->provider && app->provider->clientscript_cache )
+            if( app->provider )
                 TORIRS_PERF_COUNT_SET(
                     TORIRS_PERF_CTR_CACHE_CLIENTSCRIPT_SIZE,
-                    (int64_t)app->provider->clientscript_cache->size);
+                    (int64_t)CacheProvider_ClientScriptCount(app->provider));
         }
         UITreeIfaceStats_Tick(app->tree, stats_tick);
         if( stats_enabled && stats_tick % 250 == 0 )

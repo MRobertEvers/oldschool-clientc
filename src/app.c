@@ -7,6 +7,7 @@
  * layer may include that header or name `struct App`.
  */
 
+#include "engine/uitree_builder/task_group_mount.h"
 #include "game/task_gameproto_exec.h"
 #include "app/app_internal.h"
 #include "mem/torirs_mem.h"
@@ -249,6 +250,40 @@ app_cs2jit_init(struct App* app)
         }
     }
     CacheProvider_SetCS2Jit(app->provider, enabled, app->cs2jit);
+}
+
+/* RS_CS1Host.mount_group: the component's group, mounted now. */
+static bool
+app_cs1_mount_group(
+    void* user,
+    int component_id)
+{
+    struct App* app = user;
+    int const group = (component_id >> 16) & 0xffff;
+
+    assert(app);
+    if( group <= 0 )
+        return false;
+    return GroupMount_Inline(&app->host, group, component_id);
+}
+
+/*
+ * How many prepared client scripts the provider's LRU keeps.
+ *
+ * APP_CS2_SCRIPT_LRU_BOUND, chosen from measurements (the stats build's
+ * `cs2-scripts:` line): see its definition. A TORIRS_CS2_SCRIPT_STATS build
+ * also takes TORIRS_CS2_SCRIPT_LRU=<n> (0 keeps every one), which is how the
+ * bound was measured; no other build reads it.
+ */
+uint32_t
+App_CS2ScriptLruBound(void)
+{
+#if defined(TORIRS_CS2_SCRIPT_STATS) && TORIRS_CS2_SCRIPT_STATS
+    char const* env = getenv("TORIRS_CS2_SCRIPT_LRU");
+    if( env && env[0] )
+        return (uint32_t)strtoul(env, NULL, 10);
+#endif
+    return APP_CS2_SCRIPT_LRU_BOUND;
 }
 
 struct CS2VM2_Script*
@@ -652,6 +687,8 @@ App_Init(
     App_PendingInit(app);
     app_provider_set_cache_profile(app, cfg);
     app_cs2jit_init(app);
+    /* The prepared client scripts kept (CacheProvider_SetClientScriptBound). */
+    CacheProvider_SetClientScriptBound(app->provider, App_CS2ScriptLruBound());
     if( !TorirsModelInstCache_Init(&app->model_inst_cache) )
         assert(0 && "model_inst_cache init");
 
@@ -940,6 +977,14 @@ App_Init(
     VarPManager_SetServerUpdateCallback(&app->varps, app_varp_server_update, app);
     RS_PlayerStats_Init(&app->stats);
     RS_CS1Host_Init(&app->cs1_host, app->tree, app->provider, &app->invs, &app->varps, &app->stats);
+    /* An IF1 inventory opcode on a group that is not mounted mounts it now
+     * (dat2: the group is id >> 16, from resident interface data). dat1 keys
+     * its packs by subtree root and keeps the opcode's yield. */
+    if( cfg->cache_kind != APP_CACHE_DAT1 )
+    {
+        app->cs1_host.mount_group = app_cs1_mount_group;
+        app->cs1_host.mount_user = app;
+    }
 
     /* Phase 5: frame state. */
     UITree_EmitBufferInit(&app->emit);
@@ -1637,6 +1682,8 @@ App_Shutdown(struct App* app)
     app_cs2jit_flush(app);
     app_cs2jit_report(app);
     /* The provider borrows the cache; it is freed after the queues below. */
+    if( app->provider )
+        CacheProvider_ClientScriptStatsReport(app->provider, "exit");
     CacheMounts_CloseBuildCaches(&app->cache_mounts);
     Platform_IO_Free(app->frame_runner.px);
     CacheMounts_CloseDisks(&app->cache_mounts);

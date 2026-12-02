@@ -24,7 +24,7 @@
  *     later does not pose it again: a cc_setmodelangle the script made after
  *     the set stays (the welcome screen's loading circle, whose thirteen
  *     runes each set their own zoom after their obj, pulsed all at once).
- *   - A client script waiting on a required read through the assets table
+ *   - A client script waiting on a required read (an enum) through the assets table
  *     that is freed first is forgotten by the table, so the load's end writes
  *     nothing into the freed task. One whose active component is freed while
  *     it waits carries on when the read lands, its writes through that
@@ -903,13 +903,18 @@ test_a_cold_obj_model_keeps_the_scripts_pose(void)
 
 /* ---- a script that goes away mid-read is forgotten by the table ---------- */
 
-#define MISSING_CALLEE 99996
+/* A required read a script may still wait on (task_cs2_run.c,
+ * k_task_cs2_may_wait): an enum the cache has not given it yet. A script's
+ * callee is never waited for any more (it is prepared from the resident
+ * archive or the gosub is an error), so these cases wait on an enum. */
+#define MISSING_ENUM 99996
+#define ENUM_TYPE_INT 105
 
 static void
 test_a_script_gone_mid_read_is_forgotten(void)
 {
     struct Fixture fx;
-    struct AssetKey callee = AssetKey_Make(ASSET_KIND_CONFIG, MISSING_CALLEE, ASSET_CONFIG_SCRIPT);
+    struct AssetKey missing = AssetKey_Make(ASSET_KIND_CONFIG, MISSING_ENUM, ASSET_CONFIG_ENUM);
     struct ToriRS_Task* task;
     int32_t root;
     int32_t child;
@@ -917,13 +922,15 @@ test_a_script_gone_mid_read_is_forgotten(void)
 
     printf("TEST: a script that goes away while it waits on a required read leaves its wait counting into nothing\n");
 
-    /* Freed mid-wait: a gosub to a script the cache has not got. */
+    /* Freed mid-wait: an enum the cache has not given it yet. */
     {
-        uint16_t ops[] = { CS2_OP_GOSUB_WITH_PARAMS, CS2_OP_RETURN };
-        int operands[] = { MISSING_CALLEE, 0 };
-        char* strings[] = { NULL, NULL };
-        struct CS2VM2_Script script = { .script_id = 99995, .op_count = 2, .opcodes = ops,
-                                        .int_operands = operands, .string_operands = strings };
+        uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
+                           CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM, CS2_OP_RETURN };
+        int operands[] = { ENUM_TYPE_INT, ENUM_TYPE_INT, MISSING_ENUM, 0, 0, 0 };
+        char* strings[] = { NULL, NULL, NULL, NULL, NULL, NULL };
+        struct CS2VM2_Script script = { .script_id = 99995, .op_count = 6, .opcodes = ops,
+                                        .int_operands = operands, .string_operands = strings,
+                                        .int_stack_depth = 4 };
 
         fixture_init(&fx);
         fx.app->host.assets = fx.app->assets;
@@ -931,7 +938,7 @@ test_a_script_gone_mid_read_is_forgotten(void)
         task = CreateTask_CS2RunScript(&fx.app->host, &script, -1, -1, NULL, 0);
         fx.io->task = task;
         run_as_main_queue_task(task, fx.app->packet_runner.queue);
-        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its callee");
+        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its enum");
         /* Its wait task is queued beside it; that task asks the table. */
         CHECK(fx.app->frame_runner.queue->head && !fx.app->frame_runner.queue->head->next,
             "the script did not queue one wait task");
@@ -944,7 +951,7 @@ test_a_script_gone_mid_read_is_forgotten(void)
             "the wait task still counts into the freed script");
         /* The load's end: the wait task ends on its own, counting into
          * nothing. */
-        Assets_Finished(fx.app->assets, callee, false);
+        Assets_Finished(fx.app->assets, missing, false);
         CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) == 0,
             "the table still counts the ended load");
         fixture_step_frame_queue(&fx);
@@ -953,24 +960,19 @@ test_a_script_gone_mid_read_is_forgotten(void)
     }
 
     /* Its active component deleted (and its id taken by a new one) while it
-     * waits on its callee through the table: when the callee lands the script
+     * waits on its enum through the table: when the read ends the script
      * carries on, its writes through the stale context go nowhere, its live
      * dot context is still written, and the table counts nothing. */
     {
-        uint16_t ops[] = { CS2_OP_GOSUB_WITH_PARAMS, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR,
-                           CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN };
-        int operands[] = { MISSING_CALLEE, 0x234567, 0, 0x345678, 1, 0 };
-        char* strings[] = { NULL, NULL, NULL, NULL, NULL, NULL };
-        struct CS2VM2_Script script = { .script_id = 99997, .op_count = 6, .opcodes = ops,
+        uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
+                           CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM, CS2_OP_POP_INT_DISCARD,
+                           CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_PUSH_CONSTANT_INT,
+                           CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN };
+        int operands[] = { ENUM_TYPE_INT, ENUM_TYPE_INT, MISSING_ENUM, 0, 0, 0, 0x234567, 0, 0x345678, 1, 0 };
+        char* strings[] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+        struct CS2VM2_Script script = { .script_id = 99997, .op_count = 11, .opcodes = ops,
                                         .int_operands = operands, .string_operands = strings,
-                                        .int_stack_depth = 1 };
-        uint16_t callee_ops[] = { CS2_OP_RETURN };
-        int callee_operands[] = { 0 };
-        char* callee_strings[] = { NULL };
-        struct CS2VM2_Script callee_src = { .script_id = MISSING_CALLEE, .op_count = 1,
-                                            .opcodes = callee_ops, .int_operands = callee_operands,
-                                            .string_operands = callee_strings };
-        struct CS2VM2_Script* cached;
+                                        .int_stack_depth = 4 };
         int32_t dot;
         int dot_id;
 
@@ -986,28 +988,25 @@ test_a_script_gone_mid_read_is_forgotten(void)
         task = CreateTask_CS2RunScript(&fx.app->host, &script, child_id, dot_id, NULL, 0);
         fx.io->task = task;
         run_as_main_queue_task(task, fx.app->packet_runner.queue);
-        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its callee");
+        CHECK(task_run(task, fx.io) == PT_YIELDED, "the script did not stop for its enum");
         fixture_step_frame_queue(&fx);
         CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) == 1,
-            "the callee read is not counted on the table (%d)",
+            "the enum read is not counted on the table (%d)",
             Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG));
         UITree_CcDelete(fx.app->tree, child);
         fx.app->tree->next_dynamic_uid = (uint16_t)(child_id & 0xffff);
         child = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 0);
         CHECK(fx.app->tree->components[child].component_id == child_id, "the id was not reused");
-        cached = ToriMem_Alloc(ToriMem_Script(), sizeof(*cached));
-        CS2VM2_ScriptInit(cached);
-        CHECK(CS2VM2_ScriptCopy(&callee_src, cached), "copy the callee");
-        CacheProvider_ClientScriptAdd(fx.app->provider, MISSING_CALLEE, cached);
-        Assets_Finished(fx.app->assets, callee, true);
+        /* The read ends without the enum: the op answers its default. */
+        Assets_Finished(fx.app->assets, missing, false);
         CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) == 0,
-            "the landed callee is still counted");
+            "the ended read is still counted");
         /* The wait task ends, which is what the script is joined on. */
         fixture_step_frame_queue(&fx);
         CHECK(!fx.app->frame_runner.queue->head, "the wait task did not end with its load");
         ToriRS_IOBatch_Reset(fx.io);
         fx.io->task = task;
-        CHECK(task_run(task, fx.io) == PT_ENDED, "the script did not carry on through its callee");
+        CHECK(task_run(task, fx.io) == PT_ENDED, "the script did not carry on past its enum");
         CHECK(fx.app->tree->components[child].colour == 0,
             "a write through the stale context reached the component that took its id");
         CHECK(fx.app->tree->components[dot].colour == 0x345678,
@@ -1066,26 +1065,24 @@ main_pass(
 static void
 test_a_typed_burst_keeps_every_key(void)
 {
-    /* chatdefault_onkey's shape (clientscript 73): read the line, call a
-     * proc, write the line plus the key. The proc is not resident the first
-     * time anything is typed, so the first key's script waits for it with
-     * the line it read already on its stack. */
+    /* chatdefault_onkey's shape (clientscript 73): read the line, read a
+     * record, write the line plus the key. The record is not resident the
+     * first time anything is typed, so the first key's script waits for it
+     * with the line it read already on its stack. (It was a proc the line's
+     * script calls; a script's callee is never waited for any more, so the
+     * read is an enum, which still is.) */
     static char const keys[] = "abcd";
-    uint16_t ops[] = { CS2_OP_PUSH_VARC_STRING, CS2_OP_GOSUB_WITH_PARAMS, CS2_OP_PUSH_CONSTANT_STRING,
-                       CS2_OP_JOIN_STRING, CS2_OP_POP_VARC_STRING, CS2_OP_RETURN };
-    struct AssetKey callee = AssetKey_Make(ASSET_KIND_CONFIG, LINE_CALLEE, ASSET_CONFIG_SCRIPT);
-    uint16_t callee_ops[] = { CS2_OP_RETURN };
-    int callee_operands[] = { 0 };
-    char* callee_strings[] = { NULL };
-    struct CS2VM2_Script callee_src = { .script_id = LINE_CALLEE, .op_count = 1,
-                                        .opcodes = callee_ops, .int_operands = callee_operands,
-                                        .string_operands = callee_strings };
-    struct CS2VM2_Script* cached;
+    uint16_t ops[] = { CS2_OP_PUSH_VARC_STRING, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
+                       CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM,
+                       CS2_OP_POP_INT_DISCARD, CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_JOIN_STRING,
+                       CS2_OP_POP_VARC_STRING, CS2_OP_RETURN };
+    enum { G1_OPS = 11 };
+    struct AssetKey missing = AssetKey_Make(ASSET_KIND_CONFIG, LINE_CALLEE, ASSET_CONFIG_ENUM);
     struct VarCManager varcs;
     struct Fixture fx;
     char key_text[sizeof(keys)][2];
-    int operands[sizeof(keys)][6];
-    char* strings[sizeof(keys)][6];
+    int operands[sizeof(keys)][G1_OPS];
+    char* strings[sizeof(keys)][G1_OPS];
     struct CS2VM2_Script scripts[sizeof(keys)];
     int passes = 0;
 
@@ -1101,21 +1098,20 @@ test_a_typed_burst_keeps_every_key(void)
 
         key_text[k][0] = keys[k];
         key_text[k][1] = '\0';
-        operands[k][0] = LINE_VARC;
-        operands[k][1] = LINE_CALLEE;
-        operands[k][2] = 0;
-        operands[k][3] = 2;
-        operands[k][4] = LINE_VARC;
-        operands[k][5] = 0;
-        for( int i = 0; i < 6; i++ )
+        int const line_operands[G1_OPS] = {
+            LINE_VARC, ENUM_TYPE_INT, ENUM_TYPE_INT, LINE_CALLEE, 0, 0, 0, 0, 2, LINE_VARC, 0
+        };
+        memcpy(operands[k], line_operands, sizeof(line_operands));
+        for( int i = 0; i < G1_OPS; i++ )
             strings[k][i] = NULL;
-        strings[k][2] = key_text[k];
+        strings[k][7] = key_text[k];
         memset(&scripts[k], 0, sizeof(scripts[k]));
         scripts[k].script_id = 99981 + k;
-        scripts[k].op_count = 6;
+        scripts[k].op_count = G1_OPS;
         scripts[k].opcodes = ops;
         scripts[k].int_operands = operands[k];
         scripts[k].string_operands = strings[k];
+        scripts[k].int_stack_depth = 4;
         scripts[k].str_stack_depth = 2;
         CS2VM2_ScriptPrepare(&scripts[k]); /* what a loader does */
         task = CreateTask_CS2RunScript(&fx.app->host, &scripts[k], -1, -1, NULL, 0);
@@ -1130,16 +1126,19 @@ test_a_typed_burst_keeps_every_key(void)
     (void)main_pass(fx.app->packet_runner.queue, fx.io);
     (void)parallel_pass(fx.app->frame_runner.queue, fx.io);
     CHECK(fx.app->packet_runner.queue->head && fx.app->packet_runner.queue->head->parked,
-        "the first key's script waits for the proc at the head (%s)",
+        "the first key's script waits for the record at the head (%s)",
         fx.app->packet_runner.queue->head ? ToriRS_TaskWaitName(fx.app->packet_runner.queue->head->park.kind) : "-");
-    CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) >= 1, "nothing waits on the proc");
+    CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_CONFIG) >= 1, "nothing waits on the record");
 
-    /* The proc lands. */
-    cached = ToriMem_Alloc(ToriMem_Script(), sizeof(*cached));
-    CS2VM2_ScriptInit(cached);
-    CHECK(CS2VM2_ScriptCopy(&callee_src, cached), "copy the proc");
-    CacheProvider_ClientScriptAdd(fx.app->provider, LINE_CALLEE, cached);
-    Assets_Finished(fx.app->assets, callee, true);
+    /* The record lands: every later key's script finds it resident. */
+    {
+        struct ToriRS_Enum* e = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*e));
+        assert(e);
+        e->id = LINE_CALLEE;
+        e->input_type = (char)ENUM_TYPE_INT;
+        CacheProvider_EnumAdd(fx.app->provider, LINE_CALLEE, e);
+    }
+    Assets_Finished(fx.app->assets, missing, true);
 
     while( fx.app->packet_runner.queue->head && passes++ < 32 )
     {

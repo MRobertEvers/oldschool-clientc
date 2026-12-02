@@ -39,6 +39,18 @@ struct RS_CS1Host
     enum CS1VM_HostRequestKind awaited_kind;
     int awaited_id;
 
+    /*
+     * Put the interface group of `component_id` into the tree NOW, from
+     * resident interface data; false when the cache has no such group. The
+     * app's (dat2: GroupMount_Inline). An inventory opcode that names a
+     * component of a group that is not mounted calls it and reads the
+     * component, as the reference decodes the group synchronously
+     * (Statics.method4840 op 4 -> method7918). NULL (dat1, a test): the
+     * opcode yields for the pack, as before.
+     */
+    bool (*mount_group)(void* user, int component_id);
+    void* mount_user;
+
     /** Set by the eval task when a cached component result changed; the app
      *  consumes it to trigger a redraw. */
     bool eval_dirty;

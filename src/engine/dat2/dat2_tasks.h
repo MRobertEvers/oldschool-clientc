@@ -19,6 +19,30 @@ CreateTask_Dat2ComponentPackLoad(
 struct ToriRS_Task*
 CreateTask_Dat2ClientScriptTableLoad(struct CacheProvider* provider);
 
+/* The boot step that makes the clientscripts and the interfaces resident
+ * (task_dat2_resident_load.c); NULL once both are. */
+struct ToriRS_Task*
+CreateTask_Dat2ResidentLoad(struct CacheProvider* provider);
+
+/* A live reload rebuilt group `group` of resident table `table_id`: forget
+ * its bytes and gather the new ones, detached. */
+void
+Dat2Resident_Refresh(
+    struct CacheProvider* provider,
+    int table_id,
+    int group);
+
+/* The provider's ClientScriptDecode / ComponentPackDecode (cache_provider.h):
+ * one group decoded now from the resident archive (dat2_resident.h). */
+struct CS2VM2_Script*
+Dat2_ClientScriptDecodeResident(
+    struct CacheProvider* provider,
+    int script_id);
+struct ToriRS_ComponentPack*
+Dat2_ComponentPackDecodeResident(
+    struct CacheProvider* provider,
+    int iface_id);
+
 struct RS_PreloadTable;
 struct RS_LoginReplyTable;
 /**

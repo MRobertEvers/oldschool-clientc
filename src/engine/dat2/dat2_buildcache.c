@@ -310,6 +310,9 @@ dat2_invalidate_archive(
         RSCache_ReferenceTableFree(bc->reference_tables[index]);
         bc->reference_tables[index] = NULL;
     }
+    /* A group of a table held resident (the interfaces): its new bytes. */
+    if( index >= 0 && index < RSCACHE_DAT2_TABLE_COUNT && bc->resident[index] )
+        Dat2Resident_Refresh(provider, index, archive);
 }
 
 static struct CacheProviderVTable dat2_vtable = {
@@ -317,6 +320,8 @@ static struct CacheProviderVTable dat2_vtable = {
     .Task_ModelLoad = CreateTask_Dat2ModelLoad,
     .Task_ComponentPackLoad = CreateTask_Dat2ComponentPackLoad,
     .Task_ClientScriptLoad = CreateTask_Dat2ClientScriptLoad,
+    .ClientScriptDecode = Dat2_ClientScriptDecodeResident,
+    .ComponentPackDecode = Dat2_ComponentPackDecodeResident,
     .Task_ClientScriptTableLoad = CreateTask_Dat2ClientScriptTableLoad,
     .ClientScriptIdByNameHash = dat2_clientscript_id_by_name_hash,
     .Task_ObjLoad = CreateTask_Dat2ObjLoad,
@@ -438,6 +443,13 @@ dat2_buildcache_free(struct Dat2BuildCache* dat2_buildcache)
     dat2_buildcache_clientscripts_cleanup(dat2_buildcache);
     dat2_buildcache_reference_tables_cleanup(dat2_buildcache);
     dat2_buildcache_proctex_cleanup(dat2_buildcache);
+    for( table_id = 0; table_id < RSCACHE_DAT2_TABLE_COUNT; table_id++ )
+    {
+        Dat2Resident_Free(dat2_buildcache->resident[table_id]);
+        dat2_buildcache->resident[table_id] = NULL;
+    }
+    ToriMem_Free(ToriMem_Assets(), dat2_buildcache->resident_refresh_ids);
+    dat2_buildcache->resident_refresh_ids = NULL;
 
     dat2_buildcache_map_free(dat2_buildcache, dat2_buildcache->models_hmap);
     dat2_buildcache_map_free(dat2_buildcache, dat2_buildcache->object_hmap);

@@ -1000,6 +1000,15 @@ struct RS_CS2Host
      */
     void (*worldmap_continuation)(void* user);
     /*
+     * A font a node names that is not resident yet (cc_settextfont, or a
+     * group mounted inline from a script's op): the node keeps the font's id
+     * -- a scene font id IS the cache font id -- and draws its text once this
+     * continuation has the font and uploads it (Task_FontFillContinuation,
+     * app/app_tasks_if_assets.c). NULL on a host without one: the text draws
+     * once anything else uploads that font.
+     */
+    void (*font_fill_continuation)(void* user, int font_id);
+    /*
      * The assets table (engine/asset_requests.h) a script's REQUIRED reads
      * wait through: one load in flight per asset, shared with every other
      * waiter, its failures and back-off remembered. NULL (a host with no app)

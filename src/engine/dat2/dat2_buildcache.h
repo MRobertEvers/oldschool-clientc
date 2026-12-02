@@ -3,6 +3,7 @@
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_group_cache.h"
+#include "engine/dat2/dat2_resident.h"
 
 #include <rscache.h>
 #include <stdbool.h>
@@ -39,6 +40,14 @@ struct Dat2BuildCache
      *  preload task each time; the reference tables above are what stop the
      *  index steps repeating, and this is what stops the fills repeating. */
     uint8_t reference_table_filled[RSCACHE_DAT2_TABLE_COUNT];
+    /** The tables held in memory whole as raw containers (dat2_resident.h):
+     *  the clientscripts and the interfaces, filled by the boot's preload.
+     *  NULL for every other table, and for these until the preload runs. */
+    struct Dat2ResidentTable* resident[RSCACHE_DAT2_TABLE_COUNT];
+    /** The one-id arrays a live reload's refresh wave lends its prefetch
+     *  (Dat2Resident_Refresh), by group. */
+    int* resident_refresh_ids;
+    int resident_refresh_count;
     /** The client's assets table (Dat2BuildCache_AttachAssets). A reference
      *  table a loader needs is awaited through it (ASSET_KIND_REF_TABLE, id =
      *  the table): one load while every sibling waits, rather than each

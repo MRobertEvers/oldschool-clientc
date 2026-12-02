@@ -76,6 +76,30 @@ dat1_pack_resolve_sprite_refs(
     }
 }
 
+/*
+ * The provider's ComponentPackDecode for dat1: the same conversion as the task
+ * below, on the calling thread. The interfaces list and the media jagfile are
+ * resident from the boot's preload (the header above), so this reads nothing.
+ * NULL when the list has no such subtree, or the preload has not run.
+ */
+struct ToriRS_ComponentPack*
+Dat1_ComponentPackDecodeResident(
+    struct CacheProvider* provider,
+    int iface_id)
+{
+    struct Dat1BuildCache* bc = (struct Dat1BuildCache*)provider;
+    struct ToriRS_ComponentPack* pack;
+
+    assert(provider);
+    if( !dat1_buildcache_get_interfaces_list(bc) || !dat1_buildcache_get_media_2d_graphics_jagfile(bc) )
+        return NULL;
+    pack = ToriRS_ComponentPackFromRSCacheDat1(dat1_buildcache_get_interfaces_list(bc), iface_id);
+    if( !pack )
+        return NULL;
+    dat1_pack_resolve_sprite_refs(bc, pack);
+    return pack;
+}
+
 static int
 Task_Dat1ComponentPackLoad_Run(
     struct ToriRS_Task* task_base,

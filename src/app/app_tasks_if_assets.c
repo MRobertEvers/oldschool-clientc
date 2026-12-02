@@ -72,8 +72,11 @@ enum
     /* A sprite reservation's fill: RS_PendingKey_Id(the sprite's cache id,
      * 0). */
     APP_CONTINUATION_SPRITE_FILL,
+    /* A font a node names that is not resident: RS_PendingKey_Id(the font's
+     * cache id, 0). */
+    APP_CONTINUATION_FONT_FILL,
 };
-_Static_assert((int)APP_CONTINUATION_SPRITE_FILL <= (int)RS_PENDING_KINDS_IF_ASSETS_LAST, "if_assets kinds fit the range");
+_Static_assert((int)APP_CONTINUATION_FONT_FILL <= (int)RS_PENDING_KINDS_IF_ASSETS_LAST, "if_assets kinds fit the range");
 
 /* ---- Task_IfModelContinuation -------------------------------------------- */
 
@@ -1023,6 +1026,91 @@ app_sprite_fill_continuation(
         app, &task->task, &task->cont, APP_CONTINUATION_SPRITE_FILL, RS_PendingKey_Id(cache_graphic_id, 0), -1);
 }
 
+/* ---- Task_FontFillContinuation -------------------------------------------- *
+ *
+ * A node that names a font which is not resident keeps the font's id (a scene
+ * font id IS the cache font id) and draws nothing for its text until the
+ * scene has that font: cc_settextfont and a group a script mounted inline
+ * never wait for one (task_cs2_run.c). This task waits instead: the load is
+ * the assets table's (ASSET_CONFIG_FONT: the metrics and their glyph
+ * sprites), then UITreeSceneBridge_EnsureFont uploads it and every node that
+ * names it draws. One per font. A load that came back without it ends it --
+ * the reference's fonts are resident from its loading screen, so a font the
+ * cache does not hold is one no client draws. */
+struct Task_FontFillContinuation
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct RS_Continuation cont;
+    struct App* app;
+    int font_id;
+};
+
+static int
+Task_FontFillContinuation_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_FontFillContinuation* self = (struct Task_FontFillContinuation*)base;
+    struct App* app = self->app;
+    (void)io;
+
+    PT_BEGIN(&self->pt);
+
+    /* 1. Wait for it. */
+    PT_CONTINUATION_AWAIT_ASSET(
+        app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->font_id, ASSET_CONFIG_FONT));
+    /* 2. Cancelled (a logout). */
+    if( RS_Continuation_Cancelled(&self->cont) )
+        PT_EXIT(&self->pt);
+    /* 3. Here: upload it, and every node naming it draws. */
+    if( UITreeSceneBridge_EnsureFont(&app->bridge, self->font_id) >= 0 )
+    {
+        RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
+        RedrawRequest_Raise(&app->redraw_request);
+    }
+
+    PT_END(&self->pt);
+}
+
+static void
+Task_FontFillContinuation_Free(struct ToriRS_Task* base)
+{
+    struct Task_FontFillContinuation* self = (struct Task_FontFillContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
+    ToriMem_Free(ToriMem_Process(), self);
+}
+
+static struct ToriRS_TaskVTable Task_FontFillContinuation_VTable = {
+    .run = Task_FontFillContinuation_Run,
+    .free = Task_FontFillContinuation_Free,
+};
+
+/* RS_CS2Host.font_fill_continuation: one task per font, none while one is
+ * pending for it. */
+static void
+app_font_fill_continuation(
+    void* user,
+    int font_id)
+{
+    struct App* app = user;
+    struct Task_FontFillContinuation* task;
+
+    assert(app);
+    assert(font_id >= 0);
+    if( RS_Pending_Find(app->pending, APP_CONTINUATION_FONT_FILL, RS_PendingKey_Id(font_id, 0)) )
+        return;
+    task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_FontFillContinuation_VTable;
+    strncpy(task->task.name, "FontFillContinuation", sizeof(task->task.name) - 1);
+    task->app = app;
+    task->font_id = font_id;
+    PT_INIT(&task->pt);
+    App_ContinuationDetach(
+        app, &task->task, &task->cont, APP_CONTINUATION_FONT_FILL, RS_PendingKey_Id(font_id, 0), -1);
+}
+
 void
 App_IfAssetsBindBridge(struct App* app)
 {
@@ -1030,6 +1118,7 @@ App_IfAssetsBindBridge(struct App* app)
     assert(app->assets);
     assert(app->pending);
     UITreeSceneBridge_SetSpriteFiller(&app->bridge, app_sprite_fill_continuation, app);
+    app->host.font_fill_continuation = app_font_fill_continuation;
 }
 
 bool

@@ -81,6 +81,55 @@ Task_Dat2ComponentPackLoad_Run(
     PT_END(&task->pt);
 }
 
+/*
+ * An interface group's ComponentPack from the archive the boot made resident,
+ * decoded on the calling thread (the provider's ComponentPackDecode):
+ * class340.method7901's shape, where the reference decodes a whole group from
+ * its resident archive the first time any of its components is named. No
+ * sprite, font or model is needed for that. NULL when the cache has no such
+ * group, or no archive was made resident.
+ */
+struct ToriRS_ComponentPack*
+Dat2_ComponentPackDecodeResident(
+    struct CacheProvider* provider,
+    int iface_id)
+{
+    struct Dat2BuildCache* bc = (struct Dat2BuildCache*)provider;
+    struct Dat2ResidentTable const* table;
+    struct RSCache_ReferenceTable* listing;
+    struct RSCache_Dat2DiskArchive* archive;
+    struct RSCache_Dat2ComponentPack* rscache_pack;
+    struct ToriRS_ComponentPack* torirs_pack;
+    const struct RSCache* profile;
+
+    assert(provider);
+    table = bc->resident[RSCACHE_DAT2_TABLE_INTERFACES];
+    if( !table || !Dat2Resident_Has(table, iface_id) )
+        return NULL;
+    listing = dat2_buildcache_reference_table_get(bc, RSCACHE_DAT2_TABLE_INTERFACES);
+    assert(listing);
+    archive = Dat2Resident_Decode(table, iface_id, listing);
+    if( !archive )
+    {
+        TORIRS_ERR("Failed to decompress resident interface group %d\n", iface_id);
+        return NULL;
+    }
+    profile = CacheProvider_Profile(provider);
+    rscache_pack = RSCache_Dat2ComponentPackNewFromArchive(
+        archive, iface_id, RSCache_Dat2ComponentDecodeRevFromProfile(profile, listing->version));
+    RSCache_Dat2DiskArchiveFree(archive);
+    if( !rscache_pack )
+    {
+        TORIRS_ERR("Failed to decode resident interface group %d\n", iface_id);
+        return NULL;
+    }
+    torirs_pack = ToriRS_ComponentPackFromRSCacheDat2(rscache_pack);
+    RSCache_Dat2ComponentPackFree(rscache_pack);
+    if( !torirs_pack )
+        TORIRS_ERR("Failed to convert resident interface group %d\n", iface_id);
+    return torirs_pack;
+}
+
 static void
 Task_Dat2ComponentPackLoad_Free(struct ToriRS_Task* task_base)
 {

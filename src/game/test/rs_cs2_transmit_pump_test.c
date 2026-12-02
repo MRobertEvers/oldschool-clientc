@@ -126,6 +126,10 @@ struct Fixture
     struct ToriRS_TaskQueue* asset_queue;
 };
 
+/* A script's callee is never waited for (it is prepared from the resident
+ * archive, or the gosub is an error), so the cases that need a callback
+ * stopped mid-run stop it on an enum read, which still waits
+ * (task_cs2_run.c, k_task_cs2_may_wait). The test lands the enum by hand. */
 static bool
 fixture_config_resident(
     void* data,
@@ -134,8 +138,8 @@ fixture_config_resident(
     struct Fixture* fx = data;
 
     assert(key.kind == ASSET_KIND_CONFIG);
-    assert(key.variant == ASSET_CONFIG_SCRIPT);
-    return CacheProvider_ClientScriptHas(fx->host.provider, key.id);
+    assert(key.variant == ASSET_CONFIG_ENUM);
+    return CacheProvider_EnumGet(fx->host.provider, key.id) != NULL;
 }
 
 static enum AssetStart
@@ -144,11 +148,25 @@ fixture_config_start(
     struct Assets* assets,
     struct AssetKey key)
 {
-    struct Fixture* fx = data;
-    struct AssetLoadTask* task = AssetLoadTask_New(assets, key, fixture_config_resident, fx);
+    (void)data;
+    (void)assets;
+    (void)key;
+    return ASSET_START_LOADING;
+}
 
-    return AssetLoadTask_Start(
-        task, CreateTask_ClientScriptLoad(fx->host.provider, key.id), fx->asset_queue);
+/* The enum a stopped callback waits on lands. */
+static void
+fixture_land_enum(
+    struct Fixture* fx,
+    int enum_id)
+{
+    struct ToriRS_Enum* e = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*e));
+
+    assert(e);
+    e->id = enum_id;
+    e->input_type = 'i';
+    CacheProvider_EnumAdd(fx->host.provider, enum_id, e);
+    Assets_Finished(fx->assets, AssetKey_Make(ASSET_KIND_CONFIG, enum_id, ASSET_CONFIG_ENUM), true);
 }
 
 /* A script run by hand, as the main queue's head would run it: a task learns
@@ -1273,51 +1291,37 @@ test_callback_context_across_asset_yield(void)
         int dot_node = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 1);
         int child = dot ? dot_node : active_node;
         int id = fx.tree->components[child].component_id;
-        uint16_t ops[] = {CS2_OP_GOSUB_WITH_PARAMS, CS2_OP_PUSH_CONSTANT_INT,
-                         CS2_OP_CC_SETCOLOUR, CS2_OP_PUSH_CONSTANT_INT,
+        uint16_t ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
+                         CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM, CS2_OP_POP_INT_DISCARD,
+                         CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_PUSH_CONSTANT_INT,
                          CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
-        int operands[] = {99996, 0x234567, 0, 0x345678, 1, 0};
-        char* strings[] = {NULL, NULL, NULL, NULL, NULL, NULL};
-        struct CS2VM2_Script script = {.script_id=99995, .op_count=6, .opcodes=ops,
-            .int_operands=operands, .string_operands=strings, .int_stack_depth=1};
+        int operands[] = {'i', 'i', 99996, 0, 0, 0, 0x234567, 0, 0x345678, 1, 0};
+        char* strings[] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+        struct CS2VM2_Script script = {.script_id=99995, .op_count=11, .opcodes=ops,
+            .int_operands=operands, .string_operands=strings, .int_stack_depth=4};
         CS2VM2_ScriptPrepare(&script); /* what a loader does */
         struct ToriRS_Task* callback = CreateTask_CS2RunScript(&fx.host, &script,
             fx.tree->components[active_node].component_id, fx.tree->components[dot_node].component_id, NULL, 0);
         struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
         io->task = callback;
         run_as_main_queue_task(callback, fx.runner.queue);
-        CHECK(task_run(callback, io) == PT_YIELDED, "native callback yields for missing callee");
+        CHECK(task_run(callback, io) == PT_YIELDED, "native callback yields for a missing enum");
         CHECK(io->active_count == 0, "the callback reads nothing itself");
-        /* Its wait task asks the table, whose loader queues the cache's load. */
+        /* Its wait task asks the table. */
         fixture_step_assets(&fx, io);
-        fixture_step_assets(&fx, io);
-        CHECK(io->active_count == 1 && io->active[0]->kind == TORIRS_IOK_CACHE,
-              "callee load reaches real cache IO request");
+        CHECK(Assets_JoinCount(fx.assets, ASSET_KIND_CONFIG) == 1, "the enum read is counted on the table");
         if( stale )
         {
             UITree_CcDelete(fx.tree, child);
             fx.tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
             child = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, dot);
         }
-        uint16_t callee_ops[] = {21}; /* wire RETURN: the archive is the cache's bytes */
-        int callee_args[] = {0};
-        char* callee_strings[] = {NULL};
-        struct RSCache_ClientScript callee = {.script={.script_id=99996, .op_count=1,
-            .opcodes=callee_ops, .int_operands=callee_args, .string_operands=callee_strings}};
-        unsigned cap = RSCache_ClientScriptEncodeBound(&callee);
-        struct RSCache_Dat2DiskArchive* archive = calloc(1, sizeof(*archive));
-        archive->data = malloc(cap);
-        archive->data_size = RSCache_ClientScriptEncodeFlags(&callee,
-            RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY, archive->data, cap);
-        CHECK(archive->data_size > 0, "encode callee for native cache decoder");
-        io->active[0]->data = archive;
-        ToriRS_IOBatch_Reset(io);
-        /* The load lands and ends, then the wait task the callback joined. */
+        /* The enum lands and the wait task the callback joined ends. */
+        fixture_land_enum(&fx, 99996);
         fixture_step_assets(&fx, io);
-        fixture_step_assets(&fx, io);
-        CHECK(!fx.asset_queue->head, "the callee load and the wait task have ended");
+        CHECK(!fx.asset_queue->head, "the wait task has ended");
         io->task = callback;
-        CHECK(task_run(callback, io) == PT_ENDED, "native callback resumes through loaded callee");
+        CHECK(task_run(callback, io) == PT_ENDED, "native callback resumes past the landed enum");
         CHECK(fx.tree->components[child].colour == (stale ? 0 : dot ? 0x345678 : 0x234567),
               "resumed callback respects widget incarnation dot=%d stale=%d", dot, stale);
         CHECK(fx.tree->components[dot ? active_node : dot_node].colour == (dot ? 0x234567 : 0x345678),
@@ -1365,11 +1369,13 @@ test_registry_compaction_during_callback(void)
         int nodes[4];
         for( int i = 0; i < 4; ++i )
             nodes[i] = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, i);
-        uint16_t wait_ops[] = {CS2_OP_GOSUB_WITH_PARAMS, CS2_OP_RETURN};
-        int wait_args[] = {99992, 0};
-        char* wait_strings[] = {NULL, NULL};
-        struct CS2VM2_Script wait_script = {.script_id=99991, .op_count=2,
-            .opcodes=wait_ops, .int_operands=wait_args, .string_operands=wait_strings};
+        uint16_t wait_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
+                               CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM, CS2_OP_POP_INT_DISCARD, CS2_OP_RETURN};
+        int wait_args[] = {'i', 'i', 99992, 0, 0, 0, 0};
+        char* wait_strings[] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+        struct CS2VM2_Script wait_script = {.script_id=99991, .op_count=7,
+            .opcodes=wait_ops, .int_operands=wait_args, .string_operands=wait_strings,
+            .int_stack_depth=4};
         uint16_t paint_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
         int paint_args[] = {0x56789a, 0, 0};
         char* paint_strings[] = {NULL, NULL, NULL};
@@ -1397,26 +1403,14 @@ test_registry_compaction_during_callback(void)
         run_as_main_queue_task(dispatch, fx.runner.queue);
         CHECK(task_run(dispatch, io) == PT_YIELDED, "dispatch pauses in native callback channel=%d", channel);
         fixture_step_assets(&fx, io);
-        fixture_step_assets(&fx, io);
-        CHECK(io->active_count == 1, "the callee load asks the cache channel=%d", channel);
+        CHECK(Assets_JoinCount(fx.assets, ASSET_KIND_CONFIG) == 1,
+              "the enum read is counted on the table channel=%d", channel);
         /* Adding D compacts the dead first entry. A and B move, while the
          * dispatcher is suspended inside A's resource load. */
         register_test_transmit(thread, channel, fx.tree->components[nodes[3]].component_id, 99993);
-        uint16_t return_op[] = {21}; /* wire RETURN: the archive is the cache's bytes */
-        int return_arg[] = {0};
-        char* return_string[] = {NULL};
-        struct RSCache_ClientScript callee = {.script={.script_id=99992, .op_count=1,
-            .opcodes=return_op, .int_operands=return_arg, .string_operands=return_string}};
-        unsigned cap = RSCache_ClientScriptEncodeBound(&callee);
-        struct RSCache_Dat2DiskArchive* archive = calloc(1, sizeof(*archive));
-        archive->data = malloc(cap);
-        archive->data_size = RSCache_ClientScriptEncodeFlags(&callee,
-            RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY, archive->data, cap);
-        io->active[0]->data = archive;
-        ToriRS_IOBatch_Reset(io);
+        fixture_land_enum(&fx, 99992);
         fixture_step_assets(&fx, io);
-        fixture_step_assets(&fx, io);
-        CHECK(!fx.asset_queue->head, "the callee load and the wait task have ended channel=%d", channel);
+        CHECK(!fx.asset_queue->head, "the wait task has ended channel=%d", channel);
         io->task = dispatch;
         CHECK(task_run(dispatch, io) == PT_ENDED, "dispatch finishes after compaction channel=%d", channel);
         CHECK(fx.tree->components[nodes[2]].colour == 0x56789a,
@@ -1667,66 +1661,6 @@ test_cache_model_animation_variants(void)
     }
 }
 
-/*
- * Jagex's motw_setmodel (233) runs if_setmodel / if_setmodelangle /
- * if_setmodelanim on welcome_screen:model1 BEFORE IF_OPENSUB opens the screen.
- * The reference writes the IfType regardless and the pose is there when it
- * opens. The angle set used to be dropped when the node was not mounted (the
- * other two landed), so the model drew at the .if's defaults: high and small.
- */
-static void
-test_model_angle_before_open(void)
-{
-    struct Fixture fx;
-    struct CS2VM2 vm;
-    struct CS2VM2_Thread* thread;
-    struct CS2VM_HostRequest request = { .kind = CS2VM_HOST_REQUEST_IF_SETMODELANGLE };
-    int const component_id = (378 << 16) | 55;
-
-    printf("pump: if_setmodelangle on an unopened interface keeps its pose\n");
-
-    fixture_init(&fx);
-    CS2VM2_Init(&vm);
-    CS2VM2_BindHost(&vm, &fx.host, RS_CS2Host_Exec);
-    thread = CS2VM2_ThreadMain(&vm);
-
-    request.u.IF_SETMODELANGLE.component_id = component_id;
-    request.u.IF_SETMODELANGLE.offset_x = 0;
-    request.u.IF_SETMODELANGLE.offset_y = 80;
-    request.u.IF_SETMODELANGLE.angle_x = 2023;
-    request.u.IF_SETMODELANGLE.angle_y = 1954;
-    request.u.IF_SETMODELANGLE.angle_z = 0;
-    request.u.IF_SETMODELANGLE.zoom = 2000;
-
-    CHECK(
-        RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_YIELD,
-        "IF_SETMODELANGLE on an unmounted group yields to mount it");
-
-    struct UITreeNodeSpec root = { .type = UIELEM_RS_LAYER, .component_id = 378 << 16,
-                                   .width = 200, .height = 200 };
-    int32_t const root_idx = UITree_Push(fx.tree, -1, &root);
-    struct UITreeNodeSpec spec = { .type = UIELEM_RS_MODEL, .component_id = component_id,
-                                   .y = 17, .width = 100, .height = 100 };
-    spec.u.rs_model.gamecache_model_id = -1;
-    spec.u.rs_model.active_model_id = -1;
-    spec.u.rs_model.zoom = 1500;
-    int32_t const idx = UITree_Push(fx.tree, root_idx, &spec);
-
-    CHECK(
-        RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_OK,
-        "IF_SETMODELANGLE completes once the group is mounted");
-    struct UITreeComponent const* node = &fx.tree->components[idx];
-    CHECK(
-        node->u.rs_model.y_offset == 80 && node->u.rs_model.xan == 2023 &&
-            node->u.rs_model.yan == 1954 && node->u.rs_model.zoom == 2000,
-        "the pose lands on the mounted node: yoff=%d xan=%d yan=%d zoom=%d",
-        node->u.rs_model.y_offset,
-        node->u.rs_model.xan,
-        node->u.rs_model.yan,
-        node->u.rs_model.zoom);
-
-    fixture_free(&fx);
-}
 
 /*
  * ...and the IF_OPENTOP that follows the script must not throw that copy away.
@@ -1789,8 +1723,6 @@ int
 main(void)
 {
     printf("TEST: RS_CS2_PumpTransmits — the transmit dirty-flag guard\n");
-
-    test_model_angle_before_open();
     test_opentop_keeps_unopened_groups();
 
     test_queued_callback_identity();

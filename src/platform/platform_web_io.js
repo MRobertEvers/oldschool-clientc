@@ -177,8 +177,8 @@ mergeInto(LibraryManager.library, {
       if (this.abi) { return this.abi; }
 
       const count = _ToriRS_IO_DescribeAbiCount();
-      const EXPECTED_MAGIC = 0x494f4134; /* "IOA4", see asyncio_abi.c */
-      const EXPECTED_COUNT = 22;
+      const EXPECTED_MAGIC = 0x494f4135; /* "IOA5", see asyncio_abi.c */
+      const EXPECTED_COUNT = 23;
 
       if (count !== EXPECTED_COUNT) {
         throw new Error(
@@ -206,6 +206,7 @@ mergeInto(LibraryManager.library, {
           refTableOff: v[17], filePathOff: v[18],
           maxPath: v[19],
           derivedNameOff: v[20], derivedNameMax: v[21],
+          cacheCountOff: v[22],
         };
       } finally {
         _free(ptr);
@@ -514,6 +515,14 @@ mergeInto(LibraryManager.library, {
           kind: kind, table: table, flags: c.flags, epoch: c.epoch,
           ids: Array.from(new Int32Array(HEAP32.buffer, ptr, c.archive)),
         };
+      }
+      if (kind === K.CACHE_GATHER) {
+        /* A range of groups whose raw containers are handed to the client
+         * (asyncio.h TORIRS_IOK_CACHE_GATHER). Nothing is lent. */
+        const c = this.itemCache(item);
+        const count = HEAP32[(item + a.uOff + a.cacheCountOff) >> 2];
+        const table = this.isDat1(c.flags) ? -1 : this.dat2DiskTable(inst, c.table);
+        return { kind: kind, table: table, flags: c.flags, epoch: c.epoch, first: c.archive, count: count };
       }
       if (kind === K.REFERENCE_TABLE) {
         /* dat2 only — dat1 has a versionlist, not reference tables. */
@@ -1074,6 +1083,54 @@ mergeInto(LibraryManager.library, {
         return { prefetched: n };
       }
 
+      if (req.kind === K.CACHE_GATHER) {
+        /*
+         * The raw containers of groups [first, first + count), packed the way
+         * asyncio.h states: a uint32 count, the sizes, then the bytes. A group
+         * the fill's PREFETCH left in the resident store is TAKEN from it --
+         * the client keeps it from here on, and two copies would be the same
+         * bytes twice -- and one that is not there is read from the host.
+         * Absent (unlisted, or the host had nothing) is a size of 0.
+         */
+        if (req.table < 0) { return null; }
+        const listing = await this.refTableForMetadata(inst, req.table);
+        const parts = new Array(req.count).fill(null);
+        const misses = [];
+        for (let i = 0; i < req.count; i++) {
+          const id = req.first + i;
+          if (!listing || !_ToriRS_WebApi_ReferenceTableHasArchive(listing, id)) { continue; }
+          const key = `${req.flags}|${req.table}|${id}`;
+          const held = inst.resident.get(key);
+          if (held) {
+            inst.resident.delete(key);
+            inst.residentBytes -= held.length;
+            parts[i] = held;
+          } else {
+            misses.push(i);
+          }
+        }
+        if (misses.length) {
+          const ids = misses.map(i => req.first + i);
+          const answers = typeof inst.host.readArchives === 'function'
+            ? await inst.host.readArchives(req.table, ids, req.flags)
+            : await Promise.all(ids.map(id => inst.host.readArchive(req.table, id, req.flags)));
+          for (let k = 0; k < misses.length; k++) { parts[misses[k]] = answers[k] || null; }
+        }
+        let total = 4 + 4 * req.count;
+        for (const p of parts) { if (p) { total += p.length; } }
+        const out = new Uint8Array(total);
+        const view = new DataView(out.buffer);
+        view.setUint32(0, req.count, true);
+        let at = 4 + 4 * req.count;
+        for (let i = 0; i < req.count; i++) {
+          const p = parts[i];
+          view.setUint32(4 + 4 * i, p ? p.length : 0, true);
+          if (p) { out.set(p, at); at += p.length; }
+        }
+        this.telemetry.gathered = (this.telemetry.gathered || 0) + (total - 4 - 4 * req.count);
+        return out;
+      }
+
       if (req.kind === K.REFERENCE_TABLE) {
         if (req.table < 0) { return null; }
         /* A FRESH decode, because this one is handed over and freed by whoever
@@ -1217,6 +1274,7 @@ mergeInto(LibraryManager.library, {
         NONE: 0, CACHE: 1, CONFIG_FILE: 2, SCRIPT: 3,
         REFERENCE_TABLE: 4, FILE_READ: 5, FILE_WRITE: 6,
         CACHE_PREFETCH: 7, DERIVED_READ: 8, DERIVED_WRITE: 9,
+        CACHE_GATHER: 10,
       },
       join: function (base, path) {
         return base && base.length ? `${base}/${path}` : path;
