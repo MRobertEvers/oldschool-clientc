@@ -2447,6 +2447,25 @@ test-cs2-callee: $(OBJ_DIR) $(OBJS_NO_MAIN)
 		cs2vm2/test/callee_memory_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_callee_memory_test
 
+# A client script never waits on an asset (task_cs2_run.c, k_task_cs2_may_wait):
+# the inline group mount, the late sprite and font, a gosub to an absent script,
+# and the debug build's assert for a plan outside the allowlist.
+.PHONY: test-cs2-nowait
+test-cs2-nowait: $(OBJ_DIR) $(OBJS)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/cs2_nowait_test$(PLATFORM_EXE_SUFFIX) \
+		app/test/cs2_nowait_test.c \
+		$(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/cs2_nowait_test$(PLATFORM_EXE_SUFFIX)
+
+# The provider's LRU of prepared client scripts (engine/cache_provider.h,
+# clientscript_lru): decode on a miss, the bound, recency, never evicting a
+# script on a live VM's call stack, and eviction freeing everything.
+.PHONY: test-cs2-script-lru
+test-cs2-script-lru: $(OBJ_DIR) $(OBJS_NO_MAIN)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_script_lru_test \
+		engine/test/cs2_script_lru_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/cs2_script_lru_test
+
 # CHILDREN_FINDNEXTID (214) - the iterator step proc 8490 loops on. Own .PHONY
 # line for the same reason as the targets above it.
 .PHONY: test-cs2-children-findnextid
@@ -3472,7 +3491,7 @@ test-uitree-keyboard-owner: $(OBJ_DIR)
 test-worldmap-drag: $(OBJ_DIR) $(OBJ_DIR)/hmap.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/worldmap_drag_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		game/test/rs_worldmap_drag_test.c game/rs_worldmap_drag.c game/rs_worldmap.c \
-		engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_worldmap_from_rscache.c \
+		engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c engine/torirs_worldmap_from_rscache.c \
 		$(OBJ_DIR)/hmap.o $(LDFLAGS)
 	./$(OBJ_DIR)/worldmap_drag_test$(PLATFORM_EXE_SUFFIX)
 
@@ -3483,7 +3502,7 @@ test-worldmap-drag: $(OBJ_DIR) $(OBJ_DIR)/hmap.o
 test-cache-provider-invalidate: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_unity.o \
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cache_provider_invalidate_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
-		engine/test/cache_provider_invalidate_test.c engine/cache_provider.c engine/cache_provider_obj_index.c \
+		engine/test/cache_provider_invalidate_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c \
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
 		engine/dat2/dat2_group_cache.c engine/torirs_db.c engine/torirs_component_hook.c \
@@ -3499,7 +3518,7 @@ test-cache-provider-invalidate: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_
 test-cache-provider-obj-index: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_unity.o \
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/obj_index_memo_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
-		engine/test/obj_index_memo_test.c engine/cache_provider.c engine/cache_provider_obj_index.c \
+		engine/test/obj_index_memo_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c \
 		engine/obj_icon_memo.c \
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
@@ -3567,7 +3586,7 @@ test-env-values: $(OBJ_DIR)
 test-world-seq-source: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/hmap.o
 	$(CC) $(CFLAGS) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/world_seq_source_test $(TORIMEM_SRCS) \
 		engine/test/world_seq_source_toridraw_test.c engine/world_seq_source_toridraw.c \
-		engine/cache_provider.c engine/cache_provider_obj_index.c world/world.c world/entity_pathing.c world/entity_pool.c \
+		engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c world/world.c world/entity_pathing.c world/entity_pool.c \
 		perf/torirs_perf.c $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/hmap.o
 	./$(OBJ_DIR)/world_seq_source_test
 
