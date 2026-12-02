@@ -1580,14 +1580,19 @@ WB_OBJS = $(OBJ_DIR)/world_builder.o \
 # with old lane flags could be silently relinked after its ABI contract
 # changed. Keep each Windows lane's effective flags in a timestamped
 # prerequisite and update it only when their contents actually change.
+# A stamp's recipe runs in every sub-make that asks for $(OBJS) -- several
+# at once under -j (test-editor's members each run `$(MAKE) $(OBJS)`) -- so
+# each writes a temp file named for its own shell and renames it in the same
+# line: a shared `$@.tmp` was moved away by one while another cmp'd or mv'd it.
 ifneq ($(filter $(PLATFORM),win32 win64),)
 WINDOWS_FLAGS_STAMP := $(OBJ_DIR)/.effective_flags
 .PHONY: FORCE_WINDOWS_FLAGS
 FORCE_WINDOWS_FLAGS:
 
 $(WINDOWS_FLAGS_STAMP): FORCE_WINDOWS_FLAGS | $(OBJ_DIR)
-	@{ printf '%s\n' '$(CC)'; printf '%s\n' '$(CFLAGS)'; printf '%s\n' '$(LDFLAGS)'; } > '$@.tmp'
-	@if ! cmp -s '$@.tmp' '$@'; then mv '$@.tmp' '$@'; else rm -f '$@.tmp'; fi
+	@tmp='$@.tmp.'$$$$; \
+	{ printf '%s\n' '$(CC)'; printf '%s\n' '$(CFLAGS)'; printf '%s\n' '$(LDFLAGS)'; } > "$$tmp" && \
+	if cmp -s "$$tmp" '$@'; then rm -f "$$tmp"; else mv -f "$$tmp" '$@'; fi
 
 $(OBJS): $(WINDOWS_FLAGS_STAMP)
 endif
@@ -1603,8 +1608,9 @@ LTO_MODE_STAMP := $(OBJ_DIR)/.lto_mode
 FORCE_LTO_MODE:
 
 $(LTO_MODE_STAMP): FORCE_LTO_MODE | $(OBJ_DIR)
-	@printf '%s\n' '$(OPT_RELEASE_CFLAGS)' > '$@.tmp'
-	@if ! cmp -s '$@.tmp' '$@'; then mv '$@.tmp' '$@'; else rm -f '$@.tmp'; fi
+	@tmp='$@.tmp.'$$$$; \
+	printf '%s\n' '$(OPT_RELEASE_CFLAGS)' > "$$tmp" && \
+	if cmp -s "$$tmp" '$@'; then rm -f "$$tmp"; else mv -f "$$tmp" '$@'; fi
 
 $(OBJS): $(LTO_MODE_STAMP)
 endif
