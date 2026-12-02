@@ -1976,7 +1976,7 @@ IoServer_Usage(FILE* out)
         "               web editor's link to it (off by default)\n"
         "  --page-query send a bare GET / to /?<QUERY> -- the page's command\n"
         "               line, so a profile's URL stays http://host:port/ (the map\n"
-        "               editor's: 'args=--manifest,manifests/manifest_osrs242_mapeditor.ini')\n"
+        "               editor's: 'args=--manifest,manifests/manifest_osrs243_mapeditor.ini')\n"
         "  --telemetry-dir  where POST /telemetry (the page's black box) appends\n"
         "               one <UTC date>.jsonl per day (default logs/telemetry)\n"
         "  --js5-port   also serve the cache over JS5 (raw TCP or WebSocket) on\n"

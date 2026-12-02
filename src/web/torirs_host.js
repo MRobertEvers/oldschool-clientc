@@ -272,7 +272,7 @@
     return scheme + location.host + new URL(given, location.href).pathname;
   }
 
-  const EDITOR_VIEW_MANIFEST = 'manifests/manifest_osrs242_mapeditor.ini';
+  const EDITOR_VIEW_MANIFEST = 'manifests/manifest_osrs243_mapeditor.ini';
 
   function editorViewBoot(query, argv, location) {
     if (query.get('editor_view') !== '1') { return { args: argv, socketUrl: null, error: null }; }
@@ -796,7 +796,7 @@
    * page stops: there is no read-only in-memory editor to fall back to.
    * Returns false when the boot must stop.
    */
-  const EDITOR_DAEMON_HINT = './launch run osrs242-mapeditor-web';
+  const EDITOR_DAEMON_HINT = './launch run osrs243-mapeditor-web';
   /* `--maped` for this boot's editor windows: the daemon on io_server's own
    * machine, at the manifest's port. */
   let editorMapedArg = null;

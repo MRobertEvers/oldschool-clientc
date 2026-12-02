@@ -32,7 +32,7 @@ MAPED_CLIENT_SRCS += $(LIVE_HOST_SRCS)
 # Refuses a live cache inside the content tree: the tree is a build's input.
 MAPED_LIVE_CACHE ?=
 MAPED_MAP_ARCHIVES ?=
-MAPED_CACHE_REV ?= osrs242
+MAPED_CACHE_REV ?= $(OSRS_REV)
 .PHONY: maped-client-cache
 maped-client-cache:
 	@test -n "$(MAPED_LIVE_CACHE)" || { echo "maped-client-cache: MAPED_LIVE_CACHE is required" >&2; exit 2; }
