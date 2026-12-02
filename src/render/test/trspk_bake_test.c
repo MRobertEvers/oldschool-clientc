@@ -1298,6 +1298,7 @@ test_stage_buffer_remade_keeps_world_drawn(void)
     fake_init(&f, caps_default());
     in_place(&f, 1, 200);
     (void)until_whole(&f, 200);
+    f.scene->next_batch_id = 2; /* the scene's stage id is the build's */
     stage_begin(&f, 2, 200);
     adds_sent(&f, true);
     (void)until_prepared(&f);
@@ -1309,6 +1310,91 @@ test_stage_buffer_remade_keeps_world_drawn(void)
     CHECK(frame(&f, 200, 0u) == 0, "a drawn record was held");
     (void)until_prepared(&f);
     CHECK(f.bake.stage_prepared_said, "the stage was never prepared again");
+    fake_free(&f);
+}
+
+/* The scene's stage swapped in by the commit's adoption, as
+ * app_world_job_commit does (ToriDraw_SceneAdoptPool emits the SWAP). */
+static void
+scene_adopt_stage(struct Fake* f)
+{
+    ToriDraw_SceneSetDeferredPool(f->scene, -1);
+    ToriDraw_SceneAdoptPool(f->scene, FAKE_STAGE_POOL, TORIDRAW_SCENE_POOL_STATIC);
+}
+
+/*
+ * logs/taskq/rebuild_bake_review3, finding 2: the app decides whether a frame
+ * is blanked (ToriDraw_SceneWorldPending) BEFORE the renderer takes that
+ * frame's BEGIN or SWAP. A BEGIN, or a SWAP of a stage not baked and up
+ * whole, must blank the frame it is queued in, not only the next one; a
+ * prepared stage's swap must not; a lane that does not say (Soft3D) never is.
+ */
+static void
+test_world_pending_before_the_renderer_takes_it(void)
+{
+    struct Fake f;
+    printf("TEST: a queued BEGIN or unprepared SWAP blanks its own frame\n");
+
+    /* An in-place build: the scene's BEGIN, before the renderer sees it. */
+    fake_init(&f, caps_default());
+    ToriDraw_SceneBatchBegin(f.scene);
+    ToriDraw_SceneBatchEnd(f.scene);
+    CHECK(ToriDraw_SceneWorldPending(f.scene), "a queued BEGIN did not blank the frame it was queued in");
+    in_place(&f, 1, 200); /* the renderer takes it */
+    CHECK(ToriDraw_SceneWorldPending(f.scene), "the renderer's replace path is not pending");
+    (void)until_whole(&f, 200);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "still pending once the build is whole");
+
+    /* A forced swap: a stage sent but not prepared. */
+    f.scene->next_batch_id = 2; /* the scene's stage id is the build's */
+    stage_begin(&f, 2, 200);
+    adds_sent(&f, true);
+    CHECK(!f.bake.stage_prepared_said, "the stage was prepared before a frame stepped");
+    scene_adopt_stage(&f);
+    CHECK(ToriDraw_SceneWorldPending(f.scene), "a queued unprepared SWAP did not blank its frame");
+    swap(&f, 2);
+    CHECK(ToriDraw_SceneWorldPending(f.scene), "the swapped-in unprepared stage is not pending");
+    (void)until_whole(&f, 200);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "still pending once the swapped-in build is whole");
+
+    /* A prepared stage: its swap is drawn at once, no frame blanked. */
+    f.scene->next_batch_id = 3; /* the scene's stage id is the build's */
+    stage_begin(&f, 3, 200);
+    adds_sent(&f, true);
+    (void)until_prepared(&f);
+    CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "the stage was never prepared");
+    scene_adopt_stage(&f);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "a prepared stage's SWAP blanked a frame");
+    swap(&f, 3);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "a prepared stage went on the replace path");
+    fake_free(&f);
+
+    /* A lane that does not prebake says "prepared" with nothing baked: its
+     * swap is on the replace path, and the scene knows it. */
+    {
+        struct TRSPK_BakeCaps caps = caps_default();
+        caps.stage_prebake = false;
+        fake_init(&f, caps);
+        in_place(&f, 1, 200);
+        (void)until_whole(&f, 200);
+        f.scene->next_batch_id = 2;
+        stage_begin(&f, 2, 200);
+        adds_sent(&f, true);
+        (void)until_prepared(&f);
+        CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "the unbaked stage was never said prepared");
+        scene_adopt_stage(&f);
+        CHECK(ToriDraw_SceneWorldPending(f.scene), "a prepared-unbaked SWAP did not blank its frame");
+        swap(&f, 2);
+        CHECK(ToriDraw_SceneWorldPending(f.scene), "the unbaked stage is not on the replace path");
+        fake_free(&f);
+    }
+
+    /* Soft3D says nothing of staging: nothing it is sent blanks a frame. */
+    fake_init(&f, caps_default());
+    ToriDraw_SceneSetBatchStaging(f.scene, false);
+    ToriDraw_SceneBatchBegin(f.scene);
+    ToriDraw_SceneBatchEnd(f.scene);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "a BEGIN blanked a lane that does not stage");
     fake_free(&f);
 }
 
@@ -1339,6 +1425,7 @@ main(void)
     test_pool_precreates_within_the_bound();
     test_pose_pages_never_written_in_flight();
     test_stage_buffer_remade_keeps_world_drawn();
+    test_world_pending_before_the_renderer_takes_it();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

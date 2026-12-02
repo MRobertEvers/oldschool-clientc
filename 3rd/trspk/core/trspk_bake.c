@@ -687,6 +687,9 @@ trspk_bake_event(
     {
         trspk_bake_slot_transient(bake, &bake->build->world);
         trspk_bake_set_replacing(bake, true);
+        /* The scene blanked the frames since it queued this
+         * (ToriDraw_SceneWorldPending); this renderer's word from here. */
+        ToriDraw_SceneWorldReplaceTaken(trspk_bake_scene(bake));
     }
     else if( event == TRSPK_BAKE_EV_CLEAR )
     {
@@ -714,6 +717,7 @@ trspk_bake_event(
         pool->stage_drawn_frame = bake->world_drawn_frame;
         pool->active_frame = bake->frame_serial;
         trspk_bake_set_replacing(bake, world->unbaked > 0u || world->uploaded_seq != world->baked_seq);
+        ToriDraw_SceneWorldReplaceTaken(trspk_bake_scene(bake));
     }
     if( event == TRSPK_BAKE_EV_END )
         trspk_bake_prof_event(bake, "end", world->record_count, world->unbaked);
@@ -1005,7 +1009,7 @@ trspk_bake_frame(
     if( trspk_world_build_stage_open(build) && !bake->caps.stage_prebake && !bake->stage_prepared_said &&
         ToriDraw_SceneStageBatchSent(trspk_bake_scene(bake)) )
     {
-        ToriDraw_SceneStageBatchMarkPrepared(trspk_bake_scene(bake), build->stage.batch_id);
+        ToriDraw_SceneStageBatchMarkPrepared(trspk_bake_scene(bake), build->stage.batch_id, false);
         bake->stage_prepared_said = true;
         if( bake->backend.stage_prepared )
             bake->backend.stage_prepared(bake->backend.ctx, build->stage.batch_id);
@@ -1080,7 +1084,7 @@ trspk_bake_frame(
             trspk_bake_release_uploaded(bake, stage, complete);
         if( complete && stage->unbaked == 0u )
         {
-            ToriDraw_SceneStageBatchMarkPrepared(trspk_bake_scene(bake), stage->batch_id);
+            ToriDraw_SceneStageBatchMarkPrepared(trspk_bake_scene(bake), stage->batch_id, true);
             if( !bake->stage_prepared_said )
             {
                 bake->stage_prepared_said = true;

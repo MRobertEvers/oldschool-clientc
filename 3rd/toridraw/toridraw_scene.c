@@ -1680,7 +1680,14 @@ bool
 ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene)
 {
     assert(scene);
-    return scene->world_pending;
+    return scene->world_pending || scene->world_replace_queued;
+}
+
+void
+ToriDraw_SceneWorldReplaceTaken(struct ToriDraw_Scene* scene)
+{
+    assert(scene);
+    scene->world_replace_queued = false;
 }
 
 void
@@ -1722,6 +1729,7 @@ ToriDraw_SceneStageBatchBegin(
     scene->staged_cursor = 0;
     scene->staged_sent = false;
     scene->staged_prepared = false;
+    scene->staged_whole = false;
     td_scene_emit(
         scene, TORIDRAW_EVENT_BATCH_STAGE_BEGIN, (scene->staged_batch_plus1 - 1), 0, 0, 0, NULL, NULL, NULL);
 }
@@ -1767,6 +1775,7 @@ ToriDraw_SceneStageBatchStep(
             NULL);
         adds++;
         scene->staged_prepared = false;
+        scene->staged_whole = false;
     }
     scene->staged_sent = true;
     return true;
@@ -1775,11 +1784,15 @@ ToriDraw_SceneStageBatchStep(
 void
 ToriDraw_SceneStageBatchMarkPrepared(
     struct ToriDraw_Scene* scene,
-    int batch_id)
+    int batch_id,
+    bool whole)
 {
     assert(scene);
     if( scene->staged_batch_plus1 == batch_id + 1 && scene->staged_sent )
+    {
         scene->staged_prepared = true;
+        scene->staged_whole = whole;
+    }
 }
 
 void
@@ -1789,7 +1802,10 @@ ToriDraw_SceneStageBatchMarkUnprepared(
 {
     assert(scene);
     if( scene->staged_batch_plus1 == batch_id + 1 )
+    {
         scene->staged_prepared = false;
+        scene->staged_whole = false;
+    }
 }
 
 bool
@@ -1821,6 +1837,7 @@ ToriDraw_SceneStageBatchForget(struct ToriDraw_Scene* scene)
     /* The renderer that was building a world goes with it; the next one
      * replays the scene and says again (trspk_bake). */
     scene->world_pending = false;
+    scene->world_replace_queued = false;
     scene->stage_gpu_cap = 0u;
     if( scene->staged_batch_plus1 == 0 )
         return;
@@ -1838,6 +1855,7 @@ ToriDraw_SceneStageBatchForget(struct ToriDraw_Scene* scene)
     scene->staged_cursor = 0;
     scene->staged_sent = false;
     scene->staged_prepared = false;
+    scene->staged_whole = false;
 }
 
 void
@@ -1848,6 +1866,9 @@ ToriDraw_SceneAdoptPool(
 {
     bool batch;
     bool staged;
+    /* An element of the stage sent to it again here: the renderer has to
+     * bake it after the swap, so the swap is not of a whole stage. */
+    bool resent = false;
 
     assert(scene);
     assert(from_pool >= 0);
@@ -1890,6 +1911,8 @@ ToriDraw_SceneAdoptPool(
         if( staged && element->stage_emitted )
             element->stage_emitted = false;
         else if( batch )
+        {
+            resent = resent || staged;
             td_scene_emit(
                 scene,
                 TORIDRAW_EVENT_BATCH_MODEL_ADD,
@@ -1900,6 +1923,7 @@ ToriDraw_SceneAdoptPool(
                 &element->model,
                 NULL,
                 NULL);
+        }
         else
             td_scene_emit(scene, TORIDRAW_EVENT_MODEL_LOAD, 0, id, 0, 0, &element->model, NULL, NULL);
         /* Its tracks after its model, the order SetModel then SetAnimation
@@ -1919,6 +1943,11 @@ ToriDraw_SceneAdoptPool(
     }
     if( staged )
     {
+        /* Not baked and up whole (unprepared, prepared with nothing baked, or
+         * an element sent again above): the renderer takes the swap onto the
+         * replace path, so this frame is blanked already. */
+        if( scene->batch_staging_supported && (resent || !scene->staged_prepared || !scene->staged_whole) )
+            scene->world_replace_queued = true;
         td_scene_emit(
             scene, TORIDRAW_EVENT_BATCH_SWAP, (scene->staged_batch_plus1 - 1), 0, 0, 0, NULL, NULL, NULL);
         if( scene->next_batch_id < scene->staged_batch_plus1 )
@@ -2887,6 +2916,10 @@ ToriDraw_SceneBatchBegin(struct ToriDraw_Scene* scene)
     scene->batch_building = true;
     scene->current_batch_id = scene->next_batch_id++;
     scene->current_batch_element_count = 0;
+    /* A retained renderer takes a BEGIN onto the replace path: this frame is
+     * blanked already (ToriDraw_SceneWorldPending). */
+    if( scene->batch_staging_supported )
+        scene->world_replace_queued = true;
 
     td_scene_emit(
         scene, TORIDRAW_EVENT_BATCH_BEGIN, scene->current_batch_id, 0, 0, 0, NULL, NULL, NULL);

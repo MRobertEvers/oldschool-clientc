@@ -595,15 +595,19 @@ ToriDraw_SceneStageBatchStep(
     int max_adds);
 
 /**
- * The renderer's word that batch `batch_id` is baked and uploaded whole, as of
- * the events it has consumed. It drains the scene's events every frame before
+ * The renderer's word that batch `batch_id` is prepared, as of the events it
+ * has consumed: baked and uploaded whole (`whole`), or -- a lane that does not
+ * prebake a stage -- every add arrived, nothing baked (its swap then goes on
+ * the replace path, and the frame that swaps is blanked: the scene knows,
+ * ToriDraw_SceneWorldPending). It drains the scene's events every frame before
  * saying so, so once every add has been sent the word covers all of them;
  * said before that, it is ignored. A stale or unknown id is ignored.
  */
 void
 ToriDraw_SceneStageBatchMarkPrepared(
     struct ToriDraw_Scene* scene,
-    int batch_id);
+    int batch_id,
+    bool whole);
 
 /**
  * The renderer's word withdrawn: what it had prepared of batch `batch_id` is
@@ -657,8 +661,24 @@ ToriDraw_SceneSetWorldPending(
     struct ToriDraw_Scene* scene,
     bool pending);
 
+/**
+ * Whether the frame being built must draw no world: the renderer's word
+ * above, OR a world build queued for it that will put it on the replace path
+ * when it takes it -- a BATCH_BEGIN (an in-place build, the login's, a
+ * renderer's replay) or a BATCH_SWAP of a stage not baked and up whole (a
+ * forced swap, a lane that does not prebake, an element re-sent at the
+ * adoption). The app decides a frame's blanking before the renderer takes
+ * that frame's events; without the second half the first frame of every
+ * replace drew the entities on an empty viewport
+ * (logs/taskq/rebuild_bake_review3, finding 2).
+ */
 bool
 ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene);
+
+/** The renderer took the queued BEGIN or SWAP (trspk_bake): its own word
+ *  (ToriDraw_SceneSetWorldPending) is the answer from here. */
+void
+ToriDraw_SceneWorldReplaceTaken(struct ToriDraw_Scene* scene);
 
 /**
  * The retained renderer's GPU world bytes in use (its builds' buffers) and

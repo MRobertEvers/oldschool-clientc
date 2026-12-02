@@ -2357,6 +2357,14 @@ try_emit_world_draw_model(
 
     if( !frame->world || !frame->painters || !frame->scene )
         return false;
+    /* The renderer's world went onto the replace path inside this frame,
+     * after the app built its emit list -- a GPU lost at the frame's start
+     * (a D3D9 Reset): nothing of the world is drawn, not even the entities
+     * standing on it (they would float on the clear colour); the next frame's
+     * list carries the loading box (ToriDraw_SceneWorldPending). Not on the
+     * world-only iterator, which reads no scene state. */
+    if( !frame->world_only && ToriDraw_SceneWorldPending(frame->scene) )
+        return false;
 
     /*
      * A tile marker staged against a command already consumed goes first.

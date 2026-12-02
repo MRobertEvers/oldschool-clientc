@@ -1241,6 +1241,11 @@ struct ToriDraw_Scene
      *  (ToriDraw_SceneStageBatchMarkPrepared). */
     bool staged_sent;
     bool staged_prepared;
+    /** The renderer's "prepared" meant baked and uploaded WHOLE
+     *  (ToriDraw_SceneStageBatchMarkPrepared's `whole`); a lane that does
+     *  not prebake says prepared with nothing baked, and its swap goes on
+     *  the replace path. */
+    bool staged_whole;
     /** What one record of the renderer's last whole build cost its CPU
      *  vertex copy, in bytes (ToriDraw_SceneSetStageRecordBytes); 0: not
      *  known yet. */
@@ -1248,6 +1253,13 @@ struct ToriDraw_Scene
     /** The renderer's world is on the replace path: not whole, not drawn
      *  (ToriDraw_SceneSetWorldPending). */
     bool world_pending;
+    /** A world build the renderer has not taken yet puts it on the replace
+     *  path -- a BATCH_BEGIN, or a BATCH_SWAP of a stage that is not baked
+     *  and up whole -- so the frame built before the renderer takes it is
+     *  blanked too (ToriDraw_SceneWorldPending); cleared when it takes it
+     *  (ToriDraw_SceneWorldReplaceTaken). Only for a renderer that says so
+     *  (batch_staging_supported: the retained lanes, trspk_bake). */
+    bool world_replace_queued;
     /** The renderer's GPU world bytes in use and its cap for two builds
      *  (ToriDraw_SceneSetStageGpu); cap 0: the renderer keeps a CPU copy,
      *  and the heap decides. */
