@@ -10,6 +10,16 @@
 
 /* ---- blocks --------------------------------------------------------------- */
 
+/* Every block made, on any thread (a relaxed 32-bit atomic, lock-free on every
+ * lane, win32 included: only ever read as a total). */
+static uint32_t s_blocks_made;
+
+uint64_t
+TaskWorker_Threaded_BlocksMade(void)
+{
+    return (uint64_t)__atomic_load_n(&s_blocks_made, __ATOMIC_RELAXED);
+}
+
 struct TaskWorker_Wire*
 TaskWorker_Threaded_WireNew(int size)
 {
@@ -21,6 +31,7 @@ TaskWorker_Threaded_WireNew(int size)
     wire = ToriMem_Calloc(ToriMem_Net(), 1, (size_t)size);
     assert(wire);
     wire->size = size - (int)sizeof(struct TaskWorker_Wire);
+    __atomic_fetch_add(&s_blocks_made, 1, __ATOMIC_RELAXED);
     return wire;
 }
 

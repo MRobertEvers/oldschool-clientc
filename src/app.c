@@ -1699,17 +1699,14 @@ App_Shutdown(struct App* app)
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_IOBatch_Free(app->frame_runner.io);
     /* After the queues: every client closed its conversation in its free.
-     * A session that used a worker thread says what it did (a frame-locked
-     * run never does, so its log is unchanged). */
+     * A session that used a worker thread, or asked for one and was given
+     * none, says what it did (a frame-locked run never asks, so its log is
+     * unchanged); TORIRS_TASKWORKER_COUNTS asks for the line always. */
     {
         struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(app->workers);
 
-        if( st->opens_thread > 0 || st->lost > 0 )
-            fprintf(stderr,
-                "taskworker: opens %d inline %d thread; replies %d (dropped %d); restarts %d (locked %d); "
-                "lost %d; workers started %d stopped %d\n",
-                st->opens_inline, st->opens_thread, st->replies_thread, st->replies_dropped, st->restarts,
-                st->locked_restarts, st->lost, st->workers_started, st->workers_stopped);
+        if( st->opens_thread > 0 || st->lost > 0 || st->no_worker || getenv("TORIRS_TASKWORKER_COUNTS") )
+            TaskWorker_ServicePrintStats(app->workers);
     }
     TaskWorker_ServiceFree(app->workers);
     app->workers = NULL;

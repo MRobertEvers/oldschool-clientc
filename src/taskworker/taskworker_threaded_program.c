@@ -349,6 +349,40 @@ TaskWorker_StoreRelease(struct TaskWorker_Inbox* inbox)
     inbox->read_count = 0;
 }
 
+void*
+TaskWorker_ProgramReadNow(
+    struct TaskWorker_Program* program,
+    int table,
+    int archive,
+    int* size)
+{
+    struct TaskWorker_Inbox inbox;
+    void const* bytes;
+    void* copy = NULL;
+    int slot;
+
+    assert(program);
+    assert(size);
+    memset(&inbox, 0, sizeof(inbox));
+    inbox.program = program;
+    *size = 0;
+    slot = TaskWorker_StoreAsk(&inbox, table, archive, 0);
+    /* A disk answers inside the ask; anything later is not now. */
+    if( inbox.reads_pending == 0 )
+    {
+        bytes = TaskWorker_StoreBytesAt(&inbox, slot, size);
+        if( bytes )
+        {
+            copy = ToriMem_Memdup(ToriMem_Assets(), bytes, (size_t)*size);
+            assert(copy);
+        }
+    }
+    if( !copy )
+        *size = 0;
+    TaskWorker_InboxRetire(&inbox);
+    return copy;
+}
+
 void
 TaskWorker_InboxRetire(struct TaskWorker_Inbox* inbox)
 {

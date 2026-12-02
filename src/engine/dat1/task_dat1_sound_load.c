@@ -33,13 +33,14 @@
  * (Task_Dat1SoundRender, on the deferred queue): the load is a table load on
  * the parallel queue, the render the heavy half the owner's rule time-slices
  * (inline, sliced, or on the worker thread in an unlocked run). Anywhere but
- * the asset queue -- run by hand (CacheProvider_SoundRenderFinish), inline by
- * a main-queue task, inline in a detached task -- the load runs the client
- * inline, as the dat2 load does. The bank has no per-record address in the store, so
- * the load prepares the record itself: trimmed here, on the bank's record,
- * as it always was (the first load of an id takes the lead-in, and the trim
- * is idempotent after that), then encoded and handed to the client, which
- * sends it and adds the sound in the step that reads the reply.
+ * the asset queue -- inline by a main-queue task, inline in a detached task --
+ * the load runs the client inline, as the dat2 load does. The bank has no
+ * per-record address in the store, so the load prepares the record itself:
+ * trimmed here, on the bank's record, as it always was (the first load of an
+ * id takes the lead-in, and the trim is idempotent after that), and handed to
+ * the client, which asks for its render (a worker thread is sent it encoded;
+ * the inline render renders the bank's effect itself) and adds the sound in
+ * the step that reads the answer.
  */
 
 struct Task_Dat1SoundLoad
@@ -61,9 +62,8 @@ struct Task_Dat1SoundRender
     struct Dat1BuildCache* bc;
     int sound_id;
     int queue_delay;
-    /* The encoded, trimmed record (owned until it is sent). */
-    uint8_t* record;
-    uint32_t record_size;
+    /* The bank's effect, trimmed (borrowed: the bank outlives the render). */
+    struct RSCache_SoundEffect const* effect;
     /* The render's conversation (TaskWorker_SoundRender). */
     struct TaskWorker_Client worker;
 };
@@ -78,21 +78,27 @@ Task_Dat1SoundRender_Run(
     PT_BEGIN(&task->pt);
 
     TaskWorker_SoundRender_ClientOpen(io, &task->worker, CacheProvider_Profile(&task->bc->base), task->sound_id);
-    TaskWorker_SoundRender_ClientRenderTrimmed(
-        io, &task->worker, task->queue_delay, task->record, (int)task->record_size);
-    ToriMem_Free(ToriMem_Assets(), task->record);
-    task->record = NULL;
+    /* An owner with a deadline may finish an inline render under way
+     * (CacheProvider_SoundRenderFinish). */
+    CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, &task->worker);
+    TaskWorker_SoundRender_ClientRenderEffect(io, &task->worker, task->effect, task->queue_delay);
     TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
-
+    /* MISSING here is a thread lost: ask again, which goes inline. */
+    while( TaskWorker_SoundRender_ClientStatus(&task->worker) == TASKWORKER_SOUND_MISSING )
     {
-        struct TaskWorker_SoundRenderPcmView pcm;
+        TaskWorker_SoundRender_ClientRenderEffect(io, &task->worker, task->effect, task->queue_delay);
+        TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
+    }
+    CacheProvider_SoundRenderEnd(&task->bc->base, &task->task);
 
-        /* Another load may have put it there while this one rendered. */
-        if( TaskWorker_SoundRender_ClientRenderReply(&task->worker, &pcm) == TASKWORKER_SOUND_RENDERED &&
-            !CacheProvider_SoundHas(&task->bc->base, task->sound_id) )
+    /* Another load may have put it there while this one rendered. */
+    if( TaskWorker_SoundRender_ClientStatus(&task->worker) == TASKWORKER_SOUND_RENDERED &&
+        !CacheProvider_SoundHas(&task->bc->base, task->sound_id) )
+    {
+        struct ToriRS_Sound* sound = TaskWorker_SoundRender_ClientTakeSound(&task->worker, task->sound_id);
+
+        if( sound )
         {
-            struct ToriRS_Sound* sound = ToriRS_SoundFromWorkerPcm(task->sound_id, &pcm);
-
             CacheProvider_SoundAdd(&task->bc->base, task->sound_id, sound);
             if( getenv("TORIRS_AUDIO_DEBUG") )
                 TORIRS_LOG("dat1 sound: effect %d rendered, %d samples, delay %d ticks\n",
@@ -110,9 +116,10 @@ Task_Dat1SoundRender_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat1SoundRender* task = (struct Task_Dat1SoundRender*)task_base;
 
-    /* A reply on its way is dropped. */
+    /* No longer a render an owner can finish; a reply on its way is
+     * dropped. */
+    CacheProvider_SoundRenderEnd(&task->bc->base, task_base);
     TaskWorker_ClientClose(&task->worker);
-    ToriMem_Free(ToriMem_Assets(), task->record);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
@@ -121,19 +128,18 @@ static struct ToriRS_TaskVTable Task_Dat1SoundRender_VTable = {
     .free = Task_Dat1SoundRender_Free,
 };
 
-/* The client for `record` (`record_size` bytes), which it takes. */
+/* The client for the bank's `effect`, trimmed by `queue_delay` ticks. */
 static struct ToriRS_Task*
 create_render(
     struct Dat1BuildCache* bc,
     int sound_id,
     int queue_delay,
-    uint8_t* record,
-    uint32_t record_size)
+    struct RSCache_SoundEffect const* effect)
 {
     struct Task_Dat1SoundRender* task;
 
     assert(bc);
-    assert(record);
+    assert(effect);
     task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
     assert(task);
     task->task.vtable = &Task_Dat1SoundRender_VTable;
@@ -141,8 +147,7 @@ create_render(
     task->bc = bc;
     task->sound_id = sound_id;
     task->queue_delay = queue_delay;
-    task->record = record;
-    task->record_size = record_size;
+    task->effect = effect;
     PT_INIT(&task->pt);
     return &task->task;
 }
@@ -187,21 +192,9 @@ Task_Dat1SoundLoad_Run(
     }
 
     /* Trimmed here, before the render, as ToriRS_SoundFromRSCache orders it
-     * (it moves the tone starts, which size the render), and encoded for the
-     * client: the worker renders it as it stands. */
-    CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, io->workers);
-    {
-        struct RSCache_SoundEffect const* effect = bank->effects[task->sound_id];
-        struct RSCache const* profile = CacheProvider_Profile(&task->bc->base);
-        int const queue_delay = RSCache_SoundEffectTrim(bank->effects[task->sound_id]);
-        uint32_t const bound = RSCache_SoundEffectEncodeBound(effect);
-        uint8_t* record = ToriMem_Alloc(ToriMem_Assets(), bound);
-        uint32_t const size = RSCache_SoundEffectEncode(profile, effect, record, bound);
-
-        assert(record);
-        assert(size > 0);
-        task->pt.user = create_render(task->bc, task->sound_id, queue_delay, record, size);
-    }
+     * (it moves the tone starts, which size the render). */
+    task->pt.user = create_render(task->bc, task->sound_id, RSCache_SoundEffectTrim(bank->effects[task->sound_id]),
+        bank->effects[task->sound_id]);
     if( Task_QueueOf(&task->task) && Task_QueueOf(&task->task) == task->bc->base.asset_queue )
     {
         /* On the asset queue (a table load), which is pumped without a
@@ -221,7 +214,6 @@ Task_Dat1SoundLoad_Run(
          * inline in a detached task, detached already. */
         TASK_AWAITEX(&task->task, &task->pt, io, NULL);
     }
-    CacheProvider_SoundRenderEnd(&task->bc->base, &task->task);
 
     PT_END(&task->pt);
 }
@@ -229,10 +221,6 @@ Task_Dat1SoundLoad_Run(
 static void
 Task_Dat1SoundLoad_Free(struct ToriRS_Task* task_base)
 {
-    struct Task_Dat1SoundLoad* task = (struct Task_Dat1SoundLoad*)task_base;
-
-    /* No longer a render an owner can finish. */
-    CacheProvider_SoundRenderEnd(&task->bc->base, task_base);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

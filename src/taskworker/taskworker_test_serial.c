@@ -1,6 +1,8 @@
 /*
- * The serialized placement: a worker half run on the game thread as its
- * client's awaited child, every message and reply a block, its store reads
+ * The serialized TEST placement (TASKWORKER_IMPL_TEST_SERIAL), reachable only
+ * through a test service (TaskWorker_ServiceNewTest) and the world rebuild's
+ * interim open: a worker half run on the game thread as its client's awaited
+ * child, every message and reply a block, its store reads
  * through the game thread's own read-only store (the service's program). See
  * taskworker.h.
  */
@@ -9,7 +11,7 @@
 #include <assert.h>
 #include <string.h>
 
-/* A fresh inline half from the kept start (the old one, if any, freed). */
+/* A fresh serialized half from the kept start (the old one, if any, freed). */
 void
 taskworker_serial_fresh_half(struct TaskWorker_Client* client)
 {
@@ -23,18 +25,19 @@ taskworker_serial_fresh_half(struct TaskWorker_Client* client)
     client->half_answered = 0;
 }
 
-/* Inline from here, in a fresh half that is replayed every logged message
- * (STATEFUL; a STATELESS conversation logs none) before the message out. The
- * inline step feeds them (client_run_inline). */
+/* Serialized from here (a test service's placement, or a test or interim
+ * conversation's restart), in a fresh half that is replayed every logged
+ * message (STATEFUL; a STATELESS conversation logs none) before the message
+ * out. The serialized step feeds them (taskworker_serial_step). */
 void
 taskworker_serial_open(struct TaskWorker_Client* client)
 {
-    client->placement = TASKWORKER_PLACE_INLINE;
+    client->impl = TASKWORKER_IMPL_TEST_SERIAL;
     taskworker_serial_fresh_half(client);
     client->replay_at = 0;
 }
 
-/* The inline half has replied: take it, and end the half if it ended. */
+/* The serialized half has replied: take it, and end the half if it ended. */
 static void
 serial_take(
     struct TaskWorker_Client* client,
@@ -52,7 +55,7 @@ serial_take(
     }
 }
 
-/* Run the inline half in `io`, feeding it what it should answer: the logged
+/* Run the serialized half in `io`, feeding it what it should answer: the logged
  * messages a restart replays, then the message out. 1: the message out is
  * answered. 0: the client yields (parked on a store read, or its slice). */
 int

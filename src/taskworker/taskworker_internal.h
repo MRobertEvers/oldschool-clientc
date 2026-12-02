@@ -14,8 +14,15 @@
  *                                 start and stop, transport, admission,
  *                                 conversations, loss; the client's threaded
  *                                 side
- *   taskworker_test_serial.c      the serialized placement: a worker half run
- *                                 on the game thread with serialized replies
+ *   taskworker_test_serial.c      the serialized TEST placement: a worker half
+ *                                 run on the game thread with serialized
+ *                                 replies, and a test restart's replay
+ *   taskworker_inline.c           TaskWorker_Inline: the inline rows' table,
+ *                                 the runner of a pair's direct task, the
+ *                                 inline memo
+ *   taskworker_client.c           the client's front: the one choice
+ *                                 (TaskWorker_ClientChoose), the await, the
+ *                                 close, whichever implementation
  */
 
 #include "taskworker/taskworker.h"
@@ -51,6 +58,7 @@ struct TaskWorker_Hosted
     int answered;
 };
 
+/* A worker program (taskworker.h): a thread's halves, store and memo. */
 struct TaskWorker_Program
 {
     struct TaskWorker_StoreConfig config;
@@ -95,11 +103,22 @@ struct TaskWorker_Conversation
     size_t peak_bytes;
 };
 
+/* The game thread's end of the machinery: one per session. */
 struct TaskWorker_Service
 {
     struct TaskWorker_StoreConfig config;
-    /* The inline placement's store and memo. */
+    /* Made by TaskWorker_ServiceNewTest: reaches the serialized placement. */
+    int test;
+    /* The serialized test placement's store and memo. */
     struct TaskWorker_Program* inline_program;
+    /* TaskWorker_Inline's memo (TaskWorker_Inline_Keep). */
+    struct
+    {
+        uint32_t key;
+        void* value;
+        void (*free_value)(void*);
+    } inline_kept[TASKWORKER_PROGRAM_KEPT_MAX];
+    int inline_kept_count;
     struct Platform_Worker* worker;
     int budget_asked;
     struct Platform_WorkerBudget budget;
@@ -174,6 +193,45 @@ void
 taskworker_threaded_let_go(
     struct TaskWorker_Service* service,
     struct TaskWorker_Client* client);
+
+/* Would a conversation of `peak_bytes` get a thread now? Starts nothing.
+ * `count_refusal`: count a refusal for room alone (an open's ask, not a
+ * probe's). */
+int
+taskworker_threaded_admits(
+    struct TaskWorker_Service* service,
+    size_t peak_bytes,
+    int count_refusal);
+
+/* The worker to open on, starting one if none runs; NULL when the rule says
+ * no thread. */
+struct Platform_Worker*
+taskworker_threaded_worker(
+    struct TaskWorker_Service* service,
+    size_t peak_bytes);
+
+/* The client's threaded (and test) side, for the front (taskworker_client.c). */
+int
+taskworker_threaded_step(
+    struct ToriRS_Task* task,
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client);
+
+void
+taskworker_threaded_close(struct TaskWorker_Client* client);
+
+/* The inline side (taskworker_inline.c). */
+int
+taskworker_inline_step(
+    struct ToriRS_Task* task,
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client);
+
+void
+taskworker_inline_close(struct TaskWorker_Client* client);
+
+void
+taskworker_inline_memo_free(struct TaskWorker_Service* service);
 
 /* Park `task` on the client's wake, primed by `owner` if it is not. */
 void

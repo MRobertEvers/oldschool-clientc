@@ -7,12 +7,11 @@
 #include "taskworker/taskworker_internal.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* ---- the service: the game thread's end ---------------------------------------------- */
-
-
 
 struct TaskWorker_Service*
 TaskWorker_ServiceNew(struct TaskWorker_StoreConfig const* config)
@@ -31,6 +30,15 @@ TaskWorker_ServiceNew(struct TaskWorker_StoreConfig const* config)
         service->idle_ms = (uint64_t)strtoull(idle, NULL, 10);
     ToriRS_TriggerOwner_Init(&service->thread_owner, TORIRS_OWNER_EXTERNAL, "worker thread");
     ToriRS_TriggerOwner_Init(&service->store_owner, TORIRS_OWNER_EXTERNAL, "store");
+    return service;
+}
+
+struct TaskWorker_Service*
+TaskWorker_ServiceNewTest(struct TaskWorker_StoreConfig const* config)
+{
+    struct TaskWorker_Service* service = TaskWorker_ServiceNew(config);
+
+    service->test = 1;
     return service;
 }
 
@@ -53,6 +61,7 @@ TaskWorker_ServiceFree(struct TaskWorker_Service* service)
         assert(!service->conversations[i].client && "a client outlived its worker service");
     service_stop_worker(service);
     TaskWorker_ProgramFree(service->inline_program);
+    taskworker_inline_memo_free(service);
     ToriRS_TriggerOwner_End(&service->thread_owner, 0);
     ToriRS_TriggerOwner_End(&service->store_owner, 0);
     ToriMem_Free(ToriMem_Assets(), service->conversations);
@@ -75,6 +84,23 @@ TaskWorker_ServiceStats(struct TaskWorker_Service const* service)
     return &service->stats;
 }
 
+void
+TaskWorker_ServicePrintStats(struct TaskWorker_Service const* service)
+{
+    struct TaskWorker_Stats const* st;
+
+    assert(service);
+    st = &service->stats;
+    fprintf(stderr,
+        "taskworker: opens %d thread %d inline %d serial; asks %d thread %d inline %d serial; replies %d "
+        "(dropped %d); threads lost %d (locked %d); restarts %d; refused for room %d; lost %d; workers "
+        "started %d stopped %d%s; blocks %llu\n",
+        st->opens_thread, st->opens_inline, st->opens_serial, st->sends_thread, st->asks_inline, st->sends_serial,
+        st->replies_thread, st->replies_dropped, st->threads_lost, st->locked_restarts, st->restarts,
+        st->refused_room, st->lost, st->workers_started, st->workers_stopped, st->no_worker ? " (none given)" : "",
+        (unsigned long long)TaskWorker_Threaded_BlocksMade());
+}
+
 int
 TaskWorker_ServiceHasWorker(struct TaskWorker_Service const* service)
 {
@@ -92,6 +118,13 @@ TaskWorker_ServiceInlineProgram(struct TaskWorker_Service* service)
         TaskWorker_ProgramConfigure(service->inline_program, &service->config);
     }
     return service->inline_program;
+}
+
+int
+TaskWorker_ServiceInlineProgramMade(struct TaskWorker_Service const* service)
+{
+    assert(service);
+    return service->inline_program != NULL;
 }
 
 void
@@ -131,13 +164,11 @@ taskworker_threaded_worker_alive(struct TaskWorker_Service* service)
     return 1;
 }
 
-/* A worker to open on, starting one if there is none: NULL when the platform
- * has none to give. */
-/* Would a conversation of `peak_bytes` get a thread now? Starts nothing. */
-static int
-service_admits(
+int
+taskworker_threaded_admits(
     struct TaskWorker_Service* service,
-    size_t peak_bytes)
+    size_t peak_bytes,
+    int count_refusal)
 {
     if( !service->threads_allowed || service->worker_lost )
         return 0;
@@ -147,22 +178,29 @@ service_admits(
     {
         Platform_Worker_Budget(&service->budget);
         service->budget_asked = 1;
+        if( service->budget.workers <= 0 )
+            service->stats.no_worker = 1;
     }
     if( service->budget.workers <= 0 )
         return 0;
-    /* Admission, in total: a half that would take the halves the worker
-     * already hosts past its heap runs inline. Nothing is held for room. */
+    /* Admission, in total: a conversation that would take the halves the
+     * worker already hosts past its heap is not given the thread. Nothing is
+     * held for room. */
     if( service->admitted_bytes + peak_bytes > service->budget.heap_bytes )
+    {
+        if( count_refusal )
+            service->stats.refused_room++;
         return 0;
+    }
     return 1;
 }
 
-static struct Platform_Worker*
-service_worker(
+struct Platform_Worker*
+taskworker_threaded_worker(
     struct TaskWorker_Service* service,
     size_t peak_bytes)
 {
-    if( !service_admits(service, peak_bytes) )
+    if( !taskworker_threaded_admits(service, peak_bytes, 1) )
         return NULL;
     if( !service->worker )
     {
@@ -176,7 +214,8 @@ service_worker(
             return NULL;
         }
         service->stats.workers_started++;
-        config = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockCopy(&service->config, (int)sizeof(service->config)));
+        config = TaskWorker_Threaded_BlockWire(
+            TaskWorker_Threaded_BlockCopy(&service->config, (int)sizeof(service->config)));
         config->what = TASKWORKER_WIRE_CONFIG;
         service_post(service, config);
     }
@@ -373,25 +412,42 @@ TaskWorker_ServicePump(
         service_stop_worker(service);
 }
 
-/* ---- the client --------------------------------------------------------------------- */
+/* ---- TaskWorker_Threaded: the client's side ---------------------------------------- */
 
-int
-TaskWorker_ClientOpened(struct TaskWorker_Client const* client)
-{
-    assert(client);
-    return client->placement != TASKWORKER_PLACE_NONE;
-}
-
-/* A thread conversation goes inline, the only two ways one can: its worker
- * died, or the run became frame-locked. The thread's reply, if it comes, is
- * dropped. */
+/* A THREADED conversation whose thread is gone ends here: no reply will come
+ * (one on its way is dropped), and its await answers LOST. */
 static void
-client_restart_inline(struct TaskWorker_Client* client)
+threaded_end_lost(struct TaskWorker_Client* client)
 {
-    assert(client->placement == TASKWORKER_PLACE_THREAD);
+    assert(client->impl == TASKWORKER_IMPL_THREADED);
+    assert(!client->serial_fallback);
     if( client->conversation )
         taskworker_threaded_let_go(client->service, client);
     /* Nothing more will fire it from the thread. */
+    ToriRS_Trigger_Retire(&client->wake);
+    TaskWorker_Threaded_BlockFree(client->message);
+    client->message = NULL;
+    TaskWorker_Threaded_BlockFree(client->reply);
+    client->reply = NULL;
+    client->out = 1;
+    client->replied = 1;
+    client->reply_op = TASKWORKER_REPLY_LOST;
+    client->ended = 1;
+    client->thread_lost = 1;
+    client->lost = 0;
+    client->service->stats.threads_lost++;
+}
+
+/* A test (or interim) conversation goes serialized after its thread is gone:
+ * its worker died, or the run became frame-locked. The thread's reply, if it
+ * comes, is dropped. */
+static void
+threaded_restart_serial(struct TaskWorker_Client* client)
+{
+    assert(client->impl == TASKWORKER_IMPL_THREADED);
+    assert(client->serial_fallback);
+    if( client->conversation )
+        taskworker_threaded_let_go(client->service, client);
     ToriRS_Trigger_Retire(&client->wake);
     client->lost = 0;
     client->restarts++;
@@ -399,41 +455,60 @@ client_restart_inline(struct TaskWorker_Client* client)
     taskworker_serial_open(client);
 }
 
-int
-TaskWorker_ClientWouldThread(
-    struct ToriRS_IOBatch* io,
-    int kind,
-    size_t peak_bytes)
+/* The thread is gone: the conversation ends LOST, or restarts serialized. */
+static void
+threaded_thread_gone(struct TaskWorker_Client* client)
 {
-    struct TaskWorker_Type const* type;
-
-    assert(io);
-    assert(io->task);
-    type = TaskWorker_TypeOf(kind);
-    if( !io->workers || !Task_Detached(io->task) )
-        return 0;
-    return service_admits(io->workers, peak_bytes ? peak_bytes : type->peak_bytes);
+    if( client->serial_fallback )
+        threaded_restart_serial(client);
+    else
+        threaded_end_lost(client);
 }
 
-void
-TaskWorker_ClientOpen(
+/* The open's common part: the client zeroed and named. */
+static void
+threaded_client_init(
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client,
     int kind,
     void* start)
 {
-    TaskWorker_ClientOpenPeak(io, client, kind, start, 0);
+    memset(client, 0, sizeof(*client));
+    client->kind = kind;
+    client->service = io->workers;
+    client->task = io->task;
+    client->start = start;
+    ToriRS_Trigger_Init(&client->wake, "worker reply");
+}
+
+/* Open on the worker `worker` (just admitted): the OPEN posted. */
+static void
+threaded_open_on_thread(
+    struct TaskWorker_Client* client,
+    size_t peak)
+{
+    struct TaskWorker_Service* service = client->service;
+    struct TaskWorker_Wire* open;
+
+    client->impl = TASKWORKER_IMPL_THREADED;
+    client->conversation = service_conversation_add(service, client, peak);
+    open = TaskWorker_Threaded_BlockWire(
+        TaskWorker_Threaded_BlockCopy(client->start, TaskWorker_Threaded_BlockSize(client->start)));
+    open->what = TASKWORKER_WIRE_OPEN;
+    open->conversation = client->conversation;
+    open->code = client->kind;
+    service_post(service, open);
+    service->stats.opens_thread++;
 }
 
 void
-TaskWorker_ClientOpenPeak(
+TaskWorker_Threaded_Open(
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client,
     int kind,
     void* start,
     size_t peak_bytes)
 {
-    struct TaskWorker_Service* service;
     struct TaskWorker_Type const* type;
     size_t peak;
 
@@ -444,67 +519,121 @@ TaskWorker_ClientOpenPeak(
     /* The batch's owner names its service: an open from a batch that has none
      * is a batch nobody wired for workers. */
     assert(io->workers);
-    assert(client->placement == TASKWORKER_PLACE_NONE);
-    service = io->workers;
+    assert(client->impl == TASKWORKER_IMPL_NONE);
     type = TaskWorker_TypeOf(kind);
     peak = peak_bytes ? peak_bytes : type->peak_bytes;
-    memset(client, 0, sizeof(*client));
-    client->kind = kind;
-    client->service = service;
-    client->task = io->task;
-    client->start = start;
-    ToriRS_Trigger_Init(&client->wake, "worker reply");
-
-    /* THE PLACEMENT: a thread only for a detached client, and only when the
-     * platform has one to give. */
-    if( Task_Detached(io->task) && service_worker(service, peak) )
+    threaded_client_init(io, client, kind, start);
+    if( Task_Detached(io->task) && taskworker_threaded_worker(io->workers, peak) )
     {
-        struct TaskWorker_Wire* open;
-
-        client->placement = TASKWORKER_PLACE_THREAD;
-        client->conversation = service_conversation_add(service, client, peak);
-        open = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockCopy(start, TaskWorker_Threaded_BlockSize(start)));
-        open->what = TASKWORKER_WIRE_OPEN;
-        open->conversation = client->conversation;
-        open->code = kind;
-        service_post(service, open);
-        service->stats.opens_thread++;
+        client->serial_fallback = io->workers->test;
+        threaded_open_on_thread(client, peak);
         return;
     }
-    service->stats.opens_inline++;
+    /* TaskWorker_ClientChoose said THREADED just now, or this is a test
+     * service's TEST_SERIAL. */
+    assert(io->workers->test && "TaskWorker_Threaded_Open without TaskWorker_ClientChoose saying THREADED");
+    client->serial_fallback = 1;
+    io->workers->stats.opens_serial++;
     taskworker_serial_open(client);
 }
 
 void
-TaskWorker_ClientSend(
+TaskWorker_Threaded_OpenInterim(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    int kind,
+    void* start,
+    size_t peak_bytes)
+{
+    size_t peak;
+
+    assert(io);
+    assert(io->task);
+    assert(client);
+    assert(start);
+    assert(io->workers);
+    assert(client->impl == TASKWORKER_IMPL_NONE);
+    /* The world rebuild only, until rebuild-worker-stage's inline lands. */
+    assert(kind == TASKWORKER_KIND_WORLD_REBUILD);
+    peak = peak_bytes ? peak_bytes : TaskWorker_TypeOf(kind)->peak_bytes;
+    threaded_client_init(io, client, kind, start);
+    client->serial_fallback = 1;
+    if( Task_Detached(io->task) && taskworker_threaded_worker(io->workers, peak) )
+    {
+        threaded_open_on_thread(client, peak);
+        return;
+    }
+    io->workers->stats.opens_serial++;
+    taskworker_serial_open(client);
+}
+
+int
+TaskWorker_Threaded_Gone(struct TaskWorker_Client* client)
+{
+    assert(client);
+    if( client->impl != TASKWORKER_IMPL_THREADED || client->serial_fallback )
+        return 0;
+    if( client->thread_lost || client->lost || client->locked )
+        return 1;
+    return !taskworker_threaded_worker_alive(client->service);
+}
+
+void const*
+TaskWorker_Threaded_Start(
+    struct TaskWorker_Client const* client,
+    int* size)
+{
+    assert(client);
+    assert(size);
+    assert(client->impl == TASKWORKER_IMPL_THREADED || client->impl == TASKWORKER_IMPL_TEST_SERIAL);
+    assert(client->start);
+    *size = TaskWorker_Threaded_BlockSize(client->start);
+    return client->start;
+}
+
+void
+TaskWorker_Threaded_Send(
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client,
     int op,
     void* message)
 {
+    int logs;
+
     assert(io);
     assert(client);
-    assert(client->placement != TASKWORKER_PLACE_NONE);
+    assert(client->impl == TASKWORKER_IMPL_THREADED || client->impl == TASKWORKER_IMPL_TEST_SERIAL);
     /* ONE MESSAGE OUT: a client awaits each reply before it sends again. */
     assert(!client->out || client->replied);
     /* The worker half ended: the conversation is over. */
     assert(!client->ended);
     /* The placement is the open's, for the conversation's life: an attached
-     * client is inline from open to close and never posts to the thread. */
-    assert(client->placement != TASKWORKER_PLACE_THREAD || Task_Detached(io->task));
+     * client is never on a thread. */
+    assert(client->impl != TASKWORKER_IMPL_THREADED || Task_Detached(io->task));
     (void)io;
     /* A thread conversation whose worker died since the last reply (after a
-     * MISSING, say), or whose run has locked, goes inline before this message
-     * is sent anywhere. */
-    if( client->placement == TASKWORKER_PLACE_THREAD &&
-        (client->locked || !taskworker_threaded_worker_alive(client->service) || client->lost || !client->conversation) )
-        client_restart_inline(client);
-    TaskWorker_Threaded_BlockFree(client->reply);
-    if( client->out && TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATEFUL )
+     * MISSING, say), or whose run has locked, has no thread to send to. */
+    if( client->impl == TASKWORKER_IMPL_THREADED &&
+        (client->locked || !taskworker_threaded_worker_alive(client->service) || client->lost ||
+            !client->conversation) )
     {
-        /* Did the inline half now holding the conversation answer it? Then
-         * it has seen every logged message; a fresh one (a restart) has not. */
-        int seen = client->placement == TASKWORKER_PLACE_INLINE && client->half_answered;
+        if( !client->serial_fallback )
+        {
+            TaskWorker_Threaded_BlockFree(message);
+            threaded_end_lost(client);
+            return;
+        }
+        threaded_restart_serial(client);
+    }
+    TaskWorker_Threaded_BlockFree(client->reply);
+    /* Only a conversation that may restart serialized keeps its messages. */
+    logs = client->serial_fallback && TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATEFUL;
+    if( client->out && logs )
+    {
+        /* Did the serialized half now holding the conversation answer it?
+         * Then it has seen every logged message; a fresh one (a restart) has
+         * not. */
+        int seen = client->impl == TASKWORKER_IMPL_TEST_SERIAL && client->half_answered;
 
         /* Kept for a restart to replay, with the op it was answered with. */
         assert(client->log_count < TASKWORKER_REPLAY_MESSAGES_MAX &&
@@ -524,18 +653,19 @@ TaskWorker_ClientSend(
     client->op = op;
     /* An empty message is still a block, so every placement reads one. */
     client->message = message ? message : TaskWorker_Threaded_BlockNew(0);
-    if( TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATEFUL )
+    if( logs )
     {
         client->log_bytes += TaskWorker_Threaded_BlockSize(client->message);
         assert(client->log_bytes <= TASKWORKER_REPLAY_BYTES_MAX &&
                "a stateful conversation's messages outgrew what a restart can replay");
     }
-    if( client->placement == TASKWORKER_PLACE_THREAD )
+    if( client->impl == TASKWORKER_IMPL_THREADED )
     {
         struct TaskWorker_Wire* send;
 
-        /* The client keeps its copy: a restart sends it again. */
-        send = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockCopy(client->message, TaskWorker_Threaded_BlockSize(client->message)));
+        /* The client keeps its copy until the reply lands. */
+        send = TaskWorker_Threaded_BlockWire(
+            TaskWorker_Threaded_BlockCopy(client->message, TaskWorker_Threaded_BlockSize(client->message)));
         send->what = TASKWORKER_WIRE_SEND;
         send->conversation = client->conversation;
         send->code = op;
@@ -544,14 +674,13 @@ TaskWorker_ClientSend(
         client->service->stats.sends_thread++;
         return;
     }
-    client->service->stats.sends_inline++;
-    /* STATELESS: this message gets a half of its own. The inline step hands
-     * it over (client_run_inline). */
+    client->service->stats.sends_serial++;
+    /* STATELESS: this message gets a half of its own. The serialized step
+     * hands it over (taskworker_serial_step). */
     if( TaskWorker_TypeOf(client->kind)->conversation == TASKWORKER_STATELESS && client->half_answered )
         taskworker_serial_fresh_half(client);
 }
 
-/* Park `task` on the client's wake, primed by `owner` if it is not. */
 void
 taskworker_client_park(
     struct ToriRS_Task* task,
@@ -564,28 +693,25 @@ taskworker_client_park(
 }
 
 int
-TaskWorker_ClientStep(
+taskworker_threaded_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client)
 {
-    assert(task);
-    assert(io);
-    assert(client);
-    assert(client->out);
     if( client->replied )
         return 1;
-    if( client->placement == TASKWORKER_PLACE_THREAD )
+    if( client->impl == TASKWORKER_IMPL_THREADED )
     {
-        /* Its worker died, or the run locked: the work starts again here. */
         assert(Task_Detached(task));
-        if( client->lost || client->locked )
-            client_restart_inline(client);
-        else
+        if( !client->lost && !client->locked )
         {
             taskworker_client_park(task, client, &client->service->thread_owner);
             return 0;
         }
+        /* Its worker died, or the run locked. */
+        threaded_thread_gone(client);
+        if( client->replied )
+            return 1;
     }
     return taskworker_serial_step(task, io, client);
 }
@@ -594,41 +720,19 @@ void
 TaskWorker_ClientGoInline(struct TaskWorker_Client* client)
 {
     assert(client);
-    if( client->placement != TASKWORKER_PLACE_THREAD || client->locked )
+    if( client->impl != TASKWORKER_IMPL_THREADED || client->locked )
         return;
     client->locked = 1;
     client->service->stats.locked_restarts++;
-    /* Parked on the thread's reply: wake it to restart. */
+    /* Parked on the thread's reply: wake it to end (or restart). */
     if( ToriRS_Trigger_Primed(&client->wake) )
         ToriRS_Trigger_Fire(&client->wake);
 }
 
-void const*
-TaskWorker_ClientReply(
-    struct TaskWorker_Client const* client,
-    int* op,
-    int* size)
-{
-    assert(client);
-    assert(op);
-    assert(size);
-    assert(client->replied);
-    *op = client->reply_op;
-    if( !client->reply )
-    {
-        *size = 0;
-        return NULL;
-    }
-    *size = TaskWorker_Threaded_BlockSize(client->reply);
-    return *size > 0 ? client->reply : NULL;
-}
-
 void
-TaskWorker_ClientClose(struct TaskWorker_Client* client)
+taskworker_threaded_close(struct TaskWorker_Client* client)
 {
-    if( !client || client->placement == TASKWORKER_PLACE_NONE )
-        return;
-    if( client->placement == TASKWORKER_PLACE_THREAD && client->conversation )
+    if( client->impl == TASKWORKER_IMPL_THREADED && client->conversation )
         taskworker_threaded_let_go(client->service, client);
     if( client->half )
         taskworker_half_free(client->half, client->inbox);
@@ -638,5 +742,4 @@ TaskWorker_ClientClose(struct TaskWorker_Client* client)
     TaskWorker_Threaded_BlockFree(client->reply);
     for( int i = 0; i < client->log_count; i++ )
         TaskWorker_Threaded_BlockFree(client->log_messages[i]);
-    memset(client, 0, sizeof(*client));
 }

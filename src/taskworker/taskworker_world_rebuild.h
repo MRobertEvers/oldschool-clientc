@@ -36,10 +36,11 @@
 #include "taskworker/taskworker.h"
 #include "toridraw_scene.h"
 
-/* The block's old spelling, for app/app_world_job.c only: that file is
- * rebuild-worker-stage's, which moves it to TaskWorker_Threaded_BlockNew when
- * the branches meet. Nothing else may use it. */
+/* The old spellings, for app/app_world_job.c only: that file is
+ * rebuild-worker-stage's, which moves to TaskWorker_Threaded_BlockNew and
+ * TaskWorker_Client.impl when the branches meet. Nothing else may use them. */
 #define TaskWorker_BlockNew TaskWorker_Threaded_BlockNew
+#define TASKWORKER_PLACE_THREAD TASKWORKER_IMPL_THREADED
 
 #include <rscache.h>
 

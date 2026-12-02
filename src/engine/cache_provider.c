@@ -1,7 +1,7 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "cfgstore/cfgstore.h"
-#include "taskworker/taskworker.h"
+#include "taskworker/taskworker_sound_render.h"
 #include "asyncio.h"
 
 #include "cs2vm2/cs2vm2_script.h"
@@ -3414,15 +3414,15 @@ CacheProvider_SoundRenderBegin(
     struct CacheProvider* provider,
     int sound_id,
     struct ToriRS_Task* task,
-    struct TaskWorker_Service* workers)
+    struct TaskWorker_Client* client)
 {
     assert(provider);
     assert(task);
-    assert(workers);
+    assert(client);
     assert(provider->sound_render_count < CACHE_PROVIDER_SOUND_RENDERS_MAX);
     provider->sound_renders[provider->sound_render_count].sound_id = sound_id;
     provider->sound_renders[provider->sound_render_count].task = task;
-    provider->sound_renders[provider->sound_render_count].workers = workers;
+    provider->sound_renders[provider->sound_render_count].client = client;
     provider->sound_render_count++;
 }
 
@@ -3447,33 +3447,55 @@ CacheProvider_SoundRenderFinish(
     struct CacheProvider* provider,
     int sound_id)
 {
-    struct TaskWorker_Service* workers = NULL;
-    struct ToriRS_Task* asker;
+    struct ToriRS_Task* task = NULL;
+    struct TaskWorker_Client* client = NULL;
+    struct ToriRS_TaskQueue* queue;
     struct ToriRS_IOBatch* io;
-    int res;
 
     assert(provider);
     if( CacheProvider_SoundHas(provider, sound_id) )
         return true;
-    for( int i = 0; i < provider->sound_render_count && !workers; i++ )
-        if( provider->sound_renders[i].sound_id == sound_id )
-            workers = provider->sound_renders[i].workers;
-    /* No load in flight: nothing has been read that a render could use. */
-    if( !workers )
+    for( int i = 0; i < provider->sound_render_count && !task; i++ )
+    {
+        if( provider->sound_renders[i].sound_id != sound_id )
+            continue;
+        task = provider->sound_renders[i].task;
+        client = provider->sound_renders[i].client;
+    }
+    /* No render in flight: nothing has been asked that a render could use. */
+    if( !task )
         return false;
-    asker = CreateTask_SoundLoad(provider, sound_id);
-    assert(asker);
-    /* On no queue: attached, so its conversation is inline; a batch of its
-     * own with no slice, so it runs as far as it can in one step. */
+    if( TaskWorker_ClientImpl(client) == TASKWORKER_IMPL_THREADED )
+    {
+        /* On a worker thread, which is never waited for: the sound is made
+         * here, now, when the persisted store answers at once (a disk); the
+         * thread's answer then finds it resident. */
+        struct ToriRS_Sound* sound =
+            TaskWorker_SoundRender_RenderNow(client->service, CacheProvider_Profile(provider), sound_id);
+
+        if( sound && !CacheProvider_SoundHas(provider, sound_id) )
+            CacheProvider_SoundAdd(provider, sound_id, sound);
+        else if( sound )
+            ToriRS_SoundFree(sound);
+        return CacheProvider_SoundHas(provider, sound_id);
+    }
+    /* An inline render still waiting on its record: not now. */
+    if( !TaskWorker_SoundRender_ClientRendering(client) )
+        return false;
+    /* A client its load awaits inline is run by that load (unsliced when
+     * something needs it now); only a queued client is run here. */
+    queue = Task_QueueOf(task);
+    if( !queue )
+        return false;
+    /* An inline render yields at its slice; it never parks. */
+    assert(!task->parked);
+    /* A batch of its own with no slice: the render runs to its end, the
+     * client installs the sound and ends (the queue frees it, and its join
+     * wakes the load). */
     io = ToriRS_IOBatch_New();
-    io->task = asker;
-    io->workers = workers;
-    res = task_run(asker, io);
-    if( res == PT_ENDED || res == PT_EXITED )
-        asker->completed = 1;
-    /* Ended, or stopped for a read this caller cannot wait for: either way it
-     * goes, and a read it queued goes with it unsent (task_free). */
-    task_free(asker);
+    io->workers = client->service;
+    (void)ToriRS_TaskQueue_RunTask(queue, io, task);
+    assert(io->active_count == 0);
     ToriRS_IOBatch_Free(io);
     return CacheProvider_SoundHas(provider, sound_id);
 }

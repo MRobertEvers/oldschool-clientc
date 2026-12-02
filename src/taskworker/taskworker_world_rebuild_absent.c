@@ -24,10 +24,15 @@ TaskWorker_WorldRebuildAbsent_Create(
     return NULL;
 }
 
-struct TaskWorker_Type const TaskWorker_WorldRebuild_Type = {
+struct TaskWorker_Type const TaskWorker_Threaded_WorldRebuild_Type = {
     .name = "TaskWorker_WorldRebuild (not linked)",
     .conversation = TASKWORKER_STATEFUL,
     .peak_bytes = SIZE_MAX,
     .create = TaskWorker_WorldRebuildAbsent_Create,
     .prepare = NULL,
+};
+
+struct TaskWorker_InlineType const TaskWorker_Inline_WorldRebuild_Type = {
+    .name = "TaskWorker_Inline_WorldRebuild (not linked)",
+    .create = NULL,
 };

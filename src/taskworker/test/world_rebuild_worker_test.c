@@ -475,7 +475,7 @@ main(
                 inl.t_ms,
                 inl.build_ms,
                 (double)inl.heap_peak / 1048576.0,
-                thr.placement == TASKWORKER_PLACE_THREAD ? "thread" : "INLINE(no thread)",
+                thr.placement == TASKWORKER_IMPL_THREADED ? "thread" : "INLINE(no thread)",
                 thr.t_ms,
                 thr.build_ms,
                 (double)thr.heap_peak / 1048576.0);
@@ -504,7 +504,7 @@ main(
                 }
                 g_failures++;
             }
-            if( inl.placement != TASKWORKER_PLACE_INLINE || thr.placement != TASKWORKER_PLACE_THREAD )
+            if( inl.placement != TASKWORKER_IMPL_TEST_SERIAL || thr.placement != TASKWORKER_IMPL_THREADED )
                 g_failures++;
         }
         run_free(&inl);
@@ -513,7 +513,7 @@ main(
     {
         struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(fx.service);
 
-        printf("service: opens inline %d thread %d, restarts %d, lost %d\n", st->opens_inline, st->opens_thread,
+        printf("service: opens serial %d thread %d, restarts %d, lost %d\n", st->opens_serial, st->opens_thread,
             st->restarts, st->lost);
     }
     ToriRS_TaskQueue_Free(fx.attached.queue);

@@ -45,7 +45,12 @@ TaskWorker_WorldRebuild_ClientOpen(
     assert(client);
     assert(start);
     assert(TaskWorker_Threaded_BlockSize(start) >= (int)sizeof(struct TaskWorker_WorldRebuildStart));
-    TaskWorker_ClientOpen(io, client, TASKWORKER_KIND_WORLD_REBUILD, start);
+    /* INTERIM (taskworker.h): a thread when one would take it, else the
+     * serialized placement, restarting serialized on a thread loss. Until
+     * rebuild-worker-stage's world job opens TaskWorker_Threaded_Open only
+     * when TaskWorker_ClientWouldThread says so and runs
+     * TaskWorker_Inline_WorldRebuild otherwise. */
+    TaskWorker_Threaded_OpenInterim(io, client, TASKWORKER_KIND_WORLD_REBUILD, start, 0);
 }
 
 void
@@ -53,7 +58,7 @@ TaskWorker_WorldRebuild_ClientGather(
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client)
 {
-    TaskWorker_ClientSend(io, client, TASKWORKER_WORLD_REBUILD_GATHER, NULL);
+    TaskWorker_Threaded_Send(io, client, TASKWORKER_WORLD_REBUILD_GATHER, NULL);
 }
 
 void
@@ -64,7 +69,7 @@ TaskWorker_WorldRebuild_ClientBuild(
 {
     assert(facts);
     assert(TaskWorker_Threaded_BlockSize(facts) >= (int)sizeof(struct TaskWorker_WorldRebuildFacts));
-    TaskWorker_ClientSend(io, client, TASKWORKER_WORLD_REBUILD_BUILD, facts);
+    TaskWorker_Threaded_Send(io, client, TASKWORKER_WORLD_REBUILD_BUILD, facts);
 }
 
 void
@@ -78,7 +83,7 @@ TaskWorker_WorldRebuild_ClientPart(
     assert(part >= 0);
     message = TaskWorker_Threaded_BlockNew((int)sizeof(int32_t));
     *message = part;
-    TaskWorker_ClientSend(io, client, TASKWORKER_WORLD_REBUILD_PART, message);
+    TaskWorker_Threaded_Send(io, client, TASKWORKER_WORLD_REBUILD_PART, message);
 }
 
 void
@@ -86,7 +91,7 @@ TaskWorker_WorldRebuild_ClientDone(
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client)
 {
-    TaskWorker_ClientSend(io, client, TASKWORKER_WORLD_REBUILD_DONE, NULL);
+    TaskWorker_Threaded_Send(io, client, TASKWORKER_WORLD_REBUILD_DONE, NULL);
 }
 
 void
@@ -1930,8 +1935,8 @@ TaskWorker_WorldRebuild_Prepare(void)
     ToriDraw_PrepareStatics();
 }
 
-struct TaskWorker_Type const TaskWorker_WorldRebuild_Type = {
-    .name = "TaskWorker_WorldRebuild",
+struct TaskWorker_Type const TaskWorker_Threaded_WorldRebuild_Type = {
+    .name = "TaskWorker_Threaded_WorldRebuild",
     /* One half holds the conversation: it keeps what it gathered and the
      * scene it built from one message to the next. */
     .conversation = TASKWORKER_STATEFUL,
@@ -1943,4 +1948,18 @@ struct TaskWorker_Type const TaskWorker_WorldRebuild_Type = {
     .peak_bytes = 256u * 1024u * 1024u,
     .create = TaskWorker_WorldRebuild_Create,
     .prepare = TaskWorker_WorldRebuild_Prepare,
+};
+
+/*
+ * TaskWorker_Inline_WorldRebuild: the world job's own sliced build on the game
+ * thread (v3's background build: the gather and the staged, sliced build of
+ * app/app_world_job.c), which the world job runs itself when a thread would
+ * not take the rebuild (TaskWorker_ClientWouldThread) -- rebuild-worker-stage
+ * brings it back under this name (TaskWorker_Inline_WorldRebuild_*). It needs
+ * the App, so it is not opened through TaskWorker_Inline_Open: the row only
+ * names it.
+ */
+struct TaskWorker_InlineType const TaskWorker_Inline_WorldRebuild_Type = {
+    .name = "TaskWorker_Inline_WorldRebuild",
+    .create = NULL,
 };

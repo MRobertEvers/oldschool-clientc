@@ -16,13 +16,13 @@
 
 /* ---- the pairs ------------------------------------------------------------ */
 
-#define TASKWORKER_KIND(upper, camel) extern struct TaskWorker_Type const TaskWorker_##camel##_Type;
+#define TASKWORKER_KIND(upper, camel) extern struct TaskWorker_Type const TaskWorker_Threaded_##camel##_Type;
 TASKWORKER_KINDS
 #undef TASKWORKER_KIND
 
 static struct TaskWorker_Type const* const k_taskworker_types[TASKWORKER_KIND_COUNT] = {
     NULL,
-#define TASKWORKER_KIND(upper, camel) &TaskWorker_##camel##_Type,
+#define TASKWORKER_KIND(upper, camel) &TaskWorker_Threaded_##camel##_Type,
     TASKWORKER_KINDS
 #undef TASKWORKER_KIND
 };

@@ -2,84 +2,105 @@
 #define TASKWORKER_TASKWORKER_H
 
 /*
- * WORK THAT MAY RUN ON A WORKER THREAD: the Task_X / TaskWorker_X pair.
+ * WORK THAT MAY RUN ON A WORKER THREAD: the Task_X / TaskWorker_X pair, and
+ * its TWO IMPLEMENTATIONS.
  *
- * A job that may leave the game thread is written as two tasks that talk:
+ * A job that may leave the game thread has a CLIENT -- an ordinary task (a
+ * loader, a continuation) that may touch the provider, the world, the App and
+ * the network -- and talks to the job only through its pair's awaited
+ * functions, TaskWorker_X_Client*: open, ask (one at a time), await the answer
+ * (TASKWORKER_CLIENT_AWAIT), read it, install it, close. Behind those
+ * functions the job is done by one of two implementations, chosen ONCE, at the
+ * open, by TaskWorker_ClientChoose, and nowhere else:
  *
- *   the CLIENT   an ordinary task (a loader, a continuation). It may touch
- *                the provider, the world, the App and the network. It opens
- *                a conversation with a worker half, sends it messages one at
- *                a time and awaits each reply (TASKWORKER_CLIENT_AWAIT), then
- *                installs what came back.
- *   the WORKER   TaskWorker_X: a protothread that touches nothing but its own
- *   HALF         state, the bytes it is sent, and the PERSISTED store (the
- *                cache as written to disk or to the browser's database; never
- *                the network). It speaks only when spoken to: one message in,
- *                one reply out. It never sends first and never waits for the
- *                game thread.
+ *   TaskWorker_Threaded_X  the job on a WORKER THREAD: a worker half
+ *                          (TaskWorker_Threaded_X_*) hosted by a worker
+ *                          program on a native thread or in a Web Worker,
+ *                          spoken to in serialized blocks; it reads the
+ *                          PERSISTED store (the cache as written to disk or to
+ *                          the browser's database; never the network). The
+ *                          client copies each reply into its own memory.
+ *   TaskWorker_Inline_X    the job's DIRECT CODE on the game thread
+ *                          (TaskWorker_Inline_X_*): a plain task the client's
+ *                          await runs as its child, time-sliced by the
+ *                          client's own queue (its batch's slice when it is
+ *                          detached, run straight through when something
+ *                          awaits it) -- as the job ran before it was a pair.
+ *                          No serialization, no worker half, no block: its
+ *                          inputs are the client's (what the game thread read
+ *                          with its own IO), its result stays in its own
+ *                          struct and the client reads it there.
  *
- * Every message and every reply is serialized bytes, in every placement, so
- * the one code path is the one tested everywhere:
+ * Both call the SAME work functions (the decode, the render, the build); the
+ * threaded half adds only its store reads and the serialization. A pair
+ * registers both, one row each (TaskWorker_Threaded_<Camel>_Type and
+ * TaskWorker_Inline_<Camel>_Type, below): the client links the table of
+ * inline rows, so a pair with one implementation does not link.
  *
- *   INLINE   the worker half runs on the game thread as the client's awaited
- *            child, in the client's own pass: time-sliced with it when the
- *            client is detached (its queue gives a slice), unsliced when it
- *            is attached (its queue drains). Its store reads go through the
- *            game thread's own read-only store.
- *   THREAD   a worker thread hosts it: a native thread, or a Web Worker with
- *            its own WebAssembly instance and memory. Messages cross as
- *            blocks (moved natively; copied out, transferred as an
- *            ArrayBuffer and copied in, in the browser).
+ * THE CHOICE (TaskWorker_ClientChoose; TaskWorker_ClientWouldThread asks it
+ * without starting anything):
  *
- * WHERE IT RUNS is decided once, at the open, by the service the client's
- * batch names (ToriRS_IOBatch::workers), and nowhere else:
- *
- *   THREAD   only if the client is DETACHED (Task_Detached: on the deferred
- *            queue), the run is not frame-locked (the App says so every pump:
- *            TaskWorker_ServicePump), the platform gave a worker
- *            (platform/platform_worker.h) and no worker has died this
- *            session. An ATTACHED client -- something on the main queue awaits
- *            it -- cannot get a thread: the open does not offer one.
- *   INLINE   everything else.
+ *   THREADED  only if the client is DETACHED (Task_Detached: on the deferred
+ *             queue), the run is not frame-locked (the App says so every
+ *             pump: TaskWorker_ServicePump), the platform gave a worker
+ *             (platform/platform_worker.h), no worker has died this session,
+ *             and ADMISSION has room for the conversation's peak bytes (the
+ *             row's, or the client's figure: TaskWorker_Threaded_Open's
+ *             peak_bytes). An ATTACHED client -- something on the main queue
+ *             awaits it -- never gets a thread.
+ *   INLINE    everything else.
  *
  * A worker that runs out of memory dies (rscache and every half allocate
  * through ToriMem, which aborts rather than return NULL): that is a worker
- * LOST, and its clients run inline. Admission is in total: the open
- * conversations' peak_bytes never exceed the worker's heap.
+ * LOST. Admission is in total: the open conversations' peak_bytes never exceed
+ * the worker's heap.
  *
- * THE PLACEMENT IS FIXED AT THE OPEN. A task never moves between queues, so a
- * detached client stays detached: its thread conversation runs until its
- * reply arrives, it is closed (a freed or cancelled client: the reply is
- * dropped when it lands), or the worker is lost. Something that needs the
- * same work NOW (an audio deadline: CacheProvider_SoundRenderFinish) asks
- * again as an attached asker, in a conversation of its own, inline; the
- * thread's answer, when it comes, finds the work done and is discarded.
- * There is no message to hurry or recall work.
+ * A THREADED CONVERSATION THAT LOSES ITS THREAD -- its worker died, the run
+ * became frame-locked (a party host locking), or its owner needs the work now
+ * (TaskWorker_ClientGoInline) -- ENDS: its await returns at once with the
+ * reply op TASKWORKER_REPLY_LOST and no bytes, and the thread's reply, if one
+ * comes, is dropped. The pair's facade says what LOST means to its clients
+ * (the audio pairs: "do it here", the client reads the input itself and asks
+ * again, which goes to TaskWorker_Inline). Nothing runs a worker half on the
+ * game thread in a real session.
  *
- * A thread conversation goes inline in exactly two cases: its worker is lost
- * (it died, or was refused), or the run becomes frame-locked (a party host
- * locking: TaskWorker_ServicePump with threads not allowed). The client
- * starts again inline from the start bytes it kept, as the pair's
- * declaration says (TaskWorker_Restart, below), and the thread's reply, if
- * any comes, is dropped.
+ * A TEST SERVICE (TaskWorker_ServiceNewTest) adds a third placement for the
+ * contract tests: TASKWORKER_IMPL_TEST_SERIAL, a worker half run on the game
+ * thread with every message and reply serialized (taskworker_test_serial.c),
+ * where a real service would choose INLINE; and its THREADED conversations
+ * that lose their thread start again there, replaying what the pair's
+ * declaration says (TaskWorker_Restart). A real service cannot reach it (the
+ * world rebuild's interim open below is the one exception, until
+ * rebuild-worker-stage's TaskWorker_Inline_WorldRebuild lands).
  *
- * One message out per client: a send while one is out asserts. A client that
- * is freed or cancelled closes its conversation (TaskWorker_ClientClose, in
- * its deallocator); a reply already on its way is dropped when it lands.
+ * THE PLACEMENT IS FIXED AT THE OPEN. A task never moves between queues.
+ * Something that needs the same work NOW (an audio deadline:
+ * CacheProvider_SoundRenderFinish) finishes an inline job under way; it never
+ * waits on a thread. One message out per client: a send while one is out
+ * asserts. A client that is freed or cancelled closes its conversation
+ * (TaskWorker_ClientClose, in its deallocator).
  *
- * WRITING A PAIR touches its own files and one line of
- * taskworker_kinds.h:
- *   - its message ops and reply layouts (plain structs, no pointers);
- *   - TaskWorker_X_ClientY(io, client, ...): serialize, TaskWorker_ClientSend;
- *     and a typed reader for each reply;
- *   - the worker half: a task whose struct starts with
- *     `struct TaskWorker_Half half;`, made from its start bytes by its type
- *     row's `create`, written with TASKWORKER_AWAIT_MESSAGE, TaskWorker_Reply,
- *     TASKWORKER_STORE_READ and PT_TASK_YIELD_IF_SPENT -- and nothing that
- *     parks (no trigger, count or cycle: a worker thread has no trigger
- *     layer), and no game IO item.
+ * WRITING A PAIR touches its own files and one line of taskworker_kinds.h:
+ *   - taskworker_<pair>.h / .c: the facade, TaskWorker_X_Client*: it asks
+ *     TaskWorker_ClientChoose and opens TaskWorker_Inline_Open or
+ *     TaskWorker_Threaded_Open; each ask goes to the one it opened; typed
+ *     readers read the answer from either;
+ *   - taskworker_<pair>_work.c: the work both implementations call;
+ *   - taskworker_<pair>_threaded.c: the worker half, a task whose struct
+ *     starts with `struct TaskWorker_Half half;`, made from its start bytes by
+ *     its row's `create`, written with TASKWORKER_AWAIT_MESSAGE,
+ *     TaskWorker_Reply, TASKWORKER_STORE_READ and PT_TASK_YIELD_IF_SPENT --
+ *     and nothing that parks (no trigger, count or cycle: a worker thread has
+ *     no trigger layer), and no game IO item;
+ *   - taskworker_<pair>_inline.c: the direct code, a task whose struct starts
+ *     with `struct TaskWorker_InlineTask head;`, made by its row's `create`
+ *     from the facade's start struct (borrowed, not serialized), written with
+ *     TASKWORKER_INLINE_AWAIT_ASK, TaskWorker_Inline_Answer and
+ *     TASK_YIELD_IF_SPENT, and nothing that parks or queues IO (the client
+ *     reads; the job computes).
  *
- * The test is game/test/taskworker_test.c (make test-taskworker).
+ * The machinery's files: taskworker_internal.h lists them. The tests are
+ * taskworker/test/taskworker_test.c (make test-taskworker).
  */
 
 #include "asyncio.h"
@@ -102,33 +123,31 @@ enum TaskWorker_Kind
 struct TaskWorker_Inbox;
 
 /*
- * WHAT A RESTART REPLAYS. A conversation that started on a thread restarts
- * inline when its worker is lost or the run locks, in a FRESH worker half. What that half must be given to answer as the lost one would
- * have is the pair's declaration, and each is made true by the infrastructure
- * rather than promised:
+ * WHAT A HALF MAY KEEP BETWEEN MESSAGES, and what a TEST service's restart
+ * replays (a real THREADED conversation that loses its thread ends LOST and is
+ * never restarted). Each is made true by the infrastructure rather than
+ * promised:
  *
- *   TASKWORKER_STATELESS  every message is answered by a fresh half, in every
- *                         placement (inline the client makes one per send; a
- *                         worker program replaces the half before each SEND).
- *                         A half cannot carry state from one message to the
- *                         next because it never sees two, so a restart gives
- *                         the fresh half the message out and nothing else.
- *                         The sound render is one.
+ *   TASKWORKER_STATELESS  every message is answered by a fresh half (a worker
+ *                         program replaces the half before each SEND; the
+ *                         serialized test placement makes one per send). A
+ *                         half cannot carry state from one message to the
+ *                         next, so a restart gives the fresh half the message
+ *                         out and nothing else. The sound render is one.
  *   TASKWORKER_STATEFUL   one half answers the whole conversation and may
- *                         keep state between messages. The client keeps every
- *                         message it sent since the open, and a restart
- *                         REPLAYS them into the fresh half before the message
- *                         out; replies to replayed messages are discarded.
- *                         The half's state after a message must follow from
- *                         its start bytes and the messages (and the store,
- *                         which only grows): a replayed message must get a
- *                         reply with the op it got the first time, and the
- *                         half must not end during the replay -- both
- *                         asserted. The log is bounded: at most
- *                         TASKWORKER_REPLAY_MESSAGES_MAX messages and
- *                         TASKWORKER_REPLAY_BYTES_MAX bytes since the open,
- *                         asserted at the send (send ids and small requests;
- *                         large data belongs in replies, which are not kept).
+ *                         keep state between messages. A test service's
+ *                         client keeps every message it sent since the open,
+ *                         and a restart REPLAYS them into a fresh serialized
+ *                         half before the message out; replies to replayed
+ *                         messages are discarded. The half's state after a
+ *                         message must follow from its start bytes and the
+ *                         messages (and the store, which only grows): a
+ *                         replayed message must get a reply with the op it
+ *                         got the first time, and the half must not end
+ *                         during the replay -- both asserted. The log is
+ *                         bounded: at most TASKWORKER_REPLAY_MESSAGES_MAX
+ *                         messages and TASKWORKER_REPLAY_BYTES_MAX bytes since
+ *                         the open, asserted at the send.
  */
 enum TaskWorker_Restart
 {
@@ -139,14 +158,20 @@ enum TaskWorker_Restart
 #define TASKWORKER_REPLAY_MESSAGES_MAX 64
 #define TASKWORKER_REPLAY_BYTES_MAX (64 * 1024)
 
-/* One row per pair (TaskWorker_<Camel>_Type, defined in the pair's .c). */
+/*
+ * TaskWorker_Threaded's row, one per pair (TaskWorker_Threaded_<Camel>_Type,
+ * defined in the pair's _threaded.c): the worker half. Linked into every
+ * program that hosts halves (the client, the worker module, the tests).
+ */
 struct TaskWorker_Type
 {
     char const* name;
-    /* enum TaskWorker_Restart: what a restart replays (above). */
+    /* enum TaskWorker_Restart: what a half may keep between messages (and
+     * what a test service's restart replays). */
     int conversation;
-    /* Worst-case live bytes of one worker half: what a worker must have room
-     * for (platform/platform_worker.h's heap). */
+    /* Worst-case live bytes of one worker half: what admission holds for it
+     * against the worker's heap (platform/platform_worker.h), unless the
+     * client names its own figure at the open. */
     size_t peak_bytes;
     /* Make the worker half from its start bytes, which are borrowed: copy
      * what it keeps. Returns its task, and its inbox in *inbox_out. Runs on
@@ -157,11 +182,34 @@ struct TaskWorker_Type
     void (*prepare)(void);
 };
 
-/* The row for `kind` (asserts it is one). */
+/* The threaded row for `kind` (asserts it is one). */
 struct TaskWorker_Type const*
 TaskWorker_TypeOf(int kind);
 
-/* ---- blocks: every message, reply and start --------------------------------- */
+struct TaskWorker_InlineTask;
+
+/*
+ * TaskWorker_Inline's row, one per pair (TaskWorker_Inline_<Camel>_Type,
+ * defined in the pair's _inline.c): the direct code. Linked into the client
+ * and the tests (taskworker_inline.c's table names every kind's), not into a
+ * worker module.
+ */
+struct TaskWorker_InlineType
+{
+    char const* name;
+    /* Make the direct task from the facade's start struct (borrowed; a plain
+     * struct of the pair's, which may hold pointers: it never crosses a
+     * thread). NULL for a pair whose client runs its direct code itself
+     * rather than through TaskWorker_Inline_Open (the world rebuild: the
+     * world job's own sliced build); the row then only names it. */
+    struct TaskWorker_InlineTask* (*create)(void const* start);
+};
+
+/* The inline row for `kind` (asserts it is one). */
+struct TaskWorker_InlineType const*
+TaskWorker_Inline_TypeOf(int kind);
+
+/* ---- TaskWorker_Threaded's blocks: every message, reply and start --------- */
 
 /*
  * The header in front of every block. A block is handed around as a pointer
@@ -203,6 +251,11 @@ void*
 TaskWorker_Threaded_BlockCopy(
     void const* bytes,
     int size);
+
+/* Blocks made so far in this process, on every thread: a session with no
+ * worker makes none (the exit report prints it). */
+uint64_t
+TaskWorker_Threaded_BlocksMade(void);
 
 /* Free a block (NULL accepted). */
 void
@@ -399,6 +452,18 @@ void
 TaskWorker_StoreRelease(struct TaskWorker_Inbox* inbox);
 
 /*
+ * One stored container read NOW, outside any half: a copy in the Assets group
+ * (the caller frees it) and its size, or NULL when it is not stored or the
+ * store cannot answer at once (the browser's database answers later: NULL).
+ */
+void*
+TaskWorker_ProgramReadNow(
+    struct TaskWorker_Program* program,
+    int table,
+    int archive,
+    int* size);
+
+/*
  * The decoded reference table of on-disk `table`, as this program last kept
  * it (TaskWorker_ProgramKeepRefTable), or NULL. A program decodes a table
  * once; the halves it hosts share it read-only, and it is kept until the
@@ -451,12 +516,20 @@ TaskWorker_InboxRetire(struct TaskWorker_Inbox* inbox);
 
 /* ---- the client ------------------------------------------------------------- */
 
-enum TaskWorker_Placement
+/* Which implementation a client's conversation is (enum TaskWorker_Impl). */
+enum TaskWorker_Impl
 {
-    TASKWORKER_PLACE_NONE = 0,
-    TASKWORKER_PLACE_INLINE,
-    TASKWORKER_PLACE_THREAD,
+    TASKWORKER_IMPL_NONE = 0,
+    /* TaskWorker_Threaded: a worker half on a worker thread. */
+    TASKWORKER_IMPL_THREADED,
+    /* TaskWorker_Inline: the pair's direct code on the game thread. */
+    TASKWORKER_IMPL_INLINE,
+    /* A TEST service's: a worker half on the game thread, serialized. */
+    TASKWORKER_IMPL_TEST_SERIAL,
 };
+
+/* The reply op of a THREADED conversation that lost its thread (above). */
+#define TASKWORKER_REPLY_LOST (-1)
 
 struct TaskWorker_Service;
 
@@ -467,80 +540,91 @@ struct TaskWorker_Service;
 struct TaskWorker_Client
 {
     int kind;
-    int placement; /* enum TaskWorker_Placement */
+    union
+    {
+        int impl; /* enum TaskWorker_Impl */
+        /* The old name, for app/app_world_job.c only until
+         * rebuild-worker-stage moves it (taskworker_world_rebuild.h). */
+        int placement;
+    };
     struct TaskWorker_Service* service;
     /* The task this client is in (set at the open): the one that waits. */
     struct ToriRS_Task* task;
-    /* Kept until the close: a restart opens again from them. */
-    void* start;
-    /* The message out, kept until its reply lands: a restart sends it again. */
+    /* An ask is out, and its answer has landed (both implementations). */
     int out;
+    int replied;
+    int reply_op;
+    /* The conversation is over: nothing more may be asked. */
+    int ended;
+
+    /* ---- TaskWorker_Threaded (and the test placement) ---- */
+    /* The start, kept until the close: a facade that goes inline reads it
+     * (TaskWorker_Threaded_Start), a test restart opens again from it. */
+    void* start;
+    /* The message out, kept until its reply lands. */
     int op;
     void* message;
     /* The last reply: the client's to read until its next send or close. */
-    int replied;
-    int reply_op;
     void* reply;
-    /* The worker half ended: nothing more may be sent. */
-    int ended;
-    /* The run became frame-locked while this conversation was on the
-     * thread: it goes inline at its next step or send. */
+    /* The run became frame-locked, or the owner asked to go inline, while
+     * this conversation was on the thread: it ends LOST (a test service's
+     * restarts serialized) at its next step or send. */
     int locked;
-    /* How many times it went inline after starting on a thread. */
+    /* It ended LOST (TASKWORKER_REPLY_LOST). */
+    int thread_lost;
+    /* A test service's (or the interim world rebuild's): a thread loss
+     * restarts serialized instead of ending LOST. */
+    int serial_fallback;
+    /* How many times it restarted serialized after starting on a thread. */
     int restarts;
-    /* THREAD: the service's id for it; its worker died. */
+    /* THREADED: the service's id for it; its worker died. */
     uint32_t conversation;
     int lost;
-    /* What it parks on: a thread's reply, or (inline) its half's store read. */
+    /* What it parks on: a thread's reply, or (test placement) a store read. */
     struct ToriRS_Trigger wake;
-    /* INLINE: the worker half, run by the await. */
+    /* TEST_SERIAL: the worker half, run by the await. */
     struct ToriRS_Task* half;
     struct TaskWorker_Inbox* inbox;
     /* The half holds a replayed message, not the one out. */
     int feeding_replay;
-    /* The inline half has answered a message (a STATELESS pair's next
+    /* The serialized half has answered a message (a STATELESS pair's next
      * message gets a fresh one). */
     int half_answered;
-    /* STATEFUL: every message since the open and the op of its reply, for a
-     * restart to replay; and how far the fresh half has been replayed. */
+    /* STATEFUL, test only: every message since the open and the op of its
+     * reply, for a restart to replay; and how far the fresh half has been
+     * replayed. */
     int log_count;
     int log_bytes;
     int replay_at;
     int log_ops[TASKWORKER_REPLAY_MESSAGES_MAX];
     int log_reply_ops[TASKWORKER_REPLAY_MESSAGES_MAX];
     void* log_messages[TASKWORKER_REPLAY_MESSAGES_MAX];
+
+    /* ---- TaskWorker_Inline ---- */
+    /* The direct task (the pair's TaskWorker_Inline_X), run by the await. */
+    struct TaskWorker_InlineTask* inline_task;
 };
 
 /*
- * Open a conversation with a `kind` worker half. MOVES `start` (a block).
- * Decides the placement (above) from the task `io` is running and the service
- * `io` names. Never yields: a thread's worker half is made there, from the
- * start bytes, when the OPEN arrives.
+ * THE ONE PLACE THAT CHOOSES. Which implementation would a conversation of
+ * `kind` opened now from the task `io` is running get: TASKWORKER_IMPL_THREADED
+ * (the rule above; the worker is started here if none runs, so the open that
+ * follows cannot fail), TASKWORKER_IMPL_INLINE, or in a test service
+ * TASKWORKER_IMPL_TEST_SERIAL where a real one says INLINE. `peak_bytes`: what
+ * admission must hold for it (0: the threaded row's peak_bytes). The facade
+ * opens what it says, at once (TaskWorker_Inline_Open or
+ * TaskWorker_Threaded_Open), with no yield between.
  */
-void
-TaskWorker_ClientOpen(
+int
+TaskWorker_ClientChoose(
     struct ToriRS_IOBatch* io,
-    struct TaskWorker_Client* client,
     int kind,
-    void* start);
-
-/* The same, admitted at `peak_bytes` (0: the type row's peak_bytes): a pair
- * whose worst case follows its input (a world rebuild's scene) names it. */
-void
-TaskWorker_ClientOpenPeak(
-    struct ToriRS_IOBatch* io,
-    struct TaskWorker_Client* client,
-    int kind,
-    void* start,
     size_t peak_bytes);
 
 /*
- * Would a conversation opened now from the task `io` is running get a THREAD
- * (the client detached, the run not frame-locked, the platform gave a worker,
- * no worker lost, and admission has room for `peak_bytes`; 0: the type row's
- * peak_bytes)? Starts nothing and admits nothing: a client that asks and then
- * opens is placed by the open. What a client asks to choose between the
- * threaded pair and its direct code on the game thread.
+ * Would TaskWorker_ClientChoose say THREADED now? Starts nothing and admits
+ * nothing (a worker not yet running counts as one the platform would give).
+ * What a client asks ahead of the open, to plan for one implementation.
  */
 int
 TaskWorker_ClientWouldThread(
@@ -548,20 +632,16 @@ TaskWorker_ClientWouldThread(
     int kind,
     size_t peak_bytes);
 
-/* Send one message. MOVES `message` (a block, or NULL for an empty one).
- * Asserts no message is out and the half has not ended. Never yields. */
-void
-TaskWorker_ClientSend(
-    struct ToriRS_IOBatch* io,
-    struct TaskWorker_Client* client,
-    int op,
-    void* message);
+/* The implementation the client's conversation is (TASKWORKER_IMPL_NONE when
+ * closed). */
+int
+TaskWorker_ClientImpl(struct TaskWorker_Client const* client);
 
 /*
- * One step of the await: 1 when the reply to the message out has landed (the
- * client may read it); 0 when the client must yield, having asked to park
- * (a thread's reply, a store read) or carried up its inline half's slice
- * stop. TASKWORKER_CLIENT_AWAIT is a loop over this.
+ * One step of the await: 1 when the answer to the ask out has landed (the
+ * client may read it); 0 when the client must yield, having asked to park (a
+ * thread's reply, a test half's store read) or carried up its inline task's
+ * slice stop. TASKWORKER_CLIENT_AWAIT is a loop over this.
  */
 int
 TaskWorker_ClientStep(
@@ -570,10 +650,9 @@ TaskWorker_ClientStep(
     struct TaskWorker_Client* client);
 
 /*
- * AWAIT the reply to the message just sent. A suspension point (parks with
- * the wait kind WORKER while a thread computes or a store read is out); see
- * PT_TASK_AWAITSELF for what a suspension point costs. Not a switch: no
- * case label is captured.
+ * AWAIT the answer to the ask just made. A suspension point (parks with the
+ * wait kind WORKER while a thread computes); see PT_TASK_AWAITSELF for what a
+ * suspension point costs. Not a switch: no case label is captured.
  */
 #define TASKWORKER_CLIENT_AWAIT(task, pt, io, client)                                              \
     do                                                                                             \
@@ -582,8 +661,10 @@ TaskWorker_ClientStep(
             PT_YIELD(pt);                                                                          \
     } while( 0 )
 
-/* The reply to the last message: its op and bytes (borrowed until the next
- * send or the close; NULL for an empty reply). Asserts one has landed. */
+/* The answer's op (either implementation; TASKWORKER_REPLY_LOST for a thread
+ * lost) and, THREADED or test, its bytes (borrowed until the next send or the
+ * close; NULL for an empty reply and always for INLINE, whose result is in its
+ * task). Asserts one has landed. */
 void const*
 TaskWorker_ClientReply(
     struct TaskWorker_Client const* client,
@@ -592,49 +673,210 @@ TaskWorker_ClientReply(
 
 /*
  * The client's owner needs the work NOW and must not wait on the thread for
- * it (the world job at a full rebuild window, which would otherwise hold the
- * packet pump behind a worker): the conversation goes inline at its next step,
- * by the same restart a frame-locked run takes (`locked`), replaying its log
- * into a fresh half on this thread. Nothing is sent to the worker; its reply,
- * if one comes, is dropped. Accepts a client that is not on a thread (no-op).
+ * it: a THREADED conversation ends LOST at its next step (a test service's
+ * restarts serialized). Nothing is sent to the worker; its reply, if one
+ * comes, is dropped. Accepts a client that is not on a thread (no-op).
  */
 void
 TaskWorker_ClientGoInline(struct TaskWorker_Client* client);
+
+/* Did the answer in hand say the thread was lost (TASKWORKER_REPLY_LOST)? */
+int
+TaskWorker_ClientThreadLost(struct TaskWorker_Client const* client);
 
 /* Is a conversation open (between the open and the close)? */
 int
 TaskWorker_ClientOpened(struct TaskWorker_Client const* client);
 
 /*
- * End the conversation, whatever state it is in: a client's deallocator
- * calls this (a closed or never-opened client is accepted). A thread's reply
- * still on its way is dropped when it lands; nothing is sent to the worker
- * while it works.
+ * End the conversation, whatever state it is in: a client's deallocator calls
+ * this (a closed or never-opened client is accepted). A thread's reply still
+ * on its way is dropped when it lands; an inline task is freed.
  */
 void
 TaskWorker_ClientClose(struct TaskWorker_Client* client);
+
+/* ---- TaskWorker_Threaded: the client's side --------------------------------- */
+
+/*
+ * Open what TaskWorker_ClientChoose just said THREADED (or, in a test
+ * service, TEST_SERIAL) for. MOVES `start` (a block). `peak_bytes` as Choose
+ * was given it. Never yields: the worker half is made on its thread, from
+ * the start bytes, when the OPEN arrives.
+ */
+void
+TaskWorker_Threaded_Open(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    int kind,
+    void* start,
+    size_t peak_bytes);
+
+/*
+ * INTERIM, the world rebuild only: open on a thread when Choose would say
+ * THREADED, else in the serialized placement, and restart serialized on a
+ * thread loss -- what every conversation did before the two implementations.
+ * Until rebuild-worker-stage lands its TaskWorker_Inline_WorldRebuild (its
+ * world job then opens TaskWorker_Threaded_Open only when a thread would take
+ * it). Counted in opens_serial.
+ */
+void
+TaskWorker_Threaded_OpenInterim(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    int kind,
+    void* start,
+    size_t peak_bytes);
+
+/* Send one message. MOVES `message` (a block, or NULL for an empty one).
+ * Asserts no message is out and the half has not ended. Never yields. A
+ * conversation whose thread is gone answers LOST at once. */
+void
+TaskWorker_Threaded_Send(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    int op,
+    void* message);
+
+/*
+ * Has a THREADED conversation no thread to send its next message to (its
+ * worker died, the run locked, it ended LOST)? What a facade asks before an
+ * ask, to go to TaskWorker_Inline instead (TaskWorker_Inline_Reopen). 0 for a
+ * conversation that would restart serialized, and for any other
+ * implementation.
+ */
+int
+TaskWorker_Threaded_Gone(struct TaskWorker_Client* client);
+
+/* The start a THREADED or test conversation was opened with (borrowed). */
+void const*
+TaskWorker_Threaded_Start(
+    struct TaskWorker_Client const* client,
+    int* size);
+
+/* ---- TaskWorker_Inline: the client's side and the direct task's ------------- */
+
+/*
+ * The head of every TaskWorker_Inline task (the pair's direct code). The
+ * facade sets the task's inputs in its own struct and asks
+ * (TaskWorker_Inline_Ask); the task answers with a status
+ * (TaskWorker_Inline_Answer) and keeps its result in its own struct, where
+ * the facade's readers read it.
+ */
+struct TaskWorker_InlineTask
+{
+    struct ToriRS_Task task;
+    /* The service of the client that opened it (its inline memo). */
+    struct TaskWorker_Service* service;
+    /* An ask in hand, and its op. */
+    int asked;
+    int op;
+    /* Answered: `status` is the pair's. */
+    int answered;
+    int status;
+};
+
+/* Open what TaskWorker_ClientChoose just said INLINE for: the inline row's
+ * `create` from `start` (borrowed). Never yields. */
+void
+TaskWorker_Inline_Open(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    int kind,
+    void const* start);
+
+/* A THREADED conversation whose thread is gone (TaskWorker_Threaded_Gone)
+ * goes inline: it is closed, and `client` opened as TaskWorker_Inline_Open
+ * would from `start`. */
+void
+TaskWorker_Inline_Reopen(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    void const* start);
+
+/* The direct task (asserts the client is INLINE). */
+struct TaskWorker_InlineTask*
+TaskWorker_Inline_Task(struct TaskWorker_Client const* client);
+
+/* Ask the direct task `op`, its inputs already set. Asserts nothing is out. */
+void
+TaskWorker_Inline_Ask(
+    struct TaskWorker_Client* client,
+    int op);
+
+/* In the direct task: wait for the next ask. A suspension point with no park
+ * (the await sees `answered` and does not run it until the next ask). */
+#define TASKWORKER_INLINE_AWAIT_ASK(pt, head)                                                      \
+    do                                                                                             \
+    {                                                                                              \
+        while( !(head)->asked )                                                                    \
+            PT_YIELD(pt);                                                                          \
+    } while( 0 )
+
+/* In the direct task: answer the ask in hand with `status`. Once per ask. */
+void
+TaskWorker_Inline_Answer(
+    struct TaskWorker_InlineTask* head,
+    int status);
+
+/*
+ * Something the direct code decodes once per session and its tasks share
+ * read-only (the Vorbis setup), by a key the pair chooses: the game thread's
+ * counterpart of TaskWorker_ProgramKept, kept by the service until it is
+ * freed or the cache's generation changes (TaskWorker_ServiceCacheGeneration).
+ */
+void*
+TaskWorker_Inline_Kept(
+    struct TaskWorker_Service* service,
+    uint32_t key);
+
+/* Keep `value` (taken) under `key`, which must not be kept yet. */
+void
+TaskWorker_Inline_Keep(
+    struct TaskWorker_Service* service,
+    uint32_t key,
+    void* value,
+    void (*free_value)(void*));
 
 /* ---- the service: the game thread's end ------------------------------------- */
 
 struct TaskWorker_Stats
 {
-    int opens_inline;
+    /* Conversations opened, by implementation. */
     int opens_thread;
-    int sends_inline;
+    int opens_inline;
+    int opens_serial;
+    /* Asks: to a thread, to an inline task, to a serialized half. */
     int sends_thread;
+    int asks_inline;
+    int sends_serial;
     int replies_thread;
     int replies_dropped;
+    /* Test (and interim) conversations restarted serialized. */
     int restarts;
-    /* Clients a run that became frame-locked moved inline. */
+    /* Clients a run that became frame-locked (or their owner) took off the
+     * thread. */
     int locked_restarts;
+    /* Workers that died. */
     int lost;
+    /* THREADED conversations that ended LOST. */
+    int threads_lost;
+    /* Opens a thread was refused for want of admission room alone. */
+    int refused_room;
     int workers_started;
     int workers_stopped;
+    /* The platform gave no worker (asked, and its budget was 0). */
+    int no_worker;
 };
 
-/* A service reading `config`'s store (copied). */
+/* A service reading `config`'s store (copied): what a session makes. */
 struct TaskWorker_Service*
 TaskWorker_ServiceNew(struct TaskWorker_StoreConfig const* config);
+
+/* A TEST service: the same, and it reaches the serialized placement
+ * (TASKWORKER_IMPL_TEST_SERIAL, above). Only the tests make one. */
+struct TaskWorker_Service*
+TaskWorker_ServiceNewTest(struct TaskWorker_StoreConfig const* config);
 
 /* Stops its worker; every client must have closed first (asserts). */
 void
@@ -643,8 +885,8 @@ TaskWorker_ServiceFree(struct TaskWorker_Service* service);
 /*
  * The game thread's turn, every pump: land every reply that has arrived (the
  * client's wake fires; one for a conversation that was dropped is freed),
- * notice a worker that died (its clients wake LOST and run inline), and stop
- * a worker idle for longer than the idle limit. `threads_allowed`: may a new
+ * notice a worker that died (its clients wake and end LOST), and stop a
+ * worker idle for longer than the idle limit. `threads_allowed`: may a new
  * open go to a thread now (the App: not frame-locked). `now_ms`: a monotonic
  * clock, for the idle limit.
  */
@@ -667,6 +909,11 @@ TaskWorker_ServiceSetIdleMs(
 struct TaskWorker_Stats const*
 TaskWorker_ServiceStats(struct TaskWorker_Service const* service);
 
+/* One line of them on stderr, `taskworker: ...` (the session's exit report),
+ * with the blocks made in this process (TaskWorker_Threaded_BlocksMade). */
+void
+TaskWorker_ServicePrintStats(struct TaskWorker_Service const* service);
+
 /* Is a worker running now (started, not stopped or lost)? */
 int
 TaskWorker_ServiceHasWorker(struct TaskWorker_Service const* service);
@@ -675,9 +922,15 @@ TaskWorker_ServiceHasWorker(struct TaskWorker_Service const* service);
 void
 TaskWorker_ServiceKillWorker(struct TaskWorker_Service* service);
 
-/* The game thread's program: the inline placement's store and memo. */
+/* The game thread's program: the persisted store as the game thread reads it
+ * and a memo -- the serialized test placement's, and an audio deadline's
+ * read-now (TaskWorker_SoundRender_RenderNow). Made when first asked. */
 struct TaskWorker_Program*
 TaskWorker_ServiceInlineProgram(struct TaskWorker_Service* service);
+
+/* Has that program been made (a real session never makes it)? */
+int
+TaskWorker_ServiceInlineProgramMade(struct TaskWorker_Service const* service);
 
 /* ---- the worker program: a worker thread's end ------------------------------ */
 
