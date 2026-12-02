@@ -1736,7 +1736,7 @@ WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIR
 	-sMEMORY_GROWTH_LINEAR_STEP=4194304 \
 	-sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 \
 	-sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
-	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_tw_cap_peak","_tw_cap_live","_tw_store_replaced","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_tw_cap_peak","_tw_cap_live","_tw_store_replaced","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireNewUninit","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
 	--js-library $(WEB_WORKER_JS_LIBRARY) --pre-js $(WEB_WORKER_STAMP_JS)
 ifeq ($(OPT),1)
 WEB_WORKER_LDFLAGS += -O3 -g0 --emit-symbol-map
@@ -1761,7 +1761,7 @@ $(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WE
 		$(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
 		-sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
 		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
-		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireNewUninit","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
 		--js-library $(SRC_DIR)/platform/platform_worker_web.js \
 		--js-library $(SRC_DIR)/platform/platform_web_worker_io.js --pre-js $(WEB_WORKER_STAMP_JS)
 

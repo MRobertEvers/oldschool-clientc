@@ -183,7 +183,7 @@ mergeInto(LibraryManager.library, {
     const buf = rec.inbox.shift();
     /* The copy into this heap. HEAPU8 is read after the allocation: a heap
      * that grew replaced the view. */
-    const ptr = _TaskWorker_Threaded_WireNew(buf.byteLength);
+    const ptr = _TaskWorker_Threaded_WireNewUninit(buf.byteLength);
     HEAPU8.set(new Uint8Array(buf), ptr);
     return ptr;
   },

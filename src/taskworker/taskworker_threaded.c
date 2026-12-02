@@ -313,7 +313,7 @@ service_lose_worker(struct TaskWorker_Service* service)
     service->worker_lost = 1;
     /* What it had sent and was not taken goes with it. */
     while( (wire = Platform_Worker_Take(service->worker)) )
-        ToriMem_Free(ToriMem_Net(), wire);
+        TaskWorker_Threaded_WireFree(wire);
     service_stop_worker(service);
     while( service->conversation_count > 0 )
     {
@@ -389,7 +389,7 @@ TaskWorker_ServicePump(
                 service_post(service, close);
             }
             service_conversation_remove(service, c);
-            ToriMem_Free(ToriMem_Net(), wire);
+            TaskWorker_Threaded_WireFree(wire);
             continue;
         }
         service->stats.replies_thread++;

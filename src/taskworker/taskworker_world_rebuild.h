@@ -191,6 +191,9 @@ struct TaskWorker_WorldRebuildBuilt
      * the worker. */
     double build_ms;
     int64_t part_bytes;
+    /* The scene half's bytes, all its parts together: the client reads a
+     * scene half sent in several parts from one buffer this size. */
+    int64_t scene_bytes;
 };
 
 /*

@@ -111,7 +111,7 @@ static void
 list_free_all(struct WireList* list)
 {
     for( int i = 0; i < list->count; i++ )
-        ToriMem_Free(ToriMem_Net(), list->items[i]);
+        TaskWorker_Threaded_WireFree(list->items[i]);
     ToriMem_Free(ToriMem_Net(), list->items);
     memset(list, 0, sizeof(*list));
 }
@@ -229,7 +229,7 @@ worker_main(void* arg)
         while( (reply = TaskWorker_ProgramTakeReply(program)) )
         {
             if( worker->killed )
-                ToriMem_Free(ToriMem_Net(), reply);
+                TaskWorker_Threaded_WireFree(reply);
             else
                 list_push(&worker->out, reply);
         }
@@ -288,7 +288,7 @@ Platform_Worker_Post(
     {
         /* A dead worker reads nothing. */
         LeaveCriticalSection(&worker->lock);
-        ToriMem_Free(ToriMem_Net(), wire);
+        TaskWorker_Threaded_WireFree(wire);
         return;
     }
     list_push(&worker->in, wire);

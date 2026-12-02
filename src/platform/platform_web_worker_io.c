@@ -128,11 +128,5 @@ ToriPlatformWeb_WorkerIOExec_Land(
 }
 #endif
 
-/* What the scripts on either side call. */
-#if defined(__EMSCRIPTEN__)
-EMSCRIPTEN_KEEPALIVE void
-TaskWorker_Threaded_WireFree(struct TaskWorker_Wire* wire)
-{
-    ToriMem_Free(ToriMem_Net(), wire);
-}
-#endif
+/* TaskWorker_Threaded_WireFree, what the scripts on either side call to free
+ * a wire, is taskworker_threaded_block.c's (a big wire is a page). */

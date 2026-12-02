@@ -64,7 +64,7 @@ TaskWorker_ProgramFree(struct TaskWorker_Program* program)
     if( program->runner )
         program->runner_ops->free(program->runner);
     for( int i = 0; i < program->outbox_count; i++ )
-        ToriMem_Free(ToriMem_Net(), program->outbox[i]);
+        TaskWorker_Threaded_WireFree(program->outbox[i]);
     for( int i = 0; i < 256; i++ )
         if( program->ref_tables[i] )
             RSCache_ReferenceTableFree(program->ref_tables[i]);
@@ -665,7 +665,7 @@ TaskWorker_ProgramMessage(
     case TASKWORKER_WIRE_CONFIG:
         assert(wire->size == (int)sizeof(struct TaskWorker_StoreConfig));
         TaskWorker_ProgramConfigure(program, (struct TaskWorker_StoreConfig const*)TaskWorker_Threaded_WireBlock(wire));
-        ToriMem_Free(ToriMem_Net(), wire);
+        TaskWorker_Threaded_WireFree(wire);
         return;
     case TASKWORKER_WIRE_OPEN:
         assert(!hosted_find(program, wire->conversation));
@@ -707,13 +707,13 @@ TaskWorker_ProgramMessage(
             assert(!h->message);
             hosted_remove(program, h);
         }
-        ToriMem_Free(ToriMem_Net(), wire);
+        TaskWorker_Threaded_WireFree(wire);
         return;
     default:
         /* The game thread's messages are these four: a worker answers, and
          * nothing it is sent can ask it to wait. */
         assert(0 && "taskworker: unknown message to a worker");
-        ToriMem_Free(ToriMem_Net(), wire);
+        TaskWorker_Threaded_WireFree(wire);
         return;
     }
 }
