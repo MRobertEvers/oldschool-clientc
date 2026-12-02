@@ -232,3 +232,98 @@ AssetNeededNow_Has(
     }
     return 0;
 }
+
+/* ---- reaches ------------------------------------------------------------ */
+
+struct NeededReach
+{
+    struct ToriRS_TaskQueue const* parallel;
+    struct ToriRS_TaskQueue const* deferred;
+    struct Assets const* assets;
+    struct ToriRS_Task const* target;
+    struct AssetLoadTask const* target_load;
+    int depth;
+    int found;
+};
+
+static void reach_waits(
+    struct NeededReach* r,
+    struct ToriRS_Task const* task);
+
+static void
+reach_key(
+    void* ud,
+    struct AssetKey key)
+{
+    struct NeededReach* r = ud;
+    struct AssetLoadTask const* load = r->target_load;
+
+    if( load && load->key.kind == key.kind && load->key.id == key.id && load->key.variant == key.variant )
+        r->found = 1;
+}
+
+static void
+reach_task(
+    struct NeededReach* r,
+    struct ToriRS_Task const* task)
+{
+    if( task == r->target )
+        r->found = 1;
+    else
+        reach_waits(r, task);
+}
+
+static void
+reach_waits(
+    struct NeededReach* r,
+    struct ToriRS_Task const* task)
+{
+    if( r->found || !task->parked || r->depth >= ASSET_NEEDED_NOW_DEPTH )
+        return;
+    r->depth++;
+    if( task->park.on == TORIRS_PARK_COUNT && task->park.count )
+    {
+        struct ToriRS_TaskQueue const* const queues[2] = { r->parallel, r->deferred };
+
+        Assets_ForEachJoinedKey(r->assets, task->park.count, reach_key, r);
+        for( int q = 0; q < 2 && !r->found; q++ )
+            for( struct ToriRS_Task const* t = queues[q]->head; t && !r->found; t = t->next )
+                if( t->join == task->park.count )
+                    reach_task(r, t);
+    }
+    else if( task->park.on == TORIRS_PARK_TRIGGER && task->park.trigger && task->park.trigger->owner &&
+             task->park.trigger->owner->kind == TORIRS_OWNER_TASK && task->park.trigger->owner->task )
+    {
+        struct ToriRS_Task const* owner = task->park.trigger->owner->task;
+
+        while( !owner->queue && owner->inline_parent )
+            owner = owner->inline_parent;
+        reach_task(r, owner);
+    }
+    r->depth--;
+}
+
+int
+AssetNeededNow_Reaches(
+    struct ToriRS_Task const* waiter,
+    struct ToriRS_Task const* target,
+    struct ToriRS_TaskQueue const* parallel,
+    struct ToriRS_TaskQueue const* deferred,
+    struct Assets const* assets)
+{
+    struct NeededReach r;
+
+    assert(waiter);
+    assert(target);
+    assert(parallel);
+    assert(deferred);
+    assert(assets);
+    memset(&r, 0, sizeof(r));
+    r.parallel = parallel;
+    r.deferred = deferred;
+    r.assets = assets;
+    r.target = target;
+    r.target_load = AssetLoadTask_Of(target);
+    reach_task(&r, waiter);
+    return r.found;
+}

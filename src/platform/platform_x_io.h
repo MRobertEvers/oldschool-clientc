@@ -170,6 +170,16 @@ PlatformX_IO_SetReprimeTickHook(
 /** Where the client's frame count lives (App's FrameClockSerial run_once):
  *  what TORIRS_IO_DEFER_FRAMES counts in (platform_x_io.c). An executor
  *  never told has no frames and defers no read by frames. */
+/* The worker thread (platform/platform_worker_thread.h) whose IO channel
+ * this executor may send large detached decompressions to
+ * (platform/platform_worker_decode.h). After InitDat2Disk; a JS5-backed or
+ * dat1 executor ignores it. */
+struct ToriPlatform_WorkerThread;
+void
+PlatformX_IO_SetWorkerThread(
+    struct PlatformX_IO* px,
+    struct ToriPlatform_WorkerThread* thread);
+
 void
 PlatformX_IO_SetFrameSource(
     struct PlatformX_IO* px,

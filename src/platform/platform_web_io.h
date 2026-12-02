@@ -154,6 +154,15 @@ PlatformWeb_IO_MapKeyPut(
     int map_z,
     int32_t const key[4]);
 
+/* The worker thread whose IO channel the page's executor may send large
+ * detached decompressions to (platform/platform_worker_decode.h); after
+ * InitCacheId. platform_web_api.c. */
+struct ToriPlatform_WorkerThread;
+void
+PlatformWeb_IO_SetWorkerThread(
+    struct PlatformWeb_IO* px,
+    struct ToriPlatform_WorkerThread* thread);
+
 int
 PlatformWeb_IO_MapKeyPersist(
     struct PlatformWeb_IO* px,

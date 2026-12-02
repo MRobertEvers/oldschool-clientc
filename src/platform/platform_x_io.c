@@ -47,6 +47,17 @@ void PlatformX_IO_SetLaunchAnswer(PlatformX_IO_LaunchAnswerFn answer, void* cont
 #include "log/torirs_log.h"
 #include "platform/platform_map_keys.h"
 
+/* The worker thread's IO channel: the client's executor only (the IO server,
+ * the website and the tools link this file without the worker). */
+#if !defined(TORIRS_PLATFORM_X_IO_NO_JS5)
+#define TORIRS_PLATFORM_X_IO_WORKER_DECODE 1
+#include "platform/platform_worker_decode.h"
+#include "dat2disk.h"
+#include "rscache_alloc.h"
+#else
+#define TORIRS_PLATFORM_X_IO_WORKER_DECODE 0
+#endif
+
 #include <errno.h>
 #include <time.h>
 
@@ -140,6 +151,19 @@ struct RemotePendingItem
     uint64_t due_frame;
 };
 
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+/* A read whose decompression went to the worker thread: its item, and the
+ * raw container kept for the inline fallback. */
+struct WorkerDecodeRow
+{
+    uint32_t token;
+    struct ToriRS_IOItem* item;
+    struct RSCache_Dat2DiskArchive* raw;
+    int table_id;
+    int archive_id;
+};
+#endif
+
 struct PlatformX_IO
 {
     struct RSCache_Dat2Disk* dat2_disk;
@@ -166,6 +190,16 @@ struct PlatformX_IO
      * TORIRS_IO_DEFER_FRAMES deferral counts in. NULL: no frames, so no
      * frame deferral on this executor. */
     uint64_t const* frames;
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    /* The worker thread's IO channel (platform_worker_decode.h), NULL when
+     * none was given (PlatformX_IO_SetWorkerThread); the batch being
+     * processed (its needed_now); the reads parked on the thread. */
+    struct ToriPlatform_WorkerDecode* worker_decode;
+    struct ToriRS_IOBatch* current_io;
+    struct WorkerDecodeRow* worker_rows;
+    int worker_rows_count;
+    int worker_rows_cap;
+#endif
     /* Reads parked on either remote source. @see RemotePendingItem. */
     struct RemotePendingItem* pending;
     int pending_count;
@@ -456,6 +490,16 @@ PlatformX_IO_Free(struct PlatformX_IO* px)
 #endif
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
     PlatformXIOOnDemand_Free(px->dat1_on_demand);
+#endif
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    /* At exit a read may still be out: its task is gone with its queue. */
+    for( int i = 0; i < px->worker_rows_count; i++ )
+        RSCache_Dat2DiskArchiveFree(px->worker_rows[i].raw);
+    ToriMem_Free(ToriMem_Net(), px->worker_rows);
+    if( px->worker_decode &&
+        (ToriPlatform_WorkerDecode_Stats(px->worker_decode).sent > 0 || getenv("TORIRS_TASKWORKER_COUNTS")) )
+        ToriPlatform_WorkerDecode_Report(px->worker_decode, "exit");
+    ToriPlatform_WorkerDecode_Free(px->worker_decode);
 #endif
     ToriMem_Free(ToriMem_Net(), px->pending);
     for( int i = 0; i < DAT2_ARCHIVE_CACHE_SLOTS; i++ )
@@ -2104,6 +2148,185 @@ PlatformX_IO_MapKeyPersist(
     return 1;
 }
 
+/* A decompressed archive of (table_id, archive_id) as `item`'s answer: its
+ * metadata from the table's reference table, into the LRU (one holder), the
+ * task another. */
+static int
+dat2_answer_archive(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item,
+    struct RSCache_Dat2DiskArchive* archive,
+    int table_id,
+    int archive_id)
+{
+    /* An idx record with no reference-table entry (hand-patched cache) is a
+     * missing archive, not a fatal error. */
+    if( !RSCache_Dat2DiskArchiveInitMetadataFromTable(
+            RSCache_Dat2DiskReferenceTable(px->dat2_disk, table_id), archive) )
+    {
+        TORIRS_LOG("dat2 archive %d in table %d absent from reference table\n",
+            archive_id,
+            table_id);
+        RSCache_Dat2DiskArchiveFree(archive);
+        item->error_code = -1;
+        return -1;
+    }
+
+    /* The cache takes the archive as one holder and the task is another. */
+    dat2_archive_cache_put(px, archive);
+    RSCache_Dat2DiskArchiveRetain(archive);
+
+    item->data = archive;
+    item->data_size = sizeof(struct RSCache_Dat2DiskArchive);
+    item->error_code = 0;
+    return 0;
+}
+
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+/* Raw container bytes decompressed here, as RSCache_Dat2DiskArchiveNewLoad
+ * would have (a plain read: never keyed). Takes `raw`. NULL: they will not
+ * decompress. */
+static struct RSCache_Dat2DiskArchive*
+worker_decode_inline(
+    struct RSCache_Dat2DiskArchive* raw,
+    int table_id,
+    int archive_id)
+{
+    uint64_t const lf_t0 = LongFrame_Now();
+
+    if( !RSCache_ArchiveDecryptDecompress(raw, NULL) )
+    {
+        TORIRS_LOG("Failed to decompress dat2 archive for table %d\n", table_id);
+        RSCache_Dat2DiskArchiveFree(raw);
+        return NULL;
+    }
+    raw->archive_id = archive_id;
+    raw->table_id = table_id;
+    raw->file_count = 0;
+    LongFrame_Archive((uint64_t)raw->data_size, lf_t0);
+    return raw;
+}
+
+/*
+ * The executor's side of the worker thread's IO channel. A plain dat2 read
+ * that missed the LRU, of a batch whose main queue is not draining on it
+ * (ToriPlatform_WorkerDecode_Could), reads its raw container; one of at least
+ * TORIPLATFORM_WORKER_DECODE_MIN_BYTES is sent to the thread (which reads the
+ * store itself) and parked here with its raw bytes for the inline fallback;
+ * a smaller one is decompressed from those bytes now, as the plain read
+ * would have. 1: answered or parked; 0: take the ordinary path.
+ */
+static int
+worker_decode_try(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item,
+    int table_id,
+    int archive_id)
+{
+    struct RSCache_Dat2DiskArchive* raw;
+    struct RSCache_Dat2DiskArchive* archive;
+    struct WorkerDecodeRow* row;
+    uint32_t token;
+
+    if( !px->worker_decode || !px->current_io ||
+        !ToriPlatform_WorkerDecode_Could(px->worker_decode, px->current_io, item) )
+        return 0;
+    raw = RSCache_Dat2DiskArchiveNewLoadRaw(px->dat2_disk, table_id, archive_id);
+    if( !raw )
+        return 0;
+    token = raw->data_size >= TORIPLATFORM_WORKER_DECODE_MIN_BYTES
+                ? ToriPlatform_WorkerDecode_Send(px->worker_decode, item->u.cache.table_id, archive_id)
+                : 0;
+    if( !token )
+    {
+        archive = worker_decode_inline(raw, table_id, archive_id);
+        if( !archive )
+        {
+            item->error_code = -1;
+            return 1;
+        }
+        (void)dat2_answer_archive(px, item, archive, table_id, archive_id);
+        return 1;
+    }
+    if( px->worker_rows_count == px->worker_rows_cap )
+    {
+        px->worker_rows_cap = px->worker_rows_cap ? px->worker_rows_cap * 2 : 8;
+        px->worker_rows =
+            ToriMem_Realloc(ToriMem_Net(), px->worker_rows, (size_t)px->worker_rows_cap * sizeof(*px->worker_rows));
+        assert(px->worker_rows);
+    }
+    row = &px->worker_rows[px->worker_rows_count++];
+    row->token = token;
+    row->item = item;
+    row->raw = raw;
+    row->table_id = table_id;
+    row->archive_id = archive_id;
+    item->pending++;
+    return 1;
+}
+
+/* Pump: the thread's answers, each into its parked item: the decoded bytes
+ * as the archive, or -- not resident, failed, the thread lost -- the parked
+ * raw bytes decompressed here. */
+static void
+worker_decode_service(struct PlatformX_IO* px)
+{
+    struct ToriPlatform_WorkerDecodeResult result;
+
+    if( !px->worker_decode )
+        return;
+    while( ToriPlatform_WorkerDecode_Take(px->worker_decode, &result) )
+    {
+        struct WorkerDecodeRow row;
+        struct RSCache_Dat2DiskArchive* archive;
+        int at;
+
+        for( at = 0; at < px->worker_rows_count; at++ )
+            if( px->worker_rows[at].token == result.token )
+                break;
+        assert(at < px->worker_rows_count && "an answer for a read that was not parked");
+        row = px->worker_rows[at];
+        px->worker_rows[at] = px->worker_rows[--px->worker_rows_count];
+        if( result.status == TORIPLATFORM_WORKER_DECODE_OK )
+        {
+            RSCache_Dat2DiskArchiveFree(row.raw);
+            archive = RSCACHE_MALLOC(sizeof(*archive));
+            assert(archive);
+            memset(archive, 0, sizeof(*archive));
+            archive->data = result.bytes;
+            archive->data_size = result.size;
+            archive->table_id = row.table_id;
+            archive->archive_id = row.archive_id;
+        }
+        else
+            archive = worker_decode_inline(row.raw, row.table_id, row.archive_id);
+        if( archive )
+            (void)dat2_answer_archive(px, row.item, archive, row.table_id, row.archive_id);
+        else
+            row.item->error_code = -1;
+        assert(row.item->pending > 0);
+        row.item->pending--;
+    }
+}
+
+void
+PlatformX_IO_SetWorkerThread(
+    struct PlatformX_IO* px,
+    struct ToriPlatform_WorkerThread* thread)
+{
+    assert(px);
+    assert(thread);
+    assert(!px->worker_decode);
+    /* A dat2 cache on disk only: the thread reads the directory this
+     * executor reads (with its own handles; a group the JS5 client appended
+     * is there once its idx record is). A dat1 executor sends nothing. */
+    if( !px->dat2_disk || !px->dat2_disk->directory )
+        return;
+    px->worker_decode =
+        ToriPlatform_WorkerDecode_New(thread, &px->dat2_disk->profile, px->dat2_disk->directory);
+}
+#endif
+
 static int
 load_cache_item_dat2(
     struct PlatformX_IO* px,
@@ -2155,13 +2378,27 @@ load_cache_item_dat2(
         }
     }
 
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    /* A large group a detached task asked for, with a worker thread up:
+     * decompressed there (platform_worker_decode.h), the item pending until
+     * Pump takes the answer. Otherwise the read below, as always. */
+    if( worker_decode_try(px, item, table_id, archive_id) )
+        return 0;
+#endif
+
     /* A keyed read (a square's loc archive, IOItem_Cache::keyed) decrypts
      * with the key its MAP_KEY read answered; every other read is plain. The
      * load decides, from the cache's identity: a key applied to plain data
      * corrupts it. */
-    archive = RSCache_Dat2DiskArchiveNewLoadDecrypted(
-        px->dat2_disk, table_id, archive_id,
-        item->u.cache.keyed ? (uint32_t*)item->u.cache.key : NULL);
+    {
+        uint64_t const lf_t0 = LongFrame_Now();
+
+        archive = RSCache_Dat2DiskArchiveNewLoadDecrypted(
+            px->dat2_disk, table_id, archive_id,
+            item->u.cache.keyed ? (uint32_t*)item->u.cache.key : NULL);
+        if( archive )
+            LongFrame_Archive((uint64_t)archive->data_size, lf_t0);
+    }
     if( !archive )
     {
         if( item->u.cache.keyed )
@@ -2169,28 +2406,7 @@ load_cache_item_dat2(
         item->error_code = -1;
         return -1;
     }
-
-    /* An idx record with no reference-table entry (hand-patched cache) is a
-     * missing archive, not a fatal error. */
-    if( !RSCache_Dat2DiskArchiveInitMetadataFromTable(
-            RSCache_Dat2DiskReferenceTable(px->dat2_disk, table_id), archive) )
-    {
-        TORIRS_LOG("dat2 archive %d in table %d absent from reference table\n",
-            archive_id,
-            table_id);
-        RSCache_Dat2DiskArchiveFree(archive);
-        item->error_code = -1;
-        return -1;
-    }
-
-    /* The cache takes the archive as one holder and the task is another. */
-    dat2_archive_cache_put(px, archive);
-    RSCache_Dat2DiskArchiveRetain(archive);
-
-    item->data = archive;
-    item->data_size = sizeof(struct RSCache_Dat2DiskArchive);
-    item->error_code = 0;
-    return 0;
+    return dat2_answer_archive(px, item, archive, table_id, archive_id);
 }
 
 /*
@@ -2967,6 +3183,9 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
         PlatformXIO_Js5Pump(px, PlatformWindow_Ticks64());
     io_defer_service(px);
 #endif
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    worker_decode_service(px);
+#endif
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
     od_service_pending(px);
 #endif
@@ -3002,6 +3221,9 @@ PlatformX_IO_Process(
     assert(io);
 
     int processed = 0;
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    px->current_io = io;
+#endif
     for( int i = 0; i < io->active_count; i++ )
     {
         struct ToriRS_IOItem* item = io->active[i];
@@ -3066,6 +3288,9 @@ PlatformX_IO_Process(
     }
 
     ToriRS_IOBatch_Reset(io);
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    px->current_io = NULL;
+#endif
 
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
     /* The pass's requests go out now rather than on the next Pump, so a

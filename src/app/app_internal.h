@@ -1015,6 +1015,13 @@ app_deferred_floor_pass(
  * nothing changes queue. 1 when it stepped anything. The drain's (App_DrainMain). */
 int
 App_TaskNeededNowFinish(struct App* app);
+
+/* The IO batches' needed_now (asyncio.h): does the parked main-queue head
+ * wait on the task whose item `item` is? `ud` is the App. */
+int
+App_IOItemNeededNow(
+    void* ud,
+    struct ToriRS_IOItem const* item);
 /* After the drain: a parked main head whose chain reaches a READY detached
  * task is a contract breach (the drain should have finished it). */
 void

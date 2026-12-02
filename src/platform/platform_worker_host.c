@@ -13,11 +13,14 @@
 
 #include <assert.h>
 
-/* THE REGISTERED SUBSYSTEMS, in turn order: the task subsystem (a slice
- * per hosted worker half). */
+/* THE REGISTERED SUBSYSTEMS, in turn order: the IO subsystem first (its
+ * commands are small and bounded, and what the game thread's next frames
+ * may need), then the task subsystem (a slice per hosted worker half). */
+extern struct ToriPlatform_WorkerSubsystem const ToriPlatform_WorkerDecode_Subsystem;
 extern struct ToriPlatform_WorkerSubsystem const TaskWorker_Subsystem;
 
 static struct ToriPlatform_WorkerSubsystem const* const k_subsystems[] = {
+    &ToriPlatform_WorkerDecode_Subsystem,
     &TaskWorker_Subsystem,
 };
 #define SUBSYSTEM_COUNT ((int)(sizeof(k_subsystems) / sizeof(k_subsystems[0])))

@@ -99,6 +99,8 @@ mergeInto(LibraryManager.library, {
        * necessarily set anything up. */
       this.instances = new Map();
       this.inflight = new Map();
+      /* Reads whose group the worker thread is decompressing, by token. */
+      this.workerWaits = new Map();
       this.telemetry = {
         batches: 0, items: 0, sync: 0, landed: 0, prefetched: 0,
         pumps: 0, pumpMs: 0, pumpSteps: 0,
@@ -649,7 +651,10 @@ mergeInto(LibraryManager.library, {
       /* The group's bytes. A square's loc archive of a cache that encrypts
        * its map locs is decrypted with the key the read carries (req.key,
        * the platform's key store's answer to the load's MAP_KEY read). */
-      const bytes = await inst.host.readArchive(req.table, req.archive, req.flags);
+      /* A read answerSync handed to the worker thread already has its
+       * container here (the fallback decodes it if the thread cannot). */
+      const bytes = (req.viaWorker && this.residentGet(inst, `${req.flags}|${req.table}|${req.archive}`)) ||
+        await inst.host.readArchive(req.table, req.archive, req.flags);
       if (stale()) { return this.STALE; }
       if (!bytes) { return null; }
       if (!this.isDat1(req.flags)) {
@@ -688,7 +693,22 @@ mergeInto(LibraryManager.library, {
       const cached = this.decodedArchive(inst, req.flags, req.table, req.archive);
       if (cached) { return { ptr: cached, size: _ToriRS_WebApi_ArchiveStructSize() }; }
 
-      const ptr = this.decodeArchive(bytes, req.table, req.archive, req.key);
+      /*
+       * THE WORKER THREAD'S IO CHANNEL (platform/platform_worker_decode.h): a
+       * large group nothing on the main queue is draining on is decompressed
+       * there -- the thread reads it from the store itself -- and comes back
+       * decoded. Not resident there (written this session, not landed yet),
+       * failed, or the thread lost: decoded here, as before.
+       */
+      let ptr = 0;
+      if (this.workerCould(req, bytes.length)) {
+        ptr = await this.workerDecode(req);
+        if (ptr && stale()) {
+          _ToriRS_WebApi_ArchiveFree(ptr);
+          return this.STALE;
+        }
+      }
+      if (!ptr) { ptr = this.decodeArchive(bytes, req.table, req.archive, req.key); }
       if (!ptr) {
         if (req.key) { return this.mapKeyRefused(inst, req); }
         return null;
@@ -908,6 +928,12 @@ mergeInto(LibraryManager.library, {
       if (!inst.refTablesReady.has(req.table)) { return false; }
       const bytes = this.residentGet(inst, `${req.flags}|${req.table}|${req.archive}`);
       if (!bytes) { return false; }
+      /* A large group the main queue is not draining on: decompressed on the
+       * worker thread instead (cacheReadDecode), not here. */
+      if (this.workerCould(req, bytes.length)) {
+        req.viaWorker = true;
+        return false;
+      }
       /* A keyed read that will not decrypt goes the long way, which says so
        * (BAD_KEY) and refuses the key. */
       const ptr = this.decodeArchive(bytes, req.table, req.archive, req.key);
@@ -967,6 +993,35 @@ mergeInto(LibraryManager.library, {
      * Bytes cross by copy into a scratch buffer rather than by view, because
      * the decoder owns and reallocates what it is given.
      */
+    /* Could this dat2 read of `size` stored bytes go to the worker thread
+     * (ToriPlatform_WorkerDecode_Could and the size)? Never a keyed read. */
+    workerCould: function (req, size) {
+      if (req.key || this.isDat1(req.flags) || !req.item || !req.io) { return false; }
+      if (!this.workerMin) { this.workerMin = _ToriRS_WebApi_WorkerDecodeMinBytes(); }
+      return size >= this.workerMin && !!_ToriRS_WebApi_WorkerDecodeCould(req.io, req.item);
+    },
+
+    /* Send it; the archive the thread decoded, or 0 (decode on the page).
+     * Answered by workerDecodePump. */
+    workerDecode: function (req) {
+      const token = _ToriRS_WebApi_WorkerDecodeSend(req.item, req.table, req.archive) >>> 0;
+      if (!token) { return Promise.resolve(0); }
+      return new Promise((resolve) => { this.workerWaits.set(token, resolve); });
+    },
+
+    /* The executor's pump: every answer the thread has sent, to its read. */
+    workerDecodePump: function () {
+      if (this.workerWaits.size === 0) { return; }
+      if (!this.workerOut) { this.workerOut = _malloc(8); }
+      while (_ToriRS_WebApi_WorkerDecodeTake(this.workerOut)) {
+        const token = HEAP32[this.workerOut >> 2] >>> 0;
+        const ptr = HEAP32[(this.workerOut + 4) >> 2];
+        const resolve = this.workerWaits.get(token);
+        this.workerWaits.delete(token);
+        resolve(ptr);
+      }
+    },
+
     decodeArchive: function (bytes, table, archive, xteaKey) {
       const scratch = _malloc(bytes.length);
       if (!scratch) { throw new Error(`torirs: out of memory for a ${bytes.length} byte container`); }
@@ -1308,6 +1363,10 @@ mergeInto(LibraryManager.library, {
 
     run: async function (inst, io, item) {
       const req = this.describe(inst, item);
+      /* The item and its batch, for the worker thread's question
+       * (workerCould): addresses, stable while the item is pending. */
+      req.item = item;
+      req.io = io;
       const traced = this.traceOn();
       const started = traced ? performance.now() : 0;
       /* Answered before Process returns: never pending, and the runner steps
@@ -1547,11 +1606,15 @@ mergeInto(LibraryManager.library, {
   },
 
   /*
-   * Nothing to do. An answer lands on its own, between turns of the event
-   * loop, and clears its item's `pending` as it does; the runner's pass has
-   * the same shape on every platform, so the call exists.
+   * An answer lands on its own, between turns of the event loop, and clears
+   * its item's `pending` as it does; the one thing the pass does here is hand
+   * the worker thread's decoded groups to the reads waiting on them.
    */
-  PlatformWeb_IO_Pump: function (px) {},
+  PlatformWeb_IO_Pump__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_IO_Pump: function (px) {
+    /* The worker thread's decoded groups that have come back. */
+    TORIRS_WEB_IO.workerDecodePump();
+  },
 
   /*
    * Everything outstanding, across every queue.

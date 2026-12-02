@@ -12,7 +12,8 @@
  * platform_worker_host.c) when the thread starts and stops them when it
  * ends; routes each block by its wire header's `channel` to its subsystem;
  * gives every subsystem a turn of one slice, in turn; and sends back their
- * replies with their channel. Registered now: the task subsystem
+ * replies with their channel. Registered now: the IO subsystem
+ * (platform_worker_decode.c), then the task subsystem
  * (taskworker_threaded_program.c). Everything they hold is counted against
  * the thread's cap (ToriMem_WorkerCap, 128 MB), all subsystems together.
  */

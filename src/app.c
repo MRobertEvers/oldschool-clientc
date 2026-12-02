@@ -373,6 +373,14 @@ app_workers_init(
      * (the service), the IO executor's commands another. */
     app->worker_thread = ToriPlatform_WorkerThread_New();
     TaskWorker_ServiceUseThread(app->workers, app->worker_thread);
+    Platform_IO_SetWorkerThread(app->frame_runner.px, app->worker_thread);
+    /* The reads the executor may decompress on that thread are the parallel
+     * and deferred queues' that the main queue is not draining on; the main
+     * queue's own batch has no needed_now, so its reads never go. */
+    app->frame_runner.io->needed_now = App_IOItemNeededNow;
+    app->frame_runner.io->needed_now_ud = app;
+    app->background_runner.io->needed_now = App_IOItemNeededNow;
+    app->background_runner.io->needed_now_ud = app;
     ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
     app->frame_runner.io->workers = app->workers;
     app->packet_runner.io->workers = app->workers;

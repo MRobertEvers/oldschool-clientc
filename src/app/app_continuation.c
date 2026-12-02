@@ -12,6 +12,9 @@
 #include "app/app_frame_phases.h"
 #include "engine/asset_load_task.h"
 
+#include <assert.h>
+#include <stddef.h>
+
 void
 App_PendingInit(struct App* app)
 {
@@ -392,6 +395,28 @@ app_needed_now_collect(
     if( !head )
         return 0;
     return AssetNeededNow_Collect(nn, head, app->frame_runner.queue, app->background_runner.queue, app->assets);
+}
+
+int
+App_IOItemNeededNow(
+    void* ud,
+    struct ToriRS_IOItem const* item)
+{
+    struct App* app = ud;
+    struct ToriRS_Task const* head;
+    struct ToriRS_Task const* owner;
+
+    assert(app);
+    assert(item);
+    head = app->packet_runner.queue->head;
+    /* Nothing on the main queue waits while its head is not parked: the
+     * head runs alone and is not running now (its own reads are its batch's,
+     * which has no such question). */
+    if( !head || !head->parked )
+        return 0;
+    /* A batch's item is the queued task's own (ToriRS_Task::io). */
+    owner = (struct ToriRS_Task const*)((char const*)item - offsetof(struct ToriRS_Task, io));
+    return AssetNeededNow_Reaches(head, owner, app->frame_runner.queue, app->background_runner.queue, app->assets);
 }
 
 int

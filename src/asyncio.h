@@ -674,6 +674,17 @@ struct ToriRS_IOBatch
      *  carries its messages. Set once by the batch's owner (App_Init, a
      *  test); NULL on a batch nothing opens a worker from. */
     struct TaskWorker_Service* workers;
+    /** Is the MAIN queue draining on `item` now -- does a parked main-queue
+     *  task's wait reach the item's task? The executor asks before it sends
+     *  a decompression to the worker thread (platform_worker_decode.h): what
+     *  the main queue waits on is decompressed here and now. Set once by the
+     *  batch's owner on the queues whose reads may be served off the game
+     *  thread (App_Init: the parallel and deferred queues); NULL: always --
+     *  every read of this batch is decompressed inline. */
+    int (*needed_now)(
+        void* ud,
+        struct ToriRS_IOItem const* item);
+    void* needed_now_ud;
 };
 
 struct ToriRS_TaskVTable

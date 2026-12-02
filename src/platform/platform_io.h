@@ -91,6 +91,7 @@
 #define Platform_IO_ServerReachable PlatformWeb_IO_ServerReachable
 #define Platform_IO_MapKeyPut PlatformWeb_IO_MapKeyPut
 #define Platform_IO_MapKeyPersist PlatformWeb_IO_MapKeyPersist
+#define Platform_IO_SetWorkerThread PlatformWeb_IO_SetWorkerThread
 /* The browser's reads are slow on their own; it has no frame deferral. */
 #define Platform_IO_SetFrameSource(px, frames) ((void)(px), (void)(frames))
 
@@ -116,6 +117,7 @@
 #define Platform_IO_ServerReachable PlatformX_IO_ServerReachable
 #define Platform_IO_MapKeyPut PlatformX_IO_MapKeyPut
 #define Platform_IO_MapKeyPersist PlatformX_IO_MapKeyPersist
+#define Platform_IO_SetWorkerThread PlatformX_IO_SetWorkerThread
 #define Platform_IO_SetFrameSource PlatformX_IO_SetFrameSource
 
 #define Platform_IO struct PlatformX_IO

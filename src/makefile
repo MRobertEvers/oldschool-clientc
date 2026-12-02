@@ -1700,6 +1700,7 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SR
 	$(SRC_DIR)/platform/platform_web_worker_io.* $(SRC_DIR)/platform/platform_worker_io.h \
 	$(SRC_DIR)/platform/platform_worker_io_exec.c $(SRC_DIR)/platform/platform_map_keys.* \
 	$(SRC_DIR)/platform/platform_worker_thread.* $(SRC_DIR)/platform/platform_worker_host.* \
+	$(SRC_DIR)/platform/platform_worker_decode.* \
 	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
 	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
 	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h)) | cksum | cut -d' ' -f1)
@@ -1715,7 +1716,7 @@ WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/
 	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c \
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
-	platform/platform_worker_thread.c platform/platform_worker_host.c \
+	platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_worker_decode.c \
 	taskworker/taskworker_worker_main.c
 # The world rebuild's worker half builds a scene: the world builder, the
 # World, the painter, the scene and model code, the record decoders, as the
@@ -6288,6 +6289,16 @@ test-worker-io-exec: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/worker_io_exec_test$(PLATFORM_EXE_SUFFIX) \
 		platform/test/worker_io_exec_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/worker_io_exec_test$(PLATFORM_EXE_SUFFIX) ..
+
+# The platform worker thread's IO subsystem (platform/platform_worker_decode.h)
+# through the real executor and thread: the same archives sent to the thread,
+# decompressed inline, with no thread, and after the thread is killed with
+# reads out; the rule; no block made with no thread. Needs ../cache.osrs243.
+.PHONY: test-worker-decode
+test-worker-decode: $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/worker_decode_test$(PLATFORM_EXE_SUFFIX) \
+		platform/test/worker_decode_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/worker_decode_test$(PLATFORM_EXE_SUFFIX) ..
 
 # A provider instance's own budgets and the seams its owner supplies (audio
 # loads, boot marks): engine/test/cache_provider_budget_test.c. Asserts live.
