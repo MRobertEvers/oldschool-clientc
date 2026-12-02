@@ -529,7 +529,10 @@ test_world_arena(void)
      * TORIMEM_PAGE_IDLE_FRAMES frames without a take or a give-back. */
     if( ToriMem_ArenasOn() )
     {
-        CHECK(pool->chunk_bytes > 0);
+        /* A trim keeps at most what it is told to. */
+        CHECK(pool->chunk_bytes > (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+        ToriMem_PoolTrim(pool, TORIMEM_WORLD_CHUNK_BYTES);
+        CHECK(pool->chunk_bytes == (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
         for( unsigned f = 0; f + 1 < TORIMEM_PAGE_IDLE_FRAMES; f++ )
             ToriMem_FrameEnd();
         CHECK(pool->chunk_bytes > 0);

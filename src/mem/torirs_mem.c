@@ -624,6 +624,33 @@ ToriMem_ArenaRecycle(struct ToriMem_Group* group)
 }
 
 void
+ToriMem_PoolTrim(
+    struct ToriMem_Group* pool,
+    size_t keep_bytes)
+{
+    check_live(pool);
+    if( pool->kind != TORIMEM_POOL )
+        die("ToriMem_PoolTrim is for pools", pool);
+    struct ToriMem_Chunk* out = NULL;
+    spin_lock(&pool->lock);
+    while( pool->pool_free && (size_t)pool->chunk_bytes > keep_bytes )
+    {
+        struct ToriMem_Chunk* c = pool->pool_free;
+        pool->pool_free = c->next;
+        pool->chunk_bytes -= (intptr_t)c->cap;
+        c->next = out;
+        out = c;
+    }
+    spin_unlock(&pool->lock);
+    while( out )
+    {
+        struct ToriMem_Chunk* next = out->next;
+        free(out);
+        out = next;
+    }
+}
+
+void
 ToriMem_PoolInit(
     struct ToriMem_Group* group,
     const char* name,

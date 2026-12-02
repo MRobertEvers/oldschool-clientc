@@ -335,6 +335,13 @@ ToriMem_ArenaInit(
 void
 ToriMem_ArenaRecycle(struct ToriMem_Group* group);
 
+/** Give a POOL's free chunks back to malloc until it holds at most
+ *  `keep_bytes` of them. */
+void
+ToriMem_PoolTrim(
+    struct ToriMem_Group* pool,
+    size_t keep_bytes);
+
 void
 ToriMem_PoolInit(
     struct ToriMem_Group* group,
