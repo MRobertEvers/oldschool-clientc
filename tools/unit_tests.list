@@ -29,8 +29,9 @@
 #     test-web-derived, test-win32-platform, test-gles2-dualcore-stage:
 #     another platform's toolchain.
 #   - test-plugin-contract-native, test-retained-renderer-leak,
-#     test-toridraw-kernels, test-website-gate-device, test-taskworker-tsan:
-#     a recursive make under a sanitizer (its own rebuild of the tree).
+#     test-toridraw-kernels, test-website-gate-device, test-taskworker-tsan,
+#     test-world-rebuild-worker-tsan: a recursive make under a sanitizer
+#     (its own rebuild of the tree).
 #   - test-debug-overlay-visual: 56 s here, more than every other test but two
 #     put together; run it by name after touching the debug overlay.
 

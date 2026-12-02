@@ -6373,6 +6373,26 @@ test-worker-io-exec-tsan: $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DI
 	$(WORKER_IO_EXEC_TSAN_ENV) TORIRS_ARENAS=0 TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 \
 		./$(OBJ_DIR)/worker_io_exec_test_tsan$(PLATFORM_EXE_SUFFIX) .. --two-runners
 
+# world_rebuild_worker_test's two runners at once (`concurrent`: a serialized
+# conversation on this thread while a thread one builds on the worker) under
+# ThreadSanitizer. Run with PLATFORM_CC='cc -fsanitize=thread' on its own
+# PLATFORM_OBJ_BASE, as test-worker-io-exec-tsan. The WRW_SLIM link: no
+# platform executor (platform_x_io.o left out: the test has its two stubs) and NO SDL -- sdl2-compat's
+# initializer fails to load SDL3 under a sanitizer's environment and puts a
+# modal alert on the desktop before main. Linked from an archive of the
+# objects, so only what the test reaches comes in; the window layer's SDL
+# references in a member it pulls are never called, and left to the loader.
+WRW_TSAN_COMMA := ,
+.PHONY: test-world-rebuild-worker-tsan
+test-world-rebuild-worker-tsan: $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
+	rm -f $(OBJ_DIR)/wrw_tsan_objs.a && ar rcs $(OBJ_DIR)/wrw_tsan_objs.a $(filter-out %/platform_x_io.o,$(OBJS_NO_MAIN))
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DWRW_SLIM \
+		-o $(OBJ_DIR)/world_rebuild_worker_test_tsan$(PLATFORM_EXE_SUFFIX) \
+		taskworker/test/world_rebuild_worker_test.c $(OBJ_DIR)/wrw_tsan_objs.a -lm -lpthread \
+		$(if $(filter macos,$(PLATFORM)),-framework Cocoa -framework OpenGL -framework WebKit -Wl$(WRW_TSAN_COMMA)-undefined$(WRW_TSAN_COMMA)dynamic_lookup,)
+	$(WORKER_IO_EXEC_TSAN_ENV) TORIRS_ARENAS=0 TSAN_OPTIONS=halt_on_error=0:second_deadlock_stack=1 \
+		./$(OBJ_DIR)/world_rebuild_worker_test_tsan$(PLATFORM_EXE_SUFFIX) .. concurrent
+
 # What a parked task waits on (task_trigger.h): prime, await, fire, the
 # owner's end, a second prime, cancel, loops, turns, counts, cycles, the
 # rebuild's trigger in both modes, a child's park. Asserts live (the death
