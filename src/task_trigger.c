@@ -16,11 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define COUNT_BUCKETS 256
-
-static struct ToriRS_Task* g_count_bucket[COUNT_BUCKETS];
-static int g_count_parked;
-static uint32_t g_wakes;
+#define COUNT_BUCKETS TORIRS_TRIGGER_COUNT_BUCKETS
 
 char const*
 ToriRS_TaskWaitName(int wait)
@@ -292,6 +288,15 @@ ToriRS_Clock_Parked(struct ToriRS_Clock const* clock)
     return n;
 }
 
+/* ---- a runner's state ---------------------------------------------------- */
+
+void
+ToriRS_TriggerState_Init(struct ToriRS_TriggerState* state)
+{
+    assert(state);
+    memset(state, 0, sizeof(*state));
+}
+
 /* ---- counts ------------------------------------------------------------- */
 
 static unsigned
@@ -306,26 +311,31 @@ count_bucket(int const* count)
 }
 
 void
-ToriRS_CountDropped(int* count)
+ToriRS_CountDropped(
+    struct ToriRS_TriggerState* state,
+    int* count)
 {
     struct ToriRS_Task* t;
     struct ToriRS_Task* next;
 
+    assert(state);
     assert(count);
-    for( t = g_count_bucket[count_bucket(count)]; t; t = next )
+    for( t = state->count_bucket[count_bucket(count)]; t; t = next )
     {
         next = t->park_next;
         if( t->park.count != count )
             continue;
+        assert(t->park.state == state);
         if( *count <= 0 || t->park.any )
             ToriRS_TaskWake(t, TORIRS_WAKE_COUNT);
     }
 }
 
 int
-ToriRS_CountParked(void)
+ToriRS_CountParked(struct ToriRS_TriggerState const* state)
 {
-    return g_count_parked;
+    assert(state);
+    return state->count_parked;
 }
 
 /* ---- parking ------------------------------------------------------------ */
@@ -339,7 +349,8 @@ park_list(struct ToriRS_Task const* task)
     if( task->park.on == TORIRS_PARK_CYCLE )
         return &task->park.clock->head;
     assert(task->park.on == TORIRS_PARK_COUNT);
-    return &g_count_bucket[count_bucket(task->park.count)];
+    assert(task->park.state);
+    return &task->park.state->count_bucket[count_bucket(task->park.count)];
 }
 
 static void
@@ -396,7 +407,7 @@ park_unlink(struct ToriRS_Task* task)
     task->park_prev = NULL;
     task->park_next = NULL;
     if( task->park.on == TORIRS_PARK_COUNT )
-        g_count_parked--;
+        task->park.state->count_parked--;
     task->parked = 0;
     memset(&task->park, 0, sizeof(task->park));
 }
@@ -683,6 +694,7 @@ walk_has(
  * checked for. */
 static int
 walk_waiters(
+    struct ToriRS_TriggerState const* state,
     struct WaiterWalk* walk,
     struct ToriRS_Task const* from,
     struct ToriRS_Task const* target,
@@ -702,7 +714,8 @@ walk_waiters(
                 for( struct ToriRS_Task const* sub = trig->subs; sub; sub = sub->park_next )
                     walk_push(walk, sub, i);
         if( t->join )
-            for( struct ToriRS_Task const* p = g_count_bucket[count_bucket(t->join)]; p; p = p->park_next )
+            for( struct ToriRS_Task const* p = state->count_bucket[count_bucket(t->join)]; p;
+                 p = p->park_next )
                 if( p->park.count == t->join && !walk_has(walk, p) )
                     walk_push(walk, p, i);
     }
@@ -748,6 +761,7 @@ loop_link(
  * a park on a count, NULL and the count. */
 static void
 loop_through_counts(
+    struct ToriRS_TriggerState const* state,
     struct ToriRS_Task const* waiter,
     struct ToriRS_Task const* target,
     int const* target_join)
@@ -759,7 +773,7 @@ loop_through_counts(
     walk.via = NULL;
     walk.len = 0;
     walk.cap = 0;
-    at = walk_waiters(&walk, waiter, target, target_join);
+    at = walk_waiters(state, &walk, waiter, target, target_join);
 
     if( at >= 0 )
     {
@@ -784,16 +798,21 @@ loop_through_counts(
 }
 
 void
-ToriRS_TaskPark(struct ToriRS_Task* task)
+ToriRS_TaskPark(
+    struct ToriRS_TriggerState* state,
+    struct ToriRS_Task* task)
 {
     char line[1024];
     char chain[768];
     int at_count = 0;
 
+    assert(state);
     assert(task);
     assert(!task->parked);
     assert(task->park_req.on != TORIRS_PARK_NONE);
+    assert(!task->park_req.state);
     task->park = task->park_req;
+    task->park.state = state;
     memset(&task->park_req, 0, sizeof(task->park_req));
     if( task->park.on == TORIRS_PARK_TRIGGER )
     {
@@ -820,16 +839,16 @@ ToriRS_TaskPark(struct ToriRS_Task* task)
             ToriRS_TaskFatal(line);
         }
         if( at_count )
-            loop_through_counts(task, waits_as(trigger->owner->task), NULL);
+            loop_through_counts(state, task, waits_as(trigger->owner->task), NULL);
         park_link_front(&trigger->subs, task);
     }
     else if( task->park.on == TORIRS_PARK_COUNT )
     {
         assert(task->park.count);
         assert(*task->park.count > 0);
-        loop_through_counts(task, NULL, task->park.count);
-        park_link_front(&g_count_bucket[count_bucket(task->park.count)], task);
-        g_count_parked++;
+        loop_through_counts(state, task, NULL, task->park.count);
+        park_link_front(&state->count_bucket[count_bucket(task->park.count)], task);
+        state->count_parked++;
     }
     else
     {
@@ -845,11 +864,15 @@ ToriRS_TaskWake(
     struct ToriRS_Task* task,
     int why)
 {
+    struct ToriRS_TriggerState* state;
+
     assert(task);
     assert(task->parked);
+    state = task->park.state;
+    assert(state);
     park_unlink(task);
     task->woke = why;
-    g_wakes++;
+    state->wakes++;
 }
 
 void
@@ -861,7 +884,8 @@ ToriRS_TaskUnparkForFree(struct ToriRS_Task* task)
 }
 
 uint32_t
-ToriRS_TaskWakes(void)
+ToriRS_TaskWakes(struct ToriRS_TriggerState const* state)
 {
-    return g_wakes;
+    assert(state);
+    return state->wakes;
 }

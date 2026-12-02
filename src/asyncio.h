@@ -635,6 +635,17 @@ struct ToriRS_TaskQueue
      * a detached task may send work to a worker thread.
      */
     int deferred;
+    /*
+     * The RUNNER'S trigger state (task_trigger.h, struct ToriRS_TriggerState)
+     * a task this queue runs parks in, and the one a sibling's end on this
+     * queue drops its join in. Never NULL. A queue made alone points at its
+     * own (`own_triggers`: a test's queue is its own runner); the queues of
+     * one runner -- the App's three -- are pointed at one state by their
+     * owner (ToriRS_TaskQueue_SetTriggers), because a task on one waits on
+     * counts the others drop.
+     */
+    struct ToriRS_TriggerState* triggers;
+    struct ToriRS_TriggerState own_triggers;
 };
 
 /**
@@ -1285,12 +1296,43 @@ ToriRS_IOBatch_Reset(struct ToriRS_IOBatch* io)
     io->active_count = 0;
 }
 
+/** A queue that is its own runner: it owns its trigger state
+ *  (ToriRS_TaskQueue::triggers) until its owner points it at a runner's. */
 static inline struct ToriRS_TaskQueue*
 ToriRS_TaskQueue_New(void)
 {
     struct ToriRS_TaskQueue* queue = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(struct ToriRS_TaskQueue));
     assert(queue != NULL);
+    ToriRS_TriggerState_Init(&queue->own_triggers);
+    queue->triggers = &queue->own_triggers;
     return queue;
+}
+
+/** The runner's trigger state `queue`'s tasks park in. */
+static inline struct ToriRS_TriggerState*
+ToriRS_TaskQueue_Triggers(struct ToriRS_TaskQueue const* queue)
+{
+    assert(queue != NULL);
+    assert(queue->triggers != NULL);
+    return queue->triggers;
+}
+
+/**
+ * Make `queue` one of the runner whose trigger state is `state` (owned by
+ * the runner's owner, outliving the queue). Set once by the queue's owner,
+ * before anything is queued on it: a task parked in the queue's own state
+ * would never be found by a drop made in the runner's.
+ */
+static inline void
+ToriRS_TaskQueue_SetTriggers(
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_TriggerState* state)
+{
+    assert(queue != NULL);
+    assert(state != NULL);
+    assert(queue->head == NULL);
+    assert(queue->own_triggers.count_parked == 0);
+    queue->triggers = state;
 }
 
 static inline int
@@ -1330,6 +1372,9 @@ ToriRS_TaskQueue_SetChildren(
 {
     assert(queue != NULL);
     assert(children != NULL);
+    /* A task here waits on counts its children's ends drop there: one
+     * runner (ToriRS_TaskQueue_SetTriggers first). */
+    assert(queue->triggers == children->triggers);
     queue->children = children;
 }
 
@@ -1402,6 +1447,9 @@ task_queue_add_counted(
     assert(join != NULL);
     if( !task )
         return 0;
+    /* The parent parks on `join` in its queue's runner; this child's end
+     * drops it in `queue`'s. They must be one. */
+    assert(!parent || !Task_QueueOf(parent) || Task_QueueOf(parent)->triggers == queue->triggers);
     task->join = join;
     task->join_parent = parent;
     (*join)++;
@@ -1498,7 +1546,7 @@ ToriRS_TaskQueue_DetachJoin(
             task->join_parent = NULL;
         }
     *join = 0;
-    ToriRS_CountDropped(join);
+    ToriRS_CountDropped(ToriRS_TaskQueue_Triggers(queue), join);
 }
 
 /**
@@ -1552,7 +1600,7 @@ ToriRS_TaskQueue_Remove(
         assert(*task->join > 0);
         (*task->join)--;
         /* The decrement that takes it to 0 makes its parent ready. */
-        ToriRS_CountDropped(task->join);
+        ToriRS_CountDropped(ToriRS_TaskQueue_Triggers(queue), task->join);
     }
 
     task_free(task);
@@ -1607,7 +1655,7 @@ ToriRS_TaskQueue_RunTask(
          * there; from now on the runner passes over it. */
         if( task->park_req.on != TORIRS_PARK_NONE )
         {
-            ToriRS_TaskPark(task);
+            ToriRS_TaskPark(ToriRS_TaskQueue_Triggers(queue), task);
             return TORIRS_ASYNCIO_STAT_YIELD;
         }
         /* Asked for a frame before it is resumed. Still queued, still parked,

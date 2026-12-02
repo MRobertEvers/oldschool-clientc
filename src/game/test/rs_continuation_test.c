@@ -168,7 +168,7 @@ example_init(struct Example* ex)
     ex->runner.io = ToriRS_IOBatch_New();
     ex->runner.px = &ex->px;
     ex->runner.parallel = 1;
-    ex->assets = Assets_New();
+    ex->assets = Assets_New(ToriRS_TaskQueue_Triggers(ex->runner.queue));
     loader.start = fake_start;
     loader.resident = fake_resident;
     loader.data = ex;

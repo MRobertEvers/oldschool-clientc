@@ -287,9 +287,14 @@ enum AssetState
 
 /* ---- the table ----------------------------------------------------------- */
 
-/** An empty table with no loaders. Entries and joins grow from small. */
+struct ToriRS_TriggerState;
+
+/** An empty table with no loaders. Entries and joins grow from small.
+ *  `triggers` is the trigger state of the runner whose tasks await on it
+ *  (task_trigger.h): an attempt's end drops their counts there. Borrowed; it
+ *  outlives the table. A table belongs to one runner. */
 struct Assets*
-Assets_New(void);
+Assets_New(struct ToriRS_TriggerState* triggers);
 
 /** NULL is accepted. Joins still counted are dropped untouched (the tasks
  *  that held them were freed with their queues first). */

@@ -495,7 +495,10 @@ App_Init(
     /* Phase 1: task runtime + disk. The runner owns the frame queue every
      * other phase loads through. */
     app->frame_runner.io = ToriRS_IOBatch_New();
+    /* One runner: the three queues share one trigger state (app.h). */
+    ToriRS_TriggerState_Init(&app->trigger_state);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     app->frame_runner.px = Platform_IO_New();
     assert(app->frame_runner.px != NULL);
     /* TORIRS_IO_DEFER_FRAMES counts this client's frames. */
@@ -523,6 +526,7 @@ App_Init(
      * pump (there is exactly one IO backend). */
     app->packet_runner.io = ToriRS_IOBatch_New();
     app->packet_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     app->packet_runner.px = app->frame_runner.px;
     /* Only the main queue's head runs, so what a task on it awaits runs
      * beside it on the parallel queue (Task_Spawn). The parallel and the
@@ -531,6 +535,7 @@ App_Init(
 
     /* The background queue (app_world_job.c): given time, never drained. */
     app_background_runner_init(app);
+    ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
 
 #if defined(TORIRS_PLATFORM_WEB)
     /*

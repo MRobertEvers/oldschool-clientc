@@ -132,7 +132,7 @@ App_LogicClockHeld(void)
 static int
 app_woken_since_pump(const struct App* app)
 {
-    return ToriRS_TaskWakes() != g_wakes_at_pump && TaskRunner_HasReady(&app->frame_runner);
+    return ToriRS_TaskWakes(&app->trigger_state) != g_wakes_at_pump && TaskRunner_HasReady(&app->frame_runner);
 }
 
 static int
@@ -1063,7 +1063,7 @@ app_pump_parallel(
     if( stat == TASK_RUNNER_PROGRESSED )
         app_pump_backstop("parallel", steps, booting);
     /* Every task a wake readied before this point has had its turn. */
-    g_wakes_at_pump = ToriRS_TaskWakes();
+    g_wakes_at_pump = ToriRS_TaskWakes(&app->trigger_state);
     g_contract_tally.pumps++;
     if( stat == TASK_RUNNER_WAITING )
         g_contract_tally.pumps_waiting++;

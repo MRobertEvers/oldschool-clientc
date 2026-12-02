@@ -861,6 +861,8 @@ harness_init(
     CacheProvider_SetProfile(harness->provider, profile);
     CacheProvider_SetAssetQueue(harness->provider, harness->task_queue);
     harness->compute.queue = ToriRS_TaskQueue_New();
+    /* One runner with the load queue: a load joins its compute half. */
+    ToriRS_TaskQueue_SetTriggers(harness->compute.queue, ToriRS_TaskQueue_Triggers(harness->task_queue));
     harness->compute.io = ToriRS_IOBatch_New();
     harness->compute.px = harness->px;
     harness->compute.role = TASK_RUNNER_ROLE_BACKGROUND;
@@ -883,7 +885,7 @@ harness_init(
     }
     {
         struct AssetLoader loader = { harness_sound_start, harness_sound_resident, harness };
-        g_assets = Assets_New();
+        g_assets = Assets_New(ToriRS_TaskQueue_Triggers(harness->task_queue));
         Assets_SetLoader(g_assets, ASSET_KIND_SOUND, &loader);
     }
     return true;

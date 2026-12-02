@@ -333,6 +333,8 @@ run_song(
     provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetProfile(provider, &profile);
     CacheProvider_SetAssetQueue(provider, parallel.queue);
+    /* One runner: a load joins its compute half there (task_trigger.h). */
+    ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(parallel.queue));
     CacheProvider_SetComputeQueue(provider, background.queue);
 
     ToriRS_Music_Init(&player);

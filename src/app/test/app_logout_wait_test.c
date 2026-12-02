@@ -468,6 +468,10 @@ pump_over_a_spinner(void)
     app->background_runner.queue = app->frame_runner.queue;
     ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
+    /* As App_Init: the three queues are one runner, with one trigger state. */
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
+    ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
     ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
     app->frame_runner.io = ToriRS_IOBatch_New();
     app->frame_runner.px = px;

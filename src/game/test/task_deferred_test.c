@@ -116,6 +116,8 @@ struct Queues
     struct TaskRunner main;
     struct TaskRunner parallel;
     struct TaskRunner deferred;
+    /* The three are one runner, as the App's are: one trigger state. */
+    struct ToriRS_TriggerState triggers;
 };
 
 static void
@@ -141,6 +143,9 @@ queues_init(struct Queues* q)
     runner_init(&q->main, &q->px, 0, TASK_RUNNER_ROLE_MAIN);
     runner_init(&q->parallel, &q->px, 1, TASK_RUNNER_ROLE_PARALLEL);
     runner_init(&q->deferred, &q->px, 1, TASK_RUNNER_ROLE_BACKGROUND);
+    ToriRS_TaskQueue_SetTriggers(q->main.queue, &q->triggers);
+    ToriRS_TaskQueue_SetTriggers(q->parallel.queue, &q->triggers);
+    ToriRS_TaskQueue_SetTriggers(q->deferred.queue, &q->triggers);
     ToriRS_TaskQueue_SetChildren(q->main.queue, q->parallel.queue);
     ToriRS_TaskQueue_SetDeferred(q->deferred.queue);
 }
@@ -450,6 +455,8 @@ new_gated(
  * clock moves by `cost` as the pump takes its time. */
 struct IdleHook
 {
+    /* The runner the task waiting on the gate parked in. */
+    struct ToriRS_TriggerState* triggers;
     int* gate;
     int calls;
     uint64_t cost;
@@ -465,7 +472,7 @@ idle_hook(void* ud)
     if( *h->gate <= 0 )
         return 0;
     *h->gate = 0;
-    ToriRS_CountDropped(h->gate);
+    ToriRS_CountDropped(h->triggers, h->gate);
     return 1;
 }
 
@@ -480,10 +487,11 @@ test_idle_hook_within_slice(void)
         struct Queues q;
         int gate = 1;
         struct Gated* woken = new_gated(&gate, 3);
-        struct IdleHook hook = { &gate, 0, spent ? 5000u : 10u };
+        struct IdleHook hook = { NULL, &gate, 0, spent ? 5000u : 10u };
         enum TaskRunnerStat stat;
 
         queues_init(&q);
+        hook.triggers = &q.triggers;
         ToriRS_TaskQueue_Add(q.deferred.queue, &woken->task);
         q.deferred.idle = idle_hook;
         q.deferred.idle_ud = &hook;
@@ -616,7 +624,7 @@ test_needed_now(void)
     g_parallel_for_loads = &q.parallel;
     g_deferred_for_loads = &q.deferred;
     g_landed_key = -1;
-    assets = Assets_New();
+    assets = Assets_New(&q.triggers);
     Assets_SetLoader(assets, ASSET_KIND_MODEL, &loader);
     head->task.vtable = &k_needs_now_vtable;
     snprintf(head->task.name, sizeof(head->task.name), "NeedsNow");

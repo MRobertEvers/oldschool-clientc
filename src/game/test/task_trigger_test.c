@@ -93,6 +93,10 @@ PlatformX_IO_Process(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     return 0;
 }
 
+/* Every runner a test here makes is one runner with the others it makes, as
+ * the App's three queues are: one trigger state (task_trigger.h). */
+static struct ToriRS_TriggerState g_triggers;
+
 static void
 runner_init(
     struct TaskRunner* runner,
@@ -101,6 +105,7 @@ runner_init(
 {
     memset(runner, 0, sizeof(*runner));
     runner->queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(runner->queue, &g_triggers);
     runner->io = ToriRS_IOBatch_New();
     runner->px = px;
     runner->role = role;
@@ -305,14 +310,14 @@ test_prime_await_fire(void)
 
     /* Fire: every subscriber ready, none run. */
     {
-        uint32_t const wakes = ToriRS_TaskWakes();
+        uint32_t const wakes = ToriRS_TaskWakes(&g_triggers);
         int runs = 0;
         for( int i = 0; i < 5; i++ )
             runs += subs[i].runs;
         ToriRS_Trigger_Fire(&trigger);
         CHECK(!ToriRS_Trigger_Primed(&trigger));
         CHECK(ToriRS_Trigger_Outcome(&trigger) == TORIRS_TRIGGER_FIRED);
-        CHECK(ToriRS_TaskWakes() == wakes + 5);
+        CHECK(ToriRS_TaskWakes(&g_triggers) == wakes + 5);
         CHECK(TaskRunner_HasReady(&runner));
         for( int i = 0; i < 5; i++ )
         {
@@ -634,7 +639,7 @@ test_turns_and_cancel(void)
     struct TaskRunner runner;
     struct PlatformX_IO px = { 0 };
     struct RS_Pending* index = RS_Pending_New();
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(&g_triggers);
     struct Turn turns[3];
     int order[3];
     int order_len = 0;
@@ -860,7 +865,7 @@ test_a_count_join(void)
     CHECK(joins.pending == 4);
     CHECK(joins.task.parked);
     CHECK(joins.task.park.on == TORIRS_PARK_COUNT);
-    CHECK(ToriRS_CountParked() >= 1);
+    CHECK(ToriRS_CountParked(&g_triggers) >= 1);
     /* The siblings end one by one; the joiner is not made ready, and not run,
      * until the last of them has. */
     {
@@ -933,7 +938,7 @@ test_cycle_waits(void)
     struct TaskRunner runner;
     struct PlatformX_IO px = { 0 };
     struct RS_Pending* index = RS_Pending_New();
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(&g_triggers);
     struct ToriRS_Clock clock = { 0 };
     struct Sleeper sleepers[4];
     /* Added out of due order; two share a cycle. */
@@ -1089,7 +1094,7 @@ test_the_rebuild_trigger(void)
     struct TaskRunner background;
     struct PlatformX_IO px = { 0 };
     struct RS_Pending* index = RS_Pending_New();
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(&g_triggers);
     struct ToriRS_Trigger view_built = { 0 };
     struct ToriRS_Trigger loads = { 0 };
     struct ToriRS_TriggerOwner loader = { 0 };

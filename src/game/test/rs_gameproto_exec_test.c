@@ -1862,6 +1862,10 @@ main(void)
         app->background_runner.queue = app->frame_runner.queue;
         ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
+        /* As App_Init: the three queues are one runner, with one trigger state. */
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
+        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->provider = exec_test_provider_new();
         App_AssetsInit(app);
@@ -2451,8 +2455,12 @@ main(void)
         app->background_runner.queue = ToriRS_TaskQueue_New();
         ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
+        /* As App_Init: the three queues are one runner, with one trigger state. */
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
+        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
-        app->assets = Assets_New();
+        app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
         app->phase.app_state = APP_STATE_READY;
         app->tree = UITree_New(4);
@@ -2555,8 +2563,12 @@ main(void)
         app->background_runner.queue = app->frame_runner.queue;
         ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
+        /* As App_Init: the three queues are one runner, with one trigger state. */
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
+        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
-        app->assets = Assets_New();
+        app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
         app->phase.app_state = APP_STATE_READY;
         app->tree = UITree_New(8);
@@ -2662,8 +2674,12 @@ main(void)
         app->background_runner.queue = app->frame_runner.queue;
         ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
+        /* As App_Init: the three queues are one runner, with one trigger state. */
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
+        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
-        app->assets = Assets_New();
+        app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
         model = UIIfModels_ClaimPlayerModel(
             &app->if_models, (84 << 16) | 4, UITREE_SCENE_IF_PLAYER_MODEL_BASE, 0);

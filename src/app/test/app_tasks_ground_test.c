@@ -226,7 +226,7 @@ fixture_init(void)
     assert(app->scene);
     UITreeSceneBridge_Init(&app->bridge, app->scene, app->provider);
 
-    app->assets = Assets_New();
+    app->assets = Assets_New(&app->trigger_state);
     loader.start = fake_start;
     loader.resident = fake_resident;
     loader.data = app;
@@ -242,6 +242,9 @@ fixture_init(void)
      * that queue too. */
     app->background_runner.queue = app->frame_runner.queue;
     ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
+    /* As App_Init: the queues are one runner, with one trigger state. */
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     g_fx.io = ToriRS_IOBatch_New();
 
     g_fx.world = World_New();

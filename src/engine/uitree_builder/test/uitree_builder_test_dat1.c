@@ -135,9 +135,11 @@ main(
     struct Dat1BuildCache* bc = dat1_buildcache_new();
     struct CacheProvider* provider = dat1_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, runner.queue);
+    /* One runner: a load joins its compute half there. */
+    ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(runner.queue));
     CacheProvider_SetComputeQueue(provider, background.queue);
     /* Every load goes through an assets table, as the client's does. */
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(ToriRS_TaskQueue_Triggers(runner.queue));
     AssetCache_RegisterLoaders(assets, provider);
 
     struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);

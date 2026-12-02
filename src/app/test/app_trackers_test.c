@@ -489,12 +489,15 @@ wm_frame(
     return RS_WorldMapRender_RegionSprite(render, g_wm_provider, scene, area, 0, 0, 1, &size, NULL);
 }
 
+/* No task parks in it here. */
+static struct ToriRS_TriggerState g_triggers;
+
 static void
 test_worldmap_wants_through_the_table(void)
 {
     struct CacheProvider provider;
     struct CacheProviderVTable vtable;
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(&g_triggers);
     struct AssetLoader loader = { fake_start, wm_resident, NULL };
     struct ToriRS_WorldMapRegionSource source;
     struct ToriRS_WorldMapArea area;

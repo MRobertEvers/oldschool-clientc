@@ -197,6 +197,8 @@ lane_open_cache(
     lane->provider = dat2_buildcache_as_provider(lane->bc);
     CacheProvider_SetProfile(lane->provider, &lane->profile);
     CacheProvider_SetAssetQueue(lane->provider, lane->parallel.queue);
+    /* One runner: a load joins its compute half there (task_trigger.h). */
+    ToriRS_TaskQueue_SetTriggers(lane->background.queue, ToriRS_TaskQueue_Triggers(lane->parallel.queue));
     CacheProvider_SetComputeQueue(lane->provider, lane->background.queue);
     /* As App_Init has it: the background queue is the deferred one, and
      * every batch names the worker service, whose store is this cache. */

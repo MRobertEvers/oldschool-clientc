@@ -103,6 +103,10 @@ fixture_init(struct Fixture* fx)
     ToriRS_TaskQueue_SetDeferred(fx->app->frame_runner.queue);
     fx->app->packet_runner.queue = ToriRS_TaskQueue_New();
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
+    /* As App_Init: the three queues are one runner, with one trigger state. */
+    ToriRS_TaskQueue_SetTriggers(fx->app->packet_runner.queue, &fx->app->trigger_state);
+    ToriRS_TaskQueue_SetTriggers(fx->app->frame_runner.queue, &fx->app->trigger_state);
+    ToriRS_TaskQueue_SetTriggers(fx->app->background_runner.queue, &fx->app->trigger_state);
     ToriRS_TaskQueue_SetChildren(fx->app->packet_runner.queue, fx->app->frame_runner.queue);
     /* A provider and a scene: what a body put on at once is built from
      * (empty unless a case adds to it, so nothing is resident). */
@@ -113,7 +117,7 @@ fixture_init(struct Fixture* fx)
         TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER,
         TORIDRAW_SCRATCH_BUFFER_VERYHIGH_16K);
     assert(fx->app->scene);
-    fx->app->assets = Assets_New();
+    fx->app->assets = Assets_New(&fx->app->trigger_state);
     loader.start = fake_start;
     loader.resident = fake_resident;
     loader.data = NULL;

@@ -137,6 +137,8 @@ struct Assets
     uint32_t serial;
     /* Assets_Close: shutting down, ends are ignored. */
     int closed;
+    /* The runner's trigger state its awaiters park in (Assets_New). */
+    struct ToriRS_TriggerState* triggers;
 };
 
 #define NIL (-1)
@@ -388,7 +390,7 @@ entry_release_joins(
                 *assets->nodes[n].result = outcome;
             /* The task parked on the join wakes when this takes it to 0
              * (task_trigger.h); nothing runs here. */
-            ToriRS_CountDropped(assets->nodes[n].join);
+            ToriRS_CountDropped(assets->triggers, assets->nodes[n].join);
         }
         node_release(assets, n);
         n = next;
@@ -609,11 +611,14 @@ Assets_Fail(
 /* ---- the table ----------------------------------------------------------- */
 
 struct Assets*
-Assets_New(void)
+Assets_New(struct ToriRS_TriggerState* triggers)
 {
-    struct Assets* assets = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*assets));
+    struct Assets* assets;
 
+    assert(triggers);
+    assets = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*assets));
     assert(assets);
+    assets->triggers = triggers;
     assets->entry_cap = 256;
     assets->entries =
         ToriMem_Calloc(ToriMem_Process(), (size_t)assets->entry_cap, sizeof(*assets->entries));
@@ -886,7 +891,7 @@ Assets_Unjoin(
     if( assets->closed )
     {
         *join = 0;
-        ToriRS_CountDropped(join);
+        ToriRS_CountDropped(assets->triggers, join);
         return;
     }
     for( int i = 0; i < assets->node_cap; i++ )
@@ -897,7 +902,7 @@ Assets_Unjoin(
             assets->nodes[i].result = NULL;
         }
     *join = 0;
-    ToriRS_CountDropped(join);
+    ToriRS_CountDropped(assets->triggers, join);
 }
 
 void

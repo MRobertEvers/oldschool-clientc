@@ -25,6 +25,7 @@
  */
 
 #include "engine/asset_requests.h"
+#include "task_trigger.h"
 
 #include "mem/torirs_mem.h"
 
@@ -93,12 +94,15 @@ fake_resident(
     return false;
 }
 
+/* No task parks in it here: the table drops counts no task waits on. */
+static struct ToriRS_TriggerState g_triggers;
+
 static struct Assets*
 table_with(
     enum AssetKind kind,
     struct FakeLoader* fake)
 {
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(&g_triggers);
     struct AssetLoader loader = { fake_start, fake_resident, fake };
 
     memset(fake, 0, sizeof(*fake));
