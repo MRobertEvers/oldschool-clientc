@@ -240,8 +240,21 @@ enum cfgstore_phase
     PHASE_MAPELEMENT,
     PHASE_DBTABLE,
     PHASE_DBROW,
+    PHASE_DBROW_FINISH,
     PHASE_DBINDEX,
     PHASE_DONE,
+};
+
+/* The pieces of PHASE_DBROW_FINISH, each done in bounded steps
+ * (dbrow_finish_step). */
+enum cfgstore_dbfin
+{
+    DBFIN_BEGIN,   /* bucket bases per table */
+    DBFIN_COUNT,   /* cells per (table, column) bucket */
+    DBFIN_PREFIX,  /* bucket starts */
+    DBFIN_SCATTER, /* cells into bucket order */
+    DBFIN_TABLES,  /* each table's columns, in table order */
+    DBFIN_DONE,
 };
 
 /* An obj as decoded, before templates: what the store keeps of it. */
@@ -323,6 +336,16 @@ struct CfgStore_Builder
         mapelement, dbtable_dir, dbrow_meta, dbindex_dir, dbcells, dbvals;
     struct db_table_stage* db_tables;
     uint32_t db_table_cap;
+    /* PHASE_DBROW_FINISH's state: the piece, how far it is, the bucket base
+     * of each table and the cells per bucket (then each bucket's next slot),
+     * the cells in (table, column, rank) order, and the next sorted cell. */
+    enum cfgstore_dbfin dbfin;
+    uint32_t dbfin_at;
+    uint32_t* dbfin_base;
+    uint32_t* dbfin_bucket;
+    uint32_t dbfin_buckets;
+    struct db_cell* dbfin_sorted;
+    uint32_t dbfin_k;
 
     struct obj_stage* objs;
     uint32_t obj_count;
@@ -1302,35 +1325,23 @@ build_dbrow(
     RSCache_Dat2ConfigDbRowFreeInplace(&r);
 }
 
-static int
-db_cell_cmp(
-    const void* a,
-    const void* c)
-{
-    const struct db_cell* x = (const struct db_cell*)a;
-    const struct db_cell* y = (const struct db_cell*)c;
-    if( x->table != y->table )
-        return x->table < y->table ? -1 : 1;
-    if( x->column != y->column )
-        return x->column < y->column ? -1 : 1;
-    return x->rank < y->rank ? -1 : x->rank > y->rank;
-}
-
+/* One table's column blocks and descriptor, from the sorted cells at
+ * b->dbfin_k on: what the finish writes for table `tid`, in table order. */
 static void
-dbrow_finish(struct CfgStore_Builder* b)
+dbrow_finish_table(
+    struct CfgStore_Builder* b,
+    uint32_t tid)
 {
-    struct db_cell* cells = (struct db_cell*)b->dbcells.data;
+    struct db_cell* cells = b->dbfin_sorted;
     uint32_t ncells = b->dbcells.len / (uint32_t)sizeof(struct db_cell);
     const uint32_t* vals = (const uint32_t*)b->dbvals.data;
-    uint32_t k = 0;
-    qsort(cells, ncells, sizeof(*cells), db_cell_cmp);
-    for( uint32_t tid = 0; tid < b->db_table_cap; tid++ )
+    uint32_t k = b->dbfin_k;
     {
         struct db_table_stage* t = &b->db_tables[tid];
         struct CfgStore_DbColumn* descs;
         uint32_t at;
         if( !t->present && t->row_count == 0 )
-            continue;
+            return;
         descs = staging_calloc((size_t)(t->column_count ? t->column_count : 1), sizeof(*descs));
         for( int32_t c = 0; c < t->column_count; c++ )
         {
@@ -1389,9 +1400,136 @@ dbrow_finish(struct CfgStore_Builder* b)
         ((uint32_t*)b->dbtable_dir.data)[tid] = at;
         staging_free(descs, (size_t)(t->column_count ? t->column_count : 1) * sizeof(*descs));
     }
-    assert(k == ncells);
-    vec_free(&b->dbcells);
-    vec_free(&b->dbvals);
+    b->dbfin_k = k;
+}
+
+/* Cells counted, placed or assembled per unit of a step's budget: a unit is
+ * about one decoded record's work, as in every other phase. */
+#define CFGSTORE_DBFIN_COUNT_PER_UNIT 64u
+#define CFGSTORE_DBFIN_SCATTER_PER_UNIT 32u
+#define CFGSTORE_DBFIN_TABLE_CELLS_PER_UNIT 16u
+
+/*
+ * The rows' cells into the db section, table by table, in steps of at most
+ * `budget` units; returns the units spent (at least 1). The cells must be in
+ * (table, column, rank) order. They were put in one qsort, the build's longest
+ * step (5 ms of thread time natively, 26-29 ms in Chrome); a counting sort on
+ * the (table, column) bucket gives the same order in bounded steps, because
+ * build_dbrow appends each table's rows in rank order (rank = the table's row
+ * count so far) and a row has one cell per column, so within a bucket the
+ * cells already ascend by rank and the keys are unique.
+ */
+static int
+dbrow_finish_step(
+    struct CfgStore_Builder* b,
+    int budget)
+{
+    struct db_cell const* cells = (struct db_cell const*)b->dbcells.data;
+    uint32_t const ncells = b->dbcells.len / (uint32_t)sizeof(struct db_cell);
+    int used = 0;
+
+    while( used < budget && b->dbfin != DBFIN_DONE )
+    {
+        switch( b->dbfin )
+        {
+        case DBFIN_BEGIN:
+        {
+            uint32_t base = 0;
+            b->dbfin_base = staging_calloc((size_t)b->db_table_cap + 1, 4);
+            for( uint32_t tid = 0; tid < b->db_table_cap; tid++ )
+            {
+                b->dbfin_base[tid] = base;
+                base += (uint32_t)b->db_tables[tid].column_count;
+            }
+            b->dbfin_base[b->db_table_cap] = base;
+            b->dbfin_buckets = base;
+            b->dbfin_bucket = staging_calloc((size_t)base + 1, 4);
+            b->dbfin_at = 0;
+            b->dbfin = DBFIN_COUNT;
+            used += (int)(b->db_table_cap / CFGSTORE_DBFIN_COUNT_PER_UNIT) + 1;
+            break;
+        }
+        case DBFIN_COUNT:
+        {
+            uint32_t end = b->dbfin_at + (uint32_t)(budget - used) * CFGSTORE_DBFIN_COUNT_PER_UNIT;
+            if( end > ncells )
+                end = ncells;
+            for( uint32_t i = b->dbfin_at; i < end; i++ )
+            {
+                assert((int32_t)cells[i].column < b->db_tables[cells[i].table].column_count);
+                b->dbfin_bucket[b->dbfin_base[cells[i].table] + cells[i].column]++;
+            }
+            used += (int)((end - b->dbfin_at) / CFGSTORE_DBFIN_COUNT_PER_UNIT) + 1;
+            b->dbfin_at = end;
+            if( end == ncells )
+                b->dbfin = DBFIN_PREFIX;
+            break;
+        }
+        case DBFIN_PREFIX:
+        {
+            uint32_t start = 0;
+            for( uint32_t q = 0; q < b->dbfin_buckets; q++ )
+            {
+                uint32_t const n = b->dbfin_bucket[q];
+                b->dbfin_bucket[q] = start;
+                start += n;
+            }
+            assert(start == ncells);
+            b->dbfin_sorted = staging_calloc(ncells ? ncells : 1, sizeof(struct db_cell));
+            b->dbfin_at = 0;
+            b->dbfin = DBFIN_SCATTER;
+            used += (int)(b->dbfin_buckets / CFGSTORE_DBFIN_COUNT_PER_UNIT) + 1;
+            break;
+        }
+        case DBFIN_SCATTER:
+        {
+            uint32_t end = b->dbfin_at + (uint32_t)(budget - used) * CFGSTORE_DBFIN_SCATTER_PER_UNIT;
+            if( end > ncells )
+                end = ncells;
+            for( uint32_t i = b->dbfin_at; i < end; i++ )
+            {
+                uint32_t const slot = b->dbfin_bucket[b->dbfin_base[cells[i].table] + cells[i].column]++;
+                /* The bucket's cell before this one is a lower rank. */
+                assert(slot == 0 || b->dbfin_sorted[slot - 1].table != cells[i].table ||
+                       b->dbfin_sorted[slot - 1].column != cells[i].column ||
+                       b->dbfin_sorted[slot - 1].rank < cells[i].rank);
+                b->dbfin_sorted[slot] = cells[i];
+            }
+            used += (int)((end - b->dbfin_at) / CFGSTORE_DBFIN_SCATTER_PER_UNIT) + 1;
+            b->dbfin_at = end;
+            if( end == ncells )
+            {
+                b->dbfin_at = 0;
+                b->dbfin_k = 0;
+                b->dbfin = DBFIN_TABLES;
+            }
+            break;
+        }
+        case DBFIN_TABLES:
+        {
+            uint32_t const k0 = b->dbfin_k;
+            dbrow_finish_table(b, b->dbfin_at++);
+            used += (int)((b->dbfin_k - k0) / CFGSTORE_DBFIN_TABLE_CELLS_PER_UNIT) + 1;
+            if( b->dbfin_at == b->db_table_cap )
+            {
+                assert(b->dbfin_k == ncells);
+                staging_free(b->dbfin_sorted, (size_t)(ncells ? ncells : 1) * sizeof(struct db_cell));
+                b->dbfin_sorted = NULL;
+                staging_free(b->dbfin_bucket, ((size_t)b->dbfin_buckets + 1) * 4);
+                b->dbfin_bucket = NULL;
+                staging_free(b->dbfin_base, ((size_t)b->db_table_cap + 1) * 4);
+                b->dbfin_base = NULL;
+                vec_free(&b->dbcells);
+                vec_free(&b->dbvals);
+                b->dbfin = DBFIN_DONE;
+            }
+            break;
+        }
+        case DBFIN_DONE:
+            break;
+        }
+    }
+    return used > 0 ? used : 1;
 }
 
 struct dbkey
@@ -1706,6 +1844,16 @@ CfgStore_BuilderStep(
             b->phase++;
             continue;
         }
+        if( b->phase == PHASE_DBROW_FINISH )
+        {
+            budget -= dbrow_finish_step(b, budget);
+            if( b->dbfin == DBFIN_DONE )
+            {
+                b->phase++;
+                b->cursor = 0;
+            }
+            continue;
+        }
         records = phase_records(b);
         if( b->cursor < records )
         {
@@ -1715,8 +1863,6 @@ CfgStore_BuilderStep(
         }
         if( b->phase == PHASE_LOC )
             loc_finish(b);
-        if( b->phase == PHASE_DBROW )
-            dbrow_finish(b);
         if( b->phase == PHASE_ENUM )
         {
             /* Holes and index `count`: the missing enum (types 0, no entries,
