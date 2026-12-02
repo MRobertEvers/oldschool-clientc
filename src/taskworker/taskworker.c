@@ -1184,6 +1184,9 @@ TaskWorker_ServicePump(
         client->replied = 1;
         client->reply_op = wire->code;
         client->reply = TaskWorker_WireBlock(wire);
+        /* Its answer is in: a between-frames pump may step it now. */
+        if( client->task )
+            client->task->answer_landed = 1;
         if( wire->flags & TASKWORKER_REPLY_CLOSED )
         {
             client->ended = 1;

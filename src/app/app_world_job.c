@@ -44,6 +44,10 @@
 #include "game/content_test.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_web_telemetry.h"
+#if defined(TORIRS_PLATFORM_WEB)
+#include "platform/platform_web_io.h"
+#endif
+#include "engine/world_builder/world_asset_source.h"
 #include "core/trspk_bake.h"
 #include "taskworker/taskworker_world_rebuild.h"
 #include "toridraw_element_id.h"
@@ -844,6 +848,13 @@ struct Task_WorldRebuild
     int mark_arg[APP_WR_MARKS_MAX];
     uint64_t mark_us[APP_WR_MARKS_MAX];
     int timeline_said;
+    /* The persisted store's write serial this task waits to see committed
+     * before it asks the worker (the browser), the waits for it, and the
+     * logic cycle the current wait is for. */
+    uint32_t store_serial;
+    int store_waits;
+    int store_waits_total;
+    uint32_t store_due;
 };
 
 static uint64_t
@@ -947,6 +958,43 @@ app_world_rebuild_start(struct App* app)
         varbits[i].endbit = varps->varbit_types[i].endbit;
     }
     return st;
+}
+
+/* Logic cycles the client waits at most for the persisted store to commit
+ * what this thread loaded, before it asks the worker anyway (a store that
+ * refuses writes never catches up; the GATHER's own rounds then decide). */
+#define APP_WORLD_REBUILD_STORE_WAITS_MAX 25
+
+/* What this thread has queued for the persisted store so far: the worker,
+ * which reads it through a connection of its own, sees a record only once
+ * the page's write queue has committed it (the browser; natively the store
+ * is the files the game thread wrote, and nothing waits). The batch window
+ * is cut short: the worker is waiting for it. */
+static void
+app_world_rebuild_store_mark(struct Task_WorldRebuild* self)
+{
+#if defined(TORIRS_PLATFORM_WEB)
+    uint32_t committed = 0u;
+    self->store_serial = PlatformWeb_StoreWriteSerial(&committed);
+    if( (int32_t)(self->store_serial - committed) > 0 )
+        PlatformWeb_StoreFlush();
+#else
+    self->store_serial = 0u;
+#endif
+}
+
+/* The store has not committed through the serial marked. */
+static int
+app_world_rebuild_store_behind(struct Task_WorldRebuild const* self)
+{
+#if defined(TORIRS_PLATFORM_WEB)
+    uint32_t committed = 0u;
+    (void)PlatformWeb_StoreWriteSerial(&committed);
+    return (int32_t)(self->store_serial - committed) > 0;
+#else
+    (void)self;
+    return 0;
+#endif
 }
 
 /* A missing record, asked of the asset table (deduped there). */
@@ -1271,7 +1319,7 @@ app_world_rebuild_report(
     TORIRS_REPORT(
         "world_rebuild_pair: zone=%d,%d %s placement=%s restarts=%d rounds=%d gathered=%.1fms built=%.1fms "
         "read=%.1fms total=%.1fms worker_build=%.1fms parts=%d part_bytes=%lld read_busy=%.2fms waited=%.1fms "
-        "elements=%d\n",
+        "elements=%d store_waits=%d\n",
         job->zone_x,
         job->zone_z,
         how,
@@ -1287,7 +1335,8 @@ app_world_rebuild_report(
         (long long)self->part_bytes,
         (double)self->read_busy_us / 1000.0,
         (double)self->wait_us / 1000.0,
-        self->built.element_count);
+        self->built.element_count,
+        self->store_waits_total);
 }
 
 /*
@@ -1357,9 +1406,39 @@ Task_WorldRebuild_Run(
     app_wr_mark(self, "open", -1);
     TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, app_world_rebuild_start(app));
 
+    /*
+     * What the REBUILD names -- every square's terrain and scenery -- through
+     * this thread's asset table first (deduped with the gather beside it;
+     * resident ones answer at once), and the worker is asked only once they
+     * are in the persisted store it reads: on a cold store its first GATHER
+     * used to find the same map records missing, round after round, until the
+     * page's write queue had committed them.
+     */
+    for( int i = 0; i < job->chunk_count; i++ )
+    {
+        int const map_id = WorldAssets_MapId(job->chunks[i * 2], job->chunks[i * 2 + 1]);
+
+        (void)Assets_Await(app->provider->assets, AssetKey_Make(ASSET_KIND_MAP_TERRAIN, map_id, 0), &self->pending);
+        (void)Assets_Await(app->provider->assets, AssetKey_Make(ASSET_KIND_MAP_SCENERY, map_id, 0), &self->pending);
+    }
+    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    app_wr_mark(self, "warmed", -1);
+
     /* GATHER until the store had everything the build reads. */
     for( ;; )
     {
+        /* Asked only once what this thread loaded has landed in the store. */
+        app_world_rebuild_store_mark(self);
+        for( self->store_waits = 0;
+             app_world_rebuild_store_behind(self) && self->store_waits < APP_WORLD_REBUILD_STORE_WAITS_MAX;
+             self->store_waits++ )
+        {
+            self->store_due = app->triggers.cycle.now + 1u;
+            TASK_AWAIT_CYCLE(&self->task, &self->pt, &app->triggers.cycle, self->store_due);
+        }
+        self->store_waits_total += self->store_waits;
+        if( self->store_waits > 0 )
+            app_wr_mark(self, "stored", self->store_waits);
         app_wr_mark(self, "gather", self->rounds);
         TaskWorker_WorldRebuild_ClientGather(io, &self->worker);
         APP_WORLD_REBUILD_AWAIT(self, io);
@@ -1527,12 +1606,10 @@ Task_WorldRebuild_Run(
     }
     self->t_read_us = app_wr_now_us();
 
-    /* All of it is on this side: the worker lets its state go and ends. */
+    /* All of it is on this side: the worker may let its state go and end.
+     * Its ENDED is awaited after the stage is fed, not before: the empty
+     * round trip is off the path to the renderer. */
     TaskWorker_WorldRebuild_ClientDone(io, &self->worker);
-    APP_WORLD_REBUILD_AWAIT(self, io);
-    app_wr_mark(self, "ended", -1);
-    app_world_rebuild_report(self, "read");
-    app_world_job_varp_poke(app);
 
     /*
      * The renderer's half of the staging: a renderer that can hold a second
@@ -1555,6 +1632,10 @@ Task_WorldRebuild_Run(
         /* The task ends here. The wait for the renderer to have it baked
          * and uploaded is the SWAP's, not the job's (app_world_job_swap_now). */
     }
+    APP_WORLD_REBUILD_AWAIT(self, io);
+    app_wr_mark(self, "ended", -1);
+    app_world_rebuild_report(self, "read");
+    app_world_job_varp_poke(app);
     app_wr_timeline(self);
 
     PT_END(&self->pt);

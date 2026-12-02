@@ -268,9 +268,22 @@
   let groupFlushing = null;
   let groupsWritten = 0;
   let groupFlushes = 0;
+  /* Every row queued gets the next serial; a commit's rows are kept here
+   * until it completes, so "committed through" is known (committedThrough). */
+  let groupPutSerial = 0;
+  const groupCommitting = new Set();
 
   /* One commit of up to GROUP_FLUSH_ROWS rows, awaited to completion. */
   async function commitGroups(rows) {
+    for (const row of rows) { groupCommitting.add(row); }
+    try {
+      await commitGroupRows(rows);
+    } finally {
+      for (const row of rows) { groupCommitting.delete(row); }
+    }
+  }
+
+  async function commitGroupRows(rows) {
     const handle = await db();
     if (!handle) { return; }
     try {
@@ -483,8 +496,24 @@
       groupQueue.set(this.groupKey(cacheKey, table, archive, flags), {
         k: this.groupKey(cacheKey, table, archive, flags),
         c: cacheKey, t: table, a: archive, f: flags | 0, d: asBuffer(bytes),
+        s: ++groupPutSerial,
       });
       scheduleGroupFlush();
+    },
+
+    /**
+     * The group writes as another connection to the database sees them (the
+     * world rebuild's worker reads the store through its own): `queued` is
+     * the serial of the last row queued, `committed` the serial through which
+     * every row has committed (or failed to: a refused write is not retried).
+     * A reader that needs what was queued by now waits for committed >= the
+     * queued it read. A row queued again under its key takes the new serial.
+     */
+    writeSerials() {
+      let oldest = groupPutSerial + 1;
+      for (const row of groupQueue.values()) { if (row.s < oldest) { oldest = row.s; } }
+      for (const row of groupCommitting) { if (row.s < oldest) { oldest = row.s; } }
+      return { queued: groupPutSerial, committed: oldest - 1 };
     },
 
     /** Commit every queued group write now. */

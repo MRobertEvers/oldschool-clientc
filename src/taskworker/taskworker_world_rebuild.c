@@ -434,6 +434,11 @@ struct TaskWorker_WorldRebuild
     /* Measured: the time to write the parts (both passes of each). */
     double serialize_ms;
     double plan_ms;
+    /* The part the client will ask for next, serialized while it reads the
+     * last one (the half still speaks only when spoken to: it is replied with
+     * when that PART arrives); -1: none. */
+    void* ahead;
+    int ahead_part;
 };
 
 static double
@@ -1654,23 +1659,46 @@ TaskWorker_WorldRebuild_Run(
                 wr_now_ms() - t0);
     }
     TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_BUILT, wr_built_block(self));
+    self->ahead_part = 0;
 
-    /* PART i, as asked; the built scene is held until DONE. */
+    /*
+     * PART i, as asked; the built scene is held until DONE. The client asks
+     * for the parts in order, so after each reply -- once it has gone, a
+     * yield later -- the next part is serialized while the client reads this
+     * one, and is the reply when its PART comes. A PART for any other part
+     * (a restart's replay asks again from 0) is serialized then, as before.
+     */
     for( ;; )
     {
+        PT_YIELD(&self->pt);
+        if( !self->ahead && self->ahead_part >= 0 && self->ahead_part <= self->element_part_count )
+            self->ahead = wr_part_block(self, self->ahead_part);
         TASKWORKER_AWAIT_MESSAGE(&self->pt, in);
         if( TaskWorker_MessageOp(in) != TASKWORKER_WORLD_REBUILD_PART )
             break;
         {
             int size;
             int32_t part;
+            void* block;
             void const* message = TaskWorker_Message(in, &size);
 
             assert(size == (int)sizeof(part));
             memcpy(&part, message, sizeof(part));
-            TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_PART_BYTES, wr_part_block(self, part));
+            if( self->ahead && self->ahead_part == part )
+                block = self->ahead;
+            else
+            {
+                TaskWorker_BlockFree(self->ahead);
+                block = wr_part_block(self, part);
+            }
+            self->ahead = NULL;
+            self->ahead_part = part + 1;
+            TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_PART_BYTES, block);
         }
     }
+    TaskWorker_BlockFree(self->ahead);
+    self->ahead = NULL;
+    self->ahead_part = -1;
     assert(TaskWorker_MessageOp(in) == TASKWORKER_WORLD_REBUILD_DONE);
     if( self->start.timing )
         TORIRS_REPORT(
@@ -1720,6 +1748,9 @@ TaskWorker_WorldRebuild_Free(struct ToriRS_Task* task_base)
 {
     struct TaskWorker_WorldRebuild* self = (struct TaskWorker_WorldRebuild*)task_base;
 
+    /* A part serialized ahead and never asked for (closed mid-conversation). */
+    TaskWorker_BlockFree(self->ahead);
+    self->ahead = NULL;
     /* The built scene first: its elements hold models the scene frees. */
     if( self->builder )
     {

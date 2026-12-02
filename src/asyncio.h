@@ -394,6 +394,12 @@ struct ToriRS_Task
      * the macro that parked reads it after the yield, and an awaiting parent
      * hands it down to the child that asked (TASK_AWAITEX). */
     int woke;
+    /* A worker's reply to a conversation this task is the client of landed
+     * since it last ran (TaskWorker_ServicePump): its answer is in, as a
+     * landed read's is, and the web's between-frames pump may step it then
+     * (TaskRunner_StepLanded) instead of on the next frame. Cleared when it
+     * runs. */
+    int answer_landed;
 
     /* This task as an owner of triggers (ToriRS_TaskOwner), and the trigger
      * that says it has ENDED: primed when the task is queued
@@ -1596,6 +1602,7 @@ ToriRS_TaskQueue_RunTask(
     /* A parked task is not run: only what it parked on makes it ready. */
     assert(!task->parked);
     io->task = task;
+    task->answer_landed = 0;
     res = task_run(task, io);
     io->task = NULL;
 

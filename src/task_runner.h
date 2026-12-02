@@ -1372,8 +1372,9 @@ TaskRunner_RunTree(
     return stat;
 }
 
-/* Has `task` an answer it has not yet taken up: its read landed since it
- * last ran (TaskRunner_StepLanded)? */
+/* Has `task` an answer it has not yet taken up: its read landed, or a
+ * worker's reply to its conversation, since it last ran
+ * (TaskRunner_StepLanded)? */
 static inline int
 task_runner_read_landed(
     void* ud,
@@ -1381,7 +1382,7 @@ task_runner_read_landed(
 {
     (void)ud;
     assert(task);
-    return task->io.kind != TORIRS_IOK_NONE && !task->io.pending;
+    return (task->io.kind != TORIRS_IOK_NONE && !task->io.pending) || task->answer_landed;
 }
 
 /** Does any task on `runner`'s queue hold an answer it has not taken up? */
