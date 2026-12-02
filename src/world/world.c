@@ -50,9 +50,7 @@ struct WorldArenaRetired
 static _Thread_local struct WorldArenaRetired* s_world_arenas_retired;
 static _Thread_local int s_world_arenas_retired_count;
 static _Thread_local uint32_t s_world_arena_tag;
-/* The arena begun last and not yet ended or retired: the world now drawn (or
- * being built), whose size is the best guess at the next one's. */
-static _Thread_local struct ToriMem_Group* s_world_arena_newest;
+
 
 void
 World_ArenaBegin(struct World* world)
@@ -61,7 +59,6 @@ World_ArenaBegin(struct World* world)
     assert(!world->arena);
     world->arena = ToriMem_ArenaNew("world", ToriMem_Worlds(), 0);
     ToriMem_ArenaRecycle(world->arena);
-    s_world_arena_newest = world->arena;
     /* 16 bits above the key's 40, never 0 (no arena). */
     s_world_arena_tag = (s_world_arena_tag % 0xFFFFu) + 1u;
     world->arena_tag = s_world_arena_tag;
@@ -73,8 +70,6 @@ World_ArenaEndNow(struct World* world)
     assert(world);
     if( !world->arena )
         return;
-    if( s_world_arena_newest == world->arena )
-        s_world_arena_newest = NULL;
     ToriMem_GroupDelete(world->arena);
     world->arena = NULL;
     world->arena_tag = 0;
@@ -86,8 +81,6 @@ World_ArenaRetire(struct World* world)
     assert(world);
     if( !world->arena )
         return;
-    if( s_world_arena_newest == world->arena )
-        s_world_arena_newest = NULL;
     struct WorldArenaRetired* node = ToriMem_Alloc(world->arena, sizeof(*node));
     node->arena = world->arena;
     node->next = s_world_arenas_retired;
@@ -147,15 +140,18 @@ World_ArenasReap(void)
         }
     }
     s_world_arenas_retired_count = 0;
-    /* The pool keeps what the next world will probably take -- about what
-     * the world now drawn took -- and gives the rest back at once: a phone
-     * teleporting every few seconds is never idle long enough for the pool's
-     * idle hand-back, and Civitas's 50 MB of free chunks held through a
-     * smaller world's build raised its two-world peak by as much. */
+    /* A reap gives the reaped worlds' chunks straight back to malloc. Kept
+     * in the pool they were memory no one else could use at the next peak:
+     * on the web phone identity the pool held 27-49 MB of free chunks at the
+     * renderer's staging peak, and the wasm heap grew 95 MB past v3's to
+     * cover what they could have. Given back, they are whole 256 KB runs
+     * (adjacent chunks coalesce) that the renderer's pages and the next
+     * world's chunks both fit. A build in place still hands its old arena's
+     * chunks to the new one through the pool (World_ArenaEndNow), and the
+     * pool's idle hand-back returns whatever is left there. */
     if( ended > 0 )
     {
-        ToriMem_PoolTrim(
-            ToriMem_Worlds(), s_world_arena_newest ? (size_t)s_world_arena_newest->chunk_bytes : 0);
+        ToriMem_PoolTrim(ToriMem_Worlds(), 0);
         if( world_arena_report_on() )
             fprintf(stderr, "world_arena: pool kept %.1fMB\n", (double)ToriMem_Worlds()->chunk_bytes / 1048576.0);
     }
