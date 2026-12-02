@@ -1,5 +1,6 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
+#include "cfgstore/cfgstore.h"
 #include "taskworker/taskworker.h"
 #include "asyncio.h"
 
@@ -512,6 +513,8 @@ void
 CacheProvider_FreeEngineCaches(struct CacheProvider* provider)
 {
     assert(provider);
+    CfgStore_Free(provider->cfgstore);
+    provider->cfgstore = NULL;
     /* A gather still parked on the re-prime wakes before the trigger's
      * storage goes. */
     ToriRS_Trigger_Retire(&provider->maps_reprime);
@@ -4112,4 +4115,15 @@ CacheProvider_TexturesCleanup(struct CacheProvider* provider)
         sizeof(struct MapEntry_ProviderTexture), CACHE_PROVIDER_TEXTURE_CAPACITY);
     if( dropped )
         cache_provider_assets_dropped(provider);
+}
+
+void
+CacheProvider_SetCfgStore(
+    struct CacheProvider* provider,
+    struct CfgStore* store)
+{
+    assert(provider);
+    assert(store);
+    assert(!provider->cfgstore);
+    provider->cfgstore = store;
 }

@@ -797,7 +797,6 @@ MAIN_SRCS = main.c \
 	main/main_boot_app.c \
 	main/main_boot_net.c \
 	main/main_boot_window.c \
-	main/main_cfgstore.c \
 	main/main_canvas.c \
 	main/main_config.c \
 	main/main_dump.c \
@@ -1043,6 +1042,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/dat2/task_dat2_texture_load.c \
 	engine/dat2/task_dat2_preload.c engine/dat2/task_dat2_group_touch.c engine/dat2/dat2_resident.c \
 	engine/dat2/task_dat2_resident_load.c \
+	engine/dat2/task_dat2_cfgstore_gather.c \
 	engine/dat1/task_dat1_preload.c \
 	engine/dat2/task_dat2_sprite_load.c engine/dat2/task_dat2_font_load.c \
 	engine/dat2/task_dat2_defaults_sprite_load.c \

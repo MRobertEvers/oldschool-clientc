@@ -249,8 +249,6 @@ main(
 
     MainPacing_Init(host);
 
-    MainBoot_CfgStore(host);
-
     MainBoot_Net(host);
 
     MainSim_BootScenario(host);

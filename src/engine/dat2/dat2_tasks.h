@@ -24,6 +24,15 @@ CreateTask_Dat2ClientScriptTableLoad(struct CacheProvider* provider);
 struct ToriRS_Task*
 CreateTask_Dat2ResidentLoad(struct CacheProvider* provider);
 
+/* The containers the CS2 config store is built from (cfgstore/cfgstore.h):
+ * the config groups it reads and the db table index, gathered into `out`
+ * (CfgStore_ContainersInit'd here; the caller frees it after the build). */
+struct CfgStore_Containers;
+struct ToriRS_Task*
+CreateTask_Dat2CfgStoreGather(
+    struct CacheProvider* provider,
+    struct CfgStore_Containers* out);
+
 /* A live reload rebuilt group `group` of resident table `table_id`: forget
  * its bytes and gather the new ones, detached. */
 void

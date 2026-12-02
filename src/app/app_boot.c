@@ -364,6 +364,35 @@ app_boot_bar_caption(
         font, &vp, center_x, baseline_y, text, 0xFFFFFF, true, false, pixels);
 }
 
+/* How long the boot spends on the config store's build before it lets a
+ * frame be drawn (a real-time run only): half a 60 Hz frame. */
+#define APP_BOOT_CFGSTORE_SLICE_US 8000u
+
+/* The store's build has finished: the provider takes the store, and what it
+ * was built from goes. One line in the log: its size and digest, which are
+ * the same every run on one cache (its times are the boot report's marks). */
+static void
+app_boot_cfgstore_finish(struct Task_AppBoot* self)
+{
+    struct CfgStore_BuildStats st;
+    uint64_t stored, raw;
+    struct CfgStore* store;
+
+    assert(self);
+    assert(self->cfgstore_staged);
+    CfgStore_StagedBytes(self->cfgstore_staged, &stored, &raw);
+    store = CfgStore_StagedFinish(self->cfgstore_staged, &st);
+    self->cfgstore_staged = NULL;
+    CacheProvider_SetCfgStore(self->app->provider, store);
+    fprintf(stderr, "cfgstore: %u bytes from %d containers, %llu stored / %llu raw, digest %08x\n",
+        st.bytes_total,
+        self->cfgstore_containers.count,
+        (unsigned long long)stored,
+        (unsigned long long)raw,
+        store->digest);
+    CfgStore_ContainersFree(&self->cfgstore_containers);
+}
+
 /* The preload, handed to the await once (TASK_AWAITEX evaluates it only
  * while no child is held). */
 static struct ToriRS_Task*
@@ -398,6 +427,43 @@ Task_AppBoot_Run(
      * clientscripts, and its interfaces list is its own preload's. */
     if( app->cfg.cache_kind != APP_CACHE_DAT1 )
         PT_TASK_AWAITSELF_IF(CreateTask_Dat2ResidentLoad(app->provider));
+
+    /*
+     * The CS2 config store, before anything can run a script: every value a
+     * client script reads out of a config (an enum, an obj's name, a struct
+     * or db field) is answered from it synchronously, as the reference
+     * answers them from the config archive it holds from "Loading config"
+     * (deob Statics.java 38485-38486). A script never waits for one.
+     *
+     * Its containers are gathered on every platform (the browser hands over
+     * what its executor holds), then decompressed, split and built a bounded
+     * step at a time (CfgStore_StagedStep: at most 256 KB of output, 20,000
+     * split entries or 2,000 records a step), with a frame drawn between
+     * slices so the loading bar keeps moving. A frame-locked run (a test,
+     * a replay) has no frame deadline and builds it in one go, so its boot
+     * takes the same frames every run. Once per process: a root remount
+     * boots again with the store already built.
+     */
+    if( app->cfg.cache_kind != APP_CACHE_DAT1 && !CacheProvider_HasCfgStore(app->provider) )
+    {
+        PT_TASK_AWAITSELF(CreateTask_Dat2CfgStoreGather(app->provider, &self->cfgstore_containers));
+        ToriRS_BootTelemetry_Mark("cfgstore:build");
+        self->cfgstore_staged =
+            CfgStore_StagedNew(&self->cfgstore_containers, CacheProvider_Profile(app->provider));
+        self->cfgstore_slice_t0 = TaskRunner_Now(&app->background_runner);
+        while( !CfgStore_StagedStep(self->cfgstore_staged) )
+        {
+            if( !App_FrameLocked() &&
+                TaskRunner_Now(&app->background_runner) - self->cfgstore_slice_t0 >= APP_BOOT_CFGSTORE_SLICE_US )
+            {
+                PT_TASK_YIELD_TO_RENDER(
+                    TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+                self->cfgstore_slice_t0 = TaskRunner_Now(&app->background_runner);
+            }
+        }
+        app_boot_cfgstore_finish(self);
+        ToriRS_BootTelemetry_Mark("cfgstore:built");
+    }
 
     /* This stage's place in the profile's own list, where it declares
      * one. The modern lane's boot is numbered by the deob and continues
@@ -1003,6 +1069,8 @@ Task_AppBoot_Free(struct ToriRS_Task* base)
         task_free(self->preload);
     if( self->join > 0 )
         Assets_Unjoin(self->app->assets, &self->join);
+    CfgStore_StagedFree(self->cfgstore_staged);
+    CfgStore_ContainersFree(&self->cfgstore_containers);
     ToriMem_Free(ToriMem_Process(), base);
 }
 
