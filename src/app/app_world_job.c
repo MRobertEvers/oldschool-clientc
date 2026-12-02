@@ -838,6 +838,10 @@ struct TaskWorker_Threaded_WorldRebuild
     int part;
     int elements_left;
     struct ToriDraw_WireIn in;
+    /* The part being read, taken from its reply (the next one is asked for
+     * first). */
+    void* held;
+    int held_size;
     /* The scene half's parts, gathered until the last one is in. */
     uint8_t* scene_bytes;
     size_t scene_size;
@@ -1591,9 +1595,36 @@ TaskWorker_Threaded_WorldRebuild_Run(
     for( int i = 0; i <= self->remap_limit; i++ )
         self->remap[i] = -1;
 
-    /* The parts, in order: the elements, then the world's scene half. */
-    for( self->part = 0; self->part < self->built.part_count; self->part++ )
+    /*
+     * The parts, in order: the elements, then the world's scene half. Each
+     * reply is TAKEN and the next message sent before the part is read, so
+     * the worker serializes and sends part i+1 while this thread reads part i
+     * (one message out, one reply, as ever). After the last part the next
+     * message is DONE, whose ENDED is awaited after the stage is fed: the
+     * empty round trip is off the path to the renderer.
+     */
+    self->part = 0;
+    app_wr_mark(self, "part", 0);
+    TaskWorker_WorldRebuild_ClientPart(io, &self->worker, 0);
+    for( ;; )
     {
+        APP_WORLD_REBUILD_AWAIT(self, io);
+        {
+            int op;
+            int size;
+
+            self->held = TaskWorker_ClientTakeReply(&self->worker, &op, &size);
+            assert(op == TASKWORKER_WORLD_REBUILD_PART_BYTES);
+            assert(self->held);
+            self->held_size = size;
+        }
+        if( self->part + 1 < self->built.part_count )
+        {
+            app_wr_mark(self, "part", self->part + 1);
+            TaskWorker_WorldRebuild_ClientPart(io, &self->worker, self->part + 1);
+        }
+        else
+            TaskWorker_WorldRebuild_ClientDone(io, &self->worker);
         if( app_world_stage_crowded(app) )
         {
             if( WorldBuilder_TimingOn() )
@@ -1612,35 +1643,25 @@ TaskWorker_Threaded_WorldRebuild_Run(
             WorldRebuildJob_MarkCrowded(job);
             PT_EXIT(&self->pt);
         }
-        app_wr_mark(self, "part", self->part);
-        TaskWorker_WorldRebuild_ClientPart(io, &self->worker, self->part);
-        APP_WORLD_REBUILD_AWAIT(self, io);
+        ToriDraw_WireIn(&self->in, self->held, (size_t)self->held_size);
+        self->part_bytes += self->held_size;
+        app_wr_mark(self, "landed_kb", self->held_size >> 10);
+        if( self->part >= self->built.scene_part_first && self->built.part_count - self->built.scene_part_first > 1 )
         {
-            int size;
-            void const* bytes = TaskWorker_WorldRebuild_ClientPartBytes(&self->worker, &size);
-
-            ToriDraw_WireIn(&self->in, bytes, (size_t)size);
-            self->part_bytes += size;
-            app_wr_mark(self, "landed_kb", size >> 10);
-            if( self->part >= self->built.scene_part_first &&
-                self->built.part_count - self->built.scene_part_first > 1 )
-            {
-                /* A part of a scene half sent in slices: kept until the
-                 * last (one part is read where it landed). */
-                self->scene_bytes =
-                    ToriMem_Realloc(ToriMem_Scene(), self->scene_bytes, self->scene_size + (size_t)size);
-                assert(self->scene_bytes);
-                memcpy(self->scene_bytes + self->scene_size, bytes, (size_t)size);
-                self->scene_size += (size_t)size;
-                ToriDraw_WireIn(&self->in, self->scene_bytes, self->scene_size);
-            }
+            /* A part of a scene half sent in slices: kept until the last
+             * (one part is read where it landed). */
+            self->scene_bytes =
+                ToriMem_Realloc(ToriMem_Scene(), self->scene_bytes, self->scene_size + (size_t)self->held_size);
+            assert(self->scene_bytes);
+            memcpy(self->scene_bytes + self->scene_size, self->held, (size_t)self->held_size);
+            self->scene_size += (size_t)self->held_size;
+            ToriDraw_WireIn(&self->in, self->scene_bytes, self->scene_size);
         }
         if( self->part >= self->built.scene_part_first && self->part < self->built.part_count - 1 )
         {
-            app_wr_mark(self, "read", self->part);
-            continue;
+            /* A slice of the scene half before its last: nothing to read yet. */
         }
-        if( ToriDraw_WireGetI32(&self->in) == 1 )
+        else if( ToriDraw_WireGetI32(&self->in) == 1 )
         {
             /* An element part: never one at or after the scene half's first. */
             assert(self->part < self->built.scene_part_first);
@@ -1676,14 +1697,13 @@ TaskWorker_Threaded_WorldRebuild_Run(
             self->scene_size = 0;
             self->read_busy_us += app_wr_now_us() - t0;
         }
+        TaskWorker_BlockFree(self->held);
+        self->held = NULL;
         app_wr_mark(self, "read", self->part);
+        if( ++self->part >= self->built.part_count )
+            break;
     }
     self->t_read_us = app_wr_now_us();
-
-    /* All of it is on this side: the worker may let its state go and end.
-     * Its ENDED is awaited after the stage is fed, not before: the empty
-     * round trip is off the path to the renderer. */
-    TaskWorker_WorldRebuild_ClientDone(io, &self->worker);
 
     /*
      * The renderer's half of the staging: a renderer that can hold a second
@@ -1706,7 +1726,11 @@ TaskWorker_Threaded_WorldRebuild_Run(
         /* The task ends here. The wait for the renderer to have it baked
          * and uploaded is the SWAP's, not the job's (app_world_job_swap_now). */
     }
-    APP_WORLD_REBUILD_AWAIT(self, io);
+    /* ENDED. Everything is read: a thread lost now costs nothing, and the
+     * conversation is not abandoned for it. */
+    app_world_rebuild_wait_begin(self);
+    TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+    app_world_rebuild_wait_end(self);
     app_wr_mark(self, "ended", -1);
     app_world_rebuild_report(self, "read");
     app_world_job_varp_poke(app);
@@ -1749,6 +1773,7 @@ TaskWorker_Threaded_WorldRebuild_Free(struct ToriRS_Task* task_base)
     ToriMem_Free(ToriMem_Scene(), self->seqs);
     ToriMem_Free(ToriMem_Scene(), self->remap);
     ToriMem_Free(ToriMem_Scene(), self->scene_bytes);
+    TaskWorker_BlockFree(self->held);
     ToriMem_Free(ToriMem_Scene(), self);
 }
 

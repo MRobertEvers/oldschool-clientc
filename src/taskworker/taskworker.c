@@ -1625,6 +1625,24 @@ TaskWorker_ClientReply(
     return *size > 0 ? client->reply : NULL;
 }
 
+void*
+TaskWorker_ClientTakeReply(
+    struct TaskWorker_Client* client,
+    int* op,
+    int* size)
+{
+    void* reply;
+    assert(client);
+    assert(op);
+    assert(size);
+    assert(client->replied);
+    *op = client->reply_op;
+    reply = client->reply;
+    client->reply = NULL;
+    *size = reply ? TaskWorker_BlockSize(reply) : 0;
+    return reply;
+}
+
 void
 TaskWorker_ClientClose(struct TaskWorker_Client* client)
 {

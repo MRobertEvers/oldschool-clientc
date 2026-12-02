@@ -564,6 +564,19 @@ TaskWorker_ClientReply(
     int* size);
 
 /*
+ * The reply to the last message, TAKEN: the client owns the block from here
+ * (TaskWorker_BlockFree it; NULL for an empty reply) and may send its next
+ * message before it has read this one -- one message out, one reply, as
+ * ever; the worker answers the next while the client reads. Asserts one has
+ * landed.
+ */
+void*
+TaskWorker_ClientTakeReply(
+    struct TaskWorker_Client* client,
+    int* op,
+    int* size);
+
+/*
  * The client's owner needs the work NOW and must not wait on the thread for
  * it (the world job at a full rebuild window, which would otherwise hold the
  * packet pump behind a worker): the conversation goes inline at its next step,
