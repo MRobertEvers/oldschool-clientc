@@ -8231,40 +8231,33 @@ db_set_iterator_rows16(
     ToriMem_Free(ToriMem_Script(), ints);
 }
 
-/* DB_FIND_PRE228 value lookup: the column index's entry for `value` (int or
- * string), its row ids into the iterator. A whole-tuple column (nibble 0)
- * matches on any field, which is what makes a single-field query against a
- * multi-field column work; a field selector searches only that field. Sets
- * an empty iterator when nothing matches. */
+/* DB_FIND's value lookup: the column index's entry for `value` (int or
+ * string), its row ids into the iterator, an empty iterator when nothing
+ * matches. The column ref names one field of the tuple, and a whole-tuple
+ * ref (nibble 0) names field 0 -- not any field: the reference looks the
+ * value up in field (ref & 0xF) - 1, a field below 0 taken as 0 (deob
+ * Statics.java 58710-58717, method1978; class692.java 96-102), which is what
+ * the store's find answers for the ref as it is. */
 static void
 db_find_value(
     struct RS_CS2Host* host,
     int column,
-    int tuple_index,
     bool value_is_string,
     int value_int,
     char const* value_str)
 {
     struct CfgStore const* store = rs_cs2_store(host);
-    int const first = tuple_index >= 0 ? tuple_index : 0;
-    int const last = tuple_index >= 0 ? tuple_index : 14;
+    uint16_t const* rows = NULL;
+    int n;
 
     db_set_iterator(host, NULL, 0);
-    for( int pos = first; pos <= last; pos++ )
-    {
-        int const ref = (column & ~0xF) | (pos + 1);
-        uint16_t const* rows = NULL;
-        int n;
-        if( value_is_string )
-            n = value_str ? CfgStore_DbFindString(store, ref, value_str, &rows) : 0;
-        else
-            n = CfgStore_DbFindInt(store, ref, value_int, &rows);
-        if( n > 0 )
-        {
-            db_set_iterator_rows16(host, rows, n);
-            return;
-        }
-    }
+    /* A null string (a VM value, not a missing argument) is in no index. */
+    if( value_is_string )
+        n = value_str ? CfgStore_DbFindString(store, column, value_str, &rows) : 0;
+    else
+        n = CfgStore_DbFindInt(store, column, value_int, &rows);
+    if( n > 0 )
+        db_set_iterator_rows16(host, rows, n);
 }
 
 /* Handles the full DB_* opcode family. The VM popped the arguments into the
@@ -8431,7 +8424,7 @@ exec_db(
             memcpy(prior_rows, host->db_find_rows, (size_t)prior_count * sizeof(int));
         }
 
-        db_find_value(host, column, (column & 0xF) - 1, value_is_string, value_int, CS2VM2_StrCStr(value_str));
+        db_find_value(host, column, value_is_string, value_int, value_is_string ? CS2VM2_StrCStr(value_str) : NULL);
 
         if( is_filter )
         {

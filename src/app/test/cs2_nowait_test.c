@@ -576,6 +576,29 @@ test_value_ops(void)
     TEST_ASSERT(exec_no_yield(&fx, &request), "db_getrowtable answers at once");
     TEST_ASSERT(top_int(fx.thread) == CfgStore_DbRowTable(store, 0), "db_getrowtable is the store's");
 
+    /* DB_FIND on a whole-tuple column (field nibble 0) searches field 0 only,
+     * as the reference does (deob Statics.java 58710-58717, class692.java
+     * 96-102). Table 0 column 33 holds 32000 in field 1 of one row and in
+     * field 0 of none (test-cfgstore prints the pair it found). */
+    {
+        int const column = (0 << 12) | (33 << 4);
+        uint16_t const* rows = NULL;
+        TEST_ASSERT(CfgStore_DbFindInt(store, column | 2, 32000, &rows) > 0, "field 1 of table 0 column 33 holds 32000");
+        TEST_ASSERT(CfgStore_DbFindInt(store, column | 1, 32000, &rows) == 0, "and field 0 does not");
+        memset(&request, 0, sizeof(request));
+        request.kind = CS2VM_HOST_REQUEST_DB_FIND;
+        request.u.DB_FIND.opcode = CS2_OP_DB_FIND;
+        request.u.DB_FIND.column = column;
+        request.u.DB_FIND.value_int = 32000;
+        request.u.DB_FIND.type_tag = 0;
+        TEST_ASSERT(exec_no_yield(&fx, &request), "db_find answers at once");
+        TEST_ASSERT(top_int(fx.thread) == 0, "a whole-tuple db_find finds no row for a value only field 1 holds");
+        request.u.DB_FIND.column = column | 2;
+        TEST_ASSERT(exec_no_yield(&fx, &request), "db_find on field 1 answers at once");
+        TEST_ASSERT(top_int(fx.thread) == CfgStore_DbFindInt(store, column | 2, 32000, &rows),
+            "and finds field 1's rows");
+    }
+
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_PARAHEIGHT;
     request.u.PARAHEIGHT.font_id = 495;

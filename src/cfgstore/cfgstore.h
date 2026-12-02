@@ -1007,7 +1007,10 @@ CfgStore_DbColumnTypes(
 /* DB_FIND 7500 / DB_FIND_REFINE 7507 / DB_LISTALL 7504: the rows whose
  * column holds `value` (an int, or for a string column a CP-1252 string
  * through ..._DbFindString). Returns the count and points *out_rows at the
- * row ids (uint16, ascending as the cache lists them); 0 when absent. */
+ * row ids (uint16, ascending as the cache lists them); 0 when absent. The
+ * ref's low nibble names the tuple field searched, field (nibble - 1); a
+ * whole-tuple ref (nibble 0) searches field 0 and no other, as the reference
+ * does (class692.java 96-102), so the op hands it the ref as it is. */
 int32_t
 CfgStore_DbFindInt(
     const struct CfgStore* s,

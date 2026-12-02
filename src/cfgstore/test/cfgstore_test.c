@@ -705,6 +705,51 @@ check_field(
     }
 }
 
+/* DB_FIND's whole-tuple ref (field nibble 0) searches field 0 of the tuple
+ * and no other, as the reference does (class692.java 96-102: a field below
+ * 0 is 0; Statics.java 58710-58717): for any field's value, it finds exactly
+ * the rows field 0 holds that value in -- none when field 0 never holds it,
+ * or holds another type. */
+static void
+check_whole_tuple(
+    const struct RSCache_DbIndexFile* x,
+    int table,
+    int t,
+    const struct RSCache_DbIndexEntry* en)
+{
+    static int g_example_shown;
+    const struct RSCache_DbIndexTuple* tu = &x->tuples[t];
+    const struct RSCache_DbIndexTuple* t0 = &x->tuples[0];
+    const struct RSCache_DbIndexEntry* want = NULL;
+    const uint16_t* rows = NULL;
+    int whole = (table << 12) | ((x->file_id - 1) << 4);
+    int32_t n;
+
+    if( t0->base_type == tu->base_type )
+        for( int e = 0; e < t0->entry_count && !want; e++ )
+        {
+            const struct RSCache_DbIndexEntry* e0 = &t0->entries[e];
+            if( tu->base_type == RSCACHE_DB_BASE_STRING
+                    ? strcmp(e0->string_value ? e0->string_value : "", en->string_value ? en->string_value : "") == 0
+                    : e0->int_value == en->int_value )
+                want = e0;
+        }
+    if( tu->base_type == RSCACHE_DB_BASE_STRING )
+        n = CfgStore_DbFindString(S, whole, en->string_value ? en->string_value : "", &rows);
+    else
+        n = CfgStore_DbFindInt(S, whole, en->int_value, &rows);
+    CHECK(n == (want ? want->row_count : 0), "dbindex %d column %d whole-tuple ref, field %d's value: %d rows want %d",
+        table, x->file_id - 1, t, n, want ? want->row_count : 0);
+    for( int q = 0; want && q < n && q < want->row_count; q++ )
+        CHECK(rows[q] == want->row_ids[q], "dbindex %d whole-tuple row order", table);
+    if( t > 0 && !want && tu->base_type == RSCACHE_DB_BASE_INT && !g_example_shown )
+    {
+        g_example_shown = 1;
+        printf("cfgstore-test: whole-tuple: table %d column %d field %d holds %d in %d rows; field 0 never does\n",
+            table, x->file_id - 1, t, en->int_value, en->row_count);
+    }
+}
+
 static void
 test_db(void)
 {
@@ -772,13 +817,7 @@ test_db(void)
                             n = CfgStore_DbFindInt(S, ref, en->int_value, &rows);
                         else
                             continue;
-                        /* Tuple field 0 is also named by the ref's "whole tuple" form. */
-                        if( t == 0 && tu->base_type == RSCACHE_DB_BASE_INT )
-                        {
-                            const uint16_t* rows0 = NULL;
-                            CHECK(CfgStore_DbFindInt(S, ref & ~0xF, en->int_value, &rows0) == n,
-                                "dbindex %d whole-tuple ref", table);
-                        }
+                        check_whole_tuple(&x, table, t, en);
                     }
                     CHECK(n == en->row_count, "dbindex table %d file %d tuple %d entry %d rows %d want %d", table,
                         x.file_id, t, e, n, en->row_count);
