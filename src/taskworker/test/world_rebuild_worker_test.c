@@ -628,7 +628,7 @@ main(
                 if( s > 0 )
                 {
                     TaskWorker_ServiceFree(fx.service);
-                    fx.service = TaskWorker_ServiceNew(&config);
+                    fx.service = TaskWorker_ServiceNewTest(&config);
                     TaskWorker_ServiceSetIdleMs(fx.service, UINT64_MAX);
                     fx.attached.io->workers = fx.service;
                     fx.detached.io->workers = fx.service;

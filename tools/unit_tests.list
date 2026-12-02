@@ -391,12 +391,14 @@ test-wev-rebuild needs=cache.osrs239
 test-wev-seq-wants
 test-wev-visibility
 test-wire-player-info
+test-worker-io-exec needs=cache.osrs242,cache.osrs231
 test-world
 test-world-builder needs=cache.osrs243
 test-world-camera
 test-world-load-state
 test-world-player-hidden
 test-world-rebuild-job
+test-world-rebuild-worker needs=cache.osrs242
 test-world-seq-source
 test-world-tap
 test-world-views
