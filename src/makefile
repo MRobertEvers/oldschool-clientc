@@ -1261,7 +1261,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_world_selftest.c \
 	torirsserver/torirs_server_cox_sim.c \
 	torirsserver/torirs_server_botrun.c \
-	torirsserver/torirs_server_encode.c js5/server/js5_server_cache.c \
+	torirsserver/torirs_server_encode.c torirsserver/torirs_server_mapkeys.c js5/server/js5_server_cache.c \
 	torirsserver/torirs_server_interface_state.c \
 	torirsserver/torirs_server_poh.c \
 	net/proto/proto_info.c \
