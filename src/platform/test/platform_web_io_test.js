@@ -28,12 +28,14 @@ const ITEM = { kind: 0, u: 4, error: 260, data: 264, dataSize: 268, pending: 272
 const IO = { active: 0, activeCount: 4, size: 8 };
 const MAX_PATH = 256;
 const ABI = [
-  0x494f4134, IO.size, IO.active, IO.activeCount,
+  0x494f4136, IO.size, IO.active, IO.activeCount,
   ITEM.size, ITEM.kind, ITEM.error, ITEM.data, ITEM.dataSize, ITEM.pending, ITEM.u,
   0, 4, 8, 12,   // cache epoch/table/archive/flags
   0, 0, 0, 0,    // config, script, reftable, file
   MAX_PATH,
   0, 64,         // derived name offset, size (IOA4)
+  16,            // a gather's group count (IOA5)
+  20,            // a gather's keep flag (IOA6)
 ];
 
 // --- stub heap + runtime --------------------------------------------------
@@ -68,6 +70,15 @@ const ctx = {
     return 0xB000 + calls.reftable.length;
   },
   _ToriRS_WebApi_ArchiveStructSize: () => 28,
+  /* Every group the stub's reference tables are asked about is listed. */
+  _ToriRS_WebApi_ReferenceTableHasArchive: () => 1,
+  /* No group in the stub is encrypted, and its reference tables state no
+   * CRC or version the executor would check a container against. */
+  _ToriRS_WebApi_XteaKey: () => 0,
+  _ToriRS_WebApi_ReferenceTableArchiveCount: () => 1 << 16,
+  _ToriRS_WebApi_ReferenceTableArchiveCrc: () => 0,
+  _ToriRS_WebApi_ReferenceTableArchiveVersion: () => 0,
+  _ToriRS_WebApi_ReferenceTableFree: () => {},
   _ToriRS_WebApi_ReferenceTableStructSize: () => 64,
   /* The executor's decoded-archive LRU holds and releases references, and
    * resolves the client's logical table to the cache's disk table. */
