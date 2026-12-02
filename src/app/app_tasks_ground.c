@@ -58,6 +58,13 @@
  *              at most APP_TASKS_GROUND_ICON_BURST of them; the others keep
  *              their places in the queue for the next tick. This is the one
  *              case the brief names; nothing else here is paced.
+ *              The rule is per tick ELAPSED. The icons run on the deferred
+ *              queue, whose one pass comes after the frame's whole body, and a
+ *              frame may run several ticks (a slow device catches up to
+ *              APP_MAX_CATCHUP_TICKS, a seek thirty): the pass after a frame
+ *              of N ticks releases N ticks' worth, as N passes of one tick
+ *              each would have. Counted as twelve a frame, a phone at 10 fps
+ *              filled a column at a fifth of the rate the rule states.
  *   failure    never given up on while the cell wants the obj. The read that
  *              came back empty may be a dropped JS5 socket or a browser
  *              storage error, and a cap of a few asks back to back spent them
@@ -109,12 +116,17 @@ enum
 /* app->tasks_ground: the logic tick the widget icons count from -- the
  * clock their cycle wait parks on (PT_CONTINUATION_AWAIT_CYCLE), advanced in one
  * place, app_tasks_ground_tick, on a client cycle whose packet transaction
- * closed -- and how many this tick has released. Made on the first icon
- * request. */
+ * closed -- and the release: how many places the ticks of the current frame
+ * have opened (APP_TASKS_GROUND_ICON_BURST each) and how many are taken.
+ * Made on the first icon request. */
 struct AppTasksGround
 {
     struct ToriRS_Clock clock;
     int released;
+    int places;
+    /* The frame (App_RunOnce's count) whose ticks opened `places`: the
+     * first tick of a later frame starts the count again. */
+    uint32_t places_frame;
 };
 
 static struct AppTasksGround*
@@ -137,7 +149,18 @@ app_tasks_ground_tick(struct App* app)
     /* No icon asked for yet: nothing counts from a tick. */
     if( !app->tasks_ground )
         return;
-    app->tasks_ground->released = 0;
+    /* Places a tick opens are taken in the deferred pass after its frame's
+     * body, the one pass the icons get: a frame's ticks add theirs up, and
+     * what that pass left untaken is not carried past the next frame's
+     * first tick (an idle stretch does not bank a burst). Bounded by the
+     * ticks one frame runs. */
+    if( app->tasks_ground->places_frame != FrameClockSerial_RunOnce(&app->frame_clock.serial) )
+    {
+        app->tasks_ground->places_frame = FrameClockSerial_RunOnce(&app->frame_clock.serial);
+        app->tasks_ground->places = 0;
+        app->tasks_ground->released = 0;
+    }
+    app->tasks_ground->places += APP_TASKS_GROUND_ICON_BURST;
     /* The one place this clock moves: the icons due this tick wake. */
     ToriRS_Clock_Advance(&app->tasks_ground->clock, app->tasks_ground->clock.now + 1u);
 }
@@ -495,14 +518,14 @@ widget_icon_key(
         component_id, UITree_GroupCloseSerial(app->tree, (component_id >> 16) & 0xffff));
 }
 
-/* Its tick has come: does this tick's release have room for it? Taking a
- * place counts it. Not a protothread. */
+/* Its tick has come: do the ticks this frame ran have a place left for it?
+ * Taking a place counts it. Not a protothread. */
 static bool
 widget_icon_take_place(struct App* app)
 {
     struct AppTasksGround* st = ground_state(app);
 
-    if( st->released >= APP_TASKS_GROUND_ICON_BURST )
+    if( st->released >= st->places )
         return false;
     st->released++;
     return true;

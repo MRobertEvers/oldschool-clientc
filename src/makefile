@@ -3338,9 +3338,10 @@ test-if-models: $(OBJ_DIR)
 # whose model is not resident loads it and re-applies (G2); a row picked up or
 # replaced while it loads is left alone; a rebuild in progress is waited out.
 # Widget icons a clientscript asks for: one task per cell, newest wins, none
-# released in the tick it was asked in, at most twelve a logic tick, the rest
-# in their places in line, and a cell whose parts are still missing asks again
-# after its back-off.
+# released in the tick it was asked in, at most twelve a logic tick -- per tick
+# a frame ran, so the pass after a frame of N ticks releases twelve times N,
+# and idle frames bank nothing -- the rest in their places in line, and a cell
+# whose parts are still missing asks again after its back-off.
 .PHONY: test-tasks-ground
 test-tasks-ground: $(OBJ_DIR) $(OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test \

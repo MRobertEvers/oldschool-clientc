@@ -501,6 +501,23 @@ test_a_rebuild_in_progress_is_waited_out(void)
 #define ICON_GROUP 0x0123
 #define ICON_CELLS 20
 
+/* One frame of one logic tick, as the deferred pass after it sees it: a new
+ * App_RunOnce, then the tick (app_tasks_ground_tick). The release counts its
+ * places per tick of the frame that ran them. */
+static void
+frame_ticks(int ticks)
+{
+    FrameClockSerial_NoteRunOnce(&g_fx.app->frame_clock.serial);
+    for( int t = 0; t < ticks; t++ )
+        app_tasks_ground_tick(g_fx.app);
+}
+
+static void
+frame_of_one_tick(void)
+{
+    frame_ticks(1);
+}
+
 static int
 cell(int i)
 {
@@ -555,7 +572,7 @@ test_widget_icons_released_twelve_a_tick(void)
     printf("TEST: widget icons: none in the asking tick, then twelve a tick\n");
     fixture_init();
     icons_tree();
-    app_tasks_ground_tick(g_fx.app);
+    frame_of_one_tick();
     for( int i = 0; i < ICON_CELLS; i++ )
         app_cs2_widget_obj_icon_continuation(g_fx.app, cell(i), 200 + i, 1);
     pump();
@@ -569,7 +586,7 @@ test_widget_icons_released_twelve_a_tick(void)
      * test's oracle hold (App_ClientBusy) must step the clock for it, or the
      * release tick it waits for never comes. */
     CHECK(!App_ClientBusy(g_fx.app), "a task parked on a cycle is not client work");
-    app_tasks_ground_tick(g_fx.app);
+    frame_of_one_tick();
     pump();
     CHECK(g_fx.started_count == 12, "a tick releases twelve");
     CHECK(app_parallel_waits_on_work(g_fx.app), "a task waiting on its load is pending work");
@@ -582,7 +599,7 @@ test_widget_icons_released_twelve_a_tick(void)
         CHECK(starts_of(ASSET_KIND_OBJ_MODEL, 200 + i, 1) == 1, "the first twelve, in line");
     pump();
     CHECK(g_fx.started_count == 12, "and no more inside the same tick");
-    app_tasks_ground_tick(g_fx.app);
+    frame_of_one_tick();
     pump();
     CHECK(g_fx.started_count == ICON_CELLS, "the next tick releases the rest");
     fixture_free();
@@ -597,7 +614,7 @@ test_widget_icon_missing_parts_ask_again_after_backoff(void)
     fixture_init();
     icons_tree();
     app_cs2_widget_obj_icon_continuation(g_fx.app, cell(1), 201, 1);
-    app_tasks_ground_tick(g_fx.app);
+    frame_of_one_tick();
     pump();
     CHECK(starts_of(ASSET_KIND_OBJ_MODEL, 201, 1) == 1, "released and loading");
     /* The read comes back empty: the cell still wants it, its parts are
@@ -612,12 +629,12 @@ test_widget_icon_missing_parts_ask_again_after_backoff(void)
     for( int i = 0; i < 24; i++ )
     {
         g_fx.app->host.client.now_ms += 20;
-        app_tasks_ground_tick(g_fx.app);
+        frame_of_one_tick();
         pump();
     }
     CHECK(starts_of(ASSET_KIND_OBJ_MODEL, 201, 1) == starts, "not before its pause is over");
     g_fx.app->host.client.now_ms += 20;
-    app_tasks_ground_tick(g_fx.app);
+    frame_of_one_tick();
     pump();
     CHECK(starts_of(ASSET_KIND_OBJ_MODEL, 201, 1) == starts + 1, "asked again after it");
     /* The cell is set to something else: the task ends at its next look. */
@@ -641,7 +658,7 @@ test_widget_icon_asked_again_in_its_pause_is_due_at_once(void)
     fixture_init();
     icons_tree();
     app_cs2_widget_obj_icon_continuation(g_fx.app, cell(1), 201, 1);
-    app_tasks_ground_tick(g_fx.app);
+    frame_of_one_tick();
     pump();
     CHECK(starts_of(ASSET_KIND_OBJ_MODEL, 201, 1) == 1, "released and loading");
     arrive(ASSET_KIND_OBJ_MODEL, 201, 1, false);
@@ -652,10 +669,59 @@ test_widget_icon_asked_again_in_its_pause_is_due_at_once(void)
     app_cs2_widget_obj_icon_continuation(g_fx.app, cell(1), 201, 1);
     CHECK(app_widget_icons_pending(g_fx.app) == 1, "asking again is still one task");
     g_fx.app->host.client.now_ms += 20;
-    app_tasks_ground_tick(g_fx.app);
+    frame_of_one_tick();
     pump();
     CHECK(starts_of(ASSET_KIND_OBJ_MODEL, 201, 1) == starts + 1,
         "asked again, it still waits out the old pause instead of going in the next tick");
+    fixture_free();
+}
+
+/* A frame that ran several ticks (a slow device catching up, a seek) is
+ * followed by ONE deferred pass: it releases each tick's twelve, not twelve
+ * for the frame. And what a pass leaves untaken is not banked: the next
+ * frame's first tick starts the count again. */
+static void
+test_widget_icons_released_per_elapsed_tick(void)
+{
+    printf("TEST: widget icons: the pass after a frame of N ticks releases N ticks' worth\n");
+    fixture_init();
+    icons_tree();
+    frame_of_one_tick();
+    for( int i = 0; i < ICON_CELLS; i++ )
+        app_cs2_widget_obj_icon_continuation(g_fx.app, cell(i), 200 + i, 1);
+    pump();
+    CHECK(g_fx.started_count == 0, "nothing loads in the tick the script asked in");
+    /* A frame of three ticks, then its pass: 36 places, 20 asking. */
+    frame_ticks(3);
+    pump();
+    CHECK(g_fx.started_count == ICON_CELLS, "three ticks release up to thirty-six: all twenty");
+    fixture_free();
+
+    fixture_init();
+    icons_tree();
+    frame_of_one_tick();
+    for( int i = 0; i < ICON_CELLS; i++ )
+        app_cs2_widget_obj_icon_continuation(g_fx.app, cell(i), 200 + i, 1);
+    /* Frames of one tick each: twelve a frame, the rest the frame after. */
+    frame_ticks(1);
+    pump();
+    CHECK(g_fx.started_count == 12, "a frame of one tick releases twelve");
+    frame_ticks(1);
+    pump();
+    CHECK(g_fx.started_count == ICON_CELLS, "the next frame's tick releases the rest");
+    fixture_free();
+
+    /* Idle frames bank nothing: ten frames of one tick with nothing asked,
+     * then twenty asked; the frame after releases twelve, not 120. */
+    fixture_init();
+    icons_tree();
+    for( int f = 0; f < 10; f++ )
+        frame_of_one_tick();
+    for( int i = 0; i < ICON_CELLS; i++ )
+        app_cs2_widget_obj_icon_continuation(g_fx.app, cell(i), 200 + i, 1);
+    frame_of_one_tick();
+    pump();
+    CHECK(g_fx.started_count == 12, "idle ticks of earlier frames open no places");
     fixture_free();
 }
 
@@ -675,6 +741,7 @@ main(void)
     test_a_rebuild_in_progress_is_waited_out();
     test_widget_icons_one_task_per_cell_newest_wins();
     test_widget_icons_released_twelve_a_tick();
+    test_widget_icons_released_per_elapsed_tick();
     test_widget_icon_missing_parts_ask_again_after_backoff();
     test_widget_icon_asked_again_in_its_pause_is_due_at_once();
 
