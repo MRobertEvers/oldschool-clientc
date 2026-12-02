@@ -266,6 +266,8 @@ RS_Continuation_AssetHere(struct RS_Continuation const* cont)
     {                                                                                              \
         while( *(count_ptr) > 0 && !self->cont.cancelled )                                          \
         {                                                                                          \
+            if( TASK_PROFILING )                                                                   \
+                self->cont.prof_waited = 1;                                                        \
             ToriRS_TaskAskCount(&self->task, (kind), (count_ptr), 0);                              \
             PT_YIELD(&self->pt);                                                                   \
         }                                                                                          \

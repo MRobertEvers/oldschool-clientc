@@ -418,6 +418,7 @@ Task_IfModelContinuation_Run(
     scene_id = if_model_compose(self);
     if( index >= 0 )
         UIIfModels_HeadLanded(&app->if_models, index, scene_id, self->resolved_npc_id);
+    RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
     RedrawRequest_Raise(&app->redraw_request);
     if( scene_id < 0 && torirs_env_net_debug() )
         TORIRS_LOG(

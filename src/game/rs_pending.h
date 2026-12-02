@@ -269,6 +269,9 @@ struct RS_Continuation
      * RS_Continuation_ProfApplied). Read by nothing else. */
     uint8_t prof_cancel_cause;
     uint8_t prof_applied;
+    /* It parked on an asset wait at least once (RS_CONTINUATION_PARK_COUNT):
+     * what it awaited was not all resident when it first asked. */
+    uint8_t prof_waited;
     uint32_t prof_applied_cycle;
     /* The asset wait: the join count Assets_AwaitOutcome counts on, and how
      * the last awaited attempt ended. */

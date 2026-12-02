@@ -228,6 +228,7 @@ Task_LocChangeContinuation_Run(
     /* 4. Apply. */
     carried = self->change.loc_id >= 0 && RS_LocChange_Carried(self, &carried_seq);
     host->ops->place(host->ctx, self->cont.view, world, &self->change, -1, carried, carried_seq);
+    RS_Continuation_ProfApplied(&self->cont, host->ops->cycle(host->ctx));
     if( host->ops->applied )
         host->ops->applied(host->ctx, self, carried, carried_seq);
 

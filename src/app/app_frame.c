@@ -372,7 +372,7 @@ app_contract_note_background_floor(void)
  * client cycle the frame's logic reached), and one row
  * per continuation as it is released:
  *   C kind name detached_frame ended_frame cancelled cancel_cause applied
- *     detached_cycle ended_cycle applied_cycle
+ *     detached_cycle ended_cycle applied_cycle waited
  * (cancel_cause RS_PENDING_PROF_CANCEL_*; the cycles are client cycles), and
  * one row per event a continuation's starter or body reports
  * (app_taskq_stats_event: a request and what came of it, a release):
@@ -470,7 +470,7 @@ app_taskq_stats_continuation(
         return;
     fprintf(
         file,
-        "C %u %s %u %u %u %u %u %u %u %u\n",
+        "C %u %s %u %u %u %u %u %u %u %u %u\n",
         (unsigned)cont->kind,
         cont->task && cont->task->name[0] ? cont->task->name : "-",
         (unsigned)cont->prof_listed_frame,
@@ -480,7 +480,8 @@ app_taskq_stats_continuation(
         (unsigned)cont->prof_applied,
         (unsigned)cont->arrived_cycle,
         (unsigned)FrameClockSerial_LogicCycle(&app->frame_clock.serial),
-        (unsigned)cont->prof_applied_cycle);
+        (unsigned)cont->prof_applied_cycle,
+        (unsigned)cont->prof_waited);
 }
 
 void

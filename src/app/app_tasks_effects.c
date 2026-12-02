@@ -461,6 +461,7 @@ Task_ProjectileBodyContinuation_Run(
                 PT_EXIT(&self->pt);
             }
             app_effects_projectile_dress(app, p, model, self->seq_id, 0);
+            RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
             PT_EXIT(&self->pt);
         }
         spot = CacheProvider_SpotanimtypeGet(app->provider, self->spotanim_id);
@@ -476,6 +477,7 @@ Task_ProjectileBodyContinuation_Run(
             PT_EXIT(&self->pt);
         }
         app_effects_projectile_dress(app, p, model, spot->seq, self->scripted);
+        RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
     }
 
     PT_END(&self->pt);
@@ -737,6 +739,7 @@ Task_MapAnimBodyContinuation_Run(
             PT_EXIT(&self->pt);
         }
         app_effects_map_anim_dress(app, world, self->idx, s, spot);
+        RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
     }
 
     PT_END(&self->pt);
@@ -808,6 +811,13 @@ App_WorldSpotanimSpawn(
     /* Which graphic it is, for the quest driver's hazard readers
      * (WorldEntity_Spotanim.spotanim_id); World itself never reads it. */
     s->spotanim_id = spotanim_id;
+    if( TASK_PROFILING )
+        app_taskq_stats_event(
+            app,
+            App_AssetResident(app, AssetKey_Make(ASSET_KIND_SPOTANIM, spotanim_id, 0)) ? "req_res"
+                                                                                       : "req_miss",
+            "MapAnimBody",
+            spotanim_id);
 
     task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
     assert(task);
@@ -901,6 +911,13 @@ App_WorldProjectileSpawn(
     /* Which graphic it is, for the quest driver's hazard readers
      * (WorldEntity_Projectile.spotanim_id); World itself never reads it. */
     p->spotanim_id = spotanim_id;
+    if( TASK_PROFILING )
+        app_taskq_stats_event(
+            app,
+            App_AssetResident(app, AssetKey_Make(ASSET_KIND_SPOTANIM, spotanim_id, 0)) ? "req_res"
+                                                                                       : "req_miss",
+            "ProjectileBody",
+            spotanim_id);
     app_projectile_body_continuation(app, app_projectile_body_continuation_new(app, world, idx), view);
     return idx;
 }
@@ -969,6 +986,7 @@ App_WorldScriptedProjSpawn(
     for( int i = 0; i < 3; i++ )
         task->curve_scripts[i] = sp->curve[i];
     task->curve_script_count = 3;
+    app_taskq_stats_event(app, "req_scripted", "ProjectileBody", sp->spotanim_id);
     app_projectile_body_continuation(app, task, view);
     return idx;
 }
@@ -1031,6 +1049,16 @@ App_WorldModelProjectileSpawn(
     task = app_projectile_body_continuation_new(app, world, idx);
     task->model_id = model_id;
     task->seq_id = seq_id;
+    if( TASK_PROFILING )
+        app_taskq_stats_event(
+            app,
+            App_AssetResident(app, AssetKey_Make(ASSET_KIND_MODEL, model_id, 0)) &&
+                    (seq_id < 0 ||
+                     App_AssetResident(app, AssetKey_Make(ASSET_KIND_SEQUENCE, seq_id, 0)))
+                ? "req_res"
+                : "req_miss",
+            "ProjectileModel",
+            model_id);
     app_projectile_body_continuation(app, task, view);
     app_effects_trace("spawn_projectile: %d,%d -> %d,%d target=%d\n",
         src_tile_x, src_tile_z, tile_x, tile_z, target);
