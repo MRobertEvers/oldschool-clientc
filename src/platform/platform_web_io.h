@@ -135,11 +135,13 @@ PlatformWeb_IO_Pump(struct PlatformWeb_IO* px);
 
 /* ---- the frame budget (platform/platform_io_budget.h) ----
  *
- * The browser's executor holds the DECODE: a read's bytes still come over
- * the wire or out of IndexedDB as fast as they can, and what waits for the
- * window is the decompression that would otherwise run on the game thread
- * in the promise continuation that delivered them, or inside Process for a
- * container already resident. Same scopes, same order, same bound. */
+ * The same calls as the desktop's, and the browser's executor keeps the
+ * window and the scope, but it HOLDS NOTHING: its reads are answered after an
+ * await, and the game-thread work it does for them -- the decompressions in
+ * the promise continuations and in Process's synchronous answers -- was
+ * measured at <= 1.6 ms a window across a rebuild (logs/taskq/frame1_io/
+ * NOTES.md). It counts that work into the window (BudgetStats), so the
+ * long_frame event and the rebuild timing say it. Expedite answers 0. */
 void
 PlatformWeb_IO_BudgetWindow(
     struct PlatformWeb_IO* px,

@@ -176,7 +176,8 @@ mergeInto(LibraryManager.library, {
       if (this.budget.scope === 0) { s.plainItems++; s.plainUs += us; }
     },
 
-    /* Answer a held item now (the main queue's drain). Nothing is held yet. */
+    /* Answer a held item now (the main queue's drain). This executor holds
+     * nothing (platform_web_io.h says why), so there is none to answer. */
     budgetExpedite: function (item) {
       return false;
     },

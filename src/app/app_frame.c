@@ -1052,17 +1052,19 @@ app_pump_backstop(
  * asked were one 10-40 ms executor call in the REBUILD's own frame
  * (logs/taskq/frame1_io/NOTES.md). A window opens at the top of every frame
  * (App_RunOnce) and of every pump between frames (App_PumpAsync from_frame
- * 0); the parallel pumps ask in the BUDGETED scope (app_pump_parallel), an
- * owner finishing work in place in the FLUSH scope (app_deferred_finish), and
- * the main queue's drain, which awaits, in the PLAIN one, answering at once
- * any held read its head waits on (app_io_expedite_head).
+ * 0); the parallel pumps ask in the BUDGETED scope (app_pump_parallel), and
+ * so do the main queue's drain's passes of it (app_step_parallel_budgeted),
+ * after answering at once every held read its parked head waits on
+ * (app_io_expedite_head); an owner finishing work in place asks in the FLUSH
+ * scope (app_deferred_finish); every other pass of every queue is PLAIN.
  *
- * The budget is the executor's time a window, the same on both lanes: on
- * the desktop it bounds the reads and decompressions Process and Pump do; in
- * the browser the decompressions of what the page delivered. No budget (0)
- * before the gameframe (the boot and the title), in a frame-locked
- * run (what is answered when must not be the wall clock's choice), or with
- * TORIRS_IO_BUDGET_US=0. TORIRS_IO_BUDGET_US=<us> sets it.
+ * The budget is the executor's time a window, plus the walks between its
+ * calls in one pump: on the desktop it bounds the reads and decompressions
+ * Process and Pump do; the browser's executor holds nothing and only counts
+ * (platform/platform_web_io.h). No budget (0)
+ * before the gameframe (the boot and the title), in a frame-locked run
+ * (what is answered when must not be the wall clock's choice) unless
+ * TORIRS_IO_BUDGET_US names one, or with TORIRS_IO_BUDGET_US=0.
  */
 #define APP_IO_BUDGET_US_DEFAULT 3000u
 
@@ -1081,9 +1083,16 @@ app_io_budget_us(struct App const* app)
     }
     /* From the gameframe on (a login's interface build included): the boot
      * and the title stream their whole world through the main queue. */
-    if( App_FrameLocked() || RS_ClientPhase_Screen(&app->phase) != APP_SCREEN_GAME )
+    if( RS_ClientPhase_Screen(&app->phase) != APP_SCREEN_GAME )
         return 0;
-    return env >= 0 ? (uint64_t)env : (uint64_t)APP_IO_BUDGET_US_DEFAULT;
+    /* Set explicitly, it holds in a frame-locked run too: a proof run that
+     * wants the budget exercised (what is answered when is then the wall
+     * clock's, so such a run is not one to compare byte for byte). */
+    if( env >= 0 )
+        return (uint64_t)env;
+    if( App_FrameLocked() )
+        return 0;
+    return (uint64_t)APP_IO_BUDGET_US_DEFAULT;
 }
 
 static void
