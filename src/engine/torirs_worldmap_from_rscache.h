@@ -2,6 +2,7 @@
 #define TORIRS_WORLDMAP_FROM_RSCACHE_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 struct RSCache_WorldMapArea;
 struct RSCache_MapElement;
@@ -10,7 +11,9 @@ struct ToriRS_WorldMapAreas;
 struct ToriRS_MapElement;
 
 /**
- * Convert decoded cache areas into the engine's world map. Takes ownership of
+ * Convert decoded cache areas ("details" records) into the engine's world map:
+ * the areas half, with every area's composite half empty and
+ * `composite_loaded` 0 (struct ToriRS_WorldMapAreas). Takes ownership of
  * nothing: `entries` stays the caller's to free. Returns NULL when `count` is
  * zero.
  */
@@ -21,6 +24,23 @@ ToriRS_WorldMapAreasFromRSCacheDat2(
 
 void
 ToriRS_WorldMapAreasFree(struct ToriRS_WorldMapAreas* areas);
+
+/** Copy the composite half of one area -- an `entry` decoded from its
+ *  "compositemap" file: region sources and icons -- onto `area`, which has
+ *  none yet. `entry` stays the caller's. */
+void
+ToriRS_WorldMapAreaAttachComposite(
+    struct ToriRS_WorldMapArea* area,
+    struct RSCache_WorldMapArea const* entry);
+
+/** Give `area`, which has no overview yet, its "compositetexture" pixels
+ *  (opaque ARGB, from ToriMem_Assets): the area owns them from here. */
+void
+ToriRS_WorldMapAreaAttachOverview(
+    struct ToriRS_WorldMapArea* area,
+    uint32_t* argb,
+    int width,
+    int height);
 
 struct ToriRS_WorldMapArea*
 ToriRS_WorldMapAreasGet(

@@ -317,6 +317,9 @@ struct ToriRS_Task*
 CreateTask_Dat2WorldMapLoad(struct CacheProvider* provider);
 
 struct ToriRS_Task*
+CreateTask_Dat2WorldMapAreasLoad(struct CacheProvider* provider);
+
+struct ToriRS_Task*
 CreateTask_Dat2WorldMapGeographyLoad(
     struct CacheProvider* provider,
     int key,

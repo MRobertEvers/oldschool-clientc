@@ -359,6 +359,20 @@ area_from_rscache(
         area->section_count = entry->section_count;
     }
     area_set_bounds(area);
+}
+
+/* The composite half of one area (its "compositemap" record: the surface's
+ * region sources and the element icons), copied onto the area. An area holds
+ * it once: the whole-map load fills each area at most once. */
+void
+ToriRS_WorldMapAreaAttachComposite(
+    struct ToriRS_WorldMapArea* area,
+    struct RSCache_WorldMapArea const* entry)
+{
+    assert(area);
+    assert(entry);
+    assert(!area->region_sources);
+    assert(!area->icons);
 
     if( entry->region_count > 0 )
     {
@@ -398,6 +412,23 @@ area_from_rscache(
         }
         area->icon_count = entry->icon_count;
     }
+}
+
+void
+ToriRS_WorldMapAreaAttachOverview(
+    struct ToriRS_WorldMapArea* area,
+    uint32_t* argb,
+    int width,
+    int height)
+{
+    assert(area);
+    assert(argb);
+    assert(width > 0);
+    assert(height > 0);
+    assert(!area->overview_pixels);
+    area->overview_pixels = argb;
+    area->overview_width = width;
+    area->overview_height = height;
 }
 
 struct ToriRS_WorldMapAreas*
