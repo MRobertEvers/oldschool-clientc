@@ -30,6 +30,7 @@
  */
 
 #include "asyncio.h"
+#include "taskworker/taskworker.h"
 #include "audio/torirs_music.h"
 #include "cache/rscache_io.h"
 #include "engine/cache_provider.h"
@@ -61,6 +62,66 @@ static int g_failures;
 /* A clock that moves 1 ms each time it is read, so every slice check the
  * decode makes after a sample finds its slice spent. */
 static uint64_t g_now_us = 1000000;
+
+/* What the last run_song left in the bank: its samples, sorted by table and
+ * id, hashed (FNV-1a over table, id, rate, count, loop and every sample). */
+static uint32_t g_bank_hash;
+static int g_bank_samples;
+static int g_opens_thread;
+
+static struct ToriRS_SoundBank const* g_sort_bank;
+
+static int
+bank_order(
+    void const* a,
+    void const* b)
+{
+    struct ToriRS_SoundBankSample const* x = &g_sort_bank->samples[*(int const*)a];
+    struct ToriRS_SoundBankSample const* y = &g_sort_bank->samples[*(int const*)b];
+
+    if( x->table != y->table )
+        return x->table < y->table ? -1 : 1;
+    return x->id < y->id ? -1 : x->id > y->id;
+}
+
+static uint32_t
+fnv_mix(
+    uint32_t h,
+    void const* bytes,
+    size_t size)
+{
+    for( size_t i = 0; i < size; i++ )
+    {
+        h ^= ((uint8_t const*)bytes)[i];
+        h *= 16777619u;
+    }
+    return h;
+}
+
+static void
+bank_hash(struct ToriRS_SoundBank const* bank)
+{
+    int* order = malloc(sizeof(int) * (size_t)(bank->sample_count + 1));
+    uint32_t h = 2166136261u;
+
+    for( int i = 0; i < bank->sample_count; i++ )
+        order[i] = i;
+    g_sort_bank = bank;
+    qsort(order, (size_t)bank->sample_count, sizeof(int), bank_order);
+    for( int k = 0; k < bank->sample_count; k++ )
+    {
+        struct ToriRS_SoundBankSample const* e = &bank->samples[order[k]];
+        int head[7] = { e->table, e->id, e->sound.sample_count, e->sound.sample_rate, e->sound.loop_start,
+            e->sound.loop_end, e->sound.ping_pong ? 1 : 0 };
+
+        h = fnv_mix(h, head, sizeof(head));
+        if( e->sound.samples && e->sound.sample_count > 0 )
+            h = fnv_mix(h, e->sound.samples, (size_t)e->sound.sample_count * sizeof(int16_t));
+    }
+    free(order);
+    g_bank_hash = h;
+    g_bank_samples = bank->sample_count;
+}
 
 static uint64_t
 fake_now(void* data)
@@ -203,6 +264,7 @@ run_song(
     char const* profile_name,
     int song_id,
     int timed,
+    int threads,
     uint64_t* out_longest_decode_us,
     uint64_t* out_longest_unit_us,
     uint64_t* out_longest_read_us)
@@ -216,6 +278,9 @@ run_song(
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriRS_MusicPlayer player;
+    struct TaskWorker_Service* workers;
+    struct TaskWorker_StoreConfig store;
+    uint64_t pump_ms = 1000;
     int requested = -1;
     enum ToriRS_MusicSource source = TORIRS_MUSIC_SOURCE_TRACK;
     int frames = 0;
@@ -225,8 +290,8 @@ run_song(
     int unpack_seen_frames = 0;
     int steps = 0;
 
-    printf("TEST: %s song %d (%s clock): reads on the asset queue, the decode on the compute queue\n",
-        cache_name, song_id, timed ? "real" : "fake");
+    printf("TEST: %s song %d (%s clock, %s): reads on the asset queue, the decode on the compute queue\n",
+        cache_name, song_id, timed ? "real" : "fake", threads ? "worker thread allowed" : "inline");
     snprintf(path, sizeof(path), "%s/%s", root, cache_name);
     disk = RSCache_Dat2DiskNewFromDirectory(path);
     if( !disk )
@@ -243,6 +308,9 @@ run_song(
 
     runner_init(&parallel, px, TASK_RUNNER_ROLE_PARALLEL);
     runner_init(&background, px, TASK_RUNNER_ROLE_BACKGROUND);
+    /* The App's compute queue is its deferred queue: what is on it is
+     * detached, and only a detached client may get the worker thread. */
+    ToriRS_TaskQueue_SetDeferred(background.queue);
     if( timed )
     {
         TaskRunner_SetClock(&parallel, real_now, NULL);
@@ -253,6 +321,14 @@ run_song(
          * any: nothing here is slower than this. */
         TaskProf_SetSlowTask(&parallel, UINT64_MAX / 2);
     }
+    /* The samples' decode is a worker pair: the store is the cache on disk. */
+    memset(&store, 0, sizeof(store));
+    store.epoch = RSCACHE_EPOCH_DAT2;
+    snprintf(store.dir, sizeof(store.dir), "%s", path);
+    workers = TaskWorker_ServiceNew(&store);
+    parallel.io->workers = workers;
+    background.io->workers = workers;
+    TaskWorker_ServicePump(workers, threads, pump_ms);
     bc = dat2_buildcache_new();
     provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetProfile(provider, &profile);
@@ -269,13 +345,14 @@ run_song(
      * as App_RunOnce does (the floor slice). */
     while( (parallel.queue->head || background.queue->head) && frames < 100000 )
     {
+        TaskWorker_ServicePump(workers, threads, ++pump_ms);
         (void)TaskRunner_PumpToStandstill(&parallel, 1 << 20, &steps);
-        if( queue_has(parallel.queue, "Dat2MusicDecode") ||
+        if( queue_has(parallel.queue, "Dat2MusicSampleDecode") ||
             queue_has(parallel.queue, "Dat2MusicUnpack") )
             decode_on_asset_queue = 1;
         if( queue_has(background.queue, "Dat2MusicUnpack") )
             unpack_seen_frames++;
-        if( queue_has(background.queue, "Dat2MusicDecode") )
+        if( queue_has(background.queue, "Dat2MusicSampleDecode") )
         {
             decode_seen_frames++;
             if( player.current_song == song_id )
@@ -297,7 +374,10 @@ run_song(
     CHECK(!installed_while_decoding, "the song was installed while its samples were decoding");
     CHECK(player.current_song == song_id, "the song was not installed (current %d)", player.current_song);
     CHECK(player.song != NULL, "the installed song has no track");
-    CHECK(player.vorbis_setup != NULL, "the Vorbis setup was not decoded");
+    CHECK(player.bank.sample_count > 0, "no sample was decoded");
+    bank_hash(&player.bank);
+    g_opens_thread = TaskWorker_ServiceStats(workers)->opens_thread;
+    printf("   bank: %d sample(s), fnv1a %08x; thread opens %d\n", g_bank_samples, g_bank_hash, g_opens_thread);
     CHECK(player.retained_count > 0, "the installed song holds no instrument");
     printf("   %d frame(s); the unpack on the compute queue across %d, the decode across %d\n",
         frames, unpack_seen_frames, decode_seen_frames);
@@ -309,15 +389,19 @@ run_song(
             (double)background.prof.longest_unit_us / 1000.0, background.prof.longest_unit_name,
             (double)parallel.prof.longest_step_us / 1000.0, parallel.prof.longest_step_name);
         CHECK(background.prof.unit_named_count == 0, "a background unit was over %.3f ms", (double)g_unit_limit_us / 1000.0);
-        *out_longest_decode_us = background.prof.longest_step_us;
-        *out_longest_unit_us = background.prof.longest_unit_us;
-        *out_longest_read_us = parallel.prof.longest_step_us;
+        if( out_longest_decode_us )
+        {
+            *out_longest_decode_us = background.prof.longest_step_us;
+            *out_longest_unit_us = background.prof.longest_unit_us;
+            *out_longest_read_us = parallel.prof.longest_step_us;
+        }
     }
 
     ToriRS_Music_Free(&player);
     dat2_buildcache_free(bc);
     runner_free(&parallel);
     runner_free(&background);
+    TaskWorker_ServiceFree(workers);
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);
 }
@@ -338,13 +422,24 @@ main(
 
     whole_us = uncut_unpack_us(root, "cache.osrs239", "osrs239", UNCUT_TRACK);
     g_unit_limit_us = whole_us / LONGEST_DECODE_STEP_DIVISOR;
-    run_song(root, "cache.osrs239", "osrs239", 0, 0, NULL, NULL, NULL);
+    run_song(root, "cache.osrs239", "osrs239", 0, 0, 0, NULL, NULL, NULL);
     for( size_t i = 0; i < sizeof(songs) / sizeof(songs[0]); i++ )
     {
         uint64_t decode_us = 0;
         uint64_t unit_us = 0;
         uint64_t read_us = 0;
-        run_song(root, "cache.osrs239", "osrs239", songs[i], 1, &decode_us, &unit_us, &read_us);
+        uint32_t inline_hash;
+        int inline_samples;
+
+        run_song(root, "cache.osrs239", "osrs239", songs[i], 1, 0, &decode_us, &unit_us, &read_us);
+        inline_hash = g_bank_hash;
+        inline_samples = g_bank_samples;
+        /* The same song with the worker thread allowed: the same bank. */
+        run_song(root, "cache.osrs239", "osrs239", songs[i], 1, 1, NULL, NULL, NULL);
+        CHECK(g_opens_thread > 0, "song %d: no decode went to the worker thread", songs[i]);
+        CHECK(g_bank_hash == inline_hash && g_bank_samples == inline_samples,
+            "song %d: the bank differs on the thread (%08x/%d) and inline (%08x/%d)", songs[i], g_bank_hash,
+            g_bank_samples, inline_hash, inline_samples);
         if( decode_us > longest_decode )
             longest_decode = decode_us;
         if( unit_us > longest_unit )
