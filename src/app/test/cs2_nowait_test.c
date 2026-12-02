@@ -38,7 +38,7 @@
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_host.h"
 #include "cfgstore/cfgstore.h"
-#include "cfgstore/cfgstore_disk.h"
+#include "cfgstore/test/cfgstore_test_store.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/uitree_builder/task_group_mount.h"
@@ -48,10 +48,6 @@
 #include "mem/torirs_mem.h"
 #include "toridraw_scene.h"
 #include "ui/uitree.h"
-
-#include <rscache.h>
-#include "dat2disk.h"
-#include "revisions/revisions.h"
 
 #include <assert.h>
 #include <signal.h>
@@ -506,31 +502,6 @@ assert_aborts(struct CS2VM_HostRequest const* request)
 
 /* ---- value ops: the config store ------------------------------------------- */
 
-/* The store built from the cache the client boots, or NULL when the
- * checkout has no cache.osrs242 (the test then skips this part). */
-static struct CfgStore*
-build_store(void)
-{
-    static struct RSCache profile;
-    char const* dir = getenv("CFGSTORE_CACHE") ? getenv("CFGSTORE_CACHE") : "../cache.osrs242";
-    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
-    struct CfgStore_Containers containers;
-    struct CfgStore_DiskInput in;
-    struct CfgStore* store;
-
-    if( !disk )
-        return NULL;
-    profile = RSCache_ProfileDat2Osrs242();
-    RSCache_Dat2DiskSetProfile(disk, &profile);
-    CfgStore_ContainersRead(&containers, disk);
-    CfgStore_DiskInputFromContainers(&in, &containers, &profile);
-    store = CfgStore_Build(&in.input, NULL);
-    CfgStore_DiskInputFree(&in);
-    CfgStore_ContainersFree(&containers);
-    RSCache_Dat2DiskFree(disk);
-    return store;
-}
-
 static int
 exec_no_yield(
     struct Fixture* fx,
@@ -549,7 +520,7 @@ test_value_ops(void)
     char const* name;
 
     printf("TEST: value ops answer from the config store and never yield\n");
-    store = build_store();
+    store = CfgStoreTest_BuildFromCache();
     if( !store )
     {
         printf("  skip: no cache (CFGSTORE_CACHE, default ../cache.osrs242)\n");

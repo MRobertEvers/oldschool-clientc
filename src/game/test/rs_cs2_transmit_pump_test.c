@@ -74,7 +74,9 @@
 #include "toridraw_model_transform.h"
 #include "toridraw_animation.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "cfgstore/test/cfgstore_test_store.h"
 #include "game/rs_cs2_dispatch.h"
+#include "cfgstore/test/cfgstore_test_store.h"
 #include "game/rs_cs2_host.h"
 #include "game/task_cs2_run.h"
 #include "inv/inv_manager.h"
@@ -126,20 +128,19 @@ struct Fixture
     struct ToriRS_TaskQueue* asset_queue;
 };
 
-/* A script's callee is never waited for (it is prepared from the resident
- * archive, or the gosub is an error), so the cases that need a callback
- * stopped mid-run stop it on an enum read, which still waits
- * (task_cs2_run.c, k_task_cs2_may_wait). The test lands the enum by hand. */
+/* No value op waits any more (the CS2 config store answers them), so the
+ * cases that need a callback stopped mid-run stop it the one way left: a
+ * model set on a host with no continuation hook (this one has none), which
+ * waits for the model (task_cs2_run.c, the VISUAL fallback). The test ends
+ * the model's load by hand. */
 static bool
 fixture_config_resident(
     void* data,
     struct AssetKey key)
 {
-    struct Fixture* fx = data;
-
-    assert(key.kind == ASSET_KIND_CONFIG);
-    assert(key.variant == ASSET_CONFIG_ENUM);
-    return CacheProvider_EnumGet(fx->host.provider, key.id) != NULL;
+    (void)data;
+    assert(key.kind == ASSET_KIND_MODEL);
+    return false;
 }
 
 static enum AssetStart
@@ -154,19 +155,14 @@ fixture_config_start(
     return ASSET_START_LOADING;
 }
 
-/* The enum a stopped callback waits on lands. */
+/* The model a stopped callback waits on ends its load without arriving: the
+ * set leaves the widget as it was and the script goes on. */
 static void
-fixture_land_enum(
+fixture_end_model_load(
     struct Fixture* fx,
-    int enum_id)
+    int model_id)
 {
-    struct ToriRS_Enum* e = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*e));
-
-    assert(e);
-    e->id = enum_id;
-    e->input_type = 'i';
-    CacheProvider_EnumAdd(fx->host.provider, enum_id, e);
-    Assets_Finished(fx->assets, AssetKey_Make(ASSET_KIND_CONFIG, enum_id, ASSET_CONFIG_ENUM), true);
+    Assets_Finished(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, model_id, 0), false);
 }
 
 /* A script run by hand, as the main queue's head would run it: a task learns
@@ -229,7 +225,7 @@ fixture_init(struct Fixture* fx)
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
     ToriRS_TaskQueue_SetChildren(fx->runner.queue, fx->asset_queue);
     fx->assets = Assets_New();
-    Assets_SetLoader(fx->assets, ASSET_KIND_CONFIG, &loader);
+    Assets_SetLoader(fx->assets, ASSET_KIND_MODEL, &loader);
     fx->host.assets = fx->assets;
 }
 
@@ -341,6 +337,21 @@ test_quiet_tick(void)
  * cache's untouched `*` operations and no slot graphics.
  * ========================================================================== */
 
+/* The CS2 config store, built from the cache, on the fixture's provider; NULL
+ * (and the test skips) when there is no cache (cfgstore_test_store.h). */
+static bool
+fixture_store(struct Fixture* fx)
+{
+    struct CfgStore* store = CfgStoreTest_BuildFromCache();
+    if( !store )
+    {
+        printf("  skip: no cache for the config store (CFGSTORE_CACHE)\n");
+        return false;
+    }
+    dat2_buildcache_as_provider(fx->bc)->cfgstore = store;
+    return true;
+}
+
 static void
 test_standard_sizes_exist_before_first_packet(void)
 {
@@ -348,16 +359,19 @@ test_standard_sizes_exist_before_first_packet(void)
     struct CS2VM2 vm;
     struct CS2VM2_Thread* thread;
     struct CS2VM_HostRequest request = { 0 };
-    struct CacheProvider* provider;
     int size = -1;
 
     printf("pump: sidebar onLoads see type capacities before the first packet\n");
 
     fixture_init(&fx);
+    if( !fixture_store(&fx) )
+    {
+        fixture_free(&fx);
+        return;
+    }
     CS2VM2_Init(&vm);
     CS2VM2_BindHost(&vm, &fx.host, RS_CS2Host_Exec);
     thread = CS2VM2_ThreadMain(&vm);
-    provider = dat2_buildcache_as_provider(fx.bc);
 
     CHECK(
         fx.invs.source_count == 0 && fx.invs.container_count == 0,
@@ -365,38 +379,18 @@ test_standard_sizes_exist_before_first_packet(void)
 
     request.kind = CS2VM_HOST_REQUEST_INV_SIZE;
     request.u.INV_SIZE.inv_id = INV_MANAGER_CONTAINER_BACKPACK;
-
-    CHECK(
-        RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_YIELD,
-        "uncached INV_SIZE(93) yields once for its InvType");
-    CacheProvider_InvtypeAdd(provider, INV_MANAGER_CONTAINER_BACKPACK, 28);
     CHECK(
         RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_OK,
-        "INV_SIZE(93) completes after its InvType arrives");
-    CHECK(
-        CS2VM2_PopInt(thread, &size) == CS2VM_EXECNO_OK,
-        "INV_SIZE(93) pushes a result");
-    CHECK(
-        size == 28,
-        "INV_SIZE(93) is the 28-slot type capacity, got %d",
-        size);
+        "INV_SIZE(93) answers at once from the config store, no wait");
+    CHECK(CS2VM2_PopInt(thread, &size) == CS2VM_EXECNO_OK, "INV_SIZE(93) pushes a result");
+    CHECK(size == 28, "INV_SIZE(93) is the 28-slot type capacity, got %d", size);
 
     request.u.INV_SIZE.inv_id = INV_MANAGER_CONTAINER_WORN;
-
-    CHECK(
-        RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_YIELD,
-        "uncached INV_SIZE(94) yields once for its InvType");
-    CacheProvider_InvtypeAdd(provider, INV_MANAGER_CONTAINER_WORN, 14);
     CHECK(
         RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_OK,
-        "INV_SIZE(94) completes after its InvType arrives");
-    CHECK(
-        CS2VM2_PopInt(thread, &size) == CS2VM_EXECNO_OK,
-        "INV_SIZE(94) pushes a result");
-    CHECK(
-        size == 14,
-        "INV_SIZE(94) is the 14-slot type capacity, got %d",
-        size);
+        "INV_SIZE(94) answers at once from the config store, no wait");
+    CHECK(CS2VM2_PopInt(thread, &size) == CS2VM_EXECNO_OK, "INV_SIZE(94) pushes a result");
+    CHECK(size == 14, "INV_SIZE(94) is the 14-slot type capacity, got %d", size);
     CHECK(
         fx.invs.source_count == 0 && fx.invs.container_count == 0,
         "InvType lookups leave the live inventory manager completely unseeded");
@@ -410,42 +404,39 @@ test_standard_sizes_exist_before_first_packet(void)
  * capacity UPDATE_INV_FULL gave its container.
  *
  * `pack/inv.alloc` shops (ardougne_silver_stall_shop = 2023, size=3) have no
- * cache record, so the type lookup caches a miss as 0. `shop_main_init`
- * (1074) builds `inv_size($shop)` grid cells once, so a 0 here was the
- * Ardougne silver stall opening empty with its stock resident. A cache inv
- * still answers from its type, never from the container.
+ * cache record, so the type answers 0. `shop_main_init` (1074) builds
+ * `inv_size($shop)` grid cells once, so a 0 here was the Ardougne silver
+ * stall opening empty with its stock resident. A cache inv still answers
+ * from its type, never from the container.
  * ========================================================================== */
 
 static void
 test_server_allocated_inv_size_reads_the_container(void)
 {
-    enum { SERVER_INV = 2023, CACHE_INV = 516 };
+    enum { SERVER_INV = 2023, CACHE_INV = 93 };
     struct Fixture fx;
     struct CS2VM2 vm;
     struct CS2VM2_Thread* thread;
     struct CS2VM_HostRequest request = { 0 };
-    struct CacheProvider* provider;
     int size = -1;
 
     printf("pump: a server-allocated inv's INV_SIZE is its transmitted capacity\n");
 
     fixture_init(&fx);
+    if( !fixture_store(&fx) )
+    {
+        fixture_free(&fx);
+        return;
+    }
     CS2VM2_Init(&vm);
     CS2VM2_BindHost(&vm, &fx.host, RS_CS2Host_Exec);
     thread = CS2VM2_ThreadMain(&vm);
-    provider = dat2_buildcache_as_provider(fx.bc);
 
     request.kind = CS2VM_HOST_REQUEST_INV_SIZE;
     request.u.INV_SIZE.inv_id = SERVER_INV;
 
-    /* Before any container: the miss still answers 0, it does not invent one. */
-    CHECK(
-        RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_YIELD,
-        "uncached INV_SIZE(2023) yields once for its InvType");
-    CacheProvider_InvtypeAdd(provider, SERVER_INV, 0);
-    CHECK(
-        RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_OK,
-        "INV_SIZE(2023) completes on the cached miss");
+    /* Before any container: the miss answers 0, it does not invent one. */
+    CHECK(RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_OK, "INV_SIZE(2023) answers at once");
     CHECK(CS2VM2_PopInt(thread, &size) == CS2VM_EXECNO_OK, "INV_SIZE(2023) pushes a result");
     CHECK(size == 0, "no type and no container is 0, got %d", size);
 
@@ -459,13 +450,12 @@ test_server_allocated_inv_size_reads_the_container(void)
 
     /* A cache type wins over a container that disagrees with it. */
     request.u.INV_SIZE.inv_id = CACHE_INV;
-    CacheProvider_InvtypeAdd(provider, CACHE_INV, 40);
     InvManager_EnsureContainer(&fx.invs, CACHE_INV, 15, NULL);
     CHECK(
         RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_OK,
-        "INV_SIZE(516) completes from its InvType");
-    CHECK(CS2VM2_PopInt(thread, &size) == CS2VM_EXECNO_OK, "INV_SIZE(516) pushes a result");
-    CHECK(size == 40, "a cache inv answers its type's 40, not the container's 15, got %d", size);
+        "INV_SIZE(93) completes from its InvType");
+    CHECK(CS2VM2_PopInt(thread, &size) == CS2VM_EXECNO_OK, "INV_SIZE(93) pushes a result");
+    CHECK(size == 28, "a cache inv answers its type's 28, not the container's 15, got %d", size);
 
     CS2VM2_Free(&vm);
     fixture_free(&fx);
@@ -1291,13 +1281,12 @@ test_callback_context_across_asset_yield(void)
         int dot_node = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 1);
         int child = dot ? dot_node : active_node;
         int id = fx.tree->components[child].component_id;
-        uint16_t ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
-                         CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM, CS2_OP_POP_INT_DISCARD,
+        uint16_t ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETMODEL,
                          CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_PUSH_CONSTANT_INT,
                          CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
-        int operands[] = {'i', 'i', 99996, 0, 0, 0, 0x234567, 0, 0x345678, 1, 0};
-        char* strings[] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
-        struct CS2VM2_Script script = {.script_id=99995, .op_count=11, .opcodes=ops,
+        int operands[] = {99996, 0x190000, 0, 0x234567, 0, 0x345678, 1, 0};
+        char* strings[] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+        struct CS2VM2_Script script = {.script_id=99995, .op_count=8, .opcodes=ops,
             .int_operands=operands, .string_operands=strings, .int_stack_depth=4};
         CS2VM2_ScriptPrepare(&script); /* what a loader does */
         struct ToriRS_Task* callback = CreateTask_CS2RunScript(&fx.host, &script,
@@ -1305,23 +1294,23 @@ test_callback_context_across_asset_yield(void)
         struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
         io->task = callback;
         run_as_main_queue_task(callback, fx.runner.queue);
-        CHECK(task_run(callback, io) == PT_YIELDED, "native callback yields for a missing enum");
+        CHECK(task_run(callback, io) == PT_YIELDED, "native callback yields for a missing model (no hook)");
         CHECK(io->active_count == 0, "the callback reads nothing itself");
         /* Its wait task asks the table. */
         fixture_step_assets(&fx, io);
-        CHECK(Assets_JoinCount(fx.assets, ASSET_KIND_CONFIG) == 1, "the enum read is counted on the table");
+        CHECK(Assets_JoinCount(fx.assets, ASSET_KIND_MODEL) == 1, "the model read is counted on the table");
         if( stale )
         {
             UITree_CcDelete(fx.tree, child);
             fx.tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
             child = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, dot);
         }
-        /* The enum lands and the wait task the callback joined ends. */
-        fixture_land_enum(&fx, 99996);
+        /* The model's load ends and the wait task the callback joined ends. */
+        fixture_end_model_load(&fx, 99996);
         fixture_step_assets(&fx, io);
         CHECK(!fx.asset_queue->head, "the wait task has ended");
         io->task = callback;
-        CHECK(task_run(callback, io) == PT_ENDED, "native callback resumes past the landed enum");
+        CHECK(task_run(callback, io) == PT_ENDED, "native callback resumes past the ended model load");
         CHECK(fx.tree->components[child].colour == (stale ? 0 : dot ? 0x345678 : 0x234567),
               "resumed callback respects widget incarnation dot=%d stale=%d", dot, stale);
         CHECK(fx.tree->components[dot ? active_node : dot_node].colour == (dot ? 0x234567 : 0x345678),
@@ -1369,11 +1358,11 @@ test_registry_compaction_during_callback(void)
         int nodes[4];
         for( int i = 0; i < 4; ++i )
             nodes[i] = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, i);
-        uint16_t wait_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
-                               CS2_OP_PUSH_CONSTANT_INT, CS2_OP_ENUM, CS2_OP_POP_INT_DISCARD, CS2_OP_RETURN};
-        int wait_args[] = {'i', 'i', 99992, 0, 0, 0, 0};
-        char* wait_strings[] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL};
-        struct CS2VM2_Script wait_script = {.script_id=99991, .op_count=7,
+        uint16_t wait_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETMODEL,
+                               CS2_OP_RETURN};
+        int wait_args[] = {99992, 0x1a0000, 0, 0};
+        char* wait_strings[] = {NULL, NULL, NULL, NULL};
+        struct CS2VM2_Script wait_script = {.script_id=99991, .op_count=4,
             .opcodes=wait_ops, .int_operands=wait_args, .string_operands=wait_strings,
             .int_stack_depth=4};
         uint16_t paint_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
@@ -1403,12 +1392,12 @@ test_registry_compaction_during_callback(void)
         run_as_main_queue_task(dispatch, fx.runner.queue);
         CHECK(task_run(dispatch, io) == PT_YIELDED, "dispatch pauses in native callback channel=%d", channel);
         fixture_step_assets(&fx, io);
-        CHECK(Assets_JoinCount(fx.assets, ASSET_KIND_CONFIG) == 1,
-              "the enum read is counted on the table channel=%d", channel);
+        CHECK(Assets_JoinCount(fx.assets, ASSET_KIND_MODEL) == 1,
+              "the model read is counted on the table channel=%d", channel);
         /* Adding D compacts the dead first entry. A and B move, while the
          * dispatcher is suspended inside A's resource load. */
         register_test_transmit(thread, channel, fx.tree->components[nodes[3]].component_id, 99993);
-        fixture_land_enum(&fx, 99992);
+        fixture_end_model_load(&fx, 99992);
         fixture_step_assets(&fx, io);
         CHECK(!fx.asset_queue->head, "the wait task has ended channel=%d", channel);
         io->task = dispatch;
