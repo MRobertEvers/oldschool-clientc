@@ -4579,7 +4579,7 @@ EDITOR_CACHE_DIR   ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 # reading the wrong one gives a plausible group number every time.
 test-highlight: $(OBJ_DIR) game/rs_highlight.c game/test/rs_highlight_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_highlight_test \
-		game/rs_highlight.c game/test/rs_highlight_test.c $(LDFLAGS)
+		game/rs_highlight.c game/test/rs_highlight_test.c cs2vm2/cs2_opcode_meta.c $(LDFLAGS)
 	./$(OBJ_DIR)/rs_highlight_test
 
 # The cache's CLIENTOP_* registry and its context getters. Pure data. Every
@@ -6798,10 +6798,10 @@ test-rotate-blit: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 
 # The indexed arena find must answer what the old linear scan answered.
 # The depth renderers' draw order: radix words against a stable sort.
-test-trspk-order-sort: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_order_sort_test \
+test-trspk-order-sort: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_order_sort_test $(TORIMEM_SRCS) \
 		render/test/trspk_order_sort_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_DIR)/graphics/shared_tables.c
+		$(TORIDRAW_UNITY_LINK_OBJS) -lm
 	./$(OBJ_DIR)/trspk_order_sort_test
 
 test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o
