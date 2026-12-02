@@ -83,6 +83,8 @@ enum
     TORIRS_IO_ABI_DERIVED_NAME_MAX,
     /* IOA5: a gather's group count (TORIRS_IOK_CACHE_GATHER). */
     TORIRS_IO_ABI_CACHE_COUNT_OFF,
+    /* IOA6: a gather's keep flag (IOItem_Cache::keep). */
+    TORIRS_IO_ABI_CACHE_KEEP_OFF,
 
     TORIRS_IO_ABI_COUNT
 };
@@ -101,8 +103,11 @@ enum
  *
  * IOA5: one slot appended for IOItem_Cache::count, which only the gather kind
  * (TORIRS_IOK_CACHE_GATHER) reads.
+ *
+ * IOA6: one slot appended for IOItem_Cache::keep (a gather that leaves the
+ * executor its own copy).
  */
-#define TORIRS_IO_ABI_MAGIC 0x494f4135 /* "IOA5" */
+#define TORIRS_IO_ABI_MAGIC 0x494f4136 /* "IOA6" */
 
 /**
  * Fill `out` with TORIRS_IO_ABI_COUNT int32 values, in the order above.
@@ -149,6 +154,7 @@ ToriRS_IO_DescribeAbi(int32_t* out)
     out[TORIRS_IO_ABI_DERIVED_NAME_OFF] = (int32_t)offsetof(struct IOItem_Derived, name);
     out[TORIRS_IO_ABI_DERIVED_NAME_MAX] = TORIRS_IOITEM_DERIVED_NAME_MAX;
     out[TORIRS_IO_ABI_CACHE_COUNT_OFF] = (int32_t)offsetof(struct IOItem_Cache, count);
+    out[TORIRS_IO_ABI_CACHE_KEEP_OFF] = (int32_t)offsetof(struct IOItem_Cache, keep);
 }
 
 /** A buffer for the executor to answer an item's bytes into. NET, because
