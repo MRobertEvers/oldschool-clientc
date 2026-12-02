@@ -4675,14 +4675,83 @@ rs_cs2_item_search_clear(struct RS_CS2Host* host)
  * own at 250). */
 #define RS_CS2_ITEM_SEARCH_HOOK_MAX 256
 
-/* OC_FIND/OC_FINDNEXT/OC_FINDRESET: a stateful item-name search. FIND scans
- * every resident objtype for a lowercased name substring (yielding once to
- * bulk-load the obj group first), FINDNEXT walks the matches in ascending id
- * order, FINDRESET clears them. */
-/* OC_FIND/OC_FINDNEXT/OC_FINDRESET: a stateful item-name search. FIND scans
- * every obj in the config store for a lowercased name substring (names
- * "null" skipped), FINDNEXT walks the matches in ascending id order,
- * FINDRESET clears them. */
+/* A CP-1252 byte as the Java char the reference compares names by (String
+ * compareTo): the same code unit for every byte but 0x80..0x9F, which
+ * windows-1252 maps above 0xFF. */
+static int
+rs_cs2_cp1252_char(unsigned char c)
+{
+    static unsigned short const k_c1[32] = {
+        0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160,
+        0x2039, 0x0152, 0x008D, 0x017D, 0x008F, 0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022,
+        0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178,
+    };
+    return c >= 0x80 && c < 0xA0 ? k_c1[c - 0x80] : c;
+}
+
+/* Java's String.compareTo over two CP-1252 names. */
+static int
+rs_cs2_name_compare(
+    char const* a,
+    char const* b)
+{
+    for( ; *a && *b; a++, b++ )
+    {
+        int const d = rs_cs2_cp1252_char((unsigned char)*a) - rs_cs2_cp1252_char((unsigned char)*b);
+        if( d )
+            return d;
+    }
+    return (int)strlen(a) - (int)strlen(b);
+}
+
+/* The reference's sort of a search's results by name, as it is (deob
+ * Statics.method8442, Statics.java 1699-1739): a quicksort on the middle
+ * element whose comparison alternates between < and <= by position, so names
+ * that tie land where it puts them. */
+static void
+rs_cs2_item_search_sort(
+    struct CfgStore const* store,
+    int* ids,
+    int lo,
+    int hi)
+{
+    int mid, at, pivot_id;
+    char const* pivot;
+
+    if( lo >= hi )
+        return;
+    mid = (lo + hi) / 2;
+    pivot_id = ids[mid];
+    ids[mid] = ids[hi];
+    ids[hi] = pivot_id;
+    pivot = CfgStore_ObjName(store, pivot_id);
+    at = lo;
+    for( int i = lo; i < hi; i++ )
+    {
+        int const tmp = ids[i];
+        if( rs_cs2_name_compare(CfgStore_ObjName(store, ids[i]), pivot) >= (i & 1) )
+            continue;
+        ids[i] = ids[at];
+        ids[at++] = tmp;
+    }
+    ids[hi] = ids[at];
+    ids[at] = pivot_id;
+    rs_cs2_item_search_sort(store, ids, lo, at - 1);
+    rs_cs2_item_search_sort(store, ids, at + 1, hi);
+}
+
+/* The most matches a search keeps; one more and it answers -1 with none
+ * (deob Statics.java 36503-36578). */
+#define RS_CS2_ITEM_SEARCH_MAX 250
+
+/*
+ * OC_FIND/OC_FINDNEXT/OC_FINDRESET: the stateful item-name search, as the
+ * reference makes it (Statics.method6541): every obj id in the group, notes
+ * and placeholders skipped, GE-buyable ones only when asked, whose name
+ * contains the lowercased query; more than 250 is a count of -1 and no
+ * results; the results sorted by name. FINDNEXT walks them, -1 past the end;
+ * FINDRESET puts the cursor back to the start.
+ */
 static int
 exec_oc_find(
     struct RS_CS2Host* host,
@@ -4694,10 +4763,14 @@ exec_oc_find(
     struct CfgStore const* store = rs_cs2_store(host);
     bool const ge_tradeable_only =
         opcode == CS2_OP_OC_FIND && exact_request->u.OC_FIND.ge_tradeable_only;
+    char lower[256];
+    size_t qidx = 0;
+    int ids[RS_CS2_ITEM_SEARCH_MAX];
+    int n;
 
     if( opcode == CS2_OP_OC_FINDRESET )
     {
-        rs_cs2_item_search_clear(host);
+        host->item_search_index = 0;
         return CS2VM_EXECNO_OK;
     }
 
@@ -4711,72 +4784,60 @@ exec_oc_find(
 
     /* OC_FIND: start a fresh search, discarding any previous results. */
     rs_cs2_item_search_clear(host);
+    if( !query )
+        query = "";
 
     /* The GE search, offered to the plugins first (RuneLite's
-     * GrandExchangeSearched): an answer replaces the scan. */
-    if( ge_tradeable_only && host->item_search && query && query[0] != '\0' )
+     * GrandExchangeSearched, which the reference posts before its scan): an
+     * answer replaces the scan. */
+    if( ge_tradeable_only && host->item_search && query[0] != '\0' )
     {
-        int ids[RS_CS2_ITEM_SEARCH_HOOK_MAX];
-        int const n = host->item_search(
-            host->item_search_user, query, true, ids, RS_CS2_ITEM_SEARCH_HOOK_MAX);
-        if( n >= 0 )
+        int hook_ids[RS_CS2_ITEM_SEARCH_HOOK_MAX];
+        int const hn = host->item_search(
+            host->item_search_user, query, true, hook_ids, RS_CS2_ITEM_SEARCH_HOOK_MAX);
+        if( hn >= 0 )
         {
-            if( n > 0 )
+            if( hn > 0 )
             {
-                host->item_search_results = ToriMem_Calloc(ToriMem_Script(), (size_t)n, sizeof(int));
+                host->item_search_results = ToriMem_Calloc(ToriMem_Script(), (size_t)hn, sizeof(int));
                 assert(host->item_search_results);
-                memcpy(host->item_search_results, ids, sizeof(int) * (size_t)n);
+                memcpy(host->item_search_results, hook_ids, sizeof(int) * (size_t)hn);
             }
-            host->item_search_count = n;
-            host->item_search_cap = n;
+            host->item_search_count = hn;
+            host->item_search_cap = hn;
             host->item_search_index = 0;
-            return CS2VM2_PushInt(thread, n);
+            return CS2VM2_PushInt(thread, hn);
         }
     }
 
-    if( query && query[0] != '\0' )
+    /* The reference lowercases the query (String.toLowerCase); the store
+     * lowercases names the same way as it scans. */
+    for( ; query[qidx] != '\0' && qidx + 1 < sizeof(lower); qidx++ )
     {
-        int const count = (int)store->obj_count;
-        char lower[256];
-        size_t qidx = 0;
-
-        for( ; query[qidx] != '\0' && qidx + 1 < sizeof(lower); qidx++ )
-        {
-            char ch = query[qidx];
-            if( ch >= 'A' && ch <= 'Z' )
-                ch = (char)(ch - 'A' + 'a');
-            lower[qidx] = ch;
-        }
-        lower[qidx] = '\0';
-
-        for( int id = 0; id < count; id++ )
-        {
-            char const* name = CfgStore_ObjName(store, id);
-            char folded[256];
-            size_t k = 0;
-            if( !name || name[0] == '\0' || strcmp(name, "null") == 0 )
-                continue;
-            if( ge_tradeable_only && !CfgStore_ObjGeBuyable(store, id) )
-                continue;
-            for( ; name[k] && k + 1 < sizeof(folded); k++ )
-                folded[k] = (char)(name[k] >= 'A' && name[k] <= 'Z' ? name[k] - 'A' + 'a' : name[k]);
-            folded[k] = '\0';
-            if( !strstr(folded, lower) )
-                continue;
-            if( host->item_search_count == host->item_search_cap )
-            {
-                host->item_search_cap = host->item_search_cap ? host->item_search_cap * 2 : 64;
-                host->item_search_results = ToriMem_Realloc(ToriMem_Script(),
-                    host->item_search_results,
-                    (size_t)host->item_search_cap * sizeof(int));
-                assert(host->item_search_results);
-            }
-            host->item_search_results[host->item_search_count++] = id;
-        }
-        host->item_search_index = 0;
+        char ch = query[qidx];
+        if( ch >= 'A' && ch <= 'Z' )
+            ch = (char)(ch - 'A' + 'a');
+        lower[qidx] = ch;
     }
+    lower[qidx] = '\0';
 
-    return CS2VM2_PushInt(thread, host->item_search_count);
+    n = CfgStore_ObjFind(store, lower, ge_tradeable_only, ids, RS_CS2_ITEM_SEARCH_MAX);
+    if( n < 0 )
+    {
+        host->item_search_count = -1;
+        return CS2VM2_PushInt(thread, -1);
+    }
+    rs_cs2_item_search_sort(store, ids, 0, n - 1);
+    if( n > 0 )
+    {
+        host->item_search_results = ToriMem_Calloc(ToriMem_Script(), (size_t)n, sizeof(int));
+        assert(host->item_search_results);
+        memcpy(host->item_search_results, ids, sizeof(int) * (size_t)n);
+    }
+    host->item_search_count = n;
+    host->item_search_cap = n;
+    host->item_search_index = 0;
+    return CS2VM2_PushInt(thread, n);
 }
 
 /*
