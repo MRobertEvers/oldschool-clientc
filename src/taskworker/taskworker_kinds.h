@@ -7,8 +7,10 @@
  *
  *   TASKWORKER_KIND(UPPER, Camel)
  *
- * names `TASKWORKER_KIND_UPPER` (enum TaskWorker_Kind) and the pair's type row
- * `TaskWorker_Camel_Type` (struct TaskWorker_Type, defined in the pair's .c).
+ * names `TASKWORKER_KIND_UPPER` (enum TaskWorker_Kind) and the pair's two rows,
+ * `TaskWorker_Threaded_Camel_Type` (struct TaskWorker_Type, its _threaded.c)
+ * and `TaskWorker_Inline_Camel_Type` (struct TaskWorker_InlineType, its
+ * _inline.c): a pair registers both (taskworker.h).
  * A test build may append rows of its own with -DTASKWORKER_TEST_KINDS=...
  */
 #define TASKWORKER_KINDS_REAL                                                                      \

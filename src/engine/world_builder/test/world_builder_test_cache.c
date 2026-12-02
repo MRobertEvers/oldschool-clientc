@@ -314,7 +314,7 @@ test_world_builder_cache_render(void)
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
     /* Every load goes through an assets table, as the client's does. */
-    AssetCache_RegisterLoaders(Assets_New(), provider);
+    AssetCache_RegisterLoaders(Assets_New(ToriRS_TaskQueue_Triggers(queue)), provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {
@@ -1046,7 +1046,7 @@ test_world_builder_bench(void)
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
     /* Every load goes through an assets table, as the client's does. */
-    AssetCache_RegisterLoaders(Assets_New(), provider);
+    AssetCache_RegisterLoaders(Assets_New(ToriRS_TaskQueue_Triggers(queue)), provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {
@@ -1286,7 +1286,7 @@ test_world_builder_stepped(void)
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
     /* Every load goes through an assets table, as the client's does. */
-    AssetCache_RegisterLoaders(Assets_New(), provider);
+    AssetCache_RegisterLoaders(Assets_New(ToriRS_TaskQueue_Triggers(queue)), provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {
@@ -1603,7 +1603,7 @@ test_world_builder_hot_swap(void)
     struct CacheProvider* provider = dat2_buildcache_as_provider(bc);
     CacheProvider_SetAssetQueue(provider, queue);
     /* Every load goes through an assets table, as the client's does. */
-    AssetCache_RegisterLoaders(Assets_New(), provider);
+    AssetCache_RegisterLoaders(Assets_New(ToriRS_TaskQueue_Triggers(queue)), provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !disk )
     {

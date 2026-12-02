@@ -47,6 +47,8 @@
 #include "taskworker/taskworker_sound_render.h"
 #include "taskworker/taskworker_sample_decode.h"
 #include "platform/platform_worker.h"
+#include "mem/torimem_rscache.h"
+#include "mem/torirs_mem_libs.h"
 
 #include <rscache.h>
 
@@ -62,6 +64,7 @@
 #include <process.h>
 #include <windows.h>
 #else
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
@@ -151,7 +154,7 @@ TestEcho_Run(
         {
             int size;
             uint8_t const* message = TaskWorker_Message(in, &size);
-            uint8_t* reply = TaskWorker_BlockNew(size + 4);
+            uint8_t* reply = TaskWorker_Threaded_BlockNew(size + 4);
             int last = TaskWorker_MessageOp(in) == ECHO_OP_LAST;
 
             /* A pure function of the message and the count so far. */
@@ -197,7 +200,7 @@ TestEcho_Create(
 
 /* STATEFUL: its replies count the messages it has answered, so a restart
  * gives the same bytes only if the conversation is replayed. */
-struct TaskWorker_Type const TaskWorker_TestEcho_Type = {
+struct TaskWorker_Type const TaskWorker_Threaded_TestEcho_Type = {
     .name = "TaskWorker_TestEcho",
     .conversation = TASKWORKER_STATEFUL,
     .peak_bytes = 4096,
@@ -207,12 +210,25 @@ struct TaskWorker_Type const TaskWorker_TestEcho_Type = {
 
 /* The same half declared STATELESS: every message meets a fresh half, so its
  * count is 0 in every reply, in every placement -- it cannot carry state. */
-struct TaskWorker_Type const TaskWorker_TestTally_Type = {
+struct TaskWorker_Type const TaskWorker_Threaded_TestTally_Type = {
     .name = "TaskWorker_TestTally",
     .conversation = TASKWORKER_STATELESS,
     .peak_bytes = 4096,
     .create = TestEcho_Create,
     .prepare = NULL,
+};
+
+/* The echo pairs exercise the machinery only: they have no direct code, and
+ * their clients open on a test service (TaskWorker_Threaded_Open: a thread,
+ * or the serialized placement), never TaskWorker_Inline. */
+struct TaskWorker_InlineType const TaskWorker_Inline_TestEcho_Type = {
+    .name = "TaskWorker_Inline_TestEcho (none)",
+    .create = NULL,
+};
+
+struct TaskWorker_InlineType const TaskWorker_Inline_TestTally_Type = {
+    .name = "TaskWorker_Inline_TestTally (none)",
+    .create = NULL,
 };
 
 /* ---- a client task ------------------------------------------------------------- */
@@ -236,6 +252,8 @@ struct Result
     int sizes[2];
     int replies;
     int missing_seen;
+    /* A thread was lost under it (it went on inline). */
+    int lost_seen;
 };
 
 struct TestClient
@@ -258,6 +276,8 @@ struct TestClient
     int sample_source;
     int setup_id;
     struct TaskWorker_SampleDecodeResult sample;
+    int with_bytes;
+    int more;
 };
 
 /* The game thread's read of a sample's archive (decompressed), or NULL. */
@@ -310,6 +330,29 @@ result_keep(
     result->sizes[at] = size;
 }
 
+/* What a render answered, as the reply lays it out (the head, then the
+ * samples) whichever implementation answered; nothing for any other status. */
+static void
+keep_render(struct TestClient* self)
+{
+    struct TaskWorker_SoundRenderPcmView view;
+    uint8_t* all;
+    int n;
+
+    if( TaskWorker_SoundRender_ClientRenderReply(&self->worker, &view) != TASKWORKER_SOUND_RENDERED )
+    {
+        result_keep(self->result, NULL, 0);
+        return;
+    }
+    n = view.head.sample_count;
+    all = malloc(sizeof(view.head) + (size_t)n + 1u);
+    memcpy(all, &view.head, sizeof(view.head));
+    if( n > 0 )
+        memcpy(all + sizeof(view.head), view.samples, (size_t)n);
+    result_keep(self->result, all, (int)sizeof(view.head) + n);
+    free(all);
+}
+
 /* The game thread's read of a sound record (what the loader's own read
  * would fetch and store). */
 static void
@@ -345,20 +388,20 @@ TestClient_Run(
     PT_BEGIN(&self->pt);
     if( self->script == SCRIPT_ECHO || self->script == SCRIPT_TALLY )
     {
-        struct EchoStart* start = TaskWorker_BlockNew((int)sizeof(*start));
+        struct EchoStart* start = TaskWorker_Threaded_BlockNew((int)sizeof(*start));
 
         start->work_us = self->work_us;
-        TaskWorker_ClientOpen(
+        TaskWorker_Threaded_Open(
             io, &self->worker, self->script == SCRIPT_ECHO ? TASKWORKER_KIND_TEST_ECHO : TASKWORKER_KIND_TEST_TALLY,
-            start);
-        self->result->placement = self->worker.placement;
-        TaskWorker_ClientSend(io, &self->worker, ECHO_OP_ECHO, TaskWorker_BlockCopy("hello", 5));
+            start, 0);
+        self->result->placement = self->worker.impl;
+        TaskWorker_Threaded_Send(io, &self->worker, ECHO_OP_ECHO, TaskWorker_Threaded_BlockCopy("hello", 5));
         TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         reply = TaskWorker_ClientReply(&self->worker, &op, &size);
         result_keep(self->result, reply, size);
         while( self->hold_after_missing && !self->go )
             PT_YIELD(&self->pt);
-        TaskWorker_ClientSend(io, &self->worker, ECHO_OP_LAST, TaskWorker_BlockCopy("world!", 6));
+        TaskWorker_Threaded_Send(io, &self->worker, ECHO_OP_LAST, TaskWorker_Threaded_BlockCopy("world!", 6));
         TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         reply = TaskWorker_ClientReply(&self->worker, &op, &size);
         result_keep(self->result, reply, size);
@@ -366,7 +409,7 @@ TestClient_Run(
     else if( self->script == SCRIPT_SOUND_ID )
     {
         TaskWorker_SoundRender_ClientOpen(io, &self->worker, &self->profile, self->sound_id);
-        self->result->placement = self->worker.placement;
+        self->result->placement = self->worker.impl;
         TaskWorker_SoundRender_ClientRenderId(io, &self->worker);
         TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         if( TaskWorker_SoundRender_ClientStatus(&self->worker) == TASKWORKER_SOUND_MISSING )
@@ -378,39 +421,54 @@ TestClient_Run(
             TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         }
         self->result->status = TaskWorker_SoundRender_ClientStatus(&self->worker);
-        reply = TaskWorker_ClientReply(&self->worker, &op, &size);
-        result_keep(self->result, reply, size);
+        keep_render(self);
     }
     else if( self->script == SCRIPT_SAMPLE )
     {
         TaskWorker_SampleDecode_ClientOpen(io, &self->worker, self->sample_kind, &self->profile, self->sample_source,
             self->sound_id, self->setup_id, NULL, 0, NULL, 0);
-        self->result->placement = self->worker.placement;
-        TaskWorker_SampleDecode_ClientDecode(io, &self->worker);
-        TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
-        if( TaskWorker_SampleDecode_ClientStatus(&self->worker) == TASKWORKER_SAMPLE_MISSING )
+        self->result->placement = self->worker.impl;
+        for( ;; )
         {
-            self->result->missing_seen = 1;
-            TaskWorker_ClientClose(&self->worker);
-            sample_open_with_bytes(self, io);
             TaskWorker_SampleDecode_ClientDecode(io, &self->worker);
             TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
-        }
-        self->result->status = TaskWorker_SampleDecode_ClientStatus(&self->worker);
-        if( self->result->status == TASKWORKER_SAMPLE_DECODED &&
-            TaskWorker_SampleDecode_ClientTakeDecoded(&self->worker, &self->sample) )
-        {
-            do
+            if( TaskWorker_SampleDecode_ClientStatus(&self->worker) == TASKWORKER_SAMPLE_MISSING &&
+                (!self->with_bytes || TaskWorker_ClientThreadLost(&self->worker)) )
+            {
+                self->result->missing_seen = 1;
+                if( TaskWorker_ClientThreadLost(&self->worker) )
+                    self->result->lost_seen = 1;
+                TaskWorker_ClientClose(&self->worker);
+                sample_open_with_bytes(self, io);
+                self->with_bytes = 1;
+                continue;
+            }
+            self->result->status = TaskWorker_SampleDecode_ClientStatus(&self->worker);
+            self->more = 0;
+            if( self->result->status == TASKWORKER_SAMPLE_DECODED )
+                self->more = TaskWorker_SampleDecode_ClientTakeDecoded(&self->worker, &self->sample);
+            while( self->more > 0 )
             {
                 TaskWorker_SampleDecode_ClientPart(io, &self->worker, &self->sample);
                 TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
-            } while( TaskWorker_SampleDecode_ClientTakePart(&self->worker, &self->sample) );
+                self->more = TaskWorker_SampleDecode_ClientTakePart(&self->worker, &self->sample);
+            }
+            if( self->more == 0 )
+                break;
+            /* The thread was lost between parts: again with the bytes. */
+            self->result->lost_seen = 1;
+            TaskWorker_SampleDecode_ResultRelease(&self->sample);
+            TaskWorker_ClientClose(&self->worker);
+            sample_open_with_bytes(self, io);
+            self->with_bytes = 1;
         }
         /* Reply 0: the head and every sample, assembled. */
         {
             int const n = self->sample.head.sample_count;
             uint8_t* all = malloc(sizeof(self->sample.head) + (size_t)n * 2u + 1u);
 
+            /* The parts are how it travelled, not what it is. */
+            self->sample.head.part_count = 0;
             memcpy(all, &self->sample.head, sizeof(self->sample.head));
             if( n > 0 )
                 memcpy(all + sizeof(self->sample.head), self->sample.samples, (size_t)n * 2u);
@@ -444,7 +502,7 @@ TestClient_Run(
         n = RSCache_SoundEffectEncode(&self->profile, effect, encoded, bound);
         assert(n > 0);
         TaskWorker_SoundRender_ClientOpen(io, &self->worker, &self->profile, self->sound_id);
-        self->result->placement = self->worker.placement;
+        self->result->placement = self->worker.impl;
         TaskWorker_SoundRender_ClientRenderTrimmed(io, &self->worker, delay, encoded, (int)n);
         free(encoded);
         RSCache_SoundEffectFree(effect);
@@ -453,8 +511,7 @@ TestClient_Run(
         RSCache_Dat2DiskArchiveFree(archive);
         TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         self->result->status = TaskWorker_SoundRender_ClientStatus(&self->worker);
-        reply = TaskWorker_ClientReply(&self->worker, &op, &size);
-        result_keep(self->result, reply, size);
+        keep_render(self);
     }
     self->result->done = 1;
     PT_END(&self->pt);
@@ -497,6 +554,9 @@ result_free(struct Result* result)
 }
 
 /* ---- the fixture ---------------------------------------------------------------- */
+
+/* Make the next fixtures' services real ones (TaskWorker_ServiceNew). */
+static int s_real_service;
 
 struct Fixture
 {
@@ -557,7 +617,10 @@ fixture_open_cache(
     memset(&config, 0, sizeof(config));
     config.epoch = RSCACHE_EPOCH_DAT2;
     snprintf(config.dir, sizeof(config.dir), "%s", store_dir ? store_dir : fx->cache_dir);
-    fx->service = TaskWorker_ServiceNew(&config);
+    /* The contract's own tests run on a TEST service (the serialized
+     * placement where a real one runs TaskWorker_Inline); the two
+     * implementations' tests run on the session's kind. */
+    fx->service = s_real_service ? TaskWorker_ServiceNew(&config) : TaskWorker_ServiceNewTest(&config);
     TaskWorker_ServiceSetIdleMs(fx->service, UINT64_MAX);
     fx->attached.io->workers = fx->service;
     fx->detached.io->workers = fx->service;
@@ -792,9 +855,9 @@ test_same_bytes_every_placement(char const* root)
         c = client_new(SCRIPT_ECHO, &r_thread);
         c->work_us = 3000;
         run_one(&fx, 1, 1, c);
-        CHECK(r_attached.placement == TASKWORKER_PLACE_INLINE, "attached echo placed %d", r_attached.placement);
-        CHECK(r_inline.placement == TASKWORKER_PLACE_INLINE, "detached echo with threads off placed %d", r_inline.placement);
-        CHECK(r_thread.placement == TASKWORKER_PLACE_THREAD, "detached echo placed %d", r_thread.placement);
+        CHECK(r_attached.placement == TASKWORKER_IMPL_TEST_SERIAL, "attached echo placed %d", r_attached.placement);
+        CHECK(r_inline.placement == TASKWORKER_IMPL_TEST_SERIAL, "detached echo with threads off placed %d", r_inline.placement);
+        CHECK(r_thread.placement == TASKWORKER_IMPL_THREADED, "detached echo placed %d", r_thread.placement);
         CHECK(r_attached.replies == 2 && same_result(&r_attached, &r_inline) && same_result(&r_attached, &r_thread),
             "echo replies differ between placements");
         result_free(&r_attached);
@@ -820,7 +883,7 @@ test_same_bytes_every_placement(char const* root)
         t_thread = TaskWorker_NowUs() - t0;
         run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_TRIMMED, id, &r_trim_inline));
         run_one(&fx, 1, 1, sound_client(&fx, SCRIPT_SOUND_TRIMMED, id, &r_trim_thread));
-        CHECK(r_attached.placement == TASKWORKER_PLACE_INLINE && r_thread.placement == TASKWORKER_PLACE_THREAD,
+        CHECK(r_attached.placement == TASKWORKER_IMPL_TEST_SERIAL && r_thread.placement == TASKWORKER_IMPL_THREADED,
             "effect %d placements %d/%d", id, r_attached.placement, r_thread.placement);
         CHECK(r_attached.status == TASKWORKER_SOUND_RENDERED, "effect %d inline status %d", id, r_attached.status);
         CHECK(!r_attached.missing_seen && !r_thread.missing_seen, "effect %d: the store missed it", id);
@@ -903,9 +966,8 @@ sample_reference_matches(
         RSCache_SoundEffectFree(effect);
         RSCache_Dat2DiskArchiveFree(a);
     }
-    head.part_count = head.sample_count > 0
-                          ? (head.sample_count + TASKWORKER_SAMPLE_PART_SAMPLES_MAX - 1) / TASKWORKER_SAMPLE_PART_SAMPLES_MAX
-                          : 1;
+    /* The result keeps no part count (how it travelled). */
+    head.part_count = 0;
     ok = result->replies == 1 && result->sizes[0] == (int)sizeof(head) + head.sample_count * 2 &&
          memcmp(result->bytes[0], &head, sizeof(head)) == 0 &&
          memcmp(result->bytes[0] + sizeof(head), pcm, (size_t)head.sample_count * 2u) == 0;
@@ -961,8 +1023,8 @@ sample_every_placement(
     run_one(fx, 1, 1, sample_client(fx, kind, source, id, setup_id, &r_thread));
     t_thread = TaskWorker_NowUs() - t0;
     run_one(fx_nostore, 1, 1, sample_client(fx_nostore, kind, source, id, setup_id, &r_missing));
-    CHECK(r_attached.placement == TASKWORKER_PLACE_INLINE && r_inline.placement == TASKWORKER_PLACE_INLINE &&
-              r_thread.placement == TASKWORKER_PLACE_THREAD,
+    CHECK(r_attached.placement == TASKWORKER_IMPL_TEST_SERIAL && r_inline.placement == TASKWORKER_IMPL_TEST_SERIAL &&
+              r_thread.placement == TASKWORKER_IMPL_THREADED,
         "sample %d placements %d/%d/%d", id, r_attached.placement, r_inline.placement, r_thread.placement);
     CHECK(r_attached.status == TASKWORKER_SAMPLE_DECODED, "sample %d status %d", id, r_attached.status);
     CHECK(!r_attached.missing_seen && !r_thread.missing_seen, "sample %d: the store missed it", id);
@@ -975,7 +1037,10 @@ sample_every_placement(
     h = r_attached.replies ? fnv1a(r_attached.bytes[0], r_attached.sizes[0]) : 0;
     printf("   %s %d: %d bytes in %d part(s), fnv1a %08x, identical (inline %.2f ms, thread %.2f ms wall)\n",
         source == TASKWORKER_SAMPLE_VORBIS ? "vorbis" : "effect", id, r_attached.sizes[0],
-        r_attached.sizes[0] > 0 ? ((struct TaskWorker_SampleDecodePcm const*)r_attached.bytes[0])->part_count : 0,
+        r_attached.sizes[0] > 0
+            ? (((struct TaskWorker_SampleDecodePcm const*)r_attached.bytes[0])->sample_count +
+                  TASKWORKER_SAMPLE_PART_SAMPLES_MAX - 1) / TASKWORKER_SAMPLE_PART_SAMPLES_MAX
+            : 0,
         h, (double)t_attached / 1000.0, (double)t_thread / 1000.0);
     result_free(&r_attached);
     result_free(&r_inline);
@@ -1032,12 +1097,12 @@ test_placement_rule(char const* root)
     fixture_open(&fx, root, NULL);
     c = client_new(SCRIPT_ECHO, &r);
     run_one(&fx, 0, 1, c);
-    CHECK(r.placement == TASKWORKER_PLACE_INLINE, "an attached open went to %d", r.placement);
+    CHECK(r.placement == TASKWORKER_IMPL_TEST_SERIAL, "an attached open went to %d", r.placement);
     CHECK(!TaskWorker_ServiceHasWorker(fx.service), "an attached open started a worker");
     result_free(&r);
     c = client_new(SCRIPT_ECHO, &r);
     run_one(&fx, 1, 0, c);
-    CHECK(r.placement == TASKWORKER_PLACE_INLINE, "a frame-locked detached open went to %d", r.placement);
+    CHECK(r.placement == TASKWORKER_IMPL_TEST_SERIAL, "a frame-locked detached open went to %d", r.placement);
     CHECK(!TaskWorker_ServiceHasWorker(fx.service), "a frame-locked open started a worker");
     result_free(&r);
     fixture_close(&fx);
@@ -1046,7 +1111,7 @@ test_placement_rule(char const* root)
     fixture_open(&fx, root, NULL);
     c = client_new(SCRIPT_ECHO, &r);
     run_one(&fx, 1, 1, c);
-    CHECK(r.placement == TASKWORKER_PLACE_INLINE, "with the platform answering no, a detached open went to %d",
+    CHECK(r.placement == TASKWORKER_IMPL_TEST_SERIAL, "with the platform answering no, a detached open went to %d",
         r.placement);
     CHECK(TaskWorker_ServiceStats(fx.service)->workers_started == 0, "a worker was started");
     CHECK(r.replies == 2, "the inline conversation did not finish");
@@ -1076,10 +1141,10 @@ one_message_out_child(char const* root)
     memset(&task, 0, sizeof(task));
     ToriRS_TaskQueue_Add(fx.detached.queue, &task);
     fx.detached.io->task = &task;
-    start = TaskWorker_BlockNew((int)sizeof(*start));
-    TaskWorker_ClientOpen(fx.detached.io, &client, TASKWORKER_KIND_TEST_ECHO, start);
-    TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_BlockCopy("a", 1));
-    TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_BlockCopy("b", 1));
+    start = TaskWorker_Threaded_BlockNew((int)sizeof(*start));
+    TaskWorker_Threaded_Open(fx.detached.io, &client, TASKWORKER_KIND_TEST_ECHO, start, 0);
+    TaskWorker_Threaded_Send(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_Threaded_BlockCopy("a", 1));
+    TaskWorker_Threaded_Send(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_Threaded_BlockCopy("b", 1));
     exit(0);
 }
 
@@ -1137,7 +1202,7 @@ test_needed_now_asks_again_attached(char const* root)
     c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r_thread);
     ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
     (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
-    CHECK(r_thread.placement == TASKWORKER_PLACE_THREAD, "it did not start on the thread (%d)", r_thread.placement);
+    CHECK(r_thread.placement == TASKWORKER_IMPL_THREADED, "it did not start on the thread (%d)", r_thread.placement);
     CHECK(c->task.parked && c->task.park.kind == TORIRS_TASK_WAIT_WORKER, "it is not parked on its worker");
     {
         char chain[256];
@@ -1151,8 +1216,8 @@ test_needed_now_asks_again_attached(char const* root)
         int steps = 0;
         (void)TaskRunner_PumpToStandstill(&fx.attached, 1 << 20, &steps);
     }
-    CHECK(r_now.done && r_now.placement == TASKWORKER_PLACE_INLINE, "the attached asker did not finish inline");
-    CHECK(!r_thread.done && r_thread.placement == TASKWORKER_PLACE_THREAD, "the thread conversation moved");
+    CHECK(r_now.done && r_now.placement == TASKWORKER_IMPL_TEST_SERIAL, "the attached asker did not finish inline");
+    CHECK(!r_thread.done && r_thread.placement == TASKWORKER_IMPL_THREADED, "the thread conversation moved");
     /* The thread's answer arrives and is the same; the asker that wanted it
      * first is long done. */
     (void)fixture_run(&fx, 1, until_done, &r_thread);
@@ -1203,7 +1268,7 @@ test_restart_replays_a_stateful_conversation(char const* root)
         (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
         sleep_us(200);
     }
-    CHECK(r.placement == TASKWORKER_PLACE_THREAD && r.replies == 1, "the first reply did not come from the thread");
+    CHECK(r.placement == TASKWORKER_IMPL_THREADED && r.replies == 1, "the first reply did not come from the thread");
     /* The run locks between the two messages: the second is sent inline,
      * into a fresh half that is first replayed the first message. */
     TaskWorker_ServicePump(fx.service, 0, ++fx.now_ms);
@@ -1223,7 +1288,7 @@ test_restart_replays_a_stateful_conversation(char const* root)
         (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
         sleep_us(200);
     }
-    CHECK(r.placement == TASKWORKER_PLACE_THREAD && r.replies == 1, "lost: the first reply was not the thread's");
+    CHECK(r.placement == TASKWORKER_IMPL_THREADED && r.replies == 1, "lost: the first reply was not the thread's");
     TaskWorker_ServiceKillWorker(fx.service);
     c->go = 1;
     (void)fixture_run(&fx, 1, until_done, &r);
@@ -1240,7 +1305,7 @@ test_restart_replays_a_stateful_conversation(char const* root)
                 detached ? "thread" : "inline");
         }
     }
-    CHECK(r_tally[1].placement == TASKWORKER_PLACE_THREAD, "the tally did not run on the thread");
+    CHECK(r_tally[1].placement == TASKWORKER_IMPL_THREADED, "the tally did not run on the thread");
     CHECK(same_result(&r_tally[0], &r_tally[1]), "the stateless pair's bytes differ between placements");
     result_free(&r_ref);
     result_free(&r);
@@ -1267,7 +1332,7 @@ test_locking_moves_conversations_inline(char const* root)
     c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r);
     ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
     (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
-    CHECK(r.placement == TASKWORKER_PLACE_THREAD, "not on the thread before the lock");
+    CHECK(r.placement == TASKWORKER_IMPL_THREADED, "not on the thread before the lock");
     /* The run locks: no thread from here. */
     (void)fixture_run(&fx, 0, until_done, &r);
     CHECK(r.done && same_result(&r, &r_ref), "after the lock the answer is not the inline one");
@@ -1307,8 +1372,8 @@ test_admission_in_total(char const* root)
     (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
     CHECK(TaskWorker_ServiceStats(fx.service)->opens_thread == (n < fit ? n : fit),
         "%d opened on the thread, %d fit", TaskWorker_ServiceStats(fx.service)->opens_thread, fit);
-    CHECK(TaskWorker_ServiceStats(fx.service)->opens_inline == (n > fit ? n - fit : 0), "%d opened inline",
-        TaskWorker_ServiceStats(fx.service)->opens_inline);
+    CHECK(TaskWorker_ServiceStats(fx.service)->opens_serial == (n > fit ? n - fit : 0), "%d opened inline",
+        TaskWorker_ServiceStats(fx.service)->opens_serial);
     for( int i = 0; i < n; i++ )
     {
         (void)fixture_run(&fx, 1, until_done, &results[i]);
@@ -1331,7 +1396,7 @@ test_cancel_with_reply_in_flight(char const* root)
     c->work_us = 30000;
     ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
     (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
-    CHECK(r.placement == TASKWORKER_PLACE_THREAD, "not on the thread");
+    CHECK(r.placement == TASKWORKER_IMPL_THREADED, "not on the thread");
     /* Cancel: the queue frees it, parked and all. */
     ToriRS_TaskQueue_Free(fx.detached.queue);
     fx.detached.queue = ToriRS_TaskQueue_New();
@@ -1362,14 +1427,14 @@ test_worker_lost(char const* root)
     c = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r);
     ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
     (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
-    CHECK(r.placement == TASKWORKER_PLACE_THREAD, "not on the thread");
+    CHECK(r.placement == TASKWORKER_IMPL_THREADED, "not on the thread");
     TaskWorker_ServiceKillWorker(fx.service);
     (void)fixture_run(&fx, 1, until_done, &r);
     CHECK(r.done, "the client did not finish after its worker died");
     CHECK(same_result(&r, &r_ref), "the answer after the loss is not the inline one");
     CHECK(TaskWorker_ServiceStats(fx.service)->lost == 1, "lost %d", TaskWorker_ServiceStats(fx.service)->lost);
     run_one(&fx, 1, 1, sound_client(&fx, SCRIPT_SOUND_ID, 2500, &r_after));
-    CHECK(r_after.placement == TASKWORKER_PLACE_INLINE, "after a loss a detached open went to %d", r_after.placement);
+    CHECK(r_after.placement == TASKWORKER_IMPL_TEST_SERIAL, "after a loss a detached open went to %d", r_after.placement);
     CHECK(TaskWorker_ServiceStats(fx.service)->workers_started == 1, "a second worker was started");
     result_free(&r_ref);
     result_free(&r);
@@ -1423,7 +1488,7 @@ test_worker_lost_after_missing(char const* root)
         (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
         sleep_us(200);
     }
-    CHECK(r.missing_seen && r.placement == TASKWORKER_PLACE_THREAD, "no MISSING from the thread");
+    CHECK(r.missing_seen && r.placement == TASKWORKER_IMPL_THREADED, "no MISSING from the thread");
     /* Killed, and NOT pumped: the send itself must notice. */
     TaskWorker_ServiceKillWorker(fx.service);
     c->go = 1;
@@ -1454,7 +1519,7 @@ test_idle_termination(char const* root)
     result_free(&r);
     fx.now_ms += 1000;
     run_one(&fx, 1, 1, client_new(SCRIPT_ECHO, &r));
-    CHECK(r.placement == TASKWORKER_PLACE_THREAD && r.replies == 2, "after the stop, no thread conversation");
+    CHECK(r.placement == TASKWORKER_IMPL_THREADED && r.replies == 2, "after the stop, no thread conversation");
     CHECK(TaskWorker_ServiceStats(fx.service)->workers_started == 2 &&
               TaskWorker_ServiceStats(fx.service)->workers_stopped == 1,
         "started %d stopped %d", TaskWorker_ServiceStats(fx.service)->workers_started,
@@ -1501,7 +1566,7 @@ test_time_sharing(char const* root)
     sleep_us(20000);
     ToriRS_TaskQueue_Add(fx.detached.queue, &b->task);
     (void)fixture_run(&fx, 1, until_both, &pair);
-    CHECK(r_long.placement == TASKWORKER_PLACE_THREAD && r_short.placement == TASKWORKER_PLACE_THREAD,
+    CHECK(r_long.placement == TASKWORKER_IMPL_THREADED && r_short.placement == TASKWORKER_IMPL_THREADED,
         "not both on the thread");
     CHECK(pair.b_first, "the short job waited for the long one");
     result_free(&r_long);
@@ -1624,6 +1689,436 @@ test_stress(char const* root)
     fixture_close(&fx);
 }
 
+/* ---- the two implementations (a real service) -------------------------------- */
+
+/* This thread's processor time, microseconds (wall time where the platform
+ * has no thread clock). */
+static uint64_t
+thread_cpu_us(void)
+{
+#if defined(CLOCK_THREAD_CPUTIME_ID)
+    struct timespec ts;
+
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+    return (uint64_t)ts.tv_sec * 1000000u + (uint64_t)ts.tv_nsec / 1000u;
+#else
+    return TaskWorker_NowUs();
+#endif
+}
+
+/* The game thread's processor time for one attached client, best of three
+ * (the attached queue drains it on this thread: open, the record's read,
+ * the render or decode, the reply's copy). */
+static double
+game_thread_ms(
+    struct Fixture* fx,
+    int script,
+    int kind,
+    int source,
+    int id,
+    int setup_id,
+    int* impl_out)
+{
+    uint64_t best = UINT64_MAX;
+
+    for( int rep = 0; rep < 3; rep++ )
+    {
+        struct Result r = { 0 };
+        struct TestClient* c = script == SCRIPT_SAMPLE ? sample_client(fx, kind, source, id, setup_id, &r)
+                                                       : sound_client(fx, script, id, &r);
+        uint64_t t0 = thread_cpu_us();
+        uint64_t t;
+
+        run_one(fx, 0, 1, c);
+        t = thread_cpu_us() - t0;
+        if( t < best )
+            best = t;
+        *impl_out = r.placement;
+        result_free(&r);
+    }
+    return (double)best / 1000.0;
+}
+
+static void
+test_two_implementations(char const* root)
+{
+    struct Fixture fx;
+    struct Fixture fx_serial;
+    static int const k_vorbis[] = { 607, 1, 50, 200, 400 };
+    static int const k_effect[] = { 2500, 3220 };
+
+    printf("TEST: TaskWorker_Inline and TaskWorker_Threaded install the same sound and the same sample\n");
+    s_real_service = 1;
+    fixture_open(&fx, root, NULL);
+    s_real_service = 0;
+    fixture_open(&fx_serial, root, NULL);
+    for( size_t i = 0; i < sizeof(k_effects) / sizeof(k_effects[0]); i++ )
+    {
+        int const id = k_effects[i];
+        struct Result r_inline = { 0 };
+        struct Result r_thread = { 0 };
+        struct Result r_trim_inline = { 0 };
+        struct Result r_trim_thread = { 0 };
+        int impl_direct;
+        int impl_serial;
+        double ms_direct;
+        double ms_serial;
+
+        run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_ID, id, &r_inline));
+        run_one(&fx, 1, 1, sound_client(&fx, SCRIPT_SOUND_ID, id, &r_thread));
+        run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_TRIMMED, id, &r_trim_inline));
+        run_one(&fx, 1, 1, sound_client(&fx, SCRIPT_SOUND_TRIMMED, id, &r_trim_thread));
+        CHECK(r_inline.placement == TASKWORKER_IMPL_INLINE && r_thread.placement == TASKWORKER_IMPL_THREADED &&
+                  r_trim_inline.placement == TASKWORKER_IMPL_INLINE &&
+                  r_trim_thread.placement == TASKWORKER_IMPL_THREADED,
+            "effect %d implementations %d/%d/%d/%d", id, r_inline.placement, r_thread.placement,
+            r_trim_inline.placement, r_trim_thread.placement);
+        /* The direct render has no store: it asks for the record. */
+        CHECK(r_inline.missing_seen && !r_thread.missing_seen, "effect %d: MISSING inline %d thread %d", id,
+            r_inline.missing_seen, r_thread.missing_seen);
+        CHECK(same_result(&r_inline, &r_thread), "effect %d: inline and threaded differ", id);
+        CHECK(same_result(&r_trim_inline, &r_trim_thread), "effect %d: dat1 inline and threaded differ", id);
+        CHECK(same_result(&r_inline, &r_trim_inline), "effect %d: dat1 differs from dat2", id);
+        CHECK(reference_matches(&fx, id, &r_inline), "effect %d: not the one-call render", id);
+        ms_direct = game_thread_ms(&fx, SCRIPT_SOUND_ID, 0, 0, id, 0, &impl_direct);
+        ms_serial = game_thread_ms(&fx_serial, SCRIPT_SOUND_ID, 0, 0, id, 0, &impl_serial);
+        CHECK(impl_direct == TASKWORKER_IMPL_INLINE && impl_serial == TASKWORKER_IMPL_TEST_SERIAL,
+            "effect %d: measured %d against %d", id, impl_direct, impl_serial);
+        printf("   effect %d: identical; game thread %.3f ms direct, %.3f ms serialized (cpu, best of 3)\n", id,
+            ms_direct, ms_serial);
+        result_free(&r_inline);
+        result_free(&r_thread);
+        result_free(&r_trim_inline);
+        result_free(&r_trim_thread);
+    }
+    for( size_t i = 0; i < sizeof(k_vorbis) / sizeof(k_vorbis[0]) + sizeof(k_effect) / sizeof(k_effect[0]); i++ )
+    {
+        int const vorbis = i < sizeof(k_vorbis) / sizeof(k_vorbis[0]);
+        int const id = vorbis ? k_vorbis[i] : k_effect[i - sizeof(k_vorbis) / sizeof(k_vorbis[0])];
+        int const source = vorbis ? TASKWORKER_SAMPLE_VORBIS : TASKWORKER_SAMPLE_EFFECT;
+        int const setup = vorbis ? 0 : -1;
+        struct Result r_inline = { 0 };
+        struct Result r_thread = { 0 };
+        int impl_direct;
+        int impl_serial;
+        double ms_direct;
+        double ms_serial;
+
+        run_one(&fx, 0, 1, sample_client(&fx, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE, source, id, setup, &r_inline));
+        run_one(&fx, 1, 1, sample_client(&fx, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE, source, id, setup, &r_thread));
+        CHECK(r_inline.placement == TASKWORKER_IMPL_INLINE && r_thread.placement == TASKWORKER_IMPL_THREADED,
+            "sample %d implementations %d/%d", id, r_inline.placement, r_thread.placement);
+        CHECK(r_inline.missing_seen && !r_thread.missing_seen, "sample %d: MISSING inline %d thread %d", id,
+            r_inline.missing_seen, r_thread.missing_seen);
+        CHECK(same_result(&r_inline, &r_thread), "sample %d: inline and threaded differ", id);
+        CHECK(sample_reference_matches(fx.disk, &fx.profile, source, id, setup, &r_inline),
+            "sample %d: not the one-call decode", id);
+        ms_direct = game_thread_ms(&fx, SCRIPT_SAMPLE, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE, source, id, setup, &impl_direct);
+        ms_serial = game_thread_ms(
+            &fx_serial, SCRIPT_SAMPLE, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE, source, id, setup, &impl_serial);
+        printf("   %s %d: identical; game thread %.3f ms direct, %.3f ms serialized (cpu, best of 3)\n",
+            vorbis ? "vorbis" : "effect", id, ms_direct, ms_serial);
+        result_free(&r_inline);
+        result_free(&r_thread);
+    }
+    fixture_close(&fx_serial);
+    fixture_close(&fx);
+}
+
+/* A session with no worker (TORIRS_WORKERS=0): everything inline, and not one
+ * block made, nothing serialized. */
+static void
+test_no_worker_makes_no_block(char const* root)
+{
+    struct Fixture fx;
+    uint64_t blocks_before;
+    uint64_t blocks_after;
+    struct TaskWorker_Stats const* st;
+
+    printf("TEST: a session with no worker makes no block and serializes nothing\n");
+    setenv("TORIRS_WORKERS", "0", 1);
+    s_real_service = 1;
+    fixture_open(&fx, root, NULL);
+    s_real_service = 0;
+    blocks_before = TaskWorker_Threaded_BlocksMade();
+    for( size_t i = 0; i < sizeof(k_effects) / sizeof(k_effects[0]); i++ )
+    {
+        struct Result r_detached = { 0 };
+        struct Result r_attached = { 0 };
+        struct Result r_trim = { 0 };
+
+        run_one(&fx, 1, 1, sound_client(&fx, SCRIPT_SOUND_ID, k_effects[i], &r_detached));
+        run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_ID, k_effects[i], &r_attached));
+        run_one(&fx, 1, 1, sound_client(&fx, SCRIPT_SOUND_TRIMMED, k_effects[i], &r_trim));
+        CHECK(reference_matches(&fx, k_effects[i], &r_detached) && reference_matches(&fx, k_effects[i], &r_attached) &&
+                  reference_matches(&fx, k_effects[i], &r_trim),
+            "effect %d: not the one-call render with no worker", k_effects[i]);
+        result_free(&r_detached);
+        result_free(&r_attached);
+        result_free(&r_trim);
+    }
+    {
+        struct Result r = { 0 };
+
+        run_one(&fx, 1, 1, sample_client(&fx, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE, TASKWORKER_SAMPLE_VORBIS, 607, 0, &r));
+        CHECK(sample_reference_matches(fx.disk, &fx.profile, TASKWORKER_SAMPLE_VORBIS, 607, 0, &r),
+            "sample 607: not the one-call decode with no worker");
+        result_free(&r);
+    }
+    blocks_after = TaskWorker_Threaded_BlocksMade();
+    st = TaskWorker_ServiceStats(fx.service);
+    TaskWorker_ServicePrintStats(fx.service);
+    CHECK(blocks_after == blocks_before, "%llu block(s) made with no worker",
+        (unsigned long long)(blocks_after - blocks_before));
+    CHECK(st->opens_thread == 0 && st->opens_serial == 0 && st->sends_thread == 0 && st->sends_serial == 0,
+        "something was serialized: opens %d thread %d serial", st->opens_thread, st->opens_serial);
+    CHECK(st->opens_inline > 0 && st->no_worker == 1, "inline %d, no_worker %d", st->opens_inline, st->no_worker);
+    CHECK(TaskWorker_ServiceInlineProgramMade(fx.service) == 0, "the serialized placement's program was made");
+    fixture_close(&fx);
+    unsetenv("TORIRS_WORKERS");
+}
+
+static int
+until_sample_part(void* ud)
+{
+    struct TestClient const* c = ud;
+
+    return c->sample.parts_taken >= 1 || c->result->done;
+}
+
+/* A real THREADED conversation whose worker dies ends LOST; the client asks
+ * again and TaskWorker_Inline answers the same. Mid-render, and between a
+ * long sample's parts. */
+static void
+test_real_thread_lost_goes_inline(char const* root)
+{
+    struct Fixture fx;
+    struct Result r[4] = { { 0 } };
+    struct TestClient* clients[4];
+    int done;
+
+    printf("TEST: a real session's thread lost: the conversations end LOST and finish in TaskWorker_Inline\n");
+    s_real_service = 1;
+    fixture_open(&fx, root, NULL);
+    s_real_service = 0;
+    for( int i = 0; i < 4; i++ )
+    {
+        clients[i] = sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r[i]);
+        ToriRS_TaskQueue_Add(fx.detached.queue, &clients[i]->task);
+    }
+    /* Opened and sent, on the thread: then the worker dies. */
+    (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+    TaskWorker_ServiceKillWorker(fx.service);
+    for( int p = 0; p < 20000; p++ )
+    {
+        done = 1;
+        for( int i = 0; i < 4; i++ )
+            done = done && r[i].done;
+        if( done )
+            break;
+        TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+        (void)TaskRunner_RunUntil(&fx.detached, TaskWorker_NowUs() + 2000);
+    }
+    for( int i = 0; i < 4; i++ )
+    {
+        CHECK(r[i].done && reference_matches(&fx, LONG_EFFECT, &r[i]), "client %d did not install the render", i);
+        result_free(&r[i]);
+    }
+    CHECK(TaskWorker_ServiceStats(fx.service)->threads_lost >= 1 && TaskWorker_ServiceStats(fx.service)->opens_inline >= 1 &&
+              TaskWorker_ServiceStats(fx.service)->restarts == 0,
+        "threads lost %d, inline %d, restarts %d", TaskWorker_ServiceStats(fx.service)->threads_lost,
+        TaskWorker_ServiceStats(fx.service)->opens_inline, TaskWorker_ServiceStats(fx.service)->restarts);
+    TaskWorker_ServicePrintStats(fx.service);
+    fixture_close(&fx);
+}
+
+static void
+test_real_thread_lost_between_parts(char const* root)
+{
+    struct Fixture fx;
+    struct Result r = { 0 };
+    struct TestClient* c;
+    char dir[1024];
+
+    printf("TEST: a long sample's thread lost between its parts: again with the bytes, inline, the same PCM\n");
+    snprintf(dir, sizeof(dir), "%s/cache.osrs239.rs2012", root);
+    s_real_service = 1;
+    if( !fixture_open_cache(&fx, "osrs239", dir, NULL) )
+    {
+        s_real_service = 0;
+        printf("   no %s here, not run\n", dir);
+        return;
+    }
+    s_real_service = 0;
+    c = sample_client(&fx, TASKWORKER_KIND_SOUND_SAMPLE_DECODE, TASKWORKER_SAMPLE_VORBIS, 15645, 16000, &r);
+    TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+    ToriRS_TaskQueue_Add(fx.detached.queue, &c->task);
+    (void)fixture_run(&fx, 1, until_sample_part, c);
+    CHECK(!r.done && c->sample.parts_taken >= 1 && c->sample.parts_taken < 9, "parts taken %d before the kill",
+        c->sample.parts_taken);
+    TaskWorker_ServiceKillWorker(fx.service);
+    (void)fixture_run(&fx, 1, until_done, &r);
+    CHECK(r.done && r.lost_seen, "done %d, lost seen %d", r.done, r.lost_seen);
+    CHECK(sample_reference_matches(fx.disk, &fx.profile, TASKWORKER_SAMPLE_VORBIS, 15645, 16000, &r),
+        "sample 15645: not the one-call decode after the loss");
+    result_free(&r);
+    fixture_close(&fx);
+}
+
+/* At the limit, the refused side: a worker heap smaller than a render's
+ * declared peak admits nothing; the render is TaskWorker_Inline's. */
+static void
+test_limit_refuses_to_inline(char const* root)
+{
+    struct Fixture fx;
+    struct Result r = { 0 };
+
+    printf("TEST: a worker heap too small for the conversation: refused, inline, the same sound\n");
+    setenv("TORIRS_WORKER_HEAP_MB", "2", 1);
+    s_real_service = 1;
+    fixture_open(&fx, root, NULL);
+    s_real_service = 0;
+    run_one(&fx, 1, 1, sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r));
+    CHECK(r.placement == TASKWORKER_IMPL_INLINE, "placed %d", r.placement);
+    CHECK(reference_matches(&fx, LONG_EFFECT, &r), "not the one-call render");
+    CHECK(TaskWorker_ServiceStats(fx.service)->refused_room >= 1 && TaskWorker_ServiceStats(fx.service)->opens_thread == 0,
+        "refused %d, thread %d", TaskWorker_ServiceStats(fx.service)->refused_room,
+        TaskWorker_ServiceStats(fx.service)->opens_thread);
+    result_free(&r);
+    fixture_close(&fx);
+    unsetenv("TORIRS_WORKER_HEAP_MB");
+}
+
+/* At the limit, the lost side: a worker whose program would pass its cap
+ * never allocates past it -- the thread leaves its turn and is lost; the
+ * session goes on and the conversation finishes inline. LAST: the lost
+ * program's memory stays charged to the process's worker cap. */
+static void
+test_limit_loses_the_worker(char const* root)
+{
+    struct Fixture fx;
+    struct Result r = { 0 };
+    size_t peak;
+
+    printf("TEST: a worker at its cap: never past it, lost, the session survives, the same PCM inline\n");
+    setenv("TORIRS_WORKER_CAP_MB", "1", 1);
+    s_real_service = 1;
+    fixture_open(&fx, root, NULL);
+    s_real_service = 0;
+    ToriMem_CapResetPeak(ToriMem_WorkerCap());
+    run_one(&fx, 1, 1, sample_client(&fx, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE, TASKWORKER_SAMPLE_VORBIS, 607, 0, &r));
+    peak = ToriMem_CapPeak(ToriMem_WorkerCap());
+    CHECK(r.done && r.lost_seen, "done %d, lost seen %d", r.done, r.lost_seen);
+    CHECK(peak <= (size_t)1 << 20, "the worker held %zu bytes past its 1 MB cap", peak);
+    CHECK(ToriMem_WorkerCap()->refused >= 1, "no allocation was refused at the cap");
+    CHECK(TaskWorker_ServiceStats(fx.service)->lost == 1, "lost %d", TaskWorker_ServiceStats(fx.service)->lost);
+    CHECK(sample_reference_matches(fx.disk, &fx.profile, TASKWORKER_SAMPLE_VORBIS, 607, 0, &r),
+        "sample 607: not the one-call decode after the cap");
+    printf("   the worker's peak %.2f MB of its 1 MB cap; lost %d\n", (double)peak / 1048576.0,
+        TaskWorker_ServiceStats(fx.service)->lost);
+    TaskWorker_ServicePrintStats(fx.service);
+    result_free(&r);
+    fixture_close(&fx);
+    unsetenv("TORIRS_WORKER_CAP_MB");
+}
+
+#if defined(__APPLE__)
+#include <copyfile.h>
+#include <dirent.h>
+
+/* A store of `src`'s files as clones (new files, the same bytes). */
+static int
+clone_store(
+    char const* src,
+    char const* dst)
+{
+    DIR* dir = opendir(src);
+    struct dirent* e;
+    int ok = 1;
+
+    if( !dir )
+        return 0;
+    mkdir(dst, 0755);
+    while( (e = readdir(dir)) )
+    {
+        char from[1200];
+        char to[1200];
+
+        if( strncmp(e->d_name, "main_file_cache.", 16) != 0 )
+            continue;
+        snprintf(from, sizeof(from), "%s/%s", src, e->d_name);
+        snprintf(to, sizeof(to), "%s/%s", dst, e->d_name);
+        unlink(to);
+        ok = ok && copyfile(from, to, NULL, COPYFILE_CLONE | COPYFILE_DATA) == 0;
+    }
+    closedir(dir);
+    return ok;
+}
+
+/* A replaced cache (new files at the same path): the harness notices within
+ * its check period, reopens, and the program drops its old memos -- the next
+ * render reads the new files and is the same. The serialized placement's
+ * program is the one a test can look into (the same harness as a thread's). */
+static void
+test_replaced_cache(char const* root)
+{
+    struct Fixture fx;
+    struct Result r1 = { 0 };
+    struct Result r2 = { 0 };
+    char src[1024];
+    char store[1024];
+    char const* tmp = getenv("TMPDIR");
+
+    printf("TEST: a replaced cache: the harness notices, reopens, drops the old memos; the same render\n");
+    snprintf(src, sizeof(src), "%s/cache.osrs242", root);
+    snprintf(store, sizeof(store), "%s/twtest_store_%d", tmp && tmp[0] ? tmp : "/tmp", (int)getpid());
+    if( !clone_store(src, store) )
+    {
+        printf("   could not clone %s, not run\n", src);
+        return;
+    }
+    fixture_open(&fx, root, store);
+    run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r1));
+    CHECK(TaskWorker_ProgramGeneration(TaskWorker_ServiceInlineProgram(fx.service)) == 0, "a generation before the swap");
+    CHECK(clone_store(src, store), "the second clone failed");
+    sleep_us(300000);
+    run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r2));
+    CHECK(TaskWorker_ProgramGeneration(TaskWorker_ServiceInlineProgram(fx.service)) == 1,
+        "the replaced cache was not noticed (generation %u)",
+        TaskWorker_ProgramGeneration(TaskWorker_ServiceInlineProgram(fx.service)));
+    /* The swap is noticed at the effect's read, after the half took the old
+     * table: as good as not stored, the client sent the record (MISSING). */
+    CHECK(same_result(&r1, &r2) && reference_matches(&fx, LONG_EFFECT, &r2), "the render after the swap differs");
+    result_free(&r1);
+    result_free(&r2);
+    fixture_close(&fx);
+    {
+        DIR* dir = opendir(store);
+        struct dirent* e;
+
+        while( dir && (e = readdir(dir)) )
+        {
+            char path[1200];
+
+            if( e->d_name[0] == '.' )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", store, e->d_name);
+            unlink(path);
+        }
+        if( dir )
+            closedir(dir);
+        rmdir(store);
+    }
+}
+#else
+static void
+test_replaced_cache(char const* root)
+{
+    (void)root;
+    printf("TEST: a replaced cache: macOS only (clonefile), not run\n");
+}
+#endif
+
 int
 main(
     int argc,
@@ -1633,6 +2128,10 @@ main(
     long before;
 
     g_argv0 = argv[0];
+    /* As the worker module (taskworker_worker_main.c): rscache and bzip
+     * allocate through ToriMem, so the worker cap counts what a half holds. */
+    ToriMem_InstallRSCache();
+    ToriMem_InstallBZip();
     if( argc > 2 && strcmp(argv[1], "--one-message-out") == 0 )
         one_message_out_child(argv[2]);
     long after;
@@ -1655,9 +2154,17 @@ main(
     test_idle_termination(root);
     test_time_sharing(root);
     test_stress(root);
+    test_two_implementations(root);
+    test_no_worker_makes_no_block(root);
+    test_real_thread_lost_goes_inline(root);
+    test_real_thread_lost_between_parts(root);
+    test_limit_refuses_to_inline(root);
+    test_replaced_cache(root);
     after = (long)__atomic_load_n(&ToriMem_Net()->live_blocks, __ATOMIC_RELAXED);
     printf("NET GROUP: %ld block(s) before, %ld after\n", before, after);
     CHECK(after == before, "message blocks leaked: %ld before, %ld after", before, after);
+    /* After the leak check: a worker lost at its cap leaves its program. */
+    test_limit_loses_the_worker(root);
     if( g_failures )
     {
         printf("taskworker_test: %d failure(s)\n", g_failures);

@@ -15,7 +15,10 @@
  * worker held it.
  */
 #include "asyncio.h"
+#include "mem/torimem_rscache.h"
+#include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem.h"
+#include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
 #include "taskworker/taskworker.h"
@@ -37,6 +40,18 @@
 #endif
 
 static int g_failures;
+
+/* The worker's measured peak must be within the admission figure. */
+#define CHECK_PEAK(peak, figure, x, z)                                                             \
+    do                                                                                             \
+    {                                                                                              \
+        if( (peak) > (figure) )                                                                    \
+        {                                                                                          \
+            printf("  FAIL: scene %d,%d held %zu bytes, past its admission figure %zu\n", (x), (z), \
+                (size_t)(peak), (size_t)(figure));                                                 \
+            g_failures++;                                                                          \
+        }                                                                                          \
+    } while( 0 )
 
 #if defined(WRW_SLIM)
 /* The slim link (ThreadSanitizer): no platform executor -- nothing here
@@ -95,6 +110,14 @@ struct Run
     double build_ms;
     int elements;
     size_t heap_peak;
+    /* What the gather found, and (thread) the worker cap's peak. */
+    int squares;
+    int locs;
+    int models;
+    int placements;
+    int model_faces;
+    int placed_faces;
+    size_t cap_peak;
 };
 
 struct WrClient
@@ -116,7 +139,7 @@ struct WrClient
 static void*
 start_block(struct WrClient* self)
 {
-    struct TaskWorker_WorldRebuildStart* st = TaskWorker_BlockNew((int)sizeof(*st));
+    struct TaskWorker_WorldRebuildStart* st = TaskWorker_Threaded_BlockNew((int)sizeof(*st));
     int const pad = 104 / 16;
     int const sw_x = (self->scene.zone_x - pad) / 8;
     int const sw_z = (self->scene.zone_z - pad) / 8;
@@ -128,6 +151,8 @@ start_block(struct WrClient* self)
     st->zone_x = self->scene.zone_x;
     st->zone_z = self->scene.zone_z;
     st->scene_size = 104;
+    /* TORIRS_REBUILD_TIMING: the half's gather and build lines. */
+    st->timing = getenv("TORIRS_REBUILD_TIMING") != NULL;
     for( int x = sw_x; x <= ne_x; x++ )
         for( int z = sw_z; z <= ne_z; z++ )
         {
@@ -159,7 +184,7 @@ facts_block(struct WrClient* self)
     struct TaskWorker_WorldRebuildTexture* t;
     struct TaskWorker_WorldRebuildSeq* s;
 
-    head = TaskWorker_BlockNew(
+    head = TaskWorker_Threaded_BlockNew(
         (int)sizeof(*head) + self->texture_count * (int)sizeof(*t) + self->seq_count * (int)sizeof(*s));
     head->texture_count = self->texture_count;
     head->seq_count = self->seq_count;
@@ -207,8 +232,11 @@ WrClient_Run(
 
     PT_BEGIN(&self->pt);
     self->t0 = TaskWorker_NowUs();
-    TaskWorker_WorldRebuild_TestOpenAnyPlacement(io, &self->worker, start_block(self));
-    self->run->placement = self->worker.placement;
+    /* A test service: a thread when one would take it, else the serialized
+     * test placement -- never INLINE (that is the world job's own build). */
+    assert(TaskWorker_ClientChoose(io, TASKWORKER_KIND_WORLD_REBUILD, 0) != TASKWORKER_IMPL_INLINE);
+    TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, start_block(self));
+    self->run->placement = self->worker.impl;
     TaskWorker_WorldRebuild_ClientGather(io, &self->worker);
     TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
     {
@@ -217,6 +245,19 @@ WrClient_Run(
         TaskWorker_WorldRebuild_ClientGathered(&self->worker, &view);
         /* A whole disk cache has every record. */
         assert(view.head.missing_count == 0);
+        self->run->squares = view.head.squares;
+        self->run->locs = view.head.locs;
+        self->run->models = view.head.models;
+        self->run->placements = view.head.placements;
+        self->run->model_faces = view.head.model_faces;
+        self->run->placed_faces = view.head.placed_faces;
+        /* The scene's own figure from here on (the client's step on
+         * GATHERED): it must fit. */
+        if( !TaskWorker_Threaded_Readmit(&self->worker, TaskWorker_WorldRebuild_PeakBytes(&view.head)) )
+        {
+            printf("  FAIL: the scene's admission figure did not fit\n");
+            g_failures++;
+        }
         self->texture_count = view.head.texture_count;
         self->seq_count = view.head.seq_count;
         self->textures = malloc(sizeof(int32_t) * (size_t)(self->texture_count + 1));
@@ -402,6 +443,14 @@ main(
     }
 
     ToriMem_Init();
+    /* As the client (main.c): every library allocates through ToriMem, so the
+     * worker cap counts what the half really holds. */
+    ToriMem_InstallRSCache();
+    ToriMem_InstallToriDraw();
+    ToriMem_InstallHMap();
+    ToriMem_InstallRSProt();
+    ToriMem_InstallBZip();
+    ToriMem_InstallTRSPK();
     snprintf(cache_dir, sizeof(cache_dir), "%s/cache.osrs242", argv[1]);
     memset(&fx, 0, sizeof(fx));
     if( !RSCache_ProfileByName("osrs242", &fx.profile) )
@@ -425,7 +474,11 @@ main(
     memset(&config, 0, sizeof(config));
     config.epoch = RSCACHE_EPOCH_DAT2;
     snprintf(config.dir, sizeof(config.dir), "%s", cache_dir);
-    fx.service = TaskWorker_ServiceNew(&config);
+    /* A TEST service: the attached client's conversation is the serialized
+     * test placement (TASKWORKER_IMPL_TEST_SERIAL), the detached one's a
+     * thread -- a real service would send the attached one to the world job's
+     * own build, which this test does not link. */
+    fx.service = TaskWorker_ServiceNewTest(&config);
     TaskWorker_ServiceSetIdleMs(fx.service, UINT64_MAX);
     fx.attached.io->workers = fx.service;
     fx.detached.io->workers = fx.service;
@@ -455,8 +508,10 @@ main(
             ToriRS_TaskQueue_Add(fx.attached.queue, &client_new(scenes[s], &fx.profile, &inl)->task);
             fixture_run(&fx, both, 1, base);
             base = heap_in_use();
+            ToriMem_CapResetPeak(ToriMem_WorkerCap());
             ToriRS_TaskQueue_Add(fx.detached.queue, &client_new(scenes[s], &fx.profile, &thr)->task);
             fixture_run(&fx, both + 1, 1, base);
+            thr.cap_peak = ToriMem_CapPeak(ToriMem_WorkerCap());
         }
         {
             int const same = inl.bytes == thr.bytes && memcmp(inl.parts, thr.parts, inl.bytes) == 0;
@@ -473,10 +528,27 @@ main(
                 inl.t_ms,
                 inl.build_ms,
                 (double)inl.heap_peak / 1048576.0,
-                thr.placement == TASKWORKER_PLACE_THREAD ? "thread" : "INLINE(no thread)",
+                thr.placement == TASKWORKER_IMPL_THREADED ? "thread" : "INLINE(no thread)",
                 thr.t_ms,
                 thr.build_ms,
                 (double)thr.heap_peak / 1048576.0);
+            {
+                struct TaskWorker_WorldRebuildGathered counts;
+
+                memset(&counts, 0, sizeof(counts));
+                counts.squares = inl.squares;
+                counts.locs = inl.locs;
+                counts.models = inl.models;
+                counts.placements = inl.placements;
+                counts.model_faces = inl.model_faces;
+                counts.placed_faces = inl.placed_faces;
+                printf("  gathered squares=%d locs=%d models=%d placements=%d model_faces=%d placed_faces=%d | worker "
+                       "cap peak %.1f MB | admission figure %.1f MB\n",
+                    inl.squares, inl.locs, inl.models, inl.placements, inl.model_faces, inl.placed_faces,
+                    (double)thr.cap_peak / 1048576.0,
+                    (double)TaskWorker_WorldRebuild_PeakBytes(&counts) / 1048576.0);
+                CHECK_PEAK(thr.cap_peak, TaskWorker_WorldRebuild_PeakBytes(&counts), scenes[s].zone_x, scenes[s].zone_z);
+            }
             if( !same )
             {
                 size_t at = 0;
@@ -502,7 +574,25 @@ main(
                 }
                 g_failures++;
             }
-            if( inl.placement != TASKWORKER_PLACE_INLINE || thr.placement != TASKWORKER_PLACE_THREAD )
+            /* WRW_DUMP_ALL=<prefix>: every scene's parts (inline), to compare two
+             * runs -- one with the heap filled with a pattern (MallocPreScribble)
+             * -- for bytes that were never written. */
+            {
+                char const* all = getenv("WRW_DUMP_ALL");
+
+                if( all && all[0] )
+                {
+                    char path[1200];
+                    FILE* fp;
+
+                    snprintf(path, sizeof(path), "%s_%d_%d.bin", all, scenes[s].zone_x, scenes[s].zone_z);
+                    fp = fopen(path, "wb");
+                    assert(fp);
+                    fwrite(inl.parts, 1, inl.bytes, fp);
+                    fclose(fp);
+                }
+            }
+            if( inl.placement != TASKWORKER_IMPL_TEST_SERIAL || thr.placement != TASKWORKER_IMPL_THREADED )
                 g_failures++;
         }
         run_free(&inl);
@@ -511,7 +601,7 @@ main(
     {
         struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(fx.service);
 
-        printf("service: opens inline %d thread %d, restarts %d, lost %d\n", st->opens_inline, st->opens_thread,
+        printf("service: opens serial %d thread %d, restarts %d, lost %d\n", st->opens_serial, st->opens_thread,
             st->restarts, st->lost);
     }
     ToriRS_TaskQueue_Free(fx.attached.queue);

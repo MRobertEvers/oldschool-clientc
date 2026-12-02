@@ -39,6 +39,56 @@ painter_wire_entity(struct PaintersElement* el)
     }
 }
 
+/* One element, every byte defined: the named fields and the kind's union
+ * member, the rest zero. */
+static void
+painter_wire_element_put(
+    struct ToriDraw_WireOut* out,
+    struct PaintersElement const* element)
+{
+    struct PaintersElement clean;
+
+    memset(&clean, 0, sizeof(clean));
+    clean.kind = element->kind;
+    clean.sx = element->sx;
+    clean.sz = element->sz;
+    clean.source_level = element->source_level;
+    /* The kind's member, field by field: a scenery's and a wall's end in
+     * padding of their own. */
+    switch( element->kind )
+    {
+    case PNTRELEM_SCENERY:
+        clean._scenery.entity = element->_scenery.entity;
+        clean._scenery.size_x = element->_scenery.size_x;
+        clean._scenery.size_z = element->_scenery.size_z;
+        clean._scenery.model_height = element->_scenery.model_height;
+        clean._scenery.flags = element->_scenery.flags;
+        break;
+    case PNTRELEM_WALL_A:
+    case PNTRELEM_WALL_B:
+        clean._wall.entity = element->_wall.entity;
+        clean._wall.side = element->_wall.side;
+        break;
+    case PNTRELEM_GROUND_DECOR:
+        clean._ground_decor.entity = element->_ground_decor.entity;
+        clean._ground_decor.prev_slot = element->_ground_decor.prev_slot;
+        break;
+    case PNTRELEM_WALL_DECOR:
+        clean._wall_decor.entity = element->_wall_decor.entity;
+        clean._wall_decor._bf_side = element->_wall_decor._bf_side;
+        clean._wall_decor._bf_through_wall_flags = element->_wall_decor._bf_through_wall_flags;
+        clean._wall_decor.model_height = element->_wall_decor.model_height;
+        break;
+    case PNTRELEM_GROUND_OBJECT:
+        clean._ground_object.entity = element->_ground_object.entity;
+        break;
+    default:
+        /* A ground element and an unused slot carry no member. */
+        break;
+    }
+    ToriDraw_WirePut(out, &clean, sizeof(clean));
+}
+
 void
 painter_wire_put(
     struct ToriDraw_WireOut* out,
@@ -77,7 +127,13 @@ painter_wire_put(
         ToriDraw_WirePutI32(out, painter->scenery_pool[i].span);
         ToriDraw_WirePutI32(out, painter->scenery_pool[i].next);
     }
-    ToriDraw_WirePut(out, painter->elements, (size_t)painter->element_count * sizeof(struct PaintersElement));
+    /* Element by element, through a zeroed copy: an element is made by a
+     * compound literal, which leaves its padding (after source_level) and the
+     * union's bytes past the kind's member unspecified -- written raw they
+     * were whatever the stack held (OPT=0 sent different bytes inline and on
+     * the thread). Every byte sent is defined. */
+    for( int i = 0; i < painter->element_count; i++ )
+        painter_wire_element_put(out, &painter->elements[i]);
     occ = painter->occluders;
     ToriDraw_WirePutI32(out, occ ? 1 : 0);
     if( !occ )

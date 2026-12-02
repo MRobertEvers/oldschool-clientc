@@ -225,7 +225,7 @@ App_AssetsInit(struct App* app)
     assert(app);
     assert(app->provider);
     assert(!app->assets);
-    app->assets = Assets_New();
+    app->assets = Assets_New(&app->trigger_state);
     AssetCache_RegisterLoaders(app->assets, app->provider);
     for( size_t i = 0; i < sizeof(leaves) / sizeof(leaves[0]); i++ )
         App_AssetsSetLoader(app, leaves[i], asset_start_leaf, asset_resident_leaf);

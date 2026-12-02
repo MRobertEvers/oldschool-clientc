@@ -1020,7 +1020,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/rs_game_events.c \
 	game/rs_worldmap.c \
 	game/rs_worldmap_render.c \
-	cs2vm2/cs2_opcode_meta.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/proctex/proctex_generator.c engine/cs2vm2_script_from_rscache.c \
+	cs2vm2/cs2_opcode_meta.c engine/cache_provider.c engine/cache_provider_audio.c engine/cache_provider_obj_index.c engine/proctex/proctex_generator.c engine/cs2vm2_script_from_rscache.c \
 	engine/cache_mounts.c \
 	engine/cs2_opcode_dialect.c \
 	engine/torirs_lru.c \
@@ -1030,7 +1030,10 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_objtype_from_rscache.c engine/torirs_npctype_from_rscache.c \
 	engine/torirs_spotanimtype_from_rscache.c \
 	engine/torirs_sound_from_rscache.c \
-	taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c $(PLATFORM_WORKER_SRCS) \
+	taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
+	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
+	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c $(PLATFORM_WORKER_SRCS) \
+	platform/platform_store_writes.c \
 	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
 	engine/torirs_idk_from_rscache.c \
 	engine/torirs_map_from_rscache.c engine/torirs_location_from_rscache.c \
@@ -1667,8 +1670,11 @@ endif
 # The web lane's worker module (taskworker/taskworker.h, platform/
 # platform_worker_web.js): what a Web Worker the page starts runs, beside the
 # client's module. It links the worker program, the pairs and the cache format
-# and nothing of the App, with a heap of its own: INITIAL 8 MB, growing to at
-# most 1 GB; Platform_Worker_Budget reports the room a device gives it (a
+# and nothing of the App, with a heap of its own: INITIAL 8 MB, growing 4 MB at
+# a time (not by a fifth: the memory size is what the worker's budget holds it
+# to, and the geometric step left Civitas's 107 MB heap in 125 MB) to at most
+# 128 MB (PLATFORM_WORKER_HEAP_MAX, the owner's limit: past it an allocation
+# dies and the page loses the worker); Platform_Worker_Budget reports the room a device gives it (a
 # quarter of navigator.deviceMemory). A heap that grew is given back when the
 # worker is stopped (idle, TASKWORKER_IDLE_MS). The page loads it through
 # web/torirs_worker.js.
@@ -1684,6 +1690,7 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SR
 	$(SRC_DIR)/world/*.h $(SRC_DIR)/painters/*.c $(SRC_DIR)/painters/*.h $(REPO_ROOT)/3rd/toridraw/*.c \
 	$(REPO_ROOT)/3rd/toridraw/*.h \
 	$(SRC_DIR)/platform/platform_web_worker_io.* $(SRC_DIR)/platform/platform_worker_io.h \
+	$(SRC_DIR)/platform/platform_worker_io_exec.c \
 	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
 	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
 	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h)) | cksum | cut -d' ' -f1)
@@ -1693,9 +1700,11 @@ $(WEB_WORKER_STAMP_JS): | $(OBJ_DIR)
 $(TARGET): $(WEB_WORKER_STAMP_JS)
 LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
-WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c \
+WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
+	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
+	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
 	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
-	platform/platform_web_worker_io.c taskworker/taskworker_worker_main.c
+	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c taskworker/taskworker_worker_main.c
 # The world rebuild's worker half builds a scene: the world builder, the
 # World, the painter, the scene and model code, the record decoders, as the
 # client compiled them (its objects; nothing of the App, the provider or a
@@ -1711,10 +1720,11 @@ WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_e
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(addprefix $(OBJ_DIR)/,$(WEB_WORKER_WB_OBJS))
 WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/platform/platform_web_worker_io.js
 WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
-	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=1073741824 \
+	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 \
+	-sMEMORY_GROWTH_LINEAR_STEP=4194304 \
 	-sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 \
 	-sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
-	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_tw_cap_peak","_tw_cap_live","_tw_store_replaced","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
 	--js-library $(WEB_WORKER_JS_LIBRARY) --pre-js $(WEB_WORKER_STAMP_JS)
 ifeq ($(OPT),1)
 WEB_WORKER_LDFLAGS += -O3 -g0 --emit-symbol-map
@@ -1731,15 +1741,17 @@ web-taskworker-test: $(WEB_WORKER_TARGET) $(WEB_WORKER_TEST_TARGET)
 	@cp $(SRC_DIR)/web/torirs_worker.js $(SRC_DIR)/web/test/taskworker_browser.html $(dir $(TARGET))
 $(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) \
 		taskworker/test/taskworker_web_test.c $(WEB_WORKER_OBJS) $(SRC_DIR)/platform/platform_worker_web.js \
+		$(SRC_DIR)/platform/platform_web_worker_io.js \
 		$(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out -flto -flto=thin -flto=auto -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ \
 		$(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) taskworker/test/taskworker_web_test.c \
-		perf/torirs_perf.c $(WEB_WORKER_OBJS) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
+		$(WEB_WORKER_OBJS) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
 		-sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
 		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
-		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
-		--js-library $(SRC_DIR)/platform/platform_worker_web.js --pre-js $(WEB_WORKER_STAMP_JS)
+		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+		--js-library $(SRC_DIR)/platform/platform_worker_web.js \
+		--js-library $(SRC_DIR)/platform/platform_web_worker_io.js --pre-js $(WEB_WORKER_STAMP_JS)
 
 all: $(WEB_WORKER_TARGET)
 $(WEB_WORKER_TARGET): $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_JS_LIBRARY) $(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
@@ -6217,7 +6229,9 @@ test-queue-contract: $(OBJ_DIR)
 # time-sharing. Links the contract, the sound pair and rscache only. Asserts
 # live. Needs ../cache.osrs242.
 COMMA := ,
-TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c \
+TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
+	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
+	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
 	taskworker/taskworker_world_rebuild_absent.c \
 	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c perf/torirs_perf.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
@@ -6240,6 +6254,26 @@ test-taskworker: $(TASKWORKER_TEST_BIN)
 #   taskworker_test.exe <directory holding cache.osrs242>
 taskworker-test-exe: $(TASKWORKER_TEST_BIN)
 	@echo "built $(TASKWORKER_TEST_BIN): on Windows run  taskworker_test.exe <dir holding cache.$(OSRS_REV)>"
+# The worker program's load executor (platform/platform_worker_io.h) under
+# real load tasks on a provider instance of their own, against the game
+# thread's path for the same keys: full store, a store with records missing,
+# no maps reference table. Needs ../cache.osrs242. `-tsan`: two runners at once
+# under ThreadSanitizer, every source instrumented (PLATFORM_CC with
+# -fsanitize=thread on its own PLATFORM_OBJ_BASE, as for UBSan; CLAUDE.md).
+.PHONY: test-worker-io-exec test-worker-io-exec-tsan
+test-worker-io-exec: $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/worker_io_exec_test$(PLATFORM_EXE_SUFFIX) \
+		platform/test/worker_io_exec_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/worker_io_exec_test$(PLATFORM_EXE_SUFFIX) ..
+
+# A provider instance's own budgets and the seams its owner supplies (audio
+# loads, boot marks): engine/test/cache_provider_budget_test.c. Asserts live.
+.PHONY: test-cache-provider-budgets
+test-cache-provider-budgets: $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/cache_provider_budget_test$(PLATFORM_EXE_SUFFIX) \
+		engine/test/cache_provider_budget_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/cache_provider_budget_test$(PLATFORM_EXE_SUFFIX)
+
 # The world rebuild's worker half alone (taskworker/test/world_rebuild_worker_test.c):
 # a list of scenes, each conversation inline and on a native worker thread, the
 # parts compared byte for byte; `concurrent` runs both at once. Links every
@@ -6266,6 +6300,47 @@ test-taskworker-tsan: $(OBJ_DIR) $(TASKWORKER_TSAN_SHIM)
 		$(RSCACHE_UNITY_SRC) -I$(REPO_ROOT)/3rd/bzip -I$(REPO_ROOT)/3rd/miniz -I$(REPO_ROOT)/3rd/xteas -w \
 		$(filter-out $(OBJ_DIR)/rscache_unity.o,$(TASKWORKER_TEST_OBJS)) -lm -lpthread
 	$(TASKWORKER_TSAN_ENV) TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 ./$(OBJ_DIR)/taskworker_test_tsan ..
+
+# test-worker-io-exec as wasm under node (PLATFORM=web): the same C answers
+# through platform_web_worker_io.c/.js and their pool, the store a page reader
+# the test supplies (worker_io_exec_test.js). The game thread's digests are the
+# native run's: `worker_io_exec_test .. --emit <file>`, then
+# WORKER_IO_EXEC_EXPECT=<file>. Linked from an archive of the page's objects,
+# so only what the test reaches is linked.
+.PHONY: test-worker-io-exec-wasm
+test-worker-io-exec-wasm: $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	test -n "$(WORKER_IO_EXEC_EXPECT)"
+	rm -f $(OBJ_DIR)/worker_io_exec_objs.a && emar rcs $(OBJ_DIR)/worker_io_exec_objs.a $(OBJS_NO_MAIN)
+	$(CC) -std=c11 -O1 -g -DTORIRS_PLATFORM_WEB=1 -UNDEBUG $(filter -I%,$(CFLAGS)) \
+		-o $(OBJ_DIR)/worker_io_exec_test.js platform/test/worker_io_exec_test.c $(OBJ_DIR)/worker_io_exec_objs.a \
+		--js-library platform/platform_worker_web.js --js-library platform/platform_web_worker_io.js \
+		--post-js platform/test/worker_io_exec_test.js -lm -sENVIRONMENT=node -sNODERAWFS=1 -sMALLOC=dlmalloc \
+		-sINITIAL_MEMORY=16777216 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=1073741824 -sSTACK_SIZE=1048576 \
+		-sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sEXPORTED_FUNCTIONS=_main,_malloc,_free \
+		-sEXPORTED_RUNTIME_METHODS=callMain,HEAPU8,HEAP32
+	node $(OBJ_DIR)/worker_io_exec_test.js $(abspath ..) --expect $(WORKER_IO_EXEC_EXPECT)
+
+# test-worker-io-exec's two runners under ThreadSanitizer (see above), linked
+# from an archive of the objects with no window layer or SDL. Run with
+# PLATFORM_CC='cc -fsanitize=thread' on its own PLATFORM_OBJ_BASE so every
+# object is instrumented. TORIRS_ARENAS=0: no arena pool, whose spin lock would
+# order the two threads' allocations and hide a race between them.
+# The dyld shim for it, built WITHOUT the sanitizer (an instrumented shim
+# crashes before main): PLATFORM_CC carries -fsanitize=thread here.
+ifeq ($(PLATFORM),macos)
+WORKER_IO_EXEC_TSAN_SHIM = $(OBJ_DIR)/tsan_dyld_shim.dylib
+WORKER_IO_EXEC_TSAN_ENV = DYLD_INSERT_LIBRARIES=$(abspath $(OBJ_DIR)/tsan_dyld_shim.dylib)
+endif
+$(OBJ_DIR)/tsan_dyld_shim.dylib: platform/asan_dyld_shim.c | $(OBJ_DIR)
+	$(filter-out -fsanitize=%,$(CC)) -dynamiclib -fblocks -DTORIRS_ENABLE_ASAN=1 \
+		-install_name @loader_path/$(notdir $(OBJ_DIR))/tsan_dyld_shim.dylib -o $@ $<
+test-worker-io-exec-tsan: $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
+	rm -f $(OBJ_DIR)/worker_io_exec_objs.a && ar rcs $(OBJ_DIR)/worker_io_exec_objs.a $(OBJS_NO_MAIN)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DWORKER_IO_EXEC_NO_GAME_THREAD \
+		-o $(OBJ_DIR)/worker_io_exec_test_tsan$(PLATFORM_EXE_SUFFIX) \
+		platform/test/worker_io_exec_test.c $(OBJ_DIR)/worker_io_exec_objs.a -lm -lpthread
+	$(WORKER_IO_EXEC_TSAN_ENV) TORIRS_ARENAS=0 TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1 \
+		./$(OBJ_DIR)/worker_io_exec_test_tsan$(PLATFORM_EXE_SUFFIX) .. --two-runners
 
 # What a parked task waits on (task_trigger.h): prime, await, fire, the
 # owner's end, a second prime, cancel, loops, turns, counts, cycles, the

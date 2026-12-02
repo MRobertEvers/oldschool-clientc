@@ -240,6 +240,9 @@ enum AssetStart
     ASSET_START_HERE = 0,
     /* The load could not be made at all: counts as a failed attempt. */
     ASSET_START_FAILED = -1,
+    /* Not resident in the persistent cache and nothing was fetched: ends the
+     * attempt NOT_RESIDENT (Assets_NotResident). */
+    ASSET_START_NOT_RESIDENT = -2,
 };
 
 struct AssetLoader
@@ -268,6 +271,15 @@ enum AssetOutcome
     /* The attempt was abandoned (its loader freed) or replaced by a newer
      * request of a REPLACE kind; the asset is not here. */
     ASSET_OUTCOME_DROPPED,
+    /* CANNOT FULFIL: not in the persistent cache, and no fetch was attempted
+     * (a worker program's loaders, whose IO answers TORIRS_IO_ERR_NOT_RESIDENT
+     * where the game thread's would fetch). Not a failure: nothing is
+     * remembered, no back-off is set, no attempt is counted, and the entry is
+     * gone -- the asker warms the cache and asks again. Passed up unchanged by
+     * a load that needed it (AssetLoadTask), so a caller collects the keys
+     * that were not resident from its outcomes. Nothing on the game thread
+     * produces it. */
+    ASSET_OUTCOME_NOT_RESIDENT,
 };
 
 enum AssetState
@@ -287,9 +299,14 @@ enum AssetState
 
 /* ---- the table ----------------------------------------------------------- */
 
-/** An empty table with no loaders. Entries and joins grow from small. */
+struct ToriRS_TriggerState;
+
+/** An empty table with no loaders. Entries and joins grow from small.
+ *  `triggers` is the trigger state of the runner whose tasks await on it
+ *  (task_trigger.h): an attempt's end drops their counts there. Borrowed; it
+ *  outlives the table. A table belongs to one runner. */
 struct Assets*
-Assets_New(void);
+Assets_New(struct ToriRS_TriggerState* triggers);
 
 /** NULL is accepted. Joins still counted are dropped untouched (the tasks
  *  that held them were freed with their queues first). */
@@ -389,6 +406,22 @@ Assets_Finished(
     struct Assets* assets,
     struct AssetKey key,
     bool ok);
+
+/** The loader for `key` ended without it because it is not in the persistent
+ *  cache and nothing was fetched (ASSET_OUTCOME_NOT_RESIDENT): its awaiters
+ *  are released NOT_RESIDENT and the entry is forgotten -- not a failed
+ *  attempt, whatever the kind's fail policy. */
+void
+Assets_NotResident(
+    struct Assets* assets,
+    struct AssetKey key);
+
+/** Attempts of `kind` (ASSET_KIND_COUNT for all) that ended NOT_RESIDENT
+ *  since the table was made. */
+uint32_t
+Assets_NotResidentCount(
+    struct Assets const* assets,
+    enum AssetKind kind);
 
 /** The loader for `key` was freed before it ended. Not a failed attempt: the
  *  entry goes back to wanted and its awaiters are released. */

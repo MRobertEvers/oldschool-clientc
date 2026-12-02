@@ -28,6 +28,10 @@ struct ToriDraw_WireOut
     uint8_t* base;
     size_t cap;
     size_t at;
+    /* ToriDraw_WireOutWindow: `base` holds the stream's bytes [from, from +
+     * cap) and every other byte is counted, not written. */
+    size_t from;
+    int window;
 };
 
 struct ToriDraw_WireIn
@@ -44,6 +48,8 @@ ToriDraw_WireOutCount(struct ToriDraw_WireOut* out)
     out->base = NULL;
     out->cap = 0;
     out->at = 0;
+    out->from = 0;
+    out->window = 0;
 }
 
 static inline void
@@ -57,6 +63,29 @@ ToriDraw_WireOutInto(
     out->base = (uint8_t*)block;
     out->cap = cap;
     out->at = 0;
+    out->from = 0;
+    out->window = 0;
+}
+
+/* Write one slice of a stream: `block` gets the bytes [from, from + cap) of
+ * what the writer puts, and the writer runs the whole stream (a stream too
+ * big for one block is written slice by slice, each pass ending at the same
+ * `at`). */
+static inline void
+ToriDraw_WireOutWindow(
+    struct ToriDraw_WireOut* out,
+    void* block,
+    size_t from,
+    size_t cap)
+{
+    assert(out);
+    assert(block);
+    assert(cap > 0);
+    out->base = (uint8_t*)block;
+    out->cap = cap;
+    out->at = 0;
+    out->from = from;
+    out->window = 1;
 }
 
 static inline void
@@ -69,10 +98,17 @@ ToriDraw_WirePut(
     if( n == 0 )
         return;
     assert(bytes);
-    if( out->base )
+    if( out->base && !out->window )
     {
         assert(out->at + n <= out->cap);
         memcpy(out->base + out->at, bytes, n);
+    }
+    else if( out->base && out->at + n > out->from && out->at < out->from + out->cap )
+    {
+        size_t const lo = out->at > out->from ? out->at : out->from;
+        size_t const hi = out->at + n < out->from + out->cap ? out->at + n : out->from + out->cap;
+
+        memcpy(out->base + (lo - out->from), (uint8_t const*)bytes + (lo - out->at), hi - lo);
     }
     out->at += n;
 }

@@ -18,22 +18,31 @@
  *                        a Vorbis blob against setup 16000. The longest is
  *                        4.4 MB of PCM, hence its own, larger heap.
  *
- * The conversation, the same lines in every placement:
+ * The conversation, the same lines whichever implementation answers:
  *
  *   open    the profile, which sample (and its setup), and -- only after the
  *           store missed -- the setup's and the sample's bytes as the game
  *           thread read them (which fetched and stored them).
- *   DECODE  the half reads what the start did not carry from the store (the
- *           setup is parsed once per worker program and kept there) and
- *           decodes it. MISSING when the store does not hold it: the client
- *           closes, reads both on the game thread and opens again with the
- *           bytes in the start. Any other status but DECODED ends the half.
- *   PART i  a DECODED reply carries the first TASKWORKER_SAMPLE_PART_SAMPLES
- *           samples and says how many parts there are; the client asks for
- *           each further part in turn. The half holds the PCM until it gives
- *           the last part, and then ends. One message out at a time, so a
- *           long sample is never one block, and the messages are a few bytes
- *           (a restart replays them: STATEFUL).
+ *   DECODE  TaskWorker_Threaded_SampleDecode reads what the start did not
+ *           carry from the store (the setup is parsed once per worker program
+ *           and kept there) and decodes it. MISSING when the store does not
+ *           hold it -- and always from TaskWorker_Inline_SampleDecode opened
+ *           without the bytes, as it has no store: the client closes, reads
+ *           both on the game thread and opens again with the bytes in the
+ *           start. Any other status but DECODED ends the conversation. A
+ *           thread lost (TASKWORKER_REPLY_LOST) reads as MISSING.
+ *   PART i  a thread's DECODED reply carries the first
+ *           TASKWORKER_SAMPLE_PART_SAMPLES_MAX samples and says how many parts
+ *           there are; the client asks for each further part in turn. The half
+ *           holds the PCM until it gives the last part, and then ends. One
+ *           message out at a time, so a long sample is never one block. The
+ *           inline decode answers in one part, its PCM taken whole. A thread
+ *           lost between parts: TakePart says so (-1) and the client starts
+ *           again with the bytes, inline.
+ *
+ * Files: this facade (taskworker_sample_decode.c), the work both
+ * implementations call (_work.c), the worker half (_threaded.c), the direct
+ * decode (_inline.c).
  */
 
 #include "taskworker/taskworker.h"
@@ -135,7 +144,7 @@ TaskWorker_SampleDecode_ClientStatus(struct TaskWorker_Client const* client);
  * copied in). Returns 1 when more parts are to be asked for. */
 int
 TaskWorker_SampleDecode_ClientTakeDecoded(
-    struct TaskWorker_Client const* client,
+    struct TaskWorker_Client* client,
     struct TaskWorker_SampleDecodeResult* out);
 
 /* Sends PART for the next part `out` lacks. */
@@ -146,7 +155,8 @@ TaskWorker_SampleDecode_ClientPart(
     struct TaskWorker_SampleDecodeResult const* out);
 
 /* Take a PART reply into `out`. Returns 1 when more parts are to be asked
- * for. */
+ * for, 0 when `out` is whole, -1 when the thread was lost before the part
+ * came: the client releases `out`, closes, and starts again with the bytes. */
 int
 TaskWorker_SampleDecode_ClientTakePart(
     struct TaskWorker_Client const* client,
@@ -155,5 +165,68 @@ TaskWorker_SampleDecode_ClientTakePart(
 /* Free what `out` still holds (accepts an empty one). */
 void
 TaskWorker_SampleDecode_ResultRelease(struct TaskWorker_SampleDecodeResult* out);
+
+/* Frames of a Vorbis decode between two asks of "is the slice over?" (the
+ * music and rev-727 decode jobs' step). */
+#define TASKWORKER_SAMPLE_DECODE_FRAMES 4096
+
+/* ---- the work both implementations call (_work.c) ------------------------- */
+
+/* The program's (or the inline memo's) key for a setup. */
+uint32_t
+TaskWorker_SampleDecode_SetupKey(
+    int setup_disk_table,
+    int setup_id);
+
+/* Frees a kept setup. */
+void
+TaskWorker_SampleDecode_SetupFree(void* setup);
+
+/* An archive holding a copy of `bytes` (already decompressed). */
+struct RSCache_Dat2DiskArchive*
+TaskWorker_SampleDecode_ArchiveOfBytes(
+    char const* bytes,
+    int size);
+
+/* A rendered effect widened to the bank's 16 bits ((s - 128) << 8), in the
+ * Assets group; NULL when it has no samples. */
+int16_t*
+TaskWorker_SampleDecode_Widen(struct RSCache_SoundPcm const* pcm);
+
+/* The first sample of part `part`, and how many it holds. */
+int
+TaskWorker_SampleDecode_PartFirst(int part);
+
+int
+TaskWorker_SampleDecode_PartSamples(
+    struct TaskWorker_SampleDecodePcm const* head,
+    int part);
+
+/* The statics a decode reads (TaskWorker_PrepareStatics). */
+void
+TaskWorker_SampleDecode_Prepare(void);
+
+/* ---- TaskWorker_Inline_SampleDecode (_inline.c): the facade's ------------- */
+
+/* The inline start: the same facts, the bytes borrowed until the create
+ * returns. */
+struct TaskWorker_Inline_SampleDecodeStart
+{
+    struct RSCache profile;
+    int kind;
+    int source;
+    int sample_id;
+    int setup_id;
+    void const* setup;
+    int setup_size;
+    void const* sample;
+    int sample_size;
+};
+
+/* A DECODED answer taken into `out` (the PCM moved, not copied). */
+void
+TaskWorker_Inline_SampleDecode_Take(
+    struct TaskWorker_Client* client,
+    struct TaskWorker_SampleDecodeResult* out);
 
 #endif

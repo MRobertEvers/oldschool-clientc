@@ -8,28 +8,44 @@
  * The program is this module's one root: one module instance is one worker.
  */
 #include "mem/torimem_rscache.h"
+#include "mem/torimem_toridraw.h"
+#include "mem/torirs_mem_libs.h"
 #include "taskworker/taskworker.h"
 
 #include <assert.h>
 #include <emscripten.h>
+#include <stdint.h>
 
 static struct TaskWorker_Program* s_program;
 
 EMSCRIPTEN_KEEPALIVE void
-tw_start(void)
+tw_start(uint32_t cap_bytes)
 {
     assert(!s_program);
+    /* The program's allocations are counted against the worker cap: its
+     * peak is what the page reads (tw_cap_peak). The module's memory is
+     * linked at most PLATFORM_WORKER_HEAP_MAX (128 MB): there the heap ends
+     * and an allocation dies, the Web Worker errors, and the page loses it.
+     * `cap_bytes` (TORIRS_WORKER_CAP_MB, a forced smaller limit) stops it
+     * there instead; 0: the module's own limit. */
+    ToriMem_CapSetLimit(ToriMem_WorkerCap(), cap_bytes);
+    ToriMem_CapEnterThread(ToriMem_WorkerCap());
     /* rscache allocates through ToriMem here as in the client (main.c): a
      * failed allocation dies instead of handing a decoder a NULL, which wasm
      * would write through silently (address 0 is memory there). The module
      * aborts, the Web Worker reports an error, the page marks it DEAD and its
      * clients restart inline: out of memory is "worker lost". */
     ToriMem_InstallRSCache();
+    /* The scene the world rebuild builds is toridraw's, its decompression
+     * bzip's: counted by the cap too (the client installs every library;
+     * these are the ones this module links). */
+    ToriMem_InstallToriDraw();
+    ToriMem_InstallBZip();
     TaskWorker_PrepareStatics();
     s_program = TaskWorker_ProgramNew();
 }
 
-/* A wire block that arrived (TaskWorker_WireNew'd by the script). Taken. */
+/* A wire block that arrived (TaskWorker_Threaded_WireNew'd by the script). Taken. */
 EMSCRIPTEN_KEEPALIVE void
 tw_message(struct TaskWorker_Wire* wire)
 {
@@ -59,6 +75,27 @@ tw_wire_total(struct TaskWorker_Wire const* wire)
 {
     assert(wire);
     return (int)sizeof(*wire) + wire->size;
+}
+
+/* The page's cache generation changed (torirs_worker.js 'store'). */
+EMSCRIPTEN_KEEPALIVE void
+tw_store_replaced(void)
+{
+    assert(s_program);
+    TaskWorker_ProgramStoreReplaced(s_program);
+}
+
+/* The most the program has held, and what it holds now (ToriMem_WorkerCap). */
+EMSCRIPTEN_KEEPALIVE uint32_t
+tw_cap_peak(void)
+{
+    return (uint32_t)ToriMem_CapPeak(ToriMem_WorkerCap());
+}
+
+EMSCRIPTEN_KEEPALIVE uint32_t
+tw_cap_live(void)
+{
+    return (uint32_t)ToriMem_CapLive(ToriMem_WorkerCap());
 }
 
 EMSCRIPTEN_KEEPALIVE int

@@ -1258,24 +1258,19 @@ RSCache_Dat2DiskNewFromStore(
     const char* label,
     const struct RSCache_Dat2Store* store)
 {
-    if( !store || !store->get )
-        return NULL;
+    assert(store);
+    assert(store->get);
 
     struct RSCache_Dat2Disk* disk =
         (struct RSCache_Dat2Disk*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2Disk));
-    if( !disk )
-        return NULL;
+    assert(disk);
 
     memset(disk, 0, sizeof(struct RSCache_Dat2Disk));
     disk->profile = RSCache_ProfileZero();
     disk->profile_set = 0;
     disk->store = *store;
     disk->directory = RSCache_Strdup(label ? label : "store");
-    if( !disk->directory )
-    {
-        RSCACHE_FREE(disk);
-        return NULL;
-    }
+    assert(disk->directory);
 
     /* dat2_file stays NULL. It belongs to the file store, and a disk holding
      * both would have two sources of truth for the same archive. */
@@ -1288,8 +1283,7 @@ RSCache_Dat2DiskNewUninitialized(void)
 {
     struct RSCache_Dat2Disk* disk =
         (struct RSCache_Dat2Disk*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2Disk));
-    if( !disk )
-        return NULL;
+    assert(disk);
     memset(disk, 0, sizeof(struct RSCache_Dat2Disk));
     disk->profile = RSCache_ProfileZero();
     disk->profile_set = 0;
@@ -1329,7 +1323,9 @@ RSCache_Dat2DiskArchiveNewLoadRaw(
     uint8_t* data = NULL;
     int size = 0;
 
-    if( !disk || !disk->store.get || table_id < 0 || table_id > 255 || archive_id < 0 )
+    assert(disk);
+    assert(disk->store.get);
+    if( table_id < 0 || table_id > 255 || archive_id < 0 )
         return NULL;
     if( disk->store.get(disk->store.user, table_id, archive_id, &data, &size) != 1 )
         return NULL;
@@ -1341,11 +1337,7 @@ RSCache_Dat2DiskArchiveNewLoadRaw(
 
     struct RSCache_Dat2DiskArchive* archive =
         (struct RSCache_Dat2DiskArchive*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2DiskArchive));
-    if( !archive )
-    {
-        RSCACHE_FREE(data);
-        return NULL;
-    }
+    assert(archive);
     memset(archive, 0, sizeof(struct RSCache_Dat2DiskArchive));
     archive->data = (char*)data;
     archive->data_size = size;

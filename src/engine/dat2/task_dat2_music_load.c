@@ -80,13 +80,15 @@
  * MUSIC_SAMPLE_DECODE): one detached client per sample the song plays
  * (Task_Dat2MusicSampleDecode), fanned out on the compute queue and joined by
  * the song, which installs only after the join: a song still starts with every
- * sample ready. The worker reads the sample -- and, for a pitched one, the
- * shared setup, parsed once per worker program -- from the persisted store and
- * decodes it in steps (a Vorbis sample 4096 frames, a percussion effect
- * TORIRS_SOUND_RENDER_STEP_SAMPLES samples of render), on the worker thread
- * in an unlocked run that has one, else inline in the client's slice. When
- * the store does not hold them the client reads them here -- the reads that
- * fetch and store them -- and opens again with their bytes. Each client puts
+ * sample ready. In an unlocked run with a worker thread,
+ * TaskWorker_Threaded_SampleDecode reads the sample -- and, for a pitched one,
+ * the shared setup, parsed once per worker program -- from the persisted store
+ * and decodes it; when the store does not hold them, or no thread takes the
+ * conversation (TaskWorker_Inline_SampleDecode, the direct decode in the
+ * client's slice, which has no store), the client reads them here -- the
+ * reads that fetch and store them -- and opens again with their bytes. Either
+ * decodes in steps (a Vorbis sample 4096 frames, a percussion effect
+ * TORIRS_SOUND_RENDER_STEP_SAMPLES samples of render). Each client puts
  * its sample in the bank as it ends (the player outlives it; the song asks the
  * bank afterwards). A patch (0.01 ms) is decoded where it is read.
  *
@@ -124,8 +126,12 @@ struct Task_Dat2MusicSampleDecode
     int id;
     int song_id;
     bool rs2012_audio;
-    /* The setup's archive (pitched), read here after the worker's store
-     * missed, until the sample's read lands. */
+    /* Open with the bytes read here (after a store miss or a lost thread). */
+    int with_bytes;
+    /* More parts to ask for (1), none (0), the thread lost between them (-1). */
+    int more;
+    /* The setup's archive (pitched), read here, until the sample's read
+     * lands. */
     struct RSCache_Dat2DiskArchive* setup;
     struct TaskWorker_Client worker;
     struct TaskWorker_SampleDecodeResult pcm;
@@ -197,61 +203,77 @@ Task_Dat2MusicSampleDecode_Run(
     if( ToriRS_SoundBank_FindSample(&task->player->bank, task->table, task->id) )
         PT_EXIT(&task->pt);
 
-    /* The worker reads the stored sample (and setup) and decodes it. */
-    TaskWorker_SampleDecode_ClientOpen(io, &task->worker, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE,
-        CacheProvider_Profile(&task->bc->base), sample_source(task), task->id, sample_setup_id(task), NULL, 0, NULL,
-        0);
-    TaskWorker_SampleDecode_ClientDecode(io, &task->worker);
-    TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
-
-    if( TaskWorker_SampleDecode_ClientStatus(&task->worker) == TASKWORKER_SAMPLE_MISSING )
+    for( ;; )
     {
-        /* Not stored yet: read them here, which fetches and stores them, and
-         * open again with their bytes. */
-        TaskWorker_ClientClose(&task->worker);
-        if( sample_source(task) == TASKWORKER_SAMPLE_VORBIS )
+        if( !task->with_bytes )
         {
-            RSCache_IO_Dat2MusicLoad(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, sample_setup_id(task));
-            PT_YIELD(&task->pt);
-            task->setup = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
-            if( !task->setup )
-            {
-                sample_setup_failed(task);
-                PT_EXIT(&task->pt);
-            }
+            /* A worker thread reads the stored sample (and setup) and decodes
+             * it; the inline decode asks for them at once (MISSING). */
+            TaskWorker_SampleDecode_ClientOpen(io, &task->worker, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE,
+                CacheProvider_Profile(&task->bc->base), sample_source(task), task->id, sample_setup_id(task), NULL,
+                0, NULL, 0);
         }
-        RSCache_IO_Dat2MusicLoad(io, 0, sample_table, task->id);
-        PT_YIELD(&task->pt);
-        archive = RSCache_IO_Dat2MusicDecode(io, 0, sample_table);
-        /* A sample whose read failed: nothing to decode. */
-        if( !archive )
-            PT_EXIT(&task->pt);
-        TaskWorker_SampleDecode_ClientOpen(io, &task->worker, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE,
-            CacheProvider_Profile(&task->bc->base), sample_source(task), task->id, sample_setup_id(task),
-            task->setup ? task->setup->data : NULL, task->setup ? task->setup->data_size : 0, archive->data,
-            archive->data_size);
-        RSCache_Dat2DiskArchiveFree(archive);
-        archive = NULL;
-        RSCache_Dat2DiskArchiveFree(task->setup);
-        task->setup = NULL;
+        else
+        {
+            /* Read them here, which fetches and stores them, and open with
+             * their bytes. */
+            if( sample_source(task) == TASKWORKER_SAMPLE_VORBIS )
+            {
+                RSCache_IO_Dat2MusicLoad(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, sample_setup_id(task));
+                PT_YIELD(&task->pt);
+                task->setup = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
+                if( !task->setup )
+                {
+                    sample_setup_failed(task);
+                    PT_EXIT(&task->pt);
+                }
+            }
+            RSCache_IO_Dat2MusicLoad(io, 0, sample_table, task->id);
+            PT_YIELD(&task->pt);
+            archive = RSCache_IO_Dat2MusicDecode(io, 0, sample_table);
+            /* A sample whose read failed: nothing to decode. */
+            if( !archive )
+                PT_EXIT(&task->pt);
+            TaskWorker_SampleDecode_ClientOpen(io, &task->worker, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE,
+                CacheProvider_Profile(&task->bc->base), sample_source(task), task->id, sample_setup_id(task),
+                task->setup ? task->setup->data : NULL, task->setup ? task->setup->data_size : 0, archive->data,
+                archive->data_size);
+            RSCache_Dat2DiskArchiveFree(archive);
+            archive = NULL;
+            RSCache_Dat2DiskArchiveFree(task->setup);
+            task->setup = NULL;
+        }
         TaskWorker_SampleDecode_ClientDecode(io, &task->worker);
         TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
-    }
 
-    status = TaskWorker_SampleDecode_ClientStatus(&task->worker);
-    if( status == TASKWORKER_SAMPLE_SETUP_INVALID )
-        sample_setup_failed(task);
-    /* MISSING here: the store holds the table, which does not list it. */
-    if( status != TASKWORKER_SAMPLE_DECODED )
-        PT_EXIT(&task->pt);
-    if( TaskWorker_SampleDecode_ClientTakeDecoded(&task->worker, &task->pcm) )
-    {
-        /* The longest samples: the rest a part at a time. */
-        do
+        status = TaskWorker_SampleDecode_ClientStatus(&task->worker);
+        /* Not stored yet, or the thread lost: again, with the bytes. */
+        if( status == TASKWORKER_SAMPLE_MISSING &&
+            (!task->with_bytes || TaskWorker_ClientThreadLost(&task->worker)) )
+        {
+            TaskWorker_ClientClose(&task->worker);
+            task->with_bytes = 1;
+            continue;
+        }
+        if( status == TASKWORKER_SAMPLE_SETUP_INVALID )
+            sample_setup_failed(task);
+        /* MISSING here: the store holds the table, which does not list it. */
+        if( status != TASKWORKER_SAMPLE_DECODED )
+            PT_EXIT(&task->pt);
+        /* The longest samples from a thread: the rest a part at a time. */
+        task->more = TaskWorker_SampleDecode_ClientTakeDecoded(&task->worker, &task->pcm);
+        while( task->more > 0 )
         {
             TaskWorker_SampleDecode_ClientPart(io, &task->worker, &task->pcm);
             TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
-        } while( TaskWorker_SampleDecode_ClientTakePart(&task->worker, &task->pcm) );
+            task->more = TaskWorker_SampleDecode_ClientTakePart(&task->worker, &task->pcm);
+        }
+        if( task->more == 0 )
+            break;
+        /* The thread was lost between parts: again, with the bytes. */
+        TaskWorker_SampleDecode_ResultRelease(&task->pcm);
+        TaskWorker_ClientClose(&task->worker);
+        task->with_bytes = 1;
     }
     sample_install(task);
 

@@ -459,7 +459,7 @@ else ifeq ($(PLATFORM),web)
   # Everything JavaScript calls into. Without these on the list the runtime may
   # drop them, and the failure is a page that loads and then throws on the first
   # read rather than a link error naming the symbol.
-  WEB_CACHE_EXPORTS := ,"_torirs_web_io_pump","_torirs_telemetry_json","_torirs_mem_tree_json","_torirs_heap_in_use","_torirs_heap_measure","_torirs_heap_peak_measured","_torirs_web_renderer_request","_torirs_replay_set_unlocked","_torirs_replay_set_speed","_torirs_replay_status_json","_ToriRS_IO_DescribeAbi","_ToriRS_IO_DescribeAbiCount","_ToriRS_WebApi_ArchiveDecode","_ToriRS_WebApi_ArchiveApplyMetadata","_ToriRS_WebApi_ReferenceTableFromContainer","_ToriRS_WebApi_Dat1ArchiveDecode","_ToriRS_WebApi_Dat1ArchiveStructSize","_ToriRS_WebApi_ArchiveStructSize","_ToriRS_WebApi_ReferenceTableStructSize","_ToriRS_WebApi_ArchiveFree","_ToriRS_WebApi_ArchiveRetain","_ToriRS_WebApi_ArchiveDataSize","_ToriRS_WebApi_Dat2TableDiskId","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded"
+  WEB_CACHE_EXPORTS := ,"_torirs_web_io_pump","_torirs_telemetry_json","_torirs_mem_tree_json","_torirs_heap_in_use","_torirs_heap_measure","_torirs_heap_peak_measured","_torirs_web_renderer_request","_torirs_replay_set_unlocked","_torirs_replay_set_speed","_torirs_replay_status_json","_ToriRS_IO_DescribeAbi","_ToriRS_IO_DescribeAbiCount","_ToriRS_WebApi_ArchiveDecode","_ToriRS_WebApi_ArchiveApplyMetadata","_ToriRS_WebApi_ReferenceTableFromContainer","_ToriRS_WebApi_Dat1ArchiveDecode","_ToriRS_WebApi_Dat1ArchiveStructSize","_ToriRS_WebApi_ArchiveStructSize","_ToriRS_WebApi_ReferenceTableStructSize","_ToriRS_WebApi_ArchiveFree","_ToriRS_WebApi_ArchiveRetain","_ToriRS_WebApi_ArchiveDataSize","_ToriRS_WebApi_Dat2TableDiskId","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded"
   # UTF8ArrayToString/UTF8ToString read paths out of the queue; setValue is used
   # by the store's EM_JS bodies and the ABI read.
   WEB_CACHE_RUNTIME := ,"setValue","UTF8ToString","UTF8ArrayToString"
@@ -613,7 +613,8 @@ else ifeq ($(PLATFORM),web)
                       -sEXPORTED_RUNTIME_METHODS='["ccall","cwrap","HEAPU8","HEAP32","callMain","FS","FS_readFile"$(WEB_CACHE_RUNTIME)]' \
                       -sEXPORTED_FUNCTIONS='["_main","_malloc","_free","_torirs_cmdbus_push_bytes","_torirs_web_text_input","_torirs_web_key"$(WEB_CACHE_EXPORTS)]' \
                       --js-library $(PLATFORM_JS_LIBRARY) \
-                      --js-library $(SRC_DIR)/platform/platform_worker_web.js
+                      --js-library $(SRC_DIR)/platform/platform_worker_web.js \
+                      --js-library $(SRC_DIR)/platform/platform_web_worker_io.js
   # WEB_JS=1 (above): JavaScript output. It takes no imported WebAssembly
   # memory and at most 2 GB of heap, and starts at 196 MB (the owner's
   # number): the browsers it is for (a Kindle's) have half a gigabyte in all,
@@ -902,13 +903,13 @@ endif
 # Windows lanes' is a Win32 thread built from what XP has
 # (platform_worker_win32.c); everything else a pthread.
 ifeq ($(PLATFORM),web)
-PLATFORM_WORKER_SRCS := platform/platform_web_worker_io.c
-PLATFORM_WORKER_JS_LIBRARY := $(SRC_DIR)/platform/platform_worker_web.js
+PLATFORM_WORKER_SRCS := platform/platform_web_worker_io.c platform/platform_worker_io_exec.c
+PLATFORM_WORKER_JS_LIBRARY := $(SRC_DIR)/platform/platform_worker_web.js $(SRC_DIR)/platform/platform_web_worker_io.js
 else ifneq ($(filter $(PLATFORM),win32 win64),)
-PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_win32.c
+PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_io_exec.c platform/platform_worker_win32.c
 PLATFORM_WORKER_JS_LIBRARY :=
 else
-PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_pthread.c
+PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_io_exec.c platform/platform_worker_pthread.c
 PLATFORM_WORKER_JS_LIBRARY :=
 endif
 

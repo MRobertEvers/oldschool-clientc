@@ -44,9 +44,7 @@
 #include "game/content_test.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_web_telemetry.h"
-#if defined(TORIRS_PLATFORM_WEB)
-#include "platform/platform_web_io.h"
-#endif
+#include "platform/platform_worker_io.h"
 #include "engine/world_builder/world_asset_source.h"
 #include "core/trspk_bake.h"
 #include "taskworker/taskworker_world_rebuild.h"
@@ -809,7 +807,7 @@ static long g_world_job_serial;
  * stage first seen prepared (the swap's wait), on the job's clock; 0: not yet. */
 static uint64_t g_job_done_seen_us;
 static uint64_t g_job_prepared_seen_us;
-/* TaskWorker_BlocksMade at the job's start: the timeline says how many blocks
+/* TaskWorker_Threaded_BlocksMade at the job's start: the timeline says how many blocks
  * (messages, replies, parts) the rebuild made -- 0 through the inline
  * implementation. */
 static uint64_t g_job_blocks_at_start;
@@ -856,7 +854,7 @@ struct TaskWorker_Threaded_WorldRebuild
     uint64_t wait_us;
     uint64_t wait_from_us;
     int64_t part_bytes;
-    int placement;
+    int impl;
     /* TORIRS_REBUILD_TIMING's world_rebuild_timeline line: what happened when,
      * from the REBUILD's job start (the job's clock). */
     int mark_count;
@@ -932,7 +930,7 @@ app_world_rebuild_start(struct App* app)
 
     assert(job->stage_varps_taken);
     assert(job->chunk_count <= TASKWORKER_WORLD_REBUILD_MAX_CHUNKS);
-    st = TaskWorker_BlockNew(size);
+    st = TaskWorker_Threaded_BlockNew(size);
     st->profile = *CacheProvider_Profile(app->provider);
     st->kind = job->have_zones ? WORLD_BUILD_INSTANCE : job->zone_x >= 0 ? WORLD_BUILD_CENTERZONE : WORLD_BUILD_CHUNKLIST;
     st->zone_x = job->zone_x;
@@ -963,10 +961,6 @@ app_world_rebuild_start(struct App* app)
     _Static_assert(sizeof(st->readbit) == sizeof(varps->readbit), "the readbit masks travel whole");
     memcpy(st->readbit, varps->readbit, sizeof(st->readbit));
     st->timing = WorldBuilder_TimingOn();
-    {
-        char const* slice_kb = getenv("TORIRS_WORLD_REBUILD_SCENE_SLICE_KB");
-        st->scene_slice_bytes = slice_kb && slice_kb[0] ? (int32_t)strtol(slice_kb, NULL, 0) * 1024 : 0;
-    }
     values = (int32_t*)(st + 1);
     for( int i = 0; i < varps->varp_count; i++ )
         values[i] = varps->var[i];
@@ -993,28 +987,17 @@ app_world_rebuild_start(struct App* app)
 static void
 app_world_rebuild_store_mark(struct TaskWorker_Threaded_WorldRebuild* self)
 {
-#if defined(TORIRS_PLATFORM_WEB)
-    uint32_t committed = 0u;
-    self->store_serial = PlatformWeb_StoreWriteSerial(&committed);
-    if( (int32_t)(self->store_serial - committed) > 0 )
-        PlatformWeb_StoreFlush();
-#else
-    self->store_serial = 0u;
-#endif
+    self->store_serial = ToriPlatform_StoreWriteMark();
+    if( !ToriPlatform_StoreWritesLanded(self->store_serial) )
+        ToriPlatform_StoreFlushWrites();
 }
 
-/* The store has not committed through the serial marked. */
+/* The store has not committed through the serial marked (natively it always
+ * has: ToriPlatform_StoreWritesLanded). */
 static int
 app_world_rebuild_store_behind(struct TaskWorker_Threaded_WorldRebuild const* self)
 {
-#if defined(TORIRS_PLATFORM_WEB)
-    uint32_t committed = 0u;
-    (void)PlatformWeb_StoreWriteSerial(&committed);
-    return (int32_t)(self->store_serial - committed) > 0;
-#else
-    (void)self;
-    return 0;
-#endif
+    return !ToriPlatform_StoreWritesLanded(self->store_serial);
 }
 
 /* A missing record, asked of the asset table (deduped there). */
@@ -1057,7 +1040,7 @@ app_world_rebuild_facts(struct TaskWorker_Threaded_WorldRebuild* self)
     struct TaskWorker_WorldRebuildTexture* textures;
     struct TaskWorker_WorldRebuildSeq* seqs;
 
-    head = TaskWorker_BlockNew(
+    head = TaskWorker_Threaded_BlockNew(
         (int)sizeof(*head) + self->texture_count * (int)sizeof(*textures) + self->seq_count * (int)sizeof(*seqs));
     head->texture_count = self->texture_count;
     head->seq_count = self->seq_count;
@@ -1343,7 +1326,7 @@ app_world_rebuild_report(
         job->zone_x,
         job->zone_z,
         how,
-        self->placement == TASKWORKER_PLACE_THREAD ? "thread" : "inline",
+        self->impl == TASKWORKER_IMPL_THREADED ? "thread" : "inline",
         self->worker.restarts,
         self->rounds,
         self->t_gathered_us ? (double)(self->t_gathered_us - self->t_open_us) / 1000.0 : -1.0,
@@ -1376,7 +1359,7 @@ app_world_rebuild_kill_requested(struct TaskWorker_Threaded_WorldRebuild* self)
         char const* value = getenv("TORIRS_WORLD_JOB_KILL_WORKER");
         kill_at = value && value[0] ? strtol(value, NULL, 0) : -1;
     }
-    if( kill_at != self->serial || self->worker.placement != TASKWORKER_PLACE_THREAD ||
+    if( kill_at != self->serial || self->worker.impl != TASKWORKER_IMPL_THREADED ||
         !TaskWorker_ServiceHasWorker(self->app->workers) )
         return;
     kill_at = -1;
@@ -1415,7 +1398,7 @@ app_world_rebuild_abandon(
         app_world_rebuild_wait_begin(self);                                                        \
         TASKWORKER_CLIENT_AWAIT(&(self)->task, &(self)->pt, (io), &(self)->worker);               \
         app_world_rebuild_wait_end(self);                                                          \
-        (self)->placement = (self)->worker.placement;                                              \
+        (self)->impl = (self)->worker.impl;                                              \
         if( TaskWorker_ClientThreadLost(&(self)->worker) )                                         \
         {                                                                                          \
             app_world_rebuild_abandon((self), "lost its thread");                                  \
@@ -1450,12 +1433,16 @@ TaskWorker_Threaded_WorldRebuild_Run(
 
     self->t_open_us = app_wr_now_us();
     app_wr_mark(self, "open", -1);
-    if( !TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, app_world_rebuild_start(app)) )
+    /* THE ONE CHOICE (taskworker.h), at the open: the job asked
+     * TaskWorker_ClientWouldThread when it chose this implementation; a
+     * thread that is not there now (it could not start) sends the rebuild to
+     * TaskWorker_Inline_WorldRebuild. */
+    if( TaskWorker_ClientChoose(io, TASKWORKER_KIND_WORLD_REBUILD, 0) != TASKWORKER_IMPL_THREADED )
     {
-        /* The thread the start saw is not there now (it could not start). */
         app_world_rebuild_abandon(self, "found no thread at its open");
         PT_EXIT(&self->pt);
     }
+    TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, app_world_rebuild_start(app));
 
     /*
      * What the REBUILD names -- every square's terrain and scenery -- asked
@@ -1503,6 +1490,15 @@ TaskWorker_Threaded_WorldRebuild_Run(
             app_wr_mark(self, "gathered", view.head.missing_count);
             if( view.head.missing_count == 0 )
             {
+                /* The scene is counted: admitted at its own figure from here
+                 * (opened at the largest scene's). Refused -- it does not fit
+                 * beside the worker's other conversations -- it is a lost
+                 * thread: the rebuild starts again inline. */
+                if( !TaskWorker_Threaded_Readmit(&self->worker, TaskWorker_WorldRebuild_PeakBytes(&view.head)) )
+                {
+                    app_world_rebuild_abandon(self, "was refused at its scene's size");
+                    PT_EXIT(&self->pt);
+                }
                 self->texture_count = view.head.texture_count;
                 self->seq_count = view.head.seq_count;
                 self->textures = ToriMem_Alloc(ToriMem_Scene(), (size_t)(self->texture_count + 1) * sizeof(int32_t));
@@ -1697,7 +1693,7 @@ TaskWorker_Threaded_WorldRebuild_Run(
             self->scene_size = 0;
             self->read_busy_us += app_wr_now_us() - t0;
         }
-        TaskWorker_BlockFree(self->held);
+        TaskWorker_Threaded_BlockFree(self->held);
         self->held = NULL;
         app_wr_mark(self, "read", self->part);
         if( ++self->part >= self->built.part_count )
@@ -1773,7 +1769,7 @@ TaskWorker_Threaded_WorldRebuild_Free(struct ToriRS_Task* task_base)
     ToriMem_Free(ToriMem_Scene(), self->seqs);
     ToriMem_Free(ToriMem_Scene(), self->remap);
     ToriMem_Free(ToriMem_Scene(), self->scene_bytes);
-    TaskWorker_BlockFree(self->held);
+    TaskWorker_Threaded_BlockFree(self->held);
     ToriMem_Free(ToriMem_Scene(), self);
 }
 
@@ -1809,10 +1805,13 @@ TaskWorker_Threaded_WorldRebuild_Create(struct App* app)
  * WorldBuilder; they differ in where the build runs and whether its result
  * crosses as bytes. app_world_rebuild_threaded chooses, once, at the start;
  * a threaded conversation that loses its thread is abandoned and the rebuild
- * starts again inline (app_world_job_advance). The worker half run inline on
- * this thread is a TEST placement only (world_rebuild_worker_test): the client
- * opens thread-only (TaskWorker_ClientOpenThread), which never runs a half
- * here.
+ * starts again inline (app_world_job_advance), as does one refused at its
+ * scene's size on GATHERED (TaskWorker_Threaded_Readmit). This is the world
+ * rebuild's inline type row (TaskWorker_Inline_WorldRebuild_Type, create
+ * NULL: the job runs it itself, it needs the App). The worker half run on
+ * this thread is a TEST placement only (world_rebuild_worker_test); a real
+ * session opens TaskWorker_Threaded_Open only when TaskWorker_ClientChoose
+ * says THREADED.
  */
 
 /*
@@ -2168,7 +2167,7 @@ app_world_job_on_thread(struct App const* app)
     if( !job->client )
         return 0;
     client = (struct TaskWorker_Threaded_WorldRebuild const*)job->client;
-    return client->worker.placement == TASKWORKER_PLACE_THREAD && !client->worker.lost && !client->worker.locked;
+    return client->worker.impl == TASKWORKER_IMPL_THREADED && !client->worker.lost && !client->worker.locked;
 }
 
 /* The pump must not wait behind the thread (a full window): the conversation
@@ -2354,12 +2353,14 @@ app_world_job_end(
 }
 
 /*
- * THE CHOICE, once per rebuild: would the pair's conversation, opened now by
- * the job's root (a detached task on the deferred queue), get a worker thread
- * (TaskWorker_ServiceWouldThread: threads allowed -- not frame-locked --, no
- * worker lost, the platform gives one, admission has room)? Then the threaded
- * implementation; else the inline one. TORIRS_WORLD_JOB_THREADED=0 forces
- * inline (diagnostics).
+ * THE PLAN, once per rebuild: would the pair's conversation, opened by the
+ * job's root (a detached task on the deferred queue), get a worker thread
+ * (TaskWorker_ClientWouldThreadDetached: threads allowed -- not frame-locked
+ * --, no worker lost, the platform gives one, admission has room at the
+ * row's figure)? Then the threaded implementation, whose open asks
+ * TaskWorker_ClientChoose (the answer that holds: INLINE there is an
+ * abandonment, and the rebuild starts again inline); else the inline one.
+ * TORIRS_WORLD_JOB_THREADED=0 forces inline (diagnostics).
  */
 static int
 app_world_rebuild_threaded(struct App* app)
@@ -2372,7 +2373,7 @@ app_world_rebuild_threaded(struct App* app)
     }
     if( forced == 0 || !app->workers || App_FrameLocked() )
         return 0;
-    return TaskWorker_ServiceWouldThread(app->workers, TASKWORKER_KIND_WORLD_REBUILD);
+    return TaskWorker_ClientWouldThreadDetached(app->workers, TASKWORKER_KIND_WORLD_REBUILD, 0);
 }
 
 void
@@ -2400,7 +2401,7 @@ App_WorldJobStart(
     WorldRebuildJob_Begin(job, chunks_xz, chunk_count, zone_x, zone_z, zones, now);
     g_job_done_seen_us = 0;
     g_job_prepared_seen_us = 0;
-    g_job_blocks_at_start = TaskWorker_BlocksMade();
+    g_job_blocks_at_start = TaskWorker_Threaded_BlocksMade();
     /* Listed as the rebuild of the root view until its commit or cancel, and
      * the owner of the root view's built trigger for as long (the job's end,
      * app_world_job_end, is the one place it ends). */
@@ -2672,7 +2673,7 @@ app_world_job_commit(struct App* app)
             job->zone_x,
             job->zone_z,
             job->threaded ? "threaded" : "inline",
-            (unsigned long long)(TaskWorker_BlocksMade() - g_job_blocks_at_start),
+            (unsigned long long)(TaskWorker_Threaded_BlocksMade() - g_job_blocks_at_start),
             g_job_done_seen_us ? (double)(int64_t)(g_job_done_seen_us - job->t_begin_us) / 1000.0 : -1.0,
             g_job_prepared_seen_us ? (double)(int64_t)(g_job_prepared_seen_us - job->t_begin_us) / 1000.0 : -1.0,
             (double)(int64_t)(t_commit - job->t_begin_us) / 1000.0,
@@ -3081,7 +3082,7 @@ app_world_job_supersede_requested(struct App* app)
         "world_job: TORIRS_WORLD_JOB_SUPERSEDE_AT a REBUILD supersedes job %ld mid-conversation (placement %s, part "
         "%d of %d)\n",
         client->serial,
-        client->worker.placement == TASKWORKER_PLACE_THREAD ? "thread" : "inline",
+        client->worker.impl == TASKWORKER_IMPL_THREADED ? "thread" : "inline",
         client->part,
         client->built.part_count);
     App_WorldJobSupersede(app);

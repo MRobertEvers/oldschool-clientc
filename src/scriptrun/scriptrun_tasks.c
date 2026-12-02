@@ -108,7 +108,7 @@ ScriptrunTasks_New(struct ScriptrunCore* core)
     tasks->runner.role = TASK_RUNNER_ROLE_BACKGROUND;
     tasks->pending = RS_Pending_New();
     assert(tasks->pending);
-    tasks->assets = Assets_New();
+    tasks->assets = Assets_New(ToriRS_TaskQueue_Triggers(tasks->runner.queue));
     assert(tasks->assets);
     loader.start = asset_start;
     loader.resident = asset_resident;

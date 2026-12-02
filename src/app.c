@@ -495,7 +495,10 @@ App_Init(
     /* Phase 1: task runtime + disk. The runner owns the frame queue every
      * other phase loads through. */
     app->frame_runner.io = ToriRS_IOBatch_New();
+    /* One runner: the three queues share one trigger state (app.h). */
+    ToriRS_TriggerState_Init(&app->trigger_state);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     app->frame_runner.px = Platform_IO_New();
     assert(app->frame_runner.px != NULL);
     /* TORIRS_IO_DEFER_FRAMES counts this client's frames. */
@@ -523,6 +526,7 @@ App_Init(
      * pump (there is exactly one IO backend). */
     app->packet_runner.io = ToriRS_IOBatch_New();
     app->packet_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     app->packet_runner.px = app->frame_runner.px;
     /* Only the main queue's head runs, so what a task on it awaits runs
      * beside it on the parallel queue (Task_Spawn). The parallel and the
@@ -531,6 +535,7 @@ App_Init(
 
     /* The background queue (app_world_job.c): given time, never drained. */
     app_background_runner_init(app);
+    ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
 
 #if defined(TORIRS_PLATFORM_WEB)
     /*
@@ -1699,24 +1704,14 @@ App_Shutdown(struct App* app)
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_IOBatch_Free(app->frame_runner.io);
     /* After the queues: every client closed its conversation in its free.
-     * A session that used a worker thread says what it did (a frame-locked
-     * run never does, so its log is unchanged). */
+     * A session that used a worker thread, or asked for one and was given
+     * none, says what it did (a frame-locked run never asks, so its log is
+     * unchanged); TORIRS_TASKWORKER_COUNTS asks for the line always. */
     {
         struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(app->workers);
 
-        if( st->opens_thread > 0 || st->lost > 0 )
-            fprintf(stderr,
-                "taskworker: opens %d inline %d thread; replies %d (dropped %d); restarts %d (locked %d); "
-                "lost %d; workers started %d stopped %d\n",
-                st->opens_inline, st->opens_thread, st->replies_thread, st->replies_dropped, st->restarts,
-                st->locked_restarts, st->lost, st->workers_started, st->workers_stopped);
-        /* TORIRS_TASKWORKER_COUNTS=1: blocks made and conversations opened,
-         * always -- a session with no worker thread shows what it serialized. */
-        if( getenv("TORIRS_TASKWORKER_COUNTS") )
-            fprintf(stderr,
-                "taskworker_counts: blocks %llu opens inline %d thread %d sends inline %d thread %d\n",
-                (unsigned long long)TaskWorker_BlocksMade(), st->opens_inline, st->opens_thread, st->sends_inline,
-                st->sends_thread);
+        if( st->opens_thread > 0 || st->lost > 0 || st->no_worker || getenv("TORIRS_TASKWORKER_COUNTS") )
+            TaskWorker_ServicePrintStats(app->workers);
     }
     TaskWorker_ServiceFree(app->workers);
     app->workers = NULL;

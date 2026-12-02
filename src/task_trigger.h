@@ -48,6 +48,16 @@
  * App-free, and no queue: a trigger knows its owner and its subscribers, a
  * subscriber knows its trigger, and that is all. The test is
  * game/test/task_trigger_test.c.
+ *
+ * NO PROCESS STATE. What is not a trigger's or a clock's own -- the tasks
+ * parked on counts (found by the count's address), how many there are, and
+ * how many wakes there have been -- is a RUNNER'S (struct
+ * ToriRS_TriggerState): the game thread's queues share the App's, a worker
+ * program will own its own, and a queue made alone (a test's) owns one. A
+ * task parks in the state of the queue that ran it (ToriRS_TaskPark) and
+ * remembers it there (ToriRS_ParkRequest::state) until it wakes; whoever
+ * drops a count names the state its waiters parked in. Natively a worker is
+ * a thread of the same process, so nothing here may be a global.
  */
 
 #include <stddef.h>
@@ -55,6 +65,7 @@
 
 struct ToriRS_Task;
 struct ToriRS_Trigger;
+struct ToriRS_TriggerState;
 
 /* How a trigger last ended (ToriRS_Trigger::outcome). */
 enum ToriRS_TriggerOutcome
@@ -299,6 +310,32 @@ ToriRS_Clock_Retire(struct ToriRS_Clock* clock);
 int
 ToriRS_Clock_Parked(struct ToriRS_Clock const* clock);
 
+/* ---- a runner's state ---------------------------------------------------- */
+
+#define TORIRS_TRIGGER_COUNT_BUCKETS 256
+
+/*
+ * What the trigger layer keeps for ONE RUNNER: the queues that run on one
+ * thread and wait on each other's counts (the App's main, parallel and
+ * background queues; a worker program's; a test's queue). Owned by whoever
+ * owns those queues, in its own storage; zeroed storage is an empty state.
+ * A task on one runner never waits on a count, trigger or clock of another.
+ */
+struct ToriRS_TriggerState
+{
+    /* The tasks parked on counts, by the count's address, hashed, through
+     * ToriRS_Task::park_next. */
+    struct ToriRS_Task* count_bucket[TORIRS_TRIGGER_COUNT_BUCKETS];
+    int count_parked;
+    /* How many tasks have been made ready since the state was made
+     * (ToriRS_TaskWakes). */
+    uint32_t wakes;
+};
+
+/* An empty state. */
+void
+ToriRS_TriggerState_Init(struct ToriRS_TriggerState* state);
+
 /* ---- counts ------------------------------------------------------------- */
 
 /*
@@ -306,13 +343,17 @@ ToriRS_Clock_Parked(struct ToriRS_Clock const* clock);
  * until zero is made ready if it now is, and one parked on any drop is made
  * ready either way. The one call every place that lowers a join makes (the
  * queue's end of a sibling, the assets table's end of a load, a detach).
+ * `state` is the runner's the count's waiters parked in (the queue's,
+ * ToriRS_TaskQueue_Triggers; the assets table's, Assets_New).
  */
 void
-ToriRS_CountDropped(int* count);
+ToriRS_CountDropped(
+    struct ToriRS_TriggerState* state,
+    int* count);
 
-/* How many tasks are parked on counts. Diagnostics and tests. */
+/* How many tasks are parked on counts in `state`. Diagnostics and tests. */
 int
-ToriRS_CountParked(void);
+ToriRS_CountParked(struct ToriRS_TriggerState const* state);
 
 /* ---- parking (the queue's half; the macros are in asyncio.h) ------------- */
 
@@ -332,17 +373,23 @@ struct ToriRS_ParkRequest
     int any;
     struct ToriRS_Clock* clock;
     uint32_t due;
+    /* Once parked: the runner's state it is parked in (ToriRS_TaskPark's
+     * `state`), where its wake is counted and a count wait is linked. Never
+     * set by the request. */
+    struct ToriRS_TriggerState* state;
 };
 
-/* Park `task` on what its `park_req` names (ToriRS_TaskQueue_RunTask, after a
- * run that asked). A trigger must be primed (or this aborts, naming the
- * trigger and the task), and the wait must not close a loop (or this aborts
- * with the chain). */
+/* Park `task` on what its `park_req` names, in `state` (the runner of the
+ * queue that ran it: ToriRS_TaskQueue_RunTask, after a run that asked). A
+ * trigger must be primed (or this aborts, naming the trigger and the task),
+ * and the wait must not close a loop (or this aborts with the chain). */
 void
-ToriRS_TaskPark(struct ToriRS_Task* task);
+ToriRS_TaskPark(
+    struct ToriRS_TriggerState* state,
+    struct ToriRS_Task* task);
 
 /* Make a parked `task` ready: unlink it from what it waits on and record
- * why. */
+ * why. Counted in the state it parked in. */
 void
 ToriRS_TaskWake(
     struct ToriRS_Task* task,
@@ -352,12 +399,12 @@ ToriRS_TaskWake(
 void
 ToriRS_TaskUnparkForFree(struct ToriRS_Task* task);
 
-/* How many tasks have been made ready since the process began. A runner's
- * owner compares it across a pump to know a wake left ready work behind
- * (App_AsyncRunnable): a fire never runs its subscribers, so something must
- * say they are ready. */
+/* How many tasks parked in `state` have been made ready since it was made. A
+ * runner's owner compares it across a pump to know a wake left ready work
+ * behind (App_AsyncRunnable): a fire never runs its subscribers, so something
+ * must say they are ready. */
 uint32_t
-ToriRS_TaskWakes(void);
+ToriRS_TaskWakes(struct ToriRS_TriggerState const* state);
 
 /*
  * The chain below a parked task: what it is parked on, that trigger's owner,

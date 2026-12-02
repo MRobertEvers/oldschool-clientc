@@ -3,7 +3,7 @@
  * platform/platform_worker_io.h. The persisted dat2 cache directory,
  * read-only -- never the network, never a write. It runs on the worker thread
  * that hosts the program (platform_worker_pthread.c / _win32.c), or on the
- * game thread for the inline placement. Its game-thread counterpart is
+ * game thread for the serialized test placement. Its game-thread counterpart is
  * platform_x_io.c.
  *
  * Its own handles, never the game thread's disk: a worker thread shares no
@@ -11,6 +11,15 @@
  * with it. Unbuffered, so every read asks the file system: the game thread's
  * JS5 client appends groups to the same files, and a buffered reader could
  * answer from bytes read before the append.
+ *
+ * A REPLACED cache (new files at the same path: a cache update, a lane
+ * switch): open handles would read the old files until the program ends. At
+ * most every STORE_CHECK_US the harness opens the dat2 path again and compares
+ * the file it names with the one it holds (device and inode; on Windows the
+ * volume and file index); a different file is a new generation: every handle
+ * is closed and opened again on first need, and the program is told
+ * (TaskWorker_ProgramStoreReplaced), which stops handing out every memo of the
+ * old store.
  */
 #include "platform/platform_worker_io.h"
 
@@ -21,6 +30,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #if defined(_WIN32)
 #include <fcntl.h>
@@ -30,6 +40,9 @@
 
 #define STORE_TABLES 256
 
+/* How often a read looks for a replaced cache (one open and close). */
+#define STORE_CHECK_US 250000u
+
 struct ToriPlatform_WorkerIO
 {
     char dir[512];
@@ -37,6 +50,12 @@ struct ToriPlatform_WorkerIO
      * yet (a sparse cache the JS5 client has not filled) is asked again. */
     FILE* dat2;
     FILE* idx[STORE_TABLES];
+    /* Reads answered (each is its own batch natively). */
+    int reads;
+    /* When the dat2 path was last compared with the file held. */
+    uint64_t checked_us;
+    /* Generations seen replaced. */
+    int replaced;
 };
 
 #if defined(_WIN32)
@@ -121,17 +140,83 @@ store_open(
 }
 #endif
 
-/* The stored container, or NULL: not stored (no idx record, an empty one, or
- * a read the sector checks refused). */
-static void*
-store_read(
+/* The file `file` is, as two numbers; 0 when the platform cannot say. */
+static int
+file_identity(
+    FILE* file,
+    uint64_t* a,
+    uint64_t* b)
+{
+#if defined(_WIN32)
+    BY_HANDLE_FILE_INFORMATION info;
+    HANDLE handle = (HANDLE)_get_osfhandle(_fileno(file));
+
+    if( handle == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(handle, &info) )
+        return 0;
+    *a = info.dwVolumeSerialNumber;
+    *b = ((uint64_t)info.nFileIndexHigh << 32) | info.nFileIndexLow;
+    return 1;
+#else
+    struct stat st;
+
+    if( fstat(fileno(file), &st) != 0 )
+        return 0;
+    *a = (uint64_t)st.st_dev;
+    *b = (uint64_t)st.st_ino;
+    return 1;
+#endif
+}
+
+/* Has the dat2 path been given a different file than the one held? */
+static int
+store_replaced(struct ToriPlatform_WorkerIO* store)
+{
+    FILE* now;
+    uint64_t held_a;
+    uint64_t held_b;
+    uint64_t now_a;
+    uint64_t now_b;
+    int replaced = 0;
+
+    if( !store->dat2 )
+        return 0;
+    now = store_open(store->dir, "main_file_cache.dat2");
+    /* Mid-swap (removed, not yet written): not yet a new one. */
+    if( !now )
+        return 0;
+    if( file_identity(store->dat2, &held_a, &held_b) && file_identity(now, &now_a, &now_b) )
+        replaced = held_a != now_a || held_b != now_b;
+    fclose(now);
+    return replaced;
+}
+
+/* Every handle closed: opened again, on the new files, on first need. */
+static void
+store_close_all(struct ToriPlatform_WorkerIO* store)
+{
+    if( store->dat2 )
+        fclose(store->dat2);
+    store->dat2 = NULL;
+    for( int i = 0; i < STORE_TABLES; i++ )
+    {
+        if( store->idx[i] )
+            fclose(store->idx[i]);
+        store->idx[i] = NULL;
+    }
+}
+
+/* The stored container (RSCACHE_MALLOC'd, the caller's) and its size, or
+ * NULL: not stored (no idx record, an empty one, or a read the sector checks
+ * refused). */
+static char*
+store_read_raw(
     struct ToriPlatform_WorkerIO* store,
     int table,
-    int archive)
+    int archive,
+    int* size)
 {
     struct RSCache_Dat2DiskIndexRecord record;
     struct RSCache_Dat2DiskArchive raw;
-    void* block;
 
     assert(table >= 0);
     assert(table < STORE_TABLES);
@@ -155,9 +240,36 @@ store_read(
     memset(&raw, 0, sizeof(raw));
     if( RSCache_Dat2DiskDat2FileReadArchive(store->dat2, table, archive, record.sector, record.length, &raw) != 0 )
         return NULL;
-    block = TaskWorker_BlockCopy(raw.data, raw.data_size);
-    RSCACHE_FREE(raw.data);
+    *size = raw.data_size;
+    return raw.data;
+}
+
+/* The stored container as a TaskWorker block (a half's store read), or NULL. */
+static void*
+store_read(
+    struct ToriPlatform_WorkerIO* store,
+    int table,
+    int archive)
+{
+    int size = 0;
+    char* raw = store_read_raw(store, table, archive, &size);
+    void* block;
+
+    if( !raw )
+        return NULL;
+    block = TaskWorker_Threaded_BlockCopy(raw, size);
+    RSCACHE_FREE(raw);
     return block;
+}
+
+static struct ToriPlatform_WorkerIO*
+store_new(char const* dir)
+{
+    struct ToriPlatform_WorkerIO* store = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*store));
+
+    assert(store);
+    snprintf(store->dir, sizeof(store->dir), "%s", dir);
+    return store;
 }
 
 void
@@ -174,10 +286,22 @@ ToriPlatform_WorkerIO_Read(
     assert(backing);
     assert(config);
     if( !*backing )
+        *backing = store_new(config->dir);
+    (*backing)->reads++;
+    /* A replaced cache: a new generation, read from the new files. */
     {
-        *backing = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(**backing));
-        assert(*backing);
-        snprintf((*backing)->dir, sizeof((*backing)->dir), "%s", config->dir);
+        uint64_t const now = TaskWorker_NowUs();
+
+        if( now - (*backing)->checked_us >= STORE_CHECK_US )
+        {
+            (*backing)->checked_us = now;
+            if( store_replaced(*backing) )
+            {
+                store_close_all(*backing);
+                (*backing)->replaced++;
+                TaskWorker_ProgramStoreReplaced(program);
+            }
+        }
     }
     /* dat2 only: the dat1 store has no per-record address (its pairs send
      * the record). */
@@ -185,15 +309,41 @@ ToriPlatform_WorkerIO_Read(
         program, id, flags == 0 && config->epoch == RSCACHE_EPOCH_DAT2 ? store_read(*backing, table, archive) : NULL);
 }
 
+/* The load executor's transport (platform_worker_io_exec.c): the same handles
+ * and the same read, answered inside the call. */
+void
+ToriPlatform_WorkerIO_ReadRaw(
+    struct ToriPlatform_WorkerIO** backing,
+    char const* dir,
+    struct ToriPlatform_WorkerIOExec* exec,
+    uint32_t token,
+    int table,
+    int archive)
+{
+    int size = 0;
+    char* raw;
+
+    assert(backing);
+    assert(dir);
+    assert(exec);
+    if( !*backing )
+        *backing = store_new(dir);
+    (*backing)->reads++;
+    raw = store_read_raw(*backing, table, archive, &size);
+    ToriPlatform_WorkerIOExec_Landed(exec, token, raw, raw ? size : 0);
+}
+
+int
+ToriPlatform_WorkerIO_Batches(struct ToriPlatform_WorkerIO const* backing)
+{
+    return backing ? backing->reads : 0;
+}
+
 void
 ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing)
 {
     if( !backing )
         return;
-    if( backing->dat2 )
-        fclose(backing->dat2);
-    for( int i = 0; i < STORE_TABLES; i++ )
-        if( backing->idx[i] )
-            fclose(backing->idx[i]);
+    store_close_all(backing);
     ToriMem_Free(ToriMem_Assets(), backing);
 }

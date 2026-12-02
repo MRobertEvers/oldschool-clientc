@@ -24,7 +24,17 @@ Task_AssetLoad_Run(
     PT_BEGIN(&self->pt);
     PT_TASK_AWAITSELF(asset_load_take_child(self));
     self->ended = 1;
-    Assets_Finished(self->assets, self->key, self->resident(self->data, self->key));
+    /* Not here because a read it needed (or an asset it awaited) was not
+     * resident and nothing was fetched: passed up as that, never as a
+     * failure (ToriRS_IOItem::not_resident). */
+    {
+        bool const here = self->resident(self->data, self->key);
+
+        if( !here && self->task.io.not_resident > 0 )
+            Assets_NotResident(self->assets, self->key);
+        else
+            Assets_Finished(self->assets, self->key, here);
+    }
     PT_END(&self->pt);
 }
 

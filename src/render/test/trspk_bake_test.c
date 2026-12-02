@@ -277,7 +277,8 @@ fake_init_with(
     memset(f, 0, sizeof(*f));
     f->now = 1000000u;
     f->bake_cost_us = 10u;
-    trspk_world_build_init(&f->build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL);
+    trspk_world_build_init(&f->build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL, TRSPK_PREP_TARGET_US,
+        TRSPK_PREP_SLICE_US);
     f->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(f->scene);
     ToriDraw_SceneSetBatchStaging(f->scene, true);
@@ -365,6 +366,12 @@ stage_begin(
         ToriDraw_SceneStageBatchForget(f->scene);
         ToriDraw_SceneSetBatchStaging(f->scene, true);
     }
+    /* The pool the stage builds is deferred for the build, as the job sets it
+     * before each staged build (app_world_job.c). fake_init sets it for the
+     * first; the commit's adoption (scene_adopt_stage) clears it, so a stage
+     * after an adoption sets it again. */
+    if( f->scene->deferred_pool_plus1 == 0 )
+        ToriDraw_SceneSetDeferredPool(f->scene, FAKE_STAGE_POOL);
     ToriDraw_SceneStageBatchBegin(f->scene, FAKE_STAGE_POOL);
     fake_scene_sync(f);
 }
@@ -1832,6 +1839,37 @@ test_device_cap_decides_staging(void)
     CHECK(!trspk_bake_stage_cap_fits(UINT64_MAX - 1u, 2u, 256u * mib), "the sum wrapped");
 }
 
+/* The prefill budget is the lane's (trspk_world_build.h): a native lane keeps
+ * 6/4 ms -- its frame's work is on screen as it is -- and WebGL2's
+ * rAF-paced, pooled lane takes 12/10; TORIRS_PREP_TARGET_US / _SLICE_US
+ * override either. */
+static void
+test_prep_budget_per_lane(void)
+{
+    struct TRSPK_WorldBuild build;
+    printf("TEST: the prefill budget is the lane's: 6/4 ms natively, 12/10 ms on WebGL2, the environment over both\n");
+    trspk_world_build_init(
+        &build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL, TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
+    CHECK(build.prep_target_us == 6000u, "native target %llu", (unsigned long long)build.prep_target_us);
+    CHECK(build.prep_slice_us == 4000u, "native slice %llu", (unsigned long long)build.prep_slice_us);
+    trspk_world_build_free(&build);
+    trspk_world_build_init_paged(
+        &build, TRSPK_VERTEX_FORMAT_GLES2_OS1, "", "", TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
+    CHECK(build.prep_target_us == 6000u, "paged target %llu", (unsigned long long)build.prep_target_us);
+    CHECK(build.prep_slice_us == 4000u, "paged slice %llu", (unsigned long long)build.prep_slice_us);
+    trspk_world_build_free(&build);
+    trspk_world_build_init(&build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL, TRSPK_PREP_TARGET_US_WEBGL2,
+        TRSPK_PREP_SLICE_US_WEBGL2);
+    CHECK(build.prep_target_us == 12000u, "WebGL2 target %llu", (unsigned long long)build.prep_target_us);
+    CHECK(build.prep_slice_us == 10000u, "WebGL2 slice %llu", (unsigned long long)build.prep_slice_us);
+    trspk_world_build_free(&build);
+    trspk_world_build_init(&build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, "7000", "3000", TRSPK_PREP_TARGET_US_WEBGL2,
+        TRSPK_PREP_SLICE_US_WEBGL2);
+    CHECK(build.prep_target_us == 7000u, "environment target %llu", (unsigned long long)build.prep_target_us);
+    CHECK(build.prep_slice_us == 3000u, "environment slice %llu", (unsigned long long)build.prep_slice_us);
+    trspk_world_build_free(&build);
+}
+
 int
 main(void)
 {
@@ -1869,6 +1907,7 @@ main(void)
     test_world_upload_failure_ends_with_its_build();
     test_stage_begun_before_the_step_after_a_swap();
     test_device_cap_decides_staging();
+    test_prep_budget_per_lane();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

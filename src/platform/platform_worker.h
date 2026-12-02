@@ -34,12 +34,19 @@
 
 struct TaskWorker_Wire;
 
+/* The most a worker may hold, on every platform (the owner's limit): the
+ * browser's worker module is linked with this as its maximum memory, a native
+ * worker thread's allocations are capped at it (ToriMem_WorkerCap), and every
+ * budget's heap_bytes is clamped to it. */
+#define PLATFORM_WORKER_HEAP_MAX ((size_t)128u * 1024u * 1024u)
+
 struct Platform_WorkerBudget
 {
     /* Worker threads this device can spare: 0 means none, run inline. */
     int workers;
-    /* What one worker's heap can hold (the browser: its module's memory;
-     * native: an admission limit on what one conversation may need). */
+    /* What one worker's heap can hold, at most PLATFORM_WORKER_HEAP_MAX (the
+     * browser: its module's memory; native: the cap its thread is held to).
+     * Admission keeps the open conversations' peaks within it. */
     size_t heap_bytes;
 };
 
@@ -64,7 +71,7 @@ Platform_Worker_Post(
     int size);
 
 /* One wire block that has arrived, or NULL. The caller owns it (a
- * TaskWorker_WireNew block in this side's heap). Never waits. */
+ * TaskWorker_Threaded_WireNew block in this side's heap). Never waits. */
 struct TaskWorker_Wire*
 Platform_Worker_Take(struct Platform_Worker* worker);
 

@@ -156,11 +156,14 @@ fixture_init(struct Fixture* fx)
     Assets_SetLoader(app->assets, ASSET_KIND_CONFIG, &loader);
     Assets_SetLoader(app->assets, ASSET_KIND_MODEL, &loader);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     /* The deferred queue App_TaskDetach queues on, its own as in App_Init:
      * a continuation there waits on the table's loads here. */
     app->background_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
     ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
     app->packet_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
     ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
     /* As App_Init: a loader's siblings, and a script's wait task, go on the

@@ -120,11 +120,6 @@ struct TaskWorker_WorldRebuildStart
     int32_t readbit[32];
     /* TORIRS_REBUILD_TIMING: the worker says what its build cost. */
     int32_t timing;
-    /* Diagnostics (TORIRS_WORLD_REBUILD_SCENE_SLICE_KB): the scene half is
-     * sent as parts of at most this many bytes (0: one part), as a half that
-     * cuts it at the part budget does -- so the client's gathering of the
-     * scene half's parts runs here too. */
-    int32_t scene_slice_bytes;
 };
 
 /* A GATHERED reply's head; `missing_count` (kind, id) int32 pairs follow,
@@ -139,6 +134,12 @@ struct TaskWorker_WorldRebuildGathered
     int32_t squares;
     int32_t locs;
     int32_t models;
+    /* What sizes the build (TaskWorker_WorldRebuild_PeakBytes): the loc
+     * placements in the squares, the faces of the distinct models, and the
+     * faces placed (each placement's models' faces, summed). */
+    int32_t placements;
+    int32_t model_faces;
+    int32_t placed_faces;
     int32_t reserved;
 };
 
@@ -189,25 +190,32 @@ struct TaskWorker_WorldRebuildBuilt
     int64_t part_bytes;
 };
 
+/*
+ * THE SCENE-SIZED ADMISSION FIGURE: what a world rebuild's worker half will
+ * hold at its peak (the build, then one part), from what its GATHERED reply
+ * counted (squares, locs, models), with the program's kept caches. Fitted to
+ * measured peaks (the worker cap's, natively; the module's memory in the
+ * browser is within 4 MB of it with linear growth) for a walk, towns and
+ * Civitas illa Fortis, with headroom: logs/taskq/rebuild_worker_web/NOTES.md.
+ * The client calls it on GATHERED, before BUILD, and gives it to
+ * TaskWorker_Threaded_Readmit; until GATHERED the open is admitted at the
+ * row's peak_bytes (the largest scene's).
+ */
+size_t
+TaskWorker_WorldRebuild_PeakBytes(struct TaskWorker_WorldRebuildGathered const* counts);
+
 /* ---- the client's messages ------------------------------------------------------ */
 
-/* `start` (a TaskWorker_BlockNew block of the start and what follows it) is
- * moved. THREAD ONLY (TaskWorker_ClientOpenThread): 1 when the conversation
- * is on a worker thread; 0 when it would not be, and nothing was opened. A
- * conversation that loses its thread ends (TaskWorker_ClientThreadLost); the
- * client does the rebuild its own way then (app_world_job.c, the inline
- * implementation). The half never runs inline in a session. */
-int
-TaskWorker_WorldRebuild_ClientOpen(
-    struct ToriRS_IOBatch* io,
-    struct TaskWorker_Client* client,
-    void* start);
-
-/* TEST PLACEMENT ONLY (world_rebuild_worker_test, the thread-against-inline
- * byte identity): an open placed as TaskWorker_ClientOpen places it, inline
- * on the game thread included. Nothing in the client calls it. */
+/* `start` (a TaskWorker_Threaded_BlockNew block of the start and what follows
+ * it) is moved. Only when TaskWorker_ClientChoose(io,
+ * TASKWORKER_KIND_WORLD_REBUILD, 0) has just said THREADED (or, in a test
+ * service, TEST_SERIAL): a real session's half never runs on the game thread.
+ * Where it would not get a thread the client runs TaskWorker_Inline_WorldRebuild
+ * (app/app_world_job.c, v3's sliced build) and opens nothing here. A
+ * conversation that loses its thread ends LOST (TaskWorker_ClientThreadLost);
+ * the client then starts the rebuild again inline. */
 void
-TaskWorker_WorldRebuild_TestOpenAnyPlacement(
+TaskWorker_WorldRebuild_ClientOpen(
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client,
     void* start);

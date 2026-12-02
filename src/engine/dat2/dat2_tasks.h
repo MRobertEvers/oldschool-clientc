@@ -106,6 +106,13 @@ CreateTask_Dat2SoundLoad(
     struct CacheProvider* provider,
     int sound_id);
 
+/** The dat2 audio loads whose render and decode are worker conversations
+ *  (the sound and music loads here): what the game thread's owner installs
+ *  (CacheProvider_SetAudioLoads, cache_mounts.c). Not the provider's vtable:
+ *  a provider in a worker program has no service to converse on. */
+struct CacheProviderAudioLoads const*
+Dat2_AudioLoadsThreaded(void);
+
 struct ToriRS_Task*
 CreateTask_Dat2IdkLoad(
     struct CacheProvider* provider,

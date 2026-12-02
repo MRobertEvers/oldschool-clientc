@@ -223,8 +223,10 @@ fixture_init(struct Fixture* fx)
     fx->asset_queue = ToriRS_TaskQueue_New();
     CacheProvider_SetAssetQueue(provider, fx->asset_queue);
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
+    /* One runner, one trigger state. */
+    ToriRS_TaskQueue_SetTriggers(fx->runner.queue, ToriRS_TaskQueue_Triggers(fx->asset_queue));
     ToriRS_TaskQueue_SetChildren(fx->runner.queue, fx->asset_queue);
-    fx->assets = Assets_New();
+    fx->assets = Assets_New(ToriRS_TaskQueue_Triggers(fx->asset_queue));
     Assets_SetLoader(fx->assets, ASSET_KIND_MODEL, &loader);
     fx->host.assets = fx->assets;
 }

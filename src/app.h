@@ -637,6 +637,12 @@ struct App
      * seek holds the screen (RenderSkip_Held) -- a driver's mode, not a
      * queue's, left out of the strict abort.
      */
+    /** The trigger state of this client's runner (task_trigger.h): the
+     *  frame, packet and background queues share it, because a task on one
+     *  waits on counts the others drop (ToriRS_TaskQueue_SetTriggers, App_Init),
+     *  and the assets table's awaiters park in it (Assets_New). Never a
+     *  global: a worker program owns its own. */
+    struct ToriRS_TriggerState trigger_state;
     /**
      * The frame queue (the parallel queue): parallel, pumped to a standstill
      * every App_RunOnce with no time limit (App_PumpAsync), and stepped by

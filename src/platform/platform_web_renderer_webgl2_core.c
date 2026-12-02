@@ -3955,7 +3955,8 @@ es3_renderer_new(
         renderer->tile_anim[tile] = (uint16_t)(TRSPK_VERTEX_GLES2_ANIM_STILL | (TRSPK_VERTEX_GLES2_ANIM_STILL << 8));
     trspk_pose_table_init(&renderer->poses);
     trspk_world_build_init(&renderer->build, renderer->vertex_format,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us());
+        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
+        TRSPK_PREP_TARGET_US_WEBGL2, TRSPK_PREP_SLICE_US_WEBGL2);
     {
         char const* timing = torirs_env_rebuild_timing();
         char const* low_memory = torirs_env_low_memory();
