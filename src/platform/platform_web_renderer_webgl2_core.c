@@ -3522,6 +3522,19 @@ es3_sequence_reset(struct TRSPK_Renderer_ES3* renderer)
     renderer->frame_stream_count = 0u;
 }
 
+void
+es3_sequence_trim(struct TRSPK_Renderer_ES3* renderer)
+{
+    assert(renderer);
+    /* Called at a pass's reset; a lane whose 2D staged indices before the
+     * world pass keeps its staging until a later swap finds it empty. */
+    if( renderer->ibo_staging_count != 0u )
+        return;
+    ToriMem_Free(ToriMem_Renderer(), renderer->ibo_staging);
+    renderer->ibo_staging = NULL;
+    renderer->ibo_staging_capacity = 0u;
+}
+
 static struct ES3DrawItem*
 es3_sequence_append(struct TRSPK_Renderer_ES3* renderer)
 {

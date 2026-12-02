@@ -1870,6 +1870,10 @@ es3_reserve_model_indices(struct TRSPK_Renderer_ES3* renderer, uint32_t needed);
 /* The draw sequence (see struct ES3DrawItem). */
 void
 es3_sequence_reset(struct TRSPK_Renderer_ES3* renderer);
+/* Free the index staging while it is empty (after a world swap), so it
+ * regrows to the new scene's need; a no-op while it holds indices. */
+void
+es3_sequence_trim(struct TRSPK_Renderer_ES3* renderer);
 void
 es3_sequence_push_indexed(
     struct TRSPK_Renderer_ES3* renderer,
