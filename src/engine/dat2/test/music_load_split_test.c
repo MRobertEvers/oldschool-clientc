@@ -331,6 +331,8 @@ run_song(
     TaskWorker_ServicePump(workers, threads, pump_ms);
     bc = dat2_buildcache_new();
     provider = dat2_buildcache_as_provider(bc);
+    /* As the game thread's owner does (cache_mounts.c). */
+    CacheProvider_SetAudioLoads(provider, Dat2_AudioLoadsThreaded());
     CacheProvider_SetProfile(provider, &profile);
     CacheProvider_SetAssetQueue(provider, parallel.queue);
     /* One runner: a load joins its compute half there (task_trigger.h). */

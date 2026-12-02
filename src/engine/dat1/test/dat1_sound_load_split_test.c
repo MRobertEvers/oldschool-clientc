@@ -153,6 +153,8 @@ lane_open(
     TaskProf_SetSlowTask(&lane->parallel, UINT64_MAX / 2);
     lane->bc = dat1_buildcache_new();
     lane->provider = dat1_buildcache_as_provider(lane->bc);
+    /* As the game thread's owner does (cache_mounts.c). */
+    CacheProvider_SetAudioLoads(lane->provider, Dat1_AudioLoadsThreaded());
     CacheProvider_SetProfile(lane->provider, &lane->profile);
     CacheProvider_SetAssetQueue(lane->provider, lane->parallel.queue);
     /* One runner: a load joins its compute half there (task_trigger.h). */

@@ -1020,7 +1020,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/rs_game_events.c \
 	game/rs_worldmap.c \
 	game/rs_worldmap_render.c \
-	cs2vm2/cs2_opcode_meta.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/proctex/proctex_generator.c engine/cs2vm2_script_from_rscache.c \
+	cs2vm2/cs2_opcode_meta.c engine/cache_provider.c engine/cache_provider_audio.c engine/cache_provider_obj_index.c engine/proctex/proctex_generator.c engine/cs2vm2_script_from_rscache.c \
 	engine/cache_mounts.c \
 	engine/cs2_opcode_dialect.c \
 	engine/torirs_lru.c \
@@ -6242,6 +6242,14 @@ test-taskworker: $(TASKWORKER_TEST_BIN)
 #   taskworker_test.exe <directory holding cache.osrs242>
 taskworker-test-exe: $(TASKWORKER_TEST_BIN)
 	@echo "built $(TASKWORKER_TEST_BIN): on Windows run  taskworker_test.exe <dir holding cache.$(OSRS_REV)>"
+# A provider instance's own budgets and the seams its owner supplies (audio
+# loads, boot marks): engine/test/cache_provider_budget_test.c. Asserts live.
+.PHONY: test-cache-provider-budgets
+test-cache-provider-budgets: $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/cache_provider_budget_test$(PLATFORM_EXE_SUFFIX) \
+		engine/test/cache_provider_budget_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/cache_provider_budget_test$(PLATFORM_EXE_SUFFIX)
+
 # The world rebuild's worker half alone (taskworker/test/world_rebuild_worker_test.c):
 # a list of scenes, each conversation inline and on a native worker thread, the
 # parts compared byte for byte; `concurrent` runs both at once. Links every

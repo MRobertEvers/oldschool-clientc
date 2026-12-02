@@ -23,7 +23,6 @@
 #include "engine/dat2/dat2_tasks.h"
 
 #include "asyncio.h"
-#include "boot_telemetry.h"
 #include "cache/rscache_io.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_resident.h"
@@ -156,7 +155,7 @@ Task_Dat2ResidentLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_BootTelemetry_Mark("resident:start");
+    CacheProvider_BootMark(&task->bc->base, "resident:start");
     /* Each table's reference table, where the profile's preload did not open
      * it. One at a time: there are two, and each is one small read. */
     for( task->at = 0; task->at < RESIDENT_TABLE_COUNT; task->at++ )
@@ -226,7 +225,7 @@ Task_Dat2ResidentLoad_Run(
     /* The wall time is the boot report's (TORIRS_BOOT_STATS=1; the page's
      * telemetry): the gap from resident:start. Not printed here, so a run's
      * log stays the same run to run. */
-    ToriRS_BootTelemetry_Mark("resident:filled");
+    CacheProvider_BootMark(&task->bc->base, "resident:filled");
 
     PT_END(&task->pt);
 }

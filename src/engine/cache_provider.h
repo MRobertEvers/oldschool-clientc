@@ -44,6 +44,78 @@ enum CacheProviderMissKind
 };
 
 struct CfgStore;
+struct CacheProvider;
+
+/*
+ * THE AUDIO LOADS, supplied by the provider's OWNER (CacheProvider_SetAudioLoads),
+ * not named by the provider's vtable: today's sound and music loads are
+ * clients of a worker conversation (taskworker/taskworker_sound_render.h,
+ * taskworker_sample_decode.h), and a provider that named them could not be
+ * built where there is no TaskWorker service -- in a worker program, whose
+ * provider is a second instance of this one (logs/taskq/worker_loading_path).
+ * The game thread's owner (cache_mounts.c) installs its cache family's
+ * (Dat2_AudioLoadsThreaded, Dat1_AudioLoadsThreaded). A provider given none
+ * loads no audio: CreateTask_SoundLoad and CreateTask_MusicLoad answer NULL,
+ * as they did for a vtable without the entry.
+ */
+struct CacheProviderAudioLoads
+{
+    /**
+     * Make sound effect `sound_id` resident as rendered PCM.
+     *
+     * dat1 ignores the id and decodes the whole `sounds.dat` bank in one pass —
+     * it is a single blob, so there is nothing cheaper to do, and the reference
+     * unpacks it at load time for the same reason. dat2 loads just that id's
+     * archive. Either way the caller awaits the task and then asks
+     * CacheProvider_SoundGet.
+     */
+    struct ToriRS_Task* (*Task_SoundLoad)(
+        struct CacheProvider* provider,
+        int sound_id);
+
+    /**
+     * Load a music track (or jingle) and everything it needs to play.
+     *
+     * dat2 only: the music tables (6, 11, 14, 15) do not exist in a dat1 cache,
+     * whose era had no streamed soundbank. NULL there rather than an empty task,
+     * so the caller can tell "this cache has no music" from "the load failed".
+     */
+    struct ToriRS_Task* (*Task_MusicLoad)(
+        struct CacheProvider* provider,
+        struct ToriRS_MusicPlayer* player,
+        int song_id,
+        int source);
+};
+
+/*
+ * THE INSTANCE'S CACHE BUDGETS (CacheProvider_SetBudgets): parameters of one
+ * provider, set by its owner. The game thread's are CacheProvider_BudgetsDefault
+ * (what a trim keeps, and no ceiling on insert). A worker's provider sets
+ * ceilings that fit its heap.
+ *
+ *   *_keep        what CacheProvider_TrimDerivedCaches keeps (least recently
+ *                 used first out), at the seam between builds.
+ *   *_insert_max  0: no ceiling between trims. Otherwise an insert that takes
+ *                 the cache past it evicts, least recently used first, down to
+ *                 three quarters of it -- but never an entry touched since the
+ *                 last CacheProvider_BudgetMark: a build in progress marks at
+ *                 its start, and everything it has read or added since is
+ *                 what it still needs. When only such entries are left the
+ *                 cache stays over its ceiling (CacheProvider::budget_overruns
+ *                 counts it) rather than lose a record under a build.
+ *
+ * Entry counts, not bytes: the provider does not know what a decoded record
+ * occupies.
+ */
+struct CacheProviderBudgets
+{
+    size_t model_keep;
+    size_t sprite_keep;
+    size_t map_square_keep;
+    size_t model_insert_max;
+    size_t sprite_insert_max;
+    size_t map_square_insert_max;
+};
 
 struct CacheProvider
 {
@@ -342,7 +414,62 @@ struct CacheProvider
      */
     int cs2jit_enabled;
     struct CS2JitCache* cs2jit;
+
+    /** The audio loads its owner supplied (see struct CacheProviderAudioLoads);
+     *  NULL: this provider loads no audio. Borrowed, static storage. */
+    struct CacheProviderAudioLoads const* audio_loads;
+
+    /** Where the boot's loads report their marks (CacheProvider_SetBootMark):
+     *  the game thread's boot telemetry. NULL: nobody is told. The provider
+     *  holds no clock and no report of its own. */
+    void (*boot_mark)(void* user, char const* name);
+    void* boot_mark_user;
+
+    /** The instance's cache budgets (struct CacheProviderBudgets). */
+    struct CacheProviderBudgets budgets;
+    /** derived_clock at the last CacheProvider_BudgetMark: an entry whose
+     *  last_used is above it is held against an insert's eviction. */
+    uint64_t budget_mark;
+    /** Inserts that left a cache over its ceiling because every entry left
+     *  was held (struct CacheProviderBudgets). */
+    uint64_t budget_overruns;
 };
+
+/** Install the audio loads (struct CacheProviderAudioLoads). Once. */
+void
+CacheProvider_SetAudioLoads(
+    struct CacheProvider* provider,
+    struct CacheProviderAudioLoads const* loads);
+
+/** Tell `fn(user, name)` of each boot mark the provider's loads make. Once. */
+void
+CacheProvider_SetBootMark(
+    struct CacheProvider* provider,
+    void (*fn)(void* user, char const* name),
+    void* user);
+
+/** A boot load reached `name` (the hook copies what it keeps): told to the
+ *  owner's hook, if any. */
+void
+CacheProvider_BootMark(
+    struct CacheProvider* provider,
+    char const* name);
+
+/** The game thread's budgets: what a trim keeps today, no insert ceiling. */
+struct CacheProviderBudgets
+CacheProvider_BudgetsDefault(void);
+
+/** Set this instance's budgets (struct CacheProviderBudgets). A ceiling, when
+ *  set, is at least its keep. */
+void
+CacheProvider_SetBudgets(
+    struct CacheProvider* provider,
+    struct CacheProviderBudgets const* budgets);
+
+/** From here, every entry read or added is held against an insert's eviction
+ *  until the next mark: a build calls it at its start. */
+void
+CacheProvider_BudgetMark(struct CacheProvider* provider);
 
 /** The assets table loads go through. See `assets`. */
 void
@@ -529,31 +656,6 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_SpotanimLoad)(
         struct CacheProvider* provider,
         int spotanim_id);
-    /**
-     * Make sound effect `sound_id` resident as rendered PCM.
-     *
-     * dat1 ignores the id and decodes the whole `sounds.dat` bank in one pass —
-     * it is a single blob, so there is nothing cheaper to do, and the reference
-     * unpacks it at load time for the same reason. dat2 loads just that id's
-     * archive. Either way the caller awaits the task and then asks
-     * CacheProvider_SoundGet.
-     */
-    struct ToriRS_Task* (*Task_SoundLoad)(
-        struct CacheProvider* provider,
-        int sound_id);
-
-    /**
-     * Load a music track (or jingle) and everything it needs to play.
-     *
-     * dat2 only: the music tables (6, 11, 14, 15) do not exist in a dat1 cache,
-     * whose era had no streamed soundbank. NULL there rather than an empty task,
-     * so the caller can tell "this cache has no music" from "the load failed".
-     */
-    struct ToriRS_Task* (*Task_MusicLoad)(
-        struct CacheProvider* provider,
-        struct ToriRS_MusicPlayer* player,
-        int song_id,
-        int source);
     struct ToriRS_Task* (*Task_IdkLoad)(
         struct CacheProvider* provider,
         int idk_id);
@@ -1392,6 +1494,10 @@ CacheProvider_SoundHas(
 void
 CacheProvider_SoundsCleanup(struct CacheProvider* provider);
 
+/* The sound renders in flight (Begin / End / Finish) are the audio loads'
+ * seam with the worker service: defined in engine/cache_provider_audio.c, so
+ * the provider itself names no service. */
+
 /** The sound load `task` opened the render of `sound_id`, on `workers`. */
 void
 CacheProvider_SoundRenderBegin(
@@ -1809,9 +1915,10 @@ CreateTask_SoundLoad(
     struct CacheProvider* provider,
     int sound_id)
 {
-    if( !provider->vtable->Task_SoundLoad )
+    assert(provider);
+    if( !provider->audio_loads || !provider->audio_loads->Task_SoundLoad )
         return NULL;
-    return provider->vtable->Task_SoundLoad(provider, sound_id);
+    return provider->audio_loads->Task_SoundLoad(provider, sound_id);
 }
 
 /** Music track/jingle load. NULL when the cache has no music tables. */
@@ -1823,9 +1930,9 @@ CreateTask_MusicLoad(
     int source)
 {
     assert(provider);
-    if( !provider->vtable->Task_MusicLoad )
+    if( !provider->audio_loads || !provider->audio_loads->Task_MusicLoad )
         return NULL;
-    return provider->vtable->Task_MusicLoad(provider, player, song_id, source);
+    return provider->audio_loads->Task_MusicLoad(provider, player, song_id, source);
 }
 
 static inline struct ToriRS_Task*

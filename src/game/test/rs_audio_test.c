@@ -20,6 +20,8 @@
  */
 
 #include "audio/torirs_audio.h"
+#include "engine/dat2/dat2_tasks.h"
+#include "engine/dat1/dat1_tasks.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include <toridraw.h>
@@ -843,6 +845,7 @@ harness_init(
         PlatformX_IO_InitDat1Disk(harness->px, harness->dat1_disk);
         harness->dat1_bc = dat1_buildcache_new();
         harness->provider = dat1_buildcache_as_provider(harness->dat1_bc);
+        CacheProvider_SetAudioLoads(harness->provider, Dat1_AudioLoadsThreaded());
     }
     else
     {
@@ -857,6 +860,7 @@ harness_init(
         PlatformX_IO_InitDat2Disk(harness->px, harness->dat2_disk);
         harness->dat2_bc = dat2_buildcache_new();
         harness->provider = dat2_buildcache_as_provider(harness->dat2_bc);
+        CacheProvider_SetAudioLoads(harness->provider, Dat2_AudioLoadsThreaded());
     }
     CacheProvider_SetProfile(harness->provider, profile);
     CacheProvider_SetAssetQueue(harness->provider, harness->task_queue);
