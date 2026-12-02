@@ -322,8 +322,12 @@ wr_ids_free(struct WRIds* s)
 
 struct WRGroup
 {
-    struct RSCache_Dat2DiskArchive* archive;
+    /* The members, in one block (RSCache_FileListNewFromDecodeShared): the
+     * loc group is 63,476 members of ~35 bytes, which as their own
+     * allocations cost a header each, and the decompressed group they were
+     * split from is not kept. */
     struct RSCache_FileList* files;
+    char* blob;
     /* file id -> index in `files`, -1 where the group has none. */
     int* index_of;
     int id_limit;
@@ -334,8 +338,8 @@ wr_group_free(void* p)
 {
     struct WRGroup* group = p;
 
-    RSCache_FileListFree(group->files);
-    RSCache_Dat2DiskArchiveFree(group->archive);
+    if( group->files )
+        RSCache_FileListFreeShared(group->files, group->blob);
     ToriMem_Free(ToriMem_Assets(), group->index_of);
     ToriMem_Free(ToriMem_Assets(), group);
 }
@@ -431,6 +435,11 @@ struct TaskWorker_WorldRebuild
     double store_wait_ms;
     int gather_rounds;
 
+    /* The gathered records were freed: the models and the squares' locs once
+     * the build left SCENERY (their last reader), the rest at BUILT. */
+    int models_released;
+    int records_released;
+
     /* The build. */
     struct ToriDraw_Scene* scene;
     struct World* world;
@@ -446,6 +455,9 @@ struct TaskWorker_WorldRebuild
     int element_count;
     int* part_starts;
     int element_part_count;
+    /* The element parts are out and the scene's elements were freed: only
+     * the scene half can be asked for now. */
+    int elements_released;
     int64_t part_bytes;
     /* Measured: the time to write the parts (both passes of each). */
     double serialize_ms;
@@ -478,11 +490,14 @@ wr_missing(
 
 /* ---- the half's asset source ------------------------------------------------------- */
 
+/* Each asks its record of a half that still holds it: a released map reads
+ * as "absent", which would place nothing instead of failing. */
 static struct ToriRS_Location*
 wras_location(
     void* ud,
     int loc_id)
 {
+    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
     return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->locs, loc_id);
 }
 
@@ -491,6 +506,7 @@ wras_map_terrain(
     void* ud,
     int map_id)
 {
+    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
     return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->terrain, map_id);
 }
 
@@ -499,6 +515,7 @@ wras_map_scenery(
     void* ud,
     int map_id)
 {
+    assert(!((struct TaskWorker_WorldRebuild*)ud)->models_released);
     return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->scenery, map_id);
 }
 
@@ -507,6 +524,7 @@ wras_flotype(
     void* ud,
     int flo_id)
 {
+    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
     return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->overlays, flo_id);
 }
 
@@ -515,6 +533,7 @@ wras_underlay(
     void* ud,
     int underlay_id)
 {
+    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
     return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->underlays, underlay_id);
 }
 
@@ -523,6 +542,7 @@ wras_texture(
     void* ud,
     int texture_id)
 {
+    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
     return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->textures, texture_id);
 }
 
@@ -535,6 +555,7 @@ wras_texture_is_sd(
 {
     void* value;
 
+    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
     if( !wr_map_find(&((struct TaskWorker_WorldRebuild*)ud)->texture_sd, texture_id, &value) )
         return true;
     return value != NULL;
@@ -545,6 +566,7 @@ wras_model(
     void* ud,
     int model_id)
 {
+    assert(!((struct TaskWorker_WorldRebuild*)ud)->models_released);
     return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->models, model_id);
 }
 
@@ -783,10 +805,10 @@ wr_keep_group(
     }
     group = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*group));
     assert(group);
-    group->archive = archive;
-    group->files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
+    group->files = RSCache_FileListNewFromDecodeShared(archive->data, archive->data_size, archive->file_count, &group->blob);
     if( !group->files )
     {
+        RSCache_Dat2DiskArchiveFree(archive);
         wr_group_free(group);
         return;
     }
@@ -802,6 +824,8 @@ wr_keep_group(
         group->index_of[i] = -1;
     for( int i = 0; i < archive->file_count && i < group->files->file_count; i++ )
         group->index_of[archive->file_ids ? archive->file_ids[i] : i] = i;
+    /* The members are in the group's one block: the archive goes. */
+    RSCache_Dat2DiskArchiveFree(archive);
     /* The configs table's few groups (underlays, overlays, OldSchool's locs)
      * are the program's, decoded once; a sharded loc table's (RS2, one group
      * per 256 locs) are this half's, so its many shards never fill the
@@ -1078,8 +1102,15 @@ enum
     WR_MODEL_LENT_FIRST,
 };
 
-/* An element part's budget: a part is one block, which crosses as one message. */
-#define WR_PART_BUDGET_BYTES (16u * 1024u * 1024u)
+/* An element part's budget: a part is one block, which crosses as one message.
+ * Each is made, handed over and freed before the next, so the half holds the
+ * built scene plus ONE part: at 16 MB that part was the conversation's peak
+ * (Civitas: 102 MB tracked at part 1, 92 at the build). 4 MB keeps it under
+ * the build's own peak, and under ToriMem's big-block line, for ~2% more
+ * bytes (a shared model is written again in each part that names it) and
+ * about three times the round trips (Civitas: 17 parts for 5;
+ * logs/taskq/civitas_mem/NOTES.md). */
+#define WR_PART_BUDGET_BYTES (4u * 1024u * 1024u)
 
 static void
 wr_keyset_clear(struct WRKeySet* set)
@@ -1375,6 +1406,39 @@ wr_gathered_block(struct TaskWorker_WorldRebuild* self)
     for( int i = 0; i < self->want_seqs.count; i++ )
         *at++ = self->want_seqs.items[i];
     return block;
+}
+
+static void wr_free_location(void* p);
+static void wr_free_terrain(void* p);
+static void wr_free_scenery(void* p);
+static void wr_free_flotype(void* p);
+static void wr_free_model(void* p);
+
+/* The decoded models and the squares' loc lists: read only while the build
+ * places scenery (world_scenery.u.c, world_builder_square_scenery_step). */
+static void
+wr_release_models(struct TaskWorker_WorldRebuild* self)
+{
+    assert(!self->models_released);
+    wr_map_free(&self->models, wr_free_model);
+    wr_map_free(&self->scenery, wr_free_scenery);
+    self->models_released = 1;
+}
+
+/* Everything else gathered: after the build nothing reads a record (the
+ * parts are the scene's and the World's own copies). */
+static void
+wr_release_records(struct TaskWorker_WorldRebuild* self)
+{
+    assert(self->models_released);
+    assert(!self->records_released);
+    wr_map_free(&self->terrain, wr_free_terrain);
+    wr_map_free(&self->underlays, wr_free_flotype);
+    wr_map_free(&self->overlays, wr_free_flotype);
+    wr_map_free(&self->locs, wr_free_location);
+    wr_map_free(&self->textures, wr_texture_free);
+    wr_map_free(&self->texture_sd, NULL);
+    self->records_released = 1;
 }
 
 /* ---- the protothread ------------------------------------------------------------------- */
@@ -1721,6 +1785,10 @@ TaskWorker_WorldRebuild_Run(
 
         self->build_ms += wr_now_ms() - t0;
         self->units = self->builder->build.units;
+        /* The models and the squares' locs are read only while the build
+         * places scenery: freed once it has left that stage. */
+        if( !self->models_released && self->builder->build.stage > WORLD_BUILD_STAGE_SCENERY )
+            wr_release_models(self);
         if( done )
             break;
         TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
@@ -1742,8 +1810,14 @@ TaskWorker_WorldRebuild_Run(
                 wr_now_ms() - t0);
     }
     TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_BUILT, wr_built_block(self));
+    /* After the build nothing reads a gathered record. */
+    wr_release_records(self);
 
-    /* PART i, as asked; the built scene is held until DONE. */
+    /* PART i, as asked. The element parts come first, the scene half last
+     * (the client's order): the elements and their models are freed before
+     * the scene half is written, which reads only the World, so the scene
+     * half's block reuses their memory instead of adding to it. The World
+     * and the builder are held until DONE. */
     for( ;; )
     {
         TASKWORKER_AWAIT_MESSAGE(&self->pt, in);
@@ -1756,6 +1830,13 @@ TaskWorker_WorldRebuild_Run(
 
             assert(size == (int)sizeof(part));
             memcpy(&part, message, sizeof(part));
+            /* After the scene half, no element part: its elements are gone. */
+            assert(!self->elements_released || part == self->element_part_count);
+            if( part == self->element_part_count && !self->elements_released )
+            {
+                ToriDraw_SceneClearPool(self->scene, self->builder->static_pool);
+                self->elements_released = 1;
+            }
             TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_PART_BYTES, wr_part_block(self, part));
         }
     }

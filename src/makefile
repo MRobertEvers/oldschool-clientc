@@ -1669,8 +1669,10 @@ endif
 # The web lane's worker module (taskworker/taskworker.h, platform/
 # platform_worker_web.js): what a Web Worker the page starts runs, beside the
 # client's module. It links the worker program, the pairs and the cache format
-# and nothing of the App, with a heap of its own: INITIAL 8 MB, growing to at
-# most 1 GB; Platform_Worker_Budget reports the room a device gives it (a
+# and nothing of the App, with a heap of its own: INITIAL 8 MB, growing 4 MB at
+# a time (not by a fifth: the memory size is what the worker's budget holds it
+# to, and the geometric step left Civitas's 107 MB heap in 125 MB) to at most
+# 1 GB; Platform_Worker_Budget reports the room a device gives it (a
 # quarter of navigator.deviceMemory). A heap that grew is given back when the
 # worker is stopped (idle, TASKWORKER_IDLE_MS). The page loads it through
 # web/torirs_worker.js.
@@ -1716,6 +1718,7 @@ WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_e
 WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/platform/platform_web_worker_io.js
 WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
 	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=1073741824 \
+	-sMEMORY_GROWTH_LINEAR_STEP=4194304 \
 	-sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 \
 	-sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
 	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
