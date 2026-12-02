@@ -386,6 +386,29 @@ TaskWorker_ProgramKeepRefTable(
     int table,
     struct RSCache_ReferenceTable* decoded);
 
+/*
+ * Something else a pair decodes once per program and its halves share
+ * read-only (the music samples' Vorbis setup): by a key the pair chooses,
+ * kept until the program ends, as a reference table is, with the same caveat
+ * for a live reload. Made from the store's bytes (or the same bytes a client
+ * read and stored), so a fresh program makes it again the same.
+ */
+void*
+TaskWorker_ProgramKept(
+    struct TaskWorker_Program* program,
+    uint32_t key);
+
+/* Keep `value` (taken) under `key`, which must not be kept yet; the program
+ * frees it with `free_value` when it ends. */
+void
+TaskWorker_ProgramKeep(
+    struct TaskWorker_Program* program,
+    uint32_t key,
+    void* value,
+    void (*free_value)(void*));
+
+#define TASKWORKER_PROGRAM_KEPT_MAX 8
+
 /* The half is going away: forget its read, if one is out. */
 void
 TaskWorker_InboxRetire(struct TaskWorker_Inbox* inbox);

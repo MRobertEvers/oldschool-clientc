@@ -198,6 +198,14 @@ struct TaskWorker_Program
     int read_cap;
     /* Decoded reference tables, by on-disk table. */
     struct RSCache_ReferenceTable* ref_tables[256];
+    /* What pairs keep besides (TaskWorker_ProgramKeep). */
+    struct
+    {
+        uint32_t key;
+        void* value;
+        void (*free_value)(void*);
+    } kept[TASKWORKER_PROGRAM_KEPT_MAX];
+    int kept_count;
     /* A worker thread's: the halves it hosts, and the batch they run in. */
     struct TaskWorker_Hosted* hosted;
     int hosted_count;
@@ -242,6 +250,8 @@ TaskWorker_ProgramFree(struct TaskWorker_Program* program)
     for( int i = 0; i < 256; i++ )
         if( program->ref_tables[i] )
             RSCache_ReferenceTableFree(program->ref_tables[i]);
+    for( int i = 0; i < program->kept_count; i++ )
+        program->kept[i].free_value(program->kept[i].value);
     TaskWorkerStore_Free(program->store);
     if( program->io )
         ToriRS_IOBatch_Free(program->io);
@@ -295,6 +305,36 @@ TaskWorker_ProgramKeepRefTable(
     if( program->ref_tables[table] )
         RSCache_ReferenceTableFree(program->ref_tables[table]);
     program->ref_tables[table] = decoded;
+}
+
+void*
+TaskWorker_ProgramKept(
+    struct TaskWorker_Program* program,
+    uint32_t key)
+{
+    assert(program);
+    for( int i = 0; i < program->kept_count; i++ )
+        if( program->kept[i].key == key )
+            return program->kept[i].value;
+    return NULL;
+}
+
+void
+TaskWorker_ProgramKeep(
+    struct TaskWorker_Program* program,
+    uint32_t key,
+    void* value,
+    void (*free_value)(void*))
+{
+    assert(program);
+    assert(value);
+    assert(free_value);
+    assert(!TaskWorker_ProgramKept(program, key));
+    assert(program->kept_count < TASKWORKER_PROGRAM_KEPT_MAX);
+    program->kept[program->kept_count].key = key;
+    program->kept[program->kept_count].value = value;
+    program->kept[program->kept_count].free_value = free_value;
+    program->kept_count++;
 }
 
 static void
