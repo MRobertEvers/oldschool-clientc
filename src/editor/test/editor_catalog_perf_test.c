@@ -1032,13 +1032,21 @@ test_atlas(const char* root)
     }
     {
         /* an unknown request flag, or a body that is not one u32, ends the
-         * session (0), as any malformed frame does */
+         * session (0), as any malformed frame does. "Unknown" is the lowest
+         * bit no request flag uses (2 was unknown until it became NOWAIT),
+         * and the top bit. */
+        const uint32_t known = TORIRSMAPED_CATALOG_SQUARES_LOCS | TORIRSMAPED_CATALOG_SQUARES_NOWAIT;
+        const uint32_t unknown = ~known & (known + 1u);
         uint8_t body[8] = { 0 };
         int with_locs = 0;
-        ToriRSMapEd_WriteU32(body, 2);
         memset(&answer, 0, sizeof(answer));
+        ToriRSMapEd_WriteU32(body, unknown);
         CHECK(!ToriRSMapEdCatalog_HandleSquares(catalog, &doc, body, 4, &with_locs, &answer),
-            "an unknown CATALOG_SQUARES flag is refused");
+            "an unknown CATALOG_SQUARES flag (0x%x) is refused", (unsigned)unknown);
+        ToriRSMapEd_WriteU32(body, known | 0x80000000u);
+        CHECK(!ToriRSMapEdCatalog_HandleSquares(catalog, &doc, body, 4, &with_locs, &answer),
+            "an unknown CATALOG_SQUARES flag beside the known ones is refused");
+        ToriRSMapEd_WriteU32(body, unknown);
         CHECK(!ToriRSMapEdCatalog_HandleSquares(catalog, &doc, body, 8, &with_locs, &answer),
             "a CATALOG_SQUARES body that is not one u32 is refused");
     }
