@@ -17656,11 +17656,18 @@ ToriRSServer_ScriptsResumeNamedialog(
     const uint8_t* text,
     int len)
 {
-    struct SSVM_State* state = srv->active_player->active_script;
+    struct SSVM_State* state;
     char* copy;
 
-    if( !srv->scripts_ok || !state || state->execution != SSVM_NAMEDIALOG ||
-        !text || len < 0 )
+    assert(srv);
+    assert(srv->active_player);
+    assert(text);
+    assert(len >= 0);
+    /* The reply's length is the var-byte frame's (at most 254 characters,
+     * deob CS2 3105/3106: p1 length + 1, then the string), so the copy below
+     * is bounded by the wire. Nothing waiting for it is a live state. */
+    state = srv->active_player->active_script;
+    if( !srv->scripts_ok || !state || state->execution != SSVM_NAMEDIALOG )
         return 0;
     copy = SSVM_StrPoolDupLen(&state->pool, (const char*)text, (size_t)len);
     if( !copy )
