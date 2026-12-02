@@ -50,10 +50,12 @@ enum
  * not answering reached here with no config reference table, sized the store
  * from garbage and died three steps later as "torimem: FATAL: calloc size
  * overflows", naming nothing (2026-12-01). A server that is merely not up yet
- * never reaches this: its reads wait in the producer (src/web/torirs_js5.js,
- * the native client's JS5 metadata barrier) and this task waits on them. What
- * arrives here is an answer, and an answer without these is a broken cache
- * or a producer that has given up for good.
+ * never reaches this: in a browser its reads wait in the producer
+ * (src/web/torirs_js5.js) and this task waits on them; a native client with a
+ * JS5 backing does not start its boot before the metadata barrier
+ * (MainExecutor_PrepareJs5Cache). What arrives here is an answer, and an
+ * answer without these is a broken cache or a producer that has given up for
+ * good.
  */
 static void
 cfgstore_gather_die(char const* fmt, ...)
