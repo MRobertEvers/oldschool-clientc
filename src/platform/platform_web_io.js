@@ -981,18 +981,6 @@ mergeInto(LibraryManager.library, {
       }
     },
 
-    /*
-     * Hand raw container bytes to the cache format's own decoder.
-     *
-     * The decode is C (platform_web_api.c -> 3rd/rscache) and deliberately so:
-     * container framing, bzip2, gzip and XTEA have one implementation in this
-     * tree and this is not the place to grow a second. A wrong decode does not
-     * throw, it yields a plausible archive, so a JavaScript reimplementation
-     * would be wrong in ways nothing downstream could catch.
-     *
-     * Bytes cross by copy into a scratch buffer rather than by view, because
-     * the decoder owns and reallocates what it is given.
-     */
     /* Could this dat2 read of `size` stored bytes go to the worker thread
      * (ToriPlatform_WorkerDecode_Could and the size)? Never a keyed read. */
     workerCould: function (req, size) {
@@ -1022,6 +1010,18 @@ mergeInto(LibraryManager.library, {
       }
     },
 
+    /*
+     * Hand raw container bytes to the cache format's own decoder.
+     *
+     * The decode is C (platform_web_api.c -> 3rd/rscache) and deliberately so:
+     * container framing, bzip2, gzip and XTEA have one implementation in this
+     * tree and this is not the place to grow a second. A wrong decode does not
+     * throw, it yields a plausible archive, so a JavaScript reimplementation
+     * would be wrong in ways nothing downstream could catch.
+     *
+     * Bytes cross by copy into a scratch buffer rather than by view, because
+     * the decoder owns and reallocates what it is given.
+     */
     decodeArchive: function (bytes, table, archive, xteaKey) {
       const scratch = _malloc(bytes.length);
       if (!scratch) { throw new Error(`torirs: out of memory for a ${bytes.length} byte container`); }
