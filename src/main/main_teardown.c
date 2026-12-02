@@ -1,3 +1,4 @@
+#include "cfgstore/cfgstore.h"
 #include "main/main_internal.h"
 
 /** Every exit from main goes through here: the app frees what it owns, then
@@ -7,6 +8,8 @@ MainTeardown_Shutdown(struct MainHost* host, struct App* a)
 {
     assert(host);
     App_Shutdown(a);
+    CfgStore_Free(host->cfgstore);
+    host->cfgstore = NULL;
 #if MAIN_LAUNCH_SERVICE
     /* Before the exit walk: its atexit twin ran after ToriMem_Shutdown. */
     MainLaunch_Free();

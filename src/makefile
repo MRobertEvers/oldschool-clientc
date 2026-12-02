@@ -797,6 +797,7 @@ MAIN_SRCS = main.c \
 	main/main_boot_app.c \
 	main/main_boot_net.c \
 	main/main_boot_window.c \
+	main/main_cfgstore.c \
 	main/main_canvas.c \
 	main/main_config.c \
 	main/main_dump.c \
@@ -827,6 +828,7 @@ MAIN_SRCS = main.c \
 
 SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	$(TORIMEM_SRCS) \
+	cfgstore/cfgstore.c cfgstore/cfgstore_build.c cfgstore/cfgstore_disk.c \
 	app/app_audio.c \
 	app/app_boot.c \
 	app/app_device_lock.c \
@@ -3537,6 +3539,31 @@ bench-cfgstore: $(OBJ_DIR) $(CFGSTORE_LIBS) $(OBJ_DIR)/hmap.o
 		engine/torirs_component_hook.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c \
 		cs2vm2/cs2vm2_profiling.c $(CFGSTORE_LIBS) $(OBJ_DIR)/hmap.o $(LDFLAGS)
 	./$(OBJ_DIR)/cfgstore_bench$(PLATFORM_EXE_SUFFIX) $(CFGSTORE_CACHE) $(CFGSTORE_TRACE)
+
+# The store's build and lookups in WebAssembly, on the same bytes as natively.
+#   make -C src cfgstore-bundle CFGSTORE_BUNDLE=<out> [CFGSTORE_CACHE=..] [CFGSTORE_TRACE=..]
+#   make -C src wasm-bench-cfgstore CFGSTORE_BUNDLE=<bundle>
+# then open $(OBJ_DIR)/cfgstore_wasm/cfgstore_wasm_bench.html in a browser
+# (served over http); its console prints the numbers. The native run of the
+# same program: ./$(OBJ_DIR)/cfgstore_wasm_bench run <bundle>.
+CFGSTORE_WASM_SRCS = $(TORIMEM_SRCS) $(CFGSTORE_SRCS) cfgstore/test/cfgstore_wasm_bench.c \
+		$(RSCACHE_DIR)/rscache_unity.c $(REPO_ROOT)/3rd/bzip/bzip.c $(REPO_ROOT)/3rd/bzip/bzip_encode.c \
+		$(REPO_ROOT)/3rd/miniz/miniz.c $(REPO_ROOT)/3rd/xteas/xteas.c
+CFGSTORE_WASM_INC = -I. -I$(REPO_ROOT) -I$(RSCACHE_DIR)/include -I$(RSCACHE_DIR)/src -I$(REPO_ROOT)/3rd \
+		-I$(REPO_ROOT)/3rd/bzip -I$(REPO_ROOT)/3rd/miniz -I$(REPO_ROOT)/3rd/xteas
+
+.PHONY: cfgstore-bundle wasm-bench-cfgstore
+$(OBJ_DIR)/cfgstore_wasm_bench$(PLATFORM_EXE_SUFFIX): $(CFGSTORE_WASM_SRCS) | $(OBJ_DIR)
+	cc -std=c11 -O3 -DNDEBUG -w $(CFGSTORE_WASM_INC) -o $@ $(CFGSTORE_WASM_SRCS) -lm
+
+cfgstore-bundle: $(OBJ_DIR)/cfgstore_wasm_bench$(PLATFORM_EXE_SUFFIX)
+	./$(OBJ_DIR)/cfgstore_wasm_bench$(PLATFORM_EXE_SUFFIX) write $(CFGSTORE_CACHE) $(CFGSTORE_BUNDLE) $(CFGSTORE_TRACE)
+
+wasm-bench-cfgstore: $(OBJ_DIR)/cfgstore_wasm_bench$(PLATFORM_EXE_SUFFIX)
+	mkdir -p $(OBJ_DIR)/cfgstore_wasm
+	emcc -std=c11 -O3 -DNDEBUG -msimd128 -msse4.1 -w $(CFGSTORE_WASM_INC) -sALLOW_MEMORY_GROWTH=1 \
+		-sINITIAL_MEMORY=268435456 --preload-file $(CFGSTORE_BUNDLE)@/cfgstore.bundle \
+		-o $(OBJ_DIR)/cfgstore_wasm/cfgstore_wasm_bench.html $(CFGSTORE_WASM_SRCS)
 
 # The server's IF_SETEVENTS store: the arming gate for every click. Its failure
 # mode always looks like a different bug -- the interface renders, the
