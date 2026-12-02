@@ -300,6 +300,16 @@ struct ToriPlatformWin32_Renderer_D3D9
     D3DCAPS9 caps;
     bool reset_pending;
     bool scene_active;
+    /* A world build's or the static group's DEFAULT-pool buffer was released
+     * for a Reset that has not succeeded yet: the bake module is told
+     * (TRSPK_BAKE_EV_GPU_RESET) when it does, and only then -- a Reset that
+     * released no baked data loses nothing it must re-send. */
+    bool baked_lost;
+    /* A resize drag is in progress (the window's modal move/size loop) and the
+     * back buffer was kept at client_w x client_h: Present stretches it to
+     * this size; 0 when not deferring (d3d9_device_ready). */
+    int deferred_w;
+    int deferred_h;
 
     /* The depth renderer's private state, and the mode selector: non-NULL means
      * ToriPlatformWin32_Renderer_D3D9_Init was asked for hardware depth and the d3d9_zbuffer_*

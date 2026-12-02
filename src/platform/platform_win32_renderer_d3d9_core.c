@@ -815,6 +815,14 @@ d3d9_ui_layer_release(struct ToriPlatformWin32_Renderer_D3D9* renderer);
 static void
 d3d9_release_default_pool(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
+    /* Baked world data goes with these: the static group and the world
+     * builds' buffers (d3d9_reset_device tells the bake module once the
+     * Reset succeeds). */
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_gpu )
+        renderer->baked_lost = true;
+    for( uint32_t side = 0u; side < renderer->static_batch_count; side++ )
+        if( renderer->static_batches[side].gpu_vbo )
+            renderer->baked_lost = true;
     d3d9_release_offscreen(renderer);
     d3d9_ui_layer_release(renderer);
     /* SetIndices retains a device-side reference. Unbind it before dropping
@@ -893,18 +901,35 @@ d3d9_reset_device(struct ToriPlatformWin32_Renderer_D3D9* renderer, int width, i
     /* Reset released every DEFAULT-pool buffer, including the retained static
      * geometry (the batch arena and the static group). Their CPU copies are
      * intact; re-mark them dirty so the next draw's upload pass rebuilds the
-     * buffers from them -- the drawn build's and a stage's alike. A stage
-     * already reported prepared is not any more: the swap waits until the
-     * prefill has sent it again (d3d9_bake_upload). */
+     * buffers from them -- the drawn build's and a stage's alike. */
     d3d9_mark_static_batches_dirty(renderer);
-    /* The bake scheduler stops believing any of it is on the GPU: nothing is
-     * drawn until it is up again, and the scene hears the stage is not
-     * prepared any more (TRSPK_BAKE_EV_GPU_RESET). */
-    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
-    renderer->stage_prepared_said = false;
     if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
         trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
+    /* The bake scheduler stops believing any of it is on the GPU: nothing is
+     * drawn until it is up again, and the scene hears a stage is not prepared
+     * any more (TRSPK_BAKE_EV_GPU_RESET) -- only when baked data was really
+     * released (d3d9_release_default_pool, by this Reset or a failed one
+     * before it). A Reset with no world built yet loses nothing of it. */
+    if( renderer->baked_lost )
+    {
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
+        renderer->stage_prepared_said = false;
+        renderer->baked_lost = false;
+    }
     return true;
+}
+
+/* Is the window in its modal move/size loop (the user dragging an edge)?
+ * Asked of the window's own thread, so the renderer needs no message hook. */
+static bool
+d3d9_in_size_move(HWND hwnd)
+{
+    GUITHREADINFO info;
+    memset(&info, 0, sizeof(info));
+    info.cbSize = sizeof(info);
+    if( !hwnd || !GetGUIThreadInfo(GetWindowThreadProcessId(hwnd, NULL), &info) )
+        return false;
+    return (info.flags & GUI_INMOVESIZE) != 0u;
 }
 
 static bool
@@ -933,6 +958,24 @@ d3d9_device_ready(struct ToriPlatformWin32_Renderer_D3D9* renderer)
         d3d9_log_hr("TestCooperativeLevel", cooperative);
         return false;
     }
+    /*
+     * A resize DRAG sends a size message for every few pixels; a Reset per
+     * message released the world's buffers each time (review 2, finding 5:
+     * the loading box flickered for the whole drag). While the drag lasts the
+     * back buffer keeps its size and Present stretches it over the new client
+     * area; the one Reset comes on the first frame after the drag ends. A
+     * lost device (DEVICENOTRESET) or a Reset already owed is never deferred.
+     */
+    if( size_changed && !renderer->reset_pending && cooperative == D3D_OK && renderer->client_w > 0 &&
+        renderer->client_h > 0 && d3d9_in_size_move(renderer->hwnd) )
+    {
+        renderer->deferred_w = width;
+        renderer->deferred_h = height;
+        d3d9_update_letterbox(renderer);
+        return true;
+    }
+    renderer->deferred_w = 0;
+    renderer->deferred_h = 0;
     if( size_changed || renderer->reset_pending || cooperative == D3DERR_DEVICENOTRESET )
         return d3d9_reset_device(renderer, width, height);
 
@@ -8111,8 +8154,10 @@ ToriPlatformWin32_Renderer_D3D9_Present(struct ToriPlatformWin32_Renderer_D3D9* 
         return;
     destination.left = 0;
     destination.top = 0;
-    destination.right = renderer->client_w;
-    destination.bottom = renderer->client_h;
+    /* During a resize drag the back buffer is the old size, stretched over
+     * the new client area (d3d9_device_ready). */
+    destination.right = renderer->deferred_w > 0 ? renderer->deferred_w : renderer->client_w;
+    destination.bottom = renderer->deferred_h > 0 ? renderer->deferred_h : renderer->client_h;
     /* NULL would stretch the game-sized backbuffer across the container's
      * whole client, underneath its child chrome.  An explicit, equally-sized
      * destination keeps the one renderer inside the game region. */
