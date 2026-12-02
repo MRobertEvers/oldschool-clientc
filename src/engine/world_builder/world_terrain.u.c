@@ -2,7 +2,6 @@
 #define WORLD_TERRAIN_U_C
 
 #include "blendmap.h"
-#include "engine/cache_provider.h"
 #include "engine/toridraw_model_from_torirs.h"
 #include "heightmap.h"
 #include "lightmap.h"
@@ -134,7 +133,7 @@ map_terrain_dump(
     {
         for( int flo_id = 0; flo_id < 512; flo_id++ )
         {
-            struct ToriRS_Flotype* flo = CacheProvider_FlotypeGet(builder->cache, flo_id);
+            struct ToriRS_Flotype* flo = WorldAssets_Flotype(&builder->assets, flo_id);
             if( !flo )
                 continue;
             fprintf(
@@ -171,8 +170,8 @@ map_terrain_dump(
             seen[seen_count++] = stored;
 
             struct ToriRS_Flotype* flo =
-                which == 0 ? CacheProvider_UnderlayGet(builder->cache, stored - 1)
-                           : CacheProvider_FlotypeGet(builder->cache, stored - 1);
+                which == 0 ? WorldAssets_Underlay(&builder->assets, stored - 1)
+                           : WorldAssets_Flotype(&builder->assets, stored - 1);
             fprintf(
                 stderr,
                 "%s stored=%d id=%d %s rgb=%06X secondary=%d texture=%d hide_underlay=%d\n",
@@ -289,12 +288,12 @@ world_terrain_apply_floor(
                         offset_z == qz && tile->overlay_id > 0 )
                     {
                         struct ToriRS_Flotype* f =
-                            CacheProvider_FlotypeGet(builder->cache, tile->overlay_id - 1);
+                            WorldAssets_Flotype(&builder->assets, tile->overlay_id - 1);
                         fprintf(stderr,
                                 "  overlay %d: flotype=%p texture=%d texture_loads=%s rgb=%06x\n",
                                 tile->overlay_id - 1, (void*)f, f ? f->texture : -2,
                                 (f && f->texture >= 0 &&
-                                 CacheProvider_TextureGet(builder->cache, f->texture))
+                                 WorldAssets_Texture(&builder->assets, f->texture))
                                     ? "yes" : "NO",
                                 f ? (unsigned)f->rgb_color : 0u);
                     }
@@ -305,13 +304,13 @@ world_terrain_apply_floor(
                 struct ToriRS_Flotype* overlay_flotype = NULL;
 
                 if( overlay_id != -1 )
-                    overlay_flotype = CacheProvider_FlotypeGet(builder->cache, overlay_id);
+                    overlay_flotype = WorldAssets_Flotype(&builder->assets, overlay_id);
 
                 if( tile->underlay_id > 0 )
                 {
                     int underlay_lookup_id = tile->underlay_id - 1;
                     struct ToriRS_Flotype* underlay =
-                        CacheProvider_UnderlayGet(builder->cache, underlay_lookup_id);
+                        WorldAssets_Underlay(&builder->assets, underlay_lookup_id);
                     if( underlay )
                     {
                         blendmap_set_underlay_rgb(
@@ -342,11 +341,11 @@ world_terrain_apply_floor(
                      * gate the 643 desert path renders the HD rock texture instead of its
                      * smooth brown. */
                     if( overlay_flotype->texture != -1 &&
-                        CacheProvider_TextureIsSd(builder->cache, overlay_flotype->texture) )
+                        WorldAssets_TextureIsSd(&builder->assets, overlay_flotype->texture) )
                     {
                         int texture_avg_hsl16 = palette_rgb_to_hsl16(overlay_flotype->rgb_color);
                         struct ToriRS_Texture* gc_texture =
-                            CacheProvider_TextureGet(builder->cache, overlay_flotype->texture);
+                            WorldAssets_Texture(&builder->assets, overlay_flotype->texture);
                         if( gc_texture && gc_texture->average_hsl != 0 )
                             texture_avg_hsl16 = gc_texture->average_hsl;
                         overlaymap_set_tile_texture(
@@ -436,8 +435,8 @@ WorldBuilder_RebuildCenterzoneChunkTerrain(
     int mapz)
 {
     struct World* world = builder->world;
-    int map_id = CacheProvider_MapId(mapx, mapz);
-    struct ToriRS_MapTerrain* map_terrain = CacheProvider_MapTerrainGet(builder->cache, map_id);
+    int map_id = WorldAssets_MapId(mapx, mapz);
+    struct ToriRS_MapTerrain* map_terrain = WorldAssets_MapTerrain(&builder->assets, map_id);
     /* A map square can be legitimately absent (void/unreleased square, or an
      * xtea-locked one the loader already warned about). The loader tolerates it
      * and continues; match that here — leave the square flat void (the heightmap
@@ -549,8 +548,8 @@ WorldBuilder_RebuildInstanceZoneTerrain(
     int src_level,
     int rotation)
 {
-    int map_id = CacheProvider_MapId(src_zone_x >> 3, src_zone_z >> 3);
-    struct ToriRS_MapTerrain* map_terrain = CacheProvider_MapTerrainGet(builder->cache, map_id);
+    int map_id = WorldAssets_MapId(src_zone_x >> 3, src_zone_z >> 3);
+    struct ToriRS_MapTerrain* map_terrain = WorldAssets_MapTerrain(&builder->assets, map_id);
     int src_tile_x = (src_zone_x & 7) * 8;
     int src_tile_z = (src_zone_z & 7) * 8;
 
@@ -668,7 +667,7 @@ world_terrain_build_tile(
     if( overlay_tile->texture_id != -1 )
     {
         texture_id = overlay_tile->texture_id;
-        overlay_texture = CacheProvider_TextureGet(builder->cache, texture_id);
+        overlay_texture = WorldAssets_Texture(&builder->assets, texture_id);
         if( overlay_texture )
         {
             overlay_hsl = TERRAIN_OVERLAY_HSL_LIGHTNESS_ONLY;
@@ -830,7 +829,7 @@ world_build_scene_terrain_step(
                 /* Tile models are built field by field here, never through
                  * ToriDraw_ModelFromToriRS, so this is the only place the
                  * overlay's texture id gets reported to the loader. */
-                ToriDraw_ModelNoteTextureWants(td);
+                world_builder_note_texture_wants(builder, td);
 
                 struct ToriDraw_ModelHandle hnd = {
                     .kind = TORIDRAWMK_MODEL,

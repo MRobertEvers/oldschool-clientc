@@ -1031,6 +1031,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_spotanimtype_from_rscache.c \
 	engine/torirs_sound_from_rscache.c \
 	taskworker/taskworker.c taskworker/taskworker_sound_render.c $(PLATFORM_WORKER_SRCS) \
+	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
 	engine/torirs_idk_from_rscache.c \
 	engine/torirs_map_from_rscache.c engine/torirs_location_from_rscache.c \
 	engine/torirs_flotype_from_rscache.c \
@@ -1591,7 +1592,7 @@ OBJS_NO_MAIN = $(filter-out $(MAIN_OBJS),$(OBJS))
 # World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
 # translation unit that #includes its .u.c units). Built via the `world-builder` target.
 WB_DIR = engine/world_builder
-WB_OBJS = $(OBJ_DIR)/world_builder.o \
+WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_asset_source_provider.o \
 	$(OBJ_DIR)/blendmap.o $(OBJ_DIR)/overlaymap.o $(OBJ_DIR)/lightmap.o \
 	$(OBJ_DIR)/shademap.o $(OBJ_DIR)/sharelight_map.o $(OBJ_DIR)/terrain_shapemap.o \
 	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
@@ -1687,6 +1688,7 @@ $(TARGET): $(WEB_WORKER_STAMP_JS)
 LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
 WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c \
+	taskworker/taskworker_world_rebuild_absent.c \
 	taskworker/taskworker_store_web.c taskworker/taskworker_worker_main.c
 WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
@@ -2276,6 +2278,8 @@ $(OBJ_DIR)/tommath.o: $(REPO_ROOT)/3rd/tommath/mpi.c | $(OBJ_DIR)
 # --- World builder pipeline object rules ---------------------------------
 $(OBJ_DIR)/world_builder.o: $(WB_DIR)/world_builder.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_builder.c -o $@
+$(OBJ_DIR)/world_asset_source_provider.o: $(WB_DIR)/world_asset_source_provider.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $(WB_DIR)/world_asset_source_provider.c -o $@
 $(OBJ_DIR)/blendmap.o: $(WB_DIR)/blendmap.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/blendmap.c -o $@
 $(OBJ_DIR)/overlaymap.o: $(WB_DIR)/overlaymap.c | $(OBJ_DIR)
@@ -6197,6 +6201,7 @@ test-queue-contract: $(OBJ_DIR)
 # live. Needs ../cache.osrs242.
 COMMA := ,
 TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c \
+	taskworker/taskworker_world_rebuild_absent.c \
 	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c perf/torirs_perf.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o

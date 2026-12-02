@@ -200,6 +200,28 @@ RSCache_XteaConfigFindKey(
     return NULL;
 }
 
+int
+RSCache_XteaConfigKeysForSquare(
+    int map_x,
+    int map_z,
+    struct RSCache_XteaSquareKey* out,
+    int max)
+{
+    int const mapsquare = (map_x << 8) | map_z;
+    int n = 0;
+
+    assert(out || max == 0);
+    for( int i = 0; i < xtea_key_count && n < max; i++ )
+    {
+        if( xtea_keys[i].mapsquare != mapsquare )
+            continue;
+        out[n].group = xtea_keys[i].archive == 5 ? xtea_keys[i].group : -1;
+        memcpy(out[n].key, xtea_keys[i].key, sizeof(out[n].key));
+        n++;
+    }
+    return n;
+}
+
 void
 RSCache_XteaConfigPutSquareKey(
     int map_x,

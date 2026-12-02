@@ -72,6 +72,9 @@ struct WorldRebuildJob
     struct ToriRS_TaskJob job;
     /** The gather, while it has not ended (job.join > 0). */
     struct ToriRS_Task* gather;
+    /** Task_WorldRebuild, the job's root (the world rebuild pair's client,
+     *  taskworker/taskworker_world_rebuild.h), while it has not ended. */
+    struct ToriRS_Task* client;
     struct WorldLoadGatherReport report;
     int zone_x;
     int zone_z;
@@ -100,8 +103,6 @@ struct WorldRebuildJob
      */
     struct World* stage_world;
     struct WorldBuilder* stage_builder;
-    /** The stage task, while it is queued. */
-    struct ToriRS_Task* stage_task;
     /** The varps the staging build resolves multilocs against: the values at
      *  the job's start. Owns only `var` (stage_varps_taken). */
     struct VarPManager stage_varps;
@@ -200,6 +201,18 @@ WorldRebuildJob_GatherStarted(
 /** The gather has ended: the job is in phase STAGE, its gather gone. */
 void
 WorldRebuildJob_StageBegin(struct WorldRebuildJob* job);
+
+/** The job's client `client` was started: the job is pending, in phase
+ *  GATHER (its client gathers and has the scene built). */
+void
+WorldRebuildJob_ClientStarted(
+    struct WorldRebuildJob* job,
+    struct ToriRS_Task* client);
+
+/** Its client has begun reading the built scene into the staging World:
+ *  phase STAGE, the client still running. */
+void
+WorldRebuildJob_ClientStaging(struct WorldRebuildJob* job);
 
 /** Is `now_us` past the job's deadline? */
 int

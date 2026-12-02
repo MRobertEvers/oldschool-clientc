@@ -386,6 +386,29 @@ TaskWorker_ProgramKeepRefTable(
     int table,
     struct RSCache_ReferenceTable* decoded);
 
+/*
+ * A decoded group of on-disk (table, group) this program last kept
+ * (TaskWorker_ProgramKeep), or NULL: what a reference table is to a table, a
+ * split config group is to its records -- decoded once by the first half that
+ * needs it, shared read-only by the halves the program hosts, kept until the
+ * program ends. The same caveat as TaskWorker_ProgramRefTable: a live reload
+ * of the group would leave it stale, and nothing reloads one under a client.
+ */
+void*
+TaskWorker_ProgramKept(
+    struct TaskWorker_Program* program,
+    int table,
+    int group);
+
+/* Keep `decoded` (taken; `free_fn` frees it when the program ends). */
+void
+TaskWorker_ProgramKeep(
+    struct TaskWorker_Program* program,
+    int table,
+    int group,
+    void* decoded,
+    void (*free_fn)(void* decoded));
+
 /* The half is going away: forget its read, if one is out. */
 void
 TaskWorker_InboxRetire(struct TaskWorker_Inbox* inbox);
@@ -506,6 +529,17 @@ TaskWorker_ClientReply(
     struct TaskWorker_Client const* client,
     int* op,
     int* size);
+
+/*
+ * The client's owner needs the work NOW and must not wait on the thread for
+ * it (the world job at a full rebuild window, which would otherwise hold the
+ * packet pump behind a worker): the conversation goes inline at its next step,
+ * by the same restart a frame-locked run takes (`locked`), replaying its log
+ * into a fresh half on this thread. Nothing is sent to the worker; its reply,
+ * if one comes, is dropped. Accepts a client that is not on a thread (no-op).
+ */
+void
+TaskWorker_ClientGoInline(struct TaskWorker_Client* client);
 
 /* Is a conversation open (between the open and the close)? */
 int

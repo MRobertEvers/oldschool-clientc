@@ -11,7 +11,9 @@
  * `TaskWorker_Camel_Type` (struct TaskWorker_Type, defined in the pair's .c).
  * A test build may append rows of its own with -DTASKWORKER_TEST_KINDS=...
  */
-#define TASKWORKER_KINDS_REAL TASKWORKER_KIND(SOUND_RENDER, SoundRender)
+#define TASKWORKER_KINDS_REAL                                                                      \
+    TASKWORKER_KIND(SOUND_RENDER, SoundRender)                                                     \
+    TASKWORKER_KIND(WORLD_REBUILD, WorldRebuild)
 
 #if defined(TASKWORKER_TEST_KINDS)
 #define TASKWORKER_KINDS TASKWORKER_KINDS_REAL TASKWORKER_TEST_KINDS

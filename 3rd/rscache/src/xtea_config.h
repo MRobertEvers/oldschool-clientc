@@ -31,6 +31,23 @@ RSCache_XteaConfigBindSquare(
     int archive,
     int group);
 
+/* The keys the table holds for a square, for a reader that cannot ask this
+ * table (a worker thread): each with the group FindKey answers it for, or -1
+ * while the square is not bound to one yet. Writes up to `max`; returns how
+ * many. */
+struct RSCache_XteaSquareKey
+{
+    int32_t group;
+    int32_t key[4];
+};
+
+int
+RSCache_XteaConfigKeysForSquare(
+    int map_x,
+    int map_z,
+    struct RSCache_XteaSquareKey* out,
+    int max);
+
 void
 RSCache_XteaConfigCleanupKeys(void);
 

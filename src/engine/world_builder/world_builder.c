@@ -6,7 +6,6 @@
 #include "collision_map.h"
 #include "contour_ground_queue.u.c"
 #include "decor_buildmap.h"
-#include "engine/cache_provider.h"
 #include "painters/painters.h"
 #include "painters/scene_occluders.h"
 #include "flag_map.h"
@@ -21,6 +20,8 @@
 #include "toridraw_model.h"
 #include "toridraw_scene.h"
 #include "toridraw_shared_model.h"
+#include "toridraw_wire.h"
+#include "engine/toridraw_model_from_torirs.h"
 #include <rscache.h>
 
 #include <assert.h>
@@ -29,6 +30,18 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+/* The game thread's texture wants table (ToriDraw_ModelNoteTextureWants), for
+ * a build that runs where that table is: a world rebuild's worker half builds
+ * with it off and its client notes the models it reads. */
+static void
+world_builder_note_texture_wants(
+    struct WorldBuilder const* builder,
+    struct ToriDraw_Model const* model)
+{
+    if( builder->note_texture_wants )
+        ToriDraw_ModelNoteTextureWants(model);
+}
 
 /* TORIRS_REBUILD_TIMING=1: per-phase wall-clock of a scene rebuild on stderr.
  * The helpers live above the .u.c includes so the scenery pass can charge its
@@ -534,16 +547,21 @@ world_builder_reconcile_dynamic_elements(struct WorldBuilder* builder)
 }
 
 struct WorldBuilder*
-WorldBuilder_New(
+WorldBuilder_NewWithSource(
     struct World* world,
-    struct CacheProvider* cache,
+    struct WorldAssetSource const* assets,
     struct ToriDraw_Scene* scene,
     struct VarPManager* varp)
 {
-    struct WorldBuilder* builder = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(struct WorldBuilder));
+    struct WorldBuilder* builder;
+
+    assert(assets);
+    assert(assets->ops);
+    builder = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(struct WorldBuilder));
     assert(builder && "Failed to allocate world builder");
     builder->world = world;
-    builder->cache = cache;
+    builder->assets = *assets;
+    builder->note_texture_wants = 1;
     builder->scene = scene;
     builder->varp = varp;
     /* The root view's pair until told otherwise (WorldBuilder_SetSceneView) —
@@ -569,7 +587,7 @@ WorldBuilder_ResolveLocId(
     struct ToriRS_Location* resolved;
 
     assert(builder);
-    base = CacheProvider_LocationGet(builder->cache, loc_id);
+    base = WorldAssets_Location(&builder->assets, loc_id);
     if( !base )
         return WORLD_BUILDER_LOC_NOT_RESIDENT;
     resolved = world_builder_resolve_loc(builder, base);
@@ -767,8 +785,8 @@ world_builder_square_scenery_step(
     int per_unit)
 {
     struct World* world = builder->world;
-    int map_id = CacheProvider_MapId(mapx, mapz);
-    struct ToriRS_MapLocs* map_locs = CacheProvider_MapSceneryGet(builder->cache, map_id);
+    int map_id = WorldAssets_MapId(mapx, mapz);
+    struct ToriRS_MapLocs* map_locs = WorldAssets_MapScenery(&builder->assets, map_id);
     int end;
 
     assert(cur);
@@ -797,7 +815,7 @@ world_builder_square_scenery_step(
     for( int i = cur->loc_index; i < end; i++ )
     {
         struct ToriRS_MapLoc* map_loc = &map_locs->locs[i];
-        struct ToriRS_Location* config_loc = CacheProvider_LocationGet(builder->cache, map_loc->loc_id);
+        struct ToriRS_Location* config_loc = WorldAssets_Location(&builder->assets, map_loc->loc_id);
         cur->dbg_total++;
         /* EDIT records every placement of the square in list order -- the
          * ones that place nothing too -- so a square's i-th loc and its i-th
@@ -925,8 +943,8 @@ WorldBuilder_RebuildInstanceZoneScenery(
 {
     int mapx = src_zone_x >> 3;
     int mapz = src_zone_z >> 3;
-    int map_id = CacheProvider_MapId(mapx, mapz);
-    struct ToriRS_MapLocs* map_locs = CacheProvider_MapSceneryGet(builder->cache, map_id);
+    int map_id = WorldAssets_MapId(mapx, mapz);
+    struct ToriRS_MapLocs* map_locs = WorldAssets_MapScenery(&builder->assets, map_id);
     int src_tile_x = (src_zone_x & 7) * 8;
     int src_tile_z = (src_zone_z & 7) * 8;
 
@@ -952,7 +970,7 @@ WorldBuilder_RebuildInstanceZoneScenery(
         if( sx < 0 || sx > 7 || sz < 0 || sz > 7 )
             continue;
 
-        config_loc = CacheProvider_LocationGet(builder->cache, placed.loc_id);
+        config_loc = WorldAssets_Location(&builder->assets, placed.loc_id);
         if( !config_loc )
             continue;
         struct ToriRS_Location* base_loc = config_loc;
@@ -1138,7 +1156,7 @@ world_builder_centerzone_void_squares(
     {
         for( int mapz = world->_chunk_sw_z; mapz <= world->_chunk_ne_z; mapz++ )
         {
-            if( CacheProvider_MapTerrainGet(builder->cache, CacheProvider_MapId(mapx, mapz)) )
+            if( WorldAssets_MapTerrain(&builder->assets, WorldAssets_MapId(mapx, mapz)) )
                 continue;
             world_builder_void_edges(
                 builder, World_ToSceneX(world, mapx, 0), World_ToSceneZ(world, mapz, 0), WORLD_MAP_TERRAIN_X);
@@ -2403,6 +2421,41 @@ WorldBuilder_HotSwap(
             t_world - t_swap0, t_clear - t_world, t_adopt - t_clear, wb_now_ms() - t_adopt);
 }
 
+void
+WorldBuilder_WireHiddenPut(
+    struct ToriDraw_WireOut* out,
+    struct WorldBuilder const* builder)
+{
+    assert(out);
+    assert(builder);
+    ToriDraw_WirePutI32(out, builder->hidden_loc_count);
+    ToriDraw_WirePut(
+        out, builder->hidden_locs, (size_t)builder->hidden_loc_count * sizeof(struct WorldBuilderHiddenLoc));
+}
+
+void
+WorldBuilder_WireHiddenGet(
+    struct ToriDraw_WireIn* in,
+    struct WorldBuilder* builder)
+{
+    int count;
+
+    assert(in);
+    assert(builder);
+    /* A builder that has not built: nothing hidden yet. */
+    assert(builder->hidden_loc_count == 0);
+    count = ToriDraw_WireGetI32(in);
+    assert(count >= 0);
+    if( count == 0 )
+        return;
+    builder->hidden_locs = ToriMem_Realloc(
+        ToriMem_Scene(), builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
+    assert(builder->hidden_locs);
+    builder->hidden_loc_capacity = count;
+    ToriDraw_WireGet(in, builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
+    builder->hidden_loc_count = count;
+}
+
 /* Client-TS locChangeUnchecked (Client.ts:7733): a zone LOC_ADD_CHANGE/LOC_DEL
  * removes the loc in the target layer (scene + collision) and, for a real id,
  * spawns the replacement. torirs keeps every loc layer in one scenery pool, so
@@ -2445,7 +2498,7 @@ world_builder_apply_loc_change(
              * re-derived through the transform to match what was applied. */
             struct ToriRS_Location old_resolved;
             struct ToriRS_Location* old_cfg = world_builder_resolve_loc_for_place(
-                builder, CacheProvider_LocationGet(builder->cache, old->loc_id), &old_resolved);
+                builder, WorldAssets_Location(&builder->assets, old->loc_id), &old_resolved);
             if( old_cfg )
             {
                 struct ToriRS_MapLoc old_ml = {
@@ -2526,7 +2579,7 @@ world_builder_apply_loc_change(
          * (scenery_load_model finds no model ids) or draws the wrong state. */
         struct ToriRS_Location resolved_cfg;
         struct ToriRS_Location* cfg = world_builder_resolve_loc_for_place(
-            builder, CacheProvider_LocationGet(builder->cache, loc_id), &resolved_cfg);
+            builder, WorldAssets_Location(&builder->assets, loc_id), &resolved_cfg);
         if( cfg )
         {
             /* The map keeps its base id while a varp changes the child. A
@@ -2681,7 +2734,7 @@ WorldBuilder_LocChangeCollisionInto(
         if( !old || old->grid_position.x != scene_x || old->grid_position.z != scene_z ||
             old->grid_position.level != level || World_LocShapeToLayer(old->shape) != layer )
             continue;
-        old_base = CacheProvider_LocationGet(builder->cache, old->loc_id);
+        old_base = WorldAssets_Location(&builder->assets, old->loc_id);
         old_cfg = old_base ? world_builder_resolve_loc_for_place(builder, old_base, &old_resolved)
                            : NULL;
         if( old_cfg )
@@ -2701,7 +2754,7 @@ WorldBuilder_LocChangeCollisionInto(
     /* 2. Stamp the replacement (LOC_DEL passes loc_id < 0 and stops here). */
     if( loc_id >= 0 )
     {
-        struct ToriRS_Location* base = CacheProvider_LocationGet(builder->cache, loc_id);
+        struct ToriRS_Location* base = WorldAssets_Location(&builder->assets, loc_id);
         struct ToriRS_Location resolved;
         struct ToriRS_Location* cfg;
 
