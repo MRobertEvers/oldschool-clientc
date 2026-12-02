@@ -614,6 +614,25 @@ test_value_ops(void)
             "and finds field 1's rows");
     }
 
+    /* OC_FIND's GE search on a free world skips members objs as it scans,
+     * before the 250 cap counts them (deob Statics.java 36513-36540: field5107
+     * is cleared on a free world, class411.java 795-825). "(" names more than
+     * 250 buyable objs, but fewer than 250 a free world may buy. */
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_OC_FIND;
+    request.u.OC_FIND.opcode = CS2_OP_OC_FIND;
+    request.u.OC_FIND.query = CS2VM2_StrDup(fx.thread, "(");
+    request.u.OC_FIND.ge_tradeable_only = 1;
+    fx.app.host.client.world_flags = 1;
+    TEST_ASSERT(exec_no_yield(&fx, &request), "oc_find answers at once");
+    TEST_ASSERT(top_int(fx.thread) == -1, "on a members world \"(\" names more than 250 buyable objs: -1");
+    fx.app.host.client.world_flags = 0;
+    request.u.OC_FIND.query = CS2VM2_StrDup(fx.thread, "(");
+    TEST_ASSERT(exec_no_yield(&fx, &request), "oc_find on a free world answers at once");
+    printf("  free world: %d\n", top_int(fx.thread));
+    TEST_ASSERT(top_int(fx.thread) > 0 && top_int(fx.thread) <= 250,
+        "on a free world the members objs are skipped before the cap: a count, not -1");
+
     /* IF_SETOBJECT on a MODEL widget poses it from the obj, the z angle
      * (zan2d) with the rest (deob Statics.java 42794-42800: field4445 from
      * the obj's field5079). The first obj of the cache with a z angle. */

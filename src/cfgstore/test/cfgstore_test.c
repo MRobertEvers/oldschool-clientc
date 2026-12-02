@@ -450,43 +450,56 @@ test_objs(void)
     }
 }
 
-/* The reference's OC_FIND filter (S:36503-36578), without its sort. */
+/* The reference's OC_FIND filter (S:36503-36578), without its sort. On a
+ * free world it scans the objs as it decodes them there (class411.java
+ * 795-825): a members obj not buyable, its name with " (Members)" unless it
+ * is a note, bought form or placeholder -- both met before the 250 cap. */
 static void
 test_obj_find(void)
 {
-    static const char* queries[] = { "rune", "dragon", "coins", "zzzz", "", "a", "(", "potion(4)" };
+    static const char* queries[] = { "rune", "dragon", "coins", "zzzz", "", "a", "(", "potion(4)", "(members)",
+        "bolts" };
     static int32_t got[256];
     for( int q = 0; q < (int)(sizeof(queries) / sizeof(queries[0])); q++ )
         for( int buy = 0; buy < 2; buy++ )
-        {
-            int32_t n = CfgStore_ObjFind(S, queries[q], buy, got, 256);
-            int want = 0, over = 0;
-            for( int id = 0; id < g_obj_n && !over; id++ )
+            for( int free_world = 0; free_world < 2; free_world++ )
             {
-                struct oobj* o = &g_objs[id];
-                char lower[512];
-                size_t k;
-                if( o->r && (o->r->noted_template != -1 || o->r->placeholder_template_id != -1) )
-                    continue;
-                if( buy && !o->ge_buy )
-                    continue;
-                for( k = 0; o->name[k] && k < sizeof(lower) - 1; k++ )
-                    lower[k] = (char)((o->name[k] >= 'A' && o->name[k] <= 'Z') ? o->name[k] + 32 : o->name[k]);
-                lower[k] = 0;
-                if( !strstr(lower, queries[q]) )
-                    continue;
-                if( want == 250 )
+                int32_t n = CfgStore_ObjFind(S, queries[q], buy, free_world, got, 256);
+                int want = 0, over = 0;
+                for( int id = 0; id < g_obj_n && !over; id++ )
                 {
-                    over = 1;
-                    break;
+                    struct oobj* o = &g_objs[id];
+                    char named[600];
+                    char lower[600];
+                    size_t k;
+                    int const members_here = free_world && o->members;
+                    if( o->r && (o->r->noted_template != -1 || o->r->placeholder_template_id != -1) )
+                        continue;
+                    if( buy && (!o->ge_buy || members_here) )
+                        continue;
+                    snprintf(named, sizeof(named), "%s%s", o->name,
+                        members_here && !(o->r && o->r->bought_template_id != -1) ? " (Members)" : "");
+                    for( k = 0; named[k] && k < sizeof(lower) - 1; k++ )
+                        lower[k] = (char)((named[k] >= 'A' && named[k] <= 'Z') ? named[k] + 32 : named[k]);
+                    lower[k] = 0;
+                    if( !strstr(lower, queries[q]) )
+                        continue;
+                    if( want == 250 )
+                    {
+                        over = 1;
+                        break;
+                    }
+                    if( n >= 0 && want < n )
+                        CHECK(got[want] == id, "oc_find '%s' free=%d #%d", queries[q], free_world, want);
+                    want++;
                 }
-                if( n >= 0 && want < n )
-                    CHECK(got[want] == id, "oc_find '%s' #%d", queries[q], want);
-                want++;
+                CHECK(n == (over ? -1 : want), "oc_find '%s' buy=%d free=%d count %d want %d", queries[q], buy,
+                    free_world, n, over ? -1 : want);
+                /* "(": more than 250 GE-buyable objs on a members world, fewer on a
+                 * free one -- the pair that tells "before the cap" from "after". */
+                if( buy && strcmp(queries[q], "(") == 0 )
+                    printf("cfgstore-test: oc_find '%s' buy=%d free=%d: %d\n", queries[q], buy, free_world, n);
             }
-            CHECK(n == (over ? -1 : want), "oc_find '%s' buy=%d count %d want %d", queries[q], buy, n,
-                over ? -1 : want);
-        }
 }
 
 /* ---------------------------------------------------------- npc, loc --- */

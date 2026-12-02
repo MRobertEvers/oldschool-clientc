@@ -4822,16 +4822,20 @@ rs_cs2_name_compare(
 /* The reference's sort of a search's results by name, as it is (deob
  * Statics.method8442, Statics.java 1699-1739): a quicksort on the middle
  * element whose comparison alternates between < and <= by position, so names
- * that tie land where it puts them. */
+ * that tie land where it puts them. The names are the ones the search read
+ * (CfgStore_ObjSearchName: a free world's " (Members)" included). */
 static void
 rs_cs2_item_search_sort(
     struct CfgStore const* store,
+    int free_world,
     int* ids,
     int lo,
     int hi)
 {
     int mid, at, pivot_id;
     char const* pivot;
+    char pivot_buf[512];
+    char name_buf[512];
 
     if( lo >= hi )
         return;
@@ -4839,20 +4843,21 @@ rs_cs2_item_search_sort(
     pivot_id = ids[mid];
     ids[mid] = ids[hi];
     ids[hi] = pivot_id;
-    pivot = CfgStore_ObjName(store, pivot_id);
+    pivot = CfgStore_ObjSearchName(store, pivot_id, free_world, pivot_buf, sizeof(pivot_buf));
     at = lo;
     for( int i = lo; i < hi; i++ )
     {
         int const tmp = ids[i];
-        if( rs_cs2_name_compare(CfgStore_ObjName(store, ids[i]), pivot) >= (i & 1) )
+        char const* const name = CfgStore_ObjSearchName(store, ids[i], free_world, name_buf, sizeof(name_buf));
+        if( rs_cs2_name_compare(name, pivot) >= (i & 1) )
             continue;
         ids[i] = ids[at];
         ids[at++] = tmp;
     }
     ids[hi] = ids[at];
     ids[at] = pivot_id;
-    rs_cs2_item_search_sort(store, ids, lo, at - 1);
-    rs_cs2_item_search_sort(store, ids, at + 1, hi);
+    rs_cs2_item_search_sort(store, free_world, ids, lo, at - 1);
+    rs_cs2_item_search_sort(store, free_world, ids, at + 1, hi);
 }
 
 /* The most matches a search keeps; one more and it answers -1 with none
@@ -4878,6 +4883,7 @@ exec_oc_find(
     struct CfgStore const* store = rs_cs2_store(host);
     bool const ge_tradeable_only =
         opcode == CS2_OP_OC_FIND && exact_request->u.OC_FIND.ge_tradeable_only;
+    int const free_world = (host->client.world_flags & 1) == 0;
     char lower[256];
     size_t qidx = 0;
     int ids[RS_CS2_ITEM_SEARCH_MAX];
@@ -4936,22 +4942,16 @@ exec_oc_find(
     }
     lower[qidx] = '\0';
 
-    n = CfgStore_ObjFind(store, lower, ge_tradeable_only, ids, RS_CS2_ITEM_SEARCH_MAX);
+    /* On a free world the scan meets each obj as the reference decodes it
+     * there -- a members obj not buyable, its name with " (Members)" -- before
+     * the 250 cap counts it (CfgStore_ObjFind). */
+    n = CfgStore_ObjFind(store, lower, ge_tradeable_only, free_world, ids, RS_CS2_ITEM_SEARCH_MAX);
     if( n < 0 )
     {
         host->item_search_count = -1;
         return CS2VM2_PushInt(thread, -1);
     }
-    /* A members obj is not buyable on a free world (field5107 cleared). */
-    if( ge_tradeable_only && (host->client.world_flags & 1) == 0 )
-    {
-        int kept = 0;
-        for( int i = 0; i < n; i++ )
-            if( !CfgStore_ObjMembers(store, ids[i]) )
-                ids[kept++] = ids[i];
-        n = kept;
-    }
-    rs_cs2_item_search_sort(store, ids, 0, n - 1);
+    rs_cs2_item_search_sort(store, free_world, ids, 0, n - 1);
     if( n > 0 )
     {
         host->item_search_results = ToriMem_Calloc(ToriMem_Script(), (size_t)n, sizeof(int));
