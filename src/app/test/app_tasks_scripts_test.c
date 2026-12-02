@@ -37,12 +37,17 @@
  *     reopened makes a new one whose wait joins the one load; a logout
  *     cancels it.
  *
+ *   - A drag-complete hook is posted on the main queue, like every client
+ *     script, and runs to its end there; the drop's IF_BUTTOND is a task
+ *     posted behind it. No private queue runs it during the dispatch.
+ *
  *   make -C src test-tasks-scripts
  */
 
 #include "app/app_gameproto_exec.h"
 #include "app.h"
 #include "app/app_internal.h"
+#include "app/app_frame_phases.h"
 #include "asyncio.h"
 #include "cs2vm2/cs2_opcode.h"
 #include "cs2vm2/cs2vm2.h"
@@ -1209,9 +1214,115 @@ test_a_timer_fire_is_pending_once(void)
     fixture_free(&fx);
 }
 
+/*
+ * A DRAG-COMPLETE HOOK IS POSTED ON THE MAIN QUEUE AND RUNS TO ITS END THERE.
+ * A widget dropped on a widget armed as a drag target: the intent dispatch
+ * posts the source's onDragComplete on the main queue, like every client
+ * script, and the drop's IF_BUTTOND in a task behind it -- the reference's
+ * order (deob 242 Statics.java 36333-36336: the script, then the packet).
+ * Nothing runs during the dispatch (no private queue runs it there), and the
+ * main queue's drain runs the script to its last op and then the packet.
+ */
+#define DROP_VARC 336
+#define DROP_SCRIPT 99970
+
+static void
+test_a_drag_complete_hook_runs_on_the_main_queue(void)
+{
+    uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_POP_VARC_STRING, CS2_OP_RETURN };
+    int operands[] = { 0, DROP_VARC, 0 };
+    char done[] = "dropped";
+    char* strings[] = { done, NULL, NULL };
+    struct CS2VM2_Script script = { .script_id = DROP_SCRIPT, .op_count = 3, .opcodes = ops,
+                                    .int_operands = operands, .string_operands = strings,
+                                    .str_stack_depth = 1 };
+    struct CS2VM2_Script* cached;
+    struct VarCManager varcs;
+    struct Fixture fx;
+    struct AppFrame f;
+    struct UIIntent* intent;
+    struct ToriRS_Task const* head;
+    int32_t widget;
+    int32_t root;
+    int passes = 0;
+
+    printf("TEST: a drag-complete hook is posted on the main queue and runs to its end there\n");
+    fixture_init(&fx);
+    VarCManager_Init(&varcs);
+    fx.app->host.varcs = &varcs;
+    cached = ToriMem_Alloc(ToriMem_Script(), sizeof(*cached));
+    assert(cached);
+    CS2VM2_ScriptInit(cached);
+    CHECK(CS2VM2_ScriptCopy(&script, cached), "the drop script is cached");
+    CacheProvider_ClientScriptAdd(fx.app->provider, DROP_SCRIPT, cached);
+
+    widget = UITree_FindByComponentId(fx.app->tree, WIDGET);
+    root = UITree_FindByComponentId(fx.app->tree, GROUP << 16);
+    CHECK(widget >= 0 && root >= 0, "the fixture's two nodes");
+    UITree_HookSet(&UITree_HooksMut(&fx.app->tree->components[widget])->on_drag_complete,
+        DROP_SCRIPT, NULL, 0, 0, NULL, 0);
+    /* The root is armed as a drag target (IF_SETEVENTS bit 20). */
+    App_IfEventsSet(fx.app, GROUP << 16, -1, -1, UITREE_FLAG_DRAG_ON);
+    fx.app->inv_drag.component_id = -1;
+
+    memset(&f, 0, sizeof(f));
+    intent = &f.out.intents[0];
+    intent->component_id = WIDGET;
+    intent->has_node_identity = 1;
+    intent->node_index = widget;
+    intent->node_incarnation = fx.app->tree->components[widget].incarnation;
+    intent->hook = &UITree_Hooks(&fx.app->tree->components[widget])->on_drag_complete;
+    intent->has_drag_target = 1;
+    intent->is_drag_complete = 1;
+    intent->drag_target_id = GROUP << 16;
+    intent->has_drag_target_identity = 1;
+    intent->drag_target_node_index = root;
+    intent->drag_target_node_incarnation = fx.app->tree->components[root].incarnation;
+    f.out.intent_count = 1;
+
+    app_frame_dispatch_intents(fx.app, &f);
+
+    CHECK(VarCManager_GetString(&varcs, DROP_VARC)[0] == '\0',
+        "the drop script ran during the dispatch (\"%s\"), not on the main queue",
+        VarCManager_GetString(&varcs, DROP_VARC));
+    CHECK(queued(fx.app->packet_runner.queue) == 2, "the main queue holds %d tasks, not the script "
+        "and the packet", queued(fx.app->packet_runner.queue));
+    head = fx.app->packet_runner.queue->head;
+    CHECK(head && strcmp(head->name, "CS2Run") == 0, "the main queue's head is %s, not the script",
+        head ? head->name : "-");
+    CHECK(head && head->next && strcmp(head->next->name, "ButtonDSend") == 0,
+        "behind the script is %s, not the drop's packet", head && head->next ? head->next->name : "-");
+    CHECK(fx.app->packet_runner.frame_settle_pending, "the frame owes no settle for the script");
+    CHECK(f.ran_cs2, "the frame was not told a script was dispatched");
+
+    /* The main queue's drain (App_DrainMain): the head alone runs. Its first
+     * pass is the script's, to its end, with the packet still behind it. */
+    CHECK(main_pass(fx.app->packet_runner.queue, fx.io) == 1, "the head did not run");
+    CHECK(strcmp(VarCManager_GetString(&varcs, DROP_VARC), "dropped") == 0,
+        "the drop script did not reach its end in its pass (\"%s\")",
+        VarCManager_GetString(&varcs, DROP_VARC));
+    head = fx.app->packet_runner.queue->head;
+    CHECK(head && strcmp(head->name, "ButtonDSend") == 0, "after the script the head is %s, not "
+        "the drop's packet", head ? head->name : "-");
+    while( fx.app->packet_runner.queue->head && passes++ < 8 )
+    {
+        (void)main_pass(fx.app->packet_runner.queue, fx.io);
+        (void)parallel_pass(fx.app->frame_runner.queue, fx.io);
+    }
+    CHECK(!fx.app->packet_runner.queue->head, "the main queue holds tasks after %d passes", passes);
+    CHECK(strcmp(VarCManager_GetString(&varcs, DROP_VARC), "dropped") == 0,
+        "the drop script did not run to its end (\"%s\")", VarCManager_GetString(&varcs, DROP_VARC));
+
+    fx.app->host.varcs = NULL;
+    VarCManager_Free(&varcs);
+    UIIfEventTable_Free(&fx.app->if_events);
+    fixture_free(&fx);
+}
+
 int
 main(void)
 {
+    test_a_drag_complete_hook_runs_on_the_main_queue();
     test_a_timer_fire_is_pending_once();
     test_a_newer_set_cancels_a_loc_model();
     test_a_server_set_cancels_a_loc_model();
