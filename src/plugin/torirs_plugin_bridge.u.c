@@ -2767,11 +2767,11 @@ app_plugin_script_run(
     if( host->trace_script_id >= 0 || host->script_callback_running || host->has_pending )
         return TORIRS_CONTRACT_WRONG_CONTEXT;
 
+    /* Prepared now from the resident archive when it is not kept: NULL is a
+     * script the cache does not have. */
     script = CacheProvider_ClientScriptGet(app->provider, script_id);
     if( !script )
-        return app_plugin_record_miss(app, APP_PLUGIN_LOAD_SCRIPT, script_id) == TORIRS_ASSET_PENDING
-                   ? TORIRS_CONTRACT_PENDING
-                   : TORIRS_CONTRACT_INVALID_ARGUMENT;
+        return TORIRS_CONTRACT_INVALID_ARGUMENT;
     for( int i = 0; i < arg_count; i++ )
     {
         if( args[i].is_string )

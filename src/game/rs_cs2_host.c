@@ -20,6 +20,7 @@
 #include "engine/torirs_types.h"
 #include "engine/torirs_worldmap_from_rscache.h"
 #include "engine/uitree_scene_bridge.h"
+#include "engine/uitree_builder/task_group_mount.h"
 #include "game/rs_worldmap.h"
 #include "inv/inv_manager.h"
 #include "perf/torirs_perf.h"
@@ -265,39 +266,32 @@ rs_cs2_yield_load(
 }
 
 /**
- * Yield when the target's interface group is not mounted yet. The test is the
- * group *root* (`group<<16`), never the exact component: the task layer loads
- * and bakes a whole pack, so once the root is present a still-missing child
- * cannot be conjured by loading again — the caller treats it as not-found.
+ * Mount the target's interface group NOW when it is not in the tree: decoded
+ * from resident interface data and baked inline (GroupMount_Inline), as the
+ * reference decodes a group the first time one of its components is named
+ * (class340.method7901). A client script never waits for it. The test is the
+ * group *root* (`group<<16`), never the exact component: a group is baked
+ * whole, so once the root is present a still-missing child does not exist and
+ * the caller treats it as not found.
  */
-static int
-rs_cs2_yield_if_group_missing(
+static void
+rs_cs2_mount_if_group_missing(
     struct RS_CS2Host* host,
-    struct CS2VM2_Thread* thread,
-    int component_id,
-    struct CS2VM_HostRequest const* request)
+    int component_id)
 {
     int group_id;
 
     assert(host);
-    assert(request);
-
     group_id = (component_id >> 16) & 0xffff;
     if( component_id <= 0 || group_id <= 0 )
-        return CS2VM_EXECNO_OK;
-
+        return;
     if( rs_cs2_find_node(host, group_id << 16) >= 0 )
-        return CS2VM_EXECNO_OK;
-
-    if( rs_cs2_await_spent(thread, request->kind, group_id, -1) )
-        return CS2VM_EXECNO_OK;
-
+        return;
     if( getenv("TORIRS_CS2_MOUNT_DEBUG") )
-        TORIRS_LOG("cs2-automount: group %d requested via component 0x%08x (req opcode=%d)\n",
+        TORIRS_LOG("cs2-automount: group %d mounted inline for component 0x%08x\n",
             group_id,
-            (unsigned)component_id,
-            CS2VM_HostRequestWireOpcode(request->kind));
-    return rs_cs2_yield_load(host, thread, request, group_id, -1);
+            (unsigned)component_id);
+    (void)GroupMount_Inline(host, group_id, component_id);
 }
 
 static bool
@@ -2749,17 +2743,19 @@ exec_push_script(
     struct CacheProvider* provider = rs_cs2_provider(host);
     struct CS2VM2_Script* script = NULL;
 
+    (void)exact_request;
+    /* Prepared from the LRU, or decoded and prepared now from the resident
+     * archive: a gosub never waits (CacheProvider_ClientScriptGet). */
     script = CacheProvider_ClientScriptGet(provider, script_id);
     if( !script )
     {
-        if( rs_cs2_await_spent(thread, exact_request->kind, script_id, -1) )
-        {
-            /* No degrade possible: the caller expects this script's return
-             * values on the stack and we cannot synthesise them. */
-            TORIRS_ERR("RS_CS2Host: script %d failed to load\n", script_id);
-            return CS2VM_EXECNO_ERROR;
-        }
-        return rs_cs2_yield_load(host, thread, exact_request, script_id, -1);
+        /* A script the cache does not have. The reference's gosub
+         * dereferences the null Statics.method6974 answers (Statics.java
+         * 25999); its interpreter's catch reports the call chain and ends the
+         * script (26230). The caller expects return values nobody can make
+         * up, so this is the same error. */
+        TORIRS_ERR("RS_CS2Host: gosub to script %d, which the cache does not have\n", script_id);
+        return CS2VM_EXECNO_ERROR;
     }
     return CS2VM2_PushCallScript(thread, script);
 }
@@ -5201,14 +5197,15 @@ exec_set_graphic(
             (unsigned)component_id,
             graphic_id);
 
+    (void)exact_request;
     if( graphic_id >= 0 && !rs_cs2_sprite_ready(host, graphic_id) )
     {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, graphic_id, -1) )
-            return rs_cs2_yield_load(
-                host, thread, exact_request, graphic_id, -1);
-        /* Still missing after its load. Bound rather than cleared, so a read
-         * that failed fills in when the sprite lands; an id the table does
-         * not list binds to -1, which clears it as before. */
+        /* Not resident: a sprite only puts something on screen, so the op
+         * never waits for one. The node is bound to a scene id now and drawn
+         * without the picture until Task_SpriteFillContinuation fills that id
+         * (UITreeSceneBridge_BindSprite) -- a few frames late on a slow read,
+         * as the reference's draw skips a graphic that has not arrived. An id
+         * the table does not list binds to -1, which clears it. */
         (void)UITree_ApplyGraphic(
             tree,
             component_id,
@@ -5237,8 +5234,9 @@ exec_set_graphic(
 
 /*
  * setfeedbacksprite(sprite, fade) -- Jagex Minimenu::SetFeedbackSprite (desktop
- * 216; Android 241 FUN_0068fa50). Loaded the way cc_setgraphic loads a graphic:
- * yield until the pack is resident, then upload every frame of it.
+ * 216; Android 241 FUN_0068fa50). Bound the way cc_setgraphic binds a graphic:
+ * never a wait; a sprite that is not resident is drawn once
+ * Task_SpriteFillContinuation fills the bound scene id.
  */
 static int
 exec_set_feedback_sprite(
@@ -5250,16 +5248,12 @@ exec_set_feedback_sprite(
     struct RS_CS2ClientState* state = &host->client;
     int const sprite = args->ints[0];
 
-    if( !rs_cs2_sprite_ready(host, sprite) &&
-        !rs_cs2_await_spent(thread, request->kind, sprite, -1) )
-        return rs_cs2_yield_load(host, thread, request, sprite, -1);
-
+    (void)thread;
     state->feedback_sprite = sprite;
     state->feedback_fade = args->ints[1] == 1;
     state->feedback_scene = -1;
-    /* Still missing after its load: no feedback art, as for a graphic. */
-    if( sprite >= 0 && rs_cs2_sprite_ready(host, sprite) )
-        state->feedback_scene = UITreeSceneBridge_EnsureSprite(rs_cs2_bridge(host), sprite);
+    if( sprite >= 0 && sprite < 1000000 )
+        state->feedback_scene = UITreeSceneBridge_BindSprite(rs_cs2_bridge(host), sprite);
     return CS2VM_EXECNO_OK;
 }
 
@@ -5567,14 +5561,18 @@ exec_set_text_font(
     int requested_font_id)
 {
     (void)thread;
+    (void)exact_request;
 
     if( requested_font_id >= 0 && !rs_cs2_font_ready(host, requested_font_id) )
     {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, requested_font_id, -1) )
-            return rs_cs2_yield_load(
-                host, thread, exact_request, requested_font_id, -1);
-        /* Font still missing after its load: leave the node without one. */
-        (void)UITree_ApplyTextFont(rs_cs2_tree(host), component_id, -1);
+        /* Not resident: the node takes the font's id now -- a scene font id
+         * IS the cache font id -- and its text draws once the host's
+         * continuation has the font and uploads it. The op never waits: the
+         * font only changes what is drawn (paraheight/parawidth, which
+         * measure with it, are the font's value-returning half). */
+        (void)UITree_ApplyTextFont(rs_cs2_tree(host), component_id, requested_font_id);
+        if( host->font_fill_continuation )
+            host->font_fill_continuation(host->world_user, requested_font_id);
         return CS2VM_EXECNO_OK;
     }
 
@@ -5602,13 +5600,11 @@ exec_cc_copy(
     int dst_sub_id,
     int dot_operand)
 {
+    (void)exact_request;
     struct UITree* tree = rs_cs2_tree(host);
     int32_t parent_idx;
     int32_t child_idx;
-    int yield_res;
-    yield_res = rs_cs2_yield_if_group_missing(host, vm, parent_id, exact_request);
-    if( yield_res != CS2VM_EXECNO_OK )
-        return yield_res;
+    rs_cs2_mount_if_group_missing(host, parent_id);
 
     assert(tree);
 
@@ -5999,14 +5995,12 @@ exec_cc_create(
     int dot_operand,
     int parent_is_sibling)
 {
+    (void)exact_request;
     struct UITree* tree = rs_cs2_tree(host);
     int parent_id = requested_parent_id;
     int32_t parent_idx;
     int32_t child_idx;
-    int yield_res;
-    yield_res = rs_cs2_yield_if_group_missing(host, vm, parent_id, exact_request);
-    if( yield_res != CS2VM_EXECNO_OK )
-        return yield_res;
+    rs_cs2_mount_if_group_missing(host, parent_id);
 
     assert(tree);
 
@@ -6064,6 +6058,7 @@ exec_cc_find(
     int sub_id,
     int dot_operand)
 {
+    (void)exact_request;
     struct UITree* tree = rs_cs2_tree(host);
     int found = 0;
     int32_t parent_idx;
@@ -6075,10 +6070,7 @@ exec_cc_find(
         parent_idx = host->find_parent_idx;
     else
     {
-        int const yield_res =
-            rs_cs2_yield_if_group_missing(host, vm, parent_id, exact_request);
-        if( yield_res != CS2VM_EXECNO_OK )
-            return yield_res;
+        rs_cs2_mount_if_group_missing(host, parent_id);
         parent_idx = UITree_FindByComponentId(tree, parent_id);
         if( parent_idx >= 0 )
         {
@@ -6114,12 +6106,9 @@ exec_if_find(
     int component_id,
     int dot_operand)
 {
+    (void)exact_request;
     int found = 0;
-    int yield_res;
-    yield_res =
-        rs_cs2_yield_if_group_missing(host, vm, component_id, exact_request);
-    if( yield_res != CS2VM_EXECNO_OK )
-        return yield_res;
+    rs_cs2_mount_if_group_missing(host, component_id);
 
     /* Group is mounted; an absent component means not-found, not another load. */
     if( rs_cs2_find_node(host, component_id) >= 0 )
@@ -6228,11 +6217,9 @@ exec_children_find(
     int parent_id,
     int start_index)
 {
+    (void)exact_request;
     struct UITree* tree = rs_cs2_tree(host);
-    int yield_res;
-    yield_res = rs_cs2_yield_if_group_missing(host, vm, parent_id, exact_request);
-    if( yield_res != CS2VM_EXECNO_OK )
-        return yield_res;
+    rs_cs2_mount_if_group_missing(host, parent_id);
 
     /* Group is mounted; an absent parent simply has no children to iterate. */
     CS2VM2_ResetChildrenIter(vm);
@@ -6594,14 +6581,18 @@ exec_widget_set_int(
 {
     struct UITreeComponent* node = rs_cs2_node(host, component_id);
     int32_t idx;
+    (void)vm;
+    (void)exact_request;
     if( !node )
     {
         /* Scripts set properties on other groups (e.g. interface 100's search
-         * button targets chatbox 162:36). Sub-mount the group; once it is
+         * button targets chatbox 162:36). Mount the group now; once it is
          * baked, a still-missing child is a no-op (reference tolerates sets on
          * absent widgets). */
-        return rs_cs2_yield_if_group_missing(
-            host, vm, component_id, exact_request);
+        rs_cs2_mount_if_group_missing(host, component_id);
+        node = rs_cs2_node(host, component_id);
+        if( !node )
+            return CS2VM_EXECNO_OK;
     }
 
     idx = rs_cs2_find_node(host, component_id);
@@ -6677,10 +6668,17 @@ exec_widget_set_arc(
 {
     struct UITree* tree = rs_cs2_tree(host);
     int32_t idx;
+    (void)vm;
+    (void)exact_request;
     idx = UITree_FindByComponentId(tree, component_id);
-    /* Not mounted yet: sub-mount the group, as exec_widget_set_int does. */
+    /* Not mounted yet: mount the group now, as exec_widget_set_int does. */
     if( idx < 0 )
-        return rs_cs2_yield_if_group_missing(host, vm, component_id, exact_request);
+    {
+        rs_cs2_mount_if_group_missing(host, component_id);
+        idx = UITree_FindByComponentId(tree, component_id);
+        if( idx < 0 )
+            return CS2VM_EXECNO_OK;
+    }
     if( tree->components[idx].type != UIELEM_RS_ARC )
         return CS2VM_EXECNO_OK;
     (void)UITree_SetArcAnglesAt(tree, idx, arc_start, arc_end);
@@ -6704,7 +6702,7 @@ exec_widget_set_model_angle(
     int32_t idx;
     idx = UITree_FindByComponentId(tree, component_id);
     /*
-     * Not mounted yet: sub-mount the group, as exec_widget_set_int does. The
+     * Not mounted yet: mount the group now, as exec_widget_set_int does. The
      * reference writes the IfType whether or not its interface is open, and
      * the pose stays for when it opens. Jagex's motw_setmodel (233) poses
      * welcome_screen:model1 BEFORE IF_OPENSUB opens the screen; dropping the
@@ -6712,13 +6710,19 @@ exec_widget_set_model_angle(
      * both landed drew the model at the .if's own zoom with no pitch and no
      * offsetY -- its feet on the box centre, high and small.
      *
-     * Two more pieces keep the pose: task_cs2_run must know this kind names
-     * a component (or the yield goes unserviced), and the IF_OPENTOP between
-     * the script and the IF_OPENSUB must keep the unopened group
+     * One more piece keeps the pose: the IF_OPENTOP between the script and
+     * the IF_OPENSUB must keep the unopened group
      * (UITree_ClearKeepingUnopenedGroups). Verified on RSProx index 4310.
      */
+    (void)vm;
+    (void)exact_request;
     if( idx < 0 )
-        return rs_cs2_yield_if_group_missing(host, vm, component_id, exact_request);
+    {
+        rs_cs2_mount_if_group_missing(host, component_id);
+        idx = UITree_FindByComponentId(tree, component_id);
+        if( idx < 0 )
+            return CS2VM_EXECNO_OK;
+    }
     if( tree->components[idx].type != UIELEM_RS_MODEL )
         return CS2VM_EXECNO_OK;
     (void)UITree_SetModelPoseAt(

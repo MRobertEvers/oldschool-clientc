@@ -3,6 +3,8 @@
 
 #include "asyncio.h"
 
+#include <stdbool.h>
+
 struct CacheProvider;
 struct RS_CS2Host;
 
@@ -60,6 +62,35 @@ GroupMount_AskComponentPackModels(
  */
 struct ToriRS_Task*
 CreateTask_GroupMount(
+    struct RS_CS2Host* host,
+    int group,
+    int mount_parent_id);
+
+/*
+ * Put interface group `group` into the host's tree NOW, for a client script's
+ * op that names one of its components (never a wait: task_cs2_run.c).
+ *
+ * The reference has no mount: the first time any component of a group is
+ * named, class340.method7901 decodes the whole group synchronously from the
+ * resident interface archive (Statics.method7918), and nothing it draws is
+ * needed for that. This is the same:
+ *
+ *   1. its ComponentPack, decoded now from resident interface data
+ *      (CacheProvider_ComponentPackRequire);
+ *   2. the bake, at once, as Task_GroupMount's (hidden unless reparented,
+ *      laid out). A sprite that is not resident is bound to a scene id that
+ *      Task_SpriteFillContinuation fills when it lands
+ *      (UITreeSceneBridge_BindSprite); a font that is not resident keeps its
+ *      id on the node and the host's font_fill_continuation uploads it;
+ *   3. its models, and the npc configs its npc-head widgets name, by the
+ *      host's pack_models_continuation, as after any bake.
+ *
+ * True when the group is in the tree on return (it already was, or it is
+ * now); false when the cache has no such group, which the op answers as a
+ * component that is not there.
+ */
+bool
+GroupMount_Inline(
     struct RS_CS2Host* host,
     int group,
     int mount_parent_id);

@@ -214,8 +214,8 @@ struct TaskCS2YieldRow
 static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
     [TASK_CS2_YIELD_NONE] = { "none", TASK_CS2_WAIT_NONE, "nothing (a cleared id)", "-",
         TASK_CS2_LOADS0 },
-    [TASK_CS2_YIELD_SCRIPT] = { "script", TASK_CS2_WAIT_REQUIRED,
-        "the script a gosub calls, and the task's own script",
+    [TASK_CS2_YIELD_SCRIPT] = { "script", TASK_CS2_WAIT_NONE,
+        "never waits: a gosub's script and the task's own are prepared now from the resident archive (CacheProvider_ClientScriptGet)",
         "the call is an error (its return values cannot be made up)",
         TASK_CS2_LOADS1(TASK_CS2_CONFIG(SCRIPT)) },
     [TASK_CS2_YIELD_INVTYPE] = { "invtype", TASK_CS2_WAIT_REQUIRED, "inv_size's inventory type",
@@ -235,9 +235,9 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
         "oc_* (name, ops, cost, cert, param, ...) and stockmarket_*: the objtype (+ ParamType)",
         "the objtype's defaults (null name, no ops, the ParamType default)",
         TASK_CS2_LOADS2(TASK_CS2_CONFIG(OBJ), TASK_CS2_CONFIG(PARAM)) },
-    [TASK_CS2_YIELD_COMPONENT] = { "component", TASK_CS2_WAIT_REQUIRED,
-        "a group a cc_/if_ op looks into: its ComponentPack, sprites, fonts and npc configs, "
-        "baked into the tree (Task_GroupMount); its MODELS are visual (pack_models_continuation)",
+    [TASK_CS2_YIELD_COMPONENT] = { "component", TASK_CS2_WAIT_NONE,
+        "never waits: a group a cc_/if_ op looks into is decoded from resident interface data and baked inline "
+        "(GroupMount_Inline); sprites, fonts, models and npc configs follow by continuation",
         "the op treats the component as not found",
         TASK_CS2_MAKE(task_cs2_make_group) },
     [TASK_CS2_YIELD_MODEL] = { "model", TASK_CS2_WAIT_VISUAL,
@@ -264,12 +264,12 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
         "(widget_obj_model_continuation)",
         "the icon is built from what arrived; a model-less obj shows its icon",
         TASK_CS2_MAKE(task_cs2_make_setobject) },
-    [TASK_CS2_YIELD_SPRITE] = { "sprite", TASK_CS2_WAIT_REQUIRED,
-        "cc_setgraphic, setfeedbacksprite: the sprite (the bake binds it; local from boot)",
+    [TASK_CS2_YIELD_SPRITE] = { "sprite", TASK_CS2_WAIT_NONE,
+        "never waits: cc_setgraphic, setfeedbacksprite bind a scene id that Task_SpriteFillContinuation fills",
         "no graphic",
         TASK_CS2_LOADS1(TASK_CS2_KIND(SPRITE)) },
     [TASK_CS2_YIELD_FONT] = { "font", TASK_CS2_WAIT_REQUIRED,
-        "cc_settextfont, paraheight, parawidth: the font (text is measured with it)",
+        "paraheight, parawidth: the font text is measured with (cc_settextfont never waits: font_fill_continuation)",
         "no font; measured as 0",
         TASK_CS2_LOADS1(TASK_CS2_CONFIG(FONT)) },
     [TASK_CS2_YIELD_WORLDMAP] = { "worldmap", TASK_CS2_WAIT_VISUAL,
@@ -293,6 +293,50 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
         TASK_CS2_LOADS1(TASK_CS2_CONFIG(DBTABLE)) },
     [TASK_CS2_YIELD_ABORT] = { "abort", TASK_CS2_WAIT_NONE, "nothing: the script ends", "-",
         TASK_CS2_MAKE(NULL) },
+};
+/* clang-format on */
+
+/*
+ * A CLIENT SCRIPT NEVER WAITS ON AN ASSET (owner, 2026-12-01). Scripts run on
+ * the main queue, and no frame is drawn while it is not empty, so a script
+ * parked on a load withholds frames and holds every packet and script behind
+ * it. An op that only causes something to be SHOWN records what it needs and
+ * continues (a continuation fills it in); an op that returns a value reads
+ * data that is resident before any script runs, as the reference has it.
+ *
+ * The plans below may still park a script, and only these: the value-
+ * returning config kinds and the world map, whose resident stores are being
+ * built elsewhere (branches cs2-store, taskq-worldmap); the font's value half
+ * (paraheight/parawidth measure text with it); setobject on a MODEL widget
+ * whose objtype is not resident (its pose is objtype values the script reads
+ * back: cc_getmodelzoom); and the VISUAL plans, reached only on a host without
+ * the app's continuation hooks (tests, tools). A debug build aborts when a
+ * script would park on any other plan (task_cs2_assert_may_wait), and
+ * `make -C src check-cs2-asset-waits` fails when a plan that can wait, or a
+ * host op that yields for a load, is not on this list or its own. The list
+ * only shrinks.
+ */
+/* clang-format off */
+static bool const k_task_cs2_may_wait[TASK_CS2_YIELD_COUNT] = {
+    [TASK_CS2_YIELD_INVTYPE] = true,
+    [TASK_CS2_YIELD_ENUM] = true,
+    [TASK_CS2_YIELD_STRUCT] = true,
+    [TASK_CS2_YIELD_PARAMS] = true,
+    [TASK_CS2_YIELD_OBJ] = true,
+    [TASK_CS2_YIELD_NPC] = true,
+    [TASK_CS2_YIELD_NPC_PARAM] = true,
+    [TASK_CS2_YIELD_LOC_PARAM] = true,
+    [TASK_CS2_YIELD_MAPELEMENT] = true,
+    [TASK_CS2_YIELD_OBJALL] = true,
+    [TASK_CS2_YIELD_DBROW] = true,
+    [TASK_CS2_YIELD_DBINDEX] = true,
+    [TASK_CS2_YIELD_DBTABLE] = true,
+    [TASK_CS2_YIELD_WORLDMAP] = true,
+    [TASK_CS2_YIELD_FONT] = true,
+    [TASK_CS2_YIELD_SETOBJECT] = true,
+    [TASK_CS2_YIELD_MODEL] = true,
+    [TASK_CS2_YIELD_LOC_MODEL] = true,
+    [TASK_CS2_YIELD_NPC_HEAD] = true,
 };
 /* clang-format on */
 
@@ -1665,6 +1709,67 @@ task_cs2_drop_wait(struct Task_CS2Run* self)
         Task_DropSpawned(&self->task, &self->join);
 }
 
+/*
+ * The debug build's half of "a client script never waits on an asset": a
+ * script about to park on a plan that is not on k_task_cs2_may_wait aborts,
+ * naming its call chain (script@pc, innermost last), the op, the plan and the
+ * asset key. A plan whose wait makes no task (NONE, a cleared id) parks
+ * nothing and passes. An NDEBUG build compiles this to nothing.
+ */
+static void
+task_cs2_assert_may_wait(
+    struct Task_CS2Run* self,
+    struct CS2VM2_Thread* thread)
+{
+#if !defined(NDEBUG)
+    struct TaskCS2YieldRow const* row;
+    struct CS2VM2_Frame const* top;
+    char chain[512];
+    size_t at = 0;
+
+    assert(self);
+    assert(thread);
+    assert(self->pending);
+    if( k_task_cs2_may_wait[self->yield_plan] || self->yield_plan == TASK_CS2_YIELD_NONE )
+        return;
+    row = &k_task_cs2_yields[self->yield_plan];
+    chain[0] = '\0';
+    for( int f = 0; f < thread->frame_sp && at + 32 < sizeof(chain); f++ )
+    {
+        struct CS2VM2_Frame const* fr = thread->frames[f];
+        int const n = snprintf(
+            chain + at,
+            sizeof(chain) - at,
+            "%s%d@%d",
+            f ? " > " : "",
+            fr && fr->script ? fr->script->script_id : -1,
+            fr ? fr->pc : -1);
+        if( n < 0 )
+            break;
+        at += (size_t)n;
+    }
+    top = thread->frame_sp > 0 ? thread->frames[thread->frame_sp - 1] : NULL;
+    fprintf(
+        stderr,
+        "cs2: script %d (frames %s) stopped on %s (wire %d) for plan \"%s\" (asset id %d / id2 %d): "
+        "a client script must not wait on an asset (task_cs2_run.c k_task_cs2_may_wait)\n",
+        self->script_id,
+        chain,
+        top && top->script && top->pc >= 0 && top->pc < top->script->op_count
+            ? CS2_OpCode_String(top->script->opcodes[top->pc])
+            : "?",
+        CS2VM_HostRequestWireOpcode(self->pending->kind),
+        row->name,
+        self->await_id,
+        self->await_id2);
+    abort();
+#else
+    (void)self;
+    (void)thread;
+    (void)k_task_cs2_may_wait;
+#endif
+}
+
 static int
 Task_CS2Run_Run(
     struct ToriRS_Task* task,
@@ -1719,17 +1824,16 @@ Task_CS2Run_Run(
 
     if( !self->script )
     {
-        if( !CacheProvider_ClientScriptHas(self->provider, self->script_id) )
-        {
-            self->await_id = self->script_id;
-            self->yield_plan = TASK_CS2_YIELD_SCRIPT;
-            task_cs2_queue_wait(self, task_cs2_make_keys(self));
-            PT_TASK_JOIN(join);
-        }
+        /* Prepared now from the resident archive when it is not kept: the
+         * task's own script is never waited for. Taken and started in this
+         * one step, so no eviction can come between (CS2VM2_ThreadStart puts
+         * it on the call stack, which the LRU never evicts). A script the
+         * cache does not have does nothing, as the reference's runScript on a
+         * null script (Statics.java 47320-47323). */
         self->script = CacheProvider_ClientScriptGet(self->provider, self->script_id);
         if( !self->script )
         {
-            TORIRS_ERR("Task_CS2Run: failed to resolve script %d\n", self->script_id);
+            TORIRS_ERR("Task_CS2Run: the cache has no script %d\n", self->script_id);
             PT_EXIT(&self->pt);
         }
     }
@@ -1905,7 +2009,7 @@ Task_CS2Run_Run(
              * opcodes only surface as underflows a few ops later. */
             {
                 struct CS2VM2_Script* dbg =
-                    CacheProvider_ClientScriptGet(self->provider, thread->last_error_script_id);
+                    CacheProvider_ClientScriptPeek(self->provider, thread->last_error_script_id);
                 if( dbg )
                 {
                     int pci;
@@ -1989,6 +2093,7 @@ Task_CS2Run_Run(
             CS2VM2_ResetRuntime(CS2VM2_ThreadMain(self->vm));
             PT_EXIT(&self->pt);
         }
+        task_cs2_assert_may_wait(self, thread);
         /* One wait for every plan: the row makes the task that waits for what
          * the request needs, it is queued beside this one, and this joins it. */
         task_cs2_queue_wait(self, k_task_cs2_yields[self->yield_plan].make(self));

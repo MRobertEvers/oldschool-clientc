@@ -154,33 +154,112 @@ group_mount_resolve_font(
  * mount_hidden, not a native hide: it is the marker the spillover sweep and
  * a replacing mount use, and what an open knows how to undo.
  */
-static void
-group_mount_bake(struct Task_GroupMount* self)
+/* The inline mount's font: uploaded when it is resident; otherwise the node
+ * keeps the cache id (the scene's id for it) and the host's continuation
+ * uploads it when it lands. */
+static int
+group_mount_inline_resolve_font(
+    void* ud,
+    int font_id)
 {
-    struct UITree* tree = self->host->tree;
-    struct UITreeSceneBridge* bridge = self->host->bridge;
-    struct ToriRS_ComponentPack* component_pack =
-        CacheProvider_ComponentPackGet(self->host->provider, self->group);
+    struct RS_CS2Host* host = (struct RS_CS2Host*)ud;
+    int resolved;
+
+    assert(host);
+    if( font_id < 0 )
+        return -1;
+    resolved = UITreeSceneBridge_EnsureFont(host->bridge, font_id);
+    if( resolved < 0 && host->font_fill_continuation )
+        host->font_fill_continuation(host->world_user, font_id);
+    return resolved;
+}
+
+static int
+group_mount_inline_resolve_sprite(
+    void* ud,
+    int graphic_id)
+{
+    struct RS_CS2Host* host = (struct RS_CS2Host*)ud;
+
+    assert(host);
+    return group_mount_resolve_sprite(host->bridge, graphic_id);
+}
+
+static void
+group_mount_bake_pack(
+    struct UITree* tree,
+    struct ToriRS_ComponentPack* component_pack,
+    int group,
+    int mount_parent_id,
+    int (*resolve_sprite)(void*, int),
+    int (*resolve_font)(void*, int),
+    void* ud)
+{
     int32_t root_idx;
-    int const parent_group = (self->mount_parent_id >> 16) & 0xffff;
+    int const parent_group = (mount_parent_id >> 16) & 0xffff;
 
     assert(component_pack);
-    (void)UITree_BuildFromComponentPack(
-        tree, component_pack, group_mount_resolve_sprite, group_mount_resolve_font, bridge);
+    (void)UITree_BuildFromComponentPack(tree, component_pack, resolve_sprite, resolve_font, ud);
 
-    root_idx = UITree_FindByComponentId(tree, self->group << 16);
-    if( root_idx >= 0 && self->mount_parent_id > 0 && parent_group > 0 &&
-        parent_group != self->group )
+    root_idx = UITree_FindByComponentId(tree, group << 16);
+    if( root_idx >= 0 && mount_parent_id > 0 && parent_group > 0 && parent_group != group )
     {
-        int32_t parent_idx = UITree_FindByComponentId(tree, self->mount_parent_id);
+        int32_t parent_idx = UITree_FindByComponentId(tree, mount_parent_id);
         if( parent_idx >= 0 )
             UITree_Reparent(tree, root_idx, parent_idx);
     }
     if( root_idx >= 0 && tree->components[root_idx].parent < 0 &&
-        !UITree_InterfaceParentIsMountedGroup(tree, self->group) )
+        !UITree_InterfaceParentIsMountedGroup(tree, group) )
         (void)UITree_SetMountHiddenAt(tree, root_idx, 1);
 
     UITree_LayoutResolve(tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+}
+
+static void
+group_mount_bake(struct Task_GroupMount* self)
+{
+    struct ToriRS_ComponentPack* component_pack =
+        CacheProvider_ComponentPackGet(self->host->provider, self->group);
+
+    group_mount_bake_pack(
+        self->host->tree,
+        component_pack,
+        self->group,
+        self->mount_parent_id,
+        group_mount_resolve_sprite,
+        group_mount_resolve_font,
+        self->host->bridge);
+}
+
+bool
+GroupMount_Inline(
+    struct RS_CS2Host* host,
+    int group,
+    int mount_parent_id)
+{
+    struct ToriRS_ComponentPack* component_pack;
+
+    assert(host);
+    assert(host->tree);
+    assert(host->bridge);
+    assert(host->provider);
+    assert(group > 0);
+    if( UITree_GroupPresent(host->tree, group) )
+        return true;
+    component_pack = CacheProvider_ComponentPackRequire(host->provider, group);
+    if( !component_pack )
+        return false;
+    group_mount_bake_pack(
+        host->tree,
+        component_pack,
+        group,
+        mount_parent_id,
+        group_mount_inline_resolve_sprite,
+        group_mount_inline_resolve_font,
+        host);
+    if( host->pack_models_continuation )
+        host->pack_models_continuation(host->world_user, group);
+    return true;
 }
 
 static int
