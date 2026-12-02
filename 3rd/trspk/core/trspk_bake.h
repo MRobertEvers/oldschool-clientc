@@ -130,6 +130,13 @@ enum TRSPK_BakeEvent
      * marks its own copies dirty; the module only stops believing they are
      * on the GPU. */
     TRSPK_BAKE_EV_GPU_RESET,
+    /* The STAGE's GPU storage alone was made anew (WebGL1/GLES2 re-make a
+     * side's page buffer to grow it): the stage is not on the GPU any more
+     * and is not prepared until it is up again. The drawn build is
+     * untouched and stays drawn -- making a buffer is not a GPU reset
+     * (logs/taskq/rebuild_bake_review2, finding 1). Only for a lane that
+     * keeps its CPU copy: it re-sends, nothing is re-baked. */
+    TRSPK_BAKE_EV_STAGE_GPU_RESET,
 };
 
 /* What changes the plan; the renderer's to say, at init. */

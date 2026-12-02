@@ -962,6 +962,8 @@ test_pool_reuse_and_hold(void)
         {
             (void)frame(&f, 100, 0u);
             CHECK(f.arenas_made - last <= 1, "frame %d made %d arenas", i, f.arenas_made - last);
+            /* Making the stage's buffers is no GPU reset: the world stays drawn. */
+            CHECK(!trspk_bake_world_pending(&f.bake), "frame %d: the drawn world went to the replace path", i);
             last = f.arenas_made;
         }
     }
@@ -1152,6 +1154,28 @@ test_pose_pages_never_written_in_flight(void)
     fake_free(&f);
 }
 
+static void
+test_stage_buffer_remade_keeps_world_drawn(void)
+{
+    struct Fake f;
+    printf("TEST: a stage's buffer made anew (WebGL1/GLES2 grow) leaves the drawn world drawn\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 200);
+    (void)until_whole(&f, 200);
+    stage_begin(&f, 2, 200);
+    adds_sent(&f, true);
+    (void)until_prepared(&f);
+    CHECK(f.bake.stage_prepared_said, "the stage was never prepared");
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_STAGE_GPU_RESET);
+    CHECK(!trspk_bake_world_pending(&f.bake), "a stage buffer re-made put the drawn world on the replace path");
+    CHECK(!f.bake.stage_prepared_said, "the stage is still called prepared");
+    CHECK(f.build.stage.uploaded_seq == 0u, "the stage is still believed uploaded");
+    CHECK(frame(&f, 200, 0u) == 0, "a drawn record was held");
+    (void)until_prepared(&f);
+    CHECK(f.bake.stage_prepared_said, "the stage was never prepared again");
+    fake_free(&f);
+}
+
 int
 main(void)
 {
@@ -1175,6 +1199,7 @@ main(void)
     test_pool_shrinks_when_quiet();
     test_pool_precreates_within_the_bound();
     test_pose_pages_never_written_in_flight();
+    test_stage_buffer_remade_keeps_world_drawn();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

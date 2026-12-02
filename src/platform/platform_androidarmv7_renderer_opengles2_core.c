@@ -1715,8 +1715,12 @@ es2_static_pages_ensure(struct TRSPK_Renderer_ES2* renderer, struct ES2StaticBat
     if( recreated )
     {
         es2_mark_static_side_dirty(renderer, batch);
-        /* A buffer made anew holds none of the side: held until re-sent. */
-        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
+        /* A buffer made anew holds none of the side: held until re-sent.
+         * The stage's alone is a stage event: the drawn world stays drawn
+         * (a re-made buffer is not a lost context). */
+        trspk_bake_event(&renderer->bake,
+            batch == &renderer->static_batches[renderer->world_side] ? TRSPK_BAKE_EV_GPU_RESET
+                                                                      : TRSPK_BAKE_EV_STAGE_GPU_RESET);
     }
     return true;
 }

@@ -627,6 +627,19 @@ trspk_bake_event(
         trspk_bake_prof_event(bake, "gpu_reset", world->record_count, world->unbaked);
         return;
     }
+    if( event == TRSPK_BAKE_EV_STAGE_GPU_RESET )
+    {
+        struct TRSPK_WorldBuild* build = bake->build;
+        assert(!bake->caps.free_after_upload);
+        build->stage.uploaded_seq = 0u;
+        if( trspk_world_build_stage_open(build) )
+        {
+            ToriDraw_SceneStageBatchMarkUnprepared(trspk_bake_scene(bake), build->stage.batch_id);
+            bake->stage_prepared_said = false;
+        }
+        trspk_bake_prof_event(bake, "stage_gpu_reset", build->stage.record_count, build->stage.unbaked);
+        return;
+    }
     if( event == TRSPK_BAKE_EV_STAGE_CANCEL )
     {
         /* Everything it took, now: its records were dropped by the caller. */
