@@ -1,0 +1,354 @@
+/*
+ * What a frame was doing, kept cheaply on every frame so that a LONG one can
+ * say it (main/main_long_frame.c judges each frame and builds the
+ * `long_frame` telemetry event; src/web/torirs_telemetry.js adds what only
+ * the page can see).
+ *
+ * Plain integers and one clock read per mark and per task step, bumped where
+ * the work already happens, one line a site:
+ *
+ *     LongFrame_Count(LONG_FRAME_PACKETS, 1);
+ *     LongFrame_Asset(key.kind);
+ *     uint64_t const lf_t0 = LongFrame_Now(); ... LongFrame_Archive(bytes, lf_t0);
+ *     LongFrame_Mark("tick_pump");
+ *     LongFrame_TaskBegin(task->name); ... LongFrame_TaskEnd();
+ *
+ * Nothing here allocates, formats or walks anything. The counts are zeroed
+ * at the top of every frame (LongFrame_FrameReset) after the previous frame
+ * was judged, so anything that runs between two frames -- a promise the page
+ * resolved, a read that landed -- is charged to the frame before it, whose
+ * interval it fell in.
+ *
+ * ONE switch: TORIRS_LONG_FRAME. On by default where the event has
+ * somewhere to go (the web lane's telemetry), off everywhere else, where
+ * every function below is an empty `static inline` and the state does not
+ * exist. `make LONG_FRAME=1` turns it on natively (the event is then printed
+ * to stderr under TORIRS_LONG_FRAME_LOG=1); `LONG_FRAME=0` turns it off on
+ * the web, for the overhead comparison.
+ *
+ * The state is thread-local: an IO thread that decompresses or steps a task
+ * on a native lane counts into its own copy, which nobody reads -- the
+ * question is what the GAME thread did. Weak, so the header is the whole
+ * module (as perf/frame_stats.h): every link line that carries a counted
+ * site would otherwise have to carry a .c too.
+ */
+#ifndef TORIRS_LONG_FRAME_H
+#define TORIRS_LONG_FRAME_H
+
+#ifndef TORIRS_LONG_FRAME
+#if defined(TORIRS_PLATFORM_WEB)
+#define TORIRS_LONG_FRAME 1
+#else
+#define TORIRS_LONG_FRAME 0
+#endif
+#endif
+
+#include <assert.h>
+#include <stdint.h>
+#include <string.h>
+
+#if TORIRS_LONG_FRAME
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#else
+#include <time.h>
+#endif
+#endif
+
+/* What a frame counts. Names: main_long_frame.c (k_long_frame_count_keys). */
+enum LongFrameCount
+{
+    LONG_FRAME_PACKETS = 0,     /* server packets executed */
+    LONG_FRAME_CS2_RUNS,        /* client scripts started */
+    LONG_FRAME_CS2_OPS,         /* client script instructions run */
+    LONG_FRAME_ARCHIVES,        /* cache archives decompressed on this thread */
+    LONG_FRAME_ARCHIVE_BYTES,   /* ...their decompressed bytes */
+    LONG_FRAME_RESIDENT,        /* ...of them, from a resident table (Dat2Resident_Decode) */
+    LONG_FRAME_REF_TABLES,      /* reference tables decoded */
+    LONG_FRAME_TASK_STEPS,      /* task steps, every queue, nested ones too */
+    /* Microseconds, where a count alone cannot say what the work cost: */
+    LONG_FRAME_CS2_US,          /* in client script runs */
+    LONG_FRAME_ARCHIVE_US,      /* decompressing archives */
+    LONG_FRAME_REF_TABLE_US,    /* decoding reference tables */
+    LONG_FRAME_TASK_US,         /* in outermost task steps */
+    LONG_FRAME_COUNT_MAX
+};
+
+/* enum AssetKind fits (asset_requests.c asserts it). */
+#define LONG_FRAME_ASSET_KINDS 32
+/* A frame's marks; past this the last slot is overwritten, so the tail of a
+ * frame with more is one merged span under the latest name. */
+#define LONG_FRAME_MARKS 48
+/* Task steps nest (a task steps its own queue); deeper ones are counted,
+ * not timed. */
+#define LONG_FRAME_TASK_DEPTH 8
+#define LONG_FRAME_TASK_NAME 32
+
+struct LongFrameNow
+{
+    uint64_t count[LONG_FRAME_COUNT_MAX];
+    uint32_t assets[LONG_FRAME_ASSET_KINDS];
+    /* Each mark ends a span named by it; the first span starts at the
+     * frame's start. Names are string literals: kept as pointers. */
+    int marks;
+    int marks_overflowed;
+    char const* mark_name[LONG_FRAME_MARKS];
+    uint64_t mark_us[LONG_FRAME_MARKS];
+    /* The step in progress at each depth, and the longest outermost step
+     * ([0]) and nested step ([1]) this frame. A task that finishes is freed
+     * by its run, so its name is copied before the run. */
+    int task_depth;
+    uint64_t task_t0[LONG_FRAME_TASK_DEPTH];
+    char task_name[LONG_FRAME_TASK_DEPTH][LONG_FRAME_TASK_NAME];
+    uint64_t task_max_us[2];
+    char task_max_name[2][LONG_FRAME_TASK_NAME];
+    /* The web tab was hidden during this frame (main_hidden_skip_draw). */
+    int hidden;
+};
+
+#if TORIRS_LONG_FRAME
+
+__attribute__((weak)) _Thread_local struct LongFrameNow g_long_frame;
+/* When the client reached the game (LongFrame_NoteLogin); 0 before. */
+__attribute__((weak)) uint64_t g_long_frame_login_us;
+
+static inline uint64_t
+LongFrame_ClockUs(void)
+{
+#if defined(__EMSCRIPTEN__)
+    /* performance.now(): the page's timeline, which torirs_telemetry.js
+     * matches long-animation-frame entries against. */
+    return (uint64_t)(emscripten_get_now() * 1000.0);
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000ull + (uint64_t)ts.tv_nsec / 1000ull;
+#endif
+}
+
+/** The start of a timed piece of work (LongFrame_Archive, _RefTable,
+ *  _Cs2Run); 0 when the switch is off, so the site's local costs nothing. */
+static inline uint64_t
+LongFrame_Now(void)
+{
+    return LongFrame_ClockUs();
+}
+
+static inline void
+LongFrame_Count(
+    enum LongFrameCount which,
+    uint64_t by)
+{
+    assert(which >= 0);
+    assert(which < LONG_FRAME_COUNT_MAX);
+    g_long_frame.count[which] += by;
+}
+
+/** A cache archive was decompressed here, to `bytes`, from `t0`
+ *  (LongFrame_Now). */
+static inline void
+LongFrame_Archive(
+    uint64_t bytes,
+    uint64_t t0)
+{
+    g_long_frame.count[LONG_FRAME_ARCHIVES]++;
+    g_long_frame.count[LONG_FRAME_ARCHIVE_BYTES] += bytes;
+    g_long_frame.count[LONG_FRAME_ARCHIVE_US] += LongFrame_ClockUs() - t0;
+}
+
+/** The same, from a table kept resident (Dat2Resident_Decode): counted
+ *  with the rest, and on its own so the two sources can be told apart. */
+static inline void
+LongFrame_ArchiveResident(
+    uint64_t bytes,
+    uint64_t t0)
+{
+    g_long_frame.count[LONG_FRAME_RESIDENT]++;
+    LongFrame_Archive(bytes, t0);
+}
+
+/** A client script ran (one resume of its thread) from `t0`. */
+static inline void
+LongFrame_Cs2Run(uint64_t t0)
+{
+    g_long_frame.count[LONG_FRAME_CS2_US] += LongFrame_ClockUs() - t0;
+}
+
+/** An asset load landed; `kind` is an enum AssetKind. */
+static inline void
+LongFrame_Asset(int kind)
+{
+    assert(kind >= 0);
+    assert(kind < LONG_FRAME_ASSET_KINDS);
+    g_long_frame.assets[kind]++;
+}
+
+/** The span since the previous mark (or the frame's start) was `name`. */
+static inline void
+LongFrame_Mark(char const* name)
+{
+    int i = g_long_frame.marks;
+
+    assert(name);
+    if( i == LONG_FRAME_MARKS )
+    {
+        i--;
+        g_long_frame.marks_overflowed = 1;
+    }
+    else
+        g_long_frame.marks++;
+    g_long_frame.mark_name[i] = name;
+    g_long_frame.mark_us[i] = LongFrame_ClockUs();
+}
+
+static inline void
+LongFrame_TaskBegin(char const name[LONG_FRAME_TASK_NAME])
+{
+    int const d = g_long_frame.task_depth++;
+
+    assert(name);
+    g_long_frame.count[LONG_FRAME_TASK_STEPS]++;
+    if( d >= LONG_FRAME_TASK_DEPTH )
+        return;
+    memcpy(g_long_frame.task_name[d], name, LONG_FRAME_TASK_NAME);
+    g_long_frame.task_name[d][LONG_FRAME_TASK_NAME - 1] = '\0';
+    g_long_frame.task_t0[d] = LongFrame_ClockUs();
+}
+
+static inline void
+LongFrame_TaskEnd(void)
+{
+    int const d = --g_long_frame.task_depth;
+    int slot;
+    uint64_t us;
+
+    assert(d >= 0);
+    if( d >= LONG_FRAME_TASK_DEPTH )
+        return;
+    us = LongFrame_ClockUs() - g_long_frame.task_t0[d];
+    if( d == 0 )
+        g_long_frame.count[LONG_FRAME_TASK_US] += us;
+    slot = d == 0 ? 0 : 1;
+    if( us <= g_long_frame.task_max_us[slot] )
+        return;
+    g_long_frame.task_max_us[slot] = us;
+    memcpy(g_long_frame.task_max_name[slot], g_long_frame.task_name[d], LONG_FRAME_TASK_NAME);
+}
+
+static inline void
+LongFrame_NoteHidden(int hidden)
+{
+    g_long_frame.hidden |= hidden ? 1 : 0;
+}
+
+/** The game interface was rooted; `already_in_game`: it was already (a new
+ *  top, not a login), which keeps the login's time. */
+static inline void
+LongFrame_NoteLogin(int already_in_game)
+{
+    if( !already_in_game )
+        g_long_frame_login_us = LongFrame_ClockUs();
+}
+
+/** A reference table was decoded here, from `t0` (LongFrame_Now). */
+static inline void
+LongFrame_RefTable(uint64_t t0)
+{
+    g_long_frame.count[LONG_FRAME_REF_TABLES]++;
+    g_long_frame.count[LONG_FRAME_REF_TABLE_US] += LongFrame_ClockUs() - t0;
+}
+
+/** The frame was judged: start the next one's counts. A task step cannot be
+ *  in progress here (the frame loop is not inside one). */
+static inline void
+LongFrame_FrameReset(void)
+{
+    assert(g_long_frame.task_depth == 0);
+    memset(&g_long_frame, 0, sizeof(g_long_frame));
+}
+
+#else /* !TORIRS_LONG_FRAME: every site compiles to nothing */
+
+static inline void
+LongFrame_Count(
+    enum LongFrameCount which,
+    uint64_t by)
+{
+    (void)which;
+    (void)by;
+}
+
+static inline uint64_t
+LongFrame_Now(void)
+{
+    return 0;
+}
+
+static inline void
+LongFrame_Archive(
+    uint64_t bytes,
+    uint64_t t0)
+{
+    (void)bytes;
+    (void)t0;
+}
+
+static inline void
+LongFrame_ArchiveResident(
+    uint64_t bytes,
+    uint64_t t0)
+{
+    (void)bytes;
+    (void)t0;
+}
+
+static inline void
+LongFrame_Cs2Run(uint64_t t0)
+{
+    (void)t0;
+}
+
+static inline void
+LongFrame_Asset(int kind)
+{
+    (void)kind;
+}
+
+static inline void
+LongFrame_RefTable(uint64_t t0)
+{
+    (void)t0;
+}
+
+static inline void
+LongFrame_Mark(char const* name)
+{
+    (void)name;
+}
+
+static inline void
+LongFrame_TaskBegin(char const* name)
+{
+    (void)name;
+}
+
+static inline void
+LongFrame_TaskEnd(void)
+{
+}
+
+static inline void
+LongFrame_NoteHidden(int hidden)
+{
+    (void)hidden;
+}
+
+static inline void
+LongFrame_NoteLogin(int already_in_game)
+{
+    (void)already_in_game;
+}
+
+#endif /* TORIRS_LONG_FRAME */
+
+#endif /* TORIRS_LONG_FRAME_H */

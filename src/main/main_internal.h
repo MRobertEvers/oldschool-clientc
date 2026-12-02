@@ -29,6 +29,7 @@
 #include "net/net.h"
 #include "net/net_out.h"
 #include "perf/frame_stats.h"
+#include "perf/long_frame.h"
 #include "perf/torirs_perf.h"
 #include "torirs_env.h"
 
@@ -1050,5 +1051,24 @@ void
 MainRenderer_PresentFrame(struct MainHost* host);
 void
 MainRenderer_PresentRetained(struct MainHost* host);
+
+/* main/main_long_frame.c: judge the frame that just ended and start this
+ * one's counts (top of MainFrame_Step); the end of this frame's work. */
+#if TORIRS_LONG_FRAME
+void
+MainLongFrame_Begin(struct MainHost* host);
+void
+MainLongFrame_End(void);
+#else
+static inline void
+MainLongFrame_Begin(struct MainHost* host)
+{
+    (void)host;
+}
+static inline void
+MainLongFrame_End(void)
+{
+}
+#endif
 
 #endif /* TORIRS_MAIN_INTERNAL_H */

@@ -1322,6 +1322,7 @@ App_OpenRootInterface(
         App_RootMountsDetach(app);
     else
         UITreeKeptMounts_Clear(&app->kept_mounts);
+    LongFrame_NoteLogin(RS_ClientPhase_Screen(&app->phase) == APP_SCREEN_GAME);
     RS_ClientPhase_GameRooted(&app->phase);
     /* Half a megabyte of simulation buffers that only the title screen wants,
      * and the tree that drew them is about to be cleared. */

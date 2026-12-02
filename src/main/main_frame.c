@@ -181,6 +181,8 @@ main_hidden_skip_draw(
     int const hidden = web_document_hidden();
     int skip;
 
+    LongFrame_NoteHidden(hidden);
+
     if( !hidden )
     {
         if( hidden_frames && TaskRunner_ContractTrace() )
@@ -798,6 +800,7 @@ MainFrame_Step(struct MainHost* host)
         g_torirs_frame_no++;
     }
 
+    MainLongFrame_Begin(host);
     MainPacing_FrameBegin(host, f);
     TORIRS_PERF_FRAME_BEGIN();
 
@@ -805,22 +808,29 @@ MainFrame_Step(struct MainHost* host)
 
     if( !frame_input(host, f) )
         return 0;
+    LongFrame_Mark("input");
 
     if( !frame_services(host, f) )
         return 0;
+    LongFrame_Mark("services");
 
     MainCanvas_Reconcile(host);
 
     frame_run_app(host, f);
+    LongFrame_Mark("run_tail");
     frame_draw(host, f);
+    LongFrame_Mark("draw");
 
     MainCanvas_AfterRun(host);
 
     frame_post(host, f);
+    LongFrame_Mark("post");
 
     MainTrace_FpsReport(f);
     MainPacing_Wait(host, f);
+    LongFrame_Mark("pace");
     MainTrace_ScanMeterCheck(host);
     MainTrace_LoopFlush(host, 0);
+    MainLongFrame_End();
     return 1;
 }

@@ -644,6 +644,12 @@ RSPROT_CFLAGS   += $(PLATFORM_BASE_CFLAGS)
 COMPRESS_CFLAGS += $(PLATFORM_BASE_CFLAGS)
 TORIDRAW_CFLAGS += $(PLATFORM_BASE_CFLAGS)
 LDFLAGS = $(PLATFORM_LDFLAGS) $(PLATFORM_STRIP_LDFLAGS)
+# The long-frame telemetry (perf/long_frame.h): on by default on the web lane
+# only. LONG_FRAME=1 turns it on natively (stderr, TORIRS_LONG_FRAME_LOG=1),
+# LONG_FRAME=0 off on the web -- both for the overhead comparison.
+ifneq ($(LONG_FRAME),)
+CFLAGS += -DTORIRS_LONG_FRAME=$(LONG_FRAME)
+endif
 
 # Empty unless OPT=1; see the definition above. Every compile that feeds the
 # final link gets these, because a partly-LTO link is a silently partly-
@@ -828,6 +834,7 @@ MAIN_SRCS = main.c \
 	main/main_exit_report.c \
 	main/main_frame.c \
 	main/main_launch_service.c \
+	main/main_long_frame.c \
 	main/main_pacing.c \
 	main/main_probe_boot.c \
 	main/main_renderer.c \

@@ -14,6 +14,7 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "cs2vm2_profiling.h"
+#include "perf/long_frame.h"
 
 #include <assert.h>
 #include <math.h>
@@ -16481,6 +16482,7 @@ CS2VM2_SetActiveAndDotComponentId(
     do                                                                                             \
     {                                                                                              \
         CS2VM2_ProfOpcodes(n_);                                                                    \
+        LongFrame_Count(LONG_FRAME_CS2_OPS, (uint64_t)(n_));                                       \
         (vm_)->cycles_run += (uint64_t)(n_);                                                       \
     } while( 0 )
 
