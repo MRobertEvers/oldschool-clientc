@@ -432,7 +432,8 @@ trspk_bake_pool_bytes(struct TRSPK_Bake const* bake)
     assert(bake);
     pool = &bake->pool;
     return (uint64_t)trspk_bake_pool_arena_total(bake) * trspk_bake_arena_bytes(bake) +
-           (uint64_t)(pool->page_count + pool->spare_page_count) * TRSPK_PAGE_VERTICES * bake->caps.vertex_bytes;
+           (uint64_t)(pool->page_count + pool->spare_page_count) * TRSPK_PAGE_VERTICES *
+               (bake->caps.page_vertex_bytes ? bake->caps.page_vertex_bytes : bake->caps.vertex_bytes);
 }
 
 /* The stage's arenas go back: the retired build's after a swap (held until

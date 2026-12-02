@@ -94,6 +94,35 @@ trspk_toridraw_face_projector(
     float out_u[3],
     float out_v[3]);
 
+/**
+ * Whether a face's texture lies off its own plane, so that only the client's
+ * eye-ray lookup (the projector, above) maps it right and a baked texcoord
+ * does not. Which vertex a face is baked into (es3/es3_os241tfa_vertex.h):
+ * true sends it to the projector vertex, false to the common one.
+ *
+ * Cheapest first. An untextured face, a tile, and a face whose mapping is its
+ * own corners or none are coplanar by construction: one compare. A face with
+ * an explicit mapping on other vertices takes a plane test, exact in 64-bit
+ * integers: n = (M - P) x (N - P), and any corner c with (c - P) . n != 0 is
+ * off the plane. A degenerate mapping (n = 0) is off when U = M - P is not
+ * zero: the shader's own projector test, so it reads exactly what it read with
+ * a projector on every face. When in doubt it
+ * says true, because the projector is always right and a false "coplanar" is
+ * a visible fault.
+ *
+ * The test runs on the face's placed corners, as the bake writes them.
+ */
+bool
+trspk_toridraw_face_needs_projector(
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement);
+
+/** True when `placement` maps integers to integers exactly: no pitch, and a
+ *  yaw of whole quarter turns (or none). */
+bool
+trspk_toridraw_placement_exact(const struct TRSPK_WorldPlacement* placement);
+
 void
 trspk_toridraw_hsl16_to_rgba(
     uint16_t hsl16,

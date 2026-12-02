@@ -158,6 +158,9 @@ struct TRSPK_BakeCaps
      * a staged record costs (ToriDraw_SceneSetStageRecordBytes), the pool's
      * arena bytes, and the bake profile's MB. */
     uint32_t vertex_bytes;
+    /* Bytes a vertex of the static group's page buffers takes, when it is not
+     * the world's (Post-TFA OSRS: its projector vertex); 0 means vertex_bytes. */
+    uint32_t page_vertex_bytes;
     /* The world vertex's attribute formats and the buffer's usage hint, for
      * the bake profile (a static string, e.g. "f32x3 un8x4 ... STATIC"). */
     char const* layout;

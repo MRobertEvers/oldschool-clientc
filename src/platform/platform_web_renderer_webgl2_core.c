@@ -112,8 +112,11 @@ _Static_assert(
     sizeof(struct TRSPK_VertexES3Os235Sailing) == 32u,
     "the Sailing OSRS world vertex layout is what the attribute pointers describe");
 _Static_assert(
-    sizeof(struct TRSPK_VertexES3Os241Tfa) == 52u,
-    "the Post-TFA OSRS world vertex layout is what the attribute pointers describe");
+    sizeof(struct TRSPK_VertexES3Os241Tfa) == 16u,
+    "the Post-TFA OSRS common vertex layout is what the attribute pointers describe");
+_Static_assert(
+    sizeof(struct TRSPK_VertexES3Os241TfaProjector) == 32u,
+    "the Post-TFA OSRS projector vertex layout is what the attribute pointers describe");
 _Static_assert(
     sizeof(struct ES3VertexUI) == 28u,
     "the UI vertex layout is what the attribute pointers describe");
@@ -1305,7 +1308,7 @@ es3_upload_group(
         /* Rebuilt wholesale every frame, so it goes into this frame's buffer
          * of the dynamic stream set (see ES3_FRAMES_IN_FLIGHT). */
         uint32_t offset;
-        byte_count = (size_t)vertex_count * renderer->vertex_size;
+        byte_count = (size_t)vertex_count * renderer->group_vertex_size;
         offset = es3_stream_set_append_vbo(
             &renderer->dynamic_stream,
             renderer->frame_slot,
@@ -1318,9 +1321,9 @@ es3_upload_group(
          * frame's slot, whatever it now is. @see es3_stream_set_append. */
         group->vbo_gpu = renderer->dynamic_stream.buffers[renderer->frame_slot];
         renderer->bound_array_buffer = group->vbo_gpu;
-        group->gpu_base_vertex = offset / renderer->vertex_size;
+        group->gpu_base_vertex = offset / renderer->group_vertex_size;
         group->gpu_capacity = renderer->dynamic_stream.capacities[renderer->frame_slot] /
-                              renderer->vertex_size;
+                              renderer->group_vertex_size;
         trspk_vbo_clear_dirty(group->vbo_cpu);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOADS, 1);
@@ -1368,7 +1371,7 @@ es3_upload_group(
         else if( previous )
         {
             /* What the write does not cover, from the buffer it replaces. */
-            uint32_t const stride = renderer->vertex_size;
+            uint32_t const stride = renderer->group_vertex_size;
             glBindBuffer(GL_COPY_READ_BUFFER, (GLuint)previous);
             glBindBuffer(GL_COPY_WRITE_BUFFER, buffer);
             if( span_first > page_first )
@@ -1384,7 +1387,7 @@ es3_upload_group(
         }
         es3_bind_array_buffer(renderer, buffer);
         es3_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, span_first, span_end, page_first);
-        byte_count = (size_t)(span_end - span_first) * renderer->vertex_size;
+        byte_count = (size_t)(span_end - span_first) * renderer->group_vertex_size;
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
         first = next;
@@ -1885,7 +1888,8 @@ es3_bake_buffer_create(
     bool arena)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    uint64_t const bytes = (uint64_t)vertices * renderer->vertex_size;
+    /* An arena holds the world build's vertices, a page the static group's. */
+    uint64_t const bytes = (uint64_t)vertices * (arena ? renderer->vertex_size : renderer->group_vertex_size);
     GLuint buffer = 0u;
     if( !renderer->gl_context )
         return 0u;
@@ -2005,7 +2009,7 @@ static char const*
 es3_bake_layout(enum TRSPK_VertexFormat format)
 {
     if( format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA )
-        return "52B f32x3 un8x4 f32x2 u8x4 i8x1 f16x4 f16x4 f16x2 STATIC";
+        return "16B i16x4 un8x4 i16x2 + projector 32B i16x4 un8x4 i16x4 i16x4 i16x2 STATIC";
     if( format == TRSPK_VERTEX_FORMAT_ES3_OS235SAILING )
         return "32B f32x3 un8x4 f32x2 u8x4 i8x1 STATIC";
     return "28B f32x3 un8x4 f32x2 u8x4 STATIC";
@@ -2079,6 +2083,7 @@ es3_bake_caps(const struct TRSPK_Renderer_ES3* renderer)
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = !renderer->low_memory;
     caps.vertex_bytes = renderer->vertex_size;
+    caps.page_vertex_bytes = renderer->group_vertex_size;
     caps.layout = es3_bake_layout(renderer->vertex_format);
     caps.arena_pages = ES3_ARENA_PAGES;
     return caps;
@@ -2997,25 +3002,71 @@ es3_specify_world_layout_os235sailing(uint32_t byte_offset)
     es3_specify_world_bias(byte_offset, stride);
 }
 
+/* The Post-TFA vertices' position: x, y, z and the bias/cell word, one
+ * 4 x int16 INTEGER attribute (the shader reads an ivec4), and the colour. */
+static void
+es3_specify_world_layout_os241_head(uint32_t byte_offset, GLsizei stride)
+{
+    glEnableVertexAttribArray(ES3_ATTRIB_POSITION);
+    glVertexAttribIPointer(ES3_ATTRIB_POSITION, 4, GL_SHORT, stride, (const void*)(uintptr_t)byte_offset);
+    glEnableVertexAttribArray(ES3_ATTRIB_COLOR);
+    glVertexAttribPointer(ES3_ATTRIB_COLOR, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride,
+        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, rgba)));
+    glDisableVertexAttribArray(ES3_ATTRIB_TEXINFO);
+    glDisableVertexAttribArray(ES3_ATTRIB_BIAS);
+}
+
+/* The COMMON vertex: the baked texcoord, s3.11 read as two floats (the shader
+ * scales); the projector off, reading its constant zero. */
 static void
 es3_specify_world_layout_os241tfa(uint32_t byte_offset)
 {
     GLsizei const stride = (GLsizei)sizeof(struct TRSPK_VertexES3Os241Tfa);
-    es3_specify_world_layout_common(byte_offset, stride);
-    es3_specify_world_bias(byte_offset, stride);
-    /* The texture projector, as halves. */
-    /* The nine halves P, U, V (and the pad) are contiguous from byte 32: read
-     * as half4 + half4 + half2, formats every back end binds natively
-     * (es3_world_os241tfa_vertex_shader rebuilds the three vectors). */
+    es3_specify_world_layout_os241_head(byte_offset, stride);
+    glEnableVertexAttribArray(ES3_ATTRIB_TEXCOORD);
+    glVertexAttribPointer(ES3_ATTRIB_TEXCOORD, 2, GL_SHORT, GL_FALSE, stride,
+        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, texcoord)));
+    glDisableVertexAttribArray(ES3_ATTRIB_PROJECTOR_A);
+    glDisableVertexAttribArray(ES3_ATTRIB_PROJECTOR_B);
+    glDisableVertexAttribArray(ES3_ATTRIB_PROJECTOR_C);
+}
+
+/* The PROJECTOR vertex: its ten int16 as short4 + short4 + short2 (every one a
+ * format D3D11 binds as it is); the texcoord off, reading its constant. */
+static void
+es3_specify_world_layout_os241tfa_projector(uint32_t byte_offset)
+{
+    GLsizei const stride = (GLsizei)sizeof(struct TRSPK_VertexES3Os241TfaProjector);
+    uint32_t const projector = byte_offset + (uint32_t)offsetof(struct TRSPK_VertexES3Os241TfaProjector, projector_p);
+    es3_specify_world_layout_os241_head(byte_offset, stride);
+    glDisableVertexAttribArray(ES3_ATTRIB_TEXCOORD);
     glEnableVertexAttribArray(ES3_ATTRIB_PROJECTOR_A);
-    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_A, 4, GL_HALF_FLOAT, GL_FALSE, stride,
-        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, projector_p)));
+    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_A, 4, GL_SHORT, GL_FALSE, stride, (const void*)(uintptr_t)projector);
     glEnableVertexAttribArray(ES3_ATTRIB_PROJECTOR_B);
-    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_B, 4, GL_HALF_FLOAT, GL_FALSE, stride,
-        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, projector_p) + 8u));
+    glVertexAttribPointer(
+        ES3_ATTRIB_PROJECTOR_B, 4, GL_SHORT, GL_FALSE, stride, (const void*)(uintptr_t)(projector + 8u));
     glEnableVertexAttribArray(ES3_ATTRIB_PROJECTOR_C);
-    glVertexAttribPointer(ES3_ATTRIB_PROJECTOR_C, 2, GL_HALF_FLOAT, GL_FALSE, stride,
-        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexES3Os241Tfa, projector_p) + 16u));
+    glVertexAttribPointer(
+        ES3_ATTRIB_PROJECTOR_C, 2, GL_SHORT, GL_FALSE, stride, (const void*)(uintptr_t)(projector + 16u));
+}
+
+/*
+ * What a DISABLED attribute reads: its current value, which is context state,
+ * not a vertex array object's. The Post-TFA common vertex leaves the projector
+ * off and the projector vertex leaves the texcoord off: the projector must read
+ * zero, the texcoord the 0.5, 0.5 an untextured face bakes -- and the GL default is (0, 0, 0, 1), whose 1 lands in U.x and would
+ * send every common face down the projector path. Set once, as the context is
+ * made (es3_init_gl: a lost context comes back through it); nothing else
+ * writes these values: every other layout enables what it reads.
+ */
+void
+es3_world_attrib_constants(void)
+{
+    /* 0.5, 0.5 in s3.11: the white tile's centre, an untextured face's. */
+    glVertexAttrib4f(ES3_ATTRIB_TEXCOORD, 1024.0f, 1024.0f, 0.0f, 1.0f);
+    glVertexAttrib4f(ES3_ATTRIB_PROJECTOR_A, 0.0f, 0.0f, 0.0f, 0.0f);
+    glVertexAttrib4f(ES3_ATTRIB_PROJECTOR_B, 0.0f, 0.0f, 0.0f, 0.0f);
+    glVertexAttrib4f(ES3_ATTRIB_PROJECTOR_C, 0.0f, 0.0f, 0.0f, 0.0f);
 }
 
 /*
@@ -3101,6 +3152,13 @@ es3_bind_stream_vao(
         buffer = (GLuint)trspk_bake_arena_buffer(&renderer->bake, TRSPK_BAKE_SIDE_WORLD, binding - ES3_WORLD_BINDING);
         base_vertex = 0u;
     }
+    else if( es3_binding_is_world_projector(binding) )
+    {
+        /* The same arena's buffer, read as projector vertices from 0. */
+        buffer = (GLuint)trspk_bake_arena_buffer(
+            &renderer->bake, TRSPK_BAKE_SIDE_WORLD, binding - ES3_WORLD_PROJECTOR_BINDING);
+        base_vertex = 0u;
+    }
     else if( binding == ES3_FRAME_STREAM_BINDING )
     {
         buffer = renderer->frame_stream_vbo;
@@ -3110,7 +3168,8 @@ es3_bind_stream_vao(
         return false;
     if( !buffer )
         return false;
-    byte_offset = (uint64_t)base_vertex * renderer->vertex_size;
+    byte_offset = (uint64_t)base_vertex *
+                  (binding < TRSPK_VBO_GROUP_COUNT ? renderer->group_vertex_size : renderer->vertex_size);
     assert(byte_offset <= (uint64_t)INT32_MAX);
     if( !renderer->vao_world[binding] )
     {
@@ -3185,7 +3244,11 @@ es3_bind_stream_os241tfa(struct TRSPK_Renderer_ES3* renderer, uint32_t binding)
     bool respecify;
     if( !es3_bind_stream_vao(renderer, binding, &buffer, &byte_offset, &respecify) )
         return false;
-    if( respecify )
+    /* The model groups, the static group's pages and an arena's projector
+     * stream are projector vertices; an arena itself is common ones. */
+    if( respecify && (binding < ES3_WORLD_BINDING || es3_binding_is_world_projector(binding)) )
+        es3_specify_world_layout_os241tfa_projector(byte_offset);
+    else if( respecify )
         es3_specify_world_layout_os241tfa(byte_offset);
     es3_bind_stream_done(renderer, binding, buffer, byte_offset);
     return true;
@@ -3822,6 +3885,9 @@ es3_renderer_new(
     assert(renderer);
     renderer->vertex_format = format;
     renderer->vertex_size = (uint32_t)trspk_vbo_vertex_size(format);
+    renderer->group_vertex_format =
+        format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA ? TRSPK_VERTEX_FORMAT_ES3_OS241TFA_PROJECTOR : format;
+    renderer->group_vertex_size = (uint32_t)trspk_vbo_vertex_size(renderer->group_vertex_format);
     renderer->name = name;
     g_es3_name = name;
     renderer->width = width;
@@ -3890,7 +3956,7 @@ es3_renderer_new(
     for( group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
     {
         struct ES3ModelGroup* model_group = &renderer->groups[group];
-        model_group->vbo_cpu = trspk_vbo_create(0u, renderer->vertex_format);
+        model_group->vbo_cpu = trspk_vbo_create(0u, renderer->group_vertex_format);
         trspk_vbo_set_label(
             model_group->vbo_cpu, group == TRSPK_VBO_GROUP_DYNAMIC ? "dynamic models" : "static models");
         assert(model_group->vbo_cpu);
@@ -3966,14 +4032,14 @@ es3_report_retained_memory(struct TRSPK_Renderer_ES3* renderer)
     {
         const struct ES3ModelGroup* model_group = &renderer->groups[group];
         group_vbo_cpu[group] = model_group->vbo_cpu ? (uint64_t)model_group->vbo_cpu->capacity *
-                                                          renderer->vertex_size
+                                                          renderer->group_vertex_size
                                                     : 0u;
         group_tri_cpu[group] = (uint64_t)model_group->triangles.cap * sizeof(int);
         group_slots_cpu[group] = model_group->arena ? (uint64_t)model_group->arena->slot_capacity *
                                                           sizeof(struct TRSPK_ModelSlot)
                                                     : 0u;
         group_vbo_gpu[group] =
-            (uint64_t)model_group->gpu_capacity * renderer->vertex_size;
+            (uint64_t)model_group->gpu_capacity * renderer->group_vertex_size;
     }
     pose_table_megabytes = (double)es3_pose_table_bytes(&renderer->poses) / 1048576.0;
     /* TORIRS_LOG compiles out of a release build; the figure is still computed
@@ -4010,7 +4076,7 @@ es3_report_retained_memory(struct TRSPK_Renderer_ES3* renderer)
         (double)group_vbo_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
         (double)group_tri_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
         (double)group_slots_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
-        (double)renderer->bake.pool.page_count * TRSPK_PAGE_VERTICES * renderer->vertex_size / 1048576.0,
+        (double)renderer->bake.pool.page_count * TRSPK_PAGE_VERTICES * renderer->group_vertex_size / 1048576.0,
         (double)group_vbo_cpu[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
         (double)group_tri_cpu[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
         (double)group_vbo_gpu[TRSPK_VBO_GROUP_DYNAMIC] / 1048576.0,
@@ -4524,6 +4590,8 @@ es3_init_gl(
     glEnableVertexAttribArray(ES3_ATTRIB_COLOR);
     glEnableVertexAttribArray(ES3_ATTRIB_TEXINFO);
     es3_state_reset(renderer);
+    if( renderer->vertex_format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA )
+        es3_world_attrib_constants();
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     if( !es3_check_error("init") )
         goto fail;

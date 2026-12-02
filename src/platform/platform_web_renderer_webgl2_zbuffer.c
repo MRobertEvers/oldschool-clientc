@@ -239,6 +239,7 @@ es3_material_pose_clear(struct ES3MaterialPose* pose)
 {
     assert(pose);
     ToriMem_Free(ToriMem_Renderer(), pose->face_passes);
+    ToriMem_Free(ToriMem_Renderer(), pose->projector_rank);
     memset(pose, 0, sizeof(*pose));
 }
 
@@ -266,6 +267,13 @@ es3_material_pose_set(
     }
     pose->face_passes = passes;
     pose->face_count = (uint32_t)face_count;
+    /* A pose classified again is baked again: its projector faces, if any,
+     * are said afresh (es3_zbuffer_batch_pose_projector). */
+    ToriMem_Free(ToriMem_Renderer(), pose->projector_rank);
+    pose->projector_rank = NULL;
+    pose->projector_faces = 0u;
+    pose->projector_binding = 0u;
+    pose->projector_first = 0u;
     pose->opaque_count = 0u;
     pose->cutout_count = 0u;
     pose->blended_count = 0u;
@@ -991,6 +999,52 @@ es3_zbuffer_material(
     return material;
 }
 
+/* A Post-TFA record's opaque and cutout projector faces, from the arena's
+ * projector stream, in face order. The scratch the common faces used is free
+ * again: their indices were copied into their buckets. */
+static void
+es3_queue_opaque_projector(
+    struct TRSPK_Renderer_ES3* renderer,
+    struct ES3ZBufferWorld* world,
+    const struct ES3MaterialPose* material)
+{
+    uint32_t opaque_written = 0u;
+    uint32_t cutout_written = 0u;
+    uint32_t const last = material->projector_first + material->projector_faces * 3u - 1u;
+    for( uint32_t face = 0u; face < material->face_count; face++ )
+    {
+        uint8_t const pass = material->face_passes[face];
+        uint32_t base;
+        uint32_t* destination;
+        uint32_t* written;
+        if( material->projector_rank[face] == ES3_PROJECTOR_RANK_NONE )
+            continue;
+        if( pass == ES3_WORLD_FACE_OPAQUE )
+        {
+            destination = renderer->model_indices;
+            written = &opaque_written;
+        }
+        else if( pass == ES3_WORLD_FACE_CUTOUT )
+        {
+            destination = world->cutout_scratch;
+            written = &cutout_written;
+        }
+        else
+            continue;
+        base = material->projector_first + 3u * (uint32_t)material->projector_rank[face];
+        destination[(*written)++] = base;
+        destination[(*written)++] = base + 1u;
+        destination[(*written)++] = base + 2u;
+    }
+    if( opaque_written > 0u )
+        es3_queue_opaque_indices(world, material->projector_binding, material->projector_first, last, false,
+            renderer->model_indices, opaque_written);
+    if( cutout_written > 0u )
+        es3_queue_opaque_indices(world, material->projector_binding, material->projector_first, last, true,
+            world->cutout_scratch, cutout_written);
+    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, (opaque_written + cutout_written) / 3u);
+}
+
 void
 es3_zbuffer_queue_opaque(
     struct TRSPK_Renderer_ES3* renderer,
@@ -1021,6 +1075,15 @@ es3_zbuffer_queue_opaque(
             placement->absolute_base,
             (uint32_t)placement->face_count * 3u,
             material->cutout_count > 0u);
+        /* A Post-TFA record's projector faces (their triplets above are
+         * degenerate): one more range, in the arena's projector stream. */
+        if( material->projector_faces > 0u )
+            es3_queue_array_range(
+                world,
+                material->projector_binding,
+                material->projector_first,
+                material->projector_faces * 3u,
+                material->cutout_count > 0u);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, placement->face_count);
         return;
     }
@@ -1051,6 +1114,9 @@ es3_zbuffer_queue_opaque(
             continue;
         if( face > (UINT32_MAX - vertex_base - 2u) / 3u )
             continue;
+        /* A projector face is drawn from its own stream, below. */
+        if( material->projector_rank && material->projector_rank[face] != ES3_PROJECTOR_RANK_NONE )
+            continue;
         base = vertex_base + face * 3u;
         destination[(*written)++] = base;
         destination[(*written)++] = base + 1u;
@@ -1076,6 +1142,8 @@ es3_zbuffer_queue_opaque(
             cutout_written);
     TORIRS_PERF_COUNT(
         TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, (opaque_written + cutout_written) / 3u);
+    if( material->projector_faces > 0u )
+        es3_queue_opaque_projector(renderer, world, material);
 }
 
 void
@@ -1230,6 +1298,65 @@ es3_zbuffer_batch_pose_baked(
     (void)es3_material_table_set(
         es3_zbuffer_slot_materials(renderer, world, slot), renderer, element_id, anim_index,
         pose_id, handle);
+}
+
+void
+es3_zbuffer_batch_pose_projector_run(
+    struct TRSPK_Renderer_ES3* renderer,
+    const struct TRSPK_WorldSlot* slot,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t* out_slot,
+    uint32_t* out_faces)
+{
+    struct ES3ZBufferWorld* world = es3_zbuffer_state(renderer);
+    const struct ES3MaterialPose* pose;
+    assert(world);
+    assert(out_slot);
+    assert(out_faces);
+    *out_slot = UINT32_MAX;
+    *out_faces = 0u;
+    pose = es3_material_table_get(es3_zbuffer_slot_materials(renderer, world, slot), element_id, anim_index, pose_id);
+    if( !pose || pose->projector_faces == 0u )
+        return;
+    *out_slot = (pose->projector_binding - ES3_WORLD_PROJECTOR_BINDING) * trspk_bake_arena_vertices(&renderer->bake) +
+                pose->projector_first * TRSPK_ES3_OS241_PROJECTOR_SLOTS;
+    *out_faces = pose->projector_faces;
+}
+
+void
+es3_zbuffer_batch_pose_projector(
+    struct TRSPK_Renderer_ES3* renderer,
+    const struct TRSPK_WorldSlot* slot,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t count,
+    uint32_t binding,
+    uint32_t first,
+    uint16_t* rank)
+{
+    struct ES3ZBufferWorld* world = es3_zbuffer_state(renderer);
+    struct ES3MaterialPose* pose;
+    assert(world);
+    pose = (struct ES3MaterialPose*)es3_material_table_get(
+        es3_zbuffer_slot_materials(renderer, world, slot), element_id, anim_index, pose_id);
+    if( count == 0u )
+    {
+        assert(!rank);
+        return;
+    }
+    assert(rank);
+    assert(es3_binding_is_world_projector(binding));
+    /* The record was just classified (es3_zbuffer_batch_pose_baked); a pose the
+     * table refused (no faces) has no projector faces either. */
+    assert(pose);
+    assert(!pose->projector_rank);
+    pose->projector_faces = count;
+    pose->projector_binding = binding;
+    pose->projector_first = first;
+    pose->projector_rank = rank;
 }
 
 void

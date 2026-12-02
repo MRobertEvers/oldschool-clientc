@@ -202,6 +202,157 @@ trspk_toridraw_face_projector(
     }
 }
 
+/* The three vertices of a face's texture mapping: P, M, N. */
+static void
+trspk_toridraw_face_pmn(
+    const struct ToriDraw_Model* model,
+    uint32_t face_index,
+    uint32_t* out_p,
+    uint32_t* out_m,
+    uint32_t* out_n)
+{
+    uint32_t const texture_face = (uint32_t)model->face_texture_coords[face_index];
+    assert(model->textured_p_coordinate);
+    assert(model->textured_m_coordinate);
+    assert(model->textured_n_coordinate);
+    *out_p = (uint32_t)model->textured_p_coordinate[texture_face];
+    *out_m = (uint32_t)model->textured_m_coordinate[texture_face];
+    *out_n = (uint32_t)model->textured_n_coordinate[texture_face];
+}
+
+/* One compare per vertex: the mapping is the face's own three corners (in any
+ * order), so its plane is the face's. */
+static bool
+trspk_toridraw_mapping_is_own(
+    const struct ToriDraw_Model* model,
+    uint32_t face_index,
+    uint32_t p,
+    uint32_t m,
+    uint32_t n)
+{
+    uint32_t const a = (uint32_t)model->face_indices_a[face_index];
+    uint32_t const b = (uint32_t)model->face_indices_b[face_index];
+    uint32_t const c = (uint32_t)model->face_indices_c[face_index];
+    return (p == a || p == b || p == c) && (m == a || m == b || m == c) && (n == a || n == b || n == c) &&
+           p != m && m != n && p != n;
+}
+
+/* The exact plane test on integer points. */
+static bool
+trspk_toridraw_off_plane(
+    const int64_t pt[3],
+    const int64_t mt[3],
+    const int64_t nt[3],
+    const int64_t corners[3][3])
+{
+    int64_t const u[3] = { mt[0] - pt[0], mt[1] - pt[1], mt[2] - pt[2] };
+    int64_t const v[3] = { nt[0] - pt[0], nt[1] - pt[1], nt[2] - pt[2] };
+    int64_t const normal[3] = { u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0] };
+    /* A degenerate mapping: the shader's own test, U != 0, decides what the
+     * client's lookup gives (texel 0,0 along every ray) against the baked
+     * texcoord (U = 0, which takes it). */
+    if( normal[0] == 0 && normal[1] == 0 && normal[2] == 0 )
+        return u[0] != 0 || u[1] != 0 || u[2] != 0;
+    for( int i = 0; i < 3; i++ )
+    {
+        int64_t const d = (corners[i][0] - pt[0]) * normal[0] + (corners[i][1] - pt[1]) * normal[1] +
+                          (corners[i][2] - pt[2]) * normal[2];
+        if( d != 0 )
+            return true;
+    }
+    return false;
+}
+
+/* The test in the model's own frame. */
+static bool
+trspk_toridraw_face_off_plane_model(
+    const struct ToriDraw_Model* model,
+    uint32_t face_index,
+    uint32_t p,
+    uint32_t m,
+    uint32_t n)
+{
+    uint32_t const idx[3] = { (uint32_t)model->face_indices_a[face_index],
+        (uint32_t)model->face_indices_b[face_index], (uint32_t)model->face_indices_c[face_index] };
+    int64_t const pt[3] = { model->vertices_x[p], model->vertices_y[p], model->vertices_z[p] };
+    int64_t const mt[3] = { model->vertices_x[m], model->vertices_y[m], model->vertices_z[m] };
+    int64_t const nt[3] = { model->vertices_x[n], model->vertices_y[n], model->vertices_z[n] };
+    int64_t corners[3][3];
+    for( int i = 0; i < 3; i++ )
+    {
+        corners[i][0] = model->vertices_x[idx[i]];
+        corners[i][1] = model->vertices_y[idx[i]];
+        corners[i][2] = model->vertices_z[idx[i]];
+    }
+    return trspk_toridraw_off_plane(pt, mt, nt, corners);
+}
+
+/* The test on the PLACED corners: what the bake writes, exactly. */
+static bool
+trspk_toridraw_face_off_plane_placed(
+    const struct ToriDraw_Model* model,
+    uint32_t face_index,
+    uint32_t p,
+    uint32_t m,
+    uint32_t n,
+    const struct TRSPK_WorldPlacement* placement)
+{
+    uint32_t const idx[6] = { p, m, n, (uint32_t)model->face_indices_a[face_index],
+        (uint32_t)model->face_indices_b[face_index], (uint32_t)model->face_indices_c[face_index] };
+    int64_t points[6][3];
+    for( int i = 0; i < 6; i++ )
+    {
+        float x;
+        float y;
+        float z;
+        trspk_toridraw_world_vertex(
+            placement, model->vertices_x[idx[i]], model->vertices_y[idx[i]], model->vertices_z[idx[i]], &x, &y, &z);
+        points[i][0] = (int64_t)x;
+        points[i][1] = (int64_t)y;
+        points[i][2] = (int64_t)z;
+    }
+    return trspk_toridraw_off_plane(points[0], points[1], points[2], (const int64_t(*)[3])&points[3]);
+}
+
+bool
+trspk_toridraw_placement_exact(const struct TRSPK_WorldPlacement* placement)
+{
+    assert(placement);
+    if( placement->has_pitch )
+        return false;
+    if( !placement->has_yaw )
+        return true;
+    return (placement->cos_yaw == 0 || placement->cos_yaw == 65536 || placement->cos_yaw == -65536) &&
+           (placement->sin_yaw == 0 || placement->sin_yaw == 65536 || placement->sin_yaw == -65536);
+}
+
+bool
+trspk_toridraw_face_needs_projector(
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement)
+{
+    const struct ToriDraw_Model* model;
+    uint32_t p;
+    uint32_t m;
+    uint32_t n;
+    assert(placement);
+    /* A tile: its texture is mapped from its own corners. */
+    if( !ToriDraw_ModelKindIsFull(model_handle.kind) )
+        return false;
+    model = ToriDraw_ModelRead(model_handle);
+    assert(model);
+    assert(face_index < (uint32_t)model->face_count);
+    if( !model->face_textures || model->face_textures[face_index] < 0 )
+        return false;
+    if( !model->face_texture_coords || model->face_texture_coords[face_index] == -1 )
+        return false;
+    trspk_toridraw_face_pmn(model, face_index, &p, &m, &n);
+    if( trspk_toridraw_mapping_is_own(model, face_index, p, m, n) )
+        return false;
+    return trspk_toridraw_face_off_plane_placed(model, face_index, p, m, n, placement);
+}
+
 const struct TRSPK_WorldPlacement trspk_world_placement_identity = { 0, 0, 0, 0, 0, 0, 0, false, false };
 
 void

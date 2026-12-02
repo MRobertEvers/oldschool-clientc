@@ -23,6 +23,8 @@ trspk_vbo_vertex_size(enum TRSPK_VertexFormat format)
         return sizeof(struct TRSPK_VertexES3Os235Sailing);
     case TRSPK_VERTEX_FORMAT_ES3_OS241TFA:
         return sizeof(struct TRSPK_VertexES3Os241Tfa);
+    case TRSPK_VERTEX_FORMAT_ES3_OS241TFA_PROJECTOR:
+        return sizeof(struct TRSPK_VertexES3Os241TfaProjector);
     case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA:
         return sizeof(struct TRSPK_VertexOpenGl3Os241Tfa);
     default:
