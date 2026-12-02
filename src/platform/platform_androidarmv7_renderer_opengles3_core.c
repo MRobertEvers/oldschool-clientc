@@ -1923,7 +1923,8 @@ es3_bake_layout(enum TRSPK_VertexFormat format)
 }
 
 /* A phone's GL driver renames (copies) a buffer the GPU is still reading when
- * it is written: the drawn build's uploads are coalesced. */
+ * it is written: no world arena a frame may be drawing from is written (the
+ * replace path and the pool's hold, core/trspk_bake.h). */
 static void
 es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
 {
@@ -4303,7 +4304,8 @@ es3_init_gl(
     ToriPlatform_GLWindow* window,
     struct ToriDraw_Scene* scene,
     int depth_bits,
-    char const* world_pass)
+    char const* world_pass,
+    enum ES3WorldCopy world_copy)
 {
     GLint max_texture_size = 0;
 
@@ -4382,9 +4384,10 @@ es3_init_gl(
      * drawn from a buffer the new context did not have. */
     if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
         trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
-    /* No CPU copy (every lane but the painter): re-baked from the records,
-     * behind the blanked viewport, by the event above. */
-    renderer->bake.caps.free_after_upload = depth_bits > 0;
+    /* A world pass that reads no baked vertex back keeps no CPU copy: its
+     * build is re-baked from the records, behind the blanked viewport, by the
+     * event above (es3_init_gl's `world_copy`). */
+    renderer->bake.caps.free_after_upload = world_copy == ES3_WORLD_COPY_RELEASED;
     renderer->bake.caps.gpu_world_cap_bytes =
         trspk_bake_gpu_cap_bytes(renderer->vertex_size, renderer->low_memory);
     if( !renderer->bake.caps.free_after_upload && renderer->build.world.drawable )

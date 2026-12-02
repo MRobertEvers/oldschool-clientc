@@ -1222,5 +1222,5 @@ TRSPK_Renderer_ES3_PainterInit(
     assert(window);
     assert(scene);
     es3_set_world_shaders(renderer, &es3_world_shaders_os1);
-    return es3_init_gl(renderer, window, scene, 0, "painter");
+    return es3_init_gl(renderer, window, scene, 0, "painter", ES3_WORLD_COPY_KEPT);
 }

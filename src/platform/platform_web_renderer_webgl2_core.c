@@ -1559,9 +1559,8 @@ es3_upload_build(
 }
 
 /* The drawn build's upload, when the bake scheduler says it is due
- * (core/trspk_bake.h: on this lane every upload into the drawn buffer is
- * coalesced while the build has records left). False: its buffer could not
- * be made. */
+ * (core/trspk_bake.h: only while the build is on the replace path, which
+ * draws none of it). False: its buffer could not be made. */
 static bool
 es3_upload_world(struct TRSPK_Renderer_ES3* renderer)
 {
@@ -2064,9 +2063,8 @@ es3_bake_prof_fences_delete(struct TRSPK_Renderer_ES3* renderer)
 }
 #endif
 
-/* What changes the scheduler's plan on this lane. Every upload into a buffer
- * being drawn from is coalesced: a browser's WebGL is ANGLE, whose D3D11
- * backend copies the whole buffer for any of them. */
+/* What changes the scheduler's plan on this lane (free_after_upload is the
+ * world pass's to say, es3_init_gl). */
 static struct TRSPK_BakeCaps
 es3_bake_caps(const struct TRSPK_Renderer_ES3* renderer)
 {
@@ -4457,7 +4455,8 @@ es3_init_gl(
     ToriPlatform_GLWindow* window,
     struct ToriDraw_Scene* scene,
     int depth_bits,
-    char const* world_pass)
+    char const* world_pass,
+    enum ES3WorldCopy world_copy)
 {
     GLint max_texture_size = 0;
 
@@ -4536,9 +4535,10 @@ es3_init_gl(
      * drawn from a buffer the new context did not have. */
     if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
         trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
-    /* No CPU copy (every lane but the painter): re-baked from the records,
-     * behind the blanked viewport, by the event above. */
-    renderer->bake.caps.free_after_upload = depth_bits > 0;
+    /* A world pass that reads no baked vertex back keeps no CPU copy: its
+     * build is re-baked from the records, behind the blanked viewport, by the
+     * event above (es3_init_gl's `world_copy`). */
+    renderer->bake.caps.free_after_upload = world_copy == ES3_WORLD_COPY_RELEASED;
     renderer->bake.caps.gpu_world_cap_bytes =
         trspk_bake_gpu_cap_bytes(renderer->vertex_size, renderer->low_memory);
     if( !renderer->bake.caps.free_after_upload && renderer->build.world.drawable )

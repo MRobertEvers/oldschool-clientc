@@ -1027,7 +1027,7 @@ TRSPK_Renderer_ES3_Os235SailingInit(
         return false;
     es3_os235_create(renderer);
     es3_set_world_shaders(renderer, &es3_world_shaders_os235sailing);
-    if( !es3_init_gl(renderer, window, scene, 24, "Sailing OSRS") )
+    if( !es3_init_gl(renderer, window, scene, 24, "Sailing OSRS", ES3_WORLD_COPY_RELEASED) )
     {
         es3_os235sailing_destroy(renderer);
         es3_zbuffer_destroy(renderer);

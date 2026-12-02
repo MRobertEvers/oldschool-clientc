@@ -2356,7 +2356,7 @@ TRSPK_Renderer_ES3_ZBufferInit(
     if( !es3_zbuffer_create(renderer) )
         return false;
     es3_set_world_shaders(renderer, &es3_world_shaders_os1);
-    if( !es3_init_gl(renderer, window, scene, 16, "depth-buffered") )
+    if( !es3_init_gl(renderer, window, scene, 16, "depth-buffered", ES3_WORLD_COPY_RELEASED) )
     {
         es3_zbuffer_destroy(renderer);
         return false;

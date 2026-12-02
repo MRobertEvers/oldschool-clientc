@@ -148,9 +148,9 @@ struct TRSPK_BakeCaps
 {
     /* It can bake and upload a second build beside the drawn one. */
     bool stage_prebake;
-    /* Bytes a vertex of a build takes on the GPU (and in its CPU copy), for
-     * the coalescing's threshold and what a staged record costs the heap
-     * (ToriDraw_SceneSetStageRecordBytes). */
+    /* Bytes a vertex of a build takes on the GPU (and in its CPU copy): what
+     * a staged record costs (ToriDraw_SceneSetStageRecordBytes), the pool's
+     * arena bytes, and the bake profile's MB. */
     uint32_t vertex_bytes;
     /* The world vertex's attribute formats and the buffer's usage hint, for
      * the bake profile (a static string, e.g. "f32x3 un8x4 ... STATIC"). */

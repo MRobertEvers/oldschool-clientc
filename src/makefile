@@ -6782,26 +6782,29 @@ test-trspk-order-sort: $(OBJ_DIR)
 		$(TORIDRAW_DIR)/graphics/shared_tables.c
 	./$(OBJ_DIR)/trspk_order_sort_test
 
-test-trspk-modelarena-index: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_modelarena_index_test \
+test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_modelarena_index_test $(TORIMEM_SRCS) \
 		render/test/trspk_modelarena_index_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_DIR)/graphics/shared_tables.c
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_modelarena_index_test
 
 # The 32-bit world build: contiguous bases, key lookup, rebuild and clear.
 # The bake scheduler (3rd/trspk/core/trspk_bake.h) against a fake back end:
-# budget, hold-back, staging after the adds, coalesced uploads, in place,
-# cancel, release, the byte limit, determinism.
+# budget, hold-back, staging after the adds, the replace path, in place,
+# cancel, release, the heap rule, determinism, the GPU pool.
+# test-trspk-batch32 and test-trspk-modelarena-index link the same toridraw
+# objects: the trspk unity's bake module talks to the scene (ToriDraw_Scene*),
+# which an OPT=0 link needs (LTO dropped the calls at OPT=1).
 test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/trspk_bake_test $(TORIMEM_SRCS) \
 		render/test/trspk_bake_test.c $(TRSPK_UNITY_SRC) \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_bake_test
 
-test-trspk-batch32: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_batch32_test \
+test-trspk-batch32: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_batch32_test $(TORIMEM_SRCS) \
 		render/test/trspk_batch32_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_DIR)/graphics/shared_tables.c
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_batch32_test
 
 # The ES 3.0 painter's index packer. Header-only and GL-free, so it builds and

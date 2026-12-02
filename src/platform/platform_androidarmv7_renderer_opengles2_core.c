@@ -2248,8 +2248,9 @@ es2_bake_report(
 }
 
 /* What changes the scheduler's plan on this lane: the depth path draws from
- * one page buffer per side, and an upload into the drawn side is coalesced (a
- * browser's ANGLE, a phone's driver: either copies the whole buffer). */
+ * one page buffer per side, and the drawn side is written only while no frame
+ * in flight draws it (the replace path, core/trspk_bake.h: a browser's ANGLE
+ * or a phone's driver would copy the whole buffer for a write it is reading). */
 static void
 es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
 {

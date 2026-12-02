@@ -923,11 +923,12 @@ struct TRSPK_Renderer_ES3
      * (core/trspk_world_build.h): an ADD is a record, baked by the first
      * after-frame bake, the records the frame's draws asked for first; a
      * draw of a pose not baked and uploaded yet draws nothing; while the
-     * drawn build has records left its uploads are coalesced -- all of it
-     * the bake scheduler's (core/trspk_bake.h, renderer->bake). Left alone until
+     * drawn build has records left it is not drawn at all (the replace path)
+     * -- all of it the bake scheduler's (core/trspk_bake.h, renderer->bake). Left alone until
      * the next build or clear -- never unloaded from, never compacted. A
-     * pose is located by its vertex base alone: with 32-bit indices there
-     * are no pages, no per-page offsets and no bump allocator. A script's
+     * pose is located by its vertex base alone: its arena and its offset in
+     * it follow from the base (trspk_bake_arena_of / _offset), a record never
+     * crosses a page, and there is no bump allocator. A script's
      * loc is not in it (world_builder spawns runtime locs off the batch
      * path); it is a retained model in groups[TRSPK_VBO_GROUP_STATIC].
      *
@@ -1422,9 +1423,23 @@ es3_chain_capture(
 #endif
 
 /*
+ * What a world pass does with a build's baked vertices once they are on the
+ * GPU (es3_init_gl): RELEASED, nothing reads them back, so a build's pages are
+ * given back as they go up and a GPU loss re-bakes from the records
+ * (TRSPK_BakeCaps::free_after_upload); KEPT, the pass reads its CPU copy (the
+ * painter's per-frame placement), so the copy stays and a loss re-sends it.
+ */
+enum ES3WorldCopy
+{
+    ES3_WORLD_COPY_RELEASED,
+    ES3_WORLD_COPY_KEPT,
+};
+
+/*
  * The GL context, the programs, the atlas, the UI unit and the attribute
- * state. `depth_bits` and `world_pass` are data, not a test: the painter
- * asks for 0 and "painter", the depth renderer for 16 and "depth-buffered".
+ * state. `depth_bits`, `world_pass` and `world_copy` are data, not a test:
+ * the painter asks for 0, "painter" and a kept copy, the depth renderer for
+ * 16, "depth-buffered" and a released one.
  */
 bool
 es3_init_gl(
@@ -1432,7 +1447,8 @@ es3_init_gl(
     ToriPlatform_GLWindow* window,
     struct ToriDraw_Scene* scene,
     int depth_bits,
-    char const* world_pass);
+    char const* world_pass,
+    enum ES3WorldCopy world_copy);
 
 /*
  * A renderer's world programs: one vertex stage over four fragment stages

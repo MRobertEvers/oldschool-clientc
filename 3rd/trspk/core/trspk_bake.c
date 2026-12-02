@@ -678,8 +678,8 @@ trspk_bake_event(
     /*
      * THE REPLACE PATH. A build begun in place (a blocking rebuild, the first
      * build after login, a stage refused at the memory bound, a lane that
-     * does not stage) or a stage swapped in before it was prepared (the
-     * job's safety cap) is not drawn at all until every record is baked and
+     * does not stage) or a stage swapped in before it was prepared (a swap that
+     * had to happen first: app_world_job_swap_now) is not drawn at all until every record is baked and
      * uploaded: no frame draws from its buffer while it is written. A
      * prepared stage swaps in whole and is drawn at once.
      */
