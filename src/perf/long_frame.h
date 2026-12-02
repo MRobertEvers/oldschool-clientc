@@ -66,11 +66,15 @@ enum LongFrameCount
     LONG_FRAME_RESIDENT,        /* ...of them, from a resident table (Dat2Resident_Decode) */
     LONG_FRAME_REF_TABLES,      /* reference tables decoded */
     LONG_FRAME_TASK_STEPS,      /* task steps, every queue, nested ones too */
+    LONG_FRAME_IO_ITEMS,        /* cache reads the IO executor answered (platform_io_budget.h) */
+    LONG_FRAME_IO_HELD,         /* ...the most it held for a later window */
     /* Microseconds, where a count alone cannot say what the work cost: */
     LONG_FRAME_CS2_US,          /* in client script runs */
     LONG_FRAME_ARCHIVE_US,      /* decompressing archives */
     LONG_FRAME_REF_TABLE_US,    /* decoding reference tables */
     LONG_FRAME_TASK_US,         /* in outermost task steps */
+    LONG_FRAME_IO_US,           /* the IO executor answering those reads */
+    LONG_FRAME_IO_CALL_US,      /* ...its longest single call */
     LONG_FRAME_COUNT_MAX
 };
 
@@ -142,6 +146,18 @@ LongFrame_Count(
     assert(which >= 0);
     assert(which < LONG_FRAME_COUNT_MAX);
     g_long_frame.count[which] += by;
+}
+
+/** Keep the larger of the count and `v` (a longest, a most). */
+static inline void
+LongFrame_Max(
+    enum LongFrameCount which,
+    uint64_t v)
+{
+    assert(which >= 0);
+    assert(which < LONG_FRAME_COUNT_MAX);
+    if( v > g_long_frame.count[which] )
+        g_long_frame.count[which] = v;
 }
 
 /** A cache archive was decompressed here, to `bytes`, from `t0`
@@ -276,6 +292,15 @@ LongFrame_Count(
 {
     (void)which;
     (void)by;
+}
+
+static inline void
+LongFrame_Max(
+    enum LongFrameCount which,
+    uint64_t v)
+{
+    (void)which;
+    (void)v;
 }
 
 static inline uint64_t

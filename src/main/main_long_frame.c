@@ -47,7 +47,8 @@
 
 /* JSON keys of enum LongFrameCount, in order. */
 static char const* const k_long_frame_count_keys[] = {
-    "pk", "cs2", "cs2_ops", "arc", "arc_kb", "arc_res", "ref", "steps", "cs2_ms", "arc_ms", "ref_ms", "steps_ms",
+    "pk", "cs2", "cs2_ops", "arc", "arc_kb", "arc_res", "ref", "steps", "io", "io_held", "cs2_ms", "arc_ms", "ref_ms",
+    "steps_ms", "io_ms", "io_call_ms",
 };
 
 struct MainLongFrame

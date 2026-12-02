@@ -500,6 +500,8 @@ App_Init(
     assert(app->frame_runner.px != NULL);
     /* TORIRS_IO_DEFER_FRAMES counts this client's frames. */
     Platform_IO_SetFrameSource(app->frame_runner.px, &app->frame_clock.serial.run_once);
+    /* The frame budget never holds a sequence's reads (app_io_may_hold). */
+    Platform_IO_SetHoldFilter(app->frame_runner.px, app_io_may_hold, app);
     /*
      * The asset pipeline runs its tasks in parallel.
      *

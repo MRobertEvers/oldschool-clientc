@@ -39,6 +39,11 @@
  *
  * An item's `pending` count is the whole of what the runner reads back.
  *
+ * THE FRAME BUDGET (platform_io_budget.h): Platform_IO_BudgetWindow,
+ * _BudgetScope, _Expedite, _BudgetHeld and _BudgetStats bound how much of a
+ * frame the executor spends answering reads nothing on the main queue waits
+ * for. Each executor keeps its own held list; the rules are that header's.
+ *
  * DERIVED RECORDS (TORIRS_IOK_DERIVED_READ / _WRITE, asyncio.h). No new entry
  * point: LoadItem and Process carry them like every other kind. What each
  * executor promises:
@@ -76,6 +81,13 @@
 #define Platform_IO_Process PlatformWeb_IO_Process
 #define Platform_IO_Pump PlatformWeb_IO_Pump
 #define Platform_IO_ServerReachable PlatformWeb_IO_ServerReachable
+#define Platform_IO_BudgetWindow PlatformWeb_IO_BudgetWindow
+#define Platform_IO_BudgetScope PlatformWeb_IO_BudgetScope
+#define Platform_IO_Expedite PlatformWeb_IO_Expedite
+#define Platform_IO_BudgetHeld PlatformWeb_IO_BudgetHeld
+#define Platform_IO_BudgetStats PlatformWeb_IO_BudgetStats
+/* The browser's executor holds nothing, so it has nothing to filter. */
+#define Platform_IO_SetHoldFilter(px, fn, ud) ((void)(px), (void)(fn), (void)(ud))
 /* The browser's reads are slow on their own; it has no frame deferral. */
 #define Platform_IO_SetFrameSource(px, frames) ((void)(px), (void)(frames))
 
@@ -99,6 +111,12 @@
 #define Platform_IO_Process PlatformX_IO_Process
 #define Platform_IO_Pump PlatformX_IO_Pump
 #define Platform_IO_ServerReachable PlatformX_IO_ServerReachable
+#define Platform_IO_BudgetWindow PlatformX_IO_BudgetWindow
+#define Platform_IO_BudgetScope PlatformX_IO_BudgetScope
+#define Platform_IO_Expedite PlatformX_IO_Expedite
+#define Platform_IO_BudgetHeld PlatformX_IO_BudgetHeld
+#define Platform_IO_BudgetStats PlatformX_IO_BudgetStats
+#define Platform_IO_SetHoldFilter PlatformX_IO_SetHoldFilter
 #define Platform_IO_SetFrameSource PlatformX_IO_SetFrameSource
 
 #define Platform_IO struct PlatformX_IO

@@ -2186,6 +2186,46 @@ test-io-wire: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/io_wire_test $(DAT1_CACHE) "$(DAT2_CACHE)" "$(DAT2_REV)"
 
+# The executor's frame budget (platform/platform_io_budget.h) against a real
+# dat1 cache on a clock the test drives: what a window answers, what it holds,
+# the order and the starvation bound, PLAIN, expedite, FLUSH, the walk charge.
+.PHONY: test-platform-io-budget
+test-platform-io-budget: $(OBJ_DIR) $(ASAN_DYLD_SHIM) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTORIRS_PLATFORM_X_IO_NO_JS5=1 \
+		-DTORIRS_PLATFORM_X_IO_NO_ONDEMAND=1 -DTORIRS_PLATFORM_X_IO_NO_LAUNCH=1 \
+		-o $(OBJ_DIR)/platform_x_io_budget_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
+		platform/platform_x_io.c platform/platform_x_http.c platform/sockstream.c platform/platform_mdns.c \
+		platform/test/platform_x_io_budget_test.c \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
+	./$(OBJ_DIR)/platform_x_io_budget_test$(PLATFORM_EXE_SUFFIX) $(DAT1_CACHE) \
+		> $(OBJ_DIR)/platform_x_io_budget_test.log 2>&1 \
+		|| (grep -E "FAIL|Assert|assert" $(OBJ_DIR)/platform_x_io_budget_test.log | head -40; \
+			tail -3 $(OBJ_DIR)/platform_x_io_budget_test.log; exit 1)
+	@tail -1 $(OBJ_DIR)/platform_x_io_budget_test.log
+
+# Work the main queue waits on is never budgeted: the App's drain, step for
+# step, over three real queues and a real PlatformX_IO -- a main task waiting
+# on a held load of a deferred gather's, and one starting its own, both end in
+# one drain with the window spent and nothing flushed.
+.PHONY: test-io-budget-drain
+test-io-budget-drain: $(OBJ_DIR) $(ASAN_DYLD_SHIM) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTORIRS_PLATFORM_X_IO_NO_JS5=1 \
+		-DTORIRS_PLATFORM_X_IO_NO_ONDEMAND=1 -DTORIRS_PLATFORM_X_IO_NO_LAUNCH=1 \
+		-o $(OBJ_DIR)/io_budget_drain_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
+		platform/platform_x_io.c platform/platform_x_http.c platform/sockstream.c platform/platform_mdns.c \
+		platform/test/io_budget_drain_test.c engine/asset_load_task.c engine/asset_requests.c \
+		game/rs_pending.c perf/torirs_perf.c \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
+	./$(OBJ_DIR)/io_budget_drain_test$(PLATFORM_EXE_SUFFIX) $(DAT1_CACHE) \
+		> $(OBJ_DIR)/io_budget_drain_test.log 2>&1 \
+		|| (grep -E "FAIL|Assert|assert" $(OBJ_DIR)/io_budget_drain_test.log | head -40; \
+			tail -3 $(OBJ_DIR)/io_budget_drain_test.log; exit 1)
+	@tail -1 $(OBJ_DIR)/io_budget_drain_test.log
+
 # The on-demand file wire against a fake LostCity in-process: N requests go
 # out before any is waited for, interleaved chunks land in the right files, an
 # idle hang-up is redialled. POSIX sockets + pthreads.

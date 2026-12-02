@@ -231,6 +231,8 @@ test-pktexec
 test-pktpackets
 test-pktsweep
 test-platform-derived-io
+test-platform-io-budget
+test-io-budget-drain
 test-player-info-layout
 test-player-overheads
 test-plugin-api

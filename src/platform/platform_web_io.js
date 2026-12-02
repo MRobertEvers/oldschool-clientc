@@ -115,6 +115,15 @@ mergeInto(LibraryManager.library, {
           writes: 0, writeMs: 0, writeBytes: 0, writeFailures: 0,
         },
       };
+      /* The frame budget (platform/platform_io_budget.h): the open window,
+       * the scope, the held list, and what the window decoded. */
+      this.budget = {
+        us: 0, spentUs: 0, scope: 0, window: 0, held: [],
+        stats: {
+          windows: 0, heldTotal: 0, expedited: 0, flushed: 0, waitUsMax: 0, waitWindowsMax: 0,
+          calls: 0, items: 0, us: 0, callUsMax: 0, callItemsMax: 0, plainItems: 0, plainUs: 0, walkUs: 0,
+        },
+      };
       this.lastLandedAt = 0;
       this.pumpScheduled = false;
       /*
@@ -135,6 +144,42 @@ mergeInto(LibraryManager.library, {
         this.pumpChannel.port1.onmessage = () => this.pumpNow();
       }
       globalThis.__torirs_io_telemetry = this.telemetry;
+    },
+
+    /* A new budget window (PlatformWeb_IO_BudgetWindow): the last one's
+     * counts are dropped. */
+    budgetWindow: function (budgetUs) {
+      const b = this.budget;
+      b.us = budgetUs;
+      b.spentUs = 0;
+      b.window++;
+      b.stats.windows++;
+      b.stats.calls = 0;
+      b.stats.items = 0;
+      b.stats.us = 0;
+      b.stats.callUsMax = 0;
+      b.stats.callItemsMax = 0;
+      b.stats.plainItems = 0;
+      b.stats.plainUs = 0;
+      b.stats.walkUs = 0;
+    },
+
+    /* One decode on the game thread, `us` long: counted into the window. */
+    budgetNote: function (us) {
+      const s = this.budget.stats;
+      this.budget.spentUs += us;
+      s.calls++;
+      s.items++;
+      s.us += us;
+      if (us > s.callUsMax) { s.callUsMax = us; }
+      if (s.callItemsMax < 1) { s.callItemsMax = 1; }
+      if (this.budget.scope === 0) { s.plainItems++; s.plainUs += us; }
+    },
+
+    /* Answer a held item now (the main queue's drain). This executor holds
+     * nothing (platform_web_io.h says why), so there is none to answer. */
+    budgetExpedite: function (item) {
+      return false;
     },
 
     /* A batch of reads has been answered: step the runner now. */
@@ -892,7 +937,10 @@ mergeInto(LibraryManager.library, {
         /* No host key: the one the server sent for this square, if any
          * (REBUILD_* below rev 237). rscache owns it -- never freed here. */
         const decodeKey = keyPtr || _ToriRS_WebApi_XteaKey(table, archive);
-        return _ToriRS_WebApi_ArchiveDecode(scratch, bytes.length, table, archive, decodeKey);
+        const t0 = performance.now();
+        const ptr = _ToriRS_WebApi_ArchiveDecode(scratch, bytes.length, table, archive, decodeKey);
+        this.budgetNote((performance.now() - t0) * 1000);
+        return ptr;
       } finally {
         _free(scratch);
         if (keyPtr) { _free(keyPtr); }
@@ -931,7 +979,10 @@ mergeInto(LibraryManager.library, {
       if (!scratch) { throw new Error(`torirs: out of memory for a ${bytes.length} byte container`); }
       try {
         HEAPU8.set(bytes, scratch);
-        return _ToriRS_WebApi_Dat1ArchiveDecode(scratch, bytes.length, table, archive);
+        const t0 = performance.now();
+        const ptr = _ToriRS_WebApi_Dat1ArchiveDecode(scratch, bytes.length, table, archive);
+        this.budgetNote((performance.now() - t0) * 1000);
+        return ptr;
       } finally {
         _free(scratch);
       }
@@ -1432,6 +1483,46 @@ mergeInto(LibraryManager.library, {
    * the same shape on every platform, so the call exists.
    */
   PlatformWeb_IO_Pump: function (px) {},
+
+  /*
+   * The frame budget (platform/platform_io_budget.h). The browser's executor
+   * keeps the window and the scope, and counts what it decoded on the game
+   * thread in the window; what it holds is in TORIRS_WEB_IO.budget.
+   */
+  PlatformWeb_IO_BudgetWindow__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_IO_BudgetWindow: function (px, budgetUs) {
+    TORIRS_WEB_IO.budgetWindow(budgetUs);
+  },
+
+  PlatformWeb_IO_BudgetScope__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_IO_BudgetScope: function (px, scope) {
+    if (scope !== 0 && scope !== 1 && scope !== 2) { throw new Error(`torirs: io budget scope ${scope}`); }
+    const b = TORIRS_WEB_IO.budget;
+    const was = b.scope;
+    b.scope = scope;
+    return was;
+  },
+
+  PlatformWeb_IO_Expedite__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_IO_Expedite: function (px, item) {
+    if (!item) { throw new Error('torirs: io expedite of a NULL item'); }
+    return TORIRS_WEB_IO.budgetExpedite(item) ? 1 : 0;
+  },
+
+  PlatformWeb_IO_BudgetHeld__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_IO_BudgetHeld: function (px) {
+    return TORIRS_WEB_IO.budget.held.length;
+  },
+
+  PlatformWeb_IO_BudgetStatsField__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_IO_BudgetStatsField: function (px, field) {
+    const s = TORIRS_WEB_IO.budget.stats;
+    const fields = [s.windows, s.heldTotal, s.expedited, s.flushed, s.waitUsMax, s.waitWindowsMax,
+      s.calls, s.items, s.us, s.callUsMax, s.callItemsMax, TORIRS_WEB_IO.budget.held.length,
+      s.plainItems, s.plainUs, s.walkUs];
+    if (field < 0 || field >= fields.length) { throw new Error(`torirs: io budget stats field ${field}`); }
+    return fields[field];
+  },
 
   /*
    * Everything outstanding, across every queue.
