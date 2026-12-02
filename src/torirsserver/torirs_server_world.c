@@ -15352,8 +15352,10 @@ handle_message_private(
     if( !ToriRSServer_FriendsSocialGate(player) )
         return;
 
-    /* The packed cap above bounds the bytes, not the characters: content's 100
-     * bytes of three-bit codes are 266 of them. The chatbox sends at most
+    /* The packed cap above bounds the bytes, not the characters, and since
+     * content set it to the frame (255, OSRS-Content 366aa26d0c; it was a
+     * wordpack 100 that dropped honest Huffman lines) it never binds: 255
+     * bytes of three-bit codes would be 680 characters. The chatbox sends at most
      * CHAT_HUFFMAN_TEXT_MAX, so that is what is read; a longer line, which only
      * a modified client sends, is cut there as the client's own reader cuts
      * its (deob Statics.method6719). Everything packed again from here on is
