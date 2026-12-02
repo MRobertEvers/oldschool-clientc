@@ -770,6 +770,14 @@ es3_reserve_upload_stage(
  * -- a full copy of every dirty rectangle, every time one moves -- because
  * GL_UNPACK_ROW_LENGTH is GLES3 and above. The first upload allocates the
  * texture from the whole CPU atlas, with a sized internal format.
+ *
+ * And then the CPU atlas goes (trspk_atlas_release_pixels): every later tile
+ * is written straight to the texture (es3_atlas_write). Kept, the two
+ * atlases' copies were 32 MB of the game thread's heap, there only to be
+ * uploaded from, or to restore a lost context from -- which a browser tab
+ * never does: the page replaces a renderer whose context is lost
+ * (src/web/torirs_host.js, rendererMemory) and the new one builds its own
+ * (logs/taskq/heap512).
  */
 static bool
 es3_upload_atlas_texture(
@@ -787,8 +795,12 @@ es3_upload_atlas_texture(
     assert(allocated);
     assert(out_bytes);
     *out_bytes = 0;
-    if( !trspk_atlas_is_initialized(atlas) || !atlas->pixels || texture == 0u )
+    if( !trspk_atlas_is_initialized(atlas) || texture == 0u )
         return false;
+    if( !atlas->pixels )
+        /* Released after the first upload: there is nothing to push, and a
+         * texture lost since cannot be rebuilt from here. */
+        return *allocated;
     es3_bind_texture0(renderer, texture);
     if( !*allocated )
     {
@@ -808,7 +820,7 @@ es3_upload_atlas_texture(
             atlas->pixels);
         *allocated = true;
         *out_bytes = (int64_t)atlas->width * (int64_t)atlas->height * 4;
-        trspk_atlas_clear_dirty(atlas);
+        trspk_atlas_release_pixels(atlas);
         return true;
     }
     if( !trspk_atlas_get_dirty_rect(atlas, &dirty) || dirty.w == 0u || dirty.h == 0u )
@@ -859,6 +871,41 @@ es3_upload_atlas(struct TRSPK_Renderer_ES3* renderer)
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES, bytes);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
     }
+    return true;
+}
+
+/*
+ * Write one RGBA rectangle into an atlas: into its CPU copy while it has one
+ * (the next es3_upload_atlas_texture takes it up), else straight into its
+ * texture. False when neither can take it now (no GL context): the caller
+ * leaves the tile not resident and asks again.
+ */
+bool
+es3_atlas_write(
+    struct TRSPK_Renderer_ES3* renderer,
+    struct TRSPK_Atlas* atlas,
+    GLuint texture,
+    uint32_t x,
+    uint32_t y,
+    uint32_t w,
+    uint32_t h,
+    const uint8_t* rgba,
+    uint32_t stride_bytes)
+{
+    assert(renderer);
+    assert(atlas);
+    assert(rgba);
+    assert(stride_bytes % 4u == 0u);
+    if( atlas->pixels )
+        return trspk_atlas_update_rect(atlas, x, y, rgba, stride_bytes, w, h);
+    if( !renderer->gl_context || texture == 0u )
+        return false;
+    es3_bind_texture0(renderer, texture);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, (GLint)(stride_bytes / 4u));
+    glTexSubImage2D(GL_TEXTURE_2D, 0, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES, (int64_t)w * (int64_t)h * 4);
+    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
     return true;
 }
 
@@ -993,15 +1040,22 @@ es3_load_texture_object(
     if( slot < 0 )
         return false;
     es3_decode_texture_rgba(texture, TRSPK_ATLAS_TILE, rgba);
-    if( !trspk_atlas_grid_insert_at(
-            &renderer->atlas,
-            (uint32_t)slot,
-            rgba,
-            TRSPK_ATLAS_TILE * 4u,
-            TRSPK_ATLAS_TILE,
-            TRSPK_ATLAS_TILE,
-            NULL) )
-        return false;
+    {
+        struct TRSPK_AtlasTile tile;
+        if( !trspk_atlas_grid_tile_for_slot(&renderer->atlas, (uint32_t)slot, &tile) )
+            return false;
+        if( !es3_atlas_write(
+                renderer,
+                &renderer->atlas,
+                renderer->atlas_texture,
+                tile.x,
+                tile.y,
+                TRSPK_ATLAS_TILE,
+                TRSPK_ATLAS_TILE,
+                rgba,
+                TRSPK_ATLAS_TILE * 4u) )
+            return false;
+    }
     renderer->tex_resident[slot] = 1u;
     if( texture->animation_direction != TORIDRAW_TEXANIM_DIRECTION_NONE )
         es3_refresh_texture_animation(renderer, tex_id);
@@ -1041,8 +1095,9 @@ es3_unload_texture(
     if( tex_id < 0 || tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY )
         return;
     slot = renderer->tex_slot_of_id[tex_id];
-    if( slot >= 0 && (uint32_t)slot < ES3_ATLAS_SLOTS && renderer->atlas.pixels )
+    if( slot >= 0 && (uint32_t)slot < ES3_ATLAS_SLOTS )
     {
+        static const uint8_t zeros[TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u];
         struct TRSPK_AtlasTile tile;
         /* A deferred widget-model draw samples the world atlas when it is
          * ISSUED, not when it was recorded; clearing this tile now would
@@ -1052,7 +1107,12 @@ es3_unload_texture(
             es3_ui_flush(renderer);
         if( trspk_atlas_grid_tile_for_slot(&renderer->atlas, (uint32_t)slot, &tile) )
         {
-            (void)trspk_atlas_clear_rect(&renderer->atlas, tile.x, tile.y, tile.w, tile.h);
+            if( renderer->atlas.pixels )
+                (void)trspk_atlas_clear_rect(&renderer->atlas, tile.x, tile.y, tile.w, tile.h);
+            else
+                (void)es3_atlas_write(
+                    renderer, &renderer->atlas, renderer->atlas_texture, tile.x, tile.y,
+                    tile.w, tile.h, zeros, TRSPK_ATLAS_TILE * 4u);
             renderer->tex_resident[slot] = 0u;
         }
     }

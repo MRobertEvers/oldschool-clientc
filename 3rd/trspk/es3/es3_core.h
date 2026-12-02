@@ -1870,6 +1870,19 @@ es3_reserve_model_indices(struct TRSPK_Renderer_ES3* renderer, uint32_t needed);
 /* The draw sequence (see struct ES3DrawItem). */
 void
 es3_sequence_reset(struct TRSPK_Renderer_ES3* renderer);
+/* Write an RGBA rectangle into an atlas: its CPU copy while it has one, else
+ * its texture (the copy is released after the first upload). */
+bool
+es3_atlas_write(
+    struct TRSPK_Renderer_ES3* renderer,
+    struct TRSPK_Atlas* atlas,
+    GLuint texture,
+    uint32_t x,
+    uint32_t y,
+    uint32_t w,
+    uint32_t h,
+    const uint8_t* rgba,
+    uint32_t stride_bytes);
 /* Free the index staging while it is empty (after a world swap), so it
  * regrows to the new scene's need; a no-op while it holds indices. */
 void
