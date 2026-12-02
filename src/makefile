@@ -3667,6 +3667,14 @@ test-cs2-worldentity-limit: $(OBJ_DIR) $(OBJS_NO_MAIN)
 		cs2vm2/test/worldentity_limit_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_worldentity_limit_test
 
+# PngDecode in steps gives the one-call decode's pixels at any budget
+# (engine/test/png_decode_steps_test.c).
+.PHONY: test-png-decode-steps
+test-png-decode-steps: $(OBJ_DIR) $(OBJS_NO_MAIN)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/png_decode_steps_test \
+		engine/test/png_decode_steps_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/png_decode_steps_test
+
 .PHONY: test-cs2-sailing-settings
 test-cs2-sailing-settings: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/cs2_sailing_settings_test \
