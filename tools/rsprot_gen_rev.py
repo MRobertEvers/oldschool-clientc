@@ -40,6 +40,10 @@ CANON_IN = {
     # A friends-chat message (7300f05b3 wrote this row into the generated
     # headers by hand; it belongs here, or a regeneration drops it).
     "MESSAGE_FRIENDCHANNEL": "MESSAGE_FRIENDCHANNEL",
+    # A zone's ambience bed (ToriRSServer_SendAmbientsoundStart). Without these
+    # rows the 241-243 servers framed nothing and dropped every one.
+    "AMBIENTSOUND_START": "AMBIENTSOUND_START",
+    "AMBIENTSOUND_STOP": "AMBIENTSOUND_STOP",
     "VARCLAN": "VARCLAN",
     "VARCLAN_ENABLE": "VARCLAN_ENABLE",
     "VARCLAN_DISABLE": "VARCLAN_DISABLE",
