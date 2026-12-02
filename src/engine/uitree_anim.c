@@ -54,12 +54,18 @@ UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene, struct UITreeModelRenderCa
      * its box. UITreeAnim_Advance returns non-zero on the tick the sequence
      * lands, which redraws the widget, now posed.
      *
-     * This departs from the reference ON PURPOSE. The deob's IfType model
-     * getter (class308.method7279) poses through class371.method8570, and
-     * when the frameset is not resident yet (Statics.method2683 -- the archive
-     * read method11882 answers null until the group is in) or the skeleton is
-     * not (method8563, Statics.method5169), it returns method4808(true): the
-     * unposed model. The owner asked for the widget to stay empty instead.
+     * What a player of the reference sees, reached a different way. The
+     * deob's IfType model getter (class308.method7279) poses through
+     * class371.method8570, which does return the unposed model
+     * (method4808(true)) when the frameset (Statics.method2683) or skeleton
+     * (method8563, Statics.method5169) is missing. But its archive read
+     * (class532.method11882 -> class535.method11792) reads a group that is on
+     * disk SYNCHRONOUSLY (ArchiveDisk class527.method11638, stored by
+     * method11932) inside that same call, so with the cache on disk the
+     * frames are there on the first draw and the unposed branch is only
+     * reached for a group still to be fetched from the network. Our loads are
+     * asynchronous and land a tick after the model, so drawing the unposed
+     * model here would show it on every login; staying empty does not.
      *
      * Registered but empty is the load task's "unavailable" sentinel: no
      * frames will ever come, so the rest pose is the only pose there is.
