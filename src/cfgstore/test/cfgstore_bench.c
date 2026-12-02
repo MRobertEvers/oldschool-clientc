@@ -888,6 +888,137 @@ divergence(void)
     printf("  struct param values %ld\n", struct_val);
 }
 
+
+/* ------------------------------------------- the cache's own bytes kept --- */
+
+/* The candidate the reference uses: keep each record's bytes and decode the
+ * record when asked (the reference with a 64-entry cache, RuneLite 1024).
+ * Timed here with no cache at all -- every lookup decodes -- and the hit
+ * rate an LRU of 64 / 1024 ids would have had on the same stream. */
+static double
+lru_hit_rate(
+    const struct stream* st,
+    int cap)
+{
+    int32_t* ids = calloc((size_t)cap, 4);
+    uint64_t* stamp = calloc((size_t)cap, 8);
+    uint64_t hits = 0, clock = 0;
+    int used = 0;
+    for( uint32_t q = 0; q < st->n; q++ )
+    {
+        int32_t id = st->a[3 * q];
+        int hit = -1, old = 0;
+        for( int k = 0; k < used; k++ )
+            if( ids[k] == id )
+            {
+                hit = k;
+                break;
+            }
+        clock++;
+        if( hit >= 0 )
+        {
+            hits++;
+            stamp[hit] = clock;
+            continue;
+        }
+        if( used < cap )
+            old = used++;
+        else
+            for( int k = 1; k < cap; k++ )
+                if( stamp[k] < stamp[old] )
+                    old = k;
+        ids[old] = id;
+        stamp[old] = clock;
+    }
+    free(ids);
+    free(stamp);
+    return st->n ? (double)hits / st->n : 0;
+}
+
+static int
+group_pos(
+    const struct CfgStore_Group* g,
+    int id)
+{
+    int lo = 0, hi = g->count;
+    while( lo < hi )
+    {
+        int mid = (lo + hi) / 2;
+        if( g->ids[mid] < id )
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    return lo < g->count && g->ids[lo] == id ? lo : -1;
+}
+
+static void
+raw_candidates(void)
+{
+    double ns;
+    struct stream* st;
+    printf("\nkeep the cache's record bytes, decode on lookup (no cache; LRU hit rates on the same stream):\n");
+    st = &g_streams[LT_ENUM_INT];
+    TIME_LOOP(ns, st, {
+        int i = group_pos(&IN->enums, x);
+        if( i >= 0 )
+        {
+            struct RSCache_Dat2ConfigEnum e;
+            memset(&e, 0, sizeof(e));
+            RSCache_Dat2ConfigEnumDecodeInplace(&e, IN->enums.data[i], IN->enums.sizes[i]);
+            for( int k = 0; k < e.count; k++ )
+                if( e.keys[k] == y )
+                {
+                    acc += e.int_values ? (uint32_t)e.int_values[k] : 0;
+                    break;
+                }
+            RSCache_Dat2ConfigEnumFreeInplace(&e);
+        }
+    });
+    printf("  enum int     %8.1f ns; LRU64 hits %.1f%%, LRU1024 %.1f%%\n", ns, 100 * lru_hit_rate(st, 64),
+        100 * lru_hit_rate(st, 1024));
+    st = &g_streams[LT_STRUCT];
+    TIME_LOOP(ns, st, {
+        int i = group_pos(&IN->structs, x);
+        if( i >= 0 )
+        {
+            struct RSCache_Dat2ConfigStruct r;
+            memset(&r, 0, sizeof(r));
+            RSCache_Dat2ConfigStructDecodeInplace(&r, IN->structs.data[i], IN->structs.sizes[i]);
+            acc += (uint32_t)r.params.count;
+            RSCache_Dat2ConfigStructFreeInplace(&r);
+        }
+    });
+    printf("  struct param %8.1f ns; LRU64 hits %.1f%%, LRU1024 %.1f%%\n", ns, 100 * lru_hit_rate(st, 64),
+        100 * lru_hit_rate(st, 1024));
+    st = &g_streams[LT_OBJ_PARAM];
+    TIME_LOOP(ns, st, {
+        if( x >= 0 && x < IN->obj.count )
+        {
+            struct RSCache_Dat2ConfigObj* r =
+                RSCache_Dat2ConfigObjNewDecodeProfile(IN->profile, IN->obj.data[x], IN->obj.sizes[x]);
+            acc += (uint32_t)r->params.count;
+            RSCache_Dat2ConfigObjFree(r);
+        }
+    });
+    printf("  obj param    %8.1f ns; LRU64 hits %.1f%%, LRU1024 %.1f%%\n", ns, 100 * lru_hit_rate(st, 64),
+        100 * lru_hit_rate(st, 1024));
+    st = &g_streams[LT_DB_FIELD];
+    TIME_LOOP(ns, st, {
+        int i = group_pos(&IN->dbrow, x);
+        if( i >= 0 )
+        {
+            struct RSCache_Dat2ConfigDbRow r;
+            memset(&r, 0, sizeof(r));
+            RSCache_Dat2ConfigDbRowDecodeInplace(&r, IN->dbrow.data[i], IN->dbrow.sizes[i]);
+            acc += (uint32_t)r.column_count;
+            RSCache_Dat2ConfigDbRowFreeInplace(&r);
+        }
+    });
+    printf("  db getfield  %8.1f ns; LRU64 hits %.1f%%, LRU1024 %.1f%%\n", ns, 100 * lru_hit_rate(st, 64),
+        100 * lru_hit_rate(st, 1024));
+}
+
 /* --------------------------------------------------------------- main --- */
 
 int
@@ -991,6 +1122,7 @@ main(
            "    inv %u, mapelement %u, db (rows, tables, index) %u; total %u bytes\n",
         st.bytes_strings, st.bytes_obj, st.bytes_npc, st.bytes_loc, st.bytes_enum, st.bytes_struct, st.bytes_param,
         st.bytes_runs, st.bytes_inv, st.bytes_mapelement, st.bytes_db, st.bytes_total);
+    printf("  string bytes written %u (before deduplication)\n", st.strings_bytes_seen);
     printf("  strings: %u written, %u unique; param runs %u written, %u unique; enum records %u unique of %d;\n"
            "    enums DIRECT %u, SORTED %u; iop sets %u, ground op sets %u; db columns FIXED %u, BLOCKS %u\n",
         st.strings_seen, st.strings_unique, st.runs_seen, st.runs_unique, st.enum_records_unique, IN->enums.count,
@@ -1007,6 +1139,7 @@ main(
     time_lookups();
     compare_enum_layouts();
     compare_loc_layouts();
+    raw_candidates();
     divergence();
     printf("\ncfgstore-bench: sink %llu\n", (unsigned long long)g_sink);
     return 0;

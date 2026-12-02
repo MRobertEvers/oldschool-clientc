@@ -74,6 +74,7 @@ struct CfgStore_BuildStats
 
     uint32_t strings_seen;    /* string fields written before deduplication */
     uint32_t strings_unique;
+    uint32_t strings_bytes_seen; /* their bytes before deduplication */
     uint32_t runs_seen;       /* param runs before deduplication */
     uint32_t runs_unique;
     uint32_t param_kind_mismatch; /* a record's value whose kind is not its ParamType's */

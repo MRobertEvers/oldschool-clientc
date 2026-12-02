@@ -356,6 +356,7 @@ str_ref(
     if( !s )
         return 0;
     b->stats.strings_seen++;
+    b->stats.strings_bytes_seen += (uint32_t)strlen(s) + 1u;
     return dedup_put(&b->strings_dedup, &b->strings, s, (uint32_t)strlen(s) + 1u, 1,
         &b->stats.strings_unique);
 }
