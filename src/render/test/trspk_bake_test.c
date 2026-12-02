@@ -132,15 +132,29 @@ fake_upload(
     if( f->bake.pooled )
     {
         struct TRSPK_WorldSlot const* slot = side == TRSPK_BAKE_SIDE_WORLD ? &f->build.world : &f->build.stage;
-        uint32_t const vertices = slot->batch ? trspk_batch32_vbo(slot->batch)->vertex_count : 0u;
+        struct TRSPK_VBO* vbo = slot->batch ? trspk_batch32_vbo(slot->batch) : NULL;
+        uint32_t const vertices = vbo ? vbo->vertex_count : 0u;
         f->want_arenas[side] = (vertices + FAKE_ARENA_VERTICES - 1u) / FAKE_ARENA_VERTICES;
         for( uint32_t k = 0u; k < f->want_arenas[side]; k++ )
             if( !trspk_bake_arena_take(&f->bake, side, k) )
             {
                 f->incomplete_uploads++;
                 *out_complete = false;
+                /* As es3_upload_build: what reached this arena stays dirty,
+                 * what was before it went up. */
+                if( trspk_vbo_is_dirty(vbo) )
+                {
+                    uint32_t const first = vbo->dirty_first > k * FAKE_ARENA_VERTICES ? vbo->dirty_first
+                                                                                      : k * FAKE_ARENA_VERTICES;
+                    uint32_t const end = vbo->dirty_end < vertices ? vbo->dirty_end : vertices;
+                    trspk_vbo_clear_dirty(vbo);
+                    if( end > first )
+                        trspk_vbo_mark_dirty_range(vbo, first, end - first);
+                }
                 break;
             }
+        if( vbo && *out_complete )
+            trspk_vbo_clear_dirty(vbo);
     }
     return 1u;
 }
@@ -1045,6 +1059,45 @@ test_pool_reuse_and_hold(void)
     fake_free(&f);
 }
 
+/* A stage that bakes past its arenas every step (the room is checked before a
+ * record, so the last one crosses into an arena not made yet): the upload is
+ * never complete until the bake ends, and what did go up must still leave the
+ * CPU. Released only on a complete upload, every page of the stage stayed
+ * resident until then (the Mac's malloc high-water, 2026-12-01). */
+static void
+test_pool_partial_upload_releases_sent(void)
+{
+    struct Fake f;
+    struct TRSPK_VBO* vbo;
+    uint32_t most = 0u;
+    int incomplete;
+    printf("TEST: the pool -- an upload stopped at a missing arena releases the pages it sent\n");
+    fake_init_with(&f, caps_pooled(), true);
+    in_place_arenas(&f, 1, 2u);
+    CHECK(until_whole(&f, 100) < 1000, "the in-place build never became whole");
+    for( int i = 0; i < 5; i++ )
+        (void)frame(&f, 100, 0u);
+    stage_arenas(&f, 2, 12u);
+    adds_sent(&f, true);
+    vbo = trspk_batch32_vbo(f.build.stage.batch);
+    CHECK(vbo->transient, "the stage's VBO is not transient");
+    incomplete = f.incomplete_uploads;
+    for( int i = 0; i < 1000 && !f.bake.stage_prepared_said; i++ )
+    {
+        (void)frame(&f, 100, 0u);
+        if( trspk_vbo_resident_pages(vbo) > most )
+            most = trspk_vbo_resident_pages(vbo);
+    }
+    CHECK(f.bake.stage_prepared_said, "the stage was never prepared");
+    CHECK(f.incomplete_uploads - incomplete >= 4, "only %d incomplete uploads: the bake never outran the arenas",
+        f.incomplete_uploads - incomplete);
+    CHECK(vbo->page_count >= 12u * FAKE_ARENA_PAGES, "the stage has %u pages", vbo->page_count);
+    /* The arena being sent, the record that crossed into the next, and the
+     * page being filled. */
+    CHECK(most <= FAKE_ARENA_PAGES + 2u, "%u pages of %u resident at once", most, vbo->page_count);
+    fake_free(&f);
+}
+
 static void
 test_pool_cancel_returns_arenas_at_once(void)
 {
@@ -1281,6 +1334,7 @@ main(void)
     test_rebake_after_reset();
     test_pool_reuse_and_hold();
     test_pool_cancel_returns_arenas_at_once();
+    test_pool_partial_upload_releases_sent();
     test_pool_shrinks_when_quiet();
     test_pool_precreates_within_the_bound();
     test_pose_pages_never_written_in_flight();

@@ -62,18 +62,30 @@ trspk_bake_slot_transient(
         trspk_vbo_set_transient(trspk_batch32_vbo(slot->batch), true);
 }
 
-/* Up whole: what is below the page being filled is on the GPU alone now. */
+/* What went up is on the GPU alone now. Up whole (`complete`): every page
+ * below the one being filled. Up in part -- an upload stopped at an arena the
+ * pool could not give this step, leaving [dirty_first, end) dirty and all
+ * before it sent -- every page below dirty_first. */
 static void
 trspk_bake_release_uploaded(
     struct TRSPK_Bake* bake,
-    struct TRSPK_WorldSlot* slot)
+    struct TRSPK_WorldSlot* slot,
+    bool complete)
 {
     struct TRSPK_VBO* vbo;
+    uint32_t sent_end;
     if( !bake->caps.free_after_upload || !slot->batch )
         return;
     vbo = trspk_batch32_vbo(slot->batch);
-    if( vbo->transient )
-        bake->pages_released += trspk_vbo_release_pages_below(vbo, vbo->vertex_count >> TRSPK_PAGE_SHIFT);
+    if( !vbo->transient )
+        return;
+    if( complete )
+        sent_end = vbo->vertex_count;
+    else if( trspk_vbo_is_dirty(vbo) && vbo->dirty_first < vbo->vertex_count )
+        sent_end = vbo->dirty_first;
+    else
+        return; /* not up and not dirty: nothing is known to be on the GPU */
+    bake->pages_released += trspk_vbo_release_pages_below(vbo, sent_end >> TRSPK_PAGE_SHIFT);
 }
 
 /* ---- THE GPU POOL (trspk_bake.h) ------------------------------------------------ */
@@ -800,7 +812,7 @@ trspk_bake_upload_world(struct TRSPK_Bake* bake)
         {
             world->uploaded_seq = sent_seq;
             if( world->unbaked == 0u || world->baked_seq == sent_seq )
-                trspk_bake_release_uploaded(bake, world);
+                trspk_bake_release_uploaded(bake, world, true);
         }
     }
     /* What is left of writes into a buffer the GPU may be drawing from: a
@@ -873,10 +885,11 @@ trspk_bake_slot(
 
 /* THE GPU POOL: the vertices a stage may bake up to this step -- the arenas
  * it holds, the spares free to take and the one this step may still make.
- * A stage baked past them waited on the CPU for arenas made one a step (the
- * Mac's prebake outran them: malloc high-water 424 -> 537-579 MB); held to
- * them, a baked page goes up the step it is baked. No bound without a pool,
- * nor at the arena limit. */
+ * A stage baked past them waits on the CPU for arenas made one a step; held
+ * to them, a baked page goes up the step it is baked (all but the last
+ * record's: the room is checked before each record, and what went up is
+ * released even when that record's arena is not there yet). No bound without
+ * a pool, nor at the arena limit. */
 static uint32_t
 trspk_bake_stage_room(struct TRSPK_Bake const* bake)
 {
@@ -1048,10 +1061,23 @@ trspk_bake_frame(
             bytes = bake->backend.upload(bake->backend.ctx, TRSPK_BAKE_SIDE_STAGE, &complete));
         (void)bytes;
         if( complete && stage->baked_seq >= sent_seq )
-        {
             stage->uploaded_seq = sent_seq;
-            trspk_bake_release_uploaded(bake, stage);
-        }
+        /*
+         * What went up goes from the CPU whether or not all of it did. The
+         * stage's bake is held to the arenas it can have this step
+         * (trspk_bake_stage_room), but that is checked before each record, so
+         * on a machine that bakes more than an arena a step the last record
+         * crosses into the next arena every step, the upload stops there, and
+         * is never complete until the bake ends: released only on a complete
+         * upload, every baked page of the stage stayed resident -- 44 pages,
+         * 146 MB at 52 B on the Mac (M4, WebGL2), which ToriMem's page pool
+         * then kept for good (malloc high-water 417-424 -> 537-579 MB; the
+         * NUC, whose bake is time-bound under an arena a step, never hit it).
+         * Not after a re-bake begun inside the upload (a GPU loss): its pages
+         * are the new bake's.
+         */
+        if( stage->baked_seq >= sent_seq )
+            trspk_bake_release_uploaded(bake, stage, complete);
         if( complete && stage->unbaked == 0u )
         {
             ToriDraw_SceneStageBatchMarkPrepared(trspk_bake_scene(bake), stage->batch_id);
