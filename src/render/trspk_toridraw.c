@@ -298,21 +298,28 @@ trspk_toridraw_face_off_plane_placed(
     uint32_t n,
     const struct TRSPK_WorldPlacement* placement)
 {
-    uint32_t const idx[6] = { p, m, n, (uint32_t)model->face_indices_a[face_index],
+    uint32_t const mapping[3] = { p, m, n };
+    uint32_t const idx[3] = { (uint32_t)model->face_indices_a[face_index],
         (uint32_t)model->face_indices_b[face_index], (uint32_t)model->face_indices_c[face_index] };
-    int64_t points[6][3];
-    for( int i = 0; i < 6; i++ )
+    int64_t pmn[3][3];
+    int64_t corners[3][3];
+    for( int i = 0; i < 3; i++ )
     {
         float x;
         float y;
         float z;
+        trspk_toridraw_world_vertex(placement, model->vertices_x[mapping[i]], model->vertices_y[mapping[i]],
+            model->vertices_z[mapping[i]], &x, &y, &z);
+        pmn[i][0] = (int64_t)x;
+        pmn[i][1] = (int64_t)y;
+        pmn[i][2] = (int64_t)z;
         trspk_toridraw_world_vertex(
             placement, model->vertices_x[idx[i]], model->vertices_y[idx[i]], model->vertices_z[idx[i]], &x, &y, &z);
-        points[i][0] = (int64_t)x;
-        points[i][1] = (int64_t)y;
-        points[i][2] = (int64_t)z;
+        corners[i][0] = (int64_t)x;
+        corners[i][1] = (int64_t)y;
+        corners[i][2] = (int64_t)z;
     }
-    return trspk_toridraw_off_plane(points[0], points[1], points[2], (const int64_t(*)[3])&points[3]);
+    return trspk_toridraw_off_plane(pmn[0], pmn[1], pmn[2], (const int64_t(*)[3])corners);
 }
 
 bool
