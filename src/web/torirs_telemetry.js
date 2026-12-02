@@ -133,6 +133,11 @@
    * from inside a call the wasm made (a GL wrapper, an EM_JS event). */
   let memTreeProvider = null;
   let memTreeWanted = null;
+  /* Whether the next tree also asks malloc for its bytes in use. That answer
+   * walks every chunk of the heap (about 10 ms on a 350 MB heap, in a frame),
+   * so it is asked for at boot, after the heap grew and when the client dies,
+   * and not after every world swap: the tree alone costs 0.1 ms. */
+  let memWalkWanted = true;
   let memTreeLast = -MEM_TREE_EVERY_MS;
   let memTrees = 0;
   let visible = document.visibilityState !== 'hidden';
@@ -477,6 +482,7 @@
       if (from && bytes > from) {
         record('heap_grow', { from, to: bytes });
         memTreeWanted = 'heap_grow';
+        memWalkWanted = true;
       }
     } catch (err) { /* the runtime is not up yet */ }
   }
@@ -624,15 +630,18 @@
   }
   global.requestAnimationFrame(frame);
 
-  /* `used` is what malloc has out (torirs_heap_in_use); heap - used is the
+  /* `used` is what malloc has out (torirs_heap_measure); heap - used is the
    * room left inside the heap, and used - the tree's process total is what
-   * the allocator and the untracked libraries cost. */
+   * the allocator and the untracked libraries cost. `used` and `peak` are
+   * null on a tree taken without the walk (memWalkWanted). */
   function memTreeNow(why, urgent) {
     if (!memTreeProvider) { return; }
     memTreeLast = now();
     memTrees++;
     try {
-      const got = memTreeProvider();
+      const walk = urgent || memWalkWanted;
+      const got = memTreeProvider(walk);
+      if (walk) { memWalkWanted = false; }
       /* `peak`: the most malloc ever held (torirs_heap_peak), world builds
        * included. `js_heap`: the page's own JavaScript heap, where the
        * browser says (Chrome and its WebView do) -- on the plain-JavaScript
@@ -738,8 +747,9 @@
     setArgs(list) { args = list; },
     /** () => the wasm heap's size in bytes. */
     setHeapProvider(fn) { heapProvider = fn; readHeap(); },
-    /** () => { tree, used }: ToriMem's group tree (main.c torirs_mem_tree_json)
-     *  and malloc's bytes in use (torirs_heap_in_use). */
+    /** (walk) => { tree, used, peak }: ToriMem's group tree
+     *  (torirs_mem_tree_json) and, when `walk`, malloc's bytes in use and
+     *  its peak (torirs_heap_measure); both null otherwise. */
     setMemTreeProvider(fn) { memTreeProvider = fn; memTreeWanted = memTreeWanted || 'boot'; },
     /** The tree at once: for the moment the client dies, when no heartbeat
      *  is coming to take it. */

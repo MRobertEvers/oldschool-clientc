@@ -1464,13 +1464,15 @@
     if (telemetry) {
       telemetry.setHeapProvider(() => (Module.HEAPU8 ? Module.HEAPU8.buffer.byteLength : 0));
       if (typeof Module._torirs_mem_tree_json === 'function') {
-        telemetry.setMemTreeProvider(() => {
+        telemetry.setMemTreeProvider((walk) => {
           /* One walk of the allocator for both numbers: each of
            * torirs_heap_in_use and torirs_heap_peak walks every chunk
            * (10-16 ms on a grown heap), and this runs in a frame. */
           let used = null;
           let peak = null;
-          if (typeof Module._torirs_heap_measure === 'function') {
+          if (!walk) {
+            /* the tree alone: no walk of the allocator in this frame */
+          } else if (typeof Module._torirs_heap_measure === 'function') {
             used = Module._torirs_heap_measure();
             peak = Module._torirs_heap_peak_measured();
           } else {
