@@ -1435,6 +1435,31 @@ mergeInto(LibraryManager.library, {
    * Answered here because what is outstanding is exactly what this executor is
    * still awaiting -- nothing else in the process knows.
    */
+  /*
+   * The page's group writes into the persisted store, as a reader on another
+   * connection sees them (src/web/torirs_idb.js, writeSerials): returns the
+   * serial of the last row queued and writes the one through which every row
+   * has committed to *out_committed. 0 and 0 without the store.
+   */
+  PlatformWeb_StoreWriteSerial: function (outCommitted) {
+    const idb = (typeof window !== 'undefined') ? window.ToriRS_IDB : null;
+    let queued = 0;
+    let committed = 0;
+    if (idb && typeof idb.writeSerials === 'function') {
+      const w = idb.writeSerials();
+      queued = w.queued | 0;
+      committed = w.committed | 0;
+    }
+    HEAP32[outCommitted >> 2] = committed | 0;
+    return queued | 0;
+  },
+
+  /* Commit the queued group writes now rather than after the batch window. */
+  PlatformWeb_StoreFlush: function () {
+    const idb = (typeof window !== 'undefined') ? window.ToriRS_IDB : null;
+    if (idb && typeof idb.flush === 'function') { idb.flush(); }
+  },
+
   PlatformWeb_PendingTotal__deps: ['$TORIRS_WEB_IO'],
   PlatformWeb_PendingTotal: function () {
     let total = 0;

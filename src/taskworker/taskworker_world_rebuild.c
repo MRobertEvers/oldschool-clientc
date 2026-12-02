@@ -438,6 +438,8 @@ struct TaskWorker_WorldRebuild
     int read_table;
     int read_archive;
     int store_reads;
+    /* The maps' reference table this GATHER reads by (the program's). */
+    struct RSCache_ReferenceTable* ref_maps;
     /* Read rounds (asks awaited together) this GATHER, and the asks of the
      * round being made. */
     int store_rounds;
@@ -713,7 +715,7 @@ wr_decode_terrain(
     int map_z,
     int archive_id)
 {
-    struct RSCache_ReferenceTable* table = TaskWorker_ProgramRefTable(self->half.inbox.program, self->table_maps);
+    struct RSCache_ReferenceTable* table = self->ref_maps;
     struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, self->table_maps, archive_id);
     struct RSCache_MapTerrain* terrain;
 
@@ -747,7 +749,7 @@ wr_decode_scenery(
     int map_z,
     int archive_id)
 {
-    struct RSCache_ReferenceTable* table = TaskWorker_ProgramRefTable(self->half.inbox.program, self->table_maps);
+    struct RSCache_ReferenceTable* table = self->ref_maps;
     struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, self->table_maps, archive_id);
     struct RSCache_FileList* files = NULL;
     struct RSCache_MapLocs* locs;
@@ -1643,6 +1645,13 @@ TaskWorker_WorldRebuild_Run(
             TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_GATHERED, wr_gathered_block(self));
             continue;
         }
+        /* The maps' table this GATHER reads by: held here, not looked up
+         * after a read, so a cache replaced meanwhile (its memos retired, kept
+         * alive while this half is hosted) cannot take it from under a
+         * square's decode; what the new files do not match answers missing,
+         * and the next GATHER reads the new table. */
+        self->ref_maps = TaskWorker_ProgramRefTable(in->program, self->table_maps);
+        assert(self->ref_maps);
 
         /* The squares, terrain and locs: one round. Nothing local lives
          * across a read: a suspension point returns from this function. */
@@ -1657,8 +1666,7 @@ TaskWorker_WorldRebuild_Run(
 
                 if( wr_map_find(map, WorldAssets_MapId(self->mx, self->mz), NULL) )
                     continue;
-                archive_id = wr_map_archive_id(
-                    TaskWorker_ProgramRefTable(in->program, self->table_maps), self->mx, self->mz, locs);
+                archive_id = wr_map_archive_id(self->ref_maps, self->mx, self->mz, locs);
                 if( archive_id < 0 )
                     wr_map_put(map, WorldAssets_MapId(self->mx, self->mz), NULL);
                 else
@@ -1673,8 +1681,7 @@ TaskWorker_WorldRebuild_Run(
                 int const locs = self->round_keys[k * 3];
                 int const mx = self->round_keys[k * 3 + 1];
                 int const mz = self->round_keys[k * 3 + 2];
-                int const archive_id =
-                    wr_map_archive_id(TaskWorker_ProgramRefTable(in->program, self->table_maps), mx, mz, locs);
+                int const archive_id = wr_map_archive_id(self->ref_maps, mx, mz, locs);
 
                 if( locs ? !wr_decode_scenery(self, k, mx, mz, archive_id)
                          : !wr_decode_terrain(self, k, mx, mz, archive_id) )

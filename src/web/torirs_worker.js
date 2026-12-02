@@ -109,6 +109,14 @@ self.onmessage = (e) => {
   } else if (m.type === 'wire') {
     pending.push(m.buf);
     schedule();
+  } else if (m.type === 'store') {
+    /* The page's cache generation changed: read the new key from here on,
+     * and drop every memo of the old store. (The database is the page's
+     * one; only its key -- the generation -- moves.) */
+    if (mod && mod.torirsWorkerIO) {
+      mod.torirsWorkerIO.cacheKey = m.cacheKey;
+      if (ready) { mod._tw_store_replaced(); }
+    }
   } else if (m.type === 'stats') {
     self.postMessage({ type: 'stats', heapBytes: mod ? mod.HEAPU8.length : 0, hosted: mod ? mod._tw_hosted() : 0,
                        moduleMs: moduleMs, capPeak: mod ? mod._tw_cap_peak() : 0, capLive: mod ? mod._tw_cap_live() : 0 });

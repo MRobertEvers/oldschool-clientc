@@ -467,17 +467,33 @@ TaskWorker_ProgramReadNow(
  * The decoded reference table of on-disk `table`, as this program last kept
  * it (TaskWorker_ProgramKeepRefTable), or NULL. A program decodes a table
  * once; the halves it hosts share it read-only, and it is kept until the
- * program ends: for a worker thread, its idle stop; for the inline program,
- * the session. It MUST be dropped when the cache's table changes under a
- * running client -- a live reload (CACHE_INVALIDATE of 255/table) -- which
- * nothing does yet: until then a reloaded effect's file count can be stale.
- * The sound pair is safe across JS5 hydration (a group the table does not
- * list answers MISSING, and the client reads it on the game thread).
+ * program ends (for a worker thread, its idle stop; for the game thread's
+ * program, the session) or the store is replaced under it
+ * (TaskWorker_ProgramStoreReplaced: a new cache generation, noticed by the
+ * harness). A CACHE_INVALIDATE of one table inside a generation is not seen
+ * here: a reloaded effect's file count can be stale until the worker's idle
+ * stop. The sound pair is safe across JS5 hydration (a group the table does
+ * not list answers MISSING, and the client reads it on the game thread).
  */
 struct RSCache_ReferenceTable*
 TaskWorker_ProgramRefTable(
     struct TaskWorker_Program* program,
     int table);
+
+/*
+ * The cache the program reads was REPLACED (a new generation: the native
+ * files swapped under the same path, the browser's cache key changed). The
+ * harness says so (platform_worker_io.h) and reopens; every memo of the old
+ * store -- reference tables, kept setups and config groups -- is never handed
+ * out again (a lookup misses, the half reads the new store) and is freed once
+ * no half is hosted (a half in flight may still borrow it).
+ */
+void
+TaskWorker_ProgramStoreReplaced(struct TaskWorker_Program* program);
+
+/* How many times its store was replaced. */
+uint32_t
+TaskWorker_ProgramGeneration(struct TaskWorker_Program const* program);
 
 /* Keep `decoded` (taken) as on-disk `table`'s reference table. */
 void

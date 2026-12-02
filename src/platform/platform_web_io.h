@@ -165,6 +165,21 @@ int
 PlatformWeb_PendingTotal(void);
 
 /**
+ * The page's group writes into the persisted store as another connection to
+ * it sees them (the world rebuild's worker reads through its own): returns
+ * the serial of the last row queued, and *out_committed the serial through
+ * which every row has committed. A reader that needs what has landed so far
+ * waits until *out_committed reaches the queued serial it read. 0 and 0
+ * without the store.
+ */
+uint32_t
+PlatformWeb_StoreWriteSerial(uint32_t* out_committed);
+
+/** Commit the queued group writes now, not after the batch window. */
+void
+PlatformWeb_StoreFlush(void);
+
+/**
  * May a read block the frame that issued it?
  *
  * Kept because the loop asks; the answer here is always no, and this platform

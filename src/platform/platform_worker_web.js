@@ -147,6 +147,7 @@ mergeInto(LibraryManager.library, {
      * (it is lost at it), below the module's own 128 MB. */
     const g = (typeof window !== 'undefined') ? window : self;
     const capBytes = g.TORIRS_WORKER_CAP_MB ? (g.TORIRS_WORKER_CAP_MB | 0) * 1024 * 1024 : 0;
+    rec.cacheKey = store.cacheKey;
     worker.postMessage({ type: 'start', heapBytes: heapBytes >>> 0, capBytes: capBytes, idb: store.idb, cacheKey: store.cacheKey,
                          moduleUrl: Module.torirsWorkerModuleUrl || '', stamp: TORIRS_WORKER.stamp() });
     TORIRS_WORKER.workers.set(handle, rec);
@@ -163,6 +164,14 @@ mergeInto(LibraryManager.library, {
     const buf = HEAPU8.slice(wire, wire + size).buffer;
     _TaskWorker_Threaded_WireFree(wire);
     if (!rec || rec.state === 2) { return; }
+    /* A new cache generation on the page (its key changed): the worker reads
+     * the new one from this message on, and drops what it decoded of the
+     * old (TaskWorker_ProgramStoreReplaced). */
+    const store = TORIRS_WORKER.store();
+    if (store.cacheKey !== rec.cacheKey) {
+      rec.cacheKey = store.cacheKey;
+      rec.worker.postMessage({ type: 'store', idb: store.idb, cacheKey: store.cacheKey });
+    }
     rec.posted++;
     rec.worker.postMessage({ type: 'wire', buf: buf }, [buf]);
   },

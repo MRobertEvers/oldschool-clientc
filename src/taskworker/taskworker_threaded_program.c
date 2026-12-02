@@ -57,6 +57,8 @@ TaskWorker_ProgramFree(struct TaskWorker_Program* program)
             RSCache_ReferenceTableFree(program->ref_tables[i]);
     for( int i = 0; i < program->kept_count; i++ )
         program->kept[i].free_value(program->kept[i].value);
+    for( int i = 0; i < program->retired_count; i++ )
+        program->retired[i].free_value(program->retired[i].value);
     ToriPlatform_WorkerIO_Free(program->store);
     if( program->io )
         ToriRS_IOBatch_Free(program->io);
@@ -93,6 +95,62 @@ TaskWorker_ProgramHosted(struct TaskWorker_Program const* program)
     return program->hosted_count;
 }
 
+static void
+ref_table_free(void* table)
+{
+    RSCache_ReferenceTableFree(table);
+}
+
+/* A memo of an older store: freed when no half is hosted. */
+static void
+program_retire(
+    struct TaskWorker_Program* program,
+    void* value,
+    void (*free_value)(void*))
+{
+    assert(program->retired_count < (int)(sizeof(program->retired) / sizeof(program->retired[0])));
+    program->retired[program->retired_count].value = value;
+    program->retired[program->retired_count].free_value = free_value;
+    program->retired_count++;
+}
+
+/* Free what was retired, when no half can borrow it. */
+static void
+program_drop_retired(struct TaskWorker_Program* program)
+{
+    if( program->halves > 0 )
+        return;
+    for( int i = 0; i < program->retired_count; i++ )
+        program->retired[i].free_value(program->retired[i].value);
+    program->retired_count = 0;
+}
+
+void
+TaskWorker_ProgramStoreReplaced(struct TaskWorker_Program* program)
+{
+    assert(program);
+    program->generation++;
+    /* Every memo of the old store, retired now: none is handed out again. */
+    for( int t = 0; t < 256; t++ )
+    {
+        if( !program->ref_tables[t] )
+            continue;
+        program_retire(program, program->ref_tables[t], ref_table_free);
+        program->ref_tables[t] = NULL;
+    }
+    for( int i = 0; i < program->kept_count; i++ )
+        program_retire(program, program->kept[i].value, program->kept[i].free_value);
+    program->kept_count = 0;
+    program_drop_retired(program);
+}
+
+uint32_t
+TaskWorker_ProgramGeneration(struct TaskWorker_Program const* program)
+{
+    assert(program);
+    return program->generation;
+}
+
 struct RSCache_ReferenceTable*
 TaskWorker_ProgramRefTable(
     struct TaskWorker_Program* program,
@@ -101,6 +159,9 @@ TaskWorker_ProgramRefTable(
     assert(program);
     assert(table >= 0);
     assert(table < 256);
+    /* One of an older store is not this store's table. */
+    if( program->ref_generation[table] != program->generation )
+        return NULL;
     return program->ref_tables[table];
 }
 
@@ -114,9 +175,12 @@ TaskWorker_ProgramKeepRefTable(
     assert(table >= 0);
     assert(table < 256);
     assert(decoded);
-    if( program->ref_tables[table] )
+    if( program->ref_tables[table] && program->ref_generation[table] != program->generation )
+        program_retire(program, program->ref_tables[table], ref_table_free);
+    else if( program->ref_tables[table] )
         RSCache_ReferenceTableFree(program->ref_tables[table]);
     program->ref_tables[table] = decoded;
+    program->ref_generation[table] = program->generation;
 }
 
 void*
@@ -126,7 +190,7 @@ TaskWorker_ProgramKept(
 {
     assert(program);
     for( int i = 0; i < program->kept_count; i++ )
-        if( program->kept[i].key == key )
+        if( program->kept[i].key == key && program->kept[i].generation == program->generation )
             return program->kept[i].value;
     return NULL;
 }
@@ -142,7 +206,17 @@ TaskWorker_ProgramKeep(
     assert(value);
     assert(free_value);
     assert(!TaskWorker_ProgramKept(program, key));
+    /* An older store's value under the key: retired, not handed out. */
+    for( int i = 0; i < program->kept_count; i++ )
+    {
+        if( program->kept[i].key != key )
+            continue;
+        program_retire(program, program->kept[i].value, program->kept[i].free_value);
+        program->kept[i] = program->kept[--program->kept_count];
+        break;
+    }
     assert(program->kept_count < TASKWORKER_PROGRAM_KEPT_MAX);
+    program->kept[program->kept_count].generation = program->generation;
     program->kept[program->kept_count].key = key;
     program->kept[program->kept_count].value = value;
     program->kept[program->kept_count].free_value = free_value;
@@ -422,6 +496,7 @@ taskworker_half_new(
     assert(half);
     assert(*inbox_out);
     (*inbox_out)->program = program;
+    program->halves++;
     return half;
 }
 
@@ -431,8 +506,15 @@ taskworker_half_free(
     struct ToriRS_Task* half,
     struct TaskWorker_Inbox* inbox)
 {
+    struct TaskWorker_Program* program = inbox->program;
+
     TaskWorker_InboxRetire(inbox);
     task_free(half);
+    assert(program);
+    assert(program->halves > 0);
+    program->halves--;
+    if( program->retired_count > 0 )
+        program_drop_retired(program);
 }
 
 /* Hand `message` (borrowed) to a half awaiting one. */
@@ -697,6 +779,8 @@ TaskWorker_ProgramTurn(
         program->turn_at = (program->turn_at + 1) % program->hosted_count;
     else
         program->turn_at = 0;
+    if( program->retired_count > 0 )
+        program_drop_retired(program);
     return any;
 }
 

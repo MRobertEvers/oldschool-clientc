@@ -60,4 +60,27 @@ ToriPlatform_WorkerIO_Batches(struct ToriPlatform_WorkerIO const* backing);
 void
 ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing);
 
+/*
+ * THE GAME THREAD'S SIDE: have the writes it issued into the persisted store
+ * landed where a worker reads them? A client that loaded what a worker half
+ * found missing (the game thread's own reads fetch and store it) takes a MARK
+ * once those loads are done, may flush, and asks the worker again only when
+ * every write up to the mark has LANDED -- instead of asking at once and
+ * being told "missing" again (platform_store_writes.c).
+ *   ToriPlatform_StoreWriteMark()        every write issued so far (a serial)
+ *   ToriPlatform_StoreWritesLanded(mark) 1 when every one up to `mark` is in
+ *                                        the store a worker reads
+ *   ToriPlatform_StoreFlushWrites()      commit what is queued now
+ * Native: a write lands before it returns (always 1). Browser: the page's
+ * IndexedDB queue (PlatformWeb_StoreWriteSerial, torirs_idb.js writeSerials).
+ */
+uint32_t
+ToriPlatform_StoreWriteMark(void);
+
+int
+ToriPlatform_StoreWritesLanded(uint32_t mark);
+
+void
+ToriPlatform_StoreFlushWrites(void);
+
 #endif

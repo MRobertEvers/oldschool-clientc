@@ -64,6 +64,7 @@
 #include <process.h>
 #include <windows.h>
 #else
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
@@ -2021,6 +2022,103 @@ test_limit_loses_the_worker(char const* root)
     unsetenv("TORIRS_WORKER_CAP_MB");
 }
 
+#if defined(__APPLE__)
+#include <copyfile.h>
+#include <dirent.h>
+
+/* A store of `src`'s files as clones (new files, the same bytes). */
+static int
+clone_store(
+    char const* src,
+    char const* dst)
+{
+    DIR* dir = opendir(src);
+    struct dirent* e;
+    int ok = 1;
+
+    if( !dir )
+        return 0;
+    mkdir(dst, 0755);
+    while( (e = readdir(dir)) )
+    {
+        char from[1200];
+        char to[1200];
+
+        if( strncmp(e->d_name, "main_file_cache.", 16) != 0 )
+            continue;
+        snprintf(from, sizeof(from), "%s/%s", src, e->d_name);
+        snprintf(to, sizeof(to), "%s/%s", dst, e->d_name);
+        unlink(to);
+        ok = ok && copyfile(from, to, NULL, COPYFILE_CLONE | COPYFILE_DATA) == 0;
+    }
+    closedir(dir);
+    return ok;
+}
+
+/* A replaced cache (new files at the same path): the harness notices within
+ * its check period, reopens, and the program drops its old memos -- the next
+ * render reads the new files and is the same. The serialized placement's
+ * program is the one a test can look into (the same harness as a thread's). */
+static void
+test_replaced_cache(char const* root)
+{
+    struct Fixture fx;
+    struct Result r1 = { 0 };
+    struct Result r2 = { 0 };
+    char src[1024];
+    char store[1024];
+    char const* tmp = getenv("TMPDIR");
+
+    printf("TEST: a replaced cache: the harness notices, reopens, drops the old memos; the same render\n");
+    snprintf(src, sizeof(src), "%s/cache.osrs242", root);
+    snprintf(store, sizeof(store), "%s/twtest_store_%d", tmp && tmp[0] ? tmp : "/tmp", (int)getpid());
+    if( !clone_store(src, store) )
+    {
+        printf("   could not clone %s, not run\n", src);
+        return;
+    }
+    fixture_open(&fx, root, store);
+    run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r1));
+    CHECK(TaskWorker_ProgramGeneration(TaskWorker_ServiceInlineProgram(fx.service)) == 0, "a generation before the swap");
+    CHECK(clone_store(src, store), "the second clone failed");
+    sleep_us(300000);
+    run_one(&fx, 0, 1, sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r2));
+    CHECK(TaskWorker_ProgramGeneration(TaskWorker_ServiceInlineProgram(fx.service)) == 1,
+        "the replaced cache was not noticed (generation %u)",
+        TaskWorker_ProgramGeneration(TaskWorker_ServiceInlineProgram(fx.service)));
+    /* The swap is noticed at the effect's read, after the half took the old
+     * table: as good as not stored, the client sent the record (MISSING). */
+    CHECK(same_result(&r1, &r2) && reference_matches(&fx, LONG_EFFECT, &r2), "the render after the swap differs");
+    result_free(&r1);
+    result_free(&r2);
+    fixture_close(&fx);
+    {
+        DIR* dir = opendir(store);
+        struct dirent* e;
+
+        while( dir && (e = readdir(dir)) )
+        {
+            char path[1200];
+
+            if( e->d_name[0] == '.' )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", store, e->d_name);
+            unlink(path);
+        }
+        if( dir )
+            closedir(dir);
+        rmdir(store);
+    }
+}
+#else
+static void
+test_replaced_cache(char const* root)
+{
+    (void)root;
+    printf("TEST: a replaced cache: macOS only (clonefile), not run\n");
+}
+#endif
+
 int
 main(
     int argc,
@@ -2061,6 +2159,7 @@ main(
     test_real_thread_lost_goes_inline(root);
     test_real_thread_lost_between_parts(root);
     test_limit_refuses_to_inline(root);
+    test_replaced_cache(root);
     after = (long)__atomic_load_n(&ToriMem_Net()->live_blocks, __ATOMIC_RELAXED);
     printf("NET GROUP: %ld block(s) before, %ld after\n", before, after);
     CHECK(after == before, "message blocks leaked: %ld before, %ld after", before, after);

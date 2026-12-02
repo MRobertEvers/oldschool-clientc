@@ -101,8 +101,16 @@ TaskWorker_Threaded_SoundRender_Run(
             }
             TASKWORKER_STORE_READ(&self->pt, in, self->disk_table, self->sound_id, 0);
             /* Re-read after the read's suspension: the table is the program's
-             * and outlives it. */
+             * and outlives it -- unless the cache was replaced meanwhile
+             * (TaskWorker_ProgramStoreReplaced): then as good as not stored,
+             * and the client reads it. */
             table = TaskWorker_ProgramRefTable(in->program, self->disk_table);
+            if( !table )
+            {
+                TaskWorker_StoreRelease(in);
+                reply_status(self, TASKWORKER_SOUND_MISSING);
+                continue;
+            }
             self->effect = decode_stored(self, table, &missing);
             TaskWorker_StoreRelease(in);
             if( missing )

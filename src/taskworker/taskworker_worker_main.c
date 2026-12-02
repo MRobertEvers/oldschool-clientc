@@ -77,6 +77,14 @@ tw_wire_total(struct TaskWorker_Wire const* wire)
     return (int)sizeof(*wire) + wire->size;
 }
 
+/* The page's cache generation changed (torirs_worker.js 'store'). */
+EMSCRIPTEN_KEEPALIVE void
+tw_store_replaced(void)
+{
+    assert(s_program);
+    TaskWorker_ProgramStoreReplaced(s_program);
+}
+
 /* The most the program has held, and what it holds now (ToriMem_WorkerCap). */
 EMSCRIPTEN_KEEPALIVE uint32_t
 tw_cap_peak(void)

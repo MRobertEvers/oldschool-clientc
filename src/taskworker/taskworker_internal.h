@@ -68,16 +68,34 @@ struct TaskWorker_Program
     struct TaskWorker_ReadEntry* reads;
     int read_count;
     int read_cap;
-    /* Decoded reference tables, by on-disk table. */
+    /* The store's generation: bumped when the cache is replaced under the
+     * program (TaskWorker_ProgramStoreReplaced). A memo of an older one is
+     * never handed out again, and is freed once no half is hosted (a half
+     * in flight may still borrow it). */
+    uint32_t generation;
+    /* Decoded reference tables, by on-disk table, and their generation. */
     struct RSCache_ReferenceTable* ref_tables[256];
+    uint32_t ref_generation[256];
     /* What pairs keep besides (TaskWorker_ProgramKeep). */
     struct
     {
         uint32_t key;
+        uint32_t generation;
         void* value;
         void (*free_value)(void*);
     } kept[TASKWORKER_PROGRAM_KEPT_MAX];
     int kept_count;
+    /* Halves alive that read this program (hosted on its thread, or the
+     * serialized placement's on the game thread): a retired memo waits for
+     * none to be left. */
+    int halves;
+    /* Memos of an older generation, freed when no half is alive. */
+    struct
+    {
+        void* value;
+        void (*free_value)(void*);
+    } retired[2 * TASKWORKER_PROGRAM_KEPT_MAX + 256];
+    int retired_count;
     /* A worker thread's: the halves it hosts, and the batch they run in. */
     struct TaskWorker_Hosted* hosted;
     int hosted_count;
