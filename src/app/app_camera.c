@@ -68,6 +68,21 @@ app_camera_move_left(
     app->world_views.frame->world_camera_pos.z += (direction_z * amount) >> 16;
 }
 
+/* Does a cutscene hold the camera? Then the eye is the script's: the
+ * player's arrows, middle-drag and wheel turn and move nothing it shows.
+ * Turning `world_camera` here (the free camera's path) jerked the view for a
+ * frame and the next cinema cycle walked it back -- a snap. The reference
+ * agrees: client.java's arrow block only feeds the FOLLOW camera's
+ * velocities (field882/field884), and while field698 is set Statics.method3868
+ * places the eye from the script alone. The follow camera's own key step
+ * (app_world_camera_follow) still reads the arrows, as the reference's does. */
+static int
+app_world_camera_in_cutscene(struct App const* app)
+{
+    assert(app);
+    return CamScript_IsScripted(&app->cam_script);
+}
+
 /* Optional developer camera keys. All bindings come from `[debug:hotkeys]` and
  * are off when omitted. Arrow yaw/pitch remains ordinary game camera input. */
 
@@ -168,7 +183,9 @@ app_world_camera_keys(
             CamScript_ExitFreeCamera(&app->cam_script);
         }
     }
-    if( CamScript_IsScripted(&app->cam_script) || !app->net || app->world_views.frame->camera_unlocked )
+    /* The free camera's direct turn: offline, or unlocked online. Never in a
+     * cutscene, whose eye the script owns (app_world_camera_in_cutscene). */
+    if( !app_world_camera_in_cutscene(app) && (!app->net || app->world_views.frame->camera_unlocked) )
     {
         if( app->world_views.frame->cam_key_left )
             app->world_views.frame->world_camera.yaw =
@@ -272,6 +289,15 @@ app_world_camera_mouse(
      * the default scheme's below (app_mapeditor_camera.c). */
     if( app_map_editor_camera_mouse(app, input, out, follow_cam) )
         return;
+
+    /* A cutscene's eye is the script's: no drag turns it and no wheel or
+     * trackpad swipe moves it (app_world_camera_in_cutscene). A drag latched
+     * before the cutscene began is let go, not resumed after it. */
+    if( app_world_camera_in_cutscene(app) )
+    {
+        app->world_views.frame->cam_mmb_active = 0;
+        return;
+    }
 
     /* `controls=` is the revision's answer for a MOUSE; the device's
      * touch_camera is the platform's answer for a FINGER, and the two are
