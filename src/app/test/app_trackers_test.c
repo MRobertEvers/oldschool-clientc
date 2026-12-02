@@ -135,6 +135,7 @@ fixture_init(struct Fixture* fx)
     VarPManager_Init(&fx->app.varps);
     (void)VarPManager_SetVarpTypes(&fx->app.varps, &varp_type, 1);
     fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */

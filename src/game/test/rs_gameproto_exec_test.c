@@ -449,6 +449,7 @@ main(void)
 
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->tree = UITree_New(2);
         UITree_InterfaceParentSet(app->tree, slot, 399, 1);
         App_IfEventsSet(app, list, 1, 200, 4);
@@ -516,6 +517,7 @@ main(void)
 
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->tree = UITree_New(2);
         UITree_InterfaceParentSet(app->tree, slot, 233, 0);
         App_IfHideSet(app, wc_icon, 0);
@@ -583,6 +585,7 @@ main(void)
 
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->tree = UITree_New(2);
         UITreeKeptMounts_Clear(&app->kept_mounts);
         UITreeKeptMounts_Add(&app->kept_mounts, chat_src, 162, 1);
@@ -631,6 +634,7 @@ main(void)
 
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->tree = UITree_New(2);
 
         /* toplevel_osm is up; the switch to toplevel_display. */
@@ -1855,17 +1859,15 @@ main(void)
 
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
         /* App_TaskDetach queues on the deferred queue (App_Init makes it the
          * background queue); this fixture pumps one queue by hand, so it is
          * that queue too. */
         app->background_runner.queue = app->frame_runner.queue;
         ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
-        /* As App_Init: the three queues are one runner, with one trigger state. */
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->provider = exec_test_provider_new();
         App_AssetsInit(app);
@@ -2450,15 +2452,14 @@ main(void)
         CacheProvider_InitEngineCaches(provider);
         app->provider = provider;
         app->packet_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
         /* The deferred queue, its own as in App_Init. */
         app->background_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
         ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
-        /* As App_Init: the three queues are one runner, with one trigger state. */
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
@@ -2556,17 +2557,15 @@ main(void)
 
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
         /* App_TaskDetach queues on the deferred queue (App_Init makes it the
          * background queue); this fixture pumps one queue by hand, so it is
          * that queue too. */
         app->background_runner.queue = app->frame_runner.queue;
         ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
-        /* As App_Init: the three queues are one runner, with one trigger state. */
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
@@ -2633,6 +2632,7 @@ main(void)
 
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->tree = UITree_New(2);
         App_ServerStateBind(app, &app_state);
 
@@ -2667,17 +2667,15 @@ main(void)
 
         assert(app);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->frame_runner.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
         /* App_TaskDetach queues on the deferred queue (App_Init makes it the
          * background queue); this fixture pumps one queue by hand, so it is
          * that queue too. */
         app->background_runner.queue = app->frame_runner.queue;
         ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
         /* As App_Init: the main queue's awaited children go on the parallel queue. */
-        /* As App_Init: the three queues are one runner, with one trigger state. */
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
         ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
         app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);

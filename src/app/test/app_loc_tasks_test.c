@@ -194,17 +194,15 @@ fixture_init(void)
     for( size_t i = 0; i < sizeof(faked) / sizeof(faked[0]); i++ )
         Assets_SetLoader(app->assets, faked[i], &loader);
     app->packet_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
     app->background_runner.queue = app->frame_runner.queue;
     ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
-    /* As App_Init: the three queues are one runner, with one trigger state. */
-    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-    ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
     ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
     app->frame_runner.io = ToriRS_IOBatch_New();
     app->frame_runner.px = g_fx.px;
