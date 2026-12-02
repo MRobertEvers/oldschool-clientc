@@ -234,9 +234,13 @@ struct TRSPK_PoseKey;
  * ES3_WORLD_BINDING` test still means "a model arena pose", and `>=` "the
  * world build or the frame stream".
  */
-/* The pool's arena on this lane (caps.arena_pages): 4 pages, 13 MiB at 52 B
- * a vertex, 3.6 ms to make on an Iris Xe (ANGLE Vulkan); 8 pages measured
- * 6.3 ms, a third of a 60 Hz frame for one creation. */
+/* The pool's arena on this lane (caps.arena_pages): 4 pages -- 4 MiB at the
+ * 16-byte Post-TFA world vertex, 8 MiB at os235's 32 B, 7 MiB at the ES2
+ * format's 28 B (13 MiB at the old 52 B: 3.6 ms to make on an Iris Xe, ANGLE
+ * Vulkan; 8 pages measured 6.3 ms). Kept at 4 pages: the pool's step budget
+ * is in bytes (TRSPK_BAKE_POOL_STEP_BYTES), so smaller arenas cost no more
+ * frames; the part-filled last arena of a build wastes at most 4 MiB, not 8;
+ * and the floor and its shrink move in finer steps. */
 #define ES3_ARENA_PAGES 4u
 #define ES3_WORLD_ARENA_MAX (TRSPK_BAKE_BUILD_PAGE_MAX / ES3_ARENA_PAGES)
 #define ES3_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT

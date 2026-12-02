@@ -219,16 +219,34 @@ trspk_bake_gpu_cap_bytes(
  * The rules:
  *   - a buffer given back is HELD until the last frame that may have drawn
  *     from it is TRSPK_BAKE_FRAMES_IN_FLIGHT frame steps old;
- *   - at most ONE arena is created a frame step (13 MiB at 52 B a vertex:
- *     3.6 ms on an Iris Xe, ANGLE Vulkan, 2026-12-01) -- except for a drawn
- *     build on the replace path, which draws no world -- and
- *     while a stage is open the pool creates one a frame AHEAD of need, up
- *     to what the scene it replaces took, so the stage's bake finds them;
+ *   - arenas are created within a BUDGET of TRSPK_BAKE_POOL_STEP_BYTES a
+ *     frame step (at least one) -- except for a drawn build on the replace
+ *     path, which draws no world;
+ *   - THE FLOOR (the usage pattern: there is always a drawn scene, and the
+ *     next rebuild, at a moment nobody can predict, wants a second scene of
+ *     about its size within a frame or two): the pool keeps, at rest, spare
+ *     arenas for a stage the size of the DRAWN build (its arenas plus a
+ *     sixteenth), within the cap less what the builds hold -- made within
+ *     the budget after the drawn build is whole, and after a swap the
+ *     retired build's arenas ARE that floor. A stage then creates nothing;
+ *   - ahead of need: while a stage is open, up to what it has placed or
+ *     the scene it replaces took; while one is only EXPECTED (the job's
+ *     word at the REBUILD, ToriDraw_SceneSetStageExpected), up to its
+ *     estimate -- so a scene larger than the floor starts its arenas while
+ *     the worker builds it, and the bake finds them;
  *   - after TRSPK_BAKE_POOL_QUIET_FRAMES frame steps with no rebuild, the
- *     spares go, one a frame step (the owner chose shrinking over keeping
- *     the high-water mark);
+ *     spares ABOVE THE FLOOR go, one a frame step (the owner chose
+ *     shrinking over keeping the high-water mark: a Civitas does not set
+ *     one; the floor follows the scene drawn, and is no more than the cap
+ *     leaves beside it);
  *   - the job's stage decision counts the arenas the builds hold and the
- *     held ones against the cap (ToriDraw_SceneSetStageGpu).
+ *     held ones against the cap (ToriDraw_SceneSetStageGpu); a spare free to
+ *     take costs a stage nothing, so the floor never refuses one;
+ *   - the app's policy (ToriDraw_SceneSetStagePoolPolicy): a cap of its own
+ *     (a phone's device cap) the floor also keeps within, and `keep` false
+ *     (TORIRS_REBUILD_EARLY_ARENAS=0, and a lane that does not prebake a
+ *     stage) is the pool as it was: no floor, nothing made for an expected
+ *     stage, ONE arena a frame step.
  * Frame steps and counts only: a frame-locked run reads no clock here.
  */
 /* Pages one build may hold, in whatever arenas: 2.9x the densest region
@@ -245,6 +263,12 @@ trspk_bake_gpu_cap_bytes(
  * before the next ordinary region crossing (15-18 s apart in the reported
  * session), whose arenas are then made again one a frame ahead of need. */
 #define TRSPK_BAKE_POOL_QUIET_FRAMES 600u
+/* The arena bytes the pool may create a frame step: the cost the one-arena
+ * rule was set for (13 MiB, 3.6 ms on an Iris Xe under ANGLE Vulkan,
+ * logs/taskq/rebuild_bake/NOTES.txt). At the 16-byte Post-TFA world vertex
+ * an arena is 4 MiB, so three a step; at 32 B two (8 MiB each, os235); at
+ * 52 B one, as before. */
+#define TRSPK_BAKE_POOL_STEP_BYTES (13ull << 20)
 
 
 /* A spare buffer and the frame step from which it may be written. */
@@ -277,8 +301,8 @@ struct TRSPK_BakePool
     uint32_t page_count;
     struct TRSPK_BakeSpare spare_pages[TRSPK_BAKE_SPARE_MAX];
     uint32_t spare_page_count;
-    /* An arena was made this frame step (one a step). */
-    bool arena_made_this_step;
+    /* Arena bytes made this frame step (TRSPK_BAKE_POOL_STEP_BYTES). */
+    uint64_t arena_bytes_this_step;
     /* The frame step of the last rebuild event: the quiet period runs from
      * it. */
     uint32_t active_frame;
@@ -291,6 +315,10 @@ struct TRSPK_BakePool
     uint32_t pages_made;
     uint32_t pages_deleted;
     uint32_t arenas_high;
+    /* Arenas made while a stage was open or expected, and for the floor at
+     * rest (the profile's split of arenas_made). */
+    uint32_t arenas_made_staged;
+    uint32_t arenas_made_floor;
     /* Page writes that went to a fresh buffer because the page was in flight. */
     uint64_t page_renames;
 };

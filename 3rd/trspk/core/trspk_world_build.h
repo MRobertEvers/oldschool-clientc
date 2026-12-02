@@ -116,9 +116,10 @@ struct TRSPK_WorldSlot
  * rebuilds blocking never holds a second build.
  *
  * The prefill's share of a frame: it fills the frame up to prep_target_us of
- * work (TORIRS_PREP_TARGET_US, default 6000), never more than prep_slice_us
- * (TORIRS_PREP_SLICE_US, default 4000) and never less than prep_floor_us
- * (2000), so a frame that is already long still moves the bake forward.
+ * work (TORIRS_PREP_TARGET_US, else the lane's default), never more than
+ * prep_slice_us (TORIRS_PREP_SLICE_US, else the lane's default) and never
+ * less than prep_floor_us (2000), so a frame that is already long still moves
+ * the bake forward. The lane's defaults: TRSPK_PREP_*_US below.
  * While the DRAWN build has records left it gets prep_inplace_us (10 ms):
  * what it lacks is missing from the screen. The
  * floor was 500 us: a rebuild's frames carry the background job's slices,
@@ -147,14 +148,39 @@ struct TRSPK_WorldBuild
     uint64_t frame_elapsed_us;
 };
 
+/*
+ * The prefill budget a lane passes as its default (prep_target_us,
+ * prep_slice_us):
+ *   - TRSPK_PREP_*_US (6 ms of frame work, 4 ms of bake): every lane but
+ *     WebGL2. A native frame's work is on screen as it is: at 12/10 the GL3
+ *     walk's longest frame went 10.5 -> 17.2 ms (os241tfa, 3 reps,
+ *     logs/taskq/rebuild_worker_stage) -- a 10 ms bake slice landed in it;
+ *     back at 6/4 it is 10.3 against v3's 10.6 (10 reps, logs/taskq/arena_pool).
+ *   - TRSPK_PREP_*_US_WEBGL2 (12 ms, 10 ms): WebGL2, the pooled web lane. Its
+ *     frames are paced by the page's requestAnimationFrame, and with the GPU
+ *     pool's arenas ready a stage's bake was bound by the 6/4 budget (a
+ *     walk's 2.2M vertices in 5 frames); at 12/10 it took 2-3 frames,
+ *     Varrock's bake 304 -> 86 ms, Civitas 486 -> 170 ms, and the longest
+ *     frame interval did not move on any row (desktop Chrome, 10 alternated
+ *     reps against v3, logs/taskq/arena_pool).
+ * What the frame already spent comes off the target, so a slow device's
+ * frame is not lengthened past it.
+ */
+#define TRSPK_PREP_TARGET_US 6000u
+#define TRSPK_PREP_SLICE_US 4000u
+#define TRSPK_PREP_TARGET_US_WEBGL2 12000u
+#define TRSPK_PREP_SLICE_US_WEBGL2 10000u
+
 /* `prep_target_us` / `prep_slice_us`: the environment's strings, NULL or
- * empty for the defaults. */
+ * empty for the lane's defaults `default_target_us` / `default_slice_us`. */
 void
 trspk_world_build_init(
     struct TRSPK_WorldBuild* build,
     enum TRSPK_VertexFormat format,
     const char* prep_target_us,
-    const char* prep_slice_us);
+    const char* prep_slice_us,
+    uint64_t default_target_us,
+    uint64_t default_slice_us);
 
 /* The same, for a lane whose builds are Batch16 pages: every slot holds
  * `pages`, never `batch`, and a record must fit one page
@@ -164,7 +190,9 @@ trspk_world_build_init_paged(
     struct TRSPK_WorldBuild* build,
     enum TRSPK_VertexFormat format,
     const char* prep_target_us,
-    const char* prep_slice_us);
+    const char* prep_slice_us,
+    uint64_t default_target_us,
+    uint64_t default_slice_us);
 
 void
 trspk_world_build_free(struct TRSPK_WorldBuild* build);

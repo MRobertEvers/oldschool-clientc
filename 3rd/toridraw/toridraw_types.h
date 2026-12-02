@@ -1270,6 +1270,15 @@ struct ToriDraw_Scene
      *  and the heap decides. */
     uint64_t stage_gpu_in_use;
     uint64_t stage_gpu_cap;
+    /** The job's word that a stage is coming, about this many records
+     *  (ToriDraw_SceneSetStageExpected); 0: none expected. */
+    int stage_expected_records;
+    /** The app's rules for the renderer's GPU pool
+     *  (ToriDraw_SceneSetStagePoolPolicy): a cap on two scenes' world bytes
+     *  beside the renderer's own (0: none), and whether the pool keeps a
+     *  second scene's arenas at rest and makes them ahead of a stage. */
+    uint64_t stage_pool_cap;
+    bool stage_pool_keep;
     /** Models of cleared elements whose free was deferred
      *  (ToriDraw_SceneClearPoolDeferFree), freed a few at a time by
      *  ToriDraw_SceneGraveyardDrain. */
