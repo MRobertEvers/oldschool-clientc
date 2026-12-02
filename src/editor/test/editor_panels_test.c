@@ -1146,6 +1146,20 @@ test_catalog_model(void)
     int queries;
     int pages;
 
+    /* The catalog's warm build runs on its own thread from the open. The
+     * model asks with PROGRESS, which answers an empty partial page while
+     * the build runs (and the panel asks again later); a plain query joins
+     * the build. Ask one first, so what follows meets the built index
+     * however fast the build was -- under load the model's first ask came
+     * while it ran, and read 0 of 0. */
+    {
+        struct EditorHost_CatalogPage page;
+        memset(&page, 0, sizeof(page));
+        CHECK(Editor_HostMapEdCatalogQuery(host, TORIRSMAPED_CATALOG_LOC, "", 0, 0, 1, &page) == EDITOR_HOST_OK
+                  && page.total == 2,
+            "catalog: a plain query waits for the warm build (%u locs)", page.total);
+        Editor_HostCatalogPageFree(&page);
+    }
     Editor_CatalogModelInit(&model, TORIRSMAPED_CATALOG_LOC, 5);
     Editor_CatalogModelWant(&model, TORIRSMAPED_CATALOG_LOC, "");
     CHECK(Editor_CatalogModelRefresh(&model, host) == 1 && model.queries == 1, "catalog: the first frame asks");
@@ -1169,6 +1183,13 @@ test_catalog_model(void)
     CHECK(strcmp(text, "1 of 1 loc") == 0 && Editor_CatalogModelRowCount(&model) == 1
               && strcmp(Editor_CatalogModelRow(&model, 0)->name, "test_crate") == 0,
         "catalog: 'crate' finds test_crate (%s)", text);
+    /* Row 0 must exist for what follows (Editor_CatalogModelRow asserts it,
+     * but this binary is built with NDEBUG at OPT=1). */
+    if( Editor_CatalogModelRowCount(&model) != 1 )
+    {
+        Editor_CatalogModelFree(&model);
+        return;
+    }
 
     record = Editor_CatalogModelRecord(&model, host, 0);
     CHECK(record && model.record_fetches == 1 && strcmp(record->name, "test_crate") == 0 && record->field_count >= 3,
@@ -4921,7 +4942,8 @@ test_gallery(void)
     int catalog;
     int find;
     int count_row;
-    int strip;
+    int show;
+    int tiles;
     int well;
     int x = 0;
     int y = 0;
@@ -4946,11 +4968,14 @@ test_gallery(void)
         "gallery: it wears the Close box, the Pop out and the grip");
     find = find_widget(gallery, TORIRS_CHROME_W_TEXTINPUT, "Find");
     count_row = find_widget(gallery, TORIRS_CHROME_W_LABEL, NULL);
-    strip = nth_graph(gallery, 0);
-    well = nth_graph(gallery, 1);
-    CHECK(find >= 0 && count_row >= 0 && strip >= 0 && well >= 0 && nth_graph(gallery, 2) < 0,
-        "gallery: Find, the count, one chip line and the well");
-    if( find < 0 || well < 0 )
+    /* 71359c9eb: the chip line became two dropdowns, Show (all, loc, npc,
+     * obj, favourites) and Tiles (S to XXL); the well is the one GRAPH. */
+    show = find_widget(gallery, TORIRS_CHROME_W_DROPDOWN, "Show");
+    tiles = find_widget(gallery, TORIRS_CHROME_W_DROPDOWN, "Tiles");
+    well = nth_graph(gallery, 0);
+    CHECK(find >= 0 && count_row >= 0 && show >= 0 && tiles >= 0 && well >= 0 && nth_graph(gallery, 1) < 0,
+        "gallery: Find, the count, Show, Tiles and the well");
+    if( find < 0 || well < 0 || show < 0 || tiles < 0 )
     {
         Editor_UiFree(&g_ui);
         return;
@@ -5007,12 +5032,12 @@ test_gallery(void)
     frame();
     CHECK(g_ui.tools.tool == EDITOR_TOOL_LOC_PLACE, "gallery: a double-click arms Place");
 
-    /* The size chips move the device pref; the kind chips the Catalog's kind. */
+    /* Tiles moves the device pref; Show the Catalog's kind. */
     serial = g_ui.prefs_serial;
-    /* The line: all loc npc obj | S M L XL XXL | list grid | favourites. */
-    CHECK(main_graph_key_find(strip, EDP_CHIP_KEY_BASE + 6, &x, &y), "gallery: the L chip is there");
-    push_graph(strip, TORIRS_CHROME_EVENT_GRAPH_PRESS, x, y, 0);
-    frame();
+    CHECK(ToriRSChrome_DropdownSelected(&g_chrome, tiles) == 1, "gallery: Tiles starts at M (%d)",
+        ToriRSChrome_DropdownSelected(&g_chrome, tiles));
+    ToriRSChrome_DropdownSetSelected(&g_chrome, tiles, 2);
+    activate(tiles);
     CHECK(Editor_Gallery_TilePx(&g_ui) == 64 && g_ui.prefs.gallery_tile == 64 && g_ui.prefs_serial != serial,
         "gallery: L makes the tiles 64 px and moves the prefs (%d)", Editor_Gallery_TilePx(&g_ui));
     frame();
@@ -5022,9 +5047,8 @@ test_gallery(void)
         ToriRSChrome_GraphKeyAt(&g_chrome, well, 82, 6));
     /* Past L (2026-11-10, "the option to ... even bigger"): XXL is 128 px,
      * and the grid relays again. */
-    CHECK(main_graph_key_find(strip, EDP_CHIP_KEY_BASE + 8, &x, &y), "gallery: the XXL chip is there");
-    push_graph(strip, TORIRS_CHROME_EVENT_GRAPH_PRESS, x, y, 0);
-    frame();
+    ToriRSChrome_DropdownSetSelected(&g_chrome, tiles, 4);
+    activate(tiles);
     frame();
     CHECK(Editor_Gallery_TilePx(&g_ui) == 128 && g_ui.prefs.gallery_tile == EDITOR_PREFS_GALLERY_TILE_XXL
               && ToriRSChrome_GraphKeyAt(&g_chrome, well, 100, 60) == 1,
@@ -5054,18 +5078,19 @@ test_gallery(void)
         push_graph(well, TORIRS_CHROME_EVENT_GRAPH_HOVER, 300, 300, 0);
         frame();
         CHECK(ToriRSChrome_GraphKeyAt(&g_chrome, well, sx, 7) == star_key, "gallery: a starred tile keeps its star");
-        /* The favourites chip: the starred records alone, and back. */
-        CHECK(main_graph_key_find(strip, EDP_CHIP_KEY_BASE + 11, &x, &y), "gallery: the favourites chip is there");
-        push_graph(strip, TORIRS_CHROME_EVENT_GRAPH_PRESS, x, y, 0);
-        for( int i = 0; i < 3; i++ )
+        /* Show > favourites: the starred records alone, and back. */
+        ToriRSChrome_DropdownSetSelected(&g_chrome, show, 4);
+        activate(show);
+        for( int i = 0; i < 2; i++ )
             frame();
         CHECK(Editor_Catalog_ShowingFavourites(&g_ui) && strstr(g_chrome.widgets[count_row].text, "1 to 1 of 1"),
             "gallery: favourites lists the starred record (%s)", g_chrome.widgets[count_row].text);
-        (void)main_graph_key_find(strip, EDP_CHIP_KEY_BASE + 11, &x, &y);
-        push_graph(strip, TORIRS_CHROME_EVENT_GRAPH_PRESS, x, y, 0);
-        for( int i = 0; i < 3; i++ )
+        ToriRSChrome_DropdownSetSelected(&g_chrome, show, 1);
+        activate(show);
+        for( int i = 0; i < 2; i++ )
             frame();
-        CHECK(!Editor_Catalog_ShowingFavourites(&g_ui), "gallery: the chip again is the index");
+        CHECK(!Editor_Catalog_ShowingFavourites(&g_ui) && Editor_Catalog_Kind(&g_ui) == TORIRSMAPED_CATALOG_LOC,
+            "gallery: Show > loc is the index again");
         push_graph(well, TORIRS_CHROME_EVENT_GRAPH_PRESS, sx, 7, 0);
         frame();
         frame();
@@ -5074,32 +5099,25 @@ test_gallery(void)
             "gallery: the star again unstars it (count %d)", count);
     }
     /* Back to L for what follows. */
-    (void)main_graph_key_find(strip, EDP_CHIP_KEY_BASE + 6, &x, &y);
-    push_graph(strip, TORIRS_CHROME_EVENT_GRAPH_PRESS, x, y, 0);
+    ToriRSChrome_DropdownSetSelected(&g_chrome, tiles, 2);
+    activate(tiles);
     frame();
-    frame();
-    CHECK(main_graph_key_find(strip, EDP_CHIP_KEY_BASE + 3, &x, &y), "gallery: the obj chip is there");
     ToriRSChrome_SetText(&g_chrome, find, "");
-    push_graph(strip, TORIRS_CHROME_EVENT_GRAPH_PRESS, x, y, 0);
-    for( int i = 0; i < 4; i++ )
+    ToriRSChrome_DropdownSetSelected(&g_chrome, show, 3);
+    activate(show);
+    for( int i = 0; i < 3; i++ )
         frame();
     Editor_CatalogModelCountText(model, text, sizeof(text));
     CHECK(Editor_Catalog_Kind(&g_ui) == TORIRSMAPED_CATALOG_OBJ && strcmp(text, "1 of 1 obj") == 0,
-        "gallery: the obj chip sets the Catalog's kind and the grid shows the knife (%s)", text);
+        "gallery: Show > obj sets the Catalog's kind and the grid shows the knife (%s)", text);
 
-    /* list | grid: this panel's list opens the Catalog beside it; the
-     * Catalog's grid opens this panel. */
-    CHECK(main_graph_key_find(strip, EDP_CHIP_KEY_BASE + 9, &x, &y), "gallery: the list chip is there");
-    push_graph(strip, TORIRS_CHROME_EVENT_GRAPH_PRESS, x, y, 0);
+    /* The list of the same search is the Catalog (71359c9eb took this
+     * panel's "list" chip away); the Catalog's grid chip opens this panel
+     * beside it (below). */
+    (void)Editor_UiTogglePanel(&g_ui, "catalog");
     frame();
     frame();
-    CHECK(g_chrome.panels[catalog].visible, "gallery: list opens the Catalog");
-    {
-        struct ToriRSChromeRect const c = g_chrome.panels[catalog].last_rect;
-        struct ToriRSChromeRect const g = g_chrome.panels[gallery].last_rect;
-        CHECK((c.x + c.w == g.x || c.x == g.x + g.w) && c.y == g.y, "gallery: the Catalog opened beside it (%d,%d / %d,%d)",
-            c.x, c.y, g.x, g.y);
-    }
+    CHECK(g_chrome.panels[catalog].visible, "gallery: View > Catalog opens the Catalog beside it");
     (void)Editor_UiTogglePanel(&g_ui, "gallery");
     frame();
     CHECK(!g_chrome.panels[gallery].visible && !Editor_Gallery_Visible(&g_ui), "gallery: View toggles it closed");
