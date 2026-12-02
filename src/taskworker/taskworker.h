@@ -748,6 +748,20 @@ TaskWorker_Threaded_Send(
 int
 TaskWorker_Threaded_Gone(struct TaskWorker_Client* client);
 
+/*
+ * Admit a THREADED conversation at `peak_bytes` from now on, in place of the
+ * figure it was opened with: a pair whose worst case is known only after a
+ * first answer (the world rebuild, on GATHERED: TaskWorker_WorldRebuild_PeakBytes)
+ * lowers or raises it. 1 when it fits beside the other open conversations
+ * (or the conversation is not on a thread); 0 when it does not: nothing
+ * changes, and the client should end the conversation and do the work with
+ * its TaskWorker_Inline.
+ */
+int
+TaskWorker_Threaded_Readmit(
+    struct TaskWorker_Client* client,
+    size_t peak_bytes);
+
 /* The start a THREADED or test conversation was opened with (borrowed). */
 void const*
 TaskWorker_Threaded_Start(

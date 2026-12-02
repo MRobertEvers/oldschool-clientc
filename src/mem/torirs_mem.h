@@ -140,6 +140,64 @@ struct ToriMem_Mark
     int depth;
 };
 
+/* ---- The worker cap ------------------------------------------------------- */
+
+/*
+ * What a worker program may hold, counted where it allocates. A thread that
+ * enters the cap (ToriMem_CapEnterThread: the native worker thread, the
+ * browser's worker module) has every heap block and page it allocates charged
+ * to it BEFORE the memory is taken; the block remembers (F_CAPPED), so its
+ * free gives the bytes back on whichever thread frees it (a reply block the
+ * game thread frees). An arena's blocks are not charged: an arena is its
+ * owner thread's and is given back in bulk.
+ *
+ * At the limit the allocation does not happen: the cap's `over` hook runs on
+ * the allocating thread and must not return (the native worker thread jumps
+ * out of its turn and dies: a worker LOST, the session goes on); with no hook
+ * the process dies, as out of memory does. One cap per process: the worker's.
+ */
+struct ToriMem_Cap
+{
+    char const* name;
+    /* Bytes it may hold; 0: no limit (only counted). */
+    size_t limit;
+    intptr_t live;
+    intptr_t peak;
+    /* Allocations refused at the limit. */
+    intptr_t refused;
+    /* Runs at the limit, on the allocating thread; must not return. */
+    void (*over)(struct ToriMem_Cap* cap, size_t asked);
+};
+
+/* The worker program's cap (process-wide). */
+struct ToriMem_Cap*
+ToriMem_WorkerCap(void);
+
+/* Count this thread's heap allocations against `cap` from now on (NULL:
+ * none). Only the worker cap. */
+void
+ToriMem_CapEnterThread(struct ToriMem_Cap* cap);
+
+/* The cap this thread counts against, or NULL. */
+struct ToriMem_Cap*
+ToriMem_CapOfThread(void);
+
+void
+ToriMem_CapSetLimit(
+    struct ToriMem_Cap* cap,
+    size_t limit);
+
+/* Bytes held now, and the most ever held. */
+size_t
+ToriMem_CapLive(struct ToriMem_Cap const* cap);
+
+size_t
+ToriMem_CapPeak(struct ToriMem_Cap const* cap);
+
+/* Start a new peak from what is held now (a measurement's start). */
+void
+ToriMem_CapResetPeak(struct ToriMem_Cap* cap);
+
 /* ---- Process setup ------------------------------------------------------ */
 
 /** First thing in main(): reads TORIRS_ARENAS, TORIRS_MEM_STRICT and

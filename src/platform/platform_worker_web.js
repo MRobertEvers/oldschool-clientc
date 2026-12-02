@@ -75,14 +75,16 @@ mergeInto(LibraryManager.library, {
   Platform_Worker_Budget__deps: ['$TORIRS_WORKER'],
   Platform_Worker_Budget: function (out) {
     /* struct Platform_WorkerBudget on wasm32: int workers; size_t heap_bytes.
-     * The room a worker module's heap may grow to (it is built with at most
-     * 1 GB): a quarter of the device's memory, as natively. Where the browser
-     * does not say (Safari, Firefox), 256 MB: one world rebuild, no more. */
+     * The room a worker module's heap may grow to: a quarter of the device's
+     * memory, as natively, at most 128 MB (PLATFORM_WORKER_HEAP_MAX: the module
+     * is linked with that maximum, so it can never hold more). Where the
+     * browser does not say (Safari, Firefox), the most. TORIRS_WORKER_HEAP_MB
+     * forces a smaller one (admission refuses more). */
     const g = (typeof window !== 'undefined') ? window : self;
     const gb = (typeof navigator.deviceMemory === 'number') ? navigator.deviceMemory : 1;
     let mb = Math.floor(gb * 1024 / 4);
     if (g.TORIRS_WORKER_HEAP_MB) { mb = g.TORIRS_WORKER_HEAP_MB | 0; }
-    mb = Math.max(32, Math.min(1024, mb));
+    mb = Math.max(32, Math.min(128, mb));
     HEAP32[out >> 2] = TORIRS_WORKER.available();
     HEAPU32[(out + 4) >> 2] = mb * 1024 * 1024;
   },
@@ -91,7 +93,7 @@ mergeInto(LibraryManager.library, {
   Platform_Worker_Start: function (heapBytes) {
     const handle = TORIRS_WORKER.next++;
     const rec = { worker: null, state: 0, inbox: [], posted: 0, received: 0, startedAt: performance.now(),
-                  readyMs: -1, heapBytes: 0 };
+                  readyMs: -1, heapBytes: 0, heapPeak: 0, capPeak: 0 };
     let worker;
     try {
       worker = new Worker(TORIRS_WORKER.url());
@@ -103,6 +105,10 @@ mergeInto(LibraryManager.library, {
       const m = e.data;
       if (m.type === 'wire') {
         rec.received++;
+        /* The worker's memory as it answered: its module's size and the
+         * most its program held (ToriMem_WorkerCap). */
+        if (m.heap > rec.heapPeak) { rec.heapPeak = m.heap; }
+        if (m.capPeak > rec.capPeak) { rec.capPeak = m.capPeak; }
         rec.inbox.push(m.buf);
         TORIRS_WORKER.landed();
       } else if (m.type === 'ready') {
@@ -137,7 +143,11 @@ mergeInto(LibraryManager.library, {
     /* Posted before it has loaded: the browser holds messages for a worker
      * until its script runs, and the script holds them until its module is
      * ready. */
-    worker.postMessage({ type: 'start', heapBytes: heapBytes >>> 0, idb: store.idb, cacheKey: store.cacheKey,
+    /* TORIRS_WORKER_CAP_MB: a forced smaller cap on what the program may hold
+     * (it is lost at it), below the module's own 128 MB. */
+    const g = (typeof window !== 'undefined') ? window : self;
+    const capBytes = g.TORIRS_WORKER_CAP_MB ? (g.TORIRS_WORKER_CAP_MB | 0) * 1024 * 1024 : 0;
+    worker.postMessage({ type: 'start', heapBytes: heapBytes >>> 0, capBytes: capBytes, idb: store.idb, cacheKey: store.cacheKey,
                          moduleUrl: Module.torirsWorkerModuleUrl || '', stamp: TORIRS_WORKER.stamp() });
     TORIRS_WORKER.workers.set(handle, rec);
     /* The newest worker's record, for a test page or a stats panel to read

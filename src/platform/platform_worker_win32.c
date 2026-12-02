@@ -31,24 +31,32 @@
 
 #include <assert.h>
 #include <process.h>
+#include <setjmp.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
 
-/* As the pthread lane: a bound on the open conversations, not a
- * reservation -- a quarter of physical memory, 64 MB .. 1 GB (256 MB at most
- * in a 32-bit process, whose address space is the tighter limit). */
+/* As the pthread lane: what the open conversations may need at once and the
+ * cap the worker thread is held to -- a quarter of physical memory, 64 MB ..
+ * PLATFORM_WORKER_HEAP_MAX (128 MB). TORIRS_WORKER_HEAP_MB sets it,
+ * TORIRS_WORKER_CAP_MB the cap alone. */
 static size_t
 native_worker_heap_bytes(void)
 {
     MEMORYSTATUSEX status;
     char const* env = getenv("TORIRS_WORKER_HEAP_MB");
     size_t const min = (size_t)64u << 20;
-    size_t const max = sizeof(void*) == 4 ? (size_t)256u << 20 : (size_t)1024u << 20;
+    size_t const max = PLATFORM_WORKER_HEAP_MAX;
     unsigned long long bytes;
 
     if( env && env[0] )
-        return (size_t)atol(env) << 20;
+    {
+        /* A forced limit: never above the most. */
+        size_t const forced = (size_t)atol(env) << 20;
+
+        return forced < max ? forced : max;
+    }
     memset(&status, 0, sizeof(status));
     status.dwLength = sizeof(status);
     if( !GlobalMemoryStatusEx(&status) )
@@ -71,11 +79,15 @@ struct WireList
 
 struct Platform_Worker
 {
+    /* The cap its thread is held to (bytes). */
+    size_t heap_bytes;
     HANDLE thread;
     CRITICAL_SECTION lock;
     HANDLE wake;
     struct WireList in;
     struct WireList out;
+    /* The worker thread's swapped-out inbox (whole after the cap's longjmp). */
+    struct WireList taken;
     int stop;
     int killed;
     int state;
@@ -120,15 +132,62 @@ Platform_Worker_Budget(struct Platform_WorkerBudget* out)
     out->heap_bytes = native_worker_heap_bytes();
 }
 
+/* Where the worker thread's turn is left from when its cap is reached. */
+static __thread jmp_buf* t_worker_out;
+
+/* ToriMem_WorkerCap's hook, on the worker thread (platform_worker_pthread.c). */
+static void
+worker_over_cap(
+    struct ToriMem_Cap* cap,
+    size_t asked)
+{
+    (void)cap;
+    (void)asked;
+    assert(t_worker_out);
+    longjmp(*t_worker_out, 1);
+}
+
+static size_t
+worker_cap_bytes(struct Platform_Worker const* worker)
+{
+    char const* env = getenv("TORIRS_WORKER_CAP_MB");
+
+    if( env && env[0] )
+        return (size_t)atol(env) << 20;
+    return worker->heap_bytes;
+}
+
 static unsigned __stdcall
 worker_main(void* arg)
 {
     struct Platform_Worker* worker = arg;
-    struct TaskWorker_Program* program = TaskWorker_ProgramNew();
-    struct WireList taken;
-    int busy = 0;
+    struct ToriMem_Cap* cap = ToriMem_WorkerCap();
+    struct TaskWorker_Program* volatile program = NULL;
+    volatile int busy = 0;
+    jmp_buf out;
 
-    memset(&taken, 0, sizeof(taken));
+    ToriMem_CapSetLimit(cap, worker_cap_bytes(worker));
+    cap->over = worker_over_cap;
+    t_worker_out = &out;
+    if( setjmp(out) )
+    {
+        /* The cap was reached inside the program: lost, as the pthread lane
+         * says. */
+        ToriMem_CapEnterThread(NULL);
+        fprintf(stderr, "taskworker: the worker reached its %u MB cap and is lost\n",
+            (unsigned)(ToriMem_WorkerCap()->limit >> 20));
+        EnterCriticalSection(&worker->lock);
+        worker->killed = 1;
+        worker->state = PLATFORM_WORKER_DEAD;
+        LeaveCriticalSection(&worker->lock);
+        ToriMem_Free(ToriMem_Net(), worker->taken.items);
+        memset(&worker->taken, 0, sizeof(worker->taken));
+        t_worker_out = NULL;
+        return 0;
+    }
+    ToriMem_CapEnterThread(cap);
+    program = TaskWorker_ProgramNew();
+    ToriMem_CapEnterThread(NULL);
     for( ;; )
     {
         struct TaskWorker_Wire* reply;
@@ -153,16 +212,18 @@ worker_main(void* arg)
         {
             struct WireList swap = worker->in;
 
-            worker->in = taken;
-            taken = swap;
+            worker->in = worker->taken;
+            worker->taken = swap;
         }
         LeaveCriticalSection(&worker->lock);
 
-        for( int i = 0; i < taken.count; i++ )
-            TaskWorker_ProgramMessage(program, taken.items[i]);
-        taken.count = 0;
+        ToriMem_CapEnterThread(cap);
+        for( int i = 0; i < worker->taken.count; i++ )
+            TaskWorker_ProgramMessage(program, worker->taken.items[i]);
+        worker->taken.count = 0;
 
         busy = TaskWorker_ProgramTurn(program, TASKWORKER_TURN_SLICE_US);
+        ToriMem_CapEnterThread(NULL);
 
         EnterCriticalSection(&worker->lock);
         while( (reply = TaskWorker_ProgramTakeReply(program)) )
@@ -174,8 +235,11 @@ worker_main(void* arg)
         }
         LeaveCriticalSection(&worker->lock);
     }
-    list_free_all(&taken);
+    list_free_all(&worker->taken);
+    ToriMem_CapEnterThread(cap);
     TaskWorker_ProgramFree(program);
+    ToriMem_CapEnterThread(NULL);
+    t_worker_out = NULL;
     return 0;
 }
 
@@ -185,9 +249,9 @@ Platform_Worker_Start(size_t heap_bytes)
     struct Platform_Worker* worker;
     uintptr_t thread;
 
-    (void)heap_bytes;
     worker = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*worker));
     assert(worker);
+    worker->heap_bytes = heap_bytes;
     InitializeCriticalSection(&worker->lock);
     worker->wake = CreateEventA(NULL, FALSE, FALSE, NULL);
     if( !worker->wake )

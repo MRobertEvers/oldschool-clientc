@@ -141,6 +141,12 @@ struct TaskWorker_WorldRebuildGathered
     int32_t squares;
     int32_t locs;
     int32_t models;
+    /* What sizes the build (TaskWorker_WorldRebuild_PeakBytes): the loc
+     * placements in the squares, the faces of the distinct models, and the
+     * faces placed (each placement's models' faces, summed). */
+    int32_t placements;
+    int32_t model_faces;
+    int32_t placed_faces;
     int32_t reserved;
 };
 
@@ -186,6 +192,20 @@ struct TaskWorker_WorldRebuildBuilt
     double build_ms;
     int64_t part_bytes;
 };
+
+/*
+ * THE SCENE-SIZED ADMISSION FIGURE: what a world rebuild's worker half will
+ * hold at its peak (the build, then one part), from what its GATHERED reply
+ * counted (squares, locs, models), with the program's kept caches. Fitted to
+ * measured peaks (the worker cap's, natively; the module's memory in the
+ * browser is within 4 MB of it with linear growth) for a walk, towns and
+ * Civitas illa Fortis, with headroom: logs/taskq/rebuild_worker_web/NOTES.md.
+ * The client calls it on GATHERED, before BUILD, and gives it to
+ * TaskWorker_Threaded_Readmit; until GATHERED the open is admitted at the
+ * row's peak_bytes (the largest scene's).
+ */
+size_t
+TaskWorker_WorldRebuild_PeakBytes(struct TaskWorker_WorldRebuildGathered const* counts);
 
 /* ---- the client's messages ------------------------------------------------------ */
 

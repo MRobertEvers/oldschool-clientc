@@ -578,6 +578,32 @@ TaskWorker_Threaded_Gone(struct TaskWorker_Client* client)
     return !taskworker_threaded_worker_alive(client->service);
 }
 
+int
+TaskWorker_Threaded_Readmit(
+    struct TaskWorker_Client* client,
+    size_t peak_bytes)
+{
+    struct TaskWorker_Service* service;
+    struct TaskWorker_Conversation* c;
+
+    assert(client);
+    assert(peak_bytes > 0);
+    if( client->impl != TASKWORKER_IMPL_THREADED || !client->conversation )
+        return 1;
+    service = client->service;
+    c = service_conversation(service, client->conversation);
+    assert(c);
+    assert(service->admitted_bytes >= c->peak_bytes);
+    if( service->admitted_bytes - c->peak_bytes + peak_bytes > service->budget.heap_bytes )
+    {
+        service->stats.refused_room++;
+        return 0;
+    }
+    service->admitted_bytes = service->admitted_bytes - c->peak_bytes + peak_bytes;
+    c->peak_bytes = peak_bytes;
+    return 1;
+}
+
 void const*
 TaskWorker_Threaded_Start(
     struct TaskWorker_Client const* client,

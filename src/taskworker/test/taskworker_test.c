@@ -47,6 +47,8 @@
 #include "taskworker/taskworker_sound_render.h"
 #include "taskworker/taskworker_sample_decode.h"
 #include "platform/platform_worker.h"
+#include "mem/torimem_rscache.h"
+#include "mem/torirs_mem_libs.h"
 
 #include <rscache.h>
 
@@ -1962,6 +1964,63 @@ test_real_thread_lost_between_parts(char const* root)
     fixture_close(&fx);
 }
 
+/* At the limit, the refused side: a worker heap smaller than a render's
+ * declared peak admits nothing; the render is TaskWorker_Inline's. */
+static void
+test_limit_refuses_to_inline(char const* root)
+{
+    struct Fixture fx;
+    struct Result r = { 0 };
+
+    printf("TEST: a worker heap too small for the conversation: refused, inline, the same sound\n");
+    setenv("TORIRS_WORKER_HEAP_MB", "2", 1);
+    s_real_service = 1;
+    fixture_open(&fx, root, NULL);
+    s_real_service = 0;
+    run_one(&fx, 1, 1, sound_client(&fx, SCRIPT_SOUND_ID, LONG_EFFECT, &r));
+    CHECK(r.placement == TASKWORKER_IMPL_INLINE, "placed %d", r.placement);
+    CHECK(reference_matches(&fx, LONG_EFFECT, &r), "not the one-call render");
+    CHECK(TaskWorker_ServiceStats(fx.service)->refused_room >= 1 && TaskWorker_ServiceStats(fx.service)->opens_thread == 0,
+        "refused %d, thread %d", TaskWorker_ServiceStats(fx.service)->refused_room,
+        TaskWorker_ServiceStats(fx.service)->opens_thread);
+    result_free(&r);
+    fixture_close(&fx);
+    unsetenv("TORIRS_WORKER_HEAP_MB");
+}
+
+/* At the limit, the lost side: a worker whose program would pass its cap
+ * never allocates past it -- the thread leaves its turn and is lost; the
+ * session goes on and the conversation finishes inline. LAST: the lost
+ * program's memory stays charged to the process's worker cap. */
+static void
+test_limit_loses_the_worker(char const* root)
+{
+    struct Fixture fx;
+    struct Result r = { 0 };
+    size_t peak;
+
+    printf("TEST: a worker at its cap: never past it, lost, the session survives, the same PCM inline\n");
+    setenv("TORIRS_WORKER_CAP_MB", "1", 1);
+    s_real_service = 1;
+    fixture_open(&fx, root, NULL);
+    s_real_service = 0;
+    ToriMem_CapResetPeak(ToriMem_WorkerCap());
+    run_one(&fx, 1, 1, sample_client(&fx, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE, TASKWORKER_SAMPLE_VORBIS, 607, 0, &r));
+    peak = ToriMem_CapPeak(ToriMem_WorkerCap());
+    CHECK(r.done && r.lost_seen, "done %d, lost seen %d", r.done, r.lost_seen);
+    CHECK(peak <= (size_t)1 << 20, "the worker held %zu bytes past its 1 MB cap", peak);
+    CHECK(ToriMem_WorkerCap()->refused >= 1, "no allocation was refused at the cap");
+    CHECK(TaskWorker_ServiceStats(fx.service)->lost == 1, "lost %d", TaskWorker_ServiceStats(fx.service)->lost);
+    CHECK(sample_reference_matches(fx.disk, &fx.profile, TASKWORKER_SAMPLE_VORBIS, 607, 0, &r),
+        "sample 607: not the one-call decode after the cap");
+    printf("   the worker's peak %.2f MB of its 1 MB cap; lost %d\n", (double)peak / 1048576.0,
+        TaskWorker_ServiceStats(fx.service)->lost);
+    TaskWorker_ServicePrintStats(fx.service);
+    result_free(&r);
+    fixture_close(&fx);
+    unsetenv("TORIRS_WORKER_CAP_MB");
+}
+
 int
 main(
     int argc,
@@ -1971,6 +2030,10 @@ main(
     long before;
 
     g_argv0 = argv[0];
+    /* As the worker module (taskworker_worker_main.c): rscache and bzip
+     * allocate through ToriMem, so the worker cap counts what a half holds. */
+    ToriMem_InstallRSCache();
+    ToriMem_InstallBZip();
     if( argc > 2 && strcmp(argv[1], "--one-message-out") == 0 )
         one_message_out_child(argv[2]);
     long after;
@@ -1997,9 +2060,12 @@ main(
     test_no_worker_makes_no_block(root);
     test_real_thread_lost_goes_inline(root);
     test_real_thread_lost_between_parts(root);
+    test_limit_refuses_to_inline(root);
     after = (long)__atomic_load_n(&ToriMem_Net()->live_blocks, __ATOMIC_RELAXED);
     printf("NET GROUP: %ld block(s) before, %ld after\n", before, after);
     CHECK(after == before, "message blocks leaked: %ld before, %ld after", before, after);
+    /* After the leak check: a worker lost at its cap leaves its program. */
+    test_limit_loses_the_worker(root);
     if( g_failures )
     {
         printf("taskworker_test: %d failure(s)\n", g_failures);

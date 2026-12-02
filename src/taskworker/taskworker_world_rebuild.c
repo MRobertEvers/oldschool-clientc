@@ -33,6 +33,28 @@
 #include <string.h>
 #include <time.h>
 
+/* ---- the admission figure ---------------------------------------------------------- */
+
+/* Fitted to the worker cap's peak (tracked bytes, native) of twelve scenes
+ * (logs/taskq/rebuild_worker_web/NOTES.md): the build's scene grows with the
+ * faces it places, about 11 MB per million, on a floor of the World, the
+ * terrain and the program's kept caches; Civitas 83.2 MB at 4.72 M faces,
+ * Varrock 59.0 at 3.09 M, open land 36.9 at 1.32 M, a scene of mostly
+ * terrain 43.9 at 0.69 M. The figure is the upper envelope (40 MB + 12 bytes
+ * a face covers every scene) plus 8 MB for what the browser's module adds
+ * (dlmalloc, its 4 MB growth step): Civitas 102 MB, Varrock 83, open land 63,
+ * within the worker's 128 MB. */
+#define WR_PEAK_FLOOR_BYTES ((size_t)48u * 1024u * 1024u)
+#define WR_PEAK_PER_PLACED_FACE_BYTES ((size_t)12u)
+
+size_t
+TaskWorker_WorldRebuild_PeakBytes(struct TaskWorker_WorldRebuildGathered const* counts)
+{
+    assert(counts);
+    assert(counts->placed_faces >= 0);
+    return WR_PEAK_FLOOR_BYTES + (size_t)counts->placed_faces * WR_PEAK_PER_PLACED_FACE_BYTES;
+}
+
 /* ---- the client's messages ------------------------------------------------------ */
 
 void
@@ -1380,6 +1402,46 @@ wr_built_block(struct TaskWorker_WorldRebuild* self)
     return block;
 }
 
+/* The faces every placement in the gathered squares puts down: its loc's
+ * models for its shape (the first entry when the loc lists no shapes). What
+ * the build's scene grows with (TaskWorker_WorldRebuild_PeakBytes). */
+static int32_t
+wr_placed_faces(struct TaskWorker_WorldRebuild* self)
+{
+    int64_t faces = 0;
+
+    for( int i = 0; i < self->scenery.cap; i++ )
+    {
+        struct ToriRS_MapLocs const* square;
+
+        if( !self->scenery.used[i] || !self->scenery.values[i] )
+            continue;
+        square = self->scenery.values[i];
+        for( int k = 0; k < square->locs_count; k++ )
+        {
+            struct ToriRS_MapLoc const* placed = &square->locs[k];
+            struct ToriRS_Location const* loc = wr_map_get(&self->locs, placed->loc_id);
+            int entry = -1;
+
+            if( !loc || loc->shapes_and_model_count <= 0 || !loc->models )
+                continue;
+            for( int e = 0; e < loc->shapes_and_model_count && entry < 0; e++ )
+                if( !loc->shapes || loc->shapes[e] == placed->shape_select )
+                    entry = e;
+            if( entry < 0 )
+                entry = 0;
+            for( int m = 0; m < loc->lengths[entry]; m++ )
+            {
+                struct ToriRS_Model const* model = wr_map_get(&self->models, loc->models[entry][m]);
+
+                if( model )
+                    faces += model->face_count;
+            }
+        }
+    }
+    return faces > INT32_MAX ? INT32_MAX : (int32_t)faces;
+}
+
 static void*
 wr_gathered_block(struct TaskWorker_WorldRebuild* self)
 {
@@ -1396,6 +1458,13 @@ wr_gathered_block(struct TaskWorker_WorldRebuild* self)
     head.squares = self->squares;
     head.locs = self->locs.count;
     head.models = self->models.count;
+    for( int i = 0; i < self->scenery.cap; i++ )
+        if( self->scenery.used[i] && self->scenery.values[i] )
+            head.placements += ((struct ToriRS_MapLocs const*)self->scenery.values[i])->locs_count;
+    for( int i = 0; i < self->models.cap; i++ )
+        if( self->models.used[i] && self->models.values[i] )
+            head.model_faces += ((struct ToriRS_Model const*)self->models.values[i])->face_count;
+    head.placed_faces = wr_placed_faces(self);
     block = TaskWorker_Threaded_BlockNew((int)sizeof(head) + n * (int)sizeof(int32_t));
     memcpy(block, &head, sizeof(head));
     at = (int32_t*)((uint8_t*)block + sizeof(head));
@@ -2021,12 +2090,12 @@ struct TaskWorker_Type const TaskWorker_Threaded_WorldRebuild_Type = {
     /* One half holds the conversation: it keeps what it gathered and the
      * scene it built from one message to the next. */
     .conversation = TASKWORKER_STATEFUL,
-    /* Measured (world_rebuild_worker_test, osrs242, the process heap while the
-     * worker held a scene, less the parts the test kept): Civitas illa Fortis,
-     * the largest scene (30,719 elements, 72 MB of parts), ~146 MB; a town
-     * 40-70 MB. With room for a denser cache, 256 MB: a 2 GB phone's worker
-     * bound (a quarter of its memory, platform_worker_pthread.c) admits one. */
-    .peak_bytes = 256u * 1024u * 1024u,
+    /* The OPEN's figure, before the gather has counted the scene: the largest
+     * scene's (Civitas illa Fortis: logs/taskq/rebuild_worker_web/NOTES.md),
+     * within the worker's 128 MB with room beside it. The client lowers it to
+     * the scene's own on GATHERED (TaskWorker_WorldRebuild_PeakBytes,
+     * TaskWorker_Threaded_Readmit). */
+    .peak_bytes = 112u * 1024u * 1024u,
     .create = TaskWorker_WorldRebuild_Create,
     .prepare = TaskWorker_WorldRebuild_Prepare,
 };

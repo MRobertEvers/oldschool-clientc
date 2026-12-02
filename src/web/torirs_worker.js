@@ -54,7 +54,7 @@ function flush() {
     const total = mod._tw_wire_total(wire);
     const buf = mod.HEAPU8.slice(wire, wire + total).buffer;
     mod._TaskWorker_Threaded_WireFree(wire);
-    self.postMessage({ type: 'wire', buf: buf }, [buf]);
+    self.postMessage({ type: 'wire', buf: buf, heap: mod.HEAPU8.length, capPeak: mod._tw_cap_peak() }, [buf]);
   }
 }
 
@@ -93,7 +93,7 @@ function start(m) {
       self.postMessage({ type: 'ready', stamp: mod.torirsWorkerStamp || '', heapBytes: 0, moduleMs: moduleMs });
       return;
     }
-    mod._tw_start();
+    mod._tw_start(m.capBytes >>> 0);
     ready = true;
     self.postMessage({ type: 'ready', stamp: mod.torirsWorkerStamp, heapBytes: mod.HEAPU8.length, moduleMs: moduleMs });
     schedule();
@@ -111,6 +111,6 @@ self.onmessage = (e) => {
     schedule();
   } else if (m.type === 'stats') {
     self.postMessage({ type: 'stats', heapBytes: mod ? mod.HEAPU8.length : 0, hosted: mod ? mod._tw_hosted() : 0,
-                       moduleMs: moduleMs });
+                       moduleMs: moduleMs, capPeak: mod ? mod._tw_cap_peak() : 0, capLive: mod ? mod._tw_cap_live() : 0 });
   }
 };

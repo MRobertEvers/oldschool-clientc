@@ -58,6 +58,9 @@
 #define F_CHUNK 0x2u
 #define F_FREED 0x4u
 #define F_PAGE 0x8u
+/* Allocated on a thread counting against the worker cap (ToriMem_CapEnterThread):
+ * its free, on any thread, gives the bytes back to that cap. */
+#define F_CAPPED 0x10u
 
 #define HDR_MAGIC 0x7A11u
 #define HDR_DEAD 0xDEADu
@@ -131,6 +134,11 @@ static int s_registry_lock;
 static struct ToriMem_Group* s_registry;
 
 static _Thread_local char s_thread_anchor;
+
+/* The worker program's cap (ToriMem_WorkerCap) and the cap this thread counts
+ * against (NULL: none). One cap per process: a block's F_CAPPED names it. */
+static struct ToriMem_Cap s_worker_cap = { "worker", 0, 0, 0, 0, NULL };
+static _Thread_local struct ToriMem_Cap* t_cap;
 static _Thread_local struct ToriMem_Group* s_scope;
 static _Thread_local struct ToriMem_Group s_frame;
 
@@ -935,18 +943,116 @@ check_size(
         die("single allocation over 4 GB", g);
 }
 
+/* ---- The worker cap ------------------------------------------------------ */
+
+/* Charge `size` to this thread's cap, before the memory is taken: at the
+ * limit, the cap's hook (which does not return), or the process dies. 1 when
+ * charged (the block gets F_CAPPED). */
+static int
+cap_charge(size_t size)
+{
+    struct ToriMem_Cap* cap = t_cap;
+    intptr_t live;
+    intptr_t peak;
+
+    if( !cap )
+        return 0;
+    live = __atomic_add_fetch(&cap->live, (intptr_t)size, __ATOMIC_RELAXED);
+    if( cap->limit && (size_t)live > cap->limit )
+    {
+        __atomic_sub_fetch(&cap->live, (intptr_t)size, __ATOMIC_RELAXED);
+        __atomic_add_fetch(&cap->refused, 1, __ATOMIC_RELAXED);
+        if( cap->over )
+            cap->over(cap, size);
+        fprintf(stderr, "torimem: the %s cap of %zu bytes is reached (%zu more asked, %zu held)\n", cap->name,
+            cap->limit, size, (size_t)(live - (intptr_t)size));
+        die_oom(NULL, size);
+    }
+    peak = __atomic_load_n(&cap->peak, __ATOMIC_RELAXED);
+    while( live > peak &&
+           !__atomic_compare_exchange_n(&cap->peak, &peak, live, 1, __ATOMIC_RELAXED, __ATOMIC_RELAXED) )
+    {
+    }
+    return 1;
+}
+
+static void
+cap_release(
+    struct ToriMem_Hdr const* h,
+    size_t size)
+{
+    if( h->flags & F_CAPPED )
+        __atomic_sub_fetch(&s_worker_cap.live, (intptr_t)size, __ATOMIC_RELAXED);
+}
+
+struct ToriMem_Cap*
+ToriMem_WorkerCap(void)
+{
+    return &s_worker_cap;
+}
+
+void
+ToriMem_CapEnterThread(struct ToriMem_Cap* cap)
+{
+    /* One cap per process (a block's flag names it). */
+    if( cap && cap != &s_worker_cap )
+        die("ToriMem_CapEnterThread: the worker cap is the only cap", NULL);
+    t_cap = cap;
+}
+
+struct ToriMem_Cap*
+ToriMem_CapOfThread(void)
+{
+    return t_cap;
+}
+
+void
+ToriMem_CapSetLimit(
+    struct ToriMem_Cap* cap,
+    size_t limit)
+{
+    if( !cap )
+        die("ToriMem_CapSetLimit: no cap", NULL);
+    cap->limit = limit;
+}
+
+size_t
+ToriMem_CapLive(struct ToriMem_Cap const* cap)
+{
+    if( !cap )
+        die("ToriMem_CapLive: no cap", NULL);
+    return (size_t)__atomic_load_n(&cap->live, __ATOMIC_RELAXED);
+}
+
+void
+ToriMem_CapResetPeak(struct ToriMem_Cap* cap)
+{
+    if( !cap )
+        die("ToriMem_CapResetPeak: no cap", NULL);
+    __atomic_store_n(&cap->peak, __atomic_load_n(&cap->live, __ATOMIC_RELAXED), __ATOMIC_RELAXED);
+}
+
+size_t
+ToriMem_CapPeak(struct ToriMem_Cap const* cap)
+{
+    if( !cap )
+        die("ToriMem_CapPeak: no cap", NULL);
+    return (size_t)__atomic_load_n(&cap->peak, __ATOMIC_RELAXED);
+}
+
 static void*
 plain_alloc(
     struct ToriMem_Group* g,
     size_t size,
-    int zero)
+    int zero,
+    int capped)
 {
     struct ToriMem_Hdr* h = zero ? calloc(1, HDR_BYTES + size) : malloc(HDR_BYTES + size);
     if( !h )
         die_oom(g, size);
     h->group = g;
     h->size = (uint32_t)size;
-    h->flags = 0;
+    h->flags = (uint16_t)(capped ? F_CAPPED : 0u);
     h->magic = HDR_MAGIC;
     counters_alloc(g, size);
     return h + 1;
@@ -957,6 +1063,7 @@ list_alloc(
     struct ToriMem_Group* g,
     size_t size,
     int zero,
+    int capped,
     const char* file,
     int line)
 {
@@ -969,7 +1076,7 @@ list_alloc(
     pre->line = (uint32_t)line;
     h->group = g;
     h->size = (uint32_t)size;
-    h->flags = F_PREFIX;
+    h->flags = (uint16_t)(F_PREFIX | (capped ? F_CAPPED : 0u));
     h->magic = HDR_MAGIC;
 
     spin_lock(&g->lock);
@@ -1078,9 +1185,15 @@ alloc_impl(
         check_owner(g);
         return chunk_alloc(g, size, zero, file, line);
     }
-    if( group_uses_list(g) )
-        return list_alloc(g, size, zero, file, line);
-    return plain_alloc(g, size, zero);
+    /* A heap block on a thread with a cap is charged to it first (an arena's
+     * blocks are its owner thread's and go back in bulk: not capped). */
+    {
+        int const capped = cap_charge(size);
+
+        if( group_uses_list(g) )
+            return list_alloc(g, size, zero, capped, file, line);
+        return plain_alloc(g, size, zero, capped);
+    }
 }
 
 void*
@@ -1208,6 +1321,7 @@ free_block(struct ToriMem_Hdr* h)
     }
 
     counters_free(g, h->size);
+    cap_release(h, h->size);
     void* base = h;
     if( h->flags & F_PREFIX )
     {
@@ -1304,6 +1418,18 @@ ToriMem_ReallocAt(
         return np;
     }
 
+    /* A capped block's growth is charged to the cap (on whatever thread),
+     * its shrinking given back. */
+    if( (h->flags & F_CAPPED) && size > old )
+    {
+        struct ToriMem_Cap* saved = t_cap;
+
+        t_cap = &s_worker_cap;
+        (void)cap_charge(size - old);
+        t_cap = saved;
+    }
+    else if( h->flags & F_CAPPED )
+        cap_release(h, old - size);
     if( h->flags & F_PREFIX )
     {
         /* Keep the block's place on the list: a rewind of an arena-off
@@ -1411,6 +1537,7 @@ ToriMem_PageAllocAt(
         die("a page smaller than TORIMEM_PAGE_MIN_BYTES: allocate a block", group);
     check_size(bytes, group);
     __atomic_store_n(&s_any_alloc, 1, __ATOMIC_RELAXED);
+    int const capped = cap_charge(bytes);
 
     size_t const pre = page_prefix_bytes();
     unsigned char* base = NULL;
@@ -1441,7 +1568,7 @@ ToriMem_PageAllocAt(
     struct ToriMem_Hdr* h = (struct ToriMem_Hdr*)(base + pre);
     h->group = group;
     h->size = (uint32_t)bytes;
-    h->flags = (uint16_t)(F_PAGE | (pre ? F_PREFIX : 0u));
+    h->flags = (uint16_t)(F_PAGE | (pre ? F_PREFIX : 0u) | (capped ? F_CAPPED : 0u));
     h->magic = HDR_MAGIC;
     if( pre )
     {
@@ -1486,6 +1613,7 @@ ToriMem_PageFree(
     check_live(group);
     size_t const bytes = h->size;
     counters_free(group, bytes);
+    cap_release(h, bytes);
     unsigned char* base = (unsigned char*)h;
     if( h->flags & F_PREFIX )
     {

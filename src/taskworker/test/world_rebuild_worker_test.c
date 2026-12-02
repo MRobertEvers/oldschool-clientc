@@ -15,7 +15,10 @@
  * worker held it.
  */
 #include "asyncio.h"
+#include "mem/torimem_rscache.h"
+#include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem.h"
+#include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
 #include "taskworker/taskworker.h"
@@ -37,6 +40,18 @@
 #endif
 
 static int g_failures;
+
+/* The worker's measured peak must be within the admission figure. */
+#define CHECK_PEAK(peak, figure, x, z)                                                             \
+    do                                                                                             \
+    {                                                                                              \
+        if( (peak) > (figure) )                                                                    \
+        {                                                                                          \
+            printf("  FAIL: scene %d,%d held %zu bytes, past its admission figure %zu\n", (x), (z), \
+                (size_t)(peak), (size_t)(figure));                                                 \
+            g_failures++;                                                                          \
+        }                                                                                          \
+    } while( 0 )
 
 #if defined(WRW_SLIM)
 /* The slim link (ThreadSanitizer): no platform executor -- nothing here
@@ -95,6 +110,14 @@ struct Run
     double build_ms;
     int elements;
     size_t heap_peak;
+    /* What the gather found, and (thread) the worker cap's peak. */
+    int squares;
+    int locs;
+    int models;
+    int placements;
+    int model_faces;
+    int placed_faces;
+    size_t cap_peak;
 };
 
 struct WrClient
@@ -219,6 +242,19 @@ WrClient_Run(
         TaskWorker_WorldRebuild_ClientGathered(&self->worker, &view);
         /* A whole disk cache has every record. */
         assert(view.head.missing_count == 0);
+        self->run->squares = view.head.squares;
+        self->run->locs = view.head.locs;
+        self->run->models = view.head.models;
+        self->run->placements = view.head.placements;
+        self->run->model_faces = view.head.model_faces;
+        self->run->placed_faces = view.head.placed_faces;
+        /* The scene's own figure from here on (the client's step on
+         * GATHERED): it must fit. */
+        if( !TaskWorker_Threaded_Readmit(&self->worker, TaskWorker_WorldRebuild_PeakBytes(&view.head)) )
+        {
+            printf("  FAIL: the scene's admission figure did not fit\n");
+            g_failures++;
+        }
         self->texture_count = view.head.texture_count;
         self->seq_count = view.head.seq_count;
         self->textures = malloc(sizeof(int32_t) * (size_t)(self->texture_count + 1));
@@ -404,6 +440,14 @@ main(
     }
 
     ToriMem_Init();
+    /* As the client (main.c): every library allocates through ToriMem, so the
+     * worker cap counts what the half really holds. */
+    ToriMem_InstallRSCache();
+    ToriMem_InstallToriDraw();
+    ToriMem_InstallHMap();
+    ToriMem_InstallRSProt();
+    ToriMem_InstallBZip();
+    ToriMem_InstallTRSPK();
     snprintf(cache_dir, sizeof(cache_dir), "%s/cache.osrs242", argv[1]);
     memset(&fx, 0, sizeof(fx));
     if( !RSCache_ProfileByName("osrs242", &fx.profile) )
@@ -457,8 +501,10 @@ main(
             ToriRS_TaskQueue_Add(fx.attached.queue, &client_new(scenes[s], &fx.profile, &inl)->task);
             fixture_run(&fx, both, 1, base);
             base = heap_in_use();
+            ToriMem_CapResetPeak(ToriMem_WorkerCap());
             ToriRS_TaskQueue_Add(fx.detached.queue, &client_new(scenes[s], &fx.profile, &thr)->task);
             fixture_run(&fx, both + 1, 1, base);
+            thr.cap_peak = ToriMem_CapPeak(ToriMem_WorkerCap());
         }
         {
             int const same = inl.bytes == thr.bytes && memcmp(inl.parts, thr.parts, inl.bytes) == 0;
@@ -479,6 +525,23 @@ main(
                 thr.t_ms,
                 thr.build_ms,
                 (double)thr.heap_peak / 1048576.0);
+            {
+                struct TaskWorker_WorldRebuildGathered counts;
+
+                memset(&counts, 0, sizeof(counts));
+                counts.squares = inl.squares;
+                counts.locs = inl.locs;
+                counts.models = inl.models;
+                counts.placements = inl.placements;
+                counts.model_faces = inl.model_faces;
+                counts.placed_faces = inl.placed_faces;
+                printf("  gathered squares=%d locs=%d models=%d placements=%d model_faces=%d placed_faces=%d | worker "
+                       "cap peak %.1f MB | admission figure %.1f MB\n",
+                    inl.squares, inl.locs, inl.models, inl.placements, inl.model_faces, inl.placed_faces,
+                    (double)thr.cap_peak / 1048576.0,
+                    (double)TaskWorker_WorldRebuild_PeakBytes(&counts) / 1048576.0);
+                CHECK_PEAK(thr.cap_peak, TaskWorker_WorldRebuild_PeakBytes(&counts), scenes[s].zone_x, scenes[s].zone_z);
+            }
             if( !same )
             {
                 size_t at = 0;
