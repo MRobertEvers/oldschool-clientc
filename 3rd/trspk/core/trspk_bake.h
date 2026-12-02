@@ -47,8 +47,12 @@
  *   STAGED     the next scene's build beside the drawn one, until the SWAP.
  *              Two builds exist only between STAGE_BEGIN and the first frame
  *              step after the SWAP, which releases the retired build's CPU
- *              storage AND its GPU buffer (backend.stage_release). A stage
- *              CANCELLED (a newer rebuild replaces it) releases both at once.
+ *              storage AND its GPU buffer (backend.stage_release) -- or the
+ *              next STAGE_BEGIN, if one comes before that step
+ *              (trspk_bake_release_retired): the new stage then gets storage
+ *              of its own, never the retired build's buffer the last frame
+ *              drew. A stage CANCELLED (a newer rebuild replaces it) releases
+ *              both at once.
  *              A stage the heap cannot hold beside the drawn build is never
  *              begun: the job builds in place instead, before anything of the
  *              stage is allocated (trspk_bake_stage_fits, asked by
@@ -82,7 +86,9 @@
  *   (trspk_bake_note_drawn_write; the profile's "drawn_writes").
  *
  *   The retired build's storage is released by the first after-frame step
- *   after a swap, before anything of the new one is baked.
+ *   after a swap, before anything of the new one is baked -- or by a
+ *   STAGE_BEGIN before that step, before the stage takes any storage
+ *   (trspk_bake_release_retired), on every lane, pooled or not.
  *
  * HOW A RENDERER USES IT
  *
@@ -439,6 +445,14 @@ trspk_bake_note_drawn_write(
     struct TRSPK_Bake* bake,
     enum TRSPK_BakeWrite cause,
     uint64_t bytes);
+
+/* The retired build a swap left, if no frame step has given it back yet: its
+ * CPU and GPU storage (backend.stage_release) and its arenas, held. The frame
+ * step does this first; a lane calls it at STAGE_BEGIN too, before it makes or
+ * reuses the stage's storage, so a stage begun in the same frame step as a
+ * swap never takes the buffer the last frame drew (THE RULES). */
+void
+trspk_bake_release_retired(struct TRSPK_Bake* bake);
 
 /* The drawn build is on the replace path: draw no world. */
 bool

@@ -4436,6 +4436,9 @@ gl3_ev_batch3d_stage_begin(
 {
     assert(command->kind == TORIRSRC_BATCH3D_STAGE_BEGIN);
     assert(command->u.batch.batch_id >= 0);
+    /* A swap this frame step left the retired build: it goes first, so the
+     * new stage never writes the buffer the last frame drew (core/trspk_bake.h). */
+    trspk_bake_release_retired(&renderer->bake);
     gl3_stage_ensure(renderer);
     gl3_world_drop(renderer, &renderer->build.stage);
     trspk_world_build_stage_begin(&renderer->build, command->u.batch.batch_id);

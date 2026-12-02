@@ -1722,6 +1722,9 @@ es3_world_stage_begin(
 {
     assert(renderer);
     assert(batch_id >= 0);
+    /* A swap this frame step left the retired build: it goes first, so the
+     * new stage never writes the buffer the last frame drew (core/trspk_bake.h). */
+    trspk_bake_release_retired(&renderer->bake);
     (void)trspk_world_build_stage_ensure(&renderer->build);
     trspk_world_slot_drop(&renderer->build.stage);
     trspk_world_build_stage_begin(&renderer->build, batch_id);

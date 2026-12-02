@@ -599,6 +599,16 @@ trspk_bake_note_drawn_write(
     bake->drawn_write_bytes[cause] += bytes;
 }
 
+void
+trspk_bake_release_retired(struct TRSPK_Bake* bake)
+{
+    assert(bake);
+    if( !bake->build->stage_release_pending )
+        return;
+    bake->backend.stage_release(bake->backend.ctx);
+    trspk_bake_pool_release_stage(bake);
+}
+
 bool
 trspk_bake_world_pending(struct TRSPK_Bake const* bake)
 {
@@ -1011,11 +1021,7 @@ trspk_bake_frame(
      * -- for the whole bake of the second, and a 2 GB tablet's tab was killed
      * inside that peak (2026-11-16).
      */
-    if( build->stage_release_pending )
-    {
-        bake->backend.stage_release(bake->backend.ctx);
-        trspk_bake_pool_release_stage(bake);
-    }
+    trspk_bake_release_retired(bake);
     stage_ready = trspk_bake_stage_ready(bake);
     /*
      * A lane that does not prebake a stage (caps.stage_prebake false: WebGL2

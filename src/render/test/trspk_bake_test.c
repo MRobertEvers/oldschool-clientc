@@ -352,6 +352,8 @@ stage_begin(
     int batch_id,
     int count)
 {
+    /* As every lane does first (trspk_bake_release_retired). */
+    trspk_bake_release_retired(&f->bake);
     (void)trspk_world_build_stage_ensure(&f->build);
     trspk_world_slot_drop(&f->build.stage);
     trspk_world_build_stage_begin(&f->build, batch_id);
@@ -1517,6 +1519,39 @@ test_world_upload_failure_ends_with_its_build(void)
     fake_free(&f);
 }
 
+/*
+ * logs/taskq/rebuild_bake_review3, finding 6: a STAGE_BEGIN that comes before
+ * the first frame step after a swap must not take the retired build's storage
+ * -- the buffer the last frame drew from -- on any lane: the retired build is
+ * released first (trspk_bake_release_retired), as the step would have.
+ */
+static void
+test_stage_begun_before_the_step_after_a_swap(void)
+{
+    struct Fake f;
+    int releases;
+    printf("TEST: a stage begun in the swap's frame step gets storage of its own\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 200);
+    (void)until_whole(&f, 200);
+    f.scene->next_batch_id = 2;
+    stage_begin(&f, 2, 200);
+    adds_sent(&f, true);
+    (void)until_prepared(&f);
+    swap(&f, 2);
+    CHECK(f.build.stage_release_pending, "the swap left nothing to release");
+    releases = f.stage_releases;
+    f.scene->next_batch_id = 3;
+    stage_begin(&f, 3, 200); /* no frame step between */
+    CHECK(f.stage_releases == releases + 1, "the retired build was not released before the new stage took storage");
+    CHECK(!f.build.stage_release_pending, "still pending after the stage began");
+    (void)frame(&f, 200, 0u);
+    CHECK(f.stage_releases == releases + 1, "the next step released the new stage");
+    (void)until_prepared(&f);
+    CHECK(f.bake.stage_prepared_said, "the stage begun in the swap's step was never prepared");
+    fake_free(&f);
+}
+
 int
 main(void)
 {
@@ -1547,6 +1582,7 @@ main(void)
     test_world_pending_before_the_renderer_takes_it();
     test_readd_into_released_page();
     test_world_upload_failure_ends_with_its_build();
+    test_stage_begun_before_the_step_after_a_swap();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);
