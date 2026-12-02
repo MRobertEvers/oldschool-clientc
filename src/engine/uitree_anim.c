@@ -34,8 +34,9 @@ struct ToriDraw_ModelHandle
 UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene, struct UITreeModelRenderCache* cache,
                        int model_id, int sequence, int frame)
 {
+    assert(scene);
+    assert(cache);
     struct ToriDraw_ModelHandle source = ToriDraw_SceneModelGet(scene, model_id);
-    if( !cache ) return source;
     if( sequence < 0 || !ToriDraw_ModelKindIsFull(source.kind) || !source.u.model.model )
     {
         if( cache->release ) cache->release(cache->data);
@@ -44,7 +45,27 @@ UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene, struct UITreeModelRenderCa
         return source;
     }
     struct ToriDraw_Animation* animation = ToriDraw_SceneAnimationGet(scene, sequence);
-    if( !animation || (!animation->base && !animation->skeletal) || animation->frame_count <= 0 ) return source;
+    /*
+     * Not registered: the sequence is still loading. Draw nothing until it
+     * lands, rather than the bind pose. The welcome screen's model1 (the
+     * archive guardian, seq 14746, skeletal) arrives in the same packet as
+     * its sequence; its model is resident a tick before the sequence, and
+     * drawing it then showed one frame of the guardian hanging limp, high in
+     * its box. UITreeAnim_Advance returns non-zero on the tick the sequence
+     * lands, which redraws the widget, now posed.
+     *
+     * This departs from the reference ON PURPOSE. The deob's IfType model
+     * getter (class308.method7279) poses through class371.method8570, and
+     * when the frameset is not resident yet (Statics.method2683 -- the archive
+     * read method11882 answers null until the group is in) or the skeleton is
+     * not (method8563, Statics.method5169), it returns method4808(true): the
+     * unposed model. The owner asked for the widget to stay empty instead.
+     *
+     * Registered but empty is the load task's "unavailable" sentinel: no
+     * frames will ever come, so the rest pose is the only pose there is.
+     */
+    if( !animation ) return (struct ToriDraw_ModelHandle){ .kind = TORIDRAWMK_NONE };
+    if( (!animation->base && !animation->skeletal) || animation->frame_count <= 0 ) return source;
     if( frame < 0 || frame >= animation->frame_count ) frame = 0;
     uint64_t revision = ToriDraw_SceneModelRevision(scene, model_id);
     struct WidgetModelPose* pose = cache->data;
@@ -171,7 +192,7 @@ UITreeAnim_Advance(
             continue;
 
         anim = ToriDraw_SceneAnimationGet(scene, seq);
-        /* Not registered: load still in flight — rest pose until it lands.
+        /* Not registered: load still in flight — not drawn until it lands.
          * Registered but empty: the load task's unavailable sentinel — skip. */
         if( !anim || (!anim->base && !anim->skeletal) || anim->frame_count <= 0 )
         {

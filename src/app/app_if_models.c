@@ -1148,8 +1148,8 @@ App_SetInterfaceModelAnim(
      * (re)mount (reference modelAnim lives on the same IfType as the head), and
      * apply immediately for the already-mounted / plain-model-widget case. */
     app_if_forget_closed(app);
-    /* The sequence is only drawn: its load starts now, and the widget shows
-     * its rest pose until it is here (uitree_anim.h). */
+    /* The sequence is only drawn: its load starts now, and the widget is not
+     * drawn until it is here (uitree_anim.h). */
     if( anim_id >= 0 )
         (void)Assets_Want(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, anim_id, 0));
     if( UIIfModels_SetHeadAnim(&app->if_models, component_id, anim_id) )
