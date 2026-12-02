@@ -21,11 +21,12 @@
  *                               record is; a torn or stale read fails its
  *                               sector checks and answers "not stored".
  *   platform_web_worker_io.c    the browser's C half (the read is JavaScript).
- *   platform_web_worker_io.js   the browser's IndexedDB side in a Web Worker:
- *                               a read-only connection of the worker's own on
- *                               the page's "groups" store. (The inline
- *                               placement's read is the page's own reader,
- *                               platform_worker_web.js.)
+ *   platform_web_worker_io.js   the browser's IndexedDB side, linked into both
+ *                               modules: in a Web Worker a read-only
+ *                               connection of the worker's own on the page's
+ *                               "groups" store; on the page (the inline
+ *                               placement) the page's own reader of it
+ *                               (torirs_hostio.js readStored).
  *
  * A read answers through TaskWorker_ProgramStoreLanded: before Begin returns
  * on a disk, after an await in the browser.

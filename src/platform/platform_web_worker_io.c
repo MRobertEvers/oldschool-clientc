@@ -1,15 +1,12 @@
 /*
  * THE WORKER THREAD'S IO HARNESS, BROWSER, the C half
- * (platform/platform_worker_io.h); its JavaScript half, the Web Worker's
- * IndexedDB side, is platform_web_worker_io.js. The persisted cache only,
- * never the network. Compiled into the worker module (a Web Worker's thread)
- * and into the page's module (the inline placement, on the game thread). Its
- * game-thread counterpart is platform_web_io.js. The read itself is
- * JavaScript, because the database is. The game thread's module links
- * platform/platform_worker_web.js, whose ToriPlatformWeb_WorkerIO_Read reads
- * through the page's own reader; the worker module links
- * platform/platform_web_worker_io.js, whose ToriPlatformWeb_WorkerIO_Read
- * opens a read-only connection of the worker's own. Either answers later,
+ * (platform/platform_worker_io.h). What it may touch: the persisted cache
+ * only -- the page's IndexedDB "groups" store, read-only -- never the
+ * network. The read itself is JavaScript, because the database is: its
+ * JavaScript half is platform_web_worker_io.js, linked into both modules.
+ * Which thread runs it: a Web Worker's (the worker module) or the game
+ * thread's (the page's module, the inline placement). Its game-thread
+ * counterpart is platform_web_io.js. Either way a read answers later,
  * through TaskWorker_ProgramStoreLanded.
  */
 #include "platform/platform_worker_io.h"

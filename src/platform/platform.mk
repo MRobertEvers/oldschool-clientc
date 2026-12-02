@@ -613,7 +613,8 @@ else ifeq ($(PLATFORM),web)
                       -sEXPORTED_RUNTIME_METHODS='["ccall","cwrap","HEAPU8","HEAP32","callMain","FS","FS_readFile"$(WEB_CACHE_RUNTIME)]' \
                       -sEXPORTED_FUNCTIONS='["_main","_malloc","_free","_torirs_cmdbus_push_bytes","_torirs_web_text_input","_torirs_web_key"$(WEB_CACHE_EXPORTS)]' \
                       --js-library $(PLATFORM_JS_LIBRARY) \
-                      --js-library $(SRC_DIR)/platform/platform_worker_web.js
+                      --js-library $(SRC_DIR)/platform/platform_worker_web.js \
+                      --js-library $(SRC_DIR)/platform/platform_web_worker_io.js
   # WEB_JS=1 (above): JavaScript output. It takes no imported WebAssembly
   # memory and at most 2 GB of heap, and starts at 196 MB (the owner's
   # number): the browsers it is for (a Kindle's) have half a gigabyte in all,
@@ -903,7 +904,7 @@ endif
 # (platform_worker_win32.c); everything else a pthread.
 ifeq ($(PLATFORM),web)
 PLATFORM_WORKER_SRCS := platform/platform_web_worker_io.c
-PLATFORM_WORKER_JS_LIBRARY := $(SRC_DIR)/platform/platform_worker_web.js
+PLATFORM_WORKER_JS_LIBRARY := $(SRC_DIR)/platform/platform_worker_web.js $(SRC_DIR)/platform/platform_web_worker_io.js
 else ifneq ($(filter $(PLATFORM),win32 win64),)
 PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_win32.c
 PLATFORM_WORKER_JS_LIBRARY :=

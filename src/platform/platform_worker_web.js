@@ -1,8 +1,10 @@
 /*
  * The browser's worker seam (platform/platform_worker.h), on the page's side:
- * the Platform_Worker_* functions as a Web Worker, and the inline placement's
- * store read (platform/platform_worker_io.h). An emscripten JS library
- * (--js-library), like platform_web_io.js: these ARE the C symbols.
+ * the Platform_Worker_* functions as a Web Worker. An emscripten JS library
+ * (--js-library), like platform_web_io.js: these ARE the C symbols. It reads
+ * no store: the inline placement's reads are the worker IO harness's
+ * (platform/platform_web_worker_io.js, linked beside this), which calls
+ * Module.torirsWorkerIOLanded -- set here -- when one lands.
  *
  * A worker is a Web Worker running torirs_worker.js, which loads the worker
  * module (torirs_worker_module.js / .wasm): its own WebAssembly instance and
@@ -28,6 +30,8 @@ mergeInto(LibraryManager.library, {
       /* Built here, not in the literal: a --js-library object is serialized
        * (platform_web_io.js says why a Map in the literal arrives as {}). */
       this.workers = new Map();
+      /* An inline placement's store read landed: run the pump, as a reply. */
+      Module.torirsWorkerIOLanded = () => TORIRS_WORKER.landed();
     },
 
     /* May this page run a worker at all? */
@@ -188,34 +192,5 @@ mergeInto(LibraryManager.library, {
     rec.worker.terminate();
     rec.state = 2;
     rec.inbox = [];
-  },
-
-  /*
-   * The inline placement's store read: the page's own reader of the groups
-   * store (torirs_hostio.js readStored: the database only, the write queue
-   * included, never a producer). Answered after an await, as every read
-   * here is.
-   */
-  ToriPlatformWeb_WorkerIO_Read__deps: ['$TORIRS_WORKER'],
-  ToriPlatformWeb_WorkerIO_Read: function (program, id, table, archive, flags) {
-    const host = Module.torirsHostIO;
-    const read = Module.torirsStoreRead ||
-      (host && typeof host.readStored === 'function' ? (t, a, f) => host.readStored(t, a, f) : null);
-    const land = (bytes) => {
-      let ptr = 0;
-      if (bytes && bytes.length) {
-        ptr = _TaskWorker_BlockNew(bytes.length);
-        HEAPU8.set(bytes, ptr);
-      }
-      _TaskWorker_ProgramStoreLanded(program, id >>> 0, ptr);
-      TORIRS_WORKER.landed();
-    };
-    if (!read) {
-      Promise.resolve().then(() => land(null));
-      return;
-    }
-    Promise.resolve()
-      .then(() => read(table, archive, flags))
-      .then((bytes) => land(bytes || null), () => land(null));
   },
 });
