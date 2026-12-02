@@ -74,7 +74,17 @@ trspk_bake_release_uploaded(
 {
     struct TRSPK_VBO* vbo;
     uint32_t sent_end;
-    if( !bake->caps.free_after_upload || !slot->batch )
+    if( !bake->caps.free_after_upload )
+        return;
+    /* A paged build (WebGL1/GLES2): its chunks are sent whole or by their
+     * own dirty spans, so every clean one below the chunk being filled is on
+     * the GPU; that one too once the build is whole. */
+    if( slot->pages )
+    {
+        bake->pages_released += trspk_batch16_release_uploaded(slot->pages, complete && slot->unbaked == 0u);
+        return;
+    }
+    if( !slot->batch )
         return;
     vbo = trspk_batch32_vbo(slot->batch);
     if( !vbo->transient )
@@ -464,6 +474,10 @@ trspk_bake_pool_step(struct TRSPK_Bake* bake)
         pool->active_frame = bake->frame_serial;
         if( build->world.batch && trspk_batch32_vbo(build->world.batch)->vertex_count > want_vertices )
             want_vertices = trspk_batch32_vbo(build->world.batch)->vertex_count;
+        /* A paged build (WebGL1/GLES2): its chunks, a page each. */
+        if( build->world.pages &&
+            ((uint64_t)trspk_batch16_chunk_count(build->world.pages) << TRSPK_PAGE_SHIFT) > want_vertices )
+            want_vertices = (uint64_t)trspk_batch16_chunk_count(build->world.pages) << TRSPK_PAGE_SHIFT;
         want_vertices += want_vertices / 16u;
         want = (want_vertices + trspk_bake_arena_vertices(bake) - 1u) / trspk_bake_arena_vertices(bake);
         if( want > trspk_bake_arena_max(bake) )
@@ -970,8 +984,9 @@ trspk_bake_slot_bytes(
     if( slot->batch )
         vertices = trspk_batch32_vbo(slot->batch)->capacity;
     else if( slot->pages )
-        for( uint32_t i = 0u; i < trspk_batch16_chunk_count(slot->pages); i++ )
-            vertices += trspk_batch16_get_chunk(slot->pages, i)->vbo->capacity;
+        /* Whole pages on the GPU, a chunk to a page, whether or not its CPU
+         * copy was given back (trspk_batch16_release_uploaded). */
+        vertices = (uint64_t)trspk_batch16_chunk_count(slot->pages) << TRSPK_PAGE_SHIFT;
     return vertices * bake->caps.vertex_bytes;
 }
 
@@ -1188,9 +1203,11 @@ trspk_bake_frame(
                 scene,
                 (uint32_t)(build->world.record_vertices * bake->caps.vertex_bytes / build->world.record_count));
         /* Arenas a larger build left past this one's end go back. */
-        if( bake->pooled && build->world.batch )
+        if( bake->pooled && (build->world.batch || build->world.pages) )
         {
-            uint32_t const vertices = trspk_batch32_vbo(build->world.batch)->vertex_count;
+            uint32_t const vertices = build->world.batch
+                ? trspk_batch32_vbo(build->world.batch)->vertex_count
+                : trspk_batch16_chunk_count(build->world.pages) << TRSPK_PAGE_SHIFT;
             trspk_bake_pool_return_arenas(bake,
                 TRSPK_BAKE_SIDE_WORLD,
                 (vertices + trspk_bake_arena_vertices(bake) - 1u) / trspk_bake_arena_vertices(bake),

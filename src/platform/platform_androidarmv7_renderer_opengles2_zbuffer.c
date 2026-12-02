@@ -2070,7 +2070,7 @@ es2z_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_s
      * slice now, and the bake scheduler sends the stage's (a range per chunk)
      * and, when due, the drawn build's. A stage is prepared once it is baked
      * whole AND on the GPU: this path draws it from the page buffer. */
-    es2_world_prefill(renderer, render_start_us, es2z_world_record_bake, false);
+    es2_world_prefill(renderer, render_start_us, es2z_world_record_bake);
 }
 
 void
