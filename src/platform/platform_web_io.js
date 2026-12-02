@@ -701,7 +701,7 @@ mergeInto(LibraryManager.library, {
        * failed, or the thread lost: decoded here, as before.
        */
       let ptr = 0;
-      if (this.workerCould(req, bytes.length)) {
+      if (this.workerCould(inst, req, bytes.length)) {
         ptr = await this.workerDecode(req);
         if (ptr && stale()) {
           _ToriRS_WebApi_ArchiveFree(ptr);
@@ -930,7 +930,7 @@ mergeInto(LibraryManager.library, {
       if (!bytes) { return false; }
       /* A large group the main queue is not draining on: decompressed on the
        * worker thread instead (cacheReadDecode), not here. */
-      if (this.workerCould(req, bytes.length)) {
+      if (this.workerCould(inst, req, bytes.length)) {
         req.viaWorker = true;
         return false;
       }
@@ -982,11 +982,23 @@ mergeInto(LibraryManager.library, {
     },
 
     /* Could this dat2 read of `size` stored bytes go to the worker thread
-     * (ToriPlatform_WorkerDecode_Could and the size)? Never a keyed read. */
-    workerCould: function (req, size) {
+     * (ToriPlatform_WorkerDecode_Could and the size)? Never a keyed read, and
+     * never a group whose write to the database has not committed yet: the
+     * worker reads the database, not this page, and would answer "not
+     * resident" (a group the page fetched moments ago sits in the batched
+     * writer for GROUP_FLUSH_MS and the queue ahead of it; torirs_hostio.js
+     * groupLanded). Such a read is decompressed here, as before, and counted
+     * (telemetry.workerUnlanded). */
+    workerCould: function (inst, req, size) {
       if (req.key || this.isDat1(req.flags) || !req.item || !req.io) { return false; }
       if (!this.workerMin) { this.workerMin = _ToriRS_WebApi_WorkerDecodeMinBytes(); }
-      return size >= this.workerMin && !!_ToriRS_WebApi_WorkerDecodeCould(req.io, req.item);
+      if (size < this.workerMin || !_ToriRS_WebApi_WorkerDecodeCould(req.io, req.item)) { return false; }
+      if (typeof inst.host.groupLanded === 'function' && !inst.host.groupLanded(req.table, req.archive, req.flags)) {
+        this.telemetry.workerUnlanded = (this.telemetry.workerUnlanded || 0) + 1;
+        console.log(`torirs io: ${req.table}/${req.archive} (${size} B) is not in the database yet; decompressed here, not on the worker thread`);
+        return false;
+      }
+      return true;
     },
 
     /* Send it; the archive the thread decoded, or 0 (decode on the page).

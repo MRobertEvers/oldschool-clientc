@@ -180,6 +180,15 @@
      */
     const presentIds = new Map();
     const stored = new Set();
+    /* Groups this page produced and queued for the database this session, by
+     * the same key as `stored`, with the write serial they were queued under
+     * (ToriRS_IDB.writeSerials): until that serial has committed, the store a
+     * worker thread reads does not hold them (groupLanded). */
+    const putSerial = new Map();
+    const noteStored = (k) => {
+      stored.add(k);
+      if (typeof idb.writeSerials === 'function') { putSerial.set(k, idb.writeSerials().queued); }
+    };
     /* Whole-table reads in progress for a warm prefetch, by scan key. */
     const wholeTables = new Map();
 
@@ -468,6 +477,23 @@
 
       /* Where a worker reads the stored cache: this page's database and the
        * generation its groups are keyed by. */
+      /*
+       * Does the database a worker thread reads (platform_web_worker_io.js)
+       * hold this group now? Yes for a group the page read from it; for one
+       * the page produced this session, only once its batched write has
+       * committed (GROUP_FLUSH_MS and the queue ahead of it): the executor
+       * sends a group to the worker's IO subsystem only then
+       * (platform_web_io.js workerCould), never one the worker would answer
+       * "not resident" for.
+       */
+      groupLanded(table, archive, flags) {
+        const k = `${cacheKey()}|${table}|${flags | 0}|${archive}`;
+        const serial = putSerial.get(k);
+        if (serial === undefined) { return true; }
+        if (serial <= idb.writeSerials().committed) { putSerial.delete(k); return true; }
+        return false;
+      },
+
       storeIdentity() {
         return { idb: idb.databaseName(), cacheKey: cacheKey() };
       },
@@ -517,7 +543,7 @@
         /* Persisted before it is returned, so the next read of the same
          * container is local and the next SESSION starts warm. */
         await idb.groupPut(key, table, archive, flags, bytes);
-        stored.add(`${key}|${table}|${flags | 0}|${archive}`);
+        noteStored(`${key}|${table}|${flags | 0}|${archive}`);
         return bytes;
       },
 
@@ -577,7 +603,7 @@
             : await producer.group(table, id);
           if (!bytes) { return null; }
           await idb.groupPut(key, table, id, flags, bytes);
-          stored.add(`${scanKey}|${id}`);
+          noteStored(`${scanKey}|${id}`);
           return bytes;
         }));
       },
@@ -613,7 +639,7 @@
           tNet = performance.now();
           if (bytes) {
             await idb.groupPut(key, 255, table, CACHE_DAT2, bytes);
-            stored.add(`${key}|255|${CACHE_DAT2}|${table}`);
+            noteStored(`${key}|255|${CACHE_DAT2}|${table}`);
           }
         }
         const t2 = performance.now();
@@ -669,12 +695,12 @@
           get: (id) => idb.groupGet(key, table, id, CACHE_DAT2),
           async put(id, bytes) {
             await idb.groupPut(key, table, id, CACHE_DAT2, bytes);
-            stored.add(`${scanKey}|${id}`);
+            noteStored(`${scanKey}|${id}`);
           },
           getReference: () => idb.groupGet(key, 255, table, CACHE_DAT2),
           async putReference(bytes) {
             await idb.groupPut(key, 255, table, CACHE_DAT2, bytes);
-            stored.add(`${key}|255|${CACHE_DAT2}|${table}`);
+            noteStored(`${key}|255|${CACHE_DAT2}|${table}`);
           },
         };
         const run = producer.invalidateArchive(table, {

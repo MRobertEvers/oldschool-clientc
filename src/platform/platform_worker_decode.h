@@ -38,6 +38,12 @@
  *     latency on (IOItem_Cache::off_thread_ok: the boot's config warm-up,
  *     behind the loading bar). A batch without the question (the main
  *     queue's own, a test's) never sends.
+ *   - the store the worker reads HOLDS it now: natively a write lands before
+ *     it returns; in the browser a group the page fetched this session is in
+ *     the database only once its batched write has committed
+ *     (torirs_hostio.js groupLanded), and until then the page decompresses
+ *     it (the worker would answer NOT_RESIDENT: measured, three answers in
+ *     ten sessions, each a group first fetched moments before).
  * Otherwise the executor decompresses inline, exactly as before this
  * existed. An answer other than the decoded bytes -- NOT RESIDENT (not in the
  * store yet: a group fetched this session whose write has not landed),
