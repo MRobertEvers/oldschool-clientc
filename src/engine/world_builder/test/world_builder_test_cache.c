@@ -1502,6 +1502,10 @@ test_world_builder_stepped(void)
                         "abort, then a complete build == blocking");
                 }
                 TEST_ASSERT(world->load_complete, "the build after an abort is loaded");
+                /* The host's reap (app_run_background_floor): the worlds these
+                 * builds replaced in place have no model left to free. */
+                if( scene->graveyard_count == 0 )
+                    World_ArenasReap();
             }
             if( rep == 0 )
                 heap_after_first = heap_in_use();
@@ -1846,6 +1850,10 @@ test_world_builder_hot_swap(void)
 
         WorldBuilder_Free(stage);
         World_Free(stage_world);
+        /* The host's reap (app_run_background_floor), the graveyard drained:
+         * the old world's arena goes back to the pool for the next stage. */
+        TEST_ASSERT(scene->graveyard_count == 0, "the graveyard is drained before the reap");
+        TEST_ASSERT(World_ArenasReap() >= 1, "the swapped-out world's arena was retired");
         if( rep == 0 )
             heap_after_first = heap_in_use();
     }

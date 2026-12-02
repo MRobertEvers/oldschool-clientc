@@ -38,8 +38,16 @@ World_New(void)
  * Per thread, like the arenas: a world is built, swapped, freed and reaped on
  * the thread that owns its scene (a worker that builds a World of its own
  * reaps its own), and the tag only has to be unique within one scene's stores. */
-#define WORLD_ARENAS_RETIRED_MAX 8
-static _Thread_local struct ToriMem_Group* s_world_arenas_retired[WORLD_ARENAS_RETIRED_MAX];
+/* The list's links live in the retired arenas themselves -- one block each,
+ * freed just before its arena ends -- so retiring allocates nothing anywhere
+ * else and has no limit: a host that never reaps (a test that keeps its scene
+ * to the end) only keeps its worlds' arenas, as it kept their heap blocks. */
+struct WorldArenaRetired
+{
+    struct ToriMem_Group* arena;
+    struct WorldArenaRetired* next;
+};
+static _Thread_local struct WorldArenaRetired* s_world_arenas_retired;
 static _Thread_local int s_world_arenas_retired_count;
 static _Thread_local uint32_t s_world_arena_tag;
 
@@ -61,8 +69,11 @@ World_ArenaRetire(struct World* world)
     assert(world);
     if( !world->arena )
         return;
-    assert(s_world_arenas_retired_count < WORLD_ARENAS_RETIRED_MAX);
-    s_world_arenas_retired[s_world_arenas_retired_count++] = world->arena;
+    struct WorldArenaRetired* node = ToriMem_Alloc(world->arena, sizeof(*node));
+    node->arena = world->arena;
+    node->next = s_world_arenas_retired;
+    s_world_arenas_retired = node;
+    s_world_arenas_retired_count++;
     world->arena = NULL;
     world->arena_tag = 0;
 }
@@ -85,9 +96,12 @@ int
 World_ArenasReap(void)
 {
     int const ended = s_world_arenas_retired_count;
-    for( int i = 0; i < ended; i++ )
+    while( s_world_arenas_retired )
     {
-        struct ToriMem_Group* arena = s_world_arenas_retired[i];
+        struct WorldArenaRetired* node = s_world_arenas_retired;
+        struct ToriMem_Group* arena = node->arena;
+        s_world_arenas_retired = node->next;
+        ToriMem_Free(arena, node);
         if( world_arena_report_on() )
         {
             struct ToriMem_Group const* pool = ToriMem_Worlds();
@@ -112,7 +126,6 @@ World_ArenasReap(void)
         {
             ToriMem_GroupDelete(arena);
         }
-        s_world_arenas_retired[i] = NULL;
     }
     s_world_arenas_retired_count = 0;
     return ended;
