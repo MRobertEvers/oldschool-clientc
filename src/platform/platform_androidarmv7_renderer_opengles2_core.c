@@ -3060,20 +3060,31 @@ es2_sequence_push_array(
     bool blended)
 {
     struct ES2DrawItem* item;
+    uint32_t page_base = 0u;
     assert(renderer);
     if( count == 0u )
         return;
+    /* A world build's range is drawn from its page, which is where its arena
+     * is bound (es2_bind_stream). A range never crosses a page: a chunk holds
+     * at most 65,535 vertices, so the last of each page is never one. */
+    if( binding == ES2_STATIC_PAGE_BINDING )
+    {
+        page_base = first & ~(ES2_VBO_PAGE - 1u);
+        first -= page_base;
+        assert(first + count <= ES2_VBO_PAGE);
+    }
     item = renderer->draw_item_count ? &renderer->draw_items[renderer->draw_item_count - 1u]
                                      : NULL;
-    if( item && !item->indexed && item->binding == binding && item->cutout == (uint8_t)cutout &&
-        item->blended == (uint8_t)blended && item->first + item->count == first )
+    if( item && !item->indexed && item->binding == binding && item->page_base == page_base &&
+        item->cutout == (uint8_t)cutout && item->blended == (uint8_t)blended &&
+        item->first + item->count == first )
     {
         item->count += count;
         return;
     }
     item = es2_sequence_append(renderer);
     item->binding = binding;
-    item->page_base = 0u;
+    item->page_base = page_base;
     item->first = first;
     item->count = count;
     item->indexed = 0u;

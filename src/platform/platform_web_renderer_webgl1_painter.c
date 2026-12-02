@@ -298,7 +298,7 @@ void es2p_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
             es2_use_world_program(renderer, item->cutout != 0u);
             program_cutout = (int)item->cutout;
         }
-        if( !es2_bind_stream(renderer, item->binding, item->indexed ? item->page_base : 0u) )
+        if( !es2_bind_stream(renderer, item->binding, item->page_base) )
             continue;
         if( item->indexed )
             glDrawElements(
