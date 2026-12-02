@@ -85,6 +85,13 @@ enum
     TORIRS_IO_ABI_CACHE_COUNT_OFF,
     /* IOA6: a gather's keep flag (IOItem_Cache::keep). */
     TORIRS_IO_ABI_CACHE_KEEP_OFF,
+    /* IOA7: a keyed cache read's key (IOItem_Cache::keyed / key) and the map
+     * key kind's square and answer (IOItem_MapKey). */
+    TORIRS_IO_ABI_CACHE_KEYED_OFF,
+    TORIRS_IO_ABI_CACHE_KEY_OFF,
+    TORIRS_IO_ABI_MAPKEY_X_OFF,
+    TORIRS_IO_ABI_MAPKEY_Z_OFF,
+    TORIRS_IO_ABI_MAPKEY_KEY_OFF,
 
     TORIRS_IO_ABI_COUNT
 };
@@ -106,8 +113,11 @@ enum
  *
  * IOA6: one slot appended for IOItem_Cache::keep (a gather that leaves the
  * executor its own copy).
+ *
+ * IOA7: five slots appended: a keyed cache read's flag and key, and the map
+ * key kind's square and key (TORIRS_IOK_MAP_KEY).
  */
-#define TORIRS_IO_ABI_MAGIC 0x494f4136 /* "IOA6" */
+#define TORIRS_IO_ABI_MAGIC 0x494f4137 /* "IOA7" */
 
 /**
  * Fill `out` with TORIRS_IO_ABI_COUNT int32 values, in the order above.
@@ -155,6 +165,11 @@ ToriRS_IO_DescribeAbi(int32_t* out)
     out[TORIRS_IO_ABI_DERIVED_NAME_MAX] = TORIRS_IOITEM_DERIVED_NAME_MAX;
     out[TORIRS_IO_ABI_CACHE_COUNT_OFF] = (int32_t)offsetof(struct IOItem_Cache, count);
     out[TORIRS_IO_ABI_CACHE_KEEP_OFF] = (int32_t)offsetof(struct IOItem_Cache, keep);
+    out[TORIRS_IO_ABI_CACHE_KEYED_OFF] = (int32_t)offsetof(struct IOItem_Cache, keyed);
+    out[TORIRS_IO_ABI_CACHE_KEY_OFF] = (int32_t)offsetof(struct IOItem_Cache, key);
+    out[TORIRS_IO_ABI_MAPKEY_X_OFF] = (int32_t)offsetof(struct IOItem_MapKey, map_x);
+    out[TORIRS_IO_ABI_MAPKEY_Z_OFF] = (int32_t)offsetof(struct IOItem_MapKey, map_z);
+    out[TORIRS_IO_ABI_MAPKEY_KEY_OFF] = (int32_t)offsetof(struct IOItem_MapKey, key);
 }
 
 /** A buffer for the executor to answer an item's bytes into. NET, because

@@ -44,6 +44,7 @@ void PlatformX_IO_SetLaunchAnswer(PlatformX_IO_LaunchAnswerFn answer, void* cont
 #include <stdarg.h>
 #include <sys/stat.h>
 #include "log/torirs_log.h"
+#include "platform/platform_map_keys.h"
 
 #include <errno.h>
 #include <time.h>
@@ -202,6 +203,12 @@ struct PlatformX_IO
     /* One log line per session for each kind of derived failure. */
     int derived_read_logged;
     int derived_write_logged;
+
+    /* THE MAP KEY STORE (platform/platform_map_keys.h), made by InitCacheId
+     * for a cache whose map locs are encrypted, NULL for every other; and its
+     * persisted file (empty: the cache has no derived directory). */
+    struct ToriPlatform_MapKeys* map_keys;
+    char map_keys_path[TORIRS_IOITEM_MAX_PATH * 4];
 };
 
 
@@ -345,7 +352,10 @@ PlatformX_IO_InitScriptPath(
 
 /*
  * The identity is not recorded: this backend was given the open disk itself.
- * The DIRECTORY is, because derived records are kept beside it (the header).
+ * The DIRECTORY is, because derived records are kept beside it (the header),
+ * and the identity decides whether this cache needs map keys: for one whose
+ * map locs are encrypted the key store is made here, with the LOADED keys of
+ * `<dir>/xteas.json` when the lane ships one (platform/platform_map_keys.h).
  */
 void
 PlatformX_IO_InitCacheId(
@@ -363,10 +373,31 @@ PlatformX_IO_InitCacheId(
     size_t len;
 
     assert(px);
-    (void)epoch;
-    (void)game;
-    (void)revision;
-    (void)quirks;
+
+    ToriPlatform_MapKeys_Free(px->map_keys);
+    px->map_keys = NULL;
+    px->map_keys_path[0] = '\0';
+    if( dir )
+    {
+        struct RSCache probe = RSCache_ProfileForIdentity(game, epoch, revision, quirks);
+
+        if( RSCache_MapLocsEncrypted(&probe) )
+        {
+            char keys_path[TORIRS_IOITEM_MAX_PATH * 4];
+            int loaded;
+
+            px->map_keys = ToriPlatform_MapKeys_New();
+            snprintf(keys_path, sizeof(keys_path), "%s/xteas.json", dir);
+            loaded = ToriPlatform_MapKeys_LoadFile(px->map_keys, keys_path);
+            if( loaded < 0 )
+                TORIRS_ERR("io: no map keys at %s (only a server's REBUILD keys will open map locs)\n",
+                           keys_path);
+            else
+                TORIRS_LOG("io: %d map keys loaded from %s\n", loaded, keys_path);
+            if( !ToriPlatform_MapKeys_FilePath(dir, px->map_keys_path, sizeof(px->map_keys_path)) )
+                px->map_keys_path[0] = '\0';
+        }
+    }
 
     ToriMem_Free(ToriMem_Net(), px->derived_dir);
     px->derived_dir = NULL;
@@ -430,6 +461,7 @@ PlatformX_IO_Free(struct PlatformX_IO* px)
         RSCache_Dat2DiskArchiveFree(px->archive_cache[i].archive);
     ToriMem_Free(ToriMem_Net(), px->config_dir);
     ToriMem_Free(ToriMem_Net(), px->script_dir);
+    ToriPlatform_MapKeys_Free(px->map_keys);
     ToriMem_Free(ToriMem_Net(), px->derived_dir);
     ToriMem_Free(ToriMem_Net(), px);
 }
@@ -1927,6 +1959,150 @@ io_fail_wanted(
 }
 #endif
 
+/* ---- the map key store (platform/platform_map_keys.h) ------------------- */
+
+/* The square's key changed in the store: the persisted copy follows it (the
+ * key, or none). */
+static void
+map_key_persist(
+    struct PlatformX_IO* px,
+    int map_x,
+    int map_z)
+{
+    int32_t key[4];
+    int const have = ToriPlatform_MapKeys_Get(px->map_keys, map_x, map_z, key, NULL);
+
+    if( px->map_keys_path[0] == '\0' )
+        return;
+    ToriPlatform_MapKeys_FileWrite(px->map_keys_path, ToriPlatform_MapKeys_Square(map_x, map_z),
+                                   have ? key : NULL);
+}
+
+/* The square a maps-table group is the loc archive of: its name hash is
+ * "l<x>_<z>"'s. 0 when it is no square's (a reference table without names
+ * answers through the caller, which named the square itself). */
+static int
+map_key_square_of(
+    struct PlatformX_IO* px,
+    int table_id,
+    int archive_id,
+    int* map_x,
+    int* map_z)
+{
+    struct RSCache_ReferenceTable* table = RSCache_Dat2DiskReferenceTable(px->dat2_disk, table_id);
+    int identifier;
+
+    if( !table || !RSCache_ReferenceTableHasArchive(table, archive_id) )
+        return 0;
+    identifier = RSCache_ReferenceTableIdentifier(table, archive_id);
+    for( int x = 0; x < 256; x++ )
+        for( int z = 0; z < 256; z++ )
+        {
+            char name[16];
+
+            snprintf(name, sizeof(name), "l%d_%d", x, z);
+            if( RSCache_ArchiveNameHashDat2(name) == identifier )
+            {
+                *map_x = x;
+                *map_z = z;
+                return 1;
+            }
+        }
+    return 0;
+}
+
+/* A keyed read whose bytes would not decrypt with its key: the key is not
+ * this archive's. Refused in the store (and the persisted copy follows), so
+ * the square's other key, or the next one a server sends, is used; the read
+ * answers TORIRS_IO_ERR_BAD_KEY, never "no locs". */
+static int
+map_key_refused(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item,
+    int table_id,
+    int archive_id)
+{
+    int map_x = -1;
+    int map_z = -1;
+
+    TORIRS_ERR("io: map archive %d does not decrypt with the key it was given (%08x %08x %08x %08x)\n",
+               archive_id, (unsigned)item->u.cache.key[0], (unsigned)item->u.cache.key[1],
+               (unsigned)item->u.cache.key[2], (unsigned)item->u.cache.key[3]);
+    if( px->map_keys && map_key_square_of(px, table_id, archive_id, &map_x, &map_z) &&
+        ToriPlatform_MapKeys_Refuse(px->map_keys, map_x, map_z, item->u.cache.key) )
+        map_key_persist(px, map_x, map_z);
+    item->error_code = TORIRS_IO_ERR_BAD_KEY;
+    return -1;
+}
+
+/* TORIRS_IOK_MAP_KEY: the store's key; else the persisted one (an earlier
+ * session's), taken into the store as SENT; else -1. */
+static int
+answer_map_key(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item)
+{
+    int const x = item->u.map_key.map_x;
+    int const z = item->u.map_key.map_z;
+    int32_t key[4];
+
+    /* Asked only for a cache that encrypts (asyncio.h), whose store
+     * InitCacheId made. */
+    assert(px->map_keys);
+    if( !ToriPlatform_MapKeys_Get(px->map_keys, x, z, key, NULL) )
+    {
+        if( px->map_keys_path[0] == '\0' ||
+            !ToriPlatform_MapKeys_FileRead(px->map_keys_path, ToriPlatform_MapKeys_Square(x, z), key) )
+        {
+            item->error_code = -1;
+            return -1;
+        }
+        ToriPlatform_MapKeys_Put(px->map_keys, x, z, key, TORIPLATFORM_MAP_KEY_SENT);
+    }
+    memcpy(item->u.map_key.key, key, sizeof(item->u.map_key.key));
+    item->error_code = 0;
+    return 0;
+}
+
+int
+PlatformX_IO_MapKeyPut(
+    struct PlatformX_IO* px,
+    int map_x,
+    int map_z,
+    int32_t const key[4])
+{
+    assert(px);
+    assert(key);
+    /* A cache that does not encrypt has no store: a server's keys for it
+     * (zeros, or keys for another cache) open nothing here. */
+    if( !px->map_keys )
+        return 0;
+    if( !ToriPlatform_MapKeys_Put(px->map_keys, map_x, map_z, key, TORIPLATFORM_MAP_KEY_SENT) )
+        return 0;
+    map_key_persist(px, map_x, map_z);
+    return 1;
+}
+
+int
+PlatformX_IO_MapKeyPersist(
+    struct PlatformX_IO* px,
+    int map_x,
+    int map_z)
+{
+    int32_t key[4];
+    int32_t stored[4];
+
+    assert(px);
+    if( !px->map_keys || !ToriPlatform_MapKeys_Get(px->map_keys, map_x, map_z, key, NULL) )
+        return 0;
+    if( px->map_keys_path[0] == '\0' )
+        return 0;
+    if( !ToriPlatform_MapKeys_FileRead(px->map_keys_path, ToriPlatform_MapKeys_Square(map_x, map_z), stored) ||
+        memcmp(stored, key, sizeof(key)) != 0 )
+        return ToriPlatform_MapKeys_FileWrite(px->map_keys_path, ToriPlatform_MapKeys_Square(map_x, map_z), key);
+    return 1;
+}
+
 static int
 load_cache_item_dat2(
     struct PlatformX_IO* px,
@@ -1978,24 +2154,17 @@ load_cache_item_dat2(
         }
     }
 
-    {
-        uint32_t* xtea_key = NULL;
-        /* Loc (lX_Z) map archives are XTEA-encrypted on OldSchool below 237 and
-         * on RS2 dat2 from 414. Terrain (mX_Z) is never keyed. The identity
-         * gate — not the key file — decides; applying a key to plain data
-         * corrupts. */
-        if( logical_table == RSCACHE_DAT2_TABLE_MAPS )
-        {
-            const struct RSCache* profile = RSCache_Dat2DiskProfile(px->dat2_disk);
-            assert(profile && "Dat2DiskSetProfile required before map archive IO");
-            if( RSCache_MapLocsEncrypted(profile) )
-                xtea_key = RSCache_Dat2DiskArchiveXteaKey(px->dat2_disk, table_id, archive_id);
-        }
-        archive = RSCache_Dat2DiskArchiveNewLoadDecrypted(
-            px->dat2_disk, table_id, archive_id, xtea_key);
-    }
+    /* A keyed read (a square's loc archive, IOItem_Cache::keyed) decrypts
+     * with the key its MAP_KEY read answered; every other read is plain. The
+     * load decides, from the cache's identity: a key applied to plain data
+     * corrupts it. */
+    archive = RSCache_Dat2DiskArchiveNewLoadDecrypted(
+        px->dat2_disk, table_id, archive_id,
+        item->u.cache.keyed ? (uint32_t*)item->u.cache.key : NULL);
     if( !archive )
     {
+        if( item->u.cache.keyed )
+            return map_key_refused(px, item, table_id, archive_id);
         item->error_code = -1;
         return -1;
     }
@@ -2772,6 +2941,8 @@ PlatformX_IO_LoadItem(
         return read_client_file_item(item);
     case TORIRS_IOK_DERIVED_READ:
         return read_derived_item(px, item);
+    case TORIRS_IOK_MAP_KEY:
+        return answer_map_key(px, item);
     default:
         item->error_code = -1;
         return -1;

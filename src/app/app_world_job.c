@@ -854,6 +854,8 @@ struct TaskWorker_Threaded_WorldRebuild
     uint64_t wait_us;
     uint64_t wait_from_us;
     int64_t part_bytes;
+    /* Squares' loc keys persisted for the worker (Platform_IO_MapKeyPersist). */
+    int keys_persisted;
     int impl;
     /* TORIRS_REBUILD_TIMING's world_rebuild_timeline line: what happened when,
      * from the REBUILD's job start (the job's clock). */
@@ -940,22 +942,6 @@ app_world_rebuild_start(struct App* app)
     memcpy(st->chunks, job->chunks, (size_t)job->chunk_count * 2 * sizeof(int32_t));
     if( job->have_zones )
         memcpy(st->zones, job->zones, sizeof(st->zones));
-    for( int c = 0; c < job->chunk_count; c++ )
-    {
-        struct RSCache_XteaSquareKey keys[TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE];
-        int const n = RSCache_XteaConfigKeysForSquare(
-            job->chunks[c * 2], job->chunks[c * 2 + 1], keys, TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE);
-
-        for( int k = 0; k < n; k++ )
-        {
-            struct TaskWorker_WorldRebuildKey* out = &st->keys[st->key_count++];
-
-            out->map_x = job->chunks[c * 2];
-            out->map_z = job->chunks[c * 2 + 1];
-            out->group = keys[k].group;
-            memcpy(out->key, keys[k].key, sizeof(out->key));
-        }
-    }
     st->varp_count = varps->varp_count;
     st->varbit_count = varps->varbit_count;
     _Static_assert(sizeof(st->readbit) == sizeof(varps->readbit), "the readbit masks travel whole");
@@ -1015,7 +1001,16 @@ app_world_rebuild_ask(
     else if( kind == TASKWORKER_WORLD_REBUILD_MISSING_MAP_TERRAIN )
         key = AssetKey_Make(ASSET_KIND_MAP_TERRAIN, id, 0);
     else if( kind == TASKWORKER_WORLD_REBUILD_MISSING_MAP_SCENERY )
+    {
         key = AssetKey_Make(ASSET_KIND_MAP_SCENERY, id, 0);
+        /* An encrypted square's scenery is missing for the worker too when
+         * its loc key is not in the persisted store: the platform persists
+         * the key it holds (the REBUILD put it), and the next GATHER waits for
+         * the store's writes to land like any record's (0: it knows none --
+         * an unencrypted cache, or a key the REBUILD did not carry). */
+        if( Platform_IO_MapKeyPersist(self->app->frame_runner.px, id >> 16, id & 0xFFFF) )
+            self->keys_persisted++;
+    }
     else if( kind == TASKWORKER_WORLD_REBUILD_MISSING_UNDERLAY )
         key = AssetKey_Make(ASSET_KIND_CONFIG, id, ASSET_CONFIG_UNDERLAY);
     else if( kind == TASKWORKER_WORLD_REBUILD_MISSING_FLOTYPE )
@@ -1322,7 +1317,7 @@ app_world_rebuild_report(
     TORIRS_REPORT(
         "world_rebuild_pair: zone=%d,%d %s placement=%s restarts=%d rounds=%d gathered=%.1fms built=%.1fms "
         "read=%.1fms total=%.1fms worker_build=%.1fms parts=%d part_bytes=%lld read_busy=%.2fms waited=%.1fms "
-        "elements=%d store_waits=%d\n",
+        "elements=%d store_waits=%d keys_persisted=%d\n",
         job->zone_x,
         job->zone_z,
         how,
@@ -1339,7 +1334,8 @@ app_world_rebuild_report(
         (double)self->read_busy_us / 1000.0,
         (double)self->wait_us / 1000.0,
         self->built.element_count,
-        self->store_waits_total);
+        self->store_waits_total,
+        self->keys_persisted);
 }
 
 /*
@@ -1488,6 +1484,15 @@ TaskWorker_Threaded_WorldRebuild_Run(
 
             TaskWorker_WorldRebuild_ClientGathered(&self->worker, &view);
             app_wr_mark(self, "gathered", view.head.missing_count);
+            /* A record whose load FAILED (an encrypted square's scenery whose
+             * key does not decrypt it: BAD_KEY) is built as the game thread's
+             * own load leaves it -- the square places no locs -- and said so,
+             * loudly, here as the game thread's load says it there. */
+            for( int i = 0; i < view.head.failed_count; i++ )
+                TORIRS_LOG("world_job: zone %d,%d: the worker's load of record kind %d id %d (square %d,%d) "
+                           "FAILED; built without it, as the game thread's load leaves it\n",
+                    job->zone_x, job->zone_z, view.failed[i * 2], view.failed[i * 2 + 1],
+                    view.failed[i * 2 + 1] >> 16, view.failed[i * 2 + 1] & 0xFFFF);
             if( view.head.missing_count == 0 )
             {
                 /* The scene is counted: admitted at its own figure from here

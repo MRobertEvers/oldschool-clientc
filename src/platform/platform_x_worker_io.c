@@ -22,6 +22,7 @@
  * old store.
  */
 #include "platform/platform_worker_io.h"
+#include "platform/platform_map_keys.h"
 
 #include <rscache.h>
 
@@ -311,6 +312,32 @@ ToriPlatform_WorkerIO_Read(
 
 /* The load executor's transport (platform_worker_io_exec.c): the same handles
  * and the same read, answered inside the call. */
+/* THE KEY REQUEST (platform/platform_map_keys.h): a square's persisted loc
+ * key, natively the cache's `map_keys.bin` in its derived directory, which
+ * the game thread replaces whole (rename): one version or the other, never a
+ * torn one. The 16-byte record (RSCACHE_MALLOC'd, the executor frees it), or
+ * NULL: not persisted. */
+static char*
+map_key_read_raw(
+    char const* dir,
+    int square,
+    int* size)
+{
+    char path[1100];
+    int32_t key[4];
+    char* raw;
+
+    *size = 0;
+    if( !ToriPlatform_MapKeys_FilePath(dir, path, sizeof(path)) ||
+        !ToriPlatform_MapKeys_FileRead(path, square, key) )
+        return NULL;
+    raw = RSCACHE_MALLOC(TORIPLATFORM_MAP_KEY_BYTES);
+    assert(raw);
+    ToriPlatform_MapKeys_Encode(key, (uint8_t*)raw);
+    *size = TORIPLATFORM_MAP_KEY_BYTES;
+    return raw;
+}
+
 void
 ToriPlatform_WorkerIO_ReadRaw(
     struct ToriPlatform_WorkerIO** backing,
@@ -329,7 +356,10 @@ ToriPlatform_WorkerIO_ReadRaw(
     if( !*backing )
         *backing = store_new(dir);
     (*backing)->reads++;
-    raw = store_read_raw(*backing, table, archive, &size);
+    if( table == TORIPLATFORM_MAP_KEYS_TABLE )
+        raw = map_key_read_raw(dir, archive, &size);
+    else
+        raw = store_read_raw(*backing, table, archive, &size);
     ToriPlatform_WorkerIOExec_Landed(exec, token, raw, raw ? size : 0);
 }
 

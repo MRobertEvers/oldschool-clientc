@@ -214,7 +214,11 @@ rebuild_instance_compute_chunks(
  * The loc keys a REBUILD carries below rev 237, one per square in the order
  * the squares were just listed: the deob's x-major walk for a normal rebuild,
  * first sight in the zone grid for a region one -- the order the server wrote
- * them in. The loc load binds each to its group (task_dat2_map_load.c).
+ * them in. Each goes to the platform's key store (Platform_IO_MapKeyPut,
+ * platform/platform_map_keys.h), which the loc load asks
+ * (task_dat2_map_load.c) and which persists it for a worker (the world
+ * rebuild's half reads it from the persisted store; nothing reads rscache's
+ * process-global key table on the client any more).
  *
  * A count that disagrees means the two walks disagree, and pairing anyway
  * would hand every square its neighbour's key: say so and use none.
@@ -231,8 +235,11 @@ rebuild_put_keys(struct Task_GameProtoExec* self)
         return;
     }
     for( int i = 0; i < p->region_count; i++ )
-        RSCache_XteaConfigPutSquareKey(
-            self->chunks[i * 2], self->chunks[i * 2 + 1], &p->region_keys[i * 4]);
+    {
+        Platform_IO_MapKeyPut(
+            self->app->frame_runner.px, self->chunks[i * 2], self->chunks[i * 2 + 1],
+            &p->region_keys[i * 4]);
+    }
 }
 
 /* A REPLAY_WORLD control frame (net/torirs_control.h): the keyframe it names,

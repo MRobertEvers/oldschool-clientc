@@ -180,32 +180,6 @@ App_FrameLockEngage(void)
     s_frame_lock_engaged = 1;
 }
 /*
- * Map loc keys, for a cache that encrypts them (OldSchool below 237, RS2 dat2
- * from 414): the cache's own xteas.json, into the rscache table the archive
- * reads consult -- only when the identity gate says so, because a key applied
- * to plain data corrupts it. A server's REBUILD keys fill the squares this
- * file lacks (task_gameproto_exec.c). The browser has no cache directory, but
- * torirs_host.js stages the file at the same path before main() runs.
- */
-static void
-app_load_map_keys(struct AppConfig const* cfg)
-{
-    struct RSCache probe = RSCache_ProfileForIdentity(
-        cfg->cache_game, cfg->cache_epoch, cfg->cache_revision, cfg->cache_quirks);
-    char xtea_path[1024];
-
-    if( !RSCache_MapLocsEncrypted(&probe) )
-    {
-        TORIRS_LOG("app: map archives are unencrypted at this revision\n");
-        return;
-    }
-    snprintf(xtea_path, sizeof(xtea_path), "%s/xteas.json", cfg->cache_dir);
-    if( RSCache_XteaConfigLoadKeys(xtea_path) <= 0 )
-        TORIRS_ERR("app: no xtea keys at %s (only the server's REBUILD keys will open "
-                   "map locs)\n", xtea_path);
-}
-
-/*
  * The CS2 load-time jit and its platform cache (docs/CS2_JIT.md 4.1, 4.11).
  * After the cache profile, because the scripts' dialect is the profile's.
  * Knobs, read once here: TORIRS_CS2_JIT=0 (no overlays: today's VM),
@@ -549,8 +523,6 @@ App_Init(
      * honest -- anything that tried to read locally would fault rather than
      * quietly answer out of an empty cache.
      */
-    if( cfg->cache_kind == APP_CACHE_DAT2 )
-        app_load_map_keys(cfg);
 #else
     if( cfg->cache_kind == APP_CACHE_DAT1 && cfg->cache_on_demand )
     {
@@ -654,7 +626,6 @@ App_Init(
                 cfg->cache_dir);
             app_boot_refuse(message);
         }
-        app_load_map_keys(cfg);
         Platform_IO_InitDat2Disk(app->frame_runner.px, CacheMounts_Dat2Disk(&app->cache_mounts));
     }
 #endif
@@ -1734,9 +1705,6 @@ App_Shutdown(struct App* app)
      * rs_preload.c). */
     RS_Preload_Free(&app->preload);
     RS_LoginReplies_Free(&app->login_replies);
-    /* The map keys this App loaded (app_load_map_keys) or a REBUILD added: after the
-     * queues, which held the loc loads that read them. */
-    RSCache_XteaConfigCleanupKeys();
     UIIfModels_Free(&app->if_models);
     app_entity_spotanims_free(app);
     app_tasks_ground_free(app);
