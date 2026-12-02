@@ -1038,20 +1038,39 @@ fake_record_thumb(
     return 0;
 }
 
-/** The text of the nth TEXT item of GRAPH `graph`, "" past them. */
-static const char*
-graph_text(
+/** The TEXT items of tile `row` in the Gallery's well `graph`: the items
+ *  after the tile's own filled rect (keyed 1 + row) up to the next tile's
+ *  (a filled rect keyed 1 .. row_count). At most `cap` into `out`; the
+ *  number found, -1 when no tile wears that key. */
+static int
+gallery_tile_texts(
     int graph,
-    int nth)
+    int row,
+    int row_count,
+    const char** out,
+    int cap)
 {
     const struct ToriRSChromeWidget* w = &g_chrome.widgets[graph];
+    int in_tile = 0;
+    int found = -1;
     for( int i = 0; i < w->graph_count; i++ )
     {
         const struct ToriRSChromeGraphItem* it = &g_chrome.graph_items[w->graph_first + i];
-        if( it->kind == TORIRS_CHROME_GRAPH_TEXT && nth-- == 0 )
-            return it->text;
+        if( it->kind == TORIRS_CHROME_GRAPH_RECT && it->key >= 1 && it->key <= row_count )
+        {
+            in_tile = it->key == 1 + row;
+            if( in_tile && found < 0 )
+                found = 0;
+            continue;
+        }
+        if( in_tile && it->kind == TORIRS_CHROME_GRAPH_TEXT )
+        {
+            if( found < cap )
+                out[found] = it->text;
+            found++;
+        }
     }
-    return "";
+    return found;
 }
 
 /** The Gallery over the same 150 locs: the tiles name the rows in order,
@@ -1071,33 +1090,57 @@ test_gallery_tiles(void)
     for( int i = 0; i < g_chrome.widget_count; i++ )
         if( g_chrome.widgets[i].panel == gallery && g_chrome.widgets[i].kind == TORIRS_CHROME_W_GRAPH )
             well = i, graphs++;
-    CHECK(graphs == 2 && well >= 0, "gallery: one chip line and the well (%d graphs)", graphs);
+    /* The controls are dropdowns a person can read and an agent can name
+     * (2026-11-11: they were chips drawn in a second GRAPH); the well is the
+     * panel's one GRAPH. */
+    CHECK(graphs == 1 && well >= 0, "gallery: the well is its one graph (%d graphs)", graphs);
+    CHECK(find_widget(gallery, TORIRS_CHROME_W_DROPDOWN, "Show", 0) >= 0, "gallery: a Show dropdown (kind, favourites)");
+    CHECK(find_widget(gallery, TORIRS_CHROME_W_DROPDOWN, "Tiles", 0) >= 0, "gallery: a Tiles dropdown (the sizes)");
     if( well < 0 )
         return;
     g_ui.app_services.record_thumb = fake_record_thumb;
     ToriRSChrome_PanelSetVisible(&g_chrome, gallery, 1);
     frames(6);
-    /* Each tile's texts: the pending picture's short name, then the caption:
-     * the row's own name, ellipsised to the tile. In the list's order. */
+    /* Each tile's texts: the pending picture's short name (the name's first
+     * six letters), then the caption on one or two lines: the row's own name,
+     * ellipsised ("..") only when the two lines do not hold it. In the list's
+     * order. */
     {
         const struct Editor_CatalogModel* model = Editor_Catalog_Model(&g_ui);
+        int const count = model ? Editor_CatalogModelViewCount(model) : 0;
         struct Editor_CatalogView view;
         int bad = 0;
         int seen = 0;
+        char bad_caption[2 * TORIRS_CHROME_GRAPH_TEXT_MAX] = "";
+        char bad_name[sizeof(view.name)] = "";
         for( int r = 0; r < 12 && model && Editor_CatalogModelViewAt(model, r, &view); r++ )
         {
-            const char* caption = graph_text(well, 2 * r + 1);
-            size_t n = strlen(caption);
-            if( !caption[0] )
+            const char* texts[4] = { "", "", "", "" };
+            int const n = gallery_tile_texts(well, r, count, texts, 4);
+            char caption[2 * TORIRS_CHROME_GRAPH_TEXT_MAX];
+            char shortname[8];
+            size_t len;
+            int ok;
+            if( n < 0 )
                 break;
             seen++;
-            if( n >= 2 && caption[n - 1] == '.' && caption[n - 2] == '.' )
-                n -= 2;
-            if( strncmp(caption, view.name, n) != 0 )
-                bad++;
+            snprintf(shortname, sizeof(shortname), "%.6s", view.name);
+            snprintf(caption, sizeof(caption), "%s%s", texts[1], n == 3 ? texts[2] : "");
+            len = strlen(caption);
+            ok = (n == 2 || n == 3) && strcmp(texts[0], shortname) == 0;
+            if( len >= 2 && caption[len - 1] == '.' && caption[len - 2] == '.' )
+                ok = ok && n == 3 && len - 2 < strlen(view.name) && strncmp(caption, view.name, len - 2) == 0;
+            else
+                ok = ok && strcmp(caption, view.name) == 0;
+            if( !ok && bad++ == 0 )
+            {
+                snprintf(bad_caption, sizeof(bad_caption), "%s|%s|%s (%d texts)", texts[0], texts[1], texts[2], n);
+                snprintf(bad_name, sizeof(bad_name), "%s", view.name);
+            }
         }
-        CHECK(seen >= 2 && bad == 0, "gallery: every tile's caption is its row's name, in order (%d tiles, %d wrong: %s / %s)",
-            seen, bad, graph_text(well, 1), graph_text(well, 3));
+        CHECK(seen >= 2 && bad == 0,
+            "gallery: every tile's caption is its row's name, in order (%d tiles, %d wrong; first: %s for %s)", seen,
+            bad, bad_caption, bad_name);
     }
     rev = g_chrome.widgets[well].rows_rev;
     items = g_chrome.widgets[well].graph_count;
