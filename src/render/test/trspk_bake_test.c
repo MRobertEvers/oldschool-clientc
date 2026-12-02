@@ -28,6 +28,9 @@ static int g_failures;
     } while( 0 )
 
 #define LOG_MAX 200000
+/* The fake's arena: 4 pages, as the ES3 lanes declare. */
+#define FAKE_ARENA_PAGES 4u
+#define FAKE_ARENA_VERTICES (FAKE_ARENA_PAGES * TRSPK_PAGE_VERTICES)
 
 /* The scene's pool the stage is sent from: an empty one, so "every add sent"
  * is one step (ToriDraw_SceneStageBatchStep). */
@@ -130,7 +133,7 @@ fake_upload(
     {
         struct TRSPK_WorldSlot const* slot = side == TRSPK_BAKE_SIDE_WORLD ? &f->build.world : &f->build.stage;
         uint32_t const vertices = slot->batch ? trspk_batch32_vbo(slot->batch)->vertex_count : 0u;
-        f->want_arenas[side] = (vertices + TRSPK_BAKE_ARENA_VERTICES - 1u) / TRSPK_BAKE_ARENA_VERTICES;
+        f->want_arenas[side] = (vertices + FAKE_ARENA_VERTICES - 1u) / FAKE_ARENA_VERTICES;
         for( uint32_t k = 0u; k < f->want_arenas[side]; k++ )
             if( !trspk_bake_arena_take(&f->bake, side, k) )
             {
@@ -145,10 +148,12 @@ fake_upload(
 static uint32_t
 fake_buffer_create(
     void* ctx,
-    uint32_t vertices)
+    uint32_t vertices,
+    bool arena)
 {
     struct Fake* f = (struct Fake*)ctx;
-    if( vertices == TRSPK_BAKE_ARENA_VERTICES )
+    assert(vertices == (arena ? FAKE_ARENA_VERTICES : TRSPK_PAGE_VERTICES));
+    if( arena )
         f->arenas_made++;
     else
         f->pages_made++;
@@ -866,6 +871,7 @@ caps_pooled(void)
     struct TRSPK_BakeCaps caps = caps_default();
     caps.free_after_upload = true;
     caps.gpu_world_cap_bytes = trspk_bake_gpu_cap_bytes(52u, false);
+    caps.arena_pages = FAKE_ARENA_PAGES;
     return caps;
 }
 
@@ -1010,7 +1016,7 @@ static void
 test_pool_shrinks_when_quiet(void)
 {
     struct Fake f;
-    uint64_t const arena_bytes = (uint64_t)TRSPK_BAKE_ARENA_VERTICES * 52u;
+    uint64_t const arena_bytes = (uint64_t)FAKE_ARENA_VERTICES * 52u;
     printf("TEST: the pool -- spares go after the quiet period, one a frame step\n");
     fake_init_with(&f, caps_pooled(), true);
     in_place_arenas(&f, 1, 4u);
@@ -1060,7 +1066,7 @@ test_pool_precreates_within_the_bound(void)
 {
     struct Fake f;
     struct TRSPK_BakeCaps caps = caps_pooled();
-    uint64_t const arena_bytes = (uint64_t)TRSPK_BAKE_ARENA_VERTICES * 52u;
+    uint64_t const arena_bytes = (uint64_t)FAKE_ARENA_VERTICES * 52u;
     uint64_t in_use = 0u;
     uint64_t cap = 0u;
     printf("TEST: the pool -- an open stage's arenas made one a step ahead of need, within the cap\n");

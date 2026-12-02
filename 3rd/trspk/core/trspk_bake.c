@@ -163,7 +163,7 @@ trspk_bake_pool_arena_total(struct TRSPK_Bake const* bake)
 static uint64_t
 trspk_bake_arena_bytes(struct TRSPK_Bake const* bake)
 {
-    return (uint64_t)TRSPK_BAKE_ARENA_VERTICES * bake->caps.vertex_bytes;
+    return (uint64_t)trspk_bake_arena_vertices(bake) * bake->caps.vertex_bytes;
 }
 
 /* Arenas the pool may hold for a stage: the cap's two builds; no cap, two of
@@ -173,7 +173,7 @@ trspk_bake_pool_arena_cap(struct TRSPK_Bake const* bake)
 {
     uint64_t const arena_bytes = trspk_bake_arena_bytes(bake);
     if( bake->caps.gpu_world_cap_bytes == 0u || arena_bytes == 0u )
-        return 2u * TRSPK_BAKE_ARENA_MAX;
+        return 2u * trspk_bake_arena_max(bake);
     return (uint32_t)(bake->caps.gpu_world_cap_bytes / arena_bytes);
 }
 
@@ -189,14 +189,15 @@ trspk_bake_pool_arena_cap(struct TRSPK_Bake const* bake)
 static uint32_t
 trspk_bake_pool_create(
     struct TRSPK_Bake* bake,
-    uint32_t vertices)
+    uint32_t vertices,
+    bool page)
 {
     struct TRSPK_BakePool* pool = &bake->pool;
     uint32_t buffer;
-    bool const arena = vertices == TRSPK_BAKE_ARENA_VERTICES;
+    bool const arena = !page;
     if( arena && pool->arena_made_this_step && !bake->replacing )
         return 0u;
-    buffer = bake->backend.buffer_create(bake->backend.ctx, vertices);
+    buffer = bake->backend.buffer_create(bake->backend.ctx, vertices, arena);
     if( !buffer )
         return 0u;
     if( arena )
@@ -239,15 +240,15 @@ trspk_bake_arena_take(
     assert(bake);
     assert(bake->pooled);
     assert((unsigned)side < 2u);
-    /* More than TRSPK_BAKE_ARENA_MAX arenas is a build three times the
+    /* More than TRSPK_BAKE_BUILD_PAGE_MAX pages is a build three times the
      * densest region there is. */
-    assert(k < TRSPK_BAKE_ARENA_MAX);
+    assert(k < trspk_bake_arena_max(bake));
     pool = &bake->pool;
     while( pool->arena_count[side] <= k )
     {
         uint32_t buffer = trspk_bake_spare_take(bake, pool->spare_arenas, &pool->spare_arena_count);
         if( !buffer )
-            buffer = trspk_bake_pool_create(bake, TRSPK_BAKE_ARENA_VERTICES);
+            buffer = trspk_bake_pool_create(bake, trspk_bake_arena_vertices(bake), false);
         if( !buffer )
             return 0u;
         pool->arenas[side][pool->arena_count[side]++] = buffer;
@@ -314,7 +315,7 @@ trspk_bake_page_write(
     {
         uint32_t buffer = trspk_bake_spare_take(bake, pool->spare_pages, &pool->spare_page_count);
         if( !buffer )
-            buffer = trspk_bake_pool_create(bake, TRSPK_PAGE_VERTICES);
+            buffer = trspk_bake_pool_create(bake, TRSPK_PAGE_VERTICES, true);
         if( !buffer )
             return 0u;
         pool->pages[pool->page_count] = buffer;
@@ -331,7 +332,7 @@ trspk_bake_page_write(
      * page, not the buffer); the old one is held from its last draw. */
     fresh = trspk_bake_spare_take(bake, pool->spare_pages, &pool->spare_page_count);
     if( !fresh )
-        fresh = trspk_bake_pool_create(bake, TRSPK_PAGE_VERTICES);
+        fresh = trspk_bake_pool_create(bake, TRSPK_PAGE_VERTICES, true);
     if( !fresh )
         return 0u;
     *out_previous = pool->pages[page];
@@ -451,14 +452,14 @@ trspk_bake_pool_step(struct TRSPK_Bake* bake)
         if( build->world.batch && trspk_batch32_vbo(build->world.batch)->vertex_count > want_vertices )
             want_vertices = trspk_batch32_vbo(build->world.batch)->vertex_count;
         want_vertices += want_vertices / 16u;
-        want = (want_vertices + TRSPK_BAKE_ARENA_VERTICES - 1u) / TRSPK_BAKE_ARENA_VERTICES;
-        if( want > TRSPK_BAKE_ARENA_MAX )
-            want = TRSPK_BAKE_ARENA_MAX;
+        want = (want_vertices + trspk_bake_arena_vertices(bake) - 1u) / trspk_bake_arena_vertices(bake);
+        if( want > trspk_bake_arena_max(bake) )
+            want = trspk_bake_arena_max(bake);
         if( pool->arena_count[TRSPK_BAKE_SIDE_STAGE] + pool->spare_arena_count < want &&
             trspk_bake_pool_arena_total(bake) < trspk_bake_pool_arena_cap(bake) &&
             pool->spare_arena_count < TRSPK_BAKE_SPARE_MAX )
         {
-            uint32_t const buffer = trspk_bake_pool_create(bake, TRSPK_BAKE_ARENA_VERTICES);
+            uint32_t const buffer = trspk_bake_pool_create(bake, trspk_bake_arena_vertices(bake), false);
             if( buffer )
             {
                 trspk_bake_spare_push(
@@ -516,6 +517,18 @@ trspk_bake_init(
     bake->backend = *backend;
     bake->caps = caps;
     bake->pooled = backend->buffer_create != NULL;
+    if( bake->pooled )
+    {
+        /* The back end's arena: whole pages, a power of two, at most 8. */
+        assert(caps.arena_pages >= 1u);
+        assert(caps.arena_pages <= 8u);
+        assert((caps.arena_pages & (caps.arena_pages - 1u)) == 0u);
+        bake->pool.arena_shift = TRSPK_PAGE_SHIFT;
+        while( (1u << (bake->pool.arena_shift - TRSPK_PAGE_SHIFT)) < caps.arena_pages )
+            bake->pool.arena_shift++;
+    }
+    else
+        bake->pool.arena_shift = TRSPK_PAGE_SHIFT;
     trspk_bake_prof_attach(bake);
 }
 
@@ -674,7 +687,7 @@ trspk_bake_event(
         /* The builds' arenas go with them; the retired build's are given
          * back by the next step (stage_release), held from its last draw. */
         struct TRSPK_BakePool* pool = &bake->pool;
-        for( uint32_t k = 0u; k < TRSPK_BAKE_ARENA_MAX; k++ )
+        for( uint32_t k = 0u; k < TRSPK_BAKE_BUILD_PAGE_MAX; k++ )
         {
             uint32_t const arena = pool->arenas[0][k];
             pool->arenas[0][k] = pool->arenas[1][k];
@@ -874,9 +887,9 @@ trspk_bake_stage_room(struct TRSPK_Bake const* bake)
     arenas = pool->arena_count[TRSPK_BAKE_SIDE_STAGE] + (pool->arena_made_this_step ? 0u : 1u);
     for( uint32_t i = 0u; i < pool->spare_arena_count; i++ )
         arenas += trspk_bake_spare_ready(bake, &pool->spare_arenas[i]) ? 1u : 0u;
-    if( arenas >= TRSPK_BAKE_ARENA_MAX )
+    if( arenas >= trspk_bake_arena_max(bake) )
         return UINT32_MAX;
-    return arenas * TRSPK_BAKE_ARENA_VERTICES;
+    return arenas * trspk_bake_arena_vertices(bake);
 }
 
 uint64_t
@@ -1069,7 +1082,7 @@ trspk_bake_frame(
             uint32_t const vertices = trspk_batch32_vbo(build->world.batch)->vertex_count;
             trspk_bake_pool_return_arenas(bake,
                 TRSPK_BAKE_SIDE_WORLD,
-                (vertices + TRSPK_BAKE_ARENA_VERTICES - 1u) / TRSPK_BAKE_ARENA_VERTICES,
+                (vertices + trspk_bake_arena_vertices(bake) - 1u) / trspk_bake_arena_vertices(bake),
                 bake->world_drawn_ever,
                 bake->world_drawn_frame);
         }

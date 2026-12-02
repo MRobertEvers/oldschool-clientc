@@ -157,6 +157,10 @@ struct TRSPK_BakeCaps
      * them). False on a lane that reads them every frame (the ES2/ES3
      * painters) or keeps them for a device reset (D3D9, GL3 here). */
     bool free_after_upload;
+    /* THE GPU POOL's unit for a world build: whole pages, a power of two
+     * up to 8 (TRSPK_BAKE_BUILD_PAGE_MAX / arena_pages arenas a build).
+     * Read only with backend.buffer_create. */
+    uint32_t arena_pages;
     /* The GPU world bytes two builds may hold together; with
      * free_after_upload the job's stage decision is in these bytes
      * (ToriDraw_SceneStageGpu), not the heap. trspk_bake_gpu_cap_bytes. */
@@ -179,10 +183,14 @@ trspk_bake_gpu_cap_bytes(
  * buffers. The back end only makes and deletes buffers of the two sizes
  * below (backend.buffer_create / _delete); everything else is here.
  *
- *   ARENAS     a world build's vertices, TRSPK_BAKE_ARENA_VERTICES each: the
- *              build's vertex v is vertex (v & mask) of its arena
- *              (v >> TRSPK_BAKE_ARENA_SHIFT). A record never crosses a page,
+ *   ARENAS     a world build's vertices, in units the BACK END declares
+ *              (caps.arena_pages whole pages: 4, 13 MiB at 52 B, on the
+ *              ES3 lanes; one page would suit the paged WebGL1/GLES2): the
+ *              build's vertex v is vertex trspk_bake_arena_offset(v) of
+ *              arena trspk_bake_arena_of(v). A record never crosses a page,
  *              and an arena is whole pages, so a record never crosses one.
+ *              Nothing here assumes the lane drops its CPU copy: a lane
+ *              that keeps its pages (the painters) uses the pool as is.
  *              A build takes its arenas as its upload reaches them; a swap
  *              exchanges the two builds' lists; a retired, cancelled or
  *              cleared build gives them back; a rebuild creates NO buffer
@@ -210,11 +218,9 @@ trspk_bake_gpu_cap_bytes(
  *     held ones against the cap (ToriDraw_SceneSetStageGpu).
  * Frame steps and counts only: a frame-locked run reads no clock here.
  */
-#define TRSPK_BAKE_ARENA_PAGES 4u
-#define TRSPK_BAKE_ARENA_SHIFT (TRSPK_PAGE_SHIFT + 2u)
-#define TRSPK_BAKE_ARENA_VERTICES (1u << TRSPK_BAKE_ARENA_SHIFT)
-/* Arenas one build may hold: 192 pages, 2.9x the densest region seen (67). */
-#define TRSPK_BAKE_ARENA_MAX 48u
+/* Pages one build may hold, in whatever arenas: 2.9x the densest region
+ * seen (67). The arena lists are sized for one-page arenas. */
+#define TRSPK_BAKE_BUILD_PAGE_MAX 192u
 /* Pages of the retained static group: the pose cache's cap is 32 pages on a
  * desktop (TRSPK_POSE_CACHE_VERTICES), 8 on a low-memory device. */
 #define TRSPK_BAKE_POSE_PAGE_MAX 96u
@@ -227,17 +233,6 @@ trspk_bake_gpu_cap_bytes(
  * session), whose arenas are then made again one a frame ahead of need. */
 #define TRSPK_BAKE_POOL_QUIET_FRAMES 600u
 
-static inline uint32_t
-trspk_bake_arena_of(uint32_t vertex)
-{
-    return vertex >> TRSPK_BAKE_ARENA_SHIFT;
-}
-
-static inline uint32_t
-trspk_bake_arena_offset(uint32_t vertex)
-{
-    return vertex & (TRSPK_BAKE_ARENA_VERTICES - 1u);
-}
 
 /* A spare buffer and the frame step from which it may be written. */
 struct TRSPK_BakeSpare
@@ -249,13 +244,15 @@ struct TRSPK_BakeSpare
 struct TRSPK_BakePool
 {
     /* Each build's arenas, in order (side TRSPK_BAKE_SIDE_*). */
-    uint32_t arenas[2][TRSPK_BAKE_ARENA_MAX];
+    uint32_t arenas[2][TRSPK_BAKE_BUILD_PAGE_MAX];
     uint32_t arena_count[2];
     /* The last frame step that drew the STAGE side's arenas: after a swap
      * they are the retired build's. */
     uint32_t stage_drawn_frame;
     bool stage_drawn;
     struct TRSPK_BakeSpare spare_arenas[TRSPK_BAKE_SPARE_MAX];
+    /* The back end's arena: 2^arena_shift vertices (caps.arena_pages). */
+    uint32_t arena_shift;
     uint32_t spare_arena_count;
     /* The static group's page buffers; the frame step each was last drawn,
      * and the one before that (a page is marked drawn as the frame places
@@ -324,11 +321,11 @@ struct TRSPK_BakeBackend
      * black box or the log (NULL: nowhere). */
     void (*report)(void* ctx, char const* kind, char const* json);
     /* Optional, THE GPU POOL (both or neither): make a GPU buffer of
-     * `vertices` (TRSPK_BAKE_ARENA_VERTICES or TRSPK_PAGE_VERTICES) x
-     * caps.vertex_bytes, contents undefined; 0 when the GPU refused (the back
-     * end reports that itself). Delete one. Without them the lane keeps one
-     * buffer per build and the pool is not used. */
-    uint32_t (*buffer_create)(void* ctx, uint32_t vertices);
+     * `vertices` x caps.vertex_bytes -- an arena (`arena`) or a static-group
+     * page -- contents undefined; 0 when the GPU refused (the back end
+     * reports that itself). Making one is never a GPU reset. Delete one.
+     * Without them the lane keeps one buffer per build, no pool. */
+    uint32_t (*buffer_create)(void* ctx, uint32_t vertices, bool arena);
     void (*buffer_delete)(void* ctx, uint32_t buffer);
 };
 
@@ -381,6 +378,35 @@ struct TRSPK_Bake
     bool pooled;
     struct TRSPK_BakePool pool;
 };
+
+/* THE GPU POOL's arena, in this back end's unit. */
+static inline uint32_t
+trspk_bake_arena_vertices(struct TRSPK_Bake const* bake)
+{
+    return 1u << bake->pool.arena_shift;
+}
+
+static inline uint32_t
+trspk_bake_arena_of(
+    struct TRSPK_Bake const* bake,
+    uint32_t vertex)
+{
+    return vertex >> bake->pool.arena_shift;
+}
+
+static inline uint32_t
+trspk_bake_arena_offset(
+    struct TRSPK_Bake const* bake,
+    uint32_t vertex)
+{
+    return vertex & (trspk_bake_arena_vertices(bake) - 1u);
+}
+
+static inline uint32_t
+trspk_bake_arena_max(struct TRSPK_Bake const* bake)
+{
+    return TRSPK_BAKE_BUILD_PAGE_MAX >> (bake->pool.arena_shift - TRSPK_PAGE_SHIFT);
+}
 
 void
 trspk_bake_init(

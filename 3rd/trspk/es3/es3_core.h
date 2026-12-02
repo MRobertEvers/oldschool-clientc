@@ -219,7 +219,7 @@ struct TRSPK_PoseKey;
  *   ES3_STATIC_PAGE_BINDING + p  page p of the static group (TRSPK_PAGE_VERTICES
  *                                vertices; a slot never crosses a page)
  *   ES3_WORLD_BINDING + k        arena k of the drawn world build
- *                                (TRSPK_BAKE_ARENA_VERTICES; a record never
+ *                                (ES3_ARENA_PAGES pages; a record never
  *                                crosses one)
  *   ES3_FRAME_STREAM_BINDING     the painter's actors
  *
@@ -227,9 +227,14 @@ struct TRSPK_PoseKey;
  * ES3_WORLD_BINDING` test still means "a model arena pose", and `>=` "the
  * world build or the frame stream".
  */
+/* The pool's arena on this lane (caps.arena_pages): 4 pages, 13 MiB at 52 B
+ * a vertex, 3.6 ms to make on an Iris Xe (ANGLE Vulkan); 8 pages measured
+ * 6.3 ms, a third of a 60 Hz frame for one creation. */
+#define ES3_ARENA_PAGES 4u
+#define ES3_WORLD_ARENA_MAX (TRSPK_BAKE_BUILD_PAGE_MAX / ES3_ARENA_PAGES)
 #define ES3_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT
 #define ES3_WORLD_BINDING (ES3_STATIC_PAGE_BINDING + TRSPK_BAKE_POSE_PAGE_MAX)
-#define ES3_FRAME_STREAM_BINDING (ES3_WORLD_BINDING + TRSPK_BAKE_ARENA_MAX)
+#define ES3_FRAME_STREAM_BINDING (ES3_WORLD_BINDING + ES3_WORLD_ARENA_MAX)
 #define ES3_BINDING_COUNT (ES3_FRAME_STREAM_BINDING + 1u)
 
 static inline bool

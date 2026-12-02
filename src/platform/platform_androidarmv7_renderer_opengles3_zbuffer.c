@@ -1743,11 +1743,11 @@ es3_zbuffer_place_static_world(
     /* The record's arena is its binding; its indices are arena-relative
      * (core/trspk_bake.h: a record never crosses an arena). The CPU source
      * stays the whole build's. */
-    placement->binding = ES3_WORLD_BINDING + trspk_bake_arena_of(static_placement.vertex_base);
+    placement->binding = ES3_WORLD_BINDING + trspk_bake_arena_of(&renderer->bake, static_placement.vertex_base);
     placement->entry_index = static_placement.entry_index;
     placement->entry_vertex_count = static_placement.vertex_count;
     placement->chunk_base = static_placement.vertex_base;
-    placement->absolute_base = trspk_bake_arena_offset(static_placement.vertex_base);
+    placement->absolute_base = trspk_bake_arena_offset(&renderer->bake, static_placement.vertex_base);
     *out_vertex_base = static_placement.vertex_base;
     return 1;
 }

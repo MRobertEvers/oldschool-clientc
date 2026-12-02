@@ -1535,9 +1535,9 @@ es3_upload_build(
     end = vbo->dirty_end < count ? vbo->dirty_end : count;
     while( first < end )
     {
-        uint32_t const arena = trspk_bake_arena_of(first);
-        uint32_t const arena_first = arena << TRSPK_BAKE_ARENA_SHIFT;
-        uint32_t const run_end = end - arena_first < TRSPK_BAKE_ARENA_VERTICES ? end : arena_first + TRSPK_BAKE_ARENA_VERTICES;
+        uint32_t const arena = trspk_bake_arena_of(&renderer->bake, first);
+        uint32_t const arena_first = arena * trspk_bake_arena_vertices(&renderer->bake);
+        uint32_t const run_end = end - arena_first < trspk_bake_arena_vertices(&renderer->bake) ? end : arena_first + trspk_bake_arena_vertices(&renderer->bake);
         GLuint const buffer = (GLuint)trspk_bake_arena_take(&renderer->bake, side, arena);
         size_t byte_count;
         if( !buffer )
@@ -1854,7 +1854,7 @@ es3_bake_stage_prepared(
         build->stage.record_count,
         trspk_batch32_vbo(build->stage.batch)->vertex_count,
         trspk_batch32_vbo(build->world.batch)->vertex_count,
-        trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * TRSPK_BAKE_ARENA_VERTICES,
+        trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * trspk_bake_arena_vertices(&renderer->bake),
         renderer->stage_prefill_frames);
     if( renderer->rebuild_log )
         es3_report_line(
@@ -1862,7 +1862,7 @@ es3_bake_stage_prepared(
             batch_id,
             build->stage.record_count,
             trspk_batch32_vbo(build->stage.batch)->vertex_count,
-            trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * TRSPK_BAKE_ARENA_VERTICES,
+            trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * trspk_bake_arena_vertices(&renderer->bake),
             renderer->stage_prefill_frames);
 }
 
@@ -1875,11 +1875,11 @@ es3_bake_stage_prepared(
 static uint32_t
 es3_bake_buffer_create(
     void* ctx,
-    uint32_t vertices)
+    uint32_t vertices,
+    bool arena)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
     uint64_t const bytes = (uint64_t)vertices * renderer->vertex_size;
-    bool const arena = vertices == TRSPK_BAKE_ARENA_VERTICES;
     GLuint buffer = 0u;
     if( !renderer->gl_context )
         return 0u;
@@ -1902,7 +1902,7 @@ es3_bake_buffer_create(
     renderer->pool_create_failed = false;
     if( arena )
     {
-        uint64_t const arena_bytes = (uint64_t)TRSPK_BAKE_ARENA_VERTICES * renderer->vertex_size;
+        uint64_t const arena_bytes = (uint64_t)trspk_bake_arena_vertices(&renderer->bake) * renderer->vertex_size;
         ToriPlatformWeb_Telemetry(
             "gpu_world_alloc",
             "{\"renderer\":\"webgl2\",\"ok\":1,\"bytes\":%llu,\"vertices\":%u,"
@@ -2075,6 +2075,7 @@ es3_bake_caps(const struct TRSPK_Renderer_ES3* renderer)
     caps.stage_prebake = !renderer->low_memory;
     caps.vertex_bytes = renderer->vertex_size;
     caps.layout = es3_bake_layout(renderer->vertex_format);
+    caps.arena_pages = ES3_ARENA_PAGES;
     return caps;
 }
 
@@ -3994,12 +3995,12 @@ es3_report_retained_memory(struct TRSPK_Renderer_ES3* renderer)
         (double)world_vbo_cpu / 1048576.0,
         trspk_batch32_entry_count(renderer->build.world.batch),
         (double)world_tri_cpu / 1048576.0,
-        (double)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_WORLD) * TRSPK_BAKE_ARENA_VERTICES *
+        (double)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_WORLD) * trspk_bake_arena_vertices(&renderer->bake) *
             renderer->vertex_size / 1048576.0,
         renderer->build.stage.batch ? (double)trspk_batch32_vbo(renderer->build.stage.batch)->capacity *
                                           renderer->vertex_size / 1048576.0
                                     : 0.0,
-        (double)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * TRSPK_BAKE_ARENA_VERTICES *
+        (double)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * trspk_bake_arena_vertices(&renderer->bake) *
             renderer->vertex_size / 1048576.0,
         (double)group_vbo_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,
         (double)group_tri_cpu[TRSPK_VBO_GROUP_STATIC] / 1048576.0,

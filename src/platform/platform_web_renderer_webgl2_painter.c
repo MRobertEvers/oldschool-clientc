@@ -615,12 +615,12 @@ es3p_draw_model(
             return;
         renderer->stat_static_page += 1.0;
         /* The record's arena is its binding (core/trspk_bake.h). */
-        binding = ES3_WORLD_BINDING + trspk_bake_arena_of(static_placement.vertex_base);
+        binding = ES3_WORLD_BINDING + trspk_bake_arena_of(&renderer->bake, static_placement.vertex_base);
         placement.entry_index = static_placement.entry_index;
         placement.entry_vertex_count = static_placement.vertex_count;
         vertex_base = static_placement.vertex_base;
         chunk_base = static_placement.vertex_base;
-        absolute_base = trspk_bake_arena_offset(static_placement.vertex_base);
+        absolute_base = trspk_bake_arena_offset(&renderer->bake, static_placement.vertex_base);
     }
     else if( !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
