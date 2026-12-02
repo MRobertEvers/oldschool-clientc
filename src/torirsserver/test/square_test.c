@@ -26,6 +26,7 @@
 #include "torirs_server.h"
 #include "torirs_server_content.h"
 #include "torirs_server_scene.h"
+#include "test_server_cache.h"
 
 #include "engine/world_builder/collision_map.h"
 
@@ -83,7 +84,7 @@ static const struct
 };
 
 static void
-test_static_corners(const char* cache_dir)
+test_static_corners(struct RSCache_Dat2Disk* disk)
 {
     printf("store vs one build across each edge\n");
     for( size_t i = 0; i < sizeof(k_corners) / sizeof(k_corners[0]); i++ )
@@ -93,15 +94,15 @@ test_static_corners(const char* cache_dir)
         int zone_z = k_corners[i].z >> 3;
         int ok;
 
-        if( !ToriRSServer_SceneBuild(cache_dir, zone_x, zone_z) )
+        if( !ToriRSServer_SceneBuild(disk, zone_x, zone_z) )
         {
             CHECK(0, "%s: the window builds", k_corners[i].name);
             continue;
         }
-        ok = ToriRSServer_SceneDebugCompareFresh(cache_dir, zone_x, zone_z, &compare);
+        ok = ToriRSServer_SceneDebugCompareFresh(disk, zone_x, zone_z, &compare);
         /* The routes are searched in the bound window's region, which the
          * fresh comparison just left exactly where the window is. */
-        ok = ok && ToriRSServer_SceneDebugCompareRoutes(cache_dir, zone_x, zone_z, &compare);
+        ok = ok && ToriRSServer_SceneDebugCompareRoutes(disk, zone_x, zone_z, &compare);
         CHECK(ok && compare.tiles > 0 && compare.tile_mismatches == 0,
               "%s: %d tile flags (4 levels, walk and boat) match, %d differ", k_corners[i].name,
               compare.tiles, compare.tile_mismatches);
@@ -125,28 +126,30 @@ static int g_tick = 1000;
  * ones before it. */
 static void
 reload_around(
+    struct RSCache_Dat2Disk* disk,
     int x,
     int z)
 {
     for( int dx = -1; dx <= 1; dx++ )
         for( int dz = -1; dz <= 1; dz++ )
-            ToriRSServer_SceneDebugReloadSquare((x >> 6) + dx, (z >> 6) + dz);
+            ToriRSServer_SceneDebugReloadSquare(disk, (x >> 6) + dx, (z >> 6) + dz);
 }
 
 /* Drop and reload every square around (x, z) except the one holding it. */
 static void
 reload_neighbours(
+    struct RSCache_Dat2Disk* disk,
     int x,
     int z)
 {
     for( int dx = -1; dx <= 1; dx++ )
         for( int dz = -1; dz <= 1; dz++ )
             if( dx || dz )
-                ToriRSServer_SceneDebugReloadSquare((x >> 6) + dx, (z >> 6) + dz);
+                ToriRSServer_SceneDebugReloadSquare(disk, (x >> 6) + dx, (z >> 6) + dz);
 }
 
 static void
-test_runtime_edge(const char* cache_dir)
+test_runtime_edge(struct RSCache_Dat2Disk* disk)
 {
     int removed = 0;
     int turned = 0;
@@ -154,7 +157,7 @@ test_runtime_edge(const char* cache_dir)
     printf("a change to a loc that crosses an edge\n");
     for( size_t i = 0; i < sizeof(k_corners) / sizeof(k_corners[0]); i++ )
     {
-        ToriRSServer_SceneBuild(cache_dir, k_corners[i].x >> 3, k_corners[i].z >> 3);
+        ToriRSServer_SceneBuild(disk, k_corners[i].x >> 3, k_corners[i].z >> 3);
         /* The four squares meeting at the corner, two locs from each. */
         for( int q = 0; q < 4; q++ )
         {
@@ -171,7 +174,7 @@ test_runtime_edge(const char* cache_dir)
                 if( !loc )
                     continue;
                 was = *loc;
-                reload_around(was.x, was.z);
+                reload_around(disk, was.x, was.z);
                 handle = ToriRSServer_SceneFindLocExact(was.x, was.z, was.level, was.shape);
                 CHECK(ToriRSServer_SceneLoc(handle) != NULL, "%s: loc %d at %d,%d is there again",
                       k_corners[i].name, was.loc_id, was.x, was.z);
@@ -181,12 +184,12 @@ test_runtime_edge(const char* cache_dir)
                      * whatever shared those bits keeps them. */
                     CHECK(ToriRSServer_SceneRemoveLoc(handle), "%s: removed loc %d at %d,%d",
                           k_corners[i].name, was.loc_id, was.x, was.z);
-                    differ = ToriRSServer_SceneDebugCheckChange(cache_dir, was.x, was.z, was.level,
+                    differ = ToriRSServer_SceneDebugCheckChange(disk, was.x, was.z, was.level,
                                                                 was.shape, -1, 0);
                     CHECK(differ == 0, "  the store equals the same removal on one build (%d differ)",
                           differ);
-                    reload_neighbours(was.x, was.z);
-                    differ = ToriRSServer_SceneDebugCheckChange(cache_dir, was.x, was.z, was.level,
+                    reload_neighbours(disk, was.x, was.z);
+                    differ = ToriRSServer_SceneDebugCheckChange(disk, was.x, was.z, was.level,
                                                                 was.shape, -1, 0);
                     CHECK(differ == 0,
                           "  and still does after its neighbours were dropped and loaded (%d differ)",
@@ -202,12 +205,12 @@ test_runtime_edge(const char* cache_dir)
                     CHECK(ToriRSServer_SceneReplaceLoc(handle, was.loc_id, angle),
                           "%s: turned loc %d at %d,%d to angle %d", k_corners[i].name, was.loc_id,
                           was.x, was.z, angle);
-                    differ = ToriRSServer_SceneDebugCheckChange(cache_dir, was.x, was.z, was.level,
+                    differ = ToriRSServer_SceneDebugCheckChange(disk, was.x, was.z, was.level,
                                                                 was.shape, was.loc_id, angle);
                     CHECK(differ == 0, "  the store equals the same turn on one build (%d differ)",
                           differ);
-                    reload_neighbours(was.x, was.z);
-                    differ = ToriRSServer_SceneDebugCheckChange(cache_dir, was.x, was.z, was.level,
+                    reload_neighbours(disk, was.x, was.z);
+                    differ = ToriRSServer_SceneDebugCheckChange(disk, was.x, was.z, was.level,
                                                                 was.shape, was.loc_id, angle);
                     CHECK(differ == 0,
                           "  and still does after its neighbours were dropped and loaded (%d differ)",
@@ -222,7 +225,7 @@ test_runtime_edge(const char* cache_dir)
 }
 
 static void
-test_occupancy_and_unloaded(const char* cache_dir)
+test_occupancy_and_unloaded(struct RSCache_Dat2Disk* disk)
 {
     /* Lumbridge's corner: squares 49/50 meet at 3200,3200. */
     int x = 3199;
@@ -230,7 +233,7 @@ test_occupancy_and_unloaded(const char* cache_dir)
     int all = 1;
 
     printf("occupancy across an edge, and the edge of the loaded world\n");
-    ToriRSServer_SceneBuild(cache_dir, 3200 >> 3, 3200 >> 3);
+    ToriRSServer_SceneBuild(disk, 3200 >> 3, 3200 >> 3);
     /* Only what this window holds: the earlier corners' squares linger. */
     g_tick += 1000;
     ToriRSServer_SceneSquaresSweep(g_tick);
@@ -272,19 +275,19 @@ test_occupancy_and_unloaded(const char* cache_dir)
 }
 
 static void
-test_linger(const char* cache_dir)
+test_linger(struct RSCache_Dat2Disk* disk)
 {
     int held;
     int after;
     struct ToriRSServerSceneCompare compare;
 
     printf("squares linger, drop and come back\n");
-    ToriRSServer_SceneBuild(cache_dir, 3200 >> 3, 3200 >> 3);
+    ToriRSServer_SceneBuild(disk, 3200 >> 3, 3200 >> 3);
     g_tick += 1000;
     ToriRSServer_SceneSquaresSweep(g_tick);
     held = ToriRSServer_SceneSquareCount();
     /* Far away: the window lets go of Lumbridge's squares, which linger. */
-    ToriRSServer_SceneBuild(cache_dir, 2944 >> 3, 3328 >> 3);
+    ToriRSServer_SceneBuild(disk, 2944 >> 3, 3328 >> 3);
     ToriRSServer_SceneSquaresSweep(++g_tick);
     CHECK(ToriRSServer_SceneSquareCount() > held,
           "squares let go of stay loaded through their linger (%d loaded)",
@@ -293,8 +296,8 @@ test_linger(const char* cache_dir)
     ToriRSServer_SceneSquaresSweep(g_tick);
     after = ToriRSServer_SceneSquareCount();
     CHECK(after <= held, "and are dropped after it (%d loaded, the window holds %d)", after, held);
-    ToriRSServer_SceneBuild(cache_dir, 3200 >> 3, 3200 >> 3);
-    CHECK(ToriRSServer_SceneDebugCompareFresh(cache_dir, 3200 >> 3, 3200 >> 3, &compare) &&
+    ToriRSServer_SceneBuild(disk, 3200 >> 3, 3200 >> 3);
+    CHECK(ToriRSServer_SceneDebugCompareFresh(disk, 3200 >> 3, 3200 >> 3, &compare) &&
               compare.tile_mismatches == 0 && compare.step_mismatches == 0,
           "Lumbridge loaded again matches one build (%d tiles, %d steps differ)",
           compare.tile_mismatches, compare.step_mismatches);
@@ -307,6 +310,7 @@ main(void)
     char content_scratch[512];
     const char* cache_dir;
     const char* content_dir;
+    struct RSCache_Dat2Disk* disk;
 
     cache_dir = resolve_dir(TORIRSSERVER_CACHE_DIR_DEFAULT, cache_scratch, sizeof(cache_scratch));
     content_dir = resolve_dir("OSRS-Content/osrs-content", content_scratch,
@@ -318,12 +322,19 @@ main(void)
         return 1;
     }
 
-    test_static_corners(cache_dir);
-    test_runtime_edge(cache_dir);
-    test_occupancy_and_unloaded(cache_dir);
-    test_linger(cache_dir);
+    disk = TestServerCache_Open(cache_dir);
+    if( !disk )
+    {
+        CHECK(0, "the cache opened");
+        return 1;
+    }
+    test_static_corners(disk);
+    test_runtime_edge(disk);
+    test_occupancy_and_unloaded(disk);
+    test_linger(disk);
 
     ToriRSServer_SceneWindowsShutdown();
+    RSCache_Dat2DiskFree(disk);
     ToriRSServer_ContentFree();
     if( g_fail )
     {

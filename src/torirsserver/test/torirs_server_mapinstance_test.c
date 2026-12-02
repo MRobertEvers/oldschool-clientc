@@ -1,6 +1,7 @@
 /* Session-local map-instance flags and integer registers. */
 
 #include "torirs_server_mapinstance.h"
+#include "test_server_cache.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -25,11 +26,17 @@ int
 main(int argc, char** argv)
 {
     const char* cache_dir = argc > 1 ? argv[1] : "cache.osrs239";
+    struct RSCache_Dat2Disk* disk = TestServerCache_Open(cache_dir);
     int handle;
     int recycled;
 
+    if( !disk )
+    {
+        printf("  FAIL no cache at %s\n", cache_dir);
+        return 1;
+    }
     ToriRSServer_MapInstanceReset();
-    handle = ToriRSServer_MapInstanceAlloc(cache_dir, 8, 8);
+    handle = ToriRSServer_MapInstanceAlloc(disk, 8, 8);
     CHECK_EQ(handle > 0, 1, "instance allocated");
     CHECK_EQ(ToriRSServer_MapInstanceSetOwner(handle, 77), 1, "instance owner writes");
     CHECK_EQ(ToriRSServer_MapInstanceFindOwner(77, 0), handle,
@@ -72,11 +79,11 @@ main(int argc, char** argv)
     CHECK_EQ(ToriRSServer_MapInstanceSetLingerGroup(handle, 9), 1, "linger group writes");
     CHECK_EQ(ToriRSServer_MapInstanceLingerGroup(handle), 9, "linger group reads");
 
-    CHECK_EQ(ToriRSServer_MapInstanceFree(handle), 1, "instance freed");
+    CHECK_EQ(ToriRSServer_MapInstanceFree(disk, handle), 1, "instance freed");
     CHECK_EQ(ToriRSServer_MapInstanceLinger(handle), 0, "dead handle lingers zero");
     CHECK_EQ(ToriRSServer_MapInstanceLingerGroup(handle), 0, "dead handle has no group");
     CHECK_EQ(ToriRSServer_MapInstanceVarGet(handle, 0), 0, "dead instance reads zero");
-    recycled = ToriRSServer_MapInstanceAlloc(cache_dir, 8, 8);
+    recycled = ToriRSServer_MapInstanceAlloc(disk, 8, 8);
     CHECK_EQ(recycled, handle, "allocator recycled handle");
     CHECK_EQ(ToriRSServer_MapInstanceVarGet(recycled, 0), 0,
              "recycled instance erased first register");

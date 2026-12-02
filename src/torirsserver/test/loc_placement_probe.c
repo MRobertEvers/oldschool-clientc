@@ -18,6 +18,7 @@
  */
 
 #include "torirs_server_scene.h"
+#include "test_server_cache.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,6 +40,7 @@ int
 main(int argc, char** argv)
 {
     const char* cache_dir;
+    struct RSCache_Dat2Disk* disk;
     int loc_id, x, z, radius = -1, slot, found = 0;
 
     if( argc < 5 )
@@ -54,7 +56,13 @@ main(int argc, char** argv)
     if( argc > 5 )
         radius = atoi(argv[5]);
 
-    if( !ToriRSServer_SceneBuild(cache_dir, x >> 3, z >> 3) )
+    disk = TestServerCache_Open(cache_dir);
+    if( !disk )
+    {
+        fprintf(stderr, "loc_placement_probe: no cache at %s\n", cache_dir);
+        return 1;
+    }
+    if( !ToriRSServer_SceneBuild(disk, x >> 3, z >> 3) )
     {
         fprintf(stderr, "loc_placement_probe: could not build a scene at %d,%d\n", x, z);
         return 1;

@@ -102,13 +102,15 @@ ToriRSServer_MapInstanceSetChangeHook(ToriRSServerMapInstanceChangeHook hook)
 
 static void
 mapinstance_changed(
+    struct RSCache_Dat2Disk* disk,
     int square_x,
     int square_z,
     int square_w,
     int square_h)
 {
+    assert(disk);
     if( g_change_hook && square_w > 0 && square_h > 0 )
-        g_change_hook(square_x * 64, square_z * 64, (square_x + square_w) * 64 - 1,
+        g_change_hook(disk, square_x * 64, square_z * 64, (square_x + square_w) * 64 - 1,
                       (square_z + square_h) * 64 - 1);
 }
 
@@ -169,45 +171,22 @@ mapinstance_mark_squares(
 /* The pool                                                            */
 /* ------------------------------------------------------------------ */
 
+/*
+ * Which squares the cache ships, so an instance never lands on real map: a
+ * sweep of every name in the map table, 7.5 ms on an open handle (rev 243).
+ * Once per process, on the first alloc, from the server's own handle -- not
+ * at boot, where every embedded login would pay it for instances it may never
+ * ask for. It used to open the cache directory for itself.
+ */
 static void
-mapinstance_scan_pool(const char* cache_dir)
+mapinstance_scan_pool(struct RSCache_Dat2Disk* disk)
 {
-    struct RSCache profile = RSCache_ProfileZero();
-    struct RSCache_Dat2Disk* disk;
-    char resolved[512];
     int shipped = 0;
 
+    assert(disk);
     if( g_pool_scanned )
         return;
-    /* Latched before the early returns below: a cache that cannot be opened has
-     * an empty pool, and re-sweeping it every alloc would re-print the warning
-     * every time. */
     g_pool_scanned = 1;
-
-    snprintf(resolved, sizeof(resolved), "%s", cache_dir);
-    disk = RSCache_Dat2DiskNewFromDirectory(resolved);
-    if( !disk )
-    {
-        /* Same ../ fallback as every other cache loader here: run from src/ or
-         * from the repo root. */
-        snprintf(resolved, sizeof(resolved), "../%s", cache_dir);
-        disk = RSCache_Dat2DiskNewFromDirectory(resolved);
-    }
-    if( !disk )
-    {
-        fprintf(stderr,
-                "torirsserver: no cache at %s — map instances unavailable\n",
-                cache_dir);
-        /* Every square reads as used, so alloc fails loudly rather than handing
-         * out coordinates over map it cannot see. */
-        memset(g_square_used, 1, sizeof(g_square_used));
-        return;
-    }
-
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
-    RSCache_Dat2DiskSetProfile(disk, &profile);
 
     for( int x = 0; x < MAPINSTANCE_SQUARES; x++ )
     {
@@ -220,7 +199,6 @@ mapinstance_scan_pool(const char* cache_dir)
         }
     }
 
-    RSCache_Dat2DiskFree(disk);
     if( getenv("TORIRSSERVER_VERBOSE") )
         fprintf(stderr,
                 "torirsserver: map-instance pool — %d squares shipped by the cache, sweep starts at "
@@ -268,7 +246,8 @@ ToriRSServer_MapInstanceRotateToSrc(
     int* out_sx,
     int* out_sz)
 {
-    assert(out_sx && out_sz);
+    assert(out_sx);
+    assert(out_sz);
     switch( rotation & 3 )
     {
     case 1:
@@ -300,7 +279,8 @@ ToriRSServer_MapInstanceRotateToDst(
     int* out_dx,
     int* out_dz)
 {
-    assert(out_dx && out_dz);
+    assert(out_dx);
+    assert(out_dz);
     if( size_x < 1 )
         size_x = 1;
     if( size_z < 1 )
@@ -400,7 +380,7 @@ mapinstance_block_available(
 
 int
 ToriRSServer_MapInstanceAlloc(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_w,
     int zone_h)
 {
@@ -408,7 +388,7 @@ ToriRSServer_MapInstanceAlloc(
     int square_w;
     int square_h;
 
-    assert(cache_dir);
+    assert(disk);
     if( zone_w < 1 || zone_h < 1 || zone_w > TORIRSSERVER_MAPINSTANCE_ZONES ||
         zone_h > TORIRSSERVER_MAPINSTANCE_ZONES )
         return 0;
@@ -421,7 +401,7 @@ ToriRSServer_MapInstanceAlloc(
     if( slot < 0 )
         return 0;
 
-    mapinstance_scan_pool(cache_dir);
+    mapinstance_scan_pool(disk);
 
     square_w = (zone_w + TORIRSSERVER_MAPINSTANCE_SQUARE_ZONES - 1) / TORIRSSERVER_MAPINSTANCE_SQUARE_ZONES;
     square_h = (zone_h + TORIRSSERVER_MAPINSTANCE_SQUARE_ZONES - 1) / TORIRSSERVER_MAPINSTANCE_SQUARE_ZONES;
@@ -710,7 +690,9 @@ ToriRSServer_MapInstanceSetchunk(
 }
 
 int
-ToriRSServer_MapInstanceBuild(int handle)
+ToriRSServer_MapInstanceBuild(
+    struct RSCache_Dat2Disk* disk,
+    int handle)
 {
     struct ToriRSServerMapInstance* inst = mapinstance_get(handle);
 
@@ -718,7 +700,7 @@ ToriRSServer_MapInstanceBuild(int handle)
         return 0;
     inst->built = 1;
     inst->generation = ++g_instance_generation;
-    mapinstance_changed(inst->square_x, inst->square_z, inst->square_w, inst->square_h);
+    mapinstance_changed(disk, inst->square_x, inst->square_z, inst->square_w, inst->square_h);
     return 1;
 }
 
@@ -738,7 +720,8 @@ ToriRSServer_MapInstanceBase(
 {
     struct ToriRSServerMapInstance* inst = mapinstance_get(handle);
 
-    assert(out_x && out_z);
+    assert(out_x);
+    assert(out_z);
     if( !inst )
         return 0;
     *out_x = inst->base_x;
@@ -756,7 +739,10 @@ ToriRSServer_MapInstanceBounds(
 {
     struct ToriRSServerMapInstance* inst = mapinstance_get(handle);
 
-    assert(out_x && out_z && out_width && out_height);
+    assert(out_x);
+    assert(out_z);
+    assert(out_width);
+    assert(out_height);
     if( !inst )
         return 0;
     *out_x = inst->base_x;
@@ -767,7 +753,9 @@ ToriRSServer_MapInstanceBounds(
 }
 
 int
-ToriRSServer_MapInstanceFree(int handle)
+ToriRSServer_MapInstanceFree(
+    struct RSCache_Dat2Disk* disk,
+    int handle)
 {
     struct ToriRSServerMapInstance* inst = mapinstance_get(handle);
 
@@ -788,7 +776,7 @@ ToriRSServer_MapInstanceFree(int handle)
 
         memset(inst, 0, sizeof(*inst));
         /* After the clear: the squares read as ordinary map again. */
-        mapinstance_changed(sx, sz, sw, sh);
+        mapinstance_changed(disk, sx, sz, sw, sh);
     }
     return 1;
 }

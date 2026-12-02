@@ -122,6 +122,8 @@ struct RSCache_ServerPack;
 #include <stdint.h>
 #include <stdlib.h>
 
+struct RSCache_Dat2Disk;
+
 struct ToriRSServerConn;
 struct ToriRSServerSession;
 struct ToriRSServerSceneWindow;
@@ -2121,6 +2123,7 @@ ToriRSServer_WorldEventSet(
 int
 ToriRSServer_SplitInit(
     struct SSVM_State* state,
+    struct RSCache_Dat2Disk* disk,
     const char* text,
     int max_width,
     int lines_per_page,
@@ -5519,6 +5522,19 @@ struct ToriRSServerPlayerFreeCmd
 struct ToriRSServer
 {
     /*
+     * The world's cache, opened once by whoever made this server
+     * (ToriRSServer_CacheOpen: main, the embedded host, the selftest) and
+     * closed when it is done with it (ToriRSServer_CacheClose). Every module
+     * that reads the cache reads it through this handle: the scene's map
+     * squares, the map-instance pool's sweep, the chat split's font metrics,
+     * scriptrun's bots. Nothing opens the cache directory for itself.
+     *
+     * Read-only: nothing in the server writes to the cache. NULL when no cache
+     * was found at the configured directory; the world then runs without
+     * collision or map instances, and ToriRSServer_CacheOpen said so once.
+     */
+    struct RSCache_Dat2Disk* cache;
+    /*
      * Where this world's bytes go, or NULL for a world with no client at all —
      * which is what the selftest runs, and what makes every encoder testable
      * without a socket.
@@ -6210,6 +6226,34 @@ void
 ToriRSServer_WorldSetCacheDir(const char* dir);
 const char*
 ToriRSServer_WorldCacheDir(void);
+
+/**
+ * Open the world's cache for `srv`, read-only, for as long as `srv` lives:
+ * `cache_dir`, or `../cache_dir` for a server run from src/. Also loads what
+ * belongs to the cache rather than to any one read of it: the map keys beside
+ * it (xteas.json, rscache-global) and the vessel configs.
+ *
+ * Returns 1 with `srv->cache` set, or 0 when there is no cache there; the
+ * server then runs without collision or map instances, and this says so once.
+ * Opening twice is a bug (asserted): one handle per server.
+ */
+int
+ToriRSServer_CacheOpen(
+    struct ToriRSServer* srv,
+    const char* cache_dir);
+
+/** Close what ToriRSServer_CacheOpen opened. A server with no cache is fine. */
+void
+ToriRSServer_CacheClose(struct ToriRSServer* srv);
+
+/**
+ * Close and open the cache again, from the world's cache directory
+ * (ToriRSServer_WorldCacheDir). Only for a cache that changed under the server:
+ * the live reload (ToriRSServer_WorldReloadSquares), after the editor's build
+ * wrote new squares. Returns what ToriRSServer_CacheOpen returns.
+ */
+int
+ToriRSServer_CacheReopen(struct ToriRSServer* srv);
 
 /* ------------------------------------------------------------------ */
 /* Varbits (torirs_server_varbit.c)                                          */

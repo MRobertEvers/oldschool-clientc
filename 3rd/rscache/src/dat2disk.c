@@ -1176,26 +1176,23 @@ dat2disk_new_from_directory(
     int read_only,
     int lazy_tables)
 {
-    if( !directory || !dat2_mode )
-        return NULL;
+    assert(directory);
+    assert(dat2_mode);
 
     struct RSCache_Dat2Disk* disk =
         (struct RSCache_Dat2Disk*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2Disk));
-    if( !disk )
-        return NULL;
+    assert(disk);
 
     memset(disk, 0, sizeof(struct RSCache_Dat2Disk));
     disk->profile = RSCache_ProfileZero();
     disk->profile_set = 0;
     disk->directory = RSCache_Strdup(directory);
-    if( !disk->directory )
-    {
-        RSCACHE_FREE(disk);
-        return NULL;
-    }
+    assert(disk->directory);
 
     char path[1024];
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", directory);
+    /* No cache there is an answer, not a bad argument: callers try a second
+     * directory or run without one. */
     disk->dat2_file = fopen(path, dat2_mode);
     if( !disk->dat2_file )
     {
@@ -1233,8 +1230,7 @@ RSCache_Dat2DiskNewReadOnlyFromDirectory(const char* directory)
 struct RSCache_Dat2Disk*
 RSCache_Dat2DiskNewSparseFromDirectory(const char* directory)
 {
-    if( !directory )
-        return NULL;
+    assert(directory);
 
     char path[1024];
     int path_size = snprintf(path, sizeof(path), "%s/main_file_cache.dat2", directory);
@@ -1258,24 +1254,19 @@ RSCache_Dat2DiskNewFromStore(
     const char* label,
     const struct RSCache_Dat2Store* store)
 {
-    if( !store || !store->get )
-        return NULL;
+    assert(store);
+    assert(store->get);
 
     struct RSCache_Dat2Disk* disk =
         (struct RSCache_Dat2Disk*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2Disk));
-    if( !disk )
-        return NULL;
+    assert(disk);
 
     memset(disk, 0, sizeof(struct RSCache_Dat2Disk));
     disk->profile = RSCache_ProfileZero();
     disk->profile_set = 0;
     disk->store = *store;
     disk->directory = RSCache_Strdup(label ? label : "store");
-    if( !disk->directory )
-    {
-        RSCACHE_FREE(disk);
-        return NULL;
-    }
+    assert(disk->directory);
 
     /* dat2_file stays NULL. It belongs to the file store, and a disk holding
      * both would have two sources of truth for the same archive. */
@@ -1288,8 +1279,7 @@ RSCache_Dat2DiskNewUninitialized(void)
 {
     struct RSCache_Dat2Disk* disk =
         (struct RSCache_Dat2Disk*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2Disk));
-    if( !disk )
-        return NULL;
+    assert(disk);
     memset(disk, 0, sizeof(struct RSCache_Dat2Disk));
     disk->profile = RSCache_ProfileZero();
     disk->profile_set = 0;

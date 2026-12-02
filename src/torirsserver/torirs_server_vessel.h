@@ -416,9 +416,15 @@ ToriRSServer_VesselDisembarkPlayer(
 int
 ToriRSServer_VesselTakeBlocked(struct ToriRSServerVessel* vessel);
 
-/** Release the native vessel configs the first vessel lookup read from the
- *  cache. The boot's teardown (ToriRSServer_BootFree); the next lookup reads
- *  them again. */
+/** Read the native vessel configs (configs/72) from the server's cache.
+ *  Once, when the server opens it (ToriRSServer_CacheOpen); a second call
+ *  replaces the first. */
+struct RSCache_Dat2Disk;
+void
+ToriRSServer_VesselConfigsLoad(struct RSCache_Dat2Disk* disk);
+
+/** Release them: when the server closes its cache (ToriRSServer_CacheClose).
+ *  A lookup after this finds no config, as on a server with no cache. */
 void
 ToriRSServer_VesselConfigsFree(void);
 

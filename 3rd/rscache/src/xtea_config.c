@@ -136,6 +136,8 @@ parse_xtea_entry(
 int
 RSCache_XteaConfigLoadKeys(const char* filename)
 {
+    assert(filename);
+    /* No file is an answer: a cache whose map squares are not encrypted. */
     FILE* file = fopen(filename, "rb");
     if( !file )
         return -1;
@@ -146,22 +148,14 @@ RSCache_XteaConfigLoadKeys(const char* filename)
     fseek(file, 0, SEEK_SET);
 
     char* json = RSCACHE_MALLOC(size + 1);
-    if( !json )
-    {
-        fclose(file);
-        return -1;
-    }
+    assert(json);
 
     fread(json, 1, size, file);
     json[size] = '\0';
     fclose(file);
 
     xtea_keys = RSCACHE_MALLOC(MAX_XTEA_KEYS * sizeof(struct XteaKey));
-    if( !xtea_keys )
-    {
-        RSCACHE_FREE(json);
-        return -1;
-    }
+    assert(xtea_keys);
 
     const char* p = json;
     skip_whitespace(&p);

@@ -12494,8 +12494,15 @@ script_command(
         if( !SSVM_PopInt(state, &font_id) || !SSVM_PopInt(state, &lines_per_page) ||
             !SSVM_PopInt(state, &max_width) || !SSVM_PopStr(state, &text) )
             return 1;
+        /* The glyph widths are the cache's fontmetrics archive. */
+        if( !srv->cache )
+        {
+            SSVM_Abort(state, "split_init: the server has no cache, so no fontmetrics %d",
+                       (int)font_id);
+            return 1;
+        }
         ToriRSServer_SplitInit(
-            state, text, (int)max_width, (int)lines_per_page, (int)font_id);
+            state, srv->cache, text, (int)max_width, (int)lines_per_page, (int)font_id);
         return 1;
     }
 
@@ -14564,7 +14571,8 @@ script_command(
 
         if( !SSVM_PopInt(state, &zone_h) || !SSVM_PopInt(state, &zone_w) )
             return 1;
-        handle = ToriRSServer_MapInstanceAlloc(ToriRSServer_WorldCacheDir(), zone_w, zone_h);
+        /* No cache, no free map: the same 0 an exhausted pool answers. */
+        handle = srv->cache ? ToriRSServer_MapInstanceAlloc(srv->cache, zone_w, zone_h) : 0;
         if( handle && srv->active_player )
             ToriRSServer_MapInstanceSetOwner(handle, srv->active_player->pid + 1);
         SSVM_PushInt(state, handle);
@@ -14742,7 +14750,7 @@ script_command(
 
         if( !SSVM_PopInt(state, &handle) )
             return 1;
-        if( ToriRSServer_MapInstanceBuild(handle) )
+        if( ToriRSServer_MapInstanceBuild(srv->cache, handle) )
             ToriRSServer_WorldMapInstanceBuilt(srv, handle);
         return 1;
     }

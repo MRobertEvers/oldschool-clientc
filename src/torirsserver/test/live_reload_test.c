@@ -1078,6 +1078,7 @@ main(
     ToriRSServer_GateKeyLoad();
 
     srv = ToriMem_Calloc(ToriMem_ServerWorld(), 1, sizeof(*srv));
+    check(ToriRSServer_CacheOpen(srv, config.cache_dir) == 1, "the server opens its cache");
     srv->wire = ToriRSServer_WireByName("osrs239");
     check(srv->wire != NULL, "the osrs239 wire (the selftest's, whose MESSAGE_GAME the wire reader decodes)");
     ToriRSServer_ShopSeed(srv);

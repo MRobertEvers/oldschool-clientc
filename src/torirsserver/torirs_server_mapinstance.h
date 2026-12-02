@@ -67,8 +67,12 @@
  * are only taken when it is allocated. */
 #define TORIRSSERVER_MAPINSTANCE_MAX (15 + TORIRSSERVER_PLAYER_CAP)
 
-/** Called with the tile box (inclusive) of an instance just built or freed. */
+struct RSCache_Dat2Disk;
+
+/** Called with the tile box (inclusive) of an instance just built or freed,
+ *  and the server's cache, which the squares there are read again from. */
 typedef void (*ToriRSServerMapInstanceChangeHook)(
+    struct RSCache_Dat2Disk* disk,
     int x0,
     int z0,
     int x1,
@@ -183,15 +187,16 @@ ToriRSServer_MapInstanceReset(void);
  * Handles are 1-based; 0 is the surface's only "no instance" value, and it is
  * what this returns when the arguments are out of range or the pool is
  * exhausted. Content is expected to check, because an instance is a resource
- * rather than a coordinate. `cache_dir` is where the free-square sweep reads its
- * reference table (once per process).
+ * rather than a coordinate. `disk` is the server's cache (struct
+ * ToriRSServer.cache, never NULL: a server without one has no free map to
+ * hand out); the free-square sweep reads its map table, once per process.
  *
  * The reservation is rounded up to whole map squares, so two instances never
  * share a square and a square is never half free.
  */
 int
 ToriRSServer_MapInstanceAlloc(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_w,
     int zone_h);
 
@@ -335,9 +340,12 @@ ToriRSServer_MapInstanceSetchunk(
     int rotation);
 
 /** Mark the instance assembled. Returns 0 for a dead handle. The scene rebuild
- *  is the caller's — see `ToriRSServer_WorldMapInstanceBuilt`. */
+ *  is the caller's — see `ToriRSServer_WorldMapInstanceBuilt`; the squares
+ *  already loaded over it are read again from `disk`, the server's cache. */
 int
-ToriRSServer_MapInstanceBuild(int handle);
+ToriRSServer_MapInstanceBuild(
+    struct RSCache_Dat2Disk* disk,
+    int handle);
 
 /**
  * Which build this instance is on: a pool-wide counter bumped by every
@@ -372,9 +380,12 @@ ToriRSServer_MapInstanceBounds(
     int* out_height);
 
 /** Release the reservation. Returns 0 for a dead handle. Freeing an instance a
- *  player is standing in is content's bug; the engine does not cover it. */
+ *  player is standing in is content's bug; the engine does not cover it. The
+ *  squares loaded over it are read again from `disk`, the server's cache. */
 int
-ToriRSServer_MapInstanceFree(int handle);
+ToriRSServer_MapInstanceFree(
+    struct RSCache_Dat2Disk* disk,
+    int handle);
 
 /** How many reservations are live. For leak checks — a session that ends with
  *  a non-zero count released nothing. */

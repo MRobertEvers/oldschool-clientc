@@ -17,6 +17,7 @@
  *   /tmp/los_probe cache.osrs239 3280 5264 OSRS-Content/osrs-content/server/pack   (from the repo root)
  */
 #include "torirs_server_scene.h"
+#include "torirsserver/test/test_server_cache.h"
 #include "torirs_server_servpack.h"
 #include "engine/world_builder/collision_map.h"
 #include <stdio.h>
@@ -31,7 +32,9 @@ int main(int argc, char** argv)
     if( argc < 5 ) return 2;
     if( !ToriRSServer_ServPackOpen(&pack, argv[4]) ) { fprintf(stderr, "no pack\n"); return 1; }
     if( ToriRSServer_SceneLocConfigsLoad(&pack) < 0 ) { fprintf(stderr, "no loc configs\n"); return 1; }
-    if( !ToriRSServer_SceneBuild(argv[1], atoi(argv[2]) >> 3, atoi(argv[3]) >> 3) ) { fprintf(stderr, "no scene\n"); return 1; }
+    struct RSCache_Dat2Disk* disk = TestServerCache_Open(argv[1]);
+    if( !disk ) { fprintf(stderr, "no cache at %s\n", argv[1]); return 1; }
+    if( !ToriRSServer_SceneBuild(disk, atoi(argv[2]) >> 3, atoi(argv[3]) >> 3) ) { fprintf(stderr, "no scene\n"); return 1; }
     while( fgets(line, sizeof line, stdin) )
     {
         int n = sscanf(line, " %c %d %d %d %d %d %d %d %d %d", &kind, &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6], &a[7], &a[8]);
