@@ -61,8 +61,9 @@
  * ## One atlas, one texture bind per pass
  *
  * Every world texture -- scrolling ones included -- lives in the single
- * 2048x2048 atlas. Which tile a face samples and how it scrolls travel with
- * the vertex (TRSPK_VertexGLES2Os1), and the fragment shader wraps and clamps the
+ * 2048x2048 atlas. Which tile a face samples travels with the vertex
+ * (TRSPK_VertexGLES2V16, 16 bytes), how it scrolls with the tile (the scroll
+ * table), and the fragment shader wraps and clamps the
  * local coordinate into the tile per fragment. So the world pass binds the
  * atlas once, the index stream is never split by texture, and the draw loop
  * has exactly two reasons to issue a new draw call: a page change, and the
@@ -104,10 +105,6 @@
 #define ES2_ATLAS_DIM 2048u
 #define ES2_ATLAS_COLS 16u
 #define ES2_ATLAS_SLOTS 256u
-/* A textured world vertex's scroll bytes when the scroll is its TILE's (the
- * scroll table, TRSPK_Renderer_ES2::tile_anim). Never a real pair: a texture
- * scrolls along one axis, so one of its two bytes is always 128. */
-#define ES2_ANIM_FROM_TILE 255u
 /* One 16-bit index window. A slot never crosses a page boundary. */
 #define ES2_VBO_PAGE 65536u
 #define ES2_GPU_BUFFER_INIT 4096u
@@ -157,8 +154,8 @@
 #define ES2_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT
 #define ES2_FRAME_STREAM_BINDING (TRSPK_VBO_GROUP_COUNT + 1u)
 #define ES2_BINDING_COUNT (TRSPK_VBO_GROUP_COUNT + 2u)
-/* The painter path's frame stream: a ~40k-vertex world at 28 bytes. */
-#define ES2_FRAME_STREAM_INIT_BYTES (49152u * 28u)
+/* The painter path's frame stream: a ~40k-vertex world at 16 bytes. */
+#define ES2_FRAME_STREAM_INIT_BYTES (49152u * 16u)
 /* A batch pose locates its Batch16 ENTRY: the batch slot and the entry's
  * index in it, from which the chunk, the vertex base and the GPU page all
  * follow. */
@@ -702,9 +699,9 @@ struct TRSPK_Renderer_ES2
     int tex_slot_of_id[TORIDRAW_TEXTURE_ID_CAPACITY];
     uint8_t tex_resident[ES2_ATLAS_SLOTS];
     /* THE SCROLL TABLE: each atlas tile's scroll bytes, as anim_u + 256 *
-     * anim_v, which a float holds exactly. A textured world vertex stores
-     * ES2_ANIM_FROM_TILE and the world vertex shader reads its tile's entry
-     * (es2_shaders.h), so a texture that lands after its faces were baked
+     * anim_v, which a float holds exactly. A world vertex carries only its
+     * tile, and the world vertex shader reads the tile's entry
+     * (es2_shaders.h; tile 0, the white one, is never set: still), so a texture that lands after its faces were baked
      * changes this table, never a baked vertex: nothing walks the bakes to
      * patch them, and nothing needs them on the CPU to do it. `serial`
      * counts changes (es2_use_world_program sends the table on one). */

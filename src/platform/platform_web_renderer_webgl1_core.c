@@ -119,7 +119,7 @@ _Static_assert(
     ES2_ATLAS_COLS * ES2_ATLAS_COLS == ES2_ATLAS_SLOTS,
     "the slot count is the grid squared");
 _Static_assert(
-    sizeof(struct TRSPK_VertexGLES2Os1) == 28u,
+    sizeof(struct TRSPK_VertexGLES2V16) == 16u,
     "the world vertex layout is what the attribute pointers describe");
 _Static_assert(
     sizeof(struct ES2VertexUI) == 28u,
@@ -139,7 +139,7 @@ enum ES2StreamLayout
     ES2_STREAM_ROTMASK = 3,
 };
 
-#define ES2_VERTEX_STRIDE ((GLsizei)sizeof(struct TRSPK_VertexGLES2Os1))
+#define ES2_VERTEX_STRIDE ((GLsizei)sizeof(struct TRSPK_VertexGLES2V16))
 
 /* ---- cached GL state ------------------------------------------------------ */
 
@@ -1234,7 +1234,7 @@ es2_upload_group(struct TRSPK_Renderer_ES2* renderer, struct ES2ModelGroup* grou
         /* Rebuilt wholesale every frame, so it goes into this frame's buffer
          * of the dynamic stream set (see ES2_FRAMES_IN_FLIGHT). */
         uint32_t offset;
-        byte_count = (size_t)vertex_count * sizeof(struct TRSPK_VertexGLES2Os1);
+        byte_count = (size_t)vertex_count * sizeof(struct TRSPK_VertexGLES2V16);
         offset = es2_stream_set_append_vbo(
             &renderer->dynamic_stream,
             renderer->frame_slot,
@@ -1245,9 +1245,9 @@ es2_upload_group(struct TRSPK_Renderer_ES2* renderer, struct ES2ModelGroup* grou
             vertex_count,
             false);
         renderer->bound_array_buffer = group->vbo_gpu;
-        group->gpu_base_vertex = offset / (uint32_t)sizeof(struct TRSPK_VertexGLES2Os1);
+        group->gpu_base_vertex = offset / (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
         group->gpu_capacity = renderer->dynamic_stream.capacities[renderer->frame_slot] /
-            (uint32_t)sizeof(struct TRSPK_VertexGLES2Os1);
+            (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
         trspk_vbo_clear_dirty(group->vbo_cpu);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOADS, 1);
@@ -1266,7 +1266,7 @@ es2_upload_group(struct TRSPK_Renderer_ES2* renderer, struct ES2ModelGroup* grou
         uint32_t const capacity = trspk_gpu_capacity_for(ES2_GPU_BUFFER_INIT, vertex_count, 1024u);
         glBufferData(
             GL_ARRAY_BUFFER,
-            (GLsizeiptr)((size_t)capacity * sizeof(struct TRSPK_VertexGLES2Os1)),
+            (GLsizeiptr)((size_t)capacity * sizeof(struct TRSPK_VertexGLES2V16)),
             NULL,
             GL_STATIC_DRAW);
         group->gpu_capacity = capacity;
@@ -1286,7 +1286,7 @@ es2_upload_group(struct TRSPK_Renderer_ES2* renderer, struct ES2ModelGroup* grou
         if( first > end )
             first = end;
     }
-    byte_count = (size_t)(end - first) * sizeof(struct TRSPK_VertexGLES2Os1);
+    byte_count = (size_t)(end - first) * sizeof(struct TRSPK_VertexGLES2V16);
     if( byte_count > 0u )
     {
         es2_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, 0u, first, end);
@@ -1322,7 +1322,7 @@ es2_release_group(
         es2_bind_array_buffer(renderer, group->vbo_gpu);
         glBufferData(
             GL_ARRAY_BUFFER,
-            (GLsizeiptr)((size_t)ES2_GPU_BUFFER_INIT * sizeof(struct TRSPK_VertexGLES2Os1)),
+            (GLsizeiptr)((size_t)ES2_GPU_BUFFER_INIT * sizeof(struct TRSPK_VertexGLES2V16)),
             NULL,
             GL_STATIC_DRAW);
         group->gpu_capacity = ES2_GPU_BUFFER_INIT;
@@ -1625,7 +1625,7 @@ es2_upload_static_batch_chunk(
         if( first > end )
             first = end;
     }
-    byte_count = (size_t)(end - first) * sizeof(struct TRSPK_VertexGLES2Os1);
+    byte_count = (size_t)(end - first) * sizeof(struct TRSPK_VertexGLES2V16);
     if( byte_count > 0u )
     {
         es2_bind_array_buffer(renderer, buffer);
@@ -1808,7 +1808,7 @@ es2_batch_end(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
         "{\"renderer\":\"webgl1\",\"records\":%u,\"vertices\":%llu,\"bytes\":%llu}",
         world->record_count,
         (unsigned long long)world->record_vertices,
-        (unsigned long long)world->record_vertices * sizeof(struct TRSPK_VertexGLES2Os1));
+        (unsigned long long)world->record_vertices * sizeof(struct TRSPK_VertexGLES2V16));
     if( renderer->rebuild_log )
         es2_report_line(
             "es2_world: end id=%d records=%u vertices=%llu (baked after the frame, held-back poses first)",
@@ -2002,7 +2002,7 @@ es2_bake_stage_prepared(
             stage->record_count,
             trspk_batch16_chunk_count(stage->pages),
             renderer->build.world.pages ? trspk_batch16_chunk_count(renderer->build.world.pages) : 0u,
-            (unsigned)(ES2_VBO_PAGE * sizeof(struct TRSPK_VertexGLES2Os1)),
+            (unsigned)(ES2_VBO_PAGE * sizeof(struct TRSPK_VertexGLES2V16)),
             trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * ES2_ARENA_PAGES,
             renderer->stage_prefill_frames);
     if( renderer->rebuild_log && !renderer->stage_prepared_said )
@@ -2088,7 +2088,7 @@ es2_bake_buffer_create(
     bool arena)
 {
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
-    uint64_t const bytes = (uint64_t)vertices * sizeof(struct TRSPK_VertexGLES2Os1);
+    uint64_t const bytes = (uint64_t)vertices * sizeof(struct TRSPK_VertexGLES2V16);
     GLuint buffer = 0u;
     assert(arena);
     (void)arena; /* read by the assert alone */
@@ -2160,7 +2160,7 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     memset(&caps, 0, sizeof(caps));
     caps.arena_pages = ES2_ARENA_PAGES;
     caps.stage_prebake = !renderer->low_memory;
-    caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2Os1);
+    caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
     /* NO CPU COPY, on both paths: nothing reads a baked vertex back (the
      * scroll is the tile's, es2_shaders.h; the painter indexes the page
      * buffer as the depth path does), so a chunk goes once uploaded, and a
@@ -2171,7 +2171,7 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     caps.gpu_world_cap_bytes = trspk_bake_gpu_cap_bytes(caps.vertex_bytes, renderer->low_memory);
     /* u8x4 not normalised is read as float: converted in the shader on
      * ANGLE's D3D11 (VERTEX_CONVERT_GPU), never on the CPU. */
-    caps.layout = "28B f32x3 un8x4 f32x2 u8x4f STATIC";
+    caps.layout = "16B s16x4 un8x4 s16x2 STATIC";
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 
@@ -2338,10 +2338,7 @@ es2_bake_pose_vertices(
         struct TRSPK_ToriDrawBakeFaceVerts face;
         uint32_t face_index = face_order ? (uint32_t)face_order[order_index] : order_index;
         uint32_t vertex = vertex_base + order_index * 3u;
-        uint8_t tile_col = 0u;
-        uint8_t tile_row = 0u;
-        uint8_t anim_u = TRSPK_VERTEX_GLES2_ANIM_STILL;
-        uint8_t anim_v = TRSPK_VERTEX_GLES2_ANIM_STILL;
+        uint8_t tile = 0u;
         float ua;
         float va;
         float ub;
@@ -2371,12 +2368,9 @@ es2_bake_pose_vertices(
             {
                 if( !ordered_painter ) trspk_triangles_set(
                     triangles, trspk_triangles_index_from_vertex(vertex), ES2_TRIANGLE_UNTEXTURED);
-                trspk_vbo_write_vertex_gles2_os1(vbo, vertex, 0.0f, 0.0f, 0.0f, 0u, 0.5f, 0.5f, 0u, 0u,
-                    TRSPK_VERTEX_GLES2_ANIM_STILL, TRSPK_VERTEX_GLES2_ANIM_STILL);
-                trspk_vbo_write_vertex_gles2_os1(vbo, vertex + 1u, 0.0f, 0.0f, 0.0f, 0u, 0.5f, 0.5f, 0u,
-                    0u, TRSPK_VERTEX_GLES2_ANIM_STILL, TRSPK_VERTEX_GLES2_ANIM_STILL);
-                trspk_vbo_write_vertex_gles2_os1(vbo, vertex + 2u, 0.0f, 0.0f, 0.0f, 0u, 0.5f, 0.5f, 0u,
-                    0u, TRSPK_VERTEX_GLES2_ANIM_STILL, TRSPK_VERTEX_GLES2_ANIM_STILL);
+                trspk_vbo_write_vertex_gles2_v16(vbo, vertex, 0.0f, 0.0f, 0.0f, 0u, 0.5f, 0.5f, 0u);
+                trspk_vbo_write_vertex_gles2_v16(vbo, vertex + 1u, 0.0f, 0.0f, 0.0f, 0u, 0.5f, 0.5f, 0u);
+                trspk_vbo_write_vertex_gles2_v16(vbo, vertex + 2u, 0.0f, 0.0f, 0.0f, 0u, 0.5f, 0.5f, 0u);
             }
             continue;
         }
@@ -2402,16 +2396,15 @@ es2_bake_pose_vertices(
             config = face.tex_id;
             if( slot >= 0 )
             {
-                tile_col = (uint8_t)((uint32_t)slot & (ES2_ATLAS_COLS - 1u));
-                tile_row = (uint8_t)((uint32_t)slot / ES2_ATLAS_COLS);
+                uint8_t anim_u;
+                uint8_t anim_v;
+                tile = (uint8_t)slot;
                 es2_texture_anim_bytes(
                     es2_scene_texture(renderer, face.tex_id), &anim_u, &anim_v);
                 /* The scroll is the tile's (the scroll table), not the
                  * vertex's: a texture landing later changes the table,
                  * never this vertex. */
                 es2_tile_anim_set(renderer, slot, anim_u, anim_v);
-                anim_u = ES2_ANIM_FROM_TILE;
-                anim_v = ES2_ANIM_FROM_TILE;
             }
             else
             {
@@ -2437,15 +2430,12 @@ es2_bake_pose_vertices(
         }
 
         if( !ordered_painter ) trspk_triangles_set(triangles, trspk_triangles_index_from_vertex(vertex), config);
-        trspk_vbo_write_vertex_gles2_os1(
-            vbo, vertex, face.wx_a, face.wy_a, face.wz_a,
-            es2_argb_to_rgba_bytes(face.argb_a), ua, va, tile_col, tile_row, anim_u, anim_v);
-        trspk_vbo_write_vertex_gles2_os1(
-            vbo, vertex + 1u, face.wx_b, face.wy_b, face.wz_b,
-            es2_argb_to_rgba_bytes(face.argb_b), ub, vb, tile_col, tile_row, anim_u, anim_v);
-        trspk_vbo_write_vertex_gles2_os1(
-            vbo, vertex + 2u, face.wx_c, face.wy_c, face.wz_c,
-            es2_argb_to_rgba_bytes(face.argb_c), uc, vc, tile_col, tile_row, anim_u, anim_v);
+        trspk_vbo_write_vertex_gles2_v16(
+            vbo, vertex, face.wx_a, face.wy_a, face.wz_a, es2_argb_to_rgba_bytes(face.argb_a), ua, va, tile);
+        trspk_vbo_write_vertex_gles2_v16(
+            vbo, vertex + 1u, face.wx_b, face.wy_b, face.wz_b, es2_argb_to_rgba_bytes(face.argb_b), ub, vb, tile);
+        trspk_vbo_write_vertex_gles2_v16(
+            vbo, vertex + 2u, face.wx_c, face.wy_c, face.wz_c, es2_argb_to_rgba_bytes(face.argb_c), uc, vc, tile);
     }
     /* Once for the model rather than three times per face -- and as a RANGE,
      * because this model is the only part of a shared retained buffer that
@@ -2459,11 +2449,11 @@ es2_bake_pose_vertices(
         /* Verify the entire ordered direct stream, including placeholders,
          * against the generic final vertex writer above. The normal fast
          * return is suppressed in this diagnostic so both paths execute. */
-        size_t bytes = (size_t)written_count * 3u * sizeof(struct TRSPK_VertexGLES2Os1);
-        struct TRSPK_VertexGLES2Os1* direct = ToriMem_Alloc(ToriMem_Renderer(), bytes ? bytes : 1u);
+        size_t bytes = (size_t)written_count * 3u * sizeof(struct TRSPK_VertexGLES2V16);
+        struct TRSPK_VertexGLES2V16* direct = ToriMem_Alloc(ToriMem_Renderer(), bytes ? bytes : 1u);
         /* This renderer declines the packed encoder, so the generic writer
          * above is the answer; kept so the diagnostic builds on every lane. */
-        trspk_toridraw_gles2_untextured(full_model, face_order, written_count, world_xyz, direct);
+        trspk_toridraw_gles2v16_untextured(full_model, face_order, written_count, world_xyz, direct);
         if( memcmp(direct, trspk_vbo_span(vbo, vertex_base, written_count * 3u), bytes) )
         {
             fprintf(stderr, "direct bake verification FAILED: %u ordered faces\n", written_count);
@@ -2828,24 +2818,29 @@ es2_bind_stream(struct TRSPK_Renderer_ES2* renderer, uint32_t binding, uint32_t 
         return false;
     if( !buffer )
         return false;
-    byte_offset = base_vertex * sizeof(struct TRSPK_VertexGLES2Os1);
+    byte_offset = base_vertex * sizeof(struct TRSPK_VertexGLES2V16);
     assert(byte_offset <= (uint64_t)INT32_MAX);
     if( renderer->stream_layout == ES2_STREAM_WORLD && renderer->stream_buffer == buffer &&
         renderer->stream_byte_offset == (uint32_t)byte_offset )
         return true;
     es2_bind_array_buffer(renderer, buffer);
+    /* struct TRSPK_VertexGLES2V16: x y z and the tile as four unnormalized
+     * shorts (exact floats in the shader), RGBA8, the s3.11 texcoord as two
+     * shorts. Every offset a multiple of 4, no 3-component short. The world
+     * program reads no fourth attribute; it stays enabled (the UI's sampler
+     * select) and points at bytes inside this buffer. */
     glVertexAttribPointer(
-        ES2_ATTRIB_POSITION, 3, GL_FLOAT, GL_FALSE, ES2_VERTEX_STRIDE,
-        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexGLES2Os1, position)));
+        ES2_ATTRIB_POSITION, 4, GL_SHORT, GL_FALSE, ES2_VERTEX_STRIDE,
+        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexGLES2V16, position)));
     glVertexAttribPointer(
         ES2_ATTRIB_COLOR, 4, GL_UNSIGNED_BYTE, GL_TRUE, ES2_VERTEX_STRIDE,
-        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexGLES2Os1, rgba)));
+        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexGLES2V16, rgba)));
     glVertexAttribPointer(
-        ES2_ATTRIB_TEXCOORD, 2, GL_FLOAT, GL_FALSE, ES2_VERTEX_STRIDE,
-        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexGLES2Os1, texcoord)));
+        ES2_ATTRIB_TEXCOORD, 2, GL_SHORT, GL_FALSE, ES2_VERTEX_STRIDE,
+        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexGLES2V16, texcoord)));
     glVertexAttribPointer(
         ES2_ATTRIB_TEXINFO, 4, GL_UNSIGNED_BYTE, GL_FALSE, ES2_VERTEX_STRIDE,
-        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexGLES2Os1, tile_col)));
+        (const void*)(uintptr_t)(byte_offset + offsetof(struct TRSPK_VertexGLES2V16, rgba)));
     if( renderer->stream_layout == ES2_STREAM_ROTMASK )
         glEnableVertexAttribArray(ES2_ATTRIB_TEXINFO);
     renderer->stream_buffer = buffer;
@@ -3162,7 +3157,7 @@ es2_frame_stream_upload(struct TRSPK_Renderer_ES2* renderer)
     uint32_t offset;
     if( renderer->frame_stream_count == 0u )
         return;
-    bytes = renderer->frame_stream_count * (uint32_t)sizeof(struct TRSPK_VertexGLES2Os1);
+    bytes = renderer->frame_stream_count * (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
     offset = es2_stream_set_append_vbo(
         &renderer->frame_stream,
         renderer->frame_slot,
@@ -3173,7 +3168,7 @@ es2_frame_stream_upload(struct TRSPK_Renderer_ES2* renderer)
         renderer->frame_stream_count,
         false);
     renderer->bound_array_buffer = renderer->frame_stream_vbo;
-    renderer->frame_stream_gpu_base = offset / (uint32_t)sizeof(struct TRSPK_VertexGLES2Os1);
+    renderer->frame_stream_gpu_base = offset / (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
     /* The stream just moved; the attribute pointers must follow it. */
     if( renderer->stream_buffer == renderer->frame_stream_vbo )
         renderer->stream_layout = ES2_STREAM_NONE;
@@ -3294,7 +3289,7 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
     trspk_pose_table_init(&renderer->stage_batch_poses);
     /* The world build's two sides (struct ES2StaticBatch); the drawn one is
      * side 0 until the first swap. */
-    trspk_world_build_init_paged(&renderer->build, TRSPK_VERTEX_FORMAT_GLES2_OS1,
+    trspk_world_build_init_paged(&renderer->build, TRSPK_VERTEX_FORMAT_GLES2_V16,
         torirs_env_prep_target_us(), torirs_env_prep_slice_us());
     renderer->static_batches = (struct ES2StaticBatch*)ToriMem_Calloc(
         ToriMem_Renderer(), 2u, sizeof(*renderer->static_batches));
@@ -3309,7 +3304,7 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
         renderer->low_memory = low_memory && low_memory[0] == '1';
     }
     es2_bake_init(renderer);
-    renderer->frame_stream_cpu = trspk_vbo_create(0u, TRSPK_VERTEX_FORMAT_GLES2_OS1);
+    renderer->frame_stream_cpu = trspk_vbo_create(0u, TRSPK_VERTEX_FORMAT_GLES2_V16);
     trspk_vbo_set_label(renderer->frame_stream_cpu, "frame stream");
     assert(renderer->frame_stream_cpu);
     if( !trspk_atlas_init_grid(
@@ -3335,7 +3330,7 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
     for( group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
     {
         struct ES2ModelGroup* model_group = &renderer->groups[group];
-        model_group->vbo_cpu = trspk_vbo_create(0u, TRSPK_VERTEX_FORMAT_GLES2_OS1);
+        model_group->vbo_cpu = trspk_vbo_create(0u, TRSPK_VERTEX_FORMAT_GLES2_V16);
         trspk_vbo_set_label(
             model_group->vbo_cpu, group == TRSPK_VBO_GROUP_DYNAMIC ? "dynamic models" : "static models");
         assert(model_group->vbo_cpu);
@@ -3394,7 +3389,7 @@ es2_report_retained_memory(struct TRSPK_Renderer_ES2* renderer)
                 continue;
             batch_chunks++;
             if( chunk->vbo )
-                batch_vbo_cpu += (uint64_t)chunk->vbo->capacity * sizeof(struct TRSPK_VertexGLES2Os1);
+                batch_vbo_cpu += (uint64_t)chunk->vbo->capacity * sizeof(struct TRSPK_VertexGLES2V16);
             batch_tri_cpu += (uint64_t)chunk->triangles.cap * sizeof(int);
         }
     }
@@ -3402,14 +3397,14 @@ es2_report_retained_memory(struct TRSPK_Renderer_ES2* renderer)
     {
         const struct ES2ModelGroup* model_group = &renderer->groups[group];
         group_vbo_cpu[group] = model_group->vbo_cpu
-            ? (uint64_t)model_group->vbo_cpu->capacity * sizeof(struct TRSPK_VertexGLES2Os1)
+            ? (uint64_t)model_group->vbo_cpu->capacity * sizeof(struct TRSPK_VertexGLES2V16)
             : 0u;
         group_tri_cpu[group] = (uint64_t)model_group->triangles.cap * sizeof(int);
         group_slots_cpu[group] = model_group->arena
             ? (uint64_t)model_group->arena->slot_capacity * sizeof(struct TRSPK_ModelSlot)
             : 0u;
         group_vbo_gpu[group] =
-            (uint64_t)model_group->gpu_capacity * sizeof(struct TRSPK_VertexGLES2Os1);
+            (uint64_t)model_group->gpu_capacity * sizeof(struct TRSPK_VertexGLES2V16);
     }
     pose_table_megabytes = ((double)es2_pose_table_bytes(&renderer->poses) +
                                (double)es2_pose_table_bytes(&renderer->batch_poses) +
@@ -3452,7 +3447,7 @@ es2_report_retained_memory(struct TRSPK_Renderer_ES2* renderer)
         (double)renderer->frame_stream.capacities[renderer->frame_slot] / 1048576.0,
         ES2_FRAMES_IN_FLIGHT,
         renderer->frame_stream_cpu
-            ? (double)renderer->frame_stream_cpu->capacity * sizeof(struct TRSPK_VertexGLES2Os1) /
+            ? (double)renderer->frame_stream_cpu->capacity * sizeof(struct TRSPK_VertexGLES2V16) /
                 1048576.0
             : 0.0,
         (double)renderer->draw_item_capacity * sizeof(struct ES2DrawItem) / 1048576.0,

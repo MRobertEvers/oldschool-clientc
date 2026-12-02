@@ -31,7 +31,7 @@
  *
  * It used to copy instead: a resident ring each drawn model was copied into
  * (dead since 2026-11-12: its serials were never allocated again) and a
- * gather of every sorted face's 84 bytes from the build's CPU copy into a
+ * gather of every sorted face's 84 bytes (28-byte vertices then) from the build's CPU copy into a
  * per-frame stream -- which made the CPU copy of the whole world something
  * read every frame. Drawing from the pages lets the build keep no CPU copy
  * (trspk_bake.h, NO CPU COPY; logs/taskq/world_cpu_copy/NOTES.md).
@@ -80,20 +80,17 @@ es2p_world_record_bake(
 #include <arm_neon.h>
 #endif
 
-/* One face's three vertices: 84 bytes, moved as five 16-byte NEON transfers
- * and one word. Written out by hand because the struct assignment it
- * replaced did NOT inline: clang lowered `destination[written] = source[face]`
- * to `bl __aeabi_memcpy8`, and with ten thousand faces a frame that call --
- * its length dispatch, its alignment checks, its tail loop -- was 16% of the
- * phone's frame in `__memcpy_base` (simpleperf, 2026-09-01). The compiler
- * only inlines the copy below the threshold it happens to have; five
- * intrinsics do not depend on that. Exact length, no over-read: the source
- * face may be the last one in its buffer. */
+/* One face's three vertices: 48 bytes, moved as three 16-byte NEON
+ * transfers. Written out by hand because a struct assignment need not
+ * inline: clang lowered the old 84-byte one to `bl __aeabi_memcpy8`, and with
+ * ten thousand faces a frame that call was 16% of the phone's frame in
+ * `__memcpy_base` (simpleperf, 2026-09-01). Exact length, no over-read: the
+ * source face may be the last one in its buffer. */
 struct ES2FaceVertices
 {
-    struct TRSPK_VertexGLES2Os1 corner[3];
+    struct TRSPK_VertexGLES2V16 corner[3];
 };
-_Static_assert(sizeof(struct ES2FaceVertices) == 84u, "three packed vertices");
+_Static_assert(sizeof(struct ES2FaceVertices) == 48u, "three packed vertices");
 
 static inline void
 es2_face_copy(struct ES2FaceVertices* destination, const struct ES2FaceVertices* source)
@@ -104,13 +101,6 @@ es2_face_copy(struct ES2FaceVertices* destination, const struct ES2FaceVertices*
     vst1q_u8(destination_bytes, vld1q_u8(source_bytes));
     vst1q_u8(destination_bytes + 16, vld1q_u8(source_bytes + 16));
     vst1q_u8(destination_bytes + 32, vld1q_u8(source_bytes + 32));
-    vst1q_u8(destination_bytes + 48, vld1q_u8(source_bytes + 48));
-    vst1q_u8(destination_bytes + 64, vld1q_u8(source_bytes + 64));
-    {
-        uint32_t tail;
-        memcpy(&tail, source_bytes + 80, sizeof(tail));
-        memcpy(destination_bytes + 80, &tail, sizeof(tail));
-    }
 #else
     *destination = *source;
 #endif
@@ -255,7 +245,7 @@ es2p_emit_model(
     /* An arena pose (the static group's: animated locs, changed locs): its
      * CPU copy is kept, and it is gathered. */
     if( !es2_binding_cpu_source(renderer, placement->binding, &source_vbo, &source_triangles) ||
-        source_vbo->format != TRSPK_VERTEX_FORMAT_GLES2_OS1 )
+        source_vbo->format != TRSPK_VERTEX_FORMAT_GLES2_V16 )
         return;
     (void)source_triangles;
     /* An arena's CPU copy is the whole buffer. */

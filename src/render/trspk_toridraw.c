@@ -44,7 +44,10 @@ static inline uint32_t trspk_hsl_to_gles2_rev(hsl16_t hsl, uint32_t alpha)
     return trspk_hsl_to_gles2(hsl, alpha);
 #endif
 }
+#define TRSPK_GLES2_VERTEX struct TRSPK_VertexGLES2Os1
 #define TRSPK_GLES2_METADATA(v) do { (v)->tile_col=(v)->tile_row=0; (v)->anim_u=(v)->anim_v=128; } while(0)
+#define TRSPK_GLES2_STORE(v,xyz,c) do { (v)->position[0]=(xyz)[0];(v)->position[1]=(xyz)[1];(v)->position[2]=(xyz)[2]; \
+    (v)->rgba=(c);(v)->texcoord[0]=(v)->texcoord[1]=0.5f;TRSPK_GLES2_METADATA(v); } while(0)
 #define TRSPK_GLES2_ENCODER trspk_toridraw_gles2_untextured
 #define TRSPK_GLES2_COLOR trspk_hsl_to_gles2
 #include "trspk_toridraw_gles2_encode.u.h"
@@ -66,6 +69,27 @@ static inline void trspk_gles2_store_metadata(struct TRSPK_VertexGLES2Os1* out)
 #undef TRSPK_GLES2_COLOR
 #undef TRSPK_GLES2_ENCODER
 #undef TRSPK_GLES2_METADATA
+#undef TRSPK_GLES2_STORE
+#undef TRSPK_GLES2_VERTEX
+
+/* The 16-byte WebGL1 / GLES2 vertex: an untextured corner is its integer
+ * position, tile 0 and the white tile's centre (s3.11 1024). */
+#define TRSPK_GLES2_VERTEX struct TRSPK_VertexGLES2V16
+#define TRSPK_GLES2_STORE(v,xyz,c) do { (v)->position[0]=trspk_gles2_v16_coord((xyz)[0]); \
+    (v)->position[1]=trspk_gles2_v16_coord((xyz)[1]);(v)->position[2]=trspk_gles2_v16_coord((xyz)[2]); \
+    (v)->tile=0;(v)->rgba=(c);(v)->texcoord[0]=(v)->texcoord[1]=1024; } while(0)
+#define TRSPK_GLES2_ENCODER trspk_toridraw_gles2v16_untextured
+#define TRSPK_GLES2_COLOR trspk_hsl_to_gles2
+#include "trspk_toridraw_gles2_encode.u.h"
+#undef TRSPK_GLES2_COLOR
+#undef TRSPK_GLES2_ENCODER
+#define TRSPK_GLES2_ENCODER trspk_toridraw_gles2v16_untextured_words
+#define TRSPK_GLES2_COLOR trspk_hsl_to_gles2_rev
+#include "trspk_toridraw_gles2_encode.u.h"
+#undef TRSPK_GLES2_COLOR
+#undef TRSPK_GLES2_ENCODER
+#undef TRSPK_GLES2_STORE
+#undef TRSPK_GLES2_VERTEX
 
 void
 trspk_toridraw_hsl16_to_rgba(
