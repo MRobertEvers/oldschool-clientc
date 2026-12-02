@@ -305,16 +305,18 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
  * data that is resident before any script runs, as the reference has it.
  *
  * The plans below may still park a script, and only these: the value-
- * returning config kinds and the world map, whose resident stores are being
- * built elsewhere (branches cs2-store, taskq-worldmap); the font's value half
- * (paraheight/parawidth measure text with it); setobject on a MODEL widget
- * whose objtype is not resident (its pose is objtype values the script reads
- * back: cc_getmodelzoom); and the VISUAL plans, reached only on a host without
- * the app's continuation hooks (tests, tools). A debug build aborts when a
- * script would park on any other plan (task_cs2_assert_plan_may_wait), and
- * `make -C src check-cs2-asset-waits` fails when a plan that can wait, or a
- * host op that yields for a load, is not on this list or its own. The list
- * only shrinks.
+ * returning config kinds, whose resident store is being built elsewhere
+ * (branch cs2-store); the font's value half (paraheight/parawidth measure
+ * text with it); and setobject on a MODEL widget whose objtype is not
+ * resident (its pose is objtype values the script reads back:
+ * cc_getmodelzoom). The VISUAL plans -- model, loc model, npc head, the world
+ * map -- are converted: the op hands the asset to the app's continuation hook
+ * and goes on, and parks only on a host that has no such hook (a test, a
+ * tool), which the assert allows (task_cs2_visual_hook_present). A debug
+ * build aborts when a script would park on any other plan
+ * (task_cs2_assert_plan_may_wait), and `make -C src check-cs2-asset-waits`
+ * fails when a REQUIRED plan, or a host op that yields for a load, is not on
+ * this list or its own. The list only shrinks.
  */
 /* clang-format off */
 static bool const k_task_cs2_may_wait[TASK_CS2_YIELD_COUNT] = {
@@ -331,12 +333,8 @@ static bool const k_task_cs2_may_wait[TASK_CS2_YIELD_COUNT] = {
     [TASK_CS2_YIELD_DBROW] = true,
     [TASK_CS2_YIELD_DBINDEX] = true,
     [TASK_CS2_YIELD_DBTABLE] = true,
-    [TASK_CS2_YIELD_WORLDMAP] = true,
     [TASK_CS2_YIELD_FONT] = true,
     [TASK_CS2_YIELD_SETOBJECT] = true,
-    [TASK_CS2_YIELD_MODEL] = true,
-    [TASK_CS2_YIELD_LOC_MODEL] = true,
-    [TASK_CS2_YIELD_NPC_HEAD] = true,
 };
 /* clang-format on */
 
@@ -1710,6 +1708,35 @@ task_cs2_drop_wait(struct Task_CS2Run* self)
 }
 
 /*
+ * A VISUAL plan's op parks a script only on a host without the continuation
+ * hook that op hands its asset to: with the hook it never yields. So a VISUAL
+ * yield on a host that HAS the hook is a regression, and one on a host
+ * without it (a test, a tool) is the documented fallback.
+ */
+#if !defined(NDEBUG)
+static bool
+task_cs2_visual_hook_present(
+    struct RS_CS2Host const* host,
+    enum TaskCS2YieldPlan plan)
+{
+    assert(host);
+    switch( plan )
+    {
+    case TASK_CS2_YIELD_MODEL:
+        return host->widget_model_continuation != NULL;
+    case TASK_CS2_YIELD_LOC_MODEL:
+        return host->widget_loc_model_continuation != NULL;
+    case TASK_CS2_YIELD_NPC_HEAD:
+        return host->widget_npc_head_continuation != NULL;
+    case TASK_CS2_YIELD_WORLDMAP:
+        return host->worldmap_continuation != NULL;
+    default:
+        return true;
+    }
+}
+#endif
+
+/*
  * The debug build's half of "a client script never waits on an asset": a
  * script about to park on a plan that is not on k_task_cs2_may_wait aborts,
  * naming its call chain (script@pc, outermost first), the op, the plan and the
@@ -1718,6 +1745,7 @@ task_cs2_drop_wait(struct Task_CS2Run* self)
  */
 static void
 task_cs2_assert_plan_may_wait(
+    struct RS_CS2Host const* host,
     enum TaskCS2YieldPlan plan,
     int await_id,
     int await_id2,
@@ -1732,6 +1760,8 @@ task_cs2_assert_plan_may_wait(
 
     assert(request);
     if( k_task_cs2_may_wait[plan] || plan == TASK_CS2_YIELD_NONE || plan == TASK_CS2_YIELD_ABORT )
+        return;
+    if( k_task_cs2_yields[plan].wait == TASK_CS2_WAIT_VISUAL && !task_cs2_visual_hook_present(host, plan) )
         return;
     chain[0] = '\0';
     for( int f = 0; thread && f < thread->frame_sp && at + 32 < sizeof(chain); f++ )
@@ -1765,6 +1795,7 @@ task_cs2_assert_plan_may_wait(
         await_id2);
     abort();
 #else
+    (void)host;
     (void)plan;
     (void)await_id;
     (void)await_id2;
@@ -2099,7 +2130,7 @@ Task_CS2Run_Run(
             PT_EXIT(&self->pt);
         }
         task_cs2_assert_plan_may_wait(
-            self->yield_plan, self->await_id, self->await_id2, self->pending, self->script_id, thread);
+            self->host, self->yield_plan, self->await_id, self->await_id2, self->pending, self->script_id, thread);
         /* One wait for every plan: the row makes the task that waits for what
          * the request needs, it is queued beside this one, and this joins it. */
         task_cs2_queue_wait(self, k_task_cs2_yields[self->yield_plan].make(self));
@@ -2189,7 +2220,7 @@ CS2Run_AssertMayWait(
     probe.pending = (struct CS2VM_HostRequest*)request;
     task_cs2_plan_yield(&probe);
     task_cs2_assert_plan_may_wait(
-        probe.yield_plan, probe.await_id, probe.await_id2, request, script_id, thread);
+        host, probe.yield_plan, probe.await_id, probe.await_id2, request, script_id, thread);
 }
 
 /*

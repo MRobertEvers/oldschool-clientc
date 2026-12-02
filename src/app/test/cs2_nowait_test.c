@@ -455,9 +455,18 @@ test_gosub_absent_is_an_error(void)
 
 /* ---- the assert --------------------------------------------------------------- */
 
-/* Runs CS2Run_AssertMayWait on `request` in a child; true when it aborted. */
+static void
+noop_worldmap_continuation(void* user)
+{
+    (void)user;
+}
+
+/* Runs CS2Run_AssertMayWait on `request` in a child, with or without a world
+ * map continuation hook on the host; true when it aborted. */
 static bool
-assert_aborts(struct CS2VM_HostRequest const* request)
+assert_aborts_hooked(
+    struct CS2VM_HostRequest const* request,
+    bool worldmap_hook)
 {
     pid_t pid;
     int status = 0;
@@ -469,11 +478,19 @@ assert_aborts(struct CS2VM_HostRequest const* request)
     {
         struct Fixture fx;
         fixture_init(&fx);
+        if( worldmap_hook )
+            fx.app.host.worldmap_continuation = noop_worldmap_continuation;
         CS2Run_AssertMayWait(&fx.app.host, request, 7001, NULL);
         _exit(0);
     }
     (void)waitpid(pid, &status, 0);
     return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
+}
+
+static bool
+assert_aborts(struct CS2VM_HostRequest const* request)
+{
+    return assert_aborts_hooked(request, false);
 }
 
 static void
@@ -499,6 +516,12 @@ test_the_assert(void)
     request.kind = CS2VM_HOST_REQUEST_ENUM;
     request.u.ENUM.enum_id = 12;
     TEST_ASSERT(!assert_aborts(&request), "an enum read, still on the allowlist, passes");
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_WORLDMAP_JUMPTOPLAYER;
+    TEST_ASSERT(!assert_aborts_hooked(&request, false),
+        "a world map op parked on a host with no continuation hook (a test, a tool) passes");
+    TEST_ASSERT(assert_aborts_hooked(&request, true),
+        "a world map op parked on a host that has the hook aborts: with it the op never waits");
 }
 
 int

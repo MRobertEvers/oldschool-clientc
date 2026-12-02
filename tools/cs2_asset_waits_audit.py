@@ -13,8 +13,11 @@ may still park a script. They are listed in src/game/task_cs2_run.c,
 (task_cs2_assert_may_wait) -- and that list only shrinks. This reads the source
 and fails when:
 
-  1. a row of `k_task_cs2_yields` is marked REQUIRED or VISUAL (it can wait)
-     and its plan is not on `k_task_cs2_may_wait`;
+  1. a row of `k_task_cs2_yields` is marked REQUIRED (it waits) and its plan
+     is not on `k_task_cs2_may_wait`. A VISUAL row is converted -- its op hands
+     the asset to the app's continuation hook and parks only on a host with no
+     such hook (a test, a tool), which the debug assert allows -- unless it is
+     on the list (setobject, which also waits for its objtype's pose);
   2. a host op yields for a load (`rs_cs2_yield_load` / `db_yield_load`, or the
      retired `rs_cs2_yield_if_group_missing`) from a function not in SITES
      below, i.e. one that serves no plan on the list;
@@ -45,7 +48,7 @@ SITES = {
     "exec_enum_lookup": "enum",
     "exec_enum_output_count": "enum",
     "exec_enum_get_inputs": "enum",
-    "exec_worldmap": "worldmap",
+    "exec_worldmap": "worldmap (converted: only a host without its hook)",
     "exec_mec": "mapelement",
     "exec_struct_param": "struct",
     "exec_cc_getcomponentparam": "struct",
@@ -64,8 +67,9 @@ SITES = {
     "exec_nc_name": "npc",
     "exec_type_param": "npc_param / loc_param",
     "exec_set_object": "setobject",
-    "exec_widget_set_model": "model",
-    "exec_widget_set_model_kind": "model / loc_model / npc_head",
+    # Converted (VISUAL): these yield only on a host without the app's hook.
+    "exec_widget_set_model": "model (converted: only a host without its hook)",
+    "exec_widget_set_model_kind": "model / loc_model / npc_head (converted: only a host without its hook)",
     "db_row_or_yield": "dbrow",
     "db_index_or_yield": "dbindex",
     "db_table_or_yield": "dbtable",
@@ -115,21 +119,26 @@ def main():
         if m:
             may.add(m.group(1))
 
-    print("yield plans that can still park a script (REQUIRED / VISUAL), against k_task_cs2_may_wait:")
+    print("yield plans, against k_task_cs2_may_wait:")
     waiting = 0
     for enum, name, wait in plans:
-        if wait not in ("REQUIRED", "VISUAL"):
+        if wait == "NONE":
+            if name not in ("none", "abort"):
+                print("  %-11s %-9s converted: never waits" % (name, wait))
+            continue
+        if wait == "VISUAL" and enum not in may:
+            print("  %-11s %-9s converted: waits only on a host without its continuation hook" % (name, wait))
             continue
         waiting += 1
         ok = enum in may
-        print("  %-11s %-9s %s" % (name, wait, "allowed" if ok else "NOT ALLOWED"))
+        print("  %-11s %-9s %s" % (name, wait, "still allowed to wait" if ok else "NOT ALLOWED"))
         if not ok:
             failures.append("plan %s is %s but not on k_task_cs2_may_wait" % (name, wait))
     for enum in sorted(may):
         if not any(e == enum and w in ("REQUIRED", "VISUAL") for e, _, w in plans):
             print("  (allowlist names %s, which cannot wait any more: take it off)" % enum)
             failures.append("k_task_cs2_may_wait names %s, which no longer waits" % enum)
-    print("  %d plans can wait; %d on the allowlist" % (waiting, len(may)))
+    print("  %d plans can still make a client script wait; %d on the allowlist" % (waiting, len(may)))
 
     queued = [i + 1 for i, line in enumerate(task) if "task_cs2_queue_wait(self," in line]
     if len(queued) != 1:
