@@ -4896,13 +4896,26 @@ exec_oc_weight(
     return CS2VM2_PushInt(thread, 0);
 }
 
-/* oc_isubop(obj, opIndex, subIndex) -> string. No sub-menu nesting exists on
- * ToriRS_Objtype yet. */
+/*
+ * OC_ISUBOP (4222): obj, inventory op 1..5, sub-op 1..n -> the sub-op's text,
+ * "" when the op, the obj's sub-ops or that sub-op is absent (deob
+ * Statics.java 54971-55030). The bank's item draw asks it for every op of
+ * every item it draws.
+ */
 static int
 exec_oc_isubop(
-    struct CS2VM2_Thread* thread)
+    struct RS_CS2Host* host,
+    struct CS2VM2_Thread* thread,
+    int item_id,
+    int op,
+    int sub)
 {
-    return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
+    struct CfgStore const* store = rs_cs2_store(host);
+    char const* text = NULL;
+
+    if( op >= 1 && op <= 5 && sub >= 1 && CfgStore_ObjIop(store, item_id, op - 1) )
+        text = CfgStore_ObjIopSubop(store, item_id, op - 1, sub - 1);
+    return CS2VM2_PushStr(thread, text ? CS2VM2_StrDup(thread, text) : CS2VM2_StrEmpty(thread));
 }
 
 static int
@@ -11981,8 +11994,11 @@ RS_CS2Host_Exec(
         return exec_oc_examine(host, vm, request->u.OC_DESC.item_id);
 
     case CS2VM_HOST_REQUEST_OC_ISUBOP:
-        (void)request->u.OC_ISUBOP.item_id;
-        return exec_oc_isubop(vm);
+        return exec_oc_isubop(host,
+            vm,
+            request->u.OC_ISUBOP.item_id,
+            request->u.OC_ISUBOP.op_index,
+            request->u.OC_ISUBOP.sub_index);
 
         RS_CS2_CHAT_CASE(CHAT_GETFILTER_PUBLIC);
 
