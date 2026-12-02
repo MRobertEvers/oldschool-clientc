@@ -152,6 +152,17 @@ trspk_vbo_is_paged(const struct TRSPK_VBO* vbo)
     return vbo->pages != NULL;
 }
 
+/** Whether vertex `index` has CPU storage: false only in a TRANSIENT VBO's
+ *  page that was given back after its upload, or was never placed in. */
+static inline bool
+trspk_vbo_resident(
+    const struct TRSPK_VBO* vbo,
+    uint32_t index)
+{
+    assert(index < vbo->capacity);
+    return !vbo->pages || vbo->pages[index >> TRSPK_PAGE_SHIFT] != NULL;
+}
+
 /** Vertex `index`. */
 static inline void*
 trspk_vbo_at(
@@ -161,6 +172,12 @@ trspk_vbo_at(
     assert(index < vbo->capacity);
     if( !vbo->pages )
         return vbo->small + (size_t)index * vbo->stride;
+    /* Every read and write of a vertex comes through here, the uploads' too:
+     * a page given back after its upload holds no bytes, and NULL plus an
+     * offset is garbage on the web and a segfault on GLES3
+     * (logs/taskq/rebuild_bake_review3, finding 3). Made resident again
+     * first (trspk_vbo_materialize), or not touched. */
+    assert(vbo->pages[index >> TRSPK_PAGE_SHIFT]);
     return vbo->pages[index >> TRSPK_PAGE_SHIFT] + (size_t)(index & TRSPK_PAGE_MASK) * vbo->stride;
 }
 

@@ -67,6 +67,11 @@ struct Fake
     int pages_made;
     int buffers_deleted;
     int incomplete_uploads;
+    /* The upload walks its dirty span page by page, as es3_upload_build
+     * does, and counts the pages it would have read that hold no bytes (a
+     * transient VBO's page given back). */
+    bool walk_pages;
+    int released_reads;
     /* the plan, for determinism: 'b' side record, 'u' side */
     int log[LOG_MAX];
     int log_count;
@@ -127,6 +132,19 @@ fake_upload(
     }
     fake_log(f, 'u', (int)side);
     *out_complete = true;
+    if( f->walk_pages && !f->bake.pooled )
+    {
+        struct TRSPK_WorldSlot const* slot = side == TRSPK_BAKE_SIDE_WORLD ? &f->build.world : &f->build.stage;
+        struct TRSPK_VBO* vbo = slot->batch ? trspk_batch32_vbo(slot->batch) : NULL;
+        if( vbo && trspk_vbo_is_dirty(vbo) )
+        {
+            uint32_t const end = vbo->dirty_end < vbo->vertex_count ? vbo->dirty_end : vbo->vertex_count;
+            for( uint32_t v = vbo->dirty_first; v < end; v = (v & ~TRSPK_PAGE_MASK) + TRSPK_PAGE_VERTICES )
+                if( vbo->pages && !vbo->pages[v >> TRSPK_PAGE_SHIFT] )
+                    f->released_reads++;
+            trspk_vbo_clear_dirty(vbo);
+        }
+    }
     /* A pooled back end sends each arena's run to its arena's buffer: the
      * arenas the side's vertices reach. */
     if( f->bake.pooled )
@@ -1398,6 +1416,54 @@ test_world_pending_before_the_renderer_takes_it(void)
     fake_free(&f);
 }
 
+/*
+ * logs/taskq/rebuild_bake_review3, finding 3: on a lane that keeps no CPU copy
+ * a stage's pages go once uploaded. An element the commit's adoption sends to
+ * the stage again (its model or position set after the stage step sent it)
+ * must not be baked back into a released page: the page made resident again
+ * would go up with zeros for its neighbours, and the upload's span from it to
+ * the frontier crosses other released pages. It is detached instead (its
+ * draws bake it on their own); one in the page still being filled is baked
+ * again in place.
+ */
+static void
+test_readd_into_released_page(void)
+{
+    struct Fake f;
+    struct TRSPK_BakeCaps caps = caps_default();
+    struct ToriDraw_ModelHandle model;
+    struct ToriDraw_Position position;
+    struct TRSPK_VBO const* vbo;
+    printf("TEST: no CPU copy: an element sent to a stage again after its page went back is not baked into it\n");
+    caps.free_after_upload = true;
+    fake_init(&f, caps);
+    f.walk_pages = true;
+    in_place(&f, 1, 200);
+    (void)until_whole(&f, 200);
+    f.scene->next_batch_id = 2;
+    stage_begin(&f, 2, 3000);
+    adds_sent(&f, true);
+    (void)until_prepared(&f);
+    CHECK(f.bake.stage_prepared_said, "the stage was never prepared");
+    vbo = trspk_batch32_vbo(f.build.stage.batch);
+    CHECK(vbo->page_count >= 3u, "the stage spans %u pages, too few to test", vbo->page_count);
+    CHECK(vbo->pages && !vbo->pages[0], "the stage's first page was not released after its upload");
+    CHECK(vbo->pages && vbo->pages[(vbo->vertex_count - 1u) >> TRSPK_PAGE_SHIFT], "the page being filled was released");
+    /* The adoption sends element 0 (a released page) and element 2999 (the
+     * last, resident page) again, each the size it had (add_records). */
+    memset(&model, 0, sizeof(model));
+    memset(&position, 0, sizeof(position));
+    trspk_world_record_add(&f.build.stage, 0, 0, 0, 3u * (uint32_t)(10 + 0 % 50), model, &position);
+    trspk_world_record_add(&f.build.stage, 2999, 0, 0, 3u * (uint32_t)(10 + 2999 % 50), model, &position);
+    swap(&f, 2);
+    (void)until_whole(&f, 3000);
+    CHECK(f.released_reads == 0, "an upload walked %d released page(s)", f.released_reads);
+    CHECK(!trspk_world_slot_describes(&f.build.world, 0), "the element in a released page is still the build's");
+    CHECK(trspk_world_slot_describes(&f.build.world, 2999), "the element in a resident page was detached");
+    CHECK(f.build.world.unbaked == 0u, "the build is not whole");
+    fake_free(&f);
+}
+
 int
 main(void)
 {
@@ -1426,6 +1492,7 @@ main(void)
     test_pose_pages_never_written_in_flight();
     test_stage_buffer_remade_keeps_world_drawn();
     test_world_pending_before_the_renderer_takes_it();
+    test_readd_into_released_page();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

@@ -212,6 +212,7 @@ trspk_world_record_add(
          * different size cannot go back into it: the build stops describing
          * the element, and its draws bake it on their own. */
         uint32_t reserved;
+        bool resident = true;
         if( w->pages )
         {
             const struct TRSPK_Batch16Entry* entry =
@@ -225,8 +226,21 @@ trspk_world_record_add(
                 trspk_batch32_find_entry(w->batch, index, anim_index, pose_id);
             assert(entry);
             reserved = entry->vertex_count;
+            resident = trspk_vbo_resident(trspk_batch32_vbo(w->batch), entry->vertex_base);
         }
-        if( reserved != vertex_count )
+        /*
+         * Nor can it go back into a page that was given back after its upload
+         * (a build on a lane that keeps no CPU copy: trspk_vbo.h, TRANSIENT).
+         * Its neighbours there live on the GPU alone: the page made resident
+         * again would go up with zeros where they were, and the span from it
+         * to the build's end crosses other released pages. A stage element
+         * sent again at the commit (ToriDraw_SceneAdoptPool, after a SetModel
+         * or SetPosition since the stage step sent it) is the one way here
+         * (logs/taskq/rebuild_bake_review3, finding 3). A re-bake after a GPU
+         * loss re-bakes every record (trspk_world_slot_rebake) and never comes
+         * here: its records are not baked.
+         */
+        if( reserved != vertex_count || !resident )
         {
             trspk_element_mask_set(&w->detached, index);
             return;
