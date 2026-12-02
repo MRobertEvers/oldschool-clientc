@@ -236,6 +236,9 @@ struct ScriptRun
     int barrier_cap;
     int quiet;
     FILE* ledger;
+    /* The server's cache (struct ToriRSServer.cache), borrowed for the bots:
+     * the map files their scenes are built from and the interfaces they
+     * read. NULL when the server has none. */
     struct RSCache_Dat2Disk* cache_disk;
     int check_collision;
     int checked_zone_x[SCRIPTRUN_BOTS_MAX], checked_zone_z[SCRIPTRUN_BOTS_MAX];
@@ -2237,7 +2240,7 @@ d_say(lua_State* L)
 {
     struct ScriptBot* bot = bot_of(L);
     char const* text = luaL_checkstring(L, 1);
-    uint8_t payload[3 + 256];
+    uint8_t payload[3 + CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
     int packed_len;
 
     if( !chat_huffman_says(text) )
@@ -5999,7 +6002,8 @@ fixture_install(
                 pattern, script_root);
         return 0;
     }
-    assert(dest && *dest);
+    assert(dest);
+    assert(*dest);
     out = fopen(dest, "wb");
     if( !out )
     {
@@ -6133,29 +6137,14 @@ ToriRSServer_ScriptRun(
         }
     }
 
-    /* The client's own cache, for the map files its scene is built from. The
-     * map keys (xteas.json) are rscache-global and the server's scene build
-     * has loaded them already. */
-    {
-        struct RSCache profile = RSCache_ProfileZero();
-        char alt[1024];
-        run.cache_disk = RSCache_Dat2DiskNewFromDirectory(config->cache_dir);
-        if( !run.cache_disk )
-        {
-            snprintf(alt, sizeof(alt), "../%s", config->cache_dir);
-            run.cache_disk = RSCache_Dat2DiskNewFromDirectory(alt);
-        }
-        if( run.cache_disk )
-        {
-            profile.game = RSCACHE_GAME_OLDSCHOOL;
-            profile.epoch = RSCACHE_EPOCH_DAT2;
-            profile.revision = TORIRSSERVER_CACHE_REVISION;
-            RSCache_Dat2DiskSetProfile(run.cache_disk, &profile);
-        }
-        else
-            fprintf(stderr, "scriptrun: no cache at %s: the bots have no collision\n",
-                    config->cache_dir);
-    }
+    /* The bots' client side reads the map files its scene is built from
+     * through the server's own handle, opened once at boot with its map keys
+     * (ToriRSServer_CacheOpen); a second handle on the same files is what
+     * this used to open. */
+    run.cache_disk = srv->cache;
+    if( !run.cache_disk )
+        fprintf(stderr, "scriptrun: no cache at %s: the bots have no collision\n",
+                config->cache_dir);
     if( run.session_dir )
     {
         char ledger_path[1100];
@@ -6469,7 +6458,5 @@ out:
     ToriMem_Free(ToriMem_ServerPlayers(), run.test_source);
     if( run.ledger )
         fclose(run.ledger);
-    if( run.cache_disk )
-        RSCache_Dat2DiskFree(run.cache_disk);
     return status;
 }

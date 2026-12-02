@@ -1052,7 +1052,7 @@ end
 --     -> the quest's own `~<abbr>_journal` proc -> `~quest_journal($title,
 --     $text)`, which paints `questjournal:title` plus `qj1..qjN` through
 --     `split_init`/`split_get` and mounts interface 119 with
---     `if_opensub(toplevel_osrs_stretch:mainmodal, questjournal, 0)`.
+--     `if_opensub(toplevel_osrs_stretch:floater, questjournal, 1)` (an overlay).
 --
 -- This drives that real click, not a debugproc: the press goes through
 -- api_drive.if_click on the ROW's own runtime component id, which
@@ -1509,7 +1509,7 @@ end
 -- (ok) once interface 119 is gone. `questjournal:close` is a static op-1
 -- button re-armed on every mount by `~quest_journal_arm`
 -- (if_setevents(questjournal:close, 0, 0, ^if_event_op1)) and its handler is
--- `[if_button1,questjournal:close] if_closesub(toplevel_osrs_stretch:mainmodal)`,
+-- `[if_button1,questjournal:close] if_closesub(toplevel_osrs_stretch:floater)`,
 -- so this is the same press a player makes -- not an if_close cheat, which
 -- would close every slot (and has, elsewhere in this client).
 function QD.ui.journal_close()

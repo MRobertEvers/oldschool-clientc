@@ -115,6 +115,10 @@ fixture_init(struct Fixture* fx)
         TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER,
         TORIDRAW_SCRATCH_BUFFER_VERYHIGH_16K);
     assert(fx->app->scene);
+    /* As App_Init: a body put on at the packet is copied from the built
+     * models' cache (app_world_spawn.c), which every App has from boot. */
+    if( !TorirsModelInstCache_Init(&fx->app->model_inst_cache) )
+        assert(0 && "model_inst_cache init");
     fx->app->assets = Assets_New(&fx->app->trigger_state);
     loader.start = fake_start;
     loader.resident = fake_resident;
@@ -170,6 +174,7 @@ fixture_free(struct Fixture* fx)
     World_Free(fx->root);
     World_Free(fx->deck);
     UITree_Free(fx->app->tree);
+    TorirsModelInstCache_Free(&fx->app->model_inst_cache);
     ToriDraw_SceneFree(fx->app->scene);
     CacheProvider_FreeEngineCaches(fx->app->provider);
     free(fx->app->provider);

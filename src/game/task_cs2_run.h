@@ -105,7 +105,8 @@ CreateTask_CS2VarTransmitDispatch(
 
 /** Whether a transmit listener is due: the reference's per-component rule
  *  (task_cs2_run.c). `serial` is the channel's change count and must be past
- *  `last_seen_serial`; `ring` is that channel's RS_CS2_HOST_CHANGE_RING ids. */
+ *  `last_seen_serial`; `ring` is that channel's RS_CS2_HOST_CHANGE_RING ids.
+ *  `trigger_ids` is sorted ascending (a hook's interned list always is). */
 int
 RS_CS2_TransmitHookDue(
     int const* trigger_ids,

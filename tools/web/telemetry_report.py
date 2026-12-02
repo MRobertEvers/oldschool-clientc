@@ -12,6 +12,7 @@ holds and when one is sent.
     tools/web/telemetry_report.py --ua iPad DIR_OR_FILES...
     tools/web/telemetry_report.py --ua iPad --touch   # one line per finger, lost taps marked
     tools/web/telemetry_report.py --ua Kindle --reftables  # where "Checking for updates" went
+    tools/web/telemetry_report.py --long-frames       # every long frame, and what caused them
 
 --reftables prints, per reference table the boot opened, the three timed steps:
     read    ref_table_read (torirs_hostio.js): from the database or the wire,
@@ -48,6 +49,16 @@ raised the context's total to a new high by 16 MB or grew 32 MB at once
 one build: the session's `module` event gives the wasm size to match it by.
 
     tools/web/telemetry_report.py --ua iPhone --growth --symbols src/build_web_opt/torirs.js.symbols DIR
+
+--long-frames prints a session's `long_frame` events (main/main_long_frame.c,
+torirs_telemetry.js) as a timeline -- the time, the frame's interval, the
+client's own work and what the page did after it (`out`), the two longest
+phases and the two weightiest things the frame did -- and then a summary of
+which CAUSE accounts for how many of them and how much time over the
+threshold. A frame's cause is read from its event (long_frame_cause): the
+longest task step when it is most of the frame, a decode, a store write, a GPU
+upload, the render, the browser's own work, ... -- see that function for the
+order the evidence is weighed in.
 
 An INCIDENT is one of: the WebGL context lost, the main thread blocked (the
 watchdog's report), a tab that ended without a pagehide while visible (the
@@ -512,6 +523,147 @@ def print_reftables(s):
           + (f"; whole index phase {span.get('ms')} ms" if span else ''))
 
 
+def _num(d, key):
+    v = d.get(key)
+    return v if isinstance(v, (int, float)) else 0
+
+
+def _sub(d, key):
+    v = d.get(key)
+    return v if isinstance(v, dict) else {}
+
+
+def long_frame_what(d):
+    """What a long frame did, weightiest first, as short strings. Weights are
+    milliseconds where the event times the work (decodes, client scripts,
+    task steps, the store's puts, the browser's own), a guess from the count
+    otherwise."""
+    items = []
+    gl, idb, loaf, ld = _sub(d, 'gl'), _sub(d, 'idb'), _sub(d, 'loaf'), _sub(d, 'ld')
+    if _num(d, 'task_ms') >= 1:
+        items.append((_num(d, 'task_ms'), f"task {d.get('task')} {_num(d, 'task_ms'):.0f}ms"))
+    if _num(d, 'steps_ms') >= 2 and _num(d, 'steps') >= 20:
+        items.append((_num(d, 'steps_ms') * 0.6, f"{_num(d, 'steps')} task steps {_num(d, 'steps_ms'):.0f}ms"))
+    if _num(d, 'ref'):
+        items.append((_num(d, 'ref_ms'), f"{d['ref']} ref table{'s' if d['ref'] > 1 else ''} {_num(d, 'ref_ms'):.0f}ms"))
+    if _num(d, 'arc'):
+        items.append((_num(d, 'arc_ms'), f"{d['arc']} archives {_num(d, 'arc_kb') / 1024:.1f} MB {_num(d, 'arc_ms'):.0f}ms"))
+    if _num(d, 'cs2_ms') >= 1:
+        items.append((_num(d, 'cs2_ms'), f"cs2 {_num(d, 'cs2')} runs {_num(d, 'cs2_ops') // 1000}k ops {_num(d, 'cs2_ms'):.0f}ms"))
+    if _num(idb, 'put_ms') >= 0.5:
+        items.append((_num(idb, 'put_ms'), f"IDB put {_num(idb, 'put_ms'):.0f}ms ({_num(idb, 'w')} written)"))
+    if _num(gl, 'up_kb') >= 8192 or _num(gl, 'buf') or _num(gl, 'tex'):
+        items.append((_num(gl, 'up_kb') / 1024.0,
+                      f"GL {_num(gl, 'up_kb') / 1024:.1f} MB up, {_num(gl, 'buf')} buf {_num(gl, 'tex')} tex new"))
+    if _num(d, 'pk') >= 20:
+        items.append((_num(d, 'pk') / 50.0, f"{d['pk']} packets"))
+    if ld:
+        n = sum(v for v in ld.values() if isinstance(v, (int, float)))
+        top = sorted(ld.items(), key=lambda kv: -(kv[1] or 0))[:2]
+        items.append((n / 100.0, f"{n} loads (" + ' '.join(f'{k} {v}' for k, v in top) + ')'))
+    if _num(loaf, 'other') >= 5:
+        items.append((_num(loaf, 'other'), f"browser other {_num(loaf, 'other')}ms"))
+    if _num(loaf, 'layout') >= 5:
+        items.append((_num(loaf, 'layout'), f"browser render {_num(loaf, 'layout')}ms"))
+    if d.get('rb'):
+        items.append((0.5, f"rebuild {d['rb']}"))
+    if d.get('vis_ms') is not None:
+        items.append((0.4, f"tab shown {d['vis_ms']}ms ago"))
+    items.sort(key=lambda x: -x[0])
+    return [t for _, t in items]
+
+
+def long_frame_cause(d):
+    """One cause per long frame, from the evidence its event carries.
+
+    First where the time was: the client's own work (`app`) or after it
+    (`out`: the browser's present and render, a collection, a promise that
+    called into the module between frames -- whose decodes and puts are
+    charged to this frame). Then the longest TIMED work that is at least 30%
+    of that side wins: one task step (named by its task), a reference table
+    decode, archive decompression, client scripts, the store's puts. Failing
+    that, on the client's side: one task step that is half the work names its
+    task; many
+    task steps that are half of it name the kind of load most of them
+    landed; a GPU upload of 8 MB or more; the render; the longest phase. On
+    the page's side: the browser's render, or its other work (GC)."""
+    app, out = _num(d, 'app'), _num(d, 'out')
+    gl, idb, loaf, ph, ld = _sub(d, 'gl'), _sub(d, 'idb'), _sub(d, 'loaf'), _sub(d, 'ph'), _sub(d, 'ld')
+    top = max(ph.items(), key=lambda kv: kv[1])[0] if ph else None
+    if d.get('hidden'):
+        return 'tab hidden'
+    if d.get('vis_ms') is not None and out > app:
+        return 'tab just shown'
+    side = max(app, out)
+    timed = [
+        (_num(d, 'ref_ms'), 'ref table decode'),
+        (_num(d, 'arc_ms'), 'archive decompress'),
+        (_num(d, 'cs2_ms'), 'client scripts'),
+        (_num(idb, 'put_ms'), 'IndexedDB writes'),
+    ]
+    ms, what = max(timed)
+    where = '' if app >= out else ' (between frames)'
+    # A single task step longer than all of them names its task: it may hold
+    # some of them, and its name says more.
+    # A step can run between frames too: the page's landed hook steps the
+    # packet queue when a read lands (App_PumpAsync's pump passes).
+    if _num(d, 'task_ms') > ms and _num(d, 'task_ms') >= 0.3 * side:
+        return f"task {d.get('task')}" + where
+    if ms >= 0.3 * side:
+        return what + where
+    if out > app:
+        if _num(loaf, 'other') >= 0.3 * out:
+            return 'browser: GC/other'
+        if _num(loaf, 'layout') >= 0.3 * out:
+            return 'browser: render'
+        return 'outside the client (browser)'
+    if _num(d, 'task_ms') >= 0.5 * app:
+        return f"task {d.get('task')}"
+    if _num(d, 'steps_ms') >= 0.5 * app:
+        kind = max(ld.items(), key=lambda kv: kv[1])[0] if ld else 'mixed'
+        return f'many task steps ({kind} loads)'
+    if _num(gl, 'up_kb') >= 8192:
+        return 'GPU upload'
+    if top == 'draw':
+        return 'render'
+    if d.get('rb'):
+        return f"world rebuild ({d['rb']})"
+    return f'phase {top}' if top else 'unattributed'
+
+
+def long_frames(s):
+    return [ev for ev in s.timeline() if ev.get('k') == 'long_frame' and isinstance(ev.get('d'), dict)]
+
+
+def print_long_frames(s):
+    rows = long_frames(s)
+    dropped = 0
+    for ev in s.timeline():
+        d = ev.get('d') if isinstance(ev.get('d'), dict) else {}
+        if ev.get('k') in ('long_frame', 'long_frame_dropped'):
+            dropped = max(dropped, _num(d, 'dropped'))
+    if not rows:
+        print('    (no long_frame events)')
+        return
+    print(f"    {'time':>7} {'iv':>6} {'app':>6} {'out':>6}  {'phases (top 2)':34} what (top 2)")
+    causes = defaultdict(lambda: [0, 0.0])
+    for ev in rows:
+        d = ev['d']
+        ph = d.get('ph') if isinstance(d.get('ph'), dict) else {}
+        top = sorted(ph.items(), key=lambda kv: -kv[1])[:2]
+        phases = ', '.join(f'{k} {v:.0f}' for k, v in top)
+        what = '; '.join(long_frame_what(d)[:2])
+        cause = long_frame_cause(d)
+        causes[cause][0] += 1
+        causes[cause][1] += max(0.0, _num(d, 'iv') - _num(d, 'thr'))
+        print(f"    {ev.get('t', 0) / 1000:6.1f}s {_num(d, 'iv'):6.0f} {_num(d, 'app'):6.0f} {_num(d, 'out'):6.0f}"
+              f"  {phases[:34]:34} {what}  [{cause}]")
+    total = len(rows)
+    print(f"    {total} long frames" + (f", {dropped} more not sent (rate/cap)" if dropped else '') + '; by cause:')
+    for cause, (n, over) in sorted(causes.items(), key=lambda kv: -kv[1][0]):
+        print(f"      {n:4d} {100.0 * n / total:5.1f}%  {over:7.0f} ms over  {cause}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('paths', nargs='*', default=['logs/telemetry'])
@@ -523,6 +675,8 @@ def main():
                     help='per reference table: read, decompress, parse and open times')
     ap.add_argument('--growth', action='store_true',
                     help='where memory grew: big blocks, renderer CPU pages, GL buffers, with stacks')
+    ap.add_argument('--long-frames', action='store_true',
+                    help='every long frame: interval, work, top phases, what it did; causes summed')
     ap.add_argument('--symbols', help="the build's torirs.js.symbols, to name a stack's #N frames")
     a = ap.parse_args()
     if a.symbols:
@@ -550,6 +704,8 @@ def main():
             print_reftables(s)
         if a.growth:
             print_growth(s)
+        if a.long_frames:
+            print_long_frames(s)
         if a.incidents and (s.blocked or s.unclean or any(is_incident(ev) for ev in s.timeline())):
             print_timeline(s, around=True)
 

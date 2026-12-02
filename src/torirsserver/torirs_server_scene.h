@@ -27,6 +27,7 @@
 #include "torirs_server_mapinstance.h"
 
 struct CollisionMap;
+struct RSCache_Dat2Disk;
 struct ToriRS_FeatureTable;
 struct ToriRSServerPlayer;
 
@@ -447,7 +448,7 @@ struct ToriRSServerSceneCompare
  *  store, wherever the store has the tile loaded. */
 int
 ToriRSServer_SceneDebugCompareFresh(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z,
     struct ToriRSServerSceneCompare* out);
@@ -456,7 +457,7 @@ ToriRSServer_SceneDebugCompareFresh(
  *  store's view. Adds to `out`. */
 int
 ToriRSServer_SceneDebugCompareRoutes(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z,
     struct ToriRSServerSceneCompare* out);
@@ -474,7 +475,7 @@ ToriRSServer_SceneDebugFindEdgeLoc(
  *  it where the store differs. -1 if the fresh build has no such loc. */
 int
 ToriRSServer_SceneDebugCheckChange(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int x,
     int z,
     int level,
@@ -482,9 +483,10 @@ ToriRSServer_SceneDebugCheckChange(
     int replace_id,
     int replace_angle);
 
-/** Drop square (sx, sz) and load it again, keeping its holders. */
+/** Drop square (sx, sz) and load it again from `disk`, keeping its holders. */
 int
 ToriRSServer_SceneDebugReloadSquare(
+    struct RSCache_Dat2Disk* disk,
     int sx,
     int sz);
 
@@ -498,6 +500,7 @@ ToriRSServer_SceneDebugReloadSquare(
  */
 int
 ToriRSServer_SceneReloadSquares(
+    struct RSCache_Dat2Disk* disk,
     const int* map_x,
     const int* map_z,
     int count,
@@ -561,10 +564,10 @@ ToriRSServer_SceneWindowRelease(struct ToriRSServerSceneWindow* window);
  * collision for all four levels — into the BOUND window, replacing whatever it
  * held. The other windows and the shared loc configs are untouched.
  *
- * Returns 1 on success, 0 when the cache or its XTEA keys are unavailable — in
- * which case every tile stays walkable and the mock behaves exactly as it did
- * before collision existed. That fallback is deliberate: a missing key file
- * should cost accuracy, not the ability to run.
+ * `disk` is the server's cache (struct ToriRSServer.cache), never NULL: a
+ * server without one builds its windows with ToriRSServer_SceneBuildWithoutCache.
+ * A square whose map files are missing or cannot be decrypted (no XTEA key)
+ * stays walkable, which costs accuracy, not the ability to run. Returns 1.
  */
 struct RSCache_ServerPack;
 /** Load every loc config from the server pack (once). Returns the id bound, or
@@ -579,7 +582,7 @@ ToriRSServer_SceneLocConfigsFree(void);
 
 int
 ToriRSServer_SceneBuild(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z);
 
@@ -593,14 +596,20 @@ ToriRSServer_SceneBuild(
  * is the same structure `ToriRSServer_SendRebuildRegion` encodes, so the collision
  * the server routes on and the map the client draws come from one description.
  *
- * Returns 1 on success, 0 when the cache is unavailable — same fallback as above.
+ * Returns 1. `disk` as for ToriRSServer_SceneBuild.
  */
 int
 ToriRSServer_SceneBuildInstance(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z,
     const struct ToriRSServerMapInstanceWindow* window);
+
+/** The BOUND window of a server with no cache: no squares, no collision (every
+ *  tile walkable), a base no tile is inside. Returns 0, as a build that loaded
+ *  nothing. */
+int
+ToriRSServer_SceneBuildWithoutCache(void);
 
 /** Whole-module teardown as one scene: releases the BOUND window and drops the
  *  shared loc configs. The world releases its other windows itself, through

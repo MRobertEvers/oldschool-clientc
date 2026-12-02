@@ -1,0 +1,50 @@
+{{external|rs=Stun}}
+{{Otheruses|the status effect|the spell of the same name|Stun|the status effect which only disables movement|Freeze}}
+[[File:Shove (dragon spear).gif|thumb|250px|A player being stunned by another player through the use of the ''Shove'' [[Special attacks|special attack]] of the [[Dragon spear]].]]
+Being '''stunned''' is a temporary status effect rendering an affected entity unable to perform most actions for a short period of time. Different types of stuns inflict different action restrictions, and are often accompanied by yellow circling birds around the head of the entity that persist until the effect expires. 
+==Mechanics==
+Stuns disable a [[Player character|player]]'s ability to perform several game actions such as [[Combat|attacking]] and moving. 
+
+==Sources==
+===Activities===
+====Thieving====
+When a player fails to [[pickpocket]] a target, they are temporarily stunned as well as take damage, scaling depending on the [[Thieving#Thievable_NPCs|thievable NPC]]. The player will be prevented from moving and attempting further pickpockets for several ticks. Wearing a [[Dodgy necklace]] gives the player a 25% chance to avoid being stunned upon failure. This stacks multiplicatively with the [[Shadow Veil]] spell, where Shadow Veil will attempt to avoid the stun first for a total of 36.25% chance to avoid the stun. 
+
+====Pheasant Control====
+In the [[Pheasant Control]] [[Forestry#Forestry events|Forestry event]], [[Pheasant (Pheasant Control)|pheasants]] will stun players who attempt to steal [[Pheasant egg|eggs]] from their [[Pheasant Nest|nest]] for three seconds.
+====Barbarian Assault====
+In the [[Barbarian Assault]] [[minigame]], players can fire [[blue egg]]s at [[Penance]], stunning them temporarily. Penance cannot be attacked while stunned, including firing further eggs at them.
+====Hallowed Sepulchre====
+Players may encounter lightning strikes in the [[Hallowed Sepulchre]] minigame. If the player is hit by one, it will stun the player for three seconds.
+===Weapons===
+====Blackjacks====
+All [[blackjack]]s share the same [[passive effect]] that will occasionally stun a target in combat, causing the target to briefly stop attacking. Better material causes a longer stun, and the chance to stun is dependent on the amount of damage dealt.
+====Enchanted jade bolts====
+[[Jade bolts (e)|Enchanted jade bolts]] and their [[Jade dragon bolts (e)|dragon version]] have a passive effect in PvP combat that will cause the target to be knocked to the ground. The effect also rolls against the defender's [[Agility]] level; as such, players with a high Agility level will be very resistant to this.
+====Shove====
+The following weapons share the ''Shove'' [[special attack]] which stuns a target for three seconds:
+* [[Dragon spear]]
+* [[Zamorakian spear]]
+* [[Zamorakian hasta]]
+
+Targets affected by ''Shove'' will be stalled for two ticks, then stunned for a further 3. The special attack can only be used on targets that take up one square. 
+
+===Monsters===
+Monsters that are capable of stunning the player:
+*[[Alchemical Hydra]]
+*[[Artio]] and [[Callisto]]
+*[[Ba-Ba]]
+*[[Colossal Hydra]]
+*[[Dawn]]
+*[[Elidinis' Warden]]
+*[[Giant Roc]]
+*[[Guardian Drake]]
+*[[Kamil]]<ref name="kamil">Visually looks like a freeze, but prevents eating and teleportation alongside restricting movement.</ref>
+*[[Karamel]]<ref name="kamil"/>
+*[[Kree'arra]]
+*[[Nex]]
+*[[Tumeken's Warden]]
+*[[Verzik Vitur]]
+{{Reflist}}
+
+{{Status effects}}

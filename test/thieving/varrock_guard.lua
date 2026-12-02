@@ -1,7 +1,8 @@
 -- varrock_guard: Varrock's west gate stands the reworked guards (RSProx: the
 -- 02 types in 283 sessions, the old fai_varrock_guard/_captain in none; the
 -- gen_spawns.py NPC_SPAWN_ID_CORRECTIONS rows) and they keep the old guards'
--- Pickpocket (pickpocket.dbrow: level 40, 30 coins).
+-- Pickpocket (pickpocket.dbrow: level 40, a guard's coin pouch of 30 coins;
+-- wiki Coin_pouch, since 2026-12-02 a pouch rather than the coins).
 return {
     id = "varrock_guard",
     fixture = "fresh_lumbridge.ini",
@@ -22,12 +23,12 @@ return {
         for i = 1, 6 do
             t.player.talk_to("fai_varrock_guard02", 3)
             t.ticks(6)
-            local _, n = t.inv.count("coins")
+            local _, n = t.inv.count("pickpocket_coin_pouch_guard")
             got = n or 0
-            if got >= 30 then
+            if got >= 1 then
                 break
             end
         end
-        t.check("pickpocket.coins", got >= 30, "coins in pack " .. tostring(got))
+        t.check("pickpocket.pouch", got >= 1, "guard pouches in pack " .. tostring(got))
     end,
 }

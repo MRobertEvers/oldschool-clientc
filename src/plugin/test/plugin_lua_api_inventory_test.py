@@ -19,6 +19,13 @@ SCRIPT_DIR = ROOT / "script/plugins"
 # two of them would silently let the later registration win, which is why the
 # duplicate check below exists at all.
 DRIVE_SOURCES = sorted(ROOT.glob("src/plugin/torirs_plugin_drive*.c"))
+# The server's scriptrun host builds its own `api.drive` for a bot
+# (push_drive_table): the client's verbs it answers (bind), its CLIENT_VERBS
+# answered `unsupported`, and verbs no client has (count_answer, relog, ...).
+# The meta declares both hosts' verbs, so both are read; a verb only the
+# scriptrun binds is declared "Scriptrun only:".
+SCRIPTRUN_SOURCE = ROOT / "src/torirsserver/torirs_server_scriptrun.c"
+SCRIPTRUN_ONLY = re.compile(r"scriptrun only:", re.I)
 
 
 def lua_fn_arrays(source: str) -> dict[str, set[str]]:
@@ -110,6 +117,15 @@ def drive_arrays() -> tuple[dict[str, set[str]], list[str]]:
     return arrays, duplicates
 
 
+def scriptrun_verbs() -> set[str]:
+    """The verbs push_drive_table binds to a real function (not its stubs)."""
+    source = SCRIPTRUN_SOURCE.read_text(encoding="utf-8")
+    match = re.search(r"\npush_drive_table\s*\((.*?)\n\}", source, re.S)
+    if not match:
+        return set()
+    return set(re.findall(r'\bbind\(\s*L\s*,\s*bot\s*,\s*"([A-Za-z_][A-Za-z0-9_]*)"', match.group(1)))
+
+
 def main() -> int:
     c_source = C_SOURCE.read_text(encoding="utf-8")
     api_source = API_SOURCE.read_text(encoding="utf-8") + (ROOT / "src/plugin/torirs_plugin_contract.h").read_text(encoding="utf-8")
@@ -192,10 +208,19 @@ def main() -> int:
             registered |= names
         if not registered:
             errors.append(f"api.{module}: no LUA_DRIVE_*_FNS array found in {len(DRIVE_SOURCES)} source(s)")
+        scriptrun = scriptrun_verbs()
+        if not scriptrun:
+            errors.append(f"api.{module}: no bind() found in push_drive_table ({SCRIPTRUN_SOURCE.name})")
+        fields = classes.get(class_match.group(1), {})
         errors += difference(
-            f"api.{module} (test-only)", registered,
-            callable_fields(classes.get(class_match.group(1), {})),
+            f"api.{module} (test-only)", registered | scriptrun, callable_fields(fields),
         )
+        for name in sorted(scriptrun - registered):
+            if name in fields and not SCRIPTRUN_ONLY.search(fields[name]):
+                errors.append(f"api.{module}.{name}: bound only by the scriptrun, declared without \"Scriptrun only:\"")
+        for name, annotation in sorted(fields.items()):
+            if SCRIPTRUN_ONLY.search(annotation) and name in registered:
+                errors.append(f"api.{module}.{name}: declared \"Scriptrun only:\" but the client registers it")
     for module, array in sorted(modules.items()):
         annotation = api_fields.get(module, "")
         class_match = re.match(r"(torirs\.[A-Za-z0-9_]+)", annotation)

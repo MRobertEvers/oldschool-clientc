@@ -1,5 +1,6 @@
 #include "platform_x_io.h"
 #include "mem/torirs_mem.h"
+#include "perf/long_frame.h"
 /*
  * Two remote cache backings, two flags, because two callers want different
  * halves. JS5 is the dat2 one and drags in the SDL2 clock its pump is paced
@@ -2870,7 +2871,9 @@ load_reference_table_item(
         return -1;
     }
 
+    uint64_t const lf_t0 = LongFrame_Now();
     table = RSCache_ReferenceTableNewDecode(archive->data, archive->data_size);
+    LongFrame_RefTable(lf_t0);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !table )
     {

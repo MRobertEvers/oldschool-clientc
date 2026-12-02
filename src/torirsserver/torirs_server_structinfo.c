@@ -22,9 +22,9 @@
  * Measured on cache.osrs239: 3,988 records, 3,278 of them carrying params,
  * 20,751 rows of which 6,115 are strings and none are RSCACHE_PARAM_LONG.
  * Retained is ~486 KB flat plus the strings — the same order as the obj table's
- * 1.26 MB, which this project already accepted. The transient
- * `Dat2DiskNewFromDirectory` is the same cost class boot already pays four
- * times over for objinfo / npcinfo / seqinfo / varbit.
+ * 1.26 MB, which this project already accepted. The group is read from the
+ * server pack at boot (ToriRSServer_StructInfoLoad), as objinfo / npcinfo /
+ * seqinfo / varbit are; nothing here opens the world cache.
  *
  * ── And the records the cache does not have ──────────────────────────
  *

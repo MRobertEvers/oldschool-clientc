@@ -611,7 +611,7 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                 vessel->angle = 0;
                 vessel->fine_x = patch_x * 128 + 64;
                 vessel->fine_z = patch_z * 128 + 64;
-                ToriRSServer_MapInstanceBuild(vessel->instance);
+                ToriRSServer_MapInstanceBuild(srv->cache, vessel->instance);
                 ToriRSServer_WorldMapInstanceBuilt(srv, vessel->instance);
                 ToriRSServer_MapInstanceBase(vessel->instance, &deck_base_x, &deck_base_z);
                 ToriRSServer_VesselDeckZones(vessel, &zones_x, &zones_z);
@@ -732,7 +732,7 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                     for( int zz = 0; zz < zones_z; zz++ )
                         ToriRSServer_MapInstanceSetchunk(
                             boat->instance, 0, zx, zz, 3216, 3216, 0, 0);
-                ToriRSServer_MapInstanceBuild(boat->instance);
+                ToriRSServer_MapInstanceBuild(srv->cache, boat->instance);
                 ToriRSServer_WorldMapInstanceBuilt(srv, boat->instance);
             }
 
@@ -1562,7 +1562,7 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                                 for( int zz = 0; zz < zones_z; zz++ )
                                     ToriRSServer_MapInstanceSetchunk(
                                         boat->instance, 0, zx, zz, 3216, 3216, 0, 0);
-                            ToriRSServer_MapInstanceBuild(boat->instance);
+                            ToriRSServer_MapInstanceBuild(srv->cache, boat->instance);
                             ToriRSServer_WorldMapInstanceBuilt(srv, boat->instance);
                         }
                     }
@@ -1609,7 +1609,7 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                         for( int zz = 0; zz < zones_z; zz++ )
                             ToriRSServer_MapInstanceSetchunk(
                                 boat->instance, 0, zx, zz, 3216, 3216, 0, 0);
-                    ToriRSServer_MapInstanceBuild(boat->instance);
+                    ToriRSServer_MapInstanceBuild(srv->cache, boat->instance);
                     ToriRSServer_WorldMapInstanceBuilt(srv, boat->instance);
 
                     ToriRSServer_CaptureBegin(srv, &wev_cap);

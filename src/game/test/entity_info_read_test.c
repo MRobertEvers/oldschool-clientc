@@ -3,7 +3,7 @@
  * fill an entity-info op list with never hands back an incomplete list.
  *
  *   - A legal rev-242 PLAYER_INFO, written by the server's own writer
- *     (player_info_osrs242_write): all 255 players an observer can track
+ *     (player_info_layout_write, revision 242's layout): all 255 players an observer can track
  *     entering view in one tick, each with the blocks a busy tick carries
  *     (four hits, four headbars, eight graphics, a sequence, a tint, an exact
  *     move, a face, a chat line, name extras, a reset, a move speed). Read
@@ -20,6 +20,8 @@
 #include "game/entity_info_scratch.h"
 #include "streams/info_rs.h"
 #include "streams/player_info.h"
+#include "rsprot_rev.h"
+#include "streams/player_info_layout.h"
 #include "streams/player_info_write.h"
 #include "streams/rsprot_info.h"
 
@@ -220,7 +222,7 @@ test_a_crowded_player_info_reads_whole(void)
         i++;
     }
     rsprot_buf_wrap(&buf, packet, sizeof(packet));
-    player_info_osrs242_write(&buf, &server, updates, count);
+    player_info_layout_write(&buf, &server, updates, count, player_info_v6_write(rsprot_osrs(242)));
     assert(rsprot_buf_ok(&buf));
     len = (int)buf.wpos;
 
@@ -268,7 +270,7 @@ test_a_crowded_player_info_reads_whole(void)
             i++;
         }
         rsprot_buf_wrap(&buf, packet, sizeof(packet));
-        player_info_osrs242_write(&buf, &server, updates, count);
+        player_info_layout_write(&buf, &server, updates, count, player_info_v6_write(rsprot_osrs(242)));
         assert(rsprot_buf_ok(&buf));
         EntityInfoScratch_Borrow(&slot, &next);
         (void)EntityInfoScratch_Read(&slot, &next, &k_player_reader, packet, (int)buf.wpos);

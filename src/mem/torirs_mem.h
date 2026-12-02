@@ -281,7 +281,8 @@ struct ToriMem_Group* ToriMem_Renderer(void);
 
 /** Begin and end the renderer group: the host's renderer start and stop, one
  *  renderer at a time. End checks every block the renderer allocated was
- *  freed. */
+ *  freed, then gives the page pool's free pages back to malloc
+ *  (ToriMem_PagePoolRelease): the next renderer's sizes are not this one's. */
 void
 ToriMem_RendererBegin(void);
 
@@ -457,10 +458,20 @@ ToriMem_GroupOf(const void* ptr);
  *
  * A page is charged to the group that took it, like a block: its end checks
  * every page was given back. A page given back is kept, per size, in the
- * process's page pool ("pages" in the stats tree) for the next request, and
- * never returned to malloc: on the web it could not be anyway. With arenas off
- * (ASan, MEMTRACE) a page is a plain malloc and a give-back frees it, so a
- * page used after it went back is a heap-use-after-free.
+ * process's page pool ("pages" in the stats tree) for the next request. With
+ * arenas off (ASan, MEMTRACE) a page is a plain malloc and a give-back frees
+ * it, so a page used after it went back is a heap-use-after-free.
+ *
+ * The pool does not keep a size's high-water mark for ever. A size class that
+ * has neither handed out nor taken back a page for TORIMEM_PAGE_IDLE_FRAMES
+ * frames (ToriMem_FrameEnd counts them) gives all its free pages back to
+ * malloc, and a renderer's end (ToriMem_RendererEnd) gives back every free
+ * page at once: the renderer that took them is gone. Measured on the web
+ * (logs/taskq/heap512): kept for ever, the pool held 50-127 MB of free pages
+ * at the heap's peak, and a renderer's 128-151 MB after switching to another
+ * renderer that could use none of it. A whole idle class goes back at once,
+ * so what malloc gets is a run of same-size blocks: the next build's pages fit
+ * the holes they leave exactly, and until then malloc can lend them out.
  *
  * Sizes: at least TORIMEM_PAGE_MIN_BYTES, and at most TORIMEM_PAGE_CLASSES
  * distinct sizes per process (a renderer's formats, its triangle table, one
@@ -478,6 +489,10 @@ ToriMem_GroupOf(const void* ptr);
  */
 #define TORIMEM_PAGE_MIN_BYTES ((size_t)64 * 1024)
 #define TORIMEM_PAGE_CLASSES 32
+/* Frames a size class must sit unused before its free pages go back to
+ * malloc: 5 s at 60 Hz. A world build takes and gives back pages every frame
+ * it runs, so a build never loses its own pages mid-way. */
+#define TORIMEM_PAGE_IDLE_FRAMES 300u
 #define TORIMEM_BIG_BLOCK_BYTES ((size_t)4 * 1024 * 1024)
 
 void*
@@ -499,6 +514,11 @@ ToriMem_PageFree(
 /** Bytes of free pages the pool holds for reuse. */
 size_t
 ToriMem_PagePoolBytes(void);
+
+/** Give every free page the pool holds back to malloc now (ToriMem_RendererEnd
+ *  does). Pages still taken are untouched. */
+void
+ToriMem_PagePoolRelease(void);
 
 /** Ordinary blocks over TORIMEM_BIG_BLOCK_BYTES allocated so far. */
 intptr_t
@@ -545,7 +565,9 @@ struct ToriMem_Group*
 ToriMem_Frame(void);
 
 /** Reset this thread's FRAME. Called at the end of one loop iteration:
- *  MainFrame_Step (client), the host loop (standalone server). */
+ *  MainFrame_Step (client), the host loop (standalone server). It is also the
+ *  page pool's frame count: a size class idle for TORIMEM_PAGE_IDLE_FRAMES of
+ *  these gives its free pages back to malloc. */
 void
 ToriMem_FrameEnd(void);
 

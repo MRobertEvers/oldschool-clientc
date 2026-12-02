@@ -1,4 +1,5 @@
 #include "engine/asset_requests.h"
+#include "perf/long_frame.h"
 
 #include "mem/torirs_mem.h"
 #include "task_trigger.h"
@@ -529,6 +530,7 @@ Assets_Finished(
 
     if( ok )
     {
+        LongFrame_Asset((int)key.kind);
         entry_release_joins(assets, idx, ASSET_OUTCOME_LANDED);
         entry_remove_at(assets, idx);
         start_next_of_kind(assets, (enum AssetKind)key.kind);

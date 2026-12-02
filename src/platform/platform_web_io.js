@@ -571,8 +571,14 @@ mergeInto(LibraryManager.library, {
      * MB and one sprite to a few KB, and a count would either starve the
      * former or hoard the latter. Insertion order is the recency order --
      * a hit re-inserts -- so eviction is the Map's first key.
+     *
+     * 24 MB, not 64: the decoded archives are on the game thread's heap,
+     * which is budgeted at 512 MB, and 64 MB was filled by a long session
+     * (35 MB at a hostile session's peak, still rising; logs/taskq/heap512).
+     * A miss here is answered by the resident containers below in the same
+     * pass when they hold the group -- a decode, not a frame.
      */
-    DECODED_BUDGET_BYTES: 64 * 1024 * 1024,
+    DECODED_BUDGET_BYTES: 24 * 1024 * 1024,
 
     /*
      * Raw containers kept in memory, so that a group read a second time is

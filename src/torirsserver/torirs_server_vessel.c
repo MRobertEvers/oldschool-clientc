@@ -164,83 +164,68 @@ ToriRSServer_VesselTileSailable(int level, int tile_x, int tile_z)
  * native bounds separate from the deck reservation prevents custom instance
  * dimensions from shrinking a ship's collision or losing its signed offset. */
 static struct WevConfigTable g_vessel_configs;
-static char g_vessel_config_cache[1024];
-static int g_vessel_configs_loaded;
 
 void
 ToriRSServer_VesselConfigsFree(void)
 {
     WevConfigTable_Free(&g_vessel_configs);
-    g_vessel_config_cache[0] = '\0';
-    g_vessel_configs_loaded = 0;
+}
+
+/*
+ * The whole worldentity config archive (configs/72), read once from the
+ * server's cache when it is opened (ToriRSServer_CacheOpen): 14 small records
+ * at rev 243, 0.02 ms on an open handle. It used to be read on the first
+ * lookup through a cache directory this module opened and closed itself.
+ */
+void
+ToriRSServer_VesselConfigsLoad(struct RSCache_Dat2Disk* disk)
+{
+    struct RSCache_Dat2DiskArchive* archive;
+    struct RSCache_FileList* files = NULL;
+    int count = 0;
+
+    assert(disk);
+    WevConfigTable_Free(&g_vessel_configs);
+    archive = RSCache_Dat2DiskArchiveNewLoad(
+        disk, RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_CONFIGS),
+        RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY);
+    /* A cache without the archive is a revision before Sailing: no vessels. */
+    if( archive && RSCache_Dat2DiskArchiveInitMetadata(disk, archive) )
+        files = RSCache_FileListNewFromDecode(
+            archive->data, archive->data_size, archive->file_count);
+    if( files )
+    {
+        for( int i = 0; i < files->file_count; i++ )
+        {
+            int file_id = archive->file_ids ? archive->file_ids[i] : i;
+            if( file_id + 1 > count ) count = file_id + 1;
+        }
+        if( count > 0 )
+        {
+            /* ASSET: WevConfigTable_Set takes it; WevConfigTable_Free frees it. */
+            struct WevConfig* entries = ToriMem_Calloc(ToriMem_Assets(), (size_t)count, sizeof(*entries));
+            assert(entries);
+            for( int i = 0; i < count; i++ ) WevConfig_Init(&entries[i], -1);
+            for( int i = 0; i < files->file_count; i++ )
+            {
+                int file_id = archive->file_ids ? archive->file_ids[i] : i;
+                if( file_id < 0 || files->file_sizes[i] <= 0 ) continue;
+                WevConfig_FreeContents(&entries[file_id]);
+                if( !WevConfig_Decode(&entries[file_id], file_id,
+                        (const uint8_t*)files->files[i], files->file_sizes[i]) )
+                    fprintf(stderr, "vessel: invalid native config %d\n", file_id);
+            }
+            WevConfigTable_Set(&g_vessel_configs, entries, count);
+        }
+    }
+    RSCache_FileListFree(files);
+    RSCache_Dat2DiskArchiveFree(archive);
 }
 
 static const struct WevConfig*
 vessel_config(int id)
 {
-    const char* cache_dir;
-
     if( id == 0 ) return NULL; /* Synthetic geometry fixtures have no cache id. */
-    cache_dir = ToriRSServer_WorldCacheDir();
-    assert(cache_dir);
-    assert(strlen(cache_dir) < sizeof(g_vessel_config_cache));
-    if( !g_vessel_configs_loaded || strcmp(cache_dir, g_vessel_config_cache) )
-    {
-        struct RSCache_Dat2Disk* disk;
-        struct RSCache_Dat2DiskArchive* archive = NULL;
-        struct RSCache_FileList* files = NULL;
-        struct RSCache profile = RSCache_ProfileForIdentity(
-            RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, TORIRSSERVER_CACHE_REVISION, 0u);
-        int count = 0;
-
-        WevConfigTable_Free(&g_vessel_configs);
-        snprintf(g_vessel_config_cache, sizeof(g_vessel_config_cache), "%s", cache_dir);
-        g_vessel_configs_loaded = 1;
-        disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
-        if( !disk )
-        {
-            char relative[1100];
-            snprintf(relative, sizeof(relative), "../%s", cache_dir);
-            disk = RSCache_Dat2DiskNewFromDirectory(relative);
-        }
-        if( disk )
-        {
-            RSCache_Dat2DiskSetProfile(disk, &profile);
-            archive = RSCache_Dat2DiskArchiveNewLoad(
-                disk, RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_CONFIGS),
-                RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY);
-            if( archive && RSCache_Dat2DiskArchiveInitMetadata(disk, archive) )
-                files = RSCache_FileListNewFromDecode(
-                    archive->data, archive->data_size, archive->file_count);
-        }
-        if( files )
-        {
-            for( int i = 0; i < files->file_count; i++ )
-            {
-                int file_id = archive->file_ids ? archive->file_ids[i] : i;
-                if( file_id + 1 > count ) count = file_id + 1;
-            }
-            if( count > 0 )
-            {
-                /* ASSET: WevConfigTable_Set takes it; WevConfigTable_Free frees it. */
-                struct WevConfig* entries = ToriMem_Calloc(ToriMem_Assets(), (size_t)count, sizeof(*entries));
-                for( int i = 0; i < count; i++ ) WevConfig_Init(&entries[i], -1);
-                for( int i = 0; i < files->file_count; i++ )
-                {
-                    int file_id = archive->file_ids ? archive->file_ids[i] : i;
-                    if( file_id < 0 || files->file_sizes[i] <= 0 ) continue;
-                    WevConfig_FreeContents(&entries[file_id]);
-                    if( !WevConfig_Decode(&entries[file_id], file_id,
-                            (const uint8_t*)files->files[i], files->file_sizes[i]) )
-                        fprintf(stderr, "vessel: invalid native config %d\n", file_id);
-                }
-                WevConfigTable_Set(&g_vessel_configs, entries, count);
-            }
-        }
-        RSCache_FileListFree(files);
-        RSCache_Dat2DiskArchiveFree(archive);
-        RSCache_Dat2DiskFree(disk);
-    }
     return WevConfigTable_Has(&g_vessel_configs, id)
                ? WevConfigTable_Get(&g_vessel_configs, id) : NULL;
 }
@@ -516,7 +501,10 @@ ToriRSServer_VesselSpawn(
      * pool accepts 16, so refuse here, where the size is still a request. */
     if( zone_w > 13 || zone_h > 13 )
         return 0;
-    instance = ToriRSServer_MapInstanceAlloc(ToriRSServer_WorldCacheDir(), zone_w, zone_h);
+    /* No cache, no free map to put a deck on. */
+    if( !srv->cache )
+        return 0;
+    instance = ToriRSServer_MapInstanceAlloc(srv->cache, zone_w, zone_h);
     if( instance == 0 )
         return 0;
     /* The vessel owns the deck's lifetime: an empty deck is a boat nobody

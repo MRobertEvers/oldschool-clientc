@@ -241,6 +241,17 @@ trspk_atlas_init_binpack(
 void
 trspk_atlas_free(struct TRSPK_Atlas* atlas);
 
+/*
+ * Free the CPU pixel buffer and keep the layout (grid slots, bin-pack free
+ * rectangles). For a renderer that has uploaded the whole atlas once and
+ * writes every later tile straight to its texture: from here `pixels` is
+ * NULL, the insert functions are called with src_pixels NULL (they place
+ * without blitting), and trspk_atlas_update_rect / trspk_atlas_clear_rect
+ * must not be called. The atlas is never dirty again.
+ */
+void
+trspk_atlas_release_pixels(struct TRSPK_Atlas* atlas);
+
 /* ------------------------------------------------------------------ */
 /* Grid insertion                                                       */
 /* ------------------------------------------------------------------ */

@@ -5,6 +5,7 @@
 
 #include "rsprot_compression.h"
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 #include "rsprot_alloc.h"
@@ -279,12 +280,21 @@ void rsprot_huffman_encode(const RsprotHuffman *h, RsprotBuf *buf, const char *t
 
 int32_t rsprot_huffman_decode(const RsprotHuffman *h, RsprotBuf *buf, char *out, int32_t out_cap)
 {
+	return rsprot_huffman_decode_max(h, buf, out, out_cap, 32767);
+}
+
+int32_t rsprot_huffman_decode_max(const RsprotHuffman *h, RsprotBuf *buf, char *out, int32_t out_cap,
+                                  int32_t max_len)
+{
 	int32_t len = rsprot_gsmart1or2(buf);
 	int32_t node = 0;
 	int32_t i = 0;
 
+	assert(max_len >= 0);
 	if (!rsprot_buf_ok(buf))
 		return -1;
+	if (len > max_len)
+		len = max_len;
 	if (len + 1 > out_cap)
 		return -1;
 

@@ -993,13 +993,14 @@ test_script_varp_write_notifies_on_change_only(void)
 static void
 test_var_trigger_ids_are_not_reinterpreted_as_varbits(void)
 {
+    static int const triggers[1] = { 1055 };
     struct RS_CS2VarTransmitHook hook;
     int changed = 1105;
 
     printf("pump: var trigger ids remain varps when their number also names a varbit\n");
 
     memset(&hook, 0, sizeof(hook));
-    hook.trigger_ids[0] = 1055;
+    hook.trigger_ids = triggers;
     hook.trigger_count = 1;
 
     CHECK(
@@ -1011,13 +1012,93 @@ test_var_trigger_ids_are_not_reinterpreted_as_varbits(void)
         "varp 1055 still matches its exact trigger");
 }
 
+/* The var-transmit hook registered by IF_SETONVARTRANSMIT for `component_id`. */
+static struct RS_CS2VarTransmitHook const*
+register_var_hook(
+    struct Fixture* fx,
+    struct CS2VM2_Thread* thread,
+    int component_id,
+    int* triggers,
+    int trigger_count)
+{
+    static int const no_int_args[1] = { 0 };
+    struct CS2VM_HostRequest request;
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_IF_SETONVARTRANSMIT;
+    request.u.IF_SETONVARTRANSMIT.component_id = component_id;
+    request.u.IF_SETONVARTRANSMIT.script_id = 4137;
+    request.u.IF_SETONVARTRANSMIT.trigger_ids = triggers;
+    request.u.IF_SETONVARTRANSMIT.trigger_count = trigger_count;
+    request.u.IF_SETONVARTRANSMIT.int_args = no_int_args;
+    CHECK(RS_CS2Host_Exec(thread, &request) == CS2VM_EXECNO_OK, "IF_SETONVARTRANSMIT answers");
+    for( int i = 0; i < fx->host.var_transmit_hook_count; i++ )
+        if( fx->host.var_transmit_hooks[i].component_id == component_id )
+            return &fx->host.var_transmit_hooks[i];
+    return NULL;
+}
+
+/* A trigger list is kept whole. The quest list's one var-transmit hook names
+ * ~270 quest varps; the host kept the first 32, so starting Gertrude's Cat
+ * (varp 180, the 68th) never redrew the list (2026-12-02). */
+static void
+test_long_trigger_list_is_kept_whole(void)
+{
+    enum { COUNT = 300 };
+    struct Fixture fx;
+    int triggers[COUNT];
+    int changed;
+    int lists_before;
+    struct RS_CS2VarTransmitHook const* hook;
+    struct RS_CS2VarTransmitHook const* twin;
+
+    printf("pump: a var-transmit trigger list longer than 32 is kept whole\n");
+    fixture_init(&fx);
+    struct UITreeNodeSpec spec = { .type = UIELEM_RS_LAYER, .component_id = 0x0190000,
+                                   .width = 10, .height = 10 };
+    UITree_Push(fx.tree, -1, &spec);
+    spec.component_id = 0x0190001;
+    UITree_Push(fx.tree, -1, &spec);
+    struct CS2VM2* vm = CS2VM2_Acquire();
+    CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
+    struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
+
+    /* Script order, not sorted, one repeat: what a decompiled list looks like. */
+    for( int i = 0; i < COUNT; i++ )
+        triggers[i] = 10000 - i * 7;
+    triggers[67] = 180;
+    triggers[COUNT - 1] = triggers[0];
+
+    hook = register_var_hook(&fx, thread, 0x0190000, triggers, COUNT);
+    CHECK(hook != NULL, "the hook is registered");
+    CHECK(hook->trigger_count == COUNT - 1, "every distinct trigger is kept (%d)", hook->trigger_count);
+    changed = 180;
+    CHECK(RS_CS2_VarTransmitTriggersMatch(hook, &changed, 1), "the 68th trigger (varp 180) fires it");
+    changed = 10000 - (COUNT - 2) * 7;
+    CHECK(RS_CS2_VarTransmitTriggersMatch(hook, &changed, 1), "the last distinct trigger fires it");
+    changed = 10000 - 67 * 7;
+    CHECK(!RS_CS2_VarTransmitTriggersMatch(hook, &changed, 1), "the id that 180 replaced does not");
+    changed = 3;
+    CHECK(!RS_CS2_VarTransmitTriggersMatch(hook, &changed, 1), "a varp outside the list does not");
+
+    lists_before = fx.host.trigger_lists.count;
+    twin = register_var_hook(&fx, thread, 0x0190001, triggers, COUNT);
+    hook = register_var_hook(&fx, thread, 0x0190000, triggers, COUNT);
+    CHECK(twin != NULL && hook != NULL, "both hooks are registered");
+    CHECK(twin->trigger_ids == hook->trigger_ids, "the same list is kept once, shared");
+    CHECK(fx.host.trigger_lists.count == lists_before, "re-registering adds no list");
+
+    CS2VM2_Release(vm);
+    fixture_free(&fx);
+}
+
 /* The reference's per-listener rule (RS_CS2_TransmitHookDue): a listener reads
  * the changes since ITS OWN last look, not "something changed". */
 static void
 test_listener_reads_the_changes_since_its_own_look(void)
 {
     static struct RS_CS2Host host;
-    int const triggers[2] = { 304, 115 };
+    int const triggers[2] = { 115, 304 }; /* sorted, as an interned list is */
     uint32_t looked;
     int i;
 
@@ -1596,6 +1677,16 @@ test_widget_animation_instances(void)
     (void)UITreeAnim_ModelForDraw(scene, cache, 102, 202, 0);
     posed = UITreeAnim_ModelForDraw(scene, cache, 102, 202, 1);
     CHECK(posed.u.model.model->vertices_x[0] == 207, "private pose captures a missing bind pose before animation");
+    /* A sequence not registered yet is still loading: nothing is drawn. The
+     * welcome screen's guardian (model1, seq 14746) used to show one frame of
+     * its bind pose -- limp, high in the box -- before the sequence landed. */
+    struct ToriDraw_ModelHandle loading = UITreeAnim_ModelForDraw(scene, cache, 101, 404, 0);
+    CHECK(loading.kind == TORIDRAWMK_NONE, "a widget whose sequence is still loading is not drawn");
+    /* The load task's unavailable sentinel (registered, no frames) will never
+     * pose, so the rest pose is drawn. */
+    ToriDraw_SceneAnimationAdd(scene, 404, calloc(1, sizeof(struct ToriDraw_Animation)));
+    struct ToriDraw_ModelHandle rest = UITreeAnim_ModelForDraw(scene, cache, 101, 404, 0);
+    CHECK(rest.u.model.model == replacement, "a widget whose sequence is unavailable draws its rest pose");
     fixture_free(&fx);
     ToriDraw_SceneFree(scene);
 }
@@ -1736,6 +1827,7 @@ main(void)
     test_script_varp_write_notifies_on_change_only();
     test_var_trigger_ids_are_not_reinterpreted_as_varbits();
     test_listener_reads_the_changes_since_its_own_look();
+    test_long_trigger_list_is_kept_whole();
 
     if( g_fail )
     {

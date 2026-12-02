@@ -117,10 +117,13 @@ struct RSCache_ServerPack;
 #include "torirs_server_zone.h"
 
 #include "engine/world_builder/collision_map.h"
+#include "net/chat_huffman.h"
 
 #include <assert.h>
 #include <stdint.h>
 #include <stdlib.h>
+
+struct RSCache_Dat2Disk;
 
 struct ToriRSServerConn;
 struct ToriRSServerSession;
@@ -543,8 +546,12 @@ enum
      * (skill_farming/configs/farming_state.varp, 9720..9752) passed 9728: the
      * special trees' disease rolls and the cactus, mushroom and belladonna
      * patches aborted on PUSH_VARP ("varp 9742 is outside the mock's range").
+     *
+     * Raised 3456 -> 3584 when the quest-XP ledger took 9855, the last id
+     * below the old ceiling, and the thieving stun's movement clock
+     * (skill_thieving/configs/thieving_stunned.varp) was allocated 9856.
      */
-    TORIRSSERVER_VARP_SERVER_HEADROOM = 3456,
+    TORIRSSERVER_VARP_SERVER_HEADROOM = 3584,
     TORIRSSERVER_VARP_COUNT = TORIRSSERVER_VARP_CACHE_MAX + TORIRSSERVER_VARP_SERVER_HEADROOM,
     /*
      * World-shared variables — `%name` resolving to SSC_SYM_VARS, one value per
@@ -2121,6 +2128,7 @@ ToriRSServer_WorldEventSet(
 int
 ToriRSServer_SplitInit(
     struct SSVM_State* state,
+    struct RSCache_Dat2Disk* disk,
     const char* text,
     int max_width,
     int lines_per_page,
@@ -4695,7 +4703,10 @@ struct ToriRSServerPlayer
     int max_hitpoints;
     int chat_colour_effect;
     int chat_type;
-    uint8_t chat_data[80];
+    /** The line the server read, packed again by it: at most
+     *  CHAT_HUFFMAN_TEXT_MAX characters, every one of which may take a 22-bit
+     *  code, so 80 bytes would refuse an honest line (handle_message_public). */
+    uint8_t chat_data[CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
     int chat_len;
 
     /** Set after a teleport or a rebuild: the next PLAYER_INFO must carry an
@@ -5519,6 +5530,19 @@ struct ToriRSServerPlayerFreeCmd
 struct ToriRSServer
 {
     /*
+     * The world's cache, opened once by whoever made this server
+     * (ToriRSServer_CacheOpen: main, the embedded host, the selftest) and
+     * closed when it is done with it (ToriRSServer_CacheClose). Every module
+     * that reads the cache reads it through this handle: the scene's map
+     * squares, the map-instance pool's sweep, the chat split's font metrics,
+     * scriptrun's bots. Nothing opens the cache directory for itself.
+     *
+     * Read-only: nothing in the server writes to the cache. NULL when no cache
+     * was found at the configured directory; the world then runs without
+     * collision or map instances, and ToriRSServer_CacheOpen said so once.
+     */
+    struct RSCache_Dat2Disk* cache;
+    /*
      * Where this world's bytes go, or NULL for a world with no client at all —
      * which is what the selftest runs, and what makes every encoder testable
      * without a socket.
@@ -6210,6 +6234,34 @@ void
 ToriRSServer_WorldSetCacheDir(const char* dir);
 const char*
 ToriRSServer_WorldCacheDir(void);
+
+/**
+ * Open the world's cache for `srv`, read-only, for as long as `srv` lives:
+ * `cache_dir`, or `../cache_dir` for a server run from src/. Also loads what
+ * belongs to the cache rather than to any one read of it: the map keys beside
+ * it (xteas.json, rscache-global) and the vessel configs.
+ *
+ * Returns 1 with `srv->cache` set, or 0 when there is no cache there; the
+ * server then runs without collision or map instances, and this says so once.
+ * Opening twice is a bug (asserted): one handle per server.
+ */
+int
+ToriRSServer_CacheOpen(
+    struct ToriRSServer* srv,
+    const char* cache_dir);
+
+/** Close what ToriRSServer_CacheOpen opened. A server with no cache is fine. */
+void
+ToriRSServer_CacheClose(struct ToriRSServer* srv);
+
+/**
+ * Close and open the cache again, from the world's cache directory
+ * (ToriRSServer_WorldCacheDir). Only for a cache that changed under the server:
+ * the live reload (ToriRSServer_WorldReloadSquares), after the editor's build
+ * wrote new squares. Returns what ToriRSServer_CacheOpen returns.
+ */
+int
+ToriRSServer_CacheReopen(struct ToriRSServer* srv);
 
 /* ------------------------------------------------------------------ */
 /* Varbits (torirs_server_varbit.c)                                          */

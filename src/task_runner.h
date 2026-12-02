@@ -2,6 +2,7 @@
 #define SRC_TASK_RUNNER_H
 
 #include "asyncio.h"
+#include "perf/long_frame.h"
 #include "perf/torirs_perf.h"
 #include "platform/platform_io.h"
 #include "task_runner_telemetry.h"
@@ -850,7 +851,9 @@ TaskRunner_Step(struct TaskRunner* runner)
             task->turn = runner->pump;
             runner->io->slice.grace = timed && runner->parallel && !had_turn;
             TaskProf_StepBegin(runner, &prof, task);
+            LongFrame_TaskBegin(task->name);
             stat = ToriRS_TaskQueue_RunTask(runner->queue, runner->io, task);
+            LongFrame_TaskEnd();
             TaskProf_StepEnd(runner, &prof);
             runner->io->slice.grace = 0;
             if( stat == TORIRS_ASYNCIO_STAT_DONE )

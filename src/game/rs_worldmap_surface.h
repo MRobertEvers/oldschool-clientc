@@ -80,6 +80,9 @@ struct RS_WorldMapSurface
     struct UIWorldMapDrag drag;
     /** Frames the surface has built; the debug overrides key off it. */
     int debug_frame;
+    /** Frames since the map was last open (app_worldmap_drag_tick); -1 once
+     *  its region bakes were let go, until it opens again. */
+    int closed_frames;
     /** The loading bar drawn while the map is not loaded
      *  (RS_WorldMapSurface_LoadingBar), this frame's. */
     struct UITreeEntityOverlay loading[RS_WORLDMAP_LOADING_ITEMS];

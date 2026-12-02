@@ -157,6 +157,16 @@ Two things about this file are corrections to the design note, both re-measured:
   `cap_pm_bytes` — so do not use the older name from
   `FRIENDS_PRIVATE_CHAT.md` §2.3(b); it will read as absent and fall back to 255.
 
+**Corrected 2026-12-02.** The 100 above was LostCity's wordpack number, and no
+OSRS wire here has been wordpacked since the Huffman change: an 80-character
+line the chatbox can type packs to as many as 221 bytes, so the server dropped
+honest private messages without a word to either side (row
+SERVER-PM-CAP-WORDPACK-100). `^private_message_max_bytes` is now 255, the
+packet's own var-byte frame, and never binds; the limit that matters is 80
+characters, in C (`CHAT_HUFFMAN_TEXT_MAX`, `src/net/chat_huffman.h`), where a
+longer line is cut as the rev-239 client's reader cuts its own. The snippet
+above is kept as the record of what was first written.
+
 ### 2.3 Append to `server/scripts/player/messages.rs2`
 
 ```
