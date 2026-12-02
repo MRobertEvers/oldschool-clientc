@@ -502,6 +502,21 @@ assert_aborts(struct CS2VM_HostRequest const* request)
 
 /* ---- value ops: the config store ------------------------------------------- */
 
+static void
+noop_obj_model_continuation(
+    void* user,
+    int component_id,
+    int obj_id,
+    int count,
+    int num_mode)
+{
+    (void)user;
+    (void)component_id;
+    (void)obj_id;
+    (void)count;
+    (void)num_mode;
+}
+
 static int
 exec_no_yield(
     struct Fixture* fx,
@@ -597,6 +612,38 @@ test_value_ops(void)
         TEST_ASSERT(exec_no_yield(&fx, &request), "db_find on field 1 answers at once");
         TEST_ASSERT(top_int(fx.thread) == CfgStore_DbFindInt(store, column | 2, 32000, &rows),
             "and finds field 1's rows");
+    }
+
+    /* IF_SETOBJECT on a MODEL widget poses it from the obj, the z angle
+     * (zan2d) with the rest (deob Statics.java 42794-42800: field4445 from
+     * the obj's field5079). The first obj of the cache with a z angle. */
+    {
+        int obj = -1;
+        struct CfgStore_ObjCold const* pose = NULL;
+        for( int id = 0; id < (int)store->obj_count && obj < 0; id++ )
+            if( CfgStore_ObjCold(store, id)->zan2d != 0 )
+                obj = id;
+        TEST_ASSERT(obj >= 0, "the cache has an obj with a z angle");
+        (void)GroupMount_Inline(&fx.app.host, GROUP, -1);
+        TEST_ASSERT(UITree_FindByComponentId(fx.app.tree, (GROUP << 16) | MODEL_CHILD) >= 0, "a MODEL widget");
+        fx.app.host.widget_obj_model_continuation = noop_obj_model_continuation;
+        memset(&request, 0, sizeof(request));
+        request.kind = CS2VM_HOST_REQUEST_IF_SETOBJECT;
+        request.u.IF_SETOBJECT.component_id = (GROUP << 16) | MODEL_CHILD;
+        request.u.IF_SETOBJECT.obj_id = obj;
+        request.u.IF_SETOBJECT.count = 1;
+        TEST_ASSERT(obj >= 0 && exec_no_yield(&fx, &request), "if_setobject on a MODEL widget answers at once");
+        if( obj >= 0 )
+        {
+            int32_t const idx = UITree_FindByComponentId(fx.app.tree, (GROUP << 16) | MODEL_CHILD);
+            pose = CfgStore_ObjCold(store, obj);
+            printf("  obj %d: xan2d %d yan2d %d zan2d %d\n", obj, pose->xan2d, pose->yan2d, pose->zan2d);
+            TEST_ASSERT(idx >= 0 && fx.app.tree->components[idx].u.rs_model.zan == pose->zan2d,
+                "the widget's z angle is the obj's zan2d");
+            TEST_ASSERT(idx >= 0 && fx.app.tree->components[idx].u.rs_model.xan == pose->xan2d &&
+                            fx.app.tree->components[idx].u.rs_model.yan == pose->yan2d,
+                "and its x and y angles the obj's");
+        }
     }
 
     memset(&request, 0, sizeof(request));

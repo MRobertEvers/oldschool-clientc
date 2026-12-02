@@ -5167,11 +5167,20 @@ rs_cs2_pose_obj_model(
     struct UITree* tree = rs_cs2_tree(host);
     /* The objtype's 2D pose, from the config store: written inside the op, as
      * the reference writes it (deob Statics.java 42794-42800), whatever of
-     * the model has arrived. */
+     * the model has arrived -- all six, the z angle (zan2d) included: the
+     * component's modelAngleZ (field4445) is what the draw rolls the model by
+     * (class212.java 772-774), and cc_getmodelangle_z reads it back. */
     struct CfgStore_ObjCold const* pose = CfgStore_ObjCold(rs_cs2_store(host), render_obj);
 
-    (void)UITree_ApplyModelAngle(tree, component_id, pose->xan2d, pose->yan2d, pose->zoom2d > 0 ? pose->zoom2d : 2000);
-    (void)UITree_ApplyModelOffset(tree, component_id, pose->offset_x2d, pose->offset_y2d);
+    (void)UITree_SetModelPoseAt(
+        tree,
+        UITree_FindByComponentId(tree, component_id),
+        pose->offset_x2d,
+        pose->offset_y2d,
+        pose->xan2d,
+        pose->yan2d,
+        pose->zan2d,
+        pose->zoom2d > 0 ? pose->zoom2d : 2000);
 }
 
 /* cc_setobject's model, once the obj's model is here (or will never be): on a
