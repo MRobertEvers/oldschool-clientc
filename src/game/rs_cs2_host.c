@@ -823,43 +823,36 @@ rs_cs2_font_wrap_max_line_width(
     return width;
 }
 
-/* A struct's own param entry, for the settings rows' click handlers below,
- * which read the decoded struct table, not the config store. */
+/* A struct's own param entry in the CS2 config store, for the settings rows'
+ * click handlers below: true when the struct states it, with the value as its
+ * ParamType says (a string through *out_str, an int through *out_int). */
 static bool
 rs_cs2_struct_param_lookup(
-    struct ToriRS_Struct const* s,
+    struct CfgStore const* store,
+    int struct_id,
     int param_id,
-    bool* out_is_string,
     int* out_int,
     char const** out_str)
 {
-    int i;
-    if( out_is_string )
-        *out_is_string = false;
+    uint32_t run;
+    uint32_t cell;
+
+    assert(store);
     if( out_int )
         *out_int = 0;
     if( out_str )
         *out_str = NULL;
-    assert(s);
-    if( param_id < 0 || !s->params || s->param_count <= 0 )
+    run = cfgstore_struct_run(store, struct_id);
+    if( param_id < 0 || !run || !cfgstore_run_find(store, run, param_id, &cell) )
         return false;
-    for( i = 0; i < s->param_count; i++ )
+    if( CfgStore_ParamType(store, param_id)->base == CFGSTORE_PARAM_STRING )
     {
-        if( s->params[i].key != param_id )
-            continue;
-        if( s->params[i].string_value )
-        {
-            if( out_is_string )
-                *out_is_string = true;
-            if( out_str )
-                *out_str = s->params[i].string_value;
-            return true;
-        }
-        if( out_int )
-            *out_int = s->params[i].int_value;
-        return true;
+        if( out_str )
+            *out_str = CfgStore_String(store, cell);
     }
-    return false;
+    else if( out_int )
+        *out_int = (int32_t)cell;
+    return true;
 }
 
 /* =========================================================================
@@ -1501,7 +1494,7 @@ RS_CS2Host_SettingsColourVarp(
  * check is one function, and the two callers differ only in what they build
  * out of the struct.
  */
-static struct ToriRS_Struct*
+static int
 rs_cs2_settings_row_struct(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* thread,
@@ -1509,8 +1502,6 @@ rs_cs2_settings_row_struct(
     char const* what)
 {
     struct CS2VM2_Frame* frame;
-    struct CacheProvider* provider;
-    struct ToriRS_Struct* setting;
     int struct_id;
 
     assert(host);
@@ -1519,37 +1510,33 @@ rs_cs2_settings_row_struct(
     /* An id of 0 is the feature switched off (an undeclared `[script:...]`),
      * and an empty frame stack is a VM that could not push one. */
     if( want_script_id <= 0 || thread->frame_sp <= 0 )
-        return NULL;
+        return -1;
     frame = thread->frames[thread->frame_sp - 1];
     if( !frame || !frame->script )
-        return NULL;
+        return -1;
     if( frame->script->script_id != want_script_id )
-        return NULL;
+        return -1;
     /* A frame with the wrong arity is not this script however its id reads,
      * and int_locals[1] on a one-parameter frame is whatever was left in the
      * slot. */
     if( frame->script->int_argument_count < 2 )
-        return NULL;
+        return -1;
     /* The row's own gate, and the reason the script's first statement is
      * `if (~settings_op_checker($struct, $int) = 0) return`: a row blocked by
      * a requirement has already said so with a chat message, and opening an
      * editor over the top of that would be this client disagreeing with the
      * cache about whether the row can be used. */
     if( frame->int_locals[1] == 0 )
-        return NULL;
+        return -1;
 
     struct_id = frame->int_locals[0];
-    provider = rs_cs2_provider(host);
-    setting = struct_id >= 0 ? CacheProvider_StructGet(provider, struct_id) : NULL;
-    if( !setting )
+    /* The struct's params are the config store's, resident from the boot. */
+    if( struct_id < 0 )
     {
-        /* Never awaited, unlike STRUCT_PARAM's own handler: the panel read this
-         * struct's title and description out of the cache to draw the row that
-         * was just clicked, so a miss here is not a cold cache. */
-        TORIRS_LOG("settings: %s row struct %d is not loaded\n", what, struct_id);
-        return NULL;
+        TORIRS_LOG("settings: %s row has no struct\n", what);
+        return -1;
     }
-    return setting;
+    return struct_id;
 }
 
 /* The number-input half of RS_CS2Host_ScriptStarted, split out so that neither
@@ -1560,36 +1547,33 @@ rs_cs2_settings_number_started(
     struct CS2VM2_Thread* thread,
     int component_id)
 {
-    struct ToriRS_Struct* setting;
+    int setting;
     struct RS_CS2SettingsNumberRequest* req;
     char const* text = NULL;
 
     setting = rs_cs2_settings_row_struct(
         host, thread, host->script_settings_number_click, "number");
-    if( !setting )
+    if( setting < 0 )
         return;
 
     req = &host->settings_number_request;
     memset(req, 0, sizeof(*req));
     req->component_id = component_id;
     req->varp_id = -1;
-    if( !rs_cs2_struct_param_lookup(
-            setting, RS_CS2_PARAM_SETTING_ID, NULL, &req->setting_id, NULL) )
+    if( !rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_ID, &req->setting_id, NULL) )
     {
         TORIRS_LOG("settings: number row struct carries no setting id\n");
         return;
     }
-    if( rs_cs2_struct_param_lookup(setting, RS_CS2_PARAM_SETTING_LABEL, NULL, NULL, &text) &&
+    if( rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_LABEL, NULL, &text) &&
         text )
         snprintf(req->label, sizeof(req->label), "%s", text);
     text = NULL;
-    if( rs_cs2_struct_param_lookup(
-            setting, RS_CS2_PARAM_SETTING_NUMBER_SUFFIX, NULL, NULL, &text) &&
+    if( rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_NUMBER_SUFFIX, NULL, &text) &&
         text )
         snprintf(req->suffix, sizeof(req->suffix), "%s", text);
     text = NULL;
-    if( rs_cs2_struct_param_lookup(
-            setting, RS_CS2_PARAM_SETTING_NUMBER_ZERO, NULL, NULL, &text) &&
+    if( rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_NUMBER_ZERO, NULL, &text) &&
         text )
         snprintf(req->zero_label, sizeof(req->zero_label), "%s", text);
 
@@ -1615,7 +1599,7 @@ RS_CS2Host_ScriptStarted(
     struct CS2VM2_Thread* thread,
     int component_id)
 {
-    struct ToriRS_Struct* setting;
+    int setting;
     struct RS_CS2SettingsColourRequest* req;
     char const* label = NULL;
     int value;
@@ -1627,22 +1611,19 @@ RS_CS2Host_ScriptStarted(
 
     setting = rs_cs2_settings_row_struct(
         host, thread, host->script_settings_colour_click, "colour");
-    if( !setting )
+    if( setting < 0 )
         return;
 
     req = &host->settings_colour_request;
     memset(req, 0, sizeof(*req));
     req->component_id = component_id;
-    if( !rs_cs2_struct_param_lookup(
-            setting, RS_CS2_PARAM_SETTING_ID, NULL, &req->setting_id, NULL) )
+    if( !rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_ID, &req->setting_id, NULL) )
     {
         TORIRS_LOG("settings: colour row struct carries no setting id\n");
         return;
     }
-    (void)rs_cs2_struct_param_lookup(
-        setting, RS_CS2_PARAM_SETTING_COLOUR_DEFAULT, NULL, &req->default_colour, NULL);
-    (void)rs_cs2_struct_param_lookup(
-        setting, RS_CS2_PARAM_SETTING_LABEL, NULL, NULL, &label);
+    (void)rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_COLOUR_DEFAULT, &req->default_colour, NULL);
+    (void)rs_cs2_struct_param_lookup(rs_cs2_store(host), setting, RS_CS2_PARAM_SETTING_LABEL, NULL, &label);
     if( label )
     {
         strncpy(req->label, label, sizeof(req->label) - 1);
