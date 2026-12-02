@@ -146,6 +146,12 @@ ToriPlatform_WorkerIOExec_Process(
     struct ToriPlatform_WorkerIOExec* exec,
     struct ToriRS_IOBatch* io);
 
+/* Let go of the archives it shares between the reads of a burst (a world
+ * gather's loc loads all asking for the one loc group): its owner's queue
+ * has drained, and nothing will ask for them again soon. */
+void
+ToriPlatform_WorkerIOExec_Forget(struct ToriPlatform_WorkerIOExec* exec);
+
 /* Items still waiting on a read (0 natively once Process returns). */
 int
 ToriPlatform_WorkerIOExec_InFlight(struct ToriPlatform_WorkerIOExec const* exec);

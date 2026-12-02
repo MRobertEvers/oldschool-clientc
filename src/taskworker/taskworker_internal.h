@@ -33,6 +33,7 @@
 #include <stdint.h>
 
 struct ToriPlatform_WorkerIO;
+struct TaskWorker_RunnerOps;
 
 /* A store read out, by id: the half and the slot it is for. */
 struct TaskWorker_ReadEntry
@@ -110,7 +111,36 @@ struct TaskWorker_Program
     /* Counters. */
     int store_reads;
     int store_misses;
+
+    /* Its runner (TaskWorker_ProgramRunner), reached through `runner_ops` so
+     * a program whose halves never ask for one links none of it (the
+     * contract's test, a module without the world rebuild). */
+    struct TaskWorker_Runner* runner;
+    struct TaskWorker_RunnerOps const* runner_ops;
+    /* Halves alive that reached it. */
+    int runner_users;
+    /* The store was replaced under it: freed once it is unused and drained,
+     * and the next ask makes a new one. */
+    int runner_stale;
 };
+
+/* What the program does with its runner, set by the runner's file when it
+ * makes one (taskworker_threaded_runner.c). */
+struct TaskWorker_RunnerOps
+{
+    /* One stretch of passes until `deadline_us` (0: until nothing can run
+     * now). 1: a task can still run now. */
+    int (*step)(
+        struct TaskWorker_Runner* runner,
+        uint64_t deadline_us);
+    /* Nothing queued and nothing in flight: it may be freed. */
+    int (*drained)(struct TaskWorker_Runner const* runner);
+    void (*free)(struct TaskWorker_Runner* runner);
+};
+
+/* Free the program's runner when it is stale, unused and drained. */
+void
+taskworker_program_runner_reap(struct TaskWorker_Program* program);
 
 struct TaskWorker_Conversation
 {

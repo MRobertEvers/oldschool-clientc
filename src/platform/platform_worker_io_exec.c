@@ -32,6 +32,8 @@
 #include <string.h>
 
 #define EXEC_TABLES 256
+/* The shared archives kept (see ToriPlatform_WorkerIOExec::recent). */
+#define EXEC_RECENT 4
 
 /* A token names what a raw read was for: a wait (its index), or the
  * executor's own read of a table's reference table (this bit + the table). */
@@ -52,6 +54,9 @@ enum ExecStage
     EXEC_WAIT_META,
     /* A CACHE item whose archive read is out. */
     EXEC_WAIT_ARCHIVE,
+    /* A CACHE item for an archive another wait's read is fetching: answered
+     * with that read, sharing its archive. */
+    EXEC_WAIT_FOLLOW,
     /* A REFERENCE_TABLE item whose read is out. */
     EXEC_WAIT_REFTABLE,
 };
@@ -79,6 +84,15 @@ struct ToriPlatform_WorkerIOExec
     struct ExecWait* waits;
     int wait_cap;
     int in_flight;
+
+    /* The archives answered last, shared (RSCache_Dat2DiskArchiveRetain): a
+     * world gather's loc loads each ask for the one loc group before any has
+     * split it, and as copies those were ~1,000 decompressions of 2.5 MB
+     * held at once (the game thread's executor shares the same way,
+     * platform_x_io.c dat2_archive_cache_*). Consumers only read an archive. */
+    struct RSCache_Dat2DiskArchive* recent[EXEC_RECENT];
+    uint32_t recent_used[EXEC_RECENT];
+    uint32_t recent_clock;
 
     int warned_encrypted;
     struct ToriPlatform_WorkerIOExecStats stats;
@@ -108,12 +122,26 @@ ToriPlatform_WorkerIOExec_Free(struct ToriPlatform_WorkerIOExec* exec)
         return;
     /* A landing after this would write into an item through a freed wait. */
     assert(exec->in_flight == 0);
+    for( int i = 0; i < EXEC_RECENT; i++ )
+        RSCache_Dat2DiskArchiveFree(exec->recent[i]);
     for( int i = 0; i < EXEC_TABLES; i++ )
         if( exec->tables[i] )
             RSCache_ReferenceTableFree(exec->tables[i]);
     ToriMem_Free(ToriMem_Assets(), exec->waits);
     ToriPlatform_WorkerIO_Free(exec->backing);
     ToriMem_Free(ToriMem_Assets(), exec);
+}
+
+void
+ToriPlatform_WorkerIOExec_Forget(struct ToriPlatform_WorkerIOExec* exec)
+{
+    assert(exec);
+    for( int i = 0; i < EXEC_RECENT; i++ )
+    {
+        RSCache_Dat2DiskArchiveFree(exec->recent[i]);
+        exec->recent[i] = NULL;
+        exec->recent_used[i] = 0;
+    }
 }
 
 int
@@ -234,8 +262,53 @@ archive_from_raw(
     return archive;
 }
 
+/* A shared archive answered lately for (table, archive), or NULL. */
+static struct RSCache_Dat2DiskArchive*
+recent_get(
+    struct ToriPlatform_WorkerIOExec* exec,
+    int table,
+    int archive_id)
+{
+    for( int i = 0; i < EXEC_RECENT; i++ )
+    {
+        struct RSCache_Dat2DiskArchive* archive = exec->recent[i];
+
+        if( archive && archive->table_id == table && archive->archive_id == archive_id )
+        {
+            exec->recent_used[i] = ++exec->recent_clock;
+            return archive;
+        }
+    }
+    return NULL;
+}
+
+/* Keep `archive` (one holder: the executor's), the least recently answered
+ * one let go. */
+static void
+recent_put(
+    struct ToriPlatform_WorkerIOExec* exec,
+    struct RSCache_Dat2DiskArchive* archive)
+{
+    int lru = 0;
+
+    for( int i = 0; i < EXEC_RECENT; i++ )
+    {
+        if( !exec->recent[i] )
+        {
+            lru = i;
+            break;
+        }
+        if( exec->recent_used[i] < exec->recent_used[lru] )
+            lru = i;
+    }
+    RSCache_Dat2DiskArchiveFree(exec->recent[lru]);
+    exec->recent[lru] = archive;
+    exec->recent_used[lru] = ++exec->recent_clock;
+}
+
 /* A CACHE item whose table's reference table is loaded: absent if the table
- * does not list it (as the game thread's), else read it. */
+ * does not list it (as the game thread's), else the shared archive, a read
+ * already out for it, or a read of its own. */
 static void
 cache_with_meta(
     struct ToriPlatform_WorkerIOExec* exec,
@@ -243,6 +316,7 @@ cache_with_meta(
 {
     struct ExecWait* wait = &exec->waits[w];
     struct RSCache_ReferenceTable const* table = exec->tables[wait->table];
+    struct RSCache_Dat2DiskArchive* shared;
 
     assert(table);
     if( wait->archive < 0 || wait->archive >= table->archive_count ||
@@ -251,6 +325,23 @@ cache_with_meta(
         answer(exec, wait->item, NULL, 0, -1);
         wait_end(exec, w);
         return;
+    }
+    shared = recent_get(exec, wait->table, wait->archive);
+    if( shared )
+    {
+        RSCache_Dat2DiskArchiveRetain(shared);
+        answer(exec, wait->item, shared, (int)sizeof(*shared), 0);
+        wait_end(exec, w);
+        return;
+    }
+    for( int i = 0; i < exec->wait_cap; i++ )
+    {
+        if( i != w && exec->waits[i].stage == EXEC_WAIT_ARCHIVE && exec->waits[i].table == wait->table &&
+            exec->waits[i].archive == wait->archive )
+        {
+            wait->stage = EXEC_WAIT_FOLLOW;
+            return;
+        }
     }
     wait->stage = EXEC_WAIT_ARCHIVE;
     read_raw(exec, (uint32_t)w, wait->table, wait->archive);
@@ -414,20 +505,38 @@ ToriPlatform_WorkerIOExec_Landed(
     wait = &exec->waits[w];
     if( wait->stage == EXEC_WAIT_ARCHIVE )
     {
-        struct RSCache_Dat2DiskArchive* archive;
+        struct RSCache_Dat2DiskArchive* archive = NULL;
+        int const table = wait->table;
+        int const archive_id = wait->archive;
+        int error_code = 0;
 
         if( !bytes )
-            answer(exec, wait->item, NULL, 0, TORIRS_IO_ERR_NOT_RESIDENT);
-        else if( (archive = archive_from_raw(bytes, size, wait->table, wait->archive)) == NULL ||
-                 !RSCache_Dat2DiskArchiveInitMetadataFromTable(exec->tables[wait->table], archive) )
+            error_code = TORIRS_IO_ERR_NOT_RESIDENT;
+        else if( (archive = archive_from_raw(bytes, size, table, archive_id)) == NULL ||
+                 !RSCache_Dat2DiskArchiveInitMetadataFromTable(exec->tables[table], archive) )
         {
             if( archive )
                 RSCache_Dat2DiskArchiveFree(archive);
-            answer(exec, wait->item, NULL, 0, -1);
+            archive = NULL;
+            error_code = -1;
         }
-        else
-            answer(exec, wait->item, archive, (int)sizeof(*archive), 0);
-        wait_end(exec, w);
+        if( archive )
+            recent_put(exec, archive);
+        /* This wait and every one that followed its read. */
+        for( int i = 0; i < exec->wait_cap; i++ )
+        {
+            if( i != w && (exec->waits[i].stage != EXEC_WAIT_FOLLOW || exec->waits[i].table != table ||
+                              exec->waits[i].archive != archive_id) )
+                continue;
+            if( archive )
+            {
+                RSCache_Dat2DiskArchiveRetain(archive);
+                answer(exec, exec->waits[i].item, archive, (int)sizeof(*archive), 0);
+            }
+            else
+                answer(exec, exec->waits[i].item, NULL, 0, error_code);
+            wait_end(exec, i);
+        }
         return;
     }
     assert(wait->stage == EXEC_WAIT_REFTABLE);

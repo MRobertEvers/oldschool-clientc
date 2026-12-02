@@ -70,6 +70,23 @@ taskworker_serial_step(
         int res;
 
         assert(client->half);
+        if( in->runner_wait && *in->runner_wait > 0 )
+        {
+            /* The half awaits its tasks on the program's runner: stepped
+             * here, in the client's slice (to the end, on a pass with
+             * none). Still out (the slice, or a read the browser has not
+             * answered): the client goes on at its next slice. */
+            struct TaskWorker_Program* program = in->program;
+
+            assert(program->runner);
+            (void)program->runner_ops->step(
+                program->runner, io->slice.sliced ? io->slice.deadline_us : 0);
+            if( *in->runner_wait > 0 )
+            {
+                task->spent = 1;
+                return 0;
+            }
+        }
         if( in->reads_pending > 0 )
         {
             in->read_wake = &client->wake;
