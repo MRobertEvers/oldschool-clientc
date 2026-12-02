@@ -3,6 +3,8 @@
 
 #include <asyncio.h>
 
+#include "platform_io_budget.h"
+
 /*
  * The browser's platform IO executor.
  *
@@ -130,6 +132,60 @@ PlatformWeb_IO_Process(struct PlatformWeb_IO* px, struct ToriRS_IOBatch* io);
  */
 void
 PlatformWeb_IO_Pump(struct PlatformWeb_IO* px);
+
+/* ---- the frame budget (platform/platform_io_budget.h) ----
+ *
+ * The browser's executor holds the DECODE: a read's bytes still come over
+ * the wire or out of IndexedDB as fast as they can, and what waits for the
+ * window is the decompression that would otherwise run on the game thread
+ * in the promise continuation that delivered them, or inside Process for a
+ * container already resident. Same scopes, same order, same bound. */
+void
+PlatformWeb_IO_BudgetWindow(
+    struct PlatformWeb_IO* px,
+    double budget_us);
+
+int
+PlatformWeb_IO_BudgetScope(
+    struct PlatformWeb_IO* px,
+    int scope);
+
+int
+PlatformWeb_IO_Expedite(
+    struct PlatformWeb_IO* px,
+    struct ToriRS_IOItem* item);
+
+int
+PlatformWeb_IO_BudgetHeld(struct PlatformWeb_IO const* px);
+
+/** One field of struct PlatformIOBudgetStats, by its place in the
+ *  struct (0 windows ... 11 held_now, 12 plain_items, 13 plain_us, 14 walk_us): the state is the JavaScript's. */
+double
+PlatformWeb_IO_BudgetStatsField(
+    struct PlatformWeb_IO const* px,
+    int field);
+
+static inline void
+PlatformWeb_IO_BudgetStats(
+    struct PlatformWeb_IO const* px,
+    struct PlatformIOBudgetStats* out)
+{
+    out->windows = (uint64_t)PlatformWeb_IO_BudgetStatsField(px, 0);
+    out->held_total = (uint64_t)PlatformWeb_IO_BudgetStatsField(px, 1);
+    out->expedited = (uint64_t)PlatformWeb_IO_BudgetStatsField(px, 2);
+    out->flushed = (uint64_t)PlatformWeb_IO_BudgetStatsField(px, 3);
+    out->wait_us_max = (uint64_t)PlatformWeb_IO_BudgetStatsField(px, 4);
+    out->wait_windows_max = (uint32_t)PlatformWeb_IO_BudgetStatsField(px, 5);
+    out->calls = (int)PlatformWeb_IO_BudgetStatsField(px, 6);
+    out->items = (int)PlatformWeb_IO_BudgetStatsField(px, 7);
+    out->us = (uint64_t)PlatformWeb_IO_BudgetStatsField(px, 8);
+    out->call_us_max = (uint64_t)PlatformWeb_IO_BudgetStatsField(px, 9);
+    out->call_items_max = (int)PlatformWeb_IO_BudgetStatsField(px, 10);
+    out->held_now = (int)PlatformWeb_IO_BudgetStatsField(px, 11);
+    out->plain_items = (int)PlatformWeb_IO_BudgetStatsField(px, 12);
+    out->plain_us = (uint64_t)PlatformWeb_IO_BudgetStatsField(px, 13);
+    out->walk_us = (uint64_t)PlatformWeb_IO_BudgetStatsField(px, 14);
+}
 
 /**
  * Can the executor still reach whatever answers its reads?

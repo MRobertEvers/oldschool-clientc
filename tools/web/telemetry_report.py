@@ -548,6 +548,9 @@ def long_frame_what(d):
         items.append((_num(d, 'ref_ms'), f"{d['ref']} ref table{'s' if d['ref'] > 1 else ''} {_num(d, 'ref_ms'):.0f}ms"))
     if _num(d, 'arc'):
         items.append((_num(d, 'arc_ms'), f"{d['arc']} archives {_num(d, 'arc_kb') / 1024:.1f} MB {_num(d, 'arc_ms'):.0f}ms"))
+    if _num(d, 'io'):
+        items.append((_num(d, 'io_ms'), f"IO executor {d['io']} reads {_num(d, 'io_ms'):.0f}ms"
+                      f" (longest call {_num(d, 'io_call_ms'):.0f}ms, {_num(d, 'io_held')} held)"))
     if _num(d, 'cs2_ms') >= 1:
         items.append((_num(d, 'cs2_ms'), f"cs2 {_num(d, 'cs2')} runs {_num(d, 'cs2_ops') // 1000}k ops {_num(d, 'cs2_ms'):.0f}ms"))
     if _num(idb, 'put_ms') >= 0.5:

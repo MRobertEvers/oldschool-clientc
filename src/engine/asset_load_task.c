@@ -164,8 +164,18 @@ needed_now_waits(
     struct AssetNeededNow* nn,
     struct ToriRS_Task const* task)
 {
-    if( !task->parked || nn->depth >= ASSET_NEEDED_NOW_DEPTH )
+    /* Its read is out: the leaf a reads walk is after. The queue never
+     * resumes a task while its item is pending, so the walk may hand it on
+     * as writable. */
+    if( task->io.pending && nn->read )
+        nn->read(nn->read_ud, (struct ToriRS_Task*)task);
+    if( !task->parked )
         return;
+    if( nn->depth >= ASSET_NEEDED_NOW_DEPTH )
+    {
+        nn->truncated = 1;
+        return;
+    }
     nn->depth++;
     if( task->park.on == TORIRS_PARK_COUNT && task->park.count )
         needed_now_count(nn, task->park.count);
@@ -202,6 +212,34 @@ AssetNeededNow_Collect(
     nn->assets = assets;
     needed_now_waits(nn, waiter);
     return nn->count;
+}
+
+int
+AssetNeededNow_ForEachRead(
+    struct ToriRS_Task const* waiter,
+    struct ToriRS_TaskQueue const* parallel,
+    struct ToriRS_TaskQueue const* deferred,
+    struct Assets const* assets,
+    void (*read)(
+        void* ud,
+        struct ToriRS_Task* task),
+    void* ud)
+{
+    struct AssetNeededNow nn;
+
+    assert(waiter);
+    assert(parallel);
+    assert(deferred);
+    assert(assets);
+    assert(read);
+    memset(&nn, 0, sizeof(nn));
+    nn.parallel = parallel;
+    nn.deferred = deferred;
+    nn.assets = assets;
+    nn.read = read;
+    nn.read_ud = ud;
+    needed_now_waits(&nn, waiter);
+    return nn.truncated;
 }
 
 int
