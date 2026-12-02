@@ -460,6 +460,72 @@ test_walk_modes(void)
         expect_walk() ? "yes" : "no");
 }
 
+/* A world's arena: chunks from the WORLDS pool, freed blocks recycled by size
+ * class, and the next world built in the last one's chunks. */
+static void
+test_world_arena(void)
+{
+    enum { N = 20000 };
+    static void* blocks[N];
+    struct ToriMem_Group* pool = ToriMem_Worlds();
+    intptr_t pooled0 = pool->chunk_bytes;
+
+    struct ToriMem_Group* a = ToriMem_ArenaNew("world", pool, 0);
+    ToriMem_ArenaRecycle(a);
+    for( int i = 0; i < N; i++ )
+        blocks[i] = ToriMem_Alloc(a, 64 + (size_t)(i % 7) * 48);
+
+    /* Recycling: a freed block that is not the last is the next block of its
+     * class; another class does not take it. */
+    void* x = blocks[10];
+    ToriMem_Free(a, x);
+    void* other = ToriMem_Alloc(a, 64 + 48 * 3); /* blocks[10] was class 64+48*3 */
+    if( ToriMem_ArenasOn() )
+        CHECK(other == x);
+    void* far = ToriMem_Alloc(a, 3000);
+    if( ToriMem_ArenasOn() )
+        CHECK(far != x);
+    blocks[10] = other;
+    ToriMem_Free(a, far);
+
+    /* A scratch pattern: make and free as much as is kept, in no order. The
+     * arena must not grow by what was freed. */
+    intptr_t held = a->chunk_bytes;
+    for( int round = 0; round < 50; round++ )
+    {
+        void* t[64];
+        for( int i = 0; i < 64; i++ )
+            t[i] = ToriMem_Alloc(a, 64 + (size_t)(i % 7) * 48);
+        for( int i = 0; i < 64; i += 2 )
+            ToriMem_Free(a, t[i]);
+        for( int i = 1; i < 64; i += 2 )
+            ToriMem_Free(a, t[i]);
+    }
+    if( ToriMem_ArenasOn() )
+        CHECK(a->chunk_bytes <= held + (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+
+    for( int i = N - 1; i >= 0; i-- )
+        ToriMem_Free(a, blocks[i]);
+    intptr_t a_chunks = a->chunk_bytes;
+    intptr_t walked0 = ToriMem_ArenaWalkedBlocks();
+    ToriMem_GroupDelete(a);
+    if( ToriMem_ArenasOn() )
+    {
+        /* Given back in one step, and kept for the next world. */
+        CHECK(pool->chunk_bytes == pooled0 + a_chunks);
+        if( !expect_walk() )
+            CHECK(ToriMem_ArenaWalkedBlocks() == walked0);
+    }
+
+    struct ToriMem_Group* b = ToriMem_ArenaNew("world", pool, 0);
+    ToriMem_ArenaRecycle(b);
+    void* first = ToriMem_Alloc(b, 100);
+    if( ToriMem_ArenasOn() )
+        CHECK(pool->chunk_bytes == pooled0 + a_chunks - (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+    ToriMem_Free(b, first);
+    ToriMem_GroupDelete(b);
+}
+
 /* ---- Cases that must abort ----------------------------------------------- */
 
 static void
@@ -488,6 +554,43 @@ die_arena_leak_strict(void)
     ToriMem_ArenaInit(&g, "leaky_arena_strict", ToriMem_Process(), 1024);
     ToriMem_Alloc(&g, 10);
     ToriMem_GroupEnd(&g);
+}
+
+/* A world arena that ends with a block still live: debug and strict abort
+ * (the block would dangle in the next world's chunks). */
+static void
+die_world_leak(void)
+{
+    struct ToriMem_Group* w = ToriMem_ArenaNew("world_leaky", ToriMem_Worlds(), 0);
+    ToriMem_ArenaRecycle(w);
+    ToriMem_Free(w, ToriMem_Alloc(w, 40));
+    ToriMem_Alloc(w, 40);
+    ToriMem_Alloc(w, 24);
+    ToriMem_GroupDelete(w);
+}
+
+/* A pointer used after its world: freeing it once the world's chunks went
+ * back to the pool (debug: they were poisoned) aborts. */
+static void
+die_world_stale_free(void)
+{
+    struct ToriMem_Group* w = ToriMem_ArenaNew("world_stale", ToriMem_Worlds(), 0);
+    ToriMem_ArenaRecycle(w);
+    void* kept = ToriMem_Alloc(w, 40);
+    void* last = ToriMem_Alloc(w, 40);
+    ToriMem_Free(w, kept);
+    ToriMem_Free(w, last);
+    ToriMem_GroupDelete(w);
+    struct ToriMem_Group* next = ToriMem_ArenaNew("world_next", ToriMem_Worlds(), 0);
+    ToriMem_Free(next, kept);
+}
+
+static void
+die_recycle_mark(void)
+{
+    struct ToriMem_Group* w = ToriMem_ArenaNew("world_marked", ToriMem_Worlds(), 0);
+    ToriMem_ArenaRecycle(w);
+    ToriMem_Mark(w);
 }
 
 static void
@@ -643,6 +746,10 @@ static const struct death_case DEATHS[] = {
     { "heap_leak", die_heap_leak, 1, NULL },
     { "arena_leak", die_arena_leak, 0, NULL },
     { "arena_leak_strict", die_arena_leak_strict, 1, "TORIRS_MEM_STRICT=1" },
+    { "world_leak", die_world_leak, 0, NULL },
+    { "world_leak_strict", die_world_leak, 1, "TORIRS_MEM_STRICT=1" },
+    { "world_stale_free", die_world_stale_free, 0, NULL },
+    { "recycle_mark", die_recycle_mark, 1, NULL },
     { "wrong_group", die_wrong_group, 0, NULL },
     { "double_free", die_double_free, 1, NULL },
     { "foreign_pointer", die_foreign_pointer, 1, NULL },
@@ -710,6 +817,7 @@ main(
     test_nested_groups();
     test_pages();
     test_walk_modes();
+    test_world_arena();
 
     int failed = 0;
     for( size_t i = 0; i < sizeof(DEATHS) / sizeof(DEATHS[0]); i++ )

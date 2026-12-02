@@ -11,6 +11,8 @@
  *   PROCESS (heap) --+-- FRAME[thread] (arena)          reset: MainFrame_Step end
  *   ends at exit     +-- TASKS (pool) -- task:* (arena)  end: task_free
  *                    +-- VMS   (pool) -- vm:*   (arena)  reset: script done
+ *                    +-- WORLDS (pool) -- world (arena, recycling)
+ *                    |          end: the world's last model freed (world_arena.h)
  *                    +-- render (heap) -- renderer (heap)  end: renderer stop
  *                    +-- mixer, plugin:*, iface:*, cacheprovider (heap)
  *                    +-- lib:rscache, lib:toridraw, lib:trspk, ...      end: exit
@@ -147,6 +149,11 @@ struct ToriMem_Group
     size_t chunk_size; /* ARENA without a POOL parent, and POOL */
     void const* owner_thread;
 
+    /* ARENA made recycling (ToriMem_ArenaRecycle): a free list per 16-byte
+     * size class up to TORIMEM_RECYCLE_MAX_BYTES, NULL otherwise. */
+    unsigned char** recycle;
+    int recycling; /* ToriMem_ArenaRecycle was called (with arenas off too) */
+
     /* POOL */
     struct ToriMem_Chunk* pool_free;
 
@@ -193,6 +200,14 @@ ToriMem_Tasks(void);
 /** The pool every script VM's arena draws its chunks from (16 KB chunks). */
 struct ToriMem_Group*
 ToriMem_Vms(void);
+
+/** WORLDS: the pool every world's arena draws its chunks from
+ *  (TORIMEM_WORLD_CHUNK_BYTES). It keeps every chunk given back, so the
+ *  next world is built in the last one's chunks: it holds at most what the
+ *  most worlds alive at once ever used -- two during a staged rebuild, the
+ *  drawn one and the staged one. See world/world_arena.h. */
+struct ToriMem_Group*
+ToriMem_Worlds(void);
 
 /** ASSET: everything the cache provider keeps -- decoded types, models,
  *  sprites, fonts, sounds -- and every ToriRS_* destructor frees from it. A
@@ -282,6 +297,20 @@ ToriMem_GroupInit(
     const char* name,
     struct ToriMem_Group* parent);
 
+/*
+ * A world arena's chunk. A world is ~100-310 thousand blocks, 99% of them
+ * 4 KB or less (the scenery models' arrays, the terrain tiles: measured,
+ * logs/taskq/world_arena/NOTES.md), 25-60 MB. A 256 KB chunk wastes under 2%
+ * at its tail to the next block that does not fit, a world is 100-240 of
+ * them, and the pool hands them between worlds whole.
+ */
+#define TORIMEM_WORLD_CHUNK_BYTES ((size_t)256 * 1024)
+
+/* A recycling arena reuses freed blocks of up to this size, by exact 16-byte
+ * class; a larger freed block waits for the reset like any arena block. */
+#define TORIMEM_RECYCLE_MAX_BYTES ((size_t)4096)
+#define TORIMEM_RECYCLE_CLASSES ((int)(TORIMEM_RECYCLE_MAX_BYTES / 16))
+
 /** An ARENA. `chunk_bytes` 0 takes the chunk size of a POOL parent. */
 void
 ToriMem_ArenaInit(
@@ -289,6 +318,17 @@ ToriMem_ArenaInit(
     const char* name,
     struct ToriMem_Group* parent,
     size_t chunk_bytes);
+
+/** Make an ARENA recycling: a block freed while the arena lives (not the
+ *  last block, which gives its space back as in any arena) goes on a free
+ *  list for its 16-byte size class, up to TORIMEM_RECYCLE_MAX_BYTES, and the
+ *  next request of that class takes it. For an arena whose blocks are freed
+ *  in no order during a long life -- a world, whose build makes and frees as
+ *  much scratch as it keeps, and whose locs change while it is drawn. No
+ *  marks (they abort): a reused block below a mark would outlive its rewind.
+ *  With arenas off this does nothing: every block is its own malloc. */
+void
+ToriMem_ArenaRecycle(struct ToriMem_Group* group);
 
 void
 ToriMem_PoolInit(
@@ -587,6 +627,13 @@ struct ToriMem_Scope
  *  it was installed with (its lib:* group). */
 struct ToriMem_Scope
 ToriMem_ScopeEnter(struct ToriMem_Group* group);
+
+/** Inside a scope, send this thread's library allocations back to their own
+ *  lib:* groups until the matching Leave: for a call inside a world's build
+ *  that makes something the scene or the cache keeps past the world (a scene
+ *  element, a cache entry). */
+struct ToriMem_Scope
+ToriMem_ScopeLibraries(void);
 
 void
 ToriMem_ScopeLeave(struct ToriMem_Scope scope);

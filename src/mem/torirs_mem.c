@@ -123,6 +123,7 @@ static int s_at_exit;
 static struct ToriMem_Group s_process;
 static struct ToriMem_Group s_tasks;
 static struct ToriMem_Group s_vms;
+static struct ToriMem_Group s_worlds;
 
 #define TASKS_CHUNK_BYTES ((size_t)4 * 1024)
 #define VMS_CHUNK_BYTES ((size_t)16 * 1024)
@@ -438,6 +439,21 @@ ToriMem_Vms(void)
     return &s_vms;
 }
 
+static int s_worlds_lock;
+
+struct ToriMem_Group*
+ToriMem_Worlds(void)
+{
+    if( __atomic_load_n(&s_worlds.live, __ATOMIC_ACQUIRE) )
+        return &s_worlds;
+    struct ToriMem_Group* process = ToriMem_Process();
+    spin_lock(&s_worlds_lock);
+    if( !s_worlds.live )
+        ToriMem_PoolInit(&s_worlds, "worlds", process, TORIMEM_WORLD_CHUNK_BYTES);
+    spin_unlock(&s_worlds_lock);
+    return &s_worlds;
+}
+
 /* A subsystem's heap group under PROCESS, made on first use from any thread
  * (the audio callback and the IO and render workers reach theirs first
  * sometimes), ended by ToriMem_Shutdown's exit walk. */
@@ -586,6 +602,23 @@ ToriMem_ArenaInit(
     if( chunk_bytes < 256 )
         die("arena chunk size below 256 bytes", parent);
     group_init(group, name, parent, TORIMEM_ARENA, chunk_bytes);
+}
+
+void
+ToriMem_ArenaRecycle(struct ToriMem_Group* group)
+{
+    check_live(group);
+    if( group->kind != TORIMEM_ARENA )
+        die("ToriMem_ArenaRecycle is for arenas", group);
+    if( group->open_marks != 0 )
+        die("ToriMem_ArenaRecycle on an arena with an open mark", group);
+    group->recycling = 1;
+    if( group->recycle || !s_arenas_on )
+        return; /* arenas off: every block is its own malloc and free frees it */
+    /* The allocator's own memory, like a chunk. */
+    group->recycle = calloc(TORIMEM_RECYCLE_CLASSES, sizeof(*group->recycle));
+    if( !group->recycle )
+        die("out of memory allocating an arena's free lists", group);
 }
 
 void
@@ -1025,6 +1058,49 @@ list_unlink(
         pre->next->prev = pre->prev;
 }
 
+/* A recycling arena's free list for a block of `size`: blocks of one class
+ * have the same span (round16), so a reused block steps the walk exactly as
+ * the one freed there did. -1: not recycled (too big). */
+static int
+recycle_class(size_t size)
+{
+    size_t span = round16(size ? size : 1);
+    if( span > TORIMEM_RECYCLE_MAX_BYTES )
+        return -1;
+    return (int)(span >> 4) - 1;
+}
+
+static void*
+recycle_take(
+    struct ToriMem_Group* g,
+    size_t size,
+    int zero,
+    const char* file,
+    int line)
+{
+    int cls = recycle_class(size);
+    if( cls < 0 || !g->recycle[cls] )
+        return NULL;
+    unsigned char* user = g->recycle[cls];
+    struct ToriMem_Hdr* h = (struct ToriMem_Hdr*)(user - HDR_BYTES);
+    if( h->magic != HDR_MAGIC || !(h->flags & F_FREED) || h->group != g )
+        die("a recycled arena block was written after it was freed", g);
+    g->recycle[cls] = *(unsigned char**)user;
+    h->size = (uint32_t)size;
+    h->flags = (uint16_t)(h->flags & ~F_FREED);
+    if( h->flags & F_PREFIX )
+    {
+        struct ToriMem_Prefix* pre = prefix_of(h);
+        pre->file = file;
+        pre->line = (uint32_t)line;
+        pre->seq = g->next_seq++;
+    }
+    if( zero )
+        memset(user, 0, size);
+    counters_alloc(g, size);
+    return user;
+}
+
 static void*
 chunk_alloc(
     struct ToriMem_Group* g,
@@ -1033,6 +1109,12 @@ chunk_alloc(
     const char* file,
     int line)
 {
+    if( g->recycle )
+    {
+        void* again = recycle_take(g, size, zero, file, line);
+        if( again )
+            return again;
+    }
     size_t p = CHUNK_PREFIX_BYTES;
     size_t need = p + HDR_BYTES + round16(size ? size : 1);
     struct ToriMem_Chunk* c = g->cur;
@@ -1198,19 +1280,20 @@ chunk_block_is_last(
 }
 
 /* Freeing the last block in the current chunk gives its space back, unless an
- * open mark sits above it: the mark's rewind owns that space. */
-static void
+ * open mark sits above it: the mark's rewind owns that space. 1: popped. */
+static int
 chunk_try_pop(
     struct ToriMem_Group* g,
     struct ToriMem_Hdr* h)
 {
     if( !chunk_block_is_last(g, h) )
-        return;
+        return 0;
     struct ToriMem_Chunk* c = g->cur;
     unsigned char* start = (unsigned char*)h - CHUNK_PREFIX_BYTES;
     if( g->open_marks > 0 && g->floor_chunk == c && start < c->data + g->floor_off )
-        return;
+        return 0;
     c->used = (size_t)(start - c->data);
+    return 1;
 }
 
 static void
@@ -1230,7 +1313,17 @@ free_block(struct ToriMem_Hdr* h)
 #if TORIMEM_DEBUG
         memset(h + 1, 0xDD, h->size);
 #endif
-        chunk_try_pop(g, h);
+        if( !chunk_try_pop(g, h) && g->recycle )
+        {
+            /* Not the last block: a recycling arena keeps it for the next
+             * request of its class. The link is the block's first word. */
+            int cls = recycle_class(h->size);
+            if( cls >= 0 )
+            {
+                *(unsigned char**)(h + 1) = g->recycle[cls];
+                g->recycle[cls] = (unsigned char*)(h + 1);
+            }
+        }
         return;
     }
 
@@ -1886,6 +1979,8 @@ ToriMem_Mark(struct ToriMem_Group* group)
     check_live(group);
     if( group->kind != TORIMEM_ARENA )
         die("Mark is for arenas", group);
+    if( group->recycling )
+        die("a recycling arena has no marks: a reused block below the mark would outlive its rewind", group);
     check_owner(group);
     struct ToriMem_Mark m;
     memset(&m, 0, sizeof(m));
@@ -2058,6 +2153,8 @@ reset_impl(
             link = &c->next;
         }
         g->cur = NULL;
+        if( g->recycle )
+            memset(g->recycle, 0, TORIMEM_RECYCLE_CLASSES * sizeof(*g->recycle));
     }
     else
     {
@@ -2090,6 +2187,8 @@ ToriMem_GroupEnd(struct ToriMem_Group* group)
     reset_impl(group, "ended");
     if( group->kind == TORIMEM_ARENA )
         arena_release_chunks(group);
+    free(group->recycle);
+    group->recycle = NULL;
     if( group->kind == TORIMEM_POOL )
     {
         struct ToriMem_Chunk* c = group->pool_free;
@@ -2230,6 +2329,15 @@ ToriMem_ScopeEnter(struct ToriMem_Group* group)
     struct ToriMem_Scope s;
     s.prev = s_scope;
     s_scope = group;
+    return s;
+}
+
+struct ToriMem_Scope
+ToriMem_ScopeLibraries(void)
+{
+    struct ToriMem_Scope s;
+    s.prev = s_scope;
+    s_scope = NULL;
     return s;
 }
 
