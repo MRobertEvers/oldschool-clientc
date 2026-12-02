@@ -4879,21 +4879,28 @@ exec_oc_shiftclickiop(
     return CS2VM2_PushInt(thread, index < 0 ? -1 : index + 1);
 }
 
-/* OC_WEARPOS/WEARPOS2/WEARPOS3: no equip slot data exists on ToriRS_Objtype
- * yet, so every variant answers "not equippable". */
+/* OC_WEARPOS / WEARPOS2 / WEARPOS3 (4214-4216): the obj's equip slots
+ * (field5118, field5085, field5098), -1 where it states none; OC_WEIGHT
+ * (4217): its weight (field5103). Deob Statics.java 55184-55212. */
 static int
 exec_oc_wearpos(
-    struct CS2VM2_Thread* thread)
+    struct RS_CS2Host* host,
+    struct CS2VM2_Thread* thread,
+    int item_id,
+    int which)
 {
-    return CS2VM2_PushInt(thread, -1);
+    assert(which >= 0);
+    assert(which < 3);
+    return CS2VM2_PushInt(thread, CfgStore_ObjCold(rs_cs2_store(host), item_id)->wearpos[which]);
 }
 
-/* OC_WEIGHT: no weight data exists on ToriRS_Objtype yet. */
 static int
 exec_oc_weight(
-    struct CS2VM2_Thread* thread)
+    struct RS_CS2Host* host,
+    struct CS2VM2_Thread* thread,
+    int item_id)
 {
-    return CS2VM2_PushInt(thread, 0);
+    return CS2VM2_PushInt(thread, CfgStore_ObjCold(rs_cs2_store(host), item_id)->weight);
 }
 
 /*
@@ -11975,20 +11982,16 @@ RS_CS2Host_Exec(
         return exec_oc_shiftclickiop(host, vm, request->u.OC_SHIFTCLICKIOP.item_id);
 
     case CS2VM_HOST_REQUEST_OC_WEARPOS:
-        (void)request->u.OC_WEARPOS.opcode;
-        return exec_oc_wearpos(vm);
+        return exec_oc_wearpos(host, vm, request->u.OC_WEARPOS.item_id, 0);
 
     case CS2VM_HOST_REQUEST_OC_WEARPOS2:
-        (void)request->u.OC_WEARPOS2.opcode;
-        return exec_oc_wearpos(vm);
+        return exec_oc_wearpos(host, vm, request->u.OC_WEARPOS2.item_id, 1);
 
     case CS2VM_HOST_REQUEST_OC_WEARPOS3:
-        (void)request->u.OC_WEARPOS3.opcode;
-        return exec_oc_wearpos(vm);
+        return exec_oc_wearpos(host, vm, request->u.OC_WEARPOS3.item_id, 2);
 
     case CS2VM_HOST_REQUEST_OC_WEIGHT:
-        (void)request->u.OC_WEIGHT.item_id;
-        return exec_oc_weight(vm);
+        return exec_oc_weight(host, vm, request->u.OC_WEIGHT.item_id);
 
     case CS2VM_HOST_REQUEST_OC_DESC:
         return exec_oc_examine(host, vm, request->u.OC_DESC.item_id);
