@@ -69,7 +69,7 @@
 -- a verb added to the driver with no row here fails a make gate rather than
 -- being quietly never called.  The count is asserted in the harness too, so
 -- editing this file alone cannot drift either.
--- @verb-count 335
+-- @verb-count 336
 -- ---------------------------------------------------------------------------
 --
 -- SEAM ROWS -- `seam("seam.<name>", ...)`, counted separately.
@@ -161,7 +161,7 @@
 -- @seam-count 209
 -- ---------------------------------------------------------------------------
 
-local VERB_COUNT = 335
+local VERB_COUNT = 336
 local SEAM_COUNT = 209
 local NOTE_PROBE = "CONFORMANCE_NOTE_PROBE"
 
@@ -1460,6 +1460,123 @@ return {
                 return "hollow", "a test run accepted a Play: " .. describe(detail)
             end
             return result, describe(detail)
+        end)
+
+        -- t.drive.api() (VERB_COUNT +1; the Thieving work, e253c9db0, landed
+        -- the verb without this row): the raw api.drive table, for a test
+        -- that sends one click a tick and reads what each tick said
+        -- (test/thieving/pickpocket_stun.lua: world_op, move_to, messages;
+        -- test/quests/quest_xp_update.lua: component, if_click). Its whole
+        -- answer is a table, so "a table came back" proves nothing; the row
+        -- proves WHICH table, and what its comment promises of it:
+        --   1. the same table every call, and not the driver's own `t` or
+        --      `t.drive` namespace;
+        --   2. the table the verbs themselves go through: t.msg.last is
+        --      `return api_drive.messages(n)` (state.lua), so a probe put in
+        --      this table's `messages` must be what t.msg.last calls, and its
+        --      answer t.msg.last's answer. A copy, a proxy or any other table
+        --      carrying the same functions leaves the probe uncalled;
+        --   3. answers as the wrapped verb does: status() reads the same run
+        --      t.drive.status() reads;
+        --   4. a send through it is UNFENCED (the comment's reason to exist):
+        --      raw cheat returns on the tick it was called, where t.cheat
+        --      waits for the reply -- and both reach the server: `::xp
+        --      <stat> 0` changes nothing and answers one usage line
+        --      (general/scripts/misc/cheat_xp.rs2), so two calls, one each
+        --      way, must leave exactly two such lines.
+        step("drive.api", function()
+            local fn = verb("drive", "api")
+            if not fn then return missing("drive", "api") end
+            local raw = fn()
+            if type(raw) ~= "table" then
+                return "hollow", "answered " .. describe(raw) .. ", not the api.drive table"
+            end
+            if rawequal(raw, t) or rawequal(raw, t.drive) then
+                return "hollow", "answered the driver's own verb table, not api.drive"
+            end
+            if not rawequal(fn(), raw) then
+                return "hollow", "a second call answered a different table"
+            end
+            local needs = { "world_op", "move_to", "messages", "message_serial", "component",
+                "if_click", "cheat", "tick", "await", "status" }
+            for i = 1, #needs do
+                if type(raw[needs[i]]) ~= "function" then
+                    return "hollow", "the table has no " .. needs[i] .. " function ("
+                        .. describe(raw[needs[i]]) .. ")"
+                end
+            end
+
+            -- 2. The verbs' own table.
+            local real = raw.messages
+            local calls = 0
+            local passed_result, passed_rows
+            raw.messages = function(...)
+                calls = calls + 1
+                passed_result, passed_rows = real(...)
+                return passed_result, passed_rows
+            end
+            local verb_result, verb_rows = t.msg.last(1)
+            raw.messages = real
+            if not rawequal(raw.messages, real) then
+                return "hollow", "the probe could not be taken back out of the table"
+            end
+            if calls ~= 1 then
+                return "hollow", "t.msg.last did not go through this table's messages (probe called "
+                    .. calls .. " times): it is not the table the driver's verbs use"
+            end
+            if verb_result ~= passed_result or not rawequal(verb_rows, passed_rows) then
+                return "hollow", "t.msg.last answered " .. describe(verb_result)
+                    .. " but this table's messages answered " .. describe(passed_result)
+            end
+
+            -- 3. The same answer as the wrapped verb.
+            local raw_sr, raw_status = raw.status()
+            local verb_sr, verb_status = t.drive.status()
+            if raw_sr ~= verb_sr or type(raw_status) ~= "table" or type(verb_status) ~= "table" then
+                return "hollow", "status: raw " .. describe(raw_sr) .. " " .. describe(raw_status)
+                    .. ", t.drive.status " .. describe(verb_sr) .. " " .. describe(verb_status)
+            end
+            if raw_status.state ~= verb_status.state or raw_status.script ~= verb_status.script
+                    or raw_status.rows ~= verb_status.rows then
+                return "hollow", "status read another run: raw state=" .. describe(raw_status.state)
+                    .. " rows=" .. describe(raw_status.rows) .. ", t.drive.status state="
+                    .. describe(verb_status.state) .. " rows=" .. describe(verb_status.rows)
+            end
+
+            -- 4. Unfenced, and it reaches the server.
+            local probe = "::xp " .. STAT_SYMBOL .. " 0"
+            local _, since = raw.message_serial()
+            local tick_before = raw.tick()
+            local raw_cr, raw_cd = raw.cheat(probe)
+            local tick_after = raw.tick()
+            if tick_after ~= tick_before then
+                return "hollow", "raw cheat waited " .. (tick_after - tick_before)
+                    .. " tick(s): it is fenced, not the raw table"
+            end
+            local verb_cr, verb_cd = t.cheat(probe)
+            settle(2)
+            if raw_cr ~= verb_cr then
+                return "hollow", "raw cheat answered " .. describe(raw_cr) .. " " .. describe(raw_cd)
+                    .. ", t.cheat answered " .. describe(verb_cr) .. " " .. describe(verb_cd)
+            end
+            local mr, rows = raw.messages(20)
+            if mr ~= "ok" or type(rows) ~= "table" then
+                return "hollow", "messages answered " .. describe(mr)
+            end
+            local replies = 0
+            for i = 1, #rows do
+                if rows[i].serial > (since or 0) and string.find(rows[i].text, "::xp", 1, true) == 1 then
+                    replies = replies + 1
+                end
+            end
+            if replies ~= 2 then
+                return "hollow", "two `" .. probe .. "` sends (raw, then t.cheat) left " .. replies
+                    .. " usage line(s), want 2"
+            end
+            return "ok", "the driver's own api.drive table: t.msg.last went through its messages, "
+                .. "status " .. tostring(raw_status.state) .. " rows=" .. tostring(raw_status.rows)
+                .. " as t.drive.status, cheat unfenced (tick " .. tick_before .. " both sides) and "
+                .. describe(raw_cr) .. " as t.cheat, 2 replies"
         end)
 
         -- camera seam2 runner_view_split: t.view.attach / status / interact /
