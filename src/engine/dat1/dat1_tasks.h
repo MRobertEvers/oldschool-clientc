@@ -61,6 +61,10 @@ CreateTask_Dat1IdkLoad(
     struct CacheProvider* provider,
     int idk_id);
 
+/** Every kit of the idk table in one task (Task_IdkTableLoad). */
+struct ToriRS_Task*
+CreateTask_Dat1IdkTableLoad(struct CacheProvider* provider);
+
 struct ToriRS_Task*
 CreateTask_Dat1SpriteLoad(
     struct CacheProvider* provider,

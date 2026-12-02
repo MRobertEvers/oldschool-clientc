@@ -121,17 +121,18 @@ Task_PlayerAppearanceLoad_Run(
      * (reference clientButton CC_CHANGE_*), so a kit that is not loaded is a
      * kit the player cannot cycle onto.
      *
-     * Kit ids are contiguous from 0, so the first id that fails to load is the
-     * end of the table — that miss is the terminator, and costs one "Failed to
-     * load idk" line. */
+     * Kit ids are contiguous from 0, so the first id the cache does not hold
+     * is the end of the table. The table is ONE load (ASSET_CONFIG_IDK_TABLE:
+     * the group is one archive, decoded whole), awaited once. Awaiting each
+     * kit in turn made a chain of loads as long as the table -- 307 links on
+     * rev 242, each a pump of the parallel queue and a step of this task --
+     * and on the deferred queue each link was an idle round of the frame's
+     * deferred pass, past the bound those rounds are held to. */
+    (void)Assets_Await(
+        self->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE), &self->pending);
+    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
     for( self->scan_i = 0; self->scan_i < PLAYER_IDK_SCAN_MAX; self->scan_i++ )
     {
-        if( !CacheProvider_IdkHas(self->provider, self->scan_i) )
-            (void)Assets_Await(
-                self->assets,
-                AssetKey_Make(ASSET_KIND_CONFIG, self->scan_i, ASSET_CONFIG_IDK),
-                &self->pending);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
         if( !CacheProvider_IdkHas(self->provider, self->scan_i) )
             break;
         player_try_record_kit(self, self->scan_i);

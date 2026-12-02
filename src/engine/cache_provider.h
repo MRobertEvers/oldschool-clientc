@@ -161,6 +161,10 @@ struct CacheProvider
      *  OC_FIND scan needs all names resident; this lets it load them exactly
      *  once instead of on every search. */
     bool objtypes_all_loaded;
+    /** Set once every kit of the idk table -- 0 up to the first id the cache
+     *  does not hold -- is in idk_cache (Task_IdkTableLoad): what a scan of
+     *  the table waits for (ASSET_CONFIG_IDK_TABLE). */
+    bool idk_table_loaded;
     /** Every VarClanType's base type (config group 47), loaded at boot; count 0
      *  until then and on a cache without the group. */
     struct ToriRS_VarClanTypes varclan_types;
@@ -497,6 +501,12 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_IdkLoad)(
         struct CacheProvider* provider,
         int idk_id);
+    /** Every kit of the idk table, from 0 up to the first id the cache does
+     * not hold, in one task (the table is one config group, decoded whole);
+     * sets idk_table_loaded. NULL when it is already loaded, or on a provider
+     * that cannot enumerate its kits. */
+    struct ToriRS_Task* (*Task_IdkTableLoad)(
+        struct CacheProvider* provider);
     struct ToriRS_Task* (*Task_MapTerrainLoad)(
         struct CacheProvider* provider,
         int map_x,
@@ -1770,6 +1780,15 @@ CreateTask_IdkLoad(
     if( !provider->vtable->Task_IdkLoad )
         return NULL;
     return provider->vtable->Task_IdkLoad(provider, idk_id);
+}
+
+static inline struct ToriRS_Task*
+CreateTask_IdkTableLoad(struct CacheProvider* provider)
+{
+    assert(provider);
+    if( !provider->vtable->Task_IdkTableLoad )
+        return NULL;
+    return provider->vtable->Task_IdkTableLoad(provider);
 }
 
 static inline struct ToriRS_Task*

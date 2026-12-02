@@ -331,6 +331,7 @@ static struct CacheProviderVTable dat2_vtable = {
     .Task_SoundLoad = CreateTask_Dat2SoundLoad,
     .Task_MusicLoad = CreateTask_Dat2MusicLoad,
     .Task_IdkLoad = CreateTask_Dat2IdkLoad,
+    .Task_IdkTableLoad = CreateTask_Dat2IdkTableLoad,
     .Task_MapTerrainLoad = CreateTask_Dat2MapTerrainLoad,
     .Task_MapSceneryLoad = CreateTask_Dat2MapSceneryLoad,
     .Task_LocLoad = CreateTask_Dat2LocLoad,

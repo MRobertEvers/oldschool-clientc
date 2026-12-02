@@ -96,6 +96,10 @@ CreateTask_Dat2IdkLoad(
     struct CacheProvider* provider,
     int idk_id);
 
+/** Every kit of the identkit table in one task (Task_IdkTableLoad). */
+struct ToriRS_Task*
+CreateTask_Dat2IdkTableLoad(struct CacheProvider* provider);
+
 /**
  * Use `assets` for this cache's shared prerequisites: register the
  * ASSET_KIND_REF_TABLE loader (a reference table fetched and decoded once
