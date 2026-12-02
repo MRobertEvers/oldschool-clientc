@@ -10,11 +10,11 @@
  * are the provider's ClientScriptDecode and ComponentPackDecode.
  *
  * Per table: its reference table (opened here when the profile's preload did
- * not), then waves of RESIDENT_WAVE groups, each one item at a time on this
- * task's own slot: a PREFETCH of the wave's ids, so a lane whose groups live
- * on a server (the browser; a desktop with a JS5 backing) has them in its
- * executor's store, then a GATHER of the same range, which hands the raw
- * containers over. On a desktop reading its own disk the PREFETCH is answered
+ * not), then waves of RESIDENT_WAVE groups, all in flight at once (siblings
+ * on the parallel queue): each a PREFETCH of the wave's ids, so a lane whose
+ * groups live on a server (the browser; a desktop with a JS5 backing) has
+ * them in its executor's store, then a GATHER of the same range, which hands
+ * the raw containers over. On a desktop reading its own disk the PREFETCH is answered
  * without a read and the GATHER reads the disk. Runs on every platform and
  * every dat2 profile, whether or not the profile lists the table: a script
  * that cannot find its callee is an error, not a wait.
@@ -46,6 +46,89 @@ static enum RSCache_Dat2Table const k_resident_tables[] = {
 };
 #define RESIDENT_TABLE_COUNT ((int)(sizeof(k_resident_tables) / sizeof(k_resident_tables[0])))
 
+/*
+ * One wave: a PREFETCH of up to RESIDENT_WAVE of the table's ids (so a lane
+ * whose groups live on a server has them in its executor's store), then a
+ * GATHER of the same range, filed into the resident table. A sibling of the
+ * load task, so every wave of both tables is on the wire at once: on a slow
+ * read (the browser, TORIRS_IO_DEFER_FRAMES) the fill costs one read's
+ * latency, not one per wave.
+ */
+struct Task_Dat2ResidentWave
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct Dat2ResidentTable* resident;
+    enum RSCache_Dat2Table table_id;
+    /* The ids are the reference table's, which outlives this task. */
+    int* ids;
+    int count;
+};
+
+static int
+Task_Dat2ResidentWave_Run(
+    struct ToriRS_Task* task_base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_Dat2ResidentWave* task = (struct Task_Dat2ResidentWave*)task_base;
+    int const first = task->ids[0];
+    int const last = task->ids[task->count - 1];
+
+    PT_BEGIN(&task->pt);
+
+    ToriRS_IO_QueueCachePrefetch(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
+    PT_YIELD(&task->pt);
+    ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+
+    ToriRS_IO_QueueCacheGather(io, 0, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
+    PT_YIELD(&task->pt);
+    {
+        struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
+        if( item->error_code == 0 && item->data )
+            (void)Dat2Resident_AddGather(task->resident, first, item->data, item->data_size);
+        else
+            TORIRS_ERR(
+                "resident: table %d groups %d..%d did not arrive\n", (int)task->table_id, first, last);
+        ToriRS_IO_ClearItem(item);
+    }
+
+    PT_END(&task->pt);
+}
+
+static void
+Task_Dat2ResidentWave_Free(struct ToriRS_Task* task_base)
+{
+    ToriMem_Free(ToriMem_Assets(), task_base);
+}
+
+static struct ToriRS_TaskVTable Task_Dat2ResidentWave_VTable = {
+    .run = Task_Dat2ResidentWave_Run,
+    .free = Task_Dat2ResidentWave_Free,
+};
+
+static struct ToriRS_Task*
+CreateTask_Dat2ResidentWave(
+    struct Dat2ResidentTable* resident,
+    enum RSCache_Dat2Table table_id,
+    int* ids,
+    int count)
+{
+    struct Task_Dat2ResidentWave* task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
+
+    assert(task);
+    assert(resident);
+    assert(ids);
+    assert(count > 0);
+    task->task.vtable = &Task_Dat2ResidentWave_VTable;
+    strcpy(task->task.name, "Dat2ResidentWave");
+    task->resident = resident;
+    task->table_id = table_id;
+    task->ids = ids;
+    task->count = count;
+    PT_INIT(&task->pt);
+    return &task->task;
+}
+
 struct Task_Dat2ResidentLoad
 {
     struct ToriRS_Task task;
@@ -55,11 +138,9 @@ struct Task_Dat2ResidentLoad
     int at;
     enum RSCache_Dat2Table table_id;
     struct RSCache_ReferenceTable const* ref;
-    struct Dat2ResidentTable* resident;
     int wave_at;
-    int wave_count;
-    int first_id;
-    int last_id;
+    /* The waves in flight. */
+    int join;
     uint64_t started_ms;
 };
 
@@ -73,24 +154,32 @@ Task_Dat2ResidentLoad_Run(
     PT_BEGIN(&task->pt);
 
     task->started_ms = PlatformWindow_Ticks64();
+    /* Each table's reference table, where the profile's preload did not open
+     * it. One at a time: there are two, and each is one small read. */
     for( task->at = 0; task->at < RESIDENT_TABLE_COUNT; task->at++ )
     {
         task->table_id = k_resident_tables[task->at];
+        if( dat2_buildcache_reference_table_has(task->bc, task->table_id) )
+            continue;
+        RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
+        PT_YIELD(&task->pt);
+        {
+            struct RSCache_ReferenceTable* table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
+            if( table && !dat2_buildcache_reference_table_has(task->bc, task->table_id) )
+                dat2_buildcache_reference_table_add(task->bc, task->table_id, table);
+            else if( table )
+                RSCache_ReferenceTableFree(table);
+        }
+    }
+
+    /* Every wave of both tables, side by side. */
+    for( task->at = 0; task->at < RESIDENT_TABLE_COUNT; task->at++ )
+    {
+        struct Dat2ResidentTable* resident;
+
+        task->table_id = k_resident_tables[task->at];
         if( task->bc->resident[task->table_id] && task->bc->resident[task->table_id]->filled )
             continue;
-
-        if( !dat2_buildcache_reference_table_has(task->bc, task->table_id) )
-        {
-            RSCache_IO_Dat2ReferenceTableLoad(io, 0, task->table_id);
-            PT_YIELD(&task->pt);
-            {
-                struct RSCache_ReferenceTable* table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
-                if( table && !dat2_buildcache_reference_table_has(task->bc, task->table_id) )
-                    dat2_buildcache_reference_table_add(task->bc, task->table_id, table);
-                else if( table )
-                    RSCache_ReferenceTableFree(table);
-            }
-        }
         task->ref = dat2_buildcache_reference_table_get(task->bc, task->table_id);
         if( !task->ref )
         {
@@ -101,60 +190,35 @@ Task_Dat2ResidentLoad_Run(
         if( !task->bc->resident[task->table_id] )
             task->bc->resident[task->table_id] =
                 Dat2Resident_New((int)task->table_id, task->ref->archive_count);
-        task->resident = task->bc->resident[task->table_id];
-
+        resident = task->bc->resident[task->table_id];
         for( task->wave_at = 0; task->wave_at < task->ref->id_count; task->wave_at += RESIDENT_WAVE )
         {
-            task->wave_count = task->ref->id_count - task->wave_at;
-            if( task->wave_count > RESIDENT_WAVE )
-                task->wave_count = RESIDENT_WAVE;
-            task->first_id = task->ref->ids[task->wave_at];
-            task->last_id = task->ref->ids[task->wave_at + task->wave_count - 1];
-
-            /* Into the executor's store first, where it has one to fill. The
-             * ids are the reference table's, which outlives this item. */
-            ToriRS_IO_QueueCachePrefetch(
-                io,
-                0,
-                0,
-                task->table_id,
-                TORIRS_IO_CACHE_DAT2,
-                task->ref->ids + task->wave_at,
-                task->wave_count);
-            PT_YIELD(&task->pt);
-            ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
-
-            ToriRS_IO_QueueCacheGather(
-                io,
-                0,
-                0,
-                task->table_id,
-                TORIRS_IO_CACHE_DAT2,
-                task->first_id,
-                task->last_id - task->first_id + 1);
-            PT_YIELD(&task->pt);
-            {
-                struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
-                if( item->error_code == 0 && item->data )
-                    (void)Dat2Resident_AddGather(
-                        task->resident, task->first_id, item->data, item->data_size);
-                else
-                    TORIRS_ERR(
-                        "resident: table %d groups %d..%d did not arrive\n",
-                        (int)task->table_id,
-                        task->first_id,
-                        task->last_id);
-                ToriRS_IO_ClearItem(item);
-            }
+            int n = task->ref->id_count - task->wave_at;
+            if( n > RESIDENT_WAVE )
+                n = RESIDENT_WAVE;
+            (void)Task_Spawn(
+                &task->task,
+                CreateTask_Dat2ResidentWave(resident, task->table_id, task->ref->ids + task->wave_at, n),
+                &task->join);
         }
-        task->resident->filled = true;
+    }
+    TASK_AWAIT_JOIN(&task->task, &task->pt, task->join);
+
+    for( task->at = 0; task->at < RESIDENT_TABLE_COUNT; task->at++ )
+    {
+        struct Dat2ResidentTable* resident = task->bc->resident[k_resident_tables[task->at]];
+        struct RSCache_ReferenceTable const* ref =
+            dat2_buildcache_reference_table_get(task->bc, k_resident_tables[task->at]);
+        if( !resident || resident->filled )
+            continue;
+        resident->filled = true;
         fprintf(
             stderr,
             "resident: table %d held, %d of %d groups, %zu bytes\n",
-            (int)task->table_id,
-            task->resident->held_groups,
-            task->ref->id_count,
-            Dat2Resident_Bytes(task->resident));
+            (int)k_resident_tables[task->at],
+            resident->held_groups,
+            ref ? ref->id_count : -1,
+            Dat2Resident_Bytes(resident));
     }
     ToriRS_BootTelemetry_Mark("resident:filled");
     fprintf(
