@@ -2,7 +2,7 @@
 """Stage the torirslive lane's client configs and CS2 for its cache bake.
 
 `make -C src torirsserver-cache-torirslive` bakes the live world's cache in
-three passes over a copy of cache.osrs242:
+three passes over a copy of cache.<OSRS_REV>:
 
   1. configs  -- every `*.<type>` under ported/torirslive/configs/ (today the
                  Limit Framerate rows, enum_3504), packed with --base so each

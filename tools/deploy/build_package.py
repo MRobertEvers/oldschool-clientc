@@ -446,14 +446,14 @@ def write_replay_manifest(stage: Path) -> None:
 
 
 RUN_CMD = r"""@echo off
-rem Start every server (torirsd.ini); Ctrl-C stops them all, the game first.
+rem Start every server (torirsd.ini); Ctrl-C stops them all in reverse.
 setlocal
 cd /d "%~dp0"
 bin\torirsd.exe torirsd.ini
 """
 
 RUN_SH = """#!/bin/sh
-# Start every server (torirsd.ini); Ctrl-C stops them all, the game first.
+# Start every server (torirsd.ini); Ctrl-C stops them all in reverse.
 cd "$(dirname "$0")"
 exec ./bin/torirsd torirsd.ini
 """
@@ -559,7 +559,7 @@ and the content the game reads. Unpack anywhere and run.
     install-windows-task.ps1         Windows: start at boot + firewall (elevated)
 
 Each of those is one call: `bin/torirsd torirsd.ini`. Ctrl-C (or a stop of the
-unit or task) stops every server, the game first. Then open
+unit or task) stops every server, in the reverse of their start. Then open
 
     http://localhost:{web_port}/?args=--manifest,manifests/manifest_latest.ini
 
@@ -579,9 +579,9 @@ them in the reverse:
 | --- | --- | --- | --- |
 | account | `bin/account_server` | the login server: player accounts (passwords, admin and record flags, the web login each is linked to), every character's save, display names, and the lock that says which world has each character | 127.0.0.1:8091 |
 | hiscores | `bin/hiscores_server` | the characters' records: hiscores, experience history, sessions, the adventure log | 127.0.0.1:8093 |
+| game | `bin/torirsserver` | the world; up only once its content is loaded, so no page is served before it | 0.0.0.0:{game_port} |
 | io | `bin/io_server` | the client page and its assets, manifests, cache reads, the page's black box | 127.0.0.1:8089 |
 | website | `bin/website_server` | the public front door: the sign-in gate and the user accounts behind it (web logins, invites), OAuth, the account site and staff pages | 0.0.0.0:{web_port} |
-| game | `bin/torirsserver` | the world | 0.0.0.0:{game_port} |
 
 How they talk:
 
@@ -882,8 +882,9 @@ TORIRSD_INI = """; torirsd.ini: every server of this world, started by ONE call 
 ; (tools/deploy/build_package.py); see README.md "The servers".
 ;
 ; Started in this order, each answering on its `ready` port before the next;
-; stopped in the reverse order (the game first, so it hands every character's
-; save back to the account server while that is still up); and when any one
+; stopped in the reverse order (the page first, then the game, which hands
+; every character's save back to the account server while that is still up);
+; and when any one
 ; exits, all are stopped and torirsd exits, for its supervisor to start the
 ; whole set again.
 
@@ -914,6 +915,15 @@ run = bin/hiscores_server{exe}
 args = --port 8093
 ready = 8093
 
+; The game, before the page: its port opens only once content and scripts are
+; loaded, and a page served while it is still loading boots a client with no
+; JS5 to read -- every restart kicks players, whose pages reload into that
+; window. Nothing here needs the io server or the website to start.
+[server.game]
+run = bin/torirsserver{exe}
+args = {game_port} --rev {world}{game_gate}
+ready = {game_port}
+
 ; The client page and its assets, the web client's IO, the black box.
 [server.io]
 run = bin/io_server{exe}
@@ -925,12 +935,6 @@ ready = 8089
 run = bin/website_server{exe}
 args = --port {web_port} {website_gate}--io 127.0.0.1:8089
 ready = {web_port}
-
-; The game.
-[server.game]
-run = bin/torirsserver{exe}
-args = {game_port} --rev {world}{game_gate}
-ready = {game_port}
 """
 
 

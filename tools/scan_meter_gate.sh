@@ -25,17 +25,19 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 case "$BIN" in /*) ;; *) BIN="$(pwd)/$BIN" ;; esac
 [ -x "$BIN" ] || { echo "scan_meter_gate: no client at $BIN" >&2; exit 2; }
 FRAMES="${SCAN_METER_GATE_FRAMES:-1500}"
+# The world: the current revision unless the makefile's OSRS_REV says another.
+WORLD="${OSRS_REV:-osrs243}"
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/scan_meter_gate.XXXXXX")"
 
 # The checked-in world, pointed at the pristine cache over the embedded
-# transport -- what `./launch run osrs239` resolves -- with absolute paths so
+# transport -- what `./launch run <world>` resolves -- with absolute paths so
 # it can live outside the tree.
-sed -e "s#^dir=.*#dir=$REPO/cache.osrs239#" \
+sed -e "s#^dir=.*#dir=$REPO/cache.$WORLD#" \
     -e "s#^transport=.*#transport=embed#" \
     -e "s#^revconfig_ui=\.\./#revconfig_ui=$REPO/#" \
     -e "s#^revconfig_cache=\.\./#revconfig_cache=$REPO/#" \
     -e "s#^out=\.\./#out=$REPO/#" \
-    "$REPO/manifests/manifest_osrs239.ini" > "$OUT/osrs239.ini"
+    "$REPO/manifests/manifest_$WORLD.ini" > "$OUT/$WORLD.ini"
 
 failed=0
 arm=0
@@ -58,7 +60,7 @@ run_arm()
         TORIRS_PREFS="$dir/preferences.ini" TORIRS_EDITOR_LAYOUT="$dir/editor_layout.ini" TORIRS_PLUGIN_PREFS="$dir/plugin_prefs.ini" \
         TORIRSSERVER_SAVES="$dir/saves" TORIRSSERVER_ALLOW_STALE_SCRIPTS=1 \
         TORIRS_SIM_RESIZE="40,1600x1000" $extra \
-        "$BIN" --manifest "$OUT/osrs239.ini" --user "scangate$arm" --pass test \
+        "$BIN" --manifest "$OUT/$WORLD.ini" --user "scangate$arm" --pass test \
         --windowmode resizable --window 1600x1000) > "$dir/run.log" 2>&1
     status=$?
     set -e

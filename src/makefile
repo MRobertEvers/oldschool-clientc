@@ -6341,7 +6341,7 @@ check-tree-walks:
 check-scan-meter:
 	$(MAKE) EMBED_SERVER=1 OPT=1 PLATFORM_OBJ_BASE=build_scanmeter \
 		PLATFORM_TARGET=torirs_scanmeter torirs_scanmeter
-	$(REPO_ROOT)/tools/scan_meter_gate.sh $(SRC_DIR)/torirs_scanmeter
+	OSRS_REV=$(OSRS_REV) $(REPO_ROOT)/tools/scan_meter_gate.sh $(SRC_DIR)/torirs_scanmeter
 
 # Generated revconfig roles must match the cache packs they were generated
 # from, and every derive= fact must be one App_RoleDeriveFallback knows. Shaped
@@ -8541,7 +8541,7 @@ torirsserver-cache-summoning: check-crystal-set-contract test-summoning-isolatio
 
 # The torirslive lane: the cache the live world serves (torirs.mrobertevers.com).
 # tools/deploy/build_package.py --lane torirslive ships the result in
-# place of cache.osrs242. Three passes over a copy of the base, each leaving
+# place of cache.$(OSRS_REV). Three passes over a copy of the base, each leaving
 # every record and group it does not name with the base's bytes:
 #
 #   1. configs/  the lane's config blocks (enum_3504: Limit Framerate with a
