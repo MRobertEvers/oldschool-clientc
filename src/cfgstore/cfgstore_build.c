@@ -250,10 +250,10 @@ struct obj_stage
     uint32_t name;
     uint32_t desc;
     uint32_t params;
-    uint32_t iops[5];
-    uint32_t ops[5];
     uint32_t subop_first; /* into builder->subops */
     uint16_t subop_count;
+    uint16_t iopset;      /* the five inventory ops, as their set's index */
+    uint16_t opset;       /* the five ground ops */
     uint8_t present;
     uint8_t members;
     uint8_t tradeable;
@@ -264,9 +264,12 @@ struct obj_stage
     int32_t cert_link, cert_template;
     int32_t placeholder_link, placeholder_template;
     int32_t bought_link, bought_template;
-    int32_t shiftclick, category, weight;
-    int32_t wearpos[3];
-    int32_t xan2d, yan2d, zan2d, zoom2d, offset_x2d, offset_y2d;
+    /* Held at the store's widths: build_obj asserts every value fits. */
+    int8_t shiftclick;
+    int8_t wearpos[3];
+    int16_t category, weight;
+    int16_t xan2d, yan2d, zan2d, offset_x2d, offset_y2d;
+    uint16_t zoom2d;
     uint8_t has_count; /* count variants: written to the store as decoded */
 };
 
@@ -446,6 +449,12 @@ params_run(
 }
 
 static uint16_t id16(int32_t id);
+static uint16_t set5_index(
+    struct CfgStore_Builder* b,
+    struct cfgstore_dedup* d,
+    struct cfgstore_vec* v,
+    const uint32_t refs[5],
+    uint32_t* counter);
 
 /* -------------------------------------------------------------- params --- */
 
@@ -491,8 +500,8 @@ obj_stage_default(
     o->category = -1;
     o->wearpos[0] = o->wearpos[1] = o->wearpos[2] = -1;
     o->zoom2d = 2000;
-    o->iops[4] = b->ref_drop;
-    o->ops[2] = b->ref_take;
+    o->iopset = 0; /* index 0 of each set table is the default set */
+    o->opset = 0;
     o->done = 2;
 }
 
@@ -523,8 +532,16 @@ build_obj(
     o->placeholder_template = r->placeholder_template_id;
     o->bought_link = r->bought_id;
     o->bought_template = r->bought_template_id;
-    o->shiftclick = r->shift_click_drop_index;
-    o->category = r->category;
+    /* The store keeps these narrow; a value that does not fit is a cache
+     * this layout was not measured for. */
+    assert(r->shift_click_drop_index >= -128 && r->shift_click_drop_index <= 127);
+    assert(r->category >= -1 && r->category <= 32767 && "cfgstore: an obj category past int16");
+    assert(r->wearpos_1 >= -1 && r->wearpos_1 <= 127 && r->wearpos_2 >= -1 && r->wearpos_2 <= 127 &&
+           r->wearpos_3 >= -1 && r->wearpos_3 <= 127);
+    assert(r->xan2d >= -32768 && r->xan2d <= 32767 && r->yan2d >= -32768 && r->yan2d <= 32767 &&
+           r->zan2d >= -32768 && r->zan2d <= 32767 && r->zoom2d >= 0 && r->zoom2d <= 65535);
+    o->shiftclick = (int8_t)r->shift_click_drop_index;
+    o->category = (int16_t)r->category;
     /* Opcode 75's weight is zeroed for an obj that stacks (class411.java:713). */
     o->weight = r->stacking_behaviour == 1 ? 0 : r->weight;
     o->wearpos[0] = r->wearpos_1;
@@ -556,19 +573,24 @@ build_obj(
         vec_put_u32(&b->countobj_keys, (uint32_t)g->ids[i]);
         vec_put(&b->countobj_vals, &rec, sizeof(rec));
     }
-    for( int k = 0; k < 5; k++ )
     {
-        /* Ground ops: index 2 is "Take" unless stated; an op spelled "hidden"
-         * is absent (rscache keeps its spelling in hidden_actions). */
-        if( r->actions[k] )
-            o->ops[k] = str_ref(b, r->actions[k]);
-        else if( !r->hidden_actions[k] && k == 2 )
-            o->ops[k] = b->ref_take;
-        /* Inventory ops: index 4 is "Drop" unless stated; no hidden rule. */
-        if( r->if_actions[k] )
-            o->iops[k] = str_ref(b, r->if_actions[k]);
-        else if( k == 4 )
-            o->iops[k] = b->ref_drop;
+        uint32_t ops[5] = { 0 }, iops[5] = { 0 };
+        for( int k = 0; k < 5; k++ )
+        {
+            /* Ground ops: index 2 is "Take" unless stated; an op spelled
+             * "hidden" is absent (rscache keeps its spelling aside). */
+            if( r->actions[k] )
+                ops[k] = str_ref(b, r->actions[k]);
+            else if( !r->hidden_actions[k] && k == 2 )
+                ops[k] = b->ref_take;
+            /* Inventory ops: index 4 is "Drop" unless stated; no hidden rule. */
+            if( r->if_actions[k] )
+                iops[k] = str_ref(b, r->if_actions[k]);
+            else if( k == 4 )
+                iops[k] = b->ref_drop;
+        }
+        o->opset = set5_index(b, &b->opsets_dedup, &b->opsets, ops, &b->stats.opsets);
+        o->iopset = set5_index(b, &b->iopsets_dedup, &b->iopsets, iops, &b->stats.iopsets);
     }
     o->subop_first = b->subop_len;
     for( int k = 0; k < 5; k++ )
@@ -680,10 +702,13 @@ obj_apply_templates(
         o->wearpos[1] = link->wearpos[1];
         o->wearpos[2] = link->wearpos[2];
         o->weight = link->weight;
-        memcpy(o->ops, link->ops, sizeof(o->ops));
-        for( int k = 0; k < 4; k++ )
-            o->iops[k] = link->iops[k];
-        o->iops[4] = b->ref_discard;
+        o->opset = link->opset;
+        {
+            uint32_t iops[5];
+            memcpy(iops, b->iopsets.data + 20u * link->iopset, sizeof(iops));
+            iops[4] = b->ref_discard;
+            o->iopset = set5_index(b, &b->iopsets_dedup, &b->iopsets, iops, &b->stats.iopsets);
+        }
         /* Sub-ops 0..3 come from the link (index 4 is dropped). */
         o->subop_first = link->subop_first;
         o->subop_count = link->subop_count;
@@ -741,17 +766,12 @@ static void
 obj_finish(struct CfgStore_Builder* b)
 {
     uint32_t n = b->obj_count;
-    uint32_t default_set[5] = { 0, 0, 0, 0, b->ref_drop };
-    uint32_t default_ops[5] = { 0, 0, b->ref_take, 0, 0 };
     struct CfgStore_ObjHot* hot;
     struct CfgStore_ObjCold* cold;
     uint32_t* keys;
     uint32_t* vals;
     uint32_t subop_total = 0;
 
-    /* Index 0 of each set table is the default set. */
-    set5_index(b, &b->iopsets_dedup, &b->iopsets, default_set, &b->stats.iopsets);
-    set5_index(b, &b->opsets_dedup, &b->opsets, default_ops, &b->stats.opsets);
 
     for( uint32_t id = 0; id < n; id++ )
         obj_apply_templates(b, (int32_t)id);
@@ -797,15 +817,15 @@ obj_finish(struct CfgStore_Builder* b)
         hot[id].name = o->name;
         hot[id].params = o->params;
         hot[id].cost = o->cost;
-        hot[id].iopset = set5_index(b, &b->iopsets_dedup, &b->iopsets, o->iops, &b->stats.iopsets);
+        hot[id].iopset = o->iopset;
         hot[id].flags = flags;
         hot[id].cert_link = id16(o->cert_link);
         hot[id].placeholder_link = id16(o->placeholder_link);
         hot = (struct CfgStore_ObjHot*)b->obj_hot.data;
 
         cold[id].desc = o->desc;
-        cold[id].opset = set5_index(b, &b->opsets_dedup, &b->opsets, o->ops, &b->stats.opsets);
-        cold[id].shiftclick = (int8_t)o->shiftclick;
+        cold[id].opset = o->opset;
+        cold[id].shiftclick = o->shiftclick;
         for( int k = 0; k < 3; k++ )
             cold[id].wearpos[k] = (int8_t)o->wearpos[k];
         cold[id].category = (int16_t)o->category;
@@ -1532,6 +1552,13 @@ CfgStore_BuilderNew(const struct CfgStore_Input* input)
     b->ref_drop = str_ref(b, "Drop");
     b->ref_discard = str_ref(b, "Discard");
     b->ref_note_examine = str_ref(b, "Swap this note at any bank for the equivalent item");
+    {
+        /* Index 0 of each set table is the default set. */
+        uint32_t default_iops[5] = { 0, 0, 0, 0, b->ref_drop };
+        uint32_t default_ops[5] = { 0, 0, b->ref_take, 0, 0 };
+        set5_index(b, &b->iopsets_dedup, &b->iopsets, default_iops, &b->stats.iopsets);
+        set5_index(b, &b->opsets_dedup, &b->opsets, default_ops, &b->stats.opsets);
+    }
 
     /* Param types: every hole and index `count` is the missing ParamType:
      * int, default 0, default string null, autodisable on. */

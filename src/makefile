@@ -3508,6 +3508,23 @@ test-cache-provider-obj-index: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_u
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(OBJ_DIR)/hmap.o $(LDFLAGS)
 	./$(OBJ_DIR)/obj_index_memo_test$(PLATFORM_EXE_SUFFIX)
 
+# CfgStore (cfgstore/cfgstore.h): the resident config store CS2 value ops
+# read. The test checks every id and field of the configured cache against the
+# rscache decoders with the reference's rules on top; the benchmark prints its
+# bytes, build time and per-lookup time against the provider's resident path.
+#   make -C src test-cfgstore  [CFGSTORE_CACHE=<dat2 dir>]
+#   make -C src bench-cfgstore [CFGSTORE_CACHE=<dat2 dir>] [CFGSTORE_TRACE=<cfgprobe trace>]
+CFGSTORE_SRCS = cfgstore/cfgstore.c cfgstore/cfgstore_build.c cfgstore/cfgstore_disk.c
+CFGSTORE_CACHE ?= ../cache.osrs242
+CFGSTORE_LIBS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+
+.PHONY: test-cfgstore
+test-cfgstore: $(OBJ_DIR) $(CFGSTORE_LIBS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cfgstore_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
+		$(CFGSTORE_SRCS) cfgstore/test/cfgstore_test.c $(CFGSTORE_LIBS) $(LDFLAGS)
+	./$(OBJ_DIR)/cfgstore_test$(PLATFORM_EXE_SUFFIX) $(CFGSTORE_CACHE)
+
 # The server's IF_SETEVENTS store: the arming gate for every click. Its failure
 # mode always looks like a different bug -- the interface renders, the
 # right-click row is there (it comes from the cache), and the click does

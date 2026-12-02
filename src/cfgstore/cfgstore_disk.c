@@ -85,6 +85,7 @@ CfgStore_ContainersRead(
         int ok = container_of(disk, TABLE_CONFIGS, k_config_kinds[k], &out->items[out->count],
             &own->archives[out->count]);
         assert(ok && "cfgstore: a config group the store needs is not in the cache");
+        (void)ok;
         out->count++;
     }
     for( int t = 0; index && t < index->archive_count; t++ )
@@ -174,6 +175,7 @@ CfgStore_DiskInputFromContainers(
         out->bytes_compressed += (uint64_t)c->size;
         ok = RSCache_ArchiveDecryptDecompress(a, NULL);
         assert(ok && "cfgstore: a container did not decompress");
+        (void)ok;
         out->bytes_raw += (uint64_t)a->data_size;
         own->lists[i] = RSCache_FileListNewFromDecode(a->data, a->data_size, c->file_count);
         assert(own->lists[i]);
