@@ -107,6 +107,20 @@ Dat2Resident_AddGather(
     return held;
 }
 
+void
+Dat2Resident_Forget(
+    struct Dat2ResidentTable* table,
+    int id)
+{
+    assert(table);
+    if( id < 0 || id >= table->id_count || !table->bytes[id] )
+        return;
+    table->held_bytes -= table->sizes[id];
+    table->held_groups--;
+    table->bytes[id] = NULL;
+    table->sizes[id] = 0;
+}
+
 bool
 Dat2Resident_Has(
     struct Dat2ResidentTable const* table,

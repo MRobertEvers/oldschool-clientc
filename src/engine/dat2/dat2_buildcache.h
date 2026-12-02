@@ -44,6 +44,10 @@ struct Dat2BuildCache
      *  the clientscripts and the interfaces, filled by the boot's preload.
      *  NULL for every other table, and for these until the preload runs. */
     struct Dat2ResidentTable* resident[RSCACHE_DAT2_TABLE_COUNT];
+    /** The one-id arrays a live reload's refresh wave lends its prefetch
+     *  (Dat2Resident_Refresh), by group. */
+    int* resident_refresh_ids;
+    int resident_refresh_count;
     /** The client's assets table (Dat2BuildCache_AttachAssets). A reference
      *  table a loader needs is awaited through it (ASSET_KIND_REF_TABLE, id =
      *  the table): one load while every sibling waits, rather than each

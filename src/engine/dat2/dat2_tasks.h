@@ -24,6 +24,14 @@ CreateTask_Dat2ClientScriptTableLoad(struct CacheProvider* provider);
 struct ToriRS_Task*
 CreateTask_Dat2ResidentLoad(struct CacheProvider* provider);
 
+/* A live reload rebuilt group `group` of resident table `table_id`: forget
+ * its bytes and gather the new ones, detached. */
+void
+Dat2Resident_Refresh(
+    struct CacheProvider* provider,
+    int table_id,
+    int group);
+
 /* The provider's ClientScriptDecode / ComponentPackDecode (cache_provider.h):
  * one group decoded now from the resident archive (dat2_resident.h). */
 struct CS2VM2_Script*

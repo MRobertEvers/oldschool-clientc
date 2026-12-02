@@ -2372,6 +2372,11 @@ CacheProvider_InvalidateArchive(
     {
         struct MapEntry_ProviderComponentPack* entry;
 
+        /* The resident interface data's copy of the group (the provider's
+         * ComponentPackDecode reads it), whether or not a pack was decoded
+         * from it: refreshed from the rebuilt bytes. */
+        if( provider->vtable && provider->vtable->InvalidateArchive )
+            provider->vtable->InvalidateArchive(provider, index, archive);
         if( !provider->componentpack_cache )
             return CACHE_PROVIDER_INVALIDATE_NONE;
         entry = (struct MapEntry_ProviderComponentPack*)hmap_search(

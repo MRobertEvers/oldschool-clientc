@@ -240,6 +240,46 @@ static struct ToriRS_TaskVTable Task_Dat2ResidentLoad_VTable = {
     .free = Task_Dat2ResidentLoad_Free,
 };
 
+/*
+ * A live reload rebuilt a resident group (CACHE_INVALIDATE: the provider's
+ * InvalidateArchive). Its old bytes are forgotten at once, so nothing decodes
+ * the old group from here on, and one wave of one group gathers the new
+ * ones. Until it lands a script that names the group finds it absent; the
+ * server's open of it reads the disk as always. Detached: nobody waits.
+ */
+void
+Dat2Resident_Refresh(
+    struct CacheProvider* provider,
+    int table_id,
+    int group)
+{
+    struct Dat2BuildCache* bc = (struct Dat2BuildCache*)provider;
+    struct Dat2ResidentTable* resident;
+    int* id;
+
+    assert(provider);
+    assert(table_id >= 0);
+    assert(table_id < RSCACHE_DAT2_TABLE_COUNT);
+    resident = bc->resident[table_id];
+    if( !resident || group < 0 || group >= resident->id_count )
+        return;
+    Dat2Resident_Forget(resident, group);
+    /* The wave lends an id array for its prefetch; one int that lives as
+     * long as the table does (the last refresh of a group wins). */
+    if( !bc->resident_refresh_ids )
+    {
+        bc->resident_refresh_ids = ToriMem_Calloc(ToriMem_Assets(), (size_t)resident->id_count + 1, sizeof(int));
+        assert(bc->resident_refresh_ids);
+        bc->resident_refresh_count = resident->id_count + 1;
+    }
+    assert(group < bc->resident_refresh_count);
+    id = &bc->resident_refresh_ids[group];
+    *id = group;
+    ToriRS_TaskQueue_Add(
+        CacheProvider_AssetLoadQueue(provider),
+        CreateTask_Dat2ResidentWave(resident, (enum RSCache_Dat2Table)table_id, id, 1));
+}
+
 struct ToriRS_Task*
 CreateTask_Dat2ResidentLoad(struct CacheProvider* provider)
 {

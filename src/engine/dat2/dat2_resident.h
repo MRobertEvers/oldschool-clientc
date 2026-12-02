@@ -75,6 +75,14 @@ Dat2Resident_AddGather(
     void const* answer,
     int answer_size);
 
+/** Drop the group's container (a live reload rebuilt it): until a gather
+ *  files it again, the group reads as not held. Its bytes stay in their
+ *  block until the table is freed. */
+void
+Dat2Resident_Forget(
+    struct Dat2ResidentTable* table,
+    int id);
+
 /** The group's container is held. */
 bool
 Dat2Resident_Has(
