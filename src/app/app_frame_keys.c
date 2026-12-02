@@ -410,12 +410,17 @@ app_chat_line(
          * the front) is forwarded to the server. */
         for( int e = 0; e < input->key_event_count; e++ )
         {
-            /* Escape is never typed into the line, and closes nothing here:
-             * the interfaces' own key scripts decide (app_hotkeys.c, the
-             * deob's closeModal callers). Releasing the chat focus was
+            /* Escape asks the server to close whatever modal is up — the same
+             * CLOSE_MODAL the gameframe X's clientscript (29, if_close)
+             * raises, so what actually closes stays the server's decision and
+             * an idle Escape is a no-op there. Releasing the chat focus was
              * app_chat_focus_tick's, before the keys were routed. */
             if( input->key_events[e].key_typed == TORIRS_OSRSKEY_ESCAPE )
+            {
+                app->host.close_modal_requested = true;
+                RedrawRequest_Raise(&app->redraw_request);
                 continue;
+            }
             /* A suppressed frame is one whose keys were focus commands (the
              * Enter that took focus, the Escape that dropped it); the line must
              * not type them as well. Nor may it type what a chrome field is
