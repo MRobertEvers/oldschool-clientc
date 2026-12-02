@@ -6180,6 +6180,14 @@ check-test-builds:
 check-cs2-yield:
 	@python3 $(REPO_ROOT)/tools/cs2_yield_audit.py
 
+# A client script never waits on an asset (task_cs2_run.c, k_task_cs2_may_wait):
+# the yield plans that can still park one, and the host ops that yield for a
+# load, against the allowlist that only shrinks. A debug build's assert reads
+# the same list at run time.
+.PHONY: check-cs2-asset-waits
+check-cs2-asset-waits:
+	@python3 $(REPO_ROOT)/tools/cs2_asset_waits_audit.py
+
 check-pt-switch:
 	@python3 $(REPO_ROOT)/tools/pt_switch_audit.py . | tail -1 | grep -q "^total 0$$" \
 		&& echo "check-pt-switch: PASS (no switch inside a protothread)" \
