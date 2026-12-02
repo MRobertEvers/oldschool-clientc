@@ -5206,7 +5206,7 @@ test-cs1: $(OBJ_DIR)
 # against. TEST_CHECK survived, the payload comparisons did not.
 test-cmdbus: $(OBJ_DIR) cmd/cmdring.c cmd/cmdbus.c cmd/test/cmdbus_test.c
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/cmdbus_test cmd/cmdring.c cmd/cmdbus.c cmd/test/cmdbus_test.c
-	./$(OBJ_DIR)/cmdbus_test
+	./$(OBJ_DIR)/cmdbus_test $(OBJ_DIR)/cmdbus_test_record.trscmd
 
 # Login handshake + packet framing, deterministic (fixed seed + tommath RSA).
 NET_CORE_OBJS = $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/ringbuf.o \

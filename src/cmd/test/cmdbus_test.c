@@ -149,7 +149,12 @@ test_oversize_payload_rejected(void)
     assert(CmdRing_IsEmpty(&bus.ring));
 }
 
-static const char* TEST_RECORD_PATH = "build/cmdbus_test_record.trscmd";
+/* The recording the round-trip writes: argv[1], a path in the test's own
+ * object directory (the makefile passes it). It was "build/..." relative to
+ * the working directory, which exists only where the default object
+ * directory (src/build) does: in a tree built with any other
+ * PLATFORM_OBJ_BASE, or a fresh one, the open failed. */
+static const char* TEST_RECORD_PATH;
 
 static void
 test_record_replay_roundtrip(void)
@@ -328,8 +333,12 @@ test_runscript_without_args(void)
 }
 
 int
-main(void)
+main(
+    int argc,
+    char** argv)
 {
+    assert(argc == 2);
+    TEST_RECORD_PATH = argv[1];
     RUN_TEST(test_host_commands_roundtrip);
     RUN_TEST(test_runscript_without_args);
     RUN_TEST(test_push_pop_roundtrip);
