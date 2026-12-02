@@ -1039,7 +1039,8 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/dat2/task_dat2_map_load.c engine/dat2/task_dat2_ref_table_load.c engine/dat2/task_dat2_loc_load.c \
 	engine/dat2/task_dat2_flotype_load.c engine/dat2/task_dat2_underlay_load.c \
 	engine/dat2/task_dat2_texture_load.c \
-	engine/dat2/task_dat2_preload.c engine/dat2/task_dat2_group_touch.c \
+	engine/dat2/task_dat2_preload.c engine/dat2/task_dat2_group_touch.c engine/dat2/dat2_resident.c \
+	engine/dat2/task_dat2_resident_load.c \
 	engine/dat1/task_dat1_preload.c \
 	engine/dat2/task_dat2_sprite_load.c engine/dat2/task_dat2_font_load.c \
 	engine/dat2/task_dat2_defaults_sprite_load.c \

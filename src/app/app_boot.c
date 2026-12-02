@@ -392,6 +392,13 @@ Task_AppBoot_Run(
      * the reads it fans out still overlap on the parallel queue. */
     PT_TASK_AWAITSELF_IF(app_boot_take_preload(self));
 
+    /* The clientscripts and the interfaces, whole and resident, before
+     * anything can run a script: a client script never waits for one
+     * (engine/dat2/task_dat2_resident_load.c). Once per process; dat1 has no
+     * clientscripts, and its interfaces list is its own preload's. */
+    if( app->cfg.cache_kind != APP_CACHE_DAT1 )
+        PT_TASK_AWAITSELF_IF(CreateTask_Dat2ResidentLoad(app->provider));
+
     /* This stage's place in the profile's own list, where it declares
      * one. The modern lane's boot is numbered by the deob and continues
      * from where its cache-index steps left off; a lane that names no

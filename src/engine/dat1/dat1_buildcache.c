@@ -161,6 +161,7 @@ static struct CacheProviderVTable dat1_vtable = {
     .Task_ModelLoad = CreateTask_Dat1ModelLoad,
     .Task_ComponentPackLoad = CreateTask_Dat1ComponentPackLoad,
     .Task_ClientScriptLoad = CreateTask_Dat1ClientScriptLoad,
+    .ComponentPackDecode = Dat1_ComponentPackDecodeResident,
     .Task_ObjLoad = CreateTask_Dat1ObjLoad,
     .Task_NpcLoad = CreateTask_Dat1NpcLoad,
     .Task_SpotanimLoad = CreateTask_Dat1SpotanimLoad,
