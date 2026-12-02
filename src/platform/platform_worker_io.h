@@ -50,6 +50,12 @@ ToriPlatform_WorkerIO_Read(
     int archive,
     int flags);
 
+/* How many batches it has made (NULL accepted: none made yet). In the
+ * browser an IndexedDB transaction, however many reads it carried;
+ * natively a read. */
+int
+ToriPlatform_WorkerIO_Batches(struct ToriPlatform_WorkerIO const* backing);
+
 /* Close it (NULL accepted). */
 void
 ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing);

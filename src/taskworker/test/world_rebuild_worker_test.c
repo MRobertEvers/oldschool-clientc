@@ -128,6 +128,8 @@ start_block(struct WrClient* self)
     st->zone_x = self->scene.zone_x;
     st->zone_z = self->scene.zone_z;
     st->scene_size = 104;
+    /* TORIRS_REBUILD_TIMING: the half's gather and build lines. */
+    st->timing = getenv("TORIRS_REBUILD_TIMING") != NULL;
     for( int x = sw_x; x <= ne_x; x++ )
         for( int z = sw_z; z <= ne_z; z++ )
         {

@@ -164,10 +164,11 @@ slice_now_us(void* ud)
 
 /* ---- the worker program ------------------------------------------------------- */
 
-/* A store read out, by id: the half it is for. */
+/* A store read out, by id: the half and the slot it is for. */
 struct TaskWorker_ReadEntry
 {
     uint32_t id;
+    int slot;
     struct TaskWorker_Inbox* inbox;
 };
 
@@ -275,6 +276,13 @@ TaskWorker_ProgramConfigure(
 }
 
 int
+TaskWorker_ProgramStoreBatches(struct TaskWorker_Program* program)
+{
+    assert(program);
+    return ToriPlatform_WorkerIO_Batches(program->store);
+}
+
+int
 TaskWorker_ProgramHosted(struct TaskWorker_Program const* program)
 {
     assert(program);
@@ -358,11 +366,16 @@ TaskWorker_ProgramStoreLanded(
     void* container)
 {
     struct TaskWorker_Inbox* inbox = NULL;
+    struct TaskWorker_StoreRead* read;
+    int slot = -1;
 
     assert(program);
     for( int i = 0; i < program->read_count && !inbox; i++ )
         if( program->reads[i].id == id )
+        {
             inbox = program->reads[i].inbox;
+            slot = program->reads[i].slot;
+        }
     if( !inbox )
     {
         /* Its half has gone (a client closed while the read was out). */
@@ -370,13 +383,20 @@ TaskWorker_ProgramStoreLanded(
         return;
     }
     program_read_forget(program, id);
-    assert(inbox->read.state == TASKWORKER_READ_PENDING);
-    assert(inbox->read.id == id);
-    inbox->read.bytes = container;
-    inbox->read.state = TASKWORKER_READ_DONE;
+    assert(slot >= 0);
+    assert(slot < inbox->read_count);
+    read = &inbox->reads[slot];
+    assert(read->state == TASKWORKER_READ_PENDING);
+    assert(read->id == id);
+    read->bytes = container;
+    read->state = TASKWORKER_READ_DONE;
     if( !container )
         program->store_misses++;
-    /* Inline: the client parked on it. */
+    assert(inbox->reads_pending > 0);
+    inbox->reads_pending--;
+    if( inbox->reads_pending > 0 )
+        return;
+    /* Inline: the client parked on the last of them. */
     if( inbox->read_wake && ToriRS_Trigger_Primed(inbox->read_wake) )
         ToriRS_Trigger_Fire(inbox->read_wake);
     inbox->read_wake = NULL;
@@ -420,26 +440,37 @@ TaskWorker_Reply(
     inbox->reply = block;
 }
 
-void
-TaskWorker_StoreBegin(
+int
+TaskWorker_StoreAsk(
     struct TaskWorker_Inbox* inbox,
     int table,
     int archive,
     int flags)
 {
     struct TaskWorker_Program* program;
+    struct TaskWorker_StoreRead* read;
+    int slot;
 
     assert(inbox);
     assert(inbox->program);
-    assert(inbox->read.state != TASKWORKER_READ_PENDING);
     assert(table >= 0);
     assert(archive >= 0);
     program = inbox->program;
-    TaskWorker_StoreRelease(inbox);
-    inbox->read.state = TASKWORKER_READ_PENDING;
-    inbox->read.id = ++program->next_read_id;
-    if( inbox->read.id == 0 )
-        inbox->read.id = ++program->next_read_id;
+    if( inbox->read_count == inbox->read_cap )
+    {
+        inbox->read_cap = inbox->read_cap ? inbox->read_cap * 2 : 8;
+        inbox->reads =
+            ToriMem_Realloc(ToriMem_Assets(), inbox->reads, (size_t)inbox->read_cap * sizeof(*inbox->reads));
+        assert(inbox->reads);
+    }
+    slot = inbox->read_count++;
+    read = &inbox->reads[slot];
+    read->state = TASKWORKER_READ_PENDING;
+    read->bytes = NULL;
+    read->id = ++program->next_read_id;
+    if( read->id == 0 )
+        read->id = ++program->next_read_id;
+    inbox->reads_pending++;
     if( program->read_count == program->read_cap )
     {
         program->read_cap = program->read_cap ? program->read_cap * 2 : 8;
@@ -447,19 +478,47 @@ TaskWorker_StoreBegin(
             ToriMem_Assets(), program->reads, (size_t)program->read_cap * sizeof(*program->reads));
         assert(program->reads);
     }
-    program->reads[program->read_count].id = inbox->read.id;
+    program->reads[program->read_count].id = read->id;
+    program->reads[program->read_count].slot = slot;
     program->reads[program->read_count].inbox = inbox;
     program->read_count++;
     program->store_reads++;
     if( program->config.epoch == 0 )
     {
         /* No store: nothing is stored. */
-        TaskWorker_ProgramStoreLanded(program, inbox->read.id, NULL);
-        return;
+        TaskWorker_ProgramStoreLanded(program, read->id, NULL);
+        return slot;
     }
-    /* A disk answers here, before this returns; the browser's database later
-     * (TaskWorker_ProgramStoreLanded). */
-    ToriPlatform_WorkerIO_Read(program, &program->store, &program->config, inbox->read.id, table, archive, flags);
+    /* A disk answers here, before this returns; the browser's database later,
+     * pooled with every read asked before the program yields
+     * (TaskWorker_ProgramStoreLanded). `read` is not touched after this: the
+     * answer may have grown nothing, but it is the landing's to write. */
+    ToriPlatform_WorkerIO_Read(
+        program, &program->store, &program->config, inbox->reads[slot].id, table, archive, flags);
+    return slot;
+}
+
+void const*
+TaskWorker_StoreBytesAt(
+    struct TaskWorker_Inbox const* inbox,
+    int slot,
+    int* size)
+{
+    struct TaskWorker_StoreRead const* read;
+
+    assert(inbox);
+    assert(size);
+    assert(slot >= 0);
+    assert(slot < inbox->read_count);
+    read = &inbox->reads[slot];
+    assert(read->state == TASKWORKER_READ_DONE);
+    if( !read->bytes )
+    {
+        *size = 0;
+        return NULL;
+    }
+    *size = TaskWorker_BlockSize(read->bytes);
+    return read->bytes;
 }
 
 void const*
@@ -468,40 +527,43 @@ TaskWorker_StoreBytes(
     int* size)
 {
     assert(inbox);
-    assert(size);
-    assert(inbox->read.state == TASKWORKER_READ_DONE);
-    if( !inbox->read.bytes )
-    {
-        *size = 0;
-        return NULL;
-    }
-    *size = TaskWorker_BlockSize(inbox->read.bytes);
-    return inbox->read.bytes;
+    assert(inbox->read_count == 1);
+    return TaskWorker_StoreBytesAt(inbox, 0, size);
 }
 
 void
 TaskWorker_StoreRelease(struct TaskWorker_Inbox* inbox)
 {
     assert(inbox);
-    assert(inbox->read.state != TASKWORKER_READ_PENDING);
-    TaskWorker_BlockFree(inbox->read.bytes);
-    inbox->read.bytes = NULL;
-    inbox->read.state = TASKWORKER_READ_NONE;
+    assert(inbox->reads_pending == 0);
+    for( int i = 0; i < inbox->read_count; i++ )
+    {
+        TaskWorker_BlockFree(inbox->reads[i].bytes);
+        inbox->reads[i].bytes = NULL;
+        inbox->reads[i].state = TASKWORKER_READ_NONE;
+    }
+    inbox->read_count = 0;
 }
 
 void
 TaskWorker_InboxRetire(struct TaskWorker_Inbox* inbox)
 {
     assert(inbox);
-    if( inbox->read.state == TASKWORKER_READ_PENDING )
+    for( int i = 0; i < inbox->read_count; i++ )
     {
+        if( inbox->reads[i].state != TASKWORKER_READ_PENDING )
+            continue;
         assert(inbox->program);
         /* Its answer, when it lands, finds no one and is freed. */
-        program_read_forget(inbox->program, inbox->read.id);
-        inbox->read.state = TASKWORKER_READ_NONE;
-        inbox->read_wake = NULL;
+        program_read_forget(inbox->program, inbox->reads[i].id);
+        inbox->reads[i].state = TASKWORKER_READ_NONE;
     }
+    inbox->reads_pending = 0;
+    inbox->read_wake = NULL;
     TaskWorker_StoreRelease(inbox);
+    ToriMem_Free(ToriMem_Assets(), inbox->reads);
+    inbox->reads = NULL;
+    inbox->read_cap = 0;
     TaskWorker_BlockFree(inbox->reply);
     inbox->reply = NULL;
 }
@@ -709,7 +771,7 @@ hosted_runnable(struct TaskWorker_Hosted const* h)
 {
     struct TaskWorker_Inbox const* in = h->inbox;
 
-    if( in->read.state == TASKWORKER_READ_PENDING )
+    if( in->reads_pending > 0 )
         return 0;
     if( in->awaiting && (!in->has_message || in->replied) )
         return 0;
@@ -1417,7 +1479,7 @@ client_run_inline(
         int res;
 
         assert(client->half);
-        if( in->read.state == TASKWORKER_READ_PENDING )
+        if( in->reads_pending > 0 )
         {
             in->read_wake = &client->wake;
             client_park(task, client, &client->service->store_owner);
@@ -1461,7 +1523,7 @@ client_run_inline(
         }
         /* A half ends with its last message answered. */
         assert(!half_ended(res) && "a worker half ended without replying");
-        if( in->read.state == TASKWORKER_READ_PENDING )
+        if( in->reads_pending > 0 )
             continue;
         if( client->half->spent )
             task->spent = 1;

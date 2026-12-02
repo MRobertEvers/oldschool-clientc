@@ -23,9 +23,11 @@
  * Its game-thread counterpart is platform_web_io.js (with torirs_hostio.js
  * and torirs_idb.js), which reads the same store AND goes to the network.
  *
- * Every read answers after an await, through _TaskWorker_ProgramStoreLanded,
- * and then calls Module.torirsWorkerIOLanded: the worker's turn loop
- * (torirs_worker.js) or the page's pump (platform_worker_web.js).
+ * Reads are POOLED (below): every read asked before the thread's current
+ * task ends is read in one go, and each answers after an await, through
+ * _TaskWorker_ProgramStoreLanded; then Module.torirsWorkerIOLanded runs once
+ * for the pool: the worker's turn loop (torirs_worker.js) or the page's pump
+ * (platform_worker_web.js).
  */
 mergeInto(LibraryManager.library, {
   $TORIRS_WORKER_IO: {
@@ -66,24 +68,92 @@ mergeInto(LibraryManager.library, {
       return this.dbPromise;
     },
 
-    /* The worker: one record through its own connection. */
-    workerGet: async function (io, table, archive, flags) {
+    /*
+     * THE POOL. Every read asked is queued here, and the queue is read in
+     * one go when the event loop next turns: the window is everything asked
+     * before this thread's current task ends (a worker program's turn, or an
+     * App pump on the page), so a half that asks a round of 256 models, or
+     * several halves asking one each, cost one IndexedDB transaction, not
+     * one apiece. The keys are strings ("<generation>|<table>|<archive>|
+     * <flags>") whose archives sort as text, so a round is not a key range:
+     * it is many get()s on the one transaction, answered together when the
+     * transaction completes.
+     */
+    pending: [],
+    flushQueued: false,
+    channel: null,
+    /* Transactions (the worker) or reader calls (the page) made: batches. */
+    batches: 0,
+    reads: 0,
+
+    queue: function (program, id, table, archive, flags) {
+      this.pending.push({ program: program, id: id, table: table, archive: archive, flags: flags });
+      this.reads++;
+      if (this.flushQueued) { return; }
+      this.flushQueued = true;
+      /* A task, not a microtask: every microtask of this task (an awaited
+       * read's continuation asking the next) joins the pool first. */
+      if (!this.channel && typeof MessageChannel === 'function') {
+        this.channel = new MessageChannel();
+        this.channel.port1.onmessage = () => this.flush();
+      }
+      if (this.channel) { this.channel.port2.postMessage(0); }
+      else { setTimeout(() => this.flush(), 0); }
+    },
+
+    flush: function () {
+      const reads = this.pending;
+      this.pending = [];
+      this.flushQueued = false;
+      if (reads.length === 0) { return; }
+      const io = Module.torirsWorkerIO;
+      const done = (rows) => {
+        for (let i = 0; i < reads.length; i++) {
+          this.land(reads[i].program, reads[i].id, rows ? rows[i] : null);
+        }
+        if (typeof Module.torirsWorkerIOLanded === 'function') { Module.torirsWorkerIOLanded(); }
+      };
+      if (io) {
+        this.batches++;
+        this.workerGetMany(io, reads).then(done, () => done(null));
+        return;
+      }
+      /* The page: its reader, called for every read in this one task, so the
+       * page's own store pools them as it pools its own reads
+       * (torirs_idb.js groupGet). */
+      const read = this.pageReader();
+      if (!read) { Promise.resolve().then(() => done(null)); return; }
+      this.batches++;
+      Promise.all(reads.map((r) => Promise.resolve()
+        .then(() => read(r.table, r.archive, r.flags))
+        .then((bytes) => bytes || null, () => null))).then(done, () => done(null));
+    },
+
+    /* The worker: a pool's reads on ONE read-only transaction of its own
+     * connection, answered (bytes or null each, in order) when it completes. */
+    workerGetMany: async function (io, reads) {
       const db = await this.open(io.idb);
-      if (!db || !db.objectStoreNames.contains('groups')) { return null; }
+      const rows = new Array(reads.length).fill(null);
+      if (!db || !db.objectStoreNames.contains('groups')) { return rows; }
       return await new Promise((resolve) => {
-        let request;
+        let tx;
         try {
-          request = db.transaction(['groups'], 'readonly').objectStore('groups')
-            .get(`${io.cacheKey}|${table}|${archive}|${flags | 0}`);
+          tx = db.transaction(['groups'], 'readonly');
+          const store = tx.objectStore('groups');
+          reads.forEach((r, i) => {
+            const request = store.get(`${io.cacheKey}|${r.table}|${r.archive}|${r.flags | 0}`);
+            request.onsuccess = () => {
+              const row = request.result;
+              rows[i] = row && row.d ? new Uint8Array(row.d) : null;
+            };
+          });
         } catch (err) {
-          resolve(null);
+          resolve(rows);
           return;
         }
-        request.onsuccess = () => {
-          const row = request.result;
-          resolve(row && row.d ? new Uint8Array(row.d) : null);
-        };
-        request.onerror = () => resolve(null);
+        tx.oncomplete = () => resolve(rows);
+        tx.onabort = () => resolve(rows);
+        tx.onerror = () => resolve(rows);
       });
     },
 
@@ -103,21 +173,16 @@ mergeInto(LibraryManager.library, {
         HEAPU8.set(bytes, ptr);
       }
       _TaskWorker_ProgramStoreLanded(program, id >>> 0, ptr);
-      if (typeof Module.torirsWorkerIOLanded === 'function') { Module.torirsWorkerIOLanded(); }
     },
   },
 
   ToriPlatformWeb_WorkerIO_Read__deps: ['$TORIRS_WORKER_IO'],
   ToriPlatformWeb_WorkerIO_Read: function (program, id, table, archive, flags) {
-    const S = TORIRS_WORKER_IO;
-    const io = Module.torirsWorkerIO;
-    const read = io ? (t, a, f) => S.workerGet(io, t, a, f) : S.pageReader();
-    if (!read) {
-      Promise.resolve().then(() => S.land(program, id, null));
-      return;
-    }
-    Promise.resolve()
-      .then(() => read(table, archive, flags))
-      .then((bytes) => S.land(program, id, bytes || null), () => S.land(program, id, null));
+    TORIRS_WORKER_IO.queue(program, id, table, archive, flags);
+  },
+
+  ToriPlatformWeb_WorkerIO_Batches__deps: ['$TORIRS_WORKER_IO'],
+  ToriPlatformWeb_WorkerIO_Batches: function () {
+    return TORIRS_WORKER_IO.batches;
   },
 });

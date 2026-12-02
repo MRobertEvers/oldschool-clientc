@@ -285,10 +285,15 @@ struct TaskWorker_Inbox
     int replied;
     int reply_op;
     void* reply;
-    /* Its one persisted read. */
-    struct TaskWorker_StoreRead read;
-    /* Inline only: the trigger the client waits on while `read` is pending,
-     * fired when it lands (NULL on a thread, where the program polls). */
+    /* Its persisted reads: asked together (TaskWorker_StoreAsk), awaited
+     * together (TASKWORKER_STORE_AWAIT), released together. */
+    struct TaskWorker_StoreRead* reads;
+    int read_count;
+    int read_cap;
+    /* How many of them have not landed. */
+    int reads_pending;
+    /* Inline only: the trigger the client waits on while reads are pending,
+     * fired when the last lands (NULL on a thread, where the program polls). */
     struct ToriRS_Trigger* read_wake;
 };
 
@@ -332,34 +337,64 @@ TaskWorker_Reply(
     void* block);
 
 /*
- * Read one stored container of `table` (an on-disk table id; 255 for the
- * reference tables), `archive`, in the store's `flags` space (0: dat2). The
- * store only: never the network. A suspension point while the read is out
- * (the browser's database answers later; a disk answers at once).
- * Afterwards TaskWorker_StoreBytes says what it found.
+ * THE PERSISTED STORE, as a half reads it: ask for as many containers as it
+ * needs, then await them together. A container is (table: an on-disk table
+ * id, 255 for the reference tables; archive; flags: the store's space, 0 for
+ * dat2), as the store holds it (compression byte, lengths, payload). The
+ * store only: never the network.
+ *
+ * Asking many at once is how a half lets the platform's harness read them in
+ * one go (platform/platform_worker_io.h: the browser's harness POOLS every
+ * read asked before it next yields into one IndexedDB transaction; a disk
+ * answers each at once from files it keeps open). A half that needs one
+ * answer before it knows the next asks one.
+ *
+ *   int slot = TaskWorker_StoreAsk(inbox, table, archive, 0);  (any number)
+ *   TASKWORKER_STORE_AWAIT(pt, inbox);   a suspension point while any is out
+ *   bytes = TaskWorker_StoreBytesAt(inbox, slot, &size);  NULL: not stored
+ *   TaskWorker_StoreRelease(inbox);      every slot, before the next asks
  */
-#define TASKWORKER_STORE_READ(pt, inbox, table, archive, flags)                                    \
-    do                                                                                             \
-    {                                                                                              \
-        TaskWorker_StoreBegin((inbox), (table), (archive), (flags));                               \
-        while( (inbox)->read.state != TASKWORKER_READ_DONE )                                       \
-            PT_YIELD(pt);                                                                          \
-    } while( 0 )
-
-void
-TaskWorker_StoreBegin(
+int
+TaskWorker_StoreAsk(
     struct TaskWorker_Inbox* inbox,
     int table,
     int archive,
     int flags);
 
-/* The container the last read found (borrowed), or NULL: not stored. */
+#define TASKWORKER_STORE_AWAIT(pt, inbox)                                                          \
+    do                                                                                             \
+    {                                                                                              \
+        while( (inbox)->reads_pending > 0 )                                                        \
+            PT_YIELD(pt);                                                                          \
+    } while( 0 )
+
+/* The container slot `slot` found (borrowed until the release), or NULL: not
+ * stored. Asserts it has landed. */
+void const*
+TaskWorker_StoreBytesAt(
+    struct TaskWorker_Inbox const* inbox,
+    int slot,
+    int* size);
+
+/* One container: release what was held, ask, await. Afterwards
+ * TaskWorker_StoreBytes says what it found. */
+#define TASKWORKER_STORE_READ(pt, inbox, table, archive, flags)                                    \
+    do                                                                                             \
+    {                                                                                              \
+        TaskWorker_StoreRelease(inbox);                                                            \
+        TaskWorker_StoreAsk((inbox), (table), (archive), (flags));                                 \
+        TASKWORKER_STORE_AWAIT(pt, inbox);                                                         \
+    } while( 0 )
+
+/* The container a one-container read found (borrowed), or NULL: not
+ * stored. Asserts exactly one was asked. */
 void const*
 TaskWorker_StoreBytes(
     struct TaskWorker_Inbox const* inbox,
     int* size);
 
-/* Done with it. Accepts an inbox with no read. */
+/* Done with every slot. Asserts none is still out; accepts an inbox with no
+ * reads. */
 void
 TaskWorker_StoreRelease(struct TaskWorker_Inbox* inbox);
 
@@ -661,6 +696,12 @@ TaskWorker_ProgramTurn(
  * NULL. */
 struct TaskWorker_Wire*
 TaskWorker_ProgramTakeReply(struct TaskWorker_Program* program);
+
+/* How many batches its store's harness has made so far (an IndexedDB
+ * transaction in the browser, a read natively): what TORIRS_REBUILD_TIMING
+ * prints beside the reads. */
+int
+TaskWorker_ProgramStoreBatches(struct TaskWorker_Program* program);
 
 /* How many halves it hosts. */
 int

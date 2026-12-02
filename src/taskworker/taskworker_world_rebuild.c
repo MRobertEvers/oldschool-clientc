@@ -407,6 +407,17 @@ struct TaskWorker_WorldRebuild
     int read_table;
     int read_archive;
     int store_reads;
+    /* Read rounds (asks awaited together) this GATHER, and the asks of the
+     * round being made. */
+    int store_rounds;
+    /* The harness's batch count at this GATHER's start. */
+    int batches_t0;
+    int round_asks;
+    /* What each slot of the round was asked for: (what, x, z) per slot. */
+    int32_t* round_keys;
+    int round_cap;
+    int round_at;
+    int round_size;
     int squares;
     /* Measured (TORIRS_REBUILD_TIMING): this GATHER's start, the read out's
      * start, and the time spent waiting on the store this GATHER. */
@@ -552,16 +563,18 @@ static struct WorldAssetSourceOps const k_world_rebuild_assets = {
 
 /* ---- store reads, decoded ------------------------------------------------------------ */
 
-/* The container the last read found, as an archive (data copied), or NULL. */
+/* The container read slot `slot` found, as an archive (data copied), or
+ * NULL. */
 static struct RSCache_Dat2DiskArchive*
 wr_read_archive(
     struct TaskWorker_WorldRebuild* self,
+    int slot,
     int table,
     int archive_id)
 {
     struct RSCache_Dat2DiskArchive* archive;
     int size;
-    void const* bytes = TaskWorker_StoreBytes(&self->half.inbox, &size);
+    void const* bytes = TaskWorker_StoreBytesAt(&self->half.inbox, slot, &size);
 
     if( !bytes || size <= 0 )
         return NULL;
@@ -576,13 +589,14 @@ wr_read_archive(
     return archive;
 }
 
-/* Decode the reference table the last read found, and keep it. */
+/* Decode the reference table read slot `slot` found, and keep it. */
 static void
 wr_keep_ref_table(
     struct TaskWorker_WorldRebuild* self,
+    int slot,
     int table)
 {
-    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, 255, table);
+    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, 255, table);
     struct RSCache_ReferenceTable* decoded;
 
     if( !archive )
@@ -640,17 +654,18 @@ wr_map_archive_id(
     return -1;
 }
 
-/* The square's terrain from the last read, as the provider's loader decodes
- * it; 0 when the store did not have it. */
+/* The square's terrain from read slot `slot`, as the provider's loader
+ * decodes it; 0 when the store did not have it. */
 static int
 wr_decode_terrain(
     struct TaskWorker_WorldRebuild* self,
+    int slot,
     int map_x,
     int map_z,
     int archive_id)
 {
     struct RSCache_ReferenceTable* table = TaskWorker_ProgramRefTable(self->half.inbox.program, self->table_maps);
-    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, self->table_maps, archive_id);
+    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, self->table_maps, archive_id);
     struct RSCache_MapTerrain* terrain;
 
     if( !archive )
@@ -678,12 +693,13 @@ wr_decode_terrain(
 static int
 wr_decode_scenery(
     struct TaskWorker_WorldRebuild* self,
+    int slot,
     int map_x,
     int map_z,
     int archive_id)
 {
     struct RSCache_ReferenceTable* table = TaskWorker_ProgramRefTable(self->half.inbox.program, self->table_maps);
-    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, self->table_maps, archive_id);
+    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, self->table_maps, archive_id);
     struct RSCache_FileList* files = NULL;
     struct RSCache_MapLocs* locs;
     char* data;
@@ -738,15 +754,16 @@ wr_group_key(
     return 0x57000000u | ((uint32_t)table << 16) | (uint32_t)group_id;
 }
 
-/* Split the config group the last read found and keep it. */
+/* Split the config group read slot `slot` found and keep it. */
 static void
 wr_keep_group(
     struct TaskWorker_WorldRebuild* self,
+    int slot,
     int table,
     int group_id)
 {
     struct RSCache_ReferenceTable* ref = TaskWorker_ProgramRefTable(self->half.inbox.program, table);
-    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, table, group_id);
+    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, table, group_id);
     struct WRGroup* group;
 
     if( !archive || !ref )
@@ -1365,12 +1382,14 @@ wr_gather_report(struct TaskWorker_WorldRebuild* self)
 
     if( self->start.timing )
         TORIRS_REPORT(
-            "world_rebuild_worker: gather zone=%d,%d round=%d reads=%d store_wait=%.1fms busy=%.1fms total=%.1fms "
-            "missing=%d models=%d\n",
+            "world_rebuild_worker: gather zone=%d,%d round=%d reads=%d read_rounds=%d store_batches=%d "
+            "store_wait=%.1fms busy=%.1fms total=%.1fms missing=%d models=%d\n",
             self->start.zone_x,
             self->start.zone_z,
             self->gather_rounds,
             self->store_reads,
+            self->store_rounds,
+            TaskWorker_ProgramStoreBatches(self->half.inbox.program) - self->batches_t0,
             self->store_wait_ms,
             total_ms - self->store_wait_ms,
             total_ms,
@@ -1379,14 +1398,53 @@ wr_gather_report(struct TaskWorker_WorldRebuild* self)
     self->gather_rounds++;
 }
 
-#define WR_READ(self, io, table, archive)                                                          \
+/* Ask for (table, archive) in the next read round; its slot is the order
+ * asked (wr_round_ask_count before the ask). */
+static void
+wr_ask(
+    struct TaskWorker_WorldRebuild* self,
+    int table,
+    int archive,
+    int what,
+    int x,
+    int z)
+{
+    double const t0 = wr_now_ms();
+    int const slot = TaskWorker_StoreAsk(&self->half.inbox, table, archive, 0);
+
+    /* A disk answers inside the ask: that is store time too. */
+    self->store_wait_ms += wr_now_ms() - t0;
+    assert(slot == self->round_asks);
+    if( self->round_asks == self->round_cap )
+    {
+        self->round_cap = self->round_cap ? self->round_cap * 2 : 64;
+        self->round_keys =
+            ToriMem_Realloc(ToriMem_Assets(), self->round_keys, (size_t)self->round_cap * 3 * sizeof(int32_t));
+        assert(self->round_keys);
+    }
+    self->round_keys[slot * 3] = what;
+    self->round_keys[slot * 3 + 1] = x;
+    self->round_keys[slot * 3 + 2] = z;
+    self->store_reads++;
+    self->round_asks++;
+}
+
+/* Await every read asked this round (a suspension point), timed. */
+#define WR_AWAIT(self)                                                                             \
     do                                                                                             \
     {                                                                                              \
-        (self)->store_reads++;                                                                     \
         (self)->read_t0_ms = wr_now_ms();                                                          \
-        TASKWORKER_STORE_READ(&(self)->pt, &(self)->half.inbox, (table), (archive), 0);            \
+        if( (self)->round_asks > 0 )                                                               \
+            (self)->store_rounds++;                                                                \
+        TASKWORKER_STORE_AWAIT(&(self)->pt, &(self)->half.inbox);                                  \
         (self)->store_wait_ms += wr_now_ms() - (self)->read_t0_ms;                                 \
+        (self)->round_size = (self)->round_asks;                                                   \
+        (self)->round_asks = 0;                                                                    \
     } while( 0 )
+
+/* The most reads one round asks for: a bound on the stored bytes a round
+ * holds at once (models are the many; a Civitas gather asks ~1,500). */
+#define WR_ROUND_MAX 256
 
 static int
 TaskWorker_WorldRebuild_Run(
@@ -1406,33 +1464,41 @@ TaskWorker_WorldRebuild_Run(
             break;
         self->missing_count = 0;
         self->store_reads = 0;
+        self->store_rounds = 0;
+        self->batches_t0 = TaskWorker_ProgramStoreBatches(in->program);
         self->store_wait_ms = 0.0;
         self->gather_t0_ms = wr_now_ms();
         wr_ids_clear(&self->want_textures);
         wr_ids_clear(&self->want_seqs);
 
-        /* The reference tables the reads below address through. */
-        for( self->i = 0; self->i < 3; self->i++ )
+        /* The reference tables the reads below address through: one round. */
+        TaskWorker_StoreRelease(in);
+        for( self->i = 0; self->i < 4; self->i++ )
         {
             self->read_table = self->i == 0 ? self->table_maps : self->i == 1 ? self->table_configs : self->table_models;
             if( self->i == 1 && self->loc_group_shift )
                 self->read_table = self->loc_group_table;
+            if( self->i == 3 )
+            {
+                if( !self->loc_group_shift )
+                    continue;
+                self->read_table = self->table_configs;
+            }
             if( TaskWorker_ProgramRefTable(in->program, self->read_table) )
                 continue;
-            WR_READ(self, io, 255, self->read_table);
-            wr_keep_ref_table(self, self->read_table);
-            TaskWorker_StoreRelease(in);
-            if( !TaskWorker_ProgramRefTable(in->program, self->read_table) )
-                wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_REF_TABLE, self->read_table);
+            wr_ask(self, 255, self->read_table, 0, self->read_table, 0);
         }
-        if( self->loc_group_shift && !TaskWorker_ProgramRefTable(in->program, self->table_configs) )
+        WR_AWAIT(self);
+        for( int k = 0; k < self->round_size; k++ )
         {
-            WR_READ(self, io, 255, self->table_configs);
-            wr_keep_ref_table(self, self->table_configs);
-            TaskWorker_StoreRelease(in);
-            if( !TaskWorker_ProgramRefTable(in->program, self->table_configs) )
-                wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_REF_TABLE, self->table_configs);
+            int const table = self->round_keys[k * 3 + 1];
+
+            if( !TaskWorker_ProgramRefTable(in->program, table) )
+                wr_keep_ref_table(self, k, table);
+            if( !TaskWorker_ProgramRefTable(in->program, table) )
+                wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_REF_TABLE, table);
         }
+        TaskWorker_StoreRelease(in);
         if( self->missing_count > 0 )
         {
             wr_gather_report(self);
@@ -1440,42 +1506,48 @@ TaskWorker_WorldRebuild_Run(
             continue;
         }
 
-        /* The squares. Nothing local lives across a read: a suspension point
-         * returns from this function. */
+        /* The squares, terrain and locs: one round. Nothing local lives
+         * across a read: a suspension point returns from this function. */
         for( self->c = 0; self->c < self->start.chunk_count; self->c++ )
         {
             self->mx = self->start.chunks[self->c * 2];
             self->mz = self->start.chunks[self->c * 2 + 1];
-            if( !wr_map_find(&self->terrain, WorldAssets_MapId(self->mx, self->mz), NULL) )
+            for( int locs = 0; locs < 2; locs++ )
             {
-                self->read_archive = wr_map_archive_id(
-                    TaskWorker_ProgramRefTable(in->program, self->table_maps), self->mx, self->mz, 0);
-                if( self->read_archive < 0 )
-                    wr_map_put(&self->terrain, WorldAssets_MapId(self->mx, self->mz), NULL);
+                struct WRMap* map = locs ? &self->scenery : &self->terrain;
+                int archive_id;
+
+                if( wr_map_find(map, WorldAssets_MapId(self->mx, self->mz), NULL) )
+                    continue;
+                archive_id = wr_map_archive_id(
+                    TaskWorker_ProgramRefTable(in->program, self->table_maps), self->mx, self->mz, locs);
+                if( archive_id < 0 )
+                    wr_map_put(map, WorldAssets_MapId(self->mx, self->mz), NULL);
                 else
-                {
-                    WR_READ(self, io, self->table_maps, self->read_archive);
-                    if( !wr_decode_terrain(self, self->mx, self->mz, self->read_archive) )
-                        wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_MAP_TERRAIN, WorldAssets_MapId(self->mx, self->mz));
-                    TaskWorker_StoreRelease(in);
-                }
+                    wr_ask(self, self->table_maps, archive_id, locs, self->mx, self->mz);
             }
-            if( !wr_map_find(&self->scenery, WorldAssets_MapId(self->mx, self->mz), NULL) )
+        }
+        WR_AWAIT(self);
+        for( self->round_at = 0; self->round_at < self->round_size; self->round_at++ )
+        {
             {
-                self->read_archive = wr_map_archive_id(
-                    TaskWorker_ProgramRefTable(in->program, self->table_maps), self->mx, self->mz, 1);
-                if( self->read_archive < 0 )
-                    wr_map_put(&self->scenery, WorldAssets_MapId(self->mx, self->mz), NULL);
-                else
-                {
-                    WR_READ(self, io, self->table_maps, self->read_archive);
-                    if( !wr_decode_scenery(self, self->mx, self->mz, self->read_archive) )
-                        wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_MAP_SCENERY, WorldAssets_MapId(self->mx, self->mz));
-                    TaskWorker_StoreRelease(in);
-                }
+                int const k = self->round_at;
+                int const locs = self->round_keys[k * 3];
+                int const mx = self->round_keys[k * 3 + 1];
+                int const mz = self->round_keys[k * 3 + 2];
+                int const archive_id =
+                    wr_map_archive_id(TaskWorker_ProgramRefTable(in->program, self->table_maps), mx, mz, locs);
+
+                if( locs ? !wr_decode_scenery(self, k, mx, mz, archive_id)
+                         : !wr_decode_terrain(self, k, mx, mz, archive_id) )
+                    wr_missing(
+                        self,
+                        locs ? TASKWORKER_WORLD_REBUILD_MISSING_MAP_SCENERY : TASKWORKER_WORLD_REBUILD_MISSING_MAP_TERRAIN,
+                        WorldAssets_MapId(mx, mz));
             }
             TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
         }
+        TaskWorker_StoreRelease(in);
         self->squares = self->start.chunk_count;
         if( self->missing_count > 0 )
         {
@@ -1507,40 +1579,43 @@ TaskWorker_WorldRebuild_Run(
                 wr_ids_add(&self->want_locs, locs->locs[i].loc_id);
         }
 
-        /* Underlays and overlays: one config group each. */
+        /* Underlays and overlays: one config group each, one round. */
         for( self->i = 0; self->i < 2; self->i++ )
         {
             self->read_archive = self->i == 0 ? RSCACHE_DAT2_CONFIG_KIND_UNDERLAY : RSCACHE_DAT2_CONFIG_KIND_OVERLAY;
             if( !wr_group(self, self->table_configs, self->read_archive) )
-            {
-                WR_READ(self, io, self->table_configs, self->read_archive);
-                wr_keep_group(self, self->table_configs, self->read_archive);
-                TaskWorker_StoreRelease(in);
-            }
-            {
-                struct WRGroup* group = wr_group(self, self->table_configs, self->read_archive);
-                struct WRIds const* want = self->i == 0 ? &self->want_underlays : &self->want_overlays;
+                wr_ask(self, self->table_configs, self->read_archive, 0, self->read_archive, 0);
+        }
+        WR_AWAIT(self);
+        for( int k = 0; k < self->round_size; k++ )
+            wr_keep_group(self, k, self->table_configs, self->round_keys[k * 3 + 1]);
+        TaskWorker_StoreRelease(in);
+        for( self->i = 0; self->i < 2; self->i++ )
+        {
+            struct WRGroup* group = wr_group(
+                self, self->table_configs, self->i == 0 ? RSCACHE_DAT2_CONFIG_KIND_UNDERLAY : RSCACHE_DAT2_CONFIG_KIND_OVERLAY);
+            struct WRIds const* want = self->i == 0 ? &self->want_underlays : &self->want_overlays;
 
-                for( int k = 0; k < want->count; k++ )
-                {
-                    int const id = want->items[k];
+            for( int k = 0; k < want->count; k++ )
+            {
+                int const id = want->items[k];
 
-                    if( wr_map_find(self->i == 0 ? &self->underlays : &self->overlays, id, NULL) )
-                        continue;
-                    if( !group )
-                        wr_missing(
-                            self,
-                            self->i == 0 ? TASKWORKER_WORLD_REBUILD_MISSING_UNDERLAY : TASKWORKER_WORLD_REBUILD_MISSING_FLOTYPE,
-                            id);
-                    else if( self->i == 0 )
-                        wr_decode_underlay(self, group, id);
-                    else
-                        wr_decode_overlay(self, group, id);
-                }
+                if( wr_map_find(self->i == 0 ? &self->underlays : &self->overlays, id, NULL) )
+                    continue;
+                if( !group )
+                    wr_missing(
+                        self,
+                        self->i == 0 ? TASKWORKER_WORLD_REBUILD_MISSING_UNDERLAY : TASKWORKER_WORLD_REBUILD_MISSING_FLOTYPE,
+                        id);
+                else if( self->i == 0 )
+                    wr_decode_underlay(self, group, id);
+                else
+                    wr_decode_overlay(self, group, id);
             }
         }
 
-        /* Locs, and their multiloc children (as the gather's four passes). */
+        /* Locs, and their multiloc children (as the gather's four passes):
+         * each pass's groups in one round. */
         for( self->pass = 0; self->pass < 5; self->pass++ )
         {
             self->before = self->want_locs.count;
@@ -1549,15 +1624,15 @@ TaskWorker_WorldRebuild_Run(
                 if( !wr_map_find(&self->locs, self->want_locs.items[k], NULL) )
                     wr_ids_add(&self->want_groups, wr_loc_group_of(self, self->want_locs.items[k]));
             for( self->i = 0; self->i < self->want_groups.count; self->i++ )
+                if( !wr_group(self, self->loc_group_table, self->want_groups.items[self->i]) )
+                    wr_ask(self, self->loc_group_table, self->want_groups.items[self->i], 0, self->want_groups.items[self->i], 0);
+            WR_AWAIT(self);
+            for( self->round_at = 0; self->round_at < self->round_size; self->round_at++ )
             {
-                self->read_archive = self->want_groups.items[self->i];
-                if( wr_group(self, self->loc_group_table, self->read_archive) )
-                    continue;
-                WR_READ(self, io, self->loc_group_table, self->read_archive);
-                wr_keep_group(self, self->loc_group_table, self->read_archive);
-                TaskWorker_StoreRelease(in);
+                wr_keep_group(self, self->round_at, self->loc_group_table, self->round_keys[self->round_at * 3 + 1]);
                 TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
             }
+            TaskWorker_StoreRelease(in);
             for( int k = 0; k < self->want_locs.count; k++ )
             {
                 int const id = self->want_locs.items[k];
@@ -1583,23 +1658,31 @@ TaskWorker_WorldRebuild_Run(
             TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
         }
 
-        /* Models. */
-        for( self->i = 0; self->i < self->want_models.count; self->i++ )
+        /* Models: rounds of at most WR_ROUND_MAX. */
+        for( self->i = 0; self->i < self->want_models.count; )
         {
-            self->read_archive = self->want_models.items[self->i];
-            if( wr_map_find(&self->models, self->read_archive, NULL) )
-                continue;
-            WR_READ(self, io, self->table_models, self->read_archive);
+            while( self->i < self->want_models.count && self->round_asks < WR_ROUND_MAX )
             {
-                struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, self->table_models, self->read_archive);
-
-                TaskWorker_StoreRelease(in);
-                if( archive )
-                    wr_decode_model(self, self->read_archive, archive);
-                else
-                    wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_MODEL, self->read_archive);
+                self->read_archive = self->want_models.items[self->i++];
+                if( !wr_map_find(&self->models, self->read_archive, NULL) )
+                    wr_ask(self, self->table_models, self->read_archive, 0, self->read_archive, 0);
             }
-            TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
+            WR_AWAIT(self);
+            for( self->round_at = 0; self->round_at < self->round_size; self->round_at++ )
+            {
+                {
+                    int const model_id = self->round_keys[self->round_at * 3 + 1];
+                    struct RSCache_Dat2DiskArchive* archive =
+                        wr_read_archive(self, self->round_at, self->table_models, model_id);
+
+                    if( archive )
+                        wr_decode_model(self, model_id, archive);
+                    else
+                        wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_MODEL, model_id);
+                }
+                TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
+            }
+            TaskWorker_StoreRelease(in);
         }
 
         /* The textures the build will ask about: overlays', models', retextures'. */
@@ -1754,6 +1837,7 @@ TaskWorker_WorldRebuild_Free(struct ToriRS_Task* task_base)
     wr_ids_free(&self->want_textures);
     wr_ids_free(&self->want_seqs);
     wr_ids_free(&self->want_groups);
+    ToriMem_Free(ToriMem_Assets(), self->round_keys);
     ToriMem_Free(ToriMem_Assets(), self->missing);
     ToriMem_Free(ToriMem_Assets(), self->element_ids);
     ToriMem_Free(ToriMem_Assets(), self->part_starts);

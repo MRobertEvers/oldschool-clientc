@@ -51,6 +51,18 @@ ToriPlatform_WorkerIO_Read(
     ToriPlatformWeb_WorkerIO_Read(program, id, table, archive, flags);
 }
 
+extern int
+ToriPlatformWeb_WorkerIO_Batches(void);
+
+int
+ToriPlatform_WorkerIO_Batches(struct ToriPlatform_WorkerIO const* backing)
+{
+    /* The pool is the script's, one per module. */
+    assert(!backing);
+    (void)backing;
+    return ToriPlatformWeb_WorkerIO_Batches();
+}
+
 void
 ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing)
 {

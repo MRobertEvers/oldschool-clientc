@@ -37,6 +37,8 @@ struct ToriPlatform_WorkerIO
      * yet (a sparse cache the JS5 client has not filled) is asked again. */
     FILE* dat2;
     FILE* idx[STORE_TABLES];
+    /* Reads answered (each is its own batch natively). */
+    int reads;
 };
 
 #if defined(_WIN32)
@@ -179,10 +181,17 @@ ToriPlatform_WorkerIO_Read(
         assert(*backing);
         snprintf((*backing)->dir, sizeof((*backing)->dir), "%s", config->dir);
     }
+    (*backing)->reads++;
     /* dat2 only: the dat1 store has no per-record address (its pairs send
      * the record). */
     TaskWorker_ProgramStoreLanded(
         program, id, flags == 0 && config->epoch == RSCACHE_EPOCH_DAT2 ? store_read(*backing, table, archive) : NULL);
+}
+
+int
+ToriPlatform_WorkerIO_Batches(struct ToriPlatform_WorkerIO const* backing)
+{
+    return backing ? backing->reads : 0;
 }
 
 void
