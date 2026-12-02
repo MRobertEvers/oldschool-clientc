@@ -457,6 +457,8 @@ app_world_stage_headroom(void)
  * each); under TORIRS_LOW_MEMORY a staging build keeps the old bound of
  * 65,536, so a dense region there is still built in place rather than held
  * twice -- the second scene's models are what a 2 GB tablet cannot spare.
+ * Nothing on Android sets TORIRS_LOW_MEMORY: a phone is held to what its
+ * memory allows by the device's cap instead (app_world_stage_device_cap).
  */
 #define APP_WORLD_STAGE_LOW_MEMORY_ELEMENTS 65536
 
@@ -477,8 +479,8 @@ app_world_stage_element_limit(void)
  * The heap a staged build may grow into: the page's reservation on the web
  * (TORIRS_HEAP_RESERVE_MB), where growing past it copies the whole heap on
  * Safari and a tablet's tab is killed inside the peak; 0 elsewhere, where the
- * heap is not a fixed reservation (native: the OS's; Android: a process whose
- * low-memory devices already never prebake a stage, TORIRS_LOW_MEMORY).
+ * heap is not a fixed reservation (native: the OS's; Android: the device's
+ * memory, held by app_world_stage_device_cap instead).
  */
 static uint64_t
 app_world_stage_heap_reservation(void)
@@ -490,6 +492,35 @@ app_world_stage_heap_reservation(void)
         reserve = value && value[0] ? strtoll(value, NULL, 0) : 0;
     }
     return (uint64_t)reserve << 20;
+}
+
+/*
+ * The world bytes two scenes may hold together on a device that has to say
+ * how much memory it has: Android, where nothing sets TORIRS_LOW_MEMORY, no
+ * heap is reserved, the GLES3 lane keeps the desktop's GPU cap of two scenes
+ * and GLES2 none -- a dense region was staged on a 2 GB tablet as on a
+ * desktop (logs/taskq/rebuild_bake_review3, finding 1). An eighth of the
+ * memory the device reports, a 2 GB device's when it reports nothing
+ * (trspk_bake_device_world_cap_bytes). 0 elsewhere: no device rule.
+ */
+static uint64_t
+app_world_stage_device_cap(void)
+{
+#if defined(TORIRS_PLATFORM_ANDROID)
+    static uint64_t cap;
+    if( cap == 0u )
+    {
+        uint64_t const device = PlatformAndroid_DeviceMemoryBytes();
+        cap = trspk_bake_device_world_cap_bytes(device);
+        TORIRS_LOG(
+            "world_job: the device reports %llu MB; two scenes may hold %llu MB of world\n",
+            (unsigned long long)(device >> 20),
+            (unsigned long long)(cap >> 20));
+    }
+    return cap;
+#else
+    return 0u;
+#endif
 }
 
 /* Bytes malloc has handed out (the web heap's in-use count, mallinfo). */
@@ -505,38 +536,49 @@ app_world_heap_in_use(void)
 }
 
 /*
- * Whether a staging build of about `estimate` records fits: on a renderer
- * that keeps no CPU copy, its GPU world bytes in use plus the new scene's
- * against its cap; elsewhere the heap, in use + estimate x bytes a record
- * <= reservation - 64 MB (trspk_bake_stage_fits). Asked before anything of the stage is
- * allocated; refused, the commit builds in place. A renderer that has not had
- * a whole build yet has said no record size: nothing to estimate, staged.
+ * Whether a staging build of about `estimate` records fits. Against a CAP on
+ * the two scenes' world bytes -- the renderer's GPU cap when it keeps no CPU
+ * copy (trspk_bake_gpu_cap_bytes), the device's on Android
+ * (app_world_stage_device_cap), the smaller when both say -- its world bytes
+ * in use (the drawn build's buffers, the renderer's word:
+ * ToriDraw_SceneStageGpu) plus estimate x bytes a record. Otherwise the heap,
+ * in use + that <= reservation - 64 MB (trspk_bake_stage_fits). Asked before
+ * anything of the stage is allocated; refused, the commit builds in place
+ * behind the loading box. A renderer that has not had a whole build yet has
+ * said no record size: nothing to estimate, staged.
  */
 static int
 app_world_stage_heap_fits(
     struct App* app,
     int estimate,
     uint64_t* out_in_use,
-    uint64_t* out_need)
+    uint64_t* out_need,
+    uint64_t* out_cap)
 {
     uint64_t const reservation = app_world_stage_heap_reservation();
     uint64_t const record_bytes = ToriDraw_SceneStageRecordBytes(app->scene);
+    uint64_t const device_cap = app_world_stage_device_cap();
     uint64_t gpu_in_use;
     uint64_t gpu_cap;
+    uint64_t cap;
     assert(out_in_use);
     assert(out_need);
+    assert(out_cap);
     *out_in_use = 0u;
     *out_need = 0u;
+    *out_cap = reservation;
     if( record_bytes == 0u || estimate <= 0 )
         return 1;
-    /* A renderer that keeps no CPU copy of its vertices: the stage costs GPU
-     * buffer bytes, against its cap for two builds (trspk_bake_gpu_cap_bytes). */
     ToriDraw_SceneStageGpu(app->scene, &gpu_in_use, &gpu_cap);
-    if( gpu_cap > 0u )
+    cap = gpu_cap;
+    if( device_cap > 0u && (cap == 0u || device_cap < cap) )
+        cap = device_cap;
+    if( cap > 0u )
     {
         *out_in_use = gpu_in_use;
         *out_need = (uint64_t)estimate * record_bytes;
-        return gpu_in_use + *out_need <= gpu_cap;
+        *out_cap = cap;
+        return trspk_bake_stage_cap_fits(gpu_in_use, *out_need, cap);
     }
     if( reservation == 0u )
         return 1;
@@ -858,15 +900,16 @@ app_world_job_stage_begin(struct App* app)
     {
         uint64_t in_use;
         uint64_t need;
-        if( !app_world_stage_heap_fits(app, estimate, &in_use, &need) )
+        uint64_t cap;
+        if( !app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap) )
         {
             TORIRS_LOG(
-                "world_job: zone %d,%d built in place: %llu MB in use (reservation or GPU cap %llu MB), "
+                "world_job: zone %d,%d built in place: %llu MB in use (reservation, GPU or device cap %llu MB), "
                 "a staging build of ~%d records needs ~%llu MB more\n",
                 job->zone_x,
                 job->zone_z,
                 (unsigned long long)(in_use >> 20),
-                (unsigned long long)(app_world_stage_heap_reservation() >> 20),
+                (unsigned long long)(cap >> 20),
                 estimate,
                 (unsigned long long)(need >> 20));
             ToriPlatformWeb_Telemetry(
@@ -875,7 +918,7 @@ app_world_job_stage_begin(struct App* app)
                 job->zone_x,
                 job->zone_z,
                 (unsigned long long)(in_use >> 20),
-                (unsigned long long)(app_world_stage_heap_reservation() >> 20),
+                (unsigned long long)(cap >> 20),
                 (unsigned long long)(need >> 20));
             WorldRebuildJob_MarkCrowded(job);
             return;

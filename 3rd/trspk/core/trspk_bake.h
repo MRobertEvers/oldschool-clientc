@@ -608,10 +608,46 @@ trspk_bake_host_frame_end(bool can_upload);
  * `record_bytes` is what one record of the drawn build cost its CPU copy
  * (ToriDraw_SceneStageRecordBytes), `estimate` the records the stage will
  * hold (about the scene it replaces). `reservation` 0: no limit -- a host
- * whose heap is not a fixed reservation (native, Android) is not asked.
+ * whose heap is not a fixed reservation (native) is not asked; Android is
+ * held to the device's cap instead (trspk_bake_device_world_cap_bytes).
  * Pure, for the job to ask before it allocates anything of the stage.
  */
 #define TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES (64ull << 20)
+
+/*
+ * A cap on the world bytes two scenes may hold together -- the drawn build
+ * (`in_use`) and a stage of `need` -- whether the GPU's (a lane with no CPU
+ * copy, caps.gpu_world_cap_bytes) or the device's (below). Pure.
+ */
+bool
+trspk_bake_stage_cap_fits(
+    uint64_t in_use,
+    uint64_t need,
+    uint64_t cap);
+
+/*
+ * THE DEVICE'S CAP (a phone: logs/taskq/rebuild_bake_review3, finding 1). A
+ * stage holds a second scene's world beside the drawn one -- its records and
+ * models in the heap, its vertices in a CPU copy or the GPU's buffers, all
+ * of it the same RAM on a phone -- and a device that cannot spare it kills
+ * the process inside the peak. So two scenes' world bytes may take at most
+ * TRSPK_BAKE_DEVICE_WORLD_SHARE-th of the memory the device reports; past
+ * that the job builds in place behind the loading box. A device that reports
+ * nothing (0) is taken for the smallest the client supports, a 2 GB tablet.
+ *
+ * At 52 bytes a vertex, one scene over every standable square of the rev 242
+ * cache is 41 MiB at the median, 167 at p95, 257 at p99, 477 at most. An
+ * eighth: a 2 GB device stages two median scenes (256 MiB cap) and builds a
+ * p95 region in place; 3-4 GB stage to p95; 6 GB to p99; 8 GB and up stage
+ * every region. Sized against the 65,536-element low-memory bound this
+ * replaces on Android (two scenes of ~25,000 records, ~290 MB each, on every
+ * phone alike).
+ */
+#define TRSPK_BAKE_DEVICE_DEFAULT_BYTES (2ull << 30)
+#define TRSPK_BAKE_DEVICE_WORLD_SHARE 8u
+
+uint64_t
+trspk_bake_device_world_cap_bytes(uint64_t device_bytes);
 
 uint64_t
 trspk_bake_stage_heap_bytes(

@@ -164,6 +164,16 @@ PlatformAndroid_DeviceStatus(
     int* network_kind);
 
 /**
+ * The device's memory, in bytes, as the system reports it (the kernel's
+ * MemTotal, through sysconf: what ActivityManager.MemoryInfo.totalMem says);
+ * 0 when it does not say. Read by the world job to decide whether a phone may
+ * hold a staged scene beside the drawn one (app_world_stage_device_cap,
+ * trspk_bake_device_world_cap_bytes).
+ */
+uint64_t
+PlatformAndroid_DeviceMemoryBytes(void);
+
+/**
  * Ask the frame loop to stop, from onDestroy.
  *
  * A request, not a kill: the loop finishes the frame it is in, App_Shutdown

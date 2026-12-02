@@ -1552,6 +1552,59 @@ test_stage_begun_before_the_step_after_a_swap(void)
     fake_free(&f);
 }
 
+/*
+ * logs/taskq/rebuild_bake_review3, finding 1: a phone stages a scene beside
+ * the drawn one only while two scenes' world bytes fit an eighth of the
+ * memory it reports (2 GB when it reports none). Scenes over every standable
+ * square of the rev 242 cache at 52 B a vertex: 41 MiB median, 167 p95, 257
+ * p99, 477 the largest. The drawn scene is taken to be as big as the staged.
+ */
+static void
+test_device_cap_decides_staging(void)
+{
+    static uint64_t const mib = 1ull << 20;
+    static uint64_t const gib = 1ull << 30;
+    static uint64_t const scenes[4] = { 41, 167, 257, 477 };
+    static struct
+    {
+        uint64_t device_gib; /* 0: the device says nothing */
+        bool fits[4];
+    } const rows[] = {
+        { 0, { true, false, false, false } },
+        { 2, { true, false, false, false } },
+        { 3, { true, true, false, false } },
+        { 4, { true, true, false, false } },
+        { 6, { true, true, true, false } },
+        { 8, { true, true, true, true } },
+        { 12, { true, true, true, true } },
+    };
+    printf("TEST: the device's cap: a phone stages two scenes only within an eighth of its memory\n");
+    CHECK(trspk_bake_device_world_cap_bytes(0u) == trspk_bake_device_world_cap_bytes(2u * gib),
+        "a device that reports nothing is not taken for a 2 GB one");
+    CHECK(trspk_bake_device_world_cap_bytes(2u * gib) == 256u * mib, "a 2 GB device's cap is not 256 MiB");
+    for( size_t r = 0; r < sizeof(rows) / sizeof(rows[0]); r++ )
+    {
+        uint64_t const cap = trspk_bake_device_world_cap_bytes(rows[r].device_gib * gib);
+        for( int i = 0; i < 4; i++ )
+        {
+            bool const fits = trspk_bake_stage_cap_fits(scenes[i] * mib, scenes[i] * mib, cap);
+            CHECK(fits == rows[r].fits[i],
+                "device %llu GiB (cap %llu MiB), two %llu MiB scenes: %s, want %s",
+                (unsigned long long)rows[r].device_gib,
+                (unsigned long long)(cap / mib),
+                (unsigned long long)scenes[i],
+                fits ? "staged" : "in place",
+                rows[r].fits[i] ? "staged" : "in place");
+        }
+    }
+    /* The cap's edge, and a drawn scene past the cap on its own. */
+    CHECK(trspk_bake_stage_cap_fits(128u * mib, 128u * mib, 256u * mib), "exactly the cap was refused");
+    CHECK(!trspk_bake_stage_cap_fits(128u * mib, 128u * mib + 1u, 256u * mib), "one byte over the cap was staged");
+    CHECK(!trspk_bake_stage_cap_fits(477u * mib, 1u, 256u * mib), "a drawn scene over the cap let a stage in");
+    CHECK(!trspk_bake_stage_cap_fits(0u, 477u * mib, 256u * mib), "a stage over the cap alone was staged");
+    CHECK(!trspk_bake_stage_cap_fits(UINT64_MAX - 1u, 2u, 256u * mib), "the sum wrapped");
+}
+
 int
 main(void)
 {
@@ -1583,6 +1636,7 @@ main(void)
     test_readd_into_released_page();
     test_world_upload_failure_ends_with_its_build();
     test_stage_begun_before_the_step_after_a_swap();
+    test_device_cap_decides_staging();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

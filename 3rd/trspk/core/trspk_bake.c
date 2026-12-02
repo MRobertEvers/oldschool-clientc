@@ -958,17 +958,49 @@ trspk_bake_gpu_cap_bytes(
     return (low_memory ? TRSPK_BAKE_SCENE_PAGE_CAP + 16u : 2u * TRSPK_BAKE_SCENE_PAGE_CAP) * page_bytes;
 }
 
-/* The GPU world bytes in use: the two builds' buffers as sized. */
+/* A build's vertex storage as sized: its one buffer, or its pages (a paged
+ * build, WebGL1/GLES2's). */
+static uint64_t
+trspk_bake_slot_bytes(
+    struct TRSPK_Bake const* bake,
+    struct TRSPK_WorldSlot const* slot)
+{
+    uint64_t vertices = 0u;
+    if( slot->batch )
+        vertices = trspk_batch32_vbo(slot->batch)->capacity;
+    else if( slot->pages )
+        for( uint32_t i = 0u; i < trspk_batch16_chunk_count(slot->pages); i++ )
+            vertices += trspk_batch16_get_chunk(slot->pages, i)->vbo->capacity;
+    return vertices * bake->caps.vertex_bytes;
+}
+
+/* The world bytes in use: the two builds' storage as sized (what the GPU
+ * holds of them, and on a lane that keeps it, the CPU copy as much again). A
+ * paged build counted too: it was 0 for WebGL1/GLES2, and the device's cap
+ * (trspk_bake_device_world_cap_bytes) read it as "nothing drawn". */
 static uint64_t
 trspk_bake_gpu_in_use(struct TRSPK_Bake const* bake)
 {
     struct TRSPK_WorldBuild const* build = bake->build;
-    uint64_t bytes = 0u;
-    if( build->world.batch )
-        bytes += (uint64_t)trspk_batch32_vbo(build->world.batch)->capacity * bake->caps.vertex_bytes;
-    if( build->stage.batch )
-        bytes += (uint64_t)trspk_batch32_vbo(build->stage.batch)->capacity * bake->caps.vertex_bytes;
-    return bytes;
+    return trspk_bake_slot_bytes(bake, &build->world) + trspk_bake_slot_bytes(bake, &build->stage);
+}
+
+bool
+trspk_bake_stage_cap_fits(
+    uint64_t in_use,
+    uint64_t need,
+    uint64_t cap)
+{
+    assert(cap > 0u);
+    return need <= cap && in_use <= cap - need;
+}
+
+uint64_t
+trspk_bake_device_world_cap_bytes(uint64_t device_bytes)
+{
+    if( device_bytes == 0u )
+        device_bytes = TRSPK_BAKE_DEVICE_DEFAULT_BYTES;
+    return device_bytes / TRSPK_BAKE_DEVICE_WORLD_SHARE;
 }
 
 bool
