@@ -35,8 +35,21 @@
 
 /* ---- the client's messages ------------------------------------------------------ */
 
-void
+int
 TaskWorker_WorldRebuild_ClientOpen(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    void* start)
+{
+    assert(io);
+    assert(client);
+    assert(start);
+    assert(TaskWorker_BlockSize(start) >= (int)sizeof(struct TaskWorker_WorldRebuildStart));
+    return TaskWorker_ClientOpenThread(io, client, TASKWORKER_KIND_WORLD_REBUILD, start);
+}
+
+void
+TaskWorker_WorldRebuild_TestOpenAnyPlacement(
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client,
     void* start)

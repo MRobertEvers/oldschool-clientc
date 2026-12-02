@@ -204,6 +204,11 @@ TaskWorker_BlockCopy(
     void const* bytes,
     int size);
 
+/* Blocks made so far in this process, on every thread: what a session that
+ * never had a worker thread must show as 0 for its world rebuilds. */
+uint64_t
+TaskWorker_BlocksMade(void);
+
 /* Free a block (NULL accepted). */
 void
 TaskWorker_BlockFree(void* block);
@@ -463,6 +468,10 @@ struct TaskWorker_Client
     struct TaskWorker_Inbox* inbox;
     /* The half holds a replayed message, not the one out. */
     int feeding_replay;
+    /* Opened with TaskWorker_ClientOpenThread: never runs its half inline. */
+    int thread_only;
+    /* A thread_only conversation lost its thread (TaskWorker_ClientThreadLost). */
+    int thread_lost;
     /* The inline half has answered a message (a STATELESS pair's next
      * message gets a fresh one). */
     int half_answered;
@@ -488,6 +497,29 @@ TaskWorker_ClientOpen(
     struct TaskWorker_Client* client,
     int kind,
     void* start);
+
+/*
+ * THREAD ONLY: open a conversation that is held only on a worker thread and
+ * never runs its half inline -- for a client that has its own way of doing the
+ * work on this thread (the world rebuild: the game thread's sliced build).
+ * Returns 1 when it opened on a thread; 0 when an open now would have been
+ * inline: nothing is opened and `start` is freed. Where the ordinary open
+ * would restart the conversation inline (its worker lost, the run locked,
+ * TaskWorker_ClientGoInline), a thread-only one ENDS instead: its await
+ * returns at once with no reply, and TaskWorker_ClientThreadLost says so. The
+ * client then does the work its own way. A send after that is ignored.
+ */
+int
+TaskWorker_ClientOpenThread(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    int kind,
+    void* start);
+
+/* A thread-only conversation lost its thread: there is no reply, and none
+ * will come. */
+int
+TaskWorker_ClientThreadLost(struct TaskWorker_Client const* client);
 
 /* Send one message. MOVES `message` (a block, or NULL for an empty one).
  * Asserts no message is out and the half has not ended. Never yields. */
@@ -607,6 +639,18 @@ TaskWorker_ServiceSetIdleMs(
 /* Counters (tests, the exit report). */
 struct TaskWorker_Stats const*
 TaskWorker_ServiceStats(struct TaskWorker_Service const* service);
+
+/*
+ * Would a conversation of `kind` opened NOW by a detached client get a worker
+ * thread? The open's own decision, asked ahead of it: threads allowed (the
+ * run is not frame-locked, as of the last pump), no worker lost this session,
+ * the platform gives a worker, and admission has room for one more half. Does
+ * not start a worker. An attached client never gets one: do not ask for it.
+ */
+int
+TaskWorker_ServiceWouldThread(
+    struct TaskWorker_Service* service,
+    int kind);
 
 /* Is a worker running now (started, not stopped or lost)? */
 int

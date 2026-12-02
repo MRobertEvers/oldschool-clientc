@@ -184,9 +184,22 @@ struct TaskWorker_WorldRebuildBuilt
 /* ---- the client's messages ------------------------------------------------------ */
 
 /* `start` (a TaskWorker_BlockNew block of the start and what follows it) is
- * moved. */
-void
+ * moved. THREAD ONLY (TaskWorker_ClientOpenThread): 1 when the conversation
+ * is on a worker thread; 0 when it would not be, and nothing was opened. A
+ * conversation that loses its thread ends (TaskWorker_ClientThreadLost); the
+ * client does the rebuild its own way then (app_world_job.c, the inline
+ * implementation). The half never runs inline in a session. */
+int
 TaskWorker_WorldRebuild_ClientOpen(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    void* start);
+
+/* TEST PLACEMENT ONLY (world_rebuild_worker_test, the thread-against-inline
+ * byte identity): an open placed as TaskWorker_ClientOpen places it, inline
+ * on the game thread included. Nothing in the client calls it. */
+void
+TaskWorker_WorldRebuild_TestOpenAnyPlacement(
     struct ToriRS_IOBatch* io,
     struct TaskWorker_Client* client,
     void* start);

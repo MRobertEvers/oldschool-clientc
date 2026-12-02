@@ -1710,6 +1710,13 @@ App_Shutdown(struct App* app)
                 "lost %d; workers started %d stopped %d\n",
                 st->opens_inline, st->opens_thread, st->replies_thread, st->replies_dropped, st->restarts,
                 st->locked_restarts, st->lost, st->workers_started, st->workers_stopped);
+        /* TORIRS_TASKWORKER_COUNTS=1: blocks made and conversations opened,
+         * always -- a session with no worker thread shows what it serialized. */
+        if( getenv("TORIRS_TASKWORKER_COUNTS") )
+            fprintf(stderr,
+                "taskworker_counts: blocks %llu opens inline %d thread %d sends inline %d thread %d\n",
+                (unsigned long long)TaskWorker_BlocksMade(), st->opens_inline, st->opens_thread, st->sends_inline,
+                st->sends_thread);
     }
     TaskWorker_ServiceFree(app->workers);
     app->workers = NULL;

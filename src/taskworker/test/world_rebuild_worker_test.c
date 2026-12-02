@@ -207,7 +207,7 @@ WrClient_Run(
 
     PT_BEGIN(&self->pt);
     self->t0 = TaskWorker_NowUs();
-    TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, start_block(self));
+    TaskWorker_WorldRebuild_TestOpenAnyPlacement(io, &self->worker, start_block(self));
     self->run->placement = self->worker.placement;
     TaskWorker_WorldRebuild_ClientGather(io, &self->worker);
     TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
