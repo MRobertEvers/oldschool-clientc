@@ -41,9 +41,8 @@ struct Task_AppIfPlayerModel
     int component_id;
     int arg0;
     int arg1;
-    /* BODYTYPE: the idk id being scanned, and the load it waits on (the
-     * assets table's count). */
-    int idk_i;
+    /* The load it waits on (the assets table's count): BODYTYPE's idk
+     * table, OBJ's config. */
     int join;
 };
 
@@ -410,22 +409,14 @@ Task_AppIfPlayerModel_Run(
      * this waits on the packet queue, in wire order. The idk CONFIGS only:
      * the default appearance's kit models (what CreateTask_PlayerAppearanceLoad
      * also fetched) are not what BODYTYPE draws, and what it draws is the
-     * build's (Task_IfPlayerModelBuildContinuation, a continuation). Kit ids are
-     * contiguous from 0, so the first that does not load ends the table. */
+     * build's (Task_IfPlayerModelBuildContinuation, a continuation). The
+     * table is ONE load (ASSET_CONFIG_IDK_TABLE, every kit from 0 up to the
+     * first id the cache does not hold), not one awaited load per kit. */
     if( self->op == APP_IFPLAYER_BODYTYPE )
     {
-        for( self->idk_i = 0; self->idk_i < PLAYER_IDK_SCAN_MAX; self->idk_i++ )
-        {
-            if( CacheProvider_IdkHas(app->provider, self->idk_i) )
-                continue;
-            (void)Assets_Await(
-                app->assets,
-                AssetKey_Make(ASSET_KIND_CONFIG, self->idk_i, ASSET_CONFIG_IDK),
-                &self->join);
-            TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
-            if( !CacheProvider_IdkHas(app->provider, self->idk_i) )
-                break;
-        }
+        (void)Assets_Await(
+            app->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE), &self->join);
+        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
     }
     else
     {

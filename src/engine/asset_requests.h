@@ -130,6 +130,12 @@ enum AssetConfigType
     ASSET_CONFIG_FLOTYPE = 3,
     /* A spot-animation's type: its model and sequence ids. */
     ASSET_CONFIG_SPOTANIM = 4,
+    /* The whole identity kit table, id 0: every kit from 0 up to the first id
+     * the cache does not hold (kit ids are contiguous from 0). What a scan of
+     * the table waits for (the default kit scan, BODYTYPE): ONE load, not one
+     * awaited load per kit -- a chain as long as the table (307 links on
+     * rev 242), which a deferred pass's idle rounds are bounded against. */
+    ASSET_CONFIG_IDK_TABLE = 5,
 
     /* What a client script reads the value of and waits for
      * (game/task_cs2_run.c, the yield table; the loaders are

@@ -20,7 +20,7 @@
  *   - A model that arrives binds; a node replaced while it loaded binds
  *     nothing.
  *   - IF_SETPLAYERMODEL_BODYTYPE waits on the packet queue for the idk
- *     configs only, never the default appearance's kit models.
+ *     table (one load), never the default appearance's kit models.
  *   - A plugin object's spawn is a continuation, not a packet-queue one.
  *   - app_if_model_loose_continuation: a head with no component is a continuation keyed
  *     on what it loads, added once while on its way, asked again after it
@@ -467,7 +467,7 @@ test_bodytype_waits_for_configs_only(void)
 {
     struct Fixture fx;
 
-    printf("TEST: BODYTYPE waits on the packet queue for idk configs, not kit models\n");
+    printf("TEST: BODYTYPE waits on the packet queue for the idk table, not kit models\n");
     fixture_init(&fx);
     for( int id = 0; id < 2; id++ )
     {
@@ -479,9 +479,10 @@ test_bodytype_waits_for_configs_only(void)
     App_SetInterfacePlayerModelBodyType(&fx.app, (84 << 16) | 4, 1);
     TEST_ASSERT(queued(fx.app.packet_runner.queue) == 1, "the op waits on the packet queue (required)");
     pump_queue(&fx, fx.app.packet_runner.queue);
-    TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 2, ASSET_CONFIG_IDK) == 1, "for the idk table's next config");
+    TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE) == 1, "for the idk table, one load");
+    TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 2, ASSET_CONFIG_IDK) == 0, "not its kits one at a time");
     TEST_ASSERT(loads_of_kind(ASSET_KIND_MODEL) == 0, "and for no model");
-    Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 2, ASSET_CONFIG_IDK), false);
+    Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE), true);
     pump_queue(&fx, fx.app.packet_runner.queue);
     TEST_ASSERT(queued(fx.app.packet_runner.queue) == 0, "the end of the table ends the wait");
     TEST_ASSERT(loads_of_kind(ASSET_KIND_MODEL) == 0, "still no kit model");

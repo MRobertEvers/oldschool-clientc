@@ -33,6 +33,8 @@ config_resident(
     {
     case ASSET_CONFIG_IDK:
         return CacheProvider_IdkHas(p, key.id);
+    case ASSET_CONFIG_IDK_TABLE:
+        return p->idk_table_loaded;
     case ASSET_CONFIG_OBJ:
         return CacheProvider_ObjtypeHas(p, key.id);
     case ASSET_CONFIG_UNDERLAY:
@@ -83,6 +85,8 @@ config_load(
     {
     case ASSET_CONFIG_IDK:
         return CreateTask_IdkLoad(p, key.id);
+    case ASSET_CONFIG_IDK_TABLE:
+        return CreateTask_IdkTableLoad(p);
     case ASSET_CONFIG_OBJ:
         return CreateTask_ObjLoad(p, key.id);
     case ASSET_CONFIG_UNDERLAY:

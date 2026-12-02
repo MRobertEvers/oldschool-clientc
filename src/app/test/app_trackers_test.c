@@ -16,9 +16,14 @@
  *     Task_ClientTriggerSubject queued in front of it.
  *   - The npc multi-resolve reads each rung's config through the assets table
  *     (ASSET_CONFIG_NPC): two resolves of one type load it once.
- *   - The default kit scan (CreateTask_PlayerAppearanceLoad) reads every kit
- *     config and model through the assets table: two scans at once read each
- *     once, and the first config that does not come ends the scan.
+ *   - The default kit scan (CreateTask_PlayerAppearanceLoad) reads the kit
+ *     table and the chosen kits' models through the assets table: two scans
+ *     at once read each once, and the scan ends at the first kit the table
+ *     does not hold.
+ *   - The scan's wait does not grow with the table: the table is one load
+ *     (ASSET_CONFIG_IDK_TABLE), not one awaited load per kit. A chain as long
+ *     as the table was a round of the frame's deferred pass per kit, past
+ *     the bound those rounds are held to (the bank under delayed reads).
  *   - The world map renderer (game/rs_worldmap_render.c) wants a region's
  *     tiles (ASSET_KIND_WORLDMAP_GEOGRAPHY), its floors (CONFIG UNDERLAY /
  *     FLOTYPE) and its locs (CONFIG LOC) from the assets table: one load per
@@ -61,7 +66,7 @@ static int g_failures;
         }                                                                                          \
     } while( 0 )
 
-#define LOADS_MAX 64
+#define LOADS_MAX 1024
 
 struct Loads
 {
@@ -294,20 +299,80 @@ test_kit_scan_reads_through_the_table(void)
     ToriRS_TaskQueue_Add(fx.app.frame_runner.queue, a);
     ToriRS_TaskQueue_Add(fx.app.frame_runner.queue, b);
     pump(&fx);
-    TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK) == 1, "kit 0 is read once for two scans");
+    TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE) == 1, "the table is read once for two scans");
+    TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK) == 0, "and no kit on its own");
+    /* The table holds kit 0 and kit 2: kit 1 is its end, so kit 2 is never
+     * looked at. */
     add_kit(&fx, 0, 70);
-    Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK), true);
+    add_kit(&fx, 2, 72);
+    Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE), true);
     pump(&fx);
-    TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 1, ASSET_CONFIG_IDK) == 1, "then kit 1, once");
-    /* Kit 1 is past the end of the table: the scan ends there. */
-    Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 1, ASSET_CONFIG_IDK), false);
-    pump(&fx);
-    TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 2, ASSET_CONFIG_IDK) == 0, "the first missing kit ends the scan");
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 70, 0) == 1, "the chosen kit's model is read once");
+    TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 72, 0) == 0, "a kit past the table's end is not chosen");
     TEST_ASSERT(queued(&fx) == 2, "both scans wait for it");
     Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_MODEL, 70, 0), true);
     pump(&fx);
     TEST_ASSERT(queued(&fx) == 0, "both ended");
+    fixture_free(&fx);
+}
+
+/* The kit scan against a table of KIT_TABLE_SIZE kits, answered as the cache
+ * would answer each load it asks for: a round is a pump of the queue, then
+ * every load that pump asked for answered. How many rounds the scan takes is
+ * how many idle rounds of the frame's deferred pass it costs when it runs
+ * there (Task_ScriptPackModelsContinuation's player preview: the bank), and
+ * those are bounded (TaskRunner_RunUntil). */
+#define KIT_TABLE_SIZE 300
+
+static void
+kit_table_answer(
+    struct Fixture* fx,
+    struct AssetKey key)
+{
+    if( key.kind == ASSET_KIND_MODEL )
+    {
+        Assets_Finished(fx->app.assets, key, true);
+        return;
+    }
+    assert(key.kind == ASSET_KIND_CONFIG);
+    if( key.variant == ASSET_CONFIG_IDK )
+    {
+        if( key.id < KIT_TABLE_SIZE && !CacheProvider_IdkHas(&fx->provider, key.id) )
+            add_kit(fx, key.id, 1000 + key.id);
+        Assets_Finished(fx->app.assets, key, key.id < KIT_TABLE_SIZE);
+        return;
+    }
+    /* The whole table at once. */
+    for( int id = 0; id < KIT_TABLE_SIZE; id++ )
+        if( !CacheProvider_IdkHas(&fx->provider, id) )
+            add_kit(fx, id, 1000 + id);
+    Assets_Finished(fx->app.assets, key, true);
+}
+
+static void
+test_kit_scan_rounds_do_not_grow_with_the_table(void)
+{
+    struct Fixture fx;
+    int rounds = 0;
+    int answered = 0;
+
+    printf("TEST: the kit scan's wait does not grow with the kit table\n");
+    fixture_init(&fx);
+    fx.provider.asset_queue = fx.app.frame_runner.queue;
+    ToriRS_TaskQueue_Add(fx.app.frame_runner.queue, CreateTask_PlayerAppearanceLoad(&fx.provider));
+    pump(&fx);
+    while( queued(&fx) > 0 && rounds < 2 * KIT_TABLE_SIZE )
+    {
+        rounds++;
+        while( answered < g_loads.count )
+            kit_table_answer(&fx, g_loads.keys[answered++]);
+        pump(&fx);
+    }
+    printf("  %d kits: %d rounds, %d loads\n", KIT_TABLE_SIZE, rounds, g_loads.count);
+    TEST_ASSERT(queued(&fx) == 0, "the scan ended");
+    TEST_ASSERT(rounds <= 2, "two rounds: the table, then the chosen kit's model");
+    TEST_ASSERT(g_loads.count <= 2, "one load for the table, not one per kit");
+    TEST_ASSERT(CacheProvider_IdkHas(&fx.provider, KIT_TABLE_SIZE - 1), "every kit is resident after");
     fixture_free(&fx);
 }
 
@@ -525,6 +590,7 @@ main(void)
     test_player_body_resident_wants_nothing();
     test_npc_resolve_reads_through_the_table();
     test_kit_scan_reads_through_the_table();
+    test_kit_scan_rounds_do_not_grow_with_the_table();
     test_script_carries_its_subject();
     test_worldmap_wants_through_the_table();
     if( g_failures )

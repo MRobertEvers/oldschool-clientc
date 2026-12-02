@@ -475,6 +475,7 @@ CacheProvider_InitEngineCaches(struct CacheProvider* provider)
         sizeof(struct MapEntry_ProviderSound), CACHE_PROVIDER_SOUND_CAPACITY);
     provider->idk_cache =
         cache_provider_hmap_new(sizeof(struct MapEntry_ProviderIdk), CACHE_PROVIDER_IDK_CAPACITY);
+    provider->idk_table_loaded = false;
     provider->map_terrain_cache = cache_provider_hmap_new(
         sizeof(struct MapEntry_ProviderMapTerrain), CACHE_PROVIDER_MAP_TERRAIN_CAPACITY);
     provider->map_scenery_cache = cache_provider_hmap_new(
@@ -3565,6 +3566,8 @@ CacheProvider_IdksCleanup(struct CacheProvider* provider)
      * map with an empty one, leaking the map and every sound it held. */
     provider->idk_cache =
         cache_provider_hmap_new(sizeof(struct MapEntry_ProviderIdk), CACHE_PROVIDER_IDK_CAPACITY);
+    /* The kits are gone: the table is no longer loaded. */
+    provider->idk_table_loaded = false;
 }
 
 void

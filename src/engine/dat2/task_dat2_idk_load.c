@@ -116,3 +116,94 @@ CreateTask_Dat2IdkLoad(
     PT_INIT(&task->pt);
     return &task->task;
 }
+
+/* --- The whole kit table: what a scan of it waits for (ASSET_CONFIG_IDK_TABLE).
+ * The identkit group is one archive, decoded whole on first touch; every kit
+ * from 0 up to the first id it does not hold is converted and added here, in
+ * one task, rather than by one awaited Task_Dat2IdkLoad per kit -- a chain as
+ * long as the table, one link per pump of the queue that waits on it. --- */
+
+struct Task_Dat2IdkTableLoad
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct Dat2BuildCache* bc;
+};
+
+static int
+Task_Dat2IdkTableLoad_Run(
+    struct ToriRS_Task* task_base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_Dat2IdkTableLoad* task = (struct Task_Dat2IdkTableLoad*)task_base;
+    struct RSCache_Dat2DiskArchive* archive = NULL;
+
+    PT_BEGIN(&task->pt);
+
+    if( !task->bc->identkits_whole )
+    {
+        RSCache_IO_Dat2ConfigGroupLoad(io, 0, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT);
+        PT_YIELD(&task->pt);
+
+        archive = RSCache_IO_Dat2ConfigGroupDecode(io, 0, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT);
+        if( !archive )
+        {
+            TORIRS_ERR("Failed to decode dat2 identkit config group for the kit table\n");
+            PT_EXIT(&task->pt);
+        }
+
+        dat2_buildcache_identkits_init_from_archive(task->bc, archive, NULL, 0);
+        RSCache_Dat2DiskArchiveFree(archive);
+    }
+
+    for( int id = 0;; id++ )
+    {
+        struct RSCache_Dat2ConfigIdk* rscache_idk;
+        struct ToriRS_Idk* torirs_idk;
+
+        if( CacheProvider_IdkHas(&task->bc->base, id) )
+            continue;
+        rscache_idk = dat2_buildcache_identkit_get(task->bc, id);
+        if( !rscache_idk )
+            break;
+        torirs_idk = ToriRS_IdkFromRSCacheDat2(id, rscache_idk);
+        if( !torirs_idk )
+        {
+            TORIRS_ERR("Failed to convert dat2 idk %d\n", id);
+            break;
+        }
+        CacheProvider_IdkAdd(&task->bc->base, id, torirs_idk);
+    }
+    task->bc->base.idk_table_loaded = true;
+
+    PT_END(&task->pt);
+}
+
+static void
+Task_Dat2IdkTableLoad_Free(struct ToriRS_Task* task_base)
+{
+    ToriMem_Free(ToriMem_Assets(), task_base);
+}
+
+static struct ToriRS_TaskVTable Task_Dat2IdkTableLoad_VTable = {
+    .run = Task_Dat2IdkTableLoad_Run,
+    .free = Task_Dat2IdkTableLoad_Free,
+};
+
+struct ToriRS_Task*
+CreateTask_Dat2IdkTableLoad(struct CacheProvider* provider)
+{
+    struct Task_Dat2IdkTableLoad* task;
+
+    assert(provider);
+    if( provider->idk_table_loaded )
+        return NULL;
+
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_Dat2IdkTableLoad_VTable;
+    strcpy(task->task.name, "Dat2IdkTableLoad");
+    task->bc = (struct Dat2BuildCache*)provider;
+    PT_INIT(&task->pt);
+    return &task->task;
+}
