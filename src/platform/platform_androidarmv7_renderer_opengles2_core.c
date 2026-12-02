@@ -453,6 +453,8 @@ es2_link_program(
     }
     program->u_matrix = glGetUniformLocation(program->id, "u_matrix");
     program->u_clock = glGetUniformLocation(program->id, "u_clock");
+    program->u_tile_anim = glGetUniformLocation(program->id, "u_tile_anim");
+    program->tile_anim_pushed = 0u;
     program->u_texture = glGetUniformLocation(program->id, "s_texture");
     program->u_mask = glGetUniformLocation(program->id, "s_mask");
     program->u_mask_invert = glGetUniformLocation(program->id, "u_mask_invert");
@@ -907,126 +909,45 @@ es2_scene_texture(struct TRSPK_Renderer_ES2* renderer, int tex_id)
         &ToriDraw_SceneTexState(renderer->scene)->texture_map, tex_id);
 }
 
-/*
- * Patch the anim bytes of every baked triangle that samples `tex_id`.
- *
- * Geometry can be baked before its asynchronously requested texture is in the
- * scene map, and at that point its scroll is unknown. When the texture lands
- * this walks the retained buffers once -- the triangle config words say which
- * faces are its -- and rewrites three bytes per corner. UVs are untouched:
- * the wrap and the tile mapping are per fragment, so nothing else about the
- * vertex depended on knowing the texture.
- */
-static bool
-es2_refresh_anim_range(
-    struct TRSPK_VBO* vbo,
-    const struct TRSPK_Triangles* triangles,
-    uint32_t vertex_base,
-    uint32_t vertex_count,
-    int tex_id,
+/* Tile `slot`'s entry in the scroll table (es2_core.h, tile_anim). */
+static void
+es2_tile_anim_set(
+    struct TRSPK_Renderer_ES2* renderer,
+    int slot,
     uint8_t anim_u,
     uint8_t anim_v)
 {
-    bool changed = false;
-    uint32_t vertex_offset;
-    uint32_t first_changed = UINT32_MAX;
-    uint32_t last_changed = 0u;
-
-    assert(vbo);
-    assert(triangles);
-    if( vbo->format != TRSPK_VERTEX_FORMAT_GLES2_OS1 || vbo->capacity == 0u ||
-        triangles->cap == 0u || vertex_count % 3u != 0u || vertex_base > vbo->vertex_count ||
-        vertex_count > vbo->vertex_count - vertex_base )
-        return false;
-    for( vertex_offset = 0u; vertex_offset < vertex_count; vertex_offset += 3u )
-    {
-        uint32_t vertex_index = vertex_base + vertex_offset;
-        uint32_t triangle_index = trspk_triangles_index_from_vertex(vertex_index);
-        uint32_t corner;
-        if( triangle_index >= triangles->cap ||
-            trspk_triangles_get(triangles, triangle_index) != tex_id )
-            continue;
-        for( corner = 0u; corner < 3u; corner++ )
-        {
-            struct TRSPK_VertexGLES2Os1* vertex =
-                TRSPK_VBO_AT(vbo, struct TRSPK_VertexGLES2Os1, vertex_index + corner);
-            if( vertex->anim_u == anim_u && vertex->anim_v == anim_v )
-                continue;
-            vertex->anim_u = anim_u;
-            vertex->anim_v = anim_v;
-            changed = true;
-        }
-        if( changed )
-        {
-            if( vertex_index < first_changed )
-                first_changed = vertex_index;
-            last_changed = vertex_index + 3u;
-        }
-    }
-    if( changed )
-        trspk_vbo_mark_dirty_range(vbo, first_changed, last_changed - first_changed);
-    return changed;
+    float const pair = (float)anim_u + 256.0f * (float)anim_v;
+    assert(renderer);
+    assert(slot >= 0);
+    assert((uint32_t)slot < ES2_ATLAS_SLOTS);
+    if( renderer->tile_anim[slot] == pair )
+        return;
+    renderer->tile_anim[slot] = pair;
+    renderer->tile_anim_serial++;
 }
 
+/*
+ * A texture's scroll, known now (its texels landed): its tile's entry in the
+ * scroll table. Geometry can be baked before its asynchronously requested
+ * texture is in the scene map, when its scroll is unknown; no baked vertex
+ * carries the scroll (they name their tile, es2_shaders.h), so nothing is
+ * patched and nothing needs a CPU copy of the bakes to patch.
+ */
 static void
 es2_refresh_texture_animation(struct TRSPK_Renderer_ES2* renderer, int tex_id)
 {
-    const struct ToriDraw_Texture* texture = es2_scene_texture(renderer, tex_id);
     uint8_t anim_u;
     uint8_t anim_v;
-    uint32_t group_index;
-    uint32_t batch_slot;
-
+    int slot;
     assert(renderer);
-    es2_texture_anim_bytes(texture, &anim_u, &anim_v);
-    for( group_index = 0u; group_index < TRSPK_VBO_GROUP_COUNT; group_index++ )
-    {
-        struct ES2ModelGroup* group = &renderer->groups[group_index];
-        uint32_t slot_index;
-        if( !group->arena || !group->vbo_cpu )
-            continue;
-        for( slot_index = 0u; slot_index < group->arena->slot_count; slot_index++ )
-        {
-            const struct TRSPK_ModelSlot* model_slot = &group->arena->slots[slot_index];
-            if( !trspk_modelslot_is_alive(model_slot) )
-                continue;
-            (void)es2_refresh_anim_range(
-                group->vbo_cpu,
-                &group->triangles,
-                model_slot->vertex_base,
-                model_slot->tri_count * 3u,
-                tex_id,
-                anim_u,
-                anim_v);
-        }
-    }
-    /* Both builds: a stage baked before the texture arrived is drawn after
-     * the swap. The span a refresh changes is marked dirty; the drawn
-     * build's goes with the next upload, the stage's with its prefill's. */
-    for( batch_slot = 0u; batch_slot < renderer->static_batch_count; batch_slot++ )
-    {
-        struct ES2StaticBatch* batch = &renderer->static_batches[batch_slot];
-        uint32_t chunk_count;
-        uint32_t chunk_index;
-        if( !batch->cpu )
-            continue;
-        chunk_count = trspk_batch16_chunk_count(batch->cpu);
-        for( chunk_index = 0u; chunk_index < chunk_count; chunk_index++ )
-        {
-            struct TRSPK_Batch16Chunk* chunk = trspk_batch16_get_chunk(batch->cpu, chunk_index);
-            if( chunk && chunk->vbo &&
-                es2_refresh_anim_range(
-                    chunk->vbo,
-                    &chunk->triangles,
-                    0u,
-                    chunk->vertex_count,
-                    tex_id,
-                    anim_u,
-                    anim_v) &&
-                batch_slot == renderer->world_side )
-                renderer->static_batch_upload_pending = true;
-        }
-    }
+    assert(tex_id >= 0);
+    assert(tex_id < TORIDRAW_TEXTURE_ID_CAPACITY);
+    slot = renderer->tex_slot_of_id[tex_id];
+    if( slot < 0 )
+        return;
+    es2_texture_anim_bytes(es2_scene_texture(renderer, tex_id), &anim_u, &anim_v);
+    es2_tile_anim_set(renderer, slot, anim_u, anim_v);
 }
 
 bool
@@ -1039,7 +960,9 @@ es2_load_texture_object(
     int slot;
     assert(renderer);
     assert(texture);
-    if( tex_id < 0 || tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY || !texture->texels )
+    assert(tex_id >= 0);
+    assert(tex_id < TORIDRAW_TEXTURE_ID_CAPACITY);
+    if( !texture->texels )
         return false;
     slot = es2_texture_slot(renderer, tex_id);
     if( slot < 0 )
@@ -2512,6 +2435,12 @@ es2_bake_pose_vertices(
                 tile_row = (uint8_t)((uint32_t)slot / ES2_ATLAS_COLS);
                 es2_texture_anim_bytes(
                     es2_scene_texture(renderer, face.tex_id), &anim_u, &anim_v);
+                /* The scroll is the tile's (the scroll table), not the
+                 * vertex's: a texture landing later changes the table,
+                 * never this vertex. */
+                es2_tile_anim_set(renderer, slot, anim_u, anim_v);
+                anim_u = ES2_ANIM_FROM_TILE;
+                anim_v = ES2_ANIM_FROM_TILE;
             }
             else
             {
@@ -3056,7 +2985,7 @@ es2_ring_upload(
 void
 es2_use_world_program(struct TRSPK_Renderer_ES2* renderer, bool cutout)
 {
-    const struct ES2Program* program;
+    struct ES2Program* program;
     assert(renderer);
     program = renderer->world_fast_shader
         ? (cutout ? &renderer->program_world_fast_cutout : &renderer->program_world_fast_plain)
@@ -3067,6 +2996,12 @@ es2_use_world_program(struct TRSPK_Renderer_ES2* renderer, bool cutout)
      * scroll repeats every 128 ticks, and a float clock that never grows past
      * 128 keeps the fract() in the shader exact. */
     glUniform1f(program->u_clock, (float)fmod(renderer->frame_clock, 128.0));
+    /* The scroll table, when it changed since this program last had it. */
+    if( program->tile_anim_pushed != renderer->tile_anim_serial )
+    {
+        glUniform4fv(program->u_tile_anim, (GLsizei)(ES2_ATLAS_SLOTS / 4u), renderer->tile_anim);
+        program->tile_anim_pushed = renderer->tile_anim_serial;
+    }
     es2_bind_texture0(renderer, renderer->atlas_texture);
 }
 
@@ -3347,6 +3282,12 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
     renderer->height = height;
     renderer->interface_scale_mode = 2;
     renderer->tex_slot_next = 1u;
+    /* Every tile still until a texture with a scroll is baked or lands; the
+     * serial starts past 0, which no program has received. */
+    for( texture = 0; texture < (int)ES2_ATLAS_SLOTS; texture++ )
+        renderer->tile_anim[texture] =
+            (float)TRSPK_VERTEX_GLES2_ANIM_STILL + 256.0f * (float)TRSPK_VERTEX_GLES2_ANIM_STILL;
+    renderer->tile_anim_serial = 1u;
     /* TORIRS_GLES2_DEBUG=1: the 300-frame counters and the debug-only GL
      * error checks. Read once here; it used to be a getenv in es2_end_3d. */
     renderer->debug = getenv("TORIRS_GLES2_DEBUG") != NULL;

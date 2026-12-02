@@ -104,6 +104,10 @@
 #define ES2_ATLAS_DIM 2048u
 #define ES2_ATLAS_COLS 16u
 #define ES2_ATLAS_SLOTS 256u
+/* A textured world vertex's scroll bytes when the scroll is its TILE's (the
+ * scroll table, TRSPK_Renderer_ES2::tile_anim). Never a real pair: a texture
+ * scrolls along one axis, so one of its two bytes is always 128. */
+#define ES2_ANIM_FROM_TILE 255u
 /* One 16-bit index window. A slot never crosses a page boundary. */
 #define ES2_VBO_PAGE 65536u
 #define ES2_GPU_BUFFER_INIT 4096u
@@ -296,6 +300,11 @@ struct ES2Program
     GLuint id;
     GLint u_matrix;
     GLint u_clock;
+    /* The world programs' scroll table (es2_shaders.h, u_tile_anim), and
+     * the table's serial this program last received: uniform values are
+     * program state, so it is sent again only when the table changed. */
+    GLint u_tile_anim;
+    uint32_t tile_anim_pushed;
     GLint u_texture;
     GLint u_mask;
     GLint u_mask_invert;
@@ -724,6 +733,15 @@ struct TRSPK_Renderer_ES2
     bool atlas_texture_allocated;
     int tex_slot_of_id[TORIDRAW_TEXTURE_ID_CAPACITY];
     uint8_t tex_resident[ES2_ATLAS_SLOTS];
+    /* THE SCROLL TABLE: each atlas tile's scroll bytes, as anim_u + 256 *
+     * anim_v, which a float holds exactly. A textured world vertex stores
+     * ES2_ANIM_FROM_TILE and the world vertex shader reads its tile's entry
+     * (es2_shaders.h), so a texture that lands after its faces were baked
+     * changes this table, never a baked vertex: nothing walks the bakes to
+     * patch them, and nothing needs them on the CPU to do it. `serial`
+     * counts changes (es2_use_world_program sends the table on one). */
+    float tile_anim[ES2_ATLAS_SLOTS];
+    uint32_t tile_anim_serial;
     uint32_t tex_slot_next;
     /* Tightly packed rows for a sub-rectangle upload (no UNPACK_ROW_LENGTH). */
     uint8_t* upload_stage;

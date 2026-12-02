@@ -18,6 +18,13 @@
  *     a face, so adding it per corner is exact, and the fragment shader only
  *     has to wrap the axes that scroll -- which it does with a mix() against
  *     a per-vertex flag rather than a branch.
+ *   - a textured vertex does not carry its scroll: it stores 255,255 (never
+ *     a real pair) and the shader reads its TILE's from u_tile_anim, the
+ *     scroll table (256 tiles, one exact float each, anim_u + 256 * anim_v,
+ *     four to a vec4: 64 of the 128 vectors GLES2 guarantees a vertex
+ *     shader). A texture that lands after its faces were baked changes the
+ *     table, never the bake (es2_core.h, tile_anim). GLSL ES 1.00 lets a
+ *     VERTEX shader index a uniform array with any expression (Appendix A).
  *
  * The clamp to [0.008, 0.992] and the unconditional fract() on v are the GL3
  * formula verbatim: that is the parity reference, and the tile margin is what
@@ -65,14 +72,24 @@ static const char* const es2_world_vertex_shader =
     "attribute vec4 a_texinfo;\n"
     "uniform mat4 u_matrix;\n"
     "uniform float u_clock;\n"
+    "uniform vec4 u_tile_anim[64];\n"
     "varying vec4 v_color;\n"
     "varying vec2 v_texcoord;\n"
     "varying vec2 v_tile;\n"
     "varying vec2 v_wrap;\n"
+    "vec2 es2_anim(vec4 info) {\n"
+    "    if (info.z < 254.5 || info.w < 254.5) return info.zw;\n"
+    "    float tile = info.y * 16.0 + info.x;\n"
+    "    float word = floor(tile * 0.25);\n"
+    "    vec4 lane = vec4(equal(vec4(tile - word * 4.0), vec4(0.0, 1.0, 2.0, 3.0)));\n"
+    "    float pair = dot(u_tile_anim[int(word)], lane);\n"
+    "    float v = floor(pair * (1.0 / 256.0));\n"
+    "    return vec2(pair - v * 256.0, v);\n"
+    "}\n"
     "void main() {\n"
     "    gl_Position = u_matrix * vec4(a_position, 1.0);\n"
     "    v_color = a_color;\n"
-    "    vec2 anim = (a_texinfo.zw - 128.0) * (1.0 / 128.0);\n"
+    "    vec2 anim = (es2_anim(a_texinfo) - 128.0) * (1.0 / 128.0);\n"
     "    v_texcoord = a_texcoord + u_clock * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
     "    v_tile = a_texinfo.xy * " ES2_SHADER_ATLAS_CELL ";\n"
