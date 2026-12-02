@@ -174,6 +174,9 @@ worker_main(void* arg)
         ToriMem_Free(ToriMem_Net(), worker->taken.items);
         memset(&worker->taken, 0, sizeof(worker->taken));
         t_worker_out = NULL;
+        /* This thread's FRAME group goes with it (else the registry keeps a
+         * group in freed thread storage, and the process's end walks it). */
+        ToriMem_ThreadExit();
         return NULL;
     }
     /* Everything the program allocates is held to the cap; the mailbox's
@@ -221,6 +224,7 @@ worker_main(void* arg)
     TaskWorker_ProgramFree(program);
     ToriMem_CapEnterThread(NULL);
     t_worker_out = NULL;
+    ToriMem_ThreadExit();
     return NULL;
 }
 
