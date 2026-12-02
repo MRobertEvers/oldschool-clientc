@@ -46,6 +46,7 @@
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_lanes.h"
+#include "torirsmaped/torirs_maped_live.h"
 #include "ui/uitree_debug_overlay.h"
 
 #include <rscache.h>
@@ -960,6 +961,27 @@ test_lanes_and_chip(void)
         int const list = find_widget(&g_a, lanes_panel, TORIRS_CHROME_W_VLIST, "Lanes");
         int const refresh = find_widget(&g_a, lanes_panel, TORIRS_CHROME_W_BUTTON, "Refresh");
         int work_row = 0;
+        int idle = 0;
+        /* The lane switches above asked walks of their own, on the server's
+         * worker: one still running would list the mirror after the write
+         * below and count it, which is right, but not this check. Let them
+         * all land first. */
+        for( int i = 0; i < 4000 && !idle; i++ )
+        {
+            pump(1);
+            idle = !ToriRSMapEd_Busy(Editor_HostMapEdEmbedServer(&g_a.editor.host));
+#if defined(_WIN32)
+            if( !idle )
+                Sleep(1);
+#else
+            if( !idle )
+            {
+                struct timespec nap = { 0, 1000 * 1000 };
+                nanosleep(&nap, NULL);
+            }
+#endif
+        }
+        CHECK(idle, "the lane walks the switches asked for have landed");
         snprintf(path, sizeof(path), "%s/build/lanes/work/content/editor/outside.txt", g_repo);
         write_text(path, "written outside every editor\n");
         CHECK(lane_changes("work") == 2, "a file written outside the editor is a second change");

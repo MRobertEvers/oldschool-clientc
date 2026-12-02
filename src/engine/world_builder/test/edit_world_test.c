@@ -51,8 +51,11 @@
 #include "editor/editor_ui.h"
 #include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanel_ops.h"
+#include "engine/asset_cache_loaders.h"
+#include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_types.h"
 #include "engine/world_builder/collision_map.h"
 #include "engine/world_builder/heightmap.h"
@@ -114,6 +117,7 @@ struct Harness
     struct CacheProvider* provider;
     struct RSCache_Dat2Disk* disk;
     struct PlatformX_IO* px;
+    struct Assets* assets;
     struct RSCache profile;
 };
 
@@ -2960,6 +2964,15 @@ main(
     h.bc = dat2_buildcache_new();
     h.provider = dat2_buildcache_as_provider(h.bc);
     CacheProvider_SetAssetQueue(h.provider, h.queue);
+    CacheProvider_SetComputeQueue(h.provider, h.queue);
+    /* Every load goes through the assets table since 517a5a5a9 (Task_WorldLoad
+     * awaits each square's terrain and scenery there): attach one, as the
+     * client does (App_AssetsInit). Without it the world load read a NULL
+     * table and crashed. */
+    h.assets = Assets_New();
+    assert(h.assets);
+    Dat2BuildCache_AttachAssets(h.bc, h.assets);
+    AssetCache_RegisterLoaders(h.assets, h.provider);
     h.disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !h.disk )
     {
@@ -3172,6 +3185,8 @@ main(
     if( argc > 6 )
         mirror_phase(&h, content_dir, argv[6], seed, strokes);
     synthetic_shell_phase();
+    Assets_Close(h.assets);
+    Assets_Free(h.assets);
 
     printf("edit_world_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed == 0 ? 0 : 1;

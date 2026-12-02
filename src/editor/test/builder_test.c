@@ -67,6 +67,7 @@
 #include "ui/uitree_debug_overlay.h"
 
 #include <assert.h>
+#include <dirent.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -2894,6 +2895,89 @@ put_model(
     Builder_BufFree(&buf);
 }
 
+/** 1 when a .rs2 under `dir` (recursively) declares "[<name>]" for one of
+ *  `names`; its path in `out_file`. */
+static int
+tree_declares_any(
+    const char* dir,
+    const char (*names)[BUILDER_TRIGGER_NAME_MAX],
+    int count,
+    char* out_file,
+    size_t out_size)
+{
+    DIR* listing = opendir(dir);
+    struct dirent* entry;
+    int found = 0;
+
+    if( !listing )
+        return 0;
+    while( !found && (entry = readdir(listing)) )
+    {
+        char path[2048];
+        size_t const n = strlen(entry->d_name);
+        struct stat st;
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        if( stat(path, &st) != 0 )
+            continue;
+        if( S_ISDIR(st.st_mode) )
+            found = tree_declares_any(path, names, count, out_file, out_size);
+        else if( n > 4 && strcmp(entry->d_name + n - 4, ".rs2") == 0 )
+        {
+            size_t size;
+            char* text = slurp(path, &size);
+            for( int i = 0; text && !found && i < count; i++ )
+            {
+                char header[BUILDER_TRIGGER_NAME_MAX + 4];
+                snprintf(header, sizeof(header), "[%s]", names[i]);
+                for( const char* at = strstr(text, header); at && !found; at = strstr(at + 1, header) )
+                    found = at == text || at[-1] == '\n';
+            }
+            if( found )
+                snprintf(out_file, out_size, "%s", path);
+            free(text);
+        }
+    }
+    closedir(listing);
+    return found;
+}
+
+/**
+ * The compile check's loc: fixture_loc under the first of a few real loc
+ * names whose triggers the tree does not already declare -- sscompile
+ * refuses a duplicate, and the builder would show such a subject read-only
+ * (Builder_FindConflicts). viking_crate was free when this was written; the
+ * tree's search_generated.rs2 has declared [oploc1,viking_crate] since. 0
+ * when every candidate is taken, saying which file took each.
+ */
+static int
+fixture_compile_loc(
+    struct Builder_Model* model,
+    const char* content)
+{
+    static const char* const k_candidates[] = { "viking_crate", "digcrate1", "digcrate2" };
+    char scripts[1200];
+
+    snprintf(scripts, sizeof(scripts), "%s/server/scripts", content);
+    for( size_t c = 0; c < sizeof(k_candidates) / sizeof(k_candidates[0]); c++ )
+    {
+        char names[16][BUILDER_TRIGGER_NAME_MAX];
+        char file[2048];
+        int count;
+
+        fixture_loc(model);
+        snprintf(model->name, sizeof(model->name), "%s", k_candidates[c]);
+        count = Builder_ScriptTriggerNames(model, names, 16);
+        if( count > 16 )
+            count = 16;
+        if( !tree_declares_any(scripts, (const char (*)[BUILDER_TRIGGER_NAME_MAX])names, count, file, sizeof(file)) )
+            return 1;
+        printf("  compile: the tree already triggers %s (%s); trying the next loc\n", k_candidates[c], file);
+    }
+    return 0;
+}
+
 static void
 test_compile(
     const char* content,
@@ -2917,7 +3001,7 @@ test_compile(
     check(Builder_SscInit(ssc, sscompile, content, work), "the runner takes a work dir under tmp");
 
     fixture_npc(npc, "port_roberts_bar_patron");
-    fixture_loc(loc);
+    check(fixture_compile_loc(loc, content), "a fixture loc the tree declares no trigger for");
     check(Builder_SscStage(ssc) && ssc->last_copied + ssc->last_kept > 1000, "the stage mirrors what sscompile reads");
     printf("  stage: %d copied, %d kept, %d dropped\n", ssc->last_copied, ssc->last_kept, ssc->last_dropped);
     put_model(ssc, npc);

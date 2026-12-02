@@ -225,6 +225,31 @@ list_pair(
             b->endbit);
 }
 
+/** The record headers ("[name]" at a line's start) in configs/all.varbit,
+ *  counted without the editor's reader; -1 when the file will not open. */
+static int
+count_varbit_headers(const char* content_dir)
+{
+    char path[1024];
+    FILE* file;
+    int count = 0;
+    int at_line_start = 1;
+    int c;
+
+    snprintf(path, sizeof(path), "%s/configs/all.varbit", content_dir);
+    file = fopen(path, "rb");
+    if( !file )
+        return -1;
+    while( (c = fgetc(file)) != EOF )
+    {
+        if( at_line_start && c == '[' )
+            count++;
+        at_line_start = c == '\n';
+    }
+    fclose(file);
+    return count;
+}
+
 static void
 test_tree(const char* content_dir)
 {
@@ -269,7 +294,15 @@ test_tree(const char* content_dir)
     pairs = Editor_VarsOverlaps(&index, list_pair, &listing);
     printf("  overlapping varbit pairs in the tree: %d%s\n", pairs, pairs > 8 ? " (first 8 shown)" : "");
 
-    check(index.varbit_count == 19634, "every all.varbit record was read, long names included");
+    /* Against the file's own headers, not a number: the tree grows with
+     * every cache (19634 when this was written, 19844 at 242). */
+    {
+        int const headers = count_varbit_headers(content_dir);
+        check(headers > 0 && index.varbit_count == headers,
+            "every all.varbit record was read, long names included");
+        if( index.varbit_count != headers )
+            printf("    all.varbit has %d record headers, the index read %d\n", headers, index.varbit_count);
+    }
     check(unresolved == 0, "every basevar resolves to a varp");
     check(index.order_count == index.varbit_count - unplaced, "every varbit with bits is placed");
 
