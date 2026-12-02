@@ -45,6 +45,7 @@
 #include "input/torirs_touch.h"
 
 #include <android/log.h>
+#include <unistd.h>
 #include <android/native_window.h>
 
 #include <assert.h>
@@ -350,6 +351,16 @@ PlatformAndroid_SetDeviceStatus(
     g_battery_charging = battery_charging ? 1 : 0;
     g_network_kind = network_kind;
     pthread_mutex_unlock(&g_lock);
+}
+
+uint64_t
+PlatformAndroid_DeviceMemoryBytes(void)
+{
+    long const pages = sysconf(_SC_PHYS_PAGES);
+    long const page_bytes = sysconf(_SC_PAGESIZE);
+    if( pages <= 0 || page_bytes <= 0 )
+        return 0u;
+    return (uint64_t)pages * (uint64_t)page_bytes;
 }
 
 void

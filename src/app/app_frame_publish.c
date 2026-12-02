@@ -527,7 +527,7 @@ app_frame_publish(struct App* app)
             app_emit_repeat_diag(app, gate_quiet);
         /* Keep painting while a server-driven rebuild is in flight so the
          * loading overlay refreshes (and picks up p12 once FontLoad lands). */
-        if( WorldLoadState_ServerLoadBlanking(&app->world_load) )
+        if( app_world_blanking(app) )
             RedrawRequest_Raise(&app->redraw_request);
         else
             RedrawRequest_Clear(&app->redraw_request);

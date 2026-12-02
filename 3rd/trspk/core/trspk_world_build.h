@@ -64,6 +64,9 @@ struct TRSPK_WorldRecord
     int next; /* the next record of the same element index, -1 */
     uint32_t vertex_count;
     bool baked;
+    /* The slot's baked_seq when it was baked: drawable once the slot's
+     * uploaded_seq reaches it (trspk_bake.h). */
+    uint32_t bake_seq;
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position world_position;
 };
@@ -101,6 +104,10 @@ struct TRSPK_WorldSlot
     uint32_t prefill_cursor;
     uint32_t unbaked;
     uint64_t record_vertices;
+    /* Bakes so far (each record's bake_seq), and how many of them the GPU
+     * holds: the bake scheduler's count (trspk_bake.h), swapped with the slot. */
+    uint32_t baked_seq;
+    uint32_t uploaded_seq;
 };
 
 /*
@@ -111,9 +118,15 @@ struct TRSPK_WorldSlot
  * The prefill's share of a frame: it fills the frame up to prep_target_us of
  * work (TORIRS_PREP_TARGET_US, default 6000), never more than prep_slice_us
  * (TORIRS_PREP_SLICE_US, default 4000) and never less than prep_floor_us
- * (500), so a frame that is already long still moves the bake forward a
- * little. frame_elapsed_us: the host's work before the render, told to the
- * lane each frame (its SetFrameElapsed).
+ * (2000), so a frame that is already long still moves the bake forward.
+ * While the DRAWN build has records left it gets prep_inplace_us (10 ms):
+ * what it lacks is missing from the screen. The
+ * floor was 500 us: a rebuild's frames carry the background job's slices,
+ * so on a slower machine every one of them was "already long" and the bake
+ * crawled at 0.5 ms a frame -- 63 of 25,480 records prebaked by the swap,
+ * and the rest over hundreds of frames after it (2026-12-01).
+ * frame_elapsed_us: the host's work before the render, told to the lane each
+ * frame (its SetFrameElapsed).
  */
 struct TRSPK_WorldBuild
 {
@@ -128,6 +141,9 @@ struct TRSPK_WorldBuild
     uint64_t prep_target_us;
     uint64_t prep_slice_us;
     uint64_t prep_floor_us;
+    /* The drawn build has records left: nothing else can be drawn in their
+     * place, so the bake takes this much of the frame. */
+    uint64_t prep_inplace_us;
     uint64_t frame_elapsed_us;
 };
 
@@ -310,13 +326,23 @@ trspk_world_build_swap(
     struct TRSPK_WorldBuild* build,
     int batch_id);
 
-/* The stage's whole size plus an eighth, to reserve before its first bake
+/* The stage's whole size as placed, to reserve before its first bake
  * (its adds arrive together, so neither buffer grows mid-bake), or 0 once
  * reserved or while empty. "Reserved" is "has baked anything": a paged
  * build's pages grow a page at a time, so its lane reserves GPU pages for
  * this many vertices rather than CPU storage. */
 uint64_t
 trspk_world_build_stage_reserve_wanted(struct TRSPK_WorldBuild* build);
+
+/* The vertices `w`'s records take once placed in arrival order, page breaks
+ * included: what its storage is sized to (no headroom). */
+uint64_t
+trspk_world_slot_placed_vertices(const struct TRSPK_WorldSlot* w);
+
+/* Every record of `w` unbaked again, in place (a re-bake after a GPU loss on
+ * a back end that keeps no CPU copy). */
+void
+trspk_world_slot_rebake(struct TRSPK_WorldSlot* w);
 
 /* Free the retired build's storage and start the stage empty. The lane
  * re-points anything that held the old batch's VBO. */
@@ -329,7 +355,7 @@ trspk_world_build_has_work(const struct TRSPK_WorldBuild* build);
 
 /* The prefill's slice for a frame whose render has taken `render_us` so far:
  * what the frame has left of prep_target_us, clamped to the floor and the
- * slice. */
+ * slice; prep_inplace_us while the drawn build has records left. */
 uint64_t
 trspk_world_build_slice_us(
     const struct TRSPK_WorldBuild* build,

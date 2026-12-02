@@ -177,12 +177,12 @@ es3p_emit_model(
      * chunk's CPU vertices for every model it places, because placing means
      * copying them.
      */
-    if( placement->binding == ES3_WORLD_BINDING &&
+    if( es3_binding_is_world(placement->binding) &&
         placement->entry_index != UINT32_MAX && placement->entry_vertex_count > 0u )
     {
         es3p_push_indexed(
             renderer,
-            ES3_WORLD_BINDING,
+            placement->binding,
             placement->absolute_base,
             placement->entry_vertex_count / 3u,
             face_order,
@@ -293,16 +293,16 @@ es3p_sequence_issue(
                 (unsigned)skipped_binding,
                 (unsigned)skipped_count,
                 (unsigned)audit_error,
-                (unsigned)renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_gpu,
+                (unsigned)trspk_bake_page_buffer(&renderer->bake, 0u),
                 (unsigned)(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu
                                ? renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu->vertex_count
                                : 0u),
                 renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu
                     ? (int)trspk_vbo_is_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu)
                     : -1,
-                (unsigned)renderer->groups[TRSPK_VBO_GROUP_STATIC].gpu_capacity,
+                (unsigned)(renderer->bake.pool.page_count * TRSPK_PAGE_VERTICES),
                 (unsigned)renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].vbo_gpu,
-                (unsigned)renderer->world_gpu.vbo);
+                (unsigned)trspk_bake_arena_buffer(&renderer->bake, TRSPK_BAKE_SIDE_WORLD, 0u));
     }
 }
 
@@ -604,22 +604,23 @@ es3p_draw_model(
         es3p_emit_model(renderer, &placement);
         return;
     }
-    /* A pose the drawn build holds but has not baked yet is baked here, on
-     * the draw that first needs it. */
-    (void)es3_world_bake_on_draw(
-        renderer, command->element_id, anim_index, pose_id, es3_world_record_bake_os1);
+    /* A pose the drawn build holds but has not baked yet is asked of the
+     * after-frame bake and not drawn this frame. */
+    if( trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
+        return;
     if( (static_state = es3_static_resolve_recorded(
              renderer, command->element_id, anim_index, pose_id, &static_placement)) != 0 )
     {
         if( static_state < 0 )
             return;
         renderer->stat_static_page += 1.0;
-        binding = ES3_WORLD_BINDING;
+        /* The record's arena is its binding (core/trspk_bake.h). */
+        binding = ES3_WORLD_BINDING + trspk_bake_arena_of(&renderer->bake, static_placement.vertex_base);
         placement.entry_index = static_placement.entry_index;
         placement.entry_vertex_count = static_placement.vertex_count;
         vertex_base = static_placement.vertex_base;
         chunk_base = static_placement.vertex_base;
-        absolute_base = static_placement.vertex_base;
+        absolute_base = trspk_bake_arena_offset(&renderer->bake, static_placement.vertex_base);
     }
     else if( !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
@@ -671,7 +672,16 @@ es3p_draw_model(
      * because that is the only way a U16 index can name a vertex; here an
      * index reaches the whole buffer.
      */
-    if( binding < ES3_WORLD_BINDING )
+    if( binding == TRSPK_VBO_GROUP_STATIC )
+    {
+        /* A static-group pose: its page's buffer (core/trspk_bake.h). */
+        uint32_t const page = vertex_base >> TRSPK_PAGE_SHIFT;
+        trspk_bake_page_drawn(&renderer->bake, page);
+        binding = ES3_STATIC_PAGE_BINDING + page;
+        chunk_base = vertex_base;
+        absolute_base = vertex_base & (TRSPK_PAGE_VERTICES - 1u);
+    }
+    else if( binding < ES3_WORLD_BINDING )
     {
         chunk_base = vertex_base;
         absolute_base = vertex_base;
@@ -727,7 +737,7 @@ es3p_end_3d(struct TRSPK_Renderer_ES3* renderer)
     if( !es3_upload_geometry(renderer) )
         goto done;
     es3_frame_stream_upload(renderer);
-    es3p_sequence_draw(renderer);
+    TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es3p_sequence_draw(renderer));
     renderer->painter_stat_frames++;
     renderer->painter_stat_draws += renderer->draw_item_count;
     if( renderer->debug && renderer->painter_stat_frames == 300u )
@@ -1212,5 +1222,5 @@ TRSPK_Renderer_ES3_PainterInit(
     assert(window);
     assert(scene);
     es3_set_world_shaders(renderer, &es3_world_shaders_os1);
-    return es3_init_gl(renderer, window, scene, 0, "painter");
+    return es3_init_gl(renderer, window, scene, 0, "painter", ES3_WORLD_COPY_KEPT);
 }

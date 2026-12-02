@@ -28,7 +28,8 @@ _Static_assert(
     "one quarter-line descriptor");
 
 /* 0: no mapping in the world build (bake fallback); 1: ready. A detached
- * element -- reloaded, animated or removed since the build -- has none. */
+ * element -- reloaded, animated or removed since the build -- has none. A pose
+ * not baked and uploaded yet was held back before this (trspk_bake_hold). */
 static inline int
 es3_static_resolve_reference(
     const struct TRSPK_Renderer_ES3* renderer,

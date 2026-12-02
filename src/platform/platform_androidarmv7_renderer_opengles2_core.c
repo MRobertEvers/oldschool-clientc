@@ -1692,9 +1692,11 @@ es2_ensure_static_batch_vbo(
     /* Allocated once at its size and then written in ranges
      * (glBufferSubData): ES2 has no mapping, and WebGL zero-fills a
      * glBufferData(NULL) -- a buffer re-specified per build would pay that
-     * fill and a whole re-send every time. DYNAMIC: a build is written a
-     * slice at a time over the frames after it arrives. */
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)byte_capacity, NULL, GL_DYNAMIC_DRAW);
+     * fill and a whole re-send every time. STATIC: a page is written once
+     * per build, in the bake scheduler's few large uploads; DYNAMIC made
+     * ANGLE's D3D11 backend stream the draws out of a system-memory copy
+     * (BufferD3D::updateD3DBufferUsage). */
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)byte_capacity, NULL, GL_STATIC_DRAW);
     if( !es2_check_error("static batch page buffer") )
         return false;
     batch->gpu_page_capacity = capacity;
@@ -1711,7 +1713,15 @@ es2_static_pages_ensure(struct TRSPK_Renderer_ES2* renderer, struct ES2StaticBat
     if( !es2_ensure_static_batch_vbo(renderer, batch, batch->pages_claimed, &recreated) )
         return false;
     if( recreated )
+    {
         es2_mark_static_side_dirty(renderer, batch);
+        /* A buffer made anew holds none of the side: held until re-sent.
+         * The stage's alone is a stage event: the drawn world stays drawn
+         * (a re-made buffer is not a lost context). */
+        trspk_bake_event(&renderer->bake,
+            batch == &renderer->static_batches[renderer->world_side] ? TRSPK_BAKE_EV_GPU_RESET
+                                                                      : TRSPK_BAKE_EV_STAGE_GPU_RESET);
+    }
     return true;
 }
 
@@ -1881,6 +1891,7 @@ es2_world_begin(
     es2_world_side_drop(renderer, &renderer->build.world);
     trspk_world_slot_begin(&renderer->build.world, batch_id);
     renderer->static_batch_upload_pending = false;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_BEGIN);
     es2_static_primary_rebuild(renderer);
     renderer->static_primary_partial = false;
 }
@@ -1959,28 +1970,6 @@ es2_world_record_bake(
     return baked;
 }
 
-bool
-es2_world_bake_on_draw(
-    struct TRSPK_Renderer_ES2* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    ES2WorldRecordBake bake)
-{
-    struct TRSPK_WorldSlot* world;
-    int record;
-    assert(renderer);
-    assert(bake);
-    world = &renderer->build.world;
-    if( world->unbaked == 0u || !trspk_world_slot_describes(world, element_id) )
-        return false;
-    record = trspk_world_record_unbaked(world, element_id, anim_index, pose_id);
-    if( record < 0 )
-        return false;
-    bake(renderer, world, record);
-    return true;
-}
-
 void
 es2_batch_end(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCommand_Batch* command)
 {
@@ -1989,17 +1978,18 @@ es2_batch_end(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     assert(command);
     world = &renderer->build.world;
     /* Drawable now; the build keeps taking reservations until every record
-     * is baked (es2_world_bake_on_draw, es2_world_prefill). */
+     * is baked (core/trspk_bake.h, after each frame). */
     if( !trspk_world_build_end(&renderer->build, command->batch_id) )
         return;
     es2_world_side_claim_pages(
-        renderer, renderer->world_side, world->record_vertices + world->record_vertices / 8u);
+        renderer, renderer->world_side, trspk_world_slot_placed_vertices(world));
     es2_world_sides_sync(renderer);
     es2_static_primary_rebuild(renderer);
     renderer->static_primary_partial = world->unbaked > 0u;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     if( renderer->rebuild_log )
         es2_report_line(
-            "es2_world: end id=%d records=%u vertices=%llu (baked on draw and in the prefill)",
+            "es2_world: end id=%d records=%u vertices=%llu (baked after the frame, held-back poses first)",
             command->batch_id,
             world->record_count,
             (unsigned long long)world->record_vertices);
@@ -2016,11 +2006,16 @@ es2_world_clear(
     /* The stage goes with a cancelled rebuild (its own id) or a whole-scene
      * reset; view 0's static pool cleared for the swap leaves it. */
     if( trspk_world_build_clear_hits_stage(&renderer->build, batch_id, scene_reset) )
+    {
         es2_world_side_drop(renderer, &renderer->build.stage);
+        /* Cancelled: everything it took goes now (es2_bake_stage_release). */
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_CANCEL);
+    }
     if( !trspk_world_build_clear_hits_world(&renderer->build, batch_id, clear_all) )
         return;
     es2_world_side_drop(renderer, &renderer->build.world);
     renderer->static_batch_upload_pending = false;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_CLEAR);
     es2_static_primary_rebuild(renderer);
     renderer->static_primary_partial = false;
 }
@@ -2038,21 +2033,54 @@ es2_world_stage_begin(
 {
     assert(renderer);
     assert(batch_id >= 0);
+    /* A swap this frame step left the retired build: it goes first, so the
+     * new stage never writes the buffer the last frame drew (core/trspk_bake.h). */
+    trspk_bake_release_retired(&renderer->bake);
     (void)trspk_world_build_stage_ensure(&renderer->build);
     es2_world_sides_sync(renderer);
     es2_world_side_drop(renderer, &renderer->build.stage);
     trspk_world_build_stage_begin(&renderer->build, batch_id);
     renderer->stage_prepared_said = false;
     renderer->stage_prefill_frames = 0u;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
         es2_report_line("es2_world: stage_begin id=%d", batch_id);
+}
+
+/*
+ * Give a side's page buffer back to the GL. Its pages were invalidated when
+ * its build was dropped, so no draw resolves to it; its page ids stay
+ * claimed, and the buffer is made again, at the size then claimed, by the
+ * first upload that needs it (es2_ensure_static_batch_vbo), which sends the
+ * side's chunks whole.
+ */
+static void
+es2_world_side_gpu_release(
+    struct TRSPK_Renderer_ES2* renderer,
+    uint32_t side_index)
+{
+    struct ES2StaticBatch* side;
+    assert(renderer);
+    assert(side_index < renderer->static_batch_count);
+    side = &renderer->static_batches[side_index];
+    if( !side->gpu_vbo )
+        return;
+    if( renderer->gl_context )
+    {
+        if( renderer->bound_array_buffer == side->gpu_vbo )
+            es2_bind_array_buffer(renderer, 0u);
+        glDeleteBuffers(1, &side->gpu_vbo);
+    }
+    side->gpu_vbo = 0u;
+    side->gpu_page_capacity = 0u;
 }
 
 /*
  * SWAP: the stage becomes the drawn build. Its side becomes the drawn side,
  * its pose table the drawn table; its pages are already in the page buffer,
  * so nothing moves. What it had not baked yet bakes as the drawn build's
- * would -- on first draw or in the prefill -- and what it baked but had not
+ * would -- in the after-frame bake, the poses its draws held back first
+ * (core/trspk_bake.h) -- and what it baked but had not
  * uploaded goes with this frame's upload. The retired CPU storage is
  * released by a later prefill.
  */
@@ -2070,9 +2098,20 @@ es2_world_swap(
     renderer->batch_poses = renderer->stage_batch_poses;
     renderer->stage_batch_poses = poses;
     es2_world_sides_sync(renderer);
+    /* The build's whole size is known here, as it is at END (es2_batch_end):
+     * its side's pages are claimed once for it, as WebGL1 does. A stage
+     * swapped in before it was prebaked had claimed none, and its page buffer
+     * then grew a doubling at a time under the bake. */
+    es2_world_side_claim_pages(
+        renderer,
+        renderer->world_side,
+        trspk_world_slot_placed_vertices(&renderer->build.world));
+    if( renderer->low_memory )
+        es2_world_side_gpu_release(renderer, 1u - renderer->world_side);
     renderer->static_batch_upload_pending = true;
     es2_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->rebuild_log )
         es2_report_line(
             "es2_world: swap id=%d records=%u unbaked=%u prepared_said=%d track_poses_baked=%llu",
@@ -2083,122 +2122,175 @@ es2_world_swap(
             (unsigned long long)renderer->track_poses_baked);
 }
 
-/* Bake `slot`'s records in arrival order until `deadline_us`. True: the
- * deadline came first. The clock is read before each record, so the slice
- * overruns by at most the largest model's bake. */
-static bool
-es2_world_prefill_slot(
-    struct TRSPK_Renderer_ES2* renderer,
+/* ---- the bake scheduler's back end (core/trspk_bake.h) ------------------------ */
+
+static uint64_t
+es2_bake_now_us(void* ctx)
+{
+    (void)ctx;
+    return PlatformWindow_TicksUs();
+}
+
+static void
+es2_bake_record(
+    void* ctx,
     struct TRSPK_WorldSlot* slot,
-    uint64_t deadline_us,
-    ES2WorldRecordBake bake)
+    int record)
 {
-    while( trspk_world_prefill_more(slot) )
-    {
-        int record;
-        if( PlatformWindow_TicksUs() >= deadline_us )
-            return true;
-        record = trspk_world_prefill_next(slot);
-        if( record >= 0 )
-            bake(renderer, slot, record);
-    }
-    return false;
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    assert(renderer->world_record_bake);
+    renderer->world_record_bake(renderer, slot, record);
 }
 
-bool
-es2_world_prefill(
-    struct TRSPK_Renderer_ES2* renderer,
-    uint64_t render_start_us,
-    ES2WorldRecordBake bake)
+/* The depth path draws a build from its side's page buffer, so what it baked
+ * has to go up; the painter copies out of the CPU pages, so a pose it baked is
+ * drawable at once, and a stage it baked whole is prepared. Without a context
+ * the drawn build is "complete" (nothing is held back for a GPU that is not
+ * there) and a stage is not (never prepared without one). Bytes are not
+ * counted on this lane: an upload that sent anything says 1. */
+static uint64_t
+es2_bake_upload(
+    void* ctx,
+    enum TRSPK_BakeSide side,
+    bool* out_complete)
 {
-    struct TRSPK_WorldBuild* build;
-    uint64_t now_us;
-    uint64_t deadline_us;
-    bool finished_here;
-    assert(renderer);
-    assert(bake);
-    build = &renderer->build;
-    if( trspk_world_build_has_work(build) )
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    if( renderer->world_from_cpu )
     {
-        now_us = PlatformWindow_TicksUs();
-        deadline_us = now_us + trspk_world_build_slice_us(
-                                   build, now_us > render_start_us ? now_us - render_start_us : 0u);
-        /* True: the slice ran out on the drawn build. */
-        finished_here = build->world.drawable &&
-                        es2_world_prefill_slot(renderer, &build->world, deadline_us, bake);
+        *out_complete = true;
+        return 0u;
     }
-    else
+    if( side == TRSPK_BAKE_SIDE_WORLD )
     {
-        /* Nothing to bake or release: only the table below may be due. */
-        deadline_us = 0u;
-        finished_here = true;
+        bool const pending = renderer->static_batch_upload_pending;
+        bool const ok = es2_upload_dirty_static_batches(renderer);
+        trspk_bake_note_world_upload(&renderer->bake, ok);
+        *out_complete = ok && (!renderer->gl_context || !renderer->static_batch_upload_pending);
+        return pending && renderer->gl_context ? 1u : 0u;
     }
-    /* The drawn build is whole (here or by its draws): the static-primary
-     * table can describe it now. */
-    if( renderer->static_primary_partial && build->world.unbaked == 0u )
     {
-        es2_static_primary_rebuild(renderer);
-        renderer->static_primary_partial = false;
-    }
-    if( !finished_here && trspk_world_build_stage_open(build) )
-    {
-        /* Its pages claimed once, before the first bake, for every add
-         * received (they arrive together: ToriDraw_SceneStageBatchStep sends
-         * a region's in one slice) plus an eighth. */
-        uint64_t const reserve = trspk_world_build_stage_reserve_wanted(build);
-        if( reserve > 0u )
-            es2_world_side_claim_pages(renderer, 1u - renderer->world_side, reserve);
-        (void)es2_world_prefill_slot(renderer, &build->stage, deadline_us, bake);
+        struct ES2StaticBatch* stage;
         renderer->stage_prefill_frames++;
+        *out_complete = false;
+        if( !trspk_world_build_stage_open(&renderer->build) || !renderer->gl_context )
+            return 0u;
+        stage = es2_world_side(renderer, &renderer->build.stage);
+        if( !es2_static_pages_ensure(renderer, stage) )
+            return 0u;
+        /* What this slice baked goes up now, one range per chunk. */
+        *out_complete = es2_upload_static_side(renderer, stage);
+        return 1u;
     }
-    else if( !finished_here && build->stage_release_pending && PlatformWindow_TicksUs() < deadline_us )
-    {
-        /* Nothing left to bake: the retired build's storage goes now. Its
-         * side's pages were invalidated when it was dropped at the swap. */
-        trspk_world_build_stage_release(build);
-        es2_world_sides_sync(renderer);
-    }
-    return trspk_world_build_stage_open(build) && build->stage.unbaked == 0u;
 }
 
-bool
-es2_world_stage_upload(struct TRSPK_Renderer_ES2* renderer)
+/* Its side's pages claimed once, before the first bake, for every add exactly
+ * as placed (trspk_world_build_stage_reserve_wanted: no headroom). */
+static void
+es2_bake_stage_reserve(
+    void* ctx,
+    uint64_t vertices)
 {
-    struct ES2StaticBatch* stage;
-    assert(renderer);
-    /* Without a context nothing goes up, and the job's deadline decides
-     * (app_world_job.c) -- as it does while a lost context never returns. */
-    if( !trspk_world_build_stage_open(&renderer->build) || !renderer->gl_context )
-        return false;
-    stage = es2_world_side(renderer, &renderer->build.stage);
-    if( !es2_static_pages_ensure(renderer, stage) )
-        return false;
-    /* What this slice baked goes up now, one range per chunk, so no frame
-     * carries the whole build's upload. */
-    return es2_upload_static_side(renderer, stage);
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    es2_world_side_claim_pages(renderer, 1u - renderer->world_side, vertices);
 }
 
-void
-es2_world_stage_prepared(struct TRSPK_Renderer_ES2* renderer)
+/* The stage was just reported prepared (the module told the scene, which
+ * the job's swap waits for): the renderer's own record of it. */
+static void
+es2_bake_stage_prepared(
+    void* ctx,
+    int batch_id)
 {
-    struct TRSPK_WorldSlot* stage;
-    assert(renderer);
-    assert(renderer->scene);
-    stage = &renderer->build.stage;
-    assert(trspk_world_build_stage_open(&renderer->build));
-    /* The job may swap it in now (it waits for this, app_world_job.c, up to
-     * its deadline). */
-    ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, stage->batch_id);
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    struct TRSPK_WorldSlot* stage = &renderer->build.stage;
     if( renderer->rebuild_log && !renderer->stage_prepared_said )
         es2_report_line(
             "es2_world: stage id=%d prepared records=%u chunks=%u pages=%u gpu_pages=%u frames=%u",
-            stage->batch_id,
+            batch_id,
             stage->record_count,
             trspk_batch16_chunk_count(stage->pages),
             renderer->static_page_count,
             es2_world_side(renderer, stage)->gpu_page_capacity,
             renderer->stage_prefill_frames);
     renderer->stage_prepared_said = true;
+}
+
+/* The retired (or cancelled) stage's CPU chunks and its side's page buffer.
+ * Its side's pages were invalidated when its build was dropped. */
+static void
+es2_bake_stage_release(void* ctx)
+{
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    trspk_world_build_stage_release(&renderer->build);
+    es2_world_sides_sync(renderer);
+    /* TORIRS_LOW_MEMORY or not, the retired (or cancelled) side's page buffer
+     * goes back now; the next stage claims and makes its own. */
+    es2_world_side_gpu_release(renderer, 1u - renderer->world_side);
+}
+
+/* The drawn build is whole: the static-primary table can describe it now. */
+static void
+es2_bake_world_whole(void* ctx)
+{
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    if( !renderer->static_primary_partial )
+        return;
+    es2_static_primary_rebuild(renderer);
+    renderer->static_primary_partial = false;
+}
+
+static void
+es2_bake_report(
+    void* ctx,
+    char const* kind,
+    char const* json)
+{
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    if( renderer->rebuild_log )
+        es2_report_line("es2_world: %s %s", kind, json);
+}
+
+/* What changes the scheduler's plan on this lane: the depth path draws from
+ * one page buffer per side, and the drawn side is written only while no frame
+ * in flight draws it (the replace path, core/trspk_bake.h: a browser's ANGLE
+ * or a phone's driver would copy the whole buffer for a write it is reading). */
+static void
+es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
+{
+    struct TRSPK_BakeBackend backend;
+    struct TRSPK_BakeCaps caps;
+    memset(&backend, 0, sizeof(backend));
+    backend.ctx = renderer;
+    backend.now_us = es2_bake_now_us;
+    backend.bake = es2_bake_record;
+    backend.upload = es2_bake_upload;
+    backend.stage_reserve = es2_bake_stage_reserve;
+    backend.scene = &renderer->scene;
+    backend.stage_prepared = es2_bake_stage_prepared;
+    backend.stage_release = es2_bake_stage_release;
+    backend.world_whole = es2_bake_world_whole;
+    backend.report = es2_bake_report;
+    memset(&caps, 0, sizeof(caps));
+    caps.stage_prebake = !renderer->low_memory;
+    caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2Os1);
+    /* u8x4 not normalised is read as float: converted in the shader on
+     * ANGLE's D3D11 (VERTEX_CONVERT_GPU), never on the CPU. */
+    caps.layout = "28B f32x3 un8x4 f32x2 u8x4f STATIC";
+    trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
+}
+
+void
+es2_world_prefill(
+    struct TRSPK_Renderer_ES2* renderer,
+    uint64_t render_start_us,
+    ES2WorldRecordBake bake,
+    bool draws_from_cpu)
+{
+    assert(renderer);
+    assert(bake);
+    renderer->world_record_bake = bake;
+    renderer->world_from_cpu = draws_from_cpu;
+    trspk_bake_frame(&renderer->bake, render_start_us);
 }
 
 /* ---- pose tables and the static arena ------------------------------------------ */
@@ -2986,7 +3078,10 @@ es2_upload_geometry(struct TRSPK_Renderer_ES2* renderer)
     for( group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
         if( !es2_upload_group(renderer, &renderer->groups[group]) )
             return false;
-    return es2_upload_dirty_static_batches(renderer);
+    /* The drawn build's bakes, when the bake scheduler says they are due
+     * (core/trspk_bake.h; es2_bake_upload). */
+    (void)trspk_bake_upload_world(&renderer->bake);
+    return !trspk_bake_world_upload_failed(&renderer->bake);
 }
 
 /* ---- the draw sequence and the two per-frame rings -------------------------------- */
@@ -3285,6 +3380,7 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
         char const* timing = torirs_env_rebuild_timing();
         renderer->rebuild_log = timing && timing[0] && timing[0] != '0';
     }
+    es2_bake_init(renderer);
     renderer->frame_stream_cpu = trspk_vbo_create(0u, TRSPK_VERTEX_FORMAT_GLES2_OS1);
     trspk_vbo_set_label(renderer->frame_stream_cpu, "frame stream");
     assert(renderer->frame_stream_cpu);
@@ -3748,6 +3844,7 @@ TRSPK_Renderer_ES2_Free(struct TRSPK_Renderer_ES2* renderer)
     ToriMem_Free(ToriMem_Renderer(), renderer->static_primary_bits);
     es2_zbuffer_destroy(renderer);
     /* The sides' pages are the build's (trspk_world_build_free). */
+    trspk_bake_free(&renderer->bake);
     trspk_world_build_free(&renderer->build);
     trspk_anim_tracks_free(&renderer->anim_tracks);
     for( batch = 0u; batch < renderer->static_batch_count; batch++ )
@@ -3851,10 +3948,16 @@ es2_init_gl(
     /* A context that comes up after a build has pages gets all of them,
      * the drawn build's and a stage's alike: the page buffer is made and
      * filled by the depth path's next upload (es2_upload_dirty_static_batches,
-     * es2_world_stage_upload), and a stage is not reported prepared until its
+     * es2_bake_upload), and a stage is not reported prepared until its
      * part has gone up. The painter never reads the buffer and never makes it. */
     if( renderer->static_page_count > 0u )
+    {
         es2_mark_static_batches_dirty(renderer);
+        /* What the old context held is gone: nothing of it is drawn until it
+         * is up again, and the scene hears a stage it was told is prepared
+         * is not any more (TRSPK_BAKE_EV_GPU_RESET). */
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
+    }
     /* Both world passes can hold a staged world build beside the drawn one
      * (TORIRSRC_BATCH3D_STAGE_BEGIN / _SWAP in render/torirs_render.h). */
     ToriDraw_SceneSetBatchStaging(scene, true);

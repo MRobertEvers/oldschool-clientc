@@ -39,12 +39,20 @@ struct TRSPK_VertexES3Os241Tfa
     uint8_t anim_v;
     int8_t depth_bias;
     uint8_t pad[3];
-    /* IEEE half floats (trspk_float_to_half). */
+    /* IEEE half floats (trspk_float_to_half), contiguous: the renderer reads
+     * them as half4 (p, u.x), half4 (u.yz, v.xy), half2 (v.z, pad2), since
+     * D3D11 binds no 3-component 16-bit format and ANGLE would convert. */
     uint16_t projector_p[3];
     uint16_t projector_u[3];
     uint16_t projector_v[3];
     uint16_t pad2;
 };
+_Static_assert(
+    offsetof(struct TRSPK_VertexES3Os241Tfa, projector_p) == 32u &&
+        offsetof(struct TRSPK_VertexES3Os241Tfa, projector_u) == 38u &&
+        offsetof(struct TRSPK_VertexES3Os241Tfa, projector_v) == 44u &&
+        offsetof(struct TRSPK_VertexES3Os241Tfa, pad2) == 50u,
+    "the projector's ten halves are contiguous from byte 32 (read as half4 + half4 + half2)");
 
 _Static_assert(sizeof(struct TRSPK_VertexES3Os241Tfa) == 52u, "the Post-TFA OSRS world vertex is 52 bytes");
 _Static_assert(

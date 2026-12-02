@@ -339,8 +339,8 @@ world_builder_free_transient_maps(struct WorldBuilder* builder)
 /* After ClearPool(STATIC), only DYNAMIC elements should remain. Orphans —
  * DYNAMIC elements whose world entity was released without a drained
  * EntityRemoved — survive ClearPool, stay off the free list, and force the
- * high-water mark up on every denser rebuild until the uint16 entity id
- * space is exhausted. Reclaim them before the new static build allocates. */
+ * high-water mark up on every denser rebuild until the scene's element
+ * space (TORIDRAW_SCENE_MAX_ELEMENTS) is exhausted. Reclaim them before the new static build allocates. */
 static void
 world_builder_mark_element_keep(
     uint8_t* keep,

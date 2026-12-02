@@ -735,8 +735,7 @@ es3_os235_bake_into_arena(
 }
 
 /* A world-build record: taken, baked in this vertex, classified into the
- * build's material table. What this renderer hands es3_world_prefill and
- * es3_world_bake_on_draw. */
+ * build's material table. What this renderer hands es3_world_prefill. */
 static void
 es3_os235_world_record_bake(
     struct TRSPK_Renderer_ES3* renderer,
@@ -826,16 +825,15 @@ es3_os235_place_model(
     uint32_t vertex_base = UINT32_MAX;
     int world;
 
-    if( !placement->dynamic )
-        (void)es3_world_bake_on_draw(
-            renderer, command->element_id, anim_index, pose_id, es3_os235_world_record_bake);
+    if( !placement->dynamic && trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
+        return false;
     if( placement->dynamic )
         vertex_base = es3_os235_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
     else if( (world = es3_zbuffer_place_static_world(renderer, command, placement, &vertex_base)) != 0 )
     {
         if( world < 0 )
             return false;
-        binding = ES3_WORLD_BINDING;
+        binding = placement->binding;
     }
     else if( !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
@@ -1029,7 +1027,7 @@ TRSPK_Renderer_ES3_Os235SailingInit(
         return false;
     es3_os235_create(renderer);
     es3_set_world_shaders(renderer, &es3_world_shaders_os235sailing);
-    if( !es3_init_gl(renderer, window, scene, 24, "Sailing OSRS") )
+    if( !es3_init_gl(renderer, window, scene, 24, "Sailing OSRS", ES3_WORLD_COPY_RELEASED) )
     {
         es3_os235sailing_destroy(renderer);
         es3_zbuffer_destroy(renderer);

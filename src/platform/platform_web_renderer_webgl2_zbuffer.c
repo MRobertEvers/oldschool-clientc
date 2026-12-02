@@ -605,7 +605,9 @@ es3_compare_opaque_bucket(const void* lhs, const void* rhs)
  * The array ranges' draw order: plain program before cutout, then binding,
  * then first vertex, so contiguous poses in one buffer become one draw. Sorted
  * as an order (core/trspk_order_sort.h) and never by moving the ranges: this
- * key in 36 bits above the range's index in 28.
+ * key in 36 bits above the range's index in 28 -- the program in one, the
+ * binding in 8, the first vertex in 27 (no buffer holds 2^27 vertices: an
+ * arena holds 2^18, a page 2^16, a stream under INT32_MAX bytes).
  */
 #define ES3_ARRAY_ORDER_INDEX_BITS 28u
 #define ES3_ARRAY_ORDER_KEY_BITS 36u
@@ -615,7 +617,8 @@ es3_array_order_key(const struct ES3ArrayRange* range)
 {
     assert(range);
     assert(range->binding < ES3_BINDING_COUNT);
-    return ((uint64_t)(range->cutout ? 1u : 0u) << 35) | ((uint64_t)range->binding << 32) |
+    assert(range->first < (1u << 27));
+    return ((uint64_t)(range->cutout ? 1u : 0u) << 35) | ((uint64_t)range->binding << 27) |
         (uint64_t)range->first;
 }
 
@@ -1358,16 +1361,16 @@ es3z_sequence_issue(
                 (unsigned)skipped_binding,
                 (unsigned)skipped_count,
                 (unsigned)audit_error,
-                (unsigned)renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_gpu,
+                (unsigned)trspk_bake_page_buffer(&renderer->bake, 0u),
                 (unsigned)(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu
                                ? renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu->vertex_count
                                : 0u),
                 renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu
                     ? (int)trspk_vbo_is_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu)
                     : -1,
-                (unsigned)renderer->groups[TRSPK_VBO_GROUP_STATIC].gpu_capacity,
+                (unsigned)(renderer->bake.pool.page_count * TRSPK_PAGE_VERTICES),
                 (unsigned)renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].vbo_gpu,
-                (unsigned)renderer->world_gpu.vbo);
+                (unsigned)trspk_bake_arena_buffer(&renderer->bake, TRSPK_BAKE_SIDE_WORLD, 0u));
     }
 }
 
@@ -1735,11 +1738,14 @@ es3_zbuffer_place_static_world(
     if( static_state <= 0 )
         return static_state;
     renderer->stat_static_page += 1.0;
-    placement->binding = ES3_WORLD_BINDING;
+    /* The record's arena is its binding; its indices are arena-relative
+     * (core/trspk_bake.h: a record never crosses an arena). The CPU source
+     * stays the whole build's. */
+    placement->binding = ES3_WORLD_BINDING + trspk_bake_arena_of(&renderer->bake, static_placement.vertex_base);
     placement->entry_index = static_placement.entry_index;
     placement->entry_vertex_count = static_placement.vertex_count;
     placement->chunk_base = static_placement.vertex_base;
-    placement->absolute_base = static_placement.vertex_base;
+    placement->absolute_base = trspk_bake_arena_offset(&renderer->bake, static_placement.vertex_base);
     *out_vertex_base = static_placement.vertex_base;
     return 1;
 }
@@ -1765,12 +1771,22 @@ es3_zbuffer_place_end(
      * because that is the only way a U16 index can name a vertex; here an
      * index reaches the whole buffer.
      */
-    placement->binding = binding;
-    if( binding < ES3_WORLD_BINDING )
+    if( binding == TRSPK_VBO_GROUP_STATIC )
+    {
+        /* A static-group pose: drawn from its page's buffer, the page marked
+         * drawn by this frame (core/trspk_bake.h, POSE PAGES). */
+        uint32_t const page = vertex_base >> TRSPK_PAGE_SHIFT;
+        trspk_bake_page_drawn(&renderer->bake, page);
+        binding = ES3_STATIC_PAGE_BINDING + page;
+        placement->absolute_base = vertex_base & (TRSPK_PAGE_VERTICES - 1u);
+        placement->chunk_base = vertex_base;
+    }
+    else if( binding < ES3_WORLD_BINDING )
     {
         placement->chunk_base = vertex_base;
         placement->absolute_base = vertex_base;
     }
+    placement->binding = binding;
     /* model_indices is this path's per-model index scratch. */
     return es3_reserve_model_indices(renderer, (uint32_t)placement->face_count * 3u);
 }
@@ -1816,18 +1832,17 @@ es3z_place_model(
     uint32_t vertex_base = UINT32_MAX;
     int world;
 
-    /* A pose the drawn build holds but has not baked yet is baked here, on
-     * the draw that first needs it. */
-    if( !placement->dynamic )
-        (void)es3_world_bake_on_draw(
-            renderer, command->element_id, anim_index, pose_id, es3_zbuffer_world_record_bake);
+    /* A pose the drawn build holds but has not baked yet is asked of the
+     * after-frame bake and not drawn this frame. */
+    if( !placement->dynamic && trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
+        return false;
     if( placement->dynamic )
         vertex_base = es3z_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
     else if( (world = es3_zbuffer_place_static_world(renderer, command, placement, &vertex_base)) != 0 )
     {
         if( world < 0 )
             return false;
-        binding = ES3_WORLD_BINDING;
+        binding = placement->binding;
     }
     else if( !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
@@ -1897,7 +1912,7 @@ es3z_end_3d(struct TRSPK_Renderer_ES3* renderer)
     if( !es3_upload_geometry(renderer) )
         goto done;
     es3_zbuffer_end_pass(renderer);
-    es3z_sequence_draw(renderer);
+    TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es3z_sequence_draw(renderer));
 
 done:
     renderer->has_3d = false;
@@ -2341,7 +2356,7 @@ TRSPK_Renderer_ES3_ZBufferInit(
     if( !es3_zbuffer_create(renderer) )
         return false;
     es3_set_world_shaders(renderer, &es3_world_shaders_os1);
-    if( !es3_init_gl(renderer, window, scene, 16, "depth-buffered") )
+    if( !es3_init_gl(renderer, window, scene, 16, "depth-buffered", ES3_WORLD_COPY_RELEASED) )
     {
         es3_zbuffer_destroy(renderer);
         return false;

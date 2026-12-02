@@ -162,6 +162,10 @@ trspk_batch32_reserve_pose(
     if( existing )
     {
         assert(existing->vertex_count == vertex_count);
+        /* Baked again (a re-bake after a GPU loss): its page may have been
+         * released after its upload, and the new bytes must go up. */
+        trspk_vbo_materialize(batch->vbo, existing->vertex_base, vertex_count);
+        trspk_vbo_mark_dirty_range(batch->vbo, existing->vertex_base, vertex_count);
         out_reservation->vbo = batch->vbo;
         out_reservation->triangles = &batch->triangles;
         out_reservation->vertex_base = existing->vertex_base;

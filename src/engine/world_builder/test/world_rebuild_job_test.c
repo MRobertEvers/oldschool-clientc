@@ -309,6 +309,30 @@ test_the_staged_varps(void)
     WorldRebuildJob_DropVarps(&job);
 }
 
+static void
+test_the_swap_waits_only_for_the_renderer_and_never_past_a_forced_swap(void)
+{
+    uint64_t const by = 3000000u;
+
+    printf("TEST: the swap waits for \"prepared\", and a forced swap goes unprepared\n");
+    TEST_ASSERT(WorldRebuildJob_SwapWhen(0, 0, 0, 0, 0u, by) == WORLD_REBUILD_SWAP_NOTHING_STAGED,
+        "nothing staged: swap at once");
+    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 0, 0, 0, by - 1u, by) == WORLD_REBUILD_SWAP_WAIT,
+        "staged, unprepared, nothing forcing: wait");
+    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 1, 0, 0, 0u, by) == WORLD_REBUILD_SWAP_PREPARED, "prepared: swap");
+    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 1, 1, 1, by, by) == WORLD_REBUILD_SWAP_PREPARED,
+        "prepared wins over a forced swap (it is drawn whole)");
+    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 0, 0, 1, 0u, by) == WORLD_REBUILD_SWAP_FORCED_WINDOW,
+        "a full window (or the player off the old scene) swaps now, unprepared");
+    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 0, 0, 0, by, by) == WORLD_REBUILD_SWAP_FORCED_DEADLINE,
+        "the swap's deadline swaps now, unprepared");
+    TEST_ASSERT(WorldRebuildJob_SwapWhen(1, 0, 1, 0, 0u, by) == WORLD_REBUILD_SWAP_FORCED_RIG,
+        "the rig's framed window swaps at its end, unprepared");
+    TEST_ASSERT(WorldRebuildJob_SwapWhen(0, 0, 1, 1, by, by) == WORLD_REBUILD_SWAP_NOTHING_STAGED,
+        "nothing staged is not a forced swap");
+    TEST_ASSERT(strcmp(WorldRebuildJob_SwapName(WORLD_REBUILD_SWAP_FORCED_WINDOW), "forced_window") == 0, "names");
+}
+
 int
 main(void)
 {
@@ -321,6 +345,7 @@ main(void)
     test_a_cancel();
     test_a_cancel_then_a_new_job();
     test_the_staged_varps();
+    test_the_swap_waits_only_for_the_renderer_and_never_past_a_forced_swap();
     if( g_failures )
     {
         printf("world_rebuild_job_test: %d failure(s)\n", g_failures);

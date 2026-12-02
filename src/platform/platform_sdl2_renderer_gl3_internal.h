@@ -20,6 +20,8 @@
 #include "platform/platform_sdl2_renderer_gl3.h"
 
 #include "core/trspk_atlas.h"
+#include "core/trspk_bake.h"
+#include "core/trspk_bake_profiling.h"
 #include "core/trspk_batch32.h"
 #include "core/trspk_element_mask.h"
 #include "core/trspk_drawrangeex.h"
@@ -517,6 +519,13 @@ struct ToriPlatformSDL2_Renderer_GL3
      * the upload are this file's. */
     struct TRSPK_WorldBuild build;
     struct GL3ModelGroup stage_group;
+    /* When the builds are baked and sent, and when a pose of the drawn one
+     * may be drawn: the policy every retained renderer shares
+     * (core/trspk_bake.h); this lane supplies the mechanism (gl3_bake_*). */
+    struct TRSPK_Bake bake;
+    /* The record bake of the renderer drawing this frame (gl3_world_prefill
+     * says which), for the scheduler's backend.bake. */
+    void (*world_record_bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, struct TRSPK_WorldSlot* w, int r);
 
     /* ANIM_LOAD's tracks (core/trspk_world_build.h): a track's pose is baked
      * when a draw first asks for it (gl3_bake_track_pose). */
@@ -539,18 +548,7 @@ struct ToriPlatformSDL2_Renderer_GL3
         uint64_t anim_scan_ticks;
         uint64_t anim_bake_ticks;
         uint32_t anim_poses;
-        uint64_t stage_ticks;
-        uint64_t stage_upload_ticks;
-        uint64_t release_ticks;
         uint64_t swap_ticks;
-        uint32_t stage_left;
-        uint32_t miss_why[3];
-        uint64_t world_draw_bake_ticks;
-        uint32_t world_draw_bakes;
-        uint64_t prefill_ticks;
-        uint64_t prefill_max_unit_ticks;
-        uint32_t prefill_bakes;
-        uint32_t prefill_left;
         uint64_t record_ticks;
         uint64_t lazy_bake_ticks;
         uint32_t lazy_bakes;
@@ -742,11 +740,6 @@ gl3_frame_present(
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
     struct ToriRS_Frame* frame,
     const struct GL3FrameState* state);
-/** The prefill slice's deadline, or 0 when the world build has nothing left. */
-uint64_t
-gl3_frame_prefill_deadline(
-    struct ToriPlatformSDL2_Renderer_GL3* gl3,
-    const struct GL3FrameState* state);
 void
 gl3_frame_finish(
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
@@ -880,13 +873,9 @@ void
 gl3_model_load_forget(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int element_id);
-/* The world build: -1, or the record a draw's pose is waiting on. */
-int
-gl3_world_pose_unbaked(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    struct ToriRS_RenderCommand_Model const* mcmd,
-    int anim_index,
-    int pose_id);
+/* The world build's pose for this draw, or NULL: the build does not describe
+ * the element as it is now, or the pose is not baked and uploaded yet (the
+ * bake scheduler holds it back; core/trspk_bake.h). Never bakes. */
 const struct TRSPK_Batch32Entry*
 gl3_world_pose_entry(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -894,27 +883,9 @@ gl3_world_pose_entry(
     int anim_index,
     int pose_id);
 void
-gl3_world_draw_bake_timed(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t t0);
-void
 gl3_world_record_count(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriDraw_ModelHandle model);
-void
-gl3_world_prefill_unit(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t t0);
-uint64_t
-gl3_world_stage_prefill_begin(struct ToriPlatformSDL2_Renderer_GL3* renderer);
-void
-gl3_world_stage_prefill_end(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t t0);
-void
-gl3_world_stage_release(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t deadline);
 
 /* The os1 chain. */
 bool
@@ -930,8 +901,16 @@ gl3_model_load_os1(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command);
 void
-gl3_world_prefill_os1(
+gl3_world_record_bake_os1(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    uint64_t deadline);
+    struct TRSPK_WorldSlot* w,
+    int r);
+/* After the frame is drawn: the bake scheduler's step (core/trspk_bake.h)
+ * with this renderer's record bake. */
+void
+gl3_world_prefill(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    const struct GL3FrameState* state,
+    void (*bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, struct TRSPK_WorldSlot* w, int r));
 
 #endif

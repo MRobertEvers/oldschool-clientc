@@ -815,6 +815,14 @@ d3d9_ui_layer_release(struct ToriPlatformWin32_Renderer_D3D9* renderer);
 static void
 d3d9_release_default_pool(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
+    /* Baked world data goes with these: the static group and the world
+     * builds' buffers (d3d9_reset_device tells the bake module once the
+     * Reset succeeds). */
+    if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_gpu )
+        renderer->baked_lost = true;
+    for( uint32_t side = 0u; side < renderer->static_batch_count; side++ )
+        if( renderer->static_batches[side].gpu_vbo )
+            renderer->baked_lost = true;
     d3d9_release_offscreen(renderer);
     d3d9_ui_layer_release(renderer);
     /* SetIndices retains a device-side reference. Unbind it before dropping
@@ -893,18 +901,35 @@ d3d9_reset_device(struct ToriPlatformWin32_Renderer_D3D9* renderer, int width, i
     /* Reset released every DEFAULT-pool buffer, including the retained static
      * geometry (the batch arena and the static group). Their CPU copies are
      * intact; re-mark them dirty so the next draw's upload pass rebuilds the
-     * buffers from them -- the drawn build's and a stage's alike. A stage
-     * already reported prepared is not any more: the swap waits until the
-     * prefill has sent it again (d3d9_world_stage_upload). */
+     * buffers from them -- the drawn build's and a stage's alike. */
     d3d9_mark_static_batches_dirty(renderer);
-    if( trspk_world_build_stage_open(&renderer->build) && renderer->scene )
-    {
-        ToriDraw_SceneStageBatchMarkUnprepared(renderer->scene, renderer->build.stage.batch_id);
-        renderer->stage_prepared_said = false;
-    }
     if( renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu )
         trspk_vbo_set_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu);
+    /* The bake scheduler stops believing any of it is on the GPU: nothing is
+     * drawn until it is up again, and the scene hears a stage is not prepared
+     * any more (TRSPK_BAKE_EV_GPU_RESET) -- only when baked data was really
+     * released (d3d9_release_default_pool, by this Reset or a failed one
+     * before it). A Reset with no world built yet loses nothing of it. */
+    if( renderer->baked_lost )
+    {
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
+        renderer->stage_prepared_said = false;
+        renderer->baked_lost = false;
+    }
     return true;
+}
+
+/* Is the window in its modal move/size loop (the user dragging an edge)?
+ * Asked of the window's own thread, so the renderer needs no message hook. */
+static bool
+d3d9_in_size_move(HWND hwnd)
+{
+    GUITHREADINFO info;
+    memset(&info, 0, sizeof(info));
+    info.cbSize = sizeof(info);
+    if( !hwnd || !GetGUIThreadInfo(GetWindowThreadProcessId(hwnd, NULL), &info) )
+        return false;
+    return (info.flags & GUI_INMOVESIZE) != 0u;
 }
 
 static bool
@@ -933,6 +958,24 @@ d3d9_device_ready(struct ToriPlatformWin32_Renderer_D3D9* renderer)
         d3d9_log_hr("TestCooperativeLevel", cooperative);
         return false;
     }
+    /*
+     * A resize DRAG sends a size message for every few pixels; a Reset per
+     * message released the world's buffers each time (review 2, finding 5:
+     * the loading box flickered for the whole drag). While the drag lasts the
+     * back buffer keeps its size and Present stretches it over the new client
+     * area; the one Reset comes on the first frame after the drag ends. A
+     * lost device (DEVICENOTRESET) or a Reset already owed is never deferred.
+     */
+    if( size_changed && !renderer->reset_pending && cooperative == D3D_OK && renderer->client_w > 0 &&
+        renderer->client_h > 0 && d3d9_in_size_move(renderer->hwnd) )
+    {
+        renderer->deferred_w = width;
+        renderer->deferred_h = height;
+        d3d9_update_letterbox(renderer);
+        return true;
+    }
+    renderer->deferred_w = 0;
+    renderer->deferred_h = 0;
     if( size_changed || renderer->reset_pending || cooperative == D3DERR_DEVICENOTRESET )
         return d3d9_reset_device(renderer, width, height);
 
@@ -4782,15 +4825,6 @@ d3d9_upload_dirty_static_batches(struct ToriPlatformWin32_Renderer_D3D9* rendere
     return true;
 }
 
-/* The draw's half of the world build (defined with the build's commands,
- * below the bake it calls). */
-static void
-d3d9_world_bake_on_draw(
-    struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id);
-
 /* The drawn build's page `chunk_index` (what a batch pose's locator names,
  * and what a draw's page base is a multiple of): its side, its CPU chunk and
  * its side's buffer. False when the drawn build has no such baked page. */
@@ -5742,10 +5776,10 @@ d3d9_model_place(
         pose_id = 0;
     group = dynamic ? TRSPK_VBO_GROUP_DYNAMIC : TRSPK_VBO_GROUP_STATIC;
     binding = group;
-    /* A pose the drawn build holds but has not baked yet is baked here, on
-     * the draw that first needs it. */
-    if( !dynamic )
-        d3d9_world_bake_on_draw(renderer, command->element_id, anim_index, pose_id);
+    /* A pose the drawn build holds but has not baked and uploaded yet is not
+     * drawn this frame (core/trspk_bake.h). */
+    if( !dynamic && trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
+        return false;
     if( dynamic )
     {
         vertex_base = d3d9_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
@@ -6146,7 +6180,10 @@ d3d9_retained_prepare(
     for( group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
         if( !d3d9_upload_group(renderer, &renderer->groups[group]) )
             return false;
-    if( !d3d9_upload_dirty_static_batches(renderer) )
+    /* The drawn build's bakes, when the bake scheduler says they are due
+     * (core/trspk_bake.h; d3d9_bake_upload). */
+    (void)trspk_bake_upload_world(&renderer->bake);
+    if( trspk_bake_world_upload_failed(&renderer->bake) )
         return false;
     if( !chain || !chain->head )
         return false;
@@ -6666,10 +6703,11 @@ d3d9_world_begin(
     d3d9_world_side_drop(renderer, &renderer->build.world);
     trspk_world_slot_begin(&renderer->build.world, command->batch_id);
     renderer->static_batch_upload_pending = false;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_BEGIN);
 }
 
-/* A BATCH3D_*_ADD: a record of the build it names, baked later (by the
- * first draw that needs it, or the prefill) and classified then. */
+/* A BATCH3D_*_ADD: a record of the build it names, baked after a frame by the
+ * bake scheduler (core/trspk_bake.h) and classified then. */
 static void
 d3d9_world_add(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
@@ -6738,25 +6776,6 @@ d3d9_world_record_bake(
         renderer->static_batch_upload_pending = true;
 }
 
-/* The draw of a pose the drawn build holds but has not baked: baked now. */
-static void
-d3d9_world_bake_on_draw(
-    struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id)
-{
-    struct TRSPK_WorldSlot* world;
-    int record;
-    assert(renderer);
-    world = &renderer->build.world;
-    if( world->unbaked == 0u || !trspk_world_slot_describes(world, element_id) )
-        return;
-    record = trspk_world_record_unbaked(world, element_id, anim_index, pose_id);
-    if( record >= 0 )
-        d3d9_world_record_bake(renderer, world, record);
-}
-
 static void
 d3d9_world_end(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
@@ -6767,16 +6786,17 @@ d3d9_world_end(
     assert(command);
     world = &renderer->build.world;
     /* Drawable now; the build keeps taking reservations until every record
-     * is baked (d3d9_world_bake_on_draw, d3d9_world_prefill). */
+     * is baked (core/trspk_bake.h, after each frame). */
     if( !trspk_world_build_end(&renderer->build, command->batch_id) )
         return;
     d3d9_world_side_claim_pages(
-        renderer, renderer->world_side, world->record_vertices + world->record_vertices / 8u);
+        renderer, renderer->world_side, trspk_world_slot_placed_vertices(world));
     d3d9_world_sides_sync(renderer);
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_BATCH_BUILDS, 1);
     if( renderer->rebuild_log )
         TORIRS_REPORT(
-            "d3d9_world: end id=%d records=%u vertices=%llu (baked on draw and in the prefill)\n",
+            "d3d9_world: end id=%d records=%u vertices=%llu (baked after each frame)\n",
             command->batch_id,
             world->record_count,
             (unsigned long long)world->record_vertices);
@@ -6797,18 +6817,21 @@ d3d9_world_clear(
     {
         d3d9_zbuffer_batch_dropped(renderer, &renderer->build.stage);
         d3d9_world_side_drop(renderer, &renderer->build.stage);
+        /* Cancelled: everything it took goes now (d3d9_bake_stage_release). */
+        trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_CANCEL);
     }
     if( !trspk_world_build_clear_hits_world(&renderer->build, command->batch_id, command->clear_all) )
         return;
     d3d9_zbuffer_batch_dropped(renderer, &renderer->build.world);
     d3d9_world_side_drop(renderer, &renderer->build.world);
     renderer->static_batch_upload_pending = false;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_CLEAR);
 }
 
 /*
  * STAGE_BEGIN: the next scene's build, beside the drawn one, in the other
  * side. Its pages are the side's own from earlier builds, claimed for its
- * size before its first bake (d3d9_world_prefill), so the page buffer has
+ * size before its first bake (d3d9_bake_stage_reserve), so the page buffer has
  * room for it before anything of it is uploaded.
  */
 static void
@@ -6818,6 +6841,9 @@ d3d9_world_stage_begin(
 {
     assert(renderer);
     assert(batch_id >= 0);
+    /* A swap this frame step left the retired build: it goes first, so the
+     * new stage never writes the buffer the last frame drew (core/trspk_bake.h). */
+    trspk_bake_release_retired(&renderer->bake);
     (void)trspk_world_build_stage_ensure(&renderer->build);
     d3d9_world_sides_sync(renderer);
     /* A stage reused after a swap holds the retired build until dropped. */
@@ -6826,6 +6852,7 @@ d3d9_world_stage_begin(
     trspk_world_build_stage_begin(&renderer->build, batch_id);
     renderer->stage_prepared_said = false;
     renderer->stage_prefill_frames = 0u;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
         TORIRS_REPORT("d3d9_world: stage_begin id=%d\n", batch_id);
 }
@@ -6836,8 +6863,9 @@ d3d9_world_stage_begin(
  * page buffer, so nothing moves. What it had not baked yet bakes as the
  * drawn build's would, and whatever of it is not on the GPU -- not uploaded
  * yet, or lost to a device Reset since -- goes up before the first draw that
- * reads it (d3d9_upload_dirty_static_batches). The retired CPU storage is
- * released by a later prefill.
+ * reads it (d3d9_upload_dirty_static_batches). The retired CPU storage and its
+ * side's vertex buffer are released by the next frame's step
+ * (d3d9_bake_stage_release).
  */
 static void
 d3d9_world_swap(
@@ -6855,7 +6883,16 @@ d3d9_world_swap(
     renderer->stage_batch_poses = poses;
     d3d9_world_sides_sync(renderer);
     d3d9_zbuffer_batch_swapped(renderer);
+    /* The build's whole size is known here, as it is at END: its side's
+     * pages are claimed once for it, as WebGL1/GLES2 do. A stage swapped in
+     * before it was prebaked had claimed none, and its vertex buffer then
+     * grew a doubling at a time under the bake. */
+    d3d9_world_side_claim_pages(
+        renderer,
+        renderer->world_side,
+        trspk_world_slot_placed_vertices(&renderer->build.world));
     renderer->static_batch_upload_pending = true;
+    trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->rebuild_log )
         TORIRS_REPORT(
             "d3d9_world: swap id=%d records=%u unbaked=%u prepared_said=%d\n",
@@ -6865,110 +6902,142 @@ d3d9_world_swap(
             renderer->stage_prepared_said ? 1 : 0);
 }
 
-/* Bake `slot`'s records in arrival order until `deadline_us`. True: the
- * deadline came first. The clock is read before each record, so the slice
- * overruns by at most the largest model's bake. */
-static bool
-d3d9_world_prefill_slot(
-    struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    struct TRSPK_WorldSlot* slot,
-    uint64_t deadline_us)
-{
-    while( trspk_world_prefill_more(slot) )
-    {
-        int record;
-        if( PlatformWindow_TicksUs() >= deadline_us )
-            return true;
-        record = trspk_world_prefill_next(slot);
-        if( record >= 0 )
-            d3d9_world_record_bake(renderer, slot, record);
-    }
-    return false;
-}
+/* ---- the bake scheduler's back end (core/trspk_bake.h) ------------------------ */
 
-/* After a frame is drawn: bake what the frame's budget allows, the drawn
- * build first, then the stage. True when a stage is open and wholly baked. */
-static bool
-d3d9_world_prefill(
-    struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    uint64_t render_start_us)
+static uint64_t
+d3d9_bake_now_us(void* ctx)
 {
-    struct TRSPK_WorldBuild* build;
-    uint64_t now_us;
-    uint64_t deadline_us;
-    bool finished_here;
-    assert(renderer);
-    build = &renderer->build;
-    if( trspk_world_build_has_work(build) )
-    {
-        now_us = PlatformWindow_TicksUs();
-        deadline_us = now_us + trspk_world_build_slice_us(
-                                   build, now_us > render_start_us ? now_us - render_start_us : 0u);
-        /* True: the slice ran out on the drawn build. */
-        finished_here = build->world.drawable &&
-                        d3d9_world_prefill_slot(renderer, &build->world, deadline_us);
-    }
-    else
-    {
-        deadline_us = 0u;
-        finished_here = true;
-    }
-    if( !finished_here && trspk_world_build_stage_open(build) )
-    {
-        /* Its pages claimed once, before the first bake, for every add
-         * received (they arrive together) plus an eighth. */
-        uint64_t const reserve = trspk_world_build_stage_reserve_wanted(build);
-        if( reserve > 0u )
-            d3d9_world_side_claim_pages(renderer, 1u - renderer->world_side, reserve);
-        (void)d3d9_world_prefill_slot(renderer, &build->stage, deadline_us);
-        renderer->stage_prefill_frames++;
-    }
-    else if( !finished_here && build->stage_release_pending && PlatformWindow_TicksUs() < deadline_us )
-    {
-        /* Nothing left to bake: the retired build's storage goes now. Its
-         * side's pages were invalidated when it was dropped at the swap. */
-        trspk_world_build_stage_release(build);
-        d3d9_world_sides_sync(renderer);
-    }
-    return trspk_world_build_stage_open(build) && build->stage.unbaked == 0u;
-}
-
-/* What the stage baked goes to the page buffer, a range per chunk, so no
- * frame carries the whole build's upload. True when all of it is there. A
- * lost device (or one waiting for its Reset) uploads nothing: the stage is
- * not prepared until the device is back and has had all of it again. */
-static bool
-d3d9_world_stage_upload(struct ToriPlatformWin32_Renderer_D3D9* renderer)
-{
-    assert(renderer);
-    if( !trspk_world_build_stage_open(&renderer->build) || !renderer->device ||
-        renderer->reset_pending )
-        return false;
-    if( !d3d9_static_pages_ensure(renderer, d3d9_world_side(renderer, &renderer->build.stage)) )
-        return false;
-    return d3d9_upload_static_side(renderer, d3d9_world_side(renderer, &renderer->build.stage));
+    (void)ctx;
+    return PlatformWindow_TicksUs();
 }
 
 static void
-d3d9_world_stage_prepared(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+d3d9_bake_record(
+    void* ctx,
+    struct TRSPK_WorldSlot* slot,
+    int record)
 {
-    struct TRSPK_WorldSlot* stage;
-    assert(renderer);
-    assert(renderer->scene);
-    stage = &renderer->build.stage;
-    /* The job may swap it in now (it waits for this, app_world_job.c, up to
-     * its deadline). */
-    ToriDraw_SceneStageBatchMarkPrepared(renderer->scene, stage->batch_id);
+    d3d9_world_record_bake((struct ToriPlatformWin32_Renderer_D3D9*)ctx, slot, record);
+}
+
+/* Both world paths draw a build from its side's page buffer. A lost device
+ * (or one waiting for its Reset) uploads nothing: the drawn build is held
+ * back until it is back, and a stage is not prepared until the device has
+ * had all of it again. Bytes are not counted on this lane: an upload that
+ * sent anything says 1. */
+static uint64_t
+d3d9_bake_upload(
+    void* ctx,
+    enum TRSPK_BakeSide side,
+    bool* out_complete)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    *out_complete = false;
+    if( side == TRSPK_BAKE_SIDE_WORLD )
+    {
+        bool const pending = renderer->static_batch_upload_pending;
+        bool const ok = d3d9_upload_dirty_static_batches(renderer);
+        trspk_bake_note_world_upload(&renderer->bake, ok);
+        *out_complete = ok && !renderer->static_batch_upload_pending;
+        return pending ? 1u : 0u;
+    }
+    renderer->stage_prefill_frames++;
+    if( !trspk_world_build_stage_open(&renderer->build) || !renderer->device || renderer->reset_pending )
+        return 0u;
+    if( !d3d9_static_pages_ensure(renderer, d3d9_world_side(renderer, &renderer->build.stage)) )
+        return 0u;
+    /* What the stage baked goes to the page buffer, a range per chunk. */
+    *out_complete = d3d9_upload_static_side(renderer, d3d9_world_side(renderer, &renderer->build.stage));
+    return 1u;
+}
+
+/* Its side's pages claimed once, before the first bake, for every add exactly
+ * as placed (trspk_world_build_stage_reserve_wanted: no headroom). */
+static void
+d3d9_bake_stage_reserve(
+    void* ctx,
+    uint64_t vertices)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    d3d9_world_side_claim_pages(renderer, 1u - renderer->world_side, vertices);
+}
+
+/* The stage was just reported prepared (the module told the scene, which
+ * the job's swap waits for): the renderer's own record of it. */
+static void
+d3d9_bake_stage_prepared(
+    void* ctx,
+    int batch_id)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    struct TRSPK_WorldSlot* stage = &renderer->build.stage;
     if( renderer->rebuild_log && !renderer->stage_prepared_said )
         TORIRS_REPORT(
             "d3d9_world: stage id=%d prepared records=%u chunks=%u pages=%u gpu_pages=%u frames=%u\n",
-            stage->batch_id,
+            batch_id,
             stage->record_count,
             trspk_batch16_chunk_count(stage->pages),
             renderer->static_page_count,
             d3d9_world_side(renderer, stage)->gpu_page_capacity,
             renderer->stage_prefill_frames);
     renderer->stage_prepared_said = true;
+}
+
+/* The retired (or cancelled) stage's CPU chunks and its side's vertex buffer.
+ * Its side's pages were invalidated when its build was dropped; the buffer is
+ * made again, at the size then claimed, by the first upload that needs it
+ * (d3d9_static_pages_ensure). */
+static void
+d3d9_bake_stage_release(void* ctx)
+{
+    struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    struct D3D9StaticBatch* side;
+    trspk_world_build_stage_release(&renderer->build);
+    d3d9_world_sides_sync(renderer);
+    side = &renderer->static_batches[1u - renderer->world_side];
+    if( side->gpu_vbo )
+    {
+        if( renderer->device )
+            IDirect3DDevice9_SetStreamSource(renderer->device, 0u, NULL, 0u, 0u);
+        IDirect3DVertexBuffer9_Release(side->gpu_vbo);
+        side->gpu_vbo = NULL;
+    }
+    side->gpu_page_capacity = 0u;
+}
+
+static void
+d3d9_bake_report(
+    void* ctx,
+    char const* kind,
+    char const* json)
+{
+    (void)ctx;
+    TORIRS_REPORT("d3d9_world: %s %s\n", kind, json);
+}
+
+/* D3D9 locks a page of the buffer at a time: an upload into the drawn side
+ * costs its pages, not the side, so the drawn build goes up every frame it
+ * changed. */
+static void
+d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    struct TRSPK_BakeBackend backend;
+    struct TRSPK_BakeCaps caps;
+    memset(&backend, 0, sizeof(backend));
+    backend.ctx = renderer;
+    backend.now_us = d3d9_bake_now_us;
+    backend.bake = d3d9_bake_record;
+    backend.upload = d3d9_bake_upload;
+    backend.stage_reserve = d3d9_bake_stage_reserve;
+    backend.scene = &renderer->scene;
+    backend.stage_prepared = d3d9_bake_stage_prepared;
+    backend.stage_release = d3d9_bake_stage_release;
+    backend.report = d3d9_bake_report;
+    memset(&caps, 0, sizeof(caps));
+    caps.stage_prebake = true;
+    caps.vertex_bytes = (uint32_t)trspk_vbo_vertex_size(TRSPK_VERTEX_FORMAT_D3D9);
+    caps.layout = "FVF XYZ DIFFUSE TEX1";
+    trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 
 /* One command, as the painter and the depth pass take it. The OSRS
@@ -7210,6 +7279,7 @@ ToriPlatformWin32_Renderer_D3D9_New(int width, int height)
     renderer->static_batch_count = 2u;
     renderer->world_side = 0u;
     d3d9_world_sides_sync(renderer);
+    d3d9_bake_init(renderer);
     {
         char const* timing = torirs_env_rebuild_timing();
         renderer->rebuild_log = timing && timing[0] && timing[0] != '0';
@@ -7555,6 +7625,7 @@ ToriPlatformWin32_Renderer_D3D9_Free(struct ToriPlatformWin32_Renderer_D3D9* ren
     d3d9_zbuffer_destroy(renderer);
     d3d9_rev241_destroy(renderer);
     /* The sides' pages are the build's (trspk_world_build_free). */
+    trspk_bake_free(&renderer->bake);
     trspk_world_build_free(&renderer->build);
     trspk_anim_tracks_free(&renderer->anim_tracks);
     for( batch = 0u; batch < renderer->static_batch_count; batch++ )
@@ -7943,7 +8014,6 @@ d3d9_frame_finish(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
     uint64_t render_start_us)
 {
-    bool baked;
     if( renderer->in2d )
     {
         struct ToriRS_RenderCommand end_command;
@@ -7952,13 +8022,10 @@ d3d9_frame_finish(
         d3d9_end_2d(renderer, &end_command);
     }
     d3d9_end_frame_scene(renderer);
-    /* The frame is drawn: what is left of the world builds' bake takes its
-     * slice now; the drawn build's goes up with the next frame's draw, the
-     * stage's here. Both world paths draw a build from the page buffer, so
-     * a stage is prepared once it is baked whole AND on the GPU. */
-    baked = d3d9_world_prefill(renderer, render_start_us);
-    if( d3d9_world_stage_upload(renderer) && baked )
-        d3d9_world_stage_prepared(renderer);
+    /* The frame is drawn: the bake scheduler's step (core/trspk_bake.h). Both
+     * world paths draw a build from the page buffer, so a stage is prepared
+     * once it is baked whole AND on the GPU. */
+    trspk_bake_frame(&renderer->bake, render_start_us);
 }
 
 /*
@@ -8090,8 +8157,10 @@ ToriPlatformWin32_Renderer_D3D9_Present(struct ToriPlatformWin32_Renderer_D3D9* 
         return;
     destination.left = 0;
     destination.top = 0;
-    destination.right = renderer->client_w;
-    destination.bottom = renderer->client_h;
+    /* During a resize drag the back buffer is the old size, stretched over
+     * the new client area (d3d9_device_ready). */
+    destination.right = renderer->deferred_w > 0 ? renderer->deferred_w : renderer->client_w;
+    destination.bottom = renderer->deferred_h > 0 ? renderer->deferred_h : renderer->client_h;
     /* NULL would stretch the game-sized backbuffer across the container's
      * whole client, underneath its child chrome.  An explicit, equally-sized
      * destination keeps the one renderer inside the game region. */

@@ -1,4 +1,5 @@
 #include "painters.h"
+#include "toridraw_types.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 
@@ -1101,12 +1102,13 @@ painter_add_normal_scenery_apply(
     int model_height,
     uint8_t flags)
 {
-    /* Scene ids are 0..TORIDRAW_SCENE_MAX_ELEMENTS-1 (65535), and the
-     * command word packs that index in 16 bits. The id may also carry a
-     * kind above it, which travels in its own field, so the bound is on
-     * the INDEX and not on the whole id. */
+    /* Scene ids are 0..TORIDRAW_SCENE_MAX_ELEMENTS-1, and the command word
+     * packs that index in 20 bits. The id may also carry a kind above it,
+     * which travels in its own field, so the bound is on the INDEX and not
+     * on the whole id. */
+    _Static_assert(TORIDRAW_SCENE_MAX_ELEMENTS <= (1 << 20), "the command word's 20-bit index");
     assert(entity >= 0);
-    assert(ElementId_Index(ElementId_FromRaw(entity)) <= UINT16_MAX);
+    assert(ElementId_Index(ElementId_FromRaw(entity)) < TORIDRAW_SCENE_MAX_ELEMENTS);
     /* Loc configs can yield 0 (bad cache/orientation swap); spans require positive footprint. */
     if( size_x < 1 )
         size_x = 1;

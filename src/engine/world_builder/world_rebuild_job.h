@@ -230,6 +230,40 @@ WorldRebuildJob_NoteBuildUnit(struct WorldRebuildJob* job);
 void
 WorldRebuildJob_NotePrepFrame(struct WorldRebuildJob* job);
 
+/**
+ * When a built job's swap happens (App_WorldJobPoll, app_world_job.c). The
+ * swap waits for the renderer to have the staged scene prepared -- baked and on
+ * the GPU whole -- and that wait holds no packet; it ends early, unprepared,
+ * when the swap must happen now. Unprepared, the new scene takes the replace
+ * path (nothing of it drawn until it is whole).
+ */
+enum WorldRebuildSwap
+{
+    WORLD_REBUILD_SWAP_WAIT,
+    WORLD_REBUILD_SWAP_NOTHING_STAGED, /* built in place, unstaged, or forgotten */
+    WORLD_REBUILD_SWAP_PREPARED,
+    WORLD_REBUILD_SWAP_FORCED_RIG, /* the rig's framed window has ended */
+    WORLD_REBUILD_SWAP_FORCED_WINDOW, /* full, or the local player left the old scene */
+    WORLD_REBUILD_SWAP_FORCED_DEADLINE, /* `now_us` reached `swap_by_us` */
+};
+
+/** `staged`: a stage is open on the renderer for this job; `prepared`: the
+ *  renderer says it is whole and up; `forced` (the rig) and `window_full` end
+ *  the wait now; so does `now_us` >= `swap_by_us`, on the job's deadline
+ *  clock. Pure. */
+enum WorldRebuildSwap
+WorldRebuildJob_SwapWhen(
+    int staged,
+    int prepared,
+    int forced,
+    int window_full,
+    uint64_t now_us,
+    uint64_t swap_by_us);
+
+/** "prepared", "forced_window", ...: the reports' name. */
+char const*
+WorldRebuildJob_SwapName(enum WorldRebuildSwap swap);
+
 /** The staging scene cannot be held beside the live one. */
 void
 WorldRebuildJob_MarkCrowded(struct WorldRebuildJob* job);

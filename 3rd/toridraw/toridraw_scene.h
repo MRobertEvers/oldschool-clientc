@@ -595,15 +595,19 @@ ToriDraw_SceneStageBatchStep(
     int max_adds);
 
 /**
- * The renderer's word that batch `batch_id` is baked and uploaded whole, as of
- * the events it has consumed. It drains the scene's events every frame before
+ * The renderer's word that batch `batch_id` is prepared, as of the events it
+ * has consumed: baked and uploaded whole (`whole`), or -- a lane that does not
+ * prebake a stage -- every add arrived, nothing baked (its swap then goes on
+ * the replace path, and the frame that swaps is blanked: the scene knows,
+ * ToriDraw_SceneWorldPending). It drains the scene's events every frame before
  * saying so, so once every add has been sent the word covers all of them;
  * said before that, it is ignored. A stale or unknown id is ignored.
  */
 void
 ToriDraw_SceneStageBatchMarkPrepared(
     struct ToriDraw_Scene* scene,
-    int batch_id);
+    int batch_id,
+    bool whole);
 
 /**
  * The renderer's word withdrawn: what it had prepared of batch `batch_id` is
@@ -621,9 +625,78 @@ ToriDraw_SceneStageBatchMarkUnprepared(
 bool
 ToriDraw_SceneStageBatchPrepared(const struct ToriDraw_Scene* scene);
 
+/** 1: there is a stage and every one of its adds has been sent
+ *  (ToriDraw_SceneStageBatchStep returned true) -- a renderer can size its
+ *  storage for the whole build now. */
+bool
+ToriDraw_SceneStageBatchSent(const struct ToriDraw_Scene* scene);
+
 /** 1: a stage is open -- begun, and not yet swapped in, cleared or forgotten. */
 bool
 ToriDraw_SceneStageBatchOpen(const struct ToriDraw_Scene* scene);
+
+/**
+ * What a staged build would cost the renderer's heap, per record: its CPU
+ * vertex copy (vertices per record x bytes per vertex) as of its last whole
+ * build. The renderer's bake scheduler says it (trspk_bake); the world job
+ * reads it before it begins a stage (app_world_job_stage_begin,
+ * trspk_bake_stage_fits). 0: not known yet.
+ */
+void
+ToriDraw_SceneSetStageRecordBytes(
+    struct ToriDraw_Scene* scene,
+    uint32_t bytes);
+
+uint32_t
+ToriDraw_SceneStageRecordBytes(const struct ToriDraw_Scene* scene);
+
+/**
+ * The renderer's word that its world build is on the replace path -- begun
+ * in place, or swapped in before it was prepared -- and is drawn by nothing
+ * until it is whole: the app draws no world and shows "Loading - please
+ * wait." meanwhile (trspk_bake). False again on the frame it is whole.
+ */
+void
+ToriDraw_SceneSetWorldPending(
+    struct ToriDraw_Scene* scene,
+    bool pending);
+
+/**
+ * Whether the frame being built must draw no world: the renderer's word
+ * above, OR a world build queued for it that will put it on the replace path
+ * when it takes it -- a BATCH_BEGIN (an in-place build, the login's, a
+ * renderer's replay) or a BATCH_SWAP of a stage not baked and up whole (a
+ * forced swap, a lane that does not prebake, an element re-sent at the
+ * adoption). The app decides a frame's blanking before the renderer takes
+ * that frame's events; without the second half the first frame of every
+ * replace drew the entities on an empty viewport
+ * (logs/taskq/rebuild_bake_review3, finding 2).
+ */
+bool
+ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene);
+
+/** The renderer took the queued BEGIN or SWAP (trspk_bake): its own word
+ *  (ToriDraw_SceneSetWorldPending) is the answer from here. */
+void
+ToriDraw_SceneWorldReplaceTaken(struct ToriDraw_Scene* scene);
+
+/**
+ * The retained renderer's GPU world bytes in use (its builds' buffers) and
+ * the most two builds may take on this device; `cap` 0 when it keeps a CPU
+ * copy of its vertices, and the job's stage decision is then the heap's
+ * (trspk_bake). Said every frame step.
+ */
+void
+ToriDraw_SceneSetStageGpu(
+    struct ToriDraw_Scene* scene,
+    uint64_t in_use,
+    uint64_t cap);
+
+void
+ToriDraw_SceneStageGpu(
+    const struct ToriDraw_Scene* scene,
+    uint64_t* out_in_use,
+    uint64_t* out_cap);
 
 /**
  * The renderer is being replaced (a live renderer switch): the stage it held

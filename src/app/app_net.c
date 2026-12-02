@@ -708,6 +708,7 @@ app_pump_net_packets(struct App* app)
          * packets wait in the link until the job, finishing now, commits. */
         if( App_WorldJobPending(app) && App_WorldWindowFull(app) )
         {
+            app->rebuild_window.pump_waits++;
             TaskRunner_SetHadWork(&app->packet_runner, 1);
             break;
         }
@@ -725,6 +726,8 @@ app_pump_net_packets(struct App* app)
 
             NetLinkWatch_NotePacket(
                 &app->net_link, FrameClockSerial_LastFrameMs(&app->frame_clock.serial));
+            if( App_WorldJobPending(app) )
+                app->rebuild_window.packets++;
 
             /* Once a revision has demonstrated explicit tick fences,
              * retain only packets that participate in an atomic UI/CS2

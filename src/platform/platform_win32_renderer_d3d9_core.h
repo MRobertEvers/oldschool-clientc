@@ -27,6 +27,8 @@
 #include "platform/client_scale.h"
 
 #include "core/trspk_atlas.h"
+#include "core/trspk_bake.h"
+#include "core/trspk_bake_profiling.h"
 #include "core/trspk_batch16.h"
 #include "core/trspk_drawrangelist.h"
 #include "core/trspk_ibo.h"
@@ -298,6 +300,16 @@ struct ToriPlatformWin32_Renderer_D3D9
     D3DCAPS9 caps;
     bool reset_pending;
     bool scene_active;
+    /* A world build's or the static group's DEFAULT-pool buffer was released
+     * for a Reset that has not succeeded yet: the bake module is told
+     * (TRSPK_BAKE_EV_GPU_RESET) when it does, and only then -- a Reset that
+     * released no baked data loses nothing it must re-send. */
+    bool baked_lost;
+    /* A resize drag is in progress (the window's modal move/size loop) and the
+     * back buffer was kept at client_w x client_h: Present stretches it to
+     * this size; 0 when not deferring (d3d9_device_ready). */
+    int deferred_w;
+    int deferred_h;
 
     /* The depth renderer's private state, and the mode selector: non-NULL means
      * ToriPlatformWin32_Renderer_D3D9_Init was asked for hardware depth and the d3d9_zbuffer_*
@@ -386,13 +398,17 @@ struct ToriPlatformWin32_Renderer_D3D9
     struct TRSPK_PoseTable stage_batch_poses;
     /*
      * The world build (core/trspk_world_build.h, paged): a BATCH3D add is a
-     * record, baked by the first draw that needs it or by the prefill after
-     * a frame (d3d9_world_prefill); a background rebuild stages the next
+     * record, baked after a frame by the bake scheduler (core/trspk_bake.h),
+     * never inside a draw; a background rebuild stages the next
      * build beside the drawn one and swaps the two. `world_side` says which
      * of the two static_batches is the drawn build's.
      */
     struct TRSPK_WorldBuild build;
     uint32_t world_side;
+    /* When the builds are baked and sent, and when a pose of the drawn one
+     * may be drawn: the policy every retained renderer shares
+     * (core/trspk_bake.h); this lane supplies the mechanism (d3d9_bake_*). */
+    struct TRSPK_Bake bake;
     /* ANIM_LOAD's announced tracks: each pose is baked when a draw first
      * asks for it (d3d9_bake_track_pose). */
     struct TRSPK_AnimTracks anim_tracks;

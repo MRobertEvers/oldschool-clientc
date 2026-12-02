@@ -188,11 +188,25 @@ TASK_PROFILING_SUFFIX =
 ifeq ($(TASK_PROFILING),1)
 TASK_PROFILING_SUFFIX = _taskprof
 endif
+# BAKE_PROFILING=1 compiles in the bake scheduler's per-frame account of a
+# world build's bake, on every renderer that uses it: the bakes after the
+# frame, the uploads into the drawn and the staged buffer, the draw, the
+# poses held back, GPU lag by fence (WebGL2), the renderer string and the
+# world vertex's attribute formats (3rd/trspk/core/trspk_bake_profiling.h).
+# The page reads it with
+# Module._torirs_bake_profile_json() and the black box gets a `bake_profile`
+# event per rebuild. Off by default, where every hook is an empty inline. It
+# changes CFLAGS for every unit, so it owns its object directory suffix.
+BAKE_PROFILING ?= 0
+BAKE_PROFILING_SUFFIX =
+ifeq ($(BAKE_PROFILING),1)
+BAKE_PROFILING_SUFFIX = _bakeprof
+endif
 ifeq ($(OPT),1)
-OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)
 O_LEVEL = -O3
 else
-OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)
 O_LEVEL = $(PLATFORM_DEBUG_O_LEVEL)
 endif
 
@@ -464,6 +478,9 @@ CFLAGS += -DCS2VM2_PROFILING=1
 endif
 ifeq ($(TASK_PROFILING),1)
 CFLAGS += -DTASK_PROFILING=1
+endif
+ifeq ($(BAKE_PROFILING),1)
+CFLAGS += -DTORIRS_BAKE_PROFILING=1
 endif
 
 # Just the two directories holding rsprot's headers, for the main build.
@@ -6765,17 +6782,29 @@ test-trspk-order-sort: $(OBJ_DIR)
 		$(TORIDRAW_DIR)/graphics/shared_tables.c
 	./$(OBJ_DIR)/trspk_order_sort_test
 
-test-trspk-modelarena-index: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_modelarena_index_test \
+test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_modelarena_index_test $(TORIMEM_SRCS) \
 		render/test/trspk_modelarena_index_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_DIR)/graphics/shared_tables.c
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_modelarena_index_test
 
 # The 32-bit world build: contiguous bases, key lookup, rebuild and clear.
-test-trspk-batch32: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_batch32_test \
+# The bake scheduler (3rd/trspk/core/trspk_bake.h) against a fake back end:
+# budget, hold-back, staging after the adds, the replace path, in place,
+# cancel, release, the heap rule, determinism, the GPU pool.
+# test-trspk-batch32 and test-trspk-modelarena-index link the same toridraw
+# objects: the trspk unity's bake module talks to the scene (ToriDraw_Scene*),
+# which an OPT=0 link needs (LTO dropped the calls at OPT=1).
+test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/trspk_bake_test $(TORIMEM_SRCS) \
+		render/test/trspk_bake_test.c $(TRSPK_UNITY_SRC) \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
+	./$(OBJ_DIR)/trspk_bake_test
+
+test-trspk-batch32: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_batch32_test $(TORIMEM_SRCS) \
 		render/test/trspk_batch32_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_DIR)/graphics/shared_tables.c
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_batch32_test
 
 # The ES 3.0 painter's index packer. Header-only and GL-free, so it builds and

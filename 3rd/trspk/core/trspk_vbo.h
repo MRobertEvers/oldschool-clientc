@@ -87,7 +87,36 @@ struct TRSPK_VBO
     /* What this buffer is ("world build", "static models"), for the storage
      * hook. A string literal; NULL reads as "vbo". */
     char const* label;
+    /* TRANSIENT (a world build on a back end that keeps no CPU copy): a page
+     * is made only when a pose is placed in it, and given back once it has
+     * been uploaded (trspk_vbo_release_pages_below); a released page's slot
+     * stays NULL and its vertices live on the GPU alone. */
+    bool transient;
 };
+
+void
+trspk_vbo_set_transient(
+    struct TRSPK_VBO* vbo,
+    bool transient);
+
+/* Make the pages under [first, first + count) resident again (a pose baked
+ * a second time into a released page: a re-bake after a GPU loss). */
+void
+trspk_vbo_materialize(
+    struct TRSPK_VBO* vbo,
+    uint32_t first,
+    uint32_t count);
+
+/* Give back every resident page below `page` (the caller has uploaded them);
+ * returns how many. Only a transient VBO. */
+uint32_t
+trspk_vbo_release_pages_below(
+    struct TRSPK_VBO* vbo,
+    uint32_t page);
+
+/* Pages that hold CPU memory now. */
+uint32_t
+trspk_vbo_resident_pages(const struct TRSPK_VBO* vbo);
 
 /*
  * Told when a VBO's pages pass another TRSPK_VBO_REPORT_PAGES: which buffer,
@@ -123,6 +152,17 @@ trspk_vbo_is_paged(const struct TRSPK_VBO* vbo)
     return vbo->pages != NULL;
 }
 
+/** Whether vertex `index` has CPU storage: false only in a TRANSIENT VBO's
+ *  page that was given back after its upload, or was never placed in. */
+static inline bool
+trspk_vbo_resident(
+    const struct TRSPK_VBO* vbo,
+    uint32_t index)
+{
+    assert(index < vbo->capacity);
+    return !vbo->pages || vbo->pages[index >> TRSPK_PAGE_SHIFT] != NULL;
+}
+
 /** Vertex `index`. */
 static inline void*
 trspk_vbo_at(
@@ -132,6 +172,12 @@ trspk_vbo_at(
     assert(index < vbo->capacity);
     if( !vbo->pages )
         return vbo->small + (size_t)index * vbo->stride;
+    /* Every read and write of a vertex comes through here, the uploads' too:
+     * a page given back after its upload holds no bytes, and NULL plus an
+     * offset is garbage on the web and a segfault on GLES3
+     * (logs/taskq/rebuild_bake_review3, finding 3). Made resident again
+     * first (trspk_vbo_materialize), or not touched. */
+    assert(vbo->pages[index >> TRSPK_PAGE_SHIFT]);
     return vbo->pages[index >> TRSPK_PAGE_SHIFT] + (size_t)(index & TRSPK_PAGE_MASK) * vbo->stride;
 }
 

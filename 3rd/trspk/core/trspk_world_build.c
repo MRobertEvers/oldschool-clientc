@@ -51,7 +51,8 @@ trspk_world_build_init_common(
         prep_target_us && prep_target_us[0] ? strtoull(prep_target_us, NULL, 0) : 6000u;
     build->prep_slice_us =
         prep_slice_us && prep_slice_us[0] ? strtoull(prep_slice_us, NULL, 0) : 4000u;
-    build->prep_floor_us = 500u;
+    build->prep_floor_us = 2000u;
+    build->prep_inplace_us = 10000u;
 }
 
 void
@@ -148,6 +149,8 @@ trspk_world_records_reset(struct TRSPK_WorldSlot* w)
     w->prefill_cursor = 0u;
     w->unbaked = 0u;
     w->record_vertices = 0u;
+    w->baked_seq = 0u;
+    w->uploaded_seq = 0u;
 }
 
 void
@@ -209,6 +212,7 @@ trspk_world_record_add(
          * different size cannot go back into it: the build stops describing
          * the element, and its draws bake it on their own. */
         uint32_t reserved;
+        bool resident = true;
         if( w->pages )
         {
             const struct TRSPK_Batch16Entry* entry =
@@ -222,8 +226,21 @@ trspk_world_record_add(
                 trspk_batch32_find_entry(w->batch, index, anim_index, pose_id);
             assert(entry);
             reserved = entry->vertex_count;
+            resident = trspk_vbo_resident(trspk_batch32_vbo(w->batch), entry->vertex_base);
         }
-        if( reserved != vertex_count )
+        /*
+         * Nor can it go back into a page that was given back after its upload
+         * (a build on a lane that keeps no CPU copy: trspk_vbo.h, TRANSIENT).
+         * Its neighbours there live on the GPU alone: the page made resident
+         * again would go up with zeros where they were, and the span from it
+         * to the build's end crosses other released pages. A stage element
+         * sent again at the commit (ToriDraw_SceneAdoptPool, after a SetModel
+         * or SetPosition since the stage step sent it) is the one way here
+         * (logs/taskq/rebuild_bake_review3, finding 3). A re-bake after a GPU
+         * loss re-bakes every record (trspk_world_slot_rebake) and never comes
+         * here: its records are not baked.
+         */
+        if( reserved != vertex_count || !resident )
         {
             trspk_element_mask_set(&w->detached, index);
             return;
@@ -251,6 +268,7 @@ trspk_world_record_mark_taken(
     assert(!record->baked);
     assert(!trspk_element_mask_test(&w->detached, record->element_id));
     record->baked = true;
+    record->bake_seq = ++w->baked_seq;
     assert(w->unbaked > 0u);
     w->unbaked--;
     return record;
@@ -516,7 +534,45 @@ trspk_world_build_stage_reserve_wanted(struct TRSPK_WorldBuild* build)
                             : trspk_batch32_vbo(build->stage.batch)->vertex_count != 0u) ||
         build->stage.record_vertices == 0u )
         return 0u;
-    return build->stage.record_vertices + build->stage.record_vertices / 8u;
+    return trspk_world_slot_placed_vertices(&build->stage);
+}
+
+uint64_t
+trspk_world_slot_placed_vertices(const struct TRSPK_WorldSlot* w)
+{
+    uint64_t cursor = 0u;
+    assert(w);
+    /* Records are placed in arrival order, a pose never crossing a page
+     * (trspk_vbo_place): the exact span, with no headroom guessed. */
+    for( uint32_t r = 0u; r < w->record_count; r++ )
+    {
+        uint64_t const n = w->records[r].vertex_count;
+        if( n == 0u )
+            continue;
+        if( (cursor >> TRSPK_PAGE_SHIFT) != ((cursor + n - 1u) >> TRSPK_PAGE_SHIFT) )
+            cursor = ((cursor >> TRSPK_PAGE_SHIFT) + 1u) << TRSPK_PAGE_SHIFT;
+        cursor += n;
+    }
+    return cursor;
+}
+
+void
+trspk_world_slot_rebake(struct TRSPK_WorldSlot* w)
+{
+    assert(w);
+    /* Every record baked again into the place it already has (its pose
+     * reservation stands); detached ones stay out. */
+    w->unbaked = 0u;
+    for( uint32_t r = 0u; r < w->record_count; r++ )
+    {
+        w->records[r].baked = false;
+        w->records[r].bake_seq = 0u;
+        if( !trspk_element_mask_test(&w->detached, w->records[r].element_id) )
+            w->unbaked++;
+    }
+    w->baked_seq = 0u;
+    w->uploaded_seq = 0u;
+    w->prefill_cursor = 0u;
 }
 
 void
@@ -555,6 +611,11 @@ trspk_world_build_slice_us(
     slice_us = spent_us < build->prep_target_us ? build->prep_target_us - spent_us : 0u;
     if( slice_us < build->prep_floor_us )
         slice_us = build->prep_floor_us;
+    /* The drawn build has records left: what it lacks is missing from the
+     * screen and nothing else can be drawn in its place, so it gets
+     * prep_inplace_us however long the frame already is. */
+    if( build->world.drawable && build->world.unbaked > 0u )
+        return build->prep_inplace_us;
     if( slice_us > build->prep_slice_us )
         slice_us = build->prep_slice_us;
     return slice_us;
