@@ -6358,6 +6358,22 @@ check-scan-meter:
 		PLATFORM_TARGET=torirs_scanmeter torirs_scanmeter
 	OSRS_REV=$(OSRS_REV) $(REPO_ROOT)/tools/scan_meter_gate.sh $(SRC_DIR)/torirs_scanmeter
 
+# The fast, self-contained unit tests (tools/unit_tests.list), each built and
+# run at OPT=0 -- asserts on: at OPT=1 every client object is -DNDEBUG and
+# several tests were green only because their asserts could not fire -- in an
+# object directory of its own (UNIT_TESTS_OBJ_BASE, default build_unit_tests),
+# so it runs beside other sessions' builds. One line per test that did not pass
+# and a total; non-zero on any failure. Until 2026-12-02 nothing ran these and
+# twenty had rotted (logs/taskq/fix_broken_tests/NOTES.md). A test that reads a
+# cache takes it from UNIT_TESTS_CACHES (default: the main checkout) and is a
+# printed SKIP when neither place has it. No quest, content or server-pack test
+# is in the list: those build or read the packs, and are run one at a time.
+UNIT_TESTS_OBJ_BASE ?= build_unit_tests
+.PHONY: check-unit-tests
+check-unit-tests:
+	@python3 $(REPO_ROOT)/tools/check_unit_tests.py --obj-base $(UNIT_TESTS_OBJ_BASE) \
+		--make "$(MAKE)" $(if $(UNIT_TESTS_CACHES),--caches "$(UNIT_TESTS_CACHES)")
+
 # Generated revconfig roles must match the cache packs they were generated
 # from, and every derive= fact must be one App_RoleDeriveFallback knows. Shaped
 # like check-pt-switch: the tool is the gate, the makefile only names it.

@@ -1,0 +1,411 @@
+# The tests `make -C src check-unit-tests` runs (tools/check_unit_tests.py), one
+# target a line, built and run at OPT=0 in their own object directory.
+#
+# Chosen 2026-12-02 from the sweep of every test-* target
+# (logs/taskq/fix_broken_tests/NOTES.md): every target that passed there and
+# needs no display, network, content tree, server pack or more than half a
+# minute. `needs=` names the caches a test reads (relative to the checkout:
+# ../cache.X from src/); found by running the list once with no cache and once
+# with every cache and comparing the output. Without the cache in the checkout
+# or in UNIT_TESTS_CACHES the test is a printed SKIP.
+#
+# A new test-* target that fits belongs here, in the same commit. One that
+# does not says why below.
+#
+# NOT here, and why:
+#   - quest, content and server-pack targets (test-quests, test-quest-*,
+#     test-content, test-port, test-scriptrun-*, test-torirsserver*,
+#     test-summoning-*, test-poh-*, test-editor-save/-derive/-jm2/-skip-*,
+#     test-wire-*, test-app-extracted, test-membership, test-curses-*,
+#     test-rs2012-server-overlay, test-loc-var-audit, and the rest of the 79 the
+#     sweep lists): they build or read OSRS-Content or the server pack, which a
+#     worktree must not build, and the owner's rule is no full quest sweeps.
+#   - test-dbindex, test-droptable-versions, test-seal-rig,
+#     test-torirsmaped-daemon, test-editor: read OSRS-Content.
+#   - test-sdl-chrome-geometry, test-sdl-gesture, test-sdl-pointer-map,
+#     test-sdl-text-input, test-launch-sessions: a display.
+#   - test-rsprox-replay: the network (the RSProx index).
+#   - test-wasm-link-recipe, test-web-cache-invalidate, test-web-channel,
+#     test-web-derived, test-win32-platform, test-gles2-dualcore-stage:
+#     another platform's toolchain.
+#   - test-plugin-contract-native, test-retained-renderer-leak,
+#     test-toridraw-kernels, test-website-gate-device, test-taskworker-tsan:
+#     a recursive make under a sanitizer (its own rebuild of the tree).
+#   - test-debug-overlay-visual: 56 s here, more than every other test but two
+#     put together; run it by name after touching the debug overlay.
+
+test-account-server
+test-action-plan
+test-affine-flag
+test-animation-object-step
+test-app-trackers
+test-asset-requests
+test-audio needs=cache.osrs230,cache.osrs239
+test-audio-bytes needs=cache.osrs242
+test-blit-opaque
+test-blit-scaled
+test-boot-bar
+test-boot-pump-stats
+test-bootmanifest
+test-cache-mounts
+test-cache-overlay-stale
+test-cache-provider-invalidate
+test-cache-provider-obj-index
+test-cache-trim
+test-cam-arc
+test-cam-clamp
+test-cam-script
+test-canvas-scale
+test-cfgstore needs=cache.osrs243
+test-cfgstore-gather needs=cache.osrs243
+test-chat-huffman needs=cache.osrs241
+test-chat-line
+test-chat-store
+test-chrome-browser-exec
+test-chrome-compositor
+test-chrome-panel-attach
+test-chrome-surface-sdl
+test-chrome-web-skin
+test-clan
+test-client-scale
+test-client-settings
+test-client-trigger
+test-clientop
+test-clientscript-queue
+test-cmdbus
+test-content-name-index
+test-content-register
+test-content-value
+test-continuation
+test-convex-hull
+test-cs1
+test-cs1vm
+test-cs2-array-bounds
+test-cs2-array-fill
+test-cs2-array-find
+test-cs2-array-mutate
+test-cs2-array-sequence
+test-cs2-await-record
+test-cs2-callee
+test-cs2-children-findnextid
+test-cs2-client-parity-ops
+test-cs2-component-param
+test-cs2-dialect
+test-cs2-discard
+test-cs2-frame-settle
+test-cs2-highlight
+test-cs2-host-request-kinds
+test-cs2-host-request-producers
+test-cs2-invother
+test-cs2-jit
+test-cs2-jit-blob
+test-cs2-jit-cache
+test-cs2-jit-host
+test-cs2-jit-limits
+test-cs2-jit-pack-tasks
+test-cs2-jit-shapes
+test-cs2-jit-strings
+test-cs2-long
+test-cs2-math
+test-cs2-nowait needs=cache.osrs242
+test-cs2-opcode-groups
+test-cs2-options
+test-cs2-resume-countdialog
+test-cs2-sailing-settings
+test-cs2-script-hooks
+test-cs2-script-lru
+test-cs2-string
+test-cs2-target-verb
+test-cs2-text-align
+test-cs2-text-template
+test-cs2-transmit-pump needs=cache.osrs242
+test-cs2-triggerop
+test-cs2-vm-pool
+test-cs2-worldentity-limit
+test-cs2-yield-restore
+test-damage-region
+test-dat1-sound-load
+test-db
+test-design-panel
+test-dev-overlay
+test-device-caps
+test-drive-event-ring
+test-editor-cmd
+test-editor-dropdown
+test-editor-ghost
+test-effects
+test-entity-apply
+test-entity-decode
+test-entity-info-read
+test-entity-info-scratch
+test-entity-info-shrink
+test-entity-spotanim
+test-entity-tint
+test-entity-transparency
+test-env-values
+test-es3-index-pack
+test-face-sort-bitonic-radix
+test-feature-facts
+test-feature-flags
+test-flat-tri-asm
+test-font-markup
+test-frame-clock
+test-frame-entity-overlay-sprite
+test-frame-flat
+test-frame-modifiers
+test-frame-tile-mark
+test-game-events
+test-gesture
+test-gouraud-tri-asm
+test-gouraudrgb
+test-ground-items
+test-ground-items-dirty
+test-highlight
+test-hitsplat
+test-hmap
+test-hover-footprint
+test-if-assets-tasks
+test-if-models
+test-input-claims
+test-inv
+test-inv-drag
+test-io-wire
+test-item-stats
+test-jpeg-decode needs=cache.osrs239
+test-js5 needs=cache.osrs243
+test-js5-server needs=cache.osrs243
+test-kernel-matrix
+test-keymap
+test-light-model
+test-loc-editor-selection
+test-loc-load-split needs=cache.osrs242
+test-loc-seq-bind needs=cache.osrs242
+test-loc-tasks
+test-login-replies
+test-logout-wait
+test-loop-lane
+test-loot-store
+test-map-editor-app
+test-mdns
+test-midi-packets
+test-minimap
+test-minimap-dots
+test-minimap-mapscene
+test-minimap-view
+test-minimenu-world
+test-model-render-flags
+test-mouseover-entry
+test-music-install
+test-music-load needs=cache.osrs239
+test-near-clip
+test-net-exec
+test-net-keepalive
+test-net-link-watch
+test-net-login
+test-net-loopback
+test-net-once
+test-net-out-clientscript-packets
+test-net-out-resume
+test-npc-body-models
+test-npc-info-typed
+test-npctype-multi
+test-nxt-cox-helper
+test-nxt-plugins
+test-objverify
+test-ondemand-wire
+test-osrs241-npcinfo-large
+test-overlay-stage
+test-pacer
+test-packet-kinds
+test-painter-cull-bake
+test-painters-dynamic-pool
+test-painters-ground-decor
+test-painters-occluders
+test-painters-terrain-levels
+test-painters-world-entity
+test-panel-overlay-stage
+test-pending
+test-pick
+test-pick-level
+test-pktexec
+test-pktpackets
+test-pktsweep
+test-platform-derived-io
+test-player-info-layout
+test-player-overheads
+test-plugin-api
+test-plugin-boot-config
+test-plugin-chat-kinds
+test-plugin-contract
+test-plugin-engine-content
+test-plugin-frame-binding
+test-plugin-geometry
+test-plugin-highlights
+test-plugin-host
+test-plugin-mesh
+test-plugin-native-hooks
+test-plugin-panel
+test-plugin-panel-route
+test-plugin-screenshots
+test-png-decode-steps
+test-polygon-fill
+test-porcelain
+test-preload
+test-presorted-neon
+test-preview-state
+test-proctex-coverage
+test-proj-model-bench
+test-proj-spawn-latch
+test-projected-bound
+test-projection-kernel
+test-queue-contract
+test-raster-kernel
+test-raster-kernel-altformat
+test-raster-overshoot
+test-rebuild-frame-stats
+test-redraw-request
+test-render-hd
+test-render-mode
+test-render-skip
+test-replay-chase
+test-replay-ledger
+test-replay-scrub
+test-replay-timeline
+test-revconfig
+test-rotate-blit
+test-rs-accounts
+test-rs-boot-state
+test-rs-client-phase
+test-rs-event-ring
+test-rs-hint-arrow
+test-rs-interaction-mode
+test-rs-mouseover-report
+test-rs-npc-update-origin
+test-rs-player-ops
+test-rs-rebuild-region
+test-rs-sailing-hud
+test-rs-scene-frame
+test-rs-server-state
+test-rs-server-tick
+test-rs-session-info
+test-rs-tile-highlight-watch
+test-rs-title
+test-rs-title-accounts
+test-rs-title-music
+test-rsprot
+test-rszbuf
+test-runclientscript
+test-sailing-navigation
+test-sailing-paint-order
+test-save-debounce
+test-scanline
+test-scanline-formats
+test-scene-anim-skip
+test-scene-bridge-chrome
+test-scene-element-serial
+test-scene-profiles
+test-session-end
+test-settings-pickers
+test-settle-gate
+test-shared-model
+test-side-app
+test-skybox-slot
+test-social
+test-soft3d-interface-filter
+test-soft3d-outline-cache
+test-sound
+test-sound-load needs=cache.osrs239.rs2012,cache.osrs242
+test-span-bench
+test-spotanim-slots
+test-ss-corpus
+test-ss-meta
+test-ss-provider
+test-ss-roundtrip
+test-ss-verify
+test-ss-vm
+test-ssc
+test-target-select
+test-task-budget
+test-task-deferred
+test-task-join
+test-task-order
+test-task-render-yield
+test-task-spawn
+test-task-trigger
+test-tasks-ground
+test-tasks-mounts
+test-tasks-scripts needs=cache.osrs242
+test-taskworker needs=cache.osrs242
+test-terrain-affine-flag
+test-texmap
+test-texspan-asm
+test-text-input-gate
+test-textri-asm
+test-texture-matrix
+test-tile-mark-stage
+test-tileind-v2
+test-title-flames
+test-title-session
+test-toridraw-2d-wrap
+test-toridraw-mini
+test-toridraw-mini-16bpp
+test-toridraw-rscache
+test-toridraw-setup-shift
+test-toridraw-setup-shift-x86
+test-toridraw-small
+test-toridraw-tables-precomputed
+test-torimem
+test-touch
+test-tracker-render
+test-trackers
+test-tree-refresh
+test-trig-tables-share
+test-trspk-bake
+test-trspk-batch32
+test-trspk-color-simd
+test-trspk-modelarena-index
+test-trspk-order-sort
+test-trspk-swizzle-simd
+test-ui-slots
+test-uitree
+test-uitree-builder
+test-uitree-builder-dat1
+test-uitree-if-events
+test-uitree-if-store
+test-uitree-input-signature
+test-uitree-kept-mounts
+test-uitree-keyboard-owner
+test-uitree-popup-place
+test-uitree-string
+test-varc
+test-varp
+test-viewport-projection
+test-walkmerge
+test-wedge-camera-path
+test-wev needs=cache.osrs239
+test-wev-aboard-trace
+test-wev-deck-objstack
+test-wev-flat
+test-wev-population
+test-wev-rebuild needs=cache.osrs239
+test-wev-seq-wants
+test-wev-visibility
+test-wire-player-info
+test-world
+test-world-builder needs=cache.osrs243
+test-world-camera
+test-world-load-state
+test-world-player-hidden
+test-world-rebuild-job
+test-world-seq-source
+test-world-tap
+test-world-views
+test-worldmap-drag
+test-worldmap-load needs=cache.osrs242
+test-worldmap-loading
+test-worldmap-surface
+test-worldmap-view
+test-ws-frame
+test-zbuffer
+test-plugin-lua-api-inventory
+test-plugin-lua
