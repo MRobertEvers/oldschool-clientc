@@ -576,8 +576,9 @@ app_loading_box_free(struct App* app)
     memset(&app->loading_box_emit, 0, sizeof(app->loading_box_emit));
 }
 
-/* deob method5761 / Client-TS REBUILD_NORMAL: black fill of the game area plus
- * centred "Loading - please wait." while maps rebuild. */
+/* Centred lines over the game area, optionally filled black first: the lost
+ * connection's notice, and the black viewport of a rebuild with no world under
+ * its box (app_draw_rebuild_loading_overlay). */
 static void
 app_draw_viewport_message(
     struct App* app,
@@ -618,8 +619,9 @@ app_draw_viewport_message(
 
     /*
      * Whether the world underneath survives is the caller's call, and the two
-     * callers differ. A scene rebuild blacks it out because the scene it was
-     * drawn from is gone (deob method5761). A lost connection does not: the
+     * callers differ. A scene rebuild blacks it out only when no world is drawn
+     * under its box (the reference's box is drawn over the last frame, deob
+     * Statics.method6189). A lost connection does not: the
      * reference paints its two lines straight onto the retained viewport, and
      * the last frame the session produced is exactly what a player wants to
      * still be looking at while it comes back.

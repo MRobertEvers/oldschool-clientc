@@ -767,8 +767,9 @@ App_Render(
         FrameStats_Span(FRAME_STATS_RENDER, t_rf);
     }
 
-    /* deob method5761 / Client-TS REBUILD_NORMAL: while the scene rebuilds,
-     * the game area shows "Loading - please wait." instead of the world. */
+    /* deob gameState 25 (Statics.method6189): while the scene rebuilds, the
+     * "Loading - please wait." box, over the old scene where it is still
+     * drawn (app_draw_rebuild_loading_overlay). */
     if( app_world_blanking(app) )
     {
         int* const layer = ToriPlatform_Renderer_Soft3D_LayerBegin(
