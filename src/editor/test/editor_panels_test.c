@@ -9349,7 +9349,7 @@ test_statusbar(void)
     CHECK(g_ui.tools.tool == EDITOR_TOOL_SELECT, "statusbar: Select is armed at boot");
     /* Five hint rows, then the info run (what the editor holds). */
     count = statusbar_runs(panel, runs);
-    CHECK(count == 6 && strcmp(g_chrome.widgets[runs[0]].text, "[click] tile") == 0
+    CHECK(count == 6 && strcmp(g_chrome.widgets[runs[0]].text, "[click] select") == 0
               && strcmp(g_chrome.widgets[runs[1]].text, "[Shift+click] add loc") == 0
               && strcmp(g_chrome.widgets[runs[2]].text, "[drag] marquee") == 0
               && strcmp(g_chrome.widgets[runs[3]].text, "[Q] rotate") == 0

@@ -769,12 +769,12 @@ test_touch_strip(void)
 
     boot(2560, 1006, 1);
     frame();
-    CHECK(statusbar_hint_ending("] tile") && strstr(statusbar_text(), "[click] tile"),
+    CHECK(statusbar_hint_ending("] select") && strstr(statusbar_text(), "[click] select"),
         "touch strip: a mouse's strip says click ('%s')", statusbar_text());
     CHECK(!statusbar_hint_ending("] pan"), "touch strip: and names no gesture");
     Editor_UiSetTouchInput(&g_ui, 1);
     frame();
-    CHECK(strstr(statusbar_text(), "[tap] tile") != NULL, "touch strip: a finger taps ('%s')", statusbar_text());
+    CHECK(strstr(statusbar_text(), "[tap] select") != NULL, "touch strip: a finger taps ('%s')", statusbar_text());
     CHECK(strstr(statusbar_text(), "[2 fingers] pan") != NULL, "touch strip: 2 fingers pan ('%s')",
         statusbar_text());
     CHECK(strstr(statusbar_text(), "[pinch] zoom") != NULL, "touch strip: pinch zooms");
@@ -784,7 +784,7 @@ test_touch_strip(void)
         "touch strip: no mouse word and no key ('%s')", statusbar_text());
     Editor_UiSetTouchInput(&g_ui, 0);
     frame();
-    CHECK(strstr(statusbar_text(), "[click] tile") != NULL && !strstr(statusbar_text(), "[2 fingers]"),
+    CHECK(strstr(statusbar_text(), "[click] select") != NULL && !strstr(statusbar_text(), "[2 fingers]"),
         "touch strip: a mouse again, the mouse words again ('%s')", statusbar_text());
 
     /* The frame route's first stop. */
