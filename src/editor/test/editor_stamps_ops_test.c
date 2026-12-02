@@ -417,7 +417,9 @@ test_stamp_save_turn_drop(const char* root)
         "the 2x1 table on the tiles it covered, turned: SW (41,37) (%d)", rotation);
     CHECK(square()->tiles[Editor_TileIndex(40, 40, 0)].has_height && square()->tiles[Editor_TileIndex(40, 40, 0)].height == 5,
         "the origin's tile came too");
-    CHECK(g_ui.tools.loc_count == 3, "the dropped locs are the selection (%d)", g_ui.tools.loc_count);
+    /* 71359c9eb: a drop that laid tiles selects nothing -- a nudge would
+     * move its locs off the floor laid under them (edp_stamp_drop). */
+    CHECK(g_ui.tools.loc_count == 0, "a drop that laid tiles leaves nothing selected (%d)", g_ui.tools.loc_count);
     CHECK(strstr(status(), "Placed stamp smithy") != NULL, "the status bar says so (%s)", status());
     Editor_Undo(&g_editor);
     {
@@ -759,15 +761,19 @@ test_panels(void)
         int shapes[EDITOR_LOC_SHAPE_COUNT];
         int loc_id;
         int view;
-        int const count = Editor_Locs_ShapeStrip(&g_ui, &loc_id, shapes, &view);
+        int count;
         static const int k_one[1][4] = { { 12, 11, 0, 10 } };
         struct ToriRSChromeEvent event;
         int target = -1;
         select_locs(k_one, 1);
         frame();
-        CHECK(Editor_Locs_ShapeStrip(&g_ui, &loc_id, shapes, &view) > 1 && view == strip, "the strip is the GRAPH");
-        (void)count;
-        for( int i = 0; i < EDITOR_LOC_SHAPE_COUNT && i < 16; i++ )
+        /* Only the first `count` shapes are the strip's: the rest of the
+         * array is whatever the stack held (a slot read past it once found
+         * a stale 11 there, under load, and pressed a slot the strip has
+         * not got). */
+        count = Editor_Locs_ShapeStrip(&g_ui, &loc_id, shapes, &view);
+        CHECK(count > 1 && view == strip, "the strip is the GRAPH (%d shapes)", count);
+        for( int i = 0; i < count && target < 0; i++ )
             if( shapes[i] == 11 )
                 target = i;
         CHECK(target >= 0, "the table's strip offers the diagonal centrepiece");

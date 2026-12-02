@@ -372,11 +372,25 @@ registry_digest(
  *
  * The registry values are of the list a Build of the booted state emits
  * (registry_digest). At 1x and 3x that is the list the boot leaves; at 2x
- * it is not, and test_golden says so in a check of its own. */
+ * it is not, and test_golden says so in a check of its own.
+ *
+ * 2026-12-01, recorded again (was 352701982u, 445463592u, 4003548988u). No
+ * commit since c9811f112 had: a9eaab4a3, the parent of 71359c9eb, already
+ * drew 3303627232u at 1x (532 prims; the Gallery that pages and stars,
+ * 052a1b925, and that week's panel work), 2x and 3x as recorded. Read list
+ * against list with DUMP_PRIMS=1, a9eaab4a3 (built in a worktree) against
+ * 10482234f: 71359c9eb's friction pass is the rest. Select's hint strip says
+ * "[click] select" for "[click] tile"; the Gallery's S..XXL chips are the
+ * Show and Tiles dropdowns ("M (48 px)"); the Catalog's shortcuts gain
+ * "Stamps..." and lose "list"; at 2x and 3x the Preview's New name row,
+ * "Copy to new" and "Edit record..." come into the column and the
+ * Catalog's count line is cut shorter. 532, 365 and 317 prims became 524,
+ * 379 and 328; the six scenes did not move. The boot's list and a Build's
+ * are the same list at all three scales now. */
 static const uint32_t k_golden[3][3] = {
-    { 3266402014u, 2103966074u, 352701982u },
-    { 4279379952u, 821327159u, 445463592u },
-    { 1299301881u, 2173031394u, 4003548988u },
+    { 3266402014u, 2103966074u, 455531732u },
+    { 4279379952u, 821327159u, 2637903665u },
+    { 1299301881u, 2173031394u, 347994275u },
 };
 
 static void
@@ -416,8 +430,10 @@ test_golden(void)
         /* The list a renderer is handed is the list a Build of the same
          * state emits.
          *
-         * FAILS at 2x since 2026-11-09 and is left failing: a fault in the
-         * chrome, not a golden to record again. Eleven text primitives of
+         * FAILED at 2x from 2026-11-09 (it passes at all three scales at
+         * a9eaab4a3 and at 10482234f, measured 2026-12-01; whether the
+         * fault below was fixed or only stopped showing here is not known):
+         * a fault in the chrome, not a golden to record again. Eleven text primitives of
          * the list the 2x boot leaves read another chip's caption, every box
          * where it belongs: the Catalog's kinds say "seq spotanim more 0 1 2
          * 3" for "all loc npc obj seq spotanim more", its shortcuts "all loc

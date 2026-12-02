@@ -406,8 +406,13 @@ test_open_and_refusals(const char* root)
     set_text(EDITOR_INSTANCE_W_NAME, "tutorial_cave");
     CHECK(strstr(check_row(), "name the loc") != NULL, "a teleport needs its loc (%s)", check_row());
     set_text(EDITOR_INSTANCE_W_LOC, "cave_entrance");
+    /* A tile of a source square moves with the copy (71359c9eb: the
+     * template's own tiles are numbers nobody knows before Create). */
     set_text(EDITOR_INSTANCE_W_COORD, "0_50_50_1_1");
-    CHECK(strstr(check_row(), "is not in the instance") != NULL, "a landing tile outside: said (%s)", check_row());
+    CHECK(strstr(check_row(), "a trigger to 0_5_150_1_1") != NULL, "a source square's tile lands in the copy (%s)",
+        check_row());
+    set_text(EDITOR_INSTANCE_W_COORD, "0_40_40_1_1");
+    CHECK(strstr(check_row(), "Lands at 2561,2561 L0 is not in the copy") != NULL, "a landing tile outside: said (%s)", check_row());
     set_text(EDITOR_INSTANCE_W_COORD, "nonsense");
     CHECK(strstr(check_row(), "the landing coord is") != NULL, "a bad coord: said (%s)", check_row());
     set_text(EDITOR_INSTANCE_W_COORD, "");
@@ -540,8 +545,13 @@ test_open_and_refusals(const char* root)
             "a runtime npc defaults two tiles north of the landing (%d,%d: %s)", check.npc_x, check.npc_z,
             check.message);
         snprintf(form.npc_coord, sizeof(form.npc_coord), "3222 3218");
+        CHECK(Editor_InstanceValidate(picker, &form, &check) && check.npc_x == 5 * 64 + 22
+                  && check.npc_z == 150 * 64 + 18,
+            "an npc tile of the source square moves with the copy (%d,%d: %s)", check.npc_x, check.npc_z,
+            check.message);
+        snprintf(form.npc_coord, sizeof(form.npc_coord), "2600 2600");
         CHECK(!Editor_InstanceValidate(picker, &form, &check)
-                  && strstr(check.message, "is not in the instance's squares") != NULL,
+                  && strstr(check.message, "Npc at 2600,2600 L0 is not in the copy") != NULL,
             "an npc tile outside the template: said (%s)", check.message);
         snprintf(form.npc_coord, sizeof(form.npc_coord), "0_5_150_10_12");
         form.npc_state = EDITOR_INSTANCE_NAME_ABSENT;

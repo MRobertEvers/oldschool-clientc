@@ -701,7 +701,13 @@ test_verbs(void)
         status(&g_a));
     panel = find_panel(&g_a, "Scenes");
     save_button = find_widget(&g_a, panel, TORIRS_CHROME_W_BUTTON, "Save scene");
+    /* Ctrl is Command on a Mac, and the keycap says so (editor_hotkeys_test's
+     * Redo, Editor_ChordDisplay's `apple`). */
+#if defined(__APPLE__) && !defined(__EMSCRIPTEN__)
+    CHECK(save_button >= 0 && strcmp(g_a.chrome.widgets[save_button].chord, "Cmd+Shift+K") == 0,
+#else
     CHECK(save_button >= 0 && strcmp(g_a.chrome.widgets[save_button].chord, "Ctrl+Shift+K") == 0,
+#endif
         "Save scene wears its keycap (%d %d %s)", panel, save_button,
         save_button >= 0 ? g_a.chrome.widgets[save_button].chord : "-");
     CHECK(Editor_Undo(&g_a.editor) == 2, "scene-1 undone");

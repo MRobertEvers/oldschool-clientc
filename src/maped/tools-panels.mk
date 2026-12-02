@@ -92,4 +92,7 @@ test-editor-floornames:
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_floornames_test editor/editor_floornames.c 		editor/test/editor_floornames_test.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_floornames_test $(EDITOR_CONTENT_DIR)/configs
 
-test-editor: test-editor-floornames
+# Reads the content tree's configs: in a checkout without it the aggregate
+# names it skipped; `make test-editor-floornames` there still fails, saying
+# the tree is missing.
+EDITOR_TREE_TESTS += test-editor-floornames
