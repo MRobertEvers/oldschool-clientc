@@ -31,11 +31,14 @@
  *   make -C src test-wev-rebuild    (runs from src/, cache at ../cache.osrs239)
  */
 #include "app.h"
+#include "app/app_continuation.h"
 #include "asyncio.h"
 #include "task_runner.h"
 #include "engine/asset_cache_loaders.h"
+#include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_types.h"
 #include "engine/world_builder/heightmap.h"
 #include "engine/world_builder/task_world_load.h"
@@ -598,10 +601,15 @@ test_root_rebuild_drains_entity_removed(void)
         "the element is still live before the drain");
 
     /* Heap, not stack: struct App is large (same reason rs_gameproto_exec_test
-     * calloc's it). Only the scene is wired — a NULL plugin host is the
-     * no-plugins client, and the drain's own guard covers it. */
+     * calloc's it). The scene is wired, and the pending index App_Init
+     * makes: the drain cancels the going element's deferred sequence bind
+     * (App_EntitySeqBindCancel), and every App has the index from boot. A
+     * NULL plugin host is the no-plugins client, and the drain's own guard
+     * covers it. */
     app = calloc(1, sizeof(*app));
     TEST_WEVR_ASSERT(app != NULL, "App stub allocates");
+    app->assets = Assets_New();
+    App_PendingInit(app);
     App_WorldViewsInit(app);
     app->scene = scene;
     App_WorldDrainEntityRemovedFor(app, world);
@@ -621,6 +629,8 @@ test_root_rebuild_drains_entity_removed(void)
         !ToriDraw_SceneElementIsLive(scene, element),
         "the removed element did not come back through the rebuild");
 
+    App_PendingFree(app);
+    Assets_Free(app->assets);
     free(app);
     WorldBuilder_Free(builder);
     World_Free(world);
@@ -730,6 +740,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     struct PlatformX_IO* px;
+    struct Assets* assets;
     struct ToriDraw_Scene* scene;
     struct VarPManager varp;
     struct World* root_world;
@@ -770,9 +781,12 @@ test_raft_deck_rebuild(char const* cache_dir)
     bc = dat2_buildcache_new();
     provider = dat2_buildcache_as_provider(bc);
     /* Every load goes through an assets table, as the client's does, its
-     * loads on this one queue. */
+     * loads on this one queue; the reference tables a map load awaits are
+     * that table's too, attached as App_AssetsInit attaches them. */
     CacheProvider_SetAssetQueue(provider, queue);
-    AssetCache_RegisterLoaders(Assets_New(), provider);
+    assets = Assets_New();
+    Dat2BuildCache_AttachAssets(bc, assets);
+    AssetCache_RegisterLoaders(assets, provider);
     disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     TEST_WEVR_ASSERT(disk != NULL, "dat2 disk opens");
     TEST_WEVR_ASSERT(RSCache_ProfileByName("osrs239", &profile), "osrs239 profile exists");
@@ -1049,8 +1063,10 @@ test_raft_deck_rebuild(char const* cache_dir)
     VarPManager_Free(&varp);
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);
+    Assets_Close(assets);
     ToriRS_TaskQueue_Free(queue);
     ToriRS_IOBatch_Free(io);
+    Assets_Free(assets);
     dat2_buildcache_free(bc);
     printf("ok - 1-zone raft deck rebuilt into the boat world against %s\n", cache_dir);
     printf("ok - boat and root rebuilds isolate their scene pools, despawn frees only the deck\n");
