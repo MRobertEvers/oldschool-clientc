@@ -1608,6 +1608,11 @@ struct App
      *  restated (App_SyncNativeWindowMode). @see ui/canvas_scale.h. */
     struct UICanvasScale client_scale;
 
+    /** The right chrome strip as the last PUBLISHED frame had it: what
+     *  App_MeasureRightChromeStripWidth answers while the frame is not
+     *  settled. @see App_MeasureRightChromeStripWidth. */
+    int chrome_strip_published;
+
     /** Whether the on-screen keyboard should be up and whether the platform
      *  must be told: the scripts' and plugins' requests, what was last pushed,
      *  and the keyboard inset (what the layout subtracts for every row whose
@@ -1760,6 +1765,14 @@ App_ChromeScale(struct App const* app);
  * Script 5355 carves this strip out of the canvas. In fixed mode the classic
  * frame is authored for APP_CANVAS_MIN_W, so the shell must grow the canvas by
  * this amount (see App_SyncFixedChromeInset) or the strip covers the stone edge.
+ *
+ * Measured from a SETTLED frame only (App_FrameSettled); while one is not, the
+ * answer is the last published frame's. A tree mid-script has the authored
+ * geometry its scripts have not yet rewritten: toplevel_display:popout is
+ * authored 300 wide and script 5355 narrows it to 42, and with that script
+ * parked on a config read the strip measured 300 -- the window grew to the
+ * display, the layout was lowered to 92%, and neither came back when the
+ * script ran.
  */
 int
 App_MeasureRightChromeStripWidth(struct App const* app);

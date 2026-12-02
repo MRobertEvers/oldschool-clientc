@@ -171,6 +171,11 @@ int
 App_MeasureRightChromeStripWidth(struct App const* app)
 {
     assert(app);
+    /* The reference never shows a tree between a script's ops: its scripts
+     * do not wait. Ours can park on a read, and what the tree holds then is
+     * not a size anything should be grown to. @see app.h. */
+    if( !App_FrameSettled(app) )
+        return app->chrome_strip_published;
     return UITree_MeasureRightChromeStripWidth(app->tree);
 }
 
