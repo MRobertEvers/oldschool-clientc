@@ -2,35 +2,37 @@
 #define PLATFORM_WORKER_THREAD_H
 
 /*
- * THE WORKER THREAD, THE GAME THREAD'S END: a platform facility with
- * CHANNELS.
+ * THE PLATFORM'S WORKER THREAD, THE GAME THREAD'S END.
  *
  * The platform gives the client (at most) one worker thread: a native thread
  * (platform_worker_pthread.c, platform_worker_win32.c) or a Web Worker
- * (platform_worker_web.js). This object is the game thread's hold on it. It
- * starts the thread when a channel first needs it, stops it when no channel
- * holds it, and sorts what comes back by channel. Each channel is a kind of
- * command the thread serves, with its own state on the far side
- * (platform_worker_host.c, the worker thread's end):
+ * (platform_worker_web.js). This object is the platform's hold on it, one per
+ * App: it creates the thread when a subsystem's sender first needs it, keeps
+ * it for the session -- an idle subsystem does not take it down -- and stops
+ * it only when the App ends (ToriPlatform_WorkerThread_Free); a thread that
+ * dies is lost for the session, for every subsystem at once. Nothing else
+ * starts, stops or owns it.
  *
- *   TORIPLATFORM_WORKER_CHANNEL_TASKS   the task runner's TaskWorker
- *        conversations (taskworker/taskworker.h): a Task talks to its worker
- *        half through awaited TaskWorker_X_Client* messages. Sent ONLY by
- *        the TaskWorker service (taskworker_threaded.c).
- *   TORIPLATFORM_WORKER_CHANNEL_IO      the platform IO harness's own
- *        commands -- decompress a stored archive -- with no task, pair or
- *        client in it (platform/platform_worker_decode.h). Sent ONLY by the
- *        game thread's IO executor (platform_x_io.c, platform_web_io.js).
+ * On the thread run the SUBSYSTEMS registered with the platform
+ * (platform_worker.h, platform_worker_host.c). Each has a channel number on
+ * the wire and one sender on the game thread:
  *
- * Who may post: only the channel's sender, above. What a channel posts is a
- * wire block (struct TaskWorker_Wire; the header's `channel` names it), MOVED
- * into the platform's mailbox; nothing is shared and nothing waits. The
+ *   TORIPLATFORM_WORKER_CHANNEL_TASKS   the task subsystem (Task / TaskWorker
+ *        conversations, taskworker/taskworker.h). Sent ONLY by the TaskWorker
+ *        service (taskworker_threaded.c), for its clients' awaited
+ *        TaskWorker_X_Client* messages.
+ *   TORIPLATFORM_WORKER_CHANNEL_IO      the IO subsystem: the platform IO
+ *        harness's own commands -- decompress a stored archive -- with no
+ *        task, pair or client in it (platform/platform_worker_decode.h). Sent
+ *        ONLY by the game thread's IO executor (platform_x_io.c,
+ *        platform_web_io.js).
+ *
+ * What a sender posts is a wire block (struct TaskWorker_Wire; the header's
+ * `channel` names the subsystem), MOVED into the platform's mailbox; nothing
+ * is shared and nothing waits. What comes back is sorted by channel. The
  * worker's memory cap (PLATFORM_WORKER_HEAP_MAX, 128 MB) covers the whole
- * thread, every channel together.
- *
- * One per App (the App makes it and hands it to the service and the IO
- * executor); a TaskWorker service made without one (a test) makes its own.
- * Game thread only.
+ * thread, every subsystem together. A TaskWorker service made without the
+ * App's (a test) makes one of its own. Game thread only.
  */
 
 #include "platform/platform_worker.h"
@@ -46,7 +48,7 @@ enum ToriPlatform_WorkerChannel
     TORIPLATFORM_WORKER_CHANNEL_COUNT
 };
 
-/* The thread is not running (never started, stopped, or lost). */
+/* The thread has not been started. */
 #define TORIPLATFORM_WORKER_THREAD_NONE (-1)
 
 struct ToriPlatform_WorkerThread;
@@ -63,45 +65,34 @@ struct Platform_WorkerBudget const*
 ToriPlatform_WorkerThread_Budget(struct ToriPlatform_WorkerThread* thread);
 
 /*
- * `channel` needs the thread: running already, or started now with the
- * budget's heap. NULL when the device has none to give, the platform could
- * not start one, or it died earlier this session (it is never started again
- * then). `*generation` (may be NULL) is the thread's start count: a channel
- * whose far side keeps state sends its setup again when it changed.
+ * The running thread, started now if it is not (the budget's heap): NULL when
+ * the device has none to give, the platform could not start one, or it died
+ * earlier this session (it is never started again then). `*generation` (may
+ * be NULL) is the thread's start count: a subsystem's sender whose
+ * subsystem keeps a setup sends it when the generation it set up is not
+ * this one.
  */
 struct Platform_Worker*
-ToriPlatform_WorkerThread_Acquire(
+ToriPlatform_WorkerThread_Worker(
     struct ToriPlatform_WorkerThread* thread,
-    int channel,
     uint32_t* generation);
 
-/* `channel` no longer needs it: the thread stops when no channel does. */
-void
-ToriPlatform_WorkerThread_Release(
-    struct ToriPlatform_WorkerThread* thread,
-    int channel);
-
-/* Does `channel` hold it now? */
-int
-ToriPlatform_WorkerThread_Held(
-    struct ToriPlatform_WorkerThread const* thread,
-    int channel);
-
-/* Post one wire block on `channel` (which holds the thread). MOVES it. */
+/* Post one wire block to the subsystem on `channel` (the thread is running:
+ * ToriPlatform_WorkerThread_Worker). MOVES it. */
 void
 ToriPlatform_WorkerThread_Post(
     struct ToriPlatform_WorkerThread* thread,
     int channel,
     struct TaskWorker_Wire* wire);
 
-/* One block `channel` was sent back, or NULL. The caller owns it. */
+/* One block the subsystem on `channel` sent back, or NULL. The caller owns it. */
 struct TaskWorker_Wire*
 ToriPlatform_WorkerThread_Take(
     struct ToriPlatform_WorkerThread* thread,
     int channel);
 
-/* PLATFORM_WORKER_STARTING / READY / DEAD, or TORIPLATFORM_WORKER_THREAD_NONE.
- * A thread seen DEAD is lost for the session. */
+/* PLATFORM_WORKER_STARTING / READY / DEAD, or TORIPLATFORM_WORKER_THREAD_NONE
+ * (not started). A thread seen DEAD is lost for the session. */
 int
 ToriPlatform_WorkerThread_State(struct ToriPlatform_WorkerThread* thread);
 
@@ -115,7 +106,7 @@ ToriPlatform_WorkerThread_Kill(struct ToriPlatform_WorkerThread* thread);
 
 /* The run may use the thread this frame (not frame-locked): set by the App
  * once a frame (where it pumps the TaskWorker service), read by every
- * channel's sender. 1 until set. */
+ * subsystem's sender. 1 until set. */
 void
 ToriPlatform_WorkerThread_SetAllowed(
     struct ToriPlatform_WorkerThread* thread,

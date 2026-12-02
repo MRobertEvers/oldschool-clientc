@@ -27,13 +27,14 @@
  *   7. Missing persisted data: a store that does not hold the effect answers
  *      MISSING; the client "fetches" it on the game thread and sends the
  *      record; the answer is the stored one.
- *   8. Idle termination: a worker with no conversation for the idle limit is
- *      stopped; the next detached open starts another.
+ *   8. The thread is the platform's: a task subsystem with no conversation
+ *      for a long time leaves the worker thread running, and the next
+ *      detached open uses that thread (no second start).
  *   9. Time-sharing: a short job sent after a long one on the same worker
  *      replies first.
  *  10. Stress: hundreds of conversations at once, detached and attached,
- *      some freed mid-flight, some asked again attached, under a short idle
- *      limit so the worker stops and starts between rounds; every survivor's
+ *      some freed mid-flight, some asked again attached, the rounds on one
+ *      thread with quiet gaps between them; every survivor's
  *      reply is the inline one and nothing leaks (TORIRS_TASKWORKER_STRESS
  *      sets the rounds).
  *
@@ -621,7 +622,6 @@ fixture_open_cache(
      * placement where a real one runs TaskWorker_Inline); the two
      * implementations' tests run on the session's kind. */
     fx->service = s_real_service ? TaskWorker_ServiceNew(&config) : TaskWorker_ServiceNewTest(&config);
-    TaskWorker_ServiceSetIdleMs(fx->service, UINT64_MAX);
     fx->attached.io->workers = fx->service;
     fx->detached.io->workers = fx->service;
     fx->now_ms = 1000;
@@ -1502,28 +1502,24 @@ test_worker_lost_after_missing(char const* root)
 }
 
 static void
-test_idle_termination(char const* root)
+test_idle_keeps_thread(char const* root)
 {
     struct Fixture fx;
     struct Result r = { 0 };
 
-    printf("TEST: a worker idle past the limit is stopped; the next detached open starts one\n");
+    printf("TEST: an idle task subsystem leaves the platform's thread up; the next detached open uses it\n");
     fixture_open(&fx, root, NULL);
-    TaskWorker_ServiceSetIdleMs(fx.service, 50);
     run_one(&fx, 1, 1, client_new(SCRIPT_ECHO, &r));
-    CHECK(TaskWorker_ServiceHasWorker(fx.service), "the worker stopped at once");
-    TaskWorker_ServicePump(fx.service, 1, fx.now_ms + 10);
-    CHECK(TaskWorker_ServiceHasWorker(fx.service), "the worker stopped before the limit");
-    TaskWorker_ServicePump(fx.service, 1, fx.now_ms + 1000);
-    CHECK(!TaskWorker_ServiceHasWorker(fx.service), "the worker was not stopped when idle");
+    CHECK(TaskWorker_ServiceHasWorker(fx.service), "no thread after a detached open");
+    /* An hour with no conversation. */
+    TaskWorker_ServicePump(fx.service, 1, fx.now_ms + 3600u * 1000u);
+    CHECK(TaskWorker_ServiceHasWorker(fx.service), "the idle task subsystem took the thread down");
     result_free(&r);
-    fx.now_ms += 1000;
+    fx.now_ms += 3600u * 1000u;
     run_one(&fx, 1, 1, client_new(SCRIPT_ECHO, &r));
-    CHECK(r.placement == TASKWORKER_IMPL_THREADED && r.replies == 2, "after the stop, no thread conversation");
-    CHECK(TaskWorker_ServiceStats(fx.service)->workers_started == 2 &&
-              TaskWorker_ServiceStats(fx.service)->workers_stopped == 1,
-        "started %d stopped %d", TaskWorker_ServiceStats(fx.service)->workers_started,
-        TaskWorker_ServiceStats(fx.service)->workers_stopped);
+    CHECK(r.placement == TASKWORKER_IMPL_THREADED && r.replies == 2, "after the quiet hour, no thread conversation");
+    CHECK(TaskWorker_ServiceStats(fx.service)->workers_started == 1, "the thread was started %d times",
+        TaskWorker_ServiceStats(fx.service)->workers_started);
     result_free(&r);
     fixture_close(&fx);
 }
@@ -1591,7 +1587,6 @@ test_stress(char const* root)
     printf("TEST: stress: %d round(s) of %d conversations, frees and attached re-asks mid-flight\n", rounds,
         STRESS_CLIENTS);
     fixture_open(&fx, root, NULL);
-    TaskWorker_ServiceSetIdleMs(fx.service, 5);
     {
         struct TestClient* c = client_new(SCRIPT_ECHO, &ref);
 
@@ -1672,8 +1667,8 @@ test_stress(char const* root)
                 differ++;
             result_free(&results[i]);
         }
-        /* Let the dropped replies land, then the idle stop. */
-        for( int p = 0; p < 2000 && TaskWorker_ServiceHasWorker(fx.service); p++ )
+        /* Let the dropped replies land: a quiet gap before the next round. */
+        for( int p = 0; p < 200; p++ )
         {
             fx.now_ms += 10;
             TaskWorker_ServicePump(fx.service, 1, fx.now_ms);
@@ -1682,8 +1677,8 @@ test_stress(char const* root)
     }
     CHECK(differ == 0, "%d of %d survivors' replies differ from the inline one", differ, survivors);
     CHECK(TaskWorker_ServiceStats(fx.service)->workers_started >= 1, "the stress never used a thread");
-    printf("   %d survivor(s); workers started %d, stopped %d; replies dropped %d; restarts %d\n", survivors,
-        TaskWorker_ServiceStats(fx.service)->workers_started, TaskWorker_ServiceStats(fx.service)->workers_stopped,
+    printf("   %d survivor(s); workers started %d; replies dropped %d; restarts %d\n", survivors,
+        TaskWorker_ServiceStats(fx.service)->workers_started,
         TaskWorker_ServiceStats(fx.service)->replies_dropped, TaskWorker_ServiceStats(fx.service)->restarts);
     result_free(&ref);
     fixture_close(&fx);
@@ -2137,7 +2132,6 @@ main(
     long after;
 
     unsetenv("TORIRS_WORKERS");
-    unsetenv("TORIRS_WORKER_IDLE_MS");
     before = (long)__atomic_load_n(&ToriMem_Net()->live_blocks, __ATOMIC_RELAXED);
     test_same_bytes_every_placement(root);
     test_sample_decode(root);
@@ -2151,7 +2145,7 @@ main(
     test_worker_lost(root);
     test_missing_persisted_data(root);
     test_worker_lost_after_missing(root);
-    test_idle_termination(root);
+    test_idle_keeps_thread(root);
     test_time_sharing(root);
     test_stress(root);
     test_two_implementations(root);

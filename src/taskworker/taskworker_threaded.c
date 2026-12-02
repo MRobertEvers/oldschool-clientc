@@ -1,6 +1,7 @@
 /*
- * TaskWorker_Threaded: the service's thread end (the worker's start, idle
- * stop and loss; posting and taking blocks; admission; the conversations)
+ * TaskWorker_Threaded: the service's thread end (the task subsystem's
+ * sender on the platform's worker thread: the thread's loss, posting and
+ * taking blocks, admission, the conversations)
  * and the client's side of a conversation with a worker thread. See
  * taskworker.h.
  */
@@ -17,17 +18,12 @@ struct TaskWorker_Service*
 TaskWorker_ServiceNew(struct TaskWorker_StoreConfig const* config)
 {
     struct TaskWorker_Service* service;
-    char const* idle;
 
     assert(config);
     service = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*service));
     assert(service);
     service->config = *config;
     service->config.dir[sizeof(service->config.dir) - 1] = '\0';
-    service->idle_ms = TASKWORKER_IDLE_MS;
-    idle = getenv("TORIRS_WORKER_IDLE_MS");
-    if( idle && idle[0] )
-        service->idle_ms = (uint64_t)strtoull(idle, NULL, 10);
     ToriRS_TriggerOwner_Init(&service->thread_owner, TORIRS_OWNER_EXTERNAL, "worker thread");
     ToriRS_TriggerOwner_Init(&service->store_owner, TORIRS_OWNER_EXTERNAL, "store");
     return service;
@@ -65,17 +61,6 @@ service_thread(struct TaskWorker_Service* service)
     return service->thread;
 }
 
-/* The TASKS channel lets go of the thread (it stops when no channel holds it). */
-static void
-service_stop_worker(struct TaskWorker_Service* service)
-{
-    if( !service->worker )
-        return;
-    ToriPlatform_WorkerThread_Release(service->thread, TORIPLATFORM_WORKER_CHANNEL_TASKS);
-    service->worker = NULL;
-    service->stats.workers_stopped++;
-}
-
 void
 TaskWorker_ServiceFree(struct TaskWorker_Service* service)
 {
@@ -83,7 +68,7 @@ TaskWorker_ServiceFree(struct TaskWorker_Service* service)
         return;
     for( int i = 0; i < service->conversation_count; i++ )
         assert(!service->conversations[i].client && "a client outlived its worker service");
-    service_stop_worker(service);
+    service->worker = NULL;
     if( service->owns_thread )
         ToriPlatform_WorkerThread_Free(service->thread);
     TaskWorker_ProgramFree(service->inline_program);
@@ -92,15 +77,6 @@ TaskWorker_ServiceFree(struct TaskWorker_Service* service)
     ToriRS_TriggerOwner_End(&service->store_owner, 0);
     ToriMem_Free(ToriMem_Assets(), service->conversations);
     ToriMem_Free(ToriMem_Assets(), service);
-}
-
-void
-TaskWorker_ServiceSetIdleMs(
-    struct TaskWorker_Service* service,
-    uint64_t idle_ms)
-{
-    assert(service);
-    service->idle_ms = idle_ms;
 }
 
 struct TaskWorker_Stats const*
@@ -120,10 +96,10 @@ TaskWorker_ServicePrintStats(struct TaskWorker_Service const* service)
     fprintf(stderr,
         "taskworker: opens %d thread %d inline %d serial; asks %d thread %d inline %d serial; replies %d "
         "(dropped %d); threads lost %d (locked %d); restarts %d; refused for room %d; lost %d; workers "
-        "started %d stopped %d%s; blocks %llu\n",
+        "started %d%s; blocks %llu\n",
         st->opens_thread, st->opens_inline, st->opens_serial, st->sends_thread, st->asks_inline, st->sends_serial,
         st->replies_thread, st->replies_dropped, st->threads_lost, st->locked_restarts, st->restarts,
-        st->refused_room, st->lost, st->workers_started, st->workers_stopped, st->no_worker ? " (none given)" : "",
+        st->refused_room, st->lost, st->workers_started, st->no_worker ? " (none given)" : "",
         (unsigned long long)TaskWorker_Threaded_BlocksMade());
 }
 
@@ -233,15 +209,15 @@ taskworker_threaded_worker(
         uint32_t generation = 0;
 
         /* The thread's start makes the statics ready (TaskWorker_PrepareStatics). */
-        service->worker =
-            ToriPlatform_WorkerThread_Acquire(service_thread(service), TORIPLATFORM_WORKER_CHANNEL_TASKS, &generation);
+        service->worker = ToriPlatform_WorkerThread_Worker(service_thread(service), &generation);
         if( !service->worker )
         {
             service->worker_lost = 1;
             return NULL;
         }
-        /* A thread started since the program was configured (by this channel
-         * or another) has a program that has not been: CONFIG first. */
+        /* A thread started since the program was configured (for this
+         * subsystem or another) has a program that has not been: CONFIG
+         * first. */
         if( generation != service->thread_generation )
         {
             struct TaskWorker_Wire* config;
@@ -278,8 +254,6 @@ service_conversation_remove(
     assert(service->admitted_bytes >= conversation->peak_bytes);
     service->admitted_bytes -= conversation->peak_bytes;
     service->conversations[at] = service->conversations[--service->conversation_count];
-    if( service->conversation_count == 0 )
-        service->idle_since_ms = service->now_ms;
 }
 
 static uint32_t
@@ -349,7 +323,9 @@ service_lose_worker(struct TaskWorker_Service* service)
     /* What it had sent and was not taken goes with it. */
     while( (wire = ToriPlatform_WorkerThread_Take(service->thread, TORIPLATFORM_WORKER_CHANNEL_TASKS)) )
         ToriMem_Free(ToriMem_Net(), wire);
-    service_stop_worker(service);
+    /* The thread is lost for every subsystem: the platform's
+     * (ToriPlatform_WorkerThread_Lost); this service stops using it. */
+    service->worker = NULL;
     while( service->conversation_count > 0 )
     {
         struct TaskWorker_Conversation* c = &service->conversations[0];
@@ -446,9 +422,6 @@ TaskWorker_ServicePump(
         if( ToriRS_Trigger_Primed(&client->wake) )
             ToriRS_Trigger_Fire(&client->wake);
     }
-    if( service->conversation_count == 0 && service->idle_ms != UINT64_MAX &&
-        now_ms - service->idle_since_ms >= service->idle_ms )
-        service_stop_worker(service);
 }
 
 /* ---- TaskWorker_Threaded: the client's side ---------------------------------------- */

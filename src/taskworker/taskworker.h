@@ -475,12 +475,11 @@ TaskWorker_ProgramReadNow(
  * The decoded reference table of on-disk `table`, as this program last kept
  * it (TaskWorker_ProgramKeepRefTable), or NULL. A program decodes a table
  * once; the halves it hosts share it read-only, and it is kept until the
- * program ends (for a worker thread, its idle stop; for the game thread's
+ * program ends (for a worker thread, the thread's end; for the game thread's
  * program, the session) or the store is replaced under it
  * (TaskWorker_ProgramStoreReplaced: a new cache generation, noticed by the
  * harness). A CACHE_INVALIDATE of one table inside a generation is not seen
- * here: a reloaded effect's file count can be stale until the worker's idle
- * stop. The sound pair is safe across JS5 hydration (a group the table does
+ * here: a reloaded effect's file count can be stale until the thread ends. The sound pair is safe across JS5 hydration (a group the table does
  * not list answers MISSING, and the client reads it on the game thread).
  */
 struct RSCache_ReferenceTable*
@@ -968,8 +967,8 @@ struct TaskWorker_Stats
     int threads_lost;
     /* Opens a thread was refused for want of admission room alone. */
     int refused_room;
+    /* Thread starts this service configured its program on. */
     int workers_started;
-    int workers_stopped;
     /* The platform gave no worker (asked, and its budget was 0). */
     int no_worker;
 };
@@ -991,32 +990,25 @@ TaskWorker_ServiceUseThread(
     struct TaskWorker_Service* service,
     struct ToriPlatform_WorkerThread* thread);
 
-/* Stops its worker; every client must have closed first (asserts). */
+/* Every client must have closed first (asserts). Stops the thread only if it
+ * is the service's own (a test's); the App's is the App's to stop. */
 void
 TaskWorker_ServiceFree(struct TaskWorker_Service* service);
 
 /*
  * The game thread's turn, every pump: land every reply that has arrived (the
  * client's wake fires; one for a conversation that was dropped is freed),
- * notice a worker that died (its clients wake and end LOST), and stop a
- * worker idle for longer than the idle limit. `threads_allowed`: may a new
- * open go to a thread now (the App: not frame-locked). `now_ms`: a monotonic
- * clock, for the idle limit.
+ * and notice a worker that died (its clients wake and end LOST). An idle
+ * service leaves the thread up: the thread is the platform's
+ * (platform/platform_worker_thread.h), stopped only with the App.
+ * `threads_allowed`: may a new open go to a thread now (the App: not
+ * frame-locked). `now_ms`: a monotonic clock (the service's now).
  */
 void
 TaskWorker_ServicePump(
     struct TaskWorker_Service* service,
     int threads_allowed,
     uint64_t now_ms);
-
-/* Stop a worker after this long with no conversation (default
- * TASKWORKER_IDLE_MS; TORIRS_WORKER_IDLE_MS overrides). */
-void
-TaskWorker_ServiceSetIdleMs(
-    struct TaskWorker_Service* service,
-    uint64_t idle_ms);
-
-#define TASKWORKER_IDLE_MS 30000
 
 /* Counters (tests, the exit report). */
 struct TaskWorker_Stats const*

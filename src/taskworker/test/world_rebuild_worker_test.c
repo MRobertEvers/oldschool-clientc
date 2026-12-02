@@ -597,7 +597,6 @@ main(
      * thread -- a real service would send the attached one to the world job's
      * own build, which this test does not link. */
     fx.service = TaskWorker_ServiceNewTest(&config);
-    TaskWorker_ServiceSetIdleMs(fx.service, UINT64_MAX);
     fx.attached.io->workers = fx.service;
     fx.detached.io->workers = fx.service;
     fx.now_ms = 1000;
@@ -629,7 +628,6 @@ main(
                 {
                     TaskWorker_ServiceFree(fx.service);
                     fx.service = TaskWorker_ServiceNew(&config);
-                    TaskWorker_ServiceSetIdleMs(fx.service, UINT64_MAX);
                     fx.attached.io->workers = fx.service;
                     fx.detached.io->workers = fx.service;
                     TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);

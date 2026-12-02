@@ -1,12 +1,12 @@
 /*
- * The worker thread, the game thread's end: one platform thread shared by
- * channels. See platform_worker_thread.h (what the thread is, its channels,
- * who may send on each).
+ * The platform's worker thread, the game thread's end. See
+ * platform_worker_thread.h (what the platform owns, the subsystems, who may
+ * send to each).
  *
- * The thread itself is the platform's (Platform_Worker_*: a pthread, a Win32
- * thread, a Web Worker); this keeps which channels hold it, starts it for the
- * first and stops it after the last, and sorts the blocks it sends back into
- * one queue per channel, in the order they came.
+ * The thread itself is a platform mailbox (Platform_Worker_*: a pthread, a
+ * Win32 thread, a Web Worker). This starts it at the first need, keeps it
+ * for the session, stops it at the end, and sorts the blocks it sends back
+ * into one queue per subsystem, in the order they came.
  */
 #include "platform/platform_worker_thread.h"
 
@@ -28,7 +28,6 @@ struct ToriPlatform_WorkerThread
 {
     struct Platform_Worker* worker;
     uint32_t generation;
-    int held[TORIPLATFORM_WORKER_CHANNEL_COUNT];
     struct WorkerThreadQueue inbox[TORIPLATFORM_WORKER_CHANNEL_COUNT];
     int budget_asked;
     struct Platform_WorkerBudget budget;
@@ -127,14 +126,11 @@ ToriPlatform_WorkerThread_Budget(struct ToriPlatform_WorkerThread* thread)
 }
 
 struct Platform_Worker*
-ToriPlatform_WorkerThread_Acquire(
+ToriPlatform_WorkerThread_Worker(
     struct ToriPlatform_WorkerThread* thread,
-    int channel,
     uint32_t* generation)
 {
     assert(thread);
-    assert(channel >= 0);
-    assert(channel < TORIPLATFORM_WORKER_CHANNEL_COUNT);
     if( thread->lost || ToriPlatform_WorkerThread_Budget(thread)->workers <= 0 )
         return NULL;
     if( !thread->worker )
@@ -150,38 +146,9 @@ ToriPlatform_WorkerThread_Acquire(
         }
         thread->generation++;
     }
-    thread->held[channel] = 1;
     if( generation )
         *generation = thread->generation;
     return thread->worker;
-}
-
-void
-ToriPlatform_WorkerThread_Release(
-    struct ToriPlatform_WorkerThread* thread,
-    int channel)
-{
-    assert(thread);
-    assert(channel >= 0);
-    assert(channel < TORIPLATFORM_WORKER_CHANNEL_COUNT);
-    thread->held[channel] = 0;
-    /* What it sent this channel and was not taken goes with the hold. */
-    queue_free(&thread->inbox[channel]);
-    for( int c = 0; c < TORIPLATFORM_WORKER_CHANNEL_COUNT; c++ )
-        if( thread->held[c] )
-            return;
-    thread_stop(thread);
-}
-
-int
-ToriPlatform_WorkerThread_Held(
-    struct ToriPlatform_WorkerThread const* thread,
-    int channel)
-{
-    assert(thread);
-    assert(channel >= 0);
-    assert(channel < TORIPLATFORM_WORKER_CHANNEL_COUNT);
-    return thread->held[channel] && thread->worker != NULL;
 }
 
 void
@@ -195,7 +162,6 @@ ToriPlatform_WorkerThread_Post(
     assert(channel >= 0);
     assert(channel < TORIPLATFORM_WORKER_CHANNEL_COUNT);
     assert(thread->worker);
-    assert(thread->held[channel]);
     wire->channel = channel;
     Platform_Worker_Post(thread->worker, wire, (int)sizeof(*wire) + wire->size);
 }
@@ -216,11 +182,7 @@ ToriPlatform_WorkerThread_Take(
     {
         assert(wire->channel >= 0);
         assert(wire->channel < TORIPLATFORM_WORKER_CHANNEL_COUNT);
-        /* A channel that let go of the thread gets nothing more. */
-        if( !thread->held[wire->channel] )
-            ToriMem_Free(ToriMem_Net(), wire);
-        else
-            queue_push(&thread->inbox[wire->channel], wire);
+        queue_push(&thread->inbox[wire->channel], wire);
     }
     return queue_pop(&thread->inbox[channel]);
 }

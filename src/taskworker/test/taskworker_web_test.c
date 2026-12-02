@@ -133,7 +133,6 @@ twt_init(int threads)
     /* The machinery's test: a test service (the serialized placement where a
      * session would run TaskWorker_Inline, whose page reads the store). */
     s_service = TaskWorker_ServiceNewTest(&config);
-    TaskWorker_ServiceSetIdleMs(s_service, UINT64_MAX);
     s_attached = ToriRS_TaskQueue_New();
     s_detached = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetDeferred(s_detached);

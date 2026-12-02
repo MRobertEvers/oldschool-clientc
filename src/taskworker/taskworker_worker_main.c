@@ -1,12 +1,13 @@
 /*
- * The worker module's entry (torirs_worker_module.js / .wasm): the worker
- * thread's host (platform/platform_worker_host.h: the task runner's worker
- * program, taskworker.h, and the IO harness's commands, a channel each),
- * driven by torirs_worker.js in a Web Worker. This module links the worker program, the pairs, the cache format, the world
+ * The worker module's entry (torirs_worker_module.js / .wasm): the
+ * platform's worker loop (platform/platform_worker_host.h) in the platform's
+ * Web Worker, driven by torirs_worker.js -- the task subsystem
+ * (taskworker.h's worker program) and the IO subsystem
+ * (platform_worker_decode.h) registered on it. This module links the worker program, the pairs, the cache format, the world
  * builder and the loading path, and nothing of the App, the network or a
  * renderer: a worker half that named one would not link here.
  *
- * The host is this module's one root: one module instance is one worker.
+ * The loop is this module's one root: one module instance is one worker thread.
  * Its runner (TaskWorker_ProgramRunner) is the game thread's loading path --
  * Assets, loaders, load tasks, the dat2 provider -- linked from the page's
  * objects (makefile WEB_WORKER_ARCHIVE).
@@ -15,6 +16,7 @@
 #include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_worker_host.h"
+#include "platform/platform_worker_thread.h"
 #include "taskworker/taskworker.h"
 
 #include <assert.h>
@@ -90,7 +92,7 @@ EMSCRIPTEN_KEEPALIVE void
 tw_store_replaced(void)
 {
     assert(s_host);
-    TaskWorker_ProgramStoreReplaced(ToriPlatform_WorkerHost_Program(s_host));
+    TaskWorker_ProgramStoreReplaced(ToriPlatform_WorkerHost_State(s_host, TORIPLATFORM_WORKER_CHANNEL_TASKS));
 }
 
 /* The most the program has held, and what it holds now (ToriMem_WorkerCap). */
@@ -110,7 +112,7 @@ EMSCRIPTEN_KEEPALIVE int
 tw_hosted(void)
 {
     assert(s_host);
-    return TaskWorker_ProgramHosted(ToriPlatform_WorkerHost_Program(s_host));
+    return TaskWorker_ProgramHosted(ToriPlatform_WorkerHost_State(s_host, TORIPLATFORM_WORKER_CHANNEL_TASKS));
 }
 
 int

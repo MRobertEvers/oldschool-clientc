@@ -844,3 +844,57 @@ TaskWorker_ProgramTakeReply(struct TaskWorker_Program* program)
     program->outbox_count--;
     return wire;
 }
+
+/* ---- the task subsystem's row on the platform's worker thread --------------- */
+
+/*
+ * THE TASK SUBSYSTEM (platform/platform_worker.h): the worker program, one of
+ * the subsystems the platform's worker thread runs. The platform starts it
+ * with the thread, gives it a turn of a slice per hosted half, and stops it
+ * with the thread; this subsystem never starts, stops or owns the thread.
+ * Its blocks are the TaskWorker service's (taskworker_threaded.c), on
+ * TORIPLATFORM_WORKER_CHANNEL_TASKS.
+ */
+static void*
+task_subsystem_start(void)
+{
+    return TaskWorker_ProgramNew();
+}
+
+static void
+task_subsystem_stop(void* state)
+{
+    TaskWorker_ProgramFree(state);
+}
+
+static void
+task_subsystem_message(
+    void* state,
+    struct TaskWorker_Wire* wire)
+{
+    TaskWorker_ProgramMessage(state, wire);
+}
+
+static int
+task_subsystem_turn(
+    void* state,
+    uint64_t slice_us)
+{
+    return TaskWorker_ProgramTurn(state, slice_us);
+}
+
+static struct TaskWorker_Wire*
+task_subsystem_take_reply(void* state)
+{
+    return TaskWorker_ProgramTakeReply(state);
+}
+
+struct ToriPlatform_WorkerSubsystem const TaskWorker_Subsystem = {
+    .name = "tasks",
+    .channel = TORIPLATFORM_WORKER_CHANNEL_TASKS,
+    .start = task_subsystem_start,
+    .stop = task_subsystem_stop,
+    .message = task_subsystem_message,
+    .turn = task_subsystem_turn,
+    .take_reply = task_subsystem_take_reply,
+};

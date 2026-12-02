@@ -2,32 +2,24 @@
 #define PLATFORM_WORKER_HOST_H
 
 /*
- * THE WORKER THREAD, THE WORKER'S END: what runs on the thread the platform
- * gives (platform_worker_pthread.c / platform_worker_win32.c call it from
- * their thread; the browser's worker module, taskworker_worker_main.c, from
- * its Web Worker). One host per thread. It serves every channel of
- * platform_worker_thread.h:
+ * THE PLATFORM'S WORKER LOOP, the worker thread's end. The platform runs it
+ * on the thread it owns: platform_worker_pthread.c / platform_worker_win32.c
+ * from their thread, the browser's worker module (taskworker_worker_main.c,
+ * its entry points) from the platform's Web Worker. One host per thread.
  *
- *   TASKS   the task runner's channel: a TaskWorker program (taskworker.h)
- *           hosting worker halves; its turn is a slice per half
- *           (TASKWORKER_TURN_SLICE_US).
- *   IO      the platform IO harness's commands (platform_worker_decode.h):
- *           each one small and bounded -- one stored archive read and
- *           decompressed.
- *
- * A message is routed by its wire header's `channel`; a reply carries its
- * channel back. Each turn serves the IO channel first (what is ready of its
- * commands, one at a time, within one slice) and then gives the task runner
- * its slice, so a long task step does not starve a command the game thread
- * is about to need, and a burst of commands does not starve a rebuild.
- * Everything the host holds is counted against the thread's cap
- * (ToriMem_WorkerCap, 128 MB), all channels together.
+ * It starts every registered subsystem (platform_worker.h, struct
+ * ToriPlatform_WorkerSubsystem; the rows are listed in
+ * platform_worker_host.c) when the thread starts and stops them when it
+ * ends; routes each block by its wire header's `channel` to its subsystem;
+ * gives every subsystem a turn of one slice, in turn; and sends back their
+ * replies with their channel. Registered now: the task subsystem
+ * (taskworker_threaded_program.c). Everything they hold is counted against
+ * the thread's cap (ToriMem_WorkerCap, 128 MB), all subsystems together.
  */
 
 #include <stdint.h>
 
 struct TaskWorker_Wire;
-struct TaskWorker_Program;
 struct ToriPlatform_WorkerHost;
 
 struct ToriPlatform_WorkerHost*
@@ -50,9 +42,12 @@ ToriPlatform_WorkerHost_Turn(struct ToriPlatform_WorkerHost* host);
 struct TaskWorker_Wire*
 ToriPlatform_WorkerHost_TakeReply(struct ToriPlatform_WorkerHost* host);
 
-/* The task runner channel's program (the browser module's stats and store
- * replacement reach it here). */
-struct TaskWorker_Program*
-ToriPlatform_WorkerHost_Program(struct ToriPlatform_WorkerHost* host);
+/* The state of the subsystem on `channel` (what its start returned): the
+ * browser module's stats and store replacement reach the task subsystem's
+ * program here. */
+void*
+ToriPlatform_WorkerHost_State(
+    struct ToriPlatform_WorkerHost* host,
+    int channel);
 
 #endif

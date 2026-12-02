@@ -183,8 +183,6 @@ struct TaskWorker_Service
     int worker_lost;
     int threads_allowed;
     uint64_t now_ms;
-    uint64_t idle_since_ms;
-    uint64_t idle_ms;
     uint32_t next_conversation;
     struct TaskWorker_Conversation* conversations;
     int conversation_count;
