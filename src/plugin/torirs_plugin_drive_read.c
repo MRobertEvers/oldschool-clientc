@@ -473,7 +473,7 @@ drive_read_plain(char const* src, char* out, size_t cap)
 
 /*
  * api_drive.widget_find_op(layer, op, name) -> result, {handle, node, op,
- * label, x, y, width, height, presented}: the component under `layer` (its
+ * option, x, y, width, height, presented}: the component under `layer` (its
  * whole subtree, clientscript children included) whose right-click op `op`
  * reads exactly `op` and whose option name contains `name` (nil: any),
  * markup dropped -- the row a player would pick, read from the tree instead
