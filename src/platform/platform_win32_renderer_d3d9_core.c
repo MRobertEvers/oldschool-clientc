@@ -6951,8 +6951,8 @@ d3d9_bake_upload(
     return 1u;
 }
 
-/* Its side's pages claimed once, before the first bake, for every add plus an
- * eighth. */
+/* Its side's pages claimed once, before the first bake, for every add exactly
+ * as placed (trspk_world_build_stage_reserve_wanted: no headroom). */
 static void
 d3d9_bake_stage_reserve(
     void* ctx,

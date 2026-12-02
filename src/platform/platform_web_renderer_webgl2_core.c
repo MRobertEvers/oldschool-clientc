@@ -1710,10 +1710,12 @@ es3_world_clear(
 }
 
 /*
- * STAGE_BEGIN: the next scene's build, beside the drawn one. Its GPU buffer
- * is made when the bake scheduler reserves the stage's size, before its
- * first bake (es3_bake_stage_reserve); the previous build's went back one
- * frame after the last swap (es3_bake_stage_release).
+ * STAGE_BEGIN: the next scene's build, beside the drawn one. It holds no GPU
+ * buffer of its own size: its vertices go into THE GPU POOL's arenas
+ * (core/trspk_bake.h), taken as its upload reaches them, the CPU copy sized
+ * once before its first bake (es3_bake_stage_reserve). A retired build a swap
+ * left is given back first (trspk_bake_release_retired), as the next frame
+ * step would have.
  */
 void
 es3_world_stage_begin(
@@ -1736,12 +1738,13 @@ es3_world_stage_begin(
 }
 
 /*
- * SWAP: the stage becomes the drawn build, with its GPU buffer. What it had
- * not baked yet bakes as the drawn build's would -- in the after-frame bake, the
- * poses its draws held back first (core/trspk_bake.h) -- and what it baked but had not uploaded goes with this frame's
- * upload. The retired build's CPU storage and GPU buffer are released by the
- * next frame's step (es3_bake_stage_release); in TORIRS_LOW_MEMORY the GPU
- * buffer goes here, before the new build's buffer is sized.
+ * SWAP: the stage becomes the drawn build, with its arenas (the pool's lists
+ * change places in trspk_bake_event). What it had not baked yet bakes as the
+ * drawn build's would -- in the after-frame bake, the poses its draws held
+ * back first (core/trspk_bake.h) -- and what it baked but had not uploaded
+ * goes with this frame's upload. The retired build's CPU storage goes, and
+ * its arenas become spares held past its last draw, at the next frame step
+ * (es3_bake_stage_release), or at a STAGE_BEGIN before it.
  */
 void
 es3_world_swap(

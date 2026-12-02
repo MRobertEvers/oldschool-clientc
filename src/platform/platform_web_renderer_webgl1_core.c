@@ -2220,8 +2220,8 @@ es2_bake_upload(
     }
 }
 
-/* Its side's pages claimed once, before the first bake, for every add plus an
- * eighth. */
+/* Its side's pages claimed once, before the first bake, for every add exactly
+ * as placed (trspk_world_build_stage_reserve_wanted: no headroom). */
 static void
 es2_bake_stage_reserve(
     void* ctx,
