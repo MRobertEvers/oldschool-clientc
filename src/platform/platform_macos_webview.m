@@ -602,6 +602,19 @@ mac_url_is_below(NSURL* url, NSURL* root)
 
 @end
 
+/*
+ * TORIRS_WINDOW_HIDDEN=1 (platform_sdl2.c: a real window that is never shown).
+ * Such a window gets no rail: the rail is a child window, and ordering a child
+ * in puts its parent on screen with it. Every "hidden" test client was
+ * standing on the owner's desktop, 42 points wider than asked (2026-12-02).
+ */
+static bool
+mac_window_hidden(void)
+{
+    char const* env = getenv("TORIRS_WINDOW_HIDDEN");
+    return env && env[0] && env[0] != '0';
+}
+
 bool
 PlatformWindow_PluginBrowserEnsure(struct PlatformWindow* platform)
 {
@@ -609,6 +622,8 @@ PlatformWindow_PluginBrowserEnsure(struct PlatformWindow* platform)
         return false;
     if( g_mac_browser )
         return g_mac_browser.platform == platform && !g_mac_browser.failed;
+    if( mac_window_hidden() )
+        return false;
     if( !PlatformWindow_ChromeRailOpen(
             platform, MAC_BROWSER_RAIL_POINTS, "Plugins") )
         return false;
