@@ -520,6 +520,19 @@ Task_AppBoot_Run(
     RS_Audio_SetSoundscapes(&app->audio, &app->soundscapes);
 
     /*
+     * The world map's areas, as the reference's boot builds its world map
+     * (load state class78.field658, Statics.java:38805-38823: every area
+     * definition parsed in one call, class652.method13748). Every world map
+     * script op then answers at once, as the reference's do; the map's
+     * composite half (surface, icons, overview) is loaded only when a script
+     * first shows the map, detached (Task_WorldMapContinuation). dat2 only: a
+     * dat1 cache has no world map, and a branch whose table 19 is not the map
+     * loads nothing (Task_Dat2WorldMapAreasLoad).
+     */
+    if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
+        PT_TASK_AWAITSELF_IF(CreateTask_WorldMapAreasLoad(app->provider));
+
+    /*
      * The settings the player chose last launch, before anything reads one.
      *
      * Volumes are device settings: no packet carries them to a server and none

@@ -103,6 +103,12 @@ struct UITreeEmitDesc
      * pointer, same-frame lifetime (like `minimap_dots`). */
     struct UITreeWorldMapTile const* worldmap_tiles;
     int worldmap_tile_count;
+    /** WORLDMAP, while the map is not loaded: the loading bar's primitives,
+     * drawn after the tiles (there are none then). Host-owned, same-frame
+     * lifetime; the desc is refreshed by a full walk only (worldmap_tiles is
+     * set whenever these are). */
+    struct UITreeEntityOverlay const* worldmap_loading_items;
+    int worldmap_loading_count;
     /** DEBUG_OVERLAY: the retained display list, handed on by pointer — it is
      * rebuilt only when a widget changed, so a steady overlay costs one pointer
      * copy per frame. Owned by the host's ToriRSChrome. */

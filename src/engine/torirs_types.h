@@ -1115,11 +1115,28 @@ struct ToriRS_WorldMapArea
     int overview_height;
 };
 
-/** Every world map area in the cache — one object, loaded once. */
+/**
+ * Every world map area in the cache — one object, loaded in two halves, as the
+ * reference loads it.
+ *
+ * THE AREAS ("details": names, origin, zoom, sections, bounds) are decoded at
+ * boot (Task_Dat2WorldMapAreasLoad; reference boot state class78.field658,
+ * Statics.java:38805-38823, class652.method13748), so every world map script
+ * op that reads an area answers at once. THE COMPOSITE ("compositemap": the
+ * surface's region sources and the element icons; "compositetexture": the
+ * overview PNGs) is decoded only when the map is first shown, detached and
+ * sliced, and filled into these same area records in place: an area's
+ * region_sources, icons and overview_pixels are empty until then, and
+ * `composite_loaded` says when they are not (what WORLDMAP_ISLOADED reports).
+ * The records never move, so a pointer to an area taken before the fill stays
+ * good after it.
+ */
 struct ToriRS_WorldMapAreas
 {
     struct ToriRS_WorldMapArea* areas;
     int count;
+    /** 1 once every area's composite half is filled in. */
+    int composite_loaded;
 };
 
 /** Map element config ("mapFunctions", config group 35). */

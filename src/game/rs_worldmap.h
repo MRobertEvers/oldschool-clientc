@@ -18,12 +18,25 @@ struct RS_WorldMapIdSet
  * View state for the world map interface: which area is shown, where it is
  * looking, and which elements flash or are hidden. The areas themselves are
  * owned by the cache provider; this only borrows them.
+ *
+ * The areas arrive in two halves (struct ToriRS_WorldMapAreas): the areas at
+ * boot, the composite (surface, icons, overview) when the map is first shown.
+ * Until the composite is APPLIED here the map is "not loaded", as the
+ * reference's is while its loader is under 100 (class652.method13768): it
+ * draws the loading bar, ignores the mouse, and WORLDMAP_ISLOADED,
+ * _FINDNEARESTELEMENT and _LISTELEMENT_START answer 0 / -1 / -1,-1. Every
+ * other op reads the areas and answers as soon as they are here.
  */
 struct RS_WorldMapState
 {
     struct CacheProvider* provider;
     struct ToriRS_WorldMapAreas* areas;
     struct ToriRS_WorldMapArea* current_area;
+    /* The composite half is on the areas and this state has taken it
+     * (RS_WorldMap_ApplyComposite): the map is loaded. */
+    bool composite_applied;
+    /* The loading bar's percent the last cycle saw, so a change redraws it. */
+    int load_percent_seen;
 
     /* The zoom *step* the scripts set and read back (25/37/50/75/100/200). */
     int zoom_percentage;
@@ -84,8 +97,28 @@ RS_WorldMap_Free(struct RS_WorldMapState* state);
 bool
 RS_WorldMap_Sync(struct RS_WorldMapState* state);
 
+/** Is the composite half on the provider's areas (whether or not this state
+ *  has applied it yet)? */
+bool
+RS_WorldMap_CompositeResident(struct RS_WorldMapState const* state);
+
+/**
+ * Take the composite half if it is on the provider: Sync, then mark the map
+ * loaded. True when the map is loaded afterwards. Called by an op that finds
+ * it resident (apply on the spot) and by the World Map continuation when it
+ * lands.
+ */
+bool
+RS_WorldMap_ApplyComposite(struct RS_WorldMapState* state);
+
+/** WORLDMAP_ISLOADED: the composite half is applied (the reference's loader
+ *  at 100, class655.method14036). */
 bool
 RS_WorldMap_IsLoaded(struct RS_WorldMapState const* state);
+
+/** The loading bar, 0..100: how far the composite half's load has got. */
+int
+RS_WorldMap_LoadPercent(struct RS_WorldMapState const* state);
 
 int
 RS_WorldMap_CurrentMapId(struct RS_WorldMapState const* state);
@@ -226,7 +259,8 @@ RS_WorldMap_MapAtCoord(
     struct RS_WorldMapState* state,
     int packed_coord);
 
-/** One client tick of panning and flashing. True when something moved. */
+/** One client tick of panning and flashing. True when something moved, or
+ *  the loading bar of a map that is not loaded moved. */
 bool
 RS_WorldMap_Cycle(struct RS_WorldMapState* state);
 

@@ -3027,12 +3027,26 @@ exec_worldmap(
     if( !map )
         return CS2VM_EXECNO_ERROR;
 
-    /* The areas load once for the whole cache. Yield for that load the first
-     * time any world map opcode runs; if they are still missing on the retry,
-     * this cache has no world map and every getter answers "nothing". */
-    if( !RS_WorldMap_Sync(map) )
+    /*
+     * No world map op waits for the map (the reference's never does: its
+     * areas are parsed at boot, and the rest loads while the scripts run and
+     * its map component draws "Loading..."; class652.method13768). The areas
+     * are here from the boot (Task_Dat2WorldMapAreasLoad), so every op that
+     * reads one answers now. The composite half -- the surface, the icons, the
+     * overview -- is applied here if it is resident, and otherwise asked for:
+     * the World Map continuation loads it, detached, and applies it to the
+     * map element when it lands (RS_CS2Host.worldmap_continuation). Until
+     * then the ops that need it answer as the reference's do while its loader
+     * is under 100 (RS_WorldMapState). A host without the hook (the tests,
+     * the tools) waits for the whole map as before; if it is still missing
+     * on the retry, this cache has no world map and every getter answers
+     * "nothing".
+     */
+    if( !RS_WorldMap_ApplyComposite(map) )
     {
-        if( !rs_cs2_await_spent(thread, exact_request->kind, -1, -1) )
+        if( host->worldmap_continuation )
+            host->worldmap_continuation(host->world_user);
+        else if( !rs_cs2_await_spent(thread, exact_request->kind, -1, -1) )
             return rs_cs2_yield_load(host, thread, exact_request, -1, -1);
     }
 
@@ -3091,7 +3105,9 @@ exec_worldmap(
         return CS2VM_EXECNO_OK;
 
     case CS2_OP_WORLDMAP_GETDISPLAYPOSITION:
-        RS_WorldMap_DisplayPosition(map, &first, &second);
+        /* -1,-1 with no area (the reference, class652.java:1121-1145). */
+        if( RS_WorldMap_CurrentArea(map) )
+            RS_WorldMap_DisplayPosition(map, &first, &second);
         return rs_cs2_push_pair(thread, first, second);
 
     case CS2_OP_WORLDMAP_GETCONFIGORIGIN:
@@ -3099,7 +3115,10 @@ exec_worldmap(
         return CS2VM2_PushInt(thread, area ? area->origin : 0);
 
     case CS2_OP_WORLDMAP_GETCONFIGSIZE:
+        /* An id no area has: 0,0 (the reference, Statics.java:57830). */
         area = RS_WorldMap_Area(map, arg0);
+        if( !area )
+            return rs_cs2_push_pair(thread, 0, 0);
         return rs_cs2_push_pair(
             thread, ToriRS_WorldMapArea_WidthTiles(area), ToriRS_WorldMapArea_HeightTiles(area));
 
@@ -3111,8 +3130,10 @@ exec_worldmap(
         int max_y = 0;
         int result;
 
+        /* An id no area has: four 0s (the reference, Statics.java:57847). */
         area = RS_WorldMap_Area(map, arg0);
-        ToriRS_WorldMapArea_Bounds(area, &min_x, &min_y, &max_x, &max_y);
+        if( area )
+            ToriRS_WorldMapArea_Bounds(area, &min_x, &min_y, &max_x, &max_y);
         result = rs_cs2_push_pair(thread, min_x, min_y);
         if( result != CS2VM_EXECNO_OK )
             return result;
@@ -13356,6 +13377,7 @@ RS_CS2Host_Exec(
     F(widget_model_continuation) F(widget_npc_head_continuation) F(widget_model_direct)            \
     F(widget_obj_icon_continuation) F(widget_loc_model_continuation)                               \
     F(widget_obj_model_continuation) F(pack_models_continuation) F(widget_visual_cancel)           \
+    F(worldmap_continuation)                                                                       \
     F(assets) F(player_route) F(objs_on_coord) F(world_user) F(varcs) F(loot) F(worldmap) F(viewport_w)      \
     F(viewport_h) F(battery_percent) F(battery_charging) F(network_kind) F(renderer_active)        \
     F(renderer_available) F(renderer_refused) F(renderer_launch_flagged) F(renderer_picked)        \

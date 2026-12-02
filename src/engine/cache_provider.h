@@ -136,9 +136,13 @@ struct CacheProvider
      *  load-all above has run; 0 until then. OC_BYID bounds an id with it, as
      *  the client bounds it with the group's file count. */
     int objtype_count;
-    /** Every world map area, loaded as one object (cache table 19). NULL until
-     *  the load task runs, and on caches that have no world map at all. */
+    /** Every world map area, loaded as one object (cache table 19) in two
+     *  halves (struct ToriRS_WorldMapAreas). NULL until the areas load, and on
+     *  caches that have no world map at all. */
     struct ToriRS_WorldMapAreas* worldmap_areas;
+    /** How far the composite half's load has got, 0..100: the reference's
+     *  loader percent (class655), drawn as the map's loading bar. */
+    int worldmap_composite_percent;
     /** DBROW config (kind 38) keyed by row id; the decoded rscache struct is
      *  owned directly. Backs DB_GETROW / DB_GETFIELD / DB_GETROWTABLE. */
     struct HMap* dbrow_cache;
@@ -523,8 +527,12 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_ComponentLoad)(
         struct CacheProvider* provider,
         int packed_component_id);
-    /** Loads every world map area in one go; NULL on caches without one. */
+    /** The whole world map: the areas (when the boot has not loaded them) and
+     *  then the composite half, filled into them. NULL on caches without one. */
     struct ToriRS_Task* (*Task_WorldMapLoad)(struct CacheProvider* provider);
+    /** The world map's areas only ("details"), decoded inline: the boot's
+     *  load (struct ToriRS_WorldMapAreas). NULL on caches without one. */
+    struct ToriRS_Task* (*Task_WorldMapAreasLoad)(struct CacheProvider* provider);
     struct ToriRS_Task* (*Task_MapElementLoad)(
         struct CacheProvider* provider,
         int element_id);
@@ -886,7 +894,7 @@ CacheProvider_DbTableIndexesCleanup(struct CacheProvider* provider);
 
 /**
  * World map areas are one object for the whole cache, so there is no id: the
- * provider owns whatever the load task decoded, and NULL means "not loaded yet
+ * provider owns whatever the load tasks decoded, and NULL means "not loaded yet
  * or this cache has no world map".
  */
 void
@@ -894,8 +902,22 @@ CacheProvider_WorldMapSet(
     struct CacheProvider* provider,
     struct ToriRS_WorldMapAreas* areas);
 
+/** The whole map: the areas with their composite half filled in, or NULL. */
 struct ToriRS_WorldMapAreas*
 CacheProvider_WorldMapGet(struct CacheProvider* provider);
+
+/** The areas, whether or not their composite half is in yet, or NULL. */
+struct ToriRS_WorldMapAreas*
+CacheProvider_WorldMapAreasGet(struct CacheProvider* provider);
+
+/** The composite half's load progress, 0..100 (the loading bar). */
+int
+CacheProvider_WorldMapCompositePercent(struct CacheProvider* provider);
+
+void
+CacheProvider_WorldMapSetCompositePercent(
+    struct CacheProvider* provider,
+    int percent);
 
 /** Cache key for one map surface region of one area. */
 static inline int
@@ -1881,6 +1903,14 @@ CreateTask_WorldMapLoad(struct CacheProvider* provider)
     if( !provider->vtable->Task_WorldMapLoad )
         return NULL;
     return provider->vtable->Task_WorldMapLoad(provider);
+}
+
+static inline struct ToriRS_Task*
+CreateTask_WorldMapAreasLoad(struct CacheProvider* provider)
+{
+    if( !provider->vtable->Task_WorldMapAreasLoad )
+        return NULL;
+    return provider->vtable->Task_WorldMapAreasLoad(provider);
 }
 
 static inline struct ToriRS_Task*

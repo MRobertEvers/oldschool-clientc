@@ -27,11 +27,15 @@
 
 #include "game/rs_worldmap_drag.h"
 #include "game/rs_worldmap_view.h"
+#include "ui/uitree_entity_overlay.h"
 #include "ui/uitree_worldmap_tile.h"
 
 #include <stdbool.h>
 
 struct RS_WorldMapRender;
+
+/** The loading bar's primitives: four outline edges, the bar, the text. */
+#define RS_WORLDMAP_LOADING_ITEMS 6
 
 /** What a heat image was drawn for. */
 struct RS_WorldMapHeatmapKey
@@ -76,6 +80,9 @@ struct RS_WorldMapSurface
     struct UIWorldMapDrag drag;
     /** Frames the surface has built; the debug overrides key off it. */
     int debug_frame;
+    /** The loading bar drawn while the map is not loaded
+     *  (RS_WorldMapSurface_LoadingBar), this frame's. */
+    struct UITreeEntityOverlay loading[RS_WORLDMAP_LOADING_ITEMS];
 };
 
 /** Initial state: no blits, no box, no overview, heat image off, `render`
@@ -118,6 +125,25 @@ RS_WorldMapSurface_HeatmapBuilt(
     struct RS_WorldMapSurface* surface,
     struct RS_WorldMapHeatmapKey const* key,
     int cycle);
+
+/**
+ * The map surface while the map is not loaded, as the reference draws it
+ * (class652.method13775, class652.java:933-942, under a black fill that is the
+ * caller's background): a red 304x34 outline centred 38 px above the box's
+ * middle, a red bar `percent * 3` px wide inside it, and "Loading..."
+ * (class316.field4023) centred on it in `font_id` (the b12 font, white, no
+ * shadow; -1 draws no text). Fills `surface->loading`; returns how many
+ * primitives it holds.
+ */
+int
+RS_WorldMapSurface_LoadingBar(
+    struct RS_WorldMapSurface* surface,
+    int box_x,
+    int box_y,
+    int box_w,
+    int box_h,
+    int percent,
+    int font_id);
 
 /** Record the box this frame's emit walk drew the surface into. */
 void

@@ -1,6 +1,7 @@
 /*
- * The world map's loader reads on the asset queue and decodes on the compute
- * queue.
+ * The world map loads in two halves (struct ToriRS_WorldMapAreas): the areas
+ * inline (the boot's load), then the composite -- read on the asset queue and
+ * decoded on the compute queue -- filled into the same areas in place.
  *
  * task_dat2_worldmap_load.c: the map editor's Square map (and the game's
  * world map, through the assets table) loads table 19 with ONE task on the
@@ -16,10 +17,15 @@
  *   - it stops when its slice is spent (it runs across several slices);
  *   - THE LONGEST STEP: with a real clock and every background slice already
  *     over when it is given, each background step is one bounded unit of
- *     work, and the longest read step on the asset queue stays under the
- *     compute check's threshold (4 ms of thread processor time);
+ *     work, under the deferred queue's 4 ms unit limit (the overview PNGs
+ *     decode in steps), and the longest read step on the asset queue stays
+ *     under the compute check's threshold (4 ms of thread processor time);
+ *   - the areas half alone: published, cheap (one step under the compute
+ *     check's threshold), with no composite data and the map not "loaded";
  *   - the provider holds the world map afterwards, every area of it, with the
- *     overview textures attached;
+ *     surface, icons and overview textures attached to the SAME records;
+ *   - the loading bar (the provider's composite percent) is 66..99 while the
+ *     decode runs and 100 when it is done;
  *   - nothing is left on either queue.
  *
  *   make -C src test-worldmap-load
@@ -69,15 +75,16 @@ cpu_now(void* data)
 
 /* The compute check's threshold on the parallel queue (task_runner.h,
  * TORIRS_QUEUE_CONTRACT_COMPUTE_MS default), and the bound a step of the
- * background decode is held to. A step is one area or one overview PNG (two
- * when its turn's grace lets it past the first slice check); every area and
- * every PNG but one is under 0.3 ms, and that one -- area 0's overview, 389 KB,
- * the whole surface -- is a single PngDecode_Rgb of 4.4-4.5 ms that no step
- * boundary can cut. That bound is an optimised build's (OPT=1; an OPT=0 build
- * decodes the same PNG in about 10 ms), so an unoptimised build reports the
- * longest background step and does not hold it to one. */
+ * background decode is held to: under the deferred queue's 4 ms unit limit
+ * with room to spare. A step is one area's composite or a 256 KB piece of an
+ * overview PNG (PngDecode_Steps): area 0's overview, 389 KB and the whole
+ * surface, was a single 4.4-7 ms PngDecode_Rgb that no step boundary could
+ * cut, over the unit limit, until it was decoded in steps (about 1.1 ms the
+ * longest). That bound is an optimised build's (OPT=1; an OPT=0 build is
+ * about twice as slow), so an unoptimised build reports the longest
+ * background step and does not hold it to one. */
 #define LONGEST_READ_STEP_US 4000
-#define LONGEST_DECODE_STEP_US 6000
+#define LONGEST_DECODE_STEP_US 2500
 
 static int
 queue_has(
@@ -114,6 +121,28 @@ runner_free(struct TaskRunner* runner)
     ToriRS_IOBatch_Free(runner->io);
 }
 
+/* Every area's composite half, counted: (regions, icons, overviews). */
+static void
+count_composite(
+    struct ToriRS_WorldMapAreas const* areas,
+    int* regions,
+    int* icons,
+    int* overviews)
+{
+    *regions = 0;
+    *icons = 0;
+    *overviews = 0;
+    for( int i = 0; areas && i < areas->count; i++ )
+    {
+        if( areas->areas[i].region_sources )
+            (*regions)++;
+        if( areas->areas[i].icons )
+            (*icons)++;
+        if( areas->areas[i].overview_pixels )
+            (*overviews)++;
+    }
+}
+
 int
 main(
     int argc,
@@ -129,13 +158,19 @@ main(
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriRS_WorldMapAreas* areas;
+    struct ToriRS_WorldMapArea const* first_area;
     int frames = 0;
     int steps = 0;
     int decode_on_asset_queue = 0;
     int decode_seen_frames = 0;
+    int regions = 0;
+    int icons = 0;
     int textured = 0;
+    uint64_t areas_us;
+    uint64_t decode_us = 0;
 
-    printf("TEST: cache.osrs242 world map: reads on the asset queue, the decode on the compute queue\n");
+    printf("TEST: cache.osrs242 world map: the areas inline, then the composite read on the asset queue and "
+           "decoded on the compute queue into the same areas\n");
     snprintf(path, sizeof(path), "%s/%s", root, "cache.osrs242");
     disk = RSCache_Dat2DiskNewFromDirectory(path);
     if( !disk )
@@ -158,8 +193,31 @@ main(
     CacheProvider_SetAssetQueue(provider, parallel.queue);
     CacheProvider_SetComputeQueue(provider, background.queue);
 
+    /* ---- the areas half: what the boot loads (app_boot.c) ---- */
+    ToriRS_TaskQueue_Add(parallel.queue, CreateTask_WorldMapAreasLoad(provider));
+    (void)TaskRunner_PumpToStandstill(&parallel, 1 << 20, &steps);
+    areas_us = parallel.prof.longest_step_us;
+    areas = CacheProvider_WorldMapAreasGet(provider);
+    count_composite(areas, &regions, &icons, &textured);
+    printf("   areas: %d area(s) in %d step(s), the longest %.3f ms; composite regions/icons/overviews %d/%d/%d\n",
+        areas ? areas->count : 0, steps, (double)areas_us / 1000.0, regions, icons, textured);
+    CHECK(!parallel.queue->head && !background.queue->head, "the areas load left work queued");
+    CHECK(areas && areas->count > 1, "the areas load published no areas");
+    CHECK(areas && !areas->composite_loaded, "the areas load said the composite is loaded");
+    CHECK(!CacheProvider_WorldMapGet(provider), "the whole map is reported before its composite half");
+    CHECK(regions == 0 && icons == 0 && textured == 0, "the areas half carries composite data");
+    CHECK(CacheProvider_WorldMapCompositePercent(provider) == 0, "the loading bar moved before any load");
+    CHECK(areas_us < LONGEST_READ_STEP_US,
+        "the areas load computed %.3f ms in one step (the compute check's threshold is %.3f ms)",
+        (double)areas_us / 1000.0, LONGEST_READ_STEP_US / 1000.0);
+    CHECK(!CreateTask_WorldMapAreasLoad(provider), "a second areas load was made with the areas resident");
+    first_area = areas ? &areas->areas[0] : NULL;
+
+    /* ---- the composite half: the assets table's ASSET_CONFIG_WORLDMAP ---- */
     /* Where the editor's Square map puts it (app_map_editor.c), and where the
      * assets table's loader puts it (app_assets.c): the asset queue. */
+    parallel.prof.longest_step_us = 0;
+    parallel.prof.longest_step_name[0] = '\0';
     ToriRS_TaskQueue_Add(parallel.queue, CreateTask_WorldMapLoad(provider));
 
     /* Frames: the asset queue drained, then the compute queue given a slice
@@ -171,17 +229,28 @@ main(
         if( queue_has(parallel.queue, "Dat2WorldMapDecode") )
             decode_on_asset_queue = 1;
         if( queue_has(background.queue, "Dat2WorldMapDecode") )
+        {
             decode_seen_frames++;
-        (void)TaskRunner_RunUntil(&background, cpu_now(NULL));
+            /* Not filled until its last step: the map is not loaded while
+             * the decode runs, and the bar is short of full. */
+            CHECK(!CacheProvider_WorldMapGet(provider), "the map was reported loaded mid-decode");
+            CHECK(CacheProvider_WorldMapCompositePercent(provider) >= 66 &&
+                      CacheProvider_WorldMapCompositePercent(provider) < 100,
+                "the loading bar read %d mid-decode", CacheProvider_WorldMapCompositePercent(provider));
+        }
+        {
+            uint64_t const t0 = cpu_now(NULL);
+            (void)TaskRunner_RunUntil(&background, t0);
+            decode_us += cpu_now(NULL) - t0;
+        }
         frames++;
     }
 
-    areas = CacheProvider_WorldMapGet(provider);
-    for( int i = 0; areas && i < areas->count; i++ )
-        if( areas->areas[i].overview_pixels )
-            textured++;
-    printf("   %d frame(s); the decode on the compute queue across %d; %d area(s), %d with an overview\n",
-        frames, decode_seen_frames, areas ? areas->count : 0, textured);
+    count_composite(CacheProvider_WorldMapAreasGet(provider), &regions, &icons, &textured);
+    printf("   composite: %d frame(s); the decode on the compute queue across %d; regions/icons/overviews on "
+           "%d/%d/%d area(s)\n",
+        frames, decode_seen_frames, regions, icons, textured);
+    printf("   the decode's processor time in all, across its steps: %.3f ms\n", (double)decode_us / 1000.0);
     printf("   longest read step on the parallel queue %.3f ms (%s); longest background step %.3f ms (%s)\n",
         (double)parallel.prof.longest_step_us / 1000.0, parallel.prof.longest_step_name,
         (double)background.prof.longest_step_us / 1000.0,
@@ -200,8 +269,15 @@ main(
         "a background step took %.3f ms (bound %.3f ms)", (double)background.prof.longest_step_us / 1000.0,
         LONGEST_DECODE_STEP_US / 1000.0);
 #endif
-    CHECK(areas && areas->count > 1, "the provider holds no world map (%d areas)", areas ? areas->count : 0);
+    /* Filled in place: the same object, the same records. */
+    CHECK(CacheProvider_WorldMapGet(provider) == areas, "the composite replaced the areas object");
+    CHECK(areas && first_area == &areas->areas[0], "an area record moved");
+    CHECK(areas && areas->composite_loaded, "the composite half is not marked loaded");
+    CHECK(CacheProvider_WorldMapCompositePercent(provider) == 100, "the loading bar is not full");
+    CHECK(regions > 1, "the areas have no surface (%d)", regions);
+    CHECK(icons > 1, "the areas have no icons (%d)", icons);
     CHECK(textured > 0, "no area has its overview texture");
+    CHECK(!CreateTask_WorldMapLoad(provider), "a second whole load was made with the map resident");
 
     dat2_buildcache_free(bc);
     runner_free(&parallel);

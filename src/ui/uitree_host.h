@@ -235,13 +235,16 @@ enum UITreeHostRequestKind
      * the map surface this frame, same-frame lifetime) to
      * u.get_worldmap_tiles.out_items; returns the item count. The host also
      * reports the surface's background colour, which shows wherever the area
-     * has no region or its tiles have not loaded yet.
+     * has no region or its tiles have not loaded yet, and -- while the map
+     * itself is not loaded -- the loading bar (out_loading_items).
      */
     UITREE_HOST_GET_WORLDMAP_TILES,
     /**
      * Overview pane (clientCode 1401): writes one scaled tile (the current
      * area's compositetexture) to u.get_worldmap_overview.out_items and the
-     * area background colour. Returns the item count (0 or 1).
+     * area background colour. Returns the item count (0 or 1), or -1 while
+     * the map is not loaded: the pane then draws nothing at all, as the
+     * reference's (class652.java:898-916).
      */
     UITREE_HOST_GET_WORLDMAP_OVERVIEW,
     /**
@@ -578,6 +581,11 @@ struct UITreeHostRequest
             int box_w;
             int box_h;
             int* out_background_rgb;
+            /** While the map is not loaded: the loading bar's primitives
+             *  (same-frame lifetime), drawn over the background, and their
+             *  count. The host writes both, 0 when the map is loaded. */
+            struct UITreeEntityOverlay const** out_loading_items;
+            int* out_loading_count;
         } get_worldmap_tiles;
         struct
         {

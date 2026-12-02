@@ -988,6 +988,18 @@ struct RS_CS2Host
     void (*pack_models_continuation)(void* user, int group_id);
     void (*widget_visual_cancel)(void* user, int component_id);
     /*
+     * A world map op ran while the map's composite half (surface, icons,
+     * overview) is not resident: ask for it, and let the script go on. The
+     * app starts ONE World Map continuation for the tree's world map element
+     * (none when one is already pending for it): it waits for the map through
+     * the assets table, detached, and applies it to the element if the
+     * element is still there (RS_WorldMap_ApplyComposite, a redraw). The op
+     * answers what the reference answers while its map is loading
+     * (RS_WorldMapState). Optional: with NULL the host yields the script for
+     * the whole map, as before (a host with no app: the tests, the tools).
+     */
+    void (*worldmap_continuation)(void* user);
+    /*
      * The assets table (engine/asset_requests.h) a script's REQUIRED reads
      * wait through: one load in flight per asset, shared with every other
      * waiter, its failures and back-off remembered. NULL (a host with no app)

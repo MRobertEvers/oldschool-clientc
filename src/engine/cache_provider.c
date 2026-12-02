@@ -1736,7 +1736,36 @@ struct ToriRS_WorldMapAreas*
 CacheProvider_WorldMapGet(struct CacheProvider* provider)
 {
     assert(provider);
+    if( !provider->worldmap_areas || !provider->worldmap_areas->composite_loaded )
+        return NULL;
     return provider->worldmap_areas;
+}
+
+struct ToriRS_WorldMapAreas*
+CacheProvider_WorldMapAreasGet(struct CacheProvider* provider)
+{
+    assert(provider);
+    return provider->worldmap_areas;
+}
+
+int
+CacheProvider_WorldMapCompositePercent(struct CacheProvider* provider)
+{
+    assert(provider);
+    if( provider->worldmap_areas && provider->worldmap_areas->composite_loaded )
+        return 100;
+    return provider->worldmap_composite_percent;
+}
+
+void
+CacheProvider_WorldMapSetCompositePercent(
+    struct CacheProvider* provider,
+    int percent)
+{
+    assert(provider);
+    assert(percent >= 0);
+    assert(percent <= 100);
+    provider->worldmap_composite_percent = percent;
 }
 
 void
