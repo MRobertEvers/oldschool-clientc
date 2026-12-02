@@ -570,7 +570,27 @@ ToriDraw_WireSharedFacesPut(
     ToriDraw_WirePutI32(out, faces->has_template ? 1 : 0);
     if( !faces->has_template )
         return;
-    ToriDraw_WirePut(out, &faces->template_model, sizeof(faces->template_model));
+    {
+        /* Its counts and flags; every array it names travels below or is the
+         * lender's (a clone sets them all). No address goes in a part. */
+        struct ToriDraw_Model head;
+
+        memcpy(&head, &faces->template_model, sizeof(head));
+        head.vertices_x = head.vertices_y = head.vertices_z = NULL;
+        head.face_colors_a = head.face_colors_b = head.face_colors_c = NULL;
+        head.face_infos = NULL;
+        head.original_vertices_x = head.original_vertices_y = head.original_vertices_z = NULL;
+        head.original_face_alphas = NULL;
+        head.normals = head.merged_normals = NULL;
+        head.vertex_bones = head.face_bones = NULL;
+        head.animaya_group_counts = NULL;
+        head.animaya_groups = head.animaya_scales = NULL;
+        head.arrays_block = NULL;
+#define SHARED_FACES_HEAD_CLEAR(field) head.field = NULL;
+        TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_HEAD_CLEAR)
+#undef SHARED_FACES_HEAD_CLEAR
+        ToriDraw_WirePut(out, &head, sizeof(head));
+    }
     {
         int const vc = faces->template_model.vertex_count;
         int const fc = faces->template_model.face_count;

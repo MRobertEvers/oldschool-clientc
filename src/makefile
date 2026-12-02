@@ -6223,6 +6223,18 @@ test-taskworker: $(TASKWORKER_TEST_BIN)
 #   taskworker_test.exe <directory holding cache.osrs242>
 taskworker-test-exe: $(TASKWORKER_TEST_BIN)
 	@echo "built $(TASKWORKER_TEST_BIN): on Windows run  taskworker_test.exe <dir holding cache.$(OSRS_REV)>"
+# The world rebuild's worker half alone (taskworker/test/world_rebuild_worker_test.c):
+# a list of scenes, each conversation inline and on a native worker thread, the
+# parts compared byte for byte; `concurrent` runs both at once. Links every
+# client object. Needs ../cache.osrs242 (run it with the main checkout's root).
+WRW_TEST_BIN = $(OBJ_DIR)/world_rebuild_worker_test$(PLATFORM_EXE_SUFFIX)
+.PHONY: test-world-rebuild-worker
+$(WRW_TEST_BIN): taskworker/test/world_rebuild_worker_test.c $(OBJS_NO_MAIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ taskworker/test/world_rebuild_worker_test.c \
+		$(OBJS_NO_MAIN) $(LDFLAGS)
+test-world-rebuild-worker: $(WRW_TEST_BIN)
+	./$(WRW_TEST_BIN) ..
+
 # The same under ThreadSanitizer (the native thread placement): every source
 # and rscache compiled with -fsanitize=thread, no LTO. On macOS a sanitizer
 # binary needs the dyld shim (CLAUDE.md; a bare TSan binary segfaults before

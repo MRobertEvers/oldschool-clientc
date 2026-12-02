@@ -724,11 +724,16 @@ app_world_job_varp_poke(struct App* app)
  * to stage is. */
 #define APP_WORLD_REBUILD_GATHER_ROUNDS_MAX 6
 
+/* Background world jobs started this process (the diagnostics below name a
+ * job by it). */
+static long g_world_job_serial;
+
 struct Task_WorldRebuild
 {
     struct ToriRS_Task task;
     struct pt pt;
     struct App* app;
+    long serial;
     struct TaskWorker_Client worker;
     struct ToriRS_Task* gather;
     int gather_join;
@@ -1146,6 +1151,34 @@ app_world_rebuild_report(
         self->built.element_count);
 }
 
+/*
+ * TORIRS_WORLD_JOB_KILL_WORKER=<n>: kill the worker thread the n-th background
+ * job's conversation is on, as a crash would, right after its BUILT reply --
+ * the worker holding the built scene, every part still to ask for. The client
+ * finds it lost at its next step and starts again inline, replaying GATHER and
+ * BUILD into a fresh half (TASKWORKER_STATEFUL). Once. Diagnostics.
+ */
+static void
+app_world_rebuild_kill_requested(struct Task_WorldRebuild* self)
+{
+    static long kill_at = -2;
+
+    if( kill_at == -2 )
+    {
+        char const* value = getenv("TORIRS_WORLD_JOB_KILL_WORKER");
+        kill_at = value && value[0] ? strtol(value, NULL, 0) : -1;
+    }
+    if( kill_at != self->serial || self->worker.placement != TASKWORKER_PLACE_THREAD ||
+        !TaskWorker_ServiceHasWorker(self->app->workers) )
+        return;
+    kill_at = -1;
+    TORIRS_REPORT(
+        "world_job: TORIRS_WORLD_JOB_KILL_WORKER killing the worker after BUILT (job %ld, %d parts out there)\n",
+        self->serial,
+        self->built.part_count);
+    TaskWorker_ServiceKillWorker(self->app->workers);
+}
+
 /* The client's awaits: TASKWORKER_CLIENT_AWAIT, timed. */
 #define APP_WORLD_REBUILD_AWAIT(self, io)                                                          \
     do                                                                                             \
@@ -1254,6 +1287,7 @@ Task_WorldRebuild_Run(
                 app->provider->assets, AssetKey_Make(ASSET_KIND_CONFIG, loc_ids[i], ASSET_CONFIG_LOC), &self->pending);
     }
     self->t_built_us = app_wr_now_us();
+    app_world_rebuild_kill_requested(self);
     TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
 
     if( !app_world_rebuild_stage_fits(app) )
@@ -1297,6 +1331,10 @@ Task_WorldRebuild_Run(
 
                 app_world_rebuild_read_element(self, &self->in);
                 self->elements_left--;
+                /* A "unit" of the staging scene, as the job counts them (the
+                 * build's units before): every 1,024 elements read. */
+                if( (self->elements_left & 1023) == 0 )
+                    WorldRebuildJob_NoteBuildUnit(job);
                 self->read_busy_us += app_wr_now_us() - t0;
                 if( self->elements_left > 0 && ToriRS_SliceSpent(&io->slice) )
                     PT_TASK_YIELD_IF_SPENT();
@@ -1388,6 +1426,7 @@ CreateTask_WorldRebuild(struct App* app)
     task->task.vtable = &Task_WorldRebuild_VTable;
     strcpy(task->task.name, "WorldRebuild");
     task->app = app;
+    task->serial = ++g_world_job_serial;
     PT_INIT(&task->pt);
     return &task->task;
 }
@@ -2240,6 +2279,57 @@ app_world_job_cancel(
  * build to be under way (at least TORIRS_WORLD_JOB_DROP_UNITS units, default
  * 10) instead of the first slice of the gather.
  */
+/*
+ * TORIRS_WORLD_JOB_SUPERSEDE_AT=<n>: the n-th background job is superseded by
+ * a REBUILD of the same zone, forced, as task_gameproto_exec.c's REBUILD arm
+ * does to a pending job -- once its client has the BUILT reply and is asking
+ * for parts, the conversation mid-flight (on a worker thread when there is
+ * one). The cancel closes it (the worker's reply is dropped, its half told to
+ * close) and the new job starts a conversation of its own. Once.
+ * Diagnostics.
+ */
+static void
+app_world_job_supersede_requested(struct App* app)
+{
+    static long at = -2;
+    struct WorldRebuildJob* job = &app->world_job;
+    struct Task_WorldRebuild const* client;
+    int chunks[sizeof(job->chunks) / sizeof(job->chunks[0])];
+    int32_t zones[sizeof(job->zones) / sizeof(job->zones[0])];
+    int chunk_count;
+    int zone_x;
+    int zone_z;
+    int have_zones;
+
+    if( at == -2 )
+    {
+        char const* value = getenv("TORIRS_WORLD_JOB_SUPERSEDE_AT");
+        at = value && value[0] ? strtol(value, NULL, 0) : -1;
+    }
+    if( at <= 0 || !job->client )
+        return;
+    client = (struct Task_WorldRebuild const*)job->client;
+    if( client->serial != at || client->t_built_us == 0 || client->t_read_us != 0 )
+        return;
+    at = -1;
+    memcpy(chunks, job->chunks, sizeof(chunks));
+    memcpy(zones, job->zones, sizeof(zones));
+    chunk_count = job->chunk_count;
+    zone_x = job->zone_x;
+    zone_z = job->zone_z;
+    have_zones = job->have_zones;
+    TORIRS_REPORT(
+        "world_job: TORIRS_WORLD_JOB_SUPERSEDE_AT a REBUILD supersedes job %ld mid-conversation (placement %s, part "
+        "%d of %d)\n",
+        client->serial,
+        client->worker.placement == TASKWORKER_PLACE_THREAD ? "thread" : "inline",
+        client->part,
+        client->built.part_count);
+    App_WorldJobSupersede(app);
+    if( App_WorldRebuildBegin(app, zone_x, zone_z, 1, App_WorldJobWanted(app)) && App_WorldJobWanted(app) )
+        App_WorldJobStart(app, chunks, chunk_count, zone_x, zone_z, have_zones ? zones : NULL);
+}
+
 static void
 app_world_job_drop_requested(struct App* app)
 {
@@ -2375,6 +2465,7 @@ App_RunBackground(
             g_job_tally.slack_slices++;
         WorldRebuildJob_NoteSlice(job, t1 - t0, building);
         app_world_job_drop_requested(app);
+        app_world_job_supersede_requested(app);
     }
 }
 

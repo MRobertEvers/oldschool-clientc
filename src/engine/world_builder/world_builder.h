@@ -605,6 +605,11 @@ WorldBuilder_LocChangeCollisionInto(
     int shape,
     int angle);
 
+/** Read the environment switches a build caches, on the game thread before a
+ *  worker thread builds (the world rebuild pair's prepare). */
+void
+WorldBuilder_PrepareStatics(void);
+
 /** A builder reading the provider's records (world_asset_source_provider.c). */
 struct WorldBuilder*
 WorldBuilder_New(

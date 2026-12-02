@@ -35,8 +35,31 @@
 #include <string.h>
 #include <windows.h>
 
-/* As the pthread lane: a bound on one conversation, not a reservation. */
-#define NATIVE_WORKER_HEAP_BYTES (64u * 1024u * 1024u)
+/* As the pthread lane: a bound on the open conversations, not a
+ * reservation -- a quarter of physical memory, 64 MB .. 1 GB (256 MB at most
+ * in a 32-bit process, whose address space is the tighter limit). */
+static size_t
+native_worker_heap_bytes(void)
+{
+    MEMORYSTATUSEX status;
+    char const* env = getenv("TORIRS_WORKER_HEAP_MB");
+    size_t const min = (size_t)64u << 20;
+    size_t const max = sizeof(void*) == 4 ? (size_t)256u << 20 : (size_t)1024u << 20;
+    unsigned long long bytes;
+
+    if( env && env[0] )
+        return (size_t)atol(env) << 20;
+    memset(&status, 0, sizeof(status));
+    status.dwLength = sizeof(status);
+    if( !GlobalMemoryStatusEx(&status) )
+        return min;
+    bytes = status.ullTotalPhys / 4u;
+    if( bytes < min )
+        bytes = min;
+    if( bytes > max )
+        bytes = max;
+    return (size_t)bytes;
+}
 #define NATIVE_WORKER_STACK_BYTES (4u * 1024u * 1024u)
 
 struct WireList
@@ -94,7 +117,7 @@ Platform_Worker_Budget(struct Platform_WorkerBudget* out)
     out->workers = info.dwNumberOfProcessors >= 2 ? 1 : 0;
     if( env && env[0] )
         out->workers = atoi(env) > 0 ? 1 : 0;
-    out->heap_bytes = NATIVE_WORKER_HEAP_BYTES;
+    out->heap_bytes = native_worker_heap_bytes();
 }
 
 static unsigned __stdcall

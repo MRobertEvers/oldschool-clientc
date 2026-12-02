@@ -18,8 +18,32 @@
 #include <unistd.h>
 
 /* Room a native worker is admitted to: it shares the process heap, so this
- * is a bound on what one conversation may need, not a reservation. */
-#define NATIVE_WORKER_HEAP_BYTES (64u * 1024u * 1024u)
+ * is a bound on what its open conversations may need at once, not a
+ * reservation: a quarter of the device's memory, between 64 MB and 1 GB. A
+ * 2 GB phone admits 512 MB, a desktop 1 GB. (It was a flat 64 MB while the
+ * sound render, 4 MB a conversation, was the only pair.) */
+#define NATIVE_WORKER_HEAP_MIN ((size_t)64u * 1024u * 1024u)
+#define NATIVE_WORKER_HEAP_MAX ((size_t)1024u * 1024u * 1024u)
+
+static size_t
+native_worker_heap_bytes(void)
+{
+    long const pages = sysconf(_SC_PHYS_PAGES);
+    long const page = sysconf(_SC_PAGESIZE);
+    char const* env = getenv("TORIRS_WORKER_HEAP_MB");
+    size_t bytes;
+
+    if( env && env[0] )
+        return (size_t)atol(env) << 20;
+    if( pages <= 0 || page <= 0 )
+        return NATIVE_WORKER_HEAP_MIN;
+    bytes = (size_t)pages * (size_t)page / 4u;
+    if( bytes < NATIVE_WORKER_HEAP_MIN )
+        bytes = NATIVE_WORKER_HEAP_MIN;
+    if( bytes > NATIVE_WORKER_HEAP_MAX )
+        bytes = NATIVE_WORKER_HEAP_MAX;
+    return bytes;
+}
 /* A sound render's reference-table decode and synth run deeper than the
  * platform's default secondary-thread stack (512 KB on macOS). */
 #define NATIVE_WORKER_STACK_BYTES (4u * 1024u * 1024u)
@@ -78,7 +102,7 @@ Platform_Worker_Budget(struct Platform_WorkerBudget* out)
     out->workers = cores >= 2 ? 1 : 0;
     if( env && env[0] )
         out->workers = atoi(env) > 0 ? 1 : 0;
-    out->heap_bytes = NATIVE_WORKER_HEAP_BYTES;
+    out->heap_bytes = native_worker_heap_bytes();
 }
 
 static void*

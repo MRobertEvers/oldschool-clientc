@@ -1098,7 +1098,15 @@ wr_put_element(
     assert(el);
     assert(!el->dynamic);
     assert(!el->secondary_animation);
-    rec = *el;
+    /* The record with no address in it: the model and the tracks travel as
+     * what they are, below. */
+    memcpy(&rec, el, sizeof(rec));
+    memset(&rec.model, 0, sizeof(rec.model));
+    rec.animation = NULL;
+    rec.secondary_animation = NULL;
+    rec.skeletal_animation = NULL;
+    rec.posed_track = NULL;
+    rec.posed_track2 = NULL;
     ToriDraw_WirePut(out, &rec, sizeof(rec));
     ToriDraw_WirePutI32(out, el->animation ? 1 : 0);
     if( el->model.kind == TORIDRAWMK_MODEL )
@@ -1667,6 +1675,9 @@ TaskWorker_WorldRebuild_Free(struct ToriRS_Task* task_base)
     }
     if( self->scene )
         ToriDraw_SceneFree(self->scene);
+    /* The lighting's normals pool is this thread's: a worker thread's would
+     * outlive the build. */
+    ToriDraw_NormalsPoolDrain();
     wr_map_free(&self->terrain, wr_free_terrain);
     wr_map_free(&self->scenery, wr_free_scenery);
     wr_map_free(&self->underlays, wr_free_flotype);
@@ -1766,15 +1777,26 @@ TaskWorker_WorldRebuild_Create(
     return &self->half.task;
 }
 
+/* Everything a build reads lazily from the environment or builds once, read
+ * on the game thread before the worker thread starts. */
+static void
+TaskWorker_WorldRebuild_Prepare(void)
+{
+    WorldBuilder_PrepareStatics();
+    ToriDraw_PrepareStatics();
+}
+
 struct TaskWorker_Type const TaskWorker_WorldRebuild_Type = {
     .name = "TaskWorker_WorldRebuild",
     /* One half holds the conversation: it keeps what it gathered and the
      * scene it built from one message to the next. */
     .conversation = TASKWORKER_STATEFUL,
-    /* The largest scene (Civitas illa Fortis, ~3.2M faces) built, its parts
-     * as they are written, the decoded records and the loc group: measured
-     * in Phase 6; this is the admission figure until then. */
-    .peak_bytes = 512u * 1024u * 1024u,
+    /* Measured (world_rebuild_worker_test, osrs242, the process heap while the
+     * worker held a scene, less the parts the test kept): Civitas illa Fortis,
+     * the largest scene (30,719 elements, 72 MB of parts), ~146 MB; a town
+     * 40-70 MB. With room for a denser cache, 256 MB: a 2 GB phone's worker
+     * bound (a quarter of its memory, platform_worker_pthread.c) admits one. */
+    .peak_bytes = 256u * 1024u * 1024u,
     .create = TaskWorker_WorldRebuild_Create,
-    .prepare = NULL,
+    .prepare = TaskWorker_WorldRebuild_Prepare,
 };

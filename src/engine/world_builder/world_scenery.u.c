@@ -680,7 +680,7 @@ apply_transforms(
 /* TORIRS_SCENERY_DEBUG: scene elements this build actually produced. An instance
  * reaching scenery_add is not the same as geometry landing in the scene — the
  * per-shape helpers can drop it at several points below. */
-static int g_scenery_dbg_elements;
+static _Thread_local int g_scenery_dbg_elements;
 
 #define SCENERY_DBG_RING                                                                           \
     ((int)(sizeof(((struct WorldBuilder*)0)->scenery_dbg_element) /                                 \
@@ -985,8 +985,8 @@ scenery_build_loc_model(
      * byte-exact model decode still permits a wrong *interpretation* (axis order,
      * delta scale), which shows up here as an implausible bounding box rather than
      * as a decode failure. Tree-sized scenery should be a few hundred units. */
-    static int dbg_seen_locs[1024];
-    static int dbg_seen_count;
+    static _Thread_local int dbg_seen_locs[1024];
+    static _Thread_local int dbg_seen_count;
     bool dbg_fresh_loc = false;
     if( WB_ENV_SCENERY_DEBUG() && dbg_seen_count < 1024 )
     {
@@ -1061,13 +1061,7 @@ scenery_build_loc_model(
      * else, without editing content.
      */
     {
-        static int zbuffer_locs = -1;
-        if( zbuffer_locs < 0 )
-        {
-            char const* env = getenv("TORIRS_ZBUFFER_LOCS");
-            zbuffer_locs = (env && *env && *env != '0') ? 1 : 0;
-        }
-        if( zbuffer_locs )
+        if( wb_env_zbuffer_locs() )
             model->flags |= (uint8_t)(TORIDRAW_MODEL_FLAG_ZBUFFER |
                                       TORIDRAW_MODEL_FLAG_NO_FACE_PRIORITY);
     }

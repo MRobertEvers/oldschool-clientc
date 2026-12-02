@@ -269,13 +269,7 @@ world_terrain_apply_floor(
                  * where a getenv+sscanf pair per tile was hot enough to show in
                  * a whole-rebuild profile. */
                 {
-                    static const char* env;
-                    static int env_probed;
-                    if( !env_probed )
-                    {
-                        env_probed = 1;
-                        env = getenv("TORIRS_TILEDATA");
-                    }
+                    char const* env = wb_env_tiledata();
                     int qx = -1, qz = -1;
                     if( env && sscanf(env, "%d,%d", &qx, &qz) == 2 && offset_x == qx && offset_z == qz )
                         fprintf(stderr,

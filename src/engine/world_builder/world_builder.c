@@ -152,6 +152,34 @@ static int g_wb_env_no_face_clone = -1;
  * placements repeat. */
 #define WB_ENV_NO_FACE_CLONE() wb_env_on("TORIRS_NO_FACE_CLONE", &g_wb_env_no_face_clone)
 
+/* TORIRS_ZBUFFER_LOCS (world_scenery.u.c) and TORIRS_TILEDATA
+ * (world_terrain.u.c), read once like the switches above. */
+static int g_wb_env_zbuffer_locs = -1;
+static int g_wb_env_tiledata_probed;
+static char const* g_wb_env_tiledata;
+
+static int
+wb_env_zbuffer_locs(void)
+{
+    if( g_wb_env_zbuffer_locs < 0 )
+    {
+        char const* env = getenv("TORIRS_ZBUFFER_LOCS");
+        g_wb_env_zbuffer_locs = (env && *env && *env != '0') ? 1 : 0;
+    }
+    return g_wb_env_zbuffer_locs;
+}
+
+static char const*
+wb_env_tiledata(void)
+{
+    if( !g_wb_env_tiledata_probed )
+    {
+        g_wb_env_tiledata = getenv("TORIRS_TILEDATA");
+        g_wb_env_tiledata_probed = 1;
+    }
+    return g_wb_env_tiledata;
+}
+
 #include "edit/world_edit_hooks.h"
 
 // clang-format off
@@ -2950,3 +2978,22 @@ WorldBuilder_Flush(struct WorldBuilder* builder)
 // clang-format off
 #include "edit/world_edit.u.c"
 // clang-format on
+
+void
+WorldBuilder_PrepareStatics(void)
+{
+    /* Every switch a build reads from the environment, read here, on the game
+     * thread, before a worker thread builds (taskworker_world_rebuild.c): a
+     * worker never calls getenv, which races a setenv on another thread. */
+    (void)wb_timing_on();
+    (void)wb_timing_units_on();
+    (void)wb_census_on();
+    (void)WB_ENV_SCENERY_DEBUG();
+    (void)WB_ENV_STRIP_TEXTURES();
+    (void)WB_ENV_NO_FACE_CLONE();
+    (void)wb_env_zbuffer_locs();
+    (void)wb_env_tiledata();
+    (void)WorldBuilder_TimingOn();
+    world_decode_tile_prepare();
+    World_PrepareStatics();
+}

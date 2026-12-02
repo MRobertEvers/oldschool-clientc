@@ -51,11 +51,32 @@ painter_wire_put(
     /* A built scene's painter: the static set and nothing a frame added. */
     assert(painter->element_count == painter->static_element_count);
     assert(painter->scenery_pool_count == painter->static_scenery_pool_count);
-    ToriDraw_WirePut(out, painter, sizeof(*painter));
+    /* The counts the reader needs, not the struct: a part carries no address. */
+    ToriDraw_WirePutI32(out, painter->width);
+    ToriDraw_WirePutI32(out, painter->height);
+    ToriDraw_WirePutI32(out, painter->levels);
+    ToriDraw_WirePutI32(out, painter->tile_capacity);
+    ToriDraw_WirePutI32(out, painter->tile_count);
+    ToriDraw_WirePutI32(out, painter->scenery_pool_count);
+    ToriDraw_WirePutI32(out, painter->scenery_pool_capacity);
+    ToriDraw_WirePutI32(out, painter->static_scenery_pool_count);
+    ToriDraw_WirePutI32(out, painter->element_count);
+    ToriDraw_WirePutI32(out, painter->element_capacity);
+    ToriDraw_WirePutI32(out, painter->static_element_count);
+    ToriDraw_WirePutI32(out, (int32_t)painter->static_generation);
+    ToriDraw_WirePutI32(out, painter->level_mask);
+    ToriDraw_WirePutI32(out, painter->min_level);
+    ToriDraw_WirePutI32(out, painter->draw_distance);
+    ToriDraw_WirePutI32(out, painter->suppress_slot_registration);
     ToriDraw_WirePut(out, painter->tiles, (size_t)painter->tile_capacity * sizeof(struct PaintersTile));
     ToriDraw_WirePut(out, painter->terrain_element, (size_t)painter->tile_capacity * sizeof(int32_t));
-    ToriDraw_WirePut(
-        out, painter->scenery_pool, (size_t)painter->scenery_pool_count * sizeof(struct SceneryNode));
+    /* Field by field: a node has a padding byte nothing writes. */
+    for( int i = 0; i < painter->scenery_pool_count; i++ )
+    {
+        ToriDraw_WirePutI32(out, painter->scenery_pool[i].element_idx);
+        ToriDraw_WirePutI32(out, painter->scenery_pool[i].span);
+        ToriDraw_WirePutI32(out, painter->scenery_pool[i].next);
+    }
     ToriDraw_WirePut(out, painter->elements, (size_t)painter->element_count * sizeof(struct PaintersElement));
     occ = painter->occluders;
     ToriDraw_WirePutI32(out, occ ? 1 : 0);
@@ -64,7 +85,16 @@ painter_wire_put(
     /* Per-frame state (the active list, the frame's verdicts) is empty at
      * the end of a build. */
     assert(occ->active_count == 0);
-    ToriDraw_WirePut(out, occ, sizeof(*occ));
+    ToriDraw_WirePutI32(out, occ->width);
+    ToriDraw_WirePutI32(out, occ->height);
+    ToriDraw_WirePutI32(out, occ->levels);
+    ToriDraw_WirePut(out, occ->level_occluder_count, sizeof(occ->level_occluder_count));
+    ToriDraw_WirePut(out, occ->run_start, sizeof(occ->run_start));
+    ToriDraw_WirePut(out, occ->run_end, sizeof(occ->run_end));
+    ToriDraw_WirePut(out, occ->packed, sizeof(occ->packed));
+    ToriDraw_WirePutI32(out, occ->ground_width);
+    ToriDraw_WirePutI32(out, occ->ground_height);
+    ToriDraw_WirePutI32(out, occ->frame_no);
     for( int i = 0; i < occ->levels; i++ )
         ToriDraw_WirePut(
             out, occ->level_occluders[i], (size_t)occ->level_occluder_count[i] * sizeof(struct SceneOccluder));
@@ -86,7 +116,23 @@ painter_wire_get(
     assert(in);
     assert(painter);
     assert(remap);
-    ToriDraw_WireGet(in, &built, sizeof(built));
+    memset(&built, 0, sizeof(built));
+    built.width = ToriDraw_WireGetI32(in);
+    built.height = ToriDraw_WireGetI32(in);
+    built.levels = ToriDraw_WireGetI32(in);
+    built.tile_capacity = ToriDraw_WireGetI32(in);
+    built.tile_count = ToriDraw_WireGetI32(in);
+    built.scenery_pool_count = ToriDraw_WireGetI32(in);
+    built.scenery_pool_capacity = ToriDraw_WireGetI32(in);
+    built.static_scenery_pool_count = ToriDraw_WireGetI32(in);
+    built.element_count = ToriDraw_WireGetI32(in);
+    built.element_capacity = ToriDraw_WireGetI32(in);
+    built.static_element_count = ToriDraw_WireGetI32(in);
+    built.static_generation = (uint32_t)ToriDraw_WireGetI32(in);
+    built.level_mask = (uint8_t)ToriDraw_WireGetI32(in);
+    built.min_level = (uint8_t)ToriDraw_WireGetI32(in);
+    built.draw_distance = ToriDraw_WireGetI32(in);
+    built.suppress_slot_registration = ToriDraw_WireGetI32(in);
     /* The fresh painter World_ResetScene made for the same window. */
     assert(built.width == painter->width);
     assert(built.height == painter->height);
@@ -111,8 +157,13 @@ painter_wire_get(
             ToriMem_Scene(), painter->scenery_pool, (size_t)built.scenery_pool_capacity * sizeof(struct SceneryNode));
         assert(painter->scenery_pool);
         painter->scenery_pool_capacity = built.scenery_pool_capacity;
-        ToriDraw_WireGet(
-            in, painter->scenery_pool, (size_t)built.scenery_pool_count * sizeof(struct SceneryNode));
+        for( int i = 0; i < built.scenery_pool_count; i++ )
+        {
+            memset(&painter->scenery_pool[i], 0, sizeof(painter->scenery_pool[i]));
+            painter->scenery_pool[i].element_idx = (int16_t)ToriDraw_WireGetI32(in);
+            painter->scenery_pool[i].span = (uint8_t)ToriDraw_WireGetI32(in);
+            painter->scenery_pool[i].next = ToriDraw_WireGetI32(in);
+        }
     }
     painter->scenery_pool_count = built.scenery_pool_count;
     painter->static_scenery_pool_count = built.static_scenery_pool_count;
@@ -172,7 +223,17 @@ painter_wire_get(
         struct SceneOccluders* occ;
         int16_t* heights;
 
-        ToriDraw_WireGet(in, &built_occ, sizeof(built_occ));
+        memset(&built_occ, 0, sizeof(built_occ));
+        built_occ.width = ToriDraw_WireGetI32(in);
+        built_occ.height = ToriDraw_WireGetI32(in);
+        built_occ.levels = ToriDraw_WireGetI32(in);
+        ToriDraw_WireGet(in, built_occ.level_occluder_count, sizeof(built_occ.level_occluder_count));
+        ToriDraw_WireGet(in, built_occ.run_start, sizeof(built_occ.run_start));
+        ToriDraw_WireGet(in, built_occ.run_end, sizeof(built_occ.run_end));
+        ToriDraw_WireGet(in, built_occ.packed, sizeof(built_occ.packed));
+        built_occ.ground_width = ToriDraw_WireGetI32(in);
+        built_occ.ground_height = ToriDraw_WireGetI32(in);
+        built_occ.frame_no = ToriDraw_WireGetI32(in);
         occ = scene_occluders_new(built_occ.width, built_occ.height, built_occ.levels);
         for( int i = 0; i < occ->levels; i++ )
         {
@@ -196,6 +257,5 @@ painter_wire_get(
         occ->frame_no = built_occ.frame_no;
         painter_set_occluders(painter, occ);
     }
-    else
-        assert(!built.occluders);
+
 }

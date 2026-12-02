@@ -214,7 +214,31 @@ td_wire_model_put(
     size_t const vbytes = (size_t)m->vertex_count * sizeof(vertexint_t);
 
     assert(m);
-    ToriDraw_WirePut(out, m, sizeof(*m));
+    {
+        /* The struct with its pointers cleared (the arrays follow, each
+         * with its own presence flag): a part carries no address, so the
+         * same model writes the same bytes in any process. arrays_block keeps
+         * only "carved or not". */
+        struct ToriDraw_Model head;
+
+        memcpy(&head, m, sizeof(head));
+#define TD_WIRE_CLEAR(field, bytes, face) head.field = NULL;
+        TD_WIRE_ARRAYS(TD_WIRE_CLEAR, m)
+#undef TD_WIRE_CLEAR
+        head.original_vertices_x = NULL;
+        head.original_vertices_y = NULL;
+        head.original_vertices_z = NULL;
+        head.original_face_alphas = NULL;
+        head.normals = NULL;
+        head.merged_normals = NULL;
+        head.vertex_bones = NULL;
+        head.face_bones = NULL;
+        head.animaya_group_counts = NULL;
+        head.animaya_groups = NULL;
+        head.animaya_scales = NULL;
+        head.arrays_block = m->arrays_block ? (void*)(uintptr_t)1 : NULL;
+        ToriDraw_WirePut(out, &head, sizeof(head));
+    }
 #define TD_WIRE_PUT(field, bytes, face)                                                            \
     if( with_faces || !(face) )                                                                    \
         ToriDraw_WirePutArray(out, m->field, (bytes));

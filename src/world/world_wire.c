@@ -97,7 +97,13 @@ world_wire_pool_put(
     ToriDraw_WirePutI32(out, pool->head);
     ToriDraw_WirePutI32(out, pool->tail);
     ToriDraw_WirePutI32(out, pool->free_head);
-    ToriDraw_WirePut(out, pool->nodes, (size_t)pool->count * sizeof(struct World_EntityPoolNode));
+    /* Field by field: a node's padding is whatever the grow's realloc left. */
+    for( int i = 0; i < pool->count; i++ )
+    {
+        ToriDraw_WirePutI32(out, pool->nodes[i].prev);
+        ToriDraw_WirePutI32(out, pool->nodes[i].next);
+        ToriDraw_WirePutI32(out, pool->nodes[i].active ? 1 : 0);
+    }
 }
 
 /* The pool's bookkeeping, and room for its entities, whose bytes the caller
@@ -123,7 +129,12 @@ world_wire_pool_get(
     pool->head = ToriDraw_WireGetI32(in);
     pool->tail = ToriDraw_WireGetI32(in);
     pool->free_head = ToriDraw_WireGetI32(in);
-    ToriDraw_WireGet(in, pool->nodes, (size_t)count * sizeof(struct World_EntityPoolNode));
+    for( int i = 0; i < count; i++ )
+    {
+        pool->nodes[i].prev = ToriDraw_WireGetI32(in);
+        pool->nodes[i].next = ToriDraw_WireGetI32(in);
+        pool->nodes[i].active = ToriDraw_WireGetI32(in) != 0;
+    }
     pool->epoch++;
 }
 
@@ -168,7 +179,12 @@ World_WireScenePut(
     ToriDraw_WirePut(out, world->tile_flags, (size_t)n);
     ToriDraw_WirePut(out, world->obj_raise, (size_t)n * sizeof(int16_t));
 
-    ToriDraw_WirePut(out, world->minimap, sizeof(*world->minimap));
+    ToriDraw_WirePutI32(out, world->minimap->width);
+    ToriDraw_WirePutI32(out, world->minimap->height);
+    ToriDraw_WirePutI32(out, world->minimap->levels);
+    ToriDraw_WirePutI32(out, world->minimap->tiles_count);
+    ToriDraw_WirePutI32(out, world->minimap->locs_count);
+    ToriDraw_WirePutI32(out, world->minimap->locs_capacity);
     ToriDraw_WirePut(
         out,
         world->minimap->tiles,
@@ -183,7 +199,14 @@ World_WireScenePut(
     /* An area sound's random ids are its loc config's: the reader borrows its
      * own scene's (WorldWire_SoundIdsFn). */
     ToriDraw_WirePutI32(out, world->area_sound_count);
-    ToriDraw_WirePut(out, world->area_sounds, (size_t)world->area_sound_count * sizeof(world->area_sounds[0]));
+    for( int i = 0; i < world->area_sound_count; i++ )
+    {
+        struct World_AreaSound sound;
+
+        memcpy(&sound, &world->area_sounds[i], sizeof(sound));
+        sound.sound_ids = NULL;
+        ToriDraw_WirePut(out, &sound, sizeof(sound));
+    }
 
     /* The info table, in its order: interning it again in the same order
      * rebuilds the same table. */
@@ -269,7 +292,13 @@ World_WireSceneGet(
         struct Minimap built;
         struct Minimap* mm = world->minimap;
 
-        ToriDraw_WireGet(in, &built, sizeof(built));
+        memset(&built, 0, sizeof(built));
+        built.width = ToriDraw_WireGetI32(in);
+        built.height = ToriDraw_WireGetI32(in);
+        built.levels = ToriDraw_WireGetI32(in);
+        built.tiles_count = ToriDraw_WireGetI32(in);
+        built.locs_count = ToriDraw_WireGetI32(in);
+        built.locs_capacity = ToriDraw_WireGetI32(in);
         assert(built.width == mm->width);
         assert(built.height == mm->height);
         assert(built.levels == mm->levels);

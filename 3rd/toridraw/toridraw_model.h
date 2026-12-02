@@ -116,6 +116,11 @@ ToriDraw_ModelNew(
     return model;
 }
 
+/* Read the environment switches the model paths cache, on the thread that may
+ * write the environment, before another thread builds models (a worker). */
+void
+ToriDraw_PrepareStatics(void);
+
 struct ToriDraw_Normals*
 ToriDraw_NormalsNew(
     int vertex_count,

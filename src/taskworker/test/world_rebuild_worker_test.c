@@ -1,0 +1,524 @@
+/*
+ * The world rebuild's worker half alone (taskworker/taskworker_world_rebuild.h):
+ * the same conversation, scripted, for a list of scenes, once INLINE (the
+ * client on a queue that is not deferred, so the open offers no thread) and
+ * once on a WORKER THREAD (the client detached), and the parts compared byte
+ * for byte. With `concurrent`, an inline conversation runs on this thread
+ * while a thread one runs on the worker -- the two builds at once, which is
+ * what ThreadSanitizer needs to see.
+ *
+ *   world_rebuild_worker_test <repo root> [concurrent] [zone_x,zone_z ...]
+ *
+ * Needs <repo root>/cache.osrs242. The facts the client would send (textures,
+ * sequences) are fixed answers here, the same in both placements. Reports each
+ * scene's parts, bytes, times and the process heap's high-water mark while the
+ * worker held it.
+ */
+#include "asyncio.h"
+#include "mem/torirs_mem.h"
+#include "platform/platform_x_io.h"
+#include "task_runner.h"
+#include "taskworker/taskworker.h"
+#include "taskworker/taskworker_world_rebuild.h"
+#include "engine/world_builder/world_builder.h"
+
+#include <rscache.h>
+#include <toridraw.h>
+
+#include "xtea_config.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#if defined(__APPLE__)
+#include <malloc/malloc.h>
+#endif
+
+static int g_failures;
+
+#if defined(WRW_SLIM)
+/* The slim link (ThreadSanitizer): no platform executor -- nothing here
+ * queues a game IO item; the worker half reads its own store. */
+struct PlatformX_IO
+{
+    int unused;
+};
+
+void
+PlatformX_IO_Pump(struct PlatformX_IO* px)
+{
+    (void)px;
+}
+
+int
+PlatformX_IO_Process(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOBatch* io)
+{
+    (void)px;
+    ToriRS_IOBatch_Reset(io);
+    return 0;
+}
+#endif
+
+static size_t
+heap_in_use(void)
+{
+#if defined(__APPLE__)
+    malloc_statistics_t st;
+
+    malloc_zone_statistics(NULL, &st);
+    return st.size_in_use;
+#else
+    return 0;
+#endif
+}
+
+struct Scene
+{
+    int zone_x;
+    int zone_z;
+};
+
+struct Run
+{
+    int done;
+    int freed;
+    int placement;
+    int part_count;
+    size_t bytes;
+    uint8_t* parts;
+    size_t parts_cap;
+    double t_ms;
+    double build_ms;
+    int elements;
+    size_t heap_peak;
+};
+
+struct WrClient
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct TaskWorker_Client worker;
+    struct Scene scene;
+    struct RSCache profile;
+    struct Run* run;
+    int part;
+    int texture_count;
+    int seq_count;
+    int32_t* textures;
+    int32_t* seqs;
+    uint64_t t0;
+};
+
+static void*
+start_block(struct WrClient* self)
+{
+    struct TaskWorker_WorldRebuildStart* st = TaskWorker_BlockNew((int)sizeof(*st));
+    int const pad = 104 / 16;
+    int const sw_x = (self->scene.zone_x - pad) / 8;
+    int const sw_z = (self->scene.zone_z - pad) / 8;
+    int const ne_x = (self->scene.zone_x + pad) / 8;
+    int const ne_z = (self->scene.zone_z + pad) / 8;
+
+    st->profile = self->profile;
+    st->kind = WORLD_BUILD_CENTERZONE;
+    st->zone_x = self->scene.zone_x;
+    st->zone_z = self->scene.zone_z;
+    st->scene_size = 104;
+    for( int x = sw_x; x <= ne_x; x++ )
+        for( int z = sw_z; z <= ne_z; z++ )
+        {
+            struct RSCache_XteaSquareKey keys[TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE];
+            int n;
+
+            st->chunks[st->chunk_count * 2] = x;
+            st->chunks[st->chunk_count * 2 + 1] = z;
+            st->chunk_count++;
+            n = RSCache_XteaConfigKeysForSquare(x, z, keys, TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE);
+            for( int k = 0; k < n; k++ )
+            {
+                st->keys[st->key_count].map_x = x;
+                st->keys[st->key_count].map_z = z;
+                st->keys[st->key_count].group = keys[k].group;
+                memcpy(st->keys[st->key_count].key, keys[k].key, sizeof(keys[k].key));
+                st->key_count++;
+            }
+        }
+    for( int i = 1; i < 32; i++ )
+        st->readbit[i] = (1 << i) - 1;
+    return st;
+}
+
+static void*
+facts_block(struct WrClient* self)
+{
+    struct TaskWorker_WorldRebuildFacts* head;
+    struct TaskWorker_WorldRebuildTexture* t;
+    struct TaskWorker_WorldRebuildSeq* s;
+
+    head = TaskWorker_BlockNew(
+        (int)sizeof(*head) + self->texture_count * (int)sizeof(*t) + self->seq_count * (int)sizeof(*s));
+    head->texture_count = self->texture_count;
+    head->seq_count = self->seq_count;
+    t = (struct TaskWorker_WorldRebuildTexture*)(head + 1);
+    s = (struct TaskWorker_WorldRebuildSeq*)(t + self->texture_count);
+    /* Fixed answers: every texture SD and present with no average, every
+     * sequence absent (bound late, as the client's late bind does). */
+    for( int i = 0; i < self->texture_count; i++ )
+    {
+        t[i].id = self->textures[i];
+        t[i].present = 1;
+        t[i].is_sd = 1;
+        t[i].average_hsl = 0;
+    }
+    for( int i = 0; i < self->seq_count; i++ )
+    {
+        s[i].id = self->seqs[i];
+        s[i].present = 0;
+    }
+    return head;
+}
+
+static void
+keep_part(
+    struct Run* run,
+    void const* bytes,
+    int size)
+{
+    if( run->bytes + (size_t)size > run->parts_cap )
+    {
+        run->parts_cap = (run->bytes + (size_t)size) * 2;
+        run->parts = realloc(run->parts, run->parts_cap);
+        assert(run->parts);
+    }
+    memcpy(run->parts + run->bytes, bytes, (size_t)size);
+    run->bytes += (size_t)size;
+}
+
+static int
+WrClient_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct WrClient* self = (struct WrClient*)base;
+
+    PT_BEGIN(&self->pt);
+    self->t0 = TaskWorker_NowUs();
+    TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, start_block(self));
+    self->run->placement = self->worker.placement;
+    TaskWorker_WorldRebuild_ClientGather(io, &self->worker);
+    TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+    {
+        struct TaskWorker_WorldRebuildGatheredView view;
+
+        TaskWorker_WorldRebuild_ClientGathered(&self->worker, &view);
+        /* A whole disk cache has every record. */
+        assert(view.head.missing_count == 0);
+        self->texture_count = view.head.texture_count;
+        self->seq_count = view.head.seq_count;
+        self->textures = malloc(sizeof(int32_t) * (size_t)(self->texture_count + 1));
+        self->seqs = malloc(sizeof(int32_t) * (size_t)(self->seq_count + 1));
+        memcpy(self->textures, view.textures, sizeof(int32_t) * (size_t)self->texture_count);
+        memcpy(self->seqs, view.seqs, sizeof(int32_t) * (size_t)self->seq_count);
+    }
+    TaskWorker_WorldRebuild_ClientBuild(io, &self->worker, facts_block(self));
+    TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+    {
+        struct TaskWorker_WorldRebuildBuilt built;
+        int32_t const* locs;
+
+        TaskWorker_WorldRebuild_ClientBuilt(&self->worker, &built, &locs);
+        self->run->part_count = built.part_count;
+        self->run->build_ms = built.build_ms;
+        self->run->elements = built.element_count;
+    }
+    for( self->part = 0; self->part < self->run->part_count; self->part++ )
+    {
+        TaskWorker_WorldRebuild_ClientPart(io, &self->worker, self->part);
+        TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+        {
+            int size;
+            void const* bytes = TaskWorker_WorldRebuild_ClientPartBytes(&self->worker, &size);
+
+            keep_part(self->run, bytes, size);
+        }
+    }
+    TaskWorker_WorldRebuild_ClientDone(io, &self->worker);
+    TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+    self->run->t_ms = (double)(TaskWorker_NowUs() - self->t0) / 1000.0;
+    self->run->done = 1;
+    PT_END(&self->pt);
+}
+
+static void
+WrClient_Free(struct ToriRS_Task* base)
+{
+    struct WrClient* self = (struct WrClient*)base;
+
+    self->run->freed = 1;
+    TaskWorker_ClientClose(&self->worker);
+    free(self->textures);
+    free(self->seqs);
+    free(self);
+}
+
+static struct ToriRS_TaskVTable WrClient_VTable = { .run = WrClient_Run, .free = WrClient_Free };
+
+static struct WrClient*
+client_new(
+    struct Scene scene,
+    struct RSCache const* profile,
+    struct Run* run)
+{
+    struct WrClient* self = calloc(1, sizeof(*self));
+
+    self->task.vtable = &WrClient_VTable;
+    strcpy(self->task.name, "WrTestClient");
+    self->scene = scene;
+    self->profile = *profile;
+    self->run = run;
+    PT_INIT(&self->pt);
+    return self;
+}
+
+/* ---- the fixture: two queues, a service, the platform's executor ------------------ */
+
+struct Fixture
+{
+    struct PlatformX_IO* px;
+    struct TaskRunner attached;
+    struct TaskRunner detached;
+    struct TaskWorker_Service* service;
+    struct RSCache profile;
+    uint64_t now_ms;
+};
+
+static uint64_t
+real_now_us(void* ud)
+{
+    (void)ud;
+    return TaskWorker_NowUs();
+}
+
+static void
+runner_init(
+    struct TaskRunner* runner,
+    struct Fixture* fx,
+    int role)
+{
+    memset(runner, 0, sizeof(*runner));
+    runner->queue = ToriRS_TaskQueue_New();
+    runner->io = ToriRS_IOBatch_New();
+    runner->px = fx->px;
+    runner->role = role;
+    runner->parallel = 1;
+    TaskRunner_SetClock(runner, real_now_us, NULL);
+}
+
+static void
+sleep_us(int us)
+{
+    struct timespec ts = { 0, (long)us * 1000L };
+
+    nanosleep(&ts, NULL);
+}
+
+/* Pump both queues until every run is freed. */
+static void
+fixture_run(
+    struct Fixture* fx,
+    struct Run** runs,
+    int run_count,
+    size_t heap_base)
+{
+    for( int pass = 0; pass < 2000000; pass++ )
+    {
+        int steps = 0;
+        int all = 1;
+        size_t const heap = heap_in_use();
+
+        for( int i = 0; i < run_count; i++ )
+        {
+            if( heap > heap_base && heap - heap_base > runs[i]->heap_peak )
+                runs[i]->heap_peak = heap - heap_base;
+            all = all && runs[i]->freed;
+        }
+        if( all )
+            return;
+        TaskWorker_ServicePump(fx->service, 1, ++fx->now_ms);
+        (void)TaskRunner_PumpToStandstill(&fx->attached, 1 << 20, &steps);
+        (void)TaskRunner_RunUntil(&fx->detached, TaskWorker_NowUs() + 2000);
+        sleep_us(100);
+    }
+    assert(0 && "a conversation never ended");
+}
+
+static void
+run_free(struct Run* run)
+{
+    free(run->parts);
+    memset(run, 0, sizeof(*run));
+}
+
+int
+main(
+    int argc,
+    char** argv)
+{
+    struct Fixture fx;
+    struct TaskWorker_StoreConfig config;
+    struct RSCache_Dat2Disk* disk;
+    char cache_dir[1024];
+    char keys[1100];
+    int concurrent = 0;
+    int first_scene = 2;
+    /* Ten-plus scenes: walks and teleports of the recordings, Civitas illa
+     * Fortis (the largest), dense towns, a dungeon, open land. */
+    struct Scene scenes[64] = {
+        { 210, 391 }, { 401, 428 }, { 396, 432 }, { 332, 412 }, { 173, 362 }, { 402, 400 },
+        { 386, 431 }, { 445, 320 }, { 355, 379 }, { 323, 410 }, { 400, 450 }, { 380, 330 },
+    };
+    int scene_count = 12;
+
+    if( argc < 2 )
+    {
+        fprintf(stderr, "usage: %s <repo root> [concurrent] [zone_x,zone_z ...]\n", argv[0]);
+        return 2;
+    }
+    if( argc > 2 && strcmp(argv[2], "concurrent") == 0 )
+    {
+        concurrent = 1;
+        first_scene = 3;
+    }
+    if( argc > first_scene )
+    {
+        scene_count = 0;
+        for( int i = first_scene; i < argc && scene_count < 64; i++ )
+            if( sscanf(argv[i], "%d,%d", &scenes[scene_count].zone_x, &scenes[scene_count].zone_z) == 2 )
+                scene_count++;
+    }
+
+    ToriMem_Init();
+    snprintf(cache_dir, sizeof(cache_dir), "%s/cache.osrs242", argv[1]);
+    memset(&fx, 0, sizeof(fx));
+    if( !RSCache_ProfileByName("osrs242", &fx.profile) )
+        abort();
+    disk = RSCache_Dat2DiskNewFromDirectoryLazyTables(cache_dir);
+    assert(disk && "cache.osrs242 is needed");
+    RSCache_Dat2DiskSetProfile(disk, &fx.profile);
+    snprintf(keys, sizeof(keys), "%s/xteas.json", cache_dir);
+    (void)RSCache_XteaConfigLoadKeys(keys);
+#if defined(WRW_SLIM)
+    fx.px = calloc(1, sizeof(*fx.px));
+    (void)disk;
+#else
+    fx.px = PlatformX_IO_New();
+    PlatformX_IO_InitDat2Disk(fx.px, disk);
+#endif
+    ToriDraw_Init();
+    runner_init(&fx.attached, &fx, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&fx.detached, &fx, TASK_RUNNER_ROLE_BACKGROUND);
+    ToriRS_TaskQueue_SetDeferred(fx.detached.queue);
+    memset(&config, 0, sizeof(config));
+    config.epoch = RSCACHE_EPOCH_DAT2;
+    snprintf(config.dir, sizeof(config.dir), "%s", cache_dir);
+    fx.service = TaskWorker_ServiceNew(&config);
+    TaskWorker_ServiceSetIdleMs(fx.service, UINT64_MAX);
+    fx.attached.io->workers = fx.service;
+    fx.detached.io->workers = fx.service;
+    fx.now_ms = 1000;
+    TaskWorker_ServicePump(fx.service, 1, fx.now_ms);
+
+    for( int s = 0; s < scene_count; s++ )
+    {
+        struct Run inl;
+        struct Run thr;
+        struct Run* both[2] = { &inl, &thr };
+        size_t base;
+
+        memset(&inl, 0, sizeof(inl));
+        memset(&thr, 0, sizeof(thr));
+        if( concurrent )
+        {
+            /* Both at once: the thread's build beside this thread's. */
+            base = heap_in_use();
+            ToriRS_TaskQueue_Add(fx.detached.queue, &client_new(scenes[s], &fx.profile, &thr)->task);
+            ToriRS_TaskQueue_Add(fx.attached.queue, &client_new(scenes[s], &fx.profile, &inl)->task);
+            fixture_run(&fx, both, 2, base);
+        }
+        else
+        {
+            base = heap_in_use();
+            ToriRS_TaskQueue_Add(fx.attached.queue, &client_new(scenes[s], &fx.profile, &inl)->task);
+            fixture_run(&fx, both, 1, base);
+            base = heap_in_use();
+            ToriRS_TaskQueue_Add(fx.detached.queue, &client_new(scenes[s], &fx.profile, &thr)->task);
+            fixture_run(&fx, both + 1, 1, base);
+        }
+        {
+            int const same = inl.bytes == thr.bytes && memcmp(inl.parts, thr.parts, inl.bytes) == 0;
+
+            printf(
+                "scene %d,%d: elements=%d parts=%d bytes=%zu identical=%s | inline %.1f ms (build %.1f) heap+%.1f MB | "
+                "%s %.1f ms (build %.1f) heap+%.1f MB\n",
+                scenes[s].zone_x,
+                scenes[s].zone_z,
+                inl.elements,
+                inl.part_count,
+                inl.bytes,
+                same ? "yes" : "NO",
+                inl.t_ms,
+                inl.build_ms,
+                (double)inl.heap_peak / 1048576.0,
+                thr.placement == TASKWORKER_PLACE_THREAD ? "thread" : "INLINE(no thread)",
+                thr.t_ms,
+                thr.build_ms,
+                (double)thr.heap_peak / 1048576.0);
+            if( !same )
+            {
+                size_t at = 0;
+                size_t const n = inl.bytes < thr.bytes ? inl.bytes : thr.bytes;
+                char const* dump = getenv("WRW_DUMP");
+
+                while( at < n && inl.parts[at] == thr.parts[at] )
+                    at++;
+                printf("  differ: inline %zu bytes, thread %zu, first at byte %zu\n", inl.bytes, thr.bytes, at);
+                if( dump && dump[0] )
+                {
+                    char path[1200];
+                    FILE* fp;
+
+                    snprintf(path, sizeof(path), "%s_%d_%d_%d_inline.bin", dump, s, scenes[s].zone_x, scenes[s].zone_z);
+                    fp = fopen(path, "wb");
+                    fwrite(inl.parts, 1, inl.bytes, fp);
+                    fclose(fp);
+                    snprintf(path, sizeof(path), "%s_%d_%d_%d_thread.bin", dump, s, scenes[s].zone_x, scenes[s].zone_z);
+                    fp = fopen(path, "wb");
+                    fwrite(thr.parts, 1, thr.bytes, fp);
+                    fclose(fp);
+                }
+                g_failures++;
+            }
+            if( inl.placement != TASKWORKER_PLACE_INLINE || thr.placement != TASKWORKER_PLACE_THREAD )
+                g_failures++;
+        }
+        run_free(&inl);
+        run_free(&thr);
+    }
+    {
+        struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(fx.service);
+
+        printf("service: opens inline %d thread %d, restarts %d, lost %d\n", st->opens_inline, st->opens_thread,
+            st->restarts, st->lost);
+    }
+    ToriRS_TaskQueue_Free(fx.attached.queue);
+    ToriRS_IOBatch_Free(fx.attached.io);
+    ToriRS_TaskQueue_Free(fx.detached.queue);
+    ToriRS_IOBatch_Free(fx.detached.io);
+    TaskWorker_ServiceFree(fx.service);
+    printf("world_rebuild_worker_test: %s\n", g_failures ? "FAILED" : "OK");
+    return g_failures ? 1 : 0;
+}
