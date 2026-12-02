@@ -1030,7 +1030,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_objtype_from_rscache.c engine/torirs_npctype_from_rscache.c \
 	engine/torirs_spotanimtype_from_rscache.c \
 	engine/torirs_sound_from_rscache.c \
-	taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c $(PLATFORM_WORKER_SRCS) \
+	taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c $(PLATFORM_WORKER_SRCS) \
 	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
 	engine/torirs_idk_from_rscache.c \
 	engine/torirs_map_from_rscache.c engine/torirs_location_from_rscache.c \
@@ -1693,7 +1693,7 @@ $(WEB_WORKER_STAMP_JS): | $(OBJ_DIR)
 $(TARGET): $(WEB_WORKER_STAMP_JS)
 LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
-WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c \
+WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c \
 	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c taskworker/taskworker_worker_main.c
 # The world rebuild's worker half builds a scene: the world builder, the
@@ -1714,7 +1714,7 @@ WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIR
 	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=1073741824 \
 	-sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 \
 	-sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
-	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+	-sEXPORTED_FUNCTIONS='["_tw_start","_tw_message","_tw_turn","_tw_take_reply","_tw_wire_total","_tw_hosted","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
 	--js-library $(WEB_WORKER_JS_LIBRARY) --pre-js $(WEB_WORKER_STAMP_JS)
 ifeq ($(OPT),1)
 WEB_WORKER_LDFLAGS += -O3 -g0 --emit-symbol-map
@@ -1739,7 +1739,7 @@ $(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WE
 		perf/torirs_perf.c $(WEB_WORKER_OBJS) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
 		-sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
 		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
-		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_WireNew","_TaskWorker_WireFree","_TaskWorker_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
+		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
 		--js-library $(SRC_DIR)/platform/platform_worker_web.js \
 		--js-library $(SRC_DIR)/platform/platform_web_worker_io.js --pre-js $(WEB_WORKER_STAMP_JS)
 
@@ -6219,7 +6219,7 @@ test-queue-contract: $(OBJ_DIR)
 # time-sharing. Links the contract, the sound pair and rscache only. Asserts
 # live. Needs ../cache.osrs242.
 COMMA := ,
-TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c \
+TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c \
 	taskworker/taskworker_world_rebuild_absent.c \
 	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c perf/torirs_perf.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \

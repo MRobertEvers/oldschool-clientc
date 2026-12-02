@@ -36,6 +36,11 @@
 #include "taskworker/taskworker.h"
 #include "toridraw_scene.h"
 
+/* The block's old spelling, for app/app_world_job.c only: that file is
+ * rebuild-worker-stage's, which moves it to TaskWorker_Threaded_BlockNew when
+ * the branches meet. Nothing else may use it. */
+#define TaskWorker_BlockNew TaskWorker_Threaded_BlockNew
+
 #include <rscache.h>
 
 #include <stdint.h>
@@ -183,7 +188,7 @@ struct TaskWorker_WorldRebuildBuilt
 
 /* ---- the client's messages ------------------------------------------------------ */
 
-/* `start` (a TaskWorker_BlockNew block of the start and what follows it) is
+/* `start` (a TaskWorker_Threaded_BlockNew block of the start and what follows it) is
  * moved. */
 void
 TaskWorker_WorldRebuild_ClientOpen(

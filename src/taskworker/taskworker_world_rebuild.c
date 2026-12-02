@@ -44,7 +44,7 @@ TaskWorker_WorldRebuild_ClientOpen(
     assert(io);
     assert(client);
     assert(start);
-    assert(TaskWorker_BlockSize(start) >= (int)sizeof(struct TaskWorker_WorldRebuildStart));
+    assert(TaskWorker_Threaded_BlockSize(start) >= (int)sizeof(struct TaskWorker_WorldRebuildStart));
     TaskWorker_ClientOpen(io, client, TASKWORKER_KIND_WORLD_REBUILD, start);
 }
 
@@ -63,7 +63,7 @@ TaskWorker_WorldRebuild_ClientBuild(
     void* facts)
 {
     assert(facts);
-    assert(TaskWorker_BlockSize(facts) >= (int)sizeof(struct TaskWorker_WorldRebuildFacts));
+    assert(TaskWorker_Threaded_BlockSize(facts) >= (int)sizeof(struct TaskWorker_WorldRebuildFacts));
     TaskWorker_ClientSend(io, client, TASKWORKER_WORLD_REBUILD_BUILD, facts);
 }
 
@@ -76,7 +76,7 @@ TaskWorker_WorldRebuild_ClientPart(
     int32_t* message;
 
     assert(part >= 0);
-    message = TaskWorker_BlockNew((int)sizeof(int32_t));
+    message = TaskWorker_Threaded_BlockNew((int)sizeof(int32_t));
     *message = part;
     TaskWorker_ClientSend(io, client, TASKWORKER_WORLD_REBUILD_PART, message);
 }
@@ -1295,7 +1295,7 @@ wr_part_block(
         wr_put_element_part(&out, self, part);
     else
         wr_put_scene_part(&out, self);
-    block = TaskWorker_BlockNew((int)out.at);
+    block = TaskWorker_Threaded_BlockNew((int)out.at);
     {
         size_t const size = out.at;
 
@@ -1335,7 +1335,7 @@ wr_built_block(struct TaskWorker_WorldRebuild* self)
     head.units = self->units;
     head.build_ms = self->build_ms;
     head.part_bytes = self->part_bytes;
-    block = TaskWorker_BlockNew((int)sizeof(head) + placed.count * (int)sizeof(int32_t));
+    block = TaskWorker_Threaded_BlockNew((int)sizeof(head) + placed.count * (int)sizeof(int32_t));
     memcpy(block, &head, sizeof(head));
     ids = (int32_t*)((uint8_t*)block + sizeof(head));
     for( int i = 0; i < placed.count; i++ )
@@ -1360,7 +1360,7 @@ wr_gathered_block(struct TaskWorker_WorldRebuild* self)
     head.squares = self->squares;
     head.locs = self->locs.count;
     head.models = self->models.count;
-    block = TaskWorker_BlockNew((int)sizeof(head) + n * (int)sizeof(int32_t));
+    block = TaskWorker_Threaded_BlockNew((int)sizeof(head) + n * (int)sizeof(int32_t));
     memcpy(block, &head, sizeof(head));
     at = (int32_t*)((uint8_t*)block + sizeof(head));
     memcpy(at, self->missing, (size_t)self->missing_count * 2 * sizeof(int32_t));

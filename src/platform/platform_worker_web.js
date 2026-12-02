@@ -151,7 +151,7 @@ mergeInto(LibraryManager.library, {
     const rec = TORIRS_WORKER.workers.get(handle);
     /* The copy out of this heap; the C block is this side's to free. */
     const buf = HEAPU8.slice(wire, wire + size).buffer;
-    _TaskWorker_WireFree(wire);
+    _TaskWorker_Threaded_WireFree(wire);
     if (!rec || rec.state === 2) { return; }
     rec.posted++;
     rec.worker.postMessage({ type: 'wire', buf: buf }, [buf]);
@@ -164,7 +164,7 @@ mergeInto(LibraryManager.library, {
     const buf = rec.inbox.shift();
     /* The copy into this heap. HEAPU8 is read after the allocation: a heap
      * that grew replaced the view. */
-    const ptr = _TaskWorker_WireNew(buf.byteLength);
+    const ptr = _TaskWorker_Threaded_WireNew(buf.byteLength);
     HEAPU8.set(new Uint8Array(buf), ptr);
     return ptr;
   },

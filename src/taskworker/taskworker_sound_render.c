@@ -57,7 +57,7 @@ TaskWorker_SoundRender_ClientOpen(
     assert(io);
     assert(client);
     assert(profile);
-    start = TaskWorker_BlockNew((int)sizeof(*start));
+    start = TaskWorker_Threaded_BlockNew((int)sizeof(*start));
     start->profile = *profile;
     start->sound_id = sound_id;
     TaskWorker_ClientOpen(io, client, TASKWORKER_KIND_SOUND_RENDER, start);
@@ -80,7 +80,7 @@ TaskWorker_SoundRender_ClientRenderRecord(
 {
     assert(record);
     assert(record_size > 0);
-    TaskWorker_ClientSend(io, client, TASKWORKER_SOUND_RENDER_RECORD, TaskWorker_BlockCopy(record, record_size));
+    TaskWorker_ClientSend(io, client, TASKWORKER_SOUND_RENDER_RECORD, TaskWorker_Threaded_BlockCopy(record, record_size));
 }
 
 void
@@ -95,7 +95,7 @@ TaskWorker_SoundRender_ClientRenderTrimmed(
 
     assert(record);
     assert(record_size > 0);
-    head = TaskWorker_BlockNew((int)sizeof(*head) + record_size);
+    head = TaskWorker_Threaded_BlockNew((int)sizeof(*head) + record_size);
     head->queue_delay = queue_delay;
     memcpy(head + 1, record, (size_t)record_size);
     TaskWorker_ClientSend(io, client, TASKWORKER_SOUND_RENDER_TRIMMED, head);
@@ -370,7 +370,7 @@ TaskWorker_SoundRender_Run(
         struct TaskWorker_SoundRenderPcm* head;
 
         RSCache_SoundRenderTake(self->render, &pcm);
-        head = TaskWorker_BlockNew((int)sizeof(*head) + (pcm.sample_count > 0 ? pcm.sample_count : 0));
+        head = TaskWorker_Threaded_BlockNew((int)sizeof(*head) + (pcm.sample_count > 0 ? pcm.sample_count : 0));
         head->queue_delay = self->queue_delay;
         head->sample_count = pcm.sample_count > 0 ? pcm.sample_count : 0;
         head->sample_rate = pcm.sample_rate;

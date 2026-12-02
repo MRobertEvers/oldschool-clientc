@@ -196,32 +196,32 @@ enum TaskWorker_WireWhat
 
 /* A new block of `size` payload bytes (0 allowed), header zeroed. Never NULL. */
 void*
-TaskWorker_BlockNew(int size);
+TaskWorker_Threaded_BlockNew(int size);
 
 /* A new block holding a copy of `bytes`. */
 void*
-TaskWorker_BlockCopy(
+TaskWorker_Threaded_BlockCopy(
     void const* bytes,
     int size);
 
 /* Free a block (NULL accepted). */
 void
-TaskWorker_BlockFree(void* block);
+TaskWorker_Threaded_BlockFree(void* block);
 
 /* Its payload size. */
 int
-TaskWorker_BlockSize(void const* block);
+TaskWorker_Threaded_BlockSize(void const* block);
 
 /* Its header, and back. */
 struct TaskWorker_Wire*
-TaskWorker_BlockWire(void* block);
+TaskWorker_Threaded_BlockWire(void* block);
 void*
-TaskWorker_WireBlock(struct TaskWorker_Wire* wire);
+TaskWorker_Threaded_WireBlock(struct TaskWorker_Wire* wire);
 
 /* A wire block of `size` bytes in all (header included), for a platform that
  * received one as bytes (the browser's copy in). Returns the header. */
 struct TaskWorker_Wire*
-TaskWorker_WireNew(int size);
+TaskWorker_Threaded_WireNew(int size);
 
 /* ---- the persisted store ---------------------------------------------------- */
 
@@ -328,7 +328,7 @@ TaskWorker_Message(
     struct TaskWorker_Inbox const* inbox,
     int* size);
 
-/* Reply to the message in hand. MOVES `block` (a TaskWorker_BlockNew block,
+/* Reply to the message in hand. MOVES `block` (a TaskWorker_Threaded_BlockNew block,
  * or NULL for an empty reply). Never waits. Once per message. */
 void
 TaskWorker_Reply(

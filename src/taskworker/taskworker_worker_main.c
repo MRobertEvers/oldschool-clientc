@@ -29,7 +29,7 @@ tw_start(void)
     s_program = TaskWorker_ProgramNew();
 }
 
-/* A wire block that arrived (TaskWorker_WireNew'd by the script). Taken. */
+/* A wire block that arrived (TaskWorker_Threaded_WireNew'd by the script). Taken. */
 EMSCRIPTEN_KEEPALIVE void
 tw_message(struct TaskWorker_Wire* wire)
 {

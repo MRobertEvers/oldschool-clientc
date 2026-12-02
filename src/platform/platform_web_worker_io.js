@@ -168,7 +168,7 @@ mergeInto(LibraryManager.library, {
     land: function (program, id, bytes) {
       let ptr = 0;
       if (bytes && bytes.length) {
-        ptr = _TaskWorker_BlockNew(bytes.length);
+        ptr = _TaskWorker_Threaded_BlockNew(bytes.length);
         /* HEAPU8 read after the allocation: a heap that grew replaced it. */
         HEAPU8.set(bytes, ptr);
       }

@@ -41,7 +41,7 @@ function schedule() {
 function deliver() {
   while (pending.length) {
     const buf = pending.shift();
-    const ptr = mod._TaskWorker_WireNew(buf.byteLength);
+    const ptr = mod._TaskWorker_Threaded_WireNew(buf.byteLength);
     mod.HEAPU8.set(new Uint8Array(buf), ptr);
     mod._tw_message(ptr);
   }
@@ -53,7 +53,7 @@ function flush() {
     if (!wire) { break; }
     const total = mod._tw_wire_total(wire);
     const buf = mod.HEAPU8.slice(wire, wire + total).buffer;
-    mod._TaskWorker_WireFree(wire);
+    mod._TaskWorker_Threaded_WireFree(wire);
     self.postMessage({ type: 'wire', buf: buf }, [buf]);
   }
 }

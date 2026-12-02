@@ -74,7 +74,7 @@ ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing)
 /* What the scripts on either side call. */
 #if defined(__EMSCRIPTEN__)
 EMSCRIPTEN_KEEPALIVE void
-TaskWorker_WireFree(struct TaskWorker_Wire* wire)
+TaskWorker_Threaded_WireFree(struct TaskWorker_Wire* wire)
 {
     ToriMem_Free(ToriMem_Net(), wire);
 }

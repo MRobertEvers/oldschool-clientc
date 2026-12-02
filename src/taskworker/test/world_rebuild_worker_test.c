@@ -116,7 +116,7 @@ struct WrClient
 static void*
 start_block(struct WrClient* self)
 {
-    struct TaskWorker_WorldRebuildStart* st = TaskWorker_BlockNew((int)sizeof(*st));
+    struct TaskWorker_WorldRebuildStart* st = TaskWorker_Threaded_BlockNew((int)sizeof(*st));
     int const pad = 104 / 16;
     int const sw_x = (self->scene.zone_x - pad) / 8;
     int const sw_z = (self->scene.zone_z - pad) / 8;
@@ -161,7 +161,7 @@ facts_block(struct WrClient* self)
     struct TaskWorker_WorldRebuildTexture* t;
     struct TaskWorker_WorldRebuildSeq* s;
 
-    head = TaskWorker_BlockNew(
+    head = TaskWorker_Threaded_BlockNew(
         (int)sizeof(*head) + self->texture_count * (int)sizeof(*t) + self->seq_count * (int)sizeof(*s));
     head->texture_count = self->texture_count;
     head->seq_count = self->seq_count;

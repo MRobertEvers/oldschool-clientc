@@ -157,7 +157,7 @@ store_read(
     memset(&raw, 0, sizeof(raw));
     if( RSCache_Dat2DiskDat2FileReadArchive(store->dat2, table, archive, record.sector, record.length, &raw) != 0 )
         return NULL;
-    block = TaskWorker_BlockCopy(raw.data, raw.data_size);
+    block = TaskWorker_Threaded_BlockCopy(raw.data, raw.data_size);
     RSCACHE_FREE(raw.data);
     return block;
 }

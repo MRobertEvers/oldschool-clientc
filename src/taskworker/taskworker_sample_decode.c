@@ -43,7 +43,7 @@ TaskWorker_SampleDecode_ClientOpen(
     assert(sample_size >= 0);
     assert(setup || setup_size == 0);
     assert(sample || sample_size == 0);
-    start = TaskWorker_BlockNew((int)sizeof(*start) + setup_size + sample_size);
+    start = TaskWorker_Threaded_BlockNew((int)sizeof(*start) + setup_size + sample_size);
     start->profile = *profile;
     start->source = source;
     start->sample_id = sample_id;
@@ -136,7 +136,7 @@ TaskWorker_SampleDecode_ClientPart(
     assert(out);
     assert(out->parts_taken >= 1);
     assert(out->parts_taken < out->head.part_count);
-    index = TaskWorker_BlockNew((int)sizeof(*index));
+    index = TaskWorker_Threaded_BlockNew((int)sizeof(*index));
     *index = out->parts_taken;
     TaskWorker_ClientSend(io, client, TASKWORKER_SAMPLE_PART, index);
 }
@@ -306,7 +306,7 @@ reply_decoded(struct TaskWorker_SampleDecode* self)
 {
     int const count = part_sample_count(&self->head, 0);
     int const bytes = (count > 0 ? count : 0) * (int)sizeof(int16_t);
-    struct TaskWorker_SampleDecodePcm* head = TaskWorker_BlockNew((int)sizeof(*head) + bytes);
+    struct TaskWorker_SampleDecodePcm* head = TaskWorker_Threaded_BlockNew((int)sizeof(*head) + bytes);
 
     *head = self->head;
     if( bytes > 0 )
@@ -321,7 +321,7 @@ reply_part(struct TaskWorker_SampleDecode* self)
     void* block;
 
     assert(count > 0);
-    block = TaskWorker_BlockNew(count * (int)sizeof(int16_t));
+    block = TaskWorker_Threaded_BlockNew(count * (int)sizeof(int16_t));
     memcpy(block, self->pcm + part_first_sample(self->part), (size_t)count * sizeof(int16_t));
     TaskWorker_Reply(&self->half.inbox, TASKWORKER_SAMPLE_PART_SAMPLES, block);
 }

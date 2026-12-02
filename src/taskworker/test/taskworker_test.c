@@ -151,7 +151,7 @@ TestEcho_Run(
         {
             int size;
             uint8_t const* message = TaskWorker_Message(in, &size);
-            uint8_t* reply = TaskWorker_BlockNew(size + 4);
+            uint8_t* reply = TaskWorker_Threaded_BlockNew(size + 4);
             int last = TaskWorker_MessageOp(in) == ECHO_OP_LAST;
 
             /* A pure function of the message and the count so far. */
@@ -345,20 +345,20 @@ TestClient_Run(
     PT_BEGIN(&self->pt);
     if( self->script == SCRIPT_ECHO || self->script == SCRIPT_TALLY )
     {
-        struct EchoStart* start = TaskWorker_BlockNew((int)sizeof(*start));
+        struct EchoStart* start = TaskWorker_Threaded_BlockNew((int)sizeof(*start));
 
         start->work_us = self->work_us;
         TaskWorker_ClientOpen(
             io, &self->worker, self->script == SCRIPT_ECHO ? TASKWORKER_KIND_TEST_ECHO : TASKWORKER_KIND_TEST_TALLY,
             start);
         self->result->placement = self->worker.placement;
-        TaskWorker_ClientSend(io, &self->worker, ECHO_OP_ECHO, TaskWorker_BlockCopy("hello", 5));
+        TaskWorker_ClientSend(io, &self->worker, ECHO_OP_ECHO, TaskWorker_Threaded_BlockCopy("hello", 5));
         TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         reply = TaskWorker_ClientReply(&self->worker, &op, &size);
         result_keep(self->result, reply, size);
         while( self->hold_after_missing && !self->go )
             PT_YIELD(&self->pt);
-        TaskWorker_ClientSend(io, &self->worker, ECHO_OP_LAST, TaskWorker_BlockCopy("world!", 6));
+        TaskWorker_ClientSend(io, &self->worker, ECHO_OP_LAST, TaskWorker_Threaded_BlockCopy("world!", 6));
         TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
         reply = TaskWorker_ClientReply(&self->worker, &op, &size);
         result_keep(self->result, reply, size);
@@ -1076,10 +1076,10 @@ one_message_out_child(char const* root)
     memset(&task, 0, sizeof(task));
     ToriRS_TaskQueue_Add(fx.detached.queue, &task);
     fx.detached.io->task = &task;
-    start = TaskWorker_BlockNew((int)sizeof(*start));
+    start = TaskWorker_Threaded_BlockNew((int)sizeof(*start));
     TaskWorker_ClientOpen(fx.detached.io, &client, TASKWORKER_KIND_TEST_ECHO, start);
-    TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_BlockCopy("a", 1));
-    TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_BlockCopy("b", 1));
+    TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_Threaded_BlockCopy("a", 1));
+    TaskWorker_ClientSend(fx.detached.io, &client, ECHO_OP_ECHO, TaskWorker_Threaded_BlockCopy("b", 1));
     exit(0);
 }
 

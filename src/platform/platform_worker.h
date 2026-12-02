@@ -64,7 +64,7 @@ Platform_Worker_Post(
     int size);
 
 /* One wire block that has arrived, or NULL. The caller owns it (a
- * TaskWorker_WireNew block in this side's heap). Never waits. */
+ * TaskWorker_Threaded_WireNew block in this side's heap). Never waits. */
 struct TaskWorker_Wire*
 Platform_Worker_Take(struct Platform_Worker* worker);
 
