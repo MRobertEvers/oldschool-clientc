@@ -409,8 +409,6 @@ struct ToriPlatformWin32_Renderer_D3D9
      * may be drawn: the policy every retained renderer shares
      * (core/trspk_bake.h); this lane supplies the mechanism (d3d9_bake_*). */
     struct TRSPK_Bake bake;
-    /* The drawn side's buffer could not be made at its last upload. */
-    bool world_upload_failed;
     /* ANIM_LOAD's announced tracks: each pose is baked when a draw first
      * asks for it (d3d9_bake_track_pose). */
     struct TRSPK_AnimTracks anim_tracks;

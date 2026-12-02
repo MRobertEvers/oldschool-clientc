@@ -1566,7 +1566,7 @@ static bool
 es3_upload_world(struct TRSPK_Renderer_ES3* renderer)
 {
     (void)trspk_bake_upload_world(&renderer->bake);
-    return !renderer->world_upload_failed;
+    return !trspk_bake_world_upload_failed(&renderer->bake);
 }
 
 /* CPU storage for the whole build up front: one allocation where the bake
@@ -1818,7 +1818,7 @@ es3_bake_upload(
     uint64_t bytes = 0u;
     bool const ok = es3_upload_build(renderer, slot, side, gpu, &bytes);
     if( world )
-        renderer->world_upload_failed = !ok;
+        trspk_bake_note_world_upload(&renderer->bake, ok);
     else
         renderer->stage_prefill_frames++;
     *out_complete = ok && (renderer->gl_context ? !gpu->upload_pending && !trspk_vbo_is_dirty(trspk_batch32_vbo(slot->batch))

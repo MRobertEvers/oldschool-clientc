@@ -3738,7 +3738,7 @@ gl3_bake_upload(
                 renderer->vertex_size;
     ok = gl3_upload_group(g);
     if( side == TRSPK_BAKE_SIDE_WORLD )
-        renderer->world_upload_failed = !ok;
+        trspk_bake_note_world_upload(&renderer->bake, ok);
     *out_complete = ok && g->vbo_gpu != 0u && !(g->vbo_cpu && trspk_vbo_is_dirty(g->vbo_cpu));
     return bytes;
 }
@@ -4819,7 +4819,7 @@ gl3_end_3d_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
         {
             /* When the bake scheduler says it is due (core/trspk_bake.h). */
             (void)trspk_bake_upload_world(&renderer->bake);
-            if( renderer->world_upload_failed )
+            if( trspk_bake_world_upload_failed(&renderer->bake) )
                 return false;
         }
         else

@@ -837,8 +837,6 @@ struct TRSPK_Renderer_ES2
      * and whether it draws builds from the CPU pages. */
     void (*world_record_bake)(struct TRSPK_Renderer_ES2* renderer, struct TRSPK_WorldSlot* slot, int record);
     bool world_from_cpu;
-    /* The drawn side's page buffer could not be made at its last upload. */
-    bool world_upload_failed;
     /* ANIM_LOAD's announced tracks: each pose is baked when a draw first
      * asks for it (es2_bake_track_pose). */
     struct TRSPK_AnimTracks anim_tracks;

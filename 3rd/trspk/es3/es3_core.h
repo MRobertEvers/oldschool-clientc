@@ -956,8 +956,6 @@ struct TRSPK_Renderer_ES3
     /* The record bake of the renderer drawing this frame (es3_world_prefill
      * says which), for the scheduler's backend.bake. */
     void (*world_record_bake)(struct TRSPK_Renderer_ES3* renderer, struct TRSPK_WorldSlot* slot, int record);
-    /* The drawn build's GPU buffer could not be made at its last upload. */
-    bool world_upload_failed;
     /* The GPU refused the pool's last buffer (es3_bake_buffer_create). */
     bool pool_create_failed;
     /* ANIM_LOAD's tracks: each pose is baked into the static arena by the

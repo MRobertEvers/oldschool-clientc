@@ -526,7 +526,6 @@ struct ToriPlatformSDL2_Renderer_GL3
     /* The record bake of the renderer drawing this frame (gl3_world_prefill
      * says which), for the scheduler's backend.bake. */
     void (*world_record_bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, struct TRSPK_WorldSlot* w, int r);
-    bool world_upload_failed;
 
     /* ANIM_LOAD's tracks (core/trspk_world_build.h): a track's pose is baked
      * when a draw first asks for it (gl3_bake_track_pose). */

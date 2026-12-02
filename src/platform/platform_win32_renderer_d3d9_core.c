@@ -6183,7 +6183,7 @@ d3d9_retained_prepare(
     /* The drawn build's bakes, when the bake scheduler says they are due
      * (core/trspk_bake.h; d3d9_bake_upload). */
     (void)trspk_bake_upload_world(&renderer->bake);
-    if( renderer->world_upload_failed )
+    if( trspk_bake_world_upload_failed(&renderer->bake) )
         return false;
     if( !chain || !chain->head )
         return false;
@@ -6934,7 +6934,7 @@ d3d9_bake_upload(
     {
         bool const pending = renderer->static_batch_upload_pending;
         bool const ok = d3d9_upload_dirty_static_batches(renderer);
-        renderer->world_upload_failed = !ok;
+        trspk_bake_note_world_upload(&renderer->bake, ok);
         *out_complete = ok && !renderer->static_batch_upload_pending;
         return pending ? 1u : 0u;
     }

@@ -72,6 +72,9 @@ struct Fake
      * transient VBO's page given back). */
     bool walk_pages;
     int released_reads;
+    /* The drawn build's upload is refused (a buffer the GPU would not make),
+     * as a lane reports it (trspk_bake_note_world_upload). */
+    bool world_upload_refused;
     /* the plan, for determinism: 'b' side record, 'u' side */
     int log[LOG_MAX];
     int log_count;
@@ -122,6 +125,7 @@ fake_upload(
     struct Fake* f = (struct Fake*)ctx;
     if( side == TRSPK_BAKE_SIDE_WORLD )
     {
+        trspk_bake_note_world_upload(&f->bake, !f->world_upload_refused);
         f->world_uploads++;
         f->world_new_sent += f->build.world.baked_seq - f->build.world.uploaded_seq;
     }
@@ -1464,6 +1468,55 @@ test_readd_into_released_page(void)
     fake_free(&f);
 }
 
+/*
+ * logs/taskq/rebuild_bake_review3, finding 4: a failed upload of the drawn
+ * build skips the world pass. The flag is written only when an upload runs,
+ * and none runs after a CLEAR (nothing baked) -- so it has to end with the
+ * build it was about: at CLEAR, BEGIN, SWAP and a GPU reset; END keeps it.
+ */
+static void
+test_world_upload_failure_ends_with_its_build(void)
+{
+    struct Fake f;
+    printf("TEST: a failed upload of the drawn build is forgotten when that build ends\n");
+    fake_init(&f, caps_default());
+    in_place(&f, 1, 200);
+    f.world_upload_refused = true;
+    (void)frame(&f, 0, 0u);
+    CHECK(trspk_bake_world_upload_failed(&f.bake), "a refused upload was not reported");
+    f.world_upload_refused = false;
+    trspk_world_slot_drop(&f.build.world);
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_CLEAR);
+    for( int i = 0; i < 5; i++ )
+        (void)frame(&f, 0, 0u);
+    CHECK(!trspk_bake_world_upload_failed(&f.bake), "a CLEAR left the failed upload standing over an empty world");
+
+    in_place(&f, 2, 200);
+    f.world_upload_refused = true;
+    (void)frame(&f, 0, 0u);
+    f.world_upload_refused = false;
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_END);
+    CHECK(trspk_bake_world_upload_failed(&f.bake), "END forgot a failure of the same build");
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_GPU_RESET);
+    CHECK(!trspk_bake_world_upload_failed(&f.bake), "a GPU reset left the failure of storage it took");
+
+    f.world_upload_refused = true;
+    (void)frame(&f, 0, 0u);
+    f.world_upload_refused = false;
+    in_place(&f, 3, 200); /* BEGIN */
+    CHECK(!trspk_bake_world_upload_failed(&f.bake), "a BEGIN left the old build's failure standing");
+
+    f.world_upload_refused = true;
+    (void)frame(&f, 0, 0u);
+    f.world_upload_refused = false;
+    f.scene->next_batch_id = 4;
+    stage_begin(&f, 4, 200);
+    adds_sent(&f, true);
+    swap(&f, 4);
+    CHECK(!trspk_bake_world_upload_failed(&f.bake), "a SWAP left the retired build's failure standing");
+    fake_free(&f);
+}
+
 int
 main(void)
 {
@@ -1493,6 +1546,7 @@ main(void)
     test_stage_buffer_remade_keeps_world_drawn();
     test_world_pending_before_the_renderer_takes_it();
     test_readd_into_released_page();
+    test_world_upload_failure_ends_with_its_build();
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

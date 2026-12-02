@@ -363,6 +363,11 @@ struct TRSPK_Bake
     uint32_t wanted_cap;
     /* The replace path: the drawn build is not drawn until it is whole. */
     bool replacing;
+    /* The back end's last upload of the DRAWN build failed (a buffer the GPU
+     * refused): its world pass is skipped. It describes that build's storage
+     * only, so it ends with it -- at BEGIN, CLEAR, SWAP and a GPU reset --
+     * whether or not an upload runs after (trspk_bake_note_world_upload). */
+    bool world_upload_failed;
     /* Frame steps so far, and the last one whose frame drew from the drawn
      * build's buffer. */
     uint32_t frame_serial;
@@ -438,6 +443,20 @@ trspk_bake_note_drawn_write(
 /* The drawn build is on the replace path: draw no world. */
 bool
 trspk_bake_world_pending(struct TRSPK_Bake const* bake);
+
+/* The back end's upload of the drawn build (backend.upload, side WORLD): `ok`
+ * false when the GPU refused its buffer. Asked before the world pass, which
+ * is skipped while it failed; forgotten when the drawn build ends (BEGIN,
+ * CLEAR, SWAP, GPU_RESET) -- a CLEAR after a failure used to leave it set,
+ * with no upload to clear it, and every frame skipped the retained pass
+ * (logs/taskq/rebuild_bake_review3, finding 4). */
+void
+trspk_bake_note_world_upload(
+    struct TRSPK_Bake* bake,
+    bool ok);
+
+bool
+trspk_bake_world_upload_failed(struct TRSPK_Bake const* bake);
 
 /*
  * THE GPU POOL, for the back end's upload and draw (bake->pooled).

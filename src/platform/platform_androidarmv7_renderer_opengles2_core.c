@@ -2161,7 +2161,7 @@ es2_bake_upload(
     {
         bool const pending = renderer->static_batch_upload_pending;
         bool const ok = es2_upload_dirty_static_batches(renderer);
-        renderer->world_upload_failed = !ok;
+        trspk_bake_note_world_upload(&renderer->bake, ok);
         *out_complete = ok && (!renderer->gl_context || !renderer->static_batch_upload_pending);
         return pending && renderer->gl_context ? 1u : 0u;
     }
@@ -3078,7 +3078,7 @@ es2_upload_geometry(struct TRSPK_Renderer_ES2* renderer)
     /* The drawn build's bakes, when the bake scheduler says they are due
      * (core/trspk_bake.h; es2_bake_upload). */
     (void)trspk_bake_upload_world(&renderer->bake);
-    return !renderer->world_upload_failed;
+    return !trspk_bake_world_upload_failed(&renderer->bake);
 }
 
 /* ---- the draw sequence and the two per-frame rings -------------------------------- */

@@ -607,6 +607,22 @@ trspk_bake_world_pending(struct TRSPK_Bake const* bake)
 }
 
 void
+trspk_bake_note_world_upload(
+    struct TRSPK_Bake* bake,
+    bool ok)
+{
+    assert(bake);
+    bake->world_upload_failed = !ok;
+}
+
+bool
+trspk_bake_world_upload_failed(struct TRSPK_Bake const* bake)
+{
+    assert(bake);
+    return bake->world_upload_failed;
+}
+
+void
 trspk_bake_event(
     struct TRSPK_Bake* bake,
     enum TRSPK_BakeEvent event)
@@ -629,6 +645,8 @@ trspk_bake_event(
     if( event == TRSPK_BAKE_EV_GPU_RESET )
     {
         struct TRSPK_WorldBuild* build = bake->build;
+        /* The storage a failed upload was about is gone with the GPU's. */
+        bake->world_upload_failed = false;
         build->world.uploaded_seq = 0u;
         build->stage.uploaded_seq = 0u;
         /* The pool's buffers went with the context: forgotten, not deleted. */
@@ -675,6 +693,10 @@ trspk_bake_event(
         return;
     }
     trspk_bake_world_reset(bake);
+    /* BEGIN, CLEAR and SWAP end the drawn build, and with it the storage a
+     * failed upload was about; END keeps it. */
+    if( event != TRSPK_BAKE_EV_END )
+        bake->world_upload_failed = false;
     /*
      * THE REPLACE PATH. A build begun in place (a blocking rebuild, the first
      * build after login, a stage refused at the memory bound, a lane that
