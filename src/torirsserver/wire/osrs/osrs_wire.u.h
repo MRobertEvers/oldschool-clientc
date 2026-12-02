@@ -928,8 +928,11 @@ wosrs_rebuild_region(
     int zone_z,
     int reload,
     int32_t const* zones,
-    int distinct_squares)
+    int distinct_squares,
+    int32_t const* keys)
 {
+    /* No key block at this layout (V2): map archives are plain from 237. */
+    (void)keys;
     static MsgRebuildRegionV2 m;
 
     _Static_assert(sizeof(m.zones) / sizeof(m.zones[0]) ==
