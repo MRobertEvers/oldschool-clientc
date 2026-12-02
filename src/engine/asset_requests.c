@@ -132,6 +132,7 @@ struct Assets
     struct AssetLoader loaders[ASSET_KIND_COUNT];
     int kind_loading[ASSET_KIND_COUNT];
     uint32_t loads_started[ASSET_KIND_COUNT];
+    uint32_t not_resident[ASSET_KIND_COUNT];
 
     uint64_t now_ms;
     uint32_t serial;
@@ -455,6 +456,8 @@ start_load(
         Assets_Finished(assets, key, true);
     else if( started == ASSET_START_FAILED )
         Assets_Finished(assets, key, false);
+    else if( started == ASSET_START_NOT_RESIDENT )
+        Assets_NotResident(assets, key);
     else
         assert(started == ASSET_START_LOADING);
 }
@@ -556,6 +559,50 @@ Assets_Finished(
         entry_remove_at(assets, idx);
     }
     start_next_of_kind(assets, (enum AssetKind)key.kind);
+}
+
+void
+Assets_NotResident(
+    struct Assets* assets,
+    struct AssetKey key)
+{
+    struct AssetEntry* e;
+    int idx;
+
+    assert(assets);
+    check_key(key);
+    if( assets->closed )
+        return;
+    idx = entry_find(assets, key);
+    assert(idx >= 0 && "a load ended that the table did not start");
+    e = &assets->entries[idx];
+    assert(e->state == ASSET_STATE_LOADING);
+    assets->kind_loading[key.kind]--;
+    assert(assets->kind_loading[key.kind] >= 0);
+    assets->serial++;
+    /* A replaced attempt's awaiters were promised DROPPED, as Finished. */
+    entry_release_joins(assets, idx, e->superseded ? ASSET_OUTCOME_DROPPED : ASSET_OUTCOME_NOT_RESIDENT);
+    if( !assets->entries[idx].superseded )
+        assets->not_resident[key.kind]++;
+    /* Forgotten whatever the policy: no failure remembered, no back-off, no
+     * attempt counted. The next ask starts afresh. */
+    entry_remove_at(assets, idx);
+    start_next_of_kind(assets, (enum AssetKind)key.kind);
+}
+
+uint32_t
+Assets_NotResidentCount(
+    struct Assets const* assets,
+    enum AssetKind kind)
+{
+    uint32_t total = 0;
+
+    assert(assets);
+    if( kind != ASSET_KIND_COUNT )
+        return assets->not_resident[kind];
+    for( int k = 0; k < ASSET_KIND_COUNT; k++ )
+        total += assets->not_resident[k];
+    return total;
 }
 
 void

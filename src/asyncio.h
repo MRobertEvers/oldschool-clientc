@@ -243,6 +243,16 @@ ToriRS_IO_DerivedNameValid(char const* name)
  * released with ToriRS_IO_ClearItem. Its layout is published to the browser
  * executor by asyncio_abi.c, so a field added here is a field added there.
  */
+/*
+ * The executor CANNOT FULFIL this read: what it names is not in the
+ * persistent cache, and no fetch was attempted (a worker program's executor,
+ * platform/platform_worker_io.h, which never goes to the network). Distinct
+ * from -1 (the read was tried and failed): the answer is "not here yet", for
+ * the owner to warm the cache and ask again, never a failure to remember or
+ * back off from. No executor on the game thread answers it.
+ */
+#define TORIRS_IO_ERR_NOT_RESIDENT (-404)
+
 struct ToriRS_IOItem
 {
     enum ToriRS_IOKind kind;
@@ -268,6 +278,18 @@ struct ToriRS_IOItem
      * a task while its item is pending. A synchronous answer never sets it.
      */
     int pending;
+
+    /*
+     * How many reads through this item -- the queued task's, and every child
+     * it runs inline -- came back NOT RESIDENT (TORIRS_IO_ERR_NOT_RESIDENT),
+     * counted as each answer is cleared (ToriRS_IO_ClearItem), or recorded by
+     * a task that learned it from an awaited asset (ToriRS_IO_NotResident).
+     * Kept for the task's life, across every read: the task that stands for
+     * the load (AssetLoadTask) reads it when its child ends and passes the
+     * outcome up unchanged (Assets_NotResident). 0 wherever the executor
+     * fetches.
+     */
+    int not_resident;
 };
 
 #define IOITEM_DATA(item) (item->data)
@@ -328,6 +350,10 @@ ToriRS_IO_ClearItem(struct ToriRS_IOItem* item)
          * caller's bytes. */
         break;
     }
+    /* "Not here, not fetched" outlives the answer: the load it was for is
+     * reported so (ToriRS_IOItem::not_resident). */
+    if( item->error_code == TORIRS_IO_ERR_NOT_RESIDENT )
+        item->not_resident++;
     item->kind = TORIRS_IOK_NONE;
     item->error_code = 0;
     item->data = NULL;
@@ -998,10 +1024,25 @@ io_item_to_fill(
     int slot_id)
 {
     struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
+    int not_resident;
+
     assert(item->kind == TORIRS_IOK_NONE);
     assert(item->pending == 0);
+    not_resident = item->not_resident;
     memset(item, 0, sizeof(*item));
+    item->not_resident = not_resident;
     return item;
+}
+
+/* The task running now (or the child it runs inline) learned from an awaited
+ * asset that what it loads cannot be had: not resident, nothing fetched
+ * (ASSET_OUTCOME_NOT_RESIDENT). Recorded where its load reports its end
+ * (ToriRS_IOItem::not_resident), so the outcome is passed up unchanged. */
+static inline void
+ToriRS_IO_NotResident(struct ToriRS_IOBatch* io)
+{
+    assert(io != NULL);
+    ToriRS_IO_TaskSlot(io, 0)->not_resident++;
 }
 
 static inline void
