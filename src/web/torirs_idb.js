@@ -324,15 +324,23 @@
   let groupFlushing = null;
   let groupsWritten = 0;
   let groupFlushes = 0;
+  /* For the page's long_frame (torirs_telemetry.js): plain numbers, mutated
+   * in place, so reading them every frame allocates nothing. `putMs` is the
+   * main-thread time spent handing rows to a transaction (each row's bytes
+   * are cloned there); `inflight` the rows of the commit now running. */
+  const frameCounters = { written: 0, putMs: 0, inflight: 0 };
 
   /* One commit of up to GROUP_FLUSH_ROWS rows, awaited to completion. */
   async function commitGroups(rows) {
     const handle = await db();
     if (!handle) { return; }
     try {
+      const putAt = nowMs();
       const tx = handle.transaction(['groups'], 'readwrite');
       const store = tx.objectStore('groups');
       for (const row of rows) { store.put(row); }
+      frameCounters.putMs += nowMs() - putAt;
+      frameCounters.inflight = rows.length;
       await new Promise(resolve => {
         tx.oncomplete = resolve;
         tx.onabort = resolve;
@@ -347,7 +355,10 @@
       });
       groupsWritten += rows.length;
       groupFlushes++;
+      frameCounters.written = groupsWritten;
+      frameCounters.inflight = 0;
     } catch (err) {
+      frameCounters.inflight = 0;
       if (writeErrors++ === 0) {
         console.warn(`torirs cache: could not write to IndexedDB — ${err.message}`);
       }
@@ -558,6 +569,11 @@
     writeStats() {
       return { queued: groupQueue.size, written: groupsWritten, flushes: groupFlushes, errors: writeErrors };
     },
+
+    /** The same, as numbers read without a call that allocates (the
+     *  page's long_frame reads them every frame). */
+    frameCounters,
+    queuedGroups() { return groupQueue.size; },
 
     /*
      * Which paths the files store holds, as a Set: one key scan, for the

@@ -2225,6 +2225,7 @@ app_rebuild_mark(
 {
     assert(app);
     assert(name);
+    LongFrame_Mark(name);
     /* Kept through the tail too (rebuild_marks_after). */
     if( !RebuildFrameStats_WantsMark(&app->rebuild_frames) )
         return;

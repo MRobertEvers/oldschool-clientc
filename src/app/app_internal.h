@@ -20,6 +20,7 @@
  */
 
 #include "app.h"
+#include "perf/long_frame.h"
 
 
 #include "ui/uitree_canvas_measure.h"

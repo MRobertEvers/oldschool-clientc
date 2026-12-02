@@ -29,6 +29,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torimem_rscache.h"
 #include "platform/platform_web_io.h"
+#include "perf/long_frame.h"
 #include "platform/platform_web_telemetry.h"
 #include "engine/cs2_jit_cache.h"
 #include <rscache.h>
@@ -60,8 +61,8 @@
  * not a crash: a hand-patched cache, a truncated download and a wrong key all
  * land here, and the client recovers from each by failing the one item.
  */
-EMSCRIPTEN_KEEPALIVE struct RSCache_Dat2DiskArchive*
-ToriRS_WebApi_ArchiveDecode(
+static struct RSCache_Dat2DiskArchive*
+web_api_archive_decode(
     uint8_t* container,
     int size,
     int table_id,
@@ -70,11 +71,15 @@ ToriRS_WebApi_ArchiveDecode(
 {
     struct RSCache_Dat2DiskArchive* archive;
 
-    if( !container || size <= 0 )
+    /* An empty container is a failed read (the item fails); a NULL one with
+     * bytes behind it is the caller's bug. */
+    if( size <= 0 )
         return NULL;
+    assert(container);
 
     /* lib:rscache: the archive and its data are freed by RSCache_Dat2DiskArchiveFree. */
     archive = RSCACHE_CALLOC(1, sizeof(*archive));
+    assert(archive);
 
     /*
      * The decode works in place and replaces `data` with the decompressed
@@ -82,6 +87,7 @@ ToriRS_WebApi_ArchiveDecode(
      * would hand rscache a pointer it is entitled to free.
      */
     archive->data = RSCACHE_MALLOC((size_t)size);
+    assert(archive->data);
     memcpy(archive->data, container, (size_t)size);
     archive->data_size = size;
     archive->table_id = table_id;
@@ -92,6 +98,24 @@ ToriRS_WebApi_ArchiveDecode(
         RSCache_Dat2DiskArchiveFree(archive);
         return NULL;
     }
+    return archive;
+}
+
+/* The decode the page asks for (platform_web_io.js decodeArchive), counted
+ * for long_frame; a reference table's own decompression is its decode's. */
+EMSCRIPTEN_KEEPALIVE struct RSCache_Dat2DiskArchive*
+ToriRS_WebApi_ArchiveDecode(
+    uint8_t* container,
+    int size,
+    int table_id,
+    int archive_id,
+    uint32_t* xtea_key)
+{
+    uint64_t const lf_t0 = LongFrame_Now();
+    struct RSCache_Dat2DiskArchive* archive = web_api_archive_decode(container, size, table_id, archive_id, xtea_key);
+
+    if( archive )
+        LongFrame_Archive((uint64_t)archive->data_size, lf_t0);
     return archive;
 }
 
@@ -207,7 +231,7 @@ ToriRS_WebApi_ReferenceTableFromContainer(
     t0 = emscripten_get_now();
     /* Never keyed: the master index and the reference tables are plain, and a
      * key applied to plain data corrupts rather than fails. */
-    archive = ToriRS_WebApi_ArchiveDecode(container, size, table_id, 255, NULL);
+    archive = web_api_archive_decode(container, size, table_id, 255, NULL);
     t1 = emscripten_get_now();
     if( !archive )
     {
@@ -223,6 +247,7 @@ ToriRS_WebApi_ReferenceTableFromContainer(
 
     unpacked = archive->data_size;
     table = RSCache_ReferenceTableNewDecode(archive->data, archive->data_size);
+    LongFrame_RefTable((uint64_t)(t0 * 1000.0));
     RSCache_Dat2DiskArchiveFree(archive);
     t2 = emscripten_get_now();
 
@@ -348,8 +373,9 @@ ToriRS_WebApi_Dat1ArchiveDecode(
     struct RSCache_Dat2DiskArchive raw = { 0 };
     enum RSCache_ArchiveFormat format;
 
-    if( !container || size <= 0 )
+    if( size <= 0 )
         return NULL;
+    assert(container);
 
     format = table_id == RSCACHE_DAT1_DISK_TABLE_CONFIGS ? RSCACHE_ARCHIVE_FORMAT_DAT_MULTIFILE
                                                          : RSCACHE_ARCHIVE_FORMAT_DAT;
@@ -358,6 +384,7 @@ ToriRS_WebApi_Dat1ArchiveDecode(
      * it may own -- borrowing the JS-side buffer would hand rscache a pointer
      * it is entitled to free. */
     raw.data = RSCACHE_MALLOC((size_t)size);
+    assert(raw.data);
     memcpy(raw.data, container, (size_t)size);
     raw.data_size = size;
     raw.table_id = table_id;
@@ -365,6 +392,7 @@ ToriRS_WebApi_Dat1ArchiveDecode(
 
     /* A jag archive is not compressed at this layer -- its files are, and the
      * jag reader above unpacks them. Everything else arrives gzipped. */
+    uint64_t const lf_t0 = LongFrame_Now();
     if( format != RSCACHE_ARCHIVE_FORMAT_DAT_MULTIFILE &&
         !RSCache_ArchiveDecompressDat(&raw, format) )
     {
@@ -374,6 +402,8 @@ ToriRS_WebApi_Dat1ArchiveDecode(
 
     /* lib:rscache: freed by RSCache_Dat1DiskArchiveFree. */
     archive = RSCACHE_CALLOC(1, sizeof(*archive));
+    assert(archive);
+    LongFrame_Archive((uint64_t)raw.data_size, lf_t0);
     archive->data = raw.data;
     archive->data_size = raw.data_size;
     archive->archive_id = archive_id;

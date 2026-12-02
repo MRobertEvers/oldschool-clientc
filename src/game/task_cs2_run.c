@@ -15,6 +15,7 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
+#include "perf/long_frame.h"
 #include "perf/torirs_perf.h"
 #include "torirs_env.h"
 #include "ui/uitree.h"
@@ -1448,6 +1449,7 @@ Task_CS2Run_Run(
         CS2VM2_ThreadSetWindowMode(
             thread, self->host->window_mode, self->host->default_window_mode);
         CS2VM2_ThreadStart(thread, self->script);
+        LongFrame_Count(LONG_FRAME_CS2_RUNS, 1);
 
         {
             /* Mixed positional args: ints fill int locals in order, strings
@@ -1567,7 +1569,9 @@ Task_CS2Run_Run(
         self->pending_target_ref = (struct UITreeNodeRef){ 0 };
         self->has_resume_context = 0;
         self->host->trace_script_id = self->script_id;
+        uint64_t const lf_t0 = LongFrame_Now();
         status = CS2VM2_ThreadRun(thread, &err);
+        LongFrame_Cs2Run(lf_t0);
         self->host->trace_script_id = -1;
         if( status == CS2VM2_THREAD_DONE || status == 0 )
             break;
