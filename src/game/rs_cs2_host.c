@@ -2484,6 +2484,9 @@ RS_CS2Host_ResetSocialForLogin(struct RS_CS2Host* host)
     host->trading_post.count = 0;
 }
 
+static void
+rs_cs2_trigger_lists_free(struct RS_CS2TriggerLists* lists);
+
 void
 RS_CS2Host_Free(struct RS_CS2Host* host)
 {
@@ -2520,6 +2523,8 @@ RS_CS2Host_Free(struct RS_CS2Host* host)
     host->stat_transmit_hooks = NULL;
     host->stat_transmit_hook_count = 0;
     host->stat_transmit_hook_cap = 0;
+    /* After the tables that borrow from it. */
+    rs_cs2_trigger_lists_free(&host->trigger_lists);
 }
 
 void
@@ -6894,18 +6899,166 @@ rs_cs2_cache_hook_args(
     }
 }
 
-static void
-rs_cs2_cache_hook_triggers(
-    int* dst,
-    int* dst_count,
-    int const* src,
+/* ---- Interned trigger lists (struct RS_CS2TriggerLists) ----------------- */
+
+static int
+rs_cs2_trigger_id_cmp(
+    void const* a,
+    void const* b)
+{
+    int const x = *(int const*)a;
+    int const y = *(int const*)b;
+
+    return (x > y) - (x < y);
+}
+
+static uint32_t
+rs_cs2_trigger_list_hash(
+    int const* ids,
     int count)
 {
-    if( count > RS_CS2_HOST_TRANSMIT_TRIGGER_MAX )
-        count = RS_CS2_HOST_TRANSMIT_TRIGGER_MAX;
-    if( count > 0 )
-        memcpy(dst, src, (size_t)count * sizeof(int));
-    *dst_count = count;
+    uint32_t h = 2166136261u;
+
+    for( int i = 0; i < count; i++ )
+    {
+        h ^= (uint32_t)ids[i];
+        h *= 16777619u;
+    }
+    return h;
+}
+
+static void
+rs_cs2_trigger_lists_grow(struct RS_CS2TriggerLists* lists)
+{
+    int const old_cap = lists->slot_cap;
+    struct RS_CS2TriggerList* const old = lists->slots;
+    int const cap = old_cap ? old_cap * 2 : 256;
+
+    lists->slots = ToriMem_Calloc(ToriMem_Script(), (size_t)cap, sizeof(*lists->slots));
+    lists->slot_cap = cap;
+    for( int i = 0; i < old_cap; i++ )
+    {
+        int at;
+
+        if( !old[i].ids )
+            continue;
+        at = (int)(old[i].hash & (uint32_t)(cap - 1));
+        while( lists->slots[at].ids )
+            at = (at + 1) & (cap - 1);
+        lists->slots[at] = old[i];
+    }
+    ToriMem_Free(ToriMem_Script(), old);
+}
+
+/*
+ * The interned copy of `ids` (any order, repeats allowed): sorted, without
+ * duplicates, stable until RS_CS2Host_Free. `*out_count` is its length. An
+ * empty list is NULL with count 0, the "any change" hook.
+ *
+ * Registration runs thousands of times in a container rebuild, so a list
+ * already interned costs a sort on the stack and a probe, no allocation.
+ */
+static int const*
+rs_cs2_trigger_list_intern(
+    struct RS_CS2TriggerLists* lists,
+    int const* ids,
+    int count,
+    int* out_count)
+{
+    int stack[64];
+    int* work;
+    int n;
+    uint32_t hash;
+    int at;
+    int const* found = NULL;
+
+    assert(lists);
+    assert(out_count);
+    assert(count >= 0);
+    *out_count = 0;
+    if( count == 0 )
+        return NULL;
+    assert(ids);
+
+    work = count <= (int)(sizeof(stack) / sizeof(stack[0]))
+               ? stack
+               : ToriMem_Alloc(ToriMem_Script(), (size_t)count * sizeof(*work));
+    memcpy(work, ids, (size_t)count * sizeof(*work));
+    qsort(work, (size_t)count, sizeof(*work), rs_cs2_trigger_id_cmp);
+    n = 1;
+    for( int i = 1; i < count; i++ )
+        if( work[i] != work[n - 1] )
+            work[n++] = work[i];
+    hash = rs_cs2_trigger_list_hash(work, n);
+
+    /* Load stays under a half, so a probe always reaches an empty slot. */
+    if( (lists->count + 1) * 2 > lists->slot_cap )
+        rs_cs2_trigger_lists_grow(lists);
+    at = (int)(hash & (uint32_t)(lists->slot_cap - 1));
+    while( lists->slots[at].ids )
+    {
+        struct RS_CS2TriggerList const* slot = &lists->slots[at];
+
+        if( slot->hash == hash && slot->count == n &&
+            memcmp(slot->ids, work, (size_t)n * sizeof(*work)) == 0 )
+        {
+            found = slot->ids;
+            break;
+        }
+        at = (at + 1) & (lists->slot_cap - 1);
+    }
+    if( !found )
+    {
+        struct RS_CS2TriggerList* slot = &lists->slots[at];
+
+        slot->ids = ToriMem_Memdup(ToriMem_Script(), work, (size_t)n * sizeof(*work));
+        slot->count = n;
+        slot->hash = hash;
+        lists->count++;
+        found = slot->ids;
+    }
+    if( work != stack )
+        ToriMem_Free(ToriMem_Script(), work);
+    *out_count = n;
+    return found;
+}
+
+static void
+rs_cs2_trigger_lists_free(struct RS_CS2TriggerLists* lists)
+{
+    assert(lists);
+    for( int i = 0; i < lists->slot_cap; i++ )
+        ToriMem_Free(ToriMem_Script(), lists->slots[i].ids);
+    ToriMem_Free(ToriMem_Script(), lists->slots);
+    memset(lists, 0, sizeof(*lists));
+}
+
+/*
+ * Point a hook at the interned copy of its trigger list, all of it.
+ *
+ * The count and the ids are ONE fact, and the assert is the point of the
+ * function. A request carrying a count with no ids is not "a hook with no
+ * triggers": that is exactly what an uninitialised `trigger_count` in
+ * `cs2vm2_op_if_set_on_transmit` did: the XP-drop listener matched stat 0
+ * (attack) and nothing else, so combat drew drops and cooking, prayer and the
+ * rest silently drew none. Left as a tolerated NULL, it took a session to
+ * find; asserted, it stops at the frame that caused it.
+ */
+static void
+rs_cs2_hook_set_triggers(
+    struct RS_CS2Host* host,
+    int const** out_ids,
+    int* out_count,
+    int const* trigger_ids,
+    int trigger_count)
+{
+    assert(host);
+    assert(out_ids);
+    assert(out_count);
+    assert(trigger_count >= 0);
+    assert(trigger_count == 0 || trigger_ids);
+
+    *out_ids = rs_cs2_trigger_list_intern(&host->trigger_lists, trigger_ids, trigger_count, out_count);
 }
 
 /* Defined below, beside the var and inv twins it is a copy of. */
@@ -6963,7 +7116,7 @@ RS_CS2_RegisterCacheTransmitHooks(
     {
         struct ToriRS_ScriptHook const* cache_hook =
             ToriRS_ComponentHookPeek(src, k_channels[i].kind);
-        int* trigger_ids;
+        int const** trigger_ids;
         int* trigger_count;
         int const* src_triggers;
         int src_trigger_count;
@@ -6996,7 +7149,7 @@ RS_CS2_RegisterCacheTransmitHooks(
             str_arg_mask = &hook->str_arg_mask;
             str_arg_count = &hook->str_arg_count;
             str_args = hook->str_args;
-            trigger_ids = hook->trigger_ids;
+            trigger_ids = &hook->trigger_ids;
             trigger_count = &hook->trigger_count;
             src_triggers = src->varp_triggers;
             src_trigger_count = src->varp_triggers_count;
@@ -7016,7 +7169,7 @@ RS_CS2_RegisterCacheTransmitHooks(
             str_arg_mask = &hook->str_arg_mask;
             str_arg_count = &hook->str_arg_count;
             str_args = hook->str_args;
-            trigger_ids = hook->trigger_ids;
+            trigger_ids = &hook->trigger_ids;
             trigger_count = &hook->trigger_count;
             src_triggers = src->inventory_triggers;
             src_trigger_count = src->inventory_triggers_count;
@@ -7036,7 +7189,7 @@ RS_CS2_RegisterCacheTransmitHooks(
             str_arg_mask = &hook->str_arg_mask;
             str_arg_count = &hook->str_arg_count;
             str_args = hook->str_args;
-            trigger_ids = hook->trigger_ids;
+            trigger_ids = &hook->trigger_ids;
             trigger_count = &hook->trigger_count;
             src_triggers = src->stat_triggers;
             src_trigger_count = src->stat_triggers_count;
@@ -7052,7 +7205,7 @@ RS_CS2_RegisterCacheTransmitHooks(
         *script_id = cache_hook->argv[0];
         rs_cs2_cache_hook_args(
             int_args, int_arg_count, str_arg_mask, str_arg_count, str_args, cache_hook);
-        rs_cs2_cache_hook_triggers(trigger_ids, trigger_count, src_triggers, src_trigger_count);
+        rs_cs2_hook_set_triggers(host, trigger_ids, trigger_count, src_triggers, src_trigger_count);
     }
 }
 
@@ -7097,11 +7250,7 @@ exec_set_on_inv_transmit(
         str_arg_mask,
         str_arg_count,
         str_args);
-    hook->trigger_count = trigger_count;
-    if( hook->trigger_count > RS_CS2_HOST_TRANSMIT_TRIGGER_MAX )
-        hook->trigger_count = RS_CS2_HOST_TRANSMIT_TRIGGER_MAX;
-    if( trigger_ids && hook->trigger_count > 0 )
-        memcpy(hook->trigger_ids, trigger_ids, (size_t)hook->trigger_count * sizeof(int));
+    rs_cs2_hook_set_triggers(host, &hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
 #if UITREE_CLICK_DEBUG
     TORIRS_LOG("uitree_click: SETON IF_SETONINVTRANSMIT component_id=%d script_id=%d argc=%d "
         "triggers=%d",
@@ -7496,38 +7645,6 @@ RS_CS2Host_ClearHooksForInterfaceGroup(
  * hook lists varps. The XP drops list all 24, which is why they want a filter at
  * all — without one every skill change would re-run every registered hook.
  */
-/*
- * Copy a transmit hook's trigger filter into the registry, clamped to its
- * ceiling.
- *
- * The count and the ids are ONE fact, and the assert is the point of the
- * function. A request carrying a count with no ids is not "a hook with no
- * triggers" — the ids array is zeroed, so the hook reads as *filtered to id 0*
- * and everything else is dropped. That is exactly what an uninitialised
- * `trigger_count` in `cs2vm2_op_if_set_on_transmit` did: the XP-drop listener
- * matched stat 0 (attack) and nothing else, so combat drew drops and cooking,
- * prayer and the rest silently drew none. Left as a tolerated NULL, it took a
- * session to find; asserted, it stops at the frame that caused it.
- */
-static void
-rs_cs2_copy_transmit_triggers(
-    int* out_ids,
-    int* out_count,
-    int const* trigger_ids,
-    int trigger_count)
-{
-    assert(out_ids);
-    assert(out_count);
-    assert(trigger_count >= 0);
-    assert(trigger_count == 0 || trigger_ids);
-
-    if( trigger_count > RS_CS2_HOST_TRANSMIT_TRIGGER_MAX )
-        trigger_count = RS_CS2_HOST_TRANSMIT_TRIGGER_MAX;
-    *out_count = trigger_count;
-    if( trigger_count > 0 )
-        memcpy(out_ids, trigger_ids, (size_t)trigger_count * sizeof(int));
-}
-
 static int
 exec_set_on_stat_transmit(
     struct RS_CS2Host* host,
@@ -7560,8 +7677,8 @@ exec_set_on_stat_transmit(
         str_arg_mask,
         str_arg_count,
         str_args);
-    rs_cs2_copy_transmit_triggers(
-        hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
+    rs_cs2_hook_set_triggers(
+        host, &hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
     return CS2VM_EXECNO_OK;
 }
 
@@ -7590,7 +7707,7 @@ exec_set_on_var_transmit(
             (unsigned)component_id,
             script_id,
             trigger_count);
-        for( t = 0; t < trigger_count && t < 32; t++ )
+        for( t = 0; t < trigger_count; t++ )
             TORIRS_LOG("%s%d", t ? "," : "", trigger_ids[t]);
         TORIRS_LOG("]\n");
     }
@@ -7610,8 +7727,8 @@ exec_set_on_var_transmit(
         str_arg_mask,
         str_arg_count,
         str_args);
-    rs_cs2_copy_transmit_triggers(
-        hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
+    rs_cs2_hook_set_triggers(
+        host, &hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
     return CS2VM_EXECNO_OK;
 }
 
@@ -7672,12 +7789,8 @@ exec_set_on_cc_transmit(
             str_arg_mask,
             str_arg_count,
             str_args);
-        hook->trigger_count = trigger_count;
-        if( hook->trigger_count > RS_CS2_HOST_TRANSMIT_TRIGGER_MAX )
-            hook->trigger_count = RS_CS2_HOST_TRANSMIT_TRIGGER_MAX;
-        if( trigger_ids && hook->trigger_count > 0 )
-            memcpy(
-                hook->trigger_ids, trigger_ids, (size_t)hook->trigger_count * sizeof(int));
+        rs_cs2_hook_set_triggers(
+            host, &hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
         return CS2VM_EXECNO_OK;
     }
 
@@ -7700,8 +7813,8 @@ exec_set_on_cc_transmit(
             str_arg_mask,
             str_arg_count,
             str_args);
-        rs_cs2_copy_transmit_triggers(
-            hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
+        rs_cs2_hook_set_triggers(
+            host, &hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
         return CS2VM_EXECNO_OK;
     }
 
@@ -7724,8 +7837,8 @@ exec_set_on_cc_transmit(
             str_arg_mask,
             str_arg_count,
             str_args);
-        rs_cs2_copy_transmit_triggers(
-            hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
+        rs_cs2_hook_set_triggers(
+            host, &hook->trigger_ids, &hook->trigger_count, trigger_ids, trigger_count);
         return CS2VM_EXECNO_OK;
     }
 
@@ -13006,7 +13119,7 @@ RS_CS2Host_Exec(
 #define RS_CS2_HOST_CKPT_WORLD_FIELDS(F) F(local_coord) F(local_pid) F(dest_coord) F(hover_coord)
 
 #define RS_CS2_HOST_CKPT_LIVE_FIELDS(F)                                                            \
-    F(run_task_pool) F(timer_task_pool) F(wait_task_pool) F(timer_fires_pending)                   \
+    F(run_task_pool) F(timer_task_pool) F(wait_task_pool) F(timer_fires_pending) F(trigger_lists)  \
     F(tree)F(provider) F(invs) F(varps) F(stats) F(social) F(chat) F(chat_filter_mode) F(bridge)  \
     F(events_override_for_component) F(events_user) F(if_written) F(if_written_user)               \
     F(script_callback) F(script_callback_user) F(script_callback_running) F(loc_at_coord)          \
@@ -13096,6 +13209,9 @@ RS_CS2Host_CheckpointTake(struct RS_CS2Host const* host)
     memset(&cp->run_task_pool, 0, sizeof(cp->run_task_pool));
     memset(&cp->timer_task_pool, 0, sizeof(cp->timer_task_pool));
     memset(&cp->wait_task_pool, 0, sizeof(cp->wait_task_pool));
+    /* The live host owns the trigger lists; the copy's hooks borrow them,
+     * which is safe because a list is never freed before RS_CS2Host_Free. */
+    memset(&cp->trigger_lists, 0, sizeof(cp->trigger_lists));
     return cp;
 }
 
