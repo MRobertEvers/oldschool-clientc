@@ -40,13 +40,13 @@
  * faces it places, about 11 MB per million, on a floor of the World, the
  * terrain, the scene's records and what the program's runner keeps between
  * builds (its provider at its budgets, the reference tables, the split
- * config groups: 17-19 MB measured). Measured with that runner (512 models,
- * 8 squares, 1024 locs kept): Civitas 92.5 MB at 4.72 M faces, Varrock 77.0
- * at 3.09 M, Lumbridge 58.0 at 1.13 M, a scene of mostly terrain 55.0 at
- * 0.69 M. The figure is the upper envelope (47 MB + 12 bytes a face covers
- * every scene) plus 8 MB for what the browser's module adds (dlmalloc, its
- * 4 MB growth step): Civitas 110 MB, Varrock 91, open land 71, within the
- * worker's 128 MB. */
+ * config groups: 13-17 MB measured). Measured with that runner (512 models,
+ * 8 squares, 1024 locs kept), twelve scenes in a row: Civitas 91.1 MB at
+ * 4.72 M faces (96.6 later in a session), Varrock 75.0 at 3.09 M, Lumbridge
+ * 54.5 at 1.13 M, a scene of mostly terrain 51.1 at 0.69 M. The figure is the
+ * upper envelope (43 MB + 12 bytes a face covers every scene) plus 8 MB for
+ * what the browser's module adds (dlmalloc, its 4 MB growth step), rounded
+ * up: Civitas 110 MB, Varrock 91, open land 64, within the worker's 128 MB. */
 #define WR_PEAK_FLOOR_BYTES ((size_t)56u * 1024u * 1024u)
 #define WR_PEAK_PER_PLACED_FACE_BYTES ((size_t)12u)
 
@@ -979,6 +979,8 @@ wr_missing_of(
         *kind = TASKWORKER_WORLD_REBUILD_MISSING_REF_TABLE;
     else
     {
+        if( key.kind != ASSET_KIND_CONFIG )
+            TORIRS_ERR("world_rebuild_worker: a gathered key of kind %d id %d variant %d\n", key.kind, key.id, key.variant);
         assert(key.kind == ASSET_KIND_CONFIG);
         if( key.variant == ASSET_CONFIG_UNDERLAY )
             *kind = TASKWORKER_WORLD_REBUILD_MISSING_UNDERLAY;
@@ -1316,6 +1318,9 @@ TaskWorker_WorldRebuild_Create(
     self->window.chunks = (int const*)self->start.chunks;
     self->window.chunk_count = self->start.chunk_count;
     self->window.zones = self->start.kind == WORLD_BUILD_INSTANCE ? self->start.zones : NULL;
+    /* Textures are the client's facts (the scene that draws them is the game
+     * thread's): the gather lists them and loads none. */
+    self->out.textures_listed = 1;
 
     self->half.task.vtable = &TaskWorker_WorldRebuild_VTable;
     strcpy(self->half.task.name, "TaskWorker_WorldRebuild");
