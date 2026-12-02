@@ -8,6 +8,7 @@
  */
 
 #include "app/app_internal.h"
+#include "mem/torirs_mem.h"
 
 /* Private to this unit, declared up front so definition order is free. */
 static int
@@ -313,15 +314,15 @@ app_viewport_message_font(struct App* app)
  * The same box for the GPU renderers, which draw the UI from the emit list:
  * a copy of it with a black RECT and the centred TEXT over the viewport put
  * right after the WORLD command, where the world would have been drawn. The
- * app's own list (and its retention) is not touched; the copy lives until the
- * next one. NULL: no viewport this frame, draw the list as it is.
+ * app's own list (and its retention) is not touched; the copy is the App's
+ * (loading_box_emit, its commands on ToriMem_Ui) and lives until the next one
+ * or app_loading_box_free. NULL: no viewport this frame, draw the list as it
+ * is.
  */
 struct UITreeEmitBuffer const*
 app_emit_with_loading_box(struct App* app)
 {
-    static struct UITreeEmitBuffer copy;
-    static struct UITreeEmitDesc* cmds;
-    static int cap;
+    struct UITreeEmitDesc* cmds;
     struct UITreeEmitDesc const* world = NULL;
     int at = -1;
     int font;
@@ -339,12 +340,16 @@ app_emit_with_loading_box(struct App* app)
     font = app_viewport_message_font(app);
     if( !world || font < 0 )
         return NULL;
-    if( cap < app->emit.count + 2 )
+    if( app->loading_box_cap < app->emit.count + 2 )
     {
-        cap = app->emit.count + 64;
-        cmds = (struct UITreeEmitDesc*)realloc(cmds, (size_t)cap * sizeof(*cmds));
-        assert(cmds);
+        int const cap = app->emit.count + 64;
+        struct UITreeEmitDesc* const grown = (struct UITreeEmitDesc*)ToriMem_Realloc(
+            ToriMem_Ui(), app->loading_box_cmds, (size_t)cap * sizeof(*grown));
+        assert(grown);
+        app->loading_box_cmds = grown;
+        app->loading_box_cap = cap;
     }
+    cmds = app->loading_box_cmds;
     memcpy(cmds, app->emit.cmds, (size_t)(at + 1) * sizeof(*cmds));
     memset(&cmds[at + 1], 0, 2u * sizeof(*cmds));
     cmds[at + 1].kind = UITREE_EMIT_RECT;
@@ -366,11 +371,21 @@ app_emit_with_loading_box(struct App* app)
     cmds[at + 2].text_center = 1;
     cmds[at + 2].text_y_align = 1;
     memcpy(&cmds[at + 3], &app->emit.cmds[at + 1], (size_t)(app->emit.count - at - 1) * sizeof(*cmds));
-    copy = app->emit;
-    copy.cmds = cmds;
-    copy.count = app->emit.count + 2;
-    copy.cap = cap;
-    return &copy;
+    app->loading_box_emit = app->emit;
+    app->loading_box_emit.cmds = cmds;
+    app->loading_box_emit.count = app->emit.count + 2;
+    app->loading_box_emit.cap = app->loading_box_cap;
+    return &app->loading_box_emit;
+}
+
+void
+app_loading_box_free(struct App* app)
+{
+    assert(app);
+    ToriMem_Free(ToriMem_Ui(), app->loading_box_cmds);
+    app->loading_box_cmds = NULL;
+    app->loading_box_cap = 0;
+    memset(&app->loading_box_emit, 0, sizeof(app->loading_box_emit));
 }
 
 /* deob method5761 / Client-TS REBUILD_NORMAL: black fill of the game area plus

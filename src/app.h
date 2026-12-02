@@ -1149,6 +1149,14 @@ struct App
     /* Phase 5: frame state. */
     struct UITreeHost ui_host;
     struct UITreeEmitBuffer emit;
+    /** The emit list with the viewport's "Loading - please wait." box in it,
+     *  for a GPU renderer while the world is blanked
+     *  (app_emit_with_loading_box): a copy of `emit` whose commands are
+     *  `loading_box_cmds` (ToriMem_Ui, `loading_box_cap` of them), freed by
+     *  app_loading_box_free at shutdown. */
+    struct UITreeEmitBuffer loading_box_emit;
+    struct UITreeEmitDesc* loading_box_cmds;
+    int loading_box_cap;
     /** Previous publication identity for the retained-emit gate, and whether
      * this frame retained the list (UITree_EmitRetainGateRetained). Per-App (not
      * function statics) so a second client or a reinitialized App cannot inherit
