@@ -6,14 +6,15 @@
  *
  * The packed length on the wire says nothing about the characters: 'e' costs
  * three bits, so 200 of them pack to 77 bytes -- under the private-message cap
- * (content's ^private_message_max_bytes, 100) and under the public chat block
- * -- and the encoder reserves 22
+ * (content's ^private_message_max_bytes, the var-byte frame's 255) and under
+ * the public chat block -- and the encoder reserves 22
  * bits a character before it writes (net/chat_huffman.h), so re-packing them
  * into the old 512-byte buffers asserted at 186 characters.
  *
  * And the other way round: an 80-character line the chatbox CAN type, in a
  * character whose code is 22 bits ('\xe9', e-acute), packs to 221 bytes, which
- * the old 80-byte public chat block refused without a word.
+ * the old 80-byte public chat block refused without a word, and content's old
+ * 100-byte private-message cap dropped the same way.
  *
  * Included into torirs_server_world_selftest.c after friendchat_selftest.u.h,
  * whose helpers it uses. Run alone with TORIRSSERVER_SELFTEST_CHAT_BOUND_ONLY=1
@@ -187,10 +188,25 @@ selftest_chat_bound(struct ToriRSServer* srv)
         ToriMem_Free(ToriMem_Net(), text);
         fc_selftest_ticks(srv, 1);
 
-        /* Not here: an 80-character line the chatbox can type in 22-bit codes
-         * (221 bytes) is over content's ^private_message_max_bytes (100, the
-         * LostCity wordpack number), and dropped there -- DEFECTS row
-         * SERVER-PM-CAP-WORDPACK-100. */
+        /* An 80-character line the chatbox can type, in 22-bit codes: 221
+         * packed bytes. Content's ^private_message_max_bytes was 100 (the
+         * LostCity wordpack number) and dropped it without a word -- DEFECTS
+         * row SERVER-PM-CAP-WORDPACK-100. */
+        packed = chat_huffman_pack(body + 8, (int)sizeof(body) - 8, accented);
+        ToriRSServer_CaptureBegin(srv, &cap);
+        selftest_handle(owner, PKTOUT_NAME_MESSAGE_PRIVATE, body, 8 + packed);
+        ToriRSServer_CaptureEnd(srv);
+        index = ToriRSServer_CaptureFindNamed(&cap, PKT_NAME_MESSAGE_PRIVATE, 0);
+        SELFTEST_CHECK(index >= 0,
+                       "an 80-character private message of 22-bit codes (%d bytes) is delivered, "
+                       "not dropped",
+                       packed);
+        text = index >= 0 ? cb_selftest_private_text(&cap.packets[index]) : NULL;
+        SELFTEST_CHECK(text && strcmp(text, accented) == 0,
+                       "the 22-bit private message arrives whole, %d characters, got %d",
+                       CHAT_HUFFMAN_TEXT_MAX, text ? (int)strlen(text) : -1);
+        ToriMem_Free(ToriMem_Net(), text);
+        fc_selftest_ticks(srv, 1);
     }
 
     ToriRSServer_FriendchatLogout(guest);
