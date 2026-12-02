@@ -458,9 +458,23 @@ app_worldmap_build_tiles(
     *req->u.get_worldmap_tiles.out_items = app->worldmap.tiles.items;
     if( req->u.get_worldmap_tiles.out_background_rgb )
         *req->u.get_worldmap_tiles.out_background_rgb = 0;
+    assert(req->u.get_worldmap_tiles.out_loading_items);
+    assert(req->u.get_worldmap_tiles.out_loading_count);
+    *req->u.get_worldmap_tiles.out_loading_items = app->worldmap.loading;
+    *req->u.get_worldmap_tiles.out_loading_count = 0;
 
     if( !map || box_w <= 0 || box_h <= 0 )
         return 0;
+    /* Not loaded: the reference's loading bar over black, and nothing else
+     * (class652.method13768: a loader under 100 draws method13775 and
+     * returns). The map's data is asked for by the scripts' ops and applied
+     * by the World Map continuation; the draw only shows how far it is. */
+    if( !RS_WorldMap_IsLoaded(map) )
+    {
+        *req->u.get_worldmap_tiles.out_loading_count = RS_WorldMapSurface_LoadingBar(
+            &app->worldmap, box_x, box_y, box_w, box_h, RS_WorldMap_LoadPercent(map), app_font_b12_cache_id(app));
+        return 0;
+    }
     /* Adopts the areas once the load task has published them. */
     if( !RS_WorldMap_Sync(map) )
         return 0;
@@ -847,8 +861,10 @@ app_worldmap_build_overview(
         *req->u.get_worldmap_overview.out_background_rgb = 0;
 
     map = app->host.worldmap;
+    /* Not loaded: the reference's overview draws nothing at all, not even
+     * its fill (class652.java:898-916). */
     if( !map || !RS_WorldMap_IsLoaded(map) )
-        return 0;
+        return -1;
     area = RS_WorldMap_CurrentArea(map);
     if( !area )
         return 0;
@@ -956,6 +972,10 @@ app_worldmap_click(
         return;
     if( !app->host.worldmap || !app->net )
         return;
+    /* Not loaded: the reference takes no mouse on its map until its loader
+     * is at 100 (class652.method13906, class652.java:295-297). */
+    if( !RS_WorldMap_IsLoaded(app->host.worldmap) )
+        return;
     RS_WorldMap_DisplayPosition(app->host.worldmap, &display_x, &display_y);
     if( display_x < 0 || display_y < 0 )
         return;
@@ -1044,7 +1064,10 @@ app_worldmap_drag_tick(
     drag_input.pointer_consumed = pointer_consumed;
     drag_input.minimenu_visible = app->world_views.frame->minimenu->visible;
     drag_input.hover_component_id = app->interact.published_hover_com_id;
-    drag_input.surface_live = app_worldmap_surface_live(app);
+    /* A map that is not loaded takes no drag either (class652.method13906):
+     * the press is still the map's (app_world_click), it only moves nothing. */
+    drag_input.surface_live =
+        app_worldmap_surface_live(app) && app->host.worldmap && RS_WorldMap_IsLoaded(app->host.worldmap);
 
     result = UIWorldMapDrag_Tick(&app->worldmap.drag, &drag_input, app->host.worldmap);
     if( result == UI_WORLDMAP_DRAG_CLICKED )

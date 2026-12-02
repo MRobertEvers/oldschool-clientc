@@ -726,6 +726,8 @@ UITree_EmitFill(
             .u.get_worldmap_tiles.box_w = out->w,
             .u.get_worldmap_tiles.box_h = out->h,
             .u.get_worldmap_tiles.out_background_rgb = &out->color,
+            .u.get_worldmap_tiles.out_loading_items = &out->worldmap_loading_items,
+            .u.get_worldmap_tiles.out_loading_count = &out->worldmap_loading_count,
         };
         out->kind = UITREE_EMIT_WORLDMAP;
         out->worldmap_tile_count = UITree_Host(host, &req);
@@ -749,6 +751,9 @@ UITree_EmitFill(
         };
         out->kind = UITREE_EMIT_WORLDMAP;
         out->worldmap_tile_count = UITree_Host(host, &req);
+        /* -1: the map is not loaded, and the pane draws nothing. */
+        if( out->worldmap_tile_count < 0 )
+            return false;
         out->filled = 1;
         return true;
     }

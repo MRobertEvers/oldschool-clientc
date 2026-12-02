@@ -1383,7 +1383,8 @@ translate_ui_cmd(
     {
         /* Step 0 paints the surface background (what shows where a region is
          * missing or still loading); steps 1..N blit the baked regions, each
-         * 1:1 because the host baked them at the view's pixels-per-tile. */
+         * 1:1 because the host baked them at the view's pixels-per-tile; and
+         * a map that is not loaded has no regions but its loading bar. */
         int step = frame->scrollbar_step;
         if( step == 0 )
         {
@@ -1400,7 +1401,16 @@ translate_ui_cmd(
             out->u.fill_rect.filled = 1;
             return true;
         }
-        if( !desc->worldmap_tiles || step - 1 >= desc->worldmap_tile_count )
+        /* After the tiles, the loading bar of a map that is not loaded. */
+        if( step - 1 >= desc->worldmap_tile_count )
+        {
+            int const item = step - 1 - desc->worldmap_tile_count;
+            if( !desc->worldmap_loading_items || item >= desc->worldmap_loading_count )
+                return false;
+            return frame_emit_overlay_item(
+                &desc->worldmap_loading_items[item], desc->clip.x, desc->clip.y, desc->clip.w, desc->clip.h, out);
+        }
+        if( !desc->worldmap_tiles )
             return false;
         {
             struct UITreeWorldMapTile const* tile = &desc->worldmap_tiles[step - 1];
@@ -3019,11 +3029,12 @@ again:
             is_scrollbar = 1;
             sb_steps = desc->entity_overlay_count;
         }
-        /* World map: step 0 is the background, then one blit per baked region. */
+        /* World map: step 0 is the background, then one blit per baked region,
+         * then the loading bar's primitives while the map is not loaded. */
         if( desc->kind == UITREE_EMIT_WORLDMAP )
         {
             is_scrollbar = 1;
-            sb_steps = 1 + desc->worldmap_tile_count;
+            sb_steps = 1 + desc->worldmap_tile_count + desc->worldmap_loading_count;
         }
         /* An arc steps its bounding circle a row at a time, with a slot per
          * run on that row. Rows and slots that hold nothing translate to
