@@ -539,6 +539,54 @@ trspk_vbo_write_vertex_gles2_os1(
     vertex->anim_v = anim_v;
 }
 
+/* A WebGL1 / GLES2 position component: an integer by construction, inside
+ * int16 by measurement (gles2_os1_vertex.h). */
+static inline int16_t
+trspk_gles2_v16_coord(float value)
+{
+    assert(value >= -32768.0f);
+    assert(value <= 32767.0f);
+    assert(value == (float)(int)value);
+    return (int16_t)value;
+}
+
+/* A texcoord in s3.11, rounded to nearest. */
+static inline int16_t
+trspk_gles2_v16_texcoord(float value)
+{
+    float const scaled = value * TRSPK_VERTEX_GLES2_V16_TEXCOORD_ONE;
+    /* -16..16 tiles: the measured -1.41..5.39 with a wide margin. */
+    assert(scaled > -32768.0f);
+    assert(scaled < 32767.0f);
+    return (int16_t)(scaled < 0.0f ? scaled - 0.5f : scaled + 0.5f);
+}
+
+/** One WebGL1 / GLES2 world vertex (struct TRSPK_VertexGLES2V16): `tile` is
+ *  the atlas slot, 0 for an untextured face. Leaves the dirty range alone,
+ *  as the OS1 writer does. */
+static inline void
+trspk_vbo_write_vertex_gles2_v16(
+    struct TRSPK_VBO* vbo,
+    uint32_t index,
+    float x,
+    float y,
+    float z,
+    uint32_t rgba,
+    float u,
+    float v,
+    uint8_t tile)
+{
+    struct TRSPK_VertexGLES2V16* vertex = TRSPK_VBO_AT(vbo, struct TRSPK_VertexGLES2V16, index);
+
+    vertex->position[0] = trspk_gles2_v16_coord(x);
+    vertex->position[1] = trspk_gles2_v16_coord(y);
+    vertex->position[2] = trspk_gles2_v16_coord(z);
+    vertex->tile = (int16_t)tile;
+    vertex->rgba = rgba;
+    vertex->texcoord[0] = trspk_gles2_v16_texcoord(u);
+    vertex->texcoord[1] = trspk_gles2_v16_texcoord(v);
+}
+
 /** trspk_vbo_write_vertex_gles2_os1's fields and the face's raw depth bias
  *  (es3_os235sailing_vertex.h). Leaves the dirty range alone, as that one
  *  does. */

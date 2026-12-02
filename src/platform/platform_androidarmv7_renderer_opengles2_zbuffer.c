@@ -1259,8 +1259,11 @@ void es2z_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
             es2_use_world_program(renderer, item->cutout != 0u);
             program_cutout = (int)item->cutout;
         }
-        if( !es2_bind_stream(renderer, item->binding, item->indexed ? item->page_base : 0u) )
+        if( !es2_bind_stream(renderer, item->binding, item->page_base) )
+        {
+            renderer->census.bind_fail++;
             continue;
+        }
         if( item->indexed )
             glDrawElements(
                 GL_TRIANGLES,
@@ -1270,6 +1273,12 @@ void es2z_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
         draw_calls++;
+        if( item->binding == ES2_STATIC_PAGE_BINDING )
+            renderer->census.world++;
+        else if( item->binding == ES2_FRAME_STREAM_BINDING )
+            renderer->census.actor++;
+        else
+            renderer->census.arena++;
     }
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, renderer->draw_item_count);
@@ -1332,6 +1341,7 @@ es2z_begin_3d(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
 #endif
     renderer->has_3d = true;
     renderer->in3d = true;
+    renderer->census.passes_3d++;
     /* Publish the prepared camera block: the prepared projection kernels are
      * gated on this pointer being the one the projection is called with. */
     if( renderer->scene )
@@ -1695,12 +1705,18 @@ es2z_end_3d(struct TRSPK_Renderer_ES2* renderer)
     if( !renderer->has_3d )
         goto done;
     if( !es2_upload_atlas(renderer) )
+    {
+        renderer->census.atlas_fail++;
         goto done;
+    }
     /* The retained world is drawn from the GPU: push what changed, then
      * the opaque and the blended halves of the sequence. */
     es2_zbuffer_flush_opaque(renderer);
     if( !es2_upload_geometry(renderer) )
+    {
+        renderer->census.upload_fail++;
         goto done;
+    }
     es2_zbuffer_end_pass(renderer);
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es2z_sequence_draw(renderer));
 
@@ -2058,6 +2074,7 @@ es2z_render_frame_end(struct TRSPK_Renderer_ES2* renderer)
         es2_end_2d(renderer);
     if( renderer->target_offscreen )
         es2_scale_target_present(renderer);
+    es2_frame_census_end(renderer);
 
     es2_frame_readback(renderer);
 }
@@ -2070,7 +2087,7 @@ es2z_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_s
      * slice now, and the bake scheduler sends the stage's (a range per chunk)
      * and, when due, the drawn build's. A stage is prepared once it is baked
      * whole AND on the GPU: this path draws it from the page buffer. */
-    es2_world_prefill(renderer, render_start_us, es2z_world_record_bake, false);
+    es2_world_prefill(renderer, render_start_us, es2z_world_record_bake);
 }
 
 void

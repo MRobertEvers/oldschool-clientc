@@ -23,6 +23,12 @@ struct TRSPK_Batch16Chunk
     struct TRSPK_VBO* vbo;
     struct TRSPK_Triangles triangles;
     uint32_t vertex_count;
+    /* RELEASED: the chunk's vertices were uploaded and its CPU storage given
+     * back (trspk_batch16_release_uploaded); they live on the GPU alone.
+     * `vertex_count` and the entries still describe them; the VBO is empty
+     * until a re-bake of one of its poses makes it again (zeroed, and dirty
+     * whole). */
+    bool released;
 };
 
 /* Stable identity and location of one retained model pose in the batch. */
@@ -61,11 +67,12 @@ trspk_batch16_begin(struct TRSPK_Batch16* batch);
 
 /*
  * Reserve one contiguous triangle-list pose.  vertex_count must be non-zero,
- * divisible by three, and no larger than TRSPK_BATCH16_MAX_VERTICES.  A pose
- * never crosses a chunk boundary.  Repeating the same key in one build is
- * idempotent when vertex_count agrees and returns the original reservation.
+ * divisible by three, and no larger than TRSPK_BATCH16_MAX_VERTICES; the
+ * batch must be building.  A pose never crosses a chunk boundary.  Repeating
+ * the same key in one build returns the original reservation, and must give
+ * the same vertex_count.
  */
-bool
+void
 trspk_batch16_reserve_pose(
     struct TRSPK_Batch16* batch,
     int element_id,
@@ -81,6 +88,26 @@ trspk_batch16_end(struct TRSPK_Batch16* batch);
  * vertex and triangle pages go back to the pool. */
 void
 trspk_batch16_clear(struct TRSPK_Batch16* batch);
+
+/*
+ * NO CPU COPY (a lane whose builds are drawn from the GPU and never read back:
+ * TRSPK_BakeCaps::free_after_upload). Give back the CPU storage of every chunk
+ * whose vertices are all on the GPU -- not dirty -- below the one being filled;
+ * that one too when `whole` (every record of the build is baked: nothing more
+ * is placed in it). Returns how many chunks were released. A pose reserved
+ * again in a released chunk (a re-bake after a GPU loss) makes its storage
+ * again; a NEW pose never goes into one.
+ */
+uint32_t
+trspk_batch16_release_uploaded(
+    struct TRSPK_Batch16* batch,
+    bool whole);
+
+/** Chunk `chunk_index` holds its vertices on the CPU (not released). */
+bool
+trspk_batch16_chunk_resident(
+    const struct TRSPK_Batch16* batch,
+    uint32_t chunk_index);
 
 uint32_t
 trspk_batch16_chunk_count(const struct TRSPK_Batch16* batch);

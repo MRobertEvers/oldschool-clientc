@@ -229,6 +229,7 @@ trspk_world_record_add(
                 trspk_batch16_find_entry(w->pages, index, anim_index, pose_id);
             assert(entry);
             reserved = entry->vertex_count;
+            resident = trspk_batch16_chunk_resident(w->pages, entry->chunk_index);
         }
         else
         {
@@ -313,7 +314,6 @@ trspk_world_record_take_paged(
 {
     struct TRSPK_WorldRecord* record;
     const struct TRSPK_Batch16Entry* entry;
-    bool reserved;
     assert(w);
     assert(w->pages);
     assert(out_reservation);
@@ -321,15 +321,13 @@ trspk_world_record_take_paged(
     record = trspk_world_record_mark_taken(w, r);
     /* Fits a page (trspk_world_record_add), and a key already reserved has
      * this size (a different one detaches there): it cannot be refused. */
-    reserved = trspk_batch16_reserve_pose(
+    trspk_batch16_reserve_pose(
         w->pages,
         record->element_id,
         record->anim_index,
         record->pose_id,
         record->vertex_count,
         out_reservation);
-    assert(reserved);
-    (void)reserved; /* read by the assert alone */
     entry = trspk_batch16_find_entry(w->pages, record->element_id, record->anim_index, record->pose_id);
     assert(entry);
     *out_entry_index = (uint32_t)(entry - trspk_batch16_get_entry(w->pages, 0u));

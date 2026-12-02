@@ -42,4 +42,39 @@ struct TRSPK_VertexGLES2Os1
 
 #define TRSPK_VERTEX_GLES2_ANIM_STILL 128u
 
+/*
+ * The WebGL1 / GLES2 world vertex: 16 bytes, no extension needed to read it.
+ *
+ *   position   world space, already placed, as int16: every component is an
+ *              integer by construction (rotation is >>16 integer arithmetic)
+ *              and inside int16 by measurement (scene-relative x, z -238 ..
+ *              13,952, y -3,292 .. 603: logs/taskq/region_census
+ *              VERTEX_NOTES.md). GL_SHORT unnormalized reaches the shader as
+ *              an exact float.
+ *   tile       the fourth short of the same attribute: the atlas slot (row
+ *              * 16 + col; 0 the white tile untextured faces sample). Its
+ *              scroll is the tile's (the shader's scroll table), so no
+ *              vertex carries one, and a texture landing late patches
+ *              nothing.
+ *   rgba       four normalised bytes, R,G,B,A in memory order
+ *   texcoord   the face's LOCAL texture coordinate in s3.11 (x 1/2048 in the
+ *              shader), rounded to nearest: 1/32 of a texel of a 128 px tile
+ *              at worst. Measured -1.41 .. 5.39 in a 99M-vertex census;
+ *              0.5 (1024) on an untextured face.
+ *
+ * No 3-component 16-bit attribute: ANGLE's D3D11 binds none and would
+ * convert the buffer on the CPU. Every attribute offset is a multiple of 4.
+ * The OS1 vertex above stays for the WebGL2 / GLES3 painter and depth passes.
+ */
+struct TRSPK_VertexGLES2V16
+{
+    int16_t position[3];
+    int16_t tile;
+    uint32_t rgba;
+    int16_t texcoord[2];
+};
+_Static_assert(sizeof(struct TRSPK_VertexGLES2V16) == 16, "the 16-byte WebGL1 / GLES2 vertex");
+
+#define TRSPK_VERTEX_GLES2_V16_TEXCOORD_ONE 2048.0f
+
 #endif
