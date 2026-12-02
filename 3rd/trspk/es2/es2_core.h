@@ -649,6 +649,17 @@ struct TRSPK_Renderer_ES2
      * samples scale_texture through them. */
     GLuint present_vbo;
     struct ES2Program program_present;
+    /* The held world picture (TORIRSRC_WORLD_HOLD): the world viewport's
+     * pixels copied after a world pass (glCopyTexSubImage2D; ES 2.0 has no
+     * blit), drawn back through program_present. An RGB texture: a copy may
+     * not add components the framebuffer lacks. */
+    struct
+    {
+        GLuint texture;
+        int w;
+        int h;
+        bool valid;
+    } world_hold;
     /* All Settings' interface scaling mode: 0 nearest, 1 linear, 2 bicubic.
      * @see es2_ui_layer_wanted. */
     int interface_scale_mode;
@@ -1219,6 +1230,12 @@ void
 es2_scale_target_destroy_buffers(struct TRSPK_Renderer_ES2* renderer);
 void
 es2_scale_target_present(struct TRSPK_Renderer_ES2* renderer);
+/** TORIRSRC_WORLD_HOLD on the rectangle the pass's BEGIN_3D opened
+ *  (world_viewport): keep its pixels, or draw the kept ones there. */
+void
+es2_world_hold(
+    struct TRSPK_Renderer_ES2* renderer,
+    enum ToriRS_WorldHoldOp op);
 
 /** TORIRS_GLES2_READBACK=path: one finished frame to a .bmp. No-op unset. */
 void

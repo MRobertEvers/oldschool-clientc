@@ -2189,6 +2189,9 @@ es3_zbuffer_dispatch_retained(
          * own vertex, are the composing renderer's own. */
         assert(0 && "es3_zbuffer_dispatch_retained: a command the renderer handles");
         break;
+    case TORIRSRC_WORLD_HOLD:
+        es3_world_hold(renderer, command->u.world_hold.op);
+        break;
     case TORIRSRC_BEGIN_2D:
         es3_begin_2d(renderer);
         break;

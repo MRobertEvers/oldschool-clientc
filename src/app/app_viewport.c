@@ -268,18 +268,52 @@ App_WorldNodeIndex(struct App const* app)
 }
 
 /*
- * The game area shows "Loading - please wait." instead of the world: a
- * server-driven rebuild in flight (deob gameState 25), or a retained
- * renderer whose world build is on the replace path -- begun in place, or
- * swapped in before it was prepared -- and is drawn by nothing until it is
- * whole (ToriDraw_SceneWorldPending, trspk_bake). Soft3D never says so.
+ * The game area is blanked -- no world is picked or clicked, and after a
+ * moment the "Loading - please wait." box shows: a server-driven rebuild in
+ * flight (deob gameState 25), or a retained renderer whose world build is on
+ * the replace path -- begun in place, or swapped in before it was prepared --
+ * and is drawn by nothing until it is whole (ToriDraw_SceneWorldPending,
+ * trspk_bake). Soft3D never says the second.
  */
+static int
+app_world_replacing(struct App* app);
+
 int
 app_world_blanking(struct App* app)
 {
     assert(app);
-    return WorldLoadState_ServerLoadBlanking(&app->world_load) ||
-           (app->scene && ToriDraw_SceneWorldPending(app->scene));
+    return WorldLoadState_ServerLoadBlanking(&app->world_load) || app_world_replacing(app);
+}
+
+/* The world build is on the replace path: there is no world to draw. */
+static int
+app_world_replacing(struct App* app)
+{
+    assert(app);
+    return app->scene && ToriDraw_SceneWorldPending(app->scene);
+}
+
+/*
+ * The world is DRAWN this frame. While a background rebuild has blanked the
+ * game area for a rebuild in flight (a teleport out of the old scene,
+ * app_world_job_window_frame; a gather waiting on reads) the old scene is
+ * still whole -- nothing of it is touched before the swap -- so it is drawn,
+ * not picked, under the box, as the reference's last frame stays under its
+ * box (deob Statics.method6189: a small box drawn over the canvas as it is).
+ * The blocking flow's blank (no job) and the replace path draw no world.
+ */
+int
+app_world_visible(struct App* app)
+{
+    assert(app);
+    if( !(app->world_views.emit_valid && app->world && app->world->load_complete && app->world->painter &&
+          app->painter_buffer) )
+        return 0;
+    if( app_world_replacing(app) )
+        return 0;
+    if( WorldLoadState_ServerLoadBlanking(&app->world_load) )
+        return WorldRebuildJob_Pending(&app->world_job);
+    return 1;
 }
 
 int
@@ -288,10 +322,96 @@ app_world_drawable(struct App* app)
     /* world_views.emit_valid == a WORLD desc survived the last emit walk, so a hidden
      * or absent viewport component costs nothing: no paint, no 3D, no pick.
      * During a server-driven rebuild (deob gameState 25 / Client-TS sceneState
-     * 1) suppress the world so mid-load frames are not a frozen wrong scene —
-     * App_Render draws the "Loading - please wait." overlay instead. */
-    return app->world_views.emit_valid && app->world && app->world->load_complete &&
-           app->world->painter && app->painter_buffer && !app_world_blanking(app);
+     * 1) the world is not picked or clicked: it is not where the player is. */
+    return app_world_visible(app) && !app_world_blanking(app);
+}
+
+/*
+ * THE HELD WORLD PICTURE (2026-12-02, logs/taskq/rebuild_black/NOTES.md).
+ *
+ * A world on the replace path is drawn by nothing until it is whole: 40-180 ms
+ * after an in-place build, a forced swap, or every swap of a renderer that
+ * cannot prebake a stage (low memory: every rebuild on a phone). The box used
+ * to fill the whole game area black for those frames -- the black frame or two
+ * the player saw. The reference draws its "Loading - please wait." box over the
+ * last frame it drew, which stays on screen (deob Statics.method6189). So here:
+ *
+ *   KEEP  the renderer keeps the viewport's pixels after the world pass (one
+ *         GPU copy of the viewport) on every frame that draws the world while
+ *         a rebuild is in flight (a background job pending, or the blank of a
+ *         teleport it draws through), and on every APP_WORLD_HOLD_KEEP_EVERY'th
+ *         frame otherwise -- for the replace that begins in the very frame its
+ *         REBUILD arrived (a window filled by that frame's packets) or a
+ *         blocking rebuild, which give no frame in between;
+ *   DRAW  while the viewport is blanked with no world to draw (the replace
+ *         path; the blocking flow's load), for at most APP_WORLD_HOLD_MAX_US,
+ *         the kept pixels are drawn where the world would be, and the
+ *         interface is drawn live over them as on any frame.
+ *
+ * Nothing kept (the renderer's context came back, a first world) or past the
+ * deadline: the black viewport, as before. The box itself waits
+ * APP_WORLD_HOLD_BOX_AFTER_US, so a replace that is whole within a few frames
+ * shows nothing but the last frame a little longer. The copy is one
+ * viewport-sized buffer per renderer, made at its first keep.
+ */
+#define APP_WORLD_HOLD_BOX_AFTER_US (150u * 1000u)
+#define APP_WORLD_HOLD_MAX_US (10u * 1000u * 1000u)
+#define APP_WORLD_HOLD_KEEP_EVERY 8u
+
+/* The blank's age, the hold's state moved on to this frame. */
+static uint64_t
+app_world_hold_age_us(struct App* app)
+{
+    uint64_t const now = App_WorldHoldClockUs(app);
+    if( !app_world_blanking(app) )
+    {
+        app->world_hold.blank = 0;
+        return 0u;
+    }
+    if( !app->world_hold.blank )
+    {
+        app->world_hold.blank = 1;
+        app->world_hold.blank_since_us = now;
+    }
+    return now - app->world_hold.blank_since_us;
+}
+
+/* The blanked viewport shows the kept picture: no world is drawn there. */
+static int
+app_world_hold_shown(
+    struct App* app,
+    uint64_t age_us)
+{
+    return app_world_blanking(app) && !app_world_visible(app) && app->world_hold.kept &&
+           age_us < APP_WORLD_HOLD_MAX_US;
+}
+
+enum ToriRS_WorldHoldOp
+app_world_hold_op(struct App* app)
+{
+    uint64_t age_us;
+
+    assert(app);
+    age_us = app_world_hold_age_us(app);
+    app->world_hold.frames++;
+    /* No viewport (the title, the lobby): what was kept is of a world that
+     * may not come back -- a later login is not shown a picture of it. */
+    if( !app->world_views.emit_valid )
+    {
+        app->world_hold.kept = 0;
+        return TORIRS_WORLD_HOLD_NONE;
+    }
+    if( app_world_hold_shown(app, age_us) )
+        return TORIRS_WORLD_HOLD_DRAW;
+    if( !app_world_visible(app) )
+        return TORIRS_WORLD_HOLD_NONE;
+    if( WorldRebuildJob_Pending(&app->world_job) || app_world_blanking(app) ||
+        app->world_hold.frames % APP_WORLD_HOLD_KEEP_EVERY == 0u || !app->world_hold.kept )
+    {
+        app->world_hold.kept = 1;
+        return TORIRS_WORLD_HOLD_KEEP;
+    }
+    return TORIRS_WORLD_HOLD_NONE;
 }
 
 /* The scene font a viewport message is written in: p12, or the minimenu's
@@ -310,25 +430,63 @@ app_viewport_message_font(struct App* app)
     return scene_id;
 }
 
+/* The reference's box (deob Statics.method6189): the text wrapped at 250 px in
+ * 13 px lines, a black fill and a white outline 4 px around it, its corner at
+ * (6, 6) of the canvas -- the viewport's top left in both of its layouts. Here
+ * at the viewport's top left, never left of or above (6, 6). */
+static void
+app_loading_box_rect(
+    struct App* app,
+    struct ToriDraw_Font* font,
+    int vx,
+    int vy,
+    int out[4])
+{
+    char const* const text = "Loading - please wait.";
+    int const pad = 4;
+    int w = ToriDraw2D_WrapMaxLineWidth(font, text, 250);
+    int lines = ToriDraw2D_WrapLineCount(font, text, 250);
+
+    (void)app;
+    if( lines < 1 )
+        lines = 1;
+    out[0] = vx + 2 > 6 ? vx + 2 : 6;
+    out[1] = vy + 2 > 6 ? vy + 2 : 6;
+    out[2] = w + 2 * pad;
+    out[3] = lines * 13 + 2 * pad;
+}
+
 /*
- * The same box for the GPU renderers, which draw the UI from the emit list:
- * a copy of it with a black RECT and the centred TEXT over the viewport put
- * right after the WORLD command, where the world would have been drawn. The
+ * The viewport's commands for a blanked frame, for the renderers that draw the
+ * UI from the emit list (Soft3D draws the same in app_draw_viewport_message): a
+ * copy of the emit list with, right after the WORLD command, a black fill of
+ * the viewport when it has nothing to show (the replace path with no kept
+ * picture), then the box once the blank is APP_WORLD_HOLD_BOX_AFTER_US old. The
  * app's own list (and its retention) is not touched; the copy is the App's
  * (loading_box_emit, its commands on ToriMem_Ui) and lives until the next one
- * or app_loading_box_free. NULL: no viewport this frame, draw the list as it
- * is.
+ * or app_loading_box_free. NULL: draw the list as it is.
  */
 struct UITreeEmitBuffer const*
 app_emit_with_loading_box(struct App* app)
 {
     struct UITreeEmitDesc* cmds;
     struct UITreeEmitDesc const* world = NULL;
+    struct ToriDraw_Font* font_obj;
     int at = -1;
     int font;
+    int fill;
+    int box;
+    int add = 0;
+    int k;
+    uint64_t age_us;
 
     assert(app);
-    if( !app->world_views.emit_valid )
+    if( !app->world_views.emit_valid || !app_world_blanking(app) )
+        return NULL;
+    age_us = App_WorldHoldClockUs(app) - app->world_hold.blank_since_us;
+    fill = !app_world_visible(app) && !app_world_hold_shown(app, age_us);
+    box = age_us >= APP_WORLD_HOLD_BOX_AFTER_US;
+    if( !fill && !box )
         return NULL;
     for( int i = 0; i < app->emit.count; i++ )
         if( app->emit.cmds[i].kind == UITREE_EMIT_WORLD )
@@ -338,9 +496,15 @@ app_emit_with_loading_box(struct App* app)
             break;
         }
     font = app_viewport_message_font(app);
-    if( !world || font < 0 )
+    font_obj = font >= 0 ? ToriDraw_SceneFontGet(app->scene, font) : NULL;
+    if( !world )
         return NULL;
-    if( app->loading_box_cap < app->emit.count + 2 )
+    if( !font_obj )
+        box = 0;
+    add = (fill ? 1 : 0) + (box ? 3 : 0);
+    if( add == 0 )
+        return NULL;
+    if( app->loading_box_cap < app->emit.count + add )
     {
         int const cap = app->emit.count + 64;
         struct UITreeEmitDesc* const grown = (struct UITreeEmitDesc*)ToriMem_Realloc(
@@ -351,29 +515,53 @@ app_emit_with_loading_box(struct App* app)
     }
     cmds = app->loading_box_cmds;
     memcpy(cmds, app->emit.cmds, (size_t)(at + 1) * sizeof(*cmds));
-    memset(&cmds[at + 1], 0, 2u * sizeof(*cmds));
-    cmds[at + 1].kind = UITREE_EMIT_RECT;
-    cmds[at + 1].node_index = world->node_index;
-    cmds[at + 1].component_id = world->component_id;
-    cmds[at + 1].x = world->x;
-    cmds[at + 1].y = world->y;
-    cmds[at + 1].w = world->w;
-    cmds[at + 1].h = world->h;
-    cmds[at + 1].clip = world->clip;
-    cmds[at + 1].color = 0x000000;
-    cmds[at + 1].filled = 1;
-    cmds[at + 2] = cmds[at + 1];
-    cmds[at + 2].kind = UITREE_EMIT_TEXT;
-    cmds[at + 2].filled = 0;
-    cmds[at + 2].font_id = font;
-    cmds[at + 2].color = 0xffffff;
-    cmds[at + 2].text = "Loading - please wait.";
-    cmds[at + 2].text_center = 1;
-    cmds[at + 2].text_y_align = 1;
-    memcpy(&cmds[at + 3], &app->emit.cmds[at + 1], (size_t)(app->emit.count - at - 1) * sizeof(*cmds));
+    k = at + 1;
+    memset(&cmds[k], 0, (size_t)add * sizeof(*cmds));
+    if( fill )
+    {
+        cmds[k].kind = UITREE_EMIT_RECT;
+        cmds[k].node_index = world->node_index;
+        cmds[k].component_id = world->component_id;
+        cmds[k].x = world->x;
+        cmds[k].y = world->y;
+        cmds[k].w = world->w;
+        cmds[k].h = world->h;
+        cmds[k].clip = world->clip;
+        cmds[k].color = 0x000000;
+        cmds[k].filled = 1;
+        k++;
+    }
+    if( box )
+    {
+        int r[4];
+        app_loading_box_rect(app, font_obj, world->x, world->y, r);
+        cmds[k].kind = UITREE_EMIT_RECT;
+        cmds[k].node_index = world->node_index;
+        cmds[k].component_id = world->component_id;
+        cmds[k].x = r[0];
+        cmds[k].y = r[1];
+        cmds[k].w = r[2];
+        cmds[k].h = r[3];
+        cmds[k].clip = world->clip;
+        cmds[k].color = 0x000000;
+        cmds[k].filled = 1;
+        cmds[k + 1] = cmds[k];
+        cmds[k + 1].color = 0xffffff;
+        cmds[k + 1].filled = 0;
+        cmds[k + 2] = cmds[k];
+        cmds[k + 2].kind = UITREE_EMIT_TEXT;
+        cmds[k + 2].filled = 0;
+        cmds[k + 2].font_id = font;
+        cmds[k + 2].color = 0xffffff;
+        cmds[k + 2].text = "Loading - please wait.";
+        cmds[k + 2].text_center = 1;
+        cmds[k + 2].text_y_align = 1;
+        k += 3;
+    }
+    memcpy(&cmds[k], &app->emit.cmds[at + 1], (size_t)(app->emit.count - at - 1) * sizeof(*cmds));
     app->loading_box_emit = app->emit;
     app->loading_box_emit.cmds = cmds;
-    app->loading_box_emit.count = app->emit.count + 2;
+    app->loading_box_emit.count = app->emit.count + add;
     app->loading_box_emit.cap = app->loading_box_cap;
     return &app->loading_box_emit;
 }
@@ -388,8 +576,9 @@ app_loading_box_free(struct App* app)
     memset(&app->loading_box_emit, 0, sizeof(app->loading_box_emit));
 }
 
-/* deob method5761 / Client-TS REBUILD_NORMAL: black fill of the game area plus
- * centred "Loading - please wait." while maps rebuild. */
+/* Centred lines over the game area, optionally filled black first: the lost
+ * connection's notice, and the black viewport of a rebuild with no world under
+ * its box (app_draw_rebuild_loading_overlay). */
 static void
 app_draw_viewport_message(
     struct App* app,
@@ -430,8 +619,9 @@ app_draw_viewport_message(
 
     /*
      * Whether the world underneath survives is the caller's call, and the two
-     * callers differ. A scene rebuild blacks it out because the scene it was
-     * drawn from is gone (deob method5761). A lost connection does not: the
+     * callers differ. A scene rebuild blacks it out only when no world is drawn
+     * under its box (the reference's box is drawn over the last frame, deob
+     * Statics.method6189). A lost connection does not: the
      * reference paints its two lines straight onto the retained viewport, and
      * the last frame the session produced is exactly what a player wants to
      * still be looking at while it comes back.
@@ -486,8 +676,10 @@ app_draw_viewport_message(
     }
 }
 
-/* deob method5761 / Client-TS REBUILD_NORMAL: while the scene rebuilds, the
- * game area shows "Loading - please wait." instead of the world. */
+/* deob gameState 25: while the scene rebuilds, the reference's box over the
+ * game area (Statics.method6189), as app_emit_with_loading_box gives the GPU
+ * renderers: the viewport black only when no world is drawn under it, the box
+ * once the blank is APP_WORLD_HOLD_BOX_AFTER_US old. */
 void
 app_draw_rebuild_loading_overlay(
     struct App* app,
@@ -495,8 +687,42 @@ app_draw_rebuild_loading_overlay(
     int width,
     int height)
 {
-    app_draw_viewport_message(
-        app, pixels, width, height, "Loading - please wait.", NULL, /* fill_black */ 1);
+    struct ToriDraw_Font* font;
+    struct ToriDraw_ViewPort vp;
+    int scene_id;
+    int r[4];
+    uint64_t age_us;
+
+    assert(app);
+    assert(pixels);
+    if( !app_world_visible(app) )
+        app_draw_viewport_message(app, pixels, width, height, "", NULL, /* fill_black */ 1);
+    age_us = App_WorldHoldClockUs(app) - app->world_hold.blank_since_us;
+    if( !app->world_views.emit_valid || age_us < APP_WORLD_HOLD_BOX_AFTER_US )
+        return;
+    scene_id = app_viewport_message_font(app);
+    font = scene_id >= 0 ? ToriDraw_SceneFontGet(app->scene, scene_id) : NULL;
+    if( !font )
+        return;
+    app_loading_box_rect(app, font, app->world_views.emit_desc.x, app->world_views.emit_desc.y, r);
+    for( int y = r[1]; y < r[1] + r[3]; y++ )
+        for( int x = r[0]; x < r[0] + r[2]; x++ )
+        {
+            int const edge = y == r[1] || y == r[1] + r[3] - 1 || x == r[0] || x == r[0] + r[2] - 1;
+            if( x >= 0 && x < width && y >= 0 && y < height )
+                pixels[y * width + x] = edge ? 0xffffff : 0x000000;
+        }
+    vp.width = width;
+    vp.height = height;
+    vp.stride = width;
+    vp.x_center = width / 2;
+    vp.y_center = height / 2;
+    vp.clip_left = 0;
+    vp.clip_top = 0;
+    vp.clip_right = width;
+    vp.clip_bottom = height;
+    (void)ToriDraw2D_DrawString(
+        font, &vp, r[0] + 4, r[1] + 4 + font->line_height, "Loading - please wait.", 0xffffff, false, 0, pixels);
 }
 
 /*

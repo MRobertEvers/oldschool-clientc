@@ -84,6 +84,8 @@ es3_bake_ordered_fast(
 }
 
 
+#include "platform/platform_gl_world_hold.u.h"
+
 #if defined(TORIRS_BAKE_CHAIN_CAPTURE)
 #include "es3/es3_bake_capture.u.c"
 #elif defined(TORIRS_BAKE_VERIFY)
@@ -4219,6 +4221,7 @@ es3_scale_target_destroy(struct TRSPK_Renderer_ES3* renderer)
 {
     assert(renderer);
     es3_scale_target_destroy_buffers(renderer);
+    platform_gl_world_hold_release(&renderer->world_hold);
     if( renderer->vao_present )
     {
         if( renderer->vao_bound == renderer->vao_present )
@@ -4365,6 +4368,23 @@ es3_scale_target_ensure_depth(struct TRSPK_Renderer_ES3* renderer)
  * then skip writing those tiles back to memory entirely, and the next frame
  * has nothing to restore.
  */
+void
+es3_world_hold(
+    struct TRSPK_Renderer_ES3* renderer,
+    enum ToriRS_WorldHoldOp op)
+{
+    struct ES3Rect const* rect;
+
+    assert(renderer);
+    if( !renderer->gl_context )
+        return;
+    rect = &renderer->world_viewport;
+    if( op == TORIRS_WORLD_HOLD_KEEP )
+        platform_gl_world_hold_keep(&renderer->world_hold, rect->x, rect->y, rect->width, rect->height);
+    else if( op == TORIRS_WORLD_HOLD_DRAW )
+        platform_gl_world_hold_draw(&renderer->world_hold, rect->x, rect->y, rect->width, rect->height);
+}
+
 void
 es3_scale_target_present(struct TRSPK_Renderer_ES3* renderer)
 {

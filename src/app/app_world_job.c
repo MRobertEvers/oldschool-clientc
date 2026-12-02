@@ -148,6 +148,13 @@ app_world_job_deadline_clock_us(
     return queue_now_us;
 }
 
+uint64_t
+App_WorldHoldClockUs(struct App* app)
+{
+    assert(app);
+    return app_world_job_deadline_clock_us(app, TaskRunner_Now(&app->background_runner));
+}
+
 /* --- who is stepping now (the frame contract's second run-time check) -----
  *
  * The background queue is given time by its own pump and by nothing else:

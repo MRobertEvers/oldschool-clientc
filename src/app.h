@@ -1157,6 +1157,17 @@ struct App
     struct UITreeEmitBuffer loading_box_emit;
     struct UITreeEmitDesc* loading_box_cmds;
     int loading_box_cap;
+    /** THE HELD WORLD PICTURE (app_world_hold_op, app_viewport.c): while the
+     *  viewport is blanked (`blank`), since when on the job's clock
+     *  (`blank_since_us`, App_WorldHoldClockUs); whether the renderer has
+     *  been asked to keep a picture (`kept`); built frames (`frames`). */
+    struct
+    {
+        int blank;
+        uint64_t blank_since_us;
+        int kept;
+        uint32_t frames;
+    } world_hold;
     /** Previous publication identity for the retained-emit gate, and whether
      * this frame retained the list (UITree_EmitRetainGateRetained). Per-App (not
      * function statics) so a second client or a reinitialized App cannot inherit

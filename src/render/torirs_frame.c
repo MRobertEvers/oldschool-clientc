@@ -2824,6 +2824,16 @@ ToriRS_FrameSetWorld(
 }
 
 void
+ToriRS_FrameSetWorldHold(
+    struct ToriRS_Frame* frame,
+    enum ToriRS_WorldHoldOp op)
+{
+    assert(frame);
+    assert((unsigned)op <= (unsigned)TORIRS_WORLD_HOLD_DRAW);
+    frame->world_hold = op;
+}
+
+void
 ToriRS_FrameSetWorldTileMarks(
     struct ToriRS_Frame* frame,
     struct ToriRS_WorldTileMark const* marks,
@@ -3012,6 +3022,16 @@ again:
             return true;
 
         frame_emit_end_3d(frame, out);
+        /* The held world picture's step, on the pass's own rectangle: after
+         * END_3D, so a KEEP copies a world that is all drawn. */
+        if( !frame->world_only && frame->world_hold != TORIRS_WORLD_HOLD_NONE )
+        {
+            struct ToriRS_RenderCommand hold;
+            frame_command_reset(&hold);
+            hold.kind = TORIRSRC_WORLD_HOLD;
+            hold.u.world_hold.op = frame->world_hold;
+            frame_queue(frame, &hold);
+        }
         return true;
     }
 

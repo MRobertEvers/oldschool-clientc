@@ -2,6 +2,7 @@
 #include "mem/torirs_mem.h"
 #include "engine/torirs_sound_from_rscache.h"
 #include "taskworker/taskworker_sound_render.h"
+#include "taskworker/taskworker_sample_decode.h"
 #include <assert.h>
 
 #include <stdlib.h>
@@ -80,6 +81,31 @@ ToriRS_SoundFromRSCacheSample(
     sound->loop_start = sample->loop ? sample->loop_start : -1;
     sound->loop_end = sample->loop ? sample->loop_end : -1;
     sound->ping_pong = sample->loop;
+    sound->queue_delay = 0;
+    return sound;
+}
+
+struct ToriRS_Sound*
+ToriRS_SoundFromWorkerSample(
+    int sound_id,
+    struct TaskWorker_SampleDecodeResult* pcm)
+{
+    struct ToriRS_Sound* sound;
+
+    assert(pcm);
+    if( !pcm->samples || pcm->head.sample_count <= 0 || pcm->head.sample_rate <= 0 )
+        return NULL;
+    sound = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*sound));
+    assert(sound);
+    sound->id = sound_id;
+    sound->pcm16 = pcm->samples;
+    pcm->samples = NULL;
+    sound->sample_count = pcm->head.sample_count;
+    sound->sample_rate = pcm->head.sample_rate;
+    sound->channels = 1;
+    sound->loop_start = pcm->head.loop ? pcm->head.loop_start : -1;
+    sound->loop_end = pcm->head.loop ? pcm->head.loop_end : -1;
+    sound->ping_pong = pcm->head.loop != 0;
     sound->queue_delay = 0;
     return sound;
 }

@@ -383,6 +383,8 @@ struct TaskWorker_WorldRebuild
     struct WRMap textures;
     struct WRMap texture_sd;
     struct WRMap seq_present;
+    /* A sharded loc table's groups, this half's (wr_keep_group). */
+    struct WRMap own_groups;
 
     /* The gather's working sets. */
     struct WRIds want_underlays;
@@ -717,7 +719,20 @@ wr_decode_scenery(
     return 1;
 }
 
-/* Split the config group the last read found and keep it with the program. */
+/* The program's key for a kept group: on-disk table and group. */
+static uint32_t
+wr_group_key(
+    int table,
+    int group_id)
+{
+    assert(table >= 0);
+    assert(table < 256);
+    assert(group_id >= 0);
+    assert(group_id < 65536);
+    return 0x57000000u | ((uint32_t)table << 16) | (uint32_t)group_id;
+}
+
+/* Split the config group the last read found and keep it. */
 static void
 wr_keep_group(
     struct TaskWorker_WorldRebuild* self,
@@ -759,7 +774,14 @@ wr_keep_group(
         group->index_of[i] = -1;
     for( int i = 0; i < archive->file_count && i < group->files->file_count; i++ )
         group->index_of[archive->file_ids ? archive->file_ids[i] : i] = i;
-    TaskWorker_ProgramKeep(self->half.inbox.program, table, group_id, group, wr_group_free);
+    /* The configs table's few groups (underlays, overlays, OldSchool's locs)
+     * are the program's, decoded once; a sharded loc table's (RS2, one group
+     * per 256 locs) are this half's, so its many shards never fill the
+     * program's slots. */
+    if( table == self->table_configs )
+        TaskWorker_ProgramKeep(self->half.inbox.program, wr_group_key(table, group_id), group, wr_group_free);
+    else
+        wr_map_put(&self->own_groups, group_id, group);
 }
 
 static struct WRGroup*
@@ -768,7 +790,9 @@ wr_group(
     int table,
     int group_id)
 {
-    return TaskWorker_ProgramKept(self->half.inbox.program, table, group_id);
+    if( table == self->table_configs )
+        return TaskWorker_ProgramKept(self->half.inbox.program, wr_group_key(table, group_id));
+    return wr_map_get(&self->own_groups, group_id);
 }
 
 static void
@@ -1687,6 +1711,7 @@ TaskWorker_WorldRebuild_Free(struct ToriRS_Task* task_base)
     wr_map_free(&self->textures, wr_texture_free);
     wr_map_free(&self->texture_sd, NULL);
     wr_map_free(&self->seq_present, NULL);
+    wr_map_free(&self->own_groups, wr_group_free);
     wr_ids_free(&self->want_underlays);
     wr_ids_free(&self->want_overlays);
     wr_ids_free(&self->want_locs);

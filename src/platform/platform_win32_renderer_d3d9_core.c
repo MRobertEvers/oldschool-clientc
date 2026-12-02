@@ -825,6 +825,12 @@ d3d9_release_default_pool(struct ToriPlatformWin32_Renderer_D3D9* renderer)
             renderer->baked_lost = true;
     d3d9_release_offscreen(renderer);
     d3d9_ui_layer_release(renderer);
+    if( renderer->world_hold )
+        IDirect3DSurface9_Release(renderer->world_hold);
+    renderer->world_hold = NULL;
+    renderer->world_hold_w = 0;
+    renderer->world_hold_h = 0;
+    renderer->world_hold_valid = false;
     /* SetIndices retains a device-side reference. Unbind it before dropping
      * our reference or Reset can still see a live DEFAULT-pool resource. */
     if( renderer->device )
@@ -5536,6 +5542,7 @@ d3d9_begin_3d_viewport(
         renderer->target_h - (int)d3d_viewport.Y);
     d3d_viewport.MinZ = 0.0f;
     d3d_viewport.MaxZ = 1.0f;
+    renderer->world_viewport = d3d_viewport;
     IDirect3DDevice9_SetViewport(renderer->device, &d3d_viewport);
     return true;
 }
@@ -7040,6 +7047,105 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 
+/*
+ * TORIRSRC_WORLD_HOLD (the policy is the app's, app_world_hold_op), on the
+ * viewport the pass's BEGIN_3D set: KEEP StretchRects it out of the render
+ * target into world_hold (made, or remade at a new size, in the target's
+ * format); DRAW StretchRects it back, or clears the viewport black when
+ * nothing is kept. A multisampled target is neither kept nor drawn into.
+ */
+static void
+d3d9_world_hold(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    enum ToriRS_WorldHoldOp op)
+{
+    IDirect3DSurface9* target = NULL;
+    D3DSURFACE_DESC desc;
+    D3DVIEWPORT9 vp;
+    RECT rect;
+    RECT whole;
+    HRESULT hr;
+
+    assert(renderer);
+    if( !renderer->device )
+        return;
+    vp = renderer->world_viewport;
+    if( vp.Width == 0u || vp.Height == 0u )
+        return;
+    if( FAILED(IDirect3DDevice9_GetRenderTarget(renderer->device, 0u, &target)) )
+        return;
+    hr = IDirect3DSurface9_GetDesc(target, &desc);
+    assert(SUCCEEDED(hr));
+    rect.left = (LONG)vp.X;
+    rect.top = (LONG)vp.Y;
+    rect.right = (LONG)(vp.X + vp.Width);
+    rect.bottom = (LONG)(vp.Y + vp.Height);
+    if( desc.MultiSampleType != D3DMULTISAMPLE_NONE )
+        renderer->world_hold_valid = false;
+    else if( op == TORIRS_WORLD_HOLD_KEEP )
+    {
+        if( renderer->world_hold &&
+            (renderer->world_hold_w != (int)vp.Width || renderer->world_hold_h != (int)vp.Height) )
+        {
+            IDirect3DSurface9_Release(renderer->world_hold);
+            renderer->world_hold = NULL;
+        }
+        if( !renderer->world_hold )
+        {
+            hr = IDirect3DDevice9_CreateRenderTarget(
+                renderer->device, vp.Width, vp.Height, desc.Format, D3DMULTISAMPLE_NONE, 0u, FALSE,
+                &renderer->world_hold, NULL);
+            if( FAILED(hr) )
+            {
+                /* Out of video memory or a device being lost: no picture
+                 * this time, the black viewport if it is needed. */
+                renderer->world_hold = NULL;
+                renderer->world_hold_valid = false;
+                IDirect3DSurface9_Release(target);
+                return;
+            }
+            renderer->world_hold_w = (int)vp.Width;
+            renderer->world_hold_h = (int)vp.Height;
+        }
+        whole.left = 0;
+        whole.top = 0;
+        whole.right = (LONG)vp.Width;
+        whole.bottom = (LONG)vp.Height;
+        hr = IDirect3DDevice9_StretchRect(
+            renderer->device, target, &rect, renderer->world_hold, &whole, D3DTEXF_NONE);
+        renderer->world_hold_valid = SUCCEEDED(hr);
+    }
+    if( op == TORIRS_WORLD_HOLD_DRAW )
+    {
+        if( renderer->world_hold_valid )
+        {
+            whole.left = 0;
+            whole.top = 0;
+            whole.right = renderer->world_hold_w;
+            whole.bottom = renderer->world_hold_h;
+            hr = IDirect3DDevice9_StretchRect(
+                renderer->device, renderer->world_hold, &whole, target, &rect,
+                renderer->world_hold_w == (int)vp.Width && renderer->world_hold_h == (int)vp.Height
+                    ? D3DTEXF_NONE
+                    : D3DTEXF_LINEAR);
+            if( SUCCEEDED(hr) )
+            {
+                IDirect3DSurface9_Release(target);
+                return;
+            }
+        }
+        {
+            D3DRECT clear;
+            clear.x1 = rect.left;
+            clear.y1 = rect.top;
+            clear.x2 = rect.right;
+            clear.y2 = rect.bottom;
+            IDirect3DDevice9_Clear(renderer->device, 1u, &clear, D3DCLEAR_TARGET, D3DCOLOR_XRGB(0, 0, 0), 1.0f, 0u);
+        }
+    }
+    IDirect3DSurface9_Release(target);
+}
+
 /* One command, as the painter and the depth pass take it. The OSRS
  * renderers take their world commands themselves and the rest through this. */
 void
@@ -7056,6 +7162,9 @@ d3d9_dispatch(
         break;
     case TORIRSRC_END_3D:
         d3d9_end_3d(renderer);
+        break;
+    case TORIRSRC_WORLD_HOLD:
+        d3d9_world_hold(renderer, command->u.world_hold.op);
         break;
     case TORIRSRC_BEGIN_2D:
         d3d9_begin_2d(renderer, command);

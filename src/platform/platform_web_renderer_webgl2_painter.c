@@ -948,6 +948,9 @@ es3p_dispatch(
     case TORIRSRC_END_3D:
         es3p_end_3d(renderer);
         break;
+    case TORIRSRC_WORLD_HOLD:
+        es3_world_hold(renderer, command->u.world_hold.op);
+        break;
     case TORIRSRC_BEGIN_2D:
         es3_begin_2d(renderer);
         break;

@@ -1030,7 +1030,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_objtype_from_rscache.c engine/torirs_npctype_from_rscache.c \
 	engine/torirs_spotanimtype_from_rscache.c \
 	engine/torirs_sound_from_rscache.c \
-	taskworker/taskworker.c taskworker/taskworker_sound_render.c $(PLATFORM_WORKER_SRCS) \
+	taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c $(PLATFORM_WORKER_SRCS) \
 	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
 	engine/torirs_idk_from_rscache.c \
 	engine/torirs_map_from_rscache.c engine/torirs_location_from_rscache.c \
@@ -1692,7 +1692,7 @@ $(WEB_WORKER_STAMP_JS): | $(OBJ_DIR)
 $(TARGET): $(WEB_WORKER_STAMP_JS)
 LDFLAGS += --pre-js $(WEB_WORKER_STAMP_JS)
 WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
-WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c \
+WEB_WORKER_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c \
 	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
 	taskworker/taskworker_store_web.c taskworker/taskworker_worker_main.c
 # The world rebuild's worker half builds a scene: the world builder, the
@@ -6216,7 +6216,7 @@ test-queue-contract: $(OBJ_DIR)
 # time-sharing. Links the contract, the sound pair and rscache only. Asserts
 # live. Needs ../cache.osrs242.
 COMMA := ,
-TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c \
+TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) taskworker/taskworker.c taskworker/taskworker_sound_render.c taskworker/taskworker_sample_decode.c \
 	taskworker/taskworker_world_rebuild_absent.c \
 	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c perf/torirs_perf.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \

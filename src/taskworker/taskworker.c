@@ -187,14 +187,6 @@ struct TaskWorker_Hosted
     int answered;
 };
 
-struct TaskWorker_KeptGroup
-{
-    int table;
-    int group;
-    void* decoded;
-    void (*free_fn)(void* decoded);
-};
-
 struct TaskWorker_Program
 {
     struct TaskWorker_StoreConfig config;
@@ -206,10 +198,14 @@ struct TaskWorker_Program
     int read_cap;
     /* Decoded reference tables, by on-disk table. */
     struct RSCache_ReferenceTable* ref_tables[256];
-    /* Decoded groups (TaskWorker_ProgramKeep). */
-    struct TaskWorker_KeptGroup* kept;
+    /* What pairs keep besides (TaskWorker_ProgramKeep). */
+    struct
+    {
+        uint32_t key;
+        void* value;
+        void (*free_value)(void*);
+    } kept[TASKWORKER_PROGRAM_KEPT_MAX];
     int kept_count;
-    int kept_cap;
     /* A worker thread's: the halves it hosts, and the batch they run in. */
     struct TaskWorker_Hosted* hosted;
     int hosted_count;
@@ -255,8 +251,7 @@ TaskWorker_ProgramFree(struct TaskWorker_Program* program)
         if( program->ref_tables[i] )
             RSCache_ReferenceTableFree(program->ref_tables[i]);
     for( int i = 0; i < program->kept_count; i++ )
-        program->kept[i].free_fn(program->kept[i].decoded);
-    ToriMem_Free(ToriMem_Assets(), program->kept);
+        program->kept[i].free_value(program->kept[i].value);
     TaskWorkerStore_Free(program->store);
     if( program->io )
         ToriRS_IOBatch_Free(program->io);
@@ -315,39 +310,30 @@ TaskWorker_ProgramKeepRefTable(
 void*
 TaskWorker_ProgramKept(
     struct TaskWorker_Program* program,
-    int table,
-    int group)
+    uint32_t key)
 {
     assert(program);
     for( int i = 0; i < program->kept_count; i++ )
-        if( program->kept[i].table == table && program->kept[i].group == group )
-            return program->kept[i].decoded;
+        if( program->kept[i].key == key )
+            return program->kept[i].value;
     return NULL;
 }
 
 void
 TaskWorker_ProgramKeep(
     struct TaskWorker_Program* program,
-    int table,
-    int group,
-    void* decoded,
-    void (*free_fn)(void* decoded))
+    uint32_t key,
+    void* value,
+    void (*free_value)(void*))
 {
     assert(program);
-    assert(decoded);
-    assert(free_fn);
-    assert(!TaskWorker_ProgramKept(program, table, group));
-    if( program->kept_count == program->kept_cap )
-    {
-        program->kept_cap = program->kept_cap ? program->kept_cap * 2 : 8;
-        program->kept = ToriMem_Realloc(
-            ToriMem_Assets(), program->kept, (size_t)program->kept_cap * sizeof(*program->kept));
-        assert(program->kept);
-    }
-    program->kept[program->kept_count].table = table;
-    program->kept[program->kept_count].group = group;
-    program->kept[program->kept_count].decoded = decoded;
-    program->kept[program->kept_count].free_fn = free_fn;
+    assert(value);
+    assert(free_value);
+    assert(!TaskWorker_ProgramKept(program, key));
+    assert(program->kept_count < TASKWORKER_PROGRAM_KEPT_MAX);
+    program->kept[program->kept_count].key = key;
+    program->kept[program->kept_count].value = value;
+    program->kept[program->kept_count].free_value = free_value;
     program->kept_count++;
 }
 

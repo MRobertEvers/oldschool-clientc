@@ -132,6 +132,7 @@
 #include "toridraw_types.h"
 
 #include <GLES3/gl3.h>
+#include "platform/platform_gl_world_hold.h"
 
 struct TRSPK_AnimTrack;
 struct TRSPK_PoseKey;
@@ -724,6 +725,8 @@ struct TRSPK_Renderer_ES3
      * scale_fbo and sampled onto the output rect at frame end. */
     bool target_offscreen;
     GLuint scale_fbo;
+    /* The held world picture (TORIRSRC_WORLD_HOLD, platform_gl_world_hold.u.h). */
+    struct PlatformGLWorldHold world_hold;
     GLuint scale_texture;
     GLuint scale_depth; /* 0 on the painter lane */
     int scale_fbo_width;
@@ -1573,6 +1576,13 @@ void
 es3_scale_target_destroy_buffers(struct TRSPK_Renderer_ES3* renderer);
 void
 es3_scale_target_present(struct TRSPK_Renderer_ES3* renderer);
+
+/** TORIRSRC_WORLD_HOLD on the rectangle the pass's BEGIN_3D opened
+ *  (world_viewport): keep its pixels, or draw the kept ones there. */
+void
+es3_world_hold(
+    struct TRSPK_Renderer_ES3* renderer,
+    enum ToriRS_WorldHoldOp op);
 
 /** TORIRS_ES3_READBACK=path: one finished frame to a .bmp. No-op unset. */
 void

@@ -13,6 +13,8 @@
  */
 #define TASKWORKER_KINDS_REAL                                                                      \
     TASKWORKER_KIND(SOUND_RENDER, SoundRender)                                                     \
+    TASKWORKER_KIND(MUSIC_SAMPLE_DECODE, MusicSampleDecode)                                        \
+    TASKWORKER_KIND(SOUND_SAMPLE_DECODE, SoundSampleDecode)                                        \
     TASKWORKER_KIND(WORLD_REBUILD, WorldRebuild)
 
 #if defined(TASKWORKER_TEST_KINDS)

@@ -3685,10 +3685,14 @@ es2_bind_present_quad(struct TRSPK_Renderer_ES2* renderer)
 }
 
 static void
+es2_world_hold_release(struct TRSPK_Renderer_ES2* renderer);
+
+void
 es2_scale_target_destroy(struct TRSPK_Renderer_ES2* renderer)
 {
     assert(renderer);
     es2_scale_target_destroy_buffers(renderer);
+    es2_world_hold_release(renderer);
     if( renderer->present_vbo )
     {
         if( renderer->bound_array_buffer == renderer->present_vbo )
@@ -3804,6 +3808,85 @@ es2_scale_target_ensure_depth(struct TRSPK_Renderer_ES2* renderer)
             renderer->target_height,
             (unsigned)status);
     assert(status == GL_FRAMEBUFFER_COMPLETE);
+}
+
+/*
+ * THE HELD WORLD PICTURE (TORIRSRC_WORLD_HOLD; the policy is the app's,
+ * app_world_hold_op). KEEP copies the world viewport of the bound target into
+ * the hold texture (made, or re-made at a new size); DRAW draws it back over
+ * the viewport through program_present, or clears the viewport black when
+ * nothing is kept. The GL state it changes goes through the cached setters.
+ */
+static void
+es2_world_hold_release(struct TRSPK_Renderer_ES2* renderer)
+{
+    if( renderer->world_hold.texture )
+    {
+        es2_bind_texture0(renderer, 0u);
+        glDeleteTextures(1, &renderer->world_hold.texture);
+    }
+    renderer->world_hold.texture = 0u;
+    renderer->world_hold.w = 0;
+    renderer->world_hold.h = 0;
+    renderer->world_hold.valid = false;
+}
+
+void
+es2_world_hold(
+    struct TRSPK_Renderer_ES2* renderer,
+    enum ToriRS_WorldHoldOp op)
+{
+    struct ES2Rect const rect = renderer->world_viewport;
+
+    assert(renderer);
+    if( rect.width <= 0 || rect.height <= 0 )
+        return;
+    if( op == TORIRS_WORLD_HOLD_KEEP )
+    {
+        if( !renderer->world_hold.texture || renderer->world_hold.w != rect.width ||
+            renderer->world_hold.h != rect.height )
+        {
+            es2_world_hold_release(renderer);
+            glGenTextures(1, &renderer->world_hold.texture);
+            assert(renderer->world_hold.texture);
+            es2_bind_texture0(renderer, renderer->world_hold.texture);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, rect.width, rect.height, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+            renderer->world_hold.w = rect.width;
+            renderer->world_hold.h = rect.height;
+        }
+        es2_bind_texture0(renderer, renderer->world_hold.texture);
+        glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, rect.x, rect.y, rect.width, rect.height);
+        es2_bind_texture0(renderer, 0u);
+        renderer->world_hold.valid = true;
+        return;
+    }
+    if( op != TORIRS_WORLD_HOLD_DRAW )
+        return;
+    if( !renderer->world_hold.valid )
+    {
+        GLfloat clear[4];
+        glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
+        es2_set_scissor(renderer, &rect);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glClearColor(clear[0], clear[1], clear[2], clear[3]);
+        es2_set_scissor(renderer, NULL);
+        return;
+    }
+    es2_set_scissor(renderer, NULL);
+    es2_set_blend(renderer, false);
+    es2_set_cull(renderer, false);
+    es2_set_depth(renderer, false, false);
+    glViewport(rect.x, rect.y, rect.width, rect.height);
+    es2_use_program(renderer, &renderer->program_present);
+    es2_bind_texture0(renderer, renderer->world_hold.texture);
+    es2_bind_present_quad(renderer);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    es2_bind_texture0(renderer, 0u);
 }
 
 /* The finished offscreen frame onto the output rect of the drawable, with

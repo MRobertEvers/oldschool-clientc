@@ -107,16 +107,21 @@ App_BuildFrame(
         ToriRS_FrameSetScene(frame, app->scene);
         ToriRS_FrameSetCanvas(frame, width, height);
         {
-            /* Blanked (a server rebuild, or a world on the replace path): the
-             * GPU renderers draw the viewport's "Loading - please wait." from
-             * the emit list, as Soft3D draws it in App_Render. */
-            struct UITreeEmitBuffer const* boxed = app_world_blanking(app) ? app_emit_with_loading_box(app) : NULL;
+            /* The held world picture's step first: it dates the blank the box
+             * below is timed from (app_world_hold_op). Blanked (a server
+             * rebuild, or a world on the replace path): the GPU renderers draw
+             * the viewport's "Loading - please wait." from the emit list, as
+             * Soft3D draws it in App_Render. */
+            ToriRS_FrameSetWorldHold(frame, app_world_hold_op(app));
+            struct UITreeEmitBuffer const* boxed = app_emit_with_loading_box(app);
             ToriRS_FrameSetEmitBuffer(frame, boxed ? boxed : &app->emit);
         }
 
         /* World pass: paint the visibility-ordered command list for the current
-         * camera and attach it so UITREE_EMIT_WORLD opens the 3D pass. */
-        if( app_world_drawable(app) )
+         * camera and attach it so UITREE_EMIT_WORLD opens the 3D pass. Drawn
+         * through a rebuild's blank while the old scene is whole
+         * (app_world_visible); picked only when not blanked. */
+        if( app_world_visible(app) )
         {
             /* Here, not in App_Render: that is the software lane's frame, and
              * the GPU lanes (D3D9 is the Windows default) build through this
@@ -762,8 +767,9 @@ App_Render(
         FrameStats_Span(FRAME_STATS_RENDER, t_rf);
     }
 
-    /* deob method5761 / Client-TS REBUILD_NORMAL: while the scene rebuilds,
-     * the game area shows "Loading - please wait." instead of the world. */
+    /* deob gameState 25 (Statics.method6189): while the scene rebuilds, the
+     * "Loading - please wait." box, over the old scene where it is still
+     * drawn (app_draw_rebuild_loading_overlay). */
     if( app_world_blanking(app) )
     {
         int* const layer = ToriPlatform_Renderer_Soft3D_LayerBegin(

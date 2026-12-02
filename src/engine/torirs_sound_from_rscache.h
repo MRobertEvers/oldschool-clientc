@@ -34,6 +34,18 @@ ToriRS_SoundFromRSCache(
 #define TORIRS_SOUND_RENDER_STEP_SAMPLES 4096
 
 struct TaskWorker_SoundRenderPcmView;
+struct TaskWorker_SampleDecodeResult;
+
+/**
+ * The sound a TaskWorker_SampleDecode conversation assembled (taskworker/
+ * taskworker_sample_decode.h): ToriRS_SoundFromRSCacheSample's sound, taking
+ * `pcm->samples` (already the Assets group's). NULL for a sample with no
+ * samples or rate, which `pcm` keeps.
+ */
+struct ToriRS_Sound*
+ToriRS_SoundFromWorkerSample(
+    int sound_id,
+    struct TaskWorker_SampleDecodeResult* pcm);
 
 /**
  * The sound a TaskWorker_SoundRender reply carries (taskworker/
