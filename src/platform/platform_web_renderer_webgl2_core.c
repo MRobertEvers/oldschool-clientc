@@ -2214,9 +2214,15 @@ es3_compact_static_group(struct TRSPK_Renderer_ES3* renderer)
         return;
     /* The cap on cached poses -- every frame of a region's animated scenery
      * otherwise stays baked for the region's life -- once a frame, right before
-     * the gc that reclaims what it evicts (trspk_pose_cache_trim). */
+     * the gc that reclaims what it evicts (trspk_pose_cache_trim).
+     *
+     * A browser tab gets the low-memory cap whatever the device: the cached
+     * poses' CPU copy is on the game thread's heap, and the desktop cap
+     * (2M vertices, 64 MB of 2 MB pages) is an eighth of the 512 MB that heap
+     * is budgeted. (The sessions measured held 67K-134K vertices, under
+     * either cap: this is the ceiling for one that fills it.) */
     trspk_pose_table_tick(&renderer->poses);
-    (void)trspk_pose_cache_trim(&renderer->poses, arena, renderer->low_memory ? TRSPK_POSE_CACHE_LOW_VERTICES : TRSPK_POSE_CACHE_VERTICES);
+    (void)trspk_pose_cache_trim(&renderer->poses, arena, TRSPK_POSE_CACHE_LOW_VERTICES);
     result = trspk_modelarena_gc(arena);
     if( result.did_compact )
         es3_rebuild_static_pose_table(renderer);
