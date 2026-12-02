@@ -311,7 +311,7 @@ static struct TaskCS2YieldRow const k_task_cs2_yields[TASK_CS2_YIELD_COUNT] = {
  * whose objtype is not resident (its pose is objtype values the script reads
  * back: cc_getmodelzoom); and the VISUAL plans, reached only on a host without
  * the app's continuation hooks (tests, tools). A debug build aborts when a
- * script would park on any other plan (task_cs2_assert_may_wait), and
+ * script would park on any other plan (task_cs2_assert_plan_may_wait), and
  * `make -C src check-cs2-asset-waits` fails when a plan that can wait, or a
  * host op that yields for a load, is not on this list or its own. The list
  * only shrinks.
@@ -1712,29 +1712,29 @@ task_cs2_drop_wait(struct Task_CS2Run* self)
 /*
  * The debug build's half of "a client script never waits on an asset": a
  * script about to park on a plan that is not on k_task_cs2_may_wait aborts,
- * naming its call chain (script@pc, innermost last), the op, the plan and the
+ * naming its call chain (script@pc, outermost first), the op, the plan and the
  * asset key. A plan whose wait makes no task (NONE, a cleared id) parks
  * nothing and passes. An NDEBUG build compiles this to nothing.
  */
 static void
-task_cs2_assert_may_wait(
-    struct Task_CS2Run* self,
-    struct CS2VM2_Thread* thread)
+task_cs2_assert_plan_may_wait(
+    enum TaskCS2YieldPlan plan,
+    int await_id,
+    int await_id2,
+    struct CS2VM_HostRequest const* request,
+    int script_id,
+    struct CS2VM2_Thread const* thread)
 {
 #if !defined(NDEBUG)
-    struct TaskCS2YieldRow const* row;
-    struct CS2VM2_Frame const* top;
+    struct CS2VM2_Frame const* top = NULL;
     char chain[512];
     size_t at = 0;
 
-    assert(self);
-    assert(thread);
-    assert(self->pending);
-    if( k_task_cs2_may_wait[self->yield_plan] || self->yield_plan == TASK_CS2_YIELD_NONE )
+    assert(request);
+    if( k_task_cs2_may_wait[plan] || plan == TASK_CS2_YIELD_NONE || plan == TASK_CS2_YIELD_ABORT )
         return;
-    row = &k_task_cs2_yields[self->yield_plan];
     chain[0] = '\0';
-    for( int f = 0; f < thread->frame_sp && at + 32 < sizeof(chain); f++ )
+    for( int f = 0; thread && f < thread->frame_sp && at + 32 < sizeof(chain); f++ )
     {
         struct CS2VM2_Frame const* fr = thread->frames[f];
         int const n = snprintf(
@@ -1748,23 +1748,28 @@ task_cs2_assert_may_wait(
             break;
         at += (size_t)n;
     }
-    top = thread->frame_sp > 0 ? thread->frames[thread->frame_sp - 1] : NULL;
+    if( thread && thread->frame_sp > 0 )
+        top = thread->frames[thread->frame_sp - 1];
     fprintf(
         stderr,
         "cs2: script %d (frames %s) stopped on %s (wire %d) for plan \"%s\" (asset id %d / id2 %d): "
         "a client script must not wait on an asset (task_cs2_run.c k_task_cs2_may_wait)\n",
-        self->script_id,
-        chain,
+        script_id,
+        chain[0] ? chain : "-",
         top && top->script && top->pc >= 0 && top->pc < top->script->op_count
             ? CS2_OpCode_String(top->script->opcodes[top->pc])
             : "?",
-        CS2VM_HostRequestWireOpcode(self->pending->kind),
-        row->name,
-        self->await_id,
-        self->await_id2);
+        CS2VM_HostRequestWireOpcode(request->kind),
+        task_cs2_yield_name(plan),
+        await_id,
+        await_id2);
     abort();
 #else
-    (void)self;
+    (void)plan;
+    (void)await_id;
+    (void)await_id2;
+    (void)request;
+    (void)script_id;
     (void)thread;
     (void)k_task_cs2_may_wait;
 #endif
@@ -2093,7 +2098,8 @@ Task_CS2Run_Run(
             CS2VM2_ResetRuntime(CS2VM2_ThreadMain(self->vm));
             PT_EXIT(&self->pt);
         }
-        task_cs2_assert_may_wait(self, thread);
+        task_cs2_assert_plan_may_wait(
+            self->yield_plan, self->await_id, self->await_id2, self->pending, self->script_id, thread);
         /* One wait for every plan: the row makes the task that waits for what
          * the request needs, it is queued beside this one, and this joins it. */
         task_cs2_queue_wait(self, k_task_cs2_yields[self->yield_plan].make(self));
@@ -2162,6 +2168,28 @@ CS2Run_RequestAwait(
         return 0;
     out->count = task_cs2_plan_keys(&probe, out->keys);
     return 1;
+}
+
+void
+CS2Run_AssertMayWait(
+    struct RS_CS2Host* host,
+    struct CS2VM_HostRequest const* request,
+    int script_id,
+    struct CS2VM2_Thread const* thread)
+{
+    struct Task_CS2Run probe;
+
+    assert(host);
+    assert(request);
+    memset(&probe, 0, sizeof(probe));
+    probe.host = host;
+    probe.provider = host->provider;
+    probe.script_id = script_id;
+    /* Read-only: every planner reads `pending` and writes only the plan. */
+    probe.pending = (struct CS2VM_HostRequest*)request;
+    task_cs2_plan_yield(&probe);
+    task_cs2_assert_plan_may_wait(
+        probe.yield_plan, probe.await_id, probe.await_id2, request, script_id, thread);
 }
 
 /*

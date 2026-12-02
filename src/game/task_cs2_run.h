@@ -232,6 +232,21 @@ struct CS2RunAwait
     int count;
 };
 
+/*
+ * What a debug build does when a script is about to park on `request`: plans
+ * it as Task_CS2Run's resume does and aborts -- naming the call chain in
+ * `thread` (may be NULL), the op, the plan and the asset key -- unless the plan
+ * is on the allowlist of plans that may still wait (task_cs2_run.c,
+ * k_task_cs2_may_wait). Returns otherwise. An NDEBUG build checks nothing.
+ */
+struct CS2VM2_Thread;
+void
+CS2Run_AssertMayWait(
+    struct RS_CS2Host* host,
+    struct CS2VM_HostRequest const* request,
+    int script_id,
+    struct CS2VM2_Thread const* thread);
+
 /** 1 with `out` filled; 0 when only Task_CS2Run's own resume can satisfy the
  *  request (a group baked into the tree, a model set, an obj icon). */
 int
