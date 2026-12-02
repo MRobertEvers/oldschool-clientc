@@ -32,20 +32,31 @@
  *   ARENA   blocks are bumped inside chunks. Free marks the block freed and
  *           counts it down; freeing the LAST block gives its space back.
  *           Mark/Rewind release everything allocated since the mark. Reset
- *           checks every block was freed, then rewinds the chunks (kept for
- *           the next cycle). End checks, then returns the chunks.
+ *           rewinds the chunks (kept for the next cycle); End returns them.
+ *           Where the arena checks (below) both first walk every block to
+ *           prove it was freed.
  *
  *   POOL    holds chunks for its ARENA children: a child takes chunks on first
  *           use and returns them when it ends. A pool allocates no blocks.
  *
  * ---- Failure policy -------------------------------------------------------
  *
+ *   An ARENA's reset, end and CheckedRewind walk its blocks to prove every
+ *   one was freed only where the arena CHECKS: a debug build (no NDEBUG),
+ *   TORIRS_MEM_STRICT=1, or arenas off (ASan, MEMTRACE, MEMPROF,
+ *   TORIRS_ARENAS=off). A release build does not walk: a reset rewinds the
+ *   chunks and an end returns them without reading a block, so a block that
+ *   was never freed goes with them unreported -- the debug build and the
+ *   strict and off-switch lanes are where a leak in an arena is caught. A
+ *   HEAP group's reset or end checks in every build (its live-block count).
+ *
  *   A reset or end that finds live blocks names the group (and, with sites
  *   on -- a debug build, or TORIRS_MEM_SITES=1 -- every live block's
  *   allocation site), then:
  *     debug build (no NDEBUG) ............ aborts
  *     TORIRS_MEM_STRICT=1 ................ aborts, any build
- *     release, ARENA ..................... prints a torimem: line, reclaims
+ *     release, ARENA, arenas off ......... prints a torimem: line, frees
+ *     release, ARENA, arenas on .......... not looked for (no walk)
  *     release, PROCESS at exit ........... prints a torimem: line
  *     release, other HEAP ................ aborts: its live blocks still name
  *                                          a group about to be destroyed, so
@@ -53,6 +64,20 @@
  *                                          free
  *   Allocation failure, a bad header, a double free, and misuse of a kind
  *   abort in every build.
+ *
+ *   What an arena block still carries in a release build, and why (its 16
+ *   byte header, the same in every build; the 32-byte site prefix only with
+ *   sites on):
+ *     group ... a library's free and realloc (ToriMem_LibFree, a block made
+ *               inside a scope) name no group; ToriMem_GroupOf, ToriMem_Move
+ *               and ToriMem_Adopt start from the block
+ *     size .... realloc copies it, Move copies it, and "freeing the LAST
+ *               block gives its space back" needs the block's end
+ *     flags ... F_CHUNK sends a free or realloc to the arena path instead of
+ *               free(); F_FREED makes a double free abort in every build
+ *     magic ... a pointer that did not come from a group aborts, every build
+ *   The walk itself, its per-site report and the 0xDD poisoning of freed and
+ *   rewound bytes are debug or strict only.
  *
  * ---- Off switch (ASan, MEMTRACE, MEMPROF) ---------------------------------
  *
@@ -135,6 +160,8 @@ struct ToriMem_Mark
     struct ToriMem_Chunk* chunk;
     size_t off;
     uint32_t seq;
+    intptr_t live_blocks; /* the group's counters at the mark: a release */
+    intptr_t live_bytes;  /* Rewind restores them instead of walking */
     struct ToriMem_Chunk* prev_floor_chunk;
     size_t prev_floor_off;
     int depth;
@@ -486,6 +513,11 @@ ToriMem_SetBigBlockHook(ToriMem_BigBlockHook hook);
 /** Marks nest; rewind them innermost first. */
 struct ToriMem_Mark
 ToriMem_Mark(struct ToriMem_Group* group);
+
+/* Blocks visited by an arena walk (reset, end, rewind, checked rewind) since
+ * the process started. A release build's arenas visit none. */
+intptr_t
+ToriMem_ArenaWalkedBlocks(void);
 
 /** Release everything allocated since the mark: the rewind IS the free. */
 void

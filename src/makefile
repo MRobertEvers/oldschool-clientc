@@ -3670,14 +3670,21 @@ test-uitree-if-events: $(OBJ_DIR)
 
 # The lifetime-group allocator: every kind, marks, pools, scopes, moves and the
 # reset walk, plus death cases that must ABORT. Run with arenas on and off; the
-# lifetimes must not change between the two.
+# lifetimes must not change between the two. Built twice, whatever OPT says:
+# the arena walk is a debug (and strict, and arenas-off) check, so the release
+# build -- which must NOT walk -- is a mode of its own, and so is strict on it.
 .PHONY: test-torimem
 test-torimem: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/torirs_mem_test$(PLATFORM_EXE_SUFFIX) \
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/torirs_mem_test$(PLATFORM_EXE_SUFFIX) \
+		mem/test/torirs_mem_test.c $(TORIMEM_SRCS) $(LDFLAGS)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -DNDEBUG -o $(OBJ_DIR)/torirs_mem_test_rel$(PLATFORM_EXE_SUFFIX) \
 		mem/test/torirs_mem_test.c $(TORIMEM_SRCS) $(LDFLAGS)
 	./$(OBJ_DIR)/torirs_mem_test$(PLATFORM_EXE_SUFFIX)
 	TORIRS_ARENAS=off ./$(OBJ_DIR)/torirs_mem_test$(PLATFORM_EXE_SUFFIX)
 	TORIRS_MEM_SITES=1 ./$(OBJ_DIR)/torirs_mem_test$(PLATFORM_EXE_SUFFIX)
+	./$(OBJ_DIR)/torirs_mem_test_rel$(PLATFORM_EXE_SUFFIX)
+	TORIRS_MEM_STRICT=1 ./$(OBJ_DIR)/torirs_mem_test_rel$(PLATFORM_EXE_SUFFIX)
+	TORIRS_ARENAS=off ./$(OBJ_DIR)/torirs_mem_test_rel$(PLATFORM_EXE_SUFFIX)
 
 # The lifetime-group gates (src/mem/torirs_mem.h). Together they keep the
 # migration moving one way: no new bare allocation, no unlisted group end, and

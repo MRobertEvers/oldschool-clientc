@@ -307,6 +307,16 @@ group_uses_chunks(const struct ToriMem_Group* g)
     return g->kind == TORIMEM_ARENA && s_arenas_on;
 }
 
+/* Whether an arena's reset, end and checked rewind visit its blocks to prove
+ * each was freed: a debug build, TORIRS_MEM_STRICT=1, or arenas off (every
+ * block on the list, which the reset frees anyway). A release build's reset
+ * rewinds the chunks without reading a block. */
+static int
+arena_checks(const struct ToriMem_Group* g)
+{
+    return TORIMEM_DEBUG || s_strict || !group_uses_chunks(g);
+}
+
 static void
 group_path(
     const struct ToriMem_Group* g,
@@ -682,6 +692,10 @@ arena_release_chunks(struct ToriMem_Group* g)
  * the very start. Chunks after `cur` are always empty. */
 typedef void (*block_visit_fn)(struct ToriMem_Hdr* h, void* ctx);
 
+/* Blocks visited by arena_walk since the process started: how a test proves a
+ * release reset reads none (ToriMem_ArenaWalkedBlocks). */
+static intptr_t s_walked_blocks;
+
 static void
 arena_walk(
     struct ToriMem_Group* g,
@@ -691,6 +705,7 @@ arena_walk(
     void* ctx)
 {
     size_t p = CHUNK_PREFIX_BYTES;
+    intptr_t visited = 0;
     for( struct ToriMem_Chunk* c = start_chunk ? start_chunk : g->chunks; c; c = c->next )
     {
         size_t pos = (c == start_chunk) ? start_off : 0;
@@ -701,9 +716,17 @@ arena_walk(
                 die("arena chunk corrupted: a block header was overwritten", g);
             size_t step = p + HDR_BYTES + round16(h->size ? h->size : 1);
             visit(h, ctx);
+            visited++;
             pos += step;
         }
     }
+    __atomic_add_fetch(&s_walked_blocks, visited, __ATOMIC_RELAXED);
+}
+
+intptr_t
+ToriMem_ArenaWalkedBlocks(void)
+{
+    return __atomic_load_n(&s_walked_blocks, __ATOMIC_RELAXED);
 }
 
 /* ---- Live-block reports ------------------------------------------------- */
@@ -1869,6 +1892,8 @@ ToriMem_Mark(struct ToriMem_Group* group)
     m.chunk = group->cur;
     m.off = group->cur ? group->cur->used : 0;
     m.seq = group->next_seq;
+    m.live_blocks = group->live_blocks;
+    m.live_bytes = group->live_bytes;
     m.prev_floor_chunk = group->floor_chunk;
     m.prev_floor_off = group->floor_off;
     group->floor_chunk = m.chunk;
@@ -1902,12 +1927,23 @@ rewind_impl(
     if( m.depth != g->open_marks )
         die("marks rewound out of order: rewind the innermost mark first", g);
 
-    if( checked && report_live(g, "rewound", m.chunk, m.off, m.seq, 0) )
+    if( checked && arena_checks(g) && report_live(g, "rewound", m.chunk, m.off, m.seq, 0) )
         violation_end();
 
     if( group_uses_chunks(g) )
     {
-        arena_walk(g, m.chunk, m.off, release_chunk_block, g);
+        if( arena_checks(g) )
+        {
+            arena_walk(g, m.chunk, m.off, release_chunk_block, g);
+        }
+        else
+        {
+            /* No walk: the counters go back to the mark's. A block from
+             * before the mark freed since then is counted again until the
+             * next reset -- the stats tree's figure, never a check's. */
+            g->live_blocks = m.live_blocks;
+            g->live_bytes = m.live_bytes;
+        }
         for( struct ToriMem_Chunk* c = m.chunk ? m.chunk->next : g->chunks; c; c = c->next )
         {
 #if TORIMEM_DEBUG
@@ -1985,7 +2021,9 @@ reset_impl(
         }
     }
 
-    if( report_live(g, event, NULL, 0, 0, 1) )
+    /* A release arena does not walk: its reset rewinds the chunks, and
+     * whatever was not freed goes with them, unreported. */
+    if( (g->kind != TORIMEM_ARENA || arena_checks(g)) && report_live(g, event, NULL, 0, 0, 1) )
     {
         /* An arena reclaims its live blocks below, so carrying on is safe. A
          * heap group's live blocks would keep naming this group after it is
