@@ -908,6 +908,23 @@ trspk_bake_wanted(
     return late;
 }
 
+/* The vertex `slot`'s build has placed up to, in its build's vertex space:
+ * its one buffer's count, or a paged build's (WebGL1/GLES2) chunks, a page
+ * each, to the last one's fill. */
+static uint32_t
+trspk_bake_slot_vertex_end(struct TRSPK_WorldSlot const* slot)
+{
+    uint32_t chunks;
+    if( slot->batch )
+        return trspk_batch32_vbo(slot->batch)->vertex_count;
+    assert(slot->pages);
+    chunks = trspk_batch16_chunk_count(slot->pages);
+    if( chunks == 0u )
+        return 0u;
+    return ((chunks - 1u) << TRSPK_PAGE_SHIFT) +
+           trspk_batch16_get_chunk(slot->pages, chunks - 1u)->vertex_count;
+}
+
 /* `slot`'s records in arrival order within `budget`. True: it ran out. It is
  * checked before each record, so a slice overruns by at most the largest
  * model's bake. */
@@ -923,7 +940,7 @@ trspk_bake_slot(
         int r;
         if( trspk_bake_spent(bake, budget) )
             return true;
-        if( vertex_room != UINT32_MAX && trspk_batch32_vbo(slot->batch)->vertex_count >= vertex_room )
+        if( vertex_room != UINT32_MAX && trspk_bake_slot_vertex_end(slot) >= vertex_room )
             return true;
         r = trspk_world_prefill_next(slot);
         if( r < 0 )
