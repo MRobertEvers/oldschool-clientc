@@ -320,6 +320,17 @@ return {
         t.check("reward.coins", (coins_after or 0) - (coins_before or 0) == 2000,
             "coins " .. tostring(coins_before) .. " -> " .. tostring(coins_after))
         t.quest.expect_complete()
+        -- The 1,200 Mining XP added on 3 November 2026 (quest_xp_rewards.rs2)
+        -- takes this character from Mining 10 to 14: its level-up box waits
+        -- behind the scroll, and Ramarno's walk-up behind the box.
+        for box = 1, 4 do
+            if t.levelup.skill() ~= "ok" then
+                break
+            end
+            local continued = t.levelup.continue_()
+            t.check("levelup." .. box, continued == "ok" or continued == "covered", tostring(continued))
+            t.ticks(2)
+        end
         dump_pages("before-ramarno")
         t.ticklog.mark("leg.ramarno")
         t.ticks(6)

@@ -524,10 +524,12 @@ return {
 
         local reward_coins_after_result, reward_coins_after = t.inv.count("coins")
         t.check("reward.coins", reward_coins_before_result == "ok" and reward_coins_after_result == "ok"
-            and reward_coins_before == 0 and reward_coins_after == 300,
-            string.format("coins %s -> %s (want 0 -> 300, haunted_commit inv_add(coins, 300)), reads %s/%s",
+            and reward_coins_before == 0 and reward_coins_after == 500,
+            string.format("coins %s -> %s (want 0 -> 500, haunted_commit inv_add(coins, 500); 300 before 3 November 2026), reads %s/%s",
                 tostring(reward_coins_before), tostring(reward_coins_after),
                 tostring(reward_coins_before_result), tostring(reward_coins_after_result)))
+        -- The scroll's "An Antique Lamp" (quests/scripts/quest_xp_lamps.rs2).
+        t.exec("reward.lamp", t.inv.expect_has, "ernest_chicken_lamp", 1)
 
         t.finish(0)
     end,

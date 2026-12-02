@@ -240,16 +240,18 @@ return {
         -- quest.expect_complete() closes it -- quest_runemysteries.rs2's own
         -- [queue,rune_mysteries_complete] documents both halves of the
         -- reward: ~quest_complete_rewards(quest_runemysteries,
-        -- "Access to mine rune essence|Air talisman", air_talisman). Assert
-        -- those literal strings, not a number read back from the scroll.
+        -- "500 Runecraft XP|An Air Talisman|Rune Essence Mine Access", air_talisman):
+        -- the scroll since 3 November 2026 (the wiki's reward scroll, uploaded
+        -- 2026-11-22). Assert those literal strings, not a number read back.
         local rewards_result, rewards_detail = t.scroll.rewards()
         local rewards_lines = (rewards_result == "ok" and type(rewards_detail) == "table"
                 and type(rewards_detail.lines) == "table")
             and table.concat(rewards_detail.lines, " | ") or tostring(rewards_detail)
         local has_essence_line = rewards_result == "ok"
-            and string.find(rewards_lines, "Access to mine rune essence", 1, true) ~= nil
+            and string.find(rewards_lines, "Rune Essence Mine Access", 1, true) ~= nil
+            and string.find(rewards_lines, "500 Runecraft XP", 1, true) ~= nil
         local has_talisman_line = rewards_result == "ok"
-            and string.find(rewards_lines, "Air talisman", 1, true) ~= nil
+            and string.find(rewards_lines, "An Air Talisman", 1, true) ~= nil
         t.check("reward.scroll_lines", has_essence_line and has_talisman_line,
             "scroll.rewards -> " .. tostring(rewards_result) .. " lines=[" .. rewards_lines .. "]")
 
