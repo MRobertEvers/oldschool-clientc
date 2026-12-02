@@ -154,13 +154,15 @@ struct TRSPK_WorldBuild
  *   - TRSPK_PREP_*_US (6 ms of frame work, 4 ms of bake): every lane but
  *     WebGL2. A native frame's work is on screen as it is: at 12/10 the GL3
  *     walk's longest frame went 10.5 -> 17.2 ms (os241tfa, 3 reps,
- *     logs/taskq/rebuild_worker_stage) -- a 10 ms bake slice landed in it.
+ *     logs/taskq/rebuild_worker_stage) -- a 10 ms bake slice landed in it;
+ *     back at 6/4 it is 10.3 against v3's 10.6 (10 reps, logs/taskq/arena_pool).
  *   - TRSPK_PREP_*_US_WEBGL2 (12 ms, 10 ms): WebGL2, the pooled web lane. Its
  *     frames are paced by the page's requestAnimationFrame, and with the GPU
  *     pool's arenas ready a stage's bake was bound by the 6/4 budget (a
  *     walk's 2.2M vertices in 5 frames); at 12/10 it took 2-3 frames,
- *     Varrock's bake 304 -> 85 ms, Civitas 487 -> 169 ms, and the longest
- *     frame interval did not move (desktop Chrome, logs/taskq/rebuild_worker_stage).
+ *     Varrock's bake 304 -> 86 ms, Civitas 486 -> 170 ms, and the longest
+ *     frame interval did not move on any row (desktop Chrome, 10 alternated
+ *     reps against v3, logs/taskq/arena_pool).
  * What the frame already spent comes off the target, so a slow device's
  * frame is not lengthened past it.
  */
