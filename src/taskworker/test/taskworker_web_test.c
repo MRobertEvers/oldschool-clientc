@@ -85,7 +85,7 @@ TwtClient_Run(
 
     PT_BEGIN(&self->pt);
     TaskWorker_SoundRender_ClientOpen(io, &self->worker, &s_profile, self->sound_id);
-    r->placement = self->worker.placement;
+    r->placement = self->worker.impl;
     TaskWorker_SoundRender_ClientRenderId(io, &self->worker);
     TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
     {

@@ -608,7 +608,7 @@ test_root_rebuild_drains_entity_removed(void)
      * covers it. */
     app = calloc(1, sizeof(*app));
     TEST_WEVR_ASSERT(app != NULL, "App stub allocates");
-    app->assets = Assets_New();
+    app->assets = Assets_New(&app->trigger_state);
     App_PendingInit(app);
     App_WorldViewsInit(app);
     app->scene = scene;

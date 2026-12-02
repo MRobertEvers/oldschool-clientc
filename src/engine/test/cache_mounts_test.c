@@ -13,6 +13,60 @@
 #include <stdio.h>
 #include <string.h>
 
+/* cache_mounts.c installs the game thread's own loads on the providers it
+ * makes (cache_mounts_own_provider): the audio loads that converse with a
+ * worker and the boot telemetry's marks. This test links cache_mounts.c
+ * alone and makes no provider, so those are stubs that must never run. */
+struct CacheProvider;
+struct CacheProviderAudioLoads;
+
+void CacheProvider_SetAudioLoads(struct CacheProvider* provider, struct CacheProviderAudioLoads const* loads);
+void CacheProvider_SetBootMark(struct CacheProvider* provider, void (*fn)(void* user, char const* name), void* user);
+struct CacheProviderAudioLoads const* Dat1_AudioLoadsThreaded(void);
+struct CacheProviderAudioLoads const* Dat2_AudioLoadsThreaded(void);
+void ToriRS_BootTelemetry_Mark(char const* name);
+
+void
+CacheProvider_SetAudioLoads(
+    struct CacheProvider* provider,
+    struct CacheProviderAudioLoads const* loads)
+{
+    (void)provider;
+    (void)loads;
+}
+
+void
+CacheProvider_SetBootMark(
+    struct CacheProvider* provider,
+    void (*fn)(void* user, char const* name),
+    void* user)
+{
+    (void)provider;
+    (void)fn;
+    (void)user;
+}
+
+/* Never read: SetAudioLoads above keeps nothing. */
+static long long s_no_loads[16];
+
+struct CacheProviderAudioLoads const*
+Dat1_AudioLoadsThreaded(void)
+{
+    return (struct CacheProviderAudioLoads const*)s_no_loads;
+}
+
+struct CacheProviderAudioLoads const*
+Dat2_AudioLoadsThreaded(void)
+{
+    return (struct CacheProviderAudioLoads const*)s_no_loads;
+}
+
+void
+ToriRS_BootTelemetry_Mark(char const* name)
+{
+    (void)name;
+}
+
 /* Stand-ins, linked in place of rscache and the build caches. Each handle is
  * the address of one of these, so a free can say which one it was given. */
 struct RSCache_Dat1Disk

@@ -188,7 +188,7 @@ taskworker_threaded_admits(
     /* Admission, in total: a conversation that would take the halves the
      * worker already hosts past its heap is not given the thread. Nothing is
      * held for room. */
-    if( service->admitted_bytes + peak_bytes > service->budget.heap_bytes )
+    if( service->admitted_bytes + service->reserved_bytes + peak_bytes > service->budget.heap_bytes )
     {
         if( count_refusal )
             service->stats.refused_room++;
@@ -576,7 +576,7 @@ TaskWorker_Threaded_Readmit(
     c = service_conversation(service, client->conversation);
     assert(c);
     assert(service->admitted_bytes >= c->peak_bytes);
-    if( service->admitted_bytes - c->peak_bytes + peak_bytes > service->budget.heap_bytes )
+    if( service->admitted_bytes - c->peak_bytes + service->reserved_bytes + peak_bytes > service->budget.heap_bytes )
     {
         service->stats.refused_room++;
         return 0;
