@@ -2156,6 +2156,13 @@ io_defer_ms(void)
  *   TORIRS_IO_DEFER_TABLES=t[,t...]  defer only cache reads of these logical
  *                             dat2 tables (RSCACHE_DAT2_TABLE_*: 7 models, 0
  *                             anims, 2 configs, ...): one asset kind at a time.
+ *                             The LOGICAL id, not the cache's index: past 15
+ *                             they differ. The world map (index 19) is 17;
+ *                             19 is the dbtable index (index 21), which holds
+ *                             up a login, not the map. On a desktop the map's
+ *                             groups are read from disk when the map loads
+ *                             ([preload:] groups=all fills nothing without
+ *                             TORIRS_PRELOAD_FILL), so 17 delays that load.
  *
  * TORIRS_IO_DEFER_AFTER_MS below applies to it too.
  */
