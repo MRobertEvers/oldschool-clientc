@@ -61,10 +61,8 @@ RSCache_XteaConfigCleanupKeys(void);
  *
  * WHO STILL USES THE PROCESS-GLOBAL TABLE ABOVE: tools (cachepack, map_port),
  * the server's own scene build (torirs_server_scene.c) and rscache's direct
- * map loads (maps.c, RSCache_Dat2DiskArchiveXteaKey), the tests that load a
- * cache directly, and -- as a MIRROR, not the client's source of truth -- the
- * world rebuild conversation's OPEN message (app_world_job.c), until the
- * worker's harness serves the keys to it.
+ * map loads (maps.c, RSCache_Dat2DiskArchiveXteaKey), and the tests that load a
+ * cache directly. The client reads its keys from the platform's key store.
  *
  * Load: NULL when there is no such file or it is not a key list. Parse: the
  * same from text. SquareKey: 1 and the four words of map square (x, z)'s loc

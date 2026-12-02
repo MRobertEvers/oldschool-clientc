@@ -243,15 +243,31 @@ enum
     TORIDRAW_FONT_BOX_MAX_LINES = 64,
 };
 
+/** What the markup tags have set at a point in a string: the glyph colour and
+ *  the two rule colours, where -1 means that rule is off. */
+struct ToriDraw_FontStyle
+{
+    int color;
+    int underline;
+    int strike;
+};
+
 /** One drawable line of a laid-out text box: `x`,`y` are the glyph-walk
  *  origin, the same x/y ToriDraw_FontVisitGlyphs and ToriDraw2D_DrawString's
- *  internals take. `text` is NOT NUL-terminated at `len`. */
+ *  internals take. `text` is NOT NUL-terminated at `len`.
+ *
+ *  `style` is what the line starts in. A line the box wrapped onto carries on
+ *  in the style the line before it ended in -- the green of a "Did you know?"
+ *  message stays green past the wrap -- and only a `<br>` (or newline) puts
+ *  it back to the box colour. Draw the line from `style`, never from the box
+ *  colour alone. */
 struct ToriDraw_FontBoxLine
 {
     char const* text;
     int len;
     int x;
     int y;
+    struct ToriDraw_FontStyle style;
 };
 
 /**
@@ -259,7 +275,8 @@ struct ToriDraw_FontBoxLine
  * `<br>`/newline splits, auto-wrap when the box is tall enough, then x/y
  * alignment. Lines that draw nothing -- `"Game<br> "`'s second line -- are
  * counted for alignment but not written to `out`. Returns the number written,
- * at most TORIDRAW_FONT_BOX_MAX_LINES.
+ * at most TORIDRAW_FONT_BOX_MAX_LINES. `color` is the box's colour: each
+ * line's `style` starts from it, and `</col>` returns to it.
  *
  * This is the only copy of the box layout. Every renderer, software or GPU,
  * places box text through it; a renderer-local copy drifts, and the drift is
@@ -273,10 +290,28 @@ ToriDraw2D_LayoutStringBox(
     int w,
     int h,
     char const* text,
+    int color,
     int x_align,
     int y_align,
     int line_height,
     struct ToriDraw_FontBoxLine out[TORIDRAW_FONT_BOX_MAX_LINES]);
+
+/**
+ * Walk one laid-out box line's glyphs from the style it starts in, the pen at
+ * (`line->x + dx`, `line->y + dy`) -- dx/dy are a shadow pass's offset.
+ * `color` is the box's colour, the one `</col>` returns to; it must be the
+ * same `color` the layout was given.
+ */
+void
+ToriDraw_FontVisitBoxLine(
+    struct ToriDraw_Font* font,
+    struct ToriDraw_FontBoxLine const* line,
+    int dx,
+    int dy,
+    int color,
+    ToriDraw_FontGlyphCallback callback,
+    ToriDraw_FontIconCallback icon_callback,
+    void* ctx);
 
 /** Multi-line widget text with box alignment (OSRS drawLines semantics). */
 int

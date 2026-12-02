@@ -57,6 +57,9 @@
 
 #include "rsprot_buf.h"
 
+#include <rscache.h>
+#include <xtea_config.h>
+
 #include <assert.h>
 #include <ctype.h>
 #include <limits.h>
@@ -133,6 +136,74 @@ const char*
 ToriRSServer_WorldCacheDir(void)
 {
     return g_cache_dir;
+}
+
+int
+ToriRSServer_CacheOpen(
+    struct ToriRSServer* srv,
+    const char* cache_dir)
+{
+    struct RSCache profile = RSCache_ProfileZero();
+    char resolved[1024];
+    char keys[1100];
+    int key_count;
+
+    assert(srv);
+    assert(cache_dir);
+    /* One handle per server: a second open would leak the first. */
+    assert(!srv->cache);
+
+    snprintf(resolved, sizeof(resolved), "%s", cache_dir);
+    srv->cache = RSCache_Dat2DiskNewReadOnlyFromDirectory(resolved);
+    if( !srv->cache )
+    {
+        /* Run from src/ or from the repo root: the one ../ fallback every
+         * cache reader here used to carry for itself. */
+        snprintf(resolved, sizeof(resolved), "../%s", cache_dir);
+        srv->cache = RSCache_Dat2DiskNewReadOnlyFromDirectory(resolved);
+    }
+    if( !srv->cache )
+    {
+        fprintf(stderr,
+                "torirsserver: no cache at %s — no collision (walk through walls), no map "
+                "instances, no vessels\n",
+                cache_dir);
+        return 0;
+    }
+
+    profile.game = RSCACHE_GAME_OLDSCHOOL;
+    profile.epoch = RSCACHE_EPOCH_DAT2;
+    profile.revision = TORIRSSERVER_CACHE_REVISION;
+    RSCache_Dat2DiskSetProfile(srv->cache, &profile);
+
+    /* The map archives are encrypted at some revisions; the keys sit beside
+     * the cache, in the file the client reads. rscache keeps them globally.
+     * They were reloaded on every square the scene built. */
+    snprintf(keys, sizeof(keys), "%s/xteas.json", resolved);
+    key_count = RSCache_XteaConfigLoadKeys(keys);
+    if( key_count < 0 && getenv("TORIRSSERVER_VERBOSE") )
+        fprintf(stderr, "torirsserver: no %s — an encrypted map square will not decode\n",
+                keys);
+
+    ToriRSServer_VesselConfigsLoad(srv->cache);
+    return 1;
+}
+
+void
+ToriRSServer_CacheClose(struct ToriRSServer* srv)
+{
+    assert(srv);
+    ToriRSServer_VesselConfigsFree();
+    RSCache_Dat2DiskFree(srv->cache);
+    srv->cache = NULL;
+}
+
+int
+ToriRSServer_CacheReopen(struct ToriRSServer* srv)
+{
+    assert(srv);
+    ToriRSServer_CacheClose(srv);
+    return ToriRSServer_CacheOpen(srv, g_cache_dir);
 }
 
 
@@ -3758,15 +3829,18 @@ world_window_scene_build(
     int centre_z = ToriRSServer_SceneOrigin(zone_z) + TORIRSSERVER_SCENE_TILES / 2;
 
     ToriRSServer_SceneBindWindow(window);
-    if( ToriRSServer_MapInstanceFind(centre_x, centre_z) == 0 )
+    if( !srv->cache )
     {
-        ToriRSServer_SceneBuild(ToriRSServer_WorldCacheDir(), zone_x, zone_z);
+        ToriRSServer_SceneBuildWithoutCache();
+    }
+    else if( ToriRSServer_MapInstanceFind(centre_x, centre_z) == 0 )
+    {
+        ToriRSServer_SceneBuild(srv->cache, zone_x, zone_z);
     }
     else
     {
         ToriRSServer_MapInstanceWindow(zone_x, zone_z, &instance_window);
-        ToriRSServer_SceneBuildInstance(ToriRSServer_WorldCacheDir(), zone_x, zone_z,
-                                        &instance_window);
+        ToriRSServer_SceneBuildInstance(srv->cache, zone_x, zone_z, &instance_window);
     }
     /* Every square this view needed is loaded now, and each one that loaded
      * here has had the ZoneMap replayed onto it (world_square_loaded). */
@@ -4156,7 +4230,7 @@ ToriRSServer_WorldMapInstanceFree(
             continue;
         ToriRSServer_WorldNpcFree(srv, i);
     }
-    return ToriRSServer_MapInstanceFree(handle);
+    return ToriRSServer_MapInstanceFree(srv->cache, handle);
 }
 
 /*
@@ -5543,7 +5617,8 @@ npc_walk_to_player(
     struct ToriRSServerNpc* npc,
     const struct ToriRSServerPlayer* player)
 {
-    assert(npc && player);
+    assert(npc);
+    assert(player);
     return ToriRSServer_WorldNpcWalkTo(npc, player->x, player->z);
 }
 
@@ -9456,7 +9531,7 @@ vessel_deck_build(struct ToriRSServer* srv, struct ToriRSServerVessel* vessel,
         newly_owned=id>=0 && !ToriRSServer_VarbitGet(srv->active_player,id);
     }
     vessel_deck_fill_from(vessel, src_x, src_z);
-    ToriRSServer_MapInstanceBuild(vessel->instance);
+    ToriRSServer_MapInstanceBuild(srv->cache, vessel->instance);
     ToriRSServer_WorldMapInstanceBuilt(srv, vessel->instance);
     ToriRSServer_MapInstanceBase(vessel->instance, &base_x, &base_z);
     int32_t args[4] = { vessel->index, vessel->config_id,
@@ -13555,7 +13630,8 @@ handle_opworldentity_packet(
     struct RsprotBuf in;
     int32_t value;
 
-    assert(name >= PKTOUT_NAME_OPWORLDENTITY1 && name <= PKTOUT_NAME_OPWORLDENTITY6);
+    assert(name >= PKTOUT_NAME_OPWORLDENTITY1);
+    assert(name <= PKTOUT_NAME_OPWORLDENTITY6);
     rsprot_buf_wrap_read(&in, (void*)payload, (size_t)len);
     value = rsprot_g4_1234(&in);
     if( !rsprot_buf_ok(&in) || value < 0 )
@@ -15276,7 +15352,15 @@ handle_message_private(
     if( !ToriRSServer_FriendsSocialGate(player) )
         return;
 
-    text = chat_huffman_unpack(payload + 8, packed_len);
+    /* The packed cap above bounds the bytes, not the characters, and since
+     * content set it to the frame (255, OSRS-Content 366aa26d0c; it was a
+     * wordpack 100 that dropped honest Huffman lines) it never binds: 255
+     * bytes of three-bit codes would be 680 characters. The chatbox sends at most
+     * CHAT_HUFFMAN_TEXT_MAX, so that is what is read; a longer line, which only
+     * a modified client sends, is cut there as the client's own reader cuts
+     * its (deob Statics.method6719). Everything packed again from here on is
+     * bounded by it. */
+    text = chat_huffman_unpack_max(payload + 8, packed_len, CHAT_HUFFMAN_TEXT_MAX);
 
     target_player = social_player_by_name37(srv, target);
     if( target_player )
@@ -15298,13 +15382,13 @@ handle_message_private(
  * MESSAGE_PUBLIC: p1 colour, p1 effect, then the Huffman text -- the body a
  * wire's translator makes of OldSchool's MessagePublic (osrs239_inbound.c).
  *
- * The opposite decision to MESSAGE_PRIVATE above: the packed bytes are stored
- * and re-emitted verbatim rather than unpacked and re-packed. A public line is
- * not addressed to anybody, so there is no recipient to resolve and nothing for
- * the server to decide — and PLAYER_INFO's chat block carries exactly these
- * bytes, so a decode/encode round trip would be a Huffman table's worth of work
- * to arrive at the same buffer. (The reference does the same thing here, and
- * for the same reason: only the private path has an addressee to look up.)
+ * Read and packed again, as MESSAGE_PRIVATE above is. The packed bytes were
+ * relayed verbatim until 2026-12-02, and the bytes bound nothing: 200 'e' are
+ * 77 packed bytes, so a modified client's 200-character line went over every
+ * head in view, while an 80-character line of 22-bit codes (221 bytes) that
+ * the chatbox CAN type did not fit the 80-byte block and was refused without
+ * a word. Reading it bounds the characters at CHAT_HUFFMAN_TEXT_MAX, and the
+ * block is sized from that (CHAT_HUFFMAN_PACK_CAP).
  *
  * The sender is in its own view, so this is also the line's echo: the client
  * adds the chatbox row and the overhead bubble from the PLAYER_INFO block it
@@ -15378,7 +15462,7 @@ handle_message_public(
      */
     if( type == 2 )
     {
-        char* text = chat_huffman_unpack(payload + 3, packed_len);
+        char* text = chat_huffman_unpack_max(payload + 3, packed_len, CHAT_HUFFMAN_TEXT_MAX);
 
         if( srv->verbose )
             fprintf(stderr, "torirsserver: <- MESSAGE_PUBLIC friendschat \"%s\"\n", text);
@@ -15389,24 +15473,21 @@ handle_message_public(
     if( type == 3 )
         return;
 
-    if( packed_len > (int)sizeof(player->chat_data) )
-        return;
-    player->chat_colour_effect = (payload[1] << 8) | payload[2];
-    player->chat_type = player_chat_crown(player);
-    memcpy(player->chat_data, payload + 3, (size_t)packed_len);
-    player->chat_len = packed_len;
-    player->masks |= TORIRSSERVER_PMASK_CHAT;
-
-    if( srv->verbose )
     {
-        char* text = chat_huffman_unpack(payload + 3, packed_len);
+        char* text = chat_huffman_unpack_max(payload + 3, packed_len, CHAT_HUFFMAN_TEXT_MAX);
 
-        fprintf(
-            stderr,
-            "torirsserver: <- MESSAGE_PUBLIC colour=%d effect=%d \"%s\"\n",
-            payload[1],
-            payload[2],
-            text);
+        player->chat_colour_effect = (payload[1] << 8) | payload[2];
+        player->chat_type = player_chat_crown(player);
+        player->chat_len =
+            chat_huffman_pack(player->chat_data, (int)sizeof(player->chat_data), text);
+        player->masks |= TORIRSSERVER_PMASK_CHAT;
+        if( srv->verbose )
+            fprintf(
+                stderr,
+                "torirsserver: <- MESSAGE_PUBLIC colour=%d effect=%d \"%s\"\n",
+                payload[1],
+                payload[2],
+                text);
         ToriMem_Free(ToriMem_Net(), text); /* chat_huffman_unpack's */
     }
 }
@@ -22654,7 +22735,13 @@ ToriRSServer_WorldReloadSquares(
         return 0;
     assert(map_x);
     assert(map_z);
-    reloaded = ToriRSServer_SceneReloadSquares(map_x, map_z, count, &resident);
+    /* The one time the server opens its cache again: the editor's build has
+     * just rewritten it, and the handle opened at boot holds the reference
+     * tables (and, for a replaced file, the inode) from before. */
+    ToriRSServer_CacheReopen(srv);
+    if( !srv->cache )
+        return 0;
+    reloaded = ToriRSServer_SceneReloadSquares(srv->cache, map_x, map_z, count, &resident);
     if( window_covers_any(ToriRSServer_SceneWindowRoot(), map_x, map_z, count) )
         ToriRSServer_WorldSceneRebuild(srv);
     for( int i = 0; i < srv->player_count; i++ )

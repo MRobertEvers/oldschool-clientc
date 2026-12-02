@@ -507,6 +507,10 @@ ToriMem_RendererEnd(void)
     if( !s_renderer.live )
         die("a renderer ended that never began", ToriMem_Render());
     ToriMem_GroupEnd(&s_renderer);
+    /* Its pages are all back in the pool now (the end checked), in sizes the
+     * next renderer may never ask for: kind 7's 1.75 MB vertex pages held
+     * 128 MB a software session could not use (logs/taskq/heap512). */
+    ToriMem_PagePoolRelease();
 }
 
 int
@@ -1481,12 +1485,16 @@ struct page_class
     intptr_t live;            /* taken and not given back */
     intptr_t peak;
     intptr_t made;            /* malloc'd: the rest were reused */
+    intptr_t released;        /* free pages given back to malloc */
+    uint64_t last_used;       /* s_page_frame when one was last taken or given back */
 };
 
 static struct page_class s_page_classes[TORIMEM_PAGE_CLASSES];
 static int s_page_class_count;
 static int s_page_lock;
 static struct ToriMem_Group s_pages;
+/* ToriMem_FrameEnd's count: the clock a class's idleness is read on. */
+static uint64_t s_page_frame;
 
 static size_t
 page_prefix_bytes(void)
@@ -1556,6 +1564,7 @@ ToriMem_PageAllocAt(
             c->made++;
         if( ++c->live > c->peak )
             c->peak = c->live;
+        c->last_used = s_page_frame;
         spin_unlock(&s_page_lock);
     }
     if( !base )
@@ -1636,6 +1645,7 @@ ToriMem_PageFree(
     struct page_class* c = page_class_of(bytes, 0, group);
     struct ToriMem_Group* pool = pages_group();
     c->live--;
+    c->last_used = s_page_frame;
     h->group = pool;
     h->flags = (uint16_t)(h->flags | F_FREED);
     *(unsigned char**)(h + 1) = c->free_head;
@@ -1652,26 +1662,71 @@ ToriMem_PagePoolBytes(void)
     return (size_t)__atomic_load_n(&s_pages.live_bytes, __ATOMIC_RELAXED);
 }
 
-/* Free every page the pool holds: at exit, so the process's end is clean. */
+/* Give free pages back to malloc: every class's (`all`), or only the classes
+ * idle for TORIMEM_PAGE_IDLE_FRAMES. The lists are cut under the lock and the
+ * pages freed after it, so a page request on another thread waits for list
+ * work only. */
 static void
-page_pool_release(void)
+page_pool_trim(int all)
 {
-    spin_lock(&s_page_lock);
+    unsigned char* chain = NULL;
     size_t const pre = page_prefix_bytes();
+
+    spin_lock(&s_page_lock);
     for( int i = 0; i < s_page_class_count; i++ )
     {
         struct page_class* c = &s_page_classes[i];
+        if( !c->free_head )
+            continue;
+        if( !all && s_page_frame - c->last_used < TORIMEM_PAGE_IDLE_FRAMES )
+            continue;
         while( c->free_head )
         {
             unsigned char* base = c->free_head;
             struct ToriMem_Hdr* h = (struct ToriMem_Hdr*)(base + pre);
             c->free_head = *(unsigned char**)(h + 1);
             counters_free(&s_pages, c->bytes);
-            h->magic = HDR_DEAD;
-            free(base);
+            c->released++;
+            /* The link word moves to the release chain. */
+            *(unsigned char**)(h + 1) = chain;
+            chain = base;
         }
     }
     spin_unlock(&s_page_lock);
+
+    while( chain )
+    {
+        unsigned char* base = chain;
+        struct ToriMem_Hdr* h = (struct ToriMem_Hdr*)(base + pre);
+        chain = *(unsigned char**)(h + 1);
+        h->magic = HDR_DEAD;
+        free(base);
+    }
+}
+
+void
+ToriMem_PagePoolRelease(void)
+{
+    page_pool_trim(1);
+}
+
+/* Free every page the pool holds: at exit, so the process's end is clean. */
+static void
+page_pool_release(void)
+{
+    page_pool_trim(1);
+}
+
+/* One frame has passed: classes idle long enough give their pages back. */
+static void
+page_pool_frame(void)
+{
+    if( !s_arenas_on )
+        return;
+    spin_lock(&s_page_lock);
+    s_page_frame++;
+    spin_unlock(&s_page_lock);
+    page_pool_trim(0);
 }
 
 void*
@@ -1789,12 +1844,13 @@ page_report(FILE* out)
         struct page_class const* c = &s_page_classes[i];
         fprintf(
             out,
-            "torimem: pages of %8lu bytes: %5ld live, peak %5ld (%lu MB), %5ld made\n",
+            "torimem: pages of %8lu bytes: %5ld live, peak %5ld (%lu MB), %5ld made, %5ld released\n",
             (unsigned long)c->bytes,
             (long)c->live,
             (long)c->peak,
             (unsigned long)(((size_t)c->peak * c->bytes) >> 20),
-            (long)c->made);
+            (long)c->made,
+            (long)c->released);
     }
     spin_unlock(&s_page_lock);
 }
@@ -2188,6 +2244,7 @@ ToriMem_FrameEnd(void)
 {
     if( s_frame.live )
         ToriMem_GroupReset(&s_frame);
+    page_pool_frame();
 }
 
 void

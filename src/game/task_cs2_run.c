@@ -2186,15 +2186,11 @@ RS_CS2_TransmitHookDue(
     for( n = last_seen_serial + 1; n != serial + 1; n++ )
     {
         int const id = ring[n & (RS_CS2_HOST_CHANGE_RING - 1)];
-        int t;
 
         if( id < 0 )
             return 1;
-        for( t = 0; t < trigger_count; t++ )
-        {
-            if( trigger_ids[t] == id )
-                return 1;
-        }
+        if( RS_CS2_TriggersContain(trigger_ids, trigger_count, id) )
+            return 1;
     }
     return 0;
 }
@@ -2388,20 +2384,17 @@ RS_CS2_VarTransmitTriggersMatch(
      * these hooks, and a hook with no triggers has nothing to filter on). */
     if( hook->trigger_count <= 0 )
         return 1;
-    for( int i = 0; i < hook->trigger_count; i++ )
+    for( int v = 0; v < var_count; v++ )
     {
-        for( int v = 0; v < var_count; v++ )
-        {
-            /* Transmit trigger arrays contain VARP ids. A varbit write is
-             * announced as its base varp by RS_CS2Host_ScriptWriteVarbit and
-             * the network VarPManager callback, so there is nothing to resolve
-             * here. Treating the same numeric id as a possible varbit creates
-             * false matches: the gameframe watches varp 1055, while varbit
-             * 1055 happens to live in varp 1105 (combat level). Every level-up
-             * therefore used to run toplevel_redraw and rebuild 1,024 widgets. */
-            if( hook->trigger_ids[i] == var_ids[v] )
-                return 1;
-        }
+        /* Transmit trigger arrays contain VARP ids. A varbit write is
+         * announced as its base varp by RS_CS2Host_ScriptWriteVarbit and
+         * the network VarPManager callback, so there is nothing to resolve
+         * here. Treating the same numeric id as a possible varbit creates
+         * false matches: the gameframe watches varp 1055, while varbit
+         * 1055 happens to live in varp 1105 (combat level). Every level-up
+         * therefore used to run toplevel_redraw and rebuild 1,024 widgets. */
+        if( RS_CS2_TriggersContain(hook->trigger_ids, hook->trigger_count, var_ids[v]) )
+            return 1;
     }
     return 0;
 }
@@ -2678,13 +2671,10 @@ hook_matches_stat(
     /* No trigger list = "any change", the same convention the var hooks use. */
     if( hook->trigger_count <= 0 )
         return 1;
-    for( int i = 0; i < hook->trigger_count; i++ )
+    for( int v = 0; v < stat_count; v++ )
     {
-        for( int v = 0; v < stat_count; v++ )
-        {
-            if( hook->trigger_ids[i] == stat_ids[v] )
-                return 1;
-        }
+        if( RS_CS2_TriggersContain(hook->trigger_ids, hook->trigger_count, stat_ids[v]) )
+            return 1;
     }
     return 0;
 }

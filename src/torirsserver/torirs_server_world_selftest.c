@@ -3795,6 +3795,7 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
 
 #include "test/sailing_server_selftest.u.h"
 #include "test/friendchat_selftest.u.h"
+#include "test/chat_bound_selftest.u.h"
 #include "test/sailing_multiplayer_selftest.u.h"
 #include "test/npc_add_face_selftest.u.h"
 /* Before the lifecycle header, which is its only caller: the stale-callback
@@ -3884,7 +3885,7 @@ selftest_sailing_deck_drop(struct ToriRSServer* srv, struct ToriRSServerPlayer* 
     ToriRSServer_MapInstanceBase(boat->instance, &bx, &bz);
     for( int zz = 0; zz < 2; ++zz )
         ToriRSServer_MapInstanceSetchunk(boat->instance, 0, 0, zz, 3216, 3216, 0, 0);
-    ToriRSServer_MapInstanceBuild(boat->instance);
+    ToriRSServer_MapInstanceBuild(srv->cache, boat->instance);
     ToriRSServer_WorldMapInstanceBuilt(srv, boat->instance);
     SELFTEST_CHECK(ToriRSServer_VesselBoardPlayer(srv, player, boat), "deck drop: the rider boards");
     selftest_tick(srv);
@@ -5943,6 +5944,9 @@ ToriRSServer_WorldSelftest(void)
     srv->verbose = getenv("TORIRSSERVER_VERBOSE") != NULL;
     srv->members_world = ToriRSServer_FlagDefaultOn("TORIRSSERVER_MEMBERS_WORLD");
     ToriRSServer_WorldEventsFromEnv(srv);
+    /* The suite's server owns its cache as main's does: opened once here,
+     * closed with the world at the end. */
+    ToriRSServer_CacheOpen(srv, ToriRSServer_WorldCacheDir());
     /*
      * The revision under test, from the same selector the server uses.
      *
@@ -6105,6 +6109,15 @@ ToriRSServer_WorldSelftest(void)
         return g_selftest_failures;
     }
 
+    if( getenv("TORIRSSERVER_SELFTEST_CHAT_BOUND_ONLY") )
+    {
+        selftest_chat_bound(srv);
+        fprintf(stderr, "ToriRSServer chat bound selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("chat_bound");
+        return g_selftest_failures;
+    }
+
     if( getenv("TORIRSSERVER_SELFTEST_RUNENERGY_ONLY") )
     {
         selftest_run_energy_worn(srv);
@@ -6217,7 +6230,7 @@ ToriRSServer_WorldSelftest(void)
             if( strcmp(restart_phase, "arm") == 0 )
             {
                 int handle = ToriRSServer_MapInstanceAlloc(
-                    ToriRSServer_WorldCacheDir(), 8, 8);
+                    srv->cache, 8, 8);
 
                 remove(path);
                 SELFTEST_CHECK(
@@ -12866,7 +12879,7 @@ ToriRSServer_WorldSelftest(void)
                         out == 200,
                     "public GWD loot lasts the normal 200 ticks, got %d", out);
 
-                handle = ToriRSServer_MapInstanceAlloc(ToriRSServer_WorldCacheDir(), 8, 8);
+                handle = ToriRSServer_MapInstanceAlloc(srv->cache, 8, 8);
                 SELFTEST_CHECK(handle != 0, "the GWD runtime test reserves an instance");
                 if( handle != 0 )
                 {
@@ -14510,9 +14523,9 @@ ToriRSServer_WorldSelftest(void)
 
                     ToriRSServer_WorldPlayerInit(second);
                     h1 = ToriRSServer_MapInstanceAlloc(
-                        ToriRSServer_WorldCacheDir(), 8, 8);
+                        srv->cache, 8, 8);
                     h2 = ToriRSServer_MapInstanceAlloc(
-                        ToriRSServer_WorldCacheDir(), 8, 8);
+                        srv->cache, 8, 8);
                     SELFTEST_CHECK(
                         h1 != 0 && h2 != 0 && h1 != h2,
                         "two distinct Nex instance reservations coexist");
@@ -15334,7 +15347,7 @@ ToriRSServer_WorldSelftest(void)
          * ADDRESS, and a track-id assertion would pass just as happily on a
          * table row that happened to sit at the instance's square.
          */
-        int handle = ToriRSServer_MapInstanceAlloc(ToriRSServer_WorldCacheDir(), 8, 8);
+        int handle = ToriRSServer_MapInstanceAlloc(srv->cache, 8, 8);
 
         SELFTEST_CHECK(handle != 0, "the instance pool should answer for a music test");
         if( handle != 0 )
@@ -15364,7 +15377,7 @@ ToriRSServer_WorldSelftest(void)
                 for( int zz = 0; zz < 8; zz++ )
                     ToriRSServer_MapInstanceSetchunk(handle, 0, zx, zz, 2240 + zx * 8, 5312 + zz * 8,
                                                  0, 0);
-            ToriRSServer_MapInstanceBuild(handle);
+            ToriRSServer_MapInstanceBuild(srv->cache, handle);
 
             /* Outside first: the resolver must be a no-op in the ordinary
              * world, or every unmapped square in the game becomes whatever the
@@ -53039,6 +53052,7 @@ ToriRSServer_WorldSelftest(void)
     }
 
     selftest_friendchat(srv);
+    selftest_chat_bound(srv);
 
     fprintf(stderr, "ToriRSServer selftest: charged item vars survive container moves\n");
     {
@@ -66124,6 +66138,7 @@ ToriRSServer_WorldSelftest(void)
     ToriRSServer_ContainerShutdown(srv);
     ToriRSServer_ScriptsFree(srv);
     ToriRSServer_WorldShutdown(srv);
+    ToriRSServer_CacheClose(srv);
     ToriMem_Free(ToriMem_ServerWorld(), srv);
     srv = NULL;
     return g_selftest_failures;

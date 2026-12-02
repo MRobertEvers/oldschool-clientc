@@ -152,6 +152,12 @@ struct ES3ZBufferWorld
     /* The ranges' draw order (core/trspk_order_sort.h): one word per range,
      * es3_array_order_key above the range's index. */
     struct TRSPK_OrderBuffer array_order;
+    /* A world build was swapped in since the last pass, or
+     * ES3_QUEUE_TRIM_RESETS passes went by: the queues above are freed at the
+     * next pass's reset (es3_zbuffer_reset_pass), so they regrow to the scene
+     * in view's need instead of every scene's high-water mark. */
+    bool trim_pending;
+    uint32_t passes_since_trim;
 };
 
 static struct ES3ZBufferWorld*
@@ -390,7 +396,16 @@ es3_material_table_remove_track(
     track = &table->elements[ToriDraw_ElementIndexOfRaw(element_id)].tracks[anim_index];
     for( pose = 0u; pose < track->pose_count; pose++ )
         es3_material_pose_clear(&track->poses[pose]);
+    /* The pose array goes too. A table is indexed by scene element id, the
+     * drawn and staged builds use different ids, and the two batch tables
+     * change places at every swap: kept, an emptied track's array stayed for
+     * the renderer's life, one for every id any build ever used -- 6 MB at
+     * login to 28 MB after a renderer switch, never given back
+     * (logs/taskq/heap512). The next bake of the track grows it again. */
+    ToriMem_Free(ToriMem_Renderer(), track->poses);
+    track->poses = NULL;
     track->pose_count = 0u;
+    track->pose_capacity = 0u;
 }
 
 static void
@@ -755,6 +770,44 @@ es3_zbuffer_report_memory(struct TRSPK_Renderer_ES3* renderer)
             1048576.0);
 }
 
+/*
+ * Free the per-pass queues, empty: called from the pass reset after a world
+ * swap and every ES3_QUEUE_TRIM_RESETS passes (a rebuild that is not staged
+ * swaps nothing). They only ever grew -- a bucket slot keeps the largest index
+ * array any bucket in its place ever needed, and the slots are reused by
+ * position, so the sum crept up with every scene (zbuffer bucket indices 0.8
+ * -> 3.0 MB over 40 rebuilds, logs/taskq/heap512) -- and are regrown by this
+ * frame's doubling reallocs to what the scene in view asks for.
+ */
+static void
+es3_zbuffer_trim_queues(struct ES3ZBufferWorld* world)
+{
+    uint32_t bucket_index;
+    assert(world);
+    assert(world->opaque_bucket_count == 0u);
+    assert(world->alpha_index_count == 0u);
+    assert(world->array_range_count == 0u);
+    for( bucket_index = 0u; bucket_index < world->opaque_bucket_capacity; bucket_index++ )
+    {
+        ToriMem_Free(ToriMem_Renderer(), world->opaque_buckets[bucket_index].indices);
+        world->opaque_buckets[bucket_index].indices = NULL;
+        world->opaque_buckets[bucket_index].index_capacity = 0u;
+    }
+    ToriMem_Free(ToriMem_Renderer(), world->alpha_indices);
+    world->alpha_indices = NULL;
+    world->alpha_index_capacity = 0u;
+    ToriMem_Free(ToriMem_Renderer(), world->alpha_submissions);
+    world->alpha_submissions = NULL;
+    world->alpha_submission_capacity = 0u;
+    ToriMem_Free(ToriMem_Renderer(), world->cutout_scratch);
+    world->cutout_scratch = NULL;
+    world->cutout_scratch_capacity = 0u;
+    ToriMem_Free(ToriMem_Renderer(), world->array_ranges);
+    world->array_ranges = NULL;
+    world->array_range_capacity = 0u;
+    trspk_order_buffer_free(&world->array_order);
+}
+
 void
 es3_zbuffer_reset_pass(struct TRSPK_Renderer_ES3* renderer)
 {
@@ -768,6 +821,12 @@ es3_zbuffer_reset_pass(struct TRSPK_Renderer_ES3* renderer)
     world->opaque_bucket_count = 0u;
     world->array_range_count = 0u;
     world->array_draw_count = 0u;
+    if( world->trim_pending || ++world->passes_since_trim >= ES3_QUEUE_TRIM_RESETS )
+    {
+        world->trim_pending = false;
+        world->passes_since_trim = 0u;
+        es3_zbuffer_trim_queues(world);
+    }
 }
 
 /* --- the pass ------------------------------------------------------------------ */
@@ -1391,6 +1450,7 @@ es3_zbuffer_batch_swapped(struct TRSPK_Renderer_ES3* renderer)
     table = world->batch_materials;
     world->batch_materials = world->stage_materials;
     world->stage_materials = table;
+    world->trim_pending = true;
 }
 
 /* The depth path's record bake: the pose is classified into its build's

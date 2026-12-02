@@ -90,6 +90,30 @@ torirs_dat2_sprite_ref_from_id(
     snprintf(out, out_size, "spr:%d", sprite_id);
 }
 
+/* A transmit trigger list, all of it, as the component's own block
+ * (ToriMem_Assets(), freed with the component). NULL with count 0 when the
+ * cache gives none. */
+static int*
+torirs_component_copy_triggers(
+    int32_t const* src,
+    int32_t src_len,
+    int* out_count)
+{
+    int* dst;
+
+    assert(out_count);
+    assert(src_len >= 0);
+    *out_count = 0;
+    if( src_len == 0 )
+        return NULL;
+    assert(src);
+    dst = ToriMem_Alloc(ToriMem_Assets(), (size_t)src_len * sizeof(*dst));
+    for( int i = 0; i < src_len; i++ )
+        dst[i] = src[i];
+    *out_count = src_len;
+    return dst;
+}
+
 static void
 torirs_component_copy_inv_slots_dat2(
     struct ToriRS_Component* dst,
@@ -277,35 +301,12 @@ torirs_component_copy_dat2_hooks(
     COPY_HOOK(TORIRS_COMPONENT_HOOK_STAT_TRANSMIT, onStatTransmit);
 #undef COPY_HOOK
 
-    if( src->inventoryTriggers && src->inventoryTriggersLen > 0 )
-    {
-        int n = src->inventoryTriggersLen;
-        if( n > TORIRS_INVENTORY_TRIGGER_MAX )
-            n = TORIRS_INVENTORY_TRIGGER_MAX;
-        dst->inventory_triggers_count = n;
-        for( int i = 0; i < n; i++ )
-            dst->inventory_triggers[i] = src->inventoryTriggers[i];
-    }
-
-    if( src->varpTriggers && src->varpTriggersLen > 0 )
-    {
-        int n = src->varpTriggersLen;
-        if( n > TORIRS_VARP_TRIGGER_MAX )
-            n = TORIRS_VARP_TRIGGER_MAX;
-        dst->varp_triggers_count = n;
-        for( int i = 0; i < n; i++ )
-            dst->varp_triggers[i] = src->varpTriggers[i];
-    }
-
-    if( src->statTriggers && src->statTriggersLen > 0 )
-    {
-        int n = src->statTriggersLen;
-        if( n > TORIRS_VARP_TRIGGER_MAX )
-            n = TORIRS_VARP_TRIGGER_MAX;
-        dst->stat_triggers_count = n;
-        for( int i = 0; i < n; i++ )
-            dst->stat_triggers[i] = src->statTriggers[i];
-    }
+    dst->inventory_triggers = torirs_component_copy_triggers(
+        src->inventoryTriggers, src->inventoryTriggersLen, &dst->inventory_triggers_count);
+    dst->varp_triggers = torirs_component_copy_triggers(
+        src->varpTriggers, src->varpTriggersLen, &dst->varp_triggers_count);
+    dst->stat_triggers = torirs_component_copy_triggers(
+        src->statTriggers, src->statTriggersLen, &dst->stat_triggers_count);
 
     /*
      * Exactly the twelve kinds this test named before the hooks moved behind

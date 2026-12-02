@@ -2762,11 +2762,11 @@ es3_ui_draw_font_rule_range(
     const char* text,
     int length,
     int x,
-    int y)
+    int y,
+    int underline_rgb,
+    int strike_rgb)
 {
     int ascent = font->line_height > 0 ? font->line_height : 1;
-    int underline_rgb = -1;
-    int strike_rgb = -1;
     int underline_y = y + ascent + 1;
     int strike_y = y + (ascent * 7) / 10;
     int index = 0;
@@ -2838,7 +2838,7 @@ es3_ui_draw_font_rules(
         if( center && length > 0 )
             line_x -= es3_ui_font_measure_range(font, rest, length) / 2;
         if( length > 0 )
-            es3_ui_draw_font_rule_range(renderer, font, clip, rest, length, line_x, y);
+            es3_ui_draw_font_rule_range(renderer, font, clip, rest, length, line_x, y, -1, -1);
         if( advance == 0 )
             break;
         y += line_step;
@@ -2846,26 +2846,42 @@ es3_ui_draw_font_rules(
     }
 }
 
+/* One laid-out box line, from the style it starts in: a line the box wrapped
+ * onto keeps the colour, underline and strike the line before it ended in. */
 static void
-es3_ui_draw_font_range(
+es3_ui_draw_font_box_line(
     struct TRSPK_Renderer_ES3* renderer,
     struct ES3UIFontSlot* slot,
     const struct ES3Clip* clip,
-    const char* text,
-    int length,
-    int x,
-    int y,
+    const struct ToriDraw_FontBoxLine* line,
+    int dx,
+    int dy,
     int color,
     bool shadow)
 {
-    char buffer[4096];
-    if( length <= 0 )
+    struct ES3UIFontGlyphContext context;
+    assert(slot);
+    assert(slot->font);
+    assert(slot->baked);
+    if( !slot->texture )
         return;
-    if( length >= (int)sizeof(buffer) )
-        length = (int)sizeof(buffer) - 1;
-    memcpy(buffer, text, (size_t)length);
-    buffer[length] = '\0';
-    es3_ui_draw_font_text(renderer, slot, clip, buffer, x, y, color, shadow, false);
+    context.renderer = renderer;
+    context.slot = slot;
+    context.clip = *clip;
+    context.shadow = shadow;
+    ToriDraw_FontVisitBoxLine(
+        slot->font, line, dx, dy, color, es3_ui_font_glyph, es3_ui_font_icon, &context);
+    if( !shadow )
+        es3_ui_draw_font_rule_range(
+            renderer,
+            slot->font,
+            clip,
+            line->text,
+            line->len,
+            line->x,
+            line->y,
+            line->style.underline,
+            line->style.strike);
 }
 
 void
@@ -2908,20 +2924,18 @@ es3_ui_draw_font(struct TRSPK_Renderer_ES3* renderer, const struct ToriRS_Render
     {
         struct ToriDraw_FontBoxLine lines[TORIDRAW_FONT_BOX_MAX_LINES];
         int count = ToriDraw2D_LayoutStringBox(
-            font, command->x, command->y, command->w, command->h, command->text,
+            font, command->x, command->y, command->w, command->h, command->text, command->color,
             command->center, command->y_align, command->line_height, lines);
         for( int line = 0; line < count; line++ )
         {
             for( int pass=0;pass<ToriDraw_FontShadowPassCount(command->shadowed);++pass )
             {
                 int dx,dy;ToriDraw_FontShadowOffset(command->shadowed,pass,&dx,&dy);
-                es3_ui_draw_font_range(
-                    renderer, slot, &clip, lines[line].text, lines[line].len, lines[line].x + dx,
-                    lines[line].y + dy, command->color, true);
+                es3_ui_draw_font_box_line(
+                    renderer, slot, &clip, &lines[line], dx, dy, command->color, true);
             }
-            es3_ui_draw_font_range(
-                renderer, slot, &clip, lines[line].text, lines[line].len, lines[line].x,
-                lines[line].y, command->color, false);
+            es3_ui_draw_font_box_line(
+                renderer, slot, &clip, &lines[line], 0, 0, command->color, false);
         }
     }
 }

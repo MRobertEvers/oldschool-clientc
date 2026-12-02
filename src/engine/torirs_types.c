@@ -827,6 +827,9 @@ ToriRS_ComponentSizeOf(const struct ToriRS_Component* component)
         bytes += (size_t)component->scripts_count * sizeof(*component->script_operand);
     if( component->inv_slots )
         bytes += sizeof(*component->inv_slots);
+    bytes += (size_t)(component->inventory_triggers_count + component->varp_triggers_count +
+                      component->stat_triggers_count) *
+             sizeof(int);
     return bytes;
 }
 
@@ -857,6 +860,17 @@ torirs_component_release_owned(struct ToriRS_Component* component)
      * any scripts, and the columns are owned either way. */
     ToriMem_Free(ToriMem_Assets(), component->inv_slots);
     component->inv_slots = NULL;
+
+    /* The transmit trigger lists, owned the same way. */
+    ToriMem_Free(ToriMem_Assets(), component->inventory_triggers);
+    ToriMem_Free(ToriMem_Assets(), component->varp_triggers);
+    ToriMem_Free(ToriMem_Assets(), component->stat_triggers);
+    component->inventory_triggers = NULL;
+    component->varp_triggers = NULL;
+    component->stat_triggers = NULL;
+    component->inventory_triggers_count = 0;
+    component->varp_triggers_count = 0;
+    component->stat_triggers_count = 0;
 
     if( !component->scripts_lengths )
         return;

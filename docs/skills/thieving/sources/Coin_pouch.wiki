@@ -1,0 +1,277 @@
+{{Infobox Item
+|version1 = Man & woman
+|version2 = Farmer
+|version3 = H.A.M. member
+|version4 = Warrior
+|version5 = Rogue
+|version6 = Cave goblin
+|version7 = Guard
+|version8 = Fremennik
+|version9 = Bearded Pollnivnian bandit
+|version10 = Wealthy citizen
+|version11 = Desert bandit
+|version12 = Knight
+|version13 = Pollnivnian bandit
+|version14 = Pirate
+|version15 = Watchman
+|version16 = Menaphite thug
+|version17 = Paladin
+|version18 = Gnome
+|version19 = Hero
+|version20 = Vyre
+|version21 = Elf
+|bucketname1 = Man & woman
+|bucketname2 = Farmer
+|bucketname3 = HAM member
+|bucketname4 = Warrior
+|bucketname5 = Rogue
+|bucketname6 = Cave goblin
+|bucketname7 = Guard
+|bucketname8 = Fremennik
+|bucketname9 = Bearded Pollnivnian bandit
+|bucketname10 = Wealthy citizen
+|bucketname11 = Desert bandit
+|bucketname12 = Knight of Ardougne
+|bucketname13 = Pollnivnian bandit
+|bucketname14 = Pirate
+|bucketname15 = Watchman
+|bucketname16 = Menaphite thug
+|bucketname17 = Paladin
+|bucketname18 = Gnome
+|bucketname19 = Hero
+|bucketname20 = Vyre
+|bucketname21 = Elf
+|name = Coin pouch
+|image1 = [[File:Coin pouch (man & woman).png]]
+|image2 = [[File:Coin pouch (farmer).png]]
+|image3 = [[File:Coin pouch (H.A.M. member).png]]
+|image4 = [[File:Coin pouch (warrior).png]]
+|image5 = [[File:Coin pouch (rogue).png]]
+|image6 = [[File:Coin pouch (cave goblin).png]]
+|image7 = [[File:Coin pouch (guard).png]]
+|image8 = [[File:Coin pouch (Fremennik).png]]
+|image9 = [[File:Coin pouch (bearded Pollnivnian bandit).png]]
+|image10 = [[File:Coin pouch (Wealthy citizen).png]]
+|image11 = [[File:Coin pouch (desert bandit).png]]
+|image12 = [[File:Coin pouch (knight of Ardougne).png]]
+|image13 = [[File:Coin pouch (Pollnivnian bandit).png]]
+|image14 = [[File:Coin pouch (pirate).png]]
+|image15 = [[File:Coin pouch (watchman).png]]
+|image16 = [[File:Coin pouch (Menaphite thug).png]]
+|image17 = [[File:Coin pouch (paladin).png]]
+|image18 = [[File:Coin pouch (gnome).png]]
+|image19 = [[File:Coin pouch (hero).png]]
+|image20 = [[File:Coin pouch (vyre).png]]
+|image21 = [[File:Coin pouch (elf).png]]
+|release1 = [[12 July]] [[2018]]
+|release2 = [[12 July]] [[2018]]
+|release3 = [[12 July]] [[2018]]
+|release4 = [[12 July]] [[2018]]
+|release5 = [[12 July]] [[2018]]
+|release6 = [[12 July]] [[2018]]
+|release7 = [[12 July]] [[2018]]
+|release8 = [[12 July]] [[2018]]
+|release9 = [[12 July]] [[2018]]
+|release10 = [[20 March]] [[2024]]
+|release11 = [[12 July]] [[2018]]
+|release12 = [[12 July]] [[2018]]
+|release13 = [[12 July]] [[2018]]
+|release14 = [[19 November]] [[2025]]
+|release15 = [[12 July]] [[2018]]
+|release16 = [[12 July]] [[2018]]
+|release17 = [[12 July]] [[2018]]
+|release18 = [[12 July]] [[2018]]
+|release19 = [[12 July]] [[2018]]
+|release20 = [[18 June]] [[2020]]
+|release21 = [[12 July]] [[2018]]
+|update1 = Game Integrity: Pickpocketing
+|update2 = Game Integrity: Pickpocketing
+|update3 = Game Integrity: Pickpocketing
+|update4 = Game Integrity: Pickpocketing
+|update5 = Game Integrity: Pickpocketing
+|update6 = Game Integrity: Pickpocketing
+|update7 = Game Integrity: Pickpocketing
+|update8 = Game Integrity: Pickpocketing
+|update9 = Game Integrity: Pickpocketing
+|update10 = Varlamore: Part One
+|update11 = Game Integrity: Pickpocketing
+|update12 = Game Integrity: Pickpocketing
+|update13 = Game Integrity: Pickpocketing
+|update14 = Sailing is OUT TODAY!
+|update15 = Game Integrity: Pickpocketing
+|update16 = Game Integrity: Pickpocketing
+|update17 = Game Integrity: Pickpocketing
+|update18 = Game Integrity: Pickpocketing
+|update19 = Game Integrity: Pickpocketing
+|update20 = Poll 71 and Darkmeyer Updates
+|update21 = Game Integrity: Pickpocketing
+|members = Yes
+|quest = No
+|tradeable = No
+|bankable = No
+|equipable = No
+|stackable = Yes
+|noteable = No
+|options = Open-all, Open, Destroy
+|destroy = You may simply open the pouch instead to continue pickpocketing.
+|examine1 = A pouch full of coins taken from the pockets of a citizen of Gielinor.
+|examine2 = A pouch full of coins taken from the pockets of a farmer.
+|examine3 = A pouch full of coins taken from the pockets of a H.A.M. member.
+|examine4 = A pouch full of coins taken from the pockets of a warrior.
+|examine5 = A pouch full of coins taken from the pockets of a rogue.
+|examine6 = A pouch full of coins taken from the pockets of a cave goblin.
+|examine7 = A pouch full of coins taken from the pockets of a guard.
+|examine8 = A pouch full of coins taken from the pockets of a Fremennik.
+|examine9 = A pouch full of coins taken from the pockets of a bearded Pollnivnian bandit.
+|examine10 = A pouch full of coins taken from the pockets of a wealthy citizen.
+|examine11 = A pouch full of coins taken from the pockets of a desert bandit.
+|examine12 = A pouch full of coins taken from the pockets of a knight.
+|examine13 = A pouch full of coins taken from the pockets of a Pollnivnian bandit.
+|examine14 = A pouch full of coins taken from the pockets of a pirate.
+|examine15 = A pouch full of coins taken from the pockets of a watchman.
+|examine16 = A pouch full of coins taken from the pockets of a menaphite.
+|examine17 = A pouch full of coins taken from the pockets of a paladin.
+|examine18 = A pouch full of coins taken from the pockets of a gnome.
+|examine19 = A pouch full of coins taken from the pockets of a hero.
+|examine20 = A pouch full of coins taken from the pockets of a vyre.
+|examine21 = A pouch full of coins taken from the pockets of an elf.
+|value = 1
+|alchable = No
+|weight = 0.000
+|id1 = 22521
+|id2 = 22522
+|id3 = 22523
+|id4 = 22524
+|id5 = 22525
+|id6 = 22526
+|id7 = 22527
+|id8 = 22528
+|id9 = 22529
+|id10 = 28822
+|id11 = 22530
+|id12 = 22531
+|id13 = 22532
+|id14 = 32895
+|id15 = 22533
+|id16 = 22534
+|id17 = 22535
+|id18 = 22536
+|id19 = 22537
+|id20 = 24703
+|id21 = 22538
+}}
+{{Synced switch
+|version1 = [[File:Coin pouch (man & woman) detail.png|left|150px]]
+|version2 = [[File:Coin pouch (farmer) detail.png|left|150px]]
+|version3 = [[File:Coin pouch (H.A.M. member) detail.png|left|150px]]
+|version4 = [[File:Coin pouch (warrior) detail.png|left|150px]]
+|version5 = [[File:Coin pouch (rogue) detail.png|left|150px]]
+|version6 = [[File:Coin pouch (cave goblin) detail.png|left|150px]]
+|version7 = [[File:Coin pouch (guard) detail.png|left|150px]]
+|version8 = [[File:Coin pouch (Fremennik) detail.png|left|150px]]
+|version9 = [[File:Coin pouch (bearded Pollnivnian bandit) detail.png|left|150px]]
+|version10 = [[File:Coin pouch (Wealthy citizen) detail.png|left|150px]]
+|version11 = [[File:Coin pouch (desert bandit) detail.png|left|150px]]
+|version12 = [[File:Coin pouch (knight of Ardougne) detail.png|left|150px]]
+|version13 = [[File:Coin pouch (Pollnivnian bandit) detail.png|left|150px]]
+|version14 = [[File:Coin pouch (pirate) detail.png|left|150px]]
+|version15 = [[File:Coin pouch (watchman) detail.png|left|150px]]
+|version16 = [[File:Coin pouch (Menaphite thug) detail.png|left|150px]]
+|version17 = [[File:Coin pouch (paladin) detail.png|left|150px]]
+|version18 = [[File:Coin pouch (gnome) detail.png|left|150px]]
+|version19 = [[File:Coin pouch (hero) detail.png|left|150px]]
+|version20 = [[File:Coin pouch (vyre) detail.png|left|150px]]
+|version21 = [[File:Coin pouch (elf) detail.png|left|150px]]
+}}
+A '''coin pouch''' is an item obtained from [[pickpocketing]] certain [[NPC]]s, which contains several [[coins]] depending on the NPC it was obtained from. To obtain the coins from them, players can simply click their stack of coin pouches to open them all at once, or they can right-click them to open one at a time. They cannot be traded or banked.
+
+Up to 28 coin pouches can stack in a player's inventory, after which the player must open them to collect the coins inside before being able to pickpocket more. This limit can be increased by completing the [[Ardougne Diary]], where it increases to 56, 84, and 140 after completing the Medium, Hard, and Elite diaries, respectively.
+
+Coin pouches have different variants depending on who the player pickpocketed it from; for example, a coin pouch from pickpocketing guards does not stack with pouches from pickpocketing Ardougne knights. NPCs who are pickpocketed via [[Thieving training#Levels 45-55/91: Blackjacking|blackjacking]] yield coins directly while they are knocked out instead of coin pouches. If [[rogue equipment]] is used to receive double the loot from pickpocketing, only one coin pouch is obtained (containing the normal amount) while the other half is obtained directly as coins.
+
+==Coin pouch quantities==
+{| class="wikitable sortable align-center-1 align-center-3 align-center-4"
+|-
+!colspan=2|NPC
+!{{SCP|Thieving}} Level
+!Amount
+|-
+|{{plinkt|Man|pic=Thief Man}}/[[Woman]]||1||3
+|-
+|{{plinkt|Farmer|pic=Thief Farmer}}||10||9
+|-
+|{{plinkt|H.A.M. member|pic=Thief Ham (Woman)}}||15|| data-sort-value="11" |1-21
+|-
+|{{plinkt|Warrior (Thieving)|pic=Thief Warrior|txt=Warrior}}/<br>[[Al Kharid warrior]]||25||18
+|-
+|{{plinkt|Rogue|pic=Thief Rogue}}||32||25-40
+|-
+|{{plinkt|Cave goblin (Dorgesh-Kaan)|pic=Thief Cave goblin|txt=Cave goblin}}||36|| data-sort-value="30" |10-50
+|-
+|{{plinkt|Guard|pic=Thief Guard}}||40||30
+|-
+|{{plinkt|Fremennik Citizen|pic=Thief Fremennik|txt=Fremennik}}||45||40
+|-
+|{{plinkt|Bearded Pollnivnian Bandit|pic=Thief Pollnivnian bandit}}||45||40
+|-
+|{{plinkt|Wealthy citizen|pic=Thief Wealthy citizen}}||50||85
+|-
+|{{plinkt|Bandit (Bandit Camp)|pic=Thief Desert bandit|txt=Desert Bandit}}||53||30
+|-
+|{{plinkt|Knight of Ardougne|pic=Thief Knight}}/<br/>[[Knight of Varlamore]]||55||50
+|-
+|{{plinkt|Bandit (Pollnivneach)|pic=Thief Pollnivnian bandit|txt=Pollnivian Bandit}}||55||50
+|-
+|{{plinkt|Pirate (Thieving)|pic=Thief Pirate|txt=Pirate}}||60||72
+|-
+|{{plinkt|Watchman (Yanille)|pic=Thief Watchman|txt=Watchman}}||65||60
+|-
+|{{plinkt|Menaphite Thug|pic=Thief Menaphite thug}}||65||60
+|-
+|{{plinkt|Paladin|pic=Thief Paladin}}||70||80
+|-
+|{{plinkt|Gnome|pic=Thief Gnome}}||75||300
+|-
+|{{plinkt|Hero|pic=Thief Hero}}||80|| data-sort-value="250" |200-300
+|-
+|{{plinkt|Vyre (Thieving)|pic=Vyre icon|txt=Vyre}}||82|| data-sort-value="281" |230–315
+|-
+|{{plinkt|Elf (Thieving)|pic=Thief Elf|txt=Elf}}||85|| data-sort-value="315" |280–350
+|}
+
+==Sound effects==
+{{SFXTableHead}}
+{{SFXLine|file=Coins.wav|desc=Opening pouch}}
+{{SFXTableBottom}}
+
+==Changes==
+{{Subject changes header}}
+{{Subject changes
+|date = 3 April 2024
+|update = Varlamore Tweaks & Drop Rates
+|change = The examine text for the coin pouch received from a [[wealthy citizen]] has been corrected.
+}}
+{{Subject changes
+|date = 8 February 2023
+|update = Poll 78 Updates & More
+|poll = New Skill: Community Consultation and Poll 78
+|change = Coin pouch limit is increased to 56, 84, and 140 after completing the Medium, Hard, and Elite [[Ardougne Diary]], respectively.
+}}
+{{Subject changes
+|date = 19 July 2018
+|update = Mobile Chat QoL and Bank Deposit Boxes
+|change =
+* Coin pouches can no longer be taken into the [[Alchemist's Playground]].
+* The message received when opening coin pouches has been added to the spam filter.
+}}
+{{Subject changes footer}}
+
+==Trivia==
+*Previously, pickpocketing NPCs would directly yield coins instead of coin pouches. The coin pouch was added as a method to combat [[Macro|autoclicking]] while keeping experience rates as similar as possible.
+*Minutes after release, the game servers were turned off due to an [[Coin pouch glitch|issue caused by coin pouches]] where on death, any stackable items other than the coin pouch were turned into a maximum stack of coins ({{formatexpr|2^31-1}}). Jagex had to perform the first ever [[Rollback|roll back]] in ''Old School'' history to the time of the update, and after approximately six hours, the servers were online again.{{CiteNews|url=http://services.runescape.com/m=news/old-school-runescape-status-update?oldschool=1|newsdate=12 July 2018|author=Mod Sween|title=Old School RuneScape Status Update}}
+*The [[thieving memento]] collected during the [[25th Anniversary event]] represents a coin pouch. However, the examine text calls it a "pouch of coins".
+
+==References==
+{{reflist}}
+
+{{Pickpocket}}

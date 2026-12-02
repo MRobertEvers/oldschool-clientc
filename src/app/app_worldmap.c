@@ -1044,6 +1044,9 @@ app_worldmap_surface_live(struct App* app)
  * the half that needs an App: gathering this frame's pointer facts, and
  * turning the result back into a click or a redraw.
  */
+/* 2 s at 60 Hz: a map closed and opened again at once keeps its bakes. */
+#define APP_WORLDMAP_RELEASE_FRAMES 120
+
 void
 app_worldmap_drag_tick(
     struct App* app,
@@ -1052,9 +1055,11 @@ app_worldmap_drag_tick(
 {
     struct UIWorldMapDragInput drag_input;
     enum UIWorldMapDragResult result;
+    int live;
 
     assert(app);
     assert(input);
+    live = app_worldmap_surface_live(app);
 
     drag_input.mouse_x = input->curr.mouse_x;
     drag_input.mouse_y = input->curr.mouse_y;
@@ -1066,8 +1071,22 @@ app_worldmap_drag_tick(
     drag_input.hover_component_id = app->interact.published_hover_com_id;
     /* A map that is not loaded takes no drag either (class652.method13906):
      * the press is still the map's (app_world_click), it only moves nothing. */
-    drag_input.surface_live =
-        app_worldmap_surface_live(app) && app->host.worldmap && RS_WorldMap_IsLoaded(app->host.worldmap);
+    drag_input.surface_live = live && app->host.worldmap && RS_WorldMap_IsLoaded(app->host.worldmap);
+
+    /* A map closed for APP_WORLDMAP_RELEASE_FRAMES lets its region bakes go.
+     * The cache keeps up to 48 MB of them for as long as the map is open
+     * (rs_worldmap_render.c, the reference's cap); kept after it closed they
+     * were 10-16 MB of the game thread's heap until the next opening, which
+     * may never come (logs/taskq/heap512). Opening it again bakes the visible
+     * regions anew, a few a frame, as the first opening did. */
+    if( live )
+        app->worldmap.closed_frames = 0;
+    else if( app->worldmap.closed_frames >= 0 && ++app->worldmap.closed_frames >= APP_WORLDMAP_RELEASE_FRAMES )
+    {
+        if( app->worldmap.render && app->scene )
+            RS_WorldMapRender_Clear(app->worldmap.render, app->scene);
+        app->worldmap.closed_frames = -1;
+    }
 
     result = UIWorldMapDrag_Tick(&app->worldmap.drag, &drag_input, app->host.worldmap);
     if( result == UI_WORLDMAP_DRAG_CLICKED )

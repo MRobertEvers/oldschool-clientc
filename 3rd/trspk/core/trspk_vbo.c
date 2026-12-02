@@ -343,6 +343,29 @@ trspk_vbo_release_pages_below(
 }
 
 uint32_t
+trspk_vbo_trim_pages(struct TRSPK_VBO* vbo)
+{
+    uint32_t keep;
+    uint32_t released = 0u;
+    assert(vbo);
+    assert(!vbo->transient);
+    if( !vbo->pages )
+        return 0u;
+    keep = (uint32_t)(((uint64_t)vbo->vertex_count + TRSPK_PAGE_MASK) >> TRSPK_PAGE_SHIFT);
+    if( keep == 0u )
+        keep = 1u;
+    while( vbo->page_count > keep )
+    {
+        vbo->page_count--;
+        TRSPK_PageFree(vbo->pages[vbo->page_count]);
+        vbo->pages[vbo->page_count] = NULL;
+        released++;
+    }
+    vbo->capacity = vbo->page_count << TRSPK_PAGE_SHIFT;
+    return released;
+}
+
+uint32_t
 trspk_vbo_resident_pages(const struct TRSPK_VBO* vbo)
 {
     uint32_t n = 0u;

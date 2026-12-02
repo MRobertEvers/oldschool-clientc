@@ -776,12 +776,13 @@ return {
         local rewards_ok = false
         if rewards_result == "ok" and type(rewards_detail) == "table" and type(rewards_detail.lines) == "table" then
             rewards_text = table.concat(rewards_detail.lines, " | ")
-            -- The scroll wraps the third reward across two lines ("Ring of
-            -- wealth teleport to" / "Miscellania"), so match the two whole
-            -- lines the wrap leaves intact rather than the joined phrase.
-            rewards_ok = rewards_text:find("10000 coins", 1, true) ~= nil
+            -- The scroll since 3 November 2026 (the wiki's reward scroll,
+            -- uploaded 2026-11-18): the four skills' XP, then the management.
+            rewards_ok = rewards_text:find("1,000 Woodcutting XP", 1, true) ~= nil
+                and rewards_text:find("1,000 Mining XP", 1, true) ~= nil
+                and rewards_text:find("1,000 Fishing XP", 1, true) ~= nil
+                and rewards_text:find("1,000 Farming XP", 1, true) ~= nil
                 and rewards_text:find("Management of Miscellania", 1, true) ~= nil
-                and rewards_text:find("Ring of wealth teleport to", 1, true) ~= nil
         end
         t.check("scroll.rewardLines", rewards_ok,
             "scroll.rewards() -> " .. tostring(rewards_result) .. " lines=" .. rewards_text)

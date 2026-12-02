@@ -1,6 +1,8 @@
 #include "dat2_worldmap.h"
 #include "../rscache_alloc.h"
 
+#include <assert.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -94,8 +96,13 @@ RSCache_WorldMapAreaDecodeInplace(
     struct RSCache_Buffer buffer;
     int section_count;
 
-    if( !entry || !data || data_size <= 0 )
+    assert(entry);
+    assert(data_size >= 0);
+    /* An empty record is a real cache state (a file with nothing in it), not
+     * a caller's mistake: there is no area in it. */
+    if( data_size == 0 )
         return false;
+    assert(data);
 
     memset(entry, 0, sizeof(*entry));
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
@@ -115,8 +122,7 @@ RSCache_WorldMapAreaDecodeInplace(
         return true;
 
     entry->sections = RSCACHE_CALLOC((size_t)section_count, sizeof(*entry->sections));
-    if( !entry->sections )
-        return false;
+    assert(entry->sections);
 
     for( int i = 0; i < section_count; i++ )
     {
@@ -188,8 +194,12 @@ RSCache_WorldMapAreaDecodeIconsInplace(
     int data1_count;
     bool has_group_file_ids = (flags & RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE) == 0;
 
-    if( !entry || !data || data_size <= 0 )
+    assert(entry);
+    assert(data_size >= 0);
+    /* An empty record is a real cache state: no regions and no icons. */
+    if( data_size == 0 )
         return;
+    assert(data);
 
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
 
@@ -204,8 +214,7 @@ RSCache_WorldMapAreaDecodeIconsInplace(
     if( data0_count > 0 )
     {
         entry->regions = RSCACHE_CALLOC((size_t)data0_count, sizeof(*entry->regions));
-        if( !entry->regions )
-            return;
+        assert(entry->regions);
         for( int i = 0; i < data0_count; i++ )
             rscache_worldmap_read_data0(&buffer, has_group_file_ids, &entry->regions[i]);
         entry->region_count = data0_count;
@@ -217,8 +226,7 @@ RSCache_WorldMapAreaDecodeIconsInplace(
     {
         struct RSCache_WorldMapRegion* grown = (struct RSCache_WorldMapRegion*)RSCACHE_REALLOC(
             entry->regions, (size_t)(data0_count + data1_count) * sizeof(*entry->regions));
-        if( !grown )
-            return;
+        assert(grown);
         entry->regions = grown;
         for( int i = 0; i < data1_count; i++ )
             rscache_worldmap_read_data1(
@@ -231,8 +239,7 @@ RSCache_WorldMapAreaDecodeIconsInplace(
         return;
 
     entry->icons = RSCACHE_CALLOC((size_t)count, sizeof(*entry->icons));
-    if( !entry->icons )
-        return;
+    assert(entry->icons);
 
     for( int i = 0; i < count; i++ )
     {
@@ -322,8 +329,7 @@ rscache_worldmap_section_encode(
 uint32_t
 RSCache_WorldMapAreaEncodeBound(const struct RSCache_WorldMapArea* entry)
 {
-    if( !entry )
-        return 0;
+    assert(entry);
     uint32_t bound = 32;
     bound += (uint32_t)(entry->internal_name ? strlen(entry->internal_name) : 0) + 1;
     bound += (uint32_t)(entry->external_name ? strlen(entry->external_name) : 0) + 1;
@@ -338,8 +344,9 @@ RSCache_WorldMapAreaEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !entry || !out || out_capacity < RSCache_WorldMapAreaEncodeBound(entry) )
-        return 0;
+    assert(entry);
+    assert(out);
+    assert(out_capacity >= RSCache_WorldMapAreaEncodeBound(entry));
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
@@ -367,8 +374,7 @@ RSCache_WorldMapAreaEncode(
 uint32_t
 RSCache_WorldMapAreaEncodeIconsBound(const struct RSCache_WorldMapArea* entry)
 {
-    if( !entry )
-        return 0;
+    assert(entry);
     /* Per region: 15 fixed bytes plus two BigSmarts at 4 each. Per icon: a
      * BigSmart, a coord and a flag. */
     return 8u + (uint32_t)entry->region_count * 24u + (uint32_t)entry->icon_count * 10u;
@@ -381,8 +387,9 @@ RSCache_WorldMapAreaEncodeIcons(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !entry || !out || out_capacity < RSCache_WorldMapAreaEncodeIconsBound(entry) )
-        return 0;
+    assert(entry);
+    assert(out);
+    assert(out_capacity >= RSCache_WorldMapAreaEncodeIconsBound(entry));
     bool has_group_file_ids = (flags & RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE) == 0;
 
     struct RSCache_Buffer buffer;

@@ -1139,7 +1139,7 @@ app_logic_tick(struct App* app)
     app_player_model_poll(app);
 
     /* Animations: request missing sequences (async), apply what's loaded.
-     * In-flight sequences render at rest pose until they land. */
+     * A widget whose sequence is in flight is not drawn until it lands. */
     UITreeAnim_RequestMissing(app->tree, app->scene, app->assets);
     if( UITreeAnim_Advance(app->tree, app->scene, 1) )
         redraw = 1;

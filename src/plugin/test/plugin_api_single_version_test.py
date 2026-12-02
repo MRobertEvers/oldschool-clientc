@@ -31,7 +31,15 @@ FORBIDDEN = (
     ("previous API type", r"\bToriRS_\w*ApiV2\b"),
     ("flat API accessor", r"\bPluginHost_Api\s*\("),
     ("manual event id", r"\bTORIRS_PLUGIN_EV_[A-Z0-9_]+\b"),
-    ("flat event spelling", r"\bEV_[A-Z0-9_]+\b"),
+    # The flat EV_<NAME> plugin event spellings -- not <sys/event.h>'s kqueue
+    # macros (EV_SET, EV_ADD, ...), which the server's poller
+    # (src/torirsserver/torirs_server_poll_kqueue.c) has used since b0bc63ae5
+    # and which failed this check from then on.
+    (
+        "flat event spelling",
+        r"\bEV_(?!(?:SET|ADD|DELETE|ENABLE|DISABLE|ONESHOT|CLEAR|RECEIPT|DISPATCH|EOF|ERROR)\b)"
+        r"[A-Z0-9_]+\b",
+    ),
     ("manual event type", r"\bToriRS_Plugin(?:Event|Verdict)\b"),
     ("manual event verdict", r"\bTORIRS_PLUGIN_(?:PASS|CONSUME)\b"),
     ("old numeric ABI", r"\bTORIRS_PLUGIN_ABI\b"),

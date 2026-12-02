@@ -345,7 +345,7 @@ app_background_runner_free(struct App* app)
  * TORIRS_REBUILD_EARLY_ARENAS=0: the renderer's GPU pool as it was before the
  * floor -- no second scene's arenas kept at rest, none made for a stage the
  * job expects, one made a frame step while a stage is open. Read once; the
- * A/B switch for the measurements (logs/taskq/rebuild_worker_stage).
+ * A/B switch for the measurements (logs/taskq/arena_pool).
  */
 static int
 app_world_early_arenas(void)
@@ -661,6 +661,15 @@ app_world_stage_expect(
 {
     int const records = app_world_early_arenas() && app_world_stage_expect_fits(app, estimate) ? estimate : 0;
     ToriDraw_SceneSetStageExpected(app->scene, records);
+}
+
+/* The commit will build in place: the job's word to the pool is withdrawn
+ * with it, so nothing more is made for a stage that will not come. */
+static void
+app_world_job_mark_crowded(struct App* app)
+{
+    WorldRebuildJob_MarkCrowded(&app->world_job);
+    ToriDraw_SceneSetStageExpected(app->scene, 0);
 }
 
 static int
@@ -1654,7 +1663,7 @@ TaskWorker_Threaded_WorldRebuild_Run(
                 job->zone_z,
                 self->part,
                 ToriDraw_SceneElementLiveCount(app->scene));
-            WorldRebuildJob_MarkCrowded(job);
+            app_world_job_mark_crowded(app);
             PT_EXIT(&self->pt);
         }
         ToriDraw_WireIn(&self->in, self->held, (size_t)self->held_size);
@@ -1887,7 +1896,7 @@ TaskWorker_Inline_WorldRebuild_Run(
              * already short of room never touches the scene. */
             if( app_world_stage_crowded(self->app) )
             {
-                WorldRebuildJob_MarkCrowded(job);
+                app_world_job_mark_crowded(self->app);
                 break;
             }
             self->done = WorldBuilder_BuildStep(job->stage_builder, app_world_stage_spent, &slice);
@@ -1907,7 +1916,7 @@ TaskWorker_Inline_WorldRebuild_Run(
                 job->zone_z,
                 job->build_units,
                 ToriDraw_SceneElementLiveCount(self->app->scene));
-            WorldRebuildJob_MarkCrowded(job);
+            app_world_job_mark_crowded(self->app);
             break;
         }
         /* BuildStep stopped for the slice (it stops for nothing else). */
@@ -2038,7 +2047,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
             estimate,
             app_world_stage_headroom(),
             app_world_stage_element_limit());
-        WorldRebuildJob_MarkCrowded(job);
+        app_world_job_mark_crowded(app);
         return;
     }
     {
@@ -2064,7 +2073,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
                 (unsigned long long)(in_use >> 20),
                 (unsigned long long)(cap >> 20),
                 (unsigned long long)(need >> 20));
-            WorldRebuildJob_MarkCrowded(job);
+            app_world_job_mark_crowded(app);
             return;
         }
     }
@@ -2155,7 +2164,7 @@ app_world_job_advance(struct App* app)
             return WorldRebuildJob_TasksDone(job);
         }
         WorldRebuildJob_StageBegin(job);
-        WorldRebuildJob_MarkCrowded(job);
+        app_world_job_mark_crowded(app);
     }
     return 1;
 }
@@ -2439,8 +2448,9 @@ App_WorldJobStart(
             WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
         WorldRebuildJob_GatherStarted(job, client);
     }
-    /* The renderer may begin the stage's arenas now, while the worker builds
-     * it, from the size of the scene it replaces (topped up at BUILT). */
+    /* The renderer may begin the stage's arenas now, while the job builds
+     * it, from the size of the scene it replaces (topped up at BUILT; the
+     * stage decision asks the same estimate). */
     app_world_stage_expect(app, ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
     app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
     app->rebuild_window.swap_by_us = app_world_job_deadline_clock_us(app, now) + APP_WORLD_SWAP_DEADLINE_US;

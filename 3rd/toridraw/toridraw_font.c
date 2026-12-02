@@ -193,23 +193,16 @@ font_match_icase_literal(
 }
 
 /**
- * The style the markup tags mutate as a string is walked: glyph colour plus the
- * two rule colours, where -1 means the rule is off. One struct because the
- * tokens that set them share a grammar, so every walk that needs one of them
- * has to skip all of them — a walk that knows `<col=…>` but not `<str>` prints
- * the tag it does not know as literal text.
+ * The style the markup tags mutate as a string is walked (struct
+ * ToriDraw_FontStyle): glyph colour plus the two rule colours. One struct
+ * because the tokens that set them share a grammar, so every walk that needs
+ * one of them has to skip all of them — a walk that knows `<col=…>` but not
+ * `<str>` prints the tag it does not know as literal text.
  */
-struct FontMarkupStyle
-{
-    int color;
-    int underline;
-    int strike;
-};
-
-static struct FontMarkupStyle
+static struct ToriDraw_FontStyle
 font_markup_style_init(int default_color)
 {
-    struct FontMarkupStyle style;
+    struct ToriDraw_FontStyle style;
     style.color = default_color;
     style.underline = -1;
     style.strike = -1;
@@ -296,7 +289,7 @@ font_try_consume_markup(
     int len,
     int i,
     int default_color,
-    struct FontMarkupStyle* style,
+    struct ToriDraw_FontStyle* style,
     unsigned char* emit_char_out);
 
 static struct ToriDraw_FontIcon* s_font_icons;
@@ -377,7 +370,7 @@ font_apply_tag(
     char const* tag,
     int n,
     int default_color,
-    struct FontMarkupStyle* style)
+    struct ToriDraw_FontStyle* style)
 {
     int v;
 
@@ -537,7 +530,7 @@ font_apply_macro(
     char const* key,
     int n,
     int default_color,
-    struct FontMarkupStyle* style)
+    struct ToriDraw_FontStyle* style)
 {
     struct FontTranslation const* const entry = font_translation_find(key, n);
 
@@ -572,7 +565,7 @@ font_try_consume_markup(
     int len,
     int i,
     int default_color,
-    struct FontMarkupStyle* style,
+    struct ToriDraw_FontStyle* style,
     unsigned char* emit_char_out)
 {
     if( i < 0 || i >= len )
@@ -1308,6 +1301,7 @@ font_visit_glyphs_range(
     int x,
     int y,
     int default_color_rgb,
+    struct ToriDraw_FontStyle style,
     ToriDraw_FontGlyphCallback callback,
     ToriDraw_FontIconCallback icon_callback,
     void* ctx)
@@ -1315,8 +1309,7 @@ font_visit_glyphs_range(
     assert(font && text && len > 0 && callback);
 
     /* Glyph callbacks draw glyphs only, so the rule colours this collects are
-     * unused here — the two renderers that want rules stroke them separately. */
-    struct FontMarkupStyle style = font_markup_style_init(default_color_rgb);
+     * unused here — the renderers that want rules stroke them separately. */
     int const space_adv = font_space_advance(font);
 
     for( int i = 0; i < len; i++ )
@@ -1411,7 +1404,16 @@ ToriDraw_FontVisitGlyphsStyledIcons(
 
         if( line_len > 0 )
             font_visit_glyphs_range(
-                font, rest, line_len, line_x, y, default_color_rgb, callback, icon_callback, ctx);
+                font,
+                rest,
+                line_len,
+                line_x,
+                y,
+                default_color_rgb,
+                font_markup_style_init(default_color_rgb),
+                callback,
+                icon_callback,
+                ctx);
 
         if( break_advance == 0 )
             break;
@@ -1419,6 +1421,35 @@ ToriDraw_FontVisitGlyphsStyledIcons(
         y += line_step;
         rest = break_at + break_advance;
     }
+}
+
+void
+ToriDraw_FontVisitBoxLine(
+    struct ToriDraw_Font* font,
+    struct ToriDraw_FontBoxLine const* line,
+    int dx,
+    int dy,
+    int color,
+    ToriDraw_FontGlyphCallback callback,
+    ToriDraw_FontIconCallback icon_callback,
+    void* ctx)
+{
+    assert(font);
+    assert(line);
+    assert(callback);
+    if( line->len <= 0 )
+        return;
+    font_visit_glyphs_range(
+        font,
+        line->text,
+        line->len,
+        line->x + dx,
+        line->y + dy,
+        color,
+        line->style,
+        callback,
+        icon_callback,
+        ctx);
 }
 
 static void
@@ -1521,7 +1552,7 @@ font_draw_rule_span(
 /** Both rules for one advance — they are independent and can be on together. */
 static void
 font_draw_style_rules(
-    struct FontMarkupStyle const* style,
+    struct ToriDraw_FontStyle const* style,
     int x,
     int advance,
     int underline_y,
@@ -1585,6 +1616,7 @@ font_draw_string_range(
     int x,
     int y,
     int color,
+    struct ToriDraw_FontStyle style,
     int cl,
     int ct,
     int cr,
@@ -1595,7 +1627,6 @@ font_draw_string_range(
     assert(font && text && len > 0 && pixel_buffer);
 
     int pixels_written = 0;
-    struct FontMarkupStyle style = font_markup_style_init(color);
     int const space_adv = font_space_advance(font);
     int const ascent = font->line_height > 0 ? font->line_height : 1;
     int const underline_y = y + ascent + 1;
@@ -1808,8 +1839,22 @@ ToriDraw2D_DrawString(
                 pixels_written += font_draw_string_shadow_range(
                     font, rest, line_len, line_x+dx-1, y+dy-1, cl, ct, cr, cb, stride, pixel_buffer);
             }
+            /* Every line here follows a `<br>` or a newline, which resets the
+             * style (deob class671 method14556 "br"), so each starts afresh. */
             pixels_written += font_draw_string_range(
-                font, rest, line_len, line_x, y, color, cl, ct, cr, cb, stride, pixel_buffer);
+                font,
+                rest,
+                line_len,
+                line_x,
+                y,
+                color,
+                font_markup_style_init(color),
+                cl,
+                ct,
+                cr,
+                cb,
+                stride,
+                pixel_buffer);
         }
 
         if( break_advance == 0 )
@@ -2185,6 +2230,7 @@ ToriDraw2D_LayoutStringBox(
     int w,
     int h,
     char const* text,
+    int color,
     int x_align,
     int y_align,
     int line_height,
@@ -2226,11 +2272,38 @@ ToriDraw2D_LayoutStringBox(
     else if( y_align == 2 )
         base_y0 = logical_h - max_descent - resolved_lh * (line_count - 1);
 
+    /*
+     * The style each line starts in (deob class671 method14513): drawLines
+     * resets the style once, before its first line, and draws every line on
+     * from where the one before it left off -- breakLines (method14532) hands
+     * out bare substrings and the per-line draw (method14490) never resets.
+     * Only a `<br>` does (method14556), so a colour set before a wrap is still
+     * on after it. `cursor` walks the text in order, applying every token up
+     * to each line's first byte.
+     */
+    int const text_len = (int)strlen(text);
+    struct ToriDraw_FontStyle style = font_markup_style_init(color);
+    char const* cursor = text;
+
     int written = 0;
     for( int i = 0; i < line_count; i++ )
     {
         if( line_lens[i] <= 0 )
             continue;
+
+        while( cursor < lines[i] )
+        {
+            int brk = 0;
+            if( font_line_break_at(cursor, &brk) )
+            {
+                style = font_markup_style_init(color);
+                cursor += brk;
+                continue;
+            }
+            int const consumed =
+                font_try_consume_markup(text, text_len, (int)(cursor - text), color, &style, NULL);
+            cursor += consumed > 0 ? consumed : 1;
+        }
 
         int line_x = x;
         int const tw = font_measure_range(font, lines[i], line_lens[i]);
@@ -2243,6 +2316,7 @@ ToriDraw2D_LayoutStringBox(
         out[written].len = line_lens[i];
         out[written].x = line_x;
         out[written].y = y + base_y0 + i * resolved_lh - font_ascent;
+        out[written].style = style;
         written++;
     }
     return written;
@@ -2274,7 +2348,7 @@ ToriDraw2D_DrawStringBox(
 
     struct ToriDraw_FontBoxLine lines[TORIDRAW_FONT_BOX_MAX_LINES];
     int const line_count = ToriDraw2D_LayoutStringBox(
-        font, x, y, w, h, text, x_align, y_align, line_height, lines);
+        font, x, y, w, h, text, color, x_align, y_align, line_height, lines);
 
     int const cl = view_port->clip_left;
     int const ct = view_port->clip_top;
@@ -2299,6 +2373,7 @@ ToriDraw2D_DrawStringBox(
             line->x,
             line->y,
             color,
+            line->style,
             cl,
             ct,
             cr,
