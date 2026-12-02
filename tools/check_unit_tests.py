@@ -88,7 +88,8 @@ def main() -> int:
     parser.add_argument("--make", default=os.environ.get("MAKE", "make"))
     parser.add_argument("--jobs", type=int, default=int(os.environ.get("UNIT_TESTS_JOBS", "8")))
     parser.add_argument("--timeout", type=int, default=int(os.environ.get("UNIT_TESTS_TIMEOUT", "300")))
-    parser.add_argument("--only", nargs="*", help="run just these targets from the list")
+    parser.add_argument("--only", nargs="*", default=os.environ.get("UNIT_TESTS_ONLY", "").split() or None,
+                        help="run just these targets from the list (or UNIT_TESTS_ONLY='a b')")
     args = parser.parse_args()
 
     if args.obj_base.startswith("build_opt") or args.obj_base in ("build", "build_es", "build_opt_es"):
@@ -97,6 +98,9 @@ def main() -> int:
     tests = read_list(args.list)
     if args.only:
         wanted = set(args.only)
+        unknown = wanted - {t[0] for t in tests}
+        if unknown:
+            raise SystemExit(f"check-unit-tests: not in {args.list.name}: {' '.join(sorted(unknown))}")
         tests = [t for t in tests if t[0] in wanted]
     logs = SRC / args.obj_base / "unit_test_logs"
     logs.mkdir(parents=True, exist_ok=True)

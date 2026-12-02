@@ -6368,6 +6368,7 @@ check-scan-meter:
 # cache takes it from UNIT_TESTS_CACHES (default: the main checkout) and is a
 # printed SKIP when neither place has it. No quest, content or server-pack test
 # is in the list: those build or read the packs, and are run one at a time.
+# UNIT_TESTS_ONLY='test-a test-b' runs just those of the list.
 UNIT_TESTS_OBJ_BASE ?= build_unit_tests
 .PHONY: check-unit-tests
 check-unit-tests:
