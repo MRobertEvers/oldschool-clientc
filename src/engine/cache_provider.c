@@ -2719,6 +2719,14 @@ CacheProvider_ClientScriptGet(
             provider->clientscript_stats.decode_ns_total += ns;
             if( ns > provider->clientscript_stats.decode_ns_max )
                 provider->clientscript_stats.decode_ns_max = ns;
+            if( ns > 1000000ull )
+                fprintf(stderr, "cs2-scripts: slow decode script=%d us=%llu bytes=%zu\n",
+                    script_id, (unsigned long long)(ns / 1000ull), slot->bytes);
+            /* A line at 64, 128, 256... decodes: a page that never exits
+             * (the browser) still says what its scripts cost. */
+            if( provider->clientscript_stats.decoded >= 64 &&
+                (provider->clientscript_stats.decoded & (provider->clientscript_stats.decoded - 1)) == 0 )
+                CacheProvider_ClientScriptStatsReport(provider, "decoded");
         }
 #else
         (void)t0;
