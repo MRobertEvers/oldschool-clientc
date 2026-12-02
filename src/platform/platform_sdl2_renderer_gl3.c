@@ -4468,6 +4468,16 @@ gl3_ev_batch3d_swap(
     group = renderer->groups[TRSPK_VBO_GROUP_WORLD];
     renderer->groups[TRSPK_VBO_GROUP_WORLD] = renderer->stage_group;
     renderer->stage_group = group;
+    /* The build's whole size is known here, as it is at END: both of its
+     * buffers are sized once for it, as on every other lane. A stage swapped
+     * in before stage_reserve ran (a forced swap a frame or two after its
+     * adds were sent) had reserved nothing, and its CPU copy and GPU buffer
+     * then grew a doubling at a time under the bake, each GPU growth a whole
+     * re-upload (logs/taskq/rebuild_bake_review3, finding 5). Its buffer is
+     * not drawn before it is whole (the replace path), so a re-size here
+     * writes nothing a frame reads. */
+    gl3_world_reserve(&renderer->build.world, &renderer->groups[TRSPK_VBO_GROUP_WORLD],
+        trspk_world_slot_placed_vertices(&renderer->build.world));
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->dbg_timing.on )
         renderer->dbg_timing.swap_ticks += SDL_GetPerformanceCounter() - t0;
