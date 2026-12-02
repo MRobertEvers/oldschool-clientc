@@ -190,6 +190,9 @@ struct ToriRS_Frame
     struct ToriRS_RenderCommand queued;
     struct ToriRS_RenderCommand_Begin3D pending_begin_3d;
     struct ToriDraw_ModelHandle skybox;
+    /** What the renderer does with the world picture after this frame's world
+     *  pass (TORIRSRC_WORLD_HOLD): ToriRS_FrameSetWorldHold. */
+    enum ToriRS_WorldHoldOp world_hold;
 };
 
 void
@@ -243,6 +246,16 @@ ToriRS_FrameSetWorld(
  * Set after ToriRS_FrameSetWorld, with the painter buffer that call was given:
  * `after_command` indexes that buffer and means nothing against another one.
  */
+/**
+ * The held world picture's step for this frame (enum ToriRS_WorldHoldOp): a
+ * TORIRSRC_WORLD_HOLD follows the world pass's END_3D unless it is NONE. Not
+ * on a world-only iterator. @see app_world_hold_op.
+ */
+void
+ToriRS_FrameSetWorldHold(
+    struct ToriRS_Frame* frame,
+    enum ToriRS_WorldHoldOp op);
+
 void
 ToriRS_FrameSetWorldTileMarks(
     struct ToriRS_Frame* frame,

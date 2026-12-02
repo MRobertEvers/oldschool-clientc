@@ -2152,6 +2152,10 @@ ToriPlatform_Renderer_Soft3D_Execute(
         }
         break;
 
+    case TORIRSRC_WORLD_HOLD:
+        /* Soft3D has no replace path: nothing to keep or draw. */
+        break;
+
     case TORIRSRC_END_3D:
         if( soft->rszbuffer )
             soft3d_rszbuffer_translucent_pass(soft);

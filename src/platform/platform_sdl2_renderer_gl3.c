@@ -85,6 +85,7 @@
 #include "toridraw_types.h"
 
 #include "platform/platform_gl_context.h"
+#include "platform/platform_gl_world_hold.u.h"
 #include <assert.h>
 #include <limits.h>
 #include <math.h>
@@ -441,6 +442,7 @@ gl3_destroy_gl_resources(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     renderer->chrome_texture = 0u;
     renderer->chrome_texture_w = 0;
     renderer->chrome_texture_h = 0;
+    platform_gl_world_hold_release(&renderer->world_hold);
     if( renderer->scale_fbo )
         glDeleteFramebuffers(1, &renderer->scale_fbo);
     if( renderer->scale_color_texture )
@@ -3751,6 +3753,42 @@ gl3_begin_3d_finish(
     }
 }
 
+/* TORIRSRC_WORLD_HOLD: the held world picture, on the rectangle the pass's
+ * BEGIN_3D opened (cur_3d), in the target's GL pixels. */
+static void
+gl3_ev_world_hold(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriRS_RenderCommand* command)
+{
+    const struct ToriDraw_ViewPort* vp = &renderer->cur_3d.view_port;
+    const int vp_w = vp->width > 0 ? vp->width : renderer->width;
+    const int vp_h = vp->height > 0 ? vp->height : renderer->height;
+    int rect[4];
+
+    assert(command->kind == TORIRSRC_WORLD_HOLD);
+    trspk_logical_rect_to_framebuffer(
+        vp->x_center - vp_w / 2,
+        vp->y_center - vp_h / 2,
+        vp_w,
+        vp_h,
+        renderer->height,
+        renderer->lb_x,
+        renderer->lb_y,
+        renderer->lb_w,
+        renderer->lb_h,
+        renderer->width,
+        renderer->height,
+        &rect[0],
+        &rect[1],
+        &rect[2],
+        &rect[3]);
+    gl3_flush_2d_batch(renderer);
+    if( command->u.world_hold.op == TORIRS_WORLD_HOLD_KEEP )
+        platform_gl_world_hold_keep(&renderer->world_hold, rect[0], rect[1], rect[2], rect[3]);
+    else if( command->u.world_hold.op == TORIRS_WORLD_HOLD_DRAW )
+        platform_gl_world_hold_draw(&renderer->world_hold, rect[0], rect[1], rect[2], rect[3]);
+}
+
 static void
 gl3_ev_begin_3d(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -5919,6 +5957,10 @@ gl3_dispatch(
 
     case TORIRSRC_END_3D:
         gl3_ev_end_3d(renderer, command);
+        break;
+
+    case TORIRSRC_WORLD_HOLD:
+        gl3_ev_world_hold(renderer, command);
         break;
 
     case TORIRSRC_BEGIN_2D:

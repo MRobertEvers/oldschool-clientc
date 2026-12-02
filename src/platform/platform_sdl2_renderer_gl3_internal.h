@@ -20,6 +20,7 @@
 #include "platform/platform_sdl2_renderer_gl3.h"
 
 #include "core/trspk_atlas.h"
+#include "platform/platform_gl_world_hold.h"
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
 #include "core/trspk_batch32.h"
@@ -426,6 +427,8 @@ struct ToriPlatformSDL2_Renderer_GL3
     /* Render target used when the pixel limit makes the render buffer smaller
      * than the output rect; blitted onto it at the end of the frame. */
     GLuint scale_fbo;
+    /* The held world picture (TORIRSRC_WORLD_HOLD, platform_gl_world_hold.u.h). */
+    struct PlatformGLWorldHold world_hold;
     GLuint scale_color_texture;
     GLuint scale_depth_stencil;
     int scale_fbo_w;
