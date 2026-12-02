@@ -1699,6 +1699,7 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SR
 	$(REPO_ROOT)/3rd/toridraw/*.h \
 	$(SRC_DIR)/platform/platform_web_worker_io.* $(SRC_DIR)/platform/platform_worker_io.h \
 	$(SRC_DIR)/platform/platform_worker_io_exec.c $(SRC_DIR)/platform/platform_map_keys.* \
+	$(SRC_DIR)/platform/platform_worker_thread.* $(SRC_DIR)/platform/platform_worker_host.* \
 	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
 	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
 	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h)) | cksum | cut -d' ' -f1)
@@ -1714,6 +1715,7 @@ WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/
 	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c \
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
+	platform/platform_worker_thread.c platform/platform_worker_host.c \
 	taskworker/taskworker_worker_main.c
 # The world rebuild's worker half builds a scene: the world builder, the
 # World, the painter, the scene and model code, the record decoders, as the

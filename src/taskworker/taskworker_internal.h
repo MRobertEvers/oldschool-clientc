@@ -28,6 +28,7 @@
 #include "taskworker/taskworker.h"
 
 #include "platform/platform_worker.h"
+#include "platform/platform_worker_thread.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -167,6 +168,14 @@ struct TaskWorker_Service
         void (*free_value)(void*);
     } inline_kept[TASKWORKER_PROGRAM_KEPT_MAX];
     int inline_kept_count;
+    /* The worker thread (platform_worker_thread.h), this service its TASKS
+     * channel's sender: the App's (TaskWorker_ServiceUseThread), or one of
+     * its own made at the first need (`owns_thread`). `worker` is the
+     * thread's platform worker while this channel holds it, NULL otherwise;
+     * `thread_generation` the start the program was last configured for. */
+    struct ToriPlatform_WorkerThread* thread;
+    int owns_thread;
+    uint32_t thread_generation;
     struct Platform_Worker* worker;
     int budget_asked;
     struct Platform_WorkerBudget budget;

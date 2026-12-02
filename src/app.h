@@ -697,6 +697,9 @@ struct App
      *  conversation goes to a worker thread only from a task on the
      *  background (deferred) queue, and never in a frame-locked run. */
     struct TaskWorker_Service* workers;
+    /* The platform's worker thread (platform/platform_worker_thread.h): the
+     * service above is its TASKS channel, the IO executor its IO channel. */
+    struct ToriPlatform_WorkerThread* worker_thread;
     /** The pending index: every live continuation (on background_runner), found by
      *  what it is for and cancelled by key or scope; it holds no data of its
      *  own (game/rs_pending.h; app/app_continuation.h). */

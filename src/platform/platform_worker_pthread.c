@@ -1,7 +1,9 @@
 /*
  * A worker as a native thread (macOS, Linux, Android). See platform_worker.h.
  *
- * One pthread hosting one worker program (TaskWorker_Program). Two lists of
+ * One pthread running the worker thread's host (platform_worker_host.c: the
+ * task runner's TaskWorker program and the IO harness's commands, one
+ * channel each, platform_worker_thread.h). Two lists of
  * blocks under one mutex: the game thread appends to `in` and takes from
  * `out`, the worker the reverse. The game thread never waits on the worker
  * for more than the append it is making; the worker sleeps on the condition
@@ -9,6 +11,7 @@
  */
 #include "platform/platform_worker.h"
 
+#include "platform/platform_worker_host.h"
 #include "taskworker/taskworker.h"
 
 #include <assert.h>
@@ -150,7 +153,7 @@ worker_main(void* arg)
 {
     struct Platform_Worker* worker = arg;
     struct ToriMem_Cap* cap = ToriMem_WorkerCap();
-    struct TaskWorker_Program* volatile program = NULL;
+    struct ToriPlatform_WorkerHost* volatile host = NULL;
     volatile int busy = 0;
     jmp_buf out;
 
@@ -179,7 +182,7 @@ worker_main(void* arg)
     /* Everything the program allocates is held to the cap; the mailbox's
      * own lists (grown under the lock) are not. */
     ToriMem_CapEnterThread(cap);
-    program = TaskWorker_ProgramNew();
+    host = ToriPlatform_WorkerHost_New();
     ToriMem_CapEnterThread(NULL);
     for( ;; )
     {
@@ -205,20 +208,20 @@ worker_main(void* arg)
 
         ToriMem_CapEnterThread(cap);
         for( int i = 0; i < worker->taken.count; i++ )
-            TaskWorker_ProgramMessage(program, worker->taken.items[i]);
+            ToriPlatform_WorkerHost_Message(host, worker->taken.items[i]);
         worker->taken.count = 0;
 
-        busy = TaskWorker_ProgramTurn(program, TASKWORKER_TURN_SLICE_US);
+        busy = ToriPlatform_WorkerHost_Turn(host);
         ToriMem_CapEnterThread(NULL);
 
         pthread_mutex_lock(&worker->lock);
-        while( (reply = TaskWorker_ProgramTakeReply(program)) )
+        while( (reply = ToriPlatform_WorkerHost_TakeReply(host)) )
             list_push(&worker->out, reply);
         pthread_mutex_unlock(&worker->lock);
     }
     list_free_all(&worker->taken);
     ToriMem_CapEnterThread(cap);
-    TaskWorker_ProgramFree(program);
+    ToriPlatform_WorkerHost_Free(host);
     ToriMem_CapEnterThread(NULL);
     t_worker_out = NULL;
     return NULL;

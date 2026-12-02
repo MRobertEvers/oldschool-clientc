@@ -27,6 +27,7 @@
  */
 #include "platform/platform_worker.h"
 
+#include "platform/platform_worker_host.h"
 #include "taskworker/taskworker.h"
 
 #include <assert.h>
@@ -162,7 +163,7 @@ worker_main(void* arg)
 {
     struct Platform_Worker* worker = arg;
     struct ToriMem_Cap* cap = ToriMem_WorkerCap();
-    struct TaskWorker_Program* volatile program = NULL;
+    struct ToriPlatform_WorkerHost* volatile host = NULL;
     volatile int busy = 0;
     jmp_buf out;
 
@@ -186,7 +187,7 @@ worker_main(void* arg)
         return 0;
     }
     ToriMem_CapEnterThread(cap);
-    program = TaskWorker_ProgramNew();
+    host = ToriPlatform_WorkerHost_New();
     ToriMem_CapEnterThread(NULL);
     for( ;; )
     {
@@ -219,14 +220,14 @@ worker_main(void* arg)
 
         ToriMem_CapEnterThread(cap);
         for( int i = 0; i < worker->taken.count; i++ )
-            TaskWorker_ProgramMessage(program, worker->taken.items[i]);
+            ToriPlatform_WorkerHost_Message(host, worker->taken.items[i]);
         worker->taken.count = 0;
 
-        busy = TaskWorker_ProgramTurn(program, TASKWORKER_TURN_SLICE_US);
+        busy = ToriPlatform_WorkerHost_Turn(host);
         ToriMem_CapEnterThread(NULL);
 
         EnterCriticalSection(&worker->lock);
-        while( (reply = TaskWorker_ProgramTakeReply(program)) )
+        while( (reply = ToriPlatform_WorkerHost_TakeReply(host)) )
         {
             if( worker->killed )
                 ToriMem_Free(ToriMem_Net(), reply);
@@ -237,7 +238,7 @@ worker_main(void* arg)
     }
     list_free_all(&worker->taken);
     ToriMem_CapEnterThread(cap);
-    TaskWorker_ProgramFree(program);
+    ToriPlatform_WorkerHost_Free(host);
     ToriMem_CapEnterThread(NULL);
     t_worker_out = NULL;
     return 0;

@@ -222,7 +222,7 @@ struct TaskWorker_Wire
     int32_t code;         /* OPEN: the kind; SEND, REPLY: the op */
     int32_t flags;        /* REPLY: TASKWORKER_REPLY_CLOSED */
     int32_t size;         /* payload bytes after the header */
-    int32_t reserved;     /* keeps the payload 8-aligned */
+    int32_t channel;      /* the worker thread's channel (platform_worker_thread.h): 0 = TASKS; keeps the payload 8-aligned */
 };
 
 enum TaskWorker_WireWhat
@@ -982,6 +982,14 @@ TaskWorker_ServiceNew(struct TaskWorker_StoreConfig const* config);
  * (TASKWORKER_IMPL_TEST_SERIAL, above). Only the tests make one. */
 struct TaskWorker_Service*
 TaskWorker_ServiceNewTest(struct TaskWorker_StoreConfig const* config);
+
+/* Send on the App's worker thread (platform_worker_thread.h: this service is
+ * its TASKS channel) instead of one of the service's own. Before any use. */
+struct ToriPlatform_WorkerThread;
+void
+TaskWorker_ServiceUseThread(
+    struct TaskWorker_Service* service,
+    struct ToriPlatform_WorkerThread* thread);
 
 /* Stops its worker; every client must have closed first (asserts). */
 void

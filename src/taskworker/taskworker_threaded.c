@@ -42,12 +42,36 @@ TaskWorker_ServiceNewTest(struct TaskWorker_StoreConfig const* config)
     return service;
 }
 
+void
+TaskWorker_ServiceUseThread(
+    struct TaskWorker_Service* service,
+    struct ToriPlatform_WorkerThread* thread)
+{
+    assert(service);
+    assert(thread);
+    assert(!service->thread);
+    service->thread = thread;
+}
+
+/* The worker thread this service sends on: the App's, else its own. */
+static struct ToriPlatform_WorkerThread*
+service_thread(struct TaskWorker_Service* service)
+{
+    if( !service->thread )
+    {
+        service->thread = ToriPlatform_WorkerThread_New();
+        service->owns_thread = 1;
+    }
+    return service->thread;
+}
+
+/* The TASKS channel lets go of the thread (it stops when no channel holds it). */
 static void
 service_stop_worker(struct TaskWorker_Service* service)
 {
     if( !service->worker )
         return;
-    Platform_Worker_Stop(service->worker);
+    ToriPlatform_WorkerThread_Release(service->thread, TORIPLATFORM_WORKER_CHANNEL_TASKS);
     service->worker = NULL;
     service->stats.workers_stopped++;
 }
@@ -60,6 +84,8 @@ TaskWorker_ServiceFree(struct TaskWorker_Service* service)
     for( int i = 0; i < service->conversation_count; i++ )
         assert(!service->conversations[i].client && "a client outlived its worker service");
     service_stop_worker(service);
+    if( service->owns_thread )
+        ToriPlatform_WorkerThread_Free(service->thread);
     TaskWorker_ProgramFree(service->inline_program);
     taskworker_inline_memo_free(service);
     ToriRS_TriggerOwner_End(&service->thread_owner, 0);
@@ -132,7 +158,7 @@ TaskWorker_ServiceKillWorker(struct TaskWorker_Service* service)
 {
     assert(service);
     assert(service->worker);
-    Platform_Worker_Kill(service->worker);
+    ToriPlatform_WorkerThread_Kill(service->thread);
 }
 
 /* Post one wire block to the worker. MOVES it. Callers post only to a worker
@@ -144,7 +170,7 @@ service_post(
     struct TaskWorker_Wire* wire)
 {
     assert(service->worker);
-    Platform_Worker_Post(service->worker, wire, taskworker_wire_total(wire));
+    ToriPlatform_WorkerThread_Post(service->thread, TORIPLATFORM_WORKER_CHANNEL_TASKS, wire);
 }
 
 static void service_lose_worker(struct TaskWorker_Service* service);
@@ -156,7 +182,7 @@ taskworker_threaded_worker_alive(struct TaskWorker_Service* service)
 {
     if( !service->worker )
         return 0;
-    if( Platform_Worker_State(service->worker) == PLATFORM_WORKER_DEAD )
+    if( ToriPlatform_WorkerThread_State(service->thread) == PLATFORM_WORKER_DEAD )
     {
         service_lose_worker(service);
         return 0;
@@ -176,7 +202,7 @@ taskworker_threaded_admits(
         return 0;
     if( !service->budget_asked )
     {
-        Platform_Worker_Budget(&service->budget);
+        service->budget = *ToriPlatform_WorkerThread_Budget(service_thread(service));
         service->budget_asked = 1;
         if( service->budget.workers <= 0 )
             service->stats.no_worker = 1;
@@ -204,20 +230,29 @@ taskworker_threaded_worker(
         return NULL;
     if( !service->worker )
     {
-        struct TaskWorker_Wire* config;
+        uint32_t generation = 0;
 
-        TaskWorker_PrepareStatics();
-        service->worker = Platform_Worker_Start(service->budget.heap_bytes);
+        /* The thread's start makes the statics ready (TaskWorker_PrepareStatics). */
+        service->worker =
+            ToriPlatform_WorkerThread_Acquire(service_thread(service), TORIPLATFORM_WORKER_CHANNEL_TASKS, &generation);
         if( !service->worker )
         {
             service->worker_lost = 1;
             return NULL;
         }
-        service->stats.workers_started++;
-        config = TaskWorker_Threaded_BlockWire(
-            TaskWorker_Threaded_BlockCopy(&service->config, (int)sizeof(service->config)));
-        config->what = TASKWORKER_WIRE_CONFIG;
-        service_post(service, config);
+        /* A thread started since the program was configured (by this channel
+         * or another) has a program that has not been: CONFIG first. */
+        if( generation != service->thread_generation )
+        {
+            struct TaskWorker_Wire* config;
+
+            service->thread_generation = generation;
+            service->stats.workers_started++;
+            config = TaskWorker_Threaded_BlockWire(
+                TaskWorker_Threaded_BlockCopy(&service->config, (int)sizeof(service->config)));
+            config->what = TASKWORKER_WIRE_CONFIG;
+            service_post(service, config);
+        }
     }
     return service->worker;
 }
@@ -312,7 +347,7 @@ service_lose_worker(struct TaskWorker_Service* service)
     service->stats.lost++;
     service->worker_lost = 1;
     /* What it had sent and was not taken goes with it. */
-    while( (wire = Platform_Worker_Take(service->worker)) )
+    while( (wire = ToriPlatform_WorkerThread_Take(service->thread, TORIPLATFORM_WORKER_CHANNEL_TASKS)) )
         ToriMem_Free(ToriMem_Net(), wire);
     service_stop_worker(service);
     while( service->conversation_count > 0 )
@@ -360,12 +395,12 @@ TaskWorker_ServicePump(
                 ToriRS_Trigger_Fire(&client->wake);
         }
     }
-    if( Platform_Worker_State(service->worker) == PLATFORM_WORKER_DEAD )
+    if( ToriPlatform_WorkerThread_State(service->thread) == PLATFORM_WORKER_DEAD )
     {
         service_lose_worker(service);
         return;
     }
-    while( (wire = Platform_Worker_Take(service->worker)) )
+    while( (wire = ToriPlatform_WorkerThread_Take(service->thread, TORIPLATFORM_WORKER_CHANNEL_TASKS)) )
     {
         struct TaskWorker_Conversation* c;
         struct TaskWorker_Client* client;

@@ -12,6 +12,7 @@
 #include "app/app_record_thumbs.h"
 #include "app/app_internal.h"
 #include "platform/platform_window.h"
+#include "platform/platform_worker_thread.h"
 #include "taskworker/taskworker.h"
 #include "app/app_frame_phases.h"
 #include "platform/platform_web_telemetry.h"
@@ -1509,6 +1510,8 @@ App_PumpAsync(
      * test built by hand has no service (App_Init makes it). */
     if( app->workers )
         TaskWorker_ServicePump(app->workers, !App_FrameLocked(), PlatformWindow_Ticks64());
+    if( app->worker_thread )
+        ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, !App_FrameLocked());
     main_passes_before = app->packet_runner.telemetry.passes;
     background_passes_before = app->background_runner.telemetry.passes;
     booting_before = RS_ClientPhase_Booting(&app->phase);

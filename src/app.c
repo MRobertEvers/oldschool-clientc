@@ -19,6 +19,7 @@
 #include "editor/editor_lanerecs.h"
 #include "engine/cs2_opcode_dialect.h"
 #include "platform/platform_window.h"
+#include "platform/platform_worker_thread.h"
 #include "taskworker/taskworker.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
@@ -368,6 +369,10 @@ app_workers_init(
     if( disk && disk->directory )
         snprintf(store.dir, sizeof(store.dir), "%s", disk->directory);
     app->workers = TaskWorker_ServiceNew(&store);
+    /* The platform's worker thread: the task runner is one channel on it
+     * (the service), the IO executor's commands another. */
+    app->worker_thread = ToriPlatform_WorkerThread_New();
+    TaskWorker_ServiceUseThread(app->workers, app->worker_thread);
     ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
     app->frame_runner.io->workers = app->workers;
     app->packet_runner.io->workers = app->workers;
@@ -1686,6 +1691,8 @@ App_Shutdown(struct App* app)
     }
     TaskWorker_ServiceFree(app->workers);
     app->workers = NULL;
+    ToriPlatform_WorkerThread_Free(app->worker_thread);
+    app->worker_thread = NULL;
     /* The queues are gone, so no packet task is left to finish. */
     GameProtoExec_TaskPoolFree();
     App_PendingFree(app);

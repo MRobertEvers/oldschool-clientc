@@ -1,11 +1,12 @@
 /*
- * The worker module's entry (torirs_worker_module.js / .wasm): one worker
- * program (taskworker.h), driven by torirs_worker.js in a Web Worker. This
- * module links the worker program, the pairs, the cache format, the world
+ * The worker module's entry (torirs_worker_module.js / .wasm): the worker
+ * thread's host (platform/platform_worker_host.h: the task runner's worker
+ * program, taskworker.h, and the IO harness's commands, a channel each),
+ * driven by torirs_worker.js in a Web Worker. This module links the worker program, the pairs, the cache format, the world
  * builder and the loading path, and nothing of the App, the network or a
  * renderer: a worker half that named one would not link here.
  *
- * The program is this module's one root: one module instance is one worker.
+ * The host is this module's one root: one module instance is one worker.
  * Its runner (TaskWorker_ProgramRunner) is the game thread's loading path --
  * Assets, loaders, load tasks, the dat2 provider -- linked from the page's
  * objects (makefile WEB_WORKER_ARCHIVE).
@@ -13,18 +14,19 @@
 #include "mem/torimem_rscache.h"
 #include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem_libs.h"
+#include "platform/platform_worker_host.h"
 #include "taskworker/taskworker.h"
 
 #include <assert.h>
 #include <emscripten.h>
 #include <stdint.h>
 
-static struct TaskWorker_Program* s_program;
+static struct ToriPlatform_WorkerHost* s_host;
 
 EMSCRIPTEN_KEEPALIVE void
 tw_start(uint32_t cap_bytes)
 {
-    assert(!s_program);
+    assert(!s_host);
     /* The program's allocations are counted against the worker cap: its
      * peak is what the page reads (tw_cap_peak). The module's memory is
      * linked at most PLATFORM_WORKER_HEAP_MAX (128 MB): there the heap ends
@@ -48,31 +50,31 @@ tw_start(uint32_t cap_bytes)
      * cap counts them as it counts the client's (main.c installs it too). */
     ToriMem_InstallHMap();
     TaskWorker_PrepareStatics();
-    s_program = TaskWorker_ProgramNew();
+    s_host = ToriPlatform_WorkerHost_New();
 }
 
 /* A wire block that arrived (TaskWorker_Threaded_WireNew'd by the script). Taken. */
 EMSCRIPTEN_KEEPALIVE void
 tw_message(struct TaskWorker_Wire* wire)
 {
-    assert(s_program);
-    TaskWorker_ProgramMessage(s_program, wire);
+    assert(s_host);
+    ToriPlatform_WorkerHost_Message(s_host, wire);
 }
 
 /* One turn: 1 when a half can still run. */
 EMSCRIPTEN_KEEPALIVE int
 tw_turn(void)
 {
-    assert(s_program);
-    return TaskWorker_ProgramTurn(s_program, TASKWORKER_TURN_SLICE_US);
+    assert(s_host);
+    return ToriPlatform_WorkerHost_Turn(s_host);
 }
 
 /* A reply to post, or 0; the script copies it out and frees it. */
 EMSCRIPTEN_KEEPALIVE struct TaskWorker_Wire*
 tw_take_reply(void)
 {
-    assert(s_program);
-    return TaskWorker_ProgramTakeReply(s_program);
+    assert(s_host);
+    return ToriPlatform_WorkerHost_TakeReply(s_host);
 }
 
 /* A wire block's bytes in all, header included. */
@@ -87,8 +89,8 @@ tw_wire_total(struct TaskWorker_Wire const* wire)
 EMSCRIPTEN_KEEPALIVE void
 tw_store_replaced(void)
 {
-    assert(s_program);
-    TaskWorker_ProgramStoreReplaced(s_program);
+    assert(s_host);
+    TaskWorker_ProgramStoreReplaced(ToriPlatform_WorkerHost_Program(s_host));
 }
 
 /* The most the program has held, and what it holds now (ToriMem_WorkerCap). */
@@ -107,8 +109,8 @@ tw_cap_live(void)
 EMSCRIPTEN_KEEPALIVE int
 tw_hosted(void)
 {
-    assert(s_program);
-    return TaskWorker_ProgramHosted(s_program);
+    assert(s_host);
+    return TaskWorker_ProgramHosted(ToriPlatform_WorkerHost_Program(s_host));
 }
 
 int
