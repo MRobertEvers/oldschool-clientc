@@ -30,6 +30,13 @@
  *     it waits carries on when the read lands, its writes through that
  *     context going nowhere and its other, live context still written.
  *
+ *   - The World Map continuation (Task_WorldMapContinuation): one per map
+ *     element however many ops ask; it applies the map to the element when
+ *     it lands and redraws; an interface closed before it lands cancels it
+ *     and nothing is applied, nothing left queued or listed; a map closed and
+ *     reopened makes a new one whose wait joins the one load; a logout
+ *     cancels it.
+ *
  *   make -C src test-tasks-scripts
  */
 
@@ -44,6 +51,8 @@
 #include "game/task_cs2_run.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/torirs_types.h"
+#include "game/rs_worldmap.h"
 #include "game/rs_gameproto_exec.h"
 #include "game/rs_server_state.h"
 #include "inv/inv_manager.h"
@@ -407,6 +416,205 @@ test_a_pack_hands_its_models_to_one_task(void)
     CHECK(queued_all(fx.app) == 0, "the pack task did not end");
     CHECK(!App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_PACK_MODELS, GROUP << 16),
         "the ended pack task is still listed");
+    fixture_free(&fx);
+}
+
+/* ---- the World Map continuation ------------------------------------------ */
+
+#define WM_GROUP 595
+#define WM_SURFACE ((WM_GROUP << 16) | 7)
+
+/* Interface 595 as the tree holds it: a root and its world map element. */
+static void
+wm_open(struct Fixture* fx)
+{
+    struct UITreeNodeSpec spec;
+    int32_t root;
+
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_RS_LAYER;
+    spec.component_id = WM_GROUP << 16;
+    spec.width = 400;
+    spec.height = 300;
+    root = UITree_Push(fx->app->tree, -1, &spec);
+    memset(&spec, 0, sizeof(spec));
+    spec.type = UIELEM_BUILTIN_WORLDMAP;
+    spec.component_id = WM_SURFACE;
+    spec.width = 400;
+    spec.height = 300;
+    if( root < 0 || UITree_Push(fx->app->tree, root, &spec) < 0 )
+        abort();
+}
+
+/* The interface closed as the client closes one (app_slot_reclaim): the
+ * group's nodes go and its pending work is cancelled. */
+static void
+wm_close(struct Fixture* fx)
+{
+    UITree_ReclaimInterfaceGroup(fx->app->tree, WM_GROUP);
+    App_MountsGroupClosed(fx->app, WM_GROUP);
+}
+
+/* What the boot publishes: two areas, the first the main one, with no
+ * composite half. */
+static struct ToriRS_WorldMapAreas*
+wm_publish_areas(struct Fixture* fx)
+{
+    struct ToriRS_WorldMapAreas* areas = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*areas));
+
+    assert(areas);
+    areas->areas = ToriMem_Calloc(ToriMem_Assets(), 2, sizeof(*areas->areas));
+    assert(areas->areas);
+    areas->count = 2;
+    areas->areas[0].id = 0;
+    areas->areas[0].is_main = 1;
+    areas->areas[0].external_name = ToriMem_Strdup(ToriMem_Assets(), "Gielinor Surface");
+    areas->areas[1].id = 1;
+    areas->areas[1].external_name = ToriMem_Strdup(ToriMem_Assets(), "Ancient Cavern");
+    CacheProvider_WorldMapSet(fx->app->provider, areas);
+    return areas;
+}
+
+static struct AssetKey
+wm_key(void)
+{
+    return AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_WORLDMAP);
+}
+
+static void
+test_worldmap_one_continuation_per_element(void)
+{
+    struct Fixture fx;
+
+    printf("TEST: world map ops ask for the map: one continuation for the element, however many ask\n");
+    fixture_init(&fx);
+    app_tasks_scripts_bind_host(fx.app);
+    wm_open(&fx);
+    (void)wm_publish_areas(&fx);
+
+    fx.app->host.worldmap_continuation(fx.app);
+    fx.app->host.worldmap_continuation(fx.app);
+    fx.app->host.worldmap_continuation(fx.app);
+    CHECK(App_WorldMapContinuationPending(fx.app), "no World Map continuation is pending for the element");
+    CHECK(queued_all(fx.app) == 1, "three asks made %d tasks, not one", queued_all(fx.app));
+    CHECK(queued(fx.app->packet_runner.queue) == 0, "the main queue was given work");
+    step_parallel(&fx);
+    CHECK(g_started == 1 && g_last_started.kind == ASSET_KIND_CONFIG && g_last_started.id == 0 &&
+              g_last_started.variant == ASSET_CONFIG_WORLDMAP,
+        "the continuation did not ask the assets table for the world map");
+    CHECK(queued_all(fx.app) == 1, "the continuation ended before the map came");
+    CHECK(!RS_WorldMap_IsLoaded(fx.app->host.worldmap), "the map is loaded before it came");
+    wm_close(&fx);
+    step_parallel(&fx);
+    fixture_free(&fx);
+}
+
+static void
+test_worldmap_lands_and_applies(void)
+{
+    struct Fixture fx;
+    struct ToriRS_WorldMapAreas* areas;
+    struct ToriRS_WorldMapArea const* area_before;
+
+    printf("TEST: the map lands: the continuation applies it to the element and redraws\n");
+    fixture_init(&fx);
+    app_tasks_scripts_bind_host(fx.app);
+    wm_open(&fx);
+    areas = wm_publish_areas(&fx);
+    CHECK(RS_WorldMap_Sync(fx.app->host.worldmap), "the areas are not usable before the composite");
+    area_before = RS_WorldMap_CurrentArea(fx.app->host.worldmap);
+
+    fx.app->host.worldmap_continuation(fx.app);
+    step_parallel(&fx);
+    /* The decode's last step: the composite filled in place. */
+    areas->composite_loaded = 1;
+    RedrawRequest_Clear(&fx.app->redraw_request);
+    Assets_Finished(fx.app->assets, wm_key(), true);
+    step_parallel(&fx);
+    CHECK(queued_all(fx.app) == 0, "the continuation did not end once the map came");
+    CHECK(!App_WorldMapContinuationPending(fx.app), "the ended continuation is still listed");
+    CHECK(RS_WorldMap_IsLoaded(fx.app->host.worldmap), "the map was not applied");
+    CHECK(RedrawRequest_Pending(&fx.app->redraw_request), "applying the map asked for no redraw");
+    CHECK(RS_WorldMap_CurrentArea(fx.app->host.worldmap) == area_before,
+        "the area the scripts pointed the map at changed when the map applied");
+    fixture_free(&fx);
+}
+
+static void
+test_worldmap_closed_before_it_lands(void)
+{
+    struct Fixture fx;
+    struct ToriRS_WorldMapAreas* areas;
+
+    printf("TEST: the map's interface closed before the map came: cancelled, nothing applied, nothing left\n");
+    fixture_init(&fx);
+    app_tasks_scripts_bind_host(fx.app);
+    wm_open(&fx);
+    areas = wm_publish_areas(&fx);
+
+    fx.app->host.worldmap_continuation(fx.app);
+    step_parallel(&fx);
+    wm_close(&fx);
+    CHECK(!App_WorldMapContinuationPending(fx.app), "the closed element's continuation is still pending");
+    step_parallel(&fx);
+    CHECK(queued_all(fx.app) == 0, "the cancelled continuation did not exit");
+    /* The load is the table's and goes on: it lands with no one to apply it. */
+    areas->composite_loaded = 1;
+    Assets_Finished(fx.app->assets, wm_key(), true);
+    step_parallel(&fx);
+    CHECK(!RS_WorldMap_IsLoaded(fx.app->host.worldmap), "a cancelled continuation applied the map");
+    CHECK(RS_Pending_Count(fx.app->pending, APP_CONTINUATION_WORLDMAP) == 0, "a continuation is still listed");
+    fixture_free(&fx);
+}
+
+static void
+test_worldmap_reopened_joins_the_one_load(void)
+{
+    struct Fixture fx;
+    struct ToriRS_WorldMapAreas* areas;
+
+    printf("TEST: a map closed and reopened while it loads: a new continuation, one load, the newest applies\n");
+    fixture_init(&fx);
+    app_tasks_scripts_bind_host(fx.app);
+    wm_open(&fx);
+    areas = wm_publish_areas(&fx);
+
+    fx.app->host.worldmap_continuation(fx.app);
+    step_parallel(&fx);
+    CHECK(g_started == 1, "the first open started %d loads", g_started);
+    wm_close(&fx);
+    wm_open(&fx);
+    fx.app->host.worldmap_continuation(fx.app);
+    CHECK(App_WorldMapContinuationPending(fx.app), "the reopened element has no continuation");
+    step_parallel(&fx);
+    CHECK(g_started == 1, "the reopen started a second load (%d)", g_started);
+    CHECK(queued_all(fx.app) == 1, "%d tasks after the reopen, not the new one alone", queued_all(fx.app));
+    areas->composite_loaded = 1;
+    Assets_Finished(fx.app->assets, wm_key(), true);
+    step_parallel(&fx);
+    CHECK(queued_all(fx.app) == 0, "the reopened map's continuation did not end");
+    CHECK(RS_WorldMap_IsLoaded(fx.app->host.worldmap), "the reopened map was not applied");
+    fixture_free(&fx);
+}
+
+static void
+test_worldmap_logout_cancels(void)
+{
+    struct Fixture fx;
+
+    printf("TEST: a logout (or a world hop) while the map loads cancels its continuation\n");
+    fixture_init(&fx);
+    app_tasks_scripts_bind_host(fx.app);
+    wm_open(&fx);
+    (void)wm_publish_areas(&fx);
+
+    fx.app->host.worldmap_continuation(fx.app);
+    step_parallel(&fx);
+    /* App_Logout's cancel (app_net.c). */
+    (void)RS_Pending_Cancel(fx.app->pending, RS_PendingScope_All());
+    step_parallel(&fx);
+    CHECK(queued_all(fx.app) == 0, "the continuation outlived the logout");
+    CHECK(!RS_WorldMap_IsLoaded(fx.app->host.worldmap), "a cancelled continuation applied the map");
     fixture_free(&fx);
 }
 
@@ -1017,6 +1225,11 @@ main(void)
     test_a_clear_outlives_an_obj_model();
     test_a_cold_obj_model_keeps_the_scripts_pose();
     test_a_typed_burst_keeps_every_key();
+    test_worldmap_one_continuation_per_element();
+    test_worldmap_lands_and_applies();
+    test_worldmap_closed_before_it_lands();
+    test_worldmap_reopened_joins_the_one_load();
+    test_worldmap_logout_cancels();
 
     if( g_failures )
     {

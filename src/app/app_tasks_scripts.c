@@ -40,6 +40,11 @@
  *                          models, npc configs and player kit its widgets
  *                          name, then the bind the bake did when they were
  *                          awaited before it.
+ *   Task_WorldMapContinuation
+ *                          any worldmap_* / mel_* op while the world map's
+ *                          composite half is not resident: the map, then
+ *                          the map element takes it (the op answered as
+ *                          the reference does while its map loads).
  *
  * A newer set on the same widget cancels the older task (the latest set
  * wins: RS_CS2Host.widget_visual_cancel). A task keeps no pointer across a
@@ -476,7 +481,174 @@ app_tasks_scripts_bind_host(struct App* app)
     app->host.widget_obj_model_continuation = app_cs2_widget_obj_model_continuation;
     app->host.pack_models_continuation = app_cs2_pack_models_continuation;
     app->host.widget_visual_cancel = app_cs2_widget_visual_cancel;
+    app->host.worldmap_continuation = app_cs2_worldmap_continuation;
     app->host.assets = app->assets;
+}
+
+/* ---- Task_WorldMapContinuation ------------------------------------------- */
+
+/*
+ * The world map's composite half (its surface, icons and overview: struct
+ * ToriRS_WorldMapAreas), asked for by a world map op that found it missing
+ * (RS_CS2Host.worldmap_continuation). The op has already answered what the
+ * reference answers while its map loads, and the map element draws the
+ * reference's loading bar (app_worldmap_build_tiles); this task waits for the
+ * map through the assets table -- whose decode is sliced on the deferred
+ * queue -- and when it lands applies it to the map (RS_WorldMap_ApplyComposite)
+ * if the element it was asked for is still there, and redraws. The reference
+ * raises nothing when its map finishes loading: its scripts poll
+ * WORLDMAP_ISLOADED on a timer (worldmap_overlay, script1713), and so do the
+ * cache's here.
+ *
+ * Keyed on the tree's world map element (RS_PendingKey_Component(its
+ * component id, its group's close serial)): one per element, so a script that
+ * asks fifty times makes one task; the element's interface closing cancels it
+ * (RS_PendingScope_Group, App_MountsGroupClosed) and a reopened map, a new
+ * close serial, makes its own, whose wait joins the load already running (the
+ * table makes one load). A map op with no element in the tree (a script run
+ * before the map's interface exists) keys on RS_PendingKey_Id(0, 0), and its
+ * task applies whatever element is there when the map lands. A logout cancels
+ * every one. The task holds no pointer: the element is looked up again by its
+ * ref and close serial, and the map state is the host's.
+ */
+
+/* The tree's world map element, as a continuation's target: its node, its
+ * component id and its group's close serial when asked. component_id -1 when
+ * the tree has none. */
+static struct AppScriptWidget
+app_worldmap_element(struct App* app)
+{
+    struct AppScriptWidget w;
+    int32_t const idx = app->tree->worldmap_index;
+
+    assert(app->tree);
+    memset(&w, 0, sizeof(w));
+    w.component_id = -1;
+    w.group = -1;
+    if( idx < 0 || app->tree->components[idx].freed || app->tree->components[idx].component_id < 0 )
+        return w;
+    w.component_id = app->tree->components[idx].component_id;
+    w.group = (w.component_id >> 16) & 0xffff;
+    w.close_serial = UITree_GroupCloseSerial(app->tree, w.group);
+    w.ref = UITree_RefAt(app->tree, idx);
+    return w;
+}
+
+static struct RS_PendingKey
+app_worldmap_element_key(struct AppScriptWidget const* w)
+{
+    if( w->component_id < 0 )
+        return RS_PendingKey_Id(0, 0);
+    return RS_PendingKey_Component(w->component_id, w->close_serial);
+}
+
+/* Is the element still the one the map was asked for? Its node is live, still
+ * the world map, and its group has not been closed since. */
+static bool
+app_worldmap_element_live(
+    struct App* app,
+    struct AppScriptWidget const* w)
+{
+    int32_t idx;
+
+    if( w->component_id < 0 )
+        return true;
+    if( UITree_GroupCloseSerial(app->tree, w->group) != w->close_serial )
+        return false;
+    idx = UITree_ResolveRef(app->tree, w->ref);
+    return idx >= 0 && app->tree->components[idx].type == UIELEM_BUILTIN_WORLDMAP;
+}
+
+struct Task_WorldMapContinuation
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct RS_Continuation cont;
+    struct App* app;
+    struct AppScriptWidget element;
+};
+
+static int
+Task_WorldMapContinuation_Run(
+    struct ToriRS_Task* base,
+    struct ToriRS_IOBatch* io)
+{
+    struct Task_WorldMapContinuation* self = (struct Task_WorldMapContinuation*)base;
+    struct App* app = self->app;
+
+    (void)io;
+    PT_BEGIN(&self->pt);
+
+    /* The whole map, id 0: its areas are the boot's, so this is the composite
+     * half (task_dat2_worldmap_load.c). */
+    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_WORLDMAP));
+
+    /* Its interface closed while it loaded (or a logout). */
+    if( RS_Continuation_Cancelled(&self->cont) )
+        PT_EXIT(&self->pt);
+    /* Closed some other way: the node went, or its group was taken down
+     * with a parent's. */
+    if( !app_worldmap_element_live(app, &self->element) )
+        PT_EXIT(&self->pt);
+    /* A load that failed leaves the map loading, as the reference's stays
+     * under 100 with nothing to show. */
+    if( !RS_Continuation_AssetHere(&self->cont) )
+        PT_EXIT(&self->pt);
+    /* Landed, so resident: the map takes it, and its next draw is the map. */
+    if( !RS_WorldMap_ApplyComposite(app->host.worldmap) )
+        PT_EXIT(&self->pt);
+    RedrawRequest_Raise(&app->redraw_request);
+
+    PT_END(&self->pt);
+}
+
+static void
+Task_WorldMapContinuation_Free(struct ToriRS_Task* base)
+{
+    struct Task_WorldMapContinuation* self = (struct Task_WorldMapContinuation*)base;
+    App_ContinuationRelease(self->app, &self->cont);
+    ToriMem_Free(ToriMem_Process(), self);
+}
+
+static struct ToriRS_TaskVTable Task_WorldMapContinuation_VTable = {
+    .run = Task_WorldMapContinuation_Run,
+    .free = Task_WorldMapContinuation_Free,
+};
+
+void
+app_cs2_worldmap_continuation(void* user)
+{
+    struct App* app = (struct App*)user;
+    struct Task_WorldMapContinuation* task;
+    struct AppScriptWidget element;
+    struct RS_PendingKey key;
+
+    assert(app);
+    assert(app->tree);
+    element = app_worldmap_element(app);
+    key = app_worldmap_element_key(&element);
+    /* One per element: the element already holds its request. */
+    if( RS_Pending_Find(app->pending, APP_CONTINUATION_WORLDMAP, key) )
+        return;
+    task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_WorldMapContinuation_VTable;
+    strncpy(task->task.name, "WorldMapContinuation", sizeof(task->task.name) - 1);
+    task->app = app;
+    task->element = element;
+    PT_INIT(&task->pt);
+    App_ContinuationDetach(app, &task->task, &task->cont, APP_CONTINUATION_WORLDMAP, key, -1);
+}
+
+bool
+App_WorldMapContinuationPending(struct App* app)
+{
+    struct AppScriptWidget element;
+
+    assert(app);
+    assert(app->tree);
+    element = app_worldmap_element(app);
+    return RS_Pending_Find(app->pending, APP_CONTINUATION_WORLDMAP, app_worldmap_element_key(&element)) != NULL;
 }
 
 /* ---- the latest set wins -------------------------------------------------- */

@@ -413,6 +413,16 @@ app_cs2_widget_visual_cancel(
     void* user,
     int component_id);
 
+/* RS_CS2Host.worldmap_continuation: one World Map continuation for the tree's
+ * world map element, unless one is pending for it (Task_WorldMapContinuation). */
+void
+app_cs2_worldmap_continuation(void* user);
+
+/* Is a World Map continuation pending for the tree's world map element (or,
+ * with none in the tree, the element-less one)? For tests and the trace. */
+bool
+App_WorldMapContinuationPending(struct App* app);
+
 /* Is a script's visual task of `kind` (enum AppScriptContinuationKind) pending for
  * `component_id`? For tests and later packets. */
 bool
@@ -430,6 +440,9 @@ enum AppScriptContinuationKind
     /* A pack a script baked (the COMPONENT yield): its models. Keyed on the
      * group's root component. */
     APP_CONTINUATION_SCRIPT_PACK_MODELS,
+    /* A world map op: the map's composite half. Keyed on the world map
+     * element (Task_WorldMapContinuation). */
+    APP_CONTINUATION_WORLDMAP,
 };
 
 #endif /* SRC_APP_APP_TASKS_H */
