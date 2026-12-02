@@ -25,6 +25,9 @@
 #include "torirsserver/wire/core/wire_runclientscript.h"
 #include "streams/player_info_write.h"
 #include "streams/npc_info_write.h"
+#include "streams/npc_info_layout.h"
+#include "streams/player_info_layout.h"
+#include "streams/worldentity_info_layout.h"
 #include "streams/face_write.h"
 
 #include "net/isaac.h"
@@ -951,6 +954,25 @@ srv_wire_revision(struct ToriRSServerPlayer const* player)
     return wire->revision;
 }
 
+/** RSProt's PLAYER_INFO layout for this viewer's revision, NULL where the
+ *  server writes PLAYER_INFO by hand (230, 239). */
+static PlayerInfoV6Write const*
+player_layout_for(struct ToriRSServerPlayer const* viewer)
+{
+    return player_info_v6_write(rsprot_osrs(srv_wire_revision(viewer)));
+}
+
+/** Can this viewer's PLAYER_INFO carry `block` (RSPROT_PLAYER_INFO_B_*)? */
+static int
+player_layout_has(
+    struct ToriRSServerPlayer const* viewer,
+    int block)
+{
+    PlayerInfoV6Write const* lay = player_layout_for(viewer);
+
+    return lay && lay->bit[block] != 0;
+}
+
 /** Does this player's world speak the v5 entity streams? */
 static int
 wire_is_v5(struct ToriRSServerPlayer* player)
@@ -1544,6 +1566,79 @@ wev_tracked_index(
  * a 1-byte "count = 0" every tick to every client would be pure noise, and the
  * existing packet-sequence selftests pin its absence.
  */
+
+/* The spawn's position: the 4-axis transform applied to (0,0,0,0), so the
+ * "delta" is the position itself -- in fine units from THIS observer's
+ * build-area origin, as Jagex's server sends it (RSProx 4281: hulls at
+ * 6176,6400 in a scene based at 1864,2096). The client keeps it scene-local
+ * and shifts it on every rebuild (deob client.java, class467.method10438), so
+ * the moves that follow stay plain deltas. */
+static void
+wev_put_spawn_fine(
+    struct RsprotBuf* buf,
+    struct ToriRSServerPlayer const* player,
+    struct ToriRSServerVessel const* vessel)
+{
+    int const origin_fx = ToriRSServer_SceneOrigin(player->zone_x) * 128;
+    int const origin_fz = ToriRSServer_SceneOrigin(player->zone_z) * 128;
+
+    wev_put_transform(buf, vessel->fine_x - origin_fx, 0, vessel->fine_z - origin_fz,
+                      vessel->angle & 0x7ff);
+}
+
+/*
+ * WORLDENTITY_INFO's records at any revision RSProt lays out
+ * (worldentity_info_layout.c, from spec/streams/worldentity_info.ini): the
+ * spawn record's fields in their wire order, the update's flag byte, and the
+ * extended blocks (the op mask, the sequence) in theirs, each with its
+ * transform. The 239 wire writes its own through the payload hooks.
+ */
+static WorldEntityInfoV7Write const*
+we_layout_for(struct ToriRSServerPlayer const* player)
+{
+    return worldentity_info_v7_write(rsprot_osrs(srv_wire_revision(player)));
+}
+
+static uint32_t
+we_layout_bit(
+    WorldEntityInfoV7Write const* lay,
+    int block)
+{
+    for( int i = 0; i < lay->ext_count; i++ )
+    {
+        if( lay->ext[i].block == block )
+            return lay->ext[i].bit;
+    }
+    assert(0 && "a world entity block the layout does not have");
+    return 0;
+}
+
+/* The extended blocks `flags` names, in the layout's order. */
+static void
+we_layout_put_ext(
+    struct RsprotBuf* buf,
+    WorldEntityInfoV7Write const* lay,
+    int flags,
+    int op_mask,
+    int seq_id,
+    int seq_delay)
+{
+    for( int i = 0; i < lay->ext_count; i++ )
+    {
+        RsprotWeExtWriteBlock const* b = &lay->ext[i];
+
+        if( !(flags & (int)b->bit) )
+            continue;
+        if( b->block == RSPROT_WE_EXT_OPS )
+            b->put[0](buf, op_mask);
+        else
+        {
+            b->put[0](buf, seq_id & 0xffff);
+            b->put[1](buf, seq_delay & 0xff);
+        }
+    }
+}
+
 void
 ToriRSServer_SendWorldEntityInfo(struct ToriRSServerPlayer* player)
 {
@@ -1560,13 +1655,15 @@ ToriRSServer_SendWorldEntityInfo(struct ToriRSServerPlayer* player)
     int kept_teleport_stamps[TORIRSSERVER_WEV_VIEW_MAX];
     int kept_count = 0;
     const struct ToriRSServerWirePayload* pl;
+    WorldEntityInfoV7Write const* we_lay;
 
     assert(player);
     srv = player->world;
     if( !srv || !wire_is_v5(player) )
         return;
     pl = wire_payload(player);
-    if( !pl || !pl->wev_spawn_scalars )
+    we_lay = we_layout_for(player);
+    if( !we_lay && (!pl || !pl->wev_spawn_scalars) )
         return;
 
     /* Everything live with a view id, lowest first, that this observer is not
@@ -1628,7 +1725,8 @@ ToriRSServer_SendWorldEntityInfo(struct ToriRSServerPlayer* player)
 
             if( vessel->seq_id >= 0 &&
                 player->wev_seq_stamps[i] != vessel->seq_stamp )
-                flags |= ToriRSServer_WireWevSeqFlag(pl);
+                flags |= we_lay ? (int)we_layout_bit(we_lay, RSPROT_WE_EXT_SEQUENCE)
+                                : ToriRSServer_WireWevSeqFlag(pl);
         int teleport = player->wev_teleport_stamps[i] != vessel->teleport_stamp;
         if( dx == 0 && dz == 0 && dangle == 0 && !teleport )
         {
@@ -1636,7 +1734,10 @@ ToriRSServer_SendWorldEntityInfo(struct ToriRSServerPlayer* player)
              * (the count addresses it positionally) and there is nothing to
              * say about it. */
             rsprot_p1(&buf, 1);
-            rsprot_p1(&buf, flags);
+            if( we_lay )
+                we_lay->ext_flag(&buf, flags);
+            else
+                rsprot_p1(&buf, flags);
         }
         else
         {
@@ -1645,9 +1746,14 @@ ToriRSServer_SendWorldEntityInfo(struct ToriRSServerPlayer* player)
              * discontinuity used to reset interpolation coherently. */
             rsprot_p1(&buf, teleport ? 3 : 2);
             wev_put_transform(&buf, dx, 0, dz, dangle);
-            rsprot_p1(&buf, flags);
+            if( we_lay )
+                we_lay->ext_flag(&buf, flags);
+            else
+                rsprot_p1(&buf, flags);
         }
-        if( flags && pl->wev_seq )
+        if( we_lay )
+            we_layout_put_ext(&buf, we_lay, flags, 0, vessel->seq_id, vessel->seq_delay);
+        else if( flags && pl->wev_seq )
             pl->wev_seq(&buf, vessel->seq_id, vessel->seq_delay);
         else if( flags )
         {
@@ -1684,39 +1790,63 @@ ToriRSServer_SendWorldEntityInfo(struct ToriRSServerPlayer* player)
         assert(zones_z <= 15);
 
         rsprot_p2_12(&buf, vessel->view_id);
-        /* updateFlags: the op-mask bit (0x2; 0x1 at 242). Sent on every spawn so the
-         * entity's right-click ops are stated once, at the only point the
-         * client has nothing to fall back on. */
-        if( pl->wev_spawn_header )
-            pl->wev_spawn_header(&buf, ToriRSServer_WireWevOpsFlag(pl),
-                                 ((zones_x & 0xf) << 4) | (zones_z & 0xf),
-                                 vessel->priority, vessel->config_id);
+        if( we_lay )
+        {
+            /* The layout's fields in its order. The op-mask block is sent on
+             * every spawn, so the entity's right-click ops are stated once, at
+             * the only point the client has nothing to fall back on. */
+            int const ops_bit = (int)we_layout_bit(we_lay, RSPROT_WE_EXT_OPS);
+
+            for( int f = 0; f < we_lay->spawn_count; f++ )
+            {
+                RsprotWeSpawnWriteItem const* item = &we_lay->spawn[f];
+
+                switch( item->item )
+                {
+                case RSPROT_WE_SPAWN_ID:
+                    item->put(&buf, vessel->config_id);
+                    break;
+                case RSPROT_WE_SPAWN_PRIORITY:
+                    item->put(&buf, vessel->priority);
+                    break;
+                case RSPROT_WE_SPAWN_SIZE_PACKED:
+                    item->put(&buf, ((zones_x & 0xf) << 4) | (zones_z & 0xf));
+                    break;
+                case RSPROT_WE_SPAWN_EXT_FLAGS:
+                    item->put(&buf, ops_bit);
+                    break;
+                case RSPROT_WE_SPAWN_FINE:
+                    wev_put_spawn_fine(&buf, player, vessel);
+                    break;
+                case RSPROT_WE_SPAWN_EXT_PAYLOAD:
+                    we_layout_put_ext(&buf, we_lay, ops_bit, TORIRSSERVER_WEV_OP_MASK_ALL, 0, 0);
+                    break;
+                default:
+                    /* SIZE_X, SIZE_Z and LEVEL are older records' fields. */
+                    assert(0 && "a spawn field this server does not write");
+                    break;
+                }
+            }
+        }
         else
         {
-            rsprot_p1(&buf, 0x2);
-            pl->wev_spawn_scalars(
-                &buf, ((zones_x & 0xf) << 4) | (zones_z & 0xf), vessel->priority,
-                vessel->config_id);
+            /* updateFlags: the op-mask bit (0x2; 0x1 at 242). Sent on every spawn so the
+             * entity's right-click ops are stated once, at the only point the
+             * client has nothing to fall back on. */
+            if( pl->wev_spawn_header )
+                pl->wev_spawn_header(&buf, ToriRSServer_WireWevOpsFlag(pl),
+                                     ((zones_x & 0xf) << 4) | (zones_z & 0xf),
+                                     vessel->priority, vessel->config_id);
+            else
+            {
+                rsprot_p1(&buf, 0x2);
+                pl->wev_spawn_scalars(
+                    &buf, ((zones_x & 0xf) << 4) | (zones_z & 0xf), vessel->priority,
+                    vessel->config_id);
+            }
+            wev_put_spawn_fine(&buf, player, vessel);
+            pl->wev_op_mask(&buf, TORIRSSERVER_WEV_OP_MASK_ALL);
         }
-        /* The spawn transform is the same 4-axis bitfield applied to
-         * (0,0,0,0), so the "delta" here is the position itself -- in fine
-         * units from THIS observer's build-area origin, as Jagex's server
-         * sends it (RSProx 4281: hulls at 6176,6400 in a scene based at
-         * 1864,2096). The client keeps it scene-local and shifts it on every
-         * rebuild (deob client.java, class467.method10438), so the moves that
-         * follow stay plain deltas. */
-        {
-            int const origin_fx = ToriRSServer_SceneOrigin(player->zone_x) * 128;
-            int const origin_fz = ToriRSServer_SceneOrigin(player->zone_z) * 128;
-
-            wev_put_transform(
-                &buf,
-                vessel->fine_x - origin_fx,
-                0,
-                vessel->fine_z - origin_fz,
-                vessel->angle & 0x7ff);
-        }
-        pl->wev_op_mask(&buf, TORIRSSERVER_WEV_OP_MASK_ALL);
 
         kept_ids[kept_count] = vessel->view_id;
         kept_serials[kept_count] = vessel->serial;
@@ -2592,14 +2722,16 @@ ToriRSServer_SendIfClearinv(
     if( !wire_is_v5(player) )
         return;
     open_packet(&buf, 4);
-    /* IfClearInvDecoder: gCombinedIdAlt2 at 239, a plain gCombinedId at 241,
-     * COM_2143 at 242 (RSProt if_clearinv). */
-    if( srv_wire_revision(player) >= 242 )
-        rsprot_p4_2143(&buf, uid);
-    else if( srv_wire_revision(player) >= 241 )
-        rsprot_p4_1234(&buf, uid);
-    else
-        ToriRSServer_IfStateEncodeClearinv(&buf, uid);
+    {
+        const struct ToriRSServerWirePayload* pl = wire_payload(player);
+
+        /* The wire's (RSProt's codec for its revision), else 239's
+         * gCombinedIdAlt2. */
+        if( pl && pl->if_clearinv )
+            pl->if_clearinv(&buf, uid);
+        else
+            ToriRSServer_IfStateEncodeClearinv(&buf, uid);
+    }
     flush(player, &buf, OP_IF_CLEARINV, 0);
 }
 
@@ -4343,6 +4475,10 @@ put_inv_slot(
     rsprot_p2_12(buf, item->obj_id + 1);
 }
 
+/* The most slots one UPDATE_INV_FULL carries: RSProt's codec bound
+ * (MSG_UPDATE_INV_FULL_MAX_SLOTS); the bank's 1220 are well inside it. */
+#define SRV_INV_FULL_SLOTS_MAX 4096
+
 void
 ToriRSServer_SendInvFull(
     struct ToriRSServerPlayer* player,
@@ -4360,7 +4496,23 @@ ToriRSServer_SendInvFull(
     {
         const struct ToriRSServerWirePayload* pl = wire_payload(player);
 
-        if( pl && pl->inv_header && pl->inv_slot )
+        if( pl && pl->inv_full )
+        {
+            /* `obj_id >= 0` is occupancy, as below. */
+            static int obj_ids[SRV_INV_FULL_SLOTS_MAX];
+            static int counts[SRV_INV_FULL_SLOTS_MAX];
+
+            assert(slot_count <= SRV_INV_FULL_SLOTS_MAX);
+            for( int i = 0; i < slot_count; i++ )
+            {
+                const struct ToriRSServerItem* it = slots ? &slots[i] : NULL;
+
+                obj_ids[i] = (it && it->obj_id >= 0) ? it->obj_id : -1;
+                counts[i] = it ? it->count : 0;
+            }
+            pl->inv_full(&buf, component, container, obj_ids, counts, slot_count);
+        }
+        else if( pl && pl->inv_header && pl->inv_slot )
         {
             pl->inv_header(&buf, PKT_NAME_UPDATE_INV_FULL, component, container,
                            slot_count);
@@ -4426,6 +4578,27 @@ ToriRSServer_SendInvPartial(
     if( dirty == 0 )
         return;
     open_packet(&buf, 8192);
+    if( wire_payload(player) && wire_payload(player)->inv_partial )
+    {
+        static int slot_ids[32];
+        static int obj_ids[32];
+        static int counts[32];
+        int changed = 0;
+
+        /* `dirty` is one bit per slot, so at most 32 change. */
+        for( int i = 0; i < slot_count && i < 32; i++ )
+        {
+            if( !(dirty & (1u << i)) )
+                continue;
+            slot_ids[changed] = i;
+            obj_ids[changed] = slots[i].obj_id >= 0 ? slots[i].obj_id : -1;
+            counts[changed] = slots[i].count;
+            changed++;
+        }
+        wire_payload(player)->inv_partial(&buf, component, container, slot_ids, obj_ids, counts,
+                                          changed);
+    }
+    else
     {
         const struct ToriRSServerWirePayload* pl = wire_payload(player);
         int const v5 = pl && pl->inv_header && pl->inv_slot;
@@ -5149,28 +5322,17 @@ ToriRSServer_SendSetPlayerOp(
     struct RsprotBuf buf;
 
     open_packet(&buf, 64);
-    if( srv_wire_revision(player) >= 242 )
     {
-        /* RSProt set_player_op's 242 row: g1Alt3 priority == 1, g1Alt2 id,
-         * then the text. */
-        rsprot_p1_sub128(&buf, primary ? 1 : 0);
-        rsprot_p1_neg(&buf, slot);
-        rsprot_pjstr(&buf, text ? text : "");
-    }
-    else if( srv_wire_revision(player) >= 241 )
-    {
-        /* SetPlayerOpDecoder (RSProx osrs-241): g1Alt3 id, gjstr op (NUL),
-         * g1 priority == 1. The slot leads transformed and the priority
-         * TRAILS the text. */
-        rsprot_p1_sub128(&buf, slot);
-        rsprot_pjstr(&buf, text ? text : "");
-        rsprot_p1(&buf, primary ? 1 : 0);
-    }
-    else
-    {
-        rsprot_p1(&buf, slot);
-        rsprot_p1(&buf, primary ? 1 : 0);
-        put_text_nl(&buf, text ? text : "");
+        const struct ToriRSServerWirePayload* pl = wire_payload(player);
+
+        if( pl && pl->set_player_op )
+            pl->set_player_op(&buf, slot, primary, text);
+        else
+        {
+            rsprot_p1(&buf, slot);
+            rsprot_p1(&buf, primary ? 1 : 0);
+            put_text_nl(&buf, text ? text : "");
+        }
     }
     flush(player, &buf, OP_SET_PLAYER_OP, 1);
 }
@@ -5458,33 +5620,21 @@ ToriRSServer_SendMapAnimSpecific(
     /* CoordInBuildArea.packedMedium: zoneX << 16 | zoneZ << 8 | xInZone << 4 |
      * zInZone, where zoneX/zoneZ are the zone's corner TILE in the build area
      * (a multiple of 8) -- and `pos` is already the two nibbles. */
-    if( srv_wire_revision(player) >= 242 )
     {
-        /* RSProt map_anim_specific's 242 row: g2 id, g1Alt3 height, g2 delay,
-         * g3Alt1 (little-endian) coord. */
-        rsprot_p2_12(&buf, event->id & 0xffff);
-        rsprot_p1_sub128(&buf, event->src_height & 0xff);
-        rsprot_p2_12(&buf, event->start_delay & 0xffff);
-        rsprot_p3_321(&buf,
-                     ((base_x & 0xf8) << 16) | ((base_z & 0xf8) << 8) | (event->pos & 0x77));
-    }
-    else if( srv_wire_revision(player) >= 241 )
-    {
-        /* MapAnimSpecificDecoder (RSProx osrs-241): g2Alt3 id, g2 delay,
-         * g1Alt3 height, g3Alt2 coord -- the codec row 3rd/rsprot/packets/
-         * map_anim_specific.c carries for 241, which the client reads. */
-        rsprot_p2_21_add128(&buf, event->id & 0xffff);
-        rsprot_p2_12(&buf, event->start_delay & 0xffff);
-        rsprot_p1_sub128(&buf, event->src_height & 0xff);
-        rsprot_p3_132(&buf,
-                     ((base_x & 0xf8) << 16) | ((base_z & 0xf8) << 8) | (event->pos & 0x77));
-    }
-    else
-    {
-        rsprot_p1_neg(&buf, event->src_height & 0xff);
-        rsprot_p2_12_add128(&buf, event->id & 0xffff);
-        rsprot_p3_132(&buf, ((base_x & 0xf8) << 16) | ((base_z & 0xf8) << 8) | (event->pos & 0x77));
-        rsprot_p2_12_add128(&buf, event->start_delay & 0xffff);
+        const struct ToriRSServerWirePayload* pl = wire_payload(player);
+
+        if( pl && pl->map_anim_specific )
+            pl->map_anim_specific(&buf, event->id & 0xffff, event->src_height & 0xff,
+                                  event->start_delay & 0xffff,
+                                  ((base_x & 0xf8) << 16) | ((base_z & 0xf8) << 8) |
+                                      (event->pos & 0x77));
+        else
+        {
+            rsprot_p1_neg(&buf, event->src_height & 0xff);
+            rsprot_p2_12_add128(&buf, event->id & 0xffff);
+            rsprot_p3_132(&buf, ((base_x & 0xf8) << 16) | ((base_z & 0xf8) << 8) | (event->pos & 0x77));
+            rsprot_p2_12_add128(&buf, event->start_delay & 0xffff);
+        }
     }
     flush(player, &buf, OP_MAP_ANIM_SPECIFIC, 0);
 }
@@ -5851,7 +6001,8 @@ player_extended_v5(struct ToriRSServer* srv, struct ToriRSServerPlayer* viewer,
                     ext.spotanims[i].height_delay = subject->spotanims[i].height_delay;
                 }
             }
-            if( (subject->masks & TORIRSSERVER_PMASK_FACE_ANGLE) && srv_wire_revision(viewer) >= 241 )
+            if( (subject->masks & TORIRSSERVER_PMASK_FACE_ANGLE) &&
+                player_layout_has(viewer, RSPROT_PLAYER_INFO_B_FACING) )
             {
                 /* `p_faceangle`: the FACING block's angle kind (deob
                  * class64.method1691 kind 2), which replaces whatever the
@@ -5875,7 +6026,9 @@ player_extended_v5(struct ToriRSServer* srv, struct ToriRSServerPlayer* viewer,
              * 4591 rev 242, [0]). Revision 239's writer has neither of the
              * first two blocks.
              */
-            if( entering && viewer == subject && srv_wire_revision(viewer) >= 241 )
+            if( entering && viewer == subject &&
+                player_layout_has(viewer, RSPROT_PLAYER_INFO_B_NAME_EXTRAS) &&
+                player_layout_has(viewer, RSPROT_PLAYER_INFO_B_PLAYER_RESET) )
             {
                 ext.has_name_extras = 1;
                 ext.name_before = "";
@@ -5906,7 +6059,8 @@ player_extended_v5(struct ToriRSServer* srv, struct ToriRSServerPlayer* viewer,
                 ext.face.size_x = size_x < 15 ? size_x : 15;
                 ext.face.size_z = size_z < 15 ? size_z : 15;
             }
-            if( (subject->masks & TORIRSSERVER_PMASK_TRANSPARENCY) && srv_wire_revision(viewer) >= 241 )
+            if( (subject->masks & TORIRSSERVER_PMASK_TRANSPARENCY) &&
+                player_layout_has(viewer, RSPROT_PLAYER_INFO_B_TRANSPARENCY) )
             {
                 ext.has_transparency = 1;
                 ext.transparency_start_cycle = subject->transparency_start_cycle;
@@ -7394,76 +7548,42 @@ put_npc_extended_v5(
 }
 
 
-/* ------------------------------------------------------------------ */
-/* Revision 241 npc extended info                                      */
-/* ------------------------------------------------------------------ */
-
 /*
- * The npc extended-info block at revision 241 (NPC_INFO_SMALL_V6), a copy of
- * put_npc_extended_v5 changed to RSProx osrs-241's NpcInfoClient: every flag
- * renumbered, the block order reshuffled, most byte transforms changed, and a
- * trailing loop byte on each spot anim. The client's 241 reader
- * (src/net/rev/osrs241/osrs241_entity_info.c, npc_extended) is the mirror.
- *
- * Order (RSProx 241 processExtendedInfo): SPOTANIM, FREEZE, EXACT_MOVE,
- * BODY_CUSTOMISATION_V3, LEVEL_CHANGE, HEAD_CUSTOMISATION, HEADBARS,
- * SEQUENCE, BODY_CUSTOMISATION_V2, TINTING, BODY_CUSTOMISATION_V4, FACING,
- * HEADICON_CUSTOMISATION, SAY, TRANSPARENCY, NAME_CHANGE, OPS,
- * TRANSFORMATION, HITMARKS, BAS_CHANGE.
+ * NPC_INFO's extended info, at any revision RSProt lays out (npc_info_layout.c,
+ * generated from the same spec/streams/npc_info.ini rows as the client's
+ * reader): which flag bit each block has, the continuation bits, the block
+ * order, every field's byte transform. Nothing here names a revision. What
+ * the server sends -- which blocks, and their values -- is decided here once.
  */
-enum
-{
-    V241_NEXT_BYTE_1 = 0x10,
-    V241_NEXT_BYTE_2 = 0x2000,
-    V241_NEXT_BYTE_3 = 0x40000,
-
-    V241_NPC_TRANSFORMATION = 0x2,
-    V241_NPC_SPOTANIM = 0x4,
-    V241_NPC_SEQUENCE = 0x8,
-    V241_NPC_FACING = 0x20,
-    V241_NPC_SAY = 0x40,
-    V241_NPC_OPS = 0x100,
-    V241_NPC_EXACT_MOVE = 0x200,
-    V241_NPC_LEVEL_CHANGE = 0x800,
-    V241_NPC_TINTING = 0x4000,
-    V241_NPC_TRANSPARENCY = 0x8000,
-    V241_NPC_HITMARKS = 0x10000,
-    V241_NPC_HEADICON_CUSTOMISATION = 0x800000,
-    V241_NPC_BODY_CUSTOMISATION = 0x1000000, /* RSProx BODY_CUSTOMISATION_V3 */
-    V241_NPC_HEADBARS = 0x2000000,
-    V241_NPC_BAS_CHANGE = 0x400000,
-};
-
 static void
-v241_put_extended_flag(struct RsprotBuf* buf, uint32_t flag)
+npc_layout_put_flag(
+    struct RsprotBuf* buf,
+    NpcInfoV6Write const* lay,
+    uint32_t flag)
 {
-    /* Each continuation bit lives in the byte BEFORE the one it announces, so
-     * the widest is decided first. */
-    if( flag & 0xff000000u )
-        flag |= V241_NEXT_BYTE_3;
-    if( flag & 0xffff0000u )
-        flag |= V241_NEXT_BYTE_2;
-    if( flag & 0xffffff00u )
-        flag |= V241_NEXT_BYTE_1;
-
+    /* ext[i] sits in byte i and announces byte i + 1; the widest is decided
+     * first, because setting it widens the word the next test reads. */
+    for( int i = 2; i >= 0; i-- )
+    {
+        if( lay->ext[i] && (flag & (0xffffffffu << (8 * (i + 1)))) )
+            flag |= lay->ext[i];
+    }
     rsprot_p1(buf, (int32_t)(flag & 0xff));
-    if( flag & V241_NEXT_BYTE_1 )
-        rsprot_p1(buf, (int32_t)((flag >> 8) & 0xff));
-    if( flag & V241_NEXT_BYTE_2 )
-        rsprot_p1(buf, (int32_t)((flag >> 16) & 0xff));
-    if( flag & V241_NEXT_BYTE_3 )
-        rsprot_p1(buf, (int32_t)((flag >> 24) & 0xff));
+    for( int i = 0; i < 3 && lay->ext[i] && (flag & lay->ext[i]); i++ )
+        rsprot_p1(buf, (int32_t)((flag >> (8 * (i + 1))) & 0xff));
 }
 
 static void
-put_npc_extended_v241(
+put_npc_extended_layout(
     struct RsprotBuf* buf,
+    NpcInfoV6Write const* lay,
     struct ToriRSServerPlayer const* recipient,
     struct ToriRSServerNpc* npc,
     int force_face_latch,
     int force_type_latch)
 {
     uint32_t const classic = npc->masks;
+    int want[RSPROT_NPC_INFO_B_COUNT] = { 0 };
     uint32_t flag = 0;
     int const hit = (classic & (TORIRSSERVER_NMASK_DAMAGE | TORIRSSERVER_NMASK_DAMAGE2)) != 0;
     struct RsprotFace face;
@@ -7471,610 +7591,337 @@ put_npc_extended_v241(
     npc_ticklog_add_face(&face, npc, has_face, force_face_latch);
     int const splat = hit && npc_shows_hitsplat(npc);
     int const headbar = npc_headbar_id(npc);
-
-    /* The same choices as put_npc_extended_v5 -- see there for each one. */
-    if( splat )
-        flag |= V241_NPC_HITMARKS;
     int const own_bar =
         (hit || (classic & TORIRSSERVER_NMASK_HEADBAR)) && headbar >= 0 && npc->max_hitpoints > 0;
     int const timed_bar = (classic & TORIRSSERVER_NMASK_TIMED_BAR) != 0;
-    if( own_bar || timed_bar )
-        flag |= V241_NPC_HEADBARS;
-    if( classic & TORIRSSERVER_NMASK_ANIM )
-        flag |= V241_NPC_SEQUENCE;
-    if( classic & TORIRSSERVER_NMASK_SAY )
-        flag |= V241_NPC_SAY;
-    if( classic & TORIRSSERVER_NMASK_TRANSPARENCY )
-        flag |= V241_NPC_TRANSPARENCY;
-    if( classic & TORIRSSERVER_NMASK_SPOTANIM )
-        flag |= V241_NPC_SPOTANIM;
-    if( (classic & TORIRSSERVER_NMASK_CHANGE_TYPE) || force_type_latch )
-        flag |= V241_NPC_TRANSFORMATION;
-    if( has_face )
-        flag |= V241_NPC_FACING;
-    if( npc_v5_sends_ops(npc, force_face_latch) )
-        flag |= V241_NPC_OPS;
-    if( classic & TORIRSSERVER_NMASK_EXACT_MOVE )
-        flag |= V241_NPC_EXACT_MOVE;
-    if( classic & TORIRSSERVER_NMASK_TINT )
-        flag |= V241_NPC_TINTING;
-    if( npc_v5_sends_level(npc, force_face_latch) )
-        flag |= V241_NPC_LEVEL_CHANGE;
-    if( npc_v5_sends_headicon(npc, force_face_latch) )
-        flag |= V241_NPC_HEADICON_CUSTOMISATION;
-    if( npc_v5_sends_body(npc, force_face_latch) )
-        flag |= V241_NPC_BODY_CUSTOMISATION;
-    if( npc_v241_sends_bas(npc, force_face_latch) )
-        flag |= V241_NPC_BAS_CHANGE;
+
+    want[RSPROT_NPC_INFO_B_HITMARKS] = splat;
+    want[RSPROT_NPC_INFO_B_HEADBARS] = own_bar || timed_bar;
+    want[RSPROT_NPC_INFO_B_SEQUENCE] = (classic & TORIRSSERVER_NMASK_ANIM) != 0;
+    want[RSPROT_NPC_INFO_B_SAY] = (classic & TORIRSSERVER_NMASK_SAY) != 0;
+    want[RSPROT_NPC_INFO_B_TRANSPARENCY] = (classic & TORIRSSERVER_NMASK_TRANSPARENCY) != 0;
+    want[RSPROT_NPC_INFO_B_SPOTANIM_LOOP] = (classic & TORIRSSERVER_NMASK_SPOTANIM) != 0;
+    want[RSPROT_NPC_INFO_B_TRANSFORMATION] =
+        (classic & TORIRSSERVER_NMASK_CHANGE_TYPE) || force_type_latch;
+    want[RSPROT_NPC_INFO_B_FACING] = has_face;
+    want[RSPROT_NPC_INFO_B_ENABLED_OPS] = npc_v5_sends_ops(npc, force_face_latch);
+    want[RSPROT_NPC_INFO_B_EXACT_MOVE] = (classic & TORIRSSERVER_NMASK_EXACT_MOVE) != 0;
+    want[RSPROT_NPC_INFO_B_TINTING] = (classic & TORIRSSERVER_NMASK_TINT) != 0;
+    want[RSPROT_NPC_INFO_B_COMBAT_LEVEL_CHANGE] = npc_v5_sends_level(npc, force_face_latch);
+    want[RSPROT_NPC_INFO_B_HEADICON_CUSTOMISATION] = npc_v5_sends_headicon(npc, force_face_latch);
+    want[RSPROT_NPC_INFO_B_BODY_CUSTOMISATION_V3] = npc_v5_sends_body(npc, force_face_latch);
+    want[RSPROT_NPC_INFO_B_BASE_ANIMATION_SET] = npc_v241_sends_bas(npc, force_face_latch);
+    for( int b = 0; b < RSPROT_NPC_INFO_B_COUNT; b++ )
+    {
+        if( !want[b] )
+            continue;
+        /* A block this revision has no bit for cannot be sent; every layout
+         * the server speaks has all of the above. */
+        assert(lay->bit[b]);
+        flag |= lay->bit[b];
+    }
     if( getenv("TORIRSSERVER_EXT_DEBUG") )
-        fprintf(stderr, "ext npc241: classic=0x%x flag=0x%x hit=%d/%d seq=%d\n", classic, flag,
-                npc->damage_type, npc->damage, npc->anim_id);
-    v241_put_extended_flag(buf, flag);
+        fprintf(stderr, "ext npc %s: classic=0x%x flag=0x%x hit=%d/%d seq=%d\n", lay->revision,
+                classic, flag, npc->damage_type, npc->damage, npc->anim_id);
+    npc_layout_put_flag(buf, lay, flag);
 
-    /* decodeSpotanim: g1Alt3 count; per entry g1Alt2 slot, g2Alt3 id,
-     * g4Alt1 (height << 16 | delay), g1 loop (1 = replay until replaced;
-     * RSProx NpcInfoClient reads `loop == 1`). */
-    if( flag & V241_NPC_SPOTANIM )
+    for( int o = 0; o < lay->order_count; o++ )
     {
-        assert(npc->spotanim_count > 0);
-        rsprot_p1_sub128(buf, npc->spotanim_count);
-        for( int i = 0; i < npc->spotanim_count; i++ )
+        int const b = lay->order[o];
+
+        if( !want[b] )
+            continue;
+        switch( b )
         {
-            struct ToriRSServerNpcSpotanim const* spot = &npc->spotanims[i];
-
-            rsprot_p1_neg(buf, spot->slot);
-            rsprot_p2_21_add128(buf, spot->id < 0 ? 65535 : spot->id);
-            rsprot_p4_4321(buf, spot->height_delay);
-            rsprot_p1(buf, spot->loop ? 1 : 0);
-        }
-    }
-    /* decodeExactMove: g1sAlt3 dx1, g1s dz1, g1sAlt1 dx2, g1sAlt1 dz2,
-     * g2Alt3 delay1, g2Alt3 delay2, g2Alt3 direction. */
-    if( flag & V241_NPC_EXACT_MOVE )
-    {
-        rsprot_p1_sub128(buf, npc->exact_dx1);
-        rsprot_p1(buf, npc->exact_dz1);
-        rsprot_p1_add128(buf, npc->exact_dx2);
-        rsprot_p1_add128(buf, npc->exact_dz2);
-        rsprot_p2_21_add128(buf, npc->exact_delay1);
-        rsprot_p2_21_add128(buf, npc->exact_delay2);
-        rsprot_p2_21_add128(buf, npc->exact_direction);
-    }
-    /* decodeBodyCustomisationV3: g1Alt3 flags; 2 = a model list
-     * (g1Alt1 count, g4Alt1 each), 1 = reset to the type's models. */
-    if( flag & V241_NPC_BODY_CUSTOMISATION )
-    {
-        if( npc->body_model_set )
-        {
-            rsprot_p1_sub128(buf, 2);
-            rsprot_p1_add128(buf, 1);
-            rsprot_p4_4321(buf, npc->body_model);
-        }
-        else
-            rsprot_p1_sub128(buf, 1);
-    }
-    /* decodeCombatLevelChange: g4. */
-    if( flag & V241_NPC_LEVEL_CHANGE )
-        rsprot_p4_1234(buf, npc->level_override);
-    /* decodeHeadbars: g1 count, then per bar smart type, smart end time
-     * (0: no target fill), smart start time, g1Alt3 start fill, and g1 end
-     * fill when the end time is not 0 -- the client runs that slide itself
-     * (`npc_headbar_timed`: Ezekiel's swords, 60 -> 0 over 390). */
-    if( flag & V241_NPC_HEADBARS )
-    {
-        /* One own bar per splat, each at the hitpoints after it and on its
-         * splat's delay (Jagex: 4,621 npc ticks with 2 splats carry 2 bars,
-         * RSProx); a bar with no splat this tick is the one current bar. */
-        int const own_bars =
-            own_bar ? (npc->hitmark_count > 0
-                           ? (npc->hitmark_count < TORIRSSERVER_HITMARK_MAX ? npc->hitmark_count
-                                                                           : TORIRSSERVER_HITMARK_MAX)
-                           : 1)
-                    : 0;
-
-        rsprot_p1(buf, own_bars + timed_bar);
-        if( own_bar )
-        {
-            int width = 0;
-            int fill = ToriRSServer_NpcHeadbarFill(npc, &width);
-
-            ToriRSServer_TicklogNpcHeadbar(npc, headbar, fill, width);
-            if( npc->hitmark_count > 0 )
+        case RSPROT_NPC_INFO_B_HEADICON_CUSTOMISATION:
+            /* The slot mask; per set slot a group and an index. */
+            lay->headicon_customisation.flag(buf, npc->headicon_mask);
+            for( int slot = 0; slot < TORIRSSERVER_NPC_HEADICON_SLOTS; slot++ )
             {
-                for( int i = 0; i < own_bars; i++ )
-                {
-                    int w = 0;
+                if( !(npc->headicon_mask & (1 << slot)) )
+                    continue;
+                lay->headicon_customisation.group(buf, npc->headicon_group[slot]);
+                lay->headicon_customisation.index(buf, npc->headicon_index[slot]);
+            }
+            break;
+        case RSPROT_NPC_INFO_B_SPOTANIM_LOOP:
+            assert(npc->spotanim_count > 0);
+            lay->spotanim_loop.count(buf, npc->spotanim_count);
+            for( int i = 0; i < npc->spotanim_count; i++ )
+            {
+                struct ToriRSServerNpcSpotanim const* spot = &npc->spotanims[i];
 
-                    rsprot_psmart1or2(buf, headbar);
-                    rsprot_psmart1or2(buf, 0);
-                    rsprot_psmart1or2(buf, npc->hitmarks[i].delay);
-                    rsprot_p1_sub128(buf, npc_headbar_fill_at(npc, npc->hitmarks[i].hp_after, &w));
+                lay->spotanim_loop.slot(buf, spot->slot);
+                lay->spotanim_loop.id(buf, spot->id < 0 ? 65535 : spot->id);
+                lay->spotanim_loop.height_delay(buf, spot->height_delay);
+                lay->spotanim_loop.loop(buf, spot->loop ? 1 : 0);
+            }
+            break;
+        case RSPROT_NPC_INFO_B_HITMARKS:
+        {
+            /* The list, and the per-viewer loot icon as one more hit. */
+            int hits = npc->hitmark_count > 0 ? npc->hitmark_count : 1;
+            int const icon_type =
+                ToriRSServer_NpcLootIconWanted(recipient->world, npc, recipient)
+                    ? ToriRSServer_HitsplatLootRestrictedIcon()
+                    : -1;
+            int icon;
+
+            if( hits > TORIRSSERVER_HITMARK_MAX )
+                hits = TORIRSSERVER_HITMARK_MAX;
+            icon = (icon_type >= 0 && hits < TORIRSSERVER_HITMARK_MAX) ? 1 : 0;
+            lay->hitmarks.count(buf, hits + icon);
+            for( int i = 0; i < hits; i++ )
+            {
+                int const damage = npc->hitmark_count > 0 ? npc->hitmarks[i].damage : npc->damage;
+                int const stated =
+                    npc->hitmark_count > 0 ? npc->hitmarks[i].type : npc->damage_type;
+                int const dealer = npc->hitmark_count > 0 ? npc->hitmarks[i].dealer_slot : -1;
+                int const max_hit = npc->hitmark_count > 0 ? npc->hitmarks[i].max_hit : 0;
+                int const damage_type = ToriRSServer_HitsplatForViewer(
+                    recipient->world, recipient, stated, damage, dealer, max_hit);
+
+                lay->hitmarks.type(buf, damage_type);
+                lay->hitmarks.value(buf, damage);
+                lay->hitmarks.delay(buf, npc->hitmark_count > 0 ? npc->hitmarks[i].delay : 0);
+                lay->hitmarks.limit(buf, 4);
+            }
+            if( icon )
+            {
+                lay->hitmarks.type(buf, icon_type);
+                lay->hitmarks.value(buf, 0);
+                lay->hitmarks.delay(buf, 0);
+                lay->hitmarks.limit(buf, 4);
+            }
+            break;
+        }
+        case RSPROT_NPC_INFO_B_SEQUENCE:
+            lay->sequence.id(buf, npc->anim_id < 0 ? 65535 : npc->anim_id);
+            lay->sequence.delay(buf, npc->anim_delay);
+            break;
+        case RSPROT_NPC_INFO_B_TRANSPARENCY:
+            /* use_start is always 1: the fade starts from `from`. */
+            lay->transparency.start(buf, npc->transparency_start_cycle & 0xffff);
+            lay->transparency.end(buf, npc->transparency_end_cycle & 0xffff);
+            lay->transparency.alpha_start(buf, npc->transparency_from & 0xff);
+            lay->transparency.alpha_end(buf, npc->transparency_to & 0xff);
+            lay->transparency.use_start(buf, 1);
+            break;
+        case RSPROT_NPC_INFO_B_BODY_CUSTOMISATION_V3:
+            /* 2: a model list of one; 1: back to the type's models. */
+            if( npc->body_model_set )
+            {
+                lay->body_customisation_v3.flag(buf, 2);
+                lay->body_customisation_v3.model_count(buf, 1);
+                lay->body_customisation_v3.model(buf, npc->body_model);
+            }
+            else
+                lay->body_customisation_v3.flag(buf, 1);
+            break;
+        case RSPROT_NPC_INFO_B_HEADBARS:
+        {
+            /* The npc's own bar (one per hit, each at the hit's delay), then a
+             * timed bar; an end time of 0x7fff removes, 0 has no end fill. */
+            int const own_bars =
+                own_bar ? (npc->hitmark_count > 0
+                               ? (npc->hitmark_count < TORIRSSERVER_HITMARK_MAX
+                                      ? npc->hitmark_count
+                                      : TORIRSSERVER_HITMARK_MAX)
+                               : 1)
+                        : 0;
+
+            lay->headbars.count(buf, own_bars + timed_bar);
+            if( own_bar )
+            {
+                int width = 0;
+                int fill = ToriRSServer_NpcHeadbarFill(npc, &width);
+
+                ToriRSServer_TicklogNpcHeadbar(npc, headbar, fill, width);
+                if( npc->hitmark_count > 0 )
+                {
+                    for( int i = 0; i < own_bars; i++ )
+                    {
+                        int w = 0;
+
+                        lay->headbars.type(buf, headbar);
+                        lay->headbars.end_time(buf, 0);
+                        lay->headbars.start_time(buf, npc->hitmarks[i].delay);
+                        lay->headbars.start_fill(
+                            buf, npc_headbar_fill_at(npc, npc->hitmarks[i].hp_after, &w));
+                    }
+                }
+                else
+                {
+                    lay->headbars.type(buf, headbar);
+                    lay->headbars.end_time(buf, 0);
+                    lay->headbars.start_time(buf, 0);
+                    lay->headbars.start_fill(buf, fill);
                 }
             }
-            else
+            if( timed_bar )
             {
-                rsprot_psmart1or2(buf, headbar);
-                rsprot_psmart1or2(buf, 0);
-                rsprot_psmart1or2(buf, 0);
-                rsprot_p1_sub128(buf, fill);
+                lay->headbars.type(buf, npc->timed_bar_type);
+                lay->headbars.end_time(buf, npc->timed_bar_end_cycle);
+                if( npc->timed_bar_end_cycle != 0x7fff )
+                {
+                    lay->headbars.start_time(buf, 0);
+                    lay->headbars.start_fill(buf, npc->timed_bar_start_fill);
+                    if( npc->timed_bar_end_cycle > 0 )
+                        lay->headbars.end_fill(buf, npc->timed_bar_end_fill);
+                }
             }
+            break;
         }
-        if( timed_bar )
+        case RSPROT_NPC_INFO_B_SAY:
+            rsprot_pjstr(buf, npc->say);
+            break;
+        case RSPROT_NPC_INFO_B_FACING:
         {
-            rsprot_psmart1or2(buf, npc->timed_bar_type);
-            rsprot_psmart1or2(buf, npc->timed_bar_end_cycle);
-        }
-        /* An end of 0x7FFF is the bar's removal, and the entry stops there
-         * (RSProx decodeHeadbars: `[headbar] id=10, removed=true`, Ocellus
-         * fading out, 4301 [986]). */
-        if( timed_bar && npc->timed_bar_end_cycle != 0x7fff )
-        {
-            rsprot_psmart1or2(buf, 0);
-            rsprot_p1_sub128(buf, npc->timed_bar_start_fill);
-            if( npc->timed_bar_end_cycle > 0 )
-                rsprot_p1(buf, npc->timed_bar_end_fill);
-        }
-    }
-    /* decodeSequence: g2Alt1 id, g1Alt1 delay. */
-    if( flag & V241_NPC_SEQUENCE )
-    {
-        rsprot_p2_21(buf, npc->anim_id < 0 ? 65535 : npc->anim_id);
-        rsprot_p1_add128(buf, npc->anim_delay);
-    }
-    /* decodeTinting: g2Alt1 start, g2 end, g1Alt1 hue, g1Alt1 saturation,
-     * g1Alt2 lightness, g1Alt3 weight. */
-    if( flag & V241_NPC_TINTING )
-    {
-        rsprot_p2_21(buf, npc->tint_start_cycle & 0xffff);
-        rsprot_p2_12(buf, npc->tint_end_cycle & 0xffff);
-        rsprot_p1_add128(buf, npc->tint_hue & 0xff);
-        rsprot_p1_add128(buf, npc->tint_saturation & 0xff);
-        rsprot_p1_neg(buf, npc->tint_lightness & 0xff);
-        rsprot_p1_sub128(buf, npc->tint_weight & 0xff);
-    }
-    /* decodeFacing: g1Alt2 header, then Face's shared payload. */
-    if( flag & V241_NPC_FACING )
-    {
-        int header = face.walk_mode | ((int)face.kind << 3) | (face.instant ? 0x40 : 0);
+            int header = face.walk_mode | ((int)face.kind << 3) | (face.instant ? 0x40 : 0);
 
-        rsprot_p1_neg(buf, header);
-        rsprot_face_write_payload(buf, &face);
-    }
-    /* decodeHeadiconCustomisation: g1 slot mask (239: g1Alt3). */
-    if( flag & V241_NPC_HEADICON_CUSTOMISATION )
-    {
-        rsprot_p1(buf, npc->headicon_mask);
-        for( int slot = 0; slot < TORIRSSERVER_NPC_HEADICON_SLOTS; slot++ )
-        {
-            int group;
-
-            if( !(npc->headicon_mask & (1 << slot)) )
-                continue;
-            group = npc->headicon_group[slot];
-            if( group < 0x8000 - 1 )
-                rsprot_p2_12(buf, group);
-            else
-                rsprot_p4_1234(buf, group | (int32_t)0x80000000);
-            rsprot_psmart1or2(buf, npc->headicon_index[slot] + 1);
+            lay->facing.flag(buf, header);
+            switch( face.kind )
+            {
+            case RSPROT_FACE_KIND_ENTITY:
+                lay->facing.entity_type(buf, face.entity_type);
+                lay->facing.index(buf, face.entity_index < 0 ? -1 : face.entity_index);
+                lay->facing.fallback_angle(buf, face.entity_fallback_angle);
+                break;
+            case RSPROT_FACE_KIND_LOC:
+                lay->facing.x(buf, face.x);
+                lay->facing.z(buf, face.z);
+                lay->facing.size(buf, (face.size_z << 4) | face.size_x);
+                break;
+            case RSPROT_FACE_KIND_ANGLE:
+                lay->facing.angle(buf, face.angle);
+                break;
+            case RSPROT_FACE_KIND_RESET:
+            default:
+                break;
+            }
+            break;
         }
-    }
-    if( flag & V241_NPC_SAY )
-        rsprot_pjstr(buf, npc->say);
-    /* decodeTransparency: g2sAlt1 start, g2s end, g1sAlt2 from, g1sAlt3 to,
-     * g1 use-start (always 1: the fade starts from `from`). */
-    if( flag & V241_NPC_TRANSPARENCY )
-    {
-        rsprot_p2_21(buf, npc->transparency_start_cycle & 0xffff);
-        rsprot_p2_12(buf, npc->transparency_end_cycle & 0xffff);
-        rsprot_p1_neg(buf, npc->transparency_from & 0xff);
-        rsprot_p1_sub128(buf, npc->transparency_to & 0xff);
-        rsprot_p1(buf, 1);
-    }
-    /* decodeEnabledOps: g1Alt1 (239: g1Alt2) -- the SHOWN ops. */
-    if( flag & V241_NPC_OPS )
-        rsprot_p1_add128(buf, 0x1f & ~npc->ops_hidden);
-    /* decodeTransformation: g2Alt2 id. */
-    if( flag & V241_NPC_TRANSFORMATION )
-    {
-        g_npc_transformation_writes++;
-        if( force_type_latch && !npc_add_requires_transformation(npc) )
-            g_npc_transformation_unrequested++;
-        rsprot_p2_12_add128(buf, force_type_latch ? npc->type : npc->change_type);
-    }
-    /* decodeHitmarks: g1Alt3 count (239: g1Alt1), four smarts per hit. The
-     * list and the per-viewer loot icon are put_npc_extended_v5's. */
-    if( splat )
-    {
-        int hits = npc->hitmark_count > 0 ? npc->hitmark_count : 1;
-        int const icon_type =
-            ToriRSServer_NpcLootIconWanted(recipient->world, npc, recipient)
-                ? ToriRSServer_HitsplatLootRestrictedIcon()
-                : -1;
-        int icon;
-
-        if( hits > TORIRSSERVER_HITMARK_MAX )
-            hits = TORIRSSERVER_HITMARK_MAX;
-        icon = (icon_type >= 0 && hits < TORIRSSERVER_HITMARK_MAX) ? 1 : 0;
-        rsprot_p1_sub128(buf, hits + icon);
-        for( int i = 0; i < hits; i++ )
-        {
-            int const damage = npc->hitmark_count > 0 ? npc->hitmarks[i].damage : npc->damage;
-            int const stated =
-                npc->hitmark_count > 0 ? npc->hitmarks[i].type : npc->damage_type;
-            int const dealer = npc->hitmark_count > 0 ? npc->hitmarks[i].dealer_slot : -1;
-            int const max_hit = npc->hitmark_count > 0 ? npc->hitmarks[i].max_hit : 0;
-            int const damage_type = ToriRSServer_HitsplatForViewer(
-                recipient->world, recipient, stated, damage, dealer, max_hit);
-
-            rsprot_psmart1or2(buf, damage_type);
-            rsprot_psmart1or2(buf, damage);
-            rsprot_psmart1or2(buf, npc->hitmark_count > 0 ? npc->hitmarks[i].delay : 0);
-            rsprot_psmart1or2(buf, 4);
+        case RSPROT_NPC_INFO_B_TINTING:
+            lay->tinting.start(buf, npc->tint_start_cycle & 0xffff);
+            lay->tinting.end(buf, npc->tint_end_cycle & 0xffff);
+            lay->tinting.hue(buf, npc->tint_hue & 0xff);
+            lay->tinting.saturation(buf, npc->tint_saturation & 0xff);
+            lay->tinting.lightness(buf, npc->tint_lightness & 0xff);
+            lay->tinting.weight(buf, npc->tint_weight & 0xff);
+            break;
+        case RSPROT_NPC_INFO_B_ENABLED_OPS:
+            /* The SHOWN ops. */
+            lay->enabled_ops.value(buf, 0x1f & ~npc->ops_hidden);
+            break;
+        case RSPROT_NPC_INFO_B_TRANSFORMATION:
+            g_npc_transformation_writes++;
+            if( force_type_latch && !npc_add_requires_transformation(npc) )
+                g_npc_transformation_unrequested++;
+            lay->transformation.value(buf, force_type_latch ? npc->type : npc->change_type);
+            break;
+        case RSPROT_NPC_INFO_B_EXACT_MOVE:
+            lay->exact_move.dx1(buf, npc->exact_dx1);
+            lay->exact_move.dz1(buf, npc->exact_dz1);
+            lay->exact_move.dx2(buf, npc->exact_dx2);
+            lay->exact_move.dz2(buf, npc->exact_dz2);
+            lay->exact_move.delay1(buf, npc->exact_delay1);
+            lay->exact_move.delay2(buf, npc->exact_delay2);
+            lay->exact_move.direction(buf, npc->exact_direction);
+            break;
+        case RSPROT_NPC_INFO_B_BASE_ANIMATION_SET:
+            /* The mask, then one id per set bit in bit order: turn left (0x1),
+             * turn right (0x2), walk (0x4), ready (0x4000). */
+            lay->base_animation_set.flag(buf, (npc->bas_turn_set ? 0x3 : 0) |
+                                                  (npc->bas_walk_set ? 0x4 : 0) |
+                                                  (npc->bas_ready_set ? 0x4000 : 0));
+            if( npc->bas_turn_set )
+            {
+                lay->base_animation_set.anims[0](buf, npc->bas_turnleft);
+                lay->base_animation_set.anims[1](buf, npc->bas_turnright);
+            }
+            if( npc->bas_walk_set )
+                lay->base_animation_set.anims[2](buf, npc->bas_walk);
+            if( npc->bas_ready_set )
+                lay->base_animation_set.anims[14](buf, npc->bas_ready);
+            break;
+        case RSPROT_NPC_INFO_B_COMBAT_LEVEL_CHANGE:
+            lay->combat_level_change.value(buf, npc->level_override);
+            break;
+        default:
+            /* want[] names only the blocks above. */
+            assert(0);
+            break;
         }
-        if( icon )
-        {
-            rsprot_psmart1or2(buf, icon_type);
-            rsprot_psmart1or2(buf, 0);
-            rsprot_psmart1or2(buf, 0);
-            rsprot_psmart1or2(buf, 4);
-        }
-    }
-    /* decodeBaseAnimationSet: g4Alt1 mask, then one id per set bit in bit
-     * order. The turn, walk and ready anims are the ones ever overridden
-     * here, and an empty mask is the reset (the client takes every unset
-     * stance from the npc's type). */
-    if( flag & V241_NPC_BAS_CHANGE )
-    {
-        rsprot_p4_4321(buf, (npc->bas_turn_set ? 0x3 : 0) | (npc->bas_walk_set ? 0x4 : 0) |
-                              (npc->bas_ready_set ? 0x4000 : 0));
-        /* decodeBaseAnimationSet: turn left g2Alt1 (0x1), turn right g2
-         * (0x2), walk g2Alt2 (0x4), ..., ready g2 (0x4000), in bit order. */
-        if( npc->bas_turn_set )
-        {
-            rsprot_p2_21(buf, npc->bas_turnleft);
-            rsprot_p2_12(buf, npc->bas_turnright);
-        }
-        if( npc->bas_walk_set )
-            rsprot_p2_12_add128(buf, npc->bas_walk);
-        if( npc->bas_ready_set )
-            rsprot_p2_12(buf, npc->bas_ready);
     }
 }
 
-/* ------------------------------------------------------------------ */
-/* Revision 242 npc extended info                                      */
-/* ------------------------------------------------------------------ */
-
-/*
- * The npc extended-info block at revision 242, a copy of put_npc_extended_v241
- * changed to RSProt's npc_info osrs242 (3rd/rsprot/spec/streams/npc_info.ini,
- * from RSProx 8c514346's NpcInfoClient): every flag renumbered, new
- * continuation bits, the block order reshuffled and every block's transforms
- * new; no block's field order changed.
- *
- * Order: HEADICON_CUSTOMISATION, SPOTANIM, HITMARKS, SEQUENCE, TRANSPARENCY,
- * HEAD_CUSTOMISATION, BODY_CUSTOMISATION_V3, HEADBARS, SAY, NAME_CHANGE,
- * FACING, TINTING, FREEZE, OPS, TRANSFORMATION, BODY_CUSTOMISATION_V2,
- * EXACT_MOVE, BAS_CHANGE, BODY_CUSTOMISATION_V4, LEVEL_CHANGE.
- */
-enum
-{
-    V242_NEXT_BYTE_1 = 0x4,
-    V242_NEXT_BYTE_2 = 0x400,
-    V242_NEXT_BYTE_3 = 0x200000,
-
-    V242_NPC_SPOTANIM = 0x1,
-    V242_NPC_SEQUENCE = 0x2,
-    V242_NPC_SAY = 0x10,
-    V242_NPC_FACING = 0x20,
-    V242_NPC_TRANSFORMATION = 0x80,
-    V242_NPC_TINTING = 0x100,
-    V242_NPC_EXACT_MOVE = 0x800,
-    V242_NPC_TRANSPARENCY = 0x1000,
-    V242_NPC_LEVEL_CHANGE = 0x4000,
-    V242_NPC_OPS = 0x8000,
-    V242_NPC_HEADICON_CUSTOMISATION = 0x40000,
-    V242_NPC_HITMARKS = 0x400000,
-    V242_NPC_BAS_CHANGE = 0x800000,
-    V242_NPC_HEADBARS = 0x1000000,
-    V242_NPC_BODY_CUSTOMISATION = 0x2000000, /* RSProx BODY_CUSTOMISATION_V3 */
-};
-
+/* One low-resolution ADD record, in the layout's field order. */
 static void
-v242_put_extended_flag(struct RsprotBuf* buf, uint32_t flag)
-{
-    /* Each continuation bit lives in the byte BEFORE the one it announces, so
-     * the widest is decided first. */
-    if( flag & 0xff000000u )
-        flag |= V242_NEXT_BYTE_3;
-    if( flag & 0xffff0000u )
-        flag |= V242_NEXT_BYTE_2;
-    if( flag & 0xffffff00u )
-        flag |= V242_NEXT_BYTE_1;
-
-    rsprot_p1(buf, (int32_t)(flag & 0xff));
-    if( flag & V242_NEXT_BYTE_1 )
-        rsprot_p1(buf, (int32_t)((flag >> 8) & 0xff));
-    if( flag & V242_NEXT_BYTE_2 )
-        rsprot_p1(buf, (int32_t)((flag >> 16) & 0xff));
-    if( flag & V242_NEXT_BYTE_3 )
-        rsprot_p1(buf, (int32_t)((flag >> 24) & 0xff));
-}
-
-static void
-put_npc_extended_v242(
+npc_put_add_record_layout(
     struct RsprotBuf* buf,
-    struct ToriRSServerPlayer const* recipient,
-    struct ToriRSServerNpc* npc,
-    int force_face_latch,
-    int force_type_latch)
+    NpcInfoV6Write const* lay,
+    struct ToriRSServerNpc const* npc,
+    int client_slot,
+    int extended,
+    int dx,
+    int dz)
 {
-    uint32_t const classic = npc->masks;
-    uint32_t flag = 0;
-    int const hit = (classic & (TORIRSSERVER_NMASK_DAMAGE | TORIRSSERVER_NMASK_DAMAGE2)) != 0;
-    struct RsprotFace face;
-    int const has_face = npc_face_block(&face, recipient, npc, force_face_latch);
-    npc_ticklog_add_face(&face, npc, has_face, force_face_latch);
-    int const splat = hit && npc_shows_hitsplat(npc);
-    int const headbar = npc_headbar_id(npc);
+    RsprotNpcRecordWrite const* rec = &lay->record;
 
-    /* The same choices as put_npc_extended_v241. */
-    if( splat )
-        flag |= V242_NPC_HITMARKS;
-    int const own_bar =
-        (hit || (classic & TORIRSSERVER_NMASK_HEADBAR)) && headbar >= 0 && npc->max_hitpoints > 0;
-    int const timed_bar = (classic & TORIRSSERVER_NMASK_TIMED_BAR) != 0;
-    if( own_bar || timed_bar )
-        flag |= V242_NPC_HEADBARS;
-    if( classic & TORIRSSERVER_NMASK_ANIM )
-        flag |= V242_NPC_SEQUENCE;
-    if( classic & TORIRSSERVER_NMASK_SAY )
-        flag |= V242_NPC_SAY;
-    if( classic & TORIRSSERVER_NMASK_TRANSPARENCY )
-        flag |= V242_NPC_TRANSPARENCY;
-    if( classic & TORIRSSERVER_NMASK_SPOTANIM )
-        flag |= V242_NPC_SPOTANIM;
-    if( (classic & TORIRSSERVER_NMASK_CHANGE_TYPE) || force_type_latch )
-        flag |= V242_NPC_TRANSFORMATION;
-    if( has_face )
-        flag |= V242_NPC_FACING;
-    if( npc_v5_sends_ops(npc, force_face_latch) )
-        flag |= V242_NPC_OPS;
-    if( classic & TORIRSSERVER_NMASK_EXACT_MOVE )
-        flag |= V242_NPC_EXACT_MOVE;
-    if( classic & TORIRSSERVER_NMASK_TINT )
-        flag |= V242_NPC_TINTING;
-    if( npc_v5_sends_level(npc, force_face_latch) )
-        flag |= V242_NPC_LEVEL_CHANGE;
-    if( npc_v5_sends_headicon(npc, force_face_latch) )
-        flag |= V242_NPC_HEADICON_CUSTOMISATION;
-    if( npc_v5_sends_body(npc, force_face_latch) )
-        flag |= V242_NPC_BODY_CUSTOMISATION;
-    if( npc_v241_sends_bas(npc, force_face_latch) )
-        flag |= V242_NPC_BAS_CHANGE;
-    v242_put_extended_flag(buf, flag);
-
-    /* headicon_customisation: g1Alt2 slot mask; per slot a smart2or4 group and
-     * smart1or2 index + 1. */
-    if( flag & V242_NPC_HEADICON_CUSTOMISATION )
+    rsprot_pbits(buf, 16, client_slot);
+    for( int i = 0; i < rec->count; i++ )
     {
-        rsprot_p1_neg(buf, npc->headicon_mask);
-        for( int slot = 0; slot < TORIRSSERVER_NPC_HEADICON_SLOTS; slot++ )
-        {
-            int group;
+        RsprotNpcRecordWriteField const* f = &rec->fields[i];
 
-            if( !(npc->headicon_mask & (1 << slot)) )
-                continue;
-            group = npc->headicon_group[slot];
-            if( group < 0x8000 - 1 )
-                rsprot_p2_12(buf, group);
-            else
-                rsprot_p4_1234(buf, group | (int32_t)0x80000000);
-            rsprot_psmart1or2(buf, npc->headicon_index[slot] + 1);
+        switch( f->field )
+        {
+        case RSPROT_NPC_RECORD_TYPE:
+        {
+            int sel = 0;
+
+            while( sel < 3 && npc->type >= (1 << rec->type_bits[sel]) )
+                sel++;
+            rsprot_pbits(buf, 2, sel);
+            rsprot_pbits(buf, rec->type_bits[sel], npc->type);
+            break;
+        }
+        case RSPROT_NPC_RECORD_JUMP:
+            /* Appear on the tile; clear only for `npc_teleslide`'s re-add, which
+             * the client moves to instead. */
+            rsprot_pbits(buf, f->bits, npc->tele && npc->tele_slide ? 0 : 1);
+            break;
+        case RSPROT_NPC_RECORD_EXTENDED:
+            rsprot_pbits(buf, f->bits, extended);
+            break;
+        case RSPROT_NPC_RECORD_ANGLE:
+            rsprot_pbits(buf, f->bits, npc->face_dir & 7);
+            break;
+        case RSPROT_NPC_RECORD_DX:
+            rsprot_pbits(buf, 6, dx & 0x3f);
+            break;
+        case RSPROT_NPC_RECORD_DZ:
+            rsprot_pbits(buf, 6, dz & 0x3f);
+            break;
+        case RSPROT_NPC_RECORD_SPAWN_CYCLE:
+            rsprot_pbits(buf, f->bits, 0); /* no spawn cycle */
+            break;
+        default:
+            assert(0);
+            break;
         }
     }
-    /* spotanim: g1Alt3 count; per entry g1Alt3 slot, g2Alt3 id, g4Alt2
-     * (height << 16 | delay), g1Alt2 loop. */
-    if( flag & V242_NPC_SPOTANIM )
-    {
-        assert(npc->spotanim_count > 0);
-        rsprot_p1_sub128(buf, npc->spotanim_count);
-        for( int i = 0; i < npc->spotanim_count; i++ )
-        {
-            struct ToriRSServerNpcSpotanim const* spot = &npc->spotanims[i];
-
-            rsprot_p1_sub128(buf, spot->slot);
-            rsprot_p2_21_add128(buf, spot->id < 0 ? 65535 : spot->id);
-            rsprot_p4_3412(buf, spot->height_delay);
-            rsprot_p1_neg(buf, spot->loop ? 1 : 0);
-        }
-    }
-    /* hitmarks: g1Alt3 count, four smarts per hit; the list and the per-viewer
-     * loot icon are put_npc_extended_v5's. */
-    if( splat )
-    {
-        int hits = npc->hitmark_count > 0 ? npc->hitmark_count : 1;
-        int const icon_type =
-            ToriRSServer_NpcLootIconWanted(recipient->world, npc, recipient)
-                ? ToriRSServer_HitsplatLootRestrictedIcon()
-                : -1;
-        int icon;
-
-        if( hits > TORIRSSERVER_HITMARK_MAX )
-            hits = TORIRSSERVER_HITMARK_MAX;
-        icon = (icon_type >= 0 && hits < TORIRSSERVER_HITMARK_MAX) ? 1 : 0;
-        rsprot_p1_sub128(buf, hits + icon);
-        for( int i = 0; i < hits; i++ )
-        {
-            int const damage = npc->hitmark_count > 0 ? npc->hitmarks[i].damage : npc->damage;
-            int const stated =
-                npc->hitmark_count > 0 ? npc->hitmarks[i].type : npc->damage_type;
-            int const dealer = npc->hitmark_count > 0 ? npc->hitmarks[i].dealer_slot : -1;
-            int const max_hit = npc->hitmark_count > 0 ? npc->hitmarks[i].max_hit : 0;
-            int const damage_type = ToriRSServer_HitsplatForViewer(
-                recipient->world, recipient, stated, damage, dealer, max_hit);
-
-            rsprot_psmart1or2(buf, damage_type);
-            rsprot_psmart1or2(buf, damage);
-            rsprot_psmart1or2(buf, npc->hitmark_count > 0 ? npc->hitmarks[i].delay : 0);
-            rsprot_psmart1or2(buf, 4);
-        }
-        if( icon )
-        {
-            rsprot_psmart1or2(buf, icon_type);
-            rsprot_psmart1or2(buf, 0);
-            rsprot_psmart1or2(buf, 0);
-            rsprot_psmart1or2(buf, 4);
-        }
-    }
-    /* sequence: g2 id, g1 delay. */
-    if( flag & V242_NPC_SEQUENCE )
-    {
-        rsprot_p2_12(buf, npc->anim_id < 0 ? 65535 : npc->anim_id);
-        rsprot_p1(buf, npc->anim_delay);
-    }
-    /* transparency: g2sAlt2 start, g2sAlt2 end, g1sAlt1 from, g1sAlt1 to,
-     * g1Alt2 use-start (always 1: the fade starts from `from`). */
-    if( flag & V242_NPC_TRANSPARENCY )
-    {
-        rsprot_p2_12_add128(buf, npc->transparency_start_cycle & 0xffff);
-        rsprot_p2_12_add128(buf, npc->transparency_end_cycle & 0xffff);
-        rsprot_p1_add128(buf, npc->transparency_from & 0xff);
-        rsprot_p1_add128(buf, npc->transparency_to & 0xff);
-        rsprot_p1_neg(buf, 1);
-    }
-    /* body_customisation_v3: g1 flags; 2 = a model list (g1 count, g4Alt2
-     * each), 1 = reset to the type's models. */
-    if( flag & V242_NPC_BODY_CUSTOMISATION )
-    {
-        if( npc->body_model_set )
-        {
-            rsprot_p1(buf, 2);
-            rsprot_p1(buf, 1);
-            rsprot_p4_3412(buf, npc->body_model);
-        }
-        else
-            rsprot_p1(buf, 1);
-    }
-    /* headbars: g1 count, then per bar smart type, smart end time, smart start
-     * time, g1Alt1 start fill, and g1Alt3 end fill when the end time is not 0
-     * (put_npc_extended_v241 says what each bar is). */
-    if( flag & V242_NPC_HEADBARS )
-    {
-        int const own_bars =
-            own_bar ? (npc->hitmark_count > 0
-                           ? (npc->hitmark_count < TORIRSSERVER_HITMARK_MAX ? npc->hitmark_count
-                                                                           : TORIRSSERVER_HITMARK_MAX)
-                           : 1)
-                    : 0;
-
-        rsprot_p1(buf, own_bars + timed_bar);
-        if( own_bar )
-        {
-            int width = 0;
-            int fill = ToriRSServer_NpcHeadbarFill(npc, &width);
-
-            ToriRSServer_TicklogNpcHeadbar(npc, headbar, fill, width);
-            if( npc->hitmark_count > 0 )
-            {
-                for( int i = 0; i < own_bars; i++ )
-                {
-                    int w = 0;
-
-                    rsprot_psmart1or2(buf, headbar);
-                    rsprot_psmart1or2(buf, 0);
-                    rsprot_psmart1or2(buf, npc->hitmarks[i].delay);
-                    rsprot_p1_add128(buf, npc_headbar_fill_at(npc, npc->hitmarks[i].hp_after, &w));
-                }
-            }
-            else
-            {
-                rsprot_psmart1or2(buf, headbar);
-                rsprot_psmart1or2(buf, 0);
-                rsprot_psmart1or2(buf, 0);
-                rsprot_p1_add128(buf, fill);
-            }
-        }
-        if( timed_bar )
-        {
-            rsprot_psmart1or2(buf, npc->timed_bar_type);
-            rsprot_psmart1or2(buf, npc->timed_bar_end_cycle);
-        }
-        if( timed_bar && npc->timed_bar_end_cycle != 0x7fff )
-        {
-            rsprot_psmart1or2(buf, 0);
-            rsprot_p1_add128(buf, npc->timed_bar_start_fill);
-            if( npc->timed_bar_end_cycle > 0 )
-                rsprot_p1_sub128(buf, npc->timed_bar_end_fill);
-        }
-    }
-    if( flag & V242_NPC_SAY )
-        rsprot_pjstr(buf, npc->say);
-    /* facing: g1Alt1 header, then Face's shared payload. */
-    if( flag & V242_NPC_FACING )
-    {
-        int header = face.walk_mode | ((int)face.kind << 3) | (face.instant ? 0x40 : 0);
-
-        rsprot_p1_add128(buf, header);
-        rsprot_face_write_payload(buf, &face);
-    }
-    /* tinting: g2Alt2 start, g2 end, g1Alt2 hue, g1Alt3 saturation, g1Alt2
-     * lightness, g1Alt3 weight. */
-    if( flag & V242_NPC_TINTING )
-    {
-        rsprot_p2_12_add128(buf, npc->tint_start_cycle & 0xffff);
-        rsprot_p2_12(buf, npc->tint_end_cycle & 0xffff);
-        rsprot_p1_neg(buf, npc->tint_hue & 0xff);
-        rsprot_p1_sub128(buf, npc->tint_saturation & 0xff);
-        rsprot_p1_neg(buf, npc->tint_lightness & 0xff);
-        rsprot_p1_sub128(buf, npc->tint_weight & 0xff);
-    }
-    /* enabled ops: g1Alt1, the SHOWN ops. */
-    if( flag & V242_NPC_OPS )
-        rsprot_p1_add128(buf, 0x1f & ~npc->ops_hidden);
-    /* transformation: g2Alt2 id. */
-    if( flag & V242_NPC_TRANSFORMATION )
-    {
-        g_npc_transformation_writes++;
-        if( force_type_latch && !npc_add_requires_transformation(npc) )
-            g_npc_transformation_unrequested++;
-        rsprot_p2_12_add128(buf, force_type_latch ? npc->type : npc->change_type);
-    }
-    /* exact_move: g1sAlt3 dx1, g1s dz1, g1sAlt2 dx2, g1sAlt3 dz2, g2Alt1
-     * delay1, g2 delay2, g2 direction. */
-    if( flag & V242_NPC_EXACT_MOVE )
-    {
-        rsprot_p1_sub128(buf, npc->exact_dx1);
-        rsprot_p1(buf, npc->exact_dz1);
-        rsprot_p1_neg(buf, npc->exact_dx2);
-        rsprot_p1_sub128(buf, npc->exact_dz2);
-        rsprot_p2_21(buf, npc->exact_delay1);
-        rsprot_p2_12(buf, npc->exact_delay2);
-        rsprot_p2_12(buf, npc->exact_direction);
-    }
-    /* base animation set: g4 mask, then one id per set bit in bit order --
-     * turn left g2Alt3 (0x1), turn right g2Alt1 (0x2), walk g2Alt2 (0x4),
-     * ready g2Alt3 (0x4000). */
-    if( flag & V242_NPC_BAS_CHANGE )
-    {
-        rsprot_p4_1234(buf, (npc->bas_turn_set ? 0x3 : 0) | (npc->bas_walk_set ? 0x4 : 0) |
-                         (npc->bas_ready_set ? 0x4000 : 0));
-        if( npc->bas_turn_set )
-        {
-            rsprot_p2_21_add128(buf, npc->bas_turnleft);
-            rsprot_p2_21(buf, npc->bas_turnright);
-        }
-        if( npc->bas_walk_set )
-            rsprot_p2_12_add128(buf, npc->bas_walk);
-        if( npc->bas_ready_set )
-            rsprot_p2_21_add128(buf, npc->bas_ready);
-    }
-    /* combat level change: g4Alt2. */
-    if( flag & V242_NPC_LEVEL_CHANGE )
-        rsprot_p4_3412(buf, npc->level_override);
 }
 
-/** The npc extended block for this recipient's wire revision. */
+/** RSProt's npc layout for this recipient's revision, or NULL where the
+ *  server writes NPC_INFO by hand (the 230 hybrid and 239: put_npc_extended_v5). */
+static NpcInfoV6Write const*
+npc_layout_for(struct ToriRSServerPlayer const* recipient)
+{
+    return npc_info_v6_write(rsprot_osrs(srv_wire_revision(recipient)));
+}
+
+/** The npc extended block for this recipient: RSProt's layout for its
+ *  revision, or the hand-kept v5 writer where RSProt lays none out. */
 static void
 put_npc_extended_for(
     struct RsprotBuf* buf,
@@ -8083,10 +7930,10 @@ put_npc_extended_for(
     int force_face_latch,
     int force_type_latch)
 {
-    if( srv_wire_revision(recipient) >= 242 )
-        put_npc_extended_v242(buf, recipient, npc, force_face_latch, force_type_latch);
-    else if( srv_wire_revision(recipient) >= 241 )
-        put_npc_extended_v241(buf, recipient, npc, force_face_latch, force_type_latch);
+    NpcInfoV6Write const* lay = npc_layout_for(recipient);
+
+    if( lay )
+        put_npc_extended_layout(buf, lay, recipient, npc, force_face_latch, force_type_latch);
     else
         put_npc_extended_v5(buf, recipient, npc, force_face_latch, force_type_latch);
 }
@@ -8094,13 +7941,13 @@ put_npc_extended_for(
 /*
  * One low-resolution ADD record, at the recipient's revision.
  *
- * 239 (v5): 16 slot, 1 spawn-cycle, 1 extended, 6 dx, 3 facing, 6 dz, 1 jump,
- * 14 type. 241 (NPC_INFO_SMALL_V6, RSProx processLowResolution version 6):
- * 16 slot, 6 dz, 1 jump, 3 facing, 1 spawn-cycle, 1 extended, a 2-bit type
- * width selector (12/14/17/24 bits) and the type, then 6 dx. The 241 type is
- * the npc's real one -- the width selector reaches 24 bits, so the 14-bit
+ * Where RSProt lays the revision out (NPC_INFO v6, 240 on), the field order
+ * and widths are its record's (npc_put_add_record_layout): a 2-bit width
+ * selector (12/14/17/24 bits) carries the npc's real type, so the 14-bit
  * placeholder-plus-TRANSFORMATION bootstrap 239 needs is not required (it is
  * still sent when the caller asks, and is harmless: it re-states the type).
+ * 239 (v5), below: 16 slot, 1 spawn-cycle, 1 extended, 6 dx, 3 facing, 6 dz,
+ * 1 jump, 14 type.
  */
 static void
 npc_put_add_record(
@@ -8112,44 +7959,11 @@ npc_put_add_record(
     int dx,
     int dz)
 {
-    if( srv_wire_revision(recipient) >= 242 )
-    {
-        static int const k_type_bits[4] = { 12, 14, 17, 24 };
-        int sel = 0;
+    NpcInfoV6Write const* lay = npc_layout_for(recipient);
 
-        while( sel < 3 && npc->type >= (1 << k_type_bits[sel]) )
-            sel++;
-        /* RSProt npc_info osrs242's record: dx, facing, extended, the type,
-         * spawn cycle, jump, dz. */
-        rsprot_pbits(buf, 16, client_slot);
-        rsprot_pbits(buf, 6, dx & 0x3f);
-        rsprot_pbits(buf, 3, npc->face_dir & 7);
-        rsprot_pbits(buf, 1, extended);
-        rsprot_pbits(buf, 2, sel);
-        rsprot_pbits(buf, k_type_bits[sel], npc->type);
-        rsprot_pbits(buf, 1, 0); /* no spawn cycle */
-        rsprot_pbits(buf, 1, npc->tele && npc->tele_slide ? 0 : 1);
-        rsprot_pbits(buf, 6, dz & 0x3f);
-        return;
-    }
-    if( srv_wire_revision(recipient) >= 241 )
+    if( lay )
     {
-        static int const k_type_bits[4] = { 12, 14, 17, 24 };
-        int sel = 0;
-
-        while( sel < 3 && npc->type >= (1 << k_type_bits[sel]) )
-            sel++;
-        rsprot_pbits(buf, 16, client_slot);
-        rsprot_pbits(buf, 6, dz & 0x3f);
-        /* jump: appear on the tile; clear only for `npc_teleslide`'s re-add,
-         * which the client moves to instead. */
-        rsprot_pbits(buf, 1, npc->tele && npc->tele_slide ? 0 : 1);
-        rsprot_pbits(buf, 3, npc->face_dir & 7);
-        rsprot_pbits(buf, 1, 0); /* no spawn cycle */
-        rsprot_pbits(buf, 1, extended);
-        rsprot_pbits(buf, 2, sel);
-        rsprot_pbits(buf, k_type_bits[sel], npc->type);
-        rsprot_pbits(buf, 6, dx & 0x3f);
+        npc_put_add_record_layout(buf, lay, npc, client_slot, extended, dx, dz);
         return;
     }
     rsprot_pbits(buf, 16, client_slot);
@@ -8193,13 +8007,14 @@ npc_extended_pending_v5(
                                TORIRSSERVER_NMASK_ANIM | TORIRSSERVER_NMASK_SAY |
                                TORIRSSERVER_NMASK_SPOTANIM | TORIRSSERVER_NMASK_CHANGE_TYPE |
                                TORIRSSERVER_NMASK_HEADBAR | TORIRSSERVER_NMASK_TINT;
-    /* Blocks only the rev-241 writer has: an older recipient is sent none of
-     * them, so they must not claim a block it would write empty. */
-    uint32_t const supported_241 = TORIRSSERVER_NMASK_TRANSPARENCY | TORIRSSERVER_NMASK_TIMED_BAR;
+    /* Blocks only an RSProt layout writes (transparency, the timed bar's
+     * headbar, the base animation set): a recipient without one is sent none
+     * of them, so they must not claim a block it would write empty. */
+    uint32_t const supported_layout = TORIRSSERVER_NMASK_TRANSPARENCY | TORIRSSERVER_NMASK_TIMED_BAR;
     struct RsprotFace face;
 
-    if( srv_wire_revision(recipient) >= 241 &&
-        ((npc->masks & supported_241) != 0 || npc_v241_sends_bas(npc, force_face_latch)) )
+    if( npc_layout_for(recipient) &&
+        ((npc->masks & supported_layout) != 0 || npc_v241_sends_bas(npc, force_face_latch)) )
         return 1;
     return (npc->masks & supported) != 0 || npc_v5_sends_ops(npc, force_face_latch) ||
            npc_v5_sends_level(npc, force_face_latch) ||

@@ -61,6 +61,6 @@ the seam asks which revision it is.
 ## Tests
 
 `make -C 3rd/rsprot test` runs the PLAYER_INFO writer tests with rsprot's own.
-From `src/`: `make test-wire-player-info test-osrs241-player-info
-test-osrs242-player-info test-wire-if-inbound test-wire-runclientscript
+From `src/`: `make test-wire-player-info test-player-info-layout
+test-wire-if-inbound test-wire-runclientscript
 test-osrs239-interface-setters test-osrs239-varp test-loc-ops-wire`

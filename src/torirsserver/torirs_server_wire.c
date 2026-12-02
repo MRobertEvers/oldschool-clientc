@@ -18,6 +18,7 @@
  *   wire/osrs239/osrs239_wire.c
  *   wire/osrs241/osrs241_wire.c
  *   wire/osrs242/osrs242_wire.c
+ *   wire/osrs243/osrs243_wire.c   (241 on: one source, wire/osrs/osrs_wire.u.h)
  *
  * The readers below tell 239's layouts from 230's by asking whether `wire`
  * carries 239's writer set.
@@ -501,6 +502,8 @@ ToriRSServer_WireByName(char const* name)
         return ToriRSServer_Wire241();
     if( strcmp(name, "osrs242") == 0 )
         return ToriRSServer_Wire242();
+    if( strcmp(name, "osrs243") == 0 )
+        return ToriRSServer_Wire243();
     return NULL;
 }
 

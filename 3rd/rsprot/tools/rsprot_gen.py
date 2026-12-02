@@ -26,6 +26,7 @@ import re
 import sys
 
 from rsprot_spec import load_packet, load_stream, load_table, parse_rev
+from rsprot_gen_write import put_h, write_files
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(HERE, "spec")
@@ -603,6 +604,8 @@ def stream_files():
             out["streams/%s_v%d.c" % (st, v["version"])] = version_c(spec, v)
         for r in spec["revisions"]:
             out["streams/%s_%s.c" % (st, r["revision"].ident)] = revision_c(spec, r)
+        out.update(write_files(spec))
+    out["streams/rsprot_info_put.h"] = put_h()
     return out
 
 

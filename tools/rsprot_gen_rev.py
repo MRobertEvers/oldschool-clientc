@@ -37,6 +37,9 @@ import rsprot_spec  # noqa: E402
 CANON_IN = {
     "UPDATE_FRIENDCHAT_CHANNEL_FULL_V2": "UPDATE_FRIENDCHAT_CHANNEL_FULL",
     "UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER": "UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER",
+    # A friends-chat message (7300f05b3 wrote this row into the generated
+    # headers by hand; it belongs here, or a regeneration drops it).
+    "MESSAGE_FRIENDCHANNEL": "MESSAGE_FRIENDCHANNEL",
     "VARCLAN": "VARCLAN",
     "VARCLAN_ENABLE": "VARCLAN_ENABLE",
     "VARCLAN_DISABLE": "VARCLAN_DISABLE",
@@ -259,7 +262,7 @@ CANON_OUT = {
     "OPLOC5_V2": "OPLOC5",
     # 242's official client sends these from the menu (V2 plus a sub-op byte,
     # the loc id in three bytes); this repo's client still sends V2. Both
-    # name the same op: osrs242_inbound.c picks the decoder by opcode.
+    # name the same op: wire/osrs/osrs_inbound.u.h picks the decoder by prot name.
     "OPLOC1_V3": "OPLOC1",
     "OPLOC2_V3": "OPLOC2",
     "OPLOC3_V3": "OPLOC3",

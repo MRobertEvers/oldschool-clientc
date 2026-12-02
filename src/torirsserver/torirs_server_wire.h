@@ -302,6 +302,20 @@ struct ToriRSServerWirePayload
      *  positional, and leads the PARTIAL form. */
     void (*inv_slot)(struct RsprotBuf* buf, int pkt_name, int slot, int obj_id,
                      int count);
+    /** UPDATE_INV_FULL whole: `slot_count` slots, obj_ids[i] -1 for an empty
+     *  one. A wire that has it is used instead of inv_header + inv_slot (the
+     *  OSRS wires from 241 on, through RSProt's codec). */
+    void (*inv_full)(struct RsprotBuf* buf, int uid, int container, int const* obj_ids,
+                     int const* counts, int slot_count);
+    /** UPDATE_INV_PARTIAL whole: `changed` slots, slot_ids[i] each one's slot. */
+    void (*inv_partial)(struct RsprotBuf* buf, int uid, int container, int const* slot_ids,
+                        int const* obj_ids, int const* counts, int changed);
+    /** IF_CLEARINV, SET_PLAYER_OP and MAP_ANIM_SPECIFIC, where the wire writes
+     *  them (the OSRS wires from 241 on); NULL: the encoder's own layout. */
+    void (*if_clearinv)(struct RsprotBuf* buf, int component_uid);
+    void (*set_player_op)(struct RsprotBuf* buf, int slot, int primary, const char* text);
+    void (*map_anim_specific)(struct RsprotBuf* buf, int id, int height, int delay,
+                              int coord_packed);
     /** Stop one inventory transmit. Rev 230 addresses the component; rev 239
      *  removes the client-side container by inventory id. */
     void (*inv_stop_transmit)(struct RsprotBuf* buf, int component_uid, int inv_id);
@@ -614,6 +628,10 @@ ToriRSServer_Wire241(void);
 const struct ToriRSServerWire*
 ToriRSServer_Wire242(void);
 
+/** The revision-243 wire (wire/osrs243/osrs243_wire.c). */
+const struct ToriRSServerWire*
+ToriRSServer_Wire243(void);
+
 static inline int
 ToriRSServer_WireWevSeqFlag(const struct ToriRSServerWirePayload* payload)
 {
@@ -626,7 +644,7 @@ ToriRSServer_WireWevOpsFlag(const struct ToriRSServerWirePayload* payload)
     return payload->wev_ops_flag ? payload->wev_ops_flag : 0x2;
 }
 
-/** "osrs230", "osrs239", "osrs241" or "osrs242"; NULL when unknown. */
+/** "osrs230", "osrs239", "osrs241", "osrs242" or "osrs243"; NULL when unknown. */
 const struct ToriRSServerWire*
 ToriRSServer_WireByName(char const* name);
 

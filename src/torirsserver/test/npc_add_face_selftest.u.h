@@ -31,14 +31,17 @@ selftest_add_face_read(
     static struct RsprotInfoOp ops[4096];
     static int active[2048];
     static struct ToriRSServerCapture capture;
-    int const revision = srv->wire->revision;
-    struct GameProtoRevTable const* rev =
-        revision >= 242 ? GameProtoRev_OSRS242() : revision >= 241 ? GameProtoRev_OSRS241() : GameProtoRev_OSRS239();
+    /* The client's NPC_INFO reader for the world's revision: RSProt's, by
+     * revision (version 6 from 240, version 5 before). */
+    RsprotRev const rsrev = rsprot_osrs(srv->wire->revision);
+    RsprotNpcInfoReadFn npc_info_read = npc_info_small_v6_osrs(rsrev)
+                                            ? npc_info_small_v6_osrs(rsrev)
+                                            : npc_info_small_v5_osrs(rsrev);
     enum SelftestAddFace kind = SELFTEST_ADDFACE_NOTADDED;
     int active_count = 0;
     int at;
 
-    assert(rev);
+    assert(npc_info_read);
     ToriRSServer_WorldNpcRefreshObservation(srv, &srv->npcs[slot]);
     srv->npcs[slot].tele = 0;
     player->tracked_count = 0;
@@ -62,7 +65,7 @@ selftest_add_face_read(
         int count;
 
         rsprot_info_list_init(&list, ops, 4096, g_selftest_info_bytes, (int)sizeof(g_selftest_info_bytes));
-        count = rev->npc_info_read(capture.packets[at].data, capture.packets[at].len, NULL, NULL, &list);
+        count = npc_info_read(capture.packets[at].data, capture.packets[at].len, NULL, NULL, &list);
         for( int i = 0; i < count; i++ )
         {
             const struct RsprotInfoOp* op = &ops[i];

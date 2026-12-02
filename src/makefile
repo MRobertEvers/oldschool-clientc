@@ -1230,9 +1230,8 @@ TORIRSSERVER_WIRE_SRCS = torirsserver/torirs_server_wire.c \
 	torirsserver/wire/osrs239/osrs239_interface_setters.c \
 	torirsserver/wire/osrs239/osrs239_varp.c \
 	torirsserver/wire/osrs241/osrs241_wire.c \
-	torirsserver/wire/osrs241/osrs241_inbound.c \
 	torirsserver/wire/osrs242/osrs242_wire.c \
-	torirsserver/wire/osrs242/osrs242_inbound.c
+	torirsserver/wire/osrs243/osrs243_wire.c
 
 TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	$(TORIMEM_SRCS) \
@@ -5203,19 +5202,14 @@ test-npc-info-typed: $(OBJ_DIR) $(RSPROT_INFO_OBJS)
 		$(RSPROT_INFO_OBJS) -lm
 	./$(OBJ_DIR)/npc_info_typed_custom_test
 
-# PLAYER_INFO's rev-241 tail: rsprot's 241 writer against its 241 reader,
-# block by block (the face angle and TRANSPARENCY above all).
-test-osrs241-player-info: $(OBJ_DIR) $(RSPROT_INFO_OBJS)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/osrs241_player_info_test \
-		$(RSPROT_DIR)/test/test_player_info_write_osrs241.c $(RSPROT_INFO_OBJS) -lm
-	./$(OBJ_DIR)/osrs241_player_info_test
-
-# PLAYER_INFO's rev-242 tail: rsprot's 242 writer against its 242 reader, every
+# PLAYER_INFO's tail at every revision RSProt lays out for the server (241,
+# 242, 243): player_info_layout_write from the revision's generated layout,
+# read back by the client's generated reader for the same revision -- every
 # block the server writes in one update (order, continuation bits, transforms).
-test-osrs242-player-info: $(OBJ_DIR) $(RSPROT_INFO_OBJS)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/osrs242_player_info_test \
-		$(RSPROT_DIR)/test/test_player_info_write_osrs242.c $(RSPROT_INFO_OBJS) -lm
-	./$(OBJ_DIR)/osrs242_player_info_test
+test-player-info-layout: $(OBJ_DIR) $(RSPROT_INFO_OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/player_info_layout_test \
+		$(RSPROT_DIR)/test/test_player_info_write_layout.c $(RSPROT_INFO_OBJS) -lm
+	./$(OBJ_DIR)/player_info_layout_test
 
 # Golden client->server interface callback layouts. Kept independent of the
 # world/server link so byte order, inner framing and typed-tail losslessness can

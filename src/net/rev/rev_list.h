@@ -50,6 +50,8 @@ GameProtoRev_OSRS241(void);
 struct GameProtoRevTable const*
 GameProtoRev_OSRS242(void);
 struct GameProtoRevTable const*
+GameProtoRev_OSRS243(void);
+struct GameProtoRevTable const*
 GameProtoRev_OSRSM241(void);
 struct GameProtoRevTable const*
 GameProtoRev_OSRSM242(void);
@@ -83,6 +85,7 @@ GameProtoRev_RS289(void);
     X(OSRS240, 240) \
     X(OSRS241, 241) \
     X(OSRS242, 242) \
+    X(OSRS243, 243) \
     X(OSRSM241, 241) \
     X(OSRSM242, 242) \
     X(RS245_2, 2452) \

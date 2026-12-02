@@ -1,7 +1,11 @@
 /*
- * PLAYER_INFO's rev-242 extended-info tail, written by the server
- * (player_info_write_osrs242.c) and read back by the client's 242 reader (RSProt's
- * player_info_osrs242, from RSProx 8c514346's PlayerInfoClient).
+ * PLAYER_INFO's extended-info tail at every revision RSProt lays out for the
+ * server (241, 242, 243): written by player_info_layout_write from the
+ * revision's generated layout (streams/player_info_layout.c) and read back by
+ * the client's generated reader for the same revision (player_info_osrs<N>,
+ * from RSProx's PlayerInfoClient). The two are generated from the same
+ * spec/streams/player_info.ini rows, so this is the check that the writer
+ * walks them as the reader does.
  *
  * One update carries every block the server writes, so a block in the wrong
  * place, a wrong continuation bit or a wrong transform reads back as garbage
@@ -9,12 +13,14 @@
  * slip (+128, negation, byte order) changes it.
  */
 #include "streams/player_info_write.h"
+#include "streams/player_info_layout.h"
 #include "streams/rsprot_info.h"
 #include "streams/npc_info.h"
 #include "streams/player_info.h"
 
 #include "rsprot_buf.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -43,6 +49,8 @@ gpi_coord(int level, int x, int z)
     return (int32_t)(((level & 3) << 28) | ((x & 16383) << 14) | (z & 16383));
 }
 
+static int g_rev;
+
 static int
 roundtrip(struct RsprotPlayerInfoWriter* server, const struct RsprotPlayerExt* ext,
           uint8_t const* appearance, int appearance_len, struct RsprotInfoOp* ops, int cap)
@@ -60,10 +68,10 @@ roundtrip(struct RsprotPlayerInfoWriter* server, const struct RsprotPlayerExt* e
     };
 
     rsprot_buf_wrap(&buf, bytes, sizeof(bytes));
-    player_info_osrs242_write(&buf, server, &update, 1);
+    player_info_layout_write(&buf, server, &update, 1, player_info_v6_write(rsprot_osrs(g_rev)));
     CHECK(rsprot_buf_ok(&buf), "the packet stays within its buffer");
     rsprot_info_list_init(&list, ops, cap, g_info_bytes, (int)sizeof(g_info_bytes));
-    return player_info_osrs242(&g_pi, bytes, (int)buf.wpos, &list);
+    return player_info_osrs(rsprot_osrs(g_rev))(&g_pi, bytes, (int)buf.wpos, &list);
 }
 
 static struct RsprotInfoOp const*
@@ -75,8 +83,8 @@ find_nth(struct RsprotInfoOp const* ops, int n, RsprotInfoOpKind kind, int nth)
     return NULL;
 }
 
-int
-main(void)
+static void
+one_revision(void)
 {
     struct RsprotPlayerInfoWriter server;
     struct RsprotInfoOp ops[64];
@@ -166,7 +174,7 @@ main(void)
     ext.has_player_reset = 1;
     ext.player_reset = 7;
 
-    fprintf(stderr, "osrs242-player-info: every block the server writes, in one update\n");
+    fprintf(stderr, "osrs%d player info: every block the server writes, in one update\n", g_rev);
     n = roundtrip(&server, &ext, appearance, (int)sizeof(appearance), ops, 64);
 
     /* The first delay (the server's start cycle) arrives as end_cycle_delta:
@@ -244,7 +252,7 @@ main(void)
     /* MOVE_SPEED alone: the run orb switched off on a tick nothing else
      * changed. The extended bit must still go up, or the client keeps the old
      * speed (live 2026-11-18: walk steps covered at run speed). */
-    fprintf(stderr, "osrs242-player-info: a move speed with no other block\n");
+    fprintf(stderr, "osrs%d player info: a move speed with no other block\n", g_rev);
     memset(&ext, 0, sizeof(ext));
     ext.has_move_speed = 1;
     ext.move_speed = 1;
@@ -258,11 +266,25 @@ main(void)
     CHECK(find_nth(ops, n, RSPROT_OP_ABS_XZLEVEL, 0) == NULL,
           "a later stationary update carries no position");
 
+}
+
+int
+main(void)
+{
+    static int const revs[] = { 241, 242, 243 };
+
+    for( size_t i = 0; i < sizeof(revs) / sizeof(revs[0]); i++ )
+    {
+        g_rev = revs[i];
+        assert(player_info_v6_write(rsprot_osrs(g_rev)));
+        assert(player_info_osrs(rsprot_osrs(g_rev)));
+        one_revision();
+    }
     if( g_failures )
     {
-        fprintf(stderr, "osrs242-player-info: %d failure(s)\n", g_failures);
+        fprintf(stderr, "player-info-layout: %d failure(s)\n", g_failures);
         return 1;
     }
-    fprintf(stderr, "osrs242-player-info: all checks passed\n");
+    fprintf(stderr, "player-info-layout: all checks passed (241, 242, 243)\n");
     return 0;
 }

@@ -11,6 +11,7 @@
 #include "torirs_server.h"
 #include "net/torirs_control.h"
 #include "net/rev/gameproto_revisions.h"
+#include "streams/npc_info.h"
 #include "mem/torirs_mem.h"
 #include "torirs_server_gwd_manifest.gen.h"
 #include "torirs_server_music_regions.gen.h"

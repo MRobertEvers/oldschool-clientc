@@ -6,10 +6,11 @@
  * player_info.h that a client runs on the same bytes.
  *
  * The GPI bit sections here are shared by every OSRS revision written so far
- * (239..242). The extended-info blocks behind them differ by revision and are
- * each revision's own: player_info_write_osrs239.c, player_info_write_osrs241.c,
- * player_info_write_osrs242.c. Each revision's `player_info_osrs<N>_write`
- * calls `rsprot_player_info_write_sections` here and then writes its own tail.
+ * (239 on). The extended-info blocks behind them differ by revision: 239's
+ * tail is player_info_write_osrs239.c; from 241 the tail is written by
+ * player_info_layout_write (player_info_write_layout.c) from the revision's
+ * generated layout -- the spec rows its reader comes from. Both call
+ * `rsprot_player_info_write_sections` here and then write the tail.
  *
  * The stream was first written for revision 239, so the history below speaks
  * of it as "the revision-239 player stream". It moved here from
@@ -355,25 +356,21 @@ player_info_osrs239_write(
     const struct RsprotPlayerUpdate* updates,
     int count);
 
-/* ---- revision 241: the GPI sections, then 241's extended-info tail ---- */
+/* ---- any revision RSProt lays out: the GPI sections, then the tail ---- */
 
-/** One tick of the whole world, against the observer's GPI `state`. */
+struct PlayerInfoV6Write;
+
+/** One tick of the whole world, against the observer's GPI `state`, with the
+ *  extended-info tail written from `layout` (player_info_layout.h:
+ *  player_info_v6_write(rev)) -- each block's flag bit, the block order and
+ *  every field's transform are the revision's, as its reader states them. */
 void
-player_info_osrs241_write(
+player_info_layout_write(
     struct RsprotBuf* buf,
     struct RsprotPlayerInfoWriter* state,
     const struct RsprotPlayerUpdate* updates,
-    int count);
-
-/* ---- revision 242: the GPI sections, then 242's extended-info tail ---- */
-
-/** One tick of the whole world, against the observer's GPI `state`. */
-void
-player_info_osrs242_write(
-    struct RsprotBuf* buf,
-    struct RsprotPlayerInfoWriter* state,
-    const struct RsprotPlayerUpdate* updates,
-    int count);
+    int count,
+    const struct PlayerInfoV6Write* layout);
 
 /* Rev 239 writes one overhead-icon archive index in an appearance block;
  * generic server/content state uses the older bitmask vocabulary.

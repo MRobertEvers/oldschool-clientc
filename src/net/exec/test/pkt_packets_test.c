@@ -166,8 +166,9 @@ test_range_table_covers_every_revision(void)
 
     /* 13 runs over 4 layouts from RSProt, plus revisions 240 and 241 from
      * RSProx (IfOpenTopDecoder: g2Alt3 at 240 -- v2 again -- and 239's g2Alt2
-     * at 241), plus osrsm241, the Android client's own run. */
-    CHECK_EQ(n, 16);
+     * at 241), plus osrsm241, the Android client's own run, plus 242's and
+     * 243's own rows. */
+    CHECK_EQ(n, 18);
 
     for (int rev = 221; rev <= 239; rev++)
         CHECK(rsprot_version_pick(r, n, rsprot_osrs(rev)) != NULL);
@@ -184,9 +185,10 @@ test_range_table_covers_every_revision(void)
     CHECK(rsprot_version_pick(r, n, rsprot_osrs(241)) == (RsprotCodecFn)packet_if_opentop_osrs241_out);
     /* 242 sends it as 241 did (RSProt's IfOpenTopEncoder is unchanged). */
     CHECK(rsprot_version_pick(r, n, rsprot_osrs(242)) == (RsprotCodecFn)packet_if_opentop_osrs242_out);
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(243)) == (RsprotCodecFn)packet_if_opentop_osrs243_out);
 
     CHECK(rsprot_version_pick(r, n, rsprot_osrs(220)) == NULL); /* before the first range */
-    CHECK(rsprot_version_pick(r, n, rsprot_osrs(243)) == NULL); /* after the last */
+    CHECK(rsprot_version_pick(r, n, rsprot_osrs(244)) == NULL); /* after the last */
 }
 
 /**
