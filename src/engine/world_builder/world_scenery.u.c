@@ -1089,7 +1089,7 @@ scenery_load_model(
      * loc that changes while the world is drawn is built here too, and its
      * frees go back to the arena's free lists. What the scene keeps past the
      * world -- the element below -- is made after the scope ends. */
-    struct ToriMem_Scope world_scope;
+    struct ToriMem_Scope world_scope = { 0 };
     bool const in_world_arena = world->arena != NULL;
     if( in_world_arena )
         world_scope = ToriMem_ScopeEnter(world->arena);

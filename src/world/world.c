@@ -34,11 +34,14 @@ World_New(void)
 /* ---- The world arena --------------------------------------------------- */
 
 /* Retired arenas wait here for the graveyard. Two at most in practice (a swap
- * retires the old world, a build in place or a cancelled stage the other). */
+ * retires the old world, a build in place or a cancelled stage the other).
+ * Per thread, like the arenas: a world is built, swapped, freed and reaped on
+ * the thread that owns its scene (a worker that builds a World of its own
+ * reaps its own), and the tag only has to be unique within one scene's stores. */
 #define WORLD_ARENAS_RETIRED_MAX 8
-static struct ToriMem_Group* s_world_arenas_retired[WORLD_ARENAS_RETIRED_MAX];
-static int s_world_arenas_retired_count;
-static uint32_t s_world_arena_tag;
+static _Thread_local struct ToriMem_Group* s_world_arenas_retired[WORLD_ARENAS_RETIRED_MAX];
+static _Thread_local int s_world_arenas_retired_count;
+static _Thread_local uint32_t s_world_arena_tag;
 
 void
 World_ArenaBegin(struct World* world)
