@@ -735,6 +735,13 @@ app_world_job_varp_poke(struct App* app)
  * job by it). */
 static long g_world_job_serial;
 
+/* TORIRS_REBUILD_TIMING: when the job's tasks were first seen done and the
+ * stage first seen prepared (the swap's wait), on the job's clock; 0: not yet. */
+static uint64_t g_job_done_seen_us;
+static uint64_t g_job_prepared_seen_us;
+
+#define APP_WR_MARKS_MAX 48
+
 struct Task_WorldRebuild
 {
     struct ToriRS_Task task;
@@ -769,12 +776,58 @@ struct Task_WorldRebuild
     uint64_t wait_from_us;
     int64_t part_bytes;
     int placement;
+    /* TORIRS_REBUILD_TIMING's world_rebuild_timeline line: what happened when,
+     * from the REBUILD's job start (the job's clock). */
+    int mark_count;
+    char const* mark_name[APP_WR_MARKS_MAX];
+    int mark_arg[APP_WR_MARKS_MAX];
+    uint64_t mark_us[APP_WR_MARKS_MAX];
+    int timeline_said;
 };
 
 static uint64_t
 app_wr_now_us(void)
 {
     return PlatformWindow_TicksUs();
+}
+
+/* One point of the timeline (TORIRS_REBUILD_TIMING only), on the job's clock. */
+static void
+app_wr_mark(
+    struct Task_WorldRebuild* self,
+    char const* name,
+    int arg)
+{
+    if( !WorldBuilder_TimingOn() || self->mark_count >= APP_WR_MARKS_MAX )
+        return;
+    self->mark_name[self->mark_count] = name;
+    self->mark_arg[self->mark_count] = arg;
+    self->mark_us[self->mark_count] = TaskRunner_Now(&self->app->background_runner);
+    self->mark_count++;
+}
+
+/* The client's timeline, once: each point as name@ms-since-the-job-began
+ * (with its count in brackets where it has one). */
+static void
+app_wr_timeline(struct Task_WorldRebuild* self)
+{
+    struct WorldRebuildJob const* job = &self->app->world_job;
+    char line[2048];
+    int at = 0;
+
+    if( !WorldBuilder_TimingOn() || self->timeline_said )
+        return;
+    self->timeline_said = 1;
+    for( int i = 0; i < self->mark_count && at < (int)sizeof(line) - 64; i++ )
+    {
+        double const ms = (double)(int64_t)(self->mark_us[i] - job->t_begin_us) / 1000.0;
+
+        if( self->mark_arg[i] >= 0 )
+            at += snprintf(line + at, sizeof(line) - (size_t)at, " %s@%.1f(%d)", self->mark_name[i], ms, self->mark_arg[i]);
+        else
+            at += snprintf(line + at, sizeof(line) - (size_t)at, " %s@%.1f", self->mark_name[i], ms);
+    }
+    TORIRS_REPORT("world_rebuild_timeline: zone=%d,%d%s\n", job->zone_x, job->zone_z, line);
 }
 
 /* The start bytes: the window, the squares' keys, the REBUILD's varps. */
@@ -1240,17 +1293,20 @@ Task_WorldRebuild_Run(
     Task_Spawn(&self->task, self->gather, &self->gather_join);
 
     self->t_open_us = app_wr_now_us();
+    app_wr_mark(self, "open", -1);
     TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, app_world_rebuild_start(app));
 
     /* GATHER until the store had everything the build reads. */
     for( ;; )
     {
+        app_wr_mark(self, "gather", self->rounds);
         TaskWorker_WorldRebuild_ClientGather(io, &self->worker);
         APP_WORLD_REBUILD_AWAIT(self, io);
         {
             struct TaskWorker_WorldRebuildGatheredView view;
 
             TaskWorker_WorldRebuild_ClientGathered(&self->worker, &view);
+            app_wr_mark(self, "gathered", view.head.missing_count);
             if( view.head.missing_count == 0 )
             {
                 self->texture_count = view.head.texture_count;
@@ -1305,6 +1361,7 @@ Task_WorldRebuild_Run(
                 app_world_rebuild_ask(self, view.missing[i * 2], view.missing[i * 2 + 1]);
         }
         TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+        app_wr_mark(self, "loaded", -1);
         self->rounds++;
         for( self->wait_passes = 0; self->stale_rounds > 0 && self->wait_passes < 4; self->wait_passes++ )
             PT_YIELD(&self->pt);
@@ -1314,9 +1371,11 @@ Task_WorldRebuild_Run(
     /* The facts are this thread's as the gather leaves them. */
     TASK_AWAIT_JOIN(&self->task, &self->pt, self->gather_join);
     self->gather = NULL;
+    app_wr_mark(self, "joined", -1);
 
     TaskWorker_WorldRebuild_ClientBuild(io, &self->worker, app_world_rebuild_facts(self));
     APP_WORLD_REBUILD_AWAIT(self, io);
+    app_wr_mark(self, "built", -1);
     {
         int32_t const* loc_ids;
 
@@ -1330,6 +1389,7 @@ Task_WorldRebuild_Run(
     self->t_built_us = app_wr_now_us();
     app_world_rebuild_kill_requested(self);
     TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    app_wr_mark(self, "locs", self->built.loc_count);
 
     if( !app_world_rebuild_stage_fits(app) )
         PT_EXIT(&self->pt);
@@ -1361,6 +1421,7 @@ Task_WorldRebuild_Run(
             WorldRebuildJob_MarkCrowded(job);
             PT_EXIT(&self->pt);
         }
+        app_wr_mark(self, "part", self->part);
         TaskWorker_WorldRebuild_ClientPart(io, &self->worker, self->part);
         APP_WORLD_REBUILD_AWAIT(self, io);
         {
@@ -1369,6 +1430,7 @@ Task_WorldRebuild_Run(
 
             ToriDraw_WireIn(&self->in, bytes, (size_t)size);
             self->part_bytes += size;
+            app_wr_mark(self, "landed_kb", size >> 10);
         }
         if( ToriDraw_WireGetI32(&self->in) == 1 )
         {
@@ -1398,12 +1460,14 @@ Task_WorldRebuild_Run(
             assert(self->in.at == self->in.size);
             self->read_busy_us += app_wr_now_us() - t0;
         }
+        app_wr_mark(self, "read", self->part);
     }
     self->t_read_us = app_wr_now_us();
 
     /* All of it is on this side: the worker lets its state go and ends. */
     TaskWorker_WorldRebuild_ClientDone(io, &self->worker);
     APP_WORLD_REBUILD_AWAIT(self, io);
+    app_wr_mark(self, "ended", -1);
     app_world_rebuild_report(self, "read");
     app_world_job_varp_poke(app);
 
@@ -1420,12 +1484,15 @@ Task_WorldRebuild_Run(
         ToriDraw_SceneStageBatchBegin(app->scene, job->stage_builder->static_pool);
         /* Open: a live renderer switch forgets the stage
          * (ToriDraw_SceneStageBatchForget) and the adoption sends a batch. */
+        app_wr_mark(self, "feed", -1);
         while( ToriDraw_SceneStageBatchOpen(app->scene) &&
                !ToriDraw_SceneStageBatchStep(app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) )
             PT_TASK_YIELD_IF_SPENT();
+        app_wr_mark(self, "fed", -1);
         /* The task ends here. The wait for the renderer to have it baked
          * and uploaded is the SWAP's, not the job's (app_world_job_swap_now). */
     }
+    app_wr_timeline(self);
 
     PT_END(&self->pt);
 }
@@ -1453,6 +1520,8 @@ Task_WorldRebuild_Free(struct ToriRS_Task* task_base)
             WorldRebuildJob_MarkCrowded(&app->world_job);
         if( self->t_read_us == 0 )
             app_world_rebuild_report(self, "ended");
+        app_wr_mark(self, "exit", -1);
+        app_wr_timeline(self);
     }
     ToriMem_Free(ToriMem_Scene(), self->textures);
     ToriMem_Free(ToriMem_Scene(), self->seqs);
@@ -1749,6 +1818,8 @@ App_WorldJobStart(
     now = TaskRunner_Now(&app->background_runner);
 
     WorldRebuildJob_Begin(job, chunks_xz, chunk_count, zone_x, zone_z, zones, now);
+    g_job_done_seen_us = 0;
+    g_job_prepared_seen_us = 0;
     /* Listed as the rebuild of the root view until its commit or cancel, and
      * the owner of the root view's built trigger for as long (the job's end,
      * app_world_job_end, is the one place it ends). */
@@ -1996,6 +2067,19 @@ app_world_job_commit(struct App* app)
     WorldRebuildJob_Committed(job);
 
     if( WorldBuilder_TimingOn() )
+    {
+        TORIRS_REPORT(
+            "world_job: timeline zone=%d,%d tasks_done@%.1f prepared@%.1f commit@%.1f whole@%.1f\n",
+            job->zone_x,
+            job->zone_z,
+            g_job_done_seen_us ? (double)(int64_t)(g_job_done_seen_us - job->t_begin_us) / 1000.0 : -1.0,
+            g_job_prepared_seen_us ? (double)(int64_t)(g_job_prepared_seen_us - job->t_begin_us) / 1000.0 : -1.0,
+            (double)(int64_t)(t_commit - job->t_begin_us) / 1000.0,
+            (double)(int64_t)(t_done - job->t_begin_us) / 1000.0);
+        g_job_done_seen_us = 0;
+        g_job_prepared_seen_us = 0;
+    }
+    if( WorldBuilder_TimingOn() )
         TORIRS_REPORT(
             "world_job: commit zone=%d,%d wall=%.1fms gather=%.1fms slices=%d slice_sum=%.1fms "
             "slice_max=%.2fms promoted=%d mode=%s build_slices=%d build_units=%d "
@@ -2080,6 +2164,16 @@ app_world_job_swap_now(
     struct WorldRebuildJob* job = &app->world_job;
 
     assert(WorldRebuildJob_TasksDone(job));
+    if( WorldBuilder_TimingOn() )
+    {
+        uint64_t const now = TaskRunner_Now(&app->background_runner);
+
+        if( !g_job_done_seen_us )
+            g_job_done_seen_us = now;
+        if( !g_job_prepared_seen_us && ToriDraw_SceneStageBatchOpen(app->scene) &&
+            ToriDraw_SceneStageBatchPrepared(app->scene) )
+            g_job_prepared_seen_us = now;
+    }
     return WorldRebuildJob_SwapWhen(
         !job->stage_crowded && ToriDraw_SceneStageBatchOpen(app->scene),
         ToriDraw_SceneStageBatchPrepared(app->scene),

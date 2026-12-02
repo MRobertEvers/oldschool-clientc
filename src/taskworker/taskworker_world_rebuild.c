@@ -408,6 +408,12 @@ struct TaskWorker_WorldRebuild
     int read_archive;
     int store_reads;
     int squares;
+    /* Measured (TORIRS_REBUILD_TIMING): this GATHER's start, the read out's
+     * start, and the time spent waiting on the store this GATHER. */
+    double gather_t0_ms;
+    double read_t0_ms;
+    double store_wait_ms;
+    int gather_rounds;
 
     /* The build. */
     struct ToriDraw_Scene* scene;
@@ -1351,11 +1357,35 @@ wr_gathered_block(struct TaskWorker_WorldRebuild* self)
 
 /* ---- the protothread ------------------------------------------------------------------- */
 
+/* TORIRS_REBUILD_TIMING: one GATHER's reads and where its time went. */
+static void
+wr_gather_report(struct TaskWorker_WorldRebuild* self)
+{
+    double const total_ms = wr_now_ms() - self->gather_t0_ms;
+
+    if( self->start.timing )
+        TORIRS_REPORT(
+            "world_rebuild_worker: gather zone=%d,%d round=%d reads=%d store_wait=%.1fms busy=%.1fms total=%.1fms "
+            "missing=%d models=%d\n",
+            self->start.zone_x,
+            self->start.zone_z,
+            self->gather_rounds,
+            self->store_reads,
+            self->store_wait_ms,
+            total_ms - self->store_wait_ms,
+            total_ms,
+            self->missing_count,
+            self->want_models.count);
+    self->gather_rounds++;
+}
+
 #define WR_READ(self, io, table, archive)                                                          \
     do                                                                                             \
     {                                                                                              \
         (self)->store_reads++;                                                                     \
+        (self)->read_t0_ms = wr_now_ms();                                                          \
         TASKWORKER_STORE_READ(&(self)->pt, &(self)->half.inbox, (table), (archive), 0);            \
+        (self)->store_wait_ms += wr_now_ms() - (self)->read_t0_ms;                                 \
     } while( 0 )
 
 static int
@@ -1376,6 +1406,8 @@ TaskWorker_WorldRebuild_Run(
             break;
         self->missing_count = 0;
         self->store_reads = 0;
+        self->store_wait_ms = 0.0;
+        self->gather_t0_ms = wr_now_ms();
         wr_ids_clear(&self->want_textures);
         wr_ids_clear(&self->want_seqs);
 
@@ -1403,6 +1435,7 @@ TaskWorker_WorldRebuild_Run(
         }
         if( self->missing_count > 0 )
         {
+            wr_gather_report(self);
             TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_GATHERED, wr_gathered_block(self));
             continue;
         }
@@ -1446,6 +1479,7 @@ TaskWorker_WorldRebuild_Run(
         self->squares = self->start.chunk_count;
         if( self->missing_count > 0 )
         {
+            wr_gather_report(self);
             TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_GATHERED, wr_gathered_block(self));
             continue;
         }
@@ -1584,6 +1618,7 @@ TaskWorker_WorldRebuild_Run(
                 if( model->face_textures[f] != (gc_faceint_t)-1 )
                     wr_ids_add(&self->want_textures, (int)model->face_textures[f]);
         }
+        wr_gather_report(self);
         TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_GATHERED, wr_gathered_block(self));
     }
 
