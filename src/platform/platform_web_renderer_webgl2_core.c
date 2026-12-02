@@ -1972,6 +1972,15 @@ static void
 es3_bake_world_whole(void* ctx)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
+    /* Post-TFA OSRS: the faces its bakes sent to each stream since the last
+     * whole world (es3_os241tfa_vertex.h). */
+    if( renderer->rebuild_log && renderer->vertex_format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA )
+        es3_report_line("es3_world: whole records=%u common_faces=%llu projector_faces=%llu",
+            renderer->build.world.record_count,
+            (unsigned long long)(renderer->os241_common_faces - renderer->os241_reported_common),
+            (unsigned long long)(renderer->os241_projector_faces - renderer->os241_reported_projector));
+    renderer->os241_reported_common = renderer->os241_common_faces;
+    renderer->os241_reported_projector = renderer->os241_projector_faces;
     if( !renderer->static_primary_partial )
         return;
     /* The web black box: when a swapped-in world became whole. A tap between

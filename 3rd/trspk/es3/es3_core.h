@@ -672,6 +672,8 @@ struct TRSPK_Renderer_ES3
      * projector stream, for the report (es3_os241tfa_vertex.h). */
     uint64_t os241_common_faces;
     uint64_t os241_projector_faces;
+    uint64_t os241_reported_common;
+    uint64_t os241_reported_projector;
     /* The world block's y (es3_world_block_upload): 1 while the pass keys
      * depth the OSRS way, 0 otherwise. Only the OSRS world vertex shader
      * reads it, and only the OSRS renderer sets it. */
