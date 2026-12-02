@@ -1462,8 +1462,20 @@ void
 es3_reset_group(struct ES3ModelGroup* group)
 {
     assert(group);
-    if( group->arena )
-        trspk_modelarena_clear(group->arena);
+    if( !group->arena )
+        return;
+    trspk_modelarena_clear(group->arena);
+    /* Emptied every frame, the dynamic models' CPU copy kept the pages of its
+     * busiest frame ever: 6 -> 12 MB of 2 MB pages over 40 rebuilds between
+     * two ordinary scenes (logs/taskq/heap512). Every ES3_QUEUE_TRIM_RESETS
+     * frames its pages go back to the page pool, and the frame takes what the
+     * scene in view needs from there again. */
+    if( ++group->resets_since_trim >= ES3_QUEUE_TRIM_RESETS )
+    {
+        group->resets_since_trim = 0u;
+        if( !group->arena->vbo_chain )
+            (void)trspk_vbo_trim_pages(group->arena->vbo);
+    }
 }
 
 void
@@ -3584,19 +3596,16 @@ es3_sequence_reset(struct TRSPK_Renderer_ES3* renderer)
     renderer->draw_item_count = 0u;
     renderer->ibo_staging_count = 0u;
     renderer->frame_stream_count = 0u;
-}
-
-void
-es3_sequence_trim(struct TRSPK_Renderer_ES3* renderer)
-{
-    assert(renderer);
-    /* Called at a pass's reset; a lane whose 2D staged indices before the
-     * world pass keeps its staging until a later swap finds it empty. */
-    if( renderer->ibo_staging_count != 0u )
-        return;
-    ToriMem_Free(ToriMem_Renderer(), renderer->ibo_staging);
-    renderer->ibo_staging = NULL;
-    renderer->ibo_staging_capacity = 0u;
+    /* The staging only ever grew: 0.2 -> 1.0 MB over 40 rebuilds between two
+     * ordinary scenes (logs/taskq/heap512). Freed now and then while empty,
+     * it regrows within a frame to what the scene in view asks for. */
+    if( ++renderer->ibo_staging_resets >= ES3_QUEUE_TRIM_RESETS )
+    {
+        renderer->ibo_staging_resets = 0u;
+        ToriMem_Free(ToriMem_Renderer(), renderer->ibo_staging);
+        renderer->ibo_staging = NULL;
+        renderer->ibo_staging_capacity = 0u;
+    }
 }
 
 static struct ES3DrawItem*
