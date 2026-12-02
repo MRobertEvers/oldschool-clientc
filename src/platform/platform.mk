@@ -591,6 +591,20 @@ else ifeq ($(PLATFORM),web)
   # renderer queries or requires an extension, so one that reached for one would
   # fail here.
   #
+  # ABORTING_MALLOC=1: a malloc the heap cannot grow for aborts, instead of
+  # returning NULL. Growth turns emscripten's default for it off; this turns it
+  # back on. Without it a failed malloc is silent in the shipped build: OPT=1
+  # compiles out the assert() after a bare malloc/calloc/realloc, and wasm's
+  # address 0 is ordinary memory, so the NULL is written through into the
+  # module's static data instead of trapping. Allocations through ToriMem
+  # already die on NULL; this covers everything else the module links --
+  # the bare sites left in src/ (replay, the map editor's client, the sim
+  # input, the chrome bake), stb, SDL, libc and the runtime's JavaScript
+  # _malloc calls. The abort reaches the page's Module.onAbort, which marks
+  # a GPU renderer failed and reloads on software (src/web/torirs_host.js
+  # abortRecover). It does not cover a request past the 4 GB address space,
+  # which sbrk refuses before asking to grow (logs/taskq/heap512/BUDGET_NOTES.md).
+  #
   # There is deliberately no -sASYNCIFY. The IO path yields to
   # emscripten_set_main_loop and lets torirs_host.js pump responses back in
   # (see docs/web_build.md); ASYNCIFY would rewrite the whole module to get the
@@ -602,6 +616,7 @@ else ifeq ($(PLATFORM),web)
                       -sGL_SUPPORT_AUTOMATIC_ENABLE_EXTENSIONS=0 \
                       -sMALLOC=dlmalloc \
                       -sALLOW_MEMORY_GROWTH=1 \
+                      -sABORTING_MALLOC=1 \
                       -sIMPORTED_MEMORY=1 \
                       -sINITIAL_MEMORY=268435456 \
                       -sMAXIMUM_MEMORY=4294967296 \
