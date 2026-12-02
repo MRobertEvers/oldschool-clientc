@@ -1248,8 +1248,9 @@ RS_WorldMapRender_RegionSprite(
              * map sees every region on screen at once: 42 at the desktop's
              * size. In the browser every one of those reads is answered from
              * memory inside the same pump and decompressed on the game thread,
-             * so asking for all of them made that one frame 14-21 ms (12-14 of
-             * it these loads: logs/taskq/worldmap_first_draw/NOTES.md). The
+             * so asking for all of them made that one frame 16 ms of
+             * App_RunOnce, 14 of it these loads (median of ten loads, Chrome,
+             * logs/taskq/worldmap_first_draw/NOTES.md; 15 ms natively). The
              * bakes go bakes_budget a frame regardless, so tiles asked for
              * sooner than that only wait in the provider's cache. */
             if( render->tiles_this_frame < render->bakes_budget &&
