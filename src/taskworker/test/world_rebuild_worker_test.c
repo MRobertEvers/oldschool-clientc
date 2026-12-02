@@ -7,9 +7,14 @@
  * while a thread one runs on the worker -- the two builds at once, which is
  * what ThreadSanitizer needs to see.
  *
- *   world_rebuild_worker_test <repo root> [concurrent] [zone_x,zone_z ...]
+ *   world_rebuild_worker_test <repo root> [concurrent | xtea] [zone_x,zone_z ...]
  *
- * Needs <repo root>/cache.osrs242. The facts the client would send (textures,
+ * Needs <repo root>/cache.osrs242. `xtea`: cache.osrs231 instead, whose map locs
+ * are encrypted, and one scene in three phases, each placement alike: no loc
+ * key persisted (GATHERED lists the encrypted squares' scenery missing; the
+ * client persists the keys it knows, Platform_IO_MapKeyPersist, and asks
+ * again), the keys persisted (one round), and a wrong key persisted for one
+ * square (its scenery FAILED, listed as failed, built without its locs). The facts the client would send (textures,
  * sequences) are fixed answers here, the same in both placements. Reports each
  * scene's parts, bytes, times and the process heap's high-water mark while the
  * worker held it.
@@ -19,6 +24,7 @@
 #include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
+#include "platform/platform_map_keys.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
 #include "taskworker/taskworker.h"
@@ -40,6 +46,8 @@
 #endif
 
 static int g_failures;
+/* The game thread's executor: the client's warm step persists through it. */
+static struct PlatformX_IO* g_px;
 
 /* The worker's measured peak must be within the admission figure. */
 #define CHECK_PEAK(peak, figure, x, z)                                                             \
@@ -118,6 +126,16 @@ struct Run
     int model_faces;
     int placed_faces;
     size_t cap_peak;
+    /* GATHER rounds after the first, the scenery the first GATHERED listed
+     * missing, and the records the last one listed failed. */
+    int rounds;
+    int missing_first;
+    int failed;
+    /* Of them, squares' scenery (a key that does not decrypt it). */
+    int failed_scenery;
+    /* The worker cap's bytes once the conversation has ended: what the
+     * program keeps between builds (its runner's caches). */
+    size_t cap_live;
 };
 
 struct WrClient
@@ -156,21 +174,9 @@ start_block(struct WrClient* self)
     for( int x = sw_x; x <= ne_x; x++ )
         for( int z = sw_z; z <= ne_z; z++ )
         {
-            struct RSCache_XteaSquareKey keys[TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE];
-            int n;
-
             st->chunks[st->chunk_count * 2] = x;
             st->chunks[st->chunk_count * 2 + 1] = z;
             st->chunk_count++;
-            n = RSCache_XteaConfigKeysForSquare(x, z, keys, TASKWORKER_WORLD_REBUILD_KEYS_PER_SQUARE);
-            for( int k = 0; k < n; k++ )
-            {
-                st->keys[st->key_count].map_x = x;
-                st->keys[st->key_count].map_z = z;
-                st->keys[st->key_count].group = keys[k].group;
-                memcpy(st->keys[st->key_count].key, keys[k].key, sizeof(keys[k].key));
-                st->key_count++;
-            }
         }
     for( int i = 1; i < 32; i++ )
         st->readbit[i] = (1 << i) - 1;
@@ -234,14 +240,48 @@ WrClient_Run(
     self->t0 = TaskWorker_NowUs();
     TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, start_block(self));
     self->run->placement = self->worker.placement;
-    TaskWorker_WorldRebuild_ClientGather(io, &self->worker);
-    TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+    for( ;; )
+    {
+        TaskWorker_WorldRebuild_ClientGather(io, &self->worker);
+        TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+        {
+            struct TaskWorker_WorldRebuildGatheredView view;
+
+            TaskWorker_WorldRebuild_ClientGathered(&self->worker, &view);
+            if( view.head.missing_count == 0 )
+                break;
+            /* A whole disk cache has every record but an encrypted square's
+             * loc key the worker's store was not given: the client's warm
+             * step persists the key it knows, and asks again. */
+            if( self->run->rounds == 0 )
+                self->run->missing_first = view.head.missing_count;
+            for( int i = 0; i < view.head.missing_count; i++ )
+            {
+                int const id = view.missing[i * 2 + 1];
+
+                assert(view.missing[i * 2] == TASKWORKER_WORLD_REBUILD_MISSING_MAP_SCENERY);
+                assert(g_px);
+                if( !PlatformX_IO_MapKeyPersist(g_px, id >> 16, id & 0xFFFF) )
+                {
+                    printf("  FAIL: square %d,%d listed missing, and the client knows no key\n", id >> 16, id & 0xFFFF);
+                    g_failures++;
+                }
+            }
+            self->run->rounds++;
+            assert(self->run->rounds < 4 && "the store still lacks a key after it was persisted");
+        }
+    }
     {
         struct TaskWorker_WorldRebuildGatheredView view;
 
         TaskWorker_WorldRebuild_ClientGathered(&self->worker, &view);
-        /* A whole disk cache has every record. */
         assert(view.head.missing_count == 0);
+        self->run->failed = view.head.failed_count;
+        for( int i = 0; i < view.head.failed_count; i++ )
+            self->run->failed_scenery += view.failed[i * 2] == TASKWORKER_WORLD_REBUILD_MISSING_MAP_SCENERY;
+        for( int i = 0; i < view.head.failed_count; i++ )
+            printf("  failed: kind %d id %d (%d,%d)\n", view.failed[i * 2], view.failed[i * 2 + 1],
+                view.failed[i * 2 + 1] >> 16, view.failed[i * 2 + 1] & 0xFFFF);
         self->run->squares = view.head.squares;
         self->run->locs = view.head.locs;
         self->run->models = view.head.models;
@@ -401,6 +441,45 @@ run_free(struct Run* run)
     memset(run, 0, sizeof(*run));
 }
 
+/* ---- xtea: an encrypted cache's loc keys through the worker's store ---------------- */
+
+enum XteaPhase
+{
+    XTEA_NOKEY = 0,
+    XTEA_KEYED,
+    XTEA_BADKEY,
+    XTEA_PHASES
+};
+
+static char const* const k_xtea_phase_names[XTEA_PHASES] = { "no key persisted", "keys persisted",
+    "a wrong key persisted" };
+
+/* The square whose key the BADKEY phase spoils (inside the test scene). */
+#define XTEA_BAD_X 50
+#define XTEA_BAD_Z 50
+
+/* The persisted key store as `phase` wants it for `scene`'s squares. */
+static void
+xtea_prepare(
+    char const* keys_file,
+    struct Scene scene,
+    int phase)
+{
+    int32_t const bad[4] = { 0x01020304, 0x05060708, 0x090a0b0c, 0x0d0e0f10 };
+    int const pad = 104 / 16;
+
+    for( int x = (scene.zone_x - pad) / 8; x <= (scene.zone_x + pad) / 8; x++ )
+        for( int z = (scene.zone_z - pad) / 8; z <= (scene.zone_z + pad) / 8; z++ )
+        {
+            if( phase == XTEA_NOKEY )
+                assert(ToriPlatform_MapKeys_FileWrite(keys_file, ToriPlatform_MapKeys_Square(x, z), NULL) == 1);
+            else
+                (void)PlatformX_IO_MapKeyPersist(g_px, x, z);
+        }
+    if( phase == XTEA_BADKEY )
+        assert(ToriPlatform_MapKeys_FileWrite(keys_file, ToriPlatform_MapKeys_Square(XTEA_BAD_X, XTEA_BAD_Z), bad) == 1);
+}
+
 int
 main(
     int argc,
@@ -412,6 +491,11 @@ main(
     char cache_dir[1024];
     char keys[1100];
     int concurrent = 0;
+    int xtea = 0;
+    char const* cache_name = "osrs242";
+    char derived[1100];
+    char keys_file[1400];
+    struct Run xtea_keyed;
     int first_scene = 2;
     /* Ten-plus scenes: walks and teleports of the recordings, Civitas illa
      * Fortis (the largest), dense towns, a dungeon, open land. */
@@ -431,7 +515,28 @@ main(
         concurrent = 1;
         first_scene = 3;
     }
-    if( argc > first_scene )
+    if( argc > 2 && strcmp(argv[2], "xtea") == 0 )
+    {
+        /* One scene around square 50,50, three phases (XTEA_*), each with a
+         * fresh service: a worker provider that held a square's scenery would
+         * not read its key again. The persisted store is a scratch
+         * TORIRS_DERIVED_DIR: nothing is written beside the shared cache. */
+        xtea = 1;
+        first_scene = 3;
+        cache_name = "osrs231";
+        scene_count = XTEA_PHASES;
+        for( int i = 0; i < XTEA_PHASES; i++ )
+        {
+            scenes[i].zone_x = 402;
+            scenes[i].zone_z = 400;
+        }
+        snprintf(derived, sizeof(derived), "%s/wrw_xtea_%d", P_tmpdir, (int)getpid());
+        snprintf(keys, sizeof(keys), "rm -rf '%s' && mkdir -p '%s'", derived, derived);
+        if( system(keys) != 0 )
+            abort();
+        setenv("TORIRS_DERIVED_DIR", derived, 1);
+    }
+    if( argc > first_scene && !xtea )
     {
         scene_count = 0;
         for( int i = first_scene; i < argc && scene_count < 64; i++ )
@@ -448,9 +553,10 @@ main(
     ToriMem_InstallRSProt();
     ToriMem_InstallBZip();
     ToriMem_InstallTRSPK();
-    snprintf(cache_dir, sizeof(cache_dir), "%s/cache.osrs242", argv[1]);
+    snprintf(cache_dir, sizeof(cache_dir), "%s/cache.%s", argv[1], cache_name);
     memset(&fx, 0, sizeof(fx));
-    if( !RSCache_ProfileByName("osrs242", &fx.profile) )
+    memset(&xtea_keyed, 0, sizeof(xtea_keyed));
+    if( !RSCache_ProfileByName(cache_name, &fx.profile) )
         abort();
     disk = RSCache_Dat2DiskNewFromDirectoryLazyTables(cache_dir);
     assert(disk && "cache.osrs242 is needed");
@@ -463,7 +569,19 @@ main(
 #else
     fx.px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(fx.px, disk);
+    /* xtea: the game thread's key store, the lane's key file, persisted to
+     * the scratch derived directory (what the worker's executor reads). */
+    if( xtea )
+        PlatformX_IO_InitCacheId(
+            fx.px, fx.profile.epoch, fx.profile.game, fx.profile.revision, fx.profile.quirks, cache_dir);
+    g_px = fx.px;
 #endif
+    if( xtea )
+    {
+        assert(RSCache_MapLocsEncrypted(&fx.profile));
+        if( !ToriPlatform_MapKeys_FilePath(cache_dir, keys_file, sizeof(keys_file)) )
+            abort();
+    }
     ToriDraw_Init();
     runner_init(&fx.attached, &fx, TASK_RUNNER_ROLE_PARALLEL);
     runner_init(&fx.detached, &fx, TASK_RUNNER_ROLE_BACKGROUND);
@@ -497,14 +615,53 @@ main(
         }
         else
         {
+            if( xtea )
+            {
+                /* A fresh service: both programs' providers start empty. */
+                if( s > 0 )
+                {
+                    TaskWorker_ServiceFree(fx.service);
+                    fx.service = TaskWorker_ServiceNew(&config);
+                    TaskWorker_ServiceSetIdleMs(fx.service, UINT64_MAX);
+                    fx.attached.io->workers = fx.service;
+                    fx.detached.io->workers = fx.service;
+                    TaskWorker_ServicePump(fx.service, 1, ++fx.now_ms);
+                }
+                printf("xtea phase: %s\n", k_xtea_phase_names[s]);
+                xtea_prepare(keys_file, scenes[s], s);
+            }
             base = heap_in_use();
             ToriRS_TaskQueue_Add(fx.attached.queue, &client_new(scenes[s], &fx.profile, &inl)->task);
             fixture_run(&fx, both, 1, base);
+            if( xtea )
+                xtea_prepare(keys_file, scenes[s], s);
             base = heap_in_use();
             ToriMem_CapResetPeak(ToriMem_WorkerCap());
             ToriRS_TaskQueue_Add(fx.detached.queue, &client_new(scenes[s], &fx.profile, &thr)->task);
             fixture_run(&fx, both + 1, 1, base);
             thr.cap_peak = ToriMem_CapPeak(ToriMem_WorkerCap());
+            thr.cap_live = ToriMem_CapLive(ToriMem_WorkerCap());
+            /* WRW_TREE=1: every group's live bytes now (both programs' runners
+             * are alive: the game thread's serialized one and the thread's). */
+            if( getenv("WRW_TREE") )
+                ToriMem_DumpTree(stdout);
+        }
+        {
+            /* WRW_PARTS=<prefix>: the thread's parts, concatenated, to
+             * <prefix>_<x>_<z>.bin (what a scene hash reads). */
+            char const* parts = getenv("WRW_PARTS");
+
+            if( parts && parts[0] )
+            {
+                char path[1200];
+                FILE* fp;
+
+                snprintf(path, sizeof(path), "%s_%d_%d.bin", parts, scenes[s].zone_x, scenes[s].zone_z);
+                fp = fopen(path, "wb");
+                assert(fp);
+                assert(fwrite(thr.parts, 1, thr.bytes, fp) == thr.bytes);
+                fclose(fp);
+            }
         }
         {
             int const same = inl.bytes == thr.bytes && memcmp(inl.parts, thr.parts, inl.bytes) == 0;
@@ -536,9 +693,10 @@ main(
                 counts.model_faces = inl.model_faces;
                 counts.placed_faces = inl.placed_faces;
                 printf("  gathered squares=%d locs=%d models=%d placements=%d model_faces=%d placed_faces=%d | worker "
-                       "cap peak %.1f MB | admission figure %.1f MB\n",
+                       "cap peak %.1f MB, held after %.1f MB | admission figure %.1f MB\n",
                     inl.squares, inl.locs, inl.models, inl.placements, inl.model_faces, inl.placed_faces,
                     (double)thr.cap_peak / 1048576.0,
+                    (double)thr.cap_live / 1048576.0,
                     (double)TaskWorker_WorldRebuild_PeakBytes(&counts) / 1048576.0);
                 CHECK_PEAK(thr.cap_peak, TaskWorker_WorldRebuild_PeakBytes(&counts), scenes[s].zone_x, scenes[s].zone_z);
             }
@@ -588,6 +746,40 @@ main(
             if( inl.placement != TASKWORKER_IMPL_TEST_SERIAL || thr.placement != TASKWORKER_IMPL_THREADED )
                 g_failures++;
         }
+        if( xtea )
+        {
+            int const same = inl.bytes == thr.bytes && memcmp(inl.parts, thr.parts, inl.bytes) == 0;
+
+            printf("  xtea %s: rounds inline %d thread %d, missing at first %d/%d, failed %d/%d (scenery %d/%d), "
+                   "threaded == serialized %s\n",
+                k_xtea_phase_names[s], inl.rounds, thr.rounds, inl.missing_first, thr.missing_first, inl.failed,
+                thr.failed, inl.failed_scenery, thr.failed_scenery, same ? "yes" : "NO");
+            if( !same )
+                g_failures++;
+            if( s == XTEA_NOKEY && (inl.rounds != 1 || thr.rounds != 1 || thr.missing_first <= 0 || thr.failed_scenery) )
+                g_failures++;
+            if( s == XTEA_KEYED )
+            {
+                int const as_warmed = xtea_keyed.bytes == thr.bytes && memcmp(xtea_keyed.parts, thr.parts, thr.bytes) == 0;
+
+                /* The same scene as the no-key phase's once it was warmed. */
+                printf("  xtea: keyed == warmed after no key: %s\n", as_warmed ? "yes" : "NO");
+                if( inl.rounds || thr.rounds || thr.failed_scenery || !as_warmed )
+                    g_failures++;
+            }
+            if( s == XTEA_BADKEY )
+            {
+                printf("  xtea: keyed scene %zu bytes, with square %d,%d's scenery failed %zu\n", xtea_keyed.bytes,
+                    XTEA_BAD_X, XTEA_BAD_Z, thr.bytes);
+                if( thr.rounds || inl.failed_scenery != 1 || thr.failed_scenery != 1 || thr.bytes >= xtea_keyed.bytes )
+                    g_failures++;
+            }
+            if( s == XTEA_NOKEY )
+            {
+                xtea_keyed = thr;
+                thr.parts = NULL;
+            }
+        }
         run_free(&inl);
         run_free(&thr);
     }
@@ -602,6 +794,14 @@ main(
     ToriRS_TaskQueue_Free(fx.detached.queue);
     ToriRS_IOBatch_Free(fx.detached.io);
     TaskWorker_ServiceFree(fx.service);
+    free(xtea_keyed.parts);
+    if( xtea )
+    {
+        snprintf(keys, sizeof(keys), "rm -rf '%s'", derived);
+        if( system(keys) != 0 )
+            abort();
+        unsetenv("TORIRS_DERIVED_DIR");
+    }
     printf("world_rebuild_worker_test: %s\n", g_failures ? "FAILED" : "OK");
     return g_failures ? 1 : 0;
 }

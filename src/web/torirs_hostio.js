@@ -689,15 +689,19 @@
       },
 
       /*
-       * The XTEA key for a map archive, or null.
-       *
-       * Null for everything today, and deliberately a FUNCTION rather than an
-       * absent feature: whether a table is encrypted is a property of the cache
-       * profile, the keys arrive with the deployment, and the executor should
-       * not change shape when a page starts supplying them.
+       * THE PERSISTED MAP KEY STORE (platform/platform_map_keys.h): one record
+       * per square in this cache's own groups store, at (65536, mapsquare,
+       * flags 0) -- TORIPLATFORM_MAP_KEYS_TABLE, outside every cache table --
+       * so a worker reads it as it reads a group, and a cache reset clears it
+       * with the cache. A record is the key's four words little-endian; an
+       * empty one is "no key". The key store itself is the page module's
+       * (platform_web_api.c); this is only where it is kept between sessions.
        */
-      async xteaKey(table, archive) {
-        return null;
+      async readMapKey(square) {
+        return await idb.groupGet(cacheKey(), 65536, square, 0);
+      },
+      async writeMapKey(square, bytes) {
+        await idb.groupPut(cacheKey(), 65536, square, 0, bytes);
       },
     };
   };

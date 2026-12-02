@@ -1,20 +1,23 @@
 /*
  * TaskWorker_WorldRebuild: the client's message functions and the worker half.
- * See taskworker_world_rebuild.h. Nothing here names the App, the provider or
- * the game thread's scene: the worker half reads its store, builds in a World
+ * See taskworker_world_rebuild.h. Nothing here names the App or the game
+ * thread's scene: the worker half runs the game thread's gather and build
+ * (taskworker_world_rebuild_work.c) over its program's runner -- the same
+ * Assets table, loaders, load tasks and cache provider, its own instances,
+ * reading the persisted store (TaskWorker_ProgramRunner) -- builds in a World
  * and a ToriDraw_Scene of its own, and speaks in blocks.
  */
 #include "taskworker/taskworker_world_rebuild.h"
 
-#include "engine/torirs_flotype_from_rscache.h"
-#include "engine/torirs_location_from_rscache.h"
-#include "engine/torirs_map_from_rscache.h"
-#include "engine/torirs_model_from_rscache.h"
+#include "engine/asset_requests.h"
+#include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
+#include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_asset_source.h"
 #include "engine/world_builder/world_builder.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "platform/platform_worker_io.h"
 #include "toridraw_alloc.h"
 #include "toridraw_animation.h"
 #include "toridraw_model.h"
@@ -24,9 +27,6 @@
 #include "varp/varp_manager.h"
 #include "world/world.h"
 #include "world/world_wire.h"
-
-#include "filelist.h"
-#include "reference_table.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -38,13 +38,16 @@
 /* Fitted to the worker cap's peak (tracked bytes, native) of twelve scenes
  * (logs/taskq/rebuild_worker_web/NOTES.md): the build's scene grows with the
  * faces it places, about 11 MB per million, on a floor of the World, the
- * terrain and the program's kept caches; Civitas 83.2 MB at 4.72 M faces,
- * Varrock 59.0 at 3.09 M, open land 36.9 at 1.32 M, a scene of mostly
- * terrain 43.9 at 0.69 M. The figure is the upper envelope (40 MB + 12 bytes
- * a face covers every scene) plus 8 MB for what the browser's module adds
- * (dlmalloc, its 4 MB growth step): Civitas 102 MB, Varrock 83, open land 63,
- * within the worker's 128 MB. */
-#define WR_PEAK_FLOOR_BYTES ((size_t)48u * 1024u * 1024u)
+ * terrain, the scene's records and what the program's runner keeps between
+ * builds (its provider at its budgets, the reference tables, the split
+ * config groups: 13-17 MB measured). Measured with that runner (512 models,
+ * 8 squares, 1024 locs kept), twelve scenes in a row: Civitas 91.1 MB at
+ * 4.72 M faces (96.6 later in a session), Varrock 75.0 at 3.09 M, Lumbridge
+ * 54.5 at 1.13 M, a scene of mostly terrain 51.1 at 0.69 M. The figure is the
+ * upper envelope (43 MB + 12 bytes a face covers every scene) plus 8 MB for
+ * what the browser's module adds (dlmalloc, its 4 MB growth step), rounded
+ * up: Civitas 110 MB, Varrock 91, open land 64, within the worker's 128 MB. */
+#define WR_PEAK_FLOOR_BYTES ((size_t)56u * 1024u * 1024u)
 #define WR_PEAK_PER_PLACED_FACE_BYTES ((size_t)12u)
 
 size_t
@@ -130,12 +133,13 @@ TaskWorker_WorldRebuild_ClientGathered(
     assert(reply);
     assert(size >= (int)sizeof(out->head));
     memcpy(&out->head, reply, sizeof(out->head));
-    assert(size == (int)sizeof(out->head) +
-                       (out->head.missing_count * 2 + out->head.texture_count + out->head.seq_count) *
-                           (int)sizeof(int32_t));
+    assert(size == (int)sizeof(out->head) + (out->head.missing_count * 2 + out->head.texture_count +
+                                                out->head.seq_count + out->head.failed_count * 2) *
+                                               (int)sizeof(int32_t));
     out->missing = (int32_t const*)(reply + sizeof(out->head));
     out->textures = out->missing + out->head.missing_count * 2;
     out->seqs = out->textures + out->head.texture_count;
+    out->failed = out->seqs + out->head.seq_count;
 }
 
 void
@@ -328,52 +332,10 @@ wr_ids_add(
 }
 
 static void
-wr_ids_clear(struct WRIds* s)
-{
-    s->count = 0;
-}
-
-static void
 wr_ids_free(struct WRIds* s)
 {
     ToriMem_Free(ToriMem_Assets(), s->items);
     memset(s, 0, sizeof(*s));
-}
-
-/* ---- a decoded config group, kept by the program ------------------------------------ */
-
-struct WRGroup
-{
-    /* The members, in one block (RSCache_FileListNewFromDecodeShared): the
-     * loc group is 63,476 members of ~35 bytes, which as their own
-     * allocations cost a header each, and the decompressed group they were
-     * split from is not kept. */
-    struct RSCache_FileList* files;
-    char* blob;
-    /* file id -> index in `files`, -1 where the group has none. */
-    int* index_of;
-    int id_limit;
-};
-
-static void
-wr_group_free(void* p)
-{
-    struct WRGroup* group = p;
-
-    if( group->files )
-        RSCache_FileListFreeShared(group->files, group->blob);
-    ToriMem_Free(ToriMem_Assets(), group->index_of);
-    ToriMem_Free(ToriMem_Assets(), group);
-}
-
-static int
-wr_group_index(
-    struct WRGroup const* group,
-    int file_id)
-{
-    if( file_id < 0 || file_id >= group->id_limit )
-        return -1;
-    return group->index_of[file_id];
 }
 
 /* ---- the worker half -------------------------------------------------------------- */
@@ -393,76 +355,34 @@ struct TaskWorker_WorldRebuild
     struct TaskWorker_WorldRebuildStart start;
     int32_t* varp_values;
     struct VarBitType* varbits;
+    /* The start's window, as the shared gather and build take it. */
+    struct TaskWorker_WorldRebuildWindow window;
 
-    /* On-disk tables. */
-    int table_maps;
-    int table_configs;
-    int table_models;
-    /* Where loc records live (RSCache_RecordAddressFor). */
-    int loc_group_table;
-    int loc_group_shift;
-    int loc_file_mask;
+    /* The program's runner (TaskWorker_ProgramRunner): the queue the gather
+     * runs on, the provider the build reads. */
+    struct TaskWorker_Runner* runner;
+    /* The gather on the runner's queue while it runs, and its count. */
+    struct ToriRS_Task* gather;
+    int gather_join;
+    struct WorldLoadGatherReport report;
+    /* What the last gather found: the keys not resident, the textures and
+     * sequences the build asks about, the locs and models it asked for. */
+    struct WorldLoadGatherOut out;
+    /* The provider's trim is held (CacheProvider_TrimHold) from the GATHERED
+     * that had everything to the build's end: the build reads what that
+     * gather made resident. */
+    int trim_held;
 
-    /* What the store gave, decoded, by id; NULL values: looked for, absent. */
-    struct WRMap terrain;
-    struct WRMap scenery;
-    struct WRMap underlays;
-    struct WRMap overlays;
-    struct WRMap locs;
-    struct WRMap models;
+    /* This GATHER's measures (TORIRS_REBUILD_TIMING and the GATHERED head):
+     * the executor's counters and the runner's read passes at its start. */
+    struct ToriPlatform_WorkerIOExecStats exec_t0;
+    uint32_t read_passes_t0;
+    double gather_t0_ms;
+    int gather_rounds;
+
     /* The client's facts (BUILD). */
     struct WRMap textures;
     struct WRMap texture_sd;
-    struct WRMap seq_present;
-    /* A sharded loc table's groups, this half's (wr_keep_group). */
-    struct WRMap own_groups;
-
-    /* The gather's working sets. */
-    struct WRIds want_underlays;
-    struct WRIds want_overlays;
-    struct WRIds want_locs;
-    struct WRIds want_models;
-    struct WRIds want_textures;
-    struct WRIds want_seqs;
-    struct WRIds want_groups;
-    int32_t* missing;
-    int missing_count;
-    int missing_cap;
-    int i;
-    int c;
-    int mx;
-    int mz;
-    int before;
-    int pass;
-    int group_read;
-    int read_table;
-    int read_archive;
-    int store_reads;
-    /* The maps' reference table this GATHER reads by (the program's). */
-    struct RSCache_ReferenceTable* ref_maps;
-    /* Read rounds (asks awaited together) this GATHER, and the asks of the
-     * round being made. */
-    int store_rounds;
-    /* The harness's batch count at this GATHER's start. */
-    int batches_t0;
-    int round_asks;
-    /* What each slot of the round was asked for: (what, x, z) per slot. */
-    int32_t* round_keys;
-    int round_cap;
-    int round_at;
-    int round_size;
-    int squares;
-    /* Measured (TORIRS_REBUILD_TIMING): this GATHER's start, the read out's
-     * start, and the time spent waiting on the store this GATHER. */
-    double gather_t0_ms;
-    double read_t0_ms;
-    double store_wait_ms;
-    int gather_rounds;
-
-    /* The gathered records were freed: the models and the squares' locs once
-     * the build left SCENERY (their last reader), the rest at BUILT. */
-    int models_released;
-    int records_released;
 
     /* The build. */
     struct ToriDraw_Scene* scene;
@@ -494,35 +414,24 @@ wr_now_ms(void)
     return (double)TaskWorker_NowUs() / 1000.0;
 }
 
-static void
-wr_missing(
-    struct TaskWorker_WorldRebuild* self,
-    int kind,
-    int id)
+static struct CacheProvider*
+wr_provider(struct TaskWorker_WorldRebuild const* self)
 {
-    if( self->missing_count == self->missing_cap )
-    {
-        self->missing_cap = self->missing_cap ? self->missing_cap * 2 : 64;
-        self->missing = ToriMem_Realloc(
-            ToriMem_Assets(), self->missing, (size_t)self->missing_cap * 2 * sizeof(int32_t));
-        assert(self->missing);
-    }
-    self->missing[self->missing_count * 2] = kind;
-    self->missing[self->missing_count * 2 + 1] = id;
-    self->missing_count++;
+    assert(self->runner);
+    return self->runner->provider;
 }
 
-/* ---- the half's asset source ------------------------------------------------------- */
+/* ---- the half's asset source: the runner's provider, the client's textures ---------- */
 
-/* Each asks its record of a half that still holds it: a released map reads
- * as "absent", which would place nothing instead of failing. */
+/* Every record but a texture is the provider's, as the game thread's build
+ * reads its own (world_asset_source_provider.c); a texture is the client's
+ * fact (the scene that draws it is the game thread's). */
 static struct ToriRS_Location*
 wras_location(
     void* ud,
     int loc_id)
 {
-    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
-    return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->locs, loc_id);
+    return CacheProvider_LocationGet(wr_provider(ud), loc_id);
 }
 
 static struct ToriRS_MapTerrain*
@@ -530,8 +439,7 @@ wras_map_terrain(
     void* ud,
     int map_id)
 {
-    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
-    return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->terrain, map_id);
+    return CacheProvider_MapTerrainGet(wr_provider(ud), map_id);
 }
 
 static struct ToriRS_MapLocs*
@@ -539,8 +447,7 @@ wras_map_scenery(
     void* ud,
     int map_id)
 {
-    assert(!((struct TaskWorker_WorldRebuild*)ud)->models_released);
-    return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->scenery, map_id);
+    return CacheProvider_MapSceneryGet(wr_provider(ud), map_id);
 }
 
 static struct ToriRS_Flotype*
@@ -548,8 +455,7 @@ wras_flotype(
     void* ud,
     int flo_id)
 {
-    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
-    return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->overlays, flo_id);
+    return CacheProvider_FlotypeGet(wr_provider(ud), flo_id);
 }
 
 static struct ToriRS_Flotype*
@@ -557,8 +463,7 @@ wras_underlay(
     void* ud,
     int underlay_id)
 {
-    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
-    return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->underlays, underlay_id);
+    return CacheProvider_UnderlayGet(wr_provider(ud), underlay_id);
 }
 
 static struct ToriRS_Texture*
@@ -566,7 +471,6 @@ wras_texture(
     void* ud,
     int texture_id)
 {
-    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
     return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->textures, texture_id);
 }
 
@@ -579,7 +483,6 @@ wras_texture_is_sd(
 {
     void* value;
 
-    assert(!((struct TaskWorker_WorldRebuild*)ud)->records_released);
     if( !wr_map_find(&((struct TaskWorker_WorldRebuild*)ud)->texture_sd, texture_id, &value) )
         return true;
     return value != NULL;
@@ -590,14 +493,13 @@ wras_model(
     void* ud,
     int model_id)
 {
-    assert(!((struct TaskWorker_WorldRebuild*)ud)->models_released);
-    return wr_map_get(&((struct TaskWorker_WorldRebuild*)ud)->models, model_id);
+    return CacheProvider_ModelGet(wr_provider(ud), model_id);
 }
 
 static struct RSCache const*
 wras_profile(void* ud)
 {
-    return &((struct TaskWorker_WorldRebuild*)ud)->start.profile;
+    return CacheProvider_Profile(wr_provider(ud));
 }
 
 static struct WorldAssetSourceOps const k_world_rebuild_assets = {
@@ -611,391 +513,6 @@ static struct WorldAssetSourceOps const k_world_rebuild_assets = {
     .model = wras_model,
     .profile = wras_profile,
 };
-
-/* ---- store reads, decoded ------------------------------------------------------------ */
-
-/* The container read slot `slot` found, as an archive (data copied), or
- * NULL. */
-static struct RSCache_Dat2DiskArchive*
-wr_read_archive(
-    struct TaskWorker_WorldRebuild* self,
-    int slot,
-    int table,
-    int archive_id)
-{
-    struct RSCache_Dat2DiskArchive* archive;
-    int size;
-    void const* bytes = TaskWorker_StoreBytesAt(&self->half.inbox, slot, &size);
-
-    if( !bytes || size <= 0 )
-        return NULL;
-    archive = RSCACHE_CALLOC(1, sizeof(*archive));
-    assert(archive);
-    archive->data = RSCACHE_MALLOC((size_t)size);
-    assert(archive->data);
-    memcpy(archive->data, bytes, (size_t)size);
-    archive->data_size = size;
-    archive->table_id = table;
-    archive->archive_id = archive_id;
-    return archive;
-}
-
-/* Decode the reference table read slot `slot` found, and keep it. */
-static void
-wr_keep_ref_table(
-    struct TaskWorker_WorldRebuild* self,
-    int slot,
-    int table)
-{
-    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, 255, table);
-    struct RSCache_ReferenceTable* decoded;
-
-    if( !archive )
-        return;
-    if( RSCache_ArchiveDecryptDecompress(archive, NULL) )
-    {
-        decoded = RSCache_ReferenceTableNewDecode(archive->data, archive->data_size);
-        if( decoded )
-            TaskWorker_ProgramKeepRefTable(self->half.inbox.program, table, decoded);
-    }
-    RSCache_Dat2DiskArchiveFree(archive);
-}
-
-/* The XTEA key the executor would decrypt (5, archive_id) with
- * (RSCache_XteaConfigFindKey), or for the loc read of a square, the one its
- * square holds unbound; NULL for none. */
-static uint32_t*
-wr_square_key(
-    struct TaskWorker_WorldRebuild* self,
-    int map_x,
-    int map_z,
-    int archive_id,
-    int locs)
-{
-    for( int i = 0; i < self->start.key_count; i++ )
-        if( self->start.keys[i].group == archive_id )
-            return (uint32_t*)self->start.keys[i].key;
-    if( !locs )
-        return NULL;
-    for( int i = 0; i < self->start.key_count; i++ )
-        if( self->start.keys[i].group < 0 && self->start.keys[i].map_x == map_x && self->start.keys[i].map_z == map_z )
-            return (uint32_t*)self->start.keys[i].key;
-    return NULL;
-}
-
-static int
-wr_map_archive_id(
-    struct RSCache_ReferenceTable* table,
-    int map_x,
-    int map_z,
-    int want_locs)
-{
-    char name[16];
-    int name_hash;
-    int region_id;
-
-    snprintf(name, sizeof(name), want_locs ? "l%d_%d" : "m%d_%d", map_x, map_z);
-    name_hash = RSCache_ArchiveNameHashDat2(name);
-    for( int i = 0; i < table->archive_count; i++ )
-        if( RSCache_ReferenceTableIdentifier(table, i) == name_hash )
-            return i;
-    region_id = RSCache_MapSquareId(map_x, map_z);
-    if( region_id >= 0 && region_id < table->archive_count && RSCache_ReferenceTableHasArchive(table, region_id) )
-        return region_id;
-    return -1;
-}
-
-/* The square's terrain from read slot `slot`, as the provider's loader
- * decodes it; 0 when the store did not have it. */
-static int
-wr_decode_terrain(
-    struct TaskWorker_WorldRebuild* self,
-    int slot,
-    int map_x,
-    int map_z,
-    int archive_id)
-{
-    struct RSCache_ReferenceTable* table = self->ref_maps;
-    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, self->table_maps, archive_id);
-    struct RSCache_MapTerrain* terrain;
-
-    if( !archive )
-        return 0;
-    if( !RSCache_ArchiveDecryptDecompress(archive, wr_square_key(self, map_x, map_z, archive_id, 0)) ||
-        !RSCache_Dat2DiskArchiveInitMetadataFromTable(table, archive) )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        return 0;
-    }
-    terrain = RSCache_MapTerrainNewFromArchiveProfileFlags(
-        archive, map_x, map_z, &self->start.profile, RSCACHE_MAP_TERRAIN_DECODE_NO_FIXUP);
-    RSCache_Dat2DiskArchiveFree(archive);
-    if( terrain )
-    {
-        RSCache_MapTerrainFixup(terrain, map_x, map_z);
-        wr_map_put(&self->terrain, WorldAssets_MapId(map_x, map_z), ToriRS_MapTerrainFromRSCache(map_x, map_z, terrain));
-        RSCache_MapTerrainFree(terrain);
-    }
-    else
-        wr_map_put(&self->terrain, WorldAssets_MapId(map_x, map_z), NULL);
-    return 1;
-}
-
-static int
-wr_decode_scenery(
-    struct TaskWorker_WorldRebuild* self,
-    int slot,
-    int map_x,
-    int map_z,
-    int archive_id)
-{
-    struct RSCache_ReferenceTable* table = self->ref_maps;
-    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, self->table_maps, archive_id);
-    struct RSCache_FileList* files = NULL;
-    struct RSCache_MapLocs* locs;
-    char* data;
-    int size;
-
-    if( !archive )
-        return 0;
-    if( !RSCache_ArchiveDecryptDecompress(archive, wr_square_key(self, map_x, map_z, archive_id, 1)) ||
-        !RSCache_Dat2DiskArchiveInitMetadataFromTable(table, archive) )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        /* A key that does not open it is as good as no record: the game
-         * thread's load says why. */
-        return 0;
-    }
-    data = archive->data;
-    size = archive->data_size;
-    if( archive->file_count >= 2 )
-    {
-        files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
-        if( !files || files->file_count < 2 )
-        {
-            RSCache_FileListFree(files);
-            RSCache_Dat2DiskArchiveFree(archive);
-            return 0;
-        }
-        data = files->files[1];
-        size = files->file_sizes[1];
-    }
-    locs = RSCache_MapLocsNewDecode(data, size);
-    RSCache_FileListFree(files);
-    RSCache_Dat2DiskArchiveFree(archive);
-    if( !locs )
-        return 0;
-    locs->chunk_mapx = map_x;
-    locs->chunk_mapz = map_z;
-    wr_map_put(&self->scenery, WorldAssets_MapId(map_x, map_z), ToriRS_MapLocsFromRSCache(locs));
-    RSCache_MapLocsFree(locs);
-    return 1;
-}
-
-/* The program's key for a kept group: on-disk table and group. */
-static uint32_t
-wr_group_key(
-    int table,
-    int group_id)
-{
-    assert(table >= 0);
-    assert(table < 256);
-    assert(group_id >= 0);
-    assert(group_id < 65536);
-    return 0x57000000u | ((uint32_t)table << 16) | (uint32_t)group_id;
-}
-
-/* Split the config group read slot `slot` found and keep it. */
-static void
-wr_keep_group(
-    struct TaskWorker_WorldRebuild* self,
-    int slot,
-    int table,
-    int group_id)
-{
-    struct RSCache_ReferenceTable* ref = TaskWorker_ProgramRefTable(self->half.inbox.program, table);
-    struct RSCache_Dat2DiskArchive* archive = wr_read_archive(self, slot, table, group_id);
-    struct WRGroup* group;
-
-    if( !archive || !ref )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        return;
-    }
-    if( !RSCache_ArchiveDecryptDecompress(archive, NULL) || !RSCache_Dat2DiskArchiveInitMetadataFromTable(ref, archive) )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        return;
-    }
-    group = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*group));
-    assert(group);
-    group->files = RSCache_FileListNewFromDecodeShared(archive->data, archive->data_size, archive->file_count, &group->blob);
-    if( !group->files )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        wr_group_free(group);
-        return;
-    }
-    for( int i = 0; i < archive->file_count; i++ )
-    {
-        int const id = archive->file_ids ? archive->file_ids[i] : i;
-        if( id + 1 > group->id_limit )
-            group->id_limit = id + 1;
-    }
-    group->index_of = ToriMem_Alloc(ToriMem_Assets(), (size_t)(group->id_limit > 0 ? group->id_limit : 1) * sizeof(int));
-    assert(group->index_of);
-    for( int i = 0; i < group->id_limit; i++ )
-        group->index_of[i] = -1;
-    for( int i = 0; i < archive->file_count && i < group->files->file_count; i++ )
-        group->index_of[archive->file_ids ? archive->file_ids[i] : i] = i;
-    /* The members are in the group's one block: the archive goes. */
-    RSCache_Dat2DiskArchiveFree(archive);
-    /* The configs table's few groups (underlays, overlays, OldSchool's locs)
-     * are the program's, decoded once; a sharded loc table's (RS2, one group
-     * per 256 locs) are this half's, so its many shards never fill the
-     * program's slots. */
-    if( table == self->table_configs )
-        TaskWorker_ProgramKeep(self->half.inbox.program, wr_group_key(table, group_id), group, wr_group_free);
-    else
-        wr_map_put(&self->own_groups, group_id, group);
-}
-
-static struct WRGroup*
-wr_group(
-    struct TaskWorker_WorldRebuild* self,
-    int table,
-    int group_id)
-{
-    if( table == self->table_configs )
-        return TaskWorker_ProgramKept(self->half.inbox.program, wr_group_key(table, group_id));
-    return wr_map_get(&self->own_groups, group_id);
-}
-
-static void
-wr_decode_underlay(
-    struct TaskWorker_WorldRebuild* self,
-    struct WRGroup* group,
-    int id)
-{
-    int const at = wr_group_index(group, id);
-    struct RSCache_Dat2ConfigUnderlay* underlay;
-
-    if( at < 0 )
-    {
-        wr_map_put(&self->underlays, id, NULL);
-        return;
-    }
-    underlay = RSCACHE_MALLOC(sizeof(*underlay));
-    assert(underlay);
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-        underlay, group->files->files[at], group->files->file_sizes[at], RSCache_Dat2ConfigFloFlags(&self->start.profile));
-    underlay->_id = id;
-    wr_map_put(&self->underlays, id, ToriRS_FlotypeFromRSCacheUnderlay(id, underlay));
-    RSCache_Dat2ConfigUnderlayFree(underlay);
-}
-
-static void
-wr_decode_overlay(
-    struct TaskWorker_WorldRebuild* self,
-    struct WRGroup* group,
-    int id)
-{
-    int const at = wr_group_index(group, id);
-    struct RSCache_Dat2ConfigOverlay* overlay;
-
-    if( at < 0 )
-    {
-        wr_map_put(&self->overlays, id, NULL);
-        return;
-    }
-    overlay = RSCACHE_MALLOC(sizeof(*overlay));
-    assert(overlay);
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-        overlay, group->files->files[at], group->files->file_sizes[at], RSCache_Dat2ConfigFloFlags(&self->start.profile));
-    overlay->_id = id;
-    wr_map_put(&self->overlays, id, ToriRS_FlotypeFromRSCacheOverlay(id, overlay));
-    RSCache_Dat2ConfigOverlayFree(overlay);
-}
-
-static void
-wr_decode_loc(
-    struct TaskWorker_WorldRebuild* self,
-    struct WRGroup* group,
-    int loc_id)
-{
-    int const file = self->loc_group_shift ? (loc_id & self->loc_file_mask) : loc_id;
-    int const at = wr_group_index(group, file);
-    struct RSCache_Dat2ConfigLoc* rs;
-
-    if( at < 0 )
-    {
-        wr_map_put(&self->locs, loc_id, NULL);
-        return;
-    }
-    rs = RSCache_Dat2ConfigLocNewDecodeProfile(&self->start.profile, group->files->files[at], group->files->file_sizes[at]);
-    if( !rs )
-    {
-        wr_map_put(&self->locs, loc_id, NULL);
-        return;
-    }
-    rs->_id = loc_id;
-    wr_map_put(&self->locs, loc_id, ToriRS_LocationFromRSCacheDat2(loc_id, rs));
-    RSCache_Dat2ConfigLocFree(rs);
-}
-
-static int
-wr_loc_group_of(
-    struct TaskWorker_WorldRebuild* self,
-    int loc_id)
-{
-    return self->loc_group_shift ? (loc_id >> self->loc_group_shift) : RSCACHE_DAT2_CONFIG_KIND_LOCS;
-}
-
-static void
-wr_decode_model(
-    struct TaskWorker_WorldRebuild* self,
-    int model_id,
-    struct RSCache_Dat2DiskArchive* archive)
-{
-    struct RSCache_Model* model;
-
-    if( !RSCache_ArchiveDecryptDecompress(archive, NULL) )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        wr_map_put(&self->models, model_id, NULL);
-        return;
-    }
-    model = RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
-    RSCache_Dat2DiskArchiveFree(archive);
-    wr_map_put(&self->models, model_id, model ? ToriRS_ModelFromRSCache(model) : NULL);
-    RSCache_ModelFree(model);
-}
-
-/* The ids a loc names that the gather must also have: its models, its
- * multiloc children, its sequence, its retextures. */
-static void
-wr_collect_loc(
-    struct TaskWorker_WorldRebuild* self,
-    struct ToriRS_Location const* loc)
-{
-    for( int i = 0; i < loc->shapes_and_model_count || (!loc->shapes && i == 0); i++ )
-    {
-        int const count = loc->lengths ? loc->lengths[i] : 0;
-
-        for( int j = 0; j < count && loc->models && loc->models[i]; j++ )
-            wr_ids_add(&self->want_models, loc->models[i][j]);
-        if( !loc->shapes )
-            break;
-    }
-    for( int t = 0; t < loc->transform_count && loc->transforms; t++ )
-        if( loc->transforms[t] >= 0 )
-            wr_ids_add(&self->want_locs, loc->transforms[t]);
-    if( loc->seq_id >= 0 )
-        wr_ids_add(&self->want_seqs, loc->seq_id);
-    for( int r = 0; r < loc->retexture_count; r++ )
-        if( loc->retextures_to[r] >= 0 )
-            wr_ids_add(&self->want_textures, loc->retextures_to[r]);
-}
 
 /* ---- the build's facts ------------------------------------------------------------ */
 
@@ -1086,8 +603,6 @@ wr_build_spent(void* userdata)
 static void
 wr_build_begin(struct TaskWorker_WorldRebuild* self)
 {
-    struct TaskWorker_WorldRebuildStart const* st = &self->start;
-
     /* The scene the build places into: its own, with nothing drawn from it.
      * The staging pools, deferred, exactly as a staging build on the game
      * thread uses them (app_world_job.c). */
@@ -1103,15 +618,8 @@ wr_build_begin(struct TaskWorker_WorldRebuild* self)
      * for the models it reads. */
     self->builder->note_texture_wants = 0;
     ToriDraw_SceneSetDeferredPool(self->scene, self->builder->static_pool);
-    if( st->kind == WORLD_BUILD_INSTANCE )
-        WorldBuilder_BuildBeginInstance(self->builder, st->zone_x, st->zone_z, st->scene_size, st->zones);
-    else if( st->kind == WORLD_BUILD_CENTERZONE )
-        WorldBuilder_BuildBeginCenterzone(self->builder, st->zone_x, st->zone_z, st->scene_size);
-    else
-    {
-        assert(st->kind == WORLD_BUILD_CHUNKLIST);
-        WorldBuilder_BuildBeginChunklist(self->builder, st->chunks, st->chunk_count);
-    }
+    /* The build the game thread's inline implementation begins. */
+    TaskWorker_WorldRebuild_BuildBegin(self->builder, &self->window);
 }
 
 /* ---- the parts ----------------------------------------------------------------------- */
@@ -1370,21 +878,20 @@ wr_part_block(
     return block;
 }
 
-/* BUILT: the summary, and every loc config the scene placed. */
+/* BUILT: the summary, and every loc config the scene placed (the gather's
+ * locs the provider holds). */
 static void*
 wr_built_block(struct TaskWorker_WorldRebuild* self)
 {
     struct TaskWorker_WorldRebuildBuilt head;
     struct WRIds placed;
-    struct World_EntityPool const* pool = &self->world->entities.scenery;
     int32_t* ids;
     void* block;
 
     memset(&placed, 0, sizeof(placed));
-    for( int i = 0; i < self->want_locs.count; i++ )
-        if( wr_map_get(&self->locs, self->want_locs.items[i]) )
-            wr_ids_add(&placed, self->want_locs.items[i]);
-    (void)pool;
+    for( int i = 0; i < self->out.loc_count; i++ )
+        if( CacheProvider_LocationGet(wr_provider(self), self->out.locs[i]) )
+            wr_ids_add(&placed, self->out.locs[i]);
     memset(&head, 0, sizeof(head));
     head.part_count = self->element_part_count + 1;
     head.element_count = self->element_count;
@@ -1404,37 +911,45 @@ wr_built_block(struct TaskWorker_WorldRebuild* self)
     return block;
 }
 
-/* The faces every placement in the gathered squares puts down: its loc's
+/* ---- GATHERED -------------------------------------------------------------------------- */
+
+/* The faces every placement in the window's squares puts down: its loc's
  * models for its shape (the first entry when the loc lists no shapes). What
- * the build's scene grows with (TaskWorker_WorldRebuild_PeakBytes). */
+ * the build's scene grows with (TaskWorker_WorldRebuild_PeakBytes). And the
+ * placements themselves. */
 static int32_t
-wr_placed_faces(struct TaskWorker_WorldRebuild* self)
+wr_placed_faces(
+    struct TaskWorker_WorldRebuild* self,
+    int32_t* placements)
 {
+    struct CacheProvider* p = wr_provider(self);
     int64_t faces = 0;
 
-    for( int i = 0; i < self->scenery.cap; i++ )
+    *placements = 0;
+    for( int c = 0; c < self->window.chunk_count; c++ )
     {
-        struct ToriRS_MapLocs const* square;
+        struct ToriRS_MapLocs const* square = CacheProvider_MapSceneryGet(
+            p, WorldAssets_MapId(self->window.chunks[c * 2], self->window.chunks[c * 2 + 1]));
 
-        if( !self->scenery.used[i] || !self->scenery.values[i] )
+        if( !square )
             continue;
-        square = self->scenery.values[i];
+        *placements += square->locs_count;
         for( int k = 0; k < square->locs_count; k++ )
         {
-            struct ToriRS_MapLoc const* placed = &square->locs[k];
-            struct ToriRS_Location const* loc = wr_map_get(&self->locs, placed->loc_id);
+            struct ToriRS_MapLoc const* at = &square->locs[k];
+            struct ToriRS_Location const* loc = CacheProvider_LocationGet(p, at->loc_id);
             int entry = -1;
 
             if( !loc || loc->shapes_and_model_count <= 0 || !loc->models )
                 continue;
             for( int e = 0; e < loc->shapes_and_model_count && entry < 0; e++ )
-                if( !loc->shapes || loc->shapes[e] == placed->shape_select )
+                if( !loc->shapes || loc->shapes[e] == at->shape_select )
                     entry = e;
             if( entry < 0 )
                 entry = 0;
             for( int m = 0; m < loc->lengths[entry]; m++ )
             {
-                struct ToriRS_Model const* model = wr_map_get(&self->models, loc->models[entry][m]);
+                struct ToriRS_Model const* model = CacheProvider_ModelGet(p, loc->models[entry][m]);
 
                 if( model )
                     faces += model->face_count;
@@ -1444,147 +959,122 @@ wr_placed_faces(struct TaskWorker_WorldRebuild* self)
     return faces > INT32_MAX ? INT32_MAX : (int32_t)faces;
 }
 
+/* A key the gather found not resident, or failed, as GATHERED names it (the kinds a
+ * gather asks for: squares, underlays, flotypes, locs, models; textures are
+ * the client's). */
+static void
+wr_missing_of(
+    struct AssetKey key,
+    int32_t* kind,
+    int32_t* id)
+{
+    *id = key.id;
+    if( key.kind == ASSET_KIND_MAP_TERRAIN )
+        *kind = TASKWORKER_WORLD_REBUILD_MISSING_MAP_TERRAIN;
+    else if( key.kind == ASSET_KIND_MAP_SCENERY )
+        *kind = TASKWORKER_WORLD_REBUILD_MISSING_MAP_SCENERY;
+    else if( key.kind == ASSET_KIND_MODEL )
+        *kind = TASKWORKER_WORLD_REBUILD_MISSING_MODEL;
+    else if( key.kind == ASSET_KIND_REF_TABLE )
+        *kind = TASKWORKER_WORLD_REBUILD_MISSING_REF_TABLE;
+    else
+    {
+        if( key.kind != ASSET_KIND_CONFIG )
+            TORIRS_ERR("world_rebuild_worker: a gathered key of kind %d id %d variant %d\n", key.kind, key.id, key.variant);
+        assert(key.kind == ASSET_KIND_CONFIG);
+        if( key.variant == ASSET_CONFIG_UNDERLAY )
+            *kind = TASKWORKER_WORLD_REBUILD_MISSING_UNDERLAY;
+        else if( key.variant == ASSET_CONFIG_FLOTYPE )
+            *kind = TASKWORKER_WORLD_REBUILD_MISSING_FLOTYPE;
+        else
+        {
+            assert(key.variant == ASSET_CONFIG_LOC);
+            *kind = TASKWORKER_WORLD_REBUILD_MISSING_LOC;
+        }
+    }
+}
+
 static void*
 wr_gathered_block(struct TaskWorker_WorldRebuild* self)
 {
     struct TaskWorker_WorldRebuildGathered head;
+    struct WorldLoadGatherOut const* out = &self->out;
+    struct ToriPlatform_WorkerIOExecStats const now = ToriPlatform_WorkerIOExec_Stats(self->runner->exec);
     int32_t* at;
     void* block;
-    int const n = self->missing_count * 2 + self->want_textures.count + self->want_seqs.count;
+    int const n = out->not_resident_count * 2 + out->texture_count + out->seq_count + out->failed_count * 2;
 
     memset(&head, 0, sizeof(head));
-    head.missing_count = self->missing_count;
-    head.texture_count = self->want_textures.count;
-    head.seq_count = self->want_seqs.count;
-    head.store_reads = self->store_reads;
-    head.squares = self->squares;
-    head.locs = self->locs.count;
-    head.models = self->models.count;
-    for( int i = 0; i < self->scenery.cap; i++ )
-        if( self->scenery.used[i] && self->scenery.values[i] )
-            head.placements += ((struct ToriRS_MapLocs const*)self->scenery.values[i])->locs_count;
-    for( int i = 0; i < self->models.cap; i++ )
-        if( self->models.used[i] && self->models.values[i] )
-            head.model_faces += ((struct ToriRS_Model const*)self->models.values[i])->face_count;
-    head.placed_faces = wr_placed_faces(self);
+    head.missing_count = out->not_resident_count;
+    head.texture_count = out->texture_count;
+    head.seq_count = out->seq_count;
+    head.failed_count = out->failed_count;
+    head.store_reads = (int32_t)(now.reads - self->exec_t0.reads);
+    head.squares = self->window.chunk_count;
+    head.locs = out->loc_count;
+    head.models = out->model_count;
+    for( int i = 0; i < out->model_count; i++ )
+    {
+        struct ToriRS_Model const* model = CacheProvider_ModelGet(wr_provider(self), out->models[i]);
+
+        if( model )
+            head.model_faces += model->face_count;
+    }
+    head.placed_faces = wr_placed_faces(self, &head.placements);
     block = TaskWorker_Threaded_BlockNew((int)sizeof(head) + n * (int)sizeof(int32_t));
     memcpy(block, &head, sizeof(head));
     at = (int32_t*)((uint8_t*)block + sizeof(head));
-    memcpy(at, self->missing, (size_t)self->missing_count * 2 * sizeof(int32_t));
-    at += self->missing_count * 2;
-    for( int i = 0; i < self->want_textures.count; i++ )
-        *at++ = self->want_textures.items[i];
-    for( int i = 0; i < self->want_seqs.count; i++ )
-        *at++ = self->want_seqs.items[i];
+    for( int i = 0; i < out->not_resident_count; i++ )
+    {
+        wr_missing_of(out->not_resident[i], &at[0], &at[1]);
+        at += 2;
+    }
+    for( int i = 0; i < out->texture_count; i++ )
+        *at++ = out->textures[i];
+    for( int i = 0; i < out->seq_count; i++ )
+        *at++ = out->seqs[i];
+    for( int i = 0; i < out->failed_count; i++ )
+    {
+        wr_missing_of(out->failed[i], &at[0], &at[1]);
+        at += 2;
+    }
     return block;
 }
 
-static void wr_free_location(void* p);
-static void wr_free_terrain(void* p);
-static void wr_free_scenery(void* p);
-static void wr_free_flotype(void* p);
-static void wr_free_model(void* p);
-
-/* The decoded models and the squares' loc lists: read only while the build
- * places scenery (world_scenery.u.c, world_builder_square_scenery_step). */
-static void
-wr_release_models(struct TaskWorker_WorldRebuild* self)
-{
-    assert(!self->models_released);
-    wr_map_free(&self->models, wr_free_model);
-    wr_map_free(&self->scenery, wr_free_scenery);
-    self->models_released = 1;
-}
-
-/* Everything else gathered: after the build nothing reads a record (the
- * parts are the scene's and the World's own copies). */
-static void
-wr_release_records(struct TaskWorker_WorldRebuild* self)
-{
-    assert(self->models_released);
-    assert(!self->records_released);
-    wr_map_free(&self->terrain, wr_free_terrain);
-    wr_map_free(&self->underlays, wr_free_flotype);
-    wr_map_free(&self->overlays, wr_free_flotype);
-    wr_map_free(&self->locs, wr_free_location);
-    wr_map_free(&self->textures, wr_texture_free);
-    wr_map_free(&self->texture_sd, NULL);
-    self->records_released = 1;
-}
-
-/* ---- the protothread ------------------------------------------------------------------- */
-
-/* TORIRS_REBUILD_TIMING: one GATHER's reads and where its time went. */
+/* TORIRS_REBUILD_TIMING: one GATHER's reads and time. */
 static void
 wr_gather_report(struct TaskWorker_WorldRebuild* self)
 {
-    double const total_ms = wr_now_ms() - self->gather_t0_ms;
+    struct ToriPlatform_WorkerIOExecStats const now = ToriPlatform_WorkerIOExec_Stats(self->runner->exec);
 
     if( self->start.timing )
         TORIRS_REPORT(
-            "world_rebuild_worker: gather zone=%d,%d round=%d reads=%d read_rounds=%d store_batches=%d "
-            "store_wait=%.1fms busy=%.1fms total=%.1fms missing=%d models=%d\n",
+            "world_rebuild_worker: gather zone=%d,%d round=%d reads=%u read_rounds=%u not_resident=%u "
+            "total=%.1fms missing=%d failed=%d models=%d locs=%d\n",
             self->start.zone_x,
             self->start.zone_z,
             self->gather_rounds,
-            self->store_reads,
-            self->store_rounds,
-            TaskWorker_ProgramStoreBatches(self->half.inbox.program) - self->batches_t0,
-            self->store_wait_ms,
-            total_ms - self->store_wait_ms,
-            total_ms,
-            self->missing_count,
-            self->want_models.count);
+            now.reads - self->exec_t0.reads,
+            self->runner->read_passes - self->read_passes_t0,
+            now.not_resident - self->exec_t0.not_resident,
+            wr_now_ms() - self->gather_t0_ms,
+            self->out.not_resident_count,
+            self->out.failed_count,
+            self->out.model_count,
+            self->out.loc_count);
     self->gather_rounds++;
 }
 
-/* Ask for (table, archive) in the next read round; its slot is the order
- * asked (wr_round_ask_count before the ask). */
 static void
-wr_ask(
-    struct TaskWorker_WorldRebuild* self,
-    int table,
-    int archive,
-    int what,
-    int x,
-    int z)
+wr_trim_release(struct TaskWorker_WorldRebuild* self)
 {
-    double const t0 = wr_now_ms();
-    int const slot = TaskWorker_StoreAsk(&self->half.inbox, table, archive, 0);
-
-    /* A disk answers inside the ask: that is store time too. */
-    self->store_wait_ms += wr_now_ms() - t0;
-    assert(slot == self->round_asks);
-    if( self->round_asks == self->round_cap )
-    {
-        self->round_cap = self->round_cap ? self->round_cap * 2 : 64;
-        self->round_keys =
-            ToriMem_Realloc(ToriMem_Assets(), self->round_keys, (size_t)self->round_cap * 3 * sizeof(int32_t));
-        assert(self->round_keys);
-    }
-    self->round_keys[slot * 3] = what;
-    self->round_keys[slot * 3 + 1] = x;
-    self->round_keys[slot * 3 + 2] = z;
-    self->store_reads++;
-    self->round_asks++;
+    if( !self->trim_held )
+        return;
+    CacheProvider_TrimRelease(wr_provider(self));
+    self->trim_held = 0;
 }
 
-/* Await every read asked this round (a suspension point), timed. */
-#define WR_AWAIT(self)                                                                             \
-    do                                                                                             \
-    {                                                                                              \
-        (self)->read_t0_ms = wr_now_ms();                                                          \
-        if( (self)->round_asks > 0 )                                                               \
-            (self)->store_rounds++;                                                                \
-        TASKWORKER_STORE_AWAIT(&(self)->pt, &(self)->half.inbox);                                  \
-        (self)->store_wait_ms += wr_now_ms() - (self)->read_t0_ms;                                 \
-        (self)->round_size = (self)->round_asks;                                                   \
-        (self)->round_asks = 0;                                                                    \
-    } while( 0 )
-
-/* The most reads one round asks for: a bound on the stored bytes a round
- * holds at once (models are the many; a Civitas gather asks ~1,500). */
-#define WR_ROUND_MAX 256
+/* ---- the protothread ------------------------------------------------------------------- */
 
 static int
 TaskWorker_WorldRebuild_Run(
@@ -1596,262 +1086,44 @@ TaskWorker_WorldRebuild_Run(
 
     PT_BEGIN(&self->pt);
 
-    /* GATHER, as often as it is asked: the store as deep as it goes. */
+    /* GATHER, as often as it is asked: the game thread's gather over the
+     * program's runner, which reads only the persisted store. */
     for( ;; )
     {
         TASKWORKER_AWAIT_MESSAGE(&self->pt, in);
         if( TaskWorker_MessageOp(in) != TASKWORKER_WORLD_REBUILD_GATHER )
             break;
-        self->missing_count = 0;
-        self->store_reads = 0;
-        self->store_rounds = 0;
-        self->batches_t0 = TaskWorker_ProgramStoreBatches(in->program);
-        self->store_wait_ms = 0.0;
+        /* Asked again after a GATHERED that had everything: gather again. */
+        wr_trim_release(self);
+        self->runner = TaskWorker_ProgramRunner(in, &self->start.profile);
+        WorldLoadGatherOut_Reset(&self->out);
+        memset(&self->report, 0, sizeof(self->report));
+        self->exec_t0 = ToriPlatform_WorkerIOExec_Stats(self->runner->exec);
+        self->read_passes_t0 = self->runner->read_passes;
         self->gather_t0_ms = wr_now_ms();
-        wr_ids_clear(&self->want_textures);
-        wr_ids_clear(&self->want_seqs);
-
-        /* The reference tables the reads below address through: one round. */
-        TaskWorker_StoreRelease(in);
-        for( self->i = 0; self->i < 4; self->i++ )
+        self->gather = TaskWorker_WorldRebuild_Gather(
+            self->runner->provider, self->runner->queue, &self->window, &self->report, &self->out);
+        (void)ToriRS_TaskQueue_AddParallelPoolSubTask(self->runner->queue, self->gather, &self->gather_join);
+        TASKWORKER_RUNNER_AWAIT(&self->pt, in, &self->gather_join);
+        self->gather = NULL;
+        assert(self->out.done);
+        /* Everything was resident: the client builds next, from what this
+         * gather left in the provider. */
+        if( self->out.not_resident_count == 0 )
         {
-            self->read_table = self->i == 0 ? self->table_maps : self->i == 1 ? self->table_configs : self->table_models;
-            if( self->i == 1 && self->loc_group_shift )
-                self->read_table = self->loc_group_table;
-            if( self->i == 3 )
-            {
-                if( !self->loc_group_shift )
-                    continue;
-                self->read_table = self->table_configs;
-            }
-            if( TaskWorker_ProgramRefTable(in->program, self->read_table) )
-                continue;
-            wr_ask(self, 255, self->read_table, 0, self->read_table, 0);
-        }
-        WR_AWAIT(self);
-        for( int k = 0; k < self->round_size; k++ )
-        {
-            int const table = self->round_keys[k * 3 + 1];
-
-            if( !TaskWorker_ProgramRefTable(in->program, table) )
-                wr_keep_ref_table(self, k, table);
-            if( !TaskWorker_ProgramRefTable(in->program, table) )
-                wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_REF_TABLE, table);
-        }
-        TaskWorker_StoreRelease(in);
-        if( self->missing_count > 0 )
-        {
-            wr_gather_report(self);
-            TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_GATHERED, wr_gathered_block(self));
-            continue;
-        }
-        /* The maps' table this GATHER reads by: held here, not looked up
-         * after a read, so a cache replaced meanwhile (its memos retired, kept
-         * alive while this half is hosted) cannot take it from under a
-         * square's decode; what the new files do not match answers missing,
-         * and the next GATHER reads the new table. */
-        self->ref_maps = TaskWorker_ProgramRefTable(in->program, self->table_maps);
-        assert(self->ref_maps);
-
-        /* The squares, terrain and locs: one round. Nothing local lives
-         * across a read: a suspension point returns from this function. */
-        for( self->c = 0; self->c < self->start.chunk_count; self->c++ )
-        {
-            self->mx = self->start.chunks[self->c * 2];
-            self->mz = self->start.chunks[self->c * 2 + 1];
-            for( int locs = 0; locs < 2; locs++ )
-            {
-                struct WRMap* map = locs ? &self->scenery : &self->terrain;
-                int archive_id;
-
-                if( wr_map_find(map, WorldAssets_MapId(self->mx, self->mz), NULL) )
-                    continue;
-                archive_id = wr_map_archive_id(self->ref_maps, self->mx, self->mz, locs);
-                if( archive_id < 0 )
-                    wr_map_put(map, WorldAssets_MapId(self->mx, self->mz), NULL);
-                else
-                    wr_ask(self, self->table_maps, archive_id, locs, self->mx, self->mz);
-            }
-        }
-        WR_AWAIT(self);
-        for( self->round_at = 0; self->round_at < self->round_size; self->round_at++ )
-        {
-            {
-                int const k = self->round_at;
-                int const locs = self->round_keys[k * 3];
-                int const mx = self->round_keys[k * 3 + 1];
-                int const mz = self->round_keys[k * 3 + 2];
-                int const archive_id = wr_map_archive_id(self->ref_maps, mx, mz, locs);
-
-                if( locs ? !wr_decode_scenery(self, k, mx, mz, archive_id)
-                         : !wr_decode_terrain(self, k, mx, mz, archive_id) )
-                    wr_missing(
-                        self,
-                        locs ? TASKWORKER_WORLD_REBUILD_MISSING_MAP_SCENERY : TASKWORKER_WORLD_REBUILD_MISSING_MAP_TERRAIN,
-                        WorldAssets_MapId(mx, mz));
-            }
-            TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
-        }
-        TaskWorker_StoreRelease(in);
-        self->squares = self->start.chunk_count;
-        if( self->missing_count > 0 )
-        {
-            wr_gather_report(self);
-            TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_GATHERED, wr_gathered_block(self));
-            continue;
-        }
-
-        /* What the squares name. */
-        for( self->c = 0; self->c < self->start.chunk_count; self->c++ )
-        {
-            int const map_id = WorldAssets_MapId(self->start.chunks[self->c * 2], self->start.chunks[self->c * 2 + 1]);
-            struct ToriRS_MapTerrain* terrain = wr_map_get(&self->terrain, map_id);
-            struct ToriRS_MapLocs* locs = wr_map_get(&self->scenery, map_id);
-
-            if( terrain )
-            {
-                int const n = TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z * TORIRS_MAP_TERRAIN_LEVELS;
-                for( int i = 0; i < n; i++ )
-                {
-                    struct ToriRS_MapFloor const* t = &terrain->tiles_xyz[i];
-                    if( t->underlay_id > 0 )
-                        wr_ids_add(&self->want_underlays, t->underlay_id - 1);
-                    if( t->overlay_id > 0 )
-                        wr_ids_add(&self->want_overlays, t->overlay_id - 1);
-                }
-            }
-            for( int i = 0; locs && i < locs->locs_count; i++ )
-                wr_ids_add(&self->want_locs, locs->locs[i].loc_id);
-        }
-
-        /* Underlays and overlays: one config group each, one round. */
-        for( self->i = 0; self->i < 2; self->i++ )
-        {
-            self->read_archive = self->i == 0 ? RSCACHE_DAT2_CONFIG_KIND_UNDERLAY : RSCACHE_DAT2_CONFIG_KIND_OVERLAY;
-            if( !wr_group(self, self->table_configs, self->read_archive) )
-                wr_ask(self, self->table_configs, self->read_archive, 0, self->read_archive, 0);
-        }
-        WR_AWAIT(self);
-        for( int k = 0; k < self->round_size; k++ )
-            wr_keep_group(self, k, self->table_configs, self->round_keys[k * 3 + 1]);
-        TaskWorker_StoreRelease(in);
-        for( self->i = 0; self->i < 2; self->i++ )
-        {
-            struct WRGroup* group = wr_group(
-                self, self->table_configs, self->i == 0 ? RSCACHE_DAT2_CONFIG_KIND_UNDERLAY : RSCACHE_DAT2_CONFIG_KIND_OVERLAY);
-            struct WRIds const* want = self->i == 0 ? &self->want_underlays : &self->want_overlays;
-
-            for( int k = 0; k < want->count; k++ )
-            {
-                int const id = want->items[k];
-
-                if( wr_map_find(self->i == 0 ? &self->underlays : &self->overlays, id, NULL) )
-                    continue;
-                if( !group )
-                    wr_missing(
-                        self,
-                        self->i == 0 ? TASKWORKER_WORLD_REBUILD_MISSING_UNDERLAY : TASKWORKER_WORLD_REBUILD_MISSING_FLOTYPE,
-                        id);
-                else if( self->i == 0 )
-                    wr_decode_underlay(self, group, id);
-                else
-                    wr_decode_overlay(self, group, id);
-            }
-        }
-
-        /* Locs, and their multiloc children (as the gather's four passes):
-         * each pass's groups in one round. */
-        for( self->pass = 0; self->pass < 5; self->pass++ )
-        {
-            self->before = self->want_locs.count;
-            wr_ids_clear(&self->want_groups);
-            for( int k = 0; k < self->want_locs.count; k++ )
-                if( !wr_map_find(&self->locs, self->want_locs.items[k], NULL) )
-                    wr_ids_add(&self->want_groups, wr_loc_group_of(self, self->want_locs.items[k]));
-            for( self->i = 0; self->i < self->want_groups.count; self->i++ )
-                if( !wr_group(self, self->loc_group_table, self->want_groups.items[self->i]) )
-                    wr_ask(self, self->loc_group_table, self->want_groups.items[self->i], 0, self->want_groups.items[self->i], 0);
-            WR_AWAIT(self);
-            for( self->round_at = 0; self->round_at < self->round_size; self->round_at++ )
-            {
-                wr_keep_group(self, self->round_at, self->loc_group_table, self->round_keys[self->round_at * 3 + 1]);
-                TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
-            }
-            TaskWorker_StoreRelease(in);
-            for( int k = 0; k < self->want_locs.count; k++ )
-            {
-                int const id = self->want_locs.items[k];
-                struct WRGroup* group;
-
-                if( wr_map_find(&self->locs, id, NULL) )
-                    continue;
-                group = wr_group(self, self->loc_group_table, wr_loc_group_of(self, id));
-                if( !group )
-                {
-                    wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_LOC, id);
-                    continue;
-                }
-                wr_decode_loc(self, group, id);
-                {
-                    struct ToriRS_Location* loc = wr_map_get(&self->locs, id);
-                    if( loc )
-                        wr_collect_loc(self, loc);
-                }
-            }
-            if( self->want_locs.count == self->before )
-                break;
-            TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
-        }
-
-        /* Models: rounds of at most WR_ROUND_MAX. */
-        for( self->i = 0; self->i < self->want_models.count; )
-        {
-            while( self->i < self->want_models.count && self->round_asks < WR_ROUND_MAX )
-            {
-                self->read_archive = self->want_models.items[self->i++];
-                if( !wr_map_find(&self->models, self->read_archive, NULL) )
-                    wr_ask(self, self->table_models, self->read_archive, 0, self->read_archive, 0);
-            }
-            WR_AWAIT(self);
-            for( self->round_at = 0; self->round_at < self->round_size; self->round_at++ )
-            {
-                {
-                    int const model_id = self->round_keys[self->round_at * 3 + 1];
-                    struct RSCache_Dat2DiskArchive* archive =
-                        wr_read_archive(self, self->round_at, self->table_models, model_id);
-
-                    if( archive )
-                        wr_decode_model(self, model_id, archive);
-                    else
-                        wr_missing(self, TASKWORKER_WORLD_REBUILD_MISSING_MODEL, model_id);
-                }
-                TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
-            }
-            TaskWorker_StoreRelease(in);
-        }
-
-        /* The textures the build will ask about: overlays', models', retextures'. */
-        for( int k = 0; k < self->want_overlays.count; k++ )
-        {
-            struct ToriRS_Flotype* flo = wr_map_get(&self->overlays, self->want_overlays.items[k]);
-            if( flo && flo->texture >= 0 )
-                wr_ids_add(&self->want_textures, flo->texture);
-        }
-        for( int k = 0; k < self->want_models.count; k++ )
-        {
-            struct ToriRS_Model* model = wr_map_get(&self->models, self->want_models.items[k]);
-            if( !model || !model->face_textures )
-                continue;
-            for( int f = 0; f < model->face_count; f++ )
-                if( model->face_textures[f] != (gc_faceint_t)-1 )
-                    wr_ids_add(&self->want_textures, (int)model->face_textures[f]);
+            CacheProvider_TrimHold(wr_provider(self));
+            self->trim_held = 1;
         }
         wr_gather_report(self);
         TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_GATHERED, wr_gathered_block(self));
     }
 
-    /* BUILD: the facts, then the build itself, a slice at a time. */
+    /* BUILD: the facts, then the game thread's build, a slice at a time. */
     assert(TaskWorker_MessageOp(in) == TASKWORKER_WORLD_REBUILD_BUILD);
+    assert(self->trim_held && "BUILD follows a GATHERED that had everything");
+    /* What the build reads or adds from here is held against an insert's
+     * eviction (CacheProviderBudgets). */
+    CacheProvider_BudgetMark(wr_provider(self));
     wr_build_begin(self);
     wr_take_facts(self);
     for( ;; )
@@ -1861,12 +1133,6 @@ TaskWorker_WorldRebuild_Run(
 
         self->build_ms += wr_now_ms() - t0;
         self->units = self->builder->build.units;
-        /* The models and the squares' locs are read only while the build
-         * places scenery: freed once it has left that stage, or has ended (a
-         * build whose last step ran from SCENERY to its end reports the stage
-         * it rests in, not one past SCENERY). */
-        if( !self->models_released && (done || self->builder->build.stage > WORLD_BUILD_STAGE_SCENERY) )
-            wr_release_models(self);
         if( done )
             break;
         TASK_YIELD_IF_SPENT(&self->half.task, &self->pt, io);
@@ -1888,8 +1154,17 @@ TaskWorker_WorldRebuild_Run(
                 wr_now_ms() - t0);
     }
     TaskWorker_Reply(in, TASKWORKER_WORLD_REBUILD_BUILT, wr_built_block(self));
-    /* After the build nothing reads a gathered record. */
-    wr_release_records(self);
+    /* After the build nothing reads a record (the parts are the scene's and
+     * the World's own copies): the provider may trim again, and the facts and
+     * the gather's lists go. */
+    wr_trim_release(self);
+    /* What the provider keeps between builds is its budgets' worth (the
+     * records this build read are the most recent), not the whole scene:
+     * the next build's peak sits on top of it (TaskWorker_RunnerBudgets). */
+    CacheProvider_TrimDerivedCaches(wr_provider(self));
+    WorldLoadGatherOut_Reset(&self->out);
+    wr_map_free(&self->textures, wr_texture_free);
+    wr_map_free(&self->texture_sd, NULL);
 
     /* PART i, as asked. The element parts come first, the scene half last
      * (the client's order): the elements and their models are freed before
@@ -1933,40 +1208,21 @@ TaskWorker_WorldRebuild_Run(
 }
 
 static void
-wr_free_location(void* p)
-{
-    ToriRS_LocationFree(p);
-}
-
-static void
-wr_free_terrain(void* p)
-{
-    ToriRS_MapTerrainFree(p);
-}
-
-static void
-wr_free_scenery(void* p)
-{
-    ToriRS_MapLocsFree(p);
-}
-
-static void
-wr_free_flotype(void* p)
-{
-    ToriRS_FlotypeFree(p);
-}
-
-static void
-wr_free_model(void* p)
-{
-    ToriRS_ModelFree(p);
-}
-
-static void
 TaskWorker_WorldRebuild_Free(struct ToriRS_Task* task_base)
 {
     struct TaskWorker_WorldRebuild* self = (struct TaskWorker_WorldRebuild*)task_base;
 
+    /* A gather still running (the conversation closed, or the program ends):
+     * off the runner's queue, its loads left to end on their own. */
+    if( self->gather )
+    {
+        assert(self->gather_join > 0);
+        TaskWorldLoad_Cancel(self->runner->queue, self->gather);
+        self->gather = NULL;
+    }
+    assert(self->gather_join == 0);
+    wr_trim_release(self);
+    WorldLoadGatherOut_Reset(&self->out);
     /* The built scene first: its elements hold models the scene frees. */
     if( self->builder )
     {
@@ -1984,25 +1240,8 @@ TaskWorker_WorldRebuild_Free(struct ToriRS_Task* task_base)
     /* The lighting's normals pool is this thread's: a worker thread's would
      * outlive the build. */
     ToriDraw_NormalsPoolDrain();
-    wr_map_free(&self->terrain, wr_free_terrain);
-    wr_map_free(&self->scenery, wr_free_scenery);
-    wr_map_free(&self->underlays, wr_free_flotype);
-    wr_map_free(&self->overlays, wr_free_flotype);
-    wr_map_free(&self->locs, wr_free_location);
-    wr_map_free(&self->models, wr_free_model);
     wr_map_free(&self->textures, wr_texture_free);
     wr_map_free(&self->texture_sd, NULL);
-    wr_map_free(&self->seq_present, NULL);
-    wr_map_free(&self->own_groups, wr_group_free);
-    wr_ids_free(&self->want_underlays);
-    wr_ids_free(&self->want_overlays);
-    wr_ids_free(&self->want_locs);
-    wr_ids_free(&self->want_models);
-    wr_ids_free(&self->want_textures);
-    wr_ids_free(&self->want_seqs);
-    wr_ids_free(&self->want_groups);
-    ToriMem_Free(ToriMem_Assets(), self->round_keys);
-    ToriMem_Free(ToriMem_Assets(), self->missing);
     ToriMem_Free(ToriMem_Assets(), self->element_ids);
     ToriMem_Free(ToriMem_Assets(), self->part_starts);
     ToriMem_Free(ToriMem_Assets(), self->varp_values);
@@ -2024,7 +1263,6 @@ TaskWorker_WorldRebuild_Create(
     struct TaskWorker_WorldRebuild* self;
     struct TaskWorker_WorldRebuildVarbit const* varbits;
     uint8_t const* tail;
-    struct RSCache_RecordAddress addr;
 
     assert(start_bytes);
     assert(start_size >= (int)sizeof(self->start));
@@ -2068,15 +1306,21 @@ TaskWorker_WorldRebuild_Create(
     self->varps.varbit_types = self->varbits;
     memcpy(self->varps.readbit, self->start.readbit, sizeof(self->varps.readbit));
 
-    self->table_maps = RSCache_Dat2DiskTableForGame(self->start.profile.game, RSCACHE_DAT2_TABLE_MAPS);
-    self->table_configs = RSCache_Dat2DiskTableForGame(self->start.profile.game, RSCACHE_DAT2_TABLE_CONFIGS);
-    self->table_models = RSCache_Dat2DiskTableForGame(self->start.profile.game, RSCACHE_DAT2_TABLE_MODELS);
-    addr = RSCache_RecordAddressFor(&self->start.profile, RSCACHE_TYPE_LOC);
-    self->loc_group_shift = addr.group_shift;
-    self->loc_file_mask = addr.file_mask;
-    self->loc_group_table = addr.group_shift
-                                ? RSCache_Dat2DiskTableForGame(self->start.profile.game, (enum RSCache_Dat2Table)addr.table)
-                                : self->table_configs;
+    /* The window, as the shared gather and build take it. An encrypted
+     * square's loc key is the scenery load's own read (TORIRS_IOK_MAP_KEY),
+     * answered by the runner's executor from the persisted key store. */
+    assert(self->start.chunk_count >= 0);
+    assert(self->start.chunk_count <= TASKWORKER_WORLD_REBUILD_MAX_CHUNKS);
+    self->window.kind = self->start.kind;
+    self->window.zone_x = self->start.zone_x;
+    self->window.zone_z = self->start.zone_z;
+    self->window.scene_size = self->start.scene_size;
+    self->window.chunks = (int const*)self->start.chunks;
+    self->window.chunk_count = self->start.chunk_count;
+    self->window.zones = self->start.kind == WORLD_BUILD_INSTANCE ? self->start.zones : NULL;
+    /* Textures are the client's facts (the scene that draws them is the game
+     * thread's): the gather lists them and loads none. */
+    self->out.textures_listed = 1;
 
     self->half.task.vtable = &TaskWorker_WorldRebuild_VTable;
     strcpy(self->half.task.name, "TaskWorker_WorldRebuild");
@@ -2114,9 +1358,10 @@ struct TaskWorker_Type const TaskWorker_Threaded_WorldRebuild_Type = {
  * thread (v3's background build: the gather and the staged, sliced build of
  * app/app_world_job.c), which the world job runs itself when a thread would
  * not take the rebuild (TaskWorker_ClientWouldThread) -- rebuild-worker-stage
- * brings it back under this name (TaskWorker_Inline_WorldRebuild_*). It needs
- * the App, so it is not opened through TaskWorker_Inline_Open: the row only
- * names it.
+ * brings it back under this name (TaskWorker_Inline_WorldRebuild_*), calling
+ * the gather and the build's begin this half calls
+ * (taskworker_world_rebuild_work.c). It needs the App, so it is not opened
+ * through TaskWorker_Inline_Open: the row only names it.
  */
 struct TaskWorker_InlineType const TaskWorker_Inline_WorldRebuild_Type = {
     .name = "TaskWorker_Inline_WorldRebuild",

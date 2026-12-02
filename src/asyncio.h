@@ -165,6 +165,18 @@ enum ToriRS_IOKind
      * compressed, never decoded. error_code -1 only for a dead transport.
      */
     TORIRS_IOK_CACHE_GATHER, /* 10 */
+    /*
+     * A map square's loc key (the XTEA key its lX_Z archive is encrypted with,
+     * OldSchool below 237), from the PLATFORM'S KEY STORE
+     * (platform/platform_map_keys.h): `u.map_key.map_x/map_z` in, the four
+     * words in `u.map_key.key` out (nothing in `data`). error_code 0: the key;
+     * -1: the platform knows no key for the square (no key file holds one and
+     * no server sent one); TORIRS_IO_ERR_NOT_RESIDENT: a worker's executor,
+     * whose store holds no PERSISTED key for it (the client persists the key
+     * it has and asks again). Asked only for a cache whose profile encrypts
+     * its map locs (RSCache_MapLocsEncrypted).
+     */
+    TORIRS_IOK_MAP_KEY, /* 11 */
 };
 
 /* The size of IOItem_Derived::name, terminator included. */
@@ -183,6 +195,20 @@ struct IOItem_Cache
      * from: the browser's), because the client will still read the same
      * groups through it; 0 when the client keeps the only copy from here on. */
     int keep;
+    /* TORIRS_IOK_CACHE: 1 when the archive is decrypted with `key` (a map
+     * square's loc archive; the key from a TORIRS_IOK_MAP_KEY read,
+     * ToriRS_IO_QueueCacheKeyed), 0 for every plain read. A keyed read whose
+     * bytes will not decrypt with it answers TORIRS_IO_ERR_BAD_KEY. */
+    int keyed;
+    int32_t key[4];
+};
+
+/* TORIRS_IOK_MAP_KEY: the square in, its loc key out. */
+struct IOItem_MapKey
+{
+    int map_x;
+    int map_z;
+    int32_t key[4];
 };
 
 struct IOItem_ConfigFile
@@ -253,6 +279,16 @@ ToriRS_IO_DerivedNameValid(char const* name)
  */
 #define TORIRS_IO_ERR_NOT_RESIDENT (-404)
 
+/*
+ * A KEYED read (IOItem_Cache::keyed) whose bytes will not decrypt with the key
+ * it carried: the key is not this archive's (a server's key older or newer
+ * than the cache, or a key file for another cache). Distinct from -1 so the
+ * loss is never read as "this square has no locs": the load fails naming the
+ * key, and an executor that owns a key store refuses that key in it
+ * (platform/platform_map_keys.h), so the next one the square is given is used.
+ */
+#define TORIRS_IO_ERR_BAD_KEY (-403)
+
 struct ToriRS_IOItem
 {
     enum ToriRS_IOKind kind;
@@ -264,6 +300,7 @@ struct ToriRS_IOItem
         struct IOItem_ReferenceTable reference_table;
         struct IOItem_File file;
         struct IOItem_Derived derived;
+        struct IOItem_MapKey map_key;
     } u;
 
     int error_code;
@@ -346,8 +383,9 @@ ToriRS_IO_ClearItem(struct ToriRS_IOItem* item)
     case TORIRS_IOK_FILE_WRITE:
     case TORIRS_IOK_CACHE_PREFETCH:
     case TORIRS_IOK_DERIVED_WRITE:
+    case TORIRS_IOK_MAP_KEY:
         /* Nothing owned: FILE_WRITE, PREFETCH and DERIVED_WRITE lend the
-         * caller's bytes. */
+         * caller's bytes; a MAP_KEY answers inside the item. */
         break;
     }
     /* "Not here, not fetched" outlives the answer: the load it was for is
@@ -1066,6 +1104,52 @@ ToriRS_IO_QueueCache(
     item->u.cache.table_id = table_id;
     item->u.cache.archive_id = archive_id;
     item->u.cache.flags = flags;
+    item->u.cache.keyed = 0;
+    memset(item->u.cache.key, 0, sizeof(item->u.cache.key));
+    push_active(io, item);
+}
+
+/* A dat2 CACHE read decrypted with `key` (a map square's loc archive; the
+ * key a TORIRS_IOK_MAP_KEY read answered). */
+static inline void
+ToriRS_IO_QueueCacheKeyed(
+    struct ToriRS_IOBatch* io,
+    int slot_id,
+    int epoch,
+    int table_id,
+    int archive_id,
+    int flags,
+    int32_t const key[4])
+{
+    struct ToriRS_IOItem* item;
+
+    assert(key);
+    ToriRS_IO_QueueCache(io, slot_id, epoch, table_id, archive_id, flags);
+    item = ToriRS_IO_TaskSlot(io, slot_id);
+    item->u.cache.keyed = 1;
+    memcpy(item->u.cache.key, key, sizeof(item->u.cache.key));
+}
+
+/* The platform's key for map square (map_x, map_z) (TORIRS_IOK_MAP_KEY). */
+static inline void
+ToriRS_IO_QueueMapKey(
+    struct ToriRS_IOBatch* io,
+    int slot_id,
+    int map_x,
+    int map_z)
+{
+    struct ToriRS_IOItem* item;
+
+    assert(io != NULL);
+    assert(map_x >= 0);
+    assert(map_x < 256);
+    assert(map_z >= 0);
+    assert(map_z < 256);
+    item = io_item_to_fill(io, slot_id);
+    item->kind = TORIRS_IOK_MAP_KEY;
+    item->u.map_key.map_x = map_x;
+    item->u.map_key.map_z = map_z;
+    memset(item->u.map_key.key, 0, sizeof(item->u.map_key.key));
     push_active(io, item);
 }
 

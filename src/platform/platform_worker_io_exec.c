@@ -16,6 +16,7 @@
  * is the platform's. One per runner; it shares nothing.
  */
 #include "platform/platform_worker_io.h"
+#include "platform/platform_map_keys.h"
 
 #include "asyncio.h"
 #include "mem/torirs_mem.h"
@@ -32,6 +33,8 @@
 #include <string.h>
 
 #define EXEC_TABLES 256
+/* The shared archives kept (see ToriPlatform_WorkerIOExec::recent). */
+#define EXEC_RECENT 4
 
 /* A token names what a raw read was for: a wait (its index), or the
  * executor's own read of a table's reference table (this bit + the table). */
@@ -52,8 +55,13 @@ enum ExecStage
     EXEC_WAIT_META,
     /* A CACHE item whose archive read is out. */
     EXEC_WAIT_ARCHIVE,
+    /* A CACHE item for an archive another wait's read is fetching: answered
+     * with that read, sharing its archive. */
+    EXEC_WAIT_FOLLOW,
     /* A REFERENCE_TABLE item whose read is out. */
     EXEC_WAIT_REFTABLE,
+    /* A MAP_KEY item whose read of the persisted key store is out. */
+    EXEC_WAIT_MAPKEY,
 };
 
 struct ExecWait
@@ -80,7 +88,17 @@ struct ToriPlatform_WorkerIOExec
     int wait_cap;
     int in_flight;
 
-    int warned_encrypted;
+    /* The archives answered last, shared (RSCache_Dat2DiskArchiveRetain): a
+     * world gather's loc loads each ask for the one loc group before any has
+     * split it, and as copies those were ~1,000 decompressions of 2.5 MB
+     * held at once (the game thread's executor shares the same way,
+     * platform_x_io.c dat2_archive_cache_*). Consumers only read an archive.
+     * A keyed read (a square's scenery) is never shared: its bytes are its
+     * key's. */
+    struct RSCache_Dat2DiskArchive* recent[EXEC_RECENT];
+    uint32_t recent_used[EXEC_RECENT];
+    uint32_t recent_clock;
+
     struct ToriPlatform_WorkerIOExecStats stats;
 };
 
@@ -108,12 +126,26 @@ ToriPlatform_WorkerIOExec_Free(struct ToriPlatform_WorkerIOExec* exec)
         return;
     /* A landing after this would write into an item through a freed wait. */
     assert(exec->in_flight == 0);
+    for( int i = 0; i < EXEC_RECENT; i++ )
+        RSCache_Dat2DiskArchiveFree(exec->recent[i]);
     for( int i = 0; i < EXEC_TABLES; i++ )
         if( exec->tables[i] )
             RSCache_ReferenceTableFree(exec->tables[i]);
     ToriMem_Free(ToriMem_Assets(), exec->waits);
     ToriPlatform_WorkerIO_Free(exec->backing);
     ToriMem_Free(ToriMem_Assets(), exec);
+}
+
+void
+ToriPlatform_WorkerIOExec_Forget(struct ToriPlatform_WorkerIOExec* exec)
+{
+    assert(exec);
+    for( int i = 0; i < EXEC_RECENT; i++ )
+    {
+        RSCache_Dat2DiskArchiveFree(exec->recent[i]);
+        exec->recent[i] = NULL;
+        exec->recent_used[i] = 0;
+    }
 }
 
 int
@@ -205,14 +237,15 @@ read_raw(
     ToriPlatform_WorkerIO_ReadRaw(&exec->backing, exec->dir, exec, token, table, archive);
 }
 
-/* Raw container bytes as an archive the consumer frees, decompressed. NULL:
- * they will not decompress. */
+/* Raw container bytes as an archive the consumer frees, decrypted with `key`
+ * (NULL: a plain read) and decompressed. NULL: they will not decompress. */
 static struct RSCache_Dat2DiskArchive*
 archive_from_raw(
     char* bytes,
     int size,
     int table,
-    int archive_id)
+    int archive_id,
+    int32_t const* key)
 {
     struct RSCache_Dat2DiskArchive* archive = RSCACHE_MALLOC(sizeof(*archive));
 
@@ -223,7 +256,7 @@ archive_from_raw(
     archive->table_id = table;
     archive->archive_id = archive_id;
     archive->file_count = -1;
-    if( !RSCache_ArchiveDecryptDecompress(archive, NULL) )
+    if( !RSCache_ArchiveDecryptDecompress(archive, (uint32_t*)key) )
     {
         RSCache_Dat2DiskArchiveFree(archive);
         return NULL;
@@ -234,8 +267,53 @@ archive_from_raw(
     return archive;
 }
 
+/* A shared archive answered lately for (table, archive), or NULL. */
+static struct RSCache_Dat2DiskArchive*
+recent_get(
+    struct ToriPlatform_WorkerIOExec* exec,
+    int table,
+    int archive_id)
+{
+    for( int i = 0; i < EXEC_RECENT; i++ )
+    {
+        struct RSCache_Dat2DiskArchive* archive = exec->recent[i];
+
+        if( archive && archive->table_id == table && archive->archive_id == archive_id )
+        {
+            exec->recent_used[i] = ++exec->recent_clock;
+            return archive;
+        }
+    }
+    return NULL;
+}
+
+/* Keep `archive` (one holder: the executor's), the least recently answered
+ * one let go. */
+static void
+recent_put(
+    struct ToriPlatform_WorkerIOExec* exec,
+    struct RSCache_Dat2DiskArchive* archive)
+{
+    int lru = 0;
+
+    for( int i = 0; i < EXEC_RECENT; i++ )
+    {
+        if( !exec->recent[i] )
+        {
+            lru = i;
+            break;
+        }
+        if( exec->recent_used[i] < exec->recent_used[lru] )
+            lru = i;
+    }
+    RSCache_Dat2DiskArchiveFree(exec->recent[lru]);
+    exec->recent[lru] = archive;
+    exec->recent_used[lru] = ++exec->recent_clock;
+}
+
 /* A CACHE item whose table's reference table is loaded: absent if the table
- * does not list it (as the game thread's), else read it. */
+ * does not list it (as the game thread's), else the shared archive, a read
+ * already out for it, or a read of its own. */
 static void
 cache_with_meta(
     struct ToriPlatform_WorkerIOExec* exec,
@@ -243,6 +321,7 @@ cache_with_meta(
 {
     struct ExecWait* wait = &exec->waits[w];
     struct RSCache_ReferenceTable const* table = exec->tables[wait->table];
+    struct RSCache_Dat2DiskArchive* shared;
 
     assert(table);
     if( wait->archive < 0 || wait->archive >= table->archive_count ||
@@ -251,6 +330,30 @@ cache_with_meta(
         answer(exec, wait->item, NULL, 0, -1);
         wait_end(exec, w);
         return;
+    }
+    /* A keyed read (a square's scenery) is its own: its bytes are its key's. */
+    if( wait->item->u.cache.keyed )
+    {
+        wait->stage = EXEC_WAIT_ARCHIVE;
+        read_raw(exec, (uint32_t)w, wait->table, wait->archive);
+        return;
+    }
+    shared = recent_get(exec, wait->table, wait->archive);
+    if( shared )
+    {
+        RSCache_Dat2DiskArchiveRetain(shared);
+        answer(exec, wait->item, shared, (int)sizeof(*shared), 0);
+        wait_end(exec, w);
+        return;
+    }
+    for( int i = 0; i < exec->wait_cap; i++ )
+    {
+        if( i != w && exec->waits[i].stage == EXEC_WAIT_ARCHIVE && exec->waits[i].table == wait->table &&
+            exec->waits[i].archive == wait->archive && !exec->waits[i].item->u.cache.keyed )
+        {
+            wait->stage = EXEC_WAIT_FOLLOW;
+            return;
+        }
     }
     wait->stage = EXEC_WAIT_ARCHIVE;
     read_raw(exec, (uint32_t)w, wait->table, wait->archive);
@@ -276,16 +379,8 @@ serve_cache(
         answer(exec, item, NULL, 0, -1);
         return;
     }
-    if( logical == RSCACHE_DAT2_TABLE_MAPS && RSCache_MapLocsEncrypted(&exec->profile) )
-    {
-        /* The keys are the game thread's (its disk's key file): a worker has
-         * none, so an encrypted loc archive cannot be read here. */
-        if( !exec->warned_encrypted )
-            fprintf(stderr, "worker io: this cache's map archives are XTEA-encrypted; a worker has no keys\n");
-        exec->warned_encrypted = 1;
-        answer(exec, item, NULL, 0, -1);
-        return;
-    }
+    /* A keyed read (a square's loc archive of a cache that encrypts) carries
+     * its key in the item; it is decrypted with it when its bytes land. */
     w = wait_new(exec, EXEC_WAIT_META, item, table, item->u.cache.archive_id);
     if( exec->table_state[table] == EXEC_TABLE_LOADED )
     {
@@ -296,6 +391,24 @@ serve_cache(
         return;
     exec->table_state[table] = EXEC_TABLE_READING;
     read_raw(exec, EXEC_TOKEN_META | (uint32_t)table, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, table);
+}
+
+/* TORIRS_IOK_MAP_KEY: the square's key from the PERSISTED key store
+ * (platform/platform_map_keys.h: the game thread writes it there), read like a
+ * group at (TORIPLATFORM_MAP_KEYS_TABLE, mapsquare); not stored is
+ * NOT_RESIDENT, for the client to persist the key it has and ask again. */
+static void
+serve_map_key(
+    struct ToriPlatform_WorkerIOExec* exec,
+    struct ToriRS_IOItem* item)
+{
+    int const square = ToriPlatform_MapKeys_Square(item->u.map_key.map_x, item->u.map_key.map_z);
+    int w;
+
+    /* Asked only for a cache that encrypts its map locs (asyncio.h). */
+    assert(RSCache_MapLocsEncrypted(&exec->profile));
+    w = wait_new(exec, EXEC_WAIT_MAPKEY, item, TORIPLATFORM_MAP_KEYS_TABLE, square);
+    read_raw(exec, (uint32_t)w, TORIPLATFORM_MAP_KEYS_TABLE, square);
 }
 
 static void
@@ -336,9 +449,11 @@ ToriPlatform_WorkerIOExec_Process(
         item->error_code = 0;
         if( item->kind == TORIRS_IOK_CACHE )
             serve_cache(exec, item);
+        else if( item->kind == TORIRS_IOK_MAP_KEY )
+            serve_map_key(exec, item);
         else
         {
-            /* The two kinds the load tasks issue; anything else is not a
+            /* The three kinds the load tasks issue; anything else is not a
              * read a worker's loading path makes. */
             assert(item->kind == TORIRS_IOK_REFERENCE_TABLE);
             serve_reference_table(exec, item);
@@ -366,7 +481,7 @@ meta_landed(
         error_code = TORIRS_IO_ERR_NOT_RESIDENT;
     else
     {
-        struct RSCache_Dat2DiskArchive* raw = archive_from_raw(bytes, size, table, table);
+        struct RSCache_Dat2DiskArchive* raw = archive_from_raw(bytes, size, table, table, NULL);
 
         if( raw )
         {
@@ -412,22 +527,63 @@ ToriPlatform_WorkerIOExec_Landed(
     assert(w >= 0);
     assert(w < exec->wait_cap);
     wait = &exec->waits[w];
+    if( wait->stage == EXEC_WAIT_MAPKEY )
+    {
+        struct ToriRS_IOItem* item = wait->item;
+
+        if( bytes && ToriPlatform_MapKeys_Decode((uint8_t const*)bytes, size, item->u.map_key.key) )
+            answer(exec, item, NULL, 0, 0);
+        else
+            answer(exec, item, NULL, 0, TORIRS_IO_ERR_NOT_RESIDENT);
+        if( bytes )
+            RSCACHE_FREE(bytes);
+        wait_end(exec, w);
+        return;
+    }
     if( wait->stage == EXEC_WAIT_ARCHIVE )
     {
-        struct RSCache_Dat2DiskArchive* archive;
+        struct ToriRS_IOItem* item = wait->item;
+        int32_t const* key = item->u.cache.keyed ? item->u.cache.key : NULL;
+        struct RSCache_Dat2DiskArchive* archive = NULL;
+        int const table = wait->table;
+        int const archive_id = wait->archive;
+        int error_code = 0;
 
         if( !bytes )
-            answer(exec, wait->item, NULL, 0, TORIRS_IO_ERR_NOT_RESIDENT);
-        else if( (archive = archive_from_raw(bytes, size, wait->table, wait->archive)) == NULL ||
-                 !RSCache_Dat2DiskArchiveInitMetadataFromTable(exec->tables[wait->table], archive) )
+            error_code = TORIRS_IO_ERR_NOT_RESIDENT;
+        else if( (archive = archive_from_raw(bytes, size, table, archive_id, key)) == NULL )
         {
-            if( archive )
-                RSCache_Dat2DiskArchiveFree(archive);
-            answer(exec, wait->item, NULL, 0, -1);
+            /* A keyed read that will not decrypt: the key is not this
+             * archive's (BAD_KEY, asyncio.h). A worker cannot refuse it in the
+             * store -- it never writes -- so the load says so and the game
+             * thread's own read of the square refuses it. */
+            error_code = key ? TORIRS_IO_ERR_BAD_KEY : -1;
         }
-        else
-            answer(exec, wait->item, archive, (int)sizeof(*archive), 0);
-        wait_end(exec, w);
+        else if( !RSCache_Dat2DiskArchiveInitMetadataFromTable(exec->tables[table], archive) )
+        {
+            RSCache_Dat2DiskArchiveFree(archive);
+            archive = NULL;
+            error_code = -1;
+        }
+        if( archive && !key )
+            recent_put(exec, archive);
+        /* This wait and every one that followed its read (never a keyed
+         * one: cache_with_meta). */
+        for( int i = 0; i < exec->wait_cap; i++ )
+        {
+            if( i != w && (key || exec->waits[i].stage != EXEC_WAIT_FOLLOW || exec->waits[i].table != table ||
+                              exec->waits[i].archive != archive_id) )
+                continue;
+            if( archive )
+            {
+                if( !key )
+                    RSCache_Dat2DiskArchiveRetain(archive);
+                answer(exec, exec->waits[i].item, archive, (int)sizeof(*archive), 0);
+            }
+            else
+                answer(exec, exec->waits[i].item, NULL, 0, error_code);
+            wait_end(exec, i);
+        }
         return;
     }
     assert(wait->stage == EXEC_WAIT_REFTABLE);
@@ -435,7 +591,7 @@ ToriPlatform_WorkerIOExec_Landed(
         answer(exec, wait->item, NULL, 0, TORIRS_IO_ERR_NOT_RESIDENT);
     else
     {
-        struct RSCache_Dat2DiskArchive* raw = archive_from_raw(bytes, size, wait->table, wait->table);
+        struct RSCache_Dat2DiskArchive* raw = archive_from_raw(bytes, size, wait->table, wait->table, NULL);
         struct RSCache_ReferenceTable* table = NULL;
 
         if( raw )

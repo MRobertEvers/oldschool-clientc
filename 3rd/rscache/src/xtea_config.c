@@ -62,13 +62,15 @@ parse_string(
     (*json)++;
 
     int i = 0;
-    while( **json != '"' && i < max_len - 1 )
+    while( **json && **json != '"' )
     {
-        out[i++] = **json;
+        if( i < max_len - 1 )
+            out[i++] = **json;
         (*json)++;
     }
     out[i] = '\0';
-    (*json)++;
+    if( **json )
+        (*json)++;
 }
 
 static void
@@ -103,7 +105,7 @@ parse_xtea_entry(
         return;
     (*json)++;
 
-    while( **json != '}' )
+    while( **json && **json != '}' )
     {
         skip_whitespace(json);
 
@@ -130,61 +132,189 @@ parse_xtea_entry(
         if( **json == ',' )
             (*json)++;
     }
-    (*json)++;
+    if( **json )
+        (*json)++;
+}
+
+/* The entries of an xteas.json document, parsed into `*out` (RSCACHE_MALLOC'd,
+ * the caller's). Returns how many, or -1 when the text is not a key list. */
+static int
+xtea_parse(
+    const char* json,
+    struct XteaKey** out)
+{
+    struct XteaKey* keys;
+    int count = 0;
+    const char* p = json;
+
+    assert(json);
+    assert(out);
+    *out = NULL;
+    skip_whitespace(&p);
+    if( *p != '[' )
+        return -1;
+    p++;
+
+    keys = RSCACHE_MALLOC(MAX_XTEA_KEYS * sizeof(struct XteaKey));
+    assert(keys);
+    memset(keys, 0, MAX_XTEA_KEYS * sizeof(struct XteaKey));
+    skip_whitespace(&p);
+    while( *p && *p != ']' && count < MAX_XTEA_KEYS )
+    {
+        parse_xtea_entry(&p, &keys[count++]);
+        skip_whitespace(&p);
+        if( *p == ',' )
+            p++;
+        skip_whitespace(&p);
+    }
+    *out = keys;
+    return count;
+}
+
+/* The whole of `filename`, NUL-terminated (RSCACHE_MALLOC'd), or NULL: no such
+ * file. */
+static char*
+xtea_read_file(const char* filename)
+{
+    FILE* file;
+    long size;
+    char* json;
+
+    assert(filename);
+    file = fopen(filename, "rb");
+    if( !file )
+        return NULL;
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    if( size < 0 )
+        size = 0;
+    json = RSCACHE_MALLOC((size_t)size + 1);
+    assert(json);
+    size = (long)fread(json, 1, (size_t)size, file);
+    json[size] = '\0';
+    fclose(file);
+    return json;
 }
 
 int
 RSCache_XteaConfigLoadKeys(const char* filename)
 {
-    FILE* file = fopen(filename, "rb");
-    if( !file )
+    char* json = xtea_read_file(filename);
+    struct XteaKey* keys = NULL;
+    int count;
+
+    if( !json )
+        return -1;
+    count = xtea_parse(json, &keys);
+    RSCACHE_FREE(json);
+    if( count < 0 )
         return -1;
     RSCache_XteaConfigCleanupKeys();
+    xtea_keys = keys;
+    xtea_key_count = count;
+    return count;
+}
 
-    fseek(file, 0, SEEK_END);
-    long size = ftell(file);
-    fseek(file, 0, SEEK_SET);
+/* ---- a plain table: no process-global state ------------------------------- */
 
-    char* json = RSCACHE_MALLOC(size + 1);
+struct RSCache_XteaTable
+{
+    struct XteaKey* keys;
+    int count;
+};
+
+static struct RSCache_XteaTable*
+xtea_table_from_json(const char* json)
+{
+    struct RSCache_XteaTable* table;
+    struct XteaKey* keys = NULL;
+    int count = xtea_parse(json, &keys);
+
+    if( count < 0 )
+        return NULL;
+    table = RSCACHE_MALLOC(sizeof(*table));
+    assert(table);
+    table->keys = keys;
+    table->count = count;
+    return table;
+}
+
+struct RSCache_XteaTable*
+RSCache_XteaTableLoad(const char* filename)
+{
+    char* json = xtea_read_file(filename);
+    struct RSCache_XteaTable* table;
+
     if( !json )
-    {
-        fclose(file);
-        return -1;
-    }
-
-    fread(json, 1, size, file);
-    json[size] = '\0';
-    fclose(file);
-
-    xtea_keys = RSCACHE_MALLOC(MAX_XTEA_KEYS * sizeof(struct XteaKey));
-    if( !xtea_keys )
-    {
-        RSCACHE_FREE(json);
-        return -1;
-    }
-
-    const char* p = json;
-    skip_whitespace(&p);
-    if( *p != '[' )
-    {
-        RSCACHE_FREE(json);
-        RSCACHE_FREE(xtea_keys);
-        xtea_keys = NULL;
-        return -1;
-    }
-    p++;
-
-    xtea_key_count = 0;
-    while( *p != ']' && xtea_key_count < MAX_XTEA_KEYS )
-    {
-        parse_xtea_entry(&p, &xtea_keys[xtea_key_count++]);
-        skip_whitespace(&p);
-        if( *p == ',' )
-            p++;
-    }
-
+        return NULL;
+    table = xtea_table_from_json(json);
     RSCACHE_FREE(json);
-    return xtea_key_count;
+    return table;
+}
+
+struct RSCache_XteaTable*
+RSCache_XteaTableParse(const char* json)
+{
+    assert(json);
+    return xtea_table_from_json(json);
+}
+
+int
+RSCache_XteaTableCount(const struct RSCache_XteaTable* table)
+{
+    assert(table);
+    return table->count;
+}
+
+int
+RSCache_XteaTableSquareKey(
+    const struct RSCache_XteaTable* table,
+    int map_x,
+    int map_z,
+    int32_t out[4])
+{
+    int const mapsquare = (map_x << 8) | map_z;
+
+    assert(table);
+    assert(out);
+    for( int i = 0; i < table->count; i++ )
+    {
+        if( table->keys[i].mapsquare != mapsquare )
+            continue;
+        memcpy(out, table->keys[i].key, 4 * sizeof(int32_t));
+        return 1;
+    }
+    return 0;
+}
+
+int
+RSCache_XteaTableEntry(
+    const struct RSCache_XteaTable* table,
+    int index,
+    int* map_x,
+    int* map_z,
+    int32_t key[4])
+{
+    assert(table);
+    assert(map_x);
+    assert(map_z);
+    assert(key);
+    if( index < 0 || index >= table->count )
+        return 0;
+    *map_x = (table->keys[index].mapsquare >> 8) & 0xff;
+    *map_z = table->keys[index].mapsquare & 0xff;
+    memcpy(key, table->keys[index].key, 4 * sizeof(int32_t));
+    return 1;
+}
+
+void
+RSCache_XteaTableFree(struct RSCache_XteaTable* table)
+{
+    if( !table )
+        return;
+    RSCACHE_FREE(table->keys);
+    RSCACHE_FREE(table);
 }
 
 int32_t*

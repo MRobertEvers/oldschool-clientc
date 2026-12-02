@@ -104,6 +104,15 @@ struct CacheProviderAudioLoads
  *                 cache stays over its ceiling (CacheProvider::budget_overruns
  *                 counts it) rather than lose a record under a build.
  *
+ *   location_keep the location configs CacheProvider_TrimDerivedCaches keeps,
+ *                 least recently used first out; 0: never trimmed (the
+ *                 default, and the game thread's: CS2 and the world refer to
+ *                 a loc by id for the whole session). A provider whose only
+ *                 reader is a build (a worker's) bounds them: a long session
+ *                 of rebuilds otherwise keeps every loc it ever placed. The
+ *                 other config caches a build reads (underlays, flotypes) are
+ *                 bounded by their tables (a few hundred records).
+ *
  * Entry counts, not bytes: the provider does not know what a decoded record
  * occupies.
  */
@@ -115,6 +124,7 @@ struct CacheProviderBudgets
     size_t model_insert_max;
     size_t sprite_insert_max;
     size_t map_square_insert_max;
+    size_t location_keep;
 };
 
 struct CacheProvider

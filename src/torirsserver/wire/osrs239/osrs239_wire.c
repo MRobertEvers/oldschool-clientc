@@ -387,8 +387,11 @@ w239_rebuild_region(
     int zone_z,
     int reload,
     int32_t const* zones,
-    int distinct_squares)
+    int distinct_squares,
+    int32_t const* keys)
 {
+    /* No key block at this layout (V2): map archives are plain from 237. */
+    (void)keys;
     int const count = TORIRSSERVER_MAPINSTANCE_LEVELS * TORIRSSERVER_MAPINSTANCE_SCENE_ZONES *
                       TORIRSSERVER_MAPINSTANCE_SCENE_ZONES;
 
