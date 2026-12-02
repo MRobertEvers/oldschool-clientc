@@ -5262,8 +5262,11 @@ rs_cs2_set_object_resident(
     int const render_obj =
         rs_cs2_bind_object_model(host, component_id, obj_id, count, num_mode, &icon);
 
+    /* Posed from the obj itself, not the stack variant its count draws as:
+     * the reference reads the pose off the obj the op names (deob
+     * Statics.java 42794-42800). */
     if( render_obj >= 0 )
-        rs_cs2_pose_obj_model(host, component_id, render_obj);
+        rs_cs2_pose_obj_model(host, component_id, obj_id);
     return icon;
 }
 
@@ -5369,13 +5372,13 @@ exec_set_object(
          * (RS_CS2Host_SetObjectModelLanded). Its pose is not visual -- the
          * reference writes it in the opcode, and the script's next
          * cc_setmodelangle must land on top of it -- so it is written now,
-         * from the config store's record of the obj the count draws as. */
+         * from the config store's record of the obj the op names (not its
+         * stack variant: deob Statics.java 42794-42800). */
         if( draws_model && host->widget_obj_model_continuation )
         {
             (void)UITree_ApplyObject(tree, component_id, obj_id, count, -1, 0, num_mode);
             (void)rs_cs2_apply_model(host, component_id, -1);
-            rs_cs2_pose_obj_model(
-                host, component_id, CfgStore_ObjCountVariant(rs_cs2_store(host), obj_id, count));
+            rs_cs2_pose_obj_model(host, component_id, obj_id);
             host->widget_obj_model_continuation(host->world_user, component_id, obj_id, count, num_mode);
             return CS2VM_EXECNO_OK;
         }
