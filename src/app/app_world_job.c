@@ -1407,12 +1407,16 @@ Task_WorldRebuild_Run(
     TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, app_world_rebuild_start(app));
 
     /*
-     * What the REBUILD names -- every square's terrain and scenery -- through
-     * this thread's asset table first (deduped with the gather beside it;
-     * resident ones answer at once), and the worker is asked only once they
-     * are in the persisted store it reads: on a cold store its first GATHER
-     * used to find the same map records missing, round after round, until the
-     * page's write queue had committed them.
+     * What the REBUILD names -- every square's terrain and scenery -- asked
+     * of this thread's asset table at once (deduped with the gather beside
+     * it), so a cold store starts fetching them now. The first GATHER is not
+     * held for them: on a warm store the worker has them already, and
+     * awaiting them first cost every rebuild a frame and a logic cycle
+     * (measured, logs/taskq/rebuild_worker_stage). A GATHER after a load
+     * round is asked only once what this thread loaded has landed in the
+     * store the worker reads: on a cold store it used to find the same
+     * records missing, round after round, until the page's write queue had
+     * committed them.
      */
     for( int i = 0; i < job->chunk_count; i++ )
     {
@@ -1421,14 +1425,13 @@ Task_WorldRebuild_Run(
         (void)Assets_Await(app->provider->assets, AssetKey_Make(ASSET_KIND_MAP_TERRAIN, map_id, 0), &self->pending);
         (void)Assets_Await(app->provider->assets, AssetKey_Make(ASSET_KIND_MAP_SCENERY, map_id, 0), &self->pending);
     }
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
-    app_wr_mark(self, "warmed", -1);
 
     /* GATHER until the store had everything the build reads. */
     for( ;; )
     {
-        /* Asked only once what this thread loaded has landed in the store. */
         app_world_rebuild_store_mark(self);
+        if( self->rounds == 0 )
+            self->store_serial = 0u;
         for( self->store_waits = 0;
              app_world_rebuild_store_behind(self) && self->store_waits < APP_WORLD_REBUILD_STORE_WAITS_MAX;
              self->store_waits++ )

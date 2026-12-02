@@ -48,9 +48,9 @@ trspk_world_build_init_common(
     build->world.batch_id = -1;
     build->stage.batch_id = -1;
     build->prep_target_us =
-        prep_target_us && prep_target_us[0] ? strtoull(prep_target_us, NULL, 0) : 6000u;
+        prep_target_us && prep_target_us[0] ? strtoull(prep_target_us, NULL, 0) : 12000u;
     build->prep_slice_us =
-        prep_slice_us && prep_slice_us[0] ? strtoull(prep_slice_us, NULL, 0) : 4000u;
+        prep_slice_us && prep_slice_us[0] ? strtoull(prep_slice_us, NULL, 0) : 10000u;
     build->prep_floor_us = 2000u;
     build->prep_inplace_us = 10000u;
 }

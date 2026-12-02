@@ -116,9 +116,15 @@ struct TRSPK_WorldSlot
  * rebuilds blocking never holds a second build.
  *
  * The prefill's share of a frame: it fills the frame up to prep_target_us of
- * work (TORIRS_PREP_TARGET_US, default 6000), never more than prep_slice_us
- * (TORIRS_PREP_SLICE_US, default 4000) and never less than prep_floor_us
+ * work (TORIRS_PREP_TARGET_US, default 12000), never more than prep_slice_us
+ * (TORIRS_PREP_SLICE_US, default 10000) and never less than prep_floor_us
  * (2000), so a frame that is already long still moves the bake forward.
+ * 6000/4000 until the GPU pool kept the stage's arenas ready: the stage's bake
+ * was then bound by this budget (a walk's 2.2M vertices in 5 frames); at
+ * 12000/10000 it took 2-3 frames, Varrock 167 -> 85 ms, Civitas 300 -> 125-173
+ * ms, and the longest rAF interval stayed 17-25 ms (desktop WebGL2,
+ * logs/taskq/rebuild_worker_stage). What a frame already spent comes off it,
+ * so a slow device's frame is not lengthened past the target.
  * While the DRAWN build has records left it gets prep_inplace_us (10 ms):
  * what it lacks is missing from the screen. The
  * floor was 500 us: a rebuild's frames carry the background job's slices,
