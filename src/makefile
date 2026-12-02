@@ -1032,7 +1032,8 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/torirs_sound_from_rscache.c \
 	taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
 	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
-	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c $(PLATFORM_WORKER_SRCS) \
+	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
+	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c $(PLATFORM_WORKER_SRCS) \
 	platform/platform_store_writes.c \
 	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c world/world_wire.c painters/painters_wire.c \
 	engine/torirs_idk_from_rscache.c \
@@ -1692,7 +1693,9 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SR
 	$(REPO_ROOT)/3rd/toridraw/*.h \
 	$(SRC_DIR)/platform/platform_web_worker_io.* $(SRC_DIR)/platform/platform_worker_io.h \
 	$(SRC_DIR)/platform/platform_worker_io_exec.c $(SRC_DIR)/platform/platform_map_keys.* \
+	$(SRC_DIR)/platform/platform_worker_none.c \
 	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
+	$(SRC_DIR)/engine/png_decode.c $(SRC_DIR)/engine/png_decode.h \
 	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
 	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h)) | cksum | cut -d' ' -f1)
 WEB_WORKER_STAMP_JS = $(OBJ_DIR)/taskworker_stamp_$(WEB_WORKER_STAMP).js
@@ -1704,10 +1707,16 @@ WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
 WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
 	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
 	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
+	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c engine/png_decode.c \
 	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c \
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
-	taskworker/taskworker_worker_main.c
+	platform/platform_worker_none.c taskworker/taskworker_worker_main.c
+# platform_worker_none.c: a worker has no worker to give. Its runner's provider
+# reaches the world map load (dat2_buildcache.c), whose client opens the world
+# map pair through TaskWorker_ClientChoose -> the threaded open -> the
+# Platform_Worker_* seam; the module never runs that load, and with a budget of
+# 0 it could never start a worker if it did.
 # The world rebuild's worker half builds a scene: the world builder, the
 # World, the painter, the scene and model code, the record decoders, as the
 # client compiled them (its objects; nothing of the App, the provider or a
@@ -1751,13 +1760,13 @@ WEB_WORKER_TEST_TARGET = $(dir $(TARGET))taskworker_web_test.js
 .PHONY: web-taskworker-test
 web-taskworker-test: $(WEB_WORKER_TARGET) $(WEB_WORKER_TEST_TARGET)
 	@cp $(SRC_DIR)/web/torirs_worker.js $(SRC_DIR)/web/test/taskworker_browser.html $(dir $(TARGET))
-$(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) \
+$(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c platform/platform_worker_none.c,$(WEB_WORKER_SRCS)) \
 		taskworker/test/taskworker_web_test.c $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) $(SRC_DIR)/platform/platform_worker_web.js \
 		$(SRC_DIR)/platform/platform_web_worker_io.js \
 		$(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out -flto -flto=thin -flto=auto -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ \
-		$(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) taskworker/test/taskworker_web_test.c \
+		$(filter-out taskworker/taskworker_worker_main.c platform/platform_worker_none.c,$(WEB_WORKER_SRCS)) taskworker/test/taskworker_web_test.c \
 		$(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
 		-sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
 		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
@@ -6246,6 +6255,7 @@ COMMA := ,
 TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
 	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
 	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
+	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c engine/png_decode.c \
 	taskworker/taskworker_world_rebuild_absent.c \
 	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c perf/torirs_perf.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
