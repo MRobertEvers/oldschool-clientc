@@ -11529,6 +11529,27 @@ RS_CS2Host_Exec(
             request->u.CC_TRIGGEROP.op_index);
         return CS2VM_EXECNO_OK;
 
+    case CS2VM_HOST_REQUEST_IF_TRIGGEROP:
+    {
+        /* The deob resolves (component, comsubid) with method7204 -- the
+         * component for -1, its dynamic child `comsubid` otherwise -- and a
+         * miss is the script's RuntimeException, not a silent no-op. The
+         * queued id is the resolved node's own, so the drain
+         * (app_cs2_enqueue_followups) runs THAT node's on_op and puts its
+         * (container, sub) on the wire as a menu row's IF_BUTTON would. */
+        struct UITree* tree = rs_cs2_tree(host);
+        int32_t node = UITree_FindByComponentId(tree, request->u.IF_TRIGGEROP.component_id);
+        if( node >= 0 && request->u.IF_TRIGGEROP.sub_id != -1 )
+            node = UITree_FindDynamicChildBySubid(tree, node, request->u.IF_TRIGGEROP.sub_id);
+        if( node < 0 )
+            return CS2VM_EXECNO_ERROR;
+        rs_cs2_trigger_op_push(
+            host,
+            tree->components[node].component_id,
+            request->u.IF_TRIGGEROP.op_index);
+        return CS2VM_EXECNO_OK;
+    }
+
         RS_CS2_SET_POSITION_CASE(IF_SETPOSITION);
 
         RS_CS2_SET_SIZE_CASE(IF_SETSIZE);

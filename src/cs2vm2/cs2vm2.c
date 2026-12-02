@@ -2961,6 +2961,57 @@ CS2VM2_Op_CC_TriggerOp(
 }
 
 /*
+ * IF_TRIGGEROP(component, comsubid, op) — CC_TRIGGEROP for an addressed
+ * component: run op `op` of `component` (its dynamic child `comsubid`, or the
+ * component itself for -1) as if that row had been picked from its menu.
+ *
+ * Rev-239 deob Statics.method1005, `var0 == 2928`: pops the three ints
+ * (component deepest, op on top), refuses an op outside 1..10 and a component
+ * that does not resolve (method7204) with a RuntimeException -- the script
+ * fails -- and otherwise queues the same class98(op, component, sub, obj)
+ * CC_TRIGGEROP queues, drained after the script by method3476 (the on_op
+ * listener, then IF_BUTTON when that op is armed).
+ *
+ * The cache's Escape chain is the caller that matters: the framed-interface
+ * close button's onkey (torirs_esc_triggerop, 8184) ends in
+ *     if_triggerop(event_com, event_comsubid, 1);
+ * and All Settings, the abuse report, the GE offers and the skill guide reach
+ * their buttons the same way. Until this existed the opcode was a stack stub:
+ * it popped its three ints and did nothing, so none of those keys did either.
+ */
+static int
+cs2vm2_op_if_triggerop(
+    struct CS2VM2_Thread* vm,
+    struct CS2VM2_Frame* frame)
+{
+    struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
+    (void)frame;
+    assert(vm);
+    assert(frame);
+
+    int op_index;
+    int sub_id;
+    int component_id;
+    if( CS2VM2_TakeInt(vm, &took, &op_index) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &sub_id) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &component_id) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    /* The deob's `throw new RuntimeException()` for an op outside 1..10. */
+    if( op_index < 1 || op_index > 10 )
+        return CS2VM_EXECNO_ERROR;
+
+    struct CS2VM_HostRequest request;
+    request.kind = CS2VM_HOST_REQUEST_IF_TRIGGEROP;
+    request.u.IF_TRIGGEROP.component_id = component_id;
+    request.u.IF_TRIGGEROP.sub_id = sub_id;
+    request.u.IF_TRIGGEROP.op_index = op_index;
+
+    return CS2VM2_Ask(vm, &request, took);
+}
+
+/*
  * IF_SCRIPT_TRIGGER(crc, component, childIndex, typed..., signature) —
  * notify the server of a synthetic button click with typed args.
  *
@@ -14273,6 +14324,8 @@ CS2VM2_RunOp(
      * rev-239 dispatch: Statics.method6889 -> method1005. */
     case CS2_OP_CC_TRIGGEROP:
         return CS2VM2_Op_CC_TriggerOp(vm, frame, operand);
+    case CS2_OP_IF_TRIGGEROP:
+        return cs2vm2_op_if_triggerop(vm, frame);
     case CS2_OP_IF_CALLONRESIZE:
         return CS2VM2_Op_IF_CallOnResize(vm, frame, operand);
     case CS2_OP_IF_SCRIPT_TRIGGER:

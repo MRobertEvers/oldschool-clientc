@@ -1348,6 +1348,54 @@ test_queued_widget_operations(void)
     fixture_free(&fx);
 }
 
+/* IF_TRIGGEROP (2928): (component, comsubid, op) resolves to the component or
+ * its dynamic child (deob method7204) and queues that node's op for the drain,
+ * as CC_TRIGGEROP does; a miss is the script's error (the deob throws), never
+ * a silent no-op. It was a stack stub that popped its ints and did nothing,
+ * which is what left a framed interface's Escape (torirs_esc_triggerop:
+ * if_triggerop(event_com, event_comsubid, 1)) and All Settings' search keys
+ * dead. */
+static void
+test_if_triggerop_resolves_child(void)
+{
+    struct Fixture fx;
+    fixture_init(&fx);
+    struct UITreeNodeSpec spec = {.type=UIELEM_RS_LAYER, .component_id=0x1a0000};
+    int parent = UITree_Push(fx.tree, -1, &spec);
+    /* A graphic (type 5) at comsubid 3, as steelborder_228's close X is. */
+    int child = UITree_CcCreate(fx.tree, parent, spec.component_id, 5, 3);
+    int child_id = fx.tree->components[child].component_id;
+    struct CS2VM2* vm = CS2VM2_Acquire();
+    CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
+    struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
+    struct CS2VM_HostRequest req = {.kind=CS2VM_HOST_REQUEST_IF_TRIGGEROP};
+    struct RS_CS2TriggerOp op = {0};
+
+    req.u.IF_TRIGGEROP.component_id = spec.component_id;
+    req.u.IF_TRIGGEROP.sub_id = 3;
+    req.u.IF_TRIGGEROP.op_index = 1;
+    CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "if_triggerop on (parent, 3) is accepted");
+    CHECK(RS_CS2Host_TakeTriggerOp(&fx.host, &op), "if_triggerop on a child queues an op");
+    CHECK(op.component_id == child_id && op.op_index == 1,
+          "the queued op is the CHILD's (0x%08x op %d; want 0x%08x op 1)", op.component_id, op.op_index, child_id);
+
+    req.u.IF_TRIGGEROP.sub_id = -1;
+    req.u.IF_TRIGGEROP.op_index = 2;
+    CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_OK, "if_triggerop on (component, -1) is accepted");
+    CHECK(RS_CS2Host_TakeTriggerOp(&fx.host, &op), "if_triggerop on a component queues an op");
+    CHECK(op.component_id == spec.component_id && op.op_index == 2, "the queued op is the component's own");
+
+    req.u.IF_TRIGGEROP.sub_id = 7;
+    CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_ERROR, "a comsubid with no child fails the script");
+    req.u.IF_TRIGGEROP.component_id = 0x1b0000;
+    req.u.IF_TRIGGEROP.sub_id = -1;
+    CHECK(RS_CS2Host_Exec(thread, &req) == CS2VM_EXECNO_ERROR, "a component that is not open fails the script");
+    CHECK(!RS_CS2Host_TakeTriggerOp(&fx.host, &op), "a refused if_triggerop queues nothing");
+
+    CS2VM2_Release(vm);
+    fixture_free(&fx);
+}
+
 static void
 test_callback_context_across_asset_yield(void)
 {
@@ -1807,6 +1855,7 @@ main(void)
 
     test_queued_callback_identity();
     test_queued_widget_operations();
+    test_if_triggerop_resolves_child();
     test_callback_context_across_asset_yield();
     test_registry_compaction_during_callback();
     test_hidden_focus_does_not_receive_keys();

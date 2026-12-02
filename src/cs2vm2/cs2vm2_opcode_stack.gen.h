@@ -480,7 +480,7 @@ static struct CS2VM2OpcodeStack const g_cs2vm2_opcode_stack[CS2VM2_OPCODE_STACK_
     [CS2_OP_IF_GETOP] = { 2, 0, 0, 1, 1 }, /* wire 2801 */
     [CS2_OP_IF_GETOPBASE] = { 1, 0, 0, 1, 1 }, /* wire 2802 */
     [CS2_OP_IF_CALLONRESIZE] = { 1, 0, 0, 0, 1 }, /* wire 2927 */
-    [CS2_OP_IF_TRIGGEROP] = { 3, 0, 0, 0, 2 }, /* wire 2928 */
+    [CS2_OP_IF_TRIGGEROP] = { 3, 0, 0, 0, 1 }, /* wire 2928 */
     [CS2_OP_IF_SCRIPT_TRIGGER] = { 4, 1, 0, 0, 1 }, /* wire 2929 */
     [CS2_OP_MES] = { 0, 1, 0, 0, 1 }, /* wire 3100 */
     [CS2_OP_ANIM] = { 2, 0, 0, 0, 2 }, /* wire 3101 */
@@ -1501,7 +1501,6 @@ static struct CS2VM2OpcodeStack const g_cs2vm2_opcode_stack[CS2VM2_OPCODE_STACK_
     case CS2_OP_IF_CRMVIEW_GETHASRESPONSE: \
     case CS2_OP_IF_CRMVIEW_GETINT: \
     case CS2_OP_IF_CRMVIEW_GETSTRING: \
-    case CS2_OP_IF_TRIGGEROP: \
     case CS2_OP_ANIM: \
     case CS2_OP_SETKEYINPUTMODE_ACTIVECOMPONENT: \
     case CS2_OP_SEQ_PREFETCH: \
