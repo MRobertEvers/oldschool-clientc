@@ -382,6 +382,12 @@ struct CS2VM2
 
     CS2VM2_HostExec_Fn host_exec;
     void* user;
+
+    /* The live-VM list (CS2VM2_LiveLink, cs2vm2_script.h): what a script
+     * cache asks before it evicts. */
+    struct CS2VM2* live_prev;
+    struct CS2VM2* live_next;
+    bool live;
 };
 
 enum CS2VM2_ThreadStatus

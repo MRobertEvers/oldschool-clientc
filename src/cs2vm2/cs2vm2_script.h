@@ -97,6 +97,9 @@ struct CS2VM2_Script
      * CS2VM2_ScriptPrepare, freed by CS2VM2_ScriptFree. */
     struct CS2VM2_Script** callees;
     uint32_t callees_epoch;
+    /* The last CS2VM2_ScriptsInUseMark stamp that found this script on a live
+     * VM's call stack: a provider's LRU never evicts it while that holds. */
+    uint32_t in_use_stamp;
 };
 
 void
@@ -143,5 +146,27 @@ CS2VM2_ScriptEnsureConstants(struct CS2VM2_Script* script);
  */
 void
 CS2VM2_ScriptPrepare(struct CS2VM2_Script* script);
+
+/*
+ * SCRIPTS IN USE, for a cache that evicts them (the provider's LRU).
+ *
+ * Every VM between CS2VM2_Acquire and CS2VM2_Release is on one process-wide
+ * list; this walks each one's threads and writes `stamp` into the script of
+ * every frame on a call stack (frames [0, frame_sp)): a running script, a
+ * caller waiting for its callee to return, a thread parked on a host request.
+ * Asked only when something is about to be evicted, so the call path pays
+ * nothing for it. A VM a test made with CS2VM2_Init is not on the list; its
+ * scripts are the test's own.
+ */
+struct CS2VM2;
+void
+CS2VM2_ScriptsInUseMark(uint32_t stamp);
+
+/* The live-VM list CS2VM2_ScriptsInUseMark walks: CS2VM2_Acquire links a VM,
+ * CS2VM2_Release unlinks it. */
+void
+CS2VM2_LiveLink(struct CS2VM2* vm);
+void
+CS2VM2_LiveUnlink(struct CS2VM2* vm);
 
 #endif

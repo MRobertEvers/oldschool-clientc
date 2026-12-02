@@ -866,9 +866,9 @@ CS2JitCache_StoreUnit(
         else
         {
             /* Looked up again: the plan holds ids, never a script pointer
-             * across the task's yields. A loaded script is never replaced or
-             * freed while the provider lives (CacheProvider_ClientScriptAdd
-             * keeps the first decode), so it is the one the plan sized. */
+             * across the task's yields. The provider's LRU may have evicted
+             * the one the plan sized; the lookup then prepares it again from
+             * the same bytes, and the same overlay is the same size. */
             struct CS2VM2_Script const* script = lookup(lookup_user, entry->script_id);
             uint64_t const t0 = cs2jit_clock(cache);
 

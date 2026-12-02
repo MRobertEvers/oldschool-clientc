@@ -251,6 +251,25 @@ app_cs2jit_init(struct App* app)
     CacheProvider_SetCS2Jit(app->provider, enabled, app->cs2jit);
 }
 
+/*
+ * How many prepared client scripts the provider's LRU keeps.
+ *
+ * APP_CS2_SCRIPT_LRU_BOUND, chosen from measurements (the stats build's
+ * `cs2-scripts:` line): see its definition. A TORIRS_CS2_SCRIPT_STATS build
+ * also takes TORIRS_CS2_SCRIPT_LRU=<n> (0 keeps every one), which is how the
+ * bound was measured; no other build reads it.
+ */
+uint32_t
+App_CS2ScriptLruBound(void)
+{
+#if defined(TORIRS_CS2_SCRIPT_STATS) && TORIRS_CS2_SCRIPT_STATS
+    char const* env = getenv("TORIRS_CS2_SCRIPT_LRU");
+    if( env && env[0] )
+        return (uint32_t)strtoul(env, NULL, 10);
+#endif
+    return APP_CS2_SCRIPT_LRU_BOUND;
+}
+
 struct CS2VM2_Script*
 App_CS2JitLookup(
     void* user,
@@ -652,6 +671,8 @@ App_Init(
     App_PendingInit(app);
     app_provider_set_cache_profile(app, cfg);
     app_cs2jit_init(app);
+    /* The prepared client scripts kept (CacheProvider_SetClientScriptBound). */
+    CacheProvider_SetClientScriptBound(app->provider, App_CS2ScriptLruBound());
     if( !TorirsModelInstCache_Init(&app->model_inst_cache) )
         assert(0 && "model_inst_cache init");
 
@@ -1637,6 +1658,8 @@ App_Shutdown(struct App* app)
     app_cs2jit_flush(app);
     app_cs2jit_report(app);
     /* The provider borrows the cache; it is freed after the queues below. */
+    if( app->provider )
+        CacheProvider_ClientScriptStatsReport(app->provider, "exit");
     CacheMounts_CloseBuildCaches(&app->cache_mounts);
     Platform_IO_Free(app->frame_runner.px);
     CacheMounts_CloseDisks(&app->cache_mounts);

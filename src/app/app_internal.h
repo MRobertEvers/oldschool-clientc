@@ -571,6 +571,17 @@ app_provider_set_cache_profile(
 void
 app_boot_refuse(char const* message);
 
+/*
+ * The prepared client scripts the provider's LRU keeps (cache_provider.h,
+ * clientscript_lru). Measured 2026-12-01 (logs/taskq/cs2_nowait): see the
+ * report there for the session counts it was chosen from.
+ */
+#define APP_CS2_SCRIPT_LRU_BOUND 2048u
+
+/** APP_CS2_SCRIPT_LRU_BOUND, or a stats build's TORIRS_CS2_SCRIPT_LRU. */
+uint32_t
+App_CS2ScriptLruBound(void);
+
 /* ---- the CS2 jit's platform cache (app.c; docs/CS2_JIT.md 4.1) ---- */
 
 /** A loaded clientscript by id, for the jit pack's store (`user` is the

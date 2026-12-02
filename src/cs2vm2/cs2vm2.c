@@ -17722,6 +17722,9 @@ CS2VM2_Init(struct CS2VM2* vm)
     vm->thread_count = CS2VM2_MAX_THREADS;
     vm->host_exec = NULL;
     vm->user = NULL;
+    vm->live_prev = NULL;
+    vm->live_next = NULL;
+    vm->live = false;
     for( int i = 0; i < CS2VM2_MAX_THREADS; i++ )
         cs2vm2_thread_init(&vm->threads[i], vm);
     /* A build without CS2VM2_PROFILING says once that TORIRS_CS2_PROFILE has
@@ -17843,6 +17846,9 @@ CS2VM2_Acquire(void)
     else
         CS2VM2_Init(vm);
     CS2VM2_ProfVmInitDone(t0);
+    /* On the live list until Release: a script cache asks it what is on a
+     * call stack before it evicts (CS2VM2_ScriptsInUseMark). */
+    CS2VM2_LiveLink(vm);
     return vm;
 }
 
@@ -17853,6 +17859,8 @@ CS2VM2_Release(struct CS2VM2* vm)
         return;
 
     bool const pooled = g_vm_pool_count < CS2VM2_POOL_MAX;
+
+    CS2VM2_LiveUnlink(vm);
 
     /* Measured alongside the Init above because the two are one round trip. */
     uint64_t const t0 = CS2VM2_ProfClockIfOn();

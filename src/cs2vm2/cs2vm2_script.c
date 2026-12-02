@@ -4,11 +4,62 @@
 #include "cs2vm2_jit.h"
 #include "cs2vm2_callee.h"
 #include "cs2vm2_str.h"
+#include "cs2vm2.h"
 
 #include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* Every acquired VM, most recent first (CS2VM2_LiveLink). */
+static struct CS2VM2* g_cs2vm2_live;
+
+void
+CS2VM2_LiveLink(struct CS2VM2* vm)
+{
+    assert(vm);
+    assert(!vm->live);
+    vm->live_prev = NULL;
+    vm->live_next = g_cs2vm2_live;
+    if( g_cs2vm2_live )
+        g_cs2vm2_live->live_prev = vm;
+    g_cs2vm2_live = vm;
+    vm->live = true;
+}
+
+void
+CS2VM2_LiveUnlink(struct CS2VM2* vm)
+{
+    assert(vm);
+    assert(vm->live);
+    if( vm->live_prev )
+        vm->live_prev->live_next = vm->live_next;
+    else
+        g_cs2vm2_live = vm->live_next;
+    if( vm->live_next )
+        vm->live_next->live_prev = vm->live_prev;
+    vm->live_prev = NULL;
+    vm->live_next = NULL;
+    vm->live = false;
+}
+
+void
+CS2VM2_ScriptsInUseMark(uint32_t stamp)
+{
+    for( struct CS2VM2* vm = g_cs2vm2_live; vm; vm = vm->live_next )
+    {
+        for( int t = 0; t < CS2VM2_MAX_THREADS; t++ )
+        {
+            struct CS2VM2_Thread const* thread = &vm->threads[t];
+            for( int f = 0; f < thread->frame_sp; f++ )
+            {
+                struct CS2VM2_Frame const* frame = thread->frames[f];
+                if( frame && frame->script )
+                    frame->script->in_use_stamp = stamp;
+            }
+        }
+    }
+}
 
 void
 CS2VM2_ScriptInit(struct CS2VM2_Script* script)
