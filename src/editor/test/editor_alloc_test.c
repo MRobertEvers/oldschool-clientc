@@ -257,16 +257,26 @@ test_against_oracle(
             free(expect);
             ledgers++;
 
-            /* After one allocation the next name goes past it. */
+            /* After one allocation the next name goes past it -- or, where
+             * the first took the last id under the namespace's ceiling, is
+             * refused FULL. (The varp ledger reached that in content: ids
+             * go past the highest bound, and varp9853/9854 are bound, so
+             * 9855 is the last one the server headroom gives.) */
             {
                 int id;
                 char coined[EDITOR_CMD_NAME_MAX];
+                int const room = state.ceiling <= 0 || next + 1 < state.ceiling;
+                int const coin = Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "editor_alloc_probe2", &id,
+                    coined, sizeof(coined));
 
-                SAME(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "editor_alloc_probe2", &id,
-                         coined, sizeof(coined))
-                         == EDITOR_ALLOC_OK,
-                    "a second name allocates");
-                SAME(id > next, "the second id is past the first");
+                if( !room )
+                    printf("  %s: the probe took %d, the last id under the ceiling %d\n", ns, next, state.ceiling);
+                SAME(coin == (room ? EDITOR_ALLOC_OK : EDITOR_ALLOC_FULL),
+                    room ? "a second name allocates" : "a second name past the ceiling is refused FULL");
+                if( room )
+                {
+                    SAME(id > next, "the second id is past the first");
+                }
                 SAME(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "editor_alloc_probe", &id,
                          coined, sizeof(coined))
                          == EDITOR_ALLOC_EXISTS
@@ -372,13 +382,22 @@ test_rules(void)
                   == EDITOR_ALLOC_OK
               && id == 6407,
         "an adopted id does not move the counter");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp9600_over", &id, name, sizeof(name))
-              == EDITOR_ALLOC_FULL,
-        "no varp at or past the server headroom");
+    /* The ceiling is TORIRSSERVER_VARP_CACHE_MAX + the server headroom
+     * (11f66cd29 raised the headroom to 3456: 9600 is in it now). */
+    {
+        char over[64];
+        snprintf(over, sizeof(over), "varp%d_over", EDITOR_ALLOC_VARP_CEILING);
+        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, over, &id, name, sizeof(name)) == EDITOR_ALLOC_FULL,
+            "no varp at or past the server headroom");
+    }
     Editor_AllocNsFree(&state);
 
     Editor_AllocNsInit(&state, "varp", 6400, 1);
-    add(Editor_AllocNsAddLedger, &state, "9599=varp9599_last\n");
+    {
+        char last[64];
+        snprintf(last, sizeof(last), "%d=varp%d_last\n", EDITOR_ALLOC_VARP_CEILING - 1, EDITOR_ALLOC_VARP_CEILING - 1);
+        add(Editor_AllocNsAddLedger, &state, last);
+    }
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "one_more", &id, name, sizeof(name))
               == EDITOR_ALLOC_FULL,
         "a full headroom refuses the next varp");
