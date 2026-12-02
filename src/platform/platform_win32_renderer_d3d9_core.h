@@ -347,6 +347,17 @@ struct ToriPlatformWin32_Renderer_D3D9
     IDirect3DSurface9* offscreen;
     int offscreen_w;
     int offscreen_h;
+    /* The held world picture (TORIRSRC_WORLD_HOLD): the world viewport
+     * StretchRect'd out of the render target after a world pass, and back in
+     * while there is no world to draw. D3DPOOL_DEFAULT: released before every
+     * Reset (and its pixels with it), remade at the next keep. */
+    IDirect3DSurface9* world_hold;
+    /* The last BEGIN_3D's viewport: the world pass's rectangle (END_3D sets
+     * the whole target again before the hold runs). */
+    D3DVIEWPORT9 world_viewport;
+    int world_hold_w;
+    int world_hold_h;
+    bool world_hold_valid;
     /* All Settings' interface scaling mode: 0 nearest, 1 linear, 2 bicubic.
      * D3D9 composites bicubic as linear: it has no pixel shaders.
      * @see d3d9_ui_layer_wanted. */

@@ -1828,6 +1828,9 @@ es2z_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     case TORIRSRC_END_3D:
         es2z_end_3d(renderer);
         break;
+    case TORIRSRC_WORLD_HOLD:
+        es2_world_hold(renderer, command->u.world_hold.op);
+        break;
     case TORIRSRC_BEGIN_2D:
         es2_begin_2d(renderer);
         break;

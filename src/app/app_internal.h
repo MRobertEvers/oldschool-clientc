@@ -3185,8 +3185,20 @@ app_world_drawable(struct App* app);
 int
 app_world_blanking(struct App* app);
 
+int
+app_world_visible(struct App* app);
+
+enum ToriRS_WorldHoldOp
+app_world_hold_op(struct App* app);
+
 struct UITreeEmitBuffer const*
 app_emit_with_loading_box(struct App* app);
+
+/* The clock the held world picture's box and deadline are counted on: the
+ * world job's deadline clock (frames, 20 ms each, when App_FrameLocked; the
+ * background queue's otherwise). app_world_job.c. */
+uint64_t
+App_WorldHoldClockUs(struct App* app);
 
 /* The loading box's copy of the emit list goes (App_Shutdown). */
 void
