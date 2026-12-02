@@ -140,6 +140,8 @@ trspk_atlas_update_rect(
     uint32_t            src_w,
     uint32_t            src_h)
 {
+    assert(atlas);
+    assert(atlas->pixels);
     if( !src_pixels || !rect_is_valid(atlas, dst_x, dst_y, src_w, src_h) )
     {
         return false;
@@ -164,6 +166,8 @@ trspk_atlas_clear_rect(
     uint32_t            w,
     uint32_t            h)
 {
+    assert(atlas);
+    assert(atlas->pixels);
     if( !rect_is_valid(atlas, x, y, w, h) )
     {
         return false;
@@ -599,6 +603,16 @@ trspk_atlas_binpack_reset(struct TRSPK_Atlas* atlas)
 /* ------------------------------------------------------------------ */
 /* Lifetime — free                                                     */
 /* ------------------------------------------------------------------ */
+
+void
+trspk_atlas_release_pixels(struct TRSPK_Atlas* atlas)
+{
+    assert(atlas);
+    assert(trspk_atlas_is_initialized(atlas));
+    TRSPK_FREE(atlas->pixels);
+    atlas->pixels = NULL;
+    trspk_atlas_clear_dirty(atlas);
+}
 
 void
 trspk_atlas_free(struct TRSPK_Atlas* atlas)

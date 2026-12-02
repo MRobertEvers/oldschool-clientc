@@ -329,6 +329,29 @@ test_pages(void)
         CHECK(again_other == c);
         ToriMem_PageFree(&g, again);
         ToriMem_PageFree(&g, again_other);
+
+        /* A class kept busy keeps its free pages; one left idle for
+         * TORIMEM_PAGE_IDLE_FRAMES frames gives them back to malloc. */
+        CHECK(ToriMem_PagePoolBytes() >= page + other);
+        for( unsigned f = 0; f + 1u < TORIMEM_PAGE_IDLE_FRAMES; f++ )
+        {
+            ToriMem_PageFree(&g, ToriMem_PageAlloc(&g, page));
+            ToriMem_FrameEnd();
+        }
+        CHECK(ToriMem_PagePoolBytes() >= page + other);
+        ToriMem_FrameEnd();
+        /* `other` has now been idle the whole span; `page` was used a frame ago. */
+        CHECK(ToriMem_PagePoolBytes() >= page);
+        CHECK(ToriMem_PagePoolBytes() < page + other);
+        for( unsigned f = 0; f < TORIMEM_PAGE_IDLE_FRAMES; f++ )
+            ToriMem_FrameEnd();
+        CHECK(ToriMem_PagePoolBytes() == 0);
+
+        /* An explicit release (a renderer's end) gives back every free page. */
+        ToriMem_PageFree(&g, ToriMem_PageAlloc(&g, page));
+        CHECK(ToriMem_PagePoolBytes() == page);
+        ToriMem_PagePoolRelease();
+        CHECK(ToriMem_PagePoolBytes() == 0);
     }
     else
     {

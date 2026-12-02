@@ -1245,23 +1245,26 @@
   /*
    * The heap, reserved once, at the size the renderer needs.
    *
-   * Software runs in the module's own heap: 256 MB to start, grown on
-   * demand, as it always was. A GPU renderer keeps the world's vertices in
-   * the heap as well as on the GPU -- 45 bytes a vertex, 4.7M vertices in a
-   * dense area -- so it gets a heap it will not outgrow, made HERE, because
-   * growing is what a tablet cannot do: Safari grows a wasm memory by
-   * making a new block and copying, so the old and the new are both
-   * resident for the copy. A 2 GB iPad was killed in a 464 -> 557 MB grow
-   * and refused the next two (2026-11-16). Pages nobody has written cost
-   * nothing, so this is address space, not footprint.
+   * Made HERE, because growing is what a tablet cannot do: Safari grows a
+   * wasm memory by making a new block and copying, so the old and the new
+   * are both resident for the copy. A 2 GB iPad was killed in a 464 -> 557
+   * MB grow and refused the next two (2026-11-16). Pages nobody has written
+   * cost nothing, so this is address space, not footprint.
    *
-   *   software                 the module's own (256 MB, grows)
-   *   WebGL1, WebGL1 z-buffer  640 MB, then 512, 384
-   *   WebGL2, WebGL2 z-buffer  768 MB, then 640, 512 -- its world is ONE
-   *   WebGL2 OSRS (Sailing,    block (~150 MB; a seventh more for Sailing
-   *   Post-TFA)                OSRS's 32-byte vertex, ~85% more for
-   *                            Post-TFA's 52-byte one) that needs a hole
-   *                            that size
+   * The owner's budget is 512 MB for the game thread on every renderer
+   * (2026-12-02). Software and the WebGL2 renderers that release the world
+   * after uploading it (z-buffer, Sailing OSRS, Post-TFA OSRS) live in it:
+   * a hostile 19-rebuild session peaks under it with room for the 30 MB of
+   * static data and stack below the heap (logs/taskq/heap512/BUDGET_NOTES.md).
+   * The renderers that keep a CPU copy of the world (WebGL2 painter, both
+   * WebGL1) do not yet: their Civitas copy alone is 260-390 MB.
+   *
+   *   software, WebGL2 z-buffer,  512 MB, then 384
+   *   Sailing OSRS, Post-TFA OSRS
+   *   WebGL1, WebGL1 z-buffer     640 MB, then 512, 384
+   *   WebGL2 painter              768 MB, then 640, 512 -- its world is ONE
+   *                               block (~150 MB) that needs a hole that
+   *                               size, kept for the painter's placement
    *
    * The first size the browser grants is used; when it grants none the
    * module makes its own. Growth past the reservation stays allowed.
@@ -1280,14 +1283,16 @@
    */
   const heapReserve = (() => {
     const PAGES_PER_MB = 16;
+    const BUDGET = [512, 384];
     const WEBGL1 = [640, 512, 384];
-    const WEBGL2 = [768, 640, 512];
+    const WEBGL2_COPY = [768, 640, 512];
     const forced = parseInt(params.get('heap') || '', 10);
     const kind = rendererMemory.boot;
-    let ladder = [];
+    let ladder = BUDGET;
     let why = 'software';
     if (forced >= 256) { ladder = [forced]; why = '?heap'; }
-    else if (kind === 7 || kind === 8 || kind === 15 || kind === 17) { ladder = WEBGL2; why = rendererMemory.name(kind); }
+    else if (kind === 8 || kind === 15 || kind === 17) { ladder = BUDGET; why = rendererMemory.name(kind); }
+    else if (kind === 7) { ladder = WEBGL2_COPY; why = rendererMemory.name(kind); }
     else if (kind === 9 || kind === 10) { ladder = WEBGL1; why = rendererMemory.name(kind); }
     else if (kind === null && lowMemory.on) { ladder = WEBGL1; why = 'renderer not known, low-memory device'; }
     let refused = null;
