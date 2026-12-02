@@ -247,8 +247,9 @@ app_debug_overlay_tick(
     assert(input);
 
     /* Suppressed while a text line has focus, like the camera keys: typing a
-     * message must not flip debug chrome. */
-    if( !app_text_input_focused(app) )
+     * message must not flip debug chrome -- the cache chat line's included
+     * (app_printable_keys_taken). */
+    if( !app_printable_keys_taken(app) )
         app_side_app_deliver_keys(app, input, SIDE_APP_PHASE_EARLY_CHROME);
     SideApps_Frame(app->side_apps, SIDE_APP_PHASE_EARLY_CHROME, app_side_app_host(app), input);
 

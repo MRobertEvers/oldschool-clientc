@@ -300,9 +300,11 @@ app_world_hotkeys(
     (void)out;
     if( !WorldLoadState_Active(&app->world_load) || !app_world_viewport_component_live(app) )
         return;
-    /* Suppressed while any text input has focus, so digit keys type
-     * instead. */
-    if( app_text_input_focused(app) )
+    /* Suppressed while any text input has focus, or the cache chat line is
+     * being typed into, so digit keys type instead: `::tele 0_48_50_30_20`
+     * typed into the web's chat line spawned a The Whisperer from
+     * `8=spawn_whisperer` at every teleport (app_printable_keys_taken). */
+    if( app_printable_keys_taken(app) )
         return;
     if( app->world_views.frame->world_hover_tile_x < 0 || app->world_views.frame->world_hover_tile_z < 0 )
         return;
