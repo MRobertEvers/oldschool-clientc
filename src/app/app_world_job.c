@@ -1306,13 +1306,19 @@ app_world_rebuild_stage_open(struct App* app)
 }
 
 /* Whether the staging scene may be held beside the live one: the checks a
- * staging build made at its begin (app_world_job_stage_begin's, unchanged),
- * on the same estimate. 0: built in place at the commit. */
+ * staging build made at its begin (app_world_job_stage_begin's), on the
+ * larger of the inline build's guess (the scene it replaces) and the real
+ * size BUILT counts -- never a stage the inline build would refuse, and no
+ * reading of parts for one that will not fit (the reading would stop part
+ * way, app_world_stage_crowded). 0: built in place. */
 static int
-app_world_rebuild_stage_fits(struct App* app)
+app_world_rebuild_stage_fits(
+    struct App* app,
+    int built_elements)
 {
     struct WorldRebuildJob* job = &app->world_job;
-    int const estimate = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
+    int const replaced = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
+    int const estimate = built_elements > replaced ? built_elements : replaced;
     uint64_t in_use;
     uint64_t need;
     uint64_t cap;
@@ -1703,7 +1709,7 @@ TaskWorker_Threaded_WorldRebuild_Run(
     /* Built in place after all (the live scene or the heap grew since the
      * job's start): the commit's build reads every record on this thread,
      * which this client never loaded -- the inline implementation does. */
-    if( !app_world_rebuild_stage_fits(app) )
+    if( !app_world_rebuild_stage_fits(app, self->built.element_count) )
     {
         app_world_rebuild_abandon(self, "found its stage would not fit (built in place)");
         PT_EXIT(&self->pt);
