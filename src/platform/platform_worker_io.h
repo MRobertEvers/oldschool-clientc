@@ -11,7 +11,7 @@
  * platform_x_io.c / platform_web_io.js (platform_io.h); this is its
  * worker-thread counterpart. It runs on whichever thread runs the program: a
  * worker thread (native thread, Web Worker), or the game thread for the
- * inline placement.
+ * serialized test placement (and an audio deadline's read-now).
  *
  *   platform_x_worker_io.c      native (and Windows, Android): the dat2 cache
  *                               directory: its own read-only,

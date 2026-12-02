@@ -3,7 +3,7 @@
  * platform/platform_worker_io.h. The persisted dat2 cache directory,
  * read-only -- never the network, never a write. It runs on the worker thread
  * that hosts the program (platform_worker_pthread.c / _win32.c), or on the
- * game thread for the inline placement. Its game-thread counterpart is
+ * game thread for the serialized test placement. Its game-thread counterpart is
  * platform_x_io.c.
  *
  * Its own handles, never the game thread's disk: a worker thread shares no

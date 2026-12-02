@@ -970,7 +970,7 @@ TaskWorker_ServiceInlineProgramMade(struct TaskWorker_Service const* service);
  * job shares the thread instead of holding it), and collects their replies.
  * No main queue, no frame, no trigger layer, no network. The same C on a
  * native thread and in a Web Worker; on the game thread only its store and
- * memo are used (the inline placement's).
+ * memo are used (the serialized test placement's, the audio deadline's read-now).
  */
 struct TaskWorker_Program*
 TaskWorker_ProgramNew(void);

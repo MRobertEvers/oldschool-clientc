@@ -5,7 +5,7 @@
  * network. The read itself is JavaScript, because the database is: its
  * JavaScript half is platform_web_worker_io.js, linked into both modules.
  * Which thread runs it: a Web Worker's (the worker module) or the game
- * thread's (the page's module, the inline placement). Its game-thread
+ * thread's (the page's module: the serialized test placement and an audio deadline's read-now). Its game-thread
  * counterpart is platform_web_io.js. Either way a read answers later,
  * through TaskWorker_ProgramStoreLanded.
  */

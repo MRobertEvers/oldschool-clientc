@@ -14,7 +14,7 @@
  *     torirs_worker.js names the database and the cache generation in the
  *     module's options (Module.torirsWorkerIO = {idb, cacheKey}); this file
  *     opens a read-only connection of the worker's own on them.
- *   the page's module (torirs.js, the game thread; the inline placement):
+ *   the page's module (torirs.js, the game thread; the serialized test placement):
  *     no Module.torirsWorkerIO; the read is the page's own reader of the
  *     same store (torirs_hostio.js readStored: the database and the page's
  *     uncommitted write queue, never a producer), or a test page's
@@ -163,7 +163,7 @@ mergeInto(LibraryManager.library, {
       });
     },
 
-    /* The page (the inline placement): its own reader. */
+    /* The page (the serialized test placement): its own reader. */
     pageReader: function () {
       if (Module.torirsStoreRead) { return Module.torirsStoreRead; }
       const host = Module.torirsHostIO;

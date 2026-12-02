@@ -2,7 +2,7 @@
  * The browser's worker seam (platform/platform_worker.h), on the page's side:
  * the Platform_Worker_* functions as a Web Worker. An emscripten JS library
  * (--js-library), like platform_web_io.js: these ARE the C symbols. It reads
- * no store: the inline placement's reads are the worker IO harness's
+ * no store: the serialized test placement's reads are the worker IO harness's
  * (platform/platform_web_worker_io.js, linked beside this), which calls
  * Module.torirsWorkerIOLanded -- set here -- when one lands.
  *
@@ -30,7 +30,7 @@ mergeInto(LibraryManager.library, {
       /* Built here, not in the literal: a --js-library object is serialized
        * (platform_web_io.js says why a Map in the literal arrives as {}). */
       this.workers = new Map();
-      /* An inline placement's store read landed: run the pump, as a reply. */
+      /* A serialized test placement's store read landed: run the pump, as a reply. */
       Module.torirsWorkerIOLanded = () => TORIRS_WORKER.landed();
     },
 
