@@ -1013,6 +1013,50 @@ test_pool_reuse_and_hold(void)
 }
 
 static void
+test_pool_cancel_returns_arenas_at_once(void)
+{
+    struct Fake f;
+    uint32_t taken;
+    int made;
+    printf("TEST: the pool -- a cancelled stage's arenas are spares at once, and the next stage takes them\n");
+    fake_init_with(&f, caps_pooled(), true);
+    in_place_arenas(&f, 1, 5u);
+    CHECK(until_whole(&f, 100) < 1000, "the in-place build never became whole");
+    for( int i = 0; i < 5; i++ )
+        (void)frame(&f, 100, 0u);
+    stage_arenas(&f, 2, 5u);
+    adds_sent(&f, true);
+    for( int i = 0; i < 40 && trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_STAGE) < 3u; i++ )
+        (void)frame(&f, 100, 0u);
+    taken = trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_STAGE);
+    CHECK(taken >= 3u, "the stage took only %u arenas", taken);
+    CHECK(f.prepared == 0, "the stage was prepared before the cancel");
+    /* A new REBUILD cancels it: nothing drew its arenas, so they may be
+     * written again on this very step. */
+    trspk_world_slot_drop(&f.build.stage);
+    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_STAGE_CANCEL);
+    CHECK(trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_STAGE) == 0u, "the cancelled stage still holds %u",
+        trspk_bake_arena_count(&f.bake, TRSPK_BAKE_SIDE_STAGE));
+    {
+        uint32_t ready = 0u;
+        for( uint32_t i = 0u; i < f.bake.pool.spare_arena_count; i++ )
+            if( (int32_t)(f.bake.frame_serial - f.bake.pool.spare_arenas[i].ready_frame) >= 0 )
+                ready++;
+        CHECK(ready >= taken, "%u of the cancelled stage's %u arenas are free to write now", ready, taken);
+    }
+    CHECK(!trspk_bake_world_pending(&f.bake), "the cancel took the drawn world off the screen");
+    CHECK(f.buffers_deleted == 0, "the cancel deleted %d buffers instead of keeping them", f.buffers_deleted);
+    /* The stage that replaces it takes them before making any. */
+    made = f.arenas_made;
+    stage_arenas(&f, 3, 5u);
+    adds_sent(&f, true);
+    CHECK(until_prepared(&f) < 1000, "the next stage was never prepared");
+    CHECK(f.arenas_made - made <= (int)(5u - taken) + 1, "the next stage made %d arenas with %u spare",
+        f.arenas_made - made, taken);
+    fake_free(&f);
+}
+
+static void
 test_pool_shrinks_when_quiet(void)
 {
     struct Fake f;
@@ -1202,6 +1246,7 @@ main(void)
     test_free_after_upload();
     test_rebake_after_reset();
     test_pool_reuse_and_hold();
+    test_pool_cancel_returns_arenas_at_once();
     test_pool_shrinks_when_quiet();
     test_pool_precreates_within_the_bound();
     test_pose_pages_never_written_in_flight();

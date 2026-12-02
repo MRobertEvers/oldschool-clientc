@@ -72,6 +72,11 @@ PlatformWindow_ThreadCpuUs(void);
 
 #define APP_WORLD_JOB_DEADLINE_MS_DEFAULT 600
 
+/* The latest a staged swap waits for the renderer after its REBUILD, on the
+ * job's deadline clock: 3 s, or 150 frames frame-locked (the swap's wait,
+ * app_world_job_swap_now). */
+#define APP_WORLD_SWAP_DEADLINE_US 3000000u
+
 /* The scene side a root rebuild builds (the packet task passes the same). */
 #define APP_WORLD_JOB_SCENE_SIZE 104
 
@@ -98,11 +103,10 @@ app_runner_clock(void* ud)
  * the pass is still a sliced one: the unit meter (TaskProf_UnitCheck) and the
  * walk's read batching (TASK_RUNNER_SLICE_READS_MAX) behave as in a timed
  * pass, and only "is the slice over?" always answers no. It terminates for
- * the reason RunUntil(0) does (no background task polls a frame; the stage
- * task's wait for the renderer, the one voluntary SPENT, ends the pass:
- * TaskRunner_RunUntil stops on SPENT, and the renderer's bake it waits on is
- * a count of vertices a frame in this mode, trspk_bake_host_frame_begin).
- * A normal run never takes it.
+ * the reason RunUntil(0) does: no background task polls a frame. (The wait
+ * for the renderer to have a staged scene prepared is not a task's: it is the
+ * swap's, asked by App_WorldJobPoll, app_world_job_swap_now.) A normal run
+ * never takes it.
  */
 #define APP_BACKGROUND_DEADLINE_NEVER UINT64_MAX
 
@@ -662,28 +666,7 @@ struct Task_AppWorldStage
     struct pt pt;
     struct App* app;
     int done;
-    /* In the wait for the renderer's "prepared", since this deadline-clock
-     * reading (app_world_job_deadline_clock_us). */
-    int awaiting_prepared;
-    uint64_t prepare_wait_from_us;
 };
-
-/*
- * The longest the swap waits for the renderer to have the whole stage baked
- * and uploaded: a renderer that never says so (a lost context, a starved
- * frame) swaps it in unprepared, and that build takes the replace path --
- * nothing of it is drawn until it is whole (core/trspk_bake.h). On the
- * deadline clock: 3 s of wall time, or 150 frames in a frame-locked run.
- */
-#define APP_WORLD_STAGE_PREPARE_CAP_US 3000000u
-
-static int
-app_world_stage_prepare_capped(struct Task_AppWorldStage const* self)
-{
-    uint64_t const now =
-        app_world_job_deadline_clock_us(self->app, TaskRunner_Now(&self->app->background_runner));
-    return now - self->prepare_wait_from_us >= APP_WORLD_STAGE_PREPARE_CAP_US;
-}
 
 struct AppWorldStageSlice
 {
@@ -769,26 +752,10 @@ Task_AppWorldStage_Run(
         while( ToriDraw_SceneStageBatchOpen(self->app->scene) &&
                !ToriDraw_SceneStageBatchStep(self->app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) )
             PT_TASK_YIELD_IF_SPENT();
-        /* Then a frame at a time until the renderer has it baked and
-         * uploaded -- its bake is paid in its own slice at the end of each
-         * frame, not here. The swap happens only when it is: the job's
-         * deadline does not end this wait (App_WorldJobPoll leaves a job
-         * here alone), only APP_WORLD_STAGE_PREPARE_CAP_US does, and a stage
-         * swapped at the cap takes the replace path. Frame locked
-         * (App_FrameLocked) the bake is a count of vertices a frame and the
-         * cap a count of frames, so the swap lands on the first frame the
-         * stage is prepared, the same frame every run. */
-        self->awaiting_prepared = 1;
-        self->prepare_wait_from_us =
-            app_world_job_deadline_clock_us(self->app, TaskRunner_Now(&self->app->background_runner));
-        while( ToriDraw_SceneStageBatchOpen(self->app->scene) &&
-               !ToriDraw_SceneStageBatchPrepared(self->app->scene) && !app_world_stage_prepare_capped(self) )
-        {
-            WorldRebuildJob_NotePrepFrame(job);
-            self->task.spent = 1;
-            PT_YIELD(&self->pt);
-        }
-        self->awaiting_prepared = 0;
+        /* The task ends here. The wait for the renderer to have it baked
+         * and uploaded is the SWAP's, not the job's (app_world_job_swap_now):
+         * a task that waited would be stepped to no end by a finish
+         * (App_TaskJobFinish), and its job would hold the commit. */
     }
 
     PT_END(&self->pt);
@@ -1185,6 +1152,10 @@ App_WorldJobStart(
         WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
     WorldRebuildJob_GatherStarted(job, gather);
     app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
+    app->rebuild_window.swap_by_us = app_world_job_deadline_clock_us(app, now) + APP_WORLD_SWAP_DEADLINE_US;
+    app->rebuild_window.swap = 0;
+    app->rebuild_window.packets = 0;
+    app->rebuild_window.pump_waits = 0;
     app_rebuild_rig_job_started(app, zone_x, zone_z);
     /* While the window is translated (App_SceneFrame), the old World judges
      * the local player's scene-edge band in the scene the server addresses. */
@@ -1291,12 +1262,30 @@ app_world_job_commit(struct App* app)
     job->gather = NULL;
     root = WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT);
     swapped = !job->stage_crowded;
+    /* What the window did while the job was out: packets executed onto the
+     * old scene, and how often the pump stopped for a full window (the one
+     * wait left, App_WorldWindowFull) -- and why the swap happened when it
+     * did (app_world_job_swap_now). */
     ToriPlatformWeb_Telemetry(
         "world_job_commit",
-        "{\"zone_x\":%d,\"zone_z\":%d,\"swapped\":%d}",
+        "{\"zone_x\":%d,\"zone_z\":%d,\"swapped\":%d,\"swap\":\"%s\",\"prep_frames\":%d,\"packets\":%d,"
+        "\"pump_waits\":%d}",
         job->zone_x,
         job->zone_z,
-        swapped ? 1 : 0);
+        swapped ? 1 : 0,
+        WorldRebuildJob_SwapName((enum WorldRebuildSwap)app->rebuild_window.swap),
+        job->prep_frames,
+        app->rebuild_window.packets,
+        app->rebuild_window.pump_waits);
+    if( WorldBuilder_TimingOn() )
+        TORIRS_REPORT(
+            "world_job: window zone=%d,%d swap=%s prep_frames=%d packets=%d pump_waits=%d\n",
+            job->zone_x,
+            job->zone_z,
+            WorldRebuildJob_SwapName((enum WorldRebuildSwap)app->rebuild_window.swap),
+            job->prep_frames,
+            app->rebuild_window.packets,
+            app->rebuild_window.pump_waits);
     assert(!swapped || (job->stage_builder && !WorldBuilder_BuildActive(job->stage_builder)));
 
     /* The plugins' copy of the grid goes with the scene it describes, so a
@@ -1436,6 +1425,75 @@ app_world_job_commit(struct App* app)
 }
 
 /*
+ * THE SWAP'S WAIT. The job is built (its tasks have ended: the staging scene is
+ * whole and every add of it is sent to the renderer); the swap now waits for
+ * the renderer to have all of it baked and on the GPU
+ * (ToriDraw_SceneStageBatchPrepared), so the new scene is drawn whole on the
+ * frame it lands and nothing is written into a buffer a frame draws from
+ * (core/trspk_bake.h).
+ *
+ * The wait holds NOTHING. App_WorldJobPoll answers "not committed" and the
+ * pump pops on: the packets behind the REBUILD execute onto the old scene
+ * through the scene frame, exactly as while the job was building. It delays
+ * only the swap, and it ends at once when the swap must happen now:
+ *
+ *   window   the window is full or the local player walked off the old scene
+ *            (App_WorldWindowFull) -- the pump would otherwise stop;
+ *   deadline APP_WORLD_SWAP_DEADLINE_US after the REBUILD, on the job's
+ *            deadline clock (frames when App_FrameLocked: no clock is read);
+ *   rig      the rig's framed window has run its frames (`forced`).
+ *
+ * A stage swapped unprepared takes the REPLACE PATH: nothing of the new world
+ * is drawn ("Loading - please wait.") until it is whole and up. The job's own
+ * deadline (WorldRebuildJob_Overdue, 600 ms) still finishes its BUILD at once
+ * (App_TaskJobFinish); it no longer ends this wait, because since the pump
+ * holds nothing a wait costs the player no packet, while a swap before the
+ * renderer is ready costs the loading box. A renderer that does not stage
+ * (ToriDraw_SceneBatchStagingSupported), a build in place (crowded, or
+ * refused for memory) or a stage the renderer forgot has nothing to wait for.
+ * A renderer that stages without prebaking (caps.stage_prebake false) says
+ * "prepared" as soon as every add has arrived (trspk_bake_frame).
+ */
+
+static enum WorldRebuildSwap
+app_world_job_swap_now(
+    struct App* app,
+    int forced)
+{
+    struct WorldRebuildJob* job = &app->world_job;
+
+    assert(WorldRebuildJob_TasksDone(job));
+    return WorldRebuildJob_SwapWhen(
+        !job->stage_crowded && ToriDraw_SceneStageBatchOpen(app->scene),
+        ToriDraw_SceneStageBatchPrepared(app->scene),
+        forced,
+        App_WorldWindowFull(app),
+        app_world_job_deadline_clock_us(app, TaskRunner_Now(&app->background_runner)),
+        app->rebuild_window.swap_by_us);
+}
+
+/* Commit if the swap may happen now (app_world_job_swap_now). 1: committed. */
+static int
+app_world_job_commit_when_ready(
+    struct App* app,
+    int forced)
+{
+    enum WorldRebuildSwap const swap = app_world_job_swap_now(app, forced);
+
+    if( swap == WORLD_REBUILD_SWAP_WAIT )
+        return 0;
+    app->rebuild_window.swap = (int)swap;
+    if( swap >= WORLD_REBUILD_SWAP_FORCED_RIG )
+        TORIRS_LOG(
+            "world_job: zone %d,%d swapped before the renderer had it (%s): the replace path\n",
+            app->world_job.zone_x,
+            app->world_job.zone_z,
+            WorldRebuildJob_SwapName(swap));
+    app_world_job_commit(app);
+    return 1;
+}
+
+/*
  * TORIRS_WORLD_JOB_WINDOW_FRAMES (app_rebuild_rig.c): the window measured in
  * frames. The job's own tasks are finished here, unsliced, at its first poll
  * (App_TaskJobFinish) -- the deadline promotion's path below, taken at once
@@ -1462,13 +1520,13 @@ app_world_job_poll_framed(struct App* app)
          * in the frame's deferred pass. */
         App_TaskJobFinish(app, &job->job);
     }
-    /* A full window (App_WorldWindowFull) commits now, as in a normal run. */
+    /* A full window (App_WorldWindowFull) commits now, as in a normal run;
+     * so does the window's last frame, prepared or not (the replace path). */
     if( !App_WorldWindowFull(app) &&
         FrameClockSerial_RunOnce(&app->frame_clock.serial) - app_rebuild_rig_window_start() <
             (uint64_t)app_rebuild_rig_window_frames() )
         return 0;
-    app_world_job_commit(app);
-    return 1;
+    return app_world_job_commit_when_ready(app, 1);
 }
 
 int
@@ -1513,9 +1571,6 @@ App_WorldJobPoll(struct App* app)
         WorldRebuildJob_NoteSlice(job, t_after - now, 0);
         if( !app_world_job_advance(app) )
         {
-            /* Built: the wait for the renderer is no stall. */
-            if( job->stage_task && ((struct Task_AppWorldStage const*)job->stage_task)->awaiting_prepared )
-                return 0;
             /*
              * Waiting on reads only the platform can answer (JS5, the
              * browser): spinning here would answer nothing. Say what a
@@ -1530,8 +1585,8 @@ App_WorldJobPoll(struct App* app)
             return 0;
         }
     }
-    app_world_job_commit(app);
-    return 1;
+    /* Built: the swap's wait (it holds nothing). */
+    return app_world_job_commit_when_ready(app, 0);
 }
 
 static void
@@ -1731,6 +1786,10 @@ app_world_job_contract_frame(
     if( !WorldRebuildJob_Pending(&app->world_job) )
         return;
     app_world_job_window_frame(app);
+    /* A frame of the swap's wait for the renderer (app_world_job_swap_now). */
+    if( WorldRebuildJob_TasksDone(&app->world_job) && WorldRebuildJob_Phase(&app->world_job) == WORLD_REBUILD_JOB_STAGE &&
+        ToriDraw_SceneStageBatchOpen(app->scene) && !app->world_job.stage_crowded )
+        WorldRebuildJob_NotePrepFrame(&app->world_job);
     g_job_tally.frames++;
     if( committed )
         g_job_tally.committed++;

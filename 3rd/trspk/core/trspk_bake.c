@@ -1016,8 +1016,8 @@ trspk_bake_frame(
     }
     bake->wanted_count = 0u;
     /* The stage's baked span goes up every frame: nothing draws from it.
-     * Baked and up whole, the job may swap it in (it waits for this,
-     * app_world_job.c, up to its deadline). */
+     * Baked and up whole, the job may swap it in (the swap waits for this,
+     * holding no packet, unless it must happen now: app_world_job_swap_now). */
     if( stage_ready )
     {
         struct TRSPK_WorldSlot* stage = &build->stage;

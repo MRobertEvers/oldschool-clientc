@@ -449,6 +449,15 @@ struct AppRebuildWindow
     int commit_seq_lag;
     int holds;
     int loc_anim_count;
+    /* The pending job's swap: the latest it waits for the renderer, on the
+     * job's deadline clock (app_world_job_swap_now), and why it happened
+     * (enum AppWorldSwap, for the commit's report). */
+    uint64_t swap_by_us;
+    int swap;
+    /* Packets the pump executed while the job was out, and the times it
+     * stopped for a full window (App_WorldWindowFull): the commit's report. */
+    int packets;
+    int pump_waits;
     struct AppRebuildWindowLocAnim loc_anims[APP_REBUILD_WINDOW_LOC_ANIMS_MAX];
 };
 
@@ -3094,9 +3103,11 @@ App_ViewRebuildEnd(
 
 /**
  * The packet pump's question, asked before every pop while a job is pending:
- * commit it if its gather has landed (or finish it now, if its deadline has
- * passed). 1: the job is committed and popping may go on; 0: still pending,
- * hold.
+ * commit it if it is built and its swap may happen (the renderer has the
+ * staged scene prepared, or the swap must happen now: app_world_job_swap_now);
+ * finish its build now if its deadline has passed or its window is full.
+ * 1: the job is committed; 0: still pending. Neither answer holds the pump:
+ * it pops on unless the window is full (App_WorldWindowFull).
  */
 int
 App_WorldJobPoll(struct App* app);
