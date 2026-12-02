@@ -64,6 +64,17 @@ World_ArenaBegin(struct World* world)
 }
 
 void
+World_ArenaEndNow(struct World* world)
+{
+    assert(world);
+    if( !world->arena )
+        return;
+    ToriMem_GroupDelete(world->arena);
+    world->arena = NULL;
+    world->arena_tag = 0;
+}
+
+void
 World_ArenaRetire(struct World* world)
 {
     assert(world);

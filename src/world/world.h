@@ -943,6 +943,14 @@ World_Free(struct World* world);
 void
 World_ArenaBegin(struct World* world);
 
+/** End `world`'s arena now, if it has one: for a build in place, whose pool
+ *  clear has just freed every model of it (a swap never buries the live
+ *  world's own arena: World_SwapScene hands that to the staging world). Its
+ *  chunks go back to the pool before the new world takes any, so a build in
+ *  place reuses them instead of holding two worlds' chunks. */
+void
+World_ArenaEndNow(struct World* world);
+
 /** Let go of `world`'s arena, if it has one: it is ended by World_ArenasReap
  *  once nothing of it can still be freed. */
 void
