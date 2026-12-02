@@ -194,6 +194,7 @@ struct PlatformX_IO
     /* The worker thread's IO channel (platform_worker_decode.h), NULL when
      * none was given (PlatformX_IO_SetWorkerThread); the batch being
      * processed (its needed_now); the reads parked on the thread. */
+    struct ToriPlatform_WorkerThread* worker_thread;
     struct ToriPlatform_WorkerDecode* worker_decode;
     struct ToriRS_IOBatch* current_io;
     struct WorkerDecodeRow* worker_rows;
@@ -2228,8 +2229,19 @@ worker_decode_try(
     struct WorkerDecodeRow* row;
     uint32_t token;
 
-    if( !px->worker_decode || !px->current_io ||
-        !ToriPlatform_WorkerDecode_Could(px->worker_decode, px->current_io, item) )
+    if( !px->worker_thread || !px->current_io )
+        return 0;
+    /* Made at the first read that could go: by then the cache's identity is
+     * known (the disk's profile is set after the executor is given the
+     * thread). An unidentified cache sends nothing. */
+    if( !px->worker_decode )
+    {
+        if( !RSCache_ProfileIsIdentified(&px->dat2_disk->profile) )
+            return 0;
+        px->worker_decode =
+            ToriPlatform_WorkerDecode_New(px->worker_thread, &px->dat2_disk->profile, px->dat2_disk->directory);
+    }
+    if( !ToriPlatform_WorkerDecode_Could(px->worker_decode, px->current_io, item) )
         return 0;
     raw = RSCache_Dat2DiskArchiveNewLoadRaw(px->dat2_disk, table_id, archive_id);
     if( !raw )
@@ -2316,14 +2328,15 @@ PlatformX_IO_SetWorkerThread(
 {
     assert(px);
     assert(thread);
-    assert(!px->worker_decode);
+    assert(!px->worker_thread);
     /* A dat2 cache on disk only: the thread reads the directory this
      * executor reads (with its own handles; a group the JS5 client appended
-     * is there once its idx record is). A dat1 executor sends nothing. */
+     * is there once its idx record is). A dat1 executor sends nothing. The
+     * channel itself is made at the first read that could go
+     * (worker_decode_try), once the cache's identity is known. */
     if( !px->dat2_disk || !px->dat2_disk->directory )
         return;
-    px->worker_decode =
-        ToriPlatform_WorkerDecode_New(thread, &px->dat2_disk->profile, px->dat2_disk->directory);
+    px->worker_thread = thread;
 }
 #endif
 

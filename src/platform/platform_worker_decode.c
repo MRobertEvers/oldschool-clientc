@@ -66,6 +66,8 @@ struct WorkerIOAnswer
 struct DecodeFlight
 {
     uint32_t token;
+    int table;
+    int archive;
     uint64_t sent_us;
 };
 
@@ -97,6 +99,8 @@ ToriPlatform_WorkerDecode_New(
 
     assert(thread);
     assert(profile);
+    /* The worker's executor reads tables by this profile's game. */
+    assert(RSCache_ProfileIsIdentified(profile));
     assert(dir);
     decode = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*decode));
     assert(decode);
@@ -194,6 +198,8 @@ ToriPlatform_WorkerDecode_Send(
         assert(decode->flight);
     }
     decode->flight[decode->flight_count].token = ask.token;
+    decode->flight[decode->flight_count].table = table;
+    decode->flight[decode->flight_count].archive = archive;
     decode->flight[decode->flight_count].sent_us = TaskWorker_NowUs();
     decode->flight_count++;
     decode->stats.sent++;
@@ -215,8 +221,8 @@ flight_end(
     if( queued > decode->stats.queue_us_max )
         decode->stats.queue_us_max = queued;
     if( decode->trace )
-        fprintf(stderr, "worker_decode: token=%u status=%d bytes=%d waited=%.2fms work=%.2fms\n",
-            decode->flight[at].token, status, size, (double)waited / 1000.0, (double)work_us / 1000.0);
+        fprintf(stderr, "worker_decode: %d/%d status=%d bytes=%d waited=%.2fms work=%.2fms\n", decode->flight[at].table,
+            decode->flight[at].archive, status, size, (double)waited / 1000.0, (double)work_us / 1000.0);
     decode->stats.wait_us_total += waited;
     if( waited > decode->stats.wait_us_max )
         decode->stats.wait_us_max = waited;
@@ -486,7 +492,14 @@ server_finish(struct ToriPlatform_WorkerDecodeServer* server)
     else if( item->error_code == TORIRS_IO_ERR_NOT_RESIDENT )
         server_answer(server, server->current.token, TORIPLATFORM_WORKER_DECODE_NOT_RESIDENT, NULL, 0);
     else
+    {
+        /* Not a missing group (NOT_RESIDENT): the store's bytes or its
+         * listing disagree with what the game thread asked for. Said once
+         * here; the game thread decodes its own bytes. */
+        fprintf(stderr, "worker_decode: the worker could not decompress table %d group %d (error %d); decoded on the game thread\n",
+            server->current.table, server->current.archive, item->error_code);
         server_answer(server, server->current.token, TORIPLATFORM_WORKER_DECODE_FAILED, NULL, 0);
+    }
     if( archive )
         RSCache_Dat2DiskArchiveFree(archive);
     memset(item, 0, sizeof(*item));
