@@ -161,6 +161,11 @@ HttpServer_ContentTypeForPath(char const* path)
         return "application/json";
     if( strcmp(dot, ".png") == 0 )
         return "image/png";
+    /* The account site's art (build-web/site-art/, website_site.c). */
+    if( strcmp(dot, ".gif") == 0 )
+        return "image/gif";
+    if( strcmp(dot, ".jpg") == 0 )
+        return "image/jpeg";
     if( strcmp(dot, ".ico") == 0 )
         return "image/x-icon";
     if( strcmp(dot, ".woff") == 0 )

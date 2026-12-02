@@ -1850,6 +1850,9 @@ WEB_PLUGIN_CHROME_SKIN = $(wildcard $(REPO_ROOT)/res/plugin_chrome/skin/*.png)
 WEB_PLUGIN_CHROME_SKIN2X = $(wildcard $(REPO_ROOT)/res/plugin_chrome/skin@2x/*.png)
 WEB_PLUGIN_CHROME_SKIN3X = $(wildcard $(REPO_ROOT)/res/plugin_chrome/skin@3x/*.png)
 WEB_PLUGIN_CHROME_FONT = $(wildcard $(REPO_ROOT)/res/plugin_chrome/font/*)
+# The account site's art (website_site.c, website_gate.c's sign-in page):
+# tools/site_art/build_site_art.py writes it, served as /site-art/<name>.
+WEB_SITE_ART = $(wildcard $(SRC_DIR)/websiteserver/site/art/*)
 ifeq ($(MEMTRACE),1)
 WEB_ASSETS += $(REPO_ROOT)/tools/memtrace/viewer.html
 endif
@@ -1950,6 +1953,7 @@ web: servers
 	@mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/skin@2x $(REPO_ROOT)/build-web/plugin_chrome/skin@3x
 	@cp $(WEB_PLUGIN_CHROME_SKIN2X) $(REPO_ROOT)/build-web/plugin_chrome/skin@2x/
 	@cp $(WEB_PLUGIN_CHROME_SKIN3X) $(REPO_ROOT)/build-web/plugin_chrome/skin@3x/
+	@$(MAKE) --no-print-directory site-art
 	@if test -n "$(WEB_PLUGIN_CHROME_FONT)"; then \
 		mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/font; \
 		cp $(WEB_PLUGIN_CHROME_FONT) $(REPO_ROOT)/build-web/plugin_chrome/font/; \
@@ -1966,10 +1970,18 @@ web-debug: servers
 	@mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/skin@2x $(REPO_ROOT)/build-web/plugin_chrome/skin@3x
 	@cp $(WEB_PLUGIN_CHROME_SKIN2X) $(REPO_ROOT)/build-web/plugin_chrome/skin@2x/
 	@cp $(WEB_PLUGIN_CHROME_SKIN3X) $(REPO_ROOT)/build-web/plugin_chrome/skin@3x/
+	@$(MAKE) --no-print-directory site-art
 	@if test -n "$(WEB_PLUGIN_CHROME_FONT)"; then \
 		mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/font; \
 		cp $(WEB_PLUGIN_CHROME_FONT) $(REPO_ROOT)/build-web/plugin_chrome/font/; \
 	fi
+
+# The account site's art alone, into build-web/site-art/ (the web targets
+# above do this too): enough for the website and IO servers to serve it.
+.PHONY: site-art
+site-art:
+	@mkdir -p $(REPO_ROOT)/build-web/site-art
+	@cp $(WEB_SITE_ART) $(REPO_ROOT)/build-web/site-art/
 
 # --- osrs239 deployment package ------------------------------------------
 # One zip that runs the osrs239 world anywhere: both servers (built native,
@@ -9896,6 +9908,7 @@ clean:
 		$(REPO_ROOT)/build-web/icon-192.png $(REPO_ROOT)/build-web/icon-512.png \
 		$(REPO_ROOT)/build-web/icon-maskable-512.png
 	rm -rf $(REPO_ROOT)/build-web/plugin_chrome
+	rm -rf $(REPO_ROOT)/build-web/site-art
 
 # Every flavor suffix OBJ_DIR can grow, in the order the top of this file
 # appends them. Enumerated rather than globbed on purpose: PLATFORM_OBJ_BASE

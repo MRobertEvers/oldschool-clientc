@@ -251,6 +251,20 @@ def stage_admin_art(stage: Path, jobs: int) -> None:
     log(f"admin-art: {total / 1e6:.1f} MB")
 
 
+def stage_site_art(stage: Path) -> None:
+    """build-web/site-art/: the account site's and sign-in page's art
+    (src/websiteserver/site/art/, from tools/site_art/build_site_art.py),
+    straight from the source tree so a --skip-web package has it too."""
+    out = stage / "build-web" / "site-art"
+    out.mkdir(parents=True, exist_ok=True)
+    total = 0
+    for f in sorted((SRC / "websiteserver" / "site" / "art").iterdir()):
+        if f.is_file():
+            shutil.copy2(f, out / f.name)
+            total += f.stat().st_size
+    log(f"site-art: {total / 1e3:.0f} KB")
+
+
 def stage_content(stage: Path) -> None:
     out = stage / "content" / "osrs-content"
     total = 0
@@ -1091,6 +1105,7 @@ def main() -> int:
     log(f"cache.{WORLD}: {cache_bytes / 1e6:.0f} MB from {cache_src.name}")
     stage_content(stage)
     stage_admin_art(stage, args.jobs)
+    stage_site_art(stage)
     write_manifest(stage, args.game_port, args.ws_host, args.auth)
     write_replay_manifest(stage)
     copy_tree(REPO / "revconfig" / WORLD, stage / "revconfig" / WORLD)

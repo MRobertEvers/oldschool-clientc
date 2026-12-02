@@ -42,37 +42,47 @@ static char const k_page[] =
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
     "<title>ToriRS</title>\n"
     "<style>\n"
-    /* The account site's look (website_site.c), in miniature: a parchment card on
-     * the dark field, gold title, the red button. */
+    /* The account site's look (website_site.c), in miniature: the stone wall
+     * between its pillars, the rock logo, the form on a parchment scroll, the
+     * stone button -- the art in /site-art/, which the gate lets through. */
+    "@font-face { font-family: Petrock; font-display: swap;\n"
+    "  src: url(/site-art/petrock.woff) format('woff'), url(/site-art/petrock.ttf) format('truetype'); }\n"
     ":root { color-scheme: dark; }\n"
-    "body { margin: 0; min-height: 100vh; display: grid; place-items: center;\n"
-    "       font: 16px/1.45 Georgia, 'Times New Roman', serif; color: #2b1d0e;\n"
-    "       background: #14100c radial-gradient(ellipse at top, #3a2a1a 0%%, #14100c 65%%) fixed; }\n"
-    "main { width: min(340px, calc(100vw - 32px)); }\n"
-    "h1 { font-size: 3rem; margin: 0 0 1rem; text-align: center; color: #f0c060;\n"
-    "     letter-spacing: 2px; text-shadow: 3px 3px 0 #000, 0 0 24px rgba(240,192,96,.35); }\n"
-    ".card { background: linear-gradient(#e9dfc4, #ddd0ae); border: 3px double #7a5a2e;\n"
-    "        border-radius: 4px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.6); }\n"
-    "label { display: block; margin: 0 0 .75rem; font-size: .9rem; }\n"
+    "html, body { margin: 0; background: #000; }\n"
+    "body { font: 14px/1.45 Arial, Helvetica, sans-serif; color: #000; }\n"
+    ".wrap { max-width: 915px; min-height: 100vh; margin: 0 auto; padding: 16px 8px 40px;\n"
+    "        box-sizing: border-box; background: #1a140e url(/site-art/bg.jpg) repeat-y center top; }\n"
+    "h1 { margin: 0 0 14px; text-align: center; line-height: 0; }\n"
+    "h1 img { max-width: 100%%; height: auto; }\n"
+    "main { position: relative; width: min(380px, calc(100vw - 32px)); margin: 24px auto 0;\n"
+    "       padding: 28px 26px 22px; box-sizing: border-box;\n"
+    "       background: url(/site-art/hs_scroll_middle.gif) repeat-y; background-size: 100%% auto; }\n"
+    "main:before, main:after { content: ''; position: absolute; left: 0; width: 100%%; height: 36px;\n"
+    "       top: -14px; background: url(/site-art/hs_scroll_top.gif) no-repeat center / 100%% 100%%; }\n"
+    "main:after { top: auto; bottom: -14px; background-image: url(/site-art/hs_scroll_bottom.gif); }\n"
+    "h2 { margin: 0 0 10px; text-align: center; font: normal 28px Petrock, Georgia, serif; color: #6d4211; }\n"
+    "label { display: block; margin: 0 0 .75rem; font-size: .85rem; font-weight: bold; }\n"
     "input { display: block; box-sizing: border-box; width: 100%%; margin-top: .25rem;\n"
-    "        padding: .5rem; font: inherit; border: 1px solid #7a5a2e; border-radius: 3px;\n"
-    "        background: #fbf6e8; color: #2b1d0e; }\n"
+    "        padding: .45rem; font: inherit; font-weight: normal; border: 1px solid #7b4f17;\n"
+    "        background: #fffbef; color: #000; }\n"
     "input[readonly] { opacity: .7; }\n"
-    "button { width: 100%%; padding: .6rem; font: inherit; font-weight: bold; color: #fff;\n"
-    "         background: linear-gradient(#b8382a, #7a1c12); border: 1px solid #f0c060;\n"
-    "         border-radius: 3px; cursor: pointer; text-shadow: 1px 1px 0 #000; }\n"
-    ".error { color: #8e2318; margin: 0 0 1rem; }\n"
-    ".note { color: #6b5537; font-size: .85rem; margin: 1rem 0 0; }\n"
-    ".note a { color: #7a2a12; }\n"
+    "button { display: block; width: 152px; height: 50px; margin: .5rem auto 0; font: bold 15px Arial, sans-serif;\n"
+    "         color: #fff; text-shadow: 1px 1px 0 #000; border: 0; cursor: pointer;\n"
+    "         background: url(/site-art/stone_button.gif) no-repeat center / 100%% 100%%; }\n"
+    "button:hover { filter: brightness(1.3); }\n"
+    ".error { color: #8e2318; font-weight: bold; margin: 0 0 1rem; }\n"
+    ".note { color: #4a3412; font-size: .82rem; margin: 1rem 0 0; }\n"
+    "a { color: #7b4f17; font-weight: bold; }\n"
     "</style>\n"
     "</head>\n"
     "<body>\n"
+    "<div class=\"wrap\">\n"
+    "<h1><img src=\"/site-art/logo.png\" width=\"747\" height=\"137\" alt=\"ToriRS\"></h1>\n"
     "<main>\n"
-    "<h1>ToriRS</h1>\n"
-    "<div class=\"card\">\n"
+    "<h2>ToriRS</h2>\n"
     "%s"
-    "</div>\n"
     "</main>\n"
+    "</div>\n"
     "</body>\n"
     "</html>\n";
 
@@ -2221,6 +2231,10 @@ WebsiteGate_Handle(
                    path_is(req->path, "/icon-192.png") ||
                    path_is(req->path, "/icon-512.png") ||
                    path_is(req->path, "/icon-maskable-512.png")) )
+        return 0;
+    /* The site's art (build-web/site-art/), which the sign-in page itself
+     * wears: the stone, the scroll, the logo, the font. Files, nothing else. */
+    if( is_get && strncmp(req->path, "/site-art/", 10) == 0 && !strstr(req->path, "..") )
         return 0;
 
     if( !signed_in(req, who, sizeof(who)) )

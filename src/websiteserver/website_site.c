@@ -38,6 +38,14 @@ static char const* const k_skill_names[SITE_SKILLS] = {
     "Slayer",   "Farming",    "Runecraft",   "Hunter",     "Construction", "Sailing",
 };
 
+/* Each skill's icon, /site-art/skill_<name>.gif, in the same order. */
+static char const* const k_skill_art[SITE_SKILLS] = {
+    "attack",   "defence",    "strength",    "hitpoints",  "ranged",    "prayer",
+    "magic",    "cooking",    "woodcutting", "fletching",  "fishing",   "firemaking",
+    "crafting", "smithing",   "mining",      "herblore",   "agility",   "thieving",
+    "slayer",   "farming",    "runecraft",   "hunter",     "construction", "sailing",
+};
+
 /* ------------------------------------------------------------------ */
 /* The page buffer                                                     */
 /* ------------------------------------------------------------------ */
@@ -249,112 +257,156 @@ buf_duration(
 /* The frame every page shares                                         */
 /* ------------------------------------------------------------------ */
 
+/* The Old School RuneScape website's look, in its own art (/site-art/,
+ * src/websiteserver/site/art/, made by tools/site_art/build_site_art.py): the
+ * stone wall between vine pillars, black boxes with a brown edge on the stone,
+ * the page's body on a parchment scroll, stone-plate buttons, green links on
+ * the stone and bold brown ones on the parchment, Kingthings Petrock for the
+ * titles. */
 static char const k_css[] =
-    ":root{color-scheme:dark;--ink:#2b1d0e;--parch:#e9dfc4;--parch2:#ddd0ae;--edge:#7a5a2e;"
-    "--gold:#f0c060;--gold2:#c8963e;--wood:#3b2b1b;--red:#8e2318;--muted:#6b5537}"
+    "@font-face{font-family:Petrock;font-display:swap;src:url(/site-art/petrock.woff) "
+    "format('woff'),url(/site-art/petrock.ttf) format('truetype')}"
+    ":root{color-scheme:dark;--ink:#000;--brown:#7b4f17;--title:#6d4211;--edge:#382418;"
+    "--green:#90c040;--gold:#ffbb22;--plate:#d9c27e;--muted:#4a3412}"
     "*{box-sizing:border-box}"
-    "body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--parch);"
-    "font:16px/1.5 Georgia,'Times New Roman',serif;"
-    "background:#14100c radial-gradient(ellipse at top,#3a2a1a 0%,#14100c 65%) fixed}"
-    "a{color:inherit}"
-    ".top{background:linear-gradient(#3b2b1b,#21170e);border-bottom:2px solid var(--gold2);"
-    "box-shadow:0 2px 0 #000}"
-    ".bar{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;"
-    "align-items:center;gap:8px 24px}"
-    ".brand{font-size:28px;font-weight:bold;color:var(--gold);text-decoration:none;"
-    "letter-spacing:1px;text-shadow:2px 2px 0 #000}"
-    "nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}"
-    "nav a{padding:6px 12px;text-decoration:none;font-variant:small-caps;font-size:18px;"
-    "letter-spacing:.5px;border-radius:3px}"
-    "nav a:hover,nav a.on{background:rgba(240,192,96,.15);color:var(--gold)}"
-    ".who{font-size:14px;color:#cdbf9e;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}"
-    ".who b{color:var(--gold)}"
-    ".mini{padding:6px 14px;font:inherit;font-weight:bold;font-size:15px;color:#fff;"
-    "text-decoration:none;background:linear-gradient(#b8382a,#7a1c12);border:1px solid var(--gold);"
-    "border-radius:3px;text-shadow:1px 1px 0 #000}"
-    ".linkbtn{background:none;border:0;padding:0;color:var(--gold);font:inherit;cursor:pointer;"
-    "text-decoration:underline}"
-    "main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:24px 16px 48px}"
-    ".hero{text-align:center;padding:48px 16px 40px;margin:0 0 24px;border:2px solid var(--edge);"
-    "border-radius:6px;box-shadow:inset 0 0 60px #000;"
-    "background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.6)),"
-    "repeating-linear-gradient(45deg,#2c2016 0 14px,#271c13 14px 28px)}"
-    ".hero h1{font-size:clamp(44px,9vw,76px);line-height:1.1;margin:0;color:var(--gold);"
-    "letter-spacing:3px;text-shadow:3px 3px 0 #000,0 0 28px rgba(240,192,96,.35)}"
-    ".hero p{margin:10px 0 28px;color:#d8c9a6;font-style:italic;font-size:18px}"
-    ".play{display:inline-block;padding:14px 44px;font-size:24px;font-weight:bold;color:#fff;"
-    "text-decoration:none;letter-spacing:1px;text-shadow:1px 1px 0 #000;border-radius:4px;"
-    "background:linear-gradient(#c23e2e,#7a1c12);border:2px solid var(--gold);"
-    "box-shadow:0 3px 0 #3d0d08,0 0 24px rgba(194,62,46,.45)}"
-    ".play:hover,.mini:hover{background:linear-gradient(#d24a38,#8e2318)}"
-    ".title h1{margin:0 0 20px;color:var(--gold);font-size:34px;text-shadow:2px 2px 0 #000}"
-    ".title h1 small{font-size:16px;color:#cdbf9e;font-weight:normal;margin-left:10px}"
-    ".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}"
-    ".stack>*+*{margin-top:24px}"
-    ".panel{background:linear-gradient(var(--parch),var(--parch2));color:var(--ink);"
-    "border:3px double var(--edge);border-radius:4px;padding:20px;"
-    "box-shadow:0 4px 16px rgba(0,0,0,.6);min-width:0}"
-    ".panel h2{margin:0 0 12px;font-variant:small-caps;color:#5a1e0e;font-size:22px;"
-    "border-bottom:1px solid #b89c6a;padding-bottom:6px}"
-    ".panel a{color:#7a2a12}"
+    "html{background:#000}"
+    "body{margin:0;color:#fff;font:14px/1.5 Arial,Helvetica,sans-serif;background:#000}"
+    "a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}"
+    ".wrap{max-width:915px;min-height:100vh;margin:0 auto;padding:1px 50px 0;"
+    "background:#1a140e url(/site-art/bg.jpg) repeat-y center top}"
+    "@media (max-width:760px){.wrap{padding:1px 8px 0}}"
+    ".box{background:#000;border:2px solid var(--edge)}"
+    ".login{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 14px;"
+    "max-width:750px;margin:10px auto;padding:3px 10px;font-size:13px;background:#000;"
+    "border:2px solid var(--edge)}"
+    ".login b{color:var(--gold)}.login form{margin:0}"
+    ".login .acts{display:flex;gap:14px;align-items:center}"
+    ".mini{display:inline-flex;align-items:center;gap:6px;font-weight:bold}"
+    ".mini:before{content:'';width:19px;height:16px;background:url(/site-art/icon_play.gif) no-repeat center}"
+    ".linkbtn{background:none;border:0;padding:0;color:var(--green);font:inherit;cursor:pointer}"
+    ".linkbtn:hover{text-decoration:underline}"
+    ".banner{display:block;text-align:center;margin:0 0 12px;line-height:0}"
+    ".banner img{max-width:100%;height:auto}"
+    ".hsbanner{max-width:777px;height:130px;margin:0 auto 12px;"
+    "background:url(/site-art/hs_banner.gif) no-repeat center top}"
+    ".hsframe{width:180px;margin:0 auto;position:relative;top:34px;padding:2px 0;text-align:center;"
+    "font-size:13px;background:#000;border:2px solid var(--edge)}"
+    ".hsframe strong{display:block;color:#fff}"
+    "nav.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 30px}"
+    "nav.tabs a{display:inline-flex;align-items:center;gap:6px;padding:6px 15px;font-size:13px;"
+    "background:#000;border:2px solid var(--edge)}"
+    "nav.tabs a:hover{text-decoration:none;filter:brightness(1.3)}"
+    "nav.tabs a.on{background:#646464;color:#fff}"
+    "nav.tabs img{height:15px;width:auto}"
+    ".asbar{max-width:750px;margin:-18px auto 30px;padding:4px 10px;font-size:13px;background:#2a0a04;"
+    "border:2px solid #7a1c12;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}"
+    ".asbar b{color:var(--gold)}.asbar form{margin:0}"
+    /* The parchment: a 745 px scroll between its 765 px rolled ends. */
+    "main.content{position:relative;max-width:815px;margin:11px auto 40px;color:var(--ink);"
+    "padding:50px clamp(28px,9vw,75px);"
+    "background:url(/site-art/scroll_middle.gif) repeat-y center top;"
+    "background-size:min(745px,calc(100% - 20px)) auto}"
+    "main.content:before,main.content:after{content:'';position:absolute;left:0;width:100%;height:50px;"
+    "background:url(/site-art/scroll_top.gif) no-repeat center top;"
+    "background-size:min(765px,100%) 50px;top:-11px;pointer-events:none}"
+    "main.content:after{background-image:url(/site-art/scroll_bottom.gif);top:auto;bottom:-11px}"
+    "main.bare{max-width:815px;margin:0 auto 30px}"
+    ".content a{color:var(--brown);font-weight:bold}"
+    ".title h1{margin:0 0 18px;text-align:center;font:normal 40px/1.1 Petrock,Georgia,serif;"
+    "color:var(--title);text-shadow:1px 1px 1px #000}"
+    ".title h1 small{display:block;font:bold 15px Arial,sans-serif;color:var(--ink);text-shadow:none;"
+    "margin-top:4px}"
+    ".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px}"
+    ".stack>*+*{margin-top:28px}"
+    ".panel{min-width:0}"
+    ".panel h2{margin:0 0 10px;font:normal 26px/1.2 Petrock,Georgia,serif;color:var(--ink);"
+    "border-bottom:1px solid #6b7b17;padding-bottom:4px}"
+    ".panel h2:not(:first-child){margin-top:28px}"
     ".panel p{margin:0 0 12px}"
-    "table{width:100%;border-collapse:collapse;font-size:15px}"
-    "th{background:var(--wood);color:var(--gold);text-align:left;padding:6px 10px;"
-    "font-variant:small-caps;font-weight:normal;white-space:nowrap}"
-    "td{padding:6px 10px;border-bottom:1px solid #c9b88f}"
-    "tbody tr:nth-child(even) td{background:rgba(122,90,46,.08)}"
+    "table{width:100%;border-collapse:collapse;font-size:13px}"
+    "th{text-align:left;padding:4px 6px;font-weight:bold;white-space:nowrap;"
+    "border-bottom:2px solid rgba(0,0,0,.55)}"
+    "td{padding:3px 6px;border-bottom:1px solid rgba(123,79,23,.28)}"
+    "tbody tr:nth-child(even) td{background:rgba(255,255,255,.14)}"
     ".num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}"
     ".when{white-space:nowrap}"
-    ".panel h2:not(:first-child){margin-top:28px}"
-    "tr.me td{background:rgba(240,192,96,.35)!important;font-weight:bold}"
+    "tr.me td{background:rgba(144,192,64,.4)!important;font-weight:bold}"
     ".scroll{overflow-x:auto}"
-    ".tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;"
-    "margin:0 0 20px}"
-    ".tile{background:var(--wood);color:var(--parch);border:1px solid var(--gold2);border-radius:4px;"
-    "padding:10px 12px}"
-    ".tile b{display:block;font-size:24px;color:var(--gold);line-height:1.2}"
-    ".tile span{font-size:13px;font-variant:small-caps;color:#cdbf9e}"
-    ".cards{display:grid;gap:10px}"
-    ".card{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;"
-    "padding:10px 12px;border:1px solid #b89c6a;border-radius:4px;background:rgba(255,255,255,.3)}"
-    ".card .name{font-size:19px;font-weight:bold}"
-    ".card .meta{font-size:14px;color:var(--muted)}"
-    ".note{color:var(--muted);font-size:14px}"
-    ".flash{padding:8px 12px;border-radius:4px;margin:0 0 16px}"
-    ".flash.ok{background:#e1ecc8;border:1px solid #6b8e3a;color:#2f4a12}"
-    ".flash.bad{background:#f3d3c8;border:1px solid #a33a22;color:#6b1a0c}"
-    "label{display:block;margin:0 0 10px;font-size:14px}"
-    "input{display:block;width:100%;max-width:320px;margin-top:4px;padding:8px;font:inherit;"
-    "border:1px solid var(--edge);border-radius:3px;background:#fbf6e8;color:var(--ink)}"
-    ".btn{padding:8px 18px;font:inherit;font-weight:bold;color:#fff;cursor:pointer;"
-    "background:linear-gradient(#b8382a,#7a1c12);border:1px solid #5a120a;border-radius:3px}"
-    ".btn.quiet{background:var(--wood);color:var(--gold);border-color:var(--gold2)}"
+    ".si{width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:6px}"
+    /* The stone plates: the hiscores' search box, small and large buttons. */
+    ".tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;"
+    "margin:0 0 26px}"
+    ".tile{background:url(/site-art/stone_box.gif) no-repeat center/100% 100%;padding:16px 10px;"
+    "text-align:center;color:var(--plate)}"
+    ".tile b{display:block;font-size:22px;color:#fff;line-height:1.2;text-shadow:1px 1px 0 #000}"
+    ".tile span{font-size:12px;font-weight:bold}"
+    ".cards{display:grid}"
+    ".card{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;"
+    "padding:10px 0;border-bottom:1px solid #6b7b17}"
+    ".card .name{font-size:17px;font-weight:bold}"
+    ".card .meta{font-size:13px;color:var(--muted)}"
+    ".note{color:var(--muted);font-size:13px}"
+    ".flash{padding:8px 12px;margin:0 0 16px;border:2px solid}"
+    ".flash.ok{background:rgba(144,192,64,.35);border-color:#4d6b14}"
+    ".flash.bad{background:rgba(194,62,46,.25);border-color:#7a1c12}"
+    "label{display:block;margin:0 0 10px;font-size:13px;font-weight:bold}"
+    "input,select{display:block;width:100%;max-width:320px;margin-top:3px;padding:6px;"
+    "font:14px Arial,sans-serif;border:1px solid var(--brown);background:#fffbef;color:#000}"
+    ".btn{display:inline-block;min-width:120px;padding:12px 24px;font:bold 14px Arial,sans-serif;"
+    "color:#fff;cursor:pointer;text-shadow:1px 1px 0 #000;border:0;"
+    "background:url(/site-art/stone_button.gif) no-repeat center/100% 100%}"
+    ".btn:hover,.play:hover{filter:brightness(1.3);text-decoration:none}"
+    ".btn.quiet{min-width:0;padding:5px 14px;font-size:13px;background:#000;"
+    "border:2px solid var(--edge)}"
     ".row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}"
     ".search{display:flex;gap:8px;margin:0 0 16px}.search input{margin:0}"
-    ".layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}"
-    "@media (max-width:720px){.layout{grid-template-columns:minmax(0,1fr)}"
-    ".skills{display:flex;flex-wrap:wrap;gap:4px}}"
-    ".skills a{display:block;padding:3px 10px;text-decoration:none;color:var(--ink);border-radius:3px}"
-    ".skills a:hover{background:rgba(122,90,46,.15)}"
-    ".skills a.on{background:var(--wood);color:var(--gold)}"
-    ".chart{display:block;width:100%;height:auto;background:#2a1e14;border:1px solid var(--edge);"
-    "border-radius:4px;margin:0}"
-    ".badge{display:inline-block;font-size:14px;padding:2px 10px;border-radius:12px;"
-    "background:var(--wood);color:var(--gold);vertical-align:middle;font-variant:small-caps;"
-    "border:1px solid var(--gold2)}"
-    ".up{color:#2f6a12}"
-    "select{display:block;width:100%;max-width:320px;margin-top:4px;padding:8px;font:inherit;"
-    "border:1px solid var(--edge);border-radius:3px;background:#fbf6e8;color:var(--ink)}"
+    ".hero{text-align:center;margin:0 0 30px}"
+    ".hero h1{margin:0;font:normal clamp(40px,8vw,58px)/1.1 Petrock,Georgia,serif;color:var(--title);"
+    "text-shadow:1px 1px 1px #000}"
+    ".hero p{margin:8px 0 18px;font-size:15px}"
+    ".content a.play,a.play{display:inline-flex;align-items:center;justify-content:center;width:152px;"
+    "height:126px;padding:0 18px;font:bold 19px/1.2 Arial,sans-serif;color:#fff;"
+    "text-shadow:1px 1px 0 #000;background:url(/site-art/stone_plate.gif) no-repeat center}"
+    ".chart{display:block;width:100%;height:auto;background:#2a1e14;border:2px solid var(--edge);margin:0}"
+    ".badge{display:inline-block;font:bold 13px Arial,sans-serif;padding:2px 10px;vertical-align:middle;"
+    "background:#000;color:var(--gold);border:2px solid var(--edge);text-shadow:none}"
+    ".up{color:#2f6a12;font-weight:bold}"
     ".check{display:flex;gap:8px;align-items:center}"
     ".check input{display:inline;width:auto;margin:0}"
-    ".subnav{margin:0 0 20px;gap:8px}"
-    ".subnav a{border:1px solid var(--gold2);color:var(--parch);font-size:16px}"
-    ".subnav a.on{background:var(--wood)}"
-    ".asbar{background:#5a1e0e;border-bottom:2px solid var(--gold2);color:var(--parch)}"
-    ".asbar .bar{padding:6px 16px;gap:6px 16px;font-size:15px}"
-    ".asbar b{color:var(--gold)}"
-    ".asbar form{margin:0}"
-    "footer{text-align:center;color:#8a7a5a;font-size:13px;padding:16px}";
+    ".content nav.subnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 22px}"
+    ".content nav.subnav a{padding:4px 12px;font-size:13px;color:var(--green);font-weight:normal;"
+    "background:#000;border:2px solid var(--edge)}"
+    ".content nav.subnav a.on{background:#646464;color:#fff}"
+    /* The hiscores: the skills in a box, the table on a small scroll, the
+     * search on a stone plate. */
+    ".hs{display:grid;grid-template-columns:170px minmax(0,380px) 152px;gap:22px;justify-content:center;"
+    "align-items:start}"
+    "@media (max-width:820px){.hs{grid-template-columns:minmax(0,1fr)}}"
+    ".hs-skills{padding:8px 10px;font-size:13px}"
+    ".hs-skills h3,.hs-find b{display:block;margin:0 0 6px;text-align:center;color:var(--plate);"
+    "font-size:13px}"
+    ".hs-skills a{display:block;padding:1px 4px}"
+    ".hs-skills a.on{background:#646464;color:#fff}"
+    "@media (max-width:820px){.hs-skills{display:flex;flex-wrap:wrap;gap:2px}.hs-skills h3{width:100%}}"
+    ".hs-scroll{position:relative;margin:14px 0;padding:24px 14px;color:#000;min-height:300px;"
+    "background:url(/site-art/hs_scroll_middle.gif) repeat-y;background-size:100% auto}"
+    ".hs-scroll:before,.hs-scroll:after{content:'';position:absolute;left:0;width:100%;height:36px;"
+    "background:url(/site-art/hs_scroll_top.gif) no-repeat center/100% 100%;top:-14px}"
+    ".hs-scroll:after{background-image:url(/site-art/hs_scroll_bottom.gif);top:auto;bottom:-14px}"
+    ".hs-scroll h2{margin:0 0 6px;text-align:center;font:normal 26px Petrock,Georgia,serif}"
+    ".hs-scroll a{color:#000}"
+    ".hs-scroll th{border-bottom:1px solid #000}"
+    ".hs-scroll td{border:0;padding:1px 4px}"
+    ".hs-scroll tbody tr:nth-child(even) td{background:none}"
+    ".hs-pages{display:flex;justify-content:space-between;align-items:center;margin-top:10px;"
+    "font-size:13px}"
+    ".hs-pages a{color:var(--brown);font-weight:bold}"
+    ".hs-find{width:152px;height:98px;margin:0 auto;display:flex;flex-direction:column;"
+    "align-items:center;justify-content:center;gap:4px;"
+    "background:url(/site-art/stone_box.gif) no-repeat center}"
+    ".hs-find input{width:112px;margin:0;padding:2px 4px;font-size:13px}"
+    ".hs-find .btn.quiet{padding:1px 10px;font-size:12px}"
+    "footer{text-align:center;color:#aaa;font-size:12px;padding:0 16px 20px}";
 
 /* Where the account site's Play Now goes: the gate's landing (the game). */
 static char const*
@@ -427,18 +479,27 @@ site_login_find(char const* key)
     return -1;
 }
 
+/* Where a page's body sits: on the parchment scroll (every page but one), or
+ * straight on the stone wall with its own boxes (the hiscores' table). */
+enum SitePageLayout
+{
+    SITE_PAGE_SCROLL,
+    SITE_PAGE_BARE,
+};
+
 static void
-page_begin(
+page_begin_as(
     struct SiteBuf* b,
     struct WebsiteGate const* gate,
     char const* who,
     char const* title,
-    char const* nav)
+    char const* nav,
+    enum SitePageLayout layout)
 {
-    static char const* const k_nav[][2] = {
-        { "/", "Home" },
-        { "/hiscores", "Hiscores" },
-        { "/account", "Account" },
+    static char const* const k_nav[][3] = {
+        { "/", "Home", "icon_home.gif" },
+        { "/hiscores", "Hiscores", "icon_hiscores.gif" },
+        { "/account", "Account", "icon_account.png" },
     };
 
     buf_init(b);
@@ -448,24 +509,34 @@ page_begin(
     buf_esc(b, title);
     buf_puts(b, " - ToriRS</title>\n<style>");
     buf_puts(b, k_css);
-    buf_puts(b, "</style>\n</head>\n<body>\n<header class=\"top\"><div class=\"bar\">"
-                "<a class=\"brand\" href=\"/\">ToriRS</a><nav>");
-    for( size_t i = 0; i < sizeof(k_nav) / sizeof(k_nav[0]); i++ )
-        buf_printf(b, "<a href=\"%s\"%s>%s</a>", k_nav[i][0],
-                   strcmp(nav, k_nav[i][0]) == 0 ? " class=\"on\"" : "", k_nav[i][1]);
-    /* Staff pages share one tab, and a row of their own under it. */
-    if( site_is_staff(gate, who) )
-        buf_printf(b, "<a href=\"/admin/users\"%s>Admin</a>",
-                   strncmp(nav, "/admin/", 7) == 0 ? " class=\"on\"" : "");
-    buf_puts(b, "</nav><div class=\"who\"><span>Signed in as <b>");
+    buf_puts(b, "</style>\n</head>\n<body>\n<div class=\"wrap\">\n<div class=\"login\"><span>"
+                "Signed in as <b>");
     buf_esc(b, who);
-    buf_puts(b, "</b></span><a class=\"mini\" href=\"");
+    buf_puts(b, "</b></span><span class=\"acts\"><a class=\"mini\" href=\"");
     buf_esc(b, site_landing(gate));
     buf_puts(b, "\">Play</a><form method=\"post\" action=\"/logout\">"
-                "<button class=\"linkbtn\">Sign out</button></form></div></div></header>\n");
+                "<button class=\"linkbtn\">Sign out</button></form></span></div>\n");
+    /* The rock logo; the hiscores' and a player's page wear the hiscores'
+     * banner instead, its name in the black box in the middle. */
+    if( strcmp(nav, "/hiscores") == 0 )
+        buf_puts(b, "<div class=\"hsbanner\"><div class=\"hsframe\"><strong>ToriRS Hiscores</strong>"
+                    "<a href=\"/\">Home</a></div></div>\n");
+    else
+        buf_puts(b, "<a class=\"banner\" href=\"/\"><img src=\"/site-art/logo.png\" width=\"747\" "
+                    "height=\"137\" alt=\"ToriRS\"></a>\n");
+    buf_puts(b, "<nav class=\"tabs\">");
+    for( size_t i = 0; i < sizeof(k_nav) / sizeof(k_nav[0]); i++ )
+        buf_printf(b, "<a href=\"%s\"%s><img src=\"/site-art/%s\" alt=\"\">%s</a>", k_nav[i][0],
+                   strcmp(nav, k_nav[i][0]) == 0 ? " class=\"on\"" : "", k_nav[i][2], k_nav[i][1]);
+    /* Staff pages share one tab, and a row of their own under it. */
+    if( site_is_staff(gate, who) )
+        buf_printf(b, "<a href=\"/admin/users\"%s><img src=\"/site-art/icon_admin.png\" alt=\"\">"
+                      "Admin</a>",
+                   strncmp(nav, "/admin/", 7) == 0 ? " class=\"on\"" : "");
+    buf_puts(b, "</nav>\n");
     if( g_staff_behind[0] )
     {
-        buf_puts(b, "<div class=\"asbar\"><div class=\"bar\"><span>Staff view: <b>");
+        buf_puts(b, "<div class=\"asbar\"><span>Staff view: <b>");
         buf_esc(b, g_staff_behind);
         buf_puts(b, "</b> is signed in as <b>");
         buf_esc(b, who);
@@ -473,9 +544,9 @@ page_begin(
                     "<form method=\"post\" action=\"/account/return\"><button class=\"linkbtn\">"
                     "Return to ");
         buf_esc(b, g_staff_behind);
-        buf_puts(b, "</button></form></div></div>\n");
+        buf_puts(b, "</button></form></div>\n");
     }
-    buf_puts(b, "<main>\n");
+    buf_puts(b, layout == SITE_PAGE_BARE ? "<main class=\"bare\">\n" : "<main class=\"content\">\n");
     if( strncmp(nav, "/admin/", 7) == 0 )
     {
         static char const* const k_admin[][2] = {
@@ -494,12 +565,24 @@ page_begin(
 }
 
 static void
+page_begin(
+    struct SiteBuf* b,
+    struct WebsiteGate const* gate,
+    char const* who,
+    char const* title,
+    char const* nav)
+{
+    page_begin_as(b, gate, who, title, nav, SITE_PAGE_SCROLL);
+}
+
+static void
 page_send(
     struct SiteBuf* b,
     struct HttpResponse* res,
     int status)
 {
-    buf_puts(b, "</main>\n<footer>ToriRS &middot; a private world</footer>\n</body>\n</html>\n");
+    buf_puts(b, "</main>\n<footer>ToriRS &middot; a private world</footer>\n</div>\n</body>\n"
+                "</html>\n");
     res->status = status;
     snprintf(res->content_type, sizeof(res->content_type), "text/html; charset=utf-8");
     res->body = b->data;
@@ -767,7 +850,7 @@ page_home(
         HiscoresClient_Hiscores(HISCORES_OVERALL, 0, SITE_TOP_ON_HOME, top, &ranked);
 
     page_begin(&b, gate, who, "Home", "/");
-    buf_puts(&b, "<section class=\"hero\"><h1>ToriRS</h1>"
+    buf_puts(&b, "<section class=\"hero\"><h1>Welcome to ToriRS</h1>"
                  "<p>An old world, kept by a few. Pick up where you left off.</p>"
                  "<a class=\"play\" href=\"");
     buf_esc(&b, site_landing(gate));
@@ -864,19 +947,19 @@ page_hiscores(
             count = 0;
     }
 
-    page_begin(&b, gate, who, "Hiscores", "/hiscores");
-    buf_printf(&b, "<div class=\"title\"><h1>Hiscores<small>%s</small></h1></div>\n",
-               skill < 0 ? "Overall" : k_skill_names[skill]);
-    buf_puts(&b, "<div class=\"layout\"><section class=\"panel\"><h2>Skills</h2>"
-                 "<div class=\"skills\">");
-    buf_printf(&b, "<a href=\"/hiscores\"%s>Overall</a>", skill < 0 ? " class=\"on\"" : "");
+    /* The Old School hiscores' page: the skills in a box on the left, the
+     * table on a scroll in the middle, the search on a stone plate. */
+    page_begin_as(&b, gate, who, "Hiscores", "/hiscores", SITE_PAGE_BARE);
+    buf_puts(&b, "<div class=\"hs\">\n<nav class=\"hs-skills box\"><h3>Skills</h3>");
+    buf_printf(&b, "<a href=\"/hiscores\"%s><img class=\"si\" src=\"/site-art/icon_hiscores.gif\" "
+                   "alt=\"\">Overall</a>",
+               skill < 0 ? " class=\"on\"" : "");
     for( int i = 0; i < SITE_SKILLS; i++ )
-        buf_printf(&b, "<a href=\"/hiscores?skill=%d\"%s>%s</a>", i,
-                   i == skill ? " class=\"on\"" : "", k_skill_names[i]);
-    buf_puts(&b, "</div></section>\n<section class=\"panel\">"
-                 "<form class=\"search\" method=\"get\" action=\"/players\">"
-                 "<input name=\"name\" placeholder=\"Look up a player\" maxlength=\"12\" "
-                 "aria-label=\"Player name\"><button class=\"btn quiet\">Search</button></form>");
+        buf_printf(&b, "<a href=\"/hiscores?skill=%d\"%s><img class=\"si\" "
+                       "src=\"/site-art/skill_%s.gif\" alt=\"\">%s</a>",
+                   i, i == skill ? " class=\"on\"" : "", k_skill_art[i], k_skill_names[i]);
+    buf_printf(&b, "</nav>\n<section class=\"hs-scroll\"><h2>%s</h2>",
+               skill < 0 ? "Overall" : k_skill_names[skill]);
     if( count == 0 )
         buf_puts(&b, "<p>Nobody has played yet.</p>");
     else
@@ -907,18 +990,21 @@ page_hiscores(
         buf_puts(&b, "</tbody></table></div>");
         if( pages > 1 )
         {
-            buf_puts(&b, "<div class=\"row\" style=\"margin-top:12px\">");
+            buf_puts(&b, "<div class=\"hs-pages\"><span>");
             if( page > 0 )
                 buf_printf(&b, "<a href=\"/hiscores?skill=%d&amp;page=%d\">Previous</a>", skill,
                            page);
-            buf_printf(&b, "<span class=\"note\">Page %d of %d</span>", page + 1, pages);
+            buf_printf(&b, "</span><span>Page %d of %d</span><span>", page + 1, pages);
             if( page + 1 < pages )
                 buf_printf(&b, "<a href=\"/hiscores?skill=%d&amp;page=%d\">Next</a>", skill,
                            page + 2);
-            buf_puts(&b, "</div>");
+            buf_puts(&b, "</span></div>");
         }
     }
-    buf_puts(&b, "</section></div>\n");
+    buf_puts(&b, "</section>\n<form class=\"hs-find\" method=\"get\" action=\"/players\">"
+                 "<b>Search by name</b><input name=\"name\" maxlength=\"12\" "
+                 "aria-label=\"Player name\"><button class=\"btn quiet\">Search</button></form>\n"
+                 "</div>\n");
     ToriMem_Free(ToriMem_Net(), rows);
     page_send(&b, res, 200);
 }
@@ -1216,15 +1302,17 @@ page_player(
     buf_puts(&b, "<section class=\"panel\"><h2>Skills</h2><div class=\"scroll\"><table><thead>"
                  "<tr><th>Skill</th><th class=\"num\">Rank</th><th class=\"num\">Level</th>"
                  "<th class=\"num\">XP</th></tr></thead><tbody>");
-    buf_puts(&b, "<tr><td><a href=\"/hiscores\"><b>Overall</b></a></td><td class=\"num\">");
+    buf_puts(&b, "<tr><td><a href=\"/hiscores\"><img class=\"si\" src=\"/site-art/icon_hiscores.gif\" "
+                 "alt=\"\"><b>Overall</b></a></td><td class=\"num\">");
     buf_rank(&b, g_view.rank_overall, "");
     buf_printf(&b, "</td><td class=\"num\">%d</td><td class=\"num\">", p.total_level);
     buf_num(&b, p.total_xp);
     buf_puts(&b, "</td></tr>");
     for( int s = 0; s < SITE_SKILLS; s++ )
     {
-        buf_printf(&b, "<tr><td><a href=\"/hiscores?skill=%d\">%s</a></td><td class=\"num\">", s,
-                   k_skill_names[s]);
+        buf_printf(&b, "<tr><td><a href=\"/hiscores?skill=%d\"><img class=\"si\" "
+                       "src=\"/site-art/skill_%s.gif\" alt=\"\">%s</a></td><td class=\"num\">",
+                   s, k_skill_art[s], k_skill_names[s]);
         buf_rank(&b, g_view.rank[s], "");
         buf_printf(&b, "</td><td class=\"num\">%d</td><td class=\"num\">", p.level[s]);
         buf_num(&b, p.xp[s]);
