@@ -1,6 +1,8 @@
 #ifndef TORIRS_FONT_FROM_RSCACHE_H
 #define TORIRS_FONT_FROM_RSCACHE_H
 
+#include <stdbool.h>
+
 struct RSCache;
 struct RSCache_Dat2DiskArchive;
 struct ToriRS_Font;
@@ -16,6 +18,21 @@ ToriRS_FontFromDat2Archives(
     struct RSCache_Dat2DiskArchive* font_archive,
     struct RSCache_Dat2DiskArchive* sprite_archive,
     int font_id);
+
+/**
+ * The widths a dat2 font measures text with (ToriRS_Font::draw_width), from
+ * its metrics alone (the fonts table's record; no glyph sprites): what
+ * parawidth and paraheight need, as the reference measures with the metrics it
+ * holds resident from boot (deob Statics.java 54355-54380, class3). A glyph
+ * whose metrics state no advance takes 4 where a full font would take its
+ * sprite's width + 2. Takes ownership of `font_archive`. False when the
+ * record does not decode.
+ */
+bool
+ToriRS_FontDrawWidthsFromDat2Metrics(
+    const struct RSCache* profile,
+    struct RSCache_Dat2DiskArchive* font_archive,
+    int out_draw_width[256]);
 
 struct RSCache_FileListDat;
 

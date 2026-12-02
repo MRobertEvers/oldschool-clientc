@@ -43,6 +43,12 @@ Dat2Resident_Refresh(
 
 /* The provider's ClientScriptDecode / ComponentPackDecode (cache_provider.h):
  * one group decoded now from the resident archive (dat2_resident.h). */
+bool
+Dat2_FontWidthsDecodeResident(
+    struct CacheProvider* provider,
+    int font_id,
+    int out_draw_width[256]);
+
 struct CS2VM2_Script*
 Dat2_ClientScriptDecodeResident(
     struct CacheProvider* provider,

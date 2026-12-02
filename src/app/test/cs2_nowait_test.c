@@ -1,5 +1,5 @@
 /*
- * A client script never waits on an asset (task_cs2_run.c, k_task_cs2_may_wait):
+ * A client script never waits on an asset (task_cs2_run.c, the yield table):
  * the ops converted by the owner's decisions of 2026-12-01, each driven
  * through the real host (RS_CS2Host_Exec) on a stack App whose provider has a
  * test ComponentPackDecode and whose assets table has fake loaders the test
@@ -21,9 +21,14 @@
  *     scene has it once it lands.
  *   - A GOSUB to a script the cache does not have is an error (the
  *     reference's interpreter ends the script), never a wait.
- *   - THE ASSERT: CS2Run_AssertMayWait aborts for a request whose plan is not
- *     on the allowlist (a gosub, a sprite) and returns for one that is (an
- *     enum read), in a forked child.
+ *   - VALUE OPS: enum, struct, obj, npc, inv, map element, db and paragraph
+ *     reads answer from the CS2 config store built from cache.osrs242
+ *     (CFGSTORE_CACHE=<dat2 dir>, default ../cache.osrs242; skipped when
+ *     absent) and never yield.
+ *   - THE ASSERT: CS2Run_AssertMayWait aborts for any request that would
+ *     park (a gosub, a sprite, a group, a value read that yielded with no
+ *     plan, a VISUAL op on a host with its hook), in a forked child, and
+ *     returns only for a VISUAL op on a host without the hook.
  *
  *   make -C src test-cs2-nowait
  */
@@ -32,6 +37,8 @@
 #include "asyncio.h"
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_host.h"
+#include "cfgstore/cfgstore.h"
+#include "cfgstore/cfgstore_disk.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/uitree_builder/task_group_mount.h"
@@ -41,6 +48,10 @@
 #include "mem/torirs_mem.h"
 #include "toridraw_scene.h"
 #include "ui/uitree.h"
+
+#include <rscache.h>
+#include "dat2disk.h"
+#include "revisions/revisions.h"
 
 #include <assert.h>
 #include <signal.h>
@@ -493,12 +504,124 @@ assert_aborts(struct CS2VM_HostRequest const* request)
     return assert_aborts_hooked(request, false);
 }
 
+/* ---- value ops: the config store ------------------------------------------- */
+
+/* The store built from the cache the client boots, or NULL when the
+ * checkout has no cache.osrs242 (the test then skips this part). */
+static struct CfgStore*
+build_store(void)
+{
+    static struct RSCache profile;
+    char const* dir = getenv("CFGSTORE_CACHE") ? getenv("CFGSTORE_CACHE") : "../cache.osrs242";
+    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
+    struct CfgStore_Containers containers;
+    struct CfgStore_DiskInput in;
+    struct CfgStore* store;
+
+    if( !disk )
+        return NULL;
+    profile = RSCache_ProfileDat2Osrs242();
+    RSCache_Dat2DiskSetProfile(disk, &profile);
+    CfgStore_ContainersRead(&containers, disk);
+    CfgStore_DiskInputFromContainers(&in, &containers, &profile);
+    store = CfgStore_Build(&in.input, NULL);
+    CfgStore_DiskInputFree(&in);
+    CfgStore_ContainersFree(&containers);
+    RSCache_Dat2DiskFree(disk);
+    return store;
+}
+
+static int
+exec_no_yield(
+    struct Fixture* fx,
+    struct CS2VM_HostRequest* request)
+{
+    int const rc = RS_CS2Host_Exec(fx->thread, request);
+    return rc == CS2VM_EXECNO_OK && !fx->app.host.has_pending;
+}
+
+static void
+test_value_ops(void)
+{
+    struct Fixture fx;
+    struct CS2VM_HostRequest request;
+    struct CfgStore* store;
+    char const* name;
+
+    printf("TEST: value ops answer from the config store and never yield\n");
+    store = build_store();
+    if( !store )
+    {
+        printf("  skip: no cache (CFGSTORE_CACHE, default ../cache.osrs242)\n");
+        return;
+    }
+    fixture_init(&fx);
+    fx.provider.cfgstore = store;
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_OC_NAME;
+    request.u.OC_NAME.item_id = 995;
+    TEST_ASSERT(exec_no_yield(&fx, &request), "oc_name answers at once");
+    name = CS2VM2_StrCStr(fx.thread->strs_stack[fx.thread->strs_stack_top - 1]);
+    TEST_ASSERT(strcmp(name, "Coins") == 0, "oc_name(995) is Coins");
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_OC_COST;
+    request.u.OC_COST.item_id = 996; /* a note: its cost is its link's */
+    request.u.OC_COST.field = CS2VM_OC_INT_COST;
+    TEST_ASSERT(exec_no_yield(&fx, &request), "oc_cost answers at once");
+    TEST_ASSERT(top_int(fx.thread) == CfgStore_ObjCost(store, 996), "oc_cost is the store's");
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_ENUM;
+    request.u.ENUM.input_type = 'i';
+    request.u.ENUM.output_type = 'i';
+    request.u.ENUM.enum_id = 999999;
+    request.u.ENUM.key = 1;
+    TEST_ASSERT(exec_no_yield(&fx, &request), "an enum the cache does not have answers at once");
+    TEST_ASSERT(top_int(fx.thread) == 0, "and answers 0");
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_STRUCT_PARAM;
+    request.u.STRUCT_PARAM.struct_id = -1;
+    request.u.STRUCT_PARAM.param_id = 1275;
+    TEST_ASSERT(exec_no_yield(&fx, &request), "struct_param on no struct answers the ParamType default at once");
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_NC_NAME;
+    request.u.NC_NAME.npc_id = 0;
+    TEST_ASSERT(exec_no_yield(&fx, &request), "nc_name answers at once");
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_INV_SIZE;
+    request.u.INV_SIZE.inv_id = 93;
+    TEST_ASSERT(exec_no_yield(&fx, &request), "inv_size answers at once");
+    TEST_ASSERT(top_int(fx.thread) == CfgStore_InvSize(store, 93), "inv_size is the store's");
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_DB_GETROWTABLE;
+    request.u.DB_GETROWTABLE.opcode = CS2_OP_DB_GETROWTABLE;
+    request.u.DB_GETROWTABLE.row_id = 0;
+    TEST_ASSERT(exec_no_yield(&fx, &request), "db_getrowtable answers at once");
+    TEST_ASSERT(top_int(fx.thread) == CfgStore_DbRowTable(store, 0), "db_getrowtable is the store's");
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_PARAHEIGHT;
+    request.u.PARAHEIGHT.font_id = 495;
+    request.u.PARAHEIGHT.max_width = 100;
+    request.u.PARAHEIGHT.text = CS2VM2_StrDup(fx.thread, "measured with no font loaded");
+    TEST_ASSERT(exec_no_yield(&fx, &request), "paraheight with no font and no resident metrics answers at once");
+
+    fx.provider.cfgstore = store; /* freed with the provider */
+    fixture_free(&fx);
+}
+
 static void
 test_the_assert(void)
 {
     struct CS2VM_HostRequest request;
 
-    printf("TEST: a debug build aborts a script that would park on a plan outside the allowlist\n");
+    printf("TEST: a debug build aborts a script that would park on any plan\n");
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_GOSUB_WITH_PARAMS;
     request.u.GOSUB_WITH_PARAMS.script_id = 4242;
@@ -515,7 +638,11 @@ test_the_assert(void)
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_ENUM;
     request.u.ENUM.enum_id = 12;
-    TEST_ASSERT(!assert_aborts(&request), "an enum read, still on the allowlist, passes");
+    TEST_ASSERT(assert_aborts(&request), "an enum read never parks: one that yielded, with no plan, aborts");
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_DB_GETFIELD;
+    request.u.DB_GETFIELD.row_id = 7;
+    TEST_ASSERT(assert_aborts(&request), "a db read never parks: one that yielded aborts");
     memset(&request, 0, sizeof(request));
     request.kind = CS2VM_HOST_REQUEST_WORLDMAP_JUMPTOPLAYER;
     TEST_ASSERT(!assert_aborts_hooked(&request, false),
@@ -532,6 +659,7 @@ main(void)
     test_late_sprite();
     test_late_font();
     test_gosub_absent_is_an_error();
+    test_value_ops();
     test_the_assert();
     if( g_failures )
     {

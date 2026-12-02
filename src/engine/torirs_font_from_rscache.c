@@ -273,6 +273,45 @@ ToriRS_FontFromDat1Jagfile(
     return font;
 }
 
+bool
+ToriRS_FontDrawWidthsFromDat2Metrics(
+    const struct RSCache* profile,
+    struct RSCache_Dat2DiskArchive* font_archive,
+    int out_draw_width[256])
+{
+    struct RSCache_FileList* fl;
+    struct RSCache_Dat2FontMetrics metrics;
+    struct ToriRS_Font font;
+    bool ok;
+
+    assert(profile);
+    assert(font_archive);
+    assert(out_draw_width);
+    fl = RSCache_FileListNewFromDecode(font_archive->data, font_archive->data_size, font_archive->file_count);
+    RSCache_Dat2DiskArchiveFree(font_archive);
+    ok = fl && fl->file_count > 0 && fl->files[0] &&
+         RSCache_Dat2FontMetricsDecodeProfile(profile, (uint8_t const*)fl->files[0], fl->file_sizes[0], &metrics);
+    RSCache_FileListFree(fl);
+    if( !ok )
+        return false;
+    /* font_new_from_dat2_metrics_and_sprite_pack's advances, without the
+     * sprites: the same charset, the same space slot, the same finish. */
+    memset(&font, 0, sizeof(font));
+    font_init_charcodeset(&font);
+    for( int gi = 0; gi < TORIRS_FONT_GLYPH_COUNT; gi++ )
+    {
+        int const cp = (int)TORIRS_FONT_CHARSET[gi];
+        if( cp < 0 || cp >= 256 )
+            continue;
+        font.advance[gi] = metrics.advance[cp] > 0 ? metrics.advance[cp] : 4;
+    }
+    if( metrics.advance[(unsigned char)' '] > 0 )
+        font.advance[FONT_ADVANCE_ONLY_GLYPH] = metrics.advance[(unsigned char)' '];
+    font_finish_draw_widths(&font);
+    memcpy(out_draw_width, font.draw_width, sizeof(font.draw_width));
+    return true;
+}
+
 struct ToriRS_Font*
 ToriRS_FontFromDat2Archives(
     const struct RSCache* profile,

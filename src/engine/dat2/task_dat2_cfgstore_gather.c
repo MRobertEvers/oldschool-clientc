@@ -248,6 +248,7 @@ Task_Dat2CfgStoreGather_Run(
         int const ngroups = CfgStore_ConfigGroups(&groups);
 
         assert(configs && "cfgstore: the cache has no config reference table");
+        (void)configs;
         assert(ngroups <= (int)(sizeof(task->config_ids) / sizeof(task->config_ids[0])));
         /* Every config group in its own wave: they are not adjacent ids. */
         for( int i = 0; i < ngroups; i++ )

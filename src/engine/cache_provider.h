@@ -394,6 +394,15 @@ CacheProvider_CfgStore(const struct CacheProvider* provider)
     return provider->cfgstore;
 }
 
+/** Font `font_id`'s text widths from the resident metrics, decoded now (the
+ *  provider's FontWidthsDecode). False when the font is not in the cache or
+ *  the provider keeps no resident metrics (dat1, a test provider). */
+bool
+CacheProvider_FontWidthsResident(
+    struct CacheProvider* provider,
+    int font_id,
+    int out_draw_width[256]);
+
 /** Whether the boot has built the store yet. */
 static inline bool
 CacheProvider_HasCfgStore(const struct CacheProvider* provider)
@@ -473,6 +482,17 @@ struct CacheProviderVTable
     struct ToriRS_ComponentPack* (*ComponentPackDecode)(
         struct CacheProvider* provider,
         int iface_id);
+    /**
+     * Font `font_id`'s text widths (ToriRS_Font::draw_width) decoded NOW from
+     * the font metrics the boot made resident (dat2: the fonts table): what
+     * parawidth / paraheight measure with when the full font, glyph sprites
+     * and all, is not loaded yet. False when the cache has no such font. NULL
+     * on a provider with no resident metrics (dat1, test providers).
+     */
+    bool (*FontWidthsDecode)(
+        struct CacheProvider* provider,
+        int font_id,
+        int out_draw_width[256]);
     /**
      * Load the clientscript index's reference table, so the trigger lookup
      * below can answer. NULL on providers with no such table (dat1 has no

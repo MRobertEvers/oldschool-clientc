@@ -4127,3 +4127,16 @@ CacheProvider_SetCfgStore(
     assert(!provider->cfgstore);
     provider->cfgstore = store;
 }
+
+bool
+CacheProvider_FontWidthsResident(
+    struct CacheProvider* provider,
+    int font_id,
+    int out_draw_width[256])
+{
+    assert(provider);
+    assert(out_draw_width);
+    if( font_id < 0 || !provider->vtable || !provider->vtable->FontWidthsDecode )
+        return false;
+    return provider->vtable->FontWidthsDecode(provider, font_id, out_draw_width);
+}

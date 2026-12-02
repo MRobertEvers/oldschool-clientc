@@ -7658,8 +7658,7 @@ CS2VM2_Op_EnumGetOutputCount(
  * nothing about the pop waits on a table. The host used to pop these itself,
  * from when that was thought to depend on the table index (b2b3e8783b);
  * 7ef1ed7285 found the tag on the stack, and nothing was left of the reason.
- * Ints are named by the arm's own fields; `load_kind` / `load_id` are the
- * host's, written on the copy it parks for a load.
+ * Ints are named by the arm's own fields.
  */
 #define CS2VM_DB_FIND_ARGS(name)                                                                   \
     case CS2_OP_##name:                                                                            \
