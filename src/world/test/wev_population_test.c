@@ -9,6 +9,9 @@
 static int borrowed_calls;
 static void borrowed(void* user,struct World* w)
 {(void)user;++borrowed_calls;painter_add_normal_scenery(w->painter,6,6,0,905,1,1,0);}
+static int g_failures;
+/* One condition per check, so a failure names what was missing. */
+#define CHECK(cond) do{ if(!(cond)){ printf("FAIL %s:%d: %s\n",__FILE__,__LINE__,#cond); g_failures++; } }while(0)
 static int has(struct PaintersBuffer* b,int id)
 {for(int i=0;i<b->command_count;++i)if(b->commands[i]._bf_kind==PNTR_CMD_ELEMENT &&
   painter_command_element_id(&b->commands[i])==id)return 1;return 0;}
@@ -23,22 +26,27 @@ int main(void)
     char actions[5][32]={{0}};
     World_SceneryRegister(world,904,4321,7,7,0,1,1,10,0,0,"Mast",(const char(*)[32])actions,1);
     struct WorldEntity_Scenery* loc=World_SceneryGetByElementId(world,904);assert(loc);
-    loc->runtime_spawn=true;loc->painter_wall_ab=-1;
+    /* A runtime LOC_ADD_CHANGE spawn, flagged as the builder flags one
+     * (world_scenery.u.c): the entry AND the world's count, which the cycle
+     * reads before it walks the pool for them. */
+    loc->runtime_spawn=true;world->runtime_spawn_count++;loc->painter_wall_ab=-1;
     World_SetForeignActorRegisterFn(world,borrowed,NULL);
     struct PaintersBuffer b={.commands=ToriMem_Calloc(ToriMem_Render(),128,sizeof(*b.commands)),.command_capacity=128};
     painter_set_draw_distance(world->painter,16);
     World_CycleRegisterDynamics(world);painter_paint_bucket(world->painter,&b,0,0,0);
-    assert(has(&b,901) && has(&b,902) && has(&b,903) && has(&b,904) && has(&b,905));
-    assert(borrowed_calls==1);
+    CHECK(has(&b,901)); CHECK(has(&b,902)); CHECK(has(&b,903)); CHECK(has(&b,904)); CHECK(has(&b,905));
+    CHECK(borrowed_calls==1);
     world->suppress_dynamic_population=true;
     World_CycleRegisterDynamics(world);painter_paint_bucket(world->painter,&b,0,0,0);
-    assert(!has(&b,901) && !has(&b,902) && !has(&b,903) && !has(&b,905));
-    assert(has(&b,904) && borrowed_calls==1); /* runtime scenery stays live */
+    CHECK(!has(&b,901)); CHECK(!has(&b,902)); CHECK(!has(&b,903)); CHECK(!has(&b,905));
+    CHECK(has(&b,904)); /* runtime scenery stays live */
+    CHECK(borrowed_calls==1);
     world->suppress_dynamic_population=false;
     World_CycleRegisterDynamics(world);painter_paint_bucket(world->painter,&b,0,0,0);
-    assert(has(&b,901) && has(&b,902) && has(&b,903) && has(&b,904) && has(&b,905));
-    assert(borrowed_calls==2);
+    CHECK(has(&b,901)); CHECK(has(&b,902)); CHECK(has(&b,903)); CHECK(has(&b,904)); CHECK(has(&b,905));
+    CHECK(borrowed_calls==2);
     ToriMem_Free(ToriMem_Render(),b.commands);World_Free(world);
+    if(g_failures){ printf("wev_population_test: %d failure(s)\n",g_failures); return 1; }
     puts("flat view population: own/borrowed actors and graphics removed; runtime scenery retained; next-frame restoration PASS");
     return 0;
 }
