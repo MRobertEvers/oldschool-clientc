@@ -30,6 +30,9 @@
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 enum
@@ -38,6 +41,33 @@ enum
     /* Waves: one per config group, and the db index's in RESIDENT-sized runs. */
     CFGSTORE_GATHER_WAVES_MAX = 64,
 };
+
+/*
+ * The cache cannot give the store what it is built from: stop, in every build.
+ *
+ * Not an assert. An assert is compiled out of a release build, and the code
+ * after it carried on with nothing: a cold browser boot with its JS5 server
+ * not answering reached here with no config reference table, sized the store
+ * from garbage and died three steps later as "torimem: FATAL: calloc size
+ * overflows", naming nothing (2026-12-01). A server that is merely not up yet
+ * never reaches this: its reads wait in the producer (src/web/torirs_js5.js,
+ * the native client's JS5 metadata barrier) and this task waits on them. What
+ * arrives here is an answer, and an answer without these is a broken cache
+ * or a producer that has given up for good.
+ */
+static void
+cfgstore_gather_die(char const* fmt, ...)
+{
+    va_list ap;
+
+    fputs("cfgstore: FATAL: ", stderr);
+    va_start(ap, fmt);
+    vfprintf(stderr, fmt, ap);
+    va_end(ap);
+    fputs("\n", stderr);
+    fflush(stderr);
+    abort();
+}
 
 /* One wave's answer, kept until the parent files every wave in order (the
  * waves land in any order; the store wants its containers in a fixed one). */
@@ -85,8 +115,13 @@ Task_Dat2CfgStoreWave_Run(
         struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
         /* A dead transport is the one failure the queue reports; the store
          * cannot be built without these bytes and every script reads it. */
-        assert(item->error_code == 0 && "cfgstore: a gather of the config store's groups failed");
-        assert(item->data);
+        if( item->error_code != 0 || !item->data || item->data_size < 4 )
+            cfgstore_gather_die(
+                "table %d groups %d..%d did not arrive (the reference table lists them): "
+                "the config store cannot be built",
+                (int)task->table_id,
+                first,
+                last);
         task->answer->table_id = (int)task->table_id;
         task->answer->first = first;
         task->answer->size = item->data_size;
@@ -247,14 +282,21 @@ Task_Dat2CfgStoreGather_Run(
         int const* groups;
         int const ngroups = CfgStore_ConfigGroups(&groups);
 
-        assert(configs && "cfgstore: the cache has no config reference table");
-        (void)configs;
+        if( !configs )
+            cfgstore_gather_die(
+                "no reference table for table %d (configs): the cache has none, or its "
+                "producer gave up for good; the config store cannot be built",
+                (int)RSCACHE_DAT2_TABLE_CONFIGS);
         assert(ngroups <= (int)(sizeof(task->config_ids) / sizeof(task->config_ids[0])));
         /* Every config group in its own wave: they are not adjacent ids. */
         for( int i = 0; i < ngroups; i++ )
         {
-            assert(RSCache_ReferenceTableHasArchive(configs, groups[i]) &&
-                   "cfgstore: a config group the store needs is not in the cache");
+            if( !RSCache_ReferenceTableHasArchive(configs, groups[i]) )
+                cfgstore_gather_die(
+                    "the reference table for table %d (configs) has no group %d, which "
+                    "the config store needs: a broken cache",
+                    (int)RSCACHE_DAT2_TABLE_CONFIGS,
+                    groups[i]);
             task->config_ids[i] = groups[i];
             assert(task->wave_count < CFGSTORE_GATHER_WAVES_MAX);
             (void)Task_Spawn(
