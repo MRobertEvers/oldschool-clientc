@@ -409,3 +409,11 @@ test-ws-frame
 test-zbuffer
 test-plugin-lua-api-inventory
 test-plugin-lua
+# Static, no build, under a second: every verb the quest driver defines
+# (script/plugins/quest_driver/*.lua) has exactly one conformance row in
+# test/quests/_conformance.lua, and both declared counts hold
+# (tools/quest_gate/verb_list.py --check). The conformance run itself is
+# minutes on a live client and stops at this same check, so a verb landed
+# without a row (drive.api, e253c9db0, 2026-12-02) was found only at the next
+# agent's proof run; here it fails in the commit that added it.
+check-quest-verbs
