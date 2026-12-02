@@ -3954,13 +3954,15 @@ ToriRSServer_SendMessageFriendchannel(
     const char* text)
 {
     struct RsprotBuf buf;
-    uint8_t packed[512];
+    uint8_t packed[CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
     int packed_len;
     const struct ToriRSServerWirePayload* pl = wire_payload(player);
 
     assert(player);
     assert(sender);
     assert(text);
+    /* What the server read, cut at the chatbox's length (handle_message_public). */
+    assert(strlen(text) <= CHAT_HUFFMAN_TEXT_MAX);
     if( !pl || !pl->message_friendchannel )
         return;
     packed_len = chat_huffman_pack(packed, (int)sizeof(packed), text);
@@ -4089,10 +4091,12 @@ ToriRSServer_SendMessagePrivate(
      * re-check, because a caller that made one up should fail visibly.
      */
     struct RsprotBuf buf;
-    uint8_t packed[512];
+    uint8_t packed[CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
     int packed_len;
 
     assert(text);
+    /* What the server read, cut at the chatbox's length (handle_message_private). */
+    assert(strlen(text) <= CHAT_HUFFMAN_TEXT_MAX);
     packed_len = chat_huffman_pack(packed, (int)sizeof(packed), text);
 
     open_packet(&buf, 16 + 13 + packed_len);

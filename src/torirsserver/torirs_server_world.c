@@ -15276,7 +15276,13 @@ handle_message_private(
     if( !ToriRSServer_FriendsSocialGate(player) )
         return;
 
-    text = chat_huffman_unpack(payload + 8, packed_len);
+    /* The packed cap above bounds the bytes, not the characters: 255 bytes of
+     * three-bit codes are 680 of them. The chatbox sends at most
+     * CHAT_HUFFMAN_TEXT_MAX, so that is what is read; a longer line, which only
+     * a modified client sends, is cut there as the client's own reader cuts
+     * its (deob Statics.method6719). Everything packed again from here on is
+     * bounded by it. */
+    text = chat_huffman_unpack_max(payload + 8, packed_len, CHAT_HUFFMAN_TEXT_MAX);
 
     target_player = social_player_by_name37(srv, target);
     if( target_player )
@@ -15298,13 +15304,13 @@ handle_message_private(
  * MESSAGE_PUBLIC: p1 colour, p1 effect, then the Huffman text -- the body a
  * wire's translator makes of OldSchool's MessagePublic (osrs239_inbound.c).
  *
- * The opposite decision to MESSAGE_PRIVATE above: the packed bytes are stored
- * and re-emitted verbatim rather than unpacked and re-packed. A public line is
- * not addressed to anybody, so there is no recipient to resolve and nothing for
- * the server to decide — and PLAYER_INFO's chat block carries exactly these
- * bytes, so a decode/encode round trip would be a Huffman table's worth of work
- * to arrive at the same buffer. (The reference does the same thing here, and
- * for the same reason: only the private path has an addressee to look up.)
+ * Read and packed again, as MESSAGE_PRIVATE above is. The packed bytes were
+ * relayed verbatim until 2026-12-02, and the bytes bound nothing: 200 'e' are
+ * 77 packed bytes, so a modified client's 200-character line went over every
+ * head in view, while an 80-character line of 22-bit codes (221 bytes) that
+ * the chatbox CAN type did not fit the 80-byte block and was refused without
+ * a word. Reading it bounds the characters at CHAT_HUFFMAN_TEXT_MAX, and the
+ * block is sized from that (CHAT_HUFFMAN_PACK_CAP).
  *
  * The sender is in its own view, so this is also the line's echo: the client
  * adds the chatbox row and the overhead bubble from the PLAYER_INFO block it
@@ -15378,7 +15384,7 @@ handle_message_public(
      */
     if( type == 2 )
     {
-        char* text = chat_huffman_unpack(payload + 3, packed_len);
+        char* text = chat_huffman_unpack_max(payload + 3, packed_len, CHAT_HUFFMAN_TEXT_MAX);
 
         if( srv->verbose )
             fprintf(stderr, "torirsserver: <- MESSAGE_PUBLIC friendschat \"%s\"\n", text);
@@ -15389,24 +15395,21 @@ handle_message_public(
     if( type == 3 )
         return;
 
-    if( packed_len > (int)sizeof(player->chat_data) )
-        return;
-    player->chat_colour_effect = (payload[1] << 8) | payload[2];
-    player->chat_type = player_chat_crown(player);
-    memcpy(player->chat_data, payload + 3, (size_t)packed_len);
-    player->chat_len = packed_len;
-    player->masks |= TORIRSSERVER_PMASK_CHAT;
-
-    if( srv->verbose )
     {
-        char* text = chat_huffman_unpack(payload + 3, packed_len);
+        char* text = chat_huffman_unpack_max(payload + 3, packed_len, CHAT_HUFFMAN_TEXT_MAX);
 
-        fprintf(
-            stderr,
-            "torirsserver: <- MESSAGE_PUBLIC colour=%d effect=%d \"%s\"\n",
-            payload[1],
-            payload[2],
-            text);
+        player->chat_colour_effect = (payload[1] << 8) | payload[2];
+        player->chat_type = player_chat_crown(player);
+        player->chat_len =
+            chat_huffman_pack(player->chat_data, (int)sizeof(player->chat_data), text);
+        player->masks |= TORIRSSERVER_PMASK_CHAT;
+        if( srv->verbose )
+            fprintf(
+                stderr,
+                "torirsserver: <- MESSAGE_PUBLIC colour=%d effect=%d \"%s\"\n",
+                payload[1],
+                payload[2],
+                text);
         ToriMem_Free(ToriMem_Net(), text); /* chat_huffman_unpack's */
     }
 }

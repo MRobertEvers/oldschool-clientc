@@ -2237,7 +2237,7 @@ d_say(lua_State* L)
 {
     struct ScriptBot* bot = bot_of(L);
     char const* text = luaL_checkstring(L, 1);
-    uint8_t payload[3 + 256];
+    uint8_t payload[3 + CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
     int packed_len;
 
     if( !chat_huffman_says(text) )

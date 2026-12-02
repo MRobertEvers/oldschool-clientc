@@ -117,6 +117,7 @@ struct RSCache_ServerPack;
 #include "torirs_server_zone.h"
 
 #include "engine/world_builder/collision_map.h"
+#include "net/chat_huffman.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -4695,7 +4696,10 @@ struct ToriRSServerPlayer
     int max_hitpoints;
     int chat_colour_effect;
     int chat_type;
-    uint8_t chat_data[80];
+    /** The line the server read, packed again by it: at most
+     *  CHAT_HUFFMAN_TEXT_MAX characters, every one of which may take a 22-bit
+     *  code, so 80 bytes would refuse an honest line (handle_message_public). */
+    uint8_t chat_data[CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
     int chat_len;
 
     /** Set after a teleport or a rebuild: the next PLAYER_INFO must carry an
