@@ -34,7 +34,6 @@
 #include <rscache.h>
 
 #include <datatypes/maps.h>
-#include <xtea_config.h>
 
 #include <assert.h>
 #include <limits.h>
@@ -151,11 +150,6 @@ static struct SceneSquare* g_square_at[SQUARE_GRID][SQUARE_GRID];
 static struct SceneSquare* g_square_slots[SQUARE_SLOTS];
 static int g_square_slot_generation[SQUARE_SLOTS];
 static int g_square_count;
-/* Where squares are read from: the cache directory the world builds with.
- * Remembered from the first window built; NULL means no collision anywhere
- * (the announced cacheless fallback). */
-static const char* g_cache_dir;
-static int g_cacheless;
 /* Told about every square that loads, so the world can replay its ZoneMap
  * records, restamp who stands there and reapply hull rules. */
 static ToriRSServerSceneSquareHook g_square_hook;
@@ -263,7 +257,7 @@ scene_windows_ensure(void)
     scene_area_ensure();
 }
 
-static void scene_instance_changed(int x0, int z0, int x1, int z1);
+static void scene_instance_changed(struct RSCache_Dat2Disk* disk, int x0, int z0, int x1, int z1);
 
 /*
  * The scratch area's fields under the names the build and stamp code was
@@ -1791,45 +1785,19 @@ ToriRSServer_SceneDebugSettings(int level, int x, int z)
 /* Build                                                               */
 /* ------------------------------------------------------------------ */
 
-static int
-open_disk(
-    const char* cache_dir,
-    struct RSCache_Dat2Disk** out_disk,
-    char* resolved,
-    size_t resolved_size)
-{
-    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
-
-    snprintf(resolved, resolved_size, "%s", cache_dir);
-    if( !disk )
-    {
-        /* Same ../ fallback as the other cache loaders: run from src/ or from
-         * the repo root. */
-        snprintf(resolved, resolved_size, "../%s", cache_dir);
-        disk = RSCache_Dat2DiskNewFromDirectory(resolved);
-    }
-    *out_disk = disk;
-    return disk != NULL;
-}
-
 /*
  * Everything both builds do before they diverge: throw the old scene away, set
- * the origin, open the cache and its keys, allocate collision, decode the loc
- * configs. Returns the opened disk, or NULL — in which case the scene is empty
- * and every tile stays walkable, which is the announced fallback.
+ * the origin, allocate collision. The squares are read from the server's own
+ * cache handle (struct ToriRSServer.cache), opened once for its lifetime; the
+ * map keys beside it were loaded with it. This used to open the whole cache
+ * directory, decode every reference table and reread xteas.json for each
+ * square: ~20 ms an open, 25 of them for one login's view.
  */
-static struct RSCache_Dat2Disk*
+static void
 scene_build_begin(
-    const char* cache_dir,
     int zone_x,
-    int zone_z,
-    struct RSCache* profile)
+    int zone_z)
 {
-    struct RSCache_Dat2Disk* disk;
-    char resolved[512];
-    char keys[600];
-
-    assert(profile);
     /* The scratch area is rebuilt; the store and the shared loc configs stay
      * exactly as they are. */
     scene_area_ensure();
@@ -1837,28 +1805,6 @@ scene_build_begin(
 
     g_base_x = (zone_x - 6) * 8;
     g_base_z = (zone_z - 6) * 8;
-
-    *profile = RSCache_ProfileZero();
-    profile->game = RSCACHE_GAME_OLDSCHOOL;
-    profile->epoch = RSCACHE_EPOCH_DAT2;
-    profile->revision = TORIRSSERVER_CACHE_REVISION;
-
-    if( !open_disk(cache_dir, &disk, resolved, sizeof(resolved)) )
-    {
-        fprintf(stderr,
-                "torirsserver: no cache at %s — collision disabled (walk through walls)\n",
-                cache_dir);
-        g_base_x = g_base_z = -1;
-        return NULL;
-    }
-    RSCache_Dat2DiskSetProfile(disk, profile);
-
-    /* The map archives are encrypted at this revision; the keys sit beside the
-     * cache, in the file the client reads. Loading them is global state in
-     * rscache, which is fine — the mock opens one cache. */
-    snprintf(keys, sizeof(keys), "%s/xteas.json", resolved);
-    if( !RSCache_XteaConfigLoadKeys(keys) )
-        fprintf(stderr, "torirsserver: no %s — encrypted map squares will not decode\n", keys);
 
     for( int level = 0; level < SCENE_LEVELS; level++ )
     {
@@ -1875,22 +1821,19 @@ scene_build_begin(
     /* Loc configs are loaded once at boot from the server pack
      * (ToriRSServer_SceneLocConfigsLoad) and shared by every window. */
     assert(g_loc_configs);
-    return disk;
 }
 
-static int
+static void
 area_build_cache(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z)
 {
-    struct RSCache profile;
-    struct RSCache_Dat2Disk* disk = scene_build_begin(cache_dir, zone_x, zone_z, &profile);
     int square_x0, square_x1, square_z0, square_z1;
     int locs_before;
 
-    if( !disk )
-        return 0;
+    assert(disk);
+    scene_build_begin(zone_x, zone_z);
 
     square_x0 = g_base_x >> 6;
     square_x1 = (g_base_x + SCENE_TILES - 1) >> 6;
@@ -1931,11 +1874,9 @@ area_build_cache(
     apply_bridges();
 
     locs_before = g_loc_count;
-    RSCache_Dat2DiskFree(disk);
     if( getenv("TORIRSSERVER_VERBOSE") )
         fprintf(stderr, "torirsserver: square area built at zone %d,%d (base %d,%d — %d locs)\n",
                 zone_x, zone_z, g_base_x, g_base_z, locs_before);
-    return 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2105,15 +2046,13 @@ window_source_squares(
     return count;
 }
 
-static int
+static void
 area_build_instance(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z,
     const struct ToriRSServerMapInstanceWindow* window)
 {
-    struct RSCache profile;
-    struct RSCache_Dat2Disk* disk;
     /* One per descriptor is the ceiling: every zone could name a different
      * square. In practice this is 1 to 4. */
     int square_x[TORIRSSERVER_MAPINSTANCE_LEVELS * TORIRSSERVER_MAPINSTANCE_SCENE_ZONES *
@@ -2123,10 +2062,9 @@ area_build_instance(
     int square_count;
     int locs_before;
 
+    assert(disk);
     assert(window);
-    disk = scene_build_begin(cache_dir, zone_x, zone_z, &profile);
-    if( !disk )
-        return 0;
+    scene_build_begin(zone_x, zone_z);
 
     square_count =
         window_source_squares(window, square_x, square_z, (int)(sizeof(square_x) / sizeof(*square_x)));
@@ -2193,13 +2131,11 @@ area_build_instance(
     apply_bridges();
 
     locs_before = g_loc_count;
-    RSCache_Dat2DiskFree(disk);
     if( getenv("TORIRSSERVER_VERBOSE") )
         fprintf(stderr,
                 "torirsserver: instanced square area built at zone %d,%d (base %d,%d — %d source "
                 "zones, %d locs)\n",
                 zone_x, zone_z, g_base_x, g_base_z, window->set_count, locs_before);
-    return 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2393,22 +2329,24 @@ square_take_neighbours(const struct SceneSquare* square)
         }
 }
 
-static int square_reload(int sx, int sz);
+static int square_reload(struct RSCache_Dat2Disk* disk, int sx, int sz);
 
 /* An instance was built or freed over these tiles: what the store holds there
  * was built from what used to be there. Rebuild every loaded square of it, in
  * place, keeping who holds it. */
 static void
 scene_instance_changed(
+    struct RSCache_Dat2Disk* disk,
     int x0,
     int z0,
     int x1,
     int z1)
 {
+    assert(disk);
     for( int sx = x0 >> 6; sx <= x1 >> 6; sx++ )
         for( int sz = z0 >> 6; sz <= z1 >> 6; sz++ )
             if( square_at(sx, sz) )
-                square_reload(sx, sz);
+                square_reload(disk, sx, sz);
 }
 
 /*
@@ -2489,6 +2427,7 @@ square_free(struct SceneSquare* square)
  */
 static struct SceneSquare*
 square_load(
+    struct RSCache_Dat2Disk* disk,
     int sx,
     int sz)
 {
@@ -2500,24 +2439,17 @@ square_load(
     int centre_x = sx * SQUARE_TILES + SQUARE_TILES / 2;
     int centre_z = sz * SQUARE_TILES + SQUARE_TILES / 2;
     int slot;
-    int built;
 
-    if( !g_cache_dir || g_cacheless )
-        return NULL;
+    assert(disk);
     if( ToriRSServer_MapInstanceFind(centre_x, centre_z) != 0 )
     {
         struct ToriRSServerMapInstanceWindow instance;
 
         ToriRSServer_MapInstanceWindow(zone_x, zone_z, &instance);
-        built = area_build_instance(g_cache_dir, zone_x, zone_z, &instance);
+        area_build_instance(disk, zone_x, zone_z, &instance);
     }
     else
-        built = area_build_cache(g_cache_dir, zone_x, zone_z);
-    if( !built )
-    {
-        g_cacheless = 1;
-        return NULL;
-    }
+        area_build_cache(disk, zone_x, zone_z);
     assert(g_base_x == sx * SQUARE_TILES - SQUARE_BUILD_MARGIN);
     assert(g_base_z == sz * SQUARE_TILES - SQUARE_BUILD_MARGIN);
 
@@ -2582,6 +2514,7 @@ square_load(
 
 static struct SceneSquare*
 square_acquire(
+    struct RSCache_Dat2Disk* disk,
     int sx,
     int sz)
 {
@@ -2591,9 +2524,7 @@ square_acquire(
         return NULL;
     square = g_square_at[sx][sz];
     if( !square )
-        square = square_load(sx, sz);
-    if( !square )
-        return NULL;
+        square = square_load(disk, sx, sz);
     square->interest++;
     square->linger_until = -1;
     return square;
@@ -2634,7 +2565,6 @@ ToriRSServer_SceneSquaresDropUnheld(void)
         if( square && square->interest == 0 )
             square_free(square);
     }
-    g_cacheless = 0;
 }
 
 int
@@ -2662,7 +2592,7 @@ ToriRSServer_SceneSetSquareHook(
  */
 static int
 window_attach(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z)
 {
@@ -2672,13 +2602,11 @@ window_attach(
     int base_x = (zone_x - 6) * 8;
     int base_z = (zone_z - 6) * 8;
 
-    assert(cache_dir);
-    if( !g_cache_dir )
-        g_cache_dir = cache_dir;
+    assert(disk);
     for( int sx = (base_x >> 6) - 1; sx <= ((base_x + SCENE_TILES - 1) >> 6) + 1; sx++ )
         for( int sz = (base_z >> 6) - 1; sz <= ((base_z + SCENE_TILES - 1) >> 6) + 1; sz++ )
         {
-            struct SceneSquare* square = square_acquire(sx, sz);
+            struct SceneSquare* square = square_acquire(disk, sx, sz);
 
             if( square )
             {
@@ -2690,15 +2618,6 @@ window_attach(
     memcpy(window->held, held, (size_t)count * sizeof(held[0]));
     window->held_count = count;
     window->build_count++;
-    if( g_cacheless )
-    {
-        fprintf(stderr,
-                "torirsserver: no cache at %s — collision disabled (walk through walls)\n",
-                cache_dir);
-        window->base_x = -1;
-        window->base_z = -1;
-        return 0;
-    }
     window->base_x = base_x;
     window->base_z = base_z;
     return 1;
@@ -2706,16 +2625,16 @@ window_attach(
 
 int
 ToriRSServer_SceneBuild(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z)
 {
-    return window_attach(cache_dir, zone_x, zone_z);
+    return window_attach(disk, zone_x, zone_z);
 }
 
 int
 ToriRSServer_SceneBuildInstance(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z,
     const struct ToriRSServerMapInstanceWindow* window)
@@ -2724,7 +2643,22 @@ ToriRSServer_SceneBuildInstance(
      * (square_load); the window only says where the view is. */
     assert(window);
     (void)window;
-    return window_attach(cache_dir, zone_x, zone_z);
+    return window_attach(disk, zone_x, zone_z);
+}
+
+int
+ToriRSServer_SceneBuildWithoutCache(void)
+{
+    struct ToriRSServerSceneWindow* window = ToriRSServer_SceneBoundWindow();
+
+    /* What a window over a cacheless world is: no squares, no collision, and
+     * a base that no tile is inside (ToriRSServer_CacheOpen said why, once). */
+    window_drop_squares(window);
+    window->held_count = 0;
+    window->build_count++;
+    window->base_x = -1;
+    window->base_z = -1;
+    return 0;
 }
 
 void
@@ -2760,7 +2694,6 @@ ToriRSServer_SceneWindowsShutdown(void)
         ToriMem_Free(ToriMem_ServerWorld(), g_area);
         g_area = NULL;
     }
-    g_cache_dir = NULL;
 }
 
 void
@@ -3984,7 +3917,7 @@ near_square_edge(
 
 int
 ToriRSServer_SceneDebugCompareFresh(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z,
     struct ToriRSServerSceneCompare* out)
@@ -3992,14 +3925,13 @@ ToriRSServer_SceneDebugCompareFresh(
     struct CollisionMap* fresh;
     int printed = 0;
 
-    assert(cache_dir);
+    assert(disk);
     assert(out);
     memset(out, 0, sizeof(*out));
     /* The reference: one area built straight from the cache with this view in
      * its interior, the way every window used to be -- one build stamping both
      * sides of every square edge inside it. */
-    if( !area_build_cache(cache_dir, zone_x, zone_z) )
-        return 0;
+    area_build_cache(disk, zone_x, zone_z);
     fresh = g_collision[0];
 
     for( int ax = 0; ax < SCENE_TILES; ax++ )
@@ -4106,7 +4038,7 @@ ToriRSServer_SceneDebugCompareFresh(
  */
 int
 ToriRSServer_SceneDebugCompareRoutes(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int zone_x,
     int zone_z,
     struct ToriRSServerSceneCompare* out)
@@ -4115,10 +4047,9 @@ ToriRSServer_SceneDebugCompareRoutes(
     struct CollisionNearestOpts nearest;
     int printed = 0;
 
-    assert(cache_dir);
+    assert(disk);
     assert(out);
-    if( !area_build_cache(cache_dir, zone_x, zone_z) )
-        return 0;
+    area_build_cache(disk, zone_x, zone_z);
     ToriRSServer_SceneOpNearestOpts(&nearest);
     for( int ax = LOC_REACH + 20; ax < SCENE_TILES - 20; ax += 3 )
         for( int az = LOC_REACH + 20; az < SCENE_TILES - 20; az += 3 )
@@ -4203,7 +4134,7 @@ ToriRSServer_SceneDebugFindEdgeLoc(
  */
 int
 ToriRSServer_SceneDebugCheckChange(
-    const char* cache_dir,
+    struct RSCache_Dat2Disk* disk,
     int x,
     int z,
     int level,
@@ -4215,10 +4146,9 @@ ToriRSServer_SceneDebugCheckChange(
     int mismatches = 0;
     int x0, z0, x1, z1;
 
-    assert(cache_dir);
+    assert(disk);
     /* Centred on the loc: zone origin so the area's base is 52 tiles west. */
-    if( !area_build_cache(cache_dir, ((x - 52) >> 3) + 6, ((z - 52) >> 3) + 6) )
-        return -1;
+    area_build_cache(disk, ((x - 52) >> 3) + 6, ((z - 52) >> 3) + 6);
     for( int i = 0; i < g_loc_count; i++ )
         if( g_locs[i].x == x && g_locs[i].z == z && g_locs[i].level == level &&
             g_locs[i].shape == shape && g_locs[i].is_static )
@@ -4263,10 +4193,12 @@ ToriRSServer_SceneDebugCheckChange(
  * it: what a square goes through when it lingers out and is needed again. */
 int
 ToriRSServer_SceneDebugReloadSquare(
+    struct RSCache_Dat2Disk* disk,
     int sx,
     int sz)
 {
-    return square_reload(sx, sz);
+    assert(disk);
+    return square_reload(disk, sx, sz);
 }
 
 /*
@@ -4283,6 +4215,7 @@ ToriRSServer_SceneDebugReloadSquare(
  */
 int
 ToriRSServer_SceneReloadSquares(
+    struct RSCache_Dat2Disk* disk,
     const int* map_x,
     const int* map_z,
     int count,
@@ -4297,6 +4230,7 @@ ToriRSServer_SceneReloadSquares(
             *out_resident = 0;
         return 0;
     }
+    assert(disk);
     assert(map_x);
     assert(map_z);
     for( int i = 0; i < count; i++ )
@@ -4307,7 +4241,7 @@ ToriRSServer_SceneReloadSquares(
             continue;
         }
         resident++;
-        if( square_reload(map_x[i], map_z[i]) )
+        if( square_reload(disk, map_x[i], map_z[i]) )
             reloaded++;
         else
             fprintf(stderr, "torirsserver: reload: m%d_%d did not load again from the cache\n",
@@ -4338,6 +4272,7 @@ ToriRSServer_SceneWindowCoversSquare(
 
 static int
 square_reload(
+    struct RSCache_Dat2Disk* disk,
     int sx,
     int sz)
 {
@@ -4365,9 +4300,7 @@ square_reload(
     square->interest = 0;
     square_revert_edges(square);
     square_free(square);
-    again = square_load(sx, sz);
-    if( !again )
-        return 0;
+    again = square_load(disk, sx, sz);
     again->interest = interest;
     for( int i = 0; i < holder_count; i++ )
         holders[i]->held[holder_slot[i]] = again;

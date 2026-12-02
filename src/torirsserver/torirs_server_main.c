@@ -927,6 +927,10 @@ main(
      * boot that defined them has run. */
     ToriRSServer_ShopSeed(&srv);
 
+    /* The world's cache, once, for the life of the process: every module that
+     * reads map squares, fonts or configs reads them through srv.cache. */
+    ToriRSServer_CacheOpen(&srv, config.cache_dir);
+
     /*
      * Compile-check and load the script pack now, not at first login.
      *
@@ -948,6 +952,7 @@ main(
         ToriRSServer_ContainerShutdown(&srv);
         ToriRSServer_ScriptsFree(&srv);
         ToriRSServer_WorldShutdown(&srv);
+        ToriRSServer_CacheClose(&srv);
         ToriRSServer_BootFree();
         ToriMem_Shutdown();
         return status;
@@ -961,6 +966,7 @@ main(
         ToriRSServer_ContainerShutdown(&srv);
         ToriRSServer_ScriptsFree(&srv);
         ToriRSServer_WorldShutdown(&srv);
+        ToriRSServer_CacheClose(&srv);
         ToriRSServer_BootFree();
         ToriMem_Shutdown();
         return status;
@@ -986,6 +992,7 @@ main(
     ToriRSServer_ContainerShutdown(&srv);
     ToriRSServer_ScriptsFree(&srv);
     ToriRSServer_WorldShutdown(&srv);
+    ToriRSServer_CacheClose(&srv);
     ToriRSServer_SessionJs5Release();
     ToriRSServer_BootFree();
     close(listener);

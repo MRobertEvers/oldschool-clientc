@@ -20,6 +20,7 @@
  */
 
 #include "torirs_server_scene.h"
+#include "test_server_cache.h"
 
 #include "engine/world_builder/collision_map.h"
 
@@ -65,7 +66,7 @@ standable(struct CollisionMap* cm, int local_x, int local_z)
  */
 int
 ToriRSServer_VarbitGet(
-    struct ToriRSServerPlayer* player,
+    const struct ToriRSServerPlayer* player,
     int varbit_id)
 {
     (void)player;
@@ -77,6 +78,7 @@ int
 main(int argc, char** argv)
 {
     const char* cache_dir;
+    struct RSCache_Dat2Disk* disk;
     int x, z, level, radius = 0;
     int origin_x, origin_z;
     struct CollisionMap* cm;
@@ -93,7 +95,13 @@ main(int argc, char** argv)
     if( argc > 5 )
         radius = atoi(argv[5]);
 
-    if( !ToriRSServer_SceneBuild(cache_dir, x >> 3, z >> 3) )
+    disk = TestServerCache_Open(cache_dir);
+    if( !disk )
+    {
+        fprintf(stderr, "walkable_probe: no cache at %s\n", cache_dir);
+        return 1;
+    }
+    if( !ToriRSServer_SceneBuild(disk, x >> 3, z >> 3) )
     {
         fprintf(stderr, "walkable_probe: could not build a scene at %d,%d\n", x, z);
         return 1;

@@ -357,6 +357,7 @@ ToriRSServer_BootFree(void)
     ToriRSServer_HealthbarInfoFree();
     ToriRSServer_BankFree();
     ToriRSServer_ShopReset();
-    ToriRSServer_VesselConfigsFree();
+    /* The vessel configs are the cache's, freed with it
+     * (ToriRSServer_CacheClose). */
     ToriRSServer_ContentFree();
 }

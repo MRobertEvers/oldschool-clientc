@@ -215,6 +215,10 @@ ToriRSServer_EmbedStart(char const* rev_name)
         embed->srv.wire = wire;
         fprintf(stderr, "torirsserver: embedded wire %s\n", wire->name);
     }
+    /* The world's cache, once, for this embedded server's life (it starts
+     * with the session and stops with it): every module reads through
+     * embed->srv.cache. */
+    ToriRSServer_CacheOpen(&embed->srv, embed->config.cache_dir);
 
     g_embed_live = 1;
 
@@ -394,6 +398,7 @@ ToriRSServer_EmbedStop(struct ToriRSServerEmbed* embed)
     /* The world dies with the session it served (net_transport_embed.c): its
      * zones, scene windows and spawn marks, which only a reset released. */
     ToriRSServer_WorldShutdown(&embed->srv);
+    ToriRSServer_CacheClose(&embed->srv);
     ToriRSServer_SessionJs5Release();
     ToriRSServer_BootFree();
 

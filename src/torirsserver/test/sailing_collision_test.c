@@ -5,6 +5,7 @@
 #include "torirs_server_servpack.h"
 #include "torirs_server_mapinstance.h"
 #include "torirs_server_vessel.h"
+#include "test_server_cache.h"
 #include "world/wev.h"
 #include "toridraw_math.h"
 
@@ -24,9 +25,8 @@ static const int ocean_z = 3160;
 /* Link seams outside this test's map/mover scope. */
 int ToriRSServer_VarbitGet(const struct ToriRSServerPlayer* player, int id)
 { (void)player; (void)id; return 0; }
-const char* ToriRSServer_WorldCacheDir(void) { return cache_dir; }
 int ToriRSServer_WorldMapInstanceFree(struct ToriRSServer* srv, int handle)
-{ (void)srv; return ToriRSServer_MapInstanceFree(handle); }
+{ return ToriRSServer_MapInstanceFree(srv->cache, handle); }
 void ToriRSServer_WorldSetActive(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
 { srv->active_player = player; }
 void ToriRSServer_WorldTeleport(struct ToriRSServer* srv, int level, int x, int z)
@@ -92,7 +92,12 @@ int main(int argc, char** argv)
     ToriDraw_InitMath();
     if( argc > 1 ) cache_dir = argv[1];
     load_loc_configs();
-    CHECK(ToriRSServer_SceneBuild(cache_dir, ocean_x >> 3, ocean_z >> 3), "ocean cache scene builds");
+    /* The test's own server owns its cache, as the real one does. */
+    srv->cache = TestServerCache_Open(cache_dir);
+    if( !srv->cache )
+    { fprintf(stderr, "sailing_collision_test: no cache at %s\n", cache_dir); return 1; }
+    ToriRSServer_VesselConfigsLoad(srv->cache);
+    CHECK(ToriRSServer_SceneBuild(srv->cache, ocean_x >> 3, ocean_z >> 3), "ocean cache scene builds");
     if( !ToriRSServer_SceneBoatCollision(0) ) return 1;
     CHECK(ToriRSServer_SceneBoatCollision(0) != ToriRSServer_SceneCollision(0),
           "player and boat maps have independent storage");
@@ -170,7 +175,7 @@ int main(int argc, char** argv)
         int bx = 0, bz = 0, x0 = 0, z0 = 0, x1 = 0, z1 = 0;
         boat = fixture(srv, config, lengths[config], 0);
         boat->config_id = config;
-        boat->instance = ToriRSServer_MapInstanceAlloc(cache_dir, 1, (lengths[config] + 7) / 8);
+        boat->instance = ToriRSServer_MapInstanceAlloc(srv->cache, 1, (lengths[config] + 7) / 8);
         CHECK(boat->instance > 0 && ToriRSServer_MapInstanceBase(boat->instance, &bx, &bz),
               "native deck footprint fixture reserves pool tiles");
         CHECK(ToriRSServer_VesselDeckWalkBounds(boat, &x0, &z0, &x1, &z1) &&
@@ -181,7 +186,7 @@ int main(int argc, char** argv)
                   "Sloop navigation bow buffer is excluded from player planking");
         fprintf(stderr, "deck walk config%d local %d,%d..%d,%d (exclusive)\n",
                 config, x0 - bx, z0 - bz, x1 - bx, z1 - bz);
-        ToriRSServer_MapInstanceFree(boat->instance);
+        ToriRSServer_MapInstanceFree(srv->cache, boat->instance);
     }
     boat = fixture(srv, 8, 8, 0);
     boat->config_id = 2;
@@ -342,12 +347,12 @@ int main(int argc, char** argv)
           "movement also respects a reduced native speed cap");
 
     boat = fixture(srv, 1, 3, 1024);
-    CHECK(ToriRSServer_SceneBuild(cache_dir, (ocean_x + 8) >> 3, ocean_z >> 3), "overlapping scene rebuild succeeds");
+    CHECK(ToriRSServer_SceneBuild(srv->cache, (ocean_x + 8) >> 3, ocean_z >> 3), "overlapping scene rebuild succeeds");
     ToriRSServer_VesselTickAll(srv);
     CHECK(boat->fine_z == ocean_z * 128 + 128 && boat->state == TORIRSSERVER_VESSEL_HEADING,
           "rebuild retains boat ocean without restamping");
 
-    CHECK(ToriRSServer_SceneBuild(cache_dir, 3222 >> 3, 3218 >> 3), "inland scene builds");
+    CHECK(ToriRSServer_SceneBuild(srv->cache, 3222 >> 3, 3218 >> 3), "inland scene builds");
     CHECK(!ToriRSServer_VesselTileSailable(0, 3222, 3218), "ordinary inland ground is not sailable");
     {
         struct CollisionMap* player_map = ToriRSServer_SceneCollision(0);

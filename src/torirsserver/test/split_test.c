@@ -24,6 +24,7 @@
  */
 
 #include "torirs_server.h"
+#include "test_server_cache.h"
 
 #include "ssvm.h"
 
@@ -40,15 +41,12 @@
 #define JOURNAL_LINES 210
 
 /*
- * The two seams `torirs_server_split.c` reaches out through. Supplying them here
- * rather than linking the world and the VM is what keeps this an instant test:
- * neither one takes part in any assertion below.
+ * The seam `torirs_server_split.c` reaches out through. Supplying it here
+ * rather than linking the VM is what keeps this an instant test: it takes no
+ * part in any assertion below. The fonts come from the test's own handle on
+ * the server's default cache, opened once in main.
  */
-const char*
-ToriRSServer_WorldCacheDir(void)
-{
-    return TORIRSSERVER_CACHE_DIR_DEFAULT;
-}
+static struct RSCache_Dat2Disk* g_disk;
 
 void
 SSVM_Abort(struct SSVM_State* state, const char* fmt, ...)
@@ -98,7 +96,7 @@ static void
 test_journal(struct SSVM_State* state)
 {
     printf("\n-- The Restless Ghost, after speaking to the ghost --\n");
-    if( !ToriRSServer_SplitInit(state, RestlessGhost, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
+    if( !ToriRSServer_SplitInit(state, g_disk, RestlessGhost, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
     {
         printf("FAIL split_init: %s\n", state->err.message);
         Failures++;
@@ -147,7 +145,7 @@ test_soft_wrap(struct SSVM_State* state)
         "has to find a space to cut on rather than a pipe.";
 
     printf("\n-- soft wrap, colour open across the break --\n");
-    if( !ToriRSServer_SplitInit(state, text, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
+    if( !ToriRSServer_SplitInit(state, g_disk, text, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
     {
         printf("FAIL split_init: %s\n", state->err.message);
         Failures++;
@@ -169,7 +167,7 @@ test_no_leak_without_close(struct SSVM_State* state)
     /* `<str>` with no `</str>`, the shape all journal content uses, and a hard
      * break straight after it. */
     printf("\n-- an unclosed <str> ends at its own hard break --\n");
-    if( !ToriRSServer_SplitInit(state, "<str>done|next", JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
+    if( !ToriRSServer_SplitInit(state, g_disk, "<str>done|next", JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
     {
         printf("FAIL split_init: %s\n", state->err.message);
         Failures++;
@@ -196,7 +194,7 @@ test_own_colour_wins(struct SSVM_State* state)
         "after";
 
     printf("\n-- a row that opens its own colour --\n");
-    if( !ToriRSServer_SplitInit(state, text, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
+    if( !ToriRSServer_SplitInit(state, g_disk, text, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
     {
         printf("FAIL split_init: %s\n", state->err.message);
         Failures++;
@@ -226,7 +224,7 @@ test_wrap_restates_colour(struct SSVM_State* state)
         "<col=000080>I need to talk to the <col=800000>Seer<col=000080> again now I've caught the first <col=800000>Kharid Scorpion.";
 
     printf("\n-- a wrap before a row's own colour --\n");
-    if( !ToriRSServer_SplitInit(state, text, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
+    if( !ToriRSServer_SplitInit(state, g_disk, text, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
     {
         printf("FAIL split_init: %s\n", state->err.message);
         Failures++;
@@ -255,7 +253,7 @@ test_blank_row_carries_nothing(struct SSVM_State* state)
         "<col=000080>I have offered to help <col=800000>Denulth<col=000080> the door.||<str>The equipment room guard";
 
     printf("\n-- a blank row between paragraphs --\n");
-    if( !ToriRSServer_SplitInit(state, text, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
+    if( !ToriRSServer_SplitInit(state, g_disk, text, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
     {
         printf("FAIL split_init: %s\n", state->err.message);
         Failures++;
@@ -273,7 +271,7 @@ test_blank_row_carries_nothing(struct SSVM_State* state)
     static const char* const items = "<col=800000>Ten loaves of bread.|<str>Ten cooked trout.";
 
     printf("\n-- a struck row after a coloured one --\n");
-    if( !ToriRSServer_SplitInit(state, items, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
+    if( !ToriRSServer_SplitInit(state, g_disk, items, JOURNAL_WIDTH, JOURNAL_LINES, JOURNAL_FONT) )
     {
         printf("FAIL split_init: %s\n", state->err.message);
         Failures++;
@@ -289,12 +287,14 @@ main(void)
 {
     struct SSVM_State* state = calloc(1, sizeof(*state));
 
-    if( !state )
+    assert(state);
+    SSVM_StrPoolInit(&state->pool);
+    g_disk = TestServerCache_Open(TORIRSSERVER_CACHE_DIR_DEFAULT);
+    if( !g_disk )
     {
-        printf("FAIL out of memory\n");
+        printf("FAIL no cache at %s\n", TORIRSSERVER_CACHE_DIR_DEFAULT);
         return 1;
     }
-    SSVM_StrPoolInit(&state->pool);
 
     test_journal(state);
     test_soft_wrap(state);
@@ -305,6 +305,7 @@ main(void)
 
     SSVM_StrPoolFree(&state->pool);
     free(state);
+    RSCache_Dat2DiskFree(g_disk);
 
     printf("\n%s (%d failure%s)\n", Failures ? "FAILED" : "PASSED", Failures,
            Failures == 1 ? "" : "s");

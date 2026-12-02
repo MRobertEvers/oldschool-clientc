@@ -339,7 +339,7 @@ selftest_sailing_multiplayer(struct ToriRSServer* srv, struct ToriRSServerPlayer
     ToriRSServer_MapInstanceBase(boat->instance, &bx, &bz);
     for( int zz = 0; zz < 2; ++zz )
         ToriRSServer_MapInstanceSetchunk(boat->instance, 0, 0, zz, 3216, 3216, 0, 0);
-    ToriRSServer_MapInstanceBuild(boat->instance);
+    ToriRSServer_MapInstanceBuild(srv->cache, boat->instance);
     ToriRSServer_WorldMapInstanceBuilt(srv, boat->instance);
     struct ToriRSServerPlayer* rider = ToriRSServer_WorldAddPlayer(srv, NULL);
     struct ToriRSServerPlayer* guest = ToriRSServer_WorldAddPlayer(srv, NULL);
@@ -377,7 +377,7 @@ selftest_sailing_multiplayer(struct ToriRSServer* srv, struct ToriRSServerPlayer
             int ox, oz;
             ToriRSServer_MapInstanceBase(other->instance, &ox, &oz);
             ToriRSServer_MapInstanceSetchunk(other->instance, 0, 0, 0, 3216, 3216, 0, 0);
-            ToriRSServer_MapInstanceBuild(other->instance);
+            ToriRSServer_MapInstanceBuild(srv->cache, other->instance);
             ToriRSServer_WorldMapInstanceBuilt(srv, other->instance);
             struct ToriRSServerLocOps ops;
             ToriRSServer_LocOpsDefault(&ops);
@@ -740,7 +740,7 @@ selftest_sailing_capacity(struct ToriRSServer* srv, struct ToriRSServerPlayer* p
                    "a real vessel instance per deck window coexists");
     for( int i = 0; i < TORIRSSERVER_PLAYER_MAX; ++i )
     {
-        other_instances[i] = ToriRSServer_MapInstanceAlloc(ToriRSServer_WorldCacheDir(), 1, 1);
+        other_instances[i] = ToriRSServer_MapInstanceAlloc(srv->cache, 1, 1);
         SELFTEST_CHECK(other_instances[i] > 0, "player activity instance %d remains available alongside every boat", i + 1);
     }
     int allocated = ToriRSServer_MapInstanceLiveCount();
