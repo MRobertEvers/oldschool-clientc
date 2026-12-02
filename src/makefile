@@ -1746,7 +1746,7 @@ $(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WE
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out -flto -flto=thin -flto=auto -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ \
 		$(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) taskworker/test/taskworker_web_test.c \
-		perf/torirs_perf.c $(WEB_WORKER_OBJS) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
+		$(WEB_WORKER_OBJS) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
 		-sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
 		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
 		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
