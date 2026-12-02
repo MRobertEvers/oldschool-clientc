@@ -440,7 +440,12 @@ main(
     /* The editor server starts its children through the host's spawner, as
      * the client and torirsmaped hand it theirs (torirs_maped_build.h). */
     ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
-    unsetenv("TORIRSMAPED_LIVE_DIR");
+    /* Set but empty: ToriRSMapEd_Open binds no default lane or live link
+     * (ToriRSMapEd_BindLiveFromEnv), so the link bound below is the first,
+     * not a replacement -- a replaced link starts the panel at "detached:
+     * the live link was replaced", and the status label is found by its
+     * "detached". */
+    setenv("TORIRSMAPED_LIVE_DIR", "", 1);
     unsetenv("MOCK_PEER_TICKET");
     snprintf(content, sizeof(content), "%s/content", scratch);
     snprintf(live, sizeof(live), "%s/live", scratch);
