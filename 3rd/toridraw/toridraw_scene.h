@@ -699,6 +699,43 @@ ToriDraw_SceneStageGpu(
     uint64_t* out_cap);
 
 /**
+ * The world job's word that a staged build of about `records` records is
+ * coming (0: none, or no longer): said at the REBUILD, once the job has asked
+ * the memory cap and the stage is allowed, again with the real count when the
+ * build is known, and 0 when the job ends, is cancelled or superseded. A
+ * retained renderer with a GPU pool makes the stage's arenas from it ahead of
+ * the stage (trspk_bake's pool), so the bake finds them ready. Only a hint:
+ * nothing is staged by it.
+ */
+void
+ToriDraw_SceneSetStageExpected(
+    struct ToriDraw_Scene* scene,
+    int records);
+
+int
+ToriDraw_SceneStageExpected(const struct ToriDraw_Scene* scene);
+
+/**
+ * The app's rules for the renderer's GPU pool, said at init. `cap`: a cap on
+ * the two scenes' world bytes the app holds the stage decision to besides
+ * the renderer's own (a phone's device cap; 0 none) -- the pool keeps no more
+ * than it allows. `keep`: the pool keeps a second scene's arenas at rest and
+ * makes a stage's ahead of it (TORIRS_REBUILD_EARLY_ARENAS=0 turns it off:
+ * the pool then makes them one a step while the stage is open, as before).
+ */
+void
+ToriDraw_SceneSetStagePoolPolicy(
+    struct ToriDraw_Scene* scene,
+    uint64_t cap,
+    bool keep);
+
+void
+ToriDraw_SceneStagePoolPolicy(
+    const struct ToriDraw_Scene* scene,
+    uint64_t* out_cap,
+    bool* out_keep);
+
+/**
  * The renderer is being replaced (a live renderer switch): the stage it held
  * goes with it. The stage is forgotten -- its pool's adoption sends an
  * ordinary BATCH_BEGIN .. END instead of a SWAP the next renderer could not

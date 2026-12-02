@@ -3369,7 +3369,8 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
     /* The world build's two sides (struct ES2StaticBatch); the drawn one is
      * side 0 until the first swap. */
     trspk_world_build_init_paged(&renderer->build, TRSPK_VERTEX_FORMAT_GLES2_OS1,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us());
+        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
+        TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     renderer->static_batches = (struct ES2StaticBatch*)ToriMem_Calloc(
         ToriMem_Renderer(), 2u, sizeof(*renderer->static_batches));
     assert(renderer->static_batches);

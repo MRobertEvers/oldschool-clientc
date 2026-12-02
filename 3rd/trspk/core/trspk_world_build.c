@@ -38,9 +38,13 @@ trspk_world_build_init_common(
     bool paged,
     enum TRSPK_VertexFormat format,
     const char* prep_target_us,
-    const char* prep_slice_us)
+    const char* prep_slice_us,
+    uint64_t default_target_us,
+    uint64_t default_slice_us)
 {
     assert(build);
+    assert(default_target_us > 0u);
+    assert(default_slice_us > 0u);
     memset(build, 0, sizeof(*build));
     build->paged = paged;
     build->format = format;
@@ -48,9 +52,9 @@ trspk_world_build_init_common(
     build->world.batch_id = -1;
     build->stage.batch_id = -1;
     build->prep_target_us =
-        prep_target_us && prep_target_us[0] ? strtoull(prep_target_us, NULL, 0) : 6000u;
+        prep_target_us && prep_target_us[0] ? strtoull(prep_target_us, NULL, 0) : default_target_us;
     build->prep_slice_us =
-        prep_slice_us && prep_slice_us[0] ? strtoull(prep_slice_us, NULL, 0) : 4000u;
+        prep_slice_us && prep_slice_us[0] ? strtoull(prep_slice_us, NULL, 0) : default_slice_us;
     build->prep_floor_us = 2000u;
     build->prep_inplace_us = 10000u;
 }
@@ -60,9 +64,12 @@ trspk_world_build_init(
     struct TRSPK_WorldBuild* build,
     enum TRSPK_VertexFormat format,
     const char* prep_target_us,
-    const char* prep_slice_us)
+    const char* prep_slice_us,
+    uint64_t default_target_us,
+    uint64_t default_slice_us)
 {
-    trspk_world_build_init_common(build, false, format, prep_target_us, prep_slice_us);
+    trspk_world_build_init_common(
+        build, false, format, prep_target_us, prep_slice_us, default_target_us, default_slice_us);
 }
 
 void
@@ -70,9 +77,12 @@ trspk_world_build_init_paged(
     struct TRSPK_WorldBuild* build,
     enum TRSPK_VertexFormat format,
     const char* prep_target_us,
-    const char* prep_slice_us)
+    const char* prep_slice_us,
+    uint64_t default_target_us,
+    uint64_t default_slice_us)
 {
-    trspk_world_build_init_common(build, true, format, prep_target_us, prep_slice_us);
+    trspk_world_build_init_common(
+        build, true, format, prep_target_us, prep_slice_us, default_target_us, default_slice_us);
 }
 
 static void

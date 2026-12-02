@@ -6161,7 +6161,8 @@ gl3_renderer_new(
     }
 
     trspk_world_build_init(&renderer->build, renderer->vertex_format,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us());
+        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
+        TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     gl3_bake_init(renderer);
     renderer->groups[TRSPK_VBO_GROUP_WORLD].vbo_cpu = trspk_batch32_vbo(renderer->build.world.batch);
 

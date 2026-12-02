@@ -1686,7 +1686,14 @@ es3_world_stage_begin(
     renderer->stage_prefill_frames = 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
-        es3_report_line("es3_world: stage_begin id=%d", batch_id);
+        es3_report_line("es3_world: stage_begin id=%d pool made=%u staged=%u floor=%u deleted=%u spares=%u pool_mb=%llu",
+            batch_id,
+            renderer->bake.pool.arenas_made,
+            renderer->bake.pool.arenas_made_staged,
+            renderer->bake.pool.arenas_made_floor,
+            renderer->bake.pool.arenas_deleted,
+            renderer->bake.pool.spare_arena_count,
+            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
 }
 
 /*
@@ -3781,7 +3788,8 @@ es3_renderer_new(
         renderer->tile_anim[tile] = (uint16_t)(TRSPK_VERTEX_GLES2_ANIM_STILL | (TRSPK_VERTEX_GLES2_ANIM_STILL << 8));
     trspk_pose_table_init(&renderer->poses);
     trspk_world_build_init(&renderer->build, renderer->vertex_format,
-        torirs_env_prep_target_us(), torirs_env_prep_slice_us());
+        torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
+        TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     {
         char const* timing = torirs_env_rebuild_timing();
         renderer->rebuild_log = timing && timing[0] && timing[0] != '0';
