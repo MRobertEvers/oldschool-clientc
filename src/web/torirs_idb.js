@@ -219,6 +219,62 @@
     }
   }
 
+  /*
+   * Single group reads are POOLED: every groupGet asked before the event
+   * loop's next task (the window: this task and its microtasks -- one
+   * Process of the IO executor issues a whole batch of items, each awaiting
+   * a little before it reaches here) is read on ONE readonly transaction.
+   * A transaction apiece made a rebuild's few hundred model reads a few
+   * hundred storage round trips. Each caller still gets its own answer.
+   */
+  let readPool = [];
+  let readPoolQueued = false;
+  let readChannel = null;
+  const readStats = { gets: 0, transactions: 0 };
+
+  function flushReadPool() {
+    const reads = readPool;
+    readPool = [];
+    readPoolQueued = false;
+    if (reads.length === 0) { return; }
+    lastReadAt = nowMs();
+    readStats.transactions++;
+    db().then(handle => {
+      if (!handle) { reads.forEach(r => r.resolve(null)); return; }
+      let tx;
+      try {
+        tx = handle.transaction(['groups'], 'readonly');
+        const store = tx.objectStore('groups');
+        for (const r of reads) {
+          const request = store.get(r.key);
+          request.onsuccess = () => r.resolve(request.result || null);
+          request.onerror = () => r.resolve(null);
+        }
+      } catch (err) {
+        reads.forEach(r => r.resolve(null));
+        return;
+      }
+      /* An aborted transaction leaves its unanswered gets: none is kept
+       * waiting (a second resolve is ignored). */
+      tx.onabort = () => reads.forEach(r => r.resolve(null));
+    }, () => reads.forEach(r => r.resolve(null)));
+  }
+
+  function pooledGroupRow(key) {
+    readStats.gets++;
+    return new Promise(resolve => {
+      readPool.push({ key: key, resolve: resolve });
+      if (readPoolQueued) { return; }
+      readPoolQueued = true;
+      if (!readChannel && typeof MessageChannel === 'function') {
+        readChannel = new MessageChannel();
+        readChannel.port1.onmessage = flushReadPool;
+      }
+      if (readChannel) { readChannel.port2.postMessage(0); }
+      else { setTimeout(flushReadPool, 0); }
+    });
+  }
+
   /* Stored as ArrayBuffer (structured clone would otherwise serialise the whole
    * wasm heap behind a Uint8Array view); handed out as Uint8Array. */
   const asBytes = (d) => (d ? new Uint8Array(d) : null);
@@ -370,8 +426,13 @@
       /* Queued, not yet committed: the write is the answer. */
       const queued = groupQueue.get(key);
       if (queued) { return asBytes(queued.d); }
-      const row = await get('groups', key);
+      const row = await pooledGroupRow(key);
       return row ? asBytes(row.d) : null;
+    },
+
+    /** The pooled single reads: gets asked and transactions made. */
+    readStats() {
+      return { gets: readStats.gets, transactions: readStats.transactions };
     },
 
     /*
