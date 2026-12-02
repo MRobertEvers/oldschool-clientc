@@ -102,6 +102,8 @@ typedef struct TRSPK_UboWorld
      * start here (shaders/vertex_os241tfa.glsl; the other programs' block
      * stops before it). std140 puts this vec4 at 144. */
     float uEye[4];
+    /* Not in this struct but in its buffer, at 160: the Post-TFA program's
+     * slot table (tex_slot_info, 2 KB), sent only when it changes. */
 } TRSPK_UboWorld;
 
 /* Preferred atlas: 4096^2 / 128 = 32x32 = 1024 slots. Falls back to 2048/16/256
@@ -357,6 +359,20 @@ struct GL3Batch2DState
     bool scissor_set;
 };
 
+/* Where a Post-TFA world record's PROJECTOR faces are (opengl3_os241tfa_vertex.h):
+ * `faces` of them from vertex `first` of the build's projector stream (the
+ * build's buffer read at the projector stride), and per face its rank among
+ * them (face f with rank r is vertices first + 3r) or
+ * GL3_PROJECTOR_RANK_NONE for a face in the common stream. faces 0: none,
+ * rank NULL. */
+struct GL3WorldProjector
+{
+    uint32_t first;
+    uint32_t faces;
+    uint16_t* rank;
+};
+#define GL3_PROJECTOR_RANK_NONE 0xFFFFu
+
 struct GL3ModelGroup
 {
     struct TRSPK_VBO* vbo_cpu;
@@ -366,7 +382,19 @@ struct GL3ModelGroup
     struct TRSPK_Triangles triangles;
     GLuint vao;
     bool reset_each_frame;
+    /* A Post-TFA world build's group (the drawn one and the stage) only: the
+     * same buffer read as PROJECTOR vertices (TRSPK_VBO_GROUP_WORLD_PROJECTOR
+     * draws with it), and per pose entry of the build (its Batch32 entry
+     * index) where its projector faces are. They go with the group when the
+     * stage is swapped in. */
+    GLuint projector_vao;
+    struct GL3WorldProjector* projectors;
+    uint32_t projector_cap;
 };
+
+/* The groups the renderer owns a buffer for: the arenas and the world build.
+ * TRSPK_VBO_GROUP_WORLD_PROJECTOR is a second view of the world build's. */
+#define GL3_GROUP_COUNT (TRSPK_VBO_GROUP_WORLD + 1u)
 
 struct ToriPlatformSDL2_Renderer_GL3
 {
@@ -489,6 +517,13 @@ struct ToriPlatformSDL2_Renderer_GL3
     uint32_t tex_slot_next;
     /* Track which atlas slots actually have decoded texels. */
     uint8_t tex_resident[TRSPK_GL3_TEX_CAP_MAX];
+    /* Post-TFA OSRS: per atlas slot, what its vertex used to carry -- the
+     * texture's scroll code (bits 0..9), cutout (bit 14), landed (bit 15) --
+     * read by the vertex stage from the world block's buffer, after
+     * TRSPK_UboWorld (`ubo_bytes` covers it), sent when it changed
+     * (gl3_slot_table_upload). */
+    uint16_t tex_slot_info[TRSPK_GL3_TEX_CAP_MAX];
+    bool tex_slot_info_dirty;
 
     /* One buffer per draw binding, indexed by it:
      *   STATIC   retained models (MODEL_LOAD, ANIM_LOAD's prebaked poses),
@@ -496,8 +531,22 @@ struct ToriPlatformSDL2_Renderer_GL3
      *   DYNAMIC  the per-frame buffer, reset at BEGIN_3D
      *   WORLD    the world build; vbo_cpu is `world`'s VBO (not owned, no
      *            arena), uploaded once per build */
-    struct GL3ModelGroup groups[TRSPK_DRAW_GROUP_COUNT];
+    struct GL3ModelGroup groups[GL3_GROUP_COUNT];
     uint32_t gpu_ibo_capacity;
+    /* The model groups' vertex (STATIC and DYNAMIC): the world's, except on
+     * Post-TFA OSRS, whose groups take its PROJECTOR vertex for every face. */
+    enum TRSPK_VertexFormat group_vertex_format;
+    uint32_t group_vertex_size;
+    /* Post-TFA OSRS: the widget models' own buffer, in its widget vertex (a
+     * model group's vertex has no texcoord). Every other handle bakes its
+     * widget models into the DYNAMIC group. */
+    struct GL3ModelGroup widget_group;
+    /* Post-TFA OSRS: world-record faces baked into the common and the
+     * projector stream, for TORIRS_REBUILD_TIMING's whole-world line. */
+    uint64_t os241_common_faces;
+    uint64_t os241_projector_faces;
+    uint64_t os241_reported_common;
+    uint64_t os241_reported_projector;
 
     struct TRSPK_PoseTable poses;
 
@@ -572,16 +621,19 @@ struct ToriPlatformSDL2_Renderer_GL3
     GLint a_texcoord;
     GLint a_tex_id;
     GLint a_uv_mode;
-    /* The Post-TFA vertex's texture projector (P less the corner, U, V); -1
-     * when the program has no such input. */
-    GLint a_proj_p;
-    GLint a_proj_u;
-    GLint a_proj_v;
+    /* The Post-TFA PROJECTOR vertex's ten int16 (P less the corner, U, V)
+     * as short4, short4, short2; -1 when the program has no such input. */
+    GLint a_proj_a;
+    GLint a_proj_b;
+    GLint a_proj_c;
     GLint s_atlas;
 
     GLuint program2d;
 
     GLuint ubo;
+    /* The world block's buffer: TRSPK_UboWorld, and a Post-TFA handle's slot
+     * table after it. */
+    uint32_t ubo_bytes;
     GLuint ebo;
     /* Mirror of the world uniform block, pushed per program bind on GLES2. */
     TRSPK_UboWorld ubo_cpu;
@@ -886,6 +938,42 @@ void
 gl3_world_record_count(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriDraw_ModelHandle model);
+
+/* --- Post-TFA OSRS (platform_sdl2_renderer_gl3_os241tfa.c) ---------------- */
+
+/** A texture's atlas cell for the Post-TFA vertex word: its slot + 1, the
+ *  slot reserved even while the texture is still loading (the slot table
+ *  shows it once it lands), or 0 for an untextured face or a full atlas. */
+uint32_t
+gl3_texture_cell(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int tex_id);
+
+/** The group whose buffer holds `w`'s build: the drawn one's or the stage's. */
+struct GL3ModelGroup*
+gl3_world_group_of(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    const struct TRSPK_WorldSlot* w);
+
+/** Where pose entry `entry_index` of the group's build keeps its projector
+ *  faces (grown to hold it). */
+struct GL3WorldProjector*
+gl3_world_projector_slot(
+    struct GL3ModelGroup* g,
+    uint32_t entry_index);
+
+/** A drawn world pose's projector faces, or NULL when it has none. */
+const struct GL3WorldProjector*
+gl3_world_projector_of(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    const struct TRSPK_Batch32Entry* entry);
+
+/** The vertex array a draw range or run of `group` binds:
+ *  TRSPK_VBO_GROUP_WORLD_PROJECTOR is the world build's projector view. */
+GLuint
+gl3_group_vao(
+    const struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t group);
 
 /* The os1 chain. */
 bool

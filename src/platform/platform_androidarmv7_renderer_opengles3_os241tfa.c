@@ -170,7 +170,9 @@ static void
 es3_os241_queue_run(
     struct ES3Os241TfaWorld* world,
     struct ES3OsrsRunList* list,
-    const struct ES3ModelPlacement* placement,
+    uint32_t binding,
+    uint32_t vertex_min,
+    uint32_t vertex_max,
     bool two_pass,
     const uint32_t* indices,
     uint32_t index_count)
@@ -180,7 +182,6 @@ es3_os241_queue_run(
 
     assert(world);
     assert(list);
-    assert(placement);
     assert(indices);
     if( index_count == 0u )
         return;
@@ -208,29 +209,95 @@ es3_os241_queue_run(
     }
     memcpy(world->indices + world->index_count, indices, (size_t)index_count * sizeof(*indices));
     run = &list->runs[list->count++];
-    run->binding = placement->binding;
-    run->vertex_min = placement->absolute_base;
-    run->vertex_max = placement->absolute_base + (uint32_t)placement->face_count * 3u - 1u;
+    run->binding = binding;
+    run->vertex_min = vertex_min;
+    run->vertex_max = vertex_max;
     run->index_offset = world->index_count;
     run->index_count = index_count;
     run->two_pass = two_pass;
     world->index_count = needed;
 }
 
-/* The face's three indices, appended. Faces are baked in index order on this
- * path (face f at absolute_base + 3f), as the depth renderer bakes them. */
-static inline uint32_t
-es3_os241_write_face(
-    uint32_t* destination,
-    uint32_t written,
-    const struct ES3ModelPlacement* placement,
+/*
+ * One model's faces queued as runs, in the order given. Face f is vertices
+ * absolute_base + 3f of the placement's binding, except a Post-TFA record's
+ * projector face, which is in its arena's projector stream
+ * (es3_face_first_vertex): a run ends where the binding changes, and the next
+ * one goes on after it, so the order is kept across the two.
+ */
+struct ES3OsrsRunWriter
+{
+    struct ES3Os241TfaWorld* world;
+    struct ES3OsrsRunList* list;
+    const struct ES3ModelPlacement* placement;
+    const struct ES3MaterialPose* material;
+    bool two_pass;
+    /* The run being written, in the renderer's model_indices (room for every
+     * face, es3_zbuffer_place_end). */
+    uint32_t* indices;
+    uint32_t binding;
+    uint32_t written;
+    /* Every run's, for the counters. */
+    uint32_t total;
+};
+
+static void
+es3_os241_run_flush(struct ES3OsrsRunWriter* writer)
+{
+    uint32_t vertex_min;
+    uint32_t vertex_max;
+    if( writer->written == 0u )
+        return;
+    if( writer->binding == writer->placement->binding )
+    {
+        vertex_min = writer->placement->absolute_base;
+        vertex_max = writer->placement->absolute_base + (uint32_t)writer->placement->face_count * 3u - 1u;
+    }
+    else
+    {
+        vertex_min = writer->material->projector_first;
+        vertex_max = writer->material->projector_first + writer->material->projector_faces * 3u - 1u;
+    }
+    es3_os241_queue_run(writer->world, writer->list, writer->binding, vertex_min, vertex_max, writer->two_pass,
+        writer->indices, writer->written);
+    writer->total += writer->written;
+    writer->written = 0u;
+}
+
+static void
+es3_os241_run_face(
+    struct ES3OsrsRunWriter* writer,
     uint32_t face)
 {
-    uint32_t const base = placement->absolute_base + face * 3u;
-    destination[written] = base;
-    destination[written + 1u] = base + 1u;
-    destination[written + 2u] = base + 2u;
-    return written + 3u;
+    uint32_t binding;
+    uint32_t const first = es3_face_first_vertex(writer->placement, writer->material, face, &binding);
+    if( writer->written > 0u && binding != writer->binding )
+        es3_os241_run_flush(writer);
+    writer->binding = binding;
+    writer->indices[writer->written++] = first;
+    writer->indices[writer->written++] = first + 1u;
+    writer->indices[writer->written++] = first + 2u;
+}
+
+static void
+es3_os241_run_begin(
+    struct ES3OsrsRunWriter* writer,
+    struct TRSPK_Renderer_ES3* renderer,
+    struct ES3Os241TfaWorld* world,
+    struct ES3OsrsRunList* list,
+    const struct ES3ModelPlacement* placement,
+    const struct ES3MaterialPose* material,
+    bool two_pass)
+{
+    writer->world = world;
+    writer->list = list;
+    writer->placement = placement;
+    writer->material = material;
+    writer->two_pass = two_pass;
+    writer->indices = renderer->model_indices;
+    writer->binding = placement->binding;
+    writer->written = 0u;
+    writer->total = 0u;
 }
 
 /* The scene's bench must hold this model's projection before a sort reads
@@ -290,7 +357,7 @@ es3_os241_sorted_blended_indices(
     const struct ToriDraw_Model* model;
     const int* depth;
     uint32_t key_count = 0u;
-    uint32_t written = 0u;
+    struct ES3OsrsRunWriter writer;
 
     assert(ToriDraw_ModelKindIsFull(command->model.kind));
     model = ToriDraw_ModelRead(command->model);
@@ -321,10 +388,11 @@ es3_os241_sorted_blended_indices(
                       3;
     }
     qsort(world->face_keys, key_count, sizeof(world->face_keys[0]), es3_os241_compare_face_key);
+    es3_os241_run_begin(&writer, renderer, world, &world->translucent, placement, material, false);
     for( uint32_t i = 0u; i < key_count; i++ )
-        written = es3_os241_write_face(
-            renderer->model_indices, written, placement, (uint32_t)world->face_keys[i].face);
-    return written;
+        es3_os241_run_face(&writer, (uint32_t)world->face_keys[i].face);
+    es3_os241_run_flush(&writer);
+    return writer.total;
 }
 
 /*
@@ -342,7 +410,7 @@ es3_os241_emit_two_pass(
 {
     const int* face_order;
     int sorted_face_count;
-    uint32_t written;
+    struct ES3OsrsRunWriter writer;
 
     if( placement->face_order )
     {
@@ -362,7 +430,7 @@ es3_os241_emit_two_pass(
 
     /* model_indices holds face_count * 3 (es3_zbuffer_place_end reserved
      * it), and each pass below writes at most that. */
-    written = 0u;
+    es3_os241_run_begin(&writer, renderer, world, &world->opaque_two_pass, placement, material, true);
     for( int i = 0; i < sorted_face_count; i++ )
     {
         uint8_t pass;
@@ -370,23 +438,23 @@ es3_os241_emit_two_pass(
             continue;
         pass = material->face_passes[face_order[i]];
         if( pass == ES3_WORLD_FACE_OPAQUE || pass == ES3_WORLD_FACE_CUTOUT )
-            written = es3_os241_write_face(renderer->model_indices, written, placement, (uint32_t)face_order[i]);
+            es3_os241_run_face(&writer, (uint32_t)face_order[i]);
     }
-    es3_os241_queue_run(world, &world->opaque_two_pass, placement, true, renderer->model_indices, written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, written / 3u);
+    es3_os241_run_flush(&writer);
+    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, writer.total / 3u);
 
     if( material->blended_count == 0u )
         return;
-    written = 0u;
+    es3_os241_run_begin(&writer, renderer, world, &world->translucent, placement, material, true);
     for( int i = 0; i < sorted_face_count; i++ )
     {
         if( face_order[i] < 0 || (uint32_t)face_order[i] >= material->face_count )
             continue;
         if( material->face_passes[face_order[i]] == ES3_WORLD_FACE_BLENDED )
-            written = es3_os241_write_face(renderer->model_indices, written, placement, (uint32_t)face_order[i]);
+            es3_os241_run_face(&writer, (uint32_t)face_order[i]);
     }
-    es3_os241_queue_run(world, &world->translucent, placement, true, renderer->model_indices, written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, written / 3u);
+    es3_os241_run_flush(&writer);
+    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, writer.total / 3u);
 }
 
 static void
@@ -422,7 +490,6 @@ es3_os241_emit_model(
     if( !es3_os241_ensure_projected(renderer, command, placement) )
         return;
     written = es3_os241_sorted_blended_indices(renderer, world, command, placement, material);
-    es3_os241_queue_run(world, &world->translucent, placement, false, renderer->model_indices, written);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_SORTED_MODELS, 1);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, written / 3u);
 }
@@ -663,13 +730,68 @@ es3_os241_begin_3d(
             es3_reset_group(&renderer->groups[group]);
 }
 
-/* ---- the bake chain: the os241tfa vertex -------------------------------------------- */
+/* ---- the bake chain: the os241tfa vertices ------------------------------------------ */
+
+/* One face's corners and atlas, baked: what both vertices are written from. */
+struct ES3Os241Face
+{
+    struct TRSPK_ToriDrawBakeFaceVerts verts;
+    struct ES3FaceAtlas atlas;
+    uint8_t cell;
+};
+
+static bool
+es3_os241_bake_face(
+    struct TRSPK_Renderer_ES3* renderer,
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement,
+    struct ES3Os241Face* out)
+{
+    if( !trspk_toridraw_bake_face_handle(
+            model_handle, face_index, placement, NULL, true, TRSPK_BAKE_COLOR_ARGB, &out->verts) )
+        return false;
+    es3_bake_face_atlas(renderer, &out->verts, &out->atlas);
+    out->cell = (uint8_t)(out->atlas.tile_row * ES3_ATLAS_COLS + out->atlas.tile_col);
+    return true;
+}
+
+/* The face's P, U, V in world space, or NULL (shared with the OpenGL
+ * renderer: trspk_toridraw_os241_face_projector). */
+static const float*
+es3_os241_face_projector(
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement,
+    const struct ES3Os241Face* face,
+    float projector[9])
+{
+    return trspk_toridraw_os241_face_projector(model_handle, face_index, placement, &face->verts, projector);
+}
+
+/* A face's three PROJECTOR vertices from `first`. */
+static void
+es3_os241_write_projector_face(
+    struct TRSPK_VertexES3Os241TfaProjector* first,
+    const struct ES3Os241Face* face,
+    int8_t bias,
+    const float* projector)
+{
+    const struct TRSPK_ToriDrawBakeFaceVerts* v = &face->verts;
+    trspk_es3_os241_write_projector_vertex(&first[0], v->wx_a, v->wy_a, v->wz_a,
+        es3_argb_to_rgba_bytes(v->argb_a), face->cell, bias, projector);
+    trspk_es3_os241_write_projector_vertex(&first[1], v->wx_b, v->wy_b, v->wz_b,
+        es3_argb_to_rgba_bytes(v->argb_b), face->cell, bias, projector);
+    trspk_es3_os241_write_projector_vertex(&first[2], v->wx_c, v->wy_c, v->wz_c,
+        es3_argb_to_rgba_bytes(v->argb_c), face->cell, bias, projector);
+}
 
 /*
- * One pose into `vbo` at `vertex_base`, three Post-TFA vertices per face: the
- * fields every bake shares (trspk_toridraw_bake_face_handle,
- * es3_bake_face_atlas) and the face's depth bias and texture projector (trspk_toridraw_face_projector). A face the bake skips keeps
- * whatever its triplet held, as the os1 bake leaves it.
+ * One pose into a MODEL GROUP (`vbo` in the projector vertex) at
+ * `vertex_base`: three projector vertices per face, every textured face with
+ * its projector -- the eye-ray lookup every textured model face had before the
+ * common vertex. A face the bake skips keeps whatever its triplet held, as the
+ * os1 bake leaves it.
  */
 static bool
 es3_os241_bake_pose(
@@ -682,7 +804,7 @@ es3_os241_bake_pose(
 {
     struct TRSPK_WorldPlacement placement;
     int const face_count = trspk_toridraw_face_count(model_handle);
-    /* A tile (TORIDRAWMK_GROUND) has neither a bias nor a projector. */
+    /* A tile (TORIDRAWMK_GROUND) has no bias. */
     const struct ToriDraw_Model* const model =
         ToriDraw_ModelKindIsFull(model_handle.kind) ? ToriDraw_ModelRead(model_handle) : NULL;
     const int8_t* const biases = model ? model->face_z_offsets : NULL;
@@ -690,47 +812,137 @@ es3_os241_bake_pose(
     assert(renderer);
     assert(vbo);
     assert(triangles);
-    assert(vbo->format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA);
+    assert(vbo->format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA_PROJECTOR);
     if( face_count <= 0 )
         return false;
     trspk_toridraw_placement_init(&placement, world_position);
     for( uint32_t face_index = 0u; face_index < (uint32_t)face_count; face_index++ )
     {
-        struct TRSPK_ToriDrawBakeFaceVerts face;
-        struct ES3FaceAtlas atlas;
+        struct ES3Os241Face face;
         uint32_t const vertex = vertex_base + face_index * 3u;
-        int8_t const bias = biases ? biases[face_index] : 0;
         float projector[9];
-        const float* face_projector = NULL;
-        if( !trspk_toridraw_bake_face_handle(
-                model_handle, face_index, &placement, NULL, true, TRSPK_BAKE_COLOR_ARGB, &face) )
+        if( !es3_os241_bake_face(renderer, model_handle, face_index, &placement, &face) )
             continue;
-        es3_bake_face_atlas(renderer, &face, &atlas);
-        if( face.tex_id >= 0 && model )
-        {
-            trspk_toridraw_face_projector(
-                model, face_index, &placement, projector, projector + 3, projector + 6);
-            face_projector = projector;
-        }
-        trspk_triangles_set(triangles, trspk_triangles_index_from_vertex(vertex), atlas.config);
-        trspk_vbo_write_vertex_es3_os241tfa(vbo, vertex, face.wx_a, face.wy_a, face.wz_a,
-            es3_argb_to_rgba_bytes(face.argb_a), atlas.u[0], atlas.v[0], atlas.tile_col,
-            atlas.tile_row, atlas.anim_u, atlas.anim_v, bias,
-            face_projector, face_projector ? face_projector + 3 : NULL,
-            face_projector ? face_projector + 6 : NULL);
-        trspk_vbo_write_vertex_es3_os241tfa(vbo, vertex + 1u, face.wx_b, face.wy_b, face.wz_b,
-            es3_argb_to_rgba_bytes(face.argb_b), atlas.u[1], atlas.v[1], atlas.tile_col,
-            atlas.tile_row, atlas.anim_u, atlas.anim_v, bias,
-            face_projector, face_projector ? face_projector + 3 : NULL,
-            face_projector ? face_projector + 6 : NULL);
-        trspk_vbo_write_vertex_es3_os241tfa(vbo, vertex + 2u, face.wx_c, face.wy_c, face.wz_c,
-            es3_argb_to_rgba_bytes(face.argb_c), atlas.u[2], atlas.v[2], atlas.tile_col,
-            atlas.tile_row, atlas.anim_u, atlas.anim_v, bias,
-            face_projector, face_projector ? face_projector + 3 : NULL,
-            face_projector ? face_projector + 6 : NULL);
+        trspk_triangles_set(triangles, trspk_triangles_index_from_vertex(vertex), face.atlas.config);
+        es3_os241_write_projector_face(TRSPK_VBO_AT(vbo, struct TRSPK_VertexES3Os241TfaProjector, vertex), &face,
+            biases ? biases[face_index] : 0,
+            es3_os241_face_projector(model_handle, face_index, &placement, &face, projector));
     }
     trspk_vbo_mark_dirty_range(vbo, vertex_base, (uint32_t)face_count * 3u);
     return true;
+}
+
+/*
+ * A WORLD RECORD into its build (`vbo` in the common vertex) at
+ * `vertex_base`: three common vertices per face, except a face whose texture
+ * lies off its own plane (trspk_toridraw_face_needs_projector), whose triplet
+ * there is degenerate (corner A three times: no area, nothing drawn) and whose
+ * three projector vertices are appended after the record, in face order, in
+ * the same arena (es3_os241tfa_vertex.h). A straight append: no lookup, no
+ * dedup. The run starts on an even slot and never crosses a page, so it sits
+ * in one arena and reads at a 32 byte stride there.
+ *
+ * `reuse_slot` is the run this record had (a re-bake into its reservation
+ * after a GPU loss, UINT32_MAX for none): taken again when the count is the
+ * same. Returns the faces sent to the projector stream; *out_slot is the
+ * run's first slot and *out_rank (owned by the caller) each face's rank, NULL
+ * with none.
+ */
+static uint32_t
+es3_os241_bake_record(
+    struct TRSPK_Renderer_ES3* renderer,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base,
+    struct ToriDraw_ModelHandle model_handle,
+    const struct ToriDraw_Position* world_position,
+    uint32_t reuse_slot,
+    uint32_t reuse_faces,
+    uint32_t* out_slot,
+    uint16_t** out_rank)
+{
+    struct TRSPK_WorldPlacement placement;
+    int const face_count = trspk_toridraw_face_count(model_handle);
+    const struct ToriDraw_Model* const model =
+        ToriDraw_ModelKindIsFull(model_handle.kind) ? ToriDraw_ModelRead(model_handle) : NULL;
+    const int8_t* const biases = model ? model->face_z_offsets : NULL;
+    uint16_t* rank = NULL;
+    uint32_t projector_faces = 0u;
+    uint32_t slot;
+
+    assert(renderer);
+    assert(vbo);
+    assert(triangles);
+    assert(out_slot);
+    assert(out_rank);
+    assert(vbo->format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA);
+    *out_slot = UINT32_MAX;
+    *out_rank = NULL;
+    assert(face_count > 0);
+    trspk_toridraw_placement_init(&placement, world_position);
+    for( uint32_t face_index = 0u; face_index < (uint32_t)face_count; face_index++ )
+    {
+        struct ES3Os241Face face;
+        uint32_t const vertex = vertex_base + face_index * 3u;
+        int8_t const bias = biases ? biases[face_index] : 0;
+        const struct TRSPK_ToriDrawBakeFaceVerts* v = &face.verts;
+        if( !es3_os241_bake_face(renderer, model_handle, face_index, &placement, &face) )
+            continue;
+        trspk_triangles_set(triangles, trspk_triangles_index_from_vertex(vertex), face.atlas.config);
+        if( v->tex_id >= 0 && trspk_toridraw_face_needs_projector(model_handle, face_index, &placement) )
+        {
+            if( !rank )
+            {
+                rank = (uint16_t*)ToriMem_Alloc(ToriMem_Renderer(), (size_t)face_count * sizeof(*rank));
+                assert(rank);
+                memset(rank, 0xFF, (size_t)face_count * sizeof(*rank));
+            }
+            rank[face_index] = (uint16_t)projector_faces++;
+            for( uint32_t corner = 0u; corner < 3u; corner++ )
+                trspk_vbo_write_vertex_es3_os241tfa(vbo, vertex + corner, v->wx_a, v->wy_a, v->wz_a,
+                    es3_argb_to_rgba_bytes(v->argb_a), 0.5f, 0.5f, face.cell, bias);
+            continue;
+        }
+        trspk_vbo_write_vertex_es3_os241tfa(vbo, vertex, v->wx_a, v->wy_a, v->wz_a,
+            es3_argb_to_rgba_bytes(v->argb_a), face.atlas.u[0], face.atlas.v[0], face.cell, bias);
+        trspk_vbo_write_vertex_es3_os241tfa(vbo, vertex + 1u, v->wx_b, v->wy_b, v->wz_b,
+            es3_argb_to_rgba_bytes(v->argb_b), face.atlas.u[1], face.atlas.v[1], face.cell, bias);
+        trspk_vbo_write_vertex_es3_os241tfa(vbo, vertex + 2u, v->wx_c, v->wy_c, v->wz_c,
+            es3_argb_to_rgba_bytes(v->argb_c), face.atlas.u[2], face.atlas.v[2], face.cell, bias);
+    }
+    trspk_vbo_mark_dirty_range(vbo, vertex_base, (uint32_t)face_count * 3u);
+    renderer->os241_common_faces += (uint64_t)((uint32_t)face_count - projector_faces);
+    if( projector_faces == 0u )
+        return 0u;
+
+    /* The run: 6 slots a face (three 32 byte vertices), whole in one page
+     * (trspk_os241_place_projector_run, shared with the OpenGL renderer). */
+    if( reuse_slot != UINT32_MAX && reuse_faces == projector_faces )
+    {
+        slot = reuse_slot;
+        trspk_vbo_materialize(vbo, slot, projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
+    }
+    else
+        slot = trspk_os241_place_projector_run(vbo, projector_faces);
+    for( uint32_t face_index = 0u; face_index < (uint32_t)face_count; face_index++ )
+    {
+        struct ES3Os241Face face;
+        float projector[9];
+        if( rank[face_index] == ES3_PROJECTOR_RANK_NONE )
+            continue;
+        if( !es3_os241_bake_face(renderer, model_handle, face_index, &placement, &face) )
+            continue;
+        es3_os241_write_projector_face(
+            (struct TRSPK_VertexES3Os241TfaProjector*)trspk_vbo_at(
+                vbo, slot + (uint32_t)rank[face_index] * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS),
+            &face, biases ? biases[face_index] : 0,
+            es3_os241_face_projector(model_handle, face_index, &placement, &face, projector));
+    }
+    trspk_vbo_mark_dirty_range(vbo, slot, projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
+    renderer->os241_projector_faces += projector_faces;
+    *out_slot = slot;
+    *out_rank = rank;
+    return projector_faces;
 }
 
 /* An arena bake: the shared reserve and commit around this vertex's bake. */
@@ -769,10 +981,27 @@ es3_os241_world_record_bake(
     assert(slot);
     baking = &slot->records[record];
     trspk_world_record_take(slot, record, &reservation);
-    (void)es3_os241_bake_pose(renderer, reservation.vbo, reservation.triangles,
-        reservation.vertex_base, baking->model, &baking->world_position);
-    es3_zbuffer_batch_pose_baked(
-        renderer, slot, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+    {
+        /* The run it had, when baked again into its reservation (a GPU loss). */
+        uint32_t reuse_slot = UINT32_MAX;
+        uint32_t reuse_faces = 0u;
+        uint32_t run_slot;
+        uint16_t* rank;
+        uint32_t projector_faces;
+        es3_zbuffer_batch_pose_projector_run(
+            renderer, slot, baking->element_id, baking->anim_index, baking->pose_id, &reuse_slot, &reuse_faces);
+        projector_faces = es3_os241_bake_record(renderer, reservation.vbo, reservation.triangles,
+            reservation.vertex_base, baking->model, &baking->world_position, reuse_slot, reuse_faces, &run_slot,
+            &rank);
+        es3_zbuffer_batch_pose_baked(
+            renderer, slot, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+        es3_zbuffer_batch_pose_projector(renderer, slot, baking->element_id, baking->anim_index, baking->pose_id,
+            projector_faces,
+            projector_faces ? ES3_WORLD_PROJECTOR_BINDING + trspk_bake_arena_of(&renderer->bake, run_slot) : 0u,
+            projector_faces ? trspk_bake_arena_offset(&renderer->bake, run_slot) / TRSPK_ES3_OS241_PROJECTOR_SLOTS
+                            : 0u,
+            rank);
+    }
 }
 
 /* An announced track's pose for this draw (es3_track_pose_model), baked into

@@ -39,7 +39,7 @@ gl3_os235_model_draw(
     if( !gl3_model_vertices_os1(renderer, mcmd, anim_index, pose_id, &group, &vertex_base) )
         return;
     GL3ZB_SubmitModelRev241(
-        renderer, mcmd, renderer->scene, group, vertex_base, face_count, projected);
+        renderer, mcmd, renderer->scene, group, vertex_base, face_count, projected, NULL);
 }
 
 static void

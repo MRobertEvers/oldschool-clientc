@@ -147,6 +147,7 @@ ToriDraw_SharedModelRelease(struct ToriDraw_SharedModel* shared)
      * ToriDraw_ModelFree is not the right call: it would free a shell this
      * struct does not have. */
     ToriDraw_ModelFree_arrays(&shared->base);
+    TORIDRAW_FREE(shared->projector_faces);
     TORIDRAW_FREE(shared);
 }
 

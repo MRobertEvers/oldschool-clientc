@@ -242,7 +242,9 @@ static const char* const es3_world_os235sailing_vertex_shader =
  */
 /*
  * Its world block: the shared one, plus the eye (es3_world_block_upload
- * writes 24 floats; the other world programs declare only the first 20).
+ * writes 24 floats; the other world programs declare only the first 20). Its
+ * vertices carry no scroll bytes: a cell's scroll is always the table's
+ * (slot 0, the white tile, is never a texture's and stays still).
  */
 #define ES3_WORLD_OS241TFA_BLOCK \
     "layout(std140) uniform WorldBlock {\n" \
@@ -252,9 +254,7 @@ static const char* const es3_world_os235sailing_vertex_shader =
     "    uvec4 u_tile_anim[32];\n" \
     "};\n" \
     "#define u_clock (u_clock_pad.x)\n" \
-    "vec2 es3_tile_anim(uvec4 info) {\n" \
-    "    if (info.z != 255u || info.w != 255u) return (vec2(info.zw) - 128.0) * (1.0 / 128.0);\n" \
-    "    uint tile = info.y * 16u + info.x;\n" \
+    "vec2 es3_cell_anim(uint tile) {\n" \
     "    uint word = u_tile_anim[tile >> 3u][(tile >> 1u) & 3u];\n" \
     "    uint pair = (word >> ((tile & 1u) * 16u)) & 65535u;\n" \
     "    return (vec2(float(pair & 255u), float(pair >> 8u)) - 128.0) * (1.0 / 128.0);\n" \
@@ -264,9 +264,9 @@ static const char* const es3_world_os235sailing_vertex_shader =
  * And its texel lookup, the client's [class171.method5476]: a textured
  * pixel's texel is where the eye ray through it meets the face's texture
  * projector plane, P + u*U + v*V, not where the corner was dropped onto that
- * plane at bake time. Those agree for a face lying in the plane (almost all of
- * them) and nowhere else: the Ocellus void's starfield sits on a plane below
- * its faces and slides as the camera moves.
+ * plane at bake time. Those agree for a face lying in the plane and nowhere
+ * else (es3_os241tfa_vertex.h): such a face is a COMMON vertex and keeps its
+ * baked texcoord; the rest are PROJECTOR vertices and do the lookup.
  *
  * With r = corner - eye and Q = P - eye = r + Prel, Cramer's rule on
  * eye + t*r = P + u*U + v*V gives
@@ -274,19 +274,25 @@ static const char* const es3_world_os235sailing_vertex_shader =
  *     v = -dot(r, U x Prel) / dot(r, U x V)
  * (the r x r terms vanish). All three dots are linear in the position across
  * the face, so the hardware's perspective-correct interpolation hands every
- * pixel its exact values, and the fragment stage only divides. A face with no
- * projector (an untextured one, a tile) keeps its baked texcoord.
+ * pixel its exact values, and the fragment stage only divides.
+ *
+ * One program for both vertices, two vertex array objects: the common one
+ * leaves the projector attributes off, the projector one the texcoord, and a
+ * disabled attribute reads the zero es3_world_attrib_constants set -- so a
+ * common vertex has U = 0 and takes the texcoord, as a face with no projector
+ * always did. a_pos is x, y, z and a word of the depth bias (low byte,
+ * signed) and the atlas cell (high byte), all 16-bit integers; the texcoord is
+ * s3.11.
  */
 static const char* const es3_world_os241tfa_vertex_shader =
     ES3_VERTEX_PREAMBLE
-    "layout(location = 0) in vec3 a_position;\n"
+    "layout(location = 0) in ivec4 a_pos;\n"
     "layout(location = 1) in vec2 a_texcoord;\n"
     "layout(location = 2) in vec4 a_color;\n"
-    "layout(location = 3) in uvec4 a_texinfo;\n"
-    "layout(location = 4) in int a_bias;\n"
-    /* The projector's nine halves as half4 + half4 + half2
-     * (es3_specify_world_layout_os241tfa): every one a format D3D11 binds
-     * as it is, where three half3s made ANGLE convert the buffer on the CPU. */
+    /* The projector's ten int16 as short4 + short4 + short2
+     * (es3_specify_world_layout_os241tfa_projector): every one a format
+     * D3D11 binds as it is, where three short3s made ANGLE convert the buffer
+     * on the CPU. */
     "layout(location = 5) in vec4 a_proj_a;\n"
     "layout(location = 6) in vec4 a_proj_b;\n"
     "layout(location = 7) in vec2 a_proj_c;\n"
@@ -299,23 +305,26 @@ static const char* const es3_world_os241tfa_vertex_shader =
     "out vec3 v_ray_anim;\n"
     "const float KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;\n"
     "void main() {\n"
+    "    vec3 position = vec3(a_pos.xyz);\n"
+    "    int bias = (a_pos.w << 24) >> 24;\n"
+    "    uint cell = uint(a_pos.w >> 8) & 255u;\n"
     "    vec3 a_proj_p = a_proj_a.xyz;\n"
     "    vec3 a_proj_u = vec3(a_proj_a.w, a_proj_b.xy);\n"
     "    vec3 a_proj_v = vec3(a_proj_b.zw, a_proj_c.x);\n"
-    "    gl_Position = u_matrix * vec4(a_position, 1.0);\n"
+    "    gl_Position = u_matrix * vec4(position, 1.0);\n"
     "    if (u_clock_pad.y > 0.5) {\n"
-    "        float depth = gl_Position.w - 2.0 * float(a_bias);\n"
+    "        float depth = gl_Position.w - 2.0 * float(bias);\n"
     "        float scaled = (depth - 75.0) * 1.0100503;\n"
     "        if (abs(scaled) < 1.0e-4) scaled = -1.0e-4;\n"
     "        float key = 150.75377 / scaled + 1.0100503;\n"
     "        gl_Position.z = min(2.0 * key / KEY_MAX - 1.0, 1.0) * gl_Position.w;\n"
     "    }\n"
     "    v_color = a_color;\n"
-    "    vec2 anim = es3_tile_anim(a_texinfo);\n"
-    "    v_texcoord = a_texcoord + u_clock * anim;\n"
+    "    vec2 anim = es3_cell_anim(cell);\n"
+    "    v_texcoord = a_texcoord * (1.0 / 2048.0) + u_clock * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
-    "    v_tile = vec2(a_texinfo.xy) * " ES3_SHADER_ATLAS_CELL ";\n"
-    "    vec3 r = a_position - u_eye.xyz;\n"
+    "    v_tile = vec2(float(cell & 15u), float(cell >> 4u)) * " ES3_SHADER_ATLAS_CELL ";\n"
+    "    vec3 r = position - u_eye.xyz;\n"
     "    v_ray = vec3(dot(r, cross(a_proj_p, a_proj_v)),\n"
     "                 dot(r, cross(a_proj_u, a_proj_p)),\n"
     "                 dot(r, cross(a_proj_u, a_proj_v)));\n"

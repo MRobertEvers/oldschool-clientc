@@ -388,18 +388,86 @@ gl3_osrs_face_key_cmp(const void* lhs, const void* rhs)
     return a->face < b->face ? -1 : (a->face > b->face ? 1 : 0);
 }
 
-static inline uint32_t
-gl3_osrs_write_face(
-    uint32_t* destination,
-    uint32_t written,
+/*
+ * One model's faces, written as runs in the order given. Face f is vertices
+ * vertex_base + 3f of `group`, except a Post-TFA world record's projector
+ * face, which is in its build's projector stream (GL3WorldProjector): a run
+ * ends where the stream changes and the next goes on after it, so the order
+ * holds across the two. A run goes to the opaque chain, or is queued as a run
+ * of `kind` for the ordered pass.
+ */
+struct GL3RunWriter
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer;
+    uint32_t group;
+    uint32_t vertex_base;
+    const struct GL3WorldProjector* projector;
+    bool chain;
+    unsigned kind;
+    /* The run being written, in model_indices (room for every face). */
+    uint32_t run_group;
+    uint32_t written;
+    /* Every run's, for the counters. */
+    uint32_t total;
+};
+
+static void
+gl3_run_begin(
+    struct GL3RunWriter* writer,
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t group,
     uint32_t vertex_base,
+    const struct GL3WorldProjector* projector,
+    bool chain,
+    unsigned kind)
+{
+    writer->renderer = renderer;
+    writer->group = group;
+    writer->vertex_base = vertex_base;
+    writer->projector = projector;
+    writer->chain = chain;
+    writer->kind = kind;
+    writer->run_group = group;
+    writer->written = 0u;
+    writer->total = 0u;
+}
+
+static void
+gl3_run_flush(struct GL3RunWriter* writer)
+{
+    if( writer->written == 0u )
+        return;
+    if( writer->chain )
+        trspk_ibochain_push32(
+            writer->renderer->ibo_chain, writer->run_group, 0u, writer->renderer->model_indices, writer->written);
+    else
+        (void)gl3_queue_alpha_submission(writer->renderer, writer->run_group, 0, writer->kind,
+            writer->renderer->model_indices, writer->written);
+    writer->total += writer->written;
+    writer->written = 0u;
+}
+
+static inline void
+gl3_run_face(
+    struct GL3RunWriter* writer,
     uint32_t face)
 {
-    uint32_t const b = vertex_base + face * 3u;
-    destination[written] = b;
-    destination[written + 1u] = b + 1u;
-    destination[written + 2u] = b + 2u;
-    return written + 3u;
+    uint32_t group = writer->group;
+    uint32_t first = writer->vertex_base + face * 3u;
+    uint32_t* destination;
+    if( writer->projector && writer->projector->rank[face] != GL3_PROJECTOR_RANK_NONE )
+    {
+        group = TRSPK_VBO_GROUP_WORLD_PROJECTOR;
+        first = writer->projector->first + 3u * (uint32_t)writer->projector->rank[face];
+    }
+    if( writer->written > 0u && group != writer->run_group )
+        gl3_run_flush(writer);
+    writer->run_group = group;
+    destination = writer->renderer->model_indices + writer->written;
+    destination[0] = first;
+    destination[1] = first + 1u;
+    destination[2] = first + 2u;
+    writer->written += 3u;
 }
 
 /*
@@ -416,26 +484,26 @@ gl3zb_submit_runs(
     uint32_t group,
     uint32_t vertex_base,
     const struct GL3MaterialPose* material,
-    bool projected)
+    bool projected,
+    const struct GL3WorldProjector* projector)
 {
     const struct ToriDraw_Model* model =
         ToriDraw_ModelKindIsFull(mcmd->model.kind) ? ToriDraw_ModelRead(mcmd->model) : NULL;
     bool const two_pass = model && (model->flags & TORIDRAW_MODEL_FLAG_RSZBUF_TWO_PASS);
-    uint32_t written = 0u;
+    struct GL3RunWriter writer;
 
     if( !two_pass )
     {
+        gl3_run_begin(&writer, renderer, group, vertex_base, projector, true, 0u);
         for( uint32_t face = 0u; face < material->face_count; face++ )
         {
             uint8_t const pass = material->face_passes[face];
             if( pass == GL3_WORLD_FACE_OPAQUE || pass == GL3_WORLD_FACE_CUTOUT )
-                written = gl3_osrs_write_face(renderer->model_indices, written, vertex_base, face);
+                gl3_run_face(&writer, face);
         }
-        if( written > 0u )
-        {
-            trspk_ibochain_push32(renderer->ibo_chain, group, 0u, renderer->model_indices, written);
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, written / 3u);
-        }
+        gl3_run_flush(&writer);
+        if( writer.total > 0u )
+            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, writer.total / 3u);
         if( material->blended_count == 0u )
             return;
     }
@@ -454,10 +522,10 @@ gl3zb_submit_runs(
         int const sorted_face_count =
             ToriDraw_RenderModel2SortFacesWithTable(mcmd->model, ctx, renderer->kernel);
         const int* face_order = ToriDraw_FaceOrder(ctx);
-        uint32_t blended_written = 0u;
 
         if( sorted_face_count <= 0 )
             return;
+        gl3_run_begin(&writer, renderer, group, vertex_base, projector, false, GL3_OSRS_RUN_OPAQUE_TWO_PASS);
         for( int i = 0; i < sorted_face_count; i++ )
         {
             uint8_t pass;
@@ -465,26 +533,22 @@ gl3zb_submit_runs(
                 continue;
             pass = material->face_passes[face_order[i]];
             if( pass == GL3_WORLD_FACE_OPAQUE || pass == GL3_WORLD_FACE_CUTOUT )
-                written = gl3_osrs_write_face(
-                    renderer->model_indices, written, vertex_base, (uint32_t)face_order[i]);
+                gl3_run_face(&writer, (uint32_t)face_order[i]);
         }
-        (void)gl3_queue_alpha_submission(
-            renderer, group, 0, GL3_OSRS_RUN_OPAQUE_TWO_PASS, renderer->model_indices, written);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, written / 3u);
+        gl3_run_flush(&writer);
+        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, writer.total / 3u);
         if( material->blended_count == 0u )
             return;
+        gl3_run_begin(&writer, renderer, group, vertex_base, projector, false, GL3_OSRS_RUN_TRANSLUCENT_TWO_PASS);
         for( int i = 0; i < sorted_face_count; i++ )
         {
             if( face_order[i] < 0 || (uint32_t)face_order[i] >= material->face_count )
                 continue;
             if( material->face_passes[face_order[i]] == GL3_WORLD_FACE_BLENDED )
-                blended_written = gl3_osrs_write_face(
-                    renderer->model_indices, blended_written, vertex_base, (uint32_t)face_order[i]);
+                gl3_run_face(&writer, (uint32_t)face_order[i]);
         }
-        (void)gl3_queue_alpha_submission(
-            renderer, group, 0, GL3_OSRS_RUN_TRANSLUCENT_TWO_PASS, renderer->model_indices,
-            blended_written);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, blended_written / 3u);
+        gl3_run_flush(&writer);
+        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, writer.total / 3u);
         return;
     }
 
@@ -522,16 +586,13 @@ gl3zb_submit_runs(
                           3;
         }
         qsort(renderer->osrs_face_keys, key_count, sizeof(struct GL3OsrsFaceKey), gl3_osrs_face_key_cmp);
-        written = 0u;
+        gl3_run_begin(&writer, renderer, group, vertex_base, projector, false, GL3_OSRS_RUN_TRANSLUCENT);
         for( uint32_t i = 0u; i < key_count; i++ )
-            written = gl3_osrs_write_face(
-                renderer->model_indices, written, vertex_base,
-                (uint32_t)((struct GL3OsrsFaceKey*)renderer->osrs_face_keys)[i].face);
+            gl3_run_face(&writer, (uint32_t)((struct GL3OsrsFaceKey*)renderer->osrs_face_keys)[i].face);
+        gl3_run_flush(&writer);
     }
-    (void)gl3_queue_alpha_submission(
-        renderer, group, 0, GL3_OSRS_RUN_TRANSLUCENT, renderer->model_indices, written);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_SORTED_MODELS, 1);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, written / 3u);
+    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, writer.total / 3u);
 }
 
 /*
@@ -587,12 +648,13 @@ GL3ZB_SubmitModelRev241(
     uint32_t group,
     uint32_t vertex_base,
     int face_count,
-    bool projected)
+    bool projected,
+    const struct GL3WorldProjector* projector)
 {
     const struct GL3MaterialPose* material = gl3zb_model_material(renderer, mcmd, face_count);
     if( !material )
         return;
-    gl3zb_submit_runs(renderer, mcmd, ctx, group, vertex_base, material, projected);
+    gl3zb_submit_runs(renderer, mcmd, ctx, group, vertex_base, material, projected, projector);
 }
 
 void
@@ -842,7 +904,7 @@ GL3ZB_DrawRuns(
                 count += next->index_count;
             }
         }
-        vao = renderer->groups[first->group].vao;
+        vao = gl3_group_vao(renderer, first->group);
         if( vao != bound_vao )
         {
             glBindVertexArray(vao);
@@ -904,7 +966,7 @@ GL3ZB_DrawAlphaPass(
                 break;
             count += next->index_count;
         }
-        vao = renderer->groups[first->group].vao;
+        vao = gl3_group_vao(renderer, first->group);
         if( vao != bound_vao )
         {
             glBindVertexArray(vao);

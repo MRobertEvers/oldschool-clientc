@@ -94,6 +94,41 @@ trspk_toridraw_face_projector(
     float out_u[3],
     float out_v[3]);
 
+/**
+ * Whether a face's texture lies off its own plane, so that only the client's
+ * eye-ray lookup (the projector, above) maps it right and a baked texcoord
+ * does not. Which vertex a face is baked into (es3/es3_os241tfa_vertex.h):
+ * true sends it to the projector vertex, false to the common one.
+ *
+ * Cheapest first. An untextured face, a tile, and a face whose mapping is its
+ * own corners or none are coplanar by construction: one compare. A face with
+ * an explicit mapping on other vertices takes a plane test, exact in 64-bit
+ * integers: n = (M - P) x (N - P), and any corner c with (c - P) . n != 0 is
+ * off the plane. A degenerate mapping (n = 0) is off when U = M - P is not
+ * zero: the shader's own projector test, so it reads exactly what it read with
+ * a projector on every face. When in doubt it
+ * says true, because the projector is always right and a false "coplanar" is
+ * a visible fault.
+ *
+ * Coplanarity is the MODEL's: a translation, a quarter turn and a mirror keep
+ * it exactly. So a shared model (TORIDRAWMK_MODEL_SHARED, whose geometry no
+ * holder may write) computes one byte per face the first time it is asked,
+ * keeps it on the model, and each exact placement reads it. A placement whose
+ * transform is not exact in integers (a yaw that is not a quarter turn, any
+ * pitch) and every model that owns or may rewrite its vertices (contoured,
+ * resized, relit copies) runs the test on its own placed corners.
+ */
+bool
+trspk_toridraw_face_needs_projector(
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement);
+
+/** True when `placement` maps integers to integers exactly: no pitch, and a
+ *  yaw of whole quarter turns (or none). */
+bool
+trspk_toridraw_placement_exact(const struct TRSPK_WorldPlacement* placement);
+
 void
 trspk_toridraw_hsl16_to_rgba(
     uint16_t hsl16,
@@ -158,6 +193,20 @@ struct TRSPK_ToriDrawBakeFaceVerts
     float uv_mode;
     bool is_animated;
 };
+
+/** The projector a Post-TFA PROJECTOR vertex carries for the baked face
+ *  `verts` (face `face_index` of `model_handle`), shared by the WebGL2/GLES3
+ *  and OpenGL renderers: a textured model face's own
+ *  (trspk_toridraw_face_projector), a textured tile's own corners (its
+ *  mapping: A, B - A, C - A), NULL for an untextured face. `projector` holds
+ *  the nine floats when it is returned. */
+const float*
+trspk_toridraw_os241_face_projector(
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement,
+    const struct TRSPK_ToriDrawBakeFaceVerts* verts,
+    float projector[9]);
 
 /** Bake one MODEL face into GPU verts. Hidden / fully-transparent faces are
  * submitted with alpha 0 (same as TORIDRAWHSL16_HIDDEN), matching the soft

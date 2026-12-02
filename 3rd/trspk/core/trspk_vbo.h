@@ -570,9 +570,74 @@ trspk_vbo_write_vertex_es3_os235sailing(
     vertex->pad[2] = 0u;
 }
 
-/** The Sailing fields and the face's texture projector
- *  (es3_os241tfa_vertex.h): P, U, V in world space, or NULL for a face with
- *  none; P is stored relative to (x, y, z). Leaves the dirty range alone. */
+/** One COMMON Post-TFA vertex (es3_os241tfa_vertex.h) at `vertex`: the
+ *  corner, its colour (R,G,B,A bytes), its baked texcoord and `word`, the
+ *  fourth int16 beside the position, which each renderer packs from the
+ *  face's depth bias and atlas cell (WebGL2/GLES3 trspk_es3_os241_bias_cell,
+ *  OpenGL trspk_gl3_os241_bias_cell). Both renderers' writer. */
+static inline void
+trspk_os241_write_common_vertex(
+    struct TRSPK_VertexES3Os241Tfa* vertex,
+    float x,
+    float y,
+    float z,
+    uint32_t rgba,
+    float u,
+    float v,
+    int16_t word)
+{
+    assert(vertex);
+    vertex->position[0] = trspk_es3_os241_coord(x);
+    vertex->position[1] = trspk_es3_os241_coord(y);
+    vertex->position[2] = trspk_es3_os241_coord(z);
+    vertex->position[3] = word;
+    vertex->rgba = rgba;
+    vertex->texcoord[0] = trspk_es3_os241_texcoord(u);
+    vertex->texcoord[1] = trspk_es3_os241_texcoord(v);
+}
+
+/** One PROJECTOR Post-TFA vertex at `vertex`: a model group's (its own
+ *  slot) or a world build's projector face (two common slots, the run's).
+ *  `projector` is the face's P, U, V in world space (nine floats), or NULL
+ *  for a face with none; P is stored less the corner. `word` as above. Both
+ *  renderers' writer. */
+static inline void
+trspk_os241_write_projector_vertex(
+    struct TRSPK_VertexES3Os241TfaProjector* vertex,
+    float x,
+    float y,
+    float z,
+    uint32_t rgba,
+    int16_t word,
+    const float* projector)
+{
+    assert(vertex);
+    vertex->position[0] = trspk_es3_os241_coord(x);
+    vertex->position[1] = trspk_es3_os241_coord(y);
+    vertex->position[2] = trspk_es3_os241_coord(z);
+    vertex->position[3] = word;
+    vertex->rgba = rgba;
+    vertex->pad = 0;
+    if( !projector )
+    {
+        memset(vertex->projector_p, 0, sizeof(vertex->projector_p));
+        memset(vertex->projector_u, 0, sizeof(vertex->projector_u));
+        memset(vertex->projector_v, 0, sizeof(vertex->projector_v));
+        return;
+    }
+    vertex->projector_p[0] = trspk_es3_os241_coord(projector[0] - x);
+    vertex->projector_p[1] = trspk_es3_os241_coord(projector[1] - y);
+    vertex->projector_p[2] = trspk_es3_os241_coord(projector[2] - z);
+    for( int i = 0; i < 3; i++ )
+    {
+        vertex->projector_u[i] = trspk_es3_os241_coord(projector[3 + i]);
+        vertex->projector_v[i] = trspk_es3_os241_coord(projector[6 + i]);
+    }
+}
+
+/** The WebGL2/GLES3 common vertex at `index` of `vbo`: the face's atlas cell
+ *  (0 untextured) and raw depth bias packed its way. Leaves the dirty range
+ *  alone. */
 static inline void
 trspk_vbo_write_vertex_es3_os241tfa(
     struct TRSPK_VBO* vbo,
@@ -583,47 +648,40 @@ trspk_vbo_write_vertex_es3_os241tfa(
     uint32_t rgba,
     float u,
     float v,
-    uint8_t tile_col,
-    uint8_t tile_row,
-    uint8_t anim_u,
-    uint8_t anim_v,
-    int8_t depth_bias,
-    const float* projector_p,
-    const float* projector_u,
-    const float* projector_v)
+    uint8_t cell,
+    int8_t depth_bias)
 {
-    struct TRSPK_VertexES3Os241Tfa* vertex = TRSPK_VBO_AT(vbo, struct TRSPK_VertexES3Os241Tfa, index);
-
-    vertex->position[0] = x;
-    vertex->position[1] = y;
-    vertex->position[2] = z;
-    vertex->rgba = rgba;
-    vertex->texcoord[0] = u;
-    vertex->texcoord[1] = v;
-    vertex->tile_col = tile_col;
-    vertex->tile_row = tile_row;
-    vertex->anim_u = anim_u;
-    vertex->anim_v = anim_v;
-    vertex->depth_bias = depth_bias;
-    vertex->pad[0] = 0u;
-    vertex->pad[1] = 0u;
-    vertex->pad[2] = 0u;
-    vertex->pad2 = 0u;
-    if( !projector_p )
-    {
-        memset(vertex->projector_p, 0, sizeof(vertex->projector_p));
-        memset(vertex->projector_u, 0, sizeof(vertex->projector_u));
-        memset(vertex->projector_v, 0, sizeof(vertex->projector_v));
-        return;
-    }
-    vertex->projector_p[0] = trspk_float_to_half(projector_p[0] - x);
-    vertex->projector_p[1] = trspk_float_to_half(projector_p[1] - y);
-    vertex->projector_p[2] = trspk_float_to_half(projector_p[2] - z);
-    for( int i = 0; i < 3; i++ )
-    {
-        vertex->projector_u[i] = trspk_float_to_half(projector_u[i]);
-        vertex->projector_v[i] = trspk_float_to_half(projector_v[i]);
-    }
+    assert(vbo->format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA);
+    trspk_os241_write_common_vertex(TRSPK_VBO_AT(vbo, struct TRSPK_VertexES3Os241Tfa, index), x, y, z, rgba, u, v,
+        trspk_es3_os241_bias_cell(depth_bias, cell));
 }
+
+/** The WebGL2/GLES3 projector vertex: as trspk_os241_write_projector_vertex,
+ *  the cell and bias packed its way. */
+static inline void
+trspk_es3_os241_write_projector_vertex(
+    struct TRSPK_VertexES3Os241TfaProjector* vertex,
+    float x,
+    float y,
+    float z,
+    uint32_t rgba,
+    uint8_t cell,
+    int8_t depth_bias,
+    const float* projector)
+{
+    trspk_os241_write_projector_vertex(
+        vertex, x, y, z, rgba, trspk_es3_os241_bias_cell(depth_bias, cell), projector);
+}
+
+/** A world build's PROJECTOR run for `projector_faces` faces, appended after
+ *  everything `vbo` (a build in the COMMON vertex) holds: three projector
+ *  vertices a face, each two common slots, starting on an even slot so the
+ *  buffer reads it at the projector stride from offset 0, and never crossing
+ *  a page (a record of more than 10,922 projector faces would need two:
+ *  asserted). A straight append. Its first slot. Both renderers' placement. */
+uint32_t
+trspk_os241_place_projector_run(
+    struct TRSPK_VBO* vbo,
+    uint32_t projector_faces);
 
 #endif

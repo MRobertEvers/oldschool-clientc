@@ -1,118 +1,128 @@
 #ifndef ES3_OS241TFA_VERTEX_H
 #define ES3_OS241TFA_VERTEX_H
 
-#include "../gles2/gles2_os1_vertex.h"
-#include "es3_os235sailing_vertex.h"
-
+#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 
 /*
- * The retained world vertex of the WebGL 2 (Post-TFA OSRS) renderer
- * (TRSPK_VERTEX_FORMAT_ES3_OS241TFA): the Sailing OSRS vertex
- * (es3_os235sailing_vertex.h, the GLES2 one plus the face's depth bias) and
- * the face's TEXTURE PROJECTOR, as half floats: P less this corner's position,
- * and the edges U = M - P, V = N - P, in world space
- * (trspk_toridraw_face_projector).
+ * The retained world vertices of the WebGL 2 / GLES 3 (Post-TFA OSRS) renderer,
+ * and byte for byte the OpenGL one's, which packs the word beside the position
+ * its own way (opengl3/opengl3_os241tfa_vertex.h: a wider atlas cell).
  *
  * The client finds a textured pixel's texel where the eye ray through it
- * meets the P/M/N plane [class171.method5476]; the baked texcoord drops the
- * corner straight onto the plane. The two agree when the face lies in that
- * plane, which every model did until The Fractured Archive (TFA): the
- * Ocellus void's starfield sits on a plane below its faces and slides as the
- * camera moves. es3_world_os241tfa_vertex_shader does the client's lookup from
- * these. All zero on a face with none (untextured, a tile).
+ * meets the face's P/M/N texture plane [class171.method5476]; a baked texcoord
+ * drops the corner straight onto that plane. The two agree when the face lies
+ * in the plane, and only then. Most faces do. The ones that do not are not
+ * rare art: The Fractured Archive's Ocellus void (its starfield sits on a
+ * plane below its faces and slides as the camera moves), but also ordinary
+ * foliage and roofs that share one mapping across a curved mesh --
+ * bamboo_tree_top, darkwood_tree_*, regicide_tree_large, viking_abode_poor_roof,
+ * drystonewall: 16% of textured faces, 0.46% of a scene's vertices, at most
+ * 3.5% of one (Karamja). logs/taskq/region_census/VERTEX_NOTES.md.
  *
- * The first 32 bytes are the Sailing OSRS vertex byte for byte. Halves: P sits
- * within a model of the corner and U, V are model edges, so 11 bits of
- * mantissa keep the texel to a fraction of one, and the vertex is 52 bytes
- * rather than 68.
+ * So two vertices, and a face takes exactly one of them:
+ *
+ *   COMMON     (TRSPK_VERTEX_FORMAT_ES3_OS241TFA, 16 bytes) every untextured
+ *              face, every tile, and every textured face whose texture plane
+ *              is its own plane: the baked texcoord is the client's answer.
+ *   PROJECTOR  (TRSPK_VERTEX_FORMAT_ES3_OS241TFA_PROJECTOR, 32 bytes) the
+ *              rest: no texcoord, the face's P/M/N instead, and the shader
+ *              does the client's lookup. Always correct, for any face, so a
+ *              face is sent here whenever there is doubt. The model groups
+ *              (dynamic models, animated locs) use it for every face.
+ *
+ * Measured over 98.9M baked vertices (VERTEX_NOTES.md): positions are never
+ * fractional and fit int16 scene-relative (x, z -238..13,952; y -3,292..603);
+ * the textured u and v lie in -1.41..5.39, held by s3.11 fixed point to 1/32
+ * of a texel of a 128 px tile; the largest texture id is 210 and the depth
+ * bias a byte; P, M, N are integer positions, so P - corner, M - P and N - P
+ * are integers that fit int16. Nothing here is rounded but the texcoord.
+ *
+ * No 3-component 16-bit attribute anywhere: D3D11 binds none, and ANGLE would
+ * convert the buffer on the CPU.
  */
+
+/* The fourth int16 beside the position: the face's depth bias
+ * (RSCache_Model.face_z_offsets, raw; the shader doubles it) in the low byte,
+ * the atlas cell (row * 16 + col; 0 is the white tile, "untextured") in the
+ * high one. Read as one ivec4 with the position. */
+static inline int16_t
+trspk_es3_os241_bias_cell(
+    int8_t depth_bias,
+    uint8_t cell)
+{
+    return (int16_t)(uint16_t)(((uint16_t)cell << 8) | (uint8_t)depth_bias);
+}
+
+/* A baked texcoord in s3.11, rounded to nearest: 1/2048 of the tile, 1/16 of
+ * a texel of a 128 px one, half that at worst. */
+#define TRSPK_ES3_OS241_TEXCOORD_ONE 2048.0f
+
+static inline int16_t
+trspk_es3_os241_texcoord(float value)
+{
+    float const scaled = value * TRSPK_ES3_OS241_TEXCOORD_ONE;
+    /* -16..16 tiles: the measured -1.41..5.39 with a wide margin. */
+    assert(scaled > -32768.0f);
+    assert(scaled < 32767.0f);
+    return (int16_t)(scaled < 0.0f ? scaled - 0.5f : scaled + 0.5f);
+}
+
+/* A position or projector component: an integer by construction, inside
+ * int16 by measurement. */
+static inline int16_t
+trspk_es3_os241_coord(float value)
+{
+    assert(value >= -32768.0f);
+    assert(value <= 32767.0f);
+    assert(value == (float)(int)value);
+    return (int16_t)value;
+}
+
 struct TRSPK_VertexES3Os241Tfa
 {
-    float position[3];
+    /* x, y, z, then trspk_es3_os241_bias_cell: one 4 x int16 integer
+     * attribute. */
+    int16_t position[4];
+    /* R, G, B, A bytes. */
     uint32_t rgba;
-    float texcoord[2];
-    uint8_t tile_col;
-    uint8_t tile_row;
-    uint8_t anim_u;
-    uint8_t anim_v;
-    int8_t depth_bias;
-    uint8_t pad[3];
-    /* IEEE half floats (trspk_float_to_half), contiguous: the renderer reads
-     * them as half4 (p, u.x), half4 (u.yz, v.xy), half2 (v.z, pad2), since
-     * D3D11 binds no 3-component 16-bit format and ANGLE would convert. */
-    uint16_t projector_p[3];
-    uint16_t projector_u[3];
-    uint16_t projector_v[3];
-    uint16_t pad2;
+    /* s3.11 (trspk_es3_os241_texcoord). */
+    int16_t texcoord[2];
+};
+_Static_assert(sizeof(struct TRSPK_VertexES3Os241Tfa) == 16u, "the common Post-TFA world vertex is 16 bytes");
+
+struct TRSPK_VertexES3Os241TfaProjector
+{
+    /* As the common vertex's. */
+    int16_t position[4];
+    uint32_t rgba;
+    /* P less this corner's position, then U = M - P and V = N - P, world
+     * units; all zero for a face with none (untextured), which reads the
+     * texcoord -- the attribute is not in this vertex and reads its constant. */
+    int16_t projector_p[3];
+    int16_t projector_u[3];
+    int16_t projector_v[3];
+    int16_t pad;
 };
 _Static_assert(
-    offsetof(struct TRSPK_VertexES3Os241Tfa, projector_p) == 32u &&
-        offsetof(struct TRSPK_VertexES3Os241Tfa, projector_u) == 38u &&
-        offsetof(struct TRSPK_VertexES3Os241Tfa, projector_v) == 44u &&
-        offsetof(struct TRSPK_VertexES3Os241Tfa, pad2) == 50u,
-    "the projector's ten halves are contiguous from byte 32 (read as half4 + half4 + half2)");
-
-_Static_assert(sizeof(struct TRSPK_VertexES3Os241Tfa) == 52u, "the Post-TFA OSRS world vertex is 52 bytes");
+    sizeof(struct TRSPK_VertexES3Os241TfaProjector) == 32u, "the projector Post-TFA world vertex is 32 bytes");
 _Static_assert(
-    offsetof(struct TRSPK_VertexES3Os241Tfa, rgba) == offsetof(struct TRSPK_VertexGLES2Os1, rgba) &&
-        offsetof(struct TRSPK_VertexES3Os241Tfa, texcoord) ==
-            offsetof(struct TRSPK_VertexGLES2Os1, texcoord) &&
-        offsetof(struct TRSPK_VertexES3Os241Tfa, tile_col) ==
-            offsetof(struct TRSPK_VertexGLES2Os1, tile_col) &&
-        offsetof(struct TRSPK_VertexES3Os241Tfa, anim_u) == offsetof(struct TRSPK_VertexGLES2Os1, anim_u) &&
-        offsetof(struct TRSPK_VertexES3Os241Tfa, anim_v) == offsetof(struct TRSPK_VertexGLES2Os1, anim_v),
-    "the Post-TFA OSRS world vertex starts with the GLES2 one");
+    offsetof(struct TRSPK_VertexES3Os241TfaProjector, rgba) == offsetof(struct TRSPK_VertexES3Os241Tfa, rgba),
+    "the two Post-TFA vertices start alike");
 _Static_assert(
-    offsetof(struct TRSPK_VertexES3Os241Tfa, depth_bias) ==
-        offsetof(struct TRSPK_VertexES3Os235Sailing, depth_bias),
-    "the Post-TFA OSRS world vertex starts with the Sailing one");
+    offsetof(struct TRSPK_VertexES3Os241TfaProjector, projector_p) == 12u &&
+        offsetof(struct TRSPK_VertexES3Os241TfaProjector, pad) == 30u,
+    "the projector's ten int16 are contiguous from byte 12 (read as short4 + short4 + short2)");
 
-/* A float as an IEEE 754 half, rounded to nearest even; out of range
- * saturates to the largest finite half, and a NaN reads as 0. */
-static inline uint16_t
-trspk_float_to_half(float value)
-{
-    union
-    {
-        float f;
-        uint32_t u;
-    } bits;
-    uint32_t sign;
-    uint32_t mantissa;
-    int exponent;
-
-    bits.f = value;
-    sign = (bits.u >> 16) & 0x8000u;
-    exponent = (int)((bits.u >> 23) & 0xFFu) - 127 + 15;
-    mantissa = bits.u & 0x7FFFFFu;
-    if( ((bits.u >> 23) & 0xFFu) == 0xFFu )
-        return mantissa ? 0u : (uint16_t)(sign | 0x7BFFu);
-    if( exponent >= 31 )
-        return (uint16_t)(sign | 0x7BFFu);
-    if( exponent <= 0 )
-    {
-        uint32_t shift;
-        uint32_t half_mantissa;
-        if( exponent < -10 )
-            return (uint16_t)sign;
-        mantissa |= 0x800000u;
-        shift = (uint32_t)(14 - exponent);
-        half_mantissa = mantissa >> shift;
-        if( (mantissa >> (shift - 1u)) & 1u && ((mantissa & ((1u << (shift - 1u)) - 1u)) || (half_mantissa & 1u)) )
-            half_mantissa++;
-        return (uint16_t)(sign | half_mantissa);
-    }
-    {
-        uint32_t half = sign | ((uint32_t)exponent << 10) | (mantissa >> 13);
-        uint32_t const rest = mantissa & 0x1FFFu;
-        if( rest > 0x1000u || (rest == 0x1000u && (half & 1u)) )
-            half++;
-        if( (half & 0x7FFFu) >= 0x7C00u )
-            half = sign | 0x7BFFu;
-        return (uint16_t)half;
-    }
-}
+/*
+ * A world build's projector faces live in the same arena as its common ones:
+ * appended after the record that owns them, a projector vertex taking two
+ * common slots, the run starting on an even slot so the arena's buffer reads
+ * it at a 32 byte stride from offset 0. One buffer per arena, two vertex
+ * streams in it: nothing is made for an arena with none, and both go with the
+ * arena (staged, swapped, shrunk and freed together).
+ */
+#define TRSPK_ES3_OS241_PROJECTOR_SLOTS 2u
 
 #endif

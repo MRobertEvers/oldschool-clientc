@@ -221,6 +221,12 @@ struct TRSPK_PoseKey;
  *   ES3_WORLD_BINDING + k        arena k of the drawn world build
  *                                (ES3_ARENA_PAGES pages; a record never
  *                                crosses one)
+ *   ES3_WORLD_PROJECTOR_BINDING + k  the same arena's buffer read as
+ *                                Post-TFA PROJECTOR vertices (32 bytes,
+ *                                from offset 0): the faces whose texture
+ *                                is off their own plane, appended there
+ *                                (es3/es3_os241tfa_vertex.h); index i is
+ *                                the arena's slots 2i and 2i + 1
  *   ES3_FRAME_STREAM_BINDING     the painter's actors
  *
  * An index is relative to its binding's buffer. Every `binding <
@@ -234,13 +240,20 @@ struct TRSPK_PoseKey;
 #define ES3_WORLD_ARENA_MAX (TRSPK_BAKE_BUILD_PAGE_MAX / ES3_ARENA_PAGES)
 #define ES3_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT
 #define ES3_WORLD_BINDING (ES3_STATIC_PAGE_BINDING + TRSPK_BAKE_POSE_PAGE_MAX)
-#define ES3_FRAME_STREAM_BINDING (ES3_WORLD_BINDING + ES3_WORLD_ARENA_MAX)
+#define ES3_WORLD_PROJECTOR_BINDING (ES3_WORLD_BINDING + ES3_WORLD_ARENA_MAX)
+#define ES3_FRAME_STREAM_BINDING (ES3_WORLD_PROJECTOR_BINDING + ES3_WORLD_ARENA_MAX)
 #define ES3_BINDING_COUNT (ES3_FRAME_STREAM_BINDING + 1u)
 
 static inline bool
 es3_binding_is_world(uint32_t binding)
 {
-    return binding >= ES3_WORLD_BINDING && binding < ES3_FRAME_STREAM_BINDING;
+    return binding >= ES3_WORLD_BINDING && binding < ES3_WORLD_PROJECTOR_BINDING;
+}
+
+static inline bool
+es3_binding_is_world_projector(uint32_t binding)
+{
+    return binding >= ES3_WORLD_PROJECTOR_BINDING && binding < ES3_FRAME_STREAM_BINDING;
 }
 
 static inline bool
@@ -257,14 +270,15 @@ es3_binding_is_static_page(uint32_t binding)
 #define ES3_ATTRIB_COLOR 2u
 #define ES3_ATTRIB_TEXINFO 3u
 #define ES3_ATTRIB_MASK_TEXCOORD 3u
-/* The face's depth bias: the OSRS renderers' vertices only
- * (TRSPK_VERTEX_FORMAT_ES3_OS235SAILING, _TFA), read by their world vertex
- * shaders alone. */
+/* The face's depth bias: the Sailing OSRS vertex only
+ * (TRSPK_VERTEX_FORMAT_ES3_OS235SAILING), read by its world vertex shader
+ * alone. The Post-TFA vertices carry it beside the position. */
 #define ES3_ATTRIB_BIAS 4u
-/* The Post-TFA vertex's texture projector: P (relative to the corner), U, V. */
-/* The Post-TFA vertex's projector, its nine halves read as half4 (P, U.x),
- * half4 (U.yz, V.xy) and half2 (V.z, pad): no half3, which D3D11 cannot bind
- * and ANGLE converts on the CPU for every draw after a write. */
+/* The Post-TFA PROJECTOR vertex's P (relative to the corner), U, V: ten int16
+ * read as short4 (P, U.x), short4 (U.yz, V.xy) and short2 (V.z, pad), no
+ * short3, which D3D11 cannot bind and ANGLE converts on the CPU. Disabled on
+ * the common vertex, where they read the constant zero (es3_world_attrib_constants)
+ * and the shader takes the baked texcoord. */
 #define ES3_ATTRIB_PROJECTOR_A 5u
 #define ES3_ATTRIB_PROJECTOR_B 6u
 #define ES3_ATTRIB_PROJECTOR_C 7u
@@ -649,6 +663,17 @@ struct TRSPK_Renderer_ES3
      * stride. */
     enum TRSPK_VertexFormat vertex_format;
     uint32_t vertex_size;
+    /* The model groups' vertex (and the static group's page buffers): the
+     * world one, except on Post-TFA OSRS, whose groups take its PROJECTOR
+     * vertex for every face (es3/es3_os241tfa_vertex.h). */
+    enum TRSPK_VertexFormat group_vertex_format;
+    uint32_t group_vertex_size;
+    /* Post-TFA OSRS: world-record faces baked into the common and the
+     * projector stream, for the report (es3_os241tfa_vertex.h). */
+    uint64_t os241_common_faces;
+    uint64_t os241_projector_faces;
+    uint64_t os241_reported_common;
+    uint64_t os241_reported_projector;
     /* The world block's y (es3_world_block_upload): 1 while the pass keys
      * depth the OSRS way, 0 otherwise. Only the OSRS world vertex shader
      * reads it, and only the OSRS renderer sets it. */
@@ -1136,7 +1161,37 @@ struct ES3MaterialPose
     uint32_t blended_count;
     /** Every face is opaque or cutout: the pose is one array range. */
     bool uniform;
+    /** Post-TFA OSRS world records only: how many faces went to an arena's
+     *  PROJECTOR stream (es3/es3_os241tfa_vertex.h), its binding and the
+     *  index there of the first one's first vertex, and per face its rank
+     *  among them (face rank r is vertices projector_first + 3r), or
+     *  ES3_PROJECTOR_RANK_NONE for a face in the common stream (whose
+     *  triplet there is degenerate for a projector face). NULL rank: none
+     *  (every other pose of every renderer). */
+    uint32_t projector_faces;
+    uint32_t projector_binding;
+    uint32_t projector_first;
+    uint16_t* projector_rank;
 };
+#define ES3_PROJECTOR_RANK_NONE 0xFFFFu
+
+/* Where face `face` of a placed pose is drawn from: its binding, and the
+ * index there of its first vertex. */
+static inline uint32_t
+es3_face_first_vertex(
+    const struct ES3ModelPlacement* placement,
+    const struct ES3MaterialPose* material,
+    uint32_t face,
+    uint32_t* out_binding)
+{
+    if( material->projector_rank && material->projector_rank[face] != ES3_PROJECTOR_RANK_NONE )
+    {
+        *out_binding = material->projector_binding;
+        return material->projector_first + 3u * (uint32_t)material->projector_rank[face];
+    }
+    *out_binding = placement->binding;
+    return placement->absolute_base + face * 3u;
+}
 
 /* ---- the two world renderers ------------------------------------------- */
 
@@ -1369,6 +1424,33 @@ es3_zbuffer_track_dropped(
     struct TRSPK_Renderer_ES3* renderer,
     int element_id,
     int anim_index);
+/* The projector run a pose of `slot`'s build has now (its first slot in the
+ * build and its face count), or UINT32_MAX and 0: what a bake into the same
+ * reservation may take again. */
+void
+es3_zbuffer_batch_pose_projector_run(
+    struct TRSPK_Renderer_ES3* renderer,
+    const struct TRSPK_WorldSlot* slot,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t* out_slot,
+    uint32_t* out_faces);
+/* A Post-TFA world record's projector faces (es3_os241tfa_vertex.h), noted
+ * on the pose es3_zbuffer_batch_pose_baked just classified: `count` faces from
+ * vertex `first` of `binding`, `rank` (face_count entries) taken over. With
+ * count 0 the pose has none and `rank` is NULL. */
+void
+es3_zbuffer_batch_pose_projector(
+    struct TRSPK_Renderer_ES3* renderer,
+    const struct TRSPK_WorldSlot* slot,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t count,
+    uint32_t binding,
+    uint32_t first,
+    uint16_t* rank);
 void
 es3_zbuffer_batch_pose_baked(
     struct TRSPK_Renderer_ES3* renderer,
@@ -1854,6 +1936,9 @@ bool
 es3_bind_stream_os235sailing(struct TRSPK_Renderer_ES3* renderer, uint32_t binding);
 bool
 es3_bind_stream_os241tfa(struct TRSPK_Renderer_ES3* renderer, uint32_t binding);
+/* The constant a disabled Post-TFA attribute reads: zero (es3_init_gl). */
+void
+es3_world_attrib_constants(void);
 
 /** Bind an array buffer through the state cache (no-op when already bound;
  *  invalidates the attribute layout when it changes). */
