@@ -66,7 +66,7 @@ standable(struct CollisionMap* cm, int local_x, int local_z)
  */
 int
 ToriRSServer_VarbitGet(
-    struct ToriRSServerPlayer* player,
+    const struct ToriRSServerPlayer* player,
     int varbit_id)
 {
     (void)player;

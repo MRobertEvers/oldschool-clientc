@@ -28,7 +28,7 @@
  * the right answer — the same stub, for the same reason, as walkable_probe's. */
 int
 ToriRSServer_VarbitGet(
-    struct ToriRSServerPlayer* player,
+    const struct ToriRSServerPlayer* player,
     int varbit_id)
 {
     (void)player;

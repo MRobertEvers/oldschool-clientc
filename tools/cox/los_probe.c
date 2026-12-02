@@ -23,7 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-int ToriRSServer_VarbitGet(struct ToriRSServerPlayer* p, int v) { (void)p; (void)v; return 0; }
+int ToriRSServer_VarbitGet(const struct ToriRSServerPlayer* p, int v) { (void)p; (void)v; return 0; }
 int ToriRSServer_SceneTileFlags(int level, int x, int z);
 int main(int argc, char** argv)
 {
