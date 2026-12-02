@@ -250,3 +250,16 @@ CreateTask_Dat1SoundLoad(
     PT_INIT(&task->pt);
     return &task->task;
 }
+
+/* ---- the dat1 audio loads, for the owner to install --------------------- */
+
+static struct CacheProviderAudioLoads const k_dat1_audio_loads_threaded = {
+    .Task_SoundLoad = CreateTask_Dat1SoundLoad,
+    .Task_MusicLoad = NULL,
+};
+
+struct CacheProviderAudioLoads const*
+Dat1_AudioLoadsThreaded(void)
+{
+    return &k_dat1_audio_loads_threaded;
+}

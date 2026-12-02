@@ -161,6 +161,8 @@ struct Queues
     struct TaskRunner main;
     struct TaskRunner parallel;
     struct TaskRunner background;
+    /* The three are one runner, as the App's are: one trigger state. */
+    struct ToriRS_TriggerState triggers;
 };
 
 static void
@@ -186,6 +188,9 @@ queues_init(struct Queues* q)
     q->main.role = TASK_RUNNER_ROLE_MAIN;
     q->parallel.role = TASK_RUNNER_ROLE_PARALLEL;
     q->background.role = TASK_RUNNER_ROLE_BACKGROUND;
+    ToriRS_TaskQueue_SetTriggers(q->main.queue, &q->triggers);
+    ToriRS_TaskQueue_SetTriggers(q->parallel.queue, &q->triggers);
+    ToriRS_TaskQueue_SetTriggers(q->background.queue, &q->triggers);
     ToriRS_TaskQueue_SetChildren(q->main.queue, q->parallel.queue);
 }
 

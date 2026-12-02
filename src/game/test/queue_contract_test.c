@@ -960,7 +960,7 @@ named_fx_init(struct NamedFx* fx)
     /* Continuations are detached work: the deferred (background) queue's.
      * Only deferred work may wait on a client cycle (task_runner.h). */
     runner_init(&fx->runner, &fx->px, NULL, TASK_RUNNER_ROLE_BACKGROUND);
-    fx->assets = Assets_New();
+    fx->assets = Assets_New(ToriRS_TaskQueue_Triggers(fx->runner.queue));
     loader.start = named_fake_start;
     loader.resident = named_fake_resident;
     loader.data = fx;

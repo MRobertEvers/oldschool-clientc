@@ -463,6 +463,7 @@ test_npc_info_resident_sequence_queues_nothing(void)
     app.pending = RS_Pending_New();
     app.provider = &provider;
     app.frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app.frame_runner.queue, &app.trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
@@ -635,6 +636,7 @@ test_multinpc_interface_head_loads_selected_child(void)
     /* The parallel queue: the head's task (Task_IfModelContinuation) runs there, listed
      * in the pending index. */
     app.frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app.frame_runner.queue, &app.trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
@@ -758,6 +760,7 @@ fixture_init(struct EntityFixture* fx)
     fx->app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&fx->app.esync);
     fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */

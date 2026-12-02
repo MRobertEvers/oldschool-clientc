@@ -22,7 +22,6 @@
 #include "engine/dat2/dat2_tasks.h"
 
 #include "asyncio.h"
-#include "boot_telemetry.h"
 #include "cache/rscache_io.h"
 #include "cfgstore/cfgstore_disk.h"
 #include "engine/dat2/dat2_buildcache.h"
@@ -257,7 +256,7 @@ Task_Dat2CfgStoreGather_Run(
 
     PT_BEGIN(&task->pt);
 
-    ToriRS_BootTelemetry_Mark("cfgstore:gather");
+    CacheProvider_BootMark(&task->bc->base, "cfgstore:gather");
     /* Both tables' reference tables, where the profile's preload did not
      * open them. One at a time: each is one small read. */
     for( task->at = 0; task->at < CFGSTORE_TABLE_COUNT; task->at++ )
@@ -345,7 +344,7 @@ Task_Dat2CfgStoreGather_Run(
             a->bytes = NULL;
         }
     }
-    ToriRS_BootTelemetry_Mark("cfgstore:gathered");
+    CacheProvider_BootMark(&task->bc->base, "cfgstore:gathered");
 
     PT_END(&task->pt);
 }

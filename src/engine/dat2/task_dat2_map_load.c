@@ -25,6 +25,8 @@ struct Task_Dat2MapLoad
     int map_z;
     /* The maps reference table's load, while this square waits on it. */
     int ref_join;
+    /* How the maps reference table's attempt ended (Assets_AwaitOutcome). */
+    enum AssetOutcome ref_outcome;
 };
 
 static int
@@ -93,11 +95,19 @@ Task_Dat2MapTerrainLoad_Run(
     while( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) )
     {
         assert(task->bc->assets);
-        Assets_Await(
+        Assets_AwaitOutcome(
             task->bc->assets,
             AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_MAPS, 0),
-            &task->ref_join);
+            &task->ref_join,
+            &task->ref_outcome);
         TASK_AWAIT_ASSETS(&task->task, &task->pt, task->ref_join);
+        /* Not resident, nothing fetched (a worker's IO): the square is not
+         * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
+        if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
+        {
+            ToriRS_IO_NotResident(io);
+            PT_EXIT(&task->pt);
+        }
         if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) &&
             Assets_State(
                 task->bc->assets,
@@ -204,11 +214,19 @@ Task_Dat2MapSceneryLoad_Run(
     while( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) )
     {
         assert(task->bc->assets);
-        Assets_Await(
+        Assets_AwaitOutcome(
             task->bc->assets,
             AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_MAPS, 0),
-            &task->ref_join);
+            &task->ref_join,
+            &task->ref_outcome);
         TASK_AWAIT_ASSETS(&task->task, &task->pt, task->ref_join);
+        /* Not resident, nothing fetched (a worker's IO): the square is not
+         * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
+        if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
+        {
+            ToriRS_IO_NotResident(io);
+            PT_EXIT(&task->pt);
+        }
         if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) &&
             Assets_State(
                 task->bc->assets,

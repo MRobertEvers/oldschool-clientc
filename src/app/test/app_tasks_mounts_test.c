@@ -139,12 +139,14 @@ fixture_init(struct Fixture* fx)
     VarPManager_Init(&fx->app.varps);
     (void)VarPManager_SetVarpTypes(&fx->app.varps, &varp_type, 1);
     fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
     fx->app.background_runner.queue = fx->app.frame_runner.queue;
     ToriRS_TaskQueue_SetDeferred(fx->app.frame_runner.queue);
     fx->app.packet_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.packet_runner.queue, &fx->app.trigger_state);
     /* As App_Init: the main queue's awaited children go on the parallel queue. */
     ToriRS_TaskQueue_SetChildren(fx->app.packet_runner.queue, fx->app.frame_runner.queue);
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
