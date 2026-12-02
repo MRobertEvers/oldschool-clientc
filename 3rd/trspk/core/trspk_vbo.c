@@ -26,11 +26,30 @@ trspk_vbo_vertex_size(enum TRSPK_VertexFormat format)
     case TRSPK_VERTEX_FORMAT_ES3_OS241TFA_PROJECTOR:
         return sizeof(struct TRSPK_VertexES3Os241TfaProjector);
     case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA:
-        return sizeof(struct TRSPK_VertexOpenGl3Os241Tfa);
+        return sizeof(struct TRSPK_VertexES3Os241Tfa);
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_PROJECTOR:
+        return sizeof(struct TRSPK_VertexES3Os241TfaProjector);
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_WIDGET:
+        return sizeof(struct TRSPK_VertexOpenGl3Os241TfaWidget);
     default:
         assert(false);
         return 0;
     }
+}
+
+uint32_t
+trspk_os241_place_projector_run(
+    struct TRSPK_VBO* vbo,
+    uint32_t projector_faces)
+{
+    uint32_t const count = projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS;
+    uint32_t slot;
+    assert(vbo);
+    assert(projector_faces > 0u);
+    assert(count <= TRSPK_POSE_MAX_VERTICES);
+    slot = trspk_vbo_place(vbo, (vbo->vertex_count + 1u) & ~1u, count);
+    assert((slot & 1u) == 0u);
+    return slot;
 }
 
 /* ---- storage ---------------------------------------------------------------- */

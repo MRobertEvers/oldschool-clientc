@@ -2,7 +2,8 @@
 
 // The OpenGL (Post-TFA OSRS) renderer's world fragment stage: fragment.glsl,
 // with the texcoord found along the eye ray when the face has a texture
-// projector (vertex_os241tfa.glsl).
+// projector, and the slot, scroll and cutout from the vertex stage's slot
+// table read (vertex_os241tfa.glsl) instead of the vertex.
 
 layout(std140) uniform TRSPK_UboWorld {
     mat4 u_modelViewMatrix;
@@ -12,12 +13,14 @@ layout(std140) uniform TRSPK_UboWorld {
     float uAtlasSlots;
     float uDepthBias;
     vec4 uEye;
+    uvec4 u_slot_words[128];
 } ubo;
 
 in vec4 v_color;
 in vec2 v_texcoord;
-in float v_tex_id;
-in float v_uv_pack;
+flat in int v_slot;
+flat in int v_anim;
+flat in int v_cutout;
 in vec3 v_ray;
 in float v_ray_on;
 
@@ -26,22 +29,13 @@ uniform sampler2D s_atlas;
 out vec4 frag_color;
 
 void main() {
-    int slots = int(floor(ubo.uAtlasSlots + 0.5));
-    int raw = int(floor(v_tex_id + 0.5));
-    int atlas_id;
-    bool cutout;
-    if (raw >= slots) {
-        atlas_id = raw - slots;
-        cutout = true;
-    } else {
-        atlas_id = raw;
-        cutout = false;
-    }
-    if (atlas_id < 0 || atlas_id >= slots) {
+    if (v_slot < 0) {
         frag_color = vec4(v_color.rgb, v_color.a);
         return;
     }
-    int enc = int(floor(v_uv_pack * 0.5 + 0.5));
+    int atlas_id = v_slot;
+    bool cutout = v_cutout != 0;
+    int enc = v_anim;
     float anim_u = 0.0;
     float anim_v = 0.0;
     if (enc > 0) {
@@ -61,7 +55,7 @@ void main() {
     float col = mod(float(atlas_id), cols);
     float row = floor(float(atlas_id) / cols);
     vec4 ta = vec4(col * du, row * dv, du, dv);
-    // The eye-ray texcoord when the face has a projector (vertex.glsl); a ray
+    // The eye-ray texcoord when the face has a projector (vertex stage); a ray
     // parallel to the plane reads texel 0,0, as the client's does. u is
     // clamped and v wraps below, as the client clamps u and wraps v.
     vec2 local = v_texcoord;

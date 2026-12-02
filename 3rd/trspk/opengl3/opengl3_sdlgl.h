@@ -49,6 +49,7 @@ extern PFNGLGETBUFFERPARAMETERIVPROC trspk_glGetBufferParameteriv;
 extern PFNGLENABLEVERTEXATTRIBARRAYPROC trspk_glEnableVertexAttribArray;
 extern PFNGLDISABLEVERTEXATTRIBARRAYPROC trspk_glDisableVertexAttribArray;
 extern PFNGLVERTEXATTRIBPOINTERPROC trspk_glVertexAttribPointer;
+extern PFNGLVERTEXATTRIB4FPROC trspk_glVertexAttrib4f;
 extern PFNGLDRAWARRAYSPROC trspk_glDrawArrays;
 extern PFNGLDRAWELEMENTSPROC trspk_glDrawElements;
 extern PFNGLVIEWPORTPROC trspk_glViewport;
@@ -143,6 +144,7 @@ trspk_sdlgl_init(void);
 #define glEnableVertexAttribArray trspk_glEnableVertexAttribArray
 #define glDisableVertexAttribArray trspk_glDisableVertexAttribArray
 #define glVertexAttribPointer trspk_glVertexAttribPointer
+#define glVertexAttrib4f trspk_glVertexAttrib4f
 #define glDrawArrays trspk_glDrawArrays
 #define glDrawElements trspk_glDrawElements
 #define glViewport trspk_glViewport

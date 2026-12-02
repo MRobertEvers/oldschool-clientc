@@ -41,6 +41,7 @@
 
 struct ToriDraw_Camera;
 struct ToriDraw_Scene;
+struct GL3WorldProjector;
 struct ToriPlatformSDL2_Renderer_GL3;
 struct ToriRS_RenderCommand;
 struct ToriRS_RenderCommand_Model;
@@ -149,7 +150,10 @@ GL3ZB_Rev241End3D(struct ToriPlatformSDL2_Renderer_GL3* renderer);
 /** One world model's faces the client's way: a two-pass model's in priority
  *  order as an opaque and a translucent run; any other model's opaque faces
  *  into the order-free chain and its blended faces in depth-bucket order.
- *  `projected` as GL3ZB_SubmitModel's. */
+ *  `projected` as GL3ZB_SubmitModel's. `projector`: a Post-TFA world
+ *  record's faces in the build's projector stream, or NULL (face f is then
+ *  vertices vertex_base + 3f of `group`); a run is split where the stream
+ *  changes, so the order holds across the two. */
 void
 GL3ZB_SubmitModelRev241(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -158,7 +162,8 @@ GL3ZB_SubmitModelRev241(
     uint32_t group,
     uint32_t vertex_base,
     int face_count,
-    bool projected);
+    bool projected,
+    const struct GL3WorldProjector* projector);
 
 /** GL3ZB_BeginPass, clearing to 0: the client's key is larger when nearer. */
 void

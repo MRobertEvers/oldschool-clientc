@@ -134,96 +134,161 @@ gl3_blend_ui(void)
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 }
 
+/* One float input from `vbo_gpu`, when the linked program has it. */
+static void
+gl3_attrib(
+    GLint location,
+    GLint size,
+    GLenum type,
+    GLboolean normalized,
+    GLsizei stride,
+    uintptr_t offset)
+{
+    if( location < 0 )
+        return;
+    glEnableVertexAttribArray((GLuint)location);
+    glVertexAttribPointer((GLuint)location, size, type, normalized, stride, (const void*)offset);
+}
+
 /*
- * Point the world attributes at `vbo_gpu`, `base_vertex` vertices in.
+ * Point the world attributes at `vbo_gpu`, read as `format` vertices from its
+ * start (into the vertex array bound). GL3 indexes a whole buffer with 32-bit
+ * indices, so a draw never shifts the pointers.
  *
- * The base is how WebGL1 draws past index 65535 without
- * OES_element_index_uint: shifting every attribute pointer by whole vertices
- * makes 16-bit indices read from a window starting there, which is
- * glDrawElementsBaseVertex expressed in the only terms GLES2 has. The GL3 path
- * always passes 0 — it indexes the whole arena directly with 32-bit indices.
+ * The Post-TFA program reads three vertices (opengl3_os241tfa_vertex.h) through
+ * the same float inputs: the int16 ones converted exactly, the widget's as
+ * they are. An input a vertex does not carry is left off, and reads the
+ * constant gl3_os241_attrib_constants set.
  */
 static void
 bind_vbo_attribs(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     GLuint vbo_gpu,
-    uint32_t base_vertex)
+    enum TRSPK_VertexFormat format)
 {
-    /* Every GL3 vertex starts with the os1 one (opengl3_os241tfa_vertex.h);
-     * the handle's stride says how far apart they are. */
-    const GLsizei stride = (GLsizei)renderer->vertex_size;
-    const uintptr_t base = (uintptr_t)base_vertex * renderer->vertex_size;
-    const uintptr_t offset_position = base + offsetof(struct TRSPK_VertexOpenGl3Os1, position);
-    const uintptr_t offset_color = base + offsetof(struct TRSPK_VertexOpenGl3Os1, color);
-    const uintptr_t offset_texcoord = base + offsetof(struct TRSPK_VertexOpenGl3Os1, texcoord);
-    const uintptr_t offset_tex_id = base + offsetof(struct TRSPK_VertexOpenGl3Os1, tex_id);
-    const uintptr_t offset_uv_mode = base + offsetof(struct TRSPK_VertexOpenGl3Os1, uv_mode);
+    GLsizei const stride = (GLsizei)trspk_vbo_vertex_size(format);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_gpu);
-    if( renderer->a_position >= 0 )
+    switch( format )
     {
-        glEnableVertexAttribArray((GLuint)renderer->a_position);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_position,
-            4,
-            GL_FLOAT,
-            GL_FALSE,
-            stride,
-            (const void*)offset_position);
-    }
-    if( renderer->a_color >= 0 )
-    {
-        glEnableVertexAttribArray((GLuint)renderer->a_color);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_color, 4, GL_FLOAT, GL_FALSE, stride, (const void*)offset_color);
-    }
-    if( renderer->a_texcoord >= 0 )
-    {
-        glEnableVertexAttribArray((GLuint)renderer->a_texcoord);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_texcoord,
-            2,
-            GL_FLOAT,
-            GL_FALSE,
-            stride,
-            (const void*)offset_texcoord);
-    }
-    if( renderer->a_tex_id >= 0 )
-    {
-        glEnableVertexAttribArray((GLuint)renderer->a_tex_id);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_tex_id, 1, GL_FLOAT, GL_FALSE, stride, (const void*)offset_tex_id);
-    }
-    if( renderer->a_uv_mode >= 0 )
-    {
-        glEnableVertexAttribArray((GLuint)renderer->a_uv_mode);
-        glVertexAttribPointer(
-            (GLuint)renderer->a_uv_mode,
-            1,
-            GL_FLOAT,
-            GL_FALSE,
-            stride,
-            (const void*)offset_uv_mode);
-    }
-    /* The os241tfa vertex's texture projector. Like every input above it is
-     * bound when the linked program declares it: only the Post-TFA program
-     * does, and only its handle's vertex carries the fields. */
-    {
-        const GLint locations[3] = { renderer->a_proj_p, renderer->a_proj_u, renderer->a_proj_v };
-        const uintptr_t offsets[3] = {
-            base + offsetof(struct TRSPK_VertexOpenGl3Os241Tfa, projector_p),
-            base + offsetof(struct TRSPK_VertexOpenGl3Os241Tfa, projector_u),
-            base + offsetof(struct TRSPK_VertexOpenGl3Os241Tfa, projector_v),
-        };
-        for( int i = 0; i < 3; i++ )
-        {
-            if( locations[i] < 0 )
-                continue;
-            glEnableVertexAttribArray((GLuint)locations[i]);
-            glVertexAttribPointer(
-                (GLuint)locations[i], 3, GL_FLOAT, GL_FALSE, stride, (const void*)offsets[i]);
-        }
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS1:
+        gl3_attrib(renderer->a_position, 4, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os1, position));
+        gl3_attrib(renderer->a_color, 4, GL_FLOAT, GL_FALSE, stride, offsetof(struct TRSPK_VertexOpenGl3Os1, color));
+        gl3_attrib(renderer->a_texcoord, 2, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os1, texcoord));
+        gl3_attrib(renderer->a_tex_id, 1, GL_FLOAT, GL_FALSE, stride, offsetof(struct TRSPK_VertexOpenGl3Os1, tex_id));
+        gl3_attrib(
+            renderer->a_uv_mode, 1, GL_FLOAT, GL_FALSE, stride, offsetof(struct TRSPK_VertexOpenGl3Os1, uv_mode));
+        break;
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA:
+        gl3_attrib(renderer->a_position, 4, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241Tfa, position));
+        gl3_attrib(renderer->a_color, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, offsetof(struct TRSPK_VertexES3Os241Tfa, rgba));
+        gl3_attrib(renderer->a_texcoord, 2, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241Tfa, texcoord));
+        break;
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_PROJECTOR:
+        gl3_attrib(renderer->a_position, 4, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, position));
+        gl3_attrib(renderer->a_color, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, rgba));
+        gl3_attrib(renderer->a_proj_a, 4, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, projector_p));
+        gl3_attrib(renderer->a_proj_b, 4, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, projector_p) + 4u * sizeof(int16_t));
+        gl3_attrib(renderer->a_proj_c, 2, GL_SHORT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexES3Os241TfaProjector, projector_p) + 8u * sizeof(int16_t));
+        break;
+    case TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_WIDGET:
+        gl3_attrib(renderer->a_position, 4, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os241TfaWidget, position));
+        gl3_attrib(renderer->a_color, 4, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os241TfaWidget, color));
+        gl3_attrib(renderer->a_texcoord, 2, GL_FLOAT, GL_FALSE, stride,
+            offsetof(struct TRSPK_VertexOpenGl3Os241TfaWidget, texcoord));
+        break;
+    default:
+        assert(false && "not a GL3 vertex");
+        break;
     }
 }
+
+/*
+ * What a Post-TFA input that is not an array reads (context state, set once
+ * per context after the program links): the projector zero -- U = 0, so a
+ * COMMON or WIDGET vertex takes its texcoord, as a face with no projector
+ * always did -- and the texcoord (1024, 1024) = 0.5 in s3.11, which a
+ * PROJECTOR vertex reads only for a face with no projector. The GL default
+ * (0, 0, 0, 1) would put 1 in U.x and send every common face down the
+ * projector path. Since GL 3.1 a draw leaves the current values of enabled
+ * arrays alone, so the projector vertex array's draws do not disturb them.
+ */
+static void
+gl3_os241_attrib_constants(const struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    if( renderer->a_proj_a >= 0 )
+        glVertexAttrib4f((GLuint)renderer->a_proj_a, 0.0f, 0.0f, 0.0f, 0.0f);
+    if( renderer->a_proj_b >= 0 )
+        glVertexAttrib4f((GLuint)renderer->a_proj_b, 0.0f, 0.0f, 0.0f, 0.0f);
+    if( renderer->a_proj_c >= 0 )
+        glVertexAttrib4f((GLuint)renderer->a_proj_c, 0.0f, 0.0f, 0.0f, 0.0f);
+    if( renderer->a_texcoord >= 0 )
+        glVertexAttrib4f((GLuint)renderer->a_texcoord, 1024.0f, 1024.0f, 0.0f, 1.0f);
+}
+
+GLuint
+gl3_group_vao(
+    const struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t group)
+{
+    if( group == TRSPK_VBO_GROUP_WORLD_PROJECTOR )
+        return renderer->groups[TRSPK_VBO_GROUP_WORLD].projector_vao;
+    assert(group < GL3_GROUP_COUNT);
+    return renderer->groups[group].vao;
+}
+
+/* A group's vertex array(s) over its buffer: the projector view too for a
+ * Post-TFA world build. The element buffer is attached to each. */
+static void
+gl3_group_make_vaos(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct GL3ModelGroup* g,
+    bool world)
+{
+    glGenVertexArrays(1, &g->vao);
+    glBindVertexArray(g->vao);
+    bind_vbo_attribs(renderer, g->vbo_gpu, g->vbo_cpu->format);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, renderer->ebo);
+    glBindVertexArray(0);
+    if( !world || g->vbo_cpu->format != TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        return;
+    glGenVertexArrays(1, &g->projector_vao);
+    glBindVertexArray(g->projector_vao);
+    bind_vbo_attribs(renderer, g->vbo_gpu, TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_PROJECTOR);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, renderer->ebo);
+    glBindVertexArray(0);
+}
+
+/* A group's vertex arrays and buffer go back. */
+static void
+gl3_group_delete_gl(struct GL3ModelGroup* g)
+{
+    if( g->vao )
+        glDeleteVertexArrays(1, &g->vao);
+    if( g->projector_vao )
+        glDeleteVertexArrays(1, &g->projector_vao);
+    if( g->vbo_gpu )
+        glDeleteBuffers(1, &g->vbo_gpu);
+    g->vao = 0u;
+    g->projector_vao = 0u;
+    g->vbo_gpu = 0u;
+    g->gpu_capacity = 0u;
+}
+
+static void
+gl3_world_projectors_free(struct GL3ModelGroup* g);
+static void
+gl3_slot_table_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer);
 
 /*
  * Vertex-array objects, or the lack of them.
@@ -275,15 +340,14 @@ gl3_set_world_uniforms(
     glBindBuffer(GL_UNIFORM_BUFFER, renderer->ubo);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, (GLsizeiptr)sizeof(TRSPK_UboWorld), u);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
-    glBindBufferRange(GL_UNIFORM_BUFFER, 0u, renderer->ubo, 0, (GLsizeiptr)sizeof(TRSPK_UboWorld));
+    glBindBufferRange(GL_UNIFORM_BUFFER, 0u, renderer->ubo, 0, (GLsizeiptr)renderer->ubo_bytes);
 }
 
 /** Make the current world uniforms visible to program3d (must be current). */
 static void
 gl3_push_world_uniforms(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
-    glBindBufferRange(
-        GL_UNIFORM_BUFFER, 0u, renderer->ubo, 0, (GLsizeiptr)sizeof(TRSPK_UboWorld));
+    glBindBufferRange(GL_UNIFORM_BUFFER, 0u, renderer->ubo, 0, (GLsizeiptr)renderer->ubo_bytes);
 }
 
 static bool
@@ -336,24 +400,10 @@ gl3_destroy_gl_resources(struct ToriPlatformSDL2_Renderer_GL3* renderer)
         glDeleteBuffers(1, &renderer->ubo);
     if( renderer->ebo )
         glDeleteBuffers(1, &renderer->ebo);
-    for( uint32_t gi = 0u; gi < TRSPK_DRAW_GROUP_COUNT; ++gi )
-    {
-        struct GL3ModelGroup* g = &renderer->groups[gi];
-        if( g->vao )
-            glDeleteVertexArrays(1, &g->vao);
-        if( g->vbo_gpu )
-            glDeleteBuffers(1, &g->vbo_gpu);
-        g->vao = 0u;
-        g->vbo_gpu = 0u;
-        g->gpu_capacity = 0u;
-    }
-    if( renderer->stage_group.vao )
-        glDeleteVertexArrays(1, &renderer->stage_group.vao);
-    if( renderer->stage_group.vbo_gpu )
-        glDeleteBuffers(1, &renderer->stage_group.vbo_gpu);
-    renderer->stage_group.vao = 0u;
-    renderer->stage_group.vbo_gpu = 0u;
-    renderer->stage_group.gpu_capacity = 0u;
+    for( uint32_t gi = 0u; gi < GL3_GROUP_COUNT; ++gi )
+        gl3_group_delete_gl(&renderer->groups[gi]);
+    gl3_group_delete_gl(&renderer->stage_group);
+    gl3_group_delete_gl(&renderer->widget_group);
     if( renderer->atlas_texture )
         glDeleteTextures(1, &renderer->atlas_texture);
     if( renderer->program2d )
@@ -3045,6 +3095,21 @@ gl3_upload_atlas_texture(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     trspk_atlas_clear_dirty(&renderer->atlas);
 }
 
+/* The Post-TFA slot table, when a texture landed or went since it last went
+ * up: 2 KB after the world block, once per change, never per frame. */
+static void
+gl3_slot_table_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
+{
+    if( !renderer->tex_slot_info_dirty )
+        return;
+    assert(renderer->ubo_bytes == sizeof(TRSPK_UboWorld) + sizeof(renderer->tex_slot_info));
+    glBindBuffer(GL_UNIFORM_BUFFER, renderer->ubo);
+    glBufferSubData(GL_UNIFORM_BUFFER, (GLintptr)sizeof(TRSPK_UboWorld), (GLsizeiptr)sizeof(renderer->tex_slot_info),
+        renderer->tex_slot_info);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    renderer->tex_slot_info_dirty = false;
+}
+
 /* The world program, its uniforms and atlas, and blending: every world pass
  * binds this, then its own depth state. */
 void
@@ -3099,7 +3164,7 @@ gl3_release_gpu_mesh_buffers(struct ToriPlatformSDL2_Renderer_GL3* renderer)
      * belongs to the object, not the binding point, and the ARRAY binding is
      * context state — no VAO's element attachment is disturbed by it.
      */
-    for( uint32_t gi = 0u; gi < TRSPK_DRAW_GROUP_COUNT; ++gi )
+    for( uint32_t gi = 0u; gi < GL3_GROUP_COUNT; ++gi )
     {
         struct GL3ModelGroup* g = &renderer->groups[gi];
         /* A lane that stages builds keeps the world buffer: after the swap it
@@ -3326,9 +3391,10 @@ gl3_write_vertex_os1(
     vertex->position[3] = depth_bias;
 }
 
-/* One widget-model vertex into the dynamic group, whatever vertex the handle
- * keeps there: the os1 fields every GL3 vertex starts with, and zero after
- * them (an os241tfa vertex's projector: none, so its baked texcoord holds). */
+/* One widget-model vertex into the handle's widget buffer: the os1 vertex
+ * (the DYNAMIC group's), or a Post-TFA handle's widget vertex
+ * (opengl3_os241tfa_vertex.h), whose `word` names the atlas cell and whose
+ * texcoord is in the program's s3.11 units. */
 static void
 gl3_write_widget_vertex(
     struct TRSPK_VBO* vbo,
@@ -3340,19 +3406,35 @@ gl3_write_widget_vertex(
     float u,
     float v,
     float tex_id,
-    float uv_mode)
+    float uv_mode,
+    int16_t word)
 {
-    size_t const stride = trspk_vbo_vertex_size(vbo->format);
-    struct TRSPK_VertexOpenGl3Os1* vertex = TRSPK_VBO_AT(vbo, struct TRSPK_VertexOpenGl3Os1, index);
-    memset(vertex, 0, stride);
-    vertex->position[0] = x;
-    vertex->position[1] = y;
-    vertex->position[2] = z;
-    memcpy(vertex->color, color, sizeof(vertex->color));
-    vertex->texcoord[0] = u;
-    vertex->texcoord[1] = v;
-    vertex->tex_id = tex_id;
-    vertex->uv_mode = uv_mode;
+    if( vbo->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_WIDGET )
+    {
+        struct TRSPK_VertexOpenGl3Os241TfaWidget* vertex =
+            TRSPK_VBO_AT(vbo, struct TRSPK_VertexOpenGl3Os241TfaWidget, index);
+        vertex->position[0] = x;
+        vertex->position[1] = y;
+        vertex->position[2] = z;
+        vertex->position[3] = (float)word;
+        memcpy(vertex->color, color, sizeof(vertex->color));
+        vertex->texcoord[0] = u * TRSPK_ES3_OS241_TEXCOORD_ONE;
+        vertex->texcoord[1] = v * TRSPK_ES3_OS241_TEXCOORD_ONE;
+        return;
+    }
+    {
+        struct TRSPK_VertexOpenGl3Os1* vertex = TRSPK_VBO_AT(vbo, struct TRSPK_VertexOpenGl3Os1, index);
+        assert(vbo->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS1);
+        memset(vertex, 0, sizeof(*vertex));
+        vertex->position[0] = x;
+        vertex->position[1] = y;
+        vertex->position[2] = z;
+        memcpy(vertex->color, color, sizeof(vertex->color));
+        vertex->texcoord[0] = u;
+        vertex->texcoord[1] = v;
+        vertex->tex_id = tex_id;
+        vertex->uv_mode = uv_mode;
+    }
 }
 
 static void
@@ -3431,6 +3513,45 @@ gl3_texture_slot(
     return slot;
 }
 
+/*
+ * The Post-TFA slot table (TRSPK_UboSlots): a slot's texture has landed in
+ * the atlas, with its scroll and cutout -- what each of its vertices used to
+ * carry, decided from the same texture fields (trspk_pack_gpu_uv_mode,
+ * `opaque`) -- or has gone. Every face naming the slot reads it from the next
+ * frame on: one baked before its texture arrived shows it then, without a
+ * re-bake. No other handle keeps the table.
+ */
+static void
+gl3_texture_slot_land(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int slot,
+    const struct ToriDraw_Texture* tex)
+{
+    int anim;
+    assert(tex);
+    assert(slot >= 0);
+    assert((uint32_t)slot < renderer->tex_cap);
+    if( renderer->vertex_format != TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        return;
+    anim = (int)(trspk_pack_gpu_uv_mode(tex->animation_direction, tex->animation_speed) * 0.5f);
+    assert(anim >= 0);
+    assert(anim < 1024);
+    renderer->tex_slot_info[slot] =
+        (uint16_t)((uint32_t)anim | (tex->opaque ? 0u : 1u << 14) | 1u << 15);
+    renderer->tex_slot_info_dirty = true;
+}
+
+static void
+gl3_texture_slot_leave(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int slot)
+{
+    if( renderer->vertex_format != TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        return;
+    renderer->tex_slot_info[slot] = 0u;
+    renderer->tex_slot_info_dirty = true;
+}
+
 static void
 gl3_ev_tex_load(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -3460,6 +3581,7 @@ gl3_ev_tex_load(
         TRSPK_ATLAS_TILE,
         NULL);
     renderer->tex_resident[slot] = 1u;
+    gl3_texture_slot_land(renderer, slot, tex);
 }
 
 static void
@@ -3491,6 +3613,7 @@ gl3_ev_tex_unload(
     }
     trspk_atlas_set_dirty(&renderer->atlas);
     renderer->tex_resident[slot] = 0u;
+    gl3_texture_slot_leave(renderer, slot);
     /* Keep the slot mapping so a re-load reuses the same tile; the encode
      * already baked the slot into resident VBOs. */
 }
@@ -3764,13 +3887,8 @@ gl3_bake_stage_release(void* ctx)
     struct GL3ModelGroup* g = &renderer->stage_group;
     trspk_world_build_stage_release(&renderer->build);
     g->vbo_cpu = trspk_batch32_vbo(renderer->build.stage.batch);
-    if( g->vao )
-        glDeleteVertexArrays(1, &g->vao);
-    if( g->vbo_gpu )
-        glDeleteBuffers(1, &g->vbo_gpu);
-    g->vao = 0u;
-    g->vbo_gpu = 0u;
-    g->gpu_capacity = 0u;
+    gl3_world_projectors_free(g);
+    gl3_group_delete_gl(g);
 }
 
 static void
@@ -3795,6 +3913,22 @@ gl3_bake_device(void* ctx)
 }
 #endif
 
+/* A world became whole: under TORIRS_REBUILD_TIMING, a Post-TFA handle
+ * reports the faces its bakes sent to each stream since the last one. */
+static void
+gl3_bake_world_whole(void* ctx)
+{
+    struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
+    if( renderer->dbg_timing.on && renderer->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        TORIRS_REPORT("gl3_world: whole records=%u common_faces=%llu projector_faces=%llu vertex_bytes=%u+%u\n",
+            renderer->build.world.record_count,
+            (unsigned long long)(renderer->os241_common_faces - renderer->os241_reported_common),
+            (unsigned long long)(renderer->os241_projector_faces - renderer->os241_reported_projector),
+            renderer->vertex_size, renderer->group_vertex_size);
+    renderer->os241_reported_common = renderer->os241_common_faces;
+    renderer->os241_reported_projector = renderer->os241_projector_faces;
+}
+
 static void
 gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
@@ -3813,7 +3947,11 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;
     caps.vertex_bytes = renderer->vertex_size;
-    caps.layout = "f32 attributes only, DYNAMIC (native GL)";
+    caps.page_vertex_bytes = renderer->group_vertex_size;
+    caps.layout = renderer->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA
+                      ? "i16x4 un8x4 i16x2 (common) / i16x4 un8x4 i16x4 i16x4 i16x2 (projector), DYNAMIC (native GL)"
+                      : "f32 attributes only, DYNAMIC (native GL)";
+    backend.world_whole = gl3_bake_world_whole;
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 
@@ -3848,7 +3986,72 @@ gl3_world_pose_entry(
     return entry;
 }
 
-/* Empty a slot: its detach marks, its contents, its records. The drawn
+struct GL3ModelGroup*
+gl3_world_group_of(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    const struct TRSPK_WorldSlot* w)
+{
+    assert(w == &renderer->build.world || w == &renderer->build.stage);
+    return w == &renderer->build.world ? &renderer->groups[TRSPK_VBO_GROUP_WORLD] : &renderer->stage_group;
+}
+
+/* A build's projector entries emptied, their storage kept for the next. */
+static void
+gl3_world_projectors_drop(struct GL3ModelGroup* g)
+{
+    for( uint32_t i = 0u; i < g->projector_cap; i++ )
+        ToriMem_Free(ToriMem_Renderer(), g->projectors[i].rank);
+    if( g->projectors )
+        memset(g->projectors, 0, (size_t)g->projector_cap * sizeof(*g->projectors));
+}
+
+static void
+gl3_world_projectors_free(struct GL3ModelGroup* g)
+{
+    gl3_world_projectors_drop(g);
+    ToriMem_Free(ToriMem_Renderer(), g->projectors);
+    g->projectors = NULL;
+    g->projector_cap = 0u;
+}
+
+struct GL3WorldProjector*
+gl3_world_projector_slot(
+    struct GL3ModelGroup* g,
+    uint32_t entry_index)
+{
+    assert(g);
+    if( entry_index >= g->projector_cap )
+    {
+        uint32_t cap = g->projector_cap ? g->projector_cap : 1024u;
+        struct GL3WorldProjector* grown;
+        while( cap <= entry_index )
+            cap *= 2u;
+        grown = (struct GL3WorldProjector*)ToriMem_Realloc(
+            ToriMem_Renderer(), g->projectors, (size_t)cap * sizeof(*grown));
+        assert(grown);
+        memset(grown + g->projector_cap, 0, (size_t)(cap - g->projector_cap) * sizeof(*grown));
+        g->projectors = grown;
+        g->projector_cap = cap;
+    }
+    return &g->projectors[entry_index];
+}
+
+const struct GL3WorldProjector*
+gl3_world_projector_of(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    const struct TRSPK_Batch32Entry* entry)
+{
+    struct GL3ModelGroup const* g = &renderer->groups[TRSPK_VBO_GROUP_WORLD];
+    uint32_t index;
+    assert(entry);
+    index = (uint32_t)(entry - trspk_batch32_get_entry(renderer->build.world.batch, 0u));
+    if( index >= g->projector_cap || g->projectors[index].faces == 0u )
+        return NULL;
+    return &g->projectors[index];
+}
+
+/* Empty a slot: its detach marks, its contents, its records, and where its
+ * projector faces were. The drawn
  * build also forgets its depth-pass materials, keyed by element ids the next
  * build will hand out again (a stage was never drawn, so it has none). */
 static void
@@ -3856,6 +4059,7 @@ gl3_world_drop(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct TRSPK_WorldSlot* w)
 {
+    gl3_world_projectors_drop(gl3_world_group_of(renderer, w));
     if( w == &renderer->build.world )
     {
         const uint32_t entry_count = trspk_batch32_entry_count(w->batch);
@@ -3946,7 +4150,22 @@ gl3_ensure_texture(
             NULL) )
         return -1;
     renderer->tex_resident[slot] = 1u;
+    gl3_texture_slot_land(renderer, slot, tex);
     return slot;
+}
+
+uint32_t
+gl3_texture_cell(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int tex_id)
+{
+    if( tex_id < 0 )
+        return 0u;
+    /* Loaded now when the scene has it; the slot is the id's either way. */
+    (void)gl3_ensure_texture(renderer, tex_id);
+    if( tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY || renderer->tex_slot_of_id[tex_id] < 0 )
+        return 0u;
+    return (uint32_t)renderer->tex_slot_of_id[tex_id] + 1u;
 }
 
 /*
@@ -4363,6 +4582,12 @@ gl3_world_reserve(
 {
     if( vertices == 0u || vertices > UINT32_MAX / 2u )
         return;
+    /* A Post-TFA build appends its projector runs after the records
+     * (opengl3_os241tfa_vertex.h): at most 7.2% of a scene's slots over the
+     * census's 56 scenes (Karamja), so an eighth more keeps them from growing
+     * the GPU buffer -- a whole re-upload -- under the bake. */
+    if( g->vbo_cpu && g->vbo_cpu->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        vertices += vertices / 8u;
     trspk_batch32_reserve_vertices(w->batch, (uint32_t)vertices);
     if( g->vbo_gpu && g->gpu_capacity < (uint32_t)vertices )
     {
@@ -4408,17 +4633,13 @@ gl3_stage_ensure(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     if( g->vbo_gpu )
         return;
     glGenBuffers(1, &g->vbo_gpu);
-    glGenVertexArrays(1, &g->vao);
-    glBindVertexArray(g->vao);
     glBindBuffer(GL_ARRAY_BUFFER, g->vbo_gpu);
     glBufferData(
         GL_ARRAY_BUFFER,
         TRSPK_GL3_GPU_VBO_INIT * trspk_vbo_vertex_size(g->vbo_cpu->format),
         NULL,
         GL_DYNAMIC_DRAW);
-    bind_vbo_attribs(renderer, g->vbo_gpu, 0u);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, renderer->ebo);
-    gl3_unbind_attribs(renderer);
+    gl3_group_make_vaos(renderer, g, true);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     g->gpu_capacity = TRSPK_GL3_GPU_VBO_INIT;
     g->reset_each_frame = false;
@@ -4818,8 +5039,9 @@ gl3_end_3d_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     if( trspk_atlas_is_dirty(&renderer->atlas) )
         gl3_upload_atlas_texture(renderer);
+    gl3_slot_table_upload(renderer);
 
-    for( uint32_t gi = 0u; gi < TRSPK_DRAW_GROUP_COUNT; ++gi )
+    for( uint32_t gi = 0u; gi < GL3_GROUP_COUNT; ++gi )
     {
         struct GL3ModelGroup* g = &renderer->groups[gi];
         uint64_t const t0 = GL3_TICKS(renderer);
@@ -4842,7 +5064,7 @@ gl3_end_3d_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
              * buffer. Counted (core/trspk_bake.h); its own page buffers are
              * not done yet. */
             uint64_t const pose_bytes = gi == TRSPK_VBO_GROUP_STATIC && g->vbo_cpu && trspk_vbo_is_dirty(g->vbo_cpu)
-                                            ? (uint64_t)span * renderer->vertex_size
+                                            ? (uint64_t)span * renderer->group_vertex_size
                                             : 0u;
             if( !gl3_upload_group(g) )
                 return false;
@@ -4855,7 +5077,7 @@ gl3_end_3d_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
             if( dirty || g->reset_each_frame )
                 renderer->dbg_timing.upload_bytes[gi] +=
                     (uint64_t)(g->gpu_capacity != cap0 ? g->vbo_cpu->vertex_count : span) *
-                    renderer->vertex_size;
+                    trspk_vbo_vertex_size(g->vbo_cpu->format);
             if( g->gpu_capacity != cap0 )
                 renderer->dbg_timing.upload_grew[gi]++;
         }
@@ -4911,10 +5133,13 @@ gl3_end_3d_stage(
 
     pass->staging = renderer->ibo_staging->indices.as_u32;
 
+    /* The projector stream has no configs of its own (every GL3 world face
+     * is TRSPK_TRIANGLES_ATLAS): a range per node. */
     const struct TRSPK_Triangles* triangles_by_group[TRSPK_DRAW_GROUP_COUNT] = {
         [TRSPK_VBO_GROUP_STATIC] = &renderer->groups[TRSPK_VBO_GROUP_STATIC].triangles,
         [TRSPK_VBO_GROUP_DYNAMIC] = &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].triangles,
         [TRSPK_VBO_GROUP_WORLD] = trspk_batch32_triangles(renderer->build.world.batch),
+        [TRSPK_VBO_GROUP_WORLD_PROJECTOR] = NULL,
     };
 
     const uint32_t built = trspk_drawrangeex_build32(
@@ -4969,7 +5194,7 @@ gl3_end_3d_draw_opaque(
 
         if( prim_count > 0u )
         {
-            const GLuint group_vao = renderer->groups[range->group].vao;
+            const GLuint group_vao = gl3_group_vao(renderer, range->group);
             if( group_vao != bound_vao )
             {
                 glBindVertexArray(group_vao);
@@ -5429,6 +5654,7 @@ gl3_bake_widget_model(
             float sy[3];
             float sz[3];
             int visible = 0;
+            int16_t word = 0;
 
             assert(ctx);
             if( !trspk_toridraw_bake_face_handle(
@@ -5440,6 +5666,9 @@ gl3_bake_widget_model(
             if( face.color_a[3] <= (1.0f / 255.0f) )
                 continue;
 
+            if( g->vbo_cpu->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_WIDGET )
+                word = trspk_gl3_os241_bias_cell(0, gl3_texture_cell(renderer, face.tex_id));
+            else
             {
                 int const slot = gl3_ensure_texture(renderer, face.tex_id);
                 face.tex_id_encoded = trspk_encode_vertex_tex_id(
@@ -5496,7 +5725,8 @@ gl3_bake_widget_model(
                 face.uv.u1,
                 face.uv.v1,
                 face.tex_id_encoded,
-                face.uv_mode);
+                face.uv_mode,
+                word);
             gl3_write_widget_vertex(
                 g->vbo_cpu,
                 vi + 1u,
@@ -5507,7 +5737,8 @@ gl3_bake_widget_model(
                 face.uv.u2,
                 face.uv.v2,
                 face.tex_id_encoded,
-                face.uv_mode);
+                face.uv_mode,
+                word);
             gl3_write_widget_vertex(
                 g->vbo_cpu,
                 vi + 2u,
@@ -5518,7 +5749,8 @@ gl3_bake_widget_model(
                 face.uv.u3,
                 face.uv.v3,
                 face.tex_id_encoded,
-                face.uv_mode);
+                face.uv_mode,
+                word);
         }
     }
     *out_tri_count = tri_count;
@@ -5597,7 +5829,7 @@ gl3_ev_model_widget(
         wcmd->model_center_y,
         wcmd->model_orthog != 0,
         wcmd->model_fixed_zoom != 0);
-    g = &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC];
+    g = renderer->widget_group.vbo_cpu ? &renderer->widget_group : &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC];
     gl3_reset_model_group(g);
     face_count = trspk_toridraw_face_count(wcmd->model);
     if( face_count <= 0 )
@@ -5612,6 +5844,7 @@ gl3_ev_model_widget(
         return;
     if( trspk_atlas_is_dirty(&renderer->atlas) )
         gl3_upload_atlas_texture(renderer);
+    gl3_slot_table_upload(renderer);
     scissor_x = wcmd->scissor_x;
     scissor_y = wcmd->scissor_y;
     scissor_w = wcmd->scissor_w > 0 ? wcmd->scissor_w : wcmd->w;
@@ -5838,6 +6071,11 @@ gl3_renderer_new(
     assert(format == TRSPK_VERTEX_FORMAT_OPENGL3_OS1 || format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA);
     renderer->vertex_format = format;
     renderer->vertex_size = (uint32_t)trspk_vbo_vertex_size(format);
+    /* Post-TFA OSRS: the world build in the COMMON vertex, the model groups
+     * in the PROJECTOR one (opengl3_os241tfa_vertex.h). */
+    renderer->group_vertex_format =
+        format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA ? TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_PROJECTOR : format;
+    renderer->group_vertex_size = (uint32_t)trspk_vbo_vertex_size(renderer->group_vertex_format);
 
     renderer->width = width;
     renderer->height = height;
@@ -5857,7 +6095,7 @@ gl3_renderer_new(
     for( uint32_t gi = 0u; gi < TRSPK_VBO_GROUP_COUNT; ++gi )
     {
         struct GL3ModelGroup* g = &renderer->groups[gi];
-        g->vbo_cpu = trspk_vbo_create(0, renderer->vertex_format);
+        g->vbo_cpu = trspk_vbo_create(0, renderer->group_vertex_format);
         assert(g->vbo_cpu);
         trspk_vbo_set_label(
             g->vbo_cpu, gi == TRSPK_VBO_GROUP_DYNAMIC ? "dynamic models" : "static models");
@@ -5870,6 +6108,17 @@ gl3_renderer_new(
 
         g->reset_each_frame = (gi == TRSPK_VBO_GROUP_DYNAMIC);
         trspk_vbo_set_dirty(g->vbo_cpu);
+    }
+
+    if( format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+    {
+        struct GL3ModelGroup* g = &renderer->widget_group;
+        g->vbo_cpu = trspk_vbo_create(0, TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_WIDGET);
+        assert(g->vbo_cpu);
+        trspk_vbo_set_label(g->vbo_cpu, "widget models");
+        g->arena = trspk_modelarena_create(g->vbo_cpu, &g->triangles, TRSPK_GL3_VBO_PAGE, 4u);
+        assert(g->arena);
+        g->reset_each_frame = true;
     }
 
     trspk_world_build_init(&renderer->build, renderer->vertex_format,
@@ -5914,6 +6163,11 @@ gl3_renderer_new(
     return renderer;
 
 fail:
+    if( renderer->widget_group.arena )
+        trspk_modelarena_free(renderer->widget_group.arena);
+    if( renderer->widget_group.vbo_cpu )
+        trspk_vbo_free(renderer->widget_group.vbo_cpu);
+    trspk_triangles_free(&renderer->widget_group.triangles);
     for( uint32_t gi = 0u; gi < TRSPK_VBO_GROUP_COUNT; ++gi )
     {
         struct GL3ModelGroup* g = &renderer->groups[gi];
@@ -6015,6 +6269,15 @@ ToriPlatformSDL2_Renderer_GL3_Free(struct ToriPlatformSDL2_Renderer_GL3* rendere
 
     trspk_pose_table_free(&renderer->poses);
     trspk_pose_pool_free(&renderer->pose_pool);
+    trspk_triangles_free(&renderer->widget_group.triangles);
+    if( renderer->widget_group.arena )
+        trspk_modelarena_free(renderer->widget_group.arena);
+    if( renderer->widget_group.vbo_cpu )
+        trspk_vbo_free(renderer->widget_group.vbo_cpu);
+    renderer->widget_group.arena = NULL;
+    renderer->widget_group.vbo_cpu = NULL;
+    gl3_world_projectors_free(&renderer->groups[TRSPK_VBO_GROUP_WORLD]);
+    gl3_world_projectors_free(&renderer->stage_group);
 
     /* The WORLD group's CPU side is the build's own VBO. */
     renderer->groups[TRSPK_VBO_GROUP_WORLD].vbo_cpu = NULL;
@@ -6201,6 +6464,9 @@ gl3_init(
     glBindAttribLocation(gl3->program3d, 2u, "a_texcoord");
     glBindAttribLocation(gl3->program3d, 3u, "a_tex_id");
     glBindAttribLocation(gl3->program3d, 4u, "a_uv_mode");
+    glBindAttribLocation(gl3->program3d, 5u, "a_proj_a");
+    glBindAttribLocation(gl3->program3d, 6u, "a_proj_b");
+    glBindAttribLocation(gl3->program3d, 7u, "a_proj_c");
     glLinkProgram(gl3->program3d);
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
@@ -6223,40 +6489,47 @@ gl3_init(
     if( block_ix != GL_INVALID_INDEX )
         glUniformBlockBinding(gl3->program3d, block_ix, 0u);
 
+    /* std140 puts the Post-TFA program's slot table right after uEye. */
+    _Static_assert(sizeof(TRSPK_UboWorld) == 160u, "the world block is 160 bytes");
+    gl3->ubo_bytes = (uint32_t)sizeof(TRSPK_UboWorld) +
+                     (gl3->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA ? (uint32_t)sizeof(gl3->tex_slot_info) : 0u);
     glGenBuffers(1, &gl3->ubo);
     glBindBuffer(GL_UNIFORM_BUFFER, gl3->ubo);
-    glBufferData(GL_UNIFORM_BUFFER, (GLsizeiptr)sizeof(TRSPK_UboWorld), NULL, GL_DYNAMIC_DRAW);
+    glBufferData(GL_UNIFORM_BUFFER, (GLsizeiptr)gl3->ubo_bytes, NULL, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    if( gl3->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        gl3->tex_slot_info_dirty = true;
 
     gl3->a_position = glGetAttribLocation(gl3->program3d, "a_position");
     gl3->a_color = glGetAttribLocation(gl3->program3d, "a_color");
     gl3->a_texcoord = glGetAttribLocation(gl3->program3d, "a_texcoord");
     gl3->a_tex_id = glGetAttribLocation(gl3->program3d, "a_tex_id");
     gl3->a_uv_mode = glGetAttribLocation(gl3->program3d, "a_uv_mode");
-    gl3->a_proj_p = glGetAttribLocation(gl3->program3d, "a_proj_p");
-    gl3->a_proj_u = glGetAttribLocation(gl3->program3d, "a_proj_u");
-    gl3->a_proj_v = glGetAttribLocation(gl3->program3d, "a_proj_v");
+    gl3->a_proj_a = glGetAttribLocation(gl3->program3d, "a_proj_a");
+    gl3->a_proj_b = glGetAttribLocation(gl3->program3d, "a_proj_b");
+    gl3->a_proj_c = glGetAttribLocation(gl3->program3d, "a_proj_c");
     gl3->s_atlas = glGetUniformLocation(gl3->program3d, "s_atlas");
 
     glGenBuffers(1, &gl3->ebo);
 
-    for( uint32_t gi = 0u; gi < TRSPK_DRAW_GROUP_COUNT; ++gi )
+    for( uint32_t gi = 0u; gi < GL3_GROUP_COUNT + 1u; ++gi )
     {
-        struct GL3ModelGroup* g = &gl3->groups[gi];
+        /* The arenas, the world build, and a Post-TFA handle's widget models. */
+        struct GL3ModelGroup* g = gi < GL3_GROUP_COUNT ? &gl3->groups[gi] : &gl3->widget_group;
+        if( !g->vbo_cpu )
+            continue;
         glGenBuffers(1, &g->vbo_gpu);
-        glGenVertexArrays(1, &g->vao);
-        glBindVertexArray(g->vao);
         glBindBuffer(GL_ARRAY_BUFFER, g->vbo_gpu);
         glBufferData(
             GL_ARRAY_BUFFER,
             TRSPK_GL3_GPU_VBO_INIT * trspk_vbo_vertex_size(g->vbo_cpu->format),
             NULL,
             GL_DYNAMIC_DRAW);
-        bind_vbo_attribs(gl3, g->vbo_gpu, 0u);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl3->ebo);
-        gl3_unbind_attribs(gl3);
+        gl3_group_make_vaos(gl3, g, gi == TRSPK_VBO_GROUP_WORLD);
         g->gpu_capacity = TRSPK_GL3_GPU_VBO_INIT;
     }
+    if( gl3->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
+        gl3_os241_attrib_constants(gl3);
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl3->ebo);

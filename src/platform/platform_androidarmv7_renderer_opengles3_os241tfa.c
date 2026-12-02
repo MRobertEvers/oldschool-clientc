@@ -756,9 +756,8 @@ es3_os241_bake_face(
     return true;
 }
 
-/* The face's P, U, V in world space, or NULL: a textured model face's
- * projector, a textured tile's own corners (its mapping), none for an
- * untextured face. */
+/* The face's P, U, V in world space, or NULL (shared with the OpenGL
+ * renderer: trspk_toridraw_os241_face_projector). */
 static const float*
 es3_os241_face_projector(
     struct ToriDraw_ModelHandle model_handle,
@@ -767,25 +766,7 @@ es3_os241_face_projector(
     const struct ES3Os241Face* face,
     float projector[9])
 {
-    const struct TRSPK_ToriDrawBakeFaceVerts* v = &face->verts;
-    if( v->tex_id < 0 )
-        return NULL;
-    if( ToriDraw_ModelKindIsFull(model_handle.kind) )
-    {
-        trspk_toridraw_face_projector(
-            ToriDraw_ModelRead(model_handle), face_index, placement, projector, projector + 3, projector + 6);
-        return projector;
-    }
-    projector[0] = v->wx_a;
-    projector[1] = v->wy_a;
-    projector[2] = v->wz_a;
-    projector[3] = v->wx_b - v->wx_a;
-    projector[4] = v->wy_b - v->wy_a;
-    projector[5] = v->wz_b - v->wz_a;
-    projector[6] = v->wx_c - v->wx_a;
-    projector[7] = v->wy_c - v->wy_a;
-    projector[8] = v->wz_c - v->wz_a;
-    return projector;
+    return trspk_toridraw_os241_face_projector(model_handle, face_index, placement, &face->verts, projector);
 }
 
 /* A face's three PROJECTOR vertices from `first`. */
@@ -934,18 +915,15 @@ es3_os241_bake_record(
     if( projector_faces == 0u )
         return 0u;
 
-    /* The run: 6 slots a face (three 32 byte vertices), whole in one page. A
-     * model of more than 10,922 projector faces would need two. */
-    assert(projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS <= TRSPK_POSE_MAX_VERTICES);
+    /* The run: 6 slots a face (three 32 byte vertices), whole in one page
+     * (trspk_os241_place_projector_run, shared with the OpenGL renderer). */
     if( reuse_slot != UINT32_MAX && reuse_faces == projector_faces )
     {
         slot = reuse_slot;
         trspk_vbo_materialize(vbo, slot, projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
     }
     else
-        slot = trspk_vbo_place(vbo, (vbo->vertex_count + 1u) & ~1u,
-            projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
-    assert((slot & 1u) == 0u);
+        slot = trspk_os241_place_projector_run(vbo, projector_faces);
     for( uint32_t face_index = 0u; face_index < (uint32_t)face_count; face_index++ )
     {
         struct ES3Os241Face face;

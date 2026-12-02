@@ -391,6 +391,37 @@ trspk_toridraw_face_needs_projector(
     return trspk_toridraw_face_off_plane_placed(model, face_index, p, m, n, placement);
 }
 
+const float*
+trspk_toridraw_os241_face_projector(
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement,
+    const struct TRSPK_ToriDrawBakeFaceVerts* verts,
+    float projector[9])
+{
+    assert(placement);
+    assert(verts);
+    assert(projector);
+    if( verts->tex_id < 0 )
+        return NULL;
+    if( ToriDraw_ModelKindIsFull(model_handle.kind) )
+    {
+        trspk_toridraw_face_projector(
+            ToriDraw_ModelRead(model_handle), face_index, placement, projector, projector + 3, projector + 6);
+        return projector;
+    }
+    projector[0] = verts->wx_a;
+    projector[1] = verts->wy_a;
+    projector[2] = verts->wz_a;
+    projector[3] = verts->wx_b - verts->wx_a;
+    projector[4] = verts->wy_b - verts->wy_a;
+    projector[5] = verts->wz_b - verts->wz_a;
+    projector[6] = verts->wx_c - verts->wx_a;
+    projector[7] = verts->wy_c - verts->wy_a;
+    projector[8] = verts->wz_c - verts->wz_a;
+    return projector;
+}
+
 const struct TRSPK_WorldPlacement trspk_world_placement_identity = { 0, 0, 0, 0, 0, 0, 0, false, false };
 
 void

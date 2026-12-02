@@ -194,6 +194,20 @@ struct TRSPK_ToriDrawBakeFaceVerts
     bool is_animated;
 };
 
+/** The projector a Post-TFA PROJECTOR vertex carries for the baked face
+ *  `verts` (face `face_index` of `model_handle`), shared by the WebGL2/GLES3
+ *  and OpenGL renderers: a textured model face's own
+ *  (trspk_toridraw_face_projector), a textured tile's own corners (its
+ *  mapping: A, B - A, C - A), NULL for an untextured face. `projector` holds
+ *  the nine floats when it is returned. */
+const float*
+trspk_toridraw_os241_face_projector(
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement,
+    const struct TRSPK_ToriDrawBakeFaceVerts* verts,
+    float projector[9]);
+
 /** Bake one MODEL face into GPU verts. Hidden / fully-transparent faces are
  * submitted with alpha 0 (same as TORIDRAWHSL16_HIDDEN), matching the soft
  * raster's early-out and SceneBuffer.getModelFaces cull. */

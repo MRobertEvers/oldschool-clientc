@@ -1,71 +1,100 @@
 /*
  * "OpenGL (Post-TFA OSRS)", --opengl3-os241tfa: the rev-241 client's world
- * pass (platform_sdl2_renderer_gl3zb.h, GL3ZB_Rev241*) over the os241tfa
- * vertex, which carries each textured face's texture projector so the
- * program (shaders/vertex_os241tfa.glsl, fragment_os241tfa.glsl) finds the
- * texel along the eye ray as the client does [class171.method5476]. That is
- * what the Ocellus void's P/M/N textures need: their projector is not in the
- * face's plane, so a baked texcoord is right only where the eye looks along
- * the face.
+ * pass (platform_sdl2_renderer_gl3zb.h, GL3ZB_Rev241*) over the Post-TFA
+ * vertices (opengl3/opengl3_os241tfa_vertex.h): a 16-byte COMMON vertex for a
+ * face whose texture lies in its own plane, which keeps its baked texcoord,
+ * and a 32-byte PROJECTOR vertex for the rest, which carries the face's
+ * texture projector so the program (shaders/vertex_os241tfa.glsl,
+ * fragment_os241tfa.glsl) finds the texel along the eye ray as the client
+ * does [class171.method5476] -- the Ocellus void's starfield, and ordinary
+ * foliage and roofs that share one mapping across a curved mesh. The model
+ * groups take the projector vertex for every face.
  *
- * Its own frame, dispatch and bake chain; the chain's steps are the ones the
- * os1 chain is made of (platform_sdl2_renderer_gl3_internal.h), with this
- * vertex's writer. docs/toridraw_rszbuffer.md.
+ * The routing, the per-model answer for a shared loc model, the writers and
+ * the run placement are the WebGL2/GLES3 Post-TFA renderer's
+ * (trspk_toridraw_face_needs_projector, trspk_os241_write_*_vertex,
+ * trspk_os241_place_projector_run). Its own frame, dispatch and bake chain;
+ * the chain's steps are the ones the os1 chain is made of
+ * (platform_sdl2_renderer_gl3_internal.h). docs/toridraw_rszbuffer.md.
  */
 
 #include "platform/platform_sdl2_renderer_gl3_internal.h"
 #include "platform/platform_sdl2_renderer_gl3zb.h"
 
+#include "mem/torirs_mem.h"
+
 #include <assert.h>
 #include <string.h>
 
-_Static_assert(
-    sizeof(struct TRSPK_VertexOpenGl3Os241Tfa) == 84u,
-    "the os241tfa GL3 vertex is the os1 one and nine projector floats");
-
-/* One os241tfa vertex. `projector` is the face's P, U, V (nine floats, world
- * space) or NULL for none; P is stored less the corner. */
-static void
-gl3_os241_write_vertex(
-    struct TRSPK_VBO* vbo,
-    uint32_t index,
-    float x,
-    float y,
-    float z,
-    float color[4],
-    float u,
-    float v,
-    float tex_id,
-    float uv_mode,
-    float depth_bias,
-    const float* projector)
+/* A baked face, ready to write in either vertex: its corners and colours, and
+ * the word beside its position (bias and atlas cell). */
+struct GL3Os241Face
 {
-    struct TRSPK_VertexOpenGl3Os241Tfa* vertex = TRSPK_VBO_AT(vbo, struct TRSPK_VertexOpenGl3Os241Tfa, index);
-    vertex->position[0] = x;
-    vertex->position[1] = y;
-    vertex->position[2] = z;
-    vertex->position[3] = depth_bias;
-    memcpy(vertex->color, color, sizeof(vertex->color));
-    vertex->texcoord[0] = u;
-    vertex->texcoord[1] = v;
-    vertex->tex_id = tex_id;
-    vertex->uv_mode = uv_mode;
-    if( !projector )
-    {
-        memset(vertex->projector_p, 0, sizeof(vertex->projector_p));
-        memset(vertex->projector_u, 0, sizeof(vertex->projector_u));
-        memset(vertex->projector_v, 0, sizeof(vertex->projector_v));
-        return;
-    }
-    vertex->projector_p[0] = projector[0] - x;
-    vertex->projector_p[1] = projector[1] - y;
-    vertex->projector_p[2] = projector[2] - z;
-    memcpy(vertex->projector_u, projector + 3, sizeof(vertex->projector_u));
-    memcpy(vertex->projector_v, projector + 6, sizeof(vertex->projector_v));
+    struct TRSPK_ToriDrawBakeFaceVerts verts;
+    int16_t word;
+};
+
+static inline uint32_t
+gl3_os241_rgba(uint32_t argb)
+{
+    return (argb & 0xff00ff00u) | ((argb >> 16) & 0xffu) | ((argb & 0xffu) << 16);
 }
 
-/* ---- the bake chain: the os241tfa vertex ---------------------------------- */
+/*
+ * One face of a pose: baked, its texture made resident and its cell named
+ * (the slot even when the texture has not landed: the slot table shows it
+ * when it does), its triangle's draw config set, its depth bias. False: the
+ * face has nothing to bake.
+ */
+static bool
+gl3_os241_bake_face(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct ToriDraw_ModelHandle model_handle,
+    uint32_t face_index,
+    const struct TRSPK_WorldPlacement* placement,
+    struct TRSPK_Triangles* triangles,
+    uint32_t base,
+    struct GL3Os241Face* out)
+{
+    int bias = 0;
+    if( !trspk_toridraw_bake_face_handle(
+            model_handle, face_index, placement, NULL, true, TRSPK_BAKE_COLOR_ARGB, &out->verts) )
+        return false;
+    trspk_triangles_set(triangles, (base / 3u) + face_index, TRSPK_TRIANGLES_ATLAS);
+    /* The rev-241 depth buffer keys a face at its camera depth less twice
+     * this [class174.field2408]: a floor glow or a sword's shadow authored on
+     * the ground wins the floor by it. */
+    if( ToriDraw_ModelKindIsFull(model_handle.kind) && model_handle.u.model.model->face_z_offsets )
+        bias = model_handle.u.model.model->face_z_offsets[face_index];
+    out->word = trspk_gl3_os241_bias_cell(bias, gl3_texture_cell(renderer, out->verts.tex_id));
+    return true;
+}
 
+/* A face's three PROJECTOR vertices from `first`. */
+static void
+gl3_os241_write_projector_face(
+    struct TRSPK_VertexES3Os241TfaProjector* first,
+    const struct GL3Os241Face* face,
+    const float* projector)
+{
+    const struct TRSPK_ToriDrawBakeFaceVerts* v = &face->verts;
+    trspk_os241_write_projector_vertex(
+        &first[0], v->wx_a, v->wy_a, v->wz_a, gl3_os241_rgba(v->argb_a), face->word, projector);
+    trspk_os241_write_projector_vertex(
+        &first[1], v->wx_b, v->wy_b, v->wz_b, gl3_os241_rgba(v->argb_b), face->word, projector);
+    trspk_os241_write_projector_vertex(
+        &first[2], v->wx_c, v->wy_c, v->wz_c, gl3_os241_rgba(v->argb_c), face->word, projector);
+}
+
+/* ---- the bake chain: the os241tfa vertices ---------------------------------- */
+
+/*
+ * One pose into a MODEL GROUP (`vbo` in the projector vertex) at `base`:
+ * three projector vertices per face, every textured face with its projector
+ * -- the eye-ray lookup every textured model face had before the common
+ * vertex. A face the bake skips keeps whatever its triplet held, as the os1
+ * bake leaves it.
+ */
 static void
 gl3_os241_bake_pose(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -80,39 +109,118 @@ gl3_os241_bake_pose(
     assert(renderer->scene);
     assert(vbo);
     assert(triangles);
-    assert(vbo->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA);
+    assert(vbo->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA_PROJECTOR);
 
     trspk_toridraw_placement_init(&placement, world_position);
     for( uint32_t face_index = 0; face_index < tri_count; face_index++ )
     {
-        const uint32_t vi = base + face_index * 3u;
-        struct TRSPK_ToriDrawBakeFaceVerts face;
-        float depth_bias;
+        struct GL3Os241Face face;
         float projector[9];
-        const float* face_projector = NULL;
-        if( !gl3_bake_face(
-                renderer, model_handle, face_index, &placement, triangles, base, &face,
-                &depth_bias) )
+        if( !gl3_os241_bake_face(renderer, model_handle, face_index, &placement, triangles, base, &face) )
             continue;
-        /* A tile has none: its texture lies in its plane. */
-        if( face.tex_id >= 0 && ToriDraw_ModelKindIsFull(model_handle.kind) )
-        {
-            trspk_toridraw_face_projector(
-                model_handle.u.model.model, face_index, &placement, projector, projector + 3,
-                projector + 6);
-            face_projector = projector;
-        }
-        gl3_os241_write_vertex(
-            vbo, vi + 0u, face.wx_a, face.wy_a, face.wz_a, face.color_a, face.uv.u1, face.uv.v1,
-            face.tex_id_encoded, face.uv_mode, depth_bias, face_projector);
-        gl3_os241_write_vertex(
-            vbo, vi + 1u, face.wx_b, face.wy_b, face.wz_b, face.color_b, face.uv.u2, face.uv.v2,
-            face.tex_id_encoded, face.uv_mode, depth_bias, face_projector);
-        gl3_os241_write_vertex(
-            vbo, vi + 2u, face.wx_c, face.wy_c, face.wz_c, face.color_c, face.uv.u3, face.uv.v3,
-            face.tex_id_encoded, face.uv_mode, depth_bias, face_projector);
+        gl3_os241_write_projector_face(
+            TRSPK_VBO_AT(vbo, struct TRSPK_VertexES3Os241TfaProjector, base + face_index * 3u), &face,
+            trspk_toridraw_os241_face_projector(model_handle, face_index, &placement, &face.verts, projector));
     }
     trspk_vbo_mark_dirty_range(vbo, base, tri_count * 3u);
+}
+
+/*
+ * A WORLD RECORD into its build (`vbo` in the common vertex) at `base`: three
+ * common vertices per face, except a face whose texture lies off its own
+ * plane (trspk_toridraw_face_needs_projector), whose triplet there is
+ * degenerate (corner A three times: never indexed) and whose three projector
+ * vertices are appended after the record, in face order, in the same buffer
+ * (trspk_os241_place_projector_run). A straight append: no lookup, no dedup.
+ * `out` (the record's pose entry) is told where they went; a record baked
+ * again into its entry takes its old run when the count is the same.
+ */
+static void
+gl3_os241_bake_record(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t base,
+    struct ToriDraw_ModelHandle model_handle,
+    const struct ToriDraw_Position* world_position,
+    struct GL3WorldProjector* out)
+{
+    const uint32_t face_count = (uint32_t)trspk_toridraw_face_count(model_handle);
+    struct TRSPK_WorldPlacement placement;
+    uint16_t* rank = NULL;
+    uint32_t projector_faces = 0u;
+    uint32_t slot;
+    assert(renderer->scene);
+    assert(vbo);
+    assert(triangles);
+    assert(out);
+    assert(vbo->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA);
+
+    trspk_toridraw_placement_init(&placement, world_position);
+    for( uint32_t face_index = 0u; face_index < face_count; face_index++ )
+    {
+        struct GL3Os241Face face;
+        const struct TRSPK_ToriDrawBakeFaceVerts* v = &face.verts;
+        uint32_t const vertex = base + face_index * 3u;
+        if( !gl3_os241_bake_face(renderer, model_handle, face_index, &placement, triangles, base, &face) )
+            continue;
+        if( v->tex_id >= 0 && trspk_toridraw_face_needs_projector(model_handle, face_index, &placement) )
+        {
+            if( !rank )
+            {
+                rank = (uint16_t*)ToriMem_Alloc(ToriMem_Renderer(), (size_t)face_count * sizeof(*rank));
+                assert(rank);
+                memset(rank, 0xFF, (size_t)face_count * sizeof(*rank));
+            }
+            rank[face_index] = (uint16_t)projector_faces++;
+            for( uint32_t corner = 0u; corner < 3u; corner++ )
+                trspk_os241_write_common_vertex(TRSPK_VBO_AT(vbo, struct TRSPK_VertexES3Os241Tfa, vertex + corner),
+                    v->wx_a, v->wy_a, v->wz_a, gl3_os241_rgba(v->argb_a), 0.5f, 0.5f, face.word);
+            continue;
+        }
+        trspk_os241_write_common_vertex(TRSPK_VBO_AT(vbo, struct TRSPK_VertexES3Os241Tfa, vertex), v->wx_a,
+            v->wy_a, v->wz_a, gl3_os241_rgba(v->argb_a), v->uv.u1, v->uv.v1, face.word);
+        trspk_os241_write_common_vertex(TRSPK_VBO_AT(vbo, struct TRSPK_VertexES3Os241Tfa, vertex + 1u), v->wx_b,
+            v->wy_b, v->wz_b, gl3_os241_rgba(v->argb_b), v->uv.u2, v->uv.v2, face.word);
+        trspk_os241_write_common_vertex(TRSPK_VBO_AT(vbo, struct TRSPK_VertexES3Os241Tfa, vertex + 2u), v->wx_c,
+            v->wy_c, v->wz_c, gl3_os241_rgba(v->argb_c), v->uv.u3, v->uv.v3, face.word);
+    }
+    trspk_vbo_mark_dirty_range(vbo, base, face_count * 3u);
+    renderer->os241_common_faces += (uint64_t)(face_count - projector_faces);
+    ToriMem_Free(ToriMem_Renderer(), out->rank);
+    out->rank = NULL;
+    if( projector_faces == 0u )
+    {
+        out->faces = 0u;
+        out->first = 0u;
+        return;
+    }
+
+    if( out->faces == projector_faces )
+    {
+        slot = out->first * TRSPK_ES3_OS241_PROJECTOR_SLOTS;
+        trspk_vbo_materialize(vbo, slot, projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
+    }
+    else
+        slot = trspk_os241_place_projector_run(vbo, projector_faces);
+    for( uint32_t face_index = 0u; face_index < face_count; face_index++ )
+    {
+        struct GL3Os241Face face;
+        float projector[9];
+        if( rank[face_index] == GL3_PROJECTOR_RANK_NONE )
+            continue;
+        if( !gl3_os241_bake_face(renderer, model_handle, face_index, &placement, triangles, base, &face) )
+            continue;
+        gl3_os241_write_projector_face(
+            (struct TRSPK_VertexES3Os241TfaProjector*)trspk_vbo_at(
+                vbo, slot + (uint32_t)rank[face_index] * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS),
+            &face, trspk_toridraw_os241_face_projector(model_handle, face_index, &placement, &face.verts, projector));
+    }
+    trspk_vbo_mark_dirty_range(vbo, slot, projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
+    renderer->os241_projector_faces += projector_faces;
+    out->first = slot / TRSPK_ES3_OS241_PROJECTOR_SLOTS;
+    out->faces = projector_faces;
+    out->rank = rank;
 }
 
 static void
@@ -123,14 +231,14 @@ gl3_os241_world_record_bake(
 {
     struct TRSPK_WorldRecord const* record = &w->records[r];
     struct TRSPK_Batch32Reservation reservation;
+    const struct TRSPK_Batch32Entry* entry;
     trspk_world_record_take(w, r, &reservation);
-    gl3_os241_bake_pose(
-        renderer,
-        reservation.vbo,
-        reservation.triangles,
-        reservation.vertex_base,
-        record->model,
-        &record->world_position);
+    entry = trspk_batch32_find_entry(w->batch, record->element_id, record->anim_index, record->pose_id);
+    assert(entry);
+    gl3_os241_bake_record(renderer, reservation.vbo, reservation.triangles, reservation.vertex_base,
+        record->model, &record->world_position,
+        gl3_world_projector_slot(gl3_world_group_of(renderer, w),
+            (uint32_t)(entry - trspk_batch32_get_entry(w->batch, 0u))));
     gl3_world_record_count(renderer, record->model);
 }
 
@@ -202,9 +310,11 @@ gl3_os241_model_vertices(
     int anim_index,
     int pose_id,
     uint32_t* out_group,
-    uint32_t* out_vertex_base)
+    uint32_t* out_vertex_base,
+    const struct GL3WorldProjector** out_projector)
 {
     const struct TRSPK_Batch32Entry* world_pose;
+    *out_projector = NULL;
     if( mcmd->dynamic )
     {
         *out_group = TRSPK_VBO_GROUP_DYNAMIC;
@@ -221,6 +331,7 @@ gl3_os241_model_vertices(
     {
         *out_group = TRSPK_VBO_GROUP_WORLD;
         *out_vertex_base = world_pose->vertex_base;
+        *out_projector = gl3_world_projector_of(renderer, world_pose);
         if( renderer->dbg_timing.on )
             renderer->dbg_timing.world_hits++;
         return true;
@@ -268,6 +379,7 @@ gl3_os241_model_draw(
     int pose_id;
     uint32_t group;
     uint32_t vertex_base;
+    const struct GL3WorldProjector* projector;
     bool projected;
     if( !gl3_model_draw_begin(renderer, command) )
         return;
@@ -279,10 +391,10 @@ gl3_os241_model_draw(
     if( face_count <= 0 )
         return;
     gl3_model_pose_ids(mcmd, &anim_index, &pose_id);
-    if( !gl3_os241_model_vertices(renderer, mcmd, anim_index, pose_id, &group, &vertex_base) )
+    if( !gl3_os241_model_vertices(renderer, mcmd, anim_index, pose_id, &group, &vertex_base, &projector) )
         return;
     GL3ZB_SubmitModelRev241(
-        renderer, mcmd, renderer->scene, group, vertex_base, face_count, projected);
+        renderer, mcmd, renderer->scene, group, vertex_base, face_count, projected, projector);
 }
 
 static void
