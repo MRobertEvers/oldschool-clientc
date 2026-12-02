@@ -24,3 +24,10 @@ UIKeyboard_TextInputFocused(struct UIKeyboardOwners const* owners)
 
     return owners->chrome_field_focused;
 }
+
+bool
+UIKeyboard_PrintableKeysTaken(struct UIKeyboardOwners const* owners)
+{
+    assert(owners);
+    return UIKeyboard_TextInputFocused(owners) || owners->chat_line_typing;
+}
