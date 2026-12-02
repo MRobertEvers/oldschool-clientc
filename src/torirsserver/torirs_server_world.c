@@ -11401,6 +11401,19 @@ ToriRSServer_RunCheatLadder(
         return TORIRSSERVER_TRIGGER_RAN;
     }
 
+    if( strcmp(text, "welcome") == 0 )
+    {
+        /* `::welcome`: this account's next login shows the welcome screen,
+         * which a content test's logins skip (login_shows_welcome) -- so a
+         * test reaches it through the real login burst, relogging after this.
+         * Not a mid-session open: Jagex never switches a session back onto
+         * toplevel_display, and the client is only ever asked to build it as
+         * a login's first root. */
+        snprintf(srv->welcome_next_login, sizeof(srv->welcome_next_login), "%s", player->account_name);
+        say(srv, "Your next login shows the welcome screen.");
+        return TORIRSSERVER_TRIGGER_RAN;
+    }
+
     if( strncmp(text, "equipstats", 10) == 0 )
     {
         /* `::equipstats` opens the bonus screen without walking the sidebar —
@@ -18182,7 +18195,8 @@ ToriRSServer_WorldLogin(struct ToriRSServerPlayer* player)
  * that is not a person at a client: a sessionless scriptrun bot or selftest
  * player, a content test driving a client (TORIRS_CONTENT_TEST), or a run that
  * asks (TORIRSSERVER_SKIP_WELCOME) -- those would only wait on a click nobody
- * makes, and their tick logs stay what they were.
+ * makes, and their tick logs stay what they were -- unless that account typed
+ * `::welcome` (srv->welcome_next_login): a test of the screen itself.
  */
 static int
 login_shows_welcome(struct ToriRSServerPlayer const* player)
@@ -18193,7 +18207,9 @@ login_shows_welcome(struct ToriRSServerPlayer const* player)
 
     if( !player->session || player->login_reconnect )
         return 0;
-    if( getenv("TORIRS_CONTENT_TEST") || getenv("TORIRSSERVER_SKIP_WELCOME") )
+    if( (getenv("TORIRS_CONTENT_TEST") || getenv("TORIRSSERVER_SKIP_WELCOME")) &&
+        (!player->world->welcome_next_login[0] ||
+         strcmp(player->world->welcome_next_login, player->account_name) != 0) )
         return 0;
     if( varp_tutorial < 0 || tutorial_complete < 0 ||
         ToriRSServer_Varp(player, varp_tutorial) < tutorial_complete )
@@ -18333,6 +18349,8 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
          * switches to `iface`, by the same rule from the same varps. */
         if( login_shows_welcome(player) )
         {
+            /* A `::welcome` asked for this one login; it is spent. */
+            srv->welcome_next_login[0] = '\0';
             ToriRSServer_GameframeOpentop(player, ids->iface_toplevel_display);
             ToriRSServer_SendIfOpensub(player,
                                        TORIRSSERVER_COM_GROUP(ids->com_toplevel_display_orbs),

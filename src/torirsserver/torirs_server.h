@@ -5687,6 +5687,15 @@ struct ToriRSServer
     int clock_skip_minutes;
 
     /**
+     * The account whose NEXT login shows the welcome screen though this world
+     * is a content test's (login_shows_welcome skips it under
+     * TORIRS_CONTENT_TEST): `::welcome` names the player who typed it, the
+     * login that claims it clears it. Empty: none. The way a test reaches the
+     * screen through the real login, never saved.
+     */
+    char welcome_next_login[32];
+
+    /**
      * 1: this world's date is its ticks (2026-01-01T00:00Z plus 600 ms a
      * tick, ToriRSServer_WorldRealtimeMs), as a seeded run's is, without
      * reseeding anything else. Set once, when an embedded server starts under
@@ -7422,6 +7431,7 @@ ToriRSServer_WorldLogin(struct ToriRSServerPlayer* player);
  *  public so a selftest can capture the burst without a session. */
 void
 ToriRSServer_WorldOpenWelcomeScreen(struct ToriRSServerPlayer* player);
+
 
 /**
  * Put `loc_id` on (x, z, level) with this shape, or remove what is there when
