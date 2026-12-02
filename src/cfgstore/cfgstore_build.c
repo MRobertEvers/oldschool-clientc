@@ -1570,9 +1570,10 @@ CfgStore_BuilderNew(const struct CfgStore_Input* input)
     for( uint32_t k = 0; k <= n; k++ )
         ((struct CfgStore_ParamType*)b->param.data)[k].autodisable = 1;
 
-    b->obj_count = input->obj.count;
-    assert(max_id_plus1(&input->obj) == (uint32_t)input->obj.count &&
-           "cfgstore: obj ids are dense in every OSRS cache; holes need the default record");
+    /* Indexed by id up to the last one: a hole (cache.osrs239 has them, and a
+     * sparse cache more) is the default record, as every other kind's is,
+     * and reads as absent (no CFGSTORE_OBJ_PRESENT). */
+    b->obj_count = max_id_plus1(&input->obj);
     b->objs = staging_calloc((size_t)b->obj_count + 1, sizeof(*b->objs));
     for( uint32_t k = 0; k <= b->obj_count; k++ )
         obj_stage_default(b, &b->objs[k]);
