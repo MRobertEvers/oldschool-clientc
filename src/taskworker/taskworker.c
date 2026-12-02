@@ -1033,23 +1033,36 @@ service_worker_alive(struct TaskWorker_Service* service)
 
 /* A worker to open on, starting one if there is none: NULL when the platform
  * has none to give. */
-static struct Platform_Worker*
-service_worker(
+/* Would a conversation of `peak_bytes` get a thread now? Starts nothing. */
+static int
+service_admits(
     struct TaskWorker_Service* service,
-    struct TaskWorker_Type const* type)
+    size_t peak_bytes)
 {
     if( !service->threads_allowed || service->worker_lost )
-        return NULL;
+        return 0;
+    if( service->worker && !service_worker_alive(service) )
+        return 0;
     if( !service->budget_asked )
     {
         Platform_Worker_Budget(&service->budget);
         service->budget_asked = 1;
     }
     if( service->budget.workers <= 0 )
-        return NULL;
+        return 0;
     /* Admission, in total: a half that would take the halves the worker
      * already hosts past its heap runs inline. Nothing is held for room. */
-    if( service->admitted_bytes + type->peak_bytes > service->budget.heap_bytes )
+    if( service->admitted_bytes + peak_bytes > service->budget.heap_bytes )
+        return 0;
+    return 1;
+}
+
+static struct Platform_Worker*
+service_worker(
+    struct TaskWorker_Service* service,
+    size_t peak_bytes)
+{
+    if( !service_admits(service, peak_bytes) )
         return NULL;
     if( !service->worker )
     {
@@ -1311,6 +1324,22 @@ client_restart_inline(struct TaskWorker_Client* client)
     client_open_inline(client);
 }
 
+int
+TaskWorker_ClientWouldThread(
+    struct ToriRS_IOBatch* io,
+    int kind,
+    size_t peak_bytes)
+{
+    struct TaskWorker_Type const* type;
+
+    assert(io);
+    assert(io->task);
+    type = TaskWorker_TypeOf(kind);
+    if( !io->workers || !Task_Detached(io->task) )
+        return 0;
+    return service_admits(io->workers, peak_bytes ? peak_bytes : type->peak_bytes);
+}
+
 void
 TaskWorker_ClientOpen(
     struct ToriRS_IOBatch* io,
@@ -1318,8 +1347,20 @@ TaskWorker_ClientOpen(
     int kind,
     void* start)
 {
+    TaskWorker_ClientOpenPeak(io, client, kind, start, 0);
+}
+
+void
+TaskWorker_ClientOpenPeak(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    int kind,
+    void* start,
+    size_t peak_bytes)
+{
     struct TaskWorker_Service* service;
     struct TaskWorker_Type const* type;
+    size_t peak;
 
     assert(io);
     assert(io->task);
@@ -1331,6 +1372,7 @@ TaskWorker_ClientOpen(
     assert(client->placement == TASKWORKER_PLACE_NONE);
     service = io->workers;
     type = TaskWorker_TypeOf(kind);
+    peak = peak_bytes ? peak_bytes : type->peak_bytes;
     memset(client, 0, sizeof(*client));
     client->kind = kind;
     client->service = service;
@@ -1340,12 +1382,12 @@ TaskWorker_ClientOpen(
 
     /* THE PLACEMENT: a thread only for a detached client, and only when the
      * platform has one to give. */
-    if( Task_Detached(io->task) && service_worker(service, type) )
+    if( Task_Detached(io->task) && service_worker(service, peak) )
     {
         struct TaskWorker_Wire* open;
 
         client->placement = TASKWORKER_PLACE_THREAD;
-        client->conversation = service_conversation_add(service, client, type->peak_bytes);
+        client->conversation = service_conversation_add(service, client, peak);
         open = TaskWorker_BlockWire(TaskWorker_BlockCopy(start, TaskWorker_BlockSize(start)));
         open->what = TASKWORKER_WIRE_OPEN;
         open->conversation = client->conversation;

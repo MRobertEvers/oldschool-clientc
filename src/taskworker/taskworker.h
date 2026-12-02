@@ -524,6 +524,30 @@ TaskWorker_ClientOpen(
     int kind,
     void* start);
 
+/* The same, admitted at `peak_bytes` (0: the type row's peak_bytes): a pair
+ * whose worst case follows its input (a world rebuild's scene) names it. */
+void
+TaskWorker_ClientOpenPeak(
+    struct ToriRS_IOBatch* io,
+    struct TaskWorker_Client* client,
+    int kind,
+    void* start,
+    size_t peak_bytes);
+
+/*
+ * Would a conversation opened now from the task `io` is running get a THREAD
+ * (the client detached, the run not frame-locked, the platform gave a worker,
+ * no worker lost, and admission has room for `peak_bytes`; 0: the type row's
+ * peak_bytes)? Starts nothing and admits nothing: a client that asks and then
+ * opens is placed by the open. What a client asks to choose between the
+ * threaded pair and its direct code on the game thread.
+ */
+int
+TaskWorker_ClientWouldThread(
+    struct ToriRS_IOBatch* io,
+    int kind,
+    size_t peak_bytes);
+
 /* Send one message. MOVES `message` (a block, or NULL for an empty one).
  * Asserts no message is out and the half has not ended. Never yields. */
 void
