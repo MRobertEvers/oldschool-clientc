@@ -3555,6 +3555,7 @@ test-cache-provider-invalidate: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cache_provider_invalidate_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		engine/test/cache_provider_invalidate_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c \
+		$(CFGSTORE_SRCS) \
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
 		engine/dat2/dat2_group_cache.c engine/torirs_db.c engine/torirs_component_hook.c \
@@ -3571,6 +3572,7 @@ test-cache-provider-obj-index: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_u
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/obj_index_memo_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		engine/test/obj_index_memo_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c \
+		$(CFGSTORE_SRCS) \
 		engine/obj_icon_memo.c \
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
