@@ -574,6 +574,8 @@ build_obj(
         vec_put_u32(&b->countobj_keys, (uint32_t)g->ids[i]);
         vec_put(&b->countobj_vals, &rec, sizeof(rec));
     }
+    if( r->entity_ops.cond_ops_count > 0 || r->entity_ops.cond_sub_ops_count > 0 )
+        b->stats.obj_cond_ops++;
     {
         uint32_t ops[5] = { 0 }, iops[5] = { 0 };
         for( int k = 0; k < 5; k++ )

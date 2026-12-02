@@ -391,6 +391,15 @@ app_boot_cfgstore_finish(struct Task_AppBoot* self)
         (unsigned long long)raw,
         store->digest);
     CfgStore_ContainersFree(&self->cfgstore_containers);
+    /* OC_OP answers a conditional ground op (one whose text depends on a
+     * varp or varbit, deob class445.java 200-296) with its base text: the
+     * store keeps no conditions. No obj of the caches built so far states
+     * one; a cache that does is named here rather than answered wrong in
+     * silence. */
+    if( st.obj_cond_ops > 0 )
+        fprintf(stderr,
+            "cfgstore: %u objs state conditional ground ops; OC_OP answers their base text\n",
+            st.obj_cond_ops);
 }
 
 /* The preload, handed to the await once (TASK_AWAITEX evaluates it only

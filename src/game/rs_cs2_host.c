@@ -4442,6 +4442,31 @@ exec_if_getcomponentparam(
     return CS2VM2_PushInt(thread, default_value);
 }
 
+/*
+ * A members obj seen from a free world. The reference rebuilds such an obj
+ * when it decodes it on a world without the members flag (deob
+ * class411.java 797-825; its obj cache is cleared on a world change,
+ * Statics.java 44895-44906): the name gains " (Members)" unless it is a
+ * note, bought form or placeholder; the examine text says to log in to a
+ * members' server; the ground ops are only "Take" (op 3); every inventory op
+ * but the fifth goes, with its sub-ops; the shift-click op falls back to the
+ * "Drop" rule; it is neither tradeable nor buyable; and every param whose
+ * ParamType says autodisable goes. The config store keeps the obj as the
+ * cache states it; the ops apply the rule. The world's members flag is bit 0
+ * of WORLDFLAGS (RS_CS2ClientState::world_flags).
+ */
+static bool
+rs_cs2_obj_members_on_free_world(
+    struct RS_CS2Host* host,
+    struct CfgStore const* store,
+    int item_id)
+{
+    return (host->client.world_flags & 1) == 0 && CfgStore_ObjMembers(store, item_id);
+}
+
+#define RS_CS2_OBJ_FREE_WORLD_SUFFIX " (Members)"
+#define RS_CS2_OBJ_FREE_WORLD_DESC "Login to a members' server to use this object."
+
 static int
 exec_oc_param(
     struct RS_CS2Host* host,
@@ -4451,14 +4476,19 @@ exec_oc_param(
 {
     struct CfgStore const* store = rs_cs2_store(host);
 
+    struct CfgStore_ParamType const* type = CfgStore_ParamType(store, param_id);
+    /* An autodisable param is gone from a members obj on a free world: the
+     * ParamType default answers, as for an obj without it. */
+    int const id = type->autodisable && rs_cs2_obj_members_on_free_world(host, store, item_id) ? -1 : item_id;
+
     /* item -1 (an empty slot) is the store's default obj and answers the
      * ParamType default. */
-    if( CfgStore_ParamType(store, param_id)->base == CFGSTORE_PARAM_STRING )
+    if( type->base == CFGSTORE_PARAM_STRING )
     {
-        char const* value = CfgStore_ObjParamString(store, item_id, param_id);
+        char const* value = CfgStore_ObjParamString(store, id, param_id);
         return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, value ? value : ""));
     }
-    return CS2VM2_PushInt(thread, CfgStore_ObjParamInt(store, item_id, param_id));
+    return CS2VM2_PushInt(thread, CfgStore_ObjParamInt(store, id, param_id));
 }
 
 /* NC_PARAM / LC_PARAM: the same answer as exec_oc_param, over an npc or a loc. */
@@ -4535,11 +4565,22 @@ exec_oc_name(
     struct CS2VM2_Thread* thread,
     int item_id)
 {
-    char const* name = CfgStore_ObjName(rs_cs2_store(host), item_id);
+    struct CfgStore const* store = rs_cs2_store(host);
+    char const* name = CfgStore_ObjName(store, item_id);
 
     /* A missing obj (an empty slot's -1 too) is the default type, named
      * "null" (deob Statics.java 24438). */
-    return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, name ? name : "null"));
+    if( !name )
+        name = "null";
+    if( rs_cs2_obj_members_on_free_world(host, store, item_id) &&
+        !(CfgStore_ObjHot(store, item_id)->flags &
+          (CFGSTORE_OBJ_CERT_TEMPLATE | CFGSTORE_OBJ_PLACEHOLDER_TEMPLATE | CFGSTORE_OBJ_BOUGHT_TEMPLATE)) )
+    {
+        char named[256];
+        snprintf(named, sizeof(named), "%s%s", name, RS_CS2_OBJ_FREE_WORLD_SUFFIX);
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, named));
+    }
+    return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, name));
 }
 
 static int
@@ -4612,6 +4653,15 @@ exec_oc_op(
     /* op_index is the script's 1..5 less one; out of range answers "" (deob
      * Statics.java 54923-54970). A bought form's and a placeholder's iops are
      * the ones their link and template give them (class411.java 716-796). */
+    if( rs_cs2_obj_members_on_free_world(host, store, item_id) )
+    {
+        /* Ground ops: only "Take"; inventory ops: only the fifth. */
+        if( opcode == CS2_OP_OC_IOP )
+            action = op_index == 4 ? CfgStore_ObjIop(store, item_id, 4) : NULL;
+        else
+            action = op_index == 2 ? "Take" : NULL;
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, action ? action : ""));
+    }
     action = opcode == CS2_OP_OC_IOP ? CfgStore_ObjIop(store, item_id, op_index)
                                      : CfgStore_ObjOp(store, item_id, op_index);
     return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, action ? action : ""));
@@ -4628,6 +4678,8 @@ exec_oc_examine(
 
     if( item_id < 0 )
         return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
+    if( rs_cs2_obj_members_on_free_world(host, rs_cs2_store(host), item_id) )
+        return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, RS_CS2_OBJ_FREE_WORLD_DESC));
     desc = CfgStore_ObjDesc(rs_cs2_store(host), item_id);
     return CS2VM2_PushStr(thread, CS2VM2_StrDup(thread, desc ? desc : ""));
 }
@@ -4874,6 +4926,15 @@ exec_oc_find(
         host->item_search_count = -1;
         return CS2VM2_PushInt(thread, -1);
     }
+    /* A members obj is not buyable on a free world (field5107 cleared). */
+    if( ge_tradeable_only && (host->client.world_flags & 1) == 0 )
+    {
+        int kept = 0;
+        for( int i = 0; i < n; i++ )
+            if( !CfgStore_ObjMembers(store, ids[i]) )
+                ids[kept++] = ids[i];
+        n = kept;
+    }
     rs_cs2_item_search_sort(store, ids, 0, n - 1);
     if( n > 0 )
     {
@@ -4917,7 +4978,14 @@ exec_oc_shiftclickiop(
 
     if( item_id < 0 )
         return CS2VM2_PushInt(thread, -1);
-    index = CfgStore_ObjShiftClickIop(rs_cs2_store(host), item_id);
+    if( rs_cs2_obj_members_on_free_world(host, rs_cs2_store(host), item_id) )
+    {
+        /* Stated as -2 on a free world: "Drop" as the fifth op, or none. */
+        char const* drop = CfgStore_ObjIop(rs_cs2_store(host), item_id, 4);
+        index = drop && strcasecmp(drop, "Drop") == 0 ? 4 : -1;
+    }
+    else
+        index = CfgStore_ObjShiftClickIop(rs_cs2_store(host), item_id);
     return CS2VM2_PushInt(thread, index < 0 ? -1 : index + 1);
 }
 
@@ -4962,6 +5030,8 @@ exec_oc_isubop(
     struct CfgStore const* store = rs_cs2_store(host);
     char const* text = NULL;
 
+    if( rs_cs2_obj_members_on_free_world(host, store, item_id) && op != 5 )
+        return CS2VM2_PushStr(thread, CS2VM2_StrEmpty(thread));
     if( op >= 1 && op <= 5 && sub >= 1 && CfgStore_ObjIop(store, item_id, op - 1) )
         text = CfgStore_ObjIopSubop(store, item_id, op - 1, sub - 1);
     return CS2VM2_PushStr(thread, text ? CS2VM2_StrDup(thread, text) : CS2VM2_StrEmpty(thread));
