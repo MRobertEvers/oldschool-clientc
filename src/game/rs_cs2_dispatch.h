@@ -30,22 +30,10 @@ RS_CS2_DispatchHook(
     struct UITreeRuntimeScriptHook const* hook);
 
 /** Is there a script to run: `hook` is not NULL, names a script, and the
- *  component id is real. The existence test RS_CS2_DispatchHook makes, and
- *  the drag runners make before RS_CS2_HookTask (which asserts it). */
+ *  component id is real. The existence test RS_CS2_DispatchHook makes; a
+ *  caller that must know whether a hook was posted makes it too. */
 int
 RS_CS2_HookIsSet(
-    int component_id,
-    struct UITreeRuntimeScriptHook const* hook);
-
-/** The task RS_CS2_DispatchHook would post, built and NOT posted. The hook
- *  must be set (RS_CS2_HookIsSet: asserted, the caller tests it). For the
- *  App's private drag runners alone
- *  (app_frame.c, app_minimenu.c): a drag hook runs to its end on the spot,
- *  as the reference's synchronous ScriptEvent does while dragging, and
- *  never waits behind the main queue's head. */
-struct ToriRS_Task*
-RS_CS2_HookTask(
-    struct RS_CS2Host* host,
     int component_id,
     struct UITreeRuntimeScriptHook const* hook);
 

@@ -134,8 +134,10 @@ RS_CS2_HookIsSet(
     return hook && hook->script_id > 0 && component_id >= 0;
 }
 
-struct ToriRS_Task*
-RS_CS2_HookTask(
+/* The task RS_CS2_DispatchHook posts. Built only to be posted: a hook never
+ * runs on a queue of its own. */
+static struct ToriRS_Task*
+rs_cs2_hook_task(
     struct RS_CS2Host* host,
     int component_id,
     struct UITreeRuntimeScriptHook const* hook)
@@ -170,10 +172,10 @@ RS_CS2_DispatchHook(
 
     assert(host);
     /* An unset hook (NULL, or no script) is the dozens of dispatch sites'
-     * common case: tested once here, never in RS_CS2_HookTask. */
+     * common case: tested once here, never in rs_cs2_hook_task. */
     if( !RS_CS2_HookIsSet(component_id, hook) )
         return;
-    task = RS_CS2_HookTask(host, component_id, hook);
+    task = rs_cs2_hook_task(host, component_id, hook);
     /* Posted only -- a drain of the main queue runs it, in the order it was
      * raised, across every IO yield. */
     rs_cs2_post(host, task);

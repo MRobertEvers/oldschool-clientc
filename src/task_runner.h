@@ -64,8 +64,8 @@
  * them and stamps each task with the pump it last had a turn in
  * (ToriRS_Task::turn), which is how a timed walk knows whom it may pass over
  * when the slice is up (only those that have had their turn) and how
- * PumpEnd checks the guarantee. A runner with no role (a test's, a private
- * drag runner) is held to none of the role checks.
+ * PumpEnd checks the guarantee. A runner with no role (a test's) is held to
+ * none of the role checks.
  */
 struct TaskRunner
 {

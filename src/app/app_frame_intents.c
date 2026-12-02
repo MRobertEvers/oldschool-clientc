@@ -12,71 +12,6 @@
 #include <stdlib.h>
 
 /*
- * Drag hooks must not sit behind a yielding head on the main FIFO --
- * drag_visual updates the thumb middle every frame while on_drag (caps +
- * if_setscrollpos) would starve. Side-queue + drain matches the reference's
- * synchronous ScriptEvent invoke during drag: the hook's task is built
- * (RS_CS2_HookTask) and run here to its end, never posted on the main queue.
- */
-struct AppDragQueue
-{
-    struct ToriRS_TaskQueue* queue;
-    struct TaskRunner runner;
-};
-
-/* Open the side queue, once: a second open is a no-op. */
-static void
-app_drag_queue_open(
-    struct App* app,
-    struct AppDragQueue* dq)
-{
-    assert(app);
-    assert(dq);
-    if( dq->queue )
-        return;
-    dq->queue = ToriRS_TaskQueue_New();
-    /* A drag hook's awaited work runs where a main-queue script's does. */
-    ToriRS_TaskQueue_SetChildren(dq->queue, app->frame_runner.queue);
-    /* Every other field zero, as the designated initializer makes them: left
-     * as the stack had it, the telemetry's row count walked the row table off
-     * the top of the main thread's stack in the first drain (SIGBUS in
-     * TaskRunner_Step's strcmp, conformance ui.drag on the jigsaw,
-     * 2026-11-22). */
-    dq->runner = (struct TaskRunner){
-        .queue = dq->queue,
-        .io = app->frame_runner.io,
-        .px = app->frame_runner.px,
-    };
-}
-
-/* Queue the component's hook, when it has one, on the open side queue. */
-static void
-app_drag_queue_add(
-    struct App* app,
-    struct AppDragQueue* dq,
-    int component_id,
-    struct UITreeRuntimeScriptHook const* hook)
-{
-    assert(app);
-    assert(dq);
-    assert(dq->queue);
-    if( RS_CS2_HookIsSet(component_id, hook) )
-        ToriRS_TaskQueue_Add(dq->queue, RS_CS2_HookTask(&app->host, component_id, hook));
-}
-
-/* Run what the side queue holds to its end and free it, if it was opened. */
-static void
-app_drag_queue_close(struct AppDragQueue* dq)
-{
-    assert(dq);
-    if( !dq->queue )
-        return;
-    TaskRunner_Drain(&dq->runner);
-    ToriRS_TaskQueue_Free(dq->queue);
-    dq->queue = NULL;
-}
-
-/*
  * The event context a hook reads, set explicitly per intent rather than left
  * to the host default, so one intent's op cannot leak into the next. Unset (0)
  * means the primary left-click op, which is what every mouse-driven dispatch
@@ -140,8 +75,9 @@ app_intent_keep_live(
 
 /*
  * Dispatch the interact walk's intents: drop the clicks another owner took
- * and the targets a script already removed, run the drag hooks to their end
- * on a side queue, and report widget drops to the server.
+ * and the targets a script already removed, post every hook on the main
+ * queue in order -- the drag hooks too, like every client script -- and
+ * report widget drops to the server behind them.
  */
 void
 app_frame_dispatch_intents(
@@ -180,20 +116,19 @@ app_frame_dispatch_intents(
      * (realloc) or CC_DELETEALL (reclaim/reuse the slot), dangling the pointer. */
     {
         struct UITreeRuntimeScriptHook hook_copies[UI_INTENT_MAX];
-        struct AppDragQueue drag = { 0 };
         /* A widget dropped on a component the server armed as a drag target
          * (IF_SETEVENTS bit 20) is reported with the dual-endpoint packet,
-         * after the source's onDragComplete has run -- the same order the
-         * inventory drag keeps (app_minimenu.c, rev-230 "onDragComplete
-         * first"). Collected here, sent once the side queue has drained. */
+         * after the source's onDragComplete has run to its end, as the
+         * reference's drag pass does (deob 242 Statics.method10135,
+         * Statics.java 36333-36336) and the inventory drag keeps
+         * (app_minimenu.c). Collected here; when a hook was posted, the
+         * packet goes in a task posted behind it (app_buttond_post). */
         /* Resolved before the hook runs: onDragComplete commonly redraws the
          * list it was dragged from (the Portal Nexus rows), freeing the
          * dragged child, so its (component, row) must be read first. */
-        struct
-        {
-            int src_com, src_sub, src_obj, dst_com, dst_sub, dst_obj;
-        } drops[UI_INTENT_MAX];
+        struct AppButtonD drops[UI_INTENT_MAX];
         int drop_count = 0;
+        int posted = 0;
 
         for( int i = 0; i < f->out.intent_count; i++ )
             if( f->out.intents[i].hook )
@@ -208,8 +143,6 @@ app_frame_dispatch_intents(
             if( !app_intent_targets_live(app, intent) )
                 continue;
             app_intent_set_event(app, intent);
-            if( intent->has_drag_target )
-                app_drag_queue_open(app, &drag);
             if( intent->is_drag_complete && intent->drag_target_id >= 0 &&
                 intent->drag_target_id != intent->component_id &&
                 (App_IfEventsGetEffective(app, intent->drag_target_id) & UITREE_FLAG_DRAG_ON) != 0 )
@@ -227,30 +160,18 @@ app_frame_dispatch_intents(
                     &drops[drop_count].dst_com, &drops[drop_count].dst_sub);
                 drop_count++;
             }
-            if( intent->has_drag_target )
-                app_drag_queue_add(app, &drag, intent->component_id, hook);
-            else
-                RS_CS2_DispatchHook(&app->host, intent->component_id, hook);
+            if( RS_CS2_HookIsSet(intent->component_id, hook) )
+                posted = 1;
+            RS_CS2_DispatchHook(&app->host, intent->component_id, hook);
             f->ran_cs2 = 1;
         }
 
-        app_drag_queue_close(&drag);
-        for( int i = 0; i < drop_count && app->net; i++ )
+        for( int i = 0; i < drop_count; i++ )
         {
-            APP_NET_SEND(
-                app,
-                net_out_inv_buttond(
-                    app->net->rev,
-                    app->net->random_out,
-                    _nsbuf,
-                    sizeof(_nsbuf),
-                    drops[i].src_com,
-                    drops[i].src_obj,
-                    drops[i].src_sub,
-                    drops[i].dst_com,
-                    drops[i].dst_obj,
-                    drops[i].dst_sub,
-                    0));
+            if( posted )
+                app_buttond_post(app, &drops[i]);
+            else
+                app_buttond_send(app, &drops[i]);
         }
     }
 }
@@ -258,8 +179,8 @@ app_frame_dispatch_intents(
 /*
  * Press-time track onclick -> cc_dragpickup stages a pending pickup during the
  * settle that ran it. Consume it in the same frame, so the thumb jumps under
- * the cursor now and keeps following it while held: its hooks run to their
- * end on a side queue, like the main intent loop's drags.
+ * the cursor now and keeps following it while held: its hooks are posted on
+ * the main queue, and the caller's settle runs them this frame.
  */
 void
 app_frame_drag_pickup(
@@ -284,9 +205,7 @@ app_frame_drag_pickup(
         if( n > 0 )
         {
             struct UITreeRuntimeScriptHook hook_copies[UI_INTENT_MAX];
-            struct AppDragQueue drag = { 0 };
 
-            app_drag_queue_open(app, &drag);
             for( int i = 0; i < pickup_out.intent_count; i++ )
                 if( pickup_out.intents[i].hook &&
                     app_intent_targets_live(app, &pickup_out.intents[i]) )
@@ -297,9 +216,8 @@ app_frame_drag_pickup(
                 if( !app_intent_targets_live(app, intent) )
                     continue;
                 app_intent_set_event(app, intent);
-                app_drag_queue_add(app, &drag, intent->component_id, intent->hook ? &hook_copies[i] : NULL);
+                RS_CS2_DispatchHook(&app->host, intent->component_id, intent->hook ? &hook_copies[i] : NULL);
             }
-            app_drag_queue_close(&drag);
             if( pickup_out.need_redraw )
                 RedrawRequest_Raise(&app->redraw_request);
         }

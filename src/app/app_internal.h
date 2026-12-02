@@ -1914,6 +1914,32 @@ app_minimap_flag_abs(
 
 
 /* ---- app_minimenu.c ---- */
+/* One widget dropped on another: IF_BUTTOND's two endpoints
+ * (net_out_inv_buttond), each a component, its sub id (slot) and its obj. */
+struct AppButtonD
+{
+    int src_com;
+    int src_obj;
+    int src_sub;
+    int dst_com;
+    int dst_obj;
+    int dst_sub;
+};
+
+/* Write IF_BUTTOND now. */
+void
+app_buttond_send(
+    struct App* app,
+    struct AppButtonD const* drop);
+
+/* Write IF_BUTTOND from a task posted on the main queue, so it goes out after
+ * every task posted before it -- the source's onDragComplete, posted just
+ * before, has run to its end. */
+void
+app_buttond_post(
+    struct App* app,
+    struct AppButtonD const* drop);
+
 struct RS_MinimenuSelection
 app_minimenu_selection(struct App const* app);
 
