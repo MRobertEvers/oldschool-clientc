@@ -28,7 +28,20 @@
 #include <unistd.h>
 #endif
 
-#define JS5_TEST_REVISION 241u
+/* The revision a default session serves, as the session's own default says
+ * (Js5ServerSessionConfigInit): the server's revision moves with the client's
+ * (242, then 243), and a number written here went stale with the first move
+ * (241 while the default was 242, af171cb1b), so every session the test
+ * handshook as "the current client" was told it was out of date. */
+static uint32_t
+js5_test_revision(void)
+{
+    struct Js5ServerSessionConfig config;
+
+    Js5ServerSessionConfigInit(&config);
+    return config.revision;
+}
+#define JS5_TEST_REVISION js5_test_revision()
 #define JS5_TEST_MASTER_ARCHIVE 255u
 #define JS5_TEST_MASTER_GROUP 255u
 

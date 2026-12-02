@@ -36,7 +36,11 @@ chat_huffman_unpack(
     uint8_t const* data,
     int length);
 
-/** `text` encoded as above into `out`; returns the bytes written. */
+/** `text` encoded as above into `out`; returns the bytes written. `cap` must
+ *  hold the WORST case, not the result: the encoder reserves the count's two
+ *  bytes and then every character at the table's longest code (22 bits) before
+ *  it writes (rsprot_huffman_encode, as Netty's ensureWritable), and a `cap`
+ *  under that asserts even when the packed text would fit. */
 int
 chat_huffman_pack(
     uint8_t* out,

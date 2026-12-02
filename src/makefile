@@ -3555,6 +3555,7 @@ test-cache-provider-invalidate: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cache_provider_invalidate_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		engine/test/cache_provider_invalidate_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c \
+		$(CFGSTORE_SRCS) \
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
 		engine/dat2/dat2_group_cache.c engine/torirs_db.c engine/torirs_component_hook.c \
@@ -3571,6 +3572,7 @@ test-cache-provider-obj-index: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_u
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/obj_index_memo_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		engine/test/obj_index_memo_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c \
+		$(CFGSTORE_SRCS) \
 		engine/obj_icon_memo.c \
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
 		engine/torirs_npctype_from_rscache.c engine/torirs_worldmap_from_rscache.c \
@@ -4577,7 +4579,7 @@ EDITOR_CACHE_DIR   ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 # reading the wrong one gives a plausible group number every time.
 test-highlight: $(OBJ_DIR) game/rs_highlight.c game/test/rs_highlight_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_highlight_test \
-		game/rs_highlight.c game/test/rs_highlight_test.c $(LDFLAGS)
+		game/rs_highlight.c game/test/rs_highlight_test.c cs2vm2/cs2_opcode_meta.c $(LDFLAGS)
 	./$(OBJ_DIR)/rs_highlight_test
 
 # The cache's CLIENTOP_* registry and its context getters. Pure data. Every
@@ -5204,7 +5206,7 @@ test-cs1: $(OBJ_DIR)
 # against. TEST_CHECK survived, the payload comparisons did not.
 test-cmdbus: $(OBJ_DIR) cmd/cmdring.c cmd/cmdbus.c cmd/test/cmdbus_test.c
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/cmdbus_test cmd/cmdring.c cmd/cmdbus.c cmd/test/cmdbus_test.c
-	./$(OBJ_DIR)/cmdbus_test
+	./$(OBJ_DIR)/cmdbus_test $(OBJ_DIR)/cmdbus_test_record.trscmd
 
 # Login handshake + packet framing, deterministic (fixed seed + tommath RSA).
 NET_CORE_OBJS = $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/ringbuf.o \
@@ -6796,10 +6798,10 @@ test-rotate-blit: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 
 # The indexed arena find must answer what the old linear scan answered.
 # The depth renderers' draw order: radix words against a stable sort.
-test-trspk-order-sort: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_order_sort_test \
+test-trspk-order-sort: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_order_sort_test $(TORIMEM_SRCS) \
 		render/test/trspk_order_sort_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_DIR)/graphics/shared_tables.c
+		$(TORIDRAW_UNITY_LINK_OBJS) -lm
 	./$(OBJ_DIR)/trspk_order_sort_test
 
 test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o

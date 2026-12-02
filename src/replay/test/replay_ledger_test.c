@@ -44,6 +44,7 @@
 #include "streams/npc_info_write.h"
 #include "packets/update_zone_partial_follows.h"
 #include "streams/rsprot_info.h"
+#include "streams/player_info_layout.h"
 #include "streams/player_info_write.h"
 
 #include <assert.h>
@@ -541,7 +542,7 @@ gen_player_info(
         n++;
     }
     rsprot_buf_wrap(&buf, bytes, sizeof(bytes));
-    player_info_osrs241_write(&buf, &g->server, updates, n);
+    player_info_layout_write(&buf, &g->server, updates, n, player_info_v6_write(rsprot_osrs(241)));
     TEST_CHECK(rsprot_buf_ok(&buf));
     w_server(&g->rec, PKT_NAME_PLAYER_INFO, bytes, (int)buf.wpos);
 }

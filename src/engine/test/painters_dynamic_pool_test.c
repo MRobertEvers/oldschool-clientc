@@ -87,10 +87,30 @@ buffers_equal(
 {
     if( a->command_count != b->command_count )
         return 0;
-    return memcmp(
-               a->commands,
-               b->commands,
-               (size_t)a->command_count * sizeof(struct PaintersElementCommand)) == 0;
+    /* Field by field, not memcmp: a command's word is a union of bitfields
+     * that use 26 or 28 of its 32 bits, and the emitter's compound literal
+     * leaves the rest unspecified -- a reused buffer carries whatever an
+     * earlier command left there (0x6c in the top byte of the first command
+     * here at OPT=0), so two identical streams compared unequal. */
+    for( int i = 0; i < a->command_count; i++ )
+    {
+        const struct PaintersElementCommand* x = &a->commands[i];
+        const struct PaintersElementCommand* y = &b->commands[i];
+
+        if( x->_bf_kind != y->_bf_kind || x->_element_id != y->_element_id )
+            return 0;
+        if( x->_bf_kind == PNTR_CMD_TERRAIN || x->_bf_kind == PNTR_CMD_TERRAIN_PICK_ONLY )
+        {
+            if( x->_terrain._bf_terrain_x != y->_terrain._bf_terrain_x ||
+                x->_terrain._bf_terrain_z != y->_terrain._bf_terrain_z ||
+                x->_terrain._bf_terrain_y != y->_terrain._bf_terrain_y )
+                return 0;
+        }
+        else if( x->_entity._bf_entity != y->_entity._bf_entity ||
+                 x->_entity._bf_entity_kind != y->_entity._bf_entity_kind )
+            return 0;
+    }
+    return 1;
 }
 
 /*
@@ -427,6 +447,11 @@ test_journal_is_invisible_to_the_paint(void)
     r = painter_dynamics_commit(p);
     expect(r == 0, "then it settles again");
 
+    /* A re-mark records the statics, as the client's does after a build: the
+     * dynamics are taken off first. Marking with them registered would make
+     * this cycle's dynamic wall at 5,5 static, and the next cycle's add of it
+     * would find its tile's wall slot taken (painter_add_wall_apply asserts). */
+    painter_reset_to_static(p);
     painter_mark_static_count(p);
     painter_dynamics_begin(p);
     register_dynamics(p, 1);

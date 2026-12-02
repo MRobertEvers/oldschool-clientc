@@ -88,8 +88,10 @@ TorirsModelInstCache_Get(
     int64_t key)
 {
     struct TorirsLruNode* n;
-    assert(cache && cache->inited);
-    assert(kind >= 0 && kind < TORIRS_MODEL_INST_KIND_COUNT);
+    assert(cache);
+    assert(cache->inited);
+    assert(kind >= 0);
+    assert(kind < TORIRS_MODEL_INST_KIND_COUNT);
     n = TorirsLru_Find(&cache->lrus[kind], key);
     if( !n )
     {
@@ -110,8 +112,11 @@ TorirsModelInstCache_Put(
 {
     struct TorirsModelInstEntry* e;
     struct TorirsLruNode* evicted = NULL;
-    assert(cache && cache->inited && model);
-    assert(kind >= 0 && kind < TORIRS_MODEL_INST_KIND_COUNT);
+    assert(cache);
+    assert(cache->inited);
+    assert(model);
+    assert(kind >= 0);
+    assert(kind < TORIRS_MODEL_INST_KIND_COUNT);
 
     /* Replace existing. */
     {

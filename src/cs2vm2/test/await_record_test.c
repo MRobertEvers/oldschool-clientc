@@ -154,6 +154,22 @@ build_two_sites(
     EMIT(CS2_OP_PUSH_VARBIT, RESOURCE);
     EMIT(CS2_OP_POP_INT_LOCAL, 1);
     EMIT(CS2_OP_RETURN, 0);
+    finish(script, o, a, n);
+}
+
+/* One PUSH_VARBIT of `id`, its answer left on the stack: 0 PUSH_VARBIT id; 1 RETURN */
+static void
+build_one_site(
+    struct CS2VM2_Script* script,
+    uint16_t* o,
+    int* a,
+    int id)
+{
+    int n = 0;
+    CS2VM2_ScriptInit(script);
+    script->script_id = 880103 + id;
+    EMIT(CS2_OP_PUSH_VARBIT, id);
+    EMIT(CS2_OP_RETURN, 0);
 #undef EMIT
     finish(script, o, a, n);
 }
@@ -241,11 +257,68 @@ test_evicted_later_is_awaited_again(void)
     free_script(&script);
 }
 
+/* Two clientscript tasks may yield against one shared host while their
+ * loads are in flight. A wait record kept on the host would let the second
+ * task's wait overwrite the first's, so the first would retry as if it had
+ * never waited and yield again, breaking the one-opcode/one-yield contract.
+ * The record is the thread's: each retry finds its own wait. Distinct ids so
+ * a shared record is caught. (This case lived in db_cache_test.c over two
+ * missing enums; enums are resident in the config store since be6c34ce4 and
+ * never wait, so it moved here, to the fake host.) */
+static void
+test_two_threads_keep_their_own_waits(void)
+{
+    struct CS2VM2 vm_a;
+    struct CS2VM2 vm_b;
+    struct CS2VM2_Script script_a;
+    struct CS2VM2_Script script_b;
+    struct CS2VM2_ThreadError err;
+    struct Store store;
+    uint16_t oa[8], ob[8];
+    int aa[8], ab[8];
+    int value;
+
+    printf("TEST: two threads on one host keep their own waits\n");
+    memset(&store, 0, sizeof(store));
+    memset(&err, 0, sizeof(err));
+    build_one_site(&script_a, oa, aa, RESOURCE);
+    build_one_site(&script_b, ob, ab, RESOURCE + 1);
+    CS2VM2_Init(&vm_a);
+    CS2VM2_Init(&vm_b);
+    CS2VM2_BindHost(&vm_a, &store, host_exec);
+    CS2VM2_BindHost(&vm_b, &store, host_exec);
+    struct CS2VM2_Thread* a = CS2VM2_ThreadMain(&vm_a);
+    struct CS2VM2_Thread* b = CS2VM2_ThreadMain(&vm_b);
+    CS2VM2_ThreadStart(a, &script_a);
+    CS2VM2_ThreadStart(b, &script_b);
+
+    CHECK_INT((int)CS2VM2_ThreadRun(a, &err), (int)CS2VM2_THREAD_YIELDED, "thread A parks its load");
+    CHECK_INT((int)CS2VM2_ThreadRun(b, &err), (int)CS2VM2_THREAD_YIELDED, "thread B parks a distinct load");
+    CHECK_INT((int)CS2VM2_ThreadResume(a, &err), (int)CS2VM2_THREAD_DONE,
+        "thread A's retry survives thread B's interleaved wait");
+    value = 0;
+    CHECK_INT(CS2VM2_PopInt(a, &value) == CS2VM_EXECNO_OK ? value : 0, -1,
+        "thread A completes the failed load with the default");
+    CHECK_INT((int)CS2VM2_ThreadResume(b, &err), (int)CS2VM2_THREAD_DONE,
+        "thread B keeps its own wait after thread A completes");
+    value = 0;
+    CHECK_INT(CS2VM2_PopInt(b, &value) == CS2VM_EXECNO_OK ? value : 0, -1,
+        "thread B completes the failed load with the default");
+    CHECK_INT(store.yields, 2, "one yield each");
+    CHECK_INT(store.degrades, 2, "one degrade each");
+
+    CS2VM2_Free(&vm_b);
+    CS2VM2_Free(&vm_a);
+    free_script(&script_a);
+    free_script(&script_b);
+}
+
 int
 main(void)
 {
     test_failed_load_completes();
     test_evicted_later_is_awaited_again();
+    test_two_threads_keep_their_own_waits();
     if( g_fail )
     {
         printf("await record test: %d FAILED\n", g_fail);

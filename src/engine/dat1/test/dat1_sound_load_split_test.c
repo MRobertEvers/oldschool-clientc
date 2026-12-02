@@ -15,8 +15,9 @@
  *   - every effect the bank holds is resident once its load ends, and it is the one-call render's sound,
  *     byte for byte, with the same lead-in (ToriRS_SoundFromRSCache on a bank
  *     decoded apart): the record's encode and decode lose nothing;
- *   - THE LONGEST STEP of the render, with every slice already over when it
- *     is given, in thread CPU time, stays under a bound;
+ *   - with every slice already over when it is given, the render does at
+ *     most two units of work (TORIRS_SOUND_RENDER_STEP_SAMPLES each) per
+ *     step, for every effect: a count, not a clock;
  *   - nothing is left on either queue.
  *
  *   make -C src test-dat1-sound-load
@@ -74,9 +75,6 @@ cpu_now(void* data)
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
     return (uint64_t)ts.tv_sec * 1000000u + (uint64_t)ts.tv_nsec / 1000u;
 }
-
-/* The bound an asset-queue step is held to, natively (the dat2 test's). */
-#define LONGEST_READ_STEP_US 1000
 
 static int
 queue_has(
@@ -377,61 +375,135 @@ test_every_effect_is_the_one_call_render(char const* root)
     lane_close(&lane);
 }
 
-/* MODE B: every background slice already over when it is given, so each
- * background step is one unit; the runners measure the longest step, over
- * every effect the bank holds. */
+/* How many units of work the render of `effect` is: the RSCache_SoundRenderStep
+ * calls, of TORIRS_SOUND_RENDER_STEP_SAMPLES each, it takes to finish, from
+ * the effect trimmed as the loader trims it. 0 for an effect with no audible
+ * tone (no render). */
+static int
+render_units(
+    struct RSCache const* profile,
+    struct RSCache_SoundEffect* effect)
+{
+    struct RSCache_SoundRender* render;
+    int units = 0;
+
+    assert(profile);
+    assert(effect);
+    (void)RSCache_SoundEffectTrim(effect);
+    render = RSCache_SoundRenderNew(profile, effect);
+    if( !render )
+        return 0;
+    do
+        units++;
+    while( !RSCache_SoundRenderStep(render, TORIRS_SOUND_RENDER_STEP_SAMPLES) );
+    RSCache_SoundRenderFree(render);
+    return units;
+}
+
+/* The most units of work a render may do in one step of a spent slice: the
+ * unit before its first ask of "is the slice over?", and the one after it,
+ * because a task's first step in a pump is given one ask's grace
+ * (task_runner.h, `slice.grace`) so that a task which asks before doing
+ * anything still moves. */
+#define RENDER_UNITS_PER_STEP 2
+
+/* MODE B: every background slice already over when it is given, so the
+ * render may do at most RENDER_UNITS_PER_STEP units of work
+ * (TORIRS_SOUND_RENDER_STEP_SAMPLES samples, the slice asked after each) per
+ * frame. Over every effect the bank holds, the frames the render steps in
+ * cover its units at that rate: a render that stops asking whether the slice
+ * is spent, or asks after more than a unit, finishes in fewer frames, and
+ * fails here.
+ *
+ * This is a count, not a clock. It replaced a bound of 1 ms of thread CPU
+ * time on the longest step, which a loaded machine broke (1.09 and 1.29 ms
+ * in 2 of 4 runs at load ~20: macOS puts a busy machine's threads on its
+ * efficiency cores) without anything having changed; the step's time is
+ * still printed. What one unit costs is TORIRS_SOUND_RENDER_STEP_SAMPLES's
+ * to state (engine/torirs_sound_from_rscache.h). */
 static void
-test_the_longest_step(char const* root)
+test_units_per_step(char const* root)
 {
     struct Lane lane;
     struct Lane ref;
     struct RSCache_SoundBank* bank;
-    uint64_t worst_read_us = 0;
-    uint64_t worst_render_us = 0;
-    int worst_read_id = -1;
-    int worst_render_id = -1;
+    uint64_t worst_step_us = 0;
+    int worst_step_id = -1;
+    int short_id = -1;
+    int short_frames = 0;
+    int short_units = 0;
+    int shorts = 0;
+    int most_units = 0;
+    int most_units_id = -1;
+    int most_units_frames = 0;
 
-    printf("TEST: the longest step of either queue, over every dat1 effect (thread CPU time)\n");
+    printf("TEST: at most %d units of render work per step of the deferred queue, over every dat1 effect\n",
+        RENDER_UNITS_PER_STEP);
     if( !lane_open(&lane, root, cpu_now) || !lane_open(&ref, root, cpu_now) )
         return;
     bank = reference_bank(&ref);
     /* The bank's one-time decode is a read of its own; take it first. */
     load(&lane, 65000);
-    printf("   the bank's one-time decode (sounds.dat): longest asset-queue step %.3f ms\n",
-        (double)lane.parallel.prof.longest_step_us / 1000.0);
     for( int id = 0; id < bank->count; id++ )
     {
         int frames = 0;
+        int render_frames = 0;
+        int units;
 
         if( !bank->effects[id] )
             continue;
-        lane.parallel.prof.longest_step_us = 0;
+        units = render_units(&ref.profile, bank->effects[id]);
         lane.background.prof.longest_step_us = 0;
         /* The load on the asset queue; its render inline in the deferred
-         * queue's slices. */
+         * queue's slices, each slice over when it is given. */
         ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, id));
         while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 1000000 )
         {
-            frame(&lane, cpu_now(NULL));
+            int steps = 0;
+
+            /* frame(), with the render counted where it is about to step:
+             * after the asset queue (which hands it over) and before the
+             * deferred queue's slice. */
+            TaskWorker_ServicePump(lane.workers, lane.threads, ++lane.now_ms);
+            (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
+            if( queue_has(lane.background.queue, "Dat1SoundRender") )
+                render_frames++;
+            (void)TaskRunner_RunUntil(&lane.background, cpu_now(NULL));
             frames++;
         }
-        CHECK(CacheProvider_SoundHas(lane.provider, id), "effect %d is not resident", id);
-        if( lane.background.prof.longest_step_us > worst_read_us )
+        CHECK(CacheProvider_SoundHas(lane.provider, id) == (units > 0),
+            "effect %d: resident %d, units %d", id, CacheProvider_SoundHas(lane.provider, id), units);
+        if( render_frames * RENDER_UNITS_PER_STEP < units )
         {
-            worst_read_us = lane.background.prof.longest_step_us;
-            worst_read_id = id;
+            if( shorts == 0 )
+            {
+                short_id = id;
+                short_frames = render_frames;
+                short_units = units;
+            }
+            shorts++;
         }
-        if( lane.background.prof.longest_step_us > worst_render_us )
+        if( units > most_units )
         {
-            worst_render_us = lane.background.prof.longest_step_us;
-            worst_render_id = id;
+            most_units = units;
+            most_units_id = id;
+            most_units_frames = render_frames;
+        }
+        if( lane.background.prof.longest_step_us > worst_step_us )
+        {
+            worst_step_us = lane.background.prof.longest_step_us;
+            worst_step_id = id;
         }
     }
-    printf("LONGEST STEP: a render's step %.3f ms (effect %d)\n", (double)worst_read_us / 1000.0,
-        worst_read_id);
-    (void)worst_render_id;
-    CHECK(worst_read_us < LONGEST_READ_STEP_US, "a render's step took %.3f ms (effect %d; bound %.3f ms)",
-        (double)worst_read_us / 1000.0, worst_read_id, LONGEST_READ_STEP_US / 1000.0);
+    printf("   the most units: effect %d, %d unit(s) over %d frame(s) on the deferred queue\n",
+        most_units_id, most_units, most_units_frames);
+    printf("   the longest step (thread CPU time, not checked): %.3f ms (effect %d)\n",
+        (double)worst_step_us / 1000.0, worst_step_id);
+    CHECK(most_units > 2 * RENDER_UNITS_PER_STEP,
+        "no effect's render is more than two steps of units: the check checks nothing");
+    CHECK(shorts == 0,
+        "%d effect(s) did more than %d units of work per step, first effect %d: %d unit(s) in %d frame(s)",
+        shorts, RENDER_UNITS_PER_STEP, short_id, short_units, short_frames);
     lane_close(&ref);
     lane_close(&lane);
 }
@@ -447,7 +519,7 @@ main(
     test_a_detached_render(root, 0);
     test_a_detached_render(root, 1);
     test_every_effect_is_the_one_call_render(root);
-    test_the_longest_step(root);
+    test_units_per_step(root);
     if( g_failures )
     {
         printf("dat1_sound_load_split_test: %d failure(s)\n", g_failures);
