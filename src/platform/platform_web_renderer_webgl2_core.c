@@ -963,7 +963,8 @@ es3_refresh_texture_animation(
     uint8_t anim_v;
     int slot;
     assert(renderer);
-    assert(tex_id >= 0 && tex_id < TORIDRAW_TEXTURE_ID_CAPACITY);
+    assert(tex_id >= 0);
+    assert(tex_id < TORIDRAW_TEXTURE_ID_CAPACITY);
     slot = renderer->tex_slot_of_id[tex_id];
     if( slot < 0 )
         return;
