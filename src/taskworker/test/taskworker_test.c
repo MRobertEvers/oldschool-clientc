@@ -45,6 +45,7 @@
 #include "task_runner.h"
 #include "taskworker/taskworker.h"
 #include "taskworker/taskworker_sound_render.h"
+#include "taskworker/taskworker_sample_decode.h"
 #include "platform/platform_worker.h"
 
 #include <rscache.h>
@@ -222,6 +223,7 @@ enum ClientScript
     SCRIPT_SOUND_ID,  /* open, RENDER_ID; on MISSING, the record */
     SCRIPT_SOUND_TRIMMED,
     SCRIPT_TALLY, /* SCRIPT_ECHO's lines with the stateless pair */
+    SCRIPT_SAMPLE, /* open, DECODE; on MISSING, open again with the bytes; PART until whole */
 };
 
 struct Result
@@ -251,7 +253,47 @@ struct TestClient
     int hold_after_missing;
     int go;
     struct Result* result;
+    /* SCRIPT_SAMPLE */
+    int sample_kind;
+    int sample_source;
+    int setup_id;
+    struct TaskWorker_SampleDecodeResult sample;
 };
+
+/* The game thread's read of a sample's archive (decompressed), or NULL. */
+static struct RSCache_Dat2DiskArchive*
+fetch_sample_archive(
+    struct TestClient* self,
+    int table,
+    int id)
+{
+    return RSCache_Dat2DiskArchiveNewLoad(self->fetch_disk, RSCache_Dat2DiskTableId(self->fetch_disk, table), id);
+}
+
+/* SCRIPT_SAMPLE's open after a MISSING: the bytes the game thread read. */
+static void
+sample_open_with_bytes(
+    struct TestClient* self,
+    struct ToriRS_IOBatch* io)
+{
+    struct RSCache_Dat2DiskArchive* setup = NULL;
+    struct RSCache_Dat2DiskArchive* sample;
+
+    if( self->sample_source == TASKWORKER_SAMPLE_VORBIS )
+        setup = fetch_sample_archive(self, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, self->setup_id);
+    sample = fetch_sample_archive(
+        self,
+        self->sample_source == TASKWORKER_SAMPLE_VORBIS ? RSCACHE_DAT2_TABLE_MUSIC_SAMPLES : RSCACHE_DAT2_TABLE_SOUND_EFFECTS,
+        self->sound_id);
+    assert(sample);
+    assert(setup || self->sample_source != TASKWORKER_SAMPLE_VORBIS);
+    TaskWorker_SampleDecode_ClientOpen(io, &self->worker, self->sample_kind, &self->profile, self->sample_source,
+        self->sound_id, self->setup_id, setup ? setup->data : NULL, setup ? setup->data_size : 0, sample->data,
+        sample->data_size);
+    if( setup )
+        RSCache_Dat2DiskArchiveFree(setup);
+    RSCache_Dat2DiskArchiveFree(sample);
+}
 
 static void
 result_keep(
@@ -339,6 +381,44 @@ TestClient_Run(
         reply = TaskWorker_ClientReply(&self->worker, &op, &size);
         result_keep(self->result, reply, size);
     }
+    else if( self->script == SCRIPT_SAMPLE )
+    {
+        TaskWorker_SampleDecode_ClientOpen(io, &self->worker, self->sample_kind, &self->profile, self->sample_source,
+            self->sound_id, self->setup_id, NULL, 0, NULL, 0);
+        self->result->placement = self->worker.placement;
+        TaskWorker_SampleDecode_ClientDecode(io, &self->worker);
+        TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+        if( TaskWorker_SampleDecode_ClientStatus(&self->worker) == TASKWORKER_SAMPLE_MISSING )
+        {
+            self->result->missing_seen = 1;
+            TaskWorker_ClientClose(&self->worker);
+            sample_open_with_bytes(self, io);
+            TaskWorker_SampleDecode_ClientDecode(io, &self->worker);
+            TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+        }
+        self->result->status = TaskWorker_SampleDecode_ClientStatus(&self->worker);
+        if( self->result->status == TASKWORKER_SAMPLE_DECODED &&
+            TaskWorker_SampleDecode_ClientTakeDecoded(&self->worker, &self->sample) )
+        {
+            do
+            {
+                TaskWorker_SampleDecode_ClientPart(io, &self->worker, &self->sample);
+                TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+            } while( TaskWorker_SampleDecode_ClientTakePart(&self->worker, &self->sample) );
+        }
+        /* Reply 0: the head and every sample, assembled. */
+        {
+            int const n = self->sample.head.sample_count;
+            uint8_t* all = malloc(sizeof(self->sample.head) + (size_t)n * 2u + 1u);
+
+            memcpy(all, &self->sample.head, sizeof(self->sample.head));
+            if( n > 0 )
+                memcpy(all + sizeof(self->sample.head), self->sample.samples, (size_t)n * 2u);
+            result_keep(self->result, all, (int)sizeof(self->sample.head) + n * 2);
+            free(all);
+        }
+        TaskWorker_SampleDecode_ResultRelease(&self->sample);
+    }
     else
     {
         struct RSCache_Dat2DiskArchive* archive;
@@ -387,6 +467,7 @@ TestClient_Free(struct ToriRS_Task* base)
 
     self->result->freed = 1;
     TaskWorker_ClientClose(&self->worker);
+    TaskWorker_SampleDecode_ResultRelease(&self->sample);
     free(self);
 }
 
@@ -451,21 +532,24 @@ runner_init(
     TaskRunner_SetClock(runner, real_now_us, NULL);
 }
 
-/* `store_dir`: the store's directory ("" for none). */
-static void
-fixture_open(
+/* A fixture reading `cache_dir` as `profile_name`; `store_dir`: the store's
+ * directory (NULL: the cache's; "" for none). 0 when the cache is not here. */
+static int
+fixture_open_cache(
     struct Fixture* fx,
-    char const* root,
+    char const* profile_name,
+    char const* cache_dir,
     char const* store_dir)
 {
     struct TaskWorker_StoreConfig config;
 
     memset(fx, 0, sizeof(*fx));
-    snprintf(fx->cache_dir, sizeof(fx->cache_dir), "%s/cache.osrs242", root);
-    if( !RSCache_ProfileByName("osrs242", &fx->profile) )
+    snprintf(fx->cache_dir, sizeof(fx->cache_dir), "%s", cache_dir);
+    if( !RSCache_ProfileByName(profile_name, &fx->profile) )
         abort();
     fx->disk = RSCache_Dat2DiskNewFromDirectoryLazyTables(fx->cache_dir);
-    assert(fx->disk && "cache.osrs242 is needed");
+    if( !fx->disk )
+        return 0;
     RSCache_Dat2DiskSetProfile(fx->disk, &fx->profile);
     runner_init(&fx->attached, fx, TASK_RUNNER_ROLE_PARALLEL);
     runner_init(&fx->detached, fx, TASK_RUNNER_ROLE_BACKGROUND);
@@ -479,6 +563,23 @@ fixture_open(
     fx->detached.io->workers = fx->service;
     fx->now_ms = 1000;
     TaskWorker_ServicePump(fx->service, 1, fx->now_ms);
+    return 1;
+}
+
+static void
+fixture_open(
+    struct Fixture* fx,
+    char const* root,
+    char const* store_dir)
+{
+    char dir[1024];
+
+    snprintf(dir, sizeof(dir), "%s/cache.osrs242", root);
+    if( !fixture_open_cache(fx, "osrs242", dir, store_dir) )
+    {
+        fprintf(stderr, "cache.osrs242 is needed\n");
+        abort();
+    }
 }
 
 static void
@@ -735,6 +836,188 @@ test_same_bytes_every_placement(char const* root)
         result_free(&r_trim_inline);
         result_free(&r_trim_thread);
     }
+    fixture_close(&fx);
+}
+
+/* The loaders' one-call decode of a sample (as task_dat2_music_load.c and
+ * task_dat2_sound_load.c did before the pair), as the client assembles it. */
+static int
+sample_reference_matches(
+    struct RSCache_Dat2Disk* disk,
+    struct RSCache const* profile,
+    int source,
+    int id,
+    int setup_id,
+    struct Result const* result)
+{
+    struct TaskWorker_SampleDecodePcm head;
+    int16_t* pcm = NULL;
+    int ok;
+
+    memset(&head, 0, sizeof(head));
+    if( source == TASKWORKER_SAMPLE_VORBIS )
+    {
+        int const t = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
+        struct RSCache_Dat2DiskArchive* sa = RSCache_Dat2DiskArchiveNewLoad(disk, t, setup_id);
+        struct RSCache_Dat2DiskArchive* a = RSCache_Dat2DiskArchiveNewLoad(disk, t, id);
+        struct RSCache_VorbisSetup* setup;
+        struct RSCache_AudioSample* s;
+
+        assert(sa);
+        assert(a);
+        setup = RSCache_VorbisSetupNewDecode(sa->data, sa->data_size);
+        assert(setup);
+        s = RSCache_VorbisSampleNewDecode(setup, a->data, a->data_size);
+        assert(s);
+        head.sample_rate = s->sample_rate;
+        head.sample_count = s->samples && s->sample_count > 0 ? s->sample_count : 0;
+        head.loop_start = s->loop_start;
+        head.loop_end = s->loop_end;
+        head.loop = s->loop ? 1 : 0;
+        pcm = malloc((size_t)head.sample_count * 2u + 2u);
+        memcpy(pcm, s->samples, (size_t)head.sample_count * 2u);
+        RSCache_AudioSampleFree(s);
+        RSCache_VorbisSetupFree(setup);
+        RSCache_Dat2DiskArchiveFree(sa);
+        RSCache_Dat2DiskArchiveFree(a);
+    }
+    else
+    {
+        struct RSCache_Dat2DiskArchive* a =
+            RSCache_Dat2DiskArchiveNewLoad(disk, RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_SOUND_EFFECTS), id);
+        struct RSCache_SoundEffect* effect;
+        struct RSCache_SoundPcm p;
+
+        assert(a);
+        effect = RSCache_SoundEffectNewDecode(profile, a->data, a->data_size);
+        assert(effect);
+        memset(&p, 0, sizeof(p));
+        (void)RSCache_SoundEffectRender(profile, effect, &p);
+        head.sample_rate = p.sample_rate;
+        head.sample_count = p.sample_count;
+        head.loop_end = p.sample_count;
+        pcm = malloc((size_t)head.sample_count * 2u + 2u);
+        for( int i = 0; i < p.sample_count; i++ )
+            pcm[i] = (int16_t)(((int)p.samples[i] - 128) << 8);
+        RSCache_SoundPcmRelease(&p);
+        RSCache_SoundEffectFree(effect);
+        RSCache_Dat2DiskArchiveFree(a);
+    }
+    head.part_count = head.sample_count > 0
+                          ? (head.sample_count + TASKWORKER_SAMPLE_PART_SAMPLES_MAX - 1) / TASKWORKER_SAMPLE_PART_SAMPLES_MAX
+                          : 1;
+    ok = result->replies == 1 && result->sizes[0] == (int)sizeof(head) + head.sample_count * 2 &&
+         memcmp(result->bytes[0], &head, sizeof(head)) == 0 &&
+         memcmp(result->bytes[0] + sizeof(head), pcm, (size_t)head.sample_count * 2u) == 0;
+    free(pcm);
+    return ok;
+}
+
+static struct TestClient*
+sample_client(
+    struct Fixture* fx,
+    int kind,
+    int source,
+    int id,
+    int setup_id,
+    struct Result* result)
+{
+    struct TestClient* c = client_new(SCRIPT_SAMPLE, result);
+
+    c->profile = fx->profile;
+    c->sound_id = id;
+    c->fetch_disk = fx->disk;
+    c->sample_kind = kind;
+    c->sample_source = source;
+    c->setup_id = setup_id;
+    return c;
+}
+
+/* One sample through every placement and the MISSING path: the same bytes,
+ * and the one-call decode's. */
+static void
+sample_every_placement(
+    struct Fixture* fx,
+    struct Fixture* fx_nostore,
+    int kind,
+    int source,
+    int id,
+    int setup_id)
+{
+    struct Result r_attached = { 0 };
+    struct Result r_inline = { 0 };
+    struct Result r_thread = { 0 };
+    struct Result r_missing = { 0 };
+    uint64_t t0;
+    uint64_t t_attached;
+    uint64_t t_thread;
+    uint32_t h;
+
+    t0 = TaskWorker_NowUs();
+    run_one(fx, 0, 1, sample_client(fx, kind, source, id, setup_id, &r_attached));
+    t_attached = TaskWorker_NowUs() - t0;
+    run_one(fx, 1, 0, sample_client(fx, kind, source, id, setup_id, &r_inline));
+    t0 = TaskWorker_NowUs();
+    run_one(fx, 1, 1, sample_client(fx, kind, source, id, setup_id, &r_thread));
+    t_thread = TaskWorker_NowUs() - t0;
+    run_one(fx_nostore, 1, 1, sample_client(fx_nostore, kind, source, id, setup_id, &r_missing));
+    CHECK(r_attached.placement == TASKWORKER_PLACE_INLINE && r_inline.placement == TASKWORKER_PLACE_INLINE &&
+              r_thread.placement == TASKWORKER_PLACE_THREAD,
+        "sample %d placements %d/%d/%d", id, r_attached.placement, r_inline.placement, r_thread.placement);
+    CHECK(r_attached.status == TASKWORKER_SAMPLE_DECODED, "sample %d status %d", id, r_attached.status);
+    CHECK(!r_attached.missing_seen && !r_thread.missing_seen, "sample %d: the store missed it", id);
+    CHECK(r_missing.missing_seen, "sample %d: a store with nothing answered", id);
+    CHECK(same_result(&r_attached, &r_inline) && same_result(&r_attached, &r_thread) &&
+              same_result(&r_attached, &r_missing),
+        "sample %d: bytes differ between placements", id);
+    CHECK(sample_reference_matches(fx->disk, &fx->profile, source, id, setup_id, &r_attached),
+        "sample %d: not the one-call decode", id);
+    h = r_attached.replies ? fnv1a(r_attached.bytes[0], r_attached.sizes[0]) : 0;
+    printf("   %s %d: %d bytes in %d part(s), fnv1a %08x, identical (inline %.2f ms, thread %.2f ms wall)\n",
+        source == TASKWORKER_SAMPLE_VORBIS ? "vorbis" : "effect", id, r_attached.sizes[0],
+        r_attached.sizes[0] > 0 ? ((struct TaskWorker_SampleDecodePcm const*)r_attached.bytes[0])->part_count : 0,
+        h, (double)t_attached / 1000.0, (double)t_thread / 1000.0);
+    result_free(&r_attached);
+    result_free(&r_inline);
+    result_free(&r_thread);
+    result_free(&r_missing);
+}
+
+static void
+test_sample_decode(char const* root)
+{
+    struct Fixture fx;
+    struct Fixture fx_nostore;
+    /* Pitched: 607 is the longest osrs242 music sample (2 parts); the rest a
+     * spread of lengths. Percussion: effects a song's drums render. */
+    static int const k_vorbis[] = { 607, 1, 50, 200, 400 };
+    static int const k_effect[] = { 2500, 3220 };
+    char dir[1024];
+
+    printf("TEST: TaskWorker_SampleDecode: the same PCM inline, detached, on a thread, after a MISSING, and as the one-call decode\n");
+    fixture_open(&fx, root, NULL);
+    fixture_open(&fx_nostore, root, "");
+    for( size_t i = 0; i < sizeof(k_vorbis) / sizeof(k_vorbis[0]); i++ )
+        sample_every_placement(
+            &fx, &fx_nostore, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE, TASKWORKER_SAMPLE_VORBIS, k_vorbis[i], 0);
+    for( size_t i = 0; i < sizeof(k_effect) / sizeof(k_effect[0]); i++ )
+        sample_every_placement(
+            &fx, &fx_nostore, TASKWORKER_KIND_MUSIC_SAMPLE_DECODE, TASKWORKER_SAMPLE_EFFECT, k_effect[i], -1);
+    fixture_close(&fx_nostore);
+    fixture_close(&fx);
+
+    /* rev-727: the lane that carries the recorded samples and setup 16000. */
+    snprintf(dir, sizeof(dir), "%s/cache.osrs239.rs2012", root);
+    if( !fixture_open_cache(&fx, "osrs239", dir, NULL) )
+    {
+        printf("   rev-727: no %s here, not run\n", dir);
+        return;
+    }
+    (void)fixture_open_cache(&fx_nostore, "osrs239", dir, "");
+    sample_every_placement(&fx, &fx_nostore, TASKWORKER_KIND_SOUND_SAMPLE_DECODE, TASKWORKER_SAMPLE_VORBIS, 14969, 16000);
+    /* The longest: 4.4 MB of PCM, 9 parts. */
+    sample_every_placement(&fx, &fx_nostore, TASKWORKER_KIND_SOUND_SAMPLE_DECODE, TASKWORKER_SAMPLE_VORBIS, 15645, 16000);
+    fixture_close(&fx_nostore);
     fixture_close(&fx);
 }
 
@@ -1358,6 +1641,7 @@ main(
     unsetenv("TORIRS_WORKER_IDLE_MS");
     before = (long)__atomic_load_n(&ToriMem_Net()->live_blocks, __ATOMIC_RELAXED);
     test_same_bytes_every_placement(root);
+    test_sample_decode(root);
     test_placement_rule(root);
     test_one_message_out(root);
     test_needed_now_asks_again_attached(root);

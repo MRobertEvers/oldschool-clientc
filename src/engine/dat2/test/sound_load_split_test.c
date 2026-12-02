@@ -166,22 +166,24 @@ struct Lane
 };
 
 static int
-lane_open(
+lane_open_cache(
     struct Lane* lane,
     char const* root,
+    char const* cache_name,
+    char const* profile_name,
     uint64_t (*now)(void*))
 {
     char path[1024];
 
     memset(lane, 0, sizeof(*lane));
-    snprintf(path, sizeof(path), "%s/cache.osrs242", root);
+    snprintf(path, sizeof(path), "%s/%s", root, cache_name);
     lane->disk = RSCache_Dat2DiskNewFromDirectory(path);
     if( !lane->disk )
     {
         printf("   SKIP %s: not present\n", path);
         return 0;
     }
-    if( !RSCache_ProfileByName("osrs242", &lane->profile) )
+    if( !RSCache_ProfileByName(profile_name, &lane->profile) )
         abort();
     RSCache_Dat2DiskSetProfile(lane->disk, &lane->profile);
     lane->px = PlatformX_IO_New();
@@ -212,6 +214,15 @@ lane_open(
     lane->now_ms = 1000;
     TaskWorker_ServicePump(lane->workers, lane->threads, lane->now_ms);
     return 1;
+}
+
+static int
+lane_open(
+    struct Lane* lane,
+    char const* root,
+    uint64_t (*now)(void*))
+{
+    return lane_open_cache(lane, root, "cache.osrs242", "osrs242", now);
 }
 
 static void
@@ -339,6 +350,73 @@ test_a_detached_render_is_sliced(
         "the sound is not the one-call render's");
     printf("   %d frame(s); the render on the deferred queue across %d\n", frames, render_frames);
     ToriRS_SoundFree(reference);
+    lane_close(&lane);
+}
+
+/* A rev-727 recorded effect (an id the effects table does not carry, on the
+ * lane that imports index 14's samples and setup 16000): the load hands its
+ * Vorbis decode to TaskWorker_SampleDecode's client on the deferred queue,
+ * inline or on the worker thread; the sound is the one-call decode's, the
+ * longest (15645, 4.4 MB) in parts. */
+static void
+test_rev727_sample(
+    char const* root,
+    int threads)
+{
+    static int const ids[] = { 14969, 15645 };
+    struct Lane lane;
+
+    printf("TEST: rev-727 samples through the sound load (%s)\n", threads ? "worker thread allowed" : "inline");
+    if( !lane_open_cache(&lane, root, "cache.osrs239.rs2012", "osrs239", fake_now) )
+        return;
+    lane.threads = threads;
+    for( size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++ )
+    {
+        int frames = 0;
+        struct RSCache_Dat2DiskArchive* sa;
+        struct RSCache_Dat2DiskArchive* a;
+        struct RSCache_VorbisSetup* setup;
+        struct RSCache_AudioSample* sample;
+        struct ToriRS_Sound* reference;
+        struct ToriRS_Sound const* got;
+        int const t = RSCache_Dat2DiskTableId(lane.disk, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
+
+        TaskWorker_ServicePump(lane.workers, lane.threads, ++lane.now_ms);
+        ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, ids[i]));
+        while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 100000 )
+        {
+            frame(&lane, g_now_us + 2000);
+            frames++;
+            if( threads )
+            {
+                struct timespec ts = { 0, 200000 };
+                nanosleep(&ts, NULL);
+            }
+        }
+        sa = RSCache_Dat2DiskArchiveNewLoad(lane.disk, t, 16000);
+        a = RSCache_Dat2DiskArchiveNewLoad(lane.disk, t, ids[i]);
+        assert(sa);
+        assert(a);
+        setup = RSCache_VorbisSetupNewDecode(sa->data, sa->data_size);
+        assert(setup);
+        sample = RSCache_VorbisSampleNewDecode(setup, a->data, a->data_size);
+        assert(sample);
+        reference = ToriRS_SoundFromRSCacheSample(ids[i], sample);
+        got = CacheProvider_SoundGet(lane.provider, ids[i]);
+        CHECK(got && reference && got->sample_count == reference->sample_count &&
+                  got->sample_rate == reference->sample_rate && got->loop_start == reference->loop_start &&
+                  got->loop_end == reference->loop_end && got->ping_pong == reference->ping_pong && got->pcm16 &&
+                  memcmp(got->pcm16, reference->pcm16, (size_t)reference->sample_count * sizeof(int16_t)) == 0,
+            "rev-727 sample %d is not the one-call decode", ids[i]);
+        printf("   sample %d: %d samples in %d frame(s), identical\n", ids[i], got ? got->sample_count : -1, frames);
+        ToriRS_SoundFree(reference);
+        RSCache_AudioSampleFree(sample);
+        RSCache_VorbisSetupFree(setup);
+        RSCache_Dat2DiskArchiveFree(sa);
+        RSCache_Dat2DiskArchiveFree(a);
+    }
+    if( threads )
+        CHECK(TaskWorker_ServiceStats(lane.workers)->opens_thread >= 2, "the decodes did not go to the thread");
     lane_close(&lane);
 }
 
@@ -518,6 +596,8 @@ main(
 
     test_a_detached_render_is_sliced(root, 0);
     test_a_detached_render_is_sliced(root, 1);
+    test_rev727_sample(root, 0);
+    test_rev727_sample(root, 1);
     test_a_short_effect_lands_the_frame_it_is_read(root);
     test_the_longest_step(root);
     test_a_cold_effect_under_catch_up_frames(root, 0);
