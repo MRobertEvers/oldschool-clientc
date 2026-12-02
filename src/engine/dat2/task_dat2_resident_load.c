@@ -28,7 +28,6 @@
 #include "engine/dat2/dat2_resident.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "platform/platform_window.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -141,7 +140,6 @@ struct Task_Dat2ResidentLoad
     int wave_at;
     /* The waves in flight. */
     int join;
-    uint64_t started_ms;
 };
 
 static int
@@ -153,7 +151,7 @@ Task_Dat2ResidentLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    task->started_ms = PlatformWindow_Ticks64();
+    ToriRS_BootTelemetry_Mark("resident:start");
     /* Each table's reference table, where the profile's preload did not open
      * it. One at a time: there are two, and each is one small read. */
     for( task->at = 0; task->at < RESIDENT_TABLE_COUNT; task->at++ )
@@ -220,11 +218,10 @@ Task_Dat2ResidentLoad_Run(
             ref ? ref->id_count : -1,
             Dat2Resident_Bytes(resident));
     }
+    /* The wall time is the boot report's (TORIRS_BOOT_STATS=1; the page's
+     * telemetry): the gap from resident:start. Not printed here, so a run's
+     * log stays the same run to run. */
     ToriRS_BootTelemetry_Mark("resident:filled");
-    fprintf(
-        stderr,
-        "resident: filled in %llu ms\n",
-        (unsigned long long)(PlatformWindow_Ticks64() - task->started_ms));
 
     PT_END(&task->pt);
 }
