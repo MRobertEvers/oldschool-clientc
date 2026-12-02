@@ -89,6 +89,9 @@ struct ToriPlatform_WorkerDecodeStats
     /* From the send to the answer taken, microseconds. */
     uint64_t wait_us_max;
     uint64_t wait_us_total;
+    /* Of a wait, the most that was not the server's own work: in the
+     * mailbox, behind the other subsystem's turn, and back. */
+    uint64_t queue_us_max;
 };
 
 /* The IO channel of `thread` for a cache of `profile` stored at `dir`

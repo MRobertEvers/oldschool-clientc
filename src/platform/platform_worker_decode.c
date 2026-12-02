@@ -24,6 +24,7 @@
 #include "rscache_alloc.h"
 
 #include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -55,7 +56,9 @@ struct WorkerIOAnswer
     uint32_t token;
     int32_t status;
     int32_t size;
-    int32_t pad;
+    /* Microseconds the server spent on it, from taking it up to its answer
+     * (its store read and decompression): the rest of the trip is the wait. */
+    int32_t work_us;
 };
 
 /* ---- the game thread's end ------------------------------------------------ */
@@ -203,13 +206,17 @@ flight_end(
     struct ToriPlatform_WorkerDecode* decode,
     int at,
     int status,
-    int size)
+    int size,
+    uint64_t work_us)
 {
     uint64_t const waited = TaskWorker_NowUs() - decode->flight[at].sent_us;
+    uint64_t const queued = waited > work_us ? waited - work_us : 0;
 
+    if( queued > decode->stats.queue_us_max )
+        decode->stats.queue_us_max = queued;
     if( decode->trace )
-        fprintf(stderr, "worker_decode: token=%u status=%d bytes=%d waited=%.2fms\n", decode->flight[at].token, status,
-            size, (double)waited / 1000.0);
+        fprintf(stderr, "worker_decode: token=%u status=%d bytes=%d waited=%.2fms work=%.2fms\n",
+            decode->flight[at].token, status, size, (double)waited / 1000.0, (double)work_us / 1000.0);
     decode->stats.wait_us_total += waited;
     if( waited > decode->stats.wait_us_max )
         decode->stats.wait_us_max = waited;
@@ -235,7 +242,7 @@ ToriPlatform_WorkerDecode_Take(
     {
         out->token = decode->flight[0].token;
         out->status = TORIPLATFORM_WORKER_DECODE_LOST;
-        flight_end(decode, 0, out->status, 0);
+        flight_end(decode, 0, out->status, 0, 0);
         decode->stats.lost++;
         return 1;
     }
@@ -267,7 +274,7 @@ ToriPlatform_WorkerDecode_Take(
         decode->stats.not_resident++;
     else
         decode->stats.failed++;
-    flight_end(decode, at, out->status, out->size);
+    flight_end(decode, at, out->status, out->size, (uint64_t)(answer->work_us > 0 ? answer->work_us : 0));
     TaskWorker_Threaded_WireFree(wire);
     return 1;
 }
@@ -298,9 +305,9 @@ ToriPlatform_WorkerDecode_Report(
     st = &decode->stats;
     fprintf(stderr,
         "worker_decode: %s: sent %u decoded %u not_resident %u failed %u lost %u; %.2f MB back; wait max %.2f ms "
-        "mean %.2f ms\n",
+        "(queued at most %.2f ms) mean %.2f ms\n",
         when, st->sent, st->decoded, st->not_resident, st->failed, st->lost, (double)st->bytes_back / 1048576.0,
-        (double)st->wait_us_max / 1000.0,
+        (double)st->wait_us_max / 1000.0, (double)st->queue_us_max / 1000.0,
         st->sent ? (double)st->wait_us_total / 1000.0 / (double)(st->decoded + st->not_resident + st->failed + st->lost)
                  : 0.0);
 }
@@ -327,6 +334,7 @@ struct ToriPlatform_WorkerDecodeServer
     /* The one command being served, its read's item and batch. */
     int busy;
     struct ServerCommand current;
+    uint64_t current_t0;
     struct ToriRS_IOItem item;
     struct ToriRS_IOItem* active[1];
     struct ToriRS_IOBatch batch;
@@ -394,6 +402,7 @@ server_answer(
     char const* bytes,
     int size)
 {
+    uint64_t const work_us = TaskWorker_NowUs() - server->current_t0;
     struct WorkerIOAnswer* answer;
     struct TaskWorker_Wire* wire;
 
@@ -403,6 +412,7 @@ server_answer(
     answer->token = token;
     answer->status = status;
     answer->size = size;
+    answer->work_us = work_us > INT32_MAX ? INT32_MAX : (int32_t)work_us;
     if( size > 0 )
         memcpy(answer + 1, bytes, (size_t)size);
     wire = TaskWorker_Threaded_BlockWire(answer);
@@ -526,6 +536,7 @@ ToriPlatform_WorkerDecodeServer_Turn(
         server->batch.active_count = 1;
         server->batch.active_capacity = 1;
         server->busy = 1;
+        server->current_t0 = TaskWorker_NowUs();
         ToriPlatform_WorkerIOExec_Process(server->exec, &server->batch);
         server->batch.active_count = 0;
     }
