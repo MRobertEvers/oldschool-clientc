@@ -524,6 +524,19 @@ test_world_arena(void)
         CHECK(pool->chunk_bytes == pooled0 + a_chunks - (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
     ToriMem_Free(b, first);
     ToriMem_GroupDelete(b);
+
+    /* Idle, the pool gives its chunks back (like the page pool): not before
+     * TORIMEM_PAGE_IDLE_FRAMES frames without a take or a give-back. */
+    if( ToriMem_ArenasOn() )
+    {
+        CHECK(pool->chunk_bytes > 0);
+        for( unsigned f = 0; f + 1 < TORIMEM_PAGE_IDLE_FRAMES; f++ )
+            ToriMem_FrameEnd();
+        CHECK(pool->chunk_bytes > 0);
+        ToriMem_FrameEnd();
+        ToriMem_FrameEnd();
+        CHECK(pool->chunk_bytes == 0);
+    }
 }
 
 /* ---- Cases that must abort ----------------------------------------------- */

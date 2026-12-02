@@ -156,6 +156,7 @@ struct ToriMem_Group
 
     /* POOL */
     struct ToriMem_Chunk* pool_free;
+    uint64_t pool_last_used; /* frame count when a chunk was last taken or given back */
 
     /* Made by ToriMem_ArenaNew: the struct (and its name) are the
      * allocator's, released by ToriMem_GroupDelete. */
@@ -205,7 +206,11 @@ ToriMem_Vms(void);
  *  (TORIMEM_WORLD_CHUNK_BYTES). It keeps every chunk given back, so the
  *  next world is built in the last one's chunks: it holds at most what the
  *  most worlds alive at once ever used -- two during a staged rebuild, the
- *  drawn one and the staged one. See world/world_arena.h. */
+ *  drawn one and the staged one. Like the page pool, it does not keep them
+ *  idle: once no chunk has been taken or given back for
+ *  TORIMEM_PAGE_IDLE_FRAMES frames (ToriMem_FrameEnd counts them; a build
+ *  takes chunks every frame it runs), its free chunks go back to malloc as
+ *  whole 256 KB runs, for anything to use until the next rebuild. */
 struct ToriMem_Group*
 ToriMem_Worlds(void);
 
