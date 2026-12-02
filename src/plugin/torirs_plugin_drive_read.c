@@ -588,67 +588,7 @@ lua_drive_widget_find_op(struct lua_State* L)
     }
 }
 
-/*
- * api_drive.widget_ops_at(x, y) -> result, {{node, component_id, option,
- * ops = {label, ...}, x, y, width, height}, ...}: the components the UI hit
- * test stacks at canvas (x, y), topmost first, each with the right-click ops
- * it offers right now (markup dropped; a slot with no op is ""). What a
- * press at that pixel would be offered, read from the tree, no click.
- */
-static int
-lua_drive_widget_ops_at(struct lua_State* L)
-{
-    struct App* app = PluginDrive_App();
-    int x = PluginDrive_ArgInt(L, 1);
-    int y = PluginDrive_ArgInt(L, 2);
-    int32_t hits[UITREE_INPUT_HIT_STACK_MAX];
-    int count;
-
-    assert(app);
-    if( !app->tree )
-        return PluginDrive_PushResult(L, DRIVE_NOT_VISIBLE, NULL);
-    count = UITree_CollectNodesAt(app->tree, &app->ui_host, x, y, hits, UITREE_INPUT_HIT_STACK_MAX);
-    lua_pushstring(L, DriveResultName(DRIVE_OK));
-    lua_createtable(L, count, 0);
-    for( int h = 0; h < count; h++ )
-    {
-        struct UITreeComponent const* c = &app->tree->components[hits[h]];
-        struct UITreeMenuOptions const* opts = UITree_MenuOptions(c);
-        char text[UITREE_MENU_OPTION_LEN];
-        int bx = 0, by = 0, bw = 0, bh = 0;
-
-        UITree_NodeDrawnBounds(app->tree, hits[h], &bx, &by, &bw, &bh);
-        lua_createtable(L, 0, 8);
-        lua_pushinteger(L, hits[h]);
-        lua_setfield(L, -2, "node");
-        lua_pushinteger(L, c->component_id);
-        lua_setfield(L, -2, "component_id");
-        drive_read_plain(opts->option.text, text, sizeof(text));
-        lua_pushstring(L, text);
-        lua_setfield(L, -2, "option");
-        lua_createtable(L, UITREE_MENU_OPTION_SLOTS, 0);
-        for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
-        {
-            drive_read_plain(opts->ops[i].text, text, sizeof(text));
-            lua_pushstring(L, text);
-            lua_rawseti(L, -2, i + 1);
-        }
-        lua_setfield(L, -2, "ops");
-        lua_pushinteger(L, bx);
-        lua_setfield(L, -2, "x");
-        lua_pushinteger(L, by);
-        lua_setfield(L, -2, "y");
-        lua_pushinteger(L, bw);
-        lua_setfield(L, -2, "width");
-        lua_pushinteger(L, bh);
-        lua_setfield(L, -2, "height");
-        lua_rawseti(L, -2, h + 1);
-    }
-    return 2;
-}
-
 static struct LuaFn const LUA_DRIVE_READ_FNS[] = {
-    {"widget_ops_at", lua_drive_widget_ops_at},
     {"widget_find_op", lua_drive_widget_find_op},
     {"widget_node", lua_drive_widget_node},
     {"widget_bounds", lua_drive_widget_bounds},
