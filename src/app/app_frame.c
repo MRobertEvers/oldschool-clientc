@@ -29,6 +29,7 @@
 #include "torirsserver/torirs_server_embed.h"
 #endif
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -1093,6 +1094,32 @@ app_io_budget_us(struct App const* app)
     if( App_FrameLocked() )
         return 0;
     return (uint64_t)APP_IO_BUDGET_US_DEFAULT;
+}
+
+/*
+ * Which reads the frame budget may hold (Platform_IO_SetHoldFilter, set in
+ * App_Init): every cache read but a SEQUENCE load's. A sequence is not only
+ * drawn: the world steps an actor's primary animation by its frames, and a
+ * sequence that lands frames late changed the tick an animation ends on --
+ * a player's (seq 11430) and three npcs' (9747, 9605, 9594) ended a tick
+ * early in the rig's replay241_long with the budget forced on, their loads
+ * held 1-3 windows (logs/taskq/frame1_io/NOTES.md). Asked only of reads in
+ * the BUDGETED scope, which are the parallel queue's: every one is a queued
+ * task's own item (ToriRS_IO_TaskSlot).
+ */
+int
+app_io_may_hold(
+    void* ud,
+    struct ToriRS_IOItem const* item)
+{
+    struct ToriRS_Task const* task;
+    struct AssetLoadTask const* load;
+
+    (void)ud;
+    assert(item);
+    task = (struct ToriRS_Task const*)((char const*)item - offsetof(struct ToriRS_Task, io));
+    load = AssetLoadTask_Of(task);
+    return !load || load->key.kind != ASSET_KIND_SEQUENCE;
 }
 
 static void

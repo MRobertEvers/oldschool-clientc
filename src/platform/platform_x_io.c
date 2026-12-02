@@ -219,6 +219,10 @@ struct PlatformX_IO
      * default; a test's own counter. */
     uint64_t (*budget_clock)(void* ud);
     void* budget_clock_ud;
+    /* The owner's word on which reads may be held (PlatformX_IO_SetHoldFilter):
+     * asked only in the BUDGETED scope, of a read the budget would hold. */
+    int (*hold_filter)(void* ud, struct ToriRS_IOItem const* item);
+    void* hold_filter_ud;
     int budget_scope;
     uint32_t budget_window;
     struct PlatformXIOHeld* held;
@@ -2933,6 +2937,32 @@ budget_load(
     return rc;
 }
 
+/* Would the budget hold this read: a cache read, and one its owner lets wait
+ * (PlatformX_IO_SetHoldFilter). */
+static int
+budget_may_hold(
+    struct PlatformX_IO const* px,
+    struct ToriRS_IOItem const* item)
+{
+    if( !budget_item_holdable(item) )
+        return 0;
+    return !px->hold_filter || px->hold_filter(px->hold_filter_ud, item);
+}
+
+void
+PlatformX_IO_SetHoldFilter(
+    struct PlatformX_IO* px,
+    int (*may_hold)(
+        void* ud,
+        struct ToriRS_IOItem const* item),
+    void* ud)
+{
+    assert(px);
+    assert(may_hold);
+    px->hold_filter = may_hold;
+    px->hold_filter_ud = ud;
+}
+
 /* One call's answers: counted into the window when it answered any. */
 static void
 budget_note_call(
@@ -3250,7 +3280,7 @@ PlatformX_IO_Process(
         }
         else
 #endif
-            if( hold && budget_item_holdable(item) )
+            if( hold && budget_may_hold(px, item) )
         {
             budget_hold(px, item);
             processed++;

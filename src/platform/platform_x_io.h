@@ -180,6 +180,17 @@ PlatformX_IO_SetBudgetClock(
     uint64_t (*now_us)(void* ud),
     void* ud);
 
+/** Which reads the budget may hold: `may_hold` is asked of each read the
+ *  BUDGETED scope would hold, and a read it answers 0 for is answered as
+ *  asked. The owner's (the App's: app_io_may_hold); none: every cache read. */
+void
+PlatformX_IO_SetHoldFilter(
+    struct PlatformX_IO* px,
+    int (*may_hold)(
+        void* ud,
+        struct ToriRS_IOItem const* item),
+    void* ud);
+
 /** How many reads are held. */
 int
 PlatformX_IO_BudgetHeld(struct PlatformX_IO const* px);

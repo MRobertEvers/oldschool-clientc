@@ -38,6 +38,12 @@
  *             world job, a main head waiting on detached work: app_deferred_
  *             finish): everything held is answered, and every read as asked.
  *
+ * WHAT IS NEVER HELD: a read its owner says may not wait
+ * (Platform_IO_SetHoldFilter). The App's (app_io_may_hold) refuses a
+ * SEQUENCE load's reads: a sequence is the world's clock for an actor's
+ * animation, and one that landed frames late ended a player's or an npc's
+ * animation a tick early (rig replay241_long, logs/taskq/frame1_io/NOTES.md).
+ *
  * A read held is pending (its item's `pending` count), as a read on a wire
  * is, so its task waits and the queue's contract is kept: the parallel queue
  * stands still with its task "waiting on a read".

@@ -311,6 +311,36 @@ check_no_budget(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
     (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_PLAIN);
 }
 
+/* The owner's hold filter: a read it refuses is answered as asked even in a
+ * spent BUDGETED window (the App refuses a sequence load's reads). Here: odd
+ * models may not wait. */
+static int
+odd_may_not_wait(
+    void* ud,
+    struct ToriRS_IOItem const* item)
+{
+    (void)ud;
+    return (item->u.cache.archive_id & 1) == 0;
+}
+
+static void
+check_hold_filter(struct PlatformX_IO* px, struct ToriRS_IOBatch* io)
+{
+    printf("budget: a read the owner's filter refuses is never held\n");
+    forget();
+    PlatformX_IO_SetHoldFilter(px, odd_may_not_wait, NULL);
+    PlatformX_IO_BudgetWindow(px, 1);
+    (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_BUDGETED);
+    ask(px, io, 0, 8); /* models 1..8: 1, 3, 5, 7 refused */
+    for( int i = 0; i < 8; i += 2 )
+        CHECK(g_items[i].pending == 0, "model %d (refused) was held", 1 + i);
+    CHECK(PlatformX_IO_BudgetHeld(px) == 3, "held %d of the 4 it may hold (one answered by the window)",
+        PlatformX_IO_BudgetHeld(px));
+    (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
+    PlatformX_IO_Pump(px);
+    (void)PlatformX_IO_BudgetScope(px, PLATFORM_IO_SCOPE_PLAIN);
+}
+
 int
 main(
     int argc,
@@ -339,6 +369,7 @@ main(
     check_plain_and_expedite(px, io);
     check_walk_charged(px, io);
     check_no_budget(px, io);
+    check_hold_filter(px, io);
     (void)g_tick;
 
     for( int i = 0; i < READS; i++ )

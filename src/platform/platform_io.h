@@ -86,6 +86,8 @@
 #define Platform_IO_Expedite PlatformWeb_IO_Expedite
 #define Platform_IO_BudgetHeld PlatformWeb_IO_BudgetHeld
 #define Platform_IO_BudgetStats PlatformWeb_IO_BudgetStats
+/* The browser's executor holds nothing, so it has nothing to filter. */
+#define Platform_IO_SetHoldFilter(px, fn, ud) ((void)(px), (void)(fn), (void)(ud))
 /* The browser's reads are slow on their own; it has no frame deferral. */
 #define Platform_IO_SetFrameSource(px, frames) ((void)(px), (void)(frames))
 
@@ -114,6 +116,7 @@
 #define Platform_IO_Expedite PlatformX_IO_Expedite
 #define Platform_IO_BudgetHeld PlatformX_IO_BudgetHeld
 #define Platform_IO_BudgetStats PlatformX_IO_BudgetStats
+#define Platform_IO_SetHoldFilter PlatformX_IO_SetHoldFilter
 #define Platform_IO_SetFrameSource PlatformX_IO_SetFrameSource
 
 #define Platform_IO struct PlatformX_IO

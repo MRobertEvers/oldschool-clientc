@@ -1063,6 +1063,13 @@ App_QueueSiteNow(void);
  * run (App_FrameLocked) the slice never ends: see app_background_deadline. */
 void
 app_run_background_floor(struct App* app);
+
+/* The frame budget's hold filter (Platform_IO_SetHoldFilter; app_frame.c):
+ * 0 for a SEQUENCE load's read, which is never held. */
+int
+app_io_may_hold(
+    void* ud,
+    struct ToriRS_IOItem const* item);
 /* The deadline a background pass of `slice_us` gets from now: the slice on
  * the background queue's clock, or, in a frame-locked run, a deadline that
  * never passes (app_world_job.c, APP_BACKGROUND_DEADLINE_NEVER). */
