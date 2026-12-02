@@ -70,7 +70,7 @@ ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing);
  * What a worker program's task queue hands its reads to, as the game thread's
  * runner hands them to Platform_IO_Process: the same load tasks, the same
  * provider code and the same Assets table, over this instead of the game
- * thread's executor. The load tasks issue two kinds of read, and it serves
+ * thread's executor. The load tasks issue three kinds of read, and it serves
  * exactly those (any other kind is a contract violation and asserts):
  *
  *   TORIRS_IOK_CACHE (dat2)        the archive, decompressed, its revision and
@@ -79,8 +79,21 @@ ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing);
  *                                  an archive the consumer frees
  *                                  (RSCache_Dat2DiskArchiveFree; no LRU here:
  *                                  the provider's group cache holds a split
- *                                  group once);
- *   TORIRS_IOK_REFERENCE_TABLE     the table, decoded, the consumer's.
+ *                                  group once). A KEYED read (a square's loc
+ *                                  archive, IOItem_Cache::keyed) is decrypted
+ *                                  with the key it carries; bytes that will not
+ *                                  decrypt with it answer TORIRS_IO_ERR_BAD_KEY
+ *                                  (the worker never writes, so the refusal in
+ *                                  the store is the game thread's);
+ *   TORIRS_IOK_REFERENCE_TABLE     the table, decoded, the consumer's;
+ *   TORIRS_IOK_MAP_KEY             a square's loc key from the PERSISTED key
+ *                                  store (platform/platform_map_keys.h), read
+ *                                  through the same raw read as a group, at
+ *                                  (TORIPLATFORM_MAP_KEYS_TABLE, mapsquare):
+ *                                  natively the cache's map_keys.bin, in the
+ *                                  browser the store's record. Not persisted:
+ *                                  NOT_RESIDENT (Platform_IO_MapKeyPersist on
+ *                                  the game thread, then ask again).
  *
  * Where the game thread's executor would FETCH -- a group its reference table
  * lists that the persisted store does not hold, or a reference table not
@@ -139,7 +152,10 @@ ToriPlatform_WorkerIOExec_Free(struct ToriPlatform_WorkerIOExec* exec);
 /* Read the raw stored container (table, archive) of the store at `dir`
  * (`*backing` made on first use) and answer `token` with
  * ToriPlatform_WorkerIOExec_Landed: inside this call natively, after an await
- * in the browser. Platform files only. */
+ * in the browser. Platform files only. Table TORIPLATFORM_MAP_KEYS_TABLE is
+ * the persisted key store's record of square `archive`
+ * (platform/platform_map_keys.h): natively read from the cache's
+ * map_keys.bin, in the browser the store's (65536, square, 0) row. */
 void
 ToriPlatform_WorkerIO_ReadRaw(
     struct ToriPlatform_WorkerIO** backing,
