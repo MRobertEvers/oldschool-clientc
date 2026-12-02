@@ -638,11 +638,13 @@ ToriRSServer_FriendchatSay(
 {
     struct ToriRSServer* srv;
     struct FcOwner* owner;
-    char line[256];
+    char line[CHAT_HUFFMAN_TEXT_MAX + 1];
     int at = 0;
 
     assert(player);
     assert(text);
+    /* The line as handle_message_public read it, cut at the chatbox's length. */
+    assert(strlen(text) <= CHAT_HUFFMAN_TEXT_MAX);
     fc_clock(player);
     srv = player->world;
     owner = owner_find(player->friendchat_owner37);

@@ -90,4 +90,11 @@ void rsprot_huffman_encode(const RsprotHuffman *h, RsprotBuf *buf, const char *t
  * first: it is the first thing on the wire). */
 int32_t rsprot_huffman_decode(const RsprotHuffman *h, RsprotBuf *buf, char *out, int32_t out_cap);
 
+/* rsprot_huffman_decode reading at most `max_len` characters: a count over it
+ * is cut to it and the rest of the codes are left unread -- the client's own
+ * reader (deob Statics.method6719: `if (var2 > 32767) var2 = 32767;`, then
+ * that many characters). rsprot_huffman_decode is this at 32767. */
+int32_t rsprot_huffman_decode_max(const RsprotHuffman *h, RsprotBuf *buf, char *out, int32_t out_cap,
+                                  int32_t max_len);
+
 #endif /* RSPROT_COMPRESSION_H */

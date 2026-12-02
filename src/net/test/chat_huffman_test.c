@@ -156,6 +156,49 @@ test_huffman(void)
     CHECK(!chat_huffman_says(every), "81 characters is past the chatbox's limit");
 }
 
+/* A line longer than the chatbox sends, which only a modified client does,
+ * and the buffer a line the chatbox CAN send needs (SERVER-CHAT-REPACK-512). */
+static void
+test_bounds(void)
+{
+    static uint8_t packed[CHAT_HUFFMAN_PACK_CAP(400)];
+    uint8_t honest[CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
+    char line[401];
+    char* text;
+    int len;
+    int max_bits = 0;
+
+    printf("bounds\n");
+    for( int i = 0; i < 256; i++ )
+        if( g_chat_huffman_osrs[i] > max_bits )
+            max_bits = g_chat_huffman_osrs[i];
+    CHECK(max_bits == CHAT_HUFFMAN_CODE_BITS_MAX, "CHAT_HUFFMAN_CODE_BITS_MAX is the table's longest code");
+    CHECK(CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX) == 223, "an 80-character line needs 223 bytes");
+
+    memset(line, 'e', 400);
+    line[400] = '\0';
+    len = chat_huffman_pack(packed, (int)sizeof(packed), line);
+    CHECK(len == 152, "400 'e' pack to 152 bytes, under the 255-byte private-message cap");
+    text = chat_huffman_unpack(packed, len);
+    CHECK(strlen(text) == 400, "the client's reader takes all 400");
+    ToriMem_Free(ToriMem_Net(), text);
+    text = chat_huffman_unpack_max(packed, len, CHAT_HUFFMAN_TEXT_MAX);
+    CHECK(strlen(text) == CHAT_HUFFMAN_TEXT_MAX && strncmp(text, line, CHAT_HUFFMAN_TEXT_MAX) == 0,
+          "a server's read is cut to the first 80");
+    len = chat_huffman_pack(honest, (int)sizeof(honest), text);
+    CHECK(len > 0, "and the cut line packs into the bound's buffer");
+    ToriMem_Free(ToriMem_Net(), text);
+
+    /* The worst honest line: 80 characters of a 22-bit code. */
+    memset(line, (char)0xe9, CHAT_HUFFMAN_TEXT_MAX);
+    line[CHAT_HUFFMAN_TEXT_MAX] = '\0';
+    len = chat_huffman_pack(honest, (int)sizeof(honest), line);
+    CHECK(len == 221, "80 x 0xe9 pack to 221 bytes, past the old 80-byte chat block");
+    text = chat_huffman_unpack_max(honest, len, CHAT_HUFFMAN_TEXT_MAX);
+    CHECK(strcmp(text, line) == 0, "and read back whole at the bound");
+    ToriMem_Free(ToriMem_Net(), text);
+}
+
 /* Two lines the recorder typed in RSProx session 4262 (rev 239, tick 18025):
  * their MESSAGE_PUBLIC bodies, as the client wrote them, carry exactly these
  * bytes between the effect and the clan type. */
@@ -215,6 +258,7 @@ main(void)
     ToriMem_Init();
     test_table_is_the_caches();
     test_huffman();
+    test_bounds();
     test_recorded_lines();
     test_wordpack_bytes();
     if( Failures > 0 )
