@@ -6,7 +6,9 @@
 #include <stdint.h>
 
 /*
- * The retained world vertices of the WebGL 2 / GLES 3 (Post-TFA OSRS) renderer.
+ * The retained world vertices of the WebGL 2 / GLES 3 (Post-TFA OSRS) renderer,
+ * and byte for byte the OpenGL one's, which packs the word beside the position
+ * its own way (opengl3/opengl3_os241tfa_vertex.h: a wider atlas cell).
  *
  * The client finds a textured pixel's texel where the eye ray through it
  * meets the face's P/M/N texture plane [class171.method5476]; a baked texcoord
