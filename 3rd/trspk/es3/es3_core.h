@@ -939,6 +939,14 @@ struct TRSPK_Renderer_ES3
      * may be drawn: the policy every retained renderer shares
      * (core/trspk_bake.h); this lane supplies the mechanism (es3_bake_*). */
     struct TRSPK_Bake bake;
+#if TORIRS_BAKE_PROFILING
+    /* BAKE_PROFILING only: es3_bake_gpu_lag's fences, this context's; deleted
+     * with its GL objects (es3_bake_prof_fences_delete). Static, they outlived
+     * a renderer switch and the next context's error check read the stale
+     * fences' GL_INVALID_OPERATION (review 2, finding 3). */
+    GLsync bake_prof_fences[8];
+    uint32_t bake_prof_fence_head;
+#endif
     /* The record bake of the renderer drawing this frame (es3_world_prefill
      * says which), for the scheduler's backend.bake. */
     void (*world_record_bake)(struct TRSPK_Renderer_ES3* renderer, struct TRSPK_WorldSlot* slot, int record);

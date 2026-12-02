@@ -2020,8 +2020,7 @@ static uint32_t
 es3_bake_gpu_lag(void* ctx)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    static GLsync fences[8];
-    static uint32_t head;
+    GLsync* fences = renderer->bake_prof_fences;
     uint32_t pending = 0u;
     if( !renderer->gl_context )
         return 0u;
@@ -2039,11 +2038,29 @@ es3_bake_gpu_lag(void* ctx)
         else
             pending++;
     }
-    if( fences[head % 8u] )
-        glDeleteSync(fences[head % 8u]);
-    fences[head % 8u] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-    head++;
+    if( fences[renderer->bake_prof_fence_head % 8u] )
+        glDeleteSync(fences[renderer->bake_prof_fence_head % 8u]);
+    fences[renderer->bake_prof_fence_head % 8u] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    renderer->bake_prof_fence_head++;
     return pending;
+}
+
+/* BAKE_PROFILING only: the fences go with the context's other objects. */
+static void
+es3_bake_prof_fences_delete(struct TRSPK_Renderer_ES3* renderer)
+{
+    for( uint32_t i = 0u; i < 8u; i++ )
+    {
+        if( renderer->bake_prof_fences[i] )
+            glDeleteSync(renderer->bake_prof_fences[i]);
+        renderer->bake_prof_fences[i] = NULL;
+    }
+}
+#else
+static inline void
+es3_bake_prof_fences_delete(struct TRSPK_Renderer_ES3* renderer)
+{
+    (void)renderer;
 }
 #endif
 
@@ -4361,6 +4378,7 @@ es3_destroy_gl_resources(struct TRSPK_Renderer_ES3* renderer)
     }
     /* Every arena and page buffer of the pool. */
     trspk_bake_pool_release(&renderer->bake);
+    es3_bake_prof_fences_delete(renderer);
     es3_stream_set_destroy(&renderer->index_stream);
     es3_stream_set_destroy(&renderer->dynamic_stream);
     es3_stream_set_destroy(&renderer->frame_stream);
