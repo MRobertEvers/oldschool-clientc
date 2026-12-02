@@ -2028,6 +2028,16 @@ world_builder_build_unit(struct WorldBuilder* builder)
         return;
 
     case WORLD_BUILD_STAGE_RESET_MAPS:
+        /* The new world's arena. Built in place, the old one's models went
+         * with the pool just cleared (RESET_POOL), and its arena is retired
+         * here; it ends once the graveyard holds none of them either
+         * (World_ArenasReap). The editor's builds keep the heap: EDIT keeps
+         * maps and captures across bakes. */
+        if( !builder->edit )
+        {
+            World_ArenaRetire(builder->world);
+            World_ArenaBegin(builder->world);
+        }
         if( b->kind == WORLD_BUILD_CHUNKLIST )
             world_builder_begin_maps_chunklist(builder, b->chunks_xz, b->chunk_count);
         else

@@ -1681,6 +1681,8 @@ App_Shutdown(struct App* app)
     app->plugin_win = NULL;
     ToriPlatform_Renderer_Soft3D_Free(app->soft);
     ToriDraw_SceneFree(app->scene);
+    /* The scene freed the last of the worlds' models (and its graveyard). */
+    World_ArenasReap();
     /* While the provider still holds the scripts the store serializes. */
     app_cs2jit_flush(app);
     app_cs2jit_report(app);

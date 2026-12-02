@@ -1084,6 +1084,15 @@ scenery_load_model(
     int64_t proto_key = 0;
     bool from_cache = false;
     bool const proto_shareable = scenery_loc_model_shareable(config_loc);
+    /* The model this placement gets is the world's: built in its arena, every
+     * array and the store entry with it, freed with it (World_ArenaBegin). A
+     * loc that changes while the world is drawn is built here too, and its
+     * frees go back to the arena's free lists. What the scene keeps past the
+     * world -- the element below -- is made after the scope ends. */
+    struct ToriMem_Scope world_scope;
+    bool const in_world_arena = world->arena != NULL;
+    if( in_world_arena )
+        world_scope = ToriMem_ScopeEnter(world->arena);
 
     /*
      * Prototype cache: within one build a scene places the same tree, fence or
@@ -1114,7 +1123,7 @@ scenery_load_model(
      */
     if( proto_shareable )
     {
-        proto_key = scenery_model_key(config_loc->id, shape_select, rotation);
+        proto_key = World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation));
         hnd = ToriDraw_SharedModelStoreAcquire(
             ToriDraw_SceneSharedModels(builder->scene), proto_key);
     }
@@ -1148,7 +1157,7 @@ scenery_load_model(
     {
         hnd = ToriDraw_SharedFacesStoreClone(
             ToriDraw_SceneSharedFaces(builder->scene),
-            scenery_model_key(config_loc->id, shape_select, rotation));
+            World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation)));
         if( hnd.kind != TORIDRAWMK_NONE )
         {
             /* The build this replaced ended with a wants report off its final
@@ -1177,7 +1186,11 @@ scenery_load_model(
         struct ToriDraw_Model* built =
             scenery_build_loc_model(builder, config_loc, shape_select, rotation);
         if( !built )
+        {
+            if( in_world_arena )
+                ToriMem_ScopeLeave(world_scope);
             return -1;
+        }
 
         /* Owned from here, and it says so. Whichever store takes it below
          * spends this handle and returns one of its own kind. */
@@ -1187,8 +1200,16 @@ scenery_load_model(
         {
             if( ToriDraw_ModelIsLightable(built) )
             {
+                /* Normals are scratch kept in toridraw's process-wide pool
+                 * (ToriDraw_NormalsFree recycles up to 256 sets): a set made
+                 * in the world's arena would be pooled past the world and
+                 * handed to a model of the next one. The walk at the world's
+                 * end caught exactly that. They come from the library's own
+                 * group. */
+                struct ToriMem_Scope const normals_scope = ToriMem_ScopeLibraries();
                 ToriDraw_LightModelScene(hnd, config_loc->contrast, config_loc->ambient);
                 ToriDraw_ModelFreeNormals(built);
+                ToriMem_ScopeLeave(normals_scope);
             }
             /* Hand the freshly built model to the store and take it straight
              * back as this placement's copy -- the same object, now shared,
@@ -1227,7 +1248,7 @@ scenery_load_model(
              */
             hnd = ToriDraw_SharedFacesStoreBorrow(
                 ToriDraw_SceneSharedFaces(builder->scene),
-                scenery_model_key(config_loc->id, shape_select, rotation),
+                World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation)),
                 hnd);
         }
         /* else: nothing shared -- animated, or shareable neither whole nor in
@@ -1235,6 +1256,8 @@ scenery_load_model(
     }
 
     assert(ToriDraw_ModelKindIsFull(hnd.kind));
+    if( in_world_arena )
+        ToriMem_ScopeLeave(world_scope);
 
     if( wb_census_on() )
     {

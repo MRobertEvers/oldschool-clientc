@@ -11,6 +11,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <string.h>
 #include "log/torirs_log.h"
 
@@ -28,6 +29,96 @@ World_New(void)
     world->local_pid = -1;
     World_EntityListInit(&world->entities);
     return world;
+}
+
+/* ---- The world arena --------------------------------------------------- */
+
+/* Retired arenas wait here for the graveyard. Two at most in practice (a swap
+ * retires the old world, a build in place or a cancelled stage the other). */
+#define WORLD_ARENAS_RETIRED_MAX 8
+static struct ToriMem_Group* s_world_arenas_retired[WORLD_ARENAS_RETIRED_MAX];
+static int s_world_arenas_retired_count;
+static uint32_t s_world_arena_tag;
+
+void
+World_ArenaBegin(struct World* world)
+{
+    assert(world);
+    assert(!world->arena);
+    world->arena = ToriMem_ArenaNew("world", ToriMem_Worlds(), 0);
+    ToriMem_ArenaRecycle(world->arena);
+    /* 16 bits above the key's 40, never 0 (no arena). */
+    s_world_arena_tag = (s_world_arena_tag % 0xFFFFu) + 1u;
+    world->arena_tag = s_world_arena_tag;
+}
+
+void
+World_ArenaRetire(struct World* world)
+{
+    assert(world);
+    if( !world->arena )
+        return;
+    assert(s_world_arenas_retired_count < WORLD_ARENAS_RETIRED_MAX);
+    s_world_arenas_retired[s_world_arenas_retired_count++] = world->arena;
+    world->arena = NULL;
+    world->arena_tag = 0;
+}
+
+/* TORIRS_WORLD_ARENA_REPORT=1: a `world_arena:` line per world ended -- what
+ * it was made of and what its end cost. */
+static int
+world_arena_report_on(void)
+{
+    static int on = -1;
+    if( on < 0 )
+    {
+        char const* v = getenv("TORIRS_WORLD_ARENA_REPORT");
+        on = (v && v[0] && v[0] != '0') ? 1 : 0;
+    }
+    return on;
+}
+
+int
+World_ArenasReap(void)
+{
+    int const ended = s_world_arenas_retired_count;
+    for( int i = 0; i < ended; i++ )
+    {
+        struct ToriMem_Group* arena = s_world_arenas_retired[i];
+        if( world_arena_report_on() )
+        {
+            struct ToriMem_Group const* pool = ToriMem_Worlds();
+            struct timespec t0;
+            struct timespec t1;
+            long const allocs = (long)arena->total_allocs;
+            long const peak = (long)arena->peak_bytes;
+            long const chunks = (long)arena->chunk_bytes;
+            clock_gettime(CLOCK_MONOTONIC, &t0);
+            ToriMem_GroupDelete(arena);
+            clock_gettime(CLOCK_MONOTONIC, &t1);
+            fprintf(stderr,
+                "world_arena: ended allocs=%ld peak=%.1fMB chunks=%.1fMB (%ld) end=%.3fms pool_free=%.1fMB\n",
+                allocs,
+                (double)peak / 1048576.0,
+                (double)chunks / 1048576.0,
+                chunks / (long)TORIMEM_WORLD_CHUNK_BYTES,
+                (double)(t1.tv_sec - t0.tv_sec) * 1e3 + (double)(t1.tv_nsec - t0.tv_nsec) / 1e6,
+                (double)pool->chunk_bytes / 1048576.0);
+        }
+        else
+        {
+            ToriMem_GroupDelete(arena);
+        }
+        s_world_arenas_retired[i] = NULL;
+    }
+    s_world_arenas_retired_count = 0;
+    return ended;
+}
+
+int
+World_ArenasRetired(void)
+{
+    return s_world_arenas_retired_count;
 }
 
 void
@@ -91,6 +182,7 @@ World_Free(struct World* world)
     ToriMem_Free(ToriMem_Scene(), world->scenery_info.chain);
     ToriMem_Free(ToriMem_Scene(), world->scenery_info.memo_loc_ids);
     ToriMem_Free(ToriMem_Scene(), world->scenery_info.memo_infos);
+    World_ArenaRetire(world);
     ToriMem_Free(ToriMem_Scene(), world);
 }
 
@@ -744,6 +836,9 @@ World_SwapScene(
     WORLD_SWAP_FIELD(live, staged, obj_raise);
     WORLD_SWAP_FIELD(live, staged, tile_last_occupied_cycle);
     WORLD_SWAP_FIELD(live, staged, scene_cycle);
+    /* The arena holds the models of the scene half it was built with. */
+    WORLD_SWAP_FIELD(live, staged, arena);
+    WORLD_SWAP_FIELD(live, staged, arena_tag);
 
     /* What the build fills. The scenery records point into the info table, so
      * the table travels with them. */
