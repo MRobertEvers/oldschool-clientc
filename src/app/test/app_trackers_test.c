@@ -583,6 +583,88 @@ test_worldmap_wants_through_the_table(void)
     CacheProvider_FreeEngineCaches(&provider);
 }
 
+/* A map opened on a view of many regions asks for their tiles no faster than
+ * the regions can bake: bakes_budget a frame, in the order asked (the caller's
+ * nearest-first), the rest on the frames after. */
+static void
+test_worldmap_tiles_follow_the_bake_allowance(void)
+{
+    enum { REGIONS = 10 };
+    struct CacheProvider provider;
+    struct CacheProviderVTable vtable;
+    struct Assets* assets = Assets_New();
+    struct AssetLoader loader = { fake_start, wm_resident, NULL };
+    struct ToriRS_WorldMapRegionSource sources[REGIONS];
+    struct ToriRS_WorldMapArea area;
+    struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
+    struct RS_WorldMapRender* render;
+    int size = 0;
+    int asked;
+
+    printf("TEST: the world map asks for a view's tiles at the bake allowance\n");
+    memset(&g_loads, 0, sizeof(g_loads));
+    memset(&provider, 0, sizeof(provider));
+    memset(&vtable, 0, sizeof(vtable));
+    provider.vtable = &vtable;
+    CacheProvider_InitEngineCaches(&provider);
+    g_wm_provider = &provider;
+    Assets_SetLoader(assets, ASSET_KIND_WORLDMAP_GEOGRAPHY, &loader);
+    Assets_SetLoader(assets, ASSET_KIND_CONFIG, &loader);
+    Assets_SetLoader(assets, ASSET_KIND_TEXTURE, &loader);
+    Assets_SetClock(assets, 1000);
+    memset(sources, 0, sizeof(sources));
+    for( int i = 0; i < REGIONS; i++ )
+    {
+        sources[i].planes = 1;
+        sources[i].dst_region_x = i;
+    }
+    memset(&area, 0, sizeof(area));
+    area.region_sources = sources;
+    area.region_source_count = REGIONS;
+    render = RS_WorldMapRender_New(assets);
+    RS_WorldMapRender_SetFrameBudget(render, 4, 24);
+
+    /* One frame, every region on screen: the first four are asked for. */
+    RS_WorldMapRender_BeginFrame(render);
+    for( int i = 0; i < REGIONS; i++ )
+        TEST_ASSERT(
+            RS_WorldMapRender_RegionSprite(render, g_wm_provider, scene, &area, i, 0, 1, &size, NULL) == -1,
+            "nothing to draw yet");
+    asked = 0;
+    for( int i = 0; i < REGIONS; i++ )
+        asked += loads_of(ASSET_KIND_WORLDMAP_GEOGRAPHY, CacheProvider_WorldMapGeographyKey(0, i, 0), 0);
+    TEST_ASSERT(asked == 4, "four regions' tiles on the first frame");
+    for( int i = 0; i < 4; i++ )
+        TEST_ASSERT(
+            loads_of(ASSET_KIND_WORLDMAP_GEOGRAPHY, CacheProvider_WorldMapGeographyKey(0, i, 0), 0) == 1,
+            "the first asked, first");
+
+    /* The same frame asking again asks for nothing more. */
+    for( int i = 0; i < REGIONS; i++ )
+        (void)RS_WorldMapRender_RegionSprite(render, g_wm_provider, scene, &area, i, 0, 1, &size, NULL);
+    TEST_ASSERT(g_loads.count == 4, "the allowance is per frame, not per call");
+
+    /* The next frames: four more, then the last two; none twice in flight. */
+    RS_WorldMapRender_BeginFrame(render);
+    for( int i = 0; i < REGIONS; i++ )
+        (void)RS_WorldMapRender_RegionSprite(render, g_wm_provider, scene, &area, i, 0, 1, &size, NULL);
+    TEST_ASSERT(g_loads.count == 8, "four more on the second frame");
+    RS_WorldMapRender_BeginFrame(render);
+    for( int i = 0; i < REGIONS; i++ )
+        (void)RS_WorldMapRender_RegionSprite(render, g_wm_provider, scene, &area, i, 0, 1, &size, NULL);
+    TEST_ASSERT(g_loads.count == REGIONS, "the last two on the third");
+    for( int i = 0; i < REGIONS; i++ )
+        TEST_ASSERT(
+            loads_of(ASSET_KIND_WORLDMAP_GEOGRAPHY, CacheProvider_WorldMapGeographyKey(0, i, 0), 0) == 1,
+            "every region once");
+
+    RS_WorldMapRender_Clear(render, scene);
+    RS_WorldMapRender_Free(render);
+    Assets_Free(assets);
+    ToriDraw_SceneFree(scene);
+    CacheProvider_FreeEngineCaches(&provider);
+}
+
 int
 main(void)
 {
@@ -593,6 +675,7 @@ main(void)
     test_kit_scan_rounds_do_not_grow_with_the_table();
     test_script_carries_its_subject();
     test_worldmap_wants_through_the_table();
+    test_worldmap_tiles_follow_the_bake_allowance();
     if( g_failures )
     {
         printf("app_trackers: %d failure(s)\n", g_failures);

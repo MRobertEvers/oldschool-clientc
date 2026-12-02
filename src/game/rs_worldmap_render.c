@@ -126,6 +126,9 @@ struct RS_WorldMapRender
     size_t baked_bytes;
     int bakes_this_frame;
     int loads_this_frame;
+    /* Regions whose tiles were asked for this frame (RS_WorldMapRender_RegionSprite),
+     * held to the bake allowance: see there. */
+    int tiles_this_frame;
     /* WORLDMAP_BAKES_PER_FRAME / WORLDMAP_LOADS_PER_FRAME unless an owner
      * that bakes cheaply set its own (RS_WorldMapRender_SetFrameBudget). */
     int bakes_budget;
@@ -170,6 +173,7 @@ RS_WorldMapRender_BeginFrame(struct RS_WorldMapRender* render)
     render->frame_clock = render->clock;
     render->bakes_this_frame = 0;
     render->loads_this_frame = 0;
+    render->tiles_this_frame = 0;
     /* TORIRS_WORLDMAP_STATS=1: running totals of why regions did not draw.
      * Counters that stop moving while the surface is blank say the pool has
      * jammed; ones that keep moving say it is merely still loading. */
@@ -190,8 +194,8 @@ RS_WorldMapRender_SetMapScenes(
     struct RS_WorldMapRender* render,
     int mapscene_scene_id)
 {
-    if( render )
-        render->mapscene_scene_id = mapscene_scene_id;
+    assert(render);
+    render->mapscene_scene_id = mapscene_scene_id;
 }
 
 void
@@ -958,7 +962,8 @@ worldmap_slot_claim(
  * Want `key` from the assets table if a load of it is due: none in flight, no
  * back-off running, not remembered failed. True when this started a load.
  * `budgeted`: it counts against the frame's load allowance and is not asked
- * for once that is spent (the floors and locs; a region's tiles are not).
+ * for once that is spent (the floors and locs; a region's tiles are not: they
+ * have an allowance of their own, tiles_this_frame).
  */
 static bool
 worldmap_want(
@@ -1172,9 +1177,7 @@ RS_WorldMapRender_RegionSprite(
     assert(render);
     assert(provider);
     assert(scene);
-
-    if( !area )
-        return -1;
+    assert(area);
 
     if( pixels_per_tile < 1 )
         pixels_per_tile = 1;
@@ -1236,8 +1239,23 @@ RS_WorldMapRender_RegionSprite(
         {
             /* Through the table: a load in flight is not yet "has", and a
              * load whose read failed publishes nothing, so it is asked for
-             * again once its back-off is over. */
-            (void)worldmap_want(render, AssetKey_Make(ASSET_KIND_WORLDMAP_GEOGRAPHY, key, 0), false);
+             * again once its back-off is over.
+             *
+             * No more regions a frame than can bake in one (bakes_budget),
+             * nearest the view first (the caller's order). A region's tiles
+             * are one archive read, decompressed, a tile stream parsed and a
+             * ground PNG decoded, and the frame that first draws an opened
+             * map sees every region on screen at once: 42 at the desktop's
+             * size. In the browser every one of those reads is answered from
+             * memory inside the same pump and decompressed on the game thread,
+             * so asking for all of them made that one frame 16 ms of
+             * App_RunOnce, 14 of it these loads (median of ten loads, Chrome,
+             * logs/taskq/worldmap_first_draw/NOTES.md; 15 ms natively). The
+             * bakes go bakes_budget a frame regardless, so tiles asked for
+             * sooner than that only wait in the provider's cache. */
+            if( render->tiles_this_frame < render->bakes_budget &&
+                worldmap_want(render, AssetKey_Make(ASSET_KIND_WORLDMAP_GEOGRAPHY, key, 0), false) )
+                render->tiles_this_frame++;
             render->stat_no_geography++;
             return -1;
         }
@@ -1307,12 +1325,9 @@ RS_WorldMapRender_RegionSprite(
     if( complete )
         CacheProvider_WorldMapGeographyRelease(provider, key);
 
+    /* NULL only for an empty size, and a region is never one. */
     sprite = ToriDraw_SpriteNewFromArgbOwned(pixels, size, size);
-    if( !sprite )
-    {
-        TORIDRAW_FREE(pixels);
-        return -1;
-    }
+    assert(sprite);
     sprite_list = TORIDRAW_MALLOC(sizeof(*sprite_list)); /* SceneSpriteAdd frees it */
     assert(sprite_list);
     sprite_list[0] = sprite;
