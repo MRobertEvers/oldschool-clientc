@@ -897,18 +897,18 @@ else
 endif
 
 # The worker seam (platform/platform_worker.h) and the persisted store a
-# worker program reads (taskworker/taskworker_store.h). A browser's are
+# worker program reads (platform/platform_worker_io.h). A browser's are
 # JavaScript (PLATFORM_WORKER_JS_LIBRARY, with a C shim for the store); the
 # Windows lanes' is a Win32 thread built from what XP has
 # (platform_worker_win32.c); everything else a pthread.
 ifeq ($(PLATFORM),web)
-PLATFORM_WORKER_SRCS := taskworker/taskworker_store_web.c
+PLATFORM_WORKER_SRCS := platform/platform_web_worker_io.c
 PLATFORM_WORKER_JS_LIBRARY := $(SRC_DIR)/platform/platform_worker_web.js
 else ifneq ($(filter $(PLATFORM),win32 win64),)
-PLATFORM_WORKER_SRCS := taskworker/taskworker_store_native.c platform/platform_worker_win32.c
+PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_win32.c
 PLATFORM_WORKER_JS_LIBRARY :=
 else
-PLATFORM_WORKER_SRCS := taskworker/taskworker_store_native.c platform/platform_worker_pthread.c
+PLATFORM_WORKER_SRCS := platform/platform_x_worker_io.c platform/platform_worker_pthread.c
 PLATFORM_WORKER_JS_LIBRARY :=
 endif
 

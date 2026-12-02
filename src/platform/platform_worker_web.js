@@ -1,7 +1,7 @@
 /*
  * The browser's worker seam (platform/platform_worker.h), on the page's side:
  * the Platform_Worker_* functions as a Web Worker, and the inline placement's
- * store read (taskworker/taskworker_store.h). An emscripten JS library
+ * store read (platform/platform_worker_io.h). An emscripten JS library
  * (--js-library), like platform_web_io.js: these ARE the C symbols.
  *
  * A worker is a Web Worker running torirs_worker.js, which loads the worker
@@ -196,8 +196,8 @@ mergeInto(LibraryManager.library, {
    * included, never a producer). Answered after an await, as every read
    * here is.
    */
-  taskworker_web_store_begin__deps: ['$TORIRS_WORKER'],
-  taskworker_web_store_begin: function (program, id, table, archive, flags) {
+  ToriPlatformWeb_WorkerIO_Read__deps: ['$TORIRS_WORKER'],
+  ToriPlatformWeb_WorkerIO_Read: function (program, id, table, archive, flags) {
     const host = Module.torirsHostIO;
     const read = Module.torirsStoreRead ||
       (host && typeof host.readStored === 'function' ? (t, a, f) => host.readStored(t, a, f) : null);

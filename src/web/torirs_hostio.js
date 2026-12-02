@@ -458,7 +458,7 @@
       /*
        * One container as the database holds it, and nothing else: no
        * producer, no fetch. The store a worker conversation reads when it
-       * runs on the page (taskworker/taskworker_store.h; the worker reads
+       * runs on the page (platform/platform_worker_io.h; the worker reads
        * the same rows through a connection of its own). A group still in the
        * write queue counts as stored. null: not stored.
        */

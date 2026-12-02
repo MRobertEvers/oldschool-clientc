@@ -22,7 +22,7 @@
  *                        one empty round.
  *
  * Nothing the worker touches is the game thread's: its own program, its own
- * store handles (taskworker_store_native.c), blocks that change owner under
+ * store handles (platform_x_worker_io.c), blocks that change owner under
  * the lock.
  */
 #include "platform/platform_worker.h"

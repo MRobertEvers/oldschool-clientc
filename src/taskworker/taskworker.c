@@ -6,7 +6,7 @@
 #include "taskworker/taskworker.h"
 
 #include "platform/platform_worker.h"
-#include "taskworker/taskworker_store.h"
+#include "platform/platform_worker_io.h"
 
 #include <rscache.h>
 
@@ -190,8 +190,8 @@ struct TaskWorker_Hosted
 struct TaskWorker_Program
 {
     struct TaskWorker_StoreConfig config;
-    /* The platform's backing (taskworker_store.h), made on the first read. */
-    struct TaskWorker_StoreBacking* store;
+    /* The platform's backing (platform_worker_io.h), made on the first read. */
+    struct ToriPlatform_WorkerIO* store;
     uint32_t next_read_id;
     struct TaskWorker_ReadEntry* reads;
     int read_count;
@@ -252,7 +252,7 @@ TaskWorker_ProgramFree(struct TaskWorker_Program* program)
             RSCache_ReferenceTableFree(program->ref_tables[i]);
     for( int i = 0; i < program->kept_count; i++ )
         program->kept[i].free_value(program->kept[i].value);
-    TaskWorkerStore_Free(program->store);
+    ToriPlatform_WorkerIO_Free(program->store);
     if( program->io )
         ToriRS_IOBatch_Free(program->io);
     ToriMem_Free(ToriMem_Assets(), program->hosted);
@@ -268,7 +268,7 @@ TaskWorker_ProgramConfigure(
 {
     assert(program);
     assert(config);
-    TaskWorkerStore_Free(program->store);
+    ToriPlatform_WorkerIO_Free(program->store);
     program->store = NULL;
     program->config = *config;
     program->config.dir[sizeof(program->config.dir) - 1] = '\0';
@@ -459,7 +459,7 @@ TaskWorker_StoreBegin(
     }
     /* A disk answers here, before this returns; the browser's database later
      * (TaskWorker_ProgramStoreLanded). */
-    TaskWorkerStore_Begin(program, &program->store, &program->config, inbox->read.id, table, archive, flags);
+    ToriPlatform_WorkerIO_Read(program, &program->store, &program->config, inbox->read.id, table, archive, flags);
 }
 
 void const*

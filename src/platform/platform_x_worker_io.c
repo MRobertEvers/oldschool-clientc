@@ -1,6 +1,10 @@
 /*
- * The native store: the dat2 cache directory, read-only. See
- * taskworker_store.h.
+ * THE WORKER THREAD'S IO HARNESS, NATIVE (macOS, Linux, Windows, Android):
+ * platform/platform_worker_io.h. The persisted dat2 cache directory,
+ * read-only -- never the network, never a write. It runs on the worker thread
+ * that hosts the program (platform_worker_pthread.c / _win32.c), or on the
+ * game thread for the inline placement. Its game-thread counterpart is
+ * platform_x_io.c.
  *
  * Its own handles, never the game thread's disk: a worker thread shares no
  * open file (a FILE's position and buffer are state) and no decoded table
@@ -8,7 +12,7 @@
  * JS5 client appends groups to the same files, and a buffered reader could
  * answer from bytes read before the append.
  */
-#include "taskworker/taskworker_store.h"
+#include "platform/platform_worker_io.h"
 
 #include <rscache.h>
 
@@ -26,7 +30,7 @@
 
 #define STORE_TABLES 256
 
-struct TaskWorker_StoreBacking
+struct ToriPlatform_WorkerIO
 {
     char dir[512];
     /* Opened on the first read that needs each; a file that is not there
@@ -121,7 +125,7 @@ store_open(
  * a read the sector checks refused). */
 static void*
 store_read(
-    struct TaskWorker_StoreBacking* store,
+    struct ToriPlatform_WorkerIO* store,
     int table,
     int archive)
 {
@@ -157,9 +161,9 @@ store_read(
 }
 
 void
-TaskWorkerStore_Begin(
+ToriPlatform_WorkerIO_Read(
     struct TaskWorker_Program* program,
-    struct TaskWorker_StoreBacking** backing,
+    struct ToriPlatform_WorkerIO** backing,
     struct TaskWorker_StoreConfig const* config,
     uint32_t id,
     int table,
@@ -182,7 +186,7 @@ TaskWorkerStore_Begin(
 }
 
 void
-TaskWorkerStore_Free(struct TaskWorker_StoreBacking* backing)
+ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing)
 {
     if( !backing )
         return;
