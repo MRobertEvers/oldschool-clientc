@@ -379,6 +379,7 @@ es2_ui_submit(struct TRSPK_Renderer_ES2* renderer)
             es2_bind_rotmask_stream(renderer, rotmask_offset);
             glDrawArrays(GL_TRIANGLES, (GLint)record->first, (GLsizei)record->count);
             renderer->ui_stat_draws_rotmask++;
+            renderer->census.rotmask++;
             TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
             /* Debug only: glGetError is a pipeline drain (on a browser a
              * synchronous round trip to the GPU process). The Adreno 320 was
@@ -389,7 +390,10 @@ es2_ui_submit(struct TRSPK_Renderer_ES2* renderer)
             continue;
         }
         if( record->uses_sprite_atlas && !sprite_atlas_ok )
+        {
+            renderer->census.ui_skipped++;
             continue;
+        }
         es2_use_program(renderer, &renderer->program_ui);
         es2_set_scissor(renderer, record->scissor_enabled ? &record->scissor : NULL);
         es2_bind_texture0(
@@ -399,6 +403,7 @@ es2_ui_submit(struct TRSPK_Renderer_ES2* renderer)
         es2_bind_texture1(renderer, record->texture1 ? record->texture1 : renderer->white_texture);
         es2_bind_ui_stream(renderer, base_offset);
         glDrawArrays(GL_TRIANGLES, (GLint)record->first, (GLsizei)record->count);
+        renderer->census.ui++;
         if( record->layout == ES2_UI_RECORD_LAYOUT_WIDGET )
             renderer->ui_stat_draws_widget++;
         else
@@ -808,6 +813,7 @@ es2_ui_layer_composite(struct TRSPK_Renderer_ES2* renderer)
     es2_bind_texture1(renderer, 0u);
     es2_bind_present_quad(renderer);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+    renderer->census.composite++;
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
     if( renderer->debug )
         (void)es2_check_error("interface layer composite");
@@ -822,9 +828,11 @@ es2_begin_2d(struct TRSPK_Renderer_ES2* renderer)
     assert(renderer);
     if( !renderer->scene || !renderer->ui_batch.vertices || !renderer->gl_context )
     {
+        renderer->census.refused_2d++;
         renderer->in2d = false;
         return;
     }
+    renderer->census.passes_2d++;
     if( !renderer->ui_layer_open && es2_ui_layer_wanted(renderer) )
         es2_ui_layer_begin(renderer);
     glViewport(

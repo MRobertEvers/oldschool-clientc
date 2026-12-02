@@ -1364,14 +1364,20 @@
     abortRecover(String(what));
   };
   /* The client's own events reach the black box through window.__torirs_tel
-   * (platform_web_telemetry.c). One of them is a renderer failing: the GL
-   * refused the world's buffer, and that renderer will draw no world. */
+   * (platform_web_telemetry.c). Two of them are a renderer failing: the GL
+   * refused the world's buffer, or the renderer found itself drawing black
+   * (gpu_world_black); either way that renderer will draw no world. */
   {
     const tel = window.__torirs_tel;
     window.__torirs_tel = (kind, detail) => {
       if (typeof tel === 'function') { tel(kind, detail); }
       if (kind === 'gpu_world_alloc' && /"ok":0/.test(String(detail))) {
         rendererMemory.failed('the GL refused the world buffer', true);
+      }
+      /* The renderer saw itself draw a black canvas (core/trspk_world_watch.h):
+       * a whole world it drew nothing of, or frames of nothing at all. */
+      if (kind === 'gpu_world_black') {
+        rendererMemory.failed('it drew a black canvas: ' + String(detail).slice(0, 200), true);
       }
     };
   }

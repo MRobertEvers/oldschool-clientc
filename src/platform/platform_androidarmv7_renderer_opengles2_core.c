@@ -3670,6 +3670,7 @@ es2_world_hold(
     }
     if( op != TORIRS_WORLD_HOLD_DRAW )
         return;
+    renderer->census.hold++;
     if( !renderer->world_hold.valid )
     {
         GLfloat clear[4];
@@ -3716,6 +3717,7 @@ es2_scale_target_present(struct TRSPK_Renderer_ES2* renderer)
     es2_bind_texture0(renderer, renderer->scale_texture);
     es2_bind_present_quad(renderer);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+    renderer->census.present++;
 }
 
 static void
@@ -4022,6 +4024,92 @@ es2_frame_readback(struct TRSPK_Renderer_ES2* renderer)
 }
 
 
+/* A watch tripped (core/trspk_world_watch.h): said on stderr with what the
+ * frame did draw, and to the page's black box as `kind`. gpu_world_black is
+ * this renderer's fault and takes it down for software (src/web/torirs_host.js);
+ * gpu_frame_black is a frame it was handed with nothing in it, which no other
+ * renderer would draw better, and is said only. */
+static void
+es2_black_report(
+    struct TRSPK_Renderer_ES2* renderer,
+    char const* kind,
+    char const* what,
+    struct TRSPK_WorldWatch const* watch)
+{
+    struct ES2FrameCensus const* c = &renderer->census;
+    struct TRSPK_WorldSlot const* world = &renderer->build.world;
+    (void)kind; /* the page's black box: none on this lane */
+    TORIRS_ERR(
+        "%s: BLACK %s: %u frames in a row (drawn build records=%u unbaked=%u drawable=%d); "
+        "this frame: " ES2_CENSUS_FMT "\n",
+        g_es2_name,
+        what,
+        watch->dark_frames,
+        world->record_count,
+        world->unbaked,
+        world->drawable ? 1 : 0,
+        ES2_CENSUS_ARGS(c));
+}
+
+void
+es2_frame_census_end(struct TRSPK_Renderer_ES2* renderer)
+{
+    struct ES2FrameCensus const* c;
+    struct TRSPK_WorldSlot const* world;
+    struct ES2FrameCensus* sum;
+    bool whole;
+    uint32_t content;
+    assert(renderer);
+    c = &renderer->census;
+    world = &renderer->build.world;
+    whole = world->drawable && world->record_count > 0u && world->unbaked == 0u;
+    /* A whole build that a world pass drew none of, frame after frame. */
+    if( trspk_world_watch_frame(&renderer->world_watch, c->passes_3d > 0u, c->hold > 0u, whole, c->world) )
+    {
+        es2_black_report(
+            renderer, "gpu_world_black", "WORLD (a whole build, a world pass, no draw of it)",
+            &renderer->world_watch);
+        /* A debug build stops here, at the state that would sit black. */
+        assert(!renderer->world_watch.tripped);
+    }
+    /* A frame of next to nothing: no world pass, no held picture, no actor,
+     * no minimap, and at most one interface batch. The N100's black session
+     * was exactly that, one draw a frame for twenty minutes: the client on
+     * the welcome screen's root (toplevel_display) with the welcome screen
+     * closed under it. The welcome screen itself is eight draws, the world
+     * map and every full-screen interface more; a game frame always has its
+     * world pass. Said, not asserted: the frame is the app's. */
+    content = c->passes_3d + c->hold + c->world + c->actor + c->arena + c->rotmask + (c->ui > 1u ? c->ui : 0u);
+    if( trspk_world_watch_frame(&renderer->frame_watch, true, false, true, content) )
+        es2_black_report(
+            renderer, "gpu_frame_black", "FRAME (no world pass, at most one interface draw)",
+            &renderer->frame_watch);
+    sum = &renderer->census_sum;
+    sum->world += c->world;
+    sum->actor += c->actor;
+    sum->arena += c->arena;
+    sum->bind_fail += c->bind_fail;
+    sum->ui += c->ui;
+    sum->ui_skipped += c->ui_skipped;
+    sum->rotmask += c->rotmask;
+    sum->composite += c->composite;
+    sum->present += c->present;
+    sum->hold += c->hold;
+    sum->passes_3d += c->passes_3d;
+    sum->passes_2d += c->passes_2d;
+    sum->refused_2d += c->refused_2d;
+    sum->atlas_fail += c->atlas_fail;
+    sum->upload_fail += c->upload_fail;
+    if( ++renderer->census_frames >= ES2_CENSUS_FRAMES )
+    {
+        if( renderer->rebuild_log )
+            es2_report_line("es2_frame: %u frames: " ES2_CENSUS_FMT, renderer->census_frames, ES2_CENSUS_ARGS(sum));
+        memset(sum, 0, sizeof(*sum));
+        renderer->census_frames = 0u;
+    }
+    memset(&renderer->census, 0, sizeof(renderer->census));
+}
+
 /* Bring the surface up for a frame: current, measured, letterboxed, cleared.
  * False when there is no surface to draw on (a stopped activity). */
 /*
@@ -4048,6 +4136,8 @@ es2_frame_surface_begin(struct TRSPK_Renderer_ES2* renderer, bool allow_offscree
         return false;
     /* An interface layer is opened and composited inside one 2D segment. */
     assert(!renderer->ui_layer_open);
+    /* Every frame's census starts here, a boot bar's too (which ends none). */
+    memset(&renderer->census, 0, sizeof(renderer->census));
     es2_update_letterbox(renderer, allow_offscreen);
     es2_state_reset(renderer);
     es2_stream_sets_begin_frame(renderer);

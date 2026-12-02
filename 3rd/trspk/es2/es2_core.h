@@ -81,6 +81,7 @@
 #include "core/trspk_modelarena.h"
 #include "core/trspk_element_mask.h"
 #include "core/trspk_pose.h"
+#include "core/trspk_world_watch.h"
 #include "core/trspk_triangles.h"
 #include "core/trspk_vbo.h"
 #include "core/trspk_world_build.h"
@@ -552,6 +553,39 @@ struct ES2ModelStageSource
     void (*begin_3d)(void* user, const struct ToriRS_RenderCommand_Begin3D* command);
 };
 
+/*
+ * What one frame drew, by kind -- every live draw site counts here once per
+ * draw call. The evidence the black-world watch prints when it trips
+ * (es2_frame_census_end, core/trspk_world_watch.h), and with
+ * TORIRS_REBUILD_TIMING the sum of each ES2_CENSUS_FRAMES frames on one line.
+ */
+struct ES2FrameCensus
+{
+    uint32_t world;       /* draws of the drawn world build (its arenas' pages) */
+    uint32_t actor;       /* the frame stream: actors, arena poses gathered */
+    uint32_t arena;       /* the retained groups' buffers */
+    uint32_t bind_fail;   /* draw items dropped: their buffer was not there */
+    uint32_t ui;          /* interface records */
+    uint32_t ui_skipped;  /* interface records dropped: the sprite sheet did not upload */
+    uint32_t rotmask;     /* minimap / compass */
+    uint32_t composite;   /* the interface layer onto the frame */
+    uint32_t present;     /* the offscreen target onto the drawable */
+    uint32_t hold;        /* the held world picture drawn (or the viewport cleared for it) */
+    uint32_t passes_3d;
+    uint32_t passes_2d;
+    uint32_t refused_2d;  /* BEGIN_2D with no interface stack to draw it */
+    uint32_t atlas_fail;  /* world passes ended early: the texture atlas did not upload */
+    uint32_t upload_fail; /* world passes ended early: the world's upload failed */
+};
+#define ES2_CENSUS_FRAMES 600u
+#define ES2_CENSUS_FMT                                                                          \
+    "world=%u actor=%u arena=%u bind_fail=%u ui=%u ui_skipped=%u rotmask=%u composite=%u "    \
+    "present=%u hold=%u passes_3d=%u passes_2d=%u refused_2d=%u atlas_fail=%u upload_fail=%u"
+#define ES2_CENSUS_ARGS(c)                                                                      \
+    (c)->world, (c)->actor, (c)->arena, (c)->bind_fail, (c)->ui, (c)->ui_skipped, (c)->rotmask, \
+        (c)->composite, (c)->present, (c)->hold, (c)->passes_3d, (c)->passes_2d,              \
+        (c)->refused_2d, (c)->atlas_fail, (c)->upload_fail
+
 struct TRSPK_Renderer_ES2
 {
     /* What the lane that built this calls it, for every log line the core
@@ -838,6 +872,13 @@ struct TRSPK_Renderer_ES2
     struct ES2Rect world_viewport;
     bool has_3d;
     bool in3d;
+    /* This frame's draws (es2_frame_census_end), the window's, and the two
+     * watches: a whole world drawing nothing, and a frame drawing nothing. */
+    struct ES2FrameCensus census;
+    struct ES2FrameCensus census_sum;
+    uint32_t census_frames;
+    struct TRSPK_WorldWatch world_watch;
+    struct TRSPK_WorldWatch frame_watch;
     double frame_clock;
 
     /* --- the 2D stack --------------------------------------------------- */
@@ -1187,6 +1228,10 @@ es2_world_hold(
 /** TORIRS_GLES2_READBACK=path: one finished frame to a .bmp. No-op unset. */
 void
 es2_frame_readback(struct TRSPK_Renderer_ES2* renderer);
+/* The frame's end, for both composing renderers: its census summed, and the
+ * black-world watch's verdict (core/trspk_world_watch.h). */
+void
+es2_frame_census_end(struct TRSPK_Renderer_ES2* renderer);
 
 /** The world viewport back to the letterbox, after a 3D pass. */
 void
