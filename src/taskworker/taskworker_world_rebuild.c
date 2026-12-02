@@ -1862,8 +1862,10 @@ TaskWorker_WorldRebuild_Run(
         self->build_ms += wr_now_ms() - t0;
         self->units = self->builder->build.units;
         /* The models and the squares' locs are read only while the build
-         * places scenery: freed once it has left that stage. */
-        if( !self->models_released && self->builder->build.stage > WORLD_BUILD_STAGE_SCENERY )
+         * places scenery: freed once it has left that stage, or has ended (a
+         * build whose last step ran from SCENERY to its end reports the stage
+         * it rests in, not one past SCENERY). */
+        if( !self->models_released && (done || self->builder->build.stage > WORLD_BUILD_STAGE_SCENERY) )
             wr_release_models(self);
         if( done )
             break;

@@ -567,6 +567,24 @@ main(
                 }
                 g_failures++;
             }
+            /* WRW_DUMP_ALL=<prefix>: every scene's parts (inline), to compare two
+             * runs -- one with the heap filled with a pattern (MallocPreScribble)
+             * -- for bytes that were never written. */
+            {
+                char const* all = getenv("WRW_DUMP_ALL");
+
+                if( all && all[0] )
+                {
+                    char path[1200];
+                    FILE* fp;
+
+                    snprintf(path, sizeof(path), "%s_%d_%d.bin", all, scenes[s].zone_x, scenes[s].zone_z);
+                    fp = fopen(path, "wb");
+                    assert(fp);
+                    fwrite(inl.parts, 1, inl.bytes, fp);
+                    fclose(fp);
+                }
+            }
             if( inl.placement != TASKWORKER_IMPL_TEST_SERIAL || thr.placement != TASKWORKER_IMPL_THREADED )
                 g_failures++;
         }
