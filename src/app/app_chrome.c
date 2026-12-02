@@ -748,8 +748,9 @@ app_dev_panels_tick(
 
     /* The side-apps' panel toggles (the loc editor's, then the hover
      * footprint's, then the map editor's), suppressed while a chat line has
-     * focus: typing a message must not flip debug chrome. */
-    if( !app_text_input_focused(app) )
+     * focus or the cache chat line is being typed into: typing a message must
+     * not flip debug chrome. */
+    if( !app_printable_keys_taken(app) )
         app_side_app_deliver_keys(app, input, SIDE_APP_PHASE_DEV_PANELS);
 
     /* The side-apps that inspect locs (the loc editor, the hover footprint,

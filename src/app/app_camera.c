@@ -131,8 +131,9 @@ app_world_camera_keys(
     (void)out;
 
     /* The side-apps' camera flight reads raw keys, so it keeps the
-     * chrome-focus gate. */
-    if( !app_text_input_focused(app) )
+     * chrome-focus gate, and a letter typed into the cache chat line is not
+     * a flight key either (app_printable_keys_taken). */
+    if( !app_printable_keys_taken(app) )
         app_side_app_deliver_keys(app, input, SIDE_APP_PHASE_CAMERA_FLIGHT);
     /* The map editor's own flight, then -- whichever flight moved it -- the
      * editor's camera held over the scene it can see
@@ -202,8 +203,11 @@ app_world_camera_keys(
     }
 
     /* The side-apps' camera keys, after the arrows have turned the camera
-     * (an unlock this frame turns it from the next). */
-    app_side_app_deliver_keys(app, input, SIDE_APP_PHASE_CAMERA_KEYS);
+     * (an unlock this frame turns it from the next). Debug bindings, held
+     * while the key is being typed into the cache chat line; the arrows
+     * above still turn the camera then, as the reference's do. */
+    if( !app_printable_keys_taken(app) )
+        app_side_app_deliver_keys(app, input, SIDE_APP_PHASE_CAMERA_KEYS);
 }
 
 /*

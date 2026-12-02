@@ -1,5 +1,6 @@
 /* A cache table held in memory as raw containers: see dat2_resident.h. */
 #include "engine/dat2/dat2_resident.h"
+#include "perf/long_frame.h"
 
 #include "mem/torimem_rscache.h"
 #include "mem/torirs_mem.h"
@@ -153,12 +154,14 @@ Dat2Resident_Decode(
     archive->data_size = (int)table->sizes[id];
     archive->table_id = table->table_id;
     archive->archive_id = id;
+    uint64_t const lf_t0 = LongFrame_Now();
     if( !RSCache_ArchiveDecryptDecompress(archive, NULL) ||
         !RSCache_Dat2DiskArchiveInitMetadataFromTable(listing, archive) )
     {
         RSCache_Dat2DiskArchiveFree(archive);
         return NULL;
     }
+    LongFrame_ArchiveResident((uint64_t)archive->data_size, lf_t0);
     return archive;
 }
 

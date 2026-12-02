@@ -20,6 +20,17 @@
  *   stall        a gap between animation frames while the page is visible.
  *                The wasm main loop runs on rAF, so this is the client not
  *                coming back -- a hitch, or the start of a hang.
+ *   long_frame   a frame over max(25 ms, two display periods), as the client
+ *                judged it (main/main_long_frame.c): its interval and its own
+ *                work, where that work went (`ph`, ms by phase), and what it
+ *                was doing -- packets, client scripts, asset loads by kind,
+ *                archives decompressed, reference tables decoded, task steps
+ *                and the longest one by name, a world rebuild in flight. This
+ *                page adds its own share of the frame: GL uploads (`gl`), the
+ *                IndexedDB writer (`idb`), the browser's long-animation-frame
+ *                entry when it has one (`loaf`), and `vis_ms` when the tab
+ *                had just been shown. Live only: kept out of the stored ring,
+ *                and never written to localStorage on its own.
  *   heap_grow    the wasm heap grew (it never shrinks)
  *   mem_tree     where the heap is: ToriMem's group tree (live and peak
  *                bytes per group), after the heap grows and after a world
@@ -104,6 +115,9 @@
    * did that tap do nothing", which a live post carries; a killed tab's
    * stored ring is for the crash, and these would push it out. */
   const INPUT_KINDS = new Set(['touch_js', 'touch', 'ui_click', 'world_click', 'menu_use']);
+  /* Kinds that go out with the live posts and never into the stored ring: the
+   * ring is for the crash, and these come in bursts. */
+  const LIVE_ONLY_KINDS = new Set([...INPUT_KINDS, 'long_frame']);
   const TOUCH_DEVICE = ((global.navigator && global.navigator.maxTouchPoints) || 0) > 0;
 
   const t0 = performance.now();
@@ -162,7 +176,7 @@
     if (kind.startsWith('world_') || kind.startsWith('gpu_world')) {
       lastWorld = { k: kind, t: ev.t };
     }
-    if (!INPUT_KINDS.has(kind)) { persist(false); }
+    if (!LIVE_ONLY_KINDS.has(kind)) { persist(false); }
     if (urgent) { flushSoon(); }
     return ev;
   }
@@ -209,6 +223,124 @@
         url: e ? e.name.replace(/^.*\//, '') : null });
     } catch (err) { /* no timing API: nothing to name the build by */ }
   }
+
+  // ------------------------------------------------------------------ long frames
+
+  /*
+   * The page's share of a client frame, for its long_frame. Running totals,
+   * bumped by the GL wrappers below; the client calls __torirs_lf_begin at
+   * the top of every frame (after judging the last one), which only copies
+   * numbers -- nothing is allocated on an ordinary frame.
+   */
+  const lfTotal = { up: 0, bufNew: 0, texNew: 0 };
+  const lfBase = { up: 0, bufNew: 0, texNew: 0, idbWritten: 0, idbPutMs: 0 };
+  let visibleAt = 0;
+  /* The browser's own long frames (long-animation-frame where it has them,
+   * else longtask), the last few, to set beside the client's. */
+  const LOAF_KEEP = 16;
+  const loafs = [];
+
+  function idbCounters() {
+    const idb = global.ToriRS_IDB;
+    return idb && idb.frameCounters ? idb.frameCounters : null;
+  }
+
+  global.__torirs_lf_begin = () => {
+    lfBase.up = lfTotal.up;
+    lfBase.bufNew = lfTotal.bufNew;
+    lfBase.texNew = lfTotal.texNew;
+    const c = idbCounters();
+    if (c) { lfBase.idbWritten = c.written; lfBase.idbPutMs = c.putMs; }
+  };
+
+  /* The entry that overlaps the frame [t0, t0 + iv] the most, or null. */
+  function loafFor(d) {
+    if (typeof d.t0 !== 'number' || typeof d.iv !== 'number') { return null; }
+    const s = d.t0;
+    const e = d.t0 + d.iv;
+    let best = null;
+    let bestOverlap = 0;
+    for (let i = 0; i < loafs.length; i++) {
+      const overlap = Math.min(e, loafs[i].e) - Math.max(s, loafs[i].s);
+      if (overlap > bestOverlap) { bestOverlap = overlap; best = loafs[i]; }
+    }
+    return best ? best.d : null;
+  }
+
+  /* What only the page knows, added to the client's event. */
+  function longFrameDetail(d) {
+    if (!d || typeof d !== 'object') { return d; }
+    const up = lfTotal.up - lfBase.up;
+    const bufNew = lfTotal.bufNew - lfBase.bufNew;
+    const texNew = lfTotal.texNew - lfBase.texNew;
+    if (up || bufNew || texNew) {
+      d.gl = { up_kb: Math.round(up / 1024), buf: bufNew, tex: texNew };
+    }
+    const c = idbCounters();
+    if (c) {
+      const queued = global.ToriRS_IDB.queuedGroups ? global.ToriRS_IDB.queuedGroups() : 0;
+      const w = c.written - lfBase.idbWritten;
+      const putMs = c.putMs - lfBase.idbPutMs;
+      if (queued || c.inflight || w || putMs >= 0.1) {
+        d.idb = { queued, inflight: c.inflight, w, put_ms: Math.round(putMs * 10) / 10 };
+      }
+    }
+    if (visibleAt && performance.now() - visibleAt < 2000) {
+      d.vis_ms = Math.round(performance.now() - visibleAt);
+    }
+    const loaf = loafFor(d);
+    if (loaf) { d.loaf = loaf; }
+    return d;
+  }
+
+  function observeLongFrames() {
+    if (typeof global.PerformanceObserver !== 'function') { return; }
+    const types = global.PerformanceObserver.supportedEntryTypes || [];
+    const type = types.indexOf('long-animation-frame') >= 0 ? 'long-animation-frame'
+      : types.indexOf('longtask') >= 0 ? 'longtask' : null;
+    if (!type) { return; }
+    try {
+      new global.PerformanceObserver(list => {
+        const entries = list.getEntries();
+        for (let i = 0; i < entries.length; i++) {
+          const x = entries[i];
+          /* Only durations and kinds: a script's source URL is not kept. */
+          const d = { kind: type === 'longtask' ? 'task' : 'loaf', ms: Math.round(x.duration) };
+          if (type === 'long-animation-frame') {
+            let scr = 0;
+            let top = null;
+            const scripts = x.scripts || [];
+            for (let j = 0; j < scripts.length; j++) {
+              scr += scripts[j].duration;
+              if (!top || scripts[j].duration > top.duration) { top = scripts[j]; }
+            }
+            d.block = Math.round(x.blockingDuration || 0);
+            /* Scripts: the client's own rAF callback among them. */
+            d.scr = Math.round(scr);
+            /* Style, layout, paint and the commit: the browser's render. */
+            if (x.styleAndLayoutStart) { d.layout = Math.round(x.startTime + x.duration - x.styleAndLayoutStart); }
+            /* What neither accounts for: a garbage collection, a compile, an
+             * IndexedDB callback's own cost, the browser's work between. */
+            d.other = Math.max(0, d.ms - d.scr - (d.layout || 0));
+            if (top) { d.top = top.invokerType || null; d.top_ms = Math.round(top.duration); }
+          }
+          const entry = { s: x.startTime, e: x.startTime + x.duration, d };
+          loafs.push(entry);
+          if (loafs.length > LOAF_KEEP) { loafs.shift(); }
+          /* Usually delivered after the client's event for the same frame:
+           * set it on any not yet sent. */
+          for (let k = events.length - 1; k >= 0 && events[k].n > sentSeq; k--) {
+            const ev = events[k];
+            if (ev.k === 'long_frame' && ev.d && typeof ev.d === 'object' && !ev.d.loaf) {
+              const got = loafFor(ev.d);
+              if (got) { ev.d.loaf = got; }
+            }
+          }
+        }
+      }).observe({ type, buffered: false });
+    } catch (err) { /* an engine that lists the type and refuses it */ }
+  }
+  observeLongFrames();
 
   // ------------------------------------------------------------------ GL
 
@@ -317,7 +449,7 @@
       const buf = boundBuffer.get(a[0]);
       if (buf) {
         const before = bufferSize.get(buf);
-        if (before === undefined) { c.bufCount++; }
+        if (before === undefined) { c.bufCount++; lfTotal.bufNew++; }
         c.bufBytes += bytes - (before || 0);
         bufferSize.set(buf, bytes);
         peak();
@@ -331,9 +463,14 @@
           });
         }
       }
+      lfTotal.up += bytes;
       return timed('bufferData', bytes, orig, a);
     });
-    wrap('bufferSubData', (orig, a) => timed('bufferSubData', viewBytes(a[2], a[3], a[4]), orig, a));
+    wrap('bufferSubData', (orig, a) => {
+      const bytes = viewBytes(a[2], a[3], a[4]);
+      lfTotal.up += bytes;
+      return timed('bufferSubData', bytes, orig, a);
+    });
     wrap('deleteBuffer', (orig, a) => {
       const before = bufferSize.get(a[0]);
       if (before !== undefined) { c.bufBytes -= before; c.bufCount--; bufferSize.delete(a[0]); }
@@ -348,7 +485,7 @@
       const tex = boundTexture.get(texKey(target));
       if (!tex) { return; }
       let levels = textureSize.get(tex);
-      if (!levels) { levels = new Map(); textureSize.set(tex, levels); c.texCount++; }
+      if (!levels) { levels = new Map(); textureSize.set(tex, levels); c.texCount++; lfTotal.texNew++; }
       const key = target * 64 + level;
       c.texBytes += bytes - (levels.get(key) || 0);
       levels.set(key, bytes);
@@ -362,7 +499,20 @@
       else { const src = a[5] || {}; w = src.width || 0; h = src.height || 0; fmt = a[3]; typ = a[4]; }
       const bytes = w * h * texelBytes(a[2], fmt, typ);
       texAdd(a[0], a[1], bytes);
+      lfTotal.up += bytes;
       return timed('texImage2D', bytes, orig, a);
+    });
+    /* Uploads into a texture that exists: counted for long_frame only. */
+    wrap('texSubImage2D', (orig, a) => {
+      let w; let h; let fmt; let typ;
+      if (a.length >= 9) { w = a[4]; h = a[5]; fmt = a[6]; typ = a[7]; }
+      else { const src = a[6] || {}; w = src.width || 0; h = src.height || 0; fmt = a[4]; typ = a[5]; }
+      lfTotal.up += w * h * texelBytes(0, fmt, typ);
+      return orig.apply(gl, a);
+    });
+    wrap('texSubImage3D', (orig, a) => {
+      lfTotal.up += a[5] * a[6] * a[7] * texelBytes(0, a[8], a[9]);
+      return orig.apply(gl, a);
     });
     wrap('texStorage2D', (orig, a) => {
       const base = a[3] * a[4] * texelBytes(a[2], 0, 0);
@@ -372,6 +522,7 @@
     wrap('texImage3D', (orig, a) => {
       const bytes = a[3] * a[4] * a[5] * texelBytes(a[2], a[7], a[8]);
       texAdd(a[0], a[1], bytes);
+      lfTotal.up += bytes;
       return orig.apply(gl, a);
     });
     wrap('texStorage3D', (orig, a) => {
@@ -500,7 +651,7 @@
     try {
       global.localStorage.setItem(STORE_KEY, JSON.stringify({
         sid, boot_wall: bootWall, alive_wall: Date.now(), visible, clean,
-        snapshot: snapshot(), events: events.filter(e => !INPUT_KINDS.has(e.k)).slice(-STORE_EVENTS),
+        snapshot: snapshot(), events: events.filter(e => !LIVE_ONLY_KINDS.has(e.k)).slice(-STORE_EVENTS),
       }));
     } catch (err) { /* private mode or full: the live path still works */ }
   }
@@ -693,6 +844,7 @@
   });
   document.addEventListener('visibilitychange', () => {
     visible = document.visibilityState !== 'hidden';
+    if (visible) { visibleAt = performance.now(); }
     lastFrame = 0;
     record(visible ? 'visible' : 'hidden');
     beat();
@@ -828,6 +980,7 @@
     recordModule();
     if (STACK_KINDS.has(kind) && d && typeof d === 'object') { d.stack = wasmStack(); }
     const urgent = kind === 'gpu_world_alloc' && d && d.ok === 0;
+    if (kind === 'long_frame') { d = longFrameDetail(d); }
     record(String(kind), d, urgent);
     if (kind === 'gpu_world_end' || kind === 'gpu_world_swap' || kind === 'world_load_finish' ||
         kind === 'gpu_stage_prepared') {

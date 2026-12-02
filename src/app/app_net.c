@@ -796,6 +796,7 @@ app_pump_net_packets(struct App* app)
                 }
             }
             TORIRS_PERF_COUNT(TORIRS_PERF_CTR_PROTO_PACKETS, 1);
+            LongFrame_Count(LONG_FRAME_PACKETS, 1);
             last_exec_packet_type = packet.packet_type;
             /* The first packet of the session, for the boot report: the
              * gap between login_ok and this is the server's, not ours. */
