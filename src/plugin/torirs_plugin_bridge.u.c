@@ -5256,6 +5256,10 @@ app_plugin_worldmap_view(
     assert(out_region_px);
     if( !map || !app_worldmap_surface_live(app) )
         return false;
+    /* A map still loading shows its loading bar, not the map: nothing of a
+     * plugin's is drawn over it. */
+    if( !RS_WorldMap_IsLoaded(map) )
+        return false;
     if( app->worldmap.drag.box_w <= 0 || app->worldmap.drag.box_h <= 0 )
         return false;
     *out_area = RS_WorldMap_CurrentArea(map);
@@ -5345,7 +5349,7 @@ app_plugin_worldmap_jump(void* user, int tile_x, int tile_z, int level)
 
     assert(app);
     map = app->host.worldmap;
-    if( !map || !app_worldmap_surface_live(app) || !RS_WorldMap_CurrentArea(map) )
+    if( !map || !app_worldmap_surface_live(app) || !RS_WorldMap_IsLoaded(map) || !RS_WorldMap_CurrentArea(map) )
         return TORIRS_RESULT_UNSUPPORTED;
     packed = ToriRS_WorldMapPackCoord(level, tile_x, tile_z);
     if( !RS_WorldMap_SourceToDisplay(map, packed, &display_x, &display_y) )
