@@ -167,7 +167,10 @@ test_recorded_lines(void)
         0x26, 0x9a, 0x08, 0xa9, 0xed, 0xe2, 0x82, 0xf3, 0xdc, 0x7b, 0x08, 0xb6,
         0xb4, 0xd9, 0x1e, 0x56, 0x87, 0x4d, 0xac, 0x55, 0x54, 0x5c, 0x96,
     };
-    uint8_t packed[64];
+    /* chat_huffman_pack's cap is the worst case, every character at 22 bits
+     * (2 + (22 * 38 + 8) / 8 = 107 bytes for the long line), not the 23 bytes
+     * it packs to. */
+    uint8_t packed[128];
     char* text;
     int len;
 
