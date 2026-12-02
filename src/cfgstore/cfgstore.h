@@ -290,7 +290,11 @@ cfgstore_clamp(
     return (uint32_t)id < count ? (uint32_t)id : count;
 }
 
-/* A param run: uint32_t count, int32_t keys[count] ascending, uint32_t values[count]. */
+/* A param run: uint32_t count, int32_t keys[count] ascending, uint32_t values[count].
+ * Up to this many keys a scan beats a binary search (measured, DESIGN.md). */
+#ifndef CFGSTORE_RUN_LINEAR_MAX
+#define CFGSTORE_RUN_LINEAR_MAX 8u
+#endif
 static inline int
 cfgstore_run_find(
     const struct CfgStore* s,
@@ -301,11 +305,24 @@ cfgstore_run_find(
     const uint32_t* r = (const uint32_t*)cfgstore_at(s, s->runs + run);
     uint32_t n = r[0];
     const int32_t* keys = (const int32_t*)(r + 1);
-    uint32_t i;
-    /* Runs are short (median 0, p99 21 for obj): a linear scan over keys
-     * that stops at the first key past the one asked. */
-    for( i = 0; i < n && keys[i] < key; i++ )
-        ;
+    uint32_t i = 0;
+    if( n <= CFGSTORE_RUN_LINEAR_MAX )
+    {
+        /* A short run: a scan that stops at the first key not below it. */
+        for( ; i < n && keys[i] < key; i++ )
+            ;
+    }
+    else
+    {
+        /* A long run (npcs carry up to 21, objs 55): the enum's lower bound. */
+        uint32_t m = n;
+        while( m > 1 )
+        {
+            uint32_t half = m >> 1;
+            i = keys[i + half - 1] < key ? i + half : i;
+            m -= half;
+        }
+    }
     if( i < n && keys[i] == key )
     {
         *out = r[1 + n + i];

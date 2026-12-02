@@ -3525,6 +3525,19 @@ test-cfgstore: $(OBJ_DIR) $(CFGSTORE_LIBS)
 		$(CFGSTORE_SRCS) cfgstore/test/cfgstore_test.c $(CFGSTORE_LIBS) $(LDFLAGS)
 	./$(OBJ_DIR)/cfgstore_test$(PLATFORM_EXE_SUFFIX) $(CFGSTORE_CACHE)
 
+.PHONY: bench-cfgstore
+bench-cfgstore: $(OBJ_DIR) $(CFGSTORE_LIBS) $(OBJ_DIR)/hmap.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cfgstore_bench$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
+		$(CFGSTORE_SRCS) cfgstore/test/cfgstore_bench.c \
+		engine/cache_provider.c engine/cache_provider_obj_index.c engine/obj_icon_memo.c \
+		engine/torirs_types.c engine/torirs_location_from_rscache.c engine/torirs_npctype_from_rscache.c \
+		engine/torirs_worldmap_from_rscache.c engine/torirs_objtype_from_rscache.c \
+		engine/torirs_enum_from_rscache.c engine/torirs_struct_from_rscache.c \
+		engine/torirs_paramtype_from_rscache.c engine/dat2/dat2_group_cache.c engine/torirs_db.c \
+		engine/torirs_component_hook.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c \
+		cs2vm2/cs2vm2_profiling.c $(CFGSTORE_LIBS) $(OBJ_DIR)/hmap.o $(LDFLAGS)
+	./$(OBJ_DIR)/cfgstore_bench$(PLATFORM_EXE_SUFFIX) $(CFGSTORE_CACHE) $(CFGSTORE_TRACE)
+
 # The server's IF_SETEVENTS store: the arming gate for every click. Its failure
 # mode always looks like a different bug -- the interface renders, the
 # right-click row is there (it comes from the cache), and the click does
