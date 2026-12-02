@@ -118,6 +118,9 @@ struct Run
     int model_faces;
     int placed_faces;
     size_t cap_peak;
+    /* The worker cap's bytes once the conversation has ended: what the
+     * program keeps between builds (its runner's caches). */
+    size_t cap_live;
 };
 
 struct WrClient
@@ -505,6 +508,28 @@ main(
             ToriRS_TaskQueue_Add(fx.detached.queue, &client_new(scenes[s], &fx.profile, &thr)->task);
             fixture_run(&fx, both + 1, 1, base);
             thr.cap_peak = ToriMem_CapPeak(ToriMem_WorkerCap());
+            thr.cap_live = ToriMem_CapLive(ToriMem_WorkerCap());
+            /* WRW_TREE=1: every group's live bytes now (both programs' runners
+             * are alive: the game thread's serialized one and the thread's). */
+            if( getenv("WRW_TREE") )
+                ToriMem_DumpTree(stdout);
+        }
+        {
+            /* WRW_PARTS=<prefix>: the thread's parts, concatenated, to
+             * <prefix>_<x>_<z>.bin (what a scene hash reads). */
+            char const* parts = getenv("WRW_PARTS");
+
+            if( parts && parts[0] )
+            {
+                char path[1200];
+                FILE* fp;
+
+                snprintf(path, sizeof(path), "%s_%d_%d.bin", parts, scenes[s].zone_x, scenes[s].zone_z);
+                fp = fopen(path, "wb");
+                assert(fp);
+                assert(fwrite(thr.parts, 1, thr.bytes, fp) == thr.bytes);
+                fclose(fp);
+            }
         }
         {
             int const same = inl.bytes == thr.bytes && memcmp(inl.parts, thr.parts, inl.bytes) == 0;
@@ -536,9 +561,10 @@ main(
                 counts.model_faces = inl.model_faces;
                 counts.placed_faces = inl.placed_faces;
                 printf("  gathered squares=%d locs=%d models=%d placements=%d model_faces=%d placed_faces=%d | worker "
-                       "cap peak %.1f MB | admission figure %.1f MB\n",
+                       "cap peak %.1f MB, held after %.1f MB | admission figure %.1f MB\n",
                     inl.squares, inl.locs, inl.models, inl.placements, inl.model_faces, inl.placed_faces,
                     (double)thr.cap_peak / 1048576.0,
+                    (double)thr.cap_live / 1048576.0,
                     (double)TaskWorker_WorldRebuild_PeakBytes(&counts) / 1048576.0);
                 CHECK_PEAK(thr.cap_peak, TaskWorker_WorldRebuild_PeakBytes(&counts), scenes[s].zone_x, scenes[s].zone_z);
             }

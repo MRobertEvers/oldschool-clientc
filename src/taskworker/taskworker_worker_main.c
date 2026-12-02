@@ -1,11 +1,14 @@
 /*
  * The worker module's entry (torirs_worker_module.js / .wasm): one worker
  * program (taskworker.h), driven by torirs_worker.js in a Web Worker. This
- * module links the worker program, the pairs and the cache format, and
- * nothing of the App: a worker half that named the provider, the world or
- * the renderer would not link here.
+ * module links the worker program, the pairs, the cache format, the world
+ * builder and the loading path, and nothing of the App, the network or a
+ * renderer: a worker half that named one would not link here.
  *
  * The program is this module's one root: one module instance is one worker.
+ * Its runner (TaskWorker_ProgramRunner) is the game thread's loading path --
+ * Assets, loaders, load tasks, the dat2 provider -- linked from the page's
+ * objects (makefile WEB_WORKER_ARCHIVE).
  */
 #include "mem/torimem_rscache.h"
 #include "mem/torimem_toridraw.h"
@@ -41,6 +44,9 @@ tw_start(uint32_t cap_bytes)
      * these are the ones this module links). */
     ToriMem_InstallToriDraw();
     ToriMem_InstallBZip();
+    /* The runner's provider and Assets table keep their tables in hmaps: the
+     * cap counts them as it counts the client's (main.c installs it too). */
+    ToriMem_InstallHMap();
     TaskWorker_PrepareStatics();
     s_program = TaskWorker_ProgramNew();
 }

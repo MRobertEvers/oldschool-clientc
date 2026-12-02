@@ -67,7 +67,20 @@ idset_add(
     s->count++;
 }
 
-/* The dat2 index maps are read from, and how long a load waits for it. */
+/* One fan-out's keys and how each attempt ended, for a gather that reports
+ * what was not resident (CreateTask_WorldGatherFor). In the task's arena,
+ * sized at the ask and never moved: the table writes each outcome when its
+ * attempt ends. */
+struct WorldLoadAsked
+{
+    int count;
+    struct AssetKey* keys;
+    enum AssetOutcome* outcomes;
+};
+
+/* The most fan-outs one wait joins (the squares' names: underlays, flotypes,
+ * locs). */
+#define WORLD_LOAD_ASKED_MAX 4
 
 struct Task_WorldLoad
 {
@@ -107,6 +120,15 @@ struct Task_WorldLoad
      * report (may be NULL) is written once, as the gather ends. */
     int gather_only;
     struct WorldLoadGatherReport* report;
+    /* CreateTask_WorldGatherFor: what the owner is told besides (NULL: the
+     * game thread's gather, every ask an Assets_Await). */
+    struct WorldLoadGatherOut* out;
+    struct WorldLoadAsked asked[WORLD_LOAD_ASKED_MAX];
+    int asked_count;
+    /* The keys whose attempts ended NOT_RESIDENT, each once (task arena). */
+    struct AssetKey* not_resident;
+    int not_resident_count;
+    int not_resident_cap;
 
     struct WorldLoadIdSet underlays;
     struct WorldLoadIdSet overlays;
@@ -150,6 +172,47 @@ struct Task_WorldLoad
  * record of a stage is on the wire at once, and a record another task is
  * already loading is not read twice.
  */
+/* A fan-out of `count` keys whose outcomes this gather reads after the wait
+ * (CreateTask_WorldGatherFor). */
+static struct WorldLoadAsked*
+world_load_asked_new(
+    struct Task_WorldLoad* self,
+    int count)
+{
+    struct WorldLoadAsked* asked;
+    struct ToriMem_Group* mem = ToriRS_TaskMem(&self->task);
+
+    assert(self->out);
+    assert(self->asked_count < WORLD_LOAD_ASKED_MAX);
+    asked = &self->asked[self->asked_count++];
+    asked->count = count;
+    asked->keys = ToriMem_Alloc(mem, (size_t)(count > 0 ? count : 1) * sizeof(*asked->keys));
+    asked->outcomes = ToriMem_Alloc(mem, (size_t)(count > 0 ? count : 1) * sizeof(*asked->outcomes));
+    assert(asked->keys);
+    assert(asked->outcomes);
+    return asked;
+}
+
+/* Ask for `key`, counted on the stage's wait: with its outcome kept in
+ * `asked` at `at` when the gather reports, as Assets_Await otherwise. */
+static void
+world_load_await(
+    struct Task_WorldLoad* self,
+    struct WorldLoadAsked* asked,
+    int at,
+    struct AssetKey key)
+{
+    if( !asked )
+    {
+        (void)Assets_Await(self->provider->assets, key, &self->pending);
+        return;
+    }
+    assert(at >= 0);
+    assert(at < asked->count);
+    asked->keys[at] = key;
+    (void)Assets_AwaitOutcome(self->provider->assets, key, &self->pending, &asked->outcomes[at]);
+}
+
 static void
 world_load_ask(
     struct Task_WorldLoad* self,
@@ -157,11 +220,143 @@ world_load_ask(
     enum AssetKind kind,
     int variant)
 {
+    struct WorldLoadAsked* asked;
+
     assert(self);
     assert(ids);
+    asked = self->out ? world_load_asked_new(self, ids->count) : NULL;
     for( int i = 0; i < ids->count; i++ )
-        (void)Assets_Await(
-            self->provider->assets, AssetKey_Make(kind, ids->items[i], variant), &self->pending);
+        world_load_await(self, asked, i, AssetKey_Make(kind, ids->items[i], variant));
+}
+
+/* A fan-out's arrays back to the task's arena (its outcomes no longer
+ * written: its wait ended, or its joins were forgotten). */
+static void
+world_load_asked_free(
+    struct Task_WorldLoad* self,
+    struct WorldLoadAsked* asked)
+{
+    struct ToriMem_Group* mem = ToriRS_TaskMem(&self->task);
+
+    ToriMem_Free(mem, asked->keys);
+    ToriMem_Free(mem, asked->outcomes);
+    memset(asked, 0, sizeof(*asked));
+}
+
+/* After a wait: the keys of its fan-outs whose attempts ended NOT_RESIDENT,
+ * each noted once; the fan-outs are done with. */
+static void
+world_load_note_outcomes(struct Task_WorldLoad* self)
+{
+    if( !self->out )
+        return;
+    assert(self->pending == 0);
+    for( int a = 0; a < self->asked_count; a++ )
+    {
+        struct WorldLoadAsked const* asked = &self->asked[a];
+
+        for( int i = 0; i < asked->count; i++ )
+        {
+            struct AssetKey const key = asked->keys[i];
+            int seen = 0;
+
+            if( asked->outcomes[i] != ASSET_OUTCOME_NOT_RESIDENT )
+                continue;
+            for( int k = 0; k < self->not_resident_count && !seen; k++ )
+                seen = self->not_resident[k].kind == key.kind && self->not_resident[k].id == key.id &&
+                       self->not_resident[k].variant == key.variant;
+            if( seen )
+                continue;
+            if( self->not_resident_count == self->not_resident_cap )
+            {
+                self->not_resident_cap = self->not_resident_cap ? self->not_resident_cap * 2 : 64;
+                self->not_resident = ToriMem_Realloc(ToriRS_TaskMem(&self->task), self->not_resident,
+                    (size_t)self->not_resident_cap * sizeof(*self->not_resident));
+                assert(self->not_resident);
+            }
+            self->not_resident[self->not_resident_count++] = key;
+        }
+    }
+    for( int a = 0; a < self->asked_count; a++ )
+        world_load_asked_free(self, &self->asked[a]);
+    self->asked_count = 0;
+}
+
+/* Has the gather's maps fan-out (the first of its first wait) found square
+ * `c`'s terrain not resident? */
+static int
+world_load_square_not_resident(
+    struct Task_WorldLoad const* self,
+    int c)
+{
+    if( !self->out )
+        return 0;
+    assert(self->asked_count >= 1);
+    return self->asked[0].outcomes[c * 2] == ASSET_OUTCOME_NOT_RESIDENT;
+}
+
+/* Textures are loaded here (the game thread's gather), or listed for an owner
+ * whose build is told them (CreateTask_WorldGatherFor, textures_listed). */
+static int
+world_load_textures_listed(struct Task_WorldLoad const* self)
+{
+    return self->out && self->out->textures_listed;
+}
+
+/* `ids` copied to the owner's (ToriMem_Assets). */
+static int*
+world_load_ids_out(
+    int const* ids,
+    int count)
+{
+    int* copy = ToriMem_Alloc(ToriMem_Assets(), (size_t)(count > 0 ? count : 1) * sizeof(int));
+
+    assert(copy);
+    if( count > 0 )
+        memcpy(copy, ids, (size_t)count * sizeof(int));
+    return copy;
+}
+
+/* The gather has ended: what the owner is told. */
+static void
+world_load_write_out(struct Task_WorldLoad* self)
+{
+    struct WorldLoadGatherOut* out = self->out;
+
+    assert(out);
+    assert(!out->done);
+    out->not_resident = ToriMem_Alloc(
+        ToriMem_Assets(), (size_t)(self->not_resident_count > 0 ? self->not_resident_count : 1) * sizeof(struct AssetKey));
+    assert(out->not_resident);
+    if( self->not_resident_count > 0 )
+        memcpy(out->not_resident, self->not_resident, (size_t)self->not_resident_count * sizeof(struct AssetKey));
+    out->not_resident_count = self->not_resident_count;
+    out->textures = world_load_ids_out(self->textures.items, self->textures.count);
+    out->texture_count = self->textures.count;
+    out->seqs = world_load_ids_out(self->seqs.items, self->seqs.count);
+    out->seq_count = self->seqs.count;
+    out->models = world_load_ids_out(self->models.items, self->models.count);
+    out->model_count = self->models.count;
+    out->locs = world_load_ids_out(self->locs.items, self->locs.count);
+    out->loc_count = self->locs.count;
+    out->done = 1;
+}
+
+void
+WorldLoadGatherOut_Reset(struct WorldLoadGatherOut* out)
+{
+    assert(out);
+    ToriMem_Free(ToriMem_Assets(), out->not_resident);
+    ToriMem_Free(ToriMem_Assets(), out->textures);
+    ToriMem_Free(ToriMem_Assets(), out->seqs);
+    ToriMem_Free(ToriMem_Assets(), out->models);
+    ToriMem_Free(ToriMem_Assets(), out->locs);
+    {
+        int const textures_listed = out->textures_listed;
+
+        memset(out, 0, sizeof(*out));
+        out->textures_listed = textures_listed;
+    }
 }
 
 #define PT_WORLD_LOAD_WAIT() TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending)
@@ -356,29 +551,33 @@ Task_WorldLoad_Run(
      * rather than the last bake. An unconditional load would overwrite the
      * edit between one frame and the next.
      */
-    for( self->c = 0; self->c < self->chunk_count; self->c++ )
     {
-        int const map_id =
-            CacheProvider_MapId(self->chunks_xz[self->c * 2], self->chunks_xz[self->c * 2 + 1]);
+        struct WorldLoadAsked* asked = self->out ? world_load_asked_new(self, self->chunk_count * 2) : NULL;
 
-        (void)Assets_Await(
-            p->assets, AssetKey_Make(ASSET_KIND_MAP_TERRAIN, map_id, 0), &self->pending);
-        (void)Assets_Await(
-            p->assets, AssetKey_Make(ASSET_KIND_MAP_SCENERY, map_id, 0), &self->pending);
+        for( int c = 0; c < self->chunk_count; c++ )
+        {
+            int const map_id = CacheProvider_MapId(self->chunks_xz[c * 2], self->chunks_xz[c * 2 + 1]);
+
+            world_load_await(self, asked, c * 2, AssetKey_Make(ASSET_KIND_MAP_TERRAIN, map_id, 0));
+            world_load_await(self, asked, c * 2 + 1, AssetKey_Make(ASSET_KIND_MAP_SCENERY, map_id, 0));
+        }
     }
     PT_WORLD_LOAD_WAIT();
     /* Its loader has ended, so a square still absent is one the cache does
-     * not hold -- the loader said why on its own line. */
+     * not hold -- the loader said why on its own line. (Not one the persisted
+     * store lacks, for an owner told so: its owner loads it.) */
     for( self->c = 0; self->c < self->chunk_count; self->c++ )
     {
         if( !CacheProvider_MapTerrainHas(
                 p,
                 CacheProvider_MapId(
-                    self->chunks_xz[self->c * 2], self->chunks_xz[self->c * 2 + 1])) )
+                    self->chunks_xz[self->c * 2], self->chunks_xz[self->c * 2 + 1])) &&
+            !world_load_square_not_resident(self, self->c) )
             TORIRS_ERR("world_load: map %d,%d unavailable (missing archive)\n",
                 self->chunks_xz[self->c * 2],
                 self->chunks_xz[self->c * 2 + 1]);
     }
+    world_load_note_outcomes(self);
 
     /*
      * 2. Everything the squares name directly, ALL AT ONCE.
@@ -397,6 +596,7 @@ Task_WorldLoad_Run(
     world_load_ask(self, &self->overlays, ASSET_KIND_CONFIG, ASSET_CONFIG_FLOTYPE);
     world_load_ask(self, &self->locs, ASSET_KIND_CONFIG, ASSET_CONFIG_LOC);
     PT_WORLD_LOAD_WAIT();
+    world_load_note_outcomes(self);
 
     /*
      * 3. Overlay textures, alongside the loc morph closure.
@@ -411,7 +611,8 @@ Task_WorldLoad_Run(
         if( flo && flo->texture >= 0 )
             idset_add(&self->textures, flo->texture);
     }
-    world_load_ask(self, &self->textures, ASSET_KIND_TEXTURE, 0);
+    if( !world_load_textures_listed(self) )
+        world_load_ask(self, &self->textures, ASSET_KIND_TEXTURE, 0);
 
     /* 3b. Morph closure: a loc the map names may resolve to a transform target at rebuild time,
      * and that target can morph again. Collect (CPU only) then load, until nothing new appears.
@@ -424,8 +625,10 @@ Task_WorldLoad_Run(
 
         world_load_ask(self, &self->locs, ASSET_KIND_CONFIG, ASSET_CONFIG_LOC);
         PT_WORLD_LOAD_WAIT();
+        world_load_note_outcomes(self);
     }
     PT_WORLD_LOAD_WAIT();
+    world_load_note_outcomes(self);
 
     for( self->i = 0; self->i < self->locs.count; self->i++ )
     {
@@ -462,6 +665,7 @@ Task_WorldLoad_Run(
      */
     world_load_ask(self, &self->models, ASSET_KIND_MODEL, 0);
     PT_WORLD_LOAD_WAIT();
+    world_load_note_outcomes(self);
     /* The face-texture walk below reads every face of every model just
      * landed. */
     PT_TASK_YIELD_IF_SPENT();
@@ -480,7 +684,7 @@ Task_WorldLoad_Run(
             continue;
         for( int f = 0; f < model->face_count; f++ )
             if( model->face_textures[f] != (gc_faceint_t)-1 &&
-                CacheProvider_TextureIsSd(p, (int)model->face_textures[f]) )
+                (world_load_textures_listed(self) || CacheProvider_TextureIsSd(p, (int)model->face_textures[f])) )
                 idset_add(&self->textures, (int)model->face_textures[f]);
     }
     for( self->i = 0; self->i < self->locs.count; self->i++ )
@@ -490,11 +694,15 @@ Task_WorldLoad_Run(
             continue;
         for( int r = 0; r < loc->retexture_count; r++ )
             if( loc->retextures_to[r] >= 0 &&
-                CacheProvider_TextureIsSd(p, loc->retextures_to[r]) )
+                (world_load_textures_listed(self) || CacheProvider_TextureIsSd(p, loc->retextures_to[r])) )
                 idset_add(&self->textures, loc->retextures_to[r]);
     }
-    world_load_ask(self, &self->textures, ASSET_KIND_TEXTURE, 0);
+    /* Listed: the owner's build is told them (the SD gate is the told
+     * thread's: every face texture is listed). */
+    if( !world_load_textures_listed(self) )
+        world_load_ask(self, &self->textures, ASSET_KIND_TEXTURE, 0);
     PT_WORLD_LOAD_WAIT();
+    world_load_note_outcomes(self);
 
     TORIRS_LOG("world_load: %d chunks, %d underlays, %d overlays, %d textures, %d locs, %d models, "
         "%d seqs\n",
@@ -524,6 +732,8 @@ Task_WorldLoad_Run(
             self->report->seqs = self->seqs.count;
             self->report->done = 1;
         }
+        if( self->out )
+            world_load_write_out(self);
         PT_EXIT(&self->pt);
     }
 
@@ -555,6 +765,9 @@ Task_WorldLoad_Free(struct ToriRS_Task* task_base)
     /* Freed while it waits on the table (a queue freed whole). */
     if( self->pending > 0 )
         Assets_Unjoin(self->provider->assets, &self->pending);
+    for( int a = 0; a < self->asked_count; a++ )
+        world_load_asked_free(self, &self->asked[a]);
+    ToriMem_Free(ToriRS_TaskMem(&self->task), self->not_resident);
     idset_free(&self->underlays);
     idset_free(&self->overlays);
     idset_free(&self->textures);
@@ -619,7 +832,6 @@ task_world_load_new(
     struct Task_WorldLoad* task;
 
     assert(provider);
-    assert(builder);
     /* Every stage fans its loads out as siblings, so there is no such thing as
      * a world load with nowhere to put them. */
     assert(queue);
@@ -676,6 +888,8 @@ CreateTask_WorldLoad(
     void (*on_done)(void*),
     void* on_done_ud)
 {
+    /* The build at its end is this builder's (a gather alone builds nothing). */
+    assert(builder);
     return &task_world_load_new(
                 provider, builder, queue, chunks_xz, chunk_count, zone_center_x, zone_center_z,
                 scene_size, zones, on_done, on_done_ud)
@@ -705,6 +919,30 @@ CreateTask_WorldGather(
     return &task->task;
 }
 
+struct ToriRS_Task*
+CreateTask_WorldGatherFor(
+    struct CacheProvider* provider,
+    struct ToriRS_TaskQueue* queue,
+    const int* chunks_xz,
+    int chunk_count,
+    int zone_center_x,
+    int zone_center_z,
+    int scene_size,
+    const int32_t* zones,
+    struct WorldLoadGatherReport* report,
+    struct WorldLoadGatherOut* out)
+{
+    struct Task_WorldLoad* task;
+
+    assert(out);
+    assert(!out->done);
+    assert(out->not_resident == NULL);
+    task = (struct Task_WorldLoad*)CreateTask_WorldGather(
+        provider, NULL, queue, chunks_xz, chunk_count, zone_center_x, zone_center_z, scene_size, zones, report);
+    task->out = out;
+    return &task->task;
+}
+
 void
 TaskWorldLoad_Cancel(
     struct ToriRS_TaskQueue* queue,
@@ -719,6 +957,7 @@ TaskWorldLoad_Cancel(
     if( self->pending > 0 )
         Assets_Unjoin(self->provider->assets, &self->pending);
     self->report = NULL;
+    self->out = NULL;
     /* It owns no read of its own (every read is a sibling's), so its item is
      * empty and the queue may unlink it at any yield; that decrements the
      * job counting it, like any other end. */

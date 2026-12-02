@@ -1034,7 +1034,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
 	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c $(PLATFORM_WORKER_SRCS) \
 	platform/platform_store_writes.c \
-	taskworker/taskworker_world_rebuild.c taskworker/taskworker_threaded_runner.c world/world_wire.c painters/painters_wire.c \
+	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c world/world_wire.c painters/painters_wire.c \
 	engine/torirs_idk_from_rscache.c \
 	engine/torirs_map_from_rscache.c engine/torirs_location_from_rscache.c \
 	engine/torirs_flotype_from_rscache.c \
@@ -1687,6 +1687,7 @@ ifeq ($(PLATFORM),web)
 # refused: no worker, everything inline (platform_worker_web.js).
 WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SRC_DIR)/taskworker/*.h \
 	$(SRC_DIR)/engine/world_builder/*.c $(SRC_DIR)/engine/world_builder/*.h $(SRC_DIR)/world/*.c \
+	$(SRC_DIR)/engine/*.c $(SRC_DIR)/engine/*.h $(SRC_DIR)/engine/dat2/*.c $(SRC_DIR)/engine/dat2/*.h \
 	$(SRC_DIR)/world/*.h $(SRC_DIR)/painters/*.c $(SRC_DIR)/painters/*.h $(REPO_ROOT)/3rd/toridraw/*.c \
 	$(REPO_ROOT)/3rd/toridraw/*.h \
 	$(SRC_DIR)/platform/platform_web_worker_io.* $(SRC_DIR)/platform/platform_worker_io.h \
@@ -1703,7 +1704,8 @@ WEB_WORKER_TARGET = $(dir $(TARGET))torirs_worker_module.js
 WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/taskworker.c taskworker/taskworker_threaded_block.c taskworker/taskworker_threaded_program.c taskworker/taskworker_threaded.c taskworker/taskworker_test_serial.c taskworker/taskworker_client.c taskworker/taskworker_inline.c \
 	taskworker/taskworker_sound_render.c taskworker/taskworker_sound_render_work.c taskworker/taskworker_sound_render_threaded.c taskworker/taskworker_sound_render_inline.c \
 	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
-	taskworker/taskworker_world_rebuild.c world/world_wire.c painters/painters_wire.c \
+	taskworker/taskworker_world_rebuild.c taskworker/taskworker_world_rebuild_work.c taskworker/taskworker_threaded_runner.c \
+	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c taskworker/taskworker_worker_main.c
 # The world rebuild's worker half builds a scene: the world builder, the
 # World, the painter, the scene and model code, the record decoders, as the
@@ -1718,6 +1720,15 @@ WEB_WORKER_WB_OBJS = world_builder.o blendmap.o overlaymap.o lightmap.o shademap
 	torirs_map_from_rscache.o torirs_flotype_from_rscache.o features.o torirs_perf.o
 WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(addprefix $(OBJ_DIR)/,$(WEB_WORKER_WB_OBJS))
+# The rest of what the world rebuild's half reaches -- its program's runner:
+# the Assets table, the cache loaders, the load tasks, the dat2 provider, the
+# gather (taskworker.h, TaskWorker_Runner) -- from the page's own objects, as
+# an archive: only what the module reaches is linked (none of the App, the
+# network or a renderer: platform/test/worker_io_exec_test.c links the same
+# closure).
+WEB_WORKER_ARCHIVE = $(OBJ_DIR)/torirs_worker_objs.a
+$(WEB_WORKER_ARCHIVE): $(OBJS_NO_MAIN)
+	rm -f $@ && emar rcs $@ $(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN))
 WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/platform/platform_web_worker_io.js
 WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
 	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 \
@@ -1740,13 +1751,13 @@ WEB_WORKER_TEST_TARGET = $(dir $(TARGET))taskworker_web_test.js
 web-taskworker-test: $(WEB_WORKER_TARGET) $(WEB_WORKER_TEST_TARGET)
 	@cp $(SRC_DIR)/web/torirs_worker.js $(SRC_DIR)/web/test/taskworker_browser.html $(dir $(TARGET))
 $(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) \
-		taskworker/test/taskworker_web_test.c $(WEB_WORKER_OBJS) $(SRC_DIR)/platform/platform_worker_web.js \
+		taskworker/test/taskworker_web_test.c $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) $(SRC_DIR)/platform/platform_worker_web.js \
 		$(SRC_DIR)/platform/platform_web_worker_io.js \
 		$(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) $(filter-out -flto -flto=thin -flto=auto -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $@ \
 		$(filter-out taskworker/taskworker_worker_main.c,$(WEB_WORKER_SRCS)) taskworker/test/taskworker_web_test.c \
-		$(WEB_WORKER_OBJS) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
+		$(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) -lm -sENVIRONMENT=web -sMALLOC=dlmalloc -sALLOW_MEMORY_GROWTH=1 \
 		-sEXIT_RUNTIME=0 -sFILESYSTEM=0 -O2 \
 		-sEXPORTED_RUNTIME_METHODS='["HEAPU8","UTF8ToString"]' \
 		-sEXPORTED_FUNCTIONS='["_main","_twt_init","_twt_open","_twt_step","_twt_kill","_twt_has_worker","_twt_result_json","_twt_stats_json","_TaskWorker_Threaded_WireNew","_TaskWorker_Threaded_WireFree","_TaskWorker_Threaded_BlockNew","_TaskWorker_ProgramStoreLanded","_malloc","_free"]' \
@@ -1754,9 +1765,9 @@ $(WEB_WORKER_TEST_TARGET): $(filter-out taskworker/taskworker_worker_main.c,$(WE
 		--js-library $(SRC_DIR)/platform/platform_web_worker_io.js --pre-js $(WEB_WORKER_STAMP_JS)
 
 all: $(WEB_WORKER_TARGET)
-$(WEB_WORKER_TARGET): $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_JS_LIBRARY) $(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
+$(WEB_WORKER_TARGET): $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) $(WEB_WORKER_JS_LIBRARY) $(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
-	$(CC) $(filter-out -flto -flto=thin -flto=auto,$(CFLAGS)) -o $@ $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) \
+	$(CC) $(filter-out -flto -flto=thin -flto=auto,$(CFLAGS)) -o $@ $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) \
 		$(WEB_WORKER_LDFLAGS)
 endif
 

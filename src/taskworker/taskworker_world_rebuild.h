@@ -13,15 +13,19 @@
  *   open     the cache profile, the window (a zone centre, a square list or an
  *            instance grid), the squares' XTEA keys, the varp values and the
  *            varbit table the multilocs resolve against.
- *   GATHER   the worker reads the store as deep as it goes -- reference
- *            tables, squares, underlays, overlays, locs (and their multiloc
- *            children), models -- and replies GATHERED: the ids the store did
- *            not have (empty when it had everything), and the textures and
- *            loc sequences the build will ask about, which live on the game
- *            thread only. Asked again after the client has loaded what was
- *            missing. The store only grows, so a later GATHER finds more.
+ *   GATHER   the worker runs the game thread's gather (CreateTask_WorldGather's
+ *            task, TaskWorker_WorldRebuild_Gather) on its program's runner --
+ *            the same Assets table, loaders, load tasks and provider, its own
+ *            instances, reading only the persisted store -- and replies
+ *            GATHERED: the keys whose loads ended not resident (empty when
+ *            the store had everything), and the textures and loc sequences
+ *            the build will ask about, which live on the game thread only.
+ *            Asked again after the client has loaded what was missing. The
+ *            store only grows, so a later GATHER finds more.
  *   BUILD    the facts about those textures and sequences, as the client's
- *            scene holds them. The worker builds, a slice at a time, keeps the
+ *            scene holds them. The worker runs the game thread's build
+ *            (TaskWorker_WorldRebuild_BuildBegin, WorldBuilder_BuildStep) over
+ *            its runner's provider, a slice at a time, keeps the
  *            built scene, and replies BUILT: how many parts, and what the
  *            client's own scene needs resident afterwards.
  *   PART i   the i-th part, serialized when it is asked for: the elements and
@@ -206,6 +210,50 @@ struct TaskWorker_WorldRebuildBuilt
  */
 size_t
 TaskWorker_WorldRebuild_PeakBytes(struct TaskWorker_WorldRebuildGathered const* counts);
+
+/* ---- what both implementations call (taskworker_world_rebuild_work.c) ------------ */
+
+struct CacheProvider;
+struct WorldBuilder;
+struct WorldLoadGatherReport;
+struct WorldLoadGatherOut;
+
+/* The window a rebuild builds, as both implementations name it. */
+struct TaskWorker_WorldRebuildWindow
+{
+    /* enum WorldBuildKind: CENTERZONE, CHUNKLIST or INSTANCE. */
+    int kind;
+    int zone_x;
+    int zone_z;
+    int scene_size;
+    /* (map_x, map_z) pairs: the squares read (an instance's source squares). */
+    int const* chunks;
+    int chunk_count;
+    /* INSTANCE: the PKT_MAP_REBUILD_ZONES grid. */
+    int32_t const* zones;
+};
+
+/*
+ * THE GATHER: every record the build reads, loaded through `provider`'s
+ * Assets table on `queue` (CreateTask_WorldGather's task). `out` NULL: the
+ * game thread's gather (textures loaded, nothing reported but `report`);
+ * otherwise the gather for a build on another thread, which also says what
+ * the persisted store did not hold (CreateTask_WorldGatherFor).
+ */
+struct ToriRS_Task*
+TaskWorker_WorldRebuild_Gather(
+    struct CacheProvider* provider,
+    struct ToriRS_TaskQueue* queue,
+    struct TaskWorker_WorldRebuildWindow const* window,
+    struct WorldLoadGatherReport* report,
+    struct WorldLoadGatherOut* out);
+
+/* THE BUILD's begin: the window recorded on `builder`; then
+ * WorldBuilder_BuildStep a unit at a time to its end. */
+void
+TaskWorker_WorldRebuild_BuildBegin(
+    struct WorldBuilder* builder,
+    struct TaskWorker_WorldRebuildWindow const* window);
 
 /* ---- the client's messages ------------------------------------------------------ */
 
