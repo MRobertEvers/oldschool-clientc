@@ -390,7 +390,16 @@ es3_material_table_remove_track(
     track = &table->elements[ToriDraw_ElementIndexOfRaw(element_id)].tracks[anim_index];
     for( pose = 0u; pose < track->pose_count; pose++ )
         es3_material_pose_clear(&track->poses[pose]);
+    /* The pose array goes too. A table is indexed by scene element id, the
+     * drawn and staged builds use different ids, and the two batch tables
+     * change places at every swap: kept, an emptied track's array stayed for
+     * the renderer's life, one for every id any build ever used -- 6 MB at
+     * login to 28 MB after a renderer switch, never given back
+     * (logs/taskq/heap512). The next bake of the track grows it again. */
+    ToriMem_Free(ToriMem_Renderer(), track->poses);
+    track->poses = NULL;
     track->pose_count = 0u;
+    track->pose_capacity = 0u;
 }
 
 static void
