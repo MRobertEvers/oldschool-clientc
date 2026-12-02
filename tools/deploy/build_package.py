@@ -353,10 +353,21 @@ def stage_web(stage: Path) -> None:
     log(f"build-web: {total / 1e6:.0f} MB")
 
 
+# Manifest sections a deployed package never carries (write_manifest and
+# write_replay_manifest): developer key bindings.
+PACKAGE_DROPPED_SECTIONS = frozenset({"debug:hotkeys"})
+
+
 def write_manifest(stage: Path, game_port: int, ws_host: str, auth: str) -> None:
     """manifests/manifest_<world>.ini, rewritten for the package's layout:
     the cache beside it, a WebSocket transport on the game port, and the
-    launcher-only [derived:*] blocks dropped. Comments and order survive."""
+    launcher-only [derived:*] blocks dropped. Comments and order survive.
+
+    [debug:hotkeys] is dropped too: a deployed world binds no developer key.
+    The checkout's manifest binds 8 to an npc spawn and 9 to the loc editor
+    for whoever is developing; on the live site those keys reached every
+    player (2026-12-02: typing an 8 into the chat line spawned a client-side
+    npc that nothing removed)."""
     src = REPO / "manifests" / f"manifest_{WORLD}.ini"
     out_lines: list[str] = []
     section = ""
@@ -378,11 +389,11 @@ def write_manifest(stage: Path, game_port: int, ws_host: str, auth: str) -> None
             if section == "net:boot":
                 close_net_boot()
             section = stripped[1:-1]
-            if section.startswith("derived:"):
+            if section.startswith("derived:") or section in PACKAGE_DROPPED_SECTIONS:
                 continue
             out_lines.append(line)
             continue
-        if section.startswith("derived:"):
+        if section.startswith("derived:") or section in PACKAGE_DROPPED_SECTIONS:
             continue
         key = stripped.split("=", 1)[0].strip() if "=" in stripped else ""
         if section == "cache:boot" and key == "dir":
@@ -430,11 +441,11 @@ def write_replay_manifest(stage: Path) -> None:
         stripped = line.strip()
         if stripped.startswith("[") and stripped.endswith("]"):
             section = stripped[1:-1]
-            if section.startswith("derived:"):
+            if section.startswith("derived:") or section in PACKAGE_DROPPED_SECTIONS:
                 continue
             out_lines.append(line)
             continue
-        if section.startswith("derived:"):
+        if section.startswith("derived:") or section in PACKAGE_DROPPED_SECTIONS:
             continue
         key = stripped.split("=", 1)[0].strip() if "=" in stripped else ""
         if section == "cache:boot" and key == "dir":
