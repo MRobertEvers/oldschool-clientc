@@ -1259,19 +1259,26 @@ RS_WorldMapRender_RegionSprite(
             return -1;
         }
 
+        /* Zooming out asks for hundreds of regions at once. Baking them all in
+         * one frame freezes the client for seconds, so only a few start per
+         * frame and the rest come in over the next ones.
+         *
+         * The budget before the floors, as RS_WorldMapRender_RegionPixels has
+         * it: checking a region's floors walks all its tiles, and the map asks
+         * for each region twice a frame (its tile, then its icons). Checked
+         * after, every region on screen still waiting for its bake was walked
+         * twice a frame for nothing: 3-7 ms of every frame while an opened
+         * map filled in. */
+        if( render->bakes_this_frame >= render->bakes_budget )
+        {
+            render->stat_budget++;
+            return -1;
+        }
+
         complete = worldmap_floors_ready(render, provider, geography);
         if( !complete && worldmap_wait_for_floors(render, key) )
         {
             render->stat_waiting++;
-            return -1;
-        }
-
-        /* Zooming out asks for hundreds of regions at once. Baking them all in
-         * one frame freezes the client for seconds, so only a few start per
-         * frame and the rest come in over the next ones. */
-        if( render->bakes_this_frame >= render->bakes_budget )
-        {
-            render->stat_budget++;
             return -1;
         }
     }
