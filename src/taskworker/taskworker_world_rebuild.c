@@ -452,6 +452,9 @@ struct TaskWorker_WorldRebuild
      * when that PART arrives); -1: none. */
     void* ahead;
     int ahead_part;
+    /* start.scene_slice_bytes > 0: the scene half serialized once, sent in
+     * slices (parts element_part_count ..). */
+    void* scene_block;
 };
 
 static double
@@ -1279,6 +1282,27 @@ wr_plan_parts(struct TaskWorker_WorldRebuild* self)
     }
 }
 
+static void*
+wr_part_block(
+    struct TaskWorker_WorldRebuild* self,
+    int part);
+
+/* Parts the scene half is sent in: one, or its slices. */
+static int
+wr_scene_parts(struct TaskWorker_WorldRebuild* self)
+{
+    int const slice = self->start.scene_slice_bytes;
+    if( slice <= 0 )
+        return 1;
+    if( !self->scene_block )
+    {
+        self->start.scene_slice_bytes = 0;
+        self->scene_block = wr_part_block(self, self->element_part_count);
+        self->start.scene_slice_bytes = slice;
+    }
+    return (TaskWorker_BlockSize(self->scene_block) + slice - 1) / slice;
+}
+
 /* Part `part` as a reply block. */
 static void*
 wr_part_block(
@@ -1290,6 +1314,17 @@ wr_part_block(
     double const t0 = wr_now_ms();
 
     assert(part >= 0);
+    if( self->start.scene_slice_bytes > 0 && part >= self->element_part_count )
+    {
+        int const slice = self->start.scene_slice_bytes;
+        int const at = (part - self->element_part_count) * slice;
+        int size;
+        assert(part < self->element_part_count + wr_scene_parts(self));
+        size = TaskWorker_BlockSize(self->scene_block) - at;
+        if( size > slice )
+            size = slice;
+        return TaskWorker_BlockCopy((uint8_t const*)self->scene_block + at, size);
+    }
     assert(part <= self->element_part_count);
     ToriDraw_WireOutCount(&out);
     if( part < self->element_part_count )
@@ -1327,7 +1362,8 @@ wr_built_block(struct TaskWorker_WorldRebuild* self)
             wr_ids_add(&placed, self->want_locs.items[i]);
     (void)pool;
     memset(&head, 0, sizeof(head));
-    head.part_count = self->element_part_count + 1;
+    head.part_count = self->element_part_count + wr_scene_parts(self);
+    head.scene_part_first = self->element_part_count;
     head.element_count = self->element_count;
     for( int i = 0; i < self->element_count; i++ )
         if( self->element_ids[i] + 1 > head.element_id_limit )
@@ -1684,7 +1720,7 @@ TaskWorker_WorldRebuild_Run(
     for( ;; )
     {
         PT_YIELD(&self->pt);
-        if( !self->ahead && self->ahead_part >= 0 && self->ahead_part <= self->element_part_count )
+        if( !self->ahead && self->ahead_part >= 0 && self->ahead_part < self->element_part_count + wr_scene_parts(self) )
             self->ahead = wr_part_block(self, self->ahead_part);
         TASKWORKER_AWAIT_MESSAGE(&self->pt, in);
         if( TaskWorker_MessageOp(in) != TASKWORKER_WORLD_REBUILD_PART )
@@ -1712,6 +1748,8 @@ TaskWorker_WorldRebuild_Run(
     TaskWorker_BlockFree(self->ahead);
     self->ahead = NULL;
     self->ahead_part = -1;
+    TaskWorker_BlockFree(self->scene_block);
+    self->scene_block = NULL;
     assert(TaskWorker_MessageOp(in) == TASKWORKER_WORLD_REBUILD_DONE);
     if( self->start.timing )
         TORIRS_REPORT(
@@ -1764,6 +1802,8 @@ TaskWorker_WorldRebuild_Free(struct ToriRS_Task* task_base)
     /* A part serialized ahead and never asked for (closed mid-conversation). */
     TaskWorker_BlockFree(self->ahead);
     self->ahead = NULL;
+    TaskWorker_BlockFree(self->scene_block);
+    self->scene_block = NULL;
     /* The built scene first: its elements hold models the scene frees. */
     if( self->builder )
     {

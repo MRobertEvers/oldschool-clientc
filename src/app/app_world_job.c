@@ -838,6 +838,9 @@ struct TaskWorker_Threaded_WorldRebuild
     int part;
     int elements_left;
     struct ToriDraw_WireIn in;
+    /* The scene half's parts, gathered until the last one is in. */
+    uint8_t* scene_bytes;
+    size_t scene_size;
     int* remap;
     int remap_limit;
     /* Measured (TORIRS_REBUILD_TIMING's world_rebuild_pair line). */
@@ -956,6 +959,10 @@ app_world_rebuild_start(struct App* app)
     _Static_assert(sizeof(st->readbit) == sizeof(varps->readbit), "the readbit masks travel whole");
     memcpy(st->readbit, varps->readbit, sizeof(st->readbit));
     st->timing = WorldBuilder_TimingOn();
+    {
+        char const* slice_kb = getenv("TORIRS_WORLD_REBUILD_SCENE_SLICE_KB");
+        st->scene_slice_bytes = slice_kb && slice_kb[0] ? (int32_t)strtol(slice_kb, NULL, 0) * 1024 : 0;
+    }
     values = (int32_t*)(st + 1);
     for( int i = 0; i < varps->varp_count; i++ )
         values[i] = varps->var[i];
@@ -1615,9 +1622,28 @@ TaskWorker_Threaded_WorldRebuild_Run(
             ToriDraw_WireIn(&self->in, bytes, (size_t)size);
             self->part_bytes += size;
             app_wr_mark(self, "landed_kb", size >> 10);
+            if( self->part >= self->built.scene_part_first &&
+                self->built.part_count - self->built.scene_part_first > 1 )
+            {
+                /* A part of a scene half sent in slices: kept until the
+                 * last (one part is read where it landed). */
+                self->scene_bytes =
+                    ToriMem_Realloc(ToriMem_Scene(), self->scene_bytes, self->scene_size + (size_t)size);
+                assert(self->scene_bytes);
+                memcpy(self->scene_bytes + self->scene_size, bytes, (size_t)size);
+                self->scene_size += (size_t)size;
+                ToriDraw_WireIn(&self->in, self->scene_bytes, self->scene_size);
+            }
+        }
+        if( self->part >= self->built.scene_part_first && self->part < self->built.part_count - 1 )
+        {
+            app_wr_mark(self, "read", self->part);
+            continue;
         }
         if( ToriDraw_WireGetI32(&self->in) == 1 )
         {
+            /* An element part: never one at or after the scene half's first. */
+            assert(self->part < self->built.scene_part_first);
             self->elements_left = ToriDraw_WireGetI32(&self->in);
             while( self->elements_left > 0 )
             {
@@ -1639,9 +1665,15 @@ TaskWorker_Threaded_WorldRebuild_Run(
         {
             uint64_t const t0 = app_wr_now_us();
 
+            /* The scene half, whole: its last part is in. */
+            assert(self->part == self->built.part_count - 1);
+            assert(self->built.scene_part_first <= self->part);
             World_WireSceneGet(&self->in, job->stage_world, app_world_rebuild_remap, app_world_rebuild_sound_ids, self);
             WorldBuilder_WireHiddenGet(&self->in, job->stage_builder);
             assert(self->in.at == self->in.size);
+            ToriMem_Free(ToriMem_Scene(), self->scene_bytes);
+            self->scene_bytes = NULL;
+            self->scene_size = 0;
             self->read_busy_us += app_wr_now_us() - t0;
         }
         app_wr_mark(self, "read", self->part);
@@ -1716,6 +1748,7 @@ TaskWorker_Threaded_WorldRebuild_Free(struct ToriRS_Task* task_base)
     ToriMem_Free(ToriMem_Scene(), self->textures);
     ToriMem_Free(ToriMem_Scene(), self->seqs);
     ToriMem_Free(ToriMem_Scene(), self->remap);
+    ToriMem_Free(ToriMem_Scene(), self->scene_bytes);
     ToriMem_Free(ToriMem_Scene(), self);
 }
 

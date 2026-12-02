@@ -120,7 +120,11 @@ struct TaskWorker_WorldRebuildStart
     int32_t readbit[32];
     /* TORIRS_REBUILD_TIMING: the worker says what its build cost. */
     int32_t timing;
-    int32_t reserved;
+    /* Diagnostics (TORIRS_WORLD_REBUILD_SCENE_SLICE_KB): the scene half is
+     * sent as parts of at most this many bytes (0: one part), as a half that
+     * cuts it at the part budget does -- so the client's gathering of the
+     * scene half's parts runs here too. */
+    int32_t scene_slice_bytes;
 };
 
 /* A GATHERED reply's head; `missing_count` (kind, id) int32 pairs follow,
@@ -174,7 +178,11 @@ struct TaskWorker_WorldRebuildBuilt
     int32_t element_id_limit;
     int32_t loc_count;
     int32_t units;
-    int32_t reserved;
+    /* Parts [0, scene_part_first) are element parts; parts [scene_part_first,
+     * part_count) are the scene half's bytes in order (one part, or slices cut
+     * at the part budget): the client reads the scene half once it has them
+     * all, and never asks for an element part after the first of them. */
+    int32_t scene_part_first;
     /* The build's busy time and the bytes its parts will take, measured by
      * the worker. */
     double build_ms;
