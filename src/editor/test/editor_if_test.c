@@ -918,7 +918,13 @@ main(
            "not offered for that reason\n",
            g_stats.long_values, EDITOR_CMD_VALUE_MAX - 2, g_stats.delete_refused);
     printf("  %.1f s\n", (double)(clock() - started) / CLOCKS_PER_SEC);
-    check(g_stats.files == 982, "all 982 interfaces read");
+    /* Every .if the directory lists, not a number: the tree grows with
+     * every cache (982 when this was written, 996 at 242). */
+    {
+        char what[96];
+        snprintf(what, sizeof(what), "all %d interfaces read (%d)", name_count, g_stats.files);
+        check(name_count > 0 && g_stats.files == name_count, what);
+    }
     check(g_stats.not_exact == 0, "every interface re-emits byte-exact");
     check(g_stats.bad_typed == 0, "every block is byte-exact through the typed layer");
     printf("editor_if_test: %d checks, %d failed\n", g_checks, g_failures);
