@@ -2000,14 +2000,15 @@ site-art:
 	@mkdir -p $(REPO_ROOT)/build-web/site-art
 	@cp $(WEB_SITE_ART) $(REPO_ROOT)/build-web/site-art/
 
-# --- osrs239 deployment package ------------------------------------------
-# One zip that runs the osrs239 world anywhere: both servers (built native,
-# so run this on the host OS), the web client, the cache, the content slice
-# the server reads, and start scripts. tools/deploy/build_osrs239_package.py
-# owns the layout; this target is the spelling `make` users expect.
-.PHONY: deploy-osrs239
-deploy-osrs239:
-	$(if $(filter Windows_NT,$(OS)),python,python3) $(REPO_ROOT)/tools/deploy/build_osrs239_package.py $(DEPLOY_ARGS)
+# --- deployment package --------------------------------------------------
+# One zip that runs one world anywhere (the current revision, osrs243, unless
+# DEPLOY_ARGS says --world): both servers (built native, so run this on the
+# host OS), the web client, the cache, the content slice the server reads, and
+# start scripts. tools/deploy/build_package.py owns the layout; this target is
+# the spelling `make` users expect.
+.PHONY: deploy
+deploy:
+	$(if $(filter Windows_NT,$(OS)),python,python3) $(REPO_ROOT)/tools/deploy/build_package.py $(DEPLOY_ARGS)
 
 # --- Windows XP target ---------------------------------------------------
 # `make -C src winxp` is the XP lane's entry point, shaped like `web` above so
@@ -7408,7 +7409,7 @@ endif
 .PHONY: torirsserver ToriRSServer
 torirsserver ToriRSServer: $(TORIRSSERVER_BIN)
 # Where a build with the same variables puts its binaries, for a script that
-# has to pick up what make built (tools/deploy/build_osrs239_package.py). The
+# has to pick up what make built (tools/deploy/build_package.py). The
 # suffixes follow the environment (ASAN, PROFILE, ...), so it is asked, not
 # guessed.
 .PHONY: print-obj-dir
@@ -8533,7 +8534,7 @@ torirsserver-cache-summoning: check-crystal-set-contract test-summoning-isolatio
 		echo "torirsserver-cache-summoning: verified 9 clientscript archives"
 
 # The torirslive lane: the cache the live world serves (torirs.mrobertevers.com).
-# tools/deploy/build_osrs239_package.py --lane torirslive ships the result in
+# tools/deploy/build_package.py --lane torirslive ships the result in
 # place of cache.osrs242. Three passes over a copy of the base, each leaving
 # every record and group it does not name with the base's bytes:
 #

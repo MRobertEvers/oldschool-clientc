@@ -265,7 +265,7 @@ ev_sheet: $(BUILD)/ev_sheet.o $(BUILD)/ev_headless.o $(NATIVE_CORE) $(COMMON_OBJ
 # does; an icon is a model rasterized by the client's ToriDraw path, so they
 # are drawn here once per cache into atlas sheets plus an index (objs.json),
 # with the skill and equipment-slot sprites and the varp names. The deploy
-# package runs it (tools/deploy/build_osrs239_package.py).
+# package runs it (tools/deploy/build_package.py).
 $(BUILD)/ev_icons.o: ev_icons.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 

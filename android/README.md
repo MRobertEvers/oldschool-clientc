@@ -449,7 +449,7 @@ the Android 5.1 phone this lane is built on.
 
 ### What the server publishes
 
-`tools/deploy/build_osrs239_package.py --android` (the NUC's `~/torirs/build.sh` passes
+`tools/deploy/build_package.py --android` (the NUC's `~/torirs/build.sh` passes
 it) builds the client for `armeabi-v7a` and `arm64-v8a` into private object directories.
 It writes them, the data zip, and `latest.json` into `build-web/android/`, and signs
 `latest.json` with `~/torirs/android/gamepack-signing.key`, an EC P-256 key that exists

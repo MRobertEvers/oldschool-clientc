@@ -31,7 +31,7 @@ import java.util.zip.ZipInputStream;
  *
  * <h2>What the server publishes</h2>
  *
- * tools/deploy/build_osrs239_package.py --android builds the client for every
+ * tools/deploy/build_package.py --android builds the client for every
  * ABI from the same commit as the world it deploys, and serves under
  * https://torirs.mrobertevers.com/android/ (both sign-ins required):
  *

@@ -97,7 +97,7 @@ android {
             buildConfigField 'String', 'IAP_ORIGIN', '"https://auth.mrobertevers.com"'
             buildConfigField 'String', 'SERVER_HOST', '"torirs.mrobertevers.com"'
             /* What it boots: the server's manifest under a name that never
-             * changes (tools/deploy/build_osrs239_package.py writes it), and
+             * changes (tools/deploy/build_package.py writes it), and
              * the game pack published beside the web client. */
             buildConfigField 'String', 'MANIFEST', '"manifests/manifest_latest.ini"'
             buildConfigField 'String', 'GAMEPACK_PATH', '"/android/latest.json"'

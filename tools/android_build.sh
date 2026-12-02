@@ -11,7 +11,7 @@
 #   tools/android_build.sh prod  [--install]
 #       The PRODUCTION app, "ToriRS" (com.torirs.client.live): signs in to the
 #       IaP and the torirs gate, downloads the game pack the server publishes
-#       (tools/deploy/build_osrs239_package.py --android) and boots
+#       (tools/deploy/build_package.py --android) and boots
 #       manifests/manifest_latest.ini. No native code in the APK, so nothing is
 #       compiled here but Java; a new client is a server deploy, not a new APK.
 #       Writes build/android/ToriRS.apk, the file to sideload.

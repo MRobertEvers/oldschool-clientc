@@ -10,7 +10,7 @@
 # image's; bumping one alone is how a deploy dies with a GLIBC version error.
 FROM debian:bookworm
 
-# build-essential for cc/make; python3 because tools/deploy/build_osrs239_package.py
+# build-essential for cc/make; python3 because tools/deploy/build_package.py
 # is python and this image is also how a full Linux package gets staged; git
 # because that script stamps VERSION.txt from the repo.
 RUN apt-get update \

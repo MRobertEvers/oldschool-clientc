@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the osrs239 world into one deployable zip.
+"""Build one world (default osrs243, --world for another) into one deployable zip.
 
-    python tools/deploy/build_osrs239_package.py            # build + stage + zip
-    make -C src deploy-osrs239                               # the same
+    python tools/deploy/build_package.py            # build + stage + zip
+    make -C src deploy                              # the same
 
-The zip unpacks to a self-contained `torirs-osrs239/` that carries the five
+The zip unpacks to a self-contained `torirs-<world>/` that carries the five
 servers (docs/WEB_SERVERS.md) with nothing else installed:
 
     bin/torirsserver[.exe]      the game world, on the game port; hosts the
@@ -19,7 +19,7 @@ servers (docs/WEB_SERVERS.md) with nothing else installed:
                                 the rest to the IO server
     bin/io_server[.exe]         the page, POST /io cache reads, GET /boot/, JS5
     build-web/                  the emscripten client and its host page
-    cache.osrs239/              the pristine rev-239 cache both servers read
+    cache.<world>/              the world's pristine cache both servers read
     content/osrs-content/    the slice of the content tree the server opens
     manifests/                  the boot manifest, rewritten for this layout
     revconfig/, script/         what the page fetches through /boot/
@@ -67,20 +67,17 @@ REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "src"
 CONTENT = REPO / "OSRS-Content" / "osrs-content"
 SCRIPT_PACK = CONTENT / "server" / "scripts" / "build"
-# The world this package serves: osrs239 unless --world says otherwise
-# (osrs241 is the current revision). Every name below that says osrs239 --
-# the cache, the manifest, the revconfig, the scripts' text -- is rewritten to
-# it, so the templates keep their one spelling.
-WORLD = "osrs239"
-PACKAGE_NAME = "torirs-osrs239"
+# The world this package serves: the current revision, osrs243, unless --world
+# says otherwise. The cache, the manifest and the revconfig are named for it,
+# and the start scripts' templates take it as their {world} field.
+WORLD = "osrs243"
+PACKAGE_NAME = "torirs-osrs243"
 # A cache lane (--lane): ported/<lane>/cache baked over cache.<world> by
 # `make torirsserver-cache-<lane>` and shipped under the world's own cache name,
 # so the manifest and the servers' environment are the same with or without it.
 LANE = ""
 
 
-def for_world(text: str) -> str:
-    return text.replace("osrs239", WORLD).replace("Osrs239", WORLD.capitalize())
 IS_WINDOWS = os.name == "nt"
 EXE = ".exe" if IS_WINDOWS else ""
 
@@ -120,7 +117,7 @@ def make(targets: list[str], jobs: int) -> None:
             argv.append(f"-j{jobs}")
         argv += targets
     log("make " + " ".join(targets))
-    # Run from `make -C src deploy-osrs239` (or make.ps1 deploy-osrs239, which
+    # Run from `make -C src deploy` (or make.ps1 deploy, which
     # adds CC=gcc), the parent make's MAKEFLAGS would reach this sub-make and
     # its CC=gcc would win over the web lane's emcc: every wasm object then
     # fails on -sUSE_SDL=2. This is a fresh top-level make, not a child.
@@ -357,7 +354,7 @@ def stage_web(stage: Path) -> None:
 
 
 def write_manifest(stage: Path, game_port: int, ws_host: str, auth: str) -> None:
-    """manifests/manifest_osrs239.ini, rewritten for the package's layout:
+    """manifests/manifest_<world>.ini, rewritten for the package's layout:
     the cache beside it, a WebSocket transport on the game port, and the
     launcher-only [derived:*] blocks dropped. Comments and order survive."""
     src = REPO / "manifests" / f"manifest_{WORLD}.ini"
@@ -508,9 +505,9 @@ param(
     [switch]$Uninstall
 )
 $ErrorActionPreference = "Stop"
-$task = "TorirsOsrs239"
+$task = "Torirs{World}"
 $here = $PSScriptRoot
-$rules = @(@{{Name="torirs-osrs239 game"; Port=$GamePort}}, @{{Name="torirs-osrs239 web"; Port=$WebPort}})
+$rules = @(@{{Name="torirs-{world} game"; Port=$GamePort}}, @{{Name="torirs-{world} web"; Port=$WebPort}})
 
 if ($Uninstall) {{
     if (Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue) {{
@@ -552,9 +549,9 @@ Write-Host "task $task registered (at startup, as $user) and started"
 Write-Host "page: http://localhost:$WebPort/?args=--manifest,manifests/manifest_latest.ini"
 """
 
-README = r"""# torirs-osrs239
+README = r"""# torirs-{world}
 
-The osrs239 world, packaged: its five servers, the browser client, the cache
+The {world} world, packaged: its five servers, the browser client, the cache
 and the content the game reads. Unpack anywhere and run.
 
     ./run.sh                         macOS / Linux, foreground
@@ -566,7 +563,7 @@ unit or task) stops every server, the game first. Then open
 
     http://localhost:{web_port}/?args=--manifest,manifests/manifest_latest.ini
 
-`manifest_latest.ini` is a copy of `manifests/manifest_osrs239.ini` under a
+`manifest_latest.ini` is a copy of `manifests/manifest_{world}.ini` under a
 name the next revision keeps: link to it, not to the revision. The page dials
 the game server over a WebSocket at `ws_host:ws_port` from it
 ({ws_host}:{game_port}). Behind a reverse proxy
@@ -661,8 +658,8 @@ dies with the session. Either register the startup task (above) or create
 the supervisor outside the session:
 
     Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{{
-      CommandLine = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\torirs\osrs239\supervise.ps1'
-      CurrentDirectory = 'C:\torirs\osrs239' }}
+      CommandLine = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\torirs\{world}\supervise.ps1'
+      CurrentDirectory = 'C:\torirs\{world}' }}
 
 The firewall must admit whoever fronts it: install-windows-task.ps1 opens
 the two public ports for -Remote (default the 10.0.0.0/24 VPN and the local
@@ -882,7 +879,7 @@ def stage_android(stage: Path, jobs: int, sha: str, content_sha: str, date: str,
 TORIRSD_INI = """; torirsd.ini: every server of this world, started by ONE call --
 ; ./run.sh, run.cmd, supervise.ps1, or a single systemd unit running
 ; `bin/torirsd torirsd.ini` with KillMode=mixed. Written by the package
-; (tools/deploy/build_osrs239_package.py); see README.md "The servers".
+; (tools/deploy/build_package.py); see README.md "The servers".
 ;
 ; Started in this order, each answering on its `ready` port before the next;
 ; stopped in the reverse order (the game first, so it hands every character's
@@ -951,17 +948,18 @@ def write_daemon_config(stage: Path, game_port: int, web_port: int, gate_url: st
 def stage_scripts(stage: Path, game_port: int, web_port: int, ws_host: str,
                   sha: str, content_sha: str, date: str) -> None:
     fmt = dict(game_port=game_port, web_port=web_port, ws_host=ws_host,
-               sha=sha, content_sha=content_sha, date=date)
-    (stage / "run.cmd").write_text(for_world(RUN_CMD.format(**fmt)), encoding="utf-8", newline="\r\n")
-    (stage / "run.sh").write_text(for_world(RUN_SH.format(**fmt)), encoding="utf-8", newline="\n")
+               sha=sha, content_sha=content_sha, date=date,
+               world=WORLD, World=WORLD.capitalize())
+    (stage / "run.cmd").write_text(RUN_CMD.format(**fmt), encoding="utf-8", newline="\r\n")
+    (stage / "run.sh").write_text(RUN_SH.format(**fmt), encoding="utf-8", newline="\n")
     # Not .format: the shell's own braces would all need doubling. One
     # placeholder, the public host its invite links name.
     (stage / "torirsctl").write_text(
         TORIRSCTL.replace("@WS_HOST@", ws_host).replace("@WEB_PORT@", str(web_port)),
         encoding="utf-8", newline="\n")
-    (stage / "supervise.ps1").write_text(for_world(SUPERVISE_PS1.format(**fmt)), encoding="utf-8", newline="\r\n")
-    (stage / "install-windows-task.ps1").write_text(for_world(INSTALL_PS1.format(**fmt)), encoding="utf-8", newline="\r\n")
-    (stage / "README.md").write_text(for_world(README.format(**fmt)), encoding="utf-8")
+    (stage / "supervise.ps1").write_text(SUPERVISE_PS1.format(**fmt), encoding="utf-8", newline="\r\n")
+    (stage / "install-windows-task.ps1").write_text(INSTALL_PS1.format(**fmt), encoding="utf-8", newline="\r\n")
+    (stage / "README.md").write_text(README.format(**fmt), encoding="utf-8")
     (stage / "VERSION.txt").write_text(
         f"{PACKAGE_NAME}\ncommit={sha}\ncontent={content_sha}\nlane={LANE or '-'}\n"
         f"built={date}\nhost={platform.platform()}\n", encoding="utf-8")
@@ -1014,9 +1012,9 @@ def main() -> int:
     ap.add_argument("--android-apk", type=Path, default=None,
                     help="the prod APK to serve as /android/torirs.apk, for phones "
                          "whose app is too old for this game pack")
-    ap.add_argument("--world", default="osrs239",
+    ap.add_argument("--world", default="osrs243",
                     help="which world: its cache.<world>, manifests/manifest_<world>.ini and "
-                         "revconfig/<world> (default osrs239; osrs242 is current)")
+                         "revconfig/<world> (default osrs243, the current revision)")
     ap.add_argument("--lane", default="",
                     help="ship cache.<world>.<lane> (make torirsserver-cache-<lane>, baked "
                          "from ported/<lane>/cache) as cache.<world>; torirslive is the "

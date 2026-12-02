@@ -183,7 +183,7 @@ env = TORIRSSERVER_WORLD=world-1 ; this server only; repeatable
 ```
 
 An unknown key is an error, not a skipped line. The package writes its own
-`torirsd.ini` (`build_osrs239_package.py`), and its `run.sh`, `run.cmd`,
+`torirsd.ini` (`build_package.py`), and its `run.sh`, `run.cmd`,
 `supervise.ps1` and the NUC's systemd unit each run just `bin/torirsd
 torirsd.ini`. Fewer processes are a shorter file: `website_server --host
 io --host hiscores --host account` and a game with no `TORIRS_ACCOUNT_SERVER`
@@ -373,13 +373,13 @@ separately if the two ever split.
 ## Deploying it: one zip
 
 ```sh
-make -C src deploy-osrs239          # -> build/deploy/torirs-osrs239-<date>-<sha>.zip
-python tools/deploy/build_osrs239_package.py --skip-build   # restage what is built
+make -C src deploy                  # -> build/deploy/torirs-osrs243-<date>-<sha>.zip
+python tools/deploy/build_package.py --skip-build   # restage what is built
 ```
 
-`tools/deploy/build_osrs239_package.py` builds the script pack (if stale), the
+`tools/deploy/build_package.py` builds the script pack (if stale), the
 web client and the five servers with `torirsd`, then stages `bin/`, `build-web/`,
-`cache.osrs239/`, the slice of `OSRS-Content/osrs-content` torirsserver
+`cache.<world>/`, the slice of `OSRS-Content/osrs-content` torirsserver
 opens (not the 11 GB selftest corpus, and only the `.jm2` maps), the manifest
 rewritten for that layout, `revconfig/`, `script/`, `torirsd.ini` and start scripts, and zips
 it. The servers are native binaries, so run it on the OS that will host the

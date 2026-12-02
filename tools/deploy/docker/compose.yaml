@@ -17,8 +17,8 @@ services:
         # bind-mounted saves are read-only to the container. `id -u` in WSL.
         TORIRS_UID: ${TORIRS_UID:-1000}
         TORIRS_GID: ${TORIRS_GID:-1000}
-    image: torirs-osrs239-runtime:latest
-    container_name: torirs-osrs239
+    image: torirs-runtime:latest
+    container_name: torirs
 
     volumes:
       # The deployment, READ-ONLY. Read-only stops the container writing to its
