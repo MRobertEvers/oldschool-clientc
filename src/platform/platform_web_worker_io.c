@@ -13,6 +13,8 @@
 
 #include <rscache.h>
 
+#include "rscache_alloc.h"
+
 #include <assert.h>
 #include <stdint.h>
 
@@ -70,6 +72,61 @@ ToriPlatform_WorkerIO_Free(struct ToriPlatform_WorkerIO* backing)
     assert(!backing);
     (void)backing;
 }
+
+/* ---- the load executor's transport (platform_worker_io_exec.c) --------- */
+
+/* A JavaScript library function (platform_web_worker_io.js): queue the read
+ * on the pool; it lands through ToriPlatformWeb_WorkerIOExec_Land. */
+extern void
+ToriPlatformWeb_WorkerIOExec_Read(
+    struct ToriPlatform_WorkerIOExec* exec,
+    uint32_t token,
+    int table,
+    int archive);
+
+void
+ToriPlatform_WorkerIO_ReadRaw(
+    struct ToriPlatform_WorkerIO** backing,
+    char const* dir,
+    struct ToriPlatform_WorkerIOExec* exec,
+    uint32_t token,
+    int table,
+    int archive)
+{
+    assert(backing);
+    assert(dir);
+    assert(exec);
+    /* The connection and the pool are the script's: nothing held here. */
+    assert(!*backing);
+    (void)backing;
+    (void)dir;
+    ToriPlatformWeb_WorkerIOExec_Read(exec, token, table, archive);
+}
+
+#if defined(__EMSCRIPTEN__)
+/* Room for a landed container, in the allocator the executor frees it with. */
+EMSCRIPTEN_KEEPALIVE char*
+ToriPlatformWeb_WorkerIOExec_RawNew(int size)
+{
+    char* bytes;
+
+    assert(size > 0);
+    bytes = RSCACHE_MALLOC((size_t)size);
+    assert(bytes);
+    return bytes;
+}
+
+/* A pooled read for the executor landed: `bytes` (from RawNew) or NULL. */
+EMSCRIPTEN_KEEPALIVE void
+ToriPlatformWeb_WorkerIOExec_Land(
+    struct ToriPlatform_WorkerIOExec* exec,
+    uint32_t token,
+    char* bytes,
+    int size)
+{
+    ToriPlatform_WorkerIOExec_Landed(exec, token, bytes, size);
+}
+#endif
 
 /* What the scripts on either side call. */
 #if defined(__EMSCRIPTEN__)

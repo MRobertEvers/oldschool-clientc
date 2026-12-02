@@ -123,17 +123,18 @@ store_open(
 }
 #endif
 
-/* The stored container, or NULL: not stored (no idx record, an empty one, or
- * a read the sector checks refused). */
-static void*
-store_read(
+/* The stored container (RSCACHE_MALLOC'd, the caller's) and its size, or
+ * NULL: not stored (no idx record, an empty one, or a read the sector checks
+ * refused). */
+static char*
+store_read_raw(
     struct ToriPlatform_WorkerIO* store,
     int table,
-    int archive)
+    int archive,
+    int* size)
 {
     struct RSCache_Dat2DiskIndexRecord record;
     struct RSCache_Dat2DiskArchive raw;
-    void* block;
 
     assert(table >= 0);
     assert(table < STORE_TABLES);
@@ -157,9 +158,36 @@ store_read(
     memset(&raw, 0, sizeof(raw));
     if( RSCache_Dat2DiskDat2FileReadArchive(store->dat2, table, archive, record.sector, record.length, &raw) != 0 )
         return NULL;
-    block = TaskWorker_BlockCopy(raw.data, raw.data_size);
-    RSCACHE_FREE(raw.data);
+    *size = raw.data_size;
+    return raw.data;
+}
+
+/* The stored container as a TaskWorker block (a half's store read), or NULL. */
+static void*
+store_read(
+    struct ToriPlatform_WorkerIO* store,
+    int table,
+    int archive)
+{
+    int size = 0;
+    char* raw = store_read_raw(store, table, archive, &size);
+    void* block;
+
+    if( !raw )
+        return NULL;
+    block = TaskWorker_BlockCopy(raw, size);
+    RSCACHE_FREE(raw);
     return block;
+}
+
+static struct ToriPlatform_WorkerIO*
+store_new(char const* dir)
+{
+    struct ToriPlatform_WorkerIO* store = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*store));
+
+    assert(store);
+    snprintf(store->dir, sizeof(store->dir), "%s", dir);
+    return store;
 }
 
 void
@@ -176,16 +204,36 @@ ToriPlatform_WorkerIO_Read(
     assert(backing);
     assert(config);
     if( !*backing )
-    {
-        *backing = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(**backing));
-        assert(*backing);
-        snprintf((*backing)->dir, sizeof((*backing)->dir), "%s", config->dir);
-    }
+        *backing = store_new(config->dir);
     (*backing)->reads++;
     /* dat2 only: the dat1 store has no per-record address (its pairs send
      * the record). */
     TaskWorker_ProgramStoreLanded(
         program, id, flags == 0 && config->epoch == RSCACHE_EPOCH_DAT2 ? store_read(*backing, table, archive) : NULL);
+}
+
+/* The load executor's transport (platform_worker_io_exec.c): the same handles
+ * and the same read, answered inside the call. */
+void
+ToriPlatform_WorkerIO_ReadRaw(
+    struct ToriPlatform_WorkerIO** backing,
+    char const* dir,
+    struct ToriPlatform_WorkerIOExec* exec,
+    uint32_t token,
+    int table,
+    int archive)
+{
+    int size = 0;
+    char* raw;
+
+    assert(backing);
+    assert(dir);
+    assert(exec);
+    if( !*backing )
+        *backing = store_new(dir);
+    (*backing)->reads++;
+    raw = store_read_raw(*backing, table, archive, &size);
+    ToriPlatform_WorkerIOExec_Landed(exec, token, raw, raw ? size : 0);
 }
 
 int

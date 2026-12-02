@@ -25,8 +25,10 @@
  *
  * Reads are POOLED (below): every read asked before the thread's current
  * task ends is read in one go, and each answers after an await, through
- * _TaskWorker_ProgramStoreLanded; then Module.torirsWorkerIOLanded runs once
- * for the pool: the worker's turn loop (torirs_worker.js) or the page's pump
+ * _TaskWorker_ProgramStoreLanded (a program's half) or
+ * _ToriPlatformWeb_WorkerIOExec_Land (the load executor,
+ * platform_worker_io_exec.c); then Module.torirsWorkerIOLanded runs once for
+ * the pool: the worker's turn loop (torirs_worker.js) or the page's pump
  * (platform_worker_web.js).
  */
 mergeInto(LibraryManager.library, {
@@ -86,8 +88,11 @@ mergeInto(LibraryManager.library, {
     batches: 0,
     reads: 0,
 
-    queue: function (program, id, table, archive, flags) {
-      this.pending.push({ program: program, id: id, table: table, archive: archive, flags: flags });
+    /* A read for a program's half (`program`, `id`) or, with `exec` set, for
+     * the load executor (platform_worker_io_exec.c: `exec`, `token`). Both
+     * share the pool. */
+    queue: function (program, id, table, archive, flags, exec) {
+      this.pending.push({ program: program, id: id, table: table, archive: archive, flags: flags, exec: exec | 0 });
       this.reads++;
       if (this.flushQueued) { return; }
       this.flushQueued = true;
@@ -109,7 +114,8 @@ mergeInto(LibraryManager.library, {
       const io = Module.torirsWorkerIO;
       const done = (rows) => {
         for (let i = 0; i < reads.length; i++) {
-          this.land(reads[i].program, reads[i].id, rows ? rows[i] : null);
+          if (reads[i].exec) { this.landExec(reads[i].exec, reads[i].id, rows ? rows[i] : null); }
+          else { this.land(reads[i].program, reads[i].id, rows ? rows[i] : null); }
         }
         if (typeof Module.torirsWorkerIOLanded === 'function') { Module.torirsWorkerIOLanded(); }
       };
@@ -174,11 +180,29 @@ mergeInto(LibraryManager.library, {
       }
       _TaskWorker_ProgramStoreLanded(program, id >>> 0, ptr);
     },
+
+    /* The load executor's read: the raw container in the executor's
+     * allocator, or none (not stored: the executor answers NOT_RESIDENT). */
+    landExec: function (exec, token, bytes) {
+      let ptr = 0;
+      let size = 0;
+      if (bytes && bytes.length) {
+        size = bytes.length;
+        ptr = _ToriPlatformWeb_WorkerIOExec_RawNew(size);
+        HEAPU8.set(bytes, ptr);
+      }
+      _ToriPlatformWeb_WorkerIOExec_Land(exec, token >>> 0, ptr, size);
+    },
   },
 
   ToriPlatformWeb_WorkerIO_Read__deps: ['$TORIRS_WORKER_IO'],
   ToriPlatformWeb_WorkerIO_Read: function (program, id, table, archive, flags) {
     TORIRS_WORKER_IO.queue(program, id, table, archive, flags);
+  },
+
+  ToriPlatformWeb_WorkerIOExec_Read__deps: ['$TORIRS_WORKER_IO'],
+  ToriPlatformWeb_WorkerIOExec_Read: function (exec, token, table, archive) {
+    TORIRS_WORKER_IO.queue(0, token >>> 0, table, archive, 0, exec);
   },
 
   ToriPlatformWeb_WorkerIO_Batches__deps: ['$TORIRS_WORKER_IO'],
