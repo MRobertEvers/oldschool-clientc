@@ -2286,6 +2286,10 @@ es3_compact_static_group(struct TRSPK_Renderer_ES3* renderer)
     result = trspk_modelarena_gc(arena);
     if( result.did_compact )
         es3_rebuild_static_pose_table(renderer);
+    /* And the CPU pages past the cache's end go back, as its GPU pages do at
+     * the next upload (trspk_bake_pages_trim): kept, the copy would hold its
+     * high-water mark for the renderer's life. */
+    (void)trspk_vbo_trim_pages(arena->vbo);
 }
 
 static bool

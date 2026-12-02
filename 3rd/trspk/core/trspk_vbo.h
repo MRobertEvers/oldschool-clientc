@@ -118,6 +118,12 @@ trspk_vbo_release_pages_below(
 uint32_t
 trspk_vbo_resident_pages(const struct TRSPK_VBO* vbo);
 
+/* Give back the pages past the one holding the last vertex (a compaction
+ * lowered vertex_count): the storage shrinks to what the buffer holds, at
+ * least one page. Returns how many went. Not a transient VBO. */
+uint32_t
+trspk_vbo_trim_pages(struct TRSPK_VBO* vbo);
+
 /*
  * Told when a VBO's pages pass another TRSPK_VBO_REPORT_PAGES: which buffer,
  * how many pages, how many bytes. Paged storage never makes one big block,
