@@ -452,6 +452,35 @@ rs_cs2_npc_head_ready(
     return true;
 }
 
+/*
+ * The string a script hands a text op, its text templates expanded as the
+ * reference expands them inside the op before storing or measuring it
+ * (game/cs2_text_template.h; deob Statics.java 4420-4446, method10030):
+ * `<int_0=12><int_1=223>Completed: <int_0:spacer>/<int_1:spacer>` is
+ * "Completed: 12/223". Text with no tag is handed back as it is; otherwise
+ * the answer lives in the host's buffer until the next text op. The pronoun
+ * is the reference's with no local appearance (method1936: 2): the client
+ * does not keep the local player's pronoun.
+ */
+static char const*
+rs_cs2_expand_text(
+    struct RS_CS2Host* host,
+    char const* text,
+    size_t len,
+    size_t* out_len)
+{
+    assert(host);
+    assert(text || len == 0);
+    assert(out_len);
+    if( !CS2TextTemplate_HasTag(text, len) )
+    {
+        *out_len = len;
+        return text ? text : "";
+    }
+    *out_len = CS2TextTemplate_Expand(text, len, 2, host->local_player_name, &host->text_template);
+    return host->text_template.text;
+}
+
 /* CC/IF_SETOP: the op text arrives as the VM's string, length and all, and is
  * stored as a UITree_String -- copied, not measured, not padded. */
 static void
@@ -459,10 +488,10 @@ rs_cs2_apply_op(
     struct UITree* tree,
     int component_id,
     int index,
-    struct CS2VM2_Str const* str)
+    char const* text,
+    size_t len)
 {
     int32_t idx;
-    char const* const text = CS2VM2_StrText(str);
     assert(tree);
     if( index < 1 || index > UITREE_MENU_OPTION_SLOTS )
         return;
@@ -472,7 +501,7 @@ rs_cs2_apply_op(
     UITree_StringSet(
         &UITree_MenuOptionsMutIn(tree, &tree->components[idx])->ops[index - 1],
         text,
-        CS2VM2_StrLen(str));
+        len);
     /* TORIRS_OPS_DEBUG=1: which script wrote which verb onto which component.
      * The rev-230 inventory's rows are entirely script-assigned, so a wrong or
      * missing verb there is invisible until the menu is opened. */
@@ -528,7 +557,8 @@ rs_cs2_apply_op_submenu(
     int component_id,
     int op_index,
     int sub_index,
-    struct CS2VM2_Str const* text)
+    char const* text,
+    size_t len)
 {
     int32_t idx;
     assert(tree);
@@ -544,8 +574,8 @@ rs_cs2_apply_op_submenu(
         UITree_MenuOptionsMutIn(tree, &tree->components[idx]),
         op_index,
         sub_index,
-        CS2VM2_StrText(text),
-        CS2VM2_StrLen(text));
+        text,
+        len);
     UITree_MarkNodeDirty(tree, idx);
 }
 
@@ -2466,6 +2496,7 @@ RS_CS2Host_Free(struct RS_CS2Host* host)
     RS_GroupStore_Free(&host->groups);
     ToriMem_Free(ToriMem_Script(), host->trading_post.offers);
     memset(&host->trading_post, 0, sizeof(host->trading_post));
+    CS2TextTemplate_BufFree(&host->text_template);
     RS_WorldMap_Free(host->worldmap);
     host->worldmap = NULL;
     ToriMem_Free(ToriMem_Script(), host->item_search_results);
@@ -2679,7 +2710,11 @@ exec_para_height(
     int is_width)
 {
     int result = 0;
-    char const* text = request_text ? request_text : "";
+    size_t len = 0;
+    /* Measured as the reference measures it: expanded first (Statics.java
+     * 54365, 54378). */
+    char const* text =
+        rs_cs2_expand_text(host, request_text, request_text ? strlen(request_text) : 0, &len);
     if( text[0] != '\0' )
     {
         struct CacheProvider* provider = rs_cs2_provider(host);
@@ -9398,8 +9433,13 @@ exec_chat(
         /* A script's own line, on the game channel -- `mes` is how the
          * cache's scripts talk to the player, and it lands in the same store
          * as a server message and wakes the same rebuild. */
-        RS_CS2Host_ChatAdd(host, RS_CHAT_TYPE_GAME, NULL, NULL, text ? text : "");
+    {
+        /* Expanded as the reference expands it (Statics.java 47696). */
+        size_t len = 0;
+        RS_CS2Host_ChatAdd(host, RS_CHAT_TYPE_GAME, NULL, NULL,
+            rs_cs2_expand_text(host, text, text ? strlen(text) : 0, &len));
         return CS2VM_EXECNO_OK;
+    }
 
     case CS2_OP_STAFFMODLEVEL:
         /* The login response's staffModLevel, but only a moderator's: the deob
@@ -9835,6 +9875,8 @@ exec_widget_set_text(
     int component_id,
     char const* text)
 {
+    size_t len = 0;
+    text = rs_cs2_expand_text(host, text, text ? strlen(text) : 0, &len);
 #if UITREE_CLICK_DEBUG
     TORIRS_LOG("uitree_click: SETTEXT component_id=%d text=\"%.48s\"\n",
         component_id,
@@ -9989,7 +10031,9 @@ exec_widget_set_op(
     int index,
     struct CS2VM2_Str const* text)
 {
-    rs_cs2_apply_op(rs_cs2_tree(host), component_id, index, text);
+    size_t len = 0;
+    char const* const shown = rs_cs2_expand_text(host, CS2VM2_StrText(text), CS2VM2_StrLen(text), &len);
+    rs_cs2_apply_op(rs_cs2_tree(host), component_id, index, shown, len);
     return CS2VM_EXECNO_OK;
 }
 
@@ -9999,8 +10043,9 @@ exec_widget_set_op_base(
     int component_id,
     struct CS2VM2_Str const* text)
 {
-    (void)UITree_ApplyOpBaseLen(
-        rs_cs2_tree(host), component_id, CS2VM2_StrText(text), CS2VM2_StrLen(text));
+    size_t len = 0;
+    char const* const shown = rs_cs2_expand_text(host, CS2VM2_StrText(text), CS2VM2_StrLen(text), &len);
+    (void)UITree_ApplyOpBaseLen(rs_cs2_tree(host), component_id, shown, len);
     return CS2VM_EXECNO_OK;
 }
 
@@ -10025,8 +10070,9 @@ exec_widget_set_target_verb(
     int component_id,
     struct CS2VM2_Str const* text)
 {
-    (void)UITree_ApplyTargetVerbLen(
-        rs_cs2_tree(host), component_id, CS2VM2_StrText(text), CS2VM2_StrLen(text));
+    size_t len = 0;
+    char const* const shown = rs_cs2_expand_text(host, CS2VM2_StrText(text), CS2VM2_StrLen(text), &len);
+    (void)UITree_ApplyTargetVerbLen(rs_cs2_tree(host), component_id, shown, len);
     return CS2VM_EXECNO_OK;
 }
 
@@ -10038,8 +10084,9 @@ exec_widget_set_op_submenu(
     int sub_index,
     struct CS2VM2_Str const* text)
 {
-    rs_cs2_apply_op_submenu(
-        rs_cs2_tree(host), component_id, op_index, sub_index, text);
+    size_t len = 0;
+    char const* const shown = rs_cs2_expand_text(host, CS2VM2_StrText(text), CS2VM2_StrLen(text), &len);
+    rs_cs2_apply_op_submenu(rs_cs2_tree(host), component_id, op_index, sub_index, shown, len);
     return CS2VM_EXECNO_OK;
 }
 

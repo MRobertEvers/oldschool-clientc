@@ -587,6 +587,38 @@ test_value_ops(void)
     fixture_free(&fx);
 }
 
+/* ---- text templates ------------------------------------------------------ */
+
+/* IF_SETTEXT stores the text with its templates expanded, as the reference
+ * does inside the op (deob Statics.java 40806, method10030): the quest list's
+ * "Completed:" line (script 5995) read "Completed: /" while they were kept. */
+static void
+test_text_template(void)
+{
+    struct Fixture fx;
+    struct CS2VM_HostRequest request;
+    int32_t idx;
+    char const* text;
+
+    printf("TEST: a text op expands the script's text templates\n");
+    fixture_init(&fx);
+    (void)GroupMount_Inline(&fx.app.host, GROUP, -1);
+    idx = UITree_FindByComponentId(fx.app.tree, (GROUP << 16) | TEXT_CHILD);
+    TEST_ASSERT(idx >= 0, "a node to set the text on");
+
+    memset(&request, 0, sizeof(request));
+    request.kind = CS2VM_HOST_REQUEST_IF_SETTEXT;
+    request.u.IF_SETTEXT.component_id = (GROUP << 16) | TEXT_CHILD;
+    request.u.IF_SETTEXT.text =
+        CS2VM2_StrDup(fx.thread, "<int_0=12><int_1=1234>Completed: <int_0:spacer>/<int_1:spacer>");
+    TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "IF_SETTEXT answers");
+    text = idx >= 0 ? fx.app.tree->components[idx].u.rs_text.text : NULL;
+    TEST_ASSERT(text && strcmp(text, "Completed: 12/1,234") == 0, "the node holds \"Completed: 12/1,234\"");
+    if( text )
+        printf("  text: \"%s\"\n", text);
+    fixture_free(&fx);
+}
+
 static void
 test_the_assert(void)
 {
@@ -631,6 +663,7 @@ main(void)
     test_late_font();
     test_gosub_absent_is_an_error();
     test_value_ops();
+    test_text_template();
     test_the_assert();
     if( g_failures )
     {

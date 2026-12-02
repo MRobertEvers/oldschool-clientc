@@ -1077,7 +1077,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/toridraw_sprite_from_torirs.c \
 	engine/toridraw_font_from_torirs.c \
 	engine/toridraw_model_from_torirs.c \
-	game/rs_cs2_host.c game/rs_cs2_client_ops.c game/rs_cs2_social_ops.c game/rs_cs2_market_ops.c game/rs_clan.c game/rs_group_store.c game/rs_friends_chat.c game/task_cs2_run.c game/rs_cs2_dispatch.c game/cs2_harness.c game/content_test.c game/content_test_sailing.c game/rs_minimenu_build.c \
+	game/rs_cs2_host.c game/cs2_text_template.c game/rs_cs2_client_ops.c game/rs_cs2_social_ops.c game/rs_cs2_market_ops.c game/rs_clan.c game/rs_group_store.c game/rs_friends_chat.c game/task_cs2_run.c game/rs_cs2_dispatch.c game/cs2_harness.c game/content_test.c game/content_test_sailing.c game/rs_minimenu_build.c \
 	game/rs_minimenu_world.c \
 	game/task_gameproto_exec.c game/task_exec_entity_info.c game/task_entity_assets.c game/rs_entity_sync.c game/rs_audio.c \
 	game/rs_entity_apply.c game/rs_loc_tasks.c \
@@ -2414,6 +2414,15 @@ test-cs2-triggerop: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_triggeroplocal_test \
 		cs2vm2/test/triggeroplocal_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_triggeroplocal_test
+
+# The reference's text templates (game/cs2_text_template.h): <int_0=..>
+# variables, their formats, str/bool/long/switch/cond and text_pronoun, as
+# the text ops expand them. Own .PHONY line, as the targets below have.
+.PHONY: test-cs2-text-template
+test-cs2-text-template: $(OBJ_DIR)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_text_template_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
+		game/cs2_text_template.c game/test/cs2_text_template_test.c $(LDFLAGS)
+	./$(OBJ_DIR)/cs2_text_template_test$(PLATFORM_EXE_SUFFIX)
 
 test-cs2-dialect: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_opcode_dialect_test \
