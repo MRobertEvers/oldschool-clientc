@@ -198,7 +198,7 @@ cp "$SCRATCH/pack/loc.alloc" "$SCRATCH/loc.alloc.saved"
 cp "$SCRATCH/pack/loc.client" "$SCRATCH/loc.client.saved"
 
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_two > "$SCRATCH/copy2.log" 2>&1 || true
-contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 70001" \
+contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 64001" \
     "a second copy takes the next id"
 "$CTL" --port "$PORT" undo > "$SCRATCH/copy_undo.log" 2>&1 || true
 contains "$SCRATCH/copy_undo.log" "undo " "undo answers"
@@ -484,7 +484,9 @@ LCTL changes > "$SCRATCH/changes1.log" 2>&1 || true
 contains "$SCRATCH/changes1.log" "1 modified, 0 added, 0 deleted" "changes: the saved square"
 contains "$SCRATCH/changes1.log" "M maps/$SQUARE_JM2" "by path"
 LCTL publish-new review > "$SCRATCH/pub_new.log" 2>&1 || true
-contains "$SCRATCH/pub_new.log" "publish done: published 1 file(s) to review" "publish-new makes the lane and writes into it"
+# publish-new is a promote (71359c9eb): it says what exists where now.
+contains "$SCRATCH/pub_new.log" "publish done: lane review made with 1 file(s); this lane (work) is unchanged" \
+    "publish-new makes the lane and writes into it"
 check "$( [ -f "$LANE_REPO/build/lanes/review/content/maps/$SQUARE_JM2" ] && [ ! -L "$LANE_REPO/build/lanes/review/content/maps/$SQUARE_JM2" ] && echo 1 )" \
     "the new lane holds the square as a real file"
 check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" = "$BASE_SUM" ] && echo 1 )" "publishing to a lane leaves the tree alone"
