@@ -546,8 +546,12 @@ enum
      * (skill_farming/configs/farming_state.varp, 9720..9752) passed 9728: the
      * special trees' disease rolls and the cactus, mushroom and belladonna
      * patches aborted on PUSH_VARP ("varp 9742 is outside the mock's range").
+     *
+     * Raised 3456 -> 3584 when the quest-XP ledger took 9855, the last id
+     * below the old ceiling, and the thieving stun's movement clock
+     * (skill_thieving/configs/thieving_stunned.varp) was allocated 9856.
      */
-    TORIRSSERVER_VARP_SERVER_HEADROOM = 3456,
+    TORIRSSERVER_VARP_SERVER_HEADROOM = 3584,
     TORIRSSERVER_VARP_COUNT = TORIRSSERVER_VARP_CACHE_MAX + TORIRSSERVER_VARP_SERVER_HEADROOM,
     /*
      * World-shared variables — `%name` resolving to SSC_SYM_VARS, one value per
