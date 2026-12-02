@@ -15276,8 +15276,8 @@ handle_message_private(
     if( !ToriRSServer_FriendsSocialGate(player) )
         return;
 
-    /* The packed cap above bounds the bytes, not the characters: 255 bytes of
-     * three-bit codes are 680 of them. The chatbox sends at most
+    /* The packed cap above bounds the bytes, not the characters: content's 100
+     * bytes of three-bit codes are 266 of them. The chatbox sends at most
      * CHAT_HUFFMAN_TEXT_MAX, so that is what is read; a longer line, which only
      * a modified client sends, is cut there as the client's own reader cuts
      * its (deob Statics.method6719). Everything packed again from here on is
