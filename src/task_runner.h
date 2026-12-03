@@ -90,9 +90,18 @@ struct TaskRunner
     int had_work;
     /** Did the last Step (or any pass of the last SettleFrame) run anything? */
     int progressed;
-    /* What the task asked to be drawn, valid only while the last Step
-     * returned TASK_RUNNER_RENDER. */
+    /*
+     * What the last task to ask for a frame asked to be drawn, held until the
+     * next request replaces it. The boot bar and the post-login screen read it
+     * on every frame, long after the asking task has moved on or been freed,
+     * so `render.caption` points at `render_caption`, the runner's own copy,
+     * never at the task's words: Task_Dat2Preload's caption is a buffer in
+     * the task, and once the preload ended the bar drew whatever the
+     * allocator had put in its place (a cold-cache boot on Android,
+     * 2026-12-03: a line of wrong glyphs where "Loading sprites - 37%" was).
+     */
     struct ToriRS_RenderRequest render;
+    char render_caption[128];
     /** A task on this (the main) queue asked for a frame (TASK_RUNNER_RENDER)
      *  and the owner has not yet said a frame was shown since
      *  (TaskRunner_RenderShown). The request means "show a frame before I am
@@ -886,6 +895,11 @@ TaskRunner_Step(struct TaskRunner* runner)
             if( stat == TORIRS_ASYNCIO_STAT_RENDER )
             {
                 runner->render = task->render;
+                runner->render_caption[0] = '\0';
+                if( task->render.caption )
+                    snprintf(
+                        runner->render_caption, sizeof(runner->render_caption), "%s", task->render.caption);
+                runner->render.caption = runner->render_caption;
                 render = 1;
             }
             else if( stat == TORIRS_ASYNCIO_STAT_SPENT )
