@@ -9,10 +9,11 @@ void
 RS_ClientScriptQueue_Init(struct RS_ClientScriptQueue* queue)
 {
     assert(queue);
-    queue->items =
-        ToriMem_Calloc(ToriMem_Script(), RS_CLIENTSCRIPT_QUEUE_INITIAL, sizeof(*queue->items));
-    assert(queue->items);
-    queue->capacity = RS_CLIENTSCRIPT_QUEUE_INITIAL;
+    /* Empty until the first held script (RS_ClientScriptQueue_Hold): 64 slots
+     * of ~8 KB each are half a megabyte a revision that never sends
+     * RUNCLIENTSCRIPT -- every CS1 one -- would hold for nothing. */
+    queue->items = NULL;
+    queue->capacity = 0;
     queue->head = 0;
     queue->count = 0;
     queue->held_since_cycle = 0;
@@ -43,7 +44,7 @@ RS_ClientScriptQueue_Reset(struct RS_ClientScriptQueue* queue)
 static void
 clientscript_queue_grow(struct RS_ClientScriptQueue* queue)
 {
-    int const capacity = queue->capacity * 2;
+    int const capacity = queue->capacity > 0 ? queue->capacity * 2 : RS_CLIENTSCRIPT_QUEUE_INITIAL;
     struct PktRunClientScript* items;
 
     assert(capacity <= RS_CLIENTSCRIPT_QUEUE_CEILING);
@@ -64,10 +65,8 @@ RS_ClientScriptQueue_Hold(
     uint32_t cycle)
 {
     assert(queue);
-    assert(queue->items);
     assert(request);
     assert(queue->head >= 0);
-    assert(queue->head < queue->capacity);
 
     if( queue->count >= queue->capacity )
         clientscript_queue_grow(queue);

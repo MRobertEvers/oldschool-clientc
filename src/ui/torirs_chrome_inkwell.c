@@ -211,14 +211,26 @@ ToriRSInkwell_SetDensity(int density)
     assert(density <= TORIRS_INKWELL_DENSITY_MAX);
 
     size = TORIRS_INKWELL_POINTS * density;
-    if( s_atlas && size == s_size )
+    if( size == s_size )
         return; /* the common call: every frame, same display, nothing to do */
 
+    /* The size only: the atlas is drawn by the first frame anyone asks for
+     * (ToriRSInkwell_Frame) -- a client whose interfaces use no ink (LostCity)
+     * never holds its 750 KB. A new density drops an atlas drawn at the old. */
     ToriMem_Free(ToriMem_Ui(), s_atlas);
-    s_atlas = ToriMem_Alloc(ToriMem_Ui(), 
+    s_atlas = NULL;
+    s_size = size;
+}
+
+static void
+inkwell_draw_atlas(void)
+{
+    int const size = s_size;
+
+    assert(size > 0); /* ToriRSInkwell_SetDensity was never called */
+    s_atlas = ToriMem_Alloc(ToriMem_Ui(),
         (size_t)TORIRS_INKWELL_ATLAS_COUNT * (size_t)size * (size_t)size * sizeof(*s_atlas));
     assert(s_atlas);
-    s_size = size;
 
     for( int st = 0; st < TORIRS_INKWELL_STYLE_COUNT; st++ )
         for( int c = 0; c < TORIRS_INKWELL_COLOUR_COUNT; c++ )
@@ -241,7 +253,8 @@ ToriRSInkwell_Size(void)
 uint32_t const*
 ToriRSInkwell_Frame(int style, int colour, int frame)
 {
-    assert(s_atlas); /* ToriRSInkwell_SetDensity was never called */
+    if( !s_atlas )
+        inkwell_draw_atlas();
     assert(style >= 0 && style < TORIRS_INKWELL_STYLE_COUNT);
     assert(colour >= 0 && colour < TORIRS_INKWELL_COLOUR_COUNT);
     assert(frame >= 0 && frame < TORIRS_INKWELL_FRAMES);
