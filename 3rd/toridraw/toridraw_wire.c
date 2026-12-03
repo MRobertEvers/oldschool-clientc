@@ -236,7 +236,10 @@ td_wire_model_put(
         head.animaya_group_counts = NULL;
         head.animaya_groups = NULL;
         head.animaya_scales = NULL;
-        head.arrays_block = m->arrays_block ? (void*)(uintptr_t)1 : NULL;
+        /* Only a whole model travels carved; a lent placement's private half
+         * travels as separate arrays whatever its sender packed it in, and
+         * arrives as separate arrays (td_wire_model_get). */
+        head.arrays_block = with_faces && m->arrays_block ? (void*)(uintptr_t)1 : NULL;
         ToriDraw_WirePut(out, &head, sizeof(head));
     }
 #define TD_WIRE_PUT(field, bytes, face)                                                            \
@@ -349,8 +352,8 @@ ToriDraw_WireModelPutPrivate(
     struct ToriDraw_WireOut* out,
     struct ToriDraw_Model const* model)
 {
-    /* A lent placement's private half is never carved. */
-    assert(!model->arrays_block);
+    /* A lent placement's private half may be packed on this side
+     * (ToriDraw_SharedFacesStoreClone); it is written as separate arrays. */
     td_wire_model_put(out, model, 0);
 }
 
