@@ -1464,6 +1464,59 @@ that layout. A lane on another format refuses the flag at parse time.
   [`3rd/toridraw/toridraw.c`](../3rd/toridraw/toridraw.c) (scratch views),
   [`src/render/torirs_frame.c`](../src/render/torirs_frame.c)
   (`ToriRS_FrameBeginWorldOnly`)
+- **Since 2026-12-03** the lane is renderer-independent
+  ([`platform_androidarmv7_renderer_dualcore.c`](../src/platform/platform_androidarmv7_renderer_dualcore.c));
+  the file named above is now the GLES2 adapter, and the GLES3 painter is the
+  lane's second user (ANDROID-GLES3-DUALCORE-001). The worker no longer
+  replays the bus: the draw translates each pass into a feed the worker reads,
+  and the frame bus prepares every pose on the draw thread before it publishes
+  the command (`ToriRS_Frame::prepare_gpu_poses`), so the worker only reads
+  models.
+
+### ANDROID-GLES3-DUALCORE-001 - The GLES3 painter on the same dual-core lane
+
+- **Status:** Opt-in contract
+- **Applies to:** Android kind 11 (the GLES3 painter) under `--gles3-dualcore`,
+  or with the saved Dual-core setting on (device option 37,
+  `RS_CS2_DEVICEOPTION_DUAL_CORE`; Client Settings' "Dual-core renderer" row, shown
+  under kinds 3 and 11 only). `TORIRS_HAVE_GLES3_DUALCORE`, the android lane
+  only. Default OFF.
+- **Behavior:** Exactly ANDROID-GLES2-002's lane, the same code: one
+  `platform_androidarmv7_renderer_dualcore.c` drives either core through a
+  table of the renderer's own steps (`ToriPlatformAndroid_Renderer_DualCore_Ops`:
+  frame begin/commands/end/prefill, execute, prefetch, the stage-source
+  hook). The ES3 adapter
+  ([`platform_androidarmv7_renderer_opengles3_dualcore.c`](../src/platform/platform_androidarmv7_renderer_opengles3_dualcore.c))
+  installs an `ES3ModelStageSource` on the core for the frame;
+  `es3p_draw_model` consults it before its first early return, as
+  `es2p_draw_model` does, and with it out the GLES3 painter is the `--gles3`
+  lane. The depth and OSRS ES3 renderers have no adapter (the depth consumer
+  keys poses on "no source installed" and was never run under one); the
+  adapter asserts a painter.
+- **Ordering (the same contract as ANDROID-GLES2-002, held by the same
+  code):** the worker is woken from `es3p_begin_3d`'s `begin_3d` hook, after
+  the frame's scene events; every pose is prepared by the frame bus on the
+  draw thread before its command is published to the feed (release), so
+  the worker never writes a model; results and face orders are published
+  with a release and read with an acquire; the worker is joined before
+  `ToriRS_FrameEnd` (pending poses freed there) and before
+  `es3p_render_frame_prefill` (the world build's bake). `take` is asked for
+  every DRAW_MODEL in dispatch order, before any early return, so results
+  pair with asks by count.
+- **Sharing the second core:** main tells the lane every frame whether the
+  world rebuild's job runs on the platform worker thread
+  (`WorldRebuildJob_Threaded`); while it does, the lane draws inline and its
+  worker sleeps (`<P>_HOLD=0` ignores it). See logs/taskq/gles3_dualcore/NOTES.md
+  for what was measured.
+- **Verification:** the stage test as ANDROID-GLES2-002. On device:
+  `TORIRS_GLES3_DUALCORE_DEBUG=1` (the `gles3-dualcore:` line), `TORIRS_GLES3_DUALCORE=0`
+  the control arm, and `TORIRS_GLES3_DUALCORE_ENABLED_AB=1` alternates dual and
+  inline every 300 frames of one launch, naming the arm on each line.
+- **Sources:**
+  [`src/platform/platform_androidarmv7_renderer_dualcore.c`](../src/platform/platform_androidarmv7_renderer_dualcore.c),
+  [`src/platform/platform_androidarmv7_renderer_opengles3_dualcore.c`](../src/platform/platform_androidarmv7_renderer_opengles3_dualcore.c),
+  [`3rd/trspk/es3/es3_core.h`](../3rd/trspk/es3/es3_core.h) (`ES3ModelStageSource`),
+  [`src/main/main_renderer_gles3.c`](../src/main/main_renderer_gles3.c) (`gles3_dualcore_follow`)
 
 ### ANDROID-AUDIO-001 - The device is OpenSL ES, and it stops with the activity
 

@@ -31,6 +31,7 @@
  * Build/run: make -C src test-gles2-dualcore-stage
  */
 #include "platform/platform_androidarmv7_renderer_opengles2_dualcore_stage.h"
+#include "mem/torirs_mem.h"
 
 #include "toridraw.h"
 #include "toridraw_model.h"
@@ -1106,11 +1107,15 @@ main(void)
 {
     /* The trig and hsl tables the projection reads. */
     ToriDraw_Init();
+    /* The arena allocates from the renderer group, as it does under a
+     * running renderer; without one ToriMem aborts on the first BeginFrame. */
+    ToriMem_RendererBegin();
     case_acquired_prefix();
     case_batched_feed();
     case_concurrent_prefix();
     run_tier("small", TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER);
     run_tier("full", TORIDRAW_SCENE_FULL | TORIDRAW_SCENE_MODEL_ZBUFFER);
+    ToriMem_RendererEnd();
     if( failures )
     {
         fprintf(stderr, "%d failure(s)\n", failures);
