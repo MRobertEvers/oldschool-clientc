@@ -565,8 +565,9 @@ apply_env_file(char const* data_root)
 static void
 place_process(char const* data_root)
 {
-    if( !data_root || !data_root[0] )
-        return;
+    /* ClientActivity always passes its data root (BootProfile.dataRoot). */
+    assert(data_root);
+    assert(data_root[0]);
     if( chdir(data_root) != 0 )
         LOGE("could not chdir to %s -- preferences will not persist", data_root);
     setenv("HOME", data_root, 1);
@@ -593,14 +594,13 @@ Java_com_torirs_client_ClientActivity_nativeStart(
 
     redirect_stdio_to_log();
 
-    if( data_root )
+    assert(data_root);
     {
         char const* utf = (*env)->GetStringUTFChars(env, data_root, NULL);
-        if( utf )
-        {
-            place_process(utf);
-            (*env)->ReleaseStringUTFChars(env, data_root, utf);
-        }
+        /* NULL is an allocation failure (the JVM's OutOfMemoryError). */
+        assert(utf);
+        place_process(utf);
+        (*env)->ReleaseStringUTFChars(env, data_root, utf);
     }
 
     if( g_thread_started )
