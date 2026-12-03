@@ -159,7 +159,7 @@ one shared vendor file plus two separate local overlays.**
 
 | | opcode ids | placeholders (`_NNNN`) | generator | local overlay |
 | --- | --- | --- | --- | --- |
-| `src/cs2vm2/cs2_opcode.h` (+ `cs2_opcode_meta.c`, `dat2a_cs2_opcode_decode.c`) | 880 | 105 | `tools/cs2_gen_opcodes/gen_opcodes.py` | `local_opcodes.py` |
+| `src/cs2vm2/cs2_opcode.h` (+ `cs2_opcode_meta.c`, `3rd/rscache/src/datatypes/cs2_opcode_decode.c`) | 880 | 105 | `tools/cs2_gen_opcodes/gen_opcodes.py` | `local_opcodes.py` |
 | `3rd/rscache/src/cs2/cs2_command.gen.h` | 1071 | 401 | `3rd/rscache/tools/cs2/gen_cs2_tables.py` | `local_commands.py` |
 
 `gen_cs2_tables.py:38-42` deliberately reads

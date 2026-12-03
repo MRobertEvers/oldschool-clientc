@@ -1277,7 +1277,7 @@ changes.
 
 | Generator | Reads | Writes |
 |---|---|---|
-| `tools/cs2_gen_opcodes/gen_opcodes.py` | vendored RuneStar `Opcodes.kt` | `src/cs2vm2/`, `src/osrs/rscache/dat2a/` CS2 opcode tables |
+| `tools/cs2_gen_opcodes/gen_opcodes.py` | vendored RuneStar `Opcodes.kt` | `src/cs2vm2/`, `3rd/rscache/src/datatypes/` CS2 opcode tables |
 | `src/serverscript/gen_opcode_meta.py` | LostCity's engine | `ss_opcode.h`, `ss_trigger.h`, `ss_meta.gen.h` |
 | `src/torirsserver/gen_opcode_coverage.py` | the `case SS_OP_*:` labels themselves | `torirs_server_opcode_coverage.gen.h` (`--check` gates it) |
 | `3rd/rsprot/tools/rsprot_gen.py` | `3rd/rsprot/spec/` (no Kotlin) | RSProt's codecs, prot tables, info-stream constants, unity file (`--check` gates it) |

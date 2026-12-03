@@ -431,7 +431,7 @@ META_OPERAND_OVERRIDES: dict[int, str] = {
     6232: "CS2_OPERAND_INT32",
 }
 
-# id -> operand kind for the rscache decode table (dat2a_cs2_opcode_decode.c).
+# id -> operand kind for the rscache decode table (3rd/rscache/src/datatypes/cs2_opcode_decode.c).
 # Deliberately separate from META_OPERAND_OVERRIDES: the two tables disagreed in
 # the tree, neither is load-bearing yet, so both are preserved exactly as found.
 DECODE_OPERAND_OVERRIDES: dict[int, str] = {
