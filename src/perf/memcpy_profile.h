@@ -31,4 +31,37 @@ MemcpyProfile_Frame(void)
 }
 #endif
 
+/*
+ * Who calls the integer-divide helpers and strcmp/strncmp, by call site --
+ * the same kind of profiling-only build, for the ARMv7 phone, where a `/` or
+ * `%` the compiler cannot reduce to a shift or a multiply is a call into the
+ * run-time library (__aeabi_uidiv, __aeabi_idivmod, the 64-bit
+ * __aeabi_uldivmod/__aeabi_ldivmod...) and a flat profile shows the helper,
+ * never the caller.
+ *
+ * perf/helper_profile_arm.S defines those helpers (and strcmp/strncmp for
+ * the library's own calls), each recording its caller through
+ * HelperProfile_Note; HelperProfile_Frame prints calls per frame by helper
+ * and the heaviest sites every 600 frames (`helper_profile:` lines), as
+ * library offsets for addr2line. Off -- the default -- it is one empty
+ * inline and nothing is compiled in.
+ *
+ *   NDK=~/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64
+ *   $NDK/bin/armv7a-linux-androideabi21-clang -c -o helper_profile_arm.o src/perf/helper_profile_arm.S
+ *   make PLATFORM=android ANDROID_ABI=armeabi-v7a ... \
+ *       PLATFORM_CC="$NDK/bin/armv7a-linux-androideabi21-clang -g -DTORIRS_HELPER_PROFILE=1 $PWD/helper_profile_arm.o"
+ *
+ * (The object rides on the compiler driver because that is what links the
+ * library; the compiles ignore it. -g is for addr2line.)
+ */
+#if defined(TORIRS_HELPER_PROFILE)
+void
+HelperProfile_Frame(void);
+#else
+static inline void
+HelperProfile_Frame(void)
+{
+}
+#endif
+
 #endif

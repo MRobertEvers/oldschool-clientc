@@ -418,6 +418,7 @@ app_frame_publish(struct App* app)
     assert(app);
 
     MemcpyProfile_Frame();
+    HelperProfile_Frame();
     if( RedrawRequest_Pending(&app->redraw_request) )
     {
         /* The emit walk builds what is PRESENTED: its overlays, compass,

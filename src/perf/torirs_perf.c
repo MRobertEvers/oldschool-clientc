@@ -1511,3 +1511,98 @@ MemcpyProfile_Frame(void)
     g_memcpy_dropped = 0;
 }
 #endif
+
+#if defined(TORIRS_HELPER_PROFILE)
+/* @see perf/memcpy_profile.h. Profiling build only. Nothing here may divide
+ * or call strcmp: the helpers this counts call HelperProfile_Note. */
+#include "perf/memcpy_profile.h"
+#include <dlfcn.h>
+
+enum
+{
+    HELPER_PROFILE_KINDS = 8,
+    HELPER_PROFILE_SLOTS = 4096,
+    HELPER_PROFILE_TOP = 40,
+};
+static char const* const g_helper_names[HELPER_PROFILE_KINDS] = {
+    "uidiv", "idiv", "uidivmod", "idivmod", "uldivmod", "ldivmod", "strcmp", "strncmp",
+};
+static struct
+{
+    uintptr_t site;
+    uint32_t kind;
+    uint64_t calls;
+} g_helper_sites[HELPER_PROFILE_SLOTS];
+static uint64_t g_helper_dropped;
+
+void HelperProfile_Note(uintptr_t site, uint32_t kind);
+
+void
+HelperProfile_Note(uintptr_t site, uint32_t kind)
+{
+    /* The site and the kind together: one call site can reach two helpers. */
+    uintptr_t const key = site ^ ((uintptr_t)kind << 28);
+    uint32_t h = (uint32_t)((key >> 1) * 2654435761u) & (HELPER_PROFILE_SLOTS - 1u);
+    for( uint32_t probe = 0; probe < 32u; probe++, h = (h + 1u) & (HELPER_PROFILE_SLOTS - 1u) )
+    {
+        uintptr_t expected = 0;
+        uintptr_t const at = __atomic_load_n(&g_helper_sites[h].site, __ATOMIC_RELAXED);
+        if( (at == site && g_helper_sites[h].kind == kind) ||
+            (at == 0 && __atomic_compare_exchange_n(&g_helper_sites[h].site, &expected, site, 0,
+                            __ATOMIC_RELAXED, __ATOMIC_RELAXED)) )
+        {
+            g_helper_sites[h].kind = kind;
+            __atomic_fetch_add(&g_helper_sites[h].calls, 1u, __ATOMIC_RELAXED);
+            return;
+        }
+    }
+    __atomic_fetch_add(&g_helper_dropped, 1u, __ATOMIC_RELAXED);
+}
+
+void
+HelperProfile_Frame(void)
+{
+    static unsigned frames;
+    uint64_t per_kind[HELPER_PROFILE_KINDS] = { 0 };
+    int top[HELPER_PROFILE_TOP];
+    int top_count = 0;
+
+    if( ++frames < 600u )
+        return;
+    frames = 0;
+    for( uint32_t i = 0; i < HELPER_PROFILE_SLOTS; i++ )
+    {
+        int at;
+        if( !g_helper_sites[i].site || g_helper_sites[i].kind >= HELPER_PROFILE_KINDS )
+            continue;
+        per_kind[g_helper_sites[i].kind] += g_helper_sites[i].calls;
+        at = top_count < HELPER_PROFILE_TOP ? top_count++ : HELPER_PROFILE_TOP;
+        while( at > 0 && g_helper_sites[top[at - 1]].calls < g_helper_sites[i].calls )
+        {
+            if( at < HELPER_PROFILE_TOP )
+                top[at] = top[at - 1];
+            at--;
+        }
+        if( at < HELPER_PROFILE_TOP )
+            top[at] = (int)i;
+    }
+    /* Totals for the 600 frames; the reader divides. */
+    TORIRS_REPORT("helper_profile: frames=600 dropped=%llu\n", (unsigned long long)g_helper_dropped);
+    for( int k = 0; k < HELPER_PROFILE_KINDS; k++ )
+        TORIRS_REPORT("helper_profile: kind %s calls=%llu\n", g_helper_names[k],
+            (unsigned long long)per_kind[k]);
+    for( int k = 0; k < top_count; k++ )
+    {
+        Dl_info info;
+        uintptr_t const site = g_helper_sites[top[k]].site;
+        uintptr_t base = 0;
+        if( dladdr((void*)site, &info) && info.dli_fbase )
+            base = (uintptr_t)info.dli_fbase;
+        TORIRS_REPORT("helper_profile: site +0x%lx %s calls=%llu\n", (unsigned long)(site - base),
+            g_helper_names[g_helper_sites[top[k]].kind],
+            (unsigned long long)g_helper_sites[top[k]].calls);
+    }
+    memset(g_helper_sites, 0, sizeof(g_helper_sites));
+    g_helper_dropped = 0;
+}
+#endif
