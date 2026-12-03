@@ -97,6 +97,14 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
      *  restart reconnects to (`--user`, `--resume`). @see #restartClient. */
     private String[] restartArgs = new String[0];
     private Button hideKeyboardButton;
+    /** Surface rows the soft keyboard covers, as last reported to the client. */
+    private int imeInset;
+    /** The system UI visibility the system last reported; -1 before the first. */
+    private int systemUiVisibility = -1;
+    private final Rect barFrame = new Rect();
+    /** How long a navigation bar the system brought back stays before it is
+     *  hidden again: long enough for a person who swiped it in to use it. */
+    private static final long SYSTEM_BARS_REHIDE_MS = 2000;
     /** The plugin edge tab; shown when the client asks. @see #showPluginTab. */
     private PluginTabView pluginTab;
     private boolean started;
@@ -300,6 +308,10 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
                 {
                     int ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
                     reportImeInset(ime);
+                    /* The bars actually shown (getInsets is 0 for a hidden
+                     * one; the ignoring-visibility form is the stable one). */
+                    android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
+                    applySystemBarCover(bars.left, bars.top, bars.right, ime > 0 ? 0 : bars.bottom);
                     return insets;
                 }
             });
@@ -315,15 +327,40 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
                 public void onGlobalLayout()
                 {
                     insetRoot.getWindowVisibleDisplayFrame(visible);
-                    int covered = insetRoot.getRootView().getHeight() - visible.bottom;
+                    View root = insetRoot.getRootView();
+                    int covered = root.getHeight() - visible.bottom;
                     /* A sliver can be reported with no keyboard up (system
                      * bars settling); a keyboard is never that short. */
                     if( covered < 80 )
                         covered = 0;
                     reportImeInset(covered);
+                    measureSystemBarCover();
                 }
             });
         }
+        /* The bars come back (the keyboard brings the navigation bar and
+         * clears the hide flags on 5.x; so can a dialog or the system): hide
+         * them again once they are not wanted. */
+        getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(
+                new View.OnSystemUiVisibilityChangeListener()
+        {
+            @Override
+            public void onSystemUiVisibilityChange(int visibility)
+            {
+                android.util.Log.i("torirs", "system ui visibility 0x" + Integer.toHexString(visibility)
+                        + (imeInset > 0 ? " (keyboard up)" : ""));
+                systemUiVisibility = visibility;
+                /* No layout pass follows a bar that comes or goes under the
+                 * LAYOUT_HIDE_NAVIGATION flags, so the cover is measured here
+                 * too -- and once more a moment later, when the window's
+                 * visible frame has caught up with the bar. */
+                measureSystemBarCover();
+                rootLayout.removeCallbacks(measureSystemBarCoverLater);
+                rootLayout.postDelayed(measureSystemBarCoverLater, 300);
+                if( (visibility & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) == 0 )
+                    scheduleHideSystemBars();
+            }
+        });
 
         nativeSetDensity(displayDensityBucket());
         startDeviceStatusReports();
@@ -435,8 +472,89 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
 
     private void reportImeInset(int bottom)
     {
-        nativeKeyboardInset(Math.max(0, bottom));
+        int was = imeInset;
+        imeInset = Math.max(0, bottom);
+        nativeKeyboardInset(imeInset);
+        /* The keyboard went away: the bars it brought go with it. */
+        if( was > 0 && imeInset == 0 )
+            scheduleHideSystemBars();
     }
+
+    /*
+     * The system bars' cover, as the root's padding: while a bar is shown
+     * (the keyboard brought it, the device refuses immersive, the moment
+     * before the re-hide), the game's surface is laid out in what is visible
+     * -- 1196x720 on a 1280x720 phone with its navigation bar up -- and the
+     * client, which sizes its canvas from the surface, lays its whole frame
+     * out at that size, a screen size it supports like any other. Drawn under
+     * the bar instead, the minimap and the right-hand stones were cut off at
+     * x=1196 (2026-12-03, Moto X, Android 5.1). The keyboard is not in this:
+     * its cover is the keyboard inset's (the chat slides up, the world stays).
+     */
+    private void measureSystemBarCover()
+    {
+        /* API 30+: the insets listener says it, from the bars actually shown. */
+        if( Build.VERSION.SDK_INT >= 30 || rootLayout == null )
+            return;
+        /* Hidden is hidden: the visible frame can still hold the bar a moment
+         * after it went. */
+        if( systemUiVisibility >= 0 && (systemUiVisibility & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) != 0 )
+        {
+            applySystemBarCover(0, 0, 0, 0);
+            return;
+        }
+        View root = rootLayout.getRootView();
+        rootLayout.getWindowVisibleDisplayFrame(barFrame);
+        int covered = root.getHeight() - barFrame.bottom;
+        /* A navigation bar along the bottom is shorter than any keyboard; a
+         * keyboard's cover is the keyboard inset's, not this. */
+        applySystemBarCover(barFrame.left, barFrame.top, root.getWidth() - barFrame.right, covered < 80 ? covered : 0);
+    }
+
+    private final Runnable measureSystemBarCoverLater = new Runnable()
+    {
+        @Override
+        public void run()
+        {
+            measureSystemBarCover();
+        }
+    };
+
+    private void applySystemBarCover(int left, int top, int right, int bottom)
+    {
+        left = Math.max(0, left);
+        top = Math.max(0, top);
+        right = Math.max(0, right);
+        bottom = Math.max(0, bottom);
+        if( rootLayout.getPaddingLeft() == left && rootLayout.getPaddingTop() == top
+                && rootLayout.getPaddingRight() == right && rootLayout.getPaddingBottom() == bottom )
+            return;
+        android.util.Log.i("torirs", "system bars cover " + left + "," + top + "," + right + "," + bottom);
+        rootLayout.setPadding(left, top, right, bottom);
+    }
+
+    /* Hide the bars again a moment after they came back, unless the keyboard
+     * is up (its own dismissal re-hides them): a re-hide under an open
+     * keyboard on 5.x takes the navigation bar's Back away from it. */
+    private void scheduleHideSystemBars()
+    {
+        if( rootLayout == null )
+            return;
+        rootLayout.removeCallbacks(hideSystemBarsLater);
+        if( imeInset > 0 )
+            return;
+        rootLayout.postDelayed(hideSystemBarsLater, SYSTEM_BARS_REHIDE_MS);
+    }
+
+    private final Runnable hideSystemBarsLater = new Runnable()
+    {
+        @Override
+        public void run()
+        {
+            if( imeInset == 0 )
+                hideSystemBars();
+        }
+    };
 
     /* ---- battery and network --------------------------------------------- */
 
