@@ -658,10 +658,12 @@
 #define SS_OP_P_FACERESET 11372
 #define SS_OP_IF_RESUMEBUTTON 11373
 #define SS_OP_NPC_FREEZE_IMMUNE 11374
+#define SS_OP_LOC_LIFETIME 11375
+#define SS_OP_LOC_SETLIFETIME 11376
 
 /** One past the highest opcode id; the size of any opcode-indexed table. */
-#define SS_OPCODE_MAX 11375
+#define SS_OPCODE_MAX 11377
 /** Opcodes the reference actually defines (the table is sparse). */
-#define SS_OPCODE_COUNT 636
+#define SS_OPCODE_COUNT 638
 
 #endif

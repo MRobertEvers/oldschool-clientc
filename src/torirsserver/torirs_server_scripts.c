@@ -10167,6 +10167,55 @@ script_command(
      * but not the target (WorldLocRevertQueue's lifecycle rule), so a pool
      * deleted early still turns into $revert when its time was up.
      */
+    /*
+     * loc_lifetime(coord, shape)(int) -- the ticks left on the tile's timed
+     * loc, 0 when none is timed. A Forester's Campfire keeps its burn in this
+     * timer (skill_firemaking/scripts/forestry_campfire.rs2).
+     */
+    case SS_OP_LOC_LIFETIME:
+    {
+        int32_t coord;
+        int32_t shape;
+
+        if( !SSVM_PopInt(state, &shape) )
+            return 1;
+        if( !SSVM_PopInt(state, &coord) )
+            return 1;
+        SSVM_PushInt(state, ToriRSServer_WorldLocLifetime(srv, coord_x(coord), coord_z(coord),
+                                                          coord_level(coord), shape));
+        return 1;
+    }
+
+    /* loc_setlifetime(coord, shape, ticks) -- move the tile's timed loc's revert
+     * to $ticks from now, with no packet. Only a timed tile has a clock. */
+    case SS_OP_LOC_SETLIFETIME:
+    {
+        int32_t coord;
+        int32_t shape;
+        int32_t ticks;
+
+        if( !SSVM_PopInt(state, &ticks) )
+            return 1;
+        if( !SSVM_PopInt(state, &shape) )
+            return 1;
+        if( !SSVM_PopInt(state, &coord) )
+            return 1;
+        if( ticks <= 0 )
+        {
+            SSVM_Abort(state, "loc_setlifetime(%d) at %d,%d: a lifetime is at least one tick",
+                       ticks, coord_x(coord), coord_z(coord));
+            return 1;
+        }
+        if( !ToriRSServer_WorldLocSetLifetime(srv, coord_x(coord), coord_z(coord),
+                                              coord_level(coord), shape, ticks) )
+        {
+            SSVM_Abort(state, "loc_setlifetime at %d,%d: nothing on the tile is timed",
+                       coord_x(coord), coord_z(coord));
+            return 1;
+        }
+        return 1;
+    }
+
     case SS_OP_LOC_ADD_REVERT:
     {
         int32_t coord;

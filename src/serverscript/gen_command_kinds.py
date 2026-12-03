@@ -72,6 +72,8 @@ EXTRA_DECLARATIONS = [
     "[command,p_headbar_clear](healthbar $bar)",
     "[command,p_transparency](int $start_cycle, int $end_cycle, int $from, int $to, boolean $usestart)",
     "[command,loc_add_revert](coord $coord, loc $loc, int $angle, locshape $shape, int $duration, loc $revert, int $revert_angle)",
+    "[command,loc_lifetime](coord $coord, locshape $shape)(int)",
+    "[command,loc_setlifetime](coord $coord, locshape $shape, int $ticks)",
     "[command,loc_add_opflags](coord $coord, loc $loc, int $angle, locshape $shape, int $duration, int $opflags)",
     "[command,npc_transparency](int $start_cycle, int $end_cycle, int $from, int $to)",
     "[command,npc_headbar_timed](healthbar $bar, int $startfill, int $endfill, int $endtime)",

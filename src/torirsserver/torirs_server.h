@@ -755,7 +755,11 @@ enum
      * format number.
      */
     TORIRSSERVER_TIMER_MAX = 32,
-    TORIRSSERVER_WORLD_QUEUE_MAX = 16,
+    /* Scripts parked by `world_delay`. Every lit fire holds one until its ashes
+     * drop (100..199 ticks) and every Forester's Campfire one for its whole life
+     * (its smoke, then its ashes), so 16 dropped scripts as soon as a few
+     * players burned logs side by side. An entry is three words. */
+    TORIRSSERVER_WORLD_QUEUE_MAX = 256,
     /* World events switched on at once (`srv->world_events`), and the longest
      * name, terminator included. A holiday or two at a time, not a registry. */
     TORIRSSERVER_WORLD_EVENT_MAX = 16,
@@ -10706,6 +10710,27 @@ ToriRSServer_WorldSoundAreaLoops(
     int level,
     int range,
     int drop_off);
+
+/** Ticks left before the timed loc on (x, z, level, shape) reverts; 0 when
+ *  nothing on that tile and layer is timed (`loc_lifetime`). */
+int
+ToriRSServer_WorldLocLifetime(
+    const struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level,
+    int shape);
+
+/** Move the timed loc's revert on (x, z, level, shape) to `ticks` from now,
+ *  sending nothing (`loc_setlifetime`). 0 when nothing there is timed. */
+int
+ToriRSServer_WorldLocSetLifetime(
+    struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level,
+    int shape,
+    int ticks);
 
 /** Schedule a revert `duration` ticks out. `duration <= 0` means never, and
  *  `loc_id < 0` means "remove it again", which is how a `loc_add` expires. */

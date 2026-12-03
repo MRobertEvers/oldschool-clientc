@@ -20365,6 +20365,68 @@ world_loc_key_live(
     return record && record->loc_id >= 0;
 }
 
+/*
+ * The ticks left on the tile's one pending revert (see the lifecycle note on
+ * ToriRSServer_WorldLocRevertQueue below), or 0 when nothing there is timed.
+ * `delay` is armed as duration + 1 and drops once a tick before the revert
+ * runs, so a loc added for 102 ticks reads 102 in the tick it was added.
+ */
+int
+ToriRSServer_WorldLocLifetime(
+    const struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level,
+    int shape)
+{
+    assert(srv);
+
+    for( int i = 0; i < TORIRSSERVER_LOC_REVERT_MAX; i++ )
+    {
+        const struct ToriRSServerLocRevert* entry = &srv->loc_reverts[i];
+
+        if( !entry->active )
+            continue;
+        if( entry->x != x || entry->z != z || entry->level != level ||
+            entry->shape != shape )
+            continue;
+        return entry->delay > 1 ? entry->delay - 1 : 0;
+    }
+    return 0;
+}
+
+/*
+ * Move the tile's pending revert to `ticks` from now, the inverse of
+ * ToriRSServer_WorldLocLifetime. Nothing is sent: the loc standing there does
+ * not change. Returns 0 when the tile has no timed loc to move.
+ */
+int
+ToriRSServer_WorldLocSetLifetime(
+    struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level,
+    int shape,
+    int ticks)
+{
+    assert(srv);
+    assert(ticks > 0);
+
+    for( int i = 0; i < TORIRSSERVER_LOC_REVERT_MAX; i++ )
+    {
+        struct ToriRSServerLocRevert* entry = &srv->loc_reverts[i];
+
+        if( !entry->active )
+            continue;
+        if( entry->x != x || entry->z != z || entry->level != level ||
+            entry->shape != shape )
+            continue;
+        entry->delay = ticks + 1;
+        return 1;
+    }
+    return 0;
+}
+
 int
 ToriRSServer_WorldLocRevertQueue(
     struct ToriRSServer* srv,
