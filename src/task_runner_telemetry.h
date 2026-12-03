@@ -4,6 +4,7 @@
 #include "asyncio.h"
 
 #include <assert.h>
+#include <stdint.h>
 #include <string.h>
 
 /*
@@ -28,6 +29,9 @@
 struct TaskRunnerTaskTelemetry
 {
     char name[32];
+    /** TaskRunnerTelemetry_NameHash of `name`: the row lookup compares this
+     *  first, and a name only where it matches. */
+    uint32_t name_hash;
     long runs;
     long reads;
     /** Reads issued by a task resumed on its previous read landing. */
@@ -54,21 +58,41 @@ struct TaskRunnerTelemetry
     int by_task_overflow;
 };
 
+/* FNV-1a over a row name as the row stores it: at most 31 bytes, the
+ * strncpy below's cut, so a task name too long for the row hashes as the row
+ * that holds it does. */
+static inline uint32_t
+TaskRunnerTelemetry_NameHash(char const* name)
+{
+    uint32_t hash = 2166136261u;
+    assert(name);
+    for( int i = 0; i < 31 && name[i]; i++ )
+        hash = (hash ^ (uint8_t)name[i]) * 16777619u;
+    return hash;
+}
+
 /* The row for a task's NAME, made on first sight; NULL once the table is
  * full, which is counted rather than asserted because a name is not a bug.
- * Taken BEFORE the run: a task that ends is freed, and its name with it. */
+ * Taken BEFORE the run: a task that ends is freed, and its name with it.
+ *
+ * Asked once per task run -- ~150 strcmp calls a frame when every row was
+ * compared by name, a PLT call each on the phone. The hash decides every row
+ * but the one that matches. */
 static inline struct TaskRunnerTaskTelemetry*
 TaskRunnerTelemetry_Row(
     struct TaskRunnerTelemetry* telemetry,
     struct ToriRS_Task const* task)
 {
     struct TaskRunnerTaskTelemetry* row;
+    uint32_t hash;
 
     assert(telemetry);
     assert(task);
+    hash = TaskRunnerTelemetry_NameHash(task->name);
     for( int i = 0; i < telemetry->by_task_count; i++ )
     {
-        if( strcmp(telemetry->by_task[i].name, task->name) == 0 )
+        if( telemetry->by_task[i].name_hash == hash &&
+            strcmp(telemetry->by_task[i].name, task->name) == 0 )
             return &telemetry->by_task[i];
     }
     if( telemetry->by_task_count == TASK_RUNNER_TELEMETRY_TASKS )
@@ -79,6 +103,7 @@ TaskRunnerTelemetry_Row(
     row = &telemetry->by_task[telemetry->by_task_count++];
     memset(row, 0, sizeof(*row));
     strncpy(row->name, task->name, sizeof(row->name) - 1);
+    row->name_hash = TaskRunnerTelemetry_NameHash(row->name);
     return row;
 }
 

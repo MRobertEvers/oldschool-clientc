@@ -26,6 +26,9 @@ struct RevConfigRefEntry
 {
     char kind[REVCONFIG_REFS_KIND_LEN];
     char name[REVCONFIG_REFS_NAME_LEN];
+    /** refs_key_hash of kind and name as stored: a lookup compares this
+     *  before either string. */
+    uint32_t key_hash;
 
     /** The id C asks for. Fonts: the dat2 fonts-table archive id. */
     int id;

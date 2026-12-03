@@ -24,18 +24,43 @@ RevConfigRefs_Free(struct RevConfigRefs* refs)
     memset(refs, 0, sizeof(*refs));
 }
 
+/* FNV-1a over kind, a separator no name contains, and name. */
+static uint32_t
+refs_key_hash(char const* kind, char const* name)
+{
+    uint32_t hash = 2166136261u;
+    assert(kind);
+    assert(name);
+    for( ; *kind; kind++ )
+        hash = (hash ^ (uint8_t)*kind) * 16777619u;
+    hash = (hash ^ 0xffu) * 16777619u;
+    for( ; *name; name++ )
+        hash = (hash ^ (uint8_t)*name) * 16777619u;
+    return hash;
+}
+
+/*
+ * The entry for (kind, name). Asked by name every frame (the minimap and
+ * hitsplat fonts, interface ids...), against a table of a few hundred: ~140
+ * strcmp calls a frame on the phone when every entry's kind was compared
+ * first. The hash rules out every entry but a match; the strings still decide
+ * it, so a collision cannot answer.
+ */
 static struct RevConfigRefEntry*
 refs_find(
     struct RevConfigRefs* refs,
     char const* kind,
     char const* name)
 {
+    uint32_t hash;
     assert(refs);
     assert(kind);
     assert(name);
+    hash = refs_key_hash(kind, name);
     for( int i = 0; i < refs->count; i++ )
     {
-        if( strcmp(refs->entries[i].kind, kind) == 0 &&
+        if( refs->entries[i].key_hash == hash &&
+            strcmp(refs->entries[i].kind, kind) == 0 &&
             strcmp(refs->entries[i].name, name) == 0 )
             return &refs->entries[i];
     }
@@ -74,6 +99,7 @@ refs_set(
         memset(entry, 0, sizeof(*entry));
         strncpy(entry->kind, kind, sizeof(entry->kind) - 1);
         strncpy(entry->name, name, sizeof(entry->name) - 1);
+        entry->key_hash = refs_key_hash(entry->kind, entry->name);
     }
     entry->id = id;
     entry->alt_id = alt_id;

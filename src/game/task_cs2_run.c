@@ -302,6 +302,10 @@ struct Task_CS2Run
     uint64_t str_mask;
     int str_arg_count;
     char* str_args[TASK_CS2_RUN_STR_ARGS_MAX];
+    /* Bit k set = str_args[k] is the literal `event_opbase` (see where the
+     * locals are set): compared once here, when the args are copied in,
+     * rather than by strcmp for every string argument of every run. */
+    uint32_t str_opbase_mask;
     /* Bit i set = arg position i is the long long_args[i]. NULL with a zero
      * mask for every caller but RUNCLIENTSCRIPT, so a hook pays nothing. */
     /* Task_CS2Run_SetSubject: written to the client-op register at the
@@ -1489,7 +1493,7 @@ Task_CS2Run_Run(
                      * unsubstituted, "Message" on a friend addressed a player
                      * literally called `event_opbase`.
                      */
-                    if( strcmp(s, "event_opbase") == 0 )
+                    if( str_i < self->str_arg_count && ((self->str_opbase_mask >> str_i) & 1u) )
                     {
                         int32_t opb =
                             UITree_FindByComponentId(self->host->tree, self->active_component_id);
@@ -1915,8 +1919,16 @@ task_cs2_run_new(
     if( str_arg_count < 0 || !str_args )
         str_arg_count = 0;
     self->str_arg_count = str_arg_count;
+    _Static_assert(TASK_CS2_RUN_STR_ARGS_MAX <= 32, "str_opbase_mask holds a bit per string arg");
+    self->str_opbase_mask = 0;
     for( int i = 0; i < str_arg_count; i++ )
+    {
         self->str_args[i] = task_cs2_str_arg_dup(ToriRS_TaskMem(&self->task), str_args[i]);
+        /* The first byte rules out nearly every argument without a call:
+         * a task is made per invocation, so this runs as often as the run did. */
+        if( self->str_args[i][0] == 'e' && strcmp(self->str_args[i], "event_opbase") == 0 )
+            self->str_opbase_mask |= 1u << i;
+    }
 
     PT_INIT(&self->pt);
     /* Display dropdown / server remount: settings_client_mode (script_3998) may
