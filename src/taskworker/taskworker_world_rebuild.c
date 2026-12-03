@@ -1302,6 +1302,11 @@ TaskWorker_WorldRebuild_Free(struct ToriRS_Task* task_base)
     }
     if( self->scene )
         ToriDraw_SceneFree(self->scene);
+    /* The world's arena was retired by World_Free onto THIS thread's list
+     * (world.c: the retired list is per thread); with its scene gone nothing
+     * of it can be freed later, so this thread reaps it now -- a worker thread
+     * has no frame floor that would. */
+    World_ArenasReap();
     /* The lighting's normals pool is this thread's: a worker thread's would
      * outlive the build. */
     ToriDraw_NormalsPoolDrain();
