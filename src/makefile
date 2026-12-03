@@ -6771,6 +6771,14 @@ test-scanline: $(OBJ_DIR)
 		$(TORIDRAW_DIR)/toridraw_scanline_parity_test.c -lm
 	./$(OBJ_DIR)/scanline_parity_test
 
+# toridraw_trunc_div.h -- a truncating quotient compared with a bound, asked
+# as a multiply -- against the divide it replaced, on every boundary and on
+# random operands over the cull-point test's ranges. Standalone TU.
+test-toridraw-trunc-div: $(OBJ_DIR)
+	$(CC) -std=c11 -O2 -g -Wall -Wextra -I$(TORIDRAW_DIR) -o $(OBJ_DIR)/toridraw_trunc_div_test \
+		$(TORIDRAW_DIR)/toridraw_trunc_div_test.c
+	./$(OBJ_DIR)/toridraw_trunc_div_test
+
 # The fixed-point setup of the C triangle kernels and texture spans, reached:
 # negative edge deltas, clipped vertices, shade planes and texture steps on
 # every triangle shape, including kernels nothing else calls. It exists for

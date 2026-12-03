@@ -6,6 +6,7 @@
 #include "graphics/winding.h"
 #include "graphics/ysort_order.h"
 #include "toridraw_math.h"
+#include "toridraw_trunc_div.h"
 #include "toridraw_model_internal.h"
 #include "toridraw_raster_batch.h"
 #include "toridraw_raster_kernel.h"
@@ -279,18 +280,17 @@ toridraw_cull_point_contains(
     long long const x_max = (long long)center->x + sphere;
     long long const y_min = (long long)center->y - sphere;
     long long const y_max = (long long)center->y + sphere;
-    long long lo_x;
-    long long hi_x;
-    long long lo_y;
-    long long hi_y;
     if( parallel )
     {
-        lo_x = (x_min * zoom16) >> TORIDRAW_ORTHO_ZOOM_SHIFT;
-        hi_x = (x_max * zoom16) >> TORIDRAW_ORTHO_ZOOM_SHIFT;
-        lo_y = (y_min * zoom16) >> TORIDRAW_ORTHO_ZOOM_SHIFT;
-        hi_y = (y_max * zoom16) >> TORIDRAW_ORTHO_ZOOM_SHIFT;
+        long long const lo_x = (x_min * zoom16) >> TORIDRAW_ORTHO_ZOOM_SHIFT;
+        long long const hi_x = (x_max * zoom16) >> TORIDRAW_ORTHO_ZOOM_SHIFT;
+        long long const lo_y = (y_min * zoom16) >> TORIDRAW_ORTHO_ZOOM_SHIFT;
+        long long const hi_y = (y_max * zoom16) >> TORIDRAW_ORTHO_ZOOM_SHIFT;
+        return point->rel_x >= lo_x - TORIDRAW_CULL_POINT_MARGIN &&
+            point->rel_x <= hi_x + TORIDRAW_CULL_POINT_MARGIN &&
+            point->rel_y >= lo_y - TORIDRAW_CULL_POINT_MARGIN &&
+            point->rel_y <= hi_y + TORIDRAW_CULL_POINT_MARGIN;
     }
-    else
     {
         long long z_near = (long long)center->z - sphere;
         long long z_far = (long long)center->z + sphere;
@@ -303,15 +303,21 @@ toridraw_cull_point_contains(
         if( z_far < z_near )
             z_far = z_near;
         assert(z_near > 0);
-        lo_x = nx_min / (nx_min < 0 ? z_near : z_far);
-        hi_x = nx_max / (nx_max > 0 ? z_near : z_far);
-        lo_y = ny_min / (ny_min < 0 ? z_near : z_far);
-        hi_y = ny_max / (ny_max > 0 ? z_near : z_far);
+        /* rel >= trunc(n_min / z) - M  and  rel <= trunc(n_max / z) + M,
+         * each asked as a multiply (toridraw_trunc_div.h): four 64-bit
+         * divides per model that reached the gate with a pick point, every
+         * frame, were the phone's whole __divmoddi4. Same predicate, exactly. */
+        long long const kx = point->rel_x;
+        long long const ky = point->rel_y;
+        return toridraw_trunc_div_le(
+                   nx_min, nx_min < 0 ? z_near : z_far, kx + TORIDRAW_CULL_POINT_MARGIN) &&
+            toridraw_trunc_div_ge(
+                   nx_max, nx_max > 0 ? z_near : z_far, kx - TORIDRAW_CULL_POINT_MARGIN) &&
+            toridraw_trunc_div_le(
+                   ny_min, ny_min < 0 ? z_near : z_far, ky + TORIDRAW_CULL_POINT_MARGIN) &&
+            toridraw_trunc_div_ge(
+                   ny_max, ny_max > 0 ? z_near : z_far, ky - TORIDRAW_CULL_POINT_MARGIN);
     }
-    return point->rel_x >= lo_x - TORIDRAW_CULL_POINT_MARGIN &&
-        point->rel_x <= hi_x + TORIDRAW_CULL_POINT_MARGIN &&
-        point->rel_y >= lo_y - TORIDRAW_CULL_POINT_MARGIN &&
-        point->rel_y <= hi_y + TORIDRAW_CULL_POINT_MARGIN;
 }
 
 /*

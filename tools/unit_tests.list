@@ -358,6 +358,7 @@ test-toridraw-setup-shift
 test-toridraw-setup-shift-x86
 test-toridraw-small
 test-toridraw-tables-precomputed
+test-toridraw-trunc-div
 test-torimem
 test-touch
 test-tracker-render
