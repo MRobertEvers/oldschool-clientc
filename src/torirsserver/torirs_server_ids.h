@@ -265,11 +265,14 @@ struct ToriRSServerIds
     int com_worldmap_close;
     /*
      * The orb that opens it, one per orbs interface: `orbs` (160) on a desktop
-     * gameframe, `orbs_osm` (897) on the mobile one. Same verbs, different
-     * component -- see torirs_server_worldmap.c.
+     * gameframe, `orbs_osm` (897) on the mobile one, and each one's twin
+     * with the minimap minimised, `orbs_nomap` (895) / `orbs_osm_nomap` (898).
+     * Same verbs, different component -- see torirs_server_worldmap.c.
      */
     int com_orbs_worldmap;
     int com_orbs_osm_worldmap;
+    int com_orbs_nomap_worldmap;
+    int com_orbs_osm_nomap_worldmap;
     /** The key's filter row, armed op 1 for cells 0..4 on every open. */
     int com_worldmap_toggles;
     /*

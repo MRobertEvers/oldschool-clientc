@@ -15895,16 +15895,22 @@ ToriRSServer_WorldSelftest(void)
          * world map orb is 897:50, not 160:55. Recognising only the desktop
          * orb left the tap unmatched and the map closed on every phone. */
         static struct ToriRSServerCapture capture;
-        int const orbs[2] = {
+        int const orbs[4] = {
             ToriRSServer_Ids()->com_orbs_worldmap,
             ToriRSServer_Ids()->com_orbs_osm_worldmap,
+            ToriRSServer_Ids()->com_orbs_nomap_worldmap,
+            ToriRSServer_Ids()->com_orbs_osm_nomap_worldmap,
         };
 
         SELFTEST_CHECK(orbs[0] > 0, "orbs:worldmap must resolve");
         SELFTEST_CHECK(orbs[1] > 0, "orbs_osm:worldmap must resolve");
+        SELFTEST_CHECK(orbs[2] > 0, "orbs_nomap:worldmap must resolve");
+        SELFTEST_CHECK(orbs[3] > 0, "orbs_osm_nomap:worldmap must resolve");
         SELFTEST_CHECK(orbs[0] != orbs[1], "the desktop and mobile orbs are different components");
         SELFTEST_CHECK(!player->worldmap_open, "world map should be closed before the orb test");
-        for( int i = 0; i < 2; i++ )
+        /* The minimised orbs (orbs_nomap, orbs_osm_nomap) open the map like
+         * the others: RSProx index 4737 [14], [21], [25]. */
+        for( int i = 0; i < 4; i++ )
         {
             ToriRSServer_CaptureBegin(srv, &capture);
             SELFTEST_CHECK(ToriRSServer_WorldMapHandleButton(srv, orbs[i], 2),
@@ -15918,28 +15924,15 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(!player->worldmap_open, "the orb's op 2 with the map up must close it");
         }
 
-        /* Op 4, "Minimise Minimap" / "Restore Minimap": the orb's minimap
-         * varbit flips (12986 on the desktop orb, 6254 on the phone's), a VARP
-         * carries it, and the map is not touched. */
-        for( int i = 0; i < 2; i++ )
+        /* Op 4, "Minimise Minimap" / "Restore Minimap", is not a map verb: it
+         * swaps the orbs interface, which content does
+         * (interface_orbs/scripts/orbs.rs2). The map router must leave it to
+         * the triggers and not touch the map. */
+        for( int i = 0; i < 4; i++ )
         {
-            int const varbit = i == 0 ? 12986 : 6254;
-            int const before = ToriRSServer_VarbitGet(player, varbit);
-
-            ToriRSServer_CaptureBegin(srv, &capture);
-            SELFTEST_CHECK(ToriRSServer_WorldMapHandleButton(srv, orbs[i], 4),
-                           "the world map orb's op 4 must be handled");
-            ToriRSServer_CaptureEnd(srv);
-            SELFTEST_CHECK(ToriRSServer_VarbitGet(player, varbit) == !before,
-                           "the orb's op 4 must flip the minimap varbit");
-            SELFTEST_CHECK(ToriRSServer_CaptureFindNamed(&capture, PKT_NAME_VARP_SMALL, 0) >= 0 ||
-                               ToriRSServer_CaptureFindNamed(&capture, PKT_NAME_VARP_LARGE, 0) >= 0,
-                           "the minimised minimap must reach the client");
+            SELFTEST_CHECK(!ToriRSServer_WorldMapHandleButton(srv, orbs[i], 4),
+                           "the world map orb's op 4 must fall through to content");
             SELFTEST_CHECK(!player->worldmap_open, "the orb's op 4 must not open the map");
-            SELFTEST_CHECK(ToriRSServer_WorldMapHandleButton(srv, orbs[i], 4),
-                           "the orb's op 4 again must be handled");
-            SELFTEST_CHECK(ToriRSServer_VarbitGet(player, varbit) == before,
-                           "the orb's op 4 again must restore the minimap");
         }
     }
 

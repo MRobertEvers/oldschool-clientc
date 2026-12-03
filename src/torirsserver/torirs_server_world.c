@@ -14366,6 +14366,8 @@ ToriRSServer_NoteModalMount(
         player->sidemodal_group = group;
     else if( uid == ToriRSServer_Ids()->com_chatbox_modal )
         player->chatmodal_group = group;
+    else if( uid == ToriRSServer_Ids()->com_toplevel_display_displaymodal )
+        player->displaymodal_group = group;
     else if( uid == ToriRSServer_Ids()->com_gameframe_floater )
     {
         /* World map is also opened by content (quest overview's Show on Map),
@@ -20137,6 +20139,10 @@ phase_player(struct ToriRSServerPlayer* player)
  * LostCity's Player.busy(), delayed OR a modal open -- sent whenever it moves
  * (RSProx, the Colosseum's rev 237/238 sessions: busy=1 on 18,363 of 18,388
  * ticks a main, side or chat modal was up, 0 on 189,895 of 190,285 without).
+ * A modal in toplevel_display's displaymodal counts too: the welcome screen
+ * (index 4731, 4735: 1 from the login burst to Play) and the fullscreen world
+ * map's floater_blankmodal (4737 [14] -> [18], [21] -> [23], the phone's 4398
+ * [44] -> [73]); the floating map, an overlay, does not (4737 [25]).
  *
  * It is sampled once a turn, after the resumed scripts, queues and timers and
  * before the interaction: a modal an input or a queue opened (the cards at a
@@ -20162,7 +20168,7 @@ busy_now(
     const struct ToriRSServerPlayer* player)
 {
     return player->busy_hold || player_delayed(srv, player) || player->mainmodal_group > 0 ||
-           player->sidemodal_group > 0 || player->chatmodal_group > 0;
+           player->sidemodal_group > 0 || player->chatmodal_group > 0 || player->displaymodal_group > 0;
 }
 
 void

@@ -91,6 +91,46 @@ The phone's switches turned out to be the general shape of every root switch, so
   - `TORIRS_CONTENT_TEST` (quest and raid gates)
   - `TORIRSSERVER_SKIP_WELCOME`
 
+## Minimise / Restore Minimap and desktop Fullscreen (2026-12-03)
+
+Sessions: index 4737 "Minimap Script Recordings" (rev 243, desktop `toplevel_osrs_stretch`, Motherlode Mine), 4735 (rev 243), 1185 (rev 238, `toplevel_pre_eoc`). 4737 is too new for the stock transcriber: `RSPROX_CLASSPATH` must name a copy of `rsprox-c.classpath` with `-1.0.5.jar` -> `-1.0.6.jar`, and `splice_master_index.py` with `idx4677.bin` as donor gives the names.
+
+Op 4 of the world map orb is "Minimise Minimap" on `orbs`/`orbs_osm` and "Restore Minimap" on their no-map twins. Every recorded press is answered on its own tick, the same in both revisions:
+
+| packet | minimise (4737 [10], 4735 [2763], 1185 [53]) | restore (1185 [57]) |
+|---|---|---|
+| varbit `minimap_toggle` (12986, varp1021 bit 18) | 0 -> 1 | 1 -> 0 |
+| `if_opensub <frame>:orbs` (no close first) | `orbs_nomap` (895), overlay | `orbs` (160), overlay |
+| `if_setevents <orbs>:triggers 0..0 IF_SCRIPT_TRIGGER` | 895:1 | 160:1 |
+| `health_regen_orbs_synch` 4717, `spec_regen_orbs_synch` 4722 (`map_clock`) | yes | yes |
+| `minimap_toggle` | state 5 | state 0 |
+
+The map opened from the minimised orb (4737):
+
+| tick | click | answer |
+|---|---|---|
+| [14], [21] | `orbs_nomap:worldmap` op 3 (Fullscreen) | busy 0 -> 1; switch to `toplevel_display` (34 moves, `orbs_nomap` reopened in `toplevel_display:orbs`, its triggers, 4717, 4722); 1749; `floater_blankmodal` in displaymodal (modal); `worldmap` in floater; toggles |
+| [17]/[18], [22]/[23] | `worldmap:close` | busy 1 -> 0; close floater, displaymodal; switch back; `orbs_nomap` reopened; 5937 twice. No `settings_client_mode`, no 5354 (the phone's close has both) |
+| [25] | `orbs_nomap:worldmap` op 2 (Floating) | 1749; `worldmap` in `toplevel_osrs_stretch:floater`; toggles. No busy |
+| [27]/[28] | `worldmap:close` | close floater |
+
+`busy` follows a modal in `displaymodal` generally: the welcome screen holds it at 1 from the login burst to Play (4731, 4735).
+
+What changed:
+
+| behaviour | before | now |
+|---|---|---|
+| op 4 | the C orb router flipped the varbit only; the orbs stayed `orbs` and the minimap was never taken away | content (`interface_orbs/scripts/orbs.rs2`, `~orbs_minimap_set`): varbit, `orbs_nomap` / `orbs` in the frame's orbs slot (`[if_open]` arms triggers + 4717/4722), `minimap_toggle(5)` / `(0)` |
+| `orbs_nomap:worldmap` ops 2/3 | unmatched: the map never opened from a minimised orb | opens like the other orbs |
+| desktop op 3 | the floating map | the recorded Fullscreen switch to `toplevel_display`, and back on close |
+| busy for displaymodal | never | 1 while a modal is in `toplevel_display:displaymodal` |
+| run, spec, prayer, XP-drops orbs on `orbs_nomap` / `orbs_osm_nomap` | unbound | bound like their `orbs` twins |
+| scene remounts (Forgettable Tale tunnels, Rat Catchers, Icthlarin) | `if_opensub(..:orbs, orbs, 1)` always | `~orbs_remount`, which picks `orbs_nomap` while minimised and `orbs_osm` on a phone |
+
+Checked by `test/orbs/minimise_minimap.lua` (4737's sequence, then the run orb on `orbs_nomap`, then restore): 34/34 on scriptrun with the `fresh_lumbridge` fixture, and 34/34 on the embedded client with photographs. The scriptrun wire log matches each recorded tick packet for packet, apart from the stone order below.
+
+Unverified (no recording): the phone's minimise (`osm_minimap_toggle` 6254, `orbs_osm_nomap` 898) is written by analogy. Its flag sits in the saved varp1054, so `[proc,orbs_login]` restates a saved minimise on a phone. A cutscene's unlock sends `minimap_toggle(0)` whether or not the player was minimised. No recording shows a scene played while minimised.
+
 ## Still different
 
 - The welcome screen's two `motw_setmodel` (233) calls follow its IF_OPENSUB here; Jagex sends them just before the IF_OPENTOP.

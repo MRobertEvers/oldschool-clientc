@@ -104,6 +104,8 @@ static const struct ToriRSServerSymbolRef k_refs[] = {
         { TORIRSSERVER_PACK_COMPONENT, "worldmap:toggles", &g_ids.com_worldmap_toggles },
         { TORIRSSERVER_PACK_COMPONENT, "orbs:worldmap", &g_ids.com_orbs_worldmap },
         { TORIRSSERVER_PACK_COMPONENT, "orbs_osm:worldmap", &g_ids.com_orbs_osm_worldmap },
+        { TORIRSSERVER_PACK_COMPONENT, "orbs_nomap:worldmap", &g_ids.com_orbs_nomap_worldmap },
+        { TORIRSSERVER_PACK_COMPONENT, "orbs_osm_nomap:worldmap", &g_ids.com_orbs_osm_nomap_worldmap },
         { TORIRSSERVER_PACK_INTERFACE, "toplevel_display", &g_ids.iface_toplevel_display },
         { TORIRSSERVER_PACK_COMPONENT, "toplevel_display:displaymodal",
           &g_ids.com_toplevel_display_displaymodal },

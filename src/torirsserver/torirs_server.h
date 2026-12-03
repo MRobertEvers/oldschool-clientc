@@ -4315,6 +4315,11 @@ struct ToriRSServerPlayer
      *  `if_openmain` stayed on screen forever. */
     int mainmodal_group;
     int sidemodal_group;
+    /** What is mounted as a modal in toplevel_display's `displaymodal` (0 =
+     *  nothing): the welcome screen, and the fullscreen world map's
+     *  floater_blankmodal. Only `busy` reads it: Jagex holds busy = 1 for both
+     *  (RSProx 4731/4735 login to Play; 4737 [14]..[18] the map). */
+    int displaymodal_group;
     /* Set while ToriRSServer_WorldCloseModalEx runs this player's [if_close]
      * triggers. A trigger that itself calls if_close (the Portal Nexus
      * configuration saves and then closes) re-entered the close, ran the same

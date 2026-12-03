@@ -83,20 +83,12 @@ enum
     /* Ops 1..4 of the orb. Bit n arms op n; bit 0 is the op-less plain click,
      * which the orb never uses. Op 4 is "Minimise Minimap" / "Restore
      * Minimap" (proc 1700 `orbs_worldmap_setup_1700` names it from the
-     * minimap varbit); unarmed, the client never sent it. The close buttons
-     * get bit 0 as well as bit 1: the escape binding fires op 1, but whether
-     * the red X reaches the menu as an op row or as a bare click depends on
-     * what the cache gave it, and both shapes mean the same thing here. */
+     * minimap varbit); armed with 1..3 only, the client never sent it. The
+     * close buttons get bit 0 as well as bit 1: the escape binding fires op 1,
+     * but whether the red X reaches the menu as an op row or as a bare click
+     * depends on what the cache gave it, and both shapes mean the same thing
+     * here. */
     TORIRSSERVER_ORB_EVENTS = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4),
-
-    /* The minimap's minimised flag the orb's op 4 flips: `minimap_toggle`
-     * (varp1021 toplevel_temp bit 18) on the desktop gameframes, and
-     * `osm_minimap_toggle` (varp1054 bit 16) on the phone's. The client does
-     * the rest from its own scripts: `toplevel_resize_customise` folds the
-     * minimap away, proc 1700 moves the orb and swaps the op to "Restore",
-     * both on the carrier's transmit. */
-    TORIRSSERVER_VARBIT_MINIMAP_TOGGLE = 12986,
-    TORIRSSERVER_VARBIT_OSM_MINIMAP_TOGGLE = 6254,
     TORIRSSERVER_WORLDMAP_CLOSE_EVENTS = 0x1 | (1 << 1),
 };
 
@@ -167,12 +159,30 @@ run_settings_client_mode(struct ToriRSServerPlayer* player)
 /* Is this a phone on its own gameframe? Then the map does not float over it:
  * the root becomes toplevel_display for as long as the map is up. */
 static int
-worldmap_switches_top(struct ToriRSServerPlayer* player)
+worldmap_phone(struct ToriRSServerPlayer* player)
 {
     struct ToriRSServerIds const* ids = ToriRSServer_Ids();
 
     return ToriRSServer_PlayerIsMobile(player) && ids->iface_toplevel_osm > 0 &&
            ids->iface_toplevel_display > 0 && ToriRSServer_PlayerGameframeIface(player) == ids->iface_toplevel_osm;
+}
+
+/* Does this open take the root to toplevel_display? On a phone, always. On a
+ * desktop gameframe, for the orb's "Fullscreen World Map" (op 3): index 4737
+ * [14] and [21] switch toplevel_osrs_stretch -> toplevel_display, where
+ * "Floating World Map" (op 2, [25]) only mounts the map in the frame's
+ * floater. */
+static int
+worldmap_switches_top(
+    struct ToriRSServerPlayer* player,
+    int fullscreen)
+{
+    struct ToriRSServerIds const* ids = ToriRSServer_Ids();
+
+    if( worldmap_phone(player) )
+        return 1;
+    return fullscreen && ids->iface_toplevel_display > 0 &&
+           ToriRSServer_PlayerGameframeIface(player) != ids->iface_toplevel_display;
 }
 
 void
@@ -208,20 +218,28 @@ ToriRSServer_WorldMapLogin(struct ToriRSServer* srv)
  * switch remounts the orbs itself), and floater_blankmodal in displaymodal
  * BEHIND the map, a modal, which is what keeps the world under it from taking
  * a tap.
+ *
+ * Desktop Fullscreen (index 4737 [14], [21]): the phone's shape without
+ * keyboard_hide and the popout layout -- the switch to toplevel_display, 1749,
+ * floater_blankmodal, the map, its toggles.
  */
-void
-ToriRSServer_WorldMapOpen(struct ToriRSServer* srv)
+static void
+worldmap_open(
+    struct ToriRSServer* srv,
+    int fullscreen)
 {
     struct ToriRSServerPlayer* player = srv->active_player;
     struct ToriRSServerIds const* ids = ToriRSServer_Ids();
+    int const phone = worldmap_phone(player);
 
     if( player->worldmap_open )
         return;
     player->worldmap_return_top = 0;
-    if( worldmap_switches_top(player) )
+    if( worldmap_switches_top(player, fullscreen) )
     {
         player->worldmap_return_top = ToriRSServer_PlayerGameframeIface(player);
-        run_script(player, TORIRSSERVER_SCRIPT_KEYBOARD_HIDE);
+        if( phone )
+            run_script(player, TORIRSSERVER_SCRIPT_KEYBOARD_HIDE);
         ToriRSServer_GameframeSwitchTop(player, ids->iface_toplevel_display);
     }
     /* Order matters: the coord has to be in the varc before interface 595's
@@ -236,7 +254,8 @@ ToriRSServer_WorldMapOpen(struct ToriRSServer* srv)
                                    TORIRSSERVER_COM_CHILD(ids->com_toplevel_display_displaymodal),
                                    ids->iface_floater_blankmodal,
                                    0);
-        run_script(player, TORIRSSERVER_SCRIPT_POPOUT_LAYOUT);
+        if( phone )
+            run_script(player, TORIRSSERVER_SCRIPT_POPOUT_LAYOUT);
     }
     ToriRSServer_SendIfOpensub(
         player, ids->iface_gameframe, TORIRSSERVER_COM_CHILD(ids->com_gameframe_floater), ids->iface_worldmap, 1);
@@ -251,11 +270,20 @@ ToriRSServer_WorldMapOpen(struct ToriRSServer* srv)
         fprintf(stderr, "torirsserver: world map opened%s\n", player->worldmap_return_top ? " (toplevel_display)" : "");
 }
 
+/* The open content asks for (`worldmap_open`): floating on a desktop. */
+void
+ToriRSServer_WorldMapOpen(struct ToriRSServer* srv)
+{
+    worldmap_open(srv, 0);
+}
+
 /*
- * Close it. Desktop: IF_CLOSESUB of the floater and nothing else. Phone (index
- * 4398 [73]): the floater, then displaymodal, then the switch back to the root
- * it came from, and the redraws of what the switch moved --
- * in the recorded order, settings_client_mode on both sides of the switch.
+ * Close it. Desktop floating: IF_CLOSESUB of the floater and nothing else.
+ * Phone (index 4398 [73]): the floater, then displaymodal, then the switch back
+ * to the root it came from, and the redraws of what the switch moved -- in the
+ * recorded order, settings_client_mode on both sides of the switch. Desktop
+ * fullscreen (index 4737 [18], [23]): the same without settings_client_mode
+ * and the popout layout: floater, displaymodal, the switch, buff_bar twice.
  */
 void
 ToriRSServer_WorldMapClose(struct ToriRSServer* srv)
@@ -269,13 +297,18 @@ ToriRSServer_WorldMapClose(struct ToriRSServer* srv)
     ToriRSServer_SendIfClosesub(player, ids->com_gameframe_floater);
     if( return_top )
     {
+        int const phone = return_top == ids->iface_toplevel_osm;
+
         ToriRSServer_SendIfClosesub(player, ids->com_toplevel_display_displaymodal);
-        run_settings_client_mode(player);
+        if( phone )
+            run_settings_client_mode(player);
         ToriRSServer_GameframeSwitchTop(player, return_top);
         run_script(player, TORIRSSERVER_SCRIPT_BUFF_BAR_REDRAW);
-        run_settings_client_mode(player);
+        if( phone )
+            run_settings_client_mode(player);
         run_script(player, TORIRSSERVER_SCRIPT_BUFF_BAR_REDRAW);
-        run_script(player, TORIRSSERVER_SCRIPT_POPOUT_LAYOUT);
+        if( phone )
+            run_script(player, TORIRSSERVER_SCRIPT_POPOUT_LAYOUT);
     }
     player->worldmap_open = 0;
     player->worldmap_return_top = 0;
@@ -289,28 +322,28 @@ ToriRSServer_WorldMapHandleButton(
     int uid,
     int op)
 {
-    if( uid == ToriRSServer_Ids()->com_orbs_worldmap || uid == ToriRSServer_Ids()->com_orbs_osm_worldmap )
-    {
-        /* Op 4: Minimise / Restore Minimap. Not a map verb, so the map is
-         * left as it is. */
-        if( op == 4 )
-        {
-            int const varbit = uid == ToriRSServer_Ids()->com_orbs_osm_worldmap
-                                   ? TORIRSSERVER_VARBIT_OSM_MINIMAP_TOGGLE
-                                   : TORIRSSERVER_VARBIT_MINIMAP_TOGGLE;
+    struct ToriRSServerIds const* ids = ToriRSServer_Ids();
 
-            ToriRSServer_VarbitSet(srv, varbit,
-                                   ToriRSServer_VarbitGet(srv->active_player, varbit) ? 0 : 1);
-            return 1;
-        }
+    /* The orb on all four orbs interfaces: the minimap shown (`orbs`,
+     * `orbs_osm`) and minimised (`orbs_nomap`, `orbs_osm_nomap`). The
+     * minimised orb opens the map exactly as the other does (index 4737 [14],
+     * [21], [25]: ops 3, 3, 2 on orbs_nomap:worldmap). */
+    if( uid == ids->com_orbs_worldmap || uid == ids->com_orbs_osm_worldmap || uid == ids->com_orbs_nomap_worldmap ||
+        uid == ids->com_orbs_osm_nomap_worldmap )
+    {
+        /* Op 4: Minimise / Restore Minimap. Not a map verb: it swaps the orbs
+         * interface, which is content's (`[if_button4,orbs:worldmap]`,
+         * interface_orbs/scripts/orbs.rs2). */
+        if( op == 4 )
+            return 0;
         /* Every open verb toggles: clicking the orb with the map already up
          * closes it, which is what the reference does and what the orb's own
-         * "Close Floating panel" op expects. Ops 2 and 3 are "floating" and
-         * "fullscreen"; the mock has one presentation, so both open it. */
+         * "Close Floating panel" op expects. Op 2 is "Floating World Map", op
+         * 3 "Fullscreen World Map". */
         if( srv->active_player->worldmap_open )
             ToriRSServer_WorldMapClose(srv);
         else if( op == 2 || op == 3 )
-            ToriRSServer_WorldMapOpen(srv);
+            worldmap_open(srv, op == 3);
         return 1;
     }
     if( uid == ToriRSServer_Ids()->com_worldmap_esckey || uid == ToriRSServer_Ids()->com_worldmap_close )
