@@ -82,6 +82,9 @@ struct Fake
     bool telemetry_on;
     int telemetry_sets;
     int telemetry_reads;
+    /* The client monitor's readers, as the host counts them. */
+    int monitor_armed;
+    int monitor_samples;
 };
 static struct Fake fake;
 
@@ -314,7 +317,9 @@ fake_telemetry(struct ToriRS_Api* a, struct ToriRS_Telemetry* out)
     out->rated = fake.telemetry_reads++ > 0;
     snprintf(out->cost, sizeof(out->cost), "1.5 us/f, 12 hooks, 2 ev/min, 1.0 KB/min");
     snprintf(out->heaviest, sizeof(out->heaviest), "telemetry 0.25 us");
-    out->source_count = 2;
+    out->source_count = 3;
+    snprintf(out->sources[2].name, sizeof(out->sources[2].name), "client_monitor");
+    out->sources[2].on = fake.telemetry_on;
     snprintf(out->sources[0].name, sizeof(out->sources[0].name), "telemetry");
     out->sources[0].on = fake.telemetry_on;
     out->sources[0].us_per_frame = 0.25;
@@ -331,6 +336,42 @@ fake_telemetry_set(struct ToriRS_Api* a, int source, bool on)
     if( source == -1 )
         fake.telemetry_on = on;
     return TORIRS_RESULT_OK;
+}
+
+static enum ToriRS_Result
+fake_monitor_arm(struct ToriRS_Api* a, bool on)
+{
+    (void)a;
+    fake.monitor_armed += on ? 1 : -1;
+    return TORIRS_RESULT_OK;
+}
+
+static void
+fake_monitor(struct ToriRS_Api* a, struct ToriRS_ClientMonitor* out)
+{
+    (void)a;
+    fake.monitor_samples++;
+    out->sample_serial = (uint64_t)fake.monitor_samples;
+    out->renderer = 0;
+    out->context = 0;
+    out->gpu_state = TORIRS_MONITOR_NOT_ON_RENDERER;
+    out->gpu_bytes_state = TORIRS_MONITOR_NOT_ON_RENDERER;
+    out->busy_state = TORIRS_MONITOR_NOT_YET;
+    out->cpu_state = TORIRS_MONITOR_NOT_YET;
+    out->process_state = TORIRS_MONITOR_NOT_ON_PLATFORM;
+    out->js_heap_state = TORIRS_MONITOR_ABSENT;
+    out->net_state = TORIRS_MONITOR_ABSENT;
+    out->audio_state = TORIRS_MONITOR_ABSENT;
+}
+
+static int
+fake_frame_history(struct ToriRS_Api* a, uint32_t* work, uint32_t* interval, int capacity)
+{
+    (void)a;
+    (void)work;
+    (void)interval;
+    (void)capacity;
+    return 0;
 }
 
 /* ------------------------------------------------------------------ setup */
@@ -420,6 +461,9 @@ main(void)
     client.display_set = fake_display_set;
     client.telemetry = fake_telemetry;
     client.telemetry_set = fake_telemetry_set;
+    client.monitor_arm = fake_monitor_arm;
+    client.monitor = fake_monitor;
+    client.frame_history = fake_frame_history;
     fake.telemetry_on = true;
 
     memset(&builder, 0, sizeof(builder));
@@ -785,6 +829,30 @@ main(void)
     CHECK(row && strcmp(row->text, "off") == 0, "and the cost row says off");
     toggle(state, "tel_master", 1);
     CHECK(fake.telemetry_on, "and on again");
+
+    /* The Status section is telemetry's client_monitor: shown with the
+     * master off it arms nothing and samples nothing, and says so; the
+     * master on arms it, off disarms it, and hidden disarms it. */
+    fake.monitor_armed = 0;
+    fake.monitor_samples = 0;
+    toggle(state, "tel_master", 0);
+    TORIRS_PLUGIN_CLIENT_SETTINGS.callbacks.on_panel_shown(&api, state, true);
+    CHECK(fake.monitor_armed == 0 && fake.monitor_samples == 0, "shown with telemetry off: no arm, no sample");
+    frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+    build_page(state, TORIRS_PANEL_VIEW_PAGE);
+    row = fake_row("st_none");
+    CHECK(row && strcmp(row->text, "Off: telemetry is off") == 0, "and the section says why");
+    toggle(state, "tel_master", 1);
+    CHECK(fake.monitor_armed == 1 && fake.monitor_samples == 1, "telemetry on: armed and sampled at once");
+    toggle(state, "tel_master", 0);
+    CHECK(fake.monitor_armed == 0, "telemetry off again: disarmed");
+    toggle(state, "tel_master", 1);
+    CHECK(fake.monitor_armed == 1, "on: armed");
+    TORIRS_PLUGIN_CLIENT_SETTINGS.callbacks.on_panel_shown(&api, state, false);
+    CHECK(fake.monitor_armed == 0, "hidden: disarmed");
+    toggle(state, "tel_master", 0);
+    toggle(state, "tel_master", 1);
+    CHECK(fake.monitor_armed == 0, "a hidden page is not armed by telemetry coming on");
 
     /* A build with no display store declares neither row -- the same page the
      * unported plugin built, and the reason the two reads are a gate. */

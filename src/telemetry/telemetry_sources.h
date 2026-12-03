@@ -21,9 +21,10 @@
  * default_on  the platforms where it is on before any switch is read.
  * sinks       where its output goes when on: TORI_TELEM_SINK_STDERR (a
  *             line, byte for byte what the mechanism printed before it was
- *             ported), _RING (the agent API's recent lines), _STATUS (the
- *             Client Settings Status page), _WEB (the page's black box),
- *             _FILE (a file its own switch names).
+ *             ported), _EVENT_STDERR (an event as "kind: detail" on stderr;
+ *             _NATIVE: not on the web), _RING (the agent API's recent lines),
+ *             _STATUS (the Client Settings Status page), _WEB (the page's
+ *             black box), _FILE (a file its own switch names).
  *
  * The aliases -- the environment variables each mechanism answered to before
  * there was a module -- are in telemetry.c (k_tori_telem_aliases): read once,
@@ -33,7 +34,7 @@
 /* clang-format off */
 #define TORI_TELEM_SOURCES(X)                                                                                       \
     X(SELF,            "telemetry",       SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS) \
-    X(LONG_FRAME,      "long_frame",      EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_WEB,     TORI_TELEM_SINK_WEB)    \
+    X(LONG_FRAME,      "long_frame",      EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_WEB,     TORI_TELEM_SINK_WEB | TORI_TELEM_SINK_EVENT_STDERR_NATIVE) \
     X(CLIENT_MONITOR,  "client_monitor",  SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS) \
     X(BOOT,            "boot",            EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     0)                      \
     X(TASK_RUNNER,     "task_runner",     COUNTER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     0)                      \

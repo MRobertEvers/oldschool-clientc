@@ -428,7 +428,7 @@ int
 App_TaskNeededNowFinish(struct App* app)
 {
     struct AssetNeededNow nn;
-    long const runs_before = app->background_runner.telemetry.tasks_run;
+    long const runs_before = app->background_runner.tasks_run;
     int one = 1;
 
     assert(app);
@@ -441,7 +441,7 @@ App_TaskNeededNowFinish(struct App* app)
      * the tasks under the roots, and the parallel queue's loads between
      * rounds, until neither moves. */
     app_deferred_finish(app, AssetNeededNow_Has, &nn, &one);
-    return app->background_runner.telemetry.tasks_run != runs_before;
+    return app->background_runner.tasks_run != runs_before;
 }
 
 void

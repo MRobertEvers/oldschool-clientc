@@ -16,8 +16,11 @@
  * that instead. A frame during which the tab was hidden is not judged on
  * its interval at all (the browser held it back), only on its work.
  *
- * Cost on an ordinary frame: one clock read, two compares, a 1.4 KB memset
- * and one call into the page (so it can start its own per-frame tallies).
+ * Telemetry's long_frame source (perf/long_frame.h). Cost on an ordinary
+ * frame with it on: no clock read of its own at the top (the frame's begin is
+ * the frame loop's, ToriTelemetry_FrameBeginUs), one at the end, two
+ * compares, a 1.4 KB memset and one call into the page (so it can start its
+ * own per-frame tallies). Off: a branch.
  * The event -- the only string built -- is made on a long frame only, at
  * most LONG_FRAME_BURST in a row and LONG_FRAME_PER_S a second after that,
  * and LONG_FRAME_CAP a session; every one not sent is counted in the next
@@ -182,20 +185,14 @@ long_frame_rebuild(struct App const* app)
     }
 }
 
+/* To the source's sinks: the page's black box on the web, "kind: line" on
+ * stderr elsewhere (TORIRS_LONG_FRAME_LOG). */
 static void
 long_frame_emit(
     char const* kind,
     char const* line)
 {
-#if defined(TORIRS_PLATFORM_WEB)
-    ToriPlatformWeb_Telemetry(kind, "%s", line);
-#else
-    static int log = -1;
-    if( log < 0 )
-        log = getenv("TORIRS_LONG_FRAME_LOG") != NULL;
-    if( log )
-        fprintf(stderr, "%s: %s\n", kind, line);
-#endif
+    ToriTelemetry_EventOut(TORI_TELEM_SRC_LONG_FRAME, kind, "%s", line);
 }
 
 #define LF_PUT(...)                                                                                \
@@ -323,11 +320,20 @@ void
 MainLongFrame_Begin(struct MainHost* host)
 {
     struct MainLongFrame* lf = &g_main_long_frame;
-    uint64_t const now_us = LongFrame_ClockUs();
+    uint64_t now_us;
     uint64_t period_us = 16667u;
     int paced_timer_ms = 0;
 
     assert(host);
+    if( !LongFrame_On() )
+    {
+        /* Turned on later: its first frame is not judged against this one. */
+        lf->start_us = 0;
+        lf->work_end_us = 0;
+        return;
+    }
+    /* The frame's begin, as the frame loop read it (MainPacing_FrameBegin). */
+    now_us = ToriTelemetry_FrameBeginUs();
 #if defined(TORIRS_PLATFORM_WEB)
     if( host->pacing.display_period.estimate_us )
         period_us = host->pacing.display_period.estimate_us;
@@ -377,7 +383,9 @@ MainLongFrame_Begin(struct MainHost* host)
 void
 MainLongFrame_End(void)
 {
-    g_main_long_frame.work_end_us = LongFrame_ClockUs();
+    if( !LongFrame_On() )
+        return;
+    g_main_long_frame.work_end_us = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
 }
 
 #endif /* TORIRS_LONG_FRAME */

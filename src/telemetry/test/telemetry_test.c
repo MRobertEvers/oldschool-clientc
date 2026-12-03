@@ -23,6 +23,7 @@
  *   make -C src test-telemetry
  */
 #include "telemetry/telemetry.h"
+#include "task_runner_telemetry.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -125,7 +126,7 @@ say_long_line(void)
 static void
 say_event(void)
 {
-    ToriTelemetry_SetSinks(TORI_TELEM_SRC_WORLD_STUCK, TORI_TELEM_SINK_STDERR);
+    ToriTelemetry_SetSinks(TORI_TELEM_SRC_WORLD_STUCK, TORI_TELEM_SINK_EVENT_STDERR);
     TORI_TELEM_EVENT(WORLD_STUCK, "world_stuck", "{\"pending_s\":%d}", 10);
 }
 
@@ -155,7 +156,7 @@ test_defaults(void)
     CHECK(!TORI_TELEM_ON(LONG_FRAME), "long_frame off by default natively");
     CHECK(!TORI_TELEM_ON(BLACKBOX), "the black box is not compiled natively");
 #endif
-    CHECK(ToriTelemetry_Level(TORI_TELEM_SRC_SCAN_METER) == 1, "a default source is level 1");
+    CHECK(ToriTelemetry_Level(TORI_TELEM_SRC_SCAN_METER) == 0, "a source on by default has no level: only an alias gives one");
     CHECK(ToriTelemetry_SourceFind("rebuild_timing") == TORI_TELEM_SRC_REBUILD_TIMING, "find by name");
     CHECK(ToriTelemetry_SourceFind("nope") == -1, "an unknown name is -1");
     CHECK(strcmp(ToriTelemetry_SourceName(TORI_TELEM_SRC_GL_CENSUS), "gl_census") == 0, "name");
@@ -366,6 +367,48 @@ test_meter(void)
     clear_env();
 }
 
+/* The task runner's rows (task_runner_telemetry.h): off, nothing is counted
+ * and no row is made; on, a task's row is resolved once per task and runner
+ * (cached in the task), tasks of one name share a row, and a full table is
+ * counted, not asserted. */
+static void
+test_task_runner_rows(void)
+{
+    static struct TaskRunnerTelemetry t;
+    static struct TaskRunnerTelemetry other;
+    static struct ToriRS_Task a;
+    static struct ToriRS_Task b;
+    static struct ToriRS_Task many[TASK_RUNNER_TELEMETRY_TASKS + 2];
+    struct TaskRunnerTaskTelemetry* row;
+
+    clear_env();
+    setenv("TORIRS_TELEMETRY", "0", 1);
+    ToriTelemetry_Init();
+    strcpy(a.name, "AssetLoad");
+    CHECK(TaskRunnerTelemetry_Run(&t, &a) == NULL, "off: no row");
+    CHECK(t.by_task_count == 0 && a.telem_row == 0, "off: nothing resolved");
+    ToriTelemetry_SetMaster(1);
+    row = TaskRunnerTelemetry_Run(&t, &a);
+    CHECK(row && strcmp(row->name, "AssetLoad") == 0 && row->runs == 1, "on: the row is made and counted");
+    CHECK(a.telem_rows == &t && a.telem_row == 1, "and cached in the task");
+    strcpy(a.name, "Renamed");
+    CHECK(TaskRunnerTelemetry_Run(&t, &a) == row && row->runs == 2, "a second step uses the cache, not the name");
+    strcpy(b.name, "AssetLoad");
+    CHECK(TaskRunnerTelemetry_Run(&t, &b) == row && row->runs == 3, "another task of the name shares the row");
+    CHECK(TaskRunnerTelemetry_Run(&other, &b) == &other.by_task[0], "another runner resolves its own row");
+    for( int i = 0; i < TASK_RUNNER_TELEMETRY_TASKS + 2; i++ )
+    {
+        snprintf(many[i].name, sizeof(many[i].name), "Task%d", i);
+        (void)TaskRunnerTelemetry_Run(&other, &many[i]);
+    }
+    CHECK(other.by_task_count == TASK_RUNNER_TELEMETRY_TASKS, "the table fills");
+    CHECK(other.by_task_overflow == 3, "and the rest are counted (%d)", other.by_task_overflow);
+    CHECK(TaskRunnerTelemetry_Run(&other, &many[TASK_RUNNER_TELEMETRY_TASKS + 1]) == NULL &&
+              other.by_task_overflow == 3,
+        "a task past the table is remembered as such, not counted again");
+    clear_env();
+}
+
 #else /* !TORIRS_TELEMETRY */
 
 static void
@@ -405,6 +448,7 @@ main(void)
     test_aliases();
     test_output();
     test_meter();
+    test_task_runner_rows();
     printf("telemetry_test (module on): %s\n", g_failures ? "FAIL" : "PASS");
 #else
     test_compiled_out();

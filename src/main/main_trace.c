@@ -1,34 +1,53 @@
 #include "main/main_internal.h"
 
+/*
+ * The UI tree scan meter's frame (@see UITREE_SCAN_METER). Its DECISION is
+ * behaviour where something acts on it -- a debug build asserts, and
+ * TORIRS_SCAN_METER_STRICT=1 aborts (tools/scan_meter_gate.sh) -- and is
+ * otherwise only said: the uitree: line, through telemetry's scan_meter
+ * source (on by default), with TORIRS_SCAN_METER_TRACE as its level (1: a
+ * scan_meter: line a frame, 2: every site's). With none of the three the
+ * meter is disarmed and a whole-tree walk costs one load and a branch.
+ */
 void
 MainTrace_ScanMeterCheck(struct MainHost* host)
 {
     assert(host);
     static int env_read;
     static int strict;
-    static int trace;
     static char const* reported[UITREE_SCAN_METER_SITES_MAX];
     static int reported_count;
     struct UITreeScanMeterReport report;
     int over;
     int known = 0;
+    int trace;
+    int armed;
 
     if( !host->app.tree )
         return;
     if( !env_read )
     {
+        /* Behaviour, not telemetry: it aborts. */
         char const* value = getenv("TORIRS_SCAN_METER_STRICT");
         strict = value && value[0] == '1';
-        value = getenv("TORIRS_SCAN_METER_TRACE");
-        trace = value ? atoi(value) : 0;
         env_read = 1;
     }
+#if defined(NDEBUG)
+    armed = strict || TORI_TELEM_ON(SCAN_METER);
+#else
+    armed = 1;
+#endif
+    g_uitree_scan_meter_armed = armed;
+    if( !armed )
+        return;
+    trace = ToriTelemetry_Level(TORI_TELEM_SRC_SCAN_METER);
     if( trace == 2 )
     {
         int site_count;
         struct UITreeScanMeterSite const* sites = UITree_ScanMeterFrameSites(&site_count);
         for( int i = 0; i < site_count; i++ )
-            TORIRS_ERR(
+            TORI_TELEM_LINE(
+                SCAN_METER,
                 "scan_meter_site: %s scans=%u nodes=%llu\n",
                 sites[i].site,
                 sites[i].scans,
@@ -47,10 +66,11 @@ MainTrace_ScanMeterCheck(struct MainHost* host)
         if( report.steady && host->app.world && host->app.world_views.emit_valid )
             in_world++;
         if( (frames % 256u) == 0u )
-            TORIRS_ERR("scan_meter: frames=%u steady_in_world=%u\n", frames, in_world);
+            TORI_TELEM_LINE(SCAN_METER, "scan_meter: frames=%u steady_in_world=%u\n", frames, in_world);
     }
     if( trace && report.scans )
-        TORIRS_ERR(
+        TORI_TELEM_LINE(
+            SCAN_METER,
             "scan_meter: steady=%d walks=%.2f window=%.2f scans=%u nodes=%llu tree=%u top=%s x%u\n",
             report.steady,
             report.component_count ? (double)report.nodes / report.component_count : 0.0,
@@ -66,18 +86,22 @@ MainTrace_ScanMeterCheck(struct MainHost* host)
         known |= reported[i] == report.top.site;
     if( !known || strict )
     {
-        TORIRS_ERR(
-            "uitree: steady frames are walking the whole tree %.1f times each (last %d; "
-            "this one: %u scans, %llu of %u nodes each walk); heaviest site over them %s, %u scans. "
-            "A lookup is re-deriving an answer that did not change -- cache it, misses "
-            "included.\n",
-            report.window_walks,
-            UITREE_SCAN_METER_WINDOW,
-            report.scans,
-            (unsigned long long)report.nodes,
-            report.component_count,
-            report.top.site ? report.top.site : "(none this frame)",
-            report.top.scans);
+#define MAIN_TRACE_UITREE_LINE                                                                     \
+    "uitree: steady frames are walking the whole tree %.1f times each (last %d; "                  \
+    "this one: %u scans, %llu of %u nodes each walk); heaviest site over them %s, %u scans. "      \
+    "A lookup is re-deriving an answer that did not change -- cache it, misses "                   \
+    "included.\n"
+#define MAIN_TRACE_UITREE_ARGS                                                                     \
+    report.window_walks, UITREE_SCAN_METER_WINDOW, report.scans, (unsigned long long)report.nodes, \
+        report.component_count, report.top.site ? report.top.site : "(none this frame)", report.top.scans
+        /* Strict: the error the abort below carries, said whatever telemetry
+         * says. Otherwise the scan_meter source's report. */
+        if( strict )
+            TORIRS_ERR(MAIN_TRACE_UITREE_LINE, MAIN_TRACE_UITREE_ARGS);
+        else
+            TORI_TELEM_LINE(SCAN_METER, MAIN_TRACE_UITREE_LINE, MAIN_TRACE_UITREE_ARGS);
+#undef MAIN_TRACE_UITREE_LINE
+#undef MAIN_TRACE_UITREE_ARGS
         if( !known && reported_count < UITREE_SCAN_METER_SITES_MAX )
             reported[reported_count++] = report.top.site;
     }

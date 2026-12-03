@@ -99,8 +99,13 @@ enum CsStatusRow
 
 struct ClientSettingsStatus
 {
-    /* On_panel_shown said shown and the monitor took the arm. */
+    /* On_panel_shown said shown, and nothing has said hidden since. */
+    bool shown;
+    /* Shown, and the monitor took the arm. */
     bool armed;
+    /* Shown with telemetry (or its client_monitor source) off: no sample,
+     * one row saying so. */
+    bool telemetry_off;
     /* The host has no monitor (UNSUPPORTED): the section is one row. */
     bool unsupported;
     uint64_t sample_serial;
@@ -765,6 +770,13 @@ cs_telemetry_read(struct ToriRS_Api* api, struct ClientSettingsState* state)
     api->client->telemetry(api, &state->telemetry);
 }
 
+#if TORIRS_CLIENT_MONITOR
+static void
+cs_status_follow(struct ToriRS_Api* api, struct ClientSettingsState* state);
+static bool
+cs_monitor_allowed(struct ClientSettingsState const* state);
+#endif
+
 static void
 cs_toggle_telemetry(struct ToriRS_Api* api, void* user, struct PorcelainRowAction const* action)
 {
@@ -777,6 +789,9 @@ cs_toggle_telemetry(struct ToriRS_Api* api, void* user, struct PorcelainRowActio
         return;
     (void)api->client->telemetry_set(api, -1, action->value != 0);
     cs_telemetry_read(api, state);
+#if TORIRS_CLIENT_MONITOR
+    cs_status_follow(api, state);
+#endif
     Porcelain_Note(state->porcelain, PORCELAIN_INPUT_EXPLICIT);
 }
 
@@ -1211,22 +1226,44 @@ cs_status_tick(struct ToriRS_Api* api, void* user, uint64_t elapsed_ms)
     st->frames = api->client->frame_history(api, st->work_us, st->interval_us, CS_ST_FRAMES);
     cs_telemetry_read(api, state);
     Porcelain_Note(state->porcelain, PORCELAIN_INPUT_EXPLICIT);
+    /* Telemetry turned off elsewhere (the agent API): stop at this sample. */
+    if( !cs_monitor_allowed(state) )
+        cs_status_follow(api, state);
+}
+
+/* The monitor is telemetry's client_monitor source: sampled only while the
+ * master and the source are on. */
+static bool
+cs_monitor_allowed(struct ClientSettingsState const* state)
+{
+    struct ToriRS_Telemetry const* t = &state->telemetry;
+    if( !t->compiled || !t->on )
+        return false;
+    for( int i = 0; i < t->source_count && i < TORIRS_TELEMETRY_SOURCES_MAX; i++ )
+        if( strcmp(t->sources[i].name, "client_monitor") == 0 )
+            return t->sources[i].on;
+    return false;
 }
 
 /*
- * Shown: arm the monitor and sample now, then every 500 ms. Hidden: cancel
- * and disarm, so a closed page leaves no timer, no twin and no sample.
+ * The monitor follows the page and the telemetry: armed, sampled now and then
+ * every 500 ms while the page is shown and telemetry lets it; otherwise
+ * cancelled and disarmed, so a closed page -- or telemetry off -- leaves no
+ * timer, no twin and no sample.
  */
 static void
-cs_on_panel_shown(struct ToriRS_Api* api, void* state_ptr, bool shown)
+cs_status_follow(struct ToriRS_Api* api, struct ClientSettingsState* state)
 {
-    struct ClientSettingsState* state = state_ptr;
-    struct ClientSettingsStatus* st;
+    struct ClientSettingsStatus* st = &state->status;
+    bool const want = st->shown && cs_monitor_allowed(state);
+    bool const off = st->shown && !cs_monitor_allowed(state);
 
-    assert(api);
-    assert(state);
-    st = &state->status;
-    if( shown && !st->armed )
+    if( off != st->telemetry_off )
+    {
+        st->telemetry_off = off;
+        Porcelain_Note(state->porcelain, PORCELAIN_INPUT_EXPLICIT);
+    }
+    if( want && !st->armed && !st->unsupported )
     {
         if( api->client->monitor_arm(api, true) != TORIRS_RESULT_OK )
         {
@@ -1238,12 +1275,25 @@ cs_on_panel_shown(struct ToriRS_Api* api, void* state_ptr, bool shown)
         cs_status_tick(api, state, 0);
         Porcelain_EveryMs(state->porcelain, CS_ST_SAMPLE_MS, cs_status_tick, state);
     }
-    else if( !shown && st->armed )
+    else if( !want && st->armed )
     {
         Porcelain_CancelEvery(state->porcelain, cs_status_tick, state);
         (void)api->client->monitor_arm(api, false);
         st->armed = false;
     }
+}
+
+static void
+cs_on_panel_shown(struct ToriRS_Api* api, void* state_ptr, bool shown)
+{
+    struct ClientSettingsState* state = state_ptr;
+
+    assert(api);
+    assert(state);
+    state->status.shown = shown;
+    if( shown )
+        cs_telemetry_read(api, state);
+    cs_status_follow(api, state);
 }
 
 /* The colour of a frame's bar: over budget amber, over twice red. */
@@ -1388,6 +1438,15 @@ cs_status_describe(struct ToriRS_PorcelainDescribe* describe, struct ClientSetti
         row.key = "st_none";
         row.kind = PORCELAIN_ROW_LABEL;
         row.text = "Client monitor not available in this host";
+        Porcelain_Row(describe, &row);
+        return;
+    }
+    if( st->telemetry_off )
+    {
+        memset(&row, 0, sizeof(row));
+        row.key = "st_none";
+        row.kind = PORCELAIN_ROW_LABEL;
+        row.text = "Off: telemetry is off";
         Porcelain_Row(describe, &row);
         return;
     }

@@ -3649,7 +3649,19 @@ UITree_GroupPresent(
 #define UITREE_SCAN_METER_WINDOW 128
 #define UITREE_SCAN_METER_SITES_MAX 32
 
-#define UITREE_SCAN_METER(tree) UITree_ScanMeterCount((tree), __func__)
+/* Armed: the meter counts. The frame loop arms it where its verdict is used
+ * -- a debug build (the assert), TORIRS_SCAN_METER_STRICT (the abort), or
+ * telemetry's scan_meter source (the uitree: line) -- and disarms it
+ * otherwise, when a walk costs one load and a branch (MainTrace_ScanMeterCheck).
+ * Armed until told: a host without that loop (a test, a tool) meters. */
+extern int g_uitree_scan_meter_armed;
+
+#define UITREE_SCAN_METER(tree)                                                                    \
+    do                                                                                             \
+    {                                                                                              \
+        if( g_uitree_scan_meter_armed )                                                            \
+            UITree_ScanMeterCount((tree), __func__);                                               \
+    } while( 0 )
 
 struct UITreeScanMeterSite
 {
@@ -3686,7 +3698,12 @@ UITree_ScanMeterCountNodes(
     char const* site,
     uint64_t nodes);
 
-#define UITREE_SCAN_METER_NODES(nodes) UITree_ScanMeterCountNodes(__func__, (uint64_t)(nodes))
+#define UITREE_SCAN_METER_NODES(nodes)                                                             \
+    do                                                                                             \
+    {                                                                                              \
+        if( g_uitree_scan_meter_armed )                                                            \
+            UITree_ScanMeterCountNodes(__func__, (uint64_t)(nodes));                               \
+    } while( 0 )
 
 /**
  * Close the frame: fill `out`, reset the per-frame counts, and answer 1 when

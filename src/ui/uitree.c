@@ -2973,6 +2973,8 @@ static struct
     uint64_t window_sum;
 } uitree_scan_meter;
 
+int g_uitree_scan_meter_armed = 1;
+
 static void
 uitree_scan_meter_add(
     struct UITreeScanMeterSites* sites,

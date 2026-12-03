@@ -2012,6 +2012,12 @@ ToriMem_SetBigBlockHook(ToriMem_BigBlockHook hook)
     __atomic_store_n(&s_big_hook, hook, __ATOMIC_RELEASE);
 }
 
+void
+ToriMem_SetStatsDump(int on)
+{
+    s_stats = on ? 1 : 0;
+}
+
 intptr_t
 ToriMem_BigBlocks(void)
 {
@@ -2062,17 +2068,14 @@ big_block_note(
         char path[256];
         site_name(file, (uint32_t)line, where, sizeof(where));
         group_path(g, path, sizeof(path));
-        fprintf(
-            stderr,
-            count == 1 ? "torimem: big block %lu bytes in %s at %s\n"
-                       : "torimem: big block CHURN %lu bytes in %s at %s -- a site that keeps making blocks "
-                         "this big fragments the heap; its storage belongs in pages (ToriMem_PageAlloc)\n",
-            (unsigned long)size,
-            path,
-            where);
         ToriMem_BigBlockHook const hook = __atomic_load_n(&s_big_hook, __ATOMIC_ACQUIRE);
+        /* A host with a hook says it (ToriMem_BigBlockHook); otherwise the
+         * line is ToriMem's. */
         if( hook )
             hook(path, size, where, count == 2);
+        else
+            fprintf(stderr, count == 1 ? TORIMEM_BIG_BLOCK_LINE : TORIMEM_BIG_BLOCK_CHURN_LINE, (unsigned long)size,
+                path, where);
     }
     if( count >= 2 && s_strict )
         die("big-block churn under TORIRS_MEM_STRICT (see the torimem: line above)", g);

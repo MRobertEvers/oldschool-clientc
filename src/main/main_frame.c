@@ -806,8 +806,9 @@ MainFrame_Step(struct MainHost* host)
         g_torirs_frame_no++;
     }
 
-    MainLongFrame_Begin(host);
     MainPacing_FrameBegin(host, f);
+    /* Judged off the frame's begin MainPacing_FrameBegin just read. */
+    MainLongFrame_Begin(host);
     TORIRS_PERF_FRAME_BEGIN();
 
     MainSim_BeforeInput(host);

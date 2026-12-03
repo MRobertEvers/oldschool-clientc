@@ -70,6 +70,8 @@
 #include <emscripten.h>
 #endif
 
+#include "perf/shared_global.h"
+
 /* Platforms, for the registry's rows. */
 #define TORI_TELEM_P_NATIVE 1u
 #define TORI_TELEM_P_ANDROID 2u
@@ -90,6 +92,15 @@
 #define TORI_TELEM_SINK_STATUS 4u
 #define TORI_TELEM_SINK_WEB 8u
 #define TORI_TELEM_SINK_FILE 16u
+/* An EVENT also said on stderr, as "kind: detail" (a line goes to stderr by
+ * TORI_TELEM_SINK_STDERR; an event only by this). */
+#define TORI_TELEM_SINK_EVENT_STDERR 32u
+/* The same, everywhere but the web, whose events have the black box. */
+#if defined(TORIRS_PLATFORM_WEB) || defined(__EMSCRIPTEN__)
+#define TORI_TELEM_SINK_EVENT_STDERR_NATIVE 0u
+#else
+#define TORI_TELEM_SINK_EVENT_STDERR_NATIVE TORI_TELEM_SINK_EVENT_STDERR
+#endif
 
 enum ToriTelemetryClass
 {
@@ -172,9 +183,27 @@ struct ToriTelemetryCosts
  *  master is on. Written by the main thread only (Init, the toggle); read
  *  anywhere. A torn or stale read on another thread is a hook that runs or
  *  does not run once around a toggle, which nothing depends on. */
-extern uint64_t g_tori_telem_mask;
-extern struct ToriTelemetryMeterRow g_tori_telem_meter[TORI_TELEM_SRC_COUNT];
-extern uint64_t (*g_tori_telem_clock)(void);
+/*
+ * Defined HERE, shared (perf/shared_global.h): every unit that includes the
+ * header may define them and the program keeps one. So a test or a tool that
+ * links a hooked unit (a task runner, a renderer core) without the module's
+ * .c links, with the mask 0 -- every source off -- and the clock below.
+ */
+static inline uint64_t
+tori_telem_header_clock(void)
+{
+#if defined(__EMSCRIPTEN__)
+    return (uint64_t)(emscripten_get_now() * 1000.0);
+#else
+    /* Installed by ToriTelemetry_Init / _SetClock before any source is on;
+     * nothing reads the clock while every source is off. */
+    return 0;
+#endif
+}
+
+TORIRS_SHARED_GLOBAL uint64_t g_tori_telem_mask = 0;
+TORIRS_SHARED_GLOBAL struct ToriTelemetryMeterRow g_tori_telem_meter[TORI_TELEM_SRC_COUNT] = { { 0, 0, 0, 0 } };
+TORIRS_SHARED_GLOBAL uint64_t (*g_tori_telem_clock)(void) = tori_telem_header_clock;
 
 /** Is `src` on? One load, one test. */
 static inline int
@@ -387,8 +416,8 @@ ToriTelemetry_SourceWanted(enum ToriTelemetrySource src);
 uint64_t
 ToriTelemetry_Mask(void);
 
-/** The level an alias gave a source (TORIRS_SCAN_METER_TRACE=2 -> 2); 1 for
- *  a source on by default or by name, 0 when off. */
+/** The level an alias gave a source (TORIRS_SCAN_METER_TRACE=2 -> 2; a set-only
+ *  alias gives 1); 0 for a source on only by default or by name, or off. */
 int
 ToriTelemetry_Level(enum ToriTelemetrySource src);
 

@@ -19,12 +19,14 @@
  * resolved, a read that landed -- is charged to the frame before it, whose
  * interval it fell in.
  *
- * ONE switch: TORIRS_LONG_FRAME. On by default where the event has
- * somewhere to go (the web lane's telemetry), off everywhere else, where
- * every function below is an empty `static inline` and the state does not
- * exist. `make LONG_FRAME=1` turns it on natively (the event is then printed
- * to stderr under TORIRS_LONG_FRAME_LOG=1); `LONG_FRAME=0` turns it off on
- * the web, for the overhead comparison.
+ * Telemetry's long_frame source (src/telemetry/telemetry.h): on by default
+ * on the web lane, where the event has the page's black box to go to, and
+ * off elsewhere, where TORIRS_LONG_FRAME_LOG=1 turns it on and prints the
+ * event to stderr. Off, every function below is one load and a branch: no
+ * clock, no memset. Compiled with the module (TORIRS_TELEMETRY); LONG_FRAME=0
+ * still compiles it out alone, for the overhead comparison. Its clock is the
+ * module's, and the frame's begin the one the frame loop read
+ * (ToriTelemetry_FrameBeginUs).
  *
  * The state is thread-local: an IO thread that decompresses or steps a task
  * on a native lane counts into its own copy, which nobody reads -- the
@@ -35,12 +37,10 @@
 #ifndef TORIRS_LONG_FRAME_H
 #define TORIRS_LONG_FRAME_H
 
+#include "telemetry/telemetry.h"
+
 #ifndef TORIRS_LONG_FRAME
-#if defined(TORIRS_PLATFORM_WEB)
-#define TORIRS_LONG_FRAME 1
-#else
-#define TORIRS_LONG_FRAME 0
-#endif
+#define TORIRS_LONG_FRAME TORIRS_TELEMETRY
 #endif
 
 #include <assert.h>
@@ -48,14 +48,6 @@
 #include <string.h>
 
 #include "perf/shared_global.h"
-
-#if TORIRS_LONG_FRAME
-#if defined(__EMSCRIPTEN__)
-#include <emscripten.h>
-#else
-#include <time.h>
-#endif
-#endif
 
 /* What a frame counts. Names: main_long_frame.c (k_long_frame_count_keys). */
 enum LongFrameCount
@@ -118,26 +110,18 @@ TORIRS_SHARED_GLOBAL _Thread_local struct LongFrameNow g_long_frame = { 0 };
 /* When the client reached the game (LongFrame_NoteLogin); 0 before. */
 TORIRS_SHARED_GLOBAL uint64_t g_long_frame_login_us = 0;
 
-static inline uint64_t
-LongFrame_ClockUs(void)
+static inline int
+LongFrame_On(void)
 {
-#if defined(__EMSCRIPTEN__)
-    /* performance.now(): the page's timeline, which torirs_telemetry.js
-     * matches long-animation-frame entries against. */
-    return (uint64_t)(emscripten_get_now() * 1000.0);
-#else
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (uint64_t)ts.tv_sec * 1000000ull + (uint64_t)ts.tv_nsec / 1000ull;
-#endif
+    return TORI_TELEM_ON(LONG_FRAME);
 }
 
 /** The start of a timed piece of work (LongFrame_Archive, _RefTable,
- *  _Cs2Run); 0 when the switch is off, so the site's local costs nothing. */
+ *  _Cs2Run); 0 when the source is off, so the site's local costs nothing. */
 static inline uint64_t
 LongFrame_Now(void)
 {
-    return LongFrame_ClockUs();
+    return ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
 }
 
 static inline void
@@ -147,6 +131,9 @@ LongFrame_Count(
 {
     assert(which >= 0);
     assert(which < LONG_FRAME_COUNT_MAX);
+    if( !LongFrame_On() )
+        return;
+    ToriTelemetry_Hook(TORI_TELEM_SRC_LONG_FRAME);
     g_long_frame.count[which] += by;
 }
 
@@ -158,6 +145,9 @@ LongFrame_Max(
 {
     assert(which >= 0);
     assert(which < LONG_FRAME_COUNT_MAX);
+    if( !LongFrame_On() )
+        return;
+    ToriTelemetry_Hook(TORI_TELEM_SRC_LONG_FRAME);
     if( v > g_long_frame.count[which] )
         g_long_frame.count[which] = v;
 }
@@ -169,9 +159,11 @@ LongFrame_Archive(
     uint64_t bytes,
     uint64_t t0)
 {
+    if( !LongFrame_On() )
+        return;
     g_long_frame.count[LONG_FRAME_ARCHIVES]++;
     g_long_frame.count[LONG_FRAME_ARCHIVE_BYTES] += bytes;
-    g_long_frame.count[LONG_FRAME_ARCHIVE_US] += LongFrame_ClockUs() - t0;
+    g_long_frame.count[LONG_FRAME_ARCHIVE_US] += ToriTelemetry_Since(TORI_TELEM_SRC_LONG_FRAME, t0);
 }
 
 /** The same, from a table kept resident (Dat2Resident_Decode): counted
@@ -181,6 +173,8 @@ LongFrame_ArchiveResident(
     uint64_t bytes,
     uint64_t t0)
 {
+    if( !LongFrame_On() )
+        return;
     g_long_frame.count[LONG_FRAME_RESIDENT]++;
     LongFrame_Archive(bytes, t0);
 }
@@ -189,7 +183,9 @@ LongFrame_ArchiveResident(
 static inline void
 LongFrame_Cs2Run(uint64_t t0)
 {
-    g_long_frame.count[LONG_FRAME_CS2_US] += LongFrame_ClockUs() - t0;
+    if( !LongFrame_On() )
+        return;
+    g_long_frame.count[LONG_FRAME_CS2_US] += ToriTelemetry_Since(TORI_TELEM_SRC_LONG_FRAME, t0);
 }
 
 /** An asset load landed; `kind` is an enum AssetKind. */
@@ -198,6 +194,9 @@ LongFrame_Asset(int kind)
 {
     assert(kind >= 0);
     assert(kind < LONG_FRAME_ASSET_KINDS);
+    if( !LongFrame_On() )
+        return;
+    ToriTelemetry_Hook(TORI_TELEM_SRC_LONG_FRAME);
     g_long_frame.assets[kind]++;
 }
 
@@ -205,9 +204,12 @@ LongFrame_Asset(int kind)
 static inline void
 LongFrame_Mark(char const* name)
 {
-    int i = g_long_frame.marks;
+    int i;
 
     assert(name);
+    if( !LongFrame_On() )
+        return;
+    i = g_long_frame.marks;
     if( i == LONG_FRAME_MARKS )
     {
         i--;
@@ -216,34 +218,41 @@ LongFrame_Mark(char const* name)
     else
         g_long_frame.marks++;
     g_long_frame.mark_name[i] = name;
-    g_long_frame.mark_us[i] = LongFrame_ClockUs();
+    g_long_frame.mark_us[i] = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
 }
 
 static inline void
 LongFrame_TaskBegin(char const name[LONG_FRAME_TASK_NAME])
 {
-    int const d = g_long_frame.task_depth++;
+    int d;
 
     assert(name);
+    if( !LongFrame_On() )
+        return;
+    d = g_long_frame.task_depth++;
     g_long_frame.count[LONG_FRAME_TASK_STEPS]++;
     if( d >= LONG_FRAME_TASK_DEPTH )
         return;
     memcpy(g_long_frame.task_name[d], name, LONG_FRAME_TASK_NAME);
     g_long_frame.task_name[d][LONG_FRAME_TASK_NAME - 1] = '\0';
-    g_long_frame.task_t0[d] = LongFrame_ClockUs();
+    g_long_frame.task_t0[d] = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
 }
 
+/* A step that began while the source was off ends with nothing to close:
+ * the depth says (it was not counted up). */
 static inline void
 LongFrame_TaskEnd(void)
 {
-    int const d = --g_long_frame.task_depth;
+    int d;
     int slot;
     uint64_t us;
 
-    assert(d >= 0);
+    if( !LongFrame_On() || g_long_frame.task_depth == 0 )
+        return;
+    d = --g_long_frame.task_depth;
     if( d >= LONG_FRAME_TASK_DEPTH )
         return;
-    us = LongFrame_ClockUs() - g_long_frame.task_t0[d];
+    us = ToriTelemetry_Since(TORI_TELEM_SRC_LONG_FRAME, g_long_frame.task_t0[d]);
     if( d == 0 )
         g_long_frame.count[LONG_FRAME_TASK_US] += us;
     slot = d == 0 ? 0 : 1;
@@ -256,24 +265,29 @@ LongFrame_TaskEnd(void)
 static inline void
 LongFrame_NoteHidden(int hidden)
 {
+    if( !LongFrame_On() )
+        return;
     g_long_frame.hidden |= hidden ? 1 : 0;
 }
 
 /** The game interface was rooted; `already_in_game`: it was already (a new
- *  top, not a login), which keeps the login's time. */
+ *  top, not a login), which keeps the login's time. Kept whether or not the
+ *  source is on, so a long_frame turned on later still says login_s. */
 static inline void
 LongFrame_NoteLogin(int already_in_game)
 {
     if( !already_in_game )
-        g_long_frame_login_us = LongFrame_ClockUs();
+        g_long_frame_login_us = ToriTelemetry_ClockUs();
 }
 
 /** A reference table was decoded here, from `t0` (LongFrame_Now). */
 static inline void
 LongFrame_RefTable(uint64_t t0)
 {
+    if( !LongFrame_On() )
+        return;
     g_long_frame.count[LONG_FRAME_REF_TABLES]++;
-    g_long_frame.count[LONG_FRAME_REF_TABLE_US] += LongFrame_ClockUs() - t0;
+    g_long_frame.count[LONG_FRAME_REF_TABLE_US] += ToriTelemetry_Since(TORI_TELEM_SRC_LONG_FRAME, t0);
 }
 
 /** The frame was judged: start the next one's counts. A task step cannot be

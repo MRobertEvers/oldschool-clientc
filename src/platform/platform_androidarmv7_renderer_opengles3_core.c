@@ -24,6 +24,7 @@
  * GL3 renderer's three pools (platform_sdl2_renderer_gl3.c).
  */
 
+#include "telemetry/telemetry.h"
 #include "es3/es3_core.h"
 #include "perf/client_monitor.h"
 
@@ -4623,7 +4624,8 @@ es3_black_report(
     struct ES3FrameCensus const* c = &renderer->census;
     struct TRSPK_WorldSlot const* world = &renderer->build.world;
     (void)kind; /* the page's black box: none on this lane */
-    TORIRS_ERR(
+    TORI_TELEM_LINE(
+        WORLD_WATCH,
         "%s: BLACK %s: %u frames in a row (drawn build records=%u unbaked=%u drawable=%d); "
         "this frame: " ES3_CENSUS_FMT "\n",
         es3_log_name(),
@@ -4666,6 +4668,14 @@ es3_frame_census_end(struct TRSPK_Renderer_ES3* renderer)
         es3_black_report(
             renderer, "gpu_frame_black", "FRAME (no world pass, at most one interface draw)",
             &renderer->frame_watch);
+    /* The rest is the census REPORT (gl_census: TORIRS_REBUILD_TIMING): the
+     * frame's counts above are the watches' and stay. */
+    if( !TORI_TELEM_ON(GL_CENSUS) )
+    {
+        memset(&renderer->census, 0, sizeof(renderer->census));
+        return;
+    }
+    ToriTelemetry_Hook(TORI_TELEM_SRC_GL_CENSUS);
     sum = &renderer->census_sum;
     sum->world += c->world;
     sum->actor += c->actor;
@@ -4684,21 +4694,20 @@ es3_frame_census_end(struct TRSPK_Renderer_ES3* renderer)
     sum->upload_fail += c->upload_fail;
     if( ++renderer->census_frames >= ES3_CENSUS_FRAMES )
     {
-        if( renderer->rebuild_log )
-        {
-            es3_report_line("es3_frame: %u frames: " ES3_CENSUS_FMT, renderer->census_frames, ES3_CENSUS_ARGS(sum));
+        TORI_TELEM_LINE(GL_CENSUS, "es3_frame: %u frames: " ES3_CENSUS_FMT "\n", renderer->census_frames,
+            ES3_CENSUS_ARGS(sum));
 #if TORIRS_CLIENT_MONITOR
-            {
-                /* The Status page's "GPU memory (ours)", for a log to read
-                 * beside the census. */
-                char const* gpu;
-                char const* version;
-                uint64_t gpu_bytes;
-                TRSPK_Renderer_ES3_MonitorInfo(renderer, &gpu, &version, &gpu_bytes);
-                es3_report_line("es3_frame: gpu_ours=%.1f MB", (double)gpu_bytes / 1048576.0);
-            }
-#endif
+        if( TORI_TELEM_ON(GL_CENSUS) )
+        {
+            /* The Status page's "GPU memory (ours)", for a log to read
+             * beside the census. */
+            char const* gpu;
+            char const* version;
+            uint64_t gpu_bytes;
+            TRSPK_Renderer_ES3_MonitorInfo(renderer, &gpu, &version, &gpu_bytes);
+            TORI_TELEM_LINE(GL_CENSUS, "es3_frame: gpu_ours=%.1f MB\n", (double)gpu_bytes / 1048576.0);
         }
+#endif
         memset(sum, 0, sizeof(*sum));
         renderer->census_frames = 0u;
     }

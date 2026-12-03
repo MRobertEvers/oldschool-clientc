@@ -40,6 +40,7 @@
 #include "engine/world_builder/scenery_element.h"
 #include "app/app_internal.h"
 #include "app/app_world_stuck.h"
+#include "telemetry/telemetry.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
 #include "engine/world_builder/world_rebuild_job.h"
 #include "features/features.h"
@@ -3963,6 +3964,10 @@ app_world_stuck_report(
     struct PlatformIOBudgetStats io;
     char chain[256];
 
+    /* The REPORT (telemetry's world_stuck source); the decision and the
+     * recovery are App_WorldStuckFrame's and run either way. */
+    if( !TORI_TELEM_ON(WORLD_STUCK) )
+        return;
     memset(&io, 0, sizeof(io));
     Platform_IO_BudgetStats(app->frame_runner.px, &io);
     chain[0] = '\0';
@@ -3972,7 +3977,8 @@ app_world_stuck_report(
         (void)ToriRS_TaskChainFormat(job->stage_task, chain, sizeof(chain));
     else if( job->gather )
         (void)ToriRS_TaskChainFormat(job->gather, chain, sizeof(chain));
-    TORIRS_ERR(
+    TORI_TELEM_LINE(
+        WORLD_STUCK,
         "world_stuck: %s (%s): zone %d,%d pending %.1f s: replace_queued=%d world_pending=%d job_pending=%d "
         "last_swap=%s hold_kept=%d io_held=%d chain=%s\n",
         act, why, job->zone_x, job->zone_z,
@@ -3980,7 +3986,8 @@ app_world_stuck_report(
         scene->world_replace_queued ? 1 : 0, scene->world_pending ? 1 : 0, App_WorldJobPending(app) ? 1 : 0,
         WorldRebuildJob_SwapName((enum WorldRebuildSwap)app->rebuild_window.swap), app->world_hold.kept,
         io.held_now, chain[0] ? chain : "-");
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(
+        WORLD_STUCK,
         "world_stuck",
         "{\"act\":\"%s\",\"why\":\"%s\",\"zone\":\"%d,%d\",\"pending_ms\":%llu,\"replace_queued\":%d,\"world_pending\":%d,"
         "\"job_pending\":%d,\"last_swap\":\"%s\",\"hold_kept\":%d,\"io_held\":%d,\"chain\":\"%.120s\"}",
@@ -4037,8 +4044,10 @@ App_WorldStuckFrame(struct App* app)
         App_FrameLocked());
     if( act == APP_WORLD_STUCK_RECOVER )
     {
+        char const* how;
         app_world_stuck_report(app, "recover", "pending 10 s");
-        TORIRS_ERR("world_stuck: recovery: %s\n", app_world_stuck_recover(app));
+        how = app_world_stuck_recover(app);
+        TORI_TELEM_LINE(WORLD_STUCK, "world_stuck: recovery: %s\n", how);
     }
     else if( act == APP_WORLD_STUCK_REPORT )
         app_world_stuck_report(app, "report", "pending 10 s, recoveries spent");

@@ -40,8 +40,15 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* Telemetry's client_monitor source: compiled with the module
+ * (TORIRS_TELEMETRY), and the Status page arms it only while the telemetry
+ * master and the source are on (plugins/client_settings.c). */
 #ifndef TORIRS_CLIENT_MONITOR
+#if defined(TORIRS_TELEMETRY) && !TORIRS_TELEMETRY
+#define TORIRS_CLIENT_MONITOR 0
+#else
 #define TORIRS_CLIENT_MONITOR 1
+#endif
 #endif
 
 /* The one row a build without the monitor shows where the Status rows were. */

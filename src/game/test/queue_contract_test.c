@@ -1139,10 +1139,15 @@ test_the_between_frames_pump(void)
     /* The count the App reads is the runner's own: one pass is one. */
     runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_MAIN);
     ToriRS_TaskQueue_Add(runner.queue, new_yielder(0, &ended));
-    before = runner.telemetry.passes;
+    before = runner.passes;
     (void)TaskRunner_Step(&runner);
-    CHECK(runner.telemetry.passes - before == 1);
+    CHECK(runner.passes - before == 1);
     CHECK(ended == 1);
+    /* Behaviour's counts move with telemetry off (this test links no
+     * module: every source is off); the task_runner source's rows do not. */
+    CHECK(runner.tasks_run == 1);
+    CHECK(runner.telemetry.by_task_count == 0);
+    CHECK(runner.telemetry.pump_passes == 0 && runner.telemetry.batches == 0);
     runner_free(&runner);
     /* Allowed: nothing stepped; the boot's own main-queue passes. */
     TaskRunner_CheckBetweenFramesExit(0, 0, 0, NULL);

@@ -68,9 +68,16 @@ main_big_block_seen(
 {
     char g[160];
     char where[200];
+
+    /* ToriMem's own line, said by the client's telemetry (source `mem`). */
+    if( !TORI_TELEM_ON(MEM) )
+        return;
+    TORI_TELEM_LINE(MEM, churn ? TORIMEM_BIG_BLOCK_CHURN_LINE : TORIMEM_BIG_BLOCK_LINE, (unsigned long)bytes, group,
+        site);
     main_json_text(g, sizeof(g), group);
     main_json_text(where, sizeof(where), site);
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(
+        MEM,
         "big_block",
         "{\"group\":\"%s\",\"bytes\":%llu,\"site\":\"%s\",\"churn\":%d}",
         g,
@@ -86,17 +93,18 @@ main_storage_grew(
     uint32_t pages,
     size_t bytes)
 {
-    static int print = -1;
-    if( print < 0 )
-        print = getenv("TORIRS_MEM_STATS") != NULL;
-    if( print )
-        fprintf(
-            stderr,
+    if( !TORI_TELEM_ON(MEM) )
+        return;
+    /* TORIRS_MEM_STATS (the mem source's level) says it on stderr too. */
+    if( ToriTelemetry_Level(TORI_TELEM_SRC_MEM) > 0 )
+        TORI_TELEM_LINE(
+            MEM,
             "trspk: %s holds %u pages, %.1f MB\n",
             label,
             pages,
             (double)bytes / (1024.0 * 1024.0));
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(
+        MEM,
         "cpu_storage",
         "{\"label\":\"%s\",\"format\":%d,\"pages\":%u,\"bytes\":%llu}",
         label,
@@ -190,6 +198,9 @@ main_run(
     /* Before anything allocates: the arena mode and site tracking fix every
      * block's layout (src/mem/torirs_mem.h). */
     ToriMem_Init();
+    /* TORIRS_MEM_STATS's exit dump is the telemetry's mem source at a level
+     * (its alias), off with the master. */
+    ToriMem_SetStatsDump(ToriTelemetry_Level(TORI_TELEM_SRC_MEM) > 0);
     /* Every library this client links allocates from its own lib:* group.
      * rscache and toridraw trade memory with the host and with each other:
      * host code that frees their output names their group, and decoded

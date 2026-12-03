@@ -23,6 +23,7 @@
  * the scene build, whose pages are the pages the U16 index stream addresses.
  */
 
+#include "telemetry/telemetry.h"
 #include "es2/es2_core.h"
 #include "perf/client_monitor.h"
 #include "platform/platform_androidarmv7_renderer_opengles2_placement.h"
@@ -4040,7 +4041,8 @@ es2_black_report(
     struct ES2FrameCensus const* c = &renderer->census;
     struct TRSPK_WorldSlot const* world = &renderer->build.world;
     (void)kind; /* the page's black box: none on this lane */
-    TORIRS_ERR(
+    TORI_TELEM_LINE(
+        WORLD_WATCH,
         "%s: BLACK %s: %u frames in a row (drawn build records=%u unbaked=%u drawable=%d); "
         "this frame: " ES2_CENSUS_FMT "\n",
         g_es2_name,
@@ -4085,6 +4087,14 @@ es2_frame_census_end(struct TRSPK_Renderer_ES2* renderer)
         es2_black_report(
             renderer, "gpu_frame_black", "FRAME (no world pass, at most one interface draw)",
             &renderer->frame_watch);
+    /* The rest is the census REPORT (gl_census: TORIRS_REBUILD_TIMING): the
+     * frame's counts above are the watches' and stay. */
+    if( !TORI_TELEM_ON(GL_CENSUS) )
+    {
+        memset(&renderer->census, 0, sizeof(renderer->census));
+        return;
+    }
+    ToriTelemetry_Hook(TORI_TELEM_SRC_GL_CENSUS);
     sum = &renderer->census_sum;
     sum->world += c->world;
     sum->actor += c->actor;
@@ -4103,8 +4113,8 @@ es2_frame_census_end(struct TRSPK_Renderer_ES2* renderer)
     sum->upload_fail += c->upload_fail;
     if( ++renderer->census_frames >= ES2_CENSUS_FRAMES )
     {
-        if( renderer->rebuild_log )
-            es2_report_line("es2_frame: %u frames: " ES2_CENSUS_FMT, renderer->census_frames, ES2_CENSUS_ARGS(sum));
+        TORI_TELEM_LINE(GL_CENSUS, "es2_frame: %u frames: " ES2_CENSUS_FMT "\n", renderer->census_frames,
+            ES2_CENSUS_ARGS(sum));
         memset(sum, 0, sizeof(*sum));
         renderer->census_frames = 0u;
     }

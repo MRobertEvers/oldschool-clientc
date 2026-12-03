@@ -108,6 +108,13 @@ struct TaskRunner
      *  resumed", so no pump -- between frames, or at the top of the frame
      *  that is to show it -- steps this queue while it is set (App_PumpAsync). */
     int render_owed;
+    /* Passes this queue has run and the tasks it has stepped: what the
+     * frame's pumps read to tell whether a pump moved anything
+     * (app_frame.c, App_TaskNeededNowFinish). Behaviour, kept whatever
+     * telemetry says. */
+    long passes;
+    long tasks_run;
+    /* Telemetry's task_runner source (task_runner_telemetry.h). */
     struct TaskRunnerTelemetry telemetry;
     /* What this queue measures about the tasks it runs: the slow-task line,
      * the compute check, the longest step and the unit meter. Touched only
@@ -324,7 +331,7 @@ TaskRunner_CheckBackgroundEntry(
  * The between-frames pump's check (App_PumpAsync from_frame 0: the browser's
  * torirs_web_io_pump, the native loop's naps), on its way out: what it
  * stepped besides the parallel queue, counted by the main and background
- * queues' own pass counters (telemetry.passes) across the pump. It may step
+ * queues' own pass counters (TaskRunner::passes) across the pump. It may step
  * the main queue (`main_allowed`) while the boot runs there, and after the
  * boot only through the script settle it ran because a settle was owed (the
  * main queue's drain: the scripts, and whatever was posted ahead of them);
@@ -775,6 +782,7 @@ TaskRunner_Step(struct TaskRunner* runner)
     timed = runner->io->slice.deadline_us != 0;
     TaskProf_PassBegin(runner, &prof, timed);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_TASK_STEPS, 1);
+    runner->passes++;
     TaskRunnerTelemetry_Pass(&runner->telemetry);
 
     TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_TASK_IO)
@@ -854,8 +862,8 @@ TaskRunner_Step(struct TaskRunner* runner)
                     continue;
             }
 
-            row = TaskRunnerTelemetry_Row(&runner->telemetry, task);
-            TaskRunnerTelemetry_Run(&runner->telemetry, row);
+            runner->tasks_run++;
+            row = TaskRunnerTelemetry_Run(&runner->telemetry, task);
             runs++;
             task->turn = runner->pump;
             runner->io->slice.grace = timed && runner->parallel && !had_turn;

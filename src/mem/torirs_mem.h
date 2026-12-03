@@ -604,11 +604,13 @@ intptr_t
 ToriMem_BigBlocks(void);
 
 /** Told of each big block ToriMem names (the first from a site, and the
- *  second: `churn`), after its torimem: line, so a host can send it somewhere
- *  a console is not -- the web page's black box. `group` is the group's path,
- *  `site` the site as the line names it. Called on the allocating thread,
- *  inside the allocation: the hook must not allocate from a group. NULL
- *  removes it. */
+ *  second: `churn`). With a hook installed the HOST says it -- the client
+ *  through its telemetry (main.c: the torimem: line and the black box's
+ *  big_block event, telemetry source `mem`); with none, ToriMem prints the
+ *  torimem: line itself. The count and TORIRS_MEM_STRICT's abort on churn are
+ *  ToriMem's either way. `group` is the group's path, `site` the site as the
+ *  line names it. Called on the allocating thread, inside the allocation: the
+ *  hook must not allocate from a group. NULL removes it. */
 typedef void (*ToriMem_BigBlockHook)(
     char const* group,
     size_t bytes,
@@ -617,6 +619,20 @@ typedef void (*ToriMem_BigBlockHook)(
 
 void
 ToriMem_SetBigBlockHook(ToriMem_BigBlockHook hook);
+
+/** The line ToriMem_BigBlockHook's host says, for a host that says it itself:
+ *  "torimem: big block ..." with its newline. */
+#define TORIMEM_BIG_BLOCK_LINE "torimem: big block %lu bytes in %s at %s\n"
+#define TORIMEM_BIG_BLOCK_CHURN_LINE                                                               \
+    "torimem: big block CHURN %lu bytes in %s at %s -- a site that keeps making blocks "            \
+    "this big fragments the heap; its storage belongs in pages (ToriMem_PageAlloc)\n"
+
+/** TORIRS_MEM_STATS's dump at ToriMem_Shutdown (the tree, the pages, the big
+ *  blocks), on or off: a host with its own switches (the client's telemetry,
+ *  source `mem`) sets it after ToriMem_Init; ToriMem_Init reads the variable
+ *  for every other host. */
+void
+ToriMem_SetStatsDump(int on);
 
 /* ---- Scratch inside an ARENA -------------------------------------------- */
 

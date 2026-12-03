@@ -442,19 +442,19 @@ app_taskq_stats_frame(
         app_taskq_queue_len(&app->packet_runner),
         app_taskq_queue_len(&app->frame_runner),
         app_taskq_queue_len(&app->background_runner),
-        app->frame_runner.telemetry.passes - passes_par,
-        app->background_runner.telemetry.passes - passes_bg,
+        app->frame_runner.passes - passes_par,
+        app->background_runner.passes - passes_bg,
         (unsigned long long)app->frame_runner.prof.reads_sent,
         (unsigned long long)app->background_runner.prof.reads_sent,
         (unsigned)app->frame_runner.prof.reads_sent_pass_max,
         (unsigned)app->background_runner.prof.reads_sent_pass_max,
-        app->background_runner.telemetry.tasks_run - runs_bg,
+        app->background_runner.tasks_run - runs_bg,
         (unsigned long long)g_stats_floor_us,
         (unsigned long long)g_stats_floor_over_us,
         (unsigned)FrameClockSerial_LogicCycle(&app->frame_clock.serial));
-    passes_par = app->frame_runner.telemetry.passes;
-    passes_bg = app->background_runner.telemetry.passes;
-    runs_bg = app->background_runner.telemetry.tasks_run;
+    passes_par = app->frame_runner.passes;
+    passes_bg = app->background_runner.passes;
+    runs_bg = app->background_runner.tasks_run;
     g_stats_floor_us = 0;
     g_stats_floor_over_us = 0;
     app->frame_runner.prof.reads_sent = 0;
@@ -1478,11 +1478,11 @@ app_pump_boot_main(
     int* moved_out)
 {
     enum TaskRunnerStat stat;
-    long const passes_before = app->packet_runner.telemetry.passes + app->frame_runner.telemetry.passes;
+    long const passes_before = app->packet_runner.passes + app->frame_runner.passes;
     long passes;
 
     stat = App_DrainMain(app, 0);
-    passes = app->packet_runner.telemetry.passes + app->frame_runner.telemetry.passes - passes_before;
+    passes = app->packet_runner.passes + app->frame_runner.passes - passes_before;
     BootPumpStats_NoteBootSteps(&app->pump_stats, (int)passes);
     *steps += (int)passes;
     if( app->packet_runner.progressed || stat == TASK_RUNNER_RENDER )
@@ -1586,7 +1586,7 @@ app_deferred_share_after_floor(uint64_t floor_us)
 static long
 app_deferred_step_landed(struct App* app)
 {
-    long const passes_before = app->background_runner.telemetry.passes;
+    long const passes_before = app->background_runner.passes;
     uint64_t t0;
     uint64_t spent;
 
@@ -1598,7 +1598,7 @@ app_deferred_step_landed(struct App* app)
     (void)TaskRunner_StepLanded(&app->background_runner, t0 + g_deferred_share_left_us);
     spent = TaskRunner_Now(&app->background_runner) - t0;
     g_deferred_share_left_us = spent >= g_deferred_share_left_us ? 0 : g_deferred_share_left_us - spent;
-    return app->background_runner.telemetry.passes - passes_before;
+    return app->background_runner.passes - passes_before;
 }
 #endif
 
@@ -1764,8 +1764,8 @@ App_PumpAsync(
         TaskWorker_ServicePump(app->workers, App_WorkerThreadAllowed(app), PlatformWindow_Ticks64());
     if( app->worker_thread )
         ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, App_WorkerThreadAllowed(app));
-    main_passes_before = app->packet_runner.telemetry.passes;
-    background_passes_before = app->background_runner.telemetry.passes;
+    main_passes_before = app->packet_runner.passes;
+    background_passes_before = app->background_runner.passes;
     booting_before = RS_ClientPhase_Booting(&app->phase);
     main_allowed = booting_before;
     app->frame_runner.telemetry.in_pump = !from_frame;
@@ -1864,8 +1864,8 @@ App_PumpAsync(
             app,
             booting_before,
             main_allowed,
-            app->packet_runner.telemetry.passes - main_passes_before,
-            app->background_runner.telemetry.passes - background_passes_before);
+            app->packet_runner.passes - main_passes_before,
+            app->background_runner.passes - background_passes_before);
         app_io_window_close(app, "between");
     }
     return result;

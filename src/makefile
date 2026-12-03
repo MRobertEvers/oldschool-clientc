@@ -671,9 +671,10 @@ RSPROT_CFLAGS   += $(PLATFORM_BASE_CFLAGS)
 COMPRESS_CFLAGS += $(PLATFORM_BASE_CFLAGS)
 TORIDRAW_CFLAGS += $(PLATFORM_BASE_CFLAGS)
 LDFLAGS = $(PLATFORM_LDFLAGS) $(PLATFORM_STRIP_LDFLAGS)
-# The long-frame telemetry (perf/long_frame.h): on by default on the web lane
-# only. LONG_FRAME=1 turns it on natively (stderr, TORIRS_LONG_FRAME_LOG=1),
-# LONG_FRAME=0 off on the web -- both for the overhead comparison.
+# The long-frame telemetry (perf/long_frame.h): telemetry's long_frame source,
+# compiled with the module everywhere, on at run time by default on the web
+# lane only (natively TORIRS_LONG_FRAME_LOG=1 turns it on, to stderr).
+# LONG_FRAME=0 compiles it out alone, for the overhead comparison.
 ifneq ($(LONG_FRAME),)
 CFLAGS += -DTORIRS_LONG_FRAME=$(LONG_FRAME)
 endif

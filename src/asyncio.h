@@ -544,8 +544,12 @@ struct ToriRS_Task
     struct ToriRS_TaskQueue* queue;
 
     /* Telemetry only (task_runner_telemetry.h): reads issued back to back by
-     * this task, each resumed on the previous one landing. */
+     * this task, each resumed on the previous one landing; and its row in a
+     * runner's table, resolved by name once per runner (0: not yet, -1: the
+     * table was full). A task is made zeroed, so a new one resolves afresh. */
     int read_chain;
+    void const* telem_rows;
+    int telem_row;
 
     /* The pump (TaskRunner::pump) in which this task last had a turn. The
      * runner stamps it before each run, so "every task gets a turn each

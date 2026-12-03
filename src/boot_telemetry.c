@@ -75,10 +75,10 @@ report_runner(
         "telemetry: %s passes=%ld pump_passes=%ld waiting_passes=%ld tasks_run=%ld "
         "reads=%ld batches=%ld max_batch=%d\n",
         label,
-        t->passes,
+        runner->passes,
         t->pump_passes,
         t->passes_waiting,
-        t->tasks_run,
+        runner->tasks_run,
         t->reads_issued,
         t->batches,
         t->max_batch);
@@ -185,10 +185,10 @@ json_runner(
         "\"%s\":{\"passes\":%ld,\"pump_passes\":%ld,\"waiting_passes\":%ld,"
         "\"tasks_run\":%ld,\"reads\":%ld,\"batches\":%ld,\"max_batch\":%d,\"tasks\":[",
         label,
-        t->passes,
+        runner->passes,
         t->pump_passes,
         t->passes_waiting,
-        t->tasks_run,
+        runner->tasks_run,
         t->reads_issued,
         t->batches,
         t->max_batch);

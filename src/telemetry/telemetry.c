@@ -98,7 +98,7 @@ static struct ToriTelemetryAlias const k_tori_telem_aliases[] = {
     { "TORIRS_OD_STATS",                  TORI_TELEM_SRC_ONDEMAND,        TORI_TELEM_ALIAS_SET },
     { "TORIRS_WORLDMAP_STATS",            TORI_TELEM_SRC_WORLDMAP,        TORI_TELEM_ALIAS_SET },
     { "TORIRS_HOTKEY_DEBUG",              TORI_TELEM_SRC_HOTKEY,          TORI_TELEM_ALIAS_NOT_ZERO },
-    { "TORIRS_MEM_STATS",                 TORI_TELEM_SRC_MEM,             TORI_TELEM_ALIAS_SET },
+    { "TORIRS_MEM_STATS",                 TORI_TELEM_SRC_MEM,             TORI_TELEM_ALIAS_NOT_ZERO },
 };
 /* clang-format on */
 #endif
@@ -109,8 +109,6 @@ static struct ToriTelemetryAlias const k_tori_telem_aliases[] = {
 
 #if TORIRS_TELEMETRY
 
-uint64_t g_tori_telem_mask;
-struct ToriTelemetryMeterRow g_tori_telem_meter[TORI_TELEM_SRC_COUNT];
 
 static uint64_t
 tori_telem_default_clock(void)
@@ -131,7 +129,6 @@ tori_telem_default_clock(void)
 #endif
 }
 
-uint64_t (*g_tori_telem_clock)(void) = tori_telem_default_clock;
 
 static struct
 {
@@ -276,7 +273,7 @@ tori_telem_apply_list(
                 if( src < 0 )
                     fprintf(stderr, "telemetry: no source called '%s' (docs/TELEMETRY.md lists them)\n", name);
                 else if( on )
-                    tori_telem_want((enum ToriTelemetrySource)src, 1);
+                    tori_telem_want((enum ToriTelemetrySource)src, 0);
                 else
                 {
                     s_tt.wanted &= ~((uint64_t)1 << (unsigned)src);
@@ -300,11 +297,12 @@ ToriTelemetry_Init(void)
 
     memset(&s_tt, 0, sizeof(s_tt));
     memset(g_tori_telem_meter, 0, sizeof(g_tori_telem_meter));
+    g_tori_telem_clock = tori_telem_default_clock;
     for( int i = 0; i < TORI_TELEM_SRC_COUNT; i++ )
     {
         s_tt.sinks[i] = k_tori_telem_rows[i].sinks;
         if( k_tori_telem_rows[i].default_on & TORI_TELEM_P_THIS )
-            tori_telem_want((enum ToriTelemetrySource)i, 1);
+            tori_telem_want((enum ToriTelemetrySource)i, 0);
     }
     for( size_t i = 0; i < sizeof(k_tori_telem_aliases) / sizeof(k_tori_telem_aliases[0]); i++ )
         (void)tori_telem_apply_alias(&k_tori_telem_aliases[i]);
@@ -359,7 +357,7 @@ ToriTelemetry_SetSource(
     assert(src >= 0);
     assert(src < TORI_TELEM_SRC_COUNT);
     if( on )
-        tori_telem_want(src, 1);
+        tori_telem_want(src, 0);
     else
     {
         s_tt.wanted &= ~((uint64_t)1 << (unsigned)src);
@@ -521,7 +519,7 @@ ToriTelemetry_EventOut(
     if( sinks & TORI_TELEM_SINK_WEB )
         tori_telem_web_event(kind, detail);
 #endif
-    if( sinks & TORI_TELEM_SINK_STDERR )
+    if( sinks & TORI_TELEM_SINK_EVENT_STDERR )
         fprintf(stderr, "%s: %s\n", kind, detail);
     if( sinks & TORI_TELEM_SINK_RING )
     {
