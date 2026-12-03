@@ -1929,7 +1929,10 @@ struct RS_CS2Host
 
     /** (component, sub) pairs IF_SCRIPT_TRIGGER asked to send as IF_BUTTON1,
      *  drained by the App's tick through RS_CS2Host_TakeTriggerOpLocal. */
-    struct RS_CS2TriggerOpLocal triggeroplocal[RS_CS2_HOST_TRIGGEROPLOCAL_MAX];
+    /* RS_CS2_HOST_TRIGGEROPLOCAL_MAX entries (4.2 KB each, 67 KB), made by
+     * the first if_scripttrigger a script raises: a client that never raises
+     * one -- every CS1 revision -- never holds the ring. */
+    struct RS_CS2TriggerOpLocal* triggeroplocal;
     int triggeroplocal_count;
     int triggeroplocal_head;
 };

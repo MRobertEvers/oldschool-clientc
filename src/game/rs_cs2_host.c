@@ -2225,6 +2225,12 @@ rs_cs2_triggeroplocal_push(struct RS_CS2Host* host,
         if( request->signature->text[i] != 'i' &&
             (!request->strings[i] || request->strings[i]->len >= 256) )
             return CS2VM_EXECNO_ERROR;
+    if( !host->triggeroplocal )
+    {
+        host->triggeroplocal = ToriMem_Calloc(
+            ToriMem_Script(), RS_CS2_HOST_TRIGGEROPLOCAL_MAX, sizeof(*host->triggeroplocal));
+        assert(host->triggeroplocal);
+    }
     int slot=(host->triggeroplocal_head+host->triggeroplocal_count) % RS_CS2_HOST_TRIGGEROPLOCAL_MAX;
     struct RS_CS2TriggerOpLocal* out=&host->triggeroplocal[slot];
     memset(out,0,sizeof(*out));
@@ -2258,7 +2264,8 @@ rs_cs2_triggeroplocal_push(struct RS_CS2Host* host,
 bool
 RS_CS2Host_TakeTriggerOpLocal(struct RS_CS2Host* host, struct RS_CS2TriggerOpLocal* out)
 {
-    assert(host && out);
+    assert(host);
+    assert(out);
     while( host->triggeroplocal_count > 0 )
     {
         struct RS_CS2TriggerOpLocal next = host->triggeroplocal[host->triggeroplocal_head];
@@ -2509,6 +2516,10 @@ RS_CS2Host_Free(struct RS_CS2Host* host)
     RS_GroupStore_Free(&host->groups);
     ToriMem_Free(ToriMem_Script(), host->trading_post.offers);
     memset(&host->trading_post, 0, sizeof(host->trading_post));
+    ToriMem_Free(ToriMem_Script(), host->triggeroplocal);
+    host->triggeroplocal = NULL;
+    host->triggeroplocal_count = 0;
+    host->triggeroplocal_head = 0;
     CS2TextTemplate_BufFree(&host->text_template);
     RS_WorldMap_Free(host->worldmap);
     host->worldmap = NULL;
