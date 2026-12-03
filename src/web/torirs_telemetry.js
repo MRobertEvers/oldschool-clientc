@@ -890,9 +890,51 @@
     return previous.visible ? 'killed' : null;
   })();
 
+  /*
+   * Whether that death is evidence of MEMORY pressure, the only kind the
+   * page's low-memory rule may act on (torirs_host.js lowMemoryDecide): an
+   * abort whose reason is out of memory (or a heap that could not grow), a
+   * tab killed while visible after its heap had grown past the reservation
+   * or with a reservation the browser refused. An assertion, or any other
+   * abort, is a bug and says nothing about the device's memory -- one of
+   * them during development marked the owner's 32 GB Mac low-memory for good
+   * (2026-12-02, DEFECTS WEB-LOWMEM-STICKY-AFTER-ANY-ABORT).
+   */
+  const OOM_WHAT = /oom|out of memory|cannot enlarge|enlarge memory|resize.*heap|allocation failed/i;
+  const previousDeathDetail = (() => {
+    if (!previousDeath) { return null; }
+    const evs = previous.events || [];
+    const memClass = evs.find(ev => ev && ev.k === 'mem_class');
+    const refused = !!(memClass && memClass.d && memClass.d.heap_refused);
+    const grew = evs.some(ev => ev && ev.k === 'heap_grow');
+    if (previousDeath === 'abort') {
+      const abort = evs.find(ev => ev && ev.k === 'wasm_abort');
+      const what = String((abort && abort.d && abort.d.what) || '');
+      return OOM_WHAT.test(what)
+        ? { kind: 'abort', memory: true, why: 'out of memory: ' + what.slice(0, 60) }
+        : { kind: 'abort', memory: false, why: 'abort: ' + what.slice(0, 60) };
+    }
+    if (grew || refused) {
+      return { kind: 'killed', memory: true, why: grew ? 'killed after its heap grew' : 'killed, its heap reservation refused' };
+    }
+    return { kind: 'killed', memory: false, why: 'killed' };
+  })();
+  /* The last session ended cleanly having built a world: one more clean
+   * session for the low-memory rule's count. */
+  const previousCleanRebuilt = !!(previous && previous.clean && !previousDeath &&
+    (previous.events || []).some(ev => ev && (ev.k === 'world_job_commit' || ev.k === 'world_swap' || ev.k === 'gpu_world_end')));
+  /* The build the last session ran: its module's size (the `module` event). */
+  const previousBuild = (() => {
+    const m = previous && (previous.events || []).find(ev => ev && ev.k === 'module');
+    return m && m.d && m.d.wasm_bytes ? String(m.d.wasm_bytes) : null;
+  })();
+
   global.ToriRS_Telemetry = {
     sid,
     previousDeath,
+    previousDeathDetail,
+    previousCleanRebuilt,
+    previousBuild,
     record,
     snapshot,
     /** The page's command line, already redacted (torirs_host.js redactArgs). */
@@ -979,7 +1021,10 @@
     try { d = JSON.parse(detail); } catch (err) { /* keep the string */ }
     recordModule();
     if (STACK_KINDS.has(kind) && d && typeof d === 'object') { d.stack = wasmStack(); }
-    const urgent = kind === 'gpu_world_alloc' && d && d.ok === 0;
+    /* Sent at once: a world that will not come (world_stuck, an END the
+     * renderer refused) is what a player sees as a black view. */
+    const urgent = (kind === 'gpu_world_alloc' && d && d.ok === 0) || kind === 'world_stuck' ||
+      kind === 'gpu_world_end_refused';
     if (kind === 'long_frame') { d = longFrameDetail(d); }
     record(String(kind), d, urgent);
     if (kind === 'gpu_world_end' || kind === 'gpu_world_swap' || kind === 'world_load_finish' ||

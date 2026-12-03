@@ -18,6 +18,7 @@
 #include "platform/platform_worker_host.h"
 #include "platform/platform_worker_thread.h"
 #include "taskworker/taskworker.h"
+#include "toridraw.h"
 
 #include <assert.h>
 #include <emscripten.h>
@@ -51,6 +52,16 @@ tw_start(uint32_t cap_bytes)
     /* The runner's provider and Assets table keep their tables in hmaps: the
      * cap counts them as it counts the client's (main.c installs it too). */
     ToriMem_InstallHMap();
+    /* toridraw's tables (math, hsl16 -> rgb, atan), as the client's App_Init
+     * makes them: this module is a separate instance with its own memory,
+     * and nothing else here fills them. Without it every table read on this
+     * thread was 0: the world builder's minimap colours
+     * (world_terrain.u.c, ToriDraw_Hsl16ToRgb) came back black for every
+     * underlay and every overlay without a fixed rgb -- the threaded swap's
+     * black minimap on every web renderer (logs/taskq/painter_nocopy/
+     * WEB_MINIMAP_BLACK.md). A native worker is a thread of the client's
+     * process and reads the tables the client made. */
+    ToriDraw_Init();
     TaskWorker_PrepareStatics();
     s_host = ToriPlatform_WorkerHost_New();
 }

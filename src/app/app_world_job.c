@@ -38,13 +38,16 @@
  */
 
 #include "app/app_internal.h"
+#include "app/app_world_stuck.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
 #include "engine/world_builder/world_rebuild_job.h"
 #include "features/features.h"
 #include "game/content_test.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_web_telemetry.h"
+#include "platform/platform_io.h"
 #include "platform/platform_worker_io.h"
+#include "task_trigger.h"
 #include "engine/world_builder/world_asset_source.h"
 #include "core/trspk_bake.h"
 #include "engine/dat2/dat2_tasks.h"
@@ -75,6 +78,10 @@ PlatformWindow_ThreadCpuUs(void);
  * the parallel compute check's threshold, so neither queue may hide more than
  * a fifth of a 20 ms frame in one piece of work. */
 #define APP_BACKGROUND_UNIT_FACTOR 2u
+
+/* The next job is built in place: the stuck-world watchdog's recovery. */
+static int g_world_job_in_place_next;
+static struct AppWorldStuck g_world_stuck;
 
 /* What the floor spends freeing a swapped-out scene's models per frame. */
 #define APP_GRAVEYARD_SLICE_US 500u
@@ -1443,6 +1450,11 @@ app_world_rebuild_stage_fits(
             app_world_stage_element_limit());
         return 0;
     }
+    if( g_world_job_in_place_next )
+    {
+        g_world_job_in_place_next = 0;
+        return 0;
+    }
     if( !app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap) )
     {
         if( WorldBuilder_TimingOn() )
@@ -2232,6 +2244,15 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
 
     /* The new scene will be about the size of the one it replaces. */
     estimate = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
+    /* The stuck-world watchdog's rebuild: in place, nothing staged. */
+    if( g_world_job_in_place_next )
+    {
+        g_world_job_in_place_next = 0;
+        ToriPlatformWeb_Telemetry(
+            "world_job_stage", "{\"zone_x\":%d,\"zone_z\":%d,\"in_place\":\"recovery\"}", job->zone_x, job->zone_z);
+        app_world_job_mark_crowded(app);
+        return;
+    }
     ToriPlatformWeb_Telemetry(
         "world_job_stage",
         "{\"zone_x\":%d,\"zone_z\":%d,\"live_elements\":%d,\"estimate\":%d,\"crowded\":%d}",
@@ -2955,6 +2976,35 @@ app_world_job_commit(struct App* app)
             job->report.seqs,
             job->prep_frames,
             ToriDraw_SceneBatchStagingSupported(app->scene));
+    /*
+     * What the world now drawn holds, said once a rebuild: a threaded swap
+     * once committed a world with a black minimap (minimap_ground 0) and no
+     * scenery a click could pick (scenery_pickable 0) for every frame after
+     * it, and nothing said so (logs/taskq/painter_nocopy/WEB_MINIMAP_BLACK.md).
+     * stderr, and the page's black box as world_swap.
+     */
+    {
+        struct World_SceneSummary sum;
+
+        World_SceneSummaryOf(app->world, &sum);
+        TORIRS_REPORT(
+            "world_swap: zone=%d,%d impl=%s mode=%s scenery=%d pickable=%d interactive=%d terrain=%d "
+            "minimap_ground=%d minimap_underlay=%d minimap_walls=%d minimap_locs=%d mapfuncs=%d mapscenes=%d "
+            "sounds=%d sums=%08x,%08x,%08x,%08x,%08x,%08x,%08x\n",
+            job->zone_x, job->zone_z, job->threaded ? "threaded" : "inline", swapped ? "swap" : "in_place",
+            sum.scenery, sum.scenery_pickable, sum.scenery_interactive, sum.terrain, sum.minimap_ground,
+            sum.minimap_underlay, sum.minimap_walls, sum.minimap_locs, sum.mapfuncs, sum.mapscenes, sum.area_sounds,
+            sum.sum_scenery, sum.sum_heights, sum.sum_collision, sum.sum_tile_flags, sum.sum_obj_raise, sum.sum_minimap,
+            sum.sum_icons);
+        ToriPlatformWeb_Telemetry(
+            "world_swap",
+            "{\"zone\":\"%d,%d\",\"threaded\":%d,\"swapped\":%d,\"scenery\":%d,\"pickable\":%d,"
+            "\"interactive\":%d,\"minimap_ground\":%d,\"minimap_underlay\":%d,\"minimap_walls\":%d,"
+            "\"sum_minimap\":\"%08x\",\"sum_scenery\":\"%08x\"}",
+            job->zone_x, job->zone_z, job->threaded ? 1 : 0, swapped ? 1 : 0, sum.scenery, sum.scenery_pickable,
+            sum.scenery_interactive, sum.minimap_ground, sum.minimap_underlay, sum.minimap_walls, sum.sum_minimap,
+            sum.sum_scenery);
+    }
     /* The rebuild of the root view has finished, its finish included. */
     app_world_job_end(app, 1);
     app_rebuild_rig_ended(app, 1);
@@ -3849,4 +3899,98 @@ app_rebuild_frames_note(
             RS_RebuildRegion_CentreX(&app->rebuild_region),
             RS_RebuildRegion_CentreZ(&app->rebuild_region), line);
     }
+}
+
+/* ---- THE STUCK-WORLD WATCHDOG (app/app_world_stuck.h) ----------------------- */
+
+static void
+app_world_stuck_report(
+    struct App* app,
+    char const* act,
+    char const* why)
+{
+    struct WorldRebuildJob const* job = &app->world_job;
+    struct ToriDraw_Scene const* scene = app->scene;
+    struct PlatformIOBudgetStats io;
+    char chain[256];
+
+    memset(&io, 0, sizeof(io));
+    Platform_IO_BudgetStats(app->frame_runner.px, &io);
+    chain[0] = '\0';
+    if( job->client )
+        (void)ToriRS_TaskChainFormat(job->client, chain, sizeof(chain));
+    else if( job->stage_task )
+        (void)ToriRS_TaskChainFormat(job->stage_task, chain, sizeof(chain));
+    else if( job->gather )
+        (void)ToriRS_TaskChainFormat(job->gather, chain, sizeof(chain));
+    TORIRS_ERR(
+        "world_stuck: %s (%s): zone %d,%d pending %.1f s: replace_queued=%d world_pending=%d job_pending=%d "
+        "last_swap=%s hold_kept=%d io_held=%d chain=%s\n",
+        act, why, job->zone_x, job->zone_z,
+        (double)g_world_stuck.acted_after_us / 1e6,
+        scene->world_replace_queued ? 1 : 0, scene->world_pending ? 1 : 0, App_WorldJobPending(app) ? 1 : 0,
+        WorldRebuildJob_SwapName((enum WorldRebuildSwap)app->rebuild_window.swap), app->world_hold.kept,
+        io.held_now, chain[0] ? chain : "-");
+    ToriPlatformWeb_Telemetry(
+        "world_stuck",
+        "{\"act\":\"%s\",\"why\":\"%s\",\"zone\":\"%d,%d\",\"pending_ms\":%llu,\"replace_queued\":%d,\"world_pending\":%d,"
+        "\"job_pending\":%d,\"last_swap\":\"%s\",\"hold_kept\":%d,\"io_held\":%d,\"chain\":\"%.120s\"}",
+        act, why, job->zone_x, job->zone_z, (unsigned long long)(g_world_stuck.acted_after_us / 1000u),
+        scene->world_replace_queued ? 1 : 0, scene->world_pending ? 1 : 0,
+        App_WorldJobPending(app) ? 1 : 0, WorldRebuildJob_SwapName((enum WorldRebuildSwap)app->rebuild_window.swap),
+        app->world_hold.kept, io.held_now, chain[0] ? chain : "-");
+}
+
+/* Let go of the held picture and build the zone the player is in again, in
+ * place, through the world job (as a superseded REBUILD restarts it). Not
+ * while a job is out (its own commit is what will end this), nor on a lane
+ * that builds blocking (no job to start). */
+static char const*
+app_world_stuck_recover(struct App* app)
+{
+    struct WorldRebuildJob* job = &app->world_job;
+    int chunks[WORLD_REBUILD_JOB_MAX_CHUNKS * 2];
+    int32_t zones[WORLD_REBUILD_JOB_ZONES];
+    int chunk_count;
+    int zone_x;
+    int zone_z;
+    int have_zones;
+
+    app->world_hold.kept = 0;
+    if( App_WorldJobPending(app) )
+        return "a job is out";
+    if( !App_WorldJobWanted(app) || job->chunk_count <= 0 )
+        return "no job to start";
+    memcpy(chunks, job->chunks, sizeof(chunks));
+    memcpy(zones, job->zones, sizeof(zones));
+    chunk_count = job->chunk_count;
+    zone_x = job->zone_x;
+    zone_z = job->zone_z;
+    have_zones = job->have_zones;
+    g_world_job_in_place_next = 1;
+    if( !App_WorldRebuildBegin(app, zone_x, zone_z, 1, 1) )
+    {
+        g_world_job_in_place_next = 0;
+        return "the rebuild was refused";
+    }
+    App_WorldJobStart(app, chunks, chunk_count, zone_x, zone_z, have_zones ? zones : NULL);
+    return "rebuilt in place";
+}
+
+void
+App_WorldStuckFrame(struct App* app)
+{
+    enum AppWorldStuckAct act;
+
+    assert(app);
+    act = AppWorldStuck_Frame(
+        &g_world_stuck, App_WorldHoldClockUs(app), app->scene && ToriDraw_SceneWorldPending(app->scene),
+        App_FrameLocked());
+    if( act == APP_WORLD_STUCK_RECOVER )
+    {
+        app_world_stuck_report(app, "recover", "pending 10 s");
+        TORIRS_ERR("world_stuck: recovery: %s\n", app_world_stuck_recover(app));
+    }
+    else if( act == APP_WORLD_STUCK_REPORT )
+        app_world_stuck_report(app, "report", "pending 10 s, recoveries spent");
 }

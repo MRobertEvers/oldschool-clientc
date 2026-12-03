@@ -392,6 +392,7 @@ app_world_hold_op(struct App* app)
     uint64_t age_us;
 
     assert(app);
+    App_WorldStuckFrame(app);
     age_us = app_world_hold_age_us(app);
     app->world_hold.frames++;
     /* No viewport (the title, the lobby): what was kept is of a world that

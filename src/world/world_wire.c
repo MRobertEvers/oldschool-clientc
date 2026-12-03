@@ -9,6 +9,7 @@
 #include "mem/torirs_mem.h"
 #include "painters/painters.h"
 #include "toridraw_alloc.h"
+#include "toridraw_element_id.h"
 #include "world/world.h"
 
 #include <assert.h>
@@ -138,6 +139,86 @@ world_wire_pool_get(
     pool->epoch++;
 }
 
+/*
+ * The scenery pool, RE-SLOTTED. The pool is indexed by element index: an
+ * entity lives in the slot its element's index names, and
+ * World_SceneryGetByElementId -- every pick, every loc op, the minimenu --
+ * is an identity check on that slot. The reader's scene hands the elements
+ * indices of its own (the remap), so the writer's slots are not this world's:
+ * copied as they came, every lookup found another entity or none, and a click
+ * picked no scenery after a threaded swap -- except where the reader's scene
+ * happened to hand out the writer's own indices (the remap the identity),
+ * which is why some swaps picked and some did not
+ * (logs/taskq/painter_nocopy/WEB_MINIMAP_BLACK.md). Each live entity goes to
+ * the slot of its remapped element, in the writer's live order.
+ */
+static void
+world_wire_scenery_get(
+    struct ToriDraw_WireIn* in,
+    struct World* world,
+    WorldWire_RemapFn remap,
+    void* userdata)
+{
+    struct World_EntityPool* pool = &world->entities.scenery;
+    int const element_size = ToriDraw_WireGetI32(in);
+    int const count = ToriDraw_WireGetI32(in);
+    int const active_count = ToriDraw_WireGetI32(in);
+    int const head = ToriDraw_WireGetI32(in);
+    struct World_EntityPoolNode* nodes;
+    struct WorldEntity_Scenery* recs;
+    int placed = 0;
+
+    assert(element_size == pool->element_size);
+    assert(element_size == (int)sizeof(struct WorldEntity_Scenery));
+    assert(pool->active_count == 0);
+    assert(count >= 0);
+    (void)element_size;
+    (void)ToriDraw_WireGetI32(in); /* tail */
+    (void)ToriDraw_WireGetI32(in); /* free_head */
+    nodes = ToriMem_Calloc(ToriMem_Scene(), (size_t)(count > 0 ? count : 1), sizeof(*nodes));
+    recs = ToriMem_Calloc(ToriMem_Scene(), (size_t)(count > 0 ? count : 1), sizeof(*recs));
+    for( int i = 0; i < count; i++ )
+    {
+        nodes[i].prev = ToriDraw_WireGetI32(in);
+        nodes[i].next = ToriDraw_WireGetI32(in);
+        nodes[i].active = ToriDraw_WireGetI32(in) != 0;
+    }
+    for( int i = 0; i < count; i++ )
+        ToriDraw_WireGet(in, &recs[i], sizeof(recs[i]));
+
+    for( int i = head; i != WORLD_ENTITY_NIL; i = nodes[i].next )
+    {
+        struct WorldEntity_Scenery* rec = &recs[i];
+        intptr_t const info_plus1 = (intptr_t)rec->info;
+        int slot;
+
+        assert(i >= 0);
+        assert(i < count);
+        assert(nodes[i].active);
+        assert(info_plus1 >= 0);
+        assert(info_plus1 <= world->scenery_info.count);
+        rec->info = info_plus1 > 0 ? world->scenery_info.entries[info_plus1 - 1] : NULL;
+        /* A build registers scenery only with an element (World_SceneryRegister). */
+        assert(rec->element_id >= 0);
+        rec->element_id = remap(userdata, rec->element_id);
+        assert(rec->element_id >= 0);
+        slot = ToriDraw_ElementIndexOfRaw(rec->element_id);
+        assert(slot >= 0);
+        /* Two of the writer's entities on one element: not a build. */
+        assert(slot >= pool->count || !World_EntityPoolIsActive(pool, slot));
+        if( !World_EntityPoolEnsureSlot(pool, slot) )
+            assert(0 && "the scene's entity pool did not grow");
+        memcpy(World_EntityPoolAt(pool, slot), rec, sizeof(*rec));
+        placed++;
+    }
+    assert(placed == active_count);
+    (void)active_count;
+    (void)placed;
+    ToriMem_Free(ToriMem_Scene(), recs);
+    ToriMem_Free(ToriMem_Scene(), nodes);
+    pool->epoch++;
+}
+
 /* ---- the scene half --------------------------------------------------------------- */
 
 void
@@ -220,10 +301,16 @@ World_WireScenePut(
     {
         struct WorldEntity_Scenery rec;
 
-        memcpy(&rec, World_EntityPoolAt(&world->entities.scenery, i), sizeof(rec));
-        /* The info pointer travels as its index in the table. */
-        rec.info = (struct WorldEntity_SceneryInfo const*)(intptr_t)(
-            rec.info ? world_wire_info_index_find(&index, rec.info) + 1 : 0);
+        /* A slot no entity holds (an element index that is terrain, or
+         * freed) is whatever its page held: it travels as zeroes. */
+        memset(&rec, 0, sizeof(rec));
+        if( world->entities.scenery.nodes[i].active )
+        {
+            memcpy(&rec, World_EntityPoolAt(&world->entities.scenery, i), sizeof(rec));
+            /* The info pointer travels as its index in the table. */
+            rec.info = (struct WorldEntity_SceneryInfo const*)(intptr_t)(
+                rec.info ? world_wire_info_index_find(&index, rec.info) + 1 : 0);
+        }
         ToriDraw_WirePut(out, &rec, sizeof(rec));
     }
     world_wire_info_index_free(&index);
@@ -331,12 +418,16 @@ World_WireSceneGet(
     for( int i = 0; i < count; i++ )
     {
         struct World_AreaSound sound;
-        int ids = 0;
+        int ids;
 
         ToriDraw_WireGet(in, &sound, sizeof(sound));
         sound.sound_ids = NULL;
         if( sound.sound_id_count > 0 )
         {
+            /* Primed with the writer's count: the reader answers with its
+             * own, and the two must agree (a reader with no configs -- a test
+             * comparing tables -- may leave it and answer zeroes). */
+            ids = sound.sound_id_count;
             sound.sound_ids = sound_ids(userdata, sound.loc_id, &ids);
             /* The config this scene's loc was built from, as the reader's
              * scene holds it: the same record. */
@@ -360,23 +451,7 @@ World_WireSceneGet(
         (void)interned;
     }
 
-    world_wire_pool_get(in, &world->entities.scenery);
-    for( int i = 0; i < world->entities.scenery.count; i++ )
-    {
-        struct WorldEntity_Scenery* rec = World_EntityPoolAt(&world->entities.scenery, i);
-        intptr_t info_plus1;
-
-        ToriDraw_WireGet(in, rec, sizeof(*rec));
-        info_plus1 = (intptr_t)rec->info;
-        assert(info_plus1 >= 0);
-        assert(info_plus1 <= world->scenery_info.count);
-        rec->info = info_plus1 > 0 ? world->scenery_info.entries[info_plus1 - 1] : NULL;
-        if( world->entities.scenery.nodes[i].active && rec->element_id >= 0 )
-        {
-            rec->element_id = remap(userdata, rec->element_id);
-            assert(rec->element_id >= 0);
-        }
-    }
+    world_wire_scenery_get(in, world, remap, userdata);
 
     world_wire_pool_get(in, &world->entities.terrain);
     for( int i = 0; i < world->entities.terrain.count; i++ )
@@ -396,4 +471,121 @@ World_WireSceneGet(
     world->scenery_changed_overflow = true;
     world->geometry_serial++;
     World_SetLoadComplete(world, true);
+}
+
+/* ---- the summary (World_SceneSummaryOf) --------------------------------------------- */
+
+/* FNV-1a over 32-bit words (the tail's bytes as one word): a checksum, not a
+ * hash table's. */
+static uint32_t
+world_wire_sum(
+    uint32_t h,
+    void const* bytes,
+    size_t size)
+{
+    uint8_t const* p = (uint8_t const*)bytes;
+    size_t i = 0;
+
+    for( ; i + 4u <= size; i += 4u )
+    {
+        uint32_t w;
+
+        memcpy(&w, p + i, 4u);
+        h = (h ^ w) * 16777619u;
+    }
+    if( i < size )
+    {
+        uint32_t w = 0u;
+
+        memcpy(&w, p + i, size - i);
+        h = (h ^ w) * 16777619u;
+    }
+    return h;
+}
+
+void
+World_SceneSummaryOf(
+    struct World* world,
+    struct World_SceneSummary* out)
+{
+    struct World_EntityPool* pool;
+    int n;
+
+    assert(world);
+    assert(out);
+    n = world->_scene_size * world->_scene_size * WORLD_MAP_TERRAIN_LEVELS;
+    memset(out, 0, sizeof(*out));
+    pool = &world->entities.scenery;
+    for( int i = pool->head; i != WORLD_ENTITY_NIL; i = pool->nodes[i].next )
+    {
+        struct WorldEntity_Scenery const* rec = World_EntityPoolAt(pool, i);
+        uint32_t fields[9];
+
+        out->scenery++;
+        if( World_SceneryGetByElementId(world, rec->element_id) == rec )
+            out->scenery_pickable++;
+        if( rec->interactive )
+            out->scenery_interactive++;
+        fields[0] = (uint32_t)rec->loc_id;
+        fields[1] = (uint32_t)rec->grid_position.x;
+        fields[2] = (uint32_t)rec->grid_position.z;
+        fields[3] = (uint32_t)rec->grid_position.level;
+        fields[4] = (uint32_t)rec->shape;
+        fields[5] = (uint32_t)rec->angle;
+        fields[6] = (uint32_t)rec->interactive;
+        fields[7] = (uint32_t)rec->size_x;
+        fields[8] = (uint32_t)rec->size_z;
+        /* Order-free: added, each entity's own checksum. */
+        out->sum_scenery += world_wire_sum(2166136261u, fields, sizeof(fields));
+    }
+    out->terrain = world->entities.terrain.active_count;
+    if( world->heightmap )
+        out->sum_heights = world_wire_sum(
+            2166136261u,
+            world->heightmap->heights,
+            (size_t)world->heightmap->size_x * (size_t)world->heightmap->size_z * (size_t)world->heightmap->levels *
+                sizeof(int16_t));
+    out->sum_collision = 2166136261u;
+    for( int i = 0; i < COLLISION_LEVELS; i++ )
+        if( world->collision_maps[i] )
+            out->sum_collision = world_wire_sum(
+                out->sum_collision,
+                world->collision_maps[i]->flags,
+                (size_t)world->collision_maps[i]->size_x * (size_t)world->collision_maps[i]->size_z * sizeof(int));
+    if( world->tile_flags )
+        out->sum_tile_flags = world_wire_sum(2166136261u, world->tile_flags, (size_t)n);
+    if( world->obj_raise )
+        out->sum_obj_raise = world_wire_sum(2166136261u, world->obj_raise, (size_t)n * sizeof(int16_t));
+    if( world->minimap )
+    {
+        struct Minimap const* mm = world->minimap;
+        int const tiles = mm->width * mm->height * MINIMAP_LEVELS;
+
+        for( int i = 0; i < tiles; i++ )
+        {
+            struct MinimapTile const* t = &mm->tiles[i];
+
+            if( t->background_rgb != 0u || t->foreground_rgb != 0u )
+                out->minimap_ground++;
+            if( t->background_rgb != 0u )
+                out->minimap_underlay++;
+            if( t->wall != 0u )
+                out->minimap_walls++;
+            /* Field by field: a tile's padding is not the build's. */
+            out->sum_minimap = world_wire_sum(out->sum_minimap ? out->sum_minimap : 2166136261u,
+                &t->background_rgb, sizeof(t->background_rgb));
+            out->sum_minimap = world_wire_sum(out->sum_minimap, &t->foreground_rgb, sizeof(t->foreground_rgb));
+            out->sum_minimap = world_wire_sum(out->sum_minimap, &t->wall, sizeof(t->wall));
+            out->sum_minimap = world_wire_sum(out->sum_minimap, &t->shape, 2u);
+        }
+        out->minimap_locs = mm->locs_count;
+    }
+    out->mapfuncs = world->mapfunc_count;
+    out->mapscenes = world->mapscene_count;
+    out->area_sounds = world->area_sound_count;
+    out->sum_icons = world_wire_sum(
+        2166136261u, world->mapfuncs, (size_t)world->mapfunc_count * sizeof(world->mapfuncs[0]));
+    if( world->mapscene_count > 0 )
+        out->sum_icons = world_wire_sum(
+            out->sum_icons, world->mapscenes, (size_t)world->mapscene_count * sizeof(world->mapscenes[0]));
 }

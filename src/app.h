@@ -3150,6 +3150,13 @@ App_WorldJobPoll(struct App* app);
 void
 App_WorldJobSupersede(struct App* app);
 
+/* THE STUCK-WORLD WATCHDOG (app/app_world_stuck.h), once a frame from the
+ * world hold: a world left pending behind the loading box for 10 s is
+ * reported (black box world_stuck, stderr) and recovered -- the held picture
+ * let go and the current zone built again, in place. */
+void
+App_WorldStuckFrame(struct App* app);
+
 /** The pending job's new scene once its staging build has ended (its
  *  collision maps in the tiles the server addresses), else NULL. */
 struct World const*

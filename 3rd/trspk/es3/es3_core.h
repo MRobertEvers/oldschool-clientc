@@ -1651,6 +1651,21 @@ es3_frame_readback(struct TRSPK_Renderer_ES3* renderer);
  * (core/trspk_world_watch.h). */
 void
 es3_frame_census_end(struct TRSPK_Renderer_ES3* renderer);
+/* One draw of a sequence item into this frame's census, by what it drew
+ * from: the drawn world build's arenas, the frame stream (actors), or a
+ * retained group's buffer. */
+static inline void
+es3_census_draw(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t binding)
+{
+    if( es3_binding_is_world(binding) )
+        renderer->census.world++;
+    else if( binding == ES3_FRAME_STREAM_BINDING )
+        renderer->census.actor++;
+    else
+        renderer->census.arena++;
+}
 
 /** The world viewport back to the letterbox, after a 3D pass. */
 void
