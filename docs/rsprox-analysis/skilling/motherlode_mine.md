@@ -103,20 +103,23 @@ names the sack and struts on level 1.
 
 ## Open
 
+Rev 243 sessions 4711..4737 (2026-12-01..03) settled several rows below:
+the ladder, Percy's restricted-mine purchase, the deck's veins, the crates,
+the click's frame and the spam lines. See `mining_2026-12-03.md`; what is
+still open is listed there and here.
+
 - Mining or depositing at a full sack: the wiki says a chatbox warning stops
   both; its words are in no recording. Ours stops silently.
 - An empty sack's click and a full pack at the sack: unrecorded, ours says
   nothing.
 - Percy's other menu branches ("How do I mine here?", "Tell me about
-  yourself.", the purchases, "I'll leave you alone." and his reply): only the
-  wiki transcript has them, and only paraphrased here. The player's line is
-  said; Percy's answer is not invented.
-- Percy's Trade (4671 [4801]): "Prospector Percy's Nugget Shop" on inv 187,
-  stock recorded (prospector kit x100, coal bag, gem bag, soft clay pack
-  x1,000, bag full of gems x100). `shop.rs2` takes only coins, so the op is not
-  wired until the shop has a currency.
-- The Dark tunnel's crossing at Agility 54 and the upper level's ladder and
-  hopper: unrecorded.
+  yourself.", "I'll leave you alone." and his reply): only the wiki transcript
+  has them. The unlocks branch is built (4721 [99..116] verbatim, the rest from
+  the wiki transcript).
+- Percy's Trade: built 2026-12-03 on the shop's new currency support
+  (mining_2026-12-03.md, "Non-coin shops").
+- The Dark tunnel's crossing at Agility 54: unrecorded. The ladder is built
+  (4721, 4722); the deck's hopper answers across its rail at range 1.
 - `put_down` on arrival: 24 of 35 recorded arrivals carry it, with no
   distance rule found. Ours always sends it.
 - The dwarves walk between several posts in the recording (miner_4: six);
