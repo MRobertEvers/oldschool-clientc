@@ -1,4 +1,8 @@
 #include "main/main_internal.h"
+#include "plugin/torirs_plugin_api.h"
+#if defined(TORIRS_HAVE_WEBGL1)
+#include <emscripten/html5.h>
+#endif
 #if defined(TORIRS_HAVE_WEBGL1)
 /* The WebGL 1 back end: ToriPlatformWeb_Renderer_WebGL1 on the client's frame. */
 static int
@@ -140,6 +144,32 @@ webgl1_present_frame(
     }
 }
 
+#if TORIRS_CLIENT_MONITOR
+/* The unmasked GPU name, read once (MainMonitor_WebGLUnmasked). */
+static char g_webgl1_unmasked[64];
+
+static void
+webgl1_monitor(
+    struct MainHost* host,
+    struct ClientMonitorHostSample* out)
+{
+
+    assert(host);
+    assert(host->renderer.webgl1);
+    assert(out);
+    ToriPlatformWeb_Renderer_WebGL1_MonitorInfo(host->renderer.webgl1, &out->gpu, &out->gpu_version, &out->gpu_bytes);
+    out->context = emscripten_is_webgl_context_lost(emscripten_webgl_get_current_context())
+                       ? TORIRS_MONITOR_CONTEXT_LOST
+                       : TORIRS_MONITOR_CONTEXT_LIVE;
+    /* A browser's GL_RENDERER is "WebKit WebGL"; the GPU's own name comes
+     * only through WEBGL_debug_renderer_info, where the browser exposes it. */
+    if( out->gpu && main_monitor_webgl_unmasked(g_webgl1_unmasked, sizeof(g_webgl1_unmasked)) )
+        out->gpu = g_webgl1_unmasked;
+    out->gpu_state = out->gpu ? TORIRS_MONITOR_KNOWN : TORIRS_MONITOR_NOT_YET;
+    out->gpu_bytes_state = TORIRS_MONITOR_KNOWN;
+}
+#endif
+
 struct MainRendererBackend const MainRenderer_WebGL1 = {
     .name = "webgl1",
     .kinds = TORIRS_RENDERER_KIND_BIT(TORIRS_RENDERER_KIND_WEBGL1) |
@@ -152,6 +182,7 @@ struct MainRendererBackend const MainRenderer_WebGL1 = {
     .present_frame = webgl1_present_frame,
     .present_retained = NULL,
     .learn_held_frame = NULL,
+    .monitor = MAIN_RENDERER_MONITOR(webgl1_monitor),
 };
 
 #endif /* TORIRS_HAVE_WEBGL1 */

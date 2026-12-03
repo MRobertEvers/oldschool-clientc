@@ -49,7 +49,7 @@ struct NetTransport*
 NetTransport_NewTcp(int default_port)
 {
     struct NetTransportTcp* self = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*self));
-    self->base.vtable = &k_tcp_vtable;
+    NetTransport_Init(&self->base, &k_tcp_vtable);
     self->sock = PlatformSocket_New(default_port);
     assert(self->sock);
     return &self->base;

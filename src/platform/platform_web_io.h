@@ -1,6 +1,7 @@
 #ifndef PLATFORM_WEB_IO_H
 #define PLATFORM_WEB_IO_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include <asyncio.h>
@@ -220,6 +221,13 @@ void
 PlatformWeb_IO_SetWorkerThread(
     struct PlatformWeb_IO* px,
     struct ToriPlatform_WorkerThread* thread);
+
+/* The worker thread's IO channel's counters (PlatformX_IO_WorkerDecodeStats). */
+struct ToriPlatform_WorkerDecodeStats;
+bool
+PlatformWeb_IO_WorkerDecodeStats(
+    struct PlatformWeb_IO const* px,
+    struct ToriPlatform_WorkerDecodeStats* out);
 
 int
 PlatformWeb_IO_MapKeyPersist(

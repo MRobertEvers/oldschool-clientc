@@ -1504,6 +1504,9 @@ static int g_v2_stops[4];
 static int g_v2_zeroed_starts;
 static int g_v2_typed_calls;
 static int g_v2_panel_builds;
+/* on_panel_shown: how many times each way, and what the last said. */
+static int g_v2_shown;
+static int g_v2_hidden;
 static int g_v2_panel_actions;
 static int g_v2_button_actions;
 static int g_v2_custom_actions;
@@ -1675,6 +1678,20 @@ v2_probe_ui_build(
 }
 
 static void
+v2_probe_panel_shown(
+    struct ToriRS_Api* api,
+    void* state,
+    bool shown)
+{
+    (void)api;
+    (void)state;
+    if( shown )
+        g_v2_shown++;
+    else
+        g_v2_hidden++;
+}
+
+static void
 v2_probe_ui_action(
     struct ToriRS_Api* api,
     void* state,
@@ -1812,6 +1829,7 @@ static struct ToriRS_PluginDef const V2_PROBE_A = {
         .on_ui_build = v2_probe_ui_build,
         .on_ui_action = v2_probe_ui_action,
         .on_ui_draw = v2_probe_ui_draw,
+        .on_panel_shown = v2_probe_panel_shown,
     },
 };
 
@@ -4575,10 +4593,18 @@ main(void)
         CHECK(
             g_v2_panel_builds == 1 && PluginHost_PanelWidgetCount(hv2, generation) == 7,
             "v2 on_ui_build receives the semantic panel builder");
+        g_v2_shown = 0;
+        g_v2_hidden = 0;
         CHECK(
             PluginHost_PanelLayout(
                 hv2, generation, 320, 480, 1000, TORIRS_PANEL_SIZE_COMPACT, true, true),
             "v2 panel receives a visible neutral allocation");
+        /* on_panel_shown: told once on the layout that presents the page, and
+         * not again for a frame that publishes the same one. */
+        (void)PluginHost_PanelLayout(hv2, generation, 320, 480, 1000, TORIRS_PANEL_SIZE_COMPACT, true, true);
+        (void)PluginHost_PanelLayout(hv2, generation, 320, 400, 1000, TORIRS_PANEL_SIZE_COMPACT, true, true);
+        CHECK(g_v2_shown == 1 && g_v2_hidden == 0 && PluginHost_PanelShownPlugin(hv2) == a2,
+            "a page is told shown once, not per layout");
         widget = PluginHost_PanelWidgetAt(hv2, generation, 1);
         CHECK(
             widget &&
@@ -4917,6 +4943,8 @@ main(void)
              */
             (void)PluginHost_PanelLayout(
                 hv2, generation, 0, 0, 1000, TORIRS_PANEL_SIZE_MEDIUM, false, true);
+            CHECK(g_v2_shown == 1 && g_v2_hidden == 1 && PluginHost_PanelShownPlugin(hv2) == -1,
+                "a layout that hides the page tells it hidden");
             CHECK(
                 g_v2_api[1]->panel.scroll(g_v2_api[1]) == -1,
                 "no page up is -1, not the top of one that is");
@@ -4925,9 +4953,14 @@ main(void)
                 "and a reader who is not there cannot be moved");
             (void)PluginHost_PanelLayout(
                 hv2, generation, 320, 400, 1000, TORIRS_PANEL_SIZE_MEDIUM, true, true);
+            CHECK(g_v2_shown == 2 && g_v2_hidden == 1, "a layout that presents it again tells it shown again");
         }
 
         PluginHost_SetEnabled(hv2, a2, false);
+        /* Stopped with its page up: told hidden before on_stop, so every
+         * shown has its hidden. */
+        CHECK(g_v2_shown == 2 && g_v2_hidden == 2 && PluginHost_PanelShownPlugin(hv2) == -1,
+            "a plugin stopped with its page up is told hidden first");
         CHECK(
             g_v2_stops[1] == 1 && g_engine.objects_live == 2,
             "v2 stop releases state-owned scene resources");

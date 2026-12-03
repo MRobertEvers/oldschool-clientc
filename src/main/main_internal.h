@@ -28,6 +28,7 @@
 #include "log/torirs_log.h"
 #include "net/net.h"
 #include "net/net_out.h"
+#include "perf/client_monitor.h"
 #include "perf/frame_stats.h"
 #include "perf/long_frame.h"
 #include "perf/torirs_perf.h"
@@ -640,7 +641,19 @@ struct MainRendererBackend
     /* Hand a held frame's scene events to a renderer that learns from its
      * draws (MainRenderer_LearnHeldFrame); NULL for the others. */
     void (*learn_held_frame)(struct MainHost* host);
+    /* The client monitor's read of it: the context's state, the GPU strings
+     * and the bytes of its own GPU storage (main/main_monitor.c). NULL for
+     * software, and in a build without the monitor. */
+    void (*monitor)(struct MainHost* host, struct ClientMonitorHostSample* out);
 };
+
+/* A back end's `.monitor`: its function, or NULL with the monitor compiled
+ * out, so the table line is the same either way. */
+#if TORIRS_CLIENT_MONITOR
+#define MAIN_RENDERER_MONITOR(fn) fn
+#else
+#define MAIN_RENDERER_MONITOR(fn) NULL
+#endif
 
 #if defined(TORIRS_HAVE_GL3)
 extern struct MainRendererBackend const MainRenderer_GL3;
@@ -943,6 +956,28 @@ MainPacing_Init(struct MainHost* host);
 /* main/main_boot_net.c */
 void
 MainBoot_Net(struct MainHost* host);
+
+/* main/main_monitor.c: the client monitor's host half, installed once at
+ * boot (perf/client_monitor.h). Empty without the monitor. */
+#if TORIRS_CLIENT_MONITOR
+void
+MainMonitor_Install(struct MainHost* host);
+#if defined(TORIRS_PLATFORM_WEB)
+/* The current WebGL context's WEBGL_debug_renderer_info renderer into `out`,
+ * once (an `out` already holding one is kept); false where the browser does
+ * not expose it. */
+bool
+main_monitor_webgl_unmasked(
+    char* out,
+    size_t size);
+#endif
+#else
+static inline void
+MainMonitor_Install(struct MainHost* host)
+{
+    (void)host;
+}
+#endif
 
 /* main/main_sim_boot.c */
 void

@@ -219,6 +219,8 @@ main(
     if( (rc = MainBoot_App(host, preview_width, preview_height)) != MAIN_CONTINUE )
         return rc;
 
+    MainMonitor_Install(host);
+
     if( (rc = MainProbe_Boot(host)) != MAIN_CONTINUE )
         return rc;
 

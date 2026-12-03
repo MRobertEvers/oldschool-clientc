@@ -471,6 +471,10 @@ struct ToriPlatformWin32_Renderer_D3D9
      * normal frames only resubmit a compact vertex stream. */
     struct TRSPK_Atlas ui_sprite_atlas;
     IDirect3DTexture9* ui_sprite_atlas_texture;
+    /* The client monitor's adapter strings, read once
+     * (ToriPlatformWin32_Renderer_D3D9_MonitorInfo); "" until then. */
+    char monitor_gpu[64];
+    char monitor_version[64];
     struct D3D9UISpriteSlot ui_sprite_slots[D3D9_UI_SPRITE_CAP];
     struct D3D9UISpriteVariant ui_variants[D3D9_UI_VARIANT_CAP];
     /* The sheet above ran out on the sprite being drawn: no tile left in

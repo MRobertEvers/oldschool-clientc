@@ -26,8 +26,27 @@ struct NetTransportVTable
 
 struct NetTransport
 {
+    /** The kind's own table. Also the kind's identity: NetTransport_IsEmbed
+     *  and the rest compare it, so it never changes. */
     struct NetTransportVTable const* vtable;
+    /**
+     * What NetTransport_Poll calls: `vtable`, or the client monitor's counting
+     * twin while the Client Settings Status page is open
+     * (perf/client_monitor.c). Its own pointer so the swap never touches the
+     * kind's identity, and the same two loads a poll always made.
+     */
+    struct NetTransportVTable const* ops;
 };
+
+/** Every constructor's first line: the kind's table, called directly. */
+static inline void
+NetTransport_Init(
+    struct NetTransport* t,
+    struct NetTransportVTable const* vtable)
+{
+    t->vtable = vtable;
+    t->ops = vtable;
+}
 
 /** Create a transport for the given enum NetTransportKind; default_port applies
  * when the CONNECT target carries no ":port". `rev_name` is the client's
@@ -43,7 +62,7 @@ NetTransport_New(int kind, int default_port, char const* rev_name);
 static inline void
 NetTransport_Poll(struct NetTransport* t, struct ToriRS_Network* net, struct ToriRS_CmdBus* bus)
 {
-    t->vtable->poll(t, net, bus);
+    t->ops->poll(t, net, bus);
 }
 
 static inline void
@@ -53,7 +72,9 @@ NetTransport_Free(struct NetTransport* t)
         t->vtable->free_(t);
 }
 
-/* Explicit test clock; only works for the in-process transport. */
+/* Explicit test clock: the in-process transport's server, or NULL for any
+ * other kind. `t` must be a transport: a client with none (no net) asks
+ * nothing. */
 struct ToriRSServerEmbed;
 struct ToriRSServerEmbed* NetTransport_TestClock(struct NetTransport* t, unsigned long long now);
 

@@ -1133,6 +1133,15 @@ TaskWorker_ProgramStoreBatches(struct TaskWorker_Program* program);
 int
 TaskWorker_ProgramHosted(struct TaskWorker_Program const* program);
 
+/* The store reads its halves have asked since it started, and how many of
+ * them found nothing stored (counters the program keeps anyway: the client
+ * monitor's worker rows read them at a STATS). */
+void
+TaskWorker_ProgramStoreCounts(
+    struct TaskWorker_Program const* program,
+    int* out_reads,
+    int* out_misses);
+
 /* A store read landed (the browser's answer; `container` is a block, taken,
  * or NULL: not stored). Ignored for a read whose half has gone. */
 void

@@ -660,6 +660,15 @@ static int content_test_clock_held(struct App* app)
     return App_AsyncPending(app);
 }
 
+/* The test's clock into the transport, and the in-process server it ticks
+ * (NULL for a socket transport). A client with no net has no transport and
+ * nothing to clock. */
+static struct ToriRSServerEmbed*
+content_test_clock(struct NetTransport* transport)
+{
+    return transport ? NetTransport_TestClock(transport, g_content_test.test_now) : NULL;
+}
+
 uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
                           struct ToriRS_CmdBus* bus, uint64_t real_now)
 {
@@ -669,7 +678,7 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
     /* Decided below, every frame; a frame that decides nothing holds nothing. */
     App_LogicClockHold(0);
     g_content_test_driver_held = 0;
-    struct ToriRSServerEmbed* embed = NetTransport_TestClock(transport, g_content_test.test_now);
+    struct ToriRSServerEmbed* embed = content_test_clock(transport);
     /* t.cheat needs the embedded struct ToriRSServer* to call a debugproc
      * in-process, with no packet; this is the one place a NetTransport is
      * already turned into one. Handed over every frame, quest mode or not,
@@ -709,7 +718,7 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
         g_content_test_driver_held = held && content_test_mode() > 0;
         if( wants && !held )
             g_content_test.test_now += quest_clock_step_ms();
-        NetTransport_TestClock(transport, g_content_test.test_now);
+        content_test_clock(transport);
         return g_content_test.test_now;
     }
     uint64_t elapsed = g_content_test.last_real ? real_now - g_content_test.last_real : 0;
@@ -928,7 +937,7 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
         g_content_test.remaining--;
     }
     else if( g_content_test.running && settled(app) ) g_content_test.test_now += elapsed > 100 ? 100 : elapsed;
-    NetTransport_TestClock(transport, g_content_test.test_now);
+    content_test_clock(transport);
     return g_content_test.test_now;
 }
 
@@ -955,7 +964,7 @@ void ContentTest_End(struct App* app, struct NetTransport* transport)
      * advance scripts, since that would change the animation start timing. */
     if( !g_content_test.remaining && content_test_tick_only() && RS_ServerTick_IsOpen(&app->server_tick) )
     {
-        struct ToriRSServerEmbed* pending_embed = NetTransport_TestClock(transport, g_content_test.test_now);
+        struct ToriRSServerEmbed* pending_embed = content_test_clock(transport);
         struct ToriRSServerPlayer* pending_player = pending_embed ? ToriRSServer_EmbedPlayer(pending_embed, 0) : NULL;
         if( pending_player ) { ToriRSServer_SendTickEnd(pending_player); return; }
     }
@@ -966,7 +975,7 @@ void ContentTest_End(struct App* app, struct NetTransport* transport)
         !strncmp(g_content_test.command, "varbit ", 7) || !strncmp(g_content_test.command, "scenery ", 8) ||
         !strncmp(g_content_test.command, "npc ", 4) || !strncmp(g_content_test.command, "widget ", 7);
     if( !observation && g_content_test.finishing++ < 2 ) return;
-    struct ToriRSServerEmbed* embed = NetTransport_TestClock(transport, g_content_test.test_now);
+    struct ToriRSServerEmbed* embed = content_test_clock(transport);
     struct ToriRSServerPlayer* server = embed ? ToriRSServer_EmbedPlayer(embed, 0) : NULL;
     if( content_test_tick_only() ) g_content_test.publish_pending = 0;
     if( g_content_test.publish_pending && server )

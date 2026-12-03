@@ -748,6 +748,42 @@ ToriMem_LibPageFree(
 
 /* ---- Audit -------------------------------------------------------------- */
 
+/** Subsystems one rollup reports. Thirty-two: PROCESS has about twenty
+ *  children in a client, and a fold keeps the plugin and interface heaps one
+ *  row each. */
+#define TORIMEM_ROLLUP_MAX 32
+#define TORIMEM_ROLLUP_NAME_MAX 24
+
+struct ToriMem_RollupEntry
+{
+    /** The child of PROCESS; for a family named `family:part` the family
+     *  (plugin:*, iface:*, server:* are one row each), and for a library the
+     *  part (lib:rscache is "rscache"). */
+    char name[TORIMEM_ROLLUP_NAME_MAX];
+    /** Live bytes of it and of every group under it. */
+    intptr_t live_bytes;
+};
+
+struct ToriMem_Rollup
+{
+    /** Live bytes of every group, PROCESS's own included. */
+    intptr_t live_bytes;
+    /** Groups walked: what the read cost. */
+    int groups;
+    int count;
+    struct ToriMem_RollupEntry entries[TORIMEM_ROLLUP_MAX];
+};
+
+/**
+ * Every group's live bytes in one walk of the registry, rolled into the
+ * subsystem (the child of PROCESS) it lives under. Asked by the Client
+ * Settings Status page twice a second while it is open, and by nothing else:
+ * it reads the counters every allocation already keeps, and adds none. A
+ * subsystem past TORIMEM_ROLLUP_MAX is counted in the total only.
+ */
+void
+ToriMem_Rollup(struct ToriMem_Rollup* out);
+
 /** The group tree with live and peak bytes per node, children rolled into
  *  their parents. Siblings with the same name are folded ("task:x  x12"). */
 void

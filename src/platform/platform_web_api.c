@@ -636,6 +636,19 @@ PlatformWeb_IO_SetWorkerThread(
     s_web_decode = ToriPlatform_WorkerDecode_New(thread, &s_web_profile, "idb");
 }
 
+bool
+PlatformWeb_IO_WorkerDecodeStats(
+    struct PlatformWeb_IO const* px,
+    struct ToriPlatform_WorkerDecodeStats* out)
+{
+    (void)px;
+    assert(out);
+    if( !s_web_decode )
+        return false;
+    *out = ToriPlatform_WorkerDecode_Stats(s_web_decode);
+    return true;
+}
+
 /* Could the read of `item` (of batch `io`) go to the worker thread? The size
  * is the page's to check (TORIPLATFORM_WORKER_DECODE_MIN_BYTES). */
 EMSCRIPTEN_KEEPALIVE int

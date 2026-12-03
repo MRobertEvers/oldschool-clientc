@@ -363,6 +363,11 @@ main(
     check(client_until_game(&a, 60000), "the login reached the game and its state burst");
     check(log_wait("reattach logged in (pid", 1, 5000), "the server seated the character");
     client_settle(&a, 1500);
+    /* Jagex's login burst shows the world menu's ops and the minimap (RSProx
+     * index 4696 [0]): a client that last saw a cutscene's lock would keep it
+     * through a new login otherwise. */
+    check(a.hide_ops == 3 && a.hide_ops_hidden == 0, "the login showed the npc, loc and obj ops");
+    check(a.minimap_toggles >= 1 && a.minimap_last == 0, "the login showed the minimap");
 
     /* 2. The tab is hidden: the socket goes, nobody asked to log out. */
     client_drop(&a);

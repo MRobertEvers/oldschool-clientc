@@ -11,6 +11,7 @@
  */
 
 #include "platform/platform_androidarmv7_renderer_opengles2.h"
+#include "perf/client_monitor.h"
 
 /*
  * The one cast in the lane, in the one file entitled to make it: the handle
@@ -173,3 +174,15 @@ ToriPlatformAndroid_Renderer_GLES2_RotmaskSourceChanged(void)
 {
     TRSPK_Renderer_ES2_RotmaskSourceChanged();
 }
+
+#if TORIRS_CLIENT_MONITOR
+void
+ToriPlatformAndroid_Renderer_GLES2_MonitorInfo(
+    struct ToriPlatformAndroid_Renderer_GLES2* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes)
+{
+    TRSPK_Renderer_ES2_MonitorInfo((struct TRSPK_Renderer_ES2*)renderer, out_gpu, out_version, out_gpu_bytes);
+}
+#endif

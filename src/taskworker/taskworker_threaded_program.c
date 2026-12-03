@@ -108,6 +108,19 @@ TaskWorker_ProgramHosted(struct TaskWorker_Program const* program)
     return program->hosted_count;
 }
 
+void
+TaskWorker_ProgramStoreCounts(
+    struct TaskWorker_Program const* program,
+    int* out_reads,
+    int* out_misses)
+{
+    assert(program);
+    assert(out_reads);
+    assert(out_misses);
+    *out_reads = program->store_reads;
+    *out_misses = program->store_misses;
+}
+
 static void
 ref_table_free(void* table)
 {
@@ -886,7 +899,13 @@ task_subsystem_turn(
 static struct TaskWorker_Wire*
 task_subsystem_take_reply(void* state)
 {
-    return TaskWorker_ProgramTakeReply(state);
+    struct TaskWorker_Wire* const wire = TaskWorker_ProgramTakeReply(state);
+
+    /* Its channel, stamped by the subsystem that made the block, as the IO
+     * subsystem stamps its own. */
+    if( wire )
+        wire->channel = TORIPLATFORM_WORKER_CHANNEL_TASKS;
+    return wire;
 }
 
 struct ToriPlatform_WorkerSubsystem const TaskWorker_Subsystem = {

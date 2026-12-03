@@ -233,13 +233,13 @@ test_frame_times(void)
 
     memset(&clock, 0xA5, sizeof(clock));
     FrameClock_Reset(&clock);
-    TEST_ASSERT(clock.frame_times.count == 0, "a reset clock holds no frame times");
-    TEST_ASSERT(FrameTimeRing_NewestUs(&clock.frame_times) == 0, "no newest frame");
-    TEST_ASSERT(FrameTimeRing_MeanUs(&clock.frame_times) == 0, "no mean");
-    FrameTimeRing_Add(&clock.frame_times, 4000);
-    FrameTimeRing_Add(&clock.frame_times, 6000);
-    TEST_ASSERT(FrameTimeRing_NewestUs(&clock.frame_times) == 6000, "the newest is the last frame");
-    TEST_ASSERT(FrameTimeRing_MeanUs(&clock.frame_times) == 5000, "the mean of the two");
+    TEST_ASSERT(FrameHistory_Held(&clock.frame_history) == 0, "a reset clock holds no frame times");
+    TEST_ASSERT(FrameHistory_NewestUs(&clock.frame_history) == 0, "no newest frame");
+    TEST_ASSERT(FrameHistory_MeanUs(&clock.frame_history, FRAME_HISTORY_MEAN_FRAMES) == 0, "no mean");
+    FrameHistory_Push(&clock.frame_history, 4000, 100000);
+    FrameHistory_Push(&clock.frame_history, 6000, 120000);
+    TEST_ASSERT(FrameHistory_NewestUs(&clock.frame_history) == 6000, "the newest is the last frame");
+    TEST_ASSERT(FrameHistory_MeanUs(&clock.frame_history, FRAME_HISTORY_MEAN_FRAMES) == 5000, "the mean of the two");
 }
 
 int

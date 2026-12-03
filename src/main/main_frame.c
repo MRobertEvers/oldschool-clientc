@@ -242,7 +242,7 @@ frame_input(struct MainHost* host, struct MainFrame* f)
             {
                 if( !ContentTest_Enabled() )
                     PluginDrive_OnDemandHandOver(
-                        NetTransport_TestClock(host->sock, on_demand_world_clock()), &host->bus);
+                        host->sock ? NetTransport_TestClock(host->sock, on_demand_world_clock()) : NULL, &host->bus);
                 PluginDrive_FrameBoundary();
             }
             /* Once per iteration, before any frame work: this is the sample
@@ -721,7 +721,7 @@ frame_post(struct MainHost* host, struct MainFrame* f)
      * nothing: fflush on an empty buffer writes nothing. See the setvbuf in
      * main(). */
     fflush(stderr);
-    App_NoteFrameTime(&host->app, PlatformWindow_TicksUs() - f->frame_start_us);
+    App_NoteFrameTime(&host->app, PlatformWindow_TicksUs() - f->frame_start_us, f->frame_start_us);
 #if defined(TORIRS_FRAME_TIMES)
     ToriRS_FrameTimes_End(PlatformWindow_TicksUs());
 #endif

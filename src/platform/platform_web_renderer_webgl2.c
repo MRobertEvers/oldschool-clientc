@@ -11,6 +11,7 @@
  */
 
 #include "platform/platform_web_renderer_webgl2.h"
+#include "perf/client_monitor.h"
 
 /*
  * The one cast in the lane, in the one file entitled to make it: the handle
@@ -252,3 +253,15 @@ ToriPlatformWeb_Renderer_WebGL2_RotmaskSourceChanged(void)
 {
     TRSPK_Renderer_ES3_RotmaskSourceChanged();
 }
+
+#if TORIRS_CLIENT_MONITOR
+void
+ToriPlatformWeb_Renderer_WebGL2_MonitorInfo(
+    struct ToriPlatformWeb_Renderer_WebGL2* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes)
+{
+    TRSPK_Renderer_ES3_MonitorInfo((struct TRSPK_Renderer_ES3*)renderer, out_gpu, out_version, out_gpu_bytes);
+}
+#endif

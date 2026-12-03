@@ -59,6 +59,23 @@ on stderr when `TORIRS_CS2_PROFILE` is set. `tools/perf/compare.py` lists such
 rows as "not compiled in" rather than as zeros; compare two runs built the
 same way.
 
+### The Client Settings Status section: `TORIRS_CLIENT_MONITOR` (on)
+
+```bash
+# Off: the section is one row, "Client monitor not compiled in".
+make -C src PLATFORM_OBJ_BASE=build_perf EMBED_SERVER=1 TORIRS_CLIENT_MONITOR=0 torirs
+```
+
+The opposite way round from the switches around it: ON by default, in every
+shipped lane, because a closed page costs nothing either way
+(`src/perf/client_monitor.h`). The page arms the monitor when the host says it
+was shown (`on_panel_shown`) and disarms it when hidden; only between the two
+does anything sample, and only then is the transport's counting twin in. The
+one per-frame write is the frame history (`src/perf/frame_history.h`), which
+replaced the frame-time ring at fewer instructions and is written either way.
+Off, the sample, the twin, the host's install and the event compile out. Its
+own object-directory suffix (`_nomon`).
+
 ### The task queues' own numbers: `TASK_PROFILING=1`
 
 ```bash

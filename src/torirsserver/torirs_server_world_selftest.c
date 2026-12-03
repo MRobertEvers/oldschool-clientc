@@ -15810,6 +15810,30 @@ ToriRSServer_WorldSelftest(void)
                            "the orb's op 2 with the map up must be handled");
             SELFTEST_CHECK(!player->worldmap_open, "the orb's op 2 with the map up must close it");
         }
+
+        /* Op 4, "Minimise Minimap" / "Restore Minimap": the orb's minimap
+         * varbit flips (12986 on the desktop orb, 6254 on the phone's), a VARP
+         * carries it, and the map is not touched. */
+        for( int i = 0; i < 2; i++ )
+        {
+            int const varbit = i == 0 ? 12986 : 6254;
+            int const before = ToriRSServer_VarbitGet(player, varbit);
+
+            ToriRSServer_CaptureBegin(srv, &capture);
+            SELFTEST_CHECK(ToriRSServer_WorldMapHandleButton(srv, orbs[i], 4),
+                           "the world map orb's op 4 must be handled");
+            ToriRSServer_CaptureEnd(srv);
+            SELFTEST_CHECK(ToriRSServer_VarbitGet(player, varbit) == !before,
+                           "the orb's op 4 must flip the minimap varbit");
+            SELFTEST_CHECK(ToriRSServer_CaptureFindNamed(&capture, PKT_NAME_VARP_SMALL, 0) >= 0 ||
+                               ToriRSServer_CaptureFindNamed(&capture, PKT_NAME_VARP_LARGE, 0) >= 0,
+                           "the minimised minimap must reach the client");
+            SELFTEST_CHECK(!player->worldmap_open, "the orb's op 4 must not open the map");
+            SELFTEST_CHECK(ToriRSServer_WorldMapHandleButton(srv, orbs[i], 4),
+                           "the orb's op 4 again must be handled");
+            SELFTEST_CHECK(ToriRSServer_VarbitGet(player, varbit) == before,
+                           "the orb's op 4 again must restore the minimap");
+        }
     }
 
     fprintf(stderr, "ToriRSServer selftest: world-map open shape and marker clock\n");

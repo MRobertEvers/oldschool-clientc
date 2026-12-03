@@ -42,6 +42,14 @@ struct ToriPlatformAndroid_Renderer_GLES2;
 struct ToriPlatformAndroid_Renderer_GLES2*
 ToriPlatformAndroid_Renderer_GLES2_New(int width, int height);
 
+/** The client monitor's read: TRSPK_Renderer_ES2_MonitorInfo. */
+void
+ToriPlatformAndroid_Renderer_GLES2_MonitorInfo(
+    struct ToriPlatformAndroid_Renderer_GLES2* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes);
+
 void
 ToriPlatformAndroid_Renderer_GLES2_Free(
     struct ToriPlatformAndroid_Renderer_GLES2* renderer);

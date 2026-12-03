@@ -24,6 +24,7 @@
  */
 
 #include "es2/es2_core.h"
+#include "perf/client_monitor.h"
 #include "platform/platform_androidarmv7_renderer_opengles2_placement.h"
 
 #include "engine/boot_bar.h"
@@ -4287,3 +4288,58 @@ TRSPK_Renderer_ES2_Name(struct TRSPK_Renderer_ES2 const* renderer)
     assert(renderer);
     return renderer->name;
 }
+
+#if TORIRS_CLIENT_MONITOR
+/* The GL string `name`, cut to `size`; false when no context is current. */
+static bool
+es2_monitor_string(
+    GLenum name,
+    char* out,
+    size_t size)
+{
+    char const* const value = (char const*)glGetString(name);
+    size_t len;
+
+    if( !value )
+        return false;
+    len = strlen(value);
+    if( len >= size )
+        len = size - 1;
+    memcpy(out, value, len);
+    out[len] = '\0';
+    return true;
+}
+
+void
+TRSPK_Renderer_ES2_MonitorInfo(
+    struct TRSPK_Renderer_ES2* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes)
+{
+    uint64_t bytes = 0;
+
+    assert(renderer);
+    assert(out_gpu);
+    assert(out_version);
+    assert(out_gpu_bytes);
+    if( !renderer->monitor_gpu[0] &&
+        es2_monitor_string(GL_RENDERER, renderer->monitor_gpu, sizeof(renderer->monitor_gpu)) )
+        (void)es2_monitor_string(GL_VERSION, renderer->monitor_version, sizeof(renderer->monitor_version));
+    *out_gpu = renderer->monitor_gpu[0] ? renderer->monitor_gpu : NULL;
+    *out_version = renderer->monitor_gpu[0] ? renderer->monitor_version : NULL;
+
+    /* es2_report_retained_memory's GPU lines, summed: the static pages,
+     * both groups, every frame slot of the two streams, the two atlases. */
+    bytes += (uint64_t)trspk_bake_pool_bytes(&renderer->bake);
+    for( uint32_t group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
+        bytes += (uint64_t)renderer->groups[group].gpu_capacity * sizeof(struct TRSPK_VertexGLES2V16);
+    for( uint32_t slot = 0; slot < ES2_FRAMES_IN_FLIGHT; slot++ )
+        bytes += (uint64_t)renderer->index_stream.capacities[slot] + renderer->frame_stream.capacities[slot];
+    if( renderer->atlas_texture )
+        bytes += (uint64_t)renderer->atlas.stride * renderer->atlas.height;
+    if( renderer->ui_sprite_atlas_texture )
+        bytes += (uint64_t)renderer->ui_sprite_atlas.stride * renderer->ui_sprite_atlas.height;
+    *out_gpu_bytes = bytes;
+}
+#endif /* TORIRS_CLIENT_MONITOR */
