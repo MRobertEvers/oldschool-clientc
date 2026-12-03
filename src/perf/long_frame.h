@@ -102,6 +102,13 @@ struct LongFrameNow
     char task_max_name[2][LONG_FRAME_TASK_NAME];
     /* The web tab was hidden during this frame (main_hidden_skip_draw). */
     int hidden;
+    /* One clock read per task step, not two: a step that ends at depth d
+     * leaves its end here, and the next step to begin at that depth in the
+     * same pass starts from it (LongFrame_TaskBegin). Broken -- 0 -- by a
+     * pass's start and end and by a mark, so what lies between passes is
+     * never charged to a task. */
+    uint64_t chain_us;
+    int chain_depth;
 };
 
 #if TORIRS_LONG_FRAME
@@ -219,6 +226,7 @@ LongFrame_Mark(char const* name)
         g_long_frame.marks++;
     g_long_frame.mark_name[i] = name;
     g_long_frame.mark_us[i] = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
+    g_long_frame.chain_us = 0;
 }
 
 static inline void
@@ -235,7 +243,27 @@ LongFrame_TaskBegin(char const name[LONG_FRAME_TASK_NAME])
         return;
     memcpy(g_long_frame.task_name[d], name, LONG_FRAME_TASK_NAME);
     g_long_frame.task_name[d][LONG_FRAME_TASK_NAME - 1] = '\0';
-    g_long_frame.task_t0[d] = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
+    if( g_long_frame.chain_us && g_long_frame.chain_depth == d )
+    {
+        /* The step before it at this depth, in this pass, ended a moment
+         * ago: the runner's choice of the next task is all that lies
+         * between, far under the event's tenth of a millisecond. */
+        ToriTelemetry_Hook(TORI_TELEM_SRC_LONG_FRAME);
+        g_long_frame.task_t0[d] = g_long_frame.chain_us;
+    }
+    else
+        g_long_frame.task_t0[d] = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
+    g_long_frame.chain_us = 0;
+}
+
+/** A runner's pass starts or ends: the next step's start is read, not
+ *  chained (what ran between passes -- the IO processing -- is no task's). */
+static inline void
+LongFrame_TaskChainBreak(void)
+{
+    if( !LongFrame_On() )
+        return;
+    g_long_frame.chain_us = 0;
 }
 
 /* A step that began while the source was off ends with nothing to close:
@@ -252,7 +280,14 @@ LongFrame_TaskEnd(void)
     d = --g_long_frame.task_depth;
     if( d >= LONG_FRAME_TASK_DEPTH )
         return;
-    us = ToriTelemetry_Since(TORI_TELEM_SRC_LONG_FRAME, g_long_frame.task_t0[d]);
+    {
+        /* One read: the step's end, and the next sibling's start. */
+        uint64_t const now = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
+        uint64_t const t0 = g_long_frame.task_t0[d];
+        us = now > t0 && t0 ? now - t0 : 0;
+        g_long_frame.chain_us = now;
+        g_long_frame.chain_depth = d;
+    }
     if( d == 0 )
         g_long_frame.count[LONG_FRAME_TASK_US] += us;
     slot = d == 0 ? 0 : 1;
@@ -296,7 +331,18 @@ static inline void
 LongFrame_FrameReset(void)
 {
     assert(g_long_frame.task_depth == 0);
-    memset(&g_long_frame, 0, sizeof(g_long_frame));
+    /* What the next frame reads before it writes: the counts and the
+     * scalars. The marks' and tasks' arrays are written before they are
+     * read (a mark below `marks`, a name with its max), so they are not
+     * zeroed -- a quarter of the 1.6 KB a whole memset was. */
+    memset(g_long_frame.count, 0, sizeof(g_long_frame.count));
+    memset(g_long_frame.assets, 0, sizeof(g_long_frame.assets));
+    g_long_frame.marks = 0;
+    g_long_frame.marks_overflowed = 0;
+    g_long_frame.task_max_us[0] = 0;
+    g_long_frame.task_max_us[1] = 0;
+    g_long_frame.hidden = 0;
+    g_long_frame.chain_us = 0;
 }
 
 #else /* !TORIRS_LONG_FRAME: every site compiles to nothing */
@@ -375,6 +421,11 @@ LongFrame_TaskBegin(char const* name)
 
 static inline void
 LongFrame_TaskEnd(void)
+{
+}
+
+static inline void
+LongFrame_TaskChainBreak(void)
 {
 }
 

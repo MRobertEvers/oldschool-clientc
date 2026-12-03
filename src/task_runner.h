@@ -1,6 +1,7 @@
 #ifndef SRC_TASK_RUNNER_H
 #define SRC_TASK_RUNNER_H
 
+#include "telemetry/telemetry.h"
 #include "asyncio.h"
 #include "perf/long_frame.h"
 #include "perf/torirs_perf.h"
@@ -233,16 +234,12 @@ TaskRunner_ContractStrict(void)
     return strict;
 }
 
+/* TORIRS_QUEUE_CONTRACT_TRACE's level: telemetry's queue_contract source
+ * (its alias). 0 with the source off; one load and a branch. */
 static inline int
 TaskRunner_ContractTrace(void)
 {
-    static int trace = -1;
-    if( trace < 0 )
-    {
-        char const* env = getenv("TORIRS_QUEUE_CONTRACT_TRACE");
-        trace = (env && env[0]) ? atoi(env) : 0;
-    }
-    return trace;
+    return ToriTelemetry_Level(TORI_TELEM_SRC_QUEUE_CONTRACT);
 }
 
 /* One breach: the line, then an abort when strict. The caller asserts
@@ -784,6 +781,7 @@ TaskRunner_Step(struct TaskRunner* runner)
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_TASK_STEPS, 1);
     runner->passes++;
     TaskRunnerTelemetry_Pass(&runner->telemetry);
+    LongFrame_TaskChainBreak();
 
     TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_TASK_IO)
     {
@@ -930,6 +928,7 @@ TaskRunner_Step(struct TaskRunner* runner)
         }
     }
     runner->stepping--;
+    LongFrame_TaskChainBreak();
     TaskProf_PassEnd(runner);
 
     TaskRunnerTelemetry_PassEnd(&runner->telemetry, runner->io->active_count, ran, waiting);
@@ -1224,8 +1223,7 @@ TaskRunner_PumpEnd(
     }
     if( TaskRunner_ContractTrace() >= 2 || (TaskRunner_ContractTrace() >= 1 && (parked > 0 || breaches > 0)) )
     {
-        fprintf(
-            stderr,
+        TORI_TELEM_LINE(QUEUE_CONTRACT,
             "queue_contract: trace %s pump %u ended %s: %d waiting on a read, %d parked%s%s\n",
             TaskRunner_RoleName(runner->role),
             (unsigned)runner->pump,
