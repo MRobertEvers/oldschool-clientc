@@ -1909,6 +1909,28 @@ run_loc_trigger_with_base(
  * can have been changed by somebody else, and that door is still the thing the
  * player clicked.
  */
+/*
+ * An item used on another player: keyed by the ITEM (there is no player type to
+ * key on, and the reference names `[applayeru,rotten_tomato]` after the thrown
+ * obj), with the player clicked bound as the script's secondary player. The
+ * item is the one `useon_interact` latched; the walk has not touched it.
+ */
+static int
+run_player_useon_trigger(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerInteraction* interaction,
+    int trigger)
+{
+    int use_obj = srv->active_player->last_useitem;
+    const struct ToriRSServerObjInfo* info = ToriRSServer_ObjInfo(use_obj);
+
+    assert(interaction->kind == TORIRSSERVER_INTERACT_PLAYER);
+    assert(interaction->use_on);
+    return ToriRSServer_ScriptsRunPlayerTrigger(srv, trigger, use_obj,
+                                                info->category > 0 ? info->category : -1,
+                                                interaction->npc_slot);
+}
+
 static int
 run_interaction_trigger(
     struct ToriRSServer* srv,
@@ -1958,6 +1980,9 @@ run_interaction_trigger(
         srv->pending_active_obj = 0;
         return result;
     }
+
+    if( interaction->kind == TORIRSSERVER_INTERACT_PLAYER && interaction->use_on )
+        return run_player_useon_trigger(srv, interaction, trigger);
 
     if( interaction->kind == TORIRSSERVER_INTERACT_LOC )
     {
@@ -2572,6 +2597,8 @@ interaction_try(
                     ran = run_loc_trigger_with_base(
                         srv, ap + 7, trigger_type, category, target_id,
                         find_interaction_loc(loc_x, loc_z, loc_level, target_id));
+                else if( kind == TORIRSSERVER_INTERACT_PLAYER )
+                    ran = run_player_useon_trigger(srv, &snapshot, ap + 7);
                 else
                     ran = ToriRSServer_ScriptsRunTrigger(srv, ap + 7, trigger_type, category, slot);
             }
@@ -8501,7 +8528,7 @@ useon_interact(
             ToriRSServer_WorldWalkToApproach(srv, tile_x, tile_z, &adj);
         }
     }
-    else if( kind == TORIRSSERVER_INTERACT_NPC )
+    else if( kind == TORIRSSERVER_INTERACT_NPC || kind == TORIRSSERVER_INTERACT_PLAYER )
     {
         struct CollisionApproach approach;
         ToriRSServer_SceneNpcApproach(size_x, &approach);
@@ -8958,20 +8985,58 @@ handle_opobju(
 }
 
 /*
- * `opplayeru` / `applayeru` are deliberately absent, and this is the reason.
+ * OPPLAYERU: p2 player index, then the used-item tail -- "use this item on that
+ * player". Rev 241+ clients send it as OPPLAYERT with an inventory item
+ * selected, and the inbound adapter turns that into this name
+ * (wire_in_index_target), exactly as it does OPNPCT into OPNPCU. RSProx index
+ * 4731 [5006] (rev 243): a Heroes' Quest key used on the partner, answered by
+ * `[opplayeru,misc_key]`.
  *
- * rev-230 assigns no OPPLAYERU wire opcode — `src/torirsserver/wire/osrs230/packetout.h`
- * has rows for OPHELDU, OPNPCU, OPLOCU and OPOBJU and none for the player form,
- * so `net_out_opplayeru` cannot encode anything this revision could carry. There
- * is no packet to route. Five of the reference's 546 uses are the two player
- * forms; the other 541 are here.
- *
- * It also means the one place the reference overrides the trigger's subject with
- * the *used* obj rather than the target — `setInteraction(..., APPLAYERU, useObj)`
- * feeding `targetSubject.com`, which is why `[applayeru,rotten_tomato]` names the
- * thrown item — has no call site here. That asymmetry must not be generalised to
- * the other four: for locs, npcs and ground objs the subject is the target.
+ * The trigger is keyed by the ITEM, not the target: there is no player type,
+ * and the reference names its `[applayeru,rotten_tomato]` after the thrown obj.
+ * The player clicked is bound as the script's secondary player
+ * (run_player_useon_trigger). Rev 230 had no wire opcode for this, which is
+ * why it was once left out.
  */
+static void
+handle_opplayeru(
+    struct ToriRSServer* srv,
+    const uint8_t* payload,
+    int len)
+{
+    struct RsprotBuf buf;
+    int pid;
+    int use_obj;
+    int use_slot;
+    int slot = -1;
+    struct ToriRSServerPlayer* target;
+
+    rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    pid = rsprot_g2_12(&buf);
+    if( !rsprot_buf_ok(&buf) )
+        return;
+    if( !useon_tail(srv, &buf, 2, &use_obj, &use_slot) )
+        return;
+
+    /* The GPI index, never the pool slot: see handle_opplayert. */
+    for( int i = 0; i < srv->player_count; i++ )
+    {
+        if( srv->players[i].active && ToriRSServer_WirePlayerIndex(srv->players[i].pid) == pid )
+        {
+            slot = i;
+            break;
+        }
+    }
+    if( slot < 0 || &srv->players[slot] == srv->active_player )
+        return;
+    target = &srv->players[slot];
+
+    if( srv->verbose )
+        fprintf(stderr, "torirsserver: <- OPPLAYERU pid=%d use=%d slot=%d\n", pid, use_obj, use_slot);
+
+    useon_interact(srv, TORIRSSERVER_INTERACT_PLAYER, slot, target->pid, target->x, target->z,
+                   target->level, 1, 1, use_obj, use_slot);
+}
 
 /* ------------------------------------------------------------------ */
 /* `::give` / `::spawn` — an id from the spelling a human has          */
@@ -13537,6 +13602,17 @@ handle_opobjt_packet(
 }
 
 static void
+handle_opplayeru_packet(
+    struct ToriRSServer* srv,
+    int name,
+    const uint8_t* payload,
+    int len)
+{
+    (void)name;
+    handle_opplayeru(srv, payload, len);
+}
+
+static void
 handle_opplayert_packet(
     struct ToriRSServer* srv,
     int name,
@@ -15732,6 +15808,7 @@ static const struct ToriRSServerPacketRoute k_packet_routes[] = {
     { PKTOUT_NAME_OPNPCT, handle_opnpct_packet },
     { PKTOUT_NAME_OPOBJT, handle_opobjt_packet },
     { PKTOUT_NAME_OPPLAYERT, handle_opplayert_packet },
+    { PKTOUT_NAME_OPPLAYERU, handle_opplayeru_packet },
 
     { PKTOUT_NAME_IF_BUTTON, handle_if_button },
     { PKTOUT_NAME_IF_BUTTON1, handle_if_button_op },

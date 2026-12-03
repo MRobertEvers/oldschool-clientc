@@ -5899,6 +5899,105 @@ selftest_device_lock(
     player->client_layout_mode = saved_layout;
 }
 
+/* An item used on another player (OPPLAYERU): see the comment inside. */
+static void
+selftest_opplayeru(struct ToriRSServer* srv)
+{
+    fprintf(stderr, "ToriRSServer selftest: OPPLAYERU (an item used on a player)\n");
+        /*
+         * RSProx index 4731 [5006..5011] (rev 243, Heroes' Quest): the misc key
+         * used on the partner. The client sends OPPLAYERT with the item, the
+         * inbound adapter names it OPPLAYERU, and the world walks the giver up
+         * and runs `[opplayeru,misc_key]` with the partner as the secondary
+         * player: "Drop your key for <name> to take?", and on Yes the key
+         * leaves the giver's slot and lands on the PARTNER's tile, visible to
+         * the partner only. Before this route existed the packet had no
+         * handler and the key never moved.
+         */
+        int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
+
+        if( !loaded )
+            loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir_from_src());
+        if( !loaded )
+        {
+            fprintf(stderr, "  SKIP  no compiled script pack\n");
+        }
+        else
+        {
+            struct ToriRSServerPlayer* giver = srv->active_player;
+            struct ToriRSServerPlayer* partner;
+            int misc_key = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "misc_key");
+
+            SELFTEST_CHECK(misc_key >= 0, "misc_key resolves");
+            selftest_clear_ground(srv);
+            selftest_park_player(srv, 3222, 3218);
+            selftest_clear_inv(giver);
+            selftest_give(giver, misc_key, 1);
+            partner = ToriRSServer_WorldAddPlayer(srv, NULL);
+            SELFTEST_CHECK(partner != NULL, "the partner joins");
+            ToriRSServer_WorldSetActive(srv, giver);
+            if( partner && misc_key >= 0 )
+            {
+                uint8_t payload[16];
+                struct RsprotBuf out;
+                int asked = 0;
+                int key_slot = -1;
+
+                partner->x = 3225;
+                partner->z = 3218;
+                partner->level = 0;
+                snprintf(partner->display_name, sizeof(partner->display_name), "Partner");
+
+                rsprot_buf_wrap(&out, payload, sizeof(payload));
+                rsprot_p2_12(&out, (uint16_t)ToriRSServer_WirePlayerIndex(partner->pid));
+                rsprot_p2_12(&out, (uint16_t)misc_key);
+                rsprot_p2_12(&out, 0);
+                rsprot_p2_12(&out, 0);
+                selftest_handle(giver, PKTOUT_NAME_OPPLAYERU, payload, (int)out.wpos);
+                for( int i = 0; i < 20 && !asked; i++ )
+                {
+                    ToriRSServer_WorldSetActive(srv, giver);
+                    asked = giver->active_script && giver->resume_button_count > 0;
+                    if( !asked )
+                        selftest_tick(srv);
+                }
+                SELFTEST_CHECK(asked, "[opplayeru,misc_key] puts its question up once the giver "
+                                      "is beside the partner (giver at %d,%d)",
+                               giver->x, giver->z);
+                SELFTEST_CHECK(abs(giver->x - partner->x) <= 1 && abs(giver->z - partner->z) <= 1,
+                               "the use walked the giver up to the partner: %d,%d vs %d,%d",
+                               giver->x, giver->z, partner->x, partner->z);
+                ToriRSServer_WorldSetActive(srv, giver);
+                selftest_click_through(srv, 1); /* "Yes" */
+                for( int i = 0; i < 3; i++ )
+                    selftest_tick(srv);
+                SELFTEST_CHECK(giver->inv[0].obj_id != misc_key,
+                               "the key left the giver's slot, still %d", giver->inv[0].obj_id);
+                for( int j = 0; j < TORIRSSERVER_GROUND_MAX; j++ )
+                {
+                    if( srv->ground[j].active && srv->ground[j].obj_id == misc_key )
+                        key_slot = j;
+                }
+                SELFTEST_CHECK(key_slot >= 0, "the key is on the ground");
+                if( key_slot >= 0 )
+                {
+                    SELFTEST_CHECK(srv->ground[key_slot].x == partner->x &&
+                                       srv->ground[key_slot].z == partner->z,
+                                   "on the partner's tile (4732 [461]), at %d,%d",
+                                   srv->ground[key_slot].x, srv->ground[key_slot].z);
+                    SELFTEST_CHECK(ToriRSServer_WorldGroundVisibleTo(srv, key_slot, partner->pid),
+                                   "the partner sees it");
+                    SELFTEST_CHECK(!ToriRSServer_WorldGroundVisibleTo(srv, key_slot, giver->pid),
+                                   "the giver does not");
+                }
+                selftest_clear_ground(srv);
+                ToriRSServer_WorldRemovePlayer(srv, partner);
+                ToriRSServer_WorldSetActive(srv, giver);
+            }
+            ToriRSServer_ScriptsFree(srv);
+        }
+}
+
 int
 ToriRSServer_WorldSelftest(void)
 {
@@ -6016,6 +6115,14 @@ ToriRSServer_WorldSelftest(void)
     ToriRSServer_WorldInit(srv, 426, 408);
     ToriRSServer_WorldPlayerInit(player);
 
+    if( getenv("TORIRSSERVER_SELFTEST_OPPLAYERU_ONLY") )
+    {
+        selftest_opplayeru(srv);
+        fprintf(stderr, "ToriRSServer opplayeru selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("opplayeru");
+        return g_selftest_failures;
+    }
     if( getenv("TORIRSSERVER_SELFTEST_NPCFACEADD_ONLY") )
     {
         selftest_npc_add_face(srv, player);
@@ -61652,6 +61759,8 @@ ToriRSServer_WorldSelftest(void)
             ToriRSServer_ScriptsFree(srv);
         }
     }
+
+    selftest_opplayeru(srv);
 
     /*
      * The make-menu — interface 270 `skillmulti`, driven end to end.

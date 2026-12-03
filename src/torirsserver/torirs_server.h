@@ -8847,6 +8847,16 @@ ToriRSServer_ScriptsRunTrigger(
     int category,
     int npc_slot);
 
+/** Trigger dispatch about another player (`[opplayeru,<obj>]`): `player_slot`
+ *  is bound as the script's secondary player, the dotted-command target. */
+int
+ToriRSServer_ScriptsRunPlayerTrigger(
+    struct ToriRSServer* srv,
+    int trigger,
+    int type,
+    int category,
+    int player_slot);
+
 /** Trigger dispatch that also states the script's `last_int`. The npc queue is
  *  the only caller: `npc_queue(<n>, $arg, $delay)` carries a value and a queued
  *  npc script has no player whose `last_int` could stand in for it, so without

@@ -3562,6 +3562,25 @@ ToriRSServer_ScriptsRunTrigger(
 }
 
 /*
+ * A trigger about another player: `[opplayeru,<obj>]` / `[applayeru,<obj>]`.
+ * The clicker stays the primary player; the player clicked is the SECONDARY
+ * one, so the script reaches them through the dotted forms (`.displayname`,
+ * `.obj_add_private`, `.mes`), as the targeted casts do (heal_other.rs2).
+ */
+int
+ToriRSServer_ScriptsRunPlayerTrigger(
+    struct ToriRSServer* srv,
+    int trigger,
+    int type,
+    int category,
+    int player_slot)
+{
+    assert(srv);
+    assert(player_slot >= 0);
+    return run_trigger_impl(srv, trigger, type, category, -1, -1, player_slot, 1, 1);
+}
+
+/*
  * The same dispatch, carrying the value the trigger's own `last_int` must
  * answer. `Npc.ts` does exactly this for a queued npc script:
  *

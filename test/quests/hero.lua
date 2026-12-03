@@ -434,10 +434,10 @@ return {
         t.exec("talkToAchietties-dialog", t.chat.play, {
             "npc:Greetings. Welcome to the Heroes",
             "npc:Only the greatest heroes of this land",
-            "choose:I'm a hero, may I apply to join?",
+            "choose:Yes.",
             "player:I'm a hero. May I apply to join?",
-            "npc:Well, you have a lot of quest points",
-            "npc:for entrance are:",
+            "npc:Well, you seem to meet our initial requirements",
+            "npc:The three items required for entrance are:",
             "choose:I'll start looking for all those things then.",
             "player:I'll start looking for all those things then.",
             "npc:Good luck with that.",
@@ -453,9 +453,13 @@ return {
         t.exec("talkToStraven-1", t.player.talk_to, "straven")
         t.exec("talkToStraven-1-dialog", t.chat.play, {
             "npc:Greetings fellow gang member.",
-            "choose:Is there any way I can get the rank of master thief?",
-            "player:Is there any way I can get the rank of master thief?",
-            "npc:As it happens, yes. Head to our restaurant front in Brimhaven",
+            "choose:How would I go about getting a Master Thief armband?",
+            "player:How would I go about getting a Master Thief armband?",
+            "npc:Ooh... tricky stuff.",
+            "npc:Well, what some of the more aspiring thieves",
+            "npc:His security is excellent",
+            "npc:Go talk to our man Alfonse",
+            "npc:Use the secret word 'gherkin'",
         })
         t.expect("quest.stage.phoenix_gangmember_spoken", t.quest.expect_stage("phoenix_gangmember_spoken"))
         phoenix_out("leavePhoenixBase")
@@ -664,10 +668,9 @@ return {
             .. ", msg.expect -> " .. tostring(pre_msg_r) .. " " .. tostring(pre_msg))
 
         -- The partner's lure: ::hero_partner_lure (quest_hero.rs2
-        -- [debugproc,hero_partner_lure], mirrors [label,summon_grip] case 1).
-        -- One cabinet search moves Grip for the 6-tick hold; a partner whose
-        -- Grip has not reached the cabinet room searches again (the cabinet
-        -- stays searchable, [oploc1,gripcbopen] -> @summon_grip).
+        -- [debugproc,hero_partner_lure] runs grip.rs2 ~hero_grip_lure, the
+        -- recorded lure: Grip walks to 2777,3198 and holds 15 ticks; a
+        -- partner whose Grip has not reached the cabinet room lures again.
         local lured, g1, lure_tries, lure_trail = false, nil, 0, ""
         for attempt = 1, 3 do
             lure_tries = attempt
@@ -723,9 +726,14 @@ return {
         t.exec("talkToStraven-2", t.player.talk_to, "straven")
         t.exec("talkToStraven-2-dialog", t.chat.play, {
             "npc:Greetings fellow gang member.",
-            "choose:I have a candlestick now.",
-            "player:I have a candlestick now.",
-            "npc:Excellent work. Here",
+            "player:I have retrieved a candlestick!",
+            "npc:Hmmm. Not bad, not bad.",
+            "mesbox:You hand Straven the candlestick.",
+            "player:So is this enough to get me a Master Thief armband?",
+            "npc:Hmm...",
+            "npc:I dunno...",
+            "npc:Aww, go on then.",
+            "objbox:Straven hands you a Master Thief armband.",
         })
         t.expect("quest.stage.phoenix_obtained_armband", t.quest.expect_stage("phoenix_obtained_armband"))
         local armband_result, armband_count = t.inv.count("master_thief_armband")
@@ -876,6 +884,10 @@ return {
         -- ---------------------------------------------------------------
         local vial0_r, vial0 = t.inv.count("harralandervial")
         t.exec("mixBlamishOil", t.player.use_item_on_item, "blamish_snail_slime", "harralandervial")
+        t.ticks(2) -- the mix lands the tick after the use (RSProx index 4731 [1031])
+        local bottle_r, bottle = t.inv.count("empty_dye_bottle")
+        t.check("mixBlamishOil.sampleBottle", bottle_r == "ok" and bottle == 1,
+            "inv.count(empty_dye_bottle) -> " .. tostring(bottle_r) .. " " .. tostring(bottle) .. " (want the potion's sample bottle, 4731 [1031])")
         local oil_result, oil_count = t.inv.count("blamish_oil")
         local slime1_r, slime1 = t.inv.count("blamish_snail_slime")
         local vial1_r, vial1 = t.inv.count("harralandervial")
@@ -884,7 +896,8 @@ return {
             "blamish_oil " .. tostring(oil_count) .. " (want >= 1), blamish_snail_slime left " .. tostring(slime1)
                 .. " (want 0), harralandervial " .. tostring(vial0) .. " -> " .. tostring(vial1) .. " (want -1)")
 
-        t.exec("oilTheRod", t.player.use_item_on_item, "blamish_oil", "fishing_rod")
+        t.exec("oilTheRod", t.player.use_item_on_item, "fishing_rod", "blamish_oil")
+        t.exec("oilTheRod-dialog", t.chat.play, { "objbox:You rub the oil into the fishing rod." })
         local oilyrod_result, oilyrod_count = t.inv.count("oily_fishing_rod")
         local oil1_r, oil1 = t.inv.count("blamish_oil")
         local rod1_r, rod1 = t.inv.count("fishing_rod")
@@ -1010,7 +1023,7 @@ return {
             "npc:It's rather tough for me to get that far",
             "choose:Yes please!",
             "player:Yes please!",
-            "mesbox:Velrak reaches somewhere mysterious",
+            "objbox:Velrak reaches somewhere mysterious", -- velrak_the_explorer.rs2: an objbox with the key
         })
         local dustykey_result, dustykey_detail = t.inv.await("dusty_key", 1, 10)
         t.check("velrak.dustyKeyGranted", dustykey_result == "ok",
@@ -1207,6 +1220,7 @@ return {
             "player:Yes, okay, I'm ready to go.",
             "npc:Very well. One moment please.",
             "mesbox:The monk quickly searches you.",
+            "npc:All is satisfactory. You may board the boat now.", -- monk_of_entrana.rs2, RSProx index 4435 [1297..1299]
         })
         -- The voyage is ship_journey: the hold for 14 ticks, then the deck
         -- and the arrival box (RSProx index 4257).
@@ -1305,8 +1319,8 @@ return {
 
         -- ---------------------------------------------------------------
         -- Achietties: the real hand-in (achietties.rs2:20-32). The
-        -- item-complete branch fires because all three are held; it queues
-        -- hero_quest_complete and deletes the three items in the caller.
+        -- item-complete branch fires because all three are held; the stage,
+        -- the items and the scroll go out on the last page's continue.
         -- From the Port Sarim jetty through the Taverley members' south
         -- gate, then overland to the guild's open arch.
         -- ---------------------------------------------------------------
@@ -1324,7 +1338,7 @@ return {
             "npc:I'm sorry, I was just having a little fun",
             "npc:Congratulations! You have completed",
         })
-        t.ticks(3) -- queue(hero_quest_complete, 0, 0) is not client-side yet
+        t.ticks(3) -- the completion goes out on the last page's continue (4731 [5588])
 
         t.quest.expect_complete() -- writes quest.varp_complete/quest.scroll_title/quest.points/quest.journal
 
