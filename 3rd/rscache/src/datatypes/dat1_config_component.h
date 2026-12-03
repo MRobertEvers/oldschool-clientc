@@ -103,6 +103,16 @@ struct RSCache_Dat1ConfigComponentList
 {
     struct RSCache_Dat1ConfigComponent** components;
     int components_count;
+    /* A decoded list is packed once its decode ends: every component in
+     * `packed` (one array) and every array and string they own in
+     * `packed_block` (one block), instead of a struct plus a dozen small
+     * blocks each -- ~40,000 allocations for LostCity 289's interfaces, each
+     * with its own headers. `components` points into `packed`. Both NULL for
+     * a list that was not packed; RSCache_Dat1ConfigComponentListFree frees
+     * whichever it is. A packed component's arrays are the list's: it is never
+     * freed on its own. */
+    struct RSCache_Dat1ConfigComponent* packed;
+    void* packed_block;
 };
 
 struct RSCache_Dat1ConfigComponentList*

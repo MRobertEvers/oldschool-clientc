@@ -465,6 +465,163 @@ read_component_body(
     }
 }
 
+/* ---- packing a decoded list ---------------------------------------------- */
+
+/* Where the next array goes in a pack: `at` bytes into the block, aligned for
+ * its element. With `block` NULL it only measures. */
+struct ComponentPack
+{
+    unsigned char* block;
+    size_t at;
+};
+
+static void*
+pack_bytes(
+    struct ComponentPack* p,
+    const void* src,
+    size_t bytes,
+    size_t align)
+{
+    void* dst;
+
+    if( !src )
+        return NULL;
+    p->at = (p->at + align - 1) & ~(align - 1);
+    dst = p->block ? p->block + p->at : NULL;
+    if( dst && bytes > 0 )
+        memcpy(dst, src, bytes);
+    p->at += bytes;
+    return dst;
+}
+
+static char*
+pack_string(
+    struct ComponentPack* p,
+    const char* str)
+{
+    return str ? pack_bytes(p, str, strlen(str) + 1, 1) : NULL;
+}
+
+/* Every array and string `c` owns, into the pack; `out` (when the pack has a
+ * block) takes the copies. The sizes are the decode's own: each array is
+ * paired with the count it was allocated by. */
+static void
+pack_component(
+    struct ComponentPack* p,
+    const struct RSCache_Dat1ConfigComponent* c,
+    struct RSCache_Dat1ConfigComponent* out)
+{
+    size_t const inv = (size_t)(c->width > 0 ? c->width : 0) * (size_t)(c->height > 0 ? c->height : 0);
+    int** scripts = pack_bytes(p, c->scripts, (size_t)c->scripts_count * sizeof(int*), sizeof(void*));
+    char** slot_graphic = pack_bytes(p, c->invSlotGraphic, 20 * sizeof(char*), sizeof(void*));
+    char** iop = pack_bytes(p, c->iop, 5 * sizeof(char*), sizeof(void*));
+    struct RSCache_Dat1ConfigComponent tmp;
+
+    tmp.scriptComparator =
+        pack_bytes(p, c->scriptComparator, (size_t)c->comparator_count * sizeof(int), sizeof(int));
+    tmp.scriptOperand = pack_bytes(p, c->scriptOperand, (size_t)c->comparator_count * sizeof(int), sizeof(int));
+    tmp.scripts_lengths = pack_bytes(p, c->scripts_lengths, (size_t)c->scripts_count * sizeof(int), sizeof(int));
+    for( int i = 0; c->scripts && i < c->scripts_count; i++ )
+    {
+        int* script = pack_bytes(p, c->scripts[i], (size_t)c->scripts_lengths[i] * sizeof(int), sizeof(int));
+        if( scripts )
+            scripts[i] = script;
+    }
+    tmp.invSlotObjId = pack_bytes(p, c->invSlotObjId, inv * sizeof(int), sizeof(int));
+    tmp.invSlotObjCount = pack_bytes(p, c->invSlotObjCount, inv * sizeof(int), sizeof(int));
+    tmp.children = pack_bytes(p, c->children, (size_t)c->children_count * sizeof(int), sizeof(int));
+    tmp.childX = pack_bytes(p, c->childX, (size_t)c->children_count * sizeof(int), sizeof(int));
+    tmp.childY = pack_bytes(p, c->childY, (size_t)c->children_count * sizeof(int), sizeof(int));
+    tmp.invSlotOffsetX = pack_bytes(p, c->invSlotOffsetX, 20 * sizeof(int), sizeof(int));
+    tmp.invSlotOffsetY = pack_bytes(p, c->invSlotOffsetY, 20 * sizeof(int), sizeof(int));
+    for( int i = 0; c->invSlotGraphic && i < 20; i++ )
+    {
+        char* str = pack_string(p, c->invSlotGraphic[i]);
+        if( slot_graphic )
+            slot_graphic[i] = str;
+    }
+    for( int i = 0; c->iop && i < 5; i++ )
+    {
+        char* str = pack_string(p, c->iop[i]);
+        if( iop )
+            iop[i] = str;
+    }
+    tmp.targetVerb = pack_string(p, c->targetVerb);
+    tmp.targetText = pack_string(p, c->targetText);
+    tmp.option = pack_string(p, c->option);
+    tmp.text = pack_string(p, c->text);
+    tmp.activeText = pack_string(p, c->activeText);
+    tmp.graphic = pack_string(p, c->graphic);
+    tmp.activeGraphic = pack_string(p, c->activeGraphic);
+    if( !out )
+        return;
+    *out = *c;
+    out->scripts = scripts;
+    out->invSlotGraphic = slot_graphic;
+    out->iop = iop;
+    out->scriptComparator = tmp.scriptComparator;
+    out->scriptOperand = tmp.scriptOperand;
+    out->scripts_lengths = tmp.scripts_lengths;
+    out->invSlotObjId = tmp.invSlotObjId;
+    out->invSlotObjCount = tmp.invSlotObjCount;
+    out->children = tmp.children;
+    out->childX = tmp.childX;
+    out->childY = tmp.childY;
+    out->invSlotOffsetX = tmp.invSlotOffsetX;
+    out->invSlotOffsetY = tmp.invSlotOffsetY;
+    out->targetVerb = tmp.targetVerb;
+    out->targetText = tmp.targetText;
+    out->option = tmp.option;
+    out->text = tmp.text;
+    out->activeText = tmp.activeText;
+    out->graphic = tmp.graphic;
+    out->activeGraphic = tmp.activeGraphic;
+}
+
+/* The whole list into one component array and one block (see
+ * RSCache_Dat1ConfigComponentList::packed): measure, carve, then free what the
+ * decode allocated. */
+static void
+config_component_list_pack(struct RSCache_Dat1ConfigComponentList* list)
+{
+    struct ComponentPack p = { NULL, 0 };
+    int n = 0;
+    int k = 0;
+
+    assert(list);
+    assert(!list->packed);
+    for( int i = 0; i < list->components_count; i++ )
+        if( list->components[i] )
+        {
+            pack_component(&p, list->components[i], NULL);
+            n++;
+        }
+    if( n == 0 )
+        return;
+
+    list->packed = RSCACHE_MALLOC((size_t)n * sizeof(*list->packed));
+    assert(list->packed);
+    list->packed_block = RSCACHE_MALLOC(p.at > 0 ? p.at : 8u);
+    assert(list->packed_block);
+    {
+        size_t const measured = p.at;
+
+        p.block = list->packed_block;
+        p.at = 0;
+        for( int i = 0; i < list->components_count; i++ )
+        {
+            struct RSCache_Dat1ConfigComponent* c = list->components[i];
+            if( !c )
+                continue;
+            pack_component(&p, c, &list->packed[k]);
+            RSCache_Dat1ConfigComponentFree(c);
+            list->components[i] = &list->packed[k];
+            k++;
+        }
+        assert(p.at == measured);
+    }
+}
+
 static struct RSCache_Dat1ConfigComponentList*
 config_component_list_new_decode_impl(
     void* data,
@@ -537,6 +694,7 @@ config_component_list_new_decode_impl(
         }
     }
 
+    config_component_list_pack(component_list);
     return component_list;
 }
 
@@ -667,8 +825,15 @@ RSCache_Dat1ConfigComponentListFree(struct RSCache_Dat1ConfigComponentList* list
 {
     if( !list )
         return;
-    for( int i = 0; i < list->components_count; i++ )
-        RSCache_Dat1ConfigComponentFree(list->components[i]);
+    if( list->packed )
+    {
+        /* Every component and every array is in the two packed blocks. */
+        RSCACHE_FREE(list->packed_block);
+        RSCACHE_FREE(list->packed);
+    }
+    else
+        for( int i = 0; i < list->components_count; i++ )
+            RSCache_Dat1ConfigComponentFree(list->components[i]);
     RSCACHE_FREE(list->components);
     RSCACHE_FREE(list);
 }
