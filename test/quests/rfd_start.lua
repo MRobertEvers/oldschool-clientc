@@ -31,6 +31,28 @@ return {
         end
         stage("stage.0", 0)
 
+        -- Before the banquet the dining room's double doors are a scripted
+        -- walk that shuts behind the player (rfd_doubledoor_world), never a
+        -- swing left standing open: in to 3211 on the clicked leaf's row, and
+        -- back out to the hall's 3213.
+        local function on_tile(x, z)
+            local r, w = t.world.tile()
+            return r == "ok" and w.x == x and w.z == z
+        end
+        local function shut(name, leaf, door_at, inside_at, open_leaf)
+            t.check(name .. ".door", t.world.loc_near(leaf, 4, { at = door_at }) == "ok", leaf .. " is not back in its doorway")
+            t.check(name .. ".open_leaf", t.world.loc_near(open_leaf, 4, { at = inside_at }) ~= "ok", open_leaf .. " is still standing inside")
+        end
+        t.exec("worlddoor.in", t.player.click_loc, "hundred_lumbridge_doubledoorr", 1)
+        t.await({ level = function() return on_tile(3211, 3222) end, note = "walked into the dining room" }, 30)
+        t.ticks(3)
+        shut("worlddoor.in", "hundred_lumbridge_doubledoorr", { 3213, 3222, 0 }, { 3212, 3222, 0 }, "inaccastledoubledoorr")
+        t.exec("worlddoor.out", t.player.click_loc, "hundred_lumbridge_doubledoorl", 1)
+        t.await({ level = function() return on_tile(3213, 3221) end, note = "walked out to the hall" }, 15)
+        t.ticks(3)
+        shut("worlddoor.out", "hundred_lumbridge_doubledoorl", { 3213, 3221, 0 }, { 3212, 3221, 0 }, "inaccastledoubledoorl")
+        t.exec("worlddoor.back", t.player.goto_tile, 3208, 3214, 0)
+
         -- [165]..[175]
         talk("cook.dying", "cook", { "npc:How is the adventuring going, my friend?", "options",
             "choose:I keep on dying.", "player:I keep on dying.", "npc:Ah well, at least you keep coming back t", "end" })
@@ -160,6 +182,13 @@ return {
         t.exec("barrier1.out", t.player.click_loc, "hundred_portal_door1", 1)
         t.ticks(5)
         landed("barrier1.landed", 3207, 3217)
+        -- The right leaf passes on its own row, the copy's 12 (4651 [121]..[128]).
+        t.exec("doubledoor.r.in", t.player.click_loc, "hundred_lumbridge_doubledoorr", 1)
+        t.await({ level = function()
+            local r, w = t.world.tile()
+            return r == "ok" and w.x > 6000 and w.x % 64 == 10
+        end, note = "walked into the copy by the right leaf" }, 20)
+        in_copy_at("doubledoor.r.walked_in", 10, 12)
         t.finish(0)
     end,
 }
