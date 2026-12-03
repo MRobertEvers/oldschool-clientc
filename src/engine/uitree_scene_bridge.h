@@ -653,7 +653,7 @@ UITreeSceneBridge_SetChromeUiFonts(struct UITreeSceneBridge* bridge, int wanted)
  * (UITreeSceneBridge_SetChromeUiFonts), and -1 where it did not.
  *
  * What a host that draws a chrome's display list hands the drawer (the emit
- * descriptor's `debug_font_id`): a text prim names a slot, and a slot whose
+ * descriptor's `debug_faces->font_id`): a text prim names a slot, and a slot whose
  * id is negative draws nothing. Every place that resolves the overlay's
  * fonts asks this, so they cannot disagree about which faces exist.
  */

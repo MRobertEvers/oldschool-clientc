@@ -40,6 +40,9 @@ struct PerfAudit
     uint64_t reorder_calls;          /* UITree_FrameReorder entries */
     uint64_t reorder_bodies;         /* got past the anchor_count==0 early-out */
     uint64_t reorder_records;        /* sum of `count` */
+    uint64_t reorder_moved;          /* records copied by the in-place permutation */
+    uint64_t emit_order_moved;       /* descs moved publishing the emit order */
+    uint64_t emit_descs;             /* descs published */
     uint64_t reorder_n;              /* sum of component_count */
     uint64_t reorder_units;          /* sum of `anchored` */
     uint64_t reorder_init_iters;     /* the n-wide init loop */

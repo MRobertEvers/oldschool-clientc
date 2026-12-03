@@ -147,6 +147,7 @@ void
 app_chrome_plugin_surface_present(struct App* app)
 {
     struct UITreeEmitDesc desc;
+    struct UITreeEmitChromeFaces faces;
     struct ToriRSChromePrim const* win;
     uint32_t* pixels;
     int win_count = 0;
@@ -190,15 +191,17 @@ app_chrome_plugin_surface_present(struct App* app)
     desc.node_index = -1;
     desc.debug_prims = ChromeCompositor_SurfacePrims(app->chrome_compositor);
     desc.debug_prim_count = n;
-    desc.debug_font_id[TORIRS_CHROME_FONT_SMALL] =
+    memset(&faces, 0, sizeof(faces));
+    faces.font_id[TORIRS_CHROME_FONT_SMALL] =
         UITreeSceneBridge_EnsureDebugFont(&app->bridge, TORIRS_CHROME_FONT_SMALL);
-    desc.debug_font_id[TORIRS_CHROME_FONT_MENU] =
+    faces.font_id[TORIRS_CHROME_FONT_MENU] =
         UITreeSceneBridge_EnsureDebugFont(&app->bridge, TORIRS_CHROME_FONT_MENU);
-    desc.debug_font_id[TORIRS_CHROME_FONT_BODY] =
+    faces.font_id[TORIRS_CHROME_FONT_BODY] =
         UITreeSceneBridge_EnsureDebugFont(&app->bridge, TORIRS_CHROME_FONT_BODY);
-    desc.debug_skin_scene_id = UITreeSceneBridge_EnsureChromeSkin(&app->bridge);
+    faces.skin_scene_id = UITreeSceneBridge_EnsureChromeSkin(&app->bridge);
     for( int i = 0; i < TORIRS_CHROME_SKIN_SLOT_COUNT; i++ )
-        desc.debug_skin_atlas[i] = desc.debug_skin_scene_id >= 0 ? i : -1;
+        faces.skin_atlas[i] = faces.skin_scene_id >= 0 ? i : -1;
+    desc.debug_faces = &faces;
     desc.clip.x = 0;
     desc.clip.y = 0;
     desc.clip.w = width;

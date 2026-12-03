@@ -3,6 +3,9 @@
 
 #include <stdlib.h>
 
+/* The composed strings of descs filled one at a time (UITree_EmitFill). */
+static struct UITreeEmitText g_test_emit_text;
+
 static uint32_t
 count_hook_blocks(struct UITree const* tree)
 {
@@ -660,7 +663,7 @@ test_pause_pending_please_wait(void)
     memset(&desc, 0, sizeof(desc));
     TEST_ASSERT(
         UITree_EmitFill(tree, NULL, &tree->components[continue_node], continue_node,
-                        continue_cid, &desc),
+                        continue_cid, &g_test_emit_text, &desc),
         "the prompt draws before the click");
     TEST_ASSERT(
         strcmp(desc.text, "Click here to continue") == 0,
@@ -675,7 +678,7 @@ test_pause_pending_please_wait(void)
     memset(&desc, 0, sizeof(desc));
     TEST_ASSERT(
         UITree_EmitFill(tree, NULL, &tree->components[continue_node], continue_node,
-                        continue_cid, &desc),
+                        continue_cid, &g_test_emit_text, &desc),
         "the latched prompt still draws");
     TEST_ASSERT(strcmp(desc.text, "Please wait...") == 0, "the latched prompt waits");
     TEST_ASSERT(desc.color == 0x0000FF, "waiting drops the hover colour for its own");
@@ -687,7 +690,7 @@ test_pause_pending_please_wait(void)
     /* One node, not the dialogue. */
     memset(&desc, 0, sizeof(desc));
     TEST_ASSERT(
-        UITree_EmitFill(tree, NULL, &tree->components[body_node], body_node, -1, &desc),
+        UITree_EmitFill(tree, NULL, &tree->components[body_node], body_node, -1, &g_test_emit_text, &desc),
         "the body still draws");
     TEST_ASSERT(
         strcmp(desc.text, "Hello there, adventurer!") == 0, "the page itself does not wait");
@@ -697,7 +700,7 @@ test_pause_pending_please_wait(void)
     TEST_ASSERT(!UITree_PausePendingActive(tree), "the latch drops");
     memset(&desc, 0, sizeof(desc));
     TEST_ASSERT(
-        UITree_EmitFill(tree, NULL, &tree->components[continue_node], continue_node, -1, &desc),
+        UITree_EmitFill(tree, NULL, &tree->components[continue_node], continue_node, -1, &g_test_emit_text, &desc),
         "the prompt draws again");
     TEST_ASSERT(
         strcmp(desc.text, "Click here to continue") == 0, "and says what it said before");

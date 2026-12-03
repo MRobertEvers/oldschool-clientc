@@ -150,7 +150,7 @@ fill_scrollbar_h(
 }
 
 /**
- * Expand CS1 %1..%5 placeholders into out->text_formatted.
+ * Expand CS1 %1..%5 placeholders into `dst` (empty when there are none).
  *
  * The reference client substitutes the value of the component's Nth value
  * script, rendering anything at or above CS1's "infinity" as "*" (the
@@ -163,18 +163,20 @@ uitree_emit_format_placeholders(
     struct UITreeComponent const* component,
     struct UITreeHost const* host,
     char const* text,
-    struct UITreeEmitDesc* out)
+    char* dst,
+    size_t cap)
 {
     assert(component);
     assert(text);
-    assert(out);
+    assert(dst);
+    assert(cap > 0);
 
-    out->text_formatted[0] = '\0';
+    dst[0] = '\0';
     if( component->behavior.scripts_count <= 0 || !strchr(text, '%') )
         return;
 
     size_t written = 0;
-    for( char const* src = text; *src && written + 1 < sizeof(out->text_formatted); )
+    for( char const* src = text; *src && written + 1 < cap; )
     {
         if( src[0] == '%' && src[1] >= '1' && src[1] <= '0' + UITREE_CS1_VALUE_MAX )
         {
@@ -187,17 +189,57 @@ uitree_emit_format_placeholders(
             else
                 len = snprintf(buf, sizeof(buf), "*");
 
-            for( int i = 0; i < len && written + 1 < sizeof(out->text_formatted); i++ )
-                out->text_formatted[written++] = buf[i];
+            for( int i = 0; i < len && written + 1 < cap; i++ )
+                dst[written++] = buf[i];
 
             src += 2;
             continue;
         }
 
-        out->text_formatted[written++] = *src++;
+        dst[written++] = *src++;
     }
 
-    out->text_formatted[written] = '\0';
+    dst[written] = '\0';
+}
+
+/* Store `s` in the list's text and point `desc` at it. An empty string is not
+ * stored: a zero length already means "draw `desc->text`". */
+static void
+emit_text_put(struct UITreeEmitText* text, struct UITreeEmitDesc* desc, char const* s)
+{
+    size_t len;
+
+    assert(text);
+    assert(desc);
+    assert(s);
+    len = strlen(s);
+    desc->text_fmt_off = 0;
+    desc->text_fmt_len = 0;
+    if( len == 0 )
+        return;
+    assert(len < UITREE_EMIT_TEXT_FMT_MAX);
+    if( (size_t)text->len + len + 1 > (size_t)text->cap )
+    {
+        int32_t cap = text->cap ? text->cap : 1024;
+        while( (size_t)text->len + len + 1 > (size_t)cap )
+            cap *= 2;
+        text->bytes = ToriMem_Realloc(ToriMem_Ui(), text->bytes, (size_t)cap);
+        assert(text->bytes);
+        text->cap = cap;
+    }
+    memcpy(text->bytes + text->len, s, len + 1);
+    desc->text_fmt_off = text->len;
+    desc->text_fmt_len = (int32_t)len;
+    text->len += (int32_t)len + 1;
+}
+
+void
+UITree_EmitTextFree(struct UITreeEmitText* text)
+{
+    if( !text )
+        return;
+    ToriMem_Free(ToriMem_Ui(), text->bytes);
+    memset(text, 0, sizeof(*text));
 }
 
 bool
@@ -207,10 +249,12 @@ UITree_EmitFill(
     struct UITreeComponent const* component,
     int32_t node_index,
     int hovered_component_id,
+    struct UITreeEmitText* text_out,
     struct UITreeEmitDesc* out)
 {
     assert(tree);
     assert(component);
+    assert(text_out);
     assert(out);
 
     /* The two guards below reject ~118 of the visits that reach this function in
@@ -469,7 +513,8 @@ UITree_EmitFill(
             text = "";
         out->kind = UITREE_EMIT_TEXT;
         out->text = text;
-        uitree_emit_format_placeholders(component, host, text, out);
+        char composed[UITREE_EMIT_TEXT_FMT_MAX];
+        uitree_emit_format_placeholders(component, host, text, composed, sizeof(composed));
         out->font_id = component->u.rs_text.font_id;
         out->color = color;
         out->text_center = component->u.rs_text.center;
@@ -497,13 +542,14 @@ UITree_EmitFill(
             if( caret < 0 || caret > length )
                 caret = length;
             snprintf(
-                out->text_formatted,
-                sizeof(out->text_formatted),
+                composed,
+                sizeof(composed),
                 "%.*s|%s",
                 caret,
                 text,
                 text + caret);
         }
+        emit_text_put(text_out, out, composed);
         return true;
     }
 
@@ -1228,6 +1274,10 @@ UITree_EmitBufferFree(struct UITreeEmitBuffer* buf)
         return;
     ToriMem_Free(ToriMem_Ui(), buf->overlay_scratch);
     ToriMem_Free(ToriMem_Ui(), buf->cmds);
+    ToriMem_Free(ToriMem_Ui(), buf->order);
+    ToriMem_Free(ToriMem_Ui(), buf->order_scratch);
+    UITree_EmitTextFree(&buf->text);
+    ToriMem_Free(ToriMem_Ui(), buf->debug_faces);
     memset(buf, 0, sizeof(*buf));
 }
 
@@ -2072,16 +2122,15 @@ emit_rs_inv_text_slots(
             desc.color = c->u.rs_inv_text.color;
             desc.text_center = c->u.rs_inv_text.center;
             desc.text_shadowed = c->u.rs_inv_text.shadowed;
-            if( stackable || data.obj_count != 1 )
-                snprintf(
-                    desc.text_formatted,
-                    sizeof(desc.text_formatted),
-                    "%s x%d",
-                    name,
-                    data.obj_count);
-            else
-                snprintf(desc.text_formatted, sizeof(desc.text_formatted), "%s", name);
-            desc.text = ""; /* renderer uses text_formatted when set */
+            {
+                char composed[UITREE_EMIT_TEXT_FMT_MAX];
+                if( stackable || data.obj_count != 1 )
+                    snprintf(composed, sizeof(composed), "%s x%d", name, data.obj_count);
+                else
+                    snprintf(composed, sizeof(composed), "%s", name);
+                emit_text_put(&out->text, &desc, composed);
+            }
+            desc.text = ""; /* the renderer draws the composed text when set */
             desc.clip = *clip;
             emit_buffer_append(out, &desc);
         }
@@ -2330,7 +2379,11 @@ emit_obj_stack_count(
     count_desc.color = 0xFFFF00;
     count_desc.text_shadowed = 1;
     count_desc.trans = icon->trans;
-    uitree_emit_inv_number(obj_count, count_desc.text_formatted, sizeof(count_desc.text_formatted));
+    {
+        char composed[UITREE_EMIT_TEXT_FMT_MAX];
+        uitree_emit_inv_number(obj_count, composed, sizeof(composed));
+        emit_text_put(&out->text, &count_desc, composed);
+    }
     count_desc.text = "";
     count_desc.scroll_off_x = icon->scroll_off_x;
     count_desc.scroll_off_y = icon->scroll_off_y;
@@ -2553,9 +2606,11 @@ emit_rs_inv_slots(
                 count_desc.font_id = count_font_id;
                 count_desc.color = 0xFFFF00; /* fallback; the string is tagged */
                 count_desc.text_shadowed = 1;
-                uitree_emit_inv_number(
-                    obj_count, count_desc.text_formatted,
-                    sizeof(count_desc.text_formatted));
+                {
+                    char composed[UITREE_EMIT_TEXT_FMT_MAX];
+                    uitree_emit_inv_number(obj_count, composed, sizeof(composed));
+                    emit_text_put(&out->text, &count_desc, composed);
+                }
                 count_desc.text = "";
                 count_desc.scroll_off_x = scroll_off_x;
                 count_desc.scroll_off_y = scroll_off_y;
@@ -2566,13 +2621,19 @@ emit_rs_inv_slots(
     }
 }
 
-static void
-emit_buffer_append(
-    struct UITreeEmitBuffer* buf,
-    struct UITreeEmitDesc const* desc)
+/*
+ * The slot the next desc is written into, in place: cmds[count], with room
+ * guaranteed for it and for UITREE_EMIT_HELD_DRAG_MAX more, so a desc that has
+ * just been committed survives the stack-count append its cell makes. Nothing
+ * is published until emit_buffer_commit. Filling a stack desc and copying it
+ * in moved every drawn desc (732 bytes) once more per frame -- ~110 KB of the
+ * Moto X's kind-12 frame.
+ */
+static struct UITreeEmitDesc*
+emit_buffer_reserve(struct UITreeEmitBuffer* buf)
 {
-    assert(buf && desc);
-    if( buf->count >= buf->cap )
+    assert(buf);
+    if( buf->count + 1 + UITREE_EMIT_HELD_DRAG_MAX > buf->cap )
     {
         int n = buf->cap == 0 ? 64 : buf->cap * 2;
         struct UITreeEmitDesc* grown =
@@ -2581,10 +2642,48 @@ emit_buffer_append(
         buf->cmds = grown;
         buf->cap = n;
     }
-    buf->cmds[buf->count] = *desc;
-    if( !buf->cmds[buf->count].frame_owner_plus_one && desc->node_index >= 0 )
-        buf->cmds[buf->count].frame_owner_plus_one = desc->node_index + 1;
+    return &buf->cmds[buf->count];
+}
+
+/* Publish the reserved slot. */
+static void
+emit_buffer_commit(struct UITreeEmitBuffer* buf)
+{
+    struct UITreeEmitDesc* d;
+    assert(buf);
+    assert(buf->count < buf->cap);
+    d = &buf->cmds[buf->count];
+    if( !d->frame_owner_plus_one && d->node_index >= 0 )
+        d->frame_owner_plus_one = d->node_index + 1;
     buf->count++;
+}
+
+static void
+emit_buffer_append(
+    struct UITreeEmitBuffer* buf,
+    struct UITreeEmitDesc const* desc)
+{
+    assert(buf);
+    assert(desc);
+    *emit_buffer_reserve(buf) = *desc;
+    emit_buffer_commit(buf);
+}
+
+/* UITree_EmitFill straight into the list's next slot. False: nothing to draw,
+ * and the slot stays unpublished. */
+static bool
+emit_fill_reserved(
+    struct UITree const* tree,
+    struct UITreeHost const* host,
+    struct UITreeComponent const* c,
+    int32_t idx,
+    int hovered_component_id,
+    struct UITreeEmitBuffer* out,
+    struct UITreeEmitDesc** desc_out)
+{
+    assert(desc_out);
+    *desc_out = emit_buffer_reserve(out);
+    return UITree_EmitFill(tree, host, c, idx, hovered_component_id, &out->text, *desc_out);
 }
 
 static int
@@ -2771,7 +2870,7 @@ emit_walk_node(
     int32_t verified_parent)
 {
     struct UITreeComponent* c;
-    struct UITreeEmitDesc desc;
+    struct UITreeEmitDesc* desc;
     struct UITreeEmitClip layer_clip;
     struct UITreeEmitClip layer_surface;
     struct UITreeEmitClip const* child_clip;
@@ -2785,7 +2884,9 @@ emit_walk_node(
     int held_drag = 0;
     int const held_at_entry = out->held_drag_count;
 
-    assert(tree && out && parent_clip);
+    assert(tree);
+    assert(out);
+    assert(parent_clip);
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return;
 
@@ -3049,20 +3150,20 @@ emit_walk_node(
             host, out, c, idx, x, y, scroll_off_x, scroll_off_y, parent_clip);
     }
     else if( !if1_bar &&
-             UITree_EmitFill(tree, host, c, idx, hovered_component_id, &desc) )
+             emit_fill_reserved(tree, host, c, idx, hovered_component_id, out, &desc) )
     {
         /* World/minimap/compass are screen-anchored chrome: they still emit,
          * but never take the scroll/drag translation. */
-        if( desc.kind != UITREE_EMIT_WORLD && desc.kind != UITREE_EMIT_MINIMAP &&
-            desc.kind != UITREE_EMIT_COMPASS )
+        if( desc->kind != UITREE_EMIT_WORLD && desc->kind != UITREE_EMIT_MINIMAP &&
+            desc->kind != UITREE_EMIT_COMPASS )
         {
-            desc.x -= scroll_off_x;
-            desc.y -= scroll_off_y;
+            desc->x -= scroll_off_x;
+            desc->y -= scroll_off_y;
             if( in_drag )
             {
                 /* Shift the whole picked-up subtree by the drag delta. */
-                desc.x += drag_dx;
-                desc.y += drag_dy;
+                desc->x += drag_dx;
+                desc->y += drag_dy;
             }
             /*
              * A dragged CS2 item cell follows the mouse at trans 128, the same
@@ -3122,9 +3223,9 @@ emit_walk_node(
 
                     if( is_armed )
                     {
-                        desc.x += armed_dx;
-                        desc.y += armed_dy;
-                        desc.trans = 128;
+                        desc->x += armed_dx;
+                        desc->y += armed_dy;
+                        desc->trans = 128;
                         held_drag = 1;
                     }
                 }
@@ -3134,33 +3235,33 @@ emit_walk_node(
                 /* Ghost the picked-up widget (source uses its own trans;
                  * children fall back to a translucent default). */
                 if( c->drag_visual_trans >= 0 )
-                    desc.trans = c->drag_visual_trans;
-                else if( desc.trans < 128 )
-                    desc.trans = 128;
+                    desc->trans = c->drag_visual_trans;
+                else if( desc->trans < 128 )
+                    desc->trans = 128;
             }
 
         }
-        desc.scroll_off_x = scroll_off_x;
-        desc.scroll_off_y = scroll_off_y;
-        if( desc.kind == UITREE_EMIT_ENTITY_OVERLAY )
+        desc->scroll_off_x = scroll_off_x;
+        desc->scroll_off_y = scroll_off_y;
+        if( desc->kind == UITREE_EMIT_ENTITY_OVERLAY )
         {
             /* EmitFill already put the world viewport box (reported by the
-             * host) in desc.clip. Intersect it with the enclosing clip instead
+             * host) in desc->clip. Intersect it with the enclosing clip instead
              * of clobbering it, so overhead chat, prayer/skull headicons,
              * health bars and hitsplats stay inside the scene viewport and
              * never paint over the sidebar or chatbox — the overlay node is a
              * late root sibling, so *parent_clip is the whole canvas (reference
              * drawEntities runs inside the scene pass, clipped to the game
              * viewport). */
-            struct UITreeEmitClip world_box = desc.clip;
-            if( desc.entity_overlay_source != UITREE_EMIT_OVERLAY_NONE )
-                out->volatile_overlay_enclosing_clip[desc.entity_overlay_source] = *parent_clip;
+            struct UITreeEmitClip world_box = desc->clip;
+            if( desc->entity_overlay_source != UITREE_EMIT_OVERLAY_NONE )
+                out->volatile_overlay_enclosing_clip[desc->entity_overlay_source] = *parent_clip;
             clip_intersect(
-                &desc.clip, parent_clip, world_box.x, world_box.y, world_box.w, world_box.h);
+                &desc->clip, parent_clip, world_box.x, world_box.y, world_box.w, world_box.h);
         }
         else
         {
-            desc.clip = *parent_clip;
+            desc->clip = *parent_clip;
         }
         /* TORIRS_MODEL_CLIP_DEBUG: model widget box vs. the clip it will be
          * scissored to — the model overflows its box and is only bounded by
@@ -3168,19 +3269,21 @@ emit_walk_node(
          * than the widget's own right edge is what crops a chathead. The pose
          * is printed too: a pose that never landed draws at the .if's own
          * zoom with no pitch or offset, which reads as "drawn too high". */
-        if( desc.kind == UITREE_EMIT_MODEL && model_clip_debug_armed() )
+        if( desc->kind == UITREE_EMIT_MODEL && model_clip_debug_armed() )
             TORIRS_LOG("model com=0x%08x box=%d,%d %dx%d (right=%d) clip=%d,%d %dx%d (right=%d) "
                        "model=%d zoom=%d xan=%d yan=%d zan=%d off=%d,%d obj=%d\n",
-                desc.component_id, desc.x, desc.y, desc.w, desc.h, desc.x + desc.w,
-                desc.clip.x, desc.clip.y, desc.clip.w, desc.clip.h,
-                desc.clip.x + desc.clip.w, desc.model_id, desc.model_zoom, desc.model_xan,
-                desc.model_yan, desc.model_zan, desc.model_x_offset, desc.model_y_offset,
-                desc.model_obj_composed);
-        emit_obj_selected_icon(tree, host, c, &desc);
+                desc->component_id, desc->x, desc->y, desc->w, desc->h, desc->x + desc->w,
+                desc->clip.x, desc->clip.y, desc->clip.w, desc->clip.h,
+                desc->clip.x + desc->clip.w, desc->model_id, desc->model_zoom, desc->model_xan,
+                desc->model_yan, desc->model_zan, desc->model_x_offset, desc->model_y_offset,
+                desc->model_obj_composed);
+        emit_obj_selected_icon(tree, host, c, desc);
         {
             int const cell_from = out->count;
-            emit_buffer_append(out, &desc);
-            emit_obj_stack_count(host, out, c, idx, &desc, parent_clip);
+            emit_buffer_commit(out);
+            /* `desc` is cmds[cell_from] until the next append can grow the
+             * list; the stack count reads it before it appends. */
+            emit_obj_stack_count(host, out, c, idx, &out->cmds[cell_from], parent_clip);
             if( held_drag )
                 emit_hold_armed_cell(out, cell_from);
         }
@@ -3324,7 +3427,8 @@ emit_debug_overlay_node(
     struct UITree const* tree,
     struct UITreeHost const* host,
     struct UITreeEmitBuffer* out,
-    int32_t idx)
+    int32_t idx,
+    struct UITreeEmitChromeFaces* faces)
 {
     struct UITreeComponent const* c = &tree->components[idx];
     struct UITreeEmitDesc desc;
@@ -3344,16 +3448,18 @@ emit_debug_overlay_node(
     desc.node_index = idx;
     desc.component_id = c->component_id;
     struct UITreeDebugOverlayConfig const* overlay = UITree_DebugOverlay(c);
-    desc.debug_font_id[TORIRS_CHROME_FONT_SMALL] = overlay->font_id_small;
-    desc.debug_font_id[TORIRS_CHROME_FONT_MENU] = overlay->font_id_menu;
-    desc.debug_font_id[TORIRS_CHROME_FONT_BODY] = overlay->font_id_body;
+    assert(faces);
+    faces->font_id[TORIRS_CHROME_FONT_SMALL] = overlay->font_id_small;
+    faces->font_id[TORIRS_CHROME_FONT_MENU] = overlay->font_id_menu;
+    faces->font_id[TORIRS_CHROME_FONT_BODY] = overlay->font_id_body;
     /* The UI faces: -1 where the host registered none, and a text prim in
      * such a slot is then not drawn (torirs_frame.c). */
     for( int slot = TORIRS_CHROME_FONT_GAME_COUNT; slot < TORIRS_CHROME_FONT_SLOT_COUNT; slot++ )
-        desc.debug_font_id[slot] = overlay->font_id_ui[slot - TORIRS_CHROME_FONT_GAME_COUNT];
-    desc.debug_skin_scene_id = overlay->skin_scene_id;
+        faces->font_id[slot] = overlay->font_id_ui[slot - TORIRS_CHROME_FONT_GAME_COUNT];
+    faces->skin_scene_id = overlay->skin_scene_id;
     for( int i = 0; i < TORIRS_CHROME_SKIN_SLOT_COUNT; i++ )
-        desc.debug_skin_atlas[i] = overlay->skin_atlas[i];
+        faces->skin_atlas[i] = overlay->skin_atlas[i];
+    desc.debug_faces = faces;
     /* Screen-space, not laid out: every prim already carries absolute
      * pixels and its own scissor box. The desc clip is the canvas. */
     desc.clip.x = 0;
@@ -3371,8 +3477,15 @@ emit_debug_overlay_pass(
 {
     struct UITreeNodeSet const* set = &tree->debug_overlays;
 
+    if( set->count > out->debug_faces_cap )
+    {
+        out->debug_faces = ToriMem_Realloc(
+            ToriMem_Ui(), out->debug_faces, (size_t)set->count * sizeof(*out->debug_faces));
+        assert(out->debug_faces);
+        out->debug_faces_cap = set->count;
+    }
     for( int32_t s = 0; s < set->count; s++ )
-        emit_debug_overlay_node(tree, host, out, set->slots[s]);
+        emit_debug_overlay_node(tree, host, out, set->slots[s], &out->debug_faces[s]);
 }
 
 /*
@@ -3460,6 +3573,12 @@ emit_plugin_canvas_pass(
 
         if( insert_at >= 0 )
         {
+            /* A dropped empty overlay's recorded slot (emit_publish_order)
+             * behind this insertion moves up by one, as the desc itself
+             * would have. */
+            for( int source = UITREE_EMIT_OVERLAY_ENTITY; source < UITREE_EMIT_OVERLAY_CANVAS; source++ )
+                if( out->volatile_overlay_insert_at[source] > insert_at )
+                    out->volatile_overlay_insert_at[source]++;
             struct UITreeEmitDesc const moved = out->cmds[out->count - 1];
             memmove(
                 &out->cmds[insert_at + 1],
@@ -3506,61 +3625,129 @@ emit_is_in_entity_overlay(struct UITree const* tree, int32_t idx)
     return 0;
 }
 
-static void
-emit_hoist_entity_overlays(struct UITree const* tree, struct UITreeEmitBuffer* out)
+static int
+emit_is_hoisted(struct UITree const* tree, struct UITreeEmitDesc const* d)
 {
+    /*
+     * The host-drawn items are one desc; the SCRIPTED overlays
+     * (game/rs_entity_overlay.h) are ordinary components under the same
+     * builtin, emitting ordinary sprites and text. Both have to move, or a
+     * fishing-spot marker draws over the inventory instead of in the world.
+     */
+    return (d->kind == UITREE_EMIT_ENTITY_OVERLAY &&
+            d->entity_overlay_source == UITREE_EMIT_OVERLAY_ENTITY) ||
+           emit_is_in_entity_overlay(tree, d->node_index);
+}
+
+static void
+emit_order_reserve(struct UITreeEmitBuffer* out, int need)
+{
+    assert(out);
+    if( out->order_cap >= need )
+        return;
+    int const cap = need > out->cap ? need : out->cap;
+    out->order = ToriMem_Realloc(ToriMem_Ui(), out->order, (size_t)cap * sizeof(*out->order));
+    assert(out->order);
+    out->order_scratch =
+        ToriMem_Realloc(ToriMem_Ui(), out->order_scratch, (size_t)cap * sizeof(*out->order_scratch));
+    assert(out->order_scratch);
+    out->order_cap = cap;
+}
+
+/*
+ * The walk's list in publication order, every desc moved at most once.
+ *
+ * Three permutations, composed on indices and applied to `cmds` together:
+ *
+ *  1. The frame's anchored order (UITree_FrameReorderOrder), which also
+ *     processes hover and input barriers.
+ *  2. The entity-overlay hoist. A layout plugin's gameframe draws over the
+ *     scene and under the interfaces, so the overlays it moves sit right
+ *     behind the LAST world desc (a tree can only draw one world, and the app
+ *     latches the last WORLD desc as the viewport for the same reason), each
+ *     keeping its own relative order, and so does everything they jump over.
+ *  3. The drop of an overlay desc whose host list is empty: it is placement
+ *     metadata only and is never exposed to the renderer or a golden list. It
+ *     is dropped HERE, after it has been through both z-order steps, and the
+ *     slot it would have had is recorded in volatile_overlay_insert_at for a
+ *     later retained refresh to put it back into (the publication scan sees
+ *     only the descs left; emit_plugin_canvas_pass keeps the slot true when it
+ *     inserts ahead of it).
+ */
+static void
+emit_publish_order(struct UITree const* tree, struct UITreeHost const* host, struct UITreeEmitBuffer* out)
+{
+    int const n = out->count;
+    int kept;
     int world = -1;
-    int write;
+    int published = 0;
+    int dropped = 0;
+    int32_t* order;
+    int32_t* scratch;
+    struct UITreeEmitDesc temp;
 
     assert(tree);
     assert(out);
-    /* The last one: a tree can only draw one world, and the app latches the
-     * last WORLD desc as the viewport for the same reason. */
-    for( int i = 0; i < out->count; i++ )
-        if( out->cmds[i].kind == UITREE_EMIT_WORLD )
-            world = i;
-    if( world < 0 )
-        return;
-
-    write = world + 1;
-    for( int i = write; i < out->count; i++ )
-    {
-        struct UITreeEmitDesc moved;
-        /*
-         * The host-drawn items are one desc; the SCRIPTED overlays
-         * (game/rs_entity_overlay.h) are ordinary components under the same
-         * builtin, emitting ordinary sprites and text. Both have to move, or a
-         * fishing-spot marker draws over the inventory instead of in the world.
-         */
-        if( !(out->cmds[i].kind == UITREE_EMIT_ENTITY_OVERLAY &&
-              out->cmds[i].entity_overlay_source == UITREE_EMIT_OVERLAY_ENTITY) &&
-            !emit_is_in_entity_overlay(tree, out->cmds[i].node_index) )
-            continue;
-        if( i != write )
-        {
-            /* Stable rotate: the overlay lands at `write` and everything it
-             * jumped over keeps its own relative order. */
-            moved = out->cmds[i];
-            memmove(
-                &out->cmds[write + 1],
-                &out->cmds[write],
-                (size_t)(i - write) * sizeof(*out->cmds));
-            out->cmds[write] = moved;
-        }
-        write++;
-    }
-}
-
-/* The same anchored order also processes hover and input barriers. */
-static void
-emit_apply_frame_depth(struct UITree const* tree, struct UITreeHost const* host, struct UITreeEmitBuffer* out)
-{
     PA_INC(emit_walk_calls);
-    PA_ADD(emit_cmds, out->count);
+    PA_ADD(emit_cmds, n);
     g_pa_site = 0;
-    out->count = UITree_FrameReorder(tree, host, out->cmds, out->count,
-                                   sizeof(*out->cmds),
-                                   offsetof(struct UITreeEmitDesc, frame_owner_plus_one));
+    if( n <= 0 )
+        return;
+    emit_order_reserve(out, n);
+    order = out->order;
+    scratch = out->order_scratch;
+    kept = UITree_FrameReorderOrder(tree, host, out->cmds, n, sizeof(*out->cmds),
+                                   offsetof(struct UITreeEmitDesc, frame_owner_plus_one), order);
+
+    /* 2. The hoist: a stable partition of everything after the world. */
+    for( int j = 0; j < kept; j++ )
+        if( out->cmds[order[j]].kind == UITREE_EMIT_WORLD )
+            world = j;
+    if( world >= 0 )
+    {
+        int hoisted = 0;
+        int rest = world + 1;
+        for( int j = world + 1; j < kept; j++ )
+        {
+            int32_t const at = order[j];
+            if( emit_is_hoisted(tree, &out->cmds[at]) )
+                scratch[hoisted++] = at;
+            else
+                order[rest++] = at;
+        }
+        if( hoisted > 0 )
+        {
+            memmove(&order[world + 1 + hoisted], &order[world + 1],
+                    (size_t)(rest - world - 1) * sizeof(*order));
+            memcpy(&order[world + 1], scratch, (size_t)hoisted * sizeof(*order));
+        }
+    }
+
+    /* 3. The drop. */
+    for( int j = 0; j < kept; j++ )
+    {
+        int32_t const at = order[j];
+        struct UITreeEmitDesc const* d = &out->cmds[at];
+        if( d->entity_overlay_source != UITREE_EMIT_OVERLAY_NONE &&
+            (d->entity_overlay_count <= 0 || !d->entity_overlays) )
+        {
+            out->volatile_overlay_seen |= (uint8_t)(1u << d->entity_overlay_source);
+            out->volatile_overlay_template[d->entity_overlay_source] = *d;
+            out->volatile_overlay_insert_at[d->entity_overlay_source] = published;
+            scratch[dropped++] = at;
+            continue;
+        }
+        order[published++] = at;
+    }
+    /* The dropped follow the published, ahead of what the reorder dropped;
+     * order[kept, n) already holds those. */
+    memcpy(&order[published], scratch, (size_t)dropped * sizeof(*order));
+    {
+        int const moved = UITree_FrameApplyOrder(order, n, out->cmds, sizeof(*out->cmds), &temp);
+        PA_ADD(emit_order_moved, moved);
+        (void)moved;
+    }
+    out->count = published;
 }
 
 static int overlay_retain_policy = -1;
@@ -3608,6 +3795,8 @@ UITree_EmitWalk(
         host = &observed_host;
     }
 
+    /* A full walk composes every string its list draws again. */
+    out->text.len = 0;
     out->volatile_overlay_seen = 0;
     out->volatile_overlay_nonempty = 0;
     memset(out->volatile_overlay_template, 0, sizeof(out->volatile_overlay_template));
@@ -3721,11 +3910,10 @@ UITree_EmitWalk(
         out->volatile_overlay_seen |= (uint8_t)(1u << UITREE_EMIT_OVERLAY_ENTITY);
         out->volatile_overlay_template[UITREE_EMIT_OVERLAY_ENTITY] = *d;
     }
-    emit_apply_frame_depth(tree, host, out);
-    /* A layout plugin's gameframe: over the scene, under the interfaces.
-     * Before the hoist, which is what puts the bars and hitsplats it moves
-     * BEHIND the chrome rather than over it. */
-    emit_hoist_entity_overlays(tree, out);
+    /* The anchored order, then a layout plugin's gameframe: over the scene,
+     * under the interfaces -- the hoist, which is what puts the bars and
+     * hitsplats it moves BEHIND the chrome rather than over it. */
+    emit_publish_order(tree, host, out);
     /* Plugin chrome: over the interfaces, under the pointer feedback and the
      * developer overlay. */
     emit_plugin_canvas_pass(tree, host, out);
@@ -3783,6 +3971,8 @@ UITree_EmitWalk(
         if( out->volatile_overlay_seen & (uint8_t)(1u << source) )
             out->volatile_refs++;
 
+    PA_ADD(emit_descs, out->count);
+    out->text.walk_len = out->text.len;
     emit_overlay_range_capture(tree, out);
     UITree_HostInputStampCapture(
         stamp_host, out->host_input_dependencies, &out->host_input_stamp);
@@ -4105,6 +4295,7 @@ uitree_node_subtree_paints_art(
     struct UITreeHost const* host,
     int32_t node_index,
     int hovered_component_id,
+    struct UITreeEmitText* scratch_text,
     struct UITreeEmitDesc* scratch,
     int depth,
     uint32_t* visited)
@@ -4132,7 +4323,9 @@ uitree_node_subtree_paints_art(
      */
     if( !gate.visible || component->behavior.hide || component->mount_hidden )
         return false;
-    if( UITree_EmitFill(tree, host, component, node_index, hovered_component_id, scratch) &&
+    /* Only the kind is read: the composed text is dropped right away. */
+    scratch_text->len = 0;
+    if( UITree_EmitFill(tree, host, component, node_index, hovered_component_id, scratch_text, scratch) &&
         scratch->kind != UITREE_EMIT_NONE && scratch->kind != UITREE_EMIT_TEXT )
         return true;
     /* Still the children on a node that drew nothing itself: a fully
@@ -4143,7 +4336,7 @@ uitree_node_subtree_paints_art(
     for( int32_t vi = 0; vi < tree->components[node_index].visible_child_count; vi++ )
         if( uitree_node_subtree_paints_art(
                 tree, host, tree->components[node_index].visible_children[vi],
-                hovered_component_id, scratch, depth + 1, visited) )
+                hovered_component_id, scratch_text, scratch, depth + 1, visited) )
             return true;
     return false;
 }
@@ -4156,6 +4349,10 @@ UITree_NodeSubtreePaintsArt(
     int hovered_component_id)
 {
     struct UITreeEmitDesc scratch;
+    /* A TEXT node's composed string fits in this without a heap block: the
+     * arena is reset before each fill. */
+    char scratch_bytes[UITREE_EMIT_TEXT_FMT_MAX];
+    struct UITreeEmitText scratch_text = { scratch_bytes, 0, (int32_t)sizeof(scratch_bytes), 0 };
     uint32_t visited = 0;
     bool paints;
 
@@ -4163,12 +4360,66 @@ UITree_NodeSubtreePaintsArt(
     assert(host);
 
     paints = uitree_node_subtree_paints_art(
-        tree, host, node_index, hovered_component_id, &scratch, 0, &visited);
+        tree, host, node_index, hovered_component_id, &scratch_text, &scratch, 0, &visited);
+    assert(scratch_text.bytes == scratch_bytes);
     /* Asked per watched widget per frame and not remembered: a container that
      * paints nothing is walked whole every time. Metered so a large one
      * cannot hide (@see UITREE_SCAN_METER). */
     UITREE_SCAN_METER_NODES(visited);
     return paints;
+}
+
+/*
+ * A retained refresh (UITree_EmitOverlayMotionRefresh) composes its range's
+ * strings again on top of the ones they replace, and nothing empties the text
+ * until the next full walk. Once the dead strings outweigh the live ones,
+ * copy the live ones -- those a published desc refers to -- to the front.
+ */
+static void
+emit_text_compact(struct UITreeEmitBuffer* out)
+{
+    struct UITreeEmitText* text;
+    int32_t len = 0;
+
+    assert(out);
+    text = &out->text;
+    if( text->len <= 2 * text->walk_len + 4096 )
+        return;
+    for( int source = 0; source <= UITREE_EMIT_OVERLAY_CANVAS; source++ )
+        assert(out->volatile_overlay_template[source].text_fmt_len == 0);
+    assert(out->held_drag_count == 0);
+    /* Taken in offset order, so each string moves toward the front and never
+     * onto one not yet moved. A refresh puts its range's strings last while
+     * the range sits mid-list, so list order is not offset order. Rare, and
+     * a few hundred descs: an insertion sort of the indices does. */
+    {
+        int32_t* by_offset;
+        int n = 0;
+        emit_order_reserve(out, out->count);
+        by_offset = out->order_scratch;
+        for( int i = 0; i < out->count; i++ )
+            if( out->cmds[i].text_fmt_len > 0 )
+            {
+                int at = n++;
+                while( at > 0 && out->cmds[by_offset[at - 1]].text_fmt_off > out->cmds[i].text_fmt_off )
+                {
+                    by_offset[at] = by_offset[at - 1];
+                    at--;
+                }
+                by_offset[at] = i;
+            }
+        for( int k = 0; k < n; k++ )
+        {
+            struct UITreeEmitDesc* d = &out->cmds[by_offset[k]];
+            int32_t const size = d->text_fmt_len + 1;
+            assert(d->text_fmt_off >= len);
+            memmove(text->bytes + len, text->bytes + d->text_fmt_off, (size_t)size);
+            d->text_fmt_off = len;
+            len += size;
+        }
+    }
+    text->len = len;
+    text->walk_len = len;
 }
 
 #include "uitree_emit_overlay.u.h"

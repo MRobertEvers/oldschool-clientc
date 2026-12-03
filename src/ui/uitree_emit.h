@@ -5,10 +5,13 @@
 #include "uitree_host.h"
 #include "uitree_frame.h"
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
 
-/** Buffer for text after CS1 %N placeholder substitution. */
+/** Longest text after CS1 %N placeholder substitution (and the other strings
+ *  the emit composes: caret lines, inventory names, stack counts), NUL
+ *  included. */
 #define UITREE_EMIT_TEXT_FMT_MAX 128
 /** Descs one armed item cell can emit: its icon and its stack count. */
 #define UITREE_EMIT_HELD_DRAG_MAX 4
@@ -48,6 +51,44 @@ struct UITreeEmitClip
     int y;
     int w;
     int h;
+};
+
+/**
+ * The text an emit composes, for one list.
+ *
+ * A desc names its composed string by offset and length into this, rather
+ * than holding a 128-byte array inline: that array was the largest part of a
+ * desc every kind carried (a sprite, a world, a minimap) and was copied with
+ * it every time the desc moved. Each string is stored NUL-terminated.
+ *
+ * Owned by the UITreeEmitBuffer whose descs refer to it; emptied at the start
+ * of each full walk, so its strings live exactly as long as the list.
+ */
+struct UITreeEmitText
+{
+    char* bytes;
+    int32_t len;
+    int32_t cap;
+    /** `len` when the last full walk finished: what a retained refresh that
+     *  composes more text compares its growth with (see emit_text_compact). */
+    int32_t walk_len;
+};
+
+/**
+ * DEBUG_OVERLAY: what a chrome prim's slots resolve to -- the scene font per
+ * enum ToriRSChromeFontSlot (a prim names a slot, not a font), the scene the
+ * baked chrome skin was uploaded under and the atlas index within it per enum
+ * ToriRSChromeSkinSlot. -1 in a skin field means "no skin", and the chrome has
+ * already fallen back to its flat form.
+ *
+ * Referred to by pointer from the one desc kind that reads it: inline, its 312
+ * bytes were the larger half of every desc of every kind.
+ */
+struct UITreeEmitChromeFaces
+{
+    int font_id[TORIRS_CHROME_FONT_SLOT_COUNT];
+    int skin_scene_id;
+    int skin_atlas[TORIRS_CHROME_SKIN_SLOT_COUNT];
 };
 
 struct UITreeEmitDesc
@@ -114,15 +155,10 @@ struct UITreeEmitDesc
      * copy per frame. Owned by the host's ToriRSChrome. */
     struct ToriRSChromePrim const* debug_prims;
     int debug_prim_count;
-    /** DEBUG_OVERLAY: scene font per enum ToriRSChromeFontSlot. A prim names a slot,
-     * not a font, so the desc carries the mapping the host set up. */
-    int debug_font_id[TORIRS_CHROME_FONT_SLOT_COUNT];
-    /** DEBUG_OVERLAY: the scene the baked chrome skin was uploaded under, and
-     * the atlas index within it per enum ToriRSChromeSkinSlot. Same slot-not-id
-     * indirection as the fonts above; -1 in either means "no skin", and the
-     * chrome has already fallen back to its flat form. */
-    int debug_skin_scene_id;
-    int debug_skin_atlas[TORIRS_CHROME_SKIN_SLOT_COUNT];
+    /** DEBUG_OVERLAY: the fonts and skin the prims' slots name. Owned by
+     * whoever built the desc and valid as long as the desc is -- the emit
+     * buffer's `debug_faces` for a walked list. */
+    struct UITreeEmitChromeFaces const* debug_faces;
     int model_id;
     int model_anim_seq;
     int model_anim_frame;
@@ -144,10 +180,12 @@ struct UITreeEmitDesc
     int obj_id;
     int obj_count;
     char const* text;
-    /** %N substitution result. Descs are copied by value into the emit buffer,
-     *  so the expansion is stored inline rather than behind a pointer. When the
-     *  first byte is non-zero this supersedes `text`. */
-    char text_formatted[UITREE_EMIT_TEXT_FMT_MAX];
+    /** The composed string (%N substitution, a caret line, an inventory name,
+     *  a stack count) in the list's UITreeEmitText: `text_fmt_len` bytes at
+     *  `text_fmt_off`, NUL-terminated there. A length above zero supersedes
+     *  `text`. Read it through UITree_EmitDescText. */
+    int32_t text_fmt_off;
+    int32_t text_fmt_len;
     int text_center;      /* h_align 0/1/2 */
     int text_y_align;     /* v_align 0/1/2 */
     int text_shadowed;
@@ -199,7 +237,28 @@ UITree_EmitFill(
     struct UITreeComponent const* component,
     int32_t node_index,
     int hovered_component_id,
+    struct UITreeEmitText* text,
     struct UITreeEmitDesc* out);
+
+/** The string a TEXT desc draws: its composed text in `text` when it has one,
+ *  else its own `text` pointer. Inline: the frame command stream asks it per
+ *  text command and links without the emitter. */
+static inline char const*
+UITree_EmitDescText(struct UITreeEmitText const* text, struct UITreeEmitDesc const* desc)
+{
+    assert(desc);
+    if( desc->text_fmt_len <= 0 )
+        return desc->text;
+    assert(text);
+    assert(text->bytes);
+    assert(desc->text_fmt_off >= 0);
+    assert(desc->text_fmt_off + desc->text_fmt_len < text->len);
+    return text->bytes + desc->text_fmt_off;
+}
+
+/** Release a UITreeEmitText's storage (NULL-safe, as a deallocator). */
+void
+UITree_EmitTextFree(struct UITreeEmitText* text);
 
 struct UITreeEmitBuffer
 {
@@ -212,6 +271,23 @@ struct UITreeEmitBuffer
     struct UITreeEmitDesc* cmds;
     int count;
     int cap;
+    /** The strings `cmds` refer to by offset. @see UITreeEmitText. */
+    struct UITreeEmitText text;
+    /** One per debug-overlay node: what its desc's `debug_faces` points at.
+     *  Sized before the pass that fills it, so it never moves under a desc. */
+    struct UITreeEmitChromeFaces* debug_faces;
+    int debug_faces_cap;
+    /** Walk scratch: the published order as indices into `cmds`, and a second
+     *  array the hoist and the empty-overlay drop compose through. The anchor
+     *  reorder, the entity-overlay hoist and the drop are one permutation,
+     *  applied to `cmds` once (UITree_FrameApplyOrder): a desc moves only if
+     *  its final position differs from where the walk wrote it. Moving the
+     *  descs at each step rotated the whole list behind the world twice a
+     *  frame -- the hoist forward, the drop of the (usually empty) overlay
+     *  back -- ~290 desc copies, ~210 KB, on a standing Varrock frame. */
+    int32_t* order;
+    int32_t* order_scratch;
+    int order_cap;
     /** Walk scratch: the armed item cell's descs (its icon and stack count),
      *  taken out of tree order when the walk reaches the cell and put back
      *  when the interface group holding it is finished, under the clip that

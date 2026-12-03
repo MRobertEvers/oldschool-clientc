@@ -304,13 +304,21 @@ app_emit_repeat_diag(
     static struct UITreeEmitDesc* prev = NULL;
     static int prev_count = -1;
     static int prev_cap = 0;
+    /* The composed strings the descs name by offset: a list with the same
+     * bytes and the same offsets draws a different string when these moved. */
+    static char* prev_text = NULL;
+    static int32_t prev_text_len = 0;
+    static int32_t prev_text_cap = 0;
     static int emit_seq = 0;
     int n = app->emit.count;
+    struct UITreeEmitText const* text = &app->emit.text;
 
     emit_seq++;
 
     if( prev_count == n &&
-        (n == 0 || memcmp(prev, app->emit.cmds, (size_t)n * sizeof(*prev)) == 0) )
+        (n == 0 || memcmp(prev, app->emit.cmds, (size_t)n * sizeof(*prev)) == 0) &&
+        prev_text_len == text->len &&
+        (text->len == 0 || memcmp(prev_text, text->bytes, (size_t)text->len) == 0) )
     {
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_LIST_SAME, 1);
         if( gate_quiet )
@@ -386,6 +394,16 @@ app_emit_repeat_diag(
         if( n > 0 )
             memcpy(prev, app->emit.cmds, (size_t)n * sizeof(*prev));
         prev_count = n;
+        if( prev_text_cap < text->len )
+        {
+            ToriMem_Free(ToriMem_Process(), prev_text);
+            prev_text = ToriMem_Alloc(ToriMem_Process(), (size_t)text->len);
+            assert(prev_text);
+            prev_text_cap = text->len;
+        }
+        if( text->len > 0 )
+            memcpy(prev_text, text->bytes, (size_t)text->len);
+        prev_text_len = text->len;
     }
 }
 

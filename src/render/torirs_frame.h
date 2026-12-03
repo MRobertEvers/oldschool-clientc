@@ -98,6 +98,10 @@ struct ToriRS_Frame
     struct ToriDraw_Scene* scene;
     struct UITreeEmitDesc const* emit_cmds;
     int emit_count;
+    /** The strings emit_cmds name by offset (UITreeEmitDesc.text_fmt_off);
+     *  NULL when the list was handed over without one (ToriRS_FrameSetEmit),
+     *  which then must compose no text. */
+    struct UITreeEmitText const* emit_text;
 
     struct World* world;
     struct PaintersBuffer* painters;

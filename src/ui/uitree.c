@@ -62,7 +62,7 @@ void PerfAudit_EndFrame(uint64_t work_us)
                 (unsigned long long)a->frames, (unsigned long long)g_pa_lo, (unsigned long long)g_pa_hi);
 #define PA_P(f) fprintf(stderr, "PA %-28s total=%-12llu perframe=%.3f\n", #f, (unsigned long long)a->f, (double)a->f / F)
         PA_P(frame_work_us_total);
-        PA_P(reorder_calls); PA_P(reorder_bodies); PA_P(reorder_records); PA_P(reorder_n);
+        PA_P(reorder_calls); PA_P(reorder_bodies); PA_P(reorder_records); PA_P(reorder_moved); PA_P(emit_order_moved); PA_P(emit_descs); PA_P(reorder_n);
         PA_P(reorder_units); PA_P(reorder_init_iters); PA_P(reorder_treefirst_calls);
         PA_P(reorder_treefirst_iters); PA_P(reorder_writetree_iters); PA_P(reorder_root_scan_iters);
         PA_P(reorder_unitof_iters); PA_P(reorder_bytes); PA_P(reorder_ns);

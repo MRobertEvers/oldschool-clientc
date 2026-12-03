@@ -1,5 +1,8 @@
 #include "test_harness.h"
 
+/* The composed strings of descs filled one at a time (UITree_EmitFill). */
+static struct UITreeEmitText g_test_emit_text;
+
 enum RefreshMutationKind
 {
     REFRESH_MUTATION_NONE,
@@ -489,7 +492,7 @@ test_host_input_epochs(void)
         cached_active.cs1_active = 1;
         memset(hs.request_count, 0, sizeof(hs.request_count));
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &cached_active, -1, -1, &cached_desc) &&
+            UITree_EmitFill(tree, &host, &cached_active, -1, -1, &g_test_emit_text, &cached_desc) &&
                 cached_desc.color == 0x123456,
             "emit consumes the typed tree-owned CS1 active publication");
         TEST_ASSERT(
@@ -502,8 +505,8 @@ test_host_input_epochs(void)
         cached_active.u.rs_text.font_id = 1;
         cached_active.cs1_values[0] = 42;
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &cached_active, -1, -1, &cached_desc) &&
-                strcmp(cached_desc.text_formatted, "42") == 0,
+            UITree_EmitFill(tree, &host, &cached_active, -1, -1, &g_test_emit_text, &cached_desc) &&
+                strcmp(UITree_EmitDescText(&g_test_emit_text, &cached_desc), "42") == 0,
             "emit formats typed tree-owned CS1 placeholder values");
         TEST_ASSERT(
             hs.request_count[UITREE_HOST_EVAL_TEXT_PLACEHOLDER] == 0,
@@ -598,10 +601,69 @@ test_host_input_epochs(void)
     }
 }
 
+/*
+ * An overlay whose host list is empty is dropped from the published list, and
+ * the slot it would have stood in -- after the hoist behind the world, after
+ * a canvas overlay inserted ahead of it -- is what a retained refresh puts it
+ * back into. The refreshed list must be the one a full walk of the same state
+ * publishes, byte for byte: the drop and the hoist are composed on indices
+ * (emit_publish_order), and a slot off by one draws the bars over the chrome.
+ */
+static void
+test_overlay_drop_slot_matches_walk(void)
+{
+    struct UITree* tree = UITree_New(16);
+    struct TestHostState hs;
+    struct UITreeHost host;
+    struct UITreeEntityOverlay item = { 0 };
+    struct UITreeEmitBuffer refresh;
+    struct UITreeEmitBuffer full;
+
+    printf("TEST: a dropped empty overlay's slot is the full walk's\n");
+    UITree_TestHostInit(&host, &hs);
+    /* Tree order: a rect, the world, a rect the hoist jumps, the overlay
+     * builtin (a late root sibling, as in the gameframe), one more rect. */
+    TEST_ASSERT(UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 800, 0, 0, 10, 10) >= 0, "push rect 800");
+    TEST_ASSERT(UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_WORLD, 801, 0, 0, 100, 100) >= 0, "push world");
+    TEST_ASSERT(UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 802, 5, 5, 10, 10) >= 0, "push rect 802");
+    TEST_ASSERT(UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_ENTITY_OVERLAY, 803, 0, 0, 100, 100) >= 0,
+                "push overlay");
+    TEST_ASSERT(UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 804, 9, 9, 10, 10) >= 0, "push rect 804");
+    UITree_TestResolve(tree);
+    hs.entity_overlays = &item;
+    hs.canvas_overlays = &item;
+
+    for( int canvas = 0; canvas <= 1; canvas++ )
+    {
+        hs.entity_overlay_count = 0;
+        hs.canvas_overlay_count = canvas;
+        UITree_EmitBufferInit(&refresh);
+        UITree_EmitWalk(tree, &host, &refresh, -1);
+        TEST_ASSERT(refresh.volatile_overlay_insert_at[UITREE_EMIT_OVERLAY_ENTITY] == 2,
+                    "the empty overlay's slot is right behind the world");
+
+        hs.entity_overlay_count = 1;
+        TEST_ASSERT(UITree_EmitRefreshVolatile(tree, &host, &refresh), "zero-to-one refresh");
+        UITree_EmitBufferInit(&full);
+        UITree_EmitWalk(tree, &host, &full, -1);
+        TEST_ASSERT(full.count == refresh.count, "refresh publishes the full walk's count");
+        TEST_ASSERT(full.count >= 4 && full.cmds[2].kind == UITREE_EMIT_ENTITY_OVERLAY,
+                    "the full walk hoists the overlay behind the world");
+        TEST_ASSERT(full.count == refresh.count &&
+                        !memcmp(full.cmds, refresh.cmds, (size_t)full.count * sizeof(*full.cmds)),
+                    "refresh publishes the full walk's list, byte for byte");
+        UITree_EmitBufferFree(&full);
+        UITree_EmitBufferFree(&refresh);
+    }
+    UITree_Free(tree);
+}
+
 void
 test_mutate_emit(void)
 {
     printf("TEST: mutate / emit / hide\n");
+
+    test_overlay_drop_slot_matches_walk();
 
     test_emit_retain_gate();
     test_drag_retain_gate();
@@ -741,11 +803,11 @@ test_mutate_emit(void)
         UITree_TestResolve(tree);
 
         struct UITreeEmitDesc desc;
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[ri], ri, -1, &desc), "emit rect");
+        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[ri], ri, -1, &g_test_emit_text, &desc), "emit rect");
         TEST_ASSERT(desc.kind == UITREE_EMIT_RECT, "kind rect");
         TEST_ASSERT(desc.color == 0x112233, "rect color");
 
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[ti], ti, -1, &desc), "emit text");
+        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[ti], ti, -1, &g_test_emit_text, &desc), "emit text");
         TEST_ASSERT(desc.kind == UITREE_EMIT_TEXT, "kind text");
         TEST_ASSERT(desc.text && desc.text[0] == 'o', "text ptr");
 
@@ -757,37 +819,37 @@ test_mutate_emit(void)
         TEST_ASSERT(tree->components[ti].u.rs_text.center == 1, "text horizontal centre set");
         TEST_ASSERT(tree->components[ti].u.rs_text.y_align == 1, "text vertical centre set");
         TEST_ASSERT(tree->components[ti].u.rs_text.line_height == 16, "text line height set");
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[ti], ti, -1, &desc),
+        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[ti], ti, -1, &g_test_emit_text, &desc),
                     "emit aligned text");
         TEST_ASSERT(desc.text_center == 1, "emit horizontal centre");
         TEST_ASSERT(desc.text_y_align == 1, "emit vertical centre");
         TEST_ASSERT(desc.text_line_height == 16, "emit revision-239 line height");
 
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[gi], gi, -1, &desc), "emit graphic");
+        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[gi], gi, -1, &g_test_emit_text, &desc), "emit graphic");
         TEST_ASSERT(desc.kind == UITREE_EMIT_SPRITE, "kind sprite");
         TEST_ASSERT(desc.scene_id == 9, "sprite scene_id");
 
-        TEST_ASSERT(!UITree_EmitFill(tree, &host, &tree->components[si], si, -1, &desc),
+        TEST_ASSERT(!UITree_EmitFill(tree, &host, &tree->components[si], si, -1, &g_test_emit_text, &desc),
                     "sidebar no emit");
-        TEST_ASSERT(!UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &desc),
+        TEST_ASSERT(!UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &g_test_emit_text, &desc),
                     "layer no emit without scrollbar");
 
         tree->components[layer].u.rs_layer.scroll_height = 400;
         tree->components[layer].if3 = 0;
         UITree_TestResolve(tree);
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &desc),
+        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &g_test_emit_text, &desc),
                     "layer emits scrollbar when scroll_height > height");
         TEST_ASSERT(desc.kind == UITREE_EMIT_SCROLLBAR_V, "kind scrollbar_v");
         TEST_ASSERT(desc.scroll_content == 400, "scroll_content height");
         TEST_ASSERT(desc.w == 16, "scrollbar thickness");
 
         tree->components[layer].scroll_y = 50;
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &desc),
+        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &g_test_emit_text, &desc),
                     "scrollbar emit with scroll_y");
         TEST_ASSERT(desc.scroll_off_y == 50, "scroll_off_y from component");
 
         tree->components[layer].scroll_y = 500;
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &desc),
+        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &g_test_emit_text, &desc),
                     "scrollbar emit locally clamps an out-of-range value");
         TEST_ASSERT(desc.scroll_off_y == 200, "emit uses the clamped scrollbar offset");
         TEST_ASSERT(

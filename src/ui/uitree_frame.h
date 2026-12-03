@@ -57,6 +57,19 @@ int UITree_FrameHasDepth(struct UITree const* tree);
  * records. */
 int UITree_FrameReorder(struct UITree const* tree, struct UITreeHost const* host, void* records, int count,
                        size_t stride, size_t node_offset);
+/** The same order, as record indices, moving nothing: order[j] is the record
+ * that lands at position j. Returns the kept count; order[kept..count) are the
+ * records the order drops, so `order` is always a whole permutation of
+ * [0, count) -- the form UITree_FrameApplyOrder takes. A caller that permutes
+ * further (the emit walk's overlay hoist) composes on the indices and moves
+ * each record once. `order` holds `count` entries. */
+int UITree_FrameReorderOrder(struct UITree const* tree, struct UITreeHost const* host, void const* records,
+                            int count, size_t stride, size_t node_offset, int32_t* order);
+/** Put records[order[j]] at position j, in place, for a permutation `order` of
+ * [0, count): a record that keeps its position is not copied, one that moves
+ * is copied once (plus one copy through `temp`, a record-sized scratch, per
+ * cycle). Consumes `order`. Returns the records copied. */
+int UITree_FrameApplyOrder(int32_t* order, int count, void* records, size_t stride, void* temp);
 
 /** Release the reorder's retained plan and scratch. Called from UITree_Free. */
 void UITree_FrameAnchorPlanFree(struct UITree* tree);

@@ -1148,7 +1148,7 @@ translate_ui_cmd(
         out->u.font.shadowed = desc->text_shadowed;
         out->u.font.baseline = desc->text_baseline;
         /* CS1 %N expansion supersedes the raw cache text when present. */
-        out->u.font.text = desc->text_formatted[0] ? desc->text_formatted : desc->text;
+        out->u.font.text = UITree_EmitDescText(frame->emit_text, desc);
         out->u.font.scissor_x = desc->clip.x;
         out->u.font.scissor_y = desc->clip.y;
         out->u.font.scissor_w = desc->clip.w;
@@ -1549,6 +1549,7 @@ translate_ui_cmd(
 
         if( !desc->debug_prims || frame->scrollbar_step >= desc->debug_prim_count )
             return false;
+        assert(desc->debug_faces);
         prim = &desc->debug_prims[frame->scrollbar_step];
 
         if( prim->kind == TORIRS_CHROME_PRIM_TEXT )
@@ -1557,7 +1558,7 @@ translate_ui_cmd(
                 return false;
             if( prim->font_slot < 0 || prim->font_slot >= TORIRS_CHROME_FONT_SLOT_COUNT )
                 return false;
-            font_id = desc->debug_font_id[prim->font_slot];
+            font_id = desc->debug_faces->font_id[prim->font_slot];
             /* >= 0: scene font ids are cache ids, and 0 is a real one. A
              * negative id means the host never registered that baked face. */
             if( font_id < 0 )
@@ -1606,15 +1607,15 @@ translate_ui_cmd(
 
             if( prim->sprite_slot < 0 || prim->sprite_slot >= TORIRS_CHROME_SKIN_SLOT_COUNT )
                 return false;
-            atlas = desc->debug_skin_atlas[prim->sprite_slot];
+            atlas = desc->debug_faces->skin_atlas[prim->sprite_slot];
             /* No skin uploaded for this slot. The chrome only emits these once
              * the host set the matching skin_avail bit, so reaching here means
              * the two disagree -- draw nothing rather than blit slot 0 of some
              * unrelated scene. */
-            if( desc->debug_skin_scene_id < 0 || atlas < 0 )
+            if( desc->debug_faces->skin_scene_id < 0 || atlas < 0 )
                 return false;
             out->kind = TORIRSRC_SPRITE;
-            out->u.sprite.scene_id = desc->debug_skin_scene_id;
+            out->u.sprite.scene_id = desc->debug_faces->skin_scene_id;
             out->u.sprite.atlas_index = atlas;
             out->u.sprite.x = prim->x;
             out->u.sprite.y = prim->y;
@@ -2813,6 +2814,7 @@ ToriRS_FrameSetEmit(
         assert(cmds);
     frame->emit_cmds = cmds;
     frame->emit_count = count;
+    frame->emit_text = NULL;
 }
 
 void
@@ -2823,6 +2825,7 @@ ToriRS_FrameSetEmitBuffer(
     assert(frame);
     assert(buf);
     ToriRS_FrameSetEmit(frame, buf->cmds, buf->count);
+    frame->emit_text = &buf->text;
 }
 
 void

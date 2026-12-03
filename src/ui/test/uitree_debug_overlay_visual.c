@@ -252,25 +252,28 @@ static void
 render(char const* name)
 {
     struct UITreeEmitDesc desc;
+    struct UITreeEmitChromeFaces faces;
     struct ToriRS_Frame frame;
     struct ToriPlatform_Renderer_Soft3D* soft;
     char path[128];
     int count = 0;
 
     memset(&desc, 0, sizeof(desc));
+    memset(&faces, 0, sizeof(faces));
     desc.kind = UITREE_EMIT_DEBUG_OVERLAY;
+    desc.debug_faces = &faces;
     desc.debug_prims = ToriRSChrome_Prims(&g_ui, &count);
     desc.debug_prim_count = count;
     /* Slot -> font id follows the chrome's SCALE, exactly as the real bridge
      * resolves it. Drawing a 2x layout with the 1x faces is the specific bug
      * this mapping exists to make impossible, and it would still render -- as
      * small text rattling around in big boxes. */
-    desc.debug_font_id[TORIRS_CHROME_FONT_SMALL] = FONT_ID_AT(FONT_ID_SMALL, g_ui.scale);
-    desc.debug_font_id[TORIRS_CHROME_FONT_MENU] = FONT_ID_AT(FONT_ID_MENU, g_ui.scale);
-    desc.debug_font_id[TORIRS_CHROME_FONT_BODY] = FONT_ID_AT(FONT_ID_BODY, g_ui.scale);
-    desc.debug_skin_scene_id = SKIN_SCENE_ID;
+    faces.font_id[TORIRS_CHROME_FONT_SMALL] = FONT_ID_AT(FONT_ID_SMALL, g_ui.scale);
+    faces.font_id[TORIRS_CHROME_FONT_MENU] = FONT_ID_AT(FONT_ID_MENU, g_ui.scale);
+    faces.font_id[TORIRS_CHROME_FONT_BODY] = FONT_ID_AT(FONT_ID_BODY, g_ui.scale);
+    faces.skin_scene_id = SKIN_SCENE_ID;
     for( int i = 0; i < TORIRS_CHROME_SKIN_SLOT_COUNT; i++ )
-        desc.debug_skin_atlas[i] = i;
+        faces.skin_atlas[i] = i;
     desc.clip.x = 0;
     desc.clip.y = 0;
     desc.clip.w = CANVAS_W;

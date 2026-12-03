@@ -2,6 +2,9 @@
 
 #include <stdlib.h>
 
+/* The composed strings of descs filled one at a time (UITree_EmitFill). */
+static struct UITreeEmitText g_test_emit_text;
+
 /*
  * IF3 text-entry fields (component type 12).
  *
@@ -67,9 +70,9 @@ test_input_field(void)
         struct UITreeEmitDesc desc;
         memset(&desc, 0, sizeof(desc));
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &tree->components[field], field, -1, &desc),
+            UITree_EmitFill(tree, &host, &tree->components[field], field, -1, &g_test_emit_text, &desc),
             "an empty focused field still draws");
-        TEST_ASSERT(strcmp(desc.text_formatted, "|") == 0, "an empty field draws just a caret");
+        TEST_ASSERT(strcmp(UITree_EmitDescText(&g_test_emit_text, &desc), "|") == 0, "an empty field draws just a caret");
     }
 
     UITree_SetTextAt(tree, field, "ab");
@@ -78,10 +81,10 @@ test_input_field(void)
         struct UITreeEmitDesc desc;
         memset(&desc, 0, sizeof(desc));
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &tree->components[field], field, -1, &desc),
+            UITree_EmitFill(tree, &host, &tree->components[field], field, -1, &g_test_emit_text, &desc),
             "a focused field with text draws");
         TEST_ASSERT(
-            strcmp(desc.text_formatted, "a|b") == 0, "the caret draws at its own position");
+            strcmp(UITree_EmitDescText(&g_test_emit_text, &desc), "a|b") == 0, "the caret draws at its own position");
     }
 
     /* Blurred, the same field is an ordinary text node again. */
@@ -91,9 +94,9 @@ test_input_field(void)
         struct UITreeEmitDesc desc;
         memset(&desc, 0, sizeof(desc));
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &tree->components[field], field, -1, &desc),
+            UITree_EmitFill(tree, &host, &tree->components[field], field, -1, &g_test_emit_text, &desc),
             "an unfocused field with text still draws");
-        TEST_ASSERT(desc.text_formatted[0] == '\0', "an unfocused field draws no caret");
+        TEST_ASSERT(desc.text_fmt_len == 0, "an unfocused field draws no caret");
     }
 
     /*

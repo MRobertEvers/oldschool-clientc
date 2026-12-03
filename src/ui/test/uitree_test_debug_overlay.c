@@ -1085,8 +1085,8 @@ test_debug_overlay_emit_pass(void)
             "desc carries the host's list by pointer, not a copy");
         TEST_ASSERT(buf.cmds[i].component_id == 501, "desc carries the node's component id");
         TEST_ASSERT(
-            buf.cmds[i].debug_font_id[TORIRS_CHROME_FONT_SMALL] == 494 &&
-                buf.cmds[i].debug_font_id[TORIRS_CHROME_FONT_MENU] == 496,
+            buf.cmds[i].debug_faces->font_id[TORIRS_CHROME_FONT_SMALL] == 494 &&
+                buf.cmds[i].debug_faces->font_id[TORIRS_CHROME_FONT_MENU] == 496,
             "desc carries the slot -> scene font mapping");
     }
     TEST_ASSERT(overlay_descs == 1, "the whole display list is one desc");

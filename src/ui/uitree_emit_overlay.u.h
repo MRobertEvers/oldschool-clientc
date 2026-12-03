@@ -155,6 +155,10 @@ UITree_EmitOverlayMotionRefresh(struct UITree const* tree, struct UITreeHost con
     struct UITreeEmitBuffer scratch = {0};
     scratch.cmds = out->overlay_scratch;
     scratch.cap = out->overlay_scratch_cap;
+    /* The range's strings go into the published list's text, after the ones
+     * they replace; emit_text_compact drops the dead ones. */
+    emit_text_compact(out);
+    scratch.text = out->text;
     struct UITreeHost const* stamp_host = host;
     struct UITreeHost observed;
     if( host )
@@ -179,6 +183,7 @@ UITree_EmitOverlayMotionRefresh(struct UITree const* tree, struct UITreeHost con
             &clip, &clip, 0, 0, *hovered, 0, 0, 0, 0, 0, -1);
     out->overlay_scratch = scratch.cmds;
     out->overlay_scratch_cap = scratch.cap;
+    out->text = scratch.text;
     /* Use the original host identity, not the observing shallow copy. */
     if( !emit_retain_gate_sources_quiet(tree, stamp_host,
             out, *hovered, gate) ||
@@ -194,6 +199,7 @@ UITree_EmitOverlayMotionRefresh(struct UITree const* tree, struct UITreeHost con
     if( needed > out->cap )
     {
         struct UITreeEmitDesc* grown = ToriMem_Realloc(ToriMem_Ui(), out->cmds, (size_t)needed * sizeof(*grown));
+        assert(grown);
         out->cmds = grown; out->cap = needed;
     }
     if( scratch.count != old )

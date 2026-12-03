@@ -167,7 +167,7 @@ test_emit_stack_count_zero(void)
     TEST_ASSERT(text_idx >= 0, "stack count text emitted for a 0-count item cell");
     if( text_idx >= 0 )
     {
-        char const* txt = buf.cmds[text_idx].text_formatted;
+        char const* txt = UITree_EmitDescText(&buf.text, &buf.cmds[text_idx]);
         TEST_ASSERT(strstr(txt, "0") != NULL, "count text contains \"0\"");
         TEST_ASSERT(strstr(txt, "1") == NULL, "count text does NOT read \"1\"");
     }
@@ -231,7 +231,7 @@ test_emit_stack_count_placeholder(void)
     TEST_ASSERT(text_idx >= 0, "a placeholder cell carries count text");
     if( text_idx >= 0 )
     {
-        char const* txt = buf.cmds[text_idx].text_formatted;
+        char const* txt = UITree_EmitDescText(&buf.text, &buf.cmds[text_idx]);
         TEST_ASSERT(strcmp(txt, "<col=ffff00>0</col>") == 0, "placeholder count reads a yellow \"0\"");
     }
 

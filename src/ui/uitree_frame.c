@@ -568,8 +568,16 @@ struct UITreeAnchorPlan
     int32_t* record_next;         /* intrusive per-unit record list, ascending */
     int32_t* root_head;           /* count+1 buckets: roots by their tree's first */
     uint32_t record_capacity;
-    unsigned char* output;
-    size_t output_capacity;
+    /* The published order as record indices: order[j] is the record that
+     * lands at position j. Records the plan drops follow at the tail, so the
+     * array is a whole permutation and is applied in place by cycles: a record
+     * that keeps its position is never copied, and one that moves is copied
+     * once. Building the reordered list in a side buffer and copying it back
+     * moved every record twice -- ~215 KB of the Moto X's kind-12 frame. */
+    int32_t* order;
+    int32_t* order_dest;          /* inverse while the tail is assigned */
+    unsigned char* cycle_temp;    /* one record, the cycle's start */
+    size_t cycle_temp_capacity;
 
     /* --- Per-call scratch, one entry per unit. --- */
     int* unit_first;              /* the unit's own earliest record, count if none */
@@ -648,17 +656,58 @@ anchor_plan_reserve_records(struct UITreeAnchorPlan* plan, uint32_t need)
     plan->record_next = anchor_plan_grow(plan, plan->record_next, (size_t)need * sizeof(*plan->record_next));
     /* One bucket per record position PLUS the "no records anywhere" position. */
     plan->root_head = anchor_plan_grow(plan, plan->root_head, ((size_t)need + 1) * sizeof(*plan->root_head));
+    plan->order = anchor_plan_grow(plan, plan->order, (size_t)need * sizeof(*plan->order));
+    plan->order_dest = anchor_plan_grow(plan, plan->order_dest, (size_t)need * sizeof(*plan->order_dest));
     plan->record_capacity = need;
 }
 
 static void
-anchor_plan_reserve_output(struct UITreeAnchorPlan* plan, size_t bytes)
+anchor_plan_reserve_cycle_temp(struct UITreeAnchorPlan* plan, size_t stride)
 {
     assert(plan);
-    if( plan->output_capacity >= bytes )
+    if( plan->cycle_temp_capacity >= stride )
         return;
-    plan->output = anchor_plan_grow(plan, plan->output, bytes);
-    plan->output_capacity = bytes;
+    plan->cycle_temp = anchor_plan_grow(plan, plan->cycle_temp, stride);
+    plan->cycle_temp_capacity = stride;
+}
+
+/*
+ * Put records[order[j]] at position j for every j < count, in place.
+ *
+ * `order` must be a permutation of [0, count). Each cycle of the permutation
+ * is followed once: its first record goes to `temp`, every other record in
+ * the cycle is copied straight into the slot its predecessor vacated, and the
+ * first lands last. A fixed point is never touched. `order` is consumed (each
+ * visited slot is set to its own index).
+ */
+static int
+anchor_plan_apply_order(int32_t* order, int count, unsigned char* records, size_t stride,
+                        unsigned char* temp)
+{
+    int moved = 0;
+    for( int start = 0; start < count; start++ )
+    {
+        int at;
+        if( order[start] == start )
+            continue;
+        memcpy(temp, records + (size_t)start * stride, stride);
+        at = start;
+        for( ;; )
+        {
+            int32_t const from = order[at];
+            order[at] = at;
+            if( from == start )
+            {
+                memcpy(records + (size_t)at * stride, temp, stride);
+                break;
+            }
+            memcpy(records + (size_t)at * stride, records + (size_t)from * stride, stride);
+            moved++;
+            at = from;
+        }
+        moved++;
+    }
+    return moved;
 }
 
 static struct UITreeAnchorPlan*
@@ -707,7 +756,9 @@ UITree_FrameAnchorPlanFree(struct UITree* tree)
     ToriMem_Free(ToriMem_Ui(), plan->record_unit);
     ToriMem_Free(ToriMem_Ui(), plan->record_next);
     ToriMem_Free(ToriMem_Ui(), plan->root_head);
-    ToriMem_Free(ToriMem_Ui(), plan->output);
+    ToriMem_Free(ToriMem_Ui(), plan->order);
+    ToriMem_Free(ToriMem_Ui(), plan->order_dest);
+    ToriMem_Free(ToriMem_Ui(), plan->cycle_temp);
     ToriMem_Free(ToriMem_Ui(), plan);
     tree->anchor_plan = NULL;
 }
@@ -885,8 +936,7 @@ anchor_plan_unit_of(struct UITreeAnchorPlan* plan, struct UITree const* tree, in
 static void
 anchor_plan_write(struct UITreeAnchorPlan* plan, struct UITree const* tree,
                   struct UITreeHost const* host, int unit, int depth,
-                  unsigned char const* input, size_t stride, int* written,
-                  unsigned long* iterations)
+                  int* written, unsigned long* iterations)
 {
     int32_t sorted[ANCHOR_CHILDREN_MAX];
     int child_count = 0;
@@ -910,7 +960,7 @@ anchor_plan_write(struct UITreeAnchorPlan* plan, struct UITree const* tree,
     {
         int const child = sorted[i];
         if( plan->unit_relation[child] == UITREE_WIDGET_RELATION_BEHIND )
-            anchor_plan_write(plan, tree, host, child, depth + 1, input, stride, written, iterations);
+            anchor_plan_write(plan, tree, host, child, depth + 1, written, iterations);
         else if( plan->unit_relation[child] == UITREE_WIDGET_RELATION_REPLACE &&
                  UITree_NodeNativeVisible(tree, host, plan->unit_node[child], -1) &&
                  UITree_NodeNativeVisible(tree, host, plan->unit_node[unit], -1) )
@@ -918,18 +968,18 @@ anchor_plan_write(struct UITreeAnchorPlan* plan, struct UITree const* tree,
         (*iterations)++;
     }
     if( replacement >= 0 )
-        anchor_plan_write(plan, tree, host, replacement, depth + 1, input, stride, written, iterations);
+        anchor_plan_write(plan, tree, host, replacement, depth + 1, written, iterations);
     else
         for( int r = plan->unit_record_head[unit]; r >= 0; r = plan->record_next[r] )
         {
-            memcpy(plan->output + (size_t)(*written)++ * stride, input + (size_t)r * stride, stride);
+            plan->order[(*written)++] = r;
             (*iterations)++;
         }
     for( int i = 0; i < child_count; i++ )
     {
         int const child = sorted[i];
         if( plan->unit_relation[child] == UITREE_WIDGET_RELATION_OVER )
-            anchor_plan_write(plan, tree, host, child, depth + 1, input, stride, written, iterations);
+            anchor_plan_write(plan, tree, host, child, depth + 1, written, iterations);
         else if( plan->unit_relation[child] == UITREE_WIDGET_RELATION_REPLACE )
             plan->unit_handled[child] = 1; /* not presented: inherits the target's veto */
         (*iterations)++;
@@ -937,8 +987,8 @@ anchor_plan_write(struct UITreeAnchorPlan* plan, struct UITree const* tree,
 }
 
 static int
-frame_reorder_widget_anchors(struct UITree const* tree, struct UITreeHost const* host, void* records,
-                             int count, size_t stride, size_t node_offset)
+frame_reorder_widget_anchors(struct UITree const* tree, struct UITreeHost const* host, void const* records,
+                             int count, size_t stride, size_t node_offset, int32_t** order_out)
 {
     /* The plan is scratch and not tree state -- see UITree::emit_visited for the
      * same argument about the same `const`. */
@@ -950,6 +1000,8 @@ frame_reorder_widget_anchors(struct UITree const* tree, struct UITreeHost const*
     int written = 0;
     uint64_t const pa_t0 = PerfAudit_Now();
 
+    assert(order_out);
+    *order_out = NULL;
     PA_INC(reorder_calls);
     if( count <= 0 || UITree_WidgetAnchorCount(tree) <= 0 )
         return count;
@@ -968,7 +1020,7 @@ frame_reorder_widget_anchors(struct UITree const* tree, struct UITreeHost const*
      * already sized the memo. One compare keeps that from being load-bearing. */
     anchor_plan_reserve_nodes(plan, tree->component_count);
     anchor_plan_reserve_records(plan, (uint32_t)count);
-    anchor_plan_reserve_output(plan, (size_t)count * stride);
+    anchor_plan_reserve_cycle_temp(plan, stride);
 
     for( int u = 0; u < units; u++ )
     {
@@ -1042,15 +1094,31 @@ frame_reorder_widget_anchors(struct UITree const* tree, struct UITreeHost const*
     for( int i = 0; i <= count; i++ )
     {
         for( int u = plan->root_head[i]; u >= 0; u = plan->unit_root_next[u] )
-            anchor_plan_write(plan, tree, host, u, 0, input, stride, &written, &iterations);
+            anchor_plan_write(plan, tree, host, u, 0, &written, &iterations);
         if( i == count )
             break;
         iterations++;
         if( plan->record_unit[i] >= 0 && plan->unit_handled[plan->record_unit[i]] )
             continue;
-        memcpy(plan->output + (size_t)written++ * stride, input + (size_t)i * stride, stride);
+        plan->order[written++] = i;
     }
-    memcpy(records, plan->output, (size_t)written * stride);
+    /* The records the plan dropped (an unpresented REPLACE unit's) take the
+     * tail in record order, which makes `order` a whole permutation. */
+    {
+        int tail = written;
+        for( int i = 0; i < count; i++ )
+            plan->order_dest[i] = -1;
+        for( int j = 0; j < written; j++ )
+        {
+            assert(plan->order_dest[plan->order[j]] < 0);
+            plan->order_dest[plan->order[j]] = j;
+        }
+        for( int i = 0; i < count; i++ )
+            if( plan->order_dest[i] < 0 )
+                plan->order[tail++] = i;
+        assert(tail == count);
+    }
+    *order_out = plan->order;
     plan->iterations = iterations;
     { PA_ADD(reorder_ns, PerfAudit_Now() - pa_t0); return written; }
 }
@@ -1059,13 +1127,56 @@ int
 UITree_FrameReorder(struct UITree const* tree, struct UITreeHost const* host, void* records, int count,
                    size_t stride, size_t node_offset)
 {
+    int32_t* order;
+    int written;
     assert(tree);
     if( count <= 0 ) return count;
     assert(records);
     assert(stride >= sizeof(int32_t));
     assert(node_offset <= stride - sizeof(int32_t));
     assert((size_t)count <= SIZE_MAX / stride);
-    return frame_reorder_widget_anchors(tree, host, records, count, stride, node_offset);
+    written = frame_reorder_widget_anchors(tree, host, records, count, stride, node_offset, &order);
+    if( order )
+    {
+        int const moved = anchor_plan_apply_order(
+            order, count, (unsigned char*)records, stride, tree->anchor_plan->cycle_temp);
+        PA_ADD(reorder_moved, moved);
+        (void)moved;
+    }
+    return written;
+}
+
+int
+UITree_FrameReorderOrder(struct UITree const* tree, struct UITreeHost const* host, void const* records,
+                        int count, size_t stride, size_t node_offset, int32_t* order)
+{
+    int32_t* plan_order;
+    int written;
+    assert(tree);
+    assert(order);
+    if( count <= 0 ) return count;
+    assert(records);
+    assert(stride >= sizeof(int32_t));
+    assert(node_offset <= stride - sizeof(int32_t));
+    assert((size_t)count <= SIZE_MAX / stride);
+    written = frame_reorder_widget_anchors(tree, host, records, count, stride, node_offset, &plan_order);
+    if( plan_order )
+        memcpy(order, plan_order, (size_t)count * sizeof(*order));
+    else
+        for( int i = 0; i < count; i++ )
+            order[i] = i;
+    return written;
+}
+
+int
+UITree_FrameApplyOrder(int32_t* order, int count, void* records, size_t stride, void* temp)
+{
+    if( count <= 0 )
+        return 0;
+    assert(order);
+    assert(records);
+    assert(temp);
+    return anchor_plan_apply_order(order, count, (unsigned char*)records, stride, (unsigned char*)temp);
 }
 
 void

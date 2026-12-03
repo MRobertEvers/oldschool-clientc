@@ -298,7 +298,7 @@ test_emit_substitutes_placeholder(void)
     UITree_EmitBufferInit(&buf);
     UITree_EmitWalk(tree, &ui_host, &buf, -1);
     TEST_ASSERT(buf.count == 1, "one text emitted");
-    TEST_ASSERT(strcmp(buf.cmds[0].text_formatted, "Level: 73") == 0,
+    TEST_ASSERT(strcmp(UITree_EmitDescText(&buf.text, &buf.cmds[0]), "Level: 73") == 0,
                 "%1 replaced with the script value");
     UITree_EmitBufferFree(&buf);
 
@@ -309,7 +309,7 @@ test_emit_substitutes_placeholder(void)
     UITree_EmitBufferInit(&buf);
     UITree_EmitWalk(tree, &ui_host, &buf, -1);
     TEST_ASSERT(buf.count == 1, "one text emitted for sentinel");
-    TEST_ASSERT(strcmp(buf.cmds[0].text_formatted, "Level: *") == 0,
+    TEST_ASSERT(strcmp(UITree_EmitDescText(&buf.text, &buf.cmds[0]), "Level: *") == 0,
                 "infinity renders as *");
     UITree_EmitBufferFree(&buf);
 
@@ -502,12 +502,12 @@ test_cs1_under_frame_ownership(void)
         struct UITreeEmitDesc const* found = NULL;
         for( int i = 0; i < buffer.count; i++ ) if( buffer.cmds[i].node_index == text ) found = &buffer.cmds[i];
         snprintf(expected, sizeof(expected), "%s %d", values[n] == 7 ? "On" : "Off", values[n]);
-        TEST_ASSERT(found && strcmp(found->text_formatted, expected) == 0,
+        TEST_ASSERT(found && strcmp(UITree_EmitDescText(&buffer.text, found), expected) == 0,
                     "real CS1 values remain live inside a plugin-placed surface");
         TEST_ASSERT(found && found->color == (values[n] == 7 ? 0xff0000 : 0x111111),
                     "real CS1 active state changes cache-owned appearance");
         TEST_ASSERT(found && found->x == 20 && found->y == 30, "only the retained geometry remains overridden");
-        if( found ) printf("CS1_FRAME varp=%d text=%s color=%06x xy=%d,%d\n", values[n], found->text_formatted, found->color, found->x, found->y);
+        if( found ) printf("CS1_FRAME varp=%d text=%s color=%06x xy=%d,%d\n", values[n], UITree_EmitDescText(&buffer.text, found), found->color, found->x, found->y);
     }
     UITree_ApplyHide(tree, 100, 1);
     UITree_ApplyPosition(tree, 100, 43, 44);
@@ -524,9 +524,9 @@ test_cs1_under_frame_ownership(void)
     UITree_EmitWalk(tree, &ui_host, &buffer, -1);
     struct UITreeEmitDesc const* found = NULL;
     for( int i = 0; i < buffer.count; i++ ) if( buffer.cmds[i].node_index == text ) found = &buffer.cmds[i];
-    TEST_ASSERT(found && strcmp(found->text_formatted, "On 7") == 0 && found->x == 43 && found->y == 44,
+    TEST_ASSERT(found && strcmp(UITree_EmitDescText(&buffer.text, found), "On 7") == 0 && found->x == 43 && found->y == 44,
                 "release and server show expose the latest native values and geometry");
-    if( found ) printf("CS1_FRAME released text=%s xy=%d,%d\n", found->text_formatted, found->x, found->y);
+    if( found ) printf("CS1_FRAME released text=%s xy=%d,%d\n", UITree_EmitDescText(&buffer.text, found), found->x, found->y);
     UITree_EmitBufferFree(&buffer);
     InvManager_Free(&invs);
     VarPManager_Free(&varps);

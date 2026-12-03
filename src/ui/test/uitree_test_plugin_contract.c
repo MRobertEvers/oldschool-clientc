@@ -2,6 +2,9 @@
 #include "uitree_interact.h"
 #include "uitree_obj_cell.h"
 
+/* The composed strings of descs filled one at a time (UITree_EmitFill). */
+static struct UITreeEmitText g_test_emit_text;
+
 /* Contract conformance cases use the production tree mutation/getter paths.
  * The revision harness remains the end-to-end acceptance gate in M3/M6. */
 void test_plugin_contract_native(void)
@@ -370,11 +373,11 @@ void test_live_widget_visibility(void)
     tree->components[own].u.rs_text.shadowed=1;
     TEST_ASSERT(UITree_WidgetSetTextOutline(tree,own_ref,10,true),"owner can outline its text");
     struct UITreeEmitDesc text_desc;
-    TEST_ASSERT(UITree_EmitFill(tree,&host,&tree->components[own],own,-1,&text_desc) &&
+    TEST_ASSERT(UITree_EmitFill(tree,&host,&tree->components[own],own,-1, &g_test_emit_text,&text_desc) &&
         text_desc.text_shadowed==2,"outline style reaches the native text descriptor");
     TEST_ASSERT(!UITree_WidgetSetTextOutline(tree,own_ref,20,false),"another owner cannot change text presentation");
     UITree_WidgetReset(tree,own_ref,10);
-    TEST_ASSERT(UITree_EmitFill(tree,&host,&tree->components[own],own,-1,&text_desc) &&
+    TEST_ASSERT(UITree_EmitFill(tree,&host,&tree->components[own],own,-1, &g_test_emit_text,&text_desc) &&
         text_desc.text_shadowed==1,"outline reset restores the current native shadow style");
     UITree_EmitBufferFree(&emit);UITree_Free(tree);
     tree=UITree_New(8);
