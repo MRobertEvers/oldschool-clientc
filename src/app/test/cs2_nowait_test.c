@@ -103,6 +103,8 @@ test_pack_decode(
     for( int i = 0; i < PACK_COMPONENTS; i++ )
     {
         c = &pack->components[i];
+        /* A component's strings are never NULL: "" until set. */
+        ToriRS_ComponentStringsClear(c);
         c->if3 = 1;
         c->graphic = -1;
         c->graphic_active = -1;

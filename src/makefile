@@ -3230,7 +3230,7 @@ test-feature-facts: $(OBJ_DIR)
 .PHONY: test-dev-overlay
 test-dev-overlay: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/dev_overlay_test$(PLATFORM_EXE_SUFFIX) \
-		ui/test/dev_overlay_test.c ui/dev_overlay.c editor/editor_preview_camera.c $(TORIMEM_SRCS) $(LDFLAGS)
+		ui/test/dev_overlay_test.c ui/dev_overlay.c ui/uitree_debug_overlay.c editor/editor_preview_camera.c $(TORIMEM_SRCS) $(LDFLAGS)
 	./$(OBJ_DIR)/dev_overlay_test$(PLATFORM_EXE_SUFFIX)
 
 # The map editor's app record: a new one is zeroed with the ghost reset and
