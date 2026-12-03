@@ -2584,7 +2584,16 @@ app_world_job_end(
  * disagree over room (they did: an audio conversation admitted between the
  * REBUILD and the client's first step sent a Civitas-back inline after the
  * job had planned it threaded). Returns the bytes reserved, 0 = the inline
- * implementation. TORIRS_WORLD_JOB_THREADED=0 forces inline (diagnostics).
+ * implementation.
+ *
+ * OFF BY DEFAULT since 2026-12-02: a world built by the worker came back
+ * without the minimap's ground colours and with no scenery a click could
+ * pick (live, every web renderer and software: the owner's "the minimap goes
+ * black, then I'm unable to click on doors or banks"; DEFECTS row
+ * WORKER-REBUILD-WORLD-MISSING-MINIMAP-AND-PICKS). The inline implementation
+ * builds it whole. TORIRS_WORLD_JOB_THREADED=1 opts in, for the fix's own
+ * runs; it becomes the default again only with a check that looks at the
+ * minimap and picks a loc after a threaded swap.
  */
 static size_t
 app_world_rebuild_threaded(struct App* app)
@@ -2597,7 +2606,7 @@ app_world_rebuild_threaded(struct App* app)
     }
     /* The worker's runner reads a dat2 store (taskworker_threaded_runner.c):
      * a dat1 cache's rebuild is the inline implementation's. */
-    if( forced == 0 || !app->workers || App_FrameLocked() || app->cfg.cache_kind == APP_CACHE_DAT1 )
+    if( forced != 1 || !app->workers || App_FrameLocked() || app->cfg.cache_kind == APP_CACHE_DAT1 )
         return 0;
     return TaskWorker_ClientReserve(app->workers, TASKWORKER_KIND_WORLD_REBUILD);
 }
