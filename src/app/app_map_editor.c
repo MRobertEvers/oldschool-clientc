@@ -115,6 +115,9 @@ app_preview_raster(
 int
 app_modelview_focused(struct App const* app)
 {
+    /* No developer chrome ([memory] debug=0): no model view to focus. */
+    if( !app->dev_overlay )
+        return 0;
     int const f = app->dev_overlay->ui.focus;
     return f >= 0 && f < app->dev_overlay->ui.widget_count &&
            app->dev_overlay->ui.widgets[f].kind == TORIRS_CHROME_W_MODELVIEW;

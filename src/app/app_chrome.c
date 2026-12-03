@@ -69,6 +69,20 @@ app_panel_overlay_to_chrome(
  * the one a player opened, and a frame-time counter on top of it would be a
  * developer tool covering a user's window.
  */
+/* The chrome whose configuration (scale, check style, skin, theme) is the
+ * App's: the developer one when the revision has it, else the plugin window's,
+ * else none ([memory] debug=0 under plugins=none: no chrome at all). */
+struct ToriRSChrome*
+app_chrome_config(struct App const* app)
+{
+    assert(app);
+    if( app->dev_overlay )
+        return &app->dev_overlay->ui;
+    if( app->plugin_win )
+        return &app->plugin_win->ui;
+    return NULL;
+}
+
 struct ToriRSChromePrim const*
 app_chrome_merged_prims(
     struct App* app,
@@ -76,7 +90,10 @@ app_chrome_merged_prims(
 {
     int dbg_count = 0;
     int win_count = 0;
-    struct ToriRSChromePrim const* dbg = ToriRSChrome_Prims(&app->dev_overlay->ui, &dbg_count);
+    /* No developer chrome ([memory] debug=0): its list is empty. */
+    struct ToriRSChromePrim const* dbg =
+        app->dev_overlay ? ToriRSChrome_Prims(&app->dev_overlay->ui, &dbg_count) : NULL;
+    int const dbg_serial = app->dev_overlay ? app->dev_overlay->ui.build_serial : 0;
     struct ToriRSChromePrim const* win;
 
     assert(out_count);
@@ -107,7 +124,7 @@ app_chrome_merged_prims(
 
     if( !ChromeCompositor_MergedFor(
             app->chrome_compositor,
-            app->dev_overlay->ui.build_serial,
+            dbg_serial,
             app->plugin_win->ui.build_serial,
             PanelOverlayStage_Revision(app->panel_wells)) )
     {
@@ -126,7 +143,7 @@ app_chrome_merged_prims(
         ChromeCompositor_MergeCommit(
             app->chrome_compositor,
             n,
-            app->dev_overlay->ui.build_serial,
+            dbg_serial,
             app->plugin_win->ui.build_serial,
             PanelOverlayStage_Revision(app->panel_wells));
     }
@@ -272,15 +289,23 @@ app_chrome_skin_tile(struct App* app)
 {
     struct ToriRSChromeBakeImage const* body;
 
+    struct ToriRSChrome const* config;
+
     assert(app);
-    /* A build without the skin draws the flat look and tiles nothing. */
-    if( !ToriRSChrome_SkinAvailable(&app->dev_overlay->ui, TORIRS_CHROME_SKIN_PANEL_BODY) )
+    /* No chrome at all (debug=0, plugins=none): nothing tiles. */
+    config = app_chrome_config(app);
+    if( !config )
         return;
-    body = ToriRSChromeBake_Skin(
-        TORIRS_CHROME_SKIN_PANEL_BODY, ToriRSChrome_ScaleQ(&app->dev_overlay->ui));
+    /* A build without the skin draws the flat look and tiles nothing. */
+    if( !ToriRSChrome_SkinAvailable(config, TORIRS_CHROME_SKIN_PANEL_BODY) )
+        return;
+    body = ToriRSChromeBake_Skin(TORIRS_CHROME_SKIN_PANEL_BODY, ToriRSChrome_ScaleQ(config));
     assert(body);
-    app->dev_overlay->ui.skin_tile_w = body->w;
-    app->dev_overlay->ui.skin_tile_h = body->h;
+    if( app->dev_overlay )
+    {
+        app->dev_overlay->ui.skin_tile_w = body->w;
+        app->dev_overlay->ui.skin_tile_h = body->h;
+    }
     if( app->plugin_win )
     {
         app->plugin_win->ui.skin_tile_w = body->w;
@@ -332,7 +357,7 @@ App_SetChromeScaleQ(
         q = TORIRS_CHROME_SCALE_Q_MIN;
     if( q > TORIRS_CHROME_SCALE_Q_MAX )
         q = TORIRS_CHROME_SCALE_Q_MAX;
-    if( ToriRSChrome_ScaleQ(&app->dev_overlay->ui) == q &&
+    if( (!app->dev_overlay || ToriRSChrome_ScaleQ(&app->dev_overlay->ui) == q) &&
         (!app->plugin_win || ToriRSChrome_ScaleQ(&app->plugin_win->ui) == q) &&
         UITreeSceneBridge_ChromeScaleQ(&app->bridge) == q )
         return 0;
@@ -340,7 +365,8 @@ App_SetChromeScaleQ(
     /* The scale exactly, fractions included: the bridge registers the bake's
      * faces and skin at q (UITreeSceneBridge_SetChromeScaleQ), so what the
      * model lays out with quarter metrics is what the renderer paints. */
-    ToriRSChrome_SetScaleQ(&app->dev_overlay->ui, q);
+    if( app->dev_overlay )
+        ToriRSChrome_SetScaleQ(&app->dev_overlay->ui, q);
     /* Both instances, because there is one scale: the font ids resolved below
      * are shared, so a plugin window left at 1x would lay its rows out for a
      * face the renderer draws at 2x -- text overflowing boxes sized for a
@@ -352,9 +378,8 @@ App_SetChromeScaleQ(
     app_chrome_fonts_resolve(app);
     if( getenv("TORIRS_CHROME_DEBUG") )
         fprintf(
-            stderr, "chrome: scale q=%d (%d%%), bridge q=%d, tile %dx%d\n", q, q * 25,
-            UITreeSceneBridge_ChromeScaleQ(&app->bridge), app->dev_overlay->ui.skin_tile_w,
-            app->dev_overlay->ui.skin_tile_h);
+            stderr, "chrome: scale q=%d (%d%%), bridge q=%d\n", q, q * 25,
+            UITreeSceneBridge_ChromeScaleQ(&app->bridge));
     return 1;
 }
 
@@ -365,7 +390,7 @@ App_SetChromeTextSmooth(
 {
     assert(app);
     smooth = smooth ? 1 : 0;
-    if( ToriRSChrome_TextSmooth(&app->dev_overlay->ui) == smooth &&
+    if( (!app->dev_overlay || ToriRSChrome_TextSmooth(&app->dev_overlay->ui) == smooth) &&
         (!app->plugin_win || ToriRSChrome_TextSmooth(&app->plugin_win->ui) == smooth) &&
         UITreeSceneBridge_ChromeTextSmooth(&app->bridge) == smooth )
         return 0;
@@ -376,7 +401,8 @@ App_SetChromeTextSmooth(
      * renderer draws: at a whole scale the tiers or the vector face, then the
      * font ids every overlay holds re-resolved. Once per move; the bake builds
      * an atlas once per (face, q) for the life of the process. */
-    ToriRSChromeBake_SetTextSmooth(&app->dev_overlay->ui, smooth);
+    if( app->dev_overlay )
+        ToriRSChromeBake_SetTextSmooth(&app->dev_overlay->ui, smooth);
     if( app->plugin_win )
         ToriRSChromeBake_SetTextSmooth(&app->plugin_win->ui, smooth);
     UITreeSceneBridge_SetChromeTextSmooth(&app->bridge, smooth);
@@ -407,7 +433,8 @@ int
 App_ChromeScale(struct App const* app)
 {
     assert(app);
-    return ToriRSChrome_Scale(&app->dev_overlay->ui);
+    assert(app_chrome_config(app));
+    return ToriRSChrome_Scale(app_chrome_config(app));
 }
 
 int
@@ -416,12 +443,14 @@ App_SetChromeCheckStyle(
     int style)
 {
     assert(app);
-    if( ToriRSChrome_CheckStyle(&app->dev_overlay->ui) == style )
+    if( (!app->dev_overlay || ToriRSChrome_CheckStyle(&app->dev_overlay->ui) == style) &&
+        (!app->plugin_win || ToriRSChrome_CheckStyle(&app->plugin_win->ui) == style) )
         return 0;
     /* Both instances, because there is one answer to "what does a checkbox
      * look like here" -- the same rule App_SetChromeScale keeps, and for a
      * sharper reason: the two panels are commonly on screen together. */
-    ToriRSChrome_SetCheckStyle(&app->dev_overlay->ui, style);
+    if( app->dev_overlay )
+        ToriRSChrome_SetCheckStyle(&app->dev_overlay->ui, style);
     if( app->plugin_win )
         ToriRSChrome_SetCheckStyle(&app->plugin_win->ui, style);
     return 1;
@@ -431,7 +460,8 @@ int
 App_ChromeCheckStyle(struct App const* app)
 {
     assert(app);
-    return ToriRSChrome_CheckStyle(&app->dev_overlay->ui);
+    assert(app_chrome_config(app));
+    return ToriRSChrome_CheckStyle(app_chrome_config(app));
 }
 
 /**
@@ -500,7 +530,7 @@ app_chrome_wants_pointer(
     int y)
 {
     assert(app);
-    if( ToriRSChrome_WantsPointer(&app->dev_overlay->ui, x, y) )
+    if( app->dev_overlay && ToriRSChrome_WantsPointer(&app->dev_overlay->ui, x, y) )
         return 1;
     if( app->plugin_win && app->plugin_win->visible &&
         app->plugin_win->exec_kind == TORIRS_CHROME_EXEC_BUFFER &&
@@ -796,7 +826,7 @@ app_dev_panels_tick(
      * ticked reads as broken, not as unrouted, so the gate is now "is anything
      * of this instance on screen" and a new panel needs no gate edit at all.
      */
-    if( ToriRSChrome_HasVisiblePanel(&app->dev_overlay->ui) )
+    if( app->dev_overlay && ToriRSChrome_HasVisiblePanel(&app->dev_overlay->ui) )
         app_chrome_route_input(app, &app->dev_overlay->ui, input);
 
     if( SideApps_AnyHoldsKeyboard(app->side_apps) || app_map_editor_panel_shown(app) )
@@ -831,7 +861,7 @@ app_dev_panels_tick(
          * step, so a press-and-release is still a small turn and a hold is a
          * smooth orbit rather than a spin.
          */
-        if( app_modelview_focused(app) )
+        if( app->dev_overlay && app_modelview_focused(app) )
         {
             struct EditorPreviewCamera* camera = &app->dev_overlay->preview_camera;
             int took = 0;
@@ -886,7 +916,7 @@ app_dev_panels_tick(
      * (app_editor_hotkeys.c). */
     SideApps_Frame(app->side_apps, SIDE_APP_PHASE_DEV_PANELS_INPUT, app_side_app_host(app), input);
 
-    if( ToriRSChrome_Build(&app->dev_overlay->ui) )
+    if( app->dev_overlay && ToriRSChrome_Build(&app->dev_overlay->ui) )
     {
         RedrawRequest_Raise(&app->redraw_request);
         ToriRSChrome_DamageClear(&app->dev_overlay->ui);

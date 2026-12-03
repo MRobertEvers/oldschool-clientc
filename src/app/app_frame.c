@@ -2155,13 +2155,20 @@ app_frame_begin(
     /* The developer chrome's clock: a hovered widget's tooltip shows after
      * TORIRS_CHROME_TOOLTIP_DELAY_MS of it (ui/ owns no clock). */
     uint64_t const t_ui = FrameStats_Now();
-    ToriRSChrome_Tick(&app->dev_overlay->ui, (int64_t)now_ms);
-    app_debug_overlay_tick(app, input);
+    /* No developer chrome ([memory] debug=0): none of this runs. */
+    if( app->dev_overlay )
+    {
+        ToriRSChrome_Tick(&app->dev_overlay->ui, (int64_t)now_ms);
+        app_debug_overlay_tick(app, input);
+    }
     /* Right after the developer overlay, because it shares that instance: the
      * tick above is what routed this frame's mouse into dev_overlay->ui, and the
      * picker's own drain has to run against the activation that produced. */
-    app_settings_colour_tick(app);
-    app_settings_number_tick(app);
+    if( app->dev_overlay )
+    {
+        app_settings_colour_tick(app);
+        app_settings_number_tick(app);
+    }
     /* Plugin settings beside the other developer chrome, and before the loc
      * editor for the same reason it runs before the map editor: whoever is
      * open drains the shared activation latch, so order decides who sees a

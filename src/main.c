@@ -240,8 +240,13 @@ main_run(
      * the client through (docs/AGENT_API.md). Here, with the App and the
      * window made and the loop about to start, so a client that connects
      * the moment the port is announced finds both. NULL when nobody asked,
-     * or when it could not listen (it says why). */
-    host->agent_server = AgentServer_Start(host->agent_port_text, host->agent_port_file);
+     * or when it could not listen (it says why). Its verbs drive the
+     * developer chrome, so a revision with none ([memory] debug=0) has no
+     * control server either. */
+    if( host->app.dev_overlay )
+        host->agent_server = AgentServer_Start(host->agent_port_text, host->agent_port_file);
+    else if( host->agent_port_text || host->agent_port_file )
+        TORIRS_ERR("agent: not started: this revision states [memory] debug=0 (no developer chrome)\n");
 
     MainSim_BootLoopCaps(host);
 

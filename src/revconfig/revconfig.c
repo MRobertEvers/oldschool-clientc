@@ -1012,6 +1012,12 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_CACHE_MAP_SQUARES";
     case RCFIELD_MEMORY_LOWMEM:
         return "RCFIELD_MEMORY_LOWMEM";
+    case RCFIELD_MEMORY_DEBUG:
+        return "RCFIELD_MEMORY_DEBUG";
+    case RCFIELD_MEMORY_DEBUG_WIDGETS:
+        return "RCFIELD_MEMORY_DEBUG_WIDGETS";
+    case RCFIELD_MEMORY_DEBUG_PRIMS:
+        return "RCFIELD_MEMORY_DEBUG_PRIMS";
     case RCFIELD_CAMERA_WHEEL_STEP:
         return "RCFIELD_CAMERA_WHEEL_STEP";
     case RCFIELD_CAMERA_ZOOM_CLOSEST:
@@ -2206,6 +2212,22 @@ revconfig_item_apply_memory_field(
         else
             TORIRS_ERR("revconfig: [memory] lowmem must be 0 or 1, got '%s'\n", value);
     }
+    else if( kind == RCFIELD_MEMORY_DEBUG )
+    {
+        if( strcmp(value, "0") == 0 || strcmp(value, "1") == 0 )
+        {
+            memory->debug = value[0] == '1';
+            memory->has_debug = 1;
+        }
+        else
+            TORIRS_ERR("revconfig: [memory] debug must be 0 or 1, got '%s'\n", value);
+    }
+    else if( kind == RCFIELD_MEMORY_DEBUG_WIDGETS )
+        (void)memory_parse_count(
+            "debug_widgets", value, 1 << 20, &memory->debug_widgets, &memory->has_debug_widgets);
+    else if( kind == RCFIELD_MEMORY_DEBUG_PRIMS )
+        (void)memory_parse_count(
+            "debug_prims", value, 1 << 20, &memory->debug_prims, &memory->has_debug_prims);
 }
 
 static void

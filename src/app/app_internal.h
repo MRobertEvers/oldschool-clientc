@@ -906,6 +906,12 @@ app_chat_line_at(
 
 
 /* ---- app_chrome.c ---- */
+/* The chrome holding the App's chrome configuration: the developer one, else
+ * the plugin window's, else NULL (no chrome: [memory] debug=0 and
+ * plugins=none). */
+struct ToriRSChrome*
+app_chrome_config(struct App const* app);
+
 struct ToriRSChromePrim const*
 app_chrome_merged_prims(
     struct App* app,

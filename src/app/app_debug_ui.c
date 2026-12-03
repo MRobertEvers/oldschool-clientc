@@ -114,9 +114,16 @@ app_chrome_theme_editor_choose(struct App* app)
 void
 app_debug_overlay_init(struct App* app)
 {
+    struct ToriRSChrome* config;
+
     assert(app);
 
-    ToriRSChrome_Init(&app->dev_overlay->ui);
+    /* The chrome the App's configuration lives on: the developer one, or the
+     * plugin window's on a revision with none ([memory] debug=0), or nothing
+     * at all (debug=0 under plugins=none). */
+    config = app_chrome_config(app);
+    if( config )
+        ToriRSChrome_Init(config);
 
     /*
      * Tell the chrome which baked skin images this build actually carries.
@@ -131,19 +138,21 @@ app_debug_overlay_init(struct App* app)
      * dense readout without the parchment behind it. (The editor's own theme
      * is chosen below, after the plugin window's copy is taken.)
      */
+    if( config )
     {
         char const* theme = getenv("TORIRS_CHROME_THEME");
         if( theme && strcmp(theme, "flat") == 0 )
-            app->dev_overlay->ui.theme = torirs_chrome_theme_default;
+            config->theme = torirs_chrome_theme_default;
 
         /*
          * Which boolean art the checkboxes wear: the manifest's answer, and
          * TORIRS_CHROME_CHECKBOX over the top of it -- the same order every
          * other chrome option here is resolved in.
          *
-         * Set on dev_overlay->ui alone because plugin_win->ui is COPIED from it a few lines
-         * below; going through App_SetChromeCheckStyle would be a call on an
-         * instance that does not exist yet.
+         * Set on the configuration chrome alone because plugin_win->ui is
+         * COPIED from the developer one a few lines below; going through
+         * App_SetChromeCheckStyle would be a call on an instance that is not
+         * configured yet.
          */
         {
             char const* pick = getenv("TORIRS_CHROME_CHECKBOX");
@@ -154,17 +163,17 @@ app_debug_overlay_init(struct App* app)
                 style = TORIRS_CHROME_CHECK_STYLE_TICK;
             else if( pick )
                 TORIRS_LOG("chrome: TORIRS_CHROME_CHECKBOX must be tick|box, got '%s'\n", pick);
-            ToriRSChrome_SetCheckStyle(&app->dev_overlay->ui, style);
+            ToriRSChrome_SetCheckStyle(config, style);
         }
 
         for( int i = 0; i < TORIRS_CHROME_SKIN_SLOT_COUNT && i < ToriRSChromeSkin_Count(); i++ )
-            ToriRSChrome_SetSkinAvailable(&app->dev_overlay->ui, i, 1);
-        if( ToriRSChrome_SkinAvailable(&app->dev_overlay->ui, TORIRS_CHROME_SKIN_PANEL_BODY) )
+            ToriRSChrome_SetSkinAvailable(config, i, 1);
+        if( ToriRSChrome_SkinAvailable(config, TORIRS_CHROME_SKIN_PANEL_BODY) )
         {
             struct ToriRSChromeSkin_Sprite const* body =
                 ToriRSChromeSkin_Get(TORIRS_CHROME_SKIN_PANEL_BODY);
-            app->dev_overlay->ui.skin_tile_w = body->w;
-            app->dev_overlay->ui.skin_tile_h = body->h;
+            config->skin_tile_w = body->w;
+            config->skin_tile_h = body->h;
         }
     }
 
@@ -174,15 +183,17 @@ app_debug_overlay_init(struct App* app)
      * Copied wholesale from the developer one rather than initialised
      * separately, so the two cannot drift on theme, scale or which skin slots
      * the build carries -- three things a second Init would have to repeat and
-     * a fourth panel would eventually be found not to have.
+     * a fourth panel would eventually be found not to have. Configuration only:
+     * the window's own tables are its own (ToriRSChrome_CopyConfig). With no
+     * developer chrome the window IS the configuration chrome, configured
+     * above; with no window (plugins=none) there is nothing to copy into.
      */
-    /* Configuration only: the window's own tables are its own
-     * (ToriRSChrome_CopyConfig). No window at all under plugins=none. */
-    if( app->plugin_win )
+    if( app->plugin_win && app->dev_overlay )
         ToriRSChrome_CopyConfig(&app->plugin_win->ui, &app->dev_overlay->ui);
     /* The editor's windows are this instance's panels: its theme is chosen
      * now, after the copy, so the plugin window keeps the game's. */
-    app_chrome_theme_editor_choose(app);
+    if( app->dev_overlay )
+        app_chrome_theme_editor_choose(app);
     /* File-static view state survives Android recreating main() in one
      * process; the App does not, so a new App must not inherit a selected page
      * whose model belonged to the previous run. */
@@ -216,8 +227,10 @@ app_debug_overlay_init(struct App* app)
 
     /* The two All Settings pickers, in this same instance for the same reason
      * the loc editor's panel is: they are in-canvas, short-lived, and share
-     * the frame-time panel's Build/Prims/emit plumbing for free. */
-    UISettingsPickers_Init(&app->dev_overlay->settings_pickers, &app->dev_overlay->ui);
+     * the frame-time panel's Build/Prims/emit plumbing for free. None on a
+     * revision with no developer chrome. */
+    if( app->dev_overlay )
+        UISettingsPickers_Init(&app->dev_overlay->settings_pickers, &app->dev_overlay->ui);
 }
 
 /*
@@ -254,7 +267,8 @@ app_debug_overlay_free(struct App* app)
 {
     assert(app);
     app_tools_free(app);
-    App_ReportChromeUsage("dev_overlay", &app->dev_overlay->ui);
+    if( app->dev_overlay )
+        App_ReportChromeUsage("dev_overlay", &app->dev_overlay->ui);
     DevOverlay_Free(app->dev_overlay);
     app->dev_overlay = NULL;
 }
@@ -273,6 +287,8 @@ app_debug_overlay_tick(
     struct LibToriRS_Input* input)
 {
     assert(app);
+    /* Only on a revision with a developer chrome (the caller's test). */
+    assert(app->dev_overlay);
     assert(input);
 
     /* Suppressed while a text line has focus, like the camera keys: typing a
@@ -332,6 +348,8 @@ app_settings_colour_tick(struct App* app)
     struct RS_CS2SettingsColourRequest request;
 
     assert(app);
+    /* Only on a revision with a developer chrome (the caller's test). */
+    assert(app->dev_overlay);
     if( RS_CS2Host_TakeSettingsColourRequest(&app->host, &request) )
     {
         UISettingsPickers_OpenColour(
@@ -353,6 +371,8 @@ app_settings_number_tick(struct App* app)
     struct RS_CS2SettingsNumberRequest request;
 
     assert(app);
+    /* Only on a revision with a developer chrome (the caller's test). */
+    assert(app->dev_overlay);
     if( RS_CS2Host_TakeSettingsNumberRequest(&app->host, &request) )
     {
         UISettingsPickers_OpenNumber(

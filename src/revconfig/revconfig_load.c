@@ -347,6 +347,12 @@ push_field_from_ini_kv(
             kind = RCFIELD_MEMORY_CACHE_MAP_SQUARES;
         else if( strcmp(key, "lowmem") == 0 )
             kind = RCFIELD_MEMORY_LOWMEM;
+        else if( strcmp(key, "debug") == 0 )
+            kind = RCFIELD_MEMORY_DEBUG;
+        else if( strcmp(key, "debug_widgets") == 0 )
+            kind = RCFIELD_MEMORY_DEBUG_WIDGETS;
+        else if( strcmp(key, "debug_prims") == 0 )
+            kind = RCFIELD_MEMORY_DEBUG_PRIMS;
         else
             TORIRS_ERR("revconfig: [memory] has no key '%s'\n", key);
         if( kind != RCFIELD_NONE )

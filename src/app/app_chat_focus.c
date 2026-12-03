@@ -258,7 +258,7 @@ int
 app_chrome_holds_keyboard(struct App const* app)
 {
     assert(app);
-    return app->dev_overlay->ui.focus >= 0 ||
+    return (app->dev_overlay && app->dev_overlay->ui.focus >= 0) ||
            (app->plugin_win && app->plugin_win->ui.focus >= 0);
 }
 

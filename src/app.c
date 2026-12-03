@@ -486,7 +486,6 @@ App_Init(
      */
     NetLinkWatch_Reset(&app->net_link);
     RS_ClientScriptQueue_Init(&app->pending_clientscripts);
-    app->dev_overlay = DevOverlay_Create();
 
     /* Before any subsystem: RS_CS2Host_Init wants its script ids, and the
      * boot font loads want theirs. Local-file parse only — no cache IO, so it
@@ -539,12 +538,19 @@ App_Init(
         if( plugins_env )
             app->plugins_none = strcmp(plugins_env, "none") == 0;
     }
-    /* The developer chrome's tables, sized by the revision; made when it first
-     * declares a widget or builds a prim. */
-    ToriRSChrome_SetCapacity(
-        &app->dev_overlay->ui,
-        app_chrome_capacity(app->revconfig_profile.memory.chrome_widgets, TORIRS_CHROME_MAX_WIDGETS),
-        app_chrome_capacity(app->revconfig_profile.memory.chrome_prims, TORIRS_CHROME_MAX_PRIMS));
+    /* The developer chrome, only on a revision that states one ([memory]
+     * debug=1), its tables sized by debug_widgets/debug_prims and made when it
+     * first declares a widget or builds a prim. debug=0 makes none of it:
+     * app->dev_overlay stays NULL, and every path that serves it -- its tick,
+     * its input, its panels, the debug side-apps -- is not taken. */
+    if( app->revconfig_profile.memory.debug )
+    {
+        app->dev_overlay = DevOverlay_Create();
+        ToriRSChrome_SetCapacity(
+            &app->dev_overlay->ui,
+            app_chrome_capacity(app->revconfig_profile.memory.debug_widgets, TORIRS_CHROME_MAX_WIDGETS),
+            app_chrome_capacity(app->revconfig_profile.memory.debug_prims, TORIRS_CHROME_MAX_PRIMS));
+    }
     /* And the third: the semantic roles. After the refs and not beside them,
      * because a matcher spelled `iface(<name>)` is resolved through the table
      * loaded just above. */

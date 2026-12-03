@@ -30,11 +30,22 @@ app_tools_register(struct App* app)
      * its ToriRSMapEd answered, so its toggle's binding stays inert rather
      * than unknown. The plugin window answers its toggle key only, at its own
      * tick. */
-    app_tool_frame_time_register(app);
-    app_tool_loc_editor_register(app);
-    app_tool_hover_footprint_register(app);
+    /* The debug tools only on a revision with a developer chrome ([memory]
+     * debug=1): with debug=0 there is no panel to show and no tool to answer
+     * a debug key. The map editor is built in that chrome, so an editor boot
+     * needs debug=1. */
+    if( app->dev_overlay )
+    {
+        app_tool_frame_time_register(app);
+        app_tool_loc_editor_register(app);
+        app_tool_hover_footprint_register(app);
+    }
     if( MapEditorConfig_IsEditorBoot(&app->cfg.map_editor) )
+    {
+        /* An editor boot needs [memory] debug=1. */
+        assert(app->dev_overlay);
         app_map_editor_side_app_register(app);
+    }
     /* plugins=none: no plugin window, so no tool to open one. */
     if( app->plugin_win )
         app_plugin_window_register(app);

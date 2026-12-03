@@ -387,10 +387,11 @@ app_ui_host_publish_inputs(struct App* app)
     /* Same-frame world/plugin overlay arrays are refreshed by source-tagged
      * standing records, including sources currently returning zero items.
      * Chrome is retained data, so its exact build serials participate here. */
-    signature[UITREE_HOST_INPUT_OVERLAYS] = UITree_InputSignatureBytes(
-        signature[UITREE_HOST_INPUT_OVERLAYS],
-        &app->dev_overlay->ui.build_serial,
-        sizeof(app->dev_overlay->ui.build_serial));
+    if( app->dev_overlay )
+        signature[UITREE_HOST_INPUT_OVERLAYS] = UITree_InputSignatureBytes(
+            signature[UITREE_HOST_INPUT_OVERLAYS],
+            &app->dev_overlay->ui.build_serial,
+            sizeof(app->dev_overlay->ui.build_serial));
     if( app->plugin_win )
         signature[UITREE_HOST_INPUT_OVERLAYS] = UITree_InputSignatureBytes(
             signature[UITREE_HOST_INPUT_OVERLAYS],

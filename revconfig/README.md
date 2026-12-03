@@ -62,6 +62,11 @@ cache_map_squares=32    ;   counts (CacheProviderBudgets *_keep)
 lowmem=0                ; 1 = the reference client's low-memory mode (Client.setLowMem):
                         ;   textures at 64x64, and no ground decoration that is neither
                         ;   active nor forcedecor (ClientBuild.addLoc)
+debug=1                 ; 0 = no developer chrome at all: no dev overlay (frame-time and loc
+                        ;   editor panels, the map editor's panels, the settings pickers), no
+                        ;   debug side-apps; its buffers below must then be 0
+debug_widgets=4096      ; the developer chrome's widget slots and display list, as
+debug_prims=16384       ;   chrome_widgets/chrome_prims are the plugin window's; > 0 with debug=1
 ```
 
 This is the one section with no "undeclared means absent": a heap has no absent

@@ -320,6 +320,9 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_CACHE_SPRITES,
     RCFIELD_MEMORY_CACHE_MAP_SQUARES,
     RCFIELD_MEMORY_LOWMEM,
+    RCFIELD_MEMORY_DEBUG,
+    RCFIELD_MEMORY_DEBUG_WIDGETS,
+    RCFIELD_MEMORY_DEBUG_PRIMS,
     RCFIELD_ROLE_MATCH,
     /* [role:…] derive=<fact>[(<argument>)] -- rides UITreeRoleTable.fallback
      * instead of a match= chain. @see revconfig_parse_role_derive. */
@@ -1773,6 +1776,17 @@ struct RevConfigMemoryItem
      *  other low-memory rules (only the visible levels built, gouraud ground
      *  instead of textured, no music) belong to this same switch. */
     int lowmem;
+    /** INI: debug= -- 0, or 1: whether this client has the developer chrome at
+     *  all (the dev overlay: the frame-time and loc-editor panels, the map
+     *  editor's panels, the All Settings pickers). 0 makes none of it -- no
+     *  overlay, no debug side-apps -- and its buffers below must be 0.
+     *  debug_widgets= / debug_prims= are that chrome's two tables, in slots as
+     *  chrome_widgets/chrome_prims are the plugin window's: 0 with debug=0,
+     *  above 0 with debug=1 (RevConfigProfile_RequireMemory refuses either
+     *  mismatch). */
+    int debug;
+    int debug_widgets;
+    int debug_prims;
     uint8_t has_heap_mb;
     uint8_t has_heap_mb_webgl1;
     uint8_t has_heap_mb_min;
@@ -1786,6 +1800,9 @@ struct RevConfigMemoryItem
     uint8_t has_cache_sprites;
     uint8_t has_cache_map_squares;
     uint8_t has_lowmem;
+    uint8_t has_debug;
+    uint8_t has_debug_widgets;
+    uint8_t has_debug_prims;
 };
 
 /* A revision has fourteen sidebar tabs at most so far; 32 leaves room without

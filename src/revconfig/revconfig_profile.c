@@ -294,6 +294,21 @@ profile_merge_memory(
         dst->lowmem = src->lowmem;
         dst->has_lowmem = 1;
     }
+    if( src->has_debug )
+    {
+        dst->debug = src->debug;
+        dst->has_debug = 1;
+    }
+    if( src->has_debug_widgets )
+    {
+        dst->debug_widgets = src->debug_widgets;
+        dst->has_debug_widgets = 1;
+    }
+    if( src->has_debug_prims )
+    {
+        dst->debug_prims = src->debug_prims;
+        dst->has_debug_prims = 1;
+    }
 }
 
 void
@@ -303,7 +318,7 @@ RevConfigProfile_RequireMemory(
     char const* cache_ini)
 {
     struct RevConfigMemoryItem const* memory;
-    char const* missing[13];
+    char const* missing[16];
     int count = 0;
 
     assert(profile);
@@ -334,8 +349,32 @@ RevConfigProfile_RequireMemory(
         missing[count++] = "cache_map_squares";
     if( !memory->has_lowmem )
         missing[count++] = "lowmem";
+    if( !memory->has_debug )
+        missing[count++] = "debug";
+    if( !memory->has_debug_widgets )
+        missing[count++] = "debug_widgets";
+    if( !memory->has_debug_prims )
+        missing[count++] = "debug_prims";
     if( count == 0 )
+    {
+        /* Debug off means its buffers are 0, and on means they are not: a
+         * profile that says both cannot be read one way. */
+        if( !memory->debug && (memory->debug_widgets != 0 || memory->debug_prims != 0) )
+        {
+            TORIRS_ERR("revconfig: [memory] debug=0 but debug_widgets=%d debug_prims=%d: "
+                "with no developer chrome its buffers are 0\n",
+                memory->debug_widgets, memory->debug_prims);
+            abort();
+        }
+        if( memory->debug && (memory->debug_widgets == 0 || memory->debug_prims == 0) )
+        {
+            TORIRS_ERR("revconfig: [memory] debug=1 but debug_widgets=%d debug_prims=%d: "
+                "the developer chrome needs both tables\n",
+                memory->debug_widgets, memory->debug_prims);
+            abort();
+        }
         return;
+    }
     for( int i = 0; i < count; i++ )
         TORIRS_ERR("revconfig: [memory] %s= is not stated\n", missing[i]);
     TORIRS_ERR("revconfig: every boot states its memory in [memory] (the cache INI, %s; "
