@@ -341,12 +341,65 @@ find_wheel_hook_component(
     return best;
 }
 
+/* Clipped to nothing: the component's drawn box, intersected with the box of
+ * every ancestor that clips its children, is empty -- its own box is
+ * zero-sized, or a layer scrolled or cut it out of view. The rev-239 update
+ * walk (class415.java method9488, lines 291-307) skips such an IF3 component
+ * before any of its events, onKey (line 1096) among them, unless it carries op
+ * keys under the active key-input mode (var35, from field4114 -- set by
+ * if_setopkey); the default mode exempts every op-key component, and so does
+ * this. Only asked on a frame with keys, once per onKey member. */
+static int
+key_target_clipped_out(
+    struct UITree* tree,
+    int32_t idx)
+{
+    int bx = 0, by = 0, bw = 0, bh = 0;
+    int offx = 0, offy = 0;
+    int x0, y0, x1, y1;
+    int32_t cur;
+
+    assert(tree);
+    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
+    if( UITree_OpKeys(&tree->components[idx])->has_bindings )
+        return 0;
+    UITree_LayoutGetBounds(&tree->components[idx].position, &bx, &by, &bw, &bh);
+    UITree_AccumScrollOffset(tree, idx, &offx, &offy);
+    x0 = bx - offx;
+    y0 = by - offy;
+    x1 = x0 + bw;
+    y1 = y0 + bh;
+    for( cur = tree->components[idx].parent; cur >= 0 && x0 < x1 && y0 < y1;
+         cur = tree->components[cur].parent )
+    {
+        int px = 0, py = 0, pw = 0, ph = 0;
+        int poffx = 0, poffy = 0;
+
+        assert((uint32_t)cur < tree->component_count);
+        if( !UITree_ComponentClipsChildren(&tree->components[cur]) )
+            continue;
+        UITree_LayoutGetBounds(&tree->components[cur].position, &px, &py, &pw, &ph);
+        UITree_AccumScrollOffset(tree, cur, &poffx, &poffy);
+        px -= poffx;
+        py -= poffy;
+        if( px > x0 )
+            x0 = px;
+        if( py > y0 )
+            y0 = py;
+        if( px + pw < x1 )
+            x1 = px + pw;
+        if( py + ph < y1 )
+            y1 = py + ph;
+    }
+    return x0 >= x1 || y0 >= y1;
+}
+
 /* Every visible component carrying a CS2 onKey handler, with its screen-space
  * drawn origin. Reference collectWidgetsWithKeyHandlers plus the OsrsClient key
  * block: a BROADCAST, not a hit test. There is no focused-widget concept for
- * onKey, so unlike find_wheel_hook_component above there is deliberately no
- * point-in-bounds test and no zero-size skip -- off-screen and empty handlers
- * still receive keys, and scripts self-gate on varcs.
+ * onKey, so unlike find_wheel_hook_component above there is no point-in-bounds
+ * test: an off-cursor handler still receives keys, and scripts self-gate on
+ * varcs. A handler clipped to nothing does not (key_target_clipped_out).
  *
  * The flat array scan is equivalent to the reference's DFS for membership:
  * UITree_ComponentOrAncestorDisplayHidden encodes the same hidden-subtree
@@ -397,6 +450,8 @@ collect_key_targets(
         if( !mask )
             continue;
         if( UITree_NodeOrAncestorDisplayHidden(tree, idx) )
+            continue;
+        if( key_target_clipped_out(t, idx) )
             continue;
         UITree_LayoutGetBounds(&c->position, &bx, &by, &bw, &bh);
         UITree_AccumScrollOffset(tree, idx, &offx, &offy);
@@ -2017,31 +2072,50 @@ interact_click(
 static int
 opkey_slot_matches(
     struct UITreeOpKeyBinding const* slot,
-    struct LibToriRS_KeyEvent const* event)
+    struct LibToriRS_KeyEvent const* event,
+    struct LibToriRS_Input const* input)
 {
+    assert(slot);
+    assert(event);
+    assert(input);
     if( !slot->bound )
         return 0;
     /* SETOPKEYIGNOREHELD: fire once per physical press, ignoring OS repeat. */
     if( slot->ignore_held && event->is_repeat )
         return 0;
+    if( event->key_typed < 0 )
+        return 0;
     for( int i = 0; i < slot->pair_count; i++ )
     {
-        if( event->key_typed >= 0 )
-        {
-            if( slot->key_codes[i] == event->key_typed )
-                return 1;
-        }
-        else if( event->key_pressed > 0 && slot->key_chars[i] == event->key_pressed )
+        int const mods = slot->key_mods[i];
+        int const alt = input->osrs_key_held[TORIRS_OSRSKEY_ALT] != 0;
+        int const ctrl = input->osrs_key_held[TORIRS_OSRSKEY_CTRL] != 0;
+        int const shift = input->osrs_key_held[TORIRS_OSRSKEY_SHIFT] != 0;
+
+        if( slot->key_codes[i] != event->key_typed )
+            continue;
+        /* The deob's flag tests, in its order (class415.java op-key block). */
+        if( mods == 0 )
             return 1;
+        if( (mods & 0x8) && (alt || ctrl || shift) )
+            continue;
+        if( (mods & 0x2) && !alt )
+            continue;
+        if( (mods & 0x1) && !ctrl )
+            continue;
+        if( (mods & 0x4) && !shift )
+            continue;
+        return 1;
     }
     return 0;
 }
 
-/* Op-key bindings: fire a component's on_op as if its op had been picked from
- * the menu. This goes BEYOND the reference, which stores opKeys and never reads
- * them back (hasKeyBindings is written and never tested), so F-key tab switching
- * and Escape-to-close do not work there. Without a real op index threaded
- * through, on_op would always report op 1. */
+/* Op-key bindings: fire a component's op as if it had been picked from the
+ * menu -- the rev-239 deob's op-key block (class415.java, before line 560:
+ * key code pressed + modifier flags -> method3750 -> method3476, the on_op
+ * listener and then IF_BUTTON when the op is armed). The intent carries the
+ * op index and is_op_key, and the dispatcher sends the armed op
+ * (app_cs2_send_widget_op). */
 static void
 interact_op_keys(
     struct UITree* tree,
@@ -2059,8 +2133,9 @@ interact_op_keys(
         node = &tree->components[idx];
         if( node->freed || node->component_id < 0 || !UITree_HasOpKeys(node) )
             continue;
-        if( UITree_Hooks(node)->on_op.script_id <= 0 )
-            continue;
+        /* No on_op is no reason to skip: the deob's match (class415, op keys:
+         * method3750 -> method3476) runs the listener if there is one and
+         * sends the armed op either way. */
         if( UITree_ComponentOrAncestorDisplayHidden(tree, node->component_id) )
             continue;
 
@@ -2068,13 +2143,14 @@ interact_op_keys(
         {
             for( int slot = 0; slot < UITREE_OPKEY_SLOTS; slot++ )
             {
-                if( !opkey_slot_matches(&UITree_OpKeys(node)->slots[slot], &input->key_events[ev]) )
+                if( !opkey_slot_matches(&UITree_OpKeys(node)->slots[slot], &input->key_events[ev], input) )
                     continue;
                 {
                     struct UIIntent intent = {
                         .component_id = node->component_id,
                         .hook = &UITree_Hooks(node)->on_op,
                         .op_index = slot + 1,
+                        .is_op_key = 1,
                     };
                     intent_bind_node(tree, &intent, idx);
                     intent_push(tree, out, &intent);

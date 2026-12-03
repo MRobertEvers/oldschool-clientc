@@ -455,9 +455,10 @@ UITree_MenuSubmenuFree(struct UITreeMenuOptions* opts);
 /**
  * Keyboard shortcut bound to one of a component's ops, set by CC/IF_SETOPKEY.
  *
- * A binding matches when a key event carries either the bound character
- * (key_chars[i]) or the bound OSRS key code (key_codes[i]); the reference stores
- * up to five alternatives per slot so one op can answer to several keys.
+ * A binding matches when a key event carries the bound OSRS key code
+ * (key_codes[i]) with the modifier flags (key_mods[i]) satisfied: 0 any; 0x8
+ * none of alt/ctrl/shift held; 0x2 alt held; 0x1 ctrl held; 0x4 shift held
+ * (rev-239 deob class415.java op-key block). Up to five alternatives per slot.
  */
 struct UITreeOpKeyBinding
 {
@@ -466,7 +467,7 @@ struct UITreeOpKeyBinding
     uint8_t ignore_held;
     uint8_t rate_enabled;
     int rate;
-    int key_chars[UITREE_OPKEY_PAIR_MAX];
+    int key_mods[UITREE_OPKEY_PAIR_MAX];
     int key_codes[UITREE_OPKEY_PAIR_MAX];
 };
 
@@ -3176,7 +3177,7 @@ UITree_ApplyOpKey(
     struct UITree* tree,
     int component_id,
     int op_index,
-    int const* key_chars,
+    int const* key_mods,
     int const* key_codes,
     int pair_count);
 

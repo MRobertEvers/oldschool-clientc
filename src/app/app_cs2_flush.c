@@ -521,6 +521,40 @@ app_cs2_flush_notifications(struct App* app)
     return pending;
 }
 
+int
+app_cs2_send_widget_op(
+    struct App* app,
+    int component_id,
+    int op_index)
+{
+    int32_t idx;
+    int target = component_id;
+    int sub = -1;
+    int obj_id;
+
+    assert(app);
+    assert(app->tree);
+    assert(op_index >= 1);
+    assert(op_index <= 10);
+    if( !(App_IfEventsGetEffective(app, component_id) & (1u << op_index)) )
+        return 0;
+    idx = UITree_FindByComponentId(app->tree, component_id);
+    assert(idx >= 0);
+    obj_id = app->tree->components[idx].item_id;
+    UIIfEventTable_ButtonTarget(app->tree, component_id, &target, &sub);
+    if( obj_id >= 0 ) /* obj 0 is an item; UITREE_NO_OBJ is none */
+        APP_NET_SEND(
+            app,
+            net_out_if_button_obj_op(
+                app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), op_index, target, sub, obj_id));
+    else
+        APP_NET_SEND(
+            app,
+            net_out_if_button_op(
+                app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), op_index, target, sub));
+    return 1;
+}
+
 /* Typed server notifications belong to the same settled transaction as
  * their CS2 click. Paused test clocks must not hold them until a logic tick. */
 int
@@ -637,37 +671,8 @@ app_cs2_enqueue_followups(struct App* app)
              * — and script6014's cc_triggerop is the only thing that names the
              * real op. Clicking it ran the script and sent nothing.
              */
-            if( trig.op_index >= 1 && trig.op_index <= 10 &&
-                (App_IfEventsGetEffective(app, trig.component_id) & (1u << trig.op_index)) )
-            {
-                int target = trig.component_id;
-                int sub = -1;
-                int obj_id = app->tree->components[idx].item_id;
-                UIIfEventTable_ButtonTarget(app->tree, trig.component_id, &target, &sub);
-                if( obj_id >= 0 ) /* obj 0 is an item; UITREE_NO_OBJ is none */
-                    APP_NET_SEND(
-                        app,
-                        net_out_if_button_obj_op(
-                            app->net->rev,
-                            app->net->random_out,
-                            _nsbuf,
-                            sizeof(_nsbuf),
-                            trig.op_index,
-                            target,
-                            sub,
-                            obj_id));
-                else
-                    APP_NET_SEND(
-                        app,
-                        net_out_if_button_op(
-                            app->net->rev,
-                            app->net->random_out,
-                            _nsbuf,
-                            sizeof(_nsbuf),
-                            trig.op_index,
-                            target,
-                            sub));
-            }
+            if( trig.op_index >= 1 && trig.op_index <= 10 )
+                app_cs2_send_widget_op(app, trig.component_id, trig.op_index);
             queued = 1;
         }
     }

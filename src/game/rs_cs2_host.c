@@ -10220,12 +10220,12 @@ exec_widget_set_op_key(
     struct RS_CS2Host* host,
     int component_id,
     int op_index,
-    int const key_chars[CS2VM_OPKEY_PAIR_MAX],
+    int const key_mods[CS2VM_OPKEY_PAIR_MAX],
     int const key_codes[CS2VM_OPKEY_PAIR_MAX],
     int pair_count)
 {
     (void)UITree_ApplyOpKey(
-        rs_cs2_tree(host), component_id, op_index, key_chars, key_codes, pair_count);
+        rs_cs2_tree(host), component_id, op_index, key_mods, key_codes, pair_count);
     return CS2VM_EXECNO_OK;
 }
 
@@ -10556,7 +10556,7 @@ RS_CS2Host_Exec(
         return exec_widget_set_target_priority(host, request->u.opname.component_id, request->u.opname.priority)
 #define RS_CS2_SET_OP_KEY_CASE(opname) \
     case CS2VM_HOST_REQUEST_##opname: \
-        return exec_widget_set_op_key(host, request->u.opname.component_id, request->u.opname.op_index, request->u.opname.key_chars, request->u.opname.key_codes, request->u.opname.pair_count)
+        return exec_widget_set_op_key(host, request->u.opname.component_id, request->u.opname.op_index, request->u.opname.key_mods, request->u.opname.key_codes, request->u.opname.pair_count)
 #define RS_CS2_SET_OP_KEY_RATE_CASE(opname) \
     case CS2VM_HOST_REQUEST_##opname: \
         return exec_widget_set_op_key_rate(host, request->u.opname.component_id, request->u.opname.op_index, request->u.opname.rate, request->u.opname.enabled, request->u.opname.ignore_held)

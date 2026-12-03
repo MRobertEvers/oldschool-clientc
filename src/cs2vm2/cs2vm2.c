@@ -3728,16 +3728,24 @@ CS2VM2_Op_CC_SetTargetVerb(
 }
 
 /*
- * CC/IF_SETOPKEY family. Stack layouts (bottom -> top), from the reference
- * WidgetOps.ts:2864-3060:
+ * CC/IF_SETOPKEY family. Stack layouts (bottom -> top):
  *
- *   CC_SETOPKEY   opindex, then 5 (keychar, keycode) pairs
- *   CC_SETOPTKEY  keychar, keycode                      (op slot 10 implied)
- *   IF_SETOPKEY   opindex, keychar, keycode, component  (component on top)
- *   IF_SETOPTKEY  keychar, keycode, component
+ *   CC_SETOPKEY   opindex, then 5 (keycode, modifiers) pairs
+ *   CC_SETOPTKEY  keycode, modifiers                      (op slot 10 implied)
+ *   IF_SETOPKEY   opindex, keycode, modifiers, component  (component on top)
+ *   IF_SETOPTKEY  keycode, modifiers, component
+ *
+ * The pair is (OSRS key code, modifier flags), as the rev-239 deob reads it:
+ * Statics.java 1350 fills field4202 from the FIRST of each pair and field4099
+ * from the second, and the update walk (class415.java, the op-key block before
+ * line 560) tests field4202 as the key pressed (method4708) and field4099 as
+ * the flags (0 any; 0x8 no alt/ctrl/shift; 0x2 alt; 0x1 ctrl; 0x4 shift). The
+ * cache writes them that way: `if_setopkey(2, ^key_escape, 0, close)` is
+ * All Settings' Escape. Read as (keychar, keycode) -- Client-TS
+ * WidgetOps.ts's order -- that binding was key code 0 and never fired.
  *
  * The CC form always reserves all five pairs on the stack but stops reading at
- * the first negative keychar; the IF form carries only one pair.
+ * the first negative key code; the IF form carries only one pair.
  */
 static int
 CS2VM2_Op_SetOpKey(
@@ -3794,8 +3802,8 @@ CS2VM2_Op_SetOpKey(
         request.u.name.pair_count = pair_count;                                                    \
         for( int i = 0; i < pair_count; i++ )                                                      \
         {                                                                                          \
-            request.u.name.key_chars[i] = raw[i * 2];                                              \
-            request.u.name.key_codes[i] = raw[(i * 2) + 1];                                        \
+            request.u.name.key_codes[i] = raw[i * 2];                                              \
+            request.u.name.key_mods[i] = raw[(i * 2) + 1];                                         \
         }                                                                                          \
         break
     switch( request.kind )

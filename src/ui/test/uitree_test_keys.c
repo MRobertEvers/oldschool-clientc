@@ -141,8 +141,16 @@ test_key_dispatch(void)
     /* Two handlers at disjoint positions: neither is under the cursor. */
     int32_t left = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, 11, 0, 0, 40, 40);
     int32_t right = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, 12, 300, 200, 40, 40);
-    /* Zero-size: still collected, unlike the wheel hit-test collector. */
+    /* Zero-size: clipped to nothing, so not collected (the rev-239 update walk
+     * skips an IF3 component with an empty clipped rect before its onKey,
+     * class415.java:291-307 / 1096). */
     int32_t empty = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, 13, 10, 10, 0, 0);
+    /* Its own box is fine but a clipping layer cuts it out of view: a 50x50
+     * layer with the handler at 100,100 inside it. */
+    int32_t small = UITree_TestPushXy(tree, layer, UIELEM_RS_LAYER, 15, 0, 0, 50, 50);
+    int32_t cut = UITree_TestPushXy(tree, small, UIELEM_RS_RECT, 16, 100, 100, 20, 20);
+    /* Partly inside the same layer: collected. */
+    int32_t edge = UITree_TestPushXy(tree, small, UIELEM_RS_RECT, 17, 40, 40, 20, 20);
     /* Under a hidden parent: pruned. */
     int32_t hidden_parent = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, 20, 0, 0, 100, 100);
     int32_t hidden_child = UITree_TestPushXy(tree, hidden_parent, UIELEM_RS_RECT, 21, 0, 0, 10, 10);
@@ -153,6 +161,8 @@ test_key_dispatch(void)
     set_on_key(tree, right, 101);
     set_on_key(tree, empty, 102);
     set_on_key(tree, hidden_child, 103);
+    set_on_key(tree, cut, 104);
+    set_on_key(tree, edge, 105);
     (void)plain;
     tree->components[hidden_parent].behavior.hide = 1;
 
@@ -168,10 +178,12 @@ test_key_dispatch(void)
     TEST_ASSERT(out.key_event_count == 1, "one key event forwarded");
     TEST_ASSERT(key_target_index(&out, 11) >= 0, "left handler collected though not hovered");
     TEST_ASSERT(key_target_index(&out, 12) >= 0, "right handler collected though not hovered");
-    TEST_ASSERT(key_target_index(&out, 13) >= 0, "zero-size handler still collected");
+    TEST_ASSERT(key_target_index(&out, 13) < 0, "zero-size handler not collected (clipped to nothing)");
+    TEST_ASSERT(key_target_index(&out, 16) < 0, "handler a clipping layer cuts out of view not collected");
+    TEST_ASSERT(key_target_index(&out, 17) >= 0, "handler partly inside its clipping layer collected");
     TEST_ASSERT(key_target_index(&out, 21) < 0, "handler under hidden parent pruned");
     TEST_ASSERT(key_target_index(&out, 14) < 0, "component without onKey not collected");
-    TEST_ASSERT(out.key_target_count == 3, "exactly the three visible handlers");
+    TEST_ASSERT(out.key_target_count == 3, "exactly the three handlers with something on screen");
     TEST_ASSERT(out.intent_count == 0, "a key-only frame pushes no click/hover intents");
 
     /* Event context is the mouse relative to each component's drawn origin. */
@@ -248,25 +260,61 @@ test_key_dispatch(void)
 
     /* --- op-key bindings ------------------------------------------------- */
     {
-        int const chars[UITREE_OPKEY_PAIR_MAX] = { -1, -1, -1, -1, -1 };
-        int const codes[UITREE_OPKEY_PAIR_MAX] = { 1, -1, -1, -1, -1 }; /* F1 */
+        int const chars[UITREE_OPKEY_PAIR_MAX] = { 0, 0, 0, 0, 0 };        /* modifier flags */
+        int const codes[UITREE_OPKEY_PAIR_MAX] = { -1, -1, -1, -1, -1 };
 
         set_on_op(tree, right, 555);
         /* Clearing is a successful operation, so this reports true; what makes
          * it a clear rather than a bind is that the slot ends up unbound. */
         TEST_ASSERT(
             UITree_ApplyOpKey(tree, 12, 3, chars, codes, 1),
-            "negative first keychar is accepted");
+            "negative first key code is accepted");
         TEST_ASSERT(
             !UITree_OpKeys(&tree->components[right])->slots[2].bound &&
                 !UITree_OpKeys(&tree->components[right])->has_bindings,
-            "negative first keychar clears the slot rather than binding it");
+            "negative first key code clears the slot rather than binding it");
 
         {
             int const bind_chars[UITREE_OPKEY_PAIR_MAX] = { 0, 0, 0, 0, 0 };
             int const bind_codes[UITREE_OPKEY_PAIR_MAX] = { 1, 0, 0, 0, 0 };
             TEST_ASSERT(
                 UITree_ApplyOpKey(tree, 12, 3, bind_chars, bind_codes, 1), "bind F1 to op 3");
+            /* The cache's pair is (key code, modifiers): All Settings'
+             * `if_setopkey(2, ^key_escape, 0, close)` binds Escape (13), no
+             * modifier -- not key code 0. Op 2 here, with shift required on a
+             * second slot (flag 0x4). */
+            int const esc_mods[UITREE_OPKEY_PAIR_MAX] = { 0, 0, 0, 0, 0 };
+            int const esc_codes[UITREE_OPKEY_PAIR_MAX] = { 13, 0, 0, 0, 0 };
+            int const shift_mods[UITREE_OPKEY_PAIR_MAX] = { 0x4, 0, 0, 0, 0 };
+            int const shift_codes[UITREE_OPKEY_PAIR_MAX] = { 48, 0, 0, 0, 0 }; /* A */
+            TEST_ASSERT(UITree_ApplyOpKey(tree, 12, 2, esc_mods, esc_codes, 1), "bind Escape to op 2");
+            TEST_ASSERT(UITree_ApplyOpKey(tree, 12, 5, shift_mods, shift_codes, 1), "bind shift+A to op 5");
+            TEST_ASSERT(
+                UITree_OpKeys(&tree->components[right])->slots[1].key_codes[0] == 13 &&
+                    UITree_OpKeys(&tree->components[right])->slots[1].key_mods[0] == 0,
+                "Escape slot stores key code 13, modifiers 0");
+
+            LibToriRS_Input_Begin(input, 90);
+            LibToriRS_Input_PushKeyEvent(input, 13, 0, 0);
+            run_frame(&interact, tree, &host, input, &out);
+            TEST_ASSERT(out.intent_count == 1 && out.intents[0].op_index == 2 && out.intents[0].is_op_key,
+                "Escape fires op 2 as an op key");
+
+            LibToriRS_Input_Begin(input, 92);
+            LibToriRS_Input_PushKeyEvent(input, 48, 0, 0);
+            run_frame(&interact, tree, &host, input, &out);
+            TEST_ASSERT(out.intent_count == 0, "A without shift does not fire a shift-bound op");
+
+            LibToriRS_Input_Begin(input, 94);
+            LibToriRS_Input_SetOsrsKeyState(input, TORIRS_OSRSKEY_SHIFT, 1, 1);
+            LibToriRS_Input_PushKeyEvent(input, 48, 0, 0);
+            run_frame(&interact, tree, &host, input, &out);
+            TEST_ASSERT(out.intent_count == 1 && out.intents[0].op_index == 5, "shift+A fires op 5");
+            LibToriRS_Input_SetOsrsKeyState(input, TORIRS_OSRSKEY_SHIFT, 0, 0);
+
+            int const none[UITREE_OPKEY_PAIR_MAX] = { -1, -1, -1, -1, -1 };
+            (void)UITree_ApplyOpKey(tree, 12, 2, esc_mods, none, 1);
+            (void)UITree_ApplyOpKey(tree, 12, 5, esc_mods, none, 1);
         }
         TEST_ASSERT(UITree_OpKeys(&tree->components[right])->has_bindings, "has_bindings set after bind");
         TEST_ASSERT(
@@ -340,7 +388,7 @@ test_key_dispatch(void)
             dst.op_keys = src.op_keys;
             TEST_ASSERT(
                 UITree_OpKeys(&dst)->has_bindings && UITree_OpKeys(&dst)->slots[1].bound &&
-                    UITree_OpKeys(&dst)->slots[1].key_chars[0] == 'q' &&
+                    UITree_OpKeys(&dst)->slots[1].key_mods[0] == 'q' &&
                     UITree_OpKeys(&dst)->slots[1].key_codes[0] == 7,
                 "op keys survive a component copy");
         }

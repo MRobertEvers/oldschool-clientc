@@ -164,6 +164,11 @@ app_frame_dispatch_intents(
                 posted = 1;
             RS_CS2_DispatchHook(&app->host, intent->component_id, hook);
             f->ran_cs2 = 1;
+            /* An op key is a picked op (deob class415 op keys ->
+             * method3750 -> method3476): All Settings' Escape is op 2 of
+             * settings:close, and only the server closes the panel. */
+            if( intent->is_op_key )
+                app_cs2_send_widget_op(app, intent->component_id, intent->op_index);
         }
 
         for( int i = 0; i < drop_count; i++ )

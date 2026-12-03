@@ -161,12 +161,12 @@ probe_dump_opkeys(struct MainHost* host)
                 if( !b->bound )
                     continue;
                 TORIRS_LOG(
-                    "OPKEYDUMP com=0x%08x op=%d pairs=%d key0=(char=%d,code=%d) "
+                    "OPKEYDUMP com=0x%08x op=%d pairs=%d key0=(mods=%d,code=%d) "
                     "rate=%d/%d ignore_held=%d on_op=%d\n",
                     c->component_id,
                     slot + 1,
                     b->pair_count,
-                    b->key_chars[0],
+                    b->key_mods[0],
                     b->key_codes[0],
                     b->rate,
                     b->rate_enabled,
