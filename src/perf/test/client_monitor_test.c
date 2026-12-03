@@ -22,7 +22,12 @@
 #include "net/net.h"
 #include "perf/frame_clock.h"
 #include "platform/net_transport.h"
+#include "platform/platform_worker_decode.h"
+#include "platform/platform_worker_host.h"
 #include "plugin/torirs_plugin_api.h"
+#include "taskworker/taskworker.h"
+
+#include <assert.h>
 
 #include <stdio.h>
 #include <string.h>
@@ -106,7 +111,69 @@ fake_transport(void* user)
     return g_host_transport;
 }
 
-static struct ClientMonitorHostOps const k_ops = { .sample = fake_sample, .transport = fake_transport };
+/* A worker the test plays: its state, the commands posted to it, and the
+ * answers it has "sent back". */
+static int g_worker_state = TORIRS_MONITOR_WORKER_NONE;
+static int g_worker_posted[64];
+static int g_worker_posted_count;
+static struct ToriPlatform_WorkerMonitorStats g_worker_answers[8];
+static int g_worker_answer_count;
+static struct TaskWorker_Stats g_tasks;
+
+static int
+fake_worker_state(void* user)
+{
+    (void)user;
+    return g_worker_state;
+}
+
+static bool
+fake_worker_post(void* user, int what)
+{
+    (void)user;
+    if( g_worker_state != TORIRS_MONITOR_WORKER_RUNNING && g_worker_state != TORIRS_MONITOR_WORKER_STARTING )
+        return false;
+    assert(g_worker_posted_count < 64);
+    g_worker_posted[g_worker_posted_count++] = what;
+    return true;
+}
+
+static bool
+fake_worker_take(void* user, struct ToriPlatform_WorkerMonitorStats* out)
+{
+    (void)user;
+    if( g_worker_answer_count == 0 )
+        return false;
+    *out = g_worker_answers[0];
+    memmove(g_worker_answers, g_worker_answers + 1, (size_t)(--g_worker_answer_count) * sizeof(*out));
+    return true;
+}
+
+static bool
+fake_worker_tasks(void* user, struct TaskWorker_Stats* out)
+{
+    (void)user;
+    *out = g_tasks;
+    return true;
+}
+
+static bool
+fake_worker_decode(void* user, struct ToriPlatform_WorkerDecodeStats* out)
+{
+    (void)user;
+    (void)out;
+    return false;
+}
+
+static struct ClientMonitorHostOps const k_ops = {
+    .sample = fake_sample,
+    .transport = fake_transport,
+    .worker_state = fake_worker_state,
+    .worker_post = fake_worker_post,
+    .worker_take = fake_worker_take,
+    .worker_tasks = fake_worker_tasks,
+    .worker_decode = fake_worker_decode,
+};
 
 /* Static: big. */
 static struct ToriRS_Network g_net;
@@ -341,6 +408,86 @@ test_frames_and_memory(void)
     ToriMem_GroupEnd(&lib);
 }
 
+static int
+posted(int what)
+{
+    int n = 0;
+    for( int i = 0; i < g_worker_posted_count; i++ )
+        n += g_worker_posted[i] == what;
+    return n;
+}
+
+static void
+test_worker(void)
+{
+    struct ToriRS_ClientMonitor m;
+    struct ToriPlatform_WorkerMonitorStats a;
+
+    printf("TEST: the worker: no worker, no rows; a thread not started is never started or told; a running one\n"
+           "      is told ON at the open, asked a STATS a sample, told OFF at the close, and nothing while closed\n");
+    g_worker_state = TORIRS_MONITOR_WORKER_NONE;
+    ClientMonitor_Arm(true);
+    sample(&m);
+    CHECK(m.worker_state == TORIRS_MONITOR_WORKER_NONE && g_worker_posted_count == 0, "a device with no worker was spoken to");
+    ClientMonitor_Arm(false);
+
+    g_worker_state = TORIRS_MONITOR_WORKER_NOT_STARTED;
+    ClientMonitor_Arm(true);
+    sample(&m);
+    CHECK(m.worker_state == TORIRS_MONITOR_WORKER_NOT_STARTED && g_worker_posted_count == 0,
+        "a thread not started was posted to (%d)", g_worker_posted_count);
+    CHECK(m.worker_busy_state == TORIRS_MONITOR_NOT_YET, "a figure with no answer reads %d, not NOT_YET", m.worker_busy_state);
+    /* It starts while the page is open: told at the next sample. */
+    g_worker_state = TORIRS_MONITOR_WORKER_RUNNING;
+    sample(&m);
+    CHECK(posted(TORIPLATFORM_WORKER_MONITOR_ON) == 1 && posted(TORIPLATFORM_WORKER_MONITOR_STATS) == 1,
+        "a thread that started while open: ON %d STATS %d", posted(TORIPLATFORM_WORKER_MONITOR_ON),
+        posted(TORIPLATFORM_WORKER_MONITOR_STATS));
+    /* Two answers half a second apart: 100 ms of turns, 50 ms of CPU, 20
+     * reads, a 12 MB heap of the module's 64. */
+    memset(&a, 0, sizeof(a));
+    a.now_us = 10000000;
+    a.busy_us = 1000;
+    a.cpu_us = 5000;
+    a.cpu_known = 1;
+    a.heap_in_use = 12u << 20;
+    a.heap_size = 64u << 20;
+    a.heap_size_known = 1;
+    a.hosted = 2;
+    a.store_reads = 100;
+    a.store_misses = 3;
+    g_worker_answers[g_worker_answer_count++] = a;
+    a.now_us += 500000;
+    a.busy_us += 100000;
+    a.cpu_us += 50000;
+    a.store_reads += 20;
+    g_worker_answers[g_worker_answer_count++] = a;
+    g_tasks.opens_thread = 41;
+    g_tasks.opens_inline = 2;
+    sample(&m);
+    CHECK(m.worker_state == TORIRS_MONITOR_WORKER_RUNNING && m.worker_jobs == 2, "state %d jobs %d", m.worker_state, m.worker_jobs);
+    CHECK(m.worker_busy_state == TORIRS_MONITOR_KNOWN && m.worker_busy_permille == 200, "busy %u", m.worker_busy_permille);
+    CHECK(m.worker_cpu_state == TORIRS_MONITOR_KNOWN && m.worker_cpu_permille == 100, "cpu %u", m.worker_cpu_permille);
+    CHECK(m.worker_heap_size_state == TORIRS_MONITOR_KNOWN && m.worker_heap_in_use_bytes == (12u << 20), "heap");
+    CHECK(m.worker_store_reads_per_s == 40 && m.worker_store_misses == 3, "store %u/s, %u missing",
+        m.worker_store_reads_per_s, m.worker_store_misses);
+    CHECK(m.worker_opens_thread == 41 && m.worker_opens_inline == 2, "opens");
+    CHECK(m.worker_decode_state == TORIRS_MONITOR_NOT_YET, "no IO channel reads as %d", m.worker_decode_state);
+    ClientMonitor_Arm(false);
+    CHECK(posted(TORIPLATFORM_WORKER_MONITOR_OFF) == 1, "the close did not say OFF");
+
+    /* Lost: the last figures, said to be the last. */
+    {
+        int const before = g_worker_posted_count;
+        g_worker_state = TORIRS_MONITOR_WORKER_LOST;
+        ClientMonitor_Arm(true);
+        sample(&m);
+        CHECK(g_worker_posted_count == before, "a lost thread was posted to");
+        ClientMonitor_Arm(false);
+    }
+    g_worker_state = TORIRS_MONITOR_WORKER_NONE;
+}
+
 static void
 test_struct_size(void)
 {
@@ -365,6 +512,7 @@ main(void)
     test_armed_counts_and_disarm_restores();
     test_wrap_and_a_new_transport();
     test_frames_and_memory();
+    test_worker();
     test_struct_size();
     if( g_failures )
     {

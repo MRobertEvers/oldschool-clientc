@@ -69,6 +69,13 @@ enum CsStatusRow
     CS_ST_PROCESS,
     CS_ST_JS_HEAP,
     CS_ST_NETWORK,
+    CS_ST_W_STATE,
+    CS_ST_W_BUSY,
+    CS_ST_W_HEAP,
+    CS_ST_W_STORE,
+    CS_ST_W_OPENS,
+    CS_ST_W_RESTARTS,
+    CS_ST_W_DECODE,
     CS_ST_AUDIO,
     CS_ST_COUNT
 };
@@ -99,6 +106,11 @@ struct ClientSettingsStatus
     int heap_percent;
     bool heap_bar;
     bool browser;
+    /* The worker thread's rows: none on a device that gives no worker, and
+     * its heap a bar where the worker has a heap of its own (a browser). */
+    bool worker_rows;
+    bool worker_heap_bar;
+    int worker_heap_percent;
     /* The frames the chart and histogram draw, oldest first. */
     int frames;
     uint32_t work_us[CS_ST_FRAMES];
@@ -677,11 +689,13 @@ cs_value_row(char const* const* values, int count, int value)
 static char const* const CS_ST_LABEL[CS_ST_COUNT] = {
     "Frame rate",   "Frame work", "Renderer", "GPU",     "Driver",   "Context",  "GPU memory (ours)",
     "Busy",         "Heap (ToriMem)", "Largest", "Then", "Then", "Process", "JS heap",
-    "Network",      "Audio",
+    "Network",      "State", "Busy", "Heap", "Store reads", "Opens", "Restarts, lost", "Decompress",
+    "Audio",
 };
 static char const* const CS_ST_KEY[CS_ST_COUNT] = {
     "st_fps",   "st_work",  "st_renderer", "st_gpu",     "st_driver",  "st_context", "st_gpu_mem", "st_busy",
     "st_heap",  "st_grp_a", "st_grp_b",    "st_grp_c",   "st_process", "st_js_heap", "st_net",
+    "st_w_state", "st_w_busy", "st_w_heap", "st_w_store", "st_w_opens", "st_w_restarts", "st_w_decode",
     "st_audio",
 };
 #define CS_ST_CHART_KEY "st_chart"
@@ -759,6 +773,113 @@ cs_status_groups(char* out, size_t size, struct ToriRS_ClientMonitor const* m, i
         snprintf(out, size, "-");
     else if( used + 3 < size )
         snprintf(out + used, size - used, " MB");
+}
+
+/* A worker figure: "last: " ahead of what a lost worker said, the reason
+ * where there is no number. */
+static void
+cs_status_worker_row(struct ClientSettingsStatus* st, int row, bool stale, int state, char const* text)
+{
+    if( state == TORIRS_MONITOR_KNOWN )
+        snprintf(st->text[row], CS_ST_TEXT_MAX, "%s%s", stale ? "last: " : "", text);
+    else
+        snprintf(st->text[row], CS_ST_TEXT_MAX, "%s", cs_status_why(state));
+}
+
+/* The worker thread's rows. */
+static void
+cs_status_worker(struct ClientSettingsStatus* st, struct ToriRS_ClientMonitor const* m)
+{
+    char text[CS_ST_TEXT_MAX];
+    char a[16];
+    char b[16];
+    bool const stale = m->worker_stale;
+
+    st->worker_rows = m->worker_state != TORIRS_MONITOR_WORKER_NONE;
+    switch( m->worker_state )
+    {
+    case TORIRS_MONITOR_WORKER_NONE:
+        snprintf(st->text[CS_ST_W_STATE], CS_ST_TEXT_MAX, "no worker on this device");
+        return;
+    case TORIRS_MONITOR_WORKER_NOT_STARTED:
+        snprintf(st->text[CS_ST_W_STATE], CS_ST_TEXT_MAX, "not started");
+        break;
+    case TORIRS_MONITOR_WORKER_STARTING:
+        snprintf(st->text[CS_ST_W_STATE], CS_ST_TEXT_MAX, "starting");
+        break;
+    case TORIRS_MONITOR_WORKER_LOST:
+        snprintf(st->text[CS_ST_W_STATE], CS_ST_TEXT_MAX, "lost");
+        break;
+    default:
+        assert(m->worker_state == TORIRS_MONITOR_WORKER_RUNNING);
+        if( m->worker_jobs_state == TORIRS_MONITOR_KNOWN )
+            snprintf(st->text[CS_ST_W_STATE], CS_ST_TEXT_MAX, "running, %d job%s", m->worker_jobs,
+                m->worker_jobs == 1 ? "" : "s");
+        else
+            snprintf(st->text[CS_ST_W_STATE], CS_ST_TEXT_MAX, "running");
+        break;
+    }
+    {
+        char busy[24];
+        char cpu[32];
+        if( m->worker_busy_state == TORIRS_MONITOR_KNOWN )
+            snprintf(busy, sizeof(busy), "%u%%", (m->worker_busy_permille + 5u) / 10u);
+        else
+            snprintf(busy, sizeof(busy), "%s", cs_status_why(m->worker_busy_state));
+        if( m->worker_cpu_state == TORIRS_MONITOR_KNOWN )
+            snprintf(cpu, sizeof(cpu), "%u%%", (m->worker_cpu_permille + 5u) / 10u);
+        else
+            snprintf(cpu, sizeof(cpu), "%s", cs_status_why(m->worker_cpu_state));
+        snprintf(text, sizeof(text), "%s, CPU %s", busy, cpu);
+        /* Two figures with reasons of their own: the row says both. */
+        snprintf(st->text[CS_ST_W_BUSY], CS_ST_TEXT_MAX, "%s%s", stale ? "last: " : "", text);
+    }
+    st->worker_heap_percent = 0;
+    if( m->worker_heap_state == TORIRS_MONITOR_KNOWN )
+    {
+        cs_status_mb(a, sizeof(a), m->worker_heap_in_use_bytes);
+        if( m->worker_heap_size_state == TORIRS_MONITOR_KNOWN && m->worker_heap_size_bytes > 0 )
+        {
+            uint64_t const pct = m->worker_heap_in_use_bytes * 100u / m->worker_heap_size_bytes;
+            cs_status_mb(b, sizeof(b), m->worker_heap_size_bytes);
+            snprintf(text, sizeof(text), "%s of %s MB", a, b);
+            st->worker_heap_percent = pct > 100u ? 100 : (int)pct;
+        }
+        else
+            /* Natively the worker's blocks are the process's heap's: no size
+             * of its own to set them against. */
+            snprintf(text, sizeof(text), "%s MB (size n/a on this OS)", a);
+        cs_status_worker_row(st, CS_ST_W_HEAP, stale, TORIRS_MONITOR_KNOWN, text);
+    }
+    else
+        cs_status_worker_row(st, CS_ST_W_HEAP, stale, m->worker_heap_state, "");
+    if( m->worker_store_state == TORIRS_MONITOR_KNOWN )
+        snprintf(text, sizeof(text), "%u/s, %u not resident", m->worker_store_reads_per_s, m->worker_store_misses);
+    cs_status_worker_row(st, CS_ST_W_STORE, stale, m->worker_store_state, text);
+    if( m->worker_tasks_state == TORIRS_MONITOR_KNOWN )
+    {
+        snprintf(text, sizeof(text), "%d thread, %d inline", m->worker_opens_thread, m->worker_opens_inline);
+        cs_status_worker_row(st, CS_ST_W_OPENS, false, TORIRS_MONITOR_KNOWN, text);
+        snprintf(text, sizeof(text), "%d, %d", m->worker_restarts, m->worker_lost);
+        cs_status_worker_row(st, CS_ST_W_RESTARTS, false, TORIRS_MONITOR_KNOWN, text);
+    }
+    else
+    {
+        snprintf(st->text[CS_ST_W_OPENS], CS_ST_TEXT_MAX, "no task service");
+        snprintf(st->text[CS_ST_W_RESTARTS], CS_ST_TEXT_MAX, "no task service");
+    }
+    if( m->worker_decode_state == TORIRS_MONITOR_KNOWN )
+    {
+        if( m->worker_decode_held_state == TORIRS_MONITOR_KNOWN )
+            snprintf(text, sizeof(text), "sent %u, answered %u, held %u", m->worker_decode_sent,
+                m->worker_decode_answered, m->worker_decode_held);
+        else
+            snprintf(text, sizeof(text), "sent %u, answered %u", m->worker_decode_sent, m->worker_decode_answered);
+        cs_status_worker_row(st, CS_ST_W_DECODE, false, TORIRS_MONITOR_KNOWN, text);
+    }
+    else
+        /* The IO channel is made at the first read that could go. */
+        snprintf(st->text[CS_ST_W_DECODE], CS_ST_TEXT_MAX, "none sent");
 }
 
 /* The sample, as the rows say it. */
@@ -874,6 +995,7 @@ cs_status_format(struct ClientSettingsStatus* st, struct ToriRS_ClientMonitor co
         snprintf(st->text[CS_ST_NETWORK], CS_ST_TEXT_MAX, "no connection");
     else
         snprintf(st->text[CS_ST_NETWORK], CS_ST_TEXT_MAX, "%s", cs_status_why(m->net_state));
+    cs_status_worker(st, m);
     if( m->audio_state == TORIRS_MONITOR_KNOWN )
         snprintf(st->text[CS_ST_AUDIO], CS_ST_TEXT_MAX, "%d voices, %d dropped, %d stolen", m->audio_voices,
             m->audio_dropped_frames, m->audio_stolen_voices);
@@ -900,9 +1022,13 @@ cs_status_blank(struct ClientSettingsStatus* st)
 #endif
 #if defined(__EMSCRIPTEN__)
     st->browser = true;
+    st->worker_heap_bar = true;
 #else
     st->browser = false;
+    st->worker_heap_bar = false;
 #endif
+    /* Until the first sample says this device has none. */
+    st->worker_rows = true;
 }
 
 /* The 500 ms sample: the monitor, the frames, and a re-describe. Porcelain
@@ -1117,6 +1243,17 @@ cs_status_describe(struct ToriRS_PorcelainDescribe* describe, struct ClientSetti
             row.text = "Main thread";
             Porcelain_Row(describe, &row);
         }
+        if( i == CS_ST_W_STATE )
+        {
+            memset(&row, 0, sizeof(row));
+            row.key = "st_worker";
+            row.kind = PORCELAIN_ROW_HEADING;
+            row.text = "Worker thread";
+            Porcelain_Row(describe, &row);
+        }
+        /* A device with no worker: the state row says so, and nothing else. */
+        if( i > CS_ST_W_STATE && i <= CS_ST_W_DECODE && !st->worker_rows )
+            continue;
         if( i == CS_ST_AUDIO )
         {
             memset(&row, 0, sizeof(row));
@@ -1130,10 +1267,12 @@ cs_status_describe(struct ToriRS_PorcelainDescribe* describe, struct ClientSetti
             continue;
         memset(&row, 0, sizeof(row));
         row.key = CS_ST_KEY[i];
-        row.kind = i == CS_ST_HEAP && st->heap_bar ? PORCELAIN_ROW_PROGRESS : PORCELAIN_ROW_KEY_VALUE;
+        row.kind = (i == CS_ST_HEAP && st->heap_bar) || (i == CS_ST_W_HEAP && st->worker_heap_bar)
+                       ? PORCELAIN_ROW_PROGRESS
+                       : PORCELAIN_ROW_KEY_VALUE;
         row.label = CS_ST_LABEL[i];
         row.text = st->text[i];
-        row.value = i == CS_ST_HEAP ? st->heap_percent : 0;
+        row.value = i == CS_ST_HEAP ? st->heap_percent : i == CS_ST_W_HEAP ? st->worker_heap_percent : 0;
         Porcelain_Row(describe, &row);
         if( i == CS_ST_WORK )
         {

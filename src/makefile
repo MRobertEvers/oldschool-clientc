@@ -963,7 +963,6 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	$(PLATFORM_WINDOW_SRC) $(PLATFORM_CHROME_EXEC_SRC) $(PLATFORM_CHROME_SURFACE_SRC) \
 	platform/platform_app_icon.c \
 	platform/platform_memory.c \
-	platform/platform_thread_stats.c \
 	platform/platform_renderer_soft3d.c \
 	platform/text_input_gate.c \
 	platform/device_caps.c \
@@ -1737,7 +1736,7 @@ WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
 	platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_worker_decode.c \
-	platform/platform_worker_none.c taskworker/taskworker_worker_main.c
+	platform/platform_thread_stats.c platform/platform_worker_none.c taskworker/taskworker_worker_main.c
 # platform_worker_none.c: a worker has no worker to give. Its runner's provider
 # reaches the world map load (dat2_buildcache.c), whose client opens the world
 # map pair through TaskWorker_ClientChoose -> the threaded open -> the

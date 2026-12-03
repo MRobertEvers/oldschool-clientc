@@ -2591,7 +2591,15 @@ static int lua_client_monitor(lua_State* L)
     LUA_MON_INT(process_state);LUA_MON_INT(process_bytes);LUA_MON_INT(js_heap_state);LUA_MON_INT(js_heap_bytes);
     LUA_MON_INT(net_state);LUA_MON_INT(net_in_bytes_per_s);LUA_MON_INT(net_out_bytes_per_s);
     LUA_MON_INT(audio_state);LUA_MON_INT(audio_voices);LUA_MON_INT(audio_dropped_frames);LUA_MON_INT(audio_stolen_voices);
+    LUA_MON_INT(worker_state);LUA_MON_INT(worker_jobs_state);LUA_MON_INT(worker_jobs);
+    LUA_MON_INT(worker_busy_state);LUA_MON_INT(worker_busy_permille);LUA_MON_INT(worker_cpu_state);LUA_MON_INT(worker_cpu_permille);
+    LUA_MON_INT(worker_heap_state);LUA_MON_INT(worker_heap_in_use_bytes);LUA_MON_INT(worker_heap_size_state);LUA_MON_INT(worker_heap_size_bytes);
+    LUA_MON_INT(worker_store_state);LUA_MON_INT(worker_store_reads_per_s);LUA_MON_INT(worker_store_misses);
+    LUA_MON_INT(worker_tasks_state);LUA_MON_INT(worker_opens_thread);LUA_MON_INT(worker_opens_inline);LUA_MON_INT(worker_restarts);LUA_MON_INT(worker_lost);
+    LUA_MON_INT(worker_decode_state);LUA_MON_INT(worker_decode_sent);LUA_MON_INT(worker_decode_answered);
+    LUA_MON_INT(worker_decode_held_state);LUA_MON_INT(worker_decode_held);
 #undef LUA_MON_INT
+    lua_pushboolean(L,m.worker_stale);lua_setfield(L,-2,"worker_stale");
     lua_pushstring(L,m.gpu);lua_setfield(L,-2,"gpu");
     lua_pushstring(L,m.gpu_version);lua_setfield(L,-2,"gpu_version");
     lua_createtable(L,m.group_count,0);

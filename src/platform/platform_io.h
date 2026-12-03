@@ -97,6 +97,7 @@
 #define Platform_IO_MapKeyPut PlatformWeb_IO_MapKeyPut
 #define Platform_IO_MapKeyPersist PlatformWeb_IO_MapKeyPersist
 #define Platform_IO_SetWorkerThread PlatformWeb_IO_SetWorkerThread
+#define Platform_IO_WorkerDecodeStats PlatformWeb_IO_WorkerDecodeStats
 #define Platform_IO_BudgetWindow PlatformWeb_IO_BudgetWindow
 #define Platform_IO_BudgetScope PlatformWeb_IO_BudgetScope
 #define Platform_IO_Expedite PlatformWeb_IO_Expedite
@@ -130,6 +131,7 @@
 #define Platform_IO_MapKeyPut PlatformX_IO_MapKeyPut
 #define Platform_IO_MapKeyPersist PlatformX_IO_MapKeyPersist
 #define Platform_IO_SetWorkerThread PlatformX_IO_SetWorkerThread
+#define Platform_IO_WorkerDecodeStats PlatformX_IO_WorkerDecodeStats
 #define Platform_IO_BudgetWindow PlatformX_IO_BudgetWindow
 #define Platform_IO_BudgetScope PlatformX_IO_BudgetScope
 #define Platform_IO_Expedite PlatformX_IO_Expedite

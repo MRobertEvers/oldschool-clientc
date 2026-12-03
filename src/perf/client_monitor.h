@@ -78,6 +78,10 @@ struct ClientMonitorHostSample
     int audio_stolen_voices;
 };
 
+struct TaskWorker_Stats;
+struct ToriPlatform_WorkerDecodeStats;
+struct ToriPlatform_WorkerMonitorStats;
+
 struct ClientMonitorHostOps
 {
     void (*sample)(
@@ -85,6 +89,27 @@ struct ClientMonitorHostOps
         struct ClientMonitorHostSample* out);
     /** The game's transport now, or NULL before one exists. */
     struct NetTransport* (*transport)(void* user);
+    /** The platform's worker thread as an enum ToriRS_MonitorWorker. Asking
+     *  never starts it. */
+    int (*worker_state)(void* user);
+    /** Post one of the worker loop's own commands (TORIPLATFORM_WORKER_
+     *  MONITOR_ON / _OFF / _STATS) to a thread that is starting or running;
+     *  false (nothing sent) to one that is not. */
+    bool (*worker_post)(
+        void* user,
+        int what);
+    /** One STATS answer that has come back, or false. */
+    bool (*worker_take)(
+        void* user,
+        struct ToriPlatform_WorkerMonitorStats* out);
+    /** The TaskWorker service's counters; false with no service. */
+    bool (*worker_tasks)(
+        void* user,
+        struct TaskWorker_Stats* out);
+    /** The IO executor's worker channel's counters; false with none. */
+    bool (*worker_decode)(
+        void* user,
+        struct ToriPlatform_WorkerDecodeStats* out);
 };
 
 #if TORIRS_CLIENT_MONITOR

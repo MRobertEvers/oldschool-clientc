@@ -45,6 +45,10 @@ enum ToriPlatform_WorkerChannel
 {
     TORIPLATFORM_WORKER_CHANNEL_TASKS = 0,
     TORIPLATFORM_WORKER_CHANNEL_IO = 1,
+    /* The client monitor's: the worker LOOP's own commands (MONITOR_ON,
+     * MONITOR_OFF, STATS; platform_worker_host.h), no subsystem's. Sent only
+     * while the Client Settings Status page is open (perf/client_monitor.c). */
+    TORIPLATFORM_WORKER_CHANNEL_MONITOR = 2,
     TORIPLATFORM_WORKER_CHANNEL_COUNT
 };
 

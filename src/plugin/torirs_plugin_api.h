@@ -1396,6 +1396,20 @@ enum ToriRS_MonitorContext
     TORIRS_MONITOR_CONTEXT_FELL_BACK,
 };
 
+/** The platform's worker thread, as the monitor sees it. */
+enum ToriRS_MonitorWorker
+{
+    /** This device gives no worker thread (its budget is 0): no rows. */
+    TORIRS_MONITOR_WORKER_NONE = 0,
+    /** None has been needed yet this session. Opening the page never starts one. */
+    TORIRS_MONITOR_WORKER_NOT_STARTED,
+    /** Starting (a browser loading the worker module). */
+    TORIRS_MONITOR_WORKER_STARTING,
+    TORIRS_MONITOR_WORKER_RUNNING,
+    /** It died; lost for the session. The figures are its last (worker_stale). */
+    TORIRS_MONITOR_WORKER_LOST,
+};
+
 #define TORIRS_MONITOR_TEXT_MAX 64
 /** ToriMem subsystems reported, largest first. */
 #define TORIRS_MONITOR_GROUPS 6
@@ -1478,6 +1492,49 @@ struct ToriRS_ClientMonitor
     int audio_voices;
     int audio_dropped_frames;
     int audio_stolen_voices;
+
+    /* ---- the worker thread: its own answer to the loop's STATS command (a
+     * sample behind: asked at one sample, read at the next), and what the
+     * game thread's senders count. Every state NOT_YET until an answer. */
+    /** enum ToriRS_MonitorWorker. */
+    int worker_state;
+    /** The figures are the last a worker that has since been lost gave. */
+    bool worker_stale;
+    /** Worker halves the task subsystem hosts now. */
+    int worker_jobs_state;
+    int worker_jobs;
+    /** Its turns' time over its clock's, since the last answer. */
+    int worker_busy_state;
+    uint32_t worker_busy_permille;
+    /** Its thread's CPU time over its clock's: NOT_ON_PLATFORM in a browser. */
+    int worker_cpu_state;
+    uint32_t worker_cpu_permille;
+    /** ToriMem's count of what the thread holds (the worker cap). */
+    int worker_heap_state;
+    uint64_t worker_heap_in_use_bytes;
+    /** The heap it is a share of: a browser's worker module's own; natively
+     *  the process's heap, which has no honest size (NOT_ON_PLATFORM). */
+    int worker_heap_size_state;
+    uint64_t worker_heap_size_bytes;
+    /** The task subsystem's store reads a second since the last answer, and
+     *  those found not resident since the thread started. */
+    int worker_store_state;
+    uint32_t worker_store_reads_per_s;
+    uint32_t worker_store_misses;
+    /** The TaskWorker service: conversations opened on the thread and
+     *  inline, restarts and workers lost. */
+    int worker_tasks_state;
+    int worker_opens_thread;
+    int worker_opens_inline;
+    int worker_restarts;
+    int worker_lost;
+    /** The IO subsystem: decompress commands sent and answered; held back
+     *  for a store write that had not landed (a browser only). */
+    int worker_decode_state;
+    uint32_t worker_decode_sent;
+    uint32_t worker_decode_answered;
+    int worker_decode_held_state;
+    uint32_t worker_decode_held;
 };
 
 /** Client-owned settings and process facts, separate from plugin config. */

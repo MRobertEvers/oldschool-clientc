@@ -14,7 +14,10 @@
 #include "platform/net_transport.h"
 #include "platform/platform_memory.h"
 #include "platform/platform_thread_stats.h"
+#include "platform/platform_worker_decode.h"
+#include "platform/platform_worker_host.h"
 #include "plugin/torirs_plugin_api.h"
+#include "taskworker/taskworker.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -24,6 +27,14 @@
 #include <emscripten.h>
 
 /* performance.memory is Chromium's; elsewhere there is no JS heap figure. */
+/* The page's IO executor counts the decompressions it kept off the worker
+ * because their store write had not landed (platform_web_io.js workerCould);
+ * -1 before the executor exists. */
+EM_JS(double, client_monitor_web_unlanded, (void), {
+    var t = (typeof globalThis !== 'undefined') && globalThis.__torirs_io_telemetry;
+    return t ? (t.workerUnlanded || 0) : -1;
+});
+
 EM_JS(double, client_monitor_js_heap_bytes, (void), {
     var m = (typeof performance !== 'undefined') && performance.memory;
     return m && typeof m.usedJSHeapSize === 'number' ? m.usedJSHeapSize : -1;
@@ -56,6 +67,13 @@ static struct
     uint64_t last_net_in;
     uint64_t last_net_out;
     bool net_since_last;
+
+    /* The worker loop: MONITOR_ON was sent to the thread (it is never
+     * restarted, so once per arm), and its last two STATS answers. */
+    bool worker_on;
+    int worker_answers;
+    struct ToriPlatform_WorkerMonitorStats worker_last;
+    struct ToriPlatform_WorkerMonitorStats worker_prev;
 } g_monitor;
 
 /* ---- the transport's counting twin -------------------------------------- */
@@ -162,6 +180,44 @@ ClientMonitor_TransportState(void)
     return ClientMonitor_TransportPlain(t) ? 0 : 1;
 }
 
+/* ---- the worker loop's commands ------------------------------------------- */
+
+/* Tell a running thread the page is open; one that starts later is told at
+ * the next sample. */
+static void
+worker_follow(void)
+{
+    if( !g_monitor.worker_on && g_monitor.ops->worker_post(g_monitor.user, TORIPLATFORM_WORKER_MONITOR_ON) )
+    {
+        g_monitor.worker_on = true;
+        g_monitor.worker_answers = 0;
+    }
+}
+
+/* Every answer that has come back, newest kept. */
+static void
+worker_drain(void)
+{
+    struct ToriPlatform_WorkerMonitorStats stats;
+
+    while( g_monitor.ops->worker_take(g_monitor.user, &stats) )
+    {
+        g_monitor.worker_prev = g_monitor.worker_last;
+        g_monitor.worker_last = stats;
+        g_monitor.worker_answers++;
+    }
+}
+
+static void
+worker_unfollow(void)
+{
+    if( g_monitor.worker_on && g_monitor.ops->worker_post(g_monitor.user, TORIPLATFORM_WORKER_MONITOR_OFF) )
+        /* An answer already on its way waits for the next open's drain; one
+         * taken now is dropped. */
+        worker_drain();
+    g_monitor.worker_on = false;
+}
+
 /* ---- arming -------------------------------------------------------------- */
 
 void
@@ -172,6 +228,11 @@ ClientMonitor_Install(
     assert(ops);
     assert(ops->sample);
     assert(ops->transport);
+    assert(ops->worker_state);
+    assert(ops->worker_post);
+    assert(ops->worker_take);
+    assert(ops->worker_tasks);
+    assert(ops->worker_decode);
     assert(g_monitor.armed == 0);
     g_monitor.ops = ops;
     g_monitor.user = user;
@@ -194,13 +255,17 @@ ClientMonitor_Arm(bool on)
             g_monitor.last_cpu_ok = false;
             g_monitor.last_pushed = 0;
             twin_follow();
+            worker_follow();
         }
     }
     else
     {
         assert(g_monitor.armed > 0);
         if( --g_monitor.armed == 0 )
+        {
             twin_remove();
+            worker_unfollow();
+        }
     }
     return g_monitor.armed;
 }
@@ -218,6 +283,113 @@ ClientMonitor_SampleCount(void)
 }
 
 /* ---- the sample ---------------------------------------------------------- */
+
+static uint32_t
+permille(uint64_t part, uint64_t whole)
+{
+    if( whole == 0 )
+        return 0;
+    return part >= whole ? 1000u : (uint32_t)(part * 1000u / whole);
+}
+
+/* The worker block: the thread's state, its last answer against the one
+ * before, and the game thread's senders' counters. Asks the next answer. */
+static void
+sample_worker(struct ToriRS_ClientMonitor* out)
+{
+    struct ToriPlatform_WorkerMonitorStats const* last = &g_monitor.worker_last;
+    struct ToriPlatform_WorkerMonitorStats const* prev = &g_monitor.worker_prev;
+
+    out->worker_state = g_monitor.ops->worker_state(g_monitor.user);
+    if( out->worker_state == TORIRS_MONITOR_WORKER_NONE )
+        return;
+    worker_drain();
+    /* A thread that started since the page opened is told now. */
+    worker_follow();
+    if( g_monitor.worker_on && out->worker_state == TORIRS_MONITOR_WORKER_RUNNING )
+        (void)g_monitor.ops->worker_post(g_monitor.user, TORIPLATFORM_WORKER_MONITOR_STATS);
+
+    out->worker_stale = out->worker_state == TORIRS_MONITOR_WORKER_LOST && g_monitor.worker_answers > 0;
+    if( g_monitor.worker_answers == 0 )
+    {
+        out->worker_jobs_state = TORIRS_MONITOR_NOT_YET;
+        out->worker_busy_state = TORIRS_MONITOR_NOT_YET;
+        out->worker_cpu_state = TORIRS_MONITOR_NOT_YET;
+        out->worker_heap_state = TORIRS_MONITOR_NOT_YET;
+        out->worker_heap_size_state = TORIRS_MONITOR_NOT_YET;
+        out->worker_store_state = TORIRS_MONITOR_NOT_YET;
+    }
+    else
+    {
+        out->worker_jobs_state = TORIRS_MONITOR_KNOWN;
+        out->worker_jobs = last->hosted;
+        out->worker_heap_state = TORIRS_MONITOR_KNOWN;
+        out->worker_heap_in_use_bytes = last->heap_in_use;
+        out->worker_heap_size_state = last->heap_size_known ? TORIRS_MONITOR_KNOWN : TORIRS_MONITOR_NOT_ON_PLATFORM;
+        out->worker_heap_size_bytes = last->heap_size;
+        out->worker_store_misses = (uint32_t)last->store_misses;
+        if( g_monitor.worker_answers < 2 || last->now_us <= prev->now_us )
+        {
+            out->worker_busy_state = TORIRS_MONITOR_NOT_YET;
+            out->worker_cpu_state = last->cpu_known ? TORIRS_MONITOR_NOT_YET : TORIRS_MONITOR_NOT_ON_PLATFORM;
+            out->worker_store_state = TORIRS_MONITOR_NOT_YET;
+        }
+        else
+        {
+            uint64_t const dt = last->now_us - prev->now_us;
+            out->worker_busy_state = TORIRS_MONITOR_KNOWN;
+            /* busy_us restarts at each MONITOR_ON; an answer before and one
+             * after an ON straddle it, and read as idle rather than negative. */
+            out->worker_busy_permille = permille(last->busy_us >= prev->busy_us ? last->busy_us - prev->busy_us : 0, dt);
+            out->worker_cpu_state = last->cpu_known ? TORIRS_MONITOR_KNOWN : TORIRS_MONITOR_NOT_ON_PLATFORM;
+            out->worker_cpu_permille = last->cpu_known && prev->cpu_known && last->cpu_us >= prev->cpu_us
+                                           ? permille(last->cpu_us - prev->cpu_us, dt)
+                                           : 0;
+            out->worker_store_state = TORIRS_MONITOR_KNOWN;
+            out->worker_store_reads_per_s =
+                last->store_reads >= prev->store_reads
+                    ? (uint32_t)((uint64_t)(last->store_reads - prev->store_reads) * 1000000u / dt)
+                    : 0;
+        }
+    }
+
+    {
+        struct TaskWorker_Stats tasks;
+        memset(&tasks, 0, sizeof(tasks));
+        if( g_monitor.ops->worker_tasks(g_monitor.user, &tasks) )
+        {
+            out->worker_tasks_state = TORIRS_MONITOR_KNOWN;
+            out->worker_opens_thread = tasks.opens_thread;
+            out->worker_opens_inline = tasks.opens_inline;
+            out->worker_restarts = tasks.restarts + tasks.locked_restarts;
+            out->worker_lost = tasks.lost;
+        }
+        else
+            out->worker_tasks_state = TORIRS_MONITOR_ABSENT;
+    }
+    {
+        struct ToriPlatform_WorkerDecodeStats decode;
+        memset(&decode, 0, sizeof(decode));
+        if( g_monitor.ops->worker_decode(g_monitor.user, &decode) )
+        {
+            out->worker_decode_state = TORIRS_MONITOR_KNOWN;
+            out->worker_decode_sent = decode.sent;
+            out->worker_decode_answered = decode.decoded + decode.not_resident + decode.failed;
+        }
+        else
+            out->worker_decode_state = TORIRS_MONITOR_NOT_YET;
+    }
+#if defined(__EMSCRIPTEN__)
+    {
+        double const held = client_monitor_web_unlanded();
+        out->worker_decode_held_state = held >= 0.0 ? TORIRS_MONITOR_KNOWN : TORIRS_MONITOR_NOT_YET;
+        out->worker_decode_held = held >= 0.0 ? (uint32_t)held : 0u;
+    }
+#else
+    /* A native store is the cache directory: nothing waits to land. */
+    out->worker_decode_held_state = TORIRS_MONITOR_ABSENT;
+#endif
+}
 
 /* `src` into `dst`, cut at its size. The GPU strings are the driver's and
  * can be long; the page shows what fits a row. */
@@ -408,6 +580,8 @@ ClientMonitor_Sample(
     s.audio_voices = host.audio_voices;
     s.audio_dropped_frames = host.audio_dropped_frames;
     s.audio_stolen_voices = host.audio_stolen_voices;
+
+    sample_worker(&s);
 
     g_monitor.last_now_us = host.now_us;
 

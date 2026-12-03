@@ -9,7 +9,13 @@
 #if TORIRS_CLIENT_MONITOR
 
 #include "perf/client_monitor.h"
+#include "platform/platform_io.h"
+#include "platform/platform_worker_decode.h"
+#include "platform/platform_worker_host.h"
+#include "platform/platform_worker_thread.h"
 #include "plugin/torirs_plugin_api.h"
+#include "task_runner.h"
+#include "taskworker/taskworker.h"
 
 static void
 main_monitor_sample(
@@ -110,9 +116,110 @@ main_monitor_transport(void* user)
     return host->sock;
 }
 
+static int
+main_monitor_worker_state(void* user)
+{
+    struct MainHost* host = user;
+    struct ToriPlatform_WorkerThread* thread;
+    int state;
+
+    assert(host);
+    thread = host->app.worker_thread;
+    if( !thread || ToriPlatform_WorkerThread_Budget(thread)->workers <= 0 )
+        return TORIRS_MONITOR_WORKER_NONE;
+    state = ToriPlatform_WorkerThread_State(thread);
+    if( ToriPlatform_WorkerThread_Lost(thread) || state == PLATFORM_WORKER_DEAD )
+        return TORIRS_MONITOR_WORKER_LOST;
+    if( state == TORIPLATFORM_WORKER_THREAD_NONE )
+        return TORIRS_MONITOR_WORKER_NOT_STARTED;
+    if( state == PLATFORM_WORKER_STARTING )
+        return TORIRS_MONITOR_WORKER_STARTING;
+    return TORIRS_MONITOR_WORKER_RUNNING;
+}
+
+static bool
+main_monitor_worker_post(
+    void* user,
+    int what)
+{
+    struct MainHost* host = user;
+    struct ToriPlatform_WorkerThread* thread;
+    struct TaskWorker_Wire* wire;
+    int state;
+
+    assert(host);
+    thread = host->app.worker_thread;
+    /* Never ToriPlatform_WorkerThread_Worker: that would start one. */
+    if( !thread )
+        return false;
+    state = ToriPlatform_WorkerThread_State(thread);
+    if( state != PLATFORM_WORKER_STARTING && state != PLATFORM_WORKER_READY )
+        return false;
+    wire = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockNew(0));
+    wire->what = what;
+    ToriPlatform_WorkerThread_Post(thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR, wire);
+    return true;
+}
+
+static bool
+main_monitor_worker_take(
+    void* user,
+    struct ToriPlatform_WorkerMonitorStats* out)
+{
+    struct MainHost* host = user;
+    struct TaskWorker_Wire* wire;
+
+    assert(host);
+    assert(out);
+    if( !host->app.worker_thread )
+        return false;
+    wire = ToriPlatform_WorkerThread_Take(host->app.worker_thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR);
+    if( !wire )
+        return false;
+    assert(wire->what == TORIPLATFORM_WORKER_MONITOR_ANSWER);
+    assert(wire->size == (int)sizeof(*out));
+    memcpy(out, TaskWorker_Threaded_WireBlock(wire), sizeof(*out));
+    TaskWorker_Threaded_WireFree(wire);
+    return true;
+}
+
+static bool
+main_monitor_worker_tasks(
+    void* user,
+    struct TaskWorker_Stats* out)
+{
+    struct MainHost* host = user;
+
+    assert(host);
+    assert(out);
+    if( !host->app.workers )
+        return false;
+    *out = *TaskWorker_ServiceStats(host->app.workers);
+    return true;
+}
+
+static bool
+main_monitor_worker_decode(
+    void* user,
+    struct ToriPlatform_WorkerDecodeStats* out)
+{
+    struct MainHost* host = user;
+
+    assert(host);
+    assert(out);
+    if( !host->app.frame_runner.px )
+        return false;
+    return Platform_IO_WorkerDecodeStats(host->app.frame_runner.px, out);
+}
+
 static struct ClientMonitorHostOps const k_main_monitor = {
     .sample = main_monitor_sample,
     .transport = main_monitor_transport,
+    .worker_state = main_monitor_worker_state,
+    .worker_post = main_monitor_worker_post,
+    .worker_take = main_monitor_worker_take,
+    .worker_tasks = main_monitor_worker_tasks,
+    .worker_decode = main_monitor_worker_decode,
 };
 
 void

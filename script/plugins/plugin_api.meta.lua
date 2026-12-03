@@ -485,6 +485,31 @@ warn = nil
 ---@field audio_voices integer
 ---@field audio_dropped_frames integer
 ---@field audio_stolen_voices integer
+---@field worker_state integer 0 no worker on this device, 1 not started, 2 starting, 3 running, 4 lost
+---@field worker_stale boolean The figures are the last a since-lost worker gave
+---@field worker_jobs_state integer
+---@field worker_jobs integer
+---@field worker_busy_state integer
+---@field worker_busy_permille integer
+---@field worker_cpu_state integer
+---@field worker_cpu_permille integer
+---@field worker_heap_state integer
+---@field worker_heap_in_use_bytes integer
+---@field worker_heap_size_state integer
+---@field worker_heap_size_bytes integer
+---@field worker_store_state integer
+---@field worker_store_reads_per_s integer
+---@field worker_store_misses integer
+---@field worker_tasks_state integer
+---@field worker_opens_thread integer
+---@field worker_opens_inline integer
+---@field worker_restarts integer
+---@field worker_lost integer
+---@field worker_decode_state integer
+---@field worker_decode_sent integer
+---@field worker_decode_answered integer
+---@field worker_decode_held_state integer
+---@field worker_decode_held integer
 
 ---@class torirs.Feature
 ---@field key string
