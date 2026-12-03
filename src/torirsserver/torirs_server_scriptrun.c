@@ -6485,6 +6485,8 @@ out:
         ScriptrunCore_Free(run.bots[i].core);
     }
     ScriptrunCore_FreeLocConfigs();
+    /* The bots' planner tables (d_aplan, d_yellow_chains), made on first use. */
+    action_plan_free();
     for( int i = 0; i < run.barrier_count; i++ )
         ToriMem_Free(ToriMem_ServerPlayers(), run.barriers[i]);
     ToriMem_Free(ToriMem_ServerPlayers(), run.barriers);

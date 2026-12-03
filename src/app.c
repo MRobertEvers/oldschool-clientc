@@ -9,6 +9,8 @@
 
 #include "engine/uitree_builder/task_group_mount.h"
 #include "game/task_gameproto_exec.h"
+#include "engine/proctex/proctex_generator.h"
+#include "net/proto/proto_adapt.h"
 #include "app/app_internal.h"
 #include "mem/torirs_mem.h"
 
@@ -1833,6 +1835,14 @@ App_Shutdown(struct App* app)
     app->worker_thread = NULL;
     /* The queues are gone, so no packet task is left to finish. */
     GameProtoExec_TaskPoolFree();
+    /* No packet is decoded after this: the codecs' pools made on first use. */
+    ProtoAdapt_FreePools();
+    /* No texture is loaded after this: the generators' shared tables. */
+    ProcTexGenerator_Shutdown();
+    /* Scratch kept by the frame and by the varp remorph, made on first use. */
+    app_world_frame_free();
+    app_loc_varp_index_free();
+    app_plugin_bridge_free();
     App_PendingFree(app);
     App_AssetsFree(app);
     RS_ClientScriptQueue_Free(&app->pending_clientscripts);

@@ -14,6 +14,8 @@
 /* Macros only: the one-character string of each icon in the icon face. */
 #include "torirs_chrome_icons.h"
 
+#include "mem/torirs_mem.h"
+
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1082,14 +1084,49 @@ dbg_tier_advance_table(int font_slot, int scale)
  * glyph, which is how the glyph atlas for that scale steps its pen
  * (torirs_chrome_bake.c builds its advances with the same call).
  *
- * The fractional tables are static storage filled the first time a scale is
+ * The fractional tables are made and filled the first time a scale is
  * measured at, and never again: a table is 256 ints, a pure function of
- * (slot, q), and nothing per frame may allocate. q = 4, 8, 12 never reach the
- * fill at all, so the integer scales read the bake's own numbers.
+ * (slot, q), and nothing per frame may allocate. Only the (slot, q) pairs a
+ * process measures at are made (ToriRSChrome_AdvanceTablesFree ends them).
+ * q = 4, 8, 12 never reach the fill at all, so the integer scales read the
+ * bake's own numbers.
  */
-static int g_dbg_adv_q[TORIRS_CHROME_FONT_SLOT_COUNT][TORIRS_CHROME_SCALE_Q_MAX + 1][256];
-static unsigned char
-    g_dbg_adv_q_ready[TORIRS_CHROME_FONT_SLOT_COUNT][TORIRS_CHROME_SCALE_Q_MAX + 1];
+static int* g_dbg_adv_q[TORIRS_CHROME_FONT_SLOT_COUNT][TORIRS_CHROME_SCALE_Q_MAX + 1];
+
+/* A new, unfilled (slot, q) table; dbg_adv_q_publish names it once filled,
+ * so a reader never sees one half written. */
+static int*
+dbg_adv_q_new(void)
+{
+    int* table = ToriMem_Alloc(ToriMem_Ui(), 256 * sizeof(int));
+    assert(table);
+    return table;
+}
+
+static int const*
+dbg_adv_q_publish(int slot, int q, int* table)
+{
+    assert(table);
+    /* Two measurers filled the same table: both hold the same numbers. */
+    if( g_dbg_adv_q[slot][q] )
+    {
+        ToriMem_Free(ToriMem_Ui(), table);
+        return g_dbg_adv_q[slot][q];
+    }
+    g_dbg_adv_q[slot][q] = table;
+    return table;
+}
+
+void
+ToriRSChrome_AdvanceTablesFree(void)
+{
+    for( int s = 0; s < TORIRS_CHROME_FONT_SLOT_COUNT; s++ )
+        for( int q = 0; q <= TORIRS_CHROME_SCALE_Q_MAX; q++ )
+        {
+            ToriMem_Free(ToriMem_Ui(), g_dbg_adv_q[s][q]);
+            g_dbg_adv_q[s][q] = NULL;
+        }
+}
 
 /* The UI tables' first entry is the space: a byte with no glyph slot reads it. */
 _Static_assert(ToriRSChromeUiFont_FIRST_BYTE == ' ', "the UI advance tables start at the space");
@@ -1129,13 +1166,14 @@ dbg_advance_table(int font_slot, int q)
      * game tables. */
     if( dbg_ui_face(font_slot) )
     {
-        if( !g_dbg_adv_q_ready[font_slot][q] )
+        if( !g_dbg_adv_q[font_slot][q] )
         {
             struct DbgUiFace const* face = dbg_ui_face(font_slot);
+            int* table = dbg_adv_q_new();
             for( int c = 0; c < 256; c++ )
-                g_dbg_adv_q[font_slot][q][c] = dbg_ui_advance_px(
+                table[c] = dbg_ui_advance_px(
                     face, q, ToriRSChrome_FontAdvanceUnits(font_slot, (unsigned char)c));
-            g_dbg_adv_q_ready[font_slot][q] = 1;
+            return dbg_adv_q_publish(font_slot, q, table);
         }
         return g_dbg_adv_q[font_slot][q];
     }
@@ -1145,12 +1183,13 @@ dbg_advance_table(int font_slot, int q)
     slot = font_slot == TORIRS_CHROME_FONT_MENU || font_slot == TORIRS_CHROME_FONT_BODY
                ? font_slot
                : TORIRS_CHROME_FONT_SMALL;
-    if( !g_dbg_adv_q_ready[slot][q] )
+    if( !g_dbg_adv_q[slot][q] )
     {
         int const* base = dbg_tier_advance_table(slot, 1);
+        int* table = dbg_adv_q_new();
         for( int c = 0; c < 256; c++ )
-            g_dbg_adv_q[slot][q][c] = ToriRSChrome_ScalePx(q, base[c]);
-        g_dbg_adv_q_ready[slot][q] = 1;
+            table[c] = ToriRSChrome_ScalePx(q, base[c]);
+        return dbg_adv_q_publish(slot, q, table);
     }
     return g_dbg_adv_q[slot][q];
 }

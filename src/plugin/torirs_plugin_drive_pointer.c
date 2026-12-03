@@ -1544,14 +1544,15 @@ drive_pointer_world_element(
  * them, and its config's op row; the packet is the OPLOC scriptrun's
  * d_world_op sends for it (app_plugin_loc_op_at).
  */
-static enum DriveResult
-drive_pointer_pending_loc_op(struct App* app, int id, int option)
+enum
 {
-    enum
-    {
-        DRIVE_POINTER_LOC_ROWS = 8192
-    };
-    static struct DriveLocRow rows[DRIVE_POINTER_LOC_ROWS];
+    DRIVE_POINTER_LOC_ROWS = 8192
+};
+
+/* drive_pointer_pending_loc_op's work, the scene's locs listed into `rows`. */
+static enum DriveResult
+drive_pointer_pending_loc_op_with(struct App* app, int id, int option, struct DriveLocRow* rows)
+{
     struct ToriRS_Location* cfg;
     enum DriveResult result;
     int count = 0;
@@ -1581,6 +1582,19 @@ drive_pointer_pending_loc_op(struct App* app, int id, int option)
     if( !app_plugin_loc_op_at(app, id, rows[i].tile_x, rows[i].tile_z, option) )
         return DRIVE_NOT_FOUND;
     return DRIVE_OK;
+}
+
+static enum DriveResult
+drive_pointer_pending_loc_op(struct App* app, int id, int option)
+{
+    /* Per press (8192 rows), not a static every process carries. */
+    struct DriveLocRow* rows = ToriMem_Alloc(ToriMem_Plugins(), DRIVE_POINTER_LOC_ROWS * sizeof(*rows));
+    enum DriveResult result;
+
+    assert(rows);
+    result = drive_pointer_pending_loc_op_with(app, id, option, rows);
+    ToriMem_Free(ToriMem_Plugins(), rows);
+    return result;
 }
 
 /*

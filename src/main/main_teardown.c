@@ -1,4 +1,6 @@
 #include "main/main_internal.h"
+#include "ui/torirs_chrome_bake.h"
+#include "ui/uitree_debug_overlay.h"
 
 /** Every exit from main goes through here: the app frees what it owns, then
  *  ToriMem ends every group still live and reports what was not freed. */
@@ -18,6 +20,10 @@ MainTeardown_Shutdown(struct MainHost* host, struct App* a)
 #if defined(TORIRS_CHROME_SURFACE_SDL)
     ToriRSChromeExec_SdlSurfaceShutdown();
 #endif
+    /* Every chrome is gone: the bake's scales and the advance tables, made
+     * the first time each scale was drawn or measured at. */
+    ToriRSChromeBake_Shutdown();
+    ToriRSChrome_AdvanceTablesFree();
     ToriDraw_NormalsPoolDrain();
     ToriMem_Free(ToriMem_Process(), host->harness.sim_pixels);
     host->harness.sim_pixels = NULL;

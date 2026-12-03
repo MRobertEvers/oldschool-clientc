@@ -3888,13 +3888,14 @@ d3d9_reclassify_texture_faces(
     int tex_id,
     bool animated);
 
+/* d3d9_load_texture_object's work, the texels decoded into `rgba` (one tile). */
 static bool
-d3d9_load_texture_object(
+d3d9_load_texture_object_with(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int tex_id,
-    const struct ToriDraw_Texture* texture)
+    const struct ToriDraw_Texture* texture,
+    uint8_t* rgba)
 {
-    static uint8_t rgba[TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u];
     if( !renderer->device || tex_id < 0 || tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY ||
         !texture || !texture->texels )
         return false;
@@ -3930,6 +3931,23 @@ d3d9_load_texture_object(
         d3d9_reclassify_texture_faces(renderer, tex_id, false);
         return true;
     }
+}
+
+static bool
+d3d9_load_texture_object(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int tex_id,
+    const struct ToriDraw_Texture* texture)
+{
+    /* One tile of RGBA per texture load (64 KB), not a static every process
+     * carries whether or not it ever starts this renderer. */
+    uint8_t* rgba = ToriMem_Alloc(ToriMem_Renderer(), TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u);
+    bool loaded;
+
+    assert(rgba);
+    loaded = d3d9_load_texture_object_with(renderer, tex_id, texture, rgba);
+    ToriMem_Free(ToriMem_Renderer(), rgba);
+    return loaded;
 }
 
 static int
@@ -3975,8 +3993,9 @@ d3d9_texture_standalone(
     int tex_id,
     IDirect3DTexture9** destination)
 {
-    static uint8_t rgba[TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u];
     struct ToriDraw_Texture* texture;
+    uint8_t* rgba;
+    bool loaded;
     assert(destination);
     if( *destination )
         return true;
@@ -3987,9 +4006,14 @@ d3d9_texture_standalone(
         &ToriDraw_SceneTexState(renderer->scene)->texture_map, tex_id);
     if( !texture || !texture->texels )
         return false;
+    /* Per upload (once per texture), not a 64 KB static. */
+    rgba = ToriMem_Alloc(ToriMem_Renderer(), TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u);
+    assert(rgba);
     d3d9_decode_texture_rgba(texture, TRSPK_ATLAS_TILE, rgba);
-    return d3d9_upload_rgba_texture(
+    loaded = d3d9_upload_rgba_texture(
         renderer, destination, rgba, TRSPK_ATLAS_TILE, TRSPK_ATLAS_TILE);
+    ToriMem_Free(ToriMem_Renderer(), rgba);
+    return loaded;
 }
 
 static void
@@ -7372,7 +7396,8 @@ struct ToriPlatformWin32_Renderer_D3D9*
 ToriPlatformWin32_Renderer_D3D9_New(int width, int height)
 {
     struct ToriPlatformWin32_Renderer_D3D9* renderer;
-    static uint8_t white_tile[TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u];
+    uint8_t* white_tile;
+    bool white_ok;
     uint32_t group;
     int texture;
     if( width <= 0 || height <= 0 )
@@ -7429,15 +7454,20 @@ ToriPlatformWin32_Renderer_D3D9_New(int width, int height)
         ToriPlatformWin32_Renderer_D3D9_Free(renderer);
         return NULL;
     }
-    memset(white_tile, 0xff, sizeof(white_tile));
-    if( !trspk_atlas_grid_insert_at(
-            &renderer->atlas,
-            0u,
-            white_tile,
-            TRSPK_ATLAS_TILE * 4u,
-            TRSPK_ATLAS_TILE,
-            TRSPK_ATLAS_TILE,
-            NULL) )
+    /* Once per renderer start: made here, not a 64 KB static. */
+    white_tile = ToriMem_Alloc(ToriMem_Renderer(), TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u);
+    assert(white_tile);
+    memset(white_tile, 0xff, TRSPK_ATLAS_TILE * TRSPK_ATLAS_TILE * 4u);
+    white_ok = trspk_atlas_grid_insert_at(
+        &renderer->atlas,
+        0u,
+        white_tile,
+        TRSPK_ATLAS_TILE * 4u,
+        TRSPK_ATLAS_TILE,
+        TRSPK_ATLAS_TILE,
+        NULL);
+    ToriMem_Free(ToriMem_Renderer(), white_tile);
+    if( !white_ok )
     {
         ToriPlatformWin32_Renderer_D3D9_Free(renderer);
         return NULL;

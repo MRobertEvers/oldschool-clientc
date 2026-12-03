@@ -687,10 +687,10 @@ loc_changes_carry_over(
     struct App* app,
     int view)
 {
-    /* ~54 KB: static, not on a web build's 64 KB stack. One App per process,
-     * and nothing below re-enters this. */
-    static struct World_LocChange standing[WORLD_LOC_CHANGE_MAX];
-    static struct Task_LocChangeContinuation* older[WORLD_LOC_CHANGE_MAX];
+    /* Too big for a web build's 64 KB stack, and needed once per rebuild:
+     * made here and freed before returning, not charged to every process. */
+    struct World_LocChange* standing;
+    struct Task_LocChangeContinuation** older;
     struct RS_LocHost const host = loc_host(app);
     struct World* world;
     unsigned const tick = RS_ServerTick_Serial(&app->server_tick);
@@ -701,6 +701,10 @@ loc_changes_carry_over(
     assert(app);
     world = WorldviewRegistry_Get(&app->worldviews, view)->world;
     assert(world);
+    standing = ToriMem_Alloc(ToriMem_Scene(), WORLD_LOC_CHANGE_MAX * sizeof(*standing));
+    assert(standing);
+    older = ToriMem_Alloc(ToriMem_Scene(), WORLD_LOC_CHANGE_MAX * sizeof(*older));
+    assert(older);
     count = World_LocChangesTakeStanding(world, standing, WORLD_LOC_CHANGE_MAX);
     /* The changes made for the old scene, taken and cancelled before any is
      * added: they were made for the old scene whether or not their tile is
@@ -738,6 +742,8 @@ loc_changes_carry_over(
             carried->carried = 1;
         }
     }
+    ToriMem_Free(ToriMem_Scene(), standing);
+    ToriMem_Free(ToriMem_Scene(), older);
     app->loc_task_serial++;
 }
 /* ---- TASK_LOCSEQBIND ------------------------------------------------------ */

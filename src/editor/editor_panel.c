@@ -1155,7 +1155,20 @@ panel_scatter_set(
 /** The Roughen stroke in hand: what it has pushed each tile, so the stroke
  *  lays its relief once however many times the brush crosses a tile. One
  *  pointer, one stroke at a time. */
-static struct Editor_RoughenStroke g_roughen_stroke;
+static struct Editor_RoughenStroke* g_roughen_stroke;
+
+/* Made zeroed (count 0: the next dab begins a stroke) on the first Roughen
+ * dab and kept: ~96 KB no process pays for until it roughens. */
+static struct Editor_RoughenStroke*
+roughen_stroke(void)
+{
+    if( !g_roughen_stroke )
+    {
+        g_roughen_stroke = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*g_roughen_stroke));
+        assert(g_roughen_stroke);
+    }
+    return g_roughen_stroke;
+}
 
 int
 Editor_PanelApplyToolAt(
@@ -1241,9 +1254,9 @@ Editor_PanelApplyToolAt(
              * pushed each tile (edpanel_ops.h Editor_RoughenStroke). Every
              * stroke draws from a seed of its own (the press moves it on),
              * so a new seed is a new stroke. */
-            if( g_roughen_stroke.seed != op.noise_seed || g_roughen_stroke.count == 0 )
-                Editor_RoughenStrokeBegin(&g_roughen_stroke, op.noise_seed);
-            op.noise_stroke = &g_roughen_stroke;
+            if( roughen_stroke()->seed != op.noise_seed || roughen_stroke()->count == 0 )
+                Editor_RoughenStrokeBegin(roughen_stroke(), op.noise_seed);
+            op.noise_stroke = roughen_stroke();
         }
         op.paint_mix = ui->tools.paint_mix;
         op.tool = ui->tools.tool;
@@ -1302,7 +1315,7 @@ Editor_PanelApplyToolAt(
             /* What the stroke has now pushed: only when the authority took
              * the edit (a refused one moved nothing). */
             if( op.tool == EDITOR_TOOL_NOISE && applied > 0 )
-                Editor_RoughenStrokeNote(&g_roughen_stroke, &op, commands, count);
+                Editor_RoughenStrokeNote(roughen_stroke(), &op, commands, count);
             return applied;
         }
     }

@@ -119,6 +119,7 @@ struct PluginConfigSlot
 struct PluginV2Instance;
 static void plugin_v2_init(struct PluginContext* ctx);
 static void plugin_v2_shutdown(struct PluginContext* ctx);
+static void plugin_v2_polygon_scratch_free(void);
 static int plugin_v2_has_event_callback(
     struct ToriRS_PluginDef const* def,
     enum PluginCallbackKind event);
@@ -6248,6 +6249,7 @@ PluginHost_Free(struct ToriRS_PluginHost* host)
     }
     for( int i = host->asset_count - 1; i >= 0; i-- )
         plugin_asset_drop(host, &host->assets[i]);
+    plugin_v2_polygon_scratch_free();
     for( int i = 0; i < TORIRS_PLUGIN_IMAGES_MAX; i++ )
         plugin_image_drop(host, i);
     for( int i = 0; i < TORIRS_PLUGIN_MODELS_MAX; i++ )

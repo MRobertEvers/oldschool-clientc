@@ -56,7 +56,10 @@ struct ProcTexGenerator
 
 extern int32_t PROCTEX_SINE[256];
 extern int32_t PROCTEX_COSINE[256];
-extern int8_t PROCTEX_INV_SQRT[32896];
+/* PROCTEX_INV_SQRT_COUNT entries, made by the first generator
+ * (ProcTexGenerator_New); ProcTexGenerator_Shutdown frees it. */
+#define PROCTEX_INV_SQRT_COUNT 32896
+extern int8_t* PROCTEX_INV_SQRT;
 
 static inline int32_t
 proctex_clamp_i(int32_t value, int32_t lo, int32_t hi)
@@ -130,6 +133,10 @@ proctex_next_int_jagex(struct proctex_jrand* r, int32_t bound)
 
 const int8_t*
 proctex_permutations(uint8_t seed);
+
+/* Frees the permutation tables proctex_permutations made. */
+void
+proctex_permutations_free(void);
 
 bool
 proctex_eval(struct ProcTexGenerator* gen, int op_index, int line);

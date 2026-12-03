@@ -650,7 +650,34 @@ struct AppLocVarpIndex
     uint32_t bits[APP_LOC_VARP_BITS / 32];
 };
 
-static struct AppLocVarpIndex s_loc_varp_index[WORLDVIEW_MAX];
+/* One per view, made the first time that view's locs are walked for a varp
+ * (a process with one view pays for one); freed by app_loc_varp_index_free. */
+static struct AppLocVarpIndex* s_loc_varp_index[WORLDVIEW_MAX];
+
+static struct AppLocVarpIndex*
+app_loc_varp_index_of(int view)
+{
+    assert(view >= 0);
+    assert(view < WORLDVIEW_MAX);
+    if( !s_loc_varp_index[view] )
+    {
+        /* Zeroed: state 0, "not built". */
+        s_loc_varp_index[view] =
+            ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*s_loc_varp_index[view]));
+        assert(s_loc_varp_index[view]);
+    }
+    return s_loc_varp_index[view];
+}
+
+void
+app_loc_varp_index_free(void)
+{
+    for( int i = 0; i < WORLDVIEW_MAX; ++i )
+    {
+        ToriMem_Free(ToriMem_Scene(), s_loc_varp_index[i]);
+        s_loc_varp_index[i] = NULL;
+    }
+}
 
 static void
 app_loc_varp_index_note(
@@ -751,7 +778,7 @@ app_varp_refresh_view_loc_transforms(
         } pending[MAX_REFRESH];
         int n = 0;
         struct World_EntityPool* pool = &world->entities.scenery;
-        struct AppLocVarpIndex* index = &s_loc_varp_index[view];
+        struct AppLocVarpIndex* index = app_loc_varp_index_of(view);
         struct WorldBuilder* index_builder =
             WorldviewRegistry_Get(&app->worldviews, view)->builder;
         int const index_hidden = index_builder ? WorldBuilder_HiddenLocCount(index_builder) : 0;

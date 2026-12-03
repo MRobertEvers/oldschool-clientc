@@ -12,7 +12,7 @@
  */
 int32_t PROCTEX_SINE[256];
 int32_t PROCTEX_COSINE[256];
-int8_t PROCTEX_INV_SQRT[32896];
+int8_t* PROCTEX_INV_SQRT;
 static bool proctex_tables_ready = false;
 
 static void
@@ -20,6 +20,10 @@ proctex_init_trig(void)
 {
     if( proctex_tables_ready )
         return;
+    /* Made with the first generator, not a 32 KB static: a revision with no
+     * procedural textures never asks. */
+    PROCTEX_INV_SQRT = ToriMem_Alloc(ToriMem_Render(), PROCTEX_INV_SQRT_COUNT);
+    assert(PROCTEX_INV_SQRT);
     for( int i = 0; i < 256; i++ )
     {
         double d = ((double)i / 255.0) * 6.283185307179586;
@@ -184,6 +188,15 @@ ProcTexGenerator_Free(struct ProcTexGenerator* gen)
     ToriMem_Free(ToriMem_Render(), gen->h_gradient);
     ToriMem_Free(ToriMem_Render(), gen->v_gradient);
     ToriMem_Free(ToriMem_Render(), gen);
+}
+
+void
+ProcTexGenerator_Shutdown(void)
+{
+    ToriMem_Free(ToriMem_Render(), PROCTEX_INV_SQRT);
+    PROCTEX_INV_SQRT = NULL;
+    proctex_tables_ready = false;
+    proctex_permutations_free();
 }
 
 /* --- setup ----------------------------------------------------------------------------- */

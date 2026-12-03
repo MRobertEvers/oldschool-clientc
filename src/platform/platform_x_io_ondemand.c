@@ -1207,7 +1207,9 @@ struct OdTallyEntry
     long bytes;
 };
 
-static struct OdTallyEntry g_od_tally[OD_TALLY_MAX];
+/* Made when TORIRS_OD_STATS turns the tally on (od_tally_on), not a 64 KB
+ * static every process carries. */
+static struct OdTallyEntry* g_od_tally;
 static int g_od_tally_used;
 static long g_od_fetches;
 static long g_od_bytes;
@@ -1256,7 +1258,12 @@ od_tally_on(void)
     {
         on = getenv("TORIRS_OD_STATS") ? 1 : 0;
         if( on )
+        {
+            /* torimem-bare: read by the atexit report, after ToriMem_Shutdown's exit walk has ended every group; the process exit frees it */
+            g_od_tally = calloc(OD_TALLY_MAX, sizeof(*g_od_tally));
+            assert(g_od_tally);
             atexit(od_tally_report);
+        }
     }
     return on;
 }

@@ -65,6 +65,11 @@ ProcTexGenerator_New(
 void
 ProcTexGenerator_Free(struct ProcTexGenerator* gen);
 
+/** Frees the tables every generator shares (made by the first one). At exit,
+ *  with no generator alive. */
+void
+ProcTexGenerator_Shutdown(void);
+
 /**
  * Render `texture` into `out_argb` (size*size ARGB8888).
  *

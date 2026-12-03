@@ -14,6 +14,7 @@
 
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_catalog.h"
+#include "mem/torirs_mem.h"
 
 #include <ctype.h>
 #include <dirent.h>
@@ -1069,11 +1070,14 @@ acct_quests_load(struct acct_state* state)
     char path[ACCT_PATH_MAX];
     size_t length;
     char* text;
-    static struct ToriRSMapEdAcctQuest arms[ACCT_QUESTS_MAX];
+    /* Read once per process: made here, not a ~64 KB static. */
+    struct ToriRSMapEdAcctQuest* arms;
     int arm_count = 0;
 
     if( state->quests_loaded )
         return;
+    arms = ToriMem_Alloc(ToriMem_Editor(), ACCT_QUESTS_MAX * sizeof(*arms));
+    assert(arms);
     state->quests_loaded = 1;
     state->quest_count = 0;
     snprintf(path, sizeof(path), "%s/configs/all.dbrow", maped->content_dir);
@@ -1110,6 +1114,7 @@ acct_quests_load(struct acct_state* state)
         snprintf(row->constant, sizeof(row->constant), "%s", arms[a].constant);
         row->complete_value = -1;
     }
+    ToriMem_Free(ToriMem_Editor(), arms);
     snprintf(path, sizeof(path), "%s/server/scripts", maped->content_dir);
     acct_walk_constants(path, 0, acct_constants_visit, state);
     TORIRS_LOG("torirsmaped: accounts: %d quest row(s), %d with a ::complete arm\n", state->quest_count, arm_count);
@@ -3089,15 +3094,16 @@ acct_seed_play_save(
     return acct_make_save(state, live, fixture, file, user, pass, why, why_size);
 }
 
-/** ACCOUNT_SET / ACCOUNT_PLACE. */
+/* acct_handle_set's work, its cheat lines written into `cheats`. */
 static void
-acct_handle_set(
+acct_handle_set_with(
     struct acct_state* state,
     struct ToriRSMapEdSession* session,
     uint32_t request,
     const char* name,
     const char* key,
-    const char* value)
+    const char* value,
+    char (*cheats)[200])
 {
     struct ToriRSMapEd* maped = state->maped;
     char live[ACCT_PATH_MAX];
@@ -3105,7 +3111,6 @@ acct_handle_set(
     const struct ToriRSMapEdJobsPlayer* row;
     struct acct_values values;
     struct acct_edit edit;
-    static char cheats[ACCT_EDIT_CHEATS_MAX][200];
     int online;
     int seeded = 0;
 
@@ -3204,6 +3209,24 @@ acct_handle_set(
     ToriRSMapEd_AcctSaveFree(&values.save);
     acct_broadcast_view(state, NULL, file);
     acct_broadcast_list(state, NULL);
+}
+
+/** ACCOUNT_SET / ACCOUNT_PLACE. The cheat lines (~78 KB) are made per
+ *  request, not a static every process carries. */
+static void
+acct_handle_set(
+    struct acct_state* state,
+    struct ToriRSMapEdSession* session,
+    uint32_t request,
+    const char* name,
+    const char* key,
+    const char* value)
+{
+    char (*cheats)[200] = ToriMem_Calloc(ToriMem_Editor(), ACCT_EDIT_CHEATS_MAX, sizeof(*cheats));
+
+    assert(cheats);
+    acct_handle_set_with(state, session, request, name, key, value, cheats);
+    ToriMem_Free(ToriMem_Editor(), cheats);
 }
 
 /* ---- create, duplicate, delete, use -------------------------------------------- */

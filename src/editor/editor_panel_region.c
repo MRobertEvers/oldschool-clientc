@@ -30,6 +30,10 @@
 #define REGION_DISC_SEGMENTS 40
 
 static struct Editor_RegionTile* g_preview_tiles;
+/* The underlay dither's tile lists, made with the first underlay preview and
+ * kept like g_preview_tiles: a process that never previews pays nothing. */
+static int* g_preview_dither_xs;
+static int* g_preview_dither_zs;
 
 static int
 region_is_tool(int tool)
@@ -690,8 +694,17 @@ Editor_PanelRegionPreview(
         int const level = stroke->active ? stroke->level : stroke->hover_level;
         if( ui->tools.region_underlay )
         {
-            static int xs[EDITOR_REGION_SPAN_MAX * EDITOR_REGION_SPAN_MAX];
-            static int zs[EDITOR_REGION_SPAN_MAX * EDITOR_REGION_SPAN_MAX];
+            int* xs;
+            int* zs;
+            if( !g_preview_dither_xs )
+            {
+                g_preview_dither_xs = ToriMem_Alloc(ToriMem_Editor(), sizeof(int) * (size_t)room);
+                assert(g_preview_dither_xs);
+                g_preview_dither_zs = ToriMem_Alloc(ToriMem_Editor(), sizeof(int) * (size_t)room);
+                assert(g_preview_dither_zs);
+            }
+            xs = g_preview_dither_xs;
+            zs = g_preview_dither_zs;
             count = Editor_RegionDither(&grid, ui->tools.region_feather, ui->tools.region_seed, xs, zs, room);
             for( int i = 0; i < count; i++ )
             {

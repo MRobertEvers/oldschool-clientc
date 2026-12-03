@@ -413,6 +413,10 @@ int
 adapt_chat_filter_settings(MsgChatFilterSettings const* m, struct RevPacket* out);
 int
 adapt_friendlist_loaded(MsgFriendListLoaded const* m, struct RevPacket* out);
+/* Frees the decode pools the prep_* functions made on first use. At exit. */
+void
+ProtoAdapt_FreePools(void);
+
 void
 prep_update_friendlist(MsgUpdateFriendList* m);
 int

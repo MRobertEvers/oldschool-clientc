@@ -7,6 +7,7 @@
 #include "action_plan.h"
 
 #include "features/features.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <limits.h>
@@ -66,8 +67,6 @@ enum
     AP_NO_ROUTE = 1 << 20,
 };
 
-static struct ActionPlanNode g_ap_kept[ACTION_PLAN_H_MAX + 1][ACTION_PLAN_BEAM_MAX];
-static struct ActionPlanNode g_ap_cand[AP_CAND_MAX];
 static int g_ap_sorted[AP_CAND_MAX];
 static unsigned char g_ap_reserved[AP_CAND_MAX];
 static int g_ap_hash[AP_HASH];
@@ -210,12 +209,22 @@ enum
     AP_ROUTE_FILL_MAX = AP_ROUTE_HASH / 2,
 };
 
-static struct ApRoute g_ap_route[AP_ROUTE_HASH];
+/* The search's big tables (~1.4 MB): made by the first action_plan and kept
+ * (a solver plans every tick), so a process that never plans carries none of
+ * them -- the web lane, which links without LTO, carried every byte as .bss.
+ * action_plan_free ends them. */
+struct ApTables
+{
+    struct ActionPlanNode kept[ACTION_PLAN_H_MAX + 1][ACTION_PLAN_BEAM_MAX];
+    struct ActionPlanNode cand[AP_CAND_MAX];
+    struct ApRoute route[AP_ROUTE_HASH];
+    int route_x[COLLISION_SIZE * COLLISION_SIZE];
+    int route_z[COLLISION_SIZE * COLLISION_SIZE];
+};
+static struct ApTables* g_ap_tables;
 static int g_ap_route_fill;
 static int g_ap_route_floods;
 static int g_ap_route_nocache; /* test knob: 1 floods every call */
-static int g_ap_route_x[COLLISION_SIZE * COLLISION_SIZE];
-static int g_ap_route_z[COLLISION_SIZE * COLLISION_SIZE];
 
 static void
 ap_route_flood(struct CollisionMap* cm, const struct ActionPlanTarget* tg, int fx, int fz, int x, int z, struct ApRoute* r)
@@ -233,14 +242,14 @@ ap_route_flood(struct CollisionMap* cm, const struct ActionPlanTarget* tg, int f
     nearest.unbounded = 0;
     g_ap_route_floods++;
     steps = collision_map_route_tiles(
-        cm, x, z, fx, fz, &ap, &nearest, g_ap_route_x, g_ap_route_z, COLLISION_SIZE * COLLISION_SIZE, &used, &ax, &az);
+        cm, x, z, fx, fz, &ap, &nearest, g_ap_tables->route_x, g_ap_tables->route_z, COLLISION_SIZE * COLLISION_SIZE, &used, &ax, &az);
     r->n = 0;
     r->len = steps < 0 ? AP_NO_ROUTE : steps;
     r->straight = 1;
     for( i = 1; i < steps; i++ )
     {
-        int dx0 = g_ap_route_x[0] - x, dz0 = g_ap_route_z[0] - z;
-        if( g_ap_route_x[i] - g_ap_route_x[i - 1] != dx0 || g_ap_route_z[i] - g_ap_route_z[i - 1] != dz0 )
+        int dx0 = g_ap_tables->route_x[0] - x, dz0 = g_ap_tables->route_z[0] - z;
+        if( g_ap_tables->route_x[i] - g_ap_tables->route_x[i - 1] != dx0 || g_ap_tables->route_z[i] - g_ap_tables->route_z[i - 1] != dz0 )
         {
             r->straight = 0;
             break;
@@ -248,8 +257,8 @@ ap_route_flood(struct CollisionMap* cm, const struct ActionPlanTarget* tg, int f
     }
     for( i = 0; i < steps && i < 2; i++ )
     {
-        r->tx[i] = g_ap_route_x[i];
-        r->tz[i] = g_ap_route_z[i];
+        r->tx[i] = g_ap_tables->route_x[i];
+        r->tz[i] = g_ap_tables->route_z[i];
         r->n++;
     }
 }
@@ -267,22 +276,22 @@ ap_route(struct CollisionMap* cm, const struct ActionPlanTarget* tg, int fx, int
     h = ((unsigned)x * 73856093u ^ (unsigned)z * 19349663u ^ (unsigned)fx * 83492791u ^ (unsigned)fz * 2654435761u ^
          (unsigned)tg->size * 40503u) &
         (AP_ROUTE_HASH - 1);
-    while( g_ap_route[h].used )
+    while( g_ap_tables->route[h].used )
     {
-        const struct ApRoute* r = &g_ap_route[h];
+        const struct ApRoute* r = &g_ap_tables->route[h];
         if( r->x == x && r->z == z && r->fx == fx && r->fz == fz && r->size == tg->size )
             return r;
         h = (h + 1) & (AP_ROUTE_HASH - 1);
     }
-    g_ap_route[h].used = 1;
-    g_ap_route[h].x = x;
-    g_ap_route[h].z = z;
-    g_ap_route[h].fx = fx;
-    g_ap_route[h].fz = fz;
-    g_ap_route[h].size = tg->size;
-    ap_route_flood(cm, tg, fx, fz, x, z, &g_ap_route[h]);
+    g_ap_tables->route[h].used = 1;
+    g_ap_tables->route[h].x = x;
+    g_ap_tables->route[h].z = z;
+    g_ap_tables->route[h].fx = fx;
+    g_ap_tables->route[h].fz = fz;
+    g_ap_tables->route[h].size = tg->size;
+    ap_route_flood(cm, tg, fx, fz, x, z, &g_ap_tables->route[h]);
     g_ap_route_fill++;
-    return &g_ap_route[h];
+    return &g_ap_tables->route[h];
 }
 
 /* One step's risk: (h - k + 1), to the rule or the hp half; the first of
@@ -660,8 +669,8 @@ ap_better(const struct ActionPlanNode* a, const struct ActionPlanNode* b)
 static int
 ap_cmp(const void* pa, const void* pb)
 {
-    const struct ActionPlanNode* a = &g_ap_cand[*(const int*)pa];
-    const struct ActionPlanNode* b = &g_ap_cand[*(const int*)pb];
+    const struct ActionPlanNode* a = &g_ap_tables->cand[*(const int*)pa];
+    const struct ActionPlanNode* b = &g_ap_tables->cand[*(const int*)pb];
     if( ap_better(a, b) )
         return -1;
     if( ap_better(b, a) )
@@ -851,7 +860,7 @@ ap_child(const struct ActionPlanNode* base, int parent, int* cand_n)
 {
     struct ActionPlanNode* n;
     assert(*cand_n < AP_CAND_MAX);
-    n = &g_ap_cand[*cand_n];
+    n = &g_ap_tables->cand[*cand_n];
     *n = *base;
     n->parent = parent;
     n->mid_x = -1;
@@ -885,6 +894,11 @@ action_plan(
     assert(cm);
     assert(spec);
     assert(out);
+    if( !g_ap_tables )
+    {
+        g_ap_tables = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*g_ap_tables));
+        assert(g_ap_tables);
+    }
     assert(spec->h >= 1);
     assert(spec->h <= ACTION_PLAN_H_MAX);
     assert(spec->beam >= 1);
@@ -961,7 +975,7 @@ action_plan(
         assert(spec->marks[i].r >= 0);
     }
 
-    memset(g_ap_route, 0, sizeof(g_ap_route));
+    memset(g_ap_tables->route, 0, sizeof(g_ap_tables->route));
     g_ap_route_fill = 0;
     g_ap_route_floods = 0;
     ap_pending_init(spec);
@@ -969,7 +983,7 @@ action_plan(
     g_ap_move_cost = spec->move_cost;
     memset(out, 0, sizeof(*out));
     {
-        struct ActionPlanNode* root = &g_ap_kept[0][0];
+        struct ActionPlanNode* root = &g_ap_tables->kept[0][0];
         memset(root, 0, sizeof(*root));
         root->x = spec->src_x;
         root->z = spec->src_z;
@@ -999,7 +1013,7 @@ action_plan(
         int cand_n = 0;
         for( i = 0; i < kept_n; i++ )
         {
-            const struct ActionPlanNode* from = &g_ap_kept[k - 1][i];
+            const struct ActionPlanNode* from = &g_ap_tables->kept[k - 1][i];
             struct ActionPlanNode base = *from;
             struct ActionPlanNode* n;
             int h;
@@ -1175,7 +1189,7 @@ action_plan(
         assert(cand_n > 0);
         if( g_ap_pending_n > 0 || g_ap_pend_zone_n > 0 || g_ap_pend_chasers )
             for( i = 0; i < cand_n; i++ )
-                ap_lookahead(&g_ap_cand[i], spec, k);
+                ap_lookahead(&g_ap_tables->cand[i], spec, k);
         for( i = 0; i < cand_n; i++ )
             g_ap_sorted[i] = i;
         qsort(g_ap_sorted, (size_t)cand_n, sizeof(int), ap_cmp);
@@ -1196,16 +1210,16 @@ action_plan(
                 best_cost[c] = best_left[c] = -1;
             for( i = 0; i < cand_n; i++ )
             {
-                const struct ActionPlanNode* n = &g_ap_cand[g_ap_sorted[i]];
+                const struct ActionPlanNode* n = &g_ap_tables->cand[g_ap_sorted[i]];
                 g_ap_reserved[g_ap_sorted[i]] = 0;
-                if( n->slack != INT_MAX && (best_slack < 0 || n->slack > g_ap_cand[best_slack].slack) )
+                if( n->slack != INT_MAX && (best_slack < 0 || n->slack > g_ap_tables->cand[best_slack].slack) )
                     best_slack = g_ap_sorted[i];
                 if( n->inter < 0 )
                     continue;
                 if( best_cost[n->inter] < 0 )
                     best_cost[n->inter] = g_ap_sorted[i];
                 if( n->chase_left >= 0 &&
-                    (best_left[n->inter] < 0 || n->chase_left < g_ap_cand[best_left[n->inter]].chase_left) )
+                    (best_left[n->inter] < 0 || n->chase_left < g_ap_tables->cand[best_left[n->inter]].chase_left) )
                     best_left[n->inter] = g_ap_sorted[i];
             }
             for( c = 0; c < spec->n_targets; c++ )
@@ -1232,7 +1246,7 @@ action_plan(
             kept_n = 0;
             for( i = 0; i < cand_n && kept_n < spec->beam; i++ )
             {
-                const struct ActionPlanNode* n = &g_ap_cand[g_ap_sorted[i]];
+                const struct ActionPlanNode* n = &g_ap_tables->cand[g_ap_sorted[i]];
                 int reserved = g_ap_reserved[g_ap_sorted[i]];
                 unsigned hh;
                 int dup = 0;
@@ -1241,7 +1255,7 @@ action_plan(
                 hh = ap_hash_state(n, spec, t);
                 while( g_ap_hash[hh] >= 0 )
                 {
-                    if( ap_same_state(&g_ap_kept[k][g_ap_hash[hh]], n, spec, t) )
+                    if( ap_same_state(&g_ap_tables->kept[k][g_ap_hash[hh]], n, spec, t) )
                     {
                         dup = 1;
                         break;
@@ -1253,7 +1267,7 @@ action_plan(
                 if( dup )
                     continue;
                 g_ap_hash[hh] = kept_n;
-                g_ap_kept[k][kept_n] = *n;
+                g_ap_tables->kept[k][kept_n] = *n;
                 kept_n++;
             }
         }
@@ -1261,10 +1275,10 @@ action_plan(
     /* the best leaf, and its path back to the root */
     best = 0;
     for( i = 1; i < kept_n; i++ )
-        if( ap_better(&g_ap_kept[spec->h][i], &g_ap_kept[spec->h][best]) )
+        if( ap_better(&g_ap_tables->kept[spec->h][i], &g_ap_tables->kept[spec->h][best]) )
             best = i;
     {
-        const struct ActionPlanNode* leaf = &g_ap_kept[spec->h][best];
+        const struct ActionPlanNode* leaf = &g_ap_tables->kept[spec->h][best];
         out->n = spec->h;
         out->risk = leaf->risk;
         out->loss = leaf->loss;
@@ -1289,7 +1303,7 @@ action_plan(
     out->routes = g_ap_route_floods;
     for( k = spec->h; k >= 1; k-- )
     {
-        const struct ActionPlanNode* n = &g_ap_kept[k][best];
+        const struct ActionPlanNode* n = &g_ap_tables->kept[k][best];
         out->path_x[k - 1] = n->x;
         out->path_z[k - 1] = n->z;
         out->mid_x[k - 1] = n->mid_x;
@@ -1630,15 +1644,21 @@ struct YlChain
     int a, m, b, step, len;
 };
 
-static struct YlChain g_yl_all[YELLOW_ALL_MAX];
-static int g_yl_through[YELLOW_POOLS_MAX][YELLOW_ALL_MAX];
+/* yellow_chains' tables (~1.2 MB), made by its first call and kept;
+ * action_plan_free ends them. */
+struct YlTables
+{
+    struct YlChain all[YELLOW_ALL_MAX];
+    int through[YELLOW_POOLS_MAX][YELLOW_ALL_MAX];
+};
+static struct YlTables* g_yl_tables;
 static int g_yl_through_n[YELLOW_POOLS_MAX];
 
 static int
 yl_len_lt(int x, int y, const void* ud)
 {
     (void)ud;
-    return g_yl_all[x].len < g_yl_all[y].len;
+    return g_yl_tables->all[x].len < g_yl_tables->all[y].len;
 }
 
 static struct
@@ -1676,13 +1696,13 @@ yl_rec(int cost, int left)
         return;
     for( k = 0; k < g_yl_through_n[p]; k++ )
     {
-        const struct YlChain* c = &g_yl_all[g_yl_through[p][k]];
+        const struct YlChain* c = &g_yl_tables->all[g_yl_tables->through[p][k]];
         g_yl.work++;
         if( c->step <= g_yl.hop && !g_yl.used[c->a] && !g_yl.used[c->m] && !g_yl.used[c->b] )
         {
             g_yl.used[c->a] = g_yl.used[c->m] = g_yl.used[c->b] = 1;
             assert(g_yl.ncur < YELLOW_CHAINS_MAX);
-            g_yl.cur[g_yl.ncur++] = g_yl_through[p][k];
+            g_yl.cur[g_yl.ncur++] = g_yl_tables->through[p][k];
             yl_rec(cost + c->len, left - 1);
             g_yl.ncur--;
             g_yl.used[c->a] = g_yl.used[c->m] = g_yl.used[c->b] = 0;
@@ -1699,6 +1719,11 @@ yellow_chains(const int* px, const int* pz, int np, int n, int hop0, int top, in
     assert(pz);
     assert(out);
     assert(hop_out);
+    if( !g_yl_tables )
+    {
+        g_yl_tables = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*g_yl_tables));
+        assert(g_yl_tables);
+    }
     assert(np >= 0);
     assert(np <= YELLOW_POOLS_MAX);
     assert(n >= 1);
@@ -1714,20 +1739,20 @@ yellow_chains(const int* px, const int* pz, int np, int n, int hop0, int top, in
                 for( b = a + 1; b < np; b++ )
                     if( b != m && d[m][b] <= top )
                     {
-                        struct YlChain* c = &g_yl_all[nall];
+                        struct YlChain* c = &g_yl_tables->all[nall];
                         assert(nall < YELLOW_ALL_MAX);
                         c->a = a;
                         c->m = m;
                         c->b = b;
                         c->step = d[a][m] > d[m][b] ? d[a][m] : d[m][b];
                         c->len = d[a][m] + d[m][b];
-                        g_yl_through[a][g_yl_through_n[a]++] = nall;
-                        g_yl_through[m][g_yl_through_n[m]++] = nall;
-                        g_yl_through[b][g_yl_through_n[b]++] = nall;
+                        g_yl_tables->through[a][g_yl_through_n[a]++] = nall;
+                        g_yl_tables->through[m][g_yl_through_n[m]++] = nall;
+                        g_yl_tables->through[b][g_yl_through_n[b]++] = nall;
                         nall++;
                     }
     for( i = 0; i < np; i++ )
-        lua_sort(g_yl_through[i], g_yl_through_n[i], yl_len_lt, NULL);
+        lua_sort(g_yl_tables->through[i], g_yl_through_n[i], yl_len_lt, NULL);
     for( hop = hop0; hop <= top; hop++ )
     {
         memset(&g_yl, 0, sizeof(g_yl));
@@ -1739,7 +1764,7 @@ yellow_chains(const int* px, const int* pz, int np, int n, int hop0, int top, in
         {
             for( i = 0; i < g_yl.nbest; i++ )
             {
-                const struct YlChain* c = &g_yl_all[g_yl.best[i]];
+                const struct YlChain* c = &g_yl_tables->all[g_yl.best[i]];
                 out[i][0] = c->a;
                 out[i][1] = c->m;
                 out[i][2] = c->b;
@@ -1850,11 +1875,14 @@ tn_cmp(const void* pa, const void* pb)
 int
 tiles_nearest(int fx, int fz, const int* tx, const int* tz, int n, int max_d, int cap, int* out)
 {
-    static struct TnKey keys[8192];
+    /* Per call, sized to the tiles asked about: not a 128 KB static. */
+    struct TnKey* keys;
     int i, k = 0;
     assert(n >= 0);
     assert(n <= 8192);
     assert(out || cap == 0);
+    keys = ToriMem_Alloc(ToriMem_Process(), (size_t)(n > 0 ? n : 1) * sizeof(*keys));
+    assert(keys);
     for( i = 0; i < n; i++ )
     {
         int d = yl_cheb(tx[i], tz[i], fx, fz);
@@ -1872,6 +1900,7 @@ tiles_nearest(int fx, int fz, const int* tx, const int* tz, int n, int max_d, in
         k = cap;
     for( i = 0; i < k; i++ )
         out[i] = keys[i].i;
+    ToriMem_Free(ToriMem_Process(), keys);
     return k;
 }
 
@@ -2051,4 +2080,13 @@ sote_guard(const struct SoteGuardSpec* s, int* out_x, int* out_z, int* out_t, in
     }
 #undef SG_FORBID
     return n;
+}
+
+void
+action_plan_free(void)
+{
+    ToriMem_Free(ToriMem_Process(), g_ap_tables);
+    g_ap_tables = NULL;
+    ToriMem_Free(ToriMem_Process(), g_yl_tables);
+    g_yl_tables = NULL;
 }

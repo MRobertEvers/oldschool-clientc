@@ -25,6 +25,7 @@
 #include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanels.h"
 #include "engine/world_builder/edit/world_edit.h"
+#include "mem/torirs_mem.h"
 #include "engine/world_builder/scenery_element.h"
 
 /* ---- the editor's previews: what the next click will touch ----------------- */
@@ -822,14 +823,25 @@ app_overlay_editor_wall_edge(
 static void
 app_overlay_build_editor_path(struct App* app)
 {
-    static struct Editor_PathTile tiles[EDITOR_PATH_SPAN_MAX * 8];
+    enum
+    {
+        PATH_TILES = EDITOR_PATH_SPAN_MAX * 8
+    };
+    /* Made on the first Path drag and kept (redrawn every frame of a drag):
+     * not a ~40 KB static a process that never paves carries. */
+    static struct Editor_PathTile* tiles;
     struct Editor_Panel const* panel = &app_map_editor_of(app)->editor_panel;
     int count;
     int drawn = 0;
 
     if( !app->world || !panel->path.active )
         return;
-    count = Editor_PanelPathPreview(panel, tiles, (int)(sizeof(tiles) / sizeof(tiles[0])));
+    if( !tiles )
+    {
+        tiles = ToriMem_Alloc(ToriMem_Editor(), PATH_TILES * sizeof(*tiles));
+        assert(tiles);
+    }
+    count = Editor_PanelPathPreview(panel, tiles, PATH_TILES);
     for( int pass = 0; pass < 2; pass++ )
         for( int i = 0; i < count && drawn < APP_EDITOR_PATH_PREVIEW_TILES; i++ )
         {

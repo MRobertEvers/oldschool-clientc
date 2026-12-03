@@ -404,6 +404,11 @@ action_plan_lookahead_enable(int on);
 void
 action_plan_route_cache_enable(int on);
 
+/* Frees the planner's tables (action_plan's and yellow_chains'), made by
+ * their first call and kept. At exit; NULL-safe when never made. */
+void
+action_plan_free(void);
+
 /* Returns 0 and fills `out`. Contract violations (source off the map, caps,
  * a target footprint off the map, a mark before now) are asserted. */
 int

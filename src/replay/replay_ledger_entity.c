@@ -119,10 +119,31 @@
 #define LEDGER_INFO_OPS 16384
 #define LEDGER_INFO_BYTES (1 << 18)
 
-/* The decode lists. One build or seek at a time per process, as the client's
- * own info lists are one per App. */
-static RsprotInfoOp g_ops[LEDGER_INFO_OPS];
-static uint8_t g_bytes[LEDGER_INFO_BYTES];
+/* The decode lists and NPC_INFO's rebuild scratch. Each entity state carries
+ * its own, made with it by ReplayLedger_EntityNew and freed with it: a
+ * process that never replays pays nothing for them. */
+struct LedgerDecode
+{
+    RsprotInfoOp ops[LEDGER_INFO_OPS];
+    uint8_t bytes[LEDGER_INFO_BYTES];
+    struct ReplayLedgerNpc old[REPLAY_LEDGER_MAX_NPCS];
+    int cleared[REPLAY_LEDGER_MAX_NPCS];
+};
+
+/* What ReplayLedger_EntityNew allocates: the state first, so a state pointer
+ * is this block's address. */
+struct LedgerEntityBlock
+{
+    struct ReplayEntityState state;
+    struct LedgerDecode decode;
+};
+
+static struct LedgerDecode*
+ledger_decode(struct ReplayEntityState* state)
+{
+    assert(state);
+    return &((struct LedgerEntityBlock*)(void*)state)->decode;
+}
 
 /* ReplayLedger_EntityStepChat's collection, while it steps (NULL otherwise). */
 static struct ReplayChatLine* g_chat_out;
@@ -365,7 +386,9 @@ player_info(
     int count;
     int cur = -1;
 
-    rsprot_info_list_init(&list, g_ops, LEDGER_INFO_OPS, g_bytes, LEDGER_INFO_BYTES);
+    struct LedgerDecode* d = ledger_decode(state);
+
+    rsprot_info_list_init(&list, d->ops, LEDGER_INFO_OPS, d->bytes, LEDGER_INFO_BYTES);
     count = ledger->player_read(&state->pi, ledger->rec->data + fr->offset, (int32_t)fr->length,
                                 &list);
     if( building )
@@ -698,8 +721,9 @@ npc_info(
     uint32_t f,
     int large)
 {
-    static struct ReplayLedgerNpc old[REPLAY_LEDGER_MAX_NPCS];
-    static int cleared[REPLAY_LEDGER_MAX_NPCS];
+    struct LedgerDecode* d = ledger_decode(state);
+    struct ReplayLedgerNpc* old = d->old;
+    int* cleared = d->cleared;
     RsprotInfoList list;
     int count;
     int old_count = state->npc_count;
@@ -709,7 +733,7 @@ npc_info(
     int fresh = 0;
     int revived = 0;
 
-    rsprot_info_list_init(&list, g_ops, LEDGER_INFO_OPS, g_bytes, LEDGER_INFO_BYTES);
+    rsprot_info_list_init(&list, d->ops, LEDGER_INFO_OPS, d->bytes, LEDGER_INFO_BYTES);
     count = npc_info_read(ledger, building, state, f, large, &list);
     if( building )
     {
@@ -1088,19 +1112,20 @@ ledger_key_bytes(struct ReplayLedgerKey const* key)
 struct ReplayEntityState*
 ReplayLedger_EntityNew(struct ReplayLedger const* ledger)
 {
-    struct ReplayEntityState* state;
+    struct LedgerEntityBlock* block;
 
     assert(ledger);
-    state = malloc(sizeof(*state));
-    assert(state);
-    ledger_entity_reset(ledger, state);
-    return state;
+    block = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*block));
+    assert(block);
+    ledger_entity_reset(ledger, &block->state);
+    return &block->state;
 }
 
 void
 ReplayEntityState_Free(struct ReplayEntityState* state)
 {
-    free(state);
+    /* &block->state is the block's address (LedgerEntityBlock). */
+    ToriMem_Free(ToriMem_Net(), state);
 }
 
 void

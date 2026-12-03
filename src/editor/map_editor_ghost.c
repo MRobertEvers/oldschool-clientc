@@ -1,4 +1,5 @@
 #include "editor/map_editor_ghost.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <string.h>
@@ -148,13 +149,17 @@ MapEditorSpawnPreview_Reconcile(
     int count,
     struct MapEditorSpawnPreviewItem* out_removed)
 {
-    static struct MapEditorSpawnPreviewItem next[MAP_EDITOR_SPAWN_PREVIEW_MAX];
+    /* The rebuilt list, made per reconcile (when the rows change), sized to
+     * them: not a ~120 KB static every process carries. */
+    struct MapEditorSpawnPreviewItem* next;
     int removed = 0;
 
     assert(preview);
     assert(rows || count == 0);
     assert(out_removed);
     assert(count <= MAP_EDITOR_SPAWN_PREVIEW_MAX);
+    next = ToriMem_Alloc(ToriMem_Editor(), sizeof(*next) * (size_t)(count > 0 ? count : 1));
+    assert(next);
 
     for( int i = 0; i < preview->count; i++ )
         preview->items[i].claimed = false;
@@ -187,6 +192,7 @@ MapEditorSpawnPreview_Reconcile(
         if( !preview->items[i].claimed && preview->items[i].entity >= 0 )
             out_removed[removed++] = preview->items[i];
     memcpy(preview->items, next, sizeof(next[0]) * (size_t)count);
+    ToriMem_Free(ToriMem_Editor(), next);
     preview->count = count;
     preview->cursor = 0;
     return removed;

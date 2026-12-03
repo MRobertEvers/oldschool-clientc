@@ -25,6 +25,7 @@
 #include "net/rev/revpacket.h" /* gameproto_free */
 #include "net/rev/gameproto_revisions.h"
 #include "streams/rsprot_info.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <string.h>
@@ -60,12 +61,22 @@ decodes_under(
     int to,
     int index)
 {
-    static RsprotInfoOp ops[8192];
-    static uint8_t bytes[1 << 16];
+    enum
+    {
+        DECODE_OPS = 8192,
+        DECODE_BYTES = 1 << 16
+    };
     struct RsproxRecordingFrame const* re = &rec->frames[from];
     RsprotInfoList list;
+    /* Made per call: a RECONNECT is rare, and a process that never reads a
+     * recording pays nothing for the lists. */
+    RsprotInfoOp* ops = ToriMem_Alloc(ToriMem_Net(), DECODE_OPS * sizeof(*ops));
+    uint8_t* bytes = ToriMem_Alloc(ToriMem_Net(), DECODE_BYTES);
+    int whole = 1;
 
-    rsprot_info_list_init(&list, ops, (int)(sizeof(ops) / sizeof(ops[0])), bytes, sizeof(bytes));
+    assert(ops);
+    assert(bytes);
+    rsprot_info_list_init(&list, ops, DECODE_OPS, bytes, DECODE_BYTES);
 
     rev->player_info_set_local(index);
     rev->player_info_init(rec->data + re->offset, (int)re->length);
@@ -79,9 +90,14 @@ decodes_under(
             continue;
         rev->player_info_read(rec->data + fr->offset, (int)fr->length, &list);
         if( !rsprot_info_list_complete(&list) )
-            return 0;
+        {
+            whole = 0;
+            break;
+        }
     }
-    return 1;
+    ToriMem_Free(ToriMem_Net(), ops);
+    ToriMem_Free(ToriMem_Net(), bytes);
+    return whole;
 }
 
 int

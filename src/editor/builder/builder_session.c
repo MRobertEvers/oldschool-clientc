@@ -517,8 +517,16 @@ session_route_set(
      * squares, in the route's own undo step. */
     if( count > 0 && Editor_NpcDocMovement(ui, doc, &now) && Editor_UiFindPanel(ui, "spawns") )
     {
-        static struct MapEditorSpawnPreviewRow rows[MAP_EDITOR_SPAWN_PREVIEW_MAX];
-        int const n = Editor_Spawns_RowsOf(ui, npc, -1, rows, MAP_EDITOR_SPAWN_PREVIEW_MAX);
+        /* Made on the first route edit and kept: ~100 KB no process pays
+         * for until it edits a route. */
+        static struct MapEditorSpawnPreviewRow* rows;
+        int n;
+        if( !rows )
+        {
+            rows = ToriMem_Alloc(ToriMem_Editor(), MAP_EDITOR_SPAWN_PREVIEW_MAX * sizeof(*rows));
+            assert(rows);
+        }
+        n = Editor_Spawns_RowsOf(ui, npc, -1, rows, MAP_EDITOR_SPAWN_PREVIEW_MAX);
         int const stated = now.maxrange >= 0 ? now.maxrange : EDITOR_NPC_LEASH_DEFAULT;
         int reach = 0;
         for( int i = 0; i < n; i++ )
@@ -612,7 +620,9 @@ session_spawns(
     int max)
 {
     struct EditorUi* ui = user_data;
-    static struct MapEditorSpawnPreviewRow rows[MAP_EDITOR_SPAWN_PREVIEW_MAX];
+    /* Made on the first ask and kept (a panel may ask every frame): ~100 KB
+     * no process pays for until the builder lists spawns. */
+    static struct MapEditorSpawnPreviewRow* rows;
     int n;
 
     assert(ui);
@@ -620,6 +630,11 @@ session_spawns(
     assert(out || max == 0);
     if( !Editor_UiFindPanel(ui, "spawns") )
         return 0;
+    if( !rows )
+    {
+        rows = ToriMem_Alloc(ToriMem_Editor(), MAP_EDITOR_SPAWN_PREVIEW_MAX * sizeof(*rows));
+        assert(rows);
+    }
     n = Editor_Spawns_RowsOf(ui, npc, id, rows, MAP_EDITOR_SPAWN_PREVIEW_MAX);
     if( n > max )
         n = max;

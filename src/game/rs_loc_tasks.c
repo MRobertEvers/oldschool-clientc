@@ -660,7 +660,8 @@ RS_LocTasks_ZoneReset(
     int zone_level,
     unsigned tick)
 {
-    static struct RS_LocChange restores[RS_LOC_ZONE_KEYS];
+    /* Made per reset (a zone packet), not a ~48 KB static. */
+    struct RS_LocChange* restores;
     int levels[8][8];
     struct World* world;
     bool built;
@@ -679,9 +680,12 @@ RS_LocTasks_ZoneReset(
      * behind it. */
     if( built )
         (void)RS_LocTasks_CancelZone(host, view, base_x, base_z, zone_level);
+    restores = ToriMem_Alloc(ToriMem_Scene(), RS_LOC_ZONE_KEYS * sizeof(*restores));
+    assert(restores);
     count = RS_LocZone_ResetRecords(world, base_x, base_z, levels, built, restores);
     for( int i = 0; i < count; i++ )
         (void)RS_LocChangeContinuation(host, view, &restores[i], NULL, tick, 1);
+    ToriMem_Free(ToriMem_Scene(), restores);
     return count;
 }
 

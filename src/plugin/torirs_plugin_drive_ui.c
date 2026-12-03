@@ -2624,10 +2624,50 @@ drive_loc_index_release(void)
     g_drive_loc_gather_cap = 0;
 }
 
+/* The row buffers the api_drive list verbs fill (up to 8192 rows, ~100 KB
+ * each): made the first time each verb runs and kept, since a quest asks
+ * them every step; a process that never drives carries none of them.
+ * DriveUi_Shutdown ends them. Kept rather than made per call: a Lua error
+ * raised between the make and the free (luaL_argcheck) would leak it. */
+enum
+{
+    DRIVE_UI_ROWS_LOCS,
+    DRIVE_UI_ROWS_LOC_COPIES,
+    DRIVE_UI_ROWS_LOC_FIND,
+    DRIVE_UI_ROWS_OBJS,
+    DRIVE_UI_ROWS_LOCS_OF,
+    DRIVE_UI_ROWS_SPOTANIMS,
+    DRIVE_UI_ROWS_PROJECTILES,
+    DRIVE_UI_ROWS_COUNT
+};
+static void* g_drive_ui_rows[DRIVE_UI_ROWS_COUNT];
+
+static void*
+drive_ui_rows(
+    int which,
+    size_t bytes)
+{
+    assert(which >= 0);
+    assert(which < DRIVE_UI_ROWS_COUNT);
+    if( !g_drive_ui_rows[which] )
+    {
+        g_drive_ui_rows[which] = ToriMem_Alloc(ToriMem_Plugins(), bytes);
+        assert(g_drive_ui_rows[which]);
+    }
+    return g_drive_ui_rows[which];
+}
+
 void
 DriveUi_Shutdown(void)
 {
     drive_loc_index_release();
+    /* The planner's tables (api_drive.aplan, yellow_chains), made on first use. */
+    action_plan_free();
+    for( int i = 0; i < DRIVE_UI_ROWS_COUNT; i++ )
+    {
+        ToriMem_Free(ToriMem_Plugins(), g_drive_ui_rows[i]);
+        g_drive_ui_rows[i] = NULL;
+    }
     ToriMem_Free(ToriMem_Plugins(), g_drive_ui_shot_last_bytes);
     g_drive_ui_shot_last_bytes = NULL;
     g_drive_ui_shot_last_size = 0;
@@ -3192,15 +3232,14 @@ lua_drive_locs(struct lua_State* L)
      * symbol the map is "full of" (test/quests/_conformance.lua's own
      * comment on LOC_SYMBOL) -- this cap, not the symbol table or the pool
      * walk, was R-B's remaining bug. 8192 covers the observed pool with
-     * headroom; `static` (like g_drive_ui_shot_path above) keeps a buffer
-     * this size off the stack. */
+     * headroom; drive_ui_rows keeps a buffer this size off the stack. */
     enum
     {
         DRIVE_UI_POOL_CAP = 8192
     };
     struct App* app = PluginDrive_App();
     int radius = PluginDrive_ArgOptInt(L, 1, 0);
-    static struct DriveLocRow rows[DRIVE_UI_POOL_CAP];
+    struct DriveLocRow* rows = drive_ui_rows(DRIVE_UI_ROWS_LOCS, (size_t)DRIVE_UI_POOL_CAP * sizeof(struct DriveLocRow));
     int count = 0;
     enum DriveResult result;
     int i;
@@ -3233,7 +3272,7 @@ lua_drive_loc_copies(struct lua_State* L)
     struct App* app = PluginDrive_App();
     int loc_id = PluginDrive_ArgInt(L, 1);
     int radius = PluginDrive_ArgOptInt(L, 2, 0);
-    static struct DriveLocRow rows[DRIVE_UI_COPIES_CAP];
+    struct DriveLocRow* rows = drive_ui_rows(DRIVE_UI_ROWS_LOC_COPIES, (size_t)DRIVE_UI_COPIES_CAP * sizeof(struct DriveLocRow));
     int count = 0;
     int total = 0;
     enum DriveResult result;
@@ -3273,7 +3312,7 @@ lua_drive_loc_find(struct lua_State* L)
         DRIVE_UI_FIND_CAP = 8192
     };
     struct App* app = PluginDrive_App();
-    static struct DriveLocRow rows[DRIVE_UI_FIND_CAP];
+    struct DriveLocRow* rows = drive_ui_rows(DRIVE_UI_ROWS_LOC_FIND, (size_t)DRIVE_UI_FIND_CAP * sizeof(struct DriveLocRow));
     struct DriveLocQuery q;
     int limit = 1;
     int count = 0;
@@ -3425,7 +3464,7 @@ lua_drive_objs(struct lua_State* L)
     };
     struct App* app = PluginDrive_App();
     int radius = PluginDrive_ArgOptInt(L, 1, 0);
-    static struct DriveObjRow rows[DRIVE_UI_POOL_CAP];
+    struct DriveObjRow* rows = drive_ui_rows(DRIVE_UI_ROWS_OBJS, (size_t)DRIVE_UI_POOL_CAP * sizeof(struct DriveObjRow));
     int count = 0;
     enum DriveResult result;
     int i;
@@ -3788,7 +3827,7 @@ lua_drive_locs_of(struct lua_State* L)
         DRIVE_UI_IDS_MAX = 16
     };
     struct App* app = PluginDrive_App();
-    static struct DriveLocRow rows[DRIVE_UI_POOL_CAP];
+    struct DriveLocRow* rows = drive_ui_rows(DRIVE_UI_ROWS_LOCS_OF, (size_t)DRIVE_UI_POOL_CAP * sizeof(struct DriveLocRow));
     struct DriveLocQuery q;
     int n_ids, count = 0, i;
 
@@ -4018,7 +4057,7 @@ lua_drive_shot(struct lua_State* L)
 static int
 lua_drive_spotanims(struct lua_State* L)
 {
-    static struct DriveSpotanimRow rows[DRIVE_UI_HAZARD_CAP];
+    struct DriveSpotanimRow* rows = drive_ui_rows(DRIVE_UI_ROWS_SPOTANIMS, (size_t)DRIVE_UI_HAZARD_CAP * sizeof(struct DriveSpotanimRow));
     struct App* app = PluginDrive_App();
     int radius = PluginDrive_ArgOptInt(L, 1, 0);
     int count = 0;
@@ -4113,7 +4152,7 @@ lua_drive_loc_anims(struct lua_State* L)
 static int
 lua_drive_projectiles(struct lua_State* L)
 {
-    static struct DriveProjectileRow rows[DRIVE_UI_HAZARD_CAP];
+    struct DriveProjectileRow* rows = drive_ui_rows(DRIVE_UI_ROWS_PROJECTILES, (size_t)DRIVE_UI_HAZARD_CAP * sizeof(struct DriveProjectileRow));
     struct App* app = PluginDrive_App();
     int radius = PluginDrive_ArgOptInt(L, 1, 0);
     int count = 0;

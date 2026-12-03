@@ -22,6 +22,46 @@
 #include <stdlib.h>
 #include <string.h>
 
+/*
+ * The codecs' decode pools (prep_*): one per message kind, made the first time
+ * that kind arrives and kept, since the next one reuses it. A message a
+ * revision never sends costs nothing -- a static each would charge every
+ * process (an ignore list alone is 512 KB). ProtoAdapt_FreePools ends them.
+ */
+enum
+{
+    ADAPT_POOLS_MAX = 16
+};
+static void** g_adapt_pools[ADAPT_POOLS_MAX];
+static int g_adapt_pool_count;
+
+static void*
+adapt_pool(
+    void** slot,
+    size_t bytes)
+{
+    assert(slot);
+    if( !*slot )
+    {
+        assert(g_adapt_pool_count < ADAPT_POOLS_MAX);
+        *slot = ToriMem_Calloc(ToriMem_Net(), 1, bytes);
+        assert(*slot);
+        g_adapt_pools[g_adapt_pool_count++] = slot;
+    }
+    return *slot;
+}
+
+void
+ProtoAdapt_FreePools(void)
+{
+    for( int i = 0; i < g_adapt_pool_count; i++ )
+    {
+        ToriMem_Free(ToriMem_Net(), *g_adapt_pools[i]);
+        *g_adapt_pools[i] = NULL;
+    }
+    g_adapt_pool_count = 0;
+}
+
 /* RevPacket owns its strings; a message's are borrows into the payload. */
 static char*
 dup_borrowed(char const* s)
@@ -126,15 +166,20 @@ int
 adapt_worldentity_info(RsprotWorldEntityInfoReadFn read, uint8_t const* data, int len, struct RevPacket* out)
 {
     /* A g1 count of entries plus spawns of at least ten bytes each. */
-    static RsprotInfoOp ops[512];
+    enum
+    {
+        WE_OPS = 512
+    };
+    static void* ops_pool;
     static uint8_t bytes[1];
+    RsprotInfoOp* ops = adapt_pool(&ops_pool, WE_OPS * sizeof(RsprotInfoOp));
     struct PktWorldEntityInfo* p = &out->_worldentity_info;
     RsprotInfoList list;
     int spawns = 0;
 
     assert(read);
     memset(p, 0, sizeof(*p));
-    rsprot_info_list_init(&list, ops, (int)(sizeof(ops) / sizeof(ops[0])), bytes, sizeof(bytes));
+    rsprot_info_list_init(&list, ops, WE_OPS, bytes, sizeof(bytes));
     read(data, len, &list);
     if( !rsprot_info_list_complete(&list) )
         return 0;
@@ -223,9 +268,9 @@ adapt_worldentity_info(RsprotWorldEntityInfoReadFn read, uint8_t const* data, in
 void
 prep_update_inv_full(MsgUpdateInvFull* m)
 {
-    static MsgUpdateInvFullSlot slots[MSG_UPDATE_INV_FULL_MAX_SLOTS];
+    static void* pool;
 
-    m->slots = slots;
+    m->slots = adapt_pool(&pool, MSG_UPDATE_INV_FULL_MAX_SLOTS * sizeof(MsgUpdateInvFullSlot));
 }
 
 int
@@ -252,9 +297,9 @@ adapt_update_inv_full(MsgUpdateInvFull const* m, struct RevPacket* out)
 void
 prep_update_inv_partial(MsgUpdateInvPartial* m)
 {
-    static MsgUpdateInvPartialSlot slots[MSG_UPDATE_INV_PARTIAL_MAX_SLOTS];
+    static void* pool;
 
-    m->slots = slots;
+    m->slots = adapt_pool(&pool, MSG_UPDATE_INV_PARTIAL_MAX_SLOTS * sizeof(MsgUpdateInvPartialSlot));
 }
 
 int
@@ -294,9 +339,9 @@ adapt_update_inv_stoptransmit(MsgUpdateInvStopTransmit const* m, struct RevPacke
 void
 prep_update_ignorelist(MsgUpdateIgnoreList* m)
 {
-    static MsgUpdateIgnoreListEntry entries[MSG_UPDATE_IGNORELIST_MAX_ENTRIES];
+    static void* pool;
 
-    m->entries = entries;
+    m->entries = adapt_pool(&pool, MSG_UPDATE_IGNORELIST_MAX_ENTRIES * sizeof(MsgUpdateIgnoreListEntry));
 }
 
 /* Every entry, by the name the wire sends, as a change to the list held: the
@@ -347,9 +392,9 @@ adapt_update_ignorelist(MsgUpdateIgnoreList const* m, struct RevPacket* out)
 void
 prep_update_friendlist(MsgUpdateFriendList* m)
 {
-    static MsgUpdateFriendListEntry entries[MSG_UPDATE_FRIENDLIST_MAX_ENTRIES];
+    static void* pool;
 
-    m->entries = entries;
+    m->entries = adapt_pool(&pool, MSG_UPDATE_FRIENDLIST_MAX_ENTRIES * sizeof(MsgUpdateFriendListEntry));
 }
 
 /* Every entry, by the name the wire sends: the deob (Statics.method10091)
@@ -455,9 +500,9 @@ adapt_runclientscript(MsgRunClientScript const* m, struct RevPacket* out)
  */
 #define RESYNC_PREP(MSG, SUB, EVT)                                                                 \
     {                                                                                              \
-        static SUB subs[4096];                                                                     \
+        static void* subs_pool;                                                                    \
         static EVT evts[256];                                                                      \
-        m->sub_interfaces = subs;                                                                  \
+        m->sub_interfaces = adapt_pool(&subs_pool, 4096 * sizeof(SUB));                            \
         m->events = evts;                                                                          \
     }
 
@@ -3282,9 +3327,9 @@ adapt_update_friendlist_rs(MsgUpdateFriendlistRs const* m, struct RevPacket* out
 void
 prep_update_ignorelist_rs(MsgUpdateIgnoreListRs* m)
 {
-    static int64_t names[MSG_UPDATE_IGNORELIST_RS_MAX_NAMES];
+    static void* pool;
 
-    m->names37 = names;
+    m->names37 = adapt_pool(&pool, MSG_UPDATE_IGNORELIST_RS_MAX_NAMES * sizeof(int64_t));
 }
 
 /* The whole list, each name a base-37 key shown as the 2004 client showed it. */
@@ -3311,9 +3356,9 @@ adapt_update_ignorelist_rs(MsgUpdateIgnoreListRs const* m, struct RevPacket* out
 void
 prep_update_inv_full_rs(MsgUpdateInvFullRs* m)
 {
-    static Rsprot_MsgUpdateInvFullRs_slotsElem slots[MSG_UPDATE_INV_FULL_RS_MAX_SLOTS];
+    static void* pool;
 
-    m->slots = slots;
+    m->slots = adapt_pool(&pool, MSG_UPDATE_INV_FULL_RS_MAX_SLOTS * sizeof(Rsprot_MsgUpdateInvFullRs_slotsElem));
 }
 
 /* The component is the container's key; the wire's obj is id + 1, 0 empty, which
@@ -3341,9 +3386,9 @@ adapt_update_inv_full_rs(MsgUpdateInvFullRs const* m, struct RevPacket* out)
 void
 prep_update_inv_partial_rs(MsgUpdateInvPartialRs* m)
 {
-    static Rsprot_MsgUpdateInvPartialRs_slotsElem slots[MSG_UPDATE_INV_PARTIAL_RS_MAX_SLOTS];
+    static void* pool;
 
-    m->slots = slots;
+    m->slots = adapt_pool(&pool, MSG_UPDATE_INV_PARTIAL_RS_MAX_SLOTS * sizeof(Rsprot_MsgUpdateInvPartialRs_slotsElem));
 }
 
 int

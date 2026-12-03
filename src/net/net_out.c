@@ -2,6 +2,7 @@
 #include <assert.h>
 
 #include "jbase37.h"
+#include "mem/torirs_mem.h"
 #include "net/proto/proto_out.h"
 
 #include <rsbuffer.h>
@@ -198,14 +199,22 @@ net_out_if_script_trigger(struct GameProtoRevTable const* rev,
     /* The arguments after the fixed twelve bytes: a zigzag varint per
      * `i`, a NUL-terminated string per `s` -- the tail RSProt carries as
      * `copy` (IfScriptTriggerDecoder). */
-    static uint8_t tail[65535];
+    enum
+    {
+        TAIL_MAX = 65535
+    };
+    /* Made per trigger (a click), not a 64 KB static. */
+    uint8_t* tail;
     struct RSCache_Buffer t;
     struct ProtoOutArgs a = { 0 };
     int count = (int)strlen(signature);
+    int written;
 
     if( count > 16 )
         return -1;
-    RSCache_BufferInit(&t, tail, (uint32_t)sizeof(tail));
+    tail = ToriMem_Alloc(ToriMem_Net(), TAIL_MAX);
+    assert(tail);
+    RSCache_BufferInit(&t, tail, (uint32_t)TAIL_MAX);
     for( int i = 0; i < count; ++i )
     {
         if( signature[i] == 'i' )
@@ -221,8 +230,11 @@ net_out_if_script_trigger(struct GameProtoRevTable const* rev,
         else
         {
             assert(strings[i]);
-            if( strlen(strings[i]) + 1 > sizeof(tail) - t.position )
+            if( strlen(strings[i]) + 1 > TAIL_MAX - t.position )
+            {
+                ToriMem_Free(ToriMem_Net(), tail);
                 return -1;
+            }
             pjstr(&t, strings[i], RSCACHE_JSTR_TERMINATOR_NULL);
         }
     }
@@ -232,7 +244,9 @@ net_out_if_script_trigger(struct GameProtoRevTable const* rev,
     a.obj = object_id & 0xffff;
     a.copy = tail;
     a.copy_length = (int32_t)t.position;
-    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_SCRIPT_TRIGGER, &a);
+    written = proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_SCRIPT_TRIGGER, &a);
+    ToriMem_Free(ToriMem_Net(), tail);
+    return written;
 }
 
 int

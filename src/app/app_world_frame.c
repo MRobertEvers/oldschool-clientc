@@ -7,6 +7,17 @@
  */
 
 #include "app/app_internal.h"
+#include "mem/torirs_mem.h"
+
+/* The CPU texture animation's rotate buffer (app_world_frame). */
+static int* g_tex_anim_scratch;
+
+void
+app_world_frame_free(void)
+{
+    ToriMem_Free(ToriMem_Render(), g_tex_anim_scratch);
+    g_tex_anim_scratch = NULL;
+}
 
 /* Private to this unit, declared up front so definition order is free. */
 static int
@@ -316,9 +327,17 @@ app_world_frame(
     if( cycles > 0 && app_texture_anim_on_cpu(app) )
     {
         struct ToriDraw_TextureState* tex_state = ToriDraw_SceneTexState(app->scene);
-        /* The rotate buffer is the caller's now -- see the header. This client
-         * does animate textures, so it keeps the 64 KB it always had. */
-        static int tex_anim_scratch[TORIDRAW_TEXTURE_ANIM_SCRATCH_INTS];
+        /* The rotate buffer is the caller's now -- see the header. Made the
+         * first time textures animate on the CPU and kept (every cycle needs
+         * it); a lane that never animates them carries none of its 64 KB.
+         * app_world_frame_free ends it. */
+        if( !g_tex_anim_scratch )
+        {
+            g_tex_anim_scratch = ToriMem_Alloc(
+                ToriMem_Render(), TORIDRAW_TEXTURE_ANIM_SCRATCH_INTS * sizeof(*g_tex_anim_scratch));
+            assert(g_tex_anim_scratch);
+        }
+        int* const tex_anim_scratch = g_tex_anim_scratch;
         if( tex_state )
             ToriDraw_TextureMapAnimate(
                 &tex_state->texture_map,

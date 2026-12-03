@@ -12,10 +12,20 @@ proctex_mark_all_done(struct proctex_cache* cache, int height)
     memset(cache->done, 1, (size_t)height);
 }
 
-/* Permutation tables keyed by seed (0..255). Cached for the process lifetime, in static
- * storage: a table is never freed, so it is not a heap block the exit walk would count. */
-static int8_t g_perm_cache[256][512];
-static int8_t g_perm_ready[256];
+/* Permutation tables keyed by seed (0..255), each made zero-filled the first time its seed
+ * is asked for and kept until ProcTexGenerator_Shutdown (proctex_permutations_free): a
+ * process charges only the seeds its textures use, not a 128 KB static. */
+static int8_t* g_perm_cache[256];
+
+void
+proctex_permutations_free(void)
+{
+    for( int i = 0; i < 256; i++ )
+    {
+        ToriMem_Free(ToriMem_Render(), g_perm_cache[i]);
+        g_perm_cache[i] = NULL;
+    }
+}
 
 const int8_t*
 proctex_permutations(uint8_t seed)
@@ -24,16 +34,17 @@ proctex_permutations(uint8_t seed)
     int8_t* p;
     int i;
 
-    if( g_perm_ready[seed] )
+    if( g_perm_cache[seed] )
         return g_perm_cache[seed];
 
-    /* Zero-filled static storage, never a malloc: the writes below cover 0..255 and
+    /* Zero-filled (calloc), never a bare malloc: the writes below cover 0..255 and
      * 257..511, so p[256] is never assigned. The source is a Java `byte[512]`, which the
      * JVM zero-fills, so p[256] is a defined 0 there and every lookup that lands on it is
      * deterministic. Under malloc it was whatever the heap held, which is what made the
      * bake nondeterministic: 246 of 512 material frames differed between two runs on
      * identical arguments, and 392 of 660 models with them. */
-    p = g_perm_cache[seed];
+    p = ToriMem_Calloc(ToriMem_Render(), 512, sizeof(*p));
+    assert(p);
     proctex_jrand_seed(&rnd, seed);
     for( i = 0; i < 255; i++ )
         p[i] = (int8_t)i;
@@ -45,7 +56,8 @@ proctex_permutations(uint8_t seed)
         p[index1] = p[index0];
         p[index0] = p[511 - i] = perm1;
     }
-    g_perm_ready[seed] = 1;
+    /* Named once filled: a reader never sees a table half written. */
+    g_perm_cache[seed] = p;
     return p;
 }
 

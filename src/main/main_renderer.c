@@ -268,22 +268,35 @@ MainRenderer_Available(struct MainHost* host)
 int
 MainRenderer_SavedPick(void)
 {
-    static struct RS_Prefs prefs;
-    static char data[64 * 1024];
+    enum
+    {
+        DATA_MAX = 64 * 1024
+    };
+    /* Once, at boot: made here, not statics every process carries. */
+    struct RS_Prefs* prefs;
+    char* data;
     char const* path = RS_Prefs_Path();
     FILE* file;
     size_t size;
+    int pick;
 
     if( !path )
         return RS_CS2_RENDERER_LAUNCH_DEFAULT;
     file = fopen(path, "rb");
     if( !file )
         return RS_CS2_RENDERER_LAUNCH_DEFAULT;
-    size = fread(data, 1, sizeof(data), file);
+    data = ToriMem_Alloc(ToriMem_Process(), DATA_MAX);
+    assert(data);
+    prefs = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*prefs));
+    assert(prefs);
+    size = fread(data, 1, DATA_MAX, file);
     fclose(file);
-    RS_Prefs_Defaults(&prefs);
-    RS_Prefs_Decode(&prefs, data, (int)size);
-    return prefs.options[RS_CS2_OPTION_DEVICE][RS_CS2_DEVICEOPTION_RENDERER];
+    RS_Prefs_Defaults(prefs);
+    RS_Prefs_Decode(prefs, data, (int)size);
+    pick = prefs->options[RS_CS2_OPTION_DEVICE][RS_CS2_DEVICEOPTION_RENDERER];
+    ToriMem_Free(ToriMem_Process(), prefs);
+    ToriMem_Free(ToriMem_Process(), data);
+    return pick;
 }
 
 #if defined(__EMSCRIPTEN__)

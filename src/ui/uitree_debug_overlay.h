@@ -362,6 +362,11 @@ ToriRSChrome_MeasureTextQ(int font_slot, int q, char const* text);
 int
 ToriRSChrome_GlyphAdvanceQ(int font_slot, int q, unsigned char c);
 
+/** Frees the per-(face, scale) advance tables made the first time each was
+ *  measured at. At exit, after the last chrome is gone. */
+void
+ToriRSChrome_AdvanceTablesFree(void);
+
 /** Ascent at scale `q`: ScalePx of the 1x ascent, so the baseline is a whole
  *  device row the hinted glyphs are snapped to. */
 int

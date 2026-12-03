@@ -2868,11 +2868,24 @@ v2_polygon_clip_edge(
     return out;
 }
 
-/* Pixel scratch for the clip, file-scope because a callback may hold 256
+/* Pixel scratch for the clip, off the stack because a callback may hold 256
  * points and the four ping-pong buffers are 48 KB: too much for a stack that
- * the web lane also runs on. Drawing is single-threaded (one frame loop). */
-static int64_t g_v2_polygon_clip[4][V2_POLYGON_CLIP_CAP];
-static int g_v2_polygon_out[2][V2_POLYGON_CLIP_CAP];
+ * the web lane also runs on. Made by the first polygon drawn and kept (one
+ * every frame is normal), so a process that never draws one carries none;
+ * PluginHost_Free ends it. Drawing is single-threaded (one frame loop). */
+struct V2PolygonScratch
+{
+    int64_t clip[4][V2_POLYGON_CLIP_CAP];
+    int out[2][V2_POLYGON_CLIP_CAP];
+};
+static struct V2PolygonScratch* g_v2_polygon;
+
+static void
+plugin_v2_polygon_scratch_free(void)
+{
+    ToriMem_Free(ToriMem_Plugins(), g_v2_polygon);
+    g_v2_polygon = NULL;
+}
 
 static enum ToriRS_Result
 v2_builder_polygon(
@@ -2886,22 +2899,32 @@ v2_builder_polygon(
     int outline_width)
 {
     struct PluginV2DrawScope* scope = v2_draw_scope(draw);
-    int64_t* ax = g_v2_polygon_clip[0];
-    int64_t* ay = g_v2_polygon_clip[1];
-    int64_t* bx = g_v2_polygon_clip[2];
-    int64_t* by = g_v2_polygon_clip[3];
-    int* px = g_v2_polygon_out[0];
-    int* py = g_v2_polygon_out[1];
+    struct V2PolygonScratch* const s =
+        g_v2_polygon ? g_v2_polygon
+                     : (g_v2_polygon = ToriMem_Alloc(ToriMem_Plugins(), sizeof(*g_v2_polygon)));
+    int64_t* ax;
+    int64_t* ay;
+    int64_t* bx;
+    int64_t* by;
+    int* px;
+    int* py;
     int const wash = v2_alpha(fill_alpha);
     int const border = outline_width < 0 ? 0 : outline_width;
     bool inside = true;
     int n = count;
     enum ToriRS_Result result = TORIRS_RESULT_OK;
 
+    assert(s);
     assert(xs);
     assert(ys);
     assert(count > 0);
     assert(count <= TORIRS_DRAW_POLYGON_POINTS_MAX);
+    ax = s->clip[0];
+    ay = s->clip[1];
+    bx = s->clip[2];
+    by = s->clip[3];
+    px = s->out[0];
+    py = s->out[1];
 
     for( int i = 0; i < count; i++ )
     {

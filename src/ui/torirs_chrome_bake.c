@@ -12,6 +12,7 @@
 #include "engine/torirs_chrome_font_vector_baked.h"
 #include "engine/torirs_chrome_ui_fonts_baked.h"
 #include "engine/torirs_debug_font_baked.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <math.h>
@@ -68,9 +69,25 @@ struct BakeScale
     uint32_t* skin_owned[TORIRS_CHROME_SKIN_SLOT_COUNT];
 };
 
-static struct BakeScale g_bake[TORIRS_CHROME_SCALE_Q_MAX + 1];
+/* One per scale, made the first time that scale is baked or asked for: a
+ * process draws at one or two scales, not at every one. Freed by
+ * ToriRSChromeBake_Shutdown. */
+static struct BakeScale* g_bake[TORIRS_CHROME_SCALE_Q_MAX + 1];
 /* Glyph atlases built since the process started: ToriRSChromeBake_GlyphAtlasBuilds. */
 static int g_atlas_builds;
+
+static struct BakeScale*
+bake_scale(int q)
+{
+    assert(q >= 0);
+    assert(q <= TORIRS_CHROME_SCALE_Q_MAX);
+    if( !g_bake[q] )
+    {
+        g_bake[q] = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*g_bake[q]));
+        assert(g_bake[q]);
+    }
+    return g_bake[q];
+}
 
 /* ---- quarter-pixel helpers ------------------------------------------------ */
 
@@ -1114,7 +1131,7 @@ bake_ui_atlas(int font_slot, int q)
     assert(bake_slot_is_ui(font_slot));
     assert(q >= TORIRS_CHROME_SCALE_Q_MIN);
     assert(q <= TORIRS_CHROME_SCALE_Q_MAX);
-    b = &g_bake[q];
+    b = bake_scale(q);
     if( !b->ui_built[font_slot] )
     {
         ToriRSChromeGlyphs_RasteriseUi(font_slot, q, &b->faces[font_slot]);
@@ -1368,7 +1385,7 @@ ToriRSChromeBake_Prepare(int q)
 
     assert(q >= TORIRS_CHROME_SCALE_Q_MIN);
     assert(q <= TORIRS_CHROME_SCALE_Q_MAX);
-    b = &g_bake[q];
+    b = bake_scale(q);
     if( b->built )
         return;
     if( q % BAKE_Q != 0 )
@@ -1385,7 +1402,7 @@ ToriRSChromeBake_PrepareSmooth(int q)
 
     assert(q >= TORIRS_CHROME_SCALE_Q_MIN);
     assert(q <= TORIRS_CHROME_SCALE_Q_MAX);
-    b = &g_bake[q];
+    b = bake_scale(q);
     if( b->smooth_built )
         return;
     /* The game faces: a UI face is not a vector twin of anything and is built
@@ -1406,7 +1423,7 @@ ToriRSChromeBake_Prepared(int q)
 {
     assert(q >= TORIRS_CHROME_SCALE_Q_MIN);
     assert(q <= TORIRS_CHROME_SCALE_Q_MAX);
-    return g_bake[q].built;
+    return g_bake[q] && g_bake[q]->built;
 }
 
 void
@@ -1438,7 +1455,7 @@ ToriRSChromeBake_Face(int font_slot, int q)
     assert(ToriRSChromeBake_Prepared(q));
     if( q % BAKE_Q == 0 )
         return bake_tier_face(font_slot, q / BAKE_Q);
-    return &g_bake[q].faces[font_slot];
+    return &g_bake[q]->faces[font_slot];
 }
 
 struct ToriDraw_Font const*
@@ -1450,8 +1467,9 @@ ToriRSChromeBake_FaceSmooth(int font_slot, int q)
     assert(q <= TORIRS_CHROME_SCALE_Q_MAX);
     if( bake_slot_is_ui(font_slot) )
         return bake_ui_atlas(font_slot, q);
-    assert(g_bake[q].smooth_built);
-    return &g_bake[q].faces[font_slot];
+    assert(g_bake[q]);
+    assert(g_bake[q]->smooth_built);
+    return &g_bake[q]->faces[font_slot];
 }
 
 struct ToriRSChromeBakeImage const*
@@ -1462,7 +1480,7 @@ ToriRSChromeBake_Skin(int slot, int q)
     assert(slot >= 0);
     assert(slot < TORIRS_CHROME_SKIN_SLOT_COUNT);
     assert(ToriRSChromeBake_Prepared(q));
-    img = &g_bake[q].skin[slot];
+    img = &g_bake[q]->skin[slot];
     return img->argb ? img : NULL;
 }
 
@@ -1471,13 +1489,16 @@ ToriRSChromeBake_Shutdown(void)
 {
     for( int q = 0; q <= TORIRS_CHROME_SCALE_Q_MAX; q++ )
     {
-        struct BakeScale* b = &g_bake[q];
+        struct BakeScale* b = g_bake[q];
+        if( !b )
+            continue;
         for( int slot = 0; slot < TORIRS_CHROME_FONT_SLOT_COUNT; slot++ )
             for( int gi = 0; gi < TORIDRAW_FONT_GLYPH_COUNT; gi++ )
                 free(b->faces[slot].glyph_alpha[gi]);
         for( int slot = 0; slot < TORIRS_CHROME_SKIN_SLOT_COUNT; slot++ )
             free(b->skin_owned[slot]);
-        memset(b, 0, sizeof(*b));
+        ToriMem_Free(ToriMem_Ui(), b);
+        g_bake[q] = NULL;
     }
 }
 

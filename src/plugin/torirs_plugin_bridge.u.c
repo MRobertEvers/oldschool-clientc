@@ -4826,12 +4826,18 @@ struct AppPluginPolyCrossing
     double x_mid;
 };
 
-/* File scope: the slab walk holds every vertex row and every piece, which is
- * far past what a frame callback should put on the stack. The overlay is built
- * on the one frame thread. */
-static int g_app_plugin_poly_rows[APP_PLUGIN_POLY_ROWS_MAX];
-static struct AppPluginPolyCrossing g_app_plugin_poly_cross[TORIRS_PLUGIN_ENGINE_POLYGON_POINTS_MAX];
-static struct AppPluginPolyPiece g_app_plugin_poly_pieces[APP_PLUGIN_POLY_PIECES_MAX];
+/* Off the stack: the slab walk holds every vertex row and every piece, which
+ * is far past what a frame callback should put on the stack. Made by the
+ * first concave fill and kept (the overlay redraws it every frame), so a
+ * process that never fills one carries none of it; app_plugin_bridge_free
+ * ends it. The overlay is built on the one frame thread. */
+struct AppPluginPolyScratch
+{
+    int rows[APP_PLUGIN_POLY_ROWS_MAX];
+    struct AppPluginPolyCrossing cross[TORIRS_PLUGIN_ENGINE_POLYGON_POINTS_MAX];
+    struct AppPluginPolyPiece pieces[APP_PLUGIN_POLY_PIECES_MAX];
+};
+static struct AppPluginPolyScratch* g_app_plugin_poly;
 
 static int
 app_plugin_poly_int_compare(void const* lhs, void const* rhs)
@@ -4995,9 +5001,9 @@ app_plugin_fill_polygon(
     uint32_t argb,
     int trans)
 {
-    int* rows = g_app_plugin_poly_rows;
-    struct AppPluginPolyCrossing* cross = g_app_plugin_poly_cross;
-    struct AppPluginPolyPiece* pieces = g_app_plugin_poly_pieces;
+    int* rows;
+    struct AppPluginPolyCrossing* cross;
+    struct AppPluginPolyPiece* pieces;
     int row_count = 0;
 
     assert(app);
@@ -5012,6 +5018,14 @@ app_plugin_fill_polygon(
         return;
     }
 
+    if( !g_app_plugin_poly )
+    {
+        g_app_plugin_poly = ToriMem_Alloc(ToriMem_Plugins(), sizeof(*g_app_plugin_poly));
+        assert(g_app_plugin_poly);
+    }
+    rows = g_app_plugin_poly->rows;
+    cross = g_app_plugin_poly->cross;
+    pieces = g_app_plugin_poly->pieces;
     for( int i = 0; i < count; i++ )
         rows[i] = ys[i];
     qsort(rows, (size_t)count, sizeof(rows[0]), app_plugin_poly_int_compare);
@@ -7238,7 +7252,21 @@ app_widget_child_in(struct UITree const* tree, int32_t parent, int32_t child, en
  * order, and a replace-in-slot cc_create appends out of that order. A list
  * longer than this is answered in draw order. */
 #define APP_WIDGET_CHILD_SORT_MAX 4096
-static struct { int32_t key, node; } g_widget_child_sort[APP_WIDGET_CHILD_SORT_MAX];
+struct AppWidgetChildSort
+{
+    int32_t key, node;
+};
+/* Made by the first dynamic-list ask and kept; app_plugin_bridge_free ends it. */
+static struct AppWidgetChildSort* g_widget_child_sort;
+
+void
+app_plugin_bridge_free(void)
+{
+    ToriMem_Free(ToriMem_Plugins(), g_app_plugin_poly);
+    g_app_plugin_poly = NULL;
+    ToriMem_Free(ToriMem_Plugins(), g_widget_child_sort);
+    g_widget_child_sort = NULL;
+}
 
 static int
 app_widget_child_sort_cmp(void const* a, void const* b)
@@ -7257,6 +7285,12 @@ app_widget_child_list(
     struct UITree* tree = app->tree;
     int n = 0;
     bool sortable = which == APP_WIDGET_CHILDREN_DYNAMIC;
+    if( sortable && !g_widget_child_sort )
+    {
+        g_widget_child_sort =
+            ToriMem_Alloc(ToriMem_Plugins(), APP_WIDGET_CHILD_SORT_MAX * sizeof(*g_widget_child_sort));
+        assert(g_widget_child_sort);
+    }
     for( int32_t child = tree->components[idx].first_child; child >= 0;
          child = tree->components[child].next_sibling )
     {

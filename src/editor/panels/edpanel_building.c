@@ -124,9 +124,6 @@ static const enum Editor_HotkeyAction k_mode_actions[EDITOR_BUILDING_MODE_COUNT]
     EDITOR_HK_BUILDING_WINDOW,
 };
 
-/** The plan a build makes: one building at a time. */
-static struct Editor_BuildingPlan g_building_plan;
-
 static struct BuildingPanel*
 building_self(const struct EditorUi* ui)
 {
@@ -520,10 +517,12 @@ building_wall_line(
     return applied;
 }
 
-int
-edp_building_build(
+/* edp_building_build's work, with the plan it makes in `plan`. */
+static int
+building_build_with(
     struct EditorUi* ui,
-    const struct Editor_TileRect* rect)
+    const struct Editor_TileRect* rect,
+    struct Editor_BuildingPlan* plan)
 {
     struct BuildingPanel* self;
     struct Editor_BuildingSpec spec;
@@ -589,25 +588,25 @@ edp_building_build(
             || !building_shapes(ui, spec.edge_id, "roof edge", &spec.edge_mask)) )
         return 0;
 
-    if( Editor_BuildingPlanMake(&spec, &g_building_plan) == 0 )
+    if( Editor_BuildingPlanMake(&spec, plan) == 0 )
     {
         int const w = r.x1 - r.x0 + 1;
         int const h = r.z1 - r.z0 + 1;
-        if( g_building_plan.refusal == EDITOR_BUILDING_TOO_SMALL && spec.outward )
+        if( plan->refusal == EDITOR_BUILDING_TOO_SMALL && spec.outward )
             Editor_UiStatus(ui, "Building refused: %dx%d is too small to fence; drag at least 2x2", w, h);
-        else if( g_building_plan.refusal == EDITOR_BUILDING_TOO_SMALL )
+        else if( plan->refusal == EDITOR_BUILDING_TOO_SMALL )
             Editor_UiStatus(ui, "Building refused: %dx%d has no room inside its walls; drag at least %dx%d", w, h,
                 EDITOR_BUILDING_SIDE_MIN, EDITOR_BUILDING_SIDE_MIN);
-        else if( g_building_plan.refusal == EDITOR_BUILDING_TOO_LARGE )
+        else if( plan->refusal == EDITOR_BUILDING_TOO_LARGE )
             Editor_UiStatus(ui, "Building refused: %dx%d is larger than %dx%d, the most one building takes", w, h,
                 EDITOR_BUILDING_SIDE_MAX, EDITOR_BUILDING_SIDE_MAX);
-        else if( g_building_plan.refusal == EDITOR_BUILDING_NO_LEVEL )
+        else if( plan->refusal == EDITOR_BUILDING_NO_LEVEL )
             Editor_UiStatus(ui, "Building refused: %d storey%s from level %d put the %s above level 3; build lower or "
                                 "with fewer storeys",
                 spec.storeys, spec.storeys == 1 ? "" : "s", spec.level, spec.roof_id >= 0 ? "roof" : "walls");
-        else if( g_building_plan.refusal == EDITOR_BUILDING_NOT_A_WALL )
+        else if( plan->refusal == EDITOR_BUILDING_NOT_A_WALL )
             Editor_UiStatus(ui, "Building refused: loc %d has no straight wall (shape 0); choose a wall", spec.wall_id);
-        else if( g_building_plan.refusal == EDITOR_BUILDING_NOT_A_ROOF )
+        else if( plan->refusal == EDITOR_BUILDING_NOT_A_ROOF )
             Editor_UiStatus(ui, "Building refused: loc %d / %d is not a roof with an edge (shapes 12 or 17, and 18)",
                 spec.roof_id, spec.edge_id);
         else
@@ -616,14 +615,14 @@ edp_building_build(
     }
     /* A roof standing where this building's storeys now go (the same
      * footprint built again a storey taller) comes off in the same step. */
-    cleared = Editor_BuildingClearRoofCommands(&ui->editor->doc, g_building_plan.x0, g_building_plan.z0,
-        g_building_plan.x1, g_building_plan.z1, spec.level, spec.level + spec.storeys - 1, commands, capacity);
+    cleared = Editor_BuildingClearRoofCommands(&ui->editor->doc, plan->x0, plan->z0,
+        plan->x1, plan->z1, spec.level, spec.level + spec.storeys - 1, commands, capacity);
     /* And the grass, soil and twigs a Scatter left on the ground it is built
      * over: indoors now (a fence's pen keeps its grass). */
     if( !spec.outward )
-        cleared += Editor_BuildingClearDecorCommands(&ui->editor->doc, g_building_plan.x0, g_building_plan.z0,
-            g_building_plan.x1, g_building_plan.z1, spec.level, commands + cleared, capacity - cleared);
-    count = cleared + Editor_BuildingCommands(&ui->editor->doc, g_building_plan.pieces, g_building_plan.count,
+        cleared += Editor_BuildingClearDecorCommands(&ui->editor->doc, plan->x0, plan->z0,
+            plan->x1, plan->z1, spec.level, commands + cleared, capacity - cleared);
+    count = cleared + Editor_BuildingCommands(&ui->editor->doc, plan->pieces, plan->count,
                           commands + cleared, capacity - cleared, &result);
     if( count >= capacity )
     {
@@ -649,12 +648,28 @@ edp_building_build(
         if( spec.roof_id >= 0 && spec.edge_id >= 0 )
             snprintf(roof, sizeof(roof), "a roof on L%d", spec.level + spec.storeys);
         Editor_UiStatus(ui, "Built %dx%d at %d,%d L%d: %d wall pieces, %d floor tiles, %d storey%s, %s%s; Ctrl+Z undoes it",
-            g_building_plan.x1 - g_building_plan.x0 + 1, g_building_plan.z1 - g_building_plan.z0 + 1,
-            g_building_plan.x0, g_building_plan.z0, spec.level,
-            g_building_plan.parts[EDITOR_BUILDING_PART_WALL] + g_building_plan.parts[EDITOR_BUILDING_PART_CORNER],
+            plan->x1 - plan->x0 + 1, plan->z1 - plan->z0 + 1,
+            plan->x0, plan->z0, spec.level,
+            plan->parts[EDITOR_BUILDING_PART_WALL] + plan->parts[EDITOR_BUILDING_PART_CORNER],
             result.tiles, spec.storeys, spec.storeys == 1 ? "" : "s", roof,
             result.closed > 0 ? " (pieces outside the open squares left out)" : "");
     }
+    return applied;
+}
+
+int
+edp_building_build(
+    struct EditorUi* ui,
+    const struct Editor_TileRect* rect)
+{
+    /* The plan a build makes: ~175 KB, made per build (a click), not a static
+     * every process carries. */
+    struct Editor_BuildingPlan* plan = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*plan));
+    int applied;
+
+    assert(plan);
+    applied = building_build_with(ui, rect, plan);
+    ToriMem_Free(ToriMem_Editor(), plan);
     return applied;
 }
 

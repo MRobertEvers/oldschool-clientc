@@ -2865,7 +2865,7 @@ test-world-camera: $(OBJ_DIR)
 # wrong one makes the well either unturnable or unframed.
 .PHONY: test-editor-ghost
 test-editor-ghost: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_ghost_preview_test$(PLATFORM_EXE_SUFFIX) \
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_ghost_preview_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		editor/test/editor_ghost_preview_test.c editor/map_editor_ghost.c \
 		editor/editor_preview_camera.c $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_ghost_preview_test$(PLATFORM_EXE_SUFFIX)
@@ -5161,7 +5161,7 @@ test-polygon-fill: $(OBJ_DIR) render/torirs_polygon.c render/test/torirs_polygon
 # and swapping the option list out from under an open one.
 test-editor-dropdown: $(OBJ_DIR) ui/uitree_debug_overlay.c ui/test/uitree_test_dropdown.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/uitree_test_dropdown \
-		ui/uitree_debug_overlay.c ui/test/uitree_test_dropdown.c
+		ui/uitree_debug_overlay.c ui/test/uitree_test_dropdown.c $(TORIMEM_SRCS)
 	./$(OBJ_DIR)/uitree_test_dropdown
 
 # Compound windows (a frame with a window attached under it: the map editor's
@@ -5172,7 +5172,7 @@ test-editor-dropdown: $(OBJ_DIR) ui/uitree_debug_overlay.c ui/test/uitree_test_d
 .PHONY: test-chrome-panel-attach
 test-chrome-panel-attach: $(OBJ_DIR) ui/uitree_debug_overlay.c ui/test/chrome_panel_attach_test.c
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/chrome_panel_attach_test \
-		ui/uitree_debug_overlay.c ui/test/chrome_panel_attach_test.c
+		ui/uitree_debug_overlay.c ui/test/chrome_panel_attach_test.c $(TORIMEM_SRCS)
 	./$(OBJ_DIR)/chrome_panel_attach_test
 
 test-editor: test-editor-cmd test-editor-dropdown test-chrome-panel-attach test-convex-hull test-polygon-fill

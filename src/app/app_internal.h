@@ -2593,6 +2593,11 @@ app_plugin_capture_read(
 
 
 /* ---- app_plugin_bridge.c ---- */
+/* Frees the bridge's kept scratch (polygon fill, child sort), made on first
+ * use. At shutdown, after the plugins. */
+void
+app_plugin_bridge_free(void);
+
 void
 app_plugin_fill_npc_for_world(
     struct App* app,
@@ -3224,6 +3229,10 @@ app_varp_change(
     void* userdata,
     int varp_id);
 
+/* Frees the per-view loc varp indexes (made on first use). At shutdown. */
+void
+app_loc_varp_index_free(void);
+
 /* The live multiloc remorph for one varp, over the ROOT scene only: what a
  * background rebuild's commit runs for each varp that moved while its staging
  * scene was built against the REBUILD's values (app_world_job.c). Every other
@@ -3502,6 +3511,10 @@ app_world_frame(
     struct App* app,
     int cycles,
     float frame_cycles);
+
+/* Frees app_world_frame's kept scratch (made on first use). At shutdown. */
+void
+app_world_frame_free(void);
 
 
 /* ---- app_world_load.c ---- */

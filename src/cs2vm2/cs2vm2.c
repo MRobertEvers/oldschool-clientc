@@ -59,7 +59,10 @@ CS2VM2_OnMobile(void)
 static CS2VM2_ScriptHook_Fn g_cs2_script_hook;
 static void* g_cs2_script_hook_user;
 static int g_cs2_watch_count;
-static uint8_t g_cs2_watch[CS2VM2_SCRIPT_WATCH_MAX];
+/* Per-id watch counts: made by the first watch, freed when the last one goes
+ * (a process with no plugin watching a script carries none of it). NULL
+ * exactly when g_cs2_watch_count is 0. */
+static uint8_t* g_cs2_watch;
 
 void
 CS2VM2_SetScriptHook(
@@ -79,15 +82,25 @@ CS2VM2_ScriptWatch(
         return false;
     if( on )
     {
+        if( !g_cs2_watch )
+        {
+            g_cs2_watch = ToriMem_Calloc(ToriMem_Script(), CS2VM2_SCRIPT_WATCH_MAX, sizeof(*g_cs2_watch));
+            assert(g_cs2_watch);
+        }
         assert(g_cs2_watch[script_id] < UINT8_MAX);
         if( g_cs2_watch[script_id]++ == 0 )
             g_cs2_watch_count++;
         return true;
     }
-    if( g_cs2_watch[script_id] == 0 )
+    if( !g_cs2_watch || g_cs2_watch[script_id] == 0 )
         return true;
     if( --g_cs2_watch[script_id] == 0 )
         g_cs2_watch_count--;
+    if( g_cs2_watch_count == 0 )
+    {
+        ToriMem_Free(ToriMem_Script(), g_cs2_watch);
+        g_cs2_watch = NULL;
+    }
     return true;
 }
 
@@ -11465,7 +11478,14 @@ CS2VM2_Op_UndefinedWireId(
     }
     if( survey )
     {
-        static bool reported[UINT16_MAX + 1];
+        /* Made by the first survey report (TORIRS_CS2_SURVEY only), kept
+         * for the run: not a 64 KB static every process carries. */
+        static bool* reported;
+        if( !reported )
+        {
+            reported = ToriMem_Calloc(ToriMem_Script(), UINT16_MAX + 1, sizeof(*reported));
+            assert(reported);
+        }
         if( !reported[wire] )
         {
             reported[wire] = true;

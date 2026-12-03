@@ -8,6 +8,7 @@
 
 #include "editor/editor_host.h"
 #include "torirsmaped/torirs_maped.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -110,34 +111,34 @@ apply_list(
 }
 
 static int
-apply_view(
+apply_view_into(
     struct Editor_AccountsModel* model,
     const char* follow,
-    struct ToriRSMapEdReader* reader)
+    struct ToriRSMapEdReader* reader,
+    struct Editor_AccountView* view)
 {
-    static struct Editor_AccountView view;
     uint32_t n;
 
-    memset(&view, 0, sizeof(view));
-    view.status = ToriRSMapEd_GetU32(reader);
-    ToriRSMapEd_GetString(reader, view.name, sizeof(view.name));
+    memset(view, 0, sizeof(*view));
+    view->status = ToriRSMapEd_GetU32(reader);
+    ToriRSMapEd_GetString(reader, view->name, sizeof(view->name));
     if( reader->bad )
         return 0;
-    if( view.status == EDITOR_HOST_OK )
+    if( view->status == EDITOR_HOST_OK )
     {
-        view.flags = ToriRSMapEd_GetU32(reader);
-        ToriRSMapEd_GetString(reader, view.status_text, sizeof(view.status_text));
-        ToriRSMapEd_GetString(reader, view.display, sizeof(view.display));
-        view.x = (int32_t)ToriRSMapEd_GetU32(reader);
-        view.z = (int32_t)ToriRSMapEd_GetU32(reader);
-        view.level = (int32_t)ToriRSMapEd_GetU32(reader);
+        view->flags = ToriRSMapEd_GetU32(reader);
+        ToriRSMapEd_GetString(reader, view->status_text, sizeof(view->status_text));
+        ToriRSMapEd_GetString(reader, view->display, sizeof(view->display));
+        view->x = (int32_t)ToriRSMapEd_GetU32(reader);
+        view->z = (int32_t)ToriRSMapEd_GetU32(reader);
+        view->level = (int32_t)ToriRSMapEd_GetU32(reader);
         n = ToriRSMapEd_GetU32(reader);
         if( reader->bad || n != TORIRSMAPED_ACCT_STATS )
             return 0;
         for( uint32_t i = 0; i < n; i++ )
         {
-            view.boosted[i] = (int32_t)ToriRSMapEd_GetU32(reader);
-            view.xp_tenths[i] = (int32_t)ToriRSMapEd_GetU32(reader);
+            view->boosted[i] = (int32_t)ToriRSMapEd_GetU32(reader);
+            view->xp_tenths[i] = (int32_t)ToriRSMapEd_GetU32(reader);
         }
         n = ToriRSMapEd_GetU32(reader);
         for( uint32_t i = 0; i < n && !reader->bad; i++ )
@@ -146,8 +147,8 @@ apply_view(
             varp.id = ToriRSMapEd_GetU32(reader);
             varp.value = (int32_t)ToriRSMapEd_GetU32(reader);
             ToriRSMapEd_GetString(reader, varp.name, sizeof(varp.name));
-            if( view.varp_count < EDITOR_ACCOUNTS_VARPS_MAX )
-                view.varps[view.varp_count++] = varp;
+            if( view->varp_count < EDITOR_ACCOUNTS_VARPS_MAX )
+                view->varps[view->varp_count++] = varp;
         }
         for( int section = 0; section < 3 && !reader->bad; section++ )
         {
@@ -159,8 +160,8 @@ apply_view(
                 item.slot = ToriRSMapEd_GetU32(reader);
                 item.obj = (int32_t)ToriRSMapEd_GetU32(reader);
                 item.count = (int32_t)ToriRSMapEd_GetU32(reader);
-                if( view.item_count < EDITOR_ACCOUNTS_ITEMS_MAX )
-                    view.items[view.item_count++] = item;
+                if( view->item_count < EDITOR_ACCOUNTS_ITEMS_MAX )
+                    view->items[view->item_count++] = item;
             }
         }
         n = ToriRSMapEd_GetU32(reader);
@@ -168,8 +169,8 @@ apply_view(
         {
             char line[200];
             ToriRSMapEd_GetString(reader, line, sizeof(line));
-            if( view.queue_count < EDITOR_ACCOUNTS_QUEUE_MAX )
-                snprintf(view.queue[view.queue_count++], sizeof(view.queue[0]), "%s", line);
+            if( view->queue_count < EDITOR_ACCOUNTS_QUEUE_MAX )
+                snprintf(view->queue[view->queue_count++], sizeof(view->queue[0]), "%s", line);
         }
         n = ToriRSMapEd_GetU32(reader);
         for( uint32_t i = 0; i < n && !reader->bad; i++ )
@@ -178,26 +179,26 @@ apply_view(
             ToriRSMapEd_GetString(reader, quest.dbrow, sizeof(quest.dbrow));
             quest.state = ToriRSMapEd_GetU32(reader);
             quest.value = (int32_t)ToriRSMapEd_GetU32(reader);
-            if( view.quest_count < EDITOR_ACCOUNTS_QUESTS_MAX )
-                view.quests[view.quest_count++] = quest;
+            if( view->quest_count < EDITOR_ACCOUNTS_QUESTS_MAX )
+                view->quests[view->quest_count++] = quest;
         }
         /* The look and the other containers: a server older than them
          * ends the fact here. */
         if( !reader->bad && reader->at < reader->length )
         {
-            view.has_look = 1;
-            snprintf(view.look.name, sizeof(view.look.name), "%s", view.name);
-            view.look.gender = (int)ToriRSMapEd_GetU32(reader);
+            view->has_look = 1;
+            snprintf(view->look.name, sizeof(view->look.name), "%s", view->name);
+            view->look.gender = (int)ToriRSMapEd_GetU32(reader);
             n = ToriRSMapEd_GetU32(reader);
             if( reader->bad || n != TORIRSMAPED_ACCT_LOOK_SLOTS )
                 return 0;
             for( uint32_t i = 0; i < n; i++ )
-                view.look.kits[i] = (int32_t)ToriRSMapEd_GetU32(reader);
+                view->look.kits[i] = (int32_t)ToriRSMapEd_GetU32(reader);
             n = ToriRSMapEd_GetU32(reader);
             if( reader->bad || n != TORIRSMAPED_ACCT_LOOK_COLOURS )
                 return 0;
             for( uint32_t i = 0; i < n; i++ )
-                view.look.colours[i] = (int32_t)ToriRSMapEd_GetU32(reader);
+                view->look.colours[i] = (int32_t)ToriRSMapEd_GetU32(reader);
             n = ToriRSMapEd_GetU32(reader);
             for( uint32_t i = 0; i < n && !reader->bad; i++ )
             {
@@ -210,44 +211,61 @@ apply_view(
                 for( uint32_t k = 0; k < items && !reader->bad; k++ )
                 {
                     struct Editor_AccountItem item;
-                    item.section = EDITOR_ACCOUNTS_SECTION_CONTAINER + view.container_count;
+                    item.section = EDITOR_ACCOUNTS_SECTION_CONTAINER + view->container_count;
                     item.slot = ToriRSMapEd_GetU32(reader);
                     item.obj = (int32_t)ToriRSMapEd_GetU32(reader);
                     item.count = (int32_t)ToriRSMapEd_GetU32(reader);
-                    if( view.container_count < TORIRSMAPED_ACCT_CONTAINERS_MAX
-                        && view.item_count < EDITOR_ACCOUNTS_ITEMS_MAX )
-                        view.items[view.item_count++] = item;
+                    if( view->container_count < TORIRSMAPED_ACCT_CONTAINERS_MAX
+                        && view->item_count < EDITOR_ACCOUNTS_ITEMS_MAX )
+                        view->items[view->item_count++] = item;
                 }
-                if( view.container_count < TORIRSMAPED_ACCT_CONTAINERS_MAX )
-                    view.containers[view.container_count++] = container;
+                if( view->container_count < TORIRSMAPED_ACCT_CONTAINERS_MAX )
+                    view->containers[view->container_count++] = container;
             }
         }
         for( int i = 0; i < TORIRSMAPED_ACCT_WORN_SLOTS; i++ )
-            view.look.worn[i] = -1;
-        for( int i = 0; i < view.item_count; i++ )
-            if( view.items[i].section == EDITOR_ACCOUNTS_SECTION_WORN && view.items[i].slot < TORIRSMAPED_ACCT_WORN_SLOTS )
-                view.look.worn[view.items[i].slot] = view.items[i].obj;
+            view->look.worn[i] = -1;
+        for( int i = 0; i < view->item_count; i++ )
+            if( view->items[i].section == EDITOR_ACCOUNTS_SECTION_WORN && view->items[i].slot < TORIRSMAPED_ACCT_WORN_SLOTS )
+                view->look.worn[view->items[i].slot] = view->items[i].obj;
     }
     if( !ToriRSMapEd_ReaderDone(reader) )
         return 0;
     /* The play account's look, whichever account this window follows. */
-    if( view.status == EDITOR_HOST_OK && view.has_look && model->play_account[0]
-        && strcmp(view.name, model->play_account) == 0 )
+    if( view->status == EDITOR_HOST_OK && view->has_look && model->play_account[0]
+        && strcmp(view->name, model->play_account) == 0 )
     {
-        model->play_look = view.look;
+        model->play_look = view->look;
         model->play_look_known = 1;
         model->play_look_serial++;
     }
-    if( follow && follow[0] && strcmp(follow, view.name) != 0 )
+    if( follow && follow[0] && strcmp(follow, view->name) != 0 )
     {
         char line[EDITOR_ACCOUNTS_LOG_LINE_MAX];
-        snprintf(line, sizeof(line), "%s changed (another window's account)", view.name);
+        snprintf(line, sizeof(line), "%s changed (another window's account)", view->name);
         model_log(model, line);
         return 1;
     }
-    model->view = view;
+    model->view = *view;
     model->view_serial++;
     return 1;
+}
+
+/* The view is ~170 KB and an accounts reply is rare: made per reply, not a
+ * static every process carries. */
+static int
+apply_view(
+    struct Editor_AccountsModel* model,
+    const char* follow,
+    struct ToriRSMapEdReader* reader)
+{
+    struct Editor_AccountView* view = ToriMem_Alloc(ToriMem_Editor(), sizeof(*view));
+    int ok;
+
+    assert(view);
+    ok = apply_view_into(model, follow, reader, view);
+    ToriMem_Free(ToriMem_Editor(), view);
+    return ok;
 }
 
 static int
@@ -255,9 +273,13 @@ apply_quests(
     struct Editor_AccountsModel* model,
     struct ToriRSMapEdReader* reader)
 {
-    static struct Editor_AccountQuest quests[EDITOR_ACCOUNTS_QUESTS_MAX];
+    /* Per reply, not a static: ~50 KB every process would carry. */
+    struct Editor_AccountQuest* quests =
+        ToriMem_Alloc(ToriMem_Editor(), EDITOR_ACCOUNTS_QUESTS_MAX * sizeof(*quests));
     int kept = 0;
     uint32_t count = ToriRSMapEd_GetU32(reader);
+
+    assert(quests);
 
     for( uint32_t i = 0; i < count && !reader->bad; i++ )
     {
@@ -270,8 +292,12 @@ apply_quests(
             quests[kept++] = quest;
     }
     if( !ToriRSMapEd_ReaderDone(reader) )
+    {
+        ToriMem_Free(ToriMem_Editor(), quests);
         return 0;
+    }
     memcpy(model->quests, quests, (size_t)kept * sizeof(quests[0]));
+    ToriMem_Free(ToriMem_Editor(), quests);
     model->quest_count = kept;
     model->quests_serial++;
     return 1;
@@ -282,10 +308,14 @@ apply_loadouts(
     struct Editor_AccountsModel* model,
     struct ToriRSMapEdReader* reader)
 {
-    static struct Editor_AccountLoadout loadouts[TORIRSMAPED_ACCT_LOADOUTS_MAX];
+    /* Per reply, not a static: ~46 KB every process would carry. */
+    struct Editor_AccountLoadout* loadouts =
+        ToriMem_Alloc(ToriMem_Editor(), TORIRSMAPED_ACCT_LOADOUTS_MAX * sizeof(*loadouts));
     uint32_t status = ToriRSMapEd_GetU32(reader);
     uint32_t count = ToriRSMapEd_GetU32(reader);
     int kept = 0;
+
+    assert(loadouts);
 
     for( uint32_t i = 0; i < count && !reader->bad; i++ )
     {
@@ -308,9 +338,13 @@ apply_loadouts(
             loadouts[kept++] = row;
     }
     if( !ToriRSMapEd_ReaderDone(reader) )
+    {
+        ToriMem_Free(ToriMem_Editor(), loadouts);
         return 0;
+    }
     model->loadouts_status = status;
     memcpy(model->loadouts, loadouts, (size_t)kept * sizeof(loadouts[0]));
+    ToriMem_Free(ToriMem_Editor(), loadouts);
     model->loadout_count = kept;
     model->loadouts_serial++;
     return 1;
