@@ -135,6 +135,7 @@ fixture_init(struct Fixture* fx)
     VarPManager_Init(&fx->app.varps);
     (void)VarPManager_SetVarpTypes(&fx->app.varps, &varp_type, 1);
     fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
@@ -489,12 +490,15 @@ wm_frame(
     return RS_WorldMapRender_RegionSprite(render, g_wm_provider, scene, area, 0, 0, 1, &size, NULL);
 }
 
+/* No task parks in it here. */
+static struct ToriRS_TriggerState g_triggers;
+
 static void
 test_worldmap_wants_through_the_table(void)
 {
     struct CacheProvider provider;
     struct CacheProviderVTable vtable;
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(&g_triggers);
     struct AssetLoader loader = { fake_start, wm_resident, NULL };
     struct ToriRS_WorldMapRegionSource source;
     struct ToriRS_WorldMapArea area;
@@ -592,7 +596,7 @@ test_worldmap_tiles_follow_the_bake_allowance(void)
     enum { REGIONS = 10 };
     struct CacheProvider provider;
     struct CacheProviderVTable vtable;
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(&g_triggers);
     struct AssetLoader loader = { fake_start, wm_resident, NULL };
     struct ToriRS_WorldMapRegionSource sources[REGIONS];
     struct ToriRS_WorldMapArea area;

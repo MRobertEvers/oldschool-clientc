@@ -1,8 +1,10 @@
 /*
  * The browser's worker seam (platform/platform_worker.h), on the page's side:
- * the Platform_Worker_* functions as a Web Worker, and the inline placement's
- * store read (taskworker/taskworker_store.h). An emscripten JS library
- * (--js-library), like platform_web_io.js: these ARE the C symbols.
+ * the Platform_Worker_* functions as a Web Worker. An emscripten JS library
+ * (--js-library), like platform_web_io.js: these ARE the C symbols. It reads
+ * no store: the serialized test placement's reads are the worker IO harness's
+ * (platform/platform_web_worker_io.js, linked beside this), which calls
+ * Module.torirsWorkerIOLanded -- set here -- when one lands.
  *
  * A worker is a Web Worker running torirs_worker.js, which loads the worker
  * module (torirs_worker_module.js / .wasm): its own WebAssembly instance and
@@ -28,6 +30,8 @@ mergeInto(LibraryManager.library, {
       /* Built here, not in the literal: a --js-library object is serialized
        * (platform_web_io.js says why a Map in the literal arrives as {}). */
       this.workers = new Map();
+      /* A serialized test placement's store read landed: run the pump, as a reply. */
+      Module.torirsWorkerIOLanded = () => TORIRS_WORKER.landed();
     },
 
     /* May this page run a worker at all? */
@@ -70,16 +74,26 @@ mergeInto(LibraryManager.library, {
 
   Platform_Worker_Budget__deps: ['$TORIRS_WORKER'],
   Platform_Worker_Budget: function (out) {
-    /* struct Platform_WorkerBudget on wasm32: int workers; size_t heap_bytes. */
+    /* struct Platform_WorkerBudget on wasm32: int workers; size_t heap_bytes.
+     * The room a worker module's heap may grow to: a quarter of the device's
+     * memory, as natively, at most 128 MB (PLATFORM_WORKER_HEAP_MAX: the module
+     * is linked with that maximum, so it can never hold more). Where the
+     * browser does not say (Safari, Firefox), the most. TORIRS_WORKER_HEAP_MB
+     * forces a smaller one (admission refuses more). */
+    const g = (typeof window !== 'undefined') ? window : self;
+    const gb = (typeof navigator.deviceMemory === 'number') ? navigator.deviceMemory : 1;
+    let mb = Math.floor(gb * 1024 / 4);
+    if (g.TORIRS_WORKER_HEAP_MB) { mb = g.TORIRS_WORKER_HEAP_MB | 0; }
+    mb = Math.max(32, Math.min(128, mb));
     HEAP32[out >> 2] = TORIRS_WORKER.available();
-    HEAPU32[(out + 4) >> 2] = 32 * 1024 * 1024;
+    HEAPU32[(out + 4) >> 2] = mb * 1024 * 1024;
   },
 
   Platform_Worker_Start__deps: ['$TORIRS_WORKER'],
   Platform_Worker_Start: function (heapBytes) {
     const handle = TORIRS_WORKER.next++;
     const rec = { worker: null, state: 0, inbox: [], posted: 0, received: 0, startedAt: performance.now(),
-                  readyMs: -1, heapBytes: 0 };
+                  readyMs: -1, heapBytes: 0, heapPeak: 0, capPeak: 0 };
     let worker;
     try {
       worker = new Worker(TORIRS_WORKER.url());
@@ -91,6 +105,10 @@ mergeInto(LibraryManager.library, {
       const m = e.data;
       if (m.type === 'wire') {
         rec.received++;
+        /* The worker's memory as it answered: its module's size and the
+         * most its program held (ToriMem_WorkerCap). */
+        if (m.heap > rec.heapPeak) { rec.heapPeak = m.heap; }
+        if (m.capPeak > rec.capPeak) { rec.capPeak = m.capPeak; }
         rec.inbox.push(m.buf);
         TORIRS_WORKER.landed();
       } else if (m.type === 'ready') {
@@ -125,7 +143,12 @@ mergeInto(LibraryManager.library, {
     /* Posted before it has loaded: the browser holds messages for a worker
      * until its script runs, and the script holds them until its module is
      * ready. */
-    worker.postMessage({ type: 'start', heapBytes: heapBytes >>> 0, idb: store.idb, cacheKey: store.cacheKey,
+    /* TORIRS_WORKER_CAP_MB: a forced smaller cap on what the program may hold
+     * (it is lost at it), below the module's own 128 MB. */
+    const g = (typeof window !== 'undefined') ? window : self;
+    const capBytes = g.TORIRS_WORKER_CAP_MB ? (g.TORIRS_WORKER_CAP_MB | 0) * 1024 * 1024 : 0;
+    rec.cacheKey = store.cacheKey;
+    worker.postMessage({ type: 'start', heapBytes: heapBytes >>> 0, capBytes: capBytes, idb: store.idb, cacheKey: store.cacheKey,
                          moduleUrl: Module.torirsWorkerModuleUrl || '', stamp: TORIRS_WORKER.stamp() });
     TORIRS_WORKER.workers.set(handle, rec);
     /* The newest worker's record, for a test page or a stats panel to read
@@ -139,8 +162,16 @@ mergeInto(LibraryManager.library, {
     const rec = TORIRS_WORKER.workers.get(handle);
     /* The copy out of this heap; the C block is this side's to free. */
     const buf = HEAPU8.slice(wire, wire + size).buffer;
-    _TaskWorker_WireFree(wire);
+    _TaskWorker_Threaded_WireFree(wire);
     if (!rec || rec.state === 2) { return; }
+    /* A new cache generation on the page (its key changed): the worker reads
+     * the new one from this message on, and drops what it decoded of the
+     * old (TaskWorker_ProgramStoreReplaced). */
+    const store = TORIRS_WORKER.store();
+    if (store.cacheKey !== rec.cacheKey) {
+      rec.cacheKey = store.cacheKey;
+      rec.worker.postMessage({ type: 'store', idb: store.idb, cacheKey: store.cacheKey });
+    }
     rec.posted++;
     rec.worker.postMessage({ type: 'wire', buf: buf }, [buf]);
   },
@@ -152,7 +183,7 @@ mergeInto(LibraryManager.library, {
     const buf = rec.inbox.shift();
     /* The copy into this heap. HEAPU8 is read after the allocation: a heap
      * that grew replaced the view. */
-    const ptr = _TaskWorker_WireNew(buf.byteLength);
+    const ptr = _TaskWorker_Threaded_WireNewUninit(buf.byteLength);
     HEAPU8.set(new Uint8Array(buf), ptr);
     return ptr;
   },
@@ -180,34 +211,5 @@ mergeInto(LibraryManager.library, {
     rec.worker.terminate();
     rec.state = 2;
     rec.inbox = [];
-  },
-
-  /*
-   * The inline placement's store read: the page's own reader of the groups
-   * store (torirs_hostio.js readStored: the database only, the write queue
-   * included, never a producer). Answered after an await, as every read
-   * here is.
-   */
-  taskworker_web_store_begin__deps: ['$TORIRS_WORKER'],
-  taskworker_web_store_begin: function (program, id, table, archive, flags) {
-    const host = Module.torirsHostIO;
-    const read = Module.torirsStoreRead ||
-      (host && typeof host.readStored === 'function' ? (t, a, f) => host.readStored(t, a, f) : null);
-    const land = (bytes) => {
-      let ptr = 0;
-      if (bytes && bytes.length) {
-        ptr = _TaskWorker_BlockNew(bytes.length);
-        HEAPU8.set(bytes, ptr);
-      }
-      _TaskWorker_ProgramStoreLanded(program, id >>> 0, ptr);
-      TORIRS_WORKER.landed();
-    };
-    if (!read) {
-      Promise.resolve().then(() => land(null));
-      return;
-    }
-    Promise.resolve()
-      .then(() => read(table, archive, flags))
-      .then((bytes) => land(bytes || null), () => land(null));
   },
 });

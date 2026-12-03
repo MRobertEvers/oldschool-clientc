@@ -34,6 +34,12 @@ ToriDraw_ModelDropNonSdTextures(
 struct ToriDraw_Model*
 ToriDraw_ModelFromToriRS(const struct ToriRS_Model* src);
 
+/** The same conversion without noting the model's textures in the game
+ *  thread's wants table: for a world rebuild's worker half, which must not
+ *  write that table (its client notes what it reads). */
+struct ToriDraw_Model*
+ToriDraw_ModelFromToriRSQuiet(const struct ToriRS_Model* src);
+
 /** Record every texture id an already-built ToriDraw model's faces reference.
  *
  *  ToriDraw_ModelFromToriRS reports what the *source* model asked for, which is

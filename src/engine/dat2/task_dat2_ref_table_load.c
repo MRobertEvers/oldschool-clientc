@@ -51,13 +51,18 @@ Task_Dat2RefTableLoad_Run(
     table = RSCache_IO_Dat2ReferenceTableDecode(io, 0);
     if( table )
         dat2_buildcache_reference_table_add(task->bc, task->table_id, table);
-    else
+    else if( task->task.io.not_resident == 0 )
         TORIRS_ERR("Failed to load reference table %d\n", task->table_id);
     task->ended = 1;
-    Assets_Finished(
-        task->bc->assets,
-        AssetKey_Make(ASSET_KIND_REF_TABLE, task->table_id, 0),
-        dat2_buildcache_reference_table_has(task->bc, task->table_id));
+    /* Not stored and not fetched (a worker's IO): passed up as that, never as
+     * a failure (ToriRS_IOItem::not_resident). */
+    if( !dat2_buildcache_reference_table_has(task->bc, task->table_id) && task->task.io.not_resident > 0 )
+        Assets_NotResident(task->bc->assets, AssetKey_Make(ASSET_KIND_REF_TABLE, task->table_id, 0));
+    else
+        Assets_Finished(
+            task->bc->assets,
+            AssetKey_Make(ASSET_KIND_REF_TABLE, task->table_id, 0),
+            dat2_buildcache_reference_table_has(task->bc, task->table_id));
 
     PT_END(&task->pt);
 }

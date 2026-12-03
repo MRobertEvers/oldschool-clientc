@@ -458,10 +458,12 @@ pump_over_a_spinner(void)
     assert(spinner);
     app->phase.app_state = APP_STATE_READY;
     app->packet_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     app->packet_runner.io = ToriRS_IOBatch_New();
     app->packet_runner.px = px;
     app->packet_runner.role = TASK_RUNNER_ROLE_MAIN;
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */

@@ -29,8 +29,9 @@
 #     test-web-derived, test-win32-platform, test-gles2-dualcore-stage:
 #     another platform's toolchain.
 #   - test-plugin-contract-native, test-retained-renderer-leak,
-#     test-toridraw-kernels, test-website-gate-device, test-taskworker-tsan:
-#     a recursive make under a sanitizer (its own rebuild of the tree).
+#     test-toridraw-kernels, test-website-gate-device, test-taskworker-tsan,
+#     test-world-rebuild-worker-tsan: a recursive make under a sanitizer
+#     (its own rebuild of the tree).
 #   - test-debug-overlay-visual: 56 s here, more than every other test but two
 #     put together; run it by name after touching the debug overlay.
 
@@ -393,12 +394,14 @@ test-wev-rebuild needs=cache.osrs239
 test-wev-seq-wants
 test-wev-visibility
 test-wire-player-info
+test-worker-io-exec needs=cache.osrs242,cache.osrs231
 test-world
 test-world-builder needs=cache.osrs243
 test-world-camera
 test-world-load-state
 test-world-player-hidden
 test-world-rebuild-job
+test-world-rebuild-worker needs=cache.osrs242
 test-world-seq-source
 test-world-tap
 test-world-views

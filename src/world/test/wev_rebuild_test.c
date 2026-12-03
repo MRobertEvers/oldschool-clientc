@@ -608,7 +608,7 @@ test_root_rebuild_drains_entity_removed(void)
      * covers it. */
     app = calloc(1, sizeof(*app));
     TEST_WEVR_ASSERT(app != NULL, "App stub allocates");
-    app->assets = Assets_New();
+    app->assets = Assets_New(&app->trigger_state);
     App_PendingInit(app);
     App_WorldViewsInit(app);
     app->scene = scene;
@@ -784,7 +784,7 @@ test_raft_deck_rebuild(char const* cache_dir)
      * loads on this one queue; the reference tables a map load awaits are
      * that table's too, attached as App_AssetsInit attaches them. */
     CacheProvider_SetAssetQueue(provider, queue);
-    assets = Assets_New();
+    assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);
     disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);

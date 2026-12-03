@@ -1001,6 +1001,11 @@ World_AddMapSceneIcon(
  *  needed. Silently no-ops on alloc failure. Takes the whole record rather than
  *  a parameter list because the emitter grew a footprint, an inner radius and a
  *  loc id, and a nine-int call is where transposed arguments live. */
+/** Read the environment switches a scene build caches (before a worker thread
+ *  builds: WorldBuilder_PrepareStatics). */
+void
+World_PrepareStatics(void);
+
 void
 World_AddAreaSound(
     struct World* world,

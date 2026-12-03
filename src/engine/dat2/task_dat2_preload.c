@@ -21,7 +21,6 @@
 #include "game/rs_preload.h"
 
 #include "asyncio.h"
-#include "boot_telemetry.h"
 #include "cache/rscache_io.h"
 #include "log/torirs_log.h"
 #include "platform/platform_web_telemetry.h"
@@ -530,7 +529,7 @@ Task_Dat2Preload_Run(
         }
     }
     if( task->index_step )
-        ToriRS_BootTelemetry_Mark("preload:indices");
+        CacheProvider_BootMark(&task->bc->base, "preload:indices");
 
     /* The bar moves as they land: the weighted sum, under the one sentence
      * the whole span carries. */
@@ -559,7 +558,7 @@ Task_Dat2Preload_Run(
     }
     if( task->index_step )
     {
-        ToriRS_BootTelemetry_Mark("preload:indices:open");
+        CacheProvider_BootMark(&task->bc->base, "preload:indices:open");
         /* The whole "Checking for updates" span, first ask to last table. */
         ToriPlatformWeb_Telemetry(
             "preload_indices",
@@ -619,7 +618,12 @@ Task_Dat2Preload_Run(
         task->fill_table = task->table_id;
         task->fill_total = task->fill_ref->id_count;
         task->fill_shown = -1;
-        ToriRS_BootTelemetry_Markf("preload:%s", task->step->archive);
+        {
+            char mark[48];
+
+            snprintf(mark, sizeof(mark), "preload:%s", task->step->archive);
+            CacheProvider_BootMark(&task->bc->base, mark);
+        }
 
         for( task->fill_at = 0; task->fill_at < task->fill_ref->id_count;
              task->fill_at += PREFETCH_WAVE )
@@ -663,7 +667,7 @@ Task_Dat2Preload_Run(
             "preload: fills landed, %d groups asked, %d absent\n",
             landed,
             task->fill_absent);
-        ToriRS_BootTelemetry_Mark("preload:fills");
+        CacheProvider_BootMark(&task->bc->base, "preload:fills");
     }
 
     PT_END(&task->pt);

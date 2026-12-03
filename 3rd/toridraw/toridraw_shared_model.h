@@ -179,4 +179,39 @@ ToriDraw_SharedModelStoreCount(const struct ToriDraw_SharedModelStore* store);
 void
 ToriDraw_SharedModelRelease(struct ToriDraw_SharedModel* shared);
 
+/* ---- scene parts (toridraw_wire.h) ---------------------------------------- */
+
+struct ToriDraw_WireOut;
+struct ToriDraw_WireIn;
+struct ToriDraw_ModelLentFaces;
+
+/* The key a lent placement's faces are stored under. */
+int64_t
+ToriDraw_ModelLentFacesKey(struct ToriDraw_ModelLentFaces const* lent);
+
+/* Write the face set `lent` borrows, and its clone template. */
+void
+ToriDraw_WireSharedFacesPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_ModelLentFaces const* lent);
+
+/* Read a face set ToriDraw_WireSharedFacesPut wrote and install it in
+ * `store` under `key` -- unless the store already holds one there, which then
+ * stands (the read copy is freed). A set installed here has no lender until
+ * the next ToriDraw_SharedFacesStoreLend of its key. */
+void
+ToriDraw_WireSharedFacesGet(
+    struct ToriDraw_WireIn* in,
+    struct ToriDraw_SharedFacesStore* store,
+    int64_t key);
+
+/* A lent placement: `owned_private` (taken; its shared face fields NULL, as
+ * ToriDraw_WireModelGetPrivate leaves them) borrowing `key`'s faces, which the
+ * store must hold. */
+struct ToriDraw_ModelHandle
+ToriDraw_SharedFacesStoreLend(
+    struct ToriDraw_SharedFacesStore* store,
+    int64_t key,
+    struct ToriDraw_Model* owned_private);
+
 #endif /* TORIDRAW_SHARED_MODEL_H */

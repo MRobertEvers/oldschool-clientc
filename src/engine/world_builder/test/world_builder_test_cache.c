@@ -325,7 +325,7 @@ test_world_builder_cache_render(void)
     /* Every load goes through an assets table, as the client's does. */
     /* An assets table, attached to the build cache as App_AssetsInit does
      * (the map loads await their reference tables through it). */
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
@@ -1064,7 +1064,7 @@ test_world_builder_bench(void)
     /* Every load goes through an assets table, as the client's does. */
     /* An assets table, attached to the build cache as App_AssetsInit does
      * (the map loads await their reference tables through it). */
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
@@ -1311,7 +1311,7 @@ test_world_builder_stepped(void)
     /* Every load goes through an assets table, as the client's does. */
     /* An assets table, attached to the build cache as App_AssetsInit does
      * (the map loads await their reference tables through it). */
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
@@ -1639,7 +1639,7 @@ test_world_builder_hot_swap(void)
     /* Every load goes through an assets table, as the client's does. */
     /* An assets table, attached to the build cache as App_AssetsInit does
      * (the map loads await their reference tables through it). */
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);
     struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);

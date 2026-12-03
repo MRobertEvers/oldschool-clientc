@@ -1161,4 +1161,24 @@ painter_paint_world3d(
     int camera_sz,
     int camera_slevel);
 
+/* ---- a built scene's painter as bytes (world/world_wire.h) -------------- */
+
+struct ToriDraw_WireOut;
+struct ToriDraw_WireIn;
+
+/* The static set a finished build left, occluders included. */
+void
+painter_wire_put(
+    struct ToriDraw_WireOut* out,
+    struct Painter const* painter);
+
+/* Into `painter`, a fresh one for the same window; every scene element id it
+ * names passes through `remap`. */
+void
+painter_wire_get(
+    struct ToriDraw_WireIn* in,
+    struct Painter* painter,
+    int (*remap)(void* userdata, int element_id),
+    void* userdata);
+
 #endif

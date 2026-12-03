@@ -129,6 +129,55 @@ WorldRebuildJob_GatherStarted(
     job->gather = gather;
     job->phase = WORLD_REBUILD_JOB_GATHER;
     job->pending = 1;
+    job->threaded = 0;
+    job->thread_abandoned = 0;
+}
+
+void
+WorldRebuildJob_ThreadAbandoned(
+    struct WorldRebuildJob* job,
+    struct ToriRS_Task* gather)
+{
+    assert(job);
+    assert(gather);
+    assert(job->pending);
+    assert(job->threaded);
+    assert(job->thread_abandoned);
+    assert(!job->client);
+    assert(!job->stage_world);
+    assert(ToriRS_TaskJob_Done(&job->job));
+    job->gather = gather;
+    job->phase = WORLD_REBUILD_JOB_GATHER;
+    job->threaded = 0;
+    job->thread_abandoned = 0;
+    job->stage_crowded = 0;
+}
+
+void
+WorldRebuildJob_ClientStarted(
+    struct WorldRebuildJob* job,
+    struct ToriRS_Task* client)
+{
+    assert(job);
+    assert(client);
+    assert(!job->pending);
+    assert(job->phase == WORLD_REBUILD_JOB_IDLE);
+    job->client = client;
+    job->gather = NULL;
+    job->phase = WORLD_REBUILD_JOB_GATHER;
+    job->pending = 1;
+    job->threaded = 1;
+    job->thread_abandoned = 0;
+}
+
+void
+WorldRebuildJob_ClientStaging(struct WorldRebuildJob* job)
+{
+    assert(job);
+    assert(job->client);
+    assert(job->phase == WORLD_REBUILD_JOB_GATHER);
+    assert(!job->stage_world);
+    job->phase = WORLD_REBUILD_JOB_STAGE;
 }
 
 void
@@ -308,6 +357,7 @@ WorldRebuildJob_Cancelled(struct WorldRebuildJob* job)
     assert(job);
     assert(job->pending);
     assert(ToriRS_TaskJob_Done(&job->job));
+    assert(!job->client);
     job->gather = NULL;
     job->pending = 0;
     job->phase = WORLD_REBUILD_JOB_IDLE;

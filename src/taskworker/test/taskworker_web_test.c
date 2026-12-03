@@ -85,7 +85,7 @@ TwtClient_Run(
 
     PT_BEGIN(&self->pt);
     TaskWorker_SoundRender_ClientOpen(io, &self->worker, &s_profile, self->sound_id);
-    r->placement = self->worker.placement;
+    r->placement = self->worker.impl;
     TaskWorker_SoundRender_ClientRenderId(io, &self->worker);
     TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
     {
@@ -130,8 +130,9 @@ twt_init(int threads)
         abort();
     memset(&config, 0, sizeof(config));
     config.epoch = RSCACHE_EPOCH_DAT2;
-    s_service = TaskWorker_ServiceNew(&config);
-    TaskWorker_ServiceSetIdleMs(s_service, UINT64_MAX);
+    /* The machinery's test: a test service (the serialized placement where a
+     * session would run TaskWorker_Inline, whose page reads the store). */
+    s_service = TaskWorker_ServiceNewTest(&config);
     s_attached = ToriRS_TaskQueue_New();
     s_detached = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetDeferred(s_detached);
@@ -223,7 +224,10 @@ twt_result_json(int index)
 
     snprintf(s_json, sizeof(s_json),
         "{\"done\":%d,\"placement\":\"%s\",\"status\":%d,\"size\":%d,\"hash\":\"%08x\",\"ms\":%.2f,\"restarts\":%d}",
-        r->done, r->placement == TASKWORKER_PLACE_THREAD ? "thread" : r->placement == TASKWORKER_PLACE_INLINE ? "inline" : "none",
+        r->done, r->placement == TASKWORKER_IMPL_THREADED      ? "thread"
+        : r->placement == TASKWORKER_IMPL_TEST_SERIAL ? "serial"
+        : r->placement == TASKWORKER_IMPL_INLINE      ? "inline"
+                                                      : "none",
         r->status, r->size, r->hash, r->done ? r->done_ms - r->opened_ms : -1.0, r->restarts);
     return s_json;
 }
@@ -234,9 +238,9 @@ twt_stats_json(void)
     struct TaskWorker_Stats const* s = TaskWorker_ServiceStats(s_service);
 
     snprintf(s_json, sizeof(s_json),
-        "{\"opens_inline\":%d,\"opens_thread\":%d,\"replies_thread\":%d,\"replies_dropped\":%d,\"restarts\":%d,"
+        "{\"opens_inline\":%d,\"opens_serial\":%d,\"opens_thread\":%d,\"replies_thread\":%d,\"replies_dropped\":%d,\"restarts\":%d,"
         "\"lost\":%d,\"workers_started\":%d}",
-        s->opens_inline, s->opens_thread, s->replies_thread, s->replies_dropped, s->restarts, s->lost,
+        s->opens_inline, s->opens_serial, s->opens_thread, s->replies_thread, s->replies_dropped, s->restarts, s->lost,
         s->workers_started);
     return s_json;
 }

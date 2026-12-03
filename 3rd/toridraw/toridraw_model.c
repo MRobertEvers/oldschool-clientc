@@ -333,13 +333,15 @@ ToriDraw_AnimApplyTransform(
  * steady-state allocation drops to zero.
  *
  * Bounded so a scene full of outsized models cannot pin unbounded memory; past
- * the cap a free is a real free. Not thread safe, in keeping with the rest of
- * the world builder's scratch.
+ * the cap a free is a real free. Per thread (ToriDraw_NormalsPoolDrain drains
+ * the calling thread's).
  */
 #define TORIDRAW_NORMALS_POOL_MAX 256
 
-static struct ToriDraw_Normals* g_normals_pool[TORIDRAW_NORMALS_POOL_MAX];
-static int g_normals_pool_count = 0;
+/* One pool per thread: a world rebuild's worker half lights its models on a
+ * worker thread while the game thread lights its own (a loc change). */
+static _Thread_local struct ToriDraw_Normals* g_normals_pool[TORIDRAW_NORMALS_POOL_MAX];
+static _Thread_local int g_normals_pool_count = 0;
 
 struct ToriDraw_Normals*
 ToriDraw_NormalsNew(
@@ -703,6 +705,25 @@ ToriDraw_ModelFreeNormals(struct ToriDraw_Model* model)
     model->merged_normals = NULL;
 }
 
+/* TORIRS_ANIM_RECAPTURE, read once: on the game thread before a worker thread
+ * builds (ToriDraw_PrepareStatics), so no thread reads the environment
+ * while another may write it. */
+static int g_td_recapture_env = -1;
+
+static int
+td_model_recapture_env(void)
+{
+    if( g_td_recapture_env < 0 )
+        g_td_recapture_env = getenv("TORIRS_ANIM_RECAPTURE") != NULL;
+    return g_td_recapture_env;
+}
+
+void
+ToriDraw_PrepareStatics(void)
+{
+    (void)td_model_recapture_env();
+}
+
 void
 ToriDraw_ModelCaptureOriginalVertices(struct ToriDraw_Model* model)
 {
@@ -724,10 +745,7 @@ ToriDraw_ModelCaptureOriginalVertices(struct ToriDraw_Model* model)
      * The env is probed once per process: this runs for every scene element a
      * map rebuild creates, and per-call getenv was hot in a rebuild profile.
      */
-    static int recapture_env = -1;
-    if( recapture_env < 0 )
-        recapture_env = getenv("TORIRS_ANIM_RECAPTURE") != NULL;
-    if( recapture_env && model->original_vertices_x &&
+    if( td_model_recapture_env() && model->original_vertices_x &&
         model->original_vertices_y && model->original_vertices_z && vc > 0 )
     {
         size_t differ = 0;

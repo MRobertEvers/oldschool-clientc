@@ -107,6 +107,33 @@ char const*
 PlatformX_IO_DerivedDir(struct PlatformX_IO const* px);
 
 /*
+ * THE MAP KEY STORE's two game-thread calls (platform/platform_map_keys.h;
+ * the reads go through the queue, TORIRS_IOK_MAP_KEY).
+ *
+ * MapKeyPut: square (map_x, map_z)'s loc key as a server's REBUILD sent it
+ * (SENT: a key loaded for this cache beats it). Persisted when it changes the
+ * square's effective key. Returns 1 when it did; 0 when it changed nothing,
+ * or the cache does not encrypt its map locs (no store: nothing to open).
+ *
+ * MapKeyPersist: make sure the square's effective key is in the persisted
+ * store (what a worker reads), for a worker that answered NOT_RESIDENT for
+ * it. 1: it is there now; 0: the platform knows no key for the square (or
+ * cannot write one), and asking the worker again will not help.
+ */
+int
+PlatformX_IO_MapKeyPut(
+    struct PlatformX_IO* px,
+    int map_x,
+    int map_z,
+    int32_t const key[4]);
+
+int
+PlatformX_IO_MapKeyPersist(
+    struct PlatformX_IO* px,
+    int map_x,
+    int map_z);
+
+/*
  * A live reload rewrote (index, archive) on the server (CACHE_INVALIDATE, by
  * way of CacheProvider_InvalidateArchive's hook): drop the decompressed copy
  * from the archive LRU and re-prime the JS5 client's reference table for the
@@ -145,6 +172,16 @@ PlatformX_IO_SetReprimeTickHook(
 /** Where the client's frame count lives (App's FrameClockSerial run_once):
  *  what TORIRS_IO_DEFER_FRAMES counts in (platform_x_io.c). An executor
  *  never told has no frames and defers no read by frames. */
+/* The worker thread (platform/platform_worker_thread.h) whose IO channel
+ * this executor may send large detached decompressions to
+ * (platform/platform_worker_decode.h). After InitDat2Disk; a JS5-backed or
+ * dat1 executor ignores it. */
+struct ToriPlatform_WorkerThread;
+void
+PlatformX_IO_SetWorkerThread(
+    struct PlatformX_IO* px,
+    struct ToriPlatform_WorkerThread* thread);
+
 void
 PlatformX_IO_SetFrameSource(
     struct PlatformX_IO* px,

@@ -25,6 +25,7 @@
  */
 
 #include "engine/asset_requests.h"
+#include "task_trigger.h"
 
 #include "mem/torirs_mem.h"
 
@@ -93,12 +94,15 @@ fake_resident(
     return false;
 }
 
+/* No task parks in it here: the table drops counts no task waits on. */
+static struct ToriRS_TriggerState g_triggers;
+
 static struct Assets*
 table_with(
     enum AssetKind kind,
     struct FakeLoader* fake)
 {
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(&g_triggers);
     struct AssetLoader loader = { fake_start, fake_resident, fake };
 
     memset(fake, 0, sizeof(*fake));
@@ -791,6 +795,97 @@ test_worldmap_kinds(void)
     Assets_Free(assets);
 }
 
+/* ---- not resident: cannot fulfil, nothing fetched ----------------------- */
+
+/* A worker's loader ends an attempt NOT_RESIDENT (its IO answered "not in the
+ * persistent cache; no fetch was attempted"). Every awaiter is told exactly
+ * that; the entry is forgotten whatever the kind's fail policy -- no failure
+ * remembered, no back-off, no attempt counted -- and the next ask loads at
+ * once. */
+static void
+test_not_resident(void)
+{
+    struct FakeLoader fake;
+    int join[2] = { 0, 0 };
+    enum AssetOutcome outcome[2];
+
+    /* BACKOFF kind (MODEL): two awaiters, one load, both told NOT_RESIDENT. */
+    {
+        struct Assets* assets = table_with(ASSET_KIND_MODEL, &fake);
+        struct AssetKey key = AssetKey_Make(ASSET_KIND_MODEL, 300, 0);
+
+        TEST_ASSERT(Assets_AwaitOutcome(assets, key, &join[0], &outcome[0]) == 1, "nr: the first await loads");
+        TEST_ASSERT(Assets_AwaitOutcome(assets, key, &join[1], &outcome[1]) == 1, "nr: the second rides along");
+        TEST_ASSERT(fake.start_count == 1, "nr: one load");
+        Assets_NotResident(assets, key);
+        TEST_ASSERT(join[0] == 0 && join[1] == 0, "nr: every awaiter released");
+        TEST_ASSERT(outcome[0] == ASSET_OUTCOME_NOT_RESIDENT && outcome[1] == ASSET_OUTCOME_NOT_RESIDENT,
+            "nr: and told NOT_RESIDENT, not FAILED or DROPPED");
+        TEST_ASSERT(Assets_State(assets, key) == ASSET_STATE_NONE, "nr: the entry is forgotten");
+        TEST_ASSERT(Assets_Attempts(assets, key) == 0, "nr: no failed attempt counted");
+        TEST_ASSERT(Assets_NotResidentCount(assets, ASSET_KIND_MODEL) == 1, "nr: counted as not resident");
+        TEST_ASSERT(Assets_NotResidentCount(assets, ASSET_KIND_COUNT) == 1, "nr: and in the total");
+        TEST_ASSERT(Assets_Serial(assets) == 1, "nr: the serial counts the end");
+        /* No back-off: the clock has not moved and a want loads at once. */
+        TEST_ASSERT(Assets_Due(assets, key), "nr: due at once, no back-off");
+        TEST_ASSERT(Assets_Want(assets, key) == ASSET_STATE_LOADING, "nr: a want loads again at once");
+        TEST_ASSERT(fake.start_count == 2, "nr: a second load");
+        Assets_Finished(assets, key, true);
+        TEST_ASSERT(Assets_JoinCount(assets, ASSET_KIND_COUNT) == 0, "nr: nothing left counted");
+        Assets_Free(assets);
+    }
+
+    /* REMEMBER kind (TEXTURE): a failure would be final; not resident is not. */
+    {
+        struct Assets* assets = table_with(ASSET_KIND_TEXTURE, &fake);
+        struct AssetKey key = AssetKey_Make(ASSET_KIND_TEXTURE, 7, 0);
+
+        TEST_ASSERT(Assets_AwaitOutcome(assets, key, &join[0], &outcome[0]) == 1, "nr tex: loads");
+        Assets_NotResident(assets, key);
+        TEST_ASSERT(outcome[0] == ASSET_OUTCOME_NOT_RESIDENT, "nr tex: told NOT_RESIDENT");
+        TEST_ASSERT(Assets_State(assets, key) != ASSET_STATE_FAILED, "nr tex: not remembered as failed");
+        TEST_ASSERT(Assets_AwaitOutcome(assets, key, &join[0], &outcome[0]) == 1, "nr tex: the next await loads");
+        TEST_ASSERT(fake.start_count == 2, "nr tex: a second load");
+        Assets_Finished(assets, key, false);
+        TEST_ASSERT(outcome[0] == ASSET_OUTCOME_FAILED, "nr tex: a real failure is still FAILED");
+        TEST_ASSERT(Assets_State(assets, key) == ASSET_STATE_FAILED, "nr tex: and remembered");
+        Assets_Free(assets);
+    }
+
+    /* A loader that knows at once: start answers ASSET_START_NOT_RESIDENT. */
+    {
+        struct Assets* assets = table_with(ASSET_KIND_MAP_TERRAIN, &fake);
+        struct AssetKey key = AssetKey_Make(ASSET_KIND_MAP_TERRAIN, (50 << 16) | 50, 0);
+
+        fake.answer = ASSET_START_NOT_RESIDENT;
+        TEST_ASSERT(Assets_AwaitOutcome(assets, key, &join[0], &outcome[0]) == 1, "nr sync: counted");
+        TEST_ASSERT(join[0] == 0, "nr sync: released inside the await");
+        TEST_ASSERT(outcome[0] == ASSET_OUTCOME_NOT_RESIDENT, "nr sync: told NOT_RESIDENT");
+        TEST_ASSERT(Assets_Want(assets, key) == ASSET_STATE_NONE, "nr sync: a want ends at once");
+        TEST_ASSERT(Assets_NotResidentCount(assets, ASSET_KIND_MAP_TERRAIN) == 2, "nr sync: both counted");
+        TEST_ASSERT(Assets_Count(assets, ASSET_KIND_COUNT) == 0, "nr sync: no entry left");
+        Assets_Free(assets);
+    }
+
+    /* REPLACE kind (MUSIC): an attempt replaced while it ran ends DROPPED, as
+     * promised, even when its loader says not resident; the newer one starts. */
+    {
+        struct Assets* assets = table_with(ASSET_KIND_MUSIC, &fake);
+        struct AssetKey a = AssetKey_Make(ASSET_KIND_MUSIC, 76, 0);
+        struct AssetKey b = AssetKey_Make(ASSET_KIND_MUSIC, 77, 0);
+
+        TEST_ASSERT(Assets_AwaitOutcome(assets, a, &join[0], &outcome[0]) == 1, "nr music: a loads");
+        TEST_ASSERT(Assets_AwaitOutcome(assets, b, &join[1], &outcome[1]) == 1, "nr music: b replaces a");
+        Assets_NotResident(assets, a);
+        TEST_ASSERT(outcome[0] == ASSET_OUTCOME_DROPPED, "nr music: the replaced one is DROPPED");
+        TEST_ASSERT(Assets_NotResidentCount(assets, ASSET_KIND_MUSIC) == 0, "nr music: not counted");
+        TEST_ASSERT(Assets_InFlight(assets, b), "nr music: the newer started");
+        Assets_NotResident(assets, b);
+        TEST_ASSERT(outcome[1] == ASSET_OUTCOME_NOT_RESIDENT, "nr music: the newer told NOT_RESIDENT");
+        Assets_Free(assets);
+    }
+}
+
 int
 main(void)
 {
@@ -809,6 +904,7 @@ main(void)
     test_same_join_twice();
     test_growth();
     test_await_outcome();
+    test_not_resident();
     if( g_failures )
     {
         printf("asset_requests_test: %d FAILED\n", g_failures);

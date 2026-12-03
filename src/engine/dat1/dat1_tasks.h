@@ -56,6 +56,12 @@ CreateTask_Dat1SoundLoad(
     struct CacheProvider* provider,
     int sound_id);
 
+/** The dat1 audio loads (the sound load: its render is a worker
+ *  conversation; dat1 has no music): what the game thread's owner installs
+ *  (CacheProvider_SetAudioLoads, cache_mounts.c). */
+struct CacheProviderAudioLoads const*
+Dat1_AudioLoadsThreaded(void);
+
 struct ToriRS_Task*
 CreateTask_Dat1IdkLoad(
     struct CacheProvider* provider,

@@ -165,6 +165,18 @@ enum ToriRS_IOKind
      * compressed, never decoded. error_code -1 only for a dead transport.
      */
     TORIRS_IOK_CACHE_GATHER, /* 10 */
+    /*
+     * A map square's loc key (the XTEA key its lX_Z archive is encrypted with,
+     * OldSchool below 237), from the PLATFORM'S KEY STORE
+     * (platform/platform_map_keys.h): `u.map_key.map_x/map_z` in, the four
+     * words in `u.map_key.key` out (nothing in `data`). error_code 0: the key;
+     * -1: the platform knows no key for the square (no key file holds one and
+     * no server sent one); TORIRS_IO_ERR_NOT_RESIDENT: a worker's executor,
+     * whose store holds no PERSISTED key for it (the client persists the key
+     * it has and asks again). Asked only for a cache whose profile encrypts
+     * its map locs (RSCache_MapLocsEncrypted).
+     */
+    TORIRS_IOK_MAP_KEY, /* 11 */
 };
 
 /* The size of IOItem_Derived::name, terminator included. */
@@ -183,6 +195,27 @@ struct IOItem_Cache
      * from: the browser's), because the client will still read the same
      * groups through it; 0 when the client keeps the only copy from here on. */
     int keep;
+    /* TORIRS_IOK_CACHE: 1 when the archive is decrypted with `key` (a map
+     * square's loc archive; the key from a TORIRS_IOK_MAP_KEY read,
+     * ToriRS_IO_QueueCacheKeyed), 0 for every plain read. A keyed read whose
+     * bytes will not decrypt with it answers TORIRS_IO_ERR_BAD_KEY. */
+    int keyed;
+    int32_t key[4];
+    /* TORIRS_IOK_CACHE: 1 when the task that reads it accepts the worker
+     * thread's latency even with the main queue waiting on it -- the boot's
+     * config warm-up behind the loading bar (task_dat2_config_warm.c): the
+     * executor may decompress it on the platform's worker thread
+     * (platform/platform_worker_decode.h). Set after queueing; 0 for every
+     * other read. */
+    int off_thread_ok;
+};
+
+/* TORIRS_IOK_MAP_KEY: the square in, its loc key out. */
+struct IOItem_MapKey
+{
+    int map_x;
+    int map_z;
+    int32_t key[4];
 };
 
 struct IOItem_ConfigFile
@@ -243,6 +276,26 @@ ToriRS_IO_DerivedNameValid(char const* name)
  * released with ToriRS_IO_ClearItem. Its layout is published to the browser
  * executor by asyncio_abi.c, so a field added here is a field added there.
  */
+/*
+ * The executor CANNOT FULFIL this read: what it names is not in the
+ * persistent cache, and no fetch was attempted (a worker program's executor,
+ * platform/platform_worker_io.h, which never goes to the network). Distinct
+ * from -1 (the read was tried and failed): the answer is "not here yet", for
+ * the owner to warm the cache and ask again, never a failure to remember or
+ * back off from. No executor on the game thread answers it.
+ */
+#define TORIRS_IO_ERR_NOT_RESIDENT (-404)
+
+/*
+ * A KEYED read (IOItem_Cache::keyed) whose bytes will not decrypt with the key
+ * it carried: the key is not this archive's (a server's key older or newer
+ * than the cache, or a key file for another cache). Distinct from -1 so the
+ * loss is never read as "this square has no locs": the load fails naming the
+ * key, and an executor that owns a key store refuses that key in it
+ * (platform/platform_map_keys.h), so the next one the square is given is used.
+ */
+#define TORIRS_IO_ERR_BAD_KEY (-403)
+
 struct ToriRS_IOItem
 {
     enum ToriRS_IOKind kind;
@@ -254,6 +307,7 @@ struct ToriRS_IOItem
         struct IOItem_ReferenceTable reference_table;
         struct IOItem_File file;
         struct IOItem_Derived derived;
+        struct IOItem_MapKey map_key;
     } u;
 
     int error_code;
@@ -268,6 +322,18 @@ struct ToriRS_IOItem
      * a task while its item is pending. A synchronous answer never sets it.
      */
     int pending;
+
+    /*
+     * How many reads through this item -- the queued task's, and every child
+     * it runs inline -- came back NOT RESIDENT (TORIRS_IO_ERR_NOT_RESIDENT),
+     * counted as each answer is cleared (ToriRS_IO_ClearItem), or recorded by
+     * a task that learned it from an awaited asset (ToriRS_IO_NotResident).
+     * Kept for the task's life, across every read: the task that stands for
+     * the load (AssetLoadTask) reads it when its child ends and passes the
+     * outcome up unchanged (Assets_NotResident). 0 wherever the executor
+     * fetches.
+     */
+    int not_resident;
 };
 
 #define IOITEM_DATA(item) (item->data)
@@ -324,10 +390,15 @@ ToriRS_IO_ClearItem(struct ToriRS_IOItem* item)
     case TORIRS_IOK_FILE_WRITE:
     case TORIRS_IOK_CACHE_PREFETCH:
     case TORIRS_IOK_DERIVED_WRITE:
+    case TORIRS_IOK_MAP_KEY:
         /* Nothing owned: FILE_WRITE, PREFETCH and DERIVED_WRITE lend the
-         * caller's bytes. */
+         * caller's bytes; a MAP_KEY answers inside the item. */
         break;
     }
+    /* "Not here, not fetched" outlives the answer: the load it was for is
+     * reported so (ToriRS_IOItem::not_resident). */
+    if( item->error_code == TORIRS_IO_ERR_NOT_RESIDENT )
+        item->not_resident++;
     item->kind = TORIRS_IOK_NONE;
     item->error_code = 0;
     item->data = NULL;
@@ -394,6 +465,12 @@ struct ToriRS_Task
      * the macro that parked reads it after the yield, and an awaiting parent
      * hands it down to the child that asked (TASK_AWAITEX). */
     int woke;
+    /* A worker's reply to a conversation this task is the client of landed
+     * since it last ran (TaskWorker_ServicePump): its answer is in, as a
+     * landed read's is, and the web's between-frames pump may step it then
+     * (TaskRunner_StepLanded) instead of on the next frame. Cleared when it
+     * runs. */
+    int answer_landed;
 
     /* This task as an owner of triggers (ToriRS_TaskOwner), and the trigger
      * that says it has ENDED: primed when the task is queued
@@ -604,6 +681,17 @@ struct ToriRS_IOBatch
      *  carries its messages. Set once by the batch's owner (App_Init, a
      *  test); NULL on a batch nothing opens a worker from. */
     struct TaskWorker_Service* workers;
+    /** Is the MAIN queue draining on `item` now -- does a parked main-queue
+     *  task's wait reach the item's task? The executor asks before it sends
+     *  a decompression to the worker thread (platform_worker_decode.h): what
+     *  the main queue waits on is decompressed here and now. Set once by the
+     *  batch's owner on the queues whose reads may be served off the game
+     *  thread (App_Init: the parallel and deferred queues); NULL: always --
+     *  every read of this batch is decompressed inline. */
+    int (*needed_now)(
+        void* ud,
+        struct ToriRS_IOItem const* item);
+    void* needed_now_ud;
 };
 
 struct ToriRS_TaskVTable
@@ -635,6 +723,17 @@ struct ToriRS_TaskQueue
      * a detached task may send work to a worker thread.
      */
     int deferred;
+    /*
+     * The RUNNER'S trigger state (task_trigger.h, struct ToriRS_TriggerState)
+     * a task this queue runs parks in, and the one a sibling's end on this
+     * queue drops its join in. Never NULL. A queue made alone points at its
+     * own (`own_triggers`: a test's queue is its own runner); the queues of
+     * one runner -- the App's three -- are pointed at one state by their
+     * owner (ToriRS_TaskQueue_SetTriggers), because a task on one waits on
+     * counts the others drop.
+     */
+    struct ToriRS_TriggerState* triggers;
+    struct ToriRS_TriggerState own_triggers;
 };
 
 /**
@@ -987,10 +1086,25 @@ io_item_to_fill(
     int slot_id)
 {
     struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
+    int not_resident;
+
     assert(item->kind == TORIRS_IOK_NONE);
     assert(item->pending == 0);
+    not_resident = item->not_resident;
     memset(item, 0, sizeof(*item));
+    item->not_resident = not_resident;
     return item;
+}
+
+/* The task running now (or the child it runs inline) learned from an awaited
+ * asset that what it loads cannot be had: not resident, nothing fetched
+ * (ASSET_OUTCOME_NOT_RESIDENT). Recorded where its load reports its end
+ * (ToriRS_IOItem::not_resident), so the outcome is passed up unchanged. */
+static inline void
+ToriRS_IO_NotResident(struct ToriRS_IOBatch* io)
+{
+    assert(io != NULL);
+    ToriRS_IO_TaskSlot(io, 0)->not_resident++;
 }
 
 static inline void
@@ -1014,6 +1128,52 @@ ToriRS_IO_QueueCache(
     item->u.cache.table_id = table_id;
     item->u.cache.archive_id = archive_id;
     item->u.cache.flags = flags;
+    item->u.cache.keyed = 0;
+    memset(item->u.cache.key, 0, sizeof(item->u.cache.key));
+    push_active(io, item);
+}
+
+/* A dat2 CACHE read decrypted with `key` (a map square's loc archive; the
+ * key a TORIRS_IOK_MAP_KEY read answered). */
+static inline void
+ToriRS_IO_QueueCacheKeyed(
+    struct ToriRS_IOBatch* io,
+    int slot_id,
+    int epoch,
+    int table_id,
+    int archive_id,
+    int flags,
+    int32_t const key[4])
+{
+    struct ToriRS_IOItem* item;
+
+    assert(key);
+    ToriRS_IO_QueueCache(io, slot_id, epoch, table_id, archive_id, flags);
+    item = ToriRS_IO_TaskSlot(io, slot_id);
+    item->u.cache.keyed = 1;
+    memcpy(item->u.cache.key, key, sizeof(item->u.cache.key));
+}
+
+/* The platform's key for map square (map_x, map_z) (TORIRS_IOK_MAP_KEY). */
+static inline void
+ToriRS_IO_QueueMapKey(
+    struct ToriRS_IOBatch* io,
+    int slot_id,
+    int map_x,
+    int map_z)
+{
+    struct ToriRS_IOItem* item;
+
+    assert(io != NULL);
+    assert(map_x >= 0);
+    assert(map_x < 256);
+    assert(map_z >= 0);
+    assert(map_z < 256);
+    item = io_item_to_fill(io, slot_id);
+    item->kind = TORIRS_IOK_MAP_KEY;
+    item->u.map_key.map_x = map_x;
+    item->u.map_key.map_z = map_z;
+    memset(item->u.map_key.key, 0, sizeof(item->u.map_key.key));
     push_active(io, item);
 }
 
@@ -1285,12 +1445,43 @@ ToriRS_IOBatch_Reset(struct ToriRS_IOBatch* io)
     io->active_count = 0;
 }
 
+/** A queue that is its own runner: it owns its trigger state
+ *  (ToriRS_TaskQueue::triggers) until its owner points it at a runner's. */
 static inline struct ToriRS_TaskQueue*
 ToriRS_TaskQueue_New(void)
 {
     struct ToriRS_TaskQueue* queue = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(struct ToriRS_TaskQueue));
     assert(queue != NULL);
+    ToriRS_TriggerState_Init(&queue->own_triggers);
+    queue->triggers = &queue->own_triggers;
     return queue;
+}
+
+/** The runner's trigger state `queue`'s tasks park in. */
+static inline struct ToriRS_TriggerState*
+ToriRS_TaskQueue_Triggers(struct ToriRS_TaskQueue const* queue)
+{
+    assert(queue != NULL);
+    assert(queue->triggers != NULL);
+    return queue->triggers;
+}
+
+/**
+ * Make `queue` one of the runner whose trigger state is `state` (owned by
+ * the runner's owner, outliving the queue). Set once by the queue's owner,
+ * before anything is queued on it: a task parked in the queue's own state
+ * would never be found by a drop made in the runner's.
+ */
+static inline void
+ToriRS_TaskQueue_SetTriggers(
+    struct ToriRS_TaskQueue* queue,
+    struct ToriRS_TriggerState* state)
+{
+    assert(queue != NULL);
+    assert(state != NULL);
+    assert(queue->head == NULL);
+    assert(queue->own_triggers.count_parked == 0);
+    queue->triggers = state;
 }
 
 static inline int
@@ -1330,6 +1521,9 @@ ToriRS_TaskQueue_SetChildren(
 {
     assert(queue != NULL);
     assert(children != NULL);
+    /* A task here waits on counts its children's ends drop there: one
+     * runner (ToriRS_TaskQueue_SetTriggers first). */
+    assert(queue->triggers == children->triggers);
     queue->children = children;
 }
 
@@ -1402,6 +1596,9 @@ task_queue_add_counted(
     assert(join != NULL);
     if( !task )
         return 0;
+    /* The parent parks on `join` in its queue's runner; this child's end
+     * drops it in `queue`'s. They must be one. */
+    assert(!parent || !Task_QueueOf(parent) || Task_QueueOf(parent)->triggers == queue->triggers);
     task->join = join;
     task->join_parent = parent;
     (*join)++;
@@ -1498,7 +1695,7 @@ ToriRS_TaskQueue_DetachJoin(
             task->join_parent = NULL;
         }
     *join = 0;
-    ToriRS_CountDropped(join);
+    ToriRS_CountDropped(ToriRS_TaskQueue_Triggers(queue), join);
 }
 
 /**
@@ -1552,7 +1749,7 @@ ToriRS_TaskQueue_Remove(
         assert(*task->join > 0);
         (*task->join)--;
         /* The decrement that takes it to 0 makes its parent ready. */
-        ToriRS_CountDropped(task->join);
+        ToriRS_CountDropped(ToriRS_TaskQueue_Triggers(queue), task->join);
     }
 
     task_free(task);
@@ -1596,6 +1793,7 @@ ToriRS_TaskQueue_RunTask(
     /* A parked task is not run: only what it parked on makes it ready. */
     assert(!task->parked);
     io->task = task;
+    task->answer_landed = 0;
     res = task_run(task, io);
     io->task = NULL;
 
@@ -1607,7 +1805,7 @@ ToriRS_TaskQueue_RunTask(
          * there; from now on the runner passes over it. */
         if( task->park_req.on != TORIRS_PARK_NONE )
         {
-            ToriRS_TaskPark(task);
+            ToriRS_TaskPark(ToriRS_TaskQueue_Triggers(queue), task);
             return TORIRS_ASYNCIO_STAT_YIELD;
         }
         /* Asked for a frame before it is resumed. Still queued, still parked,

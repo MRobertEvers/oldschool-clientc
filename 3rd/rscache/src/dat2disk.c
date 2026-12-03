@@ -1319,7 +1319,9 @@ RSCache_Dat2DiskArchiveNewLoadRaw(
     uint8_t* data = NULL;
     int size = 0;
 
-    if( !disk || !disk->store.get || table_id < 0 || table_id > 255 || archive_id < 0 )
+    assert(disk);
+    assert(disk->store.get);
+    if( table_id < 0 || table_id > 255 || archive_id < 0 )
         return NULL;
     if( disk->store.get(disk->store.user, table_id, archive_id, &data, &size) != 1 )
         return NULL;
@@ -1331,11 +1333,7 @@ RSCache_Dat2DiskArchiveNewLoadRaw(
 
     struct RSCache_Dat2DiskArchive* archive =
         (struct RSCache_Dat2DiskArchive*)RSCACHE_MALLOC(sizeof(struct RSCache_Dat2DiskArchive));
-    if( !archive )
-    {
-        RSCACHE_FREE(data);
-        return NULL;
-    }
+    assert(archive);
     memset(archive, 0, sizeof(struct RSCache_Dat2DiskArchive));
     archive->data = (char*)data;
     archive->data_size = size;

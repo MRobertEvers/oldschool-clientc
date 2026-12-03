@@ -10,10 +10,10 @@
  * Blocks arrive as transferred ArrayBuffers and are copied into this
  * module's heap; replies are copied out and transferred back.
  *
- * It reads the persisted cache only: a read-only connection of its own to
- * the page's IndexedDB "groups" store (torirs_idb.js's schema, keyed by the
- * cache generation the page names). It never opens a database at a new
- * version -- an upgrade is the page's -- and it has no network.
+ * It reads nothing itself. The persisted cache is read by the worker IO
+ * harness linked into the module (platform/platform_web_worker_io.js), which
+ * this script tells which database and cache generation to read (the page's
+ * 'start' message names them); it has no network.
  *
  * Turns: the program runs each half that can run for one slice, round the
  * halves, then this script yields to its event loop (a landed read, a new
@@ -28,59 +28,6 @@ let scheduled = false;
 let startedAt = 0;
 let moduleMs = -1;
 
-/* The page's groups store, read-only. */
-function openStore(name, cacheKey) {
-  let dbPromise = null;
-  const open = () => dbPromise || (dbPromise = new Promise((resolve) => {
-    let request;
-    if (!name || typeof indexedDB === 'undefined') { resolve(null); return; }
-    try {
-      request = indexedDB.open(name);
-    } catch (err) {
-      resolve(null);
-      return;
-    }
-    /* No such database yet (or an older one): the page creates and upgrades
-     * it, never a worker. Abandon the upgrade; the store answers "not
-     * stored". */
-    request.onupgradeneeded = () => { request.transaction.abort(); };
-    request.onsuccess = () => {
-      const db = request.result;
-      /* The page upgrading its database must not wait on this connection:
-       * close, and open again at the next read. */
-      db.onversionchange = () => { db.close(); dbPromise = null; };
-      resolve(db);
-    };
-    request.onerror = () => resolve(null);
-    request.onblocked = () => resolve(null);
-  }).then((db) => {
-    /* A failed open is asked again at the next read, not kept for life. */
-    if (!db) { dbPromise = null; }
-    return db;
-  }));
-  return {
-    get: async function (table, archive, flags) {
-      const db = await open();
-      if (!db || !db.objectStoreNames.contains('groups')) { return null; }
-      return await new Promise((resolve) => {
-        let request;
-        try {
-          request = db.transaction(['groups'], 'readonly').objectStore('groups')
-            .get(`${cacheKey}|${table}|${archive}|${flags | 0}`);
-        } catch (err) {
-          resolve(null);
-          return;
-        }
-        request.onsuccess = () => {
-          const row = request.result;
-          resolve(row && row.d ? new Uint8Array(row.d) : null);
-        };
-        request.onerror = () => resolve(null);
-      });
-    },
-  };
-}
-
 /* The next turn, after the event loop has had a go: a MessageChannel, not a
  * clamped setTimeout. */
 const channel = new MessageChannel();
@@ -90,12 +37,11 @@ function schedule() {
   scheduled = true;
   channel.port2.postMessage(0);
 }
-self.torirsWorkerKick = schedule;
 
 function deliver() {
   while (pending.length) {
     const buf = pending.shift();
-    const ptr = mod._TaskWorker_WireNew(buf.byteLength);
+    const ptr = mod._TaskWorker_Threaded_WireNewUninit(buf.byteLength);
     mod.HEAPU8.set(new Uint8Array(buf), ptr);
     mod._tw_message(ptr);
   }
@@ -107,8 +53,8 @@ function flush() {
     if (!wire) { break; }
     const total = mod._tw_wire_total(wire);
     const buf = mod.HEAPU8.slice(wire, wire + total).buffer;
-    mod._TaskWorker_WireFree(wire);
-    self.postMessage({ type: 'wire', buf: buf }, [buf]);
+    mod._TaskWorker_Threaded_WireFree(wire);
+    self.postMessage({ type: 'wire', buf: buf, heap: mod.HEAPU8.length, capPeak: mod._tw_cap_peak() }, [buf]);
   }
 }
 
@@ -123,7 +69,6 @@ function turn() {
 
 function start(m) {
   startedAt = performance.now();
-  self.TORIRS_WORKER_STORE = openStore(m.idb, m.cacheKey);
   const base = self.location.href.replace(/[^/]*$/, '').replace(/\?.*$/, '');
   const version = m.stamp ? '?v=' + encodeURIComponent(m.stamp) : '';
   try {
@@ -133,7 +78,13 @@ function start(m) {
     return;
   }
   /* global TorirsWorkerModule */
-  TorirsWorkerModule({ locateFile: (path) => base + path + version }).then((instance) => {
+  /* The store it reads (the worker IO harness, platform_web_worker_io.js,
+   * opens it) and how a landed read asks for the next turn. */
+  TorirsWorkerModule({
+    locateFile: (path) => base + path + version,
+    torirsWorkerIO: { idb: m.idb, cacheKey: m.cacheKey },
+    torirsWorkerIOLanded: schedule,
+  }).then((instance) => {
     mod = instance;
     moduleMs = performance.now() - startedAt;
     /* The page compares this with its own build's: another build is no
@@ -142,7 +93,7 @@ function start(m) {
       self.postMessage({ type: 'ready', stamp: mod.torirsWorkerStamp || '', heapBytes: 0, moduleMs: moduleMs });
       return;
     }
-    mod._tw_start();
+    mod._tw_start(m.capBytes >>> 0);
     ready = true;
     self.postMessage({ type: 'ready', stamp: mod.torirsWorkerStamp, heapBytes: mod.HEAPU8.length, moduleMs: moduleMs });
     schedule();
@@ -158,8 +109,16 @@ self.onmessage = (e) => {
   } else if (m.type === 'wire') {
     pending.push(m.buf);
     schedule();
+  } else if (m.type === 'store') {
+    /* The page's cache generation changed: read the new key from here on,
+     * and drop every memo of the old store. (The database is the page's
+     * one; only its key -- the generation -- moves.) */
+    if (mod && mod.torirsWorkerIO) {
+      mod.torirsWorkerIO.cacheKey = m.cacheKey;
+      if (ready) { mod._tw_store_replaced(); }
+    }
   } else if (m.type === 'stats') {
     self.postMessage({ type: 'stats', heapBytes: mod ? mod.HEAPU8.length : 0, hosted: mod ? mod._tw_hosted() : 0,
-                       moduleMs: moduleMs });
+                       moduleMs: moduleMs, capPeak: mod ? mod._tw_cap_peak() : 0, capLive: mod ? mod._tw_cap_live() : 0 });
   }
 };

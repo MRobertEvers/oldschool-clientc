@@ -1441,7 +1441,7 @@ main(
     viewer.provider = dat1_buildcache_as_provider(viewer.buildcache);
     CacheProvider_SetAssetQueue(viewer.provider, viewer.runner.queue);
     /* Every load goes through an assets table, as the client's does. */
-    AssetCache_RegisterLoaders(Assets_New(), viewer.provider);
+    AssetCache_RegisterLoaders(Assets_New(ToriRS_TaskQueue_Triggers(viewer.runner.queue)), viewer.provider);
 
     /* The decoders branch on cache identity, and the world load asserts it has
      * been stated. cache254 is the rev-254 RS2 dat1 cache (manifests/manifest_rs254lc.ini

@@ -25,6 +25,15 @@ struct Task_Dat2MapLoad
     int map_z;
     /* The maps reference table's load, while this square waits on it. */
     int ref_join;
+    /* How the maps reference table's attempt ended (Assets_AwaitOutcome). */
+    enum AssetOutcome ref_outcome;
+    /* The scenery load of a cache whose map locs are encrypted: the square's
+     * loc key, as the platform's key store answered it (TORIRS_IOK_MAP_KEY). */
+    int keyed;
+    int32_t key[4];
+    /* The scenery archive, kept across the key read's yield (a protothread's
+     * locals do not survive one). */
+    int locs_archive;
 };
 
 static int
@@ -93,11 +102,19 @@ Task_Dat2MapTerrainLoad_Run(
     while( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) )
     {
         assert(task->bc->assets);
-        Assets_Await(
+        Assets_AwaitOutcome(
             task->bc->assets,
             AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_MAPS, 0),
-            &task->ref_join);
+            &task->ref_join,
+            &task->ref_outcome);
         TASK_AWAIT_ASSETS(&task->task, &task->pt, task->ref_join);
+        /* Not resident, nothing fetched (a worker's IO): the square is not
+         * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
+        if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
+        {
+            ToriRS_IO_NotResident(io);
+            PT_EXIT(&task->pt);
+        }
         if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) &&
             Assets_State(
                 task->bc->assets,
@@ -178,6 +195,29 @@ Task_Dat2MapTerrainLoad_Run(
     PT_END(&task->pt);
 }
 
+/* The answer to the scenery load's TORIRS_IOK_MAP_KEY read, taken into the
+ * task: 1 with the key; 0 when there is none (said, unless the store is a
+ * worker's that has not been given it: NOT_RESIDENT, counted on the item). */
+static int
+map_key_take(
+    struct ToriRS_IOBatch* io,
+    struct Task_Dat2MapLoad* task)
+{
+    struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
+    int const error = item->error_code;
+
+    assert(item->kind == TORIRS_IOK_MAP_KEY);
+    memcpy(task->key, item->u.map_key.key, sizeof(task->key));
+    ToriRS_IO_ClearItem(item);
+    if( error == 0 )
+        return 1;
+    if( error != TORIRS_IO_ERR_NOT_RESIDENT )
+        TORIRS_ERR("map (%d,%d): no loc key for its encrypted scenery (no key file has one and no "
+                   "server sent one)\n",
+                   task->map_x, task->map_z);
+    return 0;
+}
+
 static int
 Task_Dat2MapSceneryLoad_Run(
     struct ToriRS_Task* task_base,
@@ -204,11 +244,19 @@ Task_Dat2MapSceneryLoad_Run(
     while( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) )
     {
         assert(task->bc->assets);
-        Assets_Await(
+        Assets_AwaitOutcome(
             task->bc->assets,
             AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_MAPS, 0),
-            &task->ref_join);
+            &task->ref_join,
+            &task->ref_outcome);
         TASK_AWAIT_ASSETS(&task->task, &task->pt, task->ref_join);
+        /* Not resident, nothing fetched (a worker's IO): the square is not
+         * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
+        if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
+        {
+            ToriRS_IO_NotResident(io);
+            PT_EXIT(&task->pt);
+        }
         if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_MAPS) &&
             Assets_State(
                 task->bc->assets,
@@ -230,13 +278,31 @@ Task_Dat2MapSceneryLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    /* A key the server sent for this square (REBUILD_* below rev 237) is
-     * known by square; the read below finds keys by group. Maps sits at the
-     * same index as a role and on disk (0..15 agree). */
-    RSCache_XteaConfigBindSquare(task->map_x, task->map_z, RSCACHE_DAT2_TABLE_MAPS, archive_id);
-    RSCache_IO_Dat2MapArchiveLoad(io, 0, archive_id);
+    /* A cache whose map locs are encrypted (OldSchool below 237): the
+     * square's loc key from the platform's key store first -- a key file of
+     * this cache's, or what a REBUILD sent (platform/platform_map_keys.h) --
+     * then the archive read decrypted with it. A worker's store that has not
+     * been given the key yet answers NOT_RESIDENT, and so does this load. */
+    task->keyed = RSCache_MapLocsEncrypted(CacheProvider_Profile(&task->bc->base));
+    task->locs_archive = archive_id;
+    if( task->keyed )
+    {
+        ToriRS_IO_QueueMapKey(io, 0, task->map_x, task->map_z);
+        PT_YIELD(&task->pt);
+        if( !map_key_take(io, task) )
+            PT_EXIT(&task->pt);
+        ToriRS_IO_QueueCacheKeyed(io, 0, 0, RSCACHE_DAT2_TABLE_MAPS, task->locs_archive,
+                                  TORIRS_IO_CACHE_DAT2, task->key);
+    }
+    else
+        RSCache_IO_Dat2MapArchiveLoad(io, 0, archive_id);
     PT_YIELD(&task->pt);
 
+    /* A key that does not open the archive is not "no locs": say whose. */
+    if( ToriRS_IO_TaskSlot(io, 0)->error_code == TORIRS_IO_ERR_BAD_KEY )
+        TORIRS_ERR("map (%d,%d): its loc key does not decrypt its scenery archive (refused; the "
+                   "square's other key, or the next one a server sends, is used)\n",
+                   task->map_x, task->map_z);
     archive = RSCache_IO_Dat2MapArchiveDecode(io, 0);
     if( !archive )
     {

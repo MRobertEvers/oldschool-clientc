@@ -226,7 +226,7 @@ fixture_init(void)
     assert(app->scene);
     UITreeSceneBridge_Init(&app->bridge, app->scene, app->provider);
 
-    app->assets = Assets_New();
+    app->assets = Assets_New(&app->trigger_state);
     loader.start = fake_start;
     loader.resident = fake_resident;
     loader.data = app;
@@ -236,7 +236,9 @@ fixture_init(void)
     /* An empty main queue, as App_Init has one: what the frame reads of it
      * (App_ClientBusy) must find a queue. */
     app->packet_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */

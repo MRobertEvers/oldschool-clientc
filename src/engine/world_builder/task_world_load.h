@@ -7,6 +7,7 @@ struct CacheProvider;
 struct ToriRS_TaskQueue;
 struct WorldBuilder;
 struct ToriRS_Task;
+struct AssetKey;
 
 /**
  * Composite load: map terrain + scenery for a chunk list, then every config
@@ -93,6 +94,69 @@ CreateTask_WorldGather(
     int scene_size,
     const int32_t* zones,
     struct WorldLoadGatherReport* report);
+
+/**
+ * What a gather for a build on ANOTHER thread tells its owner besides its
+ * report (CreateTask_WorldGatherFor): the same gather, whose every ask also
+ * keeps how its attempt ended (Assets_AwaitOutcome).
+ *
+ *   textures_listed  set by the owner: textures are not loaded but listed
+ *                    (every face texture, no SD gate) -- the build is told
+ *                    them by the thread whose scene draws them.
+ *   not_resident     the keys whose loads ended ASSET_OUTCOME_NOT_RESIDENT,
+ *                    each once: the persisted store lacks them and nothing
+ *                    was fetched. The owner warms the store and gathers again.
+ *   failed           the keys whose loads ended ASSET_OUTCOME_FAILED, each
+ *                    once (an encrypted square's scenery whose key will not
+ *                    decrypt it, a record that will not decode): absent from
+ *                    the build, as on the game thread, and said.
+ *   textures, seqs   what the build will ask about and this thread cannot
+ *                    answer (listed textures; the locs' sequences, never
+ *                    loaded by a gather).
+ *   models, locs     every model and loc the gather asked for.
+ *
+ * Written once, as the gather ends (done = 1); the arrays are ToriMem_Assets
+ * blocks the owner frees with WorldLoadGatherOut_Reset, which keeps
+ * textures_listed.
+ */
+struct WorldLoadGatherOut
+{
+    int textures_listed;
+    int done;
+    struct AssetKey* not_resident;
+    int not_resident_count;
+    struct AssetKey* failed;
+    int failed_count;
+    int* textures;
+    int texture_count;
+    int* seqs;
+    int seq_count;
+    int* models;
+    int model_count;
+    int* locs;
+    int loc_count;
+};
+
+void
+WorldLoadGatherOut_Reset(struct WorldLoadGatherOut* out);
+
+/**
+ * CreateTask_WorldGather for a build on another thread, telling `out` (which
+ * must outlive the task, or be detached with it: TaskWorldLoad_Cancel) what
+ * it found. No builder: a gather builds nothing.
+ */
+struct ToriRS_Task*
+CreateTask_WorldGatherFor(
+    struct CacheProvider* provider,
+    struct ToriRS_TaskQueue* queue,
+    const int* chunks_xz,
+    int chunk_count,
+    int zone_center_x,
+    int zone_center_z,
+    int scene_size,
+    const int32_t* zones,
+    struct WorldLoadGatherReport* report,
+    struct WorldLoadGatherOut* out);
 
 /**
  * The load's second half: the synchronous build from resident assets, plus

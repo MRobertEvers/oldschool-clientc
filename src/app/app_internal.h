@@ -504,6 +504,13 @@ struct Task_AppBoot
     struct CfgStore_Containers cfgstore_containers;
     struct CfgStore_Staged* cfgstore_staged;
     uint64_t cfgstore_slice_t0;
+    /** The "Loading config" step: the login's config groups
+     *  (app_login_warm_wanted): the one being read, its join, how many were
+     *  split, when the step began. */
+    int warm_at;
+    int warm_join;
+    int warm_split;
+    uint64_t warm_t0_us;
 };
 
 
@@ -1020,6 +1027,13 @@ app_deferred_floor_pass(
  * nothing changes queue. 1 when it stepped anything. The drain's (App_DrainMain). */
 int
 App_TaskNeededNowFinish(struct App* app);
+
+/* The IO batches' needed_now (asyncio.h): does the parked main-queue head
+ * wait on the task whose item `item` is? `ud` is the App. */
+int
+App_IOItemNeededNow(
+    void* ud,
+    struct ToriRS_IOItem const* item);
 /* After the drain: a parked main head whose chain reaches a READY detached
  * task is a contract breach (the drain should have finished it). */
 void

@@ -13,7 +13,7 @@
  *      App_WorldJobStart instead of awaiting the load. It ends; no packet task
  *      is left parked for the job's duration. A REBUILD that arrives while
  *      a job is pending cancels it and starts again (task_gameproto_exec.c).
- *   2. The gather (CreateTask_WorldGather) and the staging build run on
+ *   2. The gather (TaskWorker_WorldRebuild_Gather) and the staging build run on
  *      background_runner, in whatever time they are given (App_RunBackground).
  *   3. The packet pump goes on popping. Until the swap, every packet that
  *      addresses the scene is placed onto the OLD scene through the
@@ -44,7 +44,16 @@
 #include "game/content_test.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_web_telemetry.h"
+#include "platform/platform_worker_io.h"
+#include "engine/world_builder/world_asset_source.h"
 #include "core/trspk_bake.h"
+#include "engine/dat2/dat2_tasks.h"
+#include "taskworker/taskworker_world_rebuild.h"
+#include "toridraw_element_id.h"
+#include "toridraw_shared_model.h"
+#include "toridraw_wire.h"
+#include "world/world_wire.h"
+#include "xtea_config.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
 #include <malloc.h>
@@ -644,6 +653,80 @@ app_world_stage_expect_fits(
     return app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap);
 }
 
+/*
+ * The scenes this session has built, by zone: how many records each was
+ * (the static pool after its commit). A revisit's size is known before
+ * anything is gathered -- GATHERED cannot say it (the elements a build makes
+ * are 0.7 to 2.8 times the loc placements GATHERED counts, measured on twelve
+ * scenes), BUILT can only after the conversation has gathered and built.
+ */
+#define APP_WORLD_SIZES_KEPT 16
+
+static struct
+{
+    int zone_x;
+    int zone_z;
+    int records;
+} s_world_sizes[APP_WORLD_SIZES_KEPT];
+static int s_world_sizes_next;
+
+static int
+app_world_size_known(
+    int zone_x,
+    int zone_z)
+{
+    for( int i = 0; i < APP_WORLD_SIZES_KEPT; i++ )
+        if( s_world_sizes[i].records > 0 && s_world_sizes[i].zone_x == zone_x && s_world_sizes[i].zone_z == zone_z )
+            return s_world_sizes[i].records;
+    return 0;
+}
+
+static void
+app_world_size_note(
+    int zone_x,
+    int zone_z,
+    int records)
+{
+    for( int i = 0; i < APP_WORLD_SIZES_KEPT; i++ )
+        if( s_world_sizes[i].records > 0 && s_world_sizes[i].zone_x == zone_x && s_world_sizes[i].zone_z == zone_z )
+        {
+            s_world_sizes[i].records = records;
+            return;
+        }
+    s_world_sizes[s_world_sizes_next].zone_x = zone_x;
+    s_world_sizes[s_world_sizes_next].zone_z = zone_z;
+    s_world_sizes[s_world_sizes_next].records = records;
+    s_world_sizes_next = (s_world_sizes_next + 1) % APP_WORLD_SIZES_KEPT;
+}
+
+/* Whether the job could stage now -- app_world_rebuild_stage_fits's two
+ * bounds, asked quietly at the job's start, on the larger of the scene it
+ * replaces and, for a zone built before this session, that build's size. A
+ * job that could not is built in place at its commit, from records on this
+ * thread: the threaded implementation would only add its conversation in
+ * front of that build, so such a job is never threaded. */
+static int
+app_world_stage_would_fit(struct App* app)
+{
+    struct WorldRebuildJob const* job;
+    int replaced;
+    int known;
+    int estimate;
+    uint64_t in_use;
+    uint64_t need;
+    uint64_t cap;
+
+    assert(app);
+    job = &app->world_job;
+    replaced = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
+    known = job->have_zones || job->zone_x < 0 ? 0 : app_world_size_known(job->zone_x, job->zone_z);
+    estimate = known > replaced ? known : replaced;
+    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+        app_world_stage_element_limit() )
+        return 0;
+    return app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap);
+}
+
 /* The job's word to the renderer's pool: a stage of about `estimate` records
  * is coming, if it would be allowed (else none). */
 static void
@@ -705,8 +788,8 @@ app_world_job_varps_reresolve(
 }
 
 /*
- * TORIRS_WORLD_JOB_VARP_POKE=<varp>|auto: the forced case for the above. At
- * the first slice boundary of a staging build past its scenery, write <varp>
+ * TORIRS_WORLD_JOB_VARP_POKE=<varp>|auto: the forced case for the above. Once
+ * the staging scene has been read (its scenery placed), write <varp>
  * client-side (value + 1), as a clientscript would, so the commit has a varp
  * to re-resolve. `auto` takes the varp behind the first multiloc the staging
  * scene placed. Once per process. Diagnostics.
@@ -722,8 +805,12 @@ app_world_job_varp_poke(struct App* app)
      * the varbit the multiloc reads. */
     int step = 1;
 
-    if( poked || !value || !value[0] || !job->stage_builder ||
-        job->stage_builder->build.stage <= WORLD_BUILD_STAGE_SCENERY )
+    if( poked || !value || !value[0] || !job->stage_world || !job->stage_builder )
+        return;
+    /* The inline build: at the first slice boundary past its scenery (live
+     * v3's rule); the threaded one: once its scene has been read. */
+    if( job->stage_task ? job->stage_builder->build.stage <= WORLD_BUILD_STAGE_SCENERY
+                        : !job->stage_world->load_complete )
         return;
     if( strcmp(value, "auto") != 0 )
         varp = (int)strtol(value, NULL, 0);
@@ -766,20 +853,1215 @@ app_world_job_varp_poke(struct App* app)
     VarPManager_SetVarpOptimistic(&app->varps, varp, VarPManager_GetVarp(&app->varps, varp) ^ step);
 }
 
-/* --- the stage task --------------------------------------------------- */
+/* --- the world rebuild pair's client: TaskWorker_Threaded_WorldRebuild --------------------
+ *
+ * The background world job is a conversation with TaskWorker_WorldRebuild
+ * (taskworker/taskworker_world_rebuild.h): this task, the job's root on the
+ * deferred queue, says what to build; the worker half gathers from the
+ * persisted store, builds the scene in a World and a scene of its own, and
+ * hands it back in serialized parts, which this task reads into the staging
+ * World and the staging pool of the live scene -- the state a staging build
+ * left there before -- and then sends the renderer its staged batch. Nothing
+ * else crosses: every exchange is one of the pair's TaskWorker_WorldRebuild_*
+ * client functions and an await, on a worker thread or (inline) on this one.
+ *
+ * Beside the conversation it makes the scene's records resident the way the
+ * gather always has (CreateTask_WorldGather, a child): the game thread needs
+ * them after the swap (loc changes, menus, the late sequence binds), the
+ * facts the build asks about (textures, sequences) are this thread's, and a
+ * record the store does not have yet is fetched by it, after which the
+ * worker is asked again.
+ */
+
+/* The scene's staged-batch step: adds sent per unit, between slice checks. A
+ * unit measured ~0.05 ms (each add is an event; its bake is the renderer's). */
+#define APP_WORLD_STAGE_ADDS_PER_UNIT 512
+
+/* GATHERs in a row that found nothing new after a load, a few frames apart,
+ * before the client decides the store cannot get the record (a lane's record
+ * that is not in the cache): the rebuild is then built in place on this
+ * thread from the provider, as a scene too large to stage is. */
+#define APP_WORLD_REBUILD_GATHER_ROUNDS_MAX 24
+
+/* Background world jobs started this process (the diagnostics below name a
+ * job by it). */
+static long g_world_job_serial;
+
+/* TORIRS_REBUILD_TIMING: when the job's tasks were first seen done and the
+ * stage first seen prepared (the swap's wait), on the job's clock; 0: not yet. */
+static uint64_t g_job_done_seen_us;
+static uint64_t g_job_prepared_seen_us;
+/* TaskWorker_Threaded_BlocksMade at the job's start: the timeline says how many blocks
+ * (messages, replies, parts) the rebuild made -- 0 through the inline
+ * implementation. */
+static uint64_t g_job_blocks_at_start;
+
+#define APP_WR_MARKS_MAX 48
+
+struct TaskWorker_Threaded_WorldRebuild
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct App* app;
+    long serial;
+    struct TaskWorker_Client worker;
+    /* The worker room the job reserved for this client's open (bytes; 0 once
+     * opened or given back). */
+    size_t reserved;
+    int pending;
+    /* A cold store's missing models, fetched into the store for the worker
+     * and dropped (CreateTask_Dat2GroupTouch): this thread never decodes
+     * them. */
+    int fetch_join;
+    int fetches;
+    int rounds;
+    int stale_rounds;
+    int wait_passes;
+    int last_missing;
+    int32_t* textures;
+    int texture_count;
+    int32_t* seqs;
+    int seq_count;
+    struct TaskWorker_WorldRebuildBuilt built;
+    int part;
+    int elements_left;
+    struct ToriDraw_WireIn in;
+    /* The part being read, taken from its reply (the next one is asked for
+     * first). */
+    void* held;
+    int held_size;
+    /* The scene half's parts, gathered until the last one is in. */
+    uint8_t* scene_bytes;
+    size_t scene_size;
+    size_t scene_capacity;
+    int* remap;
+    int remap_limit;
+    /* Measured (TORIRS_REBUILD_TIMING's world_rebuild_pair line). */
+    uint64_t t_open_us;
+    uint64_t t_gathered_us;
+    uint64_t t_built_us;
+    uint64_t t_read_us;
+    uint64_t read_busy_us;
+    uint64_t wait_us;
+    uint64_t wait_from_us;
+    int64_t part_bytes;
+    /* What reading the parts allocated on this thread: blocks made in the
+     * scene's and toridraw's groups from the first part to the last read
+     * (anything else this thread made there meanwhile included). */
+    intptr_t mem_allocs_at;
+    intptr_t mem_allocs;
+    /* Squares' loc keys persisted for the worker (Platform_IO_MapKeyPersist). */
+    int keys_persisted;
+    int impl;
+    /* TORIRS_REBUILD_TIMING's world_rebuild_timeline line: what happened when,
+     * from the REBUILD's job start (the job's clock). */
+    int mark_count;
+    char const* mark_name[APP_WR_MARKS_MAX];
+    int mark_arg[APP_WR_MARKS_MAX];
+    uint64_t mark_us[APP_WR_MARKS_MAX];
+    int timeline_said;
+    /* The persisted store's write serial this task waits to see committed
+     * before it asks the worker (the browser), the waits for it, and the
+     * logic cycle the current wait is for. */
+    uint32_t store_serial;
+    int store_waits;
+    int store_waits_total;
+    uint32_t store_due;
+};
+
+/* A shared-store key without its world's tag (World_ArenaKey sets bits 40 and
+ * up): the parts carry the worker's world's. */
+#define APP_WR_STORE_KEY_MASK ((((int64_t)1) << 40) - 1)
+
+/* A scene half sent in several parts is read from one buffer: a page of this
+ * class when it fits (Civitas' is 7.6 MB), else a block its size. */
+#define APP_WR_SCENE_PAGE_BYTES ((size_t)8 * 1024 * 1024 + (size_t)64 * 1024)
+
+static void
+app_world_rebuild_scene_bytes_free(struct TaskWorker_Threaded_WorldRebuild* self)
+{
+    if( !self->scene_bytes )
+        return;
+    if( self->scene_capacity <= APP_WR_SCENE_PAGE_BYTES )
+        ToriMem_PageFree(ToriMem_Scene(), self->scene_bytes);
+    else
+        ToriMem_Free(ToriMem_Scene(), self->scene_bytes);
+    self->scene_bytes = NULL;
+    self->scene_capacity = 0;
+}
+
+/* The blocks the scene's and toridraw's groups have made, so far. */
+static intptr_t
+app_wr_mem_allocs(void)
+{
+    return __atomic_load_n(&ToriMem_Scene()->total_allocs, __ATOMIC_RELAXED) +
+           __atomic_load_n(&ToriMem_LibToriDraw()->total_allocs, __ATOMIC_RELAXED);
+}
+
+static uint64_t
+app_wr_now_us(void)
+{
+    return PlatformWindow_TicksUs();
+}
+
+/* One point of the timeline (TORIRS_REBUILD_TIMING only), on the job's clock. */
+static void
+app_wr_mark(
+    struct TaskWorker_Threaded_WorldRebuild* self,
+    char const* name,
+    int arg)
+{
+    if( !WorldBuilder_TimingOn() || self->mark_count >= APP_WR_MARKS_MAX )
+        return;
+    self->mark_name[self->mark_count] = name;
+    self->mark_arg[self->mark_count] = arg;
+    self->mark_us[self->mark_count] = TaskRunner_Now(&self->app->background_runner);
+    self->mark_count++;
+}
+
+/* The client's timeline, once: each point as name@ms-since-the-job-began
+ * (with its count in brackets where it has one). */
+static void
+app_wr_timeline(struct TaskWorker_Threaded_WorldRebuild* self)
+{
+    struct WorldRebuildJob const* job = &self->app->world_job;
+    char line[2048];
+    int at = 0;
+
+    if( !WorldBuilder_TimingOn() || self->timeline_said )
+        return;
+    self->timeline_said = 1;
+    for( int i = 0; i < self->mark_count && at < (int)sizeof(line) - 64; i++ )
+    {
+        double const ms = (double)(int64_t)(self->mark_us[i] - job->t_begin_us) / 1000.0;
+
+        if( self->mark_arg[i] >= 0 )
+            at += snprintf(line + at, sizeof(line) - (size_t)at, " %s@%.1f(%d)", self->mark_name[i], ms, self->mark_arg[i]);
+        else
+            at += snprintf(line + at, sizeof(line) - (size_t)at, " %s@%.1f", self->mark_name[i], ms);
+    }
+    TORIRS_REPORT("world_rebuild_timeline: zone=%d,%d%s\n", job->zone_x, job->zone_z, line);
+}
+
+/* The start bytes: the window, the squares' keys, the REBUILD's varps. */
+/* The window the REBUILD names, as both implementations' shared gather and
+ * build take it (taskworker_world_rebuild_work.c). Borrows the job's arrays. */
+static struct TaskWorker_WorldRebuildWindow
+app_world_rebuild_window(struct WorldRebuildJob const* job)
+{
+    struct TaskWorker_WorldRebuildWindow window;
+
+    memset(&window, 0, sizeof(window));
+    window.kind = job->have_zones ? WORLD_BUILD_INSTANCE : job->zone_x >= 0 ? WORLD_BUILD_CENTERZONE : WORLD_BUILD_CHUNKLIST;
+    window.zone_x = job->zone_x;
+    window.zone_z = job->zone_z;
+    window.scene_size = APP_WORLD_JOB_SCENE_SIZE;
+    window.chunks = job->chunks;
+    window.chunk_count = job->chunk_count;
+    window.zones = job->have_zones ? job->zones : NULL;
+    return window;
+}
+
+static void*
+app_world_rebuild_start(struct App* app)
+{
+    struct WorldRebuildJob const* job = &app->world_job;
+    struct VarPManager const* varps = &job->stage_varps;
+    struct TaskWorker_WorldRebuildStart* st;
+    struct TaskWorker_WorldRebuildVarbit* varbits;
+    int32_t* values;
+    int const size = (int)sizeof(*st) + varps->varp_count * (int)sizeof(int32_t) +
+                     varps->varbit_count * (int)sizeof(struct TaskWorker_WorldRebuildVarbit);
+
+    assert(job->stage_varps_taken);
+    assert(job->chunk_count <= TASKWORKER_WORLD_REBUILD_MAX_CHUNKS);
+    st = TaskWorker_Threaded_BlockNew(size);
+    st->profile = *CacheProvider_Profile(app->provider);
+    st->kind = job->have_zones ? WORLD_BUILD_INSTANCE : job->zone_x >= 0 ? WORLD_BUILD_CENTERZONE : WORLD_BUILD_CHUNKLIST;
+    st->zone_x = job->zone_x;
+    st->zone_z = job->zone_z;
+    st->scene_size = APP_WORLD_JOB_SCENE_SIZE;
+    st->chunk_count = job->chunk_count;
+    memcpy(st->chunks, job->chunks, (size_t)job->chunk_count * 2 * sizeof(int32_t));
+    if( job->have_zones )
+        memcpy(st->zones, job->zones, sizeof(st->zones));
+    st->varp_count = varps->varp_count;
+    st->varbit_count = varps->varbit_count;
+    _Static_assert(sizeof(st->readbit) == sizeof(varps->readbit), "the readbit masks travel whole");
+    memcpy(st->readbit, varps->readbit, sizeof(st->readbit));
+    st->timing = WorldBuilder_TimingOn();
+    values = (int32_t*)(st + 1);
+    for( int i = 0; i < varps->varp_count; i++ )
+        values[i] = varps->var[i];
+    varbits = (struct TaskWorker_WorldRebuildVarbit*)(values + varps->varp_count);
+    for( int i = 0; i < varps->varbit_count; i++ )
+    {
+        varbits[i].basevar = varps->varbit_types[i].basevar;
+        varbits[i].startbit = varps->varbit_types[i].startbit;
+        varbits[i].endbit = varps->varbit_types[i].endbit;
+    }
+    return st;
+}
+
+/* Logic cycles the client waits at most for the persisted store to commit
+ * what this thread loaded, before it asks the worker anyway (a store that
+ * refuses writes never catches up; the GATHER's own rounds then decide). */
+#define APP_WORLD_REBUILD_STORE_WAITS_MAX 25
+
+/* What this thread has queued for the persisted store so far: the worker,
+ * which reads it through a connection of its own, sees a record only once
+ * the page's write queue has committed it (the browser; natively the store
+ * is the files the game thread wrote, and nothing waits). The batch window
+ * is cut short: the worker is waiting for it. */
+static void
+app_world_rebuild_store_mark(struct TaskWorker_Threaded_WorldRebuild* self)
+{
+    self->store_serial = ToriPlatform_StoreWriteMark();
+    if( !ToriPlatform_StoreWritesLanded(self->store_serial) )
+        ToriPlatform_StoreFlushWrites();
+}
+
+/* The store has not committed through the serial marked (natively it always
+ * has: ToriPlatform_StoreWritesLanded). */
+static int
+app_world_rebuild_store_behind(struct TaskWorker_Threaded_WorldRebuild const* self)
+{
+    return !ToriPlatform_StoreWritesLanded(self->store_serial);
+}
+
+/* A missing record, asked of the asset table (deduped there). */
+static void
+app_world_rebuild_ask(
+    struct TaskWorker_Threaded_WorldRebuild* self,
+    int kind,
+    int id)
+{
+    struct Assets* assets = self->app->provider->assets;
+    struct AssetKey key;
+
+    if( kind == TASKWORKER_WORLD_REBUILD_MISSING_REF_TABLE )
+        key = AssetKey_Make(ASSET_KIND_REF_TABLE, id, 0);
+    else if( kind == TASKWORKER_WORLD_REBUILD_MISSING_MAP_TERRAIN )
+        key = AssetKey_Make(ASSET_KIND_MAP_TERRAIN, id, 0);
+    else if( kind == TASKWORKER_WORLD_REBUILD_MISSING_MAP_SCENERY )
+    {
+        key = AssetKey_Make(ASSET_KIND_MAP_SCENERY, id, 0);
+        /* An encrypted square's scenery is missing for the worker too when
+         * its loc key is not in the persisted store: the platform persists
+         * the key it holds (the REBUILD put it), and the next GATHER waits for
+         * the store's writes to land like any record's (0: it knows none --
+         * an unencrypted cache, or a key the REBUILD did not carry). */
+        if( Platform_IO_MapKeyPersist(self->app->frame_runner.px, id >> 16, id & 0xFFFF) )
+            self->keys_persisted++;
+    }
+    else if( kind == TASKWORKER_WORLD_REBUILD_MISSING_UNDERLAY )
+        key = AssetKey_Make(ASSET_KIND_CONFIG, id, ASSET_CONFIG_UNDERLAY);
+    else if( kind == TASKWORKER_WORLD_REBUILD_MISSING_FLOTYPE )
+        key = AssetKey_Make(ASSET_KIND_CONFIG, id, ASSET_CONFIG_FLOTYPE);
+    else if( kind == TASKWORKER_WORLD_REBUILD_MISSING_LOC )
+        key = AssetKey_Make(ASSET_KIND_CONFIG, id, ASSET_CONFIG_LOC);
+    else
+    {
+        /* A model this thread does not need: only the worker's build reads
+         * it (a placed loc's model travels in the parts; a loc that changes
+         * after the swap loads its own, rs_loc_tasks.c). Fetched into the
+         * store the worker reads and dropped -- read, not decoded. */
+        assert(kind == TASKWORKER_WORLD_REBUILD_MISSING_MODEL);
+        self->fetches += Task_SpawnOn(
+            &self->task,
+            self->app->provider->asset_queue,
+            CreateTask_Dat2GroupTouch(self->app->provider, RSCACHE_DAT2_TABLE_MODELS, id),
+            &self->fetch_join);
+        return;
+    }
+    (void)Assets_Await(assets, key, &self->pending);
+}
+
+/* BUILD's facts: the textures and loc sequences the worker named, as this
+ * thread's provider and scene hold them after the gather. */
+static void*
+app_world_rebuild_facts(struct TaskWorker_Threaded_WorldRebuild* self)
+{
+    struct App* app = self->app;
+    struct TaskWorker_WorldRebuildFacts* head;
+    struct TaskWorker_WorldRebuildTexture* textures;
+    struct TaskWorker_WorldRebuildSeq* seqs;
+
+    head = TaskWorker_Threaded_BlockNew(
+        (int)sizeof(*head) + self->texture_count * (int)sizeof(*textures) + self->seq_count * (int)sizeof(*seqs));
+    head->texture_count = self->texture_count;
+    head->seq_count = self->seq_count;
+    textures = (struct TaskWorker_WorldRebuildTexture*)(head + 1);
+    seqs = (struct TaskWorker_WorldRebuildSeq*)(textures + self->texture_count);
+    for( int i = 0; i < self->texture_count; i++ )
+    {
+        struct ToriRS_Texture const* tex = CacheProvider_TextureGet(app->provider, self->textures[i]);
+
+        textures[i].id = self->textures[i];
+        textures[i].present = tex != NULL;
+        textures[i].is_sd = CacheProvider_TextureIsSd(app->provider, self->textures[i]);
+        textures[i].average_hsl = tex ? tex->average_hsl : 0;
+    }
+    for( int i = 0; i < self->seq_count; i++ )
+    {
+        struct ToriDraw_Animation const* anim = ToriDraw_SceneAnimationGet(app->scene, self->seqs[i]);
+
+        seqs[i].id = self->seqs[i];
+        /* What the build's bind takes (scenery_load_animation). */
+        seqs[i].present =
+            anim && anim->frame_count > 0 && ((anim->frames && anim->base) || anim->skeletal);
+        seqs[i].frame_count = anim ? anim->frame_count : 0;
+        seqs[i].skeletal = anim && anim->skeletal ? 1 : 0;
+    }
+    return head;
+}
+
+static int
+app_world_rebuild_remap(
+    void* userdata,
+    int element_id)
+{
+    struct TaskWorker_Threaded_WorldRebuild* self = userdata;
+
+    /* World records and the painter name elements as ElementIds (a kind in
+     * the top bits, toridraw_element_id.h); the kind stays, the index maps.
+     * -1: no element the parts listed (a stale reference the reader checks). */
+    int const index = (int)((uint32_t)element_id & TORIDRAW_ELEMENT_INDEX_MASK);
+    uint32_t const kind_bits = (uint32_t)element_id & ~TORIDRAW_ELEMENT_INDEX_MASK;
+
+    if( element_id < 0 || index >= self->remap_limit || self->remap[index] < 0 )
+        return -1;
+    return (int)(kind_bits | (uint32_t)self->remap[index]);
+}
+
+static int const*
+app_world_rebuild_sound_ids(
+    void* userdata,
+    int loc_id,
+    int* count)
+{
+    struct TaskWorker_Threaded_WorldRebuild* self = userdata;
+    struct ToriRS_Location const* loc = CacheProvider_LocationGet(self->app->provider, loc_id);
+
+    *count = loc ? loc->ambient_sound_id_count : 0;
+    return loc ? loc->ambient_sound_ids : NULL;
+}
+
+/* One element of an element part into the staging pool: the model (its own,
+ * or the scene's shared one, or its own half borrowing the scene's faces), the
+ * placement, and its sequence bound to this scene's record. */
+static void
+app_world_rebuild_read_element(
+    struct TaskWorker_Threaded_WorldRebuild* self,
+    struct ToriDraw_WireIn* in)
+{
+    struct App* app = self->app;
+    struct ToriDraw_Scene* scene = app->scene;
+    struct ToriDraw_SceneElement rec;
+    struct ToriDraw_SceneElement* el;
+    struct ToriDraw_ModelHandle hnd = { 0 };
+    int has_animation;
+    int kind;
+    int id;
+
+    ToriDraw_WireGet(in, &rec, sizeof(rec));
+    has_animation = ToriDraw_WireGetI32(in);
+    kind = ToriDraw_WireGetI32(in);
+    /*
+     * The model is the staging world's: read into its arena (World_ArenaBegin
+     * at the stage's open), the store entries with it, all freed with that
+     * world -- as the staging build's own scenery_load_model makes them. The
+     * scene's stores are fetched first: they outlive every world and are never
+     * made in one's arena. Their keys are this world's (World_ArenaKey): a
+     * world shares only what it built, never the live world's entry, which
+     * dies with the live world. The parts' keys carry the worker's world's tag;
+     * it is replaced by this one's.
+     */
+    {
+        struct ToriDraw_SharedModelStore* const shared_models = ToriDraw_SceneSharedModels(scene);
+        struct ToriDraw_SharedFacesStore* const shared_faces = ToriDraw_SceneSharedFaces(scene);
+        struct World const* const world = self->app->world_job.stage_world;
+        struct ToriMem_Scope world_scope;
+
+        assert(world);
+        assert(world->arena);
+        world_scope = ToriMem_ScopeEnter(world->arena);
+        if( kind == 1 /* OWNED */ )
+            hnd = ToriDraw_ModelHandleOwned(ToriDraw_WireModelGet(in));
+        else if( kind == 2 || kind == 3 /* SHARED, SHARED_FIRST */ )
+        {
+            int64_t const key = World_ArenaKey(world, ToriDraw_WireGetI64(in) & APP_WR_STORE_KEY_MASK);
+
+            /* SHARED_FIRST carries the model: the first in its PART (each part
+             * names its keys again, so a later part may carry one an earlier
+             * part published in this world -- then this world's entry is held
+             * and the copy freed). Every SHARED holds this world's entry. */
+            if( kind == 3 )
+            {
+                struct ToriDraw_Model* model = ToriDraw_WireModelGet(in);
+
+                hnd = ToriDraw_SharedModelStoreAcquire(shared_models, key);
+                if( hnd.kind == TORIDRAWMK_NONE )
+                    hnd = ToriDraw_SharedModelStorePublish(shared_models, key, ToriDraw_ModelHandleOwned(model));
+                else
+                    ToriDraw_ModelFree(model);
+            }
+            else
+                hnd = ToriDraw_SharedModelStoreAcquire(shared_models, key);
+            assert(hnd.kind == TORIDRAWMK_MODEL_SHARED);
+        }
+        else if( kind == 4 || kind == 5 /* LENT, LENT_FIRST */ )
+        {
+            int64_t const key = World_ArenaKey(world, ToriDraw_WireGetI64(in) & APP_WR_STORE_KEY_MASK);
+
+            if( kind == 5 )
+                ToriDraw_WireSharedFacesGet(in, shared_faces, key);
+            hnd = ToriDraw_SharedFacesStoreLend(shared_faces, key, ToriDraw_WireModelGetPrivate(in));
+        }
+        else
+            assert(kind == 0);
+        /* What the scene keeps past the world -- the element -- is made
+         * outside it. */
+        ToriMem_ScopeLeave(world_scope);
+    }
+
+    id = ToriDraw_SceneElementAddPool(scene, self->app->world_job.stage_builder->static_pool);
+    assert(rec.scene_id >= 0);
+    assert(rec.scene_id < self->remap_limit);
+    self->remap[rec.scene_id] = id;
+    if( hnd.kind != TORIDRAWMK_NONE )
+    {
+        ToriDraw_SceneElementSetModel(scene, id, hnd);
+        /* The wants table is this thread's: the worker built with it off. */
+        ToriDraw_ModelNoteTextureWants(ToriDraw_ModelRead(hnd));
+    }
+    ToriDraw_SceneElementSetPosition(
+        scene, id, rec.world_position.x, rec.world_position.y, rec.world_position.z, rec.world_position.yaw);
+    el = ToriDraw_SceneElementGet(scene, id);
+    assert(el);
+    el->world_position = rec.world_position;
+    el->pick_aabb = rec.pick_aabb;
+    el->anim_loop = rec.anim_loop;
+    el->anim_external = rec.anim_external;
+    el->anim2_seq_id = rec.anim2_seq_id;
+    el->anim2_frame = rec.anim2_frame;
+    if( has_animation )
+    {
+        struct ToriDraw_Animation* anim = ToriDraw_SceneAnimationGet(scene, rec.anim_seq_id);
+
+        /* The record the BUILD's facts said was here. Gone since, it is bound
+         * when it lands (WorldBuilder_BindLocSequence), as a late sequence is. */
+        if( anim )
+        {
+            ToriDraw_SceneElementSetAnimation(scene, id, anim, true);
+            el->animation = anim;
+            el->is_skeletal = anim->skeletal != NULL;
+            el->skeletal_animation = anim->skeletal;
+            el->skeletal_play_frames = rec.skeletal_play_frames;
+        }
+    }
+    el->anim_seq_id = rec.anim_seq_id;
+    el->anim_frame = rec.anim_frame;
+    el->anim_cycle = rec.anim_cycle;
+}
+
+/* The staging World and builder, as a staging build had them: a World of the
+ * job's own, a builder on it in the staging view's pools (never stepped: the
+ * worker built), the scene deferring that pool, the provider held. */
+static void
+app_world_rebuild_stage_open(struct App* app)
+{
+    struct WorldRebuildJob* job = &app->world_job;
+
+    WorldRebuildJob_ClientStaging(job);
+    job->stage_world = World_New();
+    World_SetScene(job->stage_world, app->scene);
+    /* The staging world's arena: the parts' models are read into it, as a
+     * staging build's maps stage begins it (world_builder_alloc_build_maps);
+     * this builder is never stepped. */
+    World_ArenaBegin(job->stage_world);
+    job->stage_builder = WorldBuilder_New(job->stage_world, app->provider, app->scene, &job->stage_varps);
+    WorldBuilder_SetSceneView(job->stage_builder, APP_WORLD_STAGE_VIEW);
+    ToriDraw_SceneSetDeferredPool(app->scene, job->stage_builder->static_pool);
+    CacheProvider_TrimHold(app->provider);
+    job->trim_held = 1;
+    /* The window the worker's build reset its World to (asserted against the
+     * scene part when it is read). */
+    if( job->zone_x >= 0 || job->have_zones )
+        World_ResetScene(job->stage_world, job->zone_x, job->zone_z, APP_WORLD_JOB_SCENE_SIZE);
+    else
+        World_ResetSceneChunkList(job->stage_world, job->chunks, job->chunk_count);
+}
+
+/* Whether the staging scene may be held beside the live one: the checks a
+ * staging build made at its begin (app_world_job_stage_begin's), on the
+ * larger of the inline build's guess (the scene it replaces) and the real
+ * size BUILT counts -- never a stage the inline build would refuse, and no
+ * reading of parts for one that will not fit (the reading would stop part
+ * way, app_world_stage_crowded). 0: built in place. */
+static int
+app_world_rebuild_stage_fits(
+    struct App* app,
+    int built_elements)
+{
+    struct WorldRebuildJob* job = &app->world_job;
+    int const replaced = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
+    int const estimate = built_elements > replaced ? built_elements : replaced;
+    uint64_t in_use;
+    uint64_t need;
+    uint64_t cap;
+
+    ToriPlatformWeb_Telemetry(
+        "world_job_stage",
+        "{\"zone_x\":%d,\"zone_z\":%d,\"live_elements\":%d,\"estimate\":%d,\"crowded\":%d}",
+        job->zone_x,
+        job->zone_z,
+        ToriDraw_SceneElementLiveCount(app->scene),
+        estimate,
+        ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+                app_world_stage_element_limit()
+            ? 1
+            : 0);
+    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+        app_world_stage_element_limit() )
+    {
+        if( WorldBuilder_TimingOn() )
+            TORIRS_REPORT(
+                "world_job: zone %d,%d built in place: %d elements live, ~%d more\n",
+                job->zone_x,
+                job->zone_z,
+                ToriDraw_SceneElementLiveCount(app->scene),
+                estimate);
+        TORIRS_LOG(
+            "world_job: zone %d,%d built in place: %d elements live, ~%d more for a staging scene, "
+            "%d free a unit needs, of %d\n",
+            job->zone_x,
+            job->zone_z,
+            ToriDraw_SceneElementLiveCount(app->scene),
+            estimate,
+            app_world_stage_headroom(),
+            app_world_stage_element_limit());
+        return 0;
+    }
+    if( !app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap) )
+    {
+        if( WorldBuilder_TimingOn() )
+            TORIRS_REPORT(
+                "world_job: zone %d,%d built in place: %llu MB in use, cap %llu MB, ~%d records need ~%llu MB\n",
+                job->zone_x,
+                job->zone_z,
+                (unsigned long long)(in_use >> 20),
+                (unsigned long long)(cap >> 20),
+                estimate,
+                (unsigned long long)(need >> 20));
+        TORIRS_LOG(
+            "world_job: zone %d,%d built in place: %llu MB in use (reservation, GPU or device cap %llu MB), "
+            "a staging build of ~%d records needs ~%llu MB more\n",
+            job->zone_x,
+            job->zone_z,
+            (unsigned long long)(in_use >> 20),
+            (unsigned long long)(cap >> 20),
+            estimate,
+            (unsigned long long)(need >> 20));
+        ToriPlatformWeb_Telemetry(
+            "world_job_stage_refused",
+            "{\"zone_x\":%d,\"zone_z\":%d,\"heap_mb\":%llu,\"reserve_mb\":%llu,\"need_mb\":%llu}",
+            job->zone_x,
+            job->zone_z,
+            (unsigned long long)(in_use >> 20),
+            (unsigned long long)(cap >> 20),
+            (unsigned long long)(need >> 20));
+        return 0;
+    }
+    return 1;
+}
+
+/* The worker is answering: time the client spends parked counts as waiting. */
+static void
+app_world_rebuild_wait_begin(struct TaskWorker_Threaded_WorldRebuild* self)
+{
+    self->wait_from_us = app_wr_now_us();
+}
+
+static void
+app_world_rebuild_wait_end(struct TaskWorker_Threaded_WorldRebuild* self)
+{
+    self->wait_us += app_wr_now_us() - self->wait_from_us;
+}
+
+static void
+app_world_rebuild_report(
+    struct TaskWorker_Threaded_WorldRebuild* self,
+    char const* how)
+{
+    struct WorldRebuildJob const* job = &self->app->world_job;
+    uint64_t const now = app_wr_now_us();
+
+    if( !WorldBuilder_TimingOn() )
+        return;
+    TORIRS_REPORT(
+        "world_rebuild_pair: zone=%d,%d %s placement=%s restarts=%d rounds=%d gathered=%.1fms built=%.1fms "
+        "read=%.1fms total=%.1fms worker_build=%.1fms parts=%d part_bytes=%lld read_busy=%.2fms waited=%.1fms "
+        "elements=%d store_waits=%d keys_persisted=%d read_blocks=%lld\n",
+        job->zone_x,
+        job->zone_z,
+        how,
+        self->impl == TASKWORKER_IMPL_THREADED ? "thread" : "inline",
+        self->worker.restarts,
+        self->rounds,
+        self->t_gathered_us ? (double)(self->t_gathered_us - self->t_open_us) / 1000.0 : -1.0,
+        self->t_built_us ? (double)(self->t_built_us - self->t_open_us) / 1000.0 : -1.0,
+        self->t_read_us ? (double)(self->t_read_us - self->t_open_us) / 1000.0 : -1.0,
+        (double)(now - self->t_open_us) / 1000.0,
+        self->built.build_ms,
+        self->built.part_count,
+        (long long)self->part_bytes,
+        (double)self->read_busy_us / 1000.0,
+        (double)self->wait_us / 1000.0,
+        self->built.element_count,
+        self->store_waits_total,
+        self->keys_persisted,
+        (long long)self->mem_allocs);
+}
 
 /*
- * The staging build, a unit at a time, on background_runner: WorldBuilder_BuildStep
- * until the runner's slice is over, then yield to the next slice. On a pass
- * with no limit (a promoted job, TaskRunner_RunUntil(0)) the slice is never
- * over and the build runs to its end in one resume.
+ * TORIRS_WORLD_JOB_KILL_WORKER=<n>: kill the worker thread the n-th background
+ * job's conversation is on, as a crash would, right after its BUILT reply --
+ * the worker holding the built scene, every part still to ask for. The client
+ * finds it lost at its next step and starts again inline, replaying GATHER and
+ * BUILD into a fresh half (TASKWORKER_STATEFUL). Once. Diagnostics.
+ */
+static void
+app_world_rebuild_kill_requested(struct TaskWorker_Threaded_WorldRebuild* self)
+{
+    static long kill_at = -2;
+
+    if( kill_at == -2 )
+    {
+        char const* value = getenv("TORIRS_WORLD_JOB_KILL_WORKER");
+        kill_at = value && value[0] ? strtol(value, NULL, 0) : -1;
+    }
+    if( kill_at != self->serial || self->worker.impl != TASKWORKER_IMPL_THREADED ||
+        !TaskWorker_ServiceHasWorker(self->app->workers) )
+        return;
+    kill_at = -1;
+    TORIRS_REPORT(
+        "world_job: TORIRS_WORLD_JOB_KILL_WORKER killing the worker after BUILT (job %ld, %d parts out there)\n",
+        self->serial,
+        self->built.part_count);
+    TaskWorker_ServiceKillWorker(self->app->workers);
+}
+
+/* The conversation lost its thread (its worker died, the run locked, or the
+ * window needs the work here: app_world_job_off_thread). It is not continued
+ * on this thread: the client ends, and the job starts the rebuild again
+ * through the inline implementation (app_world_job_advance). */
+static void
+app_world_rebuild_abandon(
+    struct TaskWorker_Threaded_WorldRebuild* self,
+    char const* why)
+{
+    struct WorldRebuildJob* job = &self->app->world_job;
+
+    job->thread_abandoned = 1;
+    app_wr_mark(self, "abandoned", -1);
+    TORIRS_LOG("world_job: zone %d,%d: the conversation %s; the rebuild starts again inline\n",
+        job->zone_x, job->zone_z, why);
+    if( WorldBuilder_TimingOn() )
+        TORIRS_REPORT("world_job: zone %d,%d: the conversation %s; the rebuild starts again inline\n",
+            job->zone_x, job->zone_z, why);
+}
+
+/* The client's awaits: TASKWORKER_CLIENT_AWAIT, timed. A conversation that
+ * lost its thread is abandoned here (the client exits). */
+#define APP_WORLD_REBUILD_AWAIT(self, io)                                                          \
+    do                                                                                             \
+    {                                                                                              \
+        app_world_rebuild_wait_begin(self);                                                        \
+        TASKWORKER_CLIENT_AWAIT(&(self)->task, &(self)->pt, (io), &(self)->worker);               \
+        app_world_rebuild_wait_end(self);                                                          \
+        (self)->impl = (self)->worker.impl;                                              \
+        if( TaskWorker_ClientThreadLost(&(self)->worker) )                                         \
+        {                                                                                          \
+            app_world_rebuild_abandon((self), "lost its thread");                                  \
+            PT_EXIT(&(self)->pt);                                                                  \
+        }                                                                                          \
+    } while( 0 )
+
+static int
+TaskWorker_Threaded_WorldRebuild_Run(
+    struct ToriRS_Task* task_base,
+    struct ToriRS_IOBatch* io)
+{
+    struct TaskWorker_Threaded_WorldRebuild* self = (struct TaskWorker_Threaded_WorldRebuild*)task_base;
+    struct App* app = self->app;
+    struct WorldRebuildJob* job = &app->world_job;
+
+    PT_BEGIN(&self->pt);
+
+    /*
+     * Nothing of the scene is loaded on this thread before the worker has
+     * answered: the worker gathers and builds it, and what this thread needs
+     * of it -- the textures the BUILD's facts describe, the configs of the
+     * locs placed -- is loaded after GATHERED and BUILT, as the asset table's
+     * ordinary time-sliced loads. Everything else after the swap loads where
+     * it is used (a loc that changes, rs_loc_tasks.c; a varp remorph,
+     * app_varp_transforms.c; a late loc sequence, App_WorldViewLoadFinish).
+     * A build in place needs the whole scene here, so a job that cannot stage
+     * is never threaded (App_WorldJobStart), and one that finds it cannot
+     * stage later starts again inline (app_world_rebuild_abandon).
+     */
+    /* The provider's reclaim seam, where the game thread's gather has it
+     * (Task_WorldLoad step 0): this thread's derived caches are trimmed once
+     * a rebuild, by whichever implementation runs it. */
+    CacheProvider_TrimDerivedCaches(app->provider);
+    self->t_open_us = app_wr_now_us();
+    app_wr_mark(self, "open", -1);
+    if( WorldBuilder_TimingOn() )
+        job->report.t_start_ms = WorldBuilder_TimingNowMs();
+    /* THE ONE CHOICE (taskworker.h), at the open: the job asked
+     * TaskWorker_ClientReserve when it chose this implementation and holds
+     * the room; a thread that is not there now (it could not start, or was
+     * lost) sends the rebuild to TaskWorker_Inline_WorldRebuild. */
+    if( TaskWorker_ClientChooseReserved(io, TASKWORKER_KIND_WORLD_REBUILD, &self->reserved) != TASKWORKER_IMPL_THREADED )
+    {
+        app_world_rebuild_abandon(self, "found no thread at its open");
+        PT_EXIT(&self->pt);
+    }
+    TaskWorker_WorldRebuild_ClientOpen(io, &self->worker, app_world_rebuild_start(app));
+
+    /*
+     * What the REBUILD names -- every square's terrain and scenery -- asked
+     * of this thread's asset table at once (deduped with the gather beside
+     * it), so a cold store starts fetching them now. The first GATHER is not
+     * held for them: on a warm store the worker has them already, and
+     * awaiting them first cost every rebuild a frame and a logic cycle
+     * (measured, logs/taskq/rebuild_worker_stage). A GATHER after a load
+     * round is asked only once what this thread loaded has landed in the
+     * store the worker reads: on a cold store it used to find the same
+     * records missing, round after round, until the page's write queue had
+     * committed them.
+     */
+    for( int i = 0; i < job->chunk_count; i++ )
+    {
+        int const map_id = WorldAssets_MapId(job->chunks[i * 2], job->chunks[i * 2 + 1]);
+
+        (void)Assets_Await(app->provider->assets, AssetKey_Make(ASSET_KIND_MAP_TERRAIN, map_id, 0), &self->pending);
+        (void)Assets_Await(app->provider->assets, AssetKey_Make(ASSET_KIND_MAP_SCENERY, map_id, 0), &self->pending);
+    }
+
+    /* GATHER until the store had everything the build reads. */
+    for( ;; )
+    {
+        app_world_rebuild_store_mark(self);
+        if( self->rounds == 0 )
+            self->store_serial = 0u;
+        for( self->store_waits = 0;
+             app_world_rebuild_store_behind(self) && self->store_waits < APP_WORLD_REBUILD_STORE_WAITS_MAX;
+             self->store_waits++ )
+        {
+            self->store_due = app->triggers.cycle.now + 1u;
+            TASK_AWAIT_CYCLE(&self->task, &self->pt, &app->triggers.cycle, self->store_due);
+        }
+        self->store_waits_total += self->store_waits;
+        if( self->store_waits > 0 )
+            app_wr_mark(self, "stored", self->store_waits);
+        app_wr_mark(self, "gather", self->rounds);
+        TaskWorker_WorldRebuild_ClientGather(io, &self->worker);
+        APP_WORLD_REBUILD_AWAIT(self, io);
+        {
+            struct TaskWorker_WorldRebuildGatheredView view;
+
+            TaskWorker_WorldRebuild_ClientGathered(&self->worker, &view);
+            app_wr_mark(self, "gathered", view.head.missing_count);
+            /* A record whose load FAILED (an encrypted square's scenery whose
+             * key does not decrypt it: BAD_KEY) is built as the game thread's
+             * own load leaves it -- the square places no locs -- and said so,
+             * loudly, here as the game thread's load says it there. */
+            for( int i = 0; i < view.head.failed_count; i++ )
+                TORIRS_LOG("world_job: zone %d,%d: the worker's load of record kind %d id %d (square %d,%d) "
+                           "FAILED; built without it, as the game thread's load leaves it\n",
+                    job->zone_x, job->zone_z, view.failed[i * 2], view.failed[i * 2 + 1],
+                    view.failed[i * 2 + 1] >> 16, view.failed[i * 2 + 1] & 0xFFFF);
+            if( view.head.missing_count == 0 )
+            {
+                /* The scene is counted: admitted at its own figure from here
+                 * (opened at the largest scene's). Refused -- it does not fit
+                 * beside the worker's other conversations -- it is a lost
+                 * thread: the rebuild starts again inline. */
+                if( !TaskWorker_Threaded_Readmit(&self->worker, TaskWorker_WorldRebuild_PeakBytes(&view.head)) )
+                {
+                    app_world_rebuild_abandon(self, "was refused at its scene's size");
+                    PT_EXIT(&self->pt);
+                }
+                self->texture_count = view.head.texture_count;
+                self->seq_count = view.head.seq_count;
+                self->textures = ToriMem_Alloc(ToriMem_Scene(), (size_t)(self->texture_count + 1) * sizeof(int32_t));
+                self->seqs = ToriMem_Alloc(ToriMem_Scene(), (size_t)(self->seq_count + 1) * sizeof(int32_t));
+                assert(self->textures);
+                assert(self->seqs);
+                memcpy(self->textures, view.textures, (size_t)self->texture_count * sizeof(int32_t));
+                memcpy(self->seqs, view.seqs, (size_t)self->seq_count * sizeof(int32_t));
+                /* The gather report the commit's timing line reads, as the
+                 * worker's gather counted it. */
+                job->report.chunk_count = job->chunk_count;
+                job->report.locs = view.head.locs;
+                job->report.models = view.head.models;
+                job->report.textures = view.head.texture_count;
+                job->report.seqs = view.head.seq_count;
+                job->report.resumes = self->rounds + 1;
+                if( WorldBuilder_TimingOn() )
+                    job->report.t_assets_ms = WorldBuilder_TimingNowMs();
+                job->report.done = 1;
+                break;
+            }
+            if( WorldBuilder_TimingOn() )
+                TORIRS_REPORT(
+                    "world_rebuild_pair: zone=%d,%d the store lacks %d record(s) (first kind %d id %d); "
+                    "loading them\n",
+                    job->zone_x,
+                    job->zone_z,
+                    view.head.missing_count,
+                    view.missing[0],
+                    view.missing[1]);
+            /* Nothing new since the last load. The worker reads the store
+             * through a connection of its own, which sees a record this
+             * thread fetched only once the page's write queue has committed
+             * it (the browser): the next GATHER waits a few frames, and only
+             * a store that still lacks it after that cannot have it. */
+            if( self->rounds > 0 && view.head.missing_count >= self->last_missing )
+                self->stale_rounds++;
+            else
+                self->stale_rounds = 0;
+            if( self->stale_rounds >= APP_WORLD_REBUILD_GATHER_ROUNDS_MAX )
+            {
+                if( WorldBuilder_TimingOn() )
+                    TORIRS_REPORT(
+                        "world_job: zone %d,%d: the store still lacks %d record(s) after %d load round(s)\n",
+                        job->zone_x,
+                        job->zone_z,
+                        view.head.missing_count,
+                        self->rounds);
+                TORIRS_LOG(
+                    "world_job: zone %d,%d: the store still lacks %d record(s) after %d load round(s)\n",
+                    job->zone_x,
+                    job->zone_z,
+                    view.head.missing_count,
+                    self->rounds);
+                app_world_rebuild_abandon(self, "found its store lacking");
+                PT_EXIT(&self->pt);
+            }
+            self->last_missing = view.head.missing_count;
+            for( int i = 0; i < view.head.missing_count; i++ )
+                app_world_rebuild_ask(self, view.missing[i * 2], view.missing[i * 2 + 1]);
+        }
+        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+        TASK_AWAIT_JOIN(&self->task, &self->pt, self->fetch_join);
+        app_wr_mark(self, "loaded", self->fetches);
+        self->rounds++;
+        for( self->wait_passes = 0; self->stale_rounds > 0 && self->wait_passes < 4; self->wait_passes++ )
+            PT_YIELD(&self->pt);
+    }
+    self->t_gathered_us = app_wr_now_us();
+
+    /* The facts: the textures the worker's build reads, loaded here (this
+     * thread draws them). A texture the SD gate strips is only described
+     * (its is_sd fact), as the game thread's gather skips it. */
+    for( int i = 0; i < self->texture_count; i++ )
+        if( CacheProvider_TextureIsSd(app->provider, self->textures[i]) )
+            (void)Assets_Await(
+                app->provider->assets, AssetKey_Make(ASSET_KIND_TEXTURE, self->textures[i], 0), &self->pending);
+    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    app_wr_mark(self, "textures", self->texture_count);
+
+    TaskWorker_WorldRebuild_ClientBuild(io, &self->worker, app_world_rebuild_facts(self));
+    APP_WORLD_REBUILD_AWAIT(self, io);
+    app_wr_mark(self, "built", -1);
+    {
+        int32_t const* loc_ids;
+
+        TaskWorker_WorldRebuild_ClientBuilt(&self->worker, &self->built, &loc_ids);
+        /* What the scene placed must be this thread's too after the swap:
+         * ordinary loads, already resident after the gather. */
+        for( int i = 0; i < self->built.loc_count; i++ )
+            (void)Assets_Await(
+                app->provider->assets, AssetKey_Make(ASSET_KIND_CONFIG, loc_ids[i], ASSET_CONFIG_LOC), &self->pending);
+    }
+    self->t_built_us = app_wr_now_us();
+    /* The real count: the pool tops its arenas up to it. */
+    app_world_stage_expect(app, self->built.element_count);
+    app_world_rebuild_kill_requested(self);
+    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    app_wr_mark(self, "locs", self->built.loc_count);
+
+    /* Built in place after all (the live scene or the heap grew since the
+     * job's start): the commit's build reads every record on this thread,
+     * which this client never loaded -- the inline implementation does. */
+    if( !app_world_rebuild_stage_fits(app, self->built.element_count) )
+    {
+        app_world_rebuild_abandon(self, "found its stage would not fit (built in place)");
+        PT_EXIT(&self->pt);
+    }
+    app_world_rebuild_stage_open(app);
+    self->remap_limit = self->built.element_id_limit;
+    self->remap = ToriMem_Alloc(ToriMem_Scene(), (size_t)(self->remap_limit + 1) * sizeof(int));
+    assert(self->remap);
+    for( int i = 0; i <= self->remap_limit; i++ )
+        self->remap[i] = -1;
+
+    /*
+     * The parts, in order: the elements, then the world's scene half. Each
+     * reply is TAKEN and the next message sent before the part is read, so
+     * the worker serializes and sends part i+1 while this thread reads part i
+     * (one message out, one reply, as ever). After the last part the next
+     * message is DONE, whose ENDED is awaited after the stage is fed: the
+     * empty round trip is off the path to the renderer.
+     */
+    self->part = 0;
+    self->mem_allocs_at = app_wr_mem_allocs();
+    app_wr_mark(self, "part", 0);
+    TaskWorker_WorldRebuild_ClientPart(io, &self->worker, 0);
+    for( ;; )
+    {
+        APP_WORLD_REBUILD_AWAIT(self, io);
+        {
+            int op;
+            int size;
+
+            self->held = TaskWorker_ClientTakeReply(&self->worker, &op, &size);
+            assert(op == TASKWORKER_WORLD_REBUILD_PART_BYTES);
+            assert(self->held);
+            self->held_size = size;
+        }
+        if( self->part + 1 < self->built.part_count )
+        {
+            app_wr_mark(self, "part", self->part + 1);
+            TaskWorker_WorldRebuild_ClientPart(io, &self->worker, self->part + 1);
+        }
+        else
+            TaskWorker_WorldRebuild_ClientDone(io, &self->worker);
+        if( app_world_stage_crowded(app) )
+        {
+            if( WorldBuilder_TimingOn() )
+                TORIRS_REPORT(
+                    "world_job: zone %d,%d staging stopped at part %d: %d elements live\n",
+                    job->zone_x,
+                    job->zone_z,
+                    self->part,
+                    ToriDraw_SceneElementLiveCount(app->scene));
+            TORIRS_LOG(
+                "world_job: zone %d,%d staging stopped at part %d: %d elements live; built in place\n",
+                job->zone_x,
+                job->zone_z,
+                self->part,
+                ToriDraw_SceneElementLiveCount(app->scene));
+            /* As a stage that does not fit: in place, through the inline
+             * implementation's gather. */
+            app_world_rebuild_abandon(self, "stopped staging (built in place)");
+            PT_EXIT(&self->pt);
+        }
+        ToriDraw_WireIn(&self->in, self->held, (size_t)self->held_size);
+        self->part_bytes += self->held_size;
+        app_wr_mark(self, "landed_kb", self->held_size >> 10);
+        if( self->part >= self->built.scene_part_first && self->built.part_count - self->built.scene_part_first > 1 )
+        {
+            /* A part of a scene half sent in slices: copied into one buffer
+             * the half's size, made at its first slice (a page when it fits
+             * the class: the same bytes rebuild after rebuild), read when the
+             * last is in (one part is read where it landed). */
+            if( !self->scene_bytes )
+            {
+                assert(self->built.scene_bytes > 0);
+                self->scene_capacity = (size_t)self->built.scene_bytes;
+                self->scene_bytes = self->scene_capacity <= APP_WR_SCENE_PAGE_BYTES
+                                        ? ToriMem_PageAlloc(ToriMem_Scene(), APP_WR_SCENE_PAGE_BYTES)
+                                        : ToriMem_Alloc(ToriMem_Scene(), self->scene_capacity);
+                assert(self->scene_bytes);
+            }
+            assert(self->scene_size + (size_t)self->held_size <= self->scene_capacity);
+            memcpy(self->scene_bytes + self->scene_size, self->held, (size_t)self->held_size);
+            self->scene_size += (size_t)self->held_size;
+            ToriDraw_WireIn(&self->in, self->scene_bytes, self->scene_size);
+        }
+        if( self->part >= self->built.scene_part_first && self->part < self->built.part_count - 1 )
+        {
+            /* A slice of the scene half before its last: nothing to read yet. */
+        }
+        else if( ToriDraw_WireGetI32(&self->in) == 1 )
+        {
+            /* An element part: never one at or after the scene half's first. */
+            assert(self->part < self->built.scene_part_first);
+            self->elements_left = ToriDraw_WireGetI32(&self->in);
+            while( self->elements_left > 0 )
+            {
+                uint64_t const t0 = app_wr_now_us();
+
+                app_world_rebuild_read_element(self, &self->in);
+                self->elements_left--;
+                /* A "unit" of the staging scene, as the job counts them (the
+                 * build's units before): every 1,024 elements read. */
+                if( (self->elements_left & 1023) == 0 )
+                    WorldRebuildJob_NoteBuildUnit(job);
+                self->read_busy_us += app_wr_now_us() - t0;
+                if( self->elements_left > 0 && ToriRS_SliceSpent(&io->slice) )
+                    PT_TASK_YIELD_IF_SPENT();
+            }
+            assert(self->in.at == self->in.size);
+        }
+        else
+        {
+            uint64_t const t0 = app_wr_now_us();
+
+            /* The scene half, whole: its last part is in. */
+            assert(self->part == self->built.part_count - 1);
+            assert(self->built.scene_part_first <= self->part);
+            World_WireSceneGet(&self->in, job->stage_world, app_world_rebuild_remap, app_world_rebuild_sound_ids, self);
+            WorldBuilder_WireHiddenGet(&self->in, job->stage_builder);
+            assert(self->in.at == self->in.size);
+            app_world_rebuild_scene_bytes_free(self);
+            self->scene_size = 0;
+            self->read_busy_us += app_wr_now_us() - t0;
+        }
+        TaskWorker_Threaded_BlockFree(self->held);
+        self->held = NULL;
+        app_wr_mark(self, "read", self->part);
+        if( ++self->part >= self->built.part_count )
+            break;
+    }
+    self->t_read_us = app_wr_now_us();
+    self->mem_allocs = app_wr_mem_allocs() - self->mem_allocs_at;
+
+    /*
+     * The renderer's half of the staging: a renderer that can hold a second
+     * world batch (GL3, WebGL2, GLES3) is sent the new scene's adds now, a few
+     * hundred a slice, and bakes them in its own per-frame slice before the
+     * swap (ToriDraw_SceneStageBatchBegin; the design is in torirs_render.h
+     * at TORIRSRC_BATCH3D_STAGE_BEGIN). Every other renderer is sent the
+     * whole batch at the swap, as before.
+     */
+    if( !job->stage_crowded && ToriDraw_SceneBatchStagingSupported(app->scene) )
+    {
+        ToriDraw_SceneStageBatchBegin(app->scene, job->stage_builder->static_pool);
+        /* Open: a live renderer switch forgets the stage
+         * (ToriDraw_SceneStageBatchForget) and the adoption sends a batch. */
+        app_wr_mark(self, "feed", -1);
+        while( ToriDraw_SceneStageBatchOpen(app->scene) &&
+               !ToriDraw_SceneStageBatchStep(app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) )
+            PT_TASK_YIELD_IF_SPENT();
+        app_wr_mark(self, "fed", -1);
+        /* The task ends here. The wait for the renderer to have it baked
+         * and uploaded is the SWAP's, not the job's (app_world_job_swap_now). */
+    }
+    /* ENDED. Everything is read: a thread lost now costs nothing, and the
+     * conversation is not abandoned for it. */
+    app_world_rebuild_wait_begin(self);
+    TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+    app_world_rebuild_wait_end(self);
+    app_wr_mark(self, "ended", -1);
+    app_world_rebuild_report(self, "read");
+    app_world_job_varp_poke(app);
+    app_wr_timeline(self);
+
+    PT_END(&self->pt);
+}
+
+static void
+TaskWorker_Threaded_WorldRebuild_Free(struct ToriRS_Task* task_base)
+{
+    struct TaskWorker_Threaded_WorldRebuild* self = (struct TaskWorker_Threaded_WorldRebuild*)task_base;
+    struct App* app = self->app;
+
+    /* Cancelled before its open: the room the job reserved goes back. */
+    TaskWorker_ClientReserveRelease(app->workers, self->reserved);
+    /* A cancel mid-round: the store fetches run to their end uncounted. */
+    if( self->fetch_join > 0 )
+        ToriRS_TaskQueue_DetachJoin(app->provider->asset_queue, &self->fetch_join);
+    if( self->pending > 0 )
+        Assets_Unjoin(app->provider->assets, &self->pending);
+    /* The conversation, whatever state it is in: a reply on its way is
+     * dropped, a worker half still holding the scene is told to close. */
+    TaskWorker_ClientClose(&self->worker);
+    if( app->world_job.client == task_base )
+    {
+        app->world_job.client = NULL;
+        /* Ended before staging (a refusal, a store that could not have it):
+         * the commit builds in place. */
+        if( !app->world_job.thread_abandoned &&
+            (app->world_job.phase == WORLD_REBUILD_JOB_GATHER || !app->world_job.stage_world) )
+            WorldRebuildJob_MarkCrowded(&app->world_job);
+        /* Built in place: no stage is coming. */
+        if( app->world_job.stage_crowded )
+            ToriDraw_SceneSetStageExpected(app->scene, 0);
+        if( self->t_read_us == 0 )
+            app_world_rebuild_report(self, "ended");
+        app_wr_mark(self, "exit", -1);
+        app_wr_timeline(self);
+    }
+    ToriMem_Free(ToriMem_Scene(), self->textures);
+    ToriMem_Free(ToriMem_Scene(), self->seqs);
+    ToriMem_Free(ToriMem_Scene(), self->remap);
+    app_world_rebuild_scene_bytes_free(self);
+    TaskWorker_Threaded_BlockFree(self->held);
+    ToriMem_Free(ToriMem_Scene(), self);
+}
+
+static struct ToriRS_TaskVTable TaskWorker_Threaded_WorldRebuild_VTable = {
+    .run = TaskWorker_Threaded_WorldRebuild_Run,
+    .free = TaskWorker_Threaded_WorldRebuild_Free,
+};
+
+static struct ToriRS_Task*
+TaskWorker_Threaded_WorldRebuild_Create(
+    struct App* app,
+    size_t reserved)
+{
+    struct TaskWorker_Threaded_WorldRebuild* task = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*task));
+
+    assert(task);
+    task->task.vtable = &TaskWorker_Threaded_WorldRebuild_VTable;
+    strcpy(task->task.name, "WorldRebuild");
+    task->app = app;
+    task->serial = ++g_world_job_serial;
+    task->reserved = reserved;
+    PT_INIT(&task->pt);
+    return &task->task;
+}
+
+
+/* --- the rebuild's two implementations -------------------------------------
+ *
+ * TaskWorker_Threaded_WorldRebuild (above): the world rebuild pair's
+ * conversation, its worker half on a worker thread, the parts read into the
+ * staging World here. TaskWorker_Inline_WorldRebuild (below): live v3
+ * b1155ff0c's background build, brought back as it was -- the gather as the
+ * job's root, then the staging build straight into the staging World on this
+ * thread, a unit at a time in the deferred queue's slices; no conversation, no
+ * message block, nothing serialized. Both build with the same gather and
+ * WorldBuilder; they differ in where the build runs and whether its result
+ * crosses as bytes. app_world_rebuild_threaded chooses, once, at the start;
+ * a threaded conversation that loses its thread is abandoned and the rebuild
+ * starts again inline (app_world_job_advance), as does one refused at its
+ * scene's size on GATHERED (TaskWorker_Threaded_Readmit). This is the world
+ * rebuild's inline type row (TaskWorker_Inline_WorldRebuild_Type, create
+ * NULL: the job runs it itself, it needs the App). The worker half run on
+ * this thread is a TEST placement only (world_rebuild_worker_test); a real
+ * session opens TaskWorker_Threaded_Open only when TaskWorker_ClientChoose
+ * says THREADED.
+ */
+
+/*
+ * The staging build (the inline implementation), a unit at a time, on
+ * background_runner: WorldBuilder_BuildStep until the runner's slice is over,
+ * then yield to the next slice. On a pass with no limit (a promoted job,
+ * TaskRunner_RunUntil(0)) the slice is never over and the build runs to its
+ * end in one resume.
  *
  * It writes only what the job owns -- the staging World, its builder, the
  * staging pools, the varp snapshot -- and reads the provider (held resident)
  * and the scene's shared stores. What it hands back is a flag: the commit is
  * the main thread's, polled (App_WorldJobPoll).
  */
-struct Task_AppWorldStage
+struct TaskWorker_Inline_WorldRebuild
 {
     struct ToriRS_Task task;
     struct pt pt;
@@ -793,10 +2075,6 @@ struct AppWorldStageSlice
     struct ToriRS_Slice* slice;
 };
 
-/* The scene's staged-batch step: adds sent per unit, between slice checks. A
- * unit measured ~0.05 ms (each add is an event; its bake is the renderer's). */
-#define APP_WORLD_STAGE_ADDS_PER_UNIT 512
-
 /* WorldBuilder_BuildStep's `spent`, asked after every unit but a build's last. */
 static int
 app_world_stage_spent(void* userdata)
@@ -808,11 +2086,11 @@ app_world_stage_spent(void* userdata)
 }
 
 static int
-Task_AppWorldStage_Run(
+TaskWorker_Inline_WorldRebuild_Run(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
-    struct Task_AppWorldStage* self = (struct Task_AppWorldStage*)task_base;
+    struct TaskWorker_Inline_WorldRebuild* self = (struct TaskWorker_Inline_WorldRebuild*)task_base;
     struct WorldRebuildJob* job = &self->app->world_job;
 
     PT_BEGIN(&self->pt);
@@ -881,9 +2159,9 @@ Task_AppWorldStage_Run(
 }
 
 static void
-Task_AppWorldStage_Free(struct ToriRS_Task* task_base)
+TaskWorker_Inline_WorldRebuild_Free(struct ToriRS_Task* task_base)
 {
-    struct Task_AppWorldStage* self = (struct Task_AppWorldStage*)task_base;
+    struct TaskWorker_Inline_WorldRebuild* self = (struct TaskWorker_Inline_WorldRebuild*)task_base;
 
     /* The staging scene is the job's, freed by the commit or the cancel. */
     if( self->app->world_job.stage_task == task_base )
@@ -891,22 +2169,22 @@ Task_AppWorldStage_Free(struct ToriRS_Task* task_base)
     ToriMem_Free(ToriMem_Scene(), self);
 }
 
-static struct ToriRS_TaskVTable Task_AppWorldStage_VTable = {
-    .run = Task_AppWorldStage_Run,
-    .free = Task_AppWorldStage_Free,
+static struct ToriRS_TaskVTable TaskWorker_Inline_WorldRebuild_VTable = {
+    .run = TaskWorker_Inline_WorldRebuild_Run,
+    .free = TaskWorker_Inline_WorldRebuild_Free,
 };
-
 /*
  * Free the staging scene and everything that kept it: its elements, its world
  * and builder, the deferral, the provider hold, the varp snapshot. After a
  * commit the staging world holds the OLD scene (WorldBuilder_HotSwap) and
- * its pools are empty; after a cancel it holds the half-built new one.
+ * its pools are empty; after a cancel it holds the half-read new one.
  */
 static void
-app_world_job_stage_free(struct App* app)
+app_world_job_stage_release(struct App* app)
 {
     struct WorldRebuildJob* job = &app->world_job;
 
+    assert(!job->client);
     assert(!job->stage_task);
     if( job->stage_builder )
     {
@@ -928,7 +2206,13 @@ app_world_job_stage_free(struct App* app)
         CacheProvider_TrimRelease(app->provider);
         job->trim_held = 0;
     }
-    WorldRebuildJob_DropVarps(job);
+}
+
+static void
+app_world_job_stage_free(struct App* app)
+{
+    app_world_job_stage_release(app);
+    WorldRebuildJob_DropVarps(&app->world_job);
 }
 
 /*
@@ -938,10 +2222,10 @@ app_world_job_stage_free(struct App* app)
  * place.
  */
 static void
-app_world_job_stage_begin(struct App* app)
+TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
 {
     struct WorldRebuildJob* job = &app->world_job;
-    struct Task_AppWorldStage* task;
+    struct TaskWorker_Inline_WorldRebuild* task;
     int estimate;
 
     WorldRebuildJob_StageBegin(job);
@@ -1012,18 +2296,15 @@ app_world_job_stage_begin(struct App* app)
     CacheProvider_TrimHold(app->provider);
     job->trim_held = 1;
 
-    if( job->have_zones )
-        WorldBuilder_BuildBeginInstance(
-            job->stage_builder, job->zone_x, job->zone_z, APP_WORLD_JOB_SCENE_SIZE, job->zones);
-    else if( job->zone_x >= 0 )
-        WorldBuilder_BuildBeginCenterzone(
-            job->stage_builder, job->zone_x, job->zone_z, APP_WORLD_JOB_SCENE_SIZE);
-    else
-        WorldBuilder_BuildBeginChunklist(job->stage_builder, job->chunks, job->chunk_count);
+    {
+        struct TaskWorker_WorldRebuildWindow const window = app_world_rebuild_window(job);
+
+        TaskWorker_WorldRebuild_BuildBegin(job->stage_builder, &window);
+    }
 
     task = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*task));
     assert(task);
-    task->task.vtable = &Task_AppWorldStage_VTable;
+    task->task.vtable = &TaskWorker_Inline_WorldRebuild_VTable;
     strcpy(task->task.name, "WorldStage");
     task->app = app;
     PT_INIT(&task->pt);
@@ -1036,8 +2317,40 @@ app_world_job_stage_begin(struct App* app)
     }
 }
 
-/* Move the job on as far as its ended tasks allow: a gather that has ended
- * begins the staging build. 1: everything the job runs has ended. */
+/* The inline implementation's start: the gather as the job's root (live v3's
+ * App_WorldJobStart), and the staging build when it has ended
+ * (app_world_job_advance). `promoted` is kept: a job being finished now is
+ * finished through it too. */
+static struct ToriRS_Task*
+app_world_job_inline_gather(struct App* app)
+{
+    struct TaskWorker_WorldRebuildWindow const window = app_world_rebuild_window(&app->world_job);
+
+    return TaskWorker_WorldRebuild_Gather(app->provider, app->background_runner.queue, &window, &app->world_job.report, NULL);
+}
+
+/* A threaded conversation was abandoned: whatever it read into the staging
+ * World goes (the varps it took stay), and the rebuild starts again inline,
+ * from its gather. What it costs at worst: the conversation's time up to the
+ * abandonment plus the whole inline rebuild after it. */
+static void
+app_world_job_inline_restart(struct App* app)
+{
+    struct WorldRebuildJob* job = &app->world_job;
+    struct ToriRS_Task* gather;
+    int const promoted = job->job.promoted;
+
+    app_world_job_stage_release(app);
+    gather = app_world_job_inline_gather(app);
+    WorldRebuildJob_ThreadAbandoned(job, gather);
+    ToriRS_TaskJob_Start(&job->job, &app->background_runner, gather, job->job.must_finish_by_us);
+    job->job.promoted = promoted;
+    TORIRS_LOG("world_job: zone %d,%d restarted inline\n", job->zone_x, job->zone_z);
+}
+
+/* Move the job on as far as its ended tasks allow. 1: everything the job runs
+ * has ended. A client that ended without staging a scene (refused for room,
+ * a store that could not have a record) leaves the commit to build in place. */
 static int
 app_world_job_advance(struct App* app)
 {
@@ -1045,13 +2358,52 @@ app_world_job_advance(struct App* app)
 
     if( !WorldRebuildJob_TasksDone(job) )
         return 0;
+    if( job->threaded && job->thread_abandoned )
+    {
+        app_world_job_inline_restart(app);
+        return 0;
+    }
     if( WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_GATHER )
     {
-        app_world_job_stage_begin(app);
-        return WorldRebuildJob_TasksDone(job);
+        /* Inline: the gather has ended; the staging build begins. */
+        if( !job->threaded )
+        {
+            TaskWorker_Inline_WorldRebuild_Begin(app);
+            return WorldRebuildJob_TasksDone(job);
+        }
+        WorldRebuildJob_StageBegin(job);
+        app_world_job_mark_crowded(app);
     }
     return 1;
 }
+
+/* Is the job's client talking to a worker thread now? Then nothing finishes
+ * it early: the work is the thread's, and nothing on this thread waits for it
+ * (the deadline's promotion has nothing to step). */
+static int
+app_world_job_on_thread(struct App const* app)
+{
+    struct WorldRebuildJob const* job = &app->world_job;
+    struct TaskWorker_Threaded_WorldRebuild const* client;
+
+    if( !job->client )
+        return 0;
+    client = (struct TaskWorker_Threaded_WorldRebuild const*)job->client;
+    return client->worker.impl == TASKWORKER_IMPL_THREADED && !client->worker.lost && !client->worker.locked;
+}
+
+/* The pump must not wait behind the thread (a full window): the conversation
+ * starts again here, inline, as a frame-locked run's does
+ * (TaskWorker_ClientGoInline), and the job is finished as an inline one is. */
+static void
+app_world_job_off_thread(struct App* app)
+{
+    struct TaskWorker_Threaded_WorldRebuild* client = (struct TaskWorker_Threaded_WorldRebuild*)app->world_job.client;
+
+    assert(client);
+    TaskWorker_ClientGoInline(&client->worker);
+}
+
 
 struct World const*
 App_WorldJobBuiltScene(struct App const* app)
@@ -1222,6 +2574,34 @@ app_world_job_end(
         app_world_window_reset(app);
 }
 
+/*
+ * THE PLAN, once per rebuild: would the pair's conversation, opened by the
+ * job's root (a detached task on the deferred queue), get a worker thread
+ * (threads allowed -- not frame-locked --, no worker lost, the platform gives
+ * one, admission has room at the row's figure)? Asked through
+ * TaskWorker_ClientReserve, which keeps that room for the client until its
+ * open (TaskWorker_ClientChooseReserved), so the plan and the open cannot
+ * disagree over room (they did: an audio conversation admitted between the
+ * REBUILD and the client's first step sent a Civitas-back inline after the
+ * job had planned it threaded). Returns the bytes reserved, 0 = the inline
+ * implementation. TORIRS_WORLD_JOB_THREADED=0 forces inline (diagnostics).
+ */
+static size_t
+app_world_rebuild_threaded(struct App* app)
+{
+    static int forced = -2;
+    if( forced == -2 )
+    {
+        char const* value = getenv("TORIRS_WORLD_JOB_THREADED");
+        forced = value && value[0] ? (int)strtol(value, NULL, 0) : -1;
+    }
+    /* The worker's runner reads a dat2 store (taskworker_threaded_runner.c):
+     * a dat1 cache's rebuild is the inline implementation's. */
+    if( forced == 0 || !app->workers || App_FrameLocked() || app->cfg.cache_kind == APP_CACHE_DAT1 )
+        return 0;
+    return TaskWorker_ClientReserve(app->workers, TASKWORKER_KIND_WORLD_REBUILD);
+}
+
 void
 App_WorldJobStart(
     struct App* app,
@@ -1232,8 +2612,8 @@ App_WorldJobStart(
     int32_t const* zones)
 {
     struct WorldRebuildJob* job;
-    struct Worldview* root;
-    struct ToriRS_Task* gather;
+    struct ToriRS_Task* client;
+    size_t reserved;
     uint64_t now;
 
     assert(app);
@@ -1243,10 +2623,12 @@ App_WorldJobStart(
         sizeof(job->zones) == PKT_MAP_REBUILD_ZONES * sizeof(job->zones[0]),
         "the job keeps the packet's grid");
 
-    root = WorldviewRegistry_Get(&app->worldviews, WORLDVIEW_ROOT);
     now = TaskRunner_Now(&app->background_runner);
 
     WorldRebuildJob_Begin(job, chunks_xz, chunk_count, zone_x, zone_z, zones, now);
+    g_job_done_seen_us = 0;
+    g_job_prepared_seen_us = 0;
+    g_job_blocks_at_start = TaskWorker_Threaded_BlocksMade();
     /* Listed as the rebuild of the root view until its commit or cancel, and
      * the owner of the root view's built trigger for as long (the job's end,
      * app_world_job_end, is the one place it ends). */
@@ -1256,27 +2638,32 @@ App_WorldJobStart(
      * place at this packet would read them. */
     WorldRebuildJob_TakeVarps(job, &app->varps);
 
-    gather = CreateTask_WorldGather(
-        app->provider,
-        root->builder,
-        app->background_runner.queue,
-        job->chunks,
-        job->chunk_count,
-        job->zone_x,
-        job->zone_z,
-        APP_WORLD_JOB_SCENE_SIZE,
-        job->have_zones ? job->zones : NULL,
-        &job->report);
-    /* The job's root on the deferred queue (the background runner). */
-    ToriRS_TaskJob_Start(
-        &job->job,
-        &app->background_runner,
-        gather,
-        WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
-    WorldRebuildJob_GatherStarted(job, gather);
-    /* The renderer may begin the stage's arenas now, while the gather runs,
-     * from the size of the scene it replaces (the stage decision, at the
-     * gather's end, asks the same estimate). */
+    /* The job's root on the deferred queue (the background runner): through
+     * the threaded implementation when a conversation opened now would get a
+     * worker thread, else the inline one (live v3's). */
+    if( app_world_stage_would_fit(app) && (reserved = app_world_rebuild_threaded(app)) > 0 )
+    {
+        client = TaskWorker_Threaded_WorldRebuild_Create(app, reserved);
+        ToriRS_TaskJob_Start(
+            &job->job,
+            &app->background_runner,
+            client,
+            WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
+        WorldRebuildJob_ClientStarted(job, client);
+    }
+    else
+    {
+        client = app_world_job_inline_gather(app);
+        ToriRS_TaskJob_Start(
+            &job->job,
+            &app->background_runner,
+            client,
+            WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
+        WorldRebuildJob_GatherStarted(job, client);
+    }
+    /* The renderer may begin the stage's arenas now, while the job builds
+     * it, from the size of the scene it replaces (topped up at BUILT; the
+     * stage decision asks the same estimate). */
     app_world_stage_expect(app, ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
     app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
     app->rebuild_window.swap_by_us = app_world_job_deadline_clock_us(app, now) + APP_WORLD_SWAP_DEADLINE_US;
@@ -1384,6 +2771,7 @@ app_world_job_commit(struct App* app)
 
     assert(WorldRebuildJob_TasksDone(job));
     assert(WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_STAGE);
+    assert(!job->client);
     assert(!job->stage_task);
     app_rebuild_rig_before_commit(app);
     job->gather = NULL;
@@ -1479,6 +2867,9 @@ app_world_job_commit(struct App* app)
     /* The old scene (the swap left it on the staging side) and everything
      * that kept the job's own: one scene resident from here on. */
     app_world_job_stage_free(app);
+    /* Its size, for the next visit's plan (app_world_stage_would_fit). */
+    if( !job->have_zones && job->zone_x >= 0 )
+        app_world_size_note(job->zone_x, job->zone_z, ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
     t_done = TaskRunner_Now(&app->background_runner);
     if( WorldBuilder_TimingOn() )
         TORIRS_REPORT("rebuild_timing: commit finish load_finish=%.2fms varps=%.2fms stage_free=%.2fms\n",
@@ -1505,6 +2896,22 @@ app_world_job_commit(struct App* app)
     g_job_tally.slack_slices = 0;
     WorldRebuildJob_Committed(job);
 
+    if( WorldBuilder_TimingOn() )
+    {
+        TORIRS_REPORT(
+            "world_job: timeline zone=%d,%d impl=%s blocks=%llu tasks_done@%.1f prepared@%.1f commit@%.1f "
+            "whole@%.1f\n",
+            job->zone_x,
+            job->zone_z,
+            job->threaded ? "threaded" : "inline",
+            (unsigned long long)(TaskWorker_Threaded_BlocksMade() - g_job_blocks_at_start),
+            g_job_done_seen_us ? (double)(int64_t)(g_job_done_seen_us - job->t_begin_us) / 1000.0 : -1.0,
+            g_job_prepared_seen_us ? (double)(int64_t)(g_job_prepared_seen_us - job->t_begin_us) / 1000.0 : -1.0,
+            (double)(int64_t)(t_commit - job->t_begin_us) / 1000.0,
+            (double)(int64_t)(t_done - job->t_begin_us) / 1000.0);
+        g_job_done_seen_us = 0;
+        g_job_prepared_seen_us = 0;
+    }
     if( WorldBuilder_TimingOn() )
         TORIRS_REPORT(
             "world_job: commit zone=%d,%d wall=%.1fms gather=%.1fms slices=%d slice_sum=%.1fms "
@@ -1590,6 +2997,16 @@ app_world_job_swap_now(
     struct WorldRebuildJob* job = &app->world_job;
 
     assert(WorldRebuildJob_TasksDone(job));
+    if( WorldBuilder_TimingOn() )
+    {
+        uint64_t const now = TaskRunner_Now(&app->background_runner);
+
+        if( !g_job_done_seen_us )
+            g_job_done_seen_us = now;
+        if( !g_job_prepared_seen_us && ToriDraw_SceneStageBatchOpen(app->scene) &&
+            ToriDraw_SceneStageBatchPrepared(app->scene) )
+            g_job_prepared_seen_us = now;
+    }
     return WorldRebuildJob_SwapWhen(
         !job->stage_crowded && ToriDraw_SceneStageBatchOpen(app->scene),
         ToriDraw_SceneStageBatchPrepared(app->scene),
@@ -1641,6 +3058,8 @@ app_world_job_poll_framed(struct App* app)
         if( pass >= 16 )
             return 0;
         (void)WorldRebuildJob_Promote(job);
+        if( app_world_job_on_thread(app) )
+            app_world_job_off_thread(app);
         app_background_entry_check(app, 1);
         /* Its own tasks only, as the deadline's path finishes them: the
          * deferred queue's other work (continuations, saves) keeps its turn
@@ -1675,6 +3094,19 @@ App_WorldJobPoll(struct App* app)
         /* Past its deadline, or its window full (App_WorldWindowFull). */
         if( !WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, now)) && !App_WorldWindowFull(app) )
             return 0;
+        /* On a worker thread there is nothing to promote: the work is the
+         * thread's and nothing here waits for it. Only a full window, which
+         * would hold the pump behind the thread, brings it back here. */
+        if( app_world_job_on_thread(app) )
+        {
+            if( !App_WorldWindowFull(app) )
+                return 0;
+            TORIRS_LOG(
+                "world_job: zone %d,%d: the window is full while the worker builds; going inline\n",
+                job->zone_x,
+                job->zone_z);
+            app_world_job_off_thread(app);
+        }
         /*
          * Past its deadline: stop waiting for slices and finish it here, in
          * this frame, with no limit -- the rest of the gather and the whole
@@ -1692,7 +3124,9 @@ App_WorldJobPoll(struct App* app)
          * queue is stepped from inside the packet pump, and it says so. */
         app_background_entry_check(app, 1);
         App_TaskJobFinish(app, &job->job);
-        if( app_world_job_advance(app) == 0 && WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_STAGE )
+        /* Inline: the gather finished begins the staging build, finished
+         * too; a threaded one abandoned begins the inline gather first. */
+        for( int more = 0; more < 2 && app_world_job_advance(app) == 0 && WorldRebuildJob_TasksDone(job) == 0; more++ )
             App_TaskJobFinish(app, &job->job);
         t_after = TaskRunner_Now(&app->background_runner);
         WorldRebuildJob_NoteSlice(job, t_after - now, 0);
@@ -1772,15 +3206,23 @@ app_world_job_cancel(
         why);
     if( !WorldRebuildJob_TasksDone(job) )
     {
-        if( WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_GATHER )
+        /* The client owns no read of its own (its loads are siblings', its
+         * worker half is spoken to through its conversation, which its free
+         * closes); the queue may unlink it at any yield, which ends the job
+         * it is counted on. */
+        if( job->client )
         {
+            ToriRS_TaskQueue_Remove(app->background_runner.queue, job->client);
+            assert(!job->client);
+        }
+        else if( WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_GATHER )
+        {
+            /* The inline implementation's gather (live v3's cancel). */
             assert(job->gather);
             TaskWorldLoad_Cancel(app->background_runner.queue, job->gather);
         }
         else
         {
-            /* The stage task owns no read; the queue may unlink it at any
-             * yield, which ends the job it is counted on. */
             assert(job->stage_task);
             ToriRS_TaskQueue_Remove(app->background_runner.queue, job->stage_task);
             assert(!job->stage_task);
@@ -1792,7 +3234,7 @@ app_world_job_cancel(
             "world_job: cancel mid-build zone=%d,%d units=%d staged_elements=%d live_elements=%d\n",
             job->zone_x,
             job->zone_z,
-            job->stage_builder->build.units,
+            job->build_units,
             ToriDraw_ScenePoolCount(app->scene, job->stage_builder->static_pool),
             ToriDraw_SceneElementLiveCount(app->scene));
     /* The half-built scene goes, abort and elements and all. */
@@ -1828,6 +3270,57 @@ app_world_job_cancel(
  * build to be under way (at least TORIRS_WORLD_JOB_DROP_UNITS units, default
  * 10) instead of the first slice of the gather.
  */
+/*
+ * TORIRS_WORLD_JOB_SUPERSEDE_AT=<n>: the n-th background job is superseded by
+ * a REBUILD of the same zone, forced, as task_gameproto_exec.c's REBUILD arm
+ * does to a pending job -- once its client has the BUILT reply and is asking
+ * for parts, the conversation mid-flight (on a worker thread when there is
+ * one). The cancel closes it (the worker's reply is dropped, its half told to
+ * close) and the new job starts a conversation of its own. Once.
+ * Diagnostics.
+ */
+static void
+app_world_job_supersede_requested(struct App* app)
+{
+    static long at = -2;
+    struct WorldRebuildJob* job = &app->world_job;
+    struct TaskWorker_Threaded_WorldRebuild const* client;
+    int chunks[sizeof(job->chunks) / sizeof(job->chunks[0])];
+    int32_t zones[sizeof(job->zones) / sizeof(job->zones[0])];
+    int chunk_count;
+    int zone_x;
+    int zone_z;
+    int have_zones;
+
+    if( at == -2 )
+    {
+        char const* value = getenv("TORIRS_WORLD_JOB_SUPERSEDE_AT");
+        at = value && value[0] ? strtol(value, NULL, 0) : -1;
+    }
+    if( at <= 0 || !job->client )
+        return;
+    client = (struct TaskWorker_Threaded_WorldRebuild const*)job->client;
+    if( client->serial != at || client->t_built_us == 0 || client->t_read_us != 0 )
+        return;
+    at = -1;
+    memcpy(chunks, job->chunks, sizeof(chunks));
+    memcpy(zones, job->zones, sizeof(zones));
+    chunk_count = job->chunk_count;
+    zone_x = job->zone_x;
+    zone_z = job->zone_z;
+    have_zones = job->have_zones;
+    TORIRS_REPORT(
+        "world_job: TORIRS_WORLD_JOB_SUPERSEDE_AT a REBUILD supersedes job %ld mid-conversation (placement %s, part "
+        "%d of %d)\n",
+        client->serial,
+        client->worker.impl == TASKWORKER_IMPL_THREADED ? "thread" : "inline",
+        client->part,
+        client->built.part_count);
+    App_WorldJobSupersede(app);
+    if( App_WorldRebuildBegin(app, zone_x, zone_z, 1, App_WorldJobWanted(app)) && App_WorldJobWanted(app) )
+        App_WorldJobStart(app, chunks, chunk_count, zone_x, zone_z, have_zones ? zones : NULL);
+}
+
 static void
 app_world_job_drop_requested(struct App* app)
 {
@@ -1963,6 +3456,7 @@ App_RunBackground(
             g_job_tally.slack_slices++;
         WorldRebuildJob_NoteSlice(job, t1 - t0, building);
         app_world_job_drop_requested(app);
+        app_world_job_supersede_requested(app);
     }
 }
 

@@ -2103,6 +2103,25 @@ World_ClearProjectilesAndSpotanims(struct World* world)
 /* FNV-1a over the whole block. The block has no interior padding (a 64-byte
  * name then five 34-byte actions, all of alignment 2) and callers zero their
  * scratch, so hashing it as bytes is sound. */
+/* TORIRS_NO_SCENERY_MEMO=1 interns per placement again -- the A/B the memo
+ * was measured with. Read once, before a worker thread builds
+ * (World_PrepareStatics). */
+static int g_world_scenery_memo_off = -1;
+
+static int
+world_scenery_memo_off(void)
+{
+    if( g_world_scenery_memo_off < 0 )
+        g_world_scenery_memo_off = getenv("TORIRS_NO_SCENERY_MEMO") != NULL;
+    return g_world_scenery_memo_off;
+}
+
+void
+World_PrepareStatics(void)
+{
+    (void)world_scenery_memo_off();
+}
+
 static uint32_t
 world_scenery_info_hash(struct WorldEntity_SceneryInfo const* info)
 {
@@ -2160,11 +2179,7 @@ world_scenery_info_for_loc(
     struct WorldEntity_SceneryInfo probe;
     int slot;
 
-    /* TORIRS_NO_SCENERY_MEMO=1 interns per placement again -- the A/B this
-     * memo was measured with. */
-    static int memo_off = -1;
-    if( memo_off < 0 )
-        memo_off = getenv("TORIRS_NO_SCENERY_MEMO") != NULL;
+    int const memo_off = world_scenery_memo_off();
 
     if( loc_id >= 0 && !memo_off )
     {

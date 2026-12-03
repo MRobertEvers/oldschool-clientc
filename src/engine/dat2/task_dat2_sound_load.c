@@ -41,25 +41,24 @@
  *
  * RENDERING the record is not small -- an FM synthesiser program run sample by
  * sample, up to 7.9 ms of processor time natively for one osrs242 effect (id
- * 8787), several times that in wasm -- so it is TaskWorker_SoundRender's
- * worker half (taskworker/taskworker_sound_render.h). Its CLIENT is not this
- * load but a small DETACHED task the load hands it to and joins
- * (Task_Dat2SoundRender, on the deferred queue, CacheProvider::compute_queue):
- * a table load runs on the parallel queue, pumped without a clock, and a
- * render is the heavy half the owner's rule time-slices. Detached, the client
- * is sliced with the deferred queue when its half runs inline, and in an
- * unlocked run on a platform with a worker its half runs on the worker thread
- * (taskworker/taskworker.h decides, at the open). Anywhere but the asset
- * queue the load runs the client inline instead: run by hand on no queue
- * (CacheProvider_SoundRenderFinish, "needed now") or inline by a main-queue
- * task (the boot's soundscape preload), its half runs inline on the spot, as
- * the awaiter needs it now; inline in a detached task it is detached
- * already. The worker reads the
- * effect's group from the persisted store itself; when the store does not
- * hold it yet, the client reads it -- the read that fetches and stores it --
- * and sends the record. The client adds the sound in its step that reads the
- * reply, and the load ends after it, so the assets table holds the one load
- * until the sound is in.
+ * 8787), several times that in wasm -- so it is TaskWorker_SoundRender's job
+ * (taskworker/taskworker_sound_render.h), and its CLIENT is not this load but
+ * a small DETACHED task the load hands it to and joins (Task_Dat2SoundRender,
+ * on the deferred queue, CacheProvider::compute_queue): a table load runs on
+ * the parallel queue, pumped without a clock, and a render is the heavy half
+ * the owner's rule time-slices. Detached, in an unlocked run on a platform
+ * with a worker, the render is TaskWorker_Threaded_SoundRender, which reads
+ * the effect's group from the persisted store itself; otherwise it is
+ * TaskWorker_Inline_SoundRender, the direct render in the client's slices
+ * (taskworker/taskworker.h chooses, at the open). Anywhere but the asset queue
+ * the load runs the client inline instead (inline by a main-queue task -- the
+ * boot's soundscape preload -- it is attached and unsliced; inline in a
+ * detached task it is detached already). When the store does not hold the
+ * effect yet, or the render is the inline one, the client reads it here -- the
+ * read that fetches and stores it -- and sends the record. The client adds the
+ * sound in its step that reads the answer, and the load ends after it, so the
+ * assets table holds the one load until the sound is in. An audio deadline
+ * finishes a render on the spot (CacheProvider_SoundRenderFinish).
  *
  * A rev-727 recorded sample's Vorbis decode is a worker pair too
  * (TaskWorker_SampleDecode, kind SOUND_SAMPLE_DECODE): its client is
@@ -116,8 +115,11 @@ struct Task_Dat2SoundSampleDecode
     struct pt pt;
     struct Dat2BuildCache* bc;
     int sound_id;
-    /* The setup's archive, read here after the worker's store missed, until
-     * the sample's read lands. */
+    /* Open with the bytes read here (after a store miss or a lost thread). */
+    int with_bytes;
+    /* More parts to ask for (1), none (0), the thread lost between them (-1). */
+    int more;
+    /* The setup's archive, read here, until the sample's read lands. */
     struct RSCache_Dat2DiskArchive* setup;
     /* The decode's conversation (TaskWorker_SampleDecode) and what it gave. */
     struct TaskWorker_Client worker;
@@ -136,71 +138,88 @@ Task_Dat2SoundSampleDecode_Run(
 
     PT_BEGIN(&task->pt);
 
-    /* The worker reads the stored setup and sample and decodes them. */
-    TaskWorker_SampleDecode_ClientOpen(io, &task->worker, TASKWORKER_KIND_SOUND_SAMPLE_DECODE,
-        CacheProvider_Profile(&task->bc->base), TASKWORKER_SAMPLE_VORBIS, task->sound_id, RS2012_SAMPLE_SETUP_ID,
-        NULL, 0, NULL, 0);
-    TaskWorker_SampleDecode_ClientDecode(io, &task->worker);
-    TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
-
-    if( TaskWorker_SampleDecode_ClientStatus(&task->worker) == TASKWORKER_SAMPLE_MISSING )
+    for( ;; )
     {
-        /* Not stored yet: read both here, which fetches and stores them, and
-         * open again with their bytes. */
-        TaskWorker_ClientClose(&task->worker);
-        RSCache_IO_Dat2MusicLoad(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, RS2012_SAMPLE_SETUP_ID);
-        PT_YIELD(&task->pt);
-        task->setup = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
-        if( !task->setup )
+        if( !task->with_bytes )
+        {
+            /* A worker thread reads the stored setup and sample and decodes
+             * them; the inline decode asks for them at once (MISSING). */
+            TaskWorker_SampleDecode_ClientOpen(io, &task->worker, TASKWORKER_KIND_SOUND_SAMPLE_DECODE,
+                CacheProvider_Profile(&task->bc->base), TASKWORKER_SAMPLE_VORBIS, task->sound_id,
+                RS2012_SAMPLE_SETUP_ID, NULL, 0, NULL, 0);
+        }
+        else
+        {
+            /* Read both here, which fetches and stores them, and open with
+             * their bytes. */
+            RSCache_IO_Dat2MusicLoad(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, RS2012_SAMPLE_SETUP_ID);
+            PT_YIELD(&task->pt);
+            task->setup = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
+            if( !task->setup )
+            {
+                TORIRS_ERR(
+                    "dat2 sound: rev-727 Vorbis setup index 14:%d is absent or invalid\n", RS2012_SAMPLE_SETUP_ID);
+                PT_EXIT(&task->pt);
+            }
+            RSCache_IO_Dat2MusicLoad(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, task->sound_id);
+            PT_YIELD(&task->pt);
+            archive = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
+            if( !archive )
+            {
+                TORIRS_LOG("dat2 sound: high id %d is absent from effects and rev-727 samples\n", task->sound_id);
+                PT_EXIT(&task->pt);
+            }
+            TaskWorker_SampleDecode_ClientOpen(io, &task->worker, TASKWORKER_KIND_SOUND_SAMPLE_DECODE,
+                CacheProvider_Profile(&task->bc->base), TASKWORKER_SAMPLE_VORBIS, task->sound_id,
+                RS2012_SAMPLE_SETUP_ID, task->setup->data, task->setup->data_size, archive->data, archive->data_size);
+            RSCache_Dat2DiskArchiveFree(archive);
+            archive = NULL;
+            RSCache_Dat2DiskArchiveFree(task->setup);
+            task->setup = NULL;
+        }
+        TaskWorker_SampleDecode_ClientDecode(io, &task->worker);
+        TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
+
+        status = TaskWorker_SampleDecode_ClientStatus(&task->worker);
+        /* Not stored yet, or the thread lost: again, with the bytes. */
+        if( status == TASKWORKER_SAMPLE_MISSING &&
+            (!task->with_bytes || TaskWorker_ClientThreadLost(&task->worker)) )
+        {
+            TaskWorker_ClientClose(&task->worker);
+            task->with_bytes = 1;
+            continue;
+        }
+        if( status == TASKWORKER_SAMPLE_MISSING )
+        {
+            /* The store holds the setup but not this sample, which the table
+             * does not list: no such sample. */
+            TORIRS_LOG("dat2 sound: high id %d is absent from effects and rev-727 samples\n", task->sound_id);
+            PT_EXIT(&task->pt);
+        }
+        if( status == TASKWORKER_SAMPLE_SETUP_INVALID )
         {
             TORIRS_ERR("dat2 sound: rev-727 Vorbis setup index 14:%d is absent or invalid\n", RS2012_SAMPLE_SETUP_ID);
             PT_EXIT(&task->pt);
         }
-        RSCache_IO_Dat2MusicLoad(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES, task->sound_id);
-        PT_YIELD(&task->pt);
-        archive = RSCache_IO_Dat2MusicDecode(io, 0, RSCACHE_DAT2_TABLE_MUSIC_SAMPLES);
-        if( !archive )
+        if( status != TASKWORKER_SAMPLE_DECODED )
         {
-            TORIRS_LOG("dat2 sound: high id %d is absent from effects and rev-727 samples\n", task->sound_id);
+            TORIRS_LOG("dat2 sound: rev-727 sample %d did not decode\n", task->sound_id);
             PT_EXIT(&task->pt);
         }
-        TaskWorker_SampleDecode_ClientOpen(io, &task->worker, TASKWORKER_KIND_SOUND_SAMPLE_DECODE,
-            CacheProvider_Profile(&task->bc->base), TASKWORKER_SAMPLE_VORBIS, task->sound_id, RS2012_SAMPLE_SETUP_ID,
-            task->setup->data, task->setup->data_size, archive->data, archive->data_size);
-        RSCache_Dat2DiskArchiveFree(archive);
-        archive = NULL;
-        RSCache_Dat2DiskArchiveFree(task->setup);
-        task->setup = NULL;
-        TaskWorker_SampleDecode_ClientDecode(io, &task->worker);
-        TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
-    }
-
-    status = TaskWorker_SampleDecode_ClientStatus(&task->worker);
-    if( status == TASKWORKER_SAMPLE_MISSING )
-    {
-        /* The store holds the setup but not this sample, which the table
-         * does not list: no such sample. */
-        TORIRS_LOG("dat2 sound: high id %d is absent from effects and rev-727 samples\n", task->sound_id);
-        PT_EXIT(&task->pt);
-    }
-    if( status == TASKWORKER_SAMPLE_SETUP_INVALID )
-    {
-        TORIRS_ERR("dat2 sound: rev-727 Vorbis setup index 14:%d is absent or invalid\n", RS2012_SAMPLE_SETUP_ID);
-        PT_EXIT(&task->pt);
-    }
-    if( status != TASKWORKER_SAMPLE_DECODED )
-    {
-        TORIRS_LOG("dat2 sound: rev-727 sample %d did not decode\n", task->sound_id);
-        PT_EXIT(&task->pt);
-    }
-    if( TaskWorker_SampleDecode_ClientTakeDecoded(&task->worker, &task->pcm) )
-    {
-        /* A long sample: the rest a part at a time. */
-        do
+        /* A long sample from a thread: the rest a part at a time. */
+        task->more = TaskWorker_SampleDecode_ClientTakeDecoded(&task->worker, &task->pcm);
+        while( task->more > 0 )
         {
             TaskWorker_SampleDecode_ClientPart(io, &task->worker, &task->pcm);
             TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
-        } while( TaskWorker_SampleDecode_ClientTakePart(&task->worker, &task->pcm) );
+            task->more = TaskWorker_SampleDecode_ClientTakePart(&task->worker, &task->pcm);
+        }
+        if( task->more == 0 )
+            break;
+        /* The thread was lost between parts: again, with the bytes. */
+        TaskWorker_SampleDecode_ResultRelease(&task->pcm);
+        TaskWorker_ClientClose(&task->worker);
+        task->with_bytes = 1;
     }
 
     sound = ToriRS_SoundFromWorkerSample(task->sound_id, &task->pcm);
@@ -264,15 +283,16 @@ create_sample_decode(
 static void
 install_reply(struct Task_Dat2SoundRender* task)
 {
-    struct TaskWorker_SoundRenderPcmView pcm;
-
-    if( TaskWorker_SoundRender_ClientRenderReply(&task->worker, &pcm) != TASKWORKER_SOUND_RENDERED )
+    if( TaskWorker_SoundRender_ClientStatus(&task->worker) != TASKWORKER_SOUND_RENDERED )
         return;
     if( CacheProvider_SoundHas(&task->bc->base, task->sound_id) )
         return;
     {
-        struct ToriRS_Sound* sound = ToriRS_SoundFromWorkerPcm(task->sound_id, &pcm);
+        struct ToriRS_Sound* sound = TaskWorker_SoundRender_ClientTakeSound(&task->worker, task->sound_id);
 
+        /* An effect whose render came out empty is not kept. */
+        if( !sound )
+            return;
         CacheProvider_SoundAdd(&task->bc->base, task->sound_id, sound);
         if( getenv("TORIRS_AUDIO_DEBUG") )
             TORIRS_LOG("dat2 sound: effect %d rendered, %d samples, delay %d ticks\n",
@@ -292,15 +312,20 @@ Task_Dat2SoundRender_Run(
 
     PT_BEGIN(&task->pt);
 
-    /* The worker reads the stored effect and renders it. */
+    /* A worker thread reads the stored effect and renders it; the inline
+     * render asks for the record at once. */
     TaskWorker_SoundRender_ClientOpen(io, &task->worker, CacheProvider_Profile(&task->bc->base), task->sound_id);
+    /* An owner with a deadline may finish an inline render under way
+     * (CacheProvider_SoundRenderFinish). */
+    CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, &task->worker);
     TaskWorker_SoundRender_ClientRenderId(io, &task->worker);
     TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
 
-    if( TaskWorker_SoundRender_ClientStatus(&task->worker) == TASKWORKER_SOUND_MISSING )
+    /* MISSING: not stored yet, or (after a record was sent) the thread was
+     * lost -- read it here, which fetches and stores it, and send the record
+     * (to the inline render when the thread is gone). */
+    while( TaskWorker_SoundRender_ClientStatus(&task->worker) == TASKWORKER_SOUND_MISSING )
     {
-        /* Not stored yet: read it here, which fetches and stores it, and send
-         * the record. */
         RSCache_IO_Dat2SoundLoad(io, 0, task->sound_id);
         PT_YIELD(&task->pt);
 
@@ -308,6 +333,7 @@ Task_Dat2SoundRender_Run(
         if( !archive )
         {
             /* No effect archive at all: not a render. */
+            CacheProvider_SoundRenderEnd(&task->bc->base, &task->task);
             TaskWorker_ClientClose(&task->worker);
             *task->outcome = DAT2_SOUND_RENDER_NO_ARCHIVE;
             PT_EXIT(&task->pt);
@@ -329,6 +355,7 @@ Task_Dat2SoundRender_Run(
         }
         TASKWORKER_CLIENT_AWAIT(&task->task, &task->pt, io, &task->worker);
     }
+    CacheProvider_SoundRenderEnd(&task->bc->base, &task->task);
     install_reply(task);
 
     PT_END(&task->pt);
@@ -339,7 +366,9 @@ Task_Dat2SoundRender_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat2SoundRender* task = (struct Task_Dat2SoundRender*)task_base;
 
-    /* A reply on its way is dropped. */
+    /* No longer a render an owner can finish; a reply on its way is
+     * dropped. */
+    CacheProvider_SoundRenderEnd(&task->bc->base, task_base);
     TaskWorker_ClientClose(&task->worker);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
@@ -381,9 +410,6 @@ Task_Dat2SoundLoad_Run(
 
     PT_BEGIN(&task->pt);
 
-    /* A render an owner can finish now (CacheProvider_SoundRenderFinish)
-     * while this load waits for it. */
-    CacheProvider_SoundRenderBegin(&task->bc->base, task->sound_id, &task->task, io->workers);
     task->outcome = DAT2_SOUND_RENDER_DONE;
     if( Task_QueueOf(&task->task) && Task_QueueOf(&task->task) == task->bc->base.asset_queue )
     {
@@ -404,7 +430,6 @@ Task_Dat2SoundLoad_Run(
          * worker thread). */
         TASK_AWAITEX(&task->task, &task->pt, io, create_render(task->bc, task->sound_id, &task->outcome));
     }
-    CacheProvider_SoundRenderEnd(&task->bc->base, &task->task);
     if( task->outcome != DAT2_SOUND_RENDER_NO_ARCHIVE )
         PT_EXIT(&task->pt);
 
@@ -430,10 +455,6 @@ Task_Dat2SoundLoad_Run(
 static void
 Task_Dat2SoundLoad_Free(struct ToriRS_Task* task_base)
 {
-    struct Task_Dat2SoundLoad* task = (struct Task_Dat2SoundLoad*)task_base;
-
-    /* No longer a render an owner can finish. */
-    CacheProvider_SoundRenderEnd(&task->bc->base, task_base);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
@@ -462,4 +483,17 @@ CreateTask_Dat2SoundLoad(
     task->sound_id = sound_id;
     PT_INIT(&task->pt);
     return &task->task;
+}
+
+/* ---- the dat2 audio loads, for the owner to install --------------------- */
+
+static struct CacheProviderAudioLoads const k_dat2_audio_loads_threaded = {
+    .Task_SoundLoad = CreateTask_Dat2SoundLoad,
+    .Task_MusicLoad = CreateTask_Dat2MusicLoad,
+};
+
+struct CacheProviderAudioLoads const*
+Dat2_AudioLoadsThreaded(void)
+{
+    return &k_dat2_audio_loads_threaded;
 }

@@ -194,7 +194,9 @@ fixture_init(void)
     for( size_t i = 0; i < sizeof(faked) / sizeof(faked[0]); i++ )
         Assets_SetLoader(app->assets, faked[i], &loader);
     app->packet_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
