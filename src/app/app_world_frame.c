@@ -59,6 +59,10 @@ App_WorldDrainEntityRemovedFor(
             if( app->scene )
                 ToriDraw_SceneElementRemove(app->scene, ev->element_id);
         }
+        else if( ev->kind == WorldEventKind_AnimFrameSound )
+            app_world_anim_frame_sound(app, ev->seq_id, ev->frame, ev->x, ev->z);
+        else if( ev->kind == WorldEventKind_SeqWanted )
+            app_request_entity_seq(app, ev->seq_id);
         else if( ev->kind == WorldEventKind_SpotanimStarted && ev->element_id >= 0 && app->scene )
         {
             /* The delayed map spotanim parked by its body task (app_tasks_effects.c)

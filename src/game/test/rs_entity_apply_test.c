@@ -769,20 +769,27 @@ test_public_chat_hidden_flag(void)
 static int g_wants[16];
 static int g_want_count;
 
+/* Drain the world's queue, recording its SeqWanted events. */
 static void
-test_want(
-    void* userdata,
-    int seq_id)
+drain_wants(struct World* world)
 {
-    (void)userdata;
-    if( g_want_count < 16 )
-        g_wants[g_want_count] = seq_id;
-    g_want_count++;
+    int n = World_EventsCount(world);
+
+    for( int i = 0; i < n; i++ )
+    {
+        struct World_Event const* ev = World_EventsPeek(world, i);
+        if( ev->kind != WorldEventKind_SeqWanted )
+            continue;
+        if( g_want_count < 16 )
+            g_wants[g_want_count] = ev->seq_id;
+        g_want_count++;
+    }
+    World_EventsClear(world);
 }
 
 /* A sequence is asked for where a track changes to it -- a SEQUENCE sent,
  * the movement step choosing a stance -- and a steady world asks for none;
- * binding a source asks once for every track already set. */
+ * switching the events on asks once for every track already set. */
 static void
 test_wants_raised_on_change(void)
 {
@@ -793,22 +800,24 @@ test_wants_raised_on_change(void)
         op_delta(0, 0, true),
     };
     struct RsprotInfoOp seq[3];
-    struct World_SeqSource source;
     int wants_after_settle;
 
     fixture_init(&f);
-    memset(&source, 0, sizeof(source));
-    source.want = test_want;
-    World_SetSeqSource(f.world, &source);
+    World_SetSeqWantEvents(f.world, true);
+    drain_wants(f.world);
     g_want_count = 0;
     /* A loaded world has a scene: cycling an actor asserts it. */
     World_ResetScene(f.world, 50, 50, 104);
     World_SetLoadComplete(f.world, true);
     RS_EntityApply_NpcInfo(&f.in, 0, add, 3);
     World_Cycle(f.world, 1);
+    drain_wants(f.world);
     CHECK(g_want_count == 1 && g_wants[0] == 701, "the spawn's first step asks for its ready stance");
     for( int i = 0; i < 50; i++ )
+    {
         World_Cycle(f.world, 1);
+        drain_wants(f.world);
+    }
     wants_after_settle = g_want_count;
     CHECK(wants_after_settle == 1, "a steady world asks for nothing more");
     seq[0] = op_value(RSPROT_OP_ADD_OLD, 0);
@@ -816,10 +825,12 @@ test_wants_raised_on_change(void)
     seq[2] = op_value(RSPROT_OP_SEQUENCE, 0);
     seq[2].sequence.sequence_id = 1234;
     RS_EntityApply_NpcInfo(&f.in, 0, seq, 3);
+    drain_wants(f.world);
     CHECK(g_want_count == 2 && g_wants[1] == 1234, "a sequence sent is asked for once");
     g_want_count = 0;
-    World_SetSeqSource(f.world, &source);
-    CHECK(g_want_count >= 1, "a bound source is asked for the tracks already set");
+    World_SetSeqWantEvents(f.world, true);
+    drain_wants(f.world);
+    CHECK(g_want_count >= 1, "switching the events on asks for the tracks already set");
     fixture_free(&f);
 }
 

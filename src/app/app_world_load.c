@@ -604,19 +604,14 @@ App_WorldLoadFinish(struct App* app)
              * world being handed the source has them. */
             WorldSeqSourceToriDraw_Bind(&app->seq_source, app->scene, app->provider);
             WorldSeqSourceToriDraw_Fill(&app->seq_source, &seq_source);
-            /* The world asks for a sequence where a track changes to it
-             * (World_SeqWant), not the frame binder every frame. */
-            seq_source.want_userdata = app;
-            seq_source.want = app_world_seq_want;
             World_SetSeqSource(app->world, &seq_source);
         }
-        {
-            struct World_AnimSoundSink anim_sound_sink = {
-                .userdata = app,
-                .frame = app_world_anim_frame_sound,
-            };
-            World_SetAnimSoundSink(app->world, &anim_sound_sink);
-        }
+        /* The world asks for a sequence where a track changes to it
+         * (WorldEventKind_SeqWanted, drained by App_WorldDrainEntityRemovedFor),
+         * not the frame binder every frame; and reports every frame it crosses
+         * that may carry a sound. */
+        World_SetSeqWantEvents(app->world, true);
+        World_SetFrameSoundEvents(app->world, true);
         if( !server_driven )
         {
             int restored = 0;

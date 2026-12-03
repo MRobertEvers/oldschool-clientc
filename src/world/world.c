@@ -775,6 +775,20 @@ world_swap_bytes(
     }
 }
 
+static void
+world_scenery_journal_push(
+    struct World* world,
+    enum World_SceneryEvent event,
+    int idx)
+{
+    struct World_SceneryJournalEntry* e =
+        &world->scenery_journal[world->scenery_journal_head % WORLD_SCENERY_JOURNAL_MAX];
+
+    e->idx = idx;
+    e->event = (uint8_t)event;
+    world->scenery_journal_head++;
+}
+
 #define WORLD_SWAP_FIELD(a, b, field) world_swap_bytes(&(a)->field, &(b)->field, sizeof((a)->field))
 
 void
@@ -792,7 +806,6 @@ World_SwapScene(
     /* The staging world is a scene and nothing else: no entity, event or
      * listener of its own may be lost in the exchange. */
     assert(staged->event_count == 0);
-    assert(staged->scenery_listener == NULL);
     assert(staged->entities.player.active_count == 0);
     assert(staged->entities.npc.active_count == 0);
     assert(staged->entities.obj_stack.active_count == 0);
@@ -863,15 +876,14 @@ World_SwapScene(
     live->load_seq++;
     staged->load_complete = false;
 
-    /* The listener mirrors the pool: the reset a build in place announces,
+    /* The journal mirrors the pool: the reset a build in place announces,
      * then every record the build would have placed, in its order. */
-    if( live->scenery_listener )
     {
         struct World_EntityPool const* pool = &live->entities.scenery;
 
-        live->scenery_listener(live->scenery_listener_userdata, live, WORLD_SCENERY_RESET, -1);
+        world_scenery_journal_push(live, WORLD_SCENERY_RESET, -1);
         for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
-            live->scenery_listener(live->scenery_listener_userdata, live, WORLD_SCENERY_PLACED, i);
+            world_scenery_journal_push(live, WORLD_SCENERY_PLACED, i);
     }
 }
 
@@ -905,9 +917,7 @@ World_ResetSceneAlloc(
     world->scenery_changed_count = 0;
     world->scenery_changed_overflow = true;
     world->geometry_serial++;
-    if( world->scenery_listener )
-        world->scenery_listener(
-            world->scenery_listener_userdata, world, WORLD_SCENERY_RESET, -1);
+    world_scenery_journal_push(world, WORLD_SCENERY_RESET, -1);
     /* Pending EntityRemoved must be drained (SceneElementRemove) before a
      * scene reset — wiping the queue here would orphan DYNAMIC elements. Every
      * caller drains first: the root rebuild and each boat view's deck rebuild
@@ -1087,6 +1097,15 @@ World_TerrainElementAt(
 }
 
 void
+World_EventPush(
+    struct World* world,
+    struct World_Event event)
+{
+    assert(world->event_count < WORLD_MAX_EVENTS && "world event queue full — raise WORLD_MAX_EVENTS");
+    world->events[world->event_count++] = event;
+}
+
+void
 World_EmitEvent(
     struct World* world,
     enum WorldEventKind kind,
@@ -1094,11 +1113,7 @@ World_EmitEvent(
 {
     if( element_id < 0 )
         return;
-    assert(world->event_count < WORLD_MAX_EVENTS && "world event queue full — raise WORLD_MAX_EVENTS");
-    world->events[world->event_count++] = (struct World_Event){
-        .kind = kind,
-        .element_id = element_id,
-    };
+    World_EventPush(world, (struct World_Event){ .kind = kind, .element_id = element_id });
 }
 
 static void
@@ -2293,9 +2308,7 @@ World_SceneryRegister(
     scenery->painter_wall_ab = -1;
     scenery->painter_ground_decor = 0;
     scenery->painter_wall_side = 0;
-    if( world->scenery_listener )
-        world->scenery_listener(
-            world->scenery_listener_userdata, world, WORLD_SCENERY_PLACED, idx);
+    world_scenery_journal_push(world, WORLD_SCENERY_PLACED, idx);
     return idx;
 }
 
@@ -3473,6 +3486,11 @@ World_EventsClear(struct World* world)
             World_NpcOverridesFree(world->events[i].removed_npc);
         ToriMem_Free(ToriMem_Scene(), world->events[i].removed_npc);
         world->events[i].removed_npc = NULL;
+        if( world->events[i].kind == WorldEventKind_SeqWanted )
+        {
+            int const id = world->events[i].seq_id;
+            world->seq_wanted_queued[id >> 3] &= (uint8_t)~(1u << (id & 7));
+        }
     }
     world->event_count = 0;
 }
@@ -3507,9 +3525,12 @@ World_SeqWant(
     int seq_id)
 {
     assert(world);
-    if( seq_id < 0 || seq_id == 0xFFFF || !world->seq_source.want )
+    if( seq_id < 0 || seq_id == 0xFFFF || !world->seq_want_events )
         return;
-    world->seq_source.want(world->seq_source.want_userdata, seq_id);
+    if( world->seq_wanted_queued[seq_id >> 3] & (1u << (seq_id & 7)) )
+        return;
+    world->seq_wanted_queued[seq_id >> 3] |= (uint8_t)(1u << (seq_id & 7));
+    World_EventPush(world, (struct World_Event){ .kind = WorldEventKind_SeqWanted, .element_id = -1, .seq_id = seq_id });
 }
 
 /* Every sequence an entity's tracks hold now: what a newly bound source is
@@ -3532,34 +3553,40 @@ World_SetSeqSource(
     struct World* world,
     struct World_SeqSource const* source)
 {
-    struct World_EntityPool* pool;
-
     assert(world);
     if( source )
         world->seq_source = *source;
     else
         memset(&world->seq_source, 0, sizeof(world->seq_source));
-    if( !world->seq_source.want )
+}
+
+void
+World_SetFrameSoundEvents(
+    struct World* world,
+    bool on)
+{
+    assert(world);
+    world->frame_sound_events = on;
+}
+
+void
+World_SetSeqWantEvents(
+    struct World* world,
+    bool on)
+{
+    struct World_EntityPool* pool;
+
+    assert(world);
+    world->seq_want_events = on;
+    if( !on )
         return;
-    /* Once per bind (a world load), not per frame. */
+    /* Once per switch-on (a world load), not per frame. */
     pool = &world->entities.player;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
         world_seq_want_tracks(world, &((struct WorldEntity_Player*)World_EntityPoolAt(pool, i))->animation);
     pool = &world->entities.npc;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
         world_seq_want_tracks(world, &((struct WorldEntity_NPC*)World_EntityPoolAt(pool, i))->animation);
-}
-
-void
-World_SetAnimSoundSink(
-    struct World* world,
-    struct World_AnimSoundSink const* sink)
-{
-    assert(world);
-    if( sink )
-        world->anim_sound_sink = *sink;
-    else
-        memset(&world->anim_sound_sink, 0, sizeof(world->anim_sound_sink));
 }
 
 /* Seq-source getters with the documented defaults for a NULL source. */
@@ -5163,17 +5190,16 @@ World_SceneryFindByLocId(
     return NULL;
 }
 
-void
-World_SetSceneryListener(
-    struct World* world,
-    World_SceneryListenerFn fn,
-    void* userdata)
+struct World_SceneryJournalEntry const*
+World_SceneryJournalAt(
+    struct World const* world,
+    uint64_t seq)
 {
     assert(world);
-    assert(!fn || !world->scenery_listener ||
-           (world->scenery_listener == fn && world->scenery_listener_userdata == userdata));
-    world->scenery_listener = fn;
-    world->scenery_listener_userdata = fn ? userdata : NULL;
+    assert(seq < world->scenery_journal_head);
+    if( world->scenery_journal_head - seq > WORLD_SCENERY_JOURNAL_MAX )
+        return NULL;
+    return &world->scenery_journal[seq % WORLD_SCENERY_JOURNAL_MAX];
 }
 
 void
@@ -5190,9 +5216,7 @@ World_SceneryRemove(
         return;
     scenery = World_EntityPoolGet(pool, idx);
     World_SceneryNoteChanged(world, scenery->element_id);
-    if( world->scenery_listener )
-        world->scenery_listener(
-            world->scenery_listener_userdata, world, WORLD_SCENERY_REMOVED, idx);
+    world_scenery_journal_push(world, WORLD_SCENERY_REMOVED, idx);
     World_EmitEntityRemoved(world, scenery->element_id);
     if( scenery->runtime_spawn )
     {

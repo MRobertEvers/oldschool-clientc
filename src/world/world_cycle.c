@@ -880,14 +880,18 @@ World_EmitAnimFrameSound(
     int seq_id,
     int frame)
 {
-    if( !world->anim_sound_sink.frame )
+    if( !world->frame_sound_events )
         return;
-    world->anim_sound_sink.frame(
-        world->anim_sound_sink.userdata,
-        seq_id,
-        frame,
-        (int)draw_position->x,
-        (int)draw_position->z);
+    World_EventPush(
+        world,
+        (struct World_Event){
+            .kind = WorldEventKind_AnimFrameSound,
+            .element_id = -1,
+            .seq_id = seq_id,
+            .frame = frame,
+            .x = (int)draw_position->x,
+            .z = (int)draw_position->z,
+        });
 }
 
 /*

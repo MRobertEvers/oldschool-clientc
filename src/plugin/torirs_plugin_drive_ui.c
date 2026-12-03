@@ -1105,14 +1105,16 @@ drive_ui_collision_maps(struct App* app)
  * walk: every placed copy of a loc id, every loc on a scene tile, and every
  * multiloc wrapper, each a linked list over the pool's own slots.
  *
- * It is never rebuilt by scanning. The world calls drive_loc_index_listener
- * in the same call that places, re-places or removes a scenery entity, or
- * resets the pool (World_SetSceneryListener), and the index relinks that one
- * slot. The only walk is the seed, once, when the index first meets a world
- * (or a new one replaces it); after that a door opening costs one unlink and
- * one link. Every read checks the index's live count against the pool's, so a
- * mutation path that bypassed the listener aborts at the first read after it
- * instead of answering from a stale table.
+ * It is not rebuilt by scanning while it keeps up. The world journals every
+ * place, re-place and removal of a scenery entity, and every reset of the pool
+ * (World::scenery_journal), and before each read the index replays what it
+ * has not seen, relinking one slot per record. A walk seeds it when it first
+ * meets a world (or a new one replaces it), or when it has fallen further
+ * behind than the journal reaches -- a rebuild, which re-places every loc;
+ * after that a door opening costs one unlink and one link. Every read checks
+ * the index's live count against the pool's, so a mutation path that bypassed
+ * the journal aborts at the first read after it instead of answering from a
+ * stale table.
  *
  * What a row says that the pool does not store -- the multiloc child the
  * varbits pick, the seq an element is playing, its area sound -- is read when
@@ -1161,6 +1163,8 @@ static struct
     int wrap_head;
     int live;
     unsigned int serial;
+    /* World::scenery_journal records this index has applied. */
+    uint64_t journal_seen;
 } g_drive_loc_index;
 
 static void
@@ -1363,17 +1367,12 @@ drive_loc_index_fit_scene(struct World* world)
 }
 
 static void
-drive_loc_index_listener(void* userdata, struct World* world, enum World_SceneryEvent event, int idx)
+drive_loc_index_apply(struct World* world, enum World_SceneryEvent event, int idx)
 {
     struct WorldEntity_Scenery const* sc;
     unsigned int serial;
 
-    assert(userdata == &g_drive_loc_index);
-    (void)userdata;
-    /* A world this index has since left (the app moved to another): its
-     * events describe nothing the index holds. */
-    if( world != g_drive_loc_index.world )
-        return;
+    assert(world == g_drive_loc_index.world);
     if( event == WORLD_SCENERY_RESET )
     {
         drive_loc_index_clear(world);
@@ -1386,6 +1385,10 @@ drive_loc_index_listener(void* userdata, struct World* world, enum World_Scenery
             drive_loc_index_unlink(idx);
         return;
     }
+    /* Replayed, not live: a slot placed and since removed again is settled by
+     * the REMOVED record that follows this one. */
+    if( !World_EntityPoolIsActive(&world->entities.scenery, idx) )
+        return;
     drive_loc_index_fit_scene(world);
     sc = World_EntityPoolGet(&world->entities.scenery, idx);
     assert(sc);
@@ -1470,12 +1473,26 @@ drive_loc_index_sync(struct App* app)
 
     assert(world);
     g_drive_loc_index.app = app;
-    if( g_drive_loc_index.world != world || world->scenery_listener != drive_loc_index_listener ||
-        world->scenery_listener_userdata != &g_drive_loc_index )
+    if( g_drive_loc_index.world == world )
+    {
+        uint64_t const head = world->scenery_journal_head;
+        uint64_t seq = g_drive_loc_index.journal_seen;
+
+        for( ; seq < head; seq++ )
+        {
+            struct World_SceneryJournalEntry const* e = World_SceneryJournalAt(world, seq);
+            if( !e )
+                break; /* fell behind the journal: re-seed below */
+            drive_loc_index_apply(world, (enum World_SceneryEvent)e->event, e->idx);
+        }
+        if( seq == head )
+            g_drive_loc_index.journal_seen = head;
+    }
+    if( g_drive_loc_index.world != world || g_drive_loc_index.journal_seen != world->scenery_journal_head )
     {
         g_drive_loc_index.world = world;
+        g_drive_loc_index.journal_seen = world->scenery_journal_head;
         drive_loc_index_clear(world);
-        World_SetSceneryListener(world, drive_loc_index_listener, &g_drive_loc_index);
         pool = &world->entities.scenery;
         for( i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
              i = World_EntityPoolNext(pool, i) )
@@ -2591,16 +2608,11 @@ drive_ui_shot_dedupe(char const* path, char const* name, int keep)
     return 0;
 }
 
-/* The loc index and the read's scratch, freed with the driver: a world that
- * outlives the driver (the App's, freed after it) stops telling the index. */
+/* The loc index and the read's scratch, freed with the driver. The world
+ * holds nothing of the index's: its journal is read, not subscribed to. */
 static void
 drive_loc_index_release(void)
 {
-    struct World* world = g_drive_loc_index.world;
-
-    if( world && g_drive_loc_index.app && g_drive_loc_index.app->world == world &&
-        world->scenery_listener == drive_loc_index_listener )
-        World_SetSceneryListener(world, NULL, NULL);
     ToriMem_Free(ToriMem_Plugins(), g_drive_loc_index.slots);
     ToriMem_Free(ToriMem_Plugins(), g_drive_loc_index.id_head);
     ToriMem_Free(ToriMem_Plugins(), g_drive_loc_index.tile_head);

@@ -367,13 +367,12 @@ app_play_frame_sounds(
  */
 void
 app_world_anim_frame_sound(
-    void* userdata,
+    struct App* app,
     int seq_id,
     int frame,
     int world_x,
     int world_z)
 {
-    struct App* app = userdata;
     struct ToriDraw_Animation* anim;
 
     assert(app);

@@ -43,6 +43,23 @@ enum WorldEventKind
      * cleared — by the time anyone can see it. See App_WorldDrainEntityRemoved
      * and the map anim body (app/app_tasks_effects.c) for the two halves. */
     WorldEventKind_SpotanimStarted = 1,
+    /* An entity animation crossed a frame that may carry sounds: `seq_id`,
+     * `frame`, and the emitter's draw position `x`/`z` in world units
+     * (tiles << 7). The reference emits these from *inside* the cycle loop
+     * that steps the frames (deob Statics.method5261/method4366 call the
+     * listener once per frame crossed, on the movement track and the action
+     * track alike), so a frame carrying a sound is never passed over -- not
+     * when several cycles elapse between two rendered frames, and not when an
+     * action animation is drawn on top of a looping readyanim. Sampling the
+     * frame the renderer happens to see instead is what silently swallowed
+     * half of Xarpus' wing flaps. Queued only while World_SetFrameSoundEvents
+     * is on. */
+    WorldEventKind_AnimFrameSound = 2,
+    /* A track was just set to sequence `seq_id` -- a sequence sent, a stance
+     * or a movement seq the step chose, a parked sequence waiting on its
+     * priority -- and its frames will be needed. Once per seq between two
+     * World_EventsClear, and only while World_SetSeqWantEvents is on. */
+    WorldEventKind_SeqWanted = 3,
 };
 
 struct World_Event
@@ -58,6 +75,11 @@ struct World_Event
      * Owned by the event queue and valid until World_EventsClear/World_Free.
      */
     struct WorldEntity_NPC* removed_npc;
+    /* AnimFrameSound: seq_id, frame, x, z. SeqWanted: seq_id. */
+    int seq_id;
+    int frame;
+    int x;
+    int z;
 };
 
 struct World_SceneryPick
@@ -156,39 +178,11 @@ struct World_SeqSource
      * the graphic, as the reference does the cycle one comes due without a
      * valid seq (deob Statics ~40085, `var13.method3011()`). */
     int (*spotanim_seq)(void* userdata, int spotanim_id);
-    /* Fetch sequence `seq_id` (>= 0): a track was just set to it -- a
-     * sequence sent, a stance or a movement seq the step chose, a parked
-     * sequence waiting on its priority -- and its frames will be needed. Asked
-     * once per change, never per frame, and for every entity's tracks again
-     * when the source is bound (World_SetSeqSource). NULL: a client that
-     * loads no frames (the headless one). `want_userdata` is its own. */
-    void* want_userdata;
-    void (*want)(void* want_userdata, int seq_id);
 };
 
 /* World_SeqSource.spotanim_seq's "resolved, nothing to play". */
 #define WORLD_SPOTANIM_SEQ_NONE (-2)
 
-/*
- * Where an entity animation's per-frame sounds go.
- *
- * The reference emits these from *inside* the cycle loop that steps the frames
- * (deob Statics.method5261/method4366 call the listener once per frame crossed,
- * on the movement track and the action track alike), so a frame carrying a
- * sound is never passed over -- not when several cycles elapse between two
- * rendered frames, and not when an action animation is drawn on top of a
- * looping readyanim. Sampling the frame the renderer happens to see instead is
- * what silently swallowed half of Xarpus' wing flaps.
- *
- * `world_x`/`world_z` are the emitter's draw position in world units
- * (tiles << 7). A NULL `frame` (the default) means nobody is listening and the
- * stepping does no extra work.
- */
-struct World_AnimSoundSink
-{
-    void* userdata;
-    void (*frame)(void* userdata, int seq_id, int frame, int world_x, int world_z);
-};
 
 #define WORLD_MAPFUNC_MAX 1000
 
@@ -336,7 +330,7 @@ struct World_SceneryInfoTable
 
 
 /*
- * What happened to one scenery pool slot, for World::scenery_listener.
+ * What happened to one scenery pool slot, as the scenery journal records it.
  *
  * PLACED: World_SceneryRegister filled `idx` -- a slot just activated, or a
  * live one re-registered as something else (a loc that morphs, a region
@@ -351,8 +345,17 @@ enum World_SceneryEvent
     WORLD_SCENERY_RESET = 2
 };
 
-typedef void (*World_SceneryListenerFn)(
-    void* userdata, struct World* world, enum World_SceneryEvent event, int idx);
+/* One record of the scenery journal (World_SceneryJournalAt). */
+struct World_SceneryJournalEntry
+{
+    int idx;
+    uint8_t event; /* enum World_SceneryEvent */
+};
+
+/* How far back the journal reaches. A reader further behind than this has
+ * lost records and re-reads the pool; a rebuild's thousands of PLACED records
+ * put every reader there, which is the one full walk a rebuild costs anyway. */
+#define WORLD_SCENERY_JOURNAL_MAX 1024
 
 struct ToriMem_Group;
 
@@ -426,7 +429,12 @@ struct World
 
     struct World_SeqSource seq_source;
 
-    struct World_AnimSoundSink anim_sound_sink;
+    /* What World_Cycle reports as events; both off by default -- a headless
+     * world that plays no sound and loads no frames drains nothing. */
+    bool frame_sound_events;
+    bool seq_want_events;
+    /* SeqWanted already queued since the last World_EventsClear, by seq id. */
+    uint8_t seq_wanted_queued[65536 / 8];
 
     /**
      * The era this world is drawing, from src/features -- read by the mover to
@@ -469,13 +477,14 @@ struct World
     int scenery_changed[WORLD_SCENERY_CHANGED_MAX];
     int scenery_changed_count;
     bool scenery_changed_overflow;
-    /* The one observer told about every scenery slot as it changes, in the
-     * same call that changes it (World_SetSceneryListener). Where
-     * scenery_changed is a list someone drains once a frame, this keeps a
-     * table that mirrors the pool -- the quest driver's loc index -- exact
-     * between frames too, with no drain to share. NULL: nobody is listening. */
-    World_SceneryListenerFn scenery_listener;
-    void* scenery_listener_userdata;
+    /* Every scenery slot change, in order, in the call that makes it. Where
+     * scenery_changed is a list someone drains once a frame, this is read, not
+     * drained: any number of readers keep their own cursor against
+     * scenery_journal_head (records ever written) and replay what they have
+     * not seen before each read -- which keeps a table that mirrors the pool,
+     * the quest driver's loc index, exact between frames too. */
+    struct World_SceneryJournalEntry scenery_journal[WORLD_SCENERY_JOURNAL_MAX];
+    uint64_t scenery_journal_head;
     /* Bumped whenever a scenery or terrain record is set, removed or reset:
      * the geometry this world draws changed. Any number of readers may hold a
      * copy and compare -- unlike scenery_changed it is never drained. A
@@ -1532,8 +1541,8 @@ World_NpcSetAnimation(
 #define WORLD_ANIMATION_TYPE_PRIMARY 0
 #define WORLD_ANIMATION_TYPE_SECONDARY 1
 
-/** Ask the seq source for sequence `seq_id` (World_SeqSource.want); nothing
- *  for an id < 0 or a source with no fetch. */
+/** Queue WorldEventKind_SeqWanted for `seq_id`; nothing for an id < 0, an id
+ *  already queued since the last clear, or while seq-want events are off. */
 void
 World_SeqWant(
     struct World* world,
@@ -1544,11 +1553,19 @@ World_SetSeqSource(
     struct World* world,
     struct World_SeqSource const* source);
 
-/* Install (or, with NULL, remove) the frame-sound listener described above. */
+/** Queue WorldEventKind_AnimFrameSound for every frame crossed. */
 void
-World_SetAnimSoundSink(
+World_SetFrameSoundEvents(
     struct World* world,
-    struct World_AnimSoundSink const* sink);
+    bool on);
+
+/** Queue WorldEventKind_SeqWanted when a track changes seq. Turning it on asks
+ *  once for every sequence the entities' tracks hold now (they were set before
+ *  anyone could hear of them). */
+void
+World_SetSeqWantEvents(
+    struct World* world,
+    bool on);
 
 /* Server-driven primary (transient) animation with reference semantics:
  * same-seq RestartMode RESET zeroes frame/cycle/loop, RESETLOOP zeroes the
@@ -2110,14 +2127,13 @@ World_SceneryFindByLocId(
     int level,
     int loc_id);
 
-/** Install (or, with fn NULL, remove) the scenery listener. One per world:
- *  installing over a different listener is a caller bug. */
-void
-World_SetSceneryListener(
-    struct World* world,
-    World_SceneryListenerFn fn,
-    void* userdata);
-
+/** The record with sequence number `seq` (0 = the first ever written), or
+ *  NULL once it has been overwritten. Records [head - MAX, head) are held;
+ *  `seq` must be < World::scenery_journal_head. */
+struct World_SceneryJournalEntry const*
+World_SceneryJournalAt(
+    struct World const* world,
+    uint64_t seq);
 /** LOC_DEL: remove the scenery entity + its scene element (event emitted). */
 void
 World_SceneryRemove(
@@ -2270,6 +2286,12 @@ World_EmitEvent(
     struct World* world,
     enum WorldEventKind kind,
     int element_id);
+
+/* Queue one event as given; World_EmitEvent is this for an element kind. */
+void
+World_EventPush(
+    struct World* world,
+    struct World_Event event);
 
 void
 World_ProjectileSetTarget(

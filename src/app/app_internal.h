@@ -1437,12 +1437,6 @@ app_request_entity_seq(
     struct App* app,
     int seq_id);
 
-/* World_SeqSource.want (app_world_load.c binds it): a track was set to it. */
-void
-app_world_seq_want(
-    void* want_userdata,
-    int seq_id);
-
 void
 app_world_apply_entity_anim_tracks(
     struct App* app,
@@ -3849,7 +3843,7 @@ app_world_sync_positions(struct App* app);
 
 void
 app_world_anim_frame_sound(
-    void* userdata,
+    struct App* app,
     int seq_id,
     int frame,
     int world_x,

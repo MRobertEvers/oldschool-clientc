@@ -95,15 +95,6 @@ app_request_entity_seq(
     (void)Assets_Want(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, seq_id, 0));
 }
 
-/* World_SeqSource.want: a track of some entity was just set to `seq_id`. */
-void
-app_world_seq_want(
-    void* want_userdata,
-    int seq_id)
-{
-    app_request_entity_seq((struct App*)want_userdata, seq_id);
-}
-
 /* Bind one entity's World animation state onto its scene element (reference
  * getTempModel2 selection: primary when playing and undelayed — with the
  * secondary bound alongside for the walkmerge blend when it is a real walk —
