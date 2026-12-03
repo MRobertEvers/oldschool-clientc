@@ -25,6 +25,9 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 case "$BIN" in /*) ;; *) BIN="$(pwd)/$BIN" ;; esac
 [ -x "$BIN" ] || { echo "scan_meter_gate: no client at $BIN" >&2; exit 2; }
 FRAMES="${SCAN_METER_GATE_FRAMES:-1500}"
+# Steady frames each arm must spend with the 3D world on screen, so the meter
+# judged the game frame and not a title, welcome or loading screen.
+IN_WORLD_MIN="${SCAN_METER_GATE_IN_WORLD:-512}"
 # The world: the current revision unless the makefile's OSRS_REV says another.
 WORLD="${OSRS_REV:-osrs243}"
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/scan_meter_gate.XXXXXX")"
@@ -78,8 +81,16 @@ run_arm()
         # A run that never logged in measured the title screen, not a frame.
         echo "scan_meter_gate: FAIL $name (never reached the world; see $dir/run.log)"
         failed=1
+    elif [ "$(grep '^scan_meter: frames=' "$dir/run.log" | tail -1 | sed 's/.*steady_in_world=//')" -lt "$IN_WORLD_MIN" ] 2>/dev/null ||
+         ! grep -q '^scan_meter: frames=' "$dir/run.log"; then
+        # Logged in is not in the world: a welcome screen or a loading box is
+        # a steady frame too, and the meter would certify it. The client
+        # counts the steady frames that had a world on screen.
+        echo "scan_meter_gate: FAIL $name (fewer than $IN_WORLD_MIN steady frames with the world on screen;" \
+            "$(grep '^scan_meter: frames=' "$dir/run.log" | tail -1))"
+        failed=1
     else
-        echo "scan_meter_gate: pass $name"
+        echo "scan_meter_gate: pass $name ($(grep '^scan_meter: frames=' "$dir/run.log" | tail -1))"
     fi
 }
 

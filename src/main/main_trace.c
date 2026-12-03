@@ -35,6 +35,20 @@ MainTrace_ScanMeterCheck(struct MainHost* host)
                 (unsigned long long)sites[i].nodes);
     }
     over = UITree_ScanMeterEndFrame(host->app.tree, &report);
+    /* What the meter judged, said where the gate can check it: a run that
+     * never had a world on screen measured a title or welcome screen, and a
+     * pass there certifies nothing about the game frame
+     * (tools/scan_meter_gate.sh requires the in-world count). */
+    if( strict )
+    {
+        static unsigned frames;
+        static unsigned in_world;
+        frames++;
+        if( report.steady && host->app.world && host->app.world_views.emit_valid )
+            in_world++;
+        if( (frames % 256u) == 0u )
+            TORIRS_ERR("scan_meter: frames=%u steady_in_world=%u\n", frames, in_world);
+    }
     if( trace && report.scans )
         TORIRS_ERR(
             "scan_meter: steady=%d walks=%.2f window=%.2f scans=%u nodes=%llu tree=%u top=%s x%u\n",
