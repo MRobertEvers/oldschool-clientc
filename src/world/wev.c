@@ -1,4 +1,5 @@
 #include "wev.h"
+#include "world.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -902,12 +903,40 @@ Wev_OverlapsActor(struct Wev const* wev, int x, int z, int size)
     return wev_quads_overlap(ax, az, bx, bz);
 }
 
+bool
+Wevs_ActorOverlapWanted(struct Wevs const* wevs, int aboard_view)
+{
+    assert(wevs);
+    for( int i = 0; i < wevs->lists[WORLDVIEW_ROOT].count; ++i )
+    {
+        struct Wev const* wev = &wevs->wevs[wevs->lists[WORLDVIEW_ROOT].ids[i]];
+        if( wev->id != aboard_view && wev->priority_group == 1 )
+            return true;
+    }
+    return false;
+}
+
+static bool
+wevs_overlaps_any_actor(
+    struct Wev const* wev,
+    struct WevActorFootprint const* actors,
+    int actor_count)
+{
+    for( int a = 0; a < actor_count; ++a )
+        if( Wev_OverlapsActor(wev, actors[a].x, actors[a].z, actors[a].size) )
+            return true;
+    return false;
+}
+
 void
 Wevs_SelectRenderStates(struct Wevs* wevs, int aboard_view, int limit,
-                       WevActorOverlapFn actor_overlap, void* user)
+                       struct WevActorFootprint const* actors, int actor_count)
 {
     assert(wevs);
     assert(limit >= 0);
+    assert(actor_count >= 0);
+    if( actor_count > 0 )
+        assert(actors);
     int placed[WORLDVIEW_MAX][4], placed_count = 0;
     int count = Wevs_ViewListCount(wevs, WORLDVIEW_ROOT);
     for( int i = 0; i < count; ++i )
@@ -937,7 +966,7 @@ Wevs_SelectRenderStates(struct Wevs* wevs, int aboard_view, int limit,
                 for( int p = 0; p < placed_count && !wev->flattened; ++p )
                     if( box[0] <= placed[p][2] && box[2] >= placed[p][0] &&
                         box[1] <= placed[p][3] && box[3] >= placed[p][1] ) wev->flattened = true;
-                if( !wev->flattened && actor_overlap ) wev->flattened = actor_overlap(user, wev);
+                if( !wev->flattened ) wev->flattened = wevs_overlaps_any_actor(wev, actors, actor_count);
             }
             assert(placed_count < WORLDVIEW_MAX);
             memcpy(placed[placed_count++], box, sizeof(box));
@@ -956,19 +985,43 @@ Wev_SmoothCameraFocus(float* x, float* z, int target_x, int target_z)
     else { *x += dx / 16.0f; *z += dz / 16.0f; }
 }
 
+/* Terrain under a hull in view `view_id`'s World. A Wev transform is absolute
+ * root-world fine units off the wire, while every World samples its
+ * heightmap in scene-local units -- feeding the absolute value straight in
+ * puts every real boat outside [0,scene_size), where the out-of-scene guard
+ * flattens it to y 0. */
+static int
+wevs_terrain_height(
+    struct WorldviewRegistry const* views,
+    int view_id,
+    int world_x,
+    int world_z,
+    int level)
+{
+    struct World const* world;
+
+    assert(view_id >= 0);
+    assert(view_id < WORLDVIEW_MAX);
+    assert(views->views[view_id].live);
+    world = views->views[view_id].world;
+    /* Every live view owns a World (WorldviewRegistry_Register asserts it);
+     * whether it has a heightmap yet is World_HeightAt's question. */
+    assert(world);
+    return World_HeightAt(world, world_x - (world->_base_tile_x << 7), world_z - (world->_base_tile_z << 7), level);
+}
+
 void
 Wevs_Frame(
     struct Wevs* wevs,
     double frame_cycles,
-    WevHeightFn height_fn,
-    void* height_userdata)
+    struct WorldviewRegistry const* views)
 {
     int worklist[WORLDVIEW_MAX];
     int head = 0;
     int tail = 0;
 
     assert(wevs);
-    assert(height_fn);
+    assert(views);
     assert(frame_cycles >= 0.0);
     wevs->clock += frame_cycles;
 
@@ -992,12 +1045,7 @@ Wevs_Frame(
              *
              * Sampled at the hull's level in THAT view, never at
              * `config->plane` — see Wev.parent_level. */
-            wev->y = height_fn(
-                height_userdata,
-                view,
-                wev->x,
-                wev->z,
-                wev->parent_level);
+            wev->y = wevs_terrain_height(views, view, wev->x, wev->z, wev->parent_level);
             assert(tail < WORLDVIEW_MAX);
             worklist[tail++] = wev->view_id;
         }

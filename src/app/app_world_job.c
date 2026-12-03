@@ -1235,17 +1235,51 @@ app_world_rebuild_remap(
     return (int)(kind_bits | (uint32_t)self->remap[index]);
 }
 
-static int const*
-app_world_rebuild_sound_ids(
-    void* userdata,
-    int loc_id,
-    int* count)
+/*
+ * World_WireSceneGet leaves the reader's half to the reader: the records still
+ * name the writer's scene elements, and an area sound's ids are this client's
+ * config's (borrowed: the config outlives the scene, World_AddAreaSound).
+ */
+static void
+app_world_rebuild_scene_read_fixup(
+    struct TaskWorker_Threaded_WorldRebuild* self,
+    struct World* world)
 {
-    struct TaskWorker_Threaded_WorldRebuild* self = userdata;
-    struct ToriRS_Location const* loc = CacheProvider_LocationGet(self->app->provider, loc_id);
+    for( int i = 0; i < world->area_sound_count; i++ )
+    {
+        struct World_AreaSound* sound = &world->area_sounds[i];
+        struct ToriRS_Location const* loc;
 
-    *count = loc ? loc->ambient_sound_id_count : 0;
-    return loc ? loc->ambient_sound_ids : NULL;
+        if( sound->sound_id_count <= 0 )
+            continue;
+        loc = CacheProvider_LocationGet(self->app->provider, sound->loc_id);
+        /* The config this scene's loc was built from, as the reader's scene
+         * holds it: the same record. */
+        assert(loc);
+        assert(loc->ambient_sound_ids);
+        assert(loc->ambient_sound_id_count == sound->sound_id_count);
+        sound->sound_ids = loc->ambient_sound_ids;
+    }
+    for( int i = 0; i < world->entities.scenery.count; i++ )
+    {
+        struct WorldEntity_Scenery* rec = World_EntityPoolAt(&world->entities.scenery, i);
+
+        if( world->entities.scenery.nodes[i].active && rec->element_id >= 0 )
+        {
+            rec->element_id = app_world_rebuild_remap(self, rec->element_id);
+            assert(rec->element_id >= 0);
+        }
+    }
+    for( int i = 0; i < world->entities.terrain.count; i++ )
+    {
+        struct WorldEntity_Terrain* rec = World_EntityPoolAt(&world->entities.terrain, i);
+
+        if( world->entities.terrain.nodes[i].active && rec->element_id >= 0 )
+        {
+            rec->element_id = app_world_rebuild_remap(self, rec->element_id);
+            assert(rec->element_id >= 0);
+        }
+    }
 }
 
 /* One element of an element part into the staging pool: the model (its own,
@@ -1916,7 +1950,8 @@ TaskWorker_Threaded_WorldRebuild_Run(
             /* The scene half, whole: its last part is in. */
             assert(self->part == self->built.part_count - 1);
             assert(self->built.scene_part_first <= self->part);
-            World_WireSceneGet(&self->in, job->stage_world, app_world_rebuild_remap, app_world_rebuild_sound_ids, self);
+            World_WireSceneGet(&self->in, job->stage_world);
+            app_world_rebuild_scene_read_fixup(self, job->stage_world);
             painter_wire_get(&self->in, job->stage_builder->paint->painter, app_world_rebuild_remap, self);
             WorldBuilder_WireHiddenGet(&self->in, job->stage_builder);
             assert(self->in.at == self->in.size);

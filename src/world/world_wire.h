@@ -19,19 +19,6 @@
 struct World;
 struct ToriRS_Location;
 
-/* The id the reader's scene gave the writer's element `element_id` (>= 0). */
-typedef int (*WorldWire_RemapFn)(
-    void* userdata,
-    int element_id);
-
-/* The random ambient sound ids of loc `loc_id`, borrowed from a config that
- * outlives the scene (an area sound borrows them, World_AddAreaSound), and
- * their count in *count; NULL when it has none. */
-typedef int const* (*WorldWire_SoundIdsFn)(
-    void* userdata,
-    int loc_id,
-    int* count);
-
 void
 World_WireScenePut(
     struct ToriDraw_WireOut* out,
@@ -39,15 +26,17 @@ World_WireScenePut(
 
 /*
  * Read into `world`, which World_ResetScene / World_ResetSceneChunkList has
- * allocated for the same window (asserted against the stream), with no
- * scenery listener and empty pools. Leaves it load_complete.
+ * allocated for the same window (asserted against the stream), with empty
+ * pools. Leaves it load_complete.
+ *
+ * What only the reader's side can know is left for it, before anything reads
+ * the world: every scenery and terrain record still names the WRITER's scene
+ * element, and every area sound with ids has `sound_ids` NULL (its loc_id and
+ * sound_id_count are read). The bridge rewrites both (app_world_job.c).
  */
 void
 World_WireSceneGet(
     struct ToriDraw_WireIn* in,
-    struct World* world,
-    WorldWire_RemapFn remap,
-    WorldWire_SoundIdsFn sound_ids,
-    void* userdata);
+    struct World* world);
 
 #endif

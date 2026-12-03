@@ -1720,6 +1720,7 @@ App_Shutdown(struct App* app)
     if( app->curve_vm )
         CS2VM2_Release(app->curve_vm);
     World_CurveTablesFree(&app->curve_tables);
+    ToriMem_Free(ToriMem_Scene(), app->wev_actor_footprints);
     /* After the queues: freeing a task releases its VM back into the pool. */
     CS2VM2_PoolDrain();
     /* Also after the queues. A parked entity-info task borrows the scratch and

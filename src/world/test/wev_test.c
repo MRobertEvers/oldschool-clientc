@@ -10,6 +10,7 @@
  */
 #include "world/wev.h"
 #include "world/worldview.h"
+#include "world/world.h"
 #include "toridraw_math.h"
 
 #include "net/rev/gameproto_revisions.h"
@@ -405,19 +406,25 @@ test_interpolator(void)
     printf("ok - interpolator (linear, wraparound both ways, snap, backlog cap, drain)\n");
 }
 
-/* Encodes all four arguments into the returned height so the assertions below
- * pin which view each hull was sampled against, not just that the hook ran. */
-static int
-test_height_fn(
-    void* userdata,
-    int view_id,
-    int world_x,
-    int world_z,
-    int level)
+/* A view's World whose terrain encodes what it is sampled with, so the
+ * assertions below pin which view and level each hull read, not just that
+ * terrain was read: a corner at tile tx is tx * 128 high, so the interpolated
+ * height at fine x is x exactly, plus 3000 per level and `marker` for the
+ * view (heights are int16: the ramp stops at tile 20, past every hull here).
+ * Its base is tile 0, so scene-local x is the wire's absolute x. */
+static struct World*
+test_view_world(int marker)
 {
-    (void)userdata;
-    (void)world_z;
-    return world_x / 10 + level * 1000 + view_id * 100000;
+    struct World* world = World_New();
+
+    World_ResetScene(world, 50, 50, 104);
+    world->_base_tile_x = 0;
+    world->_base_tile_z = 0;
+    for( int level = 0; level < WORLD_MAP_TERRAIN_LEVELS; level++ )
+        for( int z = 0; z <= world->_scene_size; z++ )
+            for( int x = 0; x <= world->_scene_size; x++ )
+                heightmap_set(world->heightmap, x, z, level, (x < 20 ? x : 20) * 128 + level * 3000 + marker);
+    return world;
 }
 
 static void
@@ -428,9 +435,18 @@ test_frame_driver(void)
     struct Wev* boat;
     struct Wev* nested;
 
+    struct WorldviewRegistry views;
+    struct World* root = test_view_world(0);
+    struct World* deck = test_view_world(16000);
+
     WevConfig_Init(&cfg, 1);
     cfg.plane = 1;
     Wevs_Init(&wevs);
+    memset(&views, 0, sizeof(views));
+    views.views[WORLDVIEW_ROOT].live = true;
+    views.views[WORLDVIEW_ROOT].world = root;
+    views.views[5].live = true;
+    views.views[5].world = deck;
 
     /* A boat under the root and a nested entity under the boat's view: the
      * worklist must reach both, and each height comes from the hook. */
@@ -452,26 +468,28 @@ test_frame_driver(void)
     boat->parent_level = 2;
     nested->parent_level = 3;
 
-    Wevs_Frame(&wevs, 15.0, test_height_fn, NULL);
+    Wevs_Frame(&wevs, 15.0, &views);
     TEST_WEV_ASSERT(wevs.clock == 15.0, "clock advances by frame_cycles");
     /* Armed on this very frame, so the window is [14, 30] and one cycle of it
      * has passed: 1000 + 300/16 = 1018. */
     TEST_WEV_ASSERT(boat->x == 1018, "driver interpolates the boat");
-    /* 1018/10 + 2*1000 + 0*100000 -- root view, the hull's own parent_level. */
-    TEST_WEV_ASSERT(boat->y == 2101, "boat height sampled against the ROOT view at parent_level");
+    /* 1018 + 2*3000 + 0 -- the root's terrain, the hull's own parent_level. */
+    TEST_WEV_ASSERT(boat->y == 7018, "boat height sampled against the ROOT view at parent_level");
     TEST_WEV_ASSERT(nested->x == 2000, "nested entity reached through the worklist");
-    /* 2000/10 + 3*1000 + 5*100000 -- carrier's view, the nested parent_level. */
+    /* 2000 + 3*3000 + 16000 -- the carrier's terrain, the nested parent_level. */
     TEST_WEV_ASSERT(
-        nested->y == 503200, "nested height sampled against its carrier's view at parent_level");
+        nested->y == 27000, "nested height sampled against its carrier's view at parent_level");
 
     boat->y = -12345;
-    Wevs_Frame(&wevs, 15.0, test_height_fn, NULL);
+    Wevs_Frame(&wevs, 15.0, &views);
     TEST_WEV_ASSERT(wevs.clock == 30.0, "clock keeps accumulating");
     TEST_WEV_ASSERT(boat->x == 1300, "second frame lands the segment");
-    /* 1300/10 + 2*1000: the level rides along, the height never interpolates. */
-    TEST_WEV_ASSERT(boat->y == 2130, "height re-sampled every frame, never interpolated");
+    /* 1300 + 2*3000: the level rides along, the height never interpolates. */
+    TEST_WEV_ASSERT(boat->y == 7300, "height re-sampled every frame, never interpolated");
 
-    printf("ok - per-frame driver (worklist, clock, terrain hook)\n");
+    World_Free(root);
+    World_Free(deck);
+    printf("ok - per-frame driver (worklist, clock, terrain of the parent view)\n");
 }
 
 /* ------------------------------------------------------------------ */

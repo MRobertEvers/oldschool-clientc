@@ -780,6 +780,10 @@ struct App
     /** The root world, the views and the hulls, as World reads them across
      *  views (world/world_set.h); app->world is in it. */
     struct WorldSet world_set;
+    /** The actors a group-1 hull may not be flattened over, gathered on the
+     *  frames one is tested (app_wev_actor_footprints); grows, never shrinks. */
+    struct WevActorFootprint* wev_actor_footprints;
+    int wev_actor_footprint_cap;
     /** How a flattened hull is drawn: the live deob path or a prebuilt
      *  outline, chosen at init by TORIRS_WEV_FLAT (render/wev_flat.h). */
     struct WevFlat wev_flat;

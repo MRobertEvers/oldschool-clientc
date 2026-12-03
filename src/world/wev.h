@@ -362,26 +362,27 @@ void Wev_PainterFootprint(struct Wev const* wev, int* x, int* z, int* width, int
 void Wev_RenderBounds(struct Wev const* wev, int bounds[4]);
 /** Actor rectangle against nearest16-oriented bounds (native method5535). */
 bool Wev_OverlapsActor(struct Wev const* wev, int x, int z, int size);
-typedef bool (*WevActorOverlapFn)(void* user, struct Wev const* wev);
-/** Aboard first, groups2/0/1; each group has its own nonnegative draw limit. */
+/** An actor a hull may not be drawn flat over: a drawn player, or a drawn npc
+ *  with an option. Absolute root fine units; `size` in tiles. */
+struct WevActorFootprint
+{
+    int x;
+    int z;
+    int size;
+};
+
+/** Whether Wevs_SelectRenderStates would test any hull against the actors:
+ *  a root-floating group-1 entity that is not the one aboard. When it is
+ *  not, the caller can pass no actors without changing the answer. */
+bool Wevs_ActorOverlapWanted(struct Wevs const* wevs, int aboard_view);
+
+/** Aboard first, groups2/0/1; each group has its own nonnegative draw limit.
+ *  A group-1 hull that overlaps no earlier hull is flattened when it covers
+ *  one of `actors` (Wev_OverlapsActor). */
 void Wevs_SelectRenderStates(struct Wevs* wevs, int aboard_view, int limit,
-                            WevActorOverlapFn actor_overlap, void* user);
+                            struct WevActorFootprint const* actors, int actor_count);
 /** Native follow focus: snap both axes past500, otherwise ease1/16. */
 void Wev_SmoothCameraFocus(float* x, float* z, int target_x, int target_z);
-
-/**
- * Terrain height under a hull, for the per-frame driver: World_HeightFn plus
- * the view the entity floats in, without pulling world.h in here. `view_id`
- * is the entity's PARENT view — a boat samples the root's terrain, a nested
- * entity its carrier's deck — and the x/z are that view's own coordinate
- * space, which for every view is absolute root-world fine units.
- */
-typedef int (*WevHeightFn)(
-    void* userdata,
-    int view_id,
-    int world_x,
-    int world_z,
-    int level);
 
 void
 Wevs_Init(struct Wevs* wevs);
@@ -523,18 +524,16 @@ Wev_FootprintTiles(
  * Per-frame driver: advance the clock by `frame_cycles`, then interpolate
  * every live view's entities — root first, then each entity's own view as it
  * is reached (iterative worklist, capped at WORLDVIEW_MAX; nesting comes
- * free). After interpolation each entity's height is overwritten from
- * `height_fn`, called with the entity's parent view: height is never
- * interpolated, it is re-sampled from the terrain the hull sits on every
- * frame. `height_fn` is required — a driver with nowhere to read terrain
- * from would silently leave every boat at y 0.
+ * free). After interpolation each entity's height is overwritten from the
+ * terrain of its PARENT view's World in `views` (World_HeightAt): height is
+ * never interpolated, it is re-sampled from the terrain the hull sits on
+ * every frame. Every view an entity floats in is live and has its World.
  */
 void
 Wevs_Frame(
     struct Wevs* wevs,
     double frame_cycles,
-    WevHeightFn height_fn,
-    void* height_userdata);
+    struct WorldviewRegistry const* views);
 
 /* -------------------------------------------------------------------- */
 /* Deck box — the view's base rectangle and the transform into it        */

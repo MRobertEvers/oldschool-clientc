@@ -16,12 +16,6 @@ static struct Wev* spawn(struct Wevs* all, struct WevConfig* cfg, int id, int gr
     return Wevs_Spawn(all, id, 0, cfg, 1, x, z, 0, group, 31);
 }
 
-static bool actor(void* user, const struct Wev* wev)
-{
-    int* point = user;
-    return Wev_OverlapsActor(wev, point[0], point[1], 1);
-}
-
 int main(void)
 {
     struct WevConfig square, longboat;
@@ -38,10 +32,10 @@ int main(void)
     CHECK(x == -1 && z == 0 && w == 2 && h == 2, "radius60 crosses tile boundaries");
     a->x = a->z = 64;
     struct Wev* b = spawn(&all, &square, 2, 1, 193, 64);
-    Wevs_SelectRenderStates(&all, 0, 30, NULL, NULL);
+    Wevs_SelectRenderStates(&all, 0, 30, NULL, 0);
     CHECK(b->render_visible && !b->flattened, "one-fine-unit gap must not use rounded tile overlap");
     b->x = 192;
-    Wevs_SelectRenderStates(&all, 0, 30, NULL, NULL);
+    Wevs_SelectRenderStates(&all, 0, 30, NULL, 0);
     CHECK(b->flattened, "native fine AABB touching boundary intersects");
 
     Wevs_Init(&all);
@@ -50,7 +44,7 @@ int main(void)
     a->angle = b->angle = 256;
     CHECK(!Wev_OverlapsActor(a, 4396, 3796, 1), "actor outside diagonal OBB is not an overlap");
     CHECK(Wev_OverlapsActor(a, 4310, 4310, 1), "actor inside diagonal OBB overlaps");
-    Wevs_SelectRenderStates(&all, 0, 30, NULL, NULL);
+    Wevs_SelectRenderStates(&all, 0, 30, NULL, 0);
     CHECK(b->flattened, "boat overlap uses native transformed AABB, not full SAT");
     a->angle = 63;
     CHECK(!Wev_OverlapsActor(a, 4246, 4396, 1), "actor bucket below64 is zero");
@@ -66,13 +60,13 @@ int main(void)
 
     Wevs_Init(&all);
     for( int id = 1; id <= 6; ++id ) spawn(&all, &square, id, id <= 2 ? 0 : id <= 4 ? 2 : 1, id * 1000, 0);
-    Wevs_SelectRenderStates(&all, 2, 1, NULL, NULL);
+    Wevs_SelectRenderStates(&all, 2, 1, NULL, 0);
     CHECK(all.wevs[1].render_visible && all.wevs[2].render_visible && all.wevs[3].render_visible && all.wevs[5].render_visible,
           "aboard is uncapped and each group receives its own slot");
     CHECK(!all.wevs[4].render_visible && !all.wevs[6].render_visible, "over-budget boats are skipped");
-    Wevs_SelectRenderStates(&all, 2, 0, NULL, NULL);
+    Wevs_SelectRenderStates(&all, 2, 0, NULL, 0);
     for( int id = 1; id <= 6; ++id ) CHECK(all.wevs[id].render_visible == (id == 2), "zero limit preserves only aboard");
-    Wevs_SelectRenderStates(&all, 0, 30, NULL, NULL);
+    Wevs_SelectRenderStates(&all, 0, 30, NULL, 0);
     for( int id = 1; id <= 6; ++id ) CHECK(all.wevs[id].render_visible, "selection resets previous frame visibility");
 
     struct WevConfig wide;
@@ -81,17 +75,19 @@ int main(void)
     spawn(&all, &wide, 1, 0, 0, 0);
     spawn(&all, &wide, 2, 1, 200, 0);
     spawn(&all, &wide, 3, 1, 440, 0);
-    Wevs_SelectRenderStates(&all, 0, 30, NULL, NULL);
+    Wevs_SelectRenderStates(&all, 0, 30, NULL, 0);
     CHECK(!all.wevs[1].flattened && all.wevs[2].flattened && all.wevs[3].flattened,
           "a flattened but placed boat still stamps overlap for the next boat");
-    Wevs_SelectRenderStates(&all, 0, 1, NULL, NULL);
+    Wevs_SelectRenderStates(&all, 0, 1, NULL, 0);
     CHECK(all.wevs[2].flattened && !all.wevs[3].render_visible, "flatten consumes its group draw slot");
     Wevs_Init(&all);
     a = spawn(&all, &square, 1, 1, 1000, 1000);
-    int point[] = {1000, 1000};
-    Wevs_SelectRenderStates(&all, 0, 30, actor, point);
+    struct WevActorFootprint point = { .x = 1000, .z = 1000, .size = 1 };
+    CHECK(Wevs_ActorOverlapWanted(&all, 0), "a group1 boat ashore is tested against the actors");
+    CHECK(!Wevs_ActorOverlapWanted(&all, 1), "the boat aboard is not");
+    Wevs_SelectRenderStates(&all, 0, 30, &point, 1);
     CHECK(a->flattened, "group1 yields to an overlapping actor");
-    Wevs_SelectRenderStates(&all, 1, 0, actor, point);
+    Wevs_SelectRenderStates(&all, 1, 0, &point, 1);
     CHECK(a->render_visible && !a->flattened, "aboard never flattens under actor or budget");
 
     /* Where the local player stands: ashore after Init, aboard what it is

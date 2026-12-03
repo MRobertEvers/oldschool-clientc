@@ -235,18 +235,13 @@ World_WireScenePut(
 void
 World_WireSceneGet(
     struct ToriDraw_WireIn* in,
-    struct World* world,
-    WorldWire_RemapFn remap,
-    WorldWire_SoundIdsFn sound_ids,
-    void* userdata)
+    struct World* world)
 {
     int n;
     int count;
 
     assert(in);
     assert(world);
-    assert(remap);
-    assert(sound_ids);
     assert(world->entities.scenery.active_count == 0);
     assert(world->scenery_info.count == 0);
 
@@ -327,18 +322,11 @@ World_WireSceneGet(
     for( int i = 0; i < count; i++ )
     {
         struct World_AreaSound sound;
-        int ids = 0;
 
         ToriDraw_WireGet(in, &sound, sizeof(sound));
+        /* The writer's pointer means nothing here: the reader attaches its
+         * own config's ids (World_WireSceneGet's note). */
         sound.sound_ids = NULL;
-        if( sound.sound_id_count > 0 )
-        {
-            sound.sound_ids = sound_ids(userdata, sound.loc_id, &ids);
-            /* The config this scene's loc was built from, as the reader's
-             * scene holds it: the same record. */
-            assert(sound.sound_ids);
-            assert(ids == sound.sound_id_count);
-        }
         World_AddAreaSound(world, &sound);
     }
 
@@ -367,11 +355,6 @@ World_WireSceneGet(
         assert(info_plus1 >= 0);
         assert(info_plus1 <= world->scenery_info.count);
         rec->info = info_plus1 > 0 ? world->scenery_info.entries[info_plus1 - 1] : NULL;
-        if( world->entities.scenery.nodes[i].active && rec->element_id >= 0 )
-        {
-            rec->element_id = remap(userdata, rec->element_id);
-            assert(rec->element_id >= 0);
-        }
     }
 
     world_wire_pool_get(in, &world->entities.terrain);
@@ -380,11 +363,6 @@ World_WireSceneGet(
         struct WorldEntity_Terrain* rec = World_EntityPoolAt(&world->entities.terrain, i);
 
         ToriDraw_WireGet(in, rec, sizeof(*rec));
-        if( world->entities.terrain.nodes[i].active && rec->element_id >= 0 )
-        {
-            rec->element_id = remap(userdata, rec->element_id);
-            assert(rec->element_id >= 0);
-        }
     }
 
     world->scenery_changed_count = 0;

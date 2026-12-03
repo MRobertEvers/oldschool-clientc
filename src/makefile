@@ -5820,7 +5820,8 @@ test-sailing-paint-order: $(OBJ_DIR)
 .PHONY: test-wev-visibility
 test-wev-visibility: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/wev_visibility_test $(TORIMEM_SRCS) \
-		world/test/wev_visibility_test.c world/wev.c -lm
+		world/test/wev_visibility_test.c $(WORLD_MODULE_SRCS) features/features.c \
+		$(TORIDRAW_DIR)/graphics/shared_tables.c -lm
 	./$(OBJ_DIR)/wev_visibility_test
 
 # The model tests link no platform, so they deliberately exercise the internal
@@ -6576,9 +6577,23 @@ check-cs2-yield:
 check-cs2-asset-waits:
 	@python3 $(REPO_ROOT)/tools/cs2_asset_waits_audit.py
 
-check-world-deps:
+# The world module, whole: src/world and src/world/map, and the only code
+# outside them they may reach (the memory groups, the feature table, toridraw's
+# trig tables -- tools/world_deps_audit.py's allowed set).
+WORLD_MODULE_SRCS = $(wildcard world/*.c world/map/*.c)
+WORLD_MODULE_DEPS = $(TORIMEM_SRCS) features/features.c $(TORIDRAW_DIR)/graphics/shared_tables.c
+
+# The module linked alone, with no dead-code strip: every symbol it names must
+# be its own or an allowed dependency's (world/test/world_module_test.c).
+.PHONY: test-world-module
+test-world-module: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/world_module_test \
+		world/test/world_module_test.c $(WORLD_MODULE_SRCS) $(WORLD_MODULE_DEPS) -lm
+	./$(OBJ_DIR)/world_module_test
+
+check-world-deps: test-world-module
 	@python3 $(REPO_ROOT)/tools/world_deps_audit.py . | tail -1 | grep -q "^total 0$$" \
-		&& echo "check-world-deps: PASS (src/world reaches no painter, scene, builder or App)" \
+		&& echo "check-world-deps: PASS (src/world links alone, reaches no painter, scene, builder or App, and takes no callback)" \
 		|| (python3 $(REPO_ROOT)/tools/world_deps_audit.py . && echo "check-world-deps: FAIL" && exit 1)
 
 check-pt-switch:

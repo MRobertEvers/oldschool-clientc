@@ -150,7 +150,7 @@ app_world_frame(
      * expires the instant the clock moves again. The walk below is a no-op
      * when no entity is live, which is the boot case this gate covers.
      */
-    Wevs_Frame(&app->wevs, frame_cycles, app_wev_terrain_height, app);
+    Wevs_Frame(&app->wevs, frame_cycles, &app->worldviews);
     /* The bob rides the same clock Wevs_Frame just advanced. */
     app_wev_advance_bobs(app);
 

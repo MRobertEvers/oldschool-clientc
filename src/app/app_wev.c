@@ -31,10 +31,6 @@ app_wev_ground_below(
     int x,
     int z,
     int level);
-static bool
-app_wev_actor_overlaps(
-    void* userdata,
-    const struct Wev* wev);
 static void
 app_wev_decide_flatten(struct App* app);
 static void
@@ -265,38 +261,6 @@ app_sailing_register_arrows(
             1,
             0);
     }
-}
-
-/* WevHeightFn: terrain under a hull, for the world-entity interpolator.
- *
- * Two things separate this from app_world_height. The sample belongs to the
- * view the boat floats IN (the root for a boat, a carrier's deck later), not
- * to app->world by assumption. And a Wev transform is absolute root-world fine
- * units off the wire, while every World samples its heightmap in scene-local
- * units — feeding the absolute value straight in puts every real boat outside
- * [0,scene_size) and the out-of-scene guard flattens it to y 0. */
-int
-app_wev_terrain_height(
-    void* userdata,
-    int view_id,
-    int world_x,
-    int world_z,
-    int level)
-{
-    struct App* app = (struct App*)userdata;
-    struct Worldview* view;
-
-    assert(app);
-    view = WorldviewRegistry_Get(&app->worldviews, view_id);
-    /* Every live view owns a World (WorldviewRegistry_Register asserts it);
-     * whether that World has a heightmap yet is the loaded-or-not question
-     * World_HeightAt answers. */
-    assert(view->world);
-    return World_HeightAt(
-        view->world,
-        world_x - (view->world->_base_tile_x << 7),
-        world_z - (view->world->_base_tile_z << 7),
-        level);
 }
 
 /* --- SAILING_PLAN C3: world entities in the painter ---------------------- */
@@ -1079,18 +1043,44 @@ app_wev_order_parent_ground(struct App* app)
     }
 }
 
-static bool
-app_wev_actor_overlaps(
-    void* userdata,
-    const struct Wev* wev)
+static void
+app_wev_actor_footprint_push(
+    struct App* app,
+    int* count,
+    int x,
+    int z,
+    int size)
 {
-    struct App* app = userdata;
+    if( *count == app->wev_actor_footprint_cap )
+    {
+        int cap = app->wev_actor_footprint_cap ? app->wev_actor_footprint_cap * 2 : 256;
+
+        app->wev_actor_footprints = ToriMem_Realloc(
+            ToriMem_Scene(), app->wev_actor_footprints, (size_t)cap * sizeof(*app->wev_actor_footprints));
+        assert(app->wev_actor_footprints);
+        app->wev_actor_footprint_cap = cap;
+    }
+    app->wev_actor_footprints[(*count)++] = (struct WevActorFootprint){ .x = x, .z = z, .size = size };
+}
+
+/*
+ * The actors a hull may not be drawn flat over (method2832's overlap test):
+ * every drawn player, and every drawn npc whose type has an option, at its
+ * root-frame position in absolute fine units. Into app->wev_actor_footprints;
+ * returns the count.
+ */
+static int
+app_wev_actor_footprints(struct App* app)
+{
+    struct World* root;
+    struct World_EntityPool* pool;
+    int count = 0;
+
     assert(app);
-    assert(wev);
-    struct World* root = app->world;
+    root = app->world;
     if( !root )
-        return false;
-    struct World_EntityPool* pool = &root->entities.player;
+        return 0;
+    pool = &root->entities.player;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
          i = World_EntityPoolNext(pool, i) )
     {
@@ -1099,8 +1089,7 @@ app_wev_actor_overlaps(
             continue;
         int x = (int)player->draw_position.x, z = (int)player->draw_position.z;
         app_wev_actor_root_fine(app, &player->view_placement, &x, &z);
-        if( Wev_OverlapsActor(wev, x + root->_base_tile_x * 128, z + root->_base_tile_z * 128, 1) )
-            return true;
+        app_wev_actor_footprint_push(app, &count, x + root->_base_tile_x * 128, z + root->_base_tile_z * 128, 1);
     }
     pool = &root->entities.npc;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
@@ -1119,26 +1108,23 @@ app_wev_actor_overlaps(
             continue;
         int x = (int)npc->draw_position.x, z = (int)npc->draw_position.z;
         app_wev_actor_root_fine(app, &npc->view_placement, &x, &z);
-        if( Wev_OverlapsActor(
-                wev,
-                x + root->_base_tile_x * 128,
-                z + root->_base_tile_z * 128,
-                npc->size > 0 ? npc->size : 1) )
-            return true;
+        app_wev_actor_footprint_push(
+            app, &count, x + root->_base_tile_x * 128, z + root->_base_tile_z * 128, npc->size > 0 ? npc->size : 1);
     }
-    return false;
+    return count;
 }
 
 static void
 app_wev_decide_flatten(struct App* app)
 {
     assert(app);
+    int aboard = Wevs_AboardView(&app->wevs);
+    /* The actors are gathered only on a frame a hull is tested against them:
+     * on most frames, and on every frame away from the sea, none is. */
+    int actor_count = Wevs_ActorOverlapWanted(&app->wevs, aboard) ? app_wev_actor_footprints(app) : 0;
+
     Wevs_SelectRenderStates(
-        &app->wevs,
-        Wevs_AboardView(&app->wevs),
-        app->host.world_entity_draw_limit,
-        app_wev_actor_overlaps,
-        app);
+        &app->wevs, aboard, app->host.world_entity_draw_limit, app->wev_actor_footprints, actor_count);
     for( int id = 1; id < WORLDVIEW_MAX; ++id )
         if( Wevs_IsLive(&app->wevs, id) && WorldviewRegistry_IsLive(&app->worldviews, id) )
         {

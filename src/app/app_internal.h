@@ -3303,14 +3303,6 @@ app_sailing_send_heading(
     struct App* app,
     int heading);
 
-int
-app_wev_terrain_height(
-    void* userdata,
-    int view_id,
-    int world_x,
-    int world_z,
-    int level);
-
 void
 app_wev_register_pseudo_locs(
     void* userdata,

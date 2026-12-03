@@ -7,10 +7,16 @@ npcs by id; it does not reach the renderer, the painter, the cache, the world
 builder or the App. Its outputs are events and journals, its inputs data the
 App hands it before a cycle (docs: the World Module Boundaries plan).
 
-Two checks, every file under src/world (tests excluded):
+Three checks, every file under src/world (tests excluded):
 
   1. no #include of a header outside the module's allowed set;
-  2. no function-pointer field in `struct World`, and no World_Set*Fn setter.
+  2. no function-pointer field in `struct World`, and no World_Set*Fn setter;
+  3. no function-pointer type or parameter in any of its headers: nothing
+     outside the module hands it code to call back (CALLBACK_OK names the
+     module-internal exceptions).
+
+`make -C src check-world-deps` also links the module alone
+(test-world-module): a call out of it fails there even when no header says so.
 
 A KNOWN entry is a violation the plan has not removed yet: it is listed, not
 counted. Remove its line when the step that ends it lands. Run from src/makefile
@@ -37,6 +43,12 @@ FORBIDDEN_HINT = ("painters/", "engine/", "render/", "app/", "app.h", "toridraw_
 # Violations a plan has yet to remove: (file, text) -> the step that ends it.
 # Empty since the World Module Boundaries plan landed; a new entry needs one.
 KNOWN = {
+}
+
+# Function pointers in src/world headers that are not a way back out of the
+# module: (header, name) -> why.
+CALLBACK_OK = {
+    ("world/map/action_plan.h", "lt"): "lua_sort's comparator: the module's own sort, its callers are its own",
 }
 
 hits = []
@@ -87,6 +99,25 @@ for line in body.split("\n"):
     src = re.match(r"\s*struct\s+World_SeqSource\s+(\w+)\s*;", line)
     if src:
         report(("struct World", src.group(1)), "world/world.h: struct World field %s is a getter vtable" % src.group(1))
+
+# 3. function-pointer types and parameters in the module's headers
+for d, dirs, files in os.walk(world):
+    if os.path.basename(d) == "test":
+        dirs[:] = []
+        continue
+    for f in sorted(files):
+        if not f.endswith(".h"):
+            continue
+        p = os.path.join(d, f)
+        rel = os.path.relpath(p, root)
+        text = open(p, encoding="utf-8", errors="replace").read()
+        text = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+        text = re.sub(r"//[^\n]*", "", text)
+        for n, line in enumerate(text.split("\n"), 1):
+            for fp in re.finditer(r"\(\s*\*\s*(\w+)\s*\)\s*\(", line):
+                if (rel, fp.group(1)) in CALLBACK_OK:
+                    continue
+                report((rel, fp.group(1)), "%s:%d: function pointer %s" % (rel, n, fp.group(1)))
 
 for k in known:
     print(k)
