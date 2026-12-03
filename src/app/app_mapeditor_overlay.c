@@ -25,6 +25,7 @@
 #include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanels.h"
 #include "engine/world_builder/edit/world_edit.h"
+#include "engine/world_builder/scenery_element.h"
 
 /* ---- the editor's previews: what the next click will touch ----------------- */
 
@@ -1647,7 +1648,7 @@ app_overlay_build_editor_selection(struct App* app)
     if( panel->sel_kind == EDITOR_SELECTION_LOC )
     {
         struct WorldEntity_Scenery* scenery =
-            World_SceneryGetByElementId(app->world, panel->sel_element_id);
+            SceneryElement_Get(app->world, panel->sel_element_id);
 
         /* A reshape/swap deleted the element this selection pointed at (a loc
          * change is delete + add, and the add is async). Re-find the NEW

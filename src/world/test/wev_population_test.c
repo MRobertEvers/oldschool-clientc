@@ -3,6 +3,7 @@
 #include "world/world.h"
 #include "painters/painters.h"
 #include "toridraw_types.h"
+#include "engine/world_builder/scenery_element.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,8 +27,8 @@ int main(void)
     World_NpcSpawn(world,902,123,0,4,4,1,idle);
     World_SpotanimSpawn(world,903,0,5,5,0,0,0,30);
     char actions[5][32]={{0}};
-    World_SceneryRegister(world,904,4321,7,7,0,1,1,10,0,0,"Mast",(const char(*)[32])actions,1);
-    struct WorldEntity_Scenery* loc=World_SceneryGetByElementId(world,904);assert(loc);
+    World_SceneryRegister(world, SceneryElement_Slot(904), 904,4321,7,7,0,1,1,10,0,0,"Mast",(const char(*)[32])actions,1);
+    struct WorldEntity_Scenery* loc=SceneryElement_Get(world,904);assert(loc);
     /* A runtime LOC_ADD_CHANGE spawn, flagged as the builder flags one
      * (world_scenery.u.c): the entry AND the world's count, which the cycle
      * reads before it walks the pool for them. */

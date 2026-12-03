@@ -38,6 +38,7 @@
 #include "mem/torirs_mem.h"
 #include "app/app_internal.h"
 #include "editor/loc_editor_selection.h"
+#include "engine/world_builder/scenery_element.h"
 
 /** The loc editor panel's chrome handles: the panel, its four readout rows and
  *  its eight buttons. Ids the chrome hands back, nothing more. */
@@ -402,7 +403,7 @@ app_loc_editor_select_element(
 
     if( !app->world )
         return;
-    scenery = World_SceneryGetByElementId(app->world, element_id);
+    scenery = SceneryElement_Get(app->world, element_id);
     if( !scenery )
         return;
     {

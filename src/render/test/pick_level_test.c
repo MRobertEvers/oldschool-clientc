@@ -39,6 +39,7 @@
 #include "world/world_pickset.h"
 #include "world/worldview.h"
 #include "world/wev.h"
+#include "engine/world_builder/scenery_element.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -97,7 +98,7 @@ static void test_boat_click_modes(void)
     World_ResetScene(root,50,50,64); World_SetLoadComplete(root,true);
     World_ResetScene(deck,480,800,8); World_SetLoadComplete(deck,true);
     char ops[5][32] = {"Steer"};
-    World_SceneryRegister(deck,777,4242,3,4,1,1,1,10,0,0,"Helm",
+    World_SceneryRegister(deck, SceneryElement_Slot(777), 777,4242,3,4,1,1,1,10,0,0,"Helm",
                           (const char(*)[32])ops,1);
     struct WorldviewRegistry views = {0};
     views.views[1].live = true; views.views[1].world = deck;
@@ -215,8 +216,7 @@ main(void)
         struct World_PickSet pickset;
         struct ToriRS_PickResult result;
         /* interactive = 0: a wall, which is what most of the scene is. */
-        CHECK(World_SceneryRegister(
-                  world, /* element */ 70, /* loc */ 900, /* x */ 8, /* z */ 9, /* level */ 0,
+        CHECK(World_SceneryRegister(world, SceneryElement_Slot(/* element */ 70), /* element */ 70, /* loc */ 900, /* x */ 8, /* z */ 9, /* level */ 0,
                   /* size */ 1, 1, /* shape */ 0, /* angle */ 0, /* force_approach */ 0,
                   "Wall", actions, /* interactive */ 0) >= 0,
               "the fixture wall registers");
@@ -247,13 +247,11 @@ main(void)
          * a LinkBelow column, parked by the build on paint level 0, and clicked
          * by a player standing on level 0. Registered interactive, because that
          * is what a loc carrying "Pass" is. */
-        CHECK(World_SceneryRegister(
-                  world, /* element */ 71, /* loc */ 32755, bridge_x, bridge_z, /* level */ 1,
+        CHECK(World_SceneryRegister(world, SceneryElement_Slot(/* element */ 71), /* element */ 71, /* loc */ 32755, bridge_x, bridge_z, /* level */ 1,
                   /* size */ 1, 1, /* shape */ 10, /* angle */ 0, /* force_approach */ 0,
                   "Barrier", actions, /* interactive */ 1) >= 0,
               "the fixture barrier registers");
-        CHECK(World_SceneryRegister(
-                  world, /* element */ 72, /* loc */ 32755, flat_x, flat_z, /* level */ 1,
+        CHECK(World_SceneryRegister(world, SceneryElement_Slot(/* element */ 72), /* element */ 72, /* loc */ 32755, flat_x, flat_z, /* level */ 1,
                   /* size */ 1, 1, /* shape */ 10, /* angle */ 0, /* force_approach */ 0,
                   "Barrier", actions, /* interactive */ 1) >= 0,
               "the fixture upper-storey loc registers");

@@ -17,8 +17,6 @@ int World_TerrainElementAt(struct World* w, int x, int z, int level)
 { (void)w; (void)x; (void)z; (void)level; return ground_element; }
 struct WorldEntity_NPC* World_NpcGetByElementId(struct World* w, int id, int* idx)
 { (void)w; (void)id; (void)idx; return NULL; }
-struct WorldEntity_Scenery* World_SceneryGetByElementId(struct World* w, int id)
-{ (void)w; (void)id; return NULL; }
 /* Widget model draws never happen here; the frame links against it anyway. */
 struct UITreeModelRenderCache;
 struct ToriDraw_ModelHandle UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene,

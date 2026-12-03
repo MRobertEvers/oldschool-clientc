@@ -8,6 +8,7 @@
 
 #include "app/app_internal.h"
 #include "editor/loc_editor_selection.h"
+#include "engine/world_builder/scenery_element.h"
 
 /**
  * Directions sampled around a projected mesh when reducing it to a hull.
@@ -1877,7 +1878,7 @@ app_watch_ghost_label(struct App* app)
     }
     case WORLD_PICK_SCENERY:
     {
-        struct WorldEntity_Scenery* scenery = World_SceneryGetByElementId(app->world, hit->element_id);
+        struct WorldEntity_Scenery* scenery = SceneryElement_Get(app->world, hit->element_id);
         kind = "loc";
         id = scenery ? scenery->loc_id : -1;
         break;

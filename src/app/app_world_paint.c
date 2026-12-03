@@ -7,6 +7,7 @@
  */
 
 #include "app/app_internal.h"
+#include "engine/world_builder/scenery_element.h"
 
 /* Private to this unit, declared up front so definition order is free. */
 static int
@@ -740,7 +741,7 @@ app_world_paint(struct App* app)
                 struct WorldEntity_Scenery* sc;
                 if( c->_bf_kind != PNTR_CMD_ELEMENT )
                     continue;
-                sc = World_SceneryGetByElementId(app->world, painter_command_element_id(c));
+                sc = SceneryElement_Get(app->world, painter_command_element_id(c));
                 if( !sc )
                     continue;
                 if( sc->grid_position.x < x0 - 8 || sc->grid_position.x > x1 + 8 ||

@@ -1,4 +1,5 @@
 #include "world_builder.h"
+#include "engine/world_builder/scenery_element.h"
 #include "mem/torirs_mem.h"
 #include "toridraw_element_id.h"
 

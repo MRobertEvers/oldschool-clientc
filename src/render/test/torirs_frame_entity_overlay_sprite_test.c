@@ -50,14 +50,6 @@ World_NpcGetByElementId(struct World* world, int element_id, int* out_index)
     return NULL;
 }
 
-struct WorldEntity_Scenery*
-World_SceneryGetByElementId(struct World* world, int element_id)
-{
-    (void)world;
-    (void)element_id;
-    return NULL;
-}
-
 static int failures;
 
 #define CHECK(condition, message)                                                        \

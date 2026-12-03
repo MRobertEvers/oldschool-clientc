@@ -73,6 +73,7 @@
 #include "torirsmaped/torirs_maped.h"
 #include "varp/varp_manager.h"
 #include "world/world.h"
+#include "engine/world_builder/scenery_element.h"
 
 #include <rscache.h>
 #include <toridraw.h>
@@ -485,7 +486,7 @@ painter_ref_check(
 
     if( ElementId_Kind(ElementId_FromRaw(entity)) != TORIDRAW_ELEMENT_KIND_SCENERY )
         return;
-    sc = World_SceneryGetByElementId(world, entity);
+    sc = SceneryElement_Get(world, entity);
     level = sc ? World_LocPaintLevel(world, sc->grid_position.x, sc->grid_position.z, sc->grid_position.level) : -1;
     if( sc && level == paint_level && sc->grid_position.x == ax && sc->grid_position.z == az )
         return;
@@ -1334,7 +1335,7 @@ lu_ref_of_element(
     int element_id,
     struct Editor_LocRef* out)
 {
-    struct WorldEntity_Scenery* sc = World_SceneryGetByElementId(lu->m->world, element_id);
+    struct WorldEntity_Scenery* sc = SceneryElement_Get(lu->m->world, element_id);
     if( !sc )
         return 0;
     Editor_LocRefAt(out, sq->map_x * 64 + (sc->grid_position.x - World_ToSceneX(lu->m->world, sq->map_x, 0)),
@@ -1556,7 +1557,7 @@ loc_undo_phase(
             n = Editor_LocOpsDelete(&ed->doc, &ref, 1, cmds, 1, &result);
             CHECK(n == 1 && lu_apply(&lu, cmds, n, "delete loc") == 1, "locs 3: delete by element applies");
             CHECK(lu_world_has(&lu, sq, &gone, NULL) == 0, "locs 3: the world no longer draws it");
-            CHECK(World_SceneryGetByElementId(m->world, element) == NULL, "locs 3: its element is gone");
+            CHECK(SceneryElement_Get(m->world, element) == NULL, "locs 3: its element is gone");
             Editor_Undo(ed);
             lu_step(&lu);
             {

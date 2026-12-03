@@ -7,7 +7,6 @@
 #include "entity_pathing.h"
 /* The scenery pool is keyed by scene element index for now; see
  * World_SceneryRegister. */
-#include "toridraw_element_id.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -2324,6 +2323,7 @@ World_SceneryNoteChanged(
 int
 World_SceneryRegister(
     struct World* world,
+    int slot,
     int element_id,
     int loc_id,
     int scene_x,
@@ -2342,12 +2342,12 @@ World_SceneryRegister(
     if( element_id < 0 || loc_id < 0 )
         return -1;
 
-    /* The slot IS the element index, so the lookup below is an identity
-     * check and not a search. Same arrangement the terrain pool already
-     * uses (World_TerrainRegister, via a tile index). */
+    /* The caller's slot (the builder's: the element index, so its lookup by
+     * element is an identity check -- scenery_element.h). */
+    assert(slot >= 0);
     struct World_EntityPool* pool = &world->entities.scenery;
-    int idx = ToriDraw_ElementIndexOfRaw(element_id);
-    if( idx < 0 || !World_EntityPoolEnsureSlot(pool, idx) )
+    int idx = slot;
+    if( !World_EntityPoolEnsureSlot(pool, idx) )
         return -1;
 
     struct WorldEntity_Scenery* scenery = World_EntityPoolAt(pool, idx);
@@ -2376,29 +2376,6 @@ World_SceneryRegister(
     scenery->painter_wall_side = 0;
     world_scenery_journal_push(world, WORLD_SCENERY_PLACED, idx);
     return idx;
-}
-
-struct WorldEntity_Scenery*
-World_SceneryGetByElementId(
-    struct World* world,
-    int element_id)
-{
-    struct World_EntityPool* pool = &world->entities.scenery;
-    struct WorldEntity_Scenery* scenery;
-    int const idx = ToriDraw_ElementIndexOfRaw(element_id);
-
-    assert(world);
-
-    /* The scenery pool is indexed by the element index, so this is an
-     * identity check: is that slot live, and is the entity in it still
-     * the one this id names? A freed-and-reused slot fails the second
-     * test, which is why both are here rather than just the first. */
-    if( idx < 0 || idx >= pool->count || !World_EntityPoolIsActive(pool, idx) )
-        return NULL;
-    scenery = World_EntityPoolGet(pool, idx);
-    if( !scenery || scenery->element_id != element_id )
-        return NULL;
-    return scenery;
 }
 
 struct WorldEntity_NPC*
@@ -2527,20 +2504,16 @@ World_RegisterSceneryPick(
     if( world->scenery_pick_count >= WORLD_SCENERY_PICK_MAX )
         return;
 
-    struct WorldEntity_Scenery* scenery = World_SceneryGetByElementId(world, element_id);
     int scenery_index = -1;
-    if( scenery )
+    struct World_EntityPool* pool = &world->entities.scenery;
+    /* tree-walk-exempt: test-only registration, never on a frame */
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
     {
-        struct World_EntityPool* pool = &world->entities.scenery;
-        for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-             i = World_EntityPoolNext(pool, i) )
+        struct WorldEntity_Scenery* s = World_EntityPoolGet(pool, i);
+        if( s->element_id == element_id )
         {
-            struct WorldEntity_Scenery* s = World_EntityPoolGet(pool, i);
-            if( s == scenery )
-            {
-                scenery_index = i;
-                break;
-            }
+            scenery_index = i;
+            break;
         }
     }
 

@@ -9,6 +9,7 @@
 #include "app/app_internal.h"
 #include "platform/platform_web_telemetry.h"
 #include "net/proto/proto_out.h"
+#include "engine/world_builder/scenery_element.h"
 
 /* Private to this unit, declared up front so definition order is free. */
 static bool
@@ -258,7 +259,7 @@ app_clientop_subject_from_element(
     }
     case RS_CLIENTOP_LOC:
     {
-        struct WorldEntity_Scenery* loc = World_SceneryGetByElementId(app->world, element_id);
+        struct WorldEntity_Scenery* loc = SceneryElement_Get(app->world, element_id);
         if( !loc )
             return false;
         out->type = loc->loc_id;
@@ -758,7 +759,7 @@ app_clientop_menu_build(
         }
         case UI_MINIMENU_PICK_SCENERY:
         {
-            struct WorldEntity_Scenery* loc = World_SceneryGetByElementId(app->world, opt->pick.id);
+            struct WorldEntity_Scenery* loc = SceneryElement_Get(app->world, opt->pick.id);
             if( !loc )
                 continue;
             kind = RS_CLIENTOP_LOC;
@@ -2610,7 +2611,7 @@ app_minimenu_run_option(
             struct World* loc_world =
                 opt.pick.view_id != 0 ? app_minimenu_view_world(app, opt.pick.view_id) : app->world;
             struct WorldEntity_Scenery* scenery =
-                loc_world ? World_SceneryGetByElementId(loc_world, opt.pick.id) : NULL;
+                loc_world ? SceneryElement_Get(loc_world, opt.pick.id) : NULL;
 
             if( scenery )
                 APP_NET_SEND(app, net_out_oploc6(app->net->rev, app->net->random_out, _nsbuf,
@@ -2638,7 +2639,7 @@ app_minimenu_run_option(
             struct World* loc_world =
                 opt.pick.view_id != 0 ? app_minimenu_view_world(app, opt.pick.view_id) : app->world;
             struct WorldEntity_Scenery* scenery =
-                loc_world ? World_SceneryGetByElementId(loc_world, opt.pick.id) : NULL;
+                loc_world ? SceneryElement_Get(loc_world, opt.pick.id) : NULL;
             if( scenery )
             {
                 struct ToriRS_Location* loc =

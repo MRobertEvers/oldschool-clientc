@@ -74,6 +74,7 @@
 
 #include "lauxlib.h"
 #include "lua.h"
+#include "engine/world_builder/scenery_element.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -1458,7 +1459,7 @@ DrivePointer_OpAvailable(
     }
     if( kind == DRIVE_PICK_LOC )
     {
-        struct WorldEntity_Scenery* loc = World_SceneryGetByElementId(app->world, element_id);
+        struct WorldEntity_Scenery* loc = SceneryElement_Get(app->world, element_id);
         if( !loc || !loc->info )
             return DRIVE_NOT_FOUND;
         *out_available = loc->info->actions[slot].name[0] != '\0';
@@ -1610,7 +1611,7 @@ drive_pointer_element_pressable(struct App* app, enum DrivePickKind kind, int el
     }
     else if( kind == DRIVE_PICK_LOC )
     {
-        struct WorldEntity_Scenery* loc = World_SceneryGetByElementId(app->world, element_id);
+        struct WorldEntity_Scenery* loc = SceneryElement_Get(app->world, element_id);
         if( !loc )
             return 1;
         tx = loc->grid_position.x;
@@ -2253,7 +2254,7 @@ drive_pointer_world_use(
     }
     else if( kind == DRIVE_PICK_LOC )
     {
-        struct WorldEntity_Scenery* loc = World_SceneryGetByElementId(app->world, element_id);
+        struct WorldEntity_Scenery* loc = SceneryElement_Get(app->world, element_id);
         if( !loc )
             return DRIVE_NOT_FOUND;
         pick.kind = UI_MINIMENU_PICK_SCENERY;

@@ -41,6 +41,7 @@
 #include "mem/torirs_mem.h"
 #include "app/app_internal.h"
 #include "editor/hover_footprint.h"
+#include "engine/world_builder/scenery_element.h"
 
 struct AppToolHoverFootprint
 {
@@ -191,7 +192,7 @@ app_tool_hover_footprint_world_overlay(
         if( hit->type == WORLD_PICK_SCENERY )
         {
             struct WorldEntity_Scenery* scenery =
-                World_SceneryGetByElementId(app->world, hit->element_id);
+                SceneryElement_Get(app->world, hit->element_id);
             if( scenery )
                 app_overlay_outline_scenery(app, scenery);
         }

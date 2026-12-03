@@ -36,7 +36,6 @@ FORBIDDEN_HINT = ("painters/", "engine/", "render/", "app/", "app.h", "toridraw_
 
 # Violations the plan still has to remove: (file, text) -> the step that ends it.
 KNOWN = {
-    ("world/world.c", "toridraw_element_id.h"): "step 9: scenery keyed by its own slot",
     ("world/worldview.c", "engine/world_builder/world_builder.h"): "WorldView moves to the bridge",
 }
 

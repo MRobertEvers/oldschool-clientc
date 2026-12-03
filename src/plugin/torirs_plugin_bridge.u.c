@@ -6059,7 +6059,7 @@ app_plugin_world_op(struct App* app, enum DrivePickKind kind, int element_id, in
     }
     case DRIVE_PICK_LOC:
     {
-        struct WorldEntity_Scenery* loc = World_SceneryGetByElementId(app->world, element_id);
+        struct WorldEntity_Scenery* loc = SceneryElement_Get(app->world, element_id);
         if( !loc )
             return 0;
         pick.kind = UI_MINIMENU_PICK_SCENERY;
@@ -6326,7 +6326,7 @@ app_plugin_world_walk_near(struct App* app, enum DrivePickKind kind, int element
     }
     case DRIVE_PICK_LOC:
     {
-        struct WorldEntity_Scenery* loc = World_SceneryGetByElementId(app->world, element_id);
+        struct WorldEntity_Scenery* loc = SceneryElement_Get(app->world, element_id);
         if( !loc )
             return 0;
         return app_try_move_loc(

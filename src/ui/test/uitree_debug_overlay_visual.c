@@ -96,14 +96,6 @@ World_TerrainElementAt(struct World* world, int x, int z, int level)
     return -1;
 }
 
-struct WorldEntity_Scenery*
-World_SceneryGetByElementId(struct World* world, int element_id)
-{
-    (void)world;
-    (void)element_id;
-    return NULL;
-}
-
 struct WorldEntity_NPC*
 World_NpcGetByElementId(struct World* world, int element_id, int* out_index)
 {

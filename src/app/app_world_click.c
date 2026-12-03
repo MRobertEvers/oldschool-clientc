@@ -8,6 +8,7 @@
  */
 
 #include "app/app_internal.h"
+#include "engine/world_builder/scenery_element.h"
 
 /*
  * What an interaction click does to the map flag, before the server answers.
@@ -717,7 +718,7 @@ app_try_move_loc(
     int tile_z,
     int ctrl_held)
 {
-    struct WorldEntity_Scenery const* scenery = World_SceneryGetByElementId(app->world, element_id);
+    struct WorldEntity_Scenery const* scenery = SceneryElement_Get(app->world, element_id);
     struct CollisionApproach approach;
 
     if( !scenery )
@@ -823,7 +824,7 @@ app_world_pick_finish(
             /* Loc id/name/footprint turn an element id into something you can look up in the
              * cache — the difference between "element 4345 draws late" and "the plinth is a
              * separate 1x1 loc one tile nearer than the statue". */
-            struct WorldEntity_Scenery* scenery = World_SceneryGetByElementId(
+            struct WorldEntity_Scenery* scenery = SceneryElement_Get(
                 app->world, app->world_views.frame->world_pickset.items[i].element_id);
             TORIRS_LOG(
                 "world_pick:  [%d] element=%d type=%d tile=%d,%d,%d loc=%d size=%dx%d "

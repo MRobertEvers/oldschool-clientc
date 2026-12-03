@@ -8,6 +8,7 @@
  */
 
 #include "app/app_internal.h"
+#include "engine/world_builder/scenery_element.h"
 
 /* The bridge counts its own hot paths and mirrors one Porcelain constant, and
  * it is a translation unit of its own now rather than a fragment of app.c, so

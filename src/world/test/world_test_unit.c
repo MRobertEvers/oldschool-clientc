@@ -6,6 +6,7 @@
 
 #include "entity_objstack.h"
 #include "entity_scenery.h"
+#include "engine/world_builder/scenery_element.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -866,14 +867,14 @@ test_scenery(void)
 
     struct World* world = World_TestMakeReady(64);
     char actions[5][32] = { "Examine", "Open", "", "", "" };
-    int idx = World_SceneryRegister(world, 70, 900, 4, 5, 0, 1, 1, 0, 0, 0, "Door", actions, 1);
+    int idx = World_SceneryRegister(world, SceneryElement_Slot(70), 70, 900, 4, 5, 0, 1, 1, 0, 0, 0, "Door", actions, 1);
     TEST_ASSERT(idx >= 0, "scenery register");
 
-    struct WorldEntity_Scenery* sc = World_SceneryGetByElementId(world, 70);
+    struct WorldEntity_Scenery* sc = SceneryElement_Get(world, 70);
     TEST_ASSERT(sc && sc->loc_id == 900, "get by element");
     TEST_ASSERT(strcmp(sc->info->name, "Door") == 0, "name");
     TEST_ASSERT(strcmp(sc->info->actions[0].name, "Examine") == 0, "action0");
-    TEST_ASSERT(World_SceneryGetByElementId(world, 999) == NULL, "miss");
+    TEST_ASSERT(SceneryElement_Get(world, 999) == NULL, "miss");
 
     World_RegisterSceneryPick(world, 70, 900);
     TEST_ASSERT(world->scenery_pick_count == 1, "pick count");
@@ -1896,7 +1897,7 @@ test_rebuild_shift(void)
      * static elements are freed + reallocated by the builder). Loc-change
      * records also survive (Client-TS locChanges). */
     int sceneryidx =
-        World_SceneryRegister(world, 70, 900, 4, 5, 0, 1, 1, 0, 0, 0, "Door", actions, 1);
+        World_SceneryRegister(world, SceneryElement_Slot(70), 70, 900, 4, 5, 0, 1, 1, 0, 0, 0, "Door", actions, 1);
     TEST_ASSERT(sceneryidx >= 0, "scenery register");
     int loc_kept = world->loc_change_count;
     World_ResetScene(world, 51, 52, 104);

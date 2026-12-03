@@ -8,6 +8,7 @@
 #include "world/world.h"
 #include "world/wev.h"
 #include "world/world_pickset.h"
+#include "engine/world_builder/scenery_element.h"
 
 #include <datatypes/dat2_config_loc.h>
 
@@ -1375,7 +1376,7 @@ RS_Minimenu_AddWorldRows(
             if( pick_world )
             {
                 struct WorldEntity_Scenery* scenery =
-                    World_SceneryGetByElementId(pick_world, picked->element_id);
+                    SceneryElement_Get(pick_world, picked->element_id);
                 if( scenery )
                     add_scenery_rows(
                         menu, sel, pick_world, scenery, picked, ctx->locedit_active,

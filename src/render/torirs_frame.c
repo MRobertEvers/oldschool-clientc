@@ -20,6 +20,7 @@
 #include "log/torirs_log.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
+#include "engine/world_builder/scenery_element.h"
 
 static void
 frame_queue(
@@ -1789,7 +1790,7 @@ emit_loc_debug(
         if( miss_key[slot_idx] == element_id )
             return;
 
-        scenery = World_SceneryGetByElementId(frame->world, element_id);
+        scenery = SceneryElement_Get(frame->world, element_id);
         if( !scenery || scenery->loc_id != want_loc )
         {
             miss_key[slot_idx] = element_id;
@@ -1990,7 +1991,7 @@ frame_only_loc_allows(
         return true;
     if( cmd_kind != PNTR_CMD_ELEMENT )
         return false; /* terrain and pick-only commands */
-    sc = World_SceneryGetByElementId(world, element_id);
+    sc = SceneryElement_Get(world, element_id);
     if( !sc )
         return false;
     for( int i = 0; i < g_only_loc_count; i++ )
@@ -2624,7 +2625,7 @@ try_emit_world_draw_model(
                 {
                     struct WorldEntity_Scenery* sc =
                         cmd->_bf_kind == PNTR_CMD_ELEMENT
-                            ? World_SceneryGetByElementId(view_world, element_id) : NULL;
+                            ? SceneryElement_Get(view_world, element_id) : NULL;
                     /* cmd= is the painters_index of this command — the unit
                      * TORIRS_PAINT_LIMIT caps at, so a cap of cmd+1 draws up
                      * to and including this line. */

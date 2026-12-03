@@ -29,6 +29,7 @@
 #include "torirsmaped/torirs_maped.h"
 #include "ui/uitree_debug_overlay.h"
 #include "world/world.h"
+#include "engine/world_builder/scenery_element.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -725,7 +726,7 @@ panel_loc_ref_pointed(
             struct WorldEntity_Scenery* scenery;
             if( hit->type != WORLD_PICK_SCENERY || hit->view_id != 0 )
                 continue;
-            scenery = World_SceneryGetByElementId(app->world, hit->element_id);
+            scenery = SceneryElement_Get(app->world, hit->element_id);
             if( !scenery || scenery->grid_position.level != level )
                 continue;
             if( scenery->shape != RSCACHE_LOC_SHAPE_FLOOR_DECORATION )
@@ -782,7 +783,7 @@ Editor_PanelSelectLoc(
 
     if( !app->world || !panel->ui )
         return;
-    scenery = World_SceneryGetByElementId(app->world, element_id);
+    scenery = SceneryElement_Get(app->world, element_id);
     if( !scenery )
         return;
     if( !panel_scene_to_world(app, scenery->grid_position.x, scenery->grid_position.z, &world_x, &world_z) )
@@ -1040,7 +1041,7 @@ Editor_PanelDeleteLocByElement(
     assert(app);
     if( !panel->ui || !app->world || !app->map_editor )
         return 0;
-    scenery = World_SceneryGetByElementId(app->world, element_id);
+    scenery = SceneryElement_Get(app->world, element_id);
     if( !scenery )
         return 0;
     if( !panel_scene_to_world(app, scenery->grid_position.x, scenery->grid_position.z, &world_x, &world_z) )

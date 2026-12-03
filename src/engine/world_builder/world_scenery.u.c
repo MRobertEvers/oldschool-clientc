@@ -566,7 +566,7 @@ scenery_record_runtime_wall(
     struct WorldEntity_Scenery* scenery;
     if( !builder->scenery_runtime_spawn || element_id < 0 )
         return;
-    scenery = World_SceneryGetByElementId(builder->world, element_id);
+    scenery = SceneryElement_Get(builder->world, element_id);
     if( scenery )
     {
         scenery->painter_wall_ab = wall_ab;
@@ -587,7 +587,7 @@ scenery_record_runtime_ground_decor(
     struct WorldEntity_Scenery* scenery;
     if( !builder->scenery_runtime_spawn || element_id < 0 )
         return;
-    scenery = World_SceneryGetByElementId(builder->world, element_id);
+    scenery = SceneryElement_Get(builder->world, element_id);
     if( scenery )
         scenery->painter_ground_decor = 1;
 }
@@ -1362,6 +1362,7 @@ scenery_load_model(
          * there would misreport the placed loc. */
         pool_idx = World_SceneryRegister(
             world,
+            SceneryElement_Slot(element_id),
             element_id,
             map_tile->loc_id,
             scene_x,

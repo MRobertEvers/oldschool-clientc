@@ -1135,9 +1135,13 @@ World_SceneryInfoIntern(
     struct World* world,
     struct WorldEntity_SceneryInfo const* probe);
 
+/** Place a loc's scenery in pool `slot`, chosen by the caller (the world
+ *  builder: the element's own index, engine/world_builder/scenery_element.h).
+ *  `element_id` is stored as is; World never decodes it. Returns the slot. */
 int
 World_SceneryRegister(
     struct World* world,
+    int slot,
     int element_id,
     int loc_id,
     int scene_x,
@@ -1151,11 +1155,6 @@ World_SceneryRegister(
     char const* name,
     char const actions[5][32],
     int interactive);
-
-struct WorldEntity_Scenery*
-World_SceneryGetByElementId(
-    struct World* world,
-    int element_id);
 
 /** Pool walk by the server's own slot number — the id space faceEntity uses.
  * Returns NULL for an unsynced/unknown slot. */

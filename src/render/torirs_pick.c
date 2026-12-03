@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "log/torirs_log.h"
+#include "engine/world_builder/scenery_element.h"
 
 /* Entity picks report the entity's own tile. Players (including local) are
  * pickable so a tile-occupancy winner can expand co-located stackmates into
@@ -73,7 +74,7 @@ pick_classify_element(
 
     if( kind == TORIDRAW_ELEMENT_KIND_SCENERY || kind == TORIDRAW_ELEMENT_KIND_NONE )
     {
-        struct WorldEntity_Scenery* scenery = World_SceneryGetByElementId(world, element_id);
+        struct WorldEntity_Scenery* scenery = SceneryElement_Get(world, element_id);
         if( scenery )
         {
             /* LocType.active gate: the reference negates a non-active loc's
@@ -199,7 +200,7 @@ pick_debug_dump(
         int loc_id = -1;
         if( p->type == WORLD_PICK_SCENERY )
         {
-            struct WorldEntity_Scenery* sc = World_SceneryGetByElementId(world, p->element_id);
+            struct WorldEntity_Scenery* sc = SceneryElement_Get(world, p->element_id);
             if( sc )
                 loc_id = sc->loc_id;
         }
@@ -385,7 +386,7 @@ ToriRS_PickHitsClassifyViews(
                         vw && pick_classify_element(vw, hit->element_id, &t, &tx, &tz, &tl);
 
                     struct WorldEntity_Scenery* sc =
-                        vw ? World_SceneryGetByElementId(vw, hit->element_id) : NULL;
+                        vw ? SceneryElement_Get(vw, hit->element_id) : NULL;
 
                     fprintf(stderr,
                             "world_pick: view fallthrough el=0x%x view=%d vw=%p "

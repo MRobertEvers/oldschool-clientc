@@ -18,6 +18,7 @@
 #include "world_pickset.h"
 
 #include "game/rs_player_ops.h"
+#include "engine/world_builder/scenery_element.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -1606,8 +1607,7 @@ test_deck_scenery_pick_resolves_through_view_world(void)
     snprintf(actions[0], sizeof(actions[0]), "Steer");
     g_deck_world = deck;
     TEST_ASSERT(
-        World_SceneryRegister(
-            deck, 777, 4242, 5, 6, 1, 1, 1, /* shape scenery */ 10, 0, 0, "Helm",
+        World_SceneryRegister(deck, SceneryElement_Slot(777), 777, 4242, 5, 6, 1, 1, 1, /* shape scenery */ 10, 0, 0, "Helm",
             (char const(*)[32])actions, 1) >= 0,
         "deck helm loc registered in the view world");
 
