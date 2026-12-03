@@ -1292,11 +1292,20 @@ app_world_rebuild_read_element(
         {
             int64_t const key = World_ArenaKey(world, ToriDraw_WireGetI64(in) & APP_WR_STORE_KEY_MASK);
 
-            /* SHARED_FIRST publishes the model the parts carry; every SHARED
-             * after it, in this world, holds that one. */
+            /* SHARED_FIRST carries the model: the first in its PART (each part
+             * names its keys again, so a later part may carry one an earlier
+             * part published in this world -- then this world's entry is held
+             * and the copy freed). Every SHARED holds this world's entry. */
             if( kind == 3 )
-                hnd = ToriDraw_SharedModelStorePublish(
-                    shared_models, key, ToriDraw_ModelHandleOwned(ToriDraw_WireModelGet(in)));
+            {
+                struct ToriDraw_Model* model = ToriDraw_WireModelGet(in);
+
+                hnd = ToriDraw_SharedModelStoreAcquire(shared_models, key);
+                if( hnd.kind == TORIDRAWMK_NONE )
+                    hnd = ToriDraw_SharedModelStorePublish(shared_models, key, ToriDraw_ModelHandleOwned(model));
+                else
+                    ToriDraw_ModelFree(model);
+            }
             else
                 hnd = ToriDraw_SharedModelStoreAcquire(shared_models, key);
             assert(hnd.kind == TORIDRAWMK_MODEL_SHARED);
