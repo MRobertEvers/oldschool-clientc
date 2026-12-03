@@ -9,6 +9,20 @@
 #include "toridraw_math.h"
 #include "toridraw_types.h"
 
+/* n / d for a positive int d, in 32 bits whenever n fits in one -- every
+ * point inside a scene -- and in 64 only past that. The same truncating
+ * quotient either way; on ARMv7 a 64-bit divide is __aeabi_ldivmod ->
+ * __divmoddi4 -> __udivmoddi4, three calls where the 32-bit one is one, and
+ * an entity overlay asks this twice per entity per frame. */
+static inline int64_t
+torirs_world_projection_div(int64_t n, int d)
+{
+    assert(d > 0);
+    if( n >= INT32_MIN && n <= INT32_MAX )
+        return (int32_t)n / d;
+    return n / d;
+}
+
 /**
  * Pure camera-relative world-point projection shared by App overlays and the
  * deterministic UITree redraw harness.
@@ -75,8 +89,8 @@ ToriRS_WorldProjectPoint(
         scale = TORIDRAW_PROJECTION_SCALE_DEFAULT;
 
     {
-        int64_t const sx = (int64_t)dx * scale / dz;
-        int64_t const sy = (int64_t)dy * scale / dz;
+        int64_t const sx = torirs_world_projection_div((int64_t)dx * scale, dz);
+        int64_t const sy = torirs_world_projection_div((int64_t)dy * scale, dz);
         /* Millions of pixels off the viewport is not a point on it. */
         if( sx < -(1 << 24) || sx > (1 << 24) || sy < -(1 << 24) || sy > (1 << 24) )
             return 0;
