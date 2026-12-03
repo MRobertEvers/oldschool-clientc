@@ -1319,6 +1319,8 @@ PlatformWindow_PollCommands(struct PlatformWindow* p, struct ToriRS_CmdBus* bus)
                 phase = TORIRS_TOUCH_BEGAN;
             else if( ev.action == PLATFORM_ANDROID_TOUCH_UP )
                 phase = TORIRS_TOUCH_ENDED;
+            else if( ev.action == PLATFORM_ANDROID_TOUCH_CANCEL )
+                phase = TORIRS_TOUCH_CANCELLED;
 
             /* Mapped HERE, not where the event was posted: the placement that
              * decides the mapping belongs to the frame thread and can change
@@ -1343,8 +1345,11 @@ PlatformWindow_PollCommands(struct PlatformWindow* p, struct ToriRS_CmdBus* bus)
                     __android_log_print(
                         ANDROID_LOG_INFO,
                         ANDROID_LOG_TAG,
-                        "touch: surface=%d,%d window=%dx%d canvas=%dx%d "
+                        "touch: %s surface=%d,%d window=%dx%d canvas=%dx%d "
                         "box=%d,%d %dx%d -> canvas=%d,%d",
+                        ev.action == PLATFORM_ANDROID_TOUCH_DOWN   ? "down"
+                        : ev.action == PLATFORM_ANDROID_TOUCH_UP ? "up"
+                                                                 : "cancel",
                         ev.x, ev.y, ww, wh, p->width, p->height,
                         box.x, box.y, box.w, box.h, cx, cy);
                 }

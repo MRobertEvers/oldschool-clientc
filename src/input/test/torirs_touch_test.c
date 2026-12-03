@@ -214,6 +214,29 @@ main(void)
     CHECK(seen.up_x == 100 + TORIRS_TOUCH_SLOP + 4 && seen.up_y == 80, "released where it lifted, not tapped at the landing");
     CHECK(seen.moves > 0, "but the pointer still followed it");
 
+    /* ---- a finger the system took is never a click ---- */
+    /* Android's ACTION_CANCEL and a browser's touchcancel: an edge swipe that
+     * brought the system bars in, a back gesture. Ending it as a lift tapped
+     * whatever stone was under it. */
+    CmdBus_Init(&bus);
+    ToriRS_TouchReset(&touch);
+    ToriRS_TouchEvent(&touch, &bus, TORIRS_TOUCH_BEGAN, 1, 100, 80, 0);
+    ToriRS_TouchEvent(&touch, &bus, TORIRS_TOUCH_CANCELLED, 1, 100, 80, 60);
+    drain(&bus, &seen);
+    CHECK(seen.downs == 0 && seen.ups == 0, "a cancelled tap presses nothing");
+    ToriRS_TouchEvent(&touch, &bus, TORIRS_TOUCH_BEGAN, 2, 300, 80, 100);
+    ToriRS_TouchEvent(&touch, &bus, TORIRS_TOUCH_MOVED, 2, 300 - TORIRS_TOUCH_SLOP - 30, 80, 130);
+    drain(&bus, &seen);
+    CHECK(seen.downs == 1, "a swipe the system had not yet taken was a drag");
+    ToriRS_TouchEvent(&touch, &bus, TORIRS_TOUCH_CANCELLED, 2, 300 - TORIRS_TOUCH_SLOP - 60, 80, 160);
+    drain(&bus, &seen);
+    CHECK(seen.downs == 0 && seen.ups == 1, "its cancel lets the button go and presses nothing");
+    CHECK(seen.up_x == 300 && seen.up_y == 80, "where the finger landed, not where the system took it");
+    CHECK(touch.count == 0, "and the finger is gone");
+    ToriRS_TouchTick(&touch, &bus, TORIRS_TOUCH_HOLD_MS + 500);
+    drain(&bus, &seen);
+    CHECK(seen.downs == 0, "no long press fires for a cancelled finger");
+
     /* ---- inside the slop it is still a tap ---- */
     CmdBus_Init(&bus);
     ToriRS_TouchReset(&touch);

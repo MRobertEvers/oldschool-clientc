@@ -73,6 +73,9 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
     private static final int TOUCH_DOWN = 0;
     private static final int TOUCH_MOVE = 1;
     private static final int TOUCH_UP = 2;
+    /** The system took the finger: it ends and is never a click
+     *  (PLATFORM_ANDROID_TOUCH_CANCEL). */
+    private static final int TOUCH_CANCEL = 3;
 
     /*
      * Must match enum ToriRS_CmdNetworkKind in src/cmd/cmdbus.h, for the same
@@ -948,6 +951,86 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
                 (int)(windowY - surfaceOrigin[1]));
     }
 
+    /*
+     * A swipe in from the screen's edge while the bars are hidden.
+     *
+     * Under immersive-sticky the system shows the transient bars for that
+     * swipe AND hands the whole gesture to the app as an ordinary DOWN, MOVEs
+     * and UP (Android 12 emulator and Android 5.1, 2026-12-03). Forwarded as
+     * it came, the client took it for a drag from the edge: the LEFT button
+     * went down where the finger landed and came up where it lifted, and a
+     * stone under either end ran (Emotes opened; Tap-to-drop toggled).
+     *
+     * So a first finger that lands in the edge band while the bars are hidden
+     * is held back for a moment. Lifted where it landed, it is a tap and goes
+     * through as one (DOWN and UP together: the client clicks where it
+     * landed). Kept still for EDGE_HOLD_MS, it is a press and goes through
+     * from there (the long press and a slow drag still work). Travelling past
+     * the touch slop first, it was the system's swipe: nothing of it reaches
+     * the client. A tap on the minimap or the right-column stones, which sit
+     * in the band, lands exactly as before.
+     */
+    private static final long EDGE_HOLD_MS = 150;
+    /** The immersive swipe's start band when the system names none (API < 29,
+     *  or a navigation mode with no gesture inset on that edge), in dp: the
+     *  system's own system_gestures_start_threshold. */
+    private static final int EDGE_BAND_DP = 24;
+    private boolean edgeHeld;
+    private boolean edgeSwallow;
+    private int edgePointerId;
+    private float edgeDownX;
+    private float edgeDownY;
+    private final Runnable edgeRelease = new Runnable()
+    {
+        @Override
+        public void run()
+        {
+            if( !edgeHeld )
+                return;
+            edgeHeld = false;
+            readSurfaceOrigin();
+            touchToSurface(TOUCH_DOWN, edgePointerId, edgeDownX, edgeDownY);
+        }
+    };
+
+    private boolean systemBarsHidden()
+    {
+        return systemUiVisibility >= 0 && (systemUiVisibility & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) != 0;
+    }
+
+    /** Is this window point inside the band an edge swipe starts from? */
+    private boolean inSystemEdgeBand(float x, float y)
+    {
+        View decor = getWindow().getDecorView();
+        int w = decor.getWidth();
+        int h = decor.getHeight();
+        if( w <= 0 || h <= 0 )
+            return false;
+        int band = (int)(EDGE_BAND_DP * getResources().getDisplayMetrics().density + 0.5f);
+        int left = band, top = band, right = band, bottom = band;
+        if( Build.VERSION.SDK_INT >= 29 )
+        {
+            WindowInsets wi = decor.getRootWindowInsets();
+            if( wi != null )
+            {
+                android.graphics.Insets g = wi.getSystemGestureInsets();
+                left = Math.max(left, g.left);
+                top = Math.max(top, g.top);
+                right = Math.max(right, g.right);
+                bottom = Math.max(bottom, g.bottom);
+            }
+        }
+        return x < left || y < top || x >= w - right || y >= h - bottom;
+    }
+
+    private void edgeReset()
+    {
+        edgeHeld = false;
+        edgeSwallow = false;
+        if( rootLayout != null )
+            rootLayout.removeCallbacks(edgeRelease);
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent event)
     {
@@ -955,14 +1038,75 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
 
         readSurfaceOrigin();
 
+        if( action == MotionEvent.ACTION_DOWN )
+        {
+            edgeReset();
+            surfaceView.requestFocus();
+            if( rootLayout != null && systemBarsHidden() && inSystemEdgeBand(event.getX(), event.getY()) )
+            {
+                edgeHeld = true;
+                edgePointerId = event.getPointerId(0);
+                edgeDownX = event.getX();
+                edgeDownY = event.getY();
+                rootLayout.postDelayed(edgeRelease, EDGE_HOLD_MS);
+                return true;
+            }
+        }
+
+        /* The system's swipe: nothing of it is the client's. */
+        if( edgeSwallow )
+        {
+            if( action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL )
+            {
+                android.util.Log.i("torirs", "touch: edge swipe from " + (int)edgeDownX + "," + (int)edgeDownY
+                        + " kept from the game");
+                edgeReset();
+            }
+            return true;
+        }
+
+        if( edgeHeld )
+        {
+            if( action == MotionEvent.ACTION_MOVE )
+            {
+                int i = event.findPointerIndex(edgePointerId);
+                if( i >= 0 )
+                {
+                    float dx = event.getX(i) - edgeDownX;
+                    float dy = event.getY(i) - edgeDownY;
+                    float slop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
+                    if( dx * dx + dy * dy > slop * slop )
+                    {
+                        edgeHeld = false;
+                        edgeSwallow = true;
+                        rootLayout.removeCallbacks(edgeRelease);
+                    }
+                }
+                return true;
+            }
+            if( action == MotionEvent.ACTION_CANCEL )
+            {
+                edgeReset();
+                return true;
+            }
+            /* Lifted where it landed, or a second finger joined: the held
+             * press goes through first, from where it landed. */
+            rootLayout.removeCallbacks(edgeRelease);
+            edgeHeld = false;
+            touchToSurface(TOUCH_DOWN, edgePointerId, edgeDownX, edgeDownY);
+            if( action == MotionEvent.ACTION_UP )
+            {
+                touchToSurface(TOUCH_UP, edgePointerId, edgeDownX, edgeDownY);
+                return true;
+            }
+        }
+
         switch( action )
         {
         case MotionEvent.ACTION_DOWN:
         case MotionEvent.ACTION_POINTER_DOWN:
         {
             int i = event.getActionIndex();
-            if( action == MotionEvent.ACTION_DOWN )
-                surfaceView.requestFocus();
             touchToSurface(TOUCH_DOWN, event.getPointerId(i), event.getX(i), event.getY(i));
             return true;
         }
@@ -997,10 +1141,11 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
         case MotionEvent.ACTION_CANCEL:
         {
             /* The gesture was taken over by something else (a system gesture,
-             * a notification pull). Every finger must be ended, or the C side
-             * keeps tracking contacts that will never be lifted. */
+             * a notification pull). Every finger is ended as CANCELLED, never
+             * as a lift: a lift is a click on whatever is under it. */
+            android.util.Log.i("torirs", "touch: ACTION_CANCEL, " + event.getPointerCount() + " finger(s)");
             for( int i = 0; i < event.getPointerCount(); i++ )
-                touchToSurface(TOUCH_UP, event.getPointerId(i), event.getX(i), event.getY(i));
+                touchToSurface(TOUCH_CANCEL, event.getPointerId(i), event.getX(i), event.getY(i));
             return true;
         }
         default:

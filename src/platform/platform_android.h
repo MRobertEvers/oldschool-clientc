@@ -245,7 +245,13 @@ enum PlatformAndroid_TouchAction
 {
     PLATFORM_ANDROID_TOUCH_DOWN = 0,
     PLATFORM_ANDROID_TOUCH_MOVE,
-    PLATFORM_ANDROID_TOUCH_UP
+    PLATFORM_ANDROID_TOUCH_UP,
+    /* ACTION_CANCEL, and a swipe in from the edge that brought the hidden
+     * system bars in (ClientActivity decides that): the finger ends and is
+     * never a click. An APK older than this sends UP for both; a game pack
+     * older than this reads 3 as a MOVE and the finger is reused by the next
+     * DOWN -- either way round no click, so the JNI ABI is unchanged. */
+    PLATFORM_ANDROID_TOUCH_CANCEL
 };
 
 /** One finger, in surface pixels. `pointer_id` is Android's, and only has to be

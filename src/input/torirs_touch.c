@@ -680,7 +680,7 @@ ToriRS_TouchEvent(
         return;
     }
 
-    /* ENDED */
+    /* ENDED or CANCELLED */
     /* The lifting finger's last position is already in: its travel since
      * the tick goes out with the gesture it ends. */
     if( touch->gesture_frames && touch->count >= 2 )
@@ -691,7 +691,14 @@ ToriRS_TouchEvent(
     /* Before the drag's button is let go: which button it held is part of
      * what the gesture was. */
     touch_report_end(touch, finger, canvas_x, canvas_y, now_ms);
-    touch_release_drag(touch, bus, canvas_x, canvas_y);
+    if( phase == TORIRS_TOUCH_CANCELLED )
+    {
+        touch_release_drag(touch, bus, finger->start_x, finger->start_y);
+        /* Taken by the system: it chose nothing. */
+        finger->dragging = 1;
+    }
+    else
+        touch_release_drag(touch, bus, canvas_x, canvas_y);
     /*
      * A tap is a click, and so is the lift after a long press: the press
      * opened the minimenu under the finger, the finger slid to a row, and

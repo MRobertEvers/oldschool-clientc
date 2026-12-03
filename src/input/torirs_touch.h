@@ -130,7 +130,13 @@ enum ToriRS_TouchPhase
 {
     TORIRS_TOUCH_BEGAN,
     TORIRS_TOUCH_MOVED,
-    TORIRS_TOUCH_ENDED
+    TORIRS_TOUCH_ENDED,
+    /** The system took the finger (Android's ACTION_CANCEL, a browser's
+     *  touchcancel: an edge swipe, the bars, a back gesture). It ends like
+     *  ENDED but is never a click: no tap, no lift-click after a long press,
+     *  and a drag's button is let go where the finger LANDED, so a widget
+     *  that took the press gets it back where it gave it. */
+    TORIRS_TOUCH_CANCELLED
 };
 
 struct ToriRS_TouchFinger

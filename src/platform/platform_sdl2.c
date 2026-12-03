@@ -3262,6 +3262,33 @@ sdl_web_system_edge_finger(
     return 1;
 }
 
+/*
+ * A touch the browser took: touchcancel (an edge back-swipe, the pull that
+ * shows the URL bar or leaves fullscreen, a system gesture). SDL's emscripten
+ * backend ends it as an ordinary SDL_FINGERUP, which the touch policy took for
+ * a lift -- a click on whatever was under it. The page notes each cancelled
+ * identifier in the capture phase on the document, which runs before the
+ * canvas listener SDL queues the FINGERUP from, so by the time the event is
+ * drained here the note is there to read. A touchstart forgets its id, so a
+ * reused identifier never inherits an old cancel. SDL's fingerId on the web is
+ * the Touch's identifier.
+ */
+EM_JS(int, web_touch_was_cancelled, (int id), {
+    let set = globalThis.torirsTouchCancelled;
+    if (!set) {
+        set = globalThis.torirsTouchCancelled = new Set();
+        const note = (e) => { for (const t of e.changedTouches) set.add(t.identifier); };
+        const forget = (e) => { for (const t of e.changedTouches) set.delete(t.identifier); };
+        document.addEventListener('touchcancel', note, { capture: true, passive: true });
+        document.addEventListener('touchstart', forget, { capture: true, passive: true });
+        return 0;
+    }
+    if (!set.has(id))
+        return 0;
+    set.delete(id);
+    return 1;
+});
+
 EM_JS(void, web_plugin_corner_yield, (int yield), {
     if (typeof globalThis.torirsPluginCornerYield === 'function')
         globalThis.torirsPluginCornerYield(yield !== 0);
@@ -5144,6 +5171,18 @@ PlatformWindow_PollCommands(
                 phase = TORIRS_TOUCH_BEGAN;
             else if( event.type == SDL_FINGERUP )
                 phase = TORIRS_TOUCH_ENDED;
+#if defined(TORIRS_PLATFORM_WEB)
+            /* The first call installs the page's listeners, so it is made on
+             * every DOWN too. */
+            if( event.type != SDL_FINGERMOTION &&
+                web_touch_was_cancelled((int)event.tfinger.fingerId) &&
+                event.type == SDL_FINGERUP )
+            {
+                phase = TORIRS_TOUCH_CANCELLED;
+                if( getenv("TORIRS_TOUCH_DEBUG") )
+                    fprintf(stderr, "touch: cancel finger %d\n", (int)event.tfinger.fingerId);
+            }
+#endif
             /* A finger came or went: the pinch's next gesture event measures
              * afresh rather than scaling against another pair's spread, and
              * the touchpad's gesture frames end (another count of fingers is
