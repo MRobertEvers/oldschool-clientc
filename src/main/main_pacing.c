@@ -496,6 +496,7 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
          * stays the wait and not the work. Not in a frame-locked run: its
          * floor already ran the queue to a standstill, and slack measured
          * on the wall clock is the machine's to give. */
+        uint64_t const slack_begin_us = PlatformWindow_TicksUs();
         if( !App_FrameLocked() )
             MainPacing_GiveBackgroundSlack(host, wait_until_ms);
         pace_begin_us = PlatformWindow_TicksUs();
@@ -517,7 +518,14 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         {
             uint64_t const pace_end_us = PlatformWindow_TicksUs();
             TORIRS_PERF_CARRY(TORIRS_PERF_STAGE_PACE, (pace_end_us - pace_begin_us) * 1000u);
-            ToriRS_Pacer_NoteFrame(&host->pacing.frame_pacer, pace_end_us, pace_end_us - pace_begin_us);
+            /* The pacer is told the slack, not the sleep: what the
+             * background queue was given was the frame's to give, and it
+             * stops at the deadline. Measured from after it, a frame whose
+             * slack the queue had used read as "did not fit", so 40 frames of
+             * a busy background queue (a world job's window) could drop a
+             * phone to 33 ms with frames that fit (Moto X, 2026-12-03: the
+             * threaded rebuild tripped it, the inline one did not). */
+            ToriRS_Pacer_NoteFrame(&host->pacing.frame_pacer, pace_end_us, pace_end_us - slack_begin_us);
         }
     }
 #else

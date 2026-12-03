@@ -3,6 +3,7 @@
 #include "log/torirs_log.h"
 
 #include <assert.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -33,6 +34,10 @@ ToriRS_Pacer_Init(
                      atoi(getenv("TORIRS_PACER_ADAPT")) == 0);
     pacer->adapt_behind = 0;
     pacer->adapt_ahead = 0;
+    pacer->retry_at_us = 0;
+    pacer->probation_until_us = 0;
+    pacer->retry_backoff_ms = TORIRS_PACER_RETRY_MS;
+    pacer->probation = 0;
 }
 
 int
@@ -57,6 +62,28 @@ ToriRS_Pacer_SetCapFps(struct ToriRS_Pacer* pacer, int fps)
 }
 
 /*
+ * At the fallback budget, and the retry is due: try the base budget again,
+ * on probation (struct ToriRS_Pacer retry_*). The work a fallback frame
+ * reports cannot say whether a base-period frame would fit -- it carries the
+ * extra logic ticks a longer period runs -- so the only sure answer is to
+ * try. True when it switched.
+ */
+static bool
+pacer_retry_due(struct ToriRS_Pacer* pacer, uint64_t now_us)
+{
+    if( pacer->retry_at_us == 0u || now_us < pacer->retry_at_us )
+        return false;
+    pacer->draw_period_ms = pacer->period_ms;
+    pacer->adapt_ahead = 0;
+    pacer->adapt_behind = 0;
+    pacer->probation = 1;
+    pacer->probation_until_us = now_us + (uint64_t)TORIRS_PACER_PROBATION_MS * 1000u;
+    pacer->retry_at_us = 0u;
+    TORIRS_ERR("pacer: trying %d ms frames again\n", pacer->period_ms);
+    return true;
+}
+
+/*
  * Move the draw budget to match what this machine can actually do.
  *
  * The signal is the wait itself, which is the one number that already
@@ -70,9 +97,14 @@ ToriRS_Pacer_SetCapFps(struct ToriRS_Pacer* pacer, int fps)
  * current, larger budget is being met, which a machine at 24 ms would satisfy
  * at 33 ms and then immediately miss at 20 ms. That asymmetry is what stops
  * the budget oscillating between the two rates.
+ *
+ * But that test alone is a trap: a fallback frame runs more logic ticks than
+ * a base one, so its work can stay over the bar after the scene got cheap
+ * again. The timed retry (pacer_retry_due) is the way back that does not
+ * depend on it; its backoff is what keeps a truly heavy scene from flapping.
  */
 static void
-pacer_adapt(struct ToriRS_Pacer* pacer, uint64_t wait_us)
+pacer_adapt(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_t wait_us)
 {
     int const base = pacer->period_ms;
 
@@ -81,16 +113,38 @@ pacer_adapt(struct ToriRS_Pacer* pacer, uint64_t wait_us)
     if( TORIRS_PACER_FALLBACK_PERIOD_MS <= base )
         return; /* nothing to fall back to */
 
+    /* A base-period try that has held for the whole probation: the next
+     * fall-back starts the backoff over. */
+    if( pacer->probation && pacer->draw_period_ms <= base && now_us >= pacer->probation_until_us )
+    {
+        pacer->probation = 0;
+        pacer->retry_backoff_ms = TORIRS_PACER_RETRY_MS;
+    }
+
     if( wait_us < 1000u )
     {
         /* Did not fit: the deadline was already behind us. */
         pacer->adapt_ahead = 0;
         if( pacer->draw_period_ms >= TORIRS_PACER_FALLBACK_PERIOD_MS )
+        {
+            pacer_retry_due(pacer, now_us);
             return;
+        }
         if( ++pacer->adapt_behind < TORIRS_PACER_ADAPT_FRAMES )
             return;
         pacer->draw_period_ms = TORIRS_PACER_FALLBACK_PERIOD_MS;
         pacer->adapt_behind = 0;
+        /* A try of the base budget that could not hold: wait longer before
+         * the next one, so a scene that truly costs more than the base does
+         * not flap between the two rates. */
+        if( pacer->probation )
+        {
+            pacer->retry_backoff_ms *= 2;
+            if( pacer->retry_backoff_ms > TORIRS_PACER_RETRY_MAX_MS )
+                pacer->retry_backoff_ms = TORIRS_PACER_RETRY_MAX_MS;
+            pacer->probation = 0;
+        }
+        pacer->retry_at_us = now_us + (uint64_t)pacer->retry_backoff_ms * 1000u;
         TORIRS_ERR("pacer: cannot hold %d ms frames; drawing every %d ms "
             "(~%d fps) so the wait can give the CPU back. The world still "
             "ticks at %d ms. TORIRS_PACER_ADAPT=0 to pin it.\n",
@@ -100,6 +154,8 @@ pacer_adapt(struct ToriRS_Pacer* pacer, uint64_t wait_us)
 
     pacer->adapt_behind = 0;
     if( pacer->draw_period_ms <= base )
+        return;
+    if( pacer_retry_due(pacer, now_us) )
         return;
 
     /* Room to spare only counts if the work would fit the BASE budget. */
@@ -116,6 +172,7 @@ pacer_adapt(struct ToriRS_Pacer* pacer, uint64_t wait_us)
         return;
     pacer->draw_period_ms = base;
     pacer->adapt_ahead = 0;
+    pacer->retry_at_us = 0u;
     TORIRS_ERR("pacer: frames fit %d ms again; drawing every %d ms\n",
         base, base);
 }
@@ -127,7 +184,7 @@ ToriRS_Pacer_NoteFrame(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_t wai
 
     /* Before the trace gate: the budget adapts whether or not anyone asked
      * for a trace. */
-    pacer_adapt(pacer, wait_us);
+    pacer_adapt(pacer, now_us, wait_us);
 
     if( !pacer->trace )
         return;

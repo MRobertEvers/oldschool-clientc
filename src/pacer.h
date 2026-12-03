@@ -69,7 +69,14 @@ enum
      * the client to 30 fps for the rest of the session, short enough that
      * walking into a heavy scene is answered within a second.
      */
-    TORIRS_PACER_ADAPT_FRAMES = 40
+    TORIRS_PACER_ADAPT_FRAMES = 40,
+
+    /* The timed retry of the base budget (struct ToriRS_Pacer retry_*): first
+     * after 3 s at the fallback, doubling on each try that fails within the
+     * probation, never more than a minute apart. */
+    TORIRS_PACER_RETRY_MS = 3000,
+    TORIRS_PACER_RETRY_MAX_MS = 60000,
+    TORIRS_PACER_PROBATION_MS = 10000
 };
 
 struct ToriRS_Pacer
@@ -103,6 +110,20 @@ struct ToriRS_Pacer
     int adapt;
     int adapt_behind; /* consecutive frames that did not fit */
     int adapt_ahead;  /* consecutive frames with room to spare */
+    /*
+     * The timed retry of the base budget. A frame at the fallback period runs
+     * ~1.65 logic ticks, so its work overstates what a base-period frame
+     * costs and the "room to spare" test alone could leave a phone at 30 fps
+     * for good after one slow stretch (Moto X, 2026-12-03: work 19-20 ms at
+     * 33 ms, 15-17 ms at 20 ms, the same scene). At `retry_at_us` the base
+     * budget is tried again; a try that drops back within
+     * TORIRS_PACER_PROBATION_MS doubles `retry_backoff_ms` (up to
+     * TORIRS_PACER_RETRY_MAX_MS), one that holds resets it.
+     */
+    uint64_t retry_at_us;
+    uint64_t probation_until_us;
+    int retry_backoff_ms;
+    int probation;
 
     /* GameShell state. Unused by TORIRS_PACER_DEADLINE. */
     uint64_t otim[TORIRS_PACER_OTIM_COUNT];

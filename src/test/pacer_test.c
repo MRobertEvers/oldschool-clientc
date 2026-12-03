@@ -327,6 +327,81 @@ test_slack_end(void)
     TEST_ASSERT(ToriRS_Pacer_SlackEndUs(1000000, 20000, 0, 1020000) == 0, "a frame at its period has no slack");
 }
 
+/*
+ * The adaptive draw budget on a synthetic frame series. `work_us` is what a
+ * frame costs; the wait is whatever is left of the current draw period. A
+ * frame at the fallback period carries ~1.65 logic ticks, which the series
+ * models as `fallback_extra_us` of extra work -- the reason the "room to
+ * spare" test alone could never bring a phone back (Moto X, 2026-12-03).
+ */
+static int
+adapt_run(struct ToriRS_Pacer* pacer, uint64_t* now_us, int ms, uint64_t work_us, uint64_t fallback_extra_us,
+    int* periods_20, int* switches)
+{
+    int frames = 0;
+    uint64_t const end = *now_us + (uint64_t)ms * 1000u;
+    int last = ToriRS_Pacer_DrawPeriodMs(pacer);
+    while( *now_us < end )
+    {
+        int const period = ToriRS_Pacer_DrawPeriodMs(pacer);
+        uint64_t const budget = (uint64_t)period * 1000u;
+        uint64_t const work = work_us + (period > 20 ? fallback_extra_us : 0u);
+        uint64_t const wait = work >= budget ? 0u : budget - work;
+        *now_us += work + wait;
+        ToriRS_Pacer_NoteFrame(pacer, *now_us, wait);
+        if( periods_20 && ToriRS_Pacer_DrawPeriodMs(pacer) == 20 )
+            (*periods_20)++;
+        if( switches && ToriRS_Pacer_DrawPeriodMs(pacer) != last )
+            (*switches)++;
+        last = ToriRS_Pacer_DrawPeriodMs(pacer);
+        frames++;
+    }
+    return frames;
+}
+
+static void
+test_adapt_recovers_after_burst(void)
+{
+    struct ToriRS_Pacer pacer;
+    uint64_t now = 1000000u;
+    ToriRS_Pacer_Init(&pacer, TORIRS_PACER_DEADLINE, 20, 0);
+    pacer.adapt = 1;
+    adapt_run(&pacer, &now, 1000, 15000u, 0u, NULL, NULL);
+    TEST_ASSERT(ToriRS_Pacer_DrawPeriodMs(&pacer) == 20, "a 15 ms scene holds 20 ms");
+    /* A rebuild window: 3 s of 28 ms frames. */
+    adapt_run(&pacer, &now, 3000, 28000u, 0u, NULL, NULL);
+    TEST_ASSERT(ToriRS_Pacer_DrawPeriodMs(&pacer) == 33, "a 3 s burst of 28 ms frames falls back to 33 ms");
+    /* Then 16 ms of work at 20 ms -- 20 ms at 33 ms, its extra ticks: the
+     * "room to spare" test never passes; the retry must bring it back. */
+    adapt_run(&pacer, &now, 4000, 16000u, 4000u, NULL, NULL);
+    TEST_ASSERT(ToriRS_Pacer_DrawPeriodMs(&pacer) == 20, "back at 20 ms within 4 s of the burst ending");
+    {
+        int at20 = 0;
+        int frames = adapt_run(&pacer, &now, 20000, 16000u, 4000u, &at20, NULL);
+        TEST_ASSERT(at20 == frames, "and it stays there");
+    }
+}
+
+static void
+test_adapt_heavy_scene_does_not_flap(void)
+{
+    struct ToriRS_Pacer pacer;
+    uint64_t now = 1000000u;
+    int switches = 0;
+    int at20 = 0;
+    int frames;
+    ToriRS_Pacer_Init(&pacer, TORIRS_PACER_DEADLINE, 20, 0);
+    pacer.adapt = 1;
+    adapt_run(&pacer, &now, 3000, 24000u, 2000u, NULL, NULL);
+    TEST_ASSERT(ToriRS_Pacer_DrawPeriodMs(&pacer) == 33, "a 24 ms scene settles at 33 ms");
+    frames = adapt_run(&pacer, &now, 120000, 24000u, 2000u, &at20, &switches);
+    /* Retries back off 3, 6, 12, 24, 48, 60 s: a handful of tries in two
+     * minutes, each 40 frames long (~6.5% of the frames), nowhere near
+     * flapping. */
+    TEST_ASSERT(switches <= 12, "a 24 ms scene tries 20 ms at most a few times in two minutes");
+    TEST_ASSERT(at20 * 10 < frames, "and spends under 10% of its frames at 20 ms");
+}
+
 int
 main(void)
 {
@@ -340,6 +415,8 @@ main(void)
     test_gameshell_catches_up();
     test_gameshell_holds_logic_rate();
     test_gameshell_mindel_floor();
+    test_adapt_recovers_after_burst();
+    test_adapt_heavy_scene_does_not_flap();
 
     if( failures )
     {
