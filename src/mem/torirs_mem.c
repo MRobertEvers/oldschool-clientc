@@ -107,6 +107,9 @@ struct ToriMem_Chunk
     unsigned char* data;
     int from_pool;
     int oversize; /* made for one request larger than a chunk */
+    /* Charged to the worker cap by the thread that took it into an arena
+     * (cap_charge): given back when the arena lets it go. */
+    int capped;
 };
 
 #define FRAME_CHUNK_BYTES ((size_t)256 * 1024)
@@ -672,6 +675,9 @@ ToriMem_PoolInit(
 
 /* ---- Chunks ------------------------------------------------------------- */
 
+static int
+cap_charge(size_t size);
+
 static struct ToriMem_Chunk*
 chunk_new(size_t cap)
 {
@@ -688,7 +694,18 @@ chunk_new(size_t cap)
     c->data = (unsigned char*)data;
     c->from_pool = 0;
     c->oversize = 0;
+    c->capped = 0;
     return c;
+}
+
+/* An arena's chunk leaves it (back to its pool, or to malloc): what the
+ * thread that took it charged to the worker cap goes back. */
+static void
+chunk_uncap(struct ToriMem_Chunk* c)
+{
+    if( c->capped )
+        __atomic_sub_fetch(&s_worker_cap.live, (intptr_t)c->cap, __ATOMIC_RELAXED);
+    c->capped = 0;
 }
 
 static struct ToriMem_Chunk*
@@ -699,6 +716,11 @@ arena_take_chunk(
     struct ToriMem_Group* pool =
         (g->parent && g->parent->kind == TORIMEM_POOL) ? g->parent : NULL;
     struct ToriMem_Chunk* c = NULL;
+    /* An arena on a capped thread (the worker's world, its task arenas) holds
+     * its chunks against the cap like any heap block: charged before the
+     * chunk is taken, at the limit the cap's hook. A world built in an arena
+     * was invisible to the worker's cap before this. */
+    int const capped = cap_charge(need <= g->chunk_size ? g->chunk_size : need);
     if( need <= g->chunk_size )
     {
         if( pool )
@@ -726,6 +748,7 @@ arena_take_chunk(
     }
     c->next = NULL;
     c->used = 0;
+    c->capped = capped;
     g->chunk_bytes += (intptr_t)c->cap;
     return c;
 }
@@ -739,6 +762,7 @@ arena_release_chunks(struct ToriMem_Group* g)
     while( c )
     {
         struct ToriMem_Chunk* next = c->next;
+        chunk_uncap(c);
         if( c->from_pool && pool )
         {
             c->used = 0;
@@ -2328,6 +2352,7 @@ reset_impl(
             {
                 *link = c->next;
                 g->chunk_bytes -= (intptr_t)c->cap;
+                chunk_uncap(c);
                 free(c);
                 continue;
             }
