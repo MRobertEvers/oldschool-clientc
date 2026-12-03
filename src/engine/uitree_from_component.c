@@ -233,23 +233,18 @@ UITree_FillBuildFromToriRS(
 
     dst->hide = src->hide;
     /* Torirs carries 5 op slots; the live tree has 10 (IF3). Copy what the
-     * cache decoded and clear the unused high slots. */
+     * cache decoded and clear the unused high slots. The component's strings
+     * are pointers into its block (ToriRS_ComponentSetStrings), never NULL and
+     * never longer than these fields, which are the arrays they used to be. */
     _Static_assert(
-        sizeof(dst->option) == sizeof(src->option),
-        "ui menu option mirrors out of sync with torirs");
-    _Static_assert(
-        sizeof(src->ops) <= sizeof(dst->ops),
+        TORIRS_MENU_ACTION_SLOTS <= (int)(sizeof(dst->ops) / sizeof(dst->ops[0])),
         "torirs op slots must fit in uitree op slots");
-    memcpy(dst->option, src->option, sizeof(dst->option));
-    memcpy(dst->ops, src->ops, sizeof(src->ops));
-    if( sizeof(dst->ops) > sizeof(src->ops) )
-        memset((char*)dst->ops + sizeof(src->ops), 0, sizeof(dst->ops) - sizeof(src->ops));
-    _Static_assert(
-        sizeof(dst->target_verb) == sizeof(src->target_verb) &&
-            sizeof(dst->target_base) == sizeof(src->target_base),
-        "ui target verb mirrors out of sync with torirs");
-    memcpy(dst->target_verb, src->target_verb, sizeof(dst->target_verb));
-    memcpy(dst->target_base, src->target_base, sizeof(dst->target_base));
+    snprintf(dst->option, sizeof(dst->option), "%s", src->option);
+    memset(dst->ops, 0, sizeof(dst->ops));
+    for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        snprintf(dst->ops[i], sizeof(dst->ops[i]), "%s", src->ops[i]);
+    snprintf(dst->target_verb, sizeof(dst->target_verb), "%s", src->target_verb);
+    snprintf(dst->target_base, sizeof(dst->target_base), "%s", src->target_base);
     dst->button_type = src->button_type;
     dst->client_code = src->client_code;
     dst->click_mask = src->click_mask;

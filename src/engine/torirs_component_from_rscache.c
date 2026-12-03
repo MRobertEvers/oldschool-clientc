@@ -342,6 +342,7 @@ ToriRS_ComponentFromRSCacheDat2(const struct RSCache_Dat2Component* src)
 
     struct ToriRS_Component* dst = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(struct ToriRS_Component));
     assert(dst);
+    ToriRS_ComponentStringsClear(dst);
 
     dst->id = src->id;
     dst->type = torirs_component_type_from_raw(src->type);
@@ -445,24 +446,33 @@ ToriRS_ComponentFromRSCacheDat2(const struct RSCache_Dat2Component* src)
     if( src->type == TORIRS_COMPONENT_LINE )
         dst->line_horizontal = src->lineDirection ? 1 : 0;
 
-    torirs_dat2_sprite_ref_from_id(src->graphic, dst->sprite_ref, sizeof(dst->sprite_ref));
-    torirs_dat2_sprite_ref_from_id(
-        src->activeGraphic, dst->sprite_active_ref, sizeof(dst->sprite_active_ref));
+    {
+        /* The two sprite names and the ops are built here; the source's own
+         * strings go in as they are (ToriRS_ComponentSetStrings cuts each at
+         * its old field length). */
+        char sprite_ref[TORIRS_SPRITE_REF_MAX] = { 0 };
+        char sprite_active_ref[TORIRS_SPRITE_REF_MAX] = { 0 };
+        char ops[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN];
+        struct ToriRS_ComponentStringsIn in;
 
-    if( src->text )
-        strncpy(dst->text, src->text, sizeof(dst->text) - 1);
-    if( src->activeText )
-        strncpy(dst->active_text, src->activeText, sizeof(dst->active_text) - 1);
-    if( src->option )
-        strncpy(dst->option, src->option, sizeof(dst->option) - 1);
-    if( src->type == TORIRS_COMPONENT_INV && src->objOps )
-        torirs_copy_menu_actions(dst->ops, src->objOps, 5);
-    else
-        torirs_copy_menu_actions(dst->ops, src->ops, src->opsLen);
-    if( src->targetVerb )
-        strncpy(dst->target_verb, src->targetVerb, sizeof(dst->target_verb) - 1);
-    if( src->targetText )
-        strncpy(dst->target_base, src->targetText, sizeof(dst->target_base) - 1);
+        torirs_dat2_sprite_ref_from_id(src->graphic, sprite_ref, sizeof(sprite_ref));
+        torirs_dat2_sprite_ref_from_id(src->activeGraphic, sprite_active_ref, sizeof(sprite_active_ref));
+        if( src->type == TORIRS_COMPONENT_INV && src->objOps )
+            torirs_copy_menu_actions(ops, src->objOps, 5);
+        else
+            torirs_copy_menu_actions(ops, src->ops, src->opsLen);
+        memset(&in, 0, sizeof(in));
+        in.sprite_ref = sprite_ref;
+        in.sprite_active_ref = sprite_active_ref;
+        in.text = src->text;
+        in.active_text = src->activeText;
+        in.option = src->option;
+        for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+            in.ops[i] = ops[i];
+        in.target_verb = src->targetVerb;
+        in.target_base = src->targetText;
+        ToriRS_ComponentSetStrings(dst, &in);
+    }
 
     torirs_component_apply_graphic_hitbox_only(dst);
     torirs_component_copy_inv_slots_dat2(dst, src);
@@ -479,6 +489,7 @@ ToriRS_ComponentFromRSCacheDat1(const struct RSCache_Dat1ConfigComponent* src)
 
     struct ToriRS_Component* dst = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(struct ToriRS_Component));
     assert(dst);
+    ToriRS_ComponentStringsClear(dst);
 
     dst->id = src->id;
     dst->type = torirs_component_type_from_raw(src->type);
@@ -523,20 +534,10 @@ ToriRS_ComponentFromRSCacheDat1(const struct RSCache_Dat1ConfigComponent* src)
     dst->shadowed = src->shadowed ? 1 : 0;
     dst->text_h_align = src->center ? 1 : 0;
 
-    if( src->text )
-        strncpy(dst->text, src->text, sizeof(dst->text) - 1);
-    if( src->activeText )
-        strncpy(dst->active_text, src->activeText, sizeof(dst->active_text) - 1);
-    if( src->option )
-        strncpy(dst->option, src->option, sizeof(dst->option) - 1);
-
-    /* Sprite refs stay names; ids resolve at dat1 pack load. */
+    /* Sprite refs stay names; ids resolve at dat1 pack load. The strings are
+     * set below, with the ops, in one block. */
     dst->graphic = -1;
     dst->graphic_active = -1;
-    if( src->graphic )
-        strncpy(dst->sprite_ref, src->graphic, sizeof(dst->sprite_ref) - 1);
-    if( src->activeGraphic )
-        strncpy(dst->sprite_active_ref, src->activeGraphic, sizeof(dst->sprite_active_ref) - 1);
 
     dst->model_type = src->modelType;
     dst->model_id = src->model;
@@ -587,11 +588,23 @@ ToriRS_ComponentFromRSCacheDat1(const struct RSCache_Dat1ConfigComponent* src)
         dst->line_horizontal = src->fill ? 1 : 0;
     }
 
-    torirs_copy_menu_actions(dst->ops, src->iop, 5);
-    if( src->targetVerb )
-        strncpy(dst->target_verb, src->targetVerb, sizeof(dst->target_verb) - 1);
-    if( src->targetText )
-        strncpy(dst->target_base, src->targetText, sizeof(dst->target_base) - 1);
+    {
+        char ops[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN];
+        struct ToriRS_ComponentStringsIn in;
+
+        torirs_copy_menu_actions(ops, src->iop, 5);
+        memset(&in, 0, sizeof(in));
+        in.sprite_ref = src->graphic;
+        in.sprite_active_ref = src->activeGraphic;
+        in.text = src->text;
+        in.active_text = src->activeText;
+        in.option = src->option;
+        for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+            in.ops[i] = ops[i];
+        in.target_verb = src->targetVerb;
+        in.target_base = src->targetText;
+        ToriRS_ComponentSetStrings(dst, &in);
+    }
 
     torirs_component_apply_graphic_hitbox_only(dst);
     torirs_component_copy_scripts(
@@ -687,6 +700,9 @@ ToriRS_ComponentPackFromRSCacheDat1(
     pack->component_count = order_count;
     pack->components = ToriMem_Calloc(ToriMem_Assets(), (size_t)order_count, sizeof(struct ToriRS_Component));
     assert(pack->components);
+    /* A slot whose component does not convert stays, with no strings. */
+    for( int i = 0; i < order_count; i++ )
+        ToriRS_ComponentStringsClear(&pack->components[i]);
 
     for( int i = 0; i < order_count; i++ )
     {
@@ -758,6 +774,9 @@ ToriRS_ComponentPackFromRSCacheDat2(const struct RSCache_Dat2ComponentPack* src)
     pack->component_count = src->component_count;
     pack->components = ToriMem_Calloc(ToriMem_Assets(), (size_t)pack->component_count, sizeof(struct ToriRS_Component));
     assert(pack->components);
+    /* A slot whose component does not convert stays, with no strings. */
+    for( int i = 0; i < pack->component_count; i++ )
+        ToriRS_ComponentStringsClear(&pack->components[i]);
 
     for( int i = 0; i < pack->component_count; i++ )
     {

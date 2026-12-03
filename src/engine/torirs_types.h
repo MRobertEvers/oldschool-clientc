@@ -1244,6 +1244,18 @@ ToriRS_ComponentInvSlotsEnsure(struct ToriRS_Component* component);
 
 struct ToriRS_Component
 {
+    /**
+     * The component's strings -- sprite_ref, sprite_active_ref, text,
+     * active_text, option, ops[], target_verb, target_base -- in ONE owned
+     * block (ToriRS_ComponentSetStrings), never NULL: an absent one is "".
+     * They were fixed arrays (1,152 of the struct's 1,680 bytes at 32-bit, for
+     * strings that are mostly empty or a word); a ComponentPack's components are
+     * read-only templates (the tree copies a string into its own node when it
+     * builds one), so the block is set once by the converter and freed with
+     * the component (torirs_component_release_owned). NULL `strings` with every
+     * pointer at "" is a component with none.
+     */
+    char* strings;
     int id;
     enum ToriRS_ComponentType type;
     int parent_id;
@@ -1298,9 +1310,9 @@ struct ToriRS_Component
     uint8_t line_horizontal;
     uint8_t drag_dead_zone;
     uint8_t drag_dead_time;
-    char sprite_ref[TORIRS_SPRITE_REF_MAX];
+    char const* sprite_ref;
     /** Client.ts graphic2 / dat activeGraphic: sprite when getIfActive. */
-    char sprite_active_ref[TORIRS_SPRITE_REF_MAX];
+    char const* sprite_active_ref;
     /** MODEL components only. dat1 modelType / dat2 modelType.
      *  Selects what model_id refers to and src2 render path:
      *    0 = none
@@ -1352,9 +1364,9 @@ struct ToriRS_Component
     int center;
     int shadowed;
     /** Client.ts text: inactive label. */
-    char text[TORIRS_COMPONENT_TEXT_MAX];
+    char const* text;
     /** Client.ts text2 / dat activeText. Used when script comparators pass. */
-    char active_text[TORIRS_COMPONENT_TEXT_MAX];
+    char const* active_text;
     int inv_cols;
     int inv_rows;
     int margin_x;
@@ -1432,13 +1444,13 @@ struct ToriRS_Component
     uint8_t graphic_hitbox_only;
     /** dat2 tiled: repeat sprite across IF3 layout rect. */
     uint8_t tiled;
-    char option[TORIRS_MENU_ACTION_LEN];
-    char ops[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN];
+    char const* option;
+    char const* ops[TORIRS_MENU_ACTION_SLOTS];
     /** BUTTON_TARGET spell strings (dat1 targetVerb/targetText, dat2
      * targetVerb/targetText): "Cast" + "Wind Strike" form the "Cast Wind
      * Strike ..." target-mode verb. Empty when the component is not a spell. */
-    char target_verb[TORIRS_MENU_ACTION_LEN];
-    char target_base[TORIRS_MENU_ACTION_LEN];
+    char const* target_verb;
+    char const* target_base;
 };
 
 struct ToriRS_ComponentPack
@@ -1523,6 +1535,34 @@ ToriRS_StructFree(struct ToriRS_Struct* s);
 
 void
 ToriRS_ParamTypeFree(struct ToriRS_ParamType* p);
+
+/** What ToriRS_ComponentSetStrings copies in: the converter's own buffers,
+ *  each NUL-terminated (NULL or "" = none). */
+struct ToriRS_ComponentStringsIn
+{
+    char const* sprite_ref;
+    char const* sprite_active_ref;
+    char const* text;
+    char const* active_text;
+    char const* option;
+    char const* ops[TORIRS_MENU_ACTION_SLOTS];
+    char const* target_verb;
+    char const* target_base;
+};
+
+/** Point every string field of `component` at "" (no block). For a component
+ *  made without a converter, and a pack slot that did not convert. */
+void
+ToriRS_ComponentStringsClear(struct ToriRS_Component* component);
+
+/** Copy `in` into one block the component owns and point its fields into it
+ *  (empty ones at ""). Replaces any earlier block. Each string is cut at its
+ *  old fixed field's length (TORIRS_COMPONENT_TEXT_MAX and the rest), so what
+ *  a reader sees is what the arrays held. */
+void
+ToriRS_ComponentSetStrings(
+    struct ToriRS_Component* component,
+    struct ToriRS_ComponentStringsIn const* in);
 
 void
 ToriRS_ComponentFree(struct ToriRS_Component* component);

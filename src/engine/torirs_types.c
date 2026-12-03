@@ -807,12 +807,119 @@ ToriRS_ComponentApplyWalkLayout(
     component->rel_y = rel_y;
 }
 
+/* ---- the component's strings (one owned block) --------------------------- */
+
+static char const k_component_no_string[] = "";
+
+/* ToriRS_ComponentSizeOf lists the ops by hand. */
+_Static_assert(TORIRS_MENU_ACTION_SLOTS == 5, "ToriRS_ComponentSizeOf lists five ops");
+
+void
+ToriRS_ComponentStringsClear(struct ToriRS_Component* component)
+{
+    assert(component);
+    component->strings = NULL;
+    component->sprite_ref = k_component_no_string;
+    component->sprite_active_ref = k_component_no_string;
+    component->text = k_component_no_string;
+    component->active_text = k_component_no_string;
+    component->option = k_component_no_string;
+    for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        component->ops[i] = k_component_no_string;
+    component->target_verb = k_component_no_string;
+    component->target_base = k_component_no_string;
+}
+
+/* `src` cut at `cap - 1` bytes, as strncpy into the old `char[cap]` was. */
+static size_t
+component_string_len(char const* src, size_t cap)
+{
+    size_t n = 0;
+    if( !src )
+        return 0;
+    while( n + 1 < cap && src[n] )
+        n++;
+    return n;
+}
+
+static char const*
+component_string_put(char** at, char const* src, size_t cap)
+{
+    size_t const n = component_string_len(src, cap);
+    char* out;
+    if( n == 0 )
+        return k_component_no_string;
+    out = *at;
+    memcpy(out, src, n);
+    out[n] = '\0';
+    *at += n + 1;
+    return out;
+}
+
+void
+ToriRS_ComponentSetStrings(
+    struct ToriRS_Component* component,
+    struct ToriRS_ComponentStringsIn const* in)
+{
+    size_t total = 0;
+    char* at;
+
+    assert(component);
+    assert(in);
+    ToriMem_Free(ToriMem_Assets(), component->strings);
+    ToriRS_ComponentStringsClear(component);
+#define COMPONENT_STRING_SIZE(s, cap) \
+    do { size_t const n_ = component_string_len((s), (cap)); if( n_ ) total += n_ + 1; } while( 0 )
+    COMPONENT_STRING_SIZE(in->sprite_ref, TORIRS_SPRITE_REF_MAX);
+    COMPONENT_STRING_SIZE(in->sprite_active_ref, TORIRS_SPRITE_REF_MAX);
+    COMPONENT_STRING_SIZE(in->text, TORIRS_COMPONENT_TEXT_MAX);
+    COMPONENT_STRING_SIZE(in->active_text, TORIRS_COMPONENT_TEXT_MAX);
+    COMPONENT_STRING_SIZE(in->option, TORIRS_MENU_ACTION_LEN);
+    for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        COMPONENT_STRING_SIZE(in->ops[i], TORIRS_MENU_ACTION_LEN);
+    COMPONENT_STRING_SIZE(in->target_verb, TORIRS_MENU_ACTION_LEN);
+    COMPONENT_STRING_SIZE(in->target_base, TORIRS_MENU_ACTION_LEN);
+#undef COMPONENT_STRING_SIZE
+    if( total == 0 )
+        return;
+    component->strings = ToriMem_Alloc(ToriMem_Assets(), total);
+    assert(component->strings);
+    at = component->strings;
+    component->sprite_ref = component_string_put(&at, in->sprite_ref, TORIRS_SPRITE_REF_MAX);
+    component->sprite_active_ref =
+        component_string_put(&at, in->sprite_active_ref, TORIRS_SPRITE_REF_MAX);
+    component->text = component_string_put(&at, in->text, TORIRS_COMPONENT_TEXT_MAX);
+    component->active_text = component_string_put(&at, in->active_text, TORIRS_COMPONENT_TEXT_MAX);
+    component->option = component_string_put(&at, in->option, TORIRS_MENU_ACTION_LEN);
+    for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        component->ops[i] = component_string_put(&at, in->ops[i], TORIRS_MENU_ACTION_LEN);
+    component->target_verb = component_string_put(&at, in->target_verb, TORIRS_MENU_ACTION_LEN);
+    component->target_base = component_string_put(&at, in->target_base, TORIRS_MENU_ACTION_LEN);
+    assert((size_t)(at - component->strings) == total);
+}
+
 size_t
 ToriRS_ComponentSizeOf(const struct ToriRS_Component* component)
 {
     assert(component);
 
     size_t bytes = sizeof(*component);
+    if( component->strings )
+    {
+        /* The block is the strings end to end: its length is where the last
+         * non-empty one ends. */
+        char const* end = component->strings;
+        char const* const fields[] = {
+            component->sprite_ref, component->sprite_active_ref, component->text,
+            component->active_text, component->option, component->ops[0], component->ops[1],
+            component->ops[2], component->ops[3], component->ops[4], component->target_verb,
+            component->target_base,
+        };
+        for( size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); i++ )
+            if( fields[i] && fields[i] >= component->strings && fields[i] + strlen(fields[i]) + 1 > end )
+                end = fields[i] + strlen(fields[i]) + 1;
+        bytes += (size_t)(end - component->strings);
+    }
     if( component->scripts )
     {
         bytes += (size_t)component->scripts_count * sizeof(*component->scripts);
@@ -855,6 +962,10 @@ torirs_component_release_owned(struct ToriRS_Component* component)
     /* Before the CS1 early-out below: the hooks are owned whether or not this
      * component also carries CS1 scripts, and most that have hooks have none. */
     ToriRS_ComponentHooksFree(component);
+
+    /* The strings block, owned the same way (ToriRS_ComponentSetStrings). */
+    ToriMem_Free(ToriMem_Assets(), component->strings);
+    ToriRS_ComponentStringsClear(component);
 
     /* Ahead of the CS1 early-out below too: an inventory grid need not carry
      * any scripts, and the columns are owned either way. */
