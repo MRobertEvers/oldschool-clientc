@@ -5003,7 +5003,20 @@ es3_frame_census_end(struct TRSPK_Renderer_ES3* renderer)
     if( ++renderer->census_frames >= ES3_CENSUS_FRAMES )
     {
         if( renderer->rebuild_log )
+        {
             es3_report_line("es3_frame: %u frames: " ES3_CENSUS_FMT, renderer->census_frames, ES3_CENSUS_ARGS(sum));
+#if TORIRS_CLIENT_MONITOR
+            {
+                /* The Status page's "GPU memory (ours)", for a log to read
+                 * beside the census. */
+                char const* gpu;
+                char const* version;
+                uint64_t gpu_bytes;
+                TRSPK_Renderer_ES3_MonitorInfo(renderer, &gpu, &version, &gpu_bytes);
+                es3_report_line("es3_frame: gpu_ours=%.1f MB", (double)gpu_bytes / 1048576.0);
+            }
+#endif
+        }
         memset(sum, 0, sizeof(*sum));
         renderer->census_frames = 0u;
     }
@@ -5251,14 +5264,14 @@ TRSPK_Renderer_ES3_MonitorInfo(
     *out_gpu = renderer->monitor_gpu[0] ? renderer->monitor_gpu : NULL;
     *out_version = renderer->monitor_gpu[0] ? renderer->monitor_version : NULL;
 
-    /* es3_report_retained_memory's GPU lines, summed: the drawn world and
-     * the stage, the static pages, the dynamic group, every frame slot of the
-     * index and frame streams, and the two atlases. */
-    bytes += (uint64_t)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_WORLD) *
-             trspk_bake_arena_vertices(&renderer->bake) * renderer->vertex_size;
-    bytes += (uint64_t)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) *
-             trspk_bake_arena_vertices(&renderer->bake) * renderer->vertex_size;
-    bytes += (uint64_t)renderer->bake.pool.page_count * TRSPK_PAGE_VERTICES * renderer->group_vertex_size;
+    /* The GPU POOL whole (trspk_bake_pool_bytes): the drawn and staged
+     * builds' arenas, the spares it keeps at rest for the next stage and the
+     * ones held past their last draw, and the static group's page buffers
+     * and their spares -- every buffer it made and has not deleted. The
+     * builds' arenas alone left out the floor of spares, about a scene's
+     * worth (logs/taskq/painter_nocopy/NOTES.md). Then the dynamic group,
+     * every frame slot of the index and frame streams, and the two atlases. */
+    bytes += trspk_bake_pool_bytes(&renderer->bake);
     bytes += (uint64_t)renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].gpu_capacity * renderer->group_vertex_size;
     for( uint32_t slot = 0; slot < ES3_FRAMES_IN_FLIGHT; slot++ )
         bytes += (uint64_t)renderer->index_stream.capacities[slot] + renderer->frame_stream.capacities[slot];
