@@ -10220,12 +10220,12 @@ exec_widget_set_op_key(
     struct RS_CS2Host* host,
     int component_id,
     int op_index,
-    int const key_chars[CS2VM_OPKEY_PAIR_MAX],
+    int const key_mods[CS2VM_OPKEY_PAIR_MAX],
     int const key_codes[CS2VM_OPKEY_PAIR_MAX],
     int pair_count)
 {
     (void)UITree_ApplyOpKey(
-        rs_cs2_tree(host), component_id, op_index, key_chars, key_codes, pair_count);
+        rs_cs2_tree(host), component_id, op_index, key_mods, key_codes, pair_count);
     return CS2VM_EXECNO_OK;
 }
 
@@ -10556,7 +10556,7 @@ RS_CS2Host_Exec(
         return exec_widget_set_target_priority(host, request->u.opname.component_id, request->u.opname.priority)
 #define RS_CS2_SET_OP_KEY_CASE(opname) \
     case CS2VM_HOST_REQUEST_##opname: \
-        return exec_widget_set_op_key(host, request->u.opname.component_id, request->u.opname.op_index, request->u.opname.key_chars, request->u.opname.key_codes, request->u.opname.pair_count)
+        return exec_widget_set_op_key(host, request->u.opname.component_id, request->u.opname.op_index, request->u.opname.key_mods, request->u.opname.key_codes, request->u.opname.pair_count)
 #define RS_CS2_SET_OP_KEY_RATE_CASE(opname) \
     case CS2VM_HOST_REQUEST_##opname: \
         return exec_widget_set_op_key_rate(host, request->u.opname.component_id, request->u.opname.op_index, request->u.opname.rate, request->u.opname.enabled, request->u.opname.ignore_held)
@@ -11006,10 +11006,6 @@ RS_CS2Host_Exec(
     case CS2VM_HOST_REQUEST_MINIMENU_SETBLOCKMODE:
     case CS2VM_HOST_REQUEST_MINIMENU_SETPRIORITYMODE:
     case CS2VM_HOST_REQUEST_SETFREECAMSPEED:
-    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_COMPONENT:
-    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_INTERFACE:
-    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ALL:
-    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_NONE:
     case CS2VM_HOST_REQUEST_SETHIDEUSERNAME:
     case CS2VM_HOST_REQUEST_GETHIDEUSERNAME:
     case CS2VM_HOST_REQUEST_SETREMEMBERUSERNAME:
@@ -11528,6 +11524,57 @@ RS_CS2Host_Exec(
             request->u.CC_TRIGGEROP.component_id,
             request->u.CC_TRIGGEROP.op_index);
         return CS2VM_EXECNO_OK;
+
+    /* The key input mode (deob Statics.java 3136..3140): which op-key
+     * components may answer a key (interact_op_keys). */
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_COMPONENT:
+        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_COMPONENT;
+        rs_cs2_tree(host)->key_input_target = request->u.SETKEYINPUTMODE_COMPONENT.args.ints[0];
+        return CS2VM_EXECNO_OK;
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_INTERFACE:
+        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_INTERFACE;
+        rs_cs2_tree(host)->key_input_target = request->u.SETKEYINPUTMODE_INTERFACE.args.ints[0];
+        return CS2VM_EXECNO_OK;
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ALL:
+        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_ALL;
+        return CS2VM_EXECNO_OK;
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_NONE:
+        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_NONE;
+        return CS2VM_EXECNO_OK;
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ACTIVECOMPONENT:
+    {
+        /* The deob stores the active component's field4035, its address: a
+         * dynamic child's is its parent's. */
+        struct UITree* tree = rs_cs2_tree(host);
+        int address = request->u.SETKEYINPUTMODE_ACTIVECOMPONENT.component_id;
+        int32_t node = UITree_FindByComponentId(tree, address);
+        if( node >= 0 && tree->components[node].dynamic && tree->components[node].parent >= 0 )
+            address = tree->components[tree->components[node].parent].component_id;
+        tree->key_input_mode = UITREE_KEY_INPUT_COMPONENT;
+        tree->key_input_target = address;
+        return CS2VM_EXECNO_OK;
+    }
+
+    case CS2VM_HOST_REQUEST_IF_TRIGGEROP:
+    {
+        /* The deob resolves (component, comsubid) with method7204 -- the
+         * component for -1, its dynamic child `comsubid` otherwise -- and a
+         * miss is the script's RuntimeException, not a silent no-op. The
+         * queued id is the resolved node's own, so the drain
+         * (app_cs2_enqueue_followups) runs THAT node's on_op and puts its
+         * (container, sub) on the wire as a menu row's IF_BUTTON would. */
+        struct UITree* tree = rs_cs2_tree(host);
+        int32_t node = UITree_FindByComponentId(tree, request->u.IF_TRIGGEROP.component_id);
+        if( node >= 0 && request->u.IF_TRIGGEROP.sub_id != -1 )
+            node = UITree_FindDynamicChildBySubid(tree, node, request->u.IF_TRIGGEROP.sub_id);
+        if( node < 0 )
+            return CS2VM_EXECNO_ERROR;
+        rs_cs2_trigger_op_push(
+            host,
+            tree->components[node].component_id,
+            request->u.IF_TRIGGEROP.op_index);
+        return CS2VM_EXECNO_OK;
+    }
 
         RS_CS2_SET_POSITION_CASE(IF_SETPOSITION);
 

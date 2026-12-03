@@ -450,14 +450,21 @@ UITree_MenuSubmenuFree(struct UITreeMenuOptions* opts);
 
 /* Op slots 1..10; index 9 is the "typed key" slot the OPT opcode variants use. */
 #define UITREE_OPKEY_SLOTS 10
+
+/* UITree.key_input_mode, the deob's decoded field6270 values. */
+#define UITREE_KEY_INPUT_ALL 0
+#define UITREE_KEY_INPUT_NONE 1
+#define UITREE_KEY_INPUT_INTERFACE 2
+#define UITREE_KEY_INPUT_COMPONENT 3
 #define UITREE_OPKEY_PAIR_MAX 5
 
 /**
  * Keyboard shortcut bound to one of a component's ops, set by CC/IF_SETOPKEY.
  *
- * A binding matches when a key event carries either the bound character
- * (key_chars[i]) or the bound OSRS key code (key_codes[i]); the reference stores
- * up to five alternatives per slot so one op can answer to several keys.
+ * A binding matches when a key event carries the bound OSRS key code
+ * (key_codes[i]) with the modifier flags (key_mods[i]) satisfied: 0 any; 0x8
+ * none of alt/ctrl/shift held; 0x2 alt held; 0x1 ctrl held; 0x4 shift held
+ * (rev-239 deob class415.java op-key block). Up to five alternatives per slot.
  */
 struct UITreeOpKeyBinding
 {
@@ -466,7 +473,7 @@ struct UITreeOpKeyBinding
     uint8_t ignore_held;
     uint8_t rate_enabled;
     int rate;
-    int key_chars[UITREE_OPKEY_PAIR_MAX];
+    int key_mods[UITREE_OPKEY_PAIR_MAX];
     int key_codes[UITREE_OPKEY_PAIR_MAX];
 };
 
@@ -1810,6 +1817,15 @@ struct UITree
     struct UITreeNodeSet key_hooks;
     struct UITreeNodeSet wheel_hooks;
     struct UITreeNodeSet opkeys;
+    /** The key input mode, SETKEYINPUTMODE_* (rev-239 deob: field6270 and
+     *  field6265 of the interface manager, read by the update walk's op-key
+     *  block as var35): which op-key components may answer a key.
+     *  UITREE_KEY_INPUT_ALL (the default, 0), _NONE, _INTERFACE
+     *  (`key_input_target` is a group), _COMPONENT (`key_input_target` is a
+     *  component address; a dynamic child answers under its parent's). The
+     *  world map's search sets _COMPONENT to its own box while it types. */
+    int key_input_mode;
+    int key_input_target;
     struct UITreeNodeSet client_code;
     struct UITreeNodeSet resize_hooks;
     struct UITreeNodeSet sub_change_hooks;
@@ -3176,7 +3192,7 @@ UITree_ApplyOpKey(
     struct UITree* tree,
     int component_id,
     int op_index,
-    int const* key_chars,
+    int const* key_mods,
     int const* key_codes,
     int pair_count);
 

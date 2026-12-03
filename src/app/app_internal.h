@@ -979,6 +979,16 @@ app_cs2_flush_notifications(struct App* app);
 int
 app_cs2_flush_triggeroplocal(struct App* app);
 
+/* A widget op picked without a menu (cc_triggerop / if_triggerop / an op key):
+ * the second half of the deob's method3476, after the on_op listener --
+ * IF_BUTTON (IF_BUTTONX with the cell's obj) on the component's (container,
+ * sub), when the server armed that op. Returns 1 when a packet was sent. */
+int
+app_cs2_send_widget_op(
+    struct App* app,
+    int component_id,
+    int op_index);
+
 int
 app_cs2_enqueue_followups(struct App* app);
 

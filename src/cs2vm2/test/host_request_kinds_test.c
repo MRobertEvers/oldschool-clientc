@@ -38,8 +38,8 @@ enum
 };
 
 _Static_assert(
-    HOST_REQUEST_MANIFEST_COUNT == 912,
-    "the CS2VM host-request manifest must contain all 912 host opcodes");
+    HOST_REQUEST_MANIFEST_COUNT == 914,
+    "the CS2VM host-request manifest must contain all 914 host opcodes");
 _Static_assert(
     (int)CS2VM_HOST_REQUEST_COUNT == HOST_REQUEST_MANIFEST_COUNT,
     "the request kinds are exactly the manifest's rows");

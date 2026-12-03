@@ -77,17 +77,21 @@ app_ui_hotkeys(
 
     /* Escape, ahead of every gate below: it must fire with the chat line
      * focused (the line is focused by default) and with no revconfig bindings
-     * loaded (cache chrome has none). Releases chat focus and asks the server
-     * to close whatever modal is up — the same CLOSE_MODAL the gameframe X's
-     * clientscript (29, if_close) raises, so what closes stays the server's
-     * decision and an idle Escape is a no-op there. Read off osrs_key_pressed
-     * rather than the key_events queue so CS2 KEYPRESSED-style injection (and
-     * TORIRS_SIM_HOTKEY) reach it too; a real press feeds both, and the two
-     * writes to the same request flag collapse into one packet. */
+     * loaded (cache chrome has none). It releases chat focus and closes
+     * NOTHING itself. In the deob the engine never closes a modal on a key:
+     * closeModal (method9167: CLOSE_MODAL, and every type 0 / 3 sub unmounted)
+     * runs only after a clientscript's if_close (opcode 3103, flushed after
+     * the script) and for an IF1 close button (type 26). Escape reaches the
+     * interfaces as a key event, and the cache scripts decide, gated on the
+     * player's "Esc closes the current interface" (varbit 4681):
+     * closebutton_key on a framed interface's X, toplevel_keypress on the
+     * layout's panels and chatbox. The welcome screen has neither, so Escape
+     * there does nothing -- this engine close used to unmount it and leave
+     * toplevel_display empty, a black session
+     * (logs/taskq/world_cpu_copy/BLACK_NOTES.md). */
     if( input->osrs_key_pressed[TORIRS_OSRSKEY_ESCAPE] )
     {
         UIChatLine_SetInputActive(&app->chat_line, 0);
-        app->host.close_modal_requested = true;
         RedrawRequest_Raise(&app->redraw_request);
     }
 

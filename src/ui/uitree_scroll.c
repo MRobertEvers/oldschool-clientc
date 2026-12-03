@@ -250,8 +250,10 @@ UITree_AccumScrollOffset(
         *off_x = 0;
     if( off_y )
         *off_y = 0;
-    if( node_index < 0 || (uint32_t)node_index >= tree->component_count )
-        return;
+    /* Every caller resolves its node first: an index outside the tree is the
+     * caller's bug, not "no scroll". */
+    assert(node_index >= 0);
+    assert((uint32_t)node_index < tree->component_count);
 
     int32_t cur = tree->components[node_index].parent;
     int32_t child = node_index;

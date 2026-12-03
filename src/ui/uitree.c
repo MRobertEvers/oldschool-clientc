@@ -7836,7 +7836,7 @@ UITree_ApplyOpKey(
     struct UITree* tree,
     int component_id,
     int op_index,
-    int const* key_chars,
+    int const* key_mods,
     int const* key_codes,
     int pair_count)
 {
@@ -7850,8 +7850,9 @@ UITree_ApplyOpKey(
     if( pair_count > UITREE_OPKEY_PAIR_MAX )
         pair_count = UITREE_OPKEY_PAIR_MAX;
 
-    /* Reference: a negative first keychar clears the slot rather than binding. */
-    if( pair_count <= 0 || !key_chars || !key_codes || key_chars[0] < 0 )
+    /* A negative first key code clears the slot rather than binding (the
+     * deob's CC form stops reading pairs at the first negative code). */
+    if( pair_count <= 0 || !key_mods || !key_codes || key_codes[0] < 0 )
     {
         memset(slot, 0, sizeof(*slot));
         uitree_opkey_refresh_has_bindings(node);
@@ -7867,7 +7868,7 @@ UITree_ApplyOpKey(
     slot->pair_count = (uint8_t)pair_count;
     for( int i = 0; i < pair_count; i++ )
     {
-        slot->key_chars[i] = key_chars[i];
+        slot->key_mods[i] = key_mods[i];
         slot->key_codes[i] = key_codes[i];
     }
     UITree_OpKeysMut(node)->has_bindings = 1;
