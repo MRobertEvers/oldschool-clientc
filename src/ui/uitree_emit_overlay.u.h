@@ -176,7 +176,7 @@ UITree_EmitOverlayMotionRefresh(struct UITree const* tree, struct UITreeHost con
     { int32_t vis_count; (void)UITree_VisibleChildren(tree, root, &vis_count); }
     for( int32_t vi = 0; vi < tree->components[root].visible_child_count; vi++ )
         emit_walk_node(tree, host, &scratch, tree->components[root].visible_children[vi],
-            &clip, &clip, 0, 0, *hovered, 0, 0, 0, 0, 0);
+            &clip, &clip, 0, 0, *hovered, 0, 0, 0, 0, 0, -1);
     out->overlay_scratch = scratch.cmds;
     out->overlay_scratch_cap = scratch.cap;
     /* Use the original host identity, not the observing shallow copy. */

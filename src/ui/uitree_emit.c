@@ -2773,7 +2773,8 @@ emit_walk_node(
     int in_drag,
     int drag_dx,
     int drag_dy,
-    int in_deferred)
+    int in_deferred,
+    int32_t verified_parent)
 {
     struct UITreeComponent* c;
     struct UITreeEmitDesc desc;
@@ -2800,7 +2801,23 @@ emit_walk_node(
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_WALK_EMIT, 1);
 
     c = &tree->components[idx];
-    if( !UITree_NodeNativeVisible(tree, host, idx, hovered_component_id) ) return;
+    /*
+     * Native visibility is this node's own state AND every ancestor's. A node
+     * entered from its own parent (`verified_parent`, which this walk has just
+     * found visible under the same hover id) needs only its own half --
+     * UITree_NodeNativeVisible would re-walk the chain to the root, one host
+     * request per ancestor, for every node of every frame (O(n x depth): 5%
+     * of the Moto X's frame thread in Varrock, with component_native_
+     * availability, 2026-12-03). A root, or a node reached any other way,
+     * still asks the whole chain.
+     */
+    if( verified_parent >= 0 && c->parent == verified_parent )
+    {
+        if( !UITree_NodeNativeGate(c, hovered_component_id, host).visible )
+            return;
+    }
+    else if( !UITree_NodeNativeVisible(tree, host, idx, hovered_component_id) )
+        return;
 
     /*
      * Native/script hiding outranks anchored art: an anchor is local to a
@@ -2909,7 +2926,8 @@ emit_walk_node(
                     in_drag,
                     drag_dx,
                     drag_dy,
-                    in_deferred);
+                    in_deferred,
+                    idx);
             }
         }
         return;
@@ -3218,7 +3236,8 @@ emit_walk_node(
                 in_drag,
                 drag_dx,
                 drag_dy,
-                in_deferred);
+                in_deferred,
+                idx);
         }
     }
 
@@ -3275,7 +3294,8 @@ emit_walk_pass(
             0,
             0,
             0,
-            0);
+            0,
+            -1);
         /* A root is a group; on the drag pass a non-deferred root returns from
          * its descend-only branch before its own flush can run. */
         if( out->held_drag_count > 0 )
