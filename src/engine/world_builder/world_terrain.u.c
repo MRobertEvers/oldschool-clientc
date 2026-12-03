@@ -742,6 +742,11 @@ world_terrain_build_tile(
             world->minimap, x, z, level, shape_tile->shape, shape_tile->rotation);
     }
 
+    /* The tile is the world's: one block for its arrays and its model, in
+     * the world's arena (World_ArenaBegin), freed with its terrain element. */
+    struct ToriMem_Scope tile_scope = { 0 };
+    if( world->arena )
+        tile_scope = ToriMem_ScopeEnter(world->arena);
     *out_model = world_decode_tile(
         shape_tile->shape,
         shape_tile->rotation,
@@ -756,6 +761,8 @@ world_terrain_build_tile(
         light_nw,
         (int)underlay_hsl,
         overlay_hsl);
+    if( world->arena )
+        ToriMem_ScopeLeave(tile_scope);
     return 1;
 }
 

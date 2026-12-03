@@ -1229,5 +1229,8 @@ TRSPK_Renderer_ES3_PainterInit(
     assert(window);
     assert(scene);
     es3_set_world_shaders(renderer, &es3_world_shaders_os1);
-    return es3_init_gl(renderer, window, scene, 0, "painter", ES3_WORLD_COPY_KEPT);
+    /* The painter draws a build where it was baked (32-bit indices, no
+     * copy) and reads nothing of its CPU pages but their count: they go
+     * once uploaded, as the depth pass's do. */
+    return es3_init_gl(renderer, window, scene, 0, "painter", ES3_WORLD_COPY_RELEASED);
 }

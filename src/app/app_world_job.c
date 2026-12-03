@@ -3477,6 +3477,10 @@ void
 app_run_background_floor(struct App* app)
 {
     assert(app);
+    /* A retired world's arena ends once nothing of it can still be freed: the
+     * graveyard below holds its models until they are. */
+    if( World_ArenasRetired() > 0 && (!app->scene || app->scene->graveyard_count == 0) )
+        World_ArenasReap();
     /* The models a swap buried (WorldBuilder_HotSwap): freed in chunks while
      * the floor's slice lasts. A chunk of 512 measured ~0.07 ms. */
     if( app->scene && app->scene->graveyard_count > 0 )

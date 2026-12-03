@@ -61,8 +61,9 @@
  * ## One atlas, one texture bind per pass
  *
  * Every world texture -- scrolling ones included -- lives in the single
- * 2048x2048 atlas. Which tile a face samples and how it scrolls travel with
- * the vertex (TRSPK_VertexGLES2Os1), and the fragment shader wraps and clamps the
+ * 2048x2048 atlas. Which tile a face samples travels with the vertex
+ * (TRSPK_VertexGLES2V16, 16 bytes), how it scrolls with the tile (the scroll
+ * table), and the fragment shader wraps and clamps the
  * local coordinate into the tile per fragment. So the world pass binds the
  * atlas once, the index stream is never split by texture, and the draw loop
  * has exactly two reasons to issue a new draw call: a page change, and the
@@ -80,6 +81,7 @@
 #include "core/trspk_modelarena.h"
 #include "core/trspk_element_mask.h"
 #include "core/trspk_pose.h"
+#include "core/trspk_world_watch.h"
 #include "core/trspk_triangles.h"
 #include "core/trspk_vbo.h"
 #include "core/trspk_world_build.h"
@@ -152,32 +154,12 @@
  * the painter path's per-frame ordered stream. */
 #define ES2_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT
 #define ES2_FRAME_STREAM_BINDING (TRSPK_VBO_GROUP_COUNT + 1u)
-/* The painter path's resident window (see platform_renderer_es2_painter.c). */
-#define ES2_HOT_BINDING (TRSPK_VBO_GROUP_COUNT + 2u)
-#define ES2_BINDING_COUNT (TRSPK_VBO_GROUP_COUNT + 3u)
-/* The painter path's frame stream: a ~40k-vertex world at 28 bytes. */
-#define ES2_FRAME_STREAM_INIT_BYTES (49152u * 28u)
-/* A draw's index window is what a U16 index can reach from the bound
- * attribute pointer; the resident ring is several windows long, because a
- * frame's whole-bake working set (~88k vertices in Lumbridge) outgrows one.
- * A draw item's window slides: it opens at the address of the item's first
- * model, and later models join it while they lie within one window of it. */
-#define ES2_HOT_WINDOW_VERTICES 65536u
-#define ES2_HOT_RING_VERTICES (4u * ES2_HOT_WINDOW_VERTICES)
-/* World draw items in one frame above which the ring is judged fragmented
- * (placements scattered across windows by a long walk) and is emptied, so
- * the next frame re-places the live set contiguously in painter order. */
-#define ES2_HOT_COMPACT_DRAWS 48u
-/* Hysteresis on that compaction: after one, the ring is left alone for at
- * least this many frames however fragmented it looks. Without it a live set
- * that legitimately needs more than ES2_HOT_COMPACT_DRAWS windows (a long
- * sight line across bake order) was emptied EVERY frame -- a whole ring of
- * re-placement per frame, ~2.5 MB of glBufferSubData, invisible with the
- * camera still because a still frame has few draws. */
-#define ES2_HOT_COMPACT_MIN_INTERVAL_FRAMES 30u
+#define ES2_BINDING_COUNT (TRSPK_VBO_GROUP_COUNT + 2u)
+/* The painter path's frame stream: a ~40k-vertex world at 16 bytes. */
+#define ES2_FRAME_STREAM_INIT_BYTES (49152u * 16u)
 /* A batch pose locates its Batch16 ENTRY: the batch slot and the entry's
  * index in it, from which the chunk, the vertex base and the GPU page all
- * follow. An entry is the unit the painter keeps residency for. */
+ * follow. */
 #define ES2_BATCH_POSE_FLAG 0x80000000u
 #define ES2_BATCH_POSE_SLOT_SHIFT 24u
 #define ES2_BATCH_POSE_SLOT_MASK 0x7fu
@@ -296,6 +278,11 @@ struct ES2Program
     GLuint id;
     GLint u_matrix;
     GLint u_clock;
+    /* The world programs' scroll table (es2_shaders.h, u_tile_anim), and
+     * the table's serial this program last received: uniform values are
+     * program state, so it is sent again only when the table changed. */
+    GLint u_tile_anim;
+    uint32_t tile_anim_pushed;
     GLint u_texture;
     GLint u_mask;
     GLint u_mask_invert;
@@ -448,15 +435,15 @@ struct ES2UIBatch
  *   page_ids   by chunk: the side's page (struct ES2StaticPageRef). A side
  *              keeps its pages across builds, so a build's GPU home is fixed
  *              before it bakes and a swap moves no bytes.
- *   gpu_vbo    the side's own page buffer, chunk c at c * ES2_VBO_PAGE, in
- *              whole pages; only the depth path makes it. One per side, not
- *              one shared: an upload into a buffer a draw in flight reads
- *              makes the driver copy or wait on the WHOLE buffer (measured
- *              on ANGLE: 40-70 ms staging frames with one shared buffer),
- *              and the stage's buffer is never drawn from while it is the
- *              stage.
- *   pages_claimed  chunks with a page: what gpu_vbo has to hold
+ *   pages_claimed  chunks with a page
  *   active     the drawn side, while its build is drawable
+ *
+ * The GPU side is the bake module's pool (core/trspk_bake.h, THE GPU POOL):
+ * each build's arenas, ES2_ARENA_PAGES chunks a buffer, chunk c at vertex
+ * c << TRSPK_PAGE_SHIFT of its build. Never a buffer shared by both builds:
+ * an upload into a buffer a draw in flight reads makes the driver copy or
+ * wait on the WHOLE buffer (measured on ANGLE: 40-70 ms staging frames), and
+ * the stage's arenas are never drawn from while it is the stage.
  */
 struct ES2StaticBatch
 {
@@ -464,15 +451,6 @@ struct ES2StaticBatch
     uint32_t* page_ids;
     uint32_t page_id_capacity;
     uint32_t pages_claimed;
-    GLuint gpu_vbo;
-    uint32_t gpu_page_capacity;
-    /* Per entry: the resident window serial it was placed at, 0 = never.
-     * Owned by the painter path (es2_painter_batch_reset). 64-bit so the
-     * residency compare `hot_head - serial <= ring` never wraps: a 32-bit
-     * head passed 2^32 after ~16k ring laps, and at the wrap a stale serial
-     * compared as freshly placed. */
-    uint64_t* hot_serial;
-    uint32_t hot_serial_capacity;
     bool active;
 };
 
@@ -480,11 +458,11 @@ struct ES2StaticBatch
  * One Batch16 chunk's place in the static page buffer.
  *
  * A page is ES2_VBO_PAGE vertices at `gpu_offset` = chunk * ES2_VBO_PAGE in
- * its side's buffer (ES2StaticBatch::gpu_vbo), the D3D9 renderer's layout. Pages used to be packed densely by a bump
+ * its build's vertex space (the pool's arenas: ES2StaticBatch), the D3D9 renderer's layout. Pages used to be packed densely by a bump
  * allocator, so that the painter could index a small world inside one 64K
- * window; the painter no longer draws from this buffer at all (its resident
- * window and frame stream copy from the CPU chunks), and the depth path
- * re-points the attributes per chunk either way. Fixed pages are what let a
+ * window; both paths re-point the attributes per chunk now (the painter
+ * indexes it in sorted order, the depth path in buckets), and neither keeps
+ * a chunk's CPU copy once it is up. Fixed pages are what let a
  * build be uploaded a slice at a time while it is baked -- a chunk's home is
  * known before its size is -- and let two builds live in the buffer at once.
  */
@@ -493,19 +471,16 @@ struct ES2StaticPageRef
     uint32_t batch_slot;
     uint32_t chunk_index;
     uint32_t gpu_offset;
-    /* The chunk's CPU vertex buffer, cached when the page is assigned so the
-     * painter's placement does not walk page -> batch -> chunk -> vbo per
-     * model. A Batch16 chunk and its VBO object are allocated once and
-     * reused across every begin/clear (never freed before the batch is), so
-     * the pointer is stable for as long as `valid` is; the vertex array
-     * inside it is read through the VBO at use time, never cached, because a
-     * rebuild may realloc it. NULL while !valid. */
-    const struct TRSPK_VBO* cpu_vbo;
     bool valid;
 };
 
 /* The static page buffer starts at four pages and doubles. */
-#define ES2_STATIC_BATCH_VBO_INIT_PAGES 4u
+/* Chunks of a world build in one GPU buffer (TRSPK_BakeCaps::arena_pages):
+ * 8 is 14.7 MB at 28 B a vertex. A stage takes its arenas one a frame step,
+ * so this is also how fast a staged scene can go up (Civitas, 149 chunks: 19
+ * steps, about the frames its bake takes); a scene's one buffer used to be
+ * made in one call (275 MB for Civitas, the frame it was made in 50-70 ms). */
+#define ES2_ARENA_PAGES 8u
 
 struct ES2ModelGroup
 {
@@ -577,6 +552,39 @@ struct ES2ModelStageSource
         struct ES2ModelStage* out);
     void (*begin_3d)(void* user, const struct ToriRS_RenderCommand_Begin3D* command);
 };
+
+/*
+ * What one frame drew, by kind -- every live draw site counts here once per
+ * draw call. The evidence the black-world watch prints when it trips
+ * (es2_frame_census_end, core/trspk_world_watch.h), and with
+ * TORIRS_REBUILD_TIMING the sum of each ES2_CENSUS_FRAMES frames on one line.
+ */
+struct ES2FrameCensus
+{
+    uint32_t world;       /* draws of the drawn world build (its arenas' pages) */
+    uint32_t actor;       /* the frame stream: actors, arena poses gathered */
+    uint32_t arena;       /* the retained groups' buffers */
+    uint32_t bind_fail;   /* draw items dropped: their buffer was not there */
+    uint32_t ui;          /* interface records */
+    uint32_t ui_skipped;  /* interface records dropped: the sprite sheet did not upload */
+    uint32_t rotmask;     /* minimap / compass */
+    uint32_t composite;   /* the interface layer onto the frame */
+    uint32_t present;     /* the offscreen target onto the drawable */
+    uint32_t hold;        /* the held world picture drawn (or the viewport cleared for it) */
+    uint32_t passes_3d;
+    uint32_t passes_2d;
+    uint32_t refused_2d;  /* BEGIN_2D with no interface stack to draw it */
+    uint32_t atlas_fail;  /* world passes ended early: the texture atlas did not upload */
+    uint32_t upload_fail; /* world passes ended early: the world's upload failed */
+};
+#define ES2_CENSUS_FRAMES 600u
+#define ES2_CENSUS_FMT                                                                          \
+    "world=%u actor=%u arena=%u bind_fail=%u ui=%u ui_skipped=%u rotmask=%u composite=%u "    \
+    "present=%u hold=%u passes_3d=%u passes_2d=%u refused_2d=%u atlas_fail=%u upload_fail=%u"
+#define ES2_CENSUS_ARGS(c)                                                                      \
+    (c)->world, (c)->actor, (c)->arena, (c)->bind_fail, (c)->ui, (c)->ui_skipped, (c)->rotmask, \
+        (c)->composite, (c)->present, (c)->hold, (c)->passes_3d, (c)->passes_2d,              \
+        (c)->refused_2d, (c)->atlas_fail, (c)->upload_fail
 
 struct TRSPK_Renderer_ES2
 {
@@ -724,6 +732,15 @@ struct TRSPK_Renderer_ES2
     bool atlas_texture_allocated;
     int tex_slot_of_id[TORIDRAW_TEXTURE_ID_CAPACITY];
     uint8_t tex_resident[ES2_ATLAS_SLOTS];
+    /* THE SCROLL TABLE: each atlas tile's scroll bytes, as anim_u + 256 *
+     * anim_v, which a float holds exactly. A world vertex carries only its
+     * tile, and the world vertex shader reads the tile's entry
+     * (es2_shaders.h; tile 0, the white one, is never set: still), so a texture that lands after its faces were baked
+     * changes this table, never a baked vertex: nothing walks the bakes to
+     * patch them, and nothing needs them on the CPU to do it. `serial`
+     * counts changes (es2_use_world_program sends the table on one). */
+    float tile_anim[ES2_ATLAS_SLOTS];
+    uint32_t tile_anim_serial;
     uint32_t tex_slot_next;
     /* Tightly packed rows for a sub-rectangle upload (no UNPACK_ROW_LENGTH). */
     uint8_t* upload_stage;
@@ -764,47 +781,13 @@ struct TRSPK_Renderer_ES2
     struct TRSPK_VBO* frame_stream_cpu;
     struct TRSPK_Triangles frame_stream_triangles;
     uint32_t frame_stream_count;
-    /*
-     * The painter path's resident window: a ring of ES2_HOT_RING_VERTICES
-     * on the GPU holding the static models being drawn. See
-     * platform_renderer_es2_painter.c. `hot_head` is the ring's
-     * write serial (starts at one ring length, so serial 0 means "never
-     * placed"); a model placed at serial s is resident while
-     * hot_head - s <= ring. New residents are staged contiguously and go up
-     * in one glBufferSubData per frame (es2_painter_flush).
-     */
-    GLuint hot_vbo;
-    /* 64-bit: see ES2StaticBatch::hot_serial. */
-    uint64_t hot_head;
-    /* The oldest serial among residents drawn THIS frame. A placement may
-     * not advance the head past it plus one ring: that would overwrite the
-     * bytes of a model this frame's draw has already been told to read, and
-     * the model would flicker or draw garbage. Reset at the start of the
-     * pass (to UINT64_MAX = none yet); a placement that cannot fit is refused
-     * and the model gathered. */
-    uint64_t hot_frame_oldest_serial;
-    /* Frames since the ring was last emptied for fragmentation; the
-     * compaction waits ES2_HOT_COMPACT_MIN_INTERVAL_FRAMES between two. */
-    uint32_t hot_frames_since_compaction;
-    struct TRSPK_VertexGLES2Os1* hot_stage;
-    uint32_t hot_stage_capacity;
-    uint32_t hot_stage_count;
-    uint32_t hot_stage_address;
     /* TORIRS_GLES2_DEBUG=1: what the painter did, summed over 300 frames and
      * printed from es2_end_3d -- the numbers a CPU profile cannot give. */
     uint32_t painter_stat_frames;
     uint32_t painter_stat_faces_indexed;
     uint32_t painter_stat_faces_gathered;
     uint32_t painter_stat_faces_actor;
-    uint32_t painter_stat_placed_vertices;
-    uint32_t painter_stat_placed_models;
     uint32_t painter_stat_draws;
-    uint32_t painter_stat_compactions;
-    /* Frames the fragmentation test fired but the interval held it back. */
-    uint32_t painter_stat_compactions_deferred;
-    /* Resident window: models found resident by the serial test alone (no
-     * chunk walk) versus placements that had to resolve the CPU source. */
-    uint32_t painter_stat_resident_hits;
     /* The face sort's workload: models by bake size (2 faces = a terrain
      * tile, then <=16, <=64, <=256, larger), faces handed to the sort, and
      * faces that came out of it. The numbers that say where the sort's time
@@ -844,10 +827,8 @@ struct TRSPK_Renderer_ES2
      * may be drawn: the policy every retained renderer shares
      * (core/trspk_bake.h); this lane supplies the mechanism (es2_bake_*). */
     struct TRSPK_Bake bake;
-    /* The path drawing this frame (es2_world_prefill says): its record bake,
-     * and whether it draws builds from the CPU pages. */
+    /* The path drawing this frame (es2_world_prefill says): its record bake. */
     void (*world_record_bake)(struct TRSPK_Renderer_ES2* renderer, struct TRSPK_WorldSlot* slot, int record);
-    bool world_from_cpu;
     /* ANIM_LOAD's announced tracks: each pose is baked when a draw first
      * asks for it (es2_bake_track_pose). */
     struct TRSPK_AnimTracks anim_tracks;
@@ -876,6 +857,9 @@ struct TRSPK_Renderer_ES2
     uint32_t static_page_capacity;
     /* The drawn build has bakes its buffer does not have yet. */
     bool static_batch_upload_pending;
+    /* The GPU refused the pool's last buffer (es2_bake_buffer_create): an
+     * upload that could not have its arena failed, rather than waited. */
+    bool pool_create_failed;
 
     /* Reused scratch makes each model one U16-chain append. */
     uint16_t* model_indices;
@@ -888,6 +872,13 @@ struct TRSPK_Renderer_ES2
     struct ES2Rect world_viewport;
     bool has_3d;
     bool in3d;
+    /* This frame's draws (es2_frame_census_end), the window's, and the two
+     * watches: a whole world drawing nothing, and a frame drawing nothing. */
+    struct ES2FrameCensus census;
+    struct ES2FrameCensus census_sum;
+    uint32_t census_frames;
+    struct TRSPK_WorldWatch world_watch;
+    struct TRSPK_WorldWatch frame_watch;
     double frame_clock;
 
     /* --- the 2D stack --------------------------------------------------- */
@@ -1017,9 +1008,6 @@ struct ES2ModelPlacement
      *  projection), the blended-submission sort key. */
     int projected_depth;
 };
-
-/* The staging buffer for new residents starts here and doubles. */
-#define ES2_HOT_STAGE_INIT_VERTICES 4096u
 
 /* ---- the two world renderers ------------------------------------------- */
 
@@ -1240,6 +1228,10 @@ es2_world_hold(
 /** TORIRS_GLES2_READBACK=path: one finished frame to a .bmp. No-op unset. */
 void
 es2_frame_readback(struct TRSPK_Renderer_ES2* renderer);
+/* The frame's end, for both composing renderers: its census summed, and the
+ * black-world watch's verdict (core/trspk_world_watch.h). */
+void
+es2_frame_census_end(struct TRSPK_Renderer_ES2* renderer);
 
 /** The world viewport back to the letterbox, after a 3D pass. */
 void
@@ -1410,15 +1402,13 @@ es2_world_record_bake(
     int record);
 
 /** After a frame is drawn: the bake scheduler's step (core/trspk_bake.h)
- *  with this path's record bake. `draws_from_cpu`: the painter copies out of
- *  the CPU pages, so nothing of a build has to reach the GPU before it is
- *  drawn or prepared; the depth path draws from the page buffer. */
+ *  with this path's record bake. Both paths draw a build from its side's
+ *  page buffer. */
 void
 es2_world_prefill(
     struct TRSPK_Renderer_ES2* renderer,
     uint64_t render_start_us,
-    ES2WorldRecordBake bake,
-    bool draws_from_cpu);
+    ES2WorldRecordBake bake);
 
 /** ANIM_LOAD: the track is announced, not baked (trspk_anim_track_announce). */
 void
@@ -1527,13 +1517,13 @@ es2_check_error(const char* where);
 char const*
 es2_log_name(void);
 
-/** The CPU side of a binding: its vertices and triangle configs. `page_id`
- *  names the chunk for ES2_STATIC_PAGE_BINDING and is ignored otherwise. */
+/** The CPU side of an arena or the frame stream: its vertices and triangle
+ *  configs. Never the world build's pages (ES2_STATIC_PAGE_BINDING): they
+ *  keep no CPU copy once uploaded. */
 bool
 es2_binding_cpu_source(
     struct TRSPK_Renderer_ES2* renderer,
     uint32_t binding,
-    uint32_t page_id,
     const struct TRSPK_VBO** out_vbo,
     const struct TRSPK_Triangles** out_triangles);
 

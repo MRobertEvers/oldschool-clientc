@@ -17,6 +17,10 @@
 #include "platform/platform_web_telemetry.h"
 #include "perf_audit.h"
 #include "perf/frame_stats.h"
+#include "perf/long_frame.h"
+#include "engine/asset_load_task.h"
+#include "engine/world_builder/world_builder.h"
+#include "engine/world_builder/rebuild_frame_stats.h"
 
 #ifdef TORIRS_EMBED_SERVER
 /* The party's frame audit and the one reader of TORIRS_LOGIC_CYCLES_PER_FRAME
@@ -25,6 +29,7 @@
 #include "torirsserver/torirs_server_embed.h"
 #endif
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -1042,10 +1047,235 @@ app_pump_backstop(
 }
 
 /*
+ * THE EXECUTOR'S FRAME BUDGET (platform/platform_io_budget.h): how much of a
+ * frame the executor may spend answering cache reads for the parallel
+ * queue's pumps -- the loads a REBUILD's gather fans out, which answered as
+ * asked were one 10-40 ms executor call in the REBUILD's own frame
+ * (logs/taskq/frame1_io/NOTES.md). A window opens at the top of every frame
+ * (App_RunOnce) and of every pump between frames (App_PumpAsync from_frame
+ * 0); the parallel pumps ask in the BUDGETED scope (app_pump_parallel), and
+ * so do the main queue's drain's passes of it (app_step_parallel_budgeted),
+ * after answering at once every held read its parked head waits on
+ * (app_io_expedite_head); an owner finishing work in place asks in the FLUSH
+ * scope (app_deferred_finish); every other pass of every queue is PLAIN.
+ *
+ * The budget is the executor's time a window, plus the walks between its
+ * calls in one pump: on the desktop it bounds the reads and decompressions
+ * Process and Pump do; the browser's executor holds nothing and only counts
+ * (platform/platform_web_io.h). No budget (0)
+ * before the gameframe (the boot and the title), in a frame-locked run
+ * (what is answered when must not be the wall clock's choice) unless
+ * TORIRS_IO_BUDGET_US names one, or with TORIRS_IO_BUDGET_US=0.
+ */
+#define APP_IO_BUDGET_US_DEFAULT 3000u
+
+static uint64_t
+app_io_budget_us(struct App const* app)
+{
+    static long env = -2;
+
+    assert(app);
+    if( env == -2 )
+    {
+        char const* value = getenv("TORIRS_IO_BUDGET_US");
+        env = value && value[0] ? strtol(value, NULL, 0) : -1;
+        if( env < -1 )
+            env = -1;
+    }
+    /* From the gameframe on (a login's interface build included): the boot
+     * and the title stream their whole world through the main queue. */
+    if( RS_ClientPhase_Screen(&app->phase) != APP_SCREEN_GAME )
+        return 0;
+    /* Set explicitly, it holds in a frame-locked run too: a proof run that
+     * wants the budget exercised (what is answered when is then the wall
+     * clock's, so such a run is not one to compare byte for byte). */
+    if( env >= 0 )
+        return (uint64_t)env;
+    if( App_FrameLocked() )
+        return 0;
+    return (uint64_t)APP_IO_BUDGET_US_DEFAULT;
+}
+
+/*
+ * Which reads the frame budget may hold (Platform_IO_SetHoldFilter, set in
+ * App_Init): every cache read but a SEQUENCE load's. A sequence is not only
+ * drawn: the world steps an actor's primary animation by its frames, and a
+ * sequence that lands frames late changed the tick an animation ends on --
+ * a player's (seq 11430) and three npcs' (9747, 9605, 9594) ended a tick
+ * early in the rig's replay241_long with the budget forced on, their loads
+ * held 1-3 windows (logs/taskq/frame1_io/NOTES.md). Asked only of reads in
+ * the BUDGETED scope, which are the parallel queue's: every one is a queued
+ * task's own item (ToriRS_IO_TaskSlot).
+ */
+int
+app_io_may_hold(
+    void* ud,
+    struct ToriRS_IOItem const* item)
+{
+    struct ToriRS_Task const* task;
+    struct AssetLoadTask const* load;
+
+    (void)ud;
+    assert(item);
+    task = (struct ToriRS_Task const*)((char const*)item - offsetof(struct ToriRS_Task, io));
+    load = AssetLoadTask_Of(task);
+    return !load || load->key.kind != ASSET_KIND_SEQUENCE;
+}
+
+static void
+app_io_window_open(struct App* app)
+{
+    assert(app);
+    assert(app->frame_runner.px);
+    Platform_IO_BudgetWindow(app->frame_runner.px, app_io_budget_us(app));
+}
+
+static void
+app_io_window_close(
+    struct App* app,
+    char const* what)
+{
+    struct PlatformIOBudgetStats s;
+
+    assert(app);
+    assert(what);
+    Platform_IO_BudgetStats(app->frame_runner.px, &s);
+    /* The long_frame event's counts: charged to the frame this window ran
+     * in, or (between frames) the one before it, as every between-frames
+     * count is (perf/long_frame.h). */
+    LongFrame_Count(LONG_FRAME_IO_ITEMS, (uint64_t)s.items);
+    LongFrame_Count(LONG_FRAME_IO_US, s.us);
+    LongFrame_Max(LONG_FRAME_IO_CALL_US, s.call_us_max);
+    LongFrame_Max(LONG_FRAME_IO_HELD, (uint64_t)s.held_now);
+    /* TORIRS_REBUILD_TIMING: every window that answered or holds anything,
+     * while a rebuild's frames are kept -- the frame-1 table's executor
+     * columns. */
+    if( WorldBuilder_TimingOn() && (s.items > 0 || s.held_now > 0) &&
+        RebuildFrameStats_WantsMark(&app->rebuild_frames) )
+        TORIRS_REPORT(
+            "io_budget: %s run_once=%llu items=%d us=%llu plain_items=%d plain_us=%llu walk_us=%llu calls=%d "
+            "call_max_us=%llu call_max_items=%d held=%d held_total=%llu expedited=%llu flushed=%llu wait_max_us=%llu "
+            "wait_max_windows=%u\n",
+            what,
+            (unsigned long long)FrameClockSerial_RunOnce(&app->frame_clock.serial),
+            s.items,
+            (unsigned long long)s.us,
+            s.plain_items,
+            (unsigned long long)s.plain_us,
+            (unsigned long long)s.walk_us,
+            s.calls,
+            (unsigned long long)s.call_us_max,
+            s.call_items_max,
+            s.held_now,
+            (unsigned long long)s.held_total,
+            (unsigned long long)s.expedited,
+            (unsigned long long)s.flushed,
+            (unsigned long long)s.wait_us_max,
+            (unsigned)s.wait_windows_max);
+}
+
+/* A held read the parked main head waits on: answered now. */
+static void
+app_io_expedite_read(
+    void* ud,
+    struct ToriRS_Task* task)
+{
+    struct App* app = ud;
+
+    assert(app);
+    assert(task);
+    (void)Platform_IO_Expedite(app->frame_runner.px, &task->io);
+}
+
+/*
+ * The main queue's head is parked: answer, now, every held read the chain
+ * under it reaches (AssetNeededNow_ForEachRead). Work the main queue waits
+ * for is never budgeted. A walk cut at its depth bound may have missed one,
+ * so then everything held is answered (FLUSH), as it would have been with no
+ * budget. Returns 1 when it answered anything.
+ */
+static int
+app_io_expedite_head(struct App* app)
+{
+    Platform_IO* px;
+    int held_before;
+    int truncated;
+
+    assert(app);
+    px = app->frame_runner.px;
+    held_before = Platform_IO_BudgetHeld(px);
+    if( held_before == 0 || !app->packet_runner.queue->head )
+        return 0;
+    truncated = AssetNeededNow_ForEachRead(
+        app->packet_runner.queue->head,
+        app->frame_runner.queue,
+        app->background_runner.queue,
+        app->assets,
+        app_io_expedite_read,
+        app);
+    if( truncated && Platform_IO_BudgetHeld(px) > 0 )
+    {
+        int const was = Platform_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
+
+        TORIRS_REPORT(
+            "io_budget: the walk under main head %s was cut; answering all %d held reads\n",
+            app->packet_runner.queue->head->name,
+            Platform_IO_BudgetHeld(px));
+        Platform_IO_Pump(px);
+        (void)Platform_IO_BudgetScope(px, was);
+    }
+    return Platform_IO_BudgetHeld(px) != held_before;
+}
+
+/* One pass of the parallel queue in the BUDGETED scope (FLUSH stays FLUSH):
+ * the main queue's drain's pass under its parked head. */
+static void
+app_step_parallel_budgeted(struct App* app)
+{
+    int const scope = Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_BUDGETED);
+
+    if( scope == PLATFORM_IO_SCOPE_FLUSH )
+        (void)Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_FLUSH);
+    (void)TaskRunner_Step(&app->frame_runner);
+    (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
+}
+
+/*
+ * The parked main head could not be moved and reads are held: answer every
+ * one (FLUSH). The walk (app_io_expedite_head) answers the head's own; this
+ * is for a chain it did not follow, so it is said, with the head's name.
+ * Returns 1 when it answered anything.
+ */
+static int
+app_io_flush_for_head(struct App* app)
+{
+    Platform_IO* px;
+    int held;
+    int scope;
+
+    assert(app);
+    px = app->frame_runner.px;
+    held = Platform_IO_BudgetHeld(px);
+    if( held == 0 || !app->packet_runner.queue->head )
+        return 0;
+    TORIRS_REPORT(
+        "io_budget: main head %s cannot move with %d reads held; answering them all\n",
+        app->packet_runner.queue->head->name,
+        held);
+    scope = Platform_IO_BudgetScope(px, PLATFORM_IO_SCOPE_FLUSH);
+    Platform_IO_Pump(px);
+    (void)Platform_IO_BudgetScope(px, scope);
+    return Platform_IO_BudgetHeld(px) != held;
+}
+
+/*
  * One pump of the parallel queue to a standstill (TaskRunner_PumpToStandstill):
  * every task that can run gets a turn, and passes go on until every task is
  * done or parked (on its read, a trigger, a count or a cycle). Nothing else
  * ends it. `*progressed` says whether any pass ran anything.
+ *
+ * Its reads are answered within the executor's frame budget (BUDGETED),
+ * unless an owner is finishing work in place around it (FLUSH stays FLUSH).
  */
 enum TaskRunnerStat
 app_pump_parallel(
@@ -1057,8 +1287,12 @@ app_pump_parallel(
     enum TaskRunnerStat stat;
     int steps = 0;
     char const* site = App_QueueSiteEnter("the parallel pump");
+    int const scope = Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_BUDGETED);
 
+    if( scope == PLATFORM_IO_SCOPE_FLUSH )
+        (void)Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_FLUSH);
     stat = TaskRunner_PumpToStandstill(&app->frame_runner, APP_ASYNC_STEP_LIMIT, &steps);
+    (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
     App_QueueSiteLeave(site);
     if( stat == TASK_RUNNER_PROGRESSED )
         app_pump_backstop("parallel", steps, booting);
@@ -1169,7 +1403,12 @@ app_drain_main_body(
         }
         if( stat != TASK_RUNNER_WAITING || !TaskRunner_HeadParked(&app->packet_runner) )
             break;
-        (void)TaskRunner_Step(&app->frame_runner);
+        /* A read the head waits on that the frame budget holds is answered
+         * now: the main queue's work is never budgeted. The rest of the
+         * parallel queue's pass is the frame's (BUDGETED): it runs every ready
+         * task, and a gather's loads are among them. */
+        (void)app_io_expedite_head(app);
+        app_step_parallel_budgeted(app);
         if( app_frame_latch_on() )
         {
             int n = 0;
@@ -1188,7 +1427,13 @@ app_drain_main_body(
          * loader's heavy half on the deferred queue, which is needed now
          * (App_TaskNeededNowFinish) -- finished here, without the clock. */
         if( !app->frame_runner.progressed && !App_TaskNeededNowFinish(app) )
-            break;
+        {
+            /* Nothing moves the head and reads are held: one the walk did not
+             * reach may be its. Answer them all, as with no budget, rather
+             * than let the main queue wait for a window. */
+            if( !app_io_flush_for_head(app) )
+                break;
+        }
         moved = 1;
         /* The runaway backstop every pump of the parallel queue has
          * (app_pump_backstop): passes that go on moving while the head never
@@ -1504,6 +1749,10 @@ App_PumpAsync(
     assert(app);
     if( !from_frame )
         app_between_frames_entry_check(app);
+    /* A pump between frames runs in the slack before the next one: a window
+     * of its own, so it may answer what the frame's budget left held. */
+    if( !from_frame )
+        app_io_window_open(app);
     /* Replies from a worker thread land here, between frames as well as in
      * them, as landed reads do; a frame-locked run never opens one. An App a
      * test built by hand has no service (App_Init makes it). */
@@ -1604,12 +1853,15 @@ App_PumpAsync(
         background_passes_before += app_deferred_step_landed(app);
 #endif
     if( !from_frame )
+    {
         app_between_frames_exit_check(
             app,
             booting_before,
             main_allowed,
             app->packet_runner.telemetry.passes - main_passes_before,
             app->background_runner.telemetry.passes - background_passes_before);
+        app_io_window_close(app, "between");
+    }
     return result;
 }
 
@@ -1708,6 +1960,7 @@ App_RunOnce(
     }
     RebuildFrameStats_ClearMarks(&app->rebuild_frames);
     FrameClockSerial_NoteRunOnce(&app->frame_clock.serial);
+    app_io_window_open(app);
     app_rebuild_mark(app, "start");
     g_app_run_once_depth++;
     result = app_run_once_body(app, now_ms, input);
@@ -1737,6 +1990,7 @@ App_RunOnce(
     TaskRunner_RenderShown(&app->packet_runner);
     g_app_run_once_depth--;
     app_rebuild_mark(app, "bg_floor");
+    app_io_window_close(app, "frame");
     FrameStats_Span(FRAME_STATS_FRAME, t0);
     app_taskq_stats_frame(app, TASK_PROFILING ? TaskRunner_Now(&app->background_runner) - stats_t0 : 0);
     return result;

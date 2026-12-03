@@ -18615,6 +18615,22 @@ world_resume_finish(struct ToriRSServerPlayer* player)
      * client was away never reached it. */
     ToriRSServer_WorldCloseModal(srv);
 
+    /*
+     * The interface tree, restated whole (IF_RESYNC_V2: the root, every mount,
+     * every event range; the client reconciles, closing what it holds that is
+     * not stated and opening what it lacks). The client keeps its tree across
+     * the lost link, and what the server sent while the link was dying never
+     * reached it: the welcome screen's Play, pressed in the last few hundred
+     * milliseconds of a link, switched the root to the layout here and the
+     * client stayed on toplevel_display -- a root that draws one black
+     * rectangle -- for the rest of the session, interface and world alike
+     * (an N100 cold load and the Mac rig, 2026-12-02,
+     * logs/taskq/world_cpu_copy/BLACK_NOTES.md). Not one of ~1,200 RSProx
+     * login sessions carries an IF_RESYNC: Jagex sends it where a login burst
+     * cannot be the state, which a reconnect is.
+     */
+    ToriRSServer_SendIfResyncV2(player);
+
     /* `ResetClientVarCache` and every transmitted varp: a varp a script moved
      * back to zero while nobody was listening must reach zero here too. */
     ToriRSServer_Send(player, PKT_NAME_VARP_RESET, NULL, 0, 0);

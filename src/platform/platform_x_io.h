@@ -4,6 +4,8 @@
 #include <asyncio.h>
 #include <rscache.h>
 
+#include "platform_io_budget.h"
+
 struct PlatformX_IO*
 PlatformX_IO_New(void);
 
@@ -174,6 +176,56 @@ void
 PlatformX_IO_SetFrameSource(
     struct PlatformX_IO* px,
     uint64_t const* frames);
+
+/* ---- the frame budget (platform/platform_io_budget.h) ---- */
+
+/** Open a window of `budget_us` of executor time for BUDGETED answers (0: no
+ *  budget, nothing is held). The last window's counts are dropped. */
+void
+PlatformX_IO_BudgetWindow(
+    struct PlatformX_IO* px,
+    uint64_t budget_us);
+
+/** Who is asking from here on (enum Platform_IO_Scope); returns the scope it
+ *  replaces, for the caller to put back. */
+int
+PlatformX_IO_BudgetScope(
+    struct PlatformX_IO* px,
+    int scope);
+
+/** Answer `item` now if it is held; 1 when it was. */
+int
+PlatformX_IO_Expedite(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item);
+
+/** The clock the budget reads, in microseconds (a test's; the window's by
+ *  default). */
+void
+PlatformX_IO_SetBudgetClock(
+    struct PlatformX_IO* px,
+    uint64_t (*now_us)(void* ud),
+    void* ud);
+
+/** Which reads the budget may hold: `may_hold` is asked of each read the
+ *  BUDGETED scope would hold, and a read it answers 0 for is answered as
+ *  asked. The owner's (the App's: app_io_may_hold); none: every cache read. */
+void
+PlatformX_IO_SetHoldFilter(
+    struct PlatformX_IO* px,
+    int (*may_hold)(
+        void* ud,
+        struct ToriRS_IOItem const* item),
+    void* ud);
+
+/** How many reads are held. */
+int
+PlatformX_IO_BudgetHeld(struct PlatformX_IO const* px);
+
+void
+PlatformX_IO_BudgetStats(
+    struct PlatformX_IO const* px,
+    struct PlatformIOBudgetStats* out);
 
 int
 PlatformX_IO_LoadItem(
