@@ -162,6 +162,16 @@ struct Js5Client
     struct Js5Request* response_request;
 
     struct Js5Request* requests[JS5_REQUEST_BUCKETS];
+    /*
+     * How many requests the hash holds, and how many archives are still
+     * scanning their groups. Js5ClientTick runs on every IO pump -- several
+     * times a frame -- and with a warm cache both answers are zero for the
+     * whole session; without them every tick walked all 4096 buckets and all
+     * 256 archives to find nothing (3.5% of the Moto X's frame thread in
+     * Varrock, 2026-12-03).
+     */
+    uint32_t request_count;
+    uint32_t scanning_count;
     struct Js5RequestQueue urgent_queue;
     struct Js5RequestQueue normal_queue;
     uint32_t inflight_urgent;
@@ -302,6 +312,7 @@ js5_request_hash_insert(struct Js5Client* client, struct Js5Request* request)
     uint32_t bucket = js5_request_hash(request->key);
     request->hash_next = client->requests[bucket];
     client->requests[bucket] = request;
+    client->request_count++;
 }
 
 static void
@@ -315,6 +326,8 @@ js5_request_hash_remove(struct Js5Client* client, struct Js5Request* request)
         {
             *link = request->hash_next;
             request->hash_next = NULL;
+            assert(client->request_count > 0u);
+            client->request_count--;
             return;
         }
         link = &(*link)->hash_next;
@@ -613,6 +626,11 @@ js5_archive_clear(struct Js5Client* client, struct Js5Archive* archive)
         client->groups_total -= archive->total_groups;
     if( client->groups_valid >= archive->valid_groups )
         client->groups_valid -= archive->valid_groups;
+    if( archive->scanning )
+    {
+        assert(client->scanning_count > 0u);
+        client->scanning_count--;
+    }
     memset(archive, 0, sizeof(*archive));
 }
 
@@ -940,6 +958,8 @@ js5_reference_apply(
     archive->group_states = states;
     archive->reference_ready = true;
     archive->reprime_pending = false;
+    if( !archive->scanning )
+        client->scanning_count++;
     archive->scanning = true;
     archive->scan_position = 0;
     archive->total_groups = total;
@@ -1294,6 +1314,8 @@ Js5ClientRequestGroup(
 static void
 js5_resolve_waiting_requests(struct Js5Client* client)
 {
+    if( client->request_count == 0u )
+        return;
     for( unsigned bucket = 0u; bucket < JS5_REQUEST_BUCKETS; bucket++ )
     {
         struct Js5Request* request = client->requests[bucket];
@@ -1357,6 +1379,8 @@ js5_scan_local(struct Js5Client* client)
 {
     uint32_t budget = client->config.local_scan_budget;
     unsigned archives_visited = 0u;
+    if( client->scanning_count == 0u )
+        return;
     while( budget > 0u && archives_visited < JS5_ARCHIVE_COUNT )
     {
         int archive_id = client->scan_archive;
@@ -1383,6 +1407,8 @@ js5_scan_local(struct Js5Client* client)
         }
         if( archive->scan_position >= archive->reference->archive_count )
         {
+            assert(client->scanning_count > 0u);
+            client->scanning_count--;
             archive->scanning = false;
             js5_try_archive_ready(client, archive_id);
             if( client->state == JS5_STATE_FAILED )
@@ -2213,6 +2239,11 @@ Js5ClientInvalidateArchive(struct Js5Client* client, int archive_id)
         memset(archive->group_states, JS5_GROUP_UNKNOWN, (size_t)archive->reference->archive_count);
     archive->reference_ready = false;
     archive->reprime_pending = true;
+    if( archive->scanning )
+    {
+        assert(client->scanning_count > 0u);
+        client->scanning_count--;
+    }
     archive->scanning = false;
     archive->master_present = false;
     archive->total_groups = 0u;
