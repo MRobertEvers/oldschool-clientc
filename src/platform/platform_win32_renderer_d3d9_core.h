@@ -551,7 +551,9 @@ struct D3D9ModelPlacement
 /* Fix up the projection trspk_compute_pass_matrices just produced.  The two
  * modes agree on X/Y scale and disagree only about clip Z. */
 void
-d3d9_painter_setup_projection(struct ToriPlatformWin32_Renderer_D3D9* renderer);
+d3d9_painter_setup_projection(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_Begin3D* command);
 void
 d3d9_zbuffer_setup_projection(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
