@@ -2214,19 +2214,22 @@ main(void)
 
         assert(app);
         app->tree = tree; /* required (App_GameProto_Exec asserts it) */
+        /* OBJUNLOCK_* are a CS2 revision's packets, into its tables. */
+        RS_CS2Host_MakeTables(&app->host);
         App_ServerStateBind(app, &app_state);
         memset(&p, 0, sizeof(p));
         p.packet_type = PKT_NAME_OBJUNLOCK_UPDATE;
         p._objunlock_update.count = 2;
         p._objunlock_update.entries = entries;
         App_GameProto_Exec(app, &app_state, &p);
-        assert(app->host.client.objunlock_present);
-        assert(app->host.client.objunlock_words[2] == 5);
-        assert(app->host.client.objunlock_words[5] == 1);
+        assert(app->host.tables->objunlock_present);
+        assert(app->host.tables->objunlock_words[2] == 5);
+        assert(app->host.tables->objunlock_words[5] == 1);
         memset(&p, 0, sizeof(p));
         p.packet_type = PKT_NAME_OBJUNLOCK_RESET;
         App_GameProto_Exec(app, &app_state, &p);
-        assert(!app->host.client.objunlock_present);
+        assert(!app->host.tables->objunlock_present);
+        RS_CS2Host_Free(&app->host);
         free(app);
         printf("ok - group store and objunlock\n");
     }

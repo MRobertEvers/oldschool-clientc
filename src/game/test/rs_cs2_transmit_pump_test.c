@@ -210,6 +210,7 @@ fixture_init(struct Fixture* fx)
     CacheProvider_SetProfile(provider, &profile);
     InvManager_Init(&fx->invs);
     RS_CS2Host_Init(&fx->host, fx->tree, provider, &fx->invs, NULL, NULL, NULL);
+    RS_CS2Host_MakeTables(&fx->host);
 
     /* The pump posts on the host's main queue and reads nothing else of it —
      * it enqueues dispatch tasks, it does not run them. Leaving io/px NULL

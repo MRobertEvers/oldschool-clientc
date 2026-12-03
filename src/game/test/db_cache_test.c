@@ -171,6 +171,7 @@ main(void)
     InvManager_Init(&invs);
     struct RS_CS2Host host;
     RS_CS2Host_Init(&host, tree, provider, &invs, NULL, NULL, NULL);
+    RS_CS2Host_MakeTables(&host);
 
     struct CS2VM2 vm;
     CS2VM2_Init(&vm);

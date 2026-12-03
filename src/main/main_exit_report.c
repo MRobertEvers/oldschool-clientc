@@ -311,9 +311,10 @@ static void
 exit_trace_highlight_groups(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    /* A CS1 revision has no highlight groups (RS_CS2HostTables). */
+    if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.host.tables )
     {
-        struct RS_HighlightState const* hl = &host->app.host.highlight;
+        struct RS_HighlightState const* hl = &host->app.host.tables->highlight;
         for( int kind = 0; kind < RS_HIGHLIGHT_KIND_COUNT; kind++ )
             for( int group = 0; group < RS_HIGHLIGHT_GROUP_MAX; group++ )
             {
@@ -570,10 +571,11 @@ static void
 exit_trace_overlays(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.tree )
+    /* A CS1 revision has no overlay records (RS_CS2HostTables). */
+    if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.tree && host->app.host.tables )
         for( int i = 0; i < RS_OVERLAY_MAX; ++i )
         {
-            struct RS_Overlay const* overlay = RS_OverlayGet(&host->app.host.overlay, i);
+            struct RS_Overlay const* overlay = RS_OverlayGet(&host->app.host.tables->overlay, i);
             if( !overlay || overlay->anchor != RS_OVERLAY_ANCHOR_STATIC ||
                 overlay->static_type != RS_OVERLAY_TYPE_COORD || overlay->slot != 0 )
                 continue;

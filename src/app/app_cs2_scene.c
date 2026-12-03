@@ -173,6 +173,8 @@ app_cs2_set_active_player(
     struct WorldEntity_Player* player;
 
     assert(app);
+    /* Every caller is a CS2 revision's script dispatch (RS_CS2HostTables). */
+    assert(app->host.tables);
 
     memset(&ctx, 0, sizeof(ctx));
     ctx.kind = RS_CLIENTOP_PLAYER;
@@ -196,7 +198,7 @@ app_cs2_set_active_player(
                 player->grid_position.level, player->view_placement.abs_x, player->view_placement.abs_z);
         snprintf(ctx.name, sizeof(ctx.name), "%s", player->name);
     }
-    RS_ClientOpActiveSet(&app->host.clientop, RS_CLIENTOP_PLAYER, &ctx);
+    RS_ClientOpActiveSet(&app->host.tables->clientop, RS_CLIENTOP_PLAYER, &ctx);
 }
 
 /*
@@ -420,6 +422,7 @@ app_ground_items_refresh_scene(struct App* app)
 
     assert(app);
     assert(app->world);
+    assert(app->host.tables);
     world = app->world;
     pool = &world->entities.obj_stack;
     for( int oi = World_EntityPoolHead(pool); oi != WORLD_ENTITY_NIL;
@@ -443,7 +446,7 @@ app_ground_items_refresh_scene(struct App* app)
     }
     for( int i = 0; i < RS_OVERLAY_MAX; i++ )
     {
-        struct RS_Overlay const* overlay = RS_OverlayGet(&app->host.overlay, i);
+        struct RS_Overlay const* overlay = RS_OverlayGet(&app->host.tables->overlay, i);
         int tile_x;
         int tile_z;
         int level;

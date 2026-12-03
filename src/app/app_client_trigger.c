@@ -383,7 +383,10 @@ app_client_triggers_refire(struct App* app)
     if( !app->world || !app->provider )
         return;
 
-    RS_OverlayReset(&app->host.overlay);
+    /* Raised only by an overlay record whose layer is gone, and only a CS2
+     * revision has overlay records (app_entity_overlay_layout). */
+    assert(app->host.tables);
+    RS_OverlayReset(&app->host.tables->overlay);
     /* The pile subjects survive a UI remount just like NPCs and scenery.
      * Rebuild their native CS2 labels at the ordinary ground-items tick. */
     RS_GroundItemsDirty_MarkAll(&app->ground_items_dirty);

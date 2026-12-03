@@ -254,7 +254,9 @@ App_Logout(struct App* app)
      * finished: it would run against the title screen (U8). */
     RS_ClientScriptQueue_Reset(&app->pending_clientscripts);
     RS_WorldMapSurface_HeatmapOff(&app->worldmap);
-    app->host.client.objunlock_present = false;
+    /* The objunlock bitset is a CS2 revision's packet (RS_CS2HostTables). */
+    if( app->host.tables )
+        app->host.tables->objunlock_present = false;
     RS_GroupStore_Free(&app->host.groups);
     App_SetSkybox(app, -1);
     /*

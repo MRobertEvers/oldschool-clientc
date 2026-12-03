@@ -653,8 +653,10 @@ app_logic_tick(struct App* app)
          * an entry field; the subject is an entry field like the other three.
          *
          * `menu_open` stays here: it is a fact about the popup, not about a row.
+         * Only a CS2 revision's MINIMENU_ISOPEN reads it (RS_CS2HostTables).
          */
-        app->host.clientop.menu_open = app->world_views.frame->minimenu->visible;
+        if( app->host.tables )
+            app->host.tables->clientop.menu_open = app->world_views.frame->minimenu->visible;
 
         /*
          * Publishing is ALL the client does here.

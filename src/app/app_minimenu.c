@@ -402,7 +402,7 @@ app_minimenu_entries_publish(
     struct App* app,
     struct UIMinimenu const* hover_menu)
 {
-    struct RS_ClientOpState* clientop = &app->host.clientop;
+    struct RS_ClientOpState* clientop = &app->host.tables->clientop;
     struct UIMinimenu const* popup = app->world_views.frame->minimenu;
     struct UIMinimenu const* source = popup->visible ? popup : hover_menu;
 
@@ -430,12 +430,14 @@ app_minimenu_entry_publish(
     struct App* app,
     struct UIMinimenu const* menu)
 {
-    struct RS_ClientOpState* clientop = &app->host.clientop;
+    struct RS_ClientOpState* clientop;
     int const num_ops = menu ? menu->option_count - 1 : 0;
     struct RS_ClientOpContext subject;
     int minimenu_type = RS_MINIMENU_TYPE_NONE;
 
     assert(app);
+    assert(app->host.tables);
+    clientop = &app->host.tables->clientop;
 
     app_clientop_context_reset(&subject);
     clientop->mouseover_op[0] = '\0';
@@ -523,7 +525,10 @@ app_hover_text_update(
     {
         app->hover_text.visible = false;
         app->hover_text.text[0] = '\0';
-        app_minimenu_entry_publish(app, NULL);
+        /* The entry is published for a CS2 revision's MINIMENU_* opcodes; a
+         * CS1 client has no reader and no clientop table (RS_CS2HostTables). */
+        if( app->host.tables )
+            app_minimenu_entry_publish(app, NULL);
     }
     else
     {
@@ -574,7 +579,8 @@ app_hover_text_update(
         }
         else
             UIHoverText_Compose(&scratch, &app->hover_text);
-        app_minimenu_entry_publish(app, &scratch);
+        if( app->host.tables )
+            app_minimenu_entry_publish(app, &scratch);
     }
 
     /* Anchor at the world viewport's top-left (4726's container origin), or
@@ -689,7 +695,7 @@ app_clientop_add_rows(
 
     for( int slot = 0; slot < RS_CLIENTOP_SLOT_MAX; slot++ )
     {
-        struct RS_ClientOpSlot const* op = RS_ClientOpGet(&app->host.clientop, kind, slot);
+        struct RS_ClientOpSlot const* op = RS_ClientOpGet(&app->host.tables->clientop, kind, slot);
         if( !op )
             continue;
 
@@ -729,7 +735,9 @@ app_clientop_menu_build(
     assert(app);
     assert(menu);
 
-    if( !app->world || !app_clientop_armed(app) )
+    /* The installed ops are a CS2 revision's (RS_CS2HostTables): a CS1
+     * client has none to offer, shift or no shift. */
+    if( !app->world || !app->host.tables || !app_clientop_armed(app) )
         return;
     /* A menu that is not the opened one -- the hover readout, a left click's
      * default -- takes them only under the SIMULATED shift. With the key held
@@ -977,10 +985,12 @@ app_clientop_run(
 
     assert(app);
     assert(opt);
+    /* A clientop row exists only where app_clientop_menu_build put one. */
+    assert(app->host.tables);
 
     if( !app->world )
         return 1;
-    op = RS_ClientOpGet(&app->host.clientop, (enum RS_ClientOpKind)kind, slot);
+    op = RS_ClientOpGet(&app->host.tables->clientop, (enum RS_ClientOpKind)kind, slot);
     if( !op )
         return 1;
 
@@ -1025,7 +1035,7 @@ app_clientop_run(
             ctx.name);
 
     ctx.script_id = op->script_id;
-    RS_ClientOpContextBegin(&app->host.clientop, &ctx);
+    RS_ClientOpContextBegin(&app->host.tables->clientop, &ctx);
     RS_CS2_RunScript(&app->host, op->script_id, NULL, 0, 0, NULL, 0);
     return 1;
 }
@@ -2467,13 +2477,15 @@ app_onclick_trigger(
         return;
     if( script_id < 0 || !app->world )
         return;
+    /* An onclick script id is a CS2 revision's RevConfig ref. */
+    assert(app->host.tables);
 
     app_clientop_context_reset(&ctx);
     ctx.kind = kind;
     if( !app_clientop_subject_from_element(app, kind, pick->id, &ctx) )
         return;
     ctx.script_id = script_id;
-    RS_ClientOpContextBegin(&app->host.clientop, &ctx);
+    RS_ClientOpContextBegin(&app->host.tables->clientop, &ctx);
     RS_CS2_RunScript(&app->host, script_id, NULL, 0, 0, NULL, 0);
 }
 

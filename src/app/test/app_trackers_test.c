@@ -430,7 +430,8 @@ test_script_carries_its_subject(void)
     /* A script host always has a tree (RS_CS2Host_Init asserts it); these
      * scripts name no widget, so an empty one. */
     host.tree = UITree_New(16);
-    RS_ClientOpReset(&host.clientop);
+    /* A clientop subject is a CS2 revision's: its host has the tables. */
+    RS_CS2Host_MakeTables(&host);
     memset(&first, 0, sizeof(first));
     memset(&second, 0, sizeof(second));
     first.kind = RS_CLIENTOP_NPC;
@@ -445,14 +446,15 @@ test_script_carries_its_subject(void)
     Task_CS2Run_SetSubject(two, &second);
     ToriRS_TaskQueue_Add(queue, one);
     ToriRS_TaskQueue_Add(queue, two);
-    TEST_ASSERT(host.clientop.active[RS_CLIENTOP_NPC].uid == -1, "queueing writes nothing");
+    TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == -1, "queueing writes nothing");
     (void)ToriRS_TaskQueue_RunTask(queue, io, one);
-    TEST_ASSERT(host.clientop.active[RS_CLIENTOP_NPC].uid == 11, "the first script sees npc 11");
+    TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == 11, "the first script sees npc 11");
     (void)ToriRS_TaskQueue_RunTask(queue, io, two);
-    TEST_ASSERT(host.clientop.active[RS_CLIENTOP_NPC].uid == 26, "the second sees npc 26");
+    TEST_ASSERT(host.tables->clientop.active[RS_CLIENTOP_NPC].uid == 26, "the second sees npc 26");
 
     ToriRS_TaskQueue_Free(queue);
     ToriRS_IOBatch_Free(io);
+    RS_CS2Host_Free(&host);
     UITree_Free(host.tree);
     CacheProvider_FreeEngineCaches(&provider);
 }

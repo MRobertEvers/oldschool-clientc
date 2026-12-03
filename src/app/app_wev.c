@@ -193,10 +193,12 @@ app_sailing_register_arrows(
     struct Wev* vessel = Wevs_Get(&app->wevs, Wevs_AboardView(&app->wevs));
     if( vessel->parent_view_id != WORLDVIEW_ROOT )
         return;
+    /* Sailing is a CS2 revision's: the mouseover row is in its tables. */
+    assert(app->host.tables);
     int hover = -1;
     if( app->world_views.frame->world_mouse_in_viewport && !app->world_views.frame->pointer_absent &&
         !app->world_views.frame->minimenu->visible &&
-        !strcmp(app->host.clientop.mouseover_op, "Set heading") )
+        !strcmp(app->host.tables->clientop.mouseover_op, "Set heading") )
         app_sailing_heading_at(
             app, app->world_views.frame->world_mouse_x, app->world_views.frame->world_mouse_y, &hover);
     int selected = RS_SailingHud_SelectedHeading(

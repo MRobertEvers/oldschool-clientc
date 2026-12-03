@@ -137,6 +137,8 @@ fixture_init(struct Fixture* fx)
     fx->assets.pk_scene = SCENE_PK;
     fx->assets.name_font = SCENE_NAME_FONT;
     RS_Social_Init(&fx->app.social);
+    /* The friends chat the name rule reads is a CS2 revision's table. */
+    RS_CS2Host_MakeTables(&fx->app.host);
     snprintf(fx->local->name, sizeof(fx->local->name), "%s", "Me");
     add_hint_frames(fx);
 }
@@ -150,6 +152,7 @@ fixture_free(struct Fixture* fx)
     CacheProvider_FreeEngineCaches(&fx->provider);
     World_Free(fx->app.world);
     VarPManager_Free(&fx->app.varps);
+    RS_CS2Host_Free(&fx->app.host);
 }
 
 /* A player beside the local one, with everything an overhead can show: a
@@ -427,10 +430,10 @@ test_a_named_player_overhead(void)
     build(&fx, player, &lift);
     (void)name_items(&fx, &count);
     TEST_ASSERT(count == 0, "chat members only: a friend outside the channel has none");
-    fx.app.host.friends_chat.in_channel = true;
-    snprintf(fx.app.host.friends_chat.members[0].name, sizeof(fx.app.host.friends_chat.members[0].name), "%s",
+    fx.app.host.tables->friends_chat.in_channel = true;
+    snprintf(fx.app.host.tables->friends_chat.members[0].name, sizeof(fx.app.host.tables->friends_chat.members[0].name), "%s",
         "Zezima");
-    fx.app.host.friends_chat.member_count = 1;
+    fx.app.host.tables->friends_chat.member_count = 1;
     build(&fx, player, &lift);
     (void)name_items(&fx, &count);
     TEST_ASSERT(count == 2, "a member has one");

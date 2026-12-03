@@ -946,7 +946,6 @@ RS_CS2Host_Init(
     host->hover_coord = -1;
     RS_CS2ClientState_Init(&host->client);
     host->client.last_input_ms = -1;
-    RS_FriendsChat_Init(&host->friends_chat);
     RS_ClanStore_Init(&host->clan);
     /* The three tile-highlight TRIGGER scripts: trigger_48, trigger_49 and
      * trigger_47 -- see the header for what fires each and why the
@@ -1065,8 +1064,6 @@ RS_CS2Host_Init(
         cs2_host_ref(refs, "varbit", "varb14877_ground_items_modifier_key");
     memset(&host->active_obj, 0, sizeof(host->active_obj));
     host->active_obj_valid = false;
-    RS_HighlightReset(&host->highlight);
-    RS_ClientOpReset(&host->clientop);
     host->bridge = NULL;
     /* Serials start at 1 so fresh hooks (last_seen_serial=0) fire once on the
      * first dispatch after registration (widget-loaded parity). */
@@ -1074,6 +1071,21 @@ RS_CS2Host_Init(
     host->inv_change_serial = 1;
     host->stat_change_serial = 1;
     host->worldmap = RS_WorldMap_New(provider);
+}
+
+void
+RS_CS2Host_MakeTables(struct RS_CS2Host* host)
+{
+    assert(host);
+    assert(!host->tables);
+
+    /* Zeroed: an empty overlay table and no objunlock bitset are both zero.
+     * The other three say their empty state out loud. */
+    host->tables = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*host->tables));
+    assert(host->tables);
+    RS_HighlightReset(&host->tables->highlight);
+    RS_ClientOpReset(&host->tables->clientop);
+    RS_FriendsChat_Init(&host->tables->friends_chat);
 }
 
 void
@@ -2494,7 +2506,9 @@ RS_CS2Host_ResetSocialForLogin(struct RS_CS2Host* host)
      * class58.method1166): the next session's lists arrive as changes to an
      * empty list, and its first friend list is not a run of world changes. */
     RS_Social_ResetForLogin(host->social);
-    RS_FriendsChat_Init(&host->friends_chat);
+    /* A CS1 revision has no friends chat to drop. */
+    if( host->tables )
+        RS_FriendsChat_Init(&host->tables->friends_chat);
     RS_ClanStore_Reset(&host->clan, false);
     memset(host->stockmarket, 0, sizeof(host->stockmarket));
     host->trading_post.present = false;
@@ -2546,6 +2560,8 @@ RS_CS2Host_Free(struct RS_CS2Host* host)
     host->stat_transmit_hook_cap = 0;
     /* After the tables that borrow from it. */
     rs_cs2_trigger_lists_free(&host->trigger_lists);
+    ToriMem_Free(ToriMem_Script(), host->tables);
+    host->tables = NULL;
 }
 
 void
@@ -3306,7 +3322,7 @@ exec_mec(
  * MINIMENU_* (7100..7110): mouseover / right-click-menu queries. The live model
  * lives in the app layer (app->world_views.frame->minimenu, plus the hover-text target)
  * behind the UITree host bus, which the CS2 host cannot reach -- so the App
- * publishes a per-frame snapshot into host->clientop instead, the same one the
+ * publishes a per-frame snapshot into host->tables->clientop instead, the same one the
  * `_67xx / _68xx / _69xx` target getters read.
  *
  * This is not a tooltip nicety. Clientscript 5350 is the cache's own
@@ -3328,20 +3344,21 @@ static int
 minimenu_find(struct RS_CS2Host* host, enum RS_ClientOpKind kind, int menu_type)
 {
     assert(host);
+    assert(host->tables);
 
-    if( host->clientop.mouseover_type != menu_type ||
-        host->clientop.mouseover.kind != (int)kind )
+    if( host->tables->clientop.mouseover_type != menu_type ||
+        host->tables->clientop.mouseover.kind != (int)kind )
     {
-        RS_ClientOpActiveSet(&host->clientop, kind, NULL);
+        RS_ClientOpActiveSet(&host->tables->clientop, kind, NULL);
         return 0;
     }
-    RS_ClientOpActiveSet(&host->clientop, kind, &host->clientop.mouseover);
+    RS_ClientOpActiveSet(&host->tables->clientop, kind, &host->tables->clientop.mouseover);
     if( torirs_env_clientop_debug() )
         TORIRS_REPORT("minimenu_find: %s latched uid=%d type=%d '%s'\n",
             RS_ClientOpKindName(kind),
-            host->clientop.mouseover.uid,
-            host->clientop.mouseover.type,
-            host->clientop.mouseover.name);
+            host->tables->clientop.mouseover.uid,
+            host->tables->clientop.mouseover.type,
+            host->tables->clientop.mouseover.name);
     return 1;
 }
 
@@ -3373,7 +3390,8 @@ exec_minimenu_at(
     int opcode,
     int index)
 {
-    struct RS_ClientOpState* clientop = &host->clientop;
+    assert(host->tables);
+    struct RS_ClientOpState* clientop = &host->tables->clientop;
     bool const in_range = index >= 0 && index < clientop->menu_entry_count;
     int const type = in_range ? clientop->menu_entries[index].type : RS_MINIMENU_TYPE_NONE;
     struct RS_ClientOpContext const* subject = in_range ? &clientop->menu_entries[index].subject : NULL;
@@ -3423,17 +3441,18 @@ exec_minimenu(
     struct CS2VM2_Thread* thread,
     int opcode)
 {
+    assert(host->tables);
     switch( opcode )
     {
     case CS2_OP_MINIMENU_ENTRY:
     {
         /* Two strings, option then target (reference push order). */
         int result = CS2VM2_PushStr(
-            thread, CS2VM2_StrDup(thread, host->clientop.mouseover_op));
+            thread, CS2VM2_StrDup(thread, host->tables->clientop.mouseover_op));
         if( result != CS2VM_EXECNO_OK )
             return result;
         return CS2VM2_PushStr(
-            thread, CS2VM2_StrDup(thread, host->clientop.mouseover_target));
+            thread, CS2VM2_StrDup(thread, host->tables->clientop.mouseover_target));
     }
     case CS2_OP_MINIMENU_TYPE:
         /*
@@ -3441,7 +3460,7 @@ exec_minimenu(
          * world pick answers for itself and an interface row is type 7, with
          * or without a component id. See RS_MINIMENU_TYPE_COMPONENT.
          */
-        return CS2VM2_PushInt(thread, host->clientop.mouseover_type);
+        return CS2VM2_PushInt(thread, host->tables->clientop.mouseover_type);
     /*
      * The FIND ops LATCH the acting row's subject, then say whether it was of
      * the kind asked for.
@@ -3487,18 +3506,18 @@ exec_minimenu(
     case CS2_OP_MINIMENU_COORD:
         return CS2VM2_PushInt(
             thread,
-            host->clientop.mouseover.coord >= 0 ? host->clientop.mouseover.coord
+            host->tables->clientop.mouseover.coord >= 0 ? host->tables->clientop.mouseover.coord
                                                 : host->hover_coord);
     case CS2_OP_MINIMENU_OBJTYPE:
         return CS2VM2_PushInt(
             thread,
-            host->clientop.mouseover_type == RS_MINIMENU_TYPE_OBJ
-                ? host->clientop.mouseover.type
+            host->tables->clientop.mouseover_type == RS_MINIMENU_TYPE_OBJ
+                ? host->tables->clientop.mouseover.type
                 : 0);
     case CS2_OP_MINIMENU_ISOPEN:
-        return CS2VM2_PushInt(thread, host->clientop.menu_open ? 1 : 0);
+        return CS2VM2_PushInt(thread, host->tables->clientop.menu_open ? 1 : 0);
     case CS2_OP_MINIMENU_NUMOPS:
-        return CS2VM2_PushInt(thread, host->clientop.mouseover_opcount);
+        return CS2VM2_PushInt(thread, host->tables->clientop.mouseover_opcount);
     /*
      * FINDCOMPONENT is the same latch for an INTERFACE row, and what it
      * latches is the VM's active component -- the reference's
@@ -3508,12 +3527,12 @@ exec_minimenu(
      * whole component branch never ran.
      */
     case CS2_OP_MINIMENU_FINDCOMPONENT:
-        if( host->clientop.mouseover_component < 0 )
+        if( host->tables->clientop.mouseover_component < 0 )
             return CS2VM2_PushInt(thread, 0);
-        CS2VM2_SetActiveAndDotComponentId(thread, host->clientop.mouseover_component);
+        CS2VM2_SetActiveAndDotComponentId(thread, host->tables->clientop.mouseover_component);
         if( torirs_env_clientop_debug() )
             TORIRS_REPORT("minimenu_find: component latched %d\n",
-                host->clientop.mouseover_component);
+                host->tables->clientop.mouseover_component);
         return CS2VM2_PushInt(thread, 1);
     default:
         TORIRS_LOG("exec_minimenu: unhandled opcode %s\n", CS2_OpCode_String(opcode));
@@ -5569,10 +5588,11 @@ rs_cs2_overlay_subject(
     int running = -1;
 
     assert(host);
+    assert(host->tables);
 
     if( vm && vm->frame_sp > 0 && vm->frames[0] && vm->frames[0]->script )
         running = vm->frames[0]->script->script_id;
-    return RS_ClientOpSubject(&host->clientop, kind, running);
+    return RS_ClientOpSubject(&host->tables->clientop, kind, running);
 }
 
 /** The layer's component id for an overlay index, or -1. */
@@ -5582,8 +5602,9 @@ rs_cs2_overlay_component_id(struct RS_CS2Host* host, int index)
     struct RS_Overlay const* item;
 
     assert(host);
+    assert(host->tables);
 
-    item = RS_OverlayGet(&host->overlay, index);
+    item = RS_OverlayGet(&host->tables->overlay, index);
     return item ? item->component_id : -1;
 }
 
@@ -5596,6 +5617,7 @@ rs_cs2_overlay_free(struct RS_CS2Host* host, int index)
     int component_id;
 
     assert(host);
+    assert(host->tables);
 
     component_id = rs_cs2_overlay_component_id(host, index);
     if( component_id >= 0 )
@@ -5604,7 +5626,7 @@ rs_cs2_overlay_free(struct RS_CS2Host* host, int index)
         if( node >= 0 )
             UITree_CcDelete(tree, node);
     }
-    RS_OverlayDestroy(&host->overlay, index);
+    RS_OverlayDestroy(&host->tables->overlay, index);
 }
 
 /** Give a freshly-taken overlay its layer. Returns the index, or -1 (having
@@ -5617,14 +5639,15 @@ rs_cs2_overlay_attach_layer(struct RS_CS2Host* host, int index)
     int32_t node;
 
     assert(host);
+    assert(host->tables);
 
-    item = RS_OverlayGetMut(&host->overlay, index);
+    item = RS_OverlayGetMut(&host->tables->overlay, index);
     if( !item )
         return -1;
     node = UITree_EntityOverlayCreateLayer(tree, index, item->width, item->height);
     if( node < 0 )
     {
-        RS_OverlayDestroy(&host->overlay, index);
+        RS_OverlayDestroy(&host->tables->overlay, index);
         return -1;
     }
     item->component_id = tree->components[node].component_id;
@@ -5653,6 +5676,7 @@ exec_entity_overlay(
     int index = -1;
 
     assert(host);
+    assert(host->tables);
 
     if( torirs_env_overlay_script_debug() )
     {
@@ -5673,7 +5697,7 @@ exec_entity_overlay(
             host, vm, is_npc ? RS_CLIENTOP_NPC : RS_CLIENTOP_PLAYER);
         if( subject )
             index = RS_OverlayCreateEntity(
-                &host->overlay,
+                &host->tables->overlay,
                 is_npc ? RS_OVERLAY_ANCHOR_NPC : RS_OVERLAY_ANCHOR_PLAYER,
                 subject->uid,
                 a[0],
@@ -5691,14 +5715,14 @@ exec_entity_overlay(
          * and OverlayTypeFromLocLayer is the identity. */
         if( subject && RS_OverlayTypeValid(subject->layer) )
             index = RS_OverlayCreateStatic(
-                &host->overlay, subject->coord, subject->layer, a[0], a[1], a[2], a[3]);
+                &host->tables->overlay, subject->coord, subject->layer, a[0], a[1], a[2], a[3]);
         /* The footprint, once, here: the subject names the loc TYPE and the
          * record keeps only (coord, layer), and the layout pass that needs it
          * runs every frame. The coord is the SW tile, so a 2x2 tree's respawn
          * pie (clientscript 5473) sat on its corner without it. */
         if( index >= 0 && host->loc_at_coord )
         {
-            struct RS_Overlay* item = RS_OverlayGetMut(&host->overlay, index);
+            struct RS_Overlay* item = RS_OverlayGetMut(&host->tables->overlay, index);
             int layer;
             char name[RS_CLIENTOP_NAME_MAX];
             assert(item);
@@ -5717,7 +5741,7 @@ exec_entity_overlay(
     }
     case CS2_OP_ENTITYOVERLAY_CREATE_COORD:
         index = RS_OverlayCreateStatic(
-            &host->overlay, a[0], RS_OVERLAY_TYPE_COORD, a[1], a[2], a[3], a[4]);
+            &host->tables->overlay, a[0], RS_OVERLAY_TYPE_COORD, a[1], a[2], a[3], a[4]);
         index = index >= 0 ? rs_cs2_overlay_attach_layer(host, index) : -1;
         return CS2VM2_PushInt(vm, index);
 
@@ -5730,7 +5754,7 @@ exec_entity_overlay(
             host, vm, is_npc ? RS_CLIENTOP_NPC : RS_CLIENTOP_PLAYER);
         if( subject )
             index = RS_OverlayFindEntity(
-                &host->overlay,
+                &host->tables->overlay,
                 is_npc ? RS_OVERLAY_ANCHOR_NPC : RS_OVERLAY_ANCHOR_PLAYER,
                 subject->uid,
                 a[0]);
@@ -5740,10 +5764,10 @@ exec_entity_overlay(
         subject = rs_cs2_overlay_subject(host, vm, RS_CLIENTOP_LOC);
         if( subject )
             index =
-                RS_OverlayFindStatic(&host->overlay, subject->coord, subject->layer, a[0]);
+                RS_OverlayFindStatic(&host->tables->overlay, subject->coord, subject->layer, a[0]);
         return CS2VM2_PushInt(vm, index);
     case CS2_OP_ENTITYOVERLAY_GET_COORD:
-        index = RS_OverlayFindStatic(&host->overlay, a[0], RS_OVERLAY_TYPE_COORD, a[1]);
+        index = RS_OverlayFindStatic(&host->tables->overlay, a[0], RS_OVERLAY_TYPE_COORD, a[1]);
         return CS2VM2_PushInt(vm, index);
 
     /* ---- destroy ------------------------------------------------------ */
@@ -5757,7 +5781,7 @@ exec_entity_overlay(
             rs_cs2_overlay_free(
                 host,
                 RS_OverlayFindEntity(
-                    &host->overlay,
+                    &host->tables->overlay,
                     is_npc ? RS_OVERLAY_ANCHOR_NPC : RS_OVERLAY_ANCHOR_PLAYER,
                     subject->uid,
                     a[0]));
@@ -5768,11 +5792,11 @@ exec_entity_overlay(
         if( subject )
             rs_cs2_overlay_free(
                 host,
-                RS_OverlayFindStatic(&host->overlay, subject->coord, subject->layer, a[0]));
+                RS_OverlayFindStatic(&host->tables->overlay, subject->coord, subject->layer, a[0]));
         return CS2VM_EXECNO_OK;
     case CS2_OP_ENTITYOVERLAY_DELETE_COORD:
         rs_cs2_overlay_free(
-            host, RS_OverlayFindStatic(&host->overlay, a[0], RS_OVERLAY_TYPE_COORD, a[1]));
+            host, RS_OverlayFindStatic(&host->tables->overlay, a[0], RS_OVERLAY_TYPE_COORD, a[1]));
         return CS2VM_EXECNO_OK;
 
     /* ---- decorate ------------------------------------------------------ */
@@ -5848,6 +5872,7 @@ exec_subject_find(
     int loc_type)
 {
     assert(host);
+    assert(host->tables);
 
     if( opcode == CS2_OP_TILE_FIND )
     {
@@ -5883,7 +5908,7 @@ exec_subject_find(
              * previous tile's loc, which is exactly the class of silent wrong
              * answer the register exists to avoid.
              */
-            RS_ClientOpActiveSet(&host->clientop, RS_CLIENTOP_LOC, NULL);
+            RS_ClientOpActiveSet(&host->tables->clientop, RS_CLIENTOP_LOC, NULL);
             return CS2VM2_PushInt(vm, 0);
         }
         memset(&found, 0, sizeof(found));
@@ -5893,7 +5918,7 @@ exec_subject_find(
         found.coord = coord;
         found.layer = layer;
         snprintf(found.name, sizeof(found.name), "%s", name);
-        RS_ClientOpActiveSet(&host->clientop, RS_CLIENTOP_LOC, &found);
+        RS_ClientOpActiveSet(&host->tables->clientop, RS_CLIENTOP_LOC, &found);
         return CS2VM2_PushInt(vm, 1);
     }
 }
@@ -8718,6 +8743,7 @@ rs_cs2_ground_obj_latch(
     int obj_id,
     int count)
 {
+    assert(host->tables);
     struct RS_CS2GroundObj entry;
     int const total = rs_cs2_ground_objs_on_coord(host, coord, -1, &entry);
     for( int i = 0; i < total; i++ )
@@ -8741,7 +8767,7 @@ rs_cs2_ground_obj_latch(
         struct CacheProvider* provider = rs_cs2_provider(host);
         struct ToriRS_Objtype* objtype = CacheProvider_ObjtypeGet(provider, obj_id);
         snprintf(subject.name, sizeof(subject.name), "%s", objtype ? objtype->name : "");
-        RS_ClientOpActiveSet(&host->clientop, RS_CLIENTOP_OBJ, &subject);
+        RS_ClientOpActiveSet(&host->tables->clientop, RS_CLIENTOP_OBJ, &subject);
         return 1;
     }
     return 0;
@@ -9617,6 +9643,7 @@ exec_highlight_request(
     char const* name,
     bool query)
 {
+    assert(host->tables);
     int answer = 0;
     bool handled;
     bool const debug = getenv("TORIRS_HIGHLIGHT_DEBUG") != NULL;
@@ -9637,13 +9664,13 @@ exec_highlight_request(
     }
 
     handled = RS_HighlightApply(
-        &host->highlight, opcode, args, arg_count, name, &answer);
+        &host->tables->highlight, opcode, args, arg_count, name, &answer);
     if( debug )
     {
         if( known )
             TORIRS_REPORT(" -> %d %s",
-                kind == RS_HIGHLIGHT_PLAYER ? host->highlight.named_count
-                                            : host->highlight.member_count[kind],
+                kind == RS_HIGHLIGHT_PLAYER ? host->tables->highlight.named_count
+                                            : host->tables->highlight.member_count[kind],
                 RS_HighlightKindName(kind));
         TORIRS_REPORT("\n");
     }
@@ -9670,6 +9697,7 @@ exec_clientop_request(
     int script_id,
     char const* label)
 {
+    assert(host->tables);
     if( torirs_env_clientop_debug() )
         TORIRS_REPORT("clientop: op %s %s slot %d script %d '%s'\n",
             CS2_OpCode_String(opcode),
@@ -9677,7 +9705,7 @@ exec_clientop_request(
             slot,
             script_id,
             label ? label : "");
-    if( !RS_ClientOpApply(&host->clientop, opcode, is_set, slot, label, script_id) )
+    if( !RS_ClientOpApply(&host->tables->clientop, opcode, is_set, slot, label, script_id) )
         TORIRS_LOG("cs2: CLIENTOP opcode %s is not in the 6700..6709 family\n",
             CS2_OpCode_String(opcode));
     return CS2VM_EXECNO_OK;
@@ -9689,13 +9717,14 @@ exec_clientop_context_request(
     struct CS2VM2_Thread* vm,
     int opcode)
 {
+    assert(host->tables);
     int value = -1;
     char const* text = NULL;
     int running = -1;
 
     if( vm && vm->frame_sp > 0 && vm->frames[0] && vm->frames[0]->script )
         running = vm->frames[0]->script->script_id;
-    if( !RS_ClientOpContextRead(&host->clientop, opcode, running, &value, &text) )
+    if( !RS_ClientOpContextRead(&host->tables->clientop, opcode, running, &value, &text) )
     {
         TORIRS_LOG("cs2: opcode %s is not a client-op context getter\n", CS2_OpCode_String(opcode));
         return CS2VM_EXECNO_ERROR;
@@ -9714,6 +9743,7 @@ exec_active_player_request(
     int opcode,
     int index)
 {
+    assert(host->tables);
     int running = -1;
     struct RS_ClientOpContext const* subject;
     int uid = -1;
@@ -9721,7 +9751,7 @@ exec_active_player_request(
 
     if( vm && vm->frame_sp > 0 && vm->frames[0] && vm->frames[0]->script )
         running = vm->frames[0]->script->script_id;
-    subject = RS_ClientOpSubject(&host->clientop, RS_CLIENTOP_PLAYER, running);
+    subject = RS_ClientOpSubject(&host->tables->clientop, RS_CLIENTOP_PLAYER, running);
     if( subject )
         uid = subject->uid;
 
@@ -9739,7 +9769,7 @@ exec_active_player_request(
         ctx.type = -1;
         ctx.layer = -1;
         ctx.coord = host->local_coord;
-        RS_ClientOpActiveSet(&host->clientop, RS_CLIENTOP_PLAYER, &ctx);
+        RS_ClientOpActiveSet(&host->tables->clientop, RS_CLIENTOP_PLAYER, &ctx);
         answer = 1;
         break;
     }
@@ -12854,7 +12884,8 @@ RS_CS2Host_Exec(
         if( !host->npc_by_uid ||
             !host->npc_by_uid(host->world_user, request->u.NPC_FINDUID.uid, &found) )
             return CS2VM2_PushInt(vm, 0);
-        RS_ClientOpActiveSet(&host->clientop, RS_CLIENTOP_NPC, &found);
+        assert(host->tables);
+        RS_ClientOpActiveSet(&host->tables->clientop, RS_CLIENTOP_NPC, &found);
         return CS2VM2_PushInt(vm, 1);
     }
     /* OBJ_FIND (6854), from the native client: the first stack of the obj on
@@ -13151,8 +13182,9 @@ RS_CS2Host_Exec(
  *          as of this frame, the event context of a hook that is not running).
  *          Never copied back: a restore keeps the values it finds.
  *   DEEP   heap the host owns (the clan and group stores, the trading post,
- *          the three transmit-hook tables, the item search, the db rows) and
- *          the queues whose entries carry a UI node ref. Duplicated whole.
+ *          the three transmit-hook tables, the item search, the db rows, the
+ *          CS2-only tables, the trigger-op ring) and the queues whose entries
+ *          carry a UI node ref. Duplicated whole.
  *   PLAIN  everything else -- what a session packet or a script wrote. Copied
  *          by value, and compared one named field at a time.
  *
@@ -13169,12 +13201,12 @@ RS_CS2Host_Exec(
     F(script_highlight_hover_tile) \
     F(script_highlight_current_tile) F(script_highlight_dest_tile) F(script_onclick_npc) \
     F(script_onclick_loc) F(script_onclick_obj) F(script_onclick_player) \
-    F(script_ground_items_overlay) F(active_obj) F(active_obj_valid) F(friends_chat) F(stockmarket) \
+    F(script_ground_items_overlay) F(active_obj) F(active_obj_valid) F(stockmarket) \
     F(hiscore_error) F(hiscore_source_mode) F(world_entity_draw_limit) F(window_mode) \
     F(default_window_mode) F(default_window_mode_from_script) F(window_mode_dirty) \
     F(client_layout_mode) F(client_layout_dirty) F(script_settings_client_mode) \
-    F(script_settings_client_apply) F(varbit_settings_last_changed) F(highlight) F(clientop) \
-    F(overlay) F(settings_action_id) F(settings_action_value) F(settings_action_count) \
+    F(script_settings_client_apply) F(varbit_settings_last_changed) \
+    F(settings_action_id) F(settings_action_value) F(settings_action_count) \
     F(settings_mirror_kind) F(settings_mirror_id) F(settings_mirror_value) F(settings_mirror_count) \
     F(settings_mirror_root_script) F(settings_colour_setting) F(settings_colour_varp) \
     F(settings_colour_count) F(script_settings_colour_click) F(script_settings_colour_get) \
@@ -13258,6 +13290,11 @@ rs_cs2_host_ckpt_dup_deep(
     dst->item_search_results =
         Ckpt_Dup(g, src->item_search_results, (size_t)src->item_search_cap * sizeof(int));
     dst->db_find_rows = Ckpt_Dup(g, src->db_find_rows, (size_t)src->db_find_count * sizeof(int));
+    /* NULL for a CS1 revision's host, which Ckpt_Dup keeps NULL. */
+    dst->tables = Ckpt_Dup(g, src->tables, sizeof(*src->tables));
+    /* NULL until the first if_scripttrigger made the ring. */
+    dst->triggeroplocal = Ckpt_Dup(
+        g, src->triggeroplocal, (size_t)RS_CS2_HOST_TRIGGEROPLOCAL_MAX * sizeof(src->triggeroplocal[0]));
 }
 
 static void
@@ -13273,12 +13310,16 @@ rs_cs2_host_ckpt_free_deep(struct RS_CS2Host* host)
     ToriMem_Free(g, host->stat_transmit_hooks);
     ToriMem_Free(g, host->item_search_results);
     ToriMem_Free(g, host->db_find_rows);
+    ToriMem_Free(g, host->tables);
+    ToriMem_Free(g, host->triggeroplocal);
     host->trading_post.offers = NULL;
     host->inv_transmit_hooks = NULL;
     host->var_transmit_hooks = NULL;
     host->stat_transmit_hooks = NULL;
     host->item_search_results = NULL;
     host->db_find_rows = NULL;
+    host->tables = NULL;
+    host->triggeroplocal = NULL;
 }
 
 struct RS_CS2Host*
@@ -13343,7 +13384,9 @@ RS_CS2Host_CheckpointBytes(struct RS_CS2Host const* cp)
            (size_t)cp->inv_transmit_hook_count * sizeof(cp->inv_transmit_hooks[0]) +
            (size_t)cp->var_transmit_hook_count * sizeof(cp->var_transmit_hooks[0]) +
            (size_t)cp->stat_transmit_hook_count * sizeof(cp->stat_transmit_hooks[0]) +
-           (size_t)cp->item_search_cap * sizeof(int) + (size_t)cp->db_find_count * sizeof(int);
+           (size_t)cp->item_search_cap * sizeof(int) + (size_t)cp->db_find_count * sizeof(int) +
+           (cp->tables ? sizeof(*cp->tables) : 0) +
+           (cp->triggeroplocal ? (size_t)RS_CS2_HOST_TRIGGEROPLOCAL_MAX * sizeof(cp->triggeroplocal[0]) : 0);
 }
 
 /* A node ref names the same node in two runs when its index does: the
@@ -13410,6 +13453,20 @@ RS_CS2Host_CheckpointEqual(
             Ckpt_Why(why, why_cap, "client (RS_CS2ClientState)");
             return 0;
         }
+    }
+    if( !a->tables != !b->tables )
+    {
+        Ckpt_Why(why, why_cap, "tables (made in one, not the other)");
+        return 0;
+    }
+    if( a->tables )
+    {
+        CKPT_EQ_FIELD(a->tables, b->tables, highlight, why, why_cap);
+        CKPT_EQ_FIELD(a->tables, b->tables, clientop, why, why_cap);
+        CKPT_EQ_FIELD(a->tables, b->tables, overlay, why, why_cap);
+        CKPT_EQ_FIELD(a->tables, b->tables, friends_chat, why, why_cap);
+        CKPT_EQ_FIELD(a->tables, b->tables, objunlock_present, why, why_cap);
+        CKPT_EQ_FIELD(a->tables, b->tables, objunlock_words, why, why_cap);
     }
     if( !RS_ClanStore_CheckpointEqual(&a->clan, &b->clan, why, why_cap) )
         return 0;
@@ -13551,7 +13608,12 @@ RS_CS2Host_CheckpointEqual(
         }
     CKPT_EQ_INT(a, b, trigger_op_count, why, why_cap);
     CKPT_EQ_INT(a, b, trigger_op_head, why, why_cap);
-    for( int i = 0; i < RS_CS2_HOST_TRIGGEROPLOCAL_MAX; i++ )
+    if( !a->triggeroplocal != !b->triggeroplocal )
+    {
+        Ckpt_Why(why, why_cap, "triggeroplocal (made in one, not the other)");
+        return 0;
+    }
+    for( int i = 0; a->triggeroplocal && i < RS_CS2_HOST_TRIGGEROPLOCAL_MAX; i++ )
     {
         struct RS_CS2TriggerOpLocal const* ta = &a->triggeroplocal[i];
         struct RS_CS2TriggerOpLocal const* tb = &b->triggeroplocal[i];

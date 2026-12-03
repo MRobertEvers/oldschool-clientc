@@ -2081,12 +2081,16 @@ app_frame_settings_actions(struct App* app)
         /* Both tested for >= 0 first: an undeclared row is -1, and the id
          * on the wire must never be allowed to match "there is no such
          * row". */
+        /* A settings row is only ever recorded by a CS2 revision's script
+         * (rs_cs2_settings_record_action), and the highlight groups are its
+         * tables (RS_CS2HostTables). */
+        assert(app->host.tables);
         if( clear_tiles >= 0 && setting_id == clear_tiles )
             RS_HighlightClear(
-                &app->host.highlight, RS_HIGHLIGHT_TILE, RS_HIGHLIGHT_GROUP_TILE_MARKERS);
+                &app->host.tables->highlight, RS_HIGHLIGHT_TILE, RS_HIGHLIGHT_GROUP_TILE_MARKERS);
         else if( clear_npcs >= 0 && setting_id == clear_npcs )
             RS_HighlightClear(
-                &app->host.highlight, RS_HIGHLIGHT_NPC, RS_HIGHLIGHT_GROUP_NPC_TAGS);
+                &app->host.tables->highlight, RS_HIGHLIGHT_NPC, RS_HIGHLIGHT_GROUP_NPC_TAGS);
     }
 }
 

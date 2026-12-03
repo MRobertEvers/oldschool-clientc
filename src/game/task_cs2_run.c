@@ -1414,8 +1414,13 @@ Task_CS2Run_Run(
     assert(self->host->provider);
     self->provider = self->host->provider;
     if( self->has_subject )
+    {
+        /* A subject is a clientop's, and clientops are a CS2 revision's
+         * (RS_CS2HostTables). */
+        assert(self->host->tables);
         RS_ClientOpActiveSet(
-            &self->host->clientop, (enum RS_ClientOpKind)self->subject.kind, &self->subject);
+            &self->host->tables->clientop, (enum RS_ClientOpKind)self->subject.kind, &self->subject);
+    }
 
     if( !self->script && self->script_id <= 0 )
     {

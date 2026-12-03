@@ -1885,12 +1885,14 @@ exec_friends_chat(
 {
     assert(host);
     assert(payload);
+    /* A CS2 revision's packet: the friends chat is in RS_CS2HostTables. */
+    assert(host->tables);
     bool const full = packet_type == PKT_NAME_UPDATE_FRIENDCHAT_CHANNEL_FULL;
     bool const decoded =
         full ? RS_FriendsChat_ApplyFull(
-                   &host->friends_chat, payload->data, payload->length, host->local_player_name)
+                   &host->tables->friends_chat, payload->data, payload->length, host->local_player_name)
              : RS_FriendsChat_ApplySingleUser(
-                   &host->friends_chat, payload->data, payload->length, host->local_player_name);
+                   &host->tables->friends_chat, payload->data, payload->length, host->local_player_name);
     if( !decoded )
         TORIRS_ERR(
             "gameproto_exec: %s did not decode (%d bytes)\n",
@@ -1898,7 +1900,7 @@ exec_friends_chat(
             payload->length);
     /* Both bump onclantransmit whatever the payload held, and the reference
      * re-sorts the list the next frame. */
-    RS_FriendsChat_Sort(&host->friends_chat, host->map_world);
+    RS_FriendsChat_Sort(&host->tables->friends_chat, host->map_world);
     host->clan_transmit_dirty = 1;
 }
 
@@ -3355,11 +3357,13 @@ exec_send_ping(
     App_SendPingReply(ctx->app, p->value1, p->value2);
 }
 
-/* deob client.java field1008: OBJUNLOCK_RESET forgets the bitset. */
+/* deob client.java field1008: OBJUNLOCK_RESET forgets the bitset. A CS2
+ * revision's packet: the bitset is in the CS2-only tables. */
 static void
 exec_objunlock_reset(struct AppGameProtoCtx const* ctx)
 {
-    ctx->app->host.client.objunlock_present = false;
+    assert(ctx->app->host.tables);
+    ctx->app->host.tables->objunlock_present = false;
 }
 
 /* class561.method12548: each entry names its word by delta from the last.
@@ -3369,13 +3373,14 @@ exec_objunlock_update(
     struct AppGameProtoCtx const* ctx,
     struct PktObjUnlock const* p)
 {
-    struct RS_CS2ClientState* client = &ctx->app->host.client;
+    struct RS_CS2HostTables* tables = ctx->app->host.tables;
     int word = 0;
 
-    if( !client->objunlock_present )
+    assert(tables);
+    if( !tables->objunlock_present )
     {
-        memset(client->objunlock_words, 0, sizeof(client->objunlock_words));
-        client->objunlock_present = true;
+        memset(tables->objunlock_words, 0, sizeof(tables->objunlock_words));
+        tables->objunlock_present = true;
     }
     for( int i = 0; i < p->count; i++ )
     {
@@ -3385,7 +3390,7 @@ exec_objunlock_update(
             TORIRS_LOG("exec: objunlock word %d out of range\n", word);
             break;
         }
-        client->objunlock_words[word] = (uint64_t)p->entries[i].bits;
+        tables->objunlock_words[word] = (uint64_t)p->entries[i].bits;
     }
 }
 

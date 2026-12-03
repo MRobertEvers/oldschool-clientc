@@ -189,6 +189,7 @@ fixture_init(struct Fixture* fx)
         abort();
     InvManager_Init(&fx->invs);
     RS_CS2Host_Init(&app->host, app->tree, app->provider, &fx->invs, NULL, NULL, NULL);
+    RS_CS2Host_MakeTables(&app->host);
     /* Where every client script is posted, as App_Init points it. */
     app->host.main_queue = &app->packet_runner;
     g_started = 0;

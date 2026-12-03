@@ -625,11 +625,6 @@ struct RS_CS2ClientState
     int sidebar_width[RS_CS2_SIDEBAR_SLOTS]; /* 6231/6232, 0 = released */
     /* 3113: a url waiting for the platform to open; "" when none. */
     char pending_open_url[RS_CS2_HOST_SOCIAL_TEXT_LEN];
-    /* OBJUNLOCK_UPDATE's bitset by obj id (deob client.java field1008), read
-     * by commands 4252 and 4253. Absent reads as nothing unlocked. */
-    bool objunlock_present;
-    uint64_t objunlock_words[RS_CS2_OBJUNLOCK_WORDS];
-
     /* Mirrored by the App. */
     int loading_percent;             /* 3153 */
     int preload_progress;            /* 3154, out of 10000 */
@@ -878,6 +873,61 @@ RS_CS2_TriggersContain(
     }
     return 0;
 }
+
+/*
+ * The host's tables that only a CS2 revision's scripts and packets fill.
+ *
+ * Made by RS_CS2Host_MakeTables, which the App calls only when the revision's
+ * UI logic is CS2 (App_UiLogic); a CS1 revision -- every LostCity cache --
+ * runs its interfaces through the CS1 VM, raises none of the opcodes and
+ * receives none of the packets that write these, and so never holds them
+ * (203 KB on 64-bit). `RS_CS2Host::tables` is NULL there, and a path a CS1
+ * client also runs tests it at the call site; a CS2-only path asserts it.
+ */
+struct RS_CS2HostTables
+{
+    /**
+     * What the cache asked this client to highlight.
+     *
+     * The HIGHLIGHT_* family (7000..7044) is how the settings panel's
+     * Activities category actually reaches the client: 125 clientscripts read
+     * a varbit and a colour row and describe a group here. See rs_highlight.h.
+     *
+     * Held on the host and not in the App, for the same reason every other
+     * script-written state is: it is written from inside a running script,
+     * through the host request path, and the App reads it afterwards.
+     */
+    struct RS_HighlightState highlight;
+
+    /**
+     * The client-owned right-click rows the cache installed, and what the one
+     * being dispatched is about.
+     *
+     * The other half of the highlight story: the groups were being set up all
+     * along, and nothing was ever put in them because the scripts that do the
+     * putting read their subject out of here. See rs_clientop.h.
+     */
+    struct RS_ClientOpState clientop;
+
+    /**
+     * Interface components the cache hung off things in the world.
+     *
+     * The other half of the Activities category: what is not a highlight is one
+     * of these. The layer each overlay names by `component_id` lives in the
+     * UITree under the `entity_overlay` builtin, so `cc_*` reaches it the same
+     * way it reaches a panel; the App projects the anchor and moves it each
+     * frame. See rs_entity_overlay.h.
+     */
+    struct RS_OverlayState overlay;
+
+    /** The friends chat (36xx). */
+    struct RS_FriendsChat friends_chat;
+
+    /* OBJUNLOCK_UPDATE's bitset by obj id (deob client.java field1008), read
+     * by commands 4252 and 4253. Absent reads as nothing unlocked. */
+    bool objunlock_present;
+    uint64_t objunlock_words[RS_CS2_OBJUNLOCK_WORDS];
+};
 
 struct RS_CS2Host
 {
@@ -1292,8 +1342,8 @@ struct RS_CS2Host
     bool active_obj_valid;
     /** The 31xx-33xx client state; see struct RS_CS2ClientState. */
     struct RS_CS2ClientState client;
-    /** The friends chat (36xx) and the clans (38xx, core ops 74 / 76). */
-    struct RS_FriendsChat friends_chat;
+    /** The clans (38xx, core ops 74 / 76). The friends chat (36xx) is in
+     *  `tables`. */
     struct RS_ClanStore clan;
     /** GROUP_FULL / GROUP_VAR, read by the group_* commands. */
     struct RS_GroupStore groups;
@@ -1382,39 +1432,7 @@ struct RS_CS2Host
      * for eight rows is a stalled frame and the newest press is the one the
      * user is waiting on.
      */
-    /**
-     * What the cache asked this client to highlight.
-     *
-     * The HIGHLIGHT_* family (7000..7044) is how the settings panel's
-     * Activities category actually reaches the client: 125 clientscripts read
-     * a varbit and a colour row and describe a group here. See rs_highlight.h.
-     *
-     * Held on the host and not in the App, for the same reason every other
-     * script-written state is: it is written from inside a running script,
-     * through the host request path, and the App reads it afterwards.
-     */
-    struct RS_HighlightState highlight;
-
-    /**
-     * The client-owned right-click rows the cache installed, and what the one
-     * being dispatched is about.
-     *
-     * The other half of the highlight story: the groups were being set up all
-     * along, and nothing was ever put in them because the scripts that do the
-     * putting read their subject out of here. See rs_clientop.h.
-     */
-    struct RS_ClientOpState clientop;
-
-    /**
-     * Interface components the cache hung off things in the world.
-     *
-     * The other half of the Activities category: what is not a highlight is one
-     * of these. The layer each overlay names by `component_id` lives in the
-     * UITree under the `entity_overlay` builtin, so `cc_*` reaches it the same
-     * way it reaches a panel; the App projects the anchor and moves it each
-     * frame. See rs_entity_overlay.h.
-     */
-    struct RS_OverlayState overlay;
+    /** highlight, clientop and overlay are in `tables`. */
 
     int settings_action_id[RS_CS2_HOST_SETTINGS_ACTIONS_MAX];
     int settings_action_value[RS_CS2_HOST_SETTINGS_ACTIONS_MAX];
@@ -1889,9 +1907,14 @@ struct RS_CS2Host
     int db_find_count;
     int db_find_cursor;
 
-    /** Outbound social requests a CS2 script queued this tick; drained by
+    /** Outbound social requests queued this tick; drained by
      *  RS_CS2Host_TakeSocialSend. Overflow drops the newest and says so once —
-     *  silently losing a friend add would look exactly like a server bug. */
+     *  silently losing a friend add would look exactly like a server bug.
+     *
+     *  Not one of the CS2-only `tables`: a CS2 script is not the only
+     *  pusher. The agent's `chat` verb and the plugin drive's say and
+     *  friend_add queue here on any revision, and app_cs2_flush.c turns each
+     *  into a packet under CS1 as well. */
     struct RS_CS2SocialSend social_send[RS_CS2_HOST_SOCIAL_SEND_MAX];
     int social_send_count;
     int social_send_head;
@@ -1935,6 +1958,10 @@ struct RS_CS2Host
     struct RS_CS2TriggerOpLocal* triggeroplocal;
     int triggeroplocal_count;
     int triggeroplocal_head;
+
+    /** The CS2-only tables (struct RS_CS2HostTables); NULL until
+     *  RS_CS2Host_MakeTables, and for the whole run under a CS1 revision. */
+    struct RS_CS2HostTables* tables;
 };
 
 /**
@@ -1956,6 +1983,14 @@ RS_CS2Host_Init(
     struct VarPManager* varps,
     struct VarCManager* varcs,
     struct RevConfigRefs const* refs);
+
+/**
+ * Make the CS2-only tables (struct RS_CS2HostTables), once, after
+ * RS_CS2Host_Init. Called for a revision whose UI logic is CS2; a CS1 client
+ * never makes them. RS_CS2Host_Free frees them.
+ */
+void
+RS_CS2Host_MakeTables(struct RS_CS2Host* host);
 
 /** Arm the var- and inv-transmit hooks a component record declares in the
  *  cache (`onVarpTransmit`/`varpTriggers`, `onInvTransmit`/`inventoryTriggers`).
@@ -2559,8 +2594,8 @@ RS_CS2Host_ApplyTradingPost(
 void
 RS_CS2Host_ResetSocialForLogin(struct RS_CS2Host* host);
 
-/** Releases what the host owns (the world map state); the host itself is the
- *  caller's storage. */
+/** Releases what the host owns (the world map state, the CS2-only tables);
+ *  the host itself is the caller's storage. */
 void
 RS_CS2Host_Free(struct RS_CS2Host* host);
 

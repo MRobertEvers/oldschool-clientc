@@ -33,6 +33,7 @@ int main(void)
     struct UITree tree={0}; struct CacheProvider provider={0}; struct InvManager invs;
     InvManager_Init(&invs);
     RS_CS2Host_Init(host,&tree,&provider,&invs,NULL,NULL,NULL);
+    RS_CS2Host_MakeTables(host);
     assert(run(host,0,0)==30);
     assert(run(host,1,0)==0);
     assert(run(host,1,-1)==0);

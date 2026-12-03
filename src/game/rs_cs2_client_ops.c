@@ -584,19 +584,22 @@ RS_CS2Host_ExecClientOp(
     {
         int const obj = ints[0];
 
-        if( !state->objunlock_present || obj < 0 ||
+        assert(host->tables);
+        if( !host->tables->objunlock_present || obj < 0 ||
             (obj >> 6) >= RS_CS2_OBJUNLOCK_WORDS )
             return CS2VM2_PushInt(vm, 0);
-        return CS2VM2_PushInt(vm, (state->objunlock_words[obj >> 6] >> (obj & 63)) & 1 ? 1 : 0);
+        return CS2VM2_PushInt(
+            vm, (host->tables->objunlock_words[obj >> 6] >> (obj & 63)) & 1 ? 1 : 0);
     }
     /* How many are: 4253. */
     case CS2_OP_OBJ_UNLOCKCOUNT:
     {
         int total = 0;
 
-        if( state->objunlock_present )
+        assert(host->tables);
+        if( host->tables->objunlock_present )
             for( int i = 0; i < RS_CS2_OBJUNLOCK_WORDS; i++ )
-                total += __builtin_popcountll(state->objunlock_words[i]);
+                total += __builtin_popcountll(host->tables->objunlock_words[i]);
         return CS2VM2_PushInt(vm, total);
     }
 

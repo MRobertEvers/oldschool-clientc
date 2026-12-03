@@ -1035,6 +1035,12 @@ App_Init(
         &app->varps,
         &app->varcs,
         &app->revconfig_refs);
+    /* The highlight groups, clientops, script overlays, friends chat and
+     * objunlock bitset only a CS2 revision's scripts and packets fill: a CS1
+     * revision runs its interfaces through the CS1 VM and never holds them.
+     * Freed by RS_CS2Host_Free. */
+    if( App_UiLogic(app) == APP_UI_LOGIC_CS2 )
+        RS_CS2Host_MakeTables(&app->host);
     /* Every client script is posted on the main queue (rs_cs2_dispatch.c). */
     app->host.main_queue = &app->packet_runner;
     app->host.loot = &app->loot;

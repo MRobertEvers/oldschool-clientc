@@ -234,6 +234,7 @@ fixture_init(struct Fixture* fx)
     InvManager_Init(&fx->app.invs);
     fx->app.tree = UITree_New(64);
     RS_CS2Host_Init(&fx->app.host, fx->app.tree, &fx->provider, &fx->app.invs, NULL, NULL, NULL);
+    RS_CS2Host_MakeTables(&fx->app.host);
     fx->app.host.bridge = &fx->app.bridge;
     fx->app.host.world_user = &fx->app;
     fx->app.host.assets = fx->app.assets;

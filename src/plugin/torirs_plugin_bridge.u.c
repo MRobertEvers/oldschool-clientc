@@ -515,10 +515,10 @@ app_plugin_highlight_begin(
 {
     struct RS_HighlightStyle const* style;
 
-    if( !RS_HighlightGroupLive(&app->host.highlight, kind, group) )
+    if( !RS_HighlightGroupLive(&app->host.tables->highlight, kind, group) )
         return false;
 
-    style = &app->host.highlight.style[kind][group];
+    style = &app->host.tables->highlight.style[kind][group];
     memset(proto, 0, sizeof(*proto));
     proto->element_id = -1;
     proto->size_x = 1;
@@ -665,7 +665,7 @@ app_plugin_highlight_loc_cache_needs_full(struct App const* app)
 
     return PluginHighlights_LocNeedsFull(
         app->resolved_highlights,
-        app->host.highlight.revision,
+        app->host.tables->highlight.revision,
         app->world->scenery_changed_overflow);
 }
 
@@ -691,7 +691,7 @@ app_plugin_highlight_loc_resolve_one(
     struct App* app,
     struct WorldEntity_Scenery* loc)
 {
-    struct RS_HighlightState const* hl = &app->host.highlight;
+    struct RS_HighlightState const* hl = &app->host.tables->highlight;
     struct ToriRS_HighlightItem proto;
     /* Asked once per entity here rather than once per pool walk, because an
      * incremental update has no pool walk to hoist it out of. It is a scan of
@@ -927,7 +927,7 @@ app_plugin_highlights_rebuild_pools(
     PluginHighlights_Clear(app->resolved_highlights);
     if( !app->world )
         return;
-    hl = &app->host.highlight;
+    hl = &app->host.tables->highlight;
 
     bool const want_npc = want[APP_PLUGIN_HL_POOL_NPC];
     bool const want_player = want[APP_PLUGIN_HL_POOL_PLAYER];
@@ -1219,8 +1219,9 @@ app_plugin_highlights_rebuild(struct App* app)
     bool want[APP_PLUGIN_HL_POOL_COUNT];
 
     assert(app);
+    assert(app->host.tables);
 
-    app_plugin_highlight_pools_wanted(&app->host.highlight, want);
+    app_plugin_highlight_pools_wanted(&app->host.tables->highlight, want);
     app_plugin_highlights_rebuild_pools(app, want);
 
     if( app_plugin_highlight_debug() )
@@ -1249,10 +1250,10 @@ app_plugin_highlights_rebuild(struct App* app)
         int const state =
             (int)want[APP_PLUGIN_HL_POOL_NPC] | ((int)want[APP_PLUGIN_HL_POOL_PLAYER] << 1) |
             ((int)want[APP_PLUGIN_HL_POOL_LOC] << 2) | ((int)want[APP_PLUGIN_HL_POOL_OBJ] << 3) |
-            (app->host.highlight.revision << 4);
+            (app->host.tables->highlight.revision << 4);
         if( state != last_state )
         {
-            struct RS_HighlightState const* hl = &app->host.highlight;
+            struct RS_HighlightState const* hl = &app->host.tables->highlight;
             last_state = state;
             fprintf(
                 stderr,
@@ -1328,6 +1329,10 @@ app_plugin_highlight_next(void* user, int iter, struct ToriRS_HighlightItem* out
     assert(app);
     assert(out);
 
+    /* The highlight groups are a CS2 revision's (RS_CS2HostTables): a CS1
+     * client has nothing highlighted to resolve. */
+    if( !app->host.tables )
+        return -1;
     /* The start of a walk is the only place the list is rebuilt: see the api
      * declaration. A cursor into a list that moved underneath it would skip or
      * repeat, so the rebuild must not happen mid-walk. */
@@ -7789,9 +7794,10 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
          * Older adapters have no such native overlay and report unavailable. */
         if( App_UiLogic(app)!=APP_UI_LOGIC_CS2 || app->host.script_ground_items_overlay<=0 )
             return TORIRS_CONTRACT_UNAVAILABLE;
+        assert(app->host.tables);
         for( int i=0;i<RS_OVERLAY_MAX;++i )
         {
-            struct RS_Overlay const* overlay=RS_OverlayGet(&app->host.overlay,i);
+            struct RS_Overlay const* overlay=RS_OverlayGet(&app->host.tables->overlay,i);
             if( !overlay || overlay->anchor!=RS_OVERLAY_ANCHOR_STATIC ||
                 overlay->static_type!=RS_OVERLAY_TYPE_COORD || overlay->slot!=0 ) continue;
             int32_t idx=UITree_FindByComponentId(tree,overlay->component_id);

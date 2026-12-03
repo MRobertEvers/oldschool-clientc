@@ -160,6 +160,7 @@ int main(void)
     free(bits);
     InvManager_Init(&invs);
     RS_CS2Host_Init(host,tree,&provider,&invs,&varps,NULL,NULL);
+    RS_CS2Host_MakeTables(host);
     int kind,bit,value;
     for( int choice=0; choice<=2; ++choice )
     {

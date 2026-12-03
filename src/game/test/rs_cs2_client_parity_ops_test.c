@@ -101,6 +101,7 @@ fixture_init(struct Fixture* fx)
     }
     InvManager_Init(&fx->invs);
     RS_CS2Host_Init(&fx->host, fx->tree, fx->provider, &fx->invs, NULL, NULL, NULL);
+    RS_CS2Host_MakeTables(&fx->host);
     CS2VM2_Init(&fx->vm);
     CS2VM2_BindHost(&fx->vm, &fx->host, RS_CS2Host_Exec);
     fx->thread = CS2VM2_ThreadMain(&fx->vm);
@@ -449,11 +450,11 @@ test_minimenu_indexed(void)
     memset(&player, 0, sizeof(player));
     player.kind = RS_CLIENTOP_PLAYER;
     player.uid = 42;
-    RS_ClientOpMenuEntrySet(&fx.host.clientop, 0, RS_MINIMENU_TYPE_NONE, &cancel);
-    RS_ClientOpMenuEntrySet(&fx.host.clientop, 1, RS_MINIMENU_TYPE_LOC, &loc);
-    RS_ClientOpMenuEntrySet(&fx.host.clientop, 2, RS_MINIMENU_TYPE_PLAYER, &player);
-    fx.host.clientop.menu_entry_count = 3;
-    fx.host.clientop.menu_hovered_index = 2;
+    RS_ClientOpMenuEntrySet(&fx.host.tables->clientop, 0, RS_MINIMENU_TYPE_NONE, &cancel);
+    RS_ClientOpMenuEntrySet(&fx.host.tables->clientop, 1, RS_MINIMENU_TYPE_LOC, &loc);
+    RS_ClientOpMenuEntrySet(&fx.host.tables->clientop, 2, RS_MINIMENU_TYPE_PLAYER, &player);
+    fx.host.tables->clientop.menu_entry_count = 3;
+    fx.host.tables->clientop.menu_hovered_index = 2;
 
     struct Step const type_at_1[] = { INT(1), OP(CS2_OP_MINIMENU_TYPEAT) };
     run(&fx, type_at_1, 2);
@@ -465,12 +466,12 @@ test_minimenu_indexed(void)
     struct Step const loc_at_1[] = { INT(1), OP(CS2_OP_MINIMENU_FINDLOCAT) };
     run(&fx, loc_at_1, 2);
     CHECK(pop_int(&fx) == 1, "findlocat(1) finds the loc");
-    CHECK(fx.host.clientop.active[RS_CLIENTOP_LOC].type == 1276, "and makes it the active loc");
+    CHECK(fx.host.tables->clientop.active[RS_CLIENTOP_LOC].type == 1276, "and makes it the active loc");
 
     struct Step const loc_at_2[] = { INT(2), OP(CS2_OP_MINIMENU_FINDLOCAT) };
     run(&fx, loc_at_2, 2);
     CHECK(pop_int(&fx) == 0, "findlocat on a player row is 0");
-    CHECK(fx.host.clientop.active[RS_CLIENTOP_LOC].type == 1276, "and leaves the active loc alone");
+    CHECK(fx.host.tables->clientop.active[RS_CLIENTOP_LOC].type == 1276, "and leaves the active loc alone");
 
     struct Step const npc_at_1[] = { INT(1), OP(CS2_OP_MINIMENU_FINDNPCAT) };
     run(&fx, npc_at_1, 2);
@@ -479,7 +480,7 @@ test_minimenu_indexed(void)
     struct Step const player_at_2[] = { INT(2), OP(CS2_OP_MINIMENU_FINDPLAYERAT) };
     run(&fx, player_at_2, 2);
     CHECK(pop_int(&fx) == 1, "findplayerat(2) finds the player");
-    CHECK(fx.host.clientop.active[RS_CLIENTOP_PLAYER].uid == 42, "and makes it the active player");
+    CHECK(fx.host.tables->clientop.active[RS_CLIENTOP_PLAYER].uid == 42, "and makes it the active player");
 
     struct Step const hovered[] = { OP(CS2_OP_MINIMENU_HOVERED_INDEX) };
     run(&fx, hovered, 1);

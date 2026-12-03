@@ -310,6 +310,7 @@ test_host_ops(void)
 
     InvManager_Init(&invs);
     RS_CS2Host_Init(&host, tree, provider, &invs, NULL, NULL, NULL);
+    RS_CS2Host_MakeTables(&host);
     now = host.client_clock;
 
     memset(&pile, 0, sizeof(pile));
@@ -479,6 +480,7 @@ test_settings_number_varp(void)
     /* The hub reads the row's varp, so the host needs somewhere to read it. */
     VarPManager_Init(&varps);
     RS_CS2Host_Init(&host, tree, provider, &invs, &varps, NULL, NULL);
+    RS_CS2Host_MakeTables(&host);
     /* Stated here rather than read from a revconfig: the test is about what
      * happens once the id is known, and a run with no revconfig switches the
      * feature off (id 0) exactly as it is meant to. */

@@ -89,6 +89,7 @@ fixture_init(
     assert(fx->host);
     InvManager_Init(&fx->invs);
     RS_CS2Host_Init(fx->host, &fx->tree, &fx->provider, &fx->invs, NULL, NULL, NULL);
+    RS_CS2Host_MakeTables(fx->host);
     if( hook )
         fx->host->worldmap_continuation = count_ask;
     g_asked = 0;

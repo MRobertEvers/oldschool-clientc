@@ -642,6 +642,7 @@ test_host_ops(void)
 
     InvManager_Init(&invs);
     RS_CS2Host_Init(&host, tree, provider, &invs, NULL, NULL, NULL);
+    RS_CS2Host_MakeTables(&host);
     RS_Social_Init(&social);
     RS_Chat_Init(&chat, "Player");
     RS_Social_AddFriend(&social, "bob", 7);

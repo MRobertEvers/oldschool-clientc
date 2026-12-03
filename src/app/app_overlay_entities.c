@@ -670,12 +670,17 @@ app_entity_overlay_layout(struct App* app)
             (void)UITree_SetXYBoxAt(app->tree, parent, x, y, w, h);
     }
 
+    /* The overlay records are a CS2 revision's (RS_CS2HostTables): a CS1
+     * client has none to place. */
+    if( !app->host.tables )
+        return;
+
     /* Band 1 stacks upward and band 2 downward, per subject -- two overlays on
      * one npc must not overprint. The cursors are keyed by the subject the
      * overlay names, so a second pass over the same npc continues the stack. */
     for( int i = 0; i < RS_OVERLAY_MAX; i++ )
     {
-        struct RS_Overlay const* item = RS_OverlayGet(&app->host.overlay, i);
+        struct RS_Overlay const* item = RS_OverlayGet(&app->host.tables->overlay, i);
         if( !item )
             continue;
 
@@ -896,8 +901,10 @@ app_overlay_in_friends_chat(
     struct App* app,
     char const* name)
 {
-    struct RS_FriendsChat const* fc = &app->host.friends_chat;
+    struct RS_FriendsChat const* fc;
 
+    assert(app->host.tables);
+    fc = &app->host.tables->friends_chat;
     if( !fc->in_channel )
         return false;
     for( int i = 0; i < fc->member_count; i++ )
@@ -1003,7 +1010,9 @@ app_overlay_build_player(
         {
             bool const is_local = app->world->local_pid >= 0 && player->server_pid == app->world->local_pid;
             bool const friend_online = !is_local && app_overlay_friend_online(app, player->name);
-            bool const member = !is_local && app_overlay_in_friends_chat(app, player->name);
+            /* A CS1 revision has no friends chat (RS_CS2HostTables). */
+            bool const member =
+                !is_local && app->host.tables && app_overlay_in_friends_chat(app, player->name);
 
             if( app_overlay_player_name_shown(mask, is_local, friend_online, member) )
                 lift = app_overlay_build_player_name(app, player, lift, assets->name_font);

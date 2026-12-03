@@ -129,24 +129,26 @@ test_entry_subject_is_the_acting_row(void)
     TEST_ASSERT(app != NULL, "app fixture allocated");
     App_WorldViewsInit(app);
     app->world = world;
-    RS_ClientOpReset(&app->host.clientop);
+    /* The entry is published for a CS2 revision's MINIMENU_* opcodes, into
+     * the tables only such a host has. */
+    RS_CS2Host_MakeTables(&app->host);
 
     app_minimenu_entry_publish(app, &menu);
 
     TEST_ASSERT(
-        app->host.clientop.mouseover_type == RS_MINIMENU_TYPE_NPC,
+        app->host.tables->clientop.mouseover_type == RS_MINIMENU_TYPE_NPC,
         "_7100 says the pointer is on an npc");
     TEST_ASSERT(
-        app->host.clientop.mouseover.kind == RS_CLIENTOP_NPC,
+        app->host.tables->clientop.mouseover.kind == RS_CLIENTOP_NPC,
         "and the subject is an npc-kind context");
     TEST_ASSERT(
-        app->host.clientop.mouseover.type == NPC_VISIBLE_ID,
+        app->host.tables->clientop.mouseover.type == NPC_VISIBLE_ID,
         "the subject is the npc the acting row is about, not the pick set's first hit");
     TEST_ASSERT(
-        strcmp(app->host.clientop.mouseover.name, "Romeo") == 0,
+        strcmp(app->host.tables->clientop.mouseover.name, "Romeo") == 0,
         "named Romeo, the same subject `_7101` publishes");
     TEST_ASSERT(
-        strstr(app->host.clientop.mouseover_op, "Romeo") != NULL,
+        strstr(app->host.tables->clientop.mouseover_op, "Romeo") != NULL,
         "and `_7101` and `_7100` therefore describe one entry");
 
     /* The resolver, asked directly about each source, is what says the two
@@ -197,10 +199,10 @@ test_entry_subject_is_the_acting_row(void)
             RS_MINIMENU_ACTION_PLUGIN_WIDGET, 0, owned_pick);
         app_minimenu_entry_publish(app, &owned_menu);
         TEST_ASSERT(
-            app->host.clientop.mouseover_type == RS_MINIMENU_TYPE_COMPONENT,
+            app->host.tables->clientop.mouseover_type == RS_MINIMENU_TYPE_COMPONENT,
             "an owned widget's row is an interface row");
         TEST_ASSERT(
-            app->host.clientop.mouseover_component == -1,
+            app->host.tables->clientop.mouseover_component == -1,
             "and names no component for `_7109` to latch");
     }
 
@@ -208,12 +210,13 @@ test_entry_subject_is_the_acting_row(void)
      * included -- the four halves go together in both directions. */
     app_minimenu_entry_publish(app, NULL);
     TEST_ASSERT(
-        app->host.clientop.mouseover_type == RS_MINIMENU_TYPE_NONE,
+        app->host.tables->clientop.mouseover_type == RS_MINIMENU_TYPE_NONE,
         "no menu, no type");
-    TEST_ASSERT(app->host.clientop.mouseover.kind == -1, "no menu, no subject");
-    TEST_ASSERT(app->host.clientop.mouseover_opcount == 0, "no menu, no op count");
-    TEST_ASSERT(app->host.clientop.mouseover_component == -1, "no menu, no component");
+    TEST_ASSERT(app->host.tables->clientop.mouseover.kind == -1, "no menu, no subject");
+    TEST_ASSERT(app->host.tables->clientop.mouseover_opcount == 0, "no menu, no op count");
+    TEST_ASSERT(app->host.tables->clientop.mouseover_component == -1, "no menu, no component");
 
+    RS_CS2Host_Free(&app->host);
     free(app);
     World_Free(world);
 }
