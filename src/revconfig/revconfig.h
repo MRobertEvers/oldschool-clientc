@@ -1731,7 +1731,8 @@ struct RevConfigMemoryItem
     /** INI: worker_heap_mb= -- the most the worker thread may hold, every
      *  platform (ToriPlatform_WorkerThread_SetHeapLimit). Never above
      *  PLATFORM_WORKER_HEAP_MAX: the browser's worker module is linked with
-     *  that maximum. */
+     *  that maximum. 0 = no worker thread on this revision: every job runs on
+     *  the game thread, and the Client Settings toggle is not offered. */
     int worker_heap_mb;
     /** INI: archive_lru_mb= -- the web executor's decoded-archive LRU, decoded
      *  bytes, on the game thread's heap (platform_web_io.js). */

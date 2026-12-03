@@ -87,6 +87,10 @@ App_WorkerThreadAllowed(struct App const* app)
     assert(app);
     if( App_FrameLocked() )
         return 0;
+    /* RevConfig [memory] worker_heap_mb=0: this revision gives the worker no
+     * heap, so there is no worker thread, whatever the setting says. */
+    if( app->revconfig_profile.memory.worker_heap_mb == 0 )
+        return 0;
     return !RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF);
 }
 
@@ -95,6 +99,10 @@ App_WorkerThreadOffered(struct App* app)
 {
     assert(app);
     if( !app->worker_thread )
+        return 0;
+    /* Not offered on a revision that gives it no heap (worker_heap_mb=0): the
+     * Client Settings toggle says so instead of switching nothing. */
+    if( app->revconfig_profile.memory.worker_heap_mb == 0 )
         return 0;
     return ToriPlatform_WorkerThread_Budget(app->worker_thread)->workers > 0;
 }
@@ -400,8 +408,10 @@ app_workers_init(
             (unsigned)(PLATFORM_WORKER_HEAP_MAX >> 20));
         abort();
     }
-    ToriPlatform_WorkerThread_SetHeapLimit(
-        app->worker_thread, (size_t)app->revconfig_profile.memory.worker_heap_mb << 20);
+    /* 0: no worker on this revision (App_WorkerThreadAllowed); nothing to cap. */
+    if( app->revconfig_profile.memory.worker_heap_mb > 0 )
+        ToriPlatform_WorkerThread_SetHeapLimit(
+            app->worker_thread, (size_t)app->revconfig_profile.memory.worker_heap_mb << 20);
     TaskWorker_ServiceUseThread(app->workers, app->worker_thread);
     /* A frame-locked run never uses it, from its first read on (the boot's),
      * nor a client whose Worker thread setting is off; App_PumpAsync keeps
@@ -898,7 +908,10 @@ App_Init(
     app->ground_items_dirty.count = 0;
     app->ground_items_dirty.refresh_all = 0;
     RS_GroundItemsSettings_Reset(&app->ground_items_settings);
-    RS_WorldMapSurface_Init(&app->worldmap, RS_WorldMapRender_New(app->assets));
+    /* The map's region bakes and their slots (~3 MB) are made when the map
+     * first draws (app_worldmap_build_tiles) and freed when it has been closed
+     * a while: most sessions never open it. */
+    RS_WorldMapSurface_Init(&app->worldmap, NULL);
     MinimapView_Reset(&app->minimap);
     /*
      * The plugin host.

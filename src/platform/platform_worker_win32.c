@@ -266,7 +266,11 @@ Platform_Worker_Start(size_t heap_bytes)
         return NULL;
     }
     worker->state = PLATFORM_WORKER_READY;
-    thread = _beginthreadex(NULL, NATIVE_WORKER_STACK_BYTES, worker_main, worker, 0, NULL);
+    /* A RESERVATION, not a commit: a stack size handed to CreateThread /
+     * _beginthreadex is committed up front unless this flag says otherwise --
+     * 4 MB of private bytes for a stack that rarely goes past a few hundred KB. */
+    thread = _beginthreadex(
+        NULL, NATIVE_WORKER_STACK_BYTES, worker_main, worker, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
     if( thread == 0 )
     {
         CloseHandle(worker->wake);

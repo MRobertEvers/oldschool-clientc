@@ -684,8 +684,10 @@
       const out = {};
       ['heap_mb', 'heap_mb_webgl1', 'heap_mb_min', 'worker_heap_mb', 'archive_lru_mb',
        'archive_resident_mb'].forEach(key => {
-        const value = parseInt(merged[key] || '', 10);
-        out[key] = value > 0 ? value : null;
+        /* 0 is a value (worker_heap_mb=0: no worker thread); only an
+         * absent or unreadable key is unstated. */
+        const value = parseInt(merged[key] === undefined ? '' : merged[key], 10);
+        out[key] = Number.isFinite(value) && value >= 0 ? value : null;
       });
       return out;
     },

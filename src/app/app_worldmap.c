@@ -448,6 +448,11 @@ app_worldmap_build_tiles(
     int centre_x;
     int centre_y;
 
+    /* The render state is made by the map's first draw, not at boot (most
+     * sessions never open it), and freed again by the close release
+     * (app_worldmap_tick, APP_WORLDMAP_RELEASE_FRAMES). */
+    if( !app->worldmap.render )
+        app->worldmap.render = RS_WorldMapRender_New(app->assets);
     RS_WorldMapTiles_Reset(&app->worldmap.tiles);
     /* Emit-time record of where the tiles were placed this redraw. Click
      * coordinate math reads it; whether the map is open at all is answered by
@@ -1085,6 +1090,9 @@ app_worldmap_drag_tick(
     {
         if( app->worldmap.render && app->scene )
             RS_WorldMapRender_Clear(app->worldmap.render, app->scene);
+        /* And the render state itself: the next opening makes it again. */
+        RS_WorldMapRender_Free(app->worldmap.render);
+        app->worldmap.render = NULL;
         app->worldmap.closed_frames = -1;
     }
 

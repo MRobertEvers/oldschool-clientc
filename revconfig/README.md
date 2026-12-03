@@ -48,7 +48,8 @@ Sizes in MB; per key, later sources win (ui INI, cache INI, manifest).
 heap_mb=512             ; web: the game thread's heap reserved at boot (software, WebGL2)
 heap_mb_webgl1=640      ; web: the same for WebGL1, which keeps a CPU world copy
 heap_mb_min=384         ; web: last size tried when the browser refuses the above
-worker_heap_mb=128      ; every platform: the most the worker thread may hold (<= 128)
+worker_heap_mb=128      ; every platform: the most the worker thread may hold (<= 128);
+                        ;   0 = no worker thread on this revision
 archive_lru_mb=24       ; web: the executor's decoded-archive LRU
 archive_resident_mb=48  ; web: the executor's raw containers kept for in-pass answers
 world_stage_mb=4096     ; every platform: 0 = a rebuild never stages a second scene beside

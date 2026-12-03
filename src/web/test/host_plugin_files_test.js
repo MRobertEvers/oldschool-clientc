@@ -373,12 +373,13 @@ async function memoryUnstated() {
   const server = makeServer();
   const idb = makeIdb();
   server.put('/boot/m.ini', '[ui:boot]\nrevconfig_cache=c.ini', '"m"');
-  server.put('/boot/c.ini', '[memory]\nheap_mb=256', '"c"');
+  server.put('/boot/c.ini', '[memory]\nheap_mb=256\nworker_heap_mb=0', '"c"');
   const { boot } = harness(server, idb, ['--manifest', 'm.ini'], true);
   await boot.gather();
   const memory = boot.memory();
   assert.strictEqual(memory.heap_mb, 256);
   assert.strictEqual(memory.heap_mb_min, null, 'an unstated key reads as null, which stops the boot');
+  assert.strictEqual(memory.worker_heap_mb, 0, 'worker_heap_mb=0 is stated (no worker thread), not unstated');
 }
 
 async function main() {

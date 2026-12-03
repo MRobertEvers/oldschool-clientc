@@ -2164,8 +2164,8 @@ revconfig_item_apply_memory_field(
     else if( kind == RCFIELD_MEMORY_HEAP_MB_MIN )
         (void)memory_parse_mb("heap_mb_min", value, &memory->heap_mb_min, &memory->has_heap_mb_min);
     else if( kind == RCFIELD_MEMORY_WORKER_HEAP_MB )
-        (void)memory_parse_mb(
-            "worker_heap_mb", value, &memory->worker_heap_mb, &memory->has_worker_heap_mb);
+        (void)memory_parse_count(
+            "worker_heap_mb", value, 65536, &memory->worker_heap_mb, &memory->has_worker_heap_mb);
     else if( kind == RCFIELD_MEMORY_ARCHIVE_LRU_MB )
         (void)memory_parse_mb(
             "archive_lru_mb", value, &memory->archive_lru_mb, &memory->has_archive_lru_mb);
