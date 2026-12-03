@@ -1127,8 +1127,7 @@ World_TerrainSet(
 
     int idx = World_TerrainTileIdx(world, x, z, level);
     struct World_EntityPool* pool = &world->entities.terrain;
-    if( !World_EntityPoolEnsureSlot(pool, idx) )
-        return;
+    (void)World_EntityPoolEnsureSlot(pool, idx);
 
     struct WorldEntity_Terrain* terrain = World_EntityPoolAt(pool, idx);
 
@@ -2340,16 +2339,15 @@ World_SceneryRegister(
     int interactive)
 {
     assert(world);
-    if( element_id < 0 || loc_id < 0 )
-        return -1;
+    assert(element_id >= 0);
+    assert(loc_id >= 0);
 
     /* The caller's slot (the builder's: the element index, so its lookup by
      * element is an identity check -- scenery_element.h). */
     assert(slot >= 0);
     struct World_EntityPool* pool = &world->entities.scenery;
     int idx = slot;
-    if( !World_EntityPoolEnsureSlot(pool, idx) )
-        return -1;
+    (void)World_EntityPoolEnsureSlot(pool, idx);
 
     struct WorldEntity_Scenery* scenery = World_EntityPoolAt(pool, idx);
     /* EnsureSlot only bumps the pool epoch when it ACTIVATES a slot, and

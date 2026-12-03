@@ -19,6 +19,7 @@
  * scene's parts, bytes, times and the process heap's high-water mark while the
  * worker held it.
  */
+#include "engine/world_builder/scenery_element.h"
 #include "asyncio.h"
 #include "mem/torimem_rscache.h"
 #include "mem/torimem_toridraw.h"
@@ -30,6 +31,10 @@
 #include "taskworker/taskworker.h"
 #include "taskworker/taskworker_world_rebuild.h"
 #include "engine/world_builder/world_builder.h"
+#include "toridraw_element_id.h"
+#include "toridraw_wire.h"
+#include "world/world.h"
+#include "world/world_wire.h"
 
 #include <rscache.h>
 #include <toridraw.h>
@@ -37,6 +42,7 @@
 #include "xtea_config.h"
 
 #include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,10 +55,22 @@ static int g_failures;
 /* The game thread's executor: the client's warm step persists through it. */
 static struct PlatformX_IO* g_px;
 
+/* The smallest headroom any scene left under its admission figure (bytes; the
+ * figure less the worker's peak), and where: printed at the end. */
+static int64_t g_worst_margin = INT64_MAX;
+static int g_worst_x;
+static int g_worst_z;
+
 /* The worker's measured peak must be within the admission figure. */
 #define CHECK_PEAK(peak, figure, x, z)                                                             \
     do                                                                                             \
     {                                                                                              \
+        if( (int64_t)(figure) - (int64_t)(peak) < g_worst_margin )                                 \
+        {                                                                                          \
+            g_worst_margin = (int64_t)(figure) - (int64_t)(peak);                                  \
+            g_worst_x = (x);                                                                       \
+            g_worst_z = (z);                                                                       \
+        }                                                                                          \
         if( (peak) > (figure) )                                                                    \
         {                                                                                          \
             printf("  FAIL: scene %d,%d held %zu bytes, past its admission figure %zu\n", (x), (z), \
@@ -111,6 +129,9 @@ struct Run
     int freed;
     int placement;
     int part_count;
+    /* Where the scene half begins in `parts` (its first part). */
+    int scene_part_first;
+    size_t scene_at;
     size_t bytes;
     uint8_t* parts;
     size_t parts_cap;
@@ -313,6 +334,7 @@ WrClient_Run(
 
         TaskWorker_WorldRebuild_ClientBuilt(&self->worker, &built, &locs);
         self->run->part_count = built.part_count;
+        self->run->scene_part_first = built.scene_part_first;
         self->run->build_ms = built.build_ms;
         self->run->elements = built.element_count;
     }
@@ -324,6 +346,8 @@ WrClient_Run(
             int size;
             void const* bytes = TaskWorker_WorldRebuild_ClientPartBytes(&self->worker, &size);
 
+            if( self->part == self->run->scene_part_first )
+                self->run->scene_at = self->run->bytes;
             keep_part(self->run, bytes, size);
         }
     }
@@ -481,6 +505,96 @@ xtea_prepare(
         }
     if( phase == XTEA_BADKEY )
         assert(ToriPlatform_MapKeys_FileWrite(keys_file, ToriPlatform_MapKeys_Square(XTEA_BAD_X, XTEA_BAD_Z), bad) == 1);
+}
+
+/* The game thread's read of a run's scene half (World_WireSceneGet) into a
+ * World of the same window, its elements renumbered as a live scene would
+ * (every index moved on by 7: a reader's scene never hands out the writer's
+ * own), summarised (World_SceneSummaryOf). What a swap installs: the scenery a
+ * click picks and the minimap's ground (logs/taskq/painter_nocopy/
+ * WEB_MINIMAP_BLACK.md: the bytes were identical while both were broken). */
+/* The game thread's remap table, as a scene that numbers every element 7
+ * higher would build it (the writer's element index -> the reader's). */
+static int const*
+read_remap_table(void)
+{
+    static int table[TORIDRAW_SCENE_MAX_ELEMENTS];
+    static int built;
+
+    if( !built )
+    {
+        for( int i = 0; i < TORIDRAW_SCENE_MAX_ELEMENTS; i++ )
+            table[i] = i + 7 < TORIDRAW_SCENE_MAX_ELEMENTS ? i + 7 : -1;
+        built = 1;
+    }
+    return table;
+}
+
+static void
+read_scene_half(
+    struct Run const* run,
+    struct World_SceneSummary* out)
+{
+    struct ToriDraw_WireIn in;
+    struct ToriDraw_WireIn peek;
+    struct World* world;
+    int window[9];
+    int scene_size;
+
+    assert(run->scene_at > 0u);
+    assert(run->scene_at < run->bytes);
+    ToriDraw_WireIn(&in, run->parts + run->scene_at, run->bytes - run->scene_at);
+    {
+        int const kind = ToriDraw_WireGetI32(&in);
+        assert(kind == 2 && "the scene half");
+        (void)kind;
+    }
+    peek = in;
+    for( int i = 0; i < 9; i++ )
+        window[i] = ToriDraw_WireGetI32(&peek);
+    scene_size = window[8];
+    world = World_New();
+    /* The centre zone the base tile came from (World_ResetScene's inverse). */
+    World_ResetScene(world, window[0] / 8 + scene_size / 16, window[1] / 8 + scene_size / 16, scene_size);
+    World_WireSceneGet(&in, world);
+    /* The bridge's half: this scene's elements, each scenery in its slot. The
+     * area sounds' ids are not summarised, so none are attached. */
+    SceneryElement_WireRemap(world, read_remap_table(), TORIDRAW_SCENE_MAX_ELEMENTS);
+    World_SceneSummaryOf(world, out);
+    out->scenery_pickable = SceneryElement_PickableCount(world);
+    World_Free(world);
+}
+
+static void
+check_read_scenes(
+    struct Run const* inl,
+    struct Run const* thr,
+    int zone_x,
+    int zone_z)
+{
+    struct World_SceneSummary a;
+    struct World_SceneSummary b;
+
+    read_scene_half(inl, &a);
+    read_scene_half(thr, &b);
+    printf("  read back %d,%d: scenery %d pickable %d (thread %d/%d), minimap ground %d underlay %d (thread %d/%d)\n",
+        zone_x, zone_z, a.scenery, a.scenery_pickable, b.scenery, b.scenery_pickable, a.minimap_ground,
+        a.minimap_underlay, b.minimap_ground, b.minimap_underlay);
+    if( a.scenery_pickable != a.scenery || b.scenery_pickable != b.scenery )
+    {
+        printf("  FAIL: scene %d,%d: scenery a click cannot pick after the read\n", zone_x, zone_z);
+        g_failures++;
+    }
+    if( a.minimap_underlay <= 0 || b.minimap_underlay <= 0 )
+    {
+        printf("  FAIL: scene %d,%d: a minimap with no ground colour\n", zone_x, zone_z);
+        g_failures++;
+    }
+    if( memcmp(&a, &b, sizeof(a)) != 0 )
+    {
+        printf("  FAIL: scene %d,%d: the threaded world read back differs from the inline one\n", zone_x, zone_z);
+        g_failures++;
+    }
 }
 
 int
@@ -750,6 +864,7 @@ main(
             }
             if( inl.placement != TASKWORKER_IMPL_TEST_SERIAL || thr.placement != TASKWORKER_IMPL_THREADED )
                 g_failures++;
+            check_read_scenes(&inl, &thr, scenes[s].zone_x, scenes[s].zone_z);
         }
         if( xtea )
         {
@@ -807,6 +922,9 @@ main(
             abort();
         unsetenv("TORIRS_DERIVED_DIR");
     }
+    if( g_worst_margin != INT64_MAX )
+        printf("worst admission margin: %.1f MB (scene %d,%d)\n", (double)g_worst_margin / 1048576.0, g_worst_x,
+            g_worst_z);
     printf("world_rebuild_worker_test: %s\n", g_failures ? "FAILED" : "OK");
     return g_failures ? 1 : 0;
 }

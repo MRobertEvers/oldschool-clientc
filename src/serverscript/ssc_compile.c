@@ -3305,7 +3305,12 @@ parse_header(
                 want = SSC_SYM_NPC;
             else if( strncmp(trigger_name, "opheld", 6) == 0 ||
                      strncmp(trigger_name, "opobj", 5) == 0 ||
-                     strncmp(trigger_name, "apobj", 5) == 0 )
+                     strncmp(trigger_name, "apobj", 5) == 0 ||
+                     /* An item used on a player is keyed by the ITEM: there is
+                      * no player type, and the reference names `[applayeru,
+                      * rotten_tomato]` after the thrown obj. */
+                     strcmp(trigger_name, "opplayeru") == 0 ||
+                     strcmp(trigger_name, "applayeru") == 0 )
                 want = SSC_SYM_OBJ;
 
             /* `opheldt`/`opnpct` and friends take an interface COMPONENT

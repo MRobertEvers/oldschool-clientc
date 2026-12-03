@@ -1507,6 +1507,7 @@ es3z_sequence_issue(
                 skipped_count = item->count;
             }
             skipped++;
+            renderer->census.bind_fail++;
             continue;
         }
         if( item->indexed )
@@ -1534,6 +1535,7 @@ es3z_sequence_issue(
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
         draw_calls++;
+        es3_census_draw(renderer, item->binding);
     }
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, renderer->draw_item_count);
@@ -1626,6 +1628,7 @@ es3z_begin_3d(
 #endif
     renderer->has_3d = true;
     renderer->in3d = true;
+    renderer->census.passes_3d++;
     /* Publish the prepared camera block: the prepared projection kernels are
      * gated on this pointer being the one the projection is called with. */
     if( renderer->scene )
@@ -2096,12 +2099,18 @@ es3z_end_3d(struct TRSPK_Renderer_ES3* renderer)
     if( !renderer->has_3d )
         goto done;
     if( !es3_upload_atlas(renderer) )
+    {
+        renderer->census.atlas_fail++;
         goto done;
+    }
     /* The retained world is drawn from the GPU: push what changed, then
      * the opaque and the blended halves of the sequence. */
     es3_zbuffer_flush_opaque(renderer);
     if( !es3_upload_geometry(renderer) )
+    {
+        renderer->census.upload_fail++;
         goto done;
+    }
     es3_zbuffer_end_pass(renderer);
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es3z_sequence_draw(renderer));
 
@@ -2496,6 +2505,7 @@ es3z_render_frame_end(struct TRSPK_Renderer_ES3* renderer)
     if( renderer->target_offscreen )
         es3_scale_target_present(renderer);
 
+    es3_frame_census_end(renderer);
     es3_frame_readback(renderer);
 }
 

@@ -20,6 +20,7 @@
 #include "platform/platform_worker_io.h"
 #include "toridraw_alloc.h"
 #include "toridraw_animation.h"
+#include "toridraw_hsl16.h"
 #include "toridraw_model.h"
 #include "toridraw_scene.h"
 #include "toridraw_shared_model.h"
@@ -36,27 +37,42 @@
 
 /* ---- the admission figure ---------------------------------------------------------- */
 
-/* Fitted to the worker cap's peak (tracked bytes, native) of twelve scenes
- * (logs/taskq/rebuild_worker_web/NOTES.md): the build's scene grows with the
- * faces it places, about 11 MB per million, on a floor of the World, the
- * terrain, the scene's records and what the program's runner keeps between
- * builds (its provider at its budgets, the reference tables, the split
- * config groups: 13-17 MB measured). Measured with that runner (512 models,
- * 8 squares, 1024 locs kept), twelve scenes in a row: Civitas 91.1 MB at
- * 4.72 M faces (96.6 later in a session), Varrock 75.0 at 3.09 M, Lumbridge
- * 54.5 at 1.13 M, a scene of mostly terrain 51.1 at 0.69 M. The figure is the
- * upper envelope (43 MB + 12 bytes a face covers every scene) plus 8 MB for
- * what the browser's module adds (dlmalloc, its 4 MB growth step), rounded
- * up: Civitas 110 MB, Varrock 91, open land 64, within the worker's 128 MB. */
+/*
+ * THE ADMISSION FIGURE: an upper bound on what a world rebuild's worker half
+ * holds at its peak (the worker cap's tracked bytes), from GATHERED's counts.
+ *
+ * Two parts. A scene that places many loc faces peaks while it builds and
+ * grows with them: 56 MB plus 12 bytes a placed face, the upper envelope
+ * fitted to twelve scenes (logs/taskq/rebuild_worker_web/NOTES.md) --
+ * Civitas illa Fortis 110 MB at 4.72 M faces, Varrock 91 at 3.09 M. A scene
+ * of open land places few and peaks LATER, while its parts go out: the
+ * program's caches kept between builds (14-17 MB), the scene half, and the
+ * parts in flight -- the reply the client has not yet freed, the part
+ * serialized ahead, and, when the client is slow to free one (a read cut
+ * across frames), a third: 4 MB pages each. That is the run-to-run spread
+ * (world_rebuild_worker_test, native OPT=0, fifty runs): 445,320 (15 locs,
+ * 0.69 M faces) peaks at 62.2 or 66.2 MB, exactly one part page apart, by
+ * whether the client freed part i before the worker serialized part i+1;
+ * the line gives it 63.9. No GATHERED count predicts the rest (380,330 at
+ * 42.1 MB places 0.43 M faces and has more ground tiles than 445,320), so a
+ * floor bounds it: 62.2 + three pages in flight is 70.3 MB; 76 MB leaves
+ * 5.7 over that. The worker's own retired world arena is reaped in its half's
+ * free, before the worker reads its next message: two worlds are never held
+ * at once. Civitas stays at 110 MB, within the 128 MB cap.
+ */
 #define WR_PEAK_FLOOR_BYTES ((size_t)56u * 1024u * 1024u)
 #define WR_PEAK_PER_PLACED_FACE_BYTES ((size_t)12u)
+#define WR_PEAK_MIN_BYTES ((size_t)76u * 1024u * 1024u)
 
 size_t
 TaskWorker_WorldRebuild_PeakBytes(struct TaskWorker_WorldRebuildGathered const* counts)
 {
+    size_t by_faces;
+
     assert(counts);
     assert(counts->placed_faces >= 0);
-    return WR_PEAK_FLOOR_BYTES + (size_t)counts->placed_faces * WR_PEAK_PER_PLACED_FACE_BYTES;
+    by_faces = WR_PEAK_FLOOR_BYTES + (size_t)counts->placed_faces * WR_PEAK_PER_PLACED_FACE_BYTES;
+    return by_faces > WR_PEAK_MIN_BYTES ? by_faces : WR_PEAK_MIN_BYTES;
 }
 
 /* ---- the client's messages ------------------------------------------------------ */
@@ -1338,6 +1354,11 @@ TaskWorker_WorldRebuild_Create(
     assert(start_bytes);
     assert(start_size >= (int)sizeof(self->start));
     assert(inbox_out);
+    /* The build reads toridraw's tables (the minimap's colours through
+     * ToriDraw_Hsl16ToRgb): a worker module that never made them
+     * (ToriDraw_Init) builds a world with a black minimap and no error. A
+     * mid grey, which no made table answers with 0. */
+    assert(ToriDraw_Hsl16ToRgb(64) != 0 && "toridraw's tables are not made on this worker (ToriDraw_Init)");
     self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
     assert(self);
     memcpy(&self->start, start_bytes, sizeof(self->start));

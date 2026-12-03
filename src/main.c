@@ -294,5 +294,6 @@ main(
     /* t.finish(code) wins over the ordinary sim_ready_failed verdict: a quest
      * script that called it decided the process's exit code itself, code 0
      * included. */
-    return host->quest.quest_exit_pending ? host->quest.quest_exit_code : (host->harness.sim_ready_failed ? 1 : 0);
+    return host->quest.quest_exit_pending ? host->quest.quest_exit_code
+                                          : (host->harness.sim_ready_failed ? 1 : 0);
 }

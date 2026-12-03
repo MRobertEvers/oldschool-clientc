@@ -41,6 +41,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+#include "perf/shared_global.h"
 #if defined(__APPLE__)
 #include <mach/mach.h>
 #endif
@@ -98,8 +100,8 @@ struct FrameStats
     int mark_set[FRAME_STATS_MARK_COUNT];
 };
 
-/* Weak so every TU may define it; the linker keeps one. */
-struct FrameStats g_frame_stats __attribute__((weak));
+/* Every TU may define it; the linker keeps one (perf/shared_global.h). */
+TORIRS_SHARED_GLOBAL struct FrameStats g_frame_stats = { 0 };
 
 static inline uint64_t
 FrameStats_ClockNs(void)

@@ -673,7 +673,19 @@
             readBootIdentity(bytes);
             const dir = value.includes('/') ? value.replace(/\/[^/]*$/, '/') : '';
             manifestDir = dir;
-            for (const rel of this.revconfigPaths(bytes)) { await take(dir + rel); }
+            for (const rel of this.revconfigPaths(bytes)) {
+              await take(dir + rel);
+              /* A dat2 lane's cache INI chains its generated sibling, the
+               * [iface:] and [role:] sections of <lane>_dat2_roles.gen.ini
+               * (revconfig/revconfig_refs.c, engine/uitree_role_load.c), which
+               * main() opens by the derived name. Not fetched, the page booted
+               * without the 81 roles it names (chat_modal_host, the dialog
+               * rows) that the plugin drive and dialog_continue read. A lane
+               * with none 404s here and boots as before. */
+              if (/_dat2_cache\.ini$/.test(rel)) {
+                await take(dir + rel.replace(/_dat2_cache\.ini$/, '_dat2_roles.gen.ini'));
+              }
+            }
             // Additional CLI paths keep CLI/CWD semantics; unlike typed
             // revconfig keys they are not relative to the manifest directory.
             await takeArgFiles(this.clientArgs(bytes));
@@ -1070,6 +1082,46 @@
   }
 
   /*
+   * The low-memory decision, pure (the lowMemory block below feeds it and
+   * writes `store`: a string to keep, null to forget, undefined to leave).
+   * `stored` is what torirs.lowmem holds: JSON {v, why, memory, at, build,
+   * clean} from this page, or an older page's bare string (reason unknown).
+   */
+  function lowMemoryDecide(inp) {
+    const LOWMEM_CLEAN_SESSIONS = 3;
+    if (inp.forced === '0') { return { on: false, why: '?lowmem=0', store: null, sticky: null }; }
+    if (inp.forced === '1') { return { on: true, why: '?lowmem=1', store: undefined, sticky: null }; }
+    if (inp.mobile) { return { on: true, why: 'mobile device', store: undefined, sticky: null }; }
+    if (inp.deviceMemory && inp.deviceMemory <= 4) {
+      return { on: true, why: `${inp.deviceMemory} GB device`, store: undefined, sticky: null };
+    }
+    const death = inp.death;
+    if (death && death.memory) {
+      const rec = { v: 1, why: death.why, memory: true, at: inp.now, build: inp.previousBuild || null, clean: 0 };
+      return { on: true, why: `a session here ran out of memory (${death.why})`, store: JSON.stringify(rec), sticky: rec };
+    }
+    if (!inp.stored) { return { on: false, why: 'desktop', store: undefined, sticky: null }; }
+    let rec = null;
+    try { rec = JSON.parse(inp.stored); } catch (err) { rec = null; }
+    if (!rec || typeof rec !== 'object' || rec.v !== 1) {
+      rec = { v: 1, why: `an older page kept "${String(inp.stored).slice(0, 40)}"`, memory: null, at: 0, build: null, clean: 0, legacy: true };
+    }
+    const forget = why => ({ on: false, why: `desktop (${why})`, store: null, sticky: null });
+    /* The build that died is not the build the last session ran. */
+    if (rec.build && inp.previousBuild && rec.build !== inp.previousBuild) { return forget('kept for another build'); }
+    /* Plenty of memory, and the death was not an out-of-memory. */
+    if (inp.deviceMemory && inp.deviceMemory >= 8 && rec.memory !== true) { return forget(`${inp.deviceMemory} GB device`); }
+    if (rec.legacy && inp.previousClean) { return forget('an older page\'s mark, a clean session since'); }
+    if (inp.previousClean) {
+      const clean = (rec.clean || 0) + 1;
+      if (clean >= LOWMEM_CLEAN_SESSIONS) { return forget(`${clean} clean sessions`); }
+      const next = Object.assign({}, rec, { clean });
+      return { on: true, why: `a session here ran out of memory (${rec.why})`, store: JSON.stringify(next), sticky: next };
+    }
+    return { on: true, why: `a session here ran out of memory (${rec.why})`, store: undefined, sticky: rec };
+  }
+
+  /*
    * Can this device afford two world builds at once?
    *
    * A background rebuild prepares the next scene beside the drawn one, and
@@ -1079,29 +1131,45 @@
    * hold one build: no stage prebake, and the retired build's GPU buffer
    * goes back at the swap (torirs_env.h).
    *
-   * In order: ?lowmem=1 / ?lowmem=0; a phone or tablet (index.html
-   * torirsMobileDevice); a browser that reports 4 GB or less; and any
-   * device whose last session the black box saw die -- aborted, or killed
-   * while visible. That last one is kept (localStorage), so a desktop that
-   * turned out to be too small stays careful. An explicit
-   * ?env=TORIRS_LOW_MEMORY=0 still wins: readEnv is applied after this.
+   * Decided by lowMemoryDecide (below, tested in node: web/test/
+   * lowmem_decide_test.js): ?lowmem=1 / ?lowmem=0 (which also forgets what
+   * was kept); a phone or tablet (index.html torirsMobileDevice); a browser
+   * that reports 4 GB or less; and a device whose session died of MEMORY --
+   * an out-of-memory abort, or a tab killed while visible after its heap grew
+   * or its reservation was refused (torirs_telemetry.js previousDeathDetail).
+   * That last one is kept (localStorage `torirs.lowmem`, with why, when and
+   * the build), so a desktop that turned out to be too small stays careful --
+   * but not forever: it goes when the build has changed, after
+   * LOWMEM_CLEAN_SESSIONS clean sessions that built worlds, at once on a
+   * device reporting 8 GB or more unless it was an out-of-memory, and a value
+   * an older page kept (no reason recorded) goes on the first clean session.
+   * Any other death -- an assertion, a bug's abort -- sets nothing: one such
+   * abort marked the owner's 32 GB Mac low-memory for good, every rebuild
+   * then in place (2026-12-02, DEFECTS WEB-LOWMEM-STICKY-AFTER-ANY-ABORT).
+   * An explicit ?env=TORIRS_LOW_MEMORY=0 still wins: readEnv is applied after
+   * this.
    */
   const lowMemory = (() => {
     const STICKY_KEY = 'torirs.lowmem';
-    const forced = params.get('lowmem');
-    if (forced === '0' || forced === '1') { return { on: forced === '1', why: '?lowmem=' + forced }; }
-    const death = window.ToriRS_Telemetry ? window.ToriRS_Telemetry.previousDeath : null;
-    let sticky = null;
-    try {
-      if (death) { window.localStorage.setItem(STICKY_KEY, death); }
-      sticky = window.localStorage.getItem(STICKY_KEY);
-    } catch (err) { /* private mode: this boot still knows `death` */ }
+    const tel = window.ToriRS_Telemetry || null;
+    let stored = null;
+    try { stored = window.localStorage.getItem(STICKY_KEY); } catch (err) { /* private mode */ }
     const device = globalThis.torirsMobileDevice;
-    if (device && device.mobile) { return { on: true, why: 'mobile device' }; }
-    const gb = window.navigator.deviceMemory;
-    if (gb && gb <= 4) { return { on: true, why: `${gb} GB device` }; }
-    if (death || sticky) { return { on: true, why: `a session here was ${death || sticky}` }; }
-    return { on: false, why: 'desktop' };
+    const decided = lowMemoryDecide({
+      forced: params.get('lowmem'),
+      mobile: !!(device && device.mobile),
+      deviceMemory: window.navigator.deviceMemory || null,
+      death: tel ? tel.previousDeathDetail : null,
+      previousClean: tel ? tel.previousCleanRebuilt : false,
+      previousBuild: tel ? tel.previousBuild : null,
+      stored,
+      now: Date.now(),
+    });
+    try {
+      if (decided.store === null) { window.localStorage.removeItem(STICKY_KEY); }
+      else if (typeof decided.store === 'string') { window.localStorage.setItem(STICKY_KEY, decided.store); }
+    } catch (err) { /* private mode: this boot still knows */ }
+    return decided;
   })();
 
   /*
@@ -1347,7 +1415,10 @@
   if (telemetry) {
     telemetry.setArgs(redactArgs(args));
     telemetry.record('mem_class', { low_memory: lowMemory.on, why: lowMemory.why,
-      previous_death: telemetry.previousDeath, heap_reserved_mb: heapReserve.mb,
+      previous_death: telemetry.previousDeath, previous_death_detail: telemetry.previousDeathDetail,
+      sticky_why: lowMemory.sticky ? lowMemory.sticky.why : null,
+      sticky_at: lowMemory.sticky ? lowMemory.sticky.at : null,
+      sticky_clean: lowMemory.sticky ? lowMemory.sticky.clean : null, heap_reserved_mb: heapReserve.mb,
       heap_why: heapReserve.why, heap_refused: heapReserve.refused,
       renderer_boot: rendererMemory.boot, renderer_why: rendererMemory.why,
       renderer_fallback: rendererMemory.fallback });
@@ -1403,6 +1474,8 @@
    * used to live here had to move -- see Module.noInitialRun above. */
   Module.preRun = [() => {
     if (lowMemory.on) { ENV.TORIRS_LOW_MEMORY = '1'; }
+    /* The Status page's "Memory class" row says why (client_settings.c). */
+    ENV.TORIRS_LOW_MEMORY_WHY = lowMemory.why.slice(0, 48);
     /* What heapReserve got, for a background rebuild's check that a second
      * world build fits beside the first (app_world_stage_heap_fits). */
     if (heapReserve.mb) { ENV.TORIRS_HEAP_RESERVE_MB = String(heapReserve.mb); }

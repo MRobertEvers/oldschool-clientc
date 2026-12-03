@@ -3225,6 +3225,20 @@ PlatformWindow_RequestCapture(struct PlatformWindow* p, char const* path)
         p->present_dmg_rect_count = dmg_rects;
         painted = 1;
     }
+    else if( !IsWindowVisible(p->hwnd) || IsIconic(p->hwnd) )
+    {
+        /* The compositor keeps no picture of a hidden or minimised window:
+         * PrintWindow "succeeds" there and the bitmap is black (measured,
+         * Windows 11, D3D9 with TORIRS_WIN32_HIDDEN=1). A black file
+         * reported as the frame is worse than no file; the caller asks the
+         * renderer's own read-back instead (App_RequestScreenshot). */
+        fprintf(stderr, "capture: the window is %s, so the compositor has no picture of it\n",
+            IsIconic(p->hwnd) ? "minimised" : "hidden");
+        SelectObject(dc, old);
+        DeleteObject(dib);
+        DeleteDC(dc);
+        return false;
+    }
     else
         painted = PrintWindow(p->hwnd, dc, PW_CLIENTONLY | PW_RENDERFULLCONTENT) != 0;
     GdiFlush();

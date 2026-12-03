@@ -44,6 +44,14 @@ import statistics
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
+# Single spawns our .spawn files already place where a wanderer's median
+# lands outside the 6-tile rule. Each names the recording that fixes ours.
+HAND_PLACED = {
+    # m44_52.spawn 2847,3386 is the recorded respawn tile (RSProx index 4731
+    # [1611], add jump=true); its wander median is 10 tiles west.
+    "fire_bird",
+}
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -229,6 +237,9 @@ def cmd_build(args):
                     continue
                 if z >= 4000 and (x >> 6, z >> 6) not in squares and sessions < 3:
                     why["deep square with no world spawns"] += 1
+                    continue
+                if ty in HAND_PLACED:
+                    why["hand-placed single spawn"] += 1
                     continue
                 d = display(ty)
                 near = False

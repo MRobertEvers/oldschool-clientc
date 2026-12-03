@@ -47,6 +47,8 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "perf/shared_global.h"
+
 #if TORIRS_LONG_FRAME
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
@@ -112,9 +114,9 @@ struct LongFrameNow
 
 #if TORIRS_LONG_FRAME
 
-__attribute__((weak)) _Thread_local struct LongFrameNow g_long_frame;
+TORIRS_SHARED_GLOBAL _Thread_local struct LongFrameNow g_long_frame = { 0 };
 /* When the client reached the game (LongFrame_NoteLogin); 0 before. */
-__attribute__((weak)) uint64_t g_long_frame_login_us;
+TORIRS_SHARED_GLOBAL uint64_t g_long_frame_login_us = 0;
 
 static inline uint64_t
 LongFrame_ClockUs(void)

@@ -509,7 +509,10 @@ es3_os235_sequence_issue(
             program_cutout = (int)item->cutout;
         }
         if( !es3_bind_stream_os235sailing(renderer, item->binding) )
+        {
+            renderer->census.bind_fail++;
             continue;
+        }
         if( item->indexed )
         {
             if( renderer->vao_element_buffer[item->binding] != element_buffer )
@@ -528,6 +531,7 @@ es3_os235_sequence_issue(
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
         draw_calls++;
+        es3_census_draw(renderer, item->binding);
     }
     es3_os235_set_color_writes(&color_writes, true);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
@@ -589,6 +593,7 @@ es3_os235_begin_3d(
     renderer->current_3d = *command;
     renderer->has_3d = true;
     renderer->in3d = true;
+    renderer->census.passes_3d++;
     if( renderer->scene )
         ToriDraw_ScenePrepareProjectionCamera(renderer->scene, &renderer->current_3d.camera);
     if( renderer->model_stage_source && renderer->model_stage_source->begin_3d )
@@ -908,13 +913,19 @@ es3_os235_end_3d(struct TRSPK_Renderer_ES3* renderer)
     if( !renderer->has_3d )
         goto done;
     if( !es3_upload_atlas(renderer) )
+    {
+        renderer->census.atlas_fail++;
         goto done;
+    }
     /* The client's opaque pass: the batches (order-free), then the two-pass
      * models; then its translucent pass in arrival order. */
     es3_zbuffer_flush_opaque(renderer);
     es3_os235_push_runs(renderer, world, &world->opaque_two_pass, false);
     if( !es3_upload_geometry(renderer) )
+    {
+        renderer->census.upload_fail++;
         goto done;
+    }
     es3_os235_push_runs(renderer, world, &world->translucent, true);
     es3_os235_sequence_draw(renderer);
 
@@ -996,6 +1007,7 @@ TRSPK_Renderer_ES3_Os235SailingRenderFrame(
         es3_end_2d(renderer);
     if( renderer->target_offscreen )
         es3_scale_target_present(renderer);
+    es3_frame_census_end(renderer);
     es3_frame_readback(renderer);
     es3_world_prefill(renderer, render_start_us, es3_os235_world_record_bake);
 }

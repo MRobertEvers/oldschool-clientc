@@ -21,6 +21,7 @@ main(void)
     test_spotanim_immediate_activation();
     test_spotanim_catchup_activation();
     test_scenery();
+    test_scene_wire_reslots_scenery();
     test_scenery_placement_ops();
     test_obj_stack_count_at();
     test_bridge_levels();
