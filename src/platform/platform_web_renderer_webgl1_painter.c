@@ -20,25 +20,26 @@
  * and it is what hid the ES3 flicker. One file serving two renderers is how
  * both stayed invisible.
  *
- * WHAT THIS RENDERER CARRIES THAT THE ES3 ONE DOES NOT
+ * HOW IT DRAWS THE STATIC WORLD WITH 16-BIT INDICES
  *
  * An OpenGL ES 2.0 element index is 16 bits, so it reaches 65,536 vertices
- * from wherever the attributes are bound and rebinding ends the draw. The
- * retained world is far bigger than that -- a loaded region is ~960k static
- * vertices -- and painter order hops between chunks tile by tile. So this
- * path cannot index the retained store in place, and carries two machines
- * instead:
+ * from wherever the attributes are bound. The world build is baked in pages
+ * of that size (Batch16), one page a chunk of its side's buffer, and a pose
+ * never crosses one: so a pose is indexed WHERE IT WAS BAKED, from its page's
+ * start, and consecutive poses of one page are one draw. Painter order hops
+ * between pages, and each hop re-points the attributes and starts a draw.
  *
- *   - a RESIDENT WINDOW, a GPU ring each drawn static model is copied into
- *     so that it lands somewhere a U16 index can reach, with per-entry
- *     placement serials, an overwrite guard, and a fragmentation compaction
- *     with hysteresis;
- *   - a GATHER, which copies each sorted face's 84 bytes out of the retained
- *     bake into one ordered per-frame stream for everything the ring refuses.
+ * It used to copy instead: a resident ring each drawn model was copied into
+ * (dead since 2026-11-12: its serials were never allocated again) and a
+ * gather of every sorted face's 84 bytes (28-byte vertices then) from the build's CPU copy into a
+ * per-frame stream -- which made the CPU copy of the whole world something
+ * read every frame. Drawing from the pages lets the build keep no CPU copy
+ * (trspk_bake.h, NO CPU COPY; logs/taskq/world_cpu_copy/NOTES.md).
  *
- * An actor goes through the stream as well: its pose is this frame's, it has
- * no retained home, and it is baked straight into the stream in sorted face
- * order, which is an array draw with no indices at all.
+ * What still goes through the per-frame stream: an actor (its pose is this
+ * frame's, baked straight into the stream in sorted face order, an array
+ * draw), and a pose of the static arena (animated and changed locs), whose
+ * sorted faces are gathered from the arena's CPU copy.
  */
 
 #include "es2/es2_core.h"
@@ -79,20 +80,17 @@ es2p_world_record_bake(
 #include <arm_neon.h>
 #endif
 
-/* One face's three vertices: 84 bytes, moved as five 16-byte NEON transfers
- * and one word. Written out by hand because the struct assignment it
- * replaced did NOT inline: clang lowered `destination[written] = source[face]`
- * to `bl __aeabi_memcpy8`, and with ten thousand faces a frame that call --
- * its length dispatch, its alignment checks, its tail loop -- was 16% of the
- * phone's frame in `__memcpy_base` (simpleperf, 2026-09-01). The compiler
- * only inlines the copy below the threshold it happens to have; five
- * intrinsics do not depend on that. Exact length, no over-read: the source
- * face may be the last one in its buffer. */
+/* One face's three vertices: 48 bytes, moved as three 16-byte NEON
+ * transfers. Written out by hand because a struct assignment need not
+ * inline: clang lowered the old 84-byte one to `bl __aeabi_memcpy8`, and with
+ * ten thousand faces a frame that call was 16% of the phone's frame in
+ * `__memcpy_base` (simpleperf, 2026-09-01). Exact length, no over-read: the
+ * source face may be the last one in its buffer. */
 struct ES2FaceVertices
 {
-    struct TRSPK_VertexGLES2Os1 corner[3];
+    struct TRSPK_VertexGLES2V16 corner[3];
 };
-_Static_assert(sizeof(struct ES2FaceVertices) == 84u, "three packed vertices");
+_Static_assert(sizeof(struct ES2FaceVertices) == 48u, "three packed vertices");
 
 static inline void
 es2_face_copy(struct ES2FaceVertices* destination, const struct ES2FaceVertices* source)
@@ -103,13 +101,6 @@ es2_face_copy(struct ES2FaceVertices* destination, const struct ES2FaceVertices*
     vst1q_u8(destination_bytes, vld1q_u8(source_bytes));
     vst1q_u8(destination_bytes + 16, vld1q_u8(source_bytes + 16));
     vst1q_u8(destination_bytes + 32, vld1q_u8(source_bytes + 32));
-    vst1q_u8(destination_bytes + 48, vld1q_u8(source_bytes + 48));
-    vst1q_u8(destination_bytes + 64, vld1q_u8(source_bytes + 64));
-    {
-        uint32_t tail;
-        memcpy(&tail, source_bytes + 80, sizeof(tail));
-        memcpy(destination_bytes + 80, &tail, sizeof(tail));
-    }
 #else
     *destination = *source;
 #endif
@@ -191,259 +182,6 @@ es2_painter_gather(
     }
 }
 
-/* ---- the resident window ---------------------------------------------------------- */
-
-static bool
-es2_painter_hot_ensure(struct TRSPK_Renderer_ES2* renderer)
-{
-    assert(renderer);
-    if( renderer->hot_vbo )
-        return true;
-    if( !renderer->gl_context )
-        return false;
-    glGenBuffers(1, &renderer->hot_vbo);
-    es2_bind_array_buffer(renderer, renderer->hot_vbo);
-    glBufferData(
-        GL_ARRAY_BUFFER,
-        (GLsizeiptr)((size_t)ES2_HOT_RING_VERTICES * sizeof(struct TRSPK_VertexGLES2Os1)),
-        NULL,
-        GL_DYNAMIC_DRAW);
-    if( !es2_check_error("resident window buffer") )
-    {
-        glDeleteBuffers(1, &renderer->hot_vbo);
-        renderer->hot_vbo = 0u;
-        return false;
-    }
-    /* Serial 0 is "never placed"; start the head a whole ring in so no
-     * placement can ever be handed serial 0. The head is 64-bit: at ~65k
-     * vertices a lap it would take ~2^16 laps to reach 2^32, which a long
-     * session walking the world does, and at the wrap `head - serial` of
-     * every live serial went huge (evicting the ring) while a serial that
-     * happened to sit at 0 read as freshly placed. 2^64 does not happen. */
-    renderer->hot_head = ES2_HOT_RING_VERTICES;
-    /* Let the first fragmentation verdict act at once. */
-    renderer->hot_frames_since_compaction = ES2_HOT_COMPACT_MIN_INTERVAL_FRAMES;
-    return true;
-}
-
-/* Send the staged residents to the ring. The staging run is one contiguous
- * span of the ring, so it is one glBufferSubData. Called at the end of the
- * pass and whenever a placement crosses a lap boundary mid-pass. */
-static void
-es2_painter_send_staged(struct TRSPK_Renderer_ES2* renderer)
-{
-    assert(renderer);
-    if( renderer->hot_stage_count == 0u )
-        return;
-    assert(renderer->hot_vbo);
-    assert(renderer->hot_stage_address + renderer->hot_stage_count <= ES2_HOT_RING_VERTICES);
-    es2_bind_array_buffer(renderer, renderer->hot_vbo);
-    glBufferSubData(
-        GL_ARRAY_BUFFER,
-        (GLintptr)((size_t)renderer->hot_stage_address * sizeof(struct TRSPK_VertexGLES2Os1)),
-        (GLsizeiptr)((size_t)renderer->hot_stage_count * sizeof(struct TRSPK_VertexGLES2Os1)),
-        renderer->hot_stage);
-    renderer->painter_stat_placed_vertices += renderer->hot_stage_count;
-    renderer->hot_stage_count = 0u;
-}
-
-static void
-es2_painter_flush(struct TRSPK_Renderer_ES2* renderer)
-{
-    assert(renderer);
-    /* Fragmentation check, on the frame that is ending: a long walk places
-     * new residents at the head, far from the neighbours they are drawn
-     * between, and every such seam is a window switch and a draw. Past the
-     * threshold, empty the ring -- one frame of re-placing the live set in
-     * painter order puts everything back into a few windows. Advancing the
-     * head a whole ring is the eviction: every serial fails the residency
-     * test.
-     *
-     * With hysteresis. A live set that GENUINELY spans more than
-     * ES2_HOT_COMPACT_DRAWS windows -- one long sight line across models
-     * baked far apart -- is not fragmentation, and re-placing it does not
-     * make it smaller; without the interval the verdict fired every frame
-     * and the ring was rewritten in full every frame, ~2.5 MB of upload a
-     * frame that a camera-still profile never showed (a still frame has few
-     * draws). So after a compaction the ring gets at least
-     * ES2_HOT_COMPACT_MIN_INTERVAL_FRAMES frames to prove itself; the
-     * frames the verdict was held back are counted on the debug line.
-     *
-     * Only the end-of-pass call judges this; the lap-change send inside a
-     * placement must not, since draw_item_count is partial there. */
-    if( renderer->hot_vbo )
-    {
-        if( renderer->hot_frames_since_compaction < UINT32_MAX )
-            renderer->hot_frames_since_compaction++;
-        if( renderer->draw_item_count > ES2_HOT_COMPACT_DRAWS )
-        {
-            if( renderer->hot_frames_since_compaction >= ES2_HOT_COMPACT_MIN_INTERVAL_FRAMES )
-            {
-                renderer->hot_head += ES2_HOT_RING_VERTICES;
-                renderer->hot_frames_since_compaction = 0u;
-                renderer->painter_stat_compactions++;
-            }
-            else
-                renderer->painter_stat_compactions_deferred++;
-        }
-    }
-    es2_painter_send_staged(renderer);
-}
-
-/*
- * The residency test alone: is this entry's bake in the ring right now? Its
- * first vertex's ring address, or UINT32_MAX. Nothing but the serial array
- * is read, which is the point -- the steady-state frame is ~1,300 of these
- * and no placements, and the CPU source (page -> batch -> chunk -> vbo) is
- * only needed for the copy a placement makes.
- *
- * A model placed at serial s is intact while the head has not come a full
- * lap past it. The subtraction is 64-bit and cannot wrap in practice; serial
- * 0 is "never placed" (the head starts one ring in).
- */
-static uint32_t
-es2_painter_find_resident(
-    struct TRSPK_Renderer_ES2* renderer,
-    struct ES2StaticBatch* batch,
-    uint32_t entry_index)
-{
-    uint64_t serial;
-    assert(renderer);
-    assert(batch);
-    if( !renderer->hot_vbo || entry_index >= batch->hot_serial_capacity )
-        return UINT32_MAX;
-    serial = batch->hot_serial[entry_index];
-    if( serial == 0u || renderer->hot_head - serial > ES2_HOT_RING_VERTICES )
-        return UINT32_MAX;
-    if( serial < renderer->hot_frame_oldest_serial )
-        renderer->hot_frame_oldest_serial = serial;
-    return (uint32_t)(serial % ES2_HOT_RING_VERTICES);
-}
-
-/*
- * Make one static model resident, or find it already so. Returns its first
- * vertex's address in the ring, or UINT32_MAX when it cannot be placed.
- *
- * The ring is written in serial order: a placement takes the head, and a
- * model whose span would cross the ring's end is placed at the start of the
- * next lap instead, the tail going unused. A model placed at serial s is
- * still intact while the head has not come a full lap past it.
- */
-static uint32_t
-es2_painter_place(
-    struct TRSPK_Renderer_ES2* renderer,
-    struct ES2StaticBatch* batch,
-    uint32_t entry_index,
-    const struct TRSPK_VertexGLES2Os1* vertices,
-    uint32_t span)
-{
-    uint32_t address;
-
-    assert(renderer);
-    assert(batch);
-    assert(vertices);
-    /* A model must fit one draw window, not merely the ring. */
-    if( span == 0u || span > ES2_HOT_WINDOW_VERTICES )
-        return UINT32_MAX;
-    if( entry_index >= batch->hot_serial_capacity )
-        return UINT32_MAX;
-    if( !es2_painter_hot_ensure(renderer) )
-        return UINT32_MAX;
-
-    address = es2_painter_find_resident(renderer, batch, entry_index);
-    if( address != UINT32_MAX )
-        return address;
-
-    /* Not resident: place at the head, on a fresh lap if it would not fit
-     * the rest of this one. The staging run must stay contiguous in the
-     * ring, so a lap change sends what is staged first. */
-    address = (uint32_t)(renderer->hot_head % ES2_HOT_RING_VERTICES);
-    {
-        uint64_t head_after = renderer->hot_head + span;
-        if( address + span > ES2_HOT_RING_VERTICES )
-            head_after = renderer->hot_head + (ES2_HOT_RING_VERTICES - address) + span;
-        /* The overwrite guard: this frame's draw reads every resident it
-         * has been handed, from the oldest one on, and those bytes must
-         * survive until it runs. A frame whose live set outgrows the ring
-         * gathers the overflow instead of eating its own tail. */
-        if( renderer->hot_frame_oldest_serial != UINT64_MAX &&
-            head_after - renderer->hot_frame_oldest_serial > ES2_HOT_RING_VERTICES )
-            return UINT32_MAX;
-    }
-    if( address + span > ES2_HOT_RING_VERTICES )
-    {
-        es2_painter_send_staged(renderer);
-        renderer->hot_head += ES2_HOT_RING_VERTICES - address;
-        address = 0u;
-    }
-    if( renderer->hot_stage_count == 0u )
-        renderer->hot_stage_address = address;
-    if( renderer->hot_stage_count + span > renderer->hot_stage_capacity )
-    {
-        uint32_t capacity = renderer->hot_stage_capacity ? renderer->hot_stage_capacity
-                                                         : ES2_HOT_STAGE_INIT_VERTICES;
-        struct TRSPK_VertexGLES2Os1* grown;
-        while( capacity < renderer->hot_stage_count + span )
-            capacity *= 2u;
-        grown = (struct TRSPK_VertexGLES2Os1*)ToriMem_Realloc(ToriMem_Renderer(),
-            renderer->hot_stage, (size_t)capacity * sizeof(*grown));
-        assert(grown);
-        renderer->hot_stage = grown;
-        renderer->hot_stage_capacity = capacity;
-    }
-    memcpy(
-        renderer->hot_stage + renderer->hot_stage_count,
-        vertices,
-        (size_t)span * sizeof(*vertices));
-    renderer->hot_stage_count += span;
-    batch->hot_serial[entry_index] = renderer->hot_head;
-    if( renderer->hot_head < renderer->hot_frame_oldest_serial )
-        renderer->hot_frame_oldest_serial = renderer->hot_head;
-    renderer->hot_head += span;
-    renderer->painter_stat_placed_models++;
-    return address;
-}
-
-/* Push one resident model's sorted faces as U16 indices into the ring,
- * relative to a draw window. The window is the open item's when the model
- * lies inside it -- so consecutive residents keep merging into one draw --
- * and otherwise opens at the model's own address. A face the source cannot
- * supply indexes the model's first vertex three times: a degenerate
- * triangle. */
-static void
-es2_painter_push_resident(
-    struct TRSPK_Renderer_ES2* renderer,
-    uint32_t address,
-    uint32_t source_face_limit,
-    const int* faces,
-    uint32_t count)
-{
-    uint16_t* indices;
-    uint32_t window = address;
-    uint32_t span = source_face_limit * 3u;
-
-    assert(renderer);
-    assert(faces);
-    if( count == 0u )
-        return;
-    if( renderer->draw_item_count > 0u )
-    {
-        const struct ES2DrawItem* open = &renderer->draw_items[renderer->draw_item_count - 1u];
-        if( open->indexed && open->binding == ES2_HOT_BINDING && address >= open->page_base &&
-            address + span <= open->page_base + ES2_HOT_WINDOW_VERTICES )
-            window = open->page_base;
-    }
-    renderer->painter_stat_faces_indexed += count;
-    /* Written straight into the draw sequence's staging: no scratch, no copy. */
-    indices = es2_sequence_reserve_indexed(renderer, count * 3u);
-    assert(indices);
-    assert(address - window + span <= ES2_HOT_WINDOW_VERTICES);
-    address -= window;
-    es2_painter_write_indices(indices, address, source_face_limit, faces, count,
-                                 /*use_neon=*/false);
-    es2_sequence_commit_indexed(renderer, ES2_HOT_BINDING, window, true, false, count * 3u);
-}
-
 /* ---- emission ---------------------------------------------------------------------- */
 
 static void
@@ -481,71 +219,37 @@ es2p_emit_model(
     assert(face_order);
 
     /*
-     * TORIRS_GLES2_RESIDENT_FAST: a batch entry is asked "are you resident?"
-     * before anything else -- one load from the batch's serial array -- and
-     * in the steady state that is the whole per-model cost. The entry's own
-     * vertex count is the span that was placed (asserted where it is
-     * placed, below), so nothing about the CPU bake is needed for the hit.
-     * Only a miss resolves the source, and through the page's cached VBO
-     * rather than the page -> batch -> chunk walk of es2_binding_cpu_source.
+     * A world build's pose is drawn WHERE IT WAS BAKED: its chunk is a page
+     * of the drawn side's buffer, a U16 index reaches every vertex of it from
+     * the page's start, and consecutive poses of one page merge into one
+     * draw (es2_sequence_commit_indexed). The entry's own vertex count bounds
+     * the faces the order may name. Nothing of the pose is read on the CPU:
+     * its chunk's copy went once it was uploaded (trspk_bake.h, NO CPU COPY).
      */
-    if( placement->binding == ES2_STATIC_PAGE_BINDING &&
-        placement->batch_slot < renderer->static_batch_count &&
-        placement->entry_index != UINT32_MAX && placement->entry_vertex_count > 0u )
+    if( placement->binding == ES2_STATIC_PAGE_BINDING )
     {
-        struct ES2StaticBatch* batch = &renderer->static_batches[placement->batch_slot];
-        const struct ES2StaticPageRef* page;
-        uint32_t entry_faces = placement->entry_vertex_count / 3u;
-        uint32_t address = es2_painter_find_resident(renderer, batch, placement->entry_index);
-        if( address != UINT32_MAX )
-        {
-            renderer->painter_stat_resident_hits++;
-            es2_painter_push_resident(renderer, address, entry_faces, face_order, face_count);
-            return;
-        }
-        /* A miss. es2_draw_model validated the page before it built this
-         * placement, and a page is only valid with its VBO cached. */
-        assert(placement->page_id < renderer->static_page_count);
-        page = &renderer->static_pages[placement->page_id];
-        assert(page->valid);
-        assert(page->cpu_vbo);
-        source_vbo = page->cpu_vbo;
-        if( source_vbo->format != TRSPK_VERTEX_FORMAT_GLES2_OS1 )
-            return;
-        source_base = placement->local_base;
-        /* The reservation that made this entry grew the chunk's VBO to
-         * cover it (trspk_batch16_reserve_pose), so the entry never runs
-         * past its bake. */
-        assert(source_base + placement->entry_vertex_count <= source_vbo->vertex_count);
-        address = es2_painter_place(
-            renderer,
-            batch,
-            placement->entry_index,
-            (const struct TRSPK_VertexGLES2Os1*)trspk_vbo_span(
-                source_vbo, source_base, placement->entry_vertex_count),
-            placement->entry_vertex_count);
-        if( address != UINT32_MAX )
-        {
-            es2_painter_push_resident(renderer, address, entry_faces, face_order, face_count);
-            return;
-        }
-        /* The ring refused it (too big for a window, or this frame's live
-         * set fills the ring): gathered like any other retained model. */
-        source_face_limit = entry_faces;
-        goto gather;
+        uint16_t* indices;
+        assert(placement->entry_index != UINT32_MAX);
+        assert(placement->entry_vertex_count > 0u);
+        assert(placement->local_base + placement->entry_vertex_count <= ES2_VBO_PAGE);
+        renderer->painter_stat_faces_indexed += face_count;
+        indices = es2_sequence_reserve_indexed(renderer, face_count * 3u);
+        assert(indices);
+        es2_painter_write_indices(indices, placement->local_base, placement->entry_vertex_count / 3u,
+            face_order, face_count, /*use_neon=*/false);
+        es2_sequence_commit_indexed(
+            renderer, ES2_STATIC_PAGE_BINDING, placement->page_base, true, false, face_count * 3u);
+        return;
     }
 
-    /* A retained model, the control arm: resolve the CPU source first. */
-    if( !es2_binding_cpu_source(
-            renderer, placement->binding, placement->page_id, &source_vbo, &source_triangles) ||
-        source_vbo->format != TRSPK_VERTEX_FORMAT_GLES2_OS1 )
+    /* An arena pose (the static group's: animated locs, changed locs): its
+     * CPU copy is kept, and it is gathered. */
+    if( !es2_binding_cpu_source(renderer, placement->binding, &source_vbo, &source_triangles) ||
+        source_vbo->format != TRSPK_VERTEX_FORMAT_GLES2_V16 )
         return;
     (void)source_triangles;
-    /* A Batch16 chunk's CPU copy is the chunk alone and starts at zero; an
-     * arena's is the whole buffer. */
-    source_base = placement->binding == ES2_STATIC_PAGE_BINDING
-        ? placement->local_base
-        : placement->page_base + placement->local_base;
+    /* An arena's CPU copy is the whole buffer. */
+    source_base = placement->page_base + placement->local_base;
     if( source_base >= source_vbo->vertex_count )
         return;
     /* The order names faces by their index in the MODEL, which runs past the
@@ -556,33 +260,7 @@ es2p_emit_model(
     source_face_limit =
         trspk_vbo_run(source_vbo, source_base, source_vbo->vertex_count) / 3u;
 
-    /* A batch entry lives in the resident window: the entry's whole bake is
-     * what gets placed, since any of its faces may be named this frame or
-     * the next. */
-    if( placement->binding == ES2_STATIC_PAGE_BINDING &&
-        placement->batch_slot < renderer->static_batch_count &&
-        placement->entry_index != UINT32_MAX && placement->entry_vertex_count > 0u )
-    {
-        uint32_t entry_faces = placement->entry_vertex_count / 3u;
-        uint32_t address;
-        if( entry_faces < source_face_limit )
-            source_face_limit = entry_faces;
-        address = es2_painter_place(
-            renderer,
-            &renderer->static_batches[placement->batch_slot],
-            placement->entry_index,
-            (const struct TRSPK_VertexGLES2Os1*)trspk_vbo_span(
-                source_vbo, source_base, source_face_limit * 3u),
-            source_face_limit * 3u);
-        if( address != UINT32_MAX )
-        {
-            es2_painter_push_resident(renderer, address, source_face_limit, face_order, face_count);
-            return;
-        }
-    }
-
-gather:
-    /* Everything else is gathered into the stream in sorted order. */
+    /* Gathered into the stream in sorted order. */
     renderer->painter_stat_faces_gathered += face_count;
     if( face_count == 0u )
         return;
@@ -610,8 +288,11 @@ void es2p_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
             es2_use_world_program(renderer, item->cutout != 0u);
             program_cutout = (int)item->cutout;
         }
-        if( !es2_bind_stream(renderer, item->binding, item->indexed ? item->page_base : 0u) )
+        if( !es2_bind_stream(renderer, item->binding, item->page_base) )
+        {
+            renderer->census.bind_fail++;
             continue;
+        }
         if( item->indexed )
             glDrawElements(
                 GL_TRIANGLES,
@@ -621,6 +302,12 @@ void es2p_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
         draw_calls++;
+        if( item->binding == ES2_STATIC_PAGE_BINDING )
+            renderer->census.world++;
+        else if( item->binding == ES2_FRAME_STREAM_BINDING )
+            renderer->census.actor++;
+        else
+            renderer->census.arena++;
     }
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, renderer->draw_item_count);
@@ -683,6 +370,7 @@ es2p_begin_3d(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
 #endif
     renderer->has_3d = true;
     renderer->in3d = true;
+    renderer->census.passes_3d++;
     /* Publish the prepared camera block: the prepared projection kernels are
      * gated on this pointer being the one the projection is called with. */
     if( renderer->scene )
@@ -1000,11 +688,19 @@ es2p_end_3d(struct TRSPK_Renderer_ES2* renderer)
     if( !renderer->has_3d )
         goto done;
     if( !es2_upload_atlas(renderer) )
+    {
+        renderer->census.atlas_fail++;
         goto done;
-    /* The painter path draws the static world from its resident window
-     * and everything else from the frame stream; the retained GPU pages
-     * are never read here and never uploaded. */
-    es2_painter_flush(renderer);
+    }
+    /* The static world is drawn from its side's page buffer: what the bake
+     * scheduler says is due goes up first (es2_bake_upload). Arena poses and
+     * actors are drawn from the frame stream. */
+    (void)trspk_bake_upload_world(&renderer->bake);
+    if( trspk_bake_world_upload_failed(&renderer->bake) )
+    {
+        renderer->census.upload_fail++;
+        goto done;
+    }
     es2_frame_stream_upload(renderer);
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es2p_sequence_draw(renderer));
     renderer->painter_stat_frames++;
@@ -1012,23 +708,14 @@ es2p_end_3d(struct TRSPK_Renderer_ES2* renderer)
     if( renderer->debug && renderer->painter_stat_frames == 300u )
     {
         es2_report_line(
-            "gles2 painter/frame: faces indexed %.0f gathered %.0f actor %.0f; residents "
-            "placed %.1f models %.0f vertices, serial hits %.0f; draws %.1f; compactions %u "
-            "(held back %u frames, %u since last); ring head %llu; "
+            "gles2 painter/frame: faces indexed %.0f gathered %.0f actor %.0f; draws %.1f; "
             "static pages %u %u vertices",
             renderer->painter_stat_faces_indexed / 300.0,
             renderer->painter_stat_faces_gathered / 300.0,
             renderer->painter_stat_faces_actor / 300.0,
-            renderer->painter_stat_placed_models / 300.0,
-            renderer->painter_stat_placed_vertices / 300.0,
-            renderer->painter_stat_resident_hits / 300.0,
             renderer->painter_stat_draws / 300.0,
-            renderer->painter_stat_compactions,
-            renderer->painter_stat_compactions_deferred,
-            renderer->hot_frames_since_compaction,
-            (unsigned long long)renderer->hot_head,
             renderer->static_page_count,
-            renderer->static_batches[renderer->world_side].gpu_page_capacity * ES2_VBO_PAGE);
+            trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_WORLD) * ES2_ARENA_PAGES * ES2_VBO_PAGE);
         es2_report_line(
             "gles2 sort/frame: models by bake size tile2 %.0f <=16 %.0f <=64 %.0f <=256 %.0f "
             "larger %.0f; faces in %.0f out %.0f; radix shallow %.1f two-pass %.1f; "
@@ -1094,9 +781,6 @@ es2p_end_3d(struct TRSPK_Renderer_ES2* renderer)
         renderer->painter_stat_faces_indexed = 0u;
         renderer->painter_stat_faces_gathered = 0u;
         renderer->painter_stat_faces_actor = 0u;
-        renderer->painter_stat_placed_models = 0u;
-        renderer->painter_stat_placed_vertices = 0u;
-        renderer->painter_stat_resident_hits = 0u;
         renderer->painter_stat_draws = 0u;
         memset(
             renderer->painter_stat_sort_models, 0, sizeof(renderer->painter_stat_sort_models));
@@ -1428,6 +1112,7 @@ es2p_render_frame_end(struct TRSPK_Renderer_ES2* renderer)
         es2_end_2d(renderer);
     if( renderer->target_offscreen )
         es2_scale_target_present(renderer);
+    es2_frame_census_end(renderer);
 
     es2_frame_readback(renderer);
 }
@@ -1439,7 +1124,7 @@ es2p_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_s
     /* The frame is drawn: what is left of the world builds' bake takes its
      * slice now. The painter draws a build from its CPU pages, so a stage
      * baked whole is a stage prepared. */
-    es2_world_prefill(renderer, render_start_us, es2p_world_record_bake, true);
+    es2_world_prefill(renderer, render_start_us, es2p_world_record_bake);
 }
 
 void

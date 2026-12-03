@@ -11,6 +11,8 @@
  *   PROCESS (heap) --+-- FRAME[thread] (arena)          reset: MainFrame_Step end
  *   ends at exit     +-- TASKS (pool) -- task:* (arena)  end: task_free
  *                    +-- VMS   (pool) -- vm:*   (arena)  reset: script done
+ *                    +-- WORLDS (pool) -- world (arena, recycling)
+ *                    |          end: the world's last model freed (world_arena.h)
  *                    +-- render (heap) -- renderer (heap)  end: renderer stop
  *                    +-- mixer, plugin:*, iface:*, cacheprovider (heap)
  *                    +-- lib:rscache, lib:toridraw, lib:trspk, ...      end: exit
@@ -32,20 +34,31 @@
  *   ARENA   blocks are bumped inside chunks. Free marks the block freed and
  *           counts it down; freeing the LAST block gives its space back.
  *           Mark/Rewind release everything allocated since the mark. Reset
- *           checks every block was freed, then rewinds the chunks (kept for
- *           the next cycle). End checks, then returns the chunks.
+ *           rewinds the chunks (kept for the next cycle); End returns them.
+ *           Where the arena checks (below) both first walk every block to
+ *           prove it was freed.
  *
  *   POOL    holds chunks for its ARENA children: a child takes chunks on first
  *           use and returns them when it ends. A pool allocates no blocks.
  *
  * ---- Failure policy -------------------------------------------------------
  *
+ *   An ARENA's reset, end and CheckedRewind walk its blocks to prove every
+ *   one was freed only where the arena CHECKS: a debug build (no NDEBUG),
+ *   TORIRS_MEM_STRICT=1, or arenas off (ASan, MEMTRACE, MEMPROF,
+ *   TORIRS_ARENAS=off). A release build does not walk: a reset rewinds the
+ *   chunks and an end returns them without reading a block, so a block that
+ *   was never freed goes with them unreported -- the debug build and the
+ *   strict and off-switch lanes are where a leak in an arena is caught. A
+ *   HEAP group's reset or end checks in every build (its live-block count).
+ *
  *   A reset or end that finds live blocks names the group (and, with sites
  *   on -- a debug build, or TORIRS_MEM_SITES=1 -- every live block's
  *   allocation site), then:
  *     debug build (no NDEBUG) ............ aborts
  *     TORIRS_MEM_STRICT=1 ................ aborts, any build
- *     release, ARENA ..................... prints a torimem: line, reclaims
+ *     release, ARENA, arenas off ......... prints a torimem: line, frees
+ *     release, ARENA, arenas on .......... not looked for (no walk)
  *     release, PROCESS at exit ........... prints a torimem: line
  *     release, other HEAP ................ aborts: its live blocks still name
  *                                          a group about to be destroyed, so
@@ -53,6 +66,20 @@
  *                                          free
  *   Allocation failure, a bad header, a double free, and misuse of a kind
  *   abort in every build.
+ *
+ *   What an arena block still carries in a release build, and why (its 16
+ *   byte header, the same in every build; the 32-byte site prefix only with
+ *   sites on):
+ *     group ... a library's free and realloc (ToriMem_LibFree, a block made
+ *               inside a scope) name no group; ToriMem_GroupOf, ToriMem_Move
+ *               and ToriMem_Adopt start from the block
+ *     size .... realloc copies it, Move copies it, and "freeing the LAST
+ *               block gives its space back" needs the block's end
+ *     flags ... F_CHUNK sends a free or realloc to the arena path instead of
+ *               free(); F_FREED makes a double free abort in every build
+ *     magic ... a pointer that did not come from a group aborts, every build
+ *   The walk itself, its per-site report and the 0xDD poisoning of freed and
+ *   rewound bytes are debug or strict only.
  *
  * ---- Off switch (ASan, MEMTRACE, MEMPROF) ---------------------------------
  *
@@ -122,8 +149,14 @@ struct ToriMem_Group
     size_t chunk_size; /* ARENA without a POOL parent, and POOL */
     void const* owner_thread;
 
+    /* ARENA made recycling (ToriMem_ArenaRecycle): a free list per 16-byte
+     * size class up to TORIMEM_RECYCLE_MAX_BYTES, NULL otherwise. */
+    unsigned char** recycle;
+    int recycling; /* ToriMem_ArenaRecycle was called (with arenas off too) */
+
     /* POOL */
     struct ToriMem_Chunk* pool_free;
+    uint64_t pool_last_used; /* frame count when a chunk was last taken or given back */
 
     /* Made by ToriMem_ArenaNew: the struct (and its name) are the
      * allocator's, released by ToriMem_GroupDelete. */
@@ -135,6 +168,8 @@ struct ToriMem_Mark
     struct ToriMem_Chunk* chunk;
     size_t off;
     uint32_t seq;
+    intptr_t live_blocks; /* the group's counters at the mark: a release */
+    intptr_t live_bytes;  /* Rewind restores them instead of walking */
     struct ToriMem_Chunk* prev_floor_chunk;
     size_t prev_floor_off;
     int depth;
@@ -166,6 +201,18 @@ ToriMem_Tasks(void);
 /** The pool every script VM's arena draws its chunks from (16 KB chunks). */
 struct ToriMem_Group*
 ToriMem_Vms(void);
+
+/** WORLDS: the pool every world's arena draws its chunks from
+ *  (TORIMEM_WORLD_CHUNK_BYTES). It keeps every chunk given back, so the
+ *  next world is built in the last one's chunks: it holds at most what the
+ *  most worlds alive at once ever used -- two during a staged rebuild, the
+ *  drawn one and the staged one. Like the page pool, it does not keep them
+ *  idle: once no chunk has been taken or given back for
+ *  TORIMEM_PAGE_IDLE_FRAMES frames (ToriMem_FrameEnd counts them; a build
+ *  takes chunks every frame it runs), its free chunks go back to malloc as
+ *  whole 256 KB runs, for anything to use until the next rebuild. */
+struct ToriMem_Group*
+ToriMem_Worlds(void);
 
 /** ASSET: everything the cache provider keeps -- decoded types, models,
  *  sprites, fonts, sounds -- and every ToriRS_* destructor frees from it. A
@@ -255,6 +302,20 @@ ToriMem_GroupInit(
     const char* name,
     struct ToriMem_Group* parent);
 
+/*
+ * A world arena's chunk. A world is ~100-310 thousand blocks, 99% of them
+ * 4 KB or less (the scenery models' arrays, the terrain tiles: measured,
+ * logs/taskq/world_arena/NOTES.md), 25-60 MB. A 256 KB chunk wastes under 2%
+ * at its tail to the next block that does not fit, a world is 100-240 of
+ * them, and the pool hands them between worlds whole.
+ */
+#define TORIMEM_WORLD_CHUNK_BYTES ((size_t)256 * 1024)
+
+/* A recycling arena reuses freed blocks of up to this size, by exact 16-byte
+ * class; a larger freed block waits for the reset like any arena block. */
+#define TORIMEM_RECYCLE_MAX_BYTES ((size_t)4096)
+#define TORIMEM_RECYCLE_CLASSES ((int)(TORIMEM_RECYCLE_MAX_BYTES / 16))
+
 /** An ARENA. `chunk_bytes` 0 takes the chunk size of a POOL parent. */
 void
 ToriMem_ArenaInit(
@@ -262,6 +323,24 @@ ToriMem_ArenaInit(
     const char* name,
     struct ToriMem_Group* parent,
     size_t chunk_bytes);
+
+/** Make an ARENA recycling: a block freed while the arena lives (not the
+ *  last block, which gives its space back as in any arena) goes on a free
+ *  list for its 16-byte size class, up to TORIMEM_RECYCLE_MAX_BYTES, and the
+ *  next request of that class takes it. For an arena whose blocks are freed
+ *  in no order during a long life -- a world, whose build makes and frees as
+ *  much scratch as it keeps, and whose locs change while it is drawn. No
+ *  marks (they abort): a reused block below a mark would outlive its rewind.
+ *  With arenas off this does nothing: every block is its own malloc. */
+void
+ToriMem_ArenaRecycle(struct ToriMem_Group* group);
+
+/** Give a POOL's free chunks back to malloc until it holds at most
+ *  `keep_bytes` of them. */
+void
+ToriMem_PoolTrim(
+    struct ToriMem_Group* pool,
+    size_t keep_bytes);
 
 void
 ToriMem_PoolInit(
@@ -487,6 +566,11 @@ ToriMem_SetBigBlockHook(ToriMem_BigBlockHook hook);
 struct ToriMem_Mark
 ToriMem_Mark(struct ToriMem_Group* group);
 
+/* Blocks visited by an arena walk (reset, end, rewind, checked rewind) since
+ * the process started. A release build's arenas visit none. */
+intptr_t
+ToriMem_ArenaWalkedBlocks(void);
+
 /** Release everything allocated since the mark: the rewind IS the free. */
 void
 ToriMem_Rewind(
@@ -555,6 +639,13 @@ struct ToriMem_Scope
  *  it was installed with (its lib:* group). */
 struct ToriMem_Scope
 ToriMem_ScopeEnter(struct ToriMem_Group* group);
+
+/** Inside a scope, send this thread's library allocations back to their own
+ *  lib:* groups until the matching Leave: for a call inside a world's build
+ *  that makes something the scene or the cache keeps past the world (a scene
+ *  element, a cache entry). */
+struct ToriMem_Scope
+ToriMem_ScopeLibraries(void);
 
 void
 ToriMem_ScopeLeave(struct ToriMem_Scope scope);

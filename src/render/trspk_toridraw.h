@@ -19,6 +19,13 @@ void trspk_toridraw_gles2_untextured(
 void trspk_toridraw_gles2_untextured_words(
     const struct ToriDraw_Model* model,const int* order,uint32_t count,
     const float* world_xyz,struct TRSPK_VertexGLES2Os1* destination);
+/* The same two, into the 16-byte WebGL1 / GLES2 vertex. */
+void trspk_toridraw_gles2v16_untextured(
+    const struct ToriDraw_Model* model,const int* order,uint32_t count,
+    const float* world_xyz,struct TRSPK_VertexGLES2V16* destination);
+void trspk_toridraw_gles2v16_untextured_words(
+    const struct ToriDraw_Model* model,const int* order,uint32_t count,
+    const float* world_xyz,struct TRSPK_VertexGLES2V16* destination);
 
 bool
 trspk_toridraw_texture_is_animated(

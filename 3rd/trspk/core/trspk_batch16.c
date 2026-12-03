@@ -35,6 +35,7 @@ trspk_batch16_format_supported(enum TRSPK_VertexFormat format)
 {
     return format == TRSPK_VERTEX_FORMAT_WEBGL1 || format == TRSPK_VERTEX_FORMAT_OPENGL3_OS1 ||
            format == TRSPK_VERTEX_FORMAT_D3D9 || format == TRSPK_VERTEX_FORMAT_GLES2_OS1 ||
+           format == TRSPK_VERTEX_FORMAT_GLES2_V16 ||
            format == TRSPK_VERTEX_FORMAT_ES3_OS235SAILING || format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA ||
            format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA;
 }
@@ -80,7 +81,7 @@ trspk_batch16_lookup_insert(
     batch->lookup[slot] = entry_index + 1u;
 }
 
-static bool
+static void
 trspk_batch16_ensure_lookup(
     struct TRSPK_Batch16* batch,
     uint32_t entry_count)
@@ -88,76 +89,67 @@ trspk_batch16_ensure_lookup(
     uint32_t needed = TRSPK_BATCH16_INITIAL_LOOKUP_CAPACITY;
     while( needed / 2u < entry_count )
     {
-        if( needed > UINT32_MAX / 2u )
-            return false;
+        assert(needed <= UINT32_MAX / 2u);
         needed *= 2u;
     }
 
     if( needed <= batch->lookup_capacity )
-        return true;
+        return;
 
     uint32_t* lookup = (uint32_t*)TRSPK_CALLOC((size_t)needed, sizeof(uint32_t));
-    if( !lookup )
-        return false;
+    assert(lookup);
 
     TRSPK_FREE(batch->lookup);
     batch->lookup = lookup;
     batch->lookup_capacity = needed;
     for( uint32_t i = 0u; i < batch->entry_count; i++ )
         trspk_batch16_lookup_insert(batch, i);
-    return true;
 }
 
-static bool
+static void
 trspk_batch16_ensure_entries(
     struct TRSPK_Batch16* batch,
     uint32_t entry_count)
 {
     if( entry_count <= batch->entry_capacity )
-        return true;
+        return;
 
     uint32_t capacity = batch->entry_capacity ? batch->entry_capacity
                                               : TRSPK_BATCH16_INITIAL_ENTRY_CAPACITY;
     while( capacity < entry_count )
     {
-        if( capacity > UINT32_MAX / 2u )
-            return false;
+        assert(capacity <= UINT32_MAX / 2u);
         capacity *= 2u;
     }
 
     struct TRSPK_Batch16Entry* entries = (struct TRSPK_Batch16Entry*)TRSPK_REALLOC(
         batch->entries, (size_t)capacity * sizeof(struct TRSPK_Batch16Entry));
-    if( !entries )
-        return false;
+    assert(entries);
     batch->entries = entries;
     batch->entry_capacity = capacity;
-    return true;
 }
 
-static bool
+static void
 trspk_batch16_ensure_chunk_array(
     struct TRSPK_Batch16* batch,
     uint32_t chunk_count)
 {
     if( chunk_count <= batch->chunk_capacity )
-        return true;
+        return;
 
     uint32_t capacity = batch->chunk_capacity ? batch->chunk_capacity
                                               : TRSPK_BATCH16_INITIAL_CHUNK_CAPACITY;
     while( capacity < chunk_count )
     {
-        if( capacity > UINT32_MAX / 2u )
-            return false;
+        assert(capacity <= UINT32_MAX / 2u);
         capacity *= 2u;
     }
 
     struct TRSPK_Batch16Chunk** chunks = (struct TRSPK_Batch16Chunk**)TRSPK_REALLOC(
         batch->chunks, (size_t)capacity * sizeof(struct TRSPK_Batch16Chunk*));
-    if( !chunks )
-        return false;
+    assert(chunks);
     batch->chunks = chunks;
     batch->chunk_capacity = capacity;
-    return true;
 }
 
 static struct TRSPK_Batch16Chunk*
@@ -168,19 +160,13 @@ trspk_batch16_activate_chunk(
     assert(chunk_index <= batch->chunk_count);
     if( chunk_index >= batch->chunk_allocated )
     {
-        if( !trspk_batch16_ensure_chunk_array(batch, chunk_index + 1u) )
-            return NULL;
+        trspk_batch16_ensure_chunk_array(batch, chunk_index + 1u);
 
         struct TRSPK_Batch16Chunk* chunk =
             (struct TRSPK_Batch16Chunk*)TRSPK_CALLOC(1u, sizeof(struct TRSPK_Batch16Chunk));
-        if( !chunk )
-            return NULL;
+        assert(chunk);
         chunk->vbo = trspk_vbo_create(0u, batch->format);
-        if( !chunk->vbo )
-        {
-            TRSPK_FREE(chunk);
-            return NULL;
-        }
+        assert(chunk->vbo);
         batch->chunks[chunk_index] = chunk;
         batch->chunk_allocated = chunk_index + 1u;
     }
@@ -199,6 +185,9 @@ trspk_batch16_reset_live_counts(struct TRSPK_Batch16* batch)
         struct TRSPK_Batch16Chunk* chunk = batch->chunks[i];
         chunk->vertex_count = 0u;
         chunk->vbo->vertex_count = 0u;
+        /* A released chunk's VBO is empty already; the next build grows it
+         * again from nothing. */
+        chunk->released = false;
         trspk_vbo_clear_dirty(chunk->vbo);
     }
     batch->chunk_count = 0u;
@@ -222,13 +211,11 @@ trspk_batch16_reservation_clear(struct TRSPK_Batch16Reservation* reservation)
 struct TRSPK_Batch16*
 trspk_batch16_create(enum TRSPK_VertexFormat format)
 {
-    if( !trspk_batch16_format_supported(format) )
-        return NULL;
+    assert(trspk_batch16_format_supported(format));
 
     struct TRSPK_Batch16* batch =
         (struct TRSPK_Batch16*)TRSPK_CALLOC(1u, sizeof(struct TRSPK_Batch16));
-    if( !batch )
-        return NULL;
+    assert(batch);
     batch->format = format;
     batch->current_chunk = TRSPK_BATCH16_INVALID_CHUNK;
     return batch;
@@ -259,13 +246,12 @@ trspk_batch16_destroy(struct TRSPK_Batch16* batch)
 void
 trspk_batch16_begin(struct TRSPK_Batch16* batch)
 {
-    if( !batch )
-        return;
+    assert(batch);
     trspk_batch16_reset_live_counts(batch);
     batch->building = true;
 }
 
-bool
+void
 trspk_batch16_reserve_pose(
     struct TRSPK_Batch16* batch,
     int element_id,
@@ -274,43 +260,53 @@ trspk_batch16_reserve_pose(
     uint32_t vertex_count,
     struct TRSPK_Batch16Reservation* out_reservation)
 {
+    assert(batch);
+    assert(out_reservation);
+    assert(batch->building);
+    assert(vertex_count > 0u);
+    assert(vertex_count <= TRSPK_BATCH16_MAX_VERTICES);
+    assert(vertex_count % 3u == 0u);
     trspk_batch16_reservation_clear(out_reservation);
-    if( !batch || !batch->building || !out_reservation || vertex_count == 0u ||
-        vertex_count > TRSPK_BATCH16_MAX_VERTICES || vertex_count % 3u != 0u )
-        return false;
 
     const struct TRSPK_Batch16Entry* existing =
         trspk_batch16_find_entry(batch, element_id, anim_index, pose_id);
     if( existing )
     {
-        if( existing->vertex_count != vertex_count )
-            return false;
+        /* A different size is not reserved again: the build detaches the
+         * element first (trspk_world_record_add). */
+        assert(existing->vertex_count == vertex_count);
         struct TRSPK_Batch16Chunk* chunk = batch->chunks[existing->chunk_index];
+        if( chunk->released )
+        {
+            /* Its vertices went to the GPU alone: a re-bake (every record of
+             * the build, after a GPU loss or a page buffer made anew) makes
+             * the storage again, zeroed and dirty whole, and fills it pose
+             * by pose. */
+            chunk->released = false;
+            trspk_vbo_ensure_capacity(chunk->vbo, chunk->vertex_count);
+            trspk_triangles_ensure(&chunk->triangles, chunk->vertex_count / 3u);
+        }
         out_reservation->vbo = chunk->vbo;
         out_reservation->triangles = &chunk->triangles;
         out_reservation->chunk_index = existing->chunk_index;
         out_reservation->vertex_base = existing->vertex_base;
-        return true;
+        return;
     }
 
-    if( !trspk_batch16_ensure_entries(batch, batch->entry_count + 1u) ||
-        !trspk_batch16_ensure_lookup(batch, batch->entry_count + 1u) )
-        return false;
+    trspk_batch16_ensure_entries(batch, batch->entry_count + 1u);
+    trspk_batch16_ensure_lookup(batch, batch->entry_count + 1u);
 
     struct TRSPK_Batch16Chunk* chunk = NULL;
     if( batch->chunk_count == 0u )
         chunk = trspk_batch16_activate_chunk(batch, 0u);
     else
         chunk = batch->chunks[batch->current_chunk];
-    if( !chunk )
-        return false;
 
-    if( chunk->vertex_count > TRSPK_BATCH16_MAX_VERTICES - vertex_count )
-    {
+    /* A released chunk takes no new pose: its neighbours are on the GPU
+     * alone, and remaking it would send zeros over them. The one being
+     * filled is never released before its build is whole. */
+    if( chunk->released || chunk->vertex_count > TRSPK_BATCH16_MAX_VERTICES - vertex_count )
         chunk = trspk_batch16_activate_chunk(batch, batch->current_chunk + 1u);
-        if( !chunk )
-            return false;
-    }
 
     const uint32_t vertex_base = chunk->vertex_count;
     const uint32_t new_vertex_count = vertex_base + vertex_count;
@@ -341,21 +337,19 @@ trspk_batch16_reserve_pose(
     out_reservation->triangles = &chunk->triangles;
     out_reservation->chunk_index = batch->current_chunk;
     out_reservation->vertex_base = vertex_base;
-    return true;
 }
 
 void
 trspk_batch16_end(struct TRSPK_Batch16* batch)
 {
-    if( batch )
-        batch->building = false;
+    assert(batch);
+    batch->building = false;
 }
 
 void
 trspk_batch16_clear(struct TRSPK_Batch16* batch)
 {
-    if( !batch )
-        return;
+    assert(batch);
     trspk_batch16_reset_live_counts(batch);
     /* The chunks stay; their pages go back to the pool, as a Batch32's do
      * (trspk_batch32_clear): the next build takes them again. */
@@ -368,9 +362,44 @@ trspk_batch16_clear(struct TRSPK_Batch16* batch)
 }
 
 uint32_t
+trspk_batch16_release_uploaded(
+    struct TRSPK_Batch16* batch,
+    bool whole)
+{
+    uint32_t released = 0u;
+    uint32_t end;
+    assert(batch);
+    end = batch->chunk_count;
+    if( !whole && end > 0u )
+        end = batch->current_chunk; /* the one being filled stays */
+    for( uint32_t i = 0u; i < end; i++ )
+    {
+        struct TRSPK_Batch16Chunk* chunk = batch->chunks[i];
+        if( chunk->released || chunk->vertex_count == 0u || trspk_vbo_is_dirty(chunk->vbo) )
+            continue;
+        trspk_vbo_release(chunk->vbo);
+        trspk_triangles_free(&chunk->triangles);
+        chunk->released = true;
+        released++;
+    }
+    return released;
+}
+
+bool
+trspk_batch16_chunk_resident(
+    const struct TRSPK_Batch16* batch,
+    uint32_t chunk_index)
+{
+    assert(batch);
+    assert(chunk_index < batch->chunk_count);
+    return !batch->chunks[chunk_index]->released;
+}
+
+uint32_t
 trspk_batch16_chunk_count(const struct TRSPK_Batch16* batch)
 {
-    return batch ? batch->chunk_count : 0u;
+    assert(batch);
+    return batch->chunk_count;
 }
 
 struct TRSPK_Batch16Chunk*
@@ -378,7 +407,8 @@ trspk_batch16_get_chunk(
     struct TRSPK_Batch16* batch,
     uint32_t chunk_index)
 {
-    if( !batch || chunk_index >= batch->chunk_count )
+    assert(batch);
+    if( chunk_index >= batch->chunk_count )
         return NULL;
     return batch->chunks[chunk_index];
 }
@@ -386,7 +416,8 @@ trspk_batch16_get_chunk(
 uint32_t
 trspk_batch16_entry_count(const struct TRSPK_Batch16* batch)
 {
-    return batch ? batch->entry_count : 0u;
+    assert(batch);
+    return batch->entry_count;
 }
 
 const struct TRSPK_Batch16Entry*
@@ -394,7 +425,8 @@ trspk_batch16_get_entry(
     const struct TRSPK_Batch16* batch,
     uint32_t entry_index)
 {
-    if( !batch || entry_index >= batch->entry_count )
+    assert(batch);
+    if( entry_index >= batch->entry_count )
         return NULL;
     return &batch->entries[entry_index];
 }
@@ -406,7 +438,8 @@ trspk_batch16_find_entry(
     int anim_index,
     int pose_id)
 {
-    if( !batch || !batch->lookup || batch->lookup_capacity == 0u )
+    assert(batch);
+    if( !batch->lookup || batch->lookup_capacity == 0u )
         return NULL;
 
     uint32_t slot = trspk_batch16_hash_key(element_id, anim_index, pose_id) &

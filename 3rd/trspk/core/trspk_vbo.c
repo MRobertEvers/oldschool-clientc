@@ -19,6 +19,8 @@ trspk_vbo_vertex_size(enum TRSPK_VertexFormat format)
         return sizeof(struct TRSPK_VertexD3D9);
     case TRSPK_VERTEX_FORMAT_GLES2_OS1:
         return sizeof(struct TRSPK_VertexGLES2Os1);
+    case TRSPK_VERTEX_FORMAT_GLES2_V16:
+        return sizeof(struct TRSPK_VertexGLES2V16);
     case TRSPK_VERTEX_FORMAT_ES3_OS235SAILING:
         return sizeof(struct TRSPK_VertexES3Os235Sailing);
     case TRSPK_VERTEX_FORMAT_ES3_OS241TFA:

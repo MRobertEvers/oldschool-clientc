@@ -165,10 +165,12 @@ struct TRSPK_BakeCaps
      * the bake profile (a static string, e.g. "f32x3 un8x4 ... STATIC"). */
     char const* layout;
     /* NO CPU COPY: a build's pages are given back once uploaded (its VBOs are
-     * transient, trspk_vbo.h), a GPU loss re-bakes it from its records, and
-     * nothing reads baked vertices back (no texture scroll is patched into
-     * them). False on a lane that reads them every frame (the ES2/ES3
-     * painters) or keeps them for a device reset (D3D9, GL3 here). */
+     * transient, trspk_vbo.h; a paged build's chunks,
+     * trspk_batch16_release_uploaded), a GPU loss re-bakes it from its
+     * records, and nothing reads baked vertices back (no texture scroll is
+     * patched into them). Every ES3 and ES2 world pass, the painters too
+     * (logs/taskq/world_cpu_copy/NOTES.md); false on a lane that keeps them
+     * for a device reset (D3D9, GL3 here). */
     bool free_after_upload;
     /* THE GPU POOL's unit for a world build: whole pages, a power of two
      * up to 8 (TRSPK_BAKE_BUILD_PAGE_MAX / arena_pages arenas a build).
