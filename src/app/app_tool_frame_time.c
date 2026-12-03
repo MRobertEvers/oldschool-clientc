@@ -8,15 +8,15 @@
  * the manifest (`type=debug_overlay`, docs/debug_overlay.md §2) and answered
  * through UITREE_HOST_GET_DEBUG_OVERLAY.
  *
- * A hidden panel builds no primitives, so the panel costs nothing until the
- * toggle key turns it on. The samples are not this tool's: the frame clock
+ * The panel is made by the first toggle of its key, so a boot that never
+ * shows it holds nothing for it. The samples are not this tool's: the frame clock
  * keeps them every frame (App_NoteFrameTime, perf/frame_clock.h) -- the
  * average is a property of the client, not of whether anyone is looking at
  * it, and a readout that starts at "--" for ten frames after every toggle
  * would be useless for exactly the stutter it is there to catch.
  *
- * Built first in the developer chrome (app_debug_overlay_init's
- * SideApps_BuildChrome, ahead of the loc editor's panel). The key is
+ * Its build_chrome turn (app_debug_overlay_init's SideApps_BuildChrome) only
+ * records that there is no panel yet. The key is
  * delivered and the readout refreshed in the dev chrome's tick, before the
  * BOOTING early-out so the key still latches during a boot, and before the
  * chrome is built so a changed readout reaches the same frame's display list;
@@ -100,21 +100,21 @@ app_tool_frame_time_register(struct App* app)
         (int)(sizeof(k_app_tool_frame_time_actions) / sizeof(k_app_tool_frame_time_actions[0])));
 }
 
-/* The panel, hidden, in the developer chrome. */
+/* The developer chrome's turn: no panel yet. It is made by the first toggle
+ * (app_tool_frame_time_key): declaring even a hidden one made the chrome's
+ * widget table and change journal in every boot. */
 static void
 app_tool_frame_time_build_chrome(
     void* self,
     struct SideAppHost* host)
 {
     struct AppToolFrameTime* tool = self;
-    struct App* app = app_from_side_app_host(host);
 
+    (void)host;
     assert(tool);
     tool->visible = 0;
-    tool->panel = ToriRSChrome_PanelAdd(
-        &app->dev_overlay->ui, TORIRS_CHROME_PANEL_MENU, 8, 8, 0, k_app_tool_frame_time_title);
-    tool->frame_row = ToriRSChrome_MenuItem(&app->dev_overlay->ui, tool->panel, "--");
-    ToriRSChrome_PanelSetVisible(&app->dev_overlay->ui, tool->panel, 0);
+    tool->panel = -1;
+    tool->frame_row = -1;
 }
 
 /* The toggle key: show or hide the panel. */
@@ -133,6 +133,12 @@ app_tool_frame_time_key(
     assert(tool);
     assert(action == APP_TOOL_FRAME_TIME_TOGGLE);
     assert(args);
+    if( tool->panel < 0 )
+    {
+        tool->panel = ToriRSChrome_PanelAdd(
+            &app->dev_overlay->ui, TORIRS_CHROME_PANEL_MENU, 8, 8, 0, k_app_tool_frame_time_title);
+        tool->frame_row = ToriRSChrome_MenuItem(&app->dev_overlay->ui, tool->panel, "--");
+    }
     tool->visible = !tool->visible;
     ToriRSChrome_PanelSetVisible(&app->dev_overlay->ui, tool->panel, tool->visible);
 }

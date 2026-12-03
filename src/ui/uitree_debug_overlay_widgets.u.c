@@ -350,14 +350,23 @@ dbg_surface_rect(struct ToriRSChrome const* ui)
 /* ---- lifecycle ------------------------------------------------------------ */
 
 static void
-dbg_ext_init(struct ToriRSChrome* ui)
+dbg_vrows_clear(struct ToriRSChrome* ui)
 {
+    assert(ui->vrows);
     for( int i = 0; i < TORIRS_CHROME_VROW_POOL; i++ )
     {
         ui->vrows[i].owner = -1;
         ui->vrows[i].index = -1;
         ui->vrows[i].text[0] = '\0';
     }
+}
+
+static void
+dbg_ext_init(struct ToriRSChrome* ui)
+{
+    /* The row pool is made by the first reservation (dbg_vrow_reserve). */
+    if( ui->vrows )
+        dbg_vrows_clear(ui);
     for( int i = 0; i < TORIRS_CHROME_SPAN_POOL; i++ )
         ui->spans[i].owner = -1;
     ui->span_count = 0;
@@ -412,6 +421,11 @@ ToriRSChrome_SetSkinAvailable(struct ToriRSChrome* ui, int slot, int available)
 static int
 dbg_vrow_reserve(struct ToriRSChrome* ui, int widget, int rows)
 {
+    if( !ui->vrows )
+    {
+        ui->vrows = dbg_storage_make(ui, TORIRS_CHROME_VROW_POOL, sizeof(*ui->vrows));
+        dbg_vrows_clear(ui);
+    }
     for( int first = 0; first + rows <= TORIRS_CHROME_VROW_POOL; first++ )
     {
         int run = 0;
@@ -1807,6 +1821,9 @@ dbg_graph_append(struct ToriRSChrome* ui, int widget)
         ui->overflow = 1;
         return NULL;
     }
+    if( !ui->graph_items )
+        ui->graph_items = dbg_storage_make(
+            ui, TORIRS_CHROME_GRAPH_ITEMS_MAX, sizeof(*ui->graph_items));
     it = &ui->graph_items[ui->graph_item_count++];
     memset(it, 0, sizeof(*it));
     ui->widgets[widget].graph_count++;

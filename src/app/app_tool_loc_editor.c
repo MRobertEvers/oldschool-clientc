@@ -11,8 +11,8 @@
  *
  * Everything it keeps is its own struct below: the panel's widget ids and the
  * selection. It reaches the client through the registry's hooks only:
- *   - build_chrome: its panel, in the developer chrome right after the
- *     frame-time panel's (registration order, app_tools.c);
+ *   - build_chrome: no panel yet and an empty selection; the panel is made
+ *     the first time the tool is shown (app_loc_editor_set_visible);
  *   - key `loc_editor_toggle` (CTRL held, not a key the map editor claimed
  *     this frame, the dev panels' point with no text input focused): show or
  *     hide the panel, never touching the selection;
@@ -197,6 +197,10 @@ app_loc_editor_refresh_labels(
     struct AppToolLocEditor* tool)
 {
     char text[TORIRS_CHROME_INPUT_MAX];
+
+    /* No panel until the tool is first shown; making it refreshes these. */
+    if( tool->widgets.panel < 0 )
+        return;
 
     /*
      * A selected TILE, which answers a different set of questions than a loc.
@@ -521,27 +525,55 @@ app_loc_editor_rotate(
 
 /* Show or hide the panel: visibility only, never the selection -- a target
  * picked with Reselect stays active across a close/reopen. */
+static void app_loc_editor_make_panel(struct App* app, struct AppToolLocEditor* tool);
+
 static void
 app_loc_editor_set_visible(
     struct App* app,
     struct AppToolLocEditor* tool,
     int visible)
 {
+    /* Never shown: nothing to hide. */
+    if( !visible && tool->widgets.panel < 0 )
+        return;
+    if( tool->widgets.panel < 0 )
+        app_loc_editor_make_panel(app, tool);
     tool->widgets.visible = visible;
     ToriRSChrome_PanelSetVisible(&app->dev_overlay->ui, tool->widgets.panel, tool->widgets.visible);
 }
 
-/* The panel, hidden, in the developer chrome; the selection empty. */
+/*
+ * The developer chrome's turn: no panel yet, the selection empty. The panel is
+ * made the first time the tool is shown (app_loc_editor_set_visible), not
+ * here: a hidden panel draws nothing, but declaring one made the chrome's
+ * widget table and change journal -- 400 KB -- in every boot, including the
+ * ones no key can open it in. Debug is free until it is turned on.
+ */
 static void
 app_tool_loc_editor_build_chrome(
     void* self,
     struct SideAppHost* host)
 {
     struct AppToolLocEditor* tool = self;
-    struct App* app = app_from_side_app_host(host);
+
+    (void)host;
+    assert(tool);
+    tool->widgets.panel = -1;
+    tool->widgets.visible = 0;
+    LocEditorSelection_Reset(&tool->selection);
+}
+
+/* The panel, made on first show, at the top of the developer chrome. */
+static void
+app_loc_editor_make_panel(
+    struct App* app,
+    struct AppToolLocEditor* tool)
+{
     struct ToriRSChrome* ui;
 
+    assert(app);
     assert(tool);
+    assert(tool->widgets.panel < 0);
     ui = &app->dev_overlay->ui;
     tool->widgets.panel = ToriRSChrome_PanelAdd(ui, TORIRS_CHROME_PANEL_MENU, 8, 40, 0, "Loc Editor");
     tool->widgets.row_target = ToriRSChrome_MenuItem(ui, tool->widgets.panel, "nothing selected");
@@ -564,7 +596,8 @@ app_tool_loc_editor_build_chrome(
     tool->widgets.item_close = ToriRSChrome_MenuItem(ui, tool->widgets.panel, "Close  [9 / Esc]");
     ToriRSChrome_PanelSetVisible(ui, tool->widgets.panel, 0);
     tool->widgets.visible = 0;
-    LocEditorSelection_Reset(&tool->selection);
+    /* The rows say what is selected, as the refreshes after each edit do. */
+    app_loc_editor_refresh_labels(app, tool);
 }
 
 /* The toggle key: show or hide the panel. */

@@ -2207,8 +2207,12 @@ struct ToriRSChrome
     /** Slots `widgets` holds, or will: 0 = TORIRS_CHROME_MAX_WIDGETS. Set
      *  before the first declaration (ToriRSChrome_SetCapacity). */
     int widget_capacity;
-    struct ToriRSChromeSelectOption
-        select_options[TORIRS_CHROME_SELECT_OPTIONS_MAX];
+    /** TORIRS_CHROME_SELECT_OPTIONS_MAX options, made by the first structured
+     *  select (58 KB). Like every pool below that says "made by", it is made
+     *  through the storage hook and freed by ToriRSChrome_Free: a chrome
+     *  nothing declares into -- the dev overlay of a client that shows no
+     *  developer panel -- holds none of them. */
+    struct ToriRSChromeSelectOption* select_options;
     int select_option_count;
     /** Sum of option_count for every live non-structured option widget. */
     int legacy_option_count;
@@ -2225,7 +2229,9 @@ struct ToriRSChrome
      * the overwhelmingly common idle tick is one count test. The queue is
      * cleared only after a successful drain or a full catch-up snapshot.
      */
-    struct ToriRSChromeChange changes[TORIRS_CHROME_MAX_CHANGES];
+    /** Made by the first push: 2 x widget_capacity + 2 x the panel cap + 16
+     *  entries, at most TORIRS_CHROME_MAX_CHANGES (197 KB). */
+    struct ToriRSChromeChange* changes;
     int change_count;
     /** Queue capacity was exceeded; the next executor tick must snapshot. */
     int change_lost;
@@ -2235,7 +2241,9 @@ struct ToriRSChrome
      * so recycling a handle cannot merge two retained identities.
      */
     int change_pending_panel[TORIRS_CHROME_MAX_PANELS];
-    int change_pending_widget[TORIRS_CHROME_MAX_WIDGETS];
+    /** TORIRS_CHROME_MAX_WIDGETS entries, indexed by widget handle: made with
+     *  `widgets`. */
+    int* change_pending_widget;
     int change_pending_check_style;
     int change_pending_scale;
     /** Per-panel journal chains, again as indexes plus one. */
@@ -2287,7 +2295,8 @@ struct ToriRSChrome
      * TORIRS_CHROME_MAX_PRIMS far below MAX_WIDGETS. Exhausting it stops the
      * copying and raises `overflow`, exactly as running out of prims does.
      */
-    char wrap_pool[TORIRS_CHROME_WRAP_POOL];
+    /** TORIRS_CHROME_WRAP_POOL bytes, made by the first wrapped line. */
+    char* wrap_pool;
     int wrap_used;
 
     /**
@@ -2519,10 +2528,13 @@ struct ToriRSChrome
      */
     int build_serial;
     /* ---- the editor widgets' pools and gestures ------------------------- */
-    struct ToriRSChromeVRow vrows[TORIRS_CHROME_VROW_POOL];
+    /** TORIRS_CHROME_VROW_POOL rows (102 KB), made by the first VLIST or
+     *  CODE widget's reservation, every row free (owner -1). */
+    struct ToriRSChromeVRow* vrows;
     struct ToriRSChromeSpan spans[TORIRS_CHROME_SPAN_POOL];
     int span_count;
-    struct ToriRSChromeGraphItem graph_items[TORIRS_CHROME_GRAPH_ITEMS_MAX];
+    /** TORIRS_CHROME_GRAPH_ITEMS_MAX items (279 KB), made by the first. */
+    struct ToriRSChromeGraphItem* graph_items;
     int graph_item_count;
     /** GRAPH between GraphBegin and GraphEnd, or -1. One at a time. */
     int graph_building;

@@ -26,6 +26,8 @@
  * Defined in the file included at the bottom of this one; declared here so
  * the older code above can call into them where each new kind needs a say. */
 static void dbg_ext_init(struct ToriRSChrome* ui);
+static void* dbg_storage_make(struct ToriRSChrome* ui, size_t count, size_t size);
+static int dbg_change_capacity(struct ToriRSChrome const* ui);
 static void dbg_ext_forget(struct ToriRSChrome* ui, int widget);
 static void dbg_copy_widget(
     struct ToriRSChrome* ui, int widget, char* dst, int cap, char const* src);
@@ -2022,7 +2024,12 @@ static void
 dbg_change_indexes_clear(struct ToriRSChrome* ui)
 {
     memset(ui->change_pending_panel, 0, sizeof(ui->change_pending_panel));
-    memset(ui->change_pending_widget, 0, sizeof(ui->change_pending_widget));
+    /* Not made until the first widget: then there is nothing to clear. */
+    if( ui->change_pending_widget )
+        memset(
+            ui->change_pending_widget,
+            0,
+            TORIRS_CHROME_MAX_WIDGETS * sizeof(*ui->change_pending_widget));
     memset(ui->change_panel_head, 0, sizeof(ui->change_panel_head));
     ui->change_pending_check_style = 0;
     ui->change_pending_scale = 0;
@@ -2092,6 +2099,8 @@ dbg_change_push(
     assert(ui);
     if( ui->change_lost )
         return;
+    if( !ui->changes )
+        ui->changes = dbg_storage_make(ui, (size_t)dbg_change_capacity(ui), sizeof(*ui->changes));
     if( kind == TORIRS_CHROME_CHANGE_PANEL &&
         panel >= 0 && panel < TORIRS_CHROME_MAX_PANELS )
         pending = &ui->change_pending_panel[panel];
@@ -2113,7 +2122,7 @@ dbg_change_push(
             return;
         }
     }
-    if( ui->change_count >= TORIRS_CHROME_MAX_CHANGES )
+    if( ui->change_count >= dbg_change_capacity(ui) )
     {
         /* Losing even one delta makes every later one unsafe to apply. The
          * next Run answers with one authoritative full snapshot. */
@@ -2542,6 +2551,9 @@ dbg_structured_options_replace(
         destination->enabled = options[i].enabled ? 1 : 0;
     }
     count += option_count;
+    if( !ui->select_options )
+        ui->select_options = dbg_storage_make(
+            ui, TORIRS_CHROME_SELECT_OPTIONS_MAX, sizeof(*ui->select_options));
     memcpy(ui->select_options, next, (size_t)count * sizeof(next[0]));
     if( count < ui->select_option_count )
         memset(
@@ -2631,6 +2643,58 @@ dbg_damage_add(struct ToriRSChrome* ui, struct ToriRSChromeRect r)
 
 /* ---- lifecycle ----------------------------------------------------------- */
 
+/* The pools made on first use (select_options, changes,
+ * change_pending_widget, wrap_pool, vrows, graph_items): what a chrome holds
+ * across an Init or a CopyConfig, which reset the chrome but must neither leak
+ * nor share a table that is already made. */
+struct ToriRSChromeTablesKept
+{
+    struct ToriRSChromeSelectOption* select_options;
+    struct ToriRSChromeChange* changes;
+    int* change_pending_widget;
+    char* wrap_pool;
+    struct ToriRSChromeVRow* vrows;
+    struct ToriRSChromeGraphItem* graph_items;
+};
+
+static struct ToriRSChromeTablesKept
+dbg_tables_take(struct ToriRSChrome const* ui)
+{
+    struct ToriRSChromeTablesKept kept = { 0 };
+
+    if( !ui )
+        return kept;
+    kept.select_options = ui->select_options;
+    kept.changes = ui->changes;
+    kept.change_pending_widget = ui->change_pending_widget;
+    kept.wrap_pool = ui->wrap_pool;
+    kept.vrows = ui->vrows;
+    kept.graph_items = ui->graph_items;
+    return kept;
+}
+
+/* Back onto a chrome whose counts were just reset: each table is emptied to
+ * the state its maker leaves it in. */
+static void
+dbg_tables_give(
+    struct ToriRSChrome* ui,
+    struct ToriRSChromeTablesKept const* kept)
+{
+    assert(ui);
+    assert(kept);
+    ui->select_options = kept->select_options;
+    ui->changes = kept->changes;
+    ui->change_pending_widget = kept->change_pending_widget;
+    if( ui->change_pending_widget )
+        memset(
+            ui->change_pending_widget,
+            0,
+            TORIRS_CHROME_MAX_WIDGETS * sizeof(*ui->change_pending_widget));
+    ui->wrap_pool = kept->wrap_pool;
+    ui->vrows = kept->vrows;
+    ui->graph_items = kept->graph_items;
+}
+
 void
 ToriRSChrome_Init(struct ToriRSChrome* ui)
 {
@@ -2640,6 +2704,7 @@ ToriRSChrome_Init(struct ToriRSChrome* ui)
      * reused rather than leaked. */
     struct ToriRSChromeWidget* const widgets = ui ? ui->widgets : NULL;
     struct ToriRSChromePrim* const prims = ui ? ui->prims : NULL;
+    struct ToriRSChromeTablesKept const kept = dbg_tables_take(ui);
     int const widget_capacity = ui ? ui->widget_capacity : 0;
     int const prim_capacity = ui ? ui->prim_capacity : 0;
     void* (*const storage_alloc)(size_t, void*) = ui ? ui->storage_alloc : NULL;
@@ -2650,6 +2715,7 @@ ToriRSChrome_Init(struct ToriRSChrome* ui)
     memset(ui, 0, sizeof(*ui));
     ui->widgets = widgets;
     ui->prims = prims;
+    dbg_tables_give(ui, &kept);
     ui->widget_capacity = widget_capacity;
     ui->prim_capacity = prim_capacity;
     ui->storage_alloc = storage_alloc;
@@ -2746,6 +2812,20 @@ dbg_prim_capacity(struct ToriRSChrome const* ui)
     return ui->prim_capacity > 0 ? ui->prim_capacity : TORIRS_CHROME_MAX_PRIMS;
 }
 
+/* The change journal's entries: what one full rebuild queues -- a refresh and
+ * a remove for every widget slot, an open and a close for every panel, and
+ * the chrome-wide kinds -- not the 8192 of a chrome at the widget cap. A
+ * journal that fills anyway loses nothing: change_lost makes the next
+ * executor tick snapshot. Sized once, when the first change is pushed, from
+ * the capacity the owner set (ToriRSChrome_SetCapacity). */
+static int
+dbg_change_capacity(struct ToriRSChrome const* ui)
+{
+    int const cap = 2 * dbg_widget_capacity(ui) + 2 * TORIRS_CHROME_MAX_PANELS + 16;
+
+    return cap < TORIRS_CHROME_MAX_CHANGES ? cap : TORIRS_CHROME_MAX_CHANGES;
+}
+
 void
 ToriRSChrome_CopyConfig(
     struct ToriRSChrome* dst,
@@ -2753,6 +2833,7 @@ ToriRSChrome_CopyConfig(
 {
     struct ToriRSChromeWidget* widgets;
     struct ToriRSChromePrim* prims;
+    struct ToriRSChromeTablesKept kept;
     int widget_capacity;
     int prim_capacity;
     void* (*storage_alloc)(size_t, void*);
@@ -2764,6 +2845,7 @@ ToriRSChrome_CopyConfig(
     assert(dst != src);
     widgets = dst->widgets;
     prims = dst->prims;
+    kept = dbg_tables_take(dst);
     widget_capacity = dst->widget_capacity;
     prim_capacity = dst->prim_capacity;
     storage_alloc = dst->storage_alloc;
@@ -2782,6 +2864,25 @@ ToriRSChrome_CopyConfig(
     dst->prim_count = 0;
     dst->prim_peak = 0;
     dst->overlay_prim_start = 0;
+    /* The pools are dst's own and start empty: src's contents were never
+     * part of a configuration. */
+    dbg_tables_give(dst, &kept);
+    dst->select_option_count = 0;
+    dst->legacy_option_count = 0;
+    dst->change_count = 0;
+    dst->change_lost = 0;
+    dbg_change_indexes_clear(dst);
+    dst->wrap_used = 0;
+    dst->graph_item_count = 0;
+    dst->graph_building = -1;
+    dst->graph_building_first = -1;
+    if( dst->vrows )
+        for( int i = 0; i < TORIRS_CHROME_VROW_POOL; i++ )
+        {
+            dst->vrows[i].owner = -1;
+            dst->vrows[i].index = -1;
+            dst->vrows[i].text[0] = '\0';
+        }
 }
 
 void
@@ -2793,6 +2894,22 @@ ToriRSChrome_Free(struct ToriRSChrome* ui)
     ui->widgets = NULL;
     dbg_storage_free(ui, ui->prims);
     ui->prims = NULL;
+    dbg_storage_free(ui, ui->select_options);
+    ui->select_options = NULL;
+    ui->select_option_count = 0;
+    dbg_storage_free(ui, ui->changes);
+    ui->changes = NULL;
+    ui->change_count = 0;
+    dbg_storage_free(ui, ui->change_pending_widget);
+    ui->change_pending_widget = NULL;
+    dbg_storage_free(ui, ui->wrap_pool);
+    ui->wrap_pool = NULL;
+    ui->wrap_used = 0;
+    dbg_storage_free(ui, ui->vrows);
+    ui->vrows = NULL;
+    dbg_storage_free(ui, ui->graph_items);
+    ui->graph_items = NULL;
+    ui->graph_item_count = 0;
     ui->widget_count = 0;
     ui->free_widget = -1;
     ui->prim_count = 0;
@@ -3611,8 +3728,13 @@ dbg_widget_add(struct ToriRSChrome* ui, int panel, int kind)
     else if( ui->widget_count < dbg_widget_capacity(ui) )
     {
         if( !ui->widgets )
+        {
             ui->widgets = dbg_storage_make(
                 ui, (size_t)dbg_widget_capacity(ui), sizeof(*ui->widgets));
+            /* Indexed by handle, as the widgets are. */
+            ui->change_pending_widget = dbg_storage_make(
+                ui, TORIRS_CHROME_MAX_WIDGETS, sizeof(*ui->change_pending_widget));
+        }
         handle = ui->widget_count++;
     }
     else
@@ -5874,6 +5996,8 @@ dbg_wrap_line(struct ToriRSChrome* ui, char const* src, int len)
         ui->overflow = 1;
         return NULL;
     }
+    if( !ui->wrap_pool )
+        ui->wrap_pool = dbg_storage_make(ui, TORIRS_CHROME_WRAP_POOL, 1);
     out = ui->wrap_pool + ui->wrap_used;
     memcpy(out, src, (size_t)len);
     out[len] = '\0';
