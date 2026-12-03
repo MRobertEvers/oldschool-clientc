@@ -176,11 +176,13 @@ app_debug_overlay_init(struct App* app)
      * the build carries -- three things a second Init would have to repeat and
      * a fourth panel would eventually be found not to have.
      */
-    app->plugin_win->ui = app->dev_overlay->ui;
+    /* Configuration only: the window's own tables are its own
+     * (ToriRSChrome_CopyConfig). No window at all under plugins=none. */
+    if( app->plugin_win )
+        ToriRSChrome_CopyConfig(&app->plugin_win->ui, &app->dev_overlay->ui);
     /* The editor's windows are this instance's panels: its theme is chosen
      * now, after the copy, so the plugin window keeps the game's. */
     app_chrome_theme_editor_choose(app);
-    ToriRSChromeShell_Init(&app->plugin_win->shell, 320);
     /* File-static view state survives Android recreating main() in one
      * process; the App does not, so a new App must not inherit a selected page
      * whose model belonged to the previous run. */
@@ -188,17 +190,21 @@ app_debug_overlay_init(struct App* app)
     g_plugin_page_built = -1;
     g_plugin_fullscreen = 0;
     g_plugin_fullscreen_built = -1;
-    app->plugin_win->panel = -1;
-    app->plugin_win->built_for = -1;
-    app->plugin_win->built_rev = -1;
-    app->plugin_win->built_model_rev = 0;
-    app->plugin_win->built_generation = 0;
-    app->plugin_win->built_registry_rev = 0;
-    app->plugin_win->intent_sequence = 0;
-    ToriRSChromeRailSync_Init(&app->plugin_win->rail);
-    app->plugin_win->rail_has_layout = 0;
-    /* No executor has been reported yet, and BUFFER is a real answer. */
-    app->plugin_win->exec_logged_kind = -1;
+    if( app->plugin_win )
+    {
+        ToriRSChromeShell_Init(&app->plugin_win->shell, 320);
+        app->plugin_win->panel = -1;
+        app->plugin_win->built_for = -1;
+        app->plugin_win->built_rev = -1;
+        app->plugin_win->built_model_rev = 0;
+        app->plugin_win->built_generation = 0;
+        app->plugin_win->built_registry_rev = 0;
+        app->plugin_win->intent_sequence = 0;
+        ToriRSChromeRailSync_Init(&app->plugin_win->rail);
+        app->plugin_win->rail_has_layout = 0;
+        /* No executor has been reported yet, and BUFFER is a real answer. */
+        app->plugin_win->exec_logged_kind = -1;
+    }
 
     /* The frame history the frame-time panel averages and the Client Settings
      * chart draws, emptied with the App's other view state (it is the frame

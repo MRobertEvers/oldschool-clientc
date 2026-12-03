@@ -55,6 +55,9 @@ world_stage_mb=4096     ; every platform: 0 = a rebuild never stages a second sc
                         ;   the drawn one (built in place: a 64 MB client); else the usual caps
 chrome_widgets=4096     ; the in-canvas chrome's widget slots (made on its first widget)
 chrome_prims=16384      ; and its display list (made on its first prim); counts, not MB
+cache_models=1536       ; what the game thread's cache provider keeps between builds:
+cache_sprites=1024      ;   decoded models, sprites, map squares (~250 KB each);
+cache_map_squares=32    ;   counts (CacheProviderBudgets *_keep)
 ```
 
 This is the one section with no "undeclared means absent": a heap has no absent

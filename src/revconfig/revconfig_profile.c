@@ -274,6 +274,21 @@ profile_merge_memory(
         dst->chrome_prims = src->chrome_prims;
         dst->has_chrome_prims = 1;
     }
+    if( src->has_cache_models )
+    {
+        dst->cache_models = src->cache_models;
+        dst->has_cache_models = 1;
+    }
+    if( src->has_cache_sprites )
+    {
+        dst->cache_sprites = src->cache_sprites;
+        dst->has_cache_sprites = 1;
+    }
+    if( src->has_cache_map_squares )
+    {
+        dst->cache_map_squares = src->cache_map_squares;
+        dst->has_cache_map_squares = 1;
+    }
 }
 
 void
@@ -283,7 +298,7 @@ RevConfigProfile_RequireMemory(
     char const* cache_ini)
 {
     struct RevConfigMemoryItem const* memory;
-    char const* missing[9];
+    char const* missing[12];
     int count = 0;
 
     assert(profile);
@@ -306,6 +321,12 @@ RevConfigProfile_RequireMemory(
         missing[count++] = "chrome_widgets";
     if( !memory->has_chrome_prims )
         missing[count++] = "chrome_prims";
+    if( !memory->has_cache_models )
+        missing[count++] = "cache_models";
+    if( !memory->has_cache_sprites )
+        missing[count++] = "cache_sprites";
+    if( !memory->has_cache_map_squares )
+        missing[count++] = "cache_map_squares";
     if( count == 0 )
         return;
     for( int i = 0; i < count; i++ )

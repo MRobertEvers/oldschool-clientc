@@ -316,6 +316,9 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_WORLD_STAGE_MB,
     RCFIELD_MEMORY_CHROME_WIDGETS,
     RCFIELD_MEMORY_CHROME_PRIMS,
+    RCFIELD_MEMORY_CACHE_MODELS,
+    RCFIELD_MEMORY_CACHE_SPRITES,
+    RCFIELD_MEMORY_CACHE_MAP_SQUARES,
     RCFIELD_ROLE_MATCH,
     /* [role:…] derive=<fact>[(<argument>)] -- rides UITreeRoleTable.fallback
      * instead of a match= chain. @see revconfig_parse_role_derive. */
@@ -1750,6 +1753,14 @@ struct RevConfigMemoryItem
      *  these). */
     int chrome_widgets;
     int chrome_prims;
+    /** INI: cache_models= / cache_sprites= / cache_map_squares= -- what the
+     *  game thread's cache provider keeps between builds (struct
+     *  CacheProviderBudgets *_keep): decoded models, sprites, and map squares
+     *  (a square's terrain and locs, ~250 KB). Entry counts: the provider
+     *  cannot weigh a record. A LostCity region reads at most 9 squares. */
+    int cache_models;
+    int cache_sprites;
+    int cache_map_squares;
     uint8_t has_heap_mb;
     uint8_t has_heap_mb_webgl1;
     uint8_t has_heap_mb_min;
@@ -1759,6 +1770,9 @@ struct RevConfigMemoryItem
     uint8_t has_world_stage_mb;
     uint8_t has_chrome_widgets;
     uint8_t has_chrome_prims;
+    uint8_t has_cache_models;
+    uint8_t has_cache_sprites;
+    uint8_t has_cache_map_squares;
 };
 
 /* A revision has fourteen sidebar tabs at most so far; 32 leaves room without

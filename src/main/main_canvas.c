@@ -141,7 +141,8 @@ MainCanvas_ChromeScaleApply(
 
     changed = App_SetChromeScaleQ(app, q);
     changed |= App_SetChromeTextSmooth(app, smooth);
-    ToriRSChrome_SetPageScale(&app->plugin_win->ui, q, PlatformWindow_ChromeDensityPercent(platform));
+    if( app->plugin_win )
+        ToriRSChrome_SetPageScale(&app->plugin_win->ui, q, PlatformWindow_ChromeDensityPercent(platform));
     return changed;
 }
 

@@ -517,6 +517,16 @@ App_Init(
      * below are sized from it. */
     RevConfigProfile_RequireMemory(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
+    /* `plugins=none` (or TORIRS_PLUGINS=none), decided before anything of the
+     * plugin layer is made: then the plugin window, its executor bridge and the
+     * chrome compositor are never made at all (app->plugin_win and
+     * app->chrome_compositor stay NULL), and the host runs empty. */
+    {
+        char const* plugins_env = getenv("TORIRS_PLUGINS");
+        app->plugins_none = cfg->plugins == APP_PLUGINS_NONE;
+        if( plugins_env )
+            app->plugins_none = strcmp(plugins_env, "none") == 0;
+    }
     /* The developer chrome's tables, sized by the revision; made when it first
      * declares a widget or builds a prim. */
     ToriRSChrome_SetCapacity(
@@ -741,6 +751,15 @@ App_Init(
      * only through CacheProvider_AssetLoadQueue); what a loader then has to
      * compute goes on the background queue (compute_queue). A loader's own
      * siblings go where the loader is (Task_Spawn). */
+    /* What the provider keeps between builds is the revision's (RevConfig
+     * [memory] cache_*); the insert ceilings stay off on the game thread. */
+    {
+        struct CacheProviderBudgets budgets = CacheProvider_BudgetsDefault();
+        budgets.model_keep = (size_t)app->revconfig_profile.memory.cache_models;
+        budgets.sprite_keep = (size_t)app->revconfig_profile.memory.cache_sprites;
+        budgets.map_square_keep = (size_t)app->revconfig_profile.memory.cache_map_squares;
+        CacheProvider_SetBudgets(app->provider, &budgets);
+    }
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
     CacheProvider_SetComputeQueue(app->provider, app->background_runner.queue);
     app_workers_init(app, cfg);
@@ -775,7 +794,10 @@ App_Init(
     /* Once each, not once a frame: the outline/shadow LRU inside a renderer is
      * only worth having if it survives the frame that filled it. */
     app->soft = ToriPlatform_Renderer_Soft3D_New();
-    app->chrome_compositor = ChromeCompositor_Create(ToriPlatform_Renderer_Soft3D_New());
+    /* Only the plugin window's prims are ever merged or drawn to a surface:
+     * with plugins none there is nothing for it to do (app_chrome.c). */
+    if( !app->plugins_none )
+        app->chrome_compositor = ChromeCompositor_Create(ToriPlatform_Renderer_Soft3D_New());
     UITreeSceneBridge_Init(&app->bridge, app->scene, app->provider);
     App_IfAssetsBindBridge(app);
     /* The seq the design/local-player previews are posed at. Stated here, once,
@@ -903,22 +925,21 @@ App_Init(
         bool const compat = torirs_env_compat() && atoi(torirs_env_compat()) != 0;
         struct ToriRS_PluginEngine engine = app_plugin_engine(app);
 
-        /* `none`: the same empty host, and no plugin chrome either
-         * (App_PluginLayoutTick never asks the platform for it). */
-        app->plugins_none = cfg->plugins == APP_PLUGINS_NONE;
-        if( plugins_env )
-        {
-            app->plugins_none = strcmp(plugins_env, "none") == 0;
-            want_plugins = !app->plugins_none && atoi(plugins_env) != 0;
-        }
+        /* `none` (decided above): the same empty host, and no plugin window,
+         * bridge or compositor at all. */
+        if( plugins_env && !app->plugins_none )
+            want_plugins = atoi(plugins_env) != 0;
         if( compat || app->plugins_none )
             want_plugins = 0;
         PluginBootConfig_SetUserPlugins(&app->plugin_boot, want_plugins);
-        app->plugin_win = PluginPanel_Create();
-        ToriRSChrome_SetCapacity(
-            &app->plugin_win->ui,
-            app_chrome_capacity(app->revconfig_profile.memory.chrome_widgets, TORIRS_CHROME_MAX_WIDGETS),
-            app_chrome_capacity(app->revconfig_profile.memory.chrome_prims, TORIRS_CHROME_MAX_PRIMS));
+        if( !app->plugins_none )
+        {
+            app->plugin_win = PluginPanel_Create();
+            ToriRSChrome_SetCapacity(
+                &app->plugin_win->ui,
+                app_chrome_capacity(app->revconfig_profile.memory.chrome_widgets, TORIRS_CHROME_MAX_WIDGETS),
+                app_chrome_capacity(app->revconfig_profile.memory.chrome_prims, TORIRS_CHROME_MAX_PRIMS));
+        }
         /* The client is what LINKS Porcelain; the host only carries the
          * pointer, so the host's own test binaries stay free of it. */
         PluginHost_SetPorcelain(ToriRS_PorcelainApiTable());
@@ -1750,10 +1771,12 @@ App_Shutdown(struct App* app)
         UITreeBuilder_Free(&app->builder);
     UITreeSceneBridge_Free(&app->bridge);
     TorirsModelInstCache_Free(&app->model_inst_cache);
-    ToriPlatform_Renderer_Soft3D_Free(ChromeCompositor_Soft(app->chrome_compositor));
+    if( app->chrome_compositor )
+        ToriPlatform_Renderer_Soft3D_Free(ChromeCompositor_Soft(app->chrome_compositor));
     ChromeCompositor_Free(app->chrome_compositor);
     app->chrome_compositor = NULL;
-    App_ReportChromeUsage("plugin_window", &app->plugin_win->ui);
+    if( app->plugin_win )
+        App_ReportChromeUsage("plugin_window", &app->plugin_win->ui);
     PluginPanel_Free(app->plugin_win);
     app->plugin_win = NULL;
     ToriPlatform_Renderer_Soft3D_Free(app->soft);

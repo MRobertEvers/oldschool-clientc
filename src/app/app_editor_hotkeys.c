@@ -833,7 +833,8 @@ app_editor_hotkeys_frame(
      * so the text-field gate below would shut everything; the graph's own
      * rows (context Q: N, Ctrl+L) resolve against it instead, and nothing
      * else does. */
-    if( Builder_GraphFocused(ui) && app->plugin_win->ui.focus < 0 && !app_text_input_focused_outside_chrome(app)
+    if( Builder_GraphFocused(ui) && (!app->plugin_win || app->plugin_win->ui.focus < 0) &&
+        !app_text_input_focused_outside_chrome(app)
         && !app_modelview_focused(app) && ui->chrome->dropdown_open < 0 && !app->world_views.frame->minimenu->visible )
     {
         memset(ui->hotkeys.repeat_held, 0, sizeof(ui->hotkeys.repeat_held));
@@ -861,7 +862,8 @@ app_editor_hotkeys_frame(
      * and of the developer chrome only what app_hk_chrome_focus calls typing.
      * A focused list, slider or well does not. */
     if( app_hk_chrome_focus(app, chrome_own) || app_text_input_focused_outside_chrome(app)
-        || app->plugin_win->ui.focus >= 0 || app_modelview_focused(app) || ui->chrome->dropdown_open >= 0
+        || (app->plugin_win && app->plugin_win->ui.focus >= 0) || app_modelview_focused(app)
+        || ui->chrome->dropdown_open >= 0
         || app->world_views.frame->minimenu->visible )
     {
         /* Nothing resolves, but a repeater must not fire the moment the

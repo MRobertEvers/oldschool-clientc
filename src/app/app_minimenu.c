@@ -2703,7 +2703,8 @@ app_minimenu_run_option(
     {
         if( getenv("TORIRS_CHROME_DEBUG") )
             fprintf(stderr, "chrome: Manage Plugins minimenu action\n");
-        app_plugin_window_set_open(app, !app->plugin_win->visible);
+        if( app->plugin_win )
+            app_plugin_window_set_open(app, !app->plugin_win->visible);
         return 0; /* handled locally; no CS2 task was dispatched */
     }
 

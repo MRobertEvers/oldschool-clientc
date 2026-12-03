@@ -834,6 +834,8 @@ App_SetPluginChromeExec(
 {
     assert(app);
     assert(exec);
+    /* MainBoot_Window hands over no executor under plugins=none. */
+    assert(app->plugin_win);
     app->plugin_win->exec_pending = *exec;
     /* A newly installed presentation needs the complete retained rail even
      * when the registry itself did not change. */

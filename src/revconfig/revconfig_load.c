@@ -339,6 +339,12 @@ push_field_from_ini_kv(
             kind = RCFIELD_MEMORY_CHROME_WIDGETS;
         else if( strcmp(key, "chrome_prims") == 0 )
             kind = RCFIELD_MEMORY_CHROME_PRIMS;
+        else if( strcmp(key, "cache_models") == 0 )
+            kind = RCFIELD_MEMORY_CACHE_MODELS;
+        else if( strcmp(key, "cache_sprites") == 0 )
+            kind = RCFIELD_MEMORY_CACHE_SPRITES;
+        else if( strcmp(key, "cache_map_squares") == 0 )
+            kind = RCFIELD_MEMORY_CACHE_MAP_SQUARES;
         else
             TORIRS_ERR("revconfig: [memory] has no key '%s'\n", key);
         if( kind != RCFIELD_NONE )

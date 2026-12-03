@@ -614,7 +614,7 @@ app_tool_loc_editor_frame(
          * closes the panel) wait for a frame in which no field has the
          * keyboard. */
         tool->field_had_keys = app_chrome_focus_types(&app->dev_overlay->ui) ||
-                               app_chrome_focus_types(&app->plugin_win->ui);
+                               (app->plugin_win && app_chrome_focus_types(&app->plugin_win->ui));
     }
     else if( phase == SIDE_APP_PHASE_DEV_PANELS_HOVER )
     {
@@ -665,7 +665,7 @@ app_loc_editor_input(
     int activated;
 
     if( tool->field_had_keys || app_chrome_focus_types(&app->dev_overlay->ui) ||
-        app_chrome_focus_types(&app->plugin_win->ui) )
+        (app->plugin_win && app_chrome_focus_types(&app->plugin_win->ui)) )
     {
         /* A chrome field holds the keyboard (or did when this frame's keys
          * arrived): the letters, Backspace, Space and the Ctrl chords are text

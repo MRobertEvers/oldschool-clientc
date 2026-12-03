@@ -23,6 +23,9 @@ ChromeCompositor_Free(struct ChromeCompositor* comp)
 {
     if( !comp )
         return;
+    ToriMem_Free(ToriMem_Ui(), comp->merged);
+    comp->merged = NULL;
+    comp->merged_capacity = 0;
     ToriMem_Free(ToriMem_Ui(), comp->surface_prims);
     comp->surface_prims = NULL;
     ToriMem_Free(ToriMem_Ui(), comp->surface_pixels);
@@ -52,6 +55,26 @@ ChromeCompositor_MergedFor(
            comp->merged_panel == panel_revision;
 }
 
+/* Room for `need` merged prims (need <= CHROME_COMPOSITOR_PRIMS_MAX), grown by
+ * half again: moves the list, so no slot pointer may be held across it. */
+static void
+compositor_merged_reserve(struct ChromeCompositor* comp, int need)
+{
+    int next;
+
+    assert(need <= CHROME_COMPOSITOR_PRIMS_MAX);
+    if( need <= comp->merged_capacity )
+        return;
+    next = comp->merged_capacity ? comp->merged_capacity + comp->merged_capacity / 2 : 256;
+    if( next < need )
+        next = need;
+    if( next > CHROME_COMPOSITOR_PRIMS_MAX )
+        next = CHROME_COMPOSITOR_PRIMS_MAX;
+    comp->merged = ToriMem_Realloc(ToriMem_Ui(), comp->merged, (size_t)next * sizeof(*comp->merged));
+    assert(comp->merged);
+    comp->merged_capacity = next;
+}
+
 int
 ChromeCompositor_MergeLists(
     struct ChromeCompositor* comp,
@@ -64,6 +87,13 @@ ChromeCompositor_MergeLists(
 
     assert(comp);
     n = dbg_count < CHROME_COMPOSITOR_PRIMS_MAX ? dbg_count : CHROME_COMPOSITOR_PRIMS_MAX;
+    {
+        int const want = n + (win_count < CHROME_COMPOSITOR_PRIMS_MAX - n ? win_count
+                                                                          : CHROME_COMPOSITOR_PRIMS_MAX - n);
+        if( want == 0 )
+            return 0;
+        compositor_merged_reserve(comp, want);
+    }
     memcpy(comp->merged, dbg, (size_t)n * sizeof(*dbg));
     if( n < CHROME_COMPOSITOR_PRIMS_MAX )
     {
@@ -93,6 +123,7 @@ ChromeCompositor_MergeAppend(
     if( take > 0 )
     {
         assert(prims);
+        compositor_merged_reserve(comp, at + take);
         memcpy(&comp->merged[at], prims, (size_t)take * sizeof(*prims));
     }
     return at + (take > 0 ? take : 0);
@@ -106,6 +137,7 @@ ChromeCompositor_MergedSlot(
     assert(comp);
     assert(index >= 0);
     assert(index < CHROME_COMPOSITOR_PRIMS_MAX);
+    compositor_merged_reserve(comp, index + 1);
     return &comp->merged[index];
 }
 

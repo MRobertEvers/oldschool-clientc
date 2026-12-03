@@ -1004,6 +1004,12 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_CHROME_WIDGETS";
     case RCFIELD_MEMORY_CHROME_PRIMS:
         return "RCFIELD_MEMORY_CHROME_PRIMS";
+    case RCFIELD_MEMORY_CACHE_MODELS:
+        return "RCFIELD_MEMORY_CACHE_MODELS";
+    case RCFIELD_MEMORY_CACHE_SPRITES:
+        return "RCFIELD_MEMORY_CACHE_SPRITES";
+    case RCFIELD_MEMORY_CACHE_MAP_SQUARES:
+        return "RCFIELD_MEMORY_CACHE_MAP_SQUARES";
     case RCFIELD_CAMERA_WHEEL_STEP:
         return "RCFIELD_CAMERA_WHEEL_STEP";
     case RCFIELD_CAMERA_ZOOM_CLOSEST:
@@ -2178,6 +2184,16 @@ revconfig_item_apply_memory_field(
     else if( kind == RCFIELD_MEMORY_CHROME_PRIMS )
         (void)memory_parse_count(
             "chrome_prims", value, 1 << 20, &memory->chrome_prims, &memory->has_chrome_prims);
+    else if( kind == RCFIELD_MEMORY_CACHE_MODELS )
+        (void)memory_parse_count(
+            "cache_models", value, 1 << 20, &memory->cache_models, &memory->has_cache_models);
+    else if( kind == RCFIELD_MEMORY_CACHE_SPRITES )
+        (void)memory_parse_count(
+            "cache_sprites", value, 1 << 20, &memory->cache_sprites, &memory->has_cache_sprites);
+    else if( kind == RCFIELD_MEMORY_CACHE_MAP_SQUARES )
+        (void)memory_parse_count(
+            "cache_map_squares", value, 1 << 16, &memory->cache_map_squares,
+            &memory->has_cache_map_squares);
 }
 
 static void

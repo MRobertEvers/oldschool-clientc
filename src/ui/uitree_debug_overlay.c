@@ -2708,6 +2708,44 @@ dbg_prim_capacity(struct ToriRSChrome const* ui)
 }
 
 void
+ToriRSChrome_CopyConfig(
+    struct ToriRSChrome* dst,
+    struct ToriRSChrome const* src)
+{
+    struct ToriRSChromeWidget* widgets;
+    struct ToriRSChromePrim* prims;
+    int widget_capacity;
+    int prim_capacity;
+    void* (*storage_alloc)(size_t, void*);
+    void (*storage_free)(void*, void*);
+    void* storage_user;
+
+    assert(dst);
+    assert(src);
+    assert(dst != src);
+    widgets = dst->widgets;
+    prims = dst->prims;
+    widget_capacity = dst->widget_capacity;
+    prim_capacity = dst->prim_capacity;
+    storage_alloc = dst->storage_alloc;
+    storage_free = dst->storage_free;
+    storage_user = dst->storage_user;
+    *dst = *src;
+    dst->widgets = widgets;
+    dst->prims = prims;
+    dst->widget_capacity = widget_capacity;
+    dst->prim_capacity = prim_capacity;
+    dst->storage_alloc = storage_alloc;
+    dst->storage_free = storage_free;
+    dst->storage_user = storage_user;
+    dst->widget_count = 0;
+    dst->free_widget = -1;
+    dst->prim_count = 0;
+    dst->prim_peak = 0;
+    dst->overlay_prim_start = 0;
+}
+
+void
 ToriRSChrome_Free(struct ToriRSChrome* ui)
 {
     if( !ui )

@@ -57,7 +57,12 @@ struct ChromeCompositor
      * for both instances at once because that is the worst case it has to
      * hold.
      */
-    struct ToriRSChromePrim merged[CHROME_COMPOSITOR_PRIMS_MAX];
+    /** The merged list, grown to what a merge has needed (at most
+     *  CHROME_COMPOSITOR_PRIMS_MAX): a client that draws no chrome makes none
+     *  (it was 2.5 MB of every client at 32-bit, used or not). A slot pointer
+     *  (ChromeCompositor_MergedSlot) is good until the next merge call. */
+    struct ToriRSChromePrim* merged;
+    int merged_capacity;
     int merged_count;
     /** The build serials and wells revision the merge was made from. */
     int merged_dbg;

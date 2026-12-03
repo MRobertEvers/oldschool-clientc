@@ -354,7 +354,7 @@ exit_trace_plugin_page(struct MainHost* host)
             active >= 0 ? PluginHost_PanelWidgetCount(host->app.plugins, generation) : 0;
         TORIRS_REPORT(
             "PLUGIN_PANEL visible=%d plugin=%s view=%d generation=%u widgets=%d\n",
-            host->app.plugin_win->visible,
+            host->app.plugin_win ? host->app.plugin_win->visible : 0,
             active >= 0 ? PluginHost_Name(host->app.plugins, active) : "-",
             PluginHost_PanelView(host->app.plugins),
             generation,
@@ -379,7 +379,7 @@ exit_trace_plugin_page(struct MainHost* host)
         /* Custom rows draw through the plugin's own on_ui_draw into a
          * region the executor allotted; the region is the only native
          * record of where that painting landed. */
-        for( int i = 0; i < host->app.plugin_win->row_count; i++ )
+        for( int i = 0; host->app.plugin_win && i < host->app.plugin_win->row_count; i++ )
         {
             struct PluginPanelRow const* row = &host->app.plugin_win->rows[i];
             if( row->widget_kind != TORIRS_PANEL_WIDGET_CUSTOM || !row->custom_layout_valid )

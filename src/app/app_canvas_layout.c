@@ -695,7 +695,8 @@ App_PluginLayoutTick(struct App* app)
      * and no CS2 interface carries a plugin button. Asked once, when the host
      * has started and there is something to show; a touch client gets the
      * edge tab, a desk the sidebar. */
-    if( !app->plugins_none && !app->plugin_win->chrome_requested && app->platform_bus &&
+    /* plugins=none: no window, and the platform is never asked for one. */
+    if( app->plugin_win && !app->plugin_win->chrome_requested && app->platform_bus &&
         PluginHost_Started(app->plugins) )
     {
         (void)CmdBus_PushPluginChrome(
@@ -707,7 +708,8 @@ App_PluginLayoutTick(struct App* app)
      * full-screen world map draws its close button: on a phone the tab took
      * the tap. While the map is up the platform moves the tab aside; the
      * map's own button closes it and the tab comes back. Stated on change. */
-    if( app->plugin_win->chrome_requested && app->platform_bus && DeviceCaps_TouchUi(&app->device_caps) )
+    if( app->plugin_win && app->plugin_win->chrome_requested && app->platform_bus &&
+        DeviceCaps_TouchUi(&app->device_caps) )
     {
         uint8_t const yield = app_worldmap_surface_live(app) ? 1 : 0;
         if( yield != app->plugin_win->corner_yield )

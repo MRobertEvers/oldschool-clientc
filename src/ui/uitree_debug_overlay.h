@@ -2617,6 +2617,16 @@ struct ToriRSChrome
 void
 ToriRSChrome_Init(struct ToriRSChrome* ui);
 
+/** `*dst = *src` for everything but the tables: theme, scale, skins and the
+ *  rest of the configuration, with `dst` keeping its own storage hook,
+ *  capacities and any tables it made, and no widgets or prims (a copied count
+ *  would index tables that are `src`'s). For a second instance that must not
+ *  drift from the first (the plugin window's, from the developer chrome). */
+void
+ToriRSChrome_CopyConfig(
+    struct ToriRSChrome* dst,
+    struct ToriRSChrome const* src);
+
 /** Release what the chrome made (its widget slots and display list). A
  *  deallocator: a chrome that never made them, or was never initialised past
  *  a zero fill, is fine. ToriRSChrome_Init on a chrome that made them without

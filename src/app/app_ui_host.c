@@ -391,10 +391,11 @@ app_ui_host_publish_inputs(struct App* app)
         signature[UITREE_HOST_INPUT_OVERLAYS],
         &app->dev_overlay->ui.build_serial,
         sizeof(app->dev_overlay->ui.build_serial));
-    signature[UITREE_HOST_INPUT_OVERLAYS] = UITree_InputSignatureBytes(
-        signature[UITREE_HOST_INPUT_OVERLAYS],
-        &app->plugin_win->ui.build_serial,
-        sizeof(app->plugin_win->ui.build_serial));
+    if( app->plugin_win )
+        signature[UITREE_HOST_INPUT_OVERLAYS] = UITree_InputSignatureBytes(
+            signature[UITREE_HOST_INPUT_OVERLAYS],
+            &app->plugin_win->ui.build_serial,
+            sizeof(app->plugin_win->ui.build_serial));
     for( int domain = 0; domain < UITREE_HOST_INPUT_DOMAIN_COUNT; domain++ )
         (void)UITree_HostPublishInputSignature(
             &app->ui_host, (enum UITreeHostInputDomain)domain, signature[domain]);

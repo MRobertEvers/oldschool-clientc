@@ -35,7 +35,9 @@ app_tools_register(struct App* app)
     app_tool_hover_footprint_register(app);
     if( MapEditorConfig_IsEditorBoot(&app->cfg.map_editor) )
         app_map_editor_side_app_register(app);
-    app_plugin_window_register(app);
+    /* plugins=none: no plugin window, so no tool to open one. */
+    if( app->plugin_win )
+        app_plugin_window_register(app);
 
     /* The world-hotkeys point, in the rank its actions carry:
      *   1 spawn_player, 2 spawn_npc (spawn); 3 damage_test;

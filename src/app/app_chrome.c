@@ -77,9 +77,17 @@ app_chrome_merged_prims(
     int dbg_count = 0;
     int win_count = 0;
     struct ToriRSChromePrim const* dbg = ToriRSChrome_Prims(&app->dev_overlay->ui, &dbg_count);
-    struct ToriRSChromePrim const* win = ToriRSChrome_Prims(&app->plugin_win->ui, &win_count);
+    struct ToriRSChromePrim const* win;
 
     assert(out_count);
+    /* plugins=none: no window, no compositor -- the developer chrome's own
+     * list is the whole list. */
+    if( !app->plugin_win )
+    {
+        *out_count = dbg_count;
+        return dbg;
+    }
+    win = ToriRSChrome_Prims(&app->plugin_win->ui, &win_count);
 
     /*
      * Nothing to merge: hand the developer chrome's own array straight out, so
@@ -147,7 +155,7 @@ app_chrome_plugin_surface_present(struct App* app)
     int n;
 
     assert(app);
-    if( !app_plugin_page_surface(app, &width, &height) ||
+    if( !app->plugin_win || !app_plugin_page_surface(app, &width, &height) ||
         !app->plugin_win->sync.exec.surface_present )
         return;
     /* Before the scene exists there is nothing to raster with; the keys stay
@@ -270,8 +278,11 @@ app_chrome_skin_tile(struct App* app)
     assert(body);
     app->dev_overlay->ui.skin_tile_w = body->w;
     app->dev_overlay->ui.skin_tile_h = body->h;
-    app->plugin_win->ui.skin_tile_w = body->w;
-    app->plugin_win->ui.skin_tile_h = body->h;
+    if( app->plugin_win )
+    {
+        app->plugin_win->ui.skin_tile_w = body->w;
+        app->plugin_win->ui.skin_tile_h = body->h;
+    }
 }
 
 int
@@ -284,6 +295,11 @@ App_ChromeCanvasPercent(struct App const* app)
     win = app->plugin_win;
     if( App_MapEditorOpen(app) )
         return 100;
+    if( !win )
+    {
+        percent = app->client_scale.layout.percent;
+        return percent > 100 ? percent : 100;
+    }
     /* Bound: what it actually presents through. Not yet bound (the window
      * was never opened): what it was handed -- a DOM executor that then
      * refuses to start falls back into the canvas, and the next frame asks
@@ -314,7 +330,7 @@ App_SetChromeScaleQ(
     if( q > TORIRS_CHROME_SCALE_Q_MAX )
         q = TORIRS_CHROME_SCALE_Q_MAX;
     if( ToriRSChrome_ScaleQ(&app->dev_overlay->ui) == q &&
-        ToriRSChrome_ScaleQ(&app->plugin_win->ui) == q &&
+        (!app->plugin_win || ToriRSChrome_ScaleQ(&app->plugin_win->ui) == q) &&
         UITreeSceneBridge_ChromeScaleQ(&app->bridge) == q )
         return 0;
 
@@ -326,7 +342,8 @@ App_SetChromeScaleQ(
      * are shared, so a plugin window left at 1x would lay its rows out for a
      * face the renderer draws at 2x -- text overflowing boxes sized for a
      * smaller font, which is the exact failure SetScale exists to prevent. */
-    ToriRSChrome_SetScaleQ(&app->plugin_win->ui, q);
+    if( app->plugin_win )
+        ToriRSChrome_SetScaleQ(&app->plugin_win->ui, q);
     UITreeSceneBridge_SetChromeScaleQ(&app->bridge, q);
     app_chrome_skin_tile(app);
     app_chrome_fonts_resolve(app);
@@ -346,7 +363,7 @@ App_SetChromeTextSmooth(
     assert(app);
     smooth = smooth ? 1 : 0;
     if( ToriRSChrome_TextSmooth(&app->dev_overlay->ui) == smooth &&
-        ToriRSChrome_TextSmooth(&app->plugin_win->ui) == smooth &&
+        (!app->plugin_win || ToriRSChrome_TextSmooth(&app->plugin_win->ui) == smooth) &&
         UITreeSceneBridge_ChromeTextSmooth(&app->bridge) == smooth )
         return 0;
 
@@ -357,7 +374,8 @@ App_SetChromeTextSmooth(
      * font ids every overlay holds re-resolved. Once per move; the bake builds
      * an atlas once per (face, q) for the life of the process. */
     ToriRSChromeBake_SetTextSmooth(&app->dev_overlay->ui, smooth);
-    ToriRSChromeBake_SetTextSmooth(&app->plugin_win->ui, smooth);
+    if( app->plugin_win )
+        ToriRSChromeBake_SetTextSmooth(&app->plugin_win->ui, smooth);
     UITreeSceneBridge_SetChromeTextSmooth(&app->bridge, smooth);
     app_chrome_fonts_resolve(app);
     if( getenv("TORIRS_CHROME_DEBUG") )
@@ -401,7 +419,8 @@ App_SetChromeCheckStyle(
      * look like here" -- the same rule App_SetChromeScale keeps, and for a
      * sharper reason: the two panels are commonly on screen together. */
     ToriRSChrome_SetCheckStyle(&app->dev_overlay->ui, style);
-    ToriRSChrome_SetCheckStyle(&app->plugin_win->ui, style);
+    if( app->plugin_win )
+        ToriRSChrome_SetCheckStyle(&app->plugin_win->ui, style);
     return 1;
 }
 
@@ -480,7 +499,8 @@ app_chrome_wants_pointer(
     assert(app);
     if( ToriRSChrome_WantsPointer(&app->dev_overlay->ui, x, y) )
         return 1;
-    if( app->plugin_win->visible && app->plugin_win->exec_kind == TORIRS_CHROME_EXEC_BUFFER &&
+    if( app->plugin_win && app->plugin_win->visible &&
+        app->plugin_win->exec_kind == TORIRS_CHROME_EXEC_BUFFER &&
         !app_plugin_page_on_surface(app) &&
         ToriRSChrome_WantsPointer(&app->plugin_win->ui, x, y) )
         return 1;

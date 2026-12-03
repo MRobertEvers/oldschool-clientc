@@ -1243,8 +1243,9 @@ struct App
     struct App_DriveRing drive_events;
     /**
      * The plugin window: its chrome instance, presentation, page rows, choice
-     * pool and build stamps. Allocated by App_Init, freed by App_Shutdown,
-     * never NULL in between. @see plugin/plugin_panel.h.
+     * pool and build stamps. Allocated by App_Init, freed by App_Shutdown;
+     * NULL for the whole session under plugins=none (`plugins_none`), and every
+     * caller that reaches it tests that. @see plugin/plugin_panel.h.
      */
     struct PluginPanel* plugin_win;
     /** `plugins=none` (or TORIRS_PLUGINS=none): no plugin registered, builtins
@@ -1253,7 +1254,9 @@ struct App
     /**
      * The merged chrome display list, the plugin page's surface picture and
      * the renderer that draws plugin chrome. Allocated by App_Init, freed by
-     * App_Shutdown, never NULL in between. @see ui/chrome_compositor.h.
+     * App_Shutdown; NULL for the whole session under plugins=none, like
+     * plugin_win -- it only ever merges or draws the plugin window's prims.
+     * @see ui/chrome_compositor.h.
      */
     struct ChromeCompositor* chrome_compositor;
     /**

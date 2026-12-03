@@ -836,7 +836,9 @@ app_drain_command(
         }
         case TORIRS_CMD_PLUGIN_CHROME_TOGGLE:
             assert(header.length == 0);
-            app_plugin_window_set_open(app, !app->plugin_win->visible);
+            /* plugins=none: there is no window to toggle. */
+            if( app->plugin_win )
+                app_plugin_window_set_open(app, !app->plugin_win->visible);
             break;
         /*
          * Host commands. Each is the same call the equivalent TORIRS_SIM_*
@@ -2162,7 +2164,9 @@ app_frame_begin(
      * editor for the same reason it runs before the map editor: whoever is
      * open drains the shared activation latch, so order decides who sees a
      * click first. This one only takes activations it owns. */
-    app_plugin_panel_tick(app, input);
+    /* plugins=none: no window to tick. */
+    if( app->plugin_win )
+        app_plugin_panel_tick(app, input);
     /* The dev panels next (the loc editor's among them), same reasoning --
      * and they have to run before anything downstream reads the frame claim
      * for click-to-walk. */
