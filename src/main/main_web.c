@@ -91,7 +91,7 @@ torirs_cmdbus_push_bytes(
     const uint8_t* data,
     int length)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     /* cmdring.h's header, restated as offsets rather than as the struct,
      * because what crosses is a byte layout and reading it as one is what makes
      * the two implementations agree. */
@@ -166,7 +166,7 @@ torirs_cmdbus_push_bytes(
 EMSCRIPTEN_KEEPALIVE void
 torirs_web_text_input(char const* text)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     unsigned char const* scan = (unsigned char const*)text;
 
     assert(text);
@@ -198,7 +198,7 @@ torirs_web_text_input(char const* text)
 EMSCRIPTEN_KEEPALIVE void
 torirs_web_key(int which)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     int const key = which == 1 ? TORIRSK_RETURN : TORIRSK_BACKSPACE;
     int const osrs = LibToriRS_OsrsKeyFromVk(which == 1 ? TORIRS_VK_ENTER : TORIRS_VK_BACKSPACE);
 
@@ -253,7 +253,7 @@ int web_pump_armed;
 EMSCRIPTEN_KEEPALIVE int
 torirs_web_io_pump(void)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     if( !web_pump_armed )
         return 0;
     App_PumpAsync(&host->app, 0);
@@ -298,7 +298,7 @@ MainWeb_VisibilityChanged(
     EmscriptenVisibilityChangeEvent const* event,
     void* user)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     (void)event_type;
     (void)user;
     assert(event);
@@ -328,7 +328,7 @@ MainWeb_VisibilityChanged(
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_set_unlocked(int unlocked)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
     NetTransport_ReplaySetUnlocked(host->sock, unlocked);
@@ -341,7 +341,7 @@ torirs_replay_set_unlocked(int unlocked)
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_set_speed(int speed_milli)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
     if( speed_milli < NET_TRANSPORT_REPLAY_SPEED_MIN || speed_milli > NET_TRANSPORT_REPLAY_SPEED_MAX )
@@ -358,7 +358,7 @@ torirs_replay_set_speed(int speed_milli)
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_seek(int tick)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
     NetTransport_ReplaySeek(host->sock, tick);
@@ -369,7 +369,7 @@ torirs_replay_seek(int tick)
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_step(int ticks)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
     NetTransport_ReplayStep(host->sock, ticks);
@@ -380,7 +380,7 @@ torirs_replay_step(int ticks)
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_hold(void)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
     NetTransport_ReplayHold(host->sock);
@@ -390,7 +390,7 @@ torirs_replay_hold(void)
 EMSCRIPTEN_KEEPALIVE int
 torirs_replay_run(void)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return 0;
     NetTransport_ReplayRun(host->sock);
@@ -403,7 +403,7 @@ torirs_replay_run(void)
 EMSCRIPTEN_KEEPALIVE char*
 torirs_replay_status_json(void)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     struct NetTransportReplayStatus st;
     char* json;
     int const cap = 512;
@@ -430,7 +430,7 @@ torirs_replay_status_json(void)
 EMSCRIPTEN_KEEPALIVE char*
 torirs_replay_timeline_json(void)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     if( !host->sock || !NetTransport_IsReplay(host->sock) )
         return NULL;
     return NetTransport_ReplayTimelineJson(host->sock);
@@ -441,7 +441,7 @@ torirs_replay_timeline_json(void)
 EMSCRIPTEN_KEEPALIVE char*
 torirs_telemetry_json(void)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     return ToriRS_BootTelemetry_Json(&host->app.frame_runner, &host->app.packet_runner);
 }
 
@@ -465,7 +465,7 @@ torirs_mem_tree_json(void)
 EMSCRIPTEN_KEEPALIVE int
 torirs_web_renderer_request(int value)
 {
-    struct MainHost* host = &main_host;
+    struct MainHost* host = main_host;
     if( host->app.host.renderer_active < 0 || value < RS_CS2_RENDERER_LAUNCH_DEFAULT ||
         value > RS_CS2_RENDERER_MAX )
         return 0;

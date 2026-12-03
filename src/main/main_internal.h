@@ -517,11 +517,13 @@ struct MainRenderer
 /*
  * The client process: everything main() builds and the frame loop reads.
  *
- * There is one, main_host (main.c). It lives in static storage because the
- * browser unwinds main()'s stack and then calls the loop back a frame at a
- * time (emscripten_set_main_loop_arg); everything else is handed a pointer to
- * it. Only the entry points the platform calls with no context -- main, the
- * JS exports, signal and IO callbacks -- name main_host itself.
+ * There is one, main_host (main.c): allocated by main() before anything
+ * else, not held in static storage -- 2.6 MB of .bss that every process image
+ * carried, whatever it ran. It is a heap block rather than main()'s local
+ * because the browser unwinds main()'s stack and then calls the loop back a
+ * frame at a time (emscripten_set_main_loop_arg); everything else is handed a
+ * pointer to it. Only the entry points the platform calls with no context --
+ * main, the JS exports, signal and IO callbacks -- name main_host itself.
  */
 struct MainHost
 {
@@ -572,7 +574,7 @@ struct MainHost
     struct BootManifest boot_manifest;
 };
 
-extern struct MainHost main_host;
+extern struct MainHost* main_host;
 
 /*
  * One iteration of the frame loop: what MainFrame_Step's phases hand each

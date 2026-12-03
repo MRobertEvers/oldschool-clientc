@@ -4,7 +4,7 @@
  * runs main() again in the same process (activity recreation, the renderer
  * switch's restart), and the second run must not start from the first run's
  * leftovers. */
-struct MainHost main_host;
+struct MainHost* main_host;
 
 static void
 main_host_defaults(struct MainHost* host)
@@ -118,12 +118,12 @@ main_stderr_flush_on_signal(int sig)
 }
 #endif
 
-int
-main(
+static int
+main_run(
+    struct MainHost* host,
     int argc,
     char** argv)
 {
-    struct MainHost* host = &main_host;
     int preview_width = 0;
     int preview_height = 0;
     int rc;
@@ -254,7 +254,7 @@ main(
 #if defined(__EMSCRIPTEN__)
     /* Hand the loop to requestAnimationFrame and never return: the browser
      * drives MainFrame_Step from here on, and the stack below this point
-     * is unwound (which is why main_host is in static storage).
+     * is unwound (which is why main_host is a heap block, not a local).
      * Shutdown happens in MainWeb_Tick when the step says stop. */
 #if defined(TORIRS_PLATFORM_WEB)
     /* Before the unwind, not after: there is no "after". */
@@ -292,4 +292,29 @@ main(
      * included. */
     return host->quest.quest_exit_pending ? host->quest.quest_exit_code
                                           : (host->harness.sim_ready_failed ? 1 : 0);
+}
+
+int
+main(
+    int argc,
+    char** argv)
+{
+    int rc;
+
+    /* The process's root object, made before ToriMem exists (ToriMem_Init
+     * runs inside main_run) and read after ToriMem_Shutdown has ended every
+     * group (the exit code), so it is not one of ToriMem's blocks. Made per
+     * run: Android runs main() again in the same process. */
+    assert(!main_host);
+    /* torimem-bare: the process root; it outlives ToriMem at both ends */
+    main_host = calloc(1, sizeof(*main_host));
+    assert(main_host);
+    rc = main_run(main_host, argc, argv);
+    /* On the web main_run hands the loop to the browser and never returns
+     * here while the client runs; every return that does reach here has
+     * finished with the host. */
+    /* torimem-bare: the process root, made above */
+    free(main_host);
+    main_host = NULL;
+    return rc;
 }
