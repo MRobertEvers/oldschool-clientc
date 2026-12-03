@@ -31,8 +31,9 @@
  * ## The world
  *
  * One atlas, bound once per pass. A vertex carries its face's LOCAL texture
- * coordinate and a four-byte word saying which tile and how the texture
- * scrolls; the fragment shader wraps, clamps and maps that into the tile.
+ * coordinate and which tile (the Sailing vertex also a four-byte word saying
+ * how the texture scrolls; the others read the tile's scroll from the table);
+ * the fragment shader wraps, clamps and maps that into the tile.
  * The clamp to [0.008, 0.992] and the unconditional fract() on v are the
  * GL3 formula verbatim, and the tile margin is what keeps a
  * linear-interpolated coordinate from sampling the neighbouring tile.
@@ -85,32 +86,44 @@
     "    uvec4 u_tile_anim[32];\n" \
     "};\n" \
     "#define u_clock (u_clock_pad.x)\n" \
-    "vec2 es3_tile_anim(uvec4 info) {\n" \
-    "    if (info.z != 255u || info.w != 255u) return (vec2(info.zw) - 128.0) * (1.0 / 128.0);\n" \
-    "    uint tile = info.y * 16u + info.x;\n" \
+    "vec2 es3_cell_anim(uint tile) {\n" \
     "    uint word = u_tile_anim[tile >> 3u][(tile >> 1u) & 3u];\n" \
     "    uint pair = (word >> ((tile & 1u) * 16u)) & 65535u;\n" \
     "    return (vec2(float(pair & 255u), float(pair >> 8u)) - 128.0) * (1.0 / 128.0);\n" \
+    "}\n" \
+    "vec2 es3_tile_anim(uvec4 info) {\n" \
+    "    if (info.z != 255u || info.w != 255u) return (vec2(info.zw) - 128.0) * (1.0 / 128.0);\n" \
+    "    return es3_cell_anim(info.y * 16u + info.x);\n" \
     "}\n"
 
+/*
+ * The painter's and the depth renderer's world vertex: the 16-byte one the
+ * WebGL1 / GLES2 renderer bakes (struct TRSPK_VertexGLES2V16, gles2/
+ * gles2_os1_vertex.h). a_pos is x, y, z and the atlas tile (row * 16 + col,
+ * 0 the white one) as four int16 read as INTEGERS (glVertexAttribIPointer),
+ * so the position reaches the matrix as the exact integer it was baked from;
+ * a_texcoord is the face's local texcoord in s3.11 (GL_SHORT, unnormalized).
+ * No vertex carries its scroll: it is the tile's, from u_tile_anim (tile 0 is
+ * never a texture's and stays still), as on the ES2 lane.
+ */
 static const char* const es3_world_vertex_shader =
     ES3_VERTEX_PREAMBLE
-    "layout(location = 0) in vec3 a_position;\n"
+    "layout(location = 0) in ivec4 a_pos;\n"
     "layout(location = 1) in vec2 a_texcoord;\n"
     "layout(location = 2) in vec4 a_color;\n"
-    "layout(location = 3) in uvec4 a_texinfo;\n"
     ES3_WORLD_BLOCK
     "out vec4 v_color;\n"
     "out vec2 v_texcoord;\n"
     "out vec2 v_tile;\n"
     "out vec2 v_wrap;\n"
     "void main() {\n"
-    "    gl_Position = u_matrix * vec4(a_position, 1.0);\n"
+    "    gl_Position = u_matrix * vec4(vec3(a_pos.xyz), 1.0);\n"
     "    v_color = a_color;\n"
-    "    vec2 anim = es3_tile_anim(a_texinfo);\n"
-    "    v_texcoord = a_texcoord + u_clock * anim;\n"
+    "    uint tile = uint(a_pos.w) & 255u;\n"
+    "    vec2 anim = es3_cell_anim(tile);\n"
+    "    v_texcoord = a_texcoord * (1.0 / 2048.0) + u_clock * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
-    "    v_tile = vec2(a_texinfo.xy) * " ES3_SHADER_ATLAS_CELL ";\n"
+    "    v_tile = vec2(float(tile & 15u), float(tile >> 4u)) * " ES3_SHADER_ATLAS_CELL ";\n"
     "}\n";
 
 #define ES3_WORLD_FRAGMENT_IN \

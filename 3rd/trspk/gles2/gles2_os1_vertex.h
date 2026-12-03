@@ -64,7 +64,9 @@ struct TRSPK_VertexGLES2Os1
  *
  * No 3-component 16-bit attribute: ANGLE's D3D11 binds none and would
  * convert the buffer on the CPU. Every attribute offset is a multiple of 4.
- * The OS1 vertex above stays for the WebGL2 / GLES3 painter and depth passes.
+ * The WebGL2 / GLES3 painter and depth lanes bake this vertex too (read as
+ * integers there, es3_specify_world_layout_os1); the OS1 vertex above is
+ * left to tools/perf's bake-chain replay and the trspk tests.
  */
 struct TRSPK_VertexGLES2V16
 {

@@ -207,7 +207,7 @@ es3p_emit_model(
      */
     if( !es3_binding_cpu_source(
             renderer, placement->binding, &source_vbo, &source_triangles) ||
-        source_vbo->format != TRSPK_VERTEX_FORMAT_GLES2_OS1 )
+        source_vbo->format != TRSPK_VERTEX_FORMAT_GLES2_V16 )
         return;
     (void)source_triangles;
     if( placement->chunk_base > source_vbo->vertex_count )

@@ -93,15 +93,17 @@
  * What it deliberately does NOT use: any extension (the build turns
  * emscripten's automatic extension enablement off, as the WebGL1 lane does),
  * transform feedback, instancing, texture arrays, or 3D textures. The bake
- * pipeline is shared with the GLES2 renderer down to the 28-byte vertex
- * (TRSPK_VertexGLES2Os1, 3rd/trspk/gles2/gles2_os1_vertex.h), so a fix to a bake
- * lands on both lanes; only the GL layer differs.
+ * pipeline is shared with the GLES2 renderer down to the 16-byte vertex
+ * (TRSPK_VertexGLES2V16, 3rd/trspk/gles2/gles2_os1_vertex.h), so a fix to a bake
+ * lands on both lanes; only the GL layer differs (here the position and tile
+ * are read as integers, glVertexAttribIPointer).
  *
  * ## One atlas, one texture bind per pass
  *
  * Every world texture -- scrolling ones included -- lives in the single
- * 2048x2048 atlas. Which tile a face samples and how it scrolls travel with
- * the vertex (TRSPK_VertexGLES2Os1), and the fragment shader wraps and clamps the
+ * 2048x2048 atlas. Which tile a face samples travels with the vertex
+ * (TRSPK_VertexGLES2V16), how it scrolls with the tile (the scroll table,
+ * u_tile_anim), and the fragment shader wraps and clamps the
  * local coordinate into the tile per fragment. So the world pass binds the
  * atlas once, the index stream is never split by texture, and the draw loop
  * has exactly two reasons to issue a new draw call: a page change, and the
@@ -236,9 +238,9 @@ struct TRSPK_PoseKey;
  * world build or the frame stream".
  */
 /* The pool's arena on this lane (caps.arena_pages): 4 pages -- 4 MiB at the
- * 16-byte Post-TFA world vertex, 8 MiB at os235's 32 B, 7 MiB at the ES2
- * format's 28 B (13 MiB at the old 52 B: 3.6 ms to make on an Iris Xe, ANGLE
- * Vulkan; 8 pages measured 6.3 ms). Kept at 4 pages: the pool's step budget
+ * 16-byte world vertex (Post-TFA common, and the painter's and depth
+ * renderer's), 8 MiB at os235's 32 B (7 MiB at the old 28 B, 13 MiB at
+ * 52 B: 3.6 ms to make on an Iris Xe, ANGLE Vulkan; 8 pages measured 6.3 ms). Kept at 4 pages: the pool's step budget
  * is in bytes (TRSPK_BAKE_POOL_STEP_BYTES), so smaller arenas cost no more
  * frames; the part-filled last arena of a build wastes at most 4 MiB, not 8;
  * and the floor and its shrink move in finer steps. */
@@ -267,8 +269,9 @@ es3_binding_is_static_page(uint32_t binding)
 {
     return binding >= ES3_STATIC_PAGE_BINDING && binding < ES3_WORLD_BINDING;
 }
-/* The painter path's frame stream: a ~40k-vertex world at 28 bytes. */
-#define ES3_FRAME_STREAM_INIT_BYTES (49152u * 28u)
+/* The painter path's frame stream: a ~40k-vertex world at 16 bytes (the
+ * Sailing lane's 32 B vertex grows it on first use). */
+#define ES3_FRAME_STREAM_INIT_BYTES (49152u * 16u)
 
 /* Attribute locations, the same in every program. */
 #define ES3_ATTRIB_POSITION 0u
@@ -702,7 +705,7 @@ struct TRSPK_Renderer_ES3
     struct ES3Os241TfaWorld* os241tfa;
 
     /* The retained world vertex, fixed when the handle is made
-     * (TRSPK_Renderer_ES3_New: TRSPK_VERTEX_FORMAT_GLES2_OS1; _NewOs235Sailing:
+     * (TRSPK_Renderer_ES3_New: TRSPK_VERTEX_FORMAT_GLES2_V16; _NewOs235Sailing:
      * ES3_OS235SAILING; _NewOs241Tfa: ES3_OS241TFA). Every arena,
      * build and stream of the handle is in it, and `vertex_size` is its
      * stride. */
@@ -1756,8 +1759,9 @@ es3_bake_face_atlas(
     struct ES3FaceAtlas* out);
 
 /*
- * Write one posed model into `vbo` at `vertex_base`, in the os1 vertex: the
- * painter's and the depth renderer's bake.
+ * Write one posed model into `vbo` at `vertex_base`, in the os1 lane's
+ * vertex (the 16-byte TRSPK_VertexGLES2V16): the painter's and the depth
+ * renderer's bake.
  *
  * `ordered_painter` says the caller is writing an ACTOR into the frame
  * stream in `face_order`'s order -- the painter renderer's one case, and

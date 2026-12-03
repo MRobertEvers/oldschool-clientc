@@ -109,8 +109,22 @@ _Static_assert(
     ES3_ATLAS_COLS* ES3_ATLAS_COLS == ES3_ATLAS_SLOTS,
     "the slot count is the grid squared");
 _Static_assert(
-    sizeof(struct TRSPK_VertexGLES2Os1) == 28u,
+    sizeof(struct TRSPK_VertexGLES2V16) == 16u,
     "the world vertex layout is what the attribute pointers describe");
+/* The painter's and depth renderer's 16-byte vertex is specified by the
+ * Post-TFA common vertex's attribute pointers (es3_specify_world_layout_os1):
+ * the two are the same bytes, only the fourth int16 means something else. */
+_Static_assert(
+    sizeof(struct TRSPK_VertexGLES2V16) == sizeof(struct TRSPK_VertexES3Os241Tfa), "the 16-byte vertices: one stride");
+_Static_assert(offsetof(struct TRSPK_VertexGLES2V16, position) == offsetof(struct TRSPK_VertexES3Os241Tfa, position),
+    "the 16-byte vertices: x y z at one offset");
+_Static_assert(offsetof(struct TRSPK_VertexGLES2V16, tile) == offsetof(struct TRSPK_VertexES3Os241Tfa, position[3]),
+    "the 16-byte vertices: the tile is the fourth short of the position attribute");
+_Static_assert(offsetof(struct TRSPK_VertexGLES2V16, rgba) == offsetof(struct TRSPK_VertexES3Os241Tfa, rgba),
+    "the 16-byte vertices: the colour at one offset");
+_Static_assert(offsetof(struct TRSPK_VertexGLES2V16, texcoord) == offsetof(struct TRSPK_VertexES3Os241Tfa, texcoord),
+    "the 16-byte vertices: the texcoord at one offset");
+_Static_assert(ES3_ATLAS_SLOTS <= 256u, "an atlas tile fits the 16-byte vertex's tile byte");
 _Static_assert(
     sizeof(struct TRSPK_VertexES3Os235Sailing) == 32u,
     "the Sailing OSRS world vertex layout is what the attribute pointers describe");
@@ -2138,7 +2152,7 @@ es3_bake_layout(enum TRSPK_VertexFormat format)
         return "16B i16x4 un8x4 i16x2 + projector 32B i16x4 un8x4 i16x4 i16x4 i16x2 STATIC";
     if( format == TRSPK_VERTEX_FORMAT_ES3_OS235SAILING )
         return "32B f32x3 un8x4 f32x2 u8x4 i8x1 STATIC";
-    return "28B f32x3 un8x4 f32x2 u8x4 STATIC";
+    return "16B i16x4 un8x4 i16x2 STATIC";
 }
 
 #if TORIRS_BAKE_PROFILING
@@ -2448,14 +2462,15 @@ es3_bake_face_atlas(
 
 /*
  * Bake one model pose into `vbo` at `vertex_base`, three vertices per face,
- * in the os1 vertex (TRSPK_VERTEX_FORMAT_GLES2_OS1): the painter's and the
- * depth renderer's.
+ * in the 16-byte vertex the WebGL1 / GLES2 renderer bakes
+ * (TRSPK_VERTEX_FORMAT_GLES2_V16): the painter's and the depth renderer's.
  *
  * Every texture decision is made here, once: the atlas slot (reserved even
  * when the texture is still loading, so the vertex already names the tile the
- * upload will fill), the tile bytes, the scroll bytes, and the colour in RGBA
- * byte order. The vertex keeps its LOCAL uv; the fragment shader wraps and
- * clamps it into the tile.
+ * upload will fill), the tile's scroll (the scroll table), and the colour in
+ * RGBA byte order. The vertex keeps its LOCAL uv in s3.11; the fragment shader
+ * wraps and clamps it into the tile. The writer asserts what the 16 bytes
+ * assume: an integer position inside int16, a texcoord inside s3.11.
  */
 bool
 es3_bake_pose_vertices_os1(
@@ -2531,6 +2546,7 @@ es3_bake_pose_vertices_os1(
         uint32_t face_index = face_order ? (uint32_t)face_order[order_index] : order_index;
         uint32_t vertex = vertex_base + order_index * 3u;
         struct ES3FaceAtlas atlas;
+        uint8_t tile;
         bool baked = false;
         if( face_index < (uint32_t)face_count )
         {
@@ -2562,45 +2578,9 @@ es3_bake_pose_vertices_os1(
                         triangles,
                         trspk_triangles_index_from_vertex(vertex),
                         ES3_TRIANGLE_UNTEXTURED);
-                trspk_vbo_write_vertex_gles2_os1(
-                    vbo,
-                    vertex,
-                    0.0f,
-                    0.0f,
-                    0.0f,
-                    0u,
-                    0.5f,
-                    0.5f,
-                    0u,
-                    0u,
-                    TRSPK_VERTEX_GLES2_ANIM_STILL,
-                    TRSPK_VERTEX_GLES2_ANIM_STILL);
-                trspk_vbo_write_vertex_gles2_os1(
-                    vbo,
-                    vertex + 1u,
-                    0.0f,
-                    0.0f,
-                    0.0f,
-                    0u,
-                    0.5f,
-                    0.5f,
-                    0u,
-                    0u,
-                    TRSPK_VERTEX_GLES2_ANIM_STILL,
-                    TRSPK_VERTEX_GLES2_ANIM_STILL);
-                trspk_vbo_write_vertex_gles2_os1(
-                    vbo,
-                    vertex + 2u,
-                    0.0f,
-                    0.0f,
-                    0.0f,
-                    0u,
-                    0.5f,
-                    0.5f,
-                    0u,
-                    0u,
-                    TRSPK_VERTEX_GLES2_ANIM_STILL,
-                    TRSPK_VERTEX_GLES2_ANIM_STILL);
+                trspk_vbo_write_vertex_gles2_v16(vbo, vertex, 0.0f, 0.0f, 0.0f, 0u, 0.5f, 0.5f, 0u);
+                trspk_vbo_write_vertex_gles2_v16(vbo, vertex + 1u, 0.0f, 0.0f, 0.0f, 0u, 0.5f, 0.5f, 0u);
+                trspk_vbo_write_vertex_gles2_v16(vbo, vertex + 2u, 0.0f, 0.0f, 0.0f, 0u, 0.5f, 0.5f, 0u);
             }
             continue;
         }
@@ -2632,48 +2612,19 @@ es3_bake_pose_vertices_os1(
         }
 #endif
         es3_bake_face_atlas(renderer, &face, &atlas);
+        /* The 16-byte vertex names its atlas tile as one slot number; the
+         * scroll bytes are the tile's (es3_bake_face_atlas set the table),
+         * never the vertex's. */
+        tile = (uint8_t)(atlas.tile_row * ES3_ATLAS_COLS + atlas.tile_col);
 
         if( !ordered_painter )
             trspk_triangles_set(triangles, trspk_triangles_index_from_vertex(vertex), atlas.config);
-        trspk_vbo_write_vertex_gles2_os1(
-            vbo,
-            vertex,
-            face.wx_a,
-            face.wy_a,
-            face.wz_a,
-            es3_argb_to_rgba_bytes(face.argb_a),
-            atlas.u[0],
-            atlas.v[0],
-            atlas.tile_col,
-            atlas.tile_row,
-            atlas.anim_u,
-            atlas.anim_v);
-        trspk_vbo_write_vertex_gles2_os1(
-            vbo,
-            vertex + 1u,
-            face.wx_b,
-            face.wy_b,
-            face.wz_b,
-            es3_argb_to_rgba_bytes(face.argb_b),
-            atlas.u[1],
-            atlas.v[1],
-            atlas.tile_col,
-            atlas.tile_row,
-            atlas.anim_u,
-            atlas.anim_v);
-        trspk_vbo_write_vertex_gles2_os1(
-            vbo,
-            vertex + 2u,
-            face.wx_c,
-            face.wy_c,
-            face.wz_c,
-            es3_argb_to_rgba_bytes(face.argb_c),
-            atlas.u[2],
-            atlas.v[2],
-            atlas.tile_col,
-            atlas.tile_row,
-            atlas.anim_u,
-            atlas.anim_v);
+        trspk_vbo_write_vertex_gles2_v16(vbo, vertex, face.wx_a, face.wy_a, face.wz_a,
+            es3_argb_to_rgba_bytes(face.argb_a), atlas.u[0], atlas.v[0], tile);
+        trspk_vbo_write_vertex_gles2_v16(vbo, vertex + 1u, face.wx_b, face.wy_b, face.wz_b,
+            es3_argb_to_rgba_bytes(face.argb_b), atlas.u[1], atlas.v[1], tile);
+        trspk_vbo_write_vertex_gles2_v16(vbo, vertex + 2u, face.wx_c, face.wy_c, face.wz_c,
+            es3_argb_to_rgba_bytes(face.argb_c), atlas.u[2], atlas.v[2], tile);
     }
     /* Once for the model rather than three times per face -- and as a RANGE,
      * because this model is the only part of a shared retained buffer that
@@ -2687,12 +2638,12 @@ es3_bake_pose_vertices_os1(
         /* Verify the entire ordered direct stream, including placeholders,
          * against the generic final vertex writer above. The normal fast
          * return is suppressed in this diagnostic so both paths execute. */
-        size_t bytes = (size_t)written_count * 3u * sizeof(struct TRSPK_VertexGLES2Os1);
-        struct TRSPK_VertexGLES2Os1* direct = ToriMem_Alloc(ToriMem_Renderer(), bytes ? bytes : 1u);
+        size_t bytes = (size_t)written_count * 3u * sizeof(struct TRSPK_VertexGLES2V16);
+        struct TRSPK_VertexGLES2V16* direct = ToriMem_Alloc(ToriMem_Renderer(), bytes ? bytes : 1u);
         /* This renderer declines the packed encoder, so the generic writer
          * above IS the answer; the comparison below is against itself and is
          * kept only so the diagnostic builds on every lane. */
-        trspk_toridraw_gles2_untextured(
+        trspk_toridraw_gles2v16_untextured(
             full_model, face_order, written_count, world_xyz, direct);
         if( memcmp(direct, trspk_vbo_span(vbo, vertex_base, written_count * 3u), bytes) )
         {
@@ -3064,16 +3015,18 @@ es3_reserve_model_indices(struct TRSPK_Renderer_ES3* renderer, uint32_t needed)
 
 /*
  * The world vertex layouts, specified into whatever VAO is bound, one per
- * vertex: os1 (the painter's and the depth renderer's), os235sailing (os1 and
- * the face's depth bias), os241tfa (that and the face's texture projector).
+ * vertex: os1 (the painter's and the depth renderer's: the 16-byte vertex,
+ * read as the Post-TFA common one is), os235sailing (the old 28-byte float
+ * vertex and the face's depth bias), os241tfa (16-byte common, 32-byte
+ * projector).
  *
  * Offsets are from the start of the buffer and never move: an index is
  * 32-bit and reaches the whole buffer, so nothing here is re-pointed to
  * select a page the way the ES2 renderer's binder is. The tile/scroll word
  * is read with glVertexAttribIPointer -- the shader receives a uvec4 and
  * does no de-normalising multiply -- which is a GLES3 entry point with no
- * ES2 equivalent. The three vertices begin with the same 28 bytes, so their
- * first four attributes are one function at three strides.
+ * ES2 equivalent. os235sailing begins with the old 28-byte float vertex, whose
+ * four attributes are es3_specify_world_layout_common.
  */
 static void
 es3_specify_world_layout_common(uint32_t byte_offset, GLsizei stride)
@@ -3125,12 +3078,6 @@ es3_specify_world_bias(uint32_t byte_offset, GLsizei stride)
 }
 
 static void
-es3_specify_world_layout_os1(uint32_t byte_offset)
-{
-    es3_specify_world_layout_common(byte_offset, (GLsizei)sizeof(struct TRSPK_VertexGLES2Os1));
-}
-
-static void
 es3_specify_world_layout_os235sailing(uint32_t byte_offset)
 {
     GLsizei const stride = (GLsizei)sizeof(struct TRSPK_VertexES3Os235Sailing);
@@ -3165,6 +3112,17 @@ es3_specify_world_layout_os241tfa(uint32_t byte_offset)
     glDisableVertexAttribArray(ES3_ATTRIB_PROJECTOR_A);
     glDisableVertexAttribArray(ES3_ATTRIB_PROJECTOR_B);
     glDisableVertexAttribArray(ES3_ATTRIB_PROJECTOR_C);
+}
+
+/* The painter's and the depth renderer's 16-byte vertex (struct
+ * TRSPK_VertexGLES2V16): the common vertex's bytes, read the same way -- x, y,
+ * z and the tile as one 4 x int16 integer attribute, RGBA8, the s3.11
+ * texcoord (static-asserted alike at the top of this file). Its program
+ * declares no projector, so the disabled projector attributes are not read. */
+static void
+es3_specify_world_layout_os1(uint32_t byte_offset)
+{
+    es3_specify_world_layout_os241tfa(byte_offset);
 }
 
 /* The PROJECTOR vertex: its ten int16 as short4 + short4 + short2 (every one a
@@ -4025,7 +3983,7 @@ es3_renderer_new(
     assert(width > 0);
     assert(height > 0);
     assert(name);
-    assert(format == TRSPK_VERTEX_FORMAT_GLES2_OS1 || format == TRSPK_VERTEX_FORMAT_ES3_OS235SAILING ||
+    assert(format == TRSPK_VERTEX_FORMAT_GLES2_V16 || format == TRSPK_VERTEX_FORMAT_ES3_OS235SAILING ||
            format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA);
     renderer = (struct TRSPK_Renderer_ES3*)ToriMem_Calloc(ToriMem_Renderer(), 1u, sizeof(*renderer));
     assert(renderer);
@@ -4122,7 +4080,7 @@ TRSPK_Renderer_ES3_New(
     int height,
     char const* name)
 {
-    return es3_renderer_new(width, height, name, TRSPK_VERTEX_FORMAT_GLES2_OS1);
+    return es3_renderer_new(width, height, name, TRSPK_VERTEX_FORMAT_GLES2_V16);
 }
 
 struct TRSPK_Renderer_ES3*
