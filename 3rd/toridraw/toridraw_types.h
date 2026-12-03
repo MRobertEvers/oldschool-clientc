@@ -1201,6 +1201,14 @@ struct ToriDraw_Scene
     int tmp_face_order_count;
 
     struct ToriDraw_EventQueue event_queue;
+    /* No renderer that reads resource loads is running (Soft3D reads the
+     * scene directly): model, animation, texture and world-batch events are
+     * not queued. A retained renderer brought up later asks for the scene
+     * whole (ToriDraw_SceneReemitRendererLoads), so nothing is lost -- and a
+     * world load no longer queues ~42,000 events (3.5 MB at 32-bit) that
+     * nothing reads. Zero (calloc) is "on", the old behaviour.
+     * @see ToriDraw_SceneSetRendererResources. */
+    bool renderer_resources_off;
     struct ToriDraw_Map* models_hmap;
     struct ToriDraw_Map* animation_hmap;
     /* Every id animation_hmap has gained, in the order it gained them

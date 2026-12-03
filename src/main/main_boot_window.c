@@ -202,6 +202,8 @@ MainBoot_Window(struct MainHost* host)
             }
         }
         host->renderer.active = host->renderer.launch;
+        /* Soft3D reads the scene directly: no resource loads queued for it. */
+        ToriDraw_SceneSetRendererResources(host->app.scene, !MainRenderer_IsSoftware(host->renderer.active));
         MainRenderer_Publish(host);
         /* REPORT: which renderer a run drew with is the first question about
          * any frame it produced, and optimized builds compile TORIRS_LOG out. */

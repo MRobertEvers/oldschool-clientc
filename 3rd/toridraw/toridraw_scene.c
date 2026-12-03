@@ -216,6 +216,9 @@ td_scene_emit(
     assert(scene);
     if( scene->event_queue.count >= TORIDRAW_SCENE_EVENT_QUEUE_MAX_SIZE )
         return;
+    /* Nothing running reads these (ToriDraw_SceneSetRendererResources). */
+    if( scene->renderer_resources_off && kind != TORIDRAW_EVENT_SCENE_RESET )
+        return;
 
     memset(&event, 0, sizeof(event));
     event.kind = kind;
@@ -3176,6 +3179,15 @@ td_scene_reemit_tracks(
         if( scene->event_queue.count > before )
             scene->event_queue.events[scene->event_queue.count - 1].anim_index = anim_index;
     }
+}
+
+void
+ToriDraw_SceneSetRendererResources(
+    struct ToriDraw_Scene* scene,
+    bool on)
+{
+    assert(scene);
+    scene->renderer_resources_off = !on;
 }
 
 void

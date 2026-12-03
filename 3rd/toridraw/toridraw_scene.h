@@ -1151,6 +1151,17 @@ ToriDraw_SceneBatchBuilding(struct ToriDraw_Scene const* scene);
 void
 ToriDraw_SceneReemitRendererLoads(struct ToriDraw_Scene* scene);
 
+/**
+ * Say whether a renderer that reads resource loads is running. Off: the
+ * model, animation, texture and world-batch events are not queued (sprites,
+ * fonts, sounds and the scene reset still are). Set it ON before
+ * ToriDraw_SceneReemitRendererLoads when a retained renderer comes up.
+ */
+void
+ToriDraw_SceneSetRendererResources(
+    struct ToriDraw_Scene* scene,
+    bool on);
+
 struct ToriDraw_EventQueue*
 ToriDraw_SceneEvents(struct ToriDraw_Scene* scene);
 

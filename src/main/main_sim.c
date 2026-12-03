@@ -546,6 +546,7 @@ static struct MainSimKnob const main_sim_knobs[] = {
     { { "TORIRS_SIM_CMD" }, MainSim_Cmd },
     { { "TORIRS_SIM_SAFE_AREA" }, MainSim_SafeArea },
     { { "TORIRS_SIM_SONG" }, MainSim_Song },
+    { { "TORIRS_SIM_RENDERER" }, MainSim_Renderer },
     { { "TORIRS_SIM_KEYHOLD_FRAME", "TORIRS_SIM_KEYHOLD" }, MainSim_KeyHold },
     { { "TORIRS_SIM_CAMERA_YAW_FRAME", "TORIRS_SIM_CAMERA_YAW" }, MainSim_CameraYaw },
     { { "TORIRS_SIM_CLICK_AT" }, MainSim_ClickAt },

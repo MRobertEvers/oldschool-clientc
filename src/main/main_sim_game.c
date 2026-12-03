@@ -682,3 +682,33 @@ MainSim_ClickNpc(struct MainHost* host)
     }
 }
 
+void
+MainSim_Renderer(struct MainHost* host)
+{
+    static int init = 0;
+    static long at_frame = -1;
+    static long value = -1;
+
+    assert(host);
+    if( !init )
+    {
+        char const* spec = getenv("TORIRS_SIM_RENDERER");
+        init = 1;
+        if( spec && *spec )
+        {
+            char* end = NULL;
+            at_frame = strtol(spec, &end, 0);
+            if( end && *end == ',' )
+                value = strtol(end + 1, NULL, 0);
+            else
+                at_frame = -1;
+        }
+    }
+    if( value >= 0 && at_frame >= 0 && host->harness.frame_count >= at_frame )
+    {
+        TORIRS_REPORT("sim_renderer: request %ld\n", value);
+        host->app.host.renderer_picked = true;
+        RS_CS2Host_SetOption(&host->app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_RENDERER, (int)value);
+        value = -1;
+    }
+}

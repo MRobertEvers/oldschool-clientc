@@ -457,6 +457,9 @@ renderer_switch(struct MainHost* host, enum ToriRS_RendererKind kind)
      * and needs no replay.
      */
     ToriDraw_SceneFrameEnd(host->app.scene);
+    /* Before the replay: a scene told no retained renderer runs queues no
+     * loads, the replay's included. */
+    ToriDraw_SceneSetRendererResources(host->app.scene, !MainRenderer_IsSoftware(host->renderer.active));
     if( !MainRenderer_IsSoftware(host->renderer.active) )
         ToriDraw_SceneReemitRendererLoads(host->app.scene);
 
@@ -495,6 +498,9 @@ MainRenderer_Rebake(struct MainHost* host, int frames_without)
         host->renderer.active = TORIRS_RENDERER_KIND_SOFTWARE;
     }
     ToriDraw_SceneFrameEnd(host->app.scene);
+    /* Before the replay: a scene told no retained renderer runs queues no
+     * loads, the replay's included. */
+    ToriDraw_SceneSetRendererResources(host->app.scene, !MainRenderer_IsSoftware(host->renderer.active));
     if( !MainRenderer_IsSoftware(host->renderer.active) )
         ToriDraw_SceneReemitRendererLoads(host->app.scene);
     TORIRS_REPORT(

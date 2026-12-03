@@ -1051,6 +1051,14 @@ void
 MainSim_Cmd(struct MainHost* host);
 void
 MainSim_Song(struct MainHost* host);
+
+/* TORIRS_SIM_RENDERER="<frame>,<value>": at <frame>, ask for the renderer
+ * Client Settings would (value: enum ToriRS_RendererKind + 1, 0 the launch's
+ * own); the switch happens at the next frame boundary
+ * (MainRenderer_FollowRequest). The native twin of the web page's
+ * torirs_web_renderer_request, for driving a switch from a harness. */
+void
+MainSim_Renderer(struct MainHost* host);
 void
 MainSim_ClickNpc(struct MainHost* host);
 
