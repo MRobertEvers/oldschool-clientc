@@ -713,14 +713,12 @@ World_SetCurveFn(
 }
 
 void
-World_SetHeightFn(
+World_SetProjectileTerrainHeights(
     struct World* world,
-    World_HeightFn fn,
-    void* userdata)
+    bool on)
 {
     assert(world);
-    world->height_fn = fn;
-    world->height_userdata = userdata;
+    world->projectile_terrain_heights = on;
 }
 
 
@@ -1168,9 +1166,8 @@ World_ProjectileDstY(
     struct World* world,
     const struct WorldEntity_Projectile* p)
 {
-    if( world->height_fn )
-        return world->height_fn(world->height_userdata, p->dst_x, p->dst_z, p->dst_level) -
-               p->end_height;
+    if( world->projectile_terrain_heights )
+        return World_HeightAt(world, p->dst_x, p->dst_z, p->dst_level) - p->end_height;
     return p->h1 - p->end_height;
 }
 

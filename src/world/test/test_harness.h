@@ -129,6 +129,19 @@ World_TestSeqFill(
         World_TestSeqFillOne(world, f, World_TestSeqIds[i]);
 }
 
+/* Flat terrain at `height` on every level, read by World_HeightAt. */
+static inline void
+World_TestFlatTerrain(
+    struct World* world,
+    int height)
+{
+    assert(world->heightmap);
+    for( int level = 0; level < WORLD_MAP_TERRAIN_LEVELS; level++ )
+        for( int z = 0; z <= world->_scene_size; z++ )
+            for( int x = 0; x <= world->_scene_size; x++ )
+                heightmap_set(world->heightmap, x, z, level, height);
+}
+
 static inline struct WorldEntityFacet_IdleAnimations
 World_TestDefaultIdle(void)
 {

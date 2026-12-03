@@ -970,7 +970,7 @@ App_WorldProjectileSpawn(
     src_y = app_effects_ground(app, world, fine_src_x, fine_src_z, src_level) - src_height * 4;
 
     /* peak -> angle, arc -> startpos, end_height = dst_height*4 (World computes
-     * dst y as height_fn(dst) - end_height, matching getAvH(dst) - h2). `target`
+     * dst y as World_HeightAt(dst) - end_height, matching getAvH(dst) - h2). `target`
      * goes through in its wire encoding so World re-aims the arc at that
      * entity's live position every cycle (reference addProjectiles). The clock
      * starts now, at the packet: the body lands into the flight wherever it

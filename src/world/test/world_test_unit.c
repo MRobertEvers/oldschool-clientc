@@ -379,19 +379,6 @@ test_player_npc(void)
     World_Free(world);
 }
 
-static int
-test_height_fn(
-    void* userdata,
-    int world_x,
-    int world_z,
-    int level)
-{
-    (void)userdata;
-    (void)world_x;
-    (void)world_z;
-    (void)level;
-    return 500;
-}
 
 /* A ground stack added before its model is resident (its model is a task of
  * app/app_tasks_ground.c): it exists with no scene element, is found by tile,
@@ -457,7 +444,8 @@ test_projectile(void)
     TEST_ASSERT(p->launched, "launched after move");
     TEST_ASSERT(isfinite(p->x) && isfinite(p->y) && isfinite(p->z), "finite pos");
 
-    World_SetHeightFn(world, test_height_fn, NULL);
+    World_TestFlatTerrain(world, 500);
+    World_SetProjectileTerrainHeights(world, true);
     World_ProjectileSetTarget(world, p, p->cycle > 0 ? p->cycle : p->t1);
     TEST_ASSERT(isfinite(p->ay), "ay with height fn");
 
@@ -578,7 +566,8 @@ test_projectile_scripted(void)
     printf("TEST: scripted projectile\n");
 
     struct World* world = World_TestMakeReady(104);
-    World_SetHeightFn(world, test_height_fn, NULL);
+    World_TestFlatTerrain(world, 500);
+    World_SetProjectileTerrainHeights(world, true);
     World_SetCurveFn(world, test_curve_fn, NULL);
 
     int idx = World_ProjectileSpawn(
@@ -3782,7 +3771,8 @@ test_rev239_projectile_ends(void)
         int ni = World_NpcSpawn(world, 2, 1, 0, 20, 20, 1, idle);
         struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
         npc->server_slot = 3;
-        World_SetHeightFn(world, test_height_fn, NULL);
+        World_TestFlatTerrain(world, 500);
+        World_SetProjectileTerrainHeights(world, true);
 
         int idx = World_ProjectileSpawn(
             world, 40, 0, 0, 10 * 128 + 64, 10 * 128 + 64, 30 * 128 + 64, 30 * 128 + 64, 100, 40,

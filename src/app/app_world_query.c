@@ -35,7 +35,7 @@ app_world_local_plane(void* userdata)
     return app_cinema_level(app);
 }
 
-/* World_HeightFn: projectiles/movers track terrain height (world units). */
+/* The root world's terrain height (world units) at a fine position. */
 int
 app_world_height(
     void* userdata,

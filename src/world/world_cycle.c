@@ -1669,9 +1669,8 @@ World_ProjectileTrackSource(
         return;
     proj->src_x = fx;
     proj->src_z = fz;
-    if( !on_deck && world->height_fn )
-        proj->h1 = world->height_fn(world->height_userdata, fx, fz, proj->level) -
-                   proj->start_height;
+    if( !on_deck && world->projectile_terrain_heights )
+        proj->h1 = World_HeightAt(world, fx, fz, proj->level) - proj->start_height;
 }
 
 /* One curve clientscript's answer as a fraction (class56.method1470). */
@@ -1787,10 +1786,8 @@ World_ProjectileScriptedStep(
     }
 
     World_ProjectileTrackTarget(world, proj);
-    target_y = world->height_fn
-                   ? world->height_fn(
-                         world->height_userdata, proj->dst_x, proj->dst_z, proj->dst_level) -
-                         proj->end_height
+    target_y = world->projectile_terrain_heights
+                   ? World_HeightAt(world, proj->dst_x, proj->dst_z, proj->dst_level) - proj->end_height
                    : proj->h1 - proj->end_height;
     dir[0] = (float)(proj->dst_x + proj->dst_offset_x) - proj->origin_x;
     dir[1] = (float)target_y - proj->origin_y;

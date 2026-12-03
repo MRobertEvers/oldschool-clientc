@@ -90,12 +90,6 @@ struct World_SceneryPick
     int scenery_index;
 };
 
-typedef int (*World_HeightFn)(
-    void* userdata,
-    int world_x,
-    int world_z,
-    int level);
-
 /**
  * One curve clientscript's answer for a scripted projectile: the script
  * `script_id` run with `progress` (0..65536) as its one int argument, its int
@@ -455,8 +449,10 @@ struct World
     uint32_t geometry_serial;
     /* Declared here so the field block above reads with its writer. */
 
-    World_HeightFn height_fn;
-    void* height_userdata;
+    /* Projectiles read their caster's and target's ground off this world's
+     * terrain (World_HeightAt). Off for a deck view, whose projectiles keep
+     * their launch height (h1) end to end. */
+    bool projectile_terrain_heights;
     /** Required by a scripted projectile; set by its spawner. */
     World_CurveFn curve_fn;
     void* curve_userdata;
@@ -892,11 +888,12 @@ World_RemoveAreaSoundAt(
     int z,
     int level);
 
+/** Projectiles take their source and target heights from this world's
+ *  terrain; see World::projectile_terrain_heights. */
 void
-World_SetHeightFn(
+World_SetProjectileTerrainHeights(
     struct World* world,
-    World_HeightFn fn,
-    void* userdata);
+    bool on);
 
 void
 World_SetCurveFn(

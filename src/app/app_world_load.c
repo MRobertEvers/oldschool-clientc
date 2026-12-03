@@ -596,7 +596,7 @@ App_WorldLoadFinish(struct App* app)
         App_WorldViewLoadFinish(app, WORLDVIEW_ROOT, server_driven);
         if( timing )
             tf[3] = WorldBuilder_TimingNowMs();
-        World_SetHeightFn(app->world, app_world_height, app);
+        World_SetProjectileTerrainHeights(app->world, true);
         /* Bound here rather than once at boot: the scene and the provider
          * are what the seq table is filled from, and this is the point at
          * which the world has them. */
