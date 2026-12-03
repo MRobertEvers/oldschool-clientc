@@ -18649,6 +18649,20 @@ world_resume_finish(struct ToriRSServerPlayer* player)
      */
     ToriRSServer_SendIfResyncV2(player);
 
+    /*
+     * The minimap and the world menu's ops, as the server last left them. A
+     * cutscene locks both (MINIMAP_TOGGLE 2, HIDE*OPS 1) and unlocks them at
+     * its end; a link lost inside the scene missed the unlock, and the client
+     * kept no minimap and no Talk-to / Open / Take for the rest of the
+     * session (the canoe ride, live 2026-12-02: the lock at [861], the unlock
+     * at [888] to a detached player, the re-attach at [922]). A scene still
+     * running at the re-attach is restated locked, and unlocks as usual.
+     */
+    ToriRSServer_SendMinimapToggle(player, player->minimap_toggle_sent);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDENPCOPS, player->hide_npc_ops_sent);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDELOCOPS, player->hide_loc_ops_sent);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDEOBJOPS, player->hide_obj_ops_sent);
+
     /* `ResetClientVarCache` and every transmitted varp: a varp a script moved
      * back to zero while nobody was listening must reach zero here too. */
     ToriRSServer_Send(player, PKT_NAME_VARP_RESET, NULL, 0, 0);

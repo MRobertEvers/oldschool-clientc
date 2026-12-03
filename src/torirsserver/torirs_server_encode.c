@@ -2948,6 +2948,9 @@ void
 ToriRSServer_SendMinimapToggle(struct ToriRSServerPlayer* player, int state)
 {
     struct RsprotBuf buf;
+    assert(player);
+    /* Kept for a re-attach to restate (world_resume_finish). */
+    player->minimap_toggle_sent = state;
     /* The generated revision-239 codec is one U1, and the wire adapter owns
      * opcode/framing. No client-side state assignment stands in for the packet. */
     open_packet(&buf, 1);
@@ -2969,6 +2972,13 @@ ToriRSServer_SendHideOps(struct ToriRSServerPlayer* player, int pkt_name, int hi
     assert(player);
     assert(pkt_name == PKT_NAME_HIDENPCOPS || pkt_name == PKT_NAME_HIDELOCOPS ||
            pkt_name == PKT_NAME_HIDEOBJOPS);
+    /* Kept for a re-attach to restate (world_resume_finish). */
+    if( pkt_name == PKT_NAME_HIDENPCOPS )
+        player->hide_npc_ops_sent = hidden ? 1 : 0;
+    else if( pkt_name == PKT_NAME_HIDELOCOPS )
+        player->hide_loc_ops_sent = hidden ? 1 : 0;
+    else
+        player->hide_obj_ops_sent = hidden ? 1 : 0;
     open_packet(&buf, 1);
     rsprot_p1(&buf, hidden ? 1 : 0);
     flush(player, &buf, pkt_name, 0);
