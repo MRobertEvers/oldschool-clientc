@@ -654,10 +654,20 @@ ToriTelemetry_RingCopy(
 /* ---- the Status page and the agent API --------------------------------- */
 
 /** The Status page's summary row from a reading: "12.3 us/f, 41 hooks,
- *  3 ev/min, 1.2 KB/min" (", up 0.4 KB" added on the web). */
+ *  3 ev/min, 1.2 KB/min" (", up 0.4 KB" added on the web). Under 60 bytes
+ *  whatever the figures: each is at most four characters ("999k", "1.2M"),
+ *  each size seven ("1023 KB"). */
 void
 ToriTelemetry_FormatCost(
     struct ToriTelemetryRates const* rates,
+    char* out,
+    size_t size);
+
+/** The same with the web's ", up" (`upload`) or without, on any platform. */
+void
+ToriTelemetry_FormatCostAs(
+    struct ToriTelemetryRates const* rates,
+    int upload,
     char* out,
     size_t size);
 

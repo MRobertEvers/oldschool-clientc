@@ -397,7 +397,12 @@ button { font-weight: 700; }
 .tpc-paragraph { width: 100%; margin: 0; color: #f7f0df; line-height: 17px; white-space: normal; overflow-wrap: break-word; }
 .tpc-key-value-row { min-height: 28px; margin-bottom: 4px; }
 .tpc-key-value {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  /* The KEY sized to itself, the value the rest, wrapping inside it. The other
+   * way round (minmax(0, 1fr) auto) let a long value take its whole width and
+   * squeeze the key's column to nothing, so the key overflowed under the value
+   * ("Telemetry cost", 2026-12-03). The in-canvas chrome's rule is the same:
+   * a value that cannot fit wraps, it never covers the key. */
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
   width: 100%; min-height: 28px; margin: 0; padding: 4px 7px;
   border: 1px solid #0e0e0c; border-color: var(--tpc-deep);
   box-shadow: inset 0 0 0 1px #474745; box-shadow: inset 0 0 0 1px var(--tpc-inset);

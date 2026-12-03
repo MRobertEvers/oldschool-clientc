@@ -373,6 +373,50 @@ test_meter(void)
 #else
     CHECK(strcmp(text, "0.1 us/f, 5 hooks, 1 ev/min, 11 B/min") == 0, "cost row: '%s'", text);
 #endif
+    /* The row's bounds: whatever the figures, both spellings stay under the
+     * chrome's 60 bytes and are never cut mid-number. */
+    {
+        static double const extreme[] = { 0.0, 0.04, 9.95, 99.94, 99.96, 999.4, 999.6, 1023.6, 12345.0,
+            1048575.0, 1.0e9, 1.0e13, 1.0e300 };
+        int const n = (int)(sizeof(extreme) / sizeof(extreme[0]));
+        struct ToriTelemetryRates big;
+        size_t longest = 0;
+        for( int i = 0; i < n; i++ )
+            for( int upload = 0; upload < 2; upload++ )
+            {
+                memset(&big, 0, sizeof(big));
+                big.us_per_frame = extreme[i];
+                big.hooks_per_frame = extreme[(i + 3) % n];
+                big.events_per_min = extreme[(i + 5) % n];
+                big.bytes_per_min = extreme[(i + 7) % n];
+                big.upload_bytes_per_min = extreme[(i + 9) % n];
+                ToriTelemetry_FormatCostAs(&big, upload, text, sizeof(text));
+                if( strlen(text) > longest )
+                    longest = strlen(text);
+                /* Whole: it ends on its last unit, not mid-number. */
+                CHECK(strlen(text) < 60 && strlen(text) > 4 &&
+                          strcmp(text + strlen(text) - (upload ? 1 : 4), upload ? "B" : "/min") == 0 &&
+                          (!upload || strstr(text, "/min, up ") != NULL),
+                    "cost row in bounds: '%s'", text);
+            }
+        memset(&big, 0, sizeof(big));
+        big.us_per_frame = 1.0e300;
+        big.hooks_per_frame = 1.0e300;
+        big.events_per_min = 1.0e300;
+        big.bytes_per_min = 1.0e300;
+        big.upload_bytes_per_min = 1.0e300;
+        ToriTelemetry_FormatCostAs(&big, 1, text, sizeof(text));
+        CHECK(strcmp(text, "999G us/f, 999G hooks, 999G ev/min, 1023 GB/min, up 1023 GB") == 0,
+            "the largest row, 59 bytes: '%s'", text);
+        big.us_per_frame = 12.34;
+        big.hooks_per_frame = 41.0;
+        big.events_per_min = 12345.0;
+        big.bytes_per_min = 1229.0;
+        big.upload_bytes_per_min = 409.6;
+        ToriTelemetry_FormatCostAs(&big, 1, text, sizeof(text));
+        CHECK(strcmp(text, "12.3 us/f, 41 hooks, 12k ev/min, 1.2 KB/min, up 410 B") == 0, "compact: '%s'", text);
+        CHECK(longest < 60, "longest cost row %zu bytes", longest);
+    }
     ToriTelemetry_FormatHeaviest(&r, text, 60);
     CHECK(strcmp(text, "scan_meter 0.09, task_runner 0.01 us") == 0, "heaviest row: '%s'", text);
     ToriTelemetry_FormatHeaviest(&r, text, 24);

@@ -643,6 +643,107 @@ test_debug_overlay_label_wraps(void)
     ToriRSChrome_Init(&g_ui);
 }
 
+/*
+ * A KEY/VALUE row whose value cannot share the key's line STACKS: the key on
+ * its line, the value wrapped right-aligned on the rows below, and the row
+ * owns that height. One that fits stays one line.
+ *
+ * Photographed defect (Android 12 emulator, 2026-12-03): Client Settings drew
+ * "Telemetry cost" and "0.0 us/f, 0 hooks, 0 ev/min, 0 B/min" over each other
+ * -- the value right-aligned, the key left-aligned, one line, no rule for a
+ * value wider than what the key leaves.
+ *
+ * MUTATION: make dbg_key_value_wrap_w return 0 and the value's first glyphs
+ * land on the key's line, left of the key's end; drop the height check from
+ * ToriRSChrome_SetText and the grown row overlaps the checkbox under it.
+ */
+static void
+test_debug_overlay_key_value_stacks(void)
+{
+    static char const KEY[] = "Telemetry cost";
+    static char const VALUE[] = "12.3 us/f, 41 hooks, 3 ev/min, 1.2 KB/min";
+    int panel;
+    int long_row;
+    int short_row;
+    int below;
+    int count = 0;
+    int key_right = -1;
+    int key_y = -1;
+    int lines = 0;
+    size_t at = 0;
+    char rebuilt[sizeof(VALUE) + 8];
+    struct ToriRSChromePrim const* prims;
+    struct ToriRSChromeWidget const* row;
+
+    ToriRSChrome_Init(&g_ui);
+    panel = ToriRSChrome_PanelAdd(&g_ui, TORIRS_CHROME_PANEL_WINDOW, 10, 10, 220, "Client");
+    long_row = ToriRSChrome_KeyValue(&g_ui, panel, KEY, VALUE);
+    short_row = ToriRSChrome_KeyValue(&g_ui, panel, "Region", "12850");
+    below = ToriRSChrome_Checkbox(&g_ui, panel, "Fullscreen", 0);
+    TEST_ASSERT(long_row >= 0 && short_row >= 0 && below >= 0, "the fixture rows were created");
+    ToriRSChrome_Build(&g_ui);
+
+    row = &g_ui.widgets[long_row];
+    TEST_ASSERT(
+        ToriRSChrome_MeasureText(g_ui.theme.font_row, 1, KEY) +
+                ToriRSChrome_MeasureText(g_ui.theme.font_row, 1, VALUE) >
+            row->w,
+        "the fixture's key and value really do not fit one line");
+    TEST_ASSERT(row->h > TORIRS_CHROME_M_DATA_ROW_H, "the row that cannot fit is taller than one line");
+    TEST_ASSERT(
+        g_ui.widgets[short_row].h == TORIRS_CHROME_M_DATA_ROW_H, "a row that fits keeps its one line");
+
+    rebuilt[0] = '\0';
+    prims = ToriRSChrome_Prims(&g_ui, &count);
+    for( int i = 0; i < count; i++ )
+    {
+        if( prims[i].kind != TORIRS_CHROME_PRIM_TEXT || strcmp(prims[i].text, KEY) != 0 )
+            continue;
+        if( prims[i].y <= row->y || prims[i].y > row->y + row->h )
+            continue;
+        key_right = prims[i].x + ToriRSChrome_MeasureText(g_ui.theme.font_row, 1, KEY);
+        key_y = prims[i].y;
+    }
+    TEST_ASSERT(key_right >= 0, "the key was drawn in its row");
+    for( int i = 0; i < count; i++ )
+    {
+        int line_w;
+        if( prims[i].kind != TORIRS_CHROME_PRIM_TEXT || strcmp(prims[i].text, KEY) == 0 )
+            continue;
+        if( prims[i].y <= row->y || prims[i].y > row->y + row->h )
+            continue;
+        lines++;
+        line_w = ToriRSChrome_MeasureText(g_ui.theme.font_row, 1, prims[i].text);
+        TEST_ASSERT(prims[i].y > key_y || prims[i].x >= key_right, "no value line covers the key");
+        TEST_ASSERT(prims[i].x + line_w <= row->x + row->w, "no value line runs out of its row");
+        TEST_ASSERT(at + strlen(prims[i].text) < sizeof(rebuilt), "the reassembly buffer holds");
+        memcpy(rebuilt + at, prims[i].text, strlen(prims[i].text));
+        at += strlen(prims[i].text);
+        rebuilt[at] = '\0';
+    }
+    TEST_ASSERT(lines >= 1, "the value was drawn");
+    TEST_ASSERT(
+        row->h == TORIRS_CHROME_M_DATA_ROW_H + lines * TORIRS_CHROME_M_ROW_H,
+        "the row reserves the key's line and exactly the value lines it drew");
+    TEST_ASSERT(strcmp(rebuilt, VALUE) == 0, "the value lines concatenate back to the value: none of it was cut");
+    TEST_ASSERT(
+        g_ui.widgets[short_row].y >= row->y + row->h, "the next row starts under the stacked value");
+
+    /* A value that changes length re-lays the page, not only its paint: the
+     * short row grown long pushes the checkbox down. */
+    ToriRSChrome_SetText(&g_ui, short_row, VALUE);
+    ToriRSChrome_Build(&g_ui);
+    TEST_ASSERT(g_ui.widgets[short_row].h > TORIRS_CHROME_M_DATA_ROW_H, "a value grown past its line stacks");
+    TEST_ASSERT(
+        g_ui.widgets[below].y >= g_ui.widgets[short_row].y + g_ui.widgets[short_row].h,
+        "and the row under it moves down instead of being drawn over");
+    ToriRSChrome_SetText(&g_ui, short_row, "12850");
+    ToriRSChrome_Build(&g_ui);
+    TEST_ASSERT(
+        g_ui.widgets[short_row].h == TORIRS_CHROME_M_DATA_ROW_H, "and one shrunk back fits its line again");
+    ToriRSChrome_Init(&g_ui);
+}
+
 /* Checkbox: hit box, press/release pairing, toggle, activation latch. */
 static void
 test_debug_overlay_checkbox(void)
@@ -2565,6 +2666,7 @@ test_debug_overlay(void)
     test_debug_overlay_border();
     test_debug_overlay_select_elides();
     test_debug_overlay_label_wraps();
+    test_debug_overlay_key_value_stacks();
     test_debug_overlay_checkbox();
     test_debug_overlay_textinput();
     test_debug_overlay_textarea();

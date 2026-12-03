@@ -885,25 +885,83 @@ ToriTelemetry_Rates(
     }
 }
 
-/* Bytes the way the Status page says them. */
+/*
+ * A count in at most four characters: "0.0".."99.9" where `tenths`, else
+ * "0".."999", then "1.2k", "12k", "999k", "1.2M" ... "999G", and "999G" for
+ * anything larger. A figure that grew a digit used to grow the row with it,
+ * and the row past 60 bytes was cut mid-number.
+ */
+static void
+tori_telem_count(
+    char* out,
+    size_t size,
+    double value,
+    int tenths)
+{
+    static char const suffix[] = { 'k', 'M', 'G' };
+    int step = -1;
+
+    assert(out);
+    assert(size >= 5);
+    if( !(value > 0.0) )
+        value = 0.0;
+    if( tenths && value < 99.95 )
+    {
+        snprintf(out, size, "%.1f", value);
+        return;
+    }
+    if( value < 999.5 )
+    {
+        snprintf(out, size, "%.0f", value);
+        return;
+    }
+    while( value >= 999.5 && step < 2 )
+    {
+        value /= 1000.0;
+        step++;
+    }
+    if( value >= 999.5 )
+        value = 999.0;
+    if( value < 9.95 )
+        snprintf(out, size, "%.1f%c", value, suffix[step]);
+    else
+        snprintf(out, size, "%.0f%c", value, suffix[step]);
+}
+
+/* Bytes the way the Status page says them, in at most seven characters:
+ * "1023 B", "1.2 KB", "1023 KB", "9.9 GB", "1023 GB" (and that for more). */
 static void
 tori_telem_bytes(
     char* out,
     size_t size,
     double bytes)
 {
-    if( bytes < 1024.0 )
-        snprintf(out, size, "%.0f B", bytes);
-    else if( bytes < 1024.0 * 1024.0 )
-        snprintf(out, size, "%.1f KB", bytes / 1024.0);
+    static char const* const unit[] = { "B", "KB", "MB", "GB" };
+    int step = 0;
+
+    assert(out);
+    assert(size >= 8);
+    if( !(bytes > 0.0) )
+        bytes = 0.0;
+    while( bytes >= 1023.5 && step < 3 )
+    {
+        bytes /= 1024.0;
+        step++;
+    }
+    if( bytes >= 1023.5 )
+        bytes = 1023.0;
+    if( step > 0 && bytes < 9.95 )
+        snprintf(out, size, "%.1f %s", bytes, unit[step]);
     else
-        snprintf(out, size, "%.1f MB", bytes / (1024.0 * 1024.0));
+        snprintf(out, size, "%.0f %s", bytes, unit[step]);
 }
 
 /*
- * The Status page's one summary row, inside the chrome's 60 bytes:
- * "12.3 us/f, 41 hooks, 3 ev/min, 1.2 KB/min" (and ", up 0.4 KB" on the web,
- * the black box's posts a minute).
+ * The Status page's one summary row, inside the chrome's 60 bytes whatever
+ * the figures: "12.3 us/f, 41 hooks, 3 ev/min, 1.2 KB/min" (and ", up 0.4 KB"
+ * on the web, the black box's posts a minute). Every figure is at most four
+ * characters and every size seven, so the longest is 59 bytes -- the web's
+ * "99.9 us/f, 999k hooks, 999k ev/min, 1023 KB/min, up 1023 KB".
  */
 void
 ToriTelemetry_FormatCost(
@@ -911,22 +969,38 @@ ToriTelemetry_FormatCost(
     char* out,
     size_t size)
 {
-    char b[24];
-    char up[24];
+    ToriTelemetry_FormatCostAs(rates, TORI_TELEM_P_THIS == TORI_TELEM_P_WEB, out, size);
+}
+
+/* The cost row with or without the web's ", up" -- named apart so a test on
+ * any platform can hold both spellings to the 60 bytes. */
+void
+ToriTelemetry_FormatCostAs(
+    struct ToriTelemetryRates const* rates,
+    int upload,
+    char* out,
+    size_t size)
+{
+    char us[8];
+    char hooks[8];
+    char events[8];
+    char b[16];
+    char up[16];
 
     assert(rates);
     assert(out);
     assert(size > 0);
+    tori_telem_count(us, sizeof(us), rates->us_per_frame, 1);
+    tori_telem_count(hooks, sizeof(hooks), rates->hooks_per_frame, 0);
+    tori_telem_count(events, sizeof(events), rates->events_per_min, 0);
     tori_telem_bytes(b, sizeof(b), rates->bytes_per_min);
-    if( TORI_TELEM_P_THIS == TORI_TELEM_P_WEB )
+    if( upload )
     {
         tori_telem_bytes(up, sizeof(up), rates->upload_bytes_per_min);
-        snprintf(out, size, "%.1f us/f, %.0f hooks, %.0f ev/min, %s/min, up %s", rates->us_per_frame,
-            rates->hooks_per_frame, rates->events_per_min, b, up);
+        snprintf(out, size, "%s us/f, %s hooks, %s ev/min, %s/min, up %s", us, hooks, events, b, up);
     }
     else
-        snprintf(out, size, "%.1f us/f, %.0f hooks, %.0f ev/min, %s/min", rates->us_per_frame,
-            rates->hooks_per_frame, rates->events_per_min, b);
+        snprintf(out, size, "%s us/f, %s hooks, %s ev/min, %s/min", us, hooks, events, b);
 }
 
 /*

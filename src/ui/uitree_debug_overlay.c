@@ -1394,6 +1394,11 @@ ToriRSChrome_WrapTextQ(
 static void
 dbg_dropdown_close(struct ToriRSChrome* ui);
 
+/* Defined with the layout below; SetText and SetLabel ask whether a change
+ * moved the row's height. */
+static int
+dbg_widget_height(struct ToriRSChrome const* ui, struct ToriRSChromeWidget const* w);
+
 /* Likewise: ToriRSChrome_SetSurface damages the list where it stood. */
 static struct ToriRSChromeRect
 dbg_dropdown_rect(struct ToriRSChrome const* ui);
@@ -5449,6 +5454,10 @@ ToriRSChrome_SetText(struct ToriRSChrome* ui, int widget, char const* text)
      * work at all. */
     if( strcmp(w->text, buf) == 0 )
         return;
+    /* A wrapped label or a stacked key/value can change its line count with
+     * its text, and a row whose height moved needs the layout, not a paint:
+     * painted only, the new lines draw over the row below. */
+    int const height_was = dbg_widget_height(ui, w);
     memcpy(w->text, buf, sizeof(buf));
     if( w->caret > (int)strlen(w->text) )
         w->caret = (int)strlen(w->text);
@@ -5464,10 +5473,10 @@ ToriRSChrome_SetText(struct ToriRSChrome* ui, int widget, char const* text)
             (w->kind == TORIRS_CHROME_W_TEXTAREA
                  ? TORIRS_CHROME_CHANGE_WIDGET_SELECTED
                  : 0));
-    if( (ui->panels[w->panel].style == TORIRS_CHROME_PANEL_WINDOW &&
-         ui->panels[w->panel].fixed_w > 0) ||
-        w->kind == TORIRS_CHROME_W_TEXTAREA ||
-        w->kind == TORIRS_CHROME_W_COLORPICK )
+    if( ((ui->panels[w->panel].style == TORIRS_CHROME_PANEL_WINDOW &&
+          ui->panels[w->panel].fixed_w > 0 && dbg_widget_height(ui, w) == height_was) ||
+         w->kind == TORIRS_CHROME_W_TEXTAREA ||
+         w->kind == TORIRS_CHROME_W_COLORPICK) )
         dbg_dirty_widget_paint(ui, widget);
     else
     {
@@ -5490,8 +5499,11 @@ ToriRSChrome_SetLabel(struct ToriRSChrome* ui, int widget, char const* label)
     if( strcmp(w->label, buf) == 0 )
         return;
     {
-        int const same_shape = (w->label[0] == '\0') == (buf[0] == '\0');
+        int const height_was = dbg_widget_height(ui, w);
+        int same_shape = (w->label[0] == '\0') == (buf[0] == '\0');
         memcpy(w->label, buf, sizeof(buf));
+        /* A key/value's key is half of whether the row stacks. */
+        same_shape = same_shape && dbg_widget_height(ui, w) == height_was;
         dbg_change_widget(ui, widget, TORIRS_CHROME_CHANGE_WIDGET_LABEL);
         if( same_shape && ui->panels[w->panel].style == TORIRS_CHROME_PANEL_WINDOW &&
             ui->panels[w->panel].fixed_w > 0 )
@@ -5834,6 +5846,54 @@ dbg_label_lines(struct ToriRSChrome const* ui, struct ToriRSChromeWidget const* 
 }
 
 /**
+ * The width a KEY_VALUE row's value wraps at, or 0 while the key and the
+ * value share one line.
+ *
+ * The value is drawn right-aligned and the key left-aligned in the same box,
+ * so a value wider than what the key leaves was drawn straight over the key
+ * -- "Telemetry cost" under "12.3 us/f, 41 hooks, 3 ev/min, 1.2 KB/min" on a
+ * phone (2026-12-03). The rule: a row that cannot hold both on one line puts
+ * the key on a line of its own and wraps the value, still right-aligned, onto
+ * the lines below it. Nothing is cut and nothing overlaps.
+ *
+ * Only a panel with a stated width can run out of room; an auto-sized one is
+ * as wide as dbg_widget_width asks, which is key, gap and value on one line.
+ * Asked by the height and the draw alike, so the two cannot disagree.
+ */
+static int
+dbg_key_value_wrap_w(struct ToriRSChrome const* ui, struct ToriRSChromeWidget const* w)
+{
+    int inner;
+
+    assert(ui);
+    assert(w);
+    if( w->kind != TORIRS_CHROME_W_LABEL || w->label_style != TORIRS_CHROME_LABEL_KEY_VALUE )
+        return 0;
+    if( w->panel < 0 || w->panel >= TORIRS_CHROME_MAX_PANELS || !w->text[0] )
+        return 0;
+    inner = dbg_panel_content_w(ui, w->panel) - 2 * DBG_INPUT_PAD_X;
+    if( inner <= 0 )
+        return 0;
+    if( ToriRSChrome_MeasureTextQ(ui->theme.font_row, ui->scale_q, w->label) + DBG_ROW_NAME_GAP +
+            ToriRSChrome_MeasureTextQ(ui->theme.font_row, ui->scale_q, w->text) <=
+        inner )
+        return 0;
+    return inner;
+}
+
+/** Lines a stacked KEY_VALUE row's value takes; 0 while it shares the key's. */
+static int
+dbg_key_value_lines(struct ToriRSChrome const* ui, struct ToriRSChromeWidget const* w)
+{
+    int const wrap_w = dbg_key_value_wrap_w(ui, w);
+
+    if( wrap_w <= 0 )
+        return 0;
+    return ToriRSChrome_WrapTextQ(
+        ui->theme.font_row, ui->scale_q, w->text, wrap_w, NULL, NULL, DBG_LABEL_LINES_MAX);
+}
+
+/**
  * Row height of one widget, excluding DBG_ROW_GAP.
  *
  * ONE height for every kind of row, not a height per widget.
@@ -5871,6 +5931,9 @@ dbg_widget_height(struct ToriRSChrome const* ui, struct ToriRSChromeWidget const
         case TORIRS_CHROME_LABEL_HEADING:
             return DBG_PX(TORIRS_CHROME_M_HEADING_H);
         case TORIRS_CHROME_LABEL_KEY_VALUE:
+            /* The key's line, and one more grid row per line of a value
+             * that could not share it. @see dbg_key_value_wrap_w. */
+            return DBG_PX(TORIRS_CHROME_M_DATA_ROW_H) + DBG_ROW_H * dbg_key_value_lines(ui, w);
         case TORIRS_CHROME_LABEL_ERROR:
             return DBG_PX(TORIRS_CHROME_M_DATA_ROW_H);
         case TORIRS_CHROME_LABEL_PROGRESS:
@@ -7832,6 +7895,8 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
                 int const value_w = ToriRSChrome_MeasureTextQ(
                     ui->theme.font_row, ui->scale_q, w->text);
                 int const value_x = row_x + w->w - DBG_INPUT_PAD_X - value_w;
+                int const wrap_w = dbg_key_value_wrap_w(ui, w);
+                int const key_h = DBG_PX(TORIRS_CHROME_M_DATA_ROW_H);
 
                 dbg_push_rect(
                     ui, row_x, row_y, w->w, row_h, th->textarea_bg, 1, clip);
@@ -7846,6 +7911,46 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
                     th->dropdown_border_inner,
                     0,
                     clip);
+                if( wrap_w > 0 )
+                {
+                    /* Stacked: the key on its own line, the value wrapped and
+                     * right-aligned on the grid rows below it -- the lines
+                     * dbg_widget_height reserved. @see dbg_key_value_wrap_w. */
+                    int starts[DBG_LABEL_LINES_MAX];
+                    int lens[DBG_LABEL_LINES_MAX];
+                    int const count = ToriRSChrome_WrapTextQ(
+                        ui->theme.font_row, ui->scale_q, w->text, wrap_w, starts, lens,
+                        DBG_LABEL_LINES_MAX);
+                    int const top = row_y + (key_h - DBG_ROW_H) / 2;
+
+                    dbg_push_text(
+                        ui,
+                        row_x + DBG_INPUT_PAD_X,
+                        dbg_row_text_baseline(ui, top, DBG_ROW_H),
+                        w->label,
+                        th->text_dim,
+                        ui->theme.font_row,
+                        0,
+                        clip);
+                    for( int li = 0; li < count; li++ )
+                    {
+                        int line_w;
+                        char const* line = dbg_wrap_line(ui, w->text + starts[li], lens[li]);
+                        if( !line )
+                            break;
+                        line_w = ToriRSChrome_MeasureTextQ(ui->theme.font_row, ui->scale_q, line);
+                        dbg_push_text(
+                            ui,
+                            row_x + w->w - DBG_INPUT_PAD_X - line_w,
+                            dbg_row_text_baseline(ui, top + (li + 1) * DBG_ROW_H, DBG_ROW_H),
+                            line,
+                            w->color ? w->color : th->text,
+                            ui->theme.font_row,
+                            0,
+                            clip);
+                    }
+                    break;
+                }
                 dbg_push_text(
                     ui,
                     row_x + DBG_INPUT_PAD_X,
