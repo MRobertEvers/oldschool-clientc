@@ -247,7 +247,6 @@ World_WireSceneGet(
     assert(world);
     assert(remap);
     assert(sound_ids);
-    assert(!world->scenery_listener);
     assert(world->entities.scenery.active_count == 0);
     assert(world->scenery_info.count == 0);
 
