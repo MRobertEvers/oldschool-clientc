@@ -2961,6 +2961,57 @@ CS2VM2_Op_CC_TriggerOp(
 }
 
 /*
+ * IF_TRIGGEROP(component, comsubid, op) — CC_TRIGGEROP for an addressed
+ * component: run op `op` of `component` (its dynamic child `comsubid`, or the
+ * component itself for -1) as if that row had been picked from its menu.
+ *
+ * Rev-239 deob Statics.method1005, `var0 == 2928`: pops the three ints
+ * (component deepest, op on top), refuses an op outside 1..10 and a component
+ * that does not resolve (method7204) with a RuntimeException -- the script
+ * fails -- and otherwise queues the same class98(op, component, sub, obj)
+ * CC_TRIGGEROP queues, drained after the script by method3476 (the on_op
+ * listener, then IF_BUTTON when that op is armed).
+ *
+ * The cache's Escape chain is the caller that matters: the framed-interface
+ * close button's onkey (torirs_esc_triggerop, 8184) ends in
+ *     if_triggerop(event_com, event_comsubid, 1);
+ * and All Settings, the abuse report, the GE offers and the skill guide reach
+ * their buttons the same way. Until this existed the opcode was a stack stub:
+ * it popped its three ints and did nothing, so none of those keys did either.
+ */
+static int
+cs2vm2_op_if_triggerop(
+    struct CS2VM2_Thread* vm,
+    struct CS2VM2_Frame* frame)
+{
+    struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
+    (void)frame;
+    assert(vm);
+    assert(frame);
+
+    int op_index;
+    int sub_id;
+    int component_id;
+    if( CS2VM2_TakeInt(vm, &took, &op_index) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &sub_id) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &component_id) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    /* The deob's `throw new RuntimeException()` for an op outside 1..10. */
+    if( op_index < 1 || op_index > 10 )
+        return CS2VM_EXECNO_ERROR;
+
+    struct CS2VM_HostRequest request;
+    request.kind = CS2VM_HOST_REQUEST_IF_TRIGGEROP;
+    request.u.IF_TRIGGEROP.component_id = component_id;
+    request.u.IF_TRIGGEROP.sub_id = sub_id;
+    request.u.IF_TRIGGEROP.op_index = op_index;
+
+    return CS2VM2_Ask(vm, &request, took);
+}
+
+/*
  * IF_SCRIPT_TRIGGER(crc, component, childIndex, typed..., signature) —
  * notify the server of a synthetic button click with typed args.
  *
@@ -3677,16 +3728,24 @@ CS2VM2_Op_CC_SetTargetVerb(
 }
 
 /*
- * CC/IF_SETOPKEY family. Stack layouts (bottom -> top), from the reference
- * WidgetOps.ts:2864-3060:
+ * CC/IF_SETOPKEY family. Stack layouts (bottom -> top):
  *
- *   CC_SETOPKEY   opindex, then 5 (keychar, keycode) pairs
- *   CC_SETOPTKEY  keychar, keycode                      (op slot 10 implied)
- *   IF_SETOPKEY   opindex, keychar, keycode, component  (component on top)
- *   IF_SETOPTKEY  keychar, keycode, component
+ *   CC_SETOPKEY   opindex, then 5 (keycode, modifiers) pairs
+ *   CC_SETOPTKEY  keycode, modifiers                      (op slot 10 implied)
+ *   IF_SETOPKEY   opindex, keycode, modifiers, component  (component on top)
+ *   IF_SETOPTKEY  keycode, modifiers, component
+ *
+ * The pair is (OSRS key code, modifier flags), as the rev-239 deob reads it:
+ * Statics.java 1350 fills field4202 from the FIRST of each pair and field4099
+ * from the second, and the update walk (class415.java, the op-key block before
+ * line 560) tests field4202 as the key pressed (method4708) and field4099 as
+ * the flags (0 any; 0x8 no alt/ctrl/shift; 0x2 alt; 0x1 ctrl; 0x4 shift). The
+ * cache writes them that way: `if_setopkey(2, ^key_escape, 0, close)` is
+ * All Settings' Escape. Read as (keychar, keycode) -- Client-TS
+ * WidgetOps.ts's order -- that binding was key code 0 and never fired.
  *
  * The CC form always reserves all five pairs on the stack but stops reading at
- * the first negative keychar; the IF form carries only one pair.
+ * the first negative key code; the IF form carries only one pair.
  */
 static int
 CS2VM2_Op_SetOpKey(
@@ -3743,8 +3802,8 @@ CS2VM2_Op_SetOpKey(
         request.u.name.pair_count = pair_count;                                                    \
         for( int i = 0; i < pair_count; i++ )                                                      \
         {                                                                                          \
-            request.u.name.key_chars[i] = raw[i * 2];                                              \
-            request.u.name.key_codes[i] = raw[(i * 2) + 1];                                        \
+            request.u.name.key_codes[i] = raw[i * 2];                                              \
+            request.u.name.key_mods[i] = raw[(i * 2) + 1];                                         \
         }                                                                                          \
         break
     switch( request.kind )
@@ -14273,6 +14332,8 @@ CS2VM2_RunOp(
      * rev-239 dispatch: Statics.method6889 -> method1005. */
     case CS2_OP_CC_TRIGGEROP:
         return CS2VM2_Op_CC_TriggerOp(vm, frame, operand);
+    case CS2_OP_IF_TRIGGEROP:
+        return cs2vm2_op_if_triggerop(vm, frame);
     case CS2_OP_IF_CALLONRESIZE:
         return CS2VM2_Op_IF_CallOnResize(vm, frame, operand);
     case CS2_OP_IF_SCRIPT_TRIGGER:
@@ -14376,6 +14437,17 @@ CS2VM2_RunOp(
     /* === CS2 opcode group: client (3000..3199) ===
      * general client commands and preferences.
      * rev-239 dispatch: Statics.method6889 -> method6397. */
+    case CS2_OP_SETKEYINPUTMODE_ACTIVECOMPONENT:
+    {
+        /* Deob Statics.java 3140: mode 3 (component) on the active (or, with
+         * the dot operand, the dot) component -- the world map search's
+         * `setkeyinputmode_activecomponent` while it types. Pops nothing. */
+        struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
+        struct CS2VM_HostRequest request;
+        request.kind = CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ACTIVECOMPONENT;
+        request.u.SETKEYINPUTMODE_ACTIVECOMPONENT.component_id = CS2VM2_DotOrActiveComponentId(vm, operand);
+        return CS2VM2_Ask(vm, &request, took);
+    }
     /* Client-state commands popped by their catalogue signature and answered
      * by rs_cs2_client_ops.c. */
     case CS2_OP_MES_TYPED:

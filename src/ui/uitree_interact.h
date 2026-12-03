@@ -199,6 +199,10 @@ struct UIIntent
      *  dispatcher turns into 1, the primary left-click op. Only op-key matches
      *  currently set anything else. */
     int op_index;
+    /** An op-key match (if_setopkey): the deob runs it as a picked op,
+     *  method3476 -- the on_op listener, then IF_BUTTON when the server armed
+     *  that op -- so the dispatcher sends the op too, not just the hook. */
+    int is_op_key;
 };
 
 struct UIInteractOut

@@ -705,6 +705,10 @@ DriveCore_Settled(struct App* app, int* out_settled)
  * ONE outstanding drive.await; the driver never has two, because the
  * sandbox's Lua has no way to start a second thread of its own.
  */
+/* Frames of a still world cycle before frames start standing in for cycles
+ * in an await's deadline (DriveAwait.idle_frames): one second at 50 fps. */
+#define DRIVE_AWAIT_STILL_FRAMES 50
+
 struct DriveAwait
 {
     int active;
@@ -712,6 +716,17 @@ struct DriveAwait
     int match_ref;   /* LUA_NOREF, or a registry ref to a 1-arg predicate */
     int event_kind;  /* -1, or an enum RS_EventKind to filter on */
     int deadline_cycle; /* -1 = no deadline (level-only, never reached here) */
+    /* The world cycle the last pump saw; how many pumps in a row saw it
+     * still (or no world at all); and how many frames past
+     * DRIVE_AWAIT_STILL_FRAMES of stillness have stood in for cycles. A
+     * deadline then still ends where no world runs -- the welcome screen's
+     * toplevel_display -- instead of the run sitting there until max_frames.
+     * Only a long stillness counts: a client drawing faster than its 20 ms
+     * cycle has many frames with no new cycle, and must time out on cycles
+     * as before. */
+    int seen_cycle;
+    int still_frames;
+    int idle_frames;
     char note[96];
 };
 
@@ -1302,8 +1317,18 @@ drive_pump_once(void)
         return;
     }
 
-    if( g_sched.await.deadline_cycle >= 0 && g_host.app->world &&
-        g_host.app->world->cycle >= g_sched.await.deadline_cycle )
+    if( g_sched.await.deadline_cycle >= 0 )
+    {
+        if( g_host.app->world && (int)g_host.app->world->cycle != g_sched.await.seen_cycle )
+        {
+            g_sched.await.seen_cycle = (int)g_host.app->world->cycle;
+            g_sched.await.still_frames = 0;
+        }
+        else if( ++g_sched.await.still_frames > DRIVE_AWAIT_STILL_FRAMES )
+            g_sched.await.idle_frames++;
+    }
+    if( g_sched.await.deadline_cycle >= 0 &&
+        g_sched.await.seen_cycle + g_sched.await.idle_frames >= g_sched.await.deadline_cycle )
     {
         drive_await_trace("timeout", g_sched.await.note);
         drive_await_settle(DRIVE_TIMEOUT, g_sched.await.note[0] ? g_sched.await.note : NULL);
@@ -1408,6 +1433,9 @@ lua_drive_await(struct lua_State* L)
      * nothing. Waiting the same 20 in the right unit fills the npc pool.
      */
     g_sched.await.deadline_cycle = cycle_now + deadline_ticks * APP_SERVER_TICK_LOGIC_CYCLES;
+    g_sched.await.seen_cycle = cycle_now;
+    g_sched.await.still_frames = 0;
+    g_sched.await.idle_frames = 0;
     snprintf(g_sched.await.note, sizeof(g_sched.await.note), "%s", note);
     drive_await_trace("arm", note);
 
