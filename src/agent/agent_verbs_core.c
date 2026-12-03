@@ -835,6 +835,9 @@ enum
 {
     SHOT_SETTLE = 0,
     SHOT_WAIT_FILE,
+    /* The window could not capture; the renderer's read-back is writing a
+     * PNG straight to op->path (App_RequestScreenshot). */
+    SHOT_WAIT_READBACK,
 };
 
 /** How long a present may take to come before `shot` gives up. */
@@ -898,6 +901,39 @@ agent_bmp_read(
     fclose(file);
     *out_w = (int)width;
     *out_h = (int)height;
+    return 1;
+}
+
+/**
+ * The PNG at `path` once it is whole (the signature first, the IEND chunk
+ * last): its size from IHDR. 0 while it is missing or still being written --
+ * the read-back's file is saved by a detached task, not by this thread.
+ */
+static int
+agent_png_whole(
+    const char* path,
+    int* out_w,
+    int* out_h)
+{
+    static const unsigned char signature[8] = { 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n' };
+    static const unsigned char iend[8] = { 'I', 'E', 'N', 'D', 0xAE, 0x42, 0x60, 0x82 };
+    unsigned char head[24];
+    unsigned char tail[8];
+    FILE* file = fopen(path, "rb");
+    int whole;
+
+    assert(out_w);
+    assert(out_h);
+    if( !file )
+        return 0;
+    whole = fread(head, 1, sizeof(head), file) == sizeof(head) && memcmp(head, signature, sizeof(signature)) == 0
+            && memcmp(head + 12, "IHDR", 4) == 0 && fseek(file, -(long)sizeof(tail), SEEK_END) == 0
+            && fread(tail, 1, sizeof(tail), file) == sizeof(tail) && memcmp(tail, iend, sizeof(iend)) == 0;
+    fclose(file);
+    if( !whole )
+        return 0;
+    *out_w = (int)(((unsigned)head[16] << 24) | ((unsigned)head[17] << 16) | ((unsigned)head[18] << 8) | head[19]);
+    *out_h = (int)(((unsigned)head[20] << 24) | ((unsigned)head[21] << 16) | ((unsigned)head[22] << 8) | head[23]);
     return 1;
 }
 
@@ -1041,14 +1077,82 @@ shot_step(
 #else
         if( !PlatformWindow_RequestCapture(ctx->platform, op->text) )
         {
-            Agent_ReplyError(ctx,
-                "this window cannot capture what it presents (an SDL window presenting through OpenGL, or a window "
-                "with no game area): run a software renderer (--soft3d) for shot");
-            return 1;
+            /* The window has no picture of the frame (an SDL window
+             * presenting through OpenGL; a hidden or minimised D3D9
+             * window): the renderer's own read-back has one
+             * (App_RequestScreenshot: glReadPixels, GetRenderTargetData).
+             * It writes the whole frame, unscaled, as PNG. */
+            char dir[AGENT_OP_TEXT];
+            char written[AGENT_OP_TEXT];
+            char const* slash = strrchr(op->path, '/');
+            char const* backslash = strrchr(op->path, '\\');
+
+            if( backslash && (!slash || backslash > slash) )
+                slash = backslash;
+            if( !op->ints[0] || op->ints[1] || !slash )
+            {
+                Agent_ReplyError(ctx,
+                    "this window cannot capture what it presents (an SDL window presenting through OpenGL, a hidden "
+                    "or minimised D3D9 window, or a window with no game area); the renderer's read-back can: give "
+                    "an absolute .png \"path\" and no \"rect\"");
+                return 1;
+            }
+            snprintf(dir, sizeof(dir), "%.*s", (int)(slash - op->path), op->path);
+            if( !App_RequestScreenshot(ctx->app, dir, slash + 1, written, (int)sizeof(written)) || !written[0] )
+            {
+                Agent_ReplyError(ctx, "the renderer's read-back refused %s (the client log says why)", op->path);
+                return 1;
+            }
+            if( strcmp(written, op->path) != 0 )
+            {
+                /* Cut to the screenshot slot's folder or name limit: the
+                 * picture goes to `written`, which is not what was asked. */
+                Agent_ReplyError(ctx, "the renderer's read-back writes %s, not %s: give a shorter \"path\"", written,
+                    op->path);
+                return 1;
+            }
+            op->phase = SHOT_WAIT_READBACK;
+            op->deadline_ms = ctx->now_ms + AGENT_SHOT_TIMEOUT_MS;
+            return 0;
         }
 #endif
         op->phase = SHOT_WAIT_FILE;
         op->deadline_ms = ctx->now_ms + AGENT_SHOT_TIMEOUT_MS;
+    }
+
+    if( op->phase == SHOT_WAIT_READBACK )
+    {
+        int png_w = 0;
+        int png_h = 0;
+        struct AgentJsonWriter* w;
+        int surface_w;
+        int surface_h;
+
+        if( !agent_png_whole(op->path, &png_w, &png_h) )
+        {
+            if( ctx->now_ms < op->deadline_ms )
+                return 0;
+            Agent_ReplyError(ctx, "the renderer's read-back did not reach %s within %d ms", op->path,
+                AGENT_SHOT_TIMEOUT_MS);
+            return 1;
+        }
+        Agent_SurfaceSize(&surface_w, &surface_h);
+        w = Agent_ReplyBegin(ctx);
+        AgentJsonW_KStr(w, "path", op->path);
+        AgentJsonW_KInt(w, "w", png_w);
+        AgentJsonW_KInt(w, "h", png_h);
+        AgentJsonW_KStr(w, "format", "png");
+        /* Not what the window shows: the frame before it is placed, scaled
+         * or letterboxed. */
+        AgentJsonW_KStr(w, "source", "renderer");
+        AgentJsonW_Key(w, "surface");
+        AgentJsonW_ObjBegin(w);
+        AgentJsonW_KInt(w, "w", surface_w);
+        AgentJsonW_KInt(w, "h", surface_h);
+        AgentJsonW_ObjEnd(w);
+        AgentJsonW_KInt(w, "frame", ctx->frame);
+        Agent_ReplyEnd(ctx);
+        return 1;
     }
 
     if( !agent_bmp_read(op->text, &width, &height, NULL) )
