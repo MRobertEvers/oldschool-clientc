@@ -188,8 +188,8 @@ app_effects_ground(
  * The curve VM's host. A curve clientscript is pure arithmetic: the only thing
  * it asks of a host is a GOSUB, and the body task made every script it can
  * call resident before it marked the curves ready (app_effects_curve_callees),
- * so a callee is never awaited here. Anything else is a curve script this
- * client cannot run synchronously.
+ * so a callee is never awaited here. Anything else is a curve script that
+ * reads the client, which no table can hold.
  */
 static int
 app_curve_host_exec(
@@ -208,24 +208,47 @@ app_curve_host_exec(
 }
 
 /*
- * World_CurveFn: one curve clientscript run synchronously on `progress`
- * (deob class56.method1470 -- a script event of [script, progress], its first
- * int result read back). Resident by construction: the world runs a
- * projectile's curves only once its body task has loaded the script and its
- * callees (WorldEntity_Projectile.curves_ready).
+ * A curve script may read nothing but its progress: that is what lets it be
+ * run once per value instead of every cycle. Everything that could read the
+ * client goes to the host, and app_curve_host_exec asserts it is a GOSUB --
+ * the fill runs every progress value, so any host request on any path is
+ * met. The VM's random ops are the exception: it answers them itself, and a
+ * table would freeze one roll. A curve script (or a callee) with one is
+ * refused before its table is filled.
  */
-static int
-app_world_curve(
-    void* userdata,
-    int script_id,
-    int progress)
+static void
+app_curve_script_assert_pure(
+    struct App* app,
+    int script_id)
 {
-    struct App* app = (struct App*)userdata;
+    struct CS2VM2_Script* script = CacheProvider_ClientScriptGet(app->provider, script_id);
+
+    assert(script);
+    for( int i = 0; i < script->op_count; i++ )
+    {
+        assert(script->opcodes[i] != CS2_OP_RANDOM);
+        assert(script->opcodes[i] != CS2_OP_RANDOMINC);
+        assert(script->opcodes[i] != CS2_OP_ARRAY_RANDOMISE);
+    }
+}
+
+/*
+ * One curve clientscript's table: the script run on every progress value
+ * 0..65536 (deob class56.method1470 -- a script event of [script, progress],
+ * its first int result read back), as the world used to run it every cycle.
+ * Resident by construction: the body task loaded the script and its callees.
+ */
+static void
+app_curve_table_fill(
+    struct App* app,
+    int script_id)
+{
     struct CS2VM2_Script* script;
     struct CS2VM2_Thread* thread;
-    struct CS2VM2_ThreadError err = { 0 };
-    enum CS2VM2_ThreadStatus status;
-    int value = 0;
+    int* values;
+    int failed = 0;
+    struct CS2VM2_ThreadError first_err = { 0 };
+    double started_ms;
 
     assert(app);
     script = CacheProvider_ClientScriptGet(app->provider, script_id);
@@ -237,16 +260,32 @@ app_world_curve(
         CS2VM2_BindHost(app->curve_vm, app, app_curve_host_exec);
     }
     thread = CS2VM2_ThreadMain(app->curve_vm);
-    CS2VM2_ThreadStart(thread, script);
-    CS2VM2_SetIntCurrentFrameLocal(thread, 0, progress);
-    status = CS2VM2_ThreadRun(thread, &err);
-    if( status != CS2VM2_THREAD_DONE || CS2VM2_PopInt(thread, &value) != CS2VM_EXECNO_OK )
+    started_ms = WorldBuilder_TimingNowMs();
+    values = World_CurveTablesAdd(&app->curve_tables, script_id);
+    for( int progress = 0; progress <= WORLD_CURVE_PROGRESS_MAX; progress++ )
     {
-        TORIRS_ERR("curve script %d failed at opcode %d (script %d pc %d)\n",
-            script_id, err.opcode, err.script_id, err.pc);
-        return 0;
+        struct CS2VM2_ThreadError err = { 0 };
+        enum CS2VM2_ThreadStatus status;
+        int value = 0;
+
+        CS2VM2_ThreadStart(thread, script);
+        CS2VM2_SetIntCurrentFrameLocal(thread, 0, progress);
+        status = CS2VM2_ThreadRun(thread, &err);
+        if( status != CS2VM2_THREAD_DONE || CS2VM2_PopInt(thread, &value) != CS2VM_EXECNO_OK )
+        {
+            if( !failed++ )
+                first_err = err;
+            value = 0;
+        }
+        values[progress] = value;
     }
-    return value;
+    app_effects_trace("curve script %d: table of %d filled in %.1f ms\n", script_id,
+        WORLD_CURVE_PROGRESS_MAX + 1, WorldBuilder_TimingNowMs() - started_ms);
+    if( failed )
+        TORIRS_ERR("curve script %d failed on %d of %d progress values, first at opcode %d "
+                   "(script %d pc %d); those answer 0\n",
+            script_id, failed, WORLD_CURVE_PROGRESS_MAX + 1, first_err.opcode, first_err.script_id,
+            first_err.pc);
 }
 
 /* ---- a projectile's body --------------------------------------------------- */
@@ -279,7 +318,7 @@ struct Task_ProjectileBodyContinuation
 };
 
 /* Every script the curve scripts GOSUB, appended to the task's list (each
- * once): the world runs them synchronously, so nothing may be loaded late. */
+ * once): their tables are filled in one go, so nothing may be loaded late. */
 static void
 app_effects_curve_callees(
     struct Task_ProjectileBodyContinuation* self,
@@ -398,7 +437,8 @@ Task_ProjectileBodyContinuation_Run(
     }
 
     /* 2. A scripted one's curve scripts and, as each lands, the scripts it
-     *    calls: the world runs them synchronously every cycle. */
+     *    calls: all of them run, for every progress value, before the row
+     *    is dressed (app_curve_table_fill). */
     for( ; self->scripted && self->curve_script_cursor < self->curve_script_count;
          self->curve_script_cursor++ )
     {
@@ -475,6 +515,18 @@ Task_ProjectileBodyContinuation_Run(
         {
             TORIRS_ERR("projectile body: spotanim %d model %d failed\n", self->spotanim_id, spot->model);
             PT_EXIT(&self->pt);
+        }
+        /* The curves, precomputed before the row says they are ready: the
+         * world looks them up from the next cycle on. */
+        if( self->scripted )
+        {
+            for( int i = 0; i < self->curve_script_count; i++ )
+                app_curve_script_assert_pure(app, self->curve_scripts[i]);
+            for( int c = 0; c < 3; c++ )
+            {
+                if( !World_CurveTablesHas(&app->curve_tables, p->curve[c]) )
+                    app_curve_table_fill(app, p->curve[c]);
+            }
         }
         app_effects_projectile_dress(app, p, model, spot->seq, self->scripted);
         RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
@@ -1040,7 +1092,7 @@ App_WorldScriptedProjSpawn(
     src_z = sp->src_z * 128 + 64;
     /* Raw: the deob subtracts the packet's height from the ground as it is. */
     src_y = app_effects_ground(app, world, src_x, src_z, sp->src_level) - sp->src_height;
-    World_SetCurveFn(world, app_world_curve, app);
+    World_SetCurveTables(world, &app->curve_tables);
     idx = World_ProjectileSpawn(
         world,
         -1,
@@ -1070,6 +1122,8 @@ App_WorldScriptedProjSpawn(
         sp->dst_offset_x,
         sp->dst_offset_z,
         sp->slot);
+    app_effects_trace("scripted projectile: slot=%d spotanim=%d curves=%d,%d,%d delay=%d..%d\n", sp->slot,
+        sp->spotanim_id, sp->curve[0], sp->curve[1], sp->curve[2], sp->start_delay, sp->end_delay);
     p = World_EntityPoolGet(&world->entities.projectile, idx);
     assert(p);
     p->spotanim_id = sp->spotanim_id;

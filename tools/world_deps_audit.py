@@ -38,7 +38,6 @@ FORBIDDEN_HINT = ("painters/", "engine/", "render/", "app/", "app.h", "toridraw_
 KNOWN = {
     ("world/world.c", "toridraw_element_id.h"): "step 9: scenery keyed by its own slot",
     ("world/worldview.c", "engine/world_builder/world_builder.h"): "WorldView moves to the bridge",
-    ("struct World", "curve_fn"): "step 8: precomputed curve tables",
 }
 
 hits = []

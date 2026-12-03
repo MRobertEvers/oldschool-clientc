@@ -701,16 +701,92 @@ World_ObjRaiseSetMax(
 }
 
 void
-World_SetCurveFn(
+World_SetCurveTables(
     struct World* world,
-    World_CurveFn fn,
-    void* userdata)
+    struct World_CurveTables const* tables)
 {
     assert(world);
-    assert(fn);
-    world->curve_fn = fn;
-    world->curve_userdata = userdata;
+    world->curves = tables;
 }
+
+/* ---- curve tables (world_curve.h) ------------------------------------------ */
+
+void
+World_CurveTablesFree(struct World_CurveTables* tables)
+{
+    if( !tables )
+        return;
+    for( int i = 0; i < tables->count; i++ )
+        ToriMem_Free(ToriMem_Scene(), tables->tables[i].values);
+    ToriMem_Free(ToriMem_Scene(), tables->tables);
+    tables->tables = NULL;
+    tables->count = 0;
+    tables->cap = 0;
+}
+
+static struct World_CurveTable const*
+world_curve_find(
+    struct World_CurveTables const* tables,
+    int script_id)
+{
+    for( int i = 0; i < tables->count; i++ )
+    {
+        if( tables->tables[i].script_id == script_id )
+            return &tables->tables[i];
+    }
+    return NULL;
+}
+
+bool
+World_CurveTablesHas(
+    struct World_CurveTables const* tables,
+    int script_id)
+{
+    assert(tables);
+    return world_curve_find(tables, script_id) != NULL;
+}
+
+int*
+World_CurveTablesAdd(
+    struct World_CurveTables* tables,
+    int script_id)
+{
+    struct World_CurveTable* t;
+
+    assert(tables);
+    assert(script_id >= 0);
+    assert(!world_curve_find(tables, script_id));
+    if( tables->count == tables->cap )
+    {
+        int cap = tables->cap ? tables->cap * 2 : 8;
+
+        tables->tables = ToriMem_Realloc(ToriMem_Scene(), tables->tables, (size_t)cap * sizeof(*tables->tables));
+        assert(tables->tables);
+        tables->cap = cap;
+    }
+    t = &tables->tables[tables->count++];
+    t->script_id = script_id;
+    t->values = ToriMem_Calloc(ToriMem_Scene(), WORLD_CURVE_PROGRESS_MAX + 1, sizeof(*t->values));
+    assert(t->values);
+    return t->values;
+}
+
+int
+World_CurveAt(
+    struct World_CurveTables const* tables,
+    int script_id,
+    int progress)
+{
+    struct World_CurveTable const* t;
+
+    assert(tables);
+    assert(progress >= 0);
+    assert(progress <= WORLD_CURVE_PROGRESS_MAX);
+    t = world_curve_find(tables, script_id);
+    assert(t);
+    return t->values[progress];
+}
+
 
 void
 World_SetProjectileTerrainHeights(
@@ -1397,7 +1473,7 @@ World_ProjectileMakeScripted(
     struct WorldEntity_Projectile* p;
 
     assert(world);
-    assert(world->curve_fn);
+    assert(world->curves);
     p = World_EntityPoolGet(&world->entities.projectile, idx);
     assert(p);
     p->scripted = true;

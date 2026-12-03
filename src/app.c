@@ -1719,6 +1719,7 @@ App_Shutdown(struct App* app)
     /* The scripted-projectile curve VM, before the pool is drained. */
     if( app->curve_vm )
         CS2VM2_Release(app->curve_vm);
+    World_CurveTablesFree(&app->curve_tables);
     /* After the queues: freeing a task releases its VM back into the pool. */
     CS2VM2_PoolDrain();
     /* Also after the queues. A parked entity-info task borrows the scratch and

@@ -569,7 +569,15 @@ test_projectile_scripted(void)
     struct World* world = World_TestMakeReady(104);
     World_TestFlatTerrain(world, 500);
     World_SetProjectileTerrainHeights(world, true);
-    World_SetCurveFn(world, test_curve_fn, NULL);
+    struct World_CurveTables curves = { 0 };
+    int const scripts[3] = { 10024, 10018, 10017 };
+    for( int c = 0; c < 3; c++ )
+    {
+        int* values = World_CurveTablesAdd(&curves, scripts[c]);
+        for( int progress = 0; progress <= WORLD_CURVE_PROGRESS_MAX; progress++ )
+            values[progress] = test_curve_fn(NULL, scripts[c], progress);
+    }
+    World_SetCurveTables(world, &curves);
 
     int idx = World_ProjectileSpawn(
         world, 44, 0, 0, 10 * 128 + 64, 10 * 128 + 64, 20 * 128 + 64, 10 * 128 + 64, 500 - 500, 500, 124,
@@ -607,6 +615,7 @@ test_projectile_scripted(void)
     TEST_ASSERT(world->entities.projectile.active_count == 0, "gone after t2");
 
     World_Free(world);
+    World_CurveTablesFree(&curves);
 }
 
 /* Reference addProjectiles (Client.ts:4593): a projectile with a target entity

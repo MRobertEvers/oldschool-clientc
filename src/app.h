@@ -737,6 +737,9 @@ struct App
     /** Runs scripted projectiles' curve clientscripts (app_world_curve);
      *  acquired on the first one, NULL until then. */
     struct CS2VM2* curve_vm;
+    /** Every curve script a scripted projectile has flown, run for every
+     *  progress value (world/world_curve.h); the worlds read it. */
+    struct World_CurveTables curve_tables;
     struct ToriDraw_Scene* scene;
     struct UITreeSceneBridge bridge;
 

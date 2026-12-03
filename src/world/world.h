@@ -7,6 +7,7 @@
 #include "world/map/collision_map.h"
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
+#include "world/world_curve.h"
 #include "world/world_seq_table.h"
 
 #include <stdbool.h>
@@ -90,16 +91,6 @@ struct World_SceneryPick
     int scenery_index;
 };
 
-/**
- * One curve clientscript's answer for a scripted projectile: the script
- * `script_id` run with `progress` (0..65536) as its one int argument, its int
- * result returned as is (65536 = 1.0). The deob runs it synchronously every
- * cycle (class56.method1470); the app supplies the VM.
- */
-typedef int (*World_CurveFn)(
-    void* userdata,
-    int script_id,
-    int progress);
 
 struct World;
 struct WorldSet;
@@ -423,9 +414,9 @@ struct World
      * terrain (World_HeightAt). Off for a deck view, whose projectiles keep
      * their launch height (h1) end to end. */
     bool projectile_terrain_heights;
-    /** Required by a scripted projectile; set by its spawner. */
-    World_CurveFn curve_fn;
-    void* curve_userdata;
+    /** Required by a scripted projectile; set by its spawner. The App's,
+     *  shared by every world it flies scripted projectiles in. */
+    struct World_CurveTables const* curves;
 
 
     /* The views this world shares a client with (world_set.h): where an actor
@@ -865,14 +856,15 @@ World_SetProjectileTerrainHeights(
     struct World* world,
     bool on);
 
+/** The precomputed curve scripts this world's scripted projectiles read
+ *  (world_curve.h). */
 void
-World_SetCurveFn(
+World_SetCurveTables(
     struct World* world,
-    World_CurveFn fn,
-    void* userdata);
+    struct World_CurveTables const* tables);
 
 /** Turn the projectile just spawned at `idx` into a rev-241 scripted one
- *  (WorldEntity_Projectile.scripted). Needs World_SetCurveFn. */
+ *  (WorldEntity_Projectile.scripted). Needs World_SetCurveTables. */
 void
 World_ProjectileMakeScripted(
     struct World* world,

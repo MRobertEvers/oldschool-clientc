@@ -1676,7 +1676,7 @@ World_ProjectileCurve(
     int script_id,
     int progress)
 {
-    return (float)world->curve_fn(world->curve_userdata, script_id, progress) / 65536.0f;
+    return (float)World_CurveAt(world->curves, script_id, progress) / 65536.0f;
 }
 
 static void
@@ -1766,7 +1766,7 @@ World_ProjectileScriptedStep(
     assert(world);
     assert(proj);
     assert(proj->scripted);
-    assert(world->curve_fn);
+    assert(world->curves);
 
     if( !proj->launched )
     {
