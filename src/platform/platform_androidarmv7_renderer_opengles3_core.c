@@ -87,11 +87,15 @@ es3_bake_ordered_fast(
     bool ordered_painter)
 {
     assert(vbo);
-    assert(full_model);
     /* The preconditions are the ENCODER's: it writes a packed untextured
      * vertex in painter order, so a textured model or an unordered run still
-     * takes the generic loop below. */
-    if( !ordered_painter || !world_xyz || full_model->face_textures )
+     * takes the generic loop below. An unordered bake (an arena's, a world
+     * record's) has no full model here at all: the assert comes after that
+     * test, or it aborts every one of them (es2_bake_ordered_fast). */
+    if( !ordered_painter || !world_xyz )
+        return false;
+    assert(full_model);
+    if( full_model->face_textures )
         return false;
     trspk_toridraw_gles2_untextured_words(
         full_model, face_order, written_count, world_xyz,
