@@ -220,8 +220,21 @@ machine's measured costs). Mac: a clock read 13.2 ns, a hook 0.45 ns, a byte
 | runtime OFF | a branch per hook site evaluated (~425 a frame) | 0 | < 0.2 (inferred) | | 0 | < 0.5 (inferred) |
 | compiled OUT | -- | -- | 0 | -- | -- | 0 |
 
-long_frame's two clock reads a task step (about 145 steps a frame idle in the
-world) are essentially all of telemetry's per-frame cost on the web.
+long_frame's clock reads around every task step (about 145 steps a frame idle
+in the world) are essentially all of telemetry's per-frame cost on the web.
+Since stage 3d a step's end is the next sibling step's start within a pass
+(one read a step where the steps chain), and the frame reset zeroes about a
+quarter of what it did; the event's content is unchanged. Measured from the
+counts, in the world:
+
+| | clock reads/frame before | after | us/frame before | after |
+| --- | --- | --- | --- | --- |
+| Mac (every source on) | 336 | 260 | 4.59 | 3.55 |
+| web (defaults) | 288 | 215 | 25.5 | 18.8 |
+
+The chain does not reach across a pass boundary (what runs between passes --
+the IO processing -- must not be charged to a task), and the main queue runs
+one step a pass, so about a quarter of the reads go, not half.
 
 ## Consumers
 
