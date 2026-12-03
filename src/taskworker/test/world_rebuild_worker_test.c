@@ -30,6 +30,10 @@
 #include "taskworker/taskworker.h"
 #include "taskworker/taskworker_world_rebuild.h"
 #include "engine/world_builder/world_builder.h"
+#include "toridraw_element_id.h"
+#include "toridraw_wire.h"
+#include "world/world.h"
+#include "world/world_wire.h"
 
 #include <rscache.h>
 #include <toridraw.h>
@@ -111,6 +115,9 @@ struct Run
     int freed;
     int placement;
     int part_count;
+    /* Where the scene half begins in `parts` (its first part). */
+    int scene_part_first;
+    size_t scene_at;
     size_t bytes;
     uint8_t* parts;
     size_t parts_cap;
@@ -313,6 +320,7 @@ WrClient_Run(
 
         TaskWorker_WorldRebuild_ClientBuilt(&self->worker, &built, &locs);
         self->run->part_count = built.part_count;
+        self->run->scene_part_first = built.scene_part_first;
         self->run->build_ms = built.build_ms;
         self->run->elements = built.element_count;
     }
@@ -324,6 +332,8 @@ WrClient_Run(
             int size;
             void const* bytes = TaskWorker_WorldRebuild_ClientPartBytes(&self->worker, &size);
 
+            if( self->part == self->run->scene_part_first )
+                self->run->scene_at = self->run->bytes;
             keep_part(self->run, bytes, size);
         }
     }
@@ -481,6 +491,102 @@ xtea_prepare(
         }
     if( phase == XTEA_BADKEY )
         assert(ToriPlatform_MapKeys_FileWrite(keys_file, ToriPlatform_MapKeys_Square(XTEA_BAD_X, XTEA_BAD_Z), bad) == 1);
+}
+
+/* The game thread's read of a run's scene half (World_WireSceneGet) into a
+ * World of the same window, its elements renumbered as a live scene would
+ * (every index moved on by 7: a reader's scene never hands out the writer's
+ * own), summarised (World_SceneSummaryOf). What a swap installs: the scenery a
+ * click picks and the minimap's ground (logs/taskq/painter_nocopy/
+ * WEB_MINIMAP_BLACK.md: the bytes were identical while both were broken). */
+static int
+read_remap(
+    void* userdata,
+    int element_id)
+{
+    int const index = (int)((uint32_t)element_id & TORIDRAW_ELEMENT_INDEX_MASK);
+    uint32_t const kind = (uint32_t)element_id & ~TORIDRAW_ELEMENT_INDEX_MASK;
+
+    (void)userdata;
+    return (int)(kind | (uint32_t)(index + 7));
+}
+
+static int const*
+read_sound_ids(
+    void* userdata,
+    int loc_id,
+    int* count)
+{
+    static int const zeros[256];
+
+    (void)userdata;
+    (void)loc_id;
+    assert(*count >= 0);
+    assert(*count <= 256);
+    return zeros;
+}
+
+static void
+read_scene_half(
+    struct Run const* run,
+    struct World_SceneSummary* out)
+{
+    struct ToriDraw_WireIn in;
+    struct ToriDraw_WireIn peek;
+    struct World* world;
+    int window[9];
+    int scene_size;
+
+    assert(run->scene_at > 0u);
+    assert(run->scene_at < run->bytes);
+    ToriDraw_WireIn(&in, run->parts + run->scene_at, run->bytes - run->scene_at);
+    {
+        int const kind = ToriDraw_WireGetI32(&in);
+        assert(kind == 2 && "the scene half");
+        (void)kind;
+    }
+    peek = in;
+    for( int i = 0; i < 9; i++ )
+        window[i] = ToriDraw_WireGetI32(&peek);
+    scene_size = window[8];
+    world = World_New();
+    /* The centre zone the base tile came from (World_ResetScene's inverse). */
+    World_ResetScene(world, window[0] / 8 + scene_size / 16, window[1] / 8 + scene_size / 16, scene_size);
+    World_WireSceneGet(&in, world, read_remap, read_sound_ids, NULL);
+    World_SceneSummaryOf(world, out);
+    World_Free(world);
+}
+
+static void
+check_read_scenes(
+    struct Run const* inl,
+    struct Run const* thr,
+    int zone_x,
+    int zone_z)
+{
+    struct World_SceneSummary a;
+    struct World_SceneSummary b;
+
+    read_scene_half(inl, &a);
+    read_scene_half(thr, &b);
+    printf("  read back %d,%d: scenery %d pickable %d (thread %d/%d), minimap ground %d underlay %d (thread %d/%d)\n",
+        zone_x, zone_z, a.scenery, a.scenery_pickable, b.scenery, b.scenery_pickable, a.minimap_ground,
+        a.minimap_underlay, b.minimap_ground, b.minimap_underlay);
+    if( a.scenery_pickable != a.scenery || b.scenery_pickable != b.scenery )
+    {
+        printf("  FAIL: scene %d,%d: scenery a click cannot pick after the read\n", zone_x, zone_z);
+        g_failures++;
+    }
+    if( a.minimap_underlay <= 0 || b.minimap_underlay <= 0 )
+    {
+        printf("  FAIL: scene %d,%d: a minimap with no ground colour\n", zone_x, zone_z);
+        g_failures++;
+    }
+    if( memcmp(&a, &b, sizeof(a)) != 0 )
+    {
+        printf("  FAIL: scene %d,%d: the threaded world read back differs from the inline one\n", zone_x, zone_z);
+        g_failures++;
+    }
 }
 
 int
@@ -750,6 +856,7 @@ main(
             }
             if( inl.placement != TASKWORKER_IMPL_TEST_SERIAL || thr.placement != TASKWORKER_IMPL_THREADED )
                 g_failures++;
+            check_read_scenes(&inl, &thr, scenes[s].zone_x, scenes[s].zone_z);
         }
         if( xtea )
         {

@@ -418,12 +418,16 @@ World_WireSceneGet(
     for( int i = 0; i < count; i++ )
     {
         struct World_AreaSound sound;
-        int ids = 0;
+        int ids;
 
         ToriDraw_WireGet(in, &sound, sizeof(sound));
         sound.sound_ids = NULL;
         if( sound.sound_id_count > 0 )
         {
+            /* Primed with the writer's count: the reader answers with its
+             * own, and the two must agree (a reader with no configs -- a test
+             * comparing tables -- may leave it and answer zeroes). */
+            ids = sound.sound_id_count;
             sound.sound_ids = sound_ids(userdata, sound.loc_id, &ids);
             /* The config this scene's loc was built from, as the reader's
              * scene holds it: the same record. */
