@@ -59,6 +59,22 @@ on stderr when `TORIRS_CS2_PROFILE` is set. `tools/perf/compare.py` lists such
 rows as "not compiled in" rather than as zeros; compare two runs built the
 same way.
 
+### All of the client's telemetry: `TELEMETRY` (on)
+
+```bash
+# Off: the telemetry module and every hook in it compile to nothing, the
+# client monitor below with them (object suffix _notelem).
+make -C src PLATFORM_OBJ_BASE=build_perf EMBED_SERVER=1 TELEMETRY=0 torirs
+```
+
+Every telemetry mechanism -- TORIRS_PERF below included -- is a source of one
+module (`src/telemetry/telemetry.h`, docs/TELEMETRY.md), with a runtime master
+(`TORIRS_TELEMETRY=0`, the Client Settings toggle, the web page's
+`?telemetry=0`) and a bit per source; the environment variables on this page
+are aliases read once into its mask. Its self-meter -- the agent API's
+`telemetry` verb, the Status page's "Telemetry cost" row -- says what each
+source is costing.
+
 ### The Client Settings Status section: `TORIRS_CLIENT_MONITOR` (on)
 
 ```bash

@@ -814,6 +814,40 @@ frames, and presses only if it is still there.
 A left click does the npc's first option, as it does for a player. The Python
 `npc_click` asks again (five times) when the npc walked off first.
 
+### telemetry
+
+The client's telemetry (docs/TELEMETRY.md): set the master or one source, and
+read every source and the self-meter.
+
+| Argument | Meaning |
+| --- | --- |
+| `on` | The runtime master on or off (what the Client Settings toggle does, without saving it). |
+| `source` | A source by name (`fps`, `rebuild_timing`, ...); with `source_on`. |
+| `source_on` | That source on or off. |
+
+    -> {"id": 40, "verb": "telemetry", "source": "fps", "source_on": true}
+    <- {"id": 40, "ok": true, "frame": 4120, "compiled": true, "on": true, "mask": "0x000000102061c09d",
+        "frames": 4120, "rated": true, "seconds": 12.1, "rated_frames": 605, "us_per_frame": 0.42,
+        "hooks_per_frame": 96.3, "events_per_min": 4.9, "bytes_per_min": 812.0, "upload_bytes_per_min": 0,
+        "costs_ns": {"clock": 13.2, "hook": 0.45, "byte": 2.36},
+        "sources": [{"id": 4, "name": "task_runner", "class": "counter", "on": true, "wanted": true, "level": 0,
+                     "hooks": 351200, "clock_reads": 0, "bytes": 0, "events": 0, "us_per_frame": 0.04,
+                     "hooks_per_frame": 85.9}, ...],
+        "ring": ["[fps] 50.0", ...]}
+
+| Field | Meaning |
+| --- | --- |
+| `compiled` | False in a `make TELEMETRY=0` build (then `on=`/`source=` answer an error). |
+| `on`, `mask` | The master and the effective mask (a source's bit is set when it is wanted and the master is on). |
+| `frames` | Frames begun since boot. |
+| `rated`, `seconds`, `rated_frames`, `us_per_frame`, `hooks_per_frame`, `events_per_min`, `bytes_per_min`, `upload_bytes_per_min` | The self-meter since this verb's previous call (`rated` false on the first). The time is the module's ESTIMATE: its counts priced at `costs_ns`. |
+| `costs_ns` | A clock read, a hook body and a formatted byte, measured once on this machine. |
+| `sources` | Every source compiled here: its bit (`on`), whether it is wanted across a master toggle, its alias level, and its counts since boot and rates since the previous call. |
+| `ring` | The ring sink's newest lines (sources with the RING sink attached). |
+
+The Client Settings page's Telemetry rows (`tel_master`, `tel_cost`,
+`tel_heaviest`) are readable with `plugin_page name=client-settings`.
+
 ### plugin_page
 
 A plugin's page as data, and opening or closing it. A window started with

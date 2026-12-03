@@ -70,6 +70,10 @@ def main(argv):
         refs.discard("ToriTelemetry_Init")
         refs.discard("ToriTelemetry_SetClock")
         refs.discard("ToriTelemetry_Level")
+        # Boot-time reads, once: the saved master and a valued alias.
+        refs.discard("ToriTelemetry_MasterFromEnvironment")
+        refs.discard("ToriTelemetry_SetMaster")
+        refs.discard("ToriTelemetry_AliasValue")
         if refs:
             print(f"{name}: {' '.join(sorted(refs))}")
             bad += 1
