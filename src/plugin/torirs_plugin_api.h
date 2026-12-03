@@ -1537,6 +1537,52 @@ struct ToriRS_ClientMonitor
     uint32_t worker_decode_held;
 };
 
+/*
+ * The client's telemetry (src/telemetry/telemetry.h): what the Client Settings
+ * Status page's Telemetry rows read. The rates are since the host's previous
+ * reading -- the page reads it with its 500 ms sample -- and the times are the
+ * module's own ESTIMATE (its counts priced at costs calibrated on this
+ * machine), not a measurement of their own. Versioned by struct_size.
+ */
+#define TORIRS_TELEMETRY_SOURCES_MAX 64
+#define TORIRS_TELEMETRY_NAME_MAX 24
+#define TORIRS_TELEMETRY_TEXT_MAX 64
+
+struct ToriRS_TelemetrySource
+{
+    char name[TORIRS_TELEMETRY_NAME_MAX];
+    /** On now (wanted, and the master on). */
+    bool on;
+    double us_per_frame;
+    double hooks_per_frame;
+    double events_per_min;
+};
+
+struct ToriRS_Telemetry
+{
+    uint32_t struct_size;
+    /** False in a build without the module (make TELEMETRY=0). */
+    bool compiled;
+    /** The runtime master. */
+    bool on;
+    /** Readings since boot: what a row keys its change on. */
+    uint64_t sample_serial;
+    /** False on the first reading, which has no earlier one to rate against. */
+    bool rated;
+    double us_per_frame;
+    double hooks_per_frame;
+    double events_per_min;
+    double bytes_per_min;
+    double upload_bytes_per_min;
+    /** The Status rows as the module words them: the cost summary and the
+     *  heaviest sources. */
+    char cost[TORIRS_TELEMETRY_TEXT_MAX];
+    char heaviest[TORIRS_TELEMETRY_TEXT_MAX];
+    /** Every source compiled on this platform, in id order. */
+    int source_count;
+    struct ToriRS_TelemetrySource sources[TORIRS_TELEMETRY_SOURCES_MAX];
+};
+
 /** Client-owned settings and process facts, separate from plugin config. */
 struct ToriRS_ClientApi
 {
@@ -1627,7 +1673,18 @@ struct ToriRS_ClientApi
         uint32_t* out_work_us,
         uint32_t* out_interval_us,
         int capacity);
-    void (*reserved_v2[TORIRS_API_V2_MODULE_RESERVED_SLOTS - 7])(void);
+    /** The client's telemetry now, rated since the previous reading. */
+    void (*telemetry)(
+        struct ToriRS_Api* api,
+        struct ToriRS_Telemetry* out);
+    /** Turn the telemetry master (`source` -1) or one source (its index in
+     *  ToriRS_Telemetry::sources) on or off. UNSUPPORTED in a build without
+     *  the module, INVALID for a source that is not one. */
+    enum ToriRS_Result (*telemetry_set)(
+        struct ToriRS_Api* api,
+        int source,
+        bool on);
+    void (*reserved_v2[TORIRS_API_V2_MODULE_RESERVED_SLOTS - 9])(void);
 };
 
 /** Player/game data that is neither raw cache state nor scene ownership. */

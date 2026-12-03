@@ -288,6 +288,11 @@ struct ToriRS_PluginEngine
     void (*client_monitor_arm)(void* user, bool on);
     void (*client_monitor)(void* user, struct ToriRS_ClientMonitor* out);
     int (*client_frame_history)(void* user, uint32_t* out_work_us, uint32_t* out_interval_us, int capacity);
+    /* The client's telemetry (telemetry/telemetry.h): a reading rated since
+     * the previous one, and the master or one source set. Optional: a host
+     * without them answers a reading that says not compiled, and UNSUPPORTED. */
+    void (*client_telemetry)(void* user, struct ToriRS_Telemetry* out);
+    int (*client_telemetry_set)(void* user, int source, bool on);
 
     bool (*scene_origin)(void* user, int* tile_x, int* tile_z);
     /** @see ToriRS_WorldApi::instance_zone. Optional: absent answers false. */

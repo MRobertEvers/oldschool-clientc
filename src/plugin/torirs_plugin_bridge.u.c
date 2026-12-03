@@ -1421,6 +1421,80 @@ app_plugin_client_frame_history(
 }
 #endif
 
+#include "telemetry/telemetry.h"
+/* The client's telemetry (telemetry/telemetry.h), for the Status page's
+ * Telemetry rows: rated since this host's previous reading, which the page
+ * takes every 500 ms while it is shown. A reading more than two seconds after
+ * the one before it (the page was closed) is a new baseline and not rated;
+ * the first rated one calibrates the module's costs (a few ms, once). */
+static void
+app_plugin_client_telemetry(
+    void* user,
+    struct ToriRS_Telemetry* out)
+{
+    static struct ToriTelemetrySnapshot before;
+    static int have_before;
+    static uint64_t serial;
+    struct ToriTelemetrySnapshot now;
+    struct ToriTelemetryRates rates;
+
+    (void)user;
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    out->struct_size = sizeof(*out);
+    out->compiled = ToriTelemetry_Compiled() != 0;
+    out->on = ToriTelemetry_Master() != 0;
+    out->sample_serial = ++serial;
+    if( !out->compiled )
+        return;
+    ToriTelemetry_Snapshot(&now);
+    memset(&rates, 0, sizeof(rates));
+    if( have_before && now.at_us > before.at_us && now.at_us - before.at_us <= 2000000u )
+    {
+        ToriTelemetry_Calibrate();
+        ToriTelemetry_Rates(&before, &now, &rates);
+        out->rated = true;
+    }
+    before = now;
+    have_before = 1;
+    out->us_per_frame = rates.us_per_frame;
+    out->hooks_per_frame = rates.hooks_per_frame;
+    out->events_per_min = rates.events_per_min;
+    out->bytes_per_min = rates.bytes_per_min;
+    out->upload_bytes_per_min = rates.upload_bytes_per_min;
+    ToriTelemetry_FormatCost(&rates, out->cost, sizeof(out->cost));
+    ToriTelemetry_FormatHeaviest(&rates, out->heaviest, 60);
+    for( int i = 0; i < TORI_TELEM_SRC_COUNT && out->source_count < TORIRS_TELEMETRY_SOURCES_MAX; i++ )
+    {
+        struct ToriRS_TelemetrySource* row = &out->sources[out->source_count++];
+        snprintf(row->name, sizeof(row->name), "%s", ToriTelemetry_SourceName((enum ToriTelemetrySource)i));
+        row->on = ToriTelemetry_On((enum ToriTelemetrySource)i) != 0;
+        row->us_per_frame = rates.src[i].us_per_frame;
+        row->hooks_per_frame = rates.src[i].hooks_per_frame;
+        row->events_per_min = rates.src[i].events_per_min;
+    }
+}
+
+static int
+app_plugin_client_telemetry_set(
+    void* user,
+    int source,
+    bool on)
+{
+    (void)user;
+    if( !ToriTelemetry_Compiled() )
+        return TORIRS_RESULT_UNSUPPORTED;
+    if( source == -1 )
+    {
+        ToriTelemetry_SetMaster(on ? 1 : 0);
+        return TORIRS_RESULT_OK;
+    }
+    if( source < 0 || source >= TORI_TELEM_SRC_COUNT )
+        return TORIRS_RESULT_INVALID;
+    ToriTelemetry_SetSource((enum ToriTelemetrySource)source, on ? 1 : 0);
+    return TORIRS_RESULT_OK;
+}
+
 static uint64_t
 app_plugin_frame_work_us(void* user)
 {
@@ -9273,6 +9347,8 @@ app_plugin_engine(struct App* app)
     engine.client_monitor = app_plugin_client_monitor;
     engine.client_frame_history = app_plugin_client_frame_history;
 #endif
+    engine.client_telemetry = app_plugin_client_telemetry;
+    engine.client_telemetry_set = app_plugin_client_telemetry_set;
     engine.local_player = app_plugin_local_player;
     engine.scene_origin = app_plugin_scene_origin;
     engine.instance_zone = app_plugin_instance_zone;

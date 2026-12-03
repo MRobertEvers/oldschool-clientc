@@ -721,7 +721,13 @@ frame_post(struct MainHost* host, struct MainFrame* f)
      * nothing: fflush on an empty buffer writes nothing. See the setvbuf in
      * main(). */
     fflush(stderr);
-    App_NoteFrameTime(&host->app, PlatformWindow_TicksUs() - f->frame_start_us, f->frame_start_us);
+    {
+        /* The frame's work ends here, read once: the frame history and
+         * telemetry's readers share it (ToriTelemetry_FrameWorkEndUs). */
+        uint64_t const work_end_us = PlatformWindow_TicksUs();
+        ToriTelemetry_FrameWorkEnd(work_end_us);
+        App_NoteFrameTime(&host->app, work_end_us - f->frame_start_us, f->frame_start_us);
+    }
 #if defined(TORIRS_FRAME_TIMES)
     ToriRS_FrameTimes_End(PlatformWindow_TicksUs());
 #endif

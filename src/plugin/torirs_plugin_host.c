@@ -1977,6 +1977,45 @@ api_client_frame_history(
     return ctx->host->engine.client_frame_history(ctx->host->engine.user, out_work_us, out_interval_us, capacity);
 }
 
+/*
+ * The client's telemetry, for the Status page's Telemetry rows. Read and set
+ * from any plugin; a host without the module says so in the reading.
+ */
+static void
+api_client_telemetry(
+    struct PluginContext* ctx,
+    struct ToriRS_Telemetry* out)
+{
+    uint32_t size;
+
+    assert(ctx);
+    assert(out);
+    assert(out->struct_size >= offsetof(struct ToriRS_Telemetry, sources));
+    size = out->struct_size;
+    if( !ctx->host->engine.client_telemetry )
+    {
+        memset(out, 0, size);
+        out->struct_size = size;
+        return;
+    }
+    ctx->host->engine.client_telemetry(ctx->host->engine.user, out);
+    out->struct_size = size;
+}
+
+static enum ToriRS_Result
+api_client_telemetry_set(
+    struct PluginContext* ctx,
+    int source,
+    bool on)
+{
+    assert(ctx);
+    if( !ctx->host->engine.client_telemetry_set )
+        return TORIRS_RESULT_UNSUPPORTED;
+    if( source < -1 || source >= TORIRS_TELEMETRY_SOURCES_MAX )
+        return TORIRS_RESULT_INVALID;
+    return (enum ToriRS_Result)ctx->host->engine.client_telemetry_set(ctx->host->engine.user, source, on);
+}
+
 static enum ToriRS_Result
 api_worldmap_jump(
     struct PluginContext* ctx,

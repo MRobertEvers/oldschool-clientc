@@ -2052,6 +2052,25 @@ v2_client_frame_history(
     return api_client_frame_history(runtime->context, out_work_us, out_interval_us, capacity);
 }
 
+static void
+v2_client_telemetry(
+    struct ToriRS_Api* api,
+    struct ToriRS_Telemetry* out)
+{
+    struct PluginV2Runtime* runtime = v2_runtime(api);
+    api_client_telemetry(runtime->context, out);
+}
+
+static enum ToriRS_Result
+v2_client_telemetry_set(
+    struct ToriRS_Api* api,
+    int source,
+    bool on)
+{
+    struct PluginV2Runtime* runtime = v2_runtime(api);
+    return api_client_telemetry_set(runtime->context, source, on);
+}
+
 static enum ToriRS_Result
 v2_client_worldmap_jump(
     struct ToriRS_Api* api,
@@ -4193,6 +4212,8 @@ v2_runtime_init(
         .monitor_arm = v2_client_monitor_arm,
         .monitor = v2_client_monitor,
         .frame_history = v2_client_frame_history,
+        .telemetry = v2_client_telemetry,
+        .telemetry_set = v2_client_telemetry_set,
     };
     runtime->game_api = (struct ToriRS_GameApi){
         .struct_size = sizeof(runtime->game_api),

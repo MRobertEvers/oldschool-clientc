@@ -30,7 +30,8 @@ static int failures;
     fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, (m)); } } while( 0 )
 
 #define CS_OPTION_ROWS_MAX 33
-#define FAKE_ROWS_MAX 20
+/* The settings, the Status section and the Telemetry rows. */
+#define FAKE_ROWS_MAX 64
 
 /* ------------------------------------------------------------ fake engine */
 
@@ -77,6 +78,10 @@ struct Fake
     /* The read-only readouts answer only once a frame has been "presented". */
     bool readout_present;
     int display_sets;
+    /* The telemetry module, as the host would answer it. */
+    bool telemetry_on;
+    int telemetry_sets;
+    int telemetry_reads;
 };
 static struct Fake fake;
 
@@ -296,6 +301,38 @@ static bool
 fake_config_has(struct ToriRS_Api* api, char const* key)
 { (void)api; (void)key; return false; }
 
+/* The module's reading: compiled, the master as the fake holds it, rated
+ * from the second reading on, two sources of which one is on. */
+static void
+fake_telemetry(struct ToriRS_Api* a, struct ToriRS_Telemetry* out)
+{
+    (void)a;
+    memset(out, 0, sizeof(*out));
+    out->struct_size = sizeof(*out);
+    out->compiled = true;
+    out->on = fake.telemetry_on;
+    out->rated = fake.telemetry_reads++ > 0;
+    snprintf(out->cost, sizeof(out->cost), "1.5 us/f, 12 hooks, 2 ev/min, 1.0 KB/min");
+    snprintf(out->heaviest, sizeof(out->heaviest), "telemetry 0.25 us");
+    out->source_count = 2;
+    snprintf(out->sources[0].name, sizeof(out->sources[0].name), "telemetry");
+    out->sources[0].on = fake.telemetry_on;
+    out->sources[0].us_per_frame = 0.25;
+    out->sources[0].hooks_per_frame = 2.0;
+    snprintf(out->sources[1].name, sizeof(out->sources[1].name), "fps");
+    out->sources[1].on = false;
+}
+
+static enum ToriRS_Result
+fake_telemetry_set(struct ToriRS_Api* a, int source, bool on)
+{
+    (void)a;
+    fake.telemetry_sets++;
+    if( source == -1 )
+        fake.telemetry_on = on;
+    return TORIRS_RESULT_OK;
+}
+
 /* ------------------------------------------------------------------ setup */
 
 static struct ToriRS_Api api;
@@ -381,6 +418,9 @@ main(void)
     client.struct_size = sizeof(client);
     client.display_get = fake_display_get;
     client.display_set = fake_display_set;
+    client.telemetry = fake_telemetry;
+    client.telemetry_set = fake_telemetry_set;
+    fake.telemetry_on = true;
 
     memset(&builder, 0, sizeof(builder));
     builder.struct_size = sizeof(builder);
@@ -713,6 +753,38 @@ main(void)
     CHECK(row && row->value == 1, "the GLES2 painter offers it too, and it reads back on");
     toggle(state, "dual_core", 0);
     CHECK(fake.display[TORIRS_DISPLAY_DUAL_CORE] == 0, "and turns off");
+
+    /* ------------------------------------------------------- Telemetry */
+
+    /* The master is a toggle that sets the module's master, the cost row
+     * says "off" while it is off, and the heaviest sources are the module's
+     * own words. A fresh page, the master on and the module already rated
+     * (its reading at start is the second). */
+    free(state);
+    memset(&fake.rows, 0, sizeof(fake.rows));
+    fake.row_count = 0;
+    fake.telemetry_on = true;
+    fake.telemetry_reads = 1;
+    fake.telemetry_sets = 0;
+    Porcelain_ResetForTesting();
+    state = calloc(1, TORIRS_PLUGIN_CLIENT_SETTINGS.state_size);
+    TORIRS_PLUGIN_CLIENT_SETTINGS.callbacks.on_start(&api, state);
+    build_page(state, TORIRS_PANEL_VIEW_PAGE);
+    row = fake_row("tel_master");
+    CHECK(row && row->kind == TORIRS_PANEL_TOGGLE && row->value == 1, "the Telemetry toggle reads the master on");
+    row = fake_row("tel_cost");
+    CHECK(row && strcmp(row->text, "1.5 us/f, 12 hooks, 2 ev/min, 1.0 KB/min") == 0, "the cost row is the module's");
+    row = fake_row("tel_heaviest");
+    CHECK(row && strcmp(row->text, "telemetry 0.25 us") == 0, "and so is the heaviest row");
+    CHECK(fake.row_count <= 48, "the page stays inside the host's 48 controls");
+    toggle(state, "tel_master", 0);
+    CHECK(fake.telemetry_sets == 1 && !fake.telemetry_on, "the toggle turns the master off");
+    frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+    build_page(state, TORIRS_PANEL_VIEW_PAGE);
+    row = fake_row("tel_cost");
+    CHECK(row && strcmp(row->text, "off") == 0, "and the cost row says off");
+    toggle(state, "tel_master", 1);
+    CHECK(fake.telemetry_on, "and on again");
 
     /* A build with no display store declares neither row -- the same page the
      * unported plugin built, and the reason the two reads are a gate. */

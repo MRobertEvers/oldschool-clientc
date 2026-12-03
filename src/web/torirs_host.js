@@ -1642,6 +1642,10 @@
     if (choice && typeof choice.score === 'number') { ENV.TORIRS_DEVICE_SCORE = String(Math.round(choice.score * 10)); }
     /* Compatibility mode (compat.html): flat software raster, no plugins. */
     if (choice && choice.compat) { ENV.TORIRS_COMPAT = '1'; }
+    /* ?telemetry=0: the client's own telemetry off too, not only the black
+     * box's posts -- the runtime master (src/telemetry/telemetry.h). An
+     * ?env=TORIRS_TELEMETRY=... below still has the last word. */
+    if (params.get('telemetry') === '0') { ENV.TORIRS_TELEMETRY = '0'; }
     readEnv().forEach(pair => { ENV[pair[0]] = pair[1]; });
   }];
 

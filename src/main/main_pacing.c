@@ -340,6 +340,9 @@ MainPacing_FrameBegin(struct MainHost* host, struct MainFrame* f)
      * on every platform: the browser lane has no sleep to exclude but has the
      * same question to answer. */
     f->frame_start_us = PlatformWindow_TicksUs();
+    /* The one read of the frame's begin: telemetry's readers take it from
+     * here (ToriTelemetry_FrameBeginUs) rather than read a clock of their own. */
+    ToriTelemetry_FrameBegin(f->frame_start_us);
 #if defined(TORIRS_HAVE_GL3) || defined(TORIRS_HAVE_WEBGL2) || defined(TORIRS_HAVE_GLES3) || \
     defined(TORIRS_HAVE_WEBGL1) || defined(TORIRS_HAVE_GLES2) || defined(TORIRS_HAVE_D3D9)
     host->pacing.s_timing_frame_start_us = f->frame_start_us;

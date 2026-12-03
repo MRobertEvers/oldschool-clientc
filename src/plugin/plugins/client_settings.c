@@ -147,6 +147,9 @@ struct ClientSettingsState
 #if TORIRS_CLIENT_MONITOR
     struct ClientSettingsStatus status;
 #endif
+    /* The Telemetry rows: the module's last reading, taken with the Status
+     * sample. */
+    struct ToriRS_Telemetry telemetry;
 };
 
 static char const* const CS_SCALE_VALUE[] = {
@@ -745,6 +748,85 @@ cs_value_row(char const* const* values, int count, int value)
 }
 
 /* ------------------------------------------------------------------------ */
+/* Telemetry                                                                */
+/* ------------------------------------------------------------------------ */
+
+/* The module's reading, taken with the Status sample (and once when the page
+ * is described, so the toggle shows the master as it is). */
+static void
+cs_telemetry_read(struct ToriRS_Api* api, struct ClientSettingsState* state)
+{
+    assert(api);
+    assert(api->client);
+    assert(api->client->telemetry);
+    assert(state);
+    memset(&state->telemetry, 0, sizeof(state->telemetry));
+    state->telemetry.struct_size = sizeof(state->telemetry);
+    api->client->telemetry(api, &state->telemetry);
+}
+
+static void
+cs_toggle_telemetry(struct ToriRS_Api* api, void* user, struct PorcelainRowAction const* action)
+{
+    struct ClientSettingsState* state = user;
+    assert(api);
+    assert(api->client);
+    assert(state);
+    assert(action);
+    if( action->kind != TORIRS_PANEL_ACTION_TOGGLE )
+        return;
+    (void)api->client->telemetry_set(api, -1, action->value != 0);
+    cs_telemetry_read(api, state);
+    Porcelain_Note(state->porcelain, PORCELAIN_INPUT_EXPLICIT);
+}
+
+/*
+ * The Telemetry rows, below Status: three, because the page is at the host's
+ * 48-control budget (TORIRS_PLUGIN_WIDGETS_MAX) on a browser with a worker.
+ * The master's toggle; what the module costs and says, its own estimate, in
+ * one row; and the sources that cost the most. Every source's figures are
+ * the agent API's `telemetry` verb. Not compiled in: one row saying so.
+ */
+static void
+cs_telemetry_describe(struct ToriRS_PorcelainDescribe* describe, struct ClientSettingsState* state)
+{
+    struct ToriRS_Telemetry const* t = &state->telemetry;
+    struct PorcelainRow row;
+
+    if( !t->compiled )
+    {
+        memset(&row, 0, sizeof(row));
+        row.key = "tel_none";
+        row.kind = PORCELAIN_ROW_LABEL;
+        row.text = "Telemetry not compiled in";
+        Porcelain_Row(describe, &row);
+        return;
+    }
+    memset(&row, 0, sizeof(row));
+    row.key = "tel_master";
+    row.kind = PORCELAIN_ROW_TOGGLE;
+    row.label = "Telemetry";
+    row.value = t->on;
+    row.on_action = cs_toggle_telemetry;
+    row.user = state;
+    Porcelain_Row(describe, &row);
+
+    memset(&row, 0, sizeof(row));
+    row.key = "tel_cost";
+    row.kind = PORCELAIN_ROW_KEY_VALUE;
+    row.label = "Telemetry cost";
+    row.text = !t->on ? "off" : t->rated ? t->cost : "-";
+    Porcelain_Row(describe, &row);
+
+    memset(&row, 0, sizeof(row));
+    row.key = "tel_heaviest";
+    row.kind = PORCELAIN_ROW_KEY_VALUE;
+    row.label = "Heaviest";
+    row.text = !t->on ? "off" : t->rated ? t->heaviest : "-";
+    Porcelain_Row(describe, &row);
+}
+
+/* ------------------------------------------------------------------------ */
 /* Status                                                                   */
 /* ------------------------------------------------------------------------ */
 
@@ -1127,6 +1209,7 @@ cs_status_tick(struct ToriRS_Api* api, void* user, uint64_t elapsed_ms)
     st->sample_serial = m.sample_serial;
     cs_status_format(st, &m);
     st->frames = api->client->frame_history(api, st->work_us, st->interval_us, CS_ST_FRAMES);
+    cs_telemetry_read(api, state);
     Porcelain_Note(state->porcelain, PORCELAIN_INPUT_EXPLICIT);
 }
 
@@ -1612,6 +1695,7 @@ cs_describe(struct ToriRS_PorcelainDescribe* describe, void* user)
     Porcelain_Row(describe, &row);
 
     cs_status_describe(describe, state);
+    cs_telemetry_describe(describe, state);
 }
 
 static void
@@ -1627,6 +1711,7 @@ cs_on_start(struct ToriRS_Api* api, void* state_ptr)
 #if TORIRS_CLIENT_MONITOR
     cs_status_blank(&state->status);
 #endif
+    cs_telemetry_read(api, state);
     state->porcelain = Porcelain_Open(api, &TORIRS_PLUGIN_CLIENT_SETTINGS, state);
     Porcelain_Panel(state->porcelain, NULL, TORIRS_PANEL_WIDTH_DEFAULT, PORCELAIN_FACE_BOTH);
     /*

@@ -137,6 +137,7 @@ struct ToriPlatformAndroid_Renderer_GLES3;
 #define TORIRS_D3D9_DEFAULT 0
 #endif
 #include "pacer.h"
+#include "telemetry/telemetry.h"
 #include "render/torirs_frame.h"
 #include "render/torirs_renderer_kind.h"
 #include "toridraw_eip_sample.h"

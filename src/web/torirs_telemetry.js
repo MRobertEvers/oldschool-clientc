@@ -682,6 +682,21 @@
   let disabled = false;
   let flushTimer = null;
 
+  /* What the posts cost, for the client's telemetry self-meter (the Status
+   * page's Telemetry rows, src/telemetry/telemetry.h). Held until the wasm
+   * export exists: the boot post goes before the module does. */
+  let uploadBytes = 0;
+  let uploadPosts = 0;
+  function noteUpload(bytes) {
+    uploadBytes += bytes;
+    uploadPosts++;
+    const M = global.Module;
+    if (!M || typeof M._torirs_telemetry_note_upload !== 'function') { return; }
+    try { M._torirs_telemetry_note_upload(uploadBytes, uploadPosts); } catch (err) { return; }
+    uploadBytes = 0;
+    uploadPosts = 0;
+  }
+
   function send(reason, extra, beacon) {
     if (disabled || posts >= MAX_POSTS) { return; }
     const fresh = events.filter(e => e.n > sentSeq);
@@ -692,6 +707,7 @@
     }, extra || {}));
     sentSeq = seq;
     posts++;
+    noteUpload(body.length);
     if (beacon && global.navigator.sendBeacon) {
       try {
         if (global.navigator.sendBeacon(endpoint, new Blob([body], { type: 'text/plain' }))) { return; }

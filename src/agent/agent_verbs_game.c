@@ -38,6 +38,7 @@
 #include "input/torirs_input.h"
 #include "net/net.h"
 #include "perf/client_monitor.h"
+#include "telemetry/telemetry.h"
 #include "plugin/porcelain/torirs_porcelain.h"
 #include "plugin/torirs_plugin_host.h"
 #include "ui/uitree.h"
@@ -831,7 +832,123 @@ verb_plugin_page(struct AgentCtx* ctx)
     return AGENT_VERB_DONE;
 }
 
+/*
+ * The client's telemetry (src/telemetry/telemetry.h, docs/TELEMETRY.md): the
+ * master and every source's bit, set (on=, source= with source_on=) and read,
+ * the self-meter's counts since boot and its rates since this verb's previous
+ * call, and the ring sink's newest lines.
+ */
+static enum AgentVerbResult
+verb_telemetry(struct AgentCtx* ctx)
+{
+    static struct ToriTelemetrySnapshot before;
+    static int have_before;
+    struct ToriTelemetrySnapshot now;
+    struct ToriTelemetryRates rates;
+    struct ToriTelemetryCosts costs;
+    struct AgentJsonWriter* out;
+    char const* source = NULL;
+    int on = -1;
+    int source_on = -1;
+    char mask[24];
+
+    if( Agent_ArgBool(ctx, "on", &on) < 0 || Agent_ArgString(ctx, "source", &source) < 0 ||
+        Agent_ArgBool(ctx, "source_on", &source_on) < 0 )
+        return AGENT_VERB_DONE;
+    if( (on >= 0 || source) && !ToriTelemetry_Compiled() )
+    {
+        Agent_ReplyError(ctx, "this client was built without telemetry (make TELEMETRY=0)");
+        return AGENT_VERB_DONE;
+    }
+    if( source )
+    {
+        int const id = ToriTelemetry_SourceFind(source);
+        if( id < 0 )
+        {
+            Agent_ReplyError(ctx, "no telemetry source \"%s\" (docs/TELEMETRY.md)", source);
+            return AGENT_VERB_DONE;
+        }
+        if( source_on < 0 )
+        {
+            Agent_ReplyError(ctx, "source= needs source_on=true or false");
+            return AGENT_VERB_DONE;
+        }
+        ToriTelemetry_SetSource((enum ToriTelemetrySource)id, source_on);
+    }
+    if( on >= 0 )
+        ToriTelemetry_SetMaster(on);
+
+    ToriTelemetry_Calibrate();
+    ToriTelemetry_Snapshot(&now);
+    memset(&rates, 0, sizeof(rates));
+    if( have_before )
+        ToriTelemetry_Rates(&before, &now, &rates);
+    ToriTelemetry_Costs(&costs);
+
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KInt(out, "frame", ctx->frame);
+    AgentJsonW_KBool(out, "compiled", ToriTelemetry_Compiled());
+    AgentJsonW_KBool(out, "on", ToriTelemetry_Master());
+    snprintf(mask, sizeof(mask), "0x%016llx", (unsigned long long)ToriTelemetry_Mask());
+    AgentJsonW_KStr(out, "mask", mask);
+    AgentJsonW_KDbl(out, "frames", (double)now.frames);
+    AgentJsonW_KBool(out, "rated", have_before);
+    AgentJsonW_KDbl(out, "seconds", rates.seconds);
+    AgentJsonW_KDbl(out, "rated_frames", rates.frames);
+    AgentJsonW_KDbl(out, "us_per_frame", rates.us_per_frame);
+    AgentJsonW_KDbl(out, "hooks_per_frame", rates.hooks_per_frame);
+    AgentJsonW_KDbl(out, "events_per_min", rates.events_per_min);
+    AgentJsonW_KDbl(out, "bytes_per_min", rates.bytes_per_min);
+    AgentJsonW_KDbl(out, "upload_bytes_per_min", rates.upload_bytes_per_min);
+    AgentJsonW_Key(out, "costs_ns");
+    AgentJsonW_ObjBegin(out);
+    AgentJsonW_KDbl(out, "clock", costs.clock_ns);
+    AgentJsonW_KDbl(out, "hook", costs.hook_ns);
+    AgentJsonW_KDbl(out, "byte", costs.byte_ns);
+    AgentJsonW_ObjEnd(out);
+    AgentJsonW_Key(out, "sources");
+    AgentJsonW_ArrBegin(out);
+    for( int i = 0; i < TORI_TELEM_SRC_COUNT; i++ )
+    {
+        enum ToriTelemetrySource const src = (enum ToriTelemetrySource)i;
+        if( !ToriTelemetry_SourceHere(src) )
+            continue;
+        AgentJsonW_ObjBegin(out);
+        AgentJsonW_KInt(out, "id", i);
+        AgentJsonW_KStr(out, "name", ToriTelemetry_SourceName(src));
+        AgentJsonW_KStr(out, "class", ToriTelemetry_ClassName(ToriTelemetry_SourceClass(src)));
+        AgentJsonW_KBool(out, "on", ToriTelemetry_On(src));
+        AgentJsonW_KBool(out, "wanted", ToriTelemetry_SourceWanted(src));
+        AgentJsonW_KInt(out, "level", ToriTelemetry_Level(src));
+        AgentJsonW_KDbl(out, "hooks", (double)now.src[i].hooks);
+        AgentJsonW_KDbl(out, "clock_reads", (double)now.src[i].clock_reads);
+        AgentJsonW_KDbl(out, "bytes", (double)now.src[i].bytes);
+        AgentJsonW_KDbl(out, "events", (double)now.src[i].events);
+        AgentJsonW_KDbl(out, "us_per_frame", rates.src[i].us_per_frame);
+        AgentJsonW_KDbl(out, "hooks_per_frame", rates.src[i].hooks_per_frame);
+        AgentJsonW_ObjEnd(out);
+    }
+    AgentJsonW_ArrEnd(out);
+    {
+        static char lines[TORI_TELEM_RING_LINES * TORI_TELEM_RING_LINE_MAX];
+        int srcs[TORI_TELEM_RING_LINES];
+        int const n = ToriTelemetry_RingCopy(lines, TORI_TELEM_RING_LINES, srcs);
+        AgentJsonW_Key(out, "ring");
+        AgentJsonW_ArrBegin(out);
+        for( int i = 0; i < n; i++ )
+            AgentJsonW_Str(out, lines + (size_t)i * TORI_TELEM_RING_LINE_MAX);
+        AgentJsonW_ArrEnd(out);
+    }
+    Agent_ReplyEnd(ctx);
+    before = now;
+    have_before = 1;
+    return AGENT_VERB_DONE;
+}
+
 const struct AgentVerb g_agent_verbs_game[] = {
+    { "telemetry", "on source source_on", 0, verb_telemetry,
+        "The client's telemetry: turn the master (on=) or one source (source=, source_on=) on or off, and read every "
+        "source's bit, level and self-meter counts, the rates since the previous call and the ring's newest lines." },
     { "plugin_page", "name open", 0, verb_plugin_page,
         "A plugin's page as data: open it (name, open=true) as its rail stone does, close the plugin window "
         "(open=false), and read the rows the page holds now; a page opened this frame fills in a frame later." },

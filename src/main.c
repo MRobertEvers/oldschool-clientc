@@ -181,6 +181,12 @@ main(
 #endif
     }
 
+    /* The telemetry module's switches, read once (src/telemetry/telemetry.h):
+     * the master, every source's bit and the old per-mechanism variables
+     * that alias them. Its clock is the frame loop's. */
+    ToriTelemetry_Init();
+    ToriTelemetry_SetClock(PlatformWindow_TicksUs);
+
     /* Before anything allocates: the arena mode and site tracking fix every
      * block's layout (src/mem/torirs_mem.h). */
     ToriMem_Init();
