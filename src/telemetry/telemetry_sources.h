@@ -1,0 +1,74 @@
+#ifndef SRC_TELEMETRY_TELEMETRY_SOURCES_H
+#define SRC_TELEMETRY_TELEMETRY_SOURCES_H
+
+/*
+ * EVERY TELEMETRY SOURCE IN THE CLIENT, ONE ROW EACH (docs/TELEMETRY.md).
+ *
+ *   X(ID, "name", class, platforms, default_on, sinks)
+ *
+ * ID          the enum's suffix: TORI_TELEM_SRC_<ID>, its bit in the mask. A
+ *             row's position is its id, so a new source goes at the END and
+ *             a retired one keeps its row (renamed RETIRED_<n>): ids are
+ *             what the agent API and the Status page report by.
+ * "name"      what the Status page, the agent API and TORIRS_TELEMETRY_ONLY /
+ *             _OFF call it. Lower snake case, unique.
+ * class       COUNTER (bumps a number), SCOPE (times a span), EVENT (says a
+ *             line or an event when something happened), SAMPLER (reads
+ *             state when asked), WATCHDOG (the REPORT of a check whose
+ *             decision is not telemetry and runs whatever this says).
+ * platforms   where it is compiled: TORI_TELEM_P_NATIVE (desktop), _ANDROID,
+ *             _WEB, or TORI_TELEM_P_ALL.
+ * default_on  the platforms where it is on before any switch is read.
+ * sinks       where its output goes when on: TORI_TELEM_SINK_STDERR (a
+ *             line, byte for byte what the mechanism printed before it was
+ *             ported), _RING (the agent API's recent lines), _STATUS (the
+ *             Client Settings Status page), _WEB (the page's black box),
+ *             _FILE (a file its own switch names).
+ *
+ * The aliases -- the environment variables each mechanism answered to before
+ * there was a module -- are in telemetry.c (k_tori_telem_aliases): read once,
+ * at ToriTelemetry_Init, into the mask.
+ */
+
+/* clang-format off */
+#define TORI_TELEM_SOURCES(X)                                                                                       \
+    X(SELF,            "telemetry",       SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS) \
+    X(LONG_FRAME,      "long_frame",      EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_WEB,     TORI_TELEM_SINK_WEB)    \
+    X(CLIENT_MONITOR,  "client_monitor",  SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS) \
+    X(BOOT,            "boot",            EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     0)                      \
+    X(TASK_RUNNER,     "task_runner",     COUNTER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     0)                      \
+    X(TASK_PROFILE,    "task_profile",    SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(QUEUE_CONTRACT,  "queue_contract",  EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(SCAN_METER,      "scan_meter",      WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR) \
+    X(IFACE_STATS,     "iface_stats",     COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(PERF,            "perf",            SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(EDITOR_FRAMES,   "editor_frames",   SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(PERF_AUDIT,      "perf_audit",      COUNTER,  TORI_TELEM_P_NATIVE,  0,                    TORI_TELEM_SINK_STDERR) \
+    X(REBUILD_TIMING,  "rebuild_timing",  SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(GL_CENSUS,       "gl_census",       COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(WORLD_WATCH,     "world_watch",     WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
+    X(WORLD_STUCK,     "world_stuck",     WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
+    X(MEM,             "mem",             WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
+    X(BAKE_PROFILE,    "bake_profile",    SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_WEB)    \
+    X(CS2_PROFILE,     "cs2_profile",     SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(CS2_JIT_STATS,   "cs2_jit_stats",   COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(MEMCPY_PROFILE,  "memcpy_profile",  COUNTER,  TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID, 0, TORI_TELEM_SINK_STDERR) \
+    X(PACER,           "pacer",           EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR) \
+    X(FPS,             "fps",             EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(DRAW_SUMMARY,    "draw_summary",    COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(DAMAGE,          "damage",          COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(TASKWORKER,      "taskworker",      COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(ONDEMAND,        "ondemand",        COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(WORLDMAP,        "worldmap",        COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(HOTKEY,          "hotkey",          EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(DEVICE,          "device",          EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR) \
+    X(EXIT_DUMP,       "exit_dump",       SAMPLER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(DEBUG_TRACE,     "debug_trace",     EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(BLACKBOX,        "blackbox",        EVENT,    TORI_TELEM_P_WEB,     TORI_TELEM_P_WEB,     TORI_TELEM_SINK_WEB)    \
+    X(WEB_EVENTS,      "web_events",      EVENT,    TORI_TELEM_P_WEB,     TORI_TELEM_P_WEB,     TORI_TELEM_SINK_WEB)    \
+    X(STDERR_TAP,      "stderr_tap",      EVENT,    TORI_TELEM_P_WEB,     TORI_TELEM_P_WEB,     TORI_TELEM_SINK_WEB)    \
+    X(IO_BUDGET,       "io_budget",       EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(FRAME_HISTORY,   "frame_history",   SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS)
+/* clang-format on */
+
+#endif /* SRC_TELEMETRY_TELEMETRY_SOURCES_H */

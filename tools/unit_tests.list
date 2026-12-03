@@ -152,6 +152,7 @@ test-font-markup
 test-frame-clock
 test-frame-history
 test-client-monitor
+test-telemetry
 test-frame-entity-overlay-sprite
 test-frame-flat
 test-frame-modifiers

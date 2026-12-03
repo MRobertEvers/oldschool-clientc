@@ -218,11 +218,22 @@ CLIENT_MONITOR_SUFFIX =
 ifeq ($(TORIRS_CLIENT_MONITOR),0)
 CLIENT_MONITOR_SUFFIX = _nomon
 endif
+# TELEMETRY=0 compiles out the client's telemetry module and every hook in it
+# (src/telemetry/telemetry.h, docs/TELEMETRY.md): no source, no mask, no clock
+# read, no line -- the client monitor with it. On by default, where the
+# runtime master (TORIRS_TELEMETRY=0, the Status page's toggle, the web page's
+# ?telemetry=0) turns it off without a rebuild. It changes CFLAGS for every
+# unit, so it owns its object directory suffix.
+TELEMETRY ?= 1
+TELEMETRY_SUFFIX =
+ifeq ($(TELEMETRY),0)
+TELEMETRY_SUFFIX = _notelem
+endif
 ifeq ($(OPT),1)
-OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CLIENT_MONITOR_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
 O_LEVEL = -O3
 else
-OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CLIENT_MONITOR_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
 O_LEVEL = $(PLATFORM_DEBUG_O_LEVEL)
 endif
 
@@ -500,6 +511,9 @@ CFLAGS += -DTORIRS_BAKE_PROFILING=1
 endif
 ifeq ($(TORIRS_CLIENT_MONITOR),0)
 CFLAGS += -DTORIRS_CLIENT_MONITOR=0
+endif
+ifeq ($(TELEMETRY),0)
+CFLAGS += -DTORIRS_TELEMETRY=0
 endif
 
 # Just the two directories holding rsprot's headers, for the main build.
@@ -1185,6 +1199,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	perf/frame_history.c \
 	perf/frame_clock.c \
 	perf/client_monitor.c \
+	telemetry/telemetry.c \
 	perf/boot_pump_stats.c \
 	editor/editor_preview_camera.c \
 	editor/map_editor_ghost.c \
@@ -2891,6 +2906,21 @@ test-client-monitor: $(OBJ_DIR)
 		perf/test/client_monitor_test.c perf/client_monitor.c perf/frame_history.c perf/frame_clock.c \
 		cmd/cmdring.c platform/platform_memory.c platform/platform_thread_stats.c $(TORIMEM_SRCS) $(LDFLAGS)
 	./$(OBJ_DIR)/client_monitor_test$(PLATFORM_EXE_SUFFIX)
+
+# The telemetry module (telemetry/telemetry.h): the master and the per-source
+# bits, every alias's rule, one output path byte for byte, the self-meter's
+# counts and rates and the Status page's rows -- and, built again with
+# TORIRS_TELEMETRY=0, that every hook is nothing (no run, no argument
+# evaluated, no clock read).
+.PHONY: test-telemetry
+test-telemetry: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/telemetry_test$(PLATFORM_EXE_SUFFIX) \
+		telemetry/test/telemetry_test.c telemetry/telemetry.c $(LDFLAGS)
+	./$(OBJ_DIR)/telemetry_test$(PLATFORM_EXE_SUFFIX)
+	$(CC) $(filter-out -DNDEBUG -DTORIRS_TELEMETRY=%,$(CFLAGS)) -UNDEBUG -DTORIRS_TELEMETRY=0 \
+		-o $(OBJ_DIR)/telemetry_off_test$(PLATFORM_EXE_SUFFIX) \
+		telemetry/test/telemetry_test.c telemetry/telemetry.c $(LDFLAGS)
+	./$(OBJ_DIR)/telemetry_off_test$(PLATFORM_EXE_SUFFIX)
 
 # The frame history (perf/frame_history.h): the mean over the frames HELD and
 # not over the ring, the newest across the wrap, the saturating store, the
