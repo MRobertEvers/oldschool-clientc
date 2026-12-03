@@ -813,6 +813,10 @@ World_EmitAnimFrameSound(
 {
     if( !world->frame_sound_events )
         return;
+    /* Most frames are silent: only a crossing that can play a sound is
+     * reported (the App picks among the frame's alternatives). */
+    if( !World_SeqFrameSounds(world, seq_id, frame) )
+        return;
     World_EventPush(
         world,
         (struct World_Event){

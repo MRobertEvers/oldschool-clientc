@@ -186,6 +186,7 @@ World_Free(struct World* world)
     }
     ToriMem_Free(ToriMem_Scene(), world->seq_table.rows);
     ToriMem_Free(ToriMem_Scene(), world->seq_table.delays);
+    ToriMem_Free(ToriMem_Scene(), world->seq_table.sound_frames);
     ToriMem_Free(ToriMem_Scene(), world->seq_table.spot_seq);
     ToriMem_Free(ToriMem_Scene(), world->seq_table.spot_pending);
     ToriMem_Free(ToriMem_Scene(), world->tile_flags);
@@ -3558,6 +3559,11 @@ World_ProjectileModel(struct World const* world)
                            : TORIRS_PROJECTILE_MODEL_CLASSIC;
 }
 
+static struct World_SeqRow const*
+world_seq_row(
+    struct World const* world,
+    int seq_id);
+
 void
 World_SeqWant(
     struct World* world,
@@ -3567,6 +3573,9 @@ World_SeqWant(
     if( seq_id < 0 || seq_id == 0xFFFF || !world->seq_want_events )
         return;
     if( world->seq_wanted_queued[seq_id >> 3] & (1u << (seq_id & 7)) )
+        return;
+    /* Its row is here: it is loaded, and the App has nothing to do. */
+    if( world_seq_row(world, seq_id) )
         return;
     world->seq_wanted_queued[seq_id >> 3] |= (uint8_t)(1u << (seq_id & 7));
     World_EventPush(world, (struct World_Event){ .kind = WorldEventKind_SeqWanted, .element_id = -1, .seq_id = seq_id });
@@ -3670,6 +3679,28 @@ World_SeqTableSet(
     row->preanim_move = info->preanim_move;
     row->postanim_move = info->postanim_move;
     row->stretches = info->stretches;
+    row->sound_frames = 0;
+    row->sound_frame_count = 0;
+    if( info->sound_frame_count > 0 )
+    {
+        assert(info->sound_frames);
+        if( t->sound_frame_total + info->sound_frame_count > t->sound_frame_cap )
+        {
+            int cap = t->sound_frame_cap ? t->sound_frame_cap : 1024;
+
+            while( cap < t->sound_frame_total + info->sound_frame_count )
+                cap *= 2;
+            t->sound_frames =
+                ToriMem_Realloc(ToriMem_Scene(), t->sound_frames, (size_t)cap * sizeof(*t->sound_frames));
+            assert(t->sound_frames);
+            t->sound_frame_cap = cap;
+        }
+        row->sound_frames = t->sound_frame_total;
+        row->sound_frame_count = info->sound_frame_count;
+        memcpy(&t->sound_frames[t->sound_frame_total], info->sound_frames,
+               (size_t)info->sound_frame_count * sizeof(*t->sound_frames));
+        t->sound_frame_total += info->sound_frame_count;
+    }
     row->resident = true;
 }
 
@@ -3740,6 +3771,33 @@ World_SeqStretches(struct World const* world, int seq_id)
 {
     struct World_SeqRow const* row = world_seq_row(world, seq_id);
     return row ? row->stretches : 0;
+}
+
+bool
+World_SeqFrameSounds(struct World const* world, int seq_id, int frame)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    int const* frames;
+    int lo = 0;
+    int hi;
+
+    if( !row || row->sound_frame_count == 0 )
+        return false;
+    /* Ascending, so a binary search; the list is a handful long. */
+    frames = &world->seq_table.sound_frames[row->sound_frames];
+    hi = row->sound_frame_count - 1;
+    while( lo <= hi )
+    {
+        int mid = (lo + hi) / 2;
+
+        if( frames[mid] == frame )
+            return true;
+        if( frames[mid] < frame )
+            lo = mid + 1;
+        else
+            hi = mid - 1;
+    }
+    return false;
 }
 
 int

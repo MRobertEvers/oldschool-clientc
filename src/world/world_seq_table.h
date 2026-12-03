@@ -50,6 +50,11 @@ struct World_SeqInfo
     /* Non-zero when the seq stretches the model along its motion (reference
      * SeqType.stretches): the entity pads its draw footprint forward. */
     int stretches;
+    /* The frames that carry a sound, ascending, repeats allowed (one per
+     * alternative); NULL / 0 for a silent seq. World reports a crossing of
+     * these only (WorldEventKind_AnimFrameSound). */
+    int const* sound_frames;
+    int sound_frame_count;
 };
 
 struct World_SeqRow
@@ -66,6 +71,10 @@ struct World_SeqRow
     int preanim_move;
     int postanim_move;
     int stretches;
+    /* Index of the first sound frame in World_SeqTable.sound_frames, and how
+     * many; 0 for a silent seq. */
+    int sound_frames;
+    int sound_frame_count;
 };
 
 struct World_SeqTable
@@ -78,6 +87,9 @@ struct World_SeqTable
     int* delays;
     int delay_count;
     int delay_cap;
+    int* sound_frames;
+    int sound_frame_total;
+    int sound_frame_cap;
 
     /* Indexed by spotanim id: its seq, WORLD_SPOTANIM_SEQ_NONE, or one of the
      * two unresolved states (world.c). */
@@ -132,6 +144,8 @@ int World_SeqDuplicateBehavior(struct World const* world, int seq_id);
 int World_SeqPreanimMove(struct World const* world, int seq_id);
 int World_SeqPostanimMove(struct World const* world, int seq_id);
 int World_SeqStretches(struct World const* world, int seq_id);
+/** Whether `frame` of `seq_id` carries a sound (false with no row). */
+bool World_SeqFrameSounds(struct World const* world, int seq_id, int frame);
 
 /**
  * The seq a spotanim plays: its id, WORLD_SPOTANIM_SEQ_NONE, or -1 while the

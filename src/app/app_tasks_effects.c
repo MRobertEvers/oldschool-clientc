@@ -248,7 +248,6 @@ app_curve_table_fill(
     int* values;
     int failed = 0;
     struct CS2VM2_ThreadError first_err = { 0 };
-    double started_ms;
 
     assert(app);
     script = CacheProvider_ClientScriptGet(app->provider, script_id);
@@ -260,7 +259,6 @@ app_curve_table_fill(
         CS2VM2_BindHost(app->curve_vm, app, app_curve_host_exec);
     }
     thread = CS2VM2_ThreadMain(app->curve_vm);
-    started_ms = WorldBuilder_TimingNowMs();
     values = World_CurveTablesAdd(&app->curve_tables, script_id);
     for( int progress = 0; progress <= WORLD_CURVE_PROGRESS_MAX; progress++ )
     {
@@ -279,8 +277,7 @@ app_curve_table_fill(
         }
         values[progress] = value;
     }
-    app_effects_trace("curve script %d: table of %d filled in %.1f ms\n", script_id,
-        WORLD_CURVE_PROGRESS_MAX + 1, WorldBuilder_TimingNowMs() - started_ms);
+    app_effects_trace("curve script %d: table of %d filled\n", script_id, WORLD_CURVE_PROGRESS_MAX + 1);
     if( failed )
         TORIRS_ERR("curve script %d failed on %d of %d progress values, first at opcode %d "
                    "(script %d pc %d); those answer 0\n",

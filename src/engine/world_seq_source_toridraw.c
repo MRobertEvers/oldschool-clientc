@@ -78,6 +78,8 @@ world_seq_sync_row(
     info.preanim_move = anim->preanim_move;
     info.postanim_move = anim->postanim_move;
     info.stretches = anim->stretches;
+    info.sound_frames = anim->frame_sounds.count > 0 ? anim->frame_sounds.frame_indices : NULL;
+    info.sound_frame_count = anim->frame_sounds.count > 0 ? anim->frame_sounds.count : 0;
     /* Skeletal seqs carry no per-frame lengths -- their curves are sampled
      * one tick per client cycle, so every frame is a single cycle long. */
     if( anim->frames && info.frame_count > 0 )
