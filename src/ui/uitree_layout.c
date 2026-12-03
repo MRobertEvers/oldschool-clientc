@@ -20,6 +20,19 @@ int UITree_LayoutRootHeight = 503;
 /* Nothing covers the canvas until a platform says so. */
 int UITree_LayoutSafeBottomInset = 0;
 
+/* No field is being lifted clear of a keyboard. */
+int UITree_LayoutPanY = 0;
+
+int
+UITree_LayoutSetPanY(int rows)
+{
+    assert(rows >= 0);
+    if( rows == UITree_LayoutPanY )
+        return 0;
+    UITree_LayoutPanY = rows;
+    return 1;
+}
+
 void
 UITree_LayoutSetRootSize(int width, int height)
 {
@@ -826,6 +839,10 @@ UITree_LayoutResolve(
     int root_h)
 {
     assert(tree);
+    /* The whole interface rides up with a keyboard pan: every box, and so
+     * every hit test, moves with it, and the change of root box is what makes
+     * the walk below re-resolve everything. */
+    root_y -= UITree_LayoutPanY;
     uitree_perf_snapshot(tree);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_LAYOUT_RESOLVE, 1);
     if( tree->component_count == 0 )

@@ -5184,6 +5184,26 @@ uitree_widget_native_write_drops_edits(struct UITreeComponent* c, bool text, boo
     }
 }
 
+/* Does this text end in the input caret, '*', once any closing markup after it
+ * (`render<col=ffffff>*</col>`: the caret is drawn in its own colour) is
+ * stepped over? */
+static bool
+uitree_text_ends_in_caret(char const* text)
+{
+    size_t len = strlen(text);
+
+    while( len > 0 && text[len - 1] == '>' )
+    {
+        size_t open = len - 1;
+        while( open > 0 && text[open - 1] != '<' )
+            open--;
+        if( open == 0 )
+            return false;
+        len = open - 1;
+    }
+    return len > 0 && text[len - 1] == '*';
+}
+
 bool
 UITree_SetTextAt(
     struct UITree* tree,
@@ -5214,6 +5234,8 @@ UITree_SetTextAt(
         uitree_text_free(tree, (char*)c->u.rs_text.text);
         c->u.rs_text.text = copy;
         uitree_widget_native_write_drops_edits(c, true, false);
+        if( uitree_text_ends_in_caret(text) )
+            tree->caret_text = UITree_RefAt(tree, idx);
     }
     else
     {

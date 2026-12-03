@@ -33,6 +33,18 @@ extern int UITree_LayoutSafeBottomInset;
 void
 UITree_LayoutSetSafeBottomInset(int inset);
 
+/**
+ * Canvas rows the whole interface is lifted by, so the field being typed into
+ * stays above a soft keyboard (App_KeyboardPanUpdate decides it, for every
+ * field and every ComponentPack alike). Applied to the root box of every
+ * UITree_LayoutResolve; 0 everywhere but a phone with its keyboard up. Like
+ * the inset above, setting it invalidates nothing: the caller does.
+ * @return 1 when it changed.
+ */
+extern int UITree_LayoutPanY;
+int
+UITree_LayoutSetPanY(int rows);
+
 #define UITREE_LAYOUT_ROOT_W (UITree_LayoutRootWidth)
 #define UITREE_LAYOUT_ROOT_H (UITree_LayoutRootHeight)
 

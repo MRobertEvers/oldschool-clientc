@@ -1670,6 +1670,9 @@ struct App
      *  here with a platform to raise one on. @see App_TakeTextInputChange and
      *  platform/text_input_gate.h. */
     struct TextInputGate text_input_gate;
+    /** The field App_KeyboardPanUpdate last kept in view (a node index, -1
+     *  none), for TORIRS_RESIZE_DEBUG's line when it changes. */
+    int32_t keyboard_pan_field;
 };
 
 
@@ -2040,6 +2043,18 @@ App_PluginLayoutTick(struct App* app);
  */
 int
 App_TakeTextInputChange(struct App* app, int* out_on);
+
+/**
+ * Keep the field being typed into above the soft keyboard: while the platform
+ * reports a keyboard inset and the client wants text, the whole interface is
+ * lifted (UITree_LayoutPanY) by exactly as much as the field -- the login
+ * form's focused field, or the text a script last drew a caret into -- needs
+ * to clear it, and dropped back when the keyboard goes. A rule of the client,
+ * not of any ComponentPack: no profile has to opt in. Called once a frame;
+ * @return 1 when the pan changed.
+ */
+int
+App_KeyboardPanUpdate(struct App* app);
 
 /**
  * The login form as a password manager needs it (platform_credential_form.h):

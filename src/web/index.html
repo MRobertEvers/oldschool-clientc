@@ -331,11 +331,14 @@
   }
   #fullscreen-hint[hidden] { display: none; }
   /* The soft keyboard's field (torirsSoftKeyboard): focusable, never seen.
-     16px so iOS does not zoom the page to it. */
+     16px so iOS does not zoom the page to it. At the TOP: a focused field the
+     keyboard would cover makes the browser pan the visual viewport down to it,
+     which hid the top of the game; the client lifts the field being typed
+     into itself (the keyboard inset, platform_sdl2.c). */
   #torirs-keyboard {
     position: fixed;
     left: 0;
-    bottom: 0;
+    top: 0;
     width: 1px;
     height: 1px;
     padding: 0;

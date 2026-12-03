@@ -614,6 +614,7 @@ MainCanvas_AfterRun(struct MainHost* host)
             int keyboard_on = 0;
             if( App_TakeTextInputChange(&host->app, &keyboard_on) )
                 PlatformWindow_SetTextInput(host->platform, keyboard_on);
+            App_KeyboardPanUpdate(&host->app);
         }
         {
             /* The login form for a browser's password manager: only changes

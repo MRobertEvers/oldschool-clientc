@@ -1496,12 +1496,28 @@ struct UITree
      *  without a topology change, so `generation` cannot say whether the set
      *  of slot candidates moved; this does. */
     uint32_t frame_stamp_serial;
+    /** The text node a script last wrote a caret into (its text ends in '*',
+     *  the way every OSRS input draws its caret: the chat line, an amount or
+     *  name prompt, a search box). Kept by UITree_SetTextAt, so finding the
+     *  field being typed into is a read, never a walk: the soft keyboard pan
+     *  keeps it in view (App_KeyboardPanUpdate). Zero: none yet. */
+    struct UITreeNodeRef caret_text;
     /* Structural candidates for canvas queries. Geometry and visibility are
      * read live; topology or alignment-mode changes invalidate membership. */
     uint32_t* canvas_candidate_ids;
     uint32_t canvas_candidate_count, canvas_candidate_capacity;
     uint32_t canvas_candidate_generation, canvas_candidate_nodes;
     uint8_t canvas_candidates_valid;
+    /* The last answer of UITree_CanvasMeasureCompact, and what it was read
+     * from: the size asked, `dirty_gen` (hide, mount_hidden and free flags all
+     * bump it), `layout_resolve_seq` (the boxes), `generation` and the node
+     * count. Both floor queries ask every frame; the answer moves only when
+     * one of those does. */
+    int canvas_memo_strip, canvas_memo_core;
+    int canvas_memo_w, canvas_memo_h;
+    uint32_t canvas_memo_dirty_gen, canvas_memo_layout_seq;
+    uint32_t canvas_memo_generation, canvas_memo_nodes;
+    uint8_t canvas_memo_valid;
     /** Bumped every time `UITree_LayoutResolve` actually walks, i.e. every time
      *  a resolved box could have moved. `dirty_gen` does not cover this: layout
      *  re-resolves on `layout_stale`, `layout_force_full` and a changed root box,

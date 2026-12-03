@@ -111,6 +111,9 @@ struct PlatformWindow
     bool web_client_scaling_told;
     /** The safe area last pushed (TORIRS_CMD_SAFE_AREA). @see web_push_safe_area. */
     struct ToriRS_CmdSafeArea web_safe_area;
+    /** Canvas rows the browser's soft keyboard covers, as last pushed
+     *  (web_push_keyboard_inset). */
+    int web_keyboard_inset;
     /** The device status last pushed (TORIRS_CMD_DEVICE_STATUS), packed as
      *  web_device_status_packed returns it. @see web_push_device_status. */
     int web_device_status;
@@ -3344,6 +3347,65 @@ web_push_safe_area(
 }
 
 /*
+ * The soft keyboard over the page, as Android's IME inset is over the app.
+ *
+ * A phone's browser does not resize the page for its keyboard (Chrome 108+,
+ * iOS): the VISUAL viewport shrinks and the canvas runs on under the keyboard,
+ * so the login field, a search box or an amount prompt in the lower half was
+ * typed into blind. The visual viewport's bottom, in the canvas's own window
+ * points, is mapped through the present like a pointer: the rows below it are
+ * the inset, pushed on change as TORIRS_CMD_KEYBOARD_INSET, and the client
+ * lifts the field being typed into above it (App_KeyboardPanUpdate). A browser
+ * that does resize the page (Chrome before 108) reports nothing here: its
+ * canvas already ends at the keyboard.
+ */
+EM_JS(int, web_visible_bottom_points, (void), {
+    const vv = globalThis.visualViewport;
+    const c = Module.canvas;
+    if (!vv || !c)
+        return -1;
+    /* Only while something is being typed into: with no keyboard the visual
+     * viewport is still shorter than a 100vh canvas whenever the URL bar is
+     * showing, and that is the browser's bar, not a keyboard. */
+    const a = document.activeElement;
+    if (!a || !(a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'))
+        return -1;
+    const box = c.getBoundingClientRect();
+    const covered = box.bottom - (vv.offsetTop + vv.height);
+    /* A browser bar settling is a few points; a keyboard never is. */
+    if (!box.height || covered < 40)
+        return -1;
+    return Math.round(vv.offsetTop + vv.height - box.top);
+});
+
+static void
+web_push_keyboard_inset(
+    struct PlatformWindow* platform,
+    struct ToriRS_CmdBus* bus)
+{
+    struct PlatformPointerGeometry geometry;
+    int const visible = web_visible_bottom_points();
+    int inset = 0;
+
+    assert(platform);
+    assert(bus);
+    sdl_pointer_geometry(platform, &geometry);
+    if( visible >= 0 && geometry.layout_h > 0 )
+    {
+        int x = 0;
+        int y = 0;
+        PlatformWindow_MapMouse(platform, 0, visible, &x, &y);
+        inset = geometry.layout_h - y;
+        if( inset < 0 )
+            inset = 0;
+    }
+    if( inset == platform->web_keyboard_inset )
+        return;
+    platform->web_keyboard_inset = inset;
+    CmdBus_PushKeyboardInset(bus, inset);
+}
+
+/*
  * The battery and the link, for the mobile toplevel's status icons
  * (MOBILE_BATTERYLEVEL, MOBILE_BATTERYCHARGING, MOBILE_WIFIAVAILABLE; the
  * icon script re-reads them every 250 cycles from its own onTimer).
@@ -5159,6 +5221,7 @@ PlatformWindow_PollCommands(
     ToriRS_TouchTick(&platform->touch, bus, (uint64_t)SDL_GetTicks());
 #if defined(TORIRS_PLATFORM_WEB)
     web_push_safe_area(platform, bus);
+    web_push_keyboard_inset(platform, bus);
     web_push_device_status(platform, bus);
 #endif
 }

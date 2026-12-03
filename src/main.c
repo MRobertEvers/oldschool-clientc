@@ -129,6 +129,10 @@ main(
     int rc;
 
     main_host_defaults(host);
+    /* Process state the interface layout keeps: a second run starts with no
+     * keyboard over it. */
+    UITree_LayoutSetSafeBottomInset(0);
+    UITree_LayoutSetPanY(0);
 
     /*
      * Buffer the diagnostic stream, and flush it once per frame (see

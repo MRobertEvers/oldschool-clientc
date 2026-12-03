@@ -787,6 +787,110 @@ App_TakeOpenUrl(struct App* app, char* out, int cap)
     return 1;
 }
 
+/*
+ * Where the text being typed is drawn, in layout pixels as laid out now (the
+ * current pan included): the login form's focused field on the title screen,
+ * otherwise the text node a script last drew a caret into (UITree::caret_text)
+ * -- the chat line, an Enter-amount or name prompt, a search box -- while it
+ * and every parent are shown. 0 when there is no such field to keep in view.
+ * Reads only: a memoised role lookup and one ref, never a walk of the tree.
+ */
+static int32_t
+app_text_focus_box(
+    struct App* app,
+    int* out_x,
+    int* out_y,
+    int* out_w,
+    int* out_h)
+{
+    static char const* const k_roles[RS_TITLE_FIELD_COUNT] = { "login_username", "login_password" };
+    int32_t node;
+
+    assert(app);
+    assert(app->tree);
+    if( RS_ClientPhase_OnTitle(&app->phase) )
+    {
+        struct ToriDraw_Font* font;
+
+        if( app->title.screen != RS_TITLE_LOGIN_FORM || app->title.focus < 0 ||
+            app->title.focus >= RS_TITLE_FIELD_COUNT )
+            return -5;
+        node = UITree_RoleNodeByName(app->tree, &app->ui_roles, k_roles[app->title.focus]);
+        if( node < 0 || !UITree_NodeDrawnBounds(app->tree, node, out_x, out_y, out_w, out_h) )
+            return -4;
+        /* A login_input's row y is its text's baseline: the line, caret and
+         * all, starts one line above it (as App_TakeCredentialForm). */
+        font = ToriDraw_SceneFontGet(app->scene,
+                                     UITree_LoginInput(&app->tree->components[node])->font_id);
+        if( font )
+        {
+            *out_y -= font->line_height;
+            *out_h = ToriDraw_FontLineBoxHeight(font);
+        }
+        return node;
+    }
+
+    node = UITree_ResolveRef(app->tree, app->tree->caret_text);
+    if( node < 0 )
+        return -2;
+    for( int32_t up = node; up >= 0; up = app->tree->components[up].parent )
+        if( !UITree_ComponentVisibleById(&app->tree->components[up], -1) )
+            return -3;
+    return UITree_NodeDrawnBounds(app->tree, node, out_x, out_y, out_w, out_h) ? node : -4;
+}
+
+/* Layout rows kept between the field's bottom and the keyboard's top. */
+#define APP_KEYBOARD_PAN_MARGIN 6
+
+int
+App_KeyboardPanUpdate(struct App* app)
+{
+    int const inset = TextInputGate_KeyboardInset(&app->text_input_gate);
+    int pan = 0;
+    int x;
+    int y;
+    int w;
+    int h;
+
+    assert(app);
+    int32_t field = -1;
+    if( inset > 0 && app->tree && app_wants_text_input(app) )
+        field = app_text_focus_box(app, &x, &y, &w, &h);
+    if( field >= 0 )
+    {
+        /* Unpanned: where the field sits with the interface where it was
+         * authored. The box was laid out under the pan of the last resolve
+         * (its root row is minus that pan), which is not the current pan on
+         * a frame whose resolve is still to come. */
+        int const top = y - app->tree->layout_resolved_root_y;
+        int const bottom = top + h;
+
+        pan = bottom + APP_KEYBOARD_PAN_MARGIN - UITree_LayoutSafeBottomEdge();
+        /* Off the top is not a rescue: a field lower than the keyboard leaves
+         * room for keeps its own top on the canvas. */
+        if( pan > top )
+            pan = top;
+        if( pan < 0 )
+            pan = 0;
+    }
+    if( field != app->keyboard_pan_field )
+    {
+        app->keyboard_pan_field = field;
+        if( getenv("TORIRS_RESIZE_DEBUG") )
+            TORIRS_REPORT("keyboard field -> node %d box %d,%d %dx%d\n", (int)field, field >= 0 ? x : 0,
+                          field >= 0 ? y : 0, field >= 0 ? w : 0, field >= 0 ? h : 0);
+    }
+    if( !UITree_LayoutSetPanY(pan) )
+        return 0;
+    if( getenv("TORIRS_RESIZE_DEBUG") )
+        TORIRS_REPORT("keyboard pan -> %d rows (inset %d)\n", pan, inset);
+    if( app->tree )
+        UITree_LayoutInvalidate(app->tree);
+    app_title_state_changed(app);
+    RedrawRequest_Raise(&app->redraw_request);
+    return 1;
+}
+
 int
 App_TakeTextInputChange(
     struct App* app,
