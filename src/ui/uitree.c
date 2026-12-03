@@ -2761,8 +2761,8 @@ UITree_MarkNodeDirty(
     int32_t idx)
 {
     assert(tree);
-    if( idx < 0 || (uint32_t)idx >= tree->component_count )
-        return;
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
     tree->components[idx].is_dirty = 1;
     /* `is_dirty` is unconditional above: it is this node's repaint bit and the
      * caller is right about it either way. Only the emit-retention generation
@@ -2880,8 +2880,8 @@ UITree_MarkNodeVisibilityDirty(
     int32_t idx)
 {
     assert(tree);
-    if( idx < 0 || (uint32_t)idx >= tree->component_count )
-        return;
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
     tree->components[idx].is_dirty = 1;
     /* Visibility is also reachability. In particular, an unhidden node has a
      * zero emit_visited bit precisely because it was hidden last walk, so the
@@ -2895,8 +2895,8 @@ UITree_ClearNodeDirty(
     int32_t idx)
 {
     assert(tree);
-    if( idx < 0 || (uint32_t)idx >= tree->component_count )
-        return;
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
     tree->components[idx].is_dirty = 0;
 }
 

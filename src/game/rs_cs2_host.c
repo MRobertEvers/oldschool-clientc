@@ -2428,16 +2428,18 @@ RS_CS2_InputKey(
     }
     if( key_typed == TORIRS_OSRSKEY_LEFT )
     {
+        /* The focused node itself, not a lookup by its id: a dynamic input
+         * with no id of its own would look up as -1. */
         if( caret > 0 )
-            (void)UITree_SetInputCaretAt(tree, UITree_FindByComponentId(tree, com_id), caret - 1);
-        UITree_MarkNodeDirty(tree, UITree_FindByComponentId(tree, com_id));
+            (void)UITree_SetInputCaretAt(tree, (int32_t)(node - tree->components), caret - 1);
+        UITree_MarkNodeDirty(tree, (int32_t)(node - tree->components));
         return 1;
     }
     if( key_typed == TORIRS_OSRSKEY_RIGHT )
     {
         if( caret < length )
-            (void)UITree_SetInputCaretAt(tree, UITree_FindByComponentId(tree, com_id), caret + 1);
-        UITree_MarkNodeDirty(tree, UITree_FindByComponentId(tree, com_id));
+            (void)UITree_SetInputCaretAt(tree, (int32_t)(node - tree->components), caret + 1);
+        UITree_MarkNodeDirty(tree, (int32_t)(node - tree->components));
         return 1;
     }
 
