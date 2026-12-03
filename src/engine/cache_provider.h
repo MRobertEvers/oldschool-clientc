@@ -971,6 +971,31 @@ CacheProvider_SpriteIdByName(
     struct CacheProvider* provider,
     char const* archive_name);
 
+/**
+ * Release one resident sprite: freed, and no longer resident, so the next
+ * load of it decodes it again. Not resident is not a mistake -- the LRU may
+ * already have taken it -- and is a no-op.
+ *
+ * For an owner that knows a sprite has no further use: the title's own art
+ * when the client leaves the title scene (app/app_scene.c). The bridge's
+ * scene copy is the bridge's to release (UITreeSceneBridge_ReleaseSprite).
+ */
+void
+CacheProvider_SpriteRemove(
+    struct CacheProvider* provider,
+    int sprite_id);
+
+/**
+ * Forget what `archive_name` resolved to, so a by-name load resolves and
+ * loads it afresh. The partner of CacheProvider_SpriteRemove for a sprite
+ * whose loader keys its "already loaded" on the name (the title panel's).
+ * An unknown name is a no-op.
+ */
+void
+CacheProvider_SpriteNameMapRemove(
+    struct CacheProvider* provider,
+    char const* archive_name);
+
 void
 CacheProvider_SpritesCleanup(struct CacheProvider* provider);
 

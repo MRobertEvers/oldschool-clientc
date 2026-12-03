@@ -43,6 +43,7 @@
 #include "ui/tree_refresh.h"
 #include "ui/target_select.h"
 #include "app/app_device_lock.h"
+#include "app/app_scene.h"
 #include "game/rs_ground_items_dirty.h"
 #include "engine/title_flames.h"
 #include "game/rs_login_replies.h"
@@ -1406,6 +1407,10 @@ struct App
      * @see game/rs_client_phase.h, App_BootHoldsLastFrame.
      */
     struct RS_ClientPhase phase;
+    /** Which tree is rooted -- boot, title or game -- for what each one owns:
+     *  coarser than `phase`'s screen (the title scene is its TITLE and
+     *  CONNECTING both). Changed only by App_SceneEnter. @see app/app_scene.h. */
+    enum AppScene current_scene;
     /*
      * Boot pump accounting (TORIRS_BOOT_STATS) and whether the frame queue
      * still had work when the last App_RunOnce returned.

@@ -2986,6 +2986,15 @@ app_title_flames_start(struct App* app);
 void
 app_title_flames_stop(struct App* app);
 
+/* The title scene's `leave` hooks (app/app_scene.c): the fire with the two
+ * scene sprites it uploaded, and every group=title sprite the client composed
+ * under its own id -- out of the scene, the bridge and the provider. */
+void
+app_title_flames_release(struct App* app);
+
+void
+app_title_art_release(struct App* app);
+
 void
 app_title_flames_tick(
     struct App* app,

@@ -10,9 +10,12 @@
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
 #include "boot_telemetry.h"
+#include "engine/title_panel.h"
+#include "engine/uitree_builder/uitree_builder_manifest.h"
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* The title frame every era centres on the canvas: the deob's titleX is
  * (canvasW - 765) / 2. Its braziers, and so the fire, sit at this frame's
@@ -200,6 +203,115 @@ app_title_flames_stop(struct App* app)
     TitleFlames_Free(app->flames);
     ToriMem_Free(ToriMem_Process(), app->flames);
     app->flames = NULL;
+}
+
+/*
+ * The title scene's `leave` for the fire (app/app_scene.c): the simulation,
+ * and the two frames it last uploaded. Those sit under reserved scene ids that
+ * no tree owns, so clearing the title tree does not touch them -- left alone
+ * they were 2 x 135 KB of fire kept for the whole session.
+ */
+void
+app_title_flames_release(struct App* app)
+{
+    static int const k_slot[TORIRS_FLAME_SIDES] = {
+        UITREE_SCENE_TITLE_FLAME_LEFT_ID,
+        UITREE_SCENE_TITLE_FLAME_RIGHT_ID,
+    };
+
+    assert(app);
+    /* App_Init makes it, and a scene is only entered on an App it made. */
+    assert(app->scene);
+    app_title_flames_stop(app);
+    for( int side = 0; side < TORIRS_FLAME_SIDES; side++ )
+        ToriDraw_SceneSpriteRemove(app->scene, k_slot[side]);
+}
+
+/*
+ * A `group=title` sprite the client composed under an id of its own, which
+ * nothing but the title's RevConfig can name.
+ *
+ * The same two branches Task_UIBuilderAssetsLoad takes for them: the backdrop
+ * out of the BINARY table (dat2: the panel formats, at
+ * CACHE_PROVIDER_SPRITE_TITLE_PANEL), and a jag lane's named member of an
+ * archive (`format=` and `filename=`: titlebox, logo, runes, the backdrop's
+ * jpeg_panel). Both are keyed by the section's name.
+ *
+ * What is NOT the title's alone is a dat2 `table=sprites` archive: it lands on
+ * its real sprites-table id, and the gameframe's interfaces name ids too
+ * (side_icons, options_radio_buttons) -- releasing one would make the game
+ * read it back from the cache. Those stay; they are small beside the backdrop.
+ */
+static bool
+app_title_art_is_own(struct UIBuilderSpriteReq const* req)
+{
+    assert(req);
+    if( req->archive_id >= 0 )
+        return false;
+    if( strcmp(req->table, "binary") == 0 && req->archive[0] != '\0' &&
+        (strcmp(req->format, TORIRS_TITLE_PANEL_FORMAT) == 0 ||
+         strcmp(req->format, TORIRS_TITLE_WIDE_PANEL_FORMAT) == 0) )
+        return true;
+    return req->format[0] != '\0' && req->data_filename[0] != '\0';
+}
+
+/*
+ * The title scene's `leave` for its art (app/app_scene.c).
+ *
+ * Which sprites are the title's is RevConfig's statement, not C's: the ones
+ * whose section says `group=title`, the same tag that keeps them out of the
+ * gameframe's bake. The profile is read again here for that list -- a few
+ * hundred lines of local INI, once per login -- rather than remembered from
+ * the title bake, so the answer cannot drift from what the next title bake
+ * will load.
+ *
+ * Each is released from all three places that hold it: the toridraw scene
+ * (its pixels: uploading moved them there), the bridge's id map, and the
+ * provider's sprite and name tables. Gone from all three, the next title
+ * bake's asset pass finds it not resident and decodes it again -- which is
+ * what makes the title after a logout look exactly like the one at boot.
+ *
+ * Runs before the gameframe's bake clears the title tree, whose nodes still
+ * hold the released scene ids; nothing draws in between (app_open_tree clears
+ * the tree in the same call), and a renderer draws a missing id as nothing.
+ */
+void
+app_title_art_release(struct App* app)
+{
+    struct UIBuilderManifest manifest;
+    struct UIBuilderManifestSources src = { 0 };
+    int released = 0;
+
+    assert(app);
+    assert(app->provider);
+
+    src.ui_ini_path = app->cfg.revconfig_ui_ini;
+    src.cache_ini_path = app->cfg.revconfig_cache_ini;
+    src.inline_ini_path = app->cfg.revconfig_inline_ini;
+    src.root_interface_id = -1;
+    src.layout_group = APP_TITLE_LAYOUT_GROUP;
+    uibuilder_manifest_init(&manifest);
+    uibuilder_manifest_from_sources(&manifest, &src);
+
+    for( int i = 0; i < manifest.sprite_count; i++ )
+    {
+        struct UIBuilderSpriteReq const* req = &manifest.sprites[i];
+        int sprite_id;
+
+        if( strcmp(req->group, APP_TITLE_LAYOUT_GROUP) != 0 || !app_title_art_is_own(req) )
+            continue;
+        /* Never loaded (a load that failed, a profile whose title never
+         * baked): nothing is holding it. */
+        sprite_id = CacheProvider_SpriteIdByName(app->provider, req->name);
+        if( sprite_id < 0 )
+            continue;
+        UITreeSceneBridge_ReleaseSprite(&app->bridge, sprite_id);
+        CacheProvider_SpriteRemove(app->provider, sprite_id);
+        CacheProvider_SpriteNameMapRemove(app->provider, req->name);
+        released++;
+    }
+    uibuilder_manifest_free(&manifest);
+    TORIRS_LOG("scene: title art released (%d sprites)\n", released);
 }
 
 /* One frame of fire, uploaded into the two reserved scene slots. */

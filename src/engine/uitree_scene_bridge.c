@@ -396,6 +396,28 @@ UITreeSceneBridge_EnsureSprite(
     return scene_id;
 }
 
+void
+UITreeSceneBridge_ReleaseSprite(
+    struct UITreeSceneBridge* bridge,
+    int cache_graphic_id)
+{
+    int scene_id;
+
+    assert(bridge);
+    assert(bridge->scene);
+    assert(bridge->sprite_map);
+    assert(cache_graphic_id >= 0);
+
+    scene_id = bridge_map_get(bridge->sprite_map, cache_graphic_id);
+    if( scene_id < 0 )
+        return;
+    /* A reservation (BindSprite) may have nothing in the scene yet; the
+     * remove is then a no-op and only the binding goes. */
+    ToriDraw_SceneSpriteRemove(bridge->scene, scene_id);
+    (void)hmap_search(bridge->sprite_map, &cache_graphic_id, HMAP_REMOVE);
+    bridge_assets_changed(bridge);
+}
+
 bool
 UITreeSceneBridge_SpriteBound(
     struct UITreeSceneBridge const* bridge,

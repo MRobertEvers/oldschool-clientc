@@ -25,10 +25,14 @@
  *   - leaving a fractional q drops its faces through FONT_UNLOAD events, and
  *     the skin is replaced under the same id;
  *   - the software blitter blends a coverage atlas (a 64 byte is a quarter
- *     tone, not solid ink), and still draws a mask face solid.
+ *     tone, not solid ink), and still draws a mask face solid;
+ *   - a sprite released (UITreeSceneBridge_ReleaseSprite with the provider's
+ *     CacheProvider_SpriteRemove) is gone from the scene, the bridge and the
+ *     provider, and is uploaded afresh when it is loaded again -- the title
+ *     art's round trip across a login and a logout (app/app_scene.c).
  *
- * Content-free: the faces and the skin are compiled in, the provider is
- * empty, and no cache is opened.
+ * Content-free: the faces and the skin are compiled in, the one sprite is
+ * made here, and no cache is opened.
  */
 
 #include "asyncio.h"
@@ -696,10 +700,74 @@ test_soft_blend(void)
     fixture_close(&f);
 }
 
+/* A one-frame 2x2 sprite as a provider holds it: every buffer in ASSET,
+ * which is what ToriRS_SpriteFree and the bridge's upload expect. */
+static struct ToriRS_Sprite*
+release_sprite_make(char const* name)
+{
+    struct ToriRS_Sprite* sprite = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*sprite));
+
+    assert(sprite);
+    sprite->frames = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*sprite->frames));
+    assert(sprite->frames);
+    sprite->frame_count = 1;
+    sprite->frames[0].width = 2;
+    sprite->frames[0].height = 2;
+    sprite->frames[0].pixels_argb = ToriMem_Calloc(ToriMem_Assets(), 4, sizeof(uint32_t));
+    assert(sprite->frames[0].pixels_argb);
+    for( int i = 0; i < 4; i++ )
+        sprite->frames[0].pixels_argb[i] = 0xFF00FF00u;
+    strncpy(sprite->name, name, sizeof(sprite->name) - 1);
+    return sprite;
+}
+
+/*
+ * A scene's own sprite released and made again -- the title's art across a
+ * login and a logout (app/app_scene.c): the bridge frees the scene entry and
+ * unbinds the id, the provider frees the sprite and forgets its name, and a
+ * sprite loaded again under the same name is uploaded afresh under a new
+ * scene id. Releasing what is not there is a no-op, not a mistake.
+ */
+static void
+test_release_sprite(void)
+{
+    struct BridgeFixture f;
+    int const id = CACHE_PROVIDER_SPRITE_TITLE_PANEL;
+    int scene_id;
+    int again;
+
+    fixture_open(&f);
+    CacheProvider_SpriteAdd(&f.provider, id, release_sprite_make("title_background"));
+    CacheProvider_SpriteNameMapPut(&f.provider, "title_background", id);
+    scene_id = UITreeSceneBridge_EnsureSprite(&f.bridge, id);
+    CHECK(scene_id > 0 && ToriDraw_SceneSpriteHas(f.scene, scene_id), "the sprite is uploaded");
+
+    UITreeSceneBridge_ReleaseSprite(&f.bridge, id);
+    CacheProvider_SpriteRemove(&f.provider, id);
+    CacheProvider_SpriteNameMapRemove(&f.provider, "title_background");
+    CHECK(!ToriDraw_SceneSpriteHas(f.scene, scene_id), "release frees its scene entry");
+    CHECK(!UITreeSceneBridge_SpriteBound(&f.bridge, id), "release unbinds the id");
+    CHECK(!CacheProvider_SpriteHas(&f.provider, id), "the provider no longer holds it");
+    CHECK(CacheProvider_SpriteIdByName(&f.provider, "title_background") < 0, "its name is forgotten");
+
+    UITreeSceneBridge_ReleaseSprite(&f.bridge, id);
+    CacheProvider_SpriteRemove(&f.provider, id);
+    CacheProvider_SpriteNameMapRemove(&f.provider, "title_background");
+    CHECK(!UITreeSceneBridge_SpriteBound(&f.bridge, id), "a second release is a no-op");
+
+    CacheProvider_SpriteAdd(&f.provider, id, release_sprite_make("title_background"));
+    CacheProvider_SpriteNameMapPut(&f.provider, "title_background", id);
+    again = UITreeSceneBridge_EnsureSprite(&f.bridge, id);
+    CHECK(again > 0 && again != scene_id && ToriDraw_SceneSpriteHas(f.scene, again),
+          "loaded again, it is uploaded again under a fresh scene id (%d, was %d)", again, scene_id);
+    fixture_close(&f);
+}
+
 int
 main(void)
 {
     printf("uitree_scene_bridge_chrome_test\n");
+    test_release_sprite();
     test_faces_at_one_and_a_half();
     test_stems_are_even();
     test_smooth_always();

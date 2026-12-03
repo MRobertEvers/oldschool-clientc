@@ -1141,10 +1141,10 @@ Task_AppBoot_Run(
     /* A freshly baked title tree shows every screen's group at once until it is
      * told which one is current. */
     if( RS_ClientPhase_OnTitle(&app->phase) )
-    {
         app_title_sync_groups(app);
-        app_title_flames_start(app);
-    }
+    /* What the scene makes once its art is resident -- the title's fire.
+     * @see app/app_scene.c. */
+    App_SceneReady(app);
     UITreeRefresh_Raise(&app->tree_refresh);
     RedrawRequest_Raise(&app->redraw_request);
 
@@ -1422,9 +1422,10 @@ App_OpenRootInterface(
             (double)Dat2GroupCache_Bytes(((struct Dat2BuildCache*)app->provider)->group_cache) / 1048576.0);
     }
     RS_ClientPhase_GameRooted(&app->phase);
-    /* Half a megabyte of simulation buffers that only the title screen wants,
-     * and the tree that drew them is about to be cleared. */
-    app_title_flames_stop(app);
+    /* Leaving the title releases what only it drew -- its art and its fire
+     * (app/app_scene.c) -- before the gameframe's bake clears the tree that
+     * drew them. A re-root inside the game is not a scene change. */
+    App_SceneEnter(app, APP_SCENE_GAME);
     app_open_tree(app, interface_id, NULL, APP_TITLE_LAYOUT_GROUP, true);
     /* The toplevel's mount, for on_interface: the tree was just cleared (which
      * announced the old top closed); this is the new one. */
@@ -1464,6 +1465,9 @@ App_OpenTitleScreen(struct App* app)
      * until a login succeeds. */
     RS_ClientPhase_ShowTitle(&app->phase);
     UITreeKeptMounts_Clear(&app->kept_mounts);
+    /* The title scene, from the boot or back from the game: the bake below
+     * loads its art again if a login released it. @see app/app_scene.c. */
+    App_SceneEnter(app, APP_SCENE_TITLE);
     app_open_tree(app, -1, APP_TITLE_LAYOUT_GROUP, NULL, false);
 }
 
@@ -1482,6 +1486,7 @@ App_BootGameframeThenTitle(struct App* app)
      * settles, and the post-login rebake redoes only the CPU half against
      * warm caches. */
     RS_ClientPhase_BootBake(&app->phase);
+    App_SceneEnter(app, APP_SCENE_BOOT);
     app->title_session.pending_after_boot = true;
     app_open_tree(app, -1, NULL, APP_TITLE_LAYOUT_GROUP, false);
 }

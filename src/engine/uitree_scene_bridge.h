@@ -392,6 +392,22 @@ UITreeSceneBridge_FillSprite(
 void
 UITreeSceneBridge_RewantSprites(struct UITreeSceneBridge* bridge);
 
+/**
+ * Let go of the sprite `cache_graphic_id` was bound to: its scene entry is
+ * removed -- freed, and unloaded from a GPU lane -- and the id is unbound, so
+ * the next EnsureSprite or BindSprite uploads it again from the provider.
+ *
+ * For an asset its owner knows is finished with, and only once nothing drawn
+ * still names the scene id: a tree node holds scene ids, so the tree that
+ * baked them must be cleared before it is drawn again. The title scene's art
+ * is released this way as the gameframe replaces the title tree
+ * (app/app_scene.c). An id that is not bound is a no-op.
+ */
+void
+UITreeSceneBridge_ReleaseSprite(
+    struct UITreeSceneBridge* bridge,
+    int cache_graphic_id);
+
 /** Reverse lookup: cache graphic id for a sprite scene_id, or -1 (debug dumps). */
 int
 UITreeSceneBridge_SpriteCacheIdForScene(

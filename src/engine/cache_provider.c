@@ -1335,6 +1335,41 @@ CacheProvider_SpriteIdByName(
 }
 
 void
+CacheProvider_SpriteRemove(
+    struct CacheProvider* provider,
+    int sprite_id)
+{
+    struct MapEntry_ProviderSprite* entry;
+
+    assert(provider);
+    assert(sprite_id >= 0);
+    assert(provider->sprite_cache);
+
+    entry = (struct MapEntry_ProviderSprite*)hmap_search(
+        provider->sprite_cache, &sprite_id, HMAP_REMOVE);
+    if( !entry )
+        return;
+    if( entry->sprite )
+        ToriRS_SpriteFree(entry->sprite);
+    cache_provider_ui_assets_changed(provider);
+}
+
+void
+CacheProvider_SpriteNameMapRemove(
+    struct CacheProvider* provider,
+    char const* archive_name)
+{
+    int name_hash;
+
+    assert(provider);
+    assert(archive_name);
+    assert(provider->sprite_name_cache);
+
+    name_hash = sprite_name_hash(archive_name);
+    (void)hmap_search(provider->sprite_name_cache, &name_hash, HMAP_REMOVE);
+}
+
+void
 CacheProvider_SpritesCleanup(struct CacheProvider* provider)
 {
     struct HMapIter* iter;
