@@ -26,6 +26,7 @@
  * them.
  */
 
+#include "telemetry/telemetry.h"
 #include "plugin/porcelain/porcelain_internal.h"
 #include "mem/torirs_mem.h"
 
@@ -85,7 +86,7 @@ static bool
 porcelain_trace_enabled(void)
 {
     if( g_trace < 0 )
-        g_trace = (getenv("TORIRS_TRACE_NATIVE_UI") || getenv("TORIRS_PLUGIN_LOG")) ? 1 : 0;
+        g_trace = (ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") || getenv("TORIRS_PLUGIN_LOG")) ? 1 : 0;
     return g_trace != 0;
 }
 

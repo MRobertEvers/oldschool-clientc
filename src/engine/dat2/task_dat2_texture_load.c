@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/cache_provider.h"
@@ -290,7 +291,7 @@ proctex_bake(
 
     if( !ProcTexGenerator_IsFullySupported(def, &first_unsupported) )
     {
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
             TORIRS_ERR("proctex %d: skipped, operation %d (%s) has no evaluator yet\n",
                 texture_id,
                 first_unsupported,
@@ -313,7 +314,7 @@ proctex_bake(
     if( !ProcTexGenerator_Render(gen, def, size, 0.8, pixels, &unsupported, &transparent) ||
         unsupported > 0 )
     {
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
             TORIRS_ERR("proctex %d: render failed (unsupported=%d)\n",
                     texture_id, unsupported);
         ProcTexGenerator_Free(gen);
@@ -436,7 +437,7 @@ texture_bake(
                 opaque = false;
         }
 
-        if( getenv("TORIRS_TEX_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_TEX_DEBUG") )
             TORIRS_LOG("tex_bake: layer=%d blend=%d w=%d h=%d palette_len=%d dest=%d\n",
                 i,
                 layer->blend_type,

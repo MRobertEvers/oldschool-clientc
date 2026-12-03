@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "engine/cache_provider.h"
 #include "mem/torirs_mem.h"
 #include "engine/dat2/dat2_buildcache.h"
@@ -235,7 +236,7 @@ Task_Dat2SoundSampleDecode_Run(
         PT_EXIT(&task->pt);
     }
     CacheProvider_SoundAdd(&task->bc->base, task->sound_id, sound);
-    if( getenv("TORIRS_AUDIO_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
         TORIRS_LOG("dat2 sound: rev-727 sample %d decoded exactly, %d samples @ %d Hz\n",
                 task->sound_id, sound->sample_count, sound->sample_rate);
 
@@ -294,7 +295,7 @@ install_reply(struct Task_Dat2SoundRender* task)
         if( !sound )
             return;
         CacheProvider_SoundAdd(&task->bc->base, task->sound_id, sound);
-        if( getenv("TORIRS_AUDIO_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
             TORIRS_LOG("dat2 sound: effect %d rendered, %d samples, delay %d ticks\n",
                 task->sound_id,
                 sound->sample_count,
@@ -435,7 +436,7 @@ Task_Dat2SoundLoad_Run(
 
     if( task->sound_id < RS2012_SAMPLE_ID_MIN )
     {
-        if( getenv("TORIRS_AUDIO_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
             TORIRS_LOG("dat2 sound: no archive for effect %d\n", task->sound_id);
         PT_EXIT(&task->pt);
     }

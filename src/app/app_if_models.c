@@ -9,6 +9,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "torirs_env.h"
 #include "mem/torirs_mem.h"
@@ -958,7 +959,7 @@ app_if_head_poll(struct App* app)
              * CS2 host opcode path, so mirror the latter's opt-in trace here.
              * It makes a composed-but-currently-tab-hidden portrait observable
              * without changing its render or visibility state. */
-            if( first_apply && head->kind == UI_IFHEAD_NPC && getenv("TORIRS_NPC_HEAD_DEBUG") )
+            if( first_apply && head->kind == UI_IFHEAD_NPC && ToriTelemetry_DebugEnv("TORIRS_NPC_HEAD_DEBUG") )
                 TORIRS_LOG(
                     "npc_head: npc=%d component=0x%08x scene=%d applied=1\n",
                     head->npc_id,

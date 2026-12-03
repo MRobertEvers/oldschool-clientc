@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "torirs_chrome_exec.h"
 
 #include <assert.h>
@@ -1553,7 +1554,7 @@ ToriRSChromeIntent_Apply(struct ToriRSChrome* ui, struct ToriRSChromeIntent cons
         if( !ToriRSChrome_CustomActivate(
                 ui, intent->widget, intent->x, intent->y) )
         {
-            if( getenv("TORIRS_CHROME_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
                 fprintf(
                     stderr, "chrome: well click on widget %d at %d,%d is outside its model box\n",
                     intent->widget, intent->x, intent->y);

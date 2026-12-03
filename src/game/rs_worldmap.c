@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "game/rs_worldmap.h"
 #include "mem/torirs_mem.h"
 
@@ -356,7 +357,7 @@ RS_WorldMap_Sync(struct RS_WorldMapState* state)
     if( !state->current_area && areas->count > 0 )
         select_area(state, &areas->areas[0]);
 
-    if( getenv("TORIRS_WORLDMAP_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
     {
         TORIRS_ERR("worldmap: %d areas, current=%d (%s) display=(%d,%d) zoom=%d size=%dx%d tiles "
             "regions x=%d..%d y=%d..%d\n",

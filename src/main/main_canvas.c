@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 
 /*
@@ -221,7 +222,7 @@ MainCanvas_ViewSplitTrace(struct MainHost* host)
         return;
     if( !resolved )
     {
-        char const* path = getenv("TORIRS_VIEW_TRACE");
+        char const* path = ToriTelemetry_DebugEnv("TORIRS_VIEW_TRACE");
         resolved = 1;
         if( path && path[0] )
         {
@@ -464,7 +465,7 @@ MainCanvas_Reconcile(struct MainHost* host)
          * A pin re-derives the same value and changes nothing. */
         {
             int const q = MainCanvas_ChromeScaleQ(&host->app, host->platform, host->app.cfg.chrome_scale);
-            if( MainCanvas_ChromeScaleApply(&host->app, host->platform, q) && getenv("TORIRS_RESIZE_DEBUG") )
+            if( MainCanvas_ChromeScaleApply(&host->app, host->platform, q) && ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
                 TORIRS_LOG(
                     "chrome: scale %d%% (canvas %dx%d, display %d%%)\n",
                     ToriRSChromeScaleQ_Percent(q),
@@ -551,7 +552,7 @@ MainCanvas_AfterRun(struct MainHost* host)
              * layout came up in a 765x503 window on a 1200x800 desktop.
              */
             PlatformWindow_SetCanvasFollowsWindow(host->platform, &host->bus, false, window_w, window_h);
-            if( getenv("TORIRS_RESIZE_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
                 TORIRS_REPORT(
                     "fixed-chrome: canvas %dx%d window %dx%d (scale %d%%)\n",
                     UITREE_LAYOUT_ROOT_W,

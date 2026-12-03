@@ -6,6 +6,7 @@
  * behind a process boundary that the desktop case would then have to pay for.
  */
 
+#include "telemetry/telemetry.h"
 #include "editor_host.h"
 #include "editor_cfg.h"
 #include "editor_doc.h"
@@ -1260,7 +1261,7 @@ scripted_spawns_run(struct local_host* host)
     clock_gettime(CLOCK_MONOTONIC, &t0);
     scripted_spawns_walk(host, "", &host->spawns.fresh);
     clock_gettime(CLOCK_MONOTONIC, &t1);
-    if( getenv("TORIRS_EDITOR_HOST_TRACE") )
+    if( ToriTelemetry_DebugEnv("TORIRS_EDITOR_HOST_TRACE") )
         fprintf(stderr, "editor: scripted spawns walk of %s took %.1f ms (%d lines)\n", host->content_dir,
             (double)(t1.tv_sec - t0.tv_sec) * 1000.0 + (double)(t1.tv_nsec - t0.tv_nsec) / 1e6,
             host->spawns.fresh.line_count);

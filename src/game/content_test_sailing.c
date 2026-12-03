@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "content_test_sailing.h"
 #include "mem/torirs_mem.h"
 #include <assert.h>
@@ -881,7 +882,7 @@ int ContentTestSailing_RestoreDelivered(struct App* app)
             wev->queue[0].angle != boat->angle )
         {
             static unsigned retries;
-            if( getenv("TORIRS_SAILING_RESTORE_DEBUG") && (retries++ % 4096) == 0 )
+            if( ToriTelemetry_DebugEnv("TORIRS_SAILING_RESTORE_DEBUG") && (retries++ % 4096) == 0 )
                 fprintf(stderr, "sailing restore waiting: view%d receipt%u/%u config%d/%d target%d,%d,%d expected%d,%d,%d\n",
                         view, wev->teleport_serial, g_sailing_test.restore_receipts[view],
                         wev->config_id, boat->config_id,

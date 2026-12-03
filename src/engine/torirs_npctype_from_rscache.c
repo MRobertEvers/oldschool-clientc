@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "engine/torirs_npctype_from_rscache.h"
 
@@ -302,7 +303,7 @@ ToriRS_NpctypeFromRSCacheDat2(
 
         if( debug < 0 )
         {
-            const char* env = getenv("TORIRS_NPC_SOUND_DEBUG");
+            const char* env = ToriTelemetry_DebugEnv("TORIRS_NPC_SOUND_DEBUG");
             debug = env && *env && *env != '0';
         }
         if( debug )

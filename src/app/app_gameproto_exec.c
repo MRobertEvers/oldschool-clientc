@@ -22,6 +22,7 @@
  * (exec_zone_sub_packet_at) is one call to its own static exec_ function.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "app/app_gameproto_exec.h"
 #include "torirs_env.h"
@@ -2104,7 +2105,7 @@ exec_control_cache_invalidate(
      * records. */
     if( index == 5 || (index == 2 && evicted > 0) )
         RS_RebuildRegion_Force(&ctx->app->rebuild_region);
-    if( getenv("TORIRS_CACHE_INVALIDATE_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CACHE_INVALIDATE_DEBUG") )
         TORIRS_REPORT("cache invalidate: index %d, %d archive(s): %d dropped, %d until the next "
                       "login\n",
                       index, count, evicted, deferred);
@@ -2122,7 +2123,7 @@ exec_trace_native_ui(void)
     static int on = -1;
 
     if( on < 0 )
-        on = getenv("TORIRS_TRACE_NATIVE_UI") != NULL;
+        on = ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") != NULL;
     return on;
 }
 
@@ -2308,7 +2309,7 @@ exec_if_sethide(
     struct AppGameProtoCtx const* ctx,
     struct PktIfSetHide const* p)
 {
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
         TORIRS_REPORT("NATIVE_PACKET IF_SETHIDE received com=%d hide=%d\n",
             p->component_id, p->hide);
     App_IfHideShow(ctx->app, p->component_id, p->hide);
@@ -2499,7 +2500,7 @@ exec_if_settab(
     struct AppGameProtoCtx const* ctx,
     struct PktIfSetTab const* p)
 {
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
         TORIRS_REPORT("NATIVE_PACKET IF_SETTAB received tab=%d com=%d\n",
             p->tab_id, p->component_id);
     RS_UISlots_SetTab(ctx->app, p->tab_id, p->component_id);

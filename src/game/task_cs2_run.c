@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "game/task_cs2_run.h"
 
 #include "cs2vm2/cs2_opcode_meta.h"
@@ -1396,7 +1397,7 @@ Task_CS2Run_Run(
         (self->pending_target_ref.incarnation &&
          UITree_ResolveRef(self->host->tree, self->pending_target_ref) < 0) )
     {
-        if( !self->cancelled && getenv("TORIRS_TRACE_NATIVE_UI") )
+        if( !self->cancelled && ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
             TORIRS_REPORT(
                 "NATIVE_CALLBACK_CANCEL script=%d reason=stale-widget\n", self->script_id);
         self->cancelled = 1;
@@ -1686,7 +1687,7 @@ Task_CS2Run_Run(
         task_cs2_plan_yield(self);
         /* Asked for by name, so it prints in every build (torirs_log.h: a
          * line someone turned on is a report, not narration). */
-        if( getenv("TORIRS_TRACE_CS2_YIELD") )
+        if( ToriTelemetry_DebugEnv("TORIRS_TRACE_CS2_YIELD") )
             TORIRS_REPORT(
                 "cs2-yield: script=%d plan=%s wait=%s id=%d id2=%d\n",
                 self->script_id,
@@ -1953,7 +1954,7 @@ task_cs2_run_new(
     /* Once per script start; resolved once rather than per call. */
     static int cc_debug = -1;
     if( cc_debug < 0 )
-        cc_debug = getenv("TORIRS_CC_DEBUG") != NULL;
+        cc_debug = ToriTelemetry_DebugEnv("TORIRS_CC_DEBUG") != NULL;
     if( cc_debug )
         TORIRS_LOG(
             "CS2RUN script=%d com=%d|%d\n",
@@ -2666,7 +2667,7 @@ stat_dispatch_trace(
     assert(hook);
     assert(what);
     if( on < 0 )
-        on = getenv("TORIRS_STAT_DEBUG") ? 1 : 0;
+        on = ToriTelemetry_DebugEnv("TORIRS_STAT_DEBUG") ? 1 : 0;
     if( !on )
         return;
     TORIRS_LOG(

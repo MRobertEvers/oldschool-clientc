@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 
 /**
@@ -332,7 +333,7 @@ MainBoot_Window(struct MainHost* host)
              * its chrome at 1.5x" without every launch exporting an env. */
             int const q = MainCanvas_ChromeScaleQ(&host->app, host->platform, host->cfg.chrome_scale);
             (void)MainCanvas_ChromeScaleApply(&host->app, host->platform, q);
-            if( getenv("TORIRS_RESIZE_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
                 TORIRS_LOG(
                     "chrome: scale %d%% (display %d%%)\n",
                     ToriRSChromeScaleQ_Percent(q),
@@ -351,7 +352,7 @@ MainBoot_Window(struct MainHost* host)
                 resizable ? APP_CANVAS_MIN_H : App_FixedWindowHeight(&host->app));
             if( !resizable )
                 CmdBus_PushWindowResize(&host->bus, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
-            if( getenv("TORIRS_RESIZE_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
                 TORIRS_LOG("windowmode: boot %s\n", CS2VM_WindowModeName(boot_mode));
         }
     return MAIN_CONTINUE;

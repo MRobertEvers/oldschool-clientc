@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
@@ -116,7 +117,7 @@ Task_Dat2LocLoad_Run(
         task->group,
         task->addr.group_shift ? (task->loc_id & task->addr.file_mask)
                                : task->loc_id);
-    if( getenv("TORIRS_LOC_MODEL_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_LOC_MODEL_DEBUG") )
         TORIRS_LOG("locgroup: loc %d -> table %d group %d files %d -> pos %d\n",
             task->loc_id, task->group_table, task->group_id,
             task->group->file_count, pos);

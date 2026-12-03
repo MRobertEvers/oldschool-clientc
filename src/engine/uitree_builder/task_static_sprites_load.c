@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "task_static_sprites_load.h"
 #include "mem/torirs_mem.h"
 
@@ -65,14 +66,14 @@ Task_StaticSpritesLoad_Run(
             /* REPORT and not LOG: TORIRS_LOG compiles out under NDEBUG, so
              * behind its own getenv this knob was dead in every optimised
              * build -- which is the only kind anyone runs on a phone. */
-            if( getenv("TORIRS_STATIC_SPRITE_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_STATIC_SPRITE_DEBUG") )
                 TORIRS_REPORT("static_sprite: '%s' unresolved\n", name);
             continue;
         }
 
         scene_id = UITreeSceneBridge_EnsureStaticSprite(
             self->bridge, (enum StaticSpriteSlot)self->slot, sprite_id);
-        if( getenv("TORIRS_STATIC_SPRITE_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_STATIC_SPRITE_DEBUG") )
             TORIRS_REPORT(
                 "static_sprite: '%s' sprite=%d scene=%d\n", name, sprite_id, scene_id);
     }

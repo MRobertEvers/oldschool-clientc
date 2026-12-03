@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
@@ -42,7 +43,7 @@ Task_Dat2ModelLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    if( getenv("TORIRS_MODEL_FMT_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_MODEL_FMT_DEBUG") )
         TORIRS_LOG("model_fmt: id=%d format_version=%d verts=%d\n",
             task->model_id,
             rscache_model->format_version,

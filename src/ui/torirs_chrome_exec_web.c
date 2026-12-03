@@ -22,6 +22,7 @@
  * chooser it is here.
  */
 
+#include "telemetry/telemetry.h"
 #include "torirs_chrome_exec.h"
 #include "mem/torirs_mem.h"
 #include "torirs_chrome_exec_web.h"
@@ -1079,7 +1080,7 @@ chrome_web_poll(void* user, struct ToriRSChromeIntent* out, int max)
             /* TORIRS_CHROME_DEBUG: a well's click refused by this fence is
              * otherwise silent -- the page shows the well, the click goes
              * nowhere, and nothing anywhere says why. */
-            if( getenv("TORIRS_CHROME_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
                 fprintf(
                     stderr,
                     "chrome: web well intent %d refused: widget %d serial %u (published %u), "

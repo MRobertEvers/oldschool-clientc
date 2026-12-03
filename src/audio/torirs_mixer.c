@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "audio/torirs_mixer.h"
 #include "mem/torirs_mem.h"
 #include <assert.h>
@@ -12,7 +13,7 @@ ToriRS_AudioTraceEnabled(void)
 {
     static int enabled = -1;
     if( enabled < 0 )
-        enabled = (getenv("TORIRS_AUDIO_TRACE") || getenv("TORIRS_AUDIO_DEBUG")) ? 1 : 0;
+        enabled = (ToriTelemetry_DebugEnv("TORIRS_AUDIO_TRACE") || ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG")) ? 1 : 0;
     return enabled != 0;
 }
 

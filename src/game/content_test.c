@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "content_test.h"
 #include "app.h"
 #include "cmd/cmdbus.h"
@@ -195,7 +196,7 @@ int ContentTest_DrawRequested(struct App* app)
          * Remove once B1-B3 are green and this stops earning its keep. */
         static int pickset_trace = -1;
         if( pickset_trace < 0 )
-            pickset_trace = getenv("TORIRS_QD_PICKSET_TRACE") != NULL;
+            pickset_trace = ToriTelemetry_DebugEnv("TORIRS_QD_PICKSET_TRACE") != NULL;
         if( pickset_trace )
             fprintf(
                 stderr,
@@ -1011,7 +1012,7 @@ void ContentTest_End(struct App* app, struct NetTransport* transport)
             {
                 ToriRSServer_WorldPublish(ToriRSServer_EmbedWorld(embed));
                 static unsigned retries;
-                if( getenv("TORIRS_SAILING_RESTORE_DEBUG") && (retries++ % 4096) == 0 )
+                if( ToriTelemetry_DebugEnv("TORIRS_SAILING_RESTORE_DEBUG") && (retries++ % 4096) == 0 )
                     fprintf(stderr, "sailing restore server: tracked%d sent%d,%d stamp%d login%d rebuild%d pending%d pipe%d\n",
                             server->wev_tracked_count, server->wev_last_fine_x[0],
                             server->wev_last_fine_z[0], server->wev_teleport_stamps[0],

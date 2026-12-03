@@ -31,6 +31,7 @@
  * Task_Dat1ComponentPackLoad convert a ComponentPack without ever decoding
  * anything itself, and so without handing work to another queue.
  */
+#include "telemetry/telemetry.h"
 #include "engine/dat1/dat1_tasks.h"
 #include "mem/torirs_mem.h"
 
@@ -111,7 +112,7 @@ interfaces_list_keep(
     }
     dat1_buildcache_set_interfaces_list(bc, list);
 
-    if( getenv("TORIRS_IF_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_IF_DEBUG") )
     {
         int nulls = 0, first_null = -1, last_null = -1;
         for( int i = 0; i < list->components_count; i++ )

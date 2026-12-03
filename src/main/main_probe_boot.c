@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 
 
@@ -9,11 +10,11 @@ static void
 probe_boot_wait(struct MainHost* host)
 {
     assert(host);
-    if( host->args.write_bmp || host->cfg.viewer.preview_bmp || getenv("TORIRS_WORLD_NODE_DEBUG") ||
+    if( host->args.write_bmp || host->cfg.viewer.preview_bmp || ToriTelemetry_DebugEnv("TORIRS_WORLD_NODE_DEBUG") ||
         getenv("TORIRS_SIM_CLICK") || getenv("TORIRS_SIM_KEYS") || getenv("TORIRS_SIM_WORLD_KEY") ||
-        getenv("TORIRS_SIM_MOUSE_CLICK") || getenv("TORIRS_DUMP_EMIT") ||
-        getenv("TORIRS_DUMP_TREE") || getenv("TORIRS_WORLD_BMP") || getenv("TORIRS_DUMP_ROLES") ||
-        getenv("TORIRS_DUMP_CLIENTCODES") || getenv("TORIRS_CMD_REPLAY") )
+        getenv("TORIRS_SIM_MOUSE_CLICK") || ToriTelemetry_DumpEnv("TORIRS_DUMP_EMIT") ||
+        ToriTelemetry_DumpEnv("TORIRS_DUMP_TREE") || getenv("TORIRS_WORLD_BMP") || ToriTelemetry_DumpEnv("TORIRS_DUMP_ROLES") ||
+        ToriTelemetry_DumpEnv("TORIRS_DUMP_CLIENTCODES") || getenv("TORIRS_CMD_REPLAY") )
         App_BootWait(&host->app);
 }
 
@@ -25,7 +26,7 @@ static void
 probe_world_node(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_WORLD_NODE_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_WORLD_NODE_DEBUG") )
     {
         int32_t widx = App_WorldNodeIndex(&host->app);
         TORIRS_LOG("world node idx=%d\n", widx);
@@ -147,7 +148,7 @@ static void
 probe_dump_opkeys(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_DUMP_OPKEYS") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_OPKEYS") && host->app.tree )
     {
         /* tree-walk-exempt: startup option, before the frame loop */
         for( uint32_t ki = 0; ki < host->app.tree->component_count; ki++ )
@@ -183,7 +184,7 @@ static void
 probe_dump_ops(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_DUMP_OPS") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_OPS") && host->app.tree )
     {
         /* tree-walk-exempt: startup option, before the frame loop */
         for( uint32_t oi = 0; oi < host->app.tree->component_count; oi++ )
@@ -226,7 +227,7 @@ static void
 probe_dump_roles(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_DUMP_ROLES") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_ROLES") && host->app.tree )
     {
         /*
          * Which interface groups are actually mounted, before the roles
@@ -305,7 +306,7 @@ static void
 probe_dump_clientcodes(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_DUMP_CLIENTCODES") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_CLIENTCODES") && host->app.tree )
     {
         TORIRS_LOG("clientcodes: %d live\n", host->app.tree->client_code.count);
         for( int32_t si = 0; si < host->app.tree->client_code.count; si++ )
@@ -443,7 +444,7 @@ static void
 probe_dump_layout(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_DUMP_LAYOUT") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_LAYOUT") && host->app.tree )
     {
         /* tree-walk-exempt: startup option, before the frame loop */
         for( uint32_t li = 0; li < host->app.tree->component_count; li++ )
@@ -502,7 +503,7 @@ static void
 probe_dump_order(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_DUMP_ORDER") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_ORDER") && host->app.tree )
     {
         /* tree-walk-exempt: startup option, before the frame loop */
         for( uint32_t p = 0; p < host->app.tree->component_count; p++ )
@@ -545,7 +546,7 @@ static void
 probe_dump_emit(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_DUMP_EMIT") )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_EMIT") )
     {
         for( int i = 0; i < host->app.emit.count; i++ )
         {
@@ -686,14 +687,14 @@ MainProbe_Boot(struct MainHost* host)
     probe_dump_opkeys(host);
     probe_dump_ops(host);
 
-    if( getenv("TORIRS_DUMP_TREE") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_TREE") && host->app.tree )
         MainDump_Tree(&host->app, host->cfg.viewer.interface_id);
 
     probe_dump_roles(host);
     probe_dump_clientcodes(host);
 
     /* TEMP DEBUG: dump runtime hook script ids (TORIRS_DUMP_HOOKS=1) */
-    if( getenv("TORIRS_DUMP_HOOKS") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_HOOKS") && host->app.tree )
         MainDump_Hooks(&host->app);
 
     probe_emit_skip(host);

@@ -26,6 +26,7 @@
  * back, which content_test.c sets once a frame beside the embed pointer.
  */
 
+#include "telemetry/telemetry.h"
 #include "plugin/torirs_plugin_drive.h"
 #include "world/world.h"
 
@@ -311,7 +312,7 @@ drive_ui_debug(void)
 {
     static int on = -1;
     if( on < 0 )
-        on = getenv("TORIRS_DRIVE_DEBUG") != NULL;
+        on = ToriTelemetry_DebugEnv("TORIRS_DRIVE_DEBUG") != NULL;
     return on;
 }
 

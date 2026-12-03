@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "cs2vm2_strpool.h"
 #include "mem/torirs_mem.h"
 
@@ -45,7 +46,7 @@ strpool_debug(void)
 {
     static int cached = -1;
     if( cached < 0 )
-        cached = getenv("TORIRS_CS2_STRPOOL_DEBUG") ? 1 : 0;
+        cached = ToriTelemetry_DebugEnv("TORIRS_CS2_STRPOOL_DEBUG") ? 1 : 0;
     return cached;
 }
 

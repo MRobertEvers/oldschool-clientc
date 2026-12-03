@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "task_gameproto_exec.h"
 #include "game/rs_server_state.h"
 #include "game/rs_pending.h"
@@ -524,7 +525,7 @@ Task_GameProtoExec_Run(
          * load_complete; no entity shift (the view held nothing until now)
          * and no MAP_BUILD_COMPLETE — the server gates that ack on the ROOT
          * map load alone. */
-        if( getenv("TORIRS_WEV_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_WEV_DEBUG") )
             fprintf(
                 stderr,
                 "wev: REBUILD view %d base %d,%d scene %d tiles, %d source "
@@ -558,7 +559,7 @@ Task_GameProtoExec_Run(
         if( wev_view(self)->world->load_complete )
             App_WorldViewLoadFinish(app, self->wev_view_id, 1);
         App_ViewRebuildEnd(app, &self->rebuild, 1);
-        if( getenv("TORIRS_WEV_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_WEV_DEBUG") )
             fprintf(
                 stderr,
                 "wev: REBUILD view %d landed, world base %d,%d load_complete=%d\n",

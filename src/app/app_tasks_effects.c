@@ -42,6 +42,7 @@
  * `struct App`; nothing outside the layer may include app/app_internal.h.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "cs2vm2/cs2_opcode.h"
 #include "cs2vm2/cs2vm2_host.h"
@@ -87,7 +88,7 @@ app_effects_trace(
     va_list ap;
 
     if( on < 0 )
-        on = getenv("TORIRS_EFFECTS_TRACE") != NULL;
+        on = ToriTelemetry_DebugEnv("TORIRS_EFFECTS_TRACE") != NULL;
     if( !on )
         return;
     va_start(ap, fmt);

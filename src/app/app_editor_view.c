@@ -9,6 +9,7 @@
  * app/app_internal.h; editor_view.h has the view's contract.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "app/app_mapeditor_state.h"
 #include "editor/editor_host.h"
@@ -196,7 +197,7 @@ EditorView_AppBoot(struct App* app)
             setenv("TORIRS_PRESENT_BMP_FRAME", frame, 1);
             /* And its exit capture beside it, never over the leader's
              * TORIRS_EXIT_BMP (this window outlives the leader's last frame). */
-            if( getenv("TORIRS_EXIT_BMP") )
+            if( ToriTelemetry_DumpEnv("TORIRS_EXIT_BMP") )
             {
                 snprintf(path, sizeof(path), "%.*s/view_%s_exit.bmp", dir_len, dir,
                     EditorView_BootPanel() ? EditorView_BootPanel() : "viewer");

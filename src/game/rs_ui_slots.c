@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "rs_ui_slots.h"
 #include "mem/torirs_mem.h"
 #include "torirs_env.h"
@@ -398,7 +399,7 @@ RS_UISlots_OpenSide(struct App* app, int iface_id)
      * panels a gameframe shows are mounted by IF_SETTAB / IF_OPENSIDE at
      * runtime, so nothing offline -- not the cache, not the scripts -- can say
      * which interface ends up on which tab. This is the only place that knows. */
-    if( getenv("TORIRS_TAB_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TAB_DEBUG") )
         TORIRS_LOG("TABDBG openside iface=%d\n", iface_id);
     app->slots.side_modal_id = iface_id > 0 ? iface_id : -1;
     slot_mount(app, app->slots.side_modal_index, iface_id);
@@ -477,7 +478,7 @@ RS_UISlots_SetTab(struct App* app, int tabno, int iface_id)
             tabno,
             iface_id,
             app->slots.side_owner_index[tabno]);
-    if( getenv("TORIRS_TAB_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TAB_DEBUG") )
         TORIRS_LOG("TABDBG settab tab=%d iface=%d\n", tabno, iface_id);
     app->slots.side_overlay_id[tabno] = iface_id > 0 ? iface_id : -1;
     slot_mount(app, app->slots.side_owner_index[tabno], iface_id);

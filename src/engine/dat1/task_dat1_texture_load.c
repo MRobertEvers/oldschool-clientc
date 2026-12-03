@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "engine/dat1/dat1_tasks.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
@@ -119,7 +120,7 @@ task_dat1_texture_decode(struct Task_Dat1TextureLoad* task)
         dest_size = 64;
     dat1_texture_anim_params(task->texture_id, &animation_direction, &animation_speed);
 
-    if( getenv("TORIRS_TEX_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TEX_DEBUG") )
         TORIRS_LOG("dat1_tex: id=%d %dx%d crop=%dx%d at %d,%d palette=%d dest=%d\n",
             task->texture_id,
             pix8->width,

@@ -154,7 +154,7 @@ soft3d_dbg_draw_trace_min_vertices(void)
     static int cached = -1;
     if( cached < 0 )
     {
-        char const* v = getenv("TORIRS_DRAW_TRACE");
+        char const* v = ToriTelemetry_DebugEnv("TORIRS_DRAW_TRACE");
         cached = (v && *v) ? atoi(v) : 0;
     }
     return cached;

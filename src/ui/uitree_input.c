@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "uitree_input.h"
@@ -288,7 +289,7 @@ hit_trace_armed(void)
 {
     static int armed = -1;
     if( armed < 0 )
-        armed = getenv("TORIRS_HIT_TRACE") ? 1 : 0;
+        armed = ToriTelemetry_DebugEnv("TORIRS_HIT_TRACE") ? 1 : 0;
     return armed;
 }
 

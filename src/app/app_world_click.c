@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "engine/world_builder/scenery_element.h"
 
@@ -809,7 +810,7 @@ app_world_pick_finish(
     else
         app->world_views.frame->world_hover_view = 0;
 
-    if( getenv("TORIRS_WORLD_PICK_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_WORLD_PICK_DEBUG") )
     {
         TORIRS_LOG(
             "world_pick: mouse=%d,%d count=%d hover_tile=%d,%d,%d\n",

@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "platform/platform_renderer_soft3d.h"

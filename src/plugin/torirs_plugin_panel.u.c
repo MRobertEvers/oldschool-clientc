@@ -33,6 +33,7 @@
  * state and on the chrome the App owns.
  */
 
+#include "telemetry/telemetry.h"
 #include "plugin/torirs_plugin_panel_route.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
@@ -254,7 +255,7 @@ app_plugin_page_select(struct App* app, int page, int view)
      * generation told the two apart.
      */
     app_plugin_rail_publish(app);
-    if( getenv("TORIRS_CHROME_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
         fprintf(
             stderr, "chrome: page_select page=%d view=%s -> host active=%d view=%d has_page=%d\n",
             page, view == APP_PLUGIN_VIEW_PAGE ? "page" : "settings",
@@ -1722,7 +1723,7 @@ app_plugin_panel_sync(struct App* app)
         int const has_settings_face = PluginHost_ConfigCount(app->plugins, p) > 0;
         int has_settings = 0;
 
-        if( getenv("TORIRS_CHROME_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
             fprintf(
                 stderr, "chrome: page build p=%d on_page=%d g_view=%d active=%d host_view=%d panel_count=%d cfg=%d\n",
                 p, on_page, g_plugin_page_view, panel_active,
@@ -2180,7 +2181,7 @@ app_plugin_panel_apply(struct App* app, int widget)
     row_index = PluginPanel_RowFindWidget(app->plugin_win, widget);
     if( row_index < 0 )
     {
-        if( getenv("TORIRS_CHROME_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
             fprintf(stderr, "chrome: activation of widget %d names no row\n", widget);
         return;
     }
@@ -2292,7 +2293,7 @@ app_plugin_panel_apply(struct App* app, int widget)
                  custom_generation != app->plugin_win->built_generation) ||
                 (custom_serial != 0 && custom_serial != row->widget_serial) )
             {
-                if( getenv("TORIRS_CHROME_DEBUG") )
+                if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
                     fprintf(
                         stderr,
                         "chrome: well click on widget %d refused: generation %u (page %u), "
@@ -2368,7 +2369,7 @@ app_plugin_exec_bind(struct App* app);
 void
 app_plugin_window_set_open(struct App* app, int open)
 {
-    if( getenv("TORIRS_CHROME_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
         fprintf(
             stderr, "chrome: plugin window set_open(%d) tick=%d\n", open ? 1 : 0,
             g_plugin_panel_ticks);
@@ -2536,7 +2537,7 @@ app_plugin_rail_publish(struct App* app)
     /* TORIRS_PLUGIN_RAIL_DEBUG=1: one line per change of what the rail
      * offers, so a headless run can prove the editor's single stone (the
      * strip itself is the platform's and outside every frame capture). */
-    if( getenv("TORIRS_PLUGIN_RAIL_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_PLUGIN_RAIL_DEBUG") )
     {
         static int last_count = -1;
         static char last_first[64];
@@ -2671,7 +2672,7 @@ app_plugin_rail_drain(struct App* app)
         drained.select.selection_generation != app->plugin_win->shell.selection_generation )
         return;
 
-    if( getenv("TORIRS_CHROME_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
         fprintf(
             stderr, "chrome: rail select plugin=%d seq=%llu gen=%u tick=%d\n",
             drained.select.plugin_index, (unsigned long long)drained.select.sequence,
@@ -3466,7 +3467,7 @@ app_plugin_window_toggle_done(
         /* The same path the button takes. Two entry points that opened
          * the window two different ways is how one of them ends up doing
          * only half of it. */
-        if( getenv("TORIRS_CHROME_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
             fprintf(stderr, "chrome: hotkey toggle tick=%d\n", g_plugin_panel_ticks);
         app_plugin_window_set_open(app, !win->visible);
     }

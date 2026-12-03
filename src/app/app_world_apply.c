@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "torirs_env.h"
 
@@ -813,7 +814,7 @@ app_held_debug_enabled(void)
     static int enabled = -1;
 
     if( enabled < 0 )
-        enabled = getenv("TORIRS_HELD_DEBUG") != NULL;
+        enabled = ToriTelemetry_DebugEnv("TORIRS_HELD_DEBUG") != NULL;
     return enabled;
 }
 

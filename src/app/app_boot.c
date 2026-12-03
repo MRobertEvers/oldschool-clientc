@@ -104,7 +104,7 @@ app_provider_set_cache_profile(
         RSCache_GameName(profile.game),
         profile.revision,
         quirks_buf);
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
         TORIRS_REPORT(
             "NATIVE_REVISION epoch=%s game=%s revision=%d\n",
             RSCache_EpochName(profile.epoch),
@@ -435,7 +435,7 @@ app_login_warm_trace(void)
 
     if( on < 0 )
     {
-        char const* env = getenv("TORIRS_LOGIN_WARM_TRACE");
+        char const* env = ToriTelemetry_DebugEnv("TORIRS_LOGIN_WARM_TRACE");
 
         on = env && env[0] == '1';
     }
@@ -822,7 +822,7 @@ Task_AppBoot_Run(
          * the check's picks, which a locked device's size overrides. */
         App_DeviceLockBoot(app);
     }
-    if( getenv("TORIRS_AUDIO_TRACE") || getenv("TORIRS_AUDIO_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_AUDIO_TRACE") || ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
         TORIRS_LOG(
             "audio: seeded volume varps master(%d)=%d music(%d)=%d "
             "sfx(%d)=%d area(%d)=%d\n",
@@ -1202,7 +1202,7 @@ app_open_tree(
     assert(app);
     memset(&app->open_stats, 0, sizeof(app->open_stats));
 
-    if( getenv("TORIRS_CS2_TRACE") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CS2_TRACE") )
         g_cs2_trace_mode = 2;
 
     /* Display Fixed/Classic/Modern remount: drop the live gameframe before the

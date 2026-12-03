@@ -34,6 +34,7 @@
  * divergence. @see swizzle_argb_to_rgba.
  */
 
+#include "telemetry/telemetry.h"
 #include "platform/client_scale.h"
 #include "platform/platform_window.h"
 #include "platform/platform_android.h"
@@ -1333,7 +1334,7 @@ PlatformWindow_PollCommands(struct PlatformWindow* p, struct ToriRS_CmdBus* bus)
             {
                 static int dbg = -1;
                 if( dbg < 0 )
-                    dbg = getenv("TORIRS_TOUCH_DEBUG") != NULL;
+                    dbg = ToriTelemetry_DebugEnv("TORIRS_TOUCH_DEBUG") != NULL;
                 if( dbg && ev.action != PLATFORM_ANDROID_TOUCH_MOVE )
                 {
                     struct ClientScaleRect box = { 0, 0, 0, 0 };
@@ -1372,7 +1373,7 @@ PlatformWindow_PollCommands(struct PlatformWindow* p, struct ToriRS_CmdBus* bus)
                  * the shift-click drop -- this is how that is seen. */
                 static int key_debug = -1;
                 if( key_debug < 0 )
-                    key_debug = getenv("TORIRS_TOUCH_DEBUG") != NULL;
+                    key_debug = ToriTelemetry_DebugEnv("TORIRS_TOUCH_DEBUG") != NULL;
                 if( key_debug )
                     __android_log_print(ANDROID_LOG_INFO, ANDROID_LOG_TAG, "key: android=%d down=%d unicode=%d osrs=%d",
                         ev.keycode, ev.down, ev.unicode, osrs);

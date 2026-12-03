@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 
 /* Private to this unit, declared up front so definition order is free. */
@@ -110,7 +111,7 @@ app_world_sync_positions(struct App* app)
      * the scene, every frame. */
     static int npcpos_debug = -1;
     if( npcpos_debug < 0 )
-        npcpos_debug = getenv("TORIRS_NPCPOS_DEBUG") != NULL;
+        npcpos_debug = ToriTelemetry_DebugEnv("TORIRS_NPCPOS_DEBUG") != NULL;
     /* Reference getAvH(minusedlevel, …) — all movers sit on the local plane. */
     int local_level = app_cinema_level(app);
 

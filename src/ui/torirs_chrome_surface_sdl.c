@@ -31,6 +31,7 @@
  * (TORIRS_CHROME_SURFACE_SDL, platform.mk).
  */
 
+#include "telemetry/telemetry.h"
 #include "torirs_chrome_exec.h"
 #include "torirs_chrome_metrics.h"
 #include "torirs_chrome_skin.h"
@@ -733,7 +734,7 @@ surface_sdl_set_popped(struct SurfaceSdl* s, int popped)
         }
         s->popped = 1;
         PlatformWindow_ChromeClose(s->platform);
-        if( getenv("TORIRS_CHROME_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
             fprintf(stderr, "chrome: page popped out into its own window (%dx%d)\n",
                 PlatformWindow_AuxWidth(s->platform), PlatformWindow_AuxHeight(s->platform));
     }
@@ -744,7 +745,7 @@ surface_sdl_set_popped(struct SurfaceSdl* s, int popped)
         if( !PlatformWindow_ChromeOpen(
                 s->platform, SURFACE_SDL_PAGE_W, SURFACE_SDL_PAGE_H, "Plugins") )
             fprintf(stderr, "chrome: the page could not dock beside the rail\n");
-        else if( getenv("TORIRS_CHROME_DEBUG") )
+        else if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
             fprintf(stderr, "chrome: page docked beside the rail\n");
     }
     s->popout_hover = 0;

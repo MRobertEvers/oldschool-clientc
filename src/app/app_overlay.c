@@ -6,6 +6,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "editor/loc_editor_selection.h"
 #include "engine/world_builder/scenery_element.h"
@@ -239,7 +240,7 @@ app_world_tile_marks_place(struct App* app)
      * plugin drew nothing", which is the confusion this whole directory of
      * captures exists to stop. Only when there is something to say. */
     if( (app->tile_marks->unplaced || app->tile_marks->overflow) &&
-        getenv("TORIRS_TRACE_PLUGIN_WORLD") )
+        ToriTelemetry_DebugEnv("TORIRS_TRACE_PLUGIN_WORLD") )
         TORIRS_LOG(
             "PLUGIN_TILE_MARKS staged=%d unplaced=%d overflow=%d\n",
             app->tile_marks->count,
@@ -1393,7 +1394,7 @@ app_overlay_outline_scenery(
         /* Why an outline looks wrong, in one line: too few corners means the
          * projection dropped some (behind the camera), and hull < corners is
          * the interior points being discarded, which is the point. */
-        if( getenv("TORIRS_HULL_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_HULL_DEBUG") )
             TORIRS_LOG(
                 "hull: loc %d footprint %dx%d corners=%d hull=%d\n",
                 scenery->loc_id,
@@ -1940,7 +1941,7 @@ app_watch_trace(
 
     if( !state->trace_resolved )
     {
-        char const* path = getenv("TORIRS_WATCH_TRACE");
+        char const* path = ToriTelemetry_DebugEnv("TORIRS_WATCH_TRACE");
         state->trace_resolved = 1;
         if( path && path[0] )
         {

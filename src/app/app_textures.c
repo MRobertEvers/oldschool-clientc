@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "mem/torirs_mem.h"
 
@@ -30,7 +31,7 @@ app_tex_trace_enabled(void)
 {
     static int enabled = -1;
     if( enabled < 0 )
-        enabled = getenv("TORIRS_TEX_TRACE") ? 1 : 0;
+        enabled = ToriTelemetry_DebugEnv("TORIRS_TEX_TRACE") ? 1 : 0;
     return enabled;
 }
 
@@ -176,7 +177,7 @@ App_TexturesWant(
     assert(app);
     assert(ids);
     assert(id_count <= 256);
-    if( getenv("TORIRS_TEX_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TEX_DEBUG") )
     {
         TORIRS_LOG("tex_wants drained %d:", id_count);
         for( int i = 0; i < id_count; i++ )

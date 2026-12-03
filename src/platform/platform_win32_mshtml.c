@@ -5,6 +5,7 @@
  */
 
 #define COBJMACROS
+#include "telemetry/telemetry.h"
 #include "platform/platform_win32_browser_backend.h"
 #include "mem/torirs_mem.h"
 
@@ -563,14 +564,14 @@ static void browser_try_ready(struct PlatformWin32Browser* s)
     {
         if( state == READYSTATE_COMPLETE && local_page_url(s, uri) )
             inject_bridge(s);
-        else if( getenv("TORIRS_CHROME_DEBUG") &&
+        else if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") &&
                  (s->ready_probe_count == 1 || s->ready_probe_count % 100 == 0) )
             fprintf(
                 stderr,
                 "plugin chrome MSHTML: waiting at state %d, URL %ls\n",
                 (int)state, uri);
     }
-    else if( getenv("TORIRS_CHROME_DEBUG") &&
+    else if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") &&
              (s->ready_probe_count == 1 || s->ready_probe_count % 100 == 0) )
         fprintf(
             stderr,
@@ -620,7 +621,7 @@ static HRESULT STDMETHODCALLTYPE events_invoke(
     {
         int const allowed = navigation_allowed(s, &args->rgvarg[5]);
         WCHAR const* uri = variant_bstr(&args->rgvarg[5]);
-        if( getenv("TORIRS_CHROME_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
             fprintf(
                 stderr, "plugin chrome MSHTML: navigation %s: %ls\n",
                 allowed ? "allowed" : "blocked", uri ? uri : L"(no URL)");

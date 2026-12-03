@@ -4,6 +4,7 @@
  * game/rs_gameproto_exec.c.
  */
 
+#include "telemetry/telemetry.h"
 #include "game/rs_server_state.h"
 
 #include "engine/cache_provider.h"
@@ -191,7 +192,7 @@ state_update_inv_full(
     /* DRIVE_STAMP: inv_packet -- a=container_id. After the write, whose
      * change callback has already stamped inv_changed. */
     state_stamp(state, RS_EVENT_INV_PACKET, container, 0, 0, 0);
-    if( getenv("TORIRS_INV_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_INV_DEBUG") )
     {
         TORIRS_LOG("inv-full: container=%d (com 0x%08x) size=%d\n",
             container,
@@ -223,7 +224,7 @@ state_update_inv_partial(
     /* DRIVE_STAMP: inv_packet -- a=container_id. Before the slots, so it
      * precedes their inv_changed stamps, as it always has. */
     state_stamp(state, RS_EVENT_INV_PACKET, container, 0, 0, 0);
-    if( getenv("TORIRS_INV_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_INV_DEBUG") )
         TORIRS_LOG("inv-partial: container=%d (com 0x%08x) slots=%d\n",
             container,
             (unsigned)p->component_id,
@@ -241,7 +242,7 @@ state_update_inv_partial(
         int const obj_id = p->entries[i].obj_id;
         int const obj_count = p->entries[i].count;
         InvManager_ApplyPartial(state->invs, container, &slot, &obj_id, &obj_count, 1);
-        if( getenv("TORIRS_INV_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_INV_DEBUG") )
             TORIRS_LOG("  slot %2d obj=%d x%d\n", slot, obj_id, obj_count);
     }
     return RS_SERVER_STATE_APPLIED;

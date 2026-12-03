@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 
 
@@ -83,7 +84,7 @@ static void
 exit_trace_plugin_tree(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.plugins )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && host->app.plugins )
         for( int i = 0; i < PluginHost_Count(host->app.plugins); ++i )
             TORIRS_REPORT(
                 "PLUGIN_STATE id=%s enabled=%d running=%d error=%d\n",
@@ -100,7 +101,7 @@ static void
 exit_trace_player_tiles(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
     {
         int true_x, true_z, level, dest_x, dest_z, flag_x, flag_z, draw_x, draw_z;
         int in_use = 0, active = 0, built = 0;
@@ -146,11 +147,11 @@ static void
 exit_dump_bounds(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_DUMP_BOUNDS") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_BOUNDS") && host->app.tree )
     {
-        if( getenv("TORIRS_TRACE_NATIVE_UI") )
+        if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
             TORIRS_REPORT("NATIVE_ROOT id=%d\n", RS_BootState_InterfaceId(&host->app.boot));
-        char const* filter = getenv("TORIRS_DUMP_BOUNDS");
+        char const* filter = ToriTelemetry_DumpEnv("TORIRS_DUMP_BOUNDS");
         int want = strcmp(filter, "all") == 0 ? -1 : (int)strtol(filter, NULL, 0);
         /* tree-walk-exempt: teardown */
         for( uint32_t i = 0; i < host->app.tree->component_count; i++ )
@@ -197,7 +198,7 @@ exit_dump_bounds(struct MainHost* host)
             int32_t anchor_target = -1;
             enum UITreeWidgetRelation const anchor_relation =
                 UITree_WidgetAnchorAt(host->app.tree, (int32_t)i, &anchor_target);
-            if( getenv("TORIRS_TRACE_NATIVE_UI") )
+            if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
                 TORIRS_REPORT(
                     "NATIVE_UI node=%u incarnation=%" PRIu64 " parent=%d com=%d "
                     "type=%s hidden=%d native_paint=%d native_input=%d native_hide=%u slot=%u "
@@ -230,7 +231,7 @@ exit_dump_bounds(struct MainHost* host)
              * checked; an image's scene id, so its draw command can be
              * found in the EMIT_EXIT list; and whether it is hidden, so a
              * plate the plugin put away is not read as one it drew. */
-            if( getenv("TORIRS_TRACE_NATIVE_UI") && c->plugin_owner &&
+            if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && c->plugin_owner &&
                 c->type == UIELEM_RS_TEXT )
             {
                 char const* text = c->u.rs_text.text ? c->u.rs_text.text : "";
@@ -249,7 +250,7 @@ exit_dump_bounds(struct MainHost* host)
                     hash,
                     MainDump_NodeHidden(host->app.tree, (int32_t)i));
             }
-            else if( getenv("TORIRS_TRACE_NATIVE_UI") && c->plugin_owner )
+            else if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && c->plugin_owner )
             {
                 TORIRS_REPORT(
                     "OWNED_WIDGET owner=%" PRIu64
@@ -265,7 +266,7 @@ exit_dump_bounds(struct MainHost* host)
                     c->type == UIELEM_RS_GRAPHIC ? c->u.rs_graphic.scene_id : -1,
                     MainDump_NodeHidden(host->app.tree, (int32_t)i));
             }
-            if( getenv("TORIRS_TRACE_NATIVE_UI") && c->type == UIELEM_RS_TEXT &&
+            if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && c->type == UIELEM_RS_TEXT &&
                 c->u.rs_text.input )
             {
                 char const* text = c->u.rs_text.text ? c->u.rs_text.text : "";
@@ -283,7 +284,7 @@ exit_dump_bounds(struct MainHost* host)
          * resolves to: the lane's own surface a plugin dressed by role
          * (the chat backing, the chat bar) is found the way the plugin
          * found it, not by a cache id that differs per toplevel. */
-        for( int ri = 0; getenv("TORIRS_TRACE_NATIVE_UI") && ri < host->app.ui_roles.count; ri++ )
+        for( int ri = 0; ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && ri < host->app.ui_roles.count; ri++ )
         {
             int32_t const node = UITree_RoleNode(host->app.tree, &host->app.ui_roles, (uint16_t)(ri + 1));
             struct UITreeComponent const* c;
@@ -312,7 +313,7 @@ exit_trace_highlight_groups(struct MainHost* host)
 {
     assert(host);
     /* A CS1 revision has no highlight groups (RS_CS2HostTables). */
-    if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.host.tables )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && host->app.host.tables )
     {
         struct RS_HighlightState const* hl = &host->app.host.tables->highlight;
         for( int kind = 0; kind < RS_HIGHLIGHT_KIND_COUNT; kind++ )
@@ -349,7 +350,7 @@ static void
 exit_trace_plugin_page(struct MainHost* host)
 {
     assert(host);
-    if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.plugins )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && host->app.plugins )
     {
         int const active = PluginHost_PanelActive(host->app.plugins);
         uint32_t const generation = PluginHost_PanelSelectionGeneration(host->app.plugins);
@@ -428,7 +429,7 @@ exit_dump_emit(struct MainHost* host)
 {
     assert(host);
     {
-        char const* emit_filter = getenv("TORIRS_DUMP_EMIT_EXIT");
+        char const* emit_filter = ToriTelemetry_DumpEnv("TORIRS_DUMP_EMIT_EXIT");
         int filter_group = -1;
         int cover_only = 0;
         if( emit_filter )
@@ -533,9 +534,9 @@ exit_net_debug(struct MainHost* host)
             MinimapView_Yaw(&host->app.minimap));
         /* TORIRS_DUMP_COM=id: dump every live node carrying that
          * component id (duplicate-id / ApplyText-target debugging). */
-        if( getenv("TORIRS_DUMP_COM") )
+        if( ToriTelemetry_DumpEnv("TORIRS_DUMP_COM") )
         {
-            int want = atoi(getenv("TORIRS_DUMP_COM"));
+            int want = atoi(ToriTelemetry_DumpEnv("TORIRS_DUMP_COM"));
             /* tree-walk-exempt: teardown */
             for( uint32_t i = 0; i < host->app.tree->component_count; i++ )
             {
@@ -572,7 +573,7 @@ exit_trace_overlays(struct MainHost* host)
 {
     assert(host);
     /* A CS1 revision has no overlay records (RS_CS2HostTables). */
-    if( getenv("TORIRS_TRACE_NATIVE_UI") && host->app.tree && host->app.host.tables )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && host->app.tree && host->app.host.tables )
         for( int i = 0; i < RS_OVERLAY_MAX; ++i )
         {
             struct RS_Overlay const* overlay = RS_OverlayGet(&host->app.host.tables->overlay, i);
@@ -669,7 +670,7 @@ exit_trace_overlays(struct MainHost* host)
                 buttons,
                 live_buttons);
         }
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
         for( int i = 0; i < host->app.overlays.world_count; ++i )
         {
             struct UITreeEntityOverlay const* entry = &host->app.overlays.world[i];
@@ -696,21 +697,21 @@ void
 MainExitReport_Run(struct MainHost* host)
 {
     assert(host);
-    if( !getenv("TORIRS_EXIT_BMP") )
+    if( !ToriTelemetry_DumpEnv("TORIRS_EXIT_BMP") )
         return;
 
     exit_sim_hover(host);
     exit_trace_plugin_tree(host);
     exit_trace_player_tiles(host);
-    if( getenv("TORIRS_DUMP_TREE_EXIT") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_TREE_EXIT") && host->app.tree )
         MainDump_Tree(&host->app, host->cfg.viewer.interface_id);
-    if( getenv("TORIRS_DUMP_ROOTS") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_ROOTS") && host->app.tree )
         MainDump_Roots(&host->app);
-    if( getenv("TORIRS_DUMP_HOOKS_EXIT") && host->app.tree )
+    if( ToriTelemetry_DumpEnv("TORIRS_DUMP_HOOKS_EXIT") && host->app.tree )
         MainDump_Hooks(&host->app);
     exit_dump_bounds(host);
 
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
         TORIRS_REPORT(
             "NATIVE_CHAT_MODES public=%d private=%d trade=%d\n",
             host->app.slots.chat_filter_mode[RS_UI_CHAT_FILTER_PUBLIC],
@@ -759,7 +760,7 @@ MainExitReport_Run(struct MainHost* host)
         host->app.slots.tut_com_id,
         RS_UISlots_ChatRegionIface(&host->app.slots) == -1);
     bmp_write_file(
-        getenv("TORIRS_EXIT_BMP"), pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-    TORIRS_LOG("wrote %s\n", getenv("TORIRS_EXIT_BMP"));
+        ToriTelemetry_DumpEnv("TORIRS_EXIT_BMP"), pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+    TORIRS_LOG("wrote %s\n", ToriTelemetry_DumpEnv("TORIRS_EXIT_BMP"));
     ToriMem_Free(ToriMem_Process(), pixels);
 }

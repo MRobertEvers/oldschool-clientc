@@ -1198,7 +1198,7 @@ app_plugin_highlight_debug(void)
     static int on = -1;
 
     if( on < 0 )
-        on = getenv("TORIRS_HIGHLIGHT_DEBUG") != NULL;
+        on = ToriTelemetry_DebugEnv("TORIRS_HIGHLIGHT_DEBUG") != NULL;
     return on != 0;
 }
 
@@ -2099,7 +2099,7 @@ app_plugin_npc_next(void* user, int iter, struct ToriRS_NpcSnapshot* out)
         {
             app_plugin_fill_npc(app, npc, out);
             static int trace_count;
-            if( getenv("TORIRS_TRACE_PLUGIN_WORLD") && trace_count++<32 )
+            if( ToriTelemetry_DebugEnv("TORIRS_TRACE_PLUGIN_WORLD") && trace_count++<32 )
                 TORIRS_REPORT("PLUGIN_NPC slot=%d base=%d type=%d element=%d\n",
                     out->server_slot,out->base_npc_id,out->npc_id,out->element_id);
             return at;
@@ -2165,7 +2165,7 @@ app_plugin_notify(void* user, char const* text)
     RS_CS2Host_ChatAdd(&app->host, RS_CHAT_TYPE_GAME, NULL, NULL, text);
     /* The harness reads this beside the painted chat line: a plugin notice is
      * a product output, and the capture rules key on the text. */
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
         TORIRS_REPORT("PLUGIN_NOTIFY text=%s\n", text);
 }
 
@@ -3751,7 +3751,7 @@ app_plugin_feature_set(void* user, char const* key, int value)
 
     /* The write as the engine now holds it, for the capture harness: the
      * plugin's pick, the store's value, both from the same read the page uses. */
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
         TORIRS_REPORT("PLUGIN_FEATURE_SET key=%s value=%d readback=%d default=%d\n",
             key, value, app_plugin_feature_read(app, desc, 0), app_plugin_feature_read(app, desc, 1));
     app_plugin_feature_repush(app);
@@ -4706,7 +4706,7 @@ app_plugin_draw_hull(void* user, int element_id, uint32_t rgb, int fill_alpha, i
             app_plugin_overlay_argb(rgb),
             fill_alpha > 0 ? 255 - (fill_alpha > 255 ? 255 : fill_alpha) : -1);
     static int trace_count;
-    if( getenv("TORIRS_TRACE_PLUGIN_WORLD") && trace_count++<32 )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_PLUGIN_WORLD") && trace_count++<32 )
         TORIRS_REPORT("PLUGIN_HULL element=%d shape=%d emitted=%d\n",
             element_id,shape,app_overlay_count(app)-before);
     return app_overlay_count(app) - before;
@@ -5967,7 +5967,7 @@ app_plugin_draw_image(
     /* One line per move, not per frame: a tooltip that follows
      * the pointer reports where it landed each time it moves, and a still
      * one reports once. The harness reads this beside the pixels. */
-    if( getenv("TORIRS_TRACE_NATIVE_UI") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
     {
         static int last_slot = -1, last_x, last_y, last_w, last_h;
         if( slot != last_slot || x != last_x || y != last_y || w != last_w || h != last_h )
@@ -6820,7 +6820,7 @@ app_plugin_trace_find_all(
     assert(app);
     assert(role);
     PA_INC(getenv_calls);
-    if( !getenv("TORIRS_TRACE_PLUGIN_WORLD") )
+    if( !ToriTelemetry_DebugEnv("TORIRS_TRACE_PLUGIN_WORLD") )
         return;
     for( at = 0; at < seen_count; at++ )
         if( seen[at].owner == owner && strcmp(seen[at].role, role) == 0 )
@@ -8750,7 +8750,7 @@ app_plugin_frame_bind(struct UITree* tree, void* user)
     {
         static int trace = -1;
         if( trace < 0 )
-            trace = getenv("TORIRS_TRACE_NATIVE_UI") != NULL;
+            trace = ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") != NULL;
         if( trace )
             TORIRS_REPORT("PLUGIN_FRAME_BIND generation=%u id_generation=%u stamps=%d\n",
                           tree->generation, tree->id_generation, next_count);

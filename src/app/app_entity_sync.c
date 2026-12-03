@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "torirs_env.h"
 
@@ -145,7 +146,7 @@ app_world_apply_entity_anim_tracks(
             {
                 static int trace_seq = -2;
                 if( trace_seq == -2 )
-                    trace_seq = getenv("TORIRS_MERGE_TRACE") ? atoi(getenv("TORIRS_MERGE_TRACE")) : -1;
+                    trace_seq = ToriTelemetry_DebugEnv("TORIRS_MERGE_TRACE") ? atoi(ToriTelemetry_DebugEnv("TORIRS_MERGE_TRACE")) : -1;
                 if( trace_seq >= 0 && anim->primary.anim_id == (uint16_t)trace_seq )
                 {
                     struct ToriDraw_Animation* sa_t =

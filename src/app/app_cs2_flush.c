@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "net/torirs_control.h"
 
@@ -154,7 +155,7 @@ app_cs2_flush_settings_mirrors(struct App* app)
         torirs_control_put_u32(payload + 8, (uint32_t)value);
         App_SendControl(app, TORIRS_CONTROL_SETTINGS_VAR, payload, (int)sizeof(payload));
         sent = 1;
-        if( getenv("TORIRS_SETTINGS_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_SETTINGS_DEBUG") )
             TORIRS_LOG("settings: mirror %s %d = %d -> server\n",
                        kind == RS_CS2_SETTINGS_MIRROR_VARP ? "varp" : "varbit", id, value);
     }

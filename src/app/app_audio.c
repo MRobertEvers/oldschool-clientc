@@ -6,6 +6,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 
 void
@@ -16,7 +17,7 @@ App_PlaySound(
     int delay)
 {
     assert(app);
-    if( getenv("TORIRS_SOUND_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_SOUND_DEBUG") )
         TORIRS_LOG("sound: synth=%d loops=%d delay=%d\n", sound_id, loops, delay);
     RS_Audio_Synth(&app->audio, sound_id, loops, delay);
 }

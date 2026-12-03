@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "plugin/plugins/nxt_activities.h"
 #include "plugin/plugins/nxt_cox_helper.h"
 #include "plugin/plugins/nxt_cox_layout.h"
@@ -598,7 +599,7 @@ nxt_cox_start(struct ToriRS_Api* api, void* state_ptr)
     assert(state);
     memset(state, 0, sizeof(*state));
     state->data_component = -1;
-    state->trace = getenv("TORIRS_COX_HELPER_TRACE") != NULL;
+    state->trace = ToriTelemetry_DebugEnv("TORIRS_COX_HELPER_TRACE") != NULL;
     state->why_not = "";
     NxtCoxLayout_Reset(&state->layout);
     state->porcelain = Porcelain_Open(api, &TORIRS_PLUGIN_NXT_COX_HELPER, state);

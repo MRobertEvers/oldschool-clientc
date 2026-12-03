@@ -6,6 +6,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
@@ -745,7 +746,7 @@ app_worldmap_build_tiles(
     }
 
     app->worldmap.debug_frame++;
-    if( getenv("TORIRS_WORLDMAP_DEBUG") && app->worldmap.debug_frame % 300 == 0 )
+    if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") && app->worldmap.debug_frame % 300 == 0 )
     {
         /* Queue depth is the tell for the surface freezing: the runner is
          * serial (one task per IO round trip), so a backlog that climbs every

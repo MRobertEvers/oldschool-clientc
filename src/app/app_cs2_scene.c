@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 
 /* Private to this unit, declared up front so definition order is free. */
@@ -367,7 +368,7 @@ app_ground_items_run_tile(struct App* app, int coord)
      * ones, which -DNDEBUG strips every TORIRS_LOG out of -- and "the overlay
      * never appeared" reads identically whether the script ran or the tile was
      * never queued. Same choice as TORIRS_WEV_DEBUG. */
-    if( getenv("TORIRS_GROUND_ITEMS_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_GROUND_ITEMS_DEBUG") )
     {
         struct RS_CS2GroundObj entry;
         /* `enabled` is the overlay script's OWN first gate: it reads

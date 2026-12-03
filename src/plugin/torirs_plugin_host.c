@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "plugin/torirs_plugin_host.h"
 
 #include "log/torirs_log.h"
@@ -8001,7 +8002,7 @@ PluginHost_WidgetStates(struct ToriRS_PluginHost* host)
     /* Re-entered from a watch callback: the outer pass owns the walk, and the
      * callback's own edits are picked up on the next frame's stamp. */
     if( host->widget_watch_dispatching ) return;
-    if( trace < 0 ) trace = getenv("TORIRS_TRACE_NATIVE_UI") ? 1 : 0;
+    if( trace < 0 ) trace = ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") ? 1 : 0;
     host->widget_watch_dispatching = true;
     /* Same snapshot shape as PluginHost_WidgetsChanged: a callback may
      * replace, remove, disable or reload any watch here, so every entry is

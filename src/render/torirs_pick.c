@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "torirs_pick.h"
 
 #include "toridraw_element_id.h"
@@ -172,7 +173,7 @@ pick_debug_dump(
 
     if( enabled < 0 )
     {
-        char const* env = getenv("TORIRS_PICK_DEBUG");
+        char const* env = ToriTelemetry_DebugEnv("TORIRS_PICK_DEBUG");
         enabled = env != NULL;
         /* A sweep needs a report per sample point to pair with, and dedupe
          * silently drops the runs of identical picks that pairing depends on. */
@@ -374,7 +375,7 @@ ToriRS_PickHitsClassifyViews(
             }
             else
             {
-                if( getenv("TORIRS_WORLD_PICK_DEBUG") )
+                if( ToriTelemetry_DebugEnv("TORIRS_WORLD_PICK_DEBUG") )
                 {
                     struct World* vw =
                         views && WorldviewRegistry_IsLive(views, hit->view_id)

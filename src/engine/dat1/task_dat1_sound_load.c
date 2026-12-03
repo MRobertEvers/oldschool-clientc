@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "engine/cache_provider.h"
 #include "mem/torirs_mem.h"
 #include "engine/dat1/dat1_buildcache.h"
@@ -100,7 +101,7 @@ Task_Dat1SoundRender_Run(
         if( sound )
         {
             CacheProvider_SoundAdd(&task->bc->base, task->sound_id, sound);
-            if( getenv("TORIRS_AUDIO_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
                 TORIRS_LOG("dat1 sound: effect %d rendered, %d samples, delay %d ticks\n",
                     task->sound_id,
                     sound->sample_count,
@@ -186,7 +187,7 @@ Task_Dat1SoundLoad_Run(
     {
         /* Not an error: servers reference ids a given cache does not carry, and
          * the reference client plays nothing for them. */
-        if( getenv("TORIRS_AUDIO_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
             TORIRS_LOG("dat1 sound: no effect %d in this bank\n", task->sound_id);
         PT_EXIT(&task->pt);
     }

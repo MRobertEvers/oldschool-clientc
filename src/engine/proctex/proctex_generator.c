@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "engine/proctex/proctex_internal.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -1087,7 +1088,7 @@ proctex_eval(
          * the graph evaluable so the rest of the texture can be inspected, while the count
          * lets the caller refuse to publish the image. It is never a claim of correctness.
          */
-        if( gen->unsupported_count == 0 && getenv("TORIRS_PROCTEX_DEBUG") )
+        if( gen->unsupported_count == 0 && ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
             TORIRS_LOG("  proctex %d: op %d type %d (%s) has no evaluator — flat grey\n",
                 gen->tex->id,
                 op_index,
@@ -1114,7 +1115,7 @@ fail:
      * value and bumps unsupported_count): it means a dependency the graph needs is genuinely
      * absent — a missing input wiring, or a sprite/texture the host could not resolve. Worth
      * naming, because the two look identical from the caller's `render failed`. */
-    if( getenv("TORIRS_PROCTEX_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
         TORIRS_ERR("  proctex: op %d type %d (%s) REFUSED at line %d (inputs=%d)\n",
             op_index,
             op->type,
@@ -1147,7 +1148,7 @@ ProcTexGenerator_Render(
     assert(out_argb);
     if( texture->operation_count <= 0 || texture->colour_op < 0 )
     {
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
             TORIRS_LOG("  proctex %d: no output — %d operations, colour_op %d\n",
                 texture->id,
                 texture->operation_count,
@@ -1156,7 +1157,7 @@ ProcTexGenerator_Render(
     }
     if( !proctex_setup(gen, texture, size, brightness) )
     {
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
             TORIRS_ERR("  proctex %d: setup failed at size %d\n", texture->id, size);
         return false;
     }
@@ -1213,7 +1214,7 @@ ProcTexGenerator_Render(
         /* An operation is wired, directly or through a chain, to its own output. The format
          * cannot express that meaningfully and nothing in the cache validates it, so it is a
          * property of the record rather than of this port. */
-        if( getenv("TORIRS_PROCTEX_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_PROCTEX_DEBUG") )
             TORIRS_LOG("  proctex %d: operation graph has a cycle\n", texture->id);
         return false;
     }

@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "editor.h"
 
@@ -552,7 +553,7 @@ state_debug(void)
     static int on;
     if( !known )
     {
-        char const* value = getenv("TORIRS_MAPED_STATE_DEBUG");
+        char const* value = ToriTelemetry_DebugEnv("TORIRS_MAPED_STATE_DEBUG");
         on = value && value[0] && value[0] != '0';
         known = 1;
     }

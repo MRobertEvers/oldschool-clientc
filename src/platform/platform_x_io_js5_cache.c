@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "platform_x_io_js5_cache.h"
 #include "mem/torirs_mem.h"
 #include <assert.h>
@@ -190,7 +191,7 @@ PlatformXIOJs5Cache_Invalidate(
         if( (int)(cache->failed_groups[i] >> 16u) != archive )
             cache->failed_groups[kept++] = cache->failed_groups[i];
     cache->failed_group_count = kept;
-    cache->watch_reprime = getenv("TORIRS_CACHE_INVALIDATE_DEBUG") != NULL;
+    cache->watch_reprime = ToriTelemetry_DebugEnv("TORIRS_CACHE_INVALIDATE_DEBUG") != NULL;
     return Js5ClientInvalidateArchive(cache->client, archive);
 }
 

@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "perf_audit.h"
 
@@ -122,7 +123,7 @@ app_set_canvas_size_exact(
     /* TORIRS_REPORT, not TORIRS_LOG: the shipping lane compiles -DNDEBUG,
      * which strips TORIRS_LOG -- and this is the one line that says whether a
      * resize arrived at all, in the build every report comes from. */
-    if( getenv("TORIRS_RESIZE_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
         TORIRS_REPORT("canvas: %dx%d\n", width, height);
     return 1;
 }
@@ -355,7 +356,7 @@ App_SetDisplayDensity(
     assert(density_percent > 0);
     if( !UICanvasScale_SetDensity(&app->client_scale, density_percent) )
         return;
-    if( getenv("TORIRS_RESIZE_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
         TORIRS_REPORT("resize: display density %d%%\n", density_percent);
     /* The window moved to a display of another density: a HighDPI mode that
      * reads it now lays out at a different percent. */
@@ -499,7 +500,7 @@ App_ApplyWindowLayout(
         window_w,
         window_h,
         &app->client_scale.layout);
-    if( getenv("TORIRS_RESIZE_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
         TORIRS_REPORT(
             "resize: chose %d%% hidpi %d density %d limit %dx%d; window %dx%d -> buffer %dx%d at "
             "%d%% (frame floor %dx%d)\n",
@@ -536,7 +537,7 @@ App_SetSafeArea(
     px[3] = area->bottom;
     app->host.safe_area_window_w = area->width;
     app->host.safe_area_window_h = area->height;
-    if( getenv("TORIRS_RESIZE_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
         TORIRS_REPORT(
             "safe area: %d,%d,%d,%d of %dx%d\n", area->left, area->top, area->right,
             area->bottom, area->width, area->height);
@@ -879,13 +880,13 @@ App_KeyboardPanUpdate(struct App* app)
     if( field != app->keyboard_pan_field )
     {
         app->keyboard_pan_field = field;
-        if( getenv("TORIRS_RESIZE_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
             TORIRS_REPORT("keyboard field -> node %d box %d,%d %dx%d\n", (int)field, field >= 0 ? x : 0,
                           field >= 0 ? y : 0, field >= 0 ? w : 0, field >= 0 ? h : 0);
     }
     if( !UITree_LayoutSetPanY(pan) )
         return 0;
-    if( getenv("TORIRS_RESIZE_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
         TORIRS_REPORT("keyboard pan -> %d rows (inset %d)\n", pan, inset);
     if( app->tree )
         UITree_LayoutInvalidate(app->tree);

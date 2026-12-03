@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "asyncio.h"
 #include "mem/torirs_mem.h"
 #include "cache/rscache_io.h"
@@ -57,7 +58,7 @@ dat1_pack_resolve_sprite_refs(
         {
             component->graphic =
                 dat1_buildcache_sprite_ref_acquire(dat1_buildcache, component->sprite_ref);
-            if( component->graphic < 0 && getenv("TORIRS_IF_DEBUG") )
+            if( component->graphic < 0 && ToriTelemetry_DebugEnv("TORIRS_IF_DEBUG") )
                 TORIRS_LOG("dat1 pack: sprite ref '%s' unresolved (com %d)\n",
                     component->sprite_ref,
                     component->id);

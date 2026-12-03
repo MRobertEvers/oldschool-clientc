@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "uitree_emit.h"
 #include "mem/torirs_mem.h"
 
@@ -2847,7 +2848,7 @@ model_clip_debug_armed(void)
 {
     static int armed = -1;
     if( armed < 0 )
-        armed = getenv("TORIRS_MODEL_CLIP_DEBUG") ? 1 : 0;
+        armed = ToriTelemetry_DebugEnv("TORIRS_MODEL_CLIP_DEBUG") ? 1 : 0;
     return armed;
 }
 

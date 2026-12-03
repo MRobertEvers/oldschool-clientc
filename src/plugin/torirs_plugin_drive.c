@@ -16,6 +16,7 @@
  * functions in a fixed order and never knows their names.
  */
 
+#include "telemetry/telemetry.h"
 #include "plugin/torirs_plugin_drive.h"
 
 #if defined(TORIRS_EMBED_SERVER) && TORIRS_EMBED_SERVER
@@ -1188,7 +1189,7 @@ drive_await_trace_on(void)
     static int on = -1;
     if( on < 0 )
     {
-        char const* e = getenv("TORIRS_DRIVE_AWAIT_TRACE");
+        char const* e = ToriTelemetry_DebugEnv("TORIRS_DRIVE_AWAIT_TRACE");
         on = e && e[0] && e[0] != '0';
     }
     return on;

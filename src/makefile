@@ -6637,6 +6637,17 @@ check-world-deps: test-world-module
 		&& echo "check-world-deps: PASS (src/world links alone, reaches no painter, scene, builder or App, and takes no callback)" \
 		|| (python3 $(REPO_ROOT)/tools/world_deps_audit.py . && echo "check-world-deps: FAIL" && exit 1)
 
+# The client's one telemetry module (src/telemetry/telemetry.h,
+# docs/TELEMETRY.md): every source documented, every alias named, no alias
+# read with getenv outside the module, no ported line printed around it, the
+# page signal used only for the events the page acts on. Shaped like
+# check-pt-switch: the tool is the gate.
+.PHONY: check-telemetry
+check-telemetry:
+	@python3 $(REPO_ROOT)/tools/telemetry_audit.py . | tail -1 | grep -q "^total 0$$" \
+		&& echo "check-telemetry: PASS (one telemetry module, every source documented)" \
+		|| (python3 $(REPO_ROOT)/tools/telemetry_audit.py . && echo "check-telemetry: FAIL" && exit 1)
+
 check-pt-switch:
 	@python3 $(REPO_ROOT)/tools/pt_switch_audit.py . | tail -1 | grep -q "^total 0$$" \
 		&& echo "check-pt-switch: PASS (no switch inside a protothread)" \

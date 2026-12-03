@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
@@ -255,7 +256,7 @@ Task_Dat2WorldMapGeographyLoad_Run(
                 {
                     if( worldmap_read_source_from_entry(task->geography, cached, source) )
                         task->decoded++;
-                    else if( getenv("TORIRS_WORLDMAP_DEBUG") )
+                    else if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
                         TORIRS_ERR("worldmap geography: cached read FAILED group=%d file=%d "
                             "kind=%d dst_chunk=%d,%d remaining=%u\n",
                             group_id,
@@ -280,7 +281,7 @@ Task_Dat2WorldMapGeographyLoad_Run(
         bool const derived = source->group_id < 0;
 
         archive = RSCache_IO_Dat2WorldMapGeographyDecode(io, 0);
-        if( getenv("TORIRS_WORLDMAP_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
             TORIRS_ERR("worldmap geography: group=%d file=%d archive=%s files=%d\n",
                 group_id,
                 want_file,
@@ -306,7 +307,7 @@ Task_Dat2WorldMapGeographyLoad_Run(
         {
             if( archive->file_ids[i] != want_file )
             {
-                if( getenv("TORIRS_WORLDMAP_DEBUG") )
+                if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
                     TORIRS_LOG("worldmap geography: skip file_id=%d want=%d (group=%d)\n",
                         archive->file_ids[i],
                         want_file,
@@ -335,7 +336,7 @@ Task_Dat2WorldMapGeographyLoad_Run(
                             source->dst_chunk_x,
                             source->dst_chunk_y) )
                         task->decoded++;
-                    else if( getenv("TORIRS_WORLDMAP_DEBUG") )
+                    else if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
                         TORIRS_ERR("worldmap geography: decode FAILED group=%d file=%d size=%d "
                             "kind=%d derived=1 dst_chunk=%d,%d\n",
                             group_id,
@@ -349,7 +350,7 @@ Task_Dat2WorldMapGeographyLoad_Run(
                 {
                     task->decoded++;
                 }
-                else if( getenv("TORIRS_WORLDMAP_DEBUG") )
+                else if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
                     TORIRS_ERR("worldmap geography: read FAILED group=%d file=%d size=%d "
                         "kind=%d dst_chunk=%d,%d\n",
                         group_id,
@@ -373,7 +374,7 @@ Task_Dat2WorldMapGeographyLoad_Run(
             {
                 task->decoded++;
             }
-            else if( getenv("TORIRS_WORLDMAP_DEBUG") )
+            else if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
                 TORIRS_ERR("worldmap geography: decode FAILED group=%d file=%d size=%d "
                     "kind=%d derived=0 dst_chunk=%d,%d\n",
                     group_id,
@@ -389,7 +390,7 @@ Task_Dat2WorldMapGeographyLoad_Run(
         RSCache_Dat2DiskArchiveFree(archive);
     }
 
-    if( getenv("TORIRS_WORLDMAP_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
     {
         for( int i = 0; i < task->file_cache_count; i++ )
         {
@@ -484,7 +485,7 @@ Task_Dat2WorldMapGeographyLoad_Run(
         /* Nothing decoded: still publish the empty geography, so the renderer
          * bakes a background-coloured region once instead of asking again every
          * frame for a region this cache has no tiles for. */
-        if( getenv("TORIRS_WORLDMAP_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
             TORIRS_LOG("worldmap geography: key 0x%08x decoded nothing\n", task->key);
     }
 

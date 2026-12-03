@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "game/rs_entity_apply.h"
 
 #include "game/rs_chat.h"
@@ -187,7 +188,7 @@ npc_trace_wants(int npc_id)
     if( !parsed )
     {
         parsed = 1;
-        spec = getenv("TORIRS_NPC_TRACE");
+        spec = ToriTelemetry_DebugEnv("TORIRS_NPC_TRACE");
     }
     if( !spec || !*spec || npc_id < 0 )
         return 0;
@@ -1932,7 +1933,7 @@ npc_apply_op(
             /* TORIRS_SCRIPTRUN_NPC_MOVE_TRACE=1: every add record's placement
              * with the jump bit (`[teleport]` is 0, `[telejump]` and a fresh
              * add 1). */
-            if( getenv("TORIRS_SCRIPTRUN_NPC_MOVE_TRACE") )
+            if( ToriTelemetry_DebugEnv("TORIRS_SCRIPTRUN_NPC_MOVE_TRACE") )
                 fprintf(stderr, "scriptrun_npc_move: slot=%d tile=%d,%d jump=%d\n", self->cur_slot,
                     lx + op->delta_xz.dx, lz + op->delta_xz.dz, op->delta_xz.jump ? 1 : 0);
             npc_place(self, idx, op->delta_xz.jump, lx + op->delta_xz.dx, lz + op->delta_xz.dz);

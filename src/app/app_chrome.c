@@ -12,6 +12,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 
 #include "platform/platform_clipboard.h"
@@ -233,7 +234,7 @@ app_chrome_plugin_surface_present(struct App* app)
         char const* dump = getenv("TORIRS_CHROME_SURFACE_BMP");
         if( dump && dump[0] )
             bmp_write_file(dump, (int*)pixels, width, height);
-        if( getenv("TORIRS_CHROME_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
             fprintf(stderr, "chrome: surface page presented %dx%d, %d prims\n", width, height, n);
     }
 
@@ -376,7 +377,7 @@ App_SetChromeScaleQ(
     UITreeSceneBridge_SetChromeScaleQ(&app->bridge, q);
     app_chrome_skin_tile(app);
     app_chrome_fonts_resolve(app);
-    if( getenv("TORIRS_CHROME_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
         fprintf(
             stderr, "chrome: scale q=%d (%d%%), bridge q=%d\n", q, q * 25,
             UITreeSceneBridge_ChromeScaleQ(&app->bridge));
@@ -407,7 +408,7 @@ App_SetChromeTextSmooth(
         ToriRSChromeBake_SetTextSmooth(&app->plugin_win->ui, smooth);
     UITreeSceneBridge_SetChromeTextSmooth(&app->bridge, smooth);
     app_chrome_fonts_resolve(app);
-    if( getenv("TORIRS_CHROME_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
         fprintf(
             stderr, "chrome: text rendering %s (q=%d)\n",
             smooth ? "smooth always" : "bitmap at whole scales",

@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "ui/settings_pickers.h"
 
 #include "log/torirs_log.h"
@@ -498,7 +499,7 @@ UISettingsPickers_OpenNumber(
      * client has, so a screenshot cannot answer "did the box open" -- and
      * TORIRS_LOG is stripped from the optimized build, which is the only build
      * worth taking a screenshot of. Same choice as TORIRS_GROUND_ITEMS_DEBUG. */
-    if( getenv("TORIRS_SETTINGS_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_SETTINGS_DEBUG") )
         fprintf(
             stderr,
             "settings: number entry open, setting=%d varp=%d value=%d \"%s\"\n",

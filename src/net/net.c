@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "net.h"
 #include "mem/torirs_mem.h"
 #include "torirs_env.h"
@@ -326,7 +327,7 @@ connect_login(
      * before the socket is dialled -- so a login that never reaches a server
      * is distinguishable from one that was never attempted. Paired with the
      * ui_click trace in ui/uitree_interact.c. */
-    if( getenv("TORIRS_LOGIN_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_LOGIN_DEBUG") )
         fprintf(stderr, "login_debug: connect host='%s' user='%s' (%d) pass=%d reconnect=%d\n",
             net->host, net->username, (int)strlen(net->username),
             (int)strlen(net->password), reconnect);

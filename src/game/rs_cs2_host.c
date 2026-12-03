@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "game/rs_cs2_host.h"
 #include "mem/torirs_mem.h"
 #include "torirs_env.h"
@@ -56,7 +57,7 @@ torirs_trace_drag(void)
     static int cached = -1;
     if( cached < 0 )
     {
-        char const* e = getenv("TORIRS_TRACE_DRAG");
+        char const* e = ToriTelemetry_DebugEnv("TORIRS_TRACE_DRAG");
         cached = (e && e[0] && e[0] != '0') ? 1 : 0;
     }
     return cached;
@@ -70,7 +71,7 @@ torirs_objicon_debug(void)
 {
     static int cached = -1;
     if( cached < 0 )
-        cached = getenv("TORIRS_OBJICON_DEBUG") != NULL;
+        cached = ToriTelemetry_DebugEnv("TORIRS_OBJICON_DEBUG") != NULL;
     return cached;
 }
 
@@ -82,7 +83,7 @@ torirs_cc_debug(void)
     static int cached = -1;
     if( cached < 0 )
     {
-        char const* e = getenv("TORIRS_CC_DEBUG");
+        char const* e = ToriTelemetry_DebugEnv("TORIRS_CC_DEBUG");
         cached = (e && e[0] && e[0] != '0') ? 1 : 0;
     }
     return cached;
@@ -296,7 +297,7 @@ rs_cs2_mount_if_group_missing(
         return;
     if( rs_cs2_find_node(host, group_id << 16) >= 0 )
         return;
-    if( getenv("TORIRS_CS2_MOUNT_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CS2_MOUNT_DEBUG") )
         TORIRS_LOG("cs2-automount: group %d mounted inline for component 0x%08x\n",
             group_id,
             (unsigned)component_id);
@@ -507,7 +508,7 @@ rs_cs2_apply_op(
      * missing verb there is invisible until the menu is opened. */
     static int ops_debug = -1;
     if( ops_debug < 0 )
-        ops_debug = getenv("TORIRS_OPS_DEBUG") != NULL;
+        ops_debug = ToriTelemetry_DebugEnv("TORIRS_OPS_DEBUG") != NULL;
     if( ops_debug )
         TORIRS_LOG("cs2 setop com=0x%08x (%d|%d) op%d=\"%s\"\n",
             (unsigned)component_id,
@@ -2782,7 +2783,7 @@ exec_para_height(
              * of this said so. Read once: this runs inside interface builds. */
             static int para_debug = -1;
             if( para_debug < 0 )
-                para_debug = getenv("TORIRS_PARA_DEBUG") != NULL;
+                para_debug = ToriTelemetry_DebugEnv("TORIRS_PARA_DEBUG") != NULL;
             if( para_debug )
                 TORIRS_LOG("para%s: font=%d max_w=%d %s -> %d  \"%s\"\n",
                         is_width ? "width" : "height", font_id, max_width,
@@ -6473,7 +6474,7 @@ exec_widget_set_model_kind(
             if( scene_model >= 0 )
                 applied = rs_cs2_apply_model(
                     host, component_id, scene_model);
-            if( getenv("TORIRS_NPC_HEAD_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_NPC_HEAD_DEBUG") )
                 TORIRS_LOG("npc_head: npc=%d resolved=%d component=0x%08x scene=%d applied=%d\n",
                     model_id,
                     resolved_npc_id,
@@ -9057,7 +9058,7 @@ exec_loot(
             cost = obj->cost;
         LootStore_AddKillLoot(
             loot, request_name ? request_name : "", obj_id, qty, cost, event_id);
-        if( getenv("TORIRS_LOOT_TRACE") )
+        if( ToriTelemetry_DebugEnv("TORIRS_LOOT_TRACE") )
         {
             TORIRS_LOG("loot-add: \"%s\" obj=%d qty=%d event=%d\n",
                 request_name ? request_name : "",
@@ -9650,7 +9651,7 @@ exec_highlight_request(
     assert(host->tables);
     int answer = 0;
     bool handled;
-    bool const debug = getenv("TORIRS_HIGHLIGHT_DEBUG") != NULL;
+    bool const debug = ToriTelemetry_DebugEnv("TORIRS_HIGHLIGHT_DEBUG") != NULL;
     /* Read only when `known`; set so the debug path's inlined name lookup
      * never sees an unwritten value. */
     enum RS_HighlightKind kind = RS_HIGHLIGHT_KIND_COUNT;
@@ -9799,7 +9800,7 @@ exec_active_player_request(
         TORIRS_LOG("cs2: opcode %s is not an active-player getter\n", CS2_OpCode_String(opcode));
         return CS2VM_EXECNO_ERROR;
     }
-    if( getenv("TORIRS_HIGHLIGHT_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_HIGHLIGHT_DEBUG") )
         TORIRS_REPORT("activeplayer: op %s (uid %d, index %d) -> %d\n",
             CS2_OpCode_String(opcode),
             uid,
@@ -9862,7 +9863,7 @@ exec_widget_set_hide(
         hidden ? 1 : 0);
 #endif
     if( sethide_debug < 0 )
-        sethide_debug = getenv("TORIRS_SETHIDE_DEBUG") != NULL;
+        sethide_debug = ToriTelemetry_DebugEnv("TORIRS_SETHIDE_DEBUG") != NULL;
     if( sethide_debug )
         rs_cs2_sethide_trace(component_id, hidden ? 1 : 0, hide_idx);
     (void)UITree_SetHideAt(tree, hide_idx, hidden ? 1 : 0);
@@ -9903,7 +9904,7 @@ exec_widget_set_position(
         static int setpos_want = -2;
         if( setpos_want == -2 )
         {
-            char const* env = getenv("TORIRS_DUMP_SETPOS");
+            char const* env = ToriTelemetry_DumpEnv("TORIRS_DUMP_SETPOS");
             setpos_want = env ? (int)strtol(env, NULL, 0) : -1;
         }
         if( setpos_want >= 0 )
@@ -9941,7 +9942,7 @@ exec_widget_set_size(
         static int setsize_want = -2;
         if( setsize_want == -2 )
         {
-            char const* env = getenv("TORIRS_DUMP_SETSIZE");
+            char const* env = ToriTelemetry_DumpEnv("TORIRS_DUMP_SETSIZE");
             setsize_want = env ? (int)strtol(env, NULL, 0) : -1;
         }
         if( setsize_want >= 0 )
@@ -11997,7 +11998,7 @@ RS_CS2Host_Exec(
         int has = UITree_InterfaceParentFind(tree, cid) >= 0;
         static int hassub_debug = -1;
         if( hassub_debug < 0 )
-            hassub_debug = getenv("TORIRS_HASSUB_DEBUG") != NULL;
+            hassub_debug = ToriTelemetry_DebugEnv("TORIRS_HASSUB_DEBUG") != NULL;
         if( hassub_debug )
             TORIRS_LOG("hassub: query 0x%08x (%d|%d) -> %d  (parent_count=%d)\n",
                 (unsigned)cid,

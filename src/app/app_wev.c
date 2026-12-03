@@ -6,6 +6,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "game/sailing_paint_order.u.h"
 
@@ -288,7 +289,7 @@ app_wev_debug_enabled(void)
 
     if( cached < 0 )
     {
-        char const* v = getenv("TORIRS_WEV_DEBUG");
+        char const* v = ToriTelemetry_DebugEnv("TORIRS_WEV_DEBUG");
 
         cached = (v && v[0] && v[0] != '0') ? 1 : 0;
     }

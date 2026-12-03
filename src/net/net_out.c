@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "net_out.h"
 #include <assert.h>
 
@@ -599,7 +600,7 @@ out_move_args(
 
         if( trace < 0 )
         {
-            char const* value = getenv("TORIRS_REBUILD_RIG_TRACE");
+            char const* value = ToriTelemetry_DebugEnv("TORIRS_REBUILD_RIG_TRACE");
             trace = value && value[0] && value[0] != '0';
         }
         if( trace )

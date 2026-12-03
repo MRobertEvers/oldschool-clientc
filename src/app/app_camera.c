@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "app/app_camera_clamp.h"
 #include "render/cam_script.h"
@@ -241,7 +242,7 @@ app_debug_log_camera(
     char const* what,
     int follow_cam)
 {
-    if( !getenv("TORIRS_CAM_DEBUG") )
+    if( !ToriTelemetry_DebugEnv("TORIRS_CAM_DEBUG") )
         return;
     TORIRS_LOG(
         "cam_%s: %s yaw=%d pitch=%d height=%d eye=%d,%d,%d\n",
@@ -910,7 +911,7 @@ app_world_camera_cinema_cycle(
     }
 
     /* TORIRS_CAM_DEBUG=1: trace the scripted camera, a line a cycle. */
-    if( getenv("TORIRS_CAM_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CAM_DEBUG") )
     {
         CamScript_MoveTarget(&app->cam_script, &move_lx, &move_lz, &move_height);
         CamScript_LookTarget(&app->cam_script, &look_lx, &look_lz, &look_height);
@@ -1000,7 +1001,7 @@ app_world_camera_smooth_reset_step(
         CamScript_GlideArrived(&app->cam_script);
 
     /* TORIRS_CAM_DEBUG=1: trace the scripted camera, the glide included. */
-    if( getenv("TORIRS_CAM_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CAM_DEBUG") )
         TORIRS_LOG(
             "cam glide eye=%d,%d,%d pitch=%d yaw=%d -> eye=%d,%d,%d pitch=%d yaw=%d rates=%d,%d %d,%d\n",
             view->world_camera_pos.x,

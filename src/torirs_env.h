@@ -1,6 +1,7 @@
 #ifndef TORIRS_ENV_H
 #define TORIRS_ENV_H
 
+#include "telemetry/telemetry.h"
 #include <stdlib.h>
 
 /*
@@ -41,7 +42,25 @@
     {                                                                                              \
         return NULL;                                                                               \
     }
+#define TORIRS_ENV_DEBUG_KNOB(fn_, name_) TORIRS_ENV_KNOB(fn_, name_)
 #else
+/*
+ * A debug trace's knob (TORIRS_<what>_DEBUG / _TRACE): telemetry's
+ * debug_trace family (src/telemetry/telemetry.h, ToriTelemetry_DebugEnv),
+ * read once like the rest -- and not at all while the family is off.
+ */
+#define TORIRS_ENV_DEBUG_KNOB(fn_, name_)                                                          \
+    static inline char const* fn_(void)                                                            \
+    {                                                                                              \
+        static char const* value_;                                                                 \
+        static int read_;                                                                          \
+        if( !read_ )                                                                               \
+        {                                                                                          \
+            value_ = ToriTelemetry_DebugEnv(name_);                                                \
+            read_ = 1;                                                                             \
+        }                                                                                          \
+        return value_;                                                                             \
+    }
 #define TORIRS_ENV_KNOB(fn_, name_)                                                                \
     static inline char const* fn_(void)                                                            \
     {                                                                                              \
@@ -57,20 +76,20 @@
 #endif
 
 /* Network tracing and the packet cheat hook. */
-TORIRS_ENV_KNOB(torirs_env_net_debug, "TORIRS_NET_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_net_debug, "TORIRS_NET_DEBUG")
 TORIRS_ENV_KNOB(torirs_env_net_cheat, "TORIRS_NET_CHEAT")
 
 /* The world/camera traces, in the order app.c runs them. */
-TORIRS_ENV_KNOB(torirs_env_pos_debug, "TORIRS_POS_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_pos_debug, "TORIRS_POS_DEBUG")
 TORIRS_ENV_KNOB(torirs_env_hprof, "TORIRS_HPROF")
 TORIRS_ENV_KNOB(torirs_env_tflags, "TORIRS_TFLAGS")
 TORIRS_ENV_KNOB(torirs_env_tproj, "TORIRS_TPROJ")
-TORIRS_ENV_KNOB(torirs_env_bridge_debug, "TORIRS_BRIDGE_DEBUG")
-TORIRS_ENV_KNOB(torirs_env_world_view_debug, "TORIRS_WORLD_VIEW_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_bridge_debug, "TORIRS_BRIDGE_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_world_view_debug, "TORIRS_WORLD_VIEW_DEBUG")
 TORIRS_ENV_KNOB(torirs_env_wedge_zoom, "TORIRS_WEDGE_ZOOM")
-TORIRS_ENV_KNOB(torirs_env_wedge_fov_debug, "TORIRS_WEDGE_FOV_DEBUG")
-TORIRS_ENV_KNOB(torirs_env_orbit_debug, "TORIRS_ORBIT_DEBUG")
-TORIRS_ENV_KNOB(torirs_env_loc_lane_trace, "TORIRS_LOC_LANE_TRACE")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_wedge_fov_debug, "TORIRS_WEDGE_FOV_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_orbit_debug, "TORIRS_ORBIT_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_loc_lane_trace, "TORIRS_LOC_LANE_TRACE")
 /* How a server REBUILD is done: "blocking" (default) or "background", and a
  * background rebuild's deadline in ms (App_WorldRebuildModeInit). */
 TORIRS_ENV_KNOB(torirs_env_world_rebuild, "TORIRS_WORLD_REBUILD")
@@ -109,7 +128,7 @@ TORIRS_ENV_KNOB(torirs_env_scene_export, "TORIRS_SCENE_EXPORT")
 TORIRS_ENV_KNOB(torirs_env_compat, "TORIRS_COMPAT")
 /* The LOC_ADD/NPC_ADD trigger trace. Asked once per loc of a rebuilt scene:
  * a getenv there was ~3 ms of every rebuild's finish. */
-TORIRS_ENV_KNOB(torirs_env_trigger_debug, "TORIRS_TRIGGER_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_trigger_debug, "TORIRS_TRIGGER_DEBUG")
 /* Name every task whose single run took at least this many ms, on the packet
  * FIFO, the frame queue and the background queue (task_slow:). The companion
  * of TORIRS_PKT_SLOW_MS, for the work a packet leaves behind it. Needs a
@@ -127,21 +146,21 @@ TORIRS_ENV_KNOB(torirs_env_painter_nocull, "TORIRS_PAINTER_NOCULL")
 TORIRS_ENV_KNOB(torirs_env_painter_cull, "TORIRS_PAINTER_CULL")
 TORIRS_ENV_KNOB(torirs_env_painter_w3d, "TORIRS_PAINTER_W3D")
 TORIRS_ENV_KNOB(torirs_env_wev_flat, "TORIRS_WEV_FLAT")
-TORIRS_ENV_KNOB(torirs_env_paint_debug, "TORIRS_PAINT_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_paint_debug, "TORIRS_PAINT_DEBUG")
 TORIRS_ENV_KNOB(torirs_env_occluders, "TORIRS_OCCLUDERS")
-TORIRS_ENV_KNOB(torirs_env_occluders_debug, "TORIRS_OCCLUDERS_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_occluders_debug, "TORIRS_OCCLUDERS_DEBUG")
 TORIRS_ENV_KNOB(torirs_env_wedge_drawcenter, "TORIRS_WEDGE_DRAWCENTER")
 TORIRS_ENV_KNOB(torirs_env_tiletable, "TORIRS_TILETABLE")
 TORIRS_ENV_KNOB(torirs_env_tiletable_at, "TORIRS_TILETABLE_AT")
 
 /* Interface, script host and input traces. */
-TORIRS_ENV_KNOB(torirs_env_clientop_debug, "TORIRS_CLIENTOP_DEBUG")
-TORIRS_ENV_KNOB(torirs_env_var_hook_debug, "TORIRS_VAR_HOOK_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_clientop_debug, "TORIRS_CLIENTOP_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_var_hook_debug, "TORIRS_VAR_HOOK_DEBUG")
 TORIRS_ENV_KNOB(torirs_env_element_alias_check, "TORIRS_ELEMENT_ALIAS_CHECK")
 TORIRS_ENV_KNOB(torirs_env_force_show_slot, "TORIRS_FORCE_SHOW_SLOT")
-TORIRS_ENV_KNOB(torirs_env_key_debug, "TORIRS_KEY_DEBUG")
-TORIRS_ENV_KNOB(torirs_env_overlay_debug, "TORIRS_OVERLAY_DEBUG")
-TORIRS_ENV_KNOB(torirs_env_overlay_script_debug, "TORIRS_OVERLAY_SCRIPT_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_key_debug, "TORIRS_KEY_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_overlay_debug, "TORIRS_OVERLAY_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_overlay_script_debug, "TORIRS_OVERLAY_SCRIPT_DEBUG")
 
 /* The CS2 load-time jit (docs/CS2_JIT.md 4.11). TORIRS_CS2_JIT=0 builds no
  * overlay at all, so one binary is both arms of an A/B. Read by the HOST,
@@ -162,7 +181,7 @@ TORIRS_ENV_KNOB(torirs_env_cs2_jit_stats, "TORIRS_CS2_JIT_STATS")
 TORIRS_ENV_KNOB(torirs_env_cs2_jit_store_ms, "TORIRS_CS2_JIT_STORE_MS")
 
 /* Host-level knobs main.c asks about every frame. */
-TORIRS_ENV_KNOB(torirs_env_frame_debug, "TORIRS_FRAME_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_frame_debug, "TORIRS_FRAME_DEBUG")
 TORIRS_ENV_KNOB(torirs_env_screenshot, "TORIRS_SCREENSHOT")
 TORIRS_ENV_KNOB(torirs_env_cs2_harness, "TORIRS_CS2_HARNESS")
 TORIRS_ENV_KNOB(torirs_env_touch_ui, "TORIRS_TOUCH_UI")
@@ -172,9 +191,9 @@ TORIRS_ENV_KNOB(torirs_env_chrome_scale, "TORIRS_CHROME_SCALE")
  * per-frame animation walk, each a `getenv` per node: on Windows, whose C
  * runtime scans the environment with string compares, 0.15 ms of a bank
  * open. */
-TORIRS_ENV_KNOB(torirs_env_anim_debug, "TORIRS_ANIM_DEBUG")
-TORIRS_ENV_KNOB(torirs_env_onsubchange_debug, "TORIRS_ONSUBCHANGE_DEBUG")
-TORIRS_ENV_KNOB(torirs_env_spillover_debug, "TORIRS_SPILLOVER_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_anim_debug, "TORIRS_ANIM_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_onsubchange_debug, "TORIRS_ONSUBCHANGE_DEBUG")
+TORIRS_ENV_DEBUG_KNOB(torirs_env_spillover_debug, "TORIRS_SPILLOVER_DEBUG")
 TORIRS_ENV_KNOB(torirs_env_frame_role_audit, "TORIRS_FRAME_ROLE_AUDIT")
 
 #endif /* TORIRS_ENV_H */
