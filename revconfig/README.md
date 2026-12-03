@@ -60,8 +60,9 @@ cache_models=1536       ; what the game thread's cache provider keeps between bu
 cache_sprites=1024      ;   decoded models, sprites, map squares (~250 KB each);
 cache_map_squares=32    ;   counts (CacheProviderBudgets *_keep)
 lowmem=0                ; 1 = the reference client's low-memory mode (Client.setLowMem):
-                        ;   textures at 64x64, and no ground decoration that is neither
-                        ;   active nor forcedecor (ClientBuild.addLoc)
+                        ;   textures at 64x64, no ground decoration that is neither
+                        ;   active nor forcedecor (ClientBuild.addLoc), and no sound
+                        ;   effects or music (the effects archive is not kept)
 debug=1                 ; 0 = no developer chrome at all: no dev overlay (frame-time and loc
                         ;   editor panels, the map editor's panels, the settings pickers), no
                         ;   debug side-apps; its buffers below must then be 0

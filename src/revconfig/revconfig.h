@@ -1771,10 +1771,12 @@ struct RevConfigMemoryItem
      *  `lowmem`) for World, Pix3D, ClientBuild and Client together. What it
      *  does here so far: textures bake at 64x64, as Pix3D.unpackTextures halves
      *  a 128 one (CacheProvider::texture_size_max) -- a quarter of the texel
-     *  bytes; and a ground decoration that is neither active nor forcedecor is
-     *  not placed (WorldBuilder::lowmem, ClientBuild.addLoc). The reference's
+     *  bytes; a ground decoration that is neither active nor forcedecor is not
+     *  placed (WorldBuilder::lowmem, ClientBuild.addLoc); and no sound effect
+     *  or music plays, nor is the effects archive kept (RS_Audio::lowmem,
+     *  CacheProvider::lowmem; Client.load skips JagFX.init). The reference's
      *  other low-memory rules (only the visible levels built, gouraud ground
-     *  instead of textured, no music) belong to this same switch. */
+     *  instead of textured) belong to this same switch. */
     int lowmem;
     /** INI: debug= -- 0, or 1: whether this client has the developer chrome at
      *  all (the dev overlay: the frame-time and loc-editor panels, the map

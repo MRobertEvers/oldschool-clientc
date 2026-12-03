@@ -779,6 +779,7 @@ App_Init(
         CacheProvider_SetBudgets(app->provider, &budgets);
         /* The reference's low-memory mode halves textures to 64x64. */
         app->provider->texture_size_max = app->revconfig_profile.memory.lowmem ? 64 : 128;
+        app->provider->lowmem = app->revconfig_profile.memory.lowmem;
     }
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
     CacheProvider_SetComputeQueue(app->provider, app->background_runner.queue);
@@ -1009,6 +1010,8 @@ App_Init(
 
     RS_EntitySync_Init(&app->esync);
     RS_Audio_Init(&app->audio);
+    /* The reference's low-memory mode plays no effect and no music. */
+    RS_Audio_SetLowMem(&app->audio, app->revconfig_profile.memory.lowmem != 0);
     ToriRS_AudioQueue_Reset(&app->audio_out);
     UIInvDrag_Reset(&app->inv_drag);
     RS_SessionInfo_Reset(&app->session_info);

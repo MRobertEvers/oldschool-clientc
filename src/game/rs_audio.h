@@ -225,6 +225,14 @@ struct RS_Audio
      */
     bool device_present;
     /**
+     * The reference's low-memory mode (RevConfig [memory] lowmem=1): no sound
+     * effect is queued and no song or jingle requested -- Client's
+     * `waveEnabled && !lowMem` and `midiActive && !lowMem` -- so the sound
+     * bank is never decoded and no music is fetched. Set once at init
+     * (RS_Audio_SetLowMem); nothing in the session clears it.
+     */
+    bool lowmem;
+    /**
      * Refuse a short effect while a longer one is sounding (the 2004 client's
      * monophony). Set from the era feature table; off for OldSchool, whose
      * mixer is polyphonic and where the rule would swallow most of a combat
@@ -320,6 +328,11 @@ RS_Audio_SetFeatures(
  */
 void
 RS_Audio_SetDevicePresent(struct RS_Audio* audio, bool present);
+
+/** The reference's low-memory mode: no effects, no music (RS_Audio::lowmem).
+ *  Call once, at init. */
+void
+RS_Audio_SetLowMem(struct RS_Audio* audio, bool lowmem);
 
 /** Release the music player and everything it holds. */
 void

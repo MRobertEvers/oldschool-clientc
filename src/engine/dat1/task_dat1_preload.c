@@ -403,6 +403,14 @@ Task_Dat1Preload_Run(
                 TORIRS_ERR("preload: no jagfile for '%s'\n", task->step->archive);
                 continue;
             }
+            /* Low memory: fetched, as the reference fetches it, but never
+             * unpacked (Client.load: `if (!lowMem) JagFX.init(...)`), so not
+             * kept -- nothing plays an effect (RS_Audio::lowmem). */
+            if( task->slot->set == dat1_buildcache_set_sounds_jagfile && task->bc->base.lowmem )
+            {
+                RSCache_FileListDatFree(jagfile);
+                continue;
+            }
             if( task->slot->keep_table )
                 task->slot->keep_table(task->bc, jagfile);
             else

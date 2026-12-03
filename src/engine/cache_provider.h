@@ -444,6 +444,10 @@ struct CacheProvider
      *  takes its u/v shift per texture). 64 only under RevConfig [memory]
      *  lowmem=1; 0 = 128. */
     int texture_size_max;
+    /** RevConfig [memory] lowmem: the reference's low-memory mode. The dat1
+     *  preload discards the sound-effect archive under it (Client.load skips
+     *  JagFX.init): nothing will play an effect (RS_Audio::lowmem). */
+    int lowmem;
     /** derived_clock at the last CacheProvider_BudgetMark: an entry whose
      *  last_used is above it is held against an insert's eviction. */
     uint64_t budget_mark;

@@ -69,7 +69,14 @@ static bool
 audio_effects_active(struct RS_Audio const* audio)
 {
     assert(audio);
-    return audio->enabled && audio->device_present;
+    return audio->enabled && audio->device_present && !audio->lowmem;
+}
+
+void
+RS_Audio_SetLowMem(struct RS_Audio* audio, bool lowmem)
+{
+    assert(audio);
+    audio->lowmem = lowmem;
 }
 
 void
@@ -1270,6 +1277,9 @@ RS_Audio_Song(
     int fade_in_ms)
 {
     assert(audio);
+    /* Low memory: no music (RS_Audio::lowmem). */
+    if( audio->lowmem )
+        return;
     ToriRS_Music_Request(
         &audio->music, song_id, TORIRS_MUSIC_SOURCE_TRACK, loop, fade_out_ms, fade_in_ms);
 }
@@ -1283,6 +1293,8 @@ RS_Audio_SongWithSecondary(
     int fade_in_ms)
 {
     assert(audio);
+    if( audio->lowmem )
+        return;
     ToriRS_Music_Request(
         &audio->music, primary_id, TORIRS_MUSIC_SOURCE_TRACK, true, fade_out_ms, fade_in_ms);
     /* After the request: an ordinary track request is what clears any variant
@@ -1320,6 +1332,8 @@ RS_Audio_Jingle(
      * needed to play one -- the sequencer knows when the track ends -- so it is
      * only traced. Trusting it would cut a jingle short on a slow load. */
     AUDIO_TRACE("rs_audio: jingle %d (server says %dms)\n", jingle_id, length_ms);
+    if( audio->lowmem )
+        return;
     ToriRS_Music_Request(&audio->music, jingle_id, TORIRS_MUSIC_SOURCE_JINGLE, false, 0, 0);
 }
 
