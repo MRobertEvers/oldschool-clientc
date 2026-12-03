@@ -28,9 +28,10 @@
  *   - a render on a WORKER THREAD lands the same sound;
  *   - G3: a cold effect under catch-up frames is played, not lost to its
  *     render, whether the detached render is inline in slices or on a thread
- *     (at the audio tick's deadline CacheProvider_SoundRenderFinish asks
- *     again: a load of its own run by hand, its client inline; the detached
- *     one runs on and its answer is discarded);
+ *     (at the audio tick's deadline CacheProvider_SoundRenderFinish finishes
+ *     an inline render under way, or for one on a thread renders it now from
+ *     the persisted store with the direct code; the thread's answer is then
+ *     discarded);
  *   - nothing is left on either queue.
  *
  *   make -C src test-sound-load
@@ -195,8 +196,12 @@ lane_open_cache(
     TaskProf_SetSlowTask(&lane->parallel, UINT64_MAX / 2);
     lane->bc = dat2_buildcache_new();
     lane->provider = dat2_buildcache_as_provider(lane->bc);
+    /* As the game thread's owner does (cache_mounts.c). */
+    CacheProvider_SetAudioLoads(lane->provider, Dat2_AudioLoadsThreaded());
     CacheProvider_SetProfile(lane->provider, &lane->profile);
     CacheProvider_SetAssetQueue(lane->provider, lane->parallel.queue);
+    /* One runner: a load joins its compute half there (task_trigger.h). */
+    ToriRS_TaskQueue_SetTriggers(lane->background.queue, ToriRS_TaskQueue_Triggers(lane->parallel.queue));
     CacheProvider_SetComputeQueue(lane->provider, lane->background.queue);
     /* As App_Init has it: the background queue is the deferred one, and
      * every batch names the worker service, whose store is this cache. */

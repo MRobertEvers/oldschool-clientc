@@ -64,6 +64,19 @@
  * Either may answer any read "absent" and any write "failed". A derived
  * record is an optimisation: its consumer must run correctly without it
  * (docs/CS2_JIT.md 4.8).
+ *
+ * MAP KEYS (platform/platform_map_keys.h). Each executor owns the key store of
+ * the cache it was given in InitCacheId (made only for a cache whose map locs
+ * are encrypted): the reads are TORIRS_IOK_MAP_KEY items like any other, the
+ * game thread's two writes are plain calls --
+ *
+ *   Platform_IO_MapKeyPut      a REBUILD's key for a square (the packet
+ *                              handler); persisted when it changes the key
+ *   Platform_IO_MapKeyPersist  the square's key into the persisted store, for
+ *                              a worker that answered NOT_RESIDENT for it
+ *
+ * and a keyed CACHE read whose bytes will not decrypt answers
+ * TORIRS_IO_ERR_BAD_KEY and refuses that key in the store.
  */
 
 #if defined(TORIRS_PLATFORM_WEB)
@@ -81,6 +94,9 @@
 #define Platform_IO_Process PlatformWeb_IO_Process
 #define Platform_IO_Pump PlatformWeb_IO_Pump
 #define Platform_IO_ServerReachable PlatformWeb_IO_ServerReachable
+#define Platform_IO_MapKeyPut PlatformWeb_IO_MapKeyPut
+#define Platform_IO_MapKeyPersist PlatformWeb_IO_MapKeyPersist
+#define Platform_IO_SetWorkerThread PlatformWeb_IO_SetWorkerThread
 #define Platform_IO_BudgetWindow PlatformWeb_IO_BudgetWindow
 #define Platform_IO_BudgetScope PlatformWeb_IO_BudgetScope
 #define Platform_IO_Expedite PlatformWeb_IO_Expedite
@@ -111,6 +127,9 @@
 #define Platform_IO_Process PlatformX_IO_Process
 #define Platform_IO_Pump PlatformX_IO_Pump
 #define Platform_IO_ServerReachable PlatformX_IO_ServerReachable
+#define Platform_IO_MapKeyPut PlatformX_IO_MapKeyPut
+#define Platform_IO_MapKeyPersist PlatformX_IO_MapKeyPersist
+#define Platform_IO_SetWorkerThread PlatformX_IO_SetWorkerThread
 #define Platform_IO_BudgetWindow PlatformX_IO_BudgetWindow
 #define Platform_IO_BudgetScope PlatformX_IO_BudgetScope
 #define Platform_IO_Expedite PlatformX_IO_Expedite

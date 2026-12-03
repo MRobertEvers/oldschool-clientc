@@ -2,6 +2,7 @@
 #define WORLD_BUILDER_H
 
 #include "world/world.h"
+#include "engine/world_builder/world_asset_source.h"
 #include "contour_ground_queue.h"
 
 #include <stdbool.h>
@@ -332,7 +333,12 @@ struct WorldBuilderBuild
 struct WorldBuilder
 {
     struct World* world;
-    struct CacheProvider* cache;
+    /** What the build reads (world_asset_source.h): the provider's records,
+     *  or the world rebuild worker half's own. */
+    struct WorldAssetSource assets;
+    /** Note each placed model's textures in the game thread's wants table
+     *  (1, WorldBuilder_New's default); 0 in a world rebuild worker half. */
+    int note_texture_wants;
     struct ToriDraw_Scene* scene;
     struct VarPManager* varp;
 
@@ -599,10 +605,25 @@ WorldBuilder_LocChangeCollisionInto(
     int shape,
     int angle);
 
+/** Read the environment switches a build caches, on the game thread before a
+ *  worker thread builds (the world rebuild pair's prepare). */
+void
+WorldBuilder_PrepareStatics(void);
+
+/** A builder reading the provider's records (world_asset_source_provider.c). */
 struct WorldBuilder*
 WorldBuilder_New(
     struct World* world,
     struct CacheProvider* cache,
+    struct ToriDraw_Scene* scene,
+    struct VarPManager* varp);
+
+/** A builder reading `assets` (copied: the table and its userdata, which must
+ *  outlive the builder). */
+struct WorldBuilder*
+WorldBuilder_NewWithSource(
+    struct World* world,
+    struct WorldAssetSource const* assets,
     struct ToriDraw_Scene* scene,
     struct VarPManager* varp);
 
@@ -786,6 +807,21 @@ void
 WorldBuilder_HotSwap(
     struct WorldBuilder* live,
     struct WorldBuilder* staged);
+
+/* The placements a finished build found hidden, as bytes (the world rebuild's
+ * scene part), and back into a builder that has not built. */
+struct ToriDraw_WireOut;
+struct ToriDraw_WireIn;
+
+void
+WorldBuilder_WireHiddenPut(
+    struct ToriDraw_WireOut* out,
+    struct WorldBuilder const* builder);
+
+void
+WorldBuilder_WireHiddenGet(
+    struct ToriDraw_WireIn* in,
+    struct WorldBuilder* builder);
 
 /* ------------------------------------------------------------------ */
 /* Instanced scenes                                                    */

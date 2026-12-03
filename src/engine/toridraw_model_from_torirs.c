@@ -128,8 +128,27 @@ bones_from_torirs(const struct ToriRS_Bones* src)
     return bones;
 }
 
+static struct ToriDraw_Model*
+toridraw_model_from_torirs(
+    const struct ToriRS_Model* src,
+    int note_wants);
+
 struct ToriDraw_Model*
 ToriDraw_ModelFromToriRS(const struct ToriRS_Model* src)
+{
+    return toridraw_model_from_torirs(src, 1);
+}
+
+struct ToriDraw_Model*
+ToriDraw_ModelFromToriRSQuiet(const struct ToriRS_Model* src)
+{
+    return toridraw_model_from_torirs(src, 0);
+}
+
+static struct ToriDraw_Model*
+toridraw_model_from_torirs(
+    const struct ToriRS_Model* src,
+    int note_wants)
 {
     assert(src);
 
@@ -149,7 +168,8 @@ ToriDraw_ModelFromToriRS(const struct ToriRS_Model* src)
     if( !dst )
         return NULL;
 
-    note_texture_wants(src);
+    if( note_wants )
+        note_texture_wants(src);
 
     dst->textured_face_count = src->textured_face_count;
 

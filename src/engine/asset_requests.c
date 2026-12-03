@@ -133,11 +133,14 @@ struct Assets
     struct AssetLoader loaders[ASSET_KIND_COUNT];
     int kind_loading[ASSET_KIND_COUNT];
     uint32_t loads_started[ASSET_KIND_COUNT];
+    uint32_t not_resident[ASSET_KIND_COUNT];
 
     uint64_t now_ms;
     uint32_t serial;
     /* Assets_Close: shutting down, ends are ignored. */
     int closed;
+    /* The runner's trigger state its awaiters park in (Assets_New). */
+    struct ToriRS_TriggerState* triggers;
 };
 
 #define NIL (-1)
@@ -389,7 +392,7 @@ entry_release_joins(
                 *assets->nodes[n].result = outcome;
             /* The task parked on the join wakes when this takes it to 0
              * (task_trigger.h); nothing runs here. */
-            ToriRS_CountDropped(assets->nodes[n].join);
+            ToriRS_CountDropped(assets->triggers, assets->nodes[n].join);
         }
         node_release(assets, n);
         n = next;
@@ -454,6 +457,8 @@ start_load(
         Assets_Finished(assets, key, true);
     else if( started == ASSET_START_FAILED )
         Assets_Finished(assets, key, false);
+    else if( started == ASSET_START_NOT_RESIDENT )
+        Assets_NotResident(assets, key);
     else
         assert(started == ASSET_START_LOADING);
 }
@@ -559,6 +564,50 @@ Assets_Finished(
 }
 
 void
+Assets_NotResident(
+    struct Assets* assets,
+    struct AssetKey key)
+{
+    struct AssetEntry* e;
+    int idx;
+
+    assert(assets);
+    check_key(key);
+    if( assets->closed )
+        return;
+    idx = entry_find(assets, key);
+    assert(idx >= 0 && "a load ended that the table did not start");
+    e = &assets->entries[idx];
+    assert(e->state == ASSET_STATE_LOADING);
+    assets->kind_loading[key.kind]--;
+    assert(assets->kind_loading[key.kind] >= 0);
+    assets->serial++;
+    /* A replaced attempt's awaiters were promised DROPPED, as Finished. */
+    entry_release_joins(assets, idx, e->superseded ? ASSET_OUTCOME_DROPPED : ASSET_OUTCOME_NOT_RESIDENT);
+    if( !assets->entries[idx].superseded )
+        assets->not_resident[key.kind]++;
+    /* Forgotten whatever the policy: no failure remembered, no back-off, no
+     * attempt counted. The next ask starts afresh. */
+    entry_remove_at(assets, idx);
+    start_next_of_kind(assets, (enum AssetKind)key.kind);
+}
+
+uint32_t
+Assets_NotResidentCount(
+    struct Assets const* assets,
+    enum AssetKind kind)
+{
+    uint32_t total = 0;
+
+    assert(assets);
+    if( kind != ASSET_KIND_COUNT )
+        return assets->not_resident[kind];
+    for( int k = 0; k < ASSET_KIND_COUNT; k++ )
+        total += assets->not_resident[k];
+    return total;
+}
+
+void
 Assets_Abandoned(
     struct Assets* assets,
     struct AssetKey key)
@@ -611,11 +660,14 @@ Assets_Fail(
 /* ---- the table ----------------------------------------------------------- */
 
 struct Assets*
-Assets_New(void)
+Assets_New(struct ToriRS_TriggerState* triggers)
 {
-    struct Assets* assets = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*assets));
+    struct Assets* assets;
 
+    assert(triggers);
+    assets = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*assets));
     assert(assets);
+    assets->triggers = triggers;
     assets->entry_cap = 256;
     assets->entries =
         ToriMem_Calloc(ToriMem_Process(), (size_t)assets->entry_cap, sizeof(*assets->entries));
@@ -888,7 +940,7 @@ Assets_Unjoin(
     if( assets->closed )
     {
         *join = 0;
-        ToriRS_CountDropped(join);
+        ToriRS_CountDropped(assets->triggers, join);
         return;
     }
     for( int i = 0; i < assets->node_cap; i++ )
@@ -899,7 +951,7 @@ Assets_Unjoin(
             assets->nodes[i].result = NULL;
         }
     *join = 0;
-    ToriRS_CountDropped(join);
+    ToriRS_CountDropped(assets->triggers, join);
 }
 
 void

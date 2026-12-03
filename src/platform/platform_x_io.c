@@ -45,6 +45,19 @@ void PlatformX_IO_SetLaunchAnswer(PlatformX_IO_LaunchAnswerFn answer, void* cont
 #include <stdarg.h>
 #include <sys/stat.h>
 #include "log/torirs_log.h"
+#include "platform/platform_map_keys.h"
+
+/* The worker thread's IO channel: the client's executor only (the IO server,
+ * the website and the tools link this file without the worker). */
+#if !defined(TORIRS_PLATFORM_X_IO_NO_JS5)
+#define TORIRS_PLATFORM_X_IO_WORKER_DECODE 1
+#include "platform/platform_worker_decode.h"
+#include "platform/platform_worker_thread.h"
+#include "dat2disk.h"
+#include "rscache_alloc.h"
+#else
+#define TORIRS_PLATFORM_X_IO_WORKER_DECODE 0
+#endif
 
 #include <errno.h>
 #include <time.h>
@@ -139,6 +152,19 @@ struct RemotePendingItem
     uint64_t due_frame;
 };
 
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+/* A read whose decompression went to the worker thread: its item, and the
+ * raw container kept for the inline fallback. */
+struct WorkerDecodeRow
+{
+    uint32_t token;
+    struct ToriRS_IOItem* item;
+    struct RSCache_Dat2DiskArchive* raw;
+    int table_id;
+    int archive_id;
+};
+#endif
+
 struct PlatformX_IO
 {
     struct RSCache_Dat2Disk* dat2_disk;
@@ -165,6 +191,20 @@ struct PlatformX_IO
      * TORIRS_IO_DEFER_FRAMES deferral counts in. NULL: no frames, so no
      * frame deferral on this executor. */
     uint64_t const* frames;
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    /* The worker thread's IO channel (platform_worker_decode.h), NULL when
+     * none was given (PlatformX_IO_SetWorkerThread); the batch being
+     * processed (its needed_now); the reads parked on the thread. */
+    struct ToriPlatform_WorkerThread* worker_thread;
+    /* The identity InitCacheId named (the disk's own profile may be set
+     * later than the boot's first reads). */
+    struct RSCache cache_profile;
+    struct ToriPlatform_WorkerDecode* worker_decode;
+    struct ToriRS_IOBatch* current_io;
+    struct WorkerDecodeRow* worker_rows;
+    int worker_rows_count;
+    int worker_rows_cap;
+#endif
     /* Reads parked on either remote source. @see RemotePendingItem. */
     struct RemotePendingItem* pending;
     int pending_count;
@@ -204,6 +244,11 @@ struct PlatformX_IO
     int derived_read_logged;
     int derived_write_logged;
 
+    /* THE MAP KEY STORE (platform/platform_map_keys.h), made by InitCacheId
+     * for a cache whose map locs are encrypted, NULL for every other; and its
+     * persisted file (empty: the cache has no derived directory). */
+    struct ToriPlatform_MapKeys* map_keys;
+    char map_keys_path[TORIRS_IOITEM_MAX_PATH * 4];
     /* THE FRAME BUDGET (platform/platform_io_budget.h): the open window's
      * budget (0: none), what BUDGETED answers have spent of it, who is asking
      * (enum Platform_IO_Scope), and the reads held, oldest first, in a ring. */
@@ -236,6 +281,9 @@ struct PlatformX_IO
 struct PlatformXIOHeld
 {
     struct ToriRS_IOItem* item;
+    /* The batch it was asked in (its needed_now: whether it may go to the
+     * worker thread's IO subsystem when the window serves it). */
+    struct ToriRS_IOBatch* io;
     uint64_t since_us;
     uint32_t since_window;
 };
@@ -388,7 +436,10 @@ PlatformX_IO_InitScriptPath(
 
 /*
  * The identity is not recorded: this backend was given the open disk itself.
- * The DIRECTORY is, because derived records are kept beside it (the header).
+ * The DIRECTORY is, because derived records are kept beside it (the header),
+ * and the identity decides whether this cache needs map keys: for one whose
+ * map locs are encrypted the key store is made here, with the LOADED keys of
+ * `<dir>/xteas.json` when the lane ships one (platform/platform_map_keys.h).
  */
 void
 PlatformX_IO_InitCacheId(
@@ -406,10 +457,34 @@ PlatformX_IO_InitCacheId(
     size_t len;
 
     assert(px);
-    (void)epoch;
-    (void)game;
-    (void)revision;
-    (void)quirks;
+
+    ToriPlatform_MapKeys_Free(px->map_keys);
+    px->map_keys = NULL;
+    px->map_keys_path[0] = '\0';
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    px->cache_profile = RSCache_ProfileForIdentity(game, epoch, revision, quirks);
+#endif
+    if( dir )
+    {
+        struct RSCache probe = RSCache_ProfileForIdentity(game, epoch, revision, quirks);
+
+        if( RSCache_MapLocsEncrypted(&probe) )
+        {
+            char keys_path[TORIRS_IOITEM_MAX_PATH * 4];
+            int loaded;
+
+            px->map_keys = ToriPlatform_MapKeys_New();
+            snprintf(keys_path, sizeof(keys_path), "%s/xteas.json", dir);
+            loaded = ToriPlatform_MapKeys_LoadFile(px->map_keys, keys_path);
+            if( loaded < 0 )
+                TORIRS_ERR("io: no map keys at %s (only a server's REBUILD keys will open map locs)\n",
+                           keys_path);
+            else
+                TORIRS_LOG("io: %d map keys loaded from %s\n", loaded, keys_path);
+            if( !ToriPlatform_MapKeys_FilePath(dir, px->map_keys_path, sizeof(px->map_keys_path)) )
+                px->map_keys_path[0] = '\0';
+        }
+    }
 
     ToriMem_Free(ToriMem_Net(), px->derived_dir);
     px->derived_dir = NULL;
@@ -468,12 +543,23 @@ PlatformX_IO_Free(struct PlatformX_IO* px)
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
     PlatformXIOOnDemand_Free(px->dat1_on_demand);
 #endif
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    /* At exit a read may still be out: its task is gone with its queue. */
+    for( int i = 0; i < px->worker_rows_count; i++ )
+        RSCache_Dat2DiskArchiveFree(px->worker_rows[i].raw);
+    ToriMem_Free(ToriMem_Net(), px->worker_rows);
+    if( px->worker_decode &&
+        (ToriPlatform_WorkerDecode_Stats(px->worker_decode).sent > 0 || getenv("TORIRS_TASKWORKER_COUNTS")) )
+        ToriPlatform_WorkerDecode_Report(px->worker_decode, "exit");
+    ToriPlatform_WorkerDecode_Free(px->worker_decode);
+#endif
     ToriMem_Free(ToriMem_Net(), px->pending);
     ToriMem_Free(ToriMem_Net(), px->held);
     for( int i = 0; i < DAT2_ARCHIVE_CACHE_SLOTS; i++ )
         RSCache_Dat2DiskArchiveFree(px->archive_cache[i].archive);
     ToriMem_Free(ToriMem_Net(), px->config_dir);
     ToriMem_Free(ToriMem_Net(), px->script_dir);
+    ToriPlatform_MapKeys_Free(px->map_keys);
     ToriMem_Free(ToriMem_Net(), px->derived_dir);
     ToriMem_Free(ToriMem_Net(), px);
 }
@@ -1971,6 +2057,393 @@ io_fail_wanted(
 }
 #endif
 
+/* ---- the map key store (platform/platform_map_keys.h) ------------------- */
+
+/* The square's key changed in the store: the persisted copy follows it (the
+ * key, or none). */
+static void
+map_key_persist(
+    struct PlatformX_IO* px,
+    int map_x,
+    int map_z)
+{
+    int32_t key[4];
+    int const have = ToriPlatform_MapKeys_Get(px->map_keys, map_x, map_z, key, NULL);
+
+    if( px->map_keys_path[0] == '\0' )
+        return;
+    ToriPlatform_MapKeys_FileWrite(px->map_keys_path, ToriPlatform_MapKeys_Square(map_x, map_z),
+                                   have ? key : NULL);
+}
+
+/* The square a maps-table group is the loc archive of: its name hash is
+ * "l<x>_<z>"'s. 0 when it is no square's (a reference table without names
+ * answers through the caller, which named the square itself). */
+static int
+map_key_square_of(
+    struct PlatformX_IO* px,
+    int table_id,
+    int archive_id,
+    int* map_x,
+    int* map_z)
+{
+    struct RSCache_ReferenceTable* table = RSCache_Dat2DiskReferenceTable(px->dat2_disk, table_id);
+    int identifier;
+
+    if( !table || !RSCache_ReferenceTableHasArchive(table, archive_id) )
+        return 0;
+    identifier = RSCache_ReferenceTableIdentifier(table, archive_id);
+    for( int x = 0; x < 256; x++ )
+        for( int z = 0; z < 256; z++ )
+        {
+            char name[16];
+
+            snprintf(name, sizeof(name), "l%d_%d", x, z);
+            if( RSCache_ArchiveNameHashDat2(name) == identifier )
+            {
+                *map_x = x;
+                *map_z = z;
+                return 1;
+            }
+        }
+    return 0;
+}
+
+/* A keyed read whose bytes would not decrypt with its key: the key is not
+ * this archive's. Refused in the store (and the persisted copy follows), so
+ * the square's other key, or the next one a server sends, is used; the read
+ * answers TORIRS_IO_ERR_BAD_KEY, never "no locs". */
+static int
+map_key_refused(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item,
+    int table_id,
+    int archive_id)
+{
+    int map_x = -1;
+    int map_z = -1;
+
+    TORIRS_ERR("io: map archive %d does not decrypt with the key it was given (%08x %08x %08x %08x)\n",
+               archive_id, (unsigned)item->u.cache.key[0], (unsigned)item->u.cache.key[1],
+               (unsigned)item->u.cache.key[2], (unsigned)item->u.cache.key[3]);
+    if( px->map_keys && map_key_square_of(px, table_id, archive_id, &map_x, &map_z) &&
+        ToriPlatform_MapKeys_Refuse(px->map_keys, map_x, map_z, item->u.cache.key) )
+        map_key_persist(px, map_x, map_z);
+    item->error_code = TORIRS_IO_ERR_BAD_KEY;
+    return -1;
+}
+
+/* TORIRS_IOK_MAP_KEY: the store's key; else the persisted one (an earlier
+ * session's), taken into the store as SENT; else -1. */
+static int
+answer_map_key(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item)
+{
+    int const x = item->u.map_key.map_x;
+    int const z = item->u.map_key.map_z;
+    int32_t key[4];
+
+    /* Asked only for a cache that encrypts (asyncio.h), whose store
+     * InitCacheId made. */
+    assert(px->map_keys);
+    if( !ToriPlatform_MapKeys_Get(px->map_keys, x, z, key, NULL) )
+    {
+        if( px->map_keys_path[0] == '\0' ||
+            !ToriPlatform_MapKeys_FileRead(px->map_keys_path, ToriPlatform_MapKeys_Square(x, z), key) )
+        {
+            item->error_code = -1;
+            return -1;
+        }
+        ToriPlatform_MapKeys_Put(px->map_keys, x, z, key, TORIPLATFORM_MAP_KEY_SENT);
+    }
+    memcpy(item->u.map_key.key, key, sizeof(item->u.map_key.key));
+    item->error_code = 0;
+    return 0;
+}
+
+int
+PlatformX_IO_MapKeyPut(
+    struct PlatformX_IO* px,
+    int map_x,
+    int map_z,
+    int32_t const key[4])
+{
+    assert(px);
+    assert(key);
+    /* A cache that does not encrypt has no store: a server's keys for it
+     * (zeros, or keys for another cache) open nothing here. */
+    if( !px->map_keys )
+        return 0;
+    if( !ToriPlatform_MapKeys_Put(px->map_keys, map_x, map_z, key, TORIPLATFORM_MAP_KEY_SENT) )
+        return 0;
+    map_key_persist(px, map_x, map_z);
+    return 1;
+}
+
+int
+PlatformX_IO_MapKeyPersist(
+    struct PlatformX_IO* px,
+    int map_x,
+    int map_z)
+{
+    int32_t key[4];
+    int32_t stored[4];
+
+    assert(px);
+    if( !px->map_keys || !ToriPlatform_MapKeys_Get(px->map_keys, map_x, map_z, key, NULL) )
+        return 0;
+    if( px->map_keys_path[0] == '\0' )
+        return 0;
+    if( !ToriPlatform_MapKeys_FileRead(px->map_keys_path, ToriPlatform_MapKeys_Square(map_x, map_z), stored) ||
+        memcmp(stored, key, sizeof(key)) != 0 )
+        return ToriPlatform_MapKeys_FileWrite(px->map_keys_path, ToriPlatform_MapKeys_Square(map_x, map_z), key);
+    return 1;
+}
+
+/* A decompressed archive of (table_id, archive_id) as `item`'s answer: its
+ * metadata from the table's reference table, into the LRU (one holder), the
+ * task another. */
+static int
+dat2_answer_archive(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item,
+    struct RSCache_Dat2DiskArchive* archive,
+    int table_id,
+    int archive_id)
+{
+    /* An idx record with no reference-table entry (hand-patched cache) is a
+     * missing archive, not a fatal error. */
+    if( !RSCache_Dat2DiskArchiveInitMetadataFromTable(
+            RSCache_Dat2DiskReferenceTable(px->dat2_disk, table_id), archive) )
+    {
+        TORIRS_LOG("dat2 archive %d in table %d absent from reference table\n",
+            archive_id,
+            table_id);
+        RSCache_Dat2DiskArchiveFree(archive);
+        item->error_code = -1;
+        return -1;
+    }
+
+    /* The cache takes the archive as one holder and the task is another. */
+    dat2_archive_cache_put(px, archive);
+    RSCache_Dat2DiskArchiveRetain(archive);
+
+    item->data = archive;
+    item->data_size = sizeof(struct RSCache_Dat2DiskArchive);
+    item->error_code = 0;
+    return 0;
+}
+
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+static struct WorkerDecodeRow*
+worker_row_new(struct PlatformX_IO* px)
+{
+    struct WorkerDecodeRow* row;
+
+    if( px->worker_rows_count == px->worker_rows_cap )
+    {
+        px->worker_rows_cap = px->worker_rows_cap ? px->worker_rows_cap * 2 : 8;
+        px->worker_rows =
+            ToriMem_Realloc(ToriMem_Net(), px->worker_rows, (size_t)px->worker_rows_cap * sizeof(*px->worker_rows));
+        assert(px->worker_rows);
+    }
+    row = &px->worker_rows[px->worker_rows_count++];
+    memset(row, 0, sizeof(*row));
+    return row;
+}
+
+/* Raw container bytes decompressed here, as RSCache_Dat2DiskArchiveNewLoad
+ * would have (a plain read: never keyed). Takes `raw`. NULL: they will not
+ * decompress. */
+static struct RSCache_Dat2DiskArchive*
+worker_decode_inline(
+    struct RSCache_Dat2DiskArchive* raw,
+    int table_id,
+    int archive_id)
+{
+    uint64_t const lf_t0 = LongFrame_Now();
+
+    if( !RSCache_ArchiveDecryptDecompress(raw, NULL) )
+    {
+        TORIRS_LOG("Failed to decompress dat2 archive for table %d\n", table_id);
+        RSCache_Dat2DiskArchiveFree(raw);
+        return NULL;
+    }
+    raw->archive_id = archive_id;
+    raw->table_id = table_id;
+    raw->file_count = 0;
+    LongFrame_Archive((uint64_t)raw->data_size, lf_t0);
+    return raw;
+}
+
+/*
+ * The executor's side of the worker thread's IO channel. A plain dat2 read
+ * that missed the LRU, of a batch whose main queue is not draining on it
+ * (ToriPlatform_WorkerDecode_Could), reads its raw container; one of at least
+ * TORIPLATFORM_WORKER_DECODE_MIN_BYTES is sent to the thread (which reads the
+ * store itself) and parked here with its raw bytes for the inline fallback;
+ * a smaller one is decompressed from those bytes now, as the plain read
+ * would have. 1: answered or parked; 0: take the ordinary path.
+ */
+static int
+worker_decode_try(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item,
+    int table_id,
+    int archive_id)
+{
+    struct RSCache_Dat2DiskArchive* raw;
+    struct RSCache_Dat2DiskArchive* archive;
+    struct WorkerDecodeRow* row;
+    uint32_t token;
+
+    if( !px->worker_thread || !px->current_io )
+        return 0;
+    /* Made at the first read that could go: by then the cache's identity is
+     * known (the disk's profile is set after the executor is given the
+     * thread). An unidentified cache sends nothing. */
+    if( !px->worker_decode )
+    {
+        struct RSCache const* profile = RSCache_ProfileIsIdentified(&px->dat2_disk->profile) ? &px->dat2_disk->profile
+                                                                                           : &px->cache_profile;
+
+        if( !RSCache_ProfileIsIdentified(profile) )
+            return 0;
+        px->worker_decode = ToriPlatform_WorkerDecode_New(px->worker_thread, profile, px->dat2_disk->directory);
+    }
+    if( !ToriPlatform_WorkerDecode_Could(px->worker_decode, px->current_io, item) )
+        return 0;
+    /* The group is out on the thread already (a burst of record loads all
+     * asking for one config group before any has it): this read follows that
+     * one, answered from the LRU when it lands -- one decompression, as the
+     * game thread's path shares one. */
+    for( int i = 0; i < px->worker_rows_count; i++ )
+        if( px->worker_rows[i].table_id == table_id && px->worker_rows[i].archive_id == archive_id )
+        {
+            row = worker_row_new(px);
+            *row = px->worker_rows[i];
+            row->item = item;
+            row->raw = NULL;
+            item->pending++;
+            return 1;
+        }
+    raw = RSCache_Dat2DiskArchiveNewLoadRaw(px->dat2_disk, table_id, archive_id);
+    if( !raw )
+        return 0;
+    token = raw->data_size >= TORIPLATFORM_WORKER_DECODE_MIN_BYTES
+                ? ToriPlatform_WorkerDecode_Send(px->worker_decode, item->u.cache.table_id, archive_id)
+                : 0;
+    if( !token )
+    {
+        archive = worker_decode_inline(raw, table_id, archive_id);
+        if( !archive )
+        {
+            item->error_code = -1;
+            return 1;
+        }
+        (void)dat2_answer_archive(px, item, archive, table_id, archive_id);
+        return 1;
+    }
+    row = worker_row_new(px);
+    row->token = token;
+    row->item = item;
+    row->raw = raw;
+    row->table_id = table_id;
+    row->archive_id = archive_id;
+    item->pending++;
+    return 1;
+}
+
+/* Pump: the thread's answers, each into its parked item: the decoded bytes
+ * as the archive, or -- not resident, failed, the thread lost -- the parked
+ * raw bytes decompressed here. */
+static void
+worker_decode_service(struct PlatformX_IO* px)
+{
+    struct ToriPlatform_WorkerDecodeResult result;
+
+    if( !px->worker_decode )
+        return;
+    while( ToriPlatform_WorkerDecode_Take(px->worker_decode, &result) )
+    {
+        struct WorkerDecodeRow row;
+        struct RSCache_Dat2DiskArchive* archive;
+        int at;
+
+        /* The read that sent it (it holds the raw bytes) ... */
+        for( at = 0; at < px->worker_rows_count; at++ )
+            if( px->worker_rows[at].token == result.token && px->worker_rows[at].raw )
+                break;
+        assert(at < px->worker_rows_count && "an answer for a read that was not parked");
+        row = px->worker_rows[at];
+        px->worker_rows[at] = px->worker_rows[--px->worker_rows_count];
+        if( result.status == TORIPLATFORM_WORKER_DECODE_OK )
+        {
+            RSCache_Dat2DiskArchiveFree(row.raw);
+            archive = RSCACHE_MALLOC(sizeof(*archive));
+            assert(archive);
+            memset(archive, 0, sizeof(*archive));
+            archive->data = result.bytes;
+            archive->data_size = result.size;
+            archive->table_id = row.table_id;
+            archive->archive_id = row.archive_id;
+        }
+        else
+            archive = worker_decode_inline(row.raw, row.table_id, row.archive_id);
+        if( archive )
+            (void)dat2_answer_archive(px, row.item, archive, row.table_id, row.archive_id);
+        else
+            row.item->error_code = -1;
+        assert(row.item->pending > 0);
+        row.item->pending--;
+        /* ... and every read that followed it: the LRU's archive, shared. */
+        for( at = 0; at < px->worker_rows_count; )
+        {
+            struct WorkerDecodeRow follower = px->worker_rows[at];
+            struct RSCache_Dat2DiskArchive* shared;
+
+            if( follower.token != result.token )
+            {
+                at++;
+                continue;
+            }
+            px->worker_rows[at] = px->worker_rows[--px->worker_rows_count];
+            shared = archive ? dat2_archive_cache_get(px, follower.table_id, follower.archive_id) : NULL;
+            if( shared )
+            {
+                RSCache_Dat2DiskArchiveRetain(shared);
+                follower.item->data = shared;
+                follower.item->data_size = sizeof(struct RSCache_Dat2DiskArchive);
+                follower.item->error_code = 0;
+            }
+            else
+                follower.item->error_code = -1;
+            assert(follower.item->pending > 0);
+            follower.item->pending--;
+        }
+    }
+}
+
+void
+PlatformX_IO_SetWorkerThread(
+    struct PlatformX_IO* px,
+    struct ToriPlatform_WorkerThread* thread)
+{
+    assert(px);
+    assert(thread);
+    assert(!px->worker_thread);
+    /* A dat2 cache on disk only: the thread reads the directory this
+     * executor reads (with its own handles; a group the JS5 client appended
+     * is there once its idx record is). A dat1 executor sends nothing. The
+     * channel itself is made at the first read that could go
+     * (worker_decode_try), once the cache's identity is known. */
+    if( !px->dat2_disk || !px->dat2_disk->directory )
+        return;
+    px->worker_thread = thread;
+}
+#endif
+
 static int
 load_cache_item_dat2(
     struct PlatformX_IO* px,
@@ -2022,49 +2495,35 @@ load_cache_item_dat2(
         }
     }
 
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    /* A large group a detached task asked for, with a worker thread up:
+     * decompressed there (platform_worker_decode.h), the item pending until
+     * Pump takes the answer. Otherwise the read below, as always. */
+    if( worker_decode_try(px, item, table_id, archive_id) )
+        return 0;
+#endif
+
+    /* A keyed read (a square's loc archive, IOItem_Cache::keyed) decrypts
+     * with the key its MAP_KEY read answered; every other read is plain. The
+     * load decides, from the cache's identity: a key applied to plain data
+     * corrupts it. */
     {
-        uint32_t* xtea_key = NULL;
-        /* Loc (lX_Z) map archives are XTEA-encrypted on OldSchool below 237 and
-         * on RS2 dat2 from 414. Terrain (mX_Z) is never keyed. The identity
-         * gate — not the key file — decides; applying a key to plain data
-         * corrupts. */
-        if( logical_table == RSCACHE_DAT2_TABLE_MAPS )
-        {
-            const struct RSCache* profile = RSCache_Dat2DiskProfile(px->dat2_disk);
-            assert(profile && "Dat2DiskSetProfile required before map archive IO");
-            if( RSCache_MapLocsEncrypted(profile) )
-                xtea_key = RSCache_Dat2DiskArchiveXteaKey(px->dat2_disk, table_id, archive_id);
-        }
+        uint64_t const lf_t0 = LongFrame_Now();
+
         archive = RSCache_Dat2DiskArchiveNewLoadDecrypted(
-            px->dat2_disk, table_id, archive_id, xtea_key);
+            px->dat2_disk, table_id, archive_id,
+            item->u.cache.keyed ? (uint32_t*)item->u.cache.key : NULL);
+        if( archive )
+            LongFrame_Archive((uint64_t)archive->data_size, lf_t0);
     }
     if( !archive )
     {
+        if( item->u.cache.keyed )
+            return map_key_refused(px, item, table_id, archive_id);
         item->error_code = -1;
         return -1;
     }
-
-    /* An idx record with no reference-table entry (hand-patched cache) is a
-     * missing archive, not a fatal error. */
-    if( !RSCache_Dat2DiskArchiveInitMetadataFromTable(
-            RSCache_Dat2DiskReferenceTable(px->dat2_disk, table_id), archive) )
-    {
-        TORIRS_LOG("dat2 archive %d in table %d absent from reference table\n",
-            archive_id,
-            table_id);
-        RSCache_Dat2DiskArchiveFree(archive);
-        item->error_code = -1;
-        return -1;
-    }
-
-    /* The cache takes the archive as one holder and the task is another. */
-    dat2_archive_cache_put(px, archive);
-    RSCache_Dat2DiskArchiveRetain(archive);
-
-    item->data = archive;
-    item->data_size = sizeof(struct RSCache_Dat2DiskArchive);
-    item->error_code = 0;
-    return 0;
+    return dat2_answer_archive(px, item, archive, table_id, archive_id);
 }
 
 /*
@@ -2818,6 +3277,8 @@ PlatformX_IO_LoadItem(
         return read_client_file_item(item);
     case TORIRS_IOK_DERIVED_READ:
         return read_derived_item(px, item);
+    case TORIRS_IOK_MAP_KEY:
+        return answer_map_key(px, item);
     default:
         item->error_code = -1;
         return -1;
@@ -2840,6 +3301,12 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
     io_defer_service(px);
 #endif
     budget_charge_walk(px);
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    /* The worker thread's answers: between the walk's charge and the exit
+     * note, so the decompressions it did are not charged to the window as
+     * this thread's time (only the copy-in is spent here). */
+    worker_decode_service(px);
+#endif
     budget_service(px);
     budget_note_exit(px);
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
@@ -3010,6 +3477,11 @@ budget_hold(
     }
     slot = &px->held[(px->held_head + px->held_count) % px->held_cap];
     slot->item = item;
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    slot->io = px->current_io;
+#else
+    slot->io = NULL;
+#endif
     slot->since_us = budget_now(px);
     slot->since_window = px->budget_window;
     px->held_count++;
@@ -3018,18 +3490,38 @@ budget_hold(
     item->pending++;
 }
 
-/* Answer one held read (already out of the ring) from the disk. */
+/*
+ * Answer one held read (already out of the ring) from the disk.
+ *
+ * THE FRAME BUDGET AND THE WORKER THREAD'S IO SUBSYSTEM: a read the budget
+ * holds is not out on the worker -- held, it was never sent. When the window
+ * SERVES it (`io` = the batch it was asked in), it may go to the worker as any
+ * read (worker_decode_try: large, plain, the main queue not draining on it
+ * now): the window is then charged only the raw read this thread did, not the
+ * decompression it did not. EXPEDITED (`io` NULL: the main queue is draining
+ * on it) it is decompressed here, now.
+ */
 static void
 budget_answer(
     struct PlatformX_IO* px,
-    struct PlatformXIOHeld const* held)
+    struct PlatformXIOHeld const* held,
+    struct ToriRS_IOBatch* io)
 {
     struct ToriRS_IOItem* item = held->item;
     uint64_t const now = budget_now(px);
     uint64_t const waited = now - held->since_us;
     uint32_t const windows = px->budget_window - held->since_window;
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    struct ToriRS_IOBatch* const was = px->current_io;
 
+    px->current_io = io;
+#else
+    (void)io;
+#endif
     (void)budget_load(px, item, "held");
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    px->current_io = was;
+#endif
     assert(item->pending > 0);
     item->pending--;
     if( waited > px->budget_stats.wait_us_max )
@@ -3061,7 +3553,7 @@ budget_serve_held(
             break;
         px->held_head = (px->held_head + 1) % px->held_cap;
         px->held_count--;
-        budget_answer(px, &held);
+        budget_answer(px, &held, held.io);
         served++;
         if( !unbounded )
             px->budget_window_served++;
@@ -3176,7 +3668,7 @@ PlatformX_IO_Expedite(
             px->held[(px->held_head + j) % px->held_cap] = px->held[(px->held_head + j + 1) % px->held_cap];
         px->held_count--;
         t0 = budget_now(px);
-        budget_answer(px, &held);
+        budget_answer(px, &held, NULL);
         px->budget_stats.expedited++;
         px->budget_stats.held_now = px->held_count;
         budget_note_call(px, 1, budget_now(px) - t0);
@@ -3211,6 +3703,9 @@ PlatformX_IO_Process(
     assert(io);
 
     int processed = 0;
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    px->current_io = io;
+#endif
     /* BUDGETED with a budget: every disk cache read joins the held list's
      * tail, and the list is answered from its head below while the window
      * lasts, so the order reads are answered in is the order they were
@@ -3302,6 +3797,9 @@ PlatformX_IO_Process(
      * (BUDGETED); everything (FLUSH, or no budget any more). */
     budget_service(px);
     budget_note_exit(px);
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    px->current_io = NULL;
+#endif
 
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
     /* The pass's requests go out now rather than on the next Pump, so a

@@ -195,7 +195,7 @@ main(
     PlatformX_IO_InitDat2Disk(px, disk);
     /* The reference tables a map load awaits, as the client attaches them
      * (App_AssetsInit). */
-    struct Assets* assets = Assets_New();
+    struct Assets* assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     assert(assets);
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);

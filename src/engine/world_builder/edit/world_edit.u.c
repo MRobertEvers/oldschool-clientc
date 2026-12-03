@@ -318,7 +318,7 @@ we_footprint(
     int* size_x,
     int* size_z)
 {
-    struct ToriRS_Location* cfg = CacheProvider_LocationGet(builder->cache, p->loc_id);
+    struct ToriRS_Location* cfg = WorldAssets_Location(&builder->assets, p->loc_id);
     int sx = cfg && cfg->size_x > 0 ? cfg->size_x : 1;
     int sz = cfg && cfg->size_z > 0 ? cfg->size_z : 1;
 
@@ -1156,7 +1156,7 @@ we_is_share_lit(
 
     if( pl->state == WE_P_ADD )
     {
-        struct ToriRS_Location* cfg = CacheProvider_LocationGet(builder->cache, pl->p.loc_id);
+        struct ToriRS_Location* cfg = WorldAssets_Location(&builder->assets, pl->p.loc_id);
         return cfg && cfg->sharelight != 0;
     }
     return we_has_light_share(e, index);
@@ -1361,7 +1361,7 @@ we_put_back(
     if( !pl->in_scene )
         return;
 
-    base = CacheProvider_LocationGet(builder->cache, pl->p.loc_id);
+    base = WorldAssets_Location(&builder->assets, pl->p.loc_id);
     if( !base )
         return; /* the bake places nothing for a loc with no config either */
     cfg = world_builder_resolve_loc_for_place(builder, base, &resolved);
@@ -2265,7 +2265,7 @@ we_restamp_collision(
 
                     if( pl->state != WE_P_LIVE && pl->state != WE_P_ADD )
                         continue;
-                    base = CacheProvider_LocationGet(builder->cache, pl->p.loc_id);
+                    base = WorldAssets_Location(&builder->assets, pl->p.loc_id);
                     if( !base )
                         continue;
                     cfg = world_builder_resolve_loc_for_place(builder, base, &resolved);
@@ -2308,7 +2308,7 @@ we_add_tile_walls(
 
         if( pl->state != WE_P_LIVE && pl->state != WE_P_ADD )
             continue;
-        base = CacheProvider_LocationGet(builder->cache, pl->p.loc_id);
+        base = WorldAssets_Location(&builder->assets, pl->p.loc_id);
         cfg = base ? world_builder_resolve_loc(builder, base) : NULL;
         if( !cfg || cfg->map_scene_id != -1 )
             continue;
@@ -2349,7 +2349,7 @@ we_refresh_tile_locs(
 
         if( pl->state != WE_P_LIVE && pl->state != WE_P_ADD )
             continue;
-        base = CacheProvider_LocationGet(builder->cache, pl->p.loc_id);
+        base = WorldAssets_Location(&builder->assets, pl->p.loc_id);
         cfg = base ? world_builder_resolve_loc(builder, base) : NULL;
         if( !cfg )
             continue;

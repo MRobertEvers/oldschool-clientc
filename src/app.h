@@ -637,6 +637,12 @@ struct App
      * seek holds the screen (RenderSkip_Held) -- a driver's mode, not a
      * queue's, left out of the strict abort.
      */
+    /** The trigger state of this client's runner (task_trigger.h): the
+     *  frame, packet and background queues share it, because a task on one
+     *  waits on counts the others drop (ToriRS_TaskQueue_SetTriggers, App_Init),
+     *  and the assets table's awaiters park in it (Assets_New). Never a
+     *  global: a worker program owns its own. */
+    struct ToriRS_TriggerState trigger_state;
     /**
      * The frame queue (the parallel queue): parallel, pumped to a standstill
      * every App_RunOnce with no time limit (App_PumpAsync), and stepped by
@@ -691,6 +697,9 @@ struct App
      *  conversation goes to a worker thread only from a task on the
      *  background (deferred) queue, and never in a frame-locked run. */
     struct TaskWorker_Service* workers;
+    /* The platform's worker thread (platform/platform_worker_thread.h): the
+     * service above is its TASKS channel, the IO executor its IO channel. */
+    struct ToriPlatform_WorkerThread* worker_thread;
     /** The pending index: every live continuation (on background_runner), found by
      *  what it is for and cancelled by key or scope; it holds no data of its
      *  own (game/rs_pending.h; app/app_continuation.h). */

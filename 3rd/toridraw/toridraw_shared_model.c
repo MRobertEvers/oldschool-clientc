@@ -2,9 +2,11 @@
 #include "toridraw_alloc.h"
 
 #include "toridraw_model.h"
+#include "toridraw_wire.h"
 
 #include <assert.h>
 #include <stdlib.h>
+#include <string.h>
 
 /*
  * Chained buckets, fixed width. A scene settles at a few hundred distinct loc
@@ -516,4 +518,186 @@ ToriDraw_SharedFacesRelease(struct ToriDraw_SharedFaces* faces)
     TORIDRAW_SHARED_FACE_FIELDS(TORIDRAW_SHARED_FACES_FREE)
 #undef TORIDRAW_SHARED_FACES_FREE
     TORIDRAW_FREE(faces);
+}
+
+/* ---- scene parts (toridraw_wire.h) ------------------------------------------ */
+
+int64_t
+ToriDraw_ModelLentFacesKey(struct ToriDraw_ModelLentFaces const* lent)
+{
+    assert(lent);
+    assert(lent->faces);
+    return lent->faces->key;
+}
+
+/* The bytes of one shared face field, by its name. */
+#define SHARED_FACES_FIELD_BYTES(f, field)                                                         \
+    ((size_t)shared_faces_field_count((f)->face_count, (f)->textured_face_count, #field) *          \
+     sizeof(*(f)->field))
+
+static int
+shared_faces_field_count(
+    int face_count,
+    int textured_face_count,
+    char const* name)
+{
+    /* The textured-face arrays run over the textured faces, the priorities
+     * two to a byte, every other face field one per face. */
+    if( strcmp(name, "textured_p_coordinate") == 0 || strcmp(name, "textured_m_coordinate") == 0 ||
+        strcmp(name, "textured_n_coordinate") == 0 || strcmp(name, "texture_render_types") == 0 )
+        return textured_face_count;
+    if( strcmp(name, "face_priorities") == 0 )
+        return (int)ToriDraw_FacePrioritiesByteCount(face_count);
+    return face_count;
+}
+
+void
+ToriDraw_WireSharedFacesPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_ModelLentFaces const* lent)
+{
+    struct ToriDraw_SharedFaces const* faces;
+
+    assert(out);
+    assert(lent);
+    faces = lent->faces;
+    assert(faces);
+    ToriDraw_WirePutI32(out, faces->face_count);
+    ToriDraw_WirePutI32(out, faces->textured_face_count);
+#define SHARED_FACES_WIRE_PUT(field) ToriDraw_WirePutArray(out, faces->field, SHARED_FACES_FIELD_BYTES(faces, field));
+    TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_WIRE_PUT)
+#undef SHARED_FACES_WIRE_PUT
+    ToriDraw_WirePutI32(out, faces->has_template ? 1 : 0);
+    if( !faces->has_template )
+        return;
+    {
+        /* Its counts and flags; every array it names travels below or is the
+         * lender's (a clone sets them all). No address goes in a part. */
+        struct ToriDraw_Model head;
+
+        memcpy(&head, &faces->template_model, sizeof(head));
+        head.vertices_x = head.vertices_y = head.vertices_z = NULL;
+        head.face_colors_a = head.face_colors_b = head.face_colors_c = NULL;
+        head.face_infos = NULL;
+        head.original_vertices_x = head.original_vertices_y = head.original_vertices_z = NULL;
+        head.original_face_alphas = NULL;
+        head.normals = head.merged_normals = NULL;
+        head.vertex_bones = head.face_bones = NULL;
+        head.animaya_group_counts = NULL;
+        head.animaya_groups = head.animaya_scales = NULL;
+        head.arrays_block = NULL;
+#define SHARED_FACES_HEAD_CLEAR(field) head.field = NULL;
+        TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_HEAD_CLEAR)
+#undef SHARED_FACES_HEAD_CLEAR
+        ToriDraw_WirePut(out, &head, sizeof(head));
+    }
+    {
+        int const vc = faces->template_model.vertex_count;
+        int const fc = faces->template_model.face_count;
+
+        ToriDraw_WirePutArray(out, faces->template_vertices_x, (size_t)vc * sizeof(vertexint_t));
+        ToriDraw_WirePutArray(out, faces->template_vertices_y, (size_t)vc * sizeof(vertexint_t));
+        ToriDraw_WirePutArray(out, faces->template_vertices_z, (size_t)vc * sizeof(vertexint_t));
+        ToriDraw_WirePutArray(out, faces->template_face_colors_a, (size_t)fc * sizeof(hsl16_t));
+        ToriDraw_WirePutArray(out, faces->template_face_colors_b, (size_t)fc * sizeof(hsl16_t));
+        ToriDraw_WirePutArray(out, faces->template_face_colors_c, (size_t)fc * sizeof(hsl16_t));
+        ToriDraw_WirePutArray(out, faces->template_face_infos, (size_t)fc * sizeof(int));
+    }
+}
+
+void
+ToriDraw_WireSharedFacesGet(
+    struct ToriDraw_WireIn* in,
+    struct ToriDraw_SharedFacesStore* store,
+    int64_t key)
+{
+    struct ToriDraw_SharedFaces* faces;
+    size_t bucket;
+
+    assert(in);
+    assert(store);
+    faces = TORIDRAW_CALLOC(1, sizeof(*faces));
+    assert(faces);
+    faces->face_count = ToriDraw_WireGetI32(in);
+    faces->textured_face_count = ToriDraw_WireGetI32(in);
+#define SHARED_FACES_WIRE_GET(field)                                                               \
+    faces->field = ToriDraw_WireGetArray(in, SHARED_FACES_FIELD_BYTES(faces, field));
+    TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_WIRE_GET)
+#undef SHARED_FACES_WIRE_GET
+    faces->has_template = ToriDraw_WireGetI32(in) != 0;
+    if( faces->has_template )
+    {
+        int vc;
+        int fc;
+
+        ToriDraw_WireGet(in, &faces->template_model, sizeof(faces->template_model));
+        vc = faces->template_model.vertex_count;
+        fc = faces->template_model.face_count;
+        faces->template_vertices_x = ToriDraw_WireGetArray(in, (size_t)vc * sizeof(vertexint_t));
+        faces->template_vertices_y = ToriDraw_WireGetArray(in, (size_t)vc * sizeof(vertexint_t));
+        faces->template_vertices_z = ToriDraw_WireGetArray(in, (size_t)vc * sizeof(vertexint_t));
+        faces->template_face_colors_a = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
+        faces->template_face_colors_b = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
+        faces->template_face_colors_c = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
+        faces->template_face_infos = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(int));
+    }
+    if( shared_faces_find(store, key) )
+    {
+        /* The store already lends a set under this key: an earlier part of
+         * the same world named it (each part names its keys again; the keys
+         * are per world, World_ArenaKey). Placements borrow that one; the
+         * copy read here goes. */
+        faces->lenders = 1;
+        faces->store = NULL;
+#define SHARED_FACES_DROP(field) TORIDRAW_FREE(faces->field);
+        TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_DROP)
+#undef SHARED_FACES_DROP
+        TORIDRAW_FREE(faces->template_vertices_x);
+        TORIDRAW_FREE(faces->template_vertices_y);
+        TORIDRAW_FREE(faces->template_vertices_z);
+        TORIDRAW_FREE(faces->template_face_colors_a);
+        TORIDRAW_FREE(faces->template_face_colors_b);
+        TORIDRAW_FREE(faces->template_face_colors_c);
+        TORIDRAW_FREE(faces->template_face_infos);
+        TORIDRAW_FREE(faces);
+        return;
+    }
+    /* Installed with no lender: the placement that named it lends it next
+     * (ToriDraw_SharedFacesStoreLend), before anything could release it. */
+    bucket = shared_model_bucket(key);
+    faces->store = store;
+    faces->key = key;
+    faces->lenders = 0;
+    faces->next = store->buckets[bucket];
+    store->buckets[bucket] = faces;
+    store->count++;
+}
+
+struct ToriDraw_ModelHandle
+ToriDraw_SharedFacesStoreLend(
+    struct ToriDraw_SharedFacesStore* store,
+    int64_t key,
+    struct ToriDraw_Model* owned_private)
+{
+    struct ToriDraw_SharedFaces* faces;
+    struct ToriDraw_ModelLentFaces* lent;
+
+    assert(store);
+    assert(owned_private);
+    faces = shared_faces_find(store, key);
+    assert(faces && "a lent placement names faces its part did not install");
+    assert(faces->face_count == owned_private->face_count);
+    assert(faces->textured_face_count == owned_private->textured_face_count);
+    lent = TORIDRAW_CALLOC(1, sizeof(*lent));
+    assert(lent);
+    lent->base = *owned_private;
+    TORIDRAW_FREE(owned_private);
+#define SHARED_FACES_LEND(field)                                                                   \
+    assert(!lent->base.field);                                                                     \
+    lent->base.field = faces->field;
+    TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_LEND)
+#undef SHARED_FACES_LEND
+    faces->lenders++;
+    lent->faces = faces;
+    return ToriDraw_ModelHandleLentFaces(lent);
 }

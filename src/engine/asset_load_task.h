@@ -107,6 +107,23 @@ AssetNeededNow_Collect(
     struct ToriRS_TaskQueue const* deferred,
     struct Assets const* assets);
 
+/*
+ * Does `waiter` (a queued task, parked or not) wait on `target` now? Followed
+ * down the same chain as AssetNeededNow_Collect: a count and the tasks
+ * counted on it (on `parallel` or `deferred`), a trigger's owner, and the
+ * table's keys joined on a count -- `target` itself when it is the load
+ * (AssetLoadTask) of one of those keys. A load reached only through another
+ * load's own wait is not followed. What the IO executor asks before sending
+ * a read off the game thread (App_IOItemNeededNow).
+ */
+int
+AssetNeededNow_Reaches(
+    struct ToriRS_Task const* waiter,
+    struct ToriRS_Task const* target,
+    struct ToriRS_TaskQueue const* parallel,
+    struct ToriRS_TaskQueue const* deferred,
+    struct Assets const* assets);
+
 /**
  * The same walk from `waiter`, calling `read` with every queued task it
  * reaches whose READ is out (its item pending): the reads a parked main head

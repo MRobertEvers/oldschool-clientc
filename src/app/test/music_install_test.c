@@ -94,6 +94,7 @@ fixture_init(struct Fixture* fx)
     CacheProvider_InitEngineCaches(&fx->provider);
     fx->app.provider = &fx->provider;
     fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
      * background queue); this fixture pumps one queue by hand, so it is
      * that queue too. */

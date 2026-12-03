@@ -2,9 +2,9 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
-#include "engine/png_decode.h"
 #include "engine/torirs_types.h"
 #include "engine/torirs_worldmap_from_rscache.h"
+#include "taskworker/taskworker_worldmap_decode.h"
 
 #include "asyncio.h"
 #include "cache/rscache_io.h"
@@ -31,17 +31,22 @@
  *   A cheap decode: names, an origin and a handful of sections an area.
  *
  *   THE COMPOSITE, Task_Dat2WorldMapLoad (the assets table's
- *   ASSET_CONFIG_WORLDMAP): "compositemap" and "compositetexture", read on
- *   the provider's asset queue (the parallel queue), and decoded by ONE task
- *   on its compute queue (the deferred queue), Dat2WorldMapDecode, joined.
- *   Decoding every area's surface and icons and the overview PNGs is 8.8 to
- *   9.4 ms of processor time against the osrs242 cache, which the compute
- *   check named and which aborted the map editor under strict the moment its
- *   Square map opened: so it decodes a file a step, stops between them when
- *   its slice is spent, and fills the areas already on the provider IN PLACE
- *   in its last step (an area record never moves: struct ToriRS_WorldMapAreas).
- *   A provider with no areas yet (a host that did not boot: the editor's own
- *   load, a test) has them loaded first, by the areas task, awaited.
+ *   ASSET_CONFIG_WORLDMAP): "compositemap" and "compositetexture", read and
+ *   decoded by a worker pair (taskworker/taskworker_worldmap_decode.h) whose
+ *   client, Task_Dat2WorldMapDecode, runs on the provider's compute queue (the
+ *   deferred queue), joined. Reading and decompressing the two archives and
+ *   decoding every area's surface and icons and the overview PNGs is 10-13 ms
+ *   of game-thread time on osrs243 (one step of up to 11 ms natively,
+ *   logs/taskq/worker_worldmap/NOTES.md): on a worker thread
+ *   (TaskWorker_Threaded_WorldMapDecode) the worker reads them from the
+ *   store and answers in parts; otherwise (an attached asker, a frame-locked
+ *   run, no worker: TaskWorker_Inline_WorldMapDecode) the client reads them
+ *   with its own IO and the direct decode is time-sliced in the client's
+ *   steps, an area's surface or a 256 KB piece of a PNG at a time. The client fills the
+ *   areas already on the provider IN PLACE in its last step (an area record
+ *   never moves: struct ToriRS_WorldMapAreas). A provider with no areas yet (a
+ *   host that did not boot: the editor's own load, a test) has them loaded
+ *   first, by the areas task, awaited.
  *
  * Nobody waits for the composite on the main queue: a client script that
  * reads the map answers what the reference answers while it is not loaded,
@@ -237,126 +242,96 @@ CreateTask_Dat2WorldMapAreasLoad(struct CacheProvider* provider)
     return &task->task;
 }
 
-/* ---- Task_Dat2WorldMapDecode: the composite half's decode ----------------- */
+/* ---- Task_Dat2WorldMapDecode: the composite half's client ----------------- */
 
-/* One overview PNG decoded, waiting for the last step to attach it. */
-struct Dat2WorldMapOverview
-{
-    int area_id;
-    uint32_t* argb;
-    int width;
-    int height;
-};
-
-/* The CPU half, on the compute queue. It OWNS the archives it is given and
- * everything it makes from them until its last step, which looks the areas up
- * on the provider afresh and fills them: so it needs nothing of the load
- * task's to be alive, and holds no pointer into the areas across a step. */
+/* The client of the composite's decode (TaskWorker_WorldMapDecode), on the
+ * compute queue. It owns what the parts gave it until its last step, which
+ * looks the areas up on the provider afresh and fills them: so it needs
+ * nothing of the load task's to be alive, and holds no pointer into the areas
+ * across a step. */
 struct Task_Dat2WorldMapDecode
 {
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
+    /* The two archives' ids in table 19 (-1: the table has none). */
+    int composite_archive_id;
+    int texture_archive_id;
+    /* Read here once the store missed, the inline decode asked for them or
+     * the thread was lost (the read fetches and stores them), until the open
+     * that carries them. */
     struct RSCache_Dat2DiskArchive* composite;
     struct RSCache_Dat2DiskArchive* texture;
-    struct RSCache_FileList* composite_files;
-    struct RSCache_FileList* texture_files;
-    /* Each "compositemap" file decoded so far (composites[0..composite_count)),
-     * its id in `id`: the surface's region sources and the icons. */
-    struct RSCache_WorldMapArea* composites;
-    int composite_count;
-    /* Each overview decoded so far, and the one being decoded: a PNG in
-     * steps, so no step of it is longer than a slice can absorb (the
-     * surface's overview is one 389 KB file). */
-    struct Dat2WorldMapOverview* overviews;
-    int overview_count;
-    struct PngDecodeSteps png;
-    enum PngDecodeStep png_step;
-    /* The file being decoded, between steps, and how many files there are
-     * in all (the loading bar's share of the decode). */
-    int next;
-    int files_total;
-    int files_done;
+    int with_archives;
+    /* The conversation, and what its parts gave. */
+    struct TaskWorker_Client worker;
+    struct TaskWorker_WorldMapDecodeResult result;
+    int more;
 };
 
-/* The loading bar: the reads took it to 66 (the reference's loader steps 0,
- * 33, 66 as its groups arrive); the decode moves it on a file at a time. 100
- * is the fill, which only the last step makes. */
+/* The loading bar: the reads take it to 66 (the reference's loader steps 0,
+ * 33, 66 as its groups arrive); the parts move it on by the files they were
+ * made from. 100 is the fill, which only the last step makes. */
 static void
 task_dat2_worldmap_decode_progress(struct Task_Dat2WorldMapDecode* self)
 {
+    int const total = self->result.head.composite_files + self->result.head.texture_files;
     int percent = 66;
 
-    self->files_done++;
-    if( self->files_total > 0 )
-        percent = 66 + 33 * self->files_done / self->files_total;
+    if( total > 0 )
+        percent = 66 + 33 * self->result.files_taken / total;
     if( percent > 99 )
         percent = 99;
     CacheProvider_WorldMapSetCompositePercent(&self->bc->base, percent);
 }
 
-/* One "compositemap" file. A file is held as its own record (the composite
- * half of the area of the same id). */
+/* A "compositetexture" file that did not decode: that area's overview_pixels
+ * stays NULL and the emit path falls back to the area background fill. */
 static void
-task_dat2_worldmap_decode_composite(
-    struct Task_Dat2WorldMapDecode* self,
-    int index,
-    int worldmap_flags)
+task_dat2_worldmap_overview_failed(
+    void* user,
+    int area_id)
 {
-    struct RSCache_WorldMapArea* entry = &self->composites[self->composite_count];
-
-    memset(entry, 0, sizeof(*entry));
-    entry->id = self->composite->file_ids[index];
-    RSCache_WorldMapAreaDecodeIconsInplace(
-        entry, self->composite_files->files[index], self->composite_files->file_sizes[index], worldmap_flags);
-    self->composite_count++;
+    (void)user;
+    TORIRS_ERR("worldmap: compositetexture %d: PNG decode failed\n", area_id);
 }
 
-/* One "compositetexture" PNG, decoded (in steps): held for the last step to
- * attach. The overview pane scale-blits these; a missing texture leaves an
- * area's overview_pixels NULL and the emit path falls back to the area
- * background fill alone. */
-static void
-task_dat2_worldmap_keep_texture(
-    struct Task_Dat2WorldMapDecode* self,
-    int index)
+/* An archive the client read, as the decode can take it: one listing files;
+ * anything else is freed and answered NULL (the archive has no files, as
+ * the decode always treated it). */
+static struct RSCache_Dat2DiskArchive*
+task_dat2_worldmap_usable(struct RSCache_Dat2DiskArchive* archive)
 {
-    struct Dat2WorldMapOverview* out = &self->overviews[self->overview_count];
-
-    out->area_id = self->texture->file_ids[index];
-    /* Opaque ARGB, in ASSET: the area owns it once attached, and
-     * ToriRS_WorldMapAreasFree releases it. */
-    PngDecode_StepsTake(&self->png, &out->width, &out->height, &out->argb);
-    self->overview_count++;
+    if( archive && archive->file_ids && archive->file_count > 0 && archive->data_size > 0 )
+        return archive;
+    RSCache_Dat2DiskArchiveFree(archive);
+    return NULL;
 }
-
-/* The PNG budget of one step: about this many bytes of image rows. */
-#define DAT2_WORLDMAP_PNG_STEP_BYTES (256 * 1024)
 
 /* The last step: fill the provider's areas in place, then say the map is
  * loaded. Nothing to fill (the areas went, or another load filled them
- * first): what was decoded is dropped by the task's free. */
+ * first): what the parts gave is dropped by the task's free. */
 static void
 task_dat2_worldmap_decode_fill(struct Task_Dat2WorldMapDecode* self)
 {
     struct ToriRS_WorldMapAreas* areas = CacheProvider_WorldMapAreasGet(&self->bc->base);
+    struct TaskWorker_WorldMapDecodeResult* r = &self->result;
 
     if( !areas || areas->composite_loaded )
         return;
-    for( int i = 0; i < self->composite_count; i++ )
+    for( int i = 0; i < r->composite_count; i++ )
     {
-        struct ToriRS_WorldMapArea* area = ToriRS_WorldMapAreasGet(areas, self->composites[i].id);
+        struct ToriRS_WorldMapArea* area = ToriRS_WorldMapAreasGet(areas, r->composites[i].id);
         if( area )
-            ToriRS_WorldMapAreaAttachComposite(area, &self->composites[i]);
+            ToriRS_WorldMapAreaAttachComposite(area, &r->composites[i]);
     }
-    for( int i = 0; i < self->overview_count; i++ )
+    for( int i = 0; i < r->overview_count; i++ )
     {
-        struct ToriRS_WorldMapArea* area = ToriRS_WorldMapAreasGet(areas, self->overviews[i].area_id);
+        struct ToriRS_WorldMapArea* area = ToriRS_WorldMapAreasGet(areas, r->overviews[i].area_id);
         if( !area )
             continue;
-        ToriRS_WorldMapAreaAttachOverview(
-            area, self->overviews[i].argb, self->overviews[i].width, self->overviews[i].height);
-        self->overviews[i].argb = NULL;
+        ToriRS_WorldMapAreaAttachOverview(area, r->overviews[i].argb, r->overviews[i].width, r->overviews[i].height);
+        r->overviews[i].argb = NULL;
     }
     areas->composite_loaded = 1;
     CacheProvider_WorldMapSetCompositePercent(&self->bc->base, 100);
@@ -368,67 +343,80 @@ Task_Dat2WorldMapDecode_Run(
     struct ToriRS_IOBatch* io)
 {
     struct Task_Dat2WorldMapDecode* self = (struct Task_Dat2WorldMapDecode*)task_base;
+    struct CacheProvider* provider = &self->bc->base;
+    int status;
 
     PT_BEGIN(&self->pt);
 
-    if( self->composite && self->composite->file_ids && self->composite->file_count > 0 )
+    for( ;; )
     {
-        self->composite_files = RSCache_FileListNewFromDecode(
-            self->composite->data, self->composite->data_size, self->composite->file_count);
-        if( self->composite_files )
+        if( self->with_archives )
         {
-            self->composites = ToriMem_Calloc(
-                ToriMem_Assets(), (size_t)self->composite_files->file_count, sizeof(*self->composites));
-            assert(self->composites);
-            self->files_total += self->composite_files->file_count;
-        }
-    }
-    if( self->texture && self->texture->file_ids && self->texture->file_count > 0 )
-    {
-        self->texture_files = RSCache_FileListNewFromDecode(
-            self->texture->data, self->texture->data_size, self->texture->file_count);
-        if( self->texture_files )
-        {
-            self->overviews = ToriMem_Calloc(
-                ToriMem_Assets(), (size_t)self->texture_files->file_count, sizeof(*self->overviews));
-            assert(self->overviews);
-            self->files_total += self->texture_files->file_count;
-        }
-    }
-    TASK_YIELD_IF_SPENT(&self->task, &self->pt, io);
-
-    /* An area's surface and icons a step. */
-    for( self->next = 0; self->composite_files && self->next < self->composite_files->file_count; self->next++ )
-    {
-        task_dat2_worldmap_decode_composite(
-            self, self->next, RSCache_WorldMapFlags(CacheProvider_Profile(&self->bc->base)));
-        task_dat2_worldmap_decode_progress(self);
-        TASK_YIELD_IF_SPENT(&self->task, &self->pt, io);
-    }
-
-    /* A PNG at a time, each in steps of DAT2_WORLDMAP_PNG_STEP_BYTES. */
-    for( self->next = 0; self->texture_files && self->next < self->texture_files->file_count; self->next++ )
-    {
-        TASK_YIELD_IF_SPENT(&self->task, &self->pt, io);
-        self->png_step = PNG_DECODE_STEP_FAILED;
-        if( PngDecode_StepsBegin(
-                &self->png, ToriMem_Assets(), self->texture_files->files[self->next],
-                self->texture_files->file_sizes[self->next], PNG_DECODE_ALPHA_OPAQUE) )
-        {
-            self->png_step = PngDecode_StepsRun(&self->png, DAT2_WORLDMAP_PNG_STEP_BYTES);
-            while( self->png_step == PNG_DECODE_STEP_MORE )
+            /* Read them here, which fetches and stores them, and open with
+             * them. Each is optional: an area without icons or a surface
+             * still pans and reports bounds, and the pane still opens without
+             * overview textures. */
+            if( self->composite_archive_id >= 0 )
             {
-                TASK_YIELD_IF_SPENT(&self->task, &self->pt, io);
-                self->png_step = PngDecode_StepsRun(&self->png, DAT2_WORLDMAP_PNG_STEP_BYTES);
+                RSCache_IO_Dat2WorldMapArchiveLoad(io, 0, self->composite_archive_id);
+                PT_YIELD(&self->pt);
+                self->composite = task_dat2_worldmap_usable(RSCache_IO_Dat2WorldMapArchiveDecode(io, 0));
+            }
+            CacheProvider_WorldMapSetCompositePercent(provider, 33);
+            if( self->texture_archive_id >= 0 )
+            {
+                RSCache_IO_Dat2WorldMapArchiveLoad(io, 0, self->texture_archive_id);
+                PT_YIELD(&self->pt);
+                self->texture = task_dat2_worldmap_usable(RSCache_IO_Dat2WorldMapArchiveDecode(io, 0));
             }
         }
-        if( self->png_step == PNG_DECODE_STEP_DONE )
-            task_dat2_worldmap_keep_texture(self, self->next);
-        else
-            TORIRS_ERR("worldmap: compositetexture %d: PNG decode failed\n", self->texture->file_ids[self->next]);
-        PngDecode_StepsEnd(&self->png);
-        task_dat2_worldmap_decode_progress(self);
+        /* Without them, a worker thread reads both archives from the store
+         * and splits them; the inline decode asks for them at once (MISSING). */
+        TaskWorker_WorldMapDecode_ClientOpen(io, &self->worker, CacheProvider_Profile(provider),
+            self->with_archives && !self->composite ? -1 : self->composite_archive_id,
+            self->with_archives && !self->texture ? -1 : self->texture_archive_id, self->composite, self->texture);
+        RSCache_Dat2DiskArchiveFree(self->composite);
+        self->composite = NULL;
+        RSCache_Dat2DiskArchiveFree(self->texture);
+        self->texture = NULL;
+        TaskWorker_WorldMapDecode_ClientDecode(io, &self->worker);
+        TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+
+        status = TaskWorker_WorldMapDecode_ClientStatus(&self->worker);
+        /* Not stored yet, the inline decode, or the thread lost: again, with
+         * the archives. */
+        if( status == TASKWORKER_WORLDMAP_MISSING )
+        {
+            /* With the archives in its start the decode reads nothing: only
+             * a thread lost answers MISSING then. */
+            assert(!self->with_archives || TaskWorker_ClientThreadLost(&self->worker));
+            TaskWorker_ClientClose(&self->worker);
+            self->with_archives = 1;
+            continue;
+        }
+        assert(status == TASKWORKER_WORLDMAP_DECODED);
+        CacheProvider_WorldMapSetCompositePercent(provider, 66);
+
+        /* The areas, a part at a time: each part's surfaces, icons and
+         * overview pixels, taken in the step that reads it. */
+        self->more = TaskWorker_WorldMapDecode_ClientTakeDecoded(&self->worker, &self->result);
+        while( self->more > 0 )
+        {
+            TaskWorker_WorldMapDecode_ClientPart(io, &self->worker, &self->result);
+            TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
+            self->more = TaskWorker_WorldMapDecode_ClientTakePart(
+                &self->worker, &self->result, task_dat2_worldmap_overview_failed, NULL);
+            if( self->more >= 0 )
+                task_dat2_worldmap_decode_progress(self);
+        }
+        if( self->more == 0 )
+            break;
+        /* The thread was lost between parts: again, with the archives. */
+        TaskWorker_WorldMapDecode_ResultRelease(&self->result);
+        TaskWorker_ClientClose(&self->worker);
+        self->with_archives = 1;
     }
+    TaskWorker_ClientClose(&self->worker);
 
     task_dat2_worldmap_decode_fill(self);
 
@@ -440,17 +428,10 @@ Task_Dat2WorldMapDecode_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat2WorldMapDecode* self = (struct Task_Dat2WorldMapDecode*)task_base;
 
-    /* Whatever a decode that ended early, or a queue freed whole, left, and
-     * what the fill did not take. */
-    PngDecode_StepsEnd(&self->png);
-    for( int i = 0; self->composites && i < self->composite_count; i++ )
-        RSCache_WorldMapAreaFreeInplace(&self->composites[i]);
-    ToriMem_Free(ToriMem_Assets(), self->composites);
-    for( int i = 0; self->overviews && i < self->overview_count; i++ )
-        ToriMem_Free(ToriMem_Assets(), self->overviews[i].argb);
-    ToriMem_Free(ToriMem_Assets(), self->overviews);
-    RSCache_FileListFree(self->texture_files);
-    RSCache_FileListFree(self->composite_files);
+    /* A reply on its way is dropped; whatever a decode that ended early, or a
+     * queue freed whole, left, and what the fill did not take. */
+    TaskWorker_ClientClose(&self->worker);
+    TaskWorker_WorldMapDecode_ResultRelease(&self->result);
     RSCache_Dat2DiskArchiveFree(self->texture);
     RSCache_Dat2DiskArchiveFree(self->composite);
     ToriMem_Free(ToriMem_Assets(), task_base);
@@ -468,19 +449,16 @@ struct Task_Dat2WorldMapLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
-    /* Locals do not survive a protothread yield, so the first archive waits
-     * here while the second loads, until both are handed to the decode. */
-    struct RSCache_Dat2DiskArchive* composite;
-    struct RSCache_Dat2DiskArchive* texture;
-    int composite_archive_id;
-    int texture_archive_id;
-    /* The decode job, joined. */
+    /* The decode's client, joined. */
     int decoding;
 };
 
-/* The decode, taking the load's archives. */
+/* The decode's client, for the two archives table 19 names. */
 static struct ToriRS_Task*
-create_worldmap_decode(struct Task_Dat2WorldMapLoad* load)
+create_worldmap_decode(
+    struct Task_Dat2WorldMapLoad* load,
+    int composite_archive_id,
+    int texture_archive_id)
 {
     struct Task_Dat2WorldMapDecode* task;
 
@@ -490,10 +468,8 @@ create_worldmap_decode(struct Task_Dat2WorldMapLoad* load)
     task->task.vtable = &Task_Dat2WorldMapDecode_VTable;
     strcpy(task->task.name, "Dat2WorldMapDecode");
     task->bc = load->bc;
-    task->composite = load->composite;
-    task->texture = load->texture;
-    load->composite = NULL;
-    load->texture = NULL;
+    task->composite_archive_id = composite_archive_id;
+    task->texture_archive_id = texture_archive_id;
     PT_INIT(&task->pt);
     return &task->task;
 }
@@ -520,35 +496,17 @@ Task_Dat2WorldMapLoad_Run(
     table = dat2_buildcache_reference_table_get(task->bc, RSCACHE_DAT2_TABLE_WORLDMAP);
     assert(table);
     CacheProvider_WorldMapSetCompositePercent(&task->bc->base, 0);
-    task->composite_archive_id = task_dat2_worldmap_resolve_archive_id(table, "compositemap", 1);
-    task->texture_archive_id = task_dat2_worldmap_resolve_archive_id(table, "compositetexture", 2);
 
-    /* Icons and the surface are optional: an area without them still pans and
-     * reports bounds. */
-    if( task->composite_archive_id >= 0 )
-    {
-        RSCache_IO_Dat2WorldMapArchiveLoad(io, 0, task->composite_archive_id);
-        PT_YIELD(&task->pt);
-        task->composite = RSCache_IO_Dat2WorldMapArchiveDecode(io, 0);
-    }
-    CacheProvider_WorldMapSetCompositePercent(&task->bc->base, 33);
-
-    /* Overview textures are optional the same way: the pane still opens and
-     * CS2 still draws the red viewport rects without them. */
-    if( task->texture_archive_id >= 0 )
-    {
-        RSCache_IO_Dat2WorldMapArchiveLoad(io, 0, task->texture_archive_id);
-        PT_YIELD(&task->pt);
-        task->texture = RSCache_IO_Dat2WorldMapArchiveDecode(io, 0);
-    }
-    CacheProvider_WorldMapSetCompositePercent(&task->bc->base, 66);
-
-    /* The heavy half, detached on the deferred queue (Task_SpawnOn) and
-     * joined like any fan-out. The map is filled in when it ends (or it said
-     * why not). No main-queue task waits for this load: the World Map
+    /* The archives and their decode are the client's, detached on the
+     * deferred queue (Task_SpawnOn) and joined like any fan-out: the worker
+     * reads them from the store. The map is filled in when it ends (or it
+     * said why not). No main-queue task waits for this load: the World Map
      * continuation does, detached itself. */
     assert(task->bc->base.compute_queue);
-    Task_SpawnOn(&task->task, task->bc->base.compute_queue, create_worldmap_decode(task), &task->decoding);
+    Task_SpawnOn(&task->task, task->bc->base.compute_queue,
+        create_worldmap_decode(task, task_dat2_worldmap_resolve_archive_id(table, "compositemap", 1),
+            task_dat2_worldmap_resolve_archive_id(table, "compositetexture", 2)),
+        &task->decoding);
     TASK_AWAIT_JOIN(&task->task, &task->pt, task->decoding);
 
     PT_END(&task->pt);
@@ -557,11 +515,6 @@ Task_Dat2WorldMapLoad_Run(
 static void
 Task_Dat2WorldMapLoad_Free(struct ToriRS_Task* task_base)
 {
-    struct Task_Dat2WorldMapLoad* task = (struct Task_Dat2WorldMapLoad*)task_base;
-
-    /* Only set when the task is freed between archive loads. */
-    RSCache_Dat2DiskArchiveFree(task->composite);
-    RSCache_Dat2DiskArchiveFree(task->texture);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
@@ -585,8 +538,6 @@ CreateTask_Dat2WorldMapLoad(struct CacheProvider* provider)
     task->task.vtable = &Task_Dat2WorldMapLoad_VTable;
     strcpy(task->task.name, "Dat2WorldMapLoad");
     task->bc = (struct Dat2BuildCache*)provider;
-    task->composite_archive_id = -1;
-    task->texture_archive_id = -1;
     PT_INIT(&task->pt);
     return &task->task;
 }

@@ -331,8 +331,12 @@ run_song(
     TaskWorker_ServicePump(workers, threads, pump_ms);
     bc = dat2_buildcache_new();
     provider = dat2_buildcache_as_provider(bc);
+    /* As the game thread's owner does (cache_mounts.c). */
+    CacheProvider_SetAudioLoads(provider, Dat2_AudioLoadsThreaded());
     CacheProvider_SetProfile(provider, &profile);
     CacheProvider_SetAssetQueue(provider, parallel.queue);
+    /* One runner: a load joins its compute half there (task_trigger.h). */
+    ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(parallel.queue));
     CacheProvider_SetComputeQueue(provider, background.queue);
 
     ToriRS_Music_Init(&player);
@@ -420,6 +424,23 @@ main(
     uint64_t longest_read = 0;
     uint64_t whole_us;
 
+    /* Every check below compares runs against the cache; without it each song
+     * would only SKIP and the thread check would read a run that never
+     * happened as "no decode went to the worker thread" (a worktree's `..`
+     * holds no cache: pass the main checkout, as the make target cannot). */
+    {
+        char path[1024];
+        struct RSCache_Dat2Disk* probe;
+
+        snprintf(path, sizeof(path), "%s/cache.osrs239", root);
+        probe = RSCache_Dat2DiskNewFromDirectory(path);
+        if( !probe )
+        {
+            printf("music_load_split_test: %s is needed (run it with the directory that holds it)\n", path);
+            return 2;
+        }
+        RSCache_Dat2DiskFree(probe);
+    }
     whole_us = uncut_unpack_us(root, "cache.osrs239", "osrs239", UNCUT_TRACK);
     g_unit_limit_us = whole_us / LONGEST_DECODE_STEP_DIVISOR;
     run_song(root, "cache.osrs239", "osrs239", 0, 0, 0, NULL, NULL, NULL);

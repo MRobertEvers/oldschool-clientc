@@ -2,7 +2,6 @@
 #define WORLD_CONTOUR_GROUND_U_C
 
 #include "contour_ground.h"
-#include "engine/cache_provider.h"
 #include "heightmap.h"
 #include "toridraw_model_transform.h"
 #include "world_builder.h"
@@ -34,7 +33,7 @@ world_contour_ground_range(
         if( !el || !ToriDraw_ModelKindIsFull(el->model.kind) || !el->model.u.model.model )
             continue;
 
-        struct ToriRS_Location* config_loc = CacheProvider_LocationGet(builder->cache, r->loc_id);
+        struct ToriRS_Location* config_loc = WorldAssets_Location(&builder->assets, r->loc_id);
         if( !config_loc || config_loc->contour_ground_type == 0 )
             continue;
 

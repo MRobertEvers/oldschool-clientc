@@ -263,7 +263,7 @@ main(
     struct TaskRunner main_queue;
     struct TaskRunner parallel;
     struct TaskRunner deferred;
-    struct Assets* assets = Assets_New();
+    struct Assets* assets;
     struct Gather* gather;
     struct PlatformIOBudgetStats s;
     int steps = 0;
@@ -271,7 +271,6 @@ main(
     int held_after_gather;
 
     assert(px);
-    assert(assets);
     if( !dat1 )
     {
         fprintf(stderr, "io_budget_drain_test: no dat1 cache at %s\n", dat1_dir);
@@ -283,6 +282,13 @@ main(
     runner_init(&parallel, px, 1, TASK_RUNNER_ROLE_NONE);
     runner_init(&deferred, px, 1, TASK_RUNNER_ROLE_NONE);
     ToriRS_TaskQueue_SetDeferred(deferred.queue);
+    /* One trigger state for the three queues and the assets table, as the
+     * App's runners share theirs: a task parked on a load wakes wherever it
+     * waits. */
+    ToriRS_TaskQueue_SetTriggers(parallel.queue, ToriRS_TaskQueue_Triggers(main_queue.queue));
+    ToriRS_TaskQueue_SetTriggers(deferred.queue, ToriRS_TaskQueue_Triggers(main_queue.queue));
+    assets = Assets_New(ToriRS_TaskQueue_Triggers(main_queue.queue));
+    assert(assets);
 
     /* The REBUILD's frame: the gather fans out, the parallel pump answers
      * one window's worth. */

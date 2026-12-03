@@ -110,6 +110,25 @@ static int g_tile_shape_face_counts[15] = {
 #define LEVEL_HEIGHT 240
 #define INVALID_HSL_COLOR 12345678
 
+/* TORIRS_NO_TILE_BLOCK=1 goes back to one malloc per array -- the A/B the
+ * block was measured with. Read once, before a worker thread builds
+ * (world_decode_tile_prepare). */
+static int g_tile_block_off = -1;
+
+static int
+world_decode_tile_block_off(void)
+{
+    if( g_tile_block_off < 0 )
+        g_tile_block_off = getenv("TORIRS_NO_TILE_BLOCK") != NULL;
+    return g_tile_block_off;
+}
+
+void
+world_decode_tile_prepare(void)
+{
+    (void)world_decode_tile_block_off();
+}
+
 static void
 tile_calculate_bounds_cylinder(
     struct ToriDraw_BoundsCylinder* bounds_cylinder,
@@ -328,11 +347,7 @@ decode_tile(
         (size_t)face_count * 3 +                        /* face indices a, b, c */
         (size_t)face_count * 3 +                        /* face colours a, b, c */
         (textured ? (size_t)face_count * 2 + 3 : 0);    /* textures, coords, p/m/n */
-    /* TORIRS_NO_TILE_BLOCK=1 goes back to one malloc per array -- the A/B the
-     * block was measured with. */
-    static int tile_block_off = -1;
-    if( tile_block_off < 0 )
-        tile_block_off = getenv("TORIRS_NO_TILE_BLOCK") != NULL;
+    int const tile_block_off = world_decode_tile_block_off();
 
     /* lib:toridraw: the block (or each array) is the tile model's, released by
      * ToriDraw_ModelFree with the model. */

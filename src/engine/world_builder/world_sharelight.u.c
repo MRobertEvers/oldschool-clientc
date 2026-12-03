@@ -57,7 +57,7 @@ gather_adjacent_tiles(
 
     /* #region agent log */
     {
-        static int reported = 0;
+        static _Thread_local int reported = 0;
         if( !reported && (element_size_x > 6 || element_size_z > 6) )
         {
             reported = 1;
@@ -98,9 +98,11 @@ gather_adjacent_tiles(
     return count;
 }
 
-static int g_merge_index = 0;
-static int g_vertex_a_merge_index[10000] = { 0 };
-static int g_vertex_b_merge_index[10000] = { 0 };
+/* Per thread: a world rebuild's worker half merges normals on its thread while
+ * the game thread may light a loc change on its own. */
+static _Thread_local int g_merge_index = 0;
+static _Thread_local int g_vertex_a_merge_index[10000] = { 0 };
+static _Thread_local int g_vertex_b_merge_index[10000] = { 0 };
 
 /*
  * Scratch hash for merge_normals: buckets the OTHER model's vertex positions so

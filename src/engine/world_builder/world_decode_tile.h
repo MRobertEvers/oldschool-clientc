@@ -17,6 +17,10 @@ terrain_adjust_lightness(
     int hsl,
     int light);
 
+/* Read the environment switch the decode caches (before a worker builds). */
+void
+world_decode_tile_prepare(void);
+
 struct ToriDraw_Model*
 world_decode_tile(
     int shape,

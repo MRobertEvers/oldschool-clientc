@@ -14,6 +14,9 @@
 
 #include "cs2vm2.h"
 #include "boot_telemetry.h"
+#include "engine/dat2/dat2_tasks.h"
+#include "engine/dat2/dat2_buildcache.h"
+#include "taskworker/taskworker.h"
 
 /* IF_OPENSUB wrapper: mount a cache interface pack under a component slot of an
  * already-open root, then relayout + re-request CS1 over the new subtree. Runs
@@ -413,6 +416,39 @@ app_boot_take_preload(struct Task_AppBoot* self)
     preload = self->preload;
     self->preload = NULL;
     return preload;
+}
+
+/*
+ * THE LOGIN'S CONFIG GROUPS (logs/taskq/worker_archive_decode/NOTES.md): the
+ * four every login reads (loc, seq, npc, obj; CreateTask_Dat2ConfigWarm) are
+ * awaited by the boot behind its loading bar, so the title screen appearing
+ * means they are split in the provider's parsed-group cache and the login
+ * decompresses none of them. A dat2 cache only (a sharded layout has no such
+ * groups: the task is NULL). TORIRS_LOGIN_WARM=0 is the off switch (A/B).
+ */
+/* TORIRS_LOGIN_WARM_TRACE=1: a line when the step ends and at each login. */
+static int
+app_login_warm_trace(void)
+{
+    static int on = -1;
+
+    if( on < 0 )
+    {
+        char const* env = getenv("TORIRS_LOGIN_WARM_TRACE");
+
+        on = env && env[0] == '1';
+    }
+    return on;
+}
+
+static int
+app_login_warm_wanted(struct App* app)
+{
+    char const* env = getenv("TORIRS_LOGIN_WARM");
+
+    if( env && env[0] == '0' )
+        return 0;
+    return app->provider && app->cfg.cache_kind != APP_CACHE_DAT1;
 }
 
 static int
@@ -1021,6 +1057,49 @@ Task_AppBoot_Run(
     if( App_WorldNodeIndex(app) >= 0 && !App_NetEnabled(app) && !EditorView_AppHoldsNoWorld(app) )
         app_world_load_begin(app, NULL, 0);
 
+    /*
+     * "Loading config": the login's four config groups, one at a time with a
+     * frame between so the bar draws (app_login_warm_wanted). Each is read by
+     * a child on the parallel queue whose read takes the worker thread's
+     * latency on (IOItem_Cache::off_thread_ok): with a worker thread up and
+     * the run unlocked its decompression goes there and the bar keeps
+     * animating; with none it is decompressed inline, a group per frame.
+     * Either way the boot waits for it, and a group already split (a second
+     * boot) is skipped.
+     */
+    if( app_login_warm_wanted(app) )
+    {
+        if( !app_boot_bake_is_quiet(app) )
+        {
+            RS_BootState_SetProgress(&app->boot, 85);
+            app_title_progress(app, 85, "loading_config");
+        }
+        self->warm_t0_us = TaskWorker_NowUs();
+        self->warm_split = 0;
+        for( self->warm_at = 0; self->warm_at < DAT2_CONFIG_WARM_GROUPS; self->warm_at++ )
+        {
+            if( Dat2_ConfigWarmIsResident(app->provider, self->warm_at) )
+                continue;
+            if( !Task_Spawn(&self->task, CreateTask_Dat2ConfigWarm(app->provider, self->warm_at), &self->warm_join) )
+                continue;
+            PT_TASK_JOIN(warm_join);
+            self->warm_split++;
+            PT_TASK_YIELD_TO_RENDER(
+                TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+        }
+        {
+            int resident = 0;
+
+            for( int i = 0; i < DAT2_CONFIG_WARM_GROUPS; i++ )
+                resident += Dat2_ConfigWarmIsResident(app->provider, i);
+            if( app_login_warm_trace() )
+                TORIRS_REPORT("login_warm: %d config group(s) split at boot in %.1f ms; %d/%d resident; group cache %.2f MB\n",
+                self->warm_split, (double)(TaskWorker_NowUs() - self->warm_t0_us) / 1000.0, resident,
+                DAT2_CONFIG_WARM_GROUPS,
+                (double)Dat2GroupCache_Bytes(((struct Dat2BuildCache*)app->provider)->group_cache) / 1048576.0);
+        }
+    }
+
     /* This stage's place in the profile's own list, where it declares
      * one. The modern lane's boot is numbered by the deob and continues
      * from where its cache-index steps left off; a lane that names no
@@ -1053,6 +1132,12 @@ Task_AppBoot_Run(
      * it, so a mount waiting out BOOTING goes on exactly when it ends. */
     ToriRS_Trigger_FireIfPrimed(App_BootBuilt(app));
     ToriRS_BootTelemetry_Mark(RS_ClientPhase_Screen(&app->phase) == APP_SCREEN_GAME ? "ready:game" : "ready:title");
+    /* For the A/B of the "Loading config" step: when the boot was ready,
+     * from its first mark. */
+    if( app_login_warm_trace() && ToriRS_BootTelemetry_MarkCount() > 0 )
+        TORIRS_REPORT("login_warm: boot ready %llu ms after its first mark\n",
+            (unsigned long long)(ToriRS_BootTelemetry_MarkAt(ToriRS_BootTelemetry_MarkCount() - 1)->at_ms -
+                                 ToriRS_BootTelemetry_MarkAt(0)->at_ms));
     /* A freshly baked title tree shows every screen's group at once until it is
      * told which one is current. */
     if( RS_ClientPhase_OnTitle(&app->phase) )
@@ -1323,6 +1408,19 @@ App_OpenRootInterface(
     else
         UITreeKeptMounts_Clear(&app->kept_mounts);
     LongFrame_NoteLogin(RS_ClientPhase_Screen(&app->phase) == APP_SCREEN_GAME);
+    /* The boot's config groups (app_login_warm_wanted): still split at the
+     * login, or evicted since (the login then reads them itself). */
+    if( RS_ClientPhase_Screen(&app->phase) != APP_SCREEN_GAME && app_login_warm_wanted(app) )
+    {
+        int resident = 0;
+
+        for( int i = 0; i < DAT2_CONFIG_WARM_GROUPS; i++ )
+            resident += Dat2_ConfigWarmIsResident(app->provider, i);
+        if( app_login_warm_trace() )
+            TORIRS_REPORT("login_warm: at the login %d/%d config groups resident; group cache %.2f MB\n", resident,
+            DAT2_CONFIG_WARM_GROUPS,
+            (double)Dat2GroupCache_Bytes(((struct Dat2BuildCache*)app->provider)->group_cache) / 1048576.0);
+    }
     RS_ClientPhase_GameRooted(&app->phase);
     /* Half a megabyte of simulation buffers that only the title screen wants,
      * and the tree that drew them is about to be cleared. */

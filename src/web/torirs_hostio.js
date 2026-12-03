@@ -180,6 +180,15 @@
      */
     const presentIds = new Map();
     const stored = new Set();
+    /* Groups this page produced and queued for the database this session, by
+     * the same key as `stored`, with the write serial they were queued under
+     * (ToriRS_IDB.writeSerials): until that serial has committed, the store a
+     * worker thread reads does not hold them (groupLanded). */
+    const putSerial = new Map();
+    const noteStored = (k) => {
+      stored.add(k);
+      if (typeof idb.writeSerials === 'function') { putSerial.set(k, idb.writeSerials().queued); }
+    };
     /* Whole-table reads in progress for a warm prefetch, by scan key. */
     const wholeTables = new Map();
 
@@ -458,7 +467,7 @@
       /*
        * One container as the database holds it, and nothing else: no
        * producer, no fetch. The store a worker conversation reads when it
-       * runs on the page (taskworker/taskworker_store.h; the worker reads
+       * runs on the page (platform/platform_worker_io.h; the worker reads
        * the same rows through a connection of its own). A group still in the
        * write queue counts as stored. null: not stored.
        */
@@ -468,6 +477,23 @@
 
       /* Where a worker reads the stored cache: this page's database and the
        * generation its groups are keyed by. */
+      /*
+       * Does the database a worker thread reads (platform_web_worker_io.js)
+       * hold this group now? Yes for a group the page read from it; for one
+       * the page produced this session, only once its batched write has
+       * committed (GROUP_FLUSH_MS and the queue ahead of it): the executor
+       * sends a group to the worker's IO subsystem only then
+       * (platform_web_io.js workerCould), never one the worker would answer
+       * "not resident" for.
+       */
+      groupLanded(table, archive, flags) {
+        const k = `${cacheKey()}|${table}|${flags | 0}|${archive}`;
+        const serial = putSerial.get(k);
+        if (serial === undefined) { return true; }
+        if (serial <= idb.writeSerials().committed) { putSerial.delete(k); return true; }
+        return false;
+      },
+
       storeIdentity() {
         return { idb: idb.databaseName(), cacheKey: cacheKey() };
       },
@@ -517,7 +543,7 @@
         /* Persisted before it is returned, so the next read of the same
          * container is local and the next SESSION starts warm. */
         await idb.groupPut(key, table, archive, flags, bytes);
-        stored.add(`${key}|${table}|${flags | 0}|${archive}`);
+        noteStored(`${key}|${table}|${flags | 0}|${archive}`);
         return bytes;
       },
 
@@ -577,7 +603,7 @@
             : await producer.group(table, id);
           if (!bytes) { return null; }
           await idb.groupPut(key, table, id, flags, bytes);
-          stored.add(`${scanKey}|${id}`);
+          noteStored(`${scanKey}|${id}`);
           return bytes;
         }));
       },
@@ -613,7 +639,7 @@
           tNet = performance.now();
           if (bytes) {
             await idb.groupPut(key, 255, table, CACHE_DAT2, bytes);
-            stored.add(`${key}|255|${CACHE_DAT2}|${table}`);
+            noteStored(`${key}|255|${CACHE_DAT2}|${table}`);
           }
         }
         const t2 = performance.now();
@@ -669,12 +695,12 @@
           get: (id) => idb.groupGet(key, table, id, CACHE_DAT2),
           async put(id, bytes) {
             await idb.groupPut(key, table, id, CACHE_DAT2, bytes);
-            stored.add(`${scanKey}|${id}`);
+            noteStored(`${scanKey}|${id}`);
           },
           getReference: () => idb.groupGet(key, 255, table, CACHE_DAT2),
           async putReference(bytes) {
             await idb.groupPut(key, 255, table, CACHE_DAT2, bytes);
-            stored.add(`${key}|255|${CACHE_DAT2}|${table}`);
+            noteStored(`${key}|255|${CACHE_DAT2}|${table}`);
           },
         };
         const run = producer.invalidateArchive(table, {
@@ -689,15 +715,19 @@
       },
 
       /*
-       * The XTEA key for a map archive, or null.
-       *
-       * Null for everything today, and deliberately a FUNCTION rather than an
-       * absent feature: whether a table is encrypted is a property of the cache
-       * profile, the keys arrive with the deployment, and the executor should
-       * not change shape when a page starts supplying them.
+       * THE PERSISTED MAP KEY STORE (platform/platform_map_keys.h): one record
+       * per square in this cache's own groups store, at (65536, mapsquare,
+       * flags 0) -- TORIPLATFORM_MAP_KEYS_TABLE, outside every cache table --
+       * so a worker reads it as it reads a group, and a cache reset clears it
+       * with the cache. A record is the key's four words little-endian; an
+       * empty one is "no key". The key store itself is the page module's
+       * (platform_web_api.c); this is only where it is kept between sessions.
        */
-      async xteaKey(table, archive) {
-        return null;
+      async readMapKey(square) {
+        return await idb.groupGet(cacheKey(), 65536, square, 0);
+      },
+      async writeMapKey(square, bytes) {
+        await idb.groupPut(cacheKey(), 65536, square, 0, bytes);
       },
     };
   };

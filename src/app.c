@@ -19,6 +19,7 @@
 #include "editor/editor_lanerecs.h"
 #include "engine/cs2_opcode_dialect.h"
 #include "platform/platform_window.h"
+#include "platform/platform_worker_thread.h"
 #include "taskworker/taskworker.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
@@ -179,32 +180,6 @@ App_FrameLockEngage(void)
 {
     s_frame_lock_engaged = 1;
 }
-/*
- * Map loc keys, for a cache that encrypts them (OldSchool below 237, RS2 dat2
- * from 414): the cache's own xteas.json, into the rscache table the archive
- * reads consult -- only when the identity gate says so, because a key applied
- * to plain data corrupts it. A server's REBUILD keys fill the squares this
- * file lacks (task_gameproto_exec.c). The browser has no cache directory, but
- * torirs_host.js stages the file at the same path before main() runs.
- */
-static void
-app_load_map_keys(struct AppConfig const* cfg)
-{
-    struct RSCache probe = RSCache_ProfileForIdentity(
-        cfg->cache_game, cfg->cache_epoch, cfg->cache_revision, cfg->cache_quirks);
-    char xtea_path[1024];
-
-    if( !RSCache_MapLocsEncrypted(&probe) )
-    {
-        TORIRS_LOG("app: map archives are unencrypted at this revision\n");
-        return;
-    }
-    snprintf(xtea_path, sizeof(xtea_path), "%s/xteas.json", cfg->cache_dir);
-    if( RSCache_XteaConfigLoadKeys(xtea_path) <= 0 )
-        TORIRS_ERR("app: no xtea keys at %s (only the server's REBUILD keys will open "
-                   "map locs)\n", xtea_path);
-}
-
 /*
  * The CS2 load-time jit and its platform cache (docs/CS2_JIT.md 4.1, 4.11).
  * After the cache profile, because the scripts' dialect is the profile's.
@@ -394,6 +369,21 @@ app_workers_init(
     if( disk && disk->directory )
         snprintf(store.dir, sizeof(store.dir), "%s", disk->directory);
     app->workers = TaskWorker_ServiceNew(&store);
+    /* The platform's worker thread: the task runner is one channel on it
+     * (the service), the IO executor's commands another. */
+    app->worker_thread = ToriPlatform_WorkerThread_New();
+    TaskWorker_ServiceUseThread(app->workers, app->worker_thread);
+    /* A frame-locked run never uses it, from its first read on (the boot's);
+     * App_PumpAsync keeps this current every frame after. */
+    ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, !App_FrameLocked());
+    Platform_IO_SetWorkerThread(app->frame_runner.px, app->worker_thread);
+    /* The reads the executor may decompress on that thread are the parallel
+     * and deferred queues' that the main queue is not draining on; the main
+     * queue's own batch has no needed_now, so its reads never go. */
+    app->frame_runner.io->needed_now = App_IOItemNeededNow;
+    app->frame_runner.io->needed_now_ud = app;
+    app->background_runner.io->needed_now = App_IOItemNeededNow;
+    app->background_runner.io->needed_now_ud = app;
     ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
     app->frame_runner.io->workers = app->workers;
     app->packet_runner.io->workers = app->workers;
@@ -495,7 +485,10 @@ App_Init(
     /* Phase 1: task runtime + disk. The runner owns the frame queue every
      * other phase loads through. */
     app->frame_runner.io = ToriRS_IOBatch_New();
+    /* One runner: the three queues share one trigger state (app.h). */
+    ToriRS_TriggerState_Init(&app->trigger_state);
     app->frame_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     app->frame_runner.px = Platform_IO_New();
     assert(app->frame_runner.px != NULL);
     /* TORIRS_IO_DEFER_FRAMES counts this client's frames. */
@@ -525,6 +518,7 @@ App_Init(
      * pump (there is exactly one IO backend). */
     app->packet_runner.io = ToriRS_IOBatch_New();
     app->packet_runner.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
     app->packet_runner.px = app->frame_runner.px;
     /* Only the main queue's head runs, so what a task on it awaits runs
      * beside it on the parallel queue (Task_Spawn). The parallel and the
@@ -533,6 +527,7 @@ App_Init(
 
     /* The background queue (app_world_job.c): given time, never drained. */
     app_background_runner_init(app);
+    ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
 
 #if defined(TORIRS_PLATFORM_WEB)
     /*
@@ -546,8 +541,6 @@ App_Init(
      * honest -- anything that tried to read locally would fault rather than
      * quietly answer out of an empty cache.
      */
-    if( cfg->cache_kind == APP_CACHE_DAT2 )
-        app_load_map_keys(cfg);
 #else
     if( cfg->cache_kind == APP_CACHE_DAT1 && cfg->cache_on_demand )
     {
@@ -651,7 +644,6 @@ App_Init(
                 cfg->cache_dir);
             app_boot_refuse(message);
         }
-        app_load_map_keys(cfg);
         Platform_IO_InitDat2Disk(app->frame_runner.px, CacheMounts_Dat2Disk(&app->cache_mounts));
     }
 #endif
@@ -1703,20 +1695,19 @@ App_Shutdown(struct App* app)
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_IOBatch_Free(app->frame_runner.io);
     /* After the queues: every client closed its conversation in its free.
-     * A session that used a worker thread says what it did (a frame-locked
-     * run never does, so its log is unchanged). */
+     * A session that used a worker thread, or asked for one and was given
+     * none, says what it did (a frame-locked run never asks, so its log is
+     * unchanged); TORIRS_TASKWORKER_COUNTS asks for the line always. */
     {
         struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(app->workers);
 
-        if( st->opens_thread > 0 || st->lost > 0 )
-            fprintf(stderr,
-                "taskworker: opens %d inline %d thread; replies %d (dropped %d); restarts %d (locked %d); "
-                "lost %d; workers started %d stopped %d\n",
-                st->opens_inline, st->opens_thread, st->replies_thread, st->replies_dropped, st->restarts,
-                st->locked_restarts, st->lost, st->workers_started, st->workers_stopped);
+        if( st->opens_thread > 0 || st->lost > 0 || st->no_worker || getenv("TORIRS_TASKWORKER_COUNTS") )
+            TaskWorker_ServicePrintStats(app->workers);
     }
     TaskWorker_ServiceFree(app->workers);
     app->workers = NULL;
+    ToriPlatform_WorkerThread_Free(app->worker_thread);
+    app->worker_thread = NULL;
     /* The queues are gone, so no packet task is left to finish. */
     GameProtoExec_TaskPoolFree();
     App_PendingFree(app);
@@ -1736,9 +1727,6 @@ App_Shutdown(struct App* app)
      * rs_preload.c). */
     RS_Preload_Free(&app->preload);
     RS_LoginReplies_Free(&app->login_replies);
-    /* The map keys this App loaded (app_load_map_keys) or a REBUILD added: after the
-     * queues, which held the loc loads that read them. */
-    RSCache_XteaConfigCleanupKeys();
     UIIfModels_Free(&app->if_models);
     app_entity_spotanims_free(app);
     app_tasks_ground_free(app);

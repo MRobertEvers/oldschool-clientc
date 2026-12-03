@@ -2,7 +2,6 @@
 #define WORLD_COLLISION_U_C
 
 #include "collision_map.h"
-#include "engine/cache_provider.h"
 #include "flag_map.h"
 #include <rscache.h>
 #include "world_builder.h"

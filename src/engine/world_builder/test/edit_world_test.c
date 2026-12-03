@@ -2969,7 +2969,7 @@ main(
      * awaits each square's terrain and scenery there): attach one, as the
      * client does (App_AssetsInit). Without it the world load read a NULL
      * table and crashed. */
-    h.assets = Assets_New();
+    h.assets = Assets_New(ToriRS_TaskQueue_Triggers(h.queue));
     assert(h.assets);
     Dat2BuildCache_AttachAssets(h.bc, h.assets);
     AssetCache_RegisterLoaders(h.assets, h.provider);

@@ -1,7 +1,6 @@
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
 #include "cfgstore/cfgstore.h"
-#include "taskworker/taskworker.h"
 #include "asyncio.h"
 
 #include "cs2vm2/cs2vm2_script.h"
@@ -281,6 +280,9 @@ struct MapEntry_ProviderLocation
 {
     int id;
     struct ToriRS_Location* location;
+    /* derived_clock at its last get or add; stamped only when the instance
+     * bounds its locations (CacheProviderBudgets::location_keep). */
+    uint64_t last_used;
 };
 
 struct MapEntry_ProviderFlotype
@@ -434,6 +436,10 @@ CacheProvider_InitEngineCaches(struct CacheProvider* provider)
 
     provider->derived_clock = 0;
     provider->ui_asset_revision = 0;
+    /* The game thread's budgets until the owner sets its own. */
+    provider->budgets = CacheProvider_BudgetsDefault();
+    provider->budget_mark = 0;
+    provider->budget_overruns = 0;
     /* The load-time jit: on, with no platform cache, until the owner says
      * otherwise (CacheProvider_SetCS2Jit). Every provider a test builds thus
      * runs scripts with overlays built in memory. */
@@ -633,6 +639,18 @@ CacheProvider_FreeEngineCaches(struct CacheProvider* provider)
     }
 }
 
+static void
+cache_provider_trim_models(
+    struct CacheProvider* provider,
+    size_t keep,
+    uint64_t held_above);
+static void
+cache_provider_budget_insert(
+    struct CacheProvider* provider,
+    struct HMap* map,
+    size_t insert_max,
+    void (*trim)(struct CacheProvider*, size_t, uint64_t));
+
 void
 CacheProvider_ModelAdd(
     struct CacheProvider* provider,
@@ -659,6 +677,8 @@ CacheProvider_ModelAdd(
     entry->model = model;
     entry->last_used = ++provider->derived_clock;
     cache_provider_ui_assets_changed(provider);
+    cache_provider_budget_insert(
+        provider, provider->model_cache, provider->budgets.model_insert_max, cache_provider_trim_models);
 }
 
 struct ToriRS_Model*
@@ -746,7 +766,10 @@ cache_provider_lru_threshold(
 }
 
 static void
-cache_provider_trim_models(struct CacheProvider* provider, size_t keep)
+cache_provider_trim_models(
+    struct CacheProvider* provider,
+    size_t keep,
+    uint64_t held_above)
 {
     struct HMapIter* iter;
     struct MapEntry_ProviderModel* entry;
@@ -762,6 +785,9 @@ cache_provider_trim_models(struct CacheProvider* provider, size_t keep)
         sizeof(*entry),
         offsetof(struct MapEntry_ProviderModel, last_used),
         keep);
+    /* Nothing touched since the budget mark goes (CacheProvider_BudgetMark). */
+    if( threshold > held_above )
+        threshold = held_above;
     if( threshold == 0 )
         return;
 
@@ -795,7 +821,10 @@ cache_provider_trim_models(struct CacheProvider* provider, size_t keep)
 }
 
 static void
-cache_provider_trim_sprites(struct CacheProvider* provider, size_t keep)
+cache_provider_trim_sprites(
+    struct CacheProvider* provider,
+    size_t keep,
+    uint64_t held_above)
 {
     struct HMapIter* iter;
     struct MapEntry_ProviderSprite* entry;
@@ -811,6 +840,9 @@ cache_provider_trim_sprites(struct CacheProvider* provider, size_t keep)
         sizeof(*entry),
         offsetof(struct MapEntry_ProviderSprite, last_used),
         keep);
+    /* Nothing touched since the budget mark goes (CacheProvider_BudgetMark). */
+    if( threshold > held_above )
+        threshold = held_above;
     if( threshold == 0 )
         return;
 
@@ -840,7 +872,10 @@ cache_provider_trim_sprites(struct CacheProvider* provider, size_t keep)
 }
 
 static void
-cache_provider_trim_map_terrain(struct CacheProvider* provider, size_t keep)
+cache_provider_trim_map_terrain(
+    struct CacheProvider* provider,
+    size_t keep,
+    uint64_t held_above)
 {
     struct HMapIter* iter;
     struct MapEntry_ProviderMapTerrain* entry;
@@ -856,6 +891,9 @@ cache_provider_trim_map_terrain(struct CacheProvider* provider, size_t keep)
         sizeof(*entry),
         offsetof(struct MapEntry_ProviderMapTerrain, last_used),
         keep);
+    /* Nothing touched since the budget mark goes (CacheProvider_BudgetMark). */
+    if( threshold > held_above )
+        threshold = held_above;
     if( threshold == 0 )
         return;
 
@@ -882,7 +920,10 @@ cache_provider_trim_map_terrain(struct CacheProvider* provider, size_t keep)
 }
 
 static void
-cache_provider_trim_map_scenery(struct CacheProvider* provider, size_t keep)
+cache_provider_trim_map_scenery(
+    struct CacheProvider* provider,
+    size_t keep,
+    uint64_t held_above)
 {
     struct HMapIter* iter;
     struct MapEntry_ProviderMapScenery* entry;
@@ -898,6 +939,9 @@ cache_provider_trim_map_scenery(struct CacheProvider* provider, size_t keep)
         sizeof(*entry),
         offsetof(struct MapEntry_ProviderMapScenery, last_used),
         keep);
+    /* Nothing touched since the budget mark goes (CacheProvider_BudgetMark). */
+    if( threshold > held_above )
+        threshold = held_above;
     if( threshold == 0 )
         return;
 
@@ -923,6 +967,52 @@ cache_provider_trim_map_scenery(struct CacheProvider* provider, size_t keep)
     ToriMem_Free(ToriMem_Assets(), doomed);
 }
 
+/* The location configs past `keep`, least recently used first (only an
+ * instance that bounds them stamps them: CacheProviderBudgets::location_keep). */
+static void
+cache_provider_trim_locations(
+    struct CacheProvider* provider,
+    size_t keep)
+{
+    struct HMapIter* iter;
+    struct MapEntry_ProviderLocation* entry;
+    uint64_t threshold;
+    int* doomed;
+    int doomed_count = 0;
+
+    assert(keep > 0);
+    if( !provider->location_cache || (size_t)provider->location_cache->size <= keep )
+        return;
+
+    threshold = cache_provider_lru_threshold(
+        provider->location_cache,
+        sizeof(*entry),
+        offsetof(struct MapEntry_ProviderLocation, last_used),
+        keep);
+    if( threshold == 0 )
+        return;
+
+    doomed = ToriMem_Alloc(ToriMem_Assets(), (size_t)provider->location_cache->size * sizeof(*doomed));
+    assert(doomed);
+
+    iter = hmap_iter_new(provider->location_cache);
+    while( (entry = (struct MapEntry_ProviderLocation*)hmap_iter_next(iter)) )
+    {
+        if( entry->last_used <= threshold )
+            doomed[doomed_count++] = entry->id;
+    }
+    hmap_iter_free(iter);
+
+    for( int i = 0; i < doomed_count; i++ )
+    {
+        entry = (struct MapEntry_ProviderLocation*)hmap_search(
+            provider->location_cache, &doomed[i], HMAP_REMOVE);
+        if( entry && entry->location )
+            ToriRS_LocationFree(entry->location);
+    }
+    ToriMem_Free(ToriMem_Assets(), doomed);
+}
+
 void
 CacheProvider_TrimDerivedCaches(struct CacheProvider* provider)
 {
@@ -932,10 +1022,102 @@ CacheProvider_TrimDerivedCaches(struct CacheProvider* provider)
         provider->trims_held++;
         return;
     }
-    cache_provider_trim_models(provider, CACHE_PROVIDER_MODEL_KEEP);
-    cache_provider_trim_sprites(provider, CACHE_PROVIDER_SPRITE_KEEP);
-    cache_provider_trim_map_terrain(provider, CACHE_PROVIDER_MAP_SQUARE_KEEP);
-    cache_provider_trim_map_scenery(provider, CACHE_PROVIDER_MAP_SQUARE_KEEP);
+    /* Between builds: nothing is held. */
+    cache_provider_trim_models(provider, provider->budgets.model_keep, UINT64_MAX);
+    cache_provider_trim_sprites(provider, provider->budgets.sprite_keep, UINT64_MAX);
+    cache_provider_trim_map_terrain(provider, provider->budgets.map_square_keep, UINT64_MAX);
+    cache_provider_trim_map_scenery(provider, provider->budgets.map_square_keep, UINT64_MAX);
+    if( provider->budgets.location_keep )
+        cache_provider_trim_locations(provider, provider->budgets.location_keep);
+}
+
+/* ---- the instance's budgets (struct CacheProviderBudgets) ---------------- */
+
+struct CacheProviderBudgets
+CacheProvider_BudgetsDefault(void)
+{
+    struct CacheProviderBudgets b;
+
+    memset(&b, 0, sizeof(b));
+    b.model_keep = CACHE_PROVIDER_MODEL_KEEP;
+    b.sprite_keep = CACHE_PROVIDER_SPRITE_KEEP;
+    b.map_square_keep = CACHE_PROVIDER_MAP_SQUARE_KEEP;
+    return b;
+}
+
+void
+CacheProvider_SetBudgets(
+    struct CacheProvider* provider,
+    struct CacheProviderBudgets const* budgets)
+{
+    assert(provider);
+    assert(budgets);
+    assert(budgets->model_insert_max == 0 || budgets->model_insert_max >= budgets->model_keep);
+    assert(budgets->sprite_insert_max == 0 || budgets->sprite_insert_max >= budgets->sprite_keep);
+    assert(budgets->map_square_insert_max == 0 || budgets->map_square_insert_max >= budgets->map_square_keep);
+    provider->budgets = *budgets;
+}
+
+void
+CacheProvider_SetAudioLoads(
+    struct CacheProvider* provider,
+    struct CacheProviderAudioLoads const* loads)
+{
+    assert(provider);
+    assert(loads);
+    assert(!provider->audio_loads);
+    provider->audio_loads = loads;
+}
+
+void
+CacheProvider_SetBootMark(
+    struct CacheProvider* provider,
+    void (*fn)(void* user, char const* name),
+    void* user)
+{
+    assert(provider);
+    assert(fn);
+    assert(!provider->boot_mark);
+    provider->boot_mark = fn;
+    provider->boot_mark_user = user;
+}
+
+void
+CacheProvider_BootMark(
+    struct CacheProvider* provider,
+    char const* name)
+{
+    assert(provider);
+    assert(name);
+    if( provider->boot_mark )
+        provider->boot_mark(provider->boot_mark_user, name);
+}
+
+void
+CacheProvider_BudgetMark(struct CacheProvider* provider)
+{
+    assert(provider);
+    provider->budget_mark = provider->derived_clock;
+}
+
+/* An insert took `map` to `size`: past a ceiling, evict what is not held down
+ * to three quarters of it (so the next insert does not sort again), and count
+ * an overrun when only held entries were left. */
+static void
+cache_provider_budget_insert(
+    struct CacheProvider* provider,
+    struct HMap* map,
+    size_t insert_max,
+    void (*trim)(struct CacheProvider*, size_t, uint64_t))
+{
+    assert(provider);
+    assert(map);
+    assert(trim);
+    if( insert_max == 0 || (size_t)map->size <= insert_max )
+        return;
+    trim(provider, insert_max - insert_max / 4, provider->budget_mark);
+    if( (size_t)map->size > insert_max )
+        provider->budget_overruns++;
 }
 
 void
@@ -1006,6 +1188,8 @@ CacheProvider_SpriteAdd(
     entry->sprite = sprite;
     entry->last_used = ++provider->derived_clock;
     cache_provider_ui_assets_changed(provider);
+    cache_provider_budget_insert(
+        provider, provider->sprite_cache, provider->budgets.sprite_insert_max, cache_provider_trim_sprites);
 }
 
 struct ToriRS_Sprite*
@@ -3410,75 +3594,6 @@ CacheProvider_SoundHas(
 }
 
 void
-CacheProvider_SoundRenderBegin(
-    struct CacheProvider* provider,
-    int sound_id,
-    struct ToriRS_Task* task,
-    struct TaskWorker_Service* workers)
-{
-    assert(provider);
-    assert(task);
-    assert(workers);
-    assert(provider->sound_render_count < CACHE_PROVIDER_SOUND_RENDERS_MAX);
-    provider->sound_renders[provider->sound_render_count].sound_id = sound_id;
-    provider->sound_renders[provider->sound_render_count].task = task;
-    provider->sound_renders[provider->sound_render_count].workers = workers;
-    provider->sound_render_count++;
-}
-
-void
-CacheProvider_SoundRenderEnd(
-    struct CacheProvider* provider,
-    struct ToriRS_Task* task)
-{
-    assert(provider);
-    assert(task);
-    for( int i = 0; i < provider->sound_render_count; i++ )
-    {
-        if( provider->sound_renders[i].task != task )
-            continue;
-        provider->sound_renders[i] = provider->sound_renders[--provider->sound_render_count];
-        return;
-    }
-}
-
-bool
-CacheProvider_SoundRenderFinish(
-    struct CacheProvider* provider,
-    int sound_id)
-{
-    struct TaskWorker_Service* workers = NULL;
-    struct ToriRS_Task* asker;
-    struct ToriRS_IOBatch* io;
-    int res;
-
-    assert(provider);
-    if( CacheProvider_SoundHas(provider, sound_id) )
-        return true;
-    for( int i = 0; i < provider->sound_render_count && !workers; i++ )
-        if( provider->sound_renders[i].sound_id == sound_id )
-            workers = provider->sound_renders[i].workers;
-    /* No load in flight: nothing has been read that a render could use. */
-    if( !workers )
-        return false;
-    asker = CreateTask_SoundLoad(provider, sound_id);
-    assert(asker);
-    /* On no queue: attached, so its conversation is inline; a batch of its
-     * own with no slice, so it runs as far as it can in one step. */
-    io = ToriRS_IOBatch_New();
-    io->task = asker;
-    io->workers = workers;
-    res = task_run(asker, io);
-    if( res == PT_ENDED || res == PT_EXITED )
-        asker->completed = 1;
-    /* Ended, or stopped for a read this caller cannot wait for: either way it
-     * goes, and a read it queued goes with it unsent (task_free). */
-    task_free(asker);
-    ToriRS_IOBatch_Free(io);
-    return CacheProvider_SoundHas(provider, sound_id);
-}
-
-void
 CacheProvider_SoundsCleanup(struct CacheProvider* provider)
 {
     struct HMapIter* iter;
@@ -3595,6 +3710,11 @@ CacheProvider_MapTerrainAdd(
         ToriRS_MapTerrainFree(entry->terrain);
     entry->terrain = terrain;
     entry->last_used = ++provider->derived_clock;
+    cache_provider_budget_insert(
+        provider,
+        provider->map_terrain_cache,
+        provider->budgets.map_square_insert_max,
+        cache_provider_trim_map_terrain);
 }
 
 struct ToriRS_MapTerrain*
@@ -3667,6 +3787,11 @@ CacheProvider_MapSceneryAdd(
         ToriRS_MapLocsFree(entry->locs);
     entry->locs = locs;
     entry->last_used = ++provider->derived_clock;
+    cache_provider_budget_insert(
+        provider,
+        provider->map_scenery_cache,
+        provider->budgets.map_square_insert_max,
+        cache_provider_trim_map_scenery);
 }
 
 struct ToriRS_MapLocs*
@@ -3738,6 +3863,7 @@ CacheProvider_LocationAdd(
     if( entry->location && entry->location != location )
         ToriRS_LocationFree(entry->location);
     entry->location = location;
+    entry->last_used = provider->budgets.location_keep ? ++provider->derived_clock : 0;
 }
 
 int
@@ -3813,6 +3939,8 @@ CacheProvider_LocationGet(
         provider->location_cache, &loc_id, HMAP_FIND);
     if( !entry )
         return NULL;
+    if( provider->budgets.location_keep )
+        entry->last_used = ++provider->derived_clock;
     return entry->location;
 }
 

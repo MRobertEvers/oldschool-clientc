@@ -1,6 +1,8 @@
 #ifndef PLATFORM_WEB_IO_H
 #define PLATFORM_WEB_IO_H
 
+#include <stdint.h>
+
 #include <asyncio.h>
 
 #include "platform_io_budget.h"
@@ -200,6 +202,31 @@ PlatformWeb_IO_BudgetStats(
 int
 PlatformWeb_IO_ServerReachable(struct PlatformWeb_IO* px);
 
+/* The map key store's game-thread writes (platform_io.h, MAP KEYS;
+ * platform/platform_map_keys.h), in C: the store is platform_web_api.c's,
+ * persisted through the page's store by platform_web_io.js. */
+int
+PlatformWeb_IO_MapKeyPut(
+    struct PlatformWeb_IO* px,
+    int map_x,
+    int map_z,
+    int32_t const key[4]);
+
+/* The worker thread whose IO channel the page's executor may send large
+ * detached decompressions to (platform/platform_worker_decode.h); after
+ * InitCacheId. platform_web_api.c. */
+struct ToriPlatform_WorkerThread;
+void
+PlatformWeb_IO_SetWorkerThread(
+    struct PlatformWeb_IO* px,
+    struct ToriPlatform_WorkerThread* thread);
+
+int
+PlatformWeb_IO_MapKeyPersist(
+    struct PlatformWeb_IO* px,
+    int map_x,
+    int map_z);
+
 /* --- the frame loop's host-facing calls ---------------------------------- */
 /*
  * Not part of the queue seam -- none of them takes a queue or an item -- so
@@ -221,6 +248,21 @@ PlatformWeb_Pump(void);
  */
 int
 PlatformWeb_PendingTotal(void);
+
+/**
+ * The page's group writes into the persisted store as another connection to
+ * it sees them (the world rebuild's worker reads through its own): returns
+ * the serial of the last row queued, and *out_committed the serial through
+ * which every row has committed. A reader that needs what has landed so far
+ * waits until *out_committed reaches the queued serial it read. 0 and 0
+ * without the store.
+ */
+uint32_t
+PlatformWeb_StoreWriteSerial(uint32_t* out_committed);
+
+/** Commit the queued group writes now, not after the batch window. */
+void
+PlatformWeb_StoreFlush(void);
 
 /**
  * May a read block the frame that issued it?

@@ -116,8 +116,8 @@ function check(name, result, wantThread) {
   for (const e of result.effects) {
     if (!e.attached.done || !e.detached.done) { fails.push(`effect ${e.id} not done`); }
     if (!e.same) { fails.push(`effect ${e.id}: attached and detached replies differ`); }
-    if (e.attached.placement !== 'inline') { fails.push(`effect ${e.id}: attached open was ${e.attached.placement}`); }
-    const want = wantThread ? 'thread' : 'inline';
+    if (e.attached.placement !== 'serial') { fails.push(`effect ${e.id}: attached open was ${e.attached.placement}`); }
+    const want = wantThread ? 'thread' : 'serial';
     if (e.detached.placement !== want) { fails.push(`effect ${e.id}: detached open was ${e.detached.placement}, not ${want}`); }
     if (e.attached.status !== 1) { fails.push(`effect ${e.id}: status ${e.attached.status}`); }
   }
@@ -126,7 +126,7 @@ function check(name, result, wantThread) {
     if (!result.killed || result.killed.status !== 1 || result.killed.restarts !== 1) {
       fails.push('the client whose worker was killed did not finish inline');
     }
-    if (!result.afterKill || result.afterKill.placement !== 'inline') { fails.push('a thread was used after the loss'); }
+    if (!result.afterKill || result.afterKill.placement !== 'serial') { fails.push('a thread was used after the loss'); }
     if (!result.stats || result.stats.lost !== 1) { fails.push('no loss counted'); }
   } else if (result.stats.opens_thread !== 0) {
     fails.push('a thread was opened with Workers taken away');

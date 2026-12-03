@@ -1,7 +1,6 @@
 #ifndef WORLD_SCENERY_U_C
 #define WORLD_SCENERY_U_C
 
-#include "engine/cache_provider.h"
 #include "painters/painters.h"
 #include "engine/toridraw_model_from_torirs.h"
 #include "minimap.h"
@@ -58,7 +57,7 @@ world_builder_resolve_loc(struct WorldBuilder* builder, struct ToriRS_Location* 
             resolved->transform_count, resolved->transform_varbit, resolved->transform_varp);
         if( id < 0 ) return NULL;
         if( id == resolved->id ) return resolved;
-        resolved = CacheProvider_LocationGet(builder->cache, id);
+        resolved = WorldAssets_Location(&builder->assets, id);
         if( !resolved ) return NULL; /* async loader has not supplied this variant yet */
     }
     return NULL; /* malformed cyclic transform chain */
@@ -681,7 +680,7 @@ apply_transforms(
 /* TORIRS_SCENERY_DEBUG: scene elements this build actually produced. An instance
  * reaching scenery_add is not the same as geometry landing in the scene — the
  * per-shape helpers can drop it at several points below. */
-static int g_scenery_dbg_elements;
+static _Thread_local int g_scenery_dbg_elements;
 
 #define SCENERY_DBG_RING                                                                           \
     ((int)(sizeof(((struct WorldBuilder*)0)->scenery_dbg_element) /                                 \
@@ -790,6 +789,26 @@ scenery_debug_note_position(
  * always has — split out so the prototype-cache hit path can skip it whole.
  * NULL: shape absent, model not loaded, or empty geometry (the instance is
  * silently dropped, as before). */
+/* ToriDraw_ModelDropNonSdTextures through the build's asset source: an
+ * HD-only texture id comes off the face (the face draws its colour). */
+static void
+world_builder_drop_non_sd_textures(
+    struct WorldBuilder* builder,
+    struct ToriDraw_Model* model)
+{
+    assert(model);
+    if( !model->face_textures )
+        return;
+    for( int face = 0; face < model->face_count; face++ )
+    {
+        int const texture_id = (int)model->face_textures[face];
+        if( texture_id < 0 )
+            continue;
+        if( !WorldAssets_TextureIsSd(&builder->assets, texture_id) )
+            model->face_textures[face] = (faceint_t)-1;
+    }
+}
+
 static struct ToriDraw_Model*
 scenery_build_loc_model(
     struct WorldBuilder* builder,
@@ -876,7 +895,7 @@ scenery_build_loc_model(
     struct ToriDraw_Model* models[10] = { 0 };
     for( int i = 0; i < models_count; i++ )
     {
-        struct ToriRS_Model* rs_model = CacheProvider_ModelGet(builder->cache, model_ids[i]);
+        struct ToriRS_Model* rs_model = WorldAssets_Model(&builder->assets, model_ids[i]);
         if( !rs_model )
         {
             /* Model not preloaded into the cache: skip this scenery loc. */
@@ -891,7 +910,7 @@ scenery_build_loc_model(
                 ToriDraw_ModelFree(models[j]);
             return NULL;
         }
-        models[i] = ToriDraw_ModelFromToriRS(rs_model);
+        models[i] = builder->note_texture_wants ? ToriDraw_ModelFromToriRS(rs_model) : ToriDraw_ModelFromToriRSQuiet(rs_model);
         assert(models[i] && "scenery_load_model: failed to convert model instance");
         /* Face textures/UVs are kept: Task_WorldLoad preloads the referenced
          * texture ids and app_sync_textures publishes them into the scene
@@ -942,11 +961,11 @@ scenery_build_loc_model(
      * pebble scatters carry an HD material over a dark recoloured base, and the SD
      * client draws the dark base. Before the wants note, so those ids are never
      * requested either. */
-    ToriDraw_ModelDropNonSdTextures(builder->cache, model);
+    world_builder_drop_non_sd_textures(builder, model);
 
     /* Retexturing rewrote face_textures to ids the source models never carried,
      * so the conversion-time report is stale — re-report from the final model. */
-    ToriDraw_ModelNoteTextureWants(model);
+    world_builder_note_texture_wants(builder, model);
 
     if( model->vertex_count <= 0 || model->face_count <= 0 )
     {
@@ -966,8 +985,8 @@ scenery_build_loc_model(
      * byte-exact model decode still permits a wrong *interpretation* (axis order,
      * delta scale), which shows up here as an implausible bounding box rather than
      * as a decode failure. Tree-sized scenery should be a few hundred units. */
-    static int dbg_seen_locs[1024];
-    static int dbg_seen_count;
+    static _Thread_local int dbg_seen_locs[1024];
+    static _Thread_local int dbg_seen_count;
     bool dbg_fresh_loc = false;
     if( WB_ENV_SCENERY_DEBUG() && dbg_seen_count < 1024 )
     {
@@ -1042,13 +1061,7 @@ scenery_build_loc_model(
      * else, without editing content.
      */
     {
-        static int zbuffer_locs = -1;
-        if( zbuffer_locs < 0 )
-        {
-            char const* env = getenv("TORIRS_ZBUFFER_LOCS");
-            zbuffer_locs = (env && *env && *env != '0') ? 1 : 0;
-        }
-        if( zbuffer_locs )
+        if( wb_env_zbuffer_locs() )
             model->flags |= (uint8_t)(TORIDRAW_MODEL_FLAG_ZBUFFER |
                                       TORIDRAW_MODEL_FLAG_NO_FACE_PRIORITY);
     }
@@ -1169,7 +1182,7 @@ scenery_load_model(
              * face_textures; the registry outlives any one model, so the clone
              * reports in its place -- the same rule the whole-model cache hit
              * below follows. */
-            ToriDraw_ModelNoteTextureWants(ToriDraw_ModelRead(hnd));
+            world_builder_note_texture_wants(builder, ToriDraw_ModelRead(hnd));
             builder->scenery_deferred_angle = 0;
             builder->stats.share_clone++;
         }
@@ -1184,7 +1197,7 @@ scenery_load_model(
         assert(builder->scenery_deferred_angle == 0);
         /* The wants registry outlives any one model; re-report from the copy
          * exactly as a fresh build reports from its final face_textures. */
-        ToriDraw_ModelNoteTextureWants(ToriDraw_ModelRead(hnd));
+        world_builder_note_texture_wants(builder, ToriDraw_ModelRead(hnd));
     }
     else
     {
@@ -1541,7 +1554,7 @@ scenery_entry_loc(
     struct WorldEntity_Scenery const* sc,
     struct ToriRS_Location* storage)
 {
-    struct ToriRS_Location* base = CacheProvider_LocationGet(builder->cache, sc->loc_id);
+    struct ToriRS_Location* base = WorldAssets_Location(&builder->assets, sc->loc_id);
 
     if( !base )
         return NULL;
@@ -2588,8 +2601,8 @@ world_builder_minimap_add_chunk_mapfunctions(
 {
     struct World* world = builder->world;
 
-    int map_id = CacheProvider_MapId(mapx, mapz);
-    struct ToriRS_MapLocs* map_locs = CacheProvider_MapSceneryGet(builder->cache, map_id);
+    int map_id = WorldAssets_MapId(mapx, mapz);
+    struct ToriRS_MapLocs* map_locs = WorldAssets_MapScenery(&builder->assets, map_id);
     if( !map_locs )
         return;
 
@@ -2609,7 +2622,7 @@ world_builder_minimap_add_chunk_mapfunctions(
             continue;
 
         struct ToriRS_Location* config_loc =
-            CacheProvider_LocationGet(builder->cache, map_loc->loc_id);
+            WorldAssets_Location(&builder->assets, map_loc->loc_id);
         if( !config_loc )
             continue;
         config_loc = world_builder_resolve_loc(builder, config_loc);
@@ -2643,7 +2656,7 @@ world_builder_minimap_spread_mapfunctions(struct WorldBuilder* builder)
     /* The exemption list is dat1 atlas frame indices; a dat2 `func` is a
      * mapelement id from an unrelated numbering, so it cannot be tested
      * against them. */
-    bool const dat1 = RSCache_IsDat1(CacheProvider_Profile(builder->cache));
+    bool const dat1 = RSCache_IsDat1(WorldAssets_Profile(&builder->assets));
 
     for( int i = 0; i < world->mapfunc_count; i++ )
     {
@@ -2892,8 +2905,8 @@ world_builder_minimap_add_chunk_walls(
     if( !world->minimap )
         return;
 
-    int map_id = CacheProvider_MapId(mapx, mapz);
-    struct ToriRS_MapLocs* map_locs = CacheProvider_MapSceneryGet(builder->cache, map_id);
+    int map_id = WorldAssets_MapId(mapx, mapz);
+    struct ToriRS_MapLocs* map_locs = WorldAssets_MapScenery(&builder->assets, map_id);
     if( !map_locs )
         return;
 
@@ -2909,7 +2922,7 @@ world_builder_minimap_add_chunk_walls(
             continue;
 
         struct ToriRS_Location* config_loc =
-            CacheProvider_LocationGet(builder->cache, map_loc->loc_id);
+            WorldAssets_Location(&builder->assets, map_loc->loc_id);
         if( !config_loc )
             continue;
 
