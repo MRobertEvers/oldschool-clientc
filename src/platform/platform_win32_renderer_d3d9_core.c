@@ -26,6 +26,7 @@
 #include "core/trspk_drawrangeex.h"
 #include "core/trspk_math.h"
 #include "trspk_alloc.h"
+#include "perf/client_monitor.h"
 #include "perf/torirs_perf.h"
 #include "platform/platform_window.h"
 #include "render/trspk_sprite.h"
@@ -8295,3 +8296,50 @@ ToriPlatformWin32_Renderer_D3D9_Present(struct ToriPlatformWin32_Renderer_D3D9* 
     else if( FAILED(hr) )
         d3d9_log_hr("Present", hr);
 }
+
+#if TORIRS_CLIENT_MONITOR
+void
+ToriPlatformWin32_Renderer_D3D9_MonitorInfo(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes,
+    bool* out_lost)
+{
+    uint64_t bytes = 0;
+
+    assert(renderer);
+    assert(out_gpu);
+    assert(out_version);
+    assert(out_gpu_bytes);
+    assert(out_lost);
+    if( !renderer->monitor_gpu[0] && renderer->d3d )
+    {
+        D3DADAPTER_IDENTIFIER9 id;
+        memset(&id, 0, sizeof(id));
+        if( SUCCEEDED(IDirect3D9_GetAdapterIdentifier(renderer->d3d, D3DADAPTER_DEFAULT, 0, &id)) )
+        {
+            snprintf(renderer->monitor_gpu, sizeof(renderer->monitor_gpu), "%.63s", id.Description);
+            snprintf(renderer->monitor_version, sizeof(renderer->monitor_version), "%.40s %u.%u.%u.%u", id.Driver,
+                (unsigned)HIWORD(id.DriverVersion.HighPart), (unsigned)LOWORD(id.DriverVersion.HighPart),
+                (unsigned)HIWORD(id.DriverVersion.LowPart), (unsigned)LOWORD(id.DriverVersion.LowPart));
+        }
+    }
+    *out_gpu = renderer->monitor_gpu[0] ? renderer->monitor_gpu : NULL;
+    *out_version = renderer->monitor_gpu[0] ? renderer->monitor_version : NULL;
+
+    /* d3d9_report_retained_memory's GPU lines, summed: both sides' static
+     * pages, the two groups, the index buffer and the two atlases. */
+    bytes += (uint64_t)(renderer->static_batches[0].gpu_page_capacity + renderer->static_batches[1].gpu_page_capacity) *
+             D3D9_VBO_PAGE * sizeof(struct TRSPK_VertexD3D9);
+    for( uint32_t group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
+        bytes += (uint64_t)renderer->groups[group].gpu_capacity * sizeof(struct TRSPK_VertexD3D9);
+    bytes += (uint64_t)renderer->gpu_ibo_capacity * sizeof(uint16_t);
+    if( renderer->atlas_texture )
+        bytes += (uint64_t)renderer->atlas.stride * renderer->atlas.height;
+    if( renderer->ui_sprite_atlas_texture )
+        bytes += (uint64_t)renderer->ui_sprite_atlas.stride * renderer->ui_sprite_atlas.height;
+    *out_gpu_bytes = bytes;
+    *out_lost = renderer->reset_pending;
+}
+#endif /* TORIRS_CLIENT_MONITOR */

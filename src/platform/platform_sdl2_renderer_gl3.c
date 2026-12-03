@@ -69,6 +69,7 @@
 #include "opengl3/opengl3_2d_shaders.h"
 #include "opengl3/opengl3_sdlgl.h"
 #include "opengl3/trspk_opengl3.h"
+#include "perf/client_monitor.h"
 #include "perf/torirs_perf.h"
 #include "render/torirs_frame.h"
 #include "render/torirs_pick.h"
@@ -7530,3 +7531,68 @@ ToriPlatformSDL2_Renderer_GL3_ReadPixels(
     ToriMem_Free(ToriMem_Renderer(), fb);
     return true;
 }
+
+#if TORIRS_CLIENT_MONITOR
+/* The GL string `name`, cut to `size`; false when no context is current. */
+static bool
+gl3_monitor_string(
+    GLenum name,
+    char* out,
+    size_t size)
+{
+    char const* const value = (char const*)glGetString(name);
+    size_t len;
+
+    if( !value )
+        return false;
+    len = strlen(value);
+    if( len >= size )
+        len = size - 1;
+    memcpy(out, value, len);
+    out[len] = '\0';
+    return true;
+}
+
+void
+ToriPlatformSDL2_Renderer_GL3_MonitorInfo(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes)
+{
+    uint64_t bytes = 0;
+
+    assert(renderer);
+    assert(out_gpu);
+    assert(out_version);
+    assert(out_gpu_bytes);
+    if( !renderer->monitor_gpu[0] &&
+        gl3_monitor_string(GL_RENDERER, renderer->monitor_gpu, sizeof(renderer->monitor_gpu)) )
+        (void)gl3_monitor_string(GL_VERSION, renderer->monitor_version, sizeof(renderer->monitor_version));
+    *out_gpu = renderer->monitor_gpu[0] ? renderer->monitor_gpu : NULL;
+    *out_version = renderer->monitor_gpu[0] ? renderer->monitor_version : NULL;
+
+    /* The storage this renderer asked GL for, from the capacities it keeps to
+     * decide when to grow: each group's vertex buffer, the stage's, the
+     * shared index buffer, and the three atlases. */
+    for( uint32_t gi = 0; gi < GL3_GROUP_COUNT; gi++ )
+    {
+        struct GL3ModelGroup const* g = &renderer->groups[gi];
+        if( g->vbo_gpu && g->vbo_cpu )
+            bytes += (uint64_t)g->gpu_capacity * trspk_vbo_vertex_size(g->vbo_cpu->format);
+    }
+    if( renderer->stage_group.vbo_gpu && renderer->stage_group.vbo_cpu )
+        bytes += (uint64_t)renderer->stage_group.gpu_capacity *
+                 trspk_vbo_vertex_size(renderer->stage_group.vbo_cpu->format);
+    if( renderer->ebo )
+        bytes += (uint64_t)renderer->gpu_ibo_capacity * TORIRS_GL_INDEX_SIZE;
+    if( renderer->atlas_texture )
+        bytes += (uint64_t)renderer->atlas.width * renderer->atlas.height * 4u;
+    if( renderer->sprite_atlas_texture )
+        bytes += (uint64_t)renderer->sprite_atlas.width * renderer->sprite_atlas.height * 4u;
+    for( int i = 0; i < TRSPK_GL3_FONT_CAP; i++ )
+        if( renderer->font_slots[i].texture )
+            bytes += (uint64_t)renderer->font_slots[i].atlas_w * (uint64_t)renderer->font_slots[i].atlas_h;
+    *out_gpu_bytes = bytes;
+}
+#endif /* TORIRS_CLIENT_MONITOR */

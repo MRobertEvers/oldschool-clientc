@@ -72,6 +72,21 @@ void
 TRSPK_Renderer_ES2_Free(struct TRSPK_Renderer_ES2* renderer);
 
 /**
+ * What the client monitor reads of the renderer while the Client Settings
+ * Status page is open: the GPU and driver strings (read the first time they
+ * are asked with the context current, then kept; NULL before that) and the
+ * bytes of the GPU storage it made, from the sizes it keeps anyway -- the
+ * GPU lines of its shutdown memory report. Built only with
+ * TORIRS_CLIENT_MONITOR.
+ */
+void
+TRSPK_Renderer_ES2_MonitorInfo(
+    struct TRSPK_Renderer_ES2* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes);
+
+/**
  * Bring up the GL context and every GPU resource.
  *
  * `z_buffer` selects the depth-buffered world pass over the painter one -- the

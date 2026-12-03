@@ -1313,8 +1313,9 @@ struct App
      * (App_NoteFrameDrawn) -- drawn, not iterated: the loop runs at the
      * pacer's rate whether or not a frame is drawn, so counting iterations
      * measures the pacer, not the screen; the idle timer; and the last few
-     * frames' work (App_NoteFrameTime), which the frame-time panel averages
-     * and App_LastFrameUs reads. See perf/frame_clock.h. */
+     * 1,024 frames' work and starts (App_NoteFrameTime), which the
+     * frame-time panel averages, App_LastFrameUs reads and the Client
+     * Settings Status chart draws. See perf/frame_clock.h. */
     struct FrameClock frame_clock;
     /**
      * Render skip: the frame loop still runs input, net, the logic tick and
@@ -3871,10 +3872,17 @@ App_PumpAsync(
     struct App* app,
     int from_frame);
 
+/**
+ * Close one frame: `frame_us` is its work, with the pacing sleep excluded,
+ * and `start_us` the PlatformWindow_TicksUs it started at. Both go into the
+ * frame history (perf/frame_history.h), the one per-frame store the frame
+ * readouts and the Client Settings Status chart share.
+ */
 void
 App_NoteFrameTime(
     struct App* app,
-    uint64_t frame_us);
+    uint64_t frame_us,
+    uint64_t start_us);
 
 /**
  * Count one frame drawn -- what plugins read as `drawn_frames`, and what a
@@ -3981,6 +3989,18 @@ App_RenderSkipHullsInScene(struct App* app);
  */
 uint64_t
 App_LastFrameUs(struct App const* app);
+
+/**
+ * Open plugin `name`'s page as a click on its rail stone does, or (open 0)
+ * collapse the plugin window as its close does. The agent API's
+ * `plugin_page` verb (docs/AGENT_API.md), for a client whose window a person
+ * cannot click. 0 when no running plugin of that name has a page.
+ */
+int
+App_PluginPageOpen(
+    struct App* app,
+    char const* name,
+    int open);
 
 /**
  * Send a `::` command as if it had been typed into the chatbox.

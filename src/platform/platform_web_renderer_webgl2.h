@@ -50,6 +50,14 @@ ToriPlatformWeb_Renderer_WebGL2_NewOs235Sailing(int width, int height);
 struct ToriPlatformWeb_Renderer_WebGL2*
 ToriPlatformWeb_Renderer_WebGL2_NewOs241Tfa(int width, int height);
 
+/** The client monitor's read: TRSPK_Renderer_ES3_MonitorInfo. */
+void
+ToriPlatformWeb_Renderer_WebGL2_MonitorInfo(
+    struct ToriPlatformWeb_Renderer_WebGL2* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes);
+
 void
 ToriPlatformWeb_Renderer_WebGL2_Free(
     struct ToriPlatformWeb_Renderer_WebGL2* renderer);

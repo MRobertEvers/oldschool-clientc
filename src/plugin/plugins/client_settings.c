@@ -3,11 +3,19 @@
  * scaling and its filter, stretch, the pixel limit, the frame filter and high
  * DPI. Every row is a live control over the application's own stores.
  *
+ * Below them, the Status section: what the client is doing right now -- frame
+ * rate and a frame-time chart, the renderer and its GPU, the main thread's
+ * busy and CPU share, ToriMem's heap and largest subsystems, the process's
+ * memory, the network and audio. Free while the page is closed: the page is
+ * TOLD it was shown (on_panel_shown), arms the client monitor and a 500 ms
+ * timer then, and disarms and cancels on hidden. @see perf/client_monitor.h.
+ *
  * A pick the client refuses restates its row through Porcelain_Restate: the
  * host commits a PICK to its widget model BEFORE dispatching it, so without
  * the restatement the control keeps a value nobody could honour.
  */
 
+#include "perf/client_monitor.h"
 #include "plugin/porcelain/torirs_porcelain.h"
 #include "plugin/torirs_plugin_api.h"
 
@@ -42,6 +50,62 @@
 #define CS_HIGH_DPI_ROWS 3
 #define CS_FRAME_FILTER_ROWS 4
 
+#if TORIRS_CLIENT_MONITOR
+/* The Status section: one text per figure row, as last sampled. */
+enum CsStatusRow
+{
+    CS_ST_FPS = 0,
+    CS_ST_WORK,
+    CS_ST_RENDERER,
+    CS_ST_GPU,
+    CS_ST_DRIVER,
+    CS_ST_CONTEXT,
+    CS_ST_GPU_MEMORY,
+    CS_ST_BUSY,
+    CS_ST_HEAP,
+    CS_ST_GROUPS_A,
+    CS_ST_GROUPS_B,
+    CS_ST_GROUPS_C,
+    CS_ST_PROCESS,
+    CS_ST_JS_HEAP,
+    CS_ST_NETWORK,
+    CS_ST_AUDIO,
+    CS_ST_COUNT
+};
+/* A row's text: inside the chrome's 63 bytes, so nothing is ever cut. */
+#define CS_ST_TEXT_MAX 60
+/* The sample cadence while the page is shown. */
+#define CS_ST_SAMPLE_MS 500
+/* Frames the chart draws, newest at the right. */
+#define CS_ST_CHART_FRAMES 240
+/* Columns the chart draws at most: two rects each, so a repaint is never
+ * more than 120 column rects whatever the well's width. */
+#define CS_ST_CHART_COLUMNS 60
+/* Frames copied each sample: the whole history, for the histogram. */
+#define CS_ST_FRAMES 1024
+#define CS_ST_BINS 12
+#define CS_ST_WELL_H 64
+#define CS_ST_HIST_W 18
+
+struct ClientSettingsStatus
+{
+    /* On_panel_shown said shown and the monitor took the arm. */
+    bool armed;
+    /* The host has no monitor (UNSUPPORTED): the section is one row. */
+    bool unsupported;
+    uint64_t sample_serial;
+    uint32_t budget_us;
+    char text[CS_ST_COUNT][CS_ST_TEXT_MAX];
+    int heap_percent;
+    bool heap_bar;
+    bool browser;
+    /* The frames the chart and histogram draw, oldest first. */
+    int frames;
+    uint32_t work_us[CS_ST_FRAMES];
+    uint32_t interval_us[CS_ST_FRAMES];
+};
+#endif
+
 struct ClientSettingsState
 {
     /* What the client is doing with the scaling settings, as last described.
@@ -65,6 +129,9 @@ struct ClientSettingsState
      * with the state rather than through a file-scope pointer. */
     struct ToriRS_Api* api;
     struct Porcelain* porcelain;
+#if TORIRS_CLIENT_MONITOR
+    struct ClientSettingsStatus status;
+#endif
 };
 
 static char const* const CS_SCALE_VALUE[] = {
@@ -601,6 +668,509 @@ cs_value_row(char const* const* values, int count, int value)
     return -1;
 }
 
+/* ------------------------------------------------------------------------ */
+/* Status                                                                   */
+/* ------------------------------------------------------------------------ */
+
+#if TORIRS_CLIENT_MONITOR
+
+static char const* const CS_ST_LABEL[CS_ST_COUNT] = {
+    "Frame rate",   "Frame work", "Renderer", "GPU",     "Driver",   "Context",  "GPU memory (ours)",
+    "Busy",         "Heap (ToriMem)", "Largest", "Then", "Then", "Process", "JS heap",
+    "Network",      "Audio",
+};
+static char const* const CS_ST_KEY[CS_ST_COUNT] = {
+    "st_fps",   "st_work",  "st_renderer", "st_gpu",     "st_driver",  "st_context", "st_gpu_mem", "st_busy",
+    "st_heap",  "st_grp_a", "st_grp_b",    "st_grp_c",   "st_process", "st_js_heap", "st_net",
+    "st_audio",
+};
+#define CS_ST_CHART_KEY "st_chart"
+
+/* Why a figure has no number, in the words the row uses. */
+static char const*
+cs_status_why(int state)
+{
+    switch( state )
+    {
+    case TORIRS_MONITOR_NOT_ON_RENDERER:
+        return "n/a on this renderer";
+    case TORIRS_MONITOR_NOT_IN_BROWSER:
+        return "n/a in this browser";
+    case TORIRS_MONITOR_NOT_ON_PLATFORM:
+        return "n/a on this platform";
+    case TORIRS_MONITOR_NOT_YET:
+        return "-";
+    default:
+        assert(!"a known figure has no reason to give");
+        return "-";
+    }
+}
+
+/* Bytes as megabytes: one decimal under ten. */
+static void
+cs_status_mb(char* out, size_t size, uint64_t bytes)
+{
+    double const mb = (double)bytes / (1024.0 * 1024.0);
+    if( mb < 10.0 )
+        snprintf(out, size, "%.1f", mb);
+    else
+        snprintf(out, size, "%.0f", mb);
+}
+
+/* A rate: bytes a second under a kilobyte, where a game's idle traffic
+ * lives (a chat line is twenty bytes), kilobytes with a decimal above. */
+static void
+cs_status_rate(char* out, size_t size, uint32_t bytes_per_s)
+{
+    if( bytes_per_s < 1024u )
+        snprintf(out, size, "%u B/s", bytes_per_s);
+    else
+        snprintf(out, size, "%.1f KB/s", bytes_per_s / 1024.0);
+}
+
+/* Microseconds as milliseconds: one decimal under 100. */
+static void
+cs_status_ms(char* out, size_t size, uint32_t us)
+{
+    if( us < 100000u )
+        snprintf(out, size, "%.1f", us / 1000.0);
+    else
+        snprintf(out, size, "%u", (us + 500u) / 1000u);
+}
+
+/* `n` ToriMem subsystems from `first`, "scene 180, render 96 MB". */
+static void
+cs_status_groups(char* out, size_t size, struct ToriRS_ClientMonitor const* m, int first, int n)
+{
+    size_t used = 0;
+
+    out[0] = '\0';
+    for( int i = first; i < first + n && i < m->group_count && used < size; i++ )
+    {
+        char mb[16];
+        int wrote;
+        cs_status_mb(mb, sizeof(mb), m->groups[i].live_bytes);
+        wrote = snprintf(out + used, size - used, "%s%s %s", used ? ", " : "", m->groups[i].name, mb);
+        if( wrote < 0 || (size_t)wrote >= size - used )
+            break;
+        used += (size_t)wrote;
+    }
+    if( used == 0 )
+        snprintf(out, size, "-");
+    else if( used + 3 < size )
+        snprintf(out + used, size - used, " MB");
+}
+
+/* The sample, as the rows say it. */
+static void
+cs_status_format(struct ClientSettingsStatus* st, struct ToriRS_ClientMonitor const* m)
+{
+    char a[16];
+    char b[16];
+
+    assert(st);
+    assert(m);
+    st->budget_us = m->budget_us;
+    st->browser = m->js_heap_state != TORIRS_MONITOR_ABSENT;
+    snprintf(st->text[CS_ST_FPS], CS_ST_TEXT_MAX, "%d fps", m->fps);
+    if( m->frames > 0 )
+    {
+        /* Tenths under 100 ms; whole milliseconds above, so a boot's 2 s
+         * frame still fits the row. */
+        char avg[16];
+        char p99[16];
+        char max[16];
+        cs_status_ms(avg, sizeof(avg), m->work_mean_us);
+        cs_status_ms(p99, sizeof(p99), m->work_p99_us);
+        cs_status_ms(max, sizeof(max), m->work_max_us);
+        snprintf(st->text[CS_ST_WORK], CS_ST_TEXT_MAX, "%s avg, %s p99, %s max ms", avg, p99, max);
+    }
+    else
+        snprintf(st->text[CS_ST_WORK], CS_ST_TEXT_MAX, "-");
+    {
+        static char const* const labels[TORIRS_RENDERER_COUNT] = TORIRS_RENDERER_LABELS;
+        assert(m->renderer >= 0);
+        assert(m->renderer < TORIRS_RENDERER_COUNT);
+        snprintf(st->text[CS_ST_RENDERER], CS_ST_TEXT_MAX, "%s", labels[m->renderer]);
+    }
+    /* Each cut to what one row holds beside its label: a driver's strings run
+     * to sixty bytes and more. */
+    if( m->gpu_state == TORIRS_MONITOR_KNOWN )
+    {
+        snprintf(st->text[CS_ST_GPU], CS_ST_TEXT_MAX, "%.38s", m->gpu);
+        snprintf(st->text[CS_ST_DRIVER], CS_ST_TEXT_MAX, "%.38s", m->gpu_version);
+    }
+    else
+    {
+        snprintf(st->text[CS_ST_GPU], CS_ST_TEXT_MAX, "%s", cs_status_why(m->gpu_state));
+        snprintf(st->text[CS_ST_DRIVER], CS_ST_TEXT_MAX, "%s", cs_status_why(m->gpu_state));
+    }
+    {
+        static char const* const context[] = { "none (software)", "live", "lost", "fell back to software" };
+        assert(m->context >= 0);
+        assert(m->context < (int)(sizeof(context) / sizeof(context[0])));
+        snprintf(st->text[CS_ST_CONTEXT], CS_ST_TEXT_MAX, "%s", context[m->context]);
+    }
+    if( m->gpu_bytes_state == TORIRS_MONITOR_KNOWN )
+    {
+        cs_status_mb(a, sizeof(a), m->gpu_bytes);
+        snprintf(st->text[CS_ST_GPU_MEMORY], CS_ST_TEXT_MAX, "%s MB", a);
+    }
+    else
+        snprintf(st->text[CS_ST_GPU_MEMORY], CS_ST_TEXT_MAX, "%s", cs_status_why(m->gpu_bytes_state));
+    {
+        char busy[24];
+        char cpu[32];
+        if( m->busy_state == TORIRS_MONITOR_KNOWN )
+            snprintf(busy, sizeof(busy), "%u%%", (m->busy_permille + 5u) / 10u);
+        else
+            snprintf(busy, sizeof(busy), "%s", cs_status_why(m->busy_state));
+        if( m->cpu_state == TORIRS_MONITOR_KNOWN )
+            snprintf(cpu, sizeof(cpu), "%u%%", (m->cpu_permille + 5u) / 10u);
+        else
+            snprintf(cpu, sizeof(cpu), "%s", cs_status_why(m->cpu_state));
+        snprintf(st->text[CS_ST_BUSY], CS_ST_TEXT_MAX, "%s, CPU %s", busy, cpu);
+    }
+    cs_status_mb(a, sizeof(a), m->heap_in_use_bytes);
+    st->heap_bar = m->heap_size_state == TORIRS_MONITOR_KNOWN && m->heap_size_bytes > 0;
+    if( st->heap_bar )
+    {
+        uint64_t pct = m->heap_in_use_bytes * 100u / m->heap_size_bytes;
+        cs_status_mb(b, sizeof(b), m->heap_size_bytes);
+        snprintf(st->text[CS_ST_HEAP], CS_ST_TEXT_MAX, "%s of %s MB", a, b);
+        st->heap_percent = pct > 100u ? 100 : (int)pct;
+    }
+    else
+    {
+        /* In use, and no bar: no heap size to put it against here. */
+        snprintf(st->text[CS_ST_HEAP], CS_ST_TEXT_MAX, "%s MB (size n/a on this OS)", a);
+        st->heap_percent = 0;
+    }
+    /* Two a row: the names and figures of three do not fit the page's 320. */
+    cs_status_groups(st->text[CS_ST_GROUPS_A], CS_ST_TEXT_MAX, m, 0, 2);
+    cs_status_groups(st->text[CS_ST_GROUPS_B], CS_ST_TEXT_MAX, m, 2, 2);
+    cs_status_groups(st->text[CS_ST_GROUPS_C], CS_ST_TEXT_MAX, m, 4, 2);
+    if( m->process_state == TORIRS_MONITOR_KNOWN )
+    {
+        cs_status_mb(a, sizeof(a), m->process_bytes);
+        snprintf(st->text[CS_ST_PROCESS], CS_ST_TEXT_MAX, st->browser ? "%s MB wasm memory" : "%s MB resident", a);
+    }
+    else
+        snprintf(st->text[CS_ST_PROCESS], CS_ST_TEXT_MAX, "%s", cs_status_why(m->process_state));
+    if( m->js_heap_state == TORIRS_MONITOR_KNOWN )
+    {
+        cs_status_mb(a, sizeof(a), m->js_heap_bytes);
+        snprintf(st->text[CS_ST_JS_HEAP], CS_ST_TEXT_MAX, "%s MB", a);
+    }
+    else if( m->js_heap_state != TORIRS_MONITOR_ABSENT )
+        snprintf(st->text[CS_ST_JS_HEAP], CS_ST_TEXT_MAX, "%s", cs_status_why(m->js_heap_state));
+    if( m->net_state == TORIRS_MONITOR_KNOWN )
+    {
+        cs_status_rate(a, sizeof(a), m->net_in_bytes_per_s);
+        cs_status_rate(b, sizeof(b), m->net_out_bytes_per_s);
+        snprintf(st->text[CS_ST_NETWORK], CS_ST_TEXT_MAX, "in %s, out %s", a, b);
+    }
+    else if( m->net_state == TORIRS_MONITOR_ABSENT )
+        snprintf(st->text[CS_ST_NETWORK], CS_ST_TEXT_MAX, "no connection");
+    else
+        snprintf(st->text[CS_ST_NETWORK], CS_ST_TEXT_MAX, "%s", cs_status_why(m->net_state));
+    if( m->audio_state == TORIRS_MONITOR_KNOWN )
+        snprintf(st->text[CS_ST_AUDIO], CS_ST_TEXT_MAX, "%d voices, %d dropped, %d stolen", m->audio_voices,
+            m->audio_dropped_frames, m->audio_stolen_voices);
+    else if( m->audio_state == TORIRS_MONITOR_ABSENT )
+        snprintf(st->text[CS_ST_AUDIO], CS_ST_TEXT_MAX, "no audio");
+    else
+        snprintf(st->text[CS_ST_AUDIO], CS_ST_TEXT_MAX, "no audio device");
+}
+
+/* Every row "-" until the first sample. The two facts that decide the row
+ * SET -- a heap bar or a plain row, a JS heap row or none -- are this lane's,
+ * so they are known now rather than learnt at the first sample, which would
+ * make the first open a rebuild. The sample still has the last word. */
+static void
+cs_status_blank(struct ClientSettingsStatus* st)
+{
+    assert(st);
+    for( int i = 0; i < CS_ST_COUNT; i++ )
+        snprintf(st->text[i], CS_ST_TEXT_MAX, "-");
+#if defined(_WIN32) || defined(__APPLE__)
+    st->heap_bar = false;
+#else
+    st->heap_bar = true;
+#endif
+#if defined(__EMSCRIPTEN__)
+    st->browser = true;
+#else
+    st->browser = false;
+#endif
+}
+
+/* The 500 ms sample: the monitor, the frames, and a re-describe. Porcelain
+ * compares every row and sets only the ones that moved; the chart's paint key
+ * is the sample, so the well repaints once a sample. */
+static void
+cs_status_tick(struct ToriRS_Api* api, void* user, uint64_t elapsed_ms)
+{
+    struct ClientSettingsState* state = user;
+    struct ClientSettingsStatus* st;
+    struct ToriRS_ClientMonitor m;
+
+    (void)elapsed_ms;
+    assert(api);
+    assert(state);
+    st = &state->status;
+    assert(st->armed);
+    memset(&m, 0, sizeof(m));
+    m.struct_size = sizeof(m);
+    api->client->monitor(api, &m);
+    st->sample_serial = m.sample_serial;
+    cs_status_format(st, &m);
+    st->frames = api->client->frame_history(api, st->work_us, st->interval_us, CS_ST_FRAMES);
+    Porcelain_Note(state->porcelain, PORCELAIN_INPUT_EXPLICIT);
+}
+
+/*
+ * Shown: arm the monitor and sample now, then every 500 ms. Hidden: cancel
+ * and disarm, so a closed page leaves no timer, no twin and no sample.
+ */
+static void
+cs_on_panel_shown(struct ToriRS_Api* api, void* state_ptr, bool shown)
+{
+    struct ClientSettingsState* state = state_ptr;
+    struct ClientSettingsStatus* st;
+
+    assert(api);
+    assert(state);
+    st = &state->status;
+    if( shown && !st->armed )
+    {
+        if( api->client->monitor_arm(api, true) != TORIRS_RESULT_OK )
+        {
+            st->unsupported = true;
+            Porcelain_Note(state->porcelain, PORCELAIN_INPUT_EXPLICIT);
+            return;
+        }
+        st->armed = true;
+        cs_status_tick(api, state, 0);
+        Porcelain_EveryMs(state->porcelain, CS_ST_SAMPLE_MS, cs_status_tick, state);
+    }
+    else if( !shown && st->armed )
+    {
+        Porcelain_CancelEvery(state->porcelain, cs_status_tick, state);
+        (void)api->client->monitor_arm(api, false);
+        st->armed = false;
+    }
+}
+
+/* The colour of a frame's bar: over budget amber, over twice red. */
+static uint32_t
+cs_status_bar_rgb(uint32_t work_us, uint32_t budget_us)
+{
+    if( work_us > 2u * budget_us )
+        return 0xD0524Au;
+    if( work_us > budget_us )
+        return 0xE0A040u;
+    return 0x6FB36Fu;
+}
+
+/*
+ * The chart: the last 240 frames, right-aligned, work solid over a lighter
+ * interval behind it; the frame budget ruled across; the histogram of the
+ * whole history down the right edge on the same scale. At most 60 columns
+ * of two rects, 12 histogram rects and two lines.
+ */
+static void
+cs_status_paint(struct ToriRS_Api* api, void* user, char const* key, struct ToriRS_Graphics* draw)
+{
+    struct ClientSettingsState* state = user;
+    struct ClientSettingsStatus* st;
+    struct ToriRS_DrawContext context = { .struct_size = sizeof(context) };
+    uint32_t budget;
+    uint32_t scale;
+    uint32_t window_max = 0;
+    int w;
+    int h;
+    int chart_w;
+    int first;
+    int shown;
+    int columns;
+    int per;
+    int col_w;
+    int x0;
+    uint32_t bins[CS_ST_BINS];
+    uint32_t bin_max = 0;
+
+    (void)api;
+    (void)key;
+    assert(state);
+    assert(draw);
+    st = &state->status;
+    if( !draw->context(draw, &context) || context.bounds.width <= CS_ST_HIST_W + 8 || context.bounds.height <= 0 )
+        return;
+    w = context.bounds.width;
+    h = context.bounds.height;
+    chart_w = w - CS_ST_HIST_W - 2;
+    budget = st->budget_us > 0 ? st->budget_us : 16667u;
+    shown = st->frames < CS_ST_CHART_FRAMES ? st->frames : CS_ST_CHART_FRAMES;
+    first = st->frames - shown;
+    for( int i = first; i < st->frames; i++ )
+    {
+        if( st->work_us[i] > window_max )
+            window_max = st->work_us[i];
+        if( st->interval_us[i] > window_max )
+            window_max = st->interval_us[i];
+    }
+    /* Twice the budget, stepping to four and eight times when the window's
+     * worst frame would leave the top. */
+    scale = 2u * budget;
+    if( window_max > scale )
+        scale = 4u * budget;
+    if( window_max > scale )
+        scale = 8u * budget;
+
+    columns = chart_w < CS_ST_CHART_COLUMNS ? chart_w : CS_ST_CHART_COLUMNS;
+    per = shown > 0 ? (shown + columns - 1) / columns : 1;
+    col_w = chart_w / columns;
+    if( col_w < 1 )
+        col_w = 1;
+    x0 = chart_w - ((shown + per - 1) / per) * col_w;
+    for( int c = 0; c * per < shown; c++ )
+    {
+        uint32_t work = 0;
+        uint32_t interval = 0;
+        int bar_h;
+        int back_h;
+        for( int i = first + c * per; i < first + (c + 1) * per && i < st->frames; i++ )
+        {
+            if( st->work_us[i] > work )
+                work = st->work_us[i];
+            if( st->interval_us[i] > interval )
+                interval = st->interval_us[i];
+        }
+        back_h = (int)((uint64_t)(interval < scale ? interval : scale) * (uint64_t)h / scale);
+        bar_h = (int)((uint64_t)(work < scale ? work : scale) * (uint64_t)h / scale);
+        if( back_h > 0 )
+            draw->rect(draw, (struct ToriRS_Rect){ x0 + c * col_w, h - back_h, col_w > 1 ? col_w - 1 : 1, back_h },
+                0x46505Cu, 255);
+        if( bar_h > 0 )
+            draw->rect(draw, (struct ToriRS_Rect){ x0 + c * col_w, h - bar_h, col_w > 1 ? col_w - 1 : 1, bar_h },
+                cs_status_bar_rgb(work, budget), 255);
+    }
+    {
+        int const y = h - (int)((uint64_t)budget * (uint64_t)h / scale);
+        draw->line(draw, 0, y, chart_w, y, 0xC8C8C8u, 160);
+    }
+
+    memset(bins, 0, sizeof(bins));
+    for( int i = 0; i < st->frames; i++ )
+    {
+        uint64_t bin = (uint64_t)st->work_us[i] * CS_ST_BINS / scale;
+        if( bin >= CS_ST_BINS )
+            bin = CS_ST_BINS - 1;
+        bins[bin]++;
+    }
+    for( int b = 0; b < CS_ST_BINS; b++ )
+        if( bins[b] > bin_max )
+            bin_max = bins[b];
+    draw->line(draw, chart_w + 1, 0, chart_w + 1, h, 0x5A6470u, 255);
+    for( int b = 0; b < CS_ST_BINS && bin_max > 0; b++ )
+    {
+        int const y0 = h - (b + 1) * h / CS_ST_BINS;
+        int const y1 = h - b * h / CS_ST_BINS;
+        int const bw = (int)((uint64_t)bins[b] * CS_ST_HIST_W / bin_max);
+        uint32_t const mid_us = (uint32_t)(((uint64_t)b * 2u + 1u) * scale / (2u * CS_ST_BINS));
+        if( bw > 0 && y1 > y0 )
+            draw->rect(draw, (struct ToriRS_Rect){ chart_w + 2, y0, bw, y1 - y0 }, cs_status_bar_rgb(mid_us, budget),
+                200);
+    }
+}
+
+/* The Status rows, below the inputs. The row set never changes with the
+ * figures -- only their texts -- so a sample is setters, not a rebuild. */
+static void
+cs_status_describe(struct ToriRS_PorcelainDescribe* describe, struct ClientSettingsState* state)
+{
+    struct ClientSettingsStatus* st = &state->status;
+    struct PorcelainRow row;
+
+    memset(&row, 0, sizeof(row));
+    row.key = "st_heading";
+    row.kind = PORCELAIN_ROW_HEADING;
+    row.text = "Status";
+    Porcelain_Row(describe, &row);
+    if( st->unsupported )
+    {
+        memset(&row, 0, sizeof(row));
+        row.key = "st_none";
+        row.kind = PORCELAIN_ROW_LABEL;
+        row.text = "Client monitor not available in this host";
+        Porcelain_Row(describe, &row);
+        return;
+    }
+    for( int i = 0; i < CS_ST_COUNT; i++ )
+    {
+        if( i == CS_ST_BUSY )
+        {
+            memset(&row, 0, sizeof(row));
+            row.key = "st_main";
+            row.kind = PORCELAIN_ROW_HEADING;
+            row.text = "Main thread";
+            Porcelain_Row(describe, &row);
+        }
+        if( i == CS_ST_AUDIO )
+        {
+            memset(&row, 0, sizeof(row));
+            row.key = "st_other";
+            row.kind = PORCELAIN_ROW_HEADING;
+            row.text = "Other threads";
+            Porcelain_Row(describe, &row);
+        }
+        /* The JS heap is a browser's alone. */
+        if( i == CS_ST_JS_HEAP && !st->browser )
+            continue;
+        memset(&row, 0, sizeof(row));
+        row.key = CS_ST_KEY[i];
+        row.kind = i == CS_ST_HEAP && st->heap_bar ? PORCELAIN_ROW_PROGRESS : PORCELAIN_ROW_KEY_VALUE;
+        row.label = CS_ST_LABEL[i];
+        row.text = st->text[i];
+        row.value = i == CS_ST_HEAP ? st->heap_percent : 0;
+        Porcelain_Row(describe, &row);
+        if( i == CS_ST_WORK )
+        {
+            memset(&row, 0, sizeof(row));
+            row.key = CS_ST_CHART_KEY;
+            row.kind = PORCELAIN_ROW_CUSTOM;
+            row.height = CS_ST_WELL_H;
+            row.paint_key = st->sample_serial;
+            row.paint = cs_status_paint;
+            row.user = state;
+            Porcelain_Row(describe, &row);
+        }
+    }
+}
+
+#else /* !TORIRS_CLIENT_MONITOR */
+
+static void
+cs_status_describe(struct ToriRS_PorcelainDescribe* describe, struct ClientSettingsState* state)
+{
+    struct PorcelainRow row;
+
+    (void)state;
+    memset(&row, 0, sizeof(row));
+    row.key = "st_heading";
+    row.kind = PORCELAIN_ROW_HEADING;
+    row.text = "Status";
+    Porcelain_Row(describe, &row);
+    memset(&row, 0, sizeof(row));
+    row.key = "st_none";
+    row.kind = PORCELAIN_ROW_LABEL;
+    row.text = TORIRS_CLIENT_MONITOR_NOT_COMPILED_IN;
+    Porcelain_Row(describe, &row);
+}
+
+#endif /* TORIRS_CLIENT_MONITOR */
+
 /*
  * The page, described.
  *
@@ -812,6 +1382,8 @@ cs_describe(struct ToriRS_PorcelainDescribe* describe, void* user)
     row.kind = PORCELAIN_ROW_LABEL;
     row.text = "Interface scaling sizes the interface; the 3D world keeps its resolution.";
     Porcelain_Row(describe, &row);
+
+    cs_status_describe(describe, state);
 }
 
 static void
@@ -824,6 +1396,9 @@ cs_on_start(struct ToriRS_Api* api, void* state_ptr)
     /* An essential settings page with no layer is a page that cannot exist. */
     assert(api->porcelain);
     state->api = api;
+#if TORIRS_CLIENT_MONITOR
+    cs_status_blank(&state->status);
+#endif
     state->porcelain = Porcelain_Open(api, &TORIRS_PLUGIN_CLIENT_SETTINGS, state);
     Porcelain_Panel(state->porcelain, NULL, TORIRS_PANEL_WIDTH_DEFAULT, PORCELAIN_FACE_BOTH);
     /*
@@ -841,8 +1416,14 @@ static void
 cs_on_stop(struct ToriRS_Api* api, void* state_ptr)
 {
     struct ClientSettingsState* state = state_ptr;
-    (void)api;
+    assert(api);
     assert(state);
+#if TORIRS_CLIENT_MONITOR
+    /* Stopped with the page up: the host said hidden first, so this is only
+     * the belt to that brace. */
+    if( state->status.armed )
+        cs_on_panel_shown(api, state, false);
+#endif
     Porcelain_Close(state->porcelain);
     state->porcelain = NULL;
 }
@@ -894,6 +1475,22 @@ cs_on_ui_build(
     Porcelain_PanelBuild(state->porcelain, panel, view);
 }
 
+/* The Status chart's well: Porcelain routes the paint by key. */
+static void
+cs_on_ui_draw(
+    struct ToriRS_Api* api,
+    void* state_ptr,
+    char const* node,
+    struct ToriRS_Graphics* draw)
+{
+    struct ClientSettingsState* state = state_ptr;
+    (void)api;
+    assert(state);
+    assert(node);
+    assert(draw);
+    (void)Porcelain_PanelDraw(state->porcelain, node, draw);
+}
+
 static void
 cs_on_ui_action(
     struct ToriRS_Api* api,
@@ -922,5 +1519,9 @@ struct ToriRS_PluginDef const TORIRS_PLUGIN_CLIENT_SETTINGS = {
         .on_frame_start = cs_on_frame_start,
         .on_ui_build = cs_on_ui_build,
         .on_ui_action = cs_on_ui_action,
+        .on_ui_draw = cs_on_ui_draw,
+#if TORIRS_CLIENT_MONITOR
+        .on_panel_shown = cs_on_panel_shown,
+#endif
     },
 };

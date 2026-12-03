@@ -45,6 +45,14 @@ struct ToriPlatformWeb_Renderer_WebGL1;
 struct ToriPlatformWeb_Renderer_WebGL1*
 ToriPlatformWeb_Renderer_WebGL1_New(int width, int height);
 
+/** The client monitor's read: TRSPK_Renderer_ES2_MonitorInfo. */
+void
+ToriPlatformWeb_Renderer_WebGL1_MonitorInfo(
+    struct ToriPlatformWeb_Renderer_WebGL1* renderer,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes);
+
 void
 ToriPlatformWeb_Renderer_WebGL1_Free(
     struct ToriPlatformWeb_Renderer_WebGL1* renderer);

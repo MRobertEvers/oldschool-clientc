@@ -584,12 +584,13 @@ App_QueueContractTraceLine(
 void
 App_NoteFrameTime(
     struct App* app,
-    uint64_t frame_us)
+    uint64_t frame_us,
+    uint64_t start_us)
 {
     assert(app);
 
     PerfAudit_EndFrame(frame_us);
-    FrameTimeRing_Add(&app->frame_clock.frame_times, frame_us);
+    FrameHistory_Push(&app->frame_clock.frame_history, frame_us, start_us);
     app_rebuild_frames_note(app, frame_us);
 }
 
@@ -607,7 +608,7 @@ App_LastFrameUs(struct App const* app)
 {
     assert(app);
 
-    return FrameTimeRing_NewestUs(&app->frame_clock.frame_times);
+    return FrameHistory_NewestUs(&app->frame_clock.frame_history);
 }
 
 int

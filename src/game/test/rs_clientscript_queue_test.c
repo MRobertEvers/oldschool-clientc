@@ -1,10 +1,7 @@
 /*
- * Two small containers App used to hold inline, and the one rule in each that
- * is worth more than the container.
- *
- * The frame-time ring: a mean over the samples HELD, not over the ring. A ring
- * a third full averaged against seven zeroes reads as a client three times
- * faster than it is, which is the direction nobody investigates.
+ * A small container App used to hold inline, and the one rule in it that is
+ * worth more than the container. (The frame-time ring that shared this file
+ * is the frame history now: perf/test/frame_history_test.c.)
  *
  * The clientscript queue: a flush that is RE-ENTRANT. Dispatching a held
  * payload can push another -- CC_TRIGGEROP's queue drain reaches this path --
@@ -16,7 +13,6 @@
  *   make -C src test-clientscript-queue
  */
 #include "game/rs_clientscript_queue.h"
-#include "perf/frame_time_ring.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -34,118 +30,6 @@ static int g_failures;
             g_failures++;                                                                          \
         }                                                                                          \
     } while( 0 )
-
-/* ---------------------------------------------------------------- ring */
-
-static void
-test_the_ring_is_empty_before_it_is_used(void)
-{
-    struct FrameTimeRing ring;
-
-    printf("TEST: an unused frame-time ring reads as nothing, not as zero\n");
-
-    FrameTimeRing_Reset(&ring);
-    CHECK(FrameTimeRing_NewestUs(&ring) == 0, "a fresh ring claimed a newest sample");
-    CHECK(FrameTimeRing_MeanUs(&ring) == 0, "a fresh ring claimed a mean");
-}
-
-static void
-test_the_mean_is_over_the_samples_held(void)
-{
-    struct FrameTimeRing ring;
-
-    printf("TEST: the mean is over what is held, not over the ring\n");
-
-    /*
-     * Three samples in a ring of ten. Averaged over the ring the answer is
-     * 3000 -- a client reading three times faster than it is, in the direction
-     * nobody investigates. Averaged over what is held it is 10000.
-     */
-    FrameTimeRing_Reset(&ring);
-    FrameTimeRing_Add(&ring, 9000);
-    FrameTimeRing_Add(&ring, 10000);
-    FrameTimeRing_Add(&ring, 11000);
-    CHECK(FrameTimeRing_MeanUs(&ring) == 10000, "the mean is %u, not 10000",
-        FrameTimeRing_MeanUs(&ring));
-    CHECK(FrameTimeRing_NewestUs(&ring) == 11000, "the newest sample is not the last added");
-}
-
-static void
-test_the_ring_forgets_the_oldest(void)
-{
-    struct FrameTimeRing ring;
-    int i;
-
-    printf("TEST: the ring holds the last N frames and no more\n");
-
-    FrameTimeRing_Reset(&ring);
-    /* Ten slow frames, then ten fast ones. A readout that is meant to move
-     * while you watch it must not still be carrying the slow ones. */
-    for( i = 0; i < FRAME_TIME_RING_SAMPLES; i++ )
-        FrameTimeRing_Add(&ring, 100000);
-    CHECK(FrameTimeRing_MeanUs(&ring) == 100000, "the slow run does not read as slow");
-    for( i = 0; i < FRAME_TIME_RING_SAMPLES; i++ )
-        FrameTimeRing_Add(&ring, 1000);
-    CHECK(FrameTimeRing_MeanUs(&ring) == 1000, "a slow frame outlived the ring: mean %u",
-        FrameTimeRing_MeanUs(&ring));
-
-    /* And one slow frame among nine fast ones moves the mean by its SHARE and
-     * not by more -- this is an average, not a high-water mark. A 101 ms frame
-     * next to nine 1 ms ones reads as 11 ms, which is the arithmetic written
-     * out rather than a number to trust. */
-    FrameTimeRing_Add(&ring, 101000);
-    CHECK(
-        FrameTimeRing_MeanUs(&ring) ==
-            (101000 + 1000 * (FRAME_TIME_RING_SAMPLES - 1)) / FRAME_TIME_RING_SAMPLES,
-        "one slow frame in ten moved the mean to %u", FrameTimeRing_MeanUs(&ring));
-    CHECK(FrameTimeRing_MeanUs(&ring) == 11000, "and that arithmetic is not 11000");
-}
-
-static void
-test_the_newest_wraps_with_the_head(void)
-{
-    struct FrameTimeRing ring;
-    int i;
-
-    printf("TEST: the newest sample is found across the wrap\n");
-
-    /*
-     * `head` is where the NEXT sample lands, so the newest is the slot before
-     * it -- and at a wrap that is the LAST slot, not slot -1. Read the wrong
-     * way the readout shows the oldest frame in the ring exactly once every
-     * ten frames, which reads as a periodic stutter that is not there.
-     */
-    FrameTimeRing_Reset(&ring);
-    for( i = 0; i < FRAME_TIME_RING_SAMPLES; i++ )
-        FrameTimeRing_Add(&ring, (uint64_t)(1000 + i));
-    CHECK(FrameTimeRing_NewestUs(&ring) == 1000 + FRAME_TIME_RING_SAMPLES - 1,
-        "the newest across the wrap is %u", FrameTimeRing_NewestUs(&ring));
-
-    FrameTimeRing_Add(&ring, 7777);
-    CHECK(FrameTimeRing_NewestUs(&ring) == 7777, "the first sample after the wrap was lost");
-}
-
-static void
-test_an_enormous_frame_saturates(void)
-{
-    struct FrameTimeRing ring;
-
-    printf("TEST: a frame longer than the counter saturates rather than wrapping\n");
-
-    /*
-     * A wrapped sample makes the single worst frame of a session read as the
-     * best one. Saturating keeps it the worst, which is the only answer that
-     * is useful.
-     */
-    FrameTimeRing_Reset(&ring);
-    FrameTimeRing_Add(&ring, (uint64_t)UINT32_MAX + 1000);
-    CHECK(FrameTimeRing_NewestUs(&ring) == UINT32_MAX, "an enormous frame read as %u",
-        FrameTimeRing_NewestUs(&ring));
-
-    FrameTimeRing_Reset(&ring);
-    FrameTimeRing_Add(&ring, UINT32_MAX);
-    CHECK(FrameTimeRing_NewestUs(&ring) == UINT32_MAX, "the largest exact value was clamped");
-}
 
 /* --------------------------------------------------------------- queue */
 
@@ -388,11 +272,6 @@ test_the_backstop_measures_the_oldest(void)
 int
 main(void)
 {
-    test_the_ring_is_empty_before_it_is_used();
-    test_the_mean_is_over_the_samples_held();
-    test_the_ring_forgets_the_oldest();
-    test_the_newest_wraps_with_the_head();
-    test_an_enormous_frame_saturates();
 
     test_an_empty_queue();
     test_payloads_come_out_in_the_order_they_went_in();

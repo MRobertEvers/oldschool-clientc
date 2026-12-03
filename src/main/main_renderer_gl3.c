@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "plugin/torirs_plugin_api.h"
 #if defined(TORIRS_HAVE_GL3)
 /* The OpenGL 3 back end: ToriPlatformSDL2_Renderer_GL3 on the client's frame. */
 static int
@@ -182,6 +183,25 @@ gl3_present_frame(
     App_DrawComplete(p->app, capture_from_gl3, gl3);
 }
 
+#if TORIRS_CLIENT_MONITOR
+static void
+gl3_monitor(
+    struct MainHost* host,
+    struct ClientMonitorHostSample* out)
+{
+    assert(host);
+    assert(host->renderer.gl3);
+    assert(out);
+    ToriPlatformSDL2_Renderer_GL3_MonitorInfo(host->renderer.gl3, &out->gpu, &out->gpu_version, &out->gpu_bytes);
+    /* A desktop GL context is not lost from under a running client; its
+     * renderer keeps no such state, so it is the context that drew. */
+    out->context = TORIRS_MONITOR_CONTEXT_LIVE;
+    /* Until a sample lands on a frame with the context current. */
+    out->gpu_state = out->gpu ? TORIRS_MONITOR_KNOWN : TORIRS_MONITOR_NOT_YET;
+    out->gpu_bytes_state = TORIRS_MONITOR_KNOWN;
+}
+#endif
+
 struct MainRendererBackend const MainRenderer_GL3 = {
     .name = "gl3",
     .kinds = TORIRS_RENDERER_KIND_BIT(TORIRS_RENDERER_KIND_OPENGL3) |
@@ -196,6 +216,7 @@ struct MainRendererBackend const MainRenderer_GL3 = {
     .present_frame = gl3_present_frame,
     .present_retained = NULL,
     .learn_held_frame = NULL,
+    .monitor = MAIN_RENDERER_MONITOR(gl3_monitor),
 };
 
 #endif /* TORIRS_HAVE_GL3 */

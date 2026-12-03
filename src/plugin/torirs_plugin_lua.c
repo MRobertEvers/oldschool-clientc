@@ -97,6 +97,7 @@ enum LuaHandler
     LUA_ON_SCRIPT_PRE,
     LUA_ON_SCRIPT_POST,
     LUA_ON_COMMAND,
+    LUA_ON_PANEL_SHOWN,
     LUA_HANDLER_COUNT
 };
 
@@ -137,6 +138,7 @@ static char const* const LUA_HANDLER_NAMES[LUA_HANDLER_COUNT] = {
     "on_script_pre",
     "on_script_post",
     "on_command",
+    "on_panel_shown",
 };
 
 struct LuaCallbackScope
@@ -2564,6 +2566,60 @@ static int lua_client_worldmap_jump(lua_State* L)
     struct ToriRS_Api* a=lua_current_api(L);
     lua_push_result(L,a->client->worldmap_jump(a,(int)luaL_checkinteger(L,1),(int)luaL_checkinteger(L,2),(int)luaL_optinteger(L,3,0)));return 2;
 }
+/* The client monitor (ToriRS_ClientApi::monitor_arm / monitor /
+ * frame_history): the C struct as a table, its states as their enum numbers. */
+static int lua_client_monitor_arm(lua_State* L)
+{
+    struct ToriRS_Api* a=lua_current_api(L);
+    luaL_checktype(L,1,LUA_TBOOLEAN);
+    lua_push_result(L,a->client->monitor_arm(a,lua_toboolean(L,1)!=0));return 2;
+}
+static int lua_client_monitor(lua_State* L)
+{
+    struct ToriRS_Api* a=lua_current_api(L);
+    struct ToriRS_ClientMonitor m;
+    memset(&m,0,sizeof(m));
+    m.struct_size=sizeof(m);
+    a->client->monitor(a,&m);
+    lua_createtable(L,0,36);
+#define LUA_MON_INT(field) (lua_pushinteger(L,(lua_Integer)m.field),lua_setfield(L,-2,#field))
+    LUA_MON_INT(sample_serial);LUA_MON_INT(fps);LUA_MON_INT(budget_us);LUA_MON_INT(frames);
+    LUA_MON_INT(work_mean_us);LUA_MON_INT(work_p99_us);LUA_MON_INT(work_max_us);LUA_MON_INT(interval_mean_us);
+    LUA_MON_INT(renderer);LUA_MON_INT(context);LUA_MON_INT(gpu_state);LUA_MON_INT(gpu_bytes_state);LUA_MON_INT(gpu_bytes);
+    LUA_MON_INT(busy_state);LUA_MON_INT(busy_permille);LUA_MON_INT(cpu_state);LUA_MON_INT(cpu_permille);
+    LUA_MON_INT(heap_in_use_bytes);LUA_MON_INT(heap_size_state);LUA_MON_INT(heap_size_bytes);
+    LUA_MON_INT(process_state);LUA_MON_INT(process_bytes);LUA_MON_INT(js_heap_state);LUA_MON_INT(js_heap_bytes);
+    LUA_MON_INT(net_state);LUA_MON_INT(net_in_bytes_per_s);LUA_MON_INT(net_out_bytes_per_s);
+    LUA_MON_INT(audio_state);LUA_MON_INT(audio_voices);LUA_MON_INT(audio_dropped_frames);LUA_MON_INT(audio_stolen_voices);
+#undef LUA_MON_INT
+    lua_pushstring(L,m.gpu);lua_setfield(L,-2,"gpu");
+    lua_pushstring(L,m.gpu_version);lua_setfield(L,-2,"gpu_version");
+    lua_createtable(L,m.group_count,0);
+    for( int i=0;i<m.group_count;i++ )
+    {
+        lua_createtable(L,0,2);
+        lua_pushstring(L,m.groups[i].name);lua_setfield(L,-2,"name");
+        lua_pushinteger(L,(lua_Integer)m.groups[i].live_bytes);lua_setfield(L,-2,"live_bytes");
+        lua_rawseti(L,-2,i+1);
+    }
+    lua_setfield(L,-2,"groups");
+    return 1;
+}
+static int lua_client_frame_history(lua_State* L)
+{
+    struct ToriRS_Api* a=lua_current_api(L);
+    uint32_t work[1024];
+    uint32_t interval[1024];
+    lua_Integer const capacity=luaL_optinteger(L,1,240);
+    int n;
+    luaL_argcheck(L,capacity>0&&capacity<=1024,1,"capacity is 1..1024");
+    n=a->client->frame_history(a,work,interval,(int)capacity);
+    lua_createtable(L,n,0);
+    for( int i=0;i<n;i++ ){ lua_pushinteger(L,(lua_Integer)work[i]);lua_rawseti(L,-2,i+1); }
+    lua_createtable(L,n,0);
+    for( int i=0;i<n;i++ ){ lua_pushinteger(L,(lua_Integer)interval[i]);lua_rawseti(L,-2,i+1); }
+    return 2;
+}
 static int lua_cache_loc_def(lua_State* L)
 {
     struct ToriRS_Api* a=lua_current_api(L);int id=(int)luaL_checkinteger(L,1);struct ToriRS_LocDef def;
@@ -4507,7 +4563,9 @@ static struct LuaFn const LUA_CLIENT_FNS[] = {
     {"feature_set",lua_client_feature_set},{"world_cycle",lua_client_world_cycle},
     {"datestamp",lua_client_datestamp},{"setting_color",lua_client_setting_color},
     {"memory_bytes",lua_client_memory_bytes},{"disable_self",lua_client_disable_self},
-    {"open_url",lua_client_open_url},{"worldmap_jump",lua_client_worldmap_jump},{NULL,NULL}
+    {"open_url",lua_client_open_url},{"worldmap_jump",lua_client_worldmap_jump},
+    {"monitor_arm",lua_client_monitor_arm},{"monitor",lua_client_monitor},{"frame_history",lua_client_frame_history},
+    {NULL,NULL}
 };
 static struct LuaFn const LUA_GAME_FNS[] = {
     {"skill",lua_game_skill},{"run_energy",lua_game_run_energy},{"inventory_size",lua_game_inventory_size},
@@ -5455,6 +5513,7 @@ static void lua_cb_draw_canvas(struct ToriRS_Api*a,void*state,struct ToriRS_Grap
 static void lua_cb_ui_build(struct ToriRS_Api*a,void*state,struct ToriRS_PanelBuilder*p,int view){(void)state;struct LuaScript*s=lua_script_for_api(a);if(lua_call_begin(s,a,LUA_ON_UI_BUILD)){s->cur_panel=p;lua_rawgeti(s->L,LUA_REGISTRYINDEX,s->panel_builder_ref);lua_pushstring(s->L,view==TORIRS_PANEL_VIEW_SETTINGS?"settings":"page");lua_call_end(s,LUA_ON_UI_BUILD,3,false);}}
 static void lua_cb_ui_action(struct ToriRS_Api*a,void*state,struct ToriRS_PanelActionEvent const*e){(void)state;struct LuaScript*s=lua_script_for_api(a);if(lua_call_begin(s,a,LUA_ON_UI_ACTION)){lua_push_panel_action(s->L,e);lua_call_end(s,LUA_ON_UI_ACTION,2,false);}}
 static void lua_cb_ui_draw(struct ToriRS_Api*a,void*state,char const*node,struct ToriRS_Graphics*d){(void)state;struct LuaScript*s=lua_script_for_api(a);if(lua_call_begin(s,a,LUA_ON_UI_DRAW)){s->cur_draw=d;lua_pushstring(s->L,node?node:"");lua_rawgeti(s->L,LUA_REGISTRYINDEX,s->draw_ref);lua_call_end(s,LUA_ON_UI_DRAW,3,false);}}
+static void lua_cb_panel_shown(struct ToriRS_Api*a,void*state,bool shown){(void)state;struct LuaScript*s=lua_script_for_api(a);if(lua_call_begin(s,a,LUA_ON_PANEL_SHOWN)){lua_pushboolean(s->L,shown);lua_call_end(s,LUA_ON_PANEL_SHOWN,2,false);}}
 static void lua_cb_ui_layout(struct ToriRS_Api*a,void*state,struct ToriRS_PanelLayoutEvent const*e){(void)state;struct LuaScript*s=lua_script_for_api(a);if(lua_call_begin(s,a,LUA_ON_UI_LAYOUT)){lua_push_panel_layout(s->L,e);lua_call_end(s,LUA_ON_UI_LAYOUT,2,false);}}
 
 /* ------------------------------------------------------- script lifecycle */
@@ -5741,6 +5800,8 @@ lua_parse_definition(lua_State* L)
         script->def.callbacks.on_script_post = lua_cb_script_post;
     if( script->handler_ref[LUA_ON_COMMAND] != LUA_NOREF )
         script->def.callbacks.on_command = lua_cb_command;
+    if( script->handler_ref[LUA_ON_PANEL_SHOWN] != LUA_NOREF )
+        script->def.callbacks.on_panel_shown = lua_cb_panel_shown;
     return 0;
 }
 

@@ -150,6 +150,8 @@ test-feature-flags
 test-flat-tri-asm
 test-font-markup
 test-frame-clock
+test-frame-history
+test-client-monitor
 test-frame-entity-overlay-sprite
 test-frame-flat
 test-frame-modifiers

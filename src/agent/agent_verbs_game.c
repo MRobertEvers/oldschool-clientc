@@ -37,6 +37,9 @@
 #include "game/rs_chat.h"
 #include "input/torirs_input.h"
 #include "net/net.h"
+#include "perf/client_monitor.h"
+#include "plugin/porcelain/torirs_porcelain.h"
+#include "plugin/torirs_plugin_host.h"
 #include "ui/uitree.h"
 #include "ui/uitree_role.h"
 #include "world/world.h"
@@ -732,7 +735,106 @@ verb_npc_click(struct AgentCtx* ctx)
     return AGENT_VERB_PENDING;
 }
 
+/*
+ * A plugin's page: open it as its rail stone does, close the plugin window as
+ * its close does, and read the page's rows as the plugin host holds them --
+ * the model every presenter (the in-canvas page, the macOS rail, the
+ * browser's DOM) draws from. A hidden window has no rail to click, and the
+ * `ui` verb reads the developer chrome, not this.
+ */
+static enum AgentVerbResult
+verb_plugin_page(struct AgentCtx* ctx)
+{
+    struct App* app = ctx->app;
+    struct AgentJsonWriter* out;
+    char const* name = NULL;
+    int open = -1;
+    int active;
+    int shown;
+    uint32_t generation;
+
+    if( Agent_ArgString(ctx, "name", &name) < 0 || Agent_ArgBool(ctx, "open", &open) < 0 )
+        return AGENT_VERB_DONE;
+    if( !app->plugins )
+    {
+        Agent_ReplyError(ctx, "this client runs no plugins");
+        return AGENT_VERB_DONE;
+    }
+    if( open >= 0 )
+    {
+        if( !name )
+        {
+            Agent_ReplyError(ctx, "\"open\" needs \"name\": the plugin id whose page to open (\"client-settings\")");
+            return AGENT_VERB_DONE;
+        }
+        if( !App_PluginPageOpen(app, name, open) )
+        {
+            char pages[256];
+            size_t used = 0;
+            pages[0] = '\0';
+            for( int i = 0; i < PluginHost_Count(app->plugins) && used < sizeof(pages); i++ )
+                if( PluginHost_PanelHasPage(app->plugins, i) )
+                {
+                    int const wrote = snprintf(pages + used, sizeof(pages) - used, "%s%s", used ? ", " : "",
+                        PluginHost_Name(app->plugins, i));
+                    if( wrote < 0 )
+                        break;
+                    used += (size_t)wrote;
+                }
+            Agent_ReplyError(ctx, "no running plugin \"%s\" has a page; these do: %s", name,
+                used ? pages : "none");
+            return AGENT_VERB_DONE;
+        }
+    }
+
+    active = PluginHost_PanelActive(app->plugins);
+    shown = PluginHost_PanelShownPlugin(app->plugins);
+    generation = PluginHost_PanelSelectionGeneration(app->plugins);
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KInt(out, "frame", ctx->frame);
+    AgentJsonW_KStr(out, "active", active >= 0 ? PluginHost_Name(app->plugins, active) : "");
+    /* What on_panel_shown last said: the page a plugin was told is up. */
+    AgentJsonW_KStr(out, "shown", shown >= 0 ? PluginHost_Name(app->plugins, shown) : "");
+    AgentJsonW_KInt(out, "monitor_armed", ClientMonitor_Armed());
+#if TORIRS_CLIENT_MONITOR
+    /* The transport's ops: "plain" is its own kind's table, "twin" the
+     * monitor's counting one. */
+    {
+        int const transport = ClientMonitor_TransportState();
+        AgentJsonW_KStr(out, "transport_ops", transport < 0 ? "none" : transport ? "twin" : "plain");
+    }
+#endif
+    if( name )
+    {
+        struct Porcelain* const handle = Porcelain_HandleForTesting(name);
+        if( handle )
+            AgentJsonW_KInt(out, "timers", Porcelain_TimerCount(handle));
+    }
+    AgentJsonW_Key(out, "rows");
+    AgentJsonW_ArrBegin(out);
+    for( int i = 0; active >= 0 && i < PluginHost_PanelWidgetCount(app->plugins, generation); i++ )
+    {
+        struct ToriRS_PanelWidget const* w = PluginHost_PanelWidgetAt(app->plugins, generation, i);
+        AgentJsonW_ObjBegin(out);
+        AgentJsonW_KStr(out, "id", w->id);
+        AgentJsonW_KInt(out, "kind", w->kind);
+        if( w->label[0] )
+            AgentJsonW_KStr(out, "label", w->label);
+        if( w->text[0] )
+            AgentJsonW_KStr(out, "text", w->text);
+        if( w->value )
+            AgentJsonW_KInt(out, "value", w->value);
+        AgentJsonW_ObjEnd(out);
+    }
+    AgentJsonW_ArrEnd(out);
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
+}
+
 const struct AgentVerb g_agent_verbs_game[] = {
+    { "plugin_page", "name open", 0, verb_plugin_page,
+        "A plugin's page as data: open it (name, open=true) as its rail stone does, close the plugin window "
+        "(open=false), and read the rows the page holds now; a page opened this frame fills in a frame later." },
     { "game", "chat_lines", 0, verb_game,
         "The game as a player reads it: logged in, the local player's tile and whether it is in a map instance, the "
         "right-click menu, the last chat lines, a dialogue's options, and the page of dialogue showing." },

@@ -1054,7 +1054,7 @@ NetTransport_NewEmbed(int default_port, char const* rev_name)
     struct NetTransportEmbed* self = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*self));
 
     (void)default_port; /* nothing to bind, nothing to dial */
-    self->base.vtable = &k_embed_vtable;
+    NetTransport_Init(&self->base, &k_embed_vtable);
     self->rev_name = rev_name;
     self->last_status = -1;
     self->poll_clock_ms = embed_poll_clock_ms();

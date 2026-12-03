@@ -6,6 +6,7 @@
 #include "revconfig/revconfig.h"
 #include "ui/uitree_minimenu.h"
 
+#include "perf/client_monitor.h"
 #include "perf_audit.h"
 #include <assert.h>
 #include <inttypes.h>
@@ -75,6 +76,8 @@ enum PluginCallbackKind
     PLUGIN_CALLBACK_SCRIPT_POST,
     /* A "::" command before it is sent: consumable. */
     PLUGIN_CALLBACK_COMMAND,
+    /* The plugin's page was shown or hidden (on_panel_shown). */
+    PLUGIN_CALLBACK_PANEL_SHOWN,
     PLUGIN_CALLBACK_COUNT
 };
 
@@ -213,6 +216,10 @@ struct PluginContext
      * restate it.
      */
     bool refused;
+    /* It armed the client monitor and has not disarmed it: the host disarms
+     * it at teardown, so a plugin that stops with its page up leaves the
+     * plain transport behind. */
+    bool monitor_armed;
     /* Overlay items pushed this frame, against TORIRS_PLUGIN_DRAW_BUDGET. */
     int draw_used;
     bool draw_clipped;
@@ -668,6 +675,10 @@ struct ToriRS_PluginHost
     int panel_size_class;
     bool panel_visible;
     bool panel_game_visible;
+    /* The plugin last told its page is shown (on_panel_shown), or -1. Its own
+     * number and not panel_visible, which several paths clear without a
+     * callback: this is what makes every shown answered by one hidden. */
+    int panel_shown_plugin;
     /*
      * The reader's place in the active page, and a plugin's request to move it.
      *
@@ -1905,6 +1916,57 @@ api_open_url(
     if( !plugin_url_valid(url) )
         return TORIRS_RESULT_INVALID;
     return (enum ToriRS_Result)ctx->host->engine.open_url(ctx->host->engine.user, url);
+}
+
+/*
+ * The client monitor, for the Client Settings Status page. Arming is per
+ * plugin and idempotent, so the engine's reader count is the number of
+ * plugins that asked, whatever order their shown and hidden arrive in.
+ */
+static enum ToriRS_Result
+api_client_monitor_arm(
+    struct PluginContext* ctx,
+    bool on)
+{
+    assert(ctx);
+    if( !ctx->host->engine.client_monitor_arm )
+        return TORIRS_RESULT_UNSUPPORTED;
+    if( ctx->monitor_armed != on )
+    {
+        ctx->monitor_armed = on;
+        ctx->host->engine.client_monitor_arm(ctx->host->engine.user, on);
+    }
+    return TORIRS_RESULT_OK;
+}
+
+static void
+api_client_monitor(
+    struct PluginContext* ctx,
+    struct ToriRS_ClientMonitor* out)
+{
+    assert(ctx);
+    assert(out);
+    /* Only an armed reader samples: the rates are counted by what arming
+     * swapped in. */
+    assert(ctx->monitor_armed);
+    assert(ctx->host->engine.client_monitor);
+    ctx->host->engine.client_monitor(ctx->host->engine.user, out);
+}
+
+static int
+api_client_frame_history(
+    struct PluginContext* ctx,
+    uint32_t* out_work_us,
+    uint32_t* out_interval_us,
+    int capacity)
+{
+    assert(ctx);
+    assert(out_work_us);
+    assert(out_interval_us);
+    assert(capacity > 0);
+    assert(ctx->monitor_armed);
+    assert(ctx->host->engine.client_frame_history);
+    return ctx->host->engine.client_frame_history(ctx->host->engine.user, out_work_us, out_interval_us, capacity);
 }
 
 static enum ToriRS_Result
@@ -4729,6 +4791,50 @@ api_panel_invalidate(
     ctx->host->panel_invalidated[slot] = true;
 }
 
+/*
+ * on_panel_shown: the page's plugin is told when its page is shown and when it
+ * is hidden, at the transitions this file already makes and nowhere else -- a
+ * page that arms a timer on shown is then free while it is closed, because
+ * nothing on the frame path asks whether it is up. A build without the client
+ * monitor (TORIRS_CLIENT_MONITOR=0) has no such event: both are empty.
+ */
+#if TORIRS_CLIENT_MONITOR
+static void
+plugin_panel_tell_shown(
+    struct ToriRS_PluginHost* host,
+    int plugin,
+    bool shown)
+{
+    assert(host);
+    assert(plugin >= 0);
+    plugin_dispatch_one(host, plugin, PLUGIN_CALLBACK_PANEL_SHOWN, &shown);
+}
+#else
+static inline void
+plugin_panel_tell_shown(
+    struct ToriRS_PluginHost* host,
+    int plugin,
+    bool shown)
+{
+    (void)host;
+    (void)plugin;
+    (void)shown;
+}
+#endif
+
+/* The page told shown, told it is hidden; nothing when none was. */
+static void
+plugin_panel_hide_shown(struct ToriRS_PluginHost* host)
+{
+    int const plugin = host->panel_shown_plugin;
+
+    assert(host);
+    if( plugin < 0 )
+        return;
+    host->panel_shown_plugin = -1;
+    plugin_panel_tell_shown(host, plugin, false);
+}
+
 /** Leave the mounted page before its plugin stops or another page replaces
  * it. The invisible event is delivered while the old model still exists, and
  * the model is gone before this returns. */
@@ -4759,6 +4865,7 @@ plugin_panel_deactivate(struct ToriRS_PluginHost* host)
         plugin_dispatch_one(host, old, PLUGIN_CALLBACK_PANEL_LAYOUT, &ev);
         host->panel_transitioning--;
     }
+    plugin_panel_hide_shown(host);
 
     /* A callback above may have torn itself down and completed these steps. */
     if( host->panel_active == old )
@@ -4789,6 +4896,7 @@ plugin_panel_unregister(
     {
         if( host->panel_transitioning )
         {
+            plugin_panel_hide_shown(host);
             plugin_panel_clear_model(host);
             host->panel_active = -1;
             host->panel_needs_build = false;
@@ -6045,6 +6153,7 @@ PluginHost_New(struct ToriRS_PluginEngine const* engine)
     host->dispatch_event = -1;
     host->panel_active = -1;
     host->panel_last_selected = -1;
+    host->panel_shown_plugin = -1;
     /* Zero is the invalid/stale sentinel carried by queued presenter work. */
     host->panel_selection_generation = 1;
     host->panel_registry_revision = 1;
@@ -6764,6 +6873,8 @@ plugin_v2_has_event_callback(
         return def->callbacks.on_script_post != NULL;
     case PLUGIN_CALLBACK_COMMAND:
         return def->callbacks.on_command != NULL;
+    case PLUGIN_CALLBACK_PANEL_SHOWN:
+        return def->callbacks.on_panel_shown != NULL;
     default:
         return 0;
     }
@@ -6943,6 +7054,9 @@ plugin_v2_event(
     }
     case PLUGIN_CALLBACK_PANEL_LAYOUT:
         v2->definition->callbacks.on_ui_layout(api, state, event);
+        break;
+    case PLUGIN_CALLBACK_PANEL_SHOWN:
+        v2->definition->callbacks.on_panel_shown(api, state, *(bool const*)event);
         break;
     default:
         assert(!"unmapped v2 callback event");
@@ -7267,6 +7381,10 @@ plugin_teardown(
                 &ctx->v2->runtime.api, ctx->v2->state);
         host->dispatching = -1;
         host->dispatch_event = -1;
+        /* A plugin that stopped armed is disarmed here: whatever it did not
+         * undo, the monitor's twin does not outlive it. */
+        if( ctx->monitor_armed )
+            (void)api_client_monitor_arm(ctx, false);
         /* on_stop observes the plugin as live. From this point onward no
          * direct retained-state notifier may target it: v2 shutdown frees
          * state and clears the runtime before the resource cleanup below. */
@@ -9150,6 +9268,13 @@ PluginHost_PanelSelectionGeneration(struct ToriRS_PluginHost const* host)
 }
 
 int
+PluginHost_PanelShownPlugin(struct ToriRS_PluginHost const* host)
+{
+    assert(host);
+    return host->panel_shown_plugin;
+}
+
+int
 PluginHost_PanelSelect(
     struct ToriRS_PluginHost* host,
     int plugin_index)
@@ -9367,6 +9492,17 @@ PluginHost_PanelLayout(
     ev.game_visible = game_visible;
     ev.selection_generation = selection_generation;
     plugin_dispatch_one(host, plugin, PLUGIN_CALLBACK_PANEL_LAYOUT, &ev);
+    /* Shown: once per page, on the first layout that presents it; hidden on a
+     * layout that says it no longer is. Every frame that publishes an
+     * unchanged layout left above. */
+    if( visible && host->panel_shown_plugin != plugin && host->panel_active == plugin )
+    {
+        plugin_panel_hide_shown(host);
+        host->panel_shown_plugin = plugin;
+        plugin_panel_tell_shown(host, plugin, true);
+    }
+    else if( !visible && host->panel_shown_plugin == plugin )
+        plugin_panel_hide_shown(host);
     return 1;
 }
 

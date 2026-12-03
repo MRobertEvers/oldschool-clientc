@@ -1355,6 +1355,131 @@ struct ToriRS_CacheApi
  *  varcs sit far below this. */
 #define TORIRS_VARC_ID_MAX 32768
 
+/*
+ * The client monitor: what the Client Settings Status section reads.
+ *
+ * One sample of the client, taken only when a plugin asks
+ * (ToriRS_ClientApi::monitor) and only while it has the monitor ARMED
+ * (::monitor_arm). Arming swaps in the measuring versions of the few figures
+ * that have no free source (the network transport's counting twin); disarming
+ * swaps the plain ones back. A client whose page is closed runs none of it.
+ *
+ * Every figure carries a state, and a figure that was not measured says WHY
+ * rather than reading 0: a 0 in place of "not measured" is a lie a person
+ * acts on. @see enum ToriRS_MonitorFigure.
+ *
+ * Versioned by struct_size: a host fills what it knows of a caller's size.
+ */
+enum ToriRS_MonitorFigure
+{
+    /** No such figure on this platform at all: the row is left off. */
+    TORIRS_MONITOR_ABSENT = 0,
+    TORIRS_MONITOR_KNOWN,
+    /** "n/a on this renderer": Soft3D has no GPU, a renderer keeps no size. */
+    TORIRS_MONITOR_NOT_ON_RENDERER,
+    /** "n/a in this browser": performance.memory outside Chromium. */
+    TORIRS_MONITOR_NOT_IN_BROWSER,
+    /** "n/a on this platform": no thread clock in a browser. */
+    TORIRS_MONITOR_NOT_ON_PLATFORM,
+    /** Not yet: a rate needs two samples, and this is the first since arming. */
+    TORIRS_MONITOR_NOT_YET,
+};
+
+/** What the renderer's context is doing. */
+enum ToriRS_MonitorContext
+{
+    /** A software renderer that was asked for: there is no context. */
+    TORIRS_MONITOR_CONTEXT_NONE = 0,
+    TORIRS_MONITOR_CONTEXT_LIVE,
+    TORIRS_MONITOR_CONTEXT_LOST,
+    /** Software drawing because the GPU renderer asked for could not start. */
+    TORIRS_MONITOR_CONTEXT_FELL_BACK,
+};
+
+#define TORIRS_MONITOR_TEXT_MAX 64
+/** ToriMem subsystems reported, largest first. */
+#define TORIRS_MONITOR_GROUPS 6
+#define TORIRS_MONITOR_GROUP_NAME_MAX 16
+
+struct ToriRS_MonitorGroup
+{
+    char name[TORIRS_MONITOR_GROUP_NAME_MAX];
+    /** Live bytes of the group and everything under it. */
+    uint64_t live_bytes;
+};
+
+struct ToriRS_ClientMonitor
+{
+    uint32_t struct_size;
+    /** Samples taken since boot: what a chart keys its repaint on. */
+    uint64_t sample_serial;
+
+    /* ---- frames: the frame history, summarised at the sample */
+    /** Frames drawn in the last whole second. */
+    int fps;
+    /** The pacer's period: the frame budget the chart rules its line at. */
+    uint32_t budget_us;
+    /** Complete frames summarised for the four figures below. */
+    int frames;
+    uint32_t work_mean_us;
+    uint32_t work_p99_us;
+    uint32_t work_max_us;
+    uint32_t interval_mean_us;
+
+    /* ---- the renderer */
+    /** enum ToriRS_RendererKind drawing now. */
+    int renderer;
+    /** enum ToriRS_MonitorContext. */
+    int context;
+    /** The GPU and its driver, read once per renderer; KNOWN or
+     *  NOT_ON_RENDERER. */
+    int gpu_state;
+    char gpu[TORIRS_MONITOR_TEXT_MAX];
+    char gpu_version[TORIRS_MONITOR_TEXT_MAX];
+    /** Bytes of the renderer's own buffers, textures and atlases. */
+    int gpu_bytes_state;
+    uint64_t gpu_bytes;
+
+    /* ---- the main thread */
+    /** Frame work over frame interval since the last sample, in thousandths. */
+    int busy_state;
+    uint32_t busy_permille;
+    /** The thread's CPU time over the wall time since the last sample. */
+    int cpu_state;
+    uint32_t cpu_permille;
+
+    /* ---- memory */
+    /** ToriMem's live bytes, every group. */
+    uint64_t heap_in_use_bytes;
+    /** The heap those come out of: the wasm heap in a browser, what the C
+     *  allocator holds natively. NOT_ON_PLATFORM where no honest size
+     *  exists, and the in-use figure is shown with no bar. */
+    int heap_size_state;
+    uint64_t heap_size_bytes;
+    int group_count;
+    struct ToriRS_MonitorGroup groups[TORIRS_MONITOR_GROUPS];
+    /** Resident memory of the process (natively), the wasm heap (browser). */
+    int process_state;
+    uint64_t process_bytes;
+    /** The page's JavaScript heap: a browser only, and Chromium only. */
+    int js_heap_state;
+    uint64_t js_heap_bytes;
+
+    /* ---- network: the counting twin's bytes over the time since the last
+     * sample. NOT_YET on the first sample after arming. ABSENT with no
+     * transport. */
+    int net_state;
+    uint32_t net_in_bytes_per_s;
+    uint32_t net_out_bytes_per_s;
+
+    /* ---- audio */
+    /** KNOWN with a device open, NOT_ON_PLATFORM without one. */
+    int audio_state;
+    int audio_voices;
+    int audio_dropped_frames;
+    int audio_stolen_voices;
+};
+
 /** Client-owned settings and process facts, separate from plugin config. */
 struct ToriRS_ClientApi
 {
@@ -1417,7 +1542,30 @@ struct ToriRS_ClientApi
         int tile_x,
         int tile_z,
         int level);
-    void (*reserved_v2[TORIRS_API_V2_MODULE_RESERVED_SLOTS - 4])(void);
+    /**
+     * Arm or disarm the client monitor. Armed swaps in the measuring
+     * versions of the figures with no free source; disarmed puts the plain
+     * ones back. Arm on a page shown (on_panel_shown), disarm on hidden and
+     * at stop. UNSUPPORTED in a build without the monitor
+     * (TORIRS_CLIENT_MONITOR=0), which is how a page knows to say so.
+     */
+    enum ToriRS_Result (*monitor_arm)(
+        struct ToriRS_Api* api,
+        bool on);
+    /** One sample into `out` (its struct_size set by the caller). Asserts
+     *  that the monitor is armed: a sample of an unarmed client would read
+     *  the plain transport and report its rates as nothing. */
+    void (*monitor)(
+        struct ToriRS_Api* api,
+        struct ToriRS_ClientMonitor* out);
+    /** The newest `capacity` complete frames, oldest first: work and
+     *  interval in microseconds. Returns how many were written. */
+    int (*frame_history)(
+        struct ToriRS_Api* api,
+        uint32_t* out_work_us,
+        uint32_t* out_interval_us,
+        int capacity);
+    void (*reserved_v2[TORIRS_API_V2_MODULE_RESERVED_SLOTS - 7])(void);
 };
 
 /** Player/game data that is neither raw cache state nor scene ownership. */
@@ -3144,6 +3292,17 @@ struct ToriRS_PluginCallbacks
         struct ToriRS_Api* api,
         void* state,
         struct ToriRS_CommandEvent const* event);
+    /**
+     * This plugin's page was shown (true) or hidden (false): opened, closed,
+     * replaced by another page, or its window collapsed. Paired: every
+     * shown is followed by one hidden, the last before on_stop at the latest.
+     * Fired at the host's own page transitions and never polled, so a page
+     * that arms a timer here costs nothing while it is closed.
+     */
+    void (*on_panel_shown)(
+        struct ToriRS_Api* api,
+        void* state,
+        bool shown);
 };
 
 #define TORIRS_PLUGIN_CALLBACKS_REQUIRED_SIZE ((uint32_t)sizeof(uint32_t))

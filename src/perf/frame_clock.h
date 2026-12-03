@@ -31,10 +31,11 @@
  * passes FRAME_CLOCK_IDLE_TIMER_FRAMES, and not again until input has reset
  * it.
  *
- * The frame times: the last few frames' work, in microseconds, and their
- * mean (perf/frame_time_ring.h). Written every frame whether or not anything
- * shows it: the newest is the last frame's work, and the mean is what the
- * frame-time panel reads, already settled the frame it is shown.
+ * The frame history: the last 1,024 frames' work and starts, in
+ * microseconds (perf/frame_history.h). Written every frame whether or not
+ * anything shows it: the newest is the last frame's work, the mean of the
+ * last ten is what the frame-time panel reads, and the Client Settings Status
+ * chart is full the moment it opens.
  *
  * Nothing here reads a clock or input, runs a cycle or sends a packet. The
  * caller passes the time in milliseconds, the cycle length and the catch-up
@@ -43,7 +44,7 @@
  * when told to.
  */
 
-#include "perf/frame_time_ring.h"
+#include "perf/frame_history.h"
 
 #include <stdint.h>
 
@@ -106,7 +107,7 @@ struct FrameClock
     struct FrameClockSerial serial;
     struct FrameClockFps fps;
     struct FrameClockIdle idle;
-    struct FrameTimeRing frame_times;
+    struct FrameHistory frame_history;
 };
 
 /** Nothing paid, nothing counted, no input missed. */

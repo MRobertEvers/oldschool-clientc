@@ -45,6 +45,23 @@ ToriPlatformWin32_Renderer_D3D9_New(int width, int height);
 void
 ToriPlatformWin32_Renderer_D3D9_Free(struct ToriPlatformWin32_Renderer_D3D9* d3d9);
 
+/**
+ * What the client monitor reads of the renderer while the Client Settings
+ * Status page is open: the adapter's description and driver version
+ * (GetAdapterIdentifier, read once and kept; NULL before the device exists),
+ * the bytes of the GPU storage it made from the sizes it keeps anyway -- the
+ * GPU lines of its shutdown memory report -- and whether the device is lost
+ * (the cooperative-level result it already tracks). Built only with
+ * TORIRS_CLIENT_MONITOR.
+ */
+void
+ToriPlatformWin32_Renderer_D3D9_MonitorInfo(
+    struct ToriPlatformWin32_Renderer_D3D9* d3d9,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes,
+    bool* out_lost);
+
 #if defined(TORIRS_D3D9_RETAINED_TEST_API)
 /**
  * Attach a scene without creating a window or D3D device.  This is only for

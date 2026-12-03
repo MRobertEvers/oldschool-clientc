@@ -682,6 +682,10 @@ struct ToriPlatformSDL2_Renderer_GL3
     bool sprite_sheet_restarted;
     uint32_t sprite_sheet_restarts;
     struct GL3FontSlot font_slots[TRSPK_GL3_FONT_CAP];
+    /* The client monitor's GPU strings, read once with the context current
+     * (ToriPlatformSDL2_Renderer_GL3_MonitorInfo); "" until then. */
+    char monitor_gpu[64];
+    char monitor_version[64];
     GLuint quad_vao;
     GLuint quad_vbo;
     /** Next free vertex in `quad_vbo`, treated as a ring. Every 2D flush
