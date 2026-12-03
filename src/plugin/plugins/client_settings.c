@@ -39,6 +39,7 @@
 #define CS_ID_HIGH_DPI_NOW "high_dpi_now"
 #define CS_ID_SCALING_NOW "scaling_now"
 #define CS_ID_SCALING_HOW "scaling_how"
+#define CS_ID_WORKER_THREAD "worker_thread"
 #define CS_SCALE_ROWS 13
 #define CS_FILTER_ROWS 3
 #define CS_STRETCH_ROWS 3
@@ -324,6 +325,18 @@ cs_toggle_integer_scaling(struct ToriRS_Api* api, void* user, struct PorcelainRo
     if( api->client->display_get(api, TORIRS_DISPLAY_STRETCH_MODE, NULL, NULL, NULL) )
         (void)api->client->display_set(
             api, TORIRS_DISPLAY_STRETCH_MODE, action->value ? CS_STRETCH_INTEGER : 0);
+}
+
+static void
+cs_toggle_worker_thread(struct ToriRS_Api* api, void* user, struct PorcelainRowAction const* action)
+{
+    (void)user;
+    assert(api);
+    assert(api->client);
+    assert(action);
+    if( action->kind != TORIRS_PANEL_ACTION_TOGGLE )
+        return;
+    (void)api->client->display_set(api, TORIRS_DISPLAY_WORKER_THREAD, action->value ? 1 : 0);
 }
 
 static void
@@ -1507,6 +1520,19 @@ cs_describe(struct ToriRS_PorcelainDescribe* describe, void* user)
             row.text = state->high_dpi_now;
             Porcelain_Row(describe, &row);
         }
+    }
+    /* The platform's one worker thread: off runs every job on the game
+     * thread. Shown only where the device has one to give. */
+    if( cs_display_value(api, TORIRS_DISPLAY_WORKER_THREAD, &value) )
+    {
+        memset(&row, 0, sizeof(row));
+        row.key = CS_ID_WORKER_THREAD;
+        row.kind = PORCELAIN_ROW_TOGGLE;
+        row.label = "Worker thread";
+        row.value = value != 0;
+        row.on_action = cs_toggle_worker_thread;
+        row.user = state;
+        Porcelain_Row(describe, &row);
     }
 
     cs_display_signature(api, state->display_seen, sizeof(state->display_seen));

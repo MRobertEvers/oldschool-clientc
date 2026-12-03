@@ -1417,6 +1417,7 @@ static struct { char const* name; int setting; } const LUA_DISPLAY_SETTINGS[] = 
     {"frame_filter", TORIRS_DISPLAY_FRAME_FILTER},
     {"max_pixel_width", TORIRS_DISPLAY_MAX_PIXEL_WIDTH},
     {"high_dpi", TORIRS_DISPLAY_HIGH_DPI},
+    {"worker_thread", TORIRS_DISPLAY_WORKER_THREAD},
     {"effective_ui_scale", TORIRS_DISPLAY_EFFECTIVE_UI_SCALE},
     {"layout_width", TORIRS_DISPLAY_LAYOUT_WIDTH},
     {"layout_height", TORIRS_DISPLAY_LAYOUT_HEIGHT},

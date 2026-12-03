@@ -516,6 +516,17 @@ main(void)
     toggle(state, "integer_scaling", 0);
     CHECK(fake.display[TORIRS_DISPLAY_STRETCH_MODE] == 0, "integer scaling off is keep aspect");
 
+    /* The worker thread: the row reads the store, and the toggle writes it
+     * both ways (the client stores it inverted; this layer never sees that). */
+    row = fake_row("worker_thread");
+    CHECK(row && row->kind == TORIRS_PANEL_TOGGLE && row->value == 0 &&
+          strcmp(row->label, "Worker thread") == 0,
+        "a Worker thread toggle reads the store");
+    toggle(state, "worker_thread", 1);
+    CHECK(fake.display[TORIRS_DISPLAY_WORKER_THREAD] == 1, "the Worker thread toggle turns it on");
+    toggle(state, "worker_thread", 0);
+    CHECK(fake.display[TORIRS_DISPLAY_WORKER_THREAD] == 0, "and off");
+
     /* A fixed window shows stretch mode, with integer left to the toggle. */
     fake.display[TORIRS_DISPLAY_WINDOW_FIXED] = 1;
     frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);

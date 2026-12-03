@@ -81,6 +81,24 @@ App_FrameLocked(void)
     return g_torirs_max_frames > 0 || s_frame_lock_engaged || s_speed_unlocked;
 }
 
+int
+App_WorkerThreadAllowed(struct App const* app)
+{
+    assert(app);
+    if( App_FrameLocked() )
+        return 0;
+    return !RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF);
+}
+
+int
+App_WorkerThreadOffered(struct App* app)
+{
+    assert(app);
+    if( !app->worker_thread )
+        return 0;
+    return ToriPlatform_WorkerThread_Budget(app->worker_thread)->workers > 0;
+}
+
 void
 App_SpeedUnlock(void)
 {
@@ -373,9 +391,11 @@ app_workers_init(
      * (the service), the IO executor's commands another. */
     app->worker_thread = ToriPlatform_WorkerThread_New();
     TaskWorker_ServiceUseThread(app->workers, app->worker_thread);
-    /* A frame-locked run never uses it, from its first read on (the boot's);
-     * App_PumpAsync keeps this current every frame after. */
-    ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, !App_FrameLocked());
+    /* A frame-locked run never uses it, from its first read on (the boot's),
+     * nor a client whose Worker thread setting is off; App_PumpAsync keeps
+     * this current every frame after (the setting loads with preferences,
+     * after this). */
+    ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, App_WorkerThreadAllowed(app));
     Platform_IO_SetWorkerThread(app->frame_runner.px, app->worker_thread);
     /* The reads the executor may decompress on that thread are the parallel
      * and deferred queues' that the main queue is not draining on; the main

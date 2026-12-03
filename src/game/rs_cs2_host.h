@@ -224,6 +224,17 @@ struct RS_CS2TradingPost
 #define RS_CS2_DEVICEOPTION_FPS_CAP_BACKGROUND 26
 
 /**
+ * Worker thread OFF: 1 keeps every job off the platform's worker thread
+ * (platform/platform_worker_thread.h) -- task conversations, the IO
+ * executor's decompression -- and runs it on the game thread; 0 (the
+ * default, so an untouched store means "on") lets them go to it. Client-owned
+ * and persisted. Applied at the next pump without a restart: a conversation
+ * already on the thread starts again inline, as a frame-locked run's does
+ * (App_WorkerThreadAllowed). Stored inverted so the default is the zero.
+ */
+#define RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF 38
+
+/**
  * What a phone caps at until the player says otherwise.
  *
  * Seeded into the option above at boot, not applied beside it, so the value

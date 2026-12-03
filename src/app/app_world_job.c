@@ -2634,7 +2634,8 @@ app_world_job_end(
  * WORKER-REBUILD-WORLD-MISSING-MINIMAP-AND-PICKS). Both are fixed, every swap
  * says what it holds (world_swap: scenery, pickable, minimap ground), and
  * the worker's worlds were read whole on the Mac, on Windows and on a phone.
- * TORIRS_WORLD_JOB_THREADED=0 forces the inline implementation.
+ * TORIRS_WORLD_JOB_THREADED=0 forces the inline implementation, and so does
+ * the Client Settings Worker thread toggle (App_WorkerThreadAllowed).
  */
 static size_t
 app_world_rebuild_threaded(struct App* app)
@@ -2647,7 +2648,8 @@ app_world_rebuild_threaded(struct App* app)
     }
     /* The worker's runner reads a dat2 store (taskworker_threaded_runner.c):
      * a dat1 cache's rebuild is the inline implementation's. */
-    if( forced == 0 || !app->workers || App_FrameLocked() || app->cfg.cache_kind == APP_CACHE_DAT1 )
+    if( forced == 0 || !app->workers || !App_WorkerThreadAllowed(app) ||
+        app->cfg.cache_kind == APP_CACHE_DAT1 )
         return 0;
     return TaskWorker_ClientReserve(app->workers, TASKWORKER_KIND_WORLD_REBUILD);
 }

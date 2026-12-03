@@ -3789,6 +3789,15 @@ app_plugin_display_setting(
         min = 0;
         max = RS_CS2_MAX_PIXEL_WIDTH_MAX;
         break;
+    case TORIRS_DISPLAY_WORKER_THREAD:
+        /* A toggle that could change nothing is not offered. */
+        if( !App_WorkerThreadOffered(app) )
+            return 0;
+        value = !RS_CS2Host_GetOption(
+            &app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF);
+        min = 0;
+        max = 1;
+        break;
     case TORIRS_DISPLAY_HIGH_DPI:
         value = RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_HIGH_DPI);
         min = RS_CS2_HIGH_DPI_AUTO;
@@ -3930,6 +3939,13 @@ app_plugin_display_setting_set(void* user, int setting, int value)
         break;
     case TORIRS_DISPLAY_HIGH_DPI:
         option = RS_CS2_DEVICEOPTION_HIGH_DPI;
+        break;
+    case TORIRS_DISPLAY_WORKER_THREAD:
+        if( (value != 0 && value != 1) || !App_WorkerThreadOffered(app) )
+            return 0;
+        /* Stored inverted: the store's untouched zero is "on". */
+        option = RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF;
+        value = !value;
         break;
     case TORIRS_DISPLAY_RENDERER:
         /* Only a renderer this lane offers: a pick of another would sit in

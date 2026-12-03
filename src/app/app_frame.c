@@ -1759,9 +1759,9 @@ App_PumpAsync(
      * them, as landed reads do; a frame-locked run never opens one. An App a
      * test built by hand has no service (App_Init makes it). */
     if( app->workers )
-        TaskWorker_ServicePump(app->workers, !App_FrameLocked(), PlatformWindow_Ticks64());
+        TaskWorker_ServicePump(app->workers, App_WorkerThreadAllowed(app), PlatformWindow_Ticks64());
     if( app->worker_thread )
-        ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, !App_FrameLocked());
+        ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, App_WorkerThreadAllowed(app));
     main_passes_before = app->packet_runner.telemetry.passes;
     background_passes_before = app->background_runner.telemetry.passes;
     booting_before = RS_ClientPhase_Booting(&app->phase);

@@ -2213,6 +2213,19 @@ App_ViewDetachPlayerClient(struct App* app);
 int
 App_FrameLocked(void);
 
+/** May work go to the platform's worker thread now: not frame-locked, and the
+ *  Client Settings "Worker thread" toggle on (RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF
+ *  is 0). Read every pump; when it turns 0 a conversation already on the thread
+ *  starts again inline (TaskWorker_ServicePump) and the IO executor decompresses
+ *  on the game thread. */
+int
+App_WorkerThreadAllowed(struct App const* app);
+
+/** This device has a worker thread to give (its budget's workers > 0): the
+ *  Worker thread toggle is offered only then. */
+int
+App_WorkerThreadOffered(struct App* app);
+
 void
 App_FrameLockEngage(void);
 

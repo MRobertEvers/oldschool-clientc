@@ -1186,6 +1186,12 @@ enum ToriRS_DisplaySetting
     /** What 100% interface scaling is one pixel OF on a high-density display:
      *  0 automatic (the lane's own choice), 1 device pixels, 2 window points. */
     TORIRS_DISPLAY_HIGH_DPI,
+    /** Worker thread: 1 (the default) lets the client run jobs -- a world
+     *  rebuild, asset decoding, decompression -- on the platform's worker
+     *  thread; 0 runs every one of them on the game thread. Applied at the
+     *  next frame. No answer on a device with no worker thread to give.
+     *  Persisted. */
+    TORIRS_DISPLAY_WORKER_THREAD,
 
     /*
      * Read-only: what the client is doing with those settings right now.
