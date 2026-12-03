@@ -7,6 +7,7 @@
  * layer may include that header or name `struct App`.
  */
 
+#include "telemetry/telemetry.h"
 #include "engine/uitree_builder/task_group_mount.h"
 #include "game/task_gameproto_exec.h"
 #include "engine/proctex/proctex_generator.h"
@@ -227,7 +228,8 @@ app_cs2jit_init(struct App* app)
 {
     struct CS2VM2_Dialect const* dialect = CS2_DialectForCache(CacheProvider_Profile(app->provider));
     int const enabled = !app_knob_is_zero(torirs_env_cs2_jit());
-    char const* stats = torirs_env_cs2_jit_stats();
+    /* Telemetry's cs2_jit_stats source (alias TORIRS_CS2_JIT_STATS). */
+    char const* stats = TORI_TELEM_ON(CS2_JIT_STATS) ? "1" : NULL;
     char const* store_ms = torirs_env_cs2_jit_store_ms();
 
     app->cs2jit = NULL;
@@ -1858,7 +1860,12 @@ App_Shutdown(struct App* app)
     {
         struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(app->workers);
 
-        if( st->opens_thread > 0 || st->lost > 0 || st->no_worker || getenv("TORIRS_TASKWORKER_COUNTS") )
+        /* Telemetry's taskworker source: on by default, said when the
+         * worker was used; at a level (alias TORIRS_TASKWORKER_COUNTS)
+         * always. */
+        if( TORI_TELEM_ON(TASKWORKER) &&
+            (st->opens_thread > 0 || st->lost > 0 || st->no_worker ||
+             ToriTelemetry_Level(TORI_TELEM_SRC_TASKWORKER) > 0) )
             TaskWorker_ServicePrintStats(app->workers);
     }
     TaskWorker_ServiceFree(app->workers);

@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "pacer.h"
 
 #include "log/torirs_log.h"
@@ -25,8 +26,8 @@ ToriRS_Pacer_Init(
     pacer->del_ms = mindel_ms < 1 ? 0 : 1;
     pacer->count = 0;
     pacer->last_logic_ticks = 0;
-    pacer->trace = getenv("TORIRS_PACER_TRACE") &&
-                   atoi(getenv("TORIRS_PACER_TRACE")) != 0;
+    /* TORIRS_PACER_TRACE: telemetry's pacer source's level. */
+    pacer->trace = ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0;
 
     pacer->draw_period_ms = period_ms;
     pacer->cap_period_ms = 0;
@@ -221,7 +222,7 @@ ToriRS_Pacer_NoteFrame(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_t wai
          * that costs the Java client 41% of its frame.
          */
         if( pacer->kind == TORIRS_PACER_GAMESHELL )
-            TORIRS_REPORT(
+            TORI_TELEM_LINE(PACER,
                 "[pacer] gameshell fps=%.2f period=%.2f work=%.2f wait=%.2f "
                 "(req %.2f) ratio=%.0f atmin=%.0f%% budget=%dms\n",
                 n * 1000.0 / win_ms,
@@ -236,7 +237,7 @@ ToriRS_Pacer_NoteFrame(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_t wai
             /* No del and no ratio on this pacer -- it waits to a deadline and
              * lets App_RunOnce count the ticks -- so printing either would be
              * printing an Init value back. */
-            TORIRS_REPORT(
+            TORI_TELEM_LINE(PACER,
                 "[pacer] deadline fps=%.2f period=%.2f work=%.2f wait=%.2f "
                 "budget=%dms\n",
                 n * 1000.0 / win_ms,

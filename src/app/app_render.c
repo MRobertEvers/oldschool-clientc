@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
@@ -491,7 +492,7 @@ app_compute_damage(
             continue;
 
         if( g_damage_trace )
-            TORIRS_REPORT(
+            TORI_TELEM_LINE(DAMAGE,
                 "[damage] live kind=%d box=%d,%d %dx%d clip=%d,%d %dx%d\n",
                 (int)d->kind,
                 d->x,
@@ -571,14 +572,14 @@ app_damage_report_dump(void)
     area_pct = g_damage_stats.damaged > 0 ? 100.0 * (double)g_damage_stats.damaged_area /
                                                 (double)g_damage_stats.canvas_area
                                           : 100.0;
-    TORIRS_REPORT(
+    TORI_TELEM_LINE(DAMAGE,
         "[damage] frames=%lld retained=%lld (%.1f%%) damaged=%lld (%.1f%%)\n",
         (long long)g_damage_stats.frames,
         (long long)g_damage_stats.retained,
         100.0 * (double)g_damage_stats.retained / (double)g_damage_stats.frames,
         (long long)g_damage_stats.damaged,
         100.0 * (double)g_damage_stats.damaged / (double)g_damage_stats.frames);
-    TORIRS_REPORT("[damage] mean box on damaged frames: %.1f%% of canvas\n", area_pct);
+    TORI_TELEM_LINE(DAMAGE, "[damage] mean box on damaged frames: %.1f%% of canvas\n", area_pct);
 }
 
 static void
@@ -587,14 +588,11 @@ app_damage_note(
     int width,
     int height)
 {
-    static int armed = -1;
-
     /* Periodic, not atexit: the measurement harness ends an arm with
      * taskkill /F, which runs no atexit handler, so an end-of-run dump is a
-     * dump that never appears. */
-    if( armed < 0 )
-        armed = getenv("TORIRS_DAMAGE_REPORT") ? 1 : 0;
-    if( !armed )
+     * dump that never appears. Telemetry's damage source (alias
+     * TORIRS_DAMAGE_REPORT). */
+    if( !TORI_TELEM_ON(DAMAGE) )
         return;
 
     g_damage_stats.frames++;
@@ -609,7 +607,7 @@ app_damage_note(
     if( g_damage_stats.frames % 600 == 0 )
     {
         app_damage_report_dump();
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(DAMAGE,
             "[damage] box: %d,%d %dx%d valid=%d\n",
             app->damage.x,
             app->damage.y,

@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 
 #include "core/trspk_bake.h"
@@ -186,7 +187,7 @@ main_hidden_skip_draw(
     if( !hidden )
     {
         if( hidden_frames && TaskRunner_ContractTrace() )
-            fprintf(stderr, "queue_contract: trace web tab shown: %d frames ran while hidden, %d of them drawn\n",
+            TORI_TELEM_LINE(QUEUE_CONTRACT, "queue_contract: trace web tab shown: %d frames ran while hidden, %d of them drawn\n",
                     hidden_frames, hidden_drawn);
         hidden_frames = 0;
         hidden_drawn = 0;
@@ -538,14 +539,12 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
      * that updates less often than the loop runs is one of these two numbers
      * being low, and they name different culprits. */
     {
-        static int debug_draw = -1;
         static int debug_frames = 0;
         static int debug_rendered = 0;
         static uint64_t debug_work_us = 0;
         static int debug_work_frames = 0;
-        if( debug_draw < 0 )
-            debug_draw = getenv("TORIRS_SWAP_DEBUG") != NULL;
-        if( debug_draw )
+        /* Telemetry's draw_summary source (alias TORIRS_SWAP_DEBUG). */
+        if( TORI_TELEM_ON(DRAW_SUMMARY) )
         {
             debug_rendered += f->app_redraw ? 1 : 0;
             {
@@ -570,8 +569,7 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
                  * needs no screenshot to be read, and reading it needs no adb
                  * command that would perturb what it measures.
                  */
-                fprintf(
-                    stderr,
+                TORI_TELEM_LINE(DRAW_SUMMARY,
                     "draw: %d of %d loop iterations re-rendered "
                     "(cap %d fps, draw period %d ms, async %d) work mean %.2f ms "
                     "over %d frames\n",

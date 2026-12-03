@@ -2,6 +2,7 @@
  * The device lock (app/app_device_lock.h): fixed mode at rs289's 765x503 for
  * a device below TORIRS_DEVICE_LOW_SCORE_X10, decided by the server.
  */
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "app/app_device_lock.h"
 
@@ -66,7 +67,7 @@ App_DeviceLockBoot(struct App* app)
     }
     if( !torirs_device_locked(app->device_lock.score_x10) )
         return;
-    TORIRS_REPORT("device: score %d.%d is below %d.%d: fixed mode at %dx%d until the server "
+    TORI_TELEM_LINE(DEVICE, "device: score %d.%d is below %d.%d: fixed mode at %dx%d until the server "
                   "says otherwise\n",
                   app->device_lock.score_x10 / 10, app->device_lock.score_x10 % 10,
                   TORIRS_DEVICE_LOW_SCORE_X10 / 10, TORIRS_DEVICE_LOW_SCORE_X10 % 10,

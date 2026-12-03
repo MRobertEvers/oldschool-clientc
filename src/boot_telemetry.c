@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "boot_telemetry.h"
 
 #include "platform/platform_window.h"
@@ -17,6 +18,10 @@ ToriRS_BootTelemetry_Mark(char const* name)
     struct ToriRS_BootMark* mark;
 
     assert(name);
+    /* Telemetry's boot source: on by default, so the page's JSON and the
+     * TORIRS_BOOT_STATS report have their marks. */
+    if( !TORI_TELEM_ON(BOOT) )
+        return;
     if( g_mark_count == TORIRS_BOOT_MARKS )
     {
         g_mark_dropped++;
@@ -37,6 +42,8 @@ ToriRS_BootTelemetry_Markf(
     va_list ap;
 
     assert(fmt);
+    if( !TORI_TELEM_ON(BOOT) )
+        return;
     va_start(ap, fmt);
     vsnprintf(name, sizeof(name), fmt, ap);
     va_end(ap);

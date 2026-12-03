@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
@@ -715,7 +716,7 @@ ui_service_worldmap_poll(
     /* TORIRS_WORLDMAP_STATS=1: how long a window takes to arrive, from its
      * first poll to the one that finds nothing missing (stderr in every
      * build: it is asked for). */
-    if( getenv("TORIRS_WORLDMAP_STATS") )
+    if( TORI_TELEM_ON(WORLDMAP) )
     {
         static struct timespec started;
         static int timing;
@@ -727,7 +728,7 @@ ui_service_worldmap_poll(
             timing = 1;
         }
         if( timing )
-            TORIRS_ERR("worldmap picker: area %d squares %d,%d %dx%d: %d regions to come, %ld ms (poll %ld us)\n",
+            TORI_TELEM_LINE(WORLDMAP, "worldmap picker: area %d squares %d,%d %dx%d: %d regions to come, %ld ms (poll %ld us)\n",
                 area_id, square_x0, square_z0, squares_w, squares_h, *out_missing,
                 (long)((now.tv_sec - started.tv_sec) * 1000 + (now.tv_nsec - started.tv_nsec) / 1000000),
                 (long)((now.tv_sec - poll_t0.tv_sec) * 1000000 + (now.tv_nsec - poll_t0.tv_nsec) / 1000));

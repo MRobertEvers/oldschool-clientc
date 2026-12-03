@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 
 /* Render one frame into a BMP for the CS2 harness. Same path TORIRS_EXIT_BMP
@@ -185,7 +186,8 @@ MainSim_BootScenario(struct MainHost* host)
      * whether the frame loop or the work itself is the limit. `capped` is
      * the number of boot frames that used their whole per-frame scheduler
      * budget — those are frames that had more work ready and were stopped. */
-    host->harness.boot_stats = getenv("TORIRS_BOOT_STATS") ? 1 : 0;
+    /* Telemetry's boot source at a level (alias TORIRS_BOOT_STATS). */
+    host->harness.boot_stats = ToriTelemetry_Level(TORI_TELEM_SRC_BOOT) > 0;
     host->harness.boot_start_ms = PlatformWindow_Ticks64();
     host->harness.boot_reported = 0;
     host->harness.world_reported = 0;

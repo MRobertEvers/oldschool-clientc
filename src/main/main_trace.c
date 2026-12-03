@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 
 /*
@@ -121,18 +122,13 @@ MainTrace_HotkeyDebugEdges(
     struct LibToriRS_Input const* input,
     long frame)
 {
-    static int enabled = -1;
     char line[512];
     size_t used = 0;
     int any_edge = 0;
 
     assert(input);
-    if( enabled < 0 )
-    {
-        char const* env = getenv("TORIRS_HOTKEY_DEBUG");
-        enabled = (env && *env && strcmp(env, "0") != 0) ? 1 : 0;
-    }
-    if( !enabled )
+    /* Telemetry's hotkey source (alias TORIRS_HOTKEY_DEBUG). */
+    if( !TORI_TELEM_ON(HOTKEY) )
         return;
     for( int k = TORIRSK_UNKNOWN + 1; k < TORIRSK_COUNT; k++ )
         if( input->curr.key_down[k] || input->curr.key_up[k] )
@@ -163,7 +159,7 @@ MainTrace_HotkeyDebugEdges(
         if( used >= sizeof(line) )
             used = sizeof(line) - 1;
     }
-    TORIRS_REPORT("hotkey_edges: frame %ld%s\n", frame, line);
+    TORI_TELEM_LINE(HOTKEY, "hotkey_edges: frame %ld%s\n", frame, line);
 }
 
 /*
@@ -188,8 +184,7 @@ MainTrace_LoopFlush(struct MainHost* host, int at_end)
     (void)App_QueueContractTraceLine(&host->app, app_line, (int)sizeof(app_line));
     if( host->loop_trace.start_us == 0 )
         host->loop_trace.start_us = PlatformWindow_TicksUs();
-    fprintf(
-        stderr,
+    TORI_TELEM_LINE(QUEUE_CONTRACT,
         "queue_contract: loop t=%.2fs frames=%d committed=%d wait none=%d sleep=%d nap=%d naps=%d (moved %d) "
         "slack=%d (%.1f ms) cycles=%llu (%.2f a frame); %s\n",
         (double)(PlatformWindow_TicksUs() - host->loop_trace.start_us) / 1e6,
@@ -239,7 +234,7 @@ MainTrace_Surfaceless(
     if( !surfaceless )
     {
         if( frames && TaskRunner_ContractTrace() )
-            fprintf(stderr,
+            TORI_TELEM_LINE(QUEUE_CONTRACT,
                     "queue_contract: trace surface back: %d frames ran with no surface, %d of them spent the "
                     "scene's queue, most events queued %d\n",
                     frames, spent_frames, events_high);
@@ -275,13 +270,11 @@ MainTrace_FpsReport(struct MainFrame const* f)
 {
     assert(f);
     {
-        static int report = -1;
         static uint64_t win_start_ms;
         static int win_frames;
 
-        if( report < 0 )
-            report = getenv("TORIRS_FPS_REPORT") ? 1 : 0;
-        if( report )
+        /* Telemetry's fps source (alias TORIRS_FPS_REPORT). */
+        if( TORI_TELEM_ON(FPS) )
         {
             uint64_t now_ms = PlatformWindow_Ticks64();
             if( win_start_ms == 0 )
@@ -307,7 +300,7 @@ MainTrace_FpsReport(struct MainFrame const* f)
                 win_frames++;
             if( now_ms - win_start_ms >= 2000 )
             {
-                TORIRS_REPORT(
+                TORI_TELEM_LINE(FPS,
                     "[fps] %.1f\n", (double)win_frames * 1000.0 / (double)(now_ms - win_start_ms));
                 win_start_ms = now_ms;
                 win_frames = 0;

@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "platform/platform_window.h"
 #include "mem/torirs_mem.h"
 #include "platform/client_scale.h"
@@ -2171,7 +2172,7 @@ sdl_chrome_report(
 {
     assert(platform);
     assert(what);
-    if( !getenv("TORIRS_RESIZE_DEBUG") )
+    if( !ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
         return;
     if( window_delta_w != 0 && shift_x > 0 )
         fprintf(stderr, "chrome pane: %s %d points -> window %+d, slid left %d to stay on the display\n",
@@ -5179,7 +5180,7 @@ PlatformWindow_PollCommands(
                 event.type == SDL_FINGERUP )
             {
                 phase = TORIRS_TOUCH_CANCELLED;
-                if( getenv("TORIRS_TOUCH_DEBUG") )
+                if( ToriTelemetry_DebugEnv("TORIRS_TOUCH_DEBUG") )
                     fprintf(stderr, "touch: cancel finger %d\n", (int)event.tfinger.fingerId);
             }
 #endif
@@ -5232,7 +5233,7 @@ PlatformWindow_PollCommands(
      * grow as well, this merely restates the event's answer. */
     if( platform->chrome_relayout_pending )
     {
-        if( getenv("TORIRS_RESIZE_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
             fprintf(
                 stderr, "chrome pane: relayout pending, canvas follows window = %d\n",
                 platform->canvas_follows_window ? 1 : 0);
@@ -5249,7 +5250,7 @@ PlatformWindow_PollCommands(
     }
     if( pending_resize_w > 0 && pending_resize_h > 0 )
     {
-        if( getenv("TORIRS_RESIZE_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
             fprintf(
                 stderr, "chrome pane: push game area %dx%d\n",
                 pending_resize_w, pending_resize_h);
@@ -5315,14 +5316,12 @@ PlatformWindow_CanPresent(struct PlatformWindow const* platform)
  * -- which is what a layer-backed WebView inside this window did to the swap.
  * Same readout the Android EGL path prints, so the two lanes compare.
  */
-static int g_sdl_swap_debug = -1;
-
+/* Telemetry's draw_summary source (alias TORIRS_SWAP_DEBUG): 0 when off, so
+ * the end below does nothing. */
 static uint64_t
 sdl_swap_debug_begin(void)
 {
-    if( g_sdl_swap_debug < 0 )
-        g_sdl_swap_debug = getenv("TORIRS_SWAP_DEBUG") != NULL;
-    return g_sdl_swap_debug ? SDL_GetPerformanceCounter() : 0;
+    return TORI_TELEM_ON(DRAW_SUMMARY) ? SDL_GetPerformanceCounter() : 0;
 }
 
 static void
@@ -5334,7 +5333,7 @@ sdl_swap_debug_end(uint64_t before)
     static int swaps = 0;
     uint64_t elapsed_us;
 
-    if( !g_sdl_swap_debug )
+    if( !before )
         return;
     if( swaps == 0 )
         window_start_ms = SDL_GetTicks64();
@@ -5349,8 +5348,8 @@ sdl_swap_debug_end(uint64_t before)
         /* The window's wall time gives presents per second: the number to
          * hold against what a screen-capture counter sees reaching the
          * display. */
-        fprintf(
-            stderr,
+        TORI_TELEM_LINE(
+            DRAW_SUMMARY,
             "swap: mean %.2f ms, worst %.2f ms over %d swaps in %llu ms (%.1f/s)\n",
             (double)accumulated_us / 1000.0 / swaps,
             (double)worst_us / 1000.0,

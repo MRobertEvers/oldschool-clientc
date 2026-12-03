@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "editor/editor_worldmap.h"
 
 #include "log/torirs_log.h"
@@ -635,8 +636,8 @@ worldmap_measure(
         return;
     map->cold_active = 0;
     /* TORIRS_WORLDMAP_STATS=1: the 6.4 check, asked for. */
-    if( getenv("TORIRS_WORLDMAP_STATS") )
-        TORIRS_REPORT("worldmap picker: cold open %d frames, slowest %.1f ms, %d over %d ms\n", map->cold_frames,
+    if( TORI_TELEM_ON(WORLDMAP) )
+        TORI_TELEM_LINE(WORLDMAP, "worldmap picker: cold open %d frames, slowest %.1f ms, %d over %d ms\n", map->cold_frames,
             (double)map->cold_slowest_us / 1000.0, map->cold_over, EDITOR_WORLDMAP_FRAME_US_MAX / 1000);
 }
 

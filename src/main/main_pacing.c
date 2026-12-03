@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 
 
@@ -121,7 +122,10 @@ MainPacing_GiveBackgroundSlack(struct MainHost* host, uint64_t until_ms)
     t0 = PlatformWindow_TicksUs();
     App_RunBackground(&host->app, t0 + (until_ms - now_ms) * 1000u);
     host->loop_trace.slack_calls++;
-    host->loop_trace.slack_us += PlatformWindow_TicksUs() - t0;
+    /* Read only for the queue_contract source's loop line: a clock read
+     * nothing else wants. */
+    if( TaskRunner_ContractTrace() )
+        host->loop_trace.slack_us += PlatformWindow_TicksUs() - t0;
 }
 
 /*
@@ -317,7 +321,7 @@ MainPacing_Init(struct MainHost* host)
     /* REPORT, not LOG: TORIRS_LOG compiles out under NDEBUG, which is
      * exactly the optimized build every measurement is taken on. An arm
      * that cannot say which pacer it ran is not a result. */
-    TORIRS_REPORT(
+    TORI_TELEM_LINE(PACER,
         "pacer: %s (period %d ms, mindel %d ms)\n",
         ToriRS_Pacer_KindName(host->pacing.frame_pacer.kind),
         MainPacing_FramePeriodMs(),
@@ -465,8 +469,7 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
     }
     host->loop_trace.waits[f->loop_wait]++;
     if( TaskRunner_ContractTrace() >= 3 )
-        fprintf(
-            stderr,
+        TORI_TELEM_LINE(QUEUE_CONTRACT,
             "queue_contract: trace loop frame t=%.3fs committed=%d wait=%s pending=%d runnable=%d main_read=%d "
             "main_head=%s\n",
             (double)(PlatformWindow_TicksUs() - host->loop_trace.start_us) / 1e6,

@@ -20,6 +20,7 @@
  * app's interest in it.
  */
 
+#include "telemetry/telemetry.h"
 #include "platform/platform_gl_context.h"
 #include "platform/platform_android.h"
 
@@ -428,8 +429,9 @@ PlatformAndroidGL_SwapBuffers(void)
 
     if( g_display == EGL_NO_DISPLAY || g_surface == EGL_NO_SURFACE )
         return; /* stopped activity -- nothing to show it on */
-    if( debug < 0 )
-        debug = getenv("TORIRS_SWAP_DEBUG") != NULL;
+    /* Telemetry's draw_summary source (alias TORIRS_SWAP_DEBUG); said to
+     * logcat, as it was. */
+    debug = TORI_TELEM_ON(DRAW_SUMMARY);
     if( !debug )
     {
         eglSwapBuffers(g_display, g_surface);

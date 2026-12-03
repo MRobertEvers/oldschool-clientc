@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "perf/frame_stats.h"
 
@@ -253,10 +254,11 @@ App_ReportChromeUsage(
 
     assert(name);
     assert(ui);
-    if( !getenv("TORIRS_MEM_STATS") )
+    /* Telemetry's mem source at a level (alias TORIRS_MEM_STATS). */
+    if( ToriTelemetry_Level(TORI_TELEM_SRC_MEM) <= 0 )
         return;
     ToriRSChrome_Usage(ui, &widgets, &widget_capacity, &prims, &prim_capacity);
-    fprintf(stderr,
+    TORI_TELEM_LINE(MEM,
         "torimem: chrome %s: %d of %d widget slots, %d of %d prims%s\n",
         name, widgets, widget_capacity, prims, prim_capacity,
         ui->widgets || ui->prims ? "" : " (tables never made)");
@@ -580,7 +582,7 @@ app_xpdrop_debug(void)
 {
     static int on = -1;
     if( on < 0 )
-        on = getenv("TORIRS_XPDROP_DEBUG") ? 1 : 0;
+        on = ToriTelemetry_DebugEnv("TORIRS_XPDROP_DEBUG") ? 1 : 0;
     return on;
 }
 

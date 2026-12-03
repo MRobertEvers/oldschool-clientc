@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 
 /* Private to this unit, declared up front so definition order is free. */
@@ -155,7 +156,9 @@ app_ui_hotkeys(
             }
             ToriRS_InputClaimsClaimKey(&app->input_claims, binding->osrs_key);
             RedrawRequest_Raise(&app->redraw_request);
-            if( getenv("TORIRS_HOTKEY_DEBUG") )
+            /* Telemetry's hotkey source (alias TORIRS_HOTKEY_DEBUG); narration,
+             * as it was. */
+            if( TORI_TELEM_ON(HOTKEY) )
                 TORIRS_LOG(
                     "hotkey: osrs_key=%d node=%d effect=select_tab tab=%d\n",
                     binding->osrs_key,

@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "game/rs_worldmap_render.h"
@@ -177,7 +178,10 @@ RS_WorldMapRender_BeginFrame(struct RS_WorldMapRender* render)
     /* TORIRS_WORLDMAP_STATS=1: running totals of why regions did not draw.
      * Counters that stop moving while the surface is blank say the pool has
      * jammed; ones that keep moving say it is merely still loading. */
-    if( getenv("TORIRS_WORLDMAP_STATS") )
+    /* Telemetry's worldmap source (alias TORIRS_WORLDMAP_STATS): a branch a
+     * frame, where this was a getenv. The line stays developer narration
+     * (TORIRS_LOG), as it was. */
+    if( TORI_TELEM_ON(WORLDMAP) )
     {
         static int frame = 0;
         if( ++frame % 300 == 0 )
@@ -1342,7 +1346,7 @@ RS_WorldMapRender_RegionSprite(
     render->slots[slot].complete = complete;
     render->baked_bytes += worldmap_slot_bytes(&render->slots[slot]);
 
-    if( getenv("TORIRS_WORLDMAP_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_WORLDMAP_DEBUG") )
         TORIRS_LOG("worldmap: baked region %d,%d area=%d scale=%d slot=%d\n",
             region_x,
             region_y,

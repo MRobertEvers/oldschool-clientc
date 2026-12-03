@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_rscache.h"
 #include "platform_x_io_ondemand.h"
@@ -595,8 +596,8 @@ od_wire_drop(
     /* TORIRS_OD_STATS=1 says when the wire went and what it cost: a hang-up
      * with a burst in flight is a whole burst re-sent, and one that repeats
      * is the server refusing the burst rather than idling out. */
-    if( getenv("TORIRS_OD_STATS") )
-        TORIRS_ERR("ondemand: wire %s with %d in flight (tx %d/%d bytes pending)\n",
+    if( TORI_TELEM_ON(ONDEMAND) )
+        TORI_TELEM_LINE(ONDEMAND, "ondemand: wire %s with %d in flight (tx %d/%d bytes pending)\n",
             shutter ? "shuttered" : "dropped",
             inflight,
             od->tx_len - od->tx_pos,
@@ -1256,7 +1257,8 @@ od_tally_on(void)
     static int on = -1;
     if( on < 0 )
     {
-        on = getenv("TORIRS_OD_STATS") ? 1 : 0;
+        /* Telemetry's ondemand source (alias TORIRS_OD_STATS). */
+        on = TORI_TELEM_ON(ONDEMAND) ? 1 : 0;
         if( on )
         {
             /* torimem-bare: read by the atexit report, after ToriMem_Shutdown's exit walk has ended every group; the process exit frees it */
