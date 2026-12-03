@@ -7,7 +7,6 @@
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
 #include "mem/torirs_mem.h"
-#include "toridraw_alloc.h"
 #include "world/world.h"
 
 #include <assert.h>

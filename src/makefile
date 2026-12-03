@@ -6575,6 +6575,11 @@ check-cs2-yield:
 check-cs2-asset-waits:
 	@python3 $(REPO_ROOT)/tools/cs2_asset_waits_audit.py
 
+check-world-deps:
+	@python3 $(REPO_ROOT)/tools/world_deps_audit.py . | tail -1 | grep -q "^total 0$$" \
+		&& echo "check-world-deps: PASS (src/world reaches no painter, scene, builder or App)" \
+		|| (python3 $(REPO_ROOT)/tools/world_deps_audit.py . && echo "check-world-deps: FAIL" && exit 1)
+
 check-pt-switch:
 	@python3 $(REPO_ROOT)/tools/pt_switch_audit.py . | tail -1 | grep -q "^total 0$$" \
 		&& echo "check-pt-switch: PASS (no switch inside a protothread)" \
