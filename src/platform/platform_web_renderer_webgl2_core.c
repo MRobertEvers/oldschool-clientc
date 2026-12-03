@@ -4770,6 +4770,14 @@ es3_init_gl(
     renderer->bake.caps.free_after_upload = world_copy == ES3_WORLD_COPY_RELEASED;
     renderer->bake.caps.gpu_world_cap_bytes =
         trspk_bake_gpu_cap_bytes(renderer->vertex_size, renderer->low_memory);
+    /* TORIRS_GPU_WORLD_CAP_MB: a smaller cap, for a test that needs a real
+     * refusal of the stage for GPU room on a renderer that is not low-memory
+     * (logs/taskq/painter_nocopy/WEB_MINIMAP_BLACK.md). */
+    {
+        char const* env = getenv("TORIRS_GPU_WORLD_CAP_MB");
+        if( env && env[0] )
+            renderer->bake.caps.gpu_world_cap_bytes = (uint64_t)strtoull(env, NULL, 0) << 20;
+    }
     if( !renderer->bake.caps.free_after_upload && renderer->build.world.drawable )
     {
         uint64_t bytes = 0u;
