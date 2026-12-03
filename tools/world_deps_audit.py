@@ -34,9 +34,9 @@ ALLOWED = (
 FORBIDDEN_HINT = ("painters/", "engine/", "render/", "app/", "app.h", "toridraw_scene", "toridraw_model",
                   "toridraw_element_id", "toridraw_alloc", "cache", "rscache")
 
-# Violations the plan still has to remove: (file, text) -> the step that ends it.
+# Violations a plan has yet to remove: (file, text) -> the step that ends it.
+# Empty since the World Module Boundaries plan landed; a new entry needs one.
 KNOWN = {
-    ("world/worldview.c", "engine/world_builder/world_builder.h"): "WorldView moves to the bridge",
 }
 
 hits = []

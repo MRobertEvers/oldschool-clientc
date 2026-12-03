@@ -2,7 +2,6 @@
 
 #include "world.h"
 
-#include "engine/world_builder/world_builder.h"
 
 #include <assert.h>
 #include <string.h>
@@ -130,9 +129,9 @@ WorldviewRegistry_Release(
     view = &reg->views[id];
     assert(view->live);
     assert(view->owns);
-    /* Builder before world, same order the App tears its pair down: the
-     * builder references the world it built. */
-    WorldBuilder_Free(view->builder);
+    /* The builder went first (WorldBuilder_ReleaseView): it references the
+     * world it built, and freeing it is the bridge's business. */
+    assert(!view->builder);
     World_Free(view->world);
     view->world = NULL;
     view->builder = NULL;

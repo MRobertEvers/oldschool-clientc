@@ -1,4 +1,5 @@
 #include "world_builder.h"
+#include "world/worldview.h"
 #include "engine/world_builder/scenery_element.h"
 #include "mem/torirs_mem.h"
 #include "toridraw_element_id.h"
@@ -636,6 +637,38 @@ WorldBuilder_Free(struct WorldBuilder* builder)
     WorldPaint_Free(builder->paint);
     WorldBuilder_SetLayout(builder, WORLD_BUILDER_LAYOUT_STATIC);
     ToriMem_Free(ToriMem_Scene(), builder);
+}
+
+void
+WorldBuilder_ReleaseView(
+    struct WorldviewRegistry* reg,
+    int id)
+{
+    struct Worldview* view;
+
+    assert(reg);
+    assert(id > WORLDVIEW_ROOT);
+    assert(id < WORLDVIEW_MAX);
+    view = &reg->views[id];
+    assert(view->live);
+    assert(view->owns);
+    /* Builder before world: the builder references the world it built. */
+    WorldBuilder_Free(view->builder);
+    view->builder = NULL;
+    WorldviewRegistry_Release(reg, id);
+}
+
+void
+WorldBuilder_FreeViews(struct WorldviewRegistry* reg)
+{
+    if( !reg )
+        return;
+    for( int i = WORLDVIEW_MAX - 1; i > WORLDVIEW_ROOT; i-- )
+    {
+        if( reg->views[i].live )
+            WorldBuilder_ReleaseView(reg, i);
+    }
+    WorldviewRegistry_Free(reg);
 }
 
 void

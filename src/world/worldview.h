@@ -176,9 +176,12 @@ WorldviewRegistry_Register(
     int parent_id);
 
 /**
- * Despawn a non-root view: frees its builder then its world, clears the slot.
- * The root is never released this way — it borrows the App's pair and lives
- * for the session (WorldviewRegistry_Free clears it at teardown).
+ * Despawn a non-root view: frees its world, clears the slot. Its builder must
+ * already be freed and cleared -- WorldBuilder_ReleaseView does both, in that
+ * order, and is how a client despawns a view. The root is never released this
+ * way — it borrows the App's pair and lives for the session
+ * (WorldviewRegistry_Free clears it at teardown; WorldBuilder_FreeViews frees
+ * the owned views' builders first).
  */
 void
 WorldviewRegistry_Release(

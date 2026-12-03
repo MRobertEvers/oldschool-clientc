@@ -270,7 +270,7 @@ fixture_free(void)
     app_tasks_ground_free(app);
     if( app->tree )
         UITree_Free(app->tree);
-    WorldviewRegistry_Free(&app->worldviews);
+    WorldBuilder_FreeViews(&app->worldviews);
     World_Free(g_fx.world);
     free(app);
 }

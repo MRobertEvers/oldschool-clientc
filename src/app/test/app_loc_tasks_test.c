@@ -637,7 +637,7 @@ static void
 deck_despawn(void)
 {
     App_ViewReleased(g_fx.app, DECK_VIEW);
-    WorldviewRegistry_Release(&g_fx.app->worldviews, DECK_VIEW);
+    WorldBuilder_ReleaseView(&g_fx.app->worldviews, DECK_VIEW);
     g_fx.deck = NULL;
     g_fx.deck_builder = NULL;
 }

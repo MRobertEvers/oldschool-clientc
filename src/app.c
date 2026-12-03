@@ -1656,9 +1656,9 @@ App_Shutdown(struct App* app)
     RS_EntitySync_Free(&app->esync);
     /* While the scene is alive: an outline strategy holds scene elements. */
     WevFlat_Free(&app->wev_flat, app->scene);
-    /* Frees any owned (non-root) views; the root slot only borrows the pair
-     * freed just below. */
-    WorldviewRegistry_Free(&app->worldviews);
+    /* Frees any owned (non-root) views, builders first; the root slot only
+     * borrows the pair freed just below. */
+    WorldBuilder_FreeViews(&app->worldviews);
     WevConfigTable_Free(&app->wev_configs);
     WorldBuilder_Free(app->world_builder);
     World_Free(app->world);

@@ -656,6 +656,20 @@ WorldBuilder_NewWithSource(
 void
 WorldBuilder_Free(struct WorldBuilder* builder);
 
+struct WorldviewRegistry;
+
+/** Despawn non-root view `id`: free its builder, then let the registry free
+ *  its world and clear the slot (WorldviewRegistry_Release). */
+void
+WorldBuilder_ReleaseView(
+    struct WorldviewRegistry* reg,
+    int id);
+
+/** Teardown: every owned view's builder and world, then the registry
+ *  (WorldviewRegistry_Free). NULL is a no-op. */
+void
+WorldBuilder_FreeViews(struct WorldviewRegistry* reg);
+
 /** @see WorldBuilder_ForeignDynamicClaimFn. NULL detaches. */
 void
 WorldBuilder_SetForeignDynamicClaimFn(

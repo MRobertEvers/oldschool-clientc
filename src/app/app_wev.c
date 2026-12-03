@@ -592,7 +592,7 @@ App_WevDespawn(
     /* The view's built trigger goes with the slot: whoever waits on it
      * wakes, and finds the view gone. */
     App_ViewReleased(app, id);
-    WorldviewRegistry_Release(&app->worldviews, id);
+    WorldBuilder_ReleaseView(&app->worldviews, id);
     RedrawRequest_Raise(&app->redraw_request);
 }
 /*

@@ -135,7 +135,7 @@ test_bind_painter(struct WevFlatOps const* ops)
     flat.ops->release_view(flat.state, scene, 1);
     WevFlat_Free(&flat, scene);
 
-    WorldviewRegistry_Free(&reg); /* frees the deck and its builder */
+    WorldBuilder_FreeViews(&reg); /* frees the deck and its builder */
     WorldBuilder_Free(root_builder);
     World_Free(root);
     ToriDraw_SceneFree(scene);
