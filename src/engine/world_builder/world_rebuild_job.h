@@ -168,6 +168,16 @@ WorldRebuildJob_Wanted(
 int
 WorldRebuildJob_Pending(struct WorldRebuildJob const* job);
 
+/**
+ * Is a job pending that runs through the threaded implementation -- its
+ * build on the platform's worker thread? On a two-core phone that thread
+ * and the dual-core renderer lane's worker want the same second core, and
+ * main asks this every frame to hold the lane's
+ * (ToriPlatformAndroid_Renderer_DualCore_SetHold).
+ */
+int
+WorldRebuildJob_Threaded(struct WorldRebuildJob const* job);
+
 /** WORLD_REBUILD_JOB_IDLE, _GATHER or _STAGE. */
 int
 WorldRebuildJob_Phase(struct WorldRebuildJob const* job);

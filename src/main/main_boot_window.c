@@ -121,6 +121,7 @@ MainBoot_Window(struct MainHost* host)
          * other lanes' flags from being unused variables.
          */
         host->renderer.gles2_dualcore = host->args.gles2_dualcore != 0;
+        host->renderer.gles3_dualcore = host->args.gles3_dualcore != 0;
         host->renderer.launch_flagged = host->args.renderer_flag != 0;
         host->renderer.launch = host->args.soft3d_rszbuffer ? TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF
                           : host->args.soft3d_zbuffer ? TORIRS_RENDERER_KIND_SOFTWARE_DEPTH

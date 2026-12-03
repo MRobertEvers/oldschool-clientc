@@ -19,6 +19,43 @@ gles2_live(struct MainHost const* host)
     return host->renderer.gles2 != NULL;
 }
 
+#if defined(TORIRS_HAVE_GLES2_DUALCORE)
+/*
+ * Wrap or unwrap the running GLES2 renderer in the dual-core lane, between
+ * two frames. Wanted when the launch named --gles2-dualcore(-zbuffer) --
+ * either GLES2 kind, as that flag always has -- or else when the saved
+ * Dual-core setting (RS_CS2_DEVICEOPTION_DUAL_CORE) is on and the painter
+ * (kind 3) is drawing. The lane wraps the renderer without owning it, so
+ * neither change restarts anything. Every frame the lane is also told whether
+ * the world rebuild's worker thread has the second core
+ * (WorldRebuildJob_Threaded): then it draws inline and its worker sleeps.
+ */
+static void
+gles2_dualcore_follow(
+    struct MainHost* host,
+    bool depth)
+{
+    bool want;
+
+    assert(host);
+    assert(host->renderer.gles2);
+    want = host->renderer.gles2_dualcore ||
+           (!depth && RS_CS2Host_GetOption(&host->app.host, RS_CS2_OPTION_DEVICE,
+                                           RS_CS2_DEVICEOPTION_DUAL_CORE) != 0);
+    if( want && !host->renderer.gles2_dualcore_lane )
+        host->renderer.gles2_dualcore_lane = ToriPlatformAndroid_Renderer_GLES2_DualCore_New(
+            ToriPlatformAndroid_Renderer_GLES2_Core(host->renderer.gles2), depth);
+    else if( !want && host->renderer.gles2_dualcore_lane )
+    {
+        ToriPlatformAndroid_Renderer_GLES2_DualCore_Free(host->renderer.gles2_dualcore_lane);
+        host->renderer.gles2_dualcore_lane = NULL;
+    }
+    if( host->renderer.gles2_dualcore_lane )
+        ToriPlatformAndroid_Renderer_GLES2_DualCore_SetHold(
+            host->renderer.gles2_dualcore_lane, WorldRebuildJob_Threaded(&host->app.world_job) != 0);
+}
+#endif
+
 /* Make it for `kind`, on a window already presenting GL/native; false leaves
  * nothing behind. Also puts the App in the world mode it draws with. */
 static bool
@@ -47,8 +84,7 @@ gles2_start(
 #if defined(TORIRS_HAVE_GLES2_DUALCORE)
         /* The lane wraps the renderer made here and keeps driving through
          * `gles2` for everything but the frame itself. */
-        if( host->renderer.gles2_dualcore )
-            host->renderer.gles2_dualcore_lane = ToriPlatformAndroid_Renderer_GLES2_DualCore_New(ToriPlatformAndroid_Renderer_GLES2_Core(host->renderer.gles2), depth);
+        gles2_dualcore_follow(host, depth);
 #endif
         return true;
 }
@@ -90,6 +126,10 @@ gles2_present_frame(
     int progress = 0;
     int pick_armed = 0;
 
+#if defined(TORIRS_HAVE_GLES2_DUALCORE)
+    /* Between two frames: the setting may have moved since the last one. */
+    gles2_dualcore_follow(host, p->world_depth);
+#endif
     App_NoteFrameDrawn(p->app);
     ToriPlatformAndroid_Renderer_GLES2_SetInterfaceScaleMode(gles2, p->interface_scale_mode);
     ToriPlatformAndroid_Renderer_GLES2_SetClientScaling(gles2, &p->client_scale);

@@ -25,6 +25,12 @@ ToriPlatformAndroid_Renderer_GLES3_New(int width, int height)
     return (struct ToriPlatformAndroid_Renderer_GLES3*)TRSPK_Renderer_ES3_New(width, height, "GLES3");
 }
 
+struct TRSPK_Renderer_ES3*
+ToriPlatformAndroid_Renderer_GLES3_Core(struct ToriPlatformAndroid_Renderer_GLES3* renderer)
+{
+    return (struct TRSPK_Renderer_ES3*)renderer;
+}
+
 void
 ToriPlatformAndroid_Renderer_GLES3_Free(
     struct ToriPlatformAndroid_Renderer_GLES3* renderer)

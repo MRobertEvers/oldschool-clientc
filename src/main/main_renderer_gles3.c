@@ -19,6 +19,41 @@ gles3_live(struct MainHost const* host)
     return host->renderer.gles3 != NULL;
 }
 
+#if defined(TORIRS_HAVE_GLES3_DUALCORE)
+/*
+ * Wrap or unwrap the running GLES3 PAINTER in the dual-core lane, between two
+ * frames: wanted when the launch named --gles3-dualcore or the saved
+ * Dual-core setting (RS_CS2_DEVICEOPTION_DUAL_CORE) is on. The depth and
+ * OSRS renderers have no adapter, so under them it is never made. As for
+ * GLES2 (gles2_dualcore_follow): no restart either way, and the lane draws
+ * inline while the world rebuild's worker thread has the second core.
+ */
+static void
+gles3_dualcore_follow(
+    struct MainHost* host,
+    bool painter)
+{
+    bool want;
+
+    assert(host);
+    assert(host->renderer.gles3);
+    want = painter &&
+           (host->renderer.gles3_dualcore ||
+            RS_CS2Host_GetOption(&host->app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DUAL_CORE) != 0);
+    if( want && !host->renderer.gles3_dualcore_lane )
+        host->renderer.gles3_dualcore_lane = ToriPlatformAndroid_Renderer_GLES3_DualCore_New(
+            ToriPlatformAndroid_Renderer_GLES3_Core(host->renderer.gles3));
+    else if( !want && host->renderer.gles3_dualcore_lane )
+    {
+        ToriPlatformAndroid_Renderer_GLES3_DualCore_Free(host->renderer.gles3_dualcore_lane);
+        host->renderer.gles3_dualcore_lane = NULL;
+    }
+    if( host->renderer.gles3_dualcore_lane )
+        ToriPlatformAndroid_Renderer_GLES3_DualCore_SetHold(
+            host->renderer.gles3_dualcore_lane, WorldRebuildJob_Threaded(&host->app.world_job) != 0);
+}
+#endif
+
 /* Make it for `kind`, on a window already presenting GL/native; false leaves
  * nothing behind. Also puts the App in the world mode it draws with. */
 static bool
@@ -51,6 +86,9 @@ gles3_start(
         }
         App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
         App_SetRendererAnimatesTextures(&host->app, true);
+#if defined(TORIRS_HAVE_GLES3_DUALCORE)
+        gles3_dualcore_follow(host, kind == TORIRS_RENDERER_KIND_GLES3);
+#endif
         return true;
 }
 
@@ -58,6 +96,11 @@ static void
 gles3_stop(struct MainHost* host)
 {
     assert(host);
+#if defined(TORIRS_HAVE_GLES3_DUALCORE)
+    /* Before the renderer it wraps: the join must come first. */
+    ToriPlatformAndroid_Renderer_GLES3_DualCore_Free(host->renderer.gles3_dualcore_lane);
+    host->renderer.gles3_dualcore_lane = NULL;
+#endif
     ToriPlatformAndroid_Renderer_GLES3_Free(host->renderer.gles3);
     host->renderer.gles3 = NULL;
 }
@@ -86,6 +129,10 @@ gles3_present_frame(
     int progress = 0;
     int pick_armed = 0;
 
+#if defined(TORIRS_HAVE_GLES3_DUALCORE)
+    /* Between two frames: the setting may have moved since the last one. */
+    gles3_dualcore_follow(host, p->world_osrs == MAIN_OSRS_NONE && !p->world_depth);
+#endif
     App_NoteFrameDrawn(p->app);
     ToriPlatformAndroid_Renderer_GLES3_SetInterfaceScaleMode(gles3, p->interface_scale_mode);
     ToriPlatformAndroid_Renderer_GLES3_SetClientScaling(gles3, &p->client_scale);
@@ -126,6 +173,10 @@ gles3_present_frame(
                 ToriPlatformAndroid_Renderer_GLES3_Os235SailingRenderFrame(gles3, &frame);
             else if( p->world_depth )
                 ToriPlatformAndroid_Renderer_GLES3_ZBufferRenderFrame(gles3, &frame);
+#if defined(TORIRS_HAVE_GLES3_DUALCORE)
+            else if( host->renderer.gles3_dualcore_lane )
+                ToriPlatformAndroid_Renderer_GLES3_DualCore_RenderFrame(host->renderer.gles3_dualcore_lane, &frame);
+#endif
             else
                 ToriPlatformAndroid_Renderer_GLES3_PainterRenderFrame(gles3, &frame);
         }

@@ -134,6 +134,14 @@ void
 ToriPlatformAndroid_Renderer_GLES3_PainterRenderFrame(
     struct ToriPlatformAndroid_Renderer_GLES3* renderer,
     struct ToriRS_Frame* frame);
+
+/**
+ * The shared core behind this lane's handle, for the dual-core lane
+ * (platform_androidarmv7_renderer_opengles3_dualcore.c) and nothing else: it
+ * installs a model-stage source ON THE CORE. @see the GLES2 lane's _Core.
+ */
+struct TRSPK_Renderer_ES3*
+ToriPlatformAndroid_Renderer_GLES3_Core(struct ToriPlatformAndroid_Renderer_GLES3* renderer);
 void
 ToriPlatformAndroid_Renderer_GLES3_ZBufferRenderFrame(
     struct ToriPlatformAndroid_Renderer_GLES3* renderer,

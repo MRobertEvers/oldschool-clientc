@@ -1231,6 +1231,11 @@ enum ToriRS_DisplaySetting
     /** The TORIRS_DISPLAY_RENDERER value whose start last failed, or 0. The
      *  active renderer is then the one it fell back to. */
     TORIRS_DISPLAY_RENDERER_REFUSED,
+    /** Dual-core: 1 runs the world's model stage on a second CPU core, 0 on
+     *  the frame thread. Honoured by Android's OpenGL ES 2 and OpenGL ES 3
+     *  painters (TORIRS_RENDERER_GLES2, TORIRS_RENDERER_GLES3), at the next
+     *  frame; every other renderer ignores it. Persisted. */
+    TORIRS_DISPLAY_DUAL_CORE,
 
     TORIRS_DISPLAY_SETTING_COUNT
 };

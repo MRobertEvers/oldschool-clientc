@@ -266,6 +266,14 @@ fake_display_set(struct ToriRS_Api* api, int setting, int value)
         fake.display_sets++;
         return TORIRS_RESULT_OK;
     }
+    if( setting == TORIRS_DISPLAY_DUAL_CORE )
+    {
+        if( value != 0 && value != 1 )
+            return TORIRS_RESULT_NOT_FOUND;
+        fake.display[setting] = value;
+        fake.display_sets++;
+        return TORIRS_RESULT_OK;
+    }
     /* The client's own fence: only a renderer this lane can start. */
     if( setting == TORIRS_DISPLAY_RENDERER )
     {
@@ -674,6 +682,37 @@ main(void)
         CHECK(fake.display[TORIRS_DISPLAY_RENDERER] == 3 && fake.logs == logs + 1,
             "a pick the lane cannot start is refused and logged");
     }
+
+    /* ------------------------------------------------------------ dual-core */
+
+    /* Only under a renderer that honours it: Android's two painters. */
+    fake.display[TORIRS_DISPLAY_RENDERER_REFUSED] = 0;
+    fake.display[TORIRS_DISPLAY_DUAL_CORE] = 0;
+    fake.display[TORIRS_DISPLAY_RENDERERS_AVAILABLE] = (1 << TORIRS_RENDERER_SOFTWARE) |
+                                                     (1 << TORIRS_RENDERER_GLES2) |
+                                                     (1 << TORIRS_RENDERER_GLES3) |
+                                                     (1 << TORIRS_RENDERER_GLES3_DEPTH);
+    fake.display[TORIRS_DISPLAY_RENDERER_ACTIVE] = TORIRS_RENDERER_SOFTWARE;
+    frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+    CHECK(!fake_row("dual_core"), "Software offers no Dual-core row");
+    fake.display[TORIRS_DISPLAY_RENDERER_ACTIVE] = TORIRS_RENDERER_GLES3_DEPTH;
+    frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+    CHECK(!fake_row("dual_core"), "the GLES3 depth renderer offers no Dual-core row");
+    fake.display[TORIRS_DISPLAY_RENDERER_ACTIVE] = TORIRS_RENDERER_GLES3;
+    frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+    row = fake_row("dual_core");
+    CHECK(row && row->kind == TORIRS_PANEL_TOGGLE && row->value == 0,
+        "the GLES3 painter offers Dual-core, off by default");
+    toggle(state, "dual_core", 1);
+    CHECK(fake.display[TORIRS_DISPLAY_DUAL_CORE] == 1, "the toggle writes the store");
+    /* This fake drops set_value, so the read-back is the host's own re-declare. */
+    fake.display[TORIRS_DISPLAY_RENDERER_ACTIVE] = TORIRS_RENDERER_GLES2;
+    frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+    build_page(state, TORIRS_PANEL_VIEW_PAGE);
+    row = fake_row("dual_core");
+    CHECK(row && row->value == 1, "the GLES2 painter offers it too, and it reads back on");
+    toggle(state, "dual_core", 0);
+    CHECK(fake.display[TORIRS_DISPLAY_DUAL_CORE] == 0, "and turns off");
 
     /* A build with no display store declares neither row -- the same page the
      * unported plugin built, and the reason the two reads are a gate. */

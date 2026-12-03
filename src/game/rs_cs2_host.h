@@ -344,6 +344,26 @@ struct RS_CS2TradingPost
 #define RS_CS2_RENDERER_LAUNCH_DEFAULT 0
 #define RS_CS2_RENDERER_MAX 23
 
+/**
+ * Dual-core: 1 runs the world's per-model stage (pose, cull, projection,
+ * pick, face sort) on a second CPU core, 0 (the default) on the frame thread.
+ * Client-owned and persisted like 36. Honoured only by the renderers that
+ * have the lane -- Android's OpenGL ES 2 and OpenGL ES 3 painters (kinds 3
+ * and 11) -- and there at the next frame, without a restart: the lane wraps
+ * the running renderer (platform_androidarmv7_renderer_dualcore.h). Every
+ * other renderer ignores it, so one preferences file serves every lane.
+ * A launch flag (--gles2-dualcore, --gles3-dualcore) turns it on for that
+ * launch whatever this says.
+ *
+ * NOT the Worker thread setting (RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF): that
+ * is the platform's worker, which world rebuilds and decompression use; this
+ * is the renderer lane's own stage thread. They meet in one place: while a
+ * world rebuild runs on the platform worker the lane draws inline
+ * (WorldRebuildJob_Threaded), so with the Worker thread off the lane is
+ * never held.
+ */
+#define RS_CS2_DEVICEOPTION_DUAL_CORE 37
+
 /* Setting-struct params the panel itself reads, and this client reads with it.
  * `param_1078` is the row KIND -- 9 is the colour row -- and 1077 / 1086 / 1230
  * are that row's setting id, its title and the swatch it shows before anyone

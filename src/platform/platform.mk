@@ -806,6 +806,7 @@ else ifeq ($(PLATFORM),android)
                        platform/platform_androidarmv7_renderer_opengles2_painter.c \
                        platform/platform_androidarmv7_renderer_opengles2_zbuffer.c \
                        platform/platform_androidarmv7_renderer_opengles2.c \
+                       platform/platform_androidarmv7_renderer_dualcore.c \
                        platform/platform_androidarmv7_renderer_opengles2_dualcore.c \
                        platform/platform_androidarmv7_renderer_opengles2_dualcore_stage.c \
                        platform/platform_androidarmv7_renderer_opengles3_core.c \
@@ -814,7 +815,8 @@ else ifeq ($(PLATFORM),android)
                        platform/platform_androidarmv7_renderer_opengles3_zbuffer.c \
                        platform/platform_androidarmv7_renderer_opengles3_os235sailing.c \
                        platform/platform_androidarmv7_renderer_opengles3_os241tfa.c \
-                       platform/platform_androidarmv7_renderer_opengles3.c
+                       platform/platform_androidarmv7_renderer_opengles3.c \
+                       platform/platform_androidarmv7_renderer_opengles3_dualcore.c
   PLATFORM_WINDOW_SRC := platform/platform_android.c
   JS5_SRCS          := $(wildcard js5/*.c)
 
@@ -876,10 +878,12 @@ else ifeq ($(PLATFORM),android)
   #
   # TORIRS_HAVE_GLES2_DUALCORE is the dual-core lane (`--gles2-dualcore`,
   # `--gles2-dualcore-zbuffer`): the same GLES2 renderer with the world's
-  # per-model CPU stage on a second thread (platform_androidarmv7_renderer_opengles2_dualcore.c).
+  # per-model CPU stage on a second thread; TORIRS_HAVE_GLES3_DUALCORE the same
+  # lane over the GLES3 painter (`--gles3-dualcore`). One lane
+  # (platform_androidarmv7_renderer_dualcore.c), an adapter per renderer.
   # Android only: the browser has no second thread to give it.
   PLATFORM_CFLAGS  := $(PLATFORM_BASE_CFLAGS) -DTORIRS_HAVE_GLES2=1 -DTORIRS_HAVE_GLES2_DUALCORE=1 \
-                      -DTORIRS_HAVE_GLES3=1
+                      -DTORIRS_HAVE_GLES3=1 -DTORIRS_HAVE_GLES3_DUALCORE=1
   # -llog is __android_log_print (this lane's stderr -- see platform_android.c),
   # -landroid is ANativeWindow, -lOpenSLES is the audio device
   # (platform_audio_opensles.c; OpenSL ES rather than AAudio because AAudio does

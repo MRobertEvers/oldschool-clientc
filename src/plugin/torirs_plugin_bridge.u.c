@@ -3818,6 +3818,11 @@ app_plugin_display_setting(
         min = 0;
         max = 1;
         break;
+    case TORIRS_DISPLAY_DUAL_CORE:
+        value = RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DUAL_CORE);
+        min = 0;
+        max = 1;
+        break;
     case TORIRS_DISPLAY_RENDERER:
     case TORIRS_DISPLAY_RENDERER_ACTIVE:
     case TORIRS_DISPLAY_RENDERERS_AVAILABLE:
@@ -3959,6 +3964,11 @@ app_plugin_display_setting_set(void* user, int setting, int value)
             return 0;
         option = RS_CS2_DEVICEOPTION_RENDERER;
         app->host.renderer_picked = true;
+        break;
+    case TORIRS_DISPLAY_DUAL_CORE:
+        if( value != 0 && value != 1 )
+            return 0;
+        option = RS_CS2_DEVICEOPTION_DUAL_CORE;
         break;
     default:
         /* Includes every read-only readout. */

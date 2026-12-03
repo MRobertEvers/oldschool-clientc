@@ -29,6 +29,7 @@
 
 #define CS_ID_RENDERER "renderer"
 #define CS_ID_RENDERER_NOW "renderer_now"
+#define CS_ID_DUAL_CORE "dual_core"
 #define CS_ID_SCALE "ui_scale"
 #define CS_ID_FILTER "ui_scale_filter"
 #define CS_ID_INTEGER_SCALING "integer_scaling"
@@ -524,8 +525,9 @@ cs_display_signature(struct ToriRS_Api* api, char* out, size_t out_size)
         used += (size_t)wrote;
     }
     /* The renderer moves a frame after its pick, and on its own when a start
-     * fails, so it is compared rather than assumed. */
-    for( int setting = TORIRS_DISPLAY_RENDERER; setting <= TORIRS_DISPLAY_RENDERER_REFUSED; setting++ )
+     * fails, so it is compared rather than assumed; Dual-core rides with it
+     * (its row is shown or not by the renderer drawing). */
+    for( int setting = TORIRS_DISPLAY_RENDERER; setting <= TORIRS_DISPLAY_DUAL_CORE; setting++ )
     {
         int value = -1;
         int wrote;
@@ -681,6 +683,54 @@ cs_renderer_row(
         row.text = state->renderer_now;
         Porcelain_Row(describe, &row);
     }
+}
+
+static void
+cs_toggle_dual_core(struct ToriRS_Api* api, void* user, struct PorcelainRowAction const* action)
+{
+    (void)user;
+    assert(api);
+    assert(api->client);
+    assert(action);
+    if( action->kind != TORIRS_PANEL_ACTION_TOGGLE )
+        return;
+    (void)api->client->display_set(api, TORIRS_DISPLAY_DUAL_CORE, action->value ? 1 : 0);
+}
+
+/*
+ * The Dual-core row: the world's per-model stage on a second CPU core. Only
+ * under a renderer that honours it -- Android's two painters -- because a
+ * toggle that changes nothing is a setting lying about itself. It applies at
+ * the next frame, with no restart.
+ */
+static void
+cs_dual_core_row(
+    struct ToriRS_PorcelainDescribe* describe,
+    struct ClientSettingsState* state,
+    struct ToriRS_Api* api)
+{
+    struct PorcelainRow row;
+    int active = 0;
+    int value = 0;
+
+    assert(describe);
+    assert(state);
+    assert(api);
+    if( !cs_display_value(api, TORIRS_DISPLAY_RENDERER_ACTIVE, &active) ||
+        !cs_display_value(api, TORIRS_DISPLAY_DUAL_CORE, &value) )
+        return;
+    if( active != TORIRS_RENDERER_GLES2 && active != TORIRS_RENDERER_GLES3 )
+        return;
+    memset(&row, 0, sizeof(row));
+    row.key = CS_ID_DUAL_CORE;
+    row.kind = PORCELAIN_ROW_TOGGLE;
+    /* "renderer": it is the renderer's own stage thread, not the Worker
+     * thread row's platform worker (device option 38). */
+    row.label = "Dual-core renderer";
+    row.value = value != 0;
+    row.on_action = cs_toggle_dual_core;
+    row.user = state;
+    Porcelain_Row(describe, &row);
 }
 
 /* The index of `value` among `values`, or -1. */
@@ -1363,6 +1413,7 @@ cs_describe(struct ToriRS_PorcelainDescribe* describe, void* user)
     assert(api->client);
     state->renderer_now[0] = '\0';
     cs_renderer_row(describe, state, api, renderer_options);
+    cs_dual_core_row(describe, state, api);
 
     if( api->client->display_get(
             api, TORIRS_DISPLAY_UI_SCALE, &value, &min, &max) )

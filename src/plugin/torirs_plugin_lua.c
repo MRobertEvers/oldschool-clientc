@@ -1433,6 +1433,7 @@ static struct { char const* name; int setting; } const LUA_DISPLAY_SETTINGS[] = 
     {"renderer_active", TORIRS_DISPLAY_RENDERER_ACTIVE},
     {"renderers_available", TORIRS_DISPLAY_RENDERERS_AVAILABLE},
     {"renderer_refused", TORIRS_DISPLAY_RENDERER_REFUSED},
+    {"dual_core", TORIRS_DISPLAY_DUAL_CORE},
 };
 _Static_assert(sizeof(LUA_DISPLAY_SETTINGS) / sizeof(LUA_DISPLAY_SETTINGS[0]) == TORIRS_DISPLAY_SETTING_COUNT,
     "a TORIRS_DISPLAY_* setting has no Lua name");

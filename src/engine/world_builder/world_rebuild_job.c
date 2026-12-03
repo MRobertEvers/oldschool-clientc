@@ -56,6 +56,13 @@ WorldRebuildJob_Pending(struct WorldRebuildJob const* job)
 }
 
 int
+WorldRebuildJob_Threaded(struct WorldRebuildJob const* job)
+{
+    assert(job);
+    return job->pending && job->threaded;
+}
+
+int
 WorldRebuildJob_Phase(struct WorldRebuildJob const* job)
 {
     assert(job);

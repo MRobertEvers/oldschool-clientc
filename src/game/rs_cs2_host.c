@@ -1804,6 +1804,8 @@ static const struct OptionSpec device_option_spec[] = {
      * renderer flag starts with. A flag wins over it -- see
      * RS_CS2Host_RendererRequest. */
     { RS_CS2_DEVICEOPTION_RENDERER, true },
+    /* Dual-core: a device preference like the renderer it qualifies. */
+    { RS_CS2_DEVICEOPTION_DUAL_CORE, true },
 };
 
 static const struct OptionSpec game_option_spec[] = {
@@ -2017,6 +2019,8 @@ RS_CS2Host_SetOption(
         if( value > RS_CS2_RENDERER_MAX )
             value = RS_CS2_RENDERER_LAUNCH_DEFAULT;
     }
+    if( kind == RS_CS2_OPTION_DEVICE && option_id == RS_CS2_DEVICEOPTION_DUAL_CORE )
+        value = value != 0 ? 1 : 0;
     if( kind == RS_CS2_OPTION_DEVICE &&
         option_id == RS_CS2_DEVICEOPTION_UI_SCALE_MODE )
     {
@@ -3651,6 +3655,9 @@ exec_client_option(
             break;
         case RS_CS2_DEVICEOPTION_RENDERER:
             max = RS_CS2_RENDERER_MAX;
+            break;
+        case RS_CS2_DEVICEOPTION_DUAL_CORE:
+            max = 1;
             break;
         default:
             TORIRS_LOG("cs2: Unkown device option %d\n", option_id);

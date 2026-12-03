@@ -122,6 +122,9 @@ struct ToriPlatformWeb_Renderer_WebGL1;
 /* Android's OpenGL ES 3.0 renderer (--gles3 / --gles3-zbuffer).
  * Runs the same ES3 core the browser runs as WebGL2. */
 #include "platform/platform_androidarmv7_renderer_opengles3.h"
+#if defined(TORIRS_HAVE_GLES3_DUALCORE)
+#include "platform/platform_androidarmv7_renderer_opengles3_dualcore.h"
+#endif
 #else
 struct ToriPlatformAndroid_Renderer_GLES3;
 #endif
@@ -406,6 +409,8 @@ struct MainArgState
     /* The GLES2 renderer driven through the dual-core lane
      * (--gles2-dualcore / --gles2-dualcore-zbuffer). */
     int gles2_dualcore;
+    /* The GLES3 painter driven through the dual-core lane (--gles3-dualcore). */
+    int gles3_dualcore;
     /* The browser's WebGL2 renderer, and its depth-buffered pass
      * (--webgl2 / --webgl2-zbuffer; 2 is Sailing OSRS, --webgl2-os235sailing;
      * 3 Post-TFA OSRS, --webgl2-os241tfa). */
@@ -471,6 +476,9 @@ struct MainRenderer
      * Android-only -- it is the second Krait core, which no browser has.
      * Declared with the includes, above the frame functions that read it. */
     struct ToriPlatformAndroid_Renderer_GLES2_DualCore* gles2_dualcore_lane;
+    /* The same for the GLES3 painter (--gles3-dualcore, or kind 11 with the
+     * saved Dual-core setting on): wraps `gles3`, does not own it. */
+    struct ToriPlatformAndroid_Renderer_GLES3_DualCore* gles3_dualcore_lane;
     /* --- the renderer, and switching it live ---------------------------------
      *
      * Exactly one of the handles above is live, or none for Soft3D, and which one
@@ -489,8 +497,12 @@ struct MainRenderer
     /* The option value whose start failed, or 0. Not retried until the pick
      * moves, or every frame would tear the renderer down and fail again. */
     int refused;
-    /* --gles2-dualcore: the dual-core lane wraps GLES2 whenever it starts. */
+    /* --gles2-dualcore: the dual-core lane wraps GLES2 whenever it starts,
+     * whatever the saved Dual-core setting (RS_CS2_DEVICEOPTION_DUAL_CORE)
+     * says; without the flag that setting decides, frame by frame. */
     bool gles2_dualcore;
+    /* --gles3-dualcore: the same for the GLES3 painter. */
+    bool gles3_dualcore;
     /* A renderer flag was given: the saved pick does not decide this launch. */
     bool launch_flagged;
     /* The window was asked to start the client over for a renderer it cannot

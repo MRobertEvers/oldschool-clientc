@@ -1212,6 +1212,15 @@ es3p_render_frame_end(struct TRSPK_Renderer_ES3* renderer)
 }
 
 void
+es3p_render_frame_prefill(struct TRSPK_Renderer_ES3* renderer, uint64_t render_start_us)
+{
+    assert(renderer);
+    /* The frame is drawn: what is left of the world builds' bake takes its
+     * slice now, and goes to the GPU with the next frame's upload. */
+    es3_world_prefill(renderer, render_start_us, es3_world_record_bake_os1);
+}
+
+void
 TRSPK_Renderer_ES3_PainterExecute(
     struct TRSPK_Renderer_ES3* renderer,
     struct ToriRS_RenderCommand const* command)
@@ -1234,9 +1243,7 @@ TRSPK_Renderer_ES3_PainterRenderFrame(
     es3p_render_frame_commands(renderer, frame);
     ToriRS_FrameEnd(frame);
     es3p_render_frame_end(renderer);
-    /* The frame is drawn: what is left of the world builds' bake takes its
-     * slice now, and goes to the GPU with the next frame's upload. */
-    es3_world_prefill(renderer, render_start_us, es3_world_record_bake_os1);
+    es3p_render_frame_prefill(renderer, render_start_us);
 }
 
 

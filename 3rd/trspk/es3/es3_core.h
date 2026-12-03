@@ -1271,10 +1271,12 @@ es3_face_first_vertex(
  *       es3p_render_frame_commands(renderer, frame);
  *       ToriRS_FrameEnd(frame);
  *       es3p_render_frame_end(renderer);
+ *       es3p_render_frame_prefill(renderer, render_start_us);
  *   }
  *
  * is exactly TRSPK_Renderer_ES3_PainterRenderFrame, and the es3z_ spelling is
- * exactly TRSPK_Renderer_ES3_ZBufferRenderFrame.
+ * exactly TRSPK_Renderer_ES3_ZBufferRenderFrame. (es3p_render_frame_prefill is
+ * the Android painter's: the dual-core lane is its only other caller.)
  */
 bool
 es3p_render_frame_begin(struct TRSPK_Renderer_ES3* renderer);
@@ -1282,6 +1284,8 @@ void
 es3p_render_frame_commands(struct TRSPK_Renderer_ES3* renderer, struct ToriRS_Frame* frame);
 void
 es3p_render_frame_end(struct TRSPK_Renderer_ES3* renderer);
+void
+es3p_render_frame_prefill(struct TRSPK_Renderer_ES3* renderer, uint64_t render_start_us);
 bool
 es3z_render_frame_begin(struct TRSPK_Renderer_ES3* renderer);
 void

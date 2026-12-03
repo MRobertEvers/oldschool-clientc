@@ -22,7 +22,7 @@ main_print_usage(char const* program)
         "[--opengl3|--opengl3-zbuffer|--opengl3-os235sailing|--opengl3-os241tfa|--webgl1|--webgl1-zbuffer|"
         "--webgl2|--webgl2-zbuffer|--webgl2-os235sailing|--webgl2-os241tfa|--gles2|--gles2-zbuffer|--gles3|--gles3-zbuffer|"
         "--gles3-os235sailing|--gles3-os241tfa|"
-        "--gles2-dualcore|--gles2-dualcore-zbuffer|"
+        "--gles2-dualcore|--gles2-dualcore-zbuffer|--gles3-dualcore|"
         "--d3d9|--d3d9-zbuffer|--d3d9-os235sailing|--d3d9-os241tfa|--soft3d|--soft3d-zbuffer|--soft3d-rszbuffer]\n",
         program);
 }
@@ -413,6 +413,7 @@ MainArgs_ParseLayer(
             state->gles2_zbuffer = 0;
             state->use_gles3 = 0;
             state->gles3_zbuffer = 0;
+            state->gles3_dualcore = 0;
             state->use_opengl3 = 0;
             state->gl3_zbuffer = 0;
             state->use_d3d9 = 0;
@@ -460,6 +461,7 @@ MainArgs_ParseLayer(
             state->webgl1_zbuffer = 0;
             state->use_gles3 = 0;
             state->gles3_zbuffer = 0;
+            state->gles3_dualcore = 0;
             state->use_gles2 = 0;
             state->gles2_zbuffer = 0;
             state->gles2_dualcore = 0;
@@ -489,12 +491,44 @@ MainArgs_ParseLayer(
             state->renderer_flag = 1;
             state->gles2_zbuffer = zbuffer;
             state->gles2_dualcore = 1;
+            /* The launch tries GLES3 before GLES2: a manifest's --gles3 must
+             * not outrank the command line's --gles2-dualcore. */
+            state->use_gles3 = 0;
+            state->gles3_zbuffer = 0;
+            state->gles3_dualcore = 0;
             state->use_opengl3 = 0;
             state->gl3_zbuffer = 0;
             state->use_d3d9 = 0;
             state->d3d9_zbuffer = 0;
             state->use_webgl2 = 0;
             state->webgl2_zbuffer = 0;
+            continue;
+#else
+            TORIRS_ERR(
+                "torirs: %s is the Android build's flag and is not available here\n", argv[argi]);
+            return 0;
+#endif
+        }
+        if( strcmp(argv[argi], "--gles3-dualcore") == 0 )
+        {
+            /* The GLES3 PAINTER through the dual-core lane. The depth and OSRS
+             * renderers have no adapter (platform_androidarmv7_renderer_opengles3_dualcore.h). */
+#if defined(TORIRS_HAVE_GLES3_DUALCORE)
+            state->use_gles3 = 1;
+            state->renderer_flag = 1;
+            state->gles3_zbuffer = 0;
+            state->gles3_dualcore = 1;
+            state->use_gles2 = 0;
+            state->gles2_zbuffer = 0;
+            state->gles2_dualcore = 0;
+            state->use_webgl1 = 0;
+            state->webgl1_zbuffer = 0;
+            state->use_webgl2 = 0;
+            state->webgl2_zbuffer = 0;
+            state->use_opengl3 = 0;
+            state->gl3_zbuffer = 0;
+            state->use_d3d9 = 0;
+            state->d3d9_zbuffer = 0;
             continue;
 #else
             TORIRS_ERR(
@@ -515,6 +549,7 @@ MainArgs_ParseLayer(
             state->use_gles3 = 1;
             state->renderer_flag = 1;
             state->gles3_zbuffer = zbuffer;
+            state->gles3_dualcore = 0;
             state->use_gles2 = 0;
             state->gles2_zbuffer = 0;
             state->gles2_dualcore = 0;
@@ -548,6 +583,12 @@ MainArgs_ParseLayer(
             state->use_gles2 = 1;
             state->renderer_flag = 1;
             state->gles2_zbuffer = zbuffer;
+            state->gles2_dualcore = 0;
+            /* The launch tries GLES3 before GLES2: a manifest's --gles3 must
+             * not outrank the command line's --gles2. */
+            state->use_gles3 = 0;
+            state->gles3_zbuffer = 0;
+            state->gles3_dualcore = 0;
             state->use_opengl3 = 0;
             state->gl3_zbuffer = 0;
             state->use_d3d9 = 0;
@@ -627,6 +668,7 @@ MainArgs_ParseLayer(
             state->webgl1_zbuffer = 0;
             state->use_gles3 = 0;
             state->gles3_zbuffer = 0;
+            state->gles3_dualcore = 0;
             continue;
         }
         if( positional == 0 && argv[argi][0] != '-' )
