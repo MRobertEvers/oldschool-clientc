@@ -2248,7 +2248,7 @@ test-platform-io-budget: $(OBJ_DIR) $(ASAN_DYLD_SHIM) $(OBJ_DIR)/rscache_unity.o
 		-DTORIRS_PLATFORM_X_IO_NO_ONDEMAND=1 -DTORIRS_PLATFORM_X_IO_NO_LAUNCH=1 \
 		-o $(OBJ_DIR)/platform_x_io_budget_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		platform/platform_x_io.c platform/platform_x_http.c platform/sockstream.c platform/platform_mdns.c \
-		platform/test/platform_x_io_budget_test.c \
+		platform/test/platform_x_io_budget_test.c platform/platform_map_keys.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/platform_x_io_budget_test$(PLATFORM_EXE_SUFFIX) $(DAT1_CACHE) \
@@ -2267,7 +2267,7 @@ test-io-budget-drain: $(OBJ_DIR) $(ASAN_DYLD_SHIM) $(OBJ_DIR)/rscache_unity.o $(
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTORIRS_PLATFORM_X_IO_NO_JS5=1 \
 		-DTORIRS_PLATFORM_X_IO_NO_ONDEMAND=1 -DTORIRS_PLATFORM_X_IO_NO_LAUNCH=1 \
 		-o $(OBJ_DIR)/io_budget_drain_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
-		platform/platform_x_io.c platform/platform_x_http.c platform/sockstream.c platform/platform_mdns.c \
+		platform/platform_x_io.c platform/platform_map_keys.c platform/platform_x_http.c platform/sockstream.c platform/platform_mdns.c \
 		platform/test/io_budget_drain_test.c engine/asset_load_task.c engine/asset_requests.c \
 		game/rs_pending.c perf/torirs_perf.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
