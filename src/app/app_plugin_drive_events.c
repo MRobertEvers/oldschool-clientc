@@ -1,16 +1,18 @@
 /*
  * quest-driver: the drive event ring.
  *
- * One fixed array on struct App, appended by App_DriveEvent from the stamp
- * sites marked `DRIVE_STAMP:` across the tree, read by cursor by the driver's
- * scheduler. See src/plugin/torirs_plugin_drive.h for the payload table and
+ * One fixed ring hung off struct App (made with the plugin layer, NULL under
+ * plugins=none), appended by App_DriveEvent from the stamp sites marked
+ * `DRIVE_STAMP:` across the tree (through APP_DRIVE_EVENT), read by cursor by
+ * the driver's scheduler. See src/plugin/torirs_plugin_drive.h for the payload table and
  * docs/ARCHITECT.md for who owns what.
  *
  * Present in EVERY build, not just a content-test one. A stamp is a bounds
  * check and a struct store; making it conditional on a test being live would
  * buy back nothing measurable and would guarantee that the stamps rot -- the
  * failure mode this whole mechanism exists to avoid is an await that never
- * fires because the event stopped being raised and nothing said so.
+ * fires because the event stopped being raised and nothing said so. The one
+ * condition is plugins=none: no plugin layer, so no reader and no ring.
  *
  * Owner: core-events. The ring below is written; the stamp sites and the
  * layout-fence drain are not.
@@ -45,18 +47,26 @@ DriveResultName(enum DriveResult result)
     return DRIVE_RESULT_NAMES[result];
 }
 
+int
+App_DriveRingLive(struct App const* app)
+{
+    assert(app);
+    return app->drive_events != NULL;
+}
+
 struct RS_EventSink
 App_DriveEventSink(struct App* app)
 {
     assert(app);
+    assert(app->drive_events);
     /* A full ring overwrites its oldest entry and counts it rather than
      * dropping it silently: a reader whose cursor is now older than
      * oldest_serial is told DRIVE_REFUSED and can say "the pump stopped",
      * which is a diagnosable failure. Skipping the event and carrying on is
      * the one thing that is not. */
     return (struct RS_EventSink){
-        .ring = &app->drive_events.ring,
-        .entries = app->drive_events.entries,
+        .ring = &app->drive_events->ring,
+        .entries = app->drive_events->entries,
         .capacity = APP_DRIVE_RING_CAPACITY,
         .full = RS_EVENT_RING_COUNT_DROPS,
         .cycle = app->world ? &app->world->cycle : NULL,
@@ -106,9 +116,10 @@ App_DriveEffectProjectiles(
     int n;
 
     assert(app);
+    assert(app->drive_events);
     assert(out);
     assert(cap >= 0);
-    n = RS_EffectLog_Projectiles(&app->drive_events.effects, app->drive_events.effect_entries, shots,
+    n = RS_EffectLog_Projectiles(&app->drive_events->effects, app->drive_events->effect_entries, shots,
         cap < APP_DRIVE_EFFECT_LOG_CAPACITY / 2 ? cap : APP_DRIVE_EFFECT_LOG_CAPACITY / 2);
     for( int i = 0; i < n; i++ )
     {
@@ -136,9 +147,10 @@ App_DriveEffectMapAnims(
     int n;
 
     assert(app);
+    assert(app->drive_events);
     assert(out);
     assert(cap >= 0);
-    n = RS_EffectLog_MapAnims(&app->drive_events.effects, app->drive_events.effect_entries, anims,
+    n = RS_EffectLog_MapAnims(&app->drive_events->effects, app->drive_events->effect_entries, anims,
         cap < APP_DRIVE_EFFECT_LOG_CAPACITY ? cap : APP_DRIVE_EFFECT_LOG_CAPACITY);
     for( int i = 0; i < n; i++ )
     {
@@ -169,10 +181,11 @@ App_DriveProjectileNote(
     };
 
     assert(app);
+    assert(app->drive_events);
     /* Every projectile a client would still draw is listed; more than the
      * cap in flight at once is a contract violation, not a drop (scriptrun
      * keeps the same log, scriptrun/scriptrun_zone.h). */
-    RS_EffectLog_NoteProjectile(&app->drive_events.effects, app->drive_events.effect_entries,
+    RS_EffectLog_NoteProjectile(&app->drive_events->effects, app->drive_events->effect_entries,
         app_drive_effect_now(app), APP_DRIVE_EFFECT_SLACK, &p);
 }
 
@@ -203,8 +216,9 @@ void
 App_DriveMapAnimNote(struct App* app, int x, int z, int level, int spotanim)
 {
     assert(app);
+    assert(app->drive_events);
     /* More than the cap alive at once is an assert (rs_effect_log.h). */
-    RS_EffectLog_NoteMapAnim(&app->drive_events.effects, app->drive_events.effect_entries,
+    RS_EffectLog_NoteMapAnim(&app->drive_events->effects, app->drive_events->effect_entries,
         app_drive_effect_now(app), APP_DRIVE_EFFECT_SLACK, x, z, level, spotanim);
 }
 
@@ -216,8 +230,9 @@ App_DriveLocAnimNote(struct App* app, int scene_x, int scene_z, int level, int s
     int now, kept, i;
 
     assert(app);
+    assert(app->drive_events);
     assert(app->world);
-    ring = &app->drive_events;
+    ring = app->drive_events;
     now = (int)app->world->cycle;
     /* Retire by cycles with two ticks of slack (RS_EFFECT_LOC_ANIM_CLIENT_KEEP_TICKS):
      * the rows themselves are judged by the server tick (DriveUi_LocAnims),
@@ -252,9 +267,10 @@ App_DriveEventsRead(
     assert(out_count);
     assert(out_serial);
     assert(cap > 0);
+    assert(app->drive_events);
 
     if( !RS_EventRing_Read(
-            &app->drive_events.ring, app->drive_events.entries, APP_DRIVE_RING_CAPACITY, after_serial,
+            &app->drive_events->ring, app->drive_events->entries, APP_DRIVE_RING_CAPACITY, after_serial,
             out, cap, out_count, out_serial) )
         return DRIVE_REFUSED;
     return DRIVE_OK;

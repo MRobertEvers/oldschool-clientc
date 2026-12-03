@@ -433,6 +433,23 @@ RS_CS2_RunScript(
 }
 
 void
+RS_CS2_RunScriptLong(
+    struct RS_CS2Host* host,
+    int script_id,
+    int const* int_args,
+    int arg_count,
+    uint64_t str_mask,
+    char const* const* str_args,
+    int str_arg_count,
+    uint64_t long_mask,
+    int64_t const* long_args)
+{
+    rs_cs2_run_script(
+        host, NULL, script_id, int_args, arg_count, str_mask, str_args, str_arg_count, long_mask, long_args,
+        NULL);
+}
+
+void
 RS_CS2_RunScriptAsSubject(
     struct RS_CS2Host* host,
     int script_id,

@@ -34,12 +34,27 @@ app_dispatch_clientscript(
 
     /* Counted until it ends (App_DriveRing.cs2_pending): the quest driver
      * reads a tick only once the scripts the tick sent have run, as a
-     * scriptrun bot -- whose scripts run inline on the packet -- does. */
-    app->drive_events.cs2_pending_cycle =
+     * scriptrun bot -- whose scripts run inline on the packet -- does. Under
+     * plugins=none there is no driver and no ring, so nothing to count in. */
+    if( !app->drive_events )
+    {
+        RS_CS2_RunScriptLong(
+            &app->host,
+            request->script_id,
+            request->intv,
+            request->argc,
+            request->str_mask,
+            strp,
+            str_count,
+            request->long_mask,
+            request->longv);
+        return;
+    }
+    app->drive_events->cs2_pending_cycle =
         (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial);
     RS_CS2_RunScriptJoined(
         &app->host,
-        &app->drive_events.cs2_pending,
+        &app->drive_events->cs2_pending,
         request->script_id,
         request->intv,
         request->argc,
@@ -235,7 +250,7 @@ app_cs2_flush_notifications(struct App* app)
         app->host.resume_pausebutton_component_id = -1;
         /* DRIVE_STAMP: resume_answered -- a=com_id. Scoped to the component
          * the verb armed (D6), never "a resume happened". */
-        App_DriveEvent(app, RS_EVENT_RESUME_ANSWERED, com_id, 0, 0, 0);
+        APP_DRIVE_EVENT(app, RS_EVENT_RESUME_ANSWERED, com_id, 0, 0, 0);
         if( app->button_sink.resume_pausebutton )
             app->button_sink.resume_pausebutton(app->button_sink.user, com_id);
         /* Same latch a minimenu resume sets (RS_IF1_ApplyButtonClick): the

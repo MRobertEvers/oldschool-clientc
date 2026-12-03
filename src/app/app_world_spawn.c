@@ -1007,7 +1007,7 @@ App_WorldNpcSpawnAnnounce(
      * -- the ring is present in every build, unlike the plugin-host snapshot
      * below, which stays gated on app->plugins. */
     /* c/d: the scene tile it was added on, once its add record placed it. */
-    App_DriveEvent(
+    APP_DRIVE_EVENT(
         app,
         RS_EVENT_NPC_SPAWN,
         spawned->server_slot,
@@ -1200,7 +1200,7 @@ Task_SpawnContinuation_Run(
          * destroyed the object, or restated its model, while this was parked.
          */
         {
-            struct PluginObject* obj = PluginGeometry_Object(&app->plugin_geometry, self->plugin_object);
+            struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, self->plugin_object);
             self->spotanim_id =
                 (obj && obj->source == TORIRS_HOST_MODEL_SPOTANIM) ? obj->model_id : -1;
         }
@@ -1209,7 +1209,7 @@ Task_SpawnContinuation_Run(
                 self, AssetKey_Make(ASSET_KIND_CONFIG, self->spotanim_id, ASSET_CONFIG_SPOTANIM));
         TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
         {
-            struct PluginObject* obj = PluginGeometry_Object(&app->plugin_geometry, self->plugin_object);
+            struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, self->plugin_object);
             self->model_id = obj ? app_plugin_object_model_id(app, obj) : -1;
             self->seq_id = obj ? app_plugin_object_seq_id(app, obj) : -1;
         }
@@ -1224,7 +1224,7 @@ Task_SpawnContinuation_Run(
         {
             /* Its record still says a load is on its way: a later sync asks
              * again. */
-            struct PluginObject* obj = PluginGeometry_Object(&app->plugin_geometry, self->plugin_object);
+            struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, self->plugin_object);
             if( obj )
                 obj->load_pending = 0;
             PT_EXIT(&self->pt);

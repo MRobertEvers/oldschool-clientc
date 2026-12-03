@@ -77,9 +77,9 @@ queued_open(
     int target,
     int group)
 {
-    for( uint32_t i = 0; i < app->drive_events.ring.count; i++ )
+    for( uint32_t i = 0; i < app->drive_events->ring.count; i++ )
     {
-        struct RS_Event const* e = &app->drive_events.entries[i];
+        struct RS_Event const* e = &app->drive_events->entries[i];
 
         if( e->kind == RS_EVENT_SUB_OPENED && e->a == target && e->b == group )
             return 1;
@@ -599,6 +599,9 @@ main(void)
         int const welcome = (378 << 16) | 5;
 
         assert(app);
+        /* The drive ring a client with a plugin layer has (App_Init). */
+        app->drive_events = calloc(1, sizeof(*app->drive_events));
+        assert(app->drive_events);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->tree = UITree_New(2);
@@ -628,6 +631,7 @@ main(void)
         ToriRS_TaskQueue_Free(app->packet_runner.queue);
         UITree_Free(app->tree);
         UIIfEventTable_Free(&app->if_events);
+        free(app->drive_events);
         free(app);
         printf("ok - IF_MOVESUB relinks the subs of a top IF_OPENTOP replaced\n");
     }
@@ -648,6 +652,9 @@ main(void)
         int const chat_display = (165 << 16) | 2;
 
         assert(app);
+        /* The drive ring a client with a plugin layer has (App_Init). */
+        app->drive_events = calloc(1, sizeof(*app->drive_events));
+        assert(app->drive_events);
         app->packet_runner.queue = ToriRS_TaskQueue_New();
         ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
         app->tree = UITree_New(2);
@@ -691,6 +698,7 @@ main(void)
         ToriRS_TaskQueue_Free(app->packet_runner.queue);
         UITree_Free(app->tree);
         UIIfEventTable_Free(&app->if_events);
+        free(app->drive_events);
         free(app);
         printf("ok - a mount a re-root does not move is kept and returns with its top\n");
     }
@@ -2464,6 +2472,9 @@ main(void)
         int32_t slot_idx;
 
         assert(app);
+        /* The drive ring a client with a plugin layer has (App_Init). */
+        app->drive_events = calloc(1, sizeof(*app->drive_events));
+        assert(app->drive_events);
         assert(provider);
         assert(no_loads);
         provider->vtable = no_loads;
@@ -2525,9 +2536,9 @@ main(void)
         TEST_EXEC_ASSERT(!app->packet_runner.queue->head && !app->frame_runner.queue->head &&
                              !app->background_runner.queue->head,
                          "the open and its group mount ended");
-        for( uint32_t i = 0; i < app->drive_events.ring.count; i++ )
+        for( uint32_t i = 0; i < app->drive_events->ring.count; i++ )
         {
-            struct RS_Event const* e = &app->drive_events.entries[i];
+            struct RS_Event const* e = &app->drive_events->entries[i];
             mounted |= e->kind == RS_EVENT_SUB_MOUNTED && e->a == slot;
             closed |= e->kind == RS_EVENT_SUB_CLOSED && e->a == slot && e->b == 500;
         }
@@ -2547,6 +2558,7 @@ main(void)
         free(no_loads);
         free(provider);
         ToriRS_IOBatch_Free(io);
+        free(app->drive_events);
         free(app);
         printf("ok - an IF_OPENSUB whose pack is missing closes the slot and reports no mount\n");
     }

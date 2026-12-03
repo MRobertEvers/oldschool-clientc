@@ -1106,7 +1106,7 @@ exec_zone_obj_add(
     int tile_x, tile_z, level;
     int idx;
     zone_tile_at(at, pkt->pos, &tile_x, &tile_z, &level);
-    App_DriveEvent(app, RS_EVENT_OBJ_ADDED, pkt->obj_id, pkt->count, tile_x, tile_z);
+    APP_DRIVE_EVENT(app, RS_EVENT_OBJ_ADDED, pkt->obj_id, pkt->count, tile_x, tile_z);
     idx = App_WorldObjStackAdd(app, tile_x, tile_z, level, pkt->obj_id, pkt->count);
     /* -1 only for a count-0 add naming no stack on the tile: a row is
      * made whatever the cache holds (its model may follow). */
@@ -1131,7 +1131,7 @@ exec_zone_obj_del(
     struct App* app = ctx->app;
     int tile_x, tile_z, level;
     zone_tile_at(at, pkt->pos, &tile_x, &tile_z, &level);
-    App_DriveEvent(app, RS_EVENT_OBJ_REMOVED, pkt->obj_id, 0, tile_x, tile_z);
+    APP_DRIVE_EVENT(app, RS_EVENT_OBJ_REMOVED, pkt->obj_id, 0, tile_x, tile_z);
     App_WorldObjStackDel(app, tile_x, tile_z, level, pkt->obj_id);
 }
 
@@ -1247,7 +1247,7 @@ exec_zone_loc_anim(
     }
     /* The driver reads the animation from the packet, not from the
      * scenery that waits on the loc's models (App_DriveLocAnimNote). */
-    if( App_ActiveWorldview(app)->world == app->world )
+    if( App_ActiveWorldview(app)->world == app->world && app->drive_events )
         App_DriveLocAnimNote(app, tile_x, tile_z, level, pkt->info >> 2, pkt->seq_id);
 }
 
@@ -1309,12 +1309,14 @@ exec_zone_map_anim(
          * loc rows are the root world's. */
         if( world == app->world )
             App_PluginMapAnim(app, tile_x, tile_z, level, pkt->id, pkt->height, pkt->delay);
-        App_DriveMapAnimNote(
-            app,
-            RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
-            RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
-            level,
-            pkt->id);
+        /* The drive ring is the plugin layer's: none under plugins=none. */
+        if( app->drive_events )
+            App_DriveMapAnimNote(
+                app,
+                RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
+                RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
+                level,
+                pkt->id);
     }
 }
 
@@ -1400,7 +1402,8 @@ exec_zone_map_projanim(
      * landed meanwhile is not shown. */
     if( ctx->age_cycles > 0 && pkt->end_delay - ctx->age_cycles <= 0 )
         return;
-    App_DriveProjectileNote(
+    if( app->drive_events )
+        App_DriveProjectileNote(
             app,
             RS_SceneFrame_PlacedToAbsX(&frame, src_tx),
             RS_SceneFrame_PlacedToAbsZ(&frame, src_tz),
@@ -1540,18 +1543,19 @@ exec_zone_scriptedproj_add(
     /* Held by a rebuild window: what is left of its flight (as MAP_PROJANIM). */
     if( ctx->age_cycles > 0 && pkt->end_delay - ctx->age_cycles <= 0 )
         return;
-    App_DriveProjectileNote(
-        app,
-        RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
-        RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
-        pkt->target_x,
-        pkt->target_z,
-        pkt->target_level,
-        pkt->spotanim,
-        pkt->target,
-        /* As MAP_PROJANIM's note: a started flight starts now. */
-        pkt->start_delay - ctx->age_cycles > 0 ? pkt->start_delay - ctx->age_cycles : 0,
-        pkt->end_delay - ctx->age_cycles);
+    if( app->drive_events )
+        App_DriveProjectileNote(
+            app,
+            RS_SceneFrame_PlacedToAbsX(&frame, tile_x),
+            RS_SceneFrame_PlacedToAbsZ(&frame, tile_z),
+            pkt->target_x,
+            pkt->target_z,
+            pkt->target_level,
+            pkt->spotanim,
+            pkt->target,
+            /* As MAP_PROJANIM's note: a started flight starts now. */
+            pkt->start_delay - ctx->age_cycles > 0 ? pkt->start_delay - ctx->age_cycles : 0,
+            pkt->end_delay - ctx->age_cycles);
     sp = (struct WorldEntity_ScriptedProjSpec){
         .src_x = tile_x,
         .src_z = tile_z,
@@ -3706,7 +3710,7 @@ exec_unset_map_flag(
      * -1 the first branch set, so one stamp of the settled value
      * covers "a=-1 when cleared, else a=tile_x b=tile_z" without
      * repeating the call per branch. c is the view the tile is in. */
-    App_DriveEvent(
+    APP_DRIVE_EVENT(
         ctx->app,
         RS_EVENT_MAP_FLAG,
         ctx->app->minimap.flag_tile_x,
@@ -3737,7 +3741,8 @@ exec_server_tick_end(struct AppGameProtoCtx const* ctx)
      * server tick is now in world state, so a snapshot read here
      * agrees with what the server believes. Anything sampled mid-tick
      * is reading a half-applied world. */
-    ctx->app->drive_events.batch_open = 0;
+    if( ctx->app->drive_events )
+        ctx->app->drive_events->batch_open = 0;
     if( ctx->app->plugins )
         PluginHost_ServerTick(
             ctx->app->plugins, ctx->app->world ? ctx->app->world->cycle : 0);

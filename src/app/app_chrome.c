@@ -52,7 +52,7 @@ app_panel_overlay_to_chrome(
     /* The prim is read after this returns: its text must be the kept list's
      * own string, not `visible`'s (a stack copy). */
     if( out->kind == TORIRS_CHROME_PRIM_TEXT )
-        out->text = PanelOverlayStage_KeptText(&app->panel_wells, index);
+        out->text = PanelOverlayStage_KeptText(app->panel_wells, index);
     return 1;
 }
 
@@ -109,7 +109,7 @@ app_chrome_merged_prims(
             app->chrome_compositor,
             app->dev_overlay->ui.build_serial,
             app->plugin_win->ui.build_serial,
-            PanelOverlayStage_Revision(&app->panel_wells)) )
+            PanelOverlayStage_Revision(app->panel_wells)) )
     {
         /* The window's panels, its custom wells, THEN its overlay prims (an
          * open dropdown list, the colour popup, the tooltip): a list hanging
@@ -117,7 +117,7 @@ app_chrome_merged_prims(
         int const popups = ToriRSChrome_OverlayPrimStart(&app->plugin_win->ui);
         int n = ChromeCompositor_MergeLists(app->chrome_compositor, dbg, dbg_count, win, popups);
         for( int i = 0;
-             i < PanelOverlayStage_KeptCount(&app->panel_wells) && n < CHROME_COMPOSITOR_PRIMS_MAX;
+             i < PanelOverlayStage_KeptCount(app->panel_wells) && n < CHROME_COMPOSITOR_PRIMS_MAX;
              i++ )
             if( app_panel_overlay_to_chrome(
                     app, i, ChromeCompositor_MergedSlot(app->chrome_compositor, n)) )
@@ -128,7 +128,7 @@ app_chrome_merged_prims(
             n,
             app->dev_overlay->ui.build_serial,
             app->plugin_win->ui.build_serial,
-            PanelOverlayStage_Revision(&app->panel_wells));
+            PanelOverlayStage_Revision(app->panel_wells));
     }
     return ChromeCompositor_Merged(app->chrome_compositor, out_count);
 }
@@ -165,7 +165,7 @@ app_chrome_plugin_surface_present(struct App* app)
         return;
     if( ChromeCompositor_SurfaceFor(
             app->chrome_compositor, app->plugin_win->ui.build_serial,
-            PanelOverlayStage_Revision(&app->panel_wells), width, height) )
+            PanelOverlayStage_Revision(app->panel_wells), width, height) )
         return;
 
     win = ToriRSChrome_Prims(&app->plugin_win->ui, &win_count);
@@ -173,7 +173,7 @@ app_chrome_plugin_surface_present(struct App* app)
     {
         int const popups = ToriRSChrome_OverlayPrimStart(&app->plugin_win->ui);
         n = ChromeCompositor_SurfaceLists(app->chrome_compositor, win, popups);
-        for( int i = 0; i < PanelOverlayStage_KeptCount(&app->panel_wells) &&
+        for( int i = 0; i < PanelOverlayStage_KeptCount(app->panel_wells) &&
                         n < CHROME_COMPOSITOR_SURFACE_PRIMS_MAX; i++ )
             if( app_panel_overlay_to_chrome(
                     app, i, ChromeCompositor_SurfaceSlot(app->chrome_compositor, n)) )
@@ -222,7 +222,7 @@ app_chrome_plugin_surface_present(struct App* app)
 
     ChromeCompositor_SurfaceCommit(
         app->chrome_compositor, app->plugin_win->ui.build_serial,
-        PanelOverlayStage_Revision(&app->panel_wells), width, height);
+        PanelOverlayStage_Revision(app->panel_wells), width, height);
 }
 
 /*

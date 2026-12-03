@@ -532,12 +532,13 @@ App_PluginObjectCounts(
     assert(in_use);
     assert(active);
     assert(built);
+    assert(app->plugin_geometry);
     *in_use = 0;
     *active = 0;
     *built = 0;
     for( int i = 0; i < PLUGIN_GEOMETRY_OBJECTS_MAX; i++ )
     {
-        struct PluginObject const* object = PluginGeometry_Object(&app->plugin_geometry, i);
+        struct PluginObject const* object = PluginGeometry_Object(app->plugin_geometry, i);
 
         if( !object )
             continue;

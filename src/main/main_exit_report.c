@@ -103,7 +103,7 @@ exit_trace_player_tiles(struct MainHost* host)
     if( getenv("TORIRS_TRACE_NATIVE_UI") )
     {
         int true_x, true_z, level, dest_x, dest_z, flag_x, flag_z, draw_x, draw_z;
-        int in_use, active, built;
+        int in_use = 0, active = 0, built = 0;
         if( App_LocalPlayerTiles(
                 &host->app,
                 &true_x,
@@ -126,7 +126,9 @@ exit_trace_player_tiles(struct MainHost* host)
                 flag_z,
                 draw_x,
                 draw_z);
-        App_PluginObjectCounts(&host->app, &in_use, &active, &built);
+        /* No plugin objects under plugins=none: the counts stay 0. */
+        if( host->app.plugin_geometry )
+            App_PluginObjectCounts(&host->app, &in_use, &active, &built);
         TORIRS_REPORT(
             "PLUGIN_SCENE_OBJECTS in_use=%d active=%d built=%d\n", in_use, active, built);
         App_TraceWorldEntities(&host->app);

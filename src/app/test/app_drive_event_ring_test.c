@@ -38,6 +38,9 @@
  * literal at three call sites. */
 #define TEST_DAT1_MULTI2_INTERFACE_ID 2459
 
+/* The ring for the bare (memset) Apps below; static, it is 300+ KB. */
+static struct App_DriveRing g_ring;
+
 static void
 test_ring_order_and_second_read_empty(void)
 {
@@ -50,6 +53,9 @@ test_ring_order_and_second_read_empty(void)
     printf("drive ring: stamp order and a re-poll from the returned serial\n");
 
     memset(&app, 0, sizeof(app));
+    /* The ring App_Init makes with the plugin layer. */
+    memset(&g_ring, 0, sizeof(g_ring));
+    app.drive_events = &g_ring;
 
     App_DriveEvent(&app, RS_EVENT_SUB_OPENED, 100, 5, 0, 0);
     App_DriveEvent(&app, RS_EVENT_SUB_MOUNTED, 100, 5, 0, 0);
@@ -94,21 +100,24 @@ test_ring_wraparound_refuses_stale_cursor(void)
     printf("drive ring: a cursor the ring outran is refused, not silently skipped\n");
 
     memset(&app, 0, sizeof(app));
+    /* The ring App_Init makes with the plugin layer. */
+    memset(&g_ring, 0, sizeof(g_ring));
+    app.drive_events = &g_ring;
 
     App_DriveEvent(&app, RS_EVENT_SERVER_TICK, 1, 0, 0, 0);
-    serial_after_first = app.drive_events.ring.newest_serial;
+    serial_after_first = app.drive_events->ring.newest_serial;
     assert(serial_after_first != 0);
 
     /* One more than capacity: the first entry is guaranteed gone. */
     for( i = 0; i < APP_DRIVE_RING_CAPACITY + 1; i++ )
         App_DriveEvent(&app, RS_EVENT_SERVER_TICK, i + 2, 0, 0, 0);
-    assert(app.drive_events.ring.dropped > 0);
+    assert(app.drive_events->ring.dropped > 0);
 
     r = App_DriveEventsRead(&app, serial_after_first, out, 8, &count, &serial);
     assert(r == DRIVE_REFUSED);
     printf(
         "PASS: %u dropped entries later, the first reader's cursor is refused\n",
-        app.drive_events.ring.dropped);
+        app.drive_events->ring.dropped);
 
     /* A cursor of 0 ("everything still held") is never refused, even once
      * the ring has wrapped -- it is a fresh reader's start, not a stale one. */

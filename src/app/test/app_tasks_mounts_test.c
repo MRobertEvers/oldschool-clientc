@@ -501,6 +501,10 @@ test_plugin_object_spawn(void)
 
     printf("TEST: a plugin object's spawn is a continuation\n");
     fixture_init(&fx);
+    /* The plugin layer's object table, as App_Init makes it (not under
+     * plugins=none, where no plugin object can exist). */
+    fx.app.plugin_geometry = calloc(1, sizeof(*fx.app.plugin_geometry));
+    assert(fx.app.plugin_geometry);
     task = app_spawn_continuation_new(&fx.app, APP_SPAWN_PLUGIN_OBJECT, 0, 0, 0);
     task->plugin_object = 7; /* no such object: it was destroyed */
     app_spawn_continuation(&fx.app, task);
@@ -513,6 +517,7 @@ test_plugin_object_spawn(void)
     pump(&fx);
     TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "a logout's cancel ends it");
     fixture_free(&fx);
+    free(fx.app.plugin_geometry);
 }
 
 /* ---- a head with no component --------------------------------------------- */

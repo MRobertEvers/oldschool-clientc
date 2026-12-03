@@ -361,7 +361,7 @@ host_present(
          * so an npc repeating one attack seq would otherwise raise one edge
          * for the whole fight (WorldEntity_NPC.seq_sent_id). */
         if( n->slot >= 0 )
-            App_DriveEvent(
+            APP_DRIVE_EVENT(
                 app, RS_EVENT_NPC_SEQ, n->slot, n->seq,
                 (int32_t)(app->world->cycle / APP_SERVER_TICK_LOGIC_CYCLES), 0);
         /* Wanted, not loaded here: one load however many ask. */
@@ -373,7 +373,7 @@ host_present(
          * On the op's ARRIVAL, like npc_seq. Tiles are absolute, the wire's
          * half-tiles halved (the centre tile of a sized square). */
         if( n->slot >= 0 )
-            App_DriveEvent(
+            APP_DRIVE_EVENT(
                 app, RS_EVENT_NPC_FACE, n->slot, n->x >> 1, n->z >> 1,
                 (int32_t)(app->world->cycle / APP_SERVER_TICK_LOGIC_CYCLES));
         break;

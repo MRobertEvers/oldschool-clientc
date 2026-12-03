@@ -2136,8 +2136,10 @@ app_frame_begin(
     app->overlays.batch_started = false;
     PluginHost_FrameStart(app->plugins, now_ms, FrameClockFps_Drawn(&app->frame_clock.fps));
     /* After the frame handlers, not before: a plugin that re-authors its
-     * geometry from on_frame gets it on screen this frame rather than next. */
-    app_plugin_geometry_settle(app);
+     * geometry from on_frame gets it on screen this frame rather than next.
+     * No geometry under plugins=none: nothing could have authored any. */
+    if( app->plugin_geometry )
+        app_plugin_geometry_settle(app);
     app_frame_settings_actions(app);
 
     app_cs2_flush_settings_mirrors(app);

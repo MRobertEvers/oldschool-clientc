@@ -64,8 +64,10 @@ app_overlay_push(
     {
         /* PANEL is a staged, panel-local target. If the application did not
          * prepare an exact custom well, drawing is dropped rather than falling
-         * through into the world list. That is the isolation boundary. */
-        PanelOverlayStage_Push(&app->panel_wells, item);
+         * through into the world list. That is the isolation boundary.
+         * Only a plugin opens PANEL, so the wells exist whenever it is. */
+        assert(app->panel_wells);
+        PanelOverlayStage_Push(app->panel_wells, item);
         return;
     }
 
@@ -76,10 +78,11 @@ app_overlay_push(
      * call named, so every primitive the polygon helpers push while it is open
      * is a primitive of that marker. Nothing else can be in flight: the
      * helpers are called straight from the verb and do not re-enter.
+     * Only a plugin opens it; under plugins=none there is no stage.
      */
-    if( TileMarkStage_IsOpen(&app->tile_marks) )
+    if( app->tile_marks && TileMarkStage_IsOpen(app->tile_marks) )
     {
-        TileMarkStage_Push(&app->tile_marks, item);
+        TileMarkStage_Push(app->tile_marks, item);
         return;
     }
 
@@ -104,12 +107,15 @@ app_overlay_count(struct App const* app)
     assert(app);
     /* The panel's staging is not the stage's, so its count is not either. */
     if( OverlayStage_OpenSurface(&app->overlays) == OVERLAY_SURFACE_PANEL )
-        return PanelOverlayStage_StagedCount(&app->panel_wells);
+    {
+        assert(app->panel_wells);
+        return PanelOverlayStage_StagedCount(app->panel_wells);
+    }
     /* Nor is the tile-mark stage's. A marker drawn into the scene costs the
      * frame exactly what the same marker costs over it, and the budget has to
      * bill it, or "in the scene" would be a way to draw for free. */
-    if( TileMarkStage_IsOpen(&app->tile_marks) )
-        return TileMarkStage_Count(&app->tile_marks);
+    if( app->tile_marks && TileMarkStage_IsOpen(app->tile_marks) )
+        return TileMarkStage_Count(app->tile_marks);
     return OverlayStage_Count(&app->overlays, OverlayStage_OpenSurface(&app->overlays));
 }
 
@@ -130,7 +136,8 @@ void
 app_world_tile_marks_reset(struct App* app)
 {
     assert(app);
-    TileMarkStage_Reset(&app->tile_marks);
+    assert(app->tile_marks);
+    TileMarkStage_Reset(app->tile_marks);
 }
 
 void
@@ -143,14 +150,16 @@ app_world_tile_mark_begin(
     int clip_h)
 {
     assert(app);
-    TileMarkStage_Begin(&app->tile_marks, key, clip_x, clip_y, clip_w, clip_h);
+    assert(app->tile_marks);
+    TileMarkStage_Begin(app->tile_marks, key, clip_x, clip_y, clip_w, clip_h);
 }
 
 void
 app_world_tile_mark_end(struct App* app)
 {
     assert(app);
-    TileMarkStage_End(&app->tile_marks);
+    assert(app->tile_marks);
+    TileMarkStage_End(app->tile_marks);
 }
 
 /**
@@ -186,7 +195,8 @@ app_world_tile_marks_place(struct App* app)
     int depth = 0;
 
     assert(app);
-    if( TileMarkStage_PlaceBegin(&app->tile_marks, &placement) <= 0 )
+    assert(app->tile_marks);
+    if( TileMarkStage_PlaceBegin(app->tile_marks, &placement) <= 0 )
         return;
 
     buffer = app->painter_buffer;
@@ -221,20 +231,20 @@ app_world_tile_marks_place(struct App* app)
         }
     }
 
-    TileMarkStage_PlaceFinish(&app->tile_marks, &placement);
+    TileMarkStage_PlaceFinish(app->tile_marks, &placement);
 
     /* The two ways an in-scene marker can fail to appear, said out loud.
      * Neither is an error -- a tile off screen has no ground to be drawn
      * after, and the budget is the budget -- but both look exactly like "the
      * plugin drew nothing", which is the confusion this whole directory of
      * captures exists to stop. Only when there is something to say. */
-    if( (app->tile_marks.unplaced || app->tile_marks.overflow) &&
+    if( (app->tile_marks->unplaced || app->tile_marks->overflow) &&
         getenv("TORIRS_TRACE_PLUGIN_WORLD") )
         TORIRS_LOG(
             "PLUGIN_TILE_MARKS staged=%d unplaced=%d overflow=%d\n",
-            app->tile_marks.count,
-            app->tile_marks.unplaced,
-            app->tile_marks.overflow);
+            app->tile_marks->count,
+            app->tile_marks->unplaced,
+            app->tile_marks->overflow);
 }
 
 /* One entity's overlay set. combat/damage state lives on the shared facet, so

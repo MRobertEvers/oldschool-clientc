@@ -447,7 +447,8 @@ app_plugin_loc_anim_next(void* user, int iter, struct ToriRS_LocAnimSnapshot* ou
     assert(out);
     if( !app->world )
         return -1;
-    ring = &app->drive_events;
+    assert(app->drive_events);
+    ring = app->drive_events;
     if( i >= ring->loc_anim_count )
         return -1;
     a = &ring->loc_anims[i];
@@ -532,7 +533,7 @@ app_plugin_highlight_begin(
 static struct ToriRS_HighlightItem*
 app_plugin_highlight_push(struct App* app, struct ToriRS_HighlightItem const* proto)
 {
-    return PluginHighlights_Push(&app->resolved_highlights, proto);
+    return PluginHighlights_Push(app->resolved_highlights, proto);
 }
 
 /* The entity pools the rebuild walks, one per pass that has a pool. */
@@ -663,7 +664,7 @@ app_plugin_highlight_loc_cache_needs_full(struct App const* app)
     assert(app->world);
 
     return PluginHighlights_LocNeedsFull(
-        &app->resolved_highlights,
+        app->resolved_highlights,
         app->host.highlight.revision,
         app->world->scenery_changed_overflow);
 }
@@ -675,7 +676,7 @@ app_plugin_highlight_loc_cache_push(
     struct App* app,
     struct ToriRS_HighlightItem const* proto)
 {
-    return PluginHighlights_LocPush(&app->resolved_highlights, proto);
+    return PluginHighlights_LocPush(app->resolved_highlights, proto);
 }
 
 /*
@@ -780,7 +781,7 @@ app_plugin_highlight_loc_cache_forget(
     struct App* app,
     int element_id)
 {
-    PluginHighlights_LocForget(&app->resolved_highlights, element_id);
+    PluginHighlights_LocForget(app->resolved_highlights, element_id);
 }
 
 /*
@@ -862,22 +863,22 @@ app_plugin_highlight_loc_cache_audit(struct App* app)
     if( !app_plugin_highlight_debug() )
         return;
 
-    incremental_count = PluginHighlights_LocCount(&app->resolved_highlights);
+    incremental_count = PluginHighlights_LocCount(app->resolved_highlights);
     for( i = 0; i < incremental_count; i++ )
-        incremental_sum += PluginHighlights_LocItem(&app->resolved_highlights, i)->element_id;
+        incremental_sum += PluginHighlights_LocItem(app->resolved_highlights, i)->element_id;
 
     app_plugin_highlight_loc_cache_build(app);
-    for( i = 0; i < PluginHighlights_LocCount(&app->resolved_highlights); i++ )
-        rebuilt_sum += PluginHighlights_LocItem(&app->resolved_highlights, i)->element_id;
+    for( i = 0; i < PluginHighlights_LocCount(app->resolved_highlights); i++ )
+        rebuilt_sum += PluginHighlights_LocItem(app->resolved_highlights, i)->element_id;
 
-    if( incremental_count != PluginHighlights_LocCount(&app->resolved_highlights) ||
+    if( incremental_count != PluginHighlights_LocCount(app->resolved_highlights) ||
         incremental_sum != rebuilt_sum )
         fprintf(
             stderr,
             "highlight-loc-cache: MISMATCH incremental=%d (sum %d) rebuilt=%d (sum %d)\n",
             incremental_count,
             incremental_sum,
-            PluginHighlights_LocCount(&app->resolved_highlights),
+            PluginHighlights_LocCount(app->resolved_highlights),
             rebuilt_sum);
 }
 
@@ -898,7 +899,7 @@ app_plugin_highlight_loc_cache_build(struct App* app)
     assert(app);
     assert(app->world);
 
-    PluginHighlights_LocClear(&app->resolved_highlights);
+    PluginHighlights_LocClear(app->resolved_highlights);
 
     pool = &app->world->entities.scenery;
     for( int at = World_EntityPoolHead(pool); at != WORLD_ENTITY_NIL;
@@ -923,7 +924,7 @@ app_plugin_highlights_rebuild_pools(
     assert(app);
     assert(want);
 
-    PluginHighlights_Clear(&app->resolved_highlights);
+    PluginHighlights_Clear(app->resolved_highlights);
     if( !app->world )
         return;
     hl = &app->host.highlight;
@@ -1092,7 +1093,7 @@ app_plugin_highlights_rebuild_pools(
         if( app_plugin_highlight_loc_cache_needs_full(app) )
         {
             app_plugin_highlight_loc_cache_build(app);
-            PluginHighlights_LocBuilt(&app->resolved_highlights, hl->revision);
+            PluginHighlights_LocBuilt(app->resolved_highlights, hl->revision);
         }
         else
         {
@@ -1103,10 +1104,10 @@ app_plugin_highlights_rebuild_pools(
          * incremental pass has just applied it. */
         app->world->scenery_changed_count = 0;
         app->world->scenery_changed_overflow = false;
-        for( int i = 0; i < PluginHighlights_LocCount(&app->resolved_highlights); i++ )
+        for( int i = 0; i < PluginHighlights_LocCount(app->resolved_highlights); i++ )
         {
             struct ToriRS_HighlightItem* out = app_plugin_highlight_push(
-                app, PluginHighlights_LocItem(&app->resolved_highlights, i));
+                app, PluginHighlights_LocItem(app->resolved_highlights, i));
             if( !out )
                 return;
             /* Recomputed rather than cached: a loc's model can finish loading
@@ -1224,17 +1225,17 @@ app_plugin_highlights_rebuild(struct App* app)
 
     if( app_plugin_highlight_debug() )
     {
-        int const gated = PluginHighlights_Count(&app->resolved_highlights);
+        int const gated = PluginHighlights_Count(app->resolved_highlights);
         bool const all[APP_PLUGIN_HL_POOL_COUNT] = { true, true, true, true };
 
         app_plugin_highlights_rebuild_pools(app, all);
-        if( gated != PluginHighlights_Count(&app->resolved_highlights) )
+        if( gated != PluginHighlights_Count(app->resolved_highlights) )
             fprintf(
                 stderr,
                 "highlight-gate: MISMATCH gated=%d ungated=%d "
                 "(npc %d, player %d, loc %d, obj %d)\n",
                 gated,
-                PluginHighlights_Count(&app->resolved_highlights),
+                PluginHighlights_Count(app->resolved_highlights),
                 (int)want[APP_PLUGIN_HL_POOL_NPC],
                 (int)want[APP_PLUGIN_HL_POOL_PLAYER],
                 (int)want[APP_PLUGIN_HL_POOL_LOC],
@@ -1296,9 +1297,9 @@ app_plugin_highlights_report(struct App* app)
     if( !app_plugin_highlight_debug() )
         return;
 
-    for( int i = 0; i < PluginHighlights_Count(&app->resolved_highlights); i++ )
+    for( int i = 0; i < PluginHighlights_Count(app->resolved_highlights); i++ )
     {
-        int const kind = (int)PluginHighlights_Item(&app->resolved_highlights, i)->kind;
+        int const kind = (int)PluginHighlights_Item(app->resolved_highlights, i)->kind;
         if( kind >= 0 && kind < (int)(sizeof(tally) / sizeof(tally[0])) )
             tally[kind]++;
     }
@@ -1310,7 +1311,7 @@ app_plugin_highlights_report(struct App* app)
     fprintf(
         stderr,
         "highlight-resolve: %d drawn (tile %d, npc %d, loc %d, obj %d, player %d)\n",
-        PluginHighlights_Count(&app->resolved_highlights),
+        PluginHighlights_Count(app->resolved_highlights),
         tally[TORIRS_HIGHLIGHT_TILE],
         tally[TORIRS_HIGHLIGHT_NPC],
         tally[TORIRS_HIGHLIGHT_LOC],
@@ -1337,9 +1338,9 @@ app_plugin_highlight_next(void* user, int iter, struct ToriRS_HighlightItem* out
     }
 
     next = iter + 1;
-    if( next >= PluginHighlights_Count(&app->resolved_highlights) )
+    if( next >= PluginHighlights_Count(app->resolved_highlights) )
         return -1;
-    *out = *PluginHighlights_Item(&app->resolved_highlights, next);
+    *out = *PluginHighlights_Item(app->resolved_highlights, next);
     return next;
 }
 

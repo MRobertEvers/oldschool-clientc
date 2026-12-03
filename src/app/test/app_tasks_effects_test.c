@@ -95,6 +95,10 @@ fixture_init(struct Fixture* fx)
     memset(fx, 0, sizeof(*fx));
     fx->app = calloc(1, sizeof(*fx->app));
     assert(fx->app);
+    /* The drive ring a client with a plugin layer has (App_Init): the
+     * effect log the F-checks read is in it. */
+    fx->app->drive_events = calloc(1, sizeof(*fx->app->drive_events));
+    assert(fx->app->drive_events);
     fx->app->frame_runner.queue = ToriRS_TaskQueue_New();
     ToriRS_TaskQueue_SetTriggers(fx->app->frame_runner.queue, &fx->app->trigger_state);
     /* App_TaskDetach queues on the deferred queue (App_Init makes it the
@@ -178,6 +182,7 @@ fixture_free(struct Fixture* fx)
     ToriDraw_SceneFree(fx->app->scene);
     CacheProvider_FreeEngineCaches(fx->app->provider);
     free(fx->app->provider);
+    free(fx->app->drive_events);
     free(fx->app);
 }
 

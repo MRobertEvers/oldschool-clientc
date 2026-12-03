@@ -935,6 +935,10 @@ struct App
      * -- one desc carries one clip, so two clips need two descs. Which list a
      * push lands in, and why a panel's drawing lands in neither, is
      * render/overlay_stage.h.
+     *
+     * By value and present under plugins=none too: both lists are the game's
+     * own (health bars, hitsplats, overhead chat, the editor marks; the op
+     * tap's popup text and the watcher's aids on the canvas list).
      */
     struct OverlayStage overlays;
     /**
@@ -944,15 +948,23 @@ struct App
      * unchanged wells survive without invoking their plugin again. The stage is
      * committed only after the generation/serial still name the selected page.
      * @see render/panel_overlay_stage.h.
+     *
+     * Plugin-only: made by App_Init in ToriMem_Plugins() unless plugins=none
+     * (`plugins_none`), NULL for the whole session then, freed by App_Shutdown.
+     * Only a plugin opens the PANEL surface that fills it.
      */
-    struct PanelOverlayStage panel_wells;
+    struct PanelOverlayStage* panel_wells;
     /**
      * Tile markers that belong INSIDE the 3D pass, and the tiles they mark.
      * app_overlay_push routes primitives here while the stage is open; the
      * placement against the painter buffer runs once a frame
      * (app_world_tile_marks_place).
+     *
+     * Plugin-only (only a plugin's draw_tile opens it): made by App_Init in
+     * ToriMem_Plugins() unless plugins=none, NULL for the whole session then,
+     * and the frame's reset / place / hand-over test it.
      */
-    struct TileMarkStage tile_marks;
+    struct TileMarkStage* tile_marks;
     /** The OUTBOUND command bus: requests the App makes of the platform
      *  (TORIRS_CMD_PLATFORM_*). NULL in a harness with no platform, which then
      *  asks for nothing. @see App_SetPlatformBus. */
@@ -1234,14 +1246,16 @@ struct App
     /**
      * quest-driver event ring (src/plugin/torirs_plugin_drive.h).
      *
-     * Present in every build, stamped unconditionally from the sites marked
-     * `DRIVE_STAMP:` across the tree, and read by cursor by the test-only
-     * driver. Declared here rather than allocated on demand for the reason
-     * every stamp site depends on: a stamp must be a struct store with no
-     * branch on whether a test happens to be running, or it is a stamp that
-     * rots the first time nobody is looking.
+     * Present in every build, stamped from the sites marked `DRIVE_STAMP:`
+     * across the tree (through APP_DRIVE_EVENT), and read by cursor by the
+     * test-only driver and by the plugin API (the LOC_ANIM rows). Its readers
+     * are all plugins, so it is made with the plugin layer: by App_Init in
+     * ToriMem_Plugins() unless plugins=none, NULL for the whole session then,
+     * freed by App_Shutdown. Not on whether a test is running: with any plugin
+     * layer up every stamp lands, so a stamp cannot rot unnoticed; under
+     * plugins=none nothing exists that could read one.
      */
-    struct App_DriveRing drive_events;
+    struct App_DriveRing* drive_events;
     /**
      * The plugin window: its chrome instance, presentation, page rows, choice
      * pool and build stamps. Allocated by App_Init, freed by App_Shutdown;
@@ -1323,12 +1337,15 @@ struct App
 
     /** The highlight groups resolved to things on screen: the list a plugin
      *  walks and the loc highlights kept across frames
-     *  (plugin/plugin_highlights.h). */
-    struct PluginHighlights resolved_highlights;
+     *  (plugin/plugin_highlights.h). Plugin-only: made by App_Init in
+     *  ToriMem_Plugins() unless plugins=none, NULL for the session then. */
+    struct PluginHighlights* resolved_highlights;
     /** Plugin-owned world objects, authored meshes and shipped models, each
      *  indexed by the handle the plugin holds, and whether any geometry moved
-     *  since the last settle (plugin/plugin_geometry.h). */
-    struct PluginGeometry plugin_geometry;
+     *  since the last settle (plugin/plugin_geometry.h). Plugin-only: made by
+     *  App_Init in ToriMem_Plugins() unless plugins=none, NULL for the session
+     *  then; the frame's settle and the rebuild's re-place test it. */
+    struct PluginGeometry* plugin_geometry;
     /**
      * Deferred frame captures (api->screenshot), taken at the top of the NEXT
      * App_RunOnce (plugin/plugin_screenshots.h).

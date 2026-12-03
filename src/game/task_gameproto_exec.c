@@ -285,10 +285,11 @@ Task_GameProtoExec_Run(
 
     /* The driver's half-applied-tick latch (App_DriveRing.batch_open): open
      * from a tick's first packet to its fence. */
-    if( self->packet.packet_type != PKT_NAME_SERVER_TICK_END && !app->drive_events.batch_open )
+    if( app->drive_events && self->packet.packet_type != PKT_NAME_SERVER_TICK_END &&
+        !app->drive_events->batch_open )
     {
-        app->drive_events.batch_open = 1;
-        app->drive_events.batch_open_cycle =
+        app->drive_events->batch_open = 1;
+        app->drive_events->batch_open_cycle =
             (int)FrameClockSerial_LogicCycle(&app->frame_clock.serial);
     }
 
@@ -593,8 +594,9 @@ Task_GameProtoExec_Run(
              * stays gated on app->plugins, the same shape as the spawn/despawn/
              * retype stamps in app_world_spawn.c. */
             RS_ServerTick_EndUnfenced(&app->server_tick);
-            app->drive_events.batch_open = 0;
-            App_DriveEvent(
+            if( app->drive_events )
+                app->drive_events->batch_open = 0;
+            APP_DRIVE_EVENT(
                 app, RS_EVENT_SERVER_TICK, app->world ? app->world->cycle : 0, 0, 0, 0);
             if( app->plugins )
                 PluginHost_ServerTick(app->plugins, app->world ? app->world->cycle : 0);

@@ -746,6 +746,10 @@ fixture_init(struct EntityFixture* fx)
     memset(fx, 0, sizeof(*fx));
     memset(&g_head_load_trace, 0, sizeof(g_head_load_trace));
     fx->app.net = test_net();
+    /* The drive ring a client with a plugin layer has (App_Init): the
+     * spawn/despawn/retype stamps land in it. */
+    fx->app.drive_events = calloc(1, sizeof(*fx->app.drive_events));
+    assert(fx->app.drive_events);
     fx->vtable.Task_NpcLoad = trace_npc_load;
     fx->vtable.Task_ModelLoad = trace_model_load;
     fx->vtable.Task_SequenceLoad = trace_sequence_load_resident;
@@ -784,6 +788,7 @@ fixture_free(struct EntityFixture* fx)
     World_Free(fx->app.world);
     VarPManager_Free(&fx->app.varps);
     CacheProvider_FreeEngineCaches(&fx->provider);
+    free(fx->app.drive_events);
 }
 
 static void
@@ -821,9 +826,9 @@ drive_count(
 {
     int n = 0;
 
-    for( int i = 0; i < app->drive_events.ring.count && i < APP_DRIVE_RING_CAPACITY; i++ )
+    for( int i = 0; i < app->drive_events->ring.count && i < APP_DRIVE_RING_CAPACITY; i++ )
     {
-        struct RS_Event const* ev = &app->drive_events.entries[i];
+        struct RS_Event const* ev = &app->drive_events->entries[i];
         if( ev->kind != kind )
             continue;
         n++;

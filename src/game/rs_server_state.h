@@ -122,7 +122,9 @@ struct RS_ServerState
     int (*npc_head_icon)(void* ctx, int npc_id, int* out_group, int* out_index);
     void* npc_head_icon_ctx;
 
-    /** The one event ring the packet events are stamped into. */
+    /** The one event ring the packet events are stamped into. Unbound
+     *  (`ring` NULL) on a client under plugins=none, which keeps no drive
+     *  ring; the stamps are then skipped (state_stamp). */
     struct RS_EventSink events;
 };
 

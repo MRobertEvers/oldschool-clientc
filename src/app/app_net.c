@@ -1009,7 +1009,7 @@ App_ServerStateBind(
         .world = app->world,
         .esync = &app->esync,
         .provider = app->provider,
-        .events = App_DriveEventSink(app),
+        .events = APP_DRIVE_EVENT_SINK(app),
     };
 }
 

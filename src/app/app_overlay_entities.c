@@ -1042,8 +1042,9 @@ app_build_entity_overlays(
      * it. Emptied here and not in the frame build: a frame that reuses a
      * RETAINED overlay list never reaches this function, and both lists have
      * to survive that together or a marker outlives the overlays it was
-     * drawn beside. */
-    app_world_tile_marks_reset(app);
+     * drawn beside. No stage under plugins=none: only a plugin stages one. */
+    if( app->tile_marks )
+        app_world_tile_marks_reset(app);
     *out_items = OverlayStage_Items(&app->overlays, OVERLAY_SURFACE_WORLD);
     if( !world || !world->load_complete || !app->world_views.emit_valid )
         return 0;

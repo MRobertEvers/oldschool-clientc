@@ -41,7 +41,7 @@ app_plugin_object_sync(
     struct App* app,
     int handle)
 {
-    struct PluginObject* obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, handle);
     int world_x;
     int world_z;
     int world_y;
@@ -54,7 +54,7 @@ app_plugin_object_sync(
     if( obj->element_id >= 0 &&
         (obj->built_source != obj->source || obj->built_model_id != obj->model_id ||
          obj->built_recolor_stamp != PluginObject_RecolorStamp(obj) ||
-         obj->built_geometry_revision != PluginGeometry_ObjectRevision(&app->plugin_geometry, obj)) )
+         obj->built_geometry_revision != PluginGeometry_ObjectRevision(app->plugin_geometry, obj)) )
         app_plugin_object_teardown(app, obj);
 
     /* Nothing to draw yet, or nothing to draw at all. */
@@ -116,9 +116,10 @@ void
 app_plugin_objects_rebuild(struct App* app)
 {
     assert(app);
+    assert(app->plugin_geometry);
     for( int i = 0; i < PLUGIN_GEOMETRY_OBJECTS_MAX; i++ )
     {
-        struct PluginObject* obj = PluginGeometry_Object(&app->plugin_geometry, i);
+        struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, i);
         if( !obj )
             continue;
         PluginObject_ForgetBuilt(obj);
@@ -143,17 +144,18 @@ void
 app_plugin_geometry_settle(struct App* app)
 {
     assert(app);
-    if( !PluginGeometry_TakeDirty(&app->plugin_geometry) )
+    assert(app->plugin_geometry);
+    if( !PluginGeometry_TakeDirty(app->plugin_geometry) )
         return;
     for( int i = 0; i < PLUGIN_GEOMETRY_OBJECTS_MAX; i++ )
     {
-        struct PluginObject* obj = PluginGeometry_Object(&app->plugin_geometry, i);
+        struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, i);
         if( !obj )
             continue;
         if( obj->source != TORIRS_HOST_MODEL_MESH && obj->source != TORIRS_HOST_MODEL_ASSET )
             continue;
         if( obj->element_id >= 0 &&
-            obj->built_geometry_revision == PluginGeometry_ObjectRevision(&app->plugin_geometry, obj) )
+            obj->built_geometry_revision == PluginGeometry_ObjectRevision(app->plugin_geometry, obj) )
             continue;
         app_plugin_object_sync(app, i);
     }
@@ -197,14 +199,14 @@ app_plugin_model_publish(
     if( !decoded )
         return 0;
 
-    shipped = PluginGeometry_ModelSlot(&app->plugin_geometry, handle);
+    shipped = PluginGeometry_ModelSlot(app->plugin_geometry, handle);
     /* A republish of the same slot replaces what was there; the objects
      * standing on it rebuild on the revision change. */
     if( shipped->model )
         ToriRS_ModelFree(shipped->model);
     model = ToriRS_ModelFromRSCache(decoded);
     RSCache_ModelFree(decoded);
-    PluginGeometry_ModelPublish(&app->plugin_geometry, handle, model);
+    PluginGeometry_ModelPublish(app->plugin_geometry, handle, model);
 
     RedrawRequest_Raise(&app->redraw_request);
     return model != NULL;
@@ -219,13 +221,13 @@ app_plugin_model_release(
     struct PluginAssetModel* shipped;
 
     assert(app);
-    shipped = PluginGeometry_Model(&app->plugin_geometry, handle);
+    shipped = PluginGeometry_Model(app->plugin_geometry, handle);
     if( !shipped )
         return;
     if( shipped->model )
         ToriRS_ModelFree(shipped->model);
     /* Objects built from it are still standing; the settle takes them down. */
-    PluginGeometry_ModelRelease(&app->plugin_geometry, handle);
+    PluginGeometry_ModelRelease(app->plugin_geometry, handle);
     RedrawRequest_Raise(&app->redraw_request);
 }
 
@@ -254,7 +256,7 @@ app_plugin_mesh_create(void* user)
     /* Revisions start at 1 so that 0 can mean "stands on no mesh", which is
      * what PluginGeometry_ObjectRevision answers for a destroyed one -- and
      * what tears the objects still standing on it down. */
-    handle = PluginGeometry_MeshClaim(&app->plugin_geometry);
+    handle = PluginGeometry_MeshClaim(app->plugin_geometry);
     if( handle >= 0 )
         return handle;
     TORIRS_ERR("plugin: mesh table full (%d); mesh_create refused\n", PLUGIN_GEOMETRY_MESHES_MAX);
@@ -270,12 +272,12 @@ app_plugin_mesh_destroy(
     struct ToriRS_PluginMesh* mesh;
 
     assert(app);
-    mesh = PluginGeometry_Mesh(&app->plugin_geometry, handle);
+    mesh = PluginGeometry_Mesh(app->plugin_geometry, handle);
     if( !mesh )
         return;
     ToriRS_PluginMeshRelease(mesh);
     /* Objects built from it are still standing; the settle takes them down. */
-    PluginGeometry_MarkDirty(&app->plugin_geometry);
+    PluginGeometry_MarkDirty(app->plugin_geometry);
     RedrawRequest_Raise(&app->redraw_request);
 }
 
@@ -292,7 +294,7 @@ app_plugin_mesh_vertex(
     int index;
 
     assert(app);
-    mesh = PluginGeometry_Mesh(&app->plugin_geometry, handle);
+    mesh = PluginGeometry_Mesh(app->plugin_geometry, handle);
     if( !mesh )
         return -1;
     if( mesh->vertex_count >= TORIRS_PLUGIN_MESH_VERTICES_MAX )
@@ -317,7 +319,7 @@ app_plugin_mesh_vertex(
     mesh->vertices_z[index] = (int16_t)z;
     mesh->vertex_count = index + 1;
     mesh->revision++;
-    PluginGeometry_MarkDirty(&app->plugin_geometry);
+    PluginGeometry_MarkDirty(app->plugin_geometry);
     return index;
 }
 
@@ -336,7 +338,7 @@ app_plugin_mesh_face(
     int index;
 
     assert(app);
-    mesh = PluginGeometry_Mesh(&app->plugin_geometry, handle);
+    mesh = PluginGeometry_Mesh(app->plugin_geometry, handle);
     if( !mesh )
         return -1;
     if( mesh->face_count >= TORIRS_PLUGIN_MESH_FACES_MAX )
@@ -365,7 +367,7 @@ app_plugin_mesh_face(
     mesh->face_alpha[index] = (uint8_t)alpha;
     mesh->face_count = index + 1;
     mesh->revision++;
-    PluginGeometry_MarkDirty(&app->plugin_geometry);
+    PluginGeometry_MarkDirty(app->plugin_geometry);
     return index;
 }
 
@@ -376,7 +378,7 @@ app_plugin_object_create(void* user)
     int handle;
 
     assert(app);
-    handle = PluginGeometry_ObjectClaim(&app->plugin_geometry);
+    handle = PluginGeometry_ObjectClaim(app->plugin_geometry);
     if( handle >= 0 )
         return handle;
     TORIRS_ERR(
@@ -393,11 +395,11 @@ app_plugin_object_destroy(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     if( !obj )
         return;
     app_plugin_object_teardown(app, obj);
-    PluginGeometry_ObjectRelease(&app->plugin_geometry, handle);
+    PluginGeometry_ObjectRelease(app->plugin_geometry, handle);
     RedrawRequest_Raise(&app->redraw_request);
 }
 
@@ -412,7 +414,7 @@ app_plugin_object_set_model(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     if( !obj )
         return;
     if( obj->source == source && obj->model_id == id )
@@ -433,7 +435,7 @@ app_plugin_object_recolor(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     if( !obj )
         return;
     if( obj->recolor_count >= TORIRS_PLUGIN_OBJECT_RECOLORS_MAX )
@@ -460,7 +462,7 @@ app_plugin_object_clear_recolors(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     if( !obj )
         return;
     obj->recolor_count = 0;
@@ -478,7 +480,7 @@ app_plugin_object_set_anim(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     if( !obj )
         return;
     if( obj->seq_id == seq_id && obj->loop == (loop != 0) )
@@ -512,7 +514,7 @@ app_plugin_object_set_light(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     if( !obj )
         return;
     if( obj->ambient == ambient && obj->contrast == contrast )
@@ -540,7 +542,7 @@ app_plugin_object_set_position(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     if( !obj )
         return;
     if( obj->tile_x == tile_x && obj->tile_z == tile_z && obj->level == level &&
@@ -566,7 +568,7 @@ app_plugin_object_set_active(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     if( !obj )
         return;
     if( obj->active == (active != 0) )
@@ -584,7 +586,7 @@ app_plugin_object_ready(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     return (obj && obj->element_id >= 0) ? 1 : 0;
 }
 
@@ -616,7 +618,7 @@ app_plugin_object_set_fine_position(
     assert(fine_x >= 0);
     assert(fine_z >= 0);
     /* the host asserted the plugin owns the handle; an owned handle is in use */
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     assert(obj);
     if( obj->tile_x == tile_x && obj->tile_z == tile_z && obj->sub_x == sub_x && obj->sub_z == sub_z &&
         obj->level == level && obj->height == height && obj->yaw == yaw )
@@ -642,7 +644,7 @@ app_plugin_object_element(
     struct PluginObject* obj;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     assert(obj);
     if( obj->element_id < 0 || !app->scene || !ToriDraw_SceneElementIsLive(app->scene, obj->element_id) )
         return -1;
@@ -668,7 +670,7 @@ app_plugin_object_hit(
     struct World_PickSet const* set;
 
     assert(app);
-    obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    obj = PluginGeometry_Object(app->plugin_geometry, handle);
     assert(obj);
     if( obj->element_id < 0 || !obj->active )
         return 0;
@@ -801,7 +803,7 @@ app_plugin_object_build_model(
         /* Not resident yet is the ordinary state for the first frame or two:
          * the file crosses the IO queue like every other asset, and the settle
          * builds the object when it lands. */
-        struct PluginAssetModel const* shipped = PluginGeometry_Model(&app->plugin_geometry, obj->model_id);
+        struct PluginAssetModel const* shipped = PluginGeometry_Model(app->plugin_geometry, obj->model_id);
         if( !shipped || !shipped->model )
             return NULL;
         model = ToriDraw_ModelFromToriRS(shipped->model);
@@ -810,7 +812,7 @@ app_plugin_object_build_model(
     }
     else if( obj->source == TORIRS_HOST_MODEL_MESH )
     {
-        struct ToriRS_PluginMesh const* mesh = PluginGeometry_Mesh(&app->plugin_geometry, obj->model_id);
+        struct ToriRS_PluginMesh const* mesh = PluginGeometry_Mesh(app->plugin_geometry, obj->model_id);
         /* An empty mesh is not a bug: a plugin that has taken a handle and not
          * yet authored into it is mid-build, and the object has nothing to
          * draw until it has. A handle that names no mesh at all is the same
@@ -945,7 +947,7 @@ app_plugin_object_materialize_now(
     struct App* app,
     int handle)
 {
-    struct PluginObject* obj = PluginGeometry_Object(&app->plugin_geometry, handle);
+    struct PluginObject* obj = PluginGeometry_Object(app->plugin_geometry, handle);
     struct ToriDraw_Model* model;
     int world_x;
     int world_z;
@@ -980,7 +982,7 @@ app_plugin_object_materialize_now(
     obj->built_source = obj->source;
     obj->built_model_id = obj->model_id;
     obj->built_recolor_stamp = PluginObject_RecolorStamp(obj);
-    obj->built_geometry_revision = PluginGeometry_ObjectRevision(&app->plugin_geometry, obj);
+    obj->built_geometry_revision = PluginGeometry_ObjectRevision(app->plugin_geometry, obj);
     obj->world_index = World_PluginObjectSpawn(
         app->world,
         element_id,

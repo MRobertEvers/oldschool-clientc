@@ -123,7 +123,12 @@ state_stamp(
     int32_t c,
     int32_t d)
 {
-    assert(state->events.ring);
+    /* Unbound (`events.ring` NULL) is the client under plugins=none, which
+     * has no drive ring and nothing that reads one: the stamp is skipped, as
+     * RS_Chat skips its own (rs_chat.h `events`). Every stamp of the model
+     * comes through here, so this is the one place that asks. */
+    if( !state->events.ring )
+        return;
     RS_EventSink_Stamp(&state->events, kind, a, b, c, d);
 }
 
@@ -1341,7 +1346,6 @@ RS_ServerState_Apply(
     assert(state->interaction_mode);
     assert(state->worldviews);
     assert(state->esync);
-    assert(state->events.ring);
 
     if( packet->_control )
         return RS_SERVER_STATE_PASS;

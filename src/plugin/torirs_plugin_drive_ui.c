@@ -4118,7 +4118,8 @@ lua_drive_loc_anims(struct lua_State* L)
         return 2;
     have_player = drive_ui_search_origin(app, &px, &pz, &aboard);
     now_tick = PluginDrive_ServerTickOfCycle((int)app->world->cycle);
-    ring = &app->drive_events;
+    assert(app->drive_events);
+    ring = app->drive_events;
     for( i = 0; i < ring->loc_anim_count; i++ )
     {
         struct App_DriveLocAnim const* a = &ring->loc_anims[i];

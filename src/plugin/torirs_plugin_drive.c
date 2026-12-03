@@ -1222,24 +1222,24 @@ drive_pump_once(void)
      * first packet, so it sees each tick whole, as a scriptrun bot does.
      * Bounded, so a fence lost to a disconnect cannot park the driver
      * forever; generously, since a tick's exec tasks may wait on assets. */
-    if( g_host.app->drive_events.batch_open )
+    if( g_host.app->drive_events->batch_open )
     {
         if( (int)FrameClockSerial_LogicCycle(&g_host.app->frame_clock.serial) -
-                g_host.app->drive_events.batch_open_cycle <
+                g_host.app->drive_events->batch_open_cycle <
             20 * APP_SERVER_TICK_LOGIC_CYCLES )
             return;
         fprintf(stderr,
             "drive: tick fence backstop: a server tick opened at logic cycle %d never reached "
             "its fence in 20 ticks; reading the world half-applied\n",
-            g_host.app->drive_events.batch_open_cycle);
-        g_host.app->drive_events.batch_open = 0;
+            g_host.app->drive_events->batch_open_cycle);
+        g_host.app->drive_events->batch_open = 0;
     }
     /* NOR ON A HALF-RUN ONE (App_DriveRing.cs2_pending): the scripts the
      * tick's fence dispatched must have finished, or a read sees the UI they
      * write a frame or more late -- after the fence, before the script's
      * load. The same bound: a script parked for good costs one loud wait. */
     {
-        struct App_DriveRing* ring = &g_host.app->drive_events;
+        struct App_DriveRing* ring = g_host.app->drive_events;
 
         assert(ring->cs2_pending >= 0);
         if( ring->cs2_waived > ring->cs2_pending )
@@ -1939,7 +1939,7 @@ drive_demand_begin_play(void)
     }
 
     g_demand.start_pending = 0;
-    g_sched.event_cursor = g_host.app->drive_events.ring.newest_serial;
+    g_sched.event_cursor = g_host.app->drive_events->ring.newest_serial;
     /* A new Play counts ticks from its own fences. */
     g_sched.fence_tick = -1;
     g_sched.fence_count = 0;
@@ -2018,7 +2018,7 @@ drive_demand_begin(void)
     /* The event ring's cursor starts at its newest entry: what happened before
      * the person pressed Play is not this script's to await. (A test run's
      * first pump reads from 0 -- everything since boot -- and is unchanged.) */
-    g_sched.event_cursor = g_host.app->drive_events.ring.newest_serial;
+    g_sched.event_cursor = g_host.app->drive_events->ring.newest_serial;
     /* A new Play counts ticks from its own fences. */
     g_sched.fence_tick = -1;
     g_sched.fence_count = 0;
@@ -4617,6 +4617,8 @@ void
 PluginDrive_Init(struct App* app)
 {
     assert(app);
+    /* The driver reads the drive ring, made with the plugin layer. */
+    assert(app->drive_events);
     /* The same gate content_test.c uses, and for the same reason: `api.drive`
      * reaches the embedded server in-process and drives the client as a test
      * harness. It must not exist in a client a person is playing -- with the

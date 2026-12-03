@@ -953,6 +953,21 @@ App_Init(
         PluginBootConfig_SetUserPlugins(&app->plugin_boot, want_plugins);
         if( !app->plugins_none )
         {
+            /* The plugin layer's own state, made only when there is one: the
+             * panel wells and in-scene tile marks a plugin draws into, the
+             * highlights it walks, the objects and meshes it owns, and the
+             * drive ring its driver and loc-anim rows read. Zeroed is their
+             * empty state. Under plugins=none every one stays NULL. */
+            app->panel_wells = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*app->panel_wells));
+            assert(app->panel_wells);
+            app->tile_marks = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*app->tile_marks));
+            assert(app->tile_marks);
+            app->resolved_highlights = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*app->resolved_highlights));
+            assert(app->resolved_highlights);
+            app->plugin_geometry = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*app->plugin_geometry));
+            assert(app->plugin_geometry);
+            app->drive_events = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*app->drive_events));
+            assert(app->drive_events);
             app->plugin_win = PluginPanel_Create();
             ToriRSChrome_SetCapacity(
                 &app->plugin_win->ui,
@@ -1081,8 +1096,10 @@ App_Init(
     RS_CS2Host_SetChat(&app->host, &app->chat);
     /* Every RS_Chat_AddMessage call -- clan chat and the logout line included,
      * neither of which reaches App_NotifyChatMessage -- stamps chat_message
-     * onto the drive event ring through this. See RS_Chat_SetEventSink. */
-    RS_Chat_SetEventSink(&app->chat, App_DriveEventSink(app));
+     * onto the drive event ring through this (none under plugins=none). See
+     * RS_Chat_SetEventSink. */
+    if( app->drive_events )
+        RS_Chat_SetEventSink(&app->chat, App_DriveEventSink(app));
     RS_CS2Host_SetBridge(&app->host, &app->bridge);
     /* Close the reactive loop: a varp update from the *server* flags a
      * var-transmit re-dispatch on the host, so interfaces react to value changes
@@ -1843,6 +1860,19 @@ App_Shutdown(struct App* app)
     app_world_frame_free();
     app_loc_varp_index_free();
     app_plugin_bridge_free();
+    /* After the queues and the host: a queued CS2 task counted itself in
+     * drive_events->cs2_pending, and a plugin's on_stop could still touch
+     * its geometry, highlights or wells. */
+    ToriMem_Free(ToriMem_Plugins(), app->drive_events);
+    app->drive_events = NULL;
+    ToriMem_Free(ToriMem_Plugins(), app->plugin_geometry);
+    app->plugin_geometry = NULL;
+    ToriMem_Free(ToriMem_Plugins(), app->resolved_highlights);
+    app->resolved_highlights = NULL;
+    ToriMem_Free(ToriMem_Plugins(), app->tile_marks);
+    app->tile_marks = NULL;
+    ToriMem_Free(ToriMem_Plugins(), app->panel_wells);
+    app->panel_wells = NULL;
     App_PendingFree(app);
     App_AssetsFree(app);
     RS_ClientScriptQueue_Free(&app->pending_clientscripts);

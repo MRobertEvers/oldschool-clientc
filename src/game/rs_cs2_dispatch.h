@@ -81,6 +81,22 @@ RS_CS2_RunScriptAsSubject(
     int script_id,
     struct RS_ClientOpContext const* subject);
 
+/** RS_CS2_RunScript with int64 long arguments: long_mask bit i marks position
+ *  i as the int64 long_args[i] (NULL when the mask is 0). A held
+ *  RUNCLIENTSCRIPT with no quest driver to count it (plugins=none,
+ *  App_FlushPendingClientScripts). */
+void
+RS_CS2_RunScriptLong(
+    struct RS_CS2Host* host,
+    int script_id,
+    int const* int_args,
+    int arg_count,
+    uint64_t str_mask,
+    char const* const* str_args,
+    int str_arg_count,
+    uint64_t long_mask,
+    int64_t const* long_args);
+
 /** RS_CS2_RunScript, with the task counted in `*join` until it ends -- however
  *  it ends (asyncio.h ToriRS_Task.join). For a caller that must know when the
  *  scripts it dispatched have finished: the quest driver's tick fence waits

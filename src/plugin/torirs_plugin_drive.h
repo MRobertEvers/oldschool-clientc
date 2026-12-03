@@ -243,10 +243,23 @@ struct App_DriveRing
  *
  * `app` may be NULL at exactly one kind of site -- a stamp reached during
  * teardown -- so every stamp site passes the app it already has and this
- * function asserts it.  Called unconditionally: the ring is on struct App in
- * every build, because a stamp guarded by an env var is a stamp nobody
- * notices has rotted.  Owner: core-events.
+ * function asserts it.  The ring (app->drive_events) is made with the plugin
+ * layer and is NULL under plugins=none, where nothing could read a stamp; a
+ * stamp site goes through APP_DRIVE_EVENT, which is the one place that asks.
+ * App_DriveEvent and the *Note recorders assert the ring.  Not guarded by an
+ * env var or a running test: with any plugin layer up every stamp lands, so a
+ * stamp cannot rot unnoticed.  Owner: core-events.
  */
+/** Whether `app` has the drive ring (made with the plugin layer; not under
+ *  plugins=none). A function so a stamp site that holds struct App opaquely
+ *  (engine/uitree_builder) can ask too. */
+int App_DriveRingLive(struct App const* app);
+#define APP_DRIVE_EVENT(app, kind, a, b, c, d)                                                     \
+    do                                                                                             \
+    {                                                                                              \
+        if( App_DriveRingLive(app) )                                                               \
+            App_DriveEvent((app), (kind), (a), (b), (c), (d));                                     \
+    } while( 0 )
 /*
  * The drive ring bound as an RS_EventSink: what a stamp site that does not
  * know struct App holds (the packet model, the chat store) to stamp into this
@@ -254,6 +267,11 @@ struct App_DriveRing
  * App_DriveEvent stamps through it too, so there is one stamp path.
  */
 struct RS_EventSink App_DriveEventSink(struct App* app);
+/* The sink for a store to hold: App_DriveEventSink when the ring exists, an
+ * unbound one (`ring` NULL, which RS_Chat and RS_ServerState skip) under
+ * plugins=none. */
+#define APP_DRIVE_EVENT_SINK(app)                                                                  \
+    (App_DriveRingLive(app) ? App_DriveEventSink(app) : (struct RS_EventSink){0})
 
 void App_DriveEvent(
     struct App* app,

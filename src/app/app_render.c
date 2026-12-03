@@ -150,11 +150,14 @@ App_BuildFrame(
              * written. Resolved here rather than where the marker was staged
              * because the staging happens during the overlay build, which is
              * a whole phase before this paint exists. */
-            app_world_tile_marks_place(app);
-            ToriRS_FrameSetWorldTileMarks(
-                frame,
-                TileMarkStage_Marks(&app->tile_marks),
-                TileMarkStage_Count(&app->tile_marks));
+            if( app->tile_marks )
+            {
+                app_world_tile_marks_place(app);
+                ToriRS_FrameSetWorldTileMarks(
+                    frame,
+                    TileMarkStage_Marks(app->tile_marks),
+                    TileMarkStage_Count(app->tile_marks));
+            }
         }
     }
     return true;

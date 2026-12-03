@@ -412,7 +412,7 @@ app_inv_ui_host_change(
     /* DRIVE_STAMP: inv_changed -- a=container_id. inv.await filters by
      * container, so the id has to make it into the ring, not just get read
      * and dropped the way it was before this stamp existed. */
-    App_DriveEvent(app, RS_EVENT_INV_CHANGED, container_id, 0, 0, 0);
+    APP_DRIVE_EVENT(app, RS_EVENT_INV_CHANGED, container_id, 0, 0, 0);
     /* on_inventory_changed, queued only for a subscriber. */
     app_plugin_inventory_changed(app, container_id);
 

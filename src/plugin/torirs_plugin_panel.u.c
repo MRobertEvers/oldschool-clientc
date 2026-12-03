@@ -1108,7 +1108,7 @@ static void
 app_plugin_panel_overlay_retire(struct App* app, uint32_t serial)
 {
     assert(app);
-    (void)PanelOverlayStage_Retire(&app->panel_wells, serial);
+    (void)PanelOverlayStage_Retire(app->panel_wells, serial);
 }
 
 /**
@@ -2760,7 +2760,7 @@ app_plugin_panel_overlay_visible(
 
     assert(app);
     assert(out);
-    if( !PanelOverlayStage_Kept(&app->panel_wells, index, out, &owner, &row_index) )
+    if( !PanelOverlayStage_Kept(app->panel_wells, index, out, &owner, &row_index) )
         return 0;
     {
         struct PluginPanelRow const* row;
@@ -2798,7 +2798,7 @@ app_plugin_panel_overlay_visible(
 static void
 app_plugin_panel_overlay_bump(struct App* app)
 {
-    PanelOverlayStage_Bump(&app->panel_wells);
+    PanelOverlayStage_Bump(app->panel_wells);
 }
 
 /** Re-place one retained custom run when only its buffer-space origin moved. */
@@ -2807,7 +2807,7 @@ app_plugin_panel_overlay_move(
     struct App* app, uint32_t serial, int dx, int dy)
 {
     assert(app);
-    return PanelOverlayStage_Move(&app->panel_wells, serial, dx, dy) ? 1 : 0;
+    return PanelOverlayStage_Move(app->panel_wells, serial, dx, dy) ? 1 : 0;
 }
 
 static void
@@ -2825,7 +2825,7 @@ static void
 app_plugin_panel_overlay_reset(struct App* app, uint32_t generation)
 {
     assert(app);
-    (void)PanelOverlayStage_Reset(&app->panel_wells, generation);
+    (void)PanelOverlayStage_Reset(app->panel_wells, generation);
     app->plugin_win->custom_last_draw_cycle = 0;
     app->plugin_win->custom_has_draw_cycle = 0;
     PluginPanel_CustomPendingClear(app->plugin_win);
@@ -2859,7 +2859,7 @@ app_plugin_panel_overlay_commit(
     row = PluginPanel_Row(app->plugin_win, row_index);
     if( !row || row->widget_serial != serial )
         return 0;
-    return PanelOverlayStage_Commit(&app->panel_wells, generation, serial, row_index) ? 1 : 0;
+    return PanelOverlayStage_Commit(app->panel_wells, generation, serial, row_index) ? 1 : 0;
 }
 
 /**
@@ -2888,7 +2888,7 @@ app_plugin_panel_draw_custom(struct App* app)
         app_plugin_panel_overlay_reset(app, 0);
         return 0;
     }
-    if( PanelOverlayStage_Generation(&app->panel_wells) != generation )
+    if( PanelOverlayStage_Generation(app->panel_wells) != generation )
         app_plugin_panel_overlay_reset(app, generation);
 
     for( int custom = 0; custom < app->plugin_win->custom_row_count; custom++ )
@@ -3042,7 +3042,7 @@ app_plugin_panel_draw_custom(struct App* app)
          * this with the current scrolling clip; native custom Views receive
          * the full bitmap and let their own ScrollView clip it. */
         PanelOverlayStage_Begin(
-            &app->panel_wells,
+            app->panel_wells,
             region.x,
             region.y,
             scale,
@@ -3055,7 +3055,7 @@ app_plugin_panel_draw_custom(struct App* app)
                 app->plugins,
                 generation,
                 row->widget_serial,
-                PanelOverlayStage_Staged(&app->panel_wells),
+                PanelOverlayStage_Staged(app->panel_wells),
                 0,
                 0,
                 logical_w,
@@ -3070,7 +3070,7 @@ app_plugin_panel_draw_custom(struct App* app)
             changed++;
             drew_this_pass = 1;
         }
-        PanelOverlayStage_End(&app->panel_wells);
+        PanelOverlayStage_End(app->panel_wells);
 
         /* A draw callback may disable or replace itself. No later row from
          * the abandoned generation is eligible in this pass. */
@@ -3130,7 +3130,7 @@ app_plugin_panel_raster_custom(
      * callback is open now, and the native sink copies before this function's
      * caller advances to the next region. */
     count = PanelOverlayStage_StageOwnerLocal(
-        &app->panel_wells,
+        app->panel_wells,
         row->widget_serial,
         row->custom_region.x,
         row->custom_region.y);
@@ -3147,7 +3147,7 @@ app_plugin_panel_raster_custom(
      */
     for( int i = 0; i < count; i++ )
     {
-        struct UITreeEntityOverlay* item = &PanelOverlayStage_Staged(&app->panel_wells)[i];
+        struct UITreeEntityOverlay* item = &PanelOverlayStage_Staged(app->panel_wells)[i];
         if( item->kind != UITREE_ENTITY_OVERLAY_TEXT || item->font_id < 0 || item->text[0] == '\0' )
             continue;
         if( !ToriDraw_SceneFontGet(app->scene, item->font_id) )
@@ -3159,7 +3159,7 @@ app_plugin_panel_raster_custom(
     {
         memset(&desc, 0, sizeof(desc));
         desc.kind = UITREE_EMIT_ENTITY_OVERLAY;
-        desc.entity_overlays = PanelOverlayStage_Staged(&app->panel_wells);
+        desc.entity_overlays = PanelOverlayStage_Staged(app->panel_wells);
         desc.entity_overlay_count = count;
         desc.clip.x = 0;
         desc.clip.y = 0;

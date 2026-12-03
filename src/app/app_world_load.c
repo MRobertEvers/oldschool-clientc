@@ -574,8 +574,9 @@ App_WorldLoadFinish(struct App* app)
         PluginHost_WorldLoaded(app->plugins, app->world->_base_tile_x, app->world->_base_tile_z);
         /* AFTER the event, so an object a handler placed in response to the
          * rebuild is materialised by its own set_position rather than being
-         * swept up by a pass that already ran. */
-        app_plugin_objects_rebuild(app);
+         * swept up by a pass that already ran. None under plugins=none. */
+        if( app->plugin_geometry )
+            app_plugin_objects_rebuild(app);
         if( timing )
             tf[1] = WorldBuilder_TimingNowMs();
         /* The finish every rebuilt view runs (a deck's too): every loc in the
