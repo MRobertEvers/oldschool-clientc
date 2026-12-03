@@ -232,7 +232,7 @@ enum TaskWorker_WireWhat
     TASKWORKER_WIRE_CONFIG, /* payload: struct TaskWorker_StoreConfig */
     TASKWORKER_WIRE_OPEN,   /* payload: the start bytes */
     TASKWORKER_WIRE_SEND,   /* payload: the message */
-    TASKWORKER_WIRE_CLOSE,  /* no payload; only ever sent with no message out */
+    TASKWORKER_WIRE_CLOSE,  /* no payload; with a message out, the half is dropped mid-work and that message answered CLOSED */
     /* worker -> game thread */
     TASKWORKER_WIRE_REPLY,  /* payload: the reply */
 };

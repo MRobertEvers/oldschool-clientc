@@ -714,10 +714,25 @@ TaskWorker_ProgramMessage(
         return;
     case TASKWORKER_WIRE_CLOSE:
         h = hosted_find(program, wire->conversation);
-        /* Closed only with no message out: never mid-work. */
+        /* Gone already: it ended, or its message was answered and this is
+         * the second CLOSE the dropped answer posted. */
         if( h )
         {
-            assert(!h->message);
+            /* Closed mid-work (its client let it go with a message out, as a
+             * superseded REBUILD's does): the half goes now, between two of
+             * its runs -- its free aborts a build, cancels a gather -- and the
+             * message it will never answer is answered CLOSED, the one reply
+             * the game thread's record of it waits for. */
+            if( h->message )
+            {
+                struct TaskWorker_Wire* closed = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockNew(0));
+
+                closed->what = TASKWORKER_WIRE_REPLY;
+                closed->conversation = h->conversation;
+                closed->code = 0;
+                closed->flags = TASKWORKER_REPLY_CLOSED;
+                outbox_push(program, closed);
+            }
             hosted_remove(program, h);
         }
         TaskWorker_Threaded_WireFree(wire);

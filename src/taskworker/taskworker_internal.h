@@ -148,8 +148,13 @@ struct TaskWorker_Conversation
     uint32_t id;
     /* NULL once its client let it go: its reply is dropped. */
     struct TaskWorker_Client* client;
-    /* Its pair's peak_bytes, admitted against the worker's heap. */
+    /* Its pair's peak_bytes, admitted against the worker's heap; 0 once it
+     * was told to close (the worker frees it before reading anything sent
+     * after the CLOSE). */
     size_t peak_bytes;
+    /* Let go with a message out: CLOSE was posted then, so the dropped
+     * reply posts none. */
+    int closing;
 };
 
 /* The game thread's end of the machinery: one per session. */

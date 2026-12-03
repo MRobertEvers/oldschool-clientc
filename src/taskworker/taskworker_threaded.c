@@ -283,9 +283,16 @@ service_conversation_add(
     return c->id;
 }
 
-/* The client lets its thread conversation go. With a message out, its
- * reply is dropped when it lands and the worker told to close then; with
- * none, the worker is told now. */
+/* The client lets its thread conversation go. The worker is told to close
+ * NOW either way. With a message out the record stays until that message's
+ * one reply lands (dropped then): the worker's own, if it answered before it
+ * read the CLOSE, or the CLOSED answer the CLOSE makes in its place
+ * (TaskWorker_ProgramMessage). Its room goes at once: the worker frees the
+ * half before it reads anything sent after the CLOSE, so a conversation
+ * opened next -- a superseding REBUILD's -- never builds beside it, and is
+ * not refused the thread for a world being thrown away (2026-12-03: refused,
+ * it built inline on the game thread while the worker finished the dead one,
+ * world_builder_build_begin's one-build assert). */
 void
 taskworker_threaded_let_go(
     struct TaskWorker_Service* service,
@@ -299,6 +306,18 @@ taskworker_threaded_let_go(
     if( client->out && !client->replied && !client->lost )
     {
         c->client = NULL;
+        if( taskworker_threaded_worker_alive(service) )
+        {
+            struct TaskWorker_Wire* close = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockNew(0));
+
+            close->what = TASKWORKER_WIRE_CLOSE;
+            close->conversation = c->id;
+            service_post(service, close);
+            c->closing = 1;
+            assert(service->admitted_bytes >= c->peak_bytes);
+            service->admitted_bytes -= c->peak_bytes;
+            c->peak_bytes = 0;
+        }
         return;
     }
     if( !client->ended && !client->lost && taskworker_threaded_worker_alive(service) )
@@ -391,7 +410,7 @@ TaskWorker_ServicePump(
             /* Let go while it worked: dropped. The worker is told to close
              * the conversation now that it has nothing out. */
             service->stats.replies_dropped++;
-            if( !(wire->flags & TASKWORKER_REPLY_CLOSED) )
+            if( !c->closing && !(wire->flags & TASKWORKER_REPLY_CLOSED) )
             {
                 struct TaskWorker_Wire* close = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockNew(0));
 

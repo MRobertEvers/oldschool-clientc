@@ -9,6 +9,15 @@
  *
  *   world_rebuild_worker_test <repo root> [concurrent | xtea] [zone_x,zone_z ...]
  *
+ * Then, outside xtea, SUPERSEDE: a conversation let go with its BUILD out --
+ * a REBUILD arriving while the worker builds the last one -- and another opened
+ * at once, as app_world_job.c's cancel-and-restart does: once with the first on
+ * the worker thread, once on this thread's serialized placement. The second
+ * must get the thread (the first's room is not held for a world being thrown
+ * away) and must not build beside the first: on 2026-12-03 it was refused the
+ * thread, built here, and world_builder_build_begin asserted a second build in
+ * the process.
+ *
  * Needs <repo root>/cache.osrs242. `xtea`: cache.osrs231 instead, whose map locs
  * are encrypted, and one scene in three phases, each placement alike: no loc
  * key persisted (GATHERED lists the encrypted squares' scenery missing; the
@@ -157,6 +166,8 @@ struct Run
     /* The worker cap's bytes once the conversation has ended: what the
      * program keeps between builds (its runner's caches). */
     size_t cap_live;
+    /* SUPERSEDE: its BUILD is out (the client stops there and is let go). */
+    int build_sent;
 };
 
 struct WrClient
@@ -173,6 +184,8 @@ struct WrClient
     int32_t* textures;
     int32_t* seqs;
     uint64_t t0;
+    /* SUPERSEDE: wait after sending BUILD for the test to let it go. */
+    int stop_after_build;
 };
 
 static void*
@@ -327,6 +340,10 @@ WrClient_Run(
         memcpy(self->seqs, view.seqs, sizeof(int32_t) * (size_t)self->seq_count);
     }
     TaskWorker_WorldRebuild_ClientBuild(io, &self->worker, facts_block(self));
+    self->run->build_sent = 1;
+    if( self->stop_after_build )
+        for( ;; )
+            PT_YIELD(&self->pt);
     TASKWORKER_CLIENT_AWAIT(&self->task, &self->pt, io, &self->worker);
     {
         struct TaskWorker_WorldRebuildBuilt built;
@@ -459,6 +476,62 @@ fixture_run(
         sleep_us(100);
     }
     assert(0 && "a conversation never ended");
+}
+
+/*
+ * SUPERSEDE: `first` is let go with its BUILD out and `second` opened in the
+ * same step, as App_WorldJobSupersede cancels a job and starts the next. The
+ * second must be given the worker thread and finish; the first's half is gone
+ * before it (the worker reads the CLOSE before the OPEN).
+ */
+static void
+supersede_check(
+    struct Fixture* fx,
+    struct Scene first,
+    struct Scene second,
+    int first_threaded)
+{
+    struct Run a;
+    struct Run b;
+    struct Run* both[2] = { &a, &b };
+    struct ToriRS_TaskQueue* const queue = first_threaded ? fx->detached.queue : fx->attached.queue;
+    struct WrClient* ca;
+    int pass;
+
+    memset(&a, 0, sizeof(a));
+    memset(&b, 0, sizeof(b));
+    ca = client_new(first, &fx->profile, &a);
+    ca->stop_after_build = 1;
+    ToriRS_TaskQueue_Add(queue, &ca->task);
+    for( pass = 0; pass < 2000000 && !a.build_sent; pass++ )
+    {
+        int steps = 0;
+
+        TaskWorker_ServicePump(fx->service, 1, ++fx->now_ms);
+        (void)TaskRunner_PumpToStandstill(&fx->attached, 1 << 20, &steps);
+        (void)TaskRunner_RunUntil(&fx->detached, TaskWorker_NowUs() + 2000);
+        sleep_us(100);
+    }
+    assert(a.build_sent && "the first conversation never sent BUILD");
+    /* Let the worker take the BUILD and start building before the cancel. */
+    for( pass = 0; pass < 50; pass++ )
+    {
+        TaskWorker_ServicePump(fx->service, 1, ++fx->now_ms);
+        sleep_us(200);
+    }
+    ToriRS_TaskQueue_Remove(queue, &ca->task);
+    ToriRS_TaskQueue_Add(fx->detached.queue, &client_new(second, &fx->profile, &b)->task);
+    fixture_run(fx, both, 2, heap_in_use());
+    printf("supersede (%s first): %d,%d let go with BUILD out, then %d,%d: placement %s, elements %d, %s\n",
+        first_threaded ? "thread" : "serialized", first.zone_x, first.zone_z, second.zone_x, second.zone_z,
+        b.placement == TASKWORKER_IMPL_THREADED ? "thread" : "NOT THE THREAD", b.elements, b.done ? "done" : "NOT DONE");
+    if( b.placement != TASKWORKER_IMPL_THREADED || !b.done || b.elements <= 0 || a.done )
+    {
+        printf("  FAIL: supersede: the next conversation did not get the thread and finish\n");
+        g_failures++;
+    }
+    free(a.parts);
+    free(b.parts);
 }
 
 static void
@@ -902,6 +975,11 @@ main(
         }
         run_free(&inl);
         run_free(&thr);
+    }
+    if( !xtea )
+    {
+        supersede_check(&fx, scenes[0], scenes[scene_count - 1], 1);
+        supersede_check(&fx, scenes[0], scenes[scene_count - 1], 0);
     }
     {
         struct TaskWorker_Stats const* st = TaskWorker_ServiceStats(fx.service);
