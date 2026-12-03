@@ -18273,6 +18273,27 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
     ToriRSServer_SendHideOps(player, PKT_NAME_HIDEOBJOPS, 0);
 
     /*
+     * The welcome line and a "Did you know?" tip, next on tick 0, before the
+     * local actor (index 4696 [0]; "Welcome to Old School RuneScape." as type
+     * 108 in 1,211 of 1,215 cached transcripts, a type-117 tip after it in 264
+     * of the newest 300). The tips are content: player/configs/login_tips.enum,
+     * every distinct one recorded, one picked at random.
+     */
+    ToriRSServer_SendMessageTyped(player, 108, "Welcome to Old School RuneScape.");
+    {
+        const struct ToriRSServerEnumDef* tips = ToriRSServer_ContentEnum("login_tips");
+
+        if( tips && tips->output_is_string && tips->count > 0 )
+        {
+            const struct ToriRSServerEnumValue* tip =
+                &tips->values[ToriRSServer_Random(srv, 0, tips->count - 1)];
+
+            if( tip->text )
+                ToriRSServer_SendMessageTyped(player, 117, tip->text);
+        }
+    }
+
+    /*
      * 1b. Establish the local actor before any plugin-visible client state.
      *
      * UPDATE_STAT posts RuneLite StatChanged events synchronously while the
