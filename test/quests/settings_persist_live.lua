@@ -76,6 +76,22 @@ return {
             string.format("server's copy: 4681 %s -> %s, 12347 %s -> %s",
                 tostring(esc0), tostring(esc1), tostring(cox0), tostring(cox1)))
 
+        -- A write no settings row makes (a modified client's): Cook's Assistant's
+        -- stage. The client's copy takes it at once; the server refuses it and
+        -- sends its own value back over it.
+        local QUEST = "varp29_cookquest"
+        local _, quest_id = api_drive.symbol("varp", QUEST)
+        local _, quest0 = t.var.server(QUEST)
+        api_drive.settings_var("varp", quest_id, 2)
+        local _, quest_sent = t.var.varp(QUEST)
+        t.ticks(3)
+        local _, quest_client = t.var.varp(QUEST)
+        local _, quest_server = t.var.server(QUEST)
+        t.check("refused_and_resent",
+            (quest_sent == 2 and quest_client == quest0 and quest_server == quest0) and "ok" or "hollow",
+            string.format("varp29 server %s; client %s right after the write, %s three ticks later; server %s",
+                tostring(quest0), tostring(quest_sent), tostring(quest_client), tostring(quest_server)))
+
         local _, close = t.ui.widget("settings:close")
         t.ui.invoke(close, 1)
         t.ui.await_close("settings", 3)
