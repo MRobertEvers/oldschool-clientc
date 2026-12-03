@@ -23,6 +23,7 @@
 
 #include "sideapp/side_app.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -135,6 +136,9 @@ fake_fires(
     return 0;
 }
 
+static struct SideAppBinding g_binding_store[SIDE_APP_BINDING_MAX];
+static struct SideAppDeclaredAction g_declared_store[SIDE_APP_DECLARED_MAX];
+
 static void
 bind(
     struct SideAppBindingTable* table,
@@ -142,7 +146,14 @@ bind(
     char const* action,
     char const* args)
 {
-    struct SideAppBinding* b = &table->bindings[table->binding_count++];
+    struct SideAppBinding* b;
+
+    /* A table's arrays are the caller's (side_app_binding.h); every test
+     * empties its table first, so one store serves them in turn. */
+    if( !table->bindings )
+        table->bindings = g_binding_store;
+    assert(table->binding_count < SIDE_APP_BINDING_MAX);
+    b = &table->bindings[table->binding_count++];
     b->key = key;
     snprintf(b->action, sizeof(b->action), "%s", action);
     snprintf(b->args, sizeof(b->args), "%s", args);
@@ -154,7 +165,12 @@ declare(
     char const* source,
     char const* action)
 {
-    struct SideAppDeclaredAction* d = &table->declared[table->declared_count++];
+    struct SideAppDeclaredAction* d;
+
+    if( !table->declared )
+        table->declared = g_declared_store;
+    assert(table->declared_count < SIDE_APP_DECLARED_MAX);
+    d = &table->declared[table->declared_count++];
     snprintf(d->source, sizeof(d->source), "%s", source);
     snprintf(d->action, sizeof(d->action), "%s", action);
 }

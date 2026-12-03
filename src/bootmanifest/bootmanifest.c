@@ -1831,6 +1831,11 @@ BootManifest_ApplyToConfig(struct BootManifest const* bm, struct AppConfig* cfg)
     if( bm->debug_hotkey_count > 0 )
     {
         struct SideAppBindingTable* table = &cfg->side_app_bindings;
+        /* A binding per hotkey at most: exactly that many, not the cap. */
+        ToriMem_Free(ToriMem_Process(), table->bindings);
+        table->bindings = ToriMem_Calloc(
+            ToriMem_Process(), (size_t)bm->debug_hotkey_count, sizeof(*table->bindings));
+        assert(table->bindings);
         table->binding_count = 0;
         for( int i = 0; i < bm->debug_hotkey_count; i++ )
             for( int j = 0; j < bm->debug_action_count; j++ )
@@ -1850,6 +1855,10 @@ BootManifest_ApplyToConfig(struct BootManifest const* bm, struct AppConfig* cfg)
     if( bm->debug_action_count > 0 )
     {
         struct SideAppBindingTable* table = &cfg->side_app_bindings;
+        ToriMem_Free(ToriMem_Process(), table->declared);
+        table->declared = ToriMem_Calloc(
+            ToriMem_Process(), (size_t)bm->debug_action_count, sizeof(*table->declared));
+        assert(table->declared);
         table->declared_count = 0;
         for( int j = 0; j < bm->debug_action_count; j++ )
         {
@@ -1858,6 +1867,15 @@ BootManifest_ApplyToConfig(struct BootManifest const* bm, struct AppConfig* cfg)
             snprintf(decl->action, sizeof(decl->action), "%s", bm->debug_actions[j].target);
         }
     }
+}
+
+void
+BootManifest_ConfigRelease(struct AppConfig* cfg)
+{
+    assert(cfg);
+    ToriMem_Free(ToriMem_Process(), cfg->side_app_bindings.bindings);
+    ToriMem_Free(ToriMem_Process(), cfg->side_app_bindings.declared);
+    memset(&cfg->side_app_bindings, 0, sizeof(cfg->side_app_bindings));
 }
 
 void

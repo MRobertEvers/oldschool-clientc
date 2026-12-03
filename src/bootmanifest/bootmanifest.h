@@ -609,6 +609,11 @@ BootManifest_CacheLocationIsIdb(char const* value);
 void
 BootManifest_ApplyToConfig(struct BootManifest const* bm, struct AppConfig* cfg);
 
+/* Free what BootManifest_ApplyToConfig made in `cfg` (its side-app binding
+ * arrays), once nothing borrows them: after App_Shutdown. */
+void
+BootManifest_ConfigRelease(struct AppConfig* cfg);
+
 /* Copy only set [js5:boot] fields into the executor-owned configuration.
  * This is intentionally separate from ApplyToConfig: AppConfig is the stable
  * core-client boundary and must not acquire JS5/network-cache state. */

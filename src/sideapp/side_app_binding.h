@@ -40,12 +40,21 @@ struct SideAppDeclaredAction
     char action[SIDE_APP_NAME_CAP];
 };
 
-/** The whole table. Zero is empty: nothing bound, nothing declared. */
+/** The whole table. Zero is empty: nothing bound, nothing declared.
+ *
+ *  The arrays hold exactly what the manifest declared (at most
+ *  SIDE_APP_BINDING_MAX / SIDE_APP_DECLARED_MAX), and a manifest with no
+ *  [debug:hotkeys] has none at all: three full-capacity copies of this table
+ *  (the host's AppConfig, the App's, SideApps') were 135 KB a 64 MB client
+ *  held for nothing. BootManifest_ApplyToConfig makes them in the config it
+ *  fills, which owns them (BootManifest_ConfigRelease); a copy of that config
+ *  (App.cfg) and SideApps borrow them, as the config's strings are borrowed
+ *  from the manifest. */
 struct SideAppBindingTable
 {
-    struct SideAppBinding bindings[SIDE_APP_BINDING_MAX];
+    struct SideAppBinding* bindings;
     int binding_count;
-    struct SideAppDeclaredAction declared[SIDE_APP_DECLARED_MAX];
+    struct SideAppDeclaredAction* declared;
     int declared_count;
 };
 

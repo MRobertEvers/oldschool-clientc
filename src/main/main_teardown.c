@@ -9,6 +9,8 @@ MainTeardown_Shutdown(struct MainHost* host, struct App* a)
 {
     assert(host);
     App_Shutdown(a);
+    /* The App and its side-apps borrowed the config's binding arrays. */
+    BootManifest_ConfigRelease(&host->cfg);
 #if MAIN_LAUNCH_SERVICE
     /* Before the exit walk: its atexit twin ran after ToriMem_Shutdown. */
     MainLaunch_Free();

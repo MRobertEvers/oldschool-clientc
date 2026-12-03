@@ -2,7 +2,9 @@
 
 #include "app.h"
 #include "executor_config.h"
+#include "mem/torirs_mem.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -246,6 +248,7 @@ test_apply_to_config(void)
     /* 0 is a real model (blocking), so the override is the _set flag. */
     CHECK(cfg.features_world_rebuild_model_set == 1);
     CHECK(cfg.features_world_rebuild_model == TORIRS_WORLD_REBUILD_BLOCKING);
+    BootManifest_ConfigRelease(&cfg);
 }
 
 /* ApplyToConfig must only write fields the manifest actually set, so a
@@ -270,6 +273,10 @@ test_partial_apply_preserves_unset(void)
     struct AppConfig cfg = { 0 };
     cfg.cache_dir = "cli_cache_dir";
     cfg.net.connect_user = "cli_user";
+    /* The config owns its binding arrays (BootManifest_ConfigRelease). */
+    cfg.side_app_bindings.bindings =
+        ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*cfg.side_app_bindings.bindings));
+    assert(cfg.side_app_bindings.bindings);
     cfg.side_app_bindings.binding_count = 1;
     cfg.side_app_bindings.bindings[0].key = TORIRSK_Q;
     snprintf(cfg.side_app_bindings.bindings[0].action,
@@ -307,6 +314,7 @@ test_partial_apply_preserves_unset(void)
     CHECK(executor.js5_fallback_port == 0);
     CHECK(executor.js5_revision == 240);
     CHECK(executor.js5_revision_explicit == 1);
+    BootManifest_ConfigRelease(&cfg);
 }
 
 static void
@@ -428,6 +436,7 @@ test_web_endpoint(void)
     BootManifest_ApplyWebEndpoint(&bare, &tcp_only);
     CHECK(tcp_only.net.connect_target && strcmp(tcp_only.net.connect_target, "tcp.example.com") == 0);
     CHECK(tcp_only.net.connect_port == 43594);
+    BootManifest_ConfigRelease(&cfg);
 }
 
 static void
@@ -482,6 +491,7 @@ test_migrated_spawn_actions(void)
         CHECK(spawn >= 0);
         CHECK(cfg.side_app_bindings.bindings[spawn].key == TORIRSK_8);
         CHECK(strncmp(cfg.side_app_bindings.bindings[spawn].args, "id=", 3) == 0);
+        BootManifest_ConfigRelease(&cfg);
     }
 }
 
@@ -676,6 +686,7 @@ test_action_target_names(void)
     CHECK(strcmp(table->declared[2].action, "debug_overlay") == 0);
 
     CHECK(BootManifest_LoadFile(&bm, "bootmanifest/test/fixture_action_empty_target.ini") != 0);
+    BootManifest_ConfigRelease(&cfg);
 }
 
 /* [ui:boot] chrome_scale=: a decimal pin in quarter units, `dynamic` as -1
@@ -691,6 +702,7 @@ test_chrome_scale(void)
     CHECK(cfg.chrome_scale == 6);
     CHECK(BootManifest_LoadFile(&bm, "../manifests/manifest_osrs242_mapeditor.ini") == 0);
     CHECK(bm.chrome_scale == -1);
+    BootManifest_ConfigRelease(&cfg);
 }
 
 int
