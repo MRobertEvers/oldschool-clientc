@@ -1792,6 +1792,8 @@ static const struct OptionSpec device_option_spec[] = {
     { RS_CS2_DEVICEOPTION_FPS_CAP_BACKGROUND, true },
     /* The worker thread switch: chosen once for this device, like the cap. */
     { RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF, true },
+    /* The telemetry master: a player who turned it off expects it off. */
+    { RS_CS2_DEVICEOPTION_TELEMETRY_OFF, true },
     { 6, false },  /* brightness — applied on the spot, never saved */
     { 14, true },  /* draw distance */
     /* Interface scaling mode (enum_4033: nearest, linear, bicubic). This is
@@ -2019,7 +2021,8 @@ RS_CS2Host_SetOption(
         if( option_id != RS_CS2_DEVICEOPTION_OUTPUT_FILTER && table[option_id] != value )
             host->client_scale_dirty = true;
     }
-    if( kind == RS_CS2_OPTION_DEVICE && option_id == RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF )
+    if( kind == RS_CS2_OPTION_DEVICE &&
+        (option_id == RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF || option_id == RS_CS2_DEVICEOPTION_TELEMETRY_OFF) )
         value = value != 0 ? 1 : 0;
     if( kind == RS_CS2_OPTION_DEVICE && option_id == RS_CS2_DEVICEOPTION_RENDERER )
     {
@@ -3663,6 +3666,7 @@ exec_client_option(
             max = 90;
             break;
         case RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF:
+        case RS_CS2_DEVICEOPTION_TELEMETRY_OFF:
             max = 1;
             break;
         case RS_CS2_DEVICEOPTION_UI_SCALE_MODE:

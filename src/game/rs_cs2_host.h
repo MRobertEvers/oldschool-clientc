@@ -235,6 +235,16 @@ struct RS_CS2TradingPost
 #define RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF 38
 
 /**
+ * Telemetry OFF: the Client Settings page's Telemetry toggle, the runtime
+ * master of src/telemetry/telemetry.h. 0 (the default, an untouched store)
+ * is on. Client-owned and persisted; applied at boot once the preferences are
+ * read, unless the environment set the master for this run (TORIRS_TELEMETRY,
+ * which the web page sets for ?telemetry=0) -- that wins for the run and is
+ * never written back. Stored inverted so the default is the zero.
+ */
+#define RS_CS2_DEVICEOPTION_TELEMETRY_OFF 39
+
+/**
  * What a phone caps at until the player says otherwise.
  *
  * Seeded into the option above at boot, not applied beside it, so the value

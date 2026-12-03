@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "torirs_env.h"
 #include "game/rs_server_state.h"
@@ -669,6 +670,12 @@ Task_AppBoot_Run(
         PT_TASK_AWAITSELF_IF(CreateTask_PrefsLoad(&app->prefs, RS_Prefs_File(&app->prefs)));
     if( !RS_BootState_ConfigReady(&app->boot) )
         RS_Prefs_ApplyToHost(&app->prefs, &app->host);
+    /* The telemetry master as the player left it (the Client Settings
+     * toggle), unless the environment set it for this run, which wins and is
+     * not written back. @see RS_CS2_DEVICEOPTION_TELEMETRY_OFF. */
+    if( !RS_BootState_ConfigReady(&app->boot) && !ToriTelemetry_MasterFromEnvironment() )
+        ToriTelemetry_SetMaster(
+            !RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TELEMETRY_OFF));
     /*
      * A phone has no fixed mode: the mobile toplevel lays itself out to the
      * canvas, and the cache's mobile scripts drawn under getwindowmode = fixed

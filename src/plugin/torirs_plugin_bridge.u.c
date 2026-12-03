@@ -1487,12 +1487,16 @@ app_plugin_client_telemetry_set(
     int source,
     bool on)
 {
-    (void)user;
+    struct App* app = (struct App*)user;
+    assert(app);
     if( !ToriTelemetry_Compiled() )
         return TORIRS_RESULT_UNSUPPORTED;
     if( source == -1 )
     {
+        /* The player's choice: applied, and kept with the device options
+         * (persisted with the preferences). */
         ToriTelemetry_SetMaster(on ? 1 : 0);
+        RS_CS2Host_SetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TELEMETRY_OFF, on ? 0 : 1);
         return TORIRS_RESULT_OK;
     }
     if( source < 0 || source >= TORI_TELEM_SRC_COUNT )

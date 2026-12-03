@@ -204,6 +204,9 @@ tori_telem_header_clock(void)
 TORIRS_SHARED_GLOBAL uint64_t g_tori_telem_mask = 0;
 TORIRS_SHARED_GLOBAL struct ToriTelemetryMeterRow g_tori_telem_meter[TORI_TELEM_SRC_COUNT] = { { 0, 0, 0, 0 } };
 TORIRS_SHARED_GLOBAL uint64_t (*g_tori_telem_clock)(void) = tori_telem_header_clock;
+/* Each source's alias level and value (ToriTelemetry_Level / _Value). */
+TORIRS_SHARED_GLOBAL int g_tori_telem_level[TORI_TELEM_SRC_COUNT] = { 0 };
+TORIRS_SHARED_GLOBAL char const* g_tori_telem_value[TORI_TELEM_SRC_COUNT] = { 0 };
 
 /** Is `src` on? One load, one test. */
 static inline int
@@ -223,6 +226,23 @@ ToriTelemetry_ClockUs(void)
 #else
     return g_tori_telem_clock();
 #endif
+}
+
+/** The level an alias gave a source (TORIRS_SCAN_METER_TRACE=2 -> 2; a
+ *  set-only alias gives 1); 0 for a source on only by default or by name, or
+ *  off. */
+static inline int
+ToriTelemetry_Level(enum ToriTelemetrySource src)
+{
+    return ToriTelemetry_On(src) ? g_tori_telem_level[src] : 0;
+}
+
+/** An alias's raw value where it is a path or a number the source reads
+ *  (TORIRS_TASKQ_STATS=<file>), or NULL. Read once at Init. */
+static inline char const*
+ToriTelemetry_Value(enum ToriTelemetrySource src)
+{
+    return ToriTelemetry_On(src) ? g_tori_telem_value[src] : NULL;
 }
 
 /** A counter: `*counter += by` when `src` is on. */
@@ -275,30 +295,101 @@ ToriTelemetry_Since(
     return now > t0 ? now - t0 : 0;
 }
 
+/*
+ * The one output path, reached through two shared pointers that
+ * ToriTelemetry_Init points at the module's sinks (telemetry.c). Through a
+ * pointer, not a call, so a unit with a hook -- the world builder, a renderer
+ * core -- links where the module's .c is not (a worker module, a test): there
+ * the mask is 0 and nothing is ever said.
+ */
+typedef void (*ToriTelemetry_VLineFn)(
+    enum ToriTelemetrySource src,
+    char const* fmt,
+    va_list ap);
+typedef void (*ToriTelemetry_VEventFn)(
+    enum ToriTelemetrySource src,
+    char const* kind,
+    char const* fmt,
+    va_list ap);
+
+static inline void
+tori_telem_header_vline(
+    enum ToriTelemetrySource src,
+    char const* fmt,
+    va_list ap)
+{
+    (void)src;
+    vfprintf(stderr, fmt, ap);
+}
+
+static inline void
+tori_telem_header_vevent(
+    enum ToriTelemetrySource src,
+    char const* kind,
+    char const* fmt,
+    va_list ap)
+{
+    (void)src;
+    (void)kind;
+    (void)fmt;
+    (void)ap;
+}
+
+TORIRS_SHARED_GLOBAL ToriTelemetry_VLineFn g_tori_telem_vline = tori_telem_header_vline;
+TORIRS_SHARED_GLOBAL ToriTelemetry_VEventFn g_tori_telem_vevent = tori_telem_header_vevent;
+
 /** A line, said to the source's sinks (stderr: byte for byte). Use
  *  TORI_TELEM_LINE, which tests the source first. */
-void
+static inline void
 ToriTelemetry_LineOut(
     enum ToriTelemetrySource src,
     char const* fmt,
     ...) __attribute__((format(printf, 2, 3)));
 
+static inline void
+ToriTelemetry_LineOut(
+    enum ToriTelemetrySource src,
+    char const* fmt,
+    ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    g_tori_telem_vline(src, fmt, ap);
+    va_end(ap);
+}
+
 /** The same with a va_list. */
-void
+static inline void
 ToriTelemetry_VLineOut(
     enum ToriTelemetrySource src,
     char const* fmt,
-    va_list ap);
+    va_list ap)
+{
+    g_tori_telem_vline(src, fmt, ap);
+}
 
 /** An event: `kind` and a JSON detail, to the source's sinks (the black box
  *  on the web; "kind: detail\n" on stderr where that sink is attached). Use
  *  TORI_TELEM_EVENT. */
-void
+static inline void
 ToriTelemetry_EventOut(
     enum ToriTelemetrySource src,
     char const* kind,
     char const* fmt,
     ...) __attribute__((format(printf, 3, 4)));
+
+static inline void
+ToriTelemetry_EventOut(
+    enum ToriTelemetrySource src,
+    char const* kind,
+    char const* fmt,
+    ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    g_tori_telem_vevent(src, kind, fmt, ap);
+    va_end(ap);
+}
 
 #define TORI_TELEM_ON(id_) ToriTelemetry_On(TORI_TELEM_SRC_##id_)
 
@@ -340,6 +431,20 @@ static inline void
 ToriTelemetry_Hook(enum ToriTelemetrySource src)
 {
     (void)src;
+}
+
+static inline int
+ToriTelemetry_Level(enum ToriTelemetrySource src)
+{
+    (void)src;
+    return 0;
+}
+
+static inline char const*
+ToriTelemetry_Value(enum ToriTelemetrySource src)
+{
+    (void)src;
+    return NULL;
 }
 
 static inline uint64_t
@@ -400,6 +505,11 @@ ToriTelemetry_Compiled(void);
 int
 ToriTelemetry_Master(void);
 
+/** 1 when the environment set the master for this run (TORIRS_TELEMETRY,
+ *  the web page's ?telemetry=0): a saved preference does not override it. */
+int
+ToriTelemetry_MasterFromEnvironment(void);
+
 void
 ToriTelemetry_SetMaster(int on);
 
@@ -416,15 +526,6 @@ ToriTelemetry_SourceWanted(enum ToriTelemetrySource src);
 uint64_t
 ToriTelemetry_Mask(void);
 
-/** The level an alias gave a source (TORIRS_SCAN_METER_TRACE=2 -> 2; a set-only
- *  alias gives 1); 0 for a source on only by default or by name, or off. */
-int
-ToriTelemetry_Level(enum ToriTelemetrySource src);
-
-/** An alias's raw value where it is a path or a number the source reads
- *  (TORIRS_TASKQ_STATS=<file>), or NULL. Read once at Init. */
-char const*
-ToriTelemetry_Value(enum ToriTelemetrySource src);
 
 /** The sinks attached to `src` (TORI_TELEM_SINK_*). */
 unsigned

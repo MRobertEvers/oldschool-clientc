@@ -110,6 +110,18 @@ static struct ToriTelemetryAlias const k_tori_telem_aliases[] = {
 #if TORIRS_TELEMETRY
 
 
+static void
+tori_telem_vline(
+    enum ToriTelemetrySource src,
+    char const* fmt,
+    va_list ap);
+static void
+tori_telem_vevent(
+    enum ToriTelemetrySource src,
+    char const* kind,
+    char const* fmt,
+    va_list ap);
+
 static uint64_t
 tori_telem_default_clock(void)
 {
@@ -133,11 +145,10 @@ tori_telem_default_clock(void)
 static struct
 {
     int master;
+    int master_from_env;
     /* Wanted sources, kept across a master toggle; the effective mask is
      * this and the platform's when the master is on, 0 when it is off. */
     uint64_t wanted;
-    int level[TORI_TELEM_SRC_COUNT];
-    char const* value[TORI_TELEM_SRC_COUNT];
     unsigned sinks[TORI_TELEM_SRC_COUNT];
     uint64_t frames;
     uint64_t frame_begin_us;
@@ -185,6 +196,39 @@ torirs_telemetry_master(void)
 {
     return ToriTelemetry_Master();
 }
+
+/* The self-meter for the page (what the agent API's telemetry verb gives a
+ * native client): the master, the mask, frames, the measured costs and every
+ * source's cumulative counts, as JSON. malloc'd; the page frees it with _free.
+ * Calibrates on the first call. */
+EMSCRIPTEN_KEEPALIVE char*
+torirs_telemetry_meter_json(void)
+{
+    struct ToriTelemetrySnapshot snap;
+    size_t const cap = 256u + (size_t)TORI_TELEM_SRC_COUNT * 160u;
+    /* torimem-bare: the page frees it with _free */
+    char* out = malloc(cap);
+    size_t used = 0;
+
+    assert(out);
+    ToriTelemetry_Calibrate();
+    ToriTelemetry_Snapshot(&snap);
+    used += (size_t)snprintf(out + used, cap - used,
+        "{\"on\":%d,\"mask\":\"0x%016llx\",\"frames\":%llu,\"at_us\":%llu,\"upload_bytes\":%llu,"
+        "\"costs_ns\":{\"clock\":%.3f,\"hook\":%.3f,\"byte\":%.3f},\"sources\":[",
+        s_tt.master, (unsigned long long)g_tori_telem_mask, (unsigned long long)snap.frames,
+        (unsigned long long)snap.at_us, (unsigned long long)snap.upload_bytes, s_tt.costs.clock_ns,
+        s_tt.costs.hook_ns, s_tt.costs.byte_ns);
+    for( int i = 0; i < TORI_TELEM_SRC_COUNT && used < cap; i++ )
+        used += (size_t)snprintf(out + used, cap - used,
+            "%s{\"name\":\"%s\",\"on\":%d,\"hooks\":%llu,\"clock_reads\":%llu,\"bytes\":%llu,\"events\":%llu}",
+            i ? "," : "", k_tori_telem_rows[i].name, ToriTelemetry_On((enum ToriTelemetrySource)i),
+            (unsigned long long)snap.src[i].hooks, (unsigned long long)snap.src[i].clock_reads,
+            (unsigned long long)snap.src[i].bytes, (unsigned long long)snap.src[i].events);
+    if( used < cap )
+        snprintf(out + used, cap - used, "]}");
+    return out;
+}
 #endif
 
 static uint64_t
@@ -211,8 +255,8 @@ tori_telem_want(
     assert(src >= 0);
     assert(src < TORI_TELEM_SRC_COUNT);
     s_tt.wanted |= (uint64_t)1 << (unsigned)src;
-    if( level > s_tt.level[src] )
-        s_tt.level[src] = level;
+    if( level > g_tori_telem_level[src] )
+        g_tori_telem_level[src] = level;
 }
 
 /* Apply one alias; returns 1 when it turned its source on. */
@@ -245,7 +289,7 @@ tori_telem_apply_alias(struct ToriTelemetryAlias const* alias)
     case TORI_TELEM_ALIAS_VALUE:
         if( !v[0] )
             return 0;
-        s_tt.value[alias->src] = v;
+        g_tori_telem_value[alias->src] = v;
         break;
     }
     tori_telem_want(alias->src, level);
@@ -277,7 +321,7 @@ tori_telem_apply_list(
                 else
                 {
                     s_tt.wanted &= ~((uint64_t)1 << (unsigned)src);
-                    s_tt.level[src] = 0;
+                    g_tori_telem_level[src] = 0;
                 }
             }
             n = 0;
@@ -297,7 +341,11 @@ ToriTelemetry_Init(void)
 
     memset(&s_tt, 0, sizeof(s_tt));
     memset(g_tori_telem_meter, 0, sizeof(g_tori_telem_meter));
+    memset(g_tori_telem_level, 0, sizeof(g_tori_telem_level));
+    memset(g_tori_telem_value, 0, sizeof(g_tori_telem_value));
     g_tori_telem_clock = tori_telem_default_clock;
+    g_tori_telem_vline = tori_telem_vline;
+    g_tori_telem_vevent = tori_telem_vevent;
     for( int i = 0; i < TORI_TELEM_SRC_COUNT; i++ )
     {
         s_tt.sinks[i] = k_tori_telem_rows[i].sinks;
@@ -310,7 +358,7 @@ ToriTelemetry_Init(void)
     if( v && v[0] )
     {
         s_tt.wanted = 0;
-        memset(s_tt.level, 0, sizeof(s_tt.level));
+        memset(g_tori_telem_level, 0, sizeof(g_tori_telem_level));
         tori_telem_apply_list(v, 1);
     }
     v = getenv("TORIRS_TELEMETRY_OFF");
@@ -320,6 +368,7 @@ ToriTelemetry_Init(void)
      * sets it for ?telemetry=0). */
     v = getenv("TORIRS_TELEMETRY");
     s_tt.master = !(v && v[0] == '0');
+    s_tt.master_from_env = v && v[0];
     tori_telem_recompute();
 }
 
@@ -342,6 +391,12 @@ ToriTelemetry_Master(void)
     return s_tt.master;
 }
 
+int
+ToriTelemetry_MasterFromEnvironment(void)
+{
+    return s_tt.master_from_env;
+}
+
 void
 ToriTelemetry_SetMaster(int on)
 {
@@ -361,7 +416,7 @@ ToriTelemetry_SetSource(
     else
     {
         s_tt.wanted &= ~((uint64_t)1 << (unsigned)src);
-        s_tt.level[src] = 0;
+        g_tori_telem_level[src] = 0;
     }
     tori_telem_recompute();
 }
@@ -380,21 +435,7 @@ ToriTelemetry_Mask(void)
     return g_tori_telem_mask;
 }
 
-int
-ToriTelemetry_Level(enum ToriTelemetrySource src)
-{
-    assert(src >= 0);
-    assert(src < TORI_TELEM_SRC_COUNT);
-    return ToriTelemetry_On(src) ? s_tt.level[src] : 0;
-}
 
-char const*
-ToriTelemetry_Value(enum ToriTelemetrySource src)
-{
-    assert(src >= 0);
-    assert(src < TORI_TELEM_SRC_COUNT);
-    return ToriTelemetry_On(src) ? s_tt.value[src] : NULL;
-}
 
 unsigned
 ToriTelemetry_Sinks(enum ToriTelemetrySource src)
@@ -437,8 +478,8 @@ tori_telem_ring_put(
     s_tt.ring_written++;
 }
 
-void
-ToriTelemetry_VLineOut(
+static void
+tori_telem_vline(
     enum ToriTelemetrySource src,
     char const* fmt,
     va_list ap)
@@ -475,29 +516,16 @@ ToriTelemetry_VLineOut(
         tori_telem_ring_put(src, line);
 }
 
-void
-ToriTelemetry_LineOut(
-    enum ToriTelemetrySource src,
-    char const* fmt,
-    ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    ToriTelemetry_VLineOut(src, fmt, ap);
-    va_end(ap);
-}
-
-void
-ToriTelemetry_EventOut(
+static void
+tori_telem_vevent(
     enum ToriTelemetrySource src,
     char const* kind,
     char const* fmt,
-    ...)
+    va_list ap)
 {
     /* The black box's own cap on a native event's detail: a KB. */
     char detail[1024];
     unsigned sinks;
-    va_list ap;
     int n;
 
     assert(src >= 0);
@@ -507,9 +535,7 @@ ToriTelemetry_EventOut(
     sinks = s_tt.sinks[src];
     if( !sinks )
         return;
-    va_start(ap, fmt);
     n = vsnprintf(detail, sizeof(detail), fmt, ap);
-    va_end(ap);
     if( n < 0 )
         n = 0;
     g_tori_telem_meter[src].hooks++;
@@ -928,6 +954,12 @@ ToriTelemetry_Master(void)
     return 0;
 }
 
+int
+ToriTelemetry_MasterFromEnvironment(void)
+{
+    return 0;
+}
+
 void
 ToriTelemetry_SetMaster(int on)
 {
@@ -956,19 +988,7 @@ ToriTelemetry_Mask(void)
     return 0;
 }
 
-int
-ToriTelemetry_Level(enum ToriTelemetrySource src)
-{
-    (void)src;
-    return 0;
-}
 
-char const*
-ToriTelemetry_Value(enum ToriTelemetrySource src)
-{
-    (void)src;
-    return NULL;
-}
 
 unsigned
 ToriTelemetry_Sinks(enum ToriTelemetrySource src)

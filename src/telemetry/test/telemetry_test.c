@@ -145,6 +145,7 @@ test_defaults(void)
     ToriTelemetry_Init();
     CHECK(ToriTelemetry_Compiled() == 1, "compiled");
     CHECK(ToriTelemetry_Master() == 1, "master on by default");
+    CHECK(!ToriTelemetry_MasterFromEnvironment(), "with no variable, a saved preference may set the master");
     CHECK(TORI_TELEM_ON(SELF), "the self-meter is on by default");
     CHECK(TORI_TELEM_ON(SCAN_METER), "the scan meter's report is on by default");
     CHECK(TORI_TELEM_ON(CLIENT_MONITOR), "the client monitor is on by default");
@@ -178,6 +179,7 @@ test_master_off(void)
     g_clock_reads = 0;
     g_evaluated = 0;
     CHECK(ToriTelemetry_Master() == 0, "TORIRS_TELEMETRY=0 is the master off");
+    CHECK(ToriTelemetry_MasterFromEnvironment(), "and the environment wins over a saved preference");
     CHECK(ToriTelemetry_Mask() == 0, "the effective mask is 0 with the master off");
     CHECK(ToriTelemetry_SourceWanted(TORI_TELEM_SRC_REBUILD_TIMING), "the wanted bit is kept");
     ToriTelemetry_Add(TORI_TELEM_SRC_REBUILD_TIMING, &counter, 5);

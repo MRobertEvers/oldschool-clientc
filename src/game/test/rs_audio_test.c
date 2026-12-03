@@ -260,6 +260,11 @@ test_prefs_persistence(void)
     /* Hide roofs is a game option like the volumes, and the world render reads
      * it every frame — so it has to come back on the next launch too. */
     RS_CS2Host_SetOption(&host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_HIDE_ROOFS, 1);
+    /* The Client Settings page's Telemetry toggle, turned off: a player who
+     * turned it off expects it off at the next launch (telemetry.h). */
+    RS_CS2Host_SetOption(&host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TELEMETRY_OFF, 7);
+    CHECK(RS_CS2Host_GetOption(&host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TELEMETRY_OFF) == 1,
+        "telemetry off is stored as 1");
     host.default_window_mode = 1;
     host.default_window_mode_from_script = true;
 
@@ -324,6 +329,9 @@ test_prefs_persistence(void)
     CHECK(
         RS_CS2Host_GetOption(&host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_HIDE_ROOFS) == 1,
         "hide roofs survives a relaunch");
+    CHECK(
+        RS_CS2Host_GetOption(&host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TELEMETRY_OFF) == 1,
+        "telemetry off survives a relaunch");
     /* A boot config states a window mode on every fixed-mode launch. Saving
      * that would turn one run's configuration into the player's setting. */
     {
