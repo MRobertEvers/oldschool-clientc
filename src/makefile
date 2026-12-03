@@ -3197,7 +3197,7 @@ test-plugin-geometry: $(OBJ_DIR)
 .PHONY: test-plugin-panel
 test-plugin-panel: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/plugin_panel_test$(PLATFORM_EXE_SUFFIX) \
-		plugin/test/plugin_panel_test.c plugin/plugin_panel.c $(TORIMEM_SRCS) $(LDFLAGS)
+		plugin/test/plugin_panel_test.c plugin/plugin_panel.c ui/uitree_debug_overlay.c $(TORIMEM_SRCS) $(LDFLAGS)
 	./$(OBJ_DIR)/plugin_panel_test$(PLATFORM_EXE_SUFFIX)
 
 # The pending frame captures: the slot a request takes, the .png a bare name

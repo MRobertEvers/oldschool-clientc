@@ -396,7 +396,11 @@ struct ToriRS_PluginHost
 {
     struct ToriRS_PluginEngine engine;
 
-    struct PluginContext plugins[TORIRS_PLUGIN_MAX];
+    /** TORIRS_PLUGIN_MAX contexts (about 19 KB each), made by the first
+     *  registration: a host no plugin registers with -- plugins=none,
+     *  compatibility mode -- never holds the 600 KB. Every index into it is a
+     *  registered plugin's, so NULL is only ever seen with plugin_count 0. */
+    struct PluginContext* plugins;
     int plugin_count;
 
     /** Stable callback orders computed once at registration. Event callbacks
@@ -449,7 +453,9 @@ struct ToriRS_PluginHost
     int menu_payload_count;
     int menu_payload_at[TORIRS_PLUGIN_MENU_ROWS_MAX];
     bool menu_text_set[TORIRS_PLUGIN_MENU_ROWS_MAX];
-    char menu_text[TORIRS_PLUGIN_MENU_ROWS_MAX][PLUGIN_MENU_TEXT_MAX];
+    /** TORIRS_PLUGIN_MENU_ROWS_MAX rows of text (51 KB), made by the first
+     *  menu.set_text; read only for a row menu_text_set marks. */
+    char (*menu_text)[PLUGIN_MENU_TEXT_MAX];
     int menu_order_plugin;
     int menu_order_count;
     struct PluginMenuOrderEntry menu_order[PLUGIN_MENU_ORDER_MAX];
@@ -650,8 +656,9 @@ struct ToriRS_PluginHost
      * before the new plugin is called, so hidden plugins retain no native/DOM
      * model and cannot consume the shared widget budget. */
     struct ToriRS_PanelWidget panel_widgets[TORIRS_PLUGIN_WIDGETS_MAX];
-    struct ToriRS_PluginSelectOption
-        panel_select_options[TORIRS_PLUGIN_SELECT_OPTIONS_MAX];
+    /** TORIRS_PLUGIN_SELECT_OPTIONS_MAX options (74 KB), made by the first
+     *  structured select; a widget's select_options points into it. */
+    struct ToriRS_PluginSelectOption* panel_select_options;
     int panel_select_option_count;
     bool panel_invalidated[TORIRS_PLUGIN_WIDGETS_MAX];
     int panel_widget_count;
@@ -2467,6 +2474,12 @@ api_menu_set_text(
         return TORIRS_RESULT_INVALID;
     if( strlen(text) >= PLUGIN_MENU_TEXT_MAX )
         return TORIRS_RESULT_BUDGET;
+    if( !host->menu_text )
+    {
+        host->menu_text = ToriMem_Calloc(
+            ToriMem_Plugins(), TORIRS_PLUGIN_MENU_ROWS_MAX, sizeof(*host->menu_text));
+        assert(host->menu_text);
+    }
     snprintf(host->menu_text[row], sizeof(host->menu_text[row]), "%s", text);
     host->menu_text_set[row] = true;
     return TORIRS_RESULT_OK;
@@ -4389,7 +4402,11 @@ plugin_panel_clear_model(struct ToriRS_PluginHost* host)
         return;
     }
     memset(host->panel_widgets, 0, sizeof(host->panel_widgets));
-    memset(host->panel_select_options, 0, sizeof(host->panel_select_options));
+    if( host->panel_select_options )
+        memset(
+            host->panel_select_options,
+            0,
+            TORIRS_PLUGIN_SELECT_OPTIONS_MAX * sizeof(*host->panel_select_options));
     memset(host->panel_invalidated, 0, sizeof(host->panel_invalidated));
     host->panel_widget_count = 0;
     host->panel_select_option_count = 0;
@@ -6258,6 +6275,9 @@ PluginHost_Free(struct ToriRS_PluginHost* host)
             ToriMem_Free(ToriMem_Plugins(), host->plugins[i].v2);
             host->plugins[i].v2 = NULL;
         }
+    ToriMem_Free(ToriMem_Plugins(), host->menu_text);
+    ToriMem_Free(ToriMem_Plugins(), host->panel_select_options);
+    ToriMem_Free(ToriMem_Plugins(), host->plugins);
     ToriMem_Free(ToriMem_Plugins(), host);
 }
 
@@ -6407,6 +6427,12 @@ plugin_v2_panel_select(
     slot = plugin_panel_find(host, id);
     assert(slot >= 0);
     widget = &host->panel_widgets[slot];
+    if( !host->panel_select_options )
+    {
+        host->panel_select_options = ToriMem_Calloc(
+            ToriMem_Plugins(), TORIRS_PLUGIN_SELECT_OPTIONS_MAX, sizeof(*host->panel_select_options));
+        assert(host->panel_select_options);
+    }
     first = host->panel_select_option_count;
     for( int i = 0; i < option_count; i++ )
     {
@@ -7282,6 +7308,11 @@ PluginHost_Register(
         return -1;
     }
     index = host->plugin_count;
+    if( !host->plugins )
+    {
+        host->plugins = ToriMem_Calloc(ToriMem_Plugins(), TORIRS_PLUGIN_MAX, sizeof(*host->plugins));
+        assert(host->plugins);
+    }
     {
         struct PluginContext* ctx = &host->plugins[index];
         memset(ctx, 0, sizeof(*ctx));
