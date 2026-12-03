@@ -5,6 +5,7 @@
  * Built in every configuration so every source list can name it; without
  * CS2VM2_PROFILING it holds only the one-line notice for TORIRS_CS2_PROFILE.
  */
+#include "telemetry/telemetry.h"
 #include "cs2vm2_profiling.h"
 #include "cs2_opcode.h"
 #include "cs2_opcode_meta.h"
@@ -226,7 +227,8 @@ CS2VM2_ProfScriptProfileOn(void)
 {
     if( g_cs2vm2_prof_script_profile < 0 )
     {
-        g_cs2vm2_prof_script_profile = getenv("TORIRS_CS2_PROFILE") ? 1 : 0;
+        /* Telemetry's cs2_profile source (alias TORIRS_CS2_PROFILE). */
+        g_cs2vm2_prof_script_profile = TORI_TELEM_ON(CS2_PROFILE) ? 1 : 0;
         if( g_cs2vm2_prof_script_profile )
             atexit(cs2_profile_report);
     }
@@ -340,7 +342,7 @@ CS2VM2_ProfNotice(void)
     if( said )
         return;
     said = 1;
-    if( getenv("TORIRS_CS2_PROFILE") )
+    if( TORI_TELEM_ON(CS2_PROFILE) )
         TORIRS_LOG("cs2: TORIRS_CS2_PROFILE: script profile and opcode histogram " CS2VM2_PROFILING_NOT_COMPILED_IN "\n");
 }
 

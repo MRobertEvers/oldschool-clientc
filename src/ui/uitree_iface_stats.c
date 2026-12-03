@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "ui/uitree_iface_stats.h"
 
 #include "perf/torirs_perf.h"
@@ -30,9 +31,9 @@ static int g_stat_count;
 static int
 iface_stats_enabled(void)
 {
-    if( g_enabled < 0 )
-        g_enabled = getenv("TORIRS_IFACE_STATS") != NULL;
-    return g_enabled;
+    /* Telemetry's iface_stats source (alias TORIRS_IFACE_STATS). */
+    (void)g_enabled;
+    return TORI_TELEM_ON(IFACE_STATS);
 }
 
 static struct IfaceGroupStat*

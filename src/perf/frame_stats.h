@@ -35,6 +35,7 @@
 #ifndef TORIRS_FRAME_STATS_H
 #define TORIRS_FRAME_STATS_H
 
+#include "telemetry/telemetry.h"
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -116,9 +117,10 @@ FrameStats_Enabled(void)
 {
     if( g_frame_stats.enabled == 0 )
     {
-        char const* env = getenv("TORIRS_EDITOR_FRAME_STATS");
+        /* Telemetry's editor_frames source (alias TORIRS_EDITOR_FRAME_STATS);
+         * _FROM and _SLOW are its parameters. */
         g_frame_stats.start_ns = FrameStats_ClockNs();
-        g_frame_stats.enabled = env && env[0] == '1' ? 1 : 2;
+        g_frame_stats.enabled = TORI_TELEM_ON(EDITOR_FRAMES) ? 1 : 2;
         if( g_frame_stats.enabled == 1 )
         {
             char const* from = getenv("TORIRS_EDITOR_FRAME_STATS_FROM");

@@ -26,6 +26,7 @@
  * `struct App`; nothing outside the layer may include app/app_internal.h.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "mem/torirs_mem.h"
 
@@ -253,8 +254,7 @@ Task_MountModelContinuation_Run(
         /* stderr, as the contract's own trace: TORIRS_LOG is compiled out of
          * a release build. */
         if( TaskRunner_ContractTrace() )
-            fprintf(
-                stderr,
+            TORI_TELEM_LINE(QUEUE_CONTRACT,
                 "queue_contract: trace mounts: model %d bound onto 0x%08x at frame %ld\n",
                 self->model_id,
                 (unsigned)app->tree->components[idx].component_id,
@@ -352,8 +352,7 @@ mount_model_continuation(
         App_ContinuationDetach(app, &task->task, &task->cont, kind, key, -1);
         added++;
         if( TaskRunner_ContractTrace() )
-            fprintf(
-                stderr,
+            TORI_TELEM_LINE(QUEUE_CONTRACT,
                 "queue_contract: trace mounts: 0x%08x waits for model %d at frame %ld\n",
                 (unsigned)app->tree->components[idx].component_id,
                 task->model_id,
@@ -453,8 +452,7 @@ App_RootVisualsContinuation(struct App* app)
     for( int i = 0; i < models->count; i++ )
         added += mount_model_continuation(app, models->slots[i]);
     if( TaskRunner_ContractTrace() )
-        fprintf(
-            stderr,
+        TORI_TELEM_LINE(QUEUE_CONTRACT,
             "queue_contract: trace mounts: root %d built at frame %ld; %d model(s) left to parallel tasks\n",
             RS_BootState_InterfaceId(&app->boot),
             g_torirs_frame_no,

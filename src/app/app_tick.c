@@ -6,6 +6,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "torirs_env.h"
 #include "game/rs_server_state.h"
@@ -355,7 +356,7 @@ app_logic_tick(struct App* app)
                 static int cheat_index = 0;
                 int rotate;
                 int part_i;
-                char const* exit_bmp = getenv("TORIRS_EXIT_BMP");
+                char const* exit_bmp = ToriTelemetry_DumpEnv("TORIRS_EXIT_BMP");
                 char const* series = getenv("TORIRS_BMP_SERIES");
 
                 /* Named / series dumps must not die into Lumbridge. `::god 1`
@@ -899,7 +900,7 @@ app_logic_tick(struct App* app)
             int sounds = (settings.sounds * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;
             int area = (settings.area_sounds * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;
 
-            if( getenv("TORIRS_AUDIO_TRACE") || getenv("TORIRS_AUDIO_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_AUDIO_TRACE") || ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
                 TORIRS_LOG(
                     "audio settings: master %d%%, music %d%%, effects %d%%, area %d%% "
                     "-> buses %d/%d/%d\n",
@@ -1029,10 +1030,9 @@ app_logic_tick(struct App* app)
      * flat under the CC_DELETEALL/CC_CREATE rebuild pattern (reclamation).
      * TORIRS_IFACE_STATS=1: per-group open/close ledger (names the panel). */
     {
-        static int stats_enabled = -1;
         static int stats_tick = 0;
-        if( stats_enabled < 0 )
-            stats_enabled = getenv("TORIRS_STATS") != NULL;
+        /* Telemetry's ui_stats source (alias TORIRS_STATS). */
+        int const stats_enabled = TORI_TELEM_ON(UI_STATS);
         stats_tick++;
         /* Gauges are last-sample-wins, and this block walks the whole
          * component array. Sampling it every tick cost ~6% of the measured CS2

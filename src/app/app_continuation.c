@@ -8,6 +8,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "app/app_frame_phases.h"
 #include "engine/asset_load_task.h"
@@ -47,8 +48,7 @@ App_PendingTrace(
             queued++;
     /* One line: what is still listed and queued here, and the races the
      * index has seen so far (rs_pending.h, RS_PendingStats). */
-    fprintf(
-        stderr,
+    TORI_TELEM_LINE(QUEUE_CONTRACT,
         "queue_contract: trace pending %s: listed %d (%d not cancelled), parallel queue %d; cancelled: "
         "all %u scene %u view %u entity %u group %u kind %u key %u, exited %u; turn waits %u\n",
         where,
@@ -86,7 +86,7 @@ App_ContinuationTraceApplyDuringGather(
     assert(name);
     if( !TaskRunner_ContractTrace() || !App_WorldJobPending(app) )
         return;
-    fprintf(stderr, "queue_contract: trace %s applies during a background gather onto element %d (%u so far)\n",
+    TORI_TELEM_LINE(QUEUE_CONTRACT, "queue_contract: trace %s applies during a background gather onto element %d (%u so far)\n",
             name, element_id, ++applied);
     if( element_id >= 0 && g_gather_element_count < APP_GATHER_TRACE_ELEMENTS )
         g_gather_elements[g_gather_element_count++] = element_id;
@@ -105,7 +105,7 @@ App_ContinuationTraceGatherCommitted(struct App const* app)
             ToriDraw_SceneElementIsLive(app->scene, id) ? ToriDraw_SceneElementGet(app->scene, id) : NULL;
         int const modelled = el && ToriDraw_ModelKindIsFull(el->model.kind) && el->model.u.model.model;
 
-        fprintf(stderr, "queue_contract: trace after the commit, element %d applied during the gather: %s\n", id,
+        TORI_TELEM_LINE(QUEUE_CONTRACT, "queue_contract: trace after the commit, element %d applied during the gather: %s\n", id,
                 !el ? "gone" : modelled ? "live, with its model" : "live, WITHOUT a model");
     }
     g_gather_element_count = 0;
@@ -435,7 +435,7 @@ App_TaskNeededNowFinish(struct App* app)
     if( !app_needed_now_collect(app, &nn) )
         return 0;
     if( TaskRunner_ContractTrace() >= 2 )
-        fprintf(stderr, "queue_contract: trace needed now: the main head %s waits on %d detached task(s) (%s%s)\n",
+        TORI_TELEM_LINE(QUEUE_CONTRACT, "queue_contract: trace needed now: the main head %s waits on %d detached task(s) (%s%s)\n",
             app->packet_runner.queue->head->name, nn.count, nn.roots[0]->name, nn.count > 1 ? ", ..." : "");
     /* In place, without the clock, and nothing else on the deferred queue:
      * the tasks under the roots, and the parallel queue's loads between
@@ -615,8 +615,7 @@ app_view_rebuild_trace(
     /* Priming: the new owner, and the older prime it abandons (its waiters
      * wake, find the view primed again and wait again). Ending: the owner
      * that primed it, or "(not primed)". */
-    fprintf(
-        stderr,
+    TORI_TELEM_LINE(QUEUE_CONTRACT,
         "queue_contract: trace rebuild view %d %s '%s' owner %s%s%s, %d parked on it%s%s\n",
         view,
         what,
@@ -648,8 +647,7 @@ App_ContinuationRebuildTrace(
     task = cont->task;
     live = cont->view >= 0 && WorldviewRegistry_IsLive(&app->worldviews, cont->view);
     wv = live ? WorldviewRegistry_Get(&app->worldviews, cont->view) : NULL;
-    fprintf(
-        stderr,
+    TORI_TELEM_LINE(QUEUE_CONTRACT,
         "queue_contract: trace rebuild view %d: %s %s its scene's rebuild%s; made in scene %u, the view "
         "holds scene %u%s%s\n",
         cont->view,

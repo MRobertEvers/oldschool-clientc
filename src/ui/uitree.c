@@ -1,5 +1,6 @@
 #include "uitree.h"
 #include "mem/torirs_mem.h"
+#include "telemetry/telemetry.h"
 
 #include "uitree_frame.h"
 #include "uitree_input.h"
@@ -32,8 +33,9 @@ int PerfAudit_On(void)
 {
     if( g_pa_on < 0 )
     {
-        char const* v = getenv("TORIRS_PERF_AUDIT");
-        g_pa_on = (v && *v && *v != '0') ? 1 : 0;
+        /* Telemetry's perf_audit source (alias TORIRS_PERF_AUDIT); _LO and
+         * _HI are its parameters. */
+        g_pa_on = TORI_TELEM_ON(PERF_AUDIT) ? 1 : 0;
         char const* lo = getenv("TORIRS_PERF_AUDIT_LO");
         char const* hi = getenv("TORIRS_PERF_AUDIT_HI");
         if( lo ) g_pa_lo = strtoull(lo, NULL, 10);
@@ -3016,6 +3018,8 @@ UITree_ScanMeterCountNodes(
     uint64_t nodes)
 {
     assert(site);
+    /* The self-meter's count of the walks metered (telemetry.h). */
+    ToriTelemetry_Hook(TORI_TELEM_SRC_SCAN_METER);
     uitree_scan_meter.nodes += nodes;
     uitree_scan_meter.scans++;
     uitree_scan_meter_add(&uitree_scan_meter.frame, site, 1, nodes);
@@ -7106,7 +7110,7 @@ UITree_ApplyGraphic2DAngle(
          * a trace of its own. */
         static int debug = -1;
         if( debug < 0 )
-            debug = getenv("TORIRS_ANGLE_DEBUG") != NULL;
+            debug = ToriTelemetry_DebugEnv("TORIRS_ANGLE_DEBUG") != NULL;
         if( debug )
             TORIRS_LOG("set2dangle: com=0x%08x angle=%d\n", component_id, angle_r2pi65536);
     }

@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 
 /* --- the browser's side of the client ------------------------------------
@@ -313,7 +314,7 @@ MainWeb_VisibilityChanged(
     emscripten_resume_main_loop();
     web_hidden_restarts++;
     if( TaskRunner_ContractTrace() )
-        fprintf(stderr, "queue_contract: trace web tab hidden: loop moved from raf to settimeout(50) (restart %d)\n",
+        TORI_TELEM_LINE(QUEUE_CONTRACT, "queue_contract: trace web tab hidden: loop moved from raf to settimeout(50) (restart %d)\n",
                 web_hidden_restarts);
     return EM_FALSE;
 }

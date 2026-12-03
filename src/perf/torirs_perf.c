@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "perf/torirs_perf.h"
 #include "mem/torirs_mem.h"
 #include "log/torirs_log.h"
@@ -936,8 +937,9 @@ TorirsPerf_Init(int enabled)
         g_gauge_sample_due[i] = 1;
     torirs_perf_cpu_cycle_clock_init();
 
-    env = getenv("TORIRS_PERF");
-    if( enabled || (env && env[0] != '\0' && env[0] != '0') )
+    /* Telemetry's perf source (alias TORIRS_PERF). */
+    (void)env;
+    if( enabled || TORI_TELEM_ON(PERF) )
         g_torirs_perf_enabled = 1;
     else
         g_torirs_perf_enabled = 0;
