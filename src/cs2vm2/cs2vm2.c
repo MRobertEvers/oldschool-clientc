@@ -14437,6 +14437,17 @@ CS2VM2_RunOp(
     /* === CS2 opcode group: client (3000..3199) ===
      * general client commands and preferences.
      * rev-239 dispatch: Statics.method6889 -> method6397. */
+    case CS2_OP_SETKEYINPUTMODE_ACTIVECOMPONENT:
+    {
+        /* Deob Statics.java 3140: mode 3 (component) on the active (or, with
+         * the dot operand, the dot) component -- the world map search's
+         * `setkeyinputmode_activecomponent` while it types. Pops nothing. */
+        struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
+        struct CS2VM_HostRequest request;
+        request.kind = CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ACTIVECOMPONENT;
+        request.u.SETKEYINPUTMODE_ACTIVECOMPONENT.component_id = CS2VM2_DotOrActiveComponentId(vm, operand);
+        return CS2VM2_Ask(vm, &request, took);
+    }
     /* Client-state commands popped by their catalogue signature and answered
      * by rs_cs2_client_ops.c. */
     case CS2_OP_MES_TYPED:

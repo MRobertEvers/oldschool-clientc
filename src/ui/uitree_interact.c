@@ -347,8 +347,40 @@ find_wheel_hook_component(
  * walk (class415.java method9488, lines 291-307) skips such an IF3 component
  * before any of its events, onKey (line 1096) among them, unless it carries op
  * keys under the active key-input mode (var35, from field4114 -- set by
- * if_setopkey); the default mode exempts every op-key component, and so does
- * this. Only asked on a frame with keys, once per onKey member. */
+ * if_setopkey -- and field6270; opkey_component_eligible). Only asked on a frame with keys, once per onKey member. */
+/* May this op-key component answer a key under the key input mode? The deob's
+ * var35 (class415.java method9488, the switch on field6270): all; none; its
+ * group is the target interface; its address (a dynamic child's is its
+ * parent's, field4035) is the target component. */
+static int
+opkey_component_eligible(
+    struct UITree const* tree,
+    int32_t idx)
+{
+    struct UITreeComponent const* c;
+    int address;
+
+    assert(tree);
+    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
+    c = &tree->components[idx];
+    if( !UITree_OpKeys(c)->has_bindings )
+        return 0;
+    address = c->component_id;
+    if( c->dynamic && c->parent >= 0 )
+        address = tree->components[c->parent].component_id;
+    switch( tree->key_input_mode )
+    {
+    case UITREE_KEY_INPUT_ALL:
+        return 1;
+    case UITREE_KEY_INPUT_INTERFACE:
+        return ((unsigned)address >> 16) == (unsigned)tree->key_input_target;
+    case UITREE_KEY_INPUT_COMPONENT:
+        return address == tree->key_input_target;
+    default:
+        return 0;
+    }
+}
+
 static int
 key_target_clipped_out(
     struct UITree* tree,
@@ -361,7 +393,7 @@ key_target_clipped_out(
 
     assert(tree);
     assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-    if( UITree_OpKeys(&tree->components[idx])->has_bindings )
+    if( opkey_component_eligible(tree, idx) )
         return 0;
     UITree_LayoutGetBounds(&tree->components[idx].position, &bx, &by, &bw, &bh);
     UITree_AccumScrollOffset(tree, idx, &offx, &offy);
@@ -2132,6 +2164,8 @@ interact_op_keys(
         assert(idx >= 0 && (uint32_t)idx < tree->component_count);
         node = &tree->components[idx];
         if( node->freed || node->component_id < 0 || !UITree_HasOpKeys(node) )
+            continue;
+        if( !opkey_component_eligible(tree, idx) )
             continue;
         /* No on_op is no reason to skip: the deob's match (class415, op keys:
          * method3750 -> method3476) runs the listener if there is one and

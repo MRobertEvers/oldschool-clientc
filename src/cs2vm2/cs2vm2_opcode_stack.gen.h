@@ -522,7 +522,7 @@ static struct CS2VM2OpcodeStack const g_cs2vm2_opcode_stack[CS2VM2_OPCODE_STACK_
     [CS2_OP_SETKEYINPUTMODE_INTERFACE] = { 1, 0, 0, 0, 1 }, /* wire 3137 */
     [CS2_OP_SETKEYINPUTMODE_ALL] = { 0, 0, 0, 0, 1 }, /* wire 3138 */
     [CS2_OP_SETKEYINPUTMODE_NONE] = { 0, 0, 0, 0, 1 }, /* wire 3139 */
-    [CS2_OP_SETKEYINPUTMODE_ACTIVECOMPONENT] = { 0, 0, 0, 0, 2 }, /* wire 3140 */
+    [CS2_OP_SETKEYINPUTMODE_ACTIVECOMPONENT] = { 0, 0, 0, 0, 1 }, /* wire 3140 */
     [CS2_OP_SETHIDEUSERNAME] = { 1, 0, 0, 0, 1 }, /* wire 3141 */
     [CS2_OP_GETHIDEUSERNAME] = { 0, 0, 1, 0, 1 }, /* wire 3142 */
     [CS2_OP_SETREMEMBERUSERNAME] = { 1, 0, 0, 0, 1 }, /* wire 3143 */
@@ -1502,7 +1502,6 @@ static struct CS2VM2OpcodeStack const g_cs2vm2_opcode_stack[CS2VM2_OPCODE_STACK_
     case CS2_OP_IF_CRMVIEW_GETINT: \
     case CS2_OP_IF_CRMVIEW_GETSTRING: \
     case CS2_OP_ANIM: \
-    case CS2_OP_SETKEYINPUTMODE_ACTIVECOMPONENT: \
     case CS2_OP_SEQ_PREFETCH: \
     case CS2_OP_SOUND_SONG_STOP: \
     case CS2_OP_SOUND_SONG_SWAP: \

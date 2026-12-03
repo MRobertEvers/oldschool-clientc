@@ -450,6 +450,12 @@ UITree_MenuSubmenuFree(struct UITreeMenuOptions* opts);
 
 /* Op slots 1..10; index 9 is the "typed key" slot the OPT opcode variants use. */
 #define UITREE_OPKEY_SLOTS 10
+
+/* UITree.key_input_mode, the deob's decoded field6270 values. */
+#define UITREE_KEY_INPUT_ALL 0
+#define UITREE_KEY_INPUT_NONE 1
+#define UITREE_KEY_INPUT_INTERFACE 2
+#define UITREE_KEY_INPUT_COMPONENT 3
 #define UITREE_OPKEY_PAIR_MAX 5
 
 /**
@@ -1811,6 +1817,15 @@ struct UITree
     struct UITreeNodeSet key_hooks;
     struct UITreeNodeSet wheel_hooks;
     struct UITreeNodeSet opkeys;
+    /** The key input mode, SETKEYINPUTMODE_* (rev-239 deob: field6270 and
+     *  field6265 of the interface manager, read by the update walk's op-key
+     *  block as var35): which op-key components may answer a key.
+     *  UITREE_KEY_INPUT_ALL (the default, 0), _NONE, _INTERFACE
+     *  (`key_input_target` is a group), _COMPONENT (`key_input_target` is a
+     *  component address; a dynamic child answers under its parent's). The
+     *  world map's search sets _COMPONENT to its own box while it types. */
+    int key_input_mode;
+    int key_input_target;
     struct UITreeNodeSet client_code;
     struct UITreeNodeSet resize_hooks;
     struct UITreeNodeSet sub_change_hooks;

@@ -300,6 +300,27 @@ test_key_dispatch(void)
             TEST_ASSERT(out.intent_count == 1 && out.intents[0].op_index == 2 && out.intents[0].is_op_key,
                 "Escape fires op 2 as an op key");
 
+            /* The key input mode gates which op-key components answer (deob
+             * var35): none; another component only (the world map search's
+             * activecomponent); this one; then all again. */
+            {
+                static int const modes[3] = { UITREE_KEY_INPUT_NONE, UITREE_KEY_INPUT_COMPONENT,
+                                              UITREE_KEY_INPUT_COMPONENT };
+                static int const targets[3] = { 0, 99, 12 };
+                static int const fires[3] = { 0, 0, 1 };
+                for( int m = 0; m < 3; m++ )
+                {
+                    tree->key_input_mode = modes[m];
+                    tree->key_input_target = targets[m];
+                    LibToriRS_Input_Begin(input, 91);
+                    LibToriRS_Input_PushKeyEvent(input, 13, 0, 0);
+                    run_frame(&interact, tree, &host, input, &out);
+                    TEST_ASSERT((out.intent_count == 1) == fires[m],
+                        "key input mode gates the op key (none: no; another component: no; this one: yes)");
+                }
+                tree->key_input_mode = UITREE_KEY_INPUT_ALL;
+            }
+
             LibToriRS_Input_Begin(input, 92);
             LibToriRS_Input_PushKeyEvent(input, 48, 0, 0);
             run_frame(&interact, tree, &host, input, &out);

@@ -11006,10 +11006,6 @@ RS_CS2Host_Exec(
     case CS2VM_HOST_REQUEST_MINIMENU_SETBLOCKMODE:
     case CS2VM_HOST_REQUEST_MINIMENU_SETPRIORITYMODE:
     case CS2VM_HOST_REQUEST_SETFREECAMSPEED:
-    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_COMPONENT:
-    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_INTERFACE:
-    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ALL:
-    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_NONE:
     case CS2VM_HOST_REQUEST_SETHIDEUSERNAME:
     case CS2VM_HOST_REQUEST_GETHIDEUSERNAME:
     case CS2VM_HOST_REQUEST_SETREMEMBERUSERNAME:
@@ -11528,6 +11524,36 @@ RS_CS2Host_Exec(
             request->u.CC_TRIGGEROP.component_id,
             request->u.CC_TRIGGEROP.op_index);
         return CS2VM_EXECNO_OK;
+
+    /* The key input mode (deob Statics.java 3136..3140): which op-key
+     * components may answer a key (interact_op_keys). */
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_COMPONENT:
+        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_COMPONENT;
+        rs_cs2_tree(host)->key_input_target = request->u.SETKEYINPUTMODE_COMPONENT.args.ints[0];
+        return CS2VM_EXECNO_OK;
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_INTERFACE:
+        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_INTERFACE;
+        rs_cs2_tree(host)->key_input_target = request->u.SETKEYINPUTMODE_INTERFACE.args.ints[0];
+        return CS2VM_EXECNO_OK;
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ALL:
+        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_ALL;
+        return CS2VM_EXECNO_OK;
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_NONE:
+        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_NONE;
+        return CS2VM_EXECNO_OK;
+    case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ACTIVECOMPONENT:
+    {
+        /* The deob stores the active component's field4035, its address: a
+         * dynamic child's is its parent's. */
+        struct UITree* tree = rs_cs2_tree(host);
+        int address = request->u.SETKEYINPUTMODE_ACTIVECOMPONENT.component_id;
+        int32_t node = UITree_FindByComponentId(tree, address);
+        if( node >= 0 && tree->components[node].dynamic && tree->components[node].parent >= 0 )
+            address = tree->components[tree->components[node].parent].component_id;
+        tree->key_input_mode = UITREE_KEY_INPUT_COMPONENT;
+        tree->key_input_target = address;
+        return CS2VM_EXECNO_OK;
+    }
 
     case CS2VM_HOST_REQUEST_IF_TRIGGEROP:
     {
