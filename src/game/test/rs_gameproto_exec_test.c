@@ -360,6 +360,21 @@ exec_test_if_group_absent_resident(
     return false;
 }
 
+
+/* The set a real App makes at init (app.c): its world, its views and its
+ * hulls. An actor's root frame is read off it (WorldSet_ActorRootFrame). */
+static void
+fixture_world_set(struct App* app)
+{
+    assert(app);
+    assert(app->world);
+    Wevs_Init(&app->wevs);
+    app->world_set.root = app->world;
+    app->world_set.views = &app->worldviews;
+    app->world_set.wevs = &app->wevs;
+    World_SetWorldSet(app->world, &app->world_set);
+}
+
 int
 main(void)
 {
@@ -1430,6 +1445,7 @@ main(void)
          * reads its cycle (the plugin tick). */
         app->world = World_New();
         WorldviewRegistry_Init(&app->worldviews);
+        fixture_world_set(app);
         WorldviewRegistry_RegisterRoot(
             &app->worldviews,
             (struct World*)dummy_world,
@@ -1531,6 +1547,7 @@ main(void)
             app->world = World_New();
             app->world->_base_tile_x = 3200;
             app->world->_base_tile_z = 3184;
+            fixture_world_set(app);
             app->rebuild_region.zone_x = 1;
             app->rebuild_region.zone_z = 1;
             p.packet_type = PKT_NAME_UNSET_MAP_FLAG;
@@ -1675,6 +1692,7 @@ main(void)
         app->world = World_New();
         app->world->_base_tile_x = 3200;
         app->world->_base_tile_z = 3136;
+        fixture_world_set(app);
         RS_EntitySync_Init(&app->esync);
         self_idx = World_PlayerSpawn(app->world, 40, 0, 50, 50, idle);
         RS_EntitySync_RegisterPlayer(&app->esync, 5, 40, self_idx);

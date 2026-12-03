@@ -190,7 +190,6 @@ test-loot-store
 test-map-editor-app
 test-mdns
 test-midi-packets
-test-minimap
 test-minimap-dots
 test-minimap-mapscene
 test-minimap-view

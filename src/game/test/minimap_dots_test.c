@@ -65,6 +65,13 @@ fixture_init(struct DotFixture* fx)
     ToriDraw_InitCosTable();
 
     fx->app.world = World_TestMakeReady(104);
+    /* The set a real App makes at init (app.c): a dot reads its actor's root
+     * frame off it (WorldSet_ActorRootFrame). */
+    Wevs_Init(&fx->app.wevs);
+    fx->app.world_set.root = fx->app.world;
+    fx->app.world_set.views = &fx->app.worldviews;
+    fx->app.world_set.wevs = &fx->app.wevs;
+    World_SetWorldSet(fx->app.world, &fx->app.world_set);
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     RS_EntitySync_Init(&fx->app.esync);
 

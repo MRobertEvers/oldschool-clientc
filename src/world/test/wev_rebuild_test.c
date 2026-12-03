@@ -1039,7 +1039,8 @@ test_raft_deck_rebuild(char const* cache_dir)
                 pool_snapshot_assert_intact(&decks[other],scene,"despawn keeps every remaining deck intact");
             pool_snapshot_assert_intact(&root_static,scene,"maximum occupancy despawn keeps root geometry intact");
             TEST_WEVR_ASSERT(ToriDraw_SceneElementIsLive(scene,actor),"actor evicted to root survives every deck despawn");
-            WorldviewRegistry_Release(&registry,id);
+            /* Builder, then world: a view's builder is the bridge's to free. */
+            WorldBuilder_ReleaseView(&registry,id);
             pool_snapshot_free(&decks[id]);
         }
         ToriDraw_SceneElementRemove(scene,actor);
