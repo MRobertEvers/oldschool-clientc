@@ -511,11 +511,21 @@ build_reconnect_recording(
 {
     struct Rec r;
     static uint8_t login_rebuild[GPI_INIT_BYTES + 6];
-    uint8_t group[2] = { 0, 9 };
     uint8_t varp[3] = { 7, 0, 1 };
     /* LOGOUT_TRANSFER: jstr host, p2 world, p4 flags. */
     static uint8_t const transfer[] = { 'w', '4', '5', '1', 0, 0x01, 0xc3, 0, 0, 0, 1 };
+    int const varp_op = rev->packetin_wire(PKT_NAME_VARP_SMALL);
+    /* The group's length is its members' bytes on the wire, as Jagex's
+     * header states it: the VARP's opcode and its three bytes. It closes
+     * before the RECONNECT, as every recorded group closes at its
+     * PACKET_GROUP_END. (A length of 9 here -- more than the group holds --
+     * left the client holding the VARP for bytes that only came after the
+     * reconnect, since net.c holds a group's packets until its count is
+     * paid (ae18aed41), and the transport waits for the client to execute
+     * what is before a RECONNECT before it ends the connection.) */
+    int const group_len = (varp_op >= 0x80 ? 2 : 1) + (int)sizeof(varp);
 
+    TEST_CHECK(varp_op >= 0);
     memset(&r, 0, sizeof(r));
     w_header(&r);
     memset(login_rebuild, 0, sizeof(login_rebuild));
@@ -525,8 +535,8 @@ build_reconnect_recording(
     /* PACKET_GROUP_START (gen/osrs241_prot.h: 58, two bytes), which the
      * client frames and drops. */
     w_packet_head(&r, 600, 1, 58);
-    w1(&r, group[0]);
-    w1(&r, group[1]);
+    w1(&r, group_len >> 8);
+    w1(&r, group_len & 0xff);
     w_server(&r, rev, 600, PKT_NAME_VARP_SMALL, varp, 3);
     w_pseudo(&r, 600, RSPROX_RECORDING_PACKET_GROUP_END, NULL, 0);
     if( hop )
