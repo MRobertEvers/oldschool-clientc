@@ -9,6 +9,7 @@
 #include "app/app_frame_phases.h"
 #include "mem/torirs_mem.h"
 #include "perf_audit.h"
+#include "perf/memcpy_profile.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -398,6 +399,7 @@ app_frame_publish(struct App* app)
 {
     assert(app);
 
+    MemcpyProfile_Frame();
     if( RedrawRequest_Pending(&app->redraw_request) )
     {
         /* The emit walk builds what is PRESENTED: its overlays, compass,
