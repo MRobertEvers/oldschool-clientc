@@ -193,7 +193,31 @@ App_NetSessionReset(struct App* app)
      * (ZBUF) end with the session. */
     App_InteractionModesReset(app);
     RenderMode_ForgetServerZbuf(&app->render_mode);
+    /* MINIMAP_TOGGLE is the session's: both of the reference's session resets
+     * (fresh login Statics.method9200, reconnect method2968) zero it
+     * (class46.field335 = 0). Kept, a player who minimised the map, logged out
+     * and back in had no map under a server that had already restored it. */
+    (void)MinimapView_SetToggleState(&app->minimap, 0);
     RedrawRequest_Raise(&app->redraw_request);
+}
+
+/*
+ * Zero the client's varp table before a FRESH login.
+ *
+ * The reference does it on every login it accepts (Statics.method9200 ->
+ * method3487: Arrays.fill on both varp arrays), and the server relies on it:
+ * a login sends only the account's non-zero varps (world_send_varps_full).
+ * Kept, the last session's values stood for every varp the new one holds at
+ * 0 -- a desktop "Minimise Minimap" (varbit 12986 in varp 1021, scope temp)
+ * folded the minimap container again after a relog while the server mounted
+ * the unminimised orbs. A reconnect is not this: the server re-attaches with
+ * VARP_RESET of its own.
+ */
+static void
+app_net_forget_session_varps(struct App* app)
+{
+    assert(app);
+    VarPManager_ResetAll(&app->varps);
 }
 
 int
@@ -242,6 +266,7 @@ App_Logout(struct App* app)
     if( app->net )
         ToriRS_Network_Logout(app->net);
     App_NetSessionReset(app);
+    app_net_forget_session_varps(app);
     /* Reference `stopMidi(false)` plus the effect queue: nothing the world was
      * playing belongs to the screen we are going back to. */
     RS_Audio_StopAll(&app->audio, &app->audio_out);
@@ -541,6 +566,7 @@ app_net_link_watch(
             RS_RebuildRegion_Force(&app->rebuild_region);
             ToriRS_Network_Logout(app->net);
             App_NetSessionReset(app);
+            app_net_forget_session_varps(app);
             return;
         }
     }

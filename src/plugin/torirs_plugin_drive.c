@@ -2732,11 +2732,13 @@ lua_drive_tests(struct lua_State* L)
  * api.drive.forget_varps() -> "ok", detail | "refused", reason
  *
  * QD.core_run_test's step between the log-out and the fresh account's log-in
- * (seam24). The client's varps outlive a logout -- nothing in this engine
- * clears them, and the embedded server's login sends only the new account's
- * non-zero varps -- so a fresh account read the LAST account's values for
- * every varp it holds at 0: measured, seaslug1 played after cooksass2 in one
- * session read `qp (varp) 1 -> 1` and failed quest.points, PASS in the suite.
+ * (seam24). The client's varps used to outlive a logout -- the embedded
+ * server's login sends only the new account's non-zero varps -- so a fresh
+ * account read the LAST account's values for every varp it holds at 0:
+ * measured, seaslug1 played after cooksass2 in one session read
+ * `qp (varp) 1 -> 1` and failed quest.points, PASS in the suite. App_Logout
+ * now zeroes them as the reference does (app_net_forget_session_varps), so
+ * this step is a belt over that; it stays because Plays call it.
  * A test run never meets this (one account per process). This zeroes the
  * client's copy (VarPManager_ResetAll, what a VARP_RESET packet does), which
  * is the state a fresh process logs in with. Only while a Play runs, and only

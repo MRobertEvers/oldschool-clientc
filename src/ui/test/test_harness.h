@@ -58,8 +58,8 @@ struct TestHostState
     int entity_overlay_clip_y;
     int entity_overlay_clip_w;
     int entity_overlay_clip_h;
-    /** When >= 0, GET_OBJ_NAME answers for that obj id and reports it as a bank
-     *  placeholder — the one fact that suppresses an item cell's count text. */
+    /** When > 0, GET_OBJ_NAME answers for that obj id as a known, non-stackable
+     *  obj (the bank-placeholder fixture: a placeholder record is exactly that). */
     int placeholder_obj_id;
     /* Server-driven viewport state: MINIMAP_TOGGLE, SET_MULTIWAY and the
      * UPDATE_REBOOT_TIMER line. All three default off, which is what a client
@@ -205,8 +205,6 @@ UITree_TestHostRequest(void* user, struct UITreeHostRequest* req)
             req->u.get_obj_name.out[0] = '\0';
         if( req->u.get_obj_name.out_stackable )
             *req->u.get_obj_name.out_stackable = 0;
-        if( req->u.get_obj_name.out_placeholder )
-            *req->u.get_obj_name.out_placeholder = 1;
         return 1;
     case UITREE_HOST_GET_INV_SOURCE_SLOT:
     {

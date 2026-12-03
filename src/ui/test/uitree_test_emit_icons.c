@@ -177,19 +177,19 @@ test_emit_stack_count_zero(void)
 }
 
 /*
- * ...and the one cell that must NOT: a bank placeholder.
+ * ...and a bank placeholder, the same way.
  *
  * `bankmain_drawitem` (clientscript 278) draws a placeholder with the plain
  * opcode at a count of zero — `cc_setobject($obj, 0)` — which is byte for byte
- * what the shop line above does. Same opcode, same count, opposite answer, so
- * the only thing that can tell them apart is the obj record, and the client
- * asks the host for it. Without the check every placeholder in the bank wore a
- * yellow "0".
+ * what the shop line above does, and the reference rasteriser (osrs239 deob
+ * Statics.method6735) has no placeholder test on its number: a placeholder
+ * wears a yellow "0". This client once suppressed it on the obj record's
+ * placeholder template (2026-08-21) — a guess the deob never supported.
  */
 void
 test_emit_stack_count_placeholder(void)
 {
-    printf("TEST: a bank placeholder at count 0 draws no number\n");
+    printf("TEST: a bank placeholder at count 0 draws \"0\"\n");
 
     struct UITree* tree = UITree_New(4);
     struct TestHostState hs;
@@ -228,9 +228,12 @@ test_emit_stack_count_placeholder(void)
             break;
         }
     }
+    TEST_ASSERT(text_idx >= 0, "a placeholder cell carries count text");
     if( text_idx >= 0 )
-        printf("  placeholder cell drew \"%s\"\n", buf.cmds[text_idx].text_formatted);
-    TEST_ASSERT(text_idx < 0, "no count text over a placeholder cell");
+    {
+        char const* txt = buf.cmds[text_idx].text_formatted;
+        TEST_ASSERT(strcmp(txt, "<col=ffff00>0</col>") == 0, "placeholder count reads a yellow \"0\"");
+    }
 
     UITree_EmitBufferFree(&buf);
     UITree_Free(tree);
