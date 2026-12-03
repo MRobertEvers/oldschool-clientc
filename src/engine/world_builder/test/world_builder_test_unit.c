@@ -2,6 +2,7 @@
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
+#include "engine/torirs_map_from_rscache.h"
 #include "world/map/heightmap.h"
 #include "render/minimap_bake.h"
 #include "mem/torirs_mem.h"
@@ -281,6 +282,34 @@ unit_test_provider(struct Dat2BuildCache* bc)
     return provider;
 }
 
+/* A square whose first `levels` levels author height `h` on every tile (the
+ * rest absent). Level 0 then resolves to -h*8, each level above it h*8 lower. */
+static struct ToriRS_MapTerrain*
+unit_flat_terrain(
+    int map_x,
+    int map_z,
+    int levels,
+    int h)
+{
+    struct ToriRS_MapTerrain* terrain = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*terrain));
+    struct ToriRS_MapTile* plane =
+        ToriMem_Calloc(ToriMem_Assets(), TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z, sizeof(*plane));
+
+    assert(terrain);
+    assert(plane);
+    terrain->map_x = map_x;
+    terrain->map_z = map_z;
+    for( int i = 0; i < TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z; i++ )
+    {
+        plane[i].flags = TORIRS_MAP_TILE_AUTHORED_HEIGHT;
+        plane[i].authored_height = (uint8_t)h;
+    }
+    for( int level = 0; level < levels; level++ )
+        ToriRS_MapTerrainSetLevel(terrain, level, plane);
+    ToriMem_Free(ToriMem_Assets(), plane);
+    return terrain;
+}
+
 void
 test_builder_lifecycle(void)
 {
@@ -338,22 +367,15 @@ test_missing_square_edges_continue_the_ground(void)
     struct Dat2BuildCache* bc = dat2_buildcache_new();
     struct CacheProvider* provider;
     struct WorldBuilder* builder;
-    int const n = TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z * TORIRS_MAP_TERRAIN_LEVELS;
 
     VarPManager_Init(&varp);
     provider = unit_test_provider(bc);
+    /* Level 0 authored flat at -400; nothing above (-640 there, unauthored). */
     for( int mapx = 5; mapx <= 7; mapx += 2 )
     {
         for( int mapz = 5; mapz <= 7; mapz++ )
-        {
-            struct ToriRS_MapTerrain* terrain = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*terrain));
-            assert(terrain);
-            terrain->map_x = mapx;
-            terrain->map_z = mapz;
-            for( int i = 0; i < n; i++ )
-                terrain->tiles_xyz[i].height = i < TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z ? -400 : -640;
-            CacheProvider_MapTerrainAdd(provider, CacheProvider_MapId(mapx, mapz), terrain);
-        }
+            CacheProvider_MapTerrainAdd(
+                provider, CacheProvider_MapId(mapx, mapz), unit_flat_terrain(mapx, mapz, 1, 50));
     }
     builder = WorldBuilder_New(world, provider, scene, &varp);
     WorldBuilder_RebuildCenterzone(builder, 50, 50, 104);
@@ -390,21 +412,11 @@ instance_void_border_height(
     struct WorldBuilder* builder;
     struct ToriRS_MapTerrain* terrain;
     int32_t zones[WORLD_MAP_TERRAIN_LEVELS * WORLD_INSTANCE_ZONES * WORLD_INSTANCE_ZONES] = { 0 };
-    int const n = TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z * TORIRS_MAP_TERRAIN_LEVELS;
     int height;
 
     VarPManager_Init(&varp);
     provider = unit_test_provider(bc);
-    terrain = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*terrain));
-    assert(terrain);
-    terrain->map_x = 5;
-    terrain->map_z = 5;
-    for( int i = 0; i < n; i++ )
-    {
-        terrain->tiles_xyz[i].height = -400;
-        terrain->tiles_xyz[i].has_authored_height = 1;
-        terrain->tiles_xyz[i].authored_height = 50;
-    }
+    terrain = unit_flat_terrain(5, 5, WORLD_MAP_TERRAIN_LEVELS, 50);
     CacheProvider_MapTerrainAdd(provider, CacheProvider_MapId(5, 5), terrain);
     for( int zx = 0; zx < 7; zx++ )
     {

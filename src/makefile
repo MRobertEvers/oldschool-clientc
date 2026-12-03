@@ -5109,10 +5109,10 @@ test-editor-jm2: $(OBJ_DIR) editor/editor_jm2.c editor/editor_doc.c editor/edito
 test-editor-derive: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		editor/editor_jm2.c editor/editor_doc.c editor/editor_derive.c editor/editor_spawn.c \
-		editor/test/editor_derive_test.c
+		engine/torirs_map_from_rscache.c editor/test/editor_derive_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_derive_test $(TORIMEM_SRCS) \
 		editor/editor_jm2.c editor/editor_doc.c editor/editor_derive.c editor/editor_spawn.c \
-		editor/test/editor_derive_test.c \
+		engine/torirs_map_from_rscache.c editor/test/editor_derive_test.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_derive_test $(EDITOR_CONTENT_DIR) $(EDITOR_CACHE_DIR) 600

@@ -38,6 +38,7 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/torirs_map_from_rscache.h"
 #include "engine/torirs_types.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_map_keys.h"
@@ -189,9 +190,17 @@ digest(
 
         if( !t )
             return 0;
+        /* Every tile as the builder reads it: stored fields and the height
+         * each column resolves to. */
         for( int i = 0; i < n; i++ )
         {
-            struct ToriRS_MapFloor const* f = &t->tiles_xyz[i];
+            struct ToriRS_MapFloor column[TORIRS_MAP_TERRAIN_LEVELS];
+            int const x = i % TORIRS_MAP_TERRAIN_X;
+            int const z = (i / TORIRS_MAP_TERRAIN_X) % TORIRS_MAP_TERRAIN_Z;
+            int const level = i / (TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z);
+            struct ToriRS_MapFloor const* f = &column[level];
+
+            ToriRS_MapTerrainColumn(t, x, z, column);
 
             FNV_INT(h, f->overlay_id);
             FNV_INT(h, f->underlay_id);

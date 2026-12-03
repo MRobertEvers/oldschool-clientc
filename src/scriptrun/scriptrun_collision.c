@@ -270,7 +270,7 @@ ScriptrunCore_BuildCollision(struct ScriptrunCore* core)
         flag_map_new(SCRIPTRUN_SCENE_SIZE, SCRIPTRUN_SCENE_SIZE, WORLD_MAP_TERRAIN_LEVELS);
     assert(builder->flag_map);
 
-    /* 1. Terrain settings into the flag map (world_terrain_apply_tile). */
+    /* 1. Terrain settings into the flag map (world_terrain_apply_floor). */
     for( int mx = base_x >> 6; mx <= (base_x + SCRIPTRUN_SCENE_SIZE - 1) >> 6; mx++ )
     {
         for( int mz = base_z >> 6; mz <= (base_z + SCRIPTRUN_SCENE_SIZE - 1) >> 6; mz++ )
@@ -294,7 +294,7 @@ ScriptrunCore_BuildCollision(struct ScriptrunCore* core)
                         continue;
                     for( int level = 0; level < WORLD_MAP_TERRAIN_LEVELS; level++ )
                         flag_map_set(builder->flag_map, sx, sz, level,
-                                     terrain->tiles_xyz[World_MapTileCoord(lx, lz, level)].settings);
+                                     ToriRS_MapTerrainTile(terrain, lx, lz, level).settings);
                 }
             }
             ToriRS_MapTerrainFree(terrain);
@@ -476,8 +476,9 @@ ScriptrunCore_BuildInstanceCollision(
                                 int sx, sz;
                                 world_instance_rotate_to_src(rotation, dx, dz, &sx, &sz);
                                 flag_map_set(builder->flag_map, zx * 8 + dx, zz * 8 + dz, level,
-                                             sq->terrain->tiles_xyz[World_MapTileCoord(
-                                                 src_tile_x + sx, src_tile_z + sz, src_level)].settings);
+                                             ToriRS_MapTerrainTile(sq->terrain, src_tile_x + sx,
+                                                                   src_tile_z + sz, src_level)
+                                                 .settings);
                             }
                         }
                         continue;

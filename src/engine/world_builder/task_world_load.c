@@ -458,14 +458,20 @@ world_load_scan_chunk_refs(struct Task_WorldLoad* self)
 
         if( terrain )
         {
-            int n = TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z * TORIRS_MAP_TERRAIN_LEVELS;
-            for( int i = 0; i < n; i++ )
+            /* The stored tiles only: an absent one names no id. */
+            for( int level = 0; level < TORIRS_MAP_TERRAIN_LEVELS; level++ )
             {
-                struct ToriRS_MapFloor* t = &terrain->tiles_xyz[i];
-                if( t->underlay_id > 0 )
-                    idset_add(&self->underlays, t->underlay_id - 1);
-                if( t->overlay_id > 0 )
-                    idset_add(&self->overlays, t->overlay_id - 1);
+                const struct ToriRS_MapTerrainLevel* stored = terrain->levels[level];
+                if( !stored )
+                    continue;
+                for( int i = 0; i < stored->tile_count; i++ )
+                {
+                    const struct ToriRS_MapTile* t = &stored->tiles[i];
+                    if( t->underlay_id > 0 )
+                        idset_add(&self->underlays, t->underlay_id - 1);
+                    if( t->overlay_id > 0 )
+                        idset_add(&self->overlays, t->overlay_id - 1);
+                }
             }
         }
 

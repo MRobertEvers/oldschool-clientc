@@ -21,10 +21,12 @@
 #include "editor/editor_derive.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_jm2.h"
+#include "engine/torirs_map_from_rscache.h"
 #include "engine/torirs_types.h"
 
 #include <rscache.h>
 
+#include <assert.h>
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -85,6 +87,7 @@ check_square(
     struct Editor_ParseResult parsed;
     struct RSCache_MapTerrain* reference;
     struct ToriRS_MapTerrain* derived;
+    struct ToriRS_MapFloor* floors;
     int mismatches = 0;
 
     snprintf(path, sizeof(path), "%s/maps/m%d_%d.jm2", content_dir, map_x, map_z);
@@ -131,30 +134,38 @@ check_square(
         return;
     }
 
-    derived = malloc(sizeof(*derived));
-    if( !derived )
-    {
-        RSCache_MapTerrainFree(reference);
-        Editor_SquareFree(&square);
-        return;
-    }
-    memset(derived, 0, sizeof(*derived));
+    derived = calloc(1, sizeof(*derived));
+    assert(derived);
 
     if( !Editor_SquareDeriveTerrain(&square, profile, derived) )
     {
         fprintf(stderr, "FAIL m%d_%d: derive failed\n", map_x, map_z);
         g_failed++;
+        ToriRS_MapTerrainClear(derived);
         free(derived);
         RSCache_MapTerrainFree(reference);
         Editor_SquareFree(&square);
         return;
     }
 
+    /* The square stores no height: each column resolves on read, and that
+     * read is what has to equal the cache's fixup. */
+    floors = malloc(EDITOR_SQUARE_TILES * sizeof(*floors));
+    assert(floors);
+    for( int x = 0; x < EDITOR_SQUARE_X; x++ )
+        for( int z = 0; z < EDITOR_SQUARE_Z; z++ )
+        {
+            struct ToriRS_MapFloor column[EDITOR_SQUARE_LEVELS];
+            ToriRS_MapTerrainColumn(derived, x, z, column);
+            for( int l = 0; l < EDITOR_SQUARE_LEVELS; l++ )
+                floors[Editor_TileIndex(x, z, l)] = column[l];
+        }
+
     g_squares++;
     for( int i = 0; i < EDITOR_SQUARE_TILES; i++ )
     {
         const struct RSCache_MapFloor* want = &reference->tiles_xyz[i];
-        const struct ToriRS_MapFloor* got = &derived->tiles_xyz[i];
+        const struct ToriRS_MapFloor* got = &floors[i];
 
         /*
          * Authored as well as resolved.
@@ -201,6 +212,8 @@ check_square(
         g_failed++;
     }
 
+    free(floors);
+    ToriRS_MapTerrainClear(derived);
     free(derived);
     RSCache_MapTerrainFree(reference);
     Editor_SquareFree(&square);

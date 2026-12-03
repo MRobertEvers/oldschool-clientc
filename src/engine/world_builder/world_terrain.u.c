@@ -3,6 +3,7 @@
 
 #include "blendmap.h"
 #include "engine/toridraw_model_from_torirs.h"
+#include "engine/torirs_map_from_rscache.h"
 #include "world/map/heightmap.h"
 #include "lightmap.h"
 #include "world/map/minimap.h"
@@ -157,9 +158,8 @@ map_terrain_dump(
         {
             int tile_x = i % WORLD_MAP_TERRAIN_X;
             int tile_z = i / WORLD_MAP_TERRAIN_X;
-            struct ToriRS_MapFloor* tile =
-                &map_terrain->tiles_xyz[World_MapTileCoord(tile_x, tile_z, 0)];
-            int stored = which == 0 ? tile->underlay_id : tile->overlay_id;
+            struct ToriRS_MapTile tile = ToriRS_MapTerrainTile(map_terrain, tile_x, tile_z, 0);
+            int stored = which == 0 ? tile.underlay_id : tile.overlay_id;
             int dup = 0;
             if( stored <= 0 )
                 continue;
@@ -199,9 +199,10 @@ map_terrain_dump(
             fprintf(stderr, "%3d ", tile_z);
             for( int tile_x = 0; tile_x < WORLD_MAP_TERRAIN_X; tile_x++ )
             {
-                struct ToriRS_MapFloor* t =
-                    &map_terrain->tiles_xyz[World_MapTileCoord(tile_x, tile_z, 0)];
-                int v = which == 0 ? t->underlay_id : which == 1 ? t->overlay_id : t->shape;
+                struct ToriRS_MapTile t = ToriRS_MapTerrainTile(map_terrain, tile_x, tile_z, 0);
+                int v = which == 0   ? t.underlay_id
+                        : which == 1 ? t.overlay_id
+                                     : ToriRS_MapTileShape(t);
                 fputc(v == 0 ? '.' : (v > 0 && v < 36 ? digits[v] : '?'), stderr);
             }
             fputc('\n', stderr);
@@ -210,21 +211,17 @@ map_terrain_dump(
 }
 
 /*
- * One tile of a loaded map square, applied at one scene tile.
+ * One floor of a loaded map square, applied at one scene tile, its height
+ * already resolved by the caller.
  *
- * Split out of the square loop below so the instanced build can use it too: an
- * instanced scene copies terrain a zone at a time, from a source tile that is
- * neither at the same local position (rotation) nor necessarily on the same plane
- * as where it lands. Those are exactly the three things this takes separately —
- * source (`tile_x`, `tile_z`, `src_level`) and destination (`offset_x`,
- * `offset_z`, `dst_level`). The square path passes them equal-and-derived, so
- * nothing about it changes.
- */
-/*
- * The body of world_terrain_apply_tile, given the floor record itself: what the
- * EDIT layout's tile_set calls with one derived floor. `tile_x`/`tile_z`/
- * `src_level` name where the record came from, for the TORIRS_TILEDATA print
- * only.
+ * Shared by the square loop below, the instanced build and the EDIT layout's
+ * tile_set (one derived floor): an instanced scene copies terrain a zone at a
+ * time, from a source tile that is neither at the same local position
+ * (rotation) nor necessarily on the same plane as where it lands. Those are
+ * exactly the things this takes separately — source (`tile_x`, `tile_z`,
+ * `src_level`, for the TORIRS_TILEDATA print only) and destination
+ * (`offset_x`, `offset_z`, `dst_level`). The square path passes them
+ * equal-and-derived.
  */
 static void
 world_terrain_apply_floor(
@@ -398,30 +395,6 @@ world_terrain_apply_floor(
     }
 }
 
-static void
-world_terrain_apply_tile(
-    struct WorldBuilder* builder,
-    struct ToriRS_MapTerrain* map_terrain,
-    int tile_x,
-    int tile_z,
-    int src_level,
-    int offset_x,
-    int offset_z,
-    int dst_level,
-    int zone_rotation)
-{
-    world_terrain_apply_floor(
-        builder,
-        &map_terrain->tiles_xyz[World_MapTileCoord(tile_x, tile_z, src_level)],
-        tile_x,
-        tile_z,
-        src_level,
-        offset_x,
-        offset_z,
-        dst_level,
-        zone_rotation);
-}
-
 void
 WorldBuilder_RebuildCenterzoneChunkTerrain(
     struct WorldBuilder* builder,
@@ -448,19 +421,20 @@ WorldBuilder_RebuildCenterzoneChunkTerrain(
             int offset_x = World_ToSceneX(world, mapx, tile_x);
             int offset_z = World_ToSceneZ(world, mapz, tile_z);
 
+            /* The column's floors with their heights resolved against this
+             * square's own lower levels and Perlin at its own coordinates:
+             * the square path lands every level where it was authored. */
+            struct ToriRS_MapFloor column[WORLD_MAP_TERRAIN_LEVELS];
+
+            ToriRS_MapTerrainColumn(map_terrain, tile_x, tile_z, column);
             for( int level = 0; level < WORLD_MAP_TERRAIN_LEVELS; level++ )
             {
-                world_terrain_apply_tile(
-                    builder, map_terrain, tile_x, tile_z, level, offset_x, offset_z, level, 0);
+                world_terrain_apply_floor(
+                    builder, &column[level], tile_x, tile_z, level, offset_x, offset_z, level, 0);
                 /* EDIT keeps the floor it baked, to compare the next tile_set
                  * against; NULL under STATIC. */
                 if( builder->edit )
-                    world_edit_note_bake_floor(
-                        builder,
-                        &map_terrain->tiles_xyz[World_MapTileCoord(tile_x, tile_z, level)],
-                        offset_x,
-                        offset_z,
-                        level);
+                    world_edit_note_bake_floor(builder, &column[level], offset_x, offset_z, level);
             }
         }
     }
@@ -469,13 +443,13 @@ WorldBuilder_RebuildCenterzoneChunkTerrain(
 /*
  * A copied tile's height, resolved against the plane it LANDS on.
  *
- * `tile->height` was resolved when its square was decoded, against that
- * square's own lower planes and Perlin at that square's coords. The square path
- * can use it as is, because there the planes under a tile are the same planes in
- * the scene. An instance breaks both: a zone authored on template plane 1 can
- * land on scene plane 0, and the zone under it in the scene is a different piece
- * of map. The reference's instanced loader applies the file's height opcode with
- * the DESTINATION plane and coords, so that is what this does:
+ * The square path resolves a tile against its square's own lower planes and
+ * Perlin at that square's coords (ToriRS_MapTerrainColumn), because there the
+ * planes under a tile are the same planes in the scene. An instance breaks
+ * both: a zone authored on template plane 1 can land on scene plane 0, and the
+ * zone under it in the scene is a different piece of map. The reference's
+ * instanced loader applies the file's height opcode with the DESTINATION plane
+ * and coords, so that is what this does:
  *
  *   authored h:  plane 0 -> -h*8,             plane N -> height[N-1] - h*8
  *   none:        plane 0 -> Perlin(dst world), plane N -> height[N-1] - 240
@@ -556,11 +530,21 @@ WorldBuilder_RebuildInstanceZoneTerrain(
         {
             int sx;
             int sz;
+            struct ToriRS_MapFloor floor;
+            int height;
 
             world_instance_rotate_to_src(rotation, dx, dz, &sx, &sz);
-            world_terrain_apply_tile(
+            floor = ToriRS_MapTileFloor(
+                ToriRS_MapTerrainTile(map_terrain, src_tile_x + sx, src_tile_z + sz, src_level),
+                0);
+            /* Resolved at the destination before the floor is applied: the
+             * plane under it there is already built (levels run in order). */
+            height = world_instance_tile_height(
+                builder->world, &floor, dst_zone_x * 8 + dx, dst_zone_z * 8 + dz, dst_level);
+            floor.height = (int16_t)height;
+            world_terrain_apply_floor(
                 builder,
-                map_terrain,
+                &floor,
                 src_tile_x + sx,
                 src_tile_z + sz,
                 src_level,
@@ -573,13 +557,7 @@ WorldBuilder_RebuildInstanceZoneTerrain(
                 dst_zone_x * 8 + dx,
                 dst_zone_z * 8 + dz,
                 dst_level,
-                world_instance_tile_height(
-                    builder->world,
-                    &map_terrain->tiles_xyz[World_MapTileCoord(
-                        src_tile_x + sx, src_tile_z + sz, src_level)],
-                    dst_zone_x * 8 + dx,
-                    dst_zone_z * 8 + dz,
-                    dst_level));
+                height);
         }
     }
 }
@@ -703,7 +681,7 @@ world_terrain_build_tile(
     {
         /* Re-read the texture's average colour live rather than trusting
          * texture_avg_hsl16, which may have been frozen at population time
-         * before the texture was resident (world_terrain_apply_tile runs
+         * before the texture was resident (world_terrain_apply_floor runs
          * ahead of the minimap bake). A texture-only overlay flo — piers,
          * docks, bridges — has rgb_color == 0, so a stale/zero average bakes
          * the tile solid black. Mirrors worldmap_overlay_rgb's fresh lookup. */

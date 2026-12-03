@@ -8,13 +8,24 @@
 size_t
 ToriRS_MapTerrainSizeOf(const struct ToriRS_MapTerrain* terrain)
 {
+    size_t bytes;
+
     assert(terrain);
-    return sizeof(*terrain);
+    bytes = sizeof(*terrain);
+    for( int level = 0; level < TORIRS_MAP_TERRAIN_LEVELS; level++ )
+        if( terrain->levels[level] )
+            bytes += offsetof(struct ToriRS_MapTerrainLevel, tiles) +
+                     (size_t)terrain->levels[level]->tile_count * sizeof(struct ToriRS_MapTile);
+    return bytes;
 }
 
 void
 ToriRS_MapTerrainFree(struct ToriRS_MapTerrain* terrain)
 {
+    if( !terrain )
+        return;
+    for( int level = 0; level < TORIRS_MAP_TERRAIN_LEVELS; level++ )
+        ToriMem_Free(ToriMem_Assets(), terrain->levels[level]);
     ToriMem_Free(ToriMem_Assets(), terrain);
 }
 

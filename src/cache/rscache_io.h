@@ -364,9 +364,14 @@ RSCache_IO_Dat1MapTerrainDecode(
         return NULL;
 
     /* Dat1 terrain stores overlay/underlay ids in one byte; the dat2 format
-     * widened them to two. */
+     * widened them to two. Raw: the client's square derives its own resolved
+     * heights (ToriRS_MapTerrainColumn), so a fixup here would be dropped. */
     terrain = RSCache_MapTerrainNewFromDecodeFlags(
-        archive->data, archive->data_size, map_x, map_z, RSCACHE_MAP_TERRAIN_DECODE_U8);
+        archive->data,
+        archive->data_size,
+        map_x,
+        map_z,
+        RSCACHE_MAP_TERRAIN_DECODE_U8 | RSCACHE_MAP_TERRAIN_DECODE_NO_FIXUP);
     RSCache_Dat1DiskArchiveFree(archive);
     return terrain;
 }

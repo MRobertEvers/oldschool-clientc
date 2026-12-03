@@ -34,6 +34,7 @@
 #include "editor/task_editor_layout_io.h"
 #include "editor/task_editor_prefs_io.h"
 #include "engine/world_builder/edit/world_edit.h"
+#include "engine/torirs_map_from_rscache.h"
 #include "engine/entity_model_build.h"
 #include "engine/player_appearance.h"
 #include "net/rev/packets/pkt_player_appearance.h"
@@ -2053,7 +2054,7 @@ app_edit_sync_square(
         Editor_TileDeriveColumn(square, x, z, column);
         for( int l = 0; l < EDITOR_SQUARE_LEVELS; l++ )
         {
-            terrain->tiles_xyz[Editor_TileIndex(x, z, l)] = column[l];
+            ToriRS_MapTerrainSetTile(terrain, x, z, l, ToriRS_MapFloorTile(&column[l]));
             if( !app_edit_floor_ready(ctx, &column[l]) )
                 rebake = 1;
         }

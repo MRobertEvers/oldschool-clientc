@@ -147,16 +147,13 @@ Task_Dat2MapTerrainLoad_Run(
     }
 
     /*
-     * Decoded raw, then resolved — two steps rather than one.
+     * Decoded raw, and left raw.
      *
-     * The height fixup overwrites `height` for every tile: procedurally where
-     * the file gave none, scaled by the tile-height basis where it did. Letting
-     * the decode do it inline leaves no moment at which the square holds what
-     * the FILE said, and the client needs that moment — `authored_height` /
-     * `has_authored_height` ride across into ToriRS_MapFloor so anything that
-     * writes terrain back (the map editor) can tell "no height here, generate
-     * one" from "height zero". Resolving afterwards is what the renderer wants,
-     * and it is the same function the decode would have called.
+     * The square keeps what the FILE said -- `authored_height` /
+     * `has_authored_height` ride across into the ToriRS copy -- and no
+     * resolved height at all: ToriRS_MapTerrainColumn derives that where the
+     * world is built, by the same rule RSCache_MapTerrainFixup applies. So the
+     * fixup is not run here; its answer would be dropped.
      *
      * Tile attribute/overlay widths are era-dependent (u8 until OldSchool 209),
      * so the profile picks them — not the container, which is dat2 for both.
@@ -169,8 +166,6 @@ Task_Dat2MapTerrainLoad_Run(
         CacheProvider_Profile(&task->bc->base),
         RSCACHE_MAP_TERRAIN_DECODE_NO_FIXUP);
     RSCache_Dat2DiskArchiveFree(archive);
-    if( rscache_terrain )
-        RSCache_MapTerrainFixup(rscache_terrain, task->map_x, task->map_z);
     if( !rscache_terrain )
     {
         TORIRS_ERR("Failed to decode terrain for map (%d,%d)\n", task->map_x, task->map_z);
@@ -184,10 +179,10 @@ Task_Dat2MapTerrainLoad_Run(
     /*
      * The decode is done with. Everything the client reads terrain for comes
      * off the ToriRS copy just made — including has_authored_height and
-     * authored_height, which is the whole reason the fixup runs after the
-     * decode rather than inside it. This used to go into the buildcache's
-     * terrain map instead, which no caller has ever read from: 1.7 MB per
-     * loaded region held for a lookup nobody makes.
+     * authored_height, which every resolved height is derived from. This
+     * used to go into the buildcache's terrain map instead, which no caller
+     * has ever read from: 1.7 MB per loaded region held for a lookup nobody
+     * makes.
      */
     RSCache_MapTerrainFree(rscache_terrain);
     rscache_terrain = NULL;

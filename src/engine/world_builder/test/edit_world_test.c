@@ -56,6 +56,7 @@
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "engine/torirs_map_from_rscache.h"
 #include "engine/torirs_types.h"
 #include "world/map/collision_map.h"
 #include "world/map/heightmap.h"
@@ -697,7 +698,7 @@ check_tile_derive(
     struct Harness* h,
     struct Editor_Square* squares)
 {
-    struct ToriRS_MapTerrain* derived = malloc(sizeof(*derived));
+    struct ToriRS_MapTerrain* derived = calloc(1, sizeof(*derived));
     int bad = 0;
 
     assert(derived);
@@ -710,19 +711,20 @@ check_tile_derive(
             for( int z = 0; z < EDITOR_SQUARE_Z; z++ )
             {
                 struct ToriRS_MapFloor column[4];
+                struct ToriRS_MapFloor want[4];
                 Editor_TileDeriveColumn(&squares[s], x, z, column);
+                ToriRS_MapTerrainColumn(derived, x, z, want);
                 for( int l = 0; l < 4; l++ )
                 {
-                    const struct ToriRS_MapFloor* want =
-                        &derived->tiles_xyz[Editor_TileIndex(x, z, l)];
                     struct ToriRS_MapFloor one;
                     Editor_TileDerive(&squares[s], x, z, l, &one);
                     n++;
-                    if( !floor_equal(want, &column[l]) || !floor_equal(want, &one) )
+                    if( !floor_equal(&want[l], &column[l]) || !floor_equal(&want[l], &one) )
                         bad++;
                 }
             }
     }
+    ToriRS_MapTerrainClear(derived);
     free(derived);
     CHECK(bad == 0, "%s: per-tile derive disagrees with the square derive on %d of %d tiles", what,
         bad, n);
@@ -827,7 +829,7 @@ push_column(
     terrain = CacheProvider_MapTerrainGet(s->h->provider, CacheProvider_MapId(sq->map_x, sq->map_z));
     for( int l = 0; l < 4; l++ )
     {
-        terrain->tiles_xyz[Editor_TileIndex(lx, lz, l)] = column[l];
+        ToriRS_MapTerrainSetTile(terrain, lx, lz, l, ToriRS_MapFloorTile(&column[l]));
         WorldBuilder_TileSet(s->edit->builder, scene_x, scene_z, l, &column[l]);
     }
 }
@@ -2716,7 +2718,7 @@ mirror_phase(
     /* The provider holds what the documents derive to -- the invariant a
      * window rebake depends on. */
     {
-        struct ToriRS_MapTerrain* derived = malloc(sizeof(*derived));
+        struct ToriRS_MapTerrain* derived = calloc(1, sizeof(*derived));
         int bad_tiles = 0;
         int bad_locs = 0;
         assert(derived);
@@ -2727,9 +2729,17 @@ mirror_phase(
             struct ToriRS_MapTerrain* held = CacheProvider_MapTerrainGet(h->provider, map_id);
             struct ToriRS_MapLocs* held_locs = CacheProvider_MapSceneryGet(h->provider, map_id);
             Editor_SquareDeriveTerrain(sq, &h->profile, derived);
-            for( int i = 0; i < EDITOR_SQUARE_TILES; i++ )
-                if( !floor_equal(&derived->tiles_xyz[i], &held->tiles_xyz[i]) )
-                    bad_tiles++;
+            for( int x = 0; x < EDITOR_SQUARE_X; x++ )
+                for( int z = 0; z < EDITOR_SQUARE_Z; z++ )
+                {
+                    struct ToriRS_MapFloor want[4];
+                    struct ToriRS_MapFloor got[4];
+                    ToriRS_MapTerrainColumn(derived, x, z, want);
+                    ToriRS_MapTerrainColumn(held, x, z, got);
+                    for( int l = 0; l < 4; l++ )
+                        if( !floor_equal(&want[l], &got[l]) )
+                            bad_tiles++;
+                }
             if( held_locs->locs_count != sq->loc_count )
                 bad_locs++;
             else
@@ -2742,6 +2752,7 @@ mirror_phase(
                         held_locs->locs[i].chunk_pos_level != sq->locs[i].level )
                         bad_locs++;
         }
+        ToriRS_MapTerrainClear(derived);
         free(derived);
         CHECK(bad_tiles == 0, "mirror: %d provider tiles differ from the documents' derive", bad_tiles);
         CHECK(bad_locs == 0, "mirror: %d provider loc rows differ from the documents", bad_locs);

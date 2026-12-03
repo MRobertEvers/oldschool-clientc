@@ -1,6 +1,7 @@
 #ifndef TORIRS_TYPES_H
 #define TORIRS_TYPES_H
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include "engine/torirs_component_hook.h"
@@ -148,6 +149,12 @@ struct ToriRS_Texture
     int average_hsl;
 };
 
+/*
+ * One tile of a map square, decoded and with its height resolved: what the
+ * world builder applies and the editor derives. A VALUE, not what a square
+ * stores -- a square holds the 8-byte ToriRS_MapTile below and no height at
+ * all; ToriRS_MapTerrainColumn (torirs_map_from_rscache.h) makes these.
+ */
 struct ToriRS_MapFloor
 {
     uint16_t overlay_id;
@@ -185,13 +192,166 @@ struct ToriRS_MapFloor
     uint8_t authored_height;
 };
 
+/** ToriRS_MapTile::flags: the file stated a height (the opcode was present). */
+#define TORIRS_MAP_TILE_AUTHORED_HEIGHT 0x01
+
+/*
+ * One tile as a map square STORES it: 8 bytes, what the file said and nothing
+ * derived from it.
+ *
+ * There is no height here. The resolved height is a function of the authored
+ * pair, the level below and Perlin noise at the square's world coordinates
+ * (RSCache_MapTerrainFixup's rule), so it is computed where it is used --
+ * ToriRS_MapTerrainColumn -- instead of being held for every tile of every
+ * resident square. Shape and rotation are the attribute opcode's two views
+ * (shape 0..11, rotation 0..3) and share a byte; the ids stay u16 because an
+ * OldSchool map states overlay and underlay ids above 255.
+ *
+ * The all-zero tile is "the file said nothing here", and it is what a read of
+ * a tile the square does not store answers.
+ */
+struct ToriRS_MapTile
+{
+    uint16_t overlay_id;
+    /** The record's id + 1 (0 = none). */
+    uint16_t underlay_id;
+    uint8_t settings;
+    /** shape << 2 | rotation. */
+    uint8_t shape_rotation;
+    /** The raw height byte; meaningless without TORIRS_MAP_TILE_AUTHORED_HEIGHT. */
+    uint8_t authored_height;
+    /** TORIRS_MAP_TILE_*. */
+    uint8_t flags;
+};
+
+/*
+ * One level of a map square: only the tiles that are not the zero tile.
+ *
+ * `rows[z]` has bit x set when tile (x, z) is stored; `row_start[z]` is how
+ * many tiles rows 0..z-1 store, so tile (x, z) is
+ * tiles[row_start[z] + popcount(rows[z] below bit x)] -- one lookup, no
+ * search. Tiles are in index order (z, then x). On the LostCity maps a level 0
+ * stores ~3,700 of its 4,096 tiles and an upper level, where there is one,
+ * ~200-600, so a level costs what it holds plus 640 bytes of index.
+ */
+struct ToriRS_MapTerrainLevel
+{
+    uint64_t rows[TORIRS_MAP_TERRAIN_Z];
+    uint16_t row_start[TORIRS_MAP_TERRAIN_Z];
+    int tile_count;
+    struct ToriRS_MapTile tiles[];
+};
+
+/*
+ * A map square's terrain. A level whose every tile is the zero tile is not
+ * stored (`levels[l]` NULL): most squares have nothing above level 0, and a
+ * read of such a level answers the zero tile.
+ *
+ * Read through ToriRS_MapTerrainTile (stored fields) or ToriRS_MapTerrainColumn
+ * (decoded floors with resolved heights); write through
+ * ToriRS_MapTerrainSetLevel / ToriRS_MapTerrainSetTile.
+ */
 struct ToriRS_MapTerrain
 {
     int map_x;
     int map_z;
-    struct ToriRS_MapFloor
-        tiles_xyz[TORIRS_MAP_TERRAIN_X * TORIRS_MAP_TERRAIN_Z * TORIRS_MAP_TERRAIN_LEVELS];
+    struct ToriRS_MapTerrainLevel* levels[TORIRS_MAP_TERRAIN_LEVELS];
 };
+
+static inline int
+ToriRS_MapTileIsZero(struct ToriRS_MapTile tile)
+{
+    return tile.overlay_id == 0 && tile.underlay_id == 0 && tile.settings == 0 &&
+           tile.shape_rotation == 0 && tile.authored_height == 0 && tile.flags == 0;
+}
+
+static inline int
+ToriRS_MapTileShape(struct ToriRS_MapTile tile)
+{
+    return tile.shape_rotation >> 2;
+}
+
+static inline int
+ToriRS_MapTileRotation(struct ToriRS_MapTile tile)
+{
+    return tile.shape_rotation & 3;
+}
+
+static inline int
+ToriRS_MapTileHasAuthoredHeight(struct ToriRS_MapTile tile)
+{
+    return (tile.flags & TORIRS_MAP_TILE_AUTHORED_HEIGHT) != 0;
+}
+
+/** The stored tile at (x, z, level), square-local; the zero tile where the
+ *  square stores none. */
+static inline struct ToriRS_MapTile
+ToriRS_MapTerrainTile(
+    const struct ToriRS_MapTerrain* terrain,
+    int x,
+    int z,
+    int level)
+{
+    const struct ToriRS_MapTerrainLevel* stored;
+    struct ToriRS_MapTile zero = { 0 };
+    uint64_t row;
+    uint64_t bit;
+
+    assert(terrain);
+    assert(x >= 0);
+    assert(x < TORIRS_MAP_TERRAIN_X);
+    assert(z >= 0);
+    assert(z < TORIRS_MAP_TERRAIN_Z);
+    assert(level >= 0);
+    assert(level < TORIRS_MAP_TERRAIN_LEVELS);
+
+    stored = terrain->levels[level];
+    if( !stored )
+        return zero;
+    row = stored->rows[z];
+    bit = (uint64_t)1 << x;
+    if( !(row & bit) )
+        return zero;
+    return stored->tiles[stored->row_start[z] + __builtin_popcountll(row & (bit - 1))];
+}
+
+/** A stored tile as a floor, with the height its caller resolved. */
+static inline struct ToriRS_MapFloor
+ToriRS_MapTileFloor(
+    struct ToriRS_MapTile tile,
+    int height)
+{
+    struct ToriRS_MapFloor floor;
+
+    floor.overlay_id = tile.overlay_id;
+    floor.underlay_id = tile.underlay_id;
+    floor.height = (int16_t)height;
+    floor.settings = tile.settings;
+    floor.shape = (uint8_t)ToriRS_MapTileShape(tile);
+    floor.rotation = (uint8_t)ToriRS_MapTileRotation(tile);
+    floor.has_authored_height = (uint8_t)ToriRS_MapTileHasAuthoredHeight(tile);
+    floor.authored_height = tile.authored_height;
+    return floor;
+}
+
+/** What a square stores of a floor: everything but its resolved `height`,
+ *  which the square derives again on read. */
+static inline struct ToriRS_MapTile
+ToriRS_MapFloorTile(const struct ToriRS_MapFloor* floor)
+{
+    struct ToriRS_MapTile tile;
+
+    assert(floor);
+    assert(floor->shape < 64);
+    assert(floor->rotation < 4);
+    tile.overlay_id = floor->overlay_id;
+    tile.underlay_id = floor->underlay_id;
+    tile.settings = floor->settings;
+    tile.shape_rotation = (uint8_t)(floor->shape << 2 | floor->rotation);
+    tile.authored_height = floor->authored_height;
+    tile.flags = floor->has_authored_height ? TORIRS_MAP_TILE_AUTHORED_HEIGHT : 0;
+    return tile;
+}
 
 struct ToriRS_MapLoc
 {

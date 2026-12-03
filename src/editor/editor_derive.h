@@ -14,29 +14,23 @@
 
 struct ToriRS_MapTerrain;
 struct ToriRS_MapFloor;
+struct ToriRS_MapTile;
 struct ToriRS_MapLocs;
 struct RSCache;
 
 /**
- * Authored tiles -> the renderer's terrain, with heights resolved.
+ * Authored tiles -> the renderer's terrain.
  *
- * Runs the authored record through the cache's own encoder and decoder rather
- * than reimplementing the height fixup here. That fixup is not a formatting
- * detail — it generates a height from Perlin noise for every tile the file
- * left blank, folds in the level below above level 0, and scales authored
- * values by the tile height basis. Reimplementing it would put a second copy
- * of that arithmetic in the tree, and the editor would slowly stop agreeing
- * with the game about what its own map looks like.
+ * The square stores what the file says (ToriRS_MapTile: ids, settings,
+ * shape, the authored height and whether there was one) and resolves heights
+ * on read with the cache fixup's own rule (ToriRS_MapTerrainColumn), so the
+ * editor and the game cannot disagree about what its map looks like.
  *
- * Cost is one encode and one decode of a 64x64x4 square, which happens per
- * square per commit of a terrain edit, not per frame.
+ * `out_terrain` is a terrain (zeroed, or one derived before): what it held is
+ * replaced. `profile` supplies the tile-attribute widths, an era difference
+ * (u8 before OldSchool 209, u16 after).
  *
- * `profile` supplies the tile-attribute widths, which are an era difference
- * (u8 before OldSchool 209, u16 after) — deriving with the wrong one shifts
- * every tile.
- *
- * Returns 1 on success, 0 when the authored record holds a value the format
- * cannot express.
+ * Returns 1.
  */
 int
 Editor_SquareDeriveTerrain(
@@ -66,6 +60,10 @@ Editor_TileDerive(
     int z,
     int level,
     struct ToriRS_MapFloor* out_floor);
+
+/** One authored tile as the square stores it. */
+struct ToriRS_MapTile
+Editor_TileStored(const struct Editor_Tile* tile);
 
 /** All four levels of one column into `out_floors[0..3]`. */
 void
