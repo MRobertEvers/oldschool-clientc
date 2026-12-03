@@ -55,7 +55,8 @@ app_overlay_build_entity(
 static struct AppOverlayPos
 app_overlay_anchor(
     struct App* app,
-    struct RS_Overlay const* item);
+    struct RS_Overlay const* item,
+    int32_t overlay_node);
 
 /*
  * The overhead health bar, as the rev-239 client draws it.
@@ -523,7 +524,8 @@ app_overlay_build_entity(
 static struct AppOverlayPos
 app_overlay_anchor(
     struct App* app,
-    struct RS_Overlay const* item)
+    struct RS_Overlay const* item,
+    int32_t overlay_node)
 {
     struct AppOverlayPos out;
     int fine_x = 0;
@@ -588,7 +590,6 @@ app_overlay_anchor(
         height = 0;
     }
 
-    int32_t overlay_node = app->tree ? UITree_FindByComponentId(app->tree, item->component_id) : -1;
     int lift = UITree_WidgetProjectionHeight(app->tree, overlay_node);
     if( !app_world_project(app, fine_x, fine_z, height + lift, &out.top_x, &out.top_y) )
         return out;
@@ -678,7 +679,11 @@ app_entity_overlay_layout(struct App* app)
         if( !item )
             continue;
 
-        struct AppOverlayPos anchor = app_overlay_anchor(app, item);
+        /* Looked up once per overlay per frame and handed to the anchor,
+         * which used to look the same id up again (a map probe each: the
+         * id cache holds sixteen answers and a town has dozens of overlays). */
+        int32_t const node = UITree_FindByComponentId(app->tree, item->component_id);
+        struct AppOverlayPos anchor = app_overlay_anchor(app, item, node);
         if( !anchor.subject_live )
         {
             /*
@@ -701,7 +706,6 @@ app_entity_overlay_layout(struct App* app)
             continue;
         }
 
-        int32_t const node = UITree_FindByComponentId(app->tree, item->component_id);
         if( node < 0 )
         {
             /* The layer is gone but the record is not: a tree rebuild. Every
