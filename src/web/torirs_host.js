@@ -673,7 +673,19 @@
             readBootIdentity(bytes);
             const dir = value.includes('/') ? value.replace(/\/[^/]*$/, '/') : '';
             manifestDir = dir;
-            for (const rel of this.revconfigPaths(bytes)) { await take(dir + rel); }
+            for (const rel of this.revconfigPaths(bytes)) {
+              await take(dir + rel);
+              /* A dat2 lane's cache INI chains its generated sibling, the
+               * [iface:] and [role:] sections of <lane>_dat2_roles.gen.ini
+               * (revconfig/revconfig_refs.c, engine/uitree_role_load.c), which
+               * main() opens by the derived name. Not fetched, the page booted
+               * without the 81 roles it names (chat_modal_host, the dialog
+               * rows) that the plugin drive and dialog_continue read. A lane
+               * with none 404s here and boots as before. */
+              if (/_dat2_cache\.ini$/.test(rel)) {
+                await take(dir + rel.replace(/_dat2_cache\.ini$/, '_dat2_roles.gen.ini'));
+              }
+            }
             // Additional CLI paths keep CLI/CWD semantics; unlike typed
             // revconfig keys they are not relative to the manifest directory.
             await takeArgFiles(this.clientArgs(bytes));
