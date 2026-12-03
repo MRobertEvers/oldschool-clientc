@@ -1599,6 +1599,24 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
     # invisible_type8_nonblocking (shape 10, rotation 0), not a loc_del.
     "LOC_ADD_REVERT": (11160, 7, 0, 0, 0),
 
+    # loc_lifetime(coord $coord, locshape $shape)(int)
+    #
+    # The ticks left before the tile's timed loc (a loc_add / loc_del / loc_change
+    # with a duration) reverts; 0 when nothing on the tile is timed. The timer IS
+    # the state of a Forester's Campfire: tending re-adds the loc with a longer
+    # duration (up to 300), Check reads the tier from what is left, and the tile's
+    # one lifecycle (WorldLocRevertQueue) puts back what was there before -- a
+    # permanent fire, or nothing.
+    "LOC_LIFETIME": (11375, 2, 0, 1, 0),
+
+    # loc_setlifetime(coord $coord, locshape $shape, int $ticks)
+    #
+    # Moves the tile's pending revert to $ticks from now and sends nothing: the
+    # loc on the tile does not change, so no client needs a packet (Jagex sends
+    # none per log tended -- RSProx index 4405 [166..255], eight logs, no
+    # loc_add_change). A tile with no timed loc is a contract violation.
+    "LOC_SETLIFETIME": (11376, 3, 0, 0, 0),
+
     # npc_routeapproach(coord $coord)
     #
     # npc_approach routed with the real route finder over the npc's WHOLE
@@ -2137,6 +2155,8 @@ EXTRA_POINTERS: dict[str, tuple[int, int]] = {
     "DISPLAYNAME_SET": (1 << POINTER_BITS["active_player"], 0),
     "NPC_SETBASESTAT": (1 << POINTER_BITS["active_npc"], 0),
     "LOC_ADD_REVERT": (0, 0),
+    "LOC_LIFETIME": (0, 0),
+    "LOC_SETLIFETIME": (0, 0),
     "NPC_ROUTEAPPROACH": (1 << POINTER_BITS["active_npc"], 0),
     "NPC_APPROACHED": (1 << POINTER_BITS["active_npc"], 0),
     "NPC_PROJANIM_NPC": (1 << POINTER_BITS["active_npc"], 0),

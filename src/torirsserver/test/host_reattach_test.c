@@ -135,6 +135,12 @@ struct Client
     int stats;
     int varp_resets;
     int logouts;
+    /* MINIMAP_TOGGLE / HIDE*OPS seen, the last minimap state, and how many
+     * of the hide-ops said "hidden". */
+    int minimap_toggles;
+    int minimap_last;
+    int hide_ops;
+    int hide_ops_hidden;
 };
 
 static int32_t g_seed_next[4];
@@ -244,6 +250,18 @@ client_pump(struct Client* client)
             client->stats++;
         if( packet.packet_type == PKT_NAME_VARP_RESET )
             client->varp_resets++;
+        if( packet.packet_type == PKT_NAME_MINIMAP_TOGGLE )
+        {
+            client->minimap_toggles++;
+            client->minimap_last = packet._minimap_toggle.state;
+        }
+        if( packet.packet_type == PKT_NAME_HIDENPCOPS || packet.packet_type == PKT_NAME_HIDELOCOPS ||
+            packet.packet_type == PKT_NAME_HIDEOBJOPS )
+        {
+            client->hide_ops++;
+            if( packet._hide_ops.hidden )
+                client->hide_ops_hidden++;
+        }
         if( packet.packet_type == PKT_NAME_LOGOUT )
             client->logouts++;
     }
@@ -356,6 +374,10 @@ main(
     a.stats = 0;
     a.rebuilds = 0;
     a.varp_resets = 0;
+    a.minimap_toggles = 0;
+    a.minimap_last = -1;
+    a.hide_ops = 0;
+    a.hide_ops_hidden = 0;
     check(ToriRS_Network_Reconnect(&a.net), "the client redials");
     client_connected(&a);
     check(client_until_game(&a, 60000), "the reconnect reached the game again");
@@ -363,6 +385,11 @@ main(
     check(log_count("reattach logged in (pid") == 1, "nothing was seated a second time");
     check(a.rebuilds >= 1, "the scene was rebuilt for the client");
     check(a.varp_resets == 1, "the varps were restated from a VARP_RESET");
+    /* A cutscene's unlock sent while the link was down reached nobody: the
+     * re-attach restates the minimap and the three hide-ops (the canoe ride,
+     * live 2026-12-02: no minimap and no npc or loc ops after a reconnect). */
+    check(a.minimap_toggles >= 1 && a.minimap_last == 0, "the minimap was restated, shown");
+    check(a.hide_ops == 3 && a.hide_ops_hidden == 0, "the npc, loc and obj ops were restated, shown");
     client_settle(&a, 1500);
 
     /* 4. A reconnect that beats the old socket's close: the old connection

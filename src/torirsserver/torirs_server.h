@@ -755,7 +755,11 @@ enum
      * format number.
      */
     TORIRSSERVER_TIMER_MAX = 32,
-    TORIRSSERVER_WORLD_QUEUE_MAX = 16,
+    /* Scripts parked by `world_delay`. Every lit fire holds one until its ashes
+     * drop (100..199 ticks) and every Forester's Campfire one for its whole life
+     * (its smoke, then its ashes), so 16 dropped scripts as soon as a few
+     * players burned logs side by side. An entry is three words. */
+    TORIRSSERVER_WORLD_QUEUE_MAX = 256,
     /* World events switched on at once (`srv->world_events`), and the longest
      * name, terminator included. A holiday or two at a time, not a registry. */
     TORIRSSERVER_WORLD_EVENT_MAX = 16,
@@ -5306,6 +5310,16 @@ struct ToriRSServerPlayer
     int hpbar_boss_uid;
     int hpbar_boss_hold;
     int hpbar_boss_raised;
+    /* The last MINIMAP_TOGGLE and HIDENPCOPS / HIDELOCOPS / HIDEOBJOPS this
+     * player was sent (a cutscene's lock and unlock). A re-attach restates
+     * them: a scene that ended while the link was down sent its unlock to
+     * nobody, and the client kept no minimap and no npc or loc ops (the canoe
+     * ride, live 2026-12-02: locked [861], unlocked [888] while detached,
+     * re-attached [922]). */
+    int minimap_toggle_sent;
+    int hide_npc_ops_sent;
+    int hide_loc_ops_sent;
+    int hide_obj_ops_sent;
     /* The held reading's npc was a boss (`hpbar_last_*` above). */
     int hpbar_last_boss;
     /* The npc uid the open panel last read, 0 for none, and whether a script
@@ -10706,6 +10720,27 @@ ToriRSServer_WorldSoundAreaLoops(
     int level,
     int range,
     int drop_off);
+
+/** Ticks left before the timed loc on (x, z, level, shape) reverts; 0 when
+ *  nothing on that tile and layer is timed (`loc_lifetime`). */
+int
+ToriRSServer_WorldLocLifetime(
+    const struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level,
+    int shape);
+
+/** Move the timed loc's revert on (x, z, level, shape) to `ticks` from now,
+ *  sending nothing (`loc_setlifetime`). 0 when nothing there is timed. */
+int
+ToriRSServer_WorldLocSetLifetime(
+    struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level,
+    int shape,
+    int ticks);
 
 /** Schedule a revert `duration` ticks out. `duration <= 0` means never, and
  *  `loc_id < 0` means "remove it again", which is how a `loc_add` expires. */

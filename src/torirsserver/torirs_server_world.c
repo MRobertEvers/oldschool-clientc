@@ -18649,6 +18649,20 @@ world_resume_finish(struct ToriRSServerPlayer* player)
      */
     ToriRSServer_SendIfResyncV2(player);
 
+    /*
+     * The minimap and the world menu's ops, as the server last left them. A
+     * cutscene locks both (MINIMAP_TOGGLE 2, HIDE*OPS 1) and unlocks them at
+     * its end; a link lost inside the scene missed the unlock, and the client
+     * kept no minimap and no Talk-to / Open / Take for the rest of the
+     * session (the canoe ride, live 2026-12-02: the lock at [861], the unlock
+     * at [888] to a detached player, the re-attach at [922]). A scene still
+     * running at the re-attach is restated locked, and unlocks as usual.
+     */
+    ToriRSServer_SendMinimapToggle(player, player->minimap_toggle_sent);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDENPCOPS, player->hide_npc_ops_sent);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDELOCOPS, player->hide_loc_ops_sent);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDEOBJOPS, player->hide_obj_ops_sent);
+
     /* `ResetClientVarCache` and every transmitted varp: a varp a script moved
      * back to zero while nobody was listening must reach zero here too. */
     ToriRSServer_Send(player, PKT_NAME_VARP_RESET, NULL, 0, 0);
@@ -20363,6 +20377,68 @@ world_loc_key_live(
     }
     record = ToriRSServer_ZoneLocFind(srv, x, z, level, shape);
     return record && record->loc_id >= 0;
+}
+
+/*
+ * The ticks left on the tile's one pending revert (see the lifecycle note on
+ * ToriRSServer_WorldLocRevertQueue below), or 0 when nothing there is timed.
+ * `delay` is armed as duration + 1 and drops once a tick before the revert
+ * runs, so a loc added for 102 ticks reads 102 in the tick it was added.
+ */
+int
+ToriRSServer_WorldLocLifetime(
+    const struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level,
+    int shape)
+{
+    assert(srv);
+
+    for( int i = 0; i < TORIRSSERVER_LOC_REVERT_MAX; i++ )
+    {
+        const struct ToriRSServerLocRevert* entry = &srv->loc_reverts[i];
+
+        if( !entry->active )
+            continue;
+        if( entry->x != x || entry->z != z || entry->level != level ||
+            entry->shape != shape )
+            continue;
+        return entry->delay > 1 ? entry->delay - 1 : 0;
+    }
+    return 0;
+}
+
+/*
+ * Move the tile's pending revert to `ticks` from now, the inverse of
+ * ToriRSServer_WorldLocLifetime. Nothing is sent: the loc standing there does
+ * not change. Returns 0 when the tile has no timed loc to move.
+ */
+int
+ToriRSServer_WorldLocSetLifetime(
+    struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level,
+    int shape,
+    int ticks)
+{
+    assert(srv);
+    assert(ticks > 0);
+
+    for( int i = 0; i < TORIRSSERVER_LOC_REVERT_MAX; i++ )
+    {
+        struct ToriRSServerLocRevert* entry = &srv->loc_reverts[i];
+
+        if( !entry->active )
+            continue;
+        if( entry->x != x || entry->z != z || entry->level != level ||
+            entry->shape != shape )
+            continue;
+        entry->delay = ticks + 1;
+        return 1;
+    }
+    return 0;
 }
 
 int
