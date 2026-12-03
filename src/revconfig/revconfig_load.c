@@ -319,6 +319,26 @@ push_field_from_ini_kv(
             push_field(vec, kind, value);
         return;
     }
+    if( strcmp(s_ini_item_type, "memory") == 0 )
+    {
+        if( strcmp(key, "heap_mb") == 0 )
+            kind = RCFIELD_MEMORY_HEAP_MB;
+        else if( strcmp(key, "heap_mb_webgl1") == 0 )
+            kind = RCFIELD_MEMORY_HEAP_MB_WEBGL1;
+        else if( strcmp(key, "heap_mb_min") == 0 )
+            kind = RCFIELD_MEMORY_HEAP_MB_MIN;
+        else if( strcmp(key, "worker_heap_mb") == 0 )
+            kind = RCFIELD_MEMORY_WORKER_HEAP_MB;
+        else if( strcmp(key, "archive_lru_mb") == 0 )
+            kind = RCFIELD_MEMORY_ARCHIVE_LRU_MB;
+        else if( strcmp(key, "archive_resident_mb") == 0 )
+            kind = RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB;
+        else
+            TORIRS_ERR("revconfig: [memory] has no key '%s'\n", key);
+        if( kind != RCFIELD_NONE )
+            push_field(vec, kind, value);
+        return;
+    }
     /* Section type comes from [type:name] header (e.g. component, layout, inv, sprite). */
     if( strcmp(key, "sprite") == 0 && strcmp(s_ini_item_type, "component") == 0 )
         kind = RCFIELD_UICOMPONENT_SPRITE;

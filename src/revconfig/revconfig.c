@@ -986,6 +986,18 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_FRAME_CAP_FPS";
     case RCFIELD_FRAME_CAP_SOURCE:
         return "RCFIELD_FRAME_CAP_SOURCE";
+    case RCFIELD_MEMORY_HEAP_MB:
+        return "RCFIELD_MEMORY_HEAP_MB";
+    case RCFIELD_MEMORY_HEAP_MB_WEBGL1:
+        return "RCFIELD_MEMORY_HEAP_MB_WEBGL1";
+    case RCFIELD_MEMORY_HEAP_MB_MIN:
+        return "RCFIELD_MEMORY_HEAP_MB_MIN";
+    case RCFIELD_MEMORY_WORKER_HEAP_MB:
+        return "RCFIELD_MEMORY_WORKER_HEAP_MB";
+    case RCFIELD_MEMORY_ARCHIVE_LRU_MB:
+        return "RCFIELD_MEMORY_ARCHIVE_LRU_MB";
+    case RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB:
+        return "RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB";
     case RCFIELD_CAMERA_WHEEL_STEP:
         return "RCFIELD_CAMERA_WHEEL_STEP";
     case RCFIELD_CAMERA_ZOOM_CLOSEST:
@@ -1282,6 +1294,12 @@ revconfig_item_begin(
         item->kind = RCITEM_FRAME;
         /* As with the camera: the item carries only what the section said;
          * RevConfigProfile owns the defaults. */
+    }
+    else if( strcmp(type_value, "memory") == 0 )
+    {
+        item->kind = RCITEM_MEMORY;
+        /* No defaults anywhere: [memory] is required, and an unstated key is
+         * what RevConfigProfile_RequireMemory refuses. */
     }
     else if( revconfig_type_is_cacheref(type_value) )
     {
@@ -2068,6 +2086,61 @@ revconfig_item_apply_frame_field(
     }
 }
 
+/* One `[memory]` size: a whole number of MB, 1..65536 (the wasm32 address
+ * space is 4096; native has no such bound, but no budget here is that big). */
+static int
+memory_parse_mb(
+    char const* key,
+    char const* value,
+    int* out_mb,
+    uint8_t* out_has)
+{
+    int mb;
+    assert(key);
+    assert(value);
+    assert(out_mb);
+    assert(out_has);
+    if( !camera_parse_number(value, &mb) || mb <= 0 || mb > 65536 )
+    {
+        TORIRS_ERR("revconfig: [memory] %s must be a size in MB (1..65536), got '%s'\n",
+            key, value);
+        return 0;
+    }
+    *out_mb = mb;
+    *out_has = 1;
+    return 1;
+}
+
+static void
+revconfig_item_apply_memory_field(
+    struct RevConfigMemoryItem* memory,
+    enum RevConfigFieldKind kind,
+    const char* value)
+{
+    assert(memory);
+    assert(value);
+
+    if( kind == RCFIELD_MEMORY_HEAP_MB )
+        (void)memory_parse_mb("heap_mb", value, &memory->heap_mb, &memory->has_heap_mb);
+    else if( kind == RCFIELD_MEMORY_HEAP_MB_WEBGL1 )
+        (void)memory_parse_mb(
+            "heap_mb_webgl1", value, &memory->heap_mb_webgl1, &memory->has_heap_mb_webgl1);
+    else if( kind == RCFIELD_MEMORY_HEAP_MB_MIN )
+        (void)memory_parse_mb("heap_mb_min", value, &memory->heap_mb_min, &memory->has_heap_mb_min);
+    else if( kind == RCFIELD_MEMORY_WORKER_HEAP_MB )
+        (void)memory_parse_mb(
+            "worker_heap_mb", value, &memory->worker_heap_mb, &memory->has_worker_heap_mb);
+    else if( kind == RCFIELD_MEMORY_ARCHIVE_LRU_MB )
+        (void)memory_parse_mb(
+            "archive_lru_mb", value, &memory->archive_lru_mb, &memory->has_archive_lru_mb);
+    else if( kind == RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB )
+        (void)memory_parse_mb(
+            "archive_resident_mb",
+            value,
+            &memory->archive_resident_mb,
+            &memory->has_archive_resident_mb);
+}
+
 static void
 revconfig_item_apply_camera_field(
     struct RevConfigCameraItem* camera,
@@ -2478,6 +2551,9 @@ revconfig_item_apply_field(
         break;
     case RCITEM_FRAME:
         revconfig_item_apply_frame_field(&item->u.frame, kind, value);
+        break;
+    case RCITEM_MEMORY:
+        revconfig_item_apply_memory_field(&item->u.memory, kind, value);
         break;
     case RCITEM_HOTKEY:
         if( kind == RCFIELD_HOTKEY_COMPONENT )

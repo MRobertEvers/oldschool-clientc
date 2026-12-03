@@ -213,6 +213,18 @@ PlatformWeb_IO_MapKeyPut(
     int map_z,
     int32_t const key[4]);
 
+/* The executor's two archive caches, from the revision's RevConfig
+ * `[memory]` (App_Init, right after PlatformWeb_IO_New): `decoded_bytes` for
+ * the decoded-archive LRU (archive_lru_mb=), `resident_bytes` for the raw
+ * containers kept for in-pass answers (archive_resident_mb=). Before the
+ * first read; the executor refuses a cache read until it is set.
+ * platform_web_io.js. */
+void
+PlatformWeb_IO_SetArchiveBudget(
+    struct PlatformWeb_IO* px,
+    uint32_t decoded_bytes,
+    uint32_t resident_bytes);
+
 /* The worker thread whose IO channel the page's executor may send large
  * detached decompressions to (platform/platform_worker_decode.h); after
  * InitCacheId. platform_web_api.c. */

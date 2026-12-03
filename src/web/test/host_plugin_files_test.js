@@ -126,13 +126,18 @@ function makeModule() {
   };
 }
 
-function harness(server, idb, args) {
+/* `beforeModule`: the page as it is when the host script runs -- no
+ * runtime yet, so a fetch only stages its bytes (boot.gather) and load()
+ * writes them later. Otherwise the runtime is up and a fetch writes at once,
+ * which is what the fetch() cases below examine. */
+function harness(server, idb, args, beforeModule) {
   const Module = makeModule();
   const result = new Function(
     'ToriRS_IDB', 'bootUrl', 'fetch', 'Module', 'TextDecoder', 'args',
     `${SOURCE}\nreturn { boot, identity: () => ({ cacheKey, cacheRevision }) };`
   )(idb, '/boot', server.fetch.bind(server), Module, TextDecoder, args || []);
   result.Module = Module;
+  if (!beforeModule) { result.boot.flushed = true; }
   return result;
 }
 
@@ -301,6 +306,81 @@ async function loadManifestAndRevconfigs() {
   );
 }
 
+/* ---- gather() before the module, and RevConfig [memory] ---------------- */
+
+async function gatherBeforeTheModule() {
+  const server = makeServer();
+  const idb = makeIdb();
+  const manifestPath = 'manifests/lc.ini';
+  const manifest = [
+    '[cache:boot]',
+    'dir=lc',
+    'revision=289',
+    '',
+    '[ui:boot]',
+    'revconfig_ui=../revconfig/lc_ui.ini',
+    'revconfig_cache=../revconfig/lc_cache.ini',
+    '',
+    '; the manifest\'s own section wins over both files',
+    '[revconfig:memory]',
+    'heap_mb_min=300'
+  ].join('\n');
+  const ui = ['[memory]', 'heap_mb=100', 'worker_heap_mb=64'].join('\n');
+  const cache = [
+    '# the cache half, read after the ui half',
+    '[memory]',
+    'heap_mb=200',
+    'heap_mb_webgl1=250',
+    'heap_mb_min=150',
+    'archive_lru_mb=8',
+    'archive_resident_mb=16',
+    '[features]',
+    'heap_mb=999'
+  ].join('\n');
+  server.put(`/boot/${manifestPath}`, manifest, '"m"');
+  server.put('/boot/manifests/../revconfig/lc_ui.ini', ui, '"u"');
+  server.put('/boot/manifests/../revconfig/lc_cache.ini', cache, '"c"');
+  /* main() takes the manifest's cache INI over the command line's. */
+  server.put('/boot/client/other_cache.ini', '[memory]\nheap_mb=7', '"o"');
+
+  const args = ['--manifest', manifestPath, '--revconfig-cache', 'client/other_cache.ini'];
+  const { boot, Module } = harness(server, idb, args, true);
+  await boot.gather();
+  assert.strictEqual(Module.files.size, 0, 'gather() wrote before the runtime was up');
+  assert.strictEqual(boot.sourceUi, 'manifests/../revconfig/lc_ui.ini');
+  assert.strictEqual(boot.sourceCache, 'manifests/../revconfig/lc_cache.ini');
+  assert.deepStrictEqual(boot.memory(), {
+    heap_mb: 200,
+    heap_mb_webgl1: 250,
+    heap_mb_min: 300,
+    worker_heap_mb: 64,
+    archive_lru_mb: 8,
+    archive_resident_mb: 16
+  });
+
+  await boot.load();
+  assert.strictEqual(text(Module.files.get(`/${manifestPath}`)), manifest);
+  assert.strictEqual(text(Module.files.get('/manifests/../revconfig/lc_cache.ini')), cache);
+  /* One fetch per file: load() wrote what gather() had. */
+  assert.strictEqual(server.requests.filter(r => r.url.endsWith('lc_cache.ini')).length, 1);
+  /* A fetch after load() writes at once. */
+  server.put('/boot/late.json', '{}', '"l"');
+  await boot.fetch('late.json');
+  assert.strictEqual(text(Module.files.get('/late.json')), '{}');
+}
+
+async function memoryUnstated() {
+  const server = makeServer();
+  const idb = makeIdb();
+  server.put('/boot/m.ini', '[ui:boot]\nrevconfig_cache=c.ini', '"m"');
+  server.put('/boot/c.ini', '[memory]\nheap_mb=256', '"c"');
+  const { boot } = harness(server, idb, ['--manifest', 'm.ini'], true);
+  await boot.gather();
+  const memory = boot.memory();
+  assert.strictEqual(memory.heap_mb, 256);
+  assert.strictEqual(memory.heap_mb_min, null, 'an unstated key reads as null, which stops the boot');
+}
+
 async function main() {
   await firstFetch();
   await validatorAnd304();
@@ -310,6 +390,8 @@ async function main() {
   await missingEverywhere();
   await fallsBackToBarePath();
   await loadManifestAndRevconfigs();
+  await gatherBeforeTheModule();
+  await memoryUnstated();
   console.log('host boot files: ok');
 }
 

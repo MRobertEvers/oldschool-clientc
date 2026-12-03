@@ -64,9 +64,22 @@ ToriPlatform_WorkerThread_New(void);
 void
 ToriPlatform_WorkerThread_Free(struct ToriPlatform_WorkerThread* thread);
 
-/* What this device can spare (Platform_Worker_Budget, asked once). */
+/* What this device can spare (Platform_Worker_Budget, asked once), its heap
+ * held to the limit below. */
 struct Platform_WorkerBudget const*
 ToriPlatform_WorkerThread_Budget(struct ToriPlatform_WorkerThread* thread);
+
+/*
+ * The most the worker may hold, from the revision's RevConfig `[memory]
+ * worker_heap_mb=` (App_Init): the budget's heap is the smaller of this and
+ * what the platform says the device can spare. Before the thread starts --
+ * the heap is the started worker's for the session -- and at most
+ * PLATFORM_WORKER_HEAP_MAX.
+ */
+void
+ToriPlatform_WorkerThread_SetHeapLimit(
+    struct ToriPlatform_WorkerThread* thread,
+    size_t heap_bytes);
 
 /*
  * The running thread, started now if it is not (the budget's heap): NULL when

@@ -68,6 +68,9 @@ function makeRuntime() {
     _ToriRS_WebApi_ReferenceTableArchiveCrc: (table, id) => (id === 6 ? -2 : id * 11),
     _ToriRS_WebApi_ReferenceTableArchiveVersion: (table, id) => id + 1,
     _ToriRS_WebApi_ReferenceTableFree: ptr => calls.refFree.push(ptr),
+    /* The executor's map-key store (platform_web_api.c): none here. */
+    _ToriRS_WebApi_MapKeysInit: () => 0,
+    _ToriRS_WebApi_MapKeyGet: () => 0,
     Module: {},
   };
   const lib = {};
@@ -112,6 +115,8 @@ async function main() {
     const host = makeHost();
     ctx.Module.torirsHostIO = host;
     const px = lib.PlatformWeb_IO_New();
+    /* App_Init's, from RevConfig [memory] (the OldSchool sizes). */
+    lib.PlatformWeb_IO_SetArchiveBudget(px, 24 << 20, 48 << 20);
     lib.PlatformWeb_IO_InitCacheId(px, 0, 7, 241, 0, 0);
     const S = ctx.TORIRS_WEB_IO;
     const inst = S.instances.get(px);
@@ -172,6 +177,8 @@ async function main() {
     const host = makeHost();
     ctx.Module.torirsHostIO = host;
     const px = lib.PlatformWeb_IO_New();
+    /* App_Init's, from RevConfig [memory] (the OldSchool sizes). */
+    lib.PlatformWeb_IO_SetArchiveBudget(px, 24 << 20, 48 << 20);
     lib.PlatformWeb_IO_InitCacheId(px, 0, 7, 241, 0, 0);
     const S = ctx.TORIRS_WEB_IO;
     const inst = S.instances.get(px);

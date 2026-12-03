@@ -390,6 +390,18 @@ app_workers_init(
     /* The platform's worker thread: the task runner is one channel on it
      * (the service), the IO executor's commands another. */
     app->worker_thread = ToriPlatform_WorkerThread_New();
+    /* The revision's limit (RevConfig [memory] worker_heap_mb=), before any
+     * sender can start it. */
+    if( ((size_t)app->revconfig_profile.memory.worker_heap_mb << 20) > PLATFORM_WORKER_HEAP_MAX )
+    {
+        TORIRS_ERR("revconfig: [memory] worker_heap_mb=%d is over the most a worker may "
+            "hold (%u MB, PLATFORM_WORKER_HEAP_MAX)\n",
+            app->revconfig_profile.memory.worker_heap_mb,
+            (unsigned)(PLATFORM_WORKER_HEAP_MAX >> 20));
+        abort();
+    }
+    ToriPlatform_WorkerThread_SetHeapLimit(
+        app->worker_thread, (size_t)app->revconfig_profile.memory.worker_heap_mb << 20);
     TaskWorker_ServiceUseThread(app->workers, app->worker_thread);
     /* A frame-locked run never uses it, from its first read on (the boot's),
      * nor a client whose Worker thread setting is off; App_PumpAsync keeps
@@ -485,6 +497,10 @@ App_Init(
         app->cfg.revconfig_ui_ini,
         app->cfg.revconfig_cache_ini,
         app->cfg.revconfig_inline_ini);
+    /* [memory] is required: the worker's heap and the executor's caches
+     * below are sized from it. */
+    RevConfigProfile_RequireMemory(
+        &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
     /* And the third: the semantic roles. After the refs and not beside them,
      * because a matcher spelled `iface(<name>)` is resolved through the table
      * loaded just above. */
@@ -511,6 +527,15 @@ App_Init(
     ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
     app->frame_runner.px = Platform_IO_New();
     assert(app->frame_runner.px != NULL);
+#if defined(TORIRS_PLATFORM_WEB)
+    /* The executor's archive caches are on this heap: the revision says how
+     * big (RevConfig [memory]). The native executor's LRU is a slot count
+     * (TORIRS_DAT2_ARCHIVE_SLOTS), not bytes, and takes neither. */
+    PlatformWeb_IO_SetArchiveBudget(
+        app->frame_runner.px,
+        (uint32_t)app->revconfig_profile.memory.archive_lru_mb << 20,
+        (uint32_t)app->revconfig_profile.memory.archive_resident_mb << 20);
+#endif
     /* TORIRS_IO_DEFER_FRAMES counts this client's frames. */
     Platform_IO_SetFrameSource(app->frame_runner.px, &app->frame_clock.serial.run_once);
     /* The frame budget never holds a sequence's reads (app_io_may_hold). */

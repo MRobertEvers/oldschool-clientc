@@ -39,6 +39,11 @@ struct RevConfigProfile
     /** `[frame]`, fully resolved: no cap and revconfig as its owner until a
      *  profile says otherwise. @see struct RevConfigFrameItem */
     struct RevConfigFrameItem frame;
+
+    /** `[memory]`, merged per key (later wins). No defaults: every key is
+     *  required, and RevConfigProfile_RequireMemory is what says so.
+     *  @see struct RevConfigMemoryItem */
+    struct RevConfigMemoryItem memory;
 };
 
 /** Seed the defaults: no feature stated, and the camera
@@ -72,6 +77,20 @@ RevConfigProfile_LoadSources(
     char const* ui_ini,
     char const* cache_ini,
     char const* inline_ini);
+
+/**
+ * Refuse to go on unless the merged profile states every `[memory]` key.
+ *
+ * A configuration fault, not a caller's: it names each missing key and the
+ * three sources it may be stated in, then aborts -- in every build, because
+ * the shipped one compiles asserts out and a heap of 0 MB is not a state
+ * anything downstream can run in.
+ */
+void
+RevConfigProfile_RequireMemory(
+    struct RevConfigProfile const* profile,
+    char const* ui_ini,
+    char const* cache_ini);
 
 /** Clamp a live zoom into `zoom_closest..zoom_furthest`. The band is always
  *  real, so this narrows a value the wheel moved; it never pins the camera.

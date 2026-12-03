@@ -619,13 +619,14 @@ mergeInto(LibraryManager.library, {
      * former or hoard the latter. Insertion order is the recency order --
      * a hit re-inserts -- so eviction is the Map's first key.
      *
-     * 24 MB, not 64: the decoded archives are on the game thread's heap,
-     * which is budgeted at 512 MB, and 64 MB was filled by a long session
-     * (35 MB at a hostile session's peak, still rising; logs/taskq/heap512).
-     * A miss here is answered by the resident containers below in the same
-     * pass when they hold the group -- a decode, not a frame.
+     * The bound is the revision's (RevConfig `[memory] archive_lru_mb=`,
+     * PlatformWeb_IO_SetArchiveBudget -> inst.decodedBudget): the decoded
+     * archives are on the game thread's heap. osrs states 24 MB, not 64: 64
+     * MB was filled by a long session (35 MB at a hostile session's peak,
+     * still rising; logs/taskq/heap512). A miss here is answered by the
+     * resident containers below in the same pass when they hold the group --
+     * a decode, not a frame.
      */
-    DECODED_BUDGET_BYTES: 24 * 1024 * 1024,
 
     /*
      * Raw containers kept in memory, so that a group read a second time is
@@ -645,18 +646,22 @@ mergeInto(LibraryManager.library, {
      * resident is decoded and answered before Process returns; the runner
      * then steps the task again this pass, as on the desktop. The loading
      * screen's whole-archive fill is what makes the post-login groups
-     * resident. Compressed bytes, so 48 MB holds far more than the 17 MB a
-     * boot downloads; insertion order is recency, a hit re-inserts.
+     * resident. Compressed bytes (osrs states 48 MB, which holds far more
+     * than the 17 MB a boot downloads); the bound is the revision's,
+     * `[memory] archive_resident_mb=` -> inst.residentBudget. Insertion order
+     * is recency, a hit re-inserts.
      */
-    RESIDENT_BUDGET_BYTES: 48 * 1024 * 1024,
 
     residentKeep: function (inst, key, bytes) {
+      if (!(inst.residentBudget > 0)) {
+        throw new Error('platform_web_io: a container kept before PlatformWeb_IO_SetArchiveBudget (RevConfig [memory])');
+      }
       const old = inst.resident.get(key);
       if (old) { inst.resident.delete(key); inst.residentBytes -= old.length; }
       inst.resident.set(key, bytes);
       inst.residentBytes += bytes.length;
       for (const [k, v] of inst.resident) {
-        if (inst.residentBytes <= this.RESIDENT_BUDGET_BYTES || inst.resident.size <= 1) { break; }
+        if (inst.residentBytes <= inst.residentBudget || inst.resident.size <= 1) { break; }
         inst.resident.delete(k);
         inst.residentBytes -= v.length;
       }
@@ -1003,6 +1008,9 @@ mergeInto(LibraryManager.library, {
     },
 
     decodedArchiveKeep: function (inst, flags, table, archive, ptr) {
+      if (!(inst.decodedBudget > 0)) {
+        throw new Error('platform_web_io: an archive kept before PlatformWeb_IO_SetArchiveBudget (RevConfig [memory])');
+      }
       const bytes = _ToriRS_WebApi_ArchiveDataSize(ptr);
       const key = `${flags}|${table}|${archive}`;
       /* A second decode of a group already kept replaces it, and the LRU's
@@ -1019,7 +1027,7 @@ mergeInto(LibraryManager.library, {
       inst.decoded.set(key, { ptr: ptr, bytes: bytes });
       inst.decodedBytes += bytes;
       for (const [k, v] of inst.decoded) {
-        if (inst.decodedBytes <= this.DECODED_BUDGET_BYTES || inst.decoded.size <= 1) { break; }
+        if (inst.decodedBytes <= inst.decodedBudget || inst.decoded.size <= 1) { break; }
         inst.decoded.delete(k);
         inst.decodedBytes -= v.bytes;
         _ToriRS_WebApi_ArchiveFree(v.ptr);
@@ -1506,6 +1514,10 @@ mergeInto(LibraryManager.library, {
       tableGen: new Map(),
       decoded: new Map(),
       decodedBytes: 0,
+      /* PlatformWeb_IO_SetArchiveBudget's, from RevConfig [memory]; 0 until
+       * then, and a cache read before then throws (cacheBudgetsSet). */
+      decodedBudget: 0,
+      residentBudget: 0,
       /* key -> Promise for a dat2 group being read and decoded right now (see
        * the CACHE branch): concurrent requests share the one decode. */
       decoding: new Map(),
@@ -1551,6 +1563,18 @@ mergeInto(LibraryManager.library, {
     if (index < 0 || index >= 255) { throw new Error(`torirs: cache invalidate of index ${index}`); }
     if (archive < 0) { throw new Error(`torirs: cache invalidate of archive ${archive}`); }
     TORIRS_WEB_IO.invalidate(inst, index, archive);
+  },
+
+  PlatformWeb_IO_SetArchiveBudget__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_IO_SetArchiveBudget: function (px, decodedBytes, residentBytes) {
+    const inst = TORIRS_WEB_IO.instances.get(px);
+    if (!inst) { throw new Error('PlatformWeb_IO_SetArchiveBudget: no executor ' + px); }
+    decodedBytes >>>= 0;
+    residentBytes >>>= 0;
+    if (!decodedBytes) { throw new Error('PlatformWeb_IO_SetArchiveBudget: decoded budget 0'); }
+    if (!residentBytes) { throw new Error('PlatformWeb_IO_SetArchiveBudget: resident budget 0'); }
+    inst.decodedBudget = decodedBytes;
+    inst.residentBudget = residentBytes;
   },
 
   PlatformWeb_IO_Free__deps: ['$TORIRS_WEB_IO'],

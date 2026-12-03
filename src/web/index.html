@@ -865,10 +865,12 @@ window.torirsAnnounceReady = () => {
 <script src="torirs_ondemand.js"></script>
 <script src="torirs_hostio.js"></script>
 <!-- The device check comes first and decides when the rest loads: the host
-     sizes the heap for the renderer the moment it runs, and torirs.js cannot
-     start on a browser without WebAssembly (torirs_devicecheck.js). The three
-     load in this order (async = false keeps inserted scripts in order). The
-     credentials form is the browser password manager's; it needs Module. -->
+     sizes the heap for the renderer and the revision (RevConfig [memory],
+     fetched before the module), and torirs.js cannot start on a browser
+     without WebAssembly (torirs_devicecheck.js). The host and the credentials
+     form load in order (async = false keeps inserted scripts in order);
+     torirs.js once the host's heap is made. The credentials form is the
+     browser password manager's; it needs Module. -->
 <script src="torirs_devicecheck.js"></script>
 <script>
 /* A check that throws is a check that did not happen: the game still loads,
@@ -886,11 +888,19 @@ if (!window.torirsCompatLeaving) Promise.resolve().then(() => window.ToriRS_Devi
     return;
   }
   window.torirsDeviceChoice = choice;
-  ['torirs_host.js', 'torirs_credentials.js', 'torirs.js'].forEach(src => {
+  const add = (src, onload) => {
     const script = document.createElement('script');
     script.src = src;
     script.async = false;
+    if (onload) { script.onload = onload; }
     document.body.appendChild(script);
+  };
+  /* torirs.js waits for the host: the heap it is given is sized from the
+   * revision's RevConfig [memory], which the host fetches first
+   * (torirs_host.js heapReserve -> window.torirsModuleReady). */
+  add('torirs_host.js');
+  add('torirs_credentials.js', () => {
+    window.torirsModuleReady.then(ok => { if (ok) { add('torirs.js'); } });
   });
 });
 </script>

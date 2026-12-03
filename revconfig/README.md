@@ -36,6 +36,33 @@ minimenu in, and the `[script:]` / `[iface:]` / `[varbit:]` / `[seq:]` /
 unbound and the feature switches off — because the alternative is a built-in
 default, and a built-in default is a wrong answer on every cache but one.
 
+## `[memory]` is required
+
+Every boot states how much memory its client is given, in the cache half (what
+a world needs follows what its cache holds), or in the manifest's own
+`[revconfig:memory]` when it names no cache INI (`manifest_rs634void.ini`).
+Sizes in MB; per key, later sources win (ui INI, cache INI, manifest).
+
+```ini
+[memory]
+heap_mb=512             ; web: the game thread's heap reserved at boot (software, WebGL2)
+heap_mb_webgl1=640      ; web: the same for WebGL1, which keeps a CPU world copy
+heap_mb_min=384         ; web: last size tried when the browser refuses the above
+worker_heap_mb=128      ; every platform: the most the worker thread may hold (<= 128)
+archive_lru_mb=24       ; web: the executor's decoded-archive LRU
+archive_resident_mb=48  ; web: the executor's raw containers kept for in-pass answers
+```
+
+This is the one section with no "undeclared means absent": a heap has no absent
+state, and a built-in number is a wrong answer on every revision but one. A boot
+that leaves a key out does not start -- the client aborts naming the missing keys
+(`RevConfigProfile_RequireMemory`), and the web page refuses to load the module
+(`torirs_host.js` `heapReserve`), because it reads this section itself, before
+the module exists, to size the heap. The page reads plain `[memory]` only, so the
+section takes no `@mobile` variant. A reservation is address space, not
+footprint; growth past it stays allowed. Below 256 MB the web reservation cannot
+go: the module's memory import asks for its link-time 256 MB at least.
+
 ## Var names
 
 A `[varbit:]` / `[varp:]` / `[varc:]` section is named the way the content tree

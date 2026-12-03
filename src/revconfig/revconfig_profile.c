@@ -4,6 +4,7 @@
 #include "log/torirs_log.h"
 
 #include <assert.h>
+#include <stdlib.h>
 #include <string.h>
 
 void
@@ -221,6 +222,80 @@ profile_merge_camera(
     profile_camera_resolve_pitch(dst);
 }
 
+static void
+profile_merge_memory(
+    struct RevConfigMemoryItem* dst,
+    struct RevConfigMemoryItem const* src)
+{
+    assert(dst);
+    assert(src);
+    if( src->has_heap_mb )
+    {
+        dst->heap_mb = src->heap_mb;
+        dst->has_heap_mb = 1;
+    }
+    if( src->has_heap_mb_webgl1 )
+    {
+        dst->heap_mb_webgl1 = src->heap_mb_webgl1;
+        dst->has_heap_mb_webgl1 = 1;
+    }
+    if( src->has_heap_mb_min )
+    {
+        dst->heap_mb_min = src->heap_mb_min;
+        dst->has_heap_mb_min = 1;
+    }
+    if( src->has_worker_heap_mb )
+    {
+        dst->worker_heap_mb = src->worker_heap_mb;
+        dst->has_worker_heap_mb = 1;
+    }
+    if( src->has_archive_lru_mb )
+    {
+        dst->archive_lru_mb = src->archive_lru_mb;
+        dst->has_archive_lru_mb = 1;
+    }
+    if( src->has_archive_resident_mb )
+    {
+        dst->archive_resident_mb = src->archive_resident_mb;
+        dst->has_archive_resident_mb = 1;
+    }
+}
+
+void
+RevConfigProfile_RequireMemory(
+    struct RevConfigProfile const* profile,
+    char const* ui_ini,
+    char const* cache_ini)
+{
+    struct RevConfigMemoryItem const* memory;
+    char const* missing[6];
+    int count = 0;
+
+    assert(profile);
+    memory = &profile->memory;
+    if( !memory->has_heap_mb )
+        missing[count++] = "heap_mb";
+    if( !memory->has_heap_mb_webgl1 )
+        missing[count++] = "heap_mb_webgl1";
+    if( !memory->has_heap_mb_min )
+        missing[count++] = "heap_mb_min";
+    if( !memory->has_worker_heap_mb )
+        missing[count++] = "worker_heap_mb";
+    if( !memory->has_archive_lru_mb )
+        missing[count++] = "archive_lru_mb";
+    if( !memory->has_archive_resident_mb )
+        missing[count++] = "archive_resident_mb";
+    if( count == 0 )
+        return;
+    for( int i = 0; i < count; i++ )
+        TORIRS_ERR("revconfig: [memory] %s= is not stated\n", missing[i]);
+    TORIRS_ERR("revconfig: every boot states its memory in [memory] (the cache INI, %s; "
+        "the ui INI, %s; or the manifest's [revconfig:memory]) -- see revconfig/README.md\n",
+        cache_ini && cache_ini[0] ? cache_ini : "(none)",
+        ui_ini && ui_ini[0] ? ui_ini : "(none)");
+    abort();
+}
+
 void
 RevConfigProfile_AddItems(
     struct RevConfigProfile* profile,
@@ -236,6 +311,8 @@ RevConfigProfile_AddItems(
             profile_merge_features(&profile->features, &item->u.features);
         else if( item->kind == RCITEM_CAMERA )
             profile_merge_camera(&profile->camera, &item->u.camera);
+        else if( item->kind == RCITEM_MEMORY )
+            profile_merge_memory(&profile->memory, &item->u.memory);
         else if( item->kind == RCITEM_FRAME )
         {
             if( item->u.frame.has_cap_fps )

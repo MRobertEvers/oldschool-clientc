@@ -31,6 +31,9 @@ struct ToriPlatform_WorkerThread
     struct WorkerThreadQueue inbox[TORIPLATFORM_WORKER_CHANNEL_COUNT];
     int budget_asked;
     struct Platform_WorkerBudget budget;
+    /* ToriPlatform_WorkerThread_SetHeapLimit's; 0 = not set (a test's
+     * thread, which takes the platform's answer). */
+    size_t heap_limit;
     /* Died (or could not start): never started again this session. */
     int lost;
     int allowed;
@@ -122,7 +125,22 @@ ToriPlatform_WorkerThread_Budget(struct ToriPlatform_WorkerThread* thread)
         Platform_Worker_Budget(&thread->budget);
         thread->budget_asked = 1;
     }
+    if( thread->heap_limit > 0u && thread->budget.heap_bytes > thread->heap_limit )
+        thread->budget.heap_bytes = thread->heap_limit;
     return &thread->budget;
+}
+
+void
+ToriPlatform_WorkerThread_SetHeapLimit(
+    struct ToriPlatform_WorkerThread* thread,
+    size_t heap_bytes)
+{
+    assert(thread);
+    assert(heap_bytes > 0u);
+    assert(heap_bytes <= PLATFORM_WORKER_HEAP_MAX);
+    /* The started worker's heap is fixed for the session. */
+    assert(!thread->worker);
+    thread->heap_limit = heap_bytes;
 }
 
 struct Platform_Worker*

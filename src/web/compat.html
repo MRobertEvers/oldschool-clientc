@@ -141,8 +141,14 @@ globalThis.torirsPageKeyboard(document.getElementById('torirs-keyboard'));
     document.body.appendChild(script);
   }
   if (typeof WebAssembly === 'object') {
-    phase = 'Starting the game';
-    start('torirs.js');
+    phase = 'Reading the game\'s configuration';
+    /* The heap the module is given is sized from the revision's RevConfig
+     * [memory], which the host fetches first (torirs_host.js heapReserve). */
+    window.torirsModuleReady.then(function (ok) {
+      if (!ok) { phase = 'Not starting: see the console'; return; }
+      phase = 'Starting the game';
+      start('torirs.js');
+    });
     return;
   }
   /* The JavaScript build is 18 MB: fetched with a count, then started from

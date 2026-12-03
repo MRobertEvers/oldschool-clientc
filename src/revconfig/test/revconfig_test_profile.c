@@ -62,6 +62,52 @@ test_profile(void)
     }
 
     /*
+     * `[memory]`: per key, later wins, as every other section; a stated key
+     * says so in its has_ flag, and nothing has a default (the section is
+     * required -- RevConfigProfile_RequireMemory aborts on a gap, which a
+     * test cannot survive, so the gap is checked through the flags).
+     */
+    {
+        struct RevConfigProfile profile;
+        RevConfigProfile_Init(&profile);
+        TEST_ASSERT(profile.memory.has_heap_mb == 0, "memory unstated before any source");
+        merge_ini(
+            &profile,
+            "[memory]\n"
+            "heap_mb=512\n"
+            "heap_mb_webgl1=640\n"
+            "heap_mb_min=384\n"
+            "worker_heap_mb=128\n"
+            "archive_lru_mb=24\n"
+            "archive_resident_mb=48\n");
+        /* A second source -- the manifest's [revconfig:memory] -- moves one. */
+        merge_ini(&profile, "[memory]\nheap_mb=256\n");
+        TEST_ASSERT(profile.memory.heap_mb == 256, "memory heap_mb, later source wins");
+        TEST_ASSERT(profile.memory.heap_mb_webgl1 == 640, "memory heap_mb_webgl1 kept");
+        TEST_ASSERT(profile.memory.heap_mb_min == 384, "memory heap_mb_min");
+        TEST_ASSERT(profile.memory.worker_heap_mb == 128, "memory worker_heap_mb");
+        TEST_ASSERT(profile.memory.archive_lru_mb == 24, "memory archive_lru_mb");
+        TEST_ASSERT(profile.memory.archive_resident_mb == 48, "memory archive_resident_mb");
+        TEST_ASSERT(
+            profile.memory.has_heap_mb && profile.memory.has_heap_mb_webgl1 &&
+                profile.memory.has_heap_mb_min && profile.memory.has_worker_heap_mb &&
+                profile.memory.has_archive_lru_mb && profile.memory.has_archive_resident_mb,
+            "memory: every key stated");
+        /* Satisfied: returns. */
+        RevConfigProfile_RequireMemory(&profile, "ui.ini", "cache.ini");
+    }
+
+    /* A size that is not one is refused and leaves the key unstated. */
+    {
+        struct RevConfigProfile profile;
+        RevConfigProfile_Init(&profile);
+        merge_ini(&profile, "[memory]\nheap_mb=0\nheap_mb_min=lots\narchive_lru_mb=8\n");
+        TEST_ASSERT(profile.memory.has_heap_mb == 0, "memory heap_mb=0 refused");
+        TEST_ASSERT(profile.memory.has_heap_mb_min == 0, "memory heap_mb_min=lots refused");
+        TEST_ASSERT(profile.memory.archive_lru_mb == 8, "memory archive_lru_mb beside them");
+    }
+
+    /*
      * The pitch keys: the third zoom lever and the range it acts over.
      *
      * `pitch_distance=` is what the follow distance multiplies the pitch by,

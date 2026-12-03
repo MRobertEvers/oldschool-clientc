@@ -307,6 +307,12 @@ enum RevConfigFieldKind
     RCFIELD_CAMERA_CONTROLS,
     RCFIELD_FRAME_CAP_FPS,
     RCFIELD_FRAME_CAP_SOURCE,
+    RCFIELD_MEMORY_HEAP_MB,
+    RCFIELD_MEMORY_HEAP_MB_WEBGL1,
+    RCFIELD_MEMORY_HEAP_MB_MIN,
+    RCFIELD_MEMORY_WORKER_HEAP_MB,
+    RCFIELD_MEMORY_ARCHIVE_LRU_MB,
+    RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB,
     RCFIELD_ROLE_MATCH,
     /* [role:…] derive=<fact>[(<argument>)] -- rides UITreeRoleTable.fallback
      * instead of a match= chain. @see revconfig_parse_role_derive. */
@@ -349,6 +355,7 @@ enum RevConfigItemKind
     RCITEM_LOGIN_REPLY,
     RCITEM_PRELOAD,
     RCITEM_TABS,
+    RCITEM_MEMORY,
 };
 
 /**
@@ -1686,6 +1693,54 @@ struct RevConfigFrameItem
     uint8_t has_cap_source;
 };
 
+/*
+ * `[memory]` -- how much memory this revision's client is given. REQUIRED:
+ * every boot's merged profile (ui INI, cache INI, the manifest's inline
+ * `[revconfig:memory]`) states every key, and App_Init refuses to start
+ * without them (RevConfigProfile_RequireMemory), as the web page refuses to
+ * load the module (torirs_host.js heapReserve). A heap has no "absent" state,
+ * and a built-in number is a wrong answer on every revision but one: an
+ * osrs243 Civitas build peaks near 440 MB of malloc, a 2004 world at a
+ * fraction of that.
+ *
+ * Stated in the CACHE half, because what a world needs follows what its cache
+ * holds (its regions, its models, its archives), not its gameframe.
+ *
+ * All sizes are MB.
+ */
+struct RevConfigMemoryItem
+{
+    /** INI: heap_mb= -- the game thread's heap the web page reserves at boot
+     *  for the software and WebGL2 renderers (torirs_host.js heapReserve). A
+     *  reservation is address space; growth past it stays allowed, and is
+     *  what a tablet's Safari cannot survive (it copies the heap). */
+    int heap_mb;
+    /** INI: heap_mb_webgl1= -- the same for the WebGL1 renderers, which keep
+     *  a CPU copy of the world; also what a low-memory device with no known
+     *  renderer is given. */
+    int heap_mb_webgl1;
+    /** INI: heap_mb_min= -- the last size tried when the browser refuses the
+     *  ones above, before the module's own link-time heap. */
+    int heap_mb_min;
+    /** INI: worker_heap_mb= -- the most the worker thread may hold, every
+     *  platform (ToriPlatform_WorkerThread_SetHeapLimit). Never above
+     *  PLATFORM_WORKER_HEAP_MAX: the browser's worker module is linked with
+     *  that maximum. */
+    int worker_heap_mb;
+    /** INI: archive_lru_mb= -- the web executor's decoded-archive LRU, decoded
+     *  bytes, on the game thread's heap (platform_web_io.js). */
+    int archive_lru_mb;
+    /** INI: archive_resident_mb= -- the web executor's resident raw
+     *  containers, compressed bytes (platform_web_io.js). */
+    int archive_resident_mb;
+    uint8_t has_heap_mb;
+    uint8_t has_heap_mb_webgl1;
+    uint8_t has_heap_mb_min;
+    uint8_t has_worker_heap_mb;
+    uint8_t has_archive_lru_mb;
+    uint8_t has_archive_resident_mb;
+};
+
 /* A revision has fourteen sidebar tabs at most so far; 32 leaves room without
  * making the item large enough to notice. */
 #define REVCONFIG_TABS_MAX 32
@@ -1762,6 +1817,7 @@ struct RevConfigItem
         struct RevConfigFeaturesItem features;
         struct RevConfigCameraItem camera;
         struct RevConfigFrameItem frame;
+        struct RevConfigMemoryItem memory;
         struct RevConfigRoleItem role;
         struct RevConfigStringItem string;
         struct RevConfigLoginReplyItem login_reply;

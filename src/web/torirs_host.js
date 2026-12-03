@@ -502,6 +502,13 @@
   // filesystem at the same relative paths the client will use, because
   // BootManifest resolves its values against the manifest's own directory.
 
+  //
+  // TWO STEPS, because the module's HEAP is sized from one of these files
+  // (RevConfig `[memory]`, heapReserve below) and has to exist before the
+  // module does: gather() fetches every file into `pending` the moment this
+  // script runs, before torirs.js is loaded; load() -- after the runtime is up
+  // -- writes them into MEMFS. A fetch after load() writes at once.
+
   const boot = {
     loaded: [],
     missing: [],
@@ -509,6 +516,25 @@
      *  stored copy because nothing answered. */
     revalidated: 0,
     offline: 0,
+    /** Fetched before the filesystem existed: [path, bytes], written by load(). */
+    pending: [],
+    /** Every boot file's bytes by path, for the reads the page makes itself
+     *  (memory()). */
+    files: new Map(),
+    /** load() has written `pending`; a later fetch writes at once. */
+    flushed: false,
+    /** The manifest's path and the RevConfig sources as main() will pick them
+     *  (bootmanifest.c: the manifest's keys win over --revconfig /
+     *  --revconfig-cache), filled by gather(). */
+    manifestPath: null,
+    sourceUi: null,
+    sourceCache: null,
+    gathering: null,
+
+    keep(path, bytes) {
+      this.files.set(path, bytes);
+      if (this.flushed) { this.write(path, bytes); } else { this.pending.push([path, bytes]); }
+    },
 
     write(path, bytes) {
       const parts = path.split('/').filter(s => s.length > 0);
@@ -559,7 +585,7 @@
         }
         sawResponse = true;
         if (response.status === 304 && cached) {
-          this.write(path, cached.bytes);
+          this.keep(path, cached.bytes);
           this.loaded.push(`${path} (unchanged)`);
           this.revalidated++;
           return cached.bytes;
@@ -567,7 +593,7 @@
         if (response.ok) {
           bytes = new Uint8Array(await response.arrayBuffer());
           await ToriRS_IDB.bootPut(path, bytes, response.headers.get('ETag'));
-          this.write(path, bytes);
+          this.keep(path, bytes);
           this.loaded.push(path + (cached ? ' (changed)' : ''));
           return bytes;
         }
@@ -576,7 +602,7 @@
       if (cached) {
         /* Nothing answered, or the server no longer has it. Either way this page
          * holds a copy and refusing to boot would help nobody. */
-        this.write(path, cached.bytes);
+        this.keep(path, cached.bytes);
         this.loaded.push(`${path} (offline copy)`);
         if (!sawResponse) { this.offline++; }
         return cached.bytes;
@@ -597,6 +623,69 @@
         if (key === 'revconfig_ui' || key === 'revconfig_cache') {
           out.push(line.substring(eq + 1).trim());
         }
+      });
+      return out;
+    },
+
+    // One top-level key's value (`revconfig_ui`, `revconfig_cache`), comments
+    // stripped as revconfigPaths does. Null when the INI does not say.
+    iniValue(bytes, wanted) {
+      const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+      let out = null;
+      text.split('\n').forEach(line => {
+        line = line.split(';')[0].split('#')[0].trim();
+        const eq = line.indexOf('=');
+        if (eq < 0) { return; }
+        if (line.substring(0, eq).trim() === wanted) { out = line.substring(eq + 1).trim(); }
+      });
+      return out;
+    },
+
+    // Every key of the sections called exactly `name`, later lines winning
+    // (revconfig_load.c reads the same way). Whole-line comments only, as the
+    // C reader: a value keeps everything after its `=`, trimmed.
+    iniSection(bytes, name, into) {
+      const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+      let inside = false;
+      text.split('\n').forEach(raw => {
+        const line = raw.replace(/\r$/, '').trim();
+        if (!line || line.charAt(0) === ';' || line.charAt(0) === '#') { return; }
+        if (line.charAt(0) === '[') {
+          const close = line.indexOf(']');
+          inside = close > 0 && line.substring(1, close) === name;
+          return;
+        }
+        if (!inside) { return; }
+        const eq = line.indexOf('=');
+        if (eq < 0) { return; }
+        into[line.substring(0, eq).trim()] = line.substring(eq + 1).trim();
+      });
+      return into;
+    },
+
+    /*
+     * RevConfig `[memory]`, merged as RevConfigProfile_LoadSources merges it:
+     * the ui INI, the cache INI, then the manifest's own `[revconfig:memory]`,
+     * later keys winning. Numbers, in MB; null when a key is not stated (the
+     * caller refuses to boot then, as App_Init would abort). No `@mobile`
+     * variant: the page reads this before it knows the platform.
+     */
+    memory() {
+      const merged = {};
+      if (this.sourceUi && this.files.get(this.sourceUi)) {
+        this.iniSection(this.files.get(this.sourceUi), 'memory', merged);
+      }
+      if (this.sourceCache && this.files.get(this.sourceCache)) {
+        this.iniSection(this.files.get(this.sourceCache), 'memory', merged);
+      }
+      if (this.manifestPath && this.files.get(this.manifestPath)) {
+        this.iniSection(this.files.get(this.manifestPath), 'revconfig:memory', merged);
+      }
+      const out = {};
+      ['heap_mb', 'heap_mb_webgl1', 'heap_mb_min', 'worker_heap_mb', 'archive_lru_mb',
+       'archive_resident_mb'].forEach(key => {
+        const value = parseInt(merged[key] || '', 10);
+        out[key] = value > 0 ? value : null;
       });
       return out;
     },
@@ -627,8 +716,25 @@
       return out;
     },
 
+    /* Fetch every boot file, once; the module need not exist. */
+    gather() {
+      if (!this.gathering) { this.gathering = this.gatherFiles(); }
+      return this.gathering;
+    },
+
+    /* After the runtime is up: everything gathered goes into MEMFS. */
     async load() {
+      await this.gather();
+      this.flushed = true;
+      this.pending.forEach(([path, bytes]) => this.write(path, bytes));
+      this.pending = [];
+    },
+
+    async gatherFiles() {
       const seen = {};
+      const self = this;
+      let cliUi = null;
+      let cliCache = null;
 
       const take = async (path) => {
         if (!path || path.charAt(0) === '/' || seen[path]) { return null; }
@@ -652,10 +758,14 @@
           const value = argv[j + 1];
           if ((flag === '--revconfig' || flag === '--revconfig-cache') &&
               j + 1 < argv.length) {
+            if (flag === '--revconfig') { cliUi = value; } else { cliCache = value; }
             await take(value);
             // main.c probes for a sibling _cache.ini when only the _ui.ini was
             // given; fetch it so the probe finds it or honestly does not.
-            if (/_ui\.ini$/.test(value)) { await take(value.replace(/_ui\.ini$/, '_cache.ini')); }
+            if (/_ui\.ini$/.test(value)) {
+              const sibling = value.replace(/_ui\.ini$/, '_cache.ini');
+              if ((await take(sibling)) && !cliCache) { cliCache = sibling; }
+            }
           }
           if (argumentTakesValue(flag) && j + 1 < argv.length) { j++; }
         }
@@ -667,12 +777,17 @@
         if (flag === '--manifest' && i + 1 < args.length) {
           const bytes = await take(value);
           if (bytes) {
+            self.manifestPath = value;
             /* Which cache, and which generation. Both are needed before the
              * first read: the key addresses the records, the revision is what
              * the JS5 handshake announces. */
             readBootIdentity(bytes);
             const dir = value.includes('/') ? value.replace(/\/[^/]*$/, '/') : '';
             manifestDir = dir;
+            const ui = this.iniValue(bytes, 'revconfig_ui');
+            const cache = this.iniValue(bytes, 'revconfig_cache');
+            if (ui) { self.sourceUi = dir + ui; }
+            if (cache) { self.sourceCache = dir + cache; }
             for (const rel of this.revconfigPaths(bytes)) {
               await take(dir + rel);
               /* A dat2 lane's cache INI chains its generated sibling, the
@@ -695,6 +810,9 @@
         if (argumentTakesValue(flag) && i + 1 < args.length) { i++; }
       }
       await takeArgFiles(args);
+      /* main() takes the manifest's keys over the command line's. */
+      if (!this.sourceUi) { this.sourceUi = cliUi; }
+      if (!this.sourceCache) { this.sourceCache = cliCache; }
     }
   };
 
@@ -1319,62 +1437,92 @@
    * MB grow and refused the next two (2026-11-16). Pages nobody has written
    * cost nothing, so this is address space, not footprint.
    *
-   * The owner's budget is 512 MB for the game thread on every renderer
-   * (2026-12-02). Software and the WebGL2 renderers that release the world
-   * after uploading it (z-buffer, Sailing OSRS, Post-TFA OSRS) live in it:
-   * a hostile 19-rebuild session peaks under it with room for the 30 MB of
-   * static data and stack below the heap (logs/taskq/heap512/BUDGET_NOTES.md).
-   * The WebGL2 painter keeps no CPU copy either (since 1f4c99003) and lives
-   * in it too: the hostile session peaks at a 397 MB footprint on a desktop,
-   * 379 on a phone (logs/taskq/painter_nocopy/NOTES.md). WebGL1 keeps its
-   * ladder until it is proven the same way.
+   * HOW MUCH is the revision's: RevConfig `[memory]` (src/revconfig/
+   * revconfig.h struct RevConfigMemoryItem), read from the manifest's
+   * RevConfig INIs before the module exists -- which is why this waits on
+   * boot.gather() and why torirs.js is loaded only after it (torirsModuleReady
+   * below). An OldSchool world states 512 / 640 / 384 (its measured peaks:
+   * logs/taskq/heap512/BUDGET_NOTES.md, logs/taskq/painter_nocopy/NOTES.md); a
+   * 2004 world far less. A boot whose RevConfig states no `[memory]` does not
+   * start -- the client itself would abort (RevConfigProfile_RequireMemory).
    *
-   *   software, WebGL2 z-buffer,  512 MB, then 384
-   *   Sailing OSRS, Post-TFA OSRS,
-   *   WebGL2 painter
-   *   WebGL1, WebGL1 z-buffer     640 MB, then 512, 384
+   *   software, every WebGL2 renderer   heap_mb, then heap_mb_min
+   *   WebGL1, WebGL1 z-buffer           heap_mb_webgl1, heap_mb, heap_mb_min
+   *     (they keep a CPU copy of the world)
    *
    * The first size the browser grants is used; when it grants none the
-   * module makes its own. Growth past the reservation stays allowed.
+   * module makes its own (its link-time 256 MB). Growth past the reservation
+   * stays allowed.
    *
    * The renderer is rendererMemory's: the command line's, else the one last
    * run here. When neither says (a first visit, or the first boot of a build
-   * that keeps the note), a low-memory device is given the WebGL1 size --
+   * that keeps the note), a low-memory device is given the WebGL1 ladder --
    * its saved pick may be a GPU renderer, and guessing software would put
    * that renderer in a heap that has to grow. A renderer picked mid-session
    * runs in the heap this boot made, which grows if it must; the next boot
    * makes the right one.
    *
-   * ?heap=<MB> names the size outright (256 or more).
+   * ?heap=<MB> names the size outright (256 or more: the module's memory
+   * import asks for its link-time INITIAL_MEMORY at least).
    * Needs a module linked with -sIMPORTED_MEMORY (platform.mk); an older
    * cached one ignores Module.wasmMemory and nothing is lost but the try.
    */
-  const heapReserve = (() => {
+  const heapReserve = { mb: 0, why: '', refused: null, memory: null };
+  const heapReady = (async () => {
     const PAGES_PER_MB = 16;
-    const BUDGET = [512, 384];
-    const WEBGL1 = [640, 512, 384];
+    await boot.gather();
+    const memory = boot.memory();
+    heapReserve.memory = memory;
+    const unstated = Object.keys(memory).filter(key => memory[key] === null);
+    if (unstated.length) {
+      const line = `torirs: this boot's RevConfig states no [memory] ${unstated.join(', ')} ` +
+        `(cache INI ${boot.sourceCache || '(none)'}, ui INI ${boot.sourceUi || '(none)'}, ` +
+        `manifest ${boot.manifestPath || '(none)'}) -- not starting`;
+      log(line, true);
+      haltedStatus = line;
+      setStatus(line);
+      return false;
+    }
     const forced = parseInt(params.get('heap') || '', 10);
     const kind = rendererMemory.boot;
-    let ladder = BUDGET;
+    const budget = [memory.heap_mb, memory.heap_mb_min];
+    const webgl1 = [memory.heap_mb_webgl1, memory.heap_mb, memory.heap_mb_min];
+    let ladder = budget;
     let why = 'software';
     if (forced >= 256) { ladder = [forced]; why = '?heap'; }
-    else if (kind === 7 || kind === 8 || kind === 15 || kind === 17) { ladder = BUDGET; why = rendererMemory.name(kind); }
-    else if (kind === 9 || kind === 10) { ladder = WEBGL1; why = rendererMemory.name(kind); }
-    else if (kind === null && lowMemory.on) { ladder = WEBGL1; why = 'renderer not known, low-memory device'; }
-    let refused = null;
+    else if (kind === 7 || kind === 8 || kind === 15 || kind === 17) { ladder = budget; why = rendererMemory.name(kind); }
+    else if (kind === 9 || kind === 10) { ladder = webgl1; why = rendererMemory.name(kind); }
+    else if (kind === null && lowMemory.on) { ladder = webgl1; why = 'renderer not known, low-memory device'; }
+    /* The module's memory import asks for its link-time INITIAL_MEMORY at
+     * least (platform.mk -sINITIAL_MEMORY): a smaller memory is a LinkError at
+     * instantiation, not a fallback. Raised to it, and said. */
+    const MODULE_MIN_MB = 256;
+    if (ladder.some(mb => mb < MODULE_MIN_MB)) {
+      log(`torirs: [memory] asks for ${ladder.join('/')} MB; the module needs ${MODULE_MIN_MB} at least`, true);
+      ladder = ladder.map(mb => Math.max(mb, MODULE_MIN_MB));
+    }
+    ladder = ladder.filter((mb, i) => ladder.indexOf(mb) === i);
+    heapReserve.why = why;
     for (let i = 0; i < ladder.length; i++) {
       try {
         Module.wasmMemory = new WebAssembly.Memory({
           initial: ladder[i] * PAGES_PER_MB,
           maximum: 65536,
         });
-        return { mb: ladder[i], why, refused };
+        heapReserve.mb = ladder[i];
+        return true;
       } catch (err) {
-        refused = `${ladder[i]} MB: ${err && err.message}`;
+        heapReserve.refused = `${ladder[i]} MB: ${err && err.message}`;
       }
     }
-    return { mb: 0, why, refused };
-  })();
+    return true;
+  })().catch(err => {
+    log(`torirs: boot files could not be read before the module -- ${err && err.message}`, true);
+    return true;
+  });
+  /* The loaders (index.html, compat.html) start torirs.js when this says
+   * true: the heap above has to be the module's before the module runs. */
+  window.torirsModuleReady = heapReady;
 
   /*
    * A client that aborted is a frozen picture: the wasm will never run
@@ -1414,6 +1562,8 @@
   const telemetry = window.ToriRS_Telemetry || null;
   if (telemetry) {
     telemetry.setArgs(redactArgs(args));
+  }
+  if (telemetry) heapReady.then(() => {
     telemetry.record('mem_class', { low_memory: lowMemory.on, why: lowMemory.why,
       previous_death: telemetry.previousDeath, previous_death_detail: telemetry.previousDeathDetail,
       sticky_why: lowMemory.sticky ? lowMemory.sticky.why : null,
@@ -1422,7 +1572,7 @@
       heap_why: heapReserve.why, heap_refused: heapReserve.refused,
       renderer_boot: rendererMemory.boot, renderer_why: rendererMemory.why,
       renderer_fallback: rendererMemory.fallback });
-  }
+  });
   Module.onAbort = what => {
     if (telemetry) {
       telemetry.record('wasm_abort', { what: String(what) }, true);
