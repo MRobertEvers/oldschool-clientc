@@ -1,9 +1,12 @@
 #ifndef FLAG_MAP_H
 #define FLAG_MAP_H
 
+#include <stdint.h>
+
 struct FlagMap
 {
-    int* flags;
+    /* A tile's map settings byte (RSCACHE_FLOFLAG_*). */
+    uint8_t* flags;
     int size_x;
     int size_z;
     int levels;
