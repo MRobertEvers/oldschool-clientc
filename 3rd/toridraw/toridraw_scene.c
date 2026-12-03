@@ -444,6 +444,45 @@ td_scene_element_pose_record(
     element->posed_track2 = track2;
 }
 
+#define TORIDRAW_SCENE_ELEMENT_SLAB 512
+
+struct ToriDraw_SceneElementSlab
+{
+    struct ToriDraw_SceneElementSlab* next;
+    struct ToriDraw_SceneElement elements[TORIDRAW_SCENE_ELEMENT_SLAB];
+};
+
+/* A zeroed element slot from the newest slab, a new slab when it is full
+ * (ToriDraw_Scene::element_slabs). */
+static struct ToriDraw_SceneElement*
+td_scene_element_slab_take(struct ToriDraw_Scene* scene)
+{
+    struct ToriDraw_SceneElementSlab* slab = scene->element_slabs;
+
+    if( !slab || scene->element_slab_used >= TORIDRAW_SCENE_ELEMENT_SLAB )
+    {
+        slab = TORIDRAW_CALLOC(1, sizeof(*slab));
+        assert(slab);
+        slab->next = scene->element_slabs;
+        scene->element_slabs = slab;
+        scene->element_slab_used = 0;
+    }
+    return &slab->elements[scene->element_slab_used++];
+}
+
+/* Give back the slot td_scene_element_slab_take just handed out, zeroed. */
+static void
+td_scene_element_slab_untake(
+    struct ToriDraw_Scene* scene,
+    struct ToriDraw_SceneElement* element)
+{
+    assert(scene->element_slabs);
+    assert(scene->element_slab_used > 0);
+    assert(element == &scene->element_slabs->elements[scene->element_slab_used - 1]);
+    memset(element, 0, sizeof(*element));
+    scene->element_slab_used--;
+}
+
 static int
 td_scene_allocate_element_id(
     struct ToriDraw_Scene* scene,
@@ -468,19 +507,19 @@ td_scene_allocate_element_id(
     {
         if( scene->elements.count >= TORIDRAW_SCENE_MAX_ELEMENTS )
             return -1;
-        /* calloc already hands back the zeroed state td_scene_reset_element
-         * would write, and scene_id is assigned below on both paths, so only
-         * the one non-zero default is left to set. */
-        element = TORIDRAW_CALLOC(1, sizeof(struct ToriDraw_SceneElement));
-        assert(element);
+        /* A slab's slots are calloc'd, which is the zeroed state
+         * td_scene_reset_element would write, and scene_id is assigned below
+         * on both paths, so only the one non-zero default is left to set. */
+        element = td_scene_element_slab_take(scene);
         element->anim_seq_id = -1;
     }
 
     id = ToriDraw_IntrusiveListAlloc(&scene->elements, element);
     if( id < 0 )
     {
+        /* A fresh slot goes back to its slab; a recycled one stays listed. */
         if( scene->elements.free_head == TORIDRAW_INTRUSIVE_NIL )
-            TORIDRAW_FREE(element);
+            td_scene_element_slab_untake(scene, element);
         return -1;
     }
 
@@ -658,9 +697,16 @@ td_scene_free_all_elements(struct ToriDraw_Scene* scene)
             continue;
         if( ToriDraw_IntrusiveListIsLive(&scene->elements, i) )
             td_scene_dispose_element_model(element);
-        TORIDRAW_FREE(element);
     }
     ToriDraw_IntrusiveListFree(&scene->elements);
+    /* The elements themselves are the slabs' (td_scene_element_slab_take). */
+    while( scene->element_slabs )
+    {
+        struct ToriDraw_SceneElementSlab* next = scene->element_slabs->next;
+        TORIDRAW_FREE(scene->element_slabs);
+        scene->element_slabs = next;
+    }
+    scene->element_slab_used = 0;
 }
 
 bool

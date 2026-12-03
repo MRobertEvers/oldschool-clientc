@@ -1228,6 +1228,13 @@ struct ToriDraw_Scene
     /** Always-resident cache fonts indexed by revconfig cache_font_id 0–3. */
     struct ToriDraw_Font* cache_fonts[TORIDRAW_CACHE_FONT_SLOT_COUNT];
     struct ToriDraw_IntrusiveList elements;
+    /* Where the elements live: slabs of TORIDRAW_SCENE_ELEMENT_SLAB, made as
+     * the element count grows and freed only with the scene (an element is
+     * recycled through the list's free list, never freed alone). One
+     * allocation per slab instead of one per element: a LostCity region holds
+     * ~22,000, each a block with its own headers. */
+    struct ToriDraw_SceneElementSlab* element_slabs;
+    int element_slab_used;
 
     /*
      * Models this scene's elements share between them, NULL until something
