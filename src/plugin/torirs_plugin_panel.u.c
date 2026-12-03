@@ -3708,6 +3708,13 @@ app_plugin_panel_tick(struct App* app, struct LibToriRS_Input* input)
     if( !app->plugin_win->visible )
     {
         app_plugin_panel_overlay_reset(app, 0);
+        /* The display list still holds the window as it was last drawn open:
+         * a close from outside this tick -- the phone's edge tab, a page
+         * call -- hid the panel in the model and nothing rebuilt the prims,
+         * so the window stayed on screen until the X inside it was pressed.
+         * Build does nothing on a frame where nothing moved. */
+        if( ToriRSChrome_Build(&app->plugin_win->ui) )
+            RedrawRequest_Raise(&app->redraw_request);
         return;
     }
 

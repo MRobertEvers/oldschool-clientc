@@ -459,6 +459,21 @@ add_layout_op(
     fill_tree_op_from_component(op, comp, root_interface_id);
 }
 
+/* Does this layout row place the chrome's node? Bare '=' shells name nothing. */
+static int
+uibuilder_layout_is_debug_overlay(
+    struct RevConfigItemBuffer const* items,
+    struct RevConfigUILayoutItem const* layout)
+{
+    assert(items);
+    assert(layout);
+    if( layout->component[0] == '\0' )
+        return 0;
+    struct RevConfigUIComponentItem const* comp = find_component(items, layout->component);
+    assert(comp && "layout c= must name a [component:] section");
+    return strcmp(comp->type, "debug_overlay") == 0;
+}
+
 int
 uibuilder_manifest_group_wanted(
     char const* group,
@@ -556,14 +571,46 @@ uibuilder_manifest_from_revconfig_grouped(
         }
     }
 
+    /*
+     * The chrome's node belongs to EVERY build, whichever group declared it.
+     *
+     * The plugin window and the developer chrome are drawn only through a
+     * debug_overlay node (uitree_emit.c, emit_debug_overlay_pass), and every
+     * profile declares that node among its gameframe rows: the manifest's
+     * [revconfig:layout:root], or a dat1 profile's [layout:fixed] under its
+     * fixed_shell. A group-scoped build -- the title screen's, `title` -- took
+     * none of them, so before a login the edge tab opened a window that was
+     * never drawn: on a phone, no way to change a renderer the saved pick
+     * cannot draw with until the game was already up.
+     *
+     * So when the wanted rows carry no overlay, the first one declared
+     * elsewhere comes along, lifted to the root: its prims are screen-space
+     * and carry their own scissors, so the parent it was parked under (a
+     * container this build may not have) never placed anything.
+     */
+    int overlay_taken = 0;
+    struct RevConfigUILayoutItem const* overlay_elsewhere = NULL;
     for( uint32_t i = 0; i < items->item_count; i++ )
     {
         if( items->items[i].kind != RCITEM_UILAYOUT )
             continue;
-        if( !uibuilder_manifest_group_wanted(
-                items->items[i].u.uilayout.layout_group, layout_group, layout_group_exclude) )
+        struct RevConfigUILayoutItem const* layout = &items->items[i].u.uilayout;
+        int const overlay = uibuilder_layout_is_debug_overlay(items, layout);
+        if( !uibuilder_manifest_group_wanted(layout->layout_group, layout_group, layout_group_exclude) )
+        {
+            if( overlay && !overlay_elsewhere )
+                overlay_elsewhere = layout;
             continue;
-        add_layout_op(out, &op_cap, items, &items->items[i].u.uilayout, root_interface_id);
+        }
+        if( overlay )
+            overlay_taken = 1;
+        add_layout_op(out, &op_cap, items, layout, root_interface_id);
+    }
+    if( !overlay_taken && overlay_elsewhere )
+    {
+        struct RevConfigUILayoutItem lifted = *overlay_elsewhere;
+        lifted.parent[0] = '\0';
+        add_layout_op(out, &op_cap, items, &lifted, root_interface_id);
     }
 
     return 0;

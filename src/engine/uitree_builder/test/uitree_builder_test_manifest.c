@@ -384,10 +384,11 @@ test_manifest_default_root_layout(void)
  * session, and the title bake would pull the whole in-game atlas.
  */
 static void
-build_grouped(
+build_grouped_with(
     struct UIBuilderManifest* out,
     char const* select,
-    char const* exclude)
+    char const* exclude,
+    int title_overlay)
 {
     struct RevConfigBuffer* fields = revconfig_buffer_new(64);
     struct RevConfigItemBuffer* items = revconfig_item_buffer_new(16);
@@ -435,6 +436,29 @@ build_grouped(
     push_field(fields, RCFIELD_UILAYOUT_COMPONENT, "login_box");
     push_field(fields, RCFIELD_ITEMDONE, "");
 
+    /* The chrome's node, parked the way a dat1 profile parks it: among the
+     * gameframe rows, under a container only the gameframe has. */
+    push_field(fields, RCFIELD_ITEMTYPE, "component");
+    push_field(fields, RCFIELD_ITEMNAME, "debug_overlay");
+    push_field(fields, RCFIELD_UICOMPONENT_TYPE, "debug_overlay");
+    push_field(fields, RCFIELD_ITEMDONE, "");
+
+    push_field(fields, RCFIELD_ITEMTYPE, "layout");
+    push_field(fields, RCFIELD_UILAYOUT_GROUP, "fixed");
+    push_field(fields, RCFIELD_UILAYOUT_NAME, "chrome_overlay");
+    push_field(fields, RCFIELD_UILAYOUT_PARENT, "compass_slot");
+    push_field(fields, RCFIELD_UILAYOUT_COMPONENT, "debug_overlay");
+    push_field(fields, RCFIELD_ITEMDONE, "");
+
+    if( title_overlay )
+    {
+        push_field(fields, RCFIELD_ITEMTYPE, "layout");
+        push_field(fields, RCFIELD_UILAYOUT_GROUP, "title");
+        push_field(fields, RCFIELD_UILAYOUT_NAME, "title_overlay");
+        push_field(fields, RCFIELD_UILAYOUT_COMPONENT, "debug_overlay");
+        push_field(fields, RCFIELD_ITEMDONE, "");
+    }
+
     revconfig_items_build(fields, items);
     uibuilder_manifest_init(out);
     TEST_ASSERT(
@@ -443,6 +467,15 @@ build_grouped(
 
     revconfig_item_buffer_free(items);
     revconfig_buffer_free(fields);
+}
+
+static void
+build_grouped(
+    struct UIBuilderManifest* out,
+    char const* select,
+    char const* exclude)
+{
+    build_grouped_with(out, select, exclude, 0);
 }
 
 static int
@@ -500,6 +533,68 @@ test_manifest_layout_groups(void)
     uibuilder_manifest_free(&manifest);
 }
 
+static struct UIBuilderTreeOp const*
+manifest_op_named(struct UIBuilderManifest const* m, char const* name)
+{
+    for( int i = 0; i < m->op_count; i++ )
+    {
+        if( strcmp(m->ops[i].name, name) == 0 )
+            return &m->ops[i];
+    }
+    return NULL;
+}
+
+static int
+manifest_overlay_count(struct UIBuilderManifest const* m)
+{
+    int n = 0;
+    for( int i = 0; i < m->op_count; i++ )
+    {
+        if( strcmp(m->ops[i].type, "debug_overlay") == 0 )
+            n++;
+    }
+    return n;
+}
+
+/*
+ * The chrome's node is in every build.
+ *
+ * The plugin window and the developer chrome draw only through a
+ * debug_overlay node, and profiles declare it among the gameframe rows. The
+ * title build took none, so before a login the phone's edge tab opened a
+ * window nothing drew -- the only place a player can change a renderer the
+ * saved pick cannot draw with.
+ */
+static void
+test_manifest_overlay_in_every_group(void)
+{
+    struct UIBuilderManifest manifest;
+    struct UIBuilderTreeOp const* op;
+
+    build_grouped(&manifest, "title", NULL);
+    op = manifest_op_named(&manifest, "chrome_overlay");
+    TEST_ASSERT(op != NULL, "title build carries the gameframe's overlay");
+    TEST_ASSERT(op && op->parent_name[0] == '\0', "the lifted overlay hangs from the root");
+    TEST_ASSERT(manifest_overlay_count(&manifest) == 1, "title build: one overlay");
+    TEST_ASSERT(!manifest_has_op(&manifest, "compass_slot"), "only the overlay crosses over");
+    uibuilder_manifest_free(&manifest);
+
+    build_grouped(&manifest, NULL, "title");
+    op = manifest_op_named(&manifest, "chrome_overlay");
+    TEST_ASSERT(op != NULL, "game build keeps its overlay");
+    TEST_ASSERT(op && strcmp(op->parent_name, "compass_slot") == 0, "and where it was parked");
+    TEST_ASSERT(manifest_overlay_count(&manifest) == 1, "game build: one overlay");
+    uibuilder_manifest_free(&manifest);
+
+    /* A group that places its own overlay keeps it and takes no second one:
+     * two nodes would draw every chrome prim twice. */
+    build_grouped_with(&manifest, "title", NULL, 1);
+    TEST_ASSERT(manifest_has_op(&manifest, "title_overlay"), "title's own overlay");
+    TEST_ASSERT(!manifest_has_op(&manifest, "chrome_overlay"), "no lifted second overlay");
+    TEST_ASSERT(manifest_overlay_count(&manifest) == 1, "title build with its own: one overlay");
+    uibuilder_manifest_free(&manifest);
+}
+
 /*
  * The shipped title screen, baked from the real revconfig.
  *
@@ -544,6 +639,9 @@ test_title_group_from_shipped_revconfig(void)
     TEST_ASSERT(progress == 1, "title group has the loading bar");
     TEST_ASSERT(world == 0, "title group has no world viewport");
     TEST_ASSERT(manifest_has_sprite(&manifest, "titlebox"), "title group loads titlebox");
+    /* Its chrome node is parked under the gameframe's fixed_shell; the title
+     * screen gets it anyway, at the root (test_manifest_overlay_in_every_group). */
+    TEST_ASSERT(manifest_overlay_count(&manifest) == 1, "title group has the chrome's node");
 
     /* The two credential rows must not collapse into one another's settings:
      * a username field wearing the password's mask hides what the player is
@@ -620,6 +718,7 @@ main(void)
     test_manifest_from_inline_sources();
     test_manifest_default_root_layout();
     test_manifest_layout_groups();
+    test_manifest_overlay_in_every_group();
     test_viewport_widgets_from_shipped_revconfig();
     test_title_group_from_shipped_revconfig();
     if( g_failures )
