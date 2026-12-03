@@ -343,6 +343,43 @@ main(void)
         ToriDraw_ModelFree(m);
     }
 
+    /* An EMPTY body -- ToriDraw_ModelNew(0, 0, 0) with its zero cylinder, what
+     * app_world_spawn.c mounts on a player or npc whose models are not
+     * resident yet -- square in the middle of the view. It has no vertex to
+     * project and NULL arrays: the cull must refuse it before a kernel runs.
+     * Without that the prepared neon32/sse2 kernels abort on
+     * assert(vertex_x) (an Android OPT=0 run, 2026-12-03), and the kernels
+     * that skip a short model leave it "visible" with a whole-plane box. */
+    {
+        struct ToriDraw_Model* empty = ToriDraw_ModelNew(0, 0, 0);
+        struct ToriDraw_ModelHandle hnd;
+        /* Level, so the body's one point lands on the view's centre pixel:
+         * a zero cylinder anywhere else is refused by the screen-edge test
+         * and proves nothing. */
+        struct ToriDraw_Camera level = camera;
+        struct ToriDraw_Position position = { .z = 900, .yaw = 0 };
+        bool inside = true;
+        int cull;
+        int cull_point;
+
+        assert(empty);
+        ToriDraw_ModelSetBoundsCylinder(empty);
+        hnd = ToriDraw_ModelHandleOwned(empty);
+        level.pitch = 0;
+        ToriDraw_ScenePrepareProjectionCamera(scene, &level);
+        cull = ToriDraw_RenderModel1Project(hnd, scene, &position, &vp, &level);
+        cull_point = ToriDraw_RenderModel1CullPoint(
+            hnd, scene, &position, &vp, &level, vp.x_center, vp.y_center, &inside);
+        ToriDraw_ScenePrepareProjectionCamera(scene, &camera);
+        if( cull != TORIDRAW_CULL_FAST || cull_point != TORIDRAW_CULL_FAST || inside )
+        {
+            printf("FAIL empty body: project cull=%d point cull=%d inside=%d, want %d %d 0\n",
+                   cull, cull_point, (int)inside, TORIDRAW_CULL_FAST, TORIDRAW_CULL_FAST);
+            failures++;
+        }
+        ToriDraw_ModelFree(empty);
+    }
+
     printf(
         "projected bound: %d boxes checked (%d whole-plane from a near-clipped vertex, "
         "%d models fast-culled before a box existed), %d corners inside CullPoint's bound "

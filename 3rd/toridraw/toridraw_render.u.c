@@ -397,6 +397,20 @@ ToriDraw_FastCull(
      * legitimate (if useless) runtime state, answered as it always was. */
     if( !model->has_bounds_cylinder )
         return TORIDRAW_CULL_ERROR;
+
+    /* An EMPTY body: ToriDraw_ModelNew(0, 0, 0) with a zero cylinder, which
+     * is what a player wears until its appearance's body is resident, an npc
+     * until its models land, and an invisible marker npc for good
+     * (app_world_spawn.c, app_world_apply.c). A real state, and one that
+     * draws nothing -- the deob's Renderable.draw returns on a null model --
+     * so it is answered here, the one cull every projection, pick and
+     * point test asks first. Its vertex arrays are NULL: let it through and
+     * the prepared kernel is handed them (neon32/sse2 assert vertex_x on
+     * them; 2026-12-03, an Android OPT=0 abort 0.3 s after a teleport
+     * brought an npc whose body was still loading into view). */
+    assert(model->vertex_count >= 0);
+    if( model->vertex_count == 0 )
+        return TORIDRAW_CULL_FAST;
     const struct ToriDraw_BoundsCylinder* const bc = &model->bounds_cylinder;
 
     int model_edge_radius = bc->radius;
