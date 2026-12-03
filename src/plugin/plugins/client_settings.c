@@ -68,6 +68,7 @@ enum CsStatusRow
     CS_ST_GROUPS_C,
     CS_ST_PROCESS,
     CS_ST_JS_HEAP,
+    CS_ST_MEM_CLASS,
     CS_ST_NETWORK,
     CS_ST_W_STATE,
     CS_ST_W_BUSY,
@@ -688,13 +689,13 @@ cs_value_row(char const* const* values, int count, int value)
 
 static char const* const CS_ST_LABEL[CS_ST_COUNT] = {
     "Frame rate",   "Frame work", "Renderer", "GPU",     "Driver",   "Context",  "GPU memory (ours)",
-    "Busy",         "Heap (ToriMem)", "Largest", "Then", "Then", "Process", "JS heap",
+    "Busy",         "Heap (ToriMem)", "Largest", "Then", "Then", "Process", "JS heap", "Memory class",
     "Network",      "State", "Busy", "Heap", "Store reads", "Opens", "Restarts, lost", "Decompress",
     "Audio",
 };
 static char const* const CS_ST_KEY[CS_ST_COUNT] = {
     "st_fps",   "st_work",  "st_renderer", "st_gpu",     "st_driver",  "st_context", "st_gpu_mem", "st_busy",
-    "st_heap",  "st_grp_a", "st_grp_b",    "st_grp_c",   "st_process", "st_js_heap", "st_net",
+    "st_heap",  "st_grp_a", "st_grp_b",    "st_grp_c",   "st_process", "st_js_heap", "st_mem_class", "st_net",
     "st_w_state", "st_w_busy", "st_w_heap", "st_w_store", "st_w_opens", "st_w_restarts", "st_w_decode",
     "st_audio",
 };
@@ -985,6 +986,17 @@ cs_status_format(struct ClientSettingsStatus* st, struct ToriRS_ClientMonitor co
     }
     else if( m->js_heap_state != TORIRS_MONITOR_ABSENT )
         snprintf(st->text[CS_ST_JS_HEAP], CS_ST_TEXT_MAX, "%s", cs_status_why(m->js_heap_state));
+    {
+        /* The page's low-memory decision (torirs_host.js lowMemoryDecide):
+         * one build at a time, every rebuild in place, and why. */
+        char const* low = getenv("TORIRS_LOW_MEMORY");
+        char const* why = getenv("TORIRS_LOW_MEMORY_WHY");
+        if( low && low[0] == '1' )
+            snprintf(st->text[CS_ST_MEM_CLASS], CS_ST_TEXT_MAX, "low (%s)", why && why[0] ? why : "set");
+        else
+            snprintf(st->text[CS_ST_MEM_CLASS], CS_ST_TEXT_MAX, "normal%s%s%s", why && why[0] ? " (" : "",
+                why && why[0] ? why : "", why && why[0] ? ")" : "");
+    }
     if( m->net_state == TORIRS_MONITOR_KNOWN )
     {
         cs_status_rate(a, sizeof(a), m->net_in_bytes_per_s);

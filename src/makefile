@@ -6024,6 +6024,7 @@ test-web-channel:
 	node web/test/hostio_files_service_test.js
 	node web/test/js5_reconnect_test.js
 	node web/test/session_resume_test.js
+	node web/test/lowmem_decide_test.js
 	$(MAKE) test-web-cache-invalidate
 	$(MAKE) test-web-derived
 	$(MAKE) test-chrome-web-skin
