@@ -312,6 +312,7 @@ static char const* const g_ctr_names[TORIRS_PERF_CTR_COUNT] = {
     "present_blit_pixels",
     "present_fill_pixels",
     "chrome_strip_vischeck",
+    "overlay_off_canvas",
     "emit_list_same",
     "emit_list_diff",
     "emit_desc_diff",

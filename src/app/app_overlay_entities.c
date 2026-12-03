@@ -8,6 +8,8 @@
  */
 
 #include "app/app_internal.h"
+#include "ui/uitree_layout.h"
+#include "ui/uitree_scroll.h"
 
 /**
  * The three anchor points an overlay's band chooses between
@@ -598,6 +600,33 @@ app_overlay_anchor(
     return out;
 }
 
+/* The layer box (x, y, w, h), relative to the overlay parent, misses the
+ * canvas entirely, and the layer is one whose subtree is then drawn and hit
+ * nowhere. @see app_entity_overlay_layout */
+static bool
+app_overlay_layer_off_canvas(
+    struct UITree const* tree,
+    int32_t parent,
+    struct UITreeComponent const* layer,
+    int x,
+    int y,
+    int w,
+    int h)
+{
+    assert(tree);
+    assert(layer);
+    /* The parent's XY is its screen place only when it is a root (the
+     * revconfig places it as a late root sibling); anywhere else, ask nothing. */
+    if( w <= 0 || h <= 0 || !tree->layer_clip_compounds || !UITree_ComponentClipsChildren(layer) ||
+        tree->components[parent].parent >= 0 )
+        return false;
+    /* Screen box: the parent's place in the layout, then the keyboard pan
+     * that lifts every resolved box (UITree_LayoutResolve). */
+    int const sx = tree->components[parent].position.x + x;
+    int const sy = tree->components[parent].position.y + y - UITree_LayoutPanY;
+    return sx + w <= 0 || sy + h <= 0 || sx >= UITREE_LAYOUT_ROOT_W || sy >= UITREE_LAYOUT_ROOT_H;
+}
+
 /**
  * Move every scripted overlay's layer to where its subject is, and reap the
  * ones whose subject has gone.
@@ -689,7 +718,6 @@ app_entity_overlay_layout(struct App* app)
             (void)UITree_SetProjectionHiddenAt(app->tree, node, 1);
             continue;
         }
-        (void)UITree_SetProjectionHiddenAt(app->tree, node, 0);
 
         struct UITreeComponent* c = &app->tree->components[node];
         struct UITreeElemPosition allocation = c->position;
@@ -714,6 +742,23 @@ app_entity_overlay_layout(struct App* app)
          * at -- the projection is in screen pixels and the layout is not. */
         x -= app->tree->components[parent].position.x;
         y -= app->tree->components[parent].position.y;
+
+        /* Wholly off the canvas: hidden once, and not moved while it stays
+         * there. Nothing such a layer holds can be drawn or hit -- the emit
+         * walk's compounded clip is empty for it (UITree_LayerChildClip), a
+         * pointer is never off the canvas, and its children are confined to
+         * its box -- so moving it every frame only bought a layout pass and a
+         * dirty mark per npc walking out of view. It is moved again, and
+         * shown, on the frame it comes back. The conditions are the ones that
+         * make that clip empty: a clipping layer with a box, OldSchool's
+         * compounding rule. */
+        if( app_overlay_layer_off_canvas(app->tree, parent, c, x, y, w, h) )
+        {
+            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_OVERLAY_OFF_CANVAS, 1);
+            (void)UITree_SetProjectionHiddenAt(app->tree, node, 1);
+            continue;
+        }
+        (void)UITree_SetProjectionHiddenAt(app->tree, node, 0);
 
         if( c->position.x != x || c->position.y != y )
         {

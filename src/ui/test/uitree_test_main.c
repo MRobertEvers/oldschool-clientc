@@ -21,6 +21,7 @@ void test_anchor_reorder(void);
 void test_visible_children(void);
 void test_canvas_queries(void);
 void test_canvas_floor_measures(void);
+void test_overlay_off_canvas(void);
 void test_mount_layout(void);
 void test_overlay_retention(void);
 
@@ -78,6 +79,7 @@ main(void)
     test_plugin_contract_copy();
     test_canvas_queries();
     test_canvas_floor_measures();
+    test_overlay_off_canvas();
     test_overlay_retention();
     test_dirty_marking();
     test_layout_named_invalidation();

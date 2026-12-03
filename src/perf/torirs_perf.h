@@ -443,6 +443,9 @@ enum TorirsPerfCounter
      *  If it ever climbs back towards the tree size, the ordering has been
      *  undone. */
     TORIRS_PERF_CTR_CHROME_STRIP_VISCHECK,
+    /** Entity-overlay layers left hidden and unmoved because their box was
+     *  wholly off the canvas (app_entity_overlay_layout). */
+    TORIRS_PERF_CTR_OVERLAY_OFF_CANVAS,
 
     /** DIAGNOSTIC (Opt 11 scoping): how the emit list moves frame to frame.
      *  `same` counts frames whose descriptor array is byte-identical to the
