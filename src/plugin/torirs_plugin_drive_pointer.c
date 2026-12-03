@@ -57,10 +57,13 @@
 #include "mem/torirs_mem.h"
 
 #include "cmd/cmdbus.h"
+#include "engine/world_builder/world_builder.h"
+#include "engine/world_builder/world_paint.h"
 #include "game/rs_entity_sync.h"
 #include "game/rs_minimenu_build.h"
 #include "game/rs_minimenu_world.h"
 #include "input/torirs_input.h"
+#include "painters/painters.h"
 #include "render/torirs_world_projection.h"
 #include "revconfig/revconfig.h"
 #include "ui/uitree_component_options.h"
