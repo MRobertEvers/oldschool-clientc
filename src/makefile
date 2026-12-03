@@ -943,6 +943,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_ui_host.c \
 	app/app_varp_transforms.c \
 	app/app_viewport.c \
+	app/app_world_stuck.c \
 	app/app_wev.c \
 	app/app_world_apply.c \
 	app/app_world_click.c \
@@ -2470,6 +2471,13 @@ test-world-load-state: $(OBJ_DIR)
 # them, the slice counts, the wanted rule, the staged varps, the commit and
 # the cancel. A wrong one is a job built for the wrong zone, a held packet
 # stream that never lifts, or a timing report that lies.
+# The stuck-world watchdog's decision (app/app_world_stuck.h): when a world
+# left pending behind the loading box is reported and when it is recovered.
+.PHONY: test-app-world-stuck
+test-app-world-stuck: $(OBJ_DIR)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/app_world_stuck_test app/app_world_stuck.c app/test/app_world_stuck_test.c
+	./$(OBJ_DIR)/app_world_stuck_test
+
 .PHONY: test-world-rebuild-job
 test-world-rebuild-job: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/world_rebuild_job_test$(PLATFORM_EXE_SUFFIX) \

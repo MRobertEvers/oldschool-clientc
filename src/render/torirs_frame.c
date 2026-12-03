@@ -3,6 +3,7 @@
 #include "engine/uitree_anim.h"
 
 #include "painters/painters.h"
+#include "platform/platform_web_telemetry.h"
 #include "render/torirs_arc.h"
 #include "ui/uitree_emit.h"
 #include "ui/uitree_scroll.h"
@@ -253,6 +254,62 @@ frame_translate_scene_event(
     }
 }
 
+/*
+ * What the frame handed the renderer of the world builds, for the page's
+ * black box (world_emit): each BEGIN, END (with the adds between them),
+ * CLEAR, STAGE_BEGIN and SWAP, with its batch id. A rebuild whose world was
+ * built but never delivered (a BEGIN or an END that never left here) is told
+ * from one that was delivered and never drawn (the renderer's
+ * gpu_world_begin / gpu_world_end) -- the black world of sid 0281bc61
+ * (logs/taskq/painter_nocopy/WEB_MINIMAP_BLACK.md).
+ */
+static struct
+{
+    int batch_id;
+    int adds;
+} s_world_emit = { -1, 0 };
+
+static void
+frame_note_world_command(struct ToriRS_RenderCommand const* cmd)
+{
+    char const* what = NULL;
+
+    switch( cmd->kind )
+    {
+    case TORIRSRC_BATCH3D_BEGIN:
+        s_world_emit.batch_id = cmd->u.batch.batch_id;
+        s_world_emit.adds = 0;
+        what = "begin";
+        break;
+    case TORIRSRC_BATCH3D_MODEL_ADD:
+    case TORIRSRC_BATCH3D_ANIM_ADD:
+        s_world_emit.adds++;
+        return;
+    case TORIRSRC_BATCH3D_END:
+        what = "end";
+        break;
+    case TORIRSRC_BATCH3D_CLEAR:
+        what = cmd->u.batch.clear_all ? "clear_all" : "clear";
+        break;
+    case TORIRSRC_BATCH3D_STAGE_BEGIN:
+        s_world_emit.batch_id = cmd->u.batch.batch_id;
+        s_world_emit.adds = 0;
+        what = "stage_begin";
+        break;
+    case TORIRSRC_BATCH3D_SWAP:
+        what = "swap";
+        break;
+    default:
+        return;
+    }
+    ToriPlatformWeb_Telemetry(
+        "world_emit",
+        "{\"what\":\"%s\",\"batch\":%d,\"adds\":%d}",
+        what,
+        cmd->u.batch.batch_id,
+        s_world_emit.adds);
+}
+
 static bool
 frame_take_scene_event(
     struct ToriRS_Frame* frame,
@@ -272,7 +329,10 @@ frame_take_scene_event(
     {
         struct ToriDraw_Event const* ev = &eq->events[frame->event_index++];
         if( frame_translate_scene_event(frame->scene, ev, out) )
+        {
+            frame_note_world_command(out);
             return true;
+        }
     }
     return false;
 }

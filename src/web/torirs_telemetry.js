@@ -979,7 +979,10 @@
     try { d = JSON.parse(detail); } catch (err) { /* keep the string */ }
     recordModule();
     if (STACK_KINDS.has(kind) && d && typeof d === 'object') { d.stack = wasmStack(); }
-    const urgent = kind === 'gpu_world_alloc' && d && d.ok === 0;
+    /* Sent at once: a world that will not come (world_stuck, an END the
+     * renderer refused) is what a player sees as a black view. */
+    const urgent = (kind === 'gpu_world_alloc' && d && d.ok === 0) || kind === 'world_stuck' ||
+      kind === 'gpu_world_end_refused';
     if (kind === 'long_frame') { d = longFrameDetail(d); }
     record(String(kind), d, urgent);
     if (kind === 'gpu_world_end' || kind === 'gpu_world_swap' || kind === 'world_load_finish' ||

@@ -1668,8 +1668,13 @@ es3_world_begin(
     int batch_id)
 {
     assert(renderer);
-    if( batch_id < 0 )
-        return;
+    /* The scene numbers its batches from 0 (ToriDraw_SceneBatchBegin). */
+    assert(batch_id >= 0);
+    /* The black box: the renderer took this build's BEGIN (world_emit is
+     * the app's half: what it sent). */
+    ToriPlatformWeb_Telemetry(
+        "gpu_world_begin", "{\"renderer\":\"webgl2\",\"batch\":%d,\"drawn\":%d}", batch_id,
+        renderer->build.world.batch_id);
     trspk_world_slot_drop(&renderer->build.world);
     trspk_world_slot_begin(&renderer->build.world, batch_id);
     renderer->world_gpu.upload_pending = false;
@@ -1738,7 +1743,14 @@ es3_batch_end(
     /* Drawable now; the batch keeps taking reservations until every record
      * is baked (core/trspk_bake.h, after each frame). */
     if( !trspk_world_build_end(&renderer->build, command->batch_id) )
+    {
+        /* An END this renderer has no open build for: nothing will be drawn
+         * of what the app just built. Said, so a black world names it. */
+        ToriPlatformWeb_Telemetry(
+            "gpu_world_end_refused", "{\"renderer\":\"webgl2\",\"batch\":%d,\"drawn\":%d,\"stage\":%d}",
+            command->batch_id, renderer->build.world.batch_id, renderer->build.stage.batch_id);
         return;
+    }
     es3_world_reserve(&renderer->build.world, renderer->build.world.record_vertices);
     es3_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
@@ -1770,6 +1782,9 @@ es3_world_clear(
     bool scene_reset)
 {
     assert(renderer);
+    ToriPlatformWeb_Telemetry(
+        "gpu_world_clear", "{\"renderer\":\"webgl2\",\"batch\":%d,\"all\":%d,\"reset\":%d,\"drawn\":%d}",
+        batch_id, clear_all ? 1 : 0, scene_reset ? 1 : 0, renderer->build.world.batch_id);
     /* The stage goes with a cancelled rebuild (its own id) or a whole-scene
      * reset; view 0's static pool cleared for the swap leaves it. */
     if( trspk_world_build_clear_hits_stage(&renderer->build, batch_id, scene_reset) )
