@@ -313,6 +313,8 @@ ToriRSServer_VarbitSetOn(
     uint32_t mask;
     uint32_t current;
 
+    assert(srv);
+    assert(player);
     if( !range || range->basevar >= TORIRSSERVER_VARP_COUNT )
         return -1;
     width = range->endbit - range->startbit + 1;
@@ -320,8 +322,6 @@ ToriRSServer_VarbitSetOn(
         return -1;
     mask = width >= 32 ? 0xffffffffu : ((1u << width) - 1u);
 
-    if( !player )
-        return -1;
     current = (uint32_t)ToriRSServer_Varp(player, range->basevar);
     current &= ~(mask << range->startbit);
     current |= ((uint32_t)value & mask) << range->startbit;

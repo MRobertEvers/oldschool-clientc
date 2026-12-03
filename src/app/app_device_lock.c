@@ -8,40 +8,12 @@
 #include "cs2vm2/cs2vm2_host.h"
 #include "game/rs_cs2_host.h"
 #include "log/torirs_log.h"
-#include "net/isaac.h"
 #include "net/net.h"
-#include "net/rev/gameproto_revisions.h"
 #include "net/torirs_control.h"
 
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-/* A game stream that can carry a client control frame: our login (the
- * ToriRS subVersion, sent on every opcode_smart2 revision -- login_osrs.c)
- * on a real connection, not the replay transport's recording. */
-static int
-device_lock_online(struct App const* app)
-{
-    struct ToriRS_Network const* net = app->net;
-
-    return net && net->state == TORIRS_NET_GAME && net->rev && net->rev->opcode_smart2 &&
-           !net->rev->opcode_plaintext && net->random_out && !ToriRS_Network_IsReplay(net);
-}
-
-static void
-device_lock_send(
-    struct App* app,
-    int type,
-    uint8_t const* payload,
-    int len)
-{
-    uint8_t frame[1 + TORIRS_CONTROL_HEADER_BYTES + TORIRS_CONTROL_CLIENT_PAYLOAD_MAX];
-    int const n = torirs_control_client_frame(
-        (uint8_t)isaac_next(app->net->random_out), type, payload, len, frame);
-
-    ToriRS_Network_SendRaw(app->net, frame, n);
-}
 
 static void
 device_lock_say(
@@ -112,14 +84,14 @@ App_DeviceLockTick(struct App* app)
         device_lock_say(app, "This device is too slow for resizable mode: it stays in fixed "
                              "mode.");
     }
-    if( app->device_lock.score_x10 < 0 || !device_lock_online(app) ||
+    if( app->device_lock.score_x10 < 0 || !App_ControlOnline(app) ||
         app->device_lock.reported_stream == app->net->game_stream_serial )
         return;
     {
         uint8_t payload[TORIRS_CONTROL_DEVICE_REPORT_BYTES];
 
         torirs_control_put_u32(payload, (uint32_t)app->device_lock.score_x10);
-        device_lock_send(app, TORIRS_CONTROL_DEVICE_REPORT, payload, (int)sizeof(payload));
+        App_SendControl(app, TORIRS_CONTROL_DEVICE_REPORT, payload, (int)sizeof(payload));
         app->device_lock.reported_stream = app->net->game_stream_serial;
     }
 }
@@ -185,7 +157,7 @@ App_DeviceLockSettingAllowed(
     if( option != RS_CS2_DEVICEOPTION_MAX_PIXEL_WIDTH &&
         option != RS_CS2_DEVICEOPTION_MAX_PIXEL_HEIGHT )
         return 1;
-    if( !device_lock_online(app) )
+    if( !App_ControlOnline(app) )
     {
         device_lock_say(app, "This device is too slow for a larger screen: it stays at "
                              "765x503.");
@@ -196,7 +168,7 @@ App_DeviceLockSettingAllowed(
 
         torirs_control_put_u32(payload, (uint32_t)option);
         torirs_control_put_u32(payload + 4, (uint32_t)value);
-        device_lock_send(app, TORIRS_CONTROL_SETTING_REQUEST, payload, (int)sizeof(payload));
+        App_SendControl(app, TORIRS_CONTROL_SETTING_REQUEST, payload, (int)sizeof(payload));
     }
     return 0;
 }

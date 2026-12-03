@@ -7415,10 +7415,19 @@ ToriRSServer_WorldInput(
     int len);
 
 /**
+ * The input-queue name of a SETTINGS_VAR control frame (net/torirs_control.h):
+ * queued by ToriRSServer_WorldControlIn as the session reads it, so the write
+ * is applied in the tick in order with the player's packets. Not a packet
+ * name -- PKTOUT names are 0 and up -- and never on any wire.
+ */
+#define TORIRSSERVER_INPUT_SETTINGS_VAR (-1)
+
+/**
  * A ToriRS client's control frame (net/torirs_control.h, client to server),
  * as the session read it. DEVICE_REPORT is latched here and applied in the
  * tick (phase_clients_in), where the gameframe can change; SETTING_REQUEST is
- * answered at once. Any other type is logged and dropped.
+ * answered at once; SETTINGS_VAR is queued as TORIRSSERVER_INPUT_SETTINGS_VAR.
+ * Any other type is logged and dropped.
  */
 void
 ToriRSServer_WorldControlIn(
@@ -7426,6 +7435,34 @@ ToriRSServer_WorldControlIn(
     int type,
     const uint8_t* payload,
     int len);
+
+/** What ToriRSServer_SettingsVarWrite made of a player's settings write. */
+enum ToriRSServerSettingsVerdict
+{
+    TORIRSSERVER_SETTINGS_APPLIED = 0,
+    /** The var is not one an All Settings row writes (or not in this cache). */
+    TORIRSSERVER_SETTINGS_REFUSED_VAR,
+    /** The var is, but no row writes this value to it. */
+    TORIRSSERVER_SETTINGS_REFUSED_VALUE,
+};
+
+/**
+ * A player's All Settings write: `kind` TORIRS_CONTROL_SETTINGS_VARBIT or
+ * _VARP, the var, its value. Applied (transmitted, and saved where content
+ * says the var is perm) only for a var content's `settings_player_varbit` /
+ * `settings_player_varp` enum lists, with a value in 0..what it lists -- the
+ * set an All Settings row's apply hub writes, generated from the cache
+ * (tools/settings/gen_settings_player_vars.py). No staff test: this is what an
+ * ordinary player's settings panel does. Everything else is refused, logged,
+ * and the client's copy put back to the server's.
+ */
+enum ToriRSServerSettingsVerdict
+ToriRSServer_SettingsVarWrite(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    int kind,
+    int var,
+    int value);
 
 /** Whether `player`'s input queue can take a packet of `len` payload bytes. */
 int

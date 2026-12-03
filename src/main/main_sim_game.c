@@ -461,7 +461,9 @@ MainSim_Varbit(struct MainHost* host)
              * those rows untestable, which is the state that made them look
              * unimplementable in the first place.
              */
-            RS_CS2Host_QueueSettingsMirror(&host->app.host, (int)vb_id, (int)vb_value);
+            if( vb_id >= 0 )
+                RS_CS2Host_QueueSettingsMirror(
+                    &host->app.host, RS_CS2_SETTINGS_MIRROR_VARBIT, (int)vb_id, (int)vb_value);
             /*
              * TORIRS_REPORT, not TORIRS_LOG: this is the RECEIPT for a
              * lever, not narration.

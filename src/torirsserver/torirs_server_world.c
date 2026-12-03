@@ -21,7 +21,6 @@
 #include "torirs_server_recording.h"
 #include "torirs_server_gwd_manifest.gen.h"
 #include "torirs_server_music_regions.gen.h"
-#include "game/sailing_settings.h"
 
 #include "torirs_server_container.h"
 #include "torirs_server_shop.h"
@@ -11160,40 +11159,24 @@ ToriRSServer_RunCheatLadder(
     if( strncmp(text, "setting ", 8) == 0 )
     {
         /*
-         * `::setting <varbit> <value>` — the client mirroring an All Settings row.
-         *
-         * Not a debug command despite the channel it rides on. Ten rows of the
-         * All Settings > Activities category are decided HERE and read a varbit
-         * whose base is an ordinary server varp; the panel writes the client's
-         * own copy and nothing in revision 239 carries that write to a server.
-         * See `settings_mirror_varbit` in `src/game/rs_cs2_host.h` for the whole
-         * of why, including why CLIENT_CHEAT is the transport rather than a new
-         * opcode.
-         *
-         * Silent on success. This fires on every toggle of every settings row,
-         * and a chat line per checkbox would bury the messages the player asked
-         * for -- which is also why it is not routed through `say`. It is not
-         * silent on a REFUSAL: a varbit this server cannot write is a mirror the
-         * player will never see the effect of, and that is worth a line.
+         * `::setting <varbit> <value>` -- a staff tool: the write an All
+         * Settings row makes, typed. It goes through the same door as the
+         * panel's own (ToriRSServer_SettingsVarWrite, fed by the client's
+         * TORIRS_CONTROL_SETTINGS_VAR), so it can set exactly what a player's
+         * panel can and nothing more; `::setvar` is the unchecked one.
          */
         int varbit_id = -1;
         int value = 0;
 
-        if( sscanf(text, "setting %d %d", &varbit_id, &value) != 2 || varbit_id < 0 )
+        if( sscanf(text, "setting %d %d", &varbit_id, &value) != 2 )
         {
             say(srv, "setting: expected ::setting <varbit> <value>.");
             return TORIRSSERVER_TRIGGER_RAN;
         }
-        if( varbit_id == SAILING_CARGO_PRIVACY_VARBIT && !SailingCargoPrivacy_Valid(value) )
-            return TORIRSSERVER_TRIGGER_RAN;
-        if( ToriRSServer_VarbitSet(srv, varbit_id, value) < 0 )
-        {
-            say(srv, "setting: varbit %d is not in this cache.", varbit_id);
-            return TORIRSSERVER_TRIGGER_RAN;
-        }
-        if( getenv("TORIRSSERVER_SETTINGS_DEBUG") )
-            fprintf(stderr, "setting: varbit %d = %d (player %s)\n", varbit_id, value,
-                    srv->active_player ? srv->active_player->display_name : "?");
+        if( ToriRSServer_SettingsVarWrite(srv, srv->active_player, TORIRS_CONTROL_SETTINGS_VARBIT,
+                                          varbit_id, value) != TORIRSSERVER_SETTINGS_APPLIED )
+            say(srv, "setting: varbit %d = %d is not a write any All Settings row makes.",
+                varbit_id, value);
         return TORIRSSERVER_TRIGGER_RAN;
     }
 
@@ -19038,6 +19021,161 @@ world_device_setting_request(
                                          "at 765x503.");
 }
 
+/*
+ * A player's All Settings write (TORIRS_CONTROL_SETTINGS_VAR).
+ *
+ * Jagex's client applies a row in the panel and sends only the click
+ * (IF_BUTTONX settings:settings_clickzone, the row's index as sub), and Jagex's
+ * server applies the row again for every player: RSProx index 4632 [118] sub
+ * 505, answered by VARP for option_loottracker_disabled (14879) in the same
+ * tick; 31 of the 55 cached clickzone presses carry a var change back. The
+ * panel's own write never leaves the client (rev-239 deob
+ * Statics.method11984). This server does not apply rows from the click; the
+ * client sends what the row wrote, and this decides whether a player may
+ * have it.
+ *
+ * The bar is what a modified client could do with it: nothing but what the
+ * settings panel itself can. Content's `settings_player_varbit` and
+ * `settings_player_varp` enums list every var an All Settings apply hub
+ * writes, with the largest value it writes there -- generated from the
+ * cache's own rows and hubs by tools/settings/gen_settings_player_vars.py --
+ * so a quest stage, a bank pin, a staff flag or an out-of-range value is
+ * refused whoever asks. No staff test: this is an ordinary player's panel.
+ *
+ * Read once into two dense maps (largest value + 1; 0 = not a settings var),
+ * reloaded when the pack's enum changes, as quest_progress_map_load does.
+ */
+enum
+{
+    SETTINGS_VARBITS = 0x10000
+};
+
+static int32_t g_settings_varbit_max1[SETTINGS_VARBITS];
+static int32_t g_settings_varp_max1[TORIRSSERVER_VARP_COUNT];
+static const struct ToriRSServerEnumDef* g_settings_from[2];
+static int g_settings_count[2] = { -1, -1 };
+
+static void
+settings_map_load(
+    const char* symbol,
+    int which,
+    int32_t* map,
+    int capacity)
+{
+    const struct ToriRSServerEnumDef* def = ToriRSServer_ContentEnum(symbol);
+    int count = def ? def->count : 0;
+
+    assert(symbol);
+    assert(map);
+    if( def == g_settings_from[which] && count == g_settings_count[which] )
+        return;
+    memset(map, 0, sizeof(int32_t) * (size_t)capacity);
+    for( int i = 0; i < count; i++ )
+    {
+        assert(def->values[i].key >= 0);
+        assert(def->values[i].key < capacity);
+        assert(def->values[i].value >= 0);
+        map[def->values[i].key] = def->values[i].value + 1;
+    }
+    if( !def )
+        fprintf(stderr, "torirsserver: the pack has no %s enum: every All Settings write is "
+                        "refused (content's settings_player_vars.enum)\n", symbol);
+    g_settings_from[which] = def;
+    g_settings_count[which] = count;
+}
+
+enum ToriRSServerSettingsVerdict
+ToriRSServer_SettingsVarWrite(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    int kind,
+    int var,
+    int value)
+{
+    enum ToriRSServerSettingsVerdict verdict = TORIRSSERVER_SETTINGS_REFUSED_VAR;
+    int32_t max1 = 0;
+    int carrier = -1;
+    char label[TORIRSSERVER_TICKLOG_LABEL_MAX];
+    char const* kind_name = kind == TORIRS_CONTROL_SETTINGS_VARP ? "varp" : "varbit";
+
+    assert(srv);
+    assert(player);
+    /* kind, var and value are the wire's: a modified client's are refused
+     * here, never asserted on. */
+    if( kind == TORIRS_CONTROL_SETTINGS_VARBIT )
+    {
+        int startbit;
+        int endbit;
+
+        settings_map_load("settings_player_varbit", 0, g_settings_varbit_max1, SETTINGS_VARBITS);
+        if( var >= 0 && var < SETTINGS_VARBITS &&
+            ToriRSServer_VarbitRange(var, &carrier, &startbit, &endbit) )
+            max1 = g_settings_varbit_max1[var];
+        else
+            carrier = -1;
+    }
+    else if( kind == TORIRS_CONTROL_SETTINGS_VARP )
+    {
+        settings_map_load("settings_player_varp", 1, g_settings_varp_max1, TORIRSSERVER_VARP_COUNT);
+        if( var >= 0 && var < TORIRSSERVER_VARP_COUNT )
+        {
+            carrier = var;
+            max1 = g_settings_varp_max1[var];
+        }
+    }
+
+    if( max1 > 0 )
+        verdict = value >= 0 && value <= max1 - 1 ? TORIRSSERVER_SETTINGS_APPLIED
+                                                  : TORIRSSERVER_SETTINGS_REFUSED_VALUE;
+    if( verdict == TORIRSSERVER_SETTINGS_APPLIED )
+    {
+        ToriRSServer_WorldSetActive(srv, player);
+        if( kind == TORIRS_CONTROL_SETTINGS_VARBIT )
+            ToriRSServer_VarbitSetOn(srv, player, var, value);
+        else
+            ToriRSServer_WorldSetVarpOn(srv, player, var, value);
+    }
+    else
+    {
+        fprintf(stderr, "torirsserver: %s's settings write refused: %s %d = %d (%s)\n",
+                player->display_name, kind_name, var, value,
+                verdict == TORIRSSERVER_SETTINGS_REFUSED_VAR
+                    ? "not a var any All Settings row writes"
+                    : "a value no All Settings row writes there");
+        /* The client already shows the refused value: send the server's
+         * back over it. Marking transmits the varp as it stands, and only
+         * where content transmits it at all. */
+        if( carrier >= 0 && carrier < TORIRSSERVER_VARP_COUNT )
+            ToriRSServer_WorldMarkVarp(player, carrier);
+    }
+
+    snprintf(label, sizeof(label), "[settings %s %d = %d %s]", kind_name, var, value,
+             verdict == TORIRSSERVER_SETTINGS_APPLIED ? "applied" : "refused");
+    ToriRSServer_TicklogInput(srv, player, -2, 0, -1, label);
+    if( getenv("TORIRSSERVER_SETTINGS_DEBUG") && verdict == TORIRSSERVER_SETTINGS_APPLIED )
+        fprintf(stderr, "settings: %s %d = %d (player %s)\n", kind_name, var, value,
+                player->display_name);
+    return verdict;
+}
+
+/* The tick's half of a SETTINGS_VAR frame (TORIRSSERVER_INPUT_SETTINGS_VAR). */
+static void
+world_settings_var_in(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    const uint8_t* payload,
+    int len)
+{
+    assert(srv);
+    assert(player);
+    assert(payload);
+    assert(len == TORIRS_CONTROL_SETTINGS_VAR_BYTES);
+    (void)len;
+    ToriRSServer_SettingsVarWrite(srv, player, (int)torirs_control_get_u32(payload),
+                                  (int)torirs_control_get_u32(payload + 4),
+                                  (int)torirs_control_get_u32(payload + 8));
+}
+
 void
 ToriRSServer_WorldControlIn(
     struct ToriRSServerPlayer* player,
@@ -19060,6 +19198,14 @@ ToriRSServer_WorldControlIn(
     {
         world_device_setting_request(player, (int)torirs_control_get_u32(payload),
                                      (int)torirs_control_get_u32(payload + 4));
+        return;
+    }
+    /* Applied in the tick, in order with the packets read before and after it
+     * (phase_clients_in). The session asked for room before it read the
+     * escape, and a settings frame is far smaller than that. */
+    if( type == TORIRS_CONTROL_SETTINGS_VAR && len == TORIRS_CONTROL_SETTINGS_VAR_BYTES )
+    {
+        ToriRSServer_WorldInput(player, TORIRSSERVER_INPUT_SETTINGS_VAR, payload, len);
         return;
     }
     fprintf(stderr, "torirsserver: <- control %s (%d) of %d bytes not understood; dropped\n",
@@ -19157,7 +19303,10 @@ phase_clients_in(struct ToriRSServer* srv)
             at += WORLD_INPUT_HEADER;
             assert(body >= 0);
             assert(at + body <= len);
-            ToriRSServer_WorldHandle(player, name, body > 0 ? records + at : NULL, body);
+            if( name == TORIRSSERVER_INPUT_SETTINGS_VAR )
+                world_settings_var_in(srv, player, records + at, body);
+            else
+                ToriRSServer_WorldHandle(player, name, body > 0 ? records + at : NULL, body);
             at += body;
         }
         /* A player who left mid-drain has nothing more to say. Otherwise what

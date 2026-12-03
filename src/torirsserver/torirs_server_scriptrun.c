@@ -67,6 +67,7 @@
 #include "game/rs_entity_sync.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/pktnames.h"
+#include "net/torirs_control.h"
 #include "plugin/torirs_drive_pick.h"
 #include "plugin/torirs_plugin_drive_parts.h"
 #include "scriptrun/scriptrun_core.h"
@@ -4478,6 +4479,38 @@ d_cheat(lua_State* L)
     return push_result(L, "ok", "sent");
 }
 
+/* api_drive.settings_var(kind, id, value) -> ok | refused
+ *
+ * What a client's All Settings panel sends after a row writes a var: the
+ * TORIRS_CONTROL_SETTINGS_VAR frame (net/torirs_control.h), queued with the
+ * bot's packets exactly as the session queues a client's
+ * (TORIRSSERVER_INPUT_SETTINGS_VAR). `kind` is "varbit" or "varp". Scriptrun
+ * only: a client reaches the same frame by clicking the row, whose apply hub
+ * this runner has no clientscripts to run; the server decides, as it does for
+ * a client, whether the player may have it (ToriRSServer_SettingsVarWrite). */
+static int
+d_settings_var(lua_State* L)
+{
+    struct ScriptBot* bot = bot_of(L);
+    char const* kind = luaL_checkstring(L, 1);
+    lua_Integer const id = luaL_checkinteger(L, 2);
+    lua_Integer const value = luaL_checkinteger(L, 3);
+    uint8_t payload[TORIRS_CONTROL_SETTINGS_VAR_BYTES];
+    uint32_t wire_kind;
+
+    if( strcmp(kind, "varbit") == 0 )
+        wire_kind = TORIRS_CONTROL_SETTINGS_VARBIT;
+    else if( strcmp(kind, "varp") == 0 )
+        wire_kind = TORIRS_CONTROL_SETTINGS_VARP;
+    else
+        return push_result(L, "refused", "kind is varbit or varp");
+    torirs_control_put_u32(payload, wire_kind);
+    torirs_control_put_u32(payload + 4, (uint32_t)id);
+    torirs_control_put_u32(payload + 8, (uint32_t)value);
+    handle(bot, TORIRSSERVER_INPUT_SETTINGS_VAR, payload, (int)sizeof(payload));
+    return push_result(L, "ok", "sent");
+}
+
 /* api_drive.resume_namedialog(text) -> ok | refused
  *
  * RESUME_P_NAMEDIALOG with `text`, as an interface's own clientscript sends
@@ -5110,6 +5143,7 @@ push_drive_table(
     bind(L, bot, "cheat", d_cheat);
     bind(L, bot, "key", d_key);
     bind(L, bot, "resume_namedialog", d_resume_namedialog);
+    bind(L, bot, "settings_var", d_settings_var);
     bind(L, bot, "friend_add", d_friend_add);
     bind(L, bot, "resume_objdialog", d_resume_objdialog);
     bind(L, bot, "resume_stringdialog", d_resume_stringdialog);

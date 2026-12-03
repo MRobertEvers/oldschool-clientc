@@ -3983,29 +3983,30 @@ rs_cs2_root_script_id(struct CS2VM2_Thread* vm)
 }
 
 /*
- * Mirror an All Settings varbit write to the server.
+ * Mirror an All Settings var write to the server.
  *
- * Ten rows of this category are decided server-side and every one of them reads
- * a varbit the panel writes client-only, so without this they read whatever the
- * server last set and the panel's checkbox means nothing. See
- * `settings_mirror_varbit` in the header for why no packet in this revision
- * carries it and what is sent instead.
+ * Every row the panel applies itself writes account state the server keeps
+ * (a varbit on an ordinary server varp, or a whole varp), so without this the
+ * row reads whatever the server last set and is undone at the next login. See
+ * `settings_mirror_kind` in the header for what Jagex sends instead and why
+ * this is a control frame.
  *
  * The hub identifies itself: `%varbit9657 = <setting id>` is the first
- * statement of all four apply hubs, so the root frame at that moment IS a hub,
- * and every varbit write under that same root afterwards is this row's own. A
+ * statement of every apply hub, so the root frame at that moment IS a hub,
+ * and every var write under that same root afterwards is this row's own. A
  * list of hub script ids would say the same thing and would have to be kept in
  * step with the cache by hand.
  *
  * 9657 itself is not mirrored. It is the panel telling ITSELF which row is
  * being applied -- `%varbit9657` is read back by nothing on the server, and
- * sending it would spend a packet on a value with no server-side meaning.
+ * sending it would spend a frame on a value with no server-side meaning.
  */
 static void
 rs_cs2_settings_record_mirror(
     struct RS_CS2Host* host,
     struct CS2VM2_Thread* vm,
-    int varbit_id,
+    int kind,
+    int id,
     int value)
 {
     int root;
@@ -4016,19 +4017,20 @@ rs_cs2_settings_record_mirror(
     /* This native dropdown has its own apply script instead of announcing
      * itself through settings_last_changed. Mirror only its own enum; other
      * scripts' varbit writes remain outside this additional path. */
-    if( varbit_id == SAILING_CARGO_PRIVACY_VARBIT && vm && vm->frame_sp > 0 )
+    if( kind == RS_CS2_SETTINGS_MIRROR_VARBIT && id == SAILING_CARGO_PRIVACY_VARBIT && vm &&
+        vm->frame_sp > 0 )
     {
         struct CS2VM2_Frame* frame = vm->frames[vm->frame_sp - 1];
         if( frame && frame->script && frame->script->script_id == SAILING_CARGO_PRIVACY_SCRIPT )
         {
             if( SailingCargoPrivacy_Valid(value) )
-                RS_CS2Host_QueueSettingsMirror(host, varbit_id, value);
+                RS_CS2Host_QueueSettingsMirror(host, kind, id, value);
             return;
         }
     }
 
-    if( host->varbit_settings_last_changed > 0 &&
-        varbit_id == host->varbit_settings_last_changed )
+    if( kind == RS_CS2_SETTINGS_MIRROR_VARBIT && host->varbit_settings_last_changed > 0 &&
+        id == host->varbit_settings_last_changed )
     {
         host->settings_mirror_root_script = root;
         return;
@@ -4037,23 +4039,24 @@ rs_cs2_settings_record_mirror(
     if( root < 0 || root != host->settings_mirror_root_script )
         return;
 
-    RS_CS2Host_QueueSettingsMirror(host, varbit_id, value);
+    RS_CS2Host_QueueSettingsMirror(host, kind, id, value);
 }
 
 void
 RS_CS2Host_QueueSettingsMirror(
     struct RS_CS2Host* host,
-    int varbit_id,
+    int kind,
+    int id,
     int value)
 {
     int slot;
 
     assert(host);
-    if( varbit_id < 0 )
-        return;
+    assert(kind == RS_CS2_SETTINGS_MIRROR_VARBIT || kind == RS_CS2_SETTINGS_MIRROR_VARP);
+    assert(id >= 0);
 
     /*
-     * Coalesce on the varbit, rather than appending.
+     * Coalesce on the var, rather than appending.
      *
      * A row toggled twice before the queue drains is one value to send, not
      * two, and the LAST one is the answer -- the opposite of the settings
@@ -4062,7 +4065,7 @@ RS_CS2Host_QueueSettingsMirror(
      */
     for( slot = 0; slot < host->settings_mirror_count; slot++ )
     {
-        if( host->settings_mirror_varbit[slot] == varbit_id )
+        if( host->settings_mirror_kind[slot] == kind && host->settings_mirror_id[slot] == id )
         {
             host->settings_mirror_value[slot] = value;
             return;
@@ -4076,35 +4079,41 @@ RS_CS2Host_QueueSettingsMirror(
          * that row corrects; blocking the queue would strand every later one. */
         for( int i = 1; i < host->settings_mirror_count; i++ )
         {
-            host->settings_mirror_varbit[i - 1] = host->settings_mirror_varbit[i];
+            host->settings_mirror_kind[i - 1] = host->settings_mirror_kind[i];
+            host->settings_mirror_id[i - 1] = host->settings_mirror_id[i];
             host->settings_mirror_value[i - 1] = host->settings_mirror_value[i];
         }
         host->settings_mirror_count--;
     }
     slot = host->settings_mirror_count++;
-    host->settings_mirror_varbit[slot] = varbit_id;
+    host->settings_mirror_kind[slot] = kind;
+    host->settings_mirror_id[slot] = id;
     host->settings_mirror_value[slot] = value;
 }
 
 bool
 RS_CS2Host_TakeSettingsMirror(
     struct RS_CS2Host* host,
-    int* out_varbit_id,
+    int* out_kind,
+    int* out_id,
     int* out_value)
 {
     assert(host);
-    assert(out_varbit_id);
+    assert(out_kind);
+    assert(out_id);
     assert(out_value);
 
     if( host->settings_mirror_count <= 0 )
         return false;
 
-    *out_varbit_id = host->settings_mirror_varbit[0];
+    *out_kind = host->settings_mirror_kind[0];
+    *out_id = host->settings_mirror_id[0];
     *out_value = host->settings_mirror_value[0];
     host->settings_mirror_count--;
     for( int i = 0; i < host->settings_mirror_count; i++ )
     {
-        host->settings_mirror_varbit[i] = host->settings_mirror_varbit[i + 1];
+        host->settings_mirror_kind[i] = host->settings_mirror_kind[i + 1];
+        host->settings_mirror_id[i] = host->settings_mirror_id[i + 1];
         host->settings_mirror_value[i] = host->settings_mirror_value[i + 1];
     }
     return true;
@@ -4199,7 +4208,8 @@ rs_cs2_settings_apply_cargo_privacy(
     int value = frame->int_locals[1];
     if( !SailingCargoPrivacy_Valid(value) ) return;
     RS_CS2Host_ScriptWriteVarbit(host, SAILING_CARGO_PRIVACY_VARBIT, value);
-    RS_CS2Host_QueueSettingsMirror(host, SAILING_CARGO_PRIVACY_VARBIT, value);
+    RS_CS2Host_QueueSettingsMirror(
+        host, RS_CS2_SETTINGS_MIRROR_VARBIT, SAILING_CARGO_PRIVACY_VARBIT, value);
 }
 
 /*
@@ -4278,7 +4288,8 @@ rs_cs2_settings_apply_cargo_privacy_dropdown(
     if( !SailingCargoPrivacy_Valid(choice) )
         return;
     RS_CS2Host_ScriptWriteVarbit(host, SAILING_CARGO_PRIVACY_VARBIT, choice);
-    RS_CS2Host_QueueSettingsMirror(host, SAILING_CARGO_PRIVACY_VARBIT, choice);
+    RS_CS2Host_QueueSettingsMirror(
+        host, RS_CS2_SETTINGS_MIRROR_VARBIT, SAILING_CARGO_PRIVACY_VARBIT, choice);
 }
 
 /* Safe-area bounds (6220..6223, 6231): the canvas less the device's notch,
@@ -10703,6 +10714,9 @@ RS_CS2Host_Exec(
      * back announces nothing and the cascade stops on its own. Only a genuine
      * new value re-dispatches. */
     case CS2VM_HOST_REQUEST_POP_VAR:
+        rs_cs2_settings_record_mirror(
+            host, vm, RS_CS2_SETTINGS_MIRROR_VARP, request->u.POP_VAR.varp_id,
+            request->u.POP_VAR.value);
         RS_CS2Host_ScriptWriteVarp(
             host, request->u.POP_VAR.varp_id, request->u.POP_VAR.value);
         return CS2VM_EXECNO_OK;
@@ -10715,7 +10729,7 @@ RS_CS2Host_Exec(
             host, vm, request->u.POP_VARBIT.varbit_id,
             request->u.POP_VARBIT.value);
         rs_cs2_settings_record_mirror(
-            host, vm, request->u.POP_VARBIT.varbit_id,
+            host, vm, RS_CS2_SETTINGS_MIRROR_VARBIT, request->u.POP_VARBIT.varbit_id,
             request->u.POP_VARBIT.value);
         rs_cs2_settings_apply_client_layout(
             host, vm, request->u.POP_VARBIT.varbit_id,
@@ -13134,7 +13148,7 @@ RS_CS2Host_Exec(
     F(client_layout_mode) F(client_layout_dirty) F(script_settings_client_mode) \
     F(script_settings_client_apply) F(varbit_settings_last_changed) F(highlight) F(clientop) \
     F(overlay) F(settings_action_id) F(settings_action_value) F(settings_action_count) \
-    F(settings_mirror_varbit) F(settings_mirror_value) F(settings_mirror_count) \
+    F(settings_mirror_kind) F(settings_mirror_id) F(settings_mirror_value) F(settings_mirror_count) \
     F(settings_mirror_root_script) F(settings_colour_setting) F(settings_colour_varp) \
     F(settings_colour_count) F(script_settings_colour_click) F(script_settings_colour_get) \
     F(settings_colour_request) F(settings_colour_pending) F(settings_number_setting) \

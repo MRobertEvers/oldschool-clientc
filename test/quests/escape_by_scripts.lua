@@ -128,7 +128,8 @@ return {
 
         -- 5. A save from before the default (the marker unset, the setting 0)
         -- is given the setting once at login; a player's own 0 afterwards (the
-        -- All Settings toggle mirrors as `::setting 4681 0`) survives a relog.
+        -- All Settings toggle's write; `::setting 4681 0` makes it through the same
+        -- door, ToriRSServer_SettingsVarWrite) survives a relog.
         t.cheat("::setvar varp9857_keybinding_esc_default 0")
         t.cheat("::setting 4681 0")
         t.ticks(2)

@@ -10,6 +10,9 @@
 #include "app/app_internal.h"
 #include "boot_telemetry.h"
 #include "game/rs_server_state.h"
+#include "net/isaac.h"
+#include "net/rev/gameproto_revisions.h"
+#include "net/torirs_control.h"
 
 /* Private to this unit, declared up front so definition order is free. */
 static bool
@@ -77,6 +80,40 @@ App_SendCommand(
         app,
         net_out_client_cheat(app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), text));
     return true;
+}
+
+/* A game stream that can carry a client control frame: our login (the
+ * ToriRS subVersion, sent on every opcode_smart2 revision -- login_osrs.c)
+ * on a real connection, not the replay transport's recording. */
+bool
+App_ControlOnline(struct App const* app)
+{
+    struct ToriRS_Network const* net;
+
+    assert(app);
+    net = app->net;
+    return net && net->state == TORIRS_NET_GAME && net->rev && net->rev->opcode_smart2 &&
+           !net->rev->opcode_plaintext && net->random_out && !ToriRS_Network_IsReplay(net);
+}
+
+void
+App_SendControl(
+    struct App* app,
+    int type,
+    uint8_t const* payload,
+    int len)
+{
+    uint8_t frame[1 + TORIRS_CONTROL_HEADER_BYTES + TORIRS_CONTROL_CLIENT_PAYLOAD_MAX];
+    int n;
+
+    assert(app);
+    assert(App_ControlOnline(app));
+    assert(len >= 0);
+    assert(len <= TORIRS_CONTROL_CLIENT_PAYLOAD_MAX);
+    assert(len == 0 || payload);
+    n = torirs_control_client_frame((uint8_t)isaac_next(app->net->random_out), type, payload, len,
+                                    frame);
+    ToriRS_Network_SendRaw(app->net, frame, n);
 }
 
 /*
