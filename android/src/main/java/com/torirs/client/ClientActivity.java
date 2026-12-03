@@ -105,6 +105,11 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
     /** How long a navigation bar the system brought back stays before it is
      *  hidden again: long enough for a person who swiped it in to use it. */
     private static final long SYSTEM_BARS_REHIDE_MS = 2000;
+    /** How long a bar cover that GROWS waits before it is applied (API 30+):
+     *  long enough for the system's own re-hide after a keyboard or at boot. */
+    private static final long SYSTEM_BARS_SETTLE_MS = 250;
+    /** The cover waiting out SYSTEM_BARS_SETTLE_MS: left, top, right, bottom. */
+    private final int[] pendingBarCover = new int[4];
     /** The plugin edge tab; shown when the client asks. @see #showPluginTab. */
     private PluginTabView pluginTab;
     private boolean started;
@@ -311,7 +316,7 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
                     /* The bars actually shown (getInsets is 0 for a hidden
                      * one; the ignoring-visibility form is the stable one). */
                     android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-                    applySystemBarCover(bars.left, bars.top, bars.right, ime > 0 ? 0 : bars.bottom);
+                    settleSystemBarCover(bars.left, bars.top, bars.right, ime > 0 ? 0 : bars.bottom);
                     return insets;
                 }
             });
@@ -517,6 +522,45 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
         public void run()
         {
             measureSystemBarCover();
+        }
+    };
+
+    /*
+     * API 30+: the insets listener's cover, held back while it grows.
+     *
+     * The system reports bars for a single insets pass that it takes away
+     * again a few milliseconds later: at boot, before the immersive flags
+     * land (status 66 + navigation 132 on a Pixel 3a, then 0); and as the
+     * keyboard goes under gesture navigation, when the gesture bar it hid is
+     * reported for a moment before the system re-hides it (bottom 44, then 0,
+     * 17 ms apart; Android 12 emulator, 2026-12-03). Applied at once, each was
+     * a relayout of the whole client to a smaller surface and straight back.
+     * So a cover that grows waits SYSTEM_BARS_SETTLE_MS and is applied only
+     * if the bars are still there; one that shrinks or stays applies now.
+     */
+    private void settleSystemBarCover(int left, int top, int right, int bottom)
+    {
+        rootLayout.removeCallbacks(applyPendingBarCover);
+        if( left <= rootLayout.getPaddingLeft() && top <= rootLayout.getPaddingTop()
+                && right <= rootLayout.getPaddingRight() && bottom <= rootLayout.getPaddingBottom() )
+        {
+            applySystemBarCover(left, top, right, bottom);
+            return;
+        }
+        pendingBarCover[0] = left;
+        pendingBarCover[1] = top;
+        pendingBarCover[2] = right;
+        pendingBarCover[3] = bottom;
+        android.util.Log.i("torirs", "system bars cover wait " + left + "," + top + "," + right + "," + bottom);
+        rootLayout.postDelayed(applyPendingBarCover, SYSTEM_BARS_SETTLE_MS);
+    }
+
+    private final Runnable applyPendingBarCover = new Runnable()
+    {
+        @Override
+        public void run()
+        {
+            applySystemBarCover(pendingBarCover[0], pendingBarCover[1], pendingBarCover[2], pendingBarCover[3]);
         }
     };
 
