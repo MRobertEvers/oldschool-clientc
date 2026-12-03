@@ -520,7 +520,7 @@ struct NetTransport*
 NetTransport_NewWs(int default_port)
 {
     struct NetTransportWs* self = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*self));
-    self->base.vtable = &k_ws_vtable;
+    NetTransport_Init(&self->base, &k_ws_vtable);
     self->default_port = default_port > 0 ? default_port : 43594;
     self->last_status = TORIRS_NET_STATUS_DISCONNECTED;
     return &self->base;

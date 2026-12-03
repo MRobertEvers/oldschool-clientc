@@ -18277,6 +18277,19 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
     ToriRSServer_SendSetActiveWorld(player);
 
     /*
+     * 1a. The world menu's ops, shown. The client never resets its hide-ops
+     * itself (deob: Statics.field2218 / field4203 / field3892 are written only
+     * by HIDENPCOPS / HIDEOBJOPS / HIDELOCOPS), so the login states them, first
+     * thing on tick 0 -- every login in the 60 newest RSProx sessions, e.g.
+     * index 4696 [0]. Without it a client that last saw a cutscene's lock kept
+     * Examine-only npcs and locs (no bank) through a logout and a new login
+     * (live 2026-12-02, after a canoe ride cut by a lost link).
+     */
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDENPCOPS, 0);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDELOCOPS, 0);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDEOBJOPS, 0);
+
+    /*
      * 1b. Establish the local actor before any plugin-visible client state.
      *
      * UPDATE_STAT posts RuneLite StatChanged events synchronously while the
@@ -18442,6 +18455,9 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
             player->stat_level[stat],
             player->stat_xp_tenths[stat] / 10,
             player->stat_boosted[stat]);
+    /* The minimap shown, right after the stats as Jagex sends it (index 4696
+     * [0], every recent login); the restated half of the same lock as 1a. */
+    ToriRSServer_SendMinimapToggle(player, 0);
 
     /*
      * 4b. The varps a save brought back, in full.
@@ -18648,6 +18664,20 @@ world_resume_finish(struct ToriRSServerPlayer* player)
      * cannot be the state, which a reconnect is.
      */
     ToriRSServer_SendIfResyncV2(player);
+
+    /*
+     * The minimap and the world menu's ops, as the server last left them. A
+     * cutscene locks both (MINIMAP_TOGGLE 2, HIDE*OPS 1) and unlocks them at
+     * its end; a link lost inside the scene missed the unlock, and the client
+     * kept no minimap and no Talk-to / Open / Take for the rest of the
+     * session (the canoe ride, live 2026-12-02: the lock at [861], the unlock
+     * at [888] to a detached player, the re-attach at [922]). A scene still
+     * running at the re-attach is restated locked, and unlocks as usual.
+     */
+    ToriRSServer_SendMinimapToggle(player, player->minimap_toggle_sent);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDENPCOPS, player->hide_npc_ops_sent);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDELOCOPS, player->hide_loc_ops_sent);
+    ToriRSServer_SendHideOps(player, PKT_NAME_HIDEOBJOPS, player->hide_obj_ops_sent);
 
     /* `ResetClientVarCache` and every transmitted varp: a varp a script moved
      * back to zero while nobody was listening must reach zero here too. */

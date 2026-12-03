@@ -2,6 +2,7 @@
 #define PLATFORM_X_IO_H
 
 #include <asyncio.h>
+#include <stdbool.h>
 #include <rscache.h>
 
 #include "platform_io_budget.h"
@@ -181,6 +182,15 @@ void
 PlatformX_IO_SetWorkerThread(
     struct PlatformX_IO* px,
     struct ToriPlatform_WorkerThread* thread);
+
+/* The worker thread's IO channel's counters, into `out`: false while there is
+ * no channel (no thread given, a dat1 or JS5 executor, or no read has gone
+ * yet). A read of counters it keeps anyway: the client monitor's. */
+struct ToriPlatform_WorkerDecodeStats;
+bool
+PlatformX_IO_WorkerDecodeStats(
+    struct PlatformX_IO const* px,
+    struct ToriPlatform_WorkerDecodeStats* out);
 
 void
 PlatformX_IO_SetFrameSource(

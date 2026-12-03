@@ -29,6 +29,22 @@ ToriPlatformSDL2_Renderer_GL3_NewOs241Tfa(
 void
 ToriPlatformSDL2_Renderer_GL3_Free(struct ToriPlatformSDL2_Renderer_GL3* gl3);
 
+/**
+ * What the client monitor (perf/client_monitor.h) reads of the renderer, on
+ * the frame loop's thread, only while the Client Settings Status page is
+ * open: the GPU and driver strings (read the first time they are asked on a
+ * frame with the context current, then kept for the renderer's life; NULL
+ * before that) and the bytes of the GPU storage it made -- its vertex and
+ * index buffers and its world, sprite and font atlases -- from the capacities
+ * it keeps anyway. Compiled only with TORIRS_CLIENT_MONITOR.
+ */
+void
+ToriPlatformSDL2_Renderer_GL3_MonitorInfo(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3,
+    char const** out_gpu,
+    char const** out_version,
+    uint64_t* out_gpu_bytes);
+
 /** Point the renderer at a new canvas size (client resize). Only the GL
  *  viewport and the 2D ortho projection depend on it — the atlases, VBO pool
  *  and pose table are size-independent, so nothing is reallocated. No-op when

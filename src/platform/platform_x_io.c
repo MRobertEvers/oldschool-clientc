@@ -2442,6 +2442,19 @@ PlatformX_IO_SetWorkerThread(
         return;
     px->worker_thread = thread;
 }
+
+bool
+PlatformX_IO_WorkerDecodeStats(
+    struct PlatformX_IO const* px,
+    struct ToriPlatform_WorkerDecodeStats* out)
+{
+    assert(px);
+    assert(out);
+    if( !px->worker_decode )
+        return false;
+    *out = ToriPlatform_WorkerDecode_Stats(px->worker_decode);
+    return true;
+}
 #endif
 
 static int

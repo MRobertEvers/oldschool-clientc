@@ -278,7 +278,16 @@ struct ToriRS_PluginEngine
      * for focused harnesses; absence means no advertised capabilities. */
     int (*capability)(void* user, char const* name);
     bool (*script_invalidate)(void* user,char const* callback_name);
-    size_t (*memory_bytes)(void* user);
+    /** False: not measured (and *out_bytes 0). Optional: a host without it
+     *  measures nothing. */
+    bool (*memory_bytes)(void* user, uint64_t* out_bytes);
+    /* The client monitor (perf/client_monitor.h): arm or disarm it for one
+     * more or one fewer reader, take a sample, copy the frame history.
+     * Optional: a host without them answers UNSUPPORTED to monitor_arm, and a
+     * plugin that was refused never asks for the other two. */
+    void (*client_monitor_arm)(void* user, bool on);
+    void (*client_monitor)(void* user, struct ToriRS_ClientMonitor* out);
+    int (*client_frame_history)(void* user, uint32_t* out_work_us, uint32_t* out_interval_us, int capacity);
 
     bool (*scene_origin)(void* user, int* tile_x, int* tile_z);
     /** @see ToriRS_WorldApi::instance_zone. Optional: absent answers false. */
@@ -1171,6 +1180,9 @@ char const*
 PluginHost_Name(
     struct ToriRS_PluginHost const* host,
     int plugin_index);
+/** The plugin last told its page is shown (on_panel_shown), or -1. */
+int
+PluginHost_PanelShownPlugin(struct ToriRS_PluginHost const* host);
 /**
  * The plugin's human name: "Entity Highlighter", for the roster and the page
  * header.

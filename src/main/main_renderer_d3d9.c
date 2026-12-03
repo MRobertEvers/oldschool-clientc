@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "plugin/torirs_plugin_api.h"
 #if defined(TORIRS_HAVE_D3D9)
 /* The Direct3D 9 back end: ToriPlatformWin32_Renderer_D3D9 on the client's frame. */
 static int
@@ -165,6 +166,24 @@ d3d9_present_frame(
     }
 }
 
+#if TORIRS_CLIENT_MONITOR
+static void
+d3d9_monitor(
+    struct MainHost* host,
+    struct ClientMonitorHostSample* out)
+{
+    bool lost = false;
+
+    assert(host);
+    assert(host->renderer.d3d9);
+    assert(out);
+    ToriPlatformWin32_Renderer_D3D9_MonitorInfo(host->renderer.d3d9, &out->gpu, &out->gpu_version, &out->gpu_bytes, &lost);
+    out->context = lost ? TORIRS_MONITOR_CONTEXT_LOST : TORIRS_MONITOR_CONTEXT_LIVE;
+    out->gpu_state = out->gpu ? TORIRS_MONITOR_KNOWN : TORIRS_MONITOR_NOT_YET;
+    out->gpu_bytes_state = TORIRS_MONITOR_KNOWN;
+}
+#endif
+
 struct MainRendererBackend const MainRenderer_D3D9 = {
     .name = "d3d9",
     .kinds = TORIRS_RENDERER_KIND_BIT(TORIRS_RENDERER_KIND_D3D9) |
@@ -179,6 +198,7 @@ struct MainRendererBackend const MainRenderer_D3D9 = {
     .present_frame = d3d9_present_frame,
     .present_retained = NULL,
     .learn_held_frame = NULL,
+    .monitor = MAIN_RENDERER_MONITOR(d3d9_monitor),
 };
 
 #endif /* TORIRS_HAVE_D3D9 */

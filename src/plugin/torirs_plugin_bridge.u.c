@@ -72,14 +72,14 @@ int app_plugin_object_hit(void* user, int handle);
  * world-loaded seam, which runs long before the definition. */
 void app_plugin_objects_rebuild(struct App* app);
 
-static size_t
-app_plugin_memory_bytes(void* user)
+static bool
+app_plugin_memory_bytes(
+    void* user,
+    uint64_t* out_bytes)
 {
-    uint64_t bytes = 0;
     (void)user;
-    if( !PlatformMemory_FootprintBytes(&bytes) )
-        return 0;
-    return bytes > SIZE_MAX ? SIZE_MAX : (size_t)bytes;
+    assert(out_bytes);
+    return PlatformMemory_FootprintBytes(out_bytes);
 }
 
 /* The Actor fields both snapshots share (orientation, action seq,
@@ -1382,6 +1382,44 @@ app_plugin_frame_ms(void* user)
     assert(app);
     return FrameClockSerial_LastFrameMs(&app->frame_clock.serial);
 }
+
+#include "perf/client_monitor.h"
+#if TORIRS_CLIENT_MONITOR
+/* The client monitor (perf/client_monitor.h), for the Client Settings Status
+ * page: its frames are this App's frame clock's. */
+static void
+app_plugin_client_monitor_arm(
+    void* user,
+    bool on)
+{
+    (void)user;
+    (void)ClientMonitor_Arm(on);
+}
+
+static void
+app_plugin_client_monitor(
+    void* user,
+    struct ToriRS_ClientMonitor* out)
+{
+    struct App* app = (struct App*)user;
+    assert(app);
+    assert(out);
+    ClientMonitor_Sample(&app->frame_clock, out);
+}
+
+static int
+app_plugin_client_frame_history(
+    void* user,
+    uint32_t* out_work_us,
+    uint32_t* out_interval_us,
+    int capacity)
+{
+    struct App* app = (struct App*)user;
+    assert(app);
+    assert(ClientMonitor_Armed() > 0);
+    return FrameHistory_Copy(&app->frame_clock.frame_history, out_work_us, out_interval_us, capacity);
+}
+#endif
 
 static uint64_t
 app_plugin_frame_work_us(void* user)
@@ -9170,6 +9208,11 @@ app_plugin_engine(struct App* app)
     engine.capability = app_plugin_capability;
     engine.script_invalidate = app_script_invalidate;
     engine.memory_bytes = app_plugin_memory_bytes;
+#if TORIRS_CLIENT_MONITOR
+    engine.client_monitor_arm = app_plugin_client_monitor_arm;
+    engine.client_monitor = app_plugin_client_monitor;
+    engine.client_frame_history = app_plugin_client_frame_history;
+#endif
     engine.local_player = app_plugin_local_player;
     engine.scene_origin = app_plugin_scene_origin;
     engine.instance_zone = app_plugin_instance_zone;

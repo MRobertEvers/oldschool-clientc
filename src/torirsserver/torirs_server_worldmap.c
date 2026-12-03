@@ -80,12 +80,23 @@ enum
     TORIRSSERVER_WORLDMAP_TOGGLES_LAST = 4,
     TORIRSSERVER_WORLDMAP_TOGGLES_EVENTS = 1 << 1,
 
-    /* Ops 1..3 of the orb. Bit n arms op n; bit 0 is the op-less plain click,
-     * which the orb never uses. The close buttons get bit 0 as well as bit 1:
-     * the escape binding fires op 1, but whether the red X reaches the menu as
-     * an op row or as a bare click depends on what the cache gave it, and both
-     * shapes mean the same thing here. */
-    TORIRSSERVER_ORB_EVENTS = (1 << 1) | (1 << 2) | (1 << 3),
+    /* Ops 1..4 of the orb. Bit n arms op n; bit 0 is the op-less plain click,
+     * which the orb never uses. Op 4 is "Minimise Minimap" / "Restore
+     * Minimap" (proc 1700 `orbs_worldmap_setup_1700` names it from the
+     * minimap varbit); unarmed, the client never sent it. The close buttons
+     * get bit 0 as well as bit 1: the escape binding fires op 1, but whether
+     * the red X reaches the menu as an op row or as a bare click depends on
+     * what the cache gave it, and both shapes mean the same thing here. */
+    TORIRSSERVER_ORB_EVENTS = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4),
+
+    /* The minimap's minimised flag the orb's op 4 flips: `minimap_toggle`
+     * (varp1021 toplevel_temp bit 18) on the desktop gameframes, and
+     * `osm_minimap_toggle` (varp1054 bit 16) on the phone's. The client does
+     * the rest from its own scripts: `toplevel_resize_customise` folds the
+     * minimap away, proc 1700 moves the orb and swaps the op to "Restore",
+     * both on the carrier's transmit. */
+    TORIRSSERVER_VARBIT_MINIMAP_TOGGLE = 12986,
+    TORIRSSERVER_VARBIT_OSM_MINIMAP_TOGGLE = 6254,
     TORIRSSERVER_WORLDMAP_CLOSE_EVENTS = 0x1 | (1 << 1),
 };
 
@@ -280,6 +291,18 @@ ToriRSServer_WorldMapHandleButton(
 {
     if( uid == ToriRSServer_Ids()->com_orbs_worldmap || uid == ToriRSServer_Ids()->com_orbs_osm_worldmap )
     {
+        /* Op 4: Minimise / Restore Minimap. Not a map verb, so the map is
+         * left as it is. */
+        if( op == 4 )
+        {
+            int const varbit = uid == ToriRSServer_Ids()->com_orbs_osm_worldmap
+                                   ? TORIRSSERVER_VARBIT_OSM_MINIMAP_TOGGLE
+                                   : TORIRSSERVER_VARBIT_MINIMAP_TOGGLE;
+
+            ToriRSServer_VarbitSet(srv, varbit,
+                                   ToriRSServer_VarbitGet(srv->active_player, varbit) ? 0 : 1);
+            return 1;
+        }
         /* Every open verb toggles: clicking the orb with the map already up
          * closes it, which is what the reference does and what the orb's own
          * "Close Floating panel" op expects. Ops 2 and 3 are "floating" and

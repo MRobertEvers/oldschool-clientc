@@ -200,9 +200,10 @@ app_debug_overlay_init(struct App* app)
     /* No executor has been reported yet, and BUFFER is a real answer. */
     app->plugin_win->exec_logged_kind = -1;
 
-    /* The frame times the frame-time panel averages, emptied where the panel
-     * is made (they are the frame clock's: perf/frame_clock.h). */
-    FrameTimeRing_Reset(&app->frame_clock.frame_times);
+    /* The frame history the frame-time panel averages and the Client Settings
+     * chart draws, emptied with the App's other view state (it is the frame
+     * clock's: perf/frame_clock.h). */
+    FrameHistory_Reset(&app->frame_clock.frame_history);
     /* The side-apps' panels first in the chrome, in registration order
      * (app_tools.c): the frame-time panel's, then the loc editor's. */
     SideApps_BuildChrome(app->side_apps, app_side_app_host(app));

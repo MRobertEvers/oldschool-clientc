@@ -208,11 +208,21 @@ BAKE_PROFILING_SUFFIX =
 ifeq ($(BAKE_PROFILING),1)
 BAKE_PROFILING_SUFFIX = _bakeprof
 endif
+# TORIRS_CLIENT_MONITOR=0 compiles out the Client Settings Status section's
+# sample, its measuring twin and the on_panel_shown event
+# (src/perf/client_monitor.h); the page then shows one row saying so. On by
+# default, in every shipped lane: a closed page costs nothing either way. It
+# changes CFLAGS for every unit, so it owns its object directory suffix.
+TORIRS_CLIENT_MONITOR ?= 1
+CLIENT_MONITOR_SUFFIX =
+ifeq ($(TORIRS_CLIENT_MONITOR),0)
+CLIENT_MONITOR_SUFFIX = _nomon
+endif
 ifeq ($(OPT),1)
-OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CLIENT_MONITOR_SUFFIX)
 O_LEVEL = -O3
 else
-OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CLIENT_MONITOR_SUFFIX)
 O_LEVEL = $(PLATFORM_DEBUG_O_LEVEL)
 endif
 
@@ -487,6 +497,9 @@ CFLAGS += -DTASK_PROFILING=1
 endif
 ifeq ($(BAKE_PROFILING),1)
 CFLAGS += -DTORIRS_BAKE_PROFILING=1
+endif
+ifeq ($(TORIRS_CLIENT_MONITOR),0)
+CFLAGS += -DTORIRS_CLIENT_MONITOR=0
 endif
 
 # Just the two directories holding rsprot's headers, for the main build.
@@ -838,6 +851,7 @@ MAIN_SRCS = main.c \
 	main/main_pacing.c \
 	main/main_probe_boot.c \
 	main/main_renderer.c \
+	main/main_monitor.c \
 	main/main_renderer_d3d9.c \
 	main/main_renderer_gl3.c \
 	main/main_renderer_gles2.c \
@@ -1165,8 +1179,9 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/rs_sailing_hud.c \
 	game/rs_tile_highlight_watch.c \
 	game/rs_mouseover_report.c \
-	perf/frame_time_ring.c \
+	perf/frame_history.c \
 	perf/frame_clock.c \
+	perf/client_monitor.c \
 	perf/boot_pump_stats.c \
 	editor/editor_preview_camera.c \
 	editor/map_editor_ghost.c \
@@ -1721,7 +1736,7 @@ WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/
 	world/world_wire.c painters/painters_wire.c \
 	platform/platform_web_worker_io.c platform/platform_worker_io_exec.c platform/platform_map_keys.c \
 	platform/platform_worker_thread.c platform/platform_worker_host.c platform/platform_worker_decode.c \
-	platform/platform_worker_none.c taskworker/taskworker_worker_main.c
+	platform/platform_thread_stats.c platform/platform_worker_none.c taskworker/taskworker_worker_main.c
 # platform_worker_none.c: a worker has no worker to give. Its runner's provider
 # reaches the world map load (dat2_buildcache.c), whose client opens the world
 # map pair through TaskWorker_ClientChoose -> the threaded open -> the
@@ -2842,17 +2857,36 @@ test-editor-ghost: $(OBJ_DIR)
 		editor/editor_preview_camera.c $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_ghost_preview_test$(PLATFORM_EXE_SUFFIX)
 
-# Two small containers App used to hold inline: the frame-time ring, whose mean
-# is over the samples HELD and not over the ring, and the clientscript queue,
-# whose flush is RE-ENTRANT -- dispatching a held payload can push another, and
-# the array-and-count this replaced walked an array it was also being appended
-# to, losing entries and running others twice.
+# A small container App used to hold inline: the clientscript queue, whose
+# flush is RE-ENTRANT -- dispatching a held payload can push another, and the
+# array-and-count this replaced walked an array it was also being appended to,
+# losing entries and running others twice.
 .PHONY: test-clientscript-queue
 test-clientscript-queue: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_clientscript_queue_test$(PLATFORM_EXE_SUFFIX) \
 		game/test/rs_clientscript_queue_test.c game/rs_clientscript_queue.c \
-		perf/frame_time_ring.c $(TORIMEM_SRCS) $(LDFLAGS)
+		$(TORIMEM_SRCS) $(LDFLAGS)
 	./$(OBJ_DIR)/rs_clientscript_queue_test$(PLATFORM_EXE_SUFFIX)
+
+# The client monitor (perf/client_monitor.h): the transport's counting twin
+# swapped in by the first arm and out by the last, nothing counted or sampled
+# while disarmed, payload bytes counted across the ring's wrap, rates that say
+# NOT_YET rather than 0, and the sample's frame and ToriMem figures.
+.PHONY: test-client-monitor
+test-client-monitor: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/client_monitor_test$(PLATFORM_EXE_SUFFIX) \
+		perf/test/client_monitor_test.c perf/client_monitor.c perf/frame_history.c perf/frame_clock.c \
+		cmd/cmdring.c platform/platform_memory.c platform/platform_thread_stats.c $(TORIMEM_SRCS) $(LDFLAGS)
+	./$(OBJ_DIR)/client_monitor_test$(PLATFORM_EXE_SUFFIX)
+
+# The frame history (perf/frame_history.h): the mean over the frames HELD and
+# not over the ring, the newest across the wrap, the saturating store, the
+# intervals, the exact p99 and the histogram the Client Settings chart draws.
+.PHONY: test-frame-history
+test-frame-history: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/frame_history_test$(PLATFORM_EXE_SUFFIX) \
+		perf/test/frame_history_test.c perf/frame_history.c $(LDFLAGS)
+	./$(OBJ_DIR)/frame_history_test$(PLATFORM_EXE_SUFFIX)
 
 # Whether the server tick being applied is complete. A tick that never closes
 # freezes the picture on the last committed frame, one that closes early
@@ -3377,7 +3411,7 @@ test-render-skip: $(OBJ_DIR)
 .PHONY: test-frame-clock
 test-frame-clock: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/frame_clock_test$(PLATFORM_EXE_SUFFIX) \
-		perf/test/frame_clock_test.c perf/frame_clock.c perf/frame_time_ring.c $(LDFLAGS)
+		perf/test/frame_clock_test.c perf/frame_clock.c perf/frame_history.c $(LDFLAGS)
 	./$(OBJ_DIR)/frame_clock_test$(PLATFORM_EXE_SUFFIX)
 
 # The task pump's boot and busy-frame counts, and the pending flag the frame

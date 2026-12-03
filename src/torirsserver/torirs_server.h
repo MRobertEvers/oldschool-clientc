@@ -5310,6 +5310,16 @@ struct ToriRSServerPlayer
     int hpbar_boss_uid;
     int hpbar_boss_hold;
     int hpbar_boss_raised;
+    /* The last MINIMAP_TOGGLE and HIDENPCOPS / HIDELOCOPS / HIDEOBJOPS this
+     * player was sent (a cutscene's lock and unlock). A re-attach restates
+     * them: a scene that ended while the link was down sent its unlock to
+     * nobody, and the client kept no minimap and no npc or loc ops (the canoe
+     * ride, live 2026-12-02: locked [861], unlocked [888] while detached,
+     * re-attached [922]). */
+    int minimap_toggle_sent;
+    int hide_npc_ops_sent;
+    int hide_loc_ops_sent;
+    int hide_obj_ops_sent;
     /* The held reading's npc was a boss (`hpbar_last_*` above). */
     int hpbar_last_boss;
     /* The npc uid the open panel last read, 0 for none, and whether a script

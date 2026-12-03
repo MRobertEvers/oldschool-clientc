@@ -1074,6 +1074,10 @@ struct TRSPK_Renderer_ES3
     float projection_2d[16];
     struct TRSPK_Atlas ui_sprite_atlas;
     GLuint ui_sprite_atlas_texture;
+    /* The client monitor's GPU strings, read once with the context current
+     * (TRSPK_Renderer_ES3_MonitorInfo); "" until then. */
+    char monitor_gpu[64];
+    char monitor_version[64];
     bool ui_sprite_atlas_allocated;
     struct ES3UISpriteSlot ui_sprite_slots[ES3_UI_SPRITE_CAP];
     struct ES3UISpriteVariant ui_variants[ES3_UI_VARIANT_CAP];

@@ -1,4 +1,8 @@
 #include "main/main_internal.h"
+#include "plugin/torirs_plugin_api.h"
+#if defined(TORIRS_HAVE_WEBGL2)
+#include <emscripten/html5.h>
+#endif
 #if defined(TORIRS_HAVE_WEBGL2)
 /* The WebGL 2 back end: ToriPlatformWeb_Renderer_WebGL2 on the client's frame. */
 static int
@@ -184,6 +188,33 @@ webgl2_learn_held_frame(struct MainHost* host)
     }
 }
 
+#if TORIRS_CLIENT_MONITOR
+/* The unmasked GPU name, read once (MainMonitor_WebGLUnmasked). */
+static char g_webgl2_unmasked[64];
+
+static void
+webgl2_monitor(
+    struct MainHost* host,
+    struct ClientMonitorHostSample* out)
+{
+    assert(host);
+    assert(host->renderer.webgl2);
+    assert(out);
+    ToriPlatformWeb_Renderer_WebGL2_MonitorInfo(host->renderer.webgl2, &out->gpu, &out->gpu_version, &out->gpu_bytes);
+    /* The browser's own answer, read when asked: a lost context is one the
+     * page has been told it lost. */
+    out->context = emscripten_is_webgl_context_lost(emscripten_webgl_get_current_context())
+                       ? TORIRS_MONITOR_CONTEXT_LOST
+                       : TORIRS_MONITOR_CONTEXT_LIVE;
+    /* A browser's GL_RENDERER is "WebKit WebGL"; the GPU's own name comes
+     * only through WEBGL_debug_renderer_info, where the browser exposes it. */
+    if( out->gpu && main_monitor_webgl_unmasked(g_webgl2_unmasked, sizeof(g_webgl2_unmasked)) )
+        out->gpu = g_webgl2_unmasked;
+    out->gpu_state = out->gpu ? TORIRS_MONITOR_KNOWN : TORIRS_MONITOR_NOT_YET;
+    out->gpu_bytes_state = TORIRS_MONITOR_KNOWN;
+}
+#endif
+
 struct MainRendererBackend const MainRenderer_WebGL2 = {
     .name = "webgl2",
     .kinds = TORIRS_RENDERER_KIND_BIT(TORIRS_RENDERER_KIND_WEBGL2) |
@@ -198,6 +229,7 @@ struct MainRendererBackend const MainRenderer_WebGL2 = {
     .present_frame = webgl2_present_frame,
     .present_retained = NULL,
     .learn_held_frame = webgl2_learn_held_frame,
+    .monitor = MAIN_RENDERER_MONITOR(webgl2_monitor),
 };
 
 #endif /* TORIRS_HAVE_WEBGL2 */
