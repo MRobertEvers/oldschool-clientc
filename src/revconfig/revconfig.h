@@ -323,6 +323,7 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_DEBUG,
     RCFIELD_MEMORY_DEBUG_WIDGETS,
     RCFIELD_MEMORY_DEBUG_PRIMS,
+    RCFIELD_MEMORY_MODEL_SCRATCH,
     RCFIELD_ROLE_MATCH,
     /* [role:…] derive=<fact>[(<argument>)] -- rides UITreeRoleTable.fallback
      * instead of a match= chain. @see revconfig_parse_role_derive. */
@@ -1789,6 +1790,12 @@ struct RevConfigMemoryItem
     int debug;
     int debug_widgets;
     int debug_prims;
+    /** INI: model_scratch= -- the most vertices one model may have and still
+     *  be drawn: 2048, 4096, 8192 or 16384, the scene's per-model scratch tier
+     *  (ToriDraw_SceneNew's ScratchBufferSize; its arrays and the face sorter
+     *  scale with it). The revision's own limit: the 2004 client projects into
+     *  4096-entry arrays (Model.vertexScreenX), OldSchool needs 16384. */
+    int model_scratch;
     uint8_t has_heap_mb;
     uint8_t has_heap_mb_webgl1;
     uint8_t has_heap_mb_min;
@@ -1805,6 +1812,7 @@ struct RevConfigMemoryItem
     uint8_t has_debug;
     uint8_t has_debug_widgets;
     uint8_t has_debug_prims;
+    uint8_t has_model_scratch;
 };
 
 /* A revision has fourteen sidebar tabs at most so far; 32 leaves room without

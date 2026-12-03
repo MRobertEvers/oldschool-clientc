@@ -68,6 +68,9 @@ debug=1                 ; 0 = no developer chrome at all: no dev overlay (frame-
                         ;   debug side-apps; its buffers below must then be 0
 debug_widgets=4096      ; the developer chrome's widget slots and display list, as
 debug_prims=16384       ;   chrome_widgets/chrome_prims are the plugin window's; > 0 with debug=1
+model_scratch=16384     ; the most vertices one model may have and still be drawn: 2048, 4096,
+                        ;   8192 or 16384 (the scene's per-model scratch; its sorter scales with
+                        ;   it). The 2004 client's own limit is 4096 (Model.vertexScreenX)
 ```
 
 This is the one section with no "undeclared means absent": a heap has no absent

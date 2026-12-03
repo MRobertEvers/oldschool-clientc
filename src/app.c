@@ -810,9 +810,18 @@ App_Init(
      * under 1%% occupancy; the CSR form scales with max_faces (~1MB) and its
      * per-model passes are windowed to the model's depth span, so the draw
      * cost stays proportional to the model like the dense path. */
-    app->scene = ToriDraw_SceneNew(
-        TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER,
-        TORIDRAW_SCRATCH_BUFFER_VERYHIGH_16K);
+    /* The per-model scratch tier is the revision's ([memory] model_scratch):
+     * the most vertices one model may have and still be drawn. */
+    {
+        int const ms = app->revconfig_profile.memory.model_scratch;
+        enum ToriDraw_ScratchBufferSize const tier =
+            ms <= 2048 ? TORIDRAW_SCRATCH_BUFFER_LOW_2K
+            : ms <= 4096 ? TORIDRAW_SCRATCH_BUFFER_MED_4K
+            : ms <= 8192 ? TORIDRAW_SCRATCH_BUFFER_HIGH_8K
+                         : TORIDRAW_SCRATCH_BUFFER_VERYHIGH_16K;
+        app->scene = ToriDraw_SceneNew(
+            TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER, tier);
+    }
     assert(app->scene);
     /* Once each, not once a frame: the outline/shadow LRU inside a renderer is
      * only worth having if it survives the frame that filled it. */

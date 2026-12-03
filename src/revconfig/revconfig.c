@@ -1018,6 +1018,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_DEBUG_WIDGETS";
     case RCFIELD_MEMORY_DEBUG_PRIMS:
         return "RCFIELD_MEMORY_DEBUG_PRIMS";
+    case RCFIELD_MEMORY_MODEL_SCRATCH:
+        return "RCFIELD_MEMORY_MODEL_SCRATCH";
     case RCFIELD_CAMERA_WHEEL_STEP:
         return "RCFIELD_CAMERA_WHEEL_STEP";
     case RCFIELD_CAMERA_ZOOM_CLOSEST:
@@ -2228,6 +2230,17 @@ revconfig_item_apply_memory_field(
     else if( kind == RCFIELD_MEMORY_DEBUG_PRIMS )
         (void)memory_parse_count(
             "debug_prims", value, 1 << 20, &memory->debug_prims, &memory->has_debug_prims);
+    else if( kind == RCFIELD_MEMORY_MODEL_SCRATCH )
+    {
+        if( strcmp(value, "2048") == 0 || strcmp(value, "4096") == 0 || strcmp(value, "8192") == 0 ||
+            strcmp(value, "16384") == 0 )
+        {
+            memory->model_scratch = atoi(value);
+            memory->has_model_scratch = 1;
+        }
+        else
+            TORIRS_ERR("revconfig: [memory] model_scratch must be 2048, 4096, 8192 or 16384, got '%s'\n", value);
+    }
 }
 
 static void

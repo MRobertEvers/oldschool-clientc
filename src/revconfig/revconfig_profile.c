@@ -309,6 +309,11 @@ profile_merge_memory(
         dst->debug_prims = src->debug_prims;
         dst->has_debug_prims = 1;
     }
+    if( src->has_model_scratch )
+    {
+        dst->model_scratch = src->model_scratch;
+        dst->has_model_scratch = 1;
+    }
 }
 
 void
@@ -318,7 +323,7 @@ RevConfigProfile_RequireMemory(
     char const* cache_ini)
 {
     struct RevConfigMemoryItem const* memory;
-    char const* missing[16];
+    char const* missing[17];
     int count = 0;
 
     assert(profile);
@@ -355,6 +360,8 @@ RevConfigProfile_RequireMemory(
         missing[count++] = "debug_widgets";
     if( !memory->has_debug_prims )
         missing[count++] = "debug_prims";
+    if( !memory->has_model_scratch )
+        missing[count++] = "model_scratch";
     if( count == 0 )
     {
         /* Debug off means its buffers are 0, and on means they are not: a
