@@ -278,7 +278,9 @@ struct ToriRS_PluginEngine
      * for focused harnesses; absence means no advertised capabilities. */
     int (*capability)(void* user, char const* name);
     bool (*script_invalidate)(void* user,char const* callback_name);
-    size_t (*memory_bytes)(void* user);
+    /** False: not measured (and *out_bytes 0). Optional: a host without it
+     *  measures nothing. */
+    bool (*memory_bytes)(void* user, uint64_t* out_bytes);
     /* The client monitor (perf/client_monitor.h): arm or disarm it for one
      * more or one fewer reader, take a sample, copy the frame history.
      * Optional: a host without them answers UNSUPPORTED to monitor_arm, and a

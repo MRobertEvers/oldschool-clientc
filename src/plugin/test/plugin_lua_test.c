@@ -1075,8 +1075,8 @@ static bool counters_config_get_color(struct ToriRS_Api* api, char const* key, u
 }
 static uint64_t counters_work_us(struct ToriRS_Api* api)
 { (void)api; return 4000; }
-static size_t counters_memory_bytes(struct ToriRS_Api* api)
-{ (void)api; return (size_t)128u * 1024u * 1024u; }
+static bool counters_memory_bytes(struct ToriRS_Api* api, uint64_t* out)
+{ (void)api; *out = (uint64_t)128u * 1024u * 1024u; return true; }
 /* The renderer drawing, and nothing else: the plugin asks for no other
  * display setting. */
 static bool counters_display_get(struct ToriRS_Api* api, int setting, int* value, int* min, int* max)

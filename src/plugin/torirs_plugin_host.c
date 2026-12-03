@@ -6557,19 +6557,23 @@ plugin_v2_capability(
            host->engine.capability(host->engine.user, name) != 0;
 }
 
-static size_t
+static bool
 plugin_v2_memory_bytes(
     void* user,
-    struct PluginContext* context)
+    struct PluginContext* context,
+    uint64_t* out_bytes)
 {
     struct ToriRS_PluginHost* host = user;
     assert(host);
     assert(context);
     assert(context->host == host);
+    assert(out_bytes);
     (void)context;
-    return host->engine.memory_bytes
-               ? host->engine.memory_bytes(host->engine.user)
-               : 0;
+    *out_bytes = 0;
+    /* A host with no footprint read measured nothing: said so, not as 0. */
+    if( !host->engine.memory_bytes )
+        return false;
+    return host->engine.memory_bytes(host->engine.user, out_bytes);
 }
 
 static uint64_t

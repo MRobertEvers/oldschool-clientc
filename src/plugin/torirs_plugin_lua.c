@@ -2690,7 +2690,8 @@ static int lua_client_feature_set(lua_State* L) { struct ToriRS_Api* a=lua_curre
 static int lua_client_world_cycle(lua_State* L) { struct ToriRS_Api* a=lua_current_api(L);lua_pushinteger(L,lua_client(L)->world_cycle(a));return 1; }
 static int lua_client_datestamp(lua_State* L) { struct ToriRS_Api* a=lua_current_api(L);char out[64];if(!lua_client(L)->datestamp(a,out,sizeof(out))){lua_pushnil(L);return 1;}lua_pushstring(L,out);return 1; }
 static int lua_client_setting_color(lua_State* L) { struct ToriRS_Api* a=lua_current_api(L);lua_pushinteger(L,lua_client(L)->setting_color(a,(int)luaL_checkinteger(L,1),(uint32_t)luaL_optinteger(L,2,0)));return 1; }
-static int lua_client_memory_bytes(lua_State* L) { struct ToriRS_Api* a=lua_current_api(L);lua_pushinteger(L,(lua_Integer)lua_client(L)->memory_bytes(a));return 1; }
+/* nil when not measured: never a 0 standing in for "no figure". */
+static int lua_client_memory_bytes(lua_State* L) { struct ToriRS_Api* a=lua_current_api(L);uint64_t bytes=0;if(!lua_client(L)->memory_bytes(a,&bytes)){lua_pushnil(L);return 1;}lua_pushinteger(L,(lua_Integer)bytes);return 1; }
 static int
 lua_client_disable_self(lua_State* L)
 {

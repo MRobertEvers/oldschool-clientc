@@ -225,6 +225,14 @@ return { id = 'performance-behavior', on_start = function(host)
     frame({now_ms=2000,drawn_frames=60})
     next_fence()
     assert(text('memory')=='Memory: 2.00 GiB', 'a gibibyte figure carries two decimals')
+    -- A lane that measures nothing says so: nil is never shown as 0.
+    memory=nil
+    frame({now_ms=3100,drawn_frames=120})
+    next_fence()
+    assert(text('memory')=='Memory: not measured', 'an unmeasured footprint reads "not measured", got '..tostring(text('memory')))
+    memory=2*1024*1024*1024
+    frame({now_ms=4200,drawn_frames=180})
+    next_fence()
 
     P.bound=false
     frame({now_ms=2020,drawn_frames=61})

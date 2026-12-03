@@ -1015,7 +1015,11 @@ static struct NetTransportVTable const k_embed_vtable = {
 struct ToriRSServerEmbed*
 NetTransport_TestClock(struct NetTransport* t, unsigned long long now)
 {
-    if( !t || t->vtable != &k_embed_vtable ) return NULL;
+    assert(t);
+    /* A socket transport has no test clock: that is an answer, not a
+     * violation. "There is no transport" is the caller's to know. */
+    if( t->vtable != &k_embed_vtable )
+        return NULL;
     struct NetTransportEmbed* self = (struct NetTransportEmbed*)t;
     self->test_clock = 1;
     self->test_now = now;
@@ -1096,7 +1100,10 @@ NetTransport_NewEmbed(int default_port, char const* rev_name)
 struct ToriRSServerEmbed*
 NetTransport_TestClock(struct NetTransport* t, unsigned long long now)
 {
-    (void)t; (void)now;
+    assert(t);
+    (void)t;
+    (void)now;
+    /* No embed transport exists in this build: no test clock. */
     return NULL;
 }
 

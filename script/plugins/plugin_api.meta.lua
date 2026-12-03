@@ -442,7 +442,7 @@ warn = nil
 ---@field world_cycle fun(): integer
 ---@field datestamp fun(): string?
 ---@field setting_color fun(varp_id: integer, fallback?: integer): integer
----@field memory_bytes fun(): integer
+---@field memory_bytes fun(): integer? The process's memory footprint; nil when it was not measured.
 ---@field disable_self fun(reason: string)
 ---@field open_url fun(url: string): boolean, torirs.ResultName LinkBrowser.browse: an http(s) url (<= 500 printable bytes, else 'invalid') to the player's browser (desktop browser, the browser lane's window.open, an Android intent) at the frame's end; 'unsupported' on a headless/replay lane or in a draw callback, 'conflict' while one is already waiting this frame.
 ---@field worldmap_jump fun(tile_x: integer, tile_z: integer, level?: integer): boolean, torirs.ResultName WorldMap.setWorldMapPositionTarget: glide the open world map to an absolute tile; 'unsupported' while the map is closed, 'not_found' when the area shown does not cover it.

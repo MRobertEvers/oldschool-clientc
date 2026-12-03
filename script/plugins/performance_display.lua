@@ -75,7 +75,7 @@ local sample_started_ms = nil
 local sample_frames = 0
 local sample_drawn_at_start = 0
 local sampled_fps = 0
-local sampled_memory = 0
+local sampled_memory = nil
 -- nil until the host names one: before the first renderer starts there is
 -- nothing drawing, and "unknown" says that where a blank would not.
 local sampled_renderer = nil
@@ -112,7 +112,8 @@ local function renderer_name(api)
 end
 
 local function format_memory(bytes)
-    if bytes <= 0 then return "unavailable" end
+    -- nil: not measured on this lane. Never shown as 0.
+    if bytes == nil then return "not measured" end
     if bytes >= 1024 * 1024 * 1024 then
         return string.format("%.2f GiB", bytes / (1024 * 1024 * 1024))
     end
@@ -271,7 +272,7 @@ function plugin.on_stop(api)
     sample_started_ms = nil
     sample_frames = 0
     sampled_fps = 0
-    sampled_memory = 0
+    sampled_memory = nil
     sampled_renderer = nil
     recent = {}
     recent_written = 0

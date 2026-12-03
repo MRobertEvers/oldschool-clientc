@@ -242,7 +242,7 @@ frame_input(struct MainHost* host, struct MainFrame* f)
             {
                 if( !ContentTest_Enabled() )
                     PluginDrive_OnDemandHandOver(
-                        NetTransport_TestClock(host->sock, on_demand_world_clock()), &host->bus);
+                        host->sock ? NetTransport_TestClock(host->sock, on_demand_world_clock()) : NULL, &host->bus);
                 PluginDrive_FrameBoundary();
             }
             /* Once per iteration, before any frame work: this is the sample

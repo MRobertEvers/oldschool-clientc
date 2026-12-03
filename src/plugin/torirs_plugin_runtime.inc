@@ -1993,12 +1993,14 @@ v2_client_setting_color(
                : fallback;
 }
 
-static size_t
-v2_client_memory_bytes(struct ToriRS_Api* api)
+static bool
+v2_client_memory_bytes(
+    struct ToriRS_Api* api,
+    uint64_t* out_bytes)
 {
     struct PluginV2Runtime* runtime = v2_runtime(api);
     return plugin_v2_memory_bytes(
-        runtime->context->host, runtime->context);
+        runtime->context->host, runtime->context, out_bytes);
 }
 
 static void

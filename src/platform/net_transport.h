@@ -72,7 +72,9 @@ NetTransport_Free(struct NetTransport* t)
         t->vtable->free_(t);
 }
 
-/* Explicit test clock; only works for the in-process transport. */
+/* Explicit test clock: the in-process transport's server, or NULL for any
+ * other kind. `t` must be a transport: a client with none (no net) asks
+ * nothing. */
 struct ToriRSServerEmbed;
 struct ToriRSServerEmbed* NetTransport_TestClock(struct NetTransport* t, unsigned long long now);
 

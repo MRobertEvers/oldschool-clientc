@@ -1515,7 +1515,12 @@ struct ToriRS_ClientApi
         struct ToriRS_Api* api,
         int varp_id,
         uint32_t fallback);
-    size_t (*memory_bytes)(struct ToriRS_Api* api);
+    /** The client process's memory footprint into `out_bytes`. False when it
+     *  was not measured -- the platform has no figure, or the read failed --
+     *  and `out_bytes` is then 0, which is not an answer to show. */
+    bool (*memory_bytes)(
+        struct ToriRS_Api* api,
+        uint64_t* out_bytes);
     void (*disable_self)(
         struct ToriRS_Api* api,
         char const* reason);

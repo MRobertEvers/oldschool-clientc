@@ -72,14 +72,14 @@ int app_plugin_object_hit(void* user, int handle);
  * world-loaded seam, which runs long before the definition. */
 void app_plugin_objects_rebuild(struct App* app);
 
-static size_t
-app_plugin_memory_bytes(void* user)
+static bool
+app_plugin_memory_bytes(
+    void* user,
+    uint64_t* out_bytes)
 {
-    uint64_t bytes = 0;
     (void)user;
-    if( !PlatformMemory_FootprintBytes(&bytes) )
-        return 0;
-    return bytes > SIZE_MAX ? SIZE_MAX : (size_t)bytes;
+    assert(out_bytes);
+    return PlatformMemory_FootprintBytes(out_bytes);
 }
 
 /* The Actor fields both snapshots share (orientation, action seq,
