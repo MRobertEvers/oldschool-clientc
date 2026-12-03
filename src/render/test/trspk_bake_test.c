@@ -427,6 +427,21 @@ test_budget_never_collapses(void)
     CHECK(trspk_world_build_slice_us(&f.build, 20000u) == f.build.prep_floor_us,
         "stage on a heavy frame: %llu", (unsigned long long)trspk_world_build_slice_us(&f.build, 20000u));
     CHECK(f.build.prep_floor_us >= 2000u, "floor %llu", (unsigned long long)f.build.prep_floor_us);
+    /* The same stage once the swap waits on it alone (sent): a frame already
+     * twice the target is a slow device's, whose floor never bakes a region
+     * by the swap deadline -- it gets prep_stage_wait_us. */
+    CHECK(trspk_world_build_stage_wait_slice_us(&f.build, 20000u) == f.build.prep_stage_wait_us,
+        "sent stage on a heavy frame: %llu", (unsigned long long)trspk_world_build_stage_wait_slice_us(&f.build, 20000u));
+    CHECK(f.build.prep_stage_wait_us > f.build.prep_inplace_us, "stage wait %llu",
+        (unsigned long long)f.build.prep_stage_wait_us);
+    /* A frame under twice the target (a fast device) keeps the plain slice. */
+    f.build.frame_elapsed_us = 1000u;
+    CHECK(trspk_world_build_stage_wait_slice_us(&f.build, 2000u) == trspk_world_build_slice_us(&f.build, 2000u),
+        "sent stage on a light frame: %llu", (unsigned long long)trspk_world_build_stage_wait_slice_us(&f.build, 2000u));
+    f.build.frame_elapsed_us = f.build.prep_target_us;
+    CHECK(trspk_world_build_stage_wait_slice_us(&f.build, f.build.prep_target_us - 1u) ==
+              trspk_world_build_slice_us(&f.build, f.build.prep_target_us - 1u),
+        "just under twice the target keeps the plain slice");
     fake_free(&f);
 }
 

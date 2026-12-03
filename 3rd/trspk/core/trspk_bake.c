@@ -1239,8 +1239,12 @@ trspk_bake_frame(
         else
         {
             uint64_t const now_us = bake->backend.now_us(bake->backend.ctx);
-            uint64_t const slice_us =
-                trspk_world_build_slice_us(build, now_us > render_start_us ? now_us - render_start_us : 0u);
+            uint64_t const render_us = now_us > render_start_us ? now_us - render_start_us : 0u;
+            /* A sent stage is all the swap waits for: on a slow device's
+             * frame it gets prep_stage_wait_us, not the floor
+             * (trspk_world_build_stage_wait_slice_us). */
+            uint64_t const slice_us = stage_ready ? trspk_world_build_stage_wait_slice_us(build, render_us)
+                                                  : trspk_world_build_slice_us(build, render_us);
             budget.deadline_us = now_us + slice_us;
             trspk_bake_prof_budget(slice_us);
         }

@@ -145,6 +145,10 @@ struct TRSPK_WorldBuild
     /* The drawn build has records left: nothing else can be drawn in their
      * place, so the bake takes this much of the frame. */
     uint64_t prep_inplace_us;
+    /* A SENT stage is all a swap waits for, on a frame whose own work is
+     * already twice prep_target_us (a slow device): the bake takes this much
+     * of the frame (trspk_world_build_stage_wait_slice_us). */
+    uint64_t prep_stage_wait_us;
     uint64_t frame_elapsed_us;
 };
 
@@ -386,6 +390,28 @@ trspk_world_build_has_work(const struct TRSPK_WorldBuild* build);
  * slice; prep_inplace_us while the drawn build has records left. */
 uint64_t
 trspk_world_build_slice_us(
+    const struct TRSPK_WorldBuild* build,
+    uint64_t render_us);
+
+/*
+ * The slice for a frame on which a SENT stage -- every add arrived, the job's
+ * tasks done -- is all the swap waits for: trspk_world_build_slice_us, but on
+ * a frame whose own work is already twice prep_target_us, at least
+ * prep_stage_wait_us (25 ms).
+ *
+ * On such a device the plain slice is the 2 ms floor, and the floor cannot
+ * bake a region before the job's swap deadline: the Moto X (Krait, GLES2)
+ * bakes ~60 records a ms (19,461 in 351 ms, BAKE_PROFILING), so a staged
+ * region of 17,800-31,400 records wanted 150-260 frames of 2 ms at ~20 fps,
+ * and 14 of 14 staged swaps took the 3 s deadline unprepared and finished
+ * on the replace path (2026-12-03, logcat_A5/A6). With 25 ms the same stages
+ * were prepared 0.5-0.9 s after their tasks ended. A fast device never has
+ * such a frame, so its frames are untouched; on a slow one the frames of
+ * the wait grow by the slice, instead of the new region waiting out the
+ * deadline and then baking in place.
+ */
+uint64_t
+trspk_world_build_stage_wait_slice_us(
     const struct TRSPK_WorldBuild* build,
     uint64_t render_us);
 

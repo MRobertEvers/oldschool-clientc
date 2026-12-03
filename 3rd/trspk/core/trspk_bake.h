@@ -37,7 +37,10 @@
  *   rebuild, first build, a renderer or a scene that cannot stage) or a stage
  *   swapped in before it was baked -- what it lacks is missing from the
  *   screen, and nothing else can be shown in its place, so it gets
- *   prep_inplace_us (10 ms) a frame.
+ *   prep_inplace_us (10 ms) a frame. A SENT stage -- all the swap waits for --
+ *   on a frame whose own work is already twice prep_target_us (a slow
+ *   device, where the floor could never bake a region before the job's swap
+ *   deadline) gets prep_stage_wait_us (25 ms): trspk_world_build_stage_wait_slice_us.
  *
  * TWO PATHS, by what the build is:
  *

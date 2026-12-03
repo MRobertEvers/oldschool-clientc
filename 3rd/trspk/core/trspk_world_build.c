@@ -57,6 +57,7 @@ trspk_world_build_init_common(
         prep_slice_us && prep_slice_us[0] ? strtoull(prep_slice_us, NULL, 0) : default_slice_us;
     build->prep_floor_us = 2000u;
     build->prep_inplace_us = 10000u;
+    build->prep_stage_wait_us = 25000u;
 }
 
 void
@@ -627,6 +628,19 @@ trspk_world_build_slice_us(
     if( slice_us > build->prep_slice_us )
         slice_us = build->prep_slice_us;
     return slice_us;
+}
+
+uint64_t
+trspk_world_build_stage_wait_slice_us(
+    const struct TRSPK_WorldBuild* build,
+    uint64_t render_us)
+{
+    uint64_t slice_us;
+    assert(build);
+    slice_us = trspk_world_build_slice_us(build, render_us);
+    if( build->frame_elapsed_us + render_us < 2u * build->prep_target_us )
+        return slice_us;
+    return slice_us > build->prep_stage_wait_us ? slice_us : build->prep_stage_wait_us;
 }
 
 /* ---- announced animation tracks ----------------------------------------- */
