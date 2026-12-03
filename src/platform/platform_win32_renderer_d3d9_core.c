@@ -4640,7 +4640,11 @@ d3d9_ensure_static_batch_vbo(
     if( !renderer->device )
         return true;
 
-    capacity = batch->gpu_page_capacity ? batch->gpu_page_capacity : 4u;
+    /* A first buffer is the claim exactly: a side's pages are claimed whole
+     * before it bakes (d3d9_world_side_claim_pages), so doubling from 4
+     * only made Civitas's 140 pages a 256-page (512 MB) buffer. A buffer
+     * that has to grow still doubles: the side is kept across builds. */
+    capacity = batch->gpu_page_capacity ? batch->gpu_page_capacity : required_pages;
     while( capacity < required_pages )
     {
         if( capacity > D3D9_BATCH_PAGE_LIMIT / 2u )
@@ -7005,26 +7009,21 @@ d3d9_bake_stage_prepared(
     renderer->stage_prepared_said = true;
 }
 
-/* The retired (or cancelled) stage's CPU chunks and its side's vertex buffer.
- * Its side's pages were invalidated when its build was dropped; the buffer is
- * made again, at the size then claimed, by the first upload that needs it
- * (d3d9_static_pages_ensure). */
+/* The retired (or cancelled) stage's CPU chunks. Its side's pages were
+ * invalidated when its build was dropped; its vertex buffer is KEPT, and the
+ * next stage on this side uploads into it (d3d9_static_pages_ensure makes it
+ * anew only when that stage claims more pages than it holds).
+ *
+ * Releasing it here (738d2fece) made every rebuild free one DEFAULT-pool
+ * buffer of up to 512 MB and create the next: on Windows 11 (AMD Radeon
+ * 8060S, measured 2026-12-02) the swap frame's Present then waited 30-98 ms,
+ * growing over the session, against 9-24 ms with the buffer kept. */
 static void
 d3d9_bake_stage_release(void* ctx)
 {
     struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
-    struct D3D9StaticBatch* side;
     trspk_world_build_stage_release(&renderer->build);
     d3d9_world_sides_sync(renderer);
-    side = &renderer->static_batches[1u - renderer->world_side];
-    if( side->gpu_vbo )
-    {
-        if( renderer->device )
-            IDirect3DDevice9_SetStreamSource(renderer->device, 0u, NULL, 0u, 0u);
-        IDirect3DVertexBuffer9_Release(side->gpu_vbo);
-        side->gpu_vbo = NULL;
-    }
-    side->gpu_page_capacity = 0u;
 }
 
 static void
