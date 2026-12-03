@@ -1738,10 +1738,14 @@ app_plugin_panel_sync(struct App* app)
          * only other way back is knowing that the pressed Manage stone reopens
          * the roster. A registered semantic page is its own destination and
          * does not get one -- its stone is the way in and out. */
+        /* Said in words, never "< Plugins": the in-canvas chrome draws its
+         * text in the cache's fonts, where a `<` opens a markup tag and one
+         * never closed swallows the rest of the line -- that label drew as an
+         * empty button under Fullscreen on every phone (2026-12-03). */
         if( !on_page && app_plugin_editor_page(app) < 0 )
         {
             g_plugin_back_widget =
-                ToriRSChrome_Button(&app->plugin_win->ui, app->plugin_win->panel, "< Plugins");
+                ToriRSChrome_Button(&app->plugin_win->ui, app->plugin_win->panel, "Back to plugins");
             ToriRSChrome_Separator(&app->plugin_win->ui, app->plugin_win->panel);
         }
 

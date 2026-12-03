@@ -433,6 +433,31 @@ row_index(char const* id)
     return -1;
 }
 
+/*
+ * Every row on the page says what it is: a control or a reading has its
+ * label, a heading or a sentence its text, and no string holds a `<` -- the
+ * in-canvas chrome draws in the cache's fonts, where `<` opens a markup tag
+ * and swallows the rest of the line, which is how an unlabelled empty button
+ * reached every phone (2026-12-03). A custom well draws itself and is exempt.
+ */
+static void
+check_rows_say_what_they_are(char const* when)
+{
+    for( int i = 0; i < fake.row_count; i++ )
+    {
+        struct FakeRow const* r = &fake.rows[i];
+        char message[160];
+        bool const labelled = r->kind == TORIRS_PANEL_TOGGLE || r->kind == TORIRS_PANEL_SELECT ||
+                              r->kind == TORIRS_PANEL_KEY_VALUE || r->kind == TORIRS_PANEL_PROGRESS;
+        if( r->kind == TORIRS_PANEL_CUSTOM )
+            continue;
+        snprintf(message, sizeof(message), "%s: row '%s' says what it is", when, r->id);
+        CHECK(labelled ? r->label[0] != '\0' : r->text[0] != '\0', message);
+        snprintf(message, sizeof(message), "%s: row '%s' holds no markup", when, r->id);
+        CHECK(!strchr(r->label, '<') && !strchr(r->text, '<'), message);
+    }
+}
+
 static void
 key_sequence(char* out, size_t out_size)
 {
@@ -797,6 +822,29 @@ main(void)
     CHECK(row && row->value == 1, "the GLES2 painter offers it too, and it reads back on");
     toggle(state, "dual_core", 0);
     CHECK(fake.display[TORIRS_DISPLAY_DUAL_CORE] == 0, "and turns off");
+    check_rows_say_what_they_are("a painter drawing");
+
+    /* A row that goes takes its control with it: the renderer falls back to
+     * Software and the page has one row fewer, no Dual-core control and no
+     * gap where it was -- the Renderer row is followed by what followed
+     * Dual-core. */
+    {
+        int const with = fake.row_count;
+        int const at = row_index("dual_core");
+        char before_id[TORIRS_PLUGIN_WIDGET_ID_MAX];
+        char after_id[TORIRS_PLUGIN_WIDGET_ID_MAX];
+        CHECK(at > 0 && at + 1 < fake.row_count, "Dual-core sits between two rows");
+        snprintf(before_id, sizeof(before_id), "%s", fake.rows[at - 1].id);
+        snprintf(after_id, sizeof(after_id), "%s", fake.rows[at + 1].id);
+        fake.display[TORIRS_DISPLAY_RENDERER_ACTIVE] = TORIRS_RENDERER_SOFTWARE;
+        frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+        build_page(state, TORIRS_PANEL_VIEW_PAGE);
+        CHECK(!fake_row("dual_core") && fake.row_count == with - 1,
+            "the painter gone, its Dual-core row is gone and nothing stands in for it");
+        CHECK(row_index(after_id) == row_index(before_id) + 1,
+            "the rows either side of it close up");
+        check_rows_say_what_they_are("Software drawing");
+    }
 
     /* ------------------------------------------------------- Telemetry */
 
@@ -821,12 +869,14 @@ main(void)
     row = fake_row("tel_heaviest");
     CHECK(row && strcmp(row->text, "telemetry 0.25 us") == 0, "and so is the heaviest row");
     CHECK(fake.row_count <= 48, "the page stays inside the host's 48 controls");
+    check_rows_say_what_they_are("telemetry on");
     toggle(state, "tel_master", 0);
     CHECK(fake.telemetry_sets == 1 && !fake.telemetry_on, "the toggle turns the master off");
     frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
     build_page(state, TORIRS_PANEL_VIEW_PAGE);
     row = fake_row("tel_cost");
     CHECK(row && strcmp(row->text, "off") == 0, "and the cost row says off");
+    check_rows_say_what_they_are("telemetry off");
     toggle(state, "tel_master", 1);
     CHECK(fake.telemetry_on, "and on again");
 

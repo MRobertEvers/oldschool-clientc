@@ -391,7 +391,8 @@ retained chrome's own rows, presented as the in-canvas chrome draws them
 the tick/cross switch right-aligned in its 24px hit box. Everything left of
 the switch opens the row; the switch toggles it; a locked row is all action.
 The settings page keeps its staged form and `Save` / `Revert`, and carries a
-`< Plugins` button back to the roster on every executor; while such a page is
+`Back to plugins` button back to the roster on every executor (in words: a
+`<` opens a markup tag in the in-canvas chrome's fonts and swallows the label); while such a page is
 up the rail keeps Manage Plugins pressed, since the page is reached from it.
 
 The authored 1x metrics are shared with
