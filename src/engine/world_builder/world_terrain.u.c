@@ -314,51 +314,10 @@ world_terrain_apply_floor(
                     }
                 }
 
+                /* The id only: what it means is resolved where it is read
+                 * (world_terrain_overlay_resolve). */
                 if( overlay_flotype )
-                {
-                    overlaymap_set_tile_rgb(
-                        builder->overlaymap,
-                        offset_x,
-                        offset_z,
-                        level,
-                        (uint32_t)overlay_flotype->rgb_color);
-                    {
-                        struct OverlaymapTile* omap_tile =
-                            overlaymap_get_tile(builder->overlaymap, offset_x, offset_z, level);
-                        omap_tile->secondary_rgb_color = overlay_flotype->secondary_rgb_color;
-                    }
-
-                    /* An overlay naming an HD-only texture falls back to its own colour —
-                     * SceneBuilder gates on textureLoader.isSd exactly here. Without the
-                     * gate the 643 desert path renders the HD rock texture instead of its
-                     * smooth brown. */
-                    if( overlay_flotype->texture != -1 &&
-                        WorldAssets_TextureIsSd(&builder->assets, overlay_flotype->texture) )
-                    {
-                        int texture_avg_hsl16 = palette_rgb_to_hsl16(overlay_flotype->rgb_color);
-                        struct ToriRS_Texture* gc_texture =
-                            WorldAssets_Texture(&builder->assets, overlay_flotype->texture);
-                        if( gc_texture && gc_texture->average_hsl != 0 )
-                            texture_avg_hsl16 = gc_texture->average_hsl;
-                        overlaymap_set_tile_texture(
-                            builder->overlaymap,
-                            offset_x,
-                            offset_z,
-                            level,
-                            (int16_t)overlay_flotype->texture,
-                            (uint16_t)texture_avg_hsl16);
-                    }
-
-                    if( overlay_flotype->secondary_rgb_color > 0 )
-                    {
-                        overlaymap_set_tile_minimap(
-                            builder->overlaymap,
-                            offset_x,
-                            offset_z,
-                            level,
-                            (uint32_t)overlay_flotype->secondary_rgb_color);
-                    }
-                }
+                    overlaymap_set_overlay(builder->overlaymap, offset_x, offset_z, level, overlay_id);
 
                 if( underlay_id != -1 || overlay_id != -1 )
                 {
@@ -573,6 +532,50 @@ WorldBuilder_RebuildInstanceZoneTerrain(
  * produced nothing. Shared by the bake's loop and the EDIT layout's remesh,
  * so a remeshed tile is the tile the bake would have made.
  */
+/*
+ * A tile's overlay as the terrain pass reads it, from the flotype the build
+ * recorded (overlaymap_set_overlay): its colour, its minimap colour, and its
+ * texture with that texture's average -- exactly what the fill used to store
+ * per cell.
+ */
+static void
+world_terrain_overlay_resolve(
+    struct WorldBuilder* builder,
+    int overlay_id,
+    struct OverlaymapTile* out)
+{
+    struct ToriRS_Flotype* overlay_flotype;
+
+    overlaymap_tile_init(out);
+    if( overlay_id < 0 )
+        return;
+    overlay_flotype = WorldAssets_Flotype(&builder->assets, overlay_id);
+    if( !overlay_flotype )
+        return;
+    out->active = true;
+    out->rgb_color = (uint32_t)overlay_flotype->rgb_color;
+    out->secondary_rgb_color = overlay_flotype->secondary_rgb_color;
+
+    /* An overlay naming an HD-only texture falls back to its own colour --
+     * SceneBuilder gates on textureLoader.isSd exactly here. Without the
+     * gate the 643 desert path renders the HD rock texture instead of its
+     * smooth brown. */
+    if( overlay_flotype->texture != -1 &&
+        WorldAssets_TextureIsSd(&builder->assets, overlay_flotype->texture) )
+    {
+        int texture_avg_hsl16 = palette_rgb_to_hsl16(overlay_flotype->rgb_color);
+        struct ToriRS_Texture* gc_texture =
+            WorldAssets_Texture(&builder->assets, overlay_flotype->texture);
+        if( gc_texture && gc_texture->average_hsl != 0 )
+            texture_avg_hsl16 = gc_texture->average_hsl;
+        out->texture_id = (int16_t)overlay_flotype->texture;
+        out->texture_avg_hsl16 = (uint16_t)texture_avg_hsl16;
+    }
+
+    if( overlay_flotype->secondary_rgb_color > 0 )
+        out->minimap_rgb_color = (uint32_t)overlay_flotype->secondary_rgb_color;
+}
+
 static int
 world_terrain_build_tile(
     struct WorldBuilder* builder,
@@ -589,8 +592,11 @@ world_terrain_build_tile(
     if( !shape_tile || !shape_tile->active )
         return 0;
 
-    struct OverlaymapTile* overlay_tile =
-        overlaymap_get_tile(builder->overlaymap, x, z, level);
+    struct OverlaymapTile overlay_resolved;
+    struct OverlaymapTile* const overlay_tile = &overlay_resolved;
+
+    world_terrain_overlay_resolve(
+        builder, overlaymap_overlay(builder->overlaymap, x, z, level), &overlay_resolved);
 
     int height_sw = heightmap_get(world->heightmap, x, z, level);
     int height_se = heightmap_get(world->heightmap, x + 1, z, level);

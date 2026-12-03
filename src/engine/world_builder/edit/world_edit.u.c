@@ -820,17 +820,6 @@ world_edit_unstash_maps(
 
 /* overlaymap.c's init_tile: the state an untouched overlay cell starts in. */
 static void
-we_overlay_tile_reset(struct OverlaymapTile* tile)
-{
-    memset(tile, 0, sizeof(*tile));
-    tile->minimap_rgb_color = UINT32_MAX;
-    tile->rgb_color = UINT32_MAX;
-    tile->secondary_rgb_color = -1;
-    tile->texture_id = -1;
-    tile->texture_avg_hsl16 = UINT16_MAX;
-}
-
-static void
 world_edit_tile_set(
     struct WorldBuilder* builder,
     int scene_x,
@@ -898,7 +887,7 @@ world_edit_tile_set(
         /* Back to what a fresh build map holds, then the bake's own per-tile
          * apply: it only ever writes what the floor states. */
         blendmap_set_underlay_rgb(builder->blendmap, scene_x, scene_z, level, 0);
-        we_overlay_tile_reset(overlaymap_get_tile(builder->overlaymap, scene_x, scene_z, level));
+        overlaymap_clear(builder->overlaymap, scene_x, scene_z, level);
         *terrain_shape_map_get_tile(builder->terrain_shapemap, scene_x, scene_z, level) =
             (struct TerrainShapeMapTile){ 0 };
         world_terrain_apply_floor(
@@ -1628,30 +1617,30 @@ we_merge_pair(
                           heightmap_get_center(world->heightmap, a->x, a->z, a->level);
 
     /* A side not being relit still lends its BASE normals: borrow them. */
-    if( !a_victim && !dm->normals )
+    if( !a_victim && !ToriDraw_ModelColdRead(dm)->normals )
     {
         sharelight_ensure_normals(dm);
         we_loan_note(loan, a->element_id);
     }
-    if( !b_victim && !adjacent_dm->normals )
+    if( !b_victim && !ToriDraw_ModelColdRead(adjacent_dm)->normals )
     {
         sharelight_ensure_normals(adjacent_dm);
         we_loan_note(loan, b->element_id);
     }
     sharelight_ensure_normals(dm);
     sharelight_ensure_normals(adjacent_dm);
-    assert(dm->normals);
-    assert(dm->merged_normals);
-    assert(adjacent_dm->merged_normals);
+    assert(ToriDraw_ModelColdRead(dm)->normals);
+    assert(ToriDraw_ModelColdRead(dm)->merged_normals);
+    assert(ToriDraw_ModelColdRead(adjacent_dm)->merged_normals);
 
     we_merge_normals_sided(
         &builder->slh,
         dm,
-        dm->normals->vertex_normals,
-        dm->merged_normals->vertex_normals,
+        ToriDraw_ModelColdRead(dm)->normals->vertex_normals,
+        ToriDraw_ModelColdRead(dm)->merged_normals->vertex_normals,
         adjacent_dm,
-        adjacent_dm->normals->vertex_normals,
-        adjacent_dm->merged_normals->vertex_normals,
+        ToriDraw_ModelColdRead(adjacent_dm)->normals->vertex_normals,
+        ToriDraw_ModelColdRead(adjacent_dm)->merged_normals->vertex_normals,
         check_offset_x,
         check_offset_height,
         check_offset_z,
@@ -1727,8 +1716,8 @@ we_apply_share_light(
 
     if( !dm || !ToriDraw_ModelIsLightable(dm) )
         return;
-    assert(dm->normals);
-    assert(dm->merged_normals);
+    assert(ToriDraw_ModelColdRead(dm)->normals);
+    assert(ToriDraw_ModelColdRead(dm)->merged_normals);
     p = ToriDraw_LightSceneProfile();
     light_ambient = p->ambient + rec->v[2];
     light_attenuation = p->attenuation + rec->v[3];
@@ -1739,8 +1728,8 @@ we_apply_share_light(
         dm->face_colors_a,
         dm->face_colors_b,
         dm->face_colors_c,
-        dm->merged_normals->vertex_normals,
-        dm->normals->face_normals,
+        ToriDraw_ModelColdRead(dm)->merged_normals->vertex_normals,
+        ToriDraw_ModelColdRead(dm)->normals->face_normals,
         dm->face_indices_a,
         dm->face_indices_b,
         dm->face_indices_c,
