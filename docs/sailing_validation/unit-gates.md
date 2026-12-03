@@ -98,11 +98,11 @@ FAIL: far sealed dest: box10_rect declines rather than half-walking (world/test/
 3 failure(s)
 ```
 
-**Diagnosis.** collision_nearest_opts_from_model() in src/engine/world_builder/collision_map.c fills range, max_dist and rank_by_rect_distance in every arm but never writes out->unbounded. Callers that declare `struct CollisionNearestOpts` on the stack and do not set the field themselves read indeterminate memory. All three failures are exactly the 'the click declines' cases that a non-zero unbounded flips into a route.
+**Diagnosis.** collision_nearest_opts_from_model() in src/world/map/collision_map.c fills range, max_dist and rank_by_rect_distance in every arm but never writes out->unbounded. Callers that declare `struct CollisionNearestOpts` on the stack and do not set the field themselves read indeterminate memory. All three failures are exactly the 'the click declines' cases that a non-zero unbounded flips into a route.
 
 **Proof.** Private probe /tmp/sailing-final-gates/probe/probe.c (compiled against the tree's own collision_map.c + features.c, no repo source edited): poisoning the opts struct with 0xAB before the call yields unbounded=-1414812757 and len=2 for the sealed 3x3 destination; memset-zeroing the same struct yields unbounded=0 and len=-1. test-world also passes at OPT=0 (make -C src OPT=0 EMBED_SERVER=1 test-world, exit 0, 'All tests passed.') and fails at OPT=1 - the signature of an uninitialised read, not a logic change.
 
-**Not a sailing regression.** The defect is in committed code: `git show HEAD:src/engine/world_builder/collision_map.c` has the same function with no `unbounded` write, and collision_map.c is clean in the working tree (git status reports no modification). It is NOT introduced by the uncommitted sailing work. The last commit to touch collision_map.c, d2ebd63f2 'sailing: footprint reads ops 8/9 as size, exact-angle AABB', only ADDS collision_map_set_water and does not touch this function.
+**Not a sailing regression.** The defect is in committed code: `git show HEAD:src/world/map/collision_map.c` has the same function with no `unbounded` write, and collision_map.c is clean in the working tree (git status reports no modification). It is NOT introduced by the uncommitted sailing work. The last commit to touch collision_map.c, d2ebd63f2 'sailing: footprint reads ops 8/9 as size, exact-angle AABB', only ADDS collision_map_set_water and does not touch this function.
 
 **Production reach** (this is not a test-only defect):
 
@@ -162,7 +162,7 @@ this gate.
 | production | `src/engine/cache_provider.c` | `34b0b1c4ff8e8ae7ee156ca7dc7c15de95df3f36e4ab94feb68e4aab046758bc` |
 | production | `src/engine/dat2/dat2_buildcache.c` | `443eb6cacd0ae7ace88cae50fa1a8a6efb0459bbc47c8413d282242f9395ac4e` |
 | production | `src/engine/torirs_types.c` | `9fba9a458e1dafc40d5de31b0a9e52b94eae4d13c3b88ec0185f2ca89880763f` |
-| production | `src/engine/world_builder/heightmap.c` | `ac5e8c5c5b70a935d2123d4c608d45ec7026cc42e7f2ca73e317655dbff27e40` |
+| production | `src/world/map/heightmap.c` | `ac5e8c5c5b70a935d2123d4c608d45ec7026cc42e7f2ca73e317655dbff27e40` |
 | production | `src/engine/world_builder/task_world_load.c` | `1fb3eacd82affe4378f4975efe270939cb06f74d0220d768ddf2ec68dcf632b0` |
 | production | `src/engine/world_builder/world_builder.c` | `1199419e9a642800e582304d3be7a041e78bb17b65cf1c3f385f910d08026d8a` |
 | production | `src/net/rev/gameproto_parse.c` | `433d1404b82f74032848547c9f59f11b43c245eaa206d4070118f170b70f98c1` |
@@ -200,9 +200,9 @@ this gate.
 | role | file | sha256 |
 |---|---|---|
 | test | `src/world/test/wev_population_test.c` | `808e210d58e550aa21ae36410e55b76bac4f547e3f024ec1051bfbb625a108b4` |
-| production | `src/engine/world_builder/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
-| production | `src/engine/world_builder/heightmap.c` | `ac5e8c5c5b70a935d2123d4c608d45ec7026cc42e7f2ca73e317655dbff27e40` |
-| production | `src/engine/world_builder/minimap.c` | `137dc3bc296e6945cf7365d5c7dc58d344d1e0edd2dc1fe0b45b10b3e564488c` |
+| production | `src/world/map/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
+| production | `src/world/map/heightmap.c` | `ac5e8c5c5b70a935d2123d4c608d45ec7026cc42e7f2ca73e317655dbff27e40` |
+| production | `src/world/map/minimap.c` | `137dc3bc296e6945cf7365d5c7dc58d344d1e0edd2dc1fe0b45b10b3e564488c` |
 | production | `src/features/features.c` | `8555d8325bab11b1955dd919194ed4fc08a6cdf977c5f526523a43c916310e65` |
 | production | `src/painters/painters.c` | `b0743db585f2060fe20667a9d44a98fbf0f5003bd045cf2841c474eb0d8a51d4` |
 | production | `src/painters/scene_occluders.c` | `d47b72cfb36e6d0500b9ed2c014278dbdcef8bb40a5bf9c251bd91f9616c2d2a` |
@@ -257,9 +257,9 @@ this gate.
 | role | file | sha256 |
 |---|---|---|
 | test | `src/render/test/pick_level_test.c` | `7a24f23dd871d96f140d60ed4bfb6ccfae3d10033893e778b8d16383576e0a0a` |
-| production | `src/engine/world_builder/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
-| production | `src/engine/world_builder/heightmap.c` | `ac5e8c5c5b70a935d2123d4c608d45ec7026cc42e7f2ca73e317655dbff27e40` |
-| production | `src/engine/world_builder/minimap.c` | `137dc3bc296e6945cf7365d5c7dc58d344d1e0edd2dc1fe0b45b10b3e564488c` |
+| production | `src/world/map/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
+| production | `src/world/map/heightmap.c` | `ac5e8c5c5b70a935d2123d4c608d45ec7026cc42e7f2ca73e317655dbff27e40` |
+| production | `src/world/map/minimap.c` | `137dc3bc296e6945cf7365d5c7dc58d344d1e0edd2dc1fe0b45b10b3e564488c` |
 | production | `src/features/features.c` | `8555d8325bab11b1955dd919194ed4fc08a6cdf977c5f526523a43c916310e65` |
 | production | `src/painters/painters.c` | `b0743db585f2060fe20667a9d44a98fbf0f5003bd045cf2841c474eb0d8a51d4` |
 | production | `src/painters/scene_occluders.c` | `d47b72cfb36e6d0500b9ed2c014278dbdcef8bb40a5bf9c251bd91f9616c2d2a` |
@@ -370,7 +370,7 @@ this gate.
 | test | `src/torirsserver/test/sailing_collision_test.c` | `68002a674cc06a385ef5618538dacd9e1f75a00da21b119cacae08e9bd84be60` |
 | production | `3rd/toridraw/graphics/shared_tables.c` | `995ff3dcdd210d057bd8de22a19702980cd46a960a0ceb1ae79e20ecb7b600c3` |
 | production | `3rd/toridraw/toridraw_math.c` | `5ddc930d99e535dfba7553e24fe0c4c4161f36c777638cd72f7a3176ff9eec1f` |
-| production | `src/engine/world_builder/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
+| production | `src/world/map/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
 | production | `src/features/features.c` | `8555d8325bab11b1955dd919194ed4fc08a6cdf977c5f526523a43c916310e65` |
 | production | `src/torirsserver/torirs_server_loc_ops.c` | `62fa29f0fdbd7a29b8f4596867d23180b40050726cfbade018d5944cf7eb0689` |
 | production | `src/torirsserver/torirs_server_mapinstance.c` | `211a517247c5d7e29261a0a42c352aa441528ae84ff53bb70664489bce773ed5` |
@@ -555,9 +555,9 @@ this gate.
 | test | `src/world/test/world_test_route.c` | `d84e759fd9004b66bd8f0b6ea261b881c233fd8ce7d70293aa2725a8f385eb21` |
 | test | `src/world/test/world_test_sim.c` | `b07cee5ad38826072fa88f9f8693119dd0e70f73874883c0ce551a2311a23a8c` |
 | test | `src/world/test/world_test_unit.c` | `7df9aaea14d42eea48f1ef8f4a95e3808ec041f3d5144196af8c98d05d302f42` |
-| production | `src/engine/world_builder/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
-| production | `src/engine/world_builder/heightmap.c` | `ac5e8c5c5b70a935d2123d4c608d45ec7026cc42e7f2ca73e317655dbff27e40` |
-| production | `src/engine/world_builder/minimap.c` | `137dc3bc296e6945cf7365d5c7dc58d344d1e0edd2dc1fe0b45b10b3e564488c` |
+| production | `src/world/map/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
+| production | `src/world/map/heightmap.c` | `ac5e8c5c5b70a935d2123d4c608d45ec7026cc42e7f2ca73e317655dbff27e40` |
+| production | `src/world/map/minimap.c` | `137dc3bc296e6945cf7365d5c7dc58d344d1e0edd2dc1fe0b45b10b3e564488c` |
 | production | `src/features/features.c` | `8555d8325bab11b1955dd919194ed4fc08a6cdf977c5f526523a43c916310e65` |
 | production | `src/painters/painters.c` | `b0743db585f2060fe20667a9d44a98fbf0f5003bd045cf2841c474eb0d8a51d4` |
 | production | `src/painters/scene_occluders.c` | `d47b72cfb36e6d0500b9ed2c014278dbdcef8bb40a5bf9c251bd91f9616c2d2a` |
@@ -575,7 +575,7 @@ this gate.
 |---|---|---|
 | test | `src/torirsserver/test/embed_test.c` | `28b36e3ce9d9660f1de269051461aa1a1b7162282be9f8d7b66d8dd986c30e07` |
 | production | `src/cmd/cmdbus.c` | `042bd84b3f8c7c5ccc3de54ae2bab0433f43f6a312d3376ed6a7cf977f2768a7` |
-| production | `src/engine/world_builder/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
+| production | `src/world/map/collision_map.c` | `b18fd644502fe4fe2ea5a41e00413519b3b1304240d5798dfa3f2e4d58ded974` |
 | production | `src/net/bitbuffer.c` | `9938cfda6c8442ac3e45c76d6540b6e1c1cf11b7b10565800fb90409f405d29c` |
 | production | `src/net/jbase37.c` | `a38c5128a8cef1abd681eee10b585ae0ec4a0643b79b99909ea204ba1f6ad124` |
 | production | `src/net/net.c` | `0876dfac87137a7e3ee0c63db44b09c3abd671d6c763da1a7b6f34a02c2b8c2e` |
@@ -639,7 +639,7 @@ The earlier run's three route failures (`world_test_route.c:131/186/217`) are
 gone: exit 0, `All tests passed.`, at `OPT=1`, which is the configuration that
 used to fail. The cause named in the failure analysis above has been corrected
 in the tree — `collision_nearest_opts_from_model` in
-`src/engine/world_builder/collision_map.c` now writes `out->unbounded = 0` in
+`src/world/map/collision_map.c` now writes `out->unbounded = 0` in
 **every** arm (three assignments, at lines 975, 989 and 1000, under a comment
 saying every arm writes every field). `git diff --stat` on that file shows the
 six added lines. `src/world/entity_pathing.c:280`, the client entity-pathing

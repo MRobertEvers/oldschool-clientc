@@ -2,7 +2,7 @@
 #define WORLD_CONTOUR_GROUND_U_C
 
 #include "contour_ground.h"
-#include "heightmap.h"
+#include "world/map/heightmap.h"
 #include "toridraw_model_transform.h"
 #include "world_builder.h"
 

@@ -14,7 +14,7 @@
 #include "app/app_editor_campath.h"
 #include "app/app_record_thumbs.h"
 #include "perf/frame_stats.h"
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 #include "editor/builder/builder_panels.h"
 #include "editor/builder/builder_shell.h"
 #include "editor/editor_derive.h"

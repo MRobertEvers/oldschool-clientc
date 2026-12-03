@@ -1,7 +1,7 @@
 #include "occluder_buildmap.h"
 #include "mem/torirs_mem.h"
 
-#include "heightmap.h"
+#include "world/map/heightmap.h"
 #include "painters/scene_occluders.h"
 
 #include <assert.h>

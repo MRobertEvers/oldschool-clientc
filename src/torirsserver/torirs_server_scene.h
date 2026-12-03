@@ -7,7 +7,7 @@
  * Until now the mock walked the player through walls, because it had no idea
  * where the walls were — the client loads the map squares, the server did not.
  * It loads the same ones, out of the same cache, and builds the same
- * CollisionMap the client builds (src/engine/world_builder/collision_map.c is
+ * CollisionMap the client builds (src/world/map/collision_map.c is
  * linked here rather than reimplemented, so a route the server computes and a
  * route the client would have computed cannot drift).
  *
@@ -23,7 +23,7 @@
 #include "torirs_server_cap.h"
 #include <stdint.h>
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 #include "torirs_server_mapinstance.h"
 
 struct CollisionMap;

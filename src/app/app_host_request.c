@@ -8,6 +8,7 @@
  */
 
 #include "app/app_internal.h"
+#include "render/minimap_bake.h"
 #include "torirs_viewport_letterbox.h"
 
 int

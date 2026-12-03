@@ -167,7 +167,7 @@ Repo: `~/Documents/git_repos/xrsps-typescript`
 ## 6. Modern server decision (locked)
 
 **Keep the convergent model already in**
-[`src/engine/world_builder/collision_map.c`](../src/engine/world_builder/collision_map.c):
+[`src/world/map/collision_map.c`](../src/world/map/collision_map.c):
 
 1. Dual-tile wall stamp in `collision_map_wall_apply`.
 2. Destination-only `collision_map_can_step_*` / `can_travel_typed`.

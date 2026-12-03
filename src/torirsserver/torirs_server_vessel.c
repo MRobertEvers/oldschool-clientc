@@ -28,7 +28,7 @@
 #include "mem/torirs_mem.h"
 #include "torirs_server_vessel.h"
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 #include "torirs_server.h"
 #include "torirs_server_content.h"
 #include "torirs_server_mapinstance.h"

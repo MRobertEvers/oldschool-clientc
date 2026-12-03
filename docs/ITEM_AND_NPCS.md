@@ -754,7 +754,7 @@ the reason everyone shares one file.
 | `…/npc_movement/<shard>/<gameval>.move` | one ledger per npc any source describes: every layer's verdict, and `source = authored` to pin one by hand |
 | `…/server/scripts/npc/configs/npc_movement.generated.npc` | 2,138 blocks compiled from those ledgers: 967 `wanderrange=0`, 1,171 `moverestrict` |
 | `…/maps/m<mx>_<mz>.jm2` `==== MAP ====` | read a second time for `f<settings>` bit 2, `REMOVE_ROOF` — the roof gate |
-| `src/engine/world_builder/collision_map.c` `collision_can_move` | what `indoors`/`outdoors` actually do, against `COLL_FLAG_ROOF` |
+| `src/world/map/collision_map.c` `collision_can_move` | what `indoors`/`outdoors` actually do, against `COLL_FLAG_ROOF` |
 | `…/server/scripts/areas/world/configs/m<mx>_<mz>.spawn` | 972 generated files, one per map square, `==== NPC ====` then `==== OBJ ====` |
 | `…/server/scripts/areas/world/spawn_report.txt` | what was dropped and why, including the 93-id drift table |
 | `src/torirsserver/torirs_server_content.c` `load_spawn_config` | the reader and the grammar: `<name> <x> <z> <level> [count]`, absolute world tiles, a name that does not resolve is an error |

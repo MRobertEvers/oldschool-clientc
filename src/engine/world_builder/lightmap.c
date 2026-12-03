@@ -1,7 +1,7 @@
 #include "lightmap.h"
 #include "mem/torirs_mem.h"
 
-#include "heightmap.h"
+#include "world/map/heightmap.h"
 
 #include <assert.h>
 #include <math.h>

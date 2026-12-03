@@ -40,7 +40,7 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_types.h"
-#include "engine/world_builder/heightmap.h"
+#include "world/map/heightmap.h"
 #include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_builder.h"
 #include "net/rev/gameproto_revisions.h"

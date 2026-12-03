@@ -201,7 +201,7 @@
  *    (with steps and clicks reported beside it).
  */
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 
 enum
 {

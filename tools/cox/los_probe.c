@@ -19,7 +19,7 @@
 #include "torirs_server_scene.h"
 #include "torirsserver/test/test_server_cache.h"
 #include "torirs_server_servpack.h"
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

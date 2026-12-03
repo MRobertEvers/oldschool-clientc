@@ -116,7 +116,7 @@ struct RSCache_ServerPack;
 #include "torirs_server_vessel.h"
 #include "torirs_server_zone.h"
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 #include "net/chat_huffman.h"
 
 #include <assert.h>
@@ -11031,7 +11031,7 @@ ToriRSServer_SlotMapRelease(
 struct ToriRSServerLosBlocker
 {
     int x, z;
-    int flags; /* raw collision flags (engine/world_builder/collision_map.h) */
+    int flags; /* raw collision flags (world/map/collision_map.h) */
 };
 
 struct ToriRSServerLosReading

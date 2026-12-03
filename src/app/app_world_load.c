@@ -9,6 +9,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
+#include "render/minimap_bake.h"
 #include "engine/world_builder/world_rebuild_job.h"
 #include "boot_telemetry.h"
 #include "platform/platform_web_telemetry.h"

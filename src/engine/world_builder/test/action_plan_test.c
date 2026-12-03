@@ -6,8 +6,8 @@
 #include "mem/torirs_mem.h"
 #include "test_harness.h"
 
-#include "engine/world_builder/action_plan.h"
-#include "engine/world_builder/collision_map.h"
+#include "world/map/action_plan.h"
+#include "world/map/collision_map.h"
 
 #include <stdio.h>
 #include <string.h>

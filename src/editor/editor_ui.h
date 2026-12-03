@@ -637,7 +637,7 @@ struct EditorUiAppServices
     /* The NPC editor's minimap and route legs (docs/NPC_EDITOR_DESIGN.md
      * 3.4): the loaded scene's collision, as the client built it. */
     /** The collision flags of ABSOLUTE tile (x, z) on `level`
-     *  (engine/world_builder/collision_map.h COLL_FLAG_*), 1 when the tile
+     *  (world/map/collision_map.h COLL_FLAG_*), 1 when the tile
      *  is in the loaded scene; 0 when it is not (nothing written). NULL
      *  member: no scene. */
     int (*tile_flags)(void* user_data, int world_x, int world_z, int level, int* out_flags);

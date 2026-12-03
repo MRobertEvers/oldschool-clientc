@@ -32,7 +32,7 @@
  *   make -C src test-minimap-mapscene
  */
 
-#include "minimap.h"
+#include "render/minimap_bake.h"
 
 #include <stdbool.h>
 #include <stdint.h>

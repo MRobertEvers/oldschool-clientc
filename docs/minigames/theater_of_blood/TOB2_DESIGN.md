@@ -78,7 +78,7 @@ walked, fewer clicks, insertion order (deterministic).
 - npc rows are on their server tile (`server_x`); `seq_tick` is one tick
   early (R4).
 
-## PLAN: `api_drive.aplan(spec)`  (C: src/engine/world_builder/action_plan.{c,h})
+## PLAN: `api_drive.aplan(spec)`  (C: src/world/map/action_plan.{c,h})
 
 A new search beside `collision_plan`; it reuses `collision_map`'s step tests
 and line of sight. Node state:
@@ -226,7 +226,7 @@ and names every term for the trace.
 
 ## Files
 
-- `src/engine/world_builder/action_plan.{c,h}`, its unit test, the Makefile
+- `src/world/map/action_plan.{c,h}`, its unit test, the Makefile
   lists, `src/plugin/torirs_drive_plan_lua.h` (`DriveActionPlanLua`), the verb
   `aplan` in `torirs_plugin_drive_ui.c` and `torirs_server_scriptrun.c`.
 - `script/plugins/quest_driver/tob2_plan.lua`, `tob2_exec.lua`,

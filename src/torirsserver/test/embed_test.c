@@ -40,7 +40,7 @@
 #include "torirsserver/torirs_server_scene.h"
 #include "torirsserver/torirs_server_session.h"
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 
 #include <rscache.h>
 

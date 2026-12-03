@@ -989,6 +989,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	render/render_skip.c \
 	render/wev_flat.c \
 	render/wev_flat_live.c \
+	render/minimap_bake.c \
 	render/wev_flat_outline.c \
 	game/rs_worldmap_view.c \
 	game/rs_worldmap_surface.c \
@@ -1325,7 +1326,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c torirsserver/torirs_server_vessel.c \
 	world/wev.c \
 	torirsserver/torirs_server_zone.c torirsserver/torirs_server_zone_index.c torirsserver/torirs_server_worldmap.c torirsserver/torirs_server_varbit.c \
-	engine/world_builder/collision_map.c engine/world_builder/action_plan.c features/features.c \
+	world/map/collision_map.c world/map/action_plan.c features/features.c \
 	platform/net_transport_ws_frame.c platform/net_transport_ws_handshake.c \
 	$(filter-out $(RSPROT_BUF_SRC),$(SS_SRCS))
 
@@ -1349,8 +1350,8 @@ EMBED_SERVER_DUP_SRCS = features/features.c $(TORIMEM_SRCS) \
 	world/wev.c \
 	platform/net_transport_ws_frame.c \
 	platform/net_transport_ws_handshake.c \
-	engine/world_builder/collision_map.c \
-	engine/world_builder/action_plan.c \
+	world/map/collision_map.c \
+	world/map/action_plan.c \
 	$(INI_SRC)
 SRCS += $(filter-out $(EMBED_SERVER_DUP_SRCS),$(TORIRSSERVER_CORE_SRCS))
 endif
@@ -1590,7 +1591,7 @@ TORIDRAW_UNITY_SIDECAR_OBJS = $(TORIDRAW_PROJECTION_ASM_OBJ) $(TEXSPAN_ASM_OBJ) 
 TORIDRAW_UNITY_LINK_OBJS = $(OBJ_DIR)/toridraw_unity.o $(TORIDRAW_UNITY_SIDECAR_OBJS)
 # Objects derived from SRCS (one .o per source, flat in OBJ_DIR) plus the
 # out-of-tree/unity extras that have their own rules below. The world_builder
-# pipeline ($(WB_OBJS), incl. wb_minimap.o â the Minimap world.h is written
+# pipeline ($(WB_OBJS), incl. map_minimap.o â the Minimap world.h is written
 # against) links into the app; $(sort) dedupes objects shared with WB_OBJS.
 # Which GPU-binding objects to link is the platform's call, not this file's --
 # platform.mk names them (PLATFORM_GPU_OBJ_NAMES) and OBJ_DIR is prefixed here
@@ -1623,7 +1624,7 @@ WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_asset_source_provider.o \
 	$(OBJ_DIR)/shademap.o $(OBJ_DIR)/sharelight_map.o $(OBJ_DIR)/terrain_shapemap.o \
 	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
 	$(OBJ_DIR)/world_decode_tile.o \
-	$(OBJ_DIR)/heightmap.o $(OBJ_DIR)/collision_map.o $(OBJ_DIR)/action_plan.o $(OBJ_DIR)/wb_minimap.o \
+	$(OBJ_DIR)/heightmap.o $(OBJ_DIR)/collision_map.o $(OBJ_DIR)/action_plan.o $(OBJ_DIR)/map_minimap.o \
 	$(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
 	$(OBJ_DIR)/world_load_state.o \
 	$(OBJ_DIR)/toridraw_model_from_torirs.o
@@ -1669,7 +1670,7 @@ endif
 endif
 
 .PHONY: test-toridraw-mini test-toridraw-mini-16bpp test-toridraw-rscache test-toridraw-small toridraw-tables-gen test-toridraw-tables-precomputed toridraw-model-to-ppm
-.PHONY: test-hmap test-projection-kernel test-projected-bound test-font-markup test-seal-rig torirsserver-cache-check torirsserver-bank test-torirsserver-bank torirsserver-alt test-torirsserver-alt torirsserver-dev test-torirsserver-dev test-cache-trim all release web web-debug winxp winxp-debug win64 win64-debug clean-lane io-server servers test-io-wire test-ondemand-wire test-js5 test-js5-server js5-server mock-js5 clean run ToriRSServer test-sound test-ToriRSServer test-torirsserver-poh test-poh-servants check-crystal-set-contract check-godwars-manifest check-godwars-contract check-quest-combat-manifest check-quest-combat-contract check-quest-contract-sweeps check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-selftest-registration check-tob-pillar-contract test-construction-catalog test-poh-quest-status bench-uitree test-blit-scaled test-blit-opaque test-varp test-npctype-multi test-varc test-loot-store test-inv test-world test-uitree test-uitree-builder test-uitree-builder-dat1 test-revconfig test-bootmanifest test-light-model test-animation-object-step test-scene-profiles test-mdns test-ws-frame test-world-builder test-minimap test-cs1vm test-cs1 test-cmdbus test-net-login test-net-loopback test-net-exec test-ui-slots test-drive-event-ring test-walkmerge test-entity-decode check-no-drain check-pt-switch check-rscache-isolation check-revconfig-roles test-quests test-quest-conformance check-quest-verbs test-task-order test-task-join test-task-spawn test-task-deferred test-task-budget test-cs2-frame-settle test-db test-cs2-math test-cs2-long test-cs2-string test-cs2-component-param test-cs2-text-align test-cs2-triggerop test-cs2-highlight test-cs2-options test-cs2-dialect world-builder test-ss-meta test-ss-corpus test-ss-roundtrip test-ss-vm test-ss-verify test-ss-provider test-ssc sscompile torirsserver-scripts torirsserver-scripts-summoning torirsserver-scripts-curses torirsserver-servpack torirsserver-cache torirsserver-pack test-social test-ground-items test-cs2-transmit-pump test-minimenu-world test-design-panel test-mouseover-entry test-logout-wait test-entity-info-shrink test-minimap-dots test-painters-occluders test-pick-level test-painters-ground-decor test-summoning-cs2 test-summoning-isolation test-summoning-import test-summoning-byte-identity torirsserver-cache-summoning torirsserver-cache-curses torirsserver-cache-all torirsserver-scripts-summoning-curses test-curses-cs2 test-curses-isolation test-summoning-phase1 test-summoning-phase3 test-summoning-phase4 test-summoning-phase4c torirsserver-cache-rs2012-summoning
+.PHONY: test-hmap test-projection-kernel test-projected-bound test-font-markup test-seal-rig torirsserver-cache-check torirsserver-bank test-torirsserver-bank torirsserver-alt test-torirsserver-alt torirsserver-dev test-torirsserver-dev test-cache-trim all release web web-debug winxp winxp-debug win64 win64-debug clean-lane io-server servers test-io-wire test-ondemand-wire test-js5 test-js5-server js5-server mock-js5 clean run ToriRSServer test-sound test-ToriRSServer test-torirsserver-poh test-poh-servants check-crystal-set-contract check-godwars-manifest check-godwars-contract check-quest-combat-manifest check-quest-combat-contract check-quest-contract-sweeps check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-selftest-registration check-tob-pillar-contract test-construction-catalog test-poh-quest-status bench-uitree test-blit-scaled test-blit-opaque test-varp test-npctype-multi test-varc test-loot-store test-inv test-world test-uitree test-uitree-builder test-uitree-builder-dat1 test-revconfig test-bootmanifest test-light-model test-animation-object-step test-scene-profiles test-mdns test-ws-frame test-world-builder test-cs1vm test-cs1 test-cmdbus test-net-login test-net-loopback test-net-exec test-ui-slots test-drive-event-ring test-walkmerge test-entity-decode check-no-drain check-pt-switch check-rscache-isolation check-revconfig-roles test-quests test-quest-conformance check-quest-verbs test-task-order test-task-join test-task-spawn test-task-deferred test-task-budget test-cs2-frame-settle test-db test-cs2-math test-cs2-long test-cs2-string test-cs2-component-param test-cs2-text-align test-cs2-triggerop test-cs2-highlight test-cs2-options test-cs2-dialect world-builder test-ss-meta test-ss-corpus test-ss-roundtrip test-ss-vm test-ss-verify test-ss-provider test-ssc sscompile torirsserver-scripts torirsserver-scripts-summoning torirsserver-scripts-curses torirsserver-servpack torirsserver-cache torirsserver-pack test-social test-ground-items test-cs2-transmit-pump test-minimenu-world test-design-panel test-mouseover-entry test-logout-wait test-entity-info-shrink test-minimap-dots test-painters-occluders test-pick-level test-painters-ground-decor test-summoning-cs2 test-summoning-isolation test-summoning-import test-summoning-byte-identity torirsserver-cache-summoning torirsserver-cache-curses torirsserver-cache-all torirsserver-scripts-summoning-curses test-curses-cs2 test-curses-isolation test-summoning-phase1 test-summoning-phase3 test-summoning-phase4 test-summoning-phase4c torirsserver-cache-rs2012-summoning
 .PHONY: test-server-clean test-painters-terrain-levels test-wire-if-inbound test-wire-runclientscript test-osrs239-interface-setters test-osrs239-varp test-torirsserver-interface-state rsprot test-rsprot test-pktexec test-pktpackets test-pktsweep test-net-out-resume test-midi-packets test-cs2-target-verb test-cs2-world-click-responsiveness test-summoning-phase4d test-summoning-phase4e test-summoning-phase4f test-summoning-phase5a test-summoning-phase5b test-summoning-phase5c-corpus test-summoning-scroll-assets test-summoning-pet-guide-assets test-summoning-phase5b-runtime test-summoning-phase6 test-summoning-phase6-cache test-summoning-phase7d test-summoning-phase7f summoning-texture-review test-preview-state
 .PHONY: test-summoning-specials test-summoning-source-provenance test-summoning-interact test-summoning-leash test-summoning-instance summoning-dialogue
 .PHONY: check-dks-contract check-boss-contract check-stronghold-contract
@@ -1711,7 +1712,8 @@ ifeq ($(PLATFORM),web)
 WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SRC_DIR)/taskworker/*.h \
 	$(SRC_DIR)/engine/world_builder/*.c $(SRC_DIR)/engine/world_builder/*.h $(SRC_DIR)/world/*.c \
 	$(SRC_DIR)/engine/*.c $(SRC_DIR)/engine/*.h $(SRC_DIR)/engine/dat2/*.c $(SRC_DIR)/engine/dat2/*.h \
-	$(SRC_DIR)/world/*.h $(SRC_DIR)/painters/*.c $(SRC_DIR)/painters/*.h $(REPO_ROOT)/3rd/toridraw/*.c \
+	$(SRC_DIR)/world/*.h $(SRC_DIR)/world/map/*.c $(SRC_DIR)/world/map/*.h \
+	$(SRC_DIR)/painters/*.c $(SRC_DIR)/painters/*.h $(REPO_ROOT)/3rd/toridraw/*.c \
 	$(REPO_ROOT)/3rd/toridraw/*.h \
 	$(SRC_DIR)/platform/platform_web_worker_io.* $(SRC_DIR)/platform/platform_worker_io.h \
 	$(SRC_DIR)/platform/platform_worker_io_exec.c $(SRC_DIR)/platform/platform_map_keys.* \
@@ -1748,7 +1750,7 @@ WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/
 # renderer: a half that named one would not link).
 WEB_WORKER_WB_OBJS = world_builder.o blendmap.o overlaymap.o lightmap.o shademap.o sharelight_map.o \
 	terrain_shapemap.o contour_ground.o decor_buildmap.o occluder_buildmap.o world_decode_tile.o heightmap.o \
-	collision_map.o action_plan.o wb_minimap.o world_rebuild_job.o rebuild_frame_stats.o world_load_state.o \
+	collision_map.o action_plan.o map_minimap.o world_rebuild_job.o rebuild_frame_stats.o world_load_state.o \
 	toridraw_model_from_torirs.o world.o world_cycle.o entity_pool.o world_entity.o entity_registry.o \
 	world_pickset.o entity_pathing.o proj_spawn_latch.o painters.o scene_occluders.o painters_cull_project.o \
 	toridraw_unity.o varp_manager.o torirs_types.o torirs_model_from_rscache.o torirs_location_from_rscache.o \
@@ -2415,20 +2417,20 @@ $(OBJ_DIR)/occluder_buildmap.o: $(WB_DIR)/occluder_buildmap.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/occluder_buildmap.c -o $@
 $(OBJ_DIR)/world_decode_tile.o: $(WB_DIR)/world_decode_tile.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_decode_tile.c -o $@
-$(OBJ_DIR)/heightmap.o: $(WB_DIR)/heightmap.c | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $(WB_DIR)/heightmap.c -o $@
-$(OBJ_DIR)/collision_map.o: $(WB_DIR)/collision_map.c | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $(WB_DIR)/collision_map.c -o $@
-$(OBJ_DIR)/action_plan.o: $(WB_DIR)/action_plan.c $(WB_DIR)/action_plan.h $(WB_DIR)/collision_map.h | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $(WB_DIR)/action_plan.c -o $@
+$(OBJ_DIR)/heightmap.o: world/map/heightmap.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c world/map/heightmap.c -o $@
+$(OBJ_DIR)/collision_map.o: world/map/collision_map.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c world/map/collision_map.c -o $@
+$(OBJ_DIR)/action_plan.o: world/map/action_plan.c world/map/action_plan.h world/map/collision_map.h | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c world/map/action_plan.c -o $@
 $(OBJ_DIR)/world_load_state.o: $(WB_DIR)/world_load_state.c $(WB_DIR)/world_load_state.h | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_load_state.c -o $@
 $(OBJ_DIR)/world_rebuild_job.o: $(WB_DIR)/world_rebuild_job.c $(WB_DIR)/world_rebuild_job.h | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_rebuild_job.c -o $@
 $(OBJ_DIR)/rebuild_frame_stats.o: $(WB_DIR)/rebuild_frame_stats.c $(WB_DIR)/rebuild_frame_stats.h | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/rebuild_frame_stats.c -o $@
-$(OBJ_DIR)/wb_minimap.o: $(WB_DIR)/minimap.c | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $(WB_DIR)/minimap.c -o $@
+$(OBJ_DIR)/map_minimap.o: world/map/minimap.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c world/map/minimap.c -o $@
 
 world-builder: $(OBJ_DIR) $(WB_OBJS)
 
@@ -2446,14 +2448,14 @@ test-world-builder: $(OBJ_DIR) $(WB_TEST_OBJS)
 	mkdir -p $(OBJ_DIR)
 	./$(OBJ_DIR)/world_builder_test
 
-# The ToB v2 action planner (engine/world_builder/action_plan.c) on hand-built
+# The ToB v2 action planner (world/map/action_plan.c) on hand-built
 # open collision maps. Asserts stay on whatever OPT says: they are half the check.
 .PHONY: test-action-plan
 test-action-plan: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/engine/world_builder/test \
 		-o $(OBJ_DIR)/action_plan_test $(TORIMEM_SRCS) \
-		engine/world_builder/test/action_plan_test.c engine/world_builder/action_plan.c \
-		engine/world_builder/collision_map.c features/features.c -lm
+		engine/world_builder/test/action_plan_test.c world/map/action_plan.c \
+		world/map/collision_map.c features/features.c -lm
 	./$(OBJ_DIR)/action_plan_test
 
 # Whether there is a world, has a load been tried, is one running with the
@@ -2811,7 +2813,7 @@ test-viewport-projection: $(OBJ_DIR)
 test-minimap-mapscene: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/engine/world_builder \
 		-o $(OBJ_DIR)/minimap_mapscene_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
-		engine/world_builder/test/minimap_mapscene_test.c engine/world_builder/minimap.c \
+		engine/world_builder/test/minimap_mapscene_test.c world/map/minimap.c render/minimap_bake.c \
 		$(LDFLAGS)
 	./$(OBJ_DIR)/minimap_mapscene_test$(PLATFORM_EXE_SUFFIX)
 
@@ -5643,8 +5645,8 @@ test-world: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/world_test $(TORIMEM_SRCS) \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
-		engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
-		engine/world_builder/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/heightmap.c world/map/collision_map.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
 		features/features.c \
 		world/test/world_test_unit.c world/test/world_test_sim.c \
 		world/test/world_test_route.c world/test/world_test_main.c \
@@ -5659,8 +5661,8 @@ test-npc-body-models: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/npc_body_models_test $(TORIMEM_SRCS) \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
-		engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
-		engine/world_builder/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/heightmap.c world/map/collision_map.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
 		features/features.c world/test/npc_body_models_test.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/npc_body_models_test
@@ -5674,8 +5676,8 @@ test-spotanim-slots: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/spotanim_slots_test $(TORIMEM_SRCS) \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
-		engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
-		engine/world_builder/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/heightmap.c world/map/collision_map.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
 		features/features.c world/test/spotanim_slots_test.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/spotanim_slots_test
@@ -5694,8 +5696,8 @@ test-pick-level: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/worldview.c world/wev.c \
-		engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
-		engine/world_builder/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/heightmap.c world/map/collision_map.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
 		features/features.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/pick_level_test
@@ -5707,8 +5709,8 @@ test-wev-deck-objstack: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/worldview.c world/wev.c \
-		engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
-		engine/world_builder/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/heightmap.c world/map/collision_map.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
 		features/features.c perf/torirs_perf.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/wev_deck_objstack_test
@@ -5720,8 +5722,8 @@ test-world-player-hidden: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/worldview.c world/wev.c \
-		engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
-		engine/world_builder/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/heightmap.c world/map/collision_map.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
 		features/features.c perf/torirs_perf.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/world_player_hidden_test
@@ -5733,8 +5735,8 @@ test-wev-population: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/worldview.c world/wev.c \
-		engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
-		engine/world_builder/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/heightmap.c world/map/collision_map.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
 		features/features.c perf/torirs_perf.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/wev_population_test
@@ -6245,11 +6247,6 @@ test-jpeg-decode: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(LDFLAGS)
 	./$(OBJ_DIR)/jpeg_decode_test
 
-test-minimap: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -I$(SRC_DIR)/engine/minimap -I$(BMP_DIR) -o $(OBJ_DIR)/minimap_test $(TORIMEM_SRCS) \
-		engine/minimap/minimap.c engine/torirs_types.c engine/torirs_component_hook.c $(BMP_DIR)/bmp.c \
-		engine/minimap/minimap_test.c
-	./$(OBJ_DIR)/minimap_test
 
 # The player TINT colour rule (world/entity_tint.h, the rev-239 deob's
 # class158.method5310 / Statics.method3506) against hand-worked numbers.
@@ -8988,7 +8985,7 @@ TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_s
 	torirsserver/torirs_server_zone_index.c torirsserver/torirs_server_varbit.c \
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
 	torirsserver/torirs_server_shop.c torirsserver/torirs_server_bank_tables.c \
-	engine/world_builder/collision_map.c features/features.c \
+	world/map/collision_map.c features/features.c \
 	torirsserver/torirs_server_pack_stubs.c \
 	$(RSCACHE_DIR)/tools/cachepack/cp_membership.c \
 	content/content_register.c content/content_fields.c $(INI_SRC)
@@ -9127,7 +9124,7 @@ test-collision-doors: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		torirsserver/test/collision_doors_test.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
 		torirsserver/torirs_server_servpack.c \
-		engine/world_builder/collision_map.c features/features.c \
+		world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(PLATFORM_STRIP_LDFLAGS) -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/collision_doors_test
@@ -9145,7 +9142,7 @@ loc-placement-probe: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/loc_placement_probe $(TORIMEM_SRCS) \
 		torirsserver/test/loc_placement_probe.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
-		engine/world_builder/collision_map.c features/features.c \
+		world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	@echo "built $(OBJ_DIR)/loc_placement_probe"
@@ -9156,7 +9153,7 @@ walkable-probe: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/walkable_probe $(TORIMEM_SRCS) \
 		torirsserver/test/walkable_probe.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
-		engine/world_builder/collision_map.c features/features.c \
+		world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	@echo "built $(OBJ_DIR)/walkable_probe"
@@ -10329,6 +10326,13 @@ else
 # by seven of them) rebuilt nothing.
 -include $(wildcard $(TORIRSSERVER_OBJ_DIR)/*.d)
 endif
+# Sources that moved: every objdir built before the move holds a .d naming the
+# old path as its object's first prerequisite, and -MP writes phony targets for
+# headers only, so without these a stale objdir stops at "No rule to make
+# target". An empty rule makes the old path always out of date, and the object
+# recompiles from the new one, which rewrites its .d.
+engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
+engine/world_builder/action_plan.c engine/world_builder/minimap.c:
 
 # The three revision-239 music packets: encode as RSProt does, parse back.
 test-midi-packets: $(OBJ_DIR) $(OBJS)
@@ -10362,7 +10366,7 @@ test-sailing-collision: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 		torirsserver/torirs_server_servpack.c \
 		world/wev.c world/wev_deck.c \
 		$(TORIDRAW_DIR)/graphics/shared_tables.c $(TORIDRAW_DIR)/toridraw_math.c \
-		engine/world_builder/collision_map.c features/features.c \
+		world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(SAILING_COLLISION_GC) -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/sailing_collision_test

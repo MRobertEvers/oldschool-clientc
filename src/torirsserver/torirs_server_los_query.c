@@ -26,7 +26,7 @@
 #include "torirs_server_content.h"
 #include "torirs_server_scene.h"
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 
 #include <assert.h>
 #include <stdint.h>

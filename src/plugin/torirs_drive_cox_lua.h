@@ -27,7 +27,7 @@
 #ifndef TORIRS_DRIVE_COX_LUA_H
 #define TORIRS_DRIVE_COX_LUA_H
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 
 #include <assert.h>
 

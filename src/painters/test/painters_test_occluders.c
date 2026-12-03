@@ -4,7 +4,7 @@
  *
  * Build/run: make -C src test-painters-occluders
  */
-#include "engine/world_builder/heightmap.h"
+#include "world/map/heightmap.h"
 #include "engine/world_builder/occluder_buildmap.h"
 #include "painters/scene_occluders.h"
 

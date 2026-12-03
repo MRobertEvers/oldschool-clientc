@@ -3570,7 +3570,7 @@ lua_drive_plan(struct lua_State* L)
 
 /* api_drive.aplan(spec): the ToB v2 action planner over the client's own
  * collision map (plugin/torirs_drive_plan_lua.h DriveActionPlanLua, shared
- * with scriptrun's d_aplan; engine/world_builder/action_plan.c). The same
+ * with scriptrun's d_aplan; world/map/action_plan.c). The same
  * player/map reading as lua_drive_plan. "not_visible": no player or world. */
 static int
 lua_drive_aplan(struct lua_State* L)
@@ -3809,7 +3809,7 @@ lua_drive_locs_of(struct lua_State* L)
 
 /* api_drive.meet_rank(spec): Verzik P3's ball meeting-tile rank
  * (plugin/torirs_drive_plan_lua.h DriveMeetRankLua, shared with scriptrun's
- * d_meet_rank; engine/world_builder/action_plan.c meet_rank). Pure geometry:
+ * d_meet_rank; world/map/action_plan.c meet_rank). Pure geometry:
  * no world, no map. */
 static int
 lua_drive_meet_rank(struct lua_State* L)

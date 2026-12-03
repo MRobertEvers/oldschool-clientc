@@ -3,7 +3,7 @@
 
 #include "painters/painters.h"
 #include "engine/toridraw_model_from_torirs.h"
-#include "minimap.h"
+#include "world/map/minimap.h"
 #include "occluder_buildmap.h"
 #include "shademap.h"
 #include "sharelight_map.h"

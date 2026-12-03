@@ -6786,7 +6786,7 @@ QD.player._reach_walk_ticks = 10
 -- because a STRAIGHT WALL DECORATION (all.loc `shape1=4`, placed as loc shape
 -- 4 or 5) is served from its own square and from nowhere else: the engine's
 -- reach test for that shape family is the exact-tile shortcut alone
--- (collision_test_wdecor in src/engine/world_builder/collision_map.c has arms
+-- (collision_test_wdecor in src/world/map/collision_map.c has arms
 -- for the DIAGONAL decors, 6/7/8, and none for 4/5 -- the reference's own
 -- shape, CollisionMap.testWDecor).  But the retry reached every candidate with
 -- QD.player.walk_to, and a loc's own square is the one tile a route can never

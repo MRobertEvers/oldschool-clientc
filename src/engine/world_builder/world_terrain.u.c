@@ -3,9 +3,9 @@
 
 #include "blendmap.h"
 #include "engine/toridraw_model_from_torirs.h"
-#include "heightmap.h"
+#include "world/map/heightmap.h"
 #include "lightmap.h"
-#include "minimap.h"
+#include "world/map/minimap.h"
 #include "occluder_buildmap.h"
 #include "osrs/palette.h"
 #include "overlaymap.h"

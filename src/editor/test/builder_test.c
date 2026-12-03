@@ -47,7 +47,7 @@
 #include "editor/builder/builder_lint.h"
 #include "editor/builder/builder_model.h"
 #include "editor/builder/builder_panels.h"
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 
 /** The Movement tab draws waypoints in this amber (builder_panels.c BP_MV_C_ROUTE). */
 #define BP_TEST_C_ROUTE 0xffb040

@@ -9,8 +9,8 @@
  * Standalone server only (SCRIPTRUN_SRCS); the client links the real ones.
  */
 #include "engine/cache_provider.h"
-#include "engine/world_builder/heightmap.h"
-#include "engine/world_builder/minimap.h"
+#include "world/map/heightmap.h"
+#include "world/map/minimap.h"
 #include "painters/painters.h"
 #include "platform/platform_x_io.h"
 #include "ui/uitree.h"

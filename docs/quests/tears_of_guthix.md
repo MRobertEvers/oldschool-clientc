@@ -200,7 +200,7 @@ and use it for the disguised-name reveal.
   stepping stones' own shape, 22) never reads `blockrange`/`blocks_projectiles`
   at all — that field only matters for the WALL-shaped branches (0-8). Reach
   itself is `COLL_APPROACH_RECT_ADJACENT`
-  (`collision_test_rect_adjacent`, `src/engine/world_builder/collision_map.c:647`):
+  (`collision_test_rect_adjacent`, `src/world/map/collision_map.c:647`):
   the west-adjacency test is hardcoded to `src_x == dst_x - 1` where `dst_x`
   is the loc's OWN anchor tile (3206) — no `width=`/`length=` field can move
   that check, because `all.loc` only sets which corner the rectangle GROWS

@@ -3,9 +3,9 @@
  */
 #include "world/world_wire.h"
 
-#include "engine/world_builder/collision_map.h"
-#include "engine/world_builder/heightmap.h"
-#include "engine/world_builder/minimap.h"
+#include "world/map/collision_map.h"
+#include "world/map/heightmap.h"
+#include "world/map/minimap.h"
 #include "mem/torirs_mem.h"
 #include "painters/painters.h"
 #include "toridraw_alloc.h"

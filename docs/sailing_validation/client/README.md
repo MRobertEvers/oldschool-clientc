@@ -39,7 +39,7 @@ The ten gates listed above are all PASS. The two failures are outside that list:
 
 - `test-world` — three route failures (`world_test_route.c:131/186/217`).
   `collision_nearest_opts_from_model` in
-  `src/engine/world_builder/collision_map.c` never writes `out->unbounded`, so a
+  `src/world/map/collision_map.c` never writes `out->unbounded`, so a
   caller with an uninitialised `struct CollisionNearestOpts` reads garbage and a
   click that should decline routes anyway. Pre-existing at HEAD, not a sailing
   regression, and it reaches production through `src/world/entity_pathing.c:280`

@@ -4,9 +4,9 @@
 #include "entity_pathing.h"
 #include "world_entity.h"
 
-#include "engine/world_builder/collision_map.h"
-#include "engine/world_builder/heightmap.h"
-#include "engine/world_builder/minimap.h"
+#include "world/map/collision_map.h"
+#include "world/map/heightmap.h"
+#include "world/map/minimap.h"
 #include "painters/painters.h"
 
 #include <stdbool.h>

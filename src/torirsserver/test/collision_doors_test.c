@@ -67,7 +67,7 @@
 #include "torirs_server_servpack.h"
 #include <assert.h>
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 
 #include <rscache.h>
 

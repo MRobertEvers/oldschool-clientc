@@ -2,7 +2,7 @@
 --
 -- docs/minigames/theater_of_blood/TOB2_DESIGN.md is the spec. A room's
 -- PREDICT and STRATEGY put their terms into a builder B; B.plan() hands the
--- spec to the C action planner (src/engine/world_builder/action_plan.c,
+-- spec to the C action planner (src/world/map/action_plan.c,
 -- verb api_drive.aplan) and keeps the answer, the why decoded into the
 -- term's own name.
 --

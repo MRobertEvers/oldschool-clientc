@@ -40,7 +40,7 @@
 #include "torirs_server_world_internal.h"
 #include "streams/face_write.h"
 #include "torirsserver/wire/core/wire_if_inbound.h"
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 /* `torirs_server_scene.h` only forward-declares `struct ToriRS_FeatureTable`, so
  * reading a field off `ToriRSServer_SceneFeatures()` needs the definition. */
 #include "features/features.h"

@@ -4,7 +4,7 @@ Abbreviations: `S.rs2` = OSRS-Content/osrs-content/server/scripts/minigames/mini
 `tob.c` = .../minigame_tob/configs/tob.constant; `sote.c` = .../configs/tob_sotetseg.constant;
 `raid.rs2` = .../scripts/tob_raid.rs2; `party.rs2` = .../scripts/tob_party.rs2;
 `SR.c` = src/torirsserver/torirs_server_scriptrun.c; `SC.c` = src/scriptrun/scriptrun_core.c;
-`SCol.c` = src/scriptrun/scriptrun_collision.c; `CM.h` = src/engine/world_builder/collision_map.h.
+`SCol.c` = src/scriptrun/scriptrun_collision.c; `CM.h` = src/world/map/collision_map.h.
 Local coords are instance-local (x,z) from the room's origin (base). "T" is a server tick.
 
 Tick mapping (solver_lessons.md rules 2, 19): an npc decision on T reads players at the end of T-1;

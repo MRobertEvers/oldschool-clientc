@@ -82,7 +82,7 @@ struct Builder_NpcSpawn
 };
 
 /** What the minimap knows of one tile (tile_info): the loaded scene's
- *  collision flags (engine/world_builder/collision_map.h COLL_FLAG_*) and
+ *  collision flags (world/map/collision_map.h COLL_FLAG_*) and
  *  the square's jm2 settings byte (1 block, 2 link-below, 4 roof). */
 struct Builder_TileInfo
 {

@@ -2,8 +2,8 @@
 
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
-#include "engine/world_builder/heightmap.h"
-#include "engine/world_builder/minimap.h"
+#include "world/map/heightmap.h"
+#include "render/minimap_bake.h"
 #include "mem/torirs_mem.h"
 #include "engine/world_builder/world_builder.h"
 #include "painters/painters.h"

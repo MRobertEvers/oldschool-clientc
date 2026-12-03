@@ -1373,7 +1373,7 @@ same — *nothing happens* — and the cause can be at any of eight stages.
 | 5 | Minimenu turns the pickset into rows; the terrain row becomes `Walk here` | [rs_minimenu_world.c](src/game/rs_minimenu_world.c) `RS_Minimenu_AddWorldRows` |
 | 6 | The default row runs → `MOVE_GAMECLICK` | [app.c](src/app.c) `app_try_move` |
 | 7 | Server routes, queues waypoints, sends `SET_MAP_FLAG` | [torirs_server_world.c](src/torirsserver/torirs_server_world.c) `handle_move` → `ToriRSServer_WorldWalkTo` |
-| 8 | BFS + the unreachable fallback | [collision_map.c](src/engine/world_builder/collision_map.c) `collision_map_route_tiles` |
+| 8 | BFS + the unreachable fallback | [collision_map.c](src/world/map/collision_map.c) `collision_map_route_tiles` |
 
 Stages 1–6 are the client deciding **which tile you clicked**. Stages 7–8 are
 the server deciding **where you end up**. Under a modern OSRS era the client
@@ -1501,7 +1501,7 @@ calls `ToriRSServer_WorldWalkTo`, which BFS-routes and subsamples the path into 
 most 25 dest-first **corner** waypoints. `SET_MAP_FLAG` is sent only if a route
 was found.
 
-The BFS ([`collision_map_route_tiles`](src/engine/world_builder/collision_map.c))
+The BFS ([`collision_map_route_tiles`](src/world/map/collision_map.c))
 floods a 128-tile window centred on the mover, expanding W E S N SW SE NW NE.
 If it never reaches the destination the flood is complete rather than wasted,
 and `collision_nearest_fallback` runs over it — **this is "walk to nearest"**:

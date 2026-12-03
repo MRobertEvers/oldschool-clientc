@@ -1,6 +1,6 @@
 #include "entity_pathing.h"
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 #include "features/features.h"
 
 #include <assert.h>

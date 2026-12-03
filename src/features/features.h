@@ -66,7 +66,7 @@ enum ToriRS_PathingMode
  *
  * Both references flood the map first and only rank *already-flooded* tiles, so
  * a model is a box size plus a ranking rule; the implementation of both lives in
- * collision_nearest_fallback (src/engine/world_builder/collision_map.c) and the
+ * collision_nearest_fallback (src/world/map/collision_map.c) and the
  * numeric encoding of each model in collision_nearest_opts_from_model.
  *
  * The zero value is the 2004 behaviour, per the table's zero-is-classic rule.

@@ -24,7 +24,7 @@ Sources read for this document:
 | XRSPS | `xrsps-typescript/src/client/movement/OsrsRouteFinder32.ts` | 32×32 route finder — **remote-actor interpolation only** |
 | XRSPS | `xrsps-typescript/server/src/pathfinding/legacy/pathfinder/{Pathfinder,RouteStrategy,CollisionStrategy}.ts`, `server/src/game/interactions/LocInteractionHandler.ts` | the real pathing, server-side |
 | torirs | `src/app.c` `app_try_move*` (4229-4506), `app_minimenu_run_option` (7572-7954) | click dispatch |
-| torirs | `src/engine/world_builder/collision_map.c` (292-961) | flood + arrival predicates |
+| torirs | `src/world/map/collision_map.c` (292-961) | flood + arrival predicates |
 | torirs | `src/engine/world_builder/world_scenery.u.c` (647-1316) | what gets registered as the route footprint |
 | torirs | `src/net/net_out.c` `out_move` (245-281) | waypoint packet |
 

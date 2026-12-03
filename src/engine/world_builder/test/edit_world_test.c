@@ -57,9 +57,9 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_types.h"
-#include "engine/world_builder/collision_map.h"
-#include "engine/world_builder/heightmap.h"
-#include "engine/world_builder/minimap.h"
+#include "world/map/collision_map.h"
+#include "world/map/heightmap.h"
+#include "world/map/minimap.h"
 #include "engine/world_builder/task_world_load.h"
 #include "engine/world_builder/world_builder.h"
 #ifndef EDIT_WORLD_TEST_FINGERPRINT_ONLY

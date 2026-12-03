@@ -28,7 +28,7 @@
 #include "torirs_server.h"
 #include "torirs_server_mapinstance.h"
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 #include "features/features.h"
 
 #include <rscache.h>

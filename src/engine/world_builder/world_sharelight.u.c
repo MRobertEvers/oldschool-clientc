@@ -3,7 +3,7 @@
 
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
-#include "heightmap.h"
+#include "world/map/heightmap.h"
 #include "sharelight_map.h"
 #include "toridraw_light_model.h"
 #include "toridraw_lighting.h"

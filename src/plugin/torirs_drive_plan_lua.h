@@ -3,7 +3,7 @@
  * client's plugin (torirs_plugin_drive_ui.c lua_drive_plan) and the scriptrun
  * server (torirs_server_scriptrun.c d_plan) include this and hand it their
  * own collision map, scene base and player tile. Everything else -- the
- * search itself -- is collision_plan (engine/world_builder/collision_map.c).
+ * search itself -- is collision_plan (world/map/collision_map.c).
  *
  *   api_drive.plan(spec) -> "ok", { path = { {x, z, mid = {x, z}|nil}, ... },
  *                                    lethal, damage, soft, why, expanded }
@@ -29,8 +29,8 @@
 #ifndef TORIRS_DRIVE_PLAN_LUA_H
 #define TORIRS_DRIVE_PLAN_LUA_H
 
-#include "engine/world_builder/action_plan.h"
-#include "engine/world_builder/collision_map.h"
+#include "world/map/action_plan.h"
+#include "world/map/collision_map.h"
 
 #include <assert.h>
 #include <string.h>

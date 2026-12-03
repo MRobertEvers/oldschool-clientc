@@ -4045,7 +4045,7 @@ Builder_ShellPanelShell(struct EditorUi* ui)
 
 /* ---- the Movement and Spawns tabs (docs/NPC_EDITOR_DESIGN.md 3.4-3.6) ----- */
 
-#include "engine/world_builder/collision_map.h"
+#include "world/map/collision_map.h"
 
 static void
 bp_mv_build(

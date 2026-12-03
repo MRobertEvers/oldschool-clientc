@@ -1,7 +1,7 @@
 #ifndef WORLD_COLLISION_U_C
 #define WORLD_COLLISION_U_C
 
-#include "collision_map.h"
+#include "world/map/collision_map.h"
 #include "flag_map.h"
 #include <rscache.h>
 #include "world_builder.h"
