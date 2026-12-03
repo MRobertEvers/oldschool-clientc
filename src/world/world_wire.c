@@ -7,7 +7,6 @@
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
 #include "mem/torirs_mem.h"
-#include "painters/painters.h"
 #include "toridraw_alloc.h"
 #include "world/world.h"
 
@@ -232,7 +231,6 @@ World_WireScenePut(
     for( int i = 0; i < world->entities.terrain.count; i++ )
         ToriDraw_WirePut(out, World_EntityPoolAt(&world->entities.terrain, i), sizeof(struct WorldEntity_Terrain));
 
-    painter_wire_put(out, world->painter);
 }
 
 void
@@ -391,7 +389,6 @@ World_WireSceneGet(
         }
     }
 
-    painter_wire_get(in, world->painter, remap, userdata);
     world->scenery_changed_count = 0;
     world->scenery_changed_overflow = true;
     world->geometry_serial++;

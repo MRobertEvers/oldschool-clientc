@@ -26,6 +26,7 @@
 #include "toridraw_wire.h"
 #include "varp/varp_manager.h"
 #include "world/world.h"
+#include "painters/painters.h"
 #include "world/world_wire.h"
 
 #include <assert.h>
@@ -615,7 +616,6 @@ wr_build_begin(struct TaskWorker_WorldRebuild* self)
     self->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(self->scene);
     self->world = World_New();
-    World_SetScene(self->world, self->scene);
     self->assets.ops = &k_world_rebuild_assets;
     self->assets.ud = self;
     self->builder = WorldBuilder_NewWithSource(self->world, &self->assets, self->scene, &self->varps);
@@ -783,6 +783,7 @@ wr_put_scene_part(
 {
     ToriDraw_WirePutI32(out, 2); /* the scene half */
     World_WireScenePut(out, self->world);
+    painter_wire_put(out, self->builder->paint->painter);
     WorldBuilder_WireHiddenPut(out, self->builder);
 }
 

@@ -5,6 +5,9 @@
 #include "features/features.h"
 
 #include "entity_pathing.h"
+/* The scenery pool is keyed by scene element index for now; see
+ * World_SceneryRegister. */
+#include "toridraw_element_id.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -164,15 +167,6 @@ World_ArenasRetired(void)
     return s_world_arenas_retired_count;
 }
 
-void
-World_SetScene(
-    struct World* world,
-    struct ToriDraw_Scene* scene)
-{
-    assert(world);
-    world->scene = scene;
-}
-
 static void
 world_spotanims_free(struct WorldEntityFacet_EntitySpotanims* spotanims);
 
@@ -191,10 +185,6 @@ World_Free(struct World* world)
         if( world->collision_maps[i] )
             collision_map_free(world->collision_maps[i]);
     }
-    if( world->cullmap )
-        painters_cullmap_free(world->cullmap);
-    if( world->painter )
-        painter_free(world->painter);
     ToriMem_Free(ToriMem_Scene(), world->tile_flags);
     ToriMem_Free(ToriMem_Scene(), world->obj_raise);
     ToriMem_Free(ToriMem_Scene(), world->tile_last_occupied_cycle);
@@ -729,39 +719,6 @@ World_SetHeightFn(
     world->height_userdata = userdata;
 }
 
-void
-World_SetWorldEntityRegisterFn(
-    struct World* world,
-    World_WorldEntityRegisterFn fn,
-    void* userdata)
-{
-    assert(world);
-    world->world_entity_register_fn = fn;
-    world->world_entity_register_userdata = userdata;
-}
-
-void
-World_SetForeignActorRegisterFn(
-    struct World* world,
-    World_ForeignActorRegisterFn fn,
-    void* userdata)
-{
-    assert(world);
-    world->foreign_actor_register_fn = fn;
-    world->foreign_actor_register_userdata = userdata;
-}
-
-void
-World_SetForeignDynamicClaimFn(
-    struct World* world,
-    World_ForeignDynamicClaimFn fn,
-    void* userdata)
-{
-    assert(world);
-    world->foreign_dynamic_claim_fn = fn;
-    world->foreign_dynamic_claim_userdata = userdata;
-}
-
 
 void
 World_SetViewBaseFn(
@@ -783,16 +740,6 @@ World_SetActorRootFrameFn(
     world->actor_root_frame_userdata = userdata;
 }
 
-void
-World_SetLocalPlaneFn(
-    struct World* world,
-    int (*fn)(void* userdata),
-    void* userdata)
-{
-    assert(world);
-    world->local_plane_fn = fn;
-    world->local_plane_userdata = userdata;
-}
 void
 World_SetLoadComplete(
     struct World* world,
@@ -840,7 +787,6 @@ World_SwapScene(
     assert(live);
     assert(staged);
     assert(live != staged);
-    assert(live->scene == staged->scene);
     /* Only a finished build is swapped in. */
     assert(staged->load_complete);
     /* The staging world is a scene and nothing else: no entity, event or
@@ -868,13 +814,11 @@ World_SwapScene(
     WORLD_SWAP_FIELD(live, staged, _offset_z);
     WORLD_SWAP_FIELD(live, staged, _scene_size);
 
-    /* What World_ResetSceneAlloc allocates. The painter carries its cull map
-     * and occluders, so the two go together. */
+    /* What World_ResetSceneAlloc allocates. (The painter is the builder's:
+     * WorldPaint_SwapScene.) */
     WORLD_SWAP_FIELD(live, staged, heightmap);
     WORLD_SWAP_FIELD(live, staged, collision_maps);
     WORLD_SWAP_FIELD(live, staged, minimap);
-    WORLD_SWAP_FIELD(live, staged, painter);
-    WORLD_SWAP_FIELD(live, staged, cullmap);
     WORLD_SWAP_FIELD(live, staged, tile_flags);
     WORLD_SWAP_FIELD(live, staged, obj_raise);
     WORLD_SWAP_FIELD(live, staged, tile_last_occupied_cycle);
@@ -942,16 +886,6 @@ World_ResetSceneAlloc(
         heightmap_free(world->heightmap);
     if( world->minimap )
         minimap_free(world->minimap);
-    if( world->cullmap )
-    {
-        painters_cullmap_free(world->cullmap);
-        world->cullmap = NULL;
-    }
-    if( world->painter )
-    {
-        painter_free(world->painter);
-        world->painter = NULL;
-    }
     for( int i = 0; i < COLLISION_LEVELS; i++ )
     {
         if( world->collision_maps[i] )
@@ -1012,17 +946,6 @@ World_ResetSceneAlloc(
         (int*)ToriMem_Calloc(ToriMem_Scene(), (size_t)(scene_size * scene_size), sizeof(int));
     world->scene_cycle = 0;
 
-    world->painter = painter_new(
-        scene_size,
-        scene_size,
-        WORLD_MAP_TERRAIN_LEVELS,
-        PAINTER_NEW_CTX_BUCKET | PAINTER_NEW_CTX_WORLD3D);
-    /* Default nocull; the client installs a per-frame analytic span cull once
-     * the world viewport is known (app_update_painter_cull). TORIRS_PAINTER_NOCULL=1
-     * keeps this stub; TORIRS_PAINTER_CULL=baked restores the CPU-baked table. */
-    world->cullmap = painters_cullmap_new_nocull();
-    if( world->painter )
-        painter_set_cullmap(world->painter, world->cullmap);
 
     int terrain_tile_count = scene_size * scene_size * WORLD_MAP_TERRAIN_LEVELS;
     World_EntityPoolReserve(&world->entities.terrain, terrain_tile_count);
@@ -1113,8 +1036,6 @@ World_TerrainReset(struct World* world)
     assert(world);
     World_EntityPoolReset(&world->entities.terrain);
     world->geometry_serial++;
-    if( world->painter )
-        painter_clear_terrain_elements(world->painter);
 }
 
 void
@@ -1139,14 +1060,6 @@ World_TerrainSet(
     terrain->grid_position.x = x;
     terrain->grid_position.z = z;
     world->geometry_serial++;
-
-    /* Mirror into the painter so the paint walk can stamp the id onto the
-     * terrain command (World_TerrainElementAt is the pool walk the frame
-     * then need not make). The painter is made in World_ResetSceneAlloc,
-     * ahead of the build that sets tiles; a world with no painter is a
-     * headless test. */
-    if( world->painter )
-        painter_set_terrain_element(world->painter, x, z, level, element_id);
 }
 
 int

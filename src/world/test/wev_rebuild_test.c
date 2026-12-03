@@ -569,7 +569,6 @@ test_root_rebuild_drains_entity_removed(void)
     TEST_WEVR_ASSERT(scene != NULL, "scene allocates");
     VarPManager_Init(&varp);
     world = World_New();
-    World_SetScene(world, scene);
     builder = WorldBuilder_New(world, provider, scene, &varp);
     TEST_WEVR_ASSERT(builder != NULL, "root builder allocates");
 
@@ -690,7 +689,6 @@ test_deck_rebuild_keeps_tagged_rider(void)
     TEST_WEVR_ASSERT(scene != NULL, "scene allocates");
     VarPManager_Init(&varp);
     deck = World_New();
-    World_SetScene(deck, scene);
     builder = WorldBuilder_New(deck, provider, scene, &varp);
     TEST_WEVR_ASSERT(builder != NULL, "deck builder allocates");
     WorldBuilder_SetSceneView(builder, RAFT_VIEW_ID);
@@ -708,7 +706,7 @@ test_deck_rebuild_keeps_tagged_rider(void)
     litter = ToriDraw_SceneElementAddPool(scene, deck_pool);
     TEST_WEVR_ASSERT(litter >= 0, "an unclaimed deck element allocates");
 
-    World_SetForeignDynamicClaimFn(deck, claim_one_rider, &rider);
+    WorldBuilder_SetForeignDynamicClaimFn(builder, claim_one_rider, &rider);
     WorldBuilder_RebuildCenterzoneBegin(builder, 800, 800, 8);
 
     TEST_WEVR_ASSERT(
@@ -857,7 +855,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     TEST_WEVR_ASSERT(boat_world->_base_tile_z == RAFT_BASE_TILE, "boat base Z pinned to the wire");
     TEST_WEVR_ASSERT(boat_world->load_complete, "boat load completes");
     TEST_WEVR_ASSERT(boat_world->heightmap != NULL, "boat heightmap allocated");
-    TEST_WEVR_ASSERT(boat_world->painter != NULL, "boat world owns its own painter");
+    TEST_WEVR_ASSERT(boat_builder->paint->painter != NULL, "boat world owns its own painter");
     TEST_WEVR_ASSERT(
         boat_world->entities.terrain.active_count > 0, "deck tiles land in the BOAT world");
     TEST_WEVR_ASSERT(
@@ -872,7 +870,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     TEST_WEVR_ASSERT(
         root_world->entities.scenery.active_count == 0, "no locs leak into the root world");
     TEST_WEVR_ASSERT(root_world->heightmap == NULL, "root scene never allocated");
-    TEST_WEVR_ASSERT(root_world->painter == NULL, "root painter never created");
+    TEST_WEVR_ASSERT(root_builder->paint->painter == NULL, "root painter never created");
 
     /* The deck's geometry is in the VIEW's static pool, and the root's pool is
      * still empty — nothing the boat built was tagged as the mainland's. */

@@ -1,6 +1,7 @@
 #ifndef WORLD_BUILDER_H
 #define WORLD_BUILDER_H
 
+#include "engine/world_builder/world_paint.h"
 #include "world/world.h"
 #include "engine/world_builder/world_asset_source.h"
 #include "contour_ground_queue.h"
@@ -330,9 +331,34 @@ struct WorldBuilderBuild
     char longest_name[48];
 };
 
+/**
+ * Which scene elements in the builder's DYNAMIC pool are owned from outside
+ * its world and must survive the rebuild sweep (SAILING_PLAN C5.1).
+ *
+ * `world_builder_reconcile_dynamic_elements` frees every element in the
+ * builder's dynamic pool that no entity in its world claims. A deck actor's
+ * element is tagged with the deck's pool -- so that the mainland's rebuild does
+ * not sweep it -- and is claimed by an entity the deck world has never heard
+ * of. Without this hook the deck's first rebuild after someone boards frees a
+ * live player's element out from under the root world.
+ *
+ * Writes at most `max` element ids into `out_element_ids` and returns how many.
+ */
+typedef int (*WorldBuilder_ForeignDynamicClaimFn)(
+    void* userdata,
+    struct World* world,
+    int* out_element_ids,
+    int max);
+
 struct WorldBuilder
 {
     struct World* world;
+    /** The world's painter and its per-cycle registration; owned. */
+    struct WorldPaint* paint;
+    /** Optional; NULL when no actor can be aboard. @see
+     *  WorldBuilder_ForeignDynamicClaimFn. */
+    WorldBuilder_ForeignDynamicClaimFn foreign_dynamic_claim_fn;
+    void* foreign_dynamic_claim_userdata;
     /** What the build reads (world_asset_source.h): the provider's records,
      *  or the world rebuild worker half's own. */
     struct WorldAssetSource assets;
@@ -629,6 +655,13 @@ WorldBuilder_NewWithSource(
 
 void
 WorldBuilder_Free(struct WorldBuilder* builder);
+
+/** @see WorldBuilder_ForeignDynamicClaimFn. NULL detaches. */
+void
+WorldBuilder_SetForeignDynamicClaimFn(
+    struct WorldBuilder* builder,
+    WorldBuilder_ForeignDynamicClaimFn fn,
+    void* userdata);
 
 /**
  * Bind this builder's scene elements to world view `view_id` (worldview.h) —

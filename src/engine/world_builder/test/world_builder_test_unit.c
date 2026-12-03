@@ -304,7 +304,7 @@ test_builder_lifecycle(void)
     TEST_ASSERT(builder != NULL, "WorldBuilder_New");
 
     WorldBuilder_RebuildCenterzoneBegin(builder, 50, 50, 104);
-    TEST_ASSERT(world->painter != NULL, "RebuildCenterzoneBegin allocated painter");
+    TEST_ASSERT(builder->paint->painter != NULL, "RebuildCenterzoneBegin allocated painter");
     TEST_ASSERT(world->heightmap != NULL, "RebuildCenterzoneBegin allocated heightmap");
     TEST_ASSERT(world->_scene_size == 104, "scene size set to 104");
 

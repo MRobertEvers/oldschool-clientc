@@ -1709,7 +1709,6 @@ scenery_add_wall_single(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     /* An animated wall is built unrotated and turned by a draw-time yaw, as
      * every other animated shape is: the seq's frames are authored in the
      * model's own frame (Between a Rock's dwarf_firewall_* walls of flame). */
@@ -1728,7 +1727,7 @@ scenery_add_wall_single(
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
     painter_add_wall(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -1807,7 +1806,6 @@ scenery_add_wall_tri_corner(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int rotation = config_loc->seq_id != -1 ? 0 : map_loc->orientation;
     int orientation = map_loc->orientation;
     int yaw = config_loc->seq_id != -1 ? 512 * orientation : 0;
@@ -1823,7 +1821,7 @@ scenery_add_wall_tri_corner(
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
     painter_add_wall(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -1858,7 +1856,6 @@ scenery_add_wall_two_sides(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int orientation = map_loc->orientation;
     int next_orientation = (orientation + 1) & 0x3;
     bool const animated = config_loc->seq_id != -1;
@@ -1883,7 +1880,7 @@ scenery_add_wall_two_sides(
         animated ? 512 * orientation : 0);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
     painter_add_wall(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -1918,7 +1915,7 @@ scenery_add_wall_two_sides(
         animated ? 512 * next_orientation : 0);
     scenery_load_animation(builder, element_id2, config_loc->seq_id);
     painter_add_wall(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2013,7 +2010,6 @@ scenery_add_wall_rect_corner(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int rotation = config_loc->seq_id != -1 ? 0 : map_loc->orientation;
     int orientation = map_loc->orientation;
     int yaw = config_loc->seq_id != -1 ? 512 * orientation : 0;
@@ -2028,7 +2024,7 @@ scenery_add_wall_rect_corner(
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
     painter_add_wall(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2067,7 +2063,6 @@ scenery_add_wall_decor_inside(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int rotation = config_loc->seq_id != -1 ? 0 : map_loc->orientation;
     int orientation = map_loc->orientation;
     int yaw = config_loc->seq_id != -1 ? 512 * orientation : 0;
@@ -2089,7 +2084,7 @@ scenery_add_wall_decor_inside(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, yaw);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
     painter_add_wall_decor(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2120,7 +2115,6 @@ scenery_add_wall_decor_outside(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int rotation = config_loc->seq_id != -1 ? 0 : map_loc->orientation;
     int orientation = map_loc->orientation;
     int yaw = config_loc->seq_id != -1 ? 512 * orientation : 0;
@@ -2144,7 +2138,7 @@ scenery_add_wall_decor_outside(
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
     painter_add_wall_decor(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2175,7 +2169,6 @@ scenery_add_wall_decor_diagonal_outside(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int rotation = config_loc->seq_id != -1 ? 0 : map_loc->orientation;
     int orientation = map_loc->orientation;
     int yaw = WALL_DECOR_YAW_ADJUST;
@@ -2199,7 +2192,7 @@ scenery_add_wall_decor_diagonal_outside(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, yaw);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
     painter_add_wall_decor(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2230,7 +2223,6 @@ scenery_add_wall_decor_diagonal_inside(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int orientation = (map_loc->orientation + 2) & 0x3;
     int rotation = config_loc->seq_id != -1 ? 0 : orientation;
     int yaw = WALL_DECOR_YAW_ADJUST;
@@ -2255,7 +2247,7 @@ scenery_add_wall_decor_diagonal_inside(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, yaw);
     scenery_load_animation(builder, element_id, config_loc->seq_id);
     painter_add_wall_decor(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2286,7 +2278,6 @@ scenery_add_wall_decor_diagonal_double(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int outside_orientation = map_loc->orientation;
     int inside_orientation = (outside_orientation + 2) & 0x3;
     int outside_rotation = config_loc->seq_id != -1 ? 0 : outside_orientation;
@@ -2335,7 +2326,7 @@ scenery_add_wall_decor_diagonal_double(
     scenery_load_animation(builder, inside_element_id, config_loc->seq_id);
 
     painter_add_wall_decor(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2346,7 +2337,7 @@ scenery_add_wall_decor_diagonal_double(
         ToriDraw_SceneElementOcclusionHeight(builder->scene, outside_element_id));
 
     painter_add_wall_decor(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2389,7 +2380,6 @@ scenery_add_wall_diagonal(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int rotation = config_loc->seq_id != -1 ? 0 : map_loc->orientation;
     int yaw = config_loc->seq_id != -1 ? 512 * map_loc->orientation : 0;
 
@@ -2403,7 +2393,7 @@ scenery_add_wall_diagonal(
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
     painter_add_normal_scenery(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2431,7 +2421,6 @@ scenery_add_normal(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     bool const animated = config_loc->seq_id != -1;
     int rotation = animated ? 0 : map_loc->orientation;
     int orientation = map_loc->orientation;
@@ -2481,7 +2470,7 @@ scenery_add_normal(
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
     painter_add_normal_scenery_ex(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2518,7 +2507,6 @@ scenery_add_roof(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int rotation = map_loc->orientation;
     int element_id = scenery_load_model(
         builder, map_loc, config_loc, map_loc->shape_select, rotation, scene_x, scene_z, 1, 1);
@@ -2528,7 +2516,7 @@ scenery_add_roof(
     scenery_element_position_init(
         builder, element_id, scene_x, scene_z, map_loc->chunk_pos_level, 1, 1, 0);
     painter_add_normal_scenery(
-        world->painter,
+        builder->paint->painter,
         scene_x,
         scene_z,
         map_loc->chunk_pos_level,
@@ -2567,7 +2555,6 @@ scenery_add_floor_decoration(
     int scene_x,
     int scene_z)
 {
-    struct World* world = builder->world;
     int rotation = config_loc->seq_id != -1 ? 0 : map_loc->orientation;
     int yaw = config_loc->seq_id != -1 ? 512 * map_loc->orientation : 0;
 
@@ -2581,7 +2568,7 @@ scenery_add_floor_decoration(
     scenery_load_animation(builder, element_id, config_loc->seq_id);
 
     painter_add_ground_decor(
-        world->painter, scene_x, scene_z, map_loc->chunk_pos_level, element_id);
+        builder->paint->painter, scene_x, scene_z, map_loc->chunk_pos_level, element_id);
     scenery_record_runtime_ground_decor(builder, element_id);
 
     scenery_register_sharelight(

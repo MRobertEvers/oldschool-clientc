@@ -52,6 +52,7 @@
 #include "toridraw_element_id.h"
 #include "toridraw_shared_model.h"
 #include "toridraw_wire.h"
+#include "painters/painters.h"
 #include "world/world_wire.h"
 #include "xtea_config.h"
 
@@ -1375,7 +1376,6 @@ app_world_rebuild_stage_open(struct App* app)
 
     WorldRebuildJob_ClientStaging(job);
     job->stage_world = World_New();
-    World_SetScene(job->stage_world, app->scene);
     /* The staging world's arena: the parts' models are read into it, as a
      * staging build's maps stage begins it (world_builder_alloc_build_maps);
      * this builder is never stepped. */
@@ -1391,6 +1391,7 @@ app_world_rebuild_stage_open(struct App* app)
         World_ResetScene(job->stage_world, job->zone_x, job->zone_z, APP_WORLD_JOB_SCENE_SIZE);
     else
         World_ResetSceneChunkList(job->stage_world, job->chunks, job->chunk_count);
+    WorldPaint_Reset(job->stage_builder->paint);
 }
 
 /* Whether the staging scene may be held beside the live one: the checks a
@@ -1916,6 +1917,7 @@ TaskWorker_Threaded_WorldRebuild_Run(
             assert(self->part == self->built.part_count - 1);
             assert(self->built.scene_part_first <= self->part);
             World_WireSceneGet(&self->in, job->stage_world, app_world_rebuild_remap, app_world_rebuild_sound_ids, self);
+            painter_wire_get(&self->in, job->stage_builder->paint->painter, app_world_rebuild_remap, self);
             WorldBuilder_WireHiddenGet(&self->in, job->stage_builder);
             assert(self->in.at == self->in.size);
             app_world_rebuild_scene_bytes_free(self);
@@ -2287,7 +2289,6 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
     }
 
     job->stage_world = World_New();
-    World_SetScene(job->stage_world, app->scene);
     job->stage_builder = WorldBuilder_New(job->stage_world, app->provider, app->scene, &job->stage_varps);
     WorldBuilder_SetSceneView(job->stage_builder, APP_WORLD_STAGE_VIEW);
     ToriDraw_SceneSetDeferredPool(app->scene, job->stage_builder->static_pool);

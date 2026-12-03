@@ -12,6 +12,7 @@
  * root keeps the reference rule (objStacks[minusedlevel] only).
  */
 #include "mem/torirs_mem.h"
+#include "engine/world_builder/world_paint.h"
 #include "world/world.h"
 #include "painters/painters.h"
 #include "toridraw_types.h"
@@ -20,10 +21,10 @@
 #include <stdlib.h>
 
 static void
-borrowed(void* user, struct World* w)
+borrowed(void* user, struct WorldPaint* p)
 {
     (void)user;
-    (void)w;
+    (void)p;
 }
 
 static int
@@ -44,6 +45,8 @@ main(void)
                                 .command_capacity = 256 };
     struct World* deck;
     struct World* root;
+    struct WorldPaint* deck_paint;
+    struct WorldPaint* root_paint;
     int failures = 0;
 
     ToriDraw_InitSinTable();
@@ -53,12 +56,14 @@ main(void)
     deck = World_New();
     World_ResetScene(deck, 0, 0, 8);
     World_SetLoadComplete(deck, true);
-    World_SetForeignActorRegisterFn(deck, borrowed, NULL);
+    deck_paint = WorldPaint_New(deck, NULL);
+    WorldPaint_Reset(deck_paint);
+    deck_paint->foreign_actor_register_fn = borrowed;
     World_ObjStackAdd(deck, 910, 4, 3, 1, 1917, 1, "Beer", (const char(*)[32])no_ops);
-    painter_set_draw_distance(deck->painter, 8);
-    painter_set_level_mask(deck->painter, 0xF);
-    World_CycleRegisterDynamics(deck);
-    painter_paint_bucket(deck->painter, &b, 0, 0, 0);
+    painter_set_draw_distance(deck_paint->painter, 8);
+    painter_set_level_mask(deck_paint->painter, 0xF);
+    WorldPaint_RegisterDynamics(deck_paint);
+    painter_paint_bucket(deck_paint->painter, &b, 0, 0, 0);
     if( !painted(&b, 910) )
     {
         fprintf(stderr, "FAIL: a deck world's plane-1 ground item was not painted\n");
@@ -68,13 +73,15 @@ main(void)
     root = World_New();
     World_ResetScene(root, 50, 50, 16);
     World_SetLoadComplete(root, true);
+    root_paint = WorldPaint_New(root, NULL);
+    WorldPaint_Reset(root_paint);
     World_ObjStackAdd(root, 911, 4, 3, 1, 1917, 1, "Beer", (const char(*)[32])no_ops);
     World_ObjStackAdd(root, 912, 5, 3, 0, 1917, 1, "Beer", (const char(*)[32])no_ops);
-    painter_set_draw_distance(root->painter, 16);
-    painter_set_level_mask(root->painter, 0xF);
-    World_CycleRegisterDynamics(root);
+    painter_set_draw_distance(root_paint->painter, 16);
+    painter_set_level_mask(root_paint->painter, 0xF);
+    WorldPaint_RegisterDynamics(root_paint);
     b.command_count = 0;
-    painter_paint_bucket(root->painter, &b, 0, 0, 0);
+    painter_paint_bucket(root_paint->painter, &b, 0, 0, 0);
     if( painted(&b, 911) )
     {
         fprintf(stderr, "FAIL: the root painted a ground item off the local plane\n");
@@ -87,6 +94,8 @@ main(void)
     }
 
     ToriMem_Free(ToriMem_Render(), b.commands); /* the painter grows it in RENDER */
+    WorldPaint_Free(root_paint);
+    WorldPaint_Free(deck_paint);
     World_Free(root);
     World_Free(deck);
     if( failures )

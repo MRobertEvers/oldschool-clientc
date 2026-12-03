@@ -661,9 +661,9 @@ render_world_frame(struct Viewer* viewer)
         cam_sz = max_tile;
 
     painter_set_camera_angles(
-        viewer->world->painter, viewer->pitch & 2047, viewer->yaw & 2047);
-    painter_set_level_mask(viewer->world->painter, 0xF);
-    painter_paint_bucket(viewer->world->painter, viewer->painter_buffer, cam_sx, cam_sz, 0);
+        viewer->world_builder->paint->painter, viewer->pitch & 2047, viewer->yaw & 2047);
+    painter_set_level_mask(viewer->world_builder->paint->painter, 0xF);
+    painter_paint_bucket(viewer->world_builder->paint->painter, viewer->painter_buffer, cam_sx, cam_sz, 0);
 
     ToriDraw_RasterSetScanline(false);
     double t0 = now_ms();

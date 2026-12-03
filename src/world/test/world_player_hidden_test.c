@@ -8,6 +8,7 @@
  * name reads.
  */
 #include "mem/torirs_mem.h"
+#include "engine/world_builder/world_paint.h"
 #include "world/world.h"
 #include "world/entity_player.h"
 #include "painters/painters.h"
@@ -45,14 +46,17 @@ spawn(
     return player;
 }
 
+static struct WorldPaint* g_paint;
+
 static void
 paint(
     struct World* world,
     struct PaintersBuffer* b)
 {
+    assert(g_paint->world == world);
     b->command_count = 0;
-    World_CycleRegisterDynamics(world);
-    painter_paint_bucket(world->painter, b, 0, 0, 0);
+    WorldPaint_RegisterDynamics(g_paint);
+    painter_paint_bucket(g_paint->painter, b, 0, 0, 0);
 }
 
 int
@@ -72,8 +76,10 @@ main(void)
     world = World_New();
     World_ResetScene(world, 50, 50, 16);
     World_SetLoadComplete(world, true);
-    painter_set_draw_distance(world->painter, 16);
-    painter_set_level_mask(world->painter, 0xF);
+    g_paint = WorldPaint_New(world, NULL);
+    WorldPaint_Reset(g_paint);
+    painter_set_draw_distance(g_paint->painter, 16);
+    painter_set_level_mask(g_paint->painter, 0xF);
     local = spawn(world, 930, 7, 5, 5);
     world->local_pid = 7;
     (void)spawn(world, 931, 8, 7, 5);
@@ -139,6 +145,7 @@ main(void)
     }
 
     ToriMem_Free(ToriMem_Render(), b.commands); /* the painter grows it in RENDER */
+    WorldPaint_Free(g_paint);
     World_Free(world);
     if( failures )
         return 1;

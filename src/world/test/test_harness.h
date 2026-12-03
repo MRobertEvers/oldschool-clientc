@@ -2,6 +2,7 @@
 #define WORLD_TEST_HARNESS_H
 
 #include "world.h"
+#include "engine/world_builder/world_paint.h"
 
 #include "features/features.h"
 
@@ -38,6 +39,24 @@ World_TestCycle(
         World_MoversAdvance(world, 1.0f);
         World_Cycle(world, 1);
     }
+}
+
+/*
+ * What the paint pass registers for `world` as it stands now: a fresh
+ * WorldPaint over its scene, one registration pass, its painter. Valid until
+ * the next call (which frees it). A test with no builder has no static set,
+ * so the painter holds exactly the dynamics.
+ */
+static inline struct Painter*
+World_TestPainter(struct World* world)
+{
+    static struct WorldPaint* s_paint;
+
+    WorldPaint_Free(s_paint);
+    s_paint = WorldPaint_New(world, NULL);
+    WorldPaint_Reset(s_paint);
+    WorldPaint_RegisterDynamics(s_paint);
+    return s_paint->painter;
 }
 
 static inline struct WorldEntityFacet_IdleAnimations

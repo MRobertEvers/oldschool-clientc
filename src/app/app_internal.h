@@ -3335,7 +3335,7 @@ app_wev_terrain_height(
 void
 app_wev_register_pseudo_locs(
     void* userdata,
-    struct World* world);
+    struct WorldPaint* paint);
 
 void
 app_wev_bind_view_cameras(
@@ -3631,6 +3631,13 @@ app_world_height(
 
 int
 app_worldview_id_of(
+    struct App* app,
+    const struct World* world);
+
+/** The painter side of a registered view's World: its builder's WorldPaint.
+ *  Asserts `world` is a live view's. */
+struct WorldPaint*
+app_world_paint_of(
     struct App* app,
     const struct World* world);
 

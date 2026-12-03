@@ -6,7 +6,7 @@
  * (app_wev_decide_flatten, app/app_wev.c) squashes to 1% of its height and paints one colour.
  *
  * The decision of WHICH hulls flatten, and that a flattened hull carries no
- * players or npcs (World::suppress_dynamic_population), is common to every
+ * players or npcs (WorldPaint::suppress_dynamic_population), is common to every
  * strategy and stays in app/app_wev.c. What differs is how the flattened deck
  * reaches the raster, and that is this table:
  *

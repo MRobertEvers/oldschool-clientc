@@ -1262,19 +1262,19 @@ we_remove_entity(
     struct WorldEntity_Scenery* sc = World_EntityPoolGet(&world->entities.scenery, pool_index);
 
     assert(sc);
-    if( world->painter )
+    if( builder->paint->painter )
     {
         int paint_level = World_LocPaintLevel(
             world, sc->grid_position.x, sc->grid_position.z, sc->grid_position.level);
         if( sc->shape >= RSCACHE_LOC_SHAPE_WALL_SINGLE_SIDE &&
             sc->shape <= RSCACHE_LOC_SHAPE_WALL_RECT_CORNER )
             painter_release_wall(
-                world->painter, sc->grid_position.x, sc->grid_position.z, paint_level,
+                builder->paint->painter, sc->grid_position.x, sc->grid_position.z, paint_level,
                 sc->element_id);
         painter_release_scenery(
-            world->painter, sc->grid_position.x, sc->grid_position.z, paint_level, sc->element_id);
+            builder->paint->painter, sc->grid_position.x, sc->grid_position.z, paint_level, sc->element_id);
         painter_release_decor(
-            world->painter, sc->grid_position.x, sc->grid_position.z, paint_level, sc->element_id);
+            builder->paint->painter, sc->grid_position.x, sc->grid_position.z, paint_level, sc->element_id);
     }
     World_SceneryRemove(world, pool_index);
 }
@@ -1396,11 +1396,11 @@ we_put_back(
     builder->scenery_runtime_spawn = 1;
     builder->scenery_edit_rebake = 1;
     e->capture = index;
-    if( world->painter )
-        painter_set_suppress_slot_registration(world->painter, 1);
+    if( builder->paint->painter )
+        painter_set_suppress_slot_registration(builder->paint->painter, 1);
     scenery_add(builder, &ml, cfg, pl->p.scene_x, pl->p.scene_z);
-    if( world->painter )
-        painter_set_suppress_slot_registration(world->painter, 0);
+    if( builder->paint->painter )
+        painter_set_suppress_slot_registration(builder->paint->painter, 0);
     e->capture = -1;
     builder->scenery_edit_rebake = 0;
     builder->scenery_runtime_spawn = 0;
@@ -2130,8 +2130,8 @@ we_remesh_tile(
             ToriDraw_SceneElementRemove(builder->scene, element_id);
             World_EntityPoolRelease(
                 &world->entities.terrain, World_TerrainTileIdx(world, x, z, level));
-            if( world->painter )
-                painter_set_terrain_element(world->painter, x, z, level, -1);
+            if( builder->paint->painter )
+                painter_set_terrain_element(builder->paint->painter, x, z, level, -1);
         }
     }
     else
@@ -2151,6 +2151,9 @@ we_remesh_tile(
             ToriDraw_SceneElementSetPosition(
                 builder->scene, element_id, x * WORLD_TILE_SIZE, 0, z * WORLD_TILE_SIZE, 0);
             World_TerrainSet(world, element_id, x, z, level);
+            /* The paint walk stamps the id onto the terrain command
+             * (World_TerrainElementAt is the pool walk the frame need not make). */
+            painter_set_terrain_element(builder->paint->painter, x, z, level, element_id);
         }
         else
             ToriDraw_SceneElementSetModel(builder->scene, element_id, hnd);
@@ -2158,16 +2161,16 @@ we_remesh_tile(
 
     /* The bake's pruning of each paint tile's terrain-level set, for this
      * column: a paint tile emits its mesh level's terrain when one exists. */
-    if( world->painter )
+    if( builder->paint->painter )
     {
-        for( int g = 0; g < painter_max_levels(world->painter); g++ )
+        for( int g = 0; g < painter_max_levels(builder->paint->painter); g++ )
         {
-            int ml = painters_tile_get_mesh_level(painter_tile_at(world->painter, x, z, g));
+            int ml = painters_tile_get_mesh_level(painter_tile_at(builder->paint->painter, x, z, g));
             unsigned want = 0;
             if( ml < WORLD_MAP_TERRAIN_LEVELS && World_TerrainElementAt(world, x, z, ml) >= 0 )
                 want = 1u << ml;
-            if( painter_tile_get_terrain_levels(world->painter, x, z, g) != want )
-                painter_tile_set_terrain_levels(world->painter, x, z, g, want);
+            if( painter_tile_get_terrain_levels(builder->paint->painter, x, z, g) != want )
+                painter_tile_set_terrain_levels(builder->paint->painter, x, z, g, want);
         }
     }
 }
@@ -2371,18 +2374,17 @@ we_column_draw_levels(
     int x,
     int z)
 {
-    struct World* world = builder->world;
     int link_l1;
 
-    if( !world->painter )
+    if( !builder->paint->painter )
         return;
     link_l1 = (flag_map_get(builder->flag_map, x, z, 1) & RSCACHE_FLOFLAG_LINK_BELOW) != 0;
-    for( int g = 0; g < painter_max_levels(world->painter); g++ )
+    for( int g = 0; g < painter_max_levels(builder->paint->painter); g++ )
     {
         int src = link_l1 ? (g < 3 ? g + 1 : 0) : g;
         uint8_t st = (uint8_t)flag_map_get(builder->flag_map, x, z, src);
         painter_tile_set_draw_level(
-            world->painter, x, z, g, RSCache_MapFloorVisBelowDrawLevel(st, src, link_l1));
+            builder->paint->painter, x, z, g, RSCache_MapFloorVisBelowDrawLevel(st, src, link_l1));
     }
 }
 
@@ -2862,9 +2864,9 @@ world_edit_flush(struct WorldBuilder* builder)
     /* 11. Planar occluders are a whole-window greedy merge of marks the bake
      *     consumed; until a rebake re-merges them, an edited window draws
      *     without them rather than with stale ones. */
-    if( any_geometry && !e->occluders_dropped && world->painter )
+    if( any_geometry && !e->occluders_dropped && builder->paint->painter )
     {
-        struct SceneOccluders* occ = painter_get_occluders(world->painter);
+        struct SceneOccluders* occ = painter_get_occluders(builder->paint->painter);
         if( occ )
             scene_occluders_clear(occ);
         e->occluders_dropped = 1;

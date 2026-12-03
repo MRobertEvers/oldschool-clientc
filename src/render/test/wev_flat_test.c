@@ -102,6 +102,7 @@ test_bind_painter(struct WevFlatOps const* ops)
     struct Wev wev;
     struct WevFlat flat = { 0 };
     struct WorldBuilder* root_builder;
+    struct WorldBuilder* deck_builder;
     int ids[4];
 
     assert(scene);
@@ -111,9 +112,12 @@ test_bind_painter(struct WevFlatOps const* ops)
     World_SetLoadComplete(deck, true);
     WorldviewRegistry_Init(&reg);
     root_builder = WorldBuilder_New(root, NULL, scene, NULL);
+    WorldPaint_Reset(root_builder->paint);
+    deck_builder = WorldBuilder_New(deck, NULL, scene, NULL);
+    WorldPaint_Reset(deck_builder->paint);
     WorldviewRegistry_RegisterRoot(&reg, root, root_builder);
     WorldviewRegistry_Register(
-        &reg, 1, 1, deck, WorldBuilder_New(deck, NULL, scene, NULL), 0, 0, 8, 8, WORLDVIEW_ROOT);
+        &reg, 1, 1, deck, deck_builder, 0, 0, 8, 8, WORLDVIEW_ROOT);
     CHECK(WorldviewRegistry_IsLive(&reg, 1), "the deck view is live");
 
     memset(&cfg, 0, sizeof(cfg));
@@ -125,8 +129,8 @@ test_bind_painter(struct WevFlatOps const* ops)
     wev.flattened = true;
 
     WevFlat_Init(&flat, ops);
-    flat.ops->bind_painter(flat.state, scene, &reg, &wev, root->painter, 3, 4, false);
-    flat.ops->bind_painter(flat.state, scene, &reg, &wev, root->painter, 3, 4, false);
+    flat.ops->bind_painter(flat.state, scene, &reg, &wev, root_builder->paint->painter, 3, 4, false);
+    flat.ops->bind_painter(flat.state, scene, &reg, &wev, root_builder->paint->painter, 3, 4, false);
     CHECK(flat.ops->claim_elements(flat.state, ids, 4) == 0, "an empty deck claims no element");
     flat.ops->release_view(flat.state, scene, 1);
     WevFlat_Free(&flat, scene);

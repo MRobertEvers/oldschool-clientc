@@ -7,12 +7,10 @@
 #include "world/map/collision_map.h"
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
-#include "painters/painters.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
-struct ToriDraw_Scene;
 
 /* Sized for a rebuild's bulk despawn (projectiles + spotanims + out-of-scene
  * stacks) plus a frame of NPC/player churn. Overflow is a programming error —
@@ -86,48 +84,8 @@ typedef int (*World_CurveFn)(
     int script_id,
     int progress);
 
-/**
- * Per-frame world-entity (boat) pseudo-loc registration, SAILING_PLAN C3.
- *
- * Called from the dynamic-registration pass with the painter already reset to
- * static, in the runtime-spawn scenery tier, so a hull painter-sorts against
- * real locs, actors and projectiles exactly like a loc does. The hook lives on
- * the World because the Wev table is the App's — world.h does not know wev.h —
- * and NULL simply means "this build has no world entities".
- */
 struct World;
-typedef void (*World_WorldEntityRegisterFn)(void* userdata, struct World* world);
 
-/**
- * Per-frame registration of actors that STAND in `world` but are OWNED by
- * another one — a player walking a boat's deck (SAILING_PLAN C5.1).
- *
- * Called from the dynamic-registration pass in the actor tier, right after
- * this world's own players and NPCs, with the painter already reset to static.
- * The deck world holds no entity records of its own: the server reports every
- * player in root coordinates and the App decides, geometrically, whose deck
- * they are on. So the hook is how the owner reaches in and says "these
- * elements belong on your painter this frame".
- *
- * NULL means no actor can ever be aboard this world, which is the answer for
- * every build with no world entities and for a world that is itself a deck
- * nobody has boarded.
- */
-typedef void (*World_ForeignActorRegisterFn)(void* userdata, struct World* world);
-
-/**
- * The other half of the same arrangement: which scene elements in `world`'s
- * DYNAMIC pool are owned from outside and must survive its rebuild sweep.
- *
- * `world_builder_reconcile_dynamic_elements` frees every element in the
- * builder's dynamic pool that no entity in that world claims. A deck actor's
- * element is tagged with the deck's pool — so that the mainland's rebuild does
- * not sweep it — and is claimed by an entity the deck world has never heard
- * of. Without this hook the deck's first rebuild after someone boards frees a
- * live player's element out from under the root world.
- *
- * Writes at most `max` element ids into `out_element_ids` and returns how many.
- */
 /**
  * Map an actor's draw position into the ROOT frame, for cross-frame geometry
  * (SAILING: facing). An actor ABOARD a world entity carries view-local
@@ -160,11 +118,6 @@ typedef int (*World_ViewBaseFn)(
     int* out_base_tile_x,
     int* out_base_tile_z);
 
-typedef int (*World_ForeignDynamicClaimFn)(
-    void* userdata,
-    struct World* world,
-    int* out_element_ids,
-    int max);
 
 struct ToriRS_FeatureTable;
 
@@ -536,40 +489,16 @@ struct World
     World_CurveFn curve_fn;
     void* curve_userdata;
 
-    /** Optional; NULL when nothing sails here. @see World_WorldEntityRegisterFn. */
-    World_WorldEntityRegisterFn world_entity_register_fn;
-    void* world_entity_register_userdata;
-    /** Flat/skipped views retain scenery but register no dynamic population. */
-    bool suppress_dynamic_population;
 
-    /** Optional; NULL when no actor can be aboard. @see World_ForeignActorRegisterFn. */
-    World_ForeignActorRegisterFn foreign_actor_register_fn;
-    void* foreign_actor_register_userdata;
-
-    /** Optional; NULL when no actor can be aboard. @see World_ForeignDynamicClaimFn. */
-    World_ForeignDynamicClaimFn foreign_dynamic_claim_fn;
     /** Optional; NULL when no actor can be aboard. @see World_ActorRootFrameFn. */
     World_ActorRootFrameFn actor_root_frame_fn;
     void* actor_root_frame_userdata;
     /** Optional, with actor_root_frame_userdata. @see World_ViewBaseFn. */
     World_ViewBaseFn view_base_fn;
-    /** Optional; NULL when no actor can be aboard. The local MAP plane
-     *  (reference minusedlevel): a rider's own grid level is a DECK plane,
-     *  and everything this world registers against "the local level" — the
-     *  projectile paint gate above all — means the ROOT plane under the hull.
-     *  @see World_SetLocalPlaneFn. */
-    int (*local_plane_fn)(void* userdata);
-    void* local_plane_userdata;
-    void* foreign_dynamic_claim_userdata;
 
     struct Heightmap* heightmap;
     struct CollisionMap* collision_maps[COLLISION_LEVELS];
     struct Minimap* minimap;
-    struct Painter* painter;
-    struct PaintersCullMap* cullmap;
-    /** Shared ToriDraw scene; set by App after World_New so dynamic painter
-     * registration can read model bounds for occlusion heights. */
-    struct ToriDraw_Scene* scene;
 
     /**
      * The world arena: the memory of this world's scene half that lives
@@ -676,39 +605,6 @@ struct World
     int loc_change_count;
 };
 
-/** Padded mover painter footprint: the tile span (pos±padding)>>7 covers,
- * (Client-TS World.addDynamic). Padding is 60 for size-1 movers/projectiles,
- * 60+(size-1)*64 for larger NPCs. */
-struct World_PainterFootprint
-{
-    int sx;
-    int sz;
-    int size_x;
-    int size_z;
-};
-
-/** Compute the padded tile span an entity registers over. Returns false (and
- * leaves *out untouched) when any tile of the span falls outside [0,scene_size)
- * — the reference World.setSprite rejects such a sprite wholesale rather than
- * clamping it, so the caller must skip registration (never draw it). Clamping
- * instead would store an out-of-bounds element sx and crash the painter's tile
- * lookup on the next frame.
- *
- * When `forward_padding` is non-zero the span is extended one tile along `yaw`
- * (reference World.addDynamic forwardPadding, driven by
- * ClientEntity.needsForwardDrawPadding): a stretching primary animation reaches
- * into the tile ahead, so it must register there or the painter draws it in
- * front of a wall it should sit behind. `yaw` is a 0..2047 orientation and is
- * ignored when `forward_padding` is 0. */
-bool
-World_EntityPainterFootprint(
-    int pos_x,
-    int pos_z,
-    int draw_padding,
-    int yaw,
-    int forward_padding,
-    int scene_size,
-    struct World_PainterFootprint* out);
 
 /** tile_flags lookup, 0 for out-of-range/unloaded. */
 int
@@ -979,11 +875,6 @@ World_ArenaKey(
     return key | ((int64_t)world->arena_tag << 40);
 }
 
-/** Bind the shared ToriDraw scene (for occlusion model-height lookups). */
-void
-World_SetScene(
-    struct World* world,
-    struct ToriDraw_Scene* scene);
 
 /** Append a loc mapscene minimap icon (reference drawDetail mapscene gather),
  * growing world->mapscenes as needed. Silently no-ops on alloc failure. */
@@ -1083,24 +974,6 @@ World_ProjectileScriptedFreeze(
     int cycles,
     bool delete_on_end);
 
-/** @see World_WorldEntityRegisterFn. Pass NULL to detach. */
-void
-World_SetWorldEntityRegisterFn(
-    struct World* world,
-    World_WorldEntityRegisterFn fn,
-    void* userdata);
-
-void
-World_SetForeignActorRegisterFn(
-    struct World* world,
-    World_ForeignActorRegisterFn fn,
-    void* userdata);
-
-void
-World_SetForeignDynamicClaimFn(
-    struct World* world,
-    World_ForeignDynamicClaimFn fn,
-    void* userdata);
 
 /** Shares World_SetActorRootFrameFn's userdata. */
 void
@@ -1114,50 +987,7 @@ World_SetActorRootFrameFn(
     World_ActorRootFrameFn fn,
     void* userdata);
 
-void
-World_SetLocalPlaneFn(
-    struct World* world,
-    int (*fn)(void* userdata),
-    void* userdata);
 
-/**
- * Re-publish `world`'s painter dynamics without advancing any simulation
- * (SAILING_PLAN C5.1).
- *
- * A boat deck owns no entities: its actors belong to the world that carries
- * the boat, and its own cycle would advance nothing. It still needs the
- * registration half of a cycle every frame, because `painter_reset_to_static`
- * is what clears the previous frame's actors off its painter. The root world
- * gets this from World_Cycle; a view gets it from here.
- */
-void
-World_CycleRegisterDynamics(struct World* world);
-
-/**
- * Register one actor that another world owns onto `world`'s painter, at
- * `world`'s own scene-local fine coordinates (SAILING_PLAN C5.1). Meant to be
- * called only from a World_ForeignActorRegisterFn, which is the point in the
- * cycle where the tier is right and the painter has been reset.
- *
- * The footprint padding, the yaw-oriented forward pad and the one-actor-per-
- * tile claim are the mover rules a native actor gets, unchanged — a deck is
- * scenery like any other, so nothing about standing on one should change how
- * an actor sorts against what is around them.
- */
-/** Fine-unit pad around a mover's draw position when it claims painter tiles
- *  (reference addDynamic's 60). */
-#define WORLD_MOVER_PAINTER_PADDING 60
-
-void
-World_RegisterForeignActor(
-    struct World* world,
-    int element_id,
-    int level,
-    int deck_x,
-    int deck_z,
-    int padding,
-    int yaw,
-    int forward_padding);
 
 void
 World_ResetScene(

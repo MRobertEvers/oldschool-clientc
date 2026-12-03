@@ -1085,7 +1085,7 @@ test_route_coordinate_coincidence(void)
      * boundary the painter footprint must span BOTH tiles (Client-TS
      * addDynamic (x±60)>>7 — the between-tiles grid-size change verified
      * against v0/Client-TS; v1 had dropped it for movers). */
-    struct World_PainterFootprint fp;
+    struct WorldPaint_Footprint fp;
     int spanned_both = 0;
     for( int i = 0; i < 128 && player->pathing.route_length > 0; i++ )
     {
@@ -1096,7 +1096,7 @@ test_route_coordinate_coincidence(void)
             player->draw_position.x >= (uint32_t)(20 * 128 + 64) &&
                 player->draw_position.x <= (uint32_t)(21 * 128 + 64),
             "mid-walk draw between tile centers");
-        World_EntityPainterFootprint(
+        WorldPaint_EntityFootprint(
             (int)player->draw_position.x, (int)player->draw_position.z, 60, 0, 0,
             world->_scene_size, &fp);
         if( fp.sx == 20 && fp.sx + fp.size_x - 1 == 21 )
@@ -1111,7 +1111,7 @@ test_route_coordinate_coincidence(void)
     TEST_ASSERT(
         player->draw_position.x == 21 * 128 + 64 && player->draw_position.z == 30 * 128 + 64,
         "draw settled on tile center");
-    World_EntityPainterFootprint(
+    WorldPaint_EntityFootprint(
         (int)player->draw_position.x, (int)player->draw_position.z, 60, 0, 0,
         world->_scene_size, &fp);
     TEST_ASSERT(fp.sx == 21 && fp.size_x == 1 && fp.sz == 30 && fp.size_z == 1,
@@ -1162,7 +1162,7 @@ test_route_coordinate_coincidence(void)
     int ni = World_NpcSpawn(world, 11, 500, 0, 40, 40, 2, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
     TEST_ASSERT(npc->draw_position.x == 40 * 128 + 2 * 64, "size-2 npc draw = tile*128 + size*64");
-    World_EntityPainterFootprint(
+    WorldPaint_EntityFootprint(
         (int)npc->draw_position.x, (int)npc->draw_position.z, 60 + (2 - 1) * 64, 0, 0,
         world->_scene_size, &fp);
     TEST_ASSERT(fp.sx == 40 && fp.sx + fp.size_x - 1 == 41, "size-2 npc footprint covers 2 tiles x");
@@ -1176,8 +1176,8 @@ test_route_coordinate_coincidence(void)
     {
         int last = world->_scene_size - 1;
         int draw_center = last * 128 + 2 * 64; /* base = last -> footprint x0 rounds to scene_size */
-        struct World_PainterFootprint edge_fp;
-        bool ok = World_EntityPainterFootprint(
+        struct WorldPaint_Footprint edge_fp;
+        bool ok = WorldPaint_EntityFootprint(
             draw_center, draw_center, 60 + (2 - 1) * 64, 0, 0, world->_scene_size, &edge_fp);
         TEST_ASSERT(!ok, "size-2 npc on last in-scene tile is rejected, not clamped");
     }
@@ -1188,14 +1188,14 @@ test_route_coordinate_coincidence(void)
      * registers it over the tile ahead and it does not draw in front of a wall. */
     {
         int cx = 25 * 128 + 64; /* tile (25,25) centre */
-        struct World_PainterFootprint fwd;
+        struct WorldPaint_Footprint fwd;
         /* yaw 1024 faces +z (south): z1 += 128 -> span grows one tile in +z. */
-        bool ok = World_EntityPainterFootprint(cx, cx, 60, 1024, 1, world->_scene_size, &fwd);
+        bool ok = WorldPaint_EntityFootprint(cx, cx, 60, 1024, 1, world->_scene_size, &fwd);
         TEST_ASSERT(ok, "forward-pad footprint valid");
         TEST_ASSERT(fwd.sx == 25 && fwd.size_x == 1, "forward-pad leaves x a single tile");
         TEST_ASSERT(fwd.sz == 25 && fwd.size_z == 2, "forward-pad extends z one tile south");
         /* Same entity/yaw but flag off collapses back to a single tile. */
-        World_EntityPainterFootprint(cx, cx, 60, 1024, 0, world->_scene_size, &fwd);
+        WorldPaint_EntityFootprint(cx, cx, 60, 1024, 0, world->_scene_size, &fwd);
         TEST_ASSERT(fwd.size_x == 1 && fwd.size_z == 1, "no forward-pad stays a single tile");
     }
 
@@ -1232,7 +1232,7 @@ test_tile_stack_dedup(void)
         World_TestCycle(world, 1);
 
         int first = -1;
-        int count = painter_tile_scenery_count(world->painter, 25, 25, 0, &first);
+        int count = painter_tile_scenery_count(World_TestPainter(world), 25, 25, 0, &first);
         TEST_ASSERT(count == 1, "stacked stationary 1x1 entities collapse to one draw");
         TEST_ASSERT(first == 100, "local player wins the contested tile");
         World_Free(world);
@@ -1254,7 +1254,7 @@ test_tile_stack_dedup(void)
         World_TestCycle(world, 1);
 
         int first = -1;
-        int count = painter_tile_scenery_count(world->painter, 30, 30, 0, &first);
+        int count = painter_tile_scenery_count(World_TestPainter(world), 30, 30, 0, &first);
         TEST_ASSERT(count == 1, "alwaysontop NPC + player collapse to one draw");
         TEST_ASSERT(first == 111, "alwaysontop NPC wins over a plain player");
         World_Free(world);
@@ -1279,7 +1279,7 @@ test_tile_stack_dedup(void)
         World_TestCycle(world, 1);
 
         TEST_ASSERT((moving->draw_position.x & 0x7f) != 64, "mover is off tile-centre mid-walk");
-        int count = painter_tile_scenery_count(world->painter, 34, 35, 0, NULL);
+        int count = painter_tile_scenery_count(World_TestPainter(world), 34, 35, 0, NULL);
         TEST_ASSERT(count == 2, "mover is exempt from the tile-claim dedup");
         World_Free(world);
     }
@@ -1316,16 +1316,16 @@ test_minusedlevel_entity_draw(void)
 
         int first = -1;
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 41, 40, 0, &first) == 1 && first == 201,
+            painter_tile_scenery_count(World_TestPainter(world), 41, 40, 0, &first) == 1 && first == 201,
             "mismatched-level player registers on local plane");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 41, 40, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 41, 40, 1, NULL) == 0,
             "mismatched-level player does not register on stored plane");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 42, 40, 0, &first) == 1 && first == 202,
+            painter_tile_scenery_count(World_TestPainter(world), 42, 40, 0, &first) == 1 && first == 202,
             "mismatched-level NPC registers on local plane");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 42, 40, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 42, 40, 1, NULL) == 0,
             "mismatched-level NPC does not register on stored plane");
         World_Free(world);
     }
@@ -1359,23 +1359,23 @@ test_minusedlevel_entity_draw(void)
         World_TestCycle(world, 1);
 
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 45, 45, 0, NULL) == 0 &&
-                painter_tile_scenery_count(world->painter, 45, 45, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 45, 45, 0, NULL) == 0 &&
+                painter_tile_scenery_count(World_TestPainter(world), 45, 45, 1, NULL) == 0,
             "off-plane projectile is not registered");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 46, 46, 0, NULL) == 0 &&
-                painter_tile_scenery_count(world->painter, 46, 46, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 46, 46, 0, NULL) == 0 &&
+                painter_tile_scenery_count(World_TestPainter(world), 46, 46, 1, NULL) == 0,
             "off-plane spotanim is not registered");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 47, 47, 0, NULL) == 0 &&
-                painter_tile_scenery_count(world->painter, 47, 47, 1, NULL) == 0,
+            painter_tile_scenery_count(World_TestPainter(world), 47, 47, 0, NULL) == 0 &&
+                painter_tile_scenery_count(World_TestPainter(world), 47, 47, 1, NULL) == 0,
             "off-plane obj-stack is not registered");
         TEST_ASSERT(
-            painter_tile_scenery_count(world->painter, 48, 48, 0, NULL) == 1,
+            painter_tile_scenery_count(World_TestPainter(world), 48, 48, 0, NULL) == 1,
             "on-plane obj-stack registers on local plane");
 
         int first = -1;
-        int count = painter_tile_scenery_count(world->painter, 49, 49, 0, &first);
+        int count = painter_tile_scenery_count(World_TestPainter(world), 49, 49, 0, &first);
         TEST_ASSERT(count >= 1 && first == 215, "on-plane projectile registers on local plane");
         World_Free(world);
     }

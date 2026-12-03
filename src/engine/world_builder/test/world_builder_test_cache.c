@@ -487,7 +487,7 @@ test_world_builder_cache_render(void)
     }
     World_SetLoadComplete(world, true);
 
-    TEST_ASSERT(world->painter != NULL, "rebuild allocated painter");
+    TEST_ASSERT(builder->paint->painter != NULL, "rebuild allocated painter");
     TEST_ASSERT(
         world->entities.terrain.active_count > 0 || world->entities.scenery.active_count > 0,
         "rebuild produced terrain or scenery elements");
@@ -496,12 +496,12 @@ test_world_builder_cache_render(void)
 
     /* --- paint --- */
     struct PaintersBuffer* pbuf = painter_buffer_new();
-    painter_set_camera_angles(world->painter, 128, 0);
-    painter_set_level_mask(world->painter, 0xF);
+    painter_set_camera_angles(builder->paint->painter, 128, 0);
+    painter_set_level_mask(builder->paint->painter, 0xF);
 
     int cam_sx = world->_scene_size / 2;
     int cam_sz = world->_scene_size / 2;
-    painter_paint_bucket(world->painter, pbuf, cam_sx, cam_sz, 0);
+    painter_paint_bucket(builder->paint->painter, pbuf, cam_sx, cam_sz, 0);
     TEST_ASSERT(pbuf->command_count > 0, "paint commands");
 
     /* --- raster: sweep a few camera setups, keep the best coverage --- */
@@ -900,11 +900,11 @@ wb_state_checksum(
             }
 
     WB_SUM_MARK(WB_SUM_TERRAIN);
-    if( world->painter )
+    if( builder->paint->painter )
         for( int x = 0; x < n; x++ )
             for( int z = 0; z < n; z++ )
-                for( int g = 0; g < painter_max_levels(world->painter); g++ )
-                    h = wb_fold(h, painter_tile_get_terrain_levels(world->painter, x, z, g));
+                for( int g = 0; g < painter_max_levels(builder->paint->painter); g++ )
+                    h = wb_fold(h, painter_tile_get_terrain_levels(builder->paint->painter, x, z, g));
 
     WB_SUM_MARK(WB_SUM_PAINTER);
     if( world->minimap )
@@ -949,7 +949,7 @@ wb_state_checksum(
 
     WB_SUM_MARK(WB_SUM_ICONS);
     {
-        struct SceneOccluders* occ = world->painter ? painter_get_occluders(world->painter) : NULL;
+        struct SceneOccluders* occ = builder->paint->painter ? painter_get_occluders(builder->paint->painter) : NULL;
         h = wb_fold(h, occ ? 1u : 0u);
         if( occ )
             for( int l = 0; l < occ->levels && l < 4; l++ )
@@ -1680,7 +1680,6 @@ test_world_builder_hot_swap(void)
     ToriDraw_Init();
     struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     struct World* world = World_New();
-    World_SetScene(world, scene);
     struct VarPManager varp;
     VarPManager_Init(&varp);
     struct WorldBuilder* builder = WorldBuilder_New(world, provider, scene, &varp);
@@ -1752,7 +1751,6 @@ test_world_builder_hot_swap(void)
 
         /* Y beside it, in a staging world on its own pools, loads withheld. */
         struct World* stage_world = World_New();
-        World_SetScene(stage_world, scene);
         struct WorldBuilder* stage = WorldBuilder_New(stage_world, provider, scene, &varp);
         WorldBuilder_SetSceneView(stage, WB_TEST_STAGE_VIEW);
         ToriDraw_SceneSetDeferredPool(scene, stage->static_pool);
@@ -1871,7 +1869,6 @@ test_world_builder_hot_swap(void)
         struct WbState const x_state = wb_state(builder, world, scene);
         int const live_x = ToriDraw_SceneElementLiveCount(scene);
         struct World* stage_world = World_New();
-        World_SetScene(stage_world, scene);
         struct WorldBuilder* stage = WorldBuilder_New(stage_world, provider, scene, &varp);
         int spent_calls = 0;
         WorldBuilder_SetSceneView(stage, WB_TEST_STAGE_VIEW);

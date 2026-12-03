@@ -66,3 +66,14 @@ app_worldview_id_of(
     }
     return -1;
 }
+
+struct WorldPaint*
+app_world_paint_of(
+    struct App* app,
+    const struct World* world)
+{
+    int id = app_worldview_id_of(app, world);
+
+    assert(id >= 0);
+    return WorldviewRegistry_Get(&app->worldviews, id)->builder->paint;
+}

@@ -122,9 +122,9 @@ app_update_painter_cull(
 
     assert(app);
     world = app->world;
-    if( !world || !world->painter )
+    if( !world || !app->world_builder->paint->painter )
         return;
-    painter = world->painter;
+    painter = app->world_builder->paint->painter;
     {
         /* The draw distance is device option 14, as the reference client's
          * settings slider and the cache's scripts set it: clientscript 5193
@@ -151,12 +151,12 @@ app_update_painter_cull(
     if( nocull && nocull[0] != '\0' && nocull[0] != '0' )
     {
         painter_set_cullspan(painter, NULL);
-        if( !world->cullmap || !world->cullmap->all_visible )
+        if( !app->world_builder->paint->cullmap || !app->world_builder->paint->cullmap->all_visible )
         {
-            if( world->cullmap )
-                painters_cullmap_free(world->cullmap);
-            world->cullmap = painters_cullmap_new_nocull();
-            painter_set_cullmap(painter, world->cullmap);
+            if( app->world_builder->paint->cullmap )
+                painters_cullmap_free(app->world_builder->paint->cullmap);
+            app->world_builder->paint->cullmap = painters_cullmap_new_nocull();
+            painter_set_cullmap(painter, app->world_builder->paint->cullmap);
         }
         painter_set_draw_center(painter, -1, -1);
         return;
@@ -274,12 +274,12 @@ app_update_painter_cull(
                 vh,
                 (double)bake_ns / 1.0e6);
             painters_cullmap_free(cm);
-            if( !world->cullmap || !world->cullmap->all_visible )
+            if( !app->world_builder->paint->cullmap || !app->world_builder->paint->cullmap->all_visible )
             {
-                if( world->cullmap )
-                    painters_cullmap_free(world->cullmap);
-                world->cullmap = painters_cullmap_new_nocull();
-                painter_set_cullmap(painter, world->cullmap);
+                if( app->world_builder->paint->cullmap )
+                    painters_cullmap_free(app->world_builder->paint->cullmap);
+                app->world_builder->paint->cullmap = painters_cullmap_new_nocull();
+                painter_set_cullmap(painter, app->world_builder->paint->cullmap);
             }
             PainterCullBake_Note(&app->painter_cull_bake, vw, vh);
             return;
@@ -294,22 +294,22 @@ app_update_painter_cull(
             slice_n,
             (double)bake_ns / 1.0e6);
 
-        if( world->cullmap )
-            painters_cullmap_free(world->cullmap);
-        world->cullmap = cm;
-        painter_set_cullmap(painter, world->cullmap);
+        if( app->world_builder->paint->cullmap )
+            painters_cullmap_free(app->world_builder->paint->cullmap);
+        app->world_builder->paint->cullmap = cm;
+        painter_set_cullmap(painter, app->world_builder->paint->cullmap);
         PainterCullBake_Note(&app->painter_cull_bake, vw, vh);
         return;
     }
 
     /* Default: analytic per-frame span. Keep a nocull cullmap installed so any
      * leftover bit-test path is a no-op. */
-    if( !world->cullmap || !world->cullmap->all_visible )
+    if( !app->world_builder->paint->cullmap || !app->world_builder->paint->cullmap->all_visible )
     {
-        if( world->cullmap )
-            painters_cullmap_free(world->cullmap);
-        world->cullmap = painters_cullmap_new_nocull();
-        painter_set_cullmap(painter, world->cullmap);
+        if( app->world_builder->paint->cullmap )
+            painters_cullmap_free(app->world_builder->paint->cullmap);
+        app->world_builder->paint->cullmap = painters_cullmap_new_nocull();
+        painter_set_cullmap(painter, app->world_builder->paint->cullmap);
     }
 
     params.pitch = app->world_views.frame->world_camera.pitch;
@@ -503,10 +503,10 @@ app_world_paint(struct App* app)
             cam_sz = max_tile;
     }
     painter_set_camera_angles(
-        app->world->painter,
+        app->world_builder->paint->painter,
         app->world_views.frame->world_camera.pitch,
         app->world_views.frame->world_camera.yaw);
-    painter_set_level_mask(app->world->painter, level_mask);
+    painter_set_level_mask(app->world_builder->paint->painter, level_mask);
 
     /* World entities (SAILING_PLAN C3): the eye is only final here — WEDGE_CAM
      * has been applied and the shake added, and both are undone right after the
@@ -525,7 +525,7 @@ app_world_paint(struct App* app)
     /* Planar occluders: project shadows for this eye. TORIRS_OCCLUDERS=0
      * disables (mirrors TORIRS_PAINTER_NOCULL=1). Default is on. */
     {
-        struct SceneOccluders* occ = painter_get_occluders(app->world->painter);
+        struct SceneOccluders* occ = painter_get_occluders(app->world_builder->paint->painter);
         const char* env_occ = torirs_env_occluders();
         int occ_off = env_occ && env_occ[0] == '0' && env_occ[1] == '\0';
         if( occ && !occ_off )
@@ -554,8 +554,8 @@ app_world_paint(struct App* app)
                 app->world_views.frame->world_camera_pos.y,
                 app->world_views.frame->world_camera_pos.z,
                 top_level,
-                painter_get_draw_distance(app->world->painter),
-                painter_get_cullspan(app->world->painter),
+                painter_get_draw_distance(app->world_builder->paint->painter),
+                painter_get_cullspan(app->world_builder->paint->painter),
                 NULL,
                 app->world_views.frame->world_camera.pitch,
                 app->world_views.frame->world_camera.yaw);
@@ -608,7 +608,7 @@ app_world_paint(struct App* app)
 
     if( RenderMode_World(&app->render_mode) == TORIRS_WORLD_DEPTH )
         painter_collect_visible_depth(
-            app->world->painter, app->painter_buffer, cam_sx, cam_sz, cam_slevel);
+            app->world_builder->paint->painter, app->painter_buffer, cam_sx, cam_sz, cam_slevel);
     /* TORIRS_PAINTER_W3D=1 runs the reference cascade (painter_paint_world3d)
      * in the live client instead of the distance-bucket drain. A draw-order
      * bug is either in the traversal or in the geometry it orders, and this is
@@ -617,9 +617,9 @@ app_world_paint(struct App* app)
      * TORIRS_PAINTER_ALT=1 + TORIRS_BMP_SERIES for a same-frame image pair. */
     else if(
         g_torirs_painter_force == 1 || (g_torirs_painter_force == 0 && torirs_env_painter_w3d()) )
-        painter_paint_world3d(app->world->painter, app->painter_buffer, cam_sx, cam_sz, cam_slevel);
+        painter_paint_world3d(app->world_builder->paint->painter, app->painter_buffer, cam_sx, cam_sz, cam_slevel);
     else
-        painter_paint_bucket(app->world->painter, app->painter_buffer, cam_sx, cam_sz, cam_slevel);
+        painter_paint_bucket(app->world_builder->paint->painter, app->painter_buffer, cam_sx, cam_sz, cam_slevel);
 
     if( RenderMode_World(&app->render_mode) != TORIRS_WORLD_DEPTH )
         app_wev_order_parent_ground(app);
@@ -720,7 +720,7 @@ app_world_paint(struct App* app)
                             lv,
                             (unsigned)World_TileFlagGet(app->world, x, z, lv),
                             World_TerrainElementAt(app->world, x, z, lv),
-                            painter_tile_get_terrain_levels(app->world->painter, x, z, lv));
+                            painter_tile_get_terrain_levels(app->world_builder->paint->painter, x, z, lv));
                         if( order < 0 )
                             TORIRS_LOG("-\n");
                         else if( order_count > 1 )

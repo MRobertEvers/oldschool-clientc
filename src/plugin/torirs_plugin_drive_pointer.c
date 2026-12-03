@@ -1621,8 +1621,8 @@ drive_pointer_element_pressable(struct App* app, enum DrivePickKind kind, int el
         tx = stack->grid_position.x;
         tz = stack->grid_position.z;
     }
-    if( app->world->painter )
-        reach = painter_get_draw_distance(app->world->painter);
+    if( app->world_builder->paint->painter )
+        reach = painter_get_draw_distance(app->world_builder->paint->painter);
     return DrivePick_Pressable(tx, tz, px, pz, reach);
 }
 

@@ -14,6 +14,7 @@
 #include "painters/painters.h"
 #include "render/torirs_frame.h"
 #include "world/wev.h"
+#include "engine/world_builder/world_builder.h"
 #include "world/world.h"
 #include "world/worldview.h"
 
@@ -57,9 +58,9 @@ live_bind_painter(
 
     view = WorldviewRegistry_Get(worldviews, wev->id);
     assert(view->world);
-    assert(view->world->painter);
+    assert(view->builder->paint->painter);
     painter_set_world_entity_view(
-        parent_painter, wev->id, view->world->painter, camera_sx, camera_sz, 0);
+        parent_painter, wev->id, view->builder->paint->painter, camera_sx, camera_sz, 0);
 }
 
 static void

@@ -119,7 +119,6 @@ fixture_init(void)
 
     root = World_New();
     assert(root);
-    World_SetScene(root, scene);
     root_builder = WorldBuilder_New(root, app->provider, scene, &app->varps);
     assert(root_builder);
     WorldBuilder_RebuildCenterzoneBegin(root_builder, 50, 50, 64);

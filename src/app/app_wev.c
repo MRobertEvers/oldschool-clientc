@@ -23,7 +23,7 @@ app_sailing_heading_at(
 static void
 app_sailing_register_arrows(
     struct App* app,
-    struct World* world);
+    struct WorldPaint* paint);
 static bool
 app_wev_ground_below(
     void* userdata,
@@ -48,7 +48,7 @@ app_wev_apply_placement(
 static void
 app_wev_register_deck_actors(
     void* userdata,
-    struct World* world);
+    struct WorldPaint* paint);
 static void
 app_wev_evict_view_actors(
     struct App* app,
@@ -201,8 +201,10 @@ app_sailing_send_heading(
 static void
 app_sailing_register_arrows(
     struct App* app,
-    struct World* world)
+    struct WorldPaint* paint)
 {
+    struct World* world = paint->world;
+
     if( world != app->world || !app_sailing_can_steer(app) )
         return;
     struct Wev* vessel = Wevs_Get(&app->wevs, Wevs_AboardView(&app->wevs));
@@ -267,7 +269,7 @@ app_sailing_register_arrows(
             continue;
         ToriDraw_SceneElementSetPosition(app->scene, element, x, vessel->y - 8, z, angle);
         painter_add_normal_scenery(
-            world->painter,
+            paint->painter,
             gx,
             gz,
             World_LocPaintLevel(world, gx, gz, vessel->parent_level),
@@ -474,7 +476,6 @@ App_WevSpawn(
      * sync. The registry takes ownership and frees both on despawn. */
     world = World_New();
     assert(world);
-    World_SetScene(world, app->scene);
     builder = WorldBuilder_New(world, app->provider, app->scene, &app->varps);
     assert(builder);
     /* One scene, one element namespace, one pool pair per view: the deck's
@@ -494,17 +495,20 @@ App_WevSpawn(
         int scene_size = size_x_tiles > size_z_tiles ? size_x_tiles : size_z_tiles;
 
         World_ResetScene(world, scene_size / 16, scene_size / 16, scene_size);
+        WorldPaint_Reset(builder->paint);
     }
 
     /* Nested entities ride this deck and register into ITS painter, so the boat
      * world carries the same hook the root does (SAILING_PLAN C3). */
-    World_SetWorldEntityRegisterFn(world, app_wev_register_pseudo_locs, app);
+    builder->paint->world_entity_register_fn = app_wev_register_pseudo_locs;
+    builder->paint->world_entity_register_userdata = app;
     /* Actors standing on this deck are owned by the world that carries the
      * boat, so the deck needs both halves of the borrowing arrangement: who to
      * draw each frame, and whose elements its rebuild must not sweep
      * (SAILING_PLAN C5.1). */
-    World_SetForeignActorRegisterFn(world, app_wev_register_deck_actors, app);
-    World_SetForeignDynamicClaimFn(world, app_wev_claim_deck_actors, app);
+    builder->paint->foreign_actor_register_fn = app_wev_register_deck_actors;
+    builder->paint->foreign_actor_register_userdata = app;
+    WorldBuilder_SetForeignDynamicClaimFn(builder, app_wev_claim_deck_actors, app);
 
     /* The per-view rebuild (REBUILD_WORLDENTITY, task_gameproto_exec.c) —
      * staging the deck map into the off-map rectangle this registers — fills
@@ -670,16 +674,18 @@ App_WevDespawn(
 void
 app_wev_register_pseudo_locs(
     void* userdata,
-    struct World* world)
+    struct WorldPaint* paint)
 {
     struct App* app = (struct App*)userdata;
+    struct World* world;
     int view_id;
     int count;
     int debug = app_wev_debug_enabled();
 
     assert(app);
-    assert(world);
-    assert(world->painter);
+    assert(paint);
+    assert(paint->painter);
+    world = paint->world;
 
     view_id = app_worldview_id_of(app, world);
     /* A world that is not a registered view has no entities floating in it -
@@ -692,7 +698,7 @@ app_wev_register_pseudo_locs(
     if( view_id == WORLDVIEW_ROOT )
         app_wev_decide_flatten(app);
 
-    app_sailing_register_arrows(app, world);
+    app_sailing_register_arrows(app, paint);
 
     count = Wevs_ViewListCount(&app->wevs, view_id);
     int order[WORLDVIEW_MAX], ordered = 0;
@@ -786,7 +792,7 @@ app_wev_register_pseudo_locs(
 
         /* model_height 0: the pseudo-loc is never occlusion-tested (the drain
          * descends on it), and a hull has no single merged model to measure. */
-        painter_add_world_entity(world->painter, level, fx, fz, id, 0, fsx, fsz);
+        painter_add_world_entity(paint->painter, level, fx, fz, id, 0, fsx, fsz);
         if( debug )
             fprintf(
                 stderr,
@@ -854,6 +860,7 @@ app_wev_bind_view_cameras(
         int cam_z = queue[head].cam_z;
         int parent_yaw = queue[head].yaw;
         struct World* parent_world;
+        struct Painter* parent_painter;
         int count;
         head++;
 
@@ -861,11 +868,12 @@ app_wev_bind_view_cameras(
             continue;
         parent_world = WorldviewRegistry_Get(&app->worldviews, parent_view_id)->world;
         assert(parent_world);
-        if( !parent_world->painter )
+        parent_painter = WorldviewRegistry_Get(&app->worldviews, parent_view_id)->builder->paint->painter;
+        if( !parent_painter )
             continue;
 
         /* Per frame: a despawned entity must not leave a dangling painter. */
-        painter_clear_world_entity_views(parent_world->painter);
+        painter_clear_world_entity_views(parent_painter);
 
         count = Wevs_ViewListCount(&app->wevs, parent_view_id);
         for( int i = 0; i < count; i++ )
@@ -889,7 +897,7 @@ app_wev_bind_view_cameras(
                 continue;
             view = WorldviewRegistry_Get(&app->worldviews, id);
             assert(view->world);
-            if( !view->world->painter )
+            if( !view->builder->paint->painter )
                 continue;
 
             /* The eye, put through the transform an actor standing on this
@@ -907,10 +915,10 @@ app_wev_bind_view_cameras(
             Wev_DeckFromParent(&box, cam_x, cam_z, &deck_x, &deck_z);
 
             boat_yaw = (parent_yaw - wev->angle) & 0x7ff;
-            painter_set_camera_angles(view->world->painter, pitch, boat_yaw);
-            painter_set_level_mask(view->world->painter, 0xF);
+            painter_set_camera_angles(view->builder->paint->painter, pitch, boat_yaw);
+            painter_set_level_mask(view->builder->paint->painter, 0xF);
             /* The deck is a handful of zones; draw all of it. */
-            painter_set_draw_distance(view->world->painter, view->world->_scene_size);
+            painter_set_draw_distance(view->builder->paint->painter, view->world->_scene_size);
 
             max_tile = view->world->_scene_size - 1;
             sx = deck_x >> 7;
@@ -930,13 +938,13 @@ app_wev_bind_view_cameras(
                     app->scene,
                     &app->worldviews,
                     wev,
-                    parent_world->painter,
+                    parent_painter,
                     sx,
                     sz,
                     app_wev_debug_enabled());
             else
                 painter_set_world_entity_view(
-                    parent_world->painter, id, view->world->painter, sx, sz, 0);
+                    parent_painter, id, view->builder->paint->painter, sx, sz, 0);
 
             /* Nested entities ride this deck; their cameras derive from it. */
             assert(tail < WORLDVIEW_MAX);
@@ -1178,7 +1186,7 @@ app_wev_decide_flatten(struct App* app)
         if( Wevs_IsLive(&app->wevs, id) && WorldviewRegistry_IsLive(&app->worldviews, id) )
         {
             struct Wev* wev = Wevs_Get(&app->wevs, id);
-            WorldviewRegistry_Get(&app->worldviews, id)->world->suppress_dynamic_population =
+            WorldviewRegistry_Get(&app->worldviews, id)->builder->paint->suppress_dynamic_population =
                 wev->flattened || !wev->render_visible;
         }
 }
@@ -1548,17 +1556,19 @@ app_wev_route_actors(struct App* app)
 static void
 app_wev_register_deck_actors(
     void* userdata,
-    struct World* world)
+    struct WorldPaint* paint)
 {
     struct App* app = (struct App*)userdata;
+    struct World* world;
     struct World* owner;
     struct World_EntityPool* pool;
     int view_id;
     int deck_level;
 
     assert(app);
-    assert(world);
-    assert(world->painter);
+    assert(paint);
+    assert(paint->painter);
+    world = paint->world;
 
     view_id = app_worldview_id_of(app, world);
     /* Not a registered view (an offline harness world) — nobody can be aboard
@@ -1606,13 +1616,13 @@ app_wev_register_deck_actors(
                         player_level = 0;
                     if( player_level >= COLLISION_LEVELS )
                         player_level = COLLISION_LEVELS - 1;
-                    World_RegisterForeignActor(
-                        world,
+                    WorldPaint_RegisterForeignActor(
+                        paint,
                         player->element_id,
                         player_level,
                         player->view_placement.x,
                         player->view_placement.z,
-                        WORLD_MOVER_PAINTER_PADDING,
+                        WORLDPAINT_MOVER_PADDING,
                         player->orientation.yaw,
                         player->animation.needs_forward_draw_padding);
                 }
@@ -1634,13 +1644,13 @@ app_wev_register_deck_actors(
                 if( (npc->alwaysontop ? 1 : 0) != want_alwaysontop )
                     continue;
                 size = npc->size > 0 ? npc->size : 1;
-                World_RegisterForeignActor(
-                    world,
+                WorldPaint_RegisterForeignActor(
+                    paint,
                     npc->element_id,
                     deck_level,
                     npc->view_placement.x,
                     npc->view_placement.z,
-                    WORLD_MOVER_PAINTER_PADDING + (size - 1) * 64,
+                    WORLDPAINT_MOVER_PADDING + (size - 1) * 64,
                     npc->orientation.yaw,
                     npc->animation.needs_forward_draw_padding);
             }
@@ -1798,9 +1808,9 @@ app_wev_cycle_views(struct App* app)
             continue;
         view = WorldviewRegistry_Get(&app->worldviews, id);
         assert(view->world);
-        if( !view->world->painter )
+        if( !view->builder->paint->painter )
             continue;
-        World_CycleRegisterDynamics(view->world);
+        WorldPaint_RegisterDynamics(view->builder->paint);
     }
 }
 

@@ -1,4 +1,5 @@
 #include "mem/torirs_mem.h"
+#include "engine/world_builder/world_paint.h"
 #include "world/world.h"
 #include "painters/painters.h"
 #include "toridraw_types.h"
@@ -7,8 +8,8 @@
 #include <stdlib.h>
 
 static int borrowed_calls;
-static void borrowed(void* user,struct World* w)
-{(void)user;++borrowed_calls;painter_add_normal_scenery(w->painter,6,6,0,905,1,1,0);}
+static void borrowed(void* user,struct WorldPaint* p)
+{(void)user;++borrowed_calls;painter_add_normal_scenery(p->painter,6,6,0,905,1,1,0);}
 static int g_failures;
 /* One condition per check, so a failure names what was missing. */
 #define CHECK(cond) do{ if(!(cond)){ printf("FAIL %s:%d: %s\n",__FILE__,__LINE__,#cond); g_failures++; } }while(0)
@@ -19,6 +20,7 @@ int main(void)
 {
     ToriDraw_InitSinTable();ToriDraw_InitCosTable();
     struct World* world=World_New();World_ResetScene(world,50,50,16);World_SetLoadComplete(world,true);
+    struct WorldPaint* paint=WorldPaint_New(world,NULL);WorldPaint_Reset(paint);
     struct WorldEntityFacet_IdleAnimations idle={0};
     World_PlayerSpawn(world,901,0,3,3,idle);
     World_NpcSpawn(world,902,123,0,4,4,1,idle);
@@ -30,22 +32,22 @@ int main(void)
      * (world_scenery.u.c): the entry AND the world's count, which the cycle
      * reads before it walks the pool for them. */
     loc->runtime_spawn=true;world->runtime_spawn_count++;loc->painter_wall_ab=-1;
-    World_SetForeignActorRegisterFn(world,borrowed,NULL);
+    paint->foreign_actor_register_fn=borrowed;
     struct PaintersBuffer b={.commands=ToriMem_Calloc(ToriMem_Render(),128,sizeof(*b.commands)),.command_capacity=128};
-    painter_set_draw_distance(world->painter,16);
-    World_CycleRegisterDynamics(world);painter_paint_bucket(world->painter,&b,0,0,0);
+    painter_set_draw_distance(paint->painter,16);
+    WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,0,0,0);
     CHECK(has(&b,901)); CHECK(has(&b,902)); CHECK(has(&b,903)); CHECK(has(&b,904)); CHECK(has(&b,905));
     CHECK(borrowed_calls==1);
-    world->suppress_dynamic_population=true;
-    World_CycleRegisterDynamics(world);painter_paint_bucket(world->painter,&b,0,0,0);
+    paint->suppress_dynamic_population=true;
+    WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,0,0,0);
     CHECK(!has(&b,901)); CHECK(!has(&b,902)); CHECK(!has(&b,903)); CHECK(!has(&b,905));
     CHECK(has(&b,904)); /* runtime scenery stays live */
     CHECK(borrowed_calls==1);
-    world->suppress_dynamic_population=false;
-    World_CycleRegisterDynamics(world);painter_paint_bucket(world->painter,&b,0,0,0);
+    paint->suppress_dynamic_population=false;
+    WorldPaint_RegisterDynamics(paint);painter_paint_bucket(paint->painter,&b,0,0,0);
     CHECK(has(&b,901)); CHECK(has(&b,902)); CHECK(has(&b,903)); CHECK(has(&b,904)); CHECK(has(&b,905));
     CHECK(borrowed_calls==2);
-    ToriMem_Free(ToriMem_Render(),b.commands);World_Free(world);
+    ToriMem_Free(ToriMem_Render(),b.commands);WorldPaint_Free(paint);World_Free(world);
     if(g_failures){ printf("wev_population_test: %d failure(s)\n",g_failures); return 1; }
     puts("flat view population: own/borrowed actors and graphics removed; runtime scenery retained; next-frame restoration PASS");
     return 0;

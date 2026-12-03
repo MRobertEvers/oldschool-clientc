@@ -174,10 +174,11 @@ app_world_frame(
      */
     World_MoversAdvance(world, frame_cycles);
     /* Membership before registration (SAILING_PLAN C5.1): the actors have just
-     * been moved, and World_Cycle's dynamic pass has to already know which of
+     * been moved, and the paint pass after World_Cycle has to already know which of
      * them belong to a deck rather than to the mainland. */
     app_wev_route_actors(app);
     World_Cycle(world, cycles);
+    WorldPaint_RegisterDynamics(app->world_builder->paint);
     /* Only the root world is cycled; a deck advances nothing of its own but
      * still needs its painter's dynamic half rebuilt every tick. */
     app_wev_cycle_views(app);

@@ -511,7 +511,7 @@ check_painter_refs(
     const char* what,
     struct TestWorld* t)
 {
-    struct Painter* p = t->world->painter;
+    struct Painter* p = t->builder->paint->painter;
     int bad = 0;
 
     if( !p )
@@ -613,12 +613,12 @@ compare_worlds(
                      minimap_tile_wall(wa->minimap, x, z, l) != minimap_tile_wall(wb->minimap, x, z, l) ||
                      minimap_tile_shape(wa->minimap, x, z, l) != minimap_tile_shape(wb->minimap, x, z, l)) )
                     mm_bad++;
-                if( wa->painter && wb->painter && l < painter_max_levels(wa->painter) )
+                if( a->builder->paint->painter && b->builder->paint->painter && l < painter_max_levels(a->builder->paint->painter) )
                 {
-                    struct PaintersTile* pa = painter_tile_at(wa->painter, x, z, l);
-                    struct PaintersTile* pb = painter_tile_at(wb->painter, x, z, l);
-                    if( painter_tile_get_terrain_levels(wa->painter, x, z, l) !=
-                            painter_tile_get_terrain_levels(wb->painter, x, z, l) ||
+                    struct PaintersTile* pa = painter_tile_at(a->builder->paint->painter, x, z, l);
+                    struct PaintersTile* pb = painter_tile_at(b->builder->paint->painter, x, z, l);
+                    if( painter_tile_get_terrain_levels(a->builder->paint->painter, x, z, l) !=
+                            painter_tile_get_terrain_levels(b->builder->paint->painter, x, z, l) ||
                         painters_tile_get_visible_gte_level(pa) != painters_tile_get_visible_gte_level(pb) )
                         paint_bad++;
                 }

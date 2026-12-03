@@ -741,7 +741,6 @@ App_Init(
      * sync with the shared scene from cache data. */
     app->world = World_New();
     assert(app->world);
-    World_SetScene(app->world, app->scene);
     app->world_builder = WorldBuilder_New(app->world, app->provider, app->scene, &app->varps);
     assert(app->world_builder);
     /* [world:boot] layout: the map editor's EDIT builder or the game's STATIC. */
@@ -760,16 +759,18 @@ App_Init(
     /* The dynamic-registration pass puts every entity floating in this world
      * into its painter as a transient pseudo-loc (SAILING_PLAN C3). Boat worlds
      * get the same hook at spawn, so nesting registers itself. */
-    World_SetWorldEntityRegisterFn(app->world, app_wev_register_pseudo_locs, app);
+    app->world_builder->paint->world_entity_register_fn = app_wev_register_pseudo_locs;
+    app->world_builder->paint->world_entity_register_userdata = app;
     /* The root's rebuild sweep must not free the hulls' flatten-bake elements
      * (root-dynamic, claimed by no root entity pool) — see the ROOT branch of
      * app_wev_claim_deck_actors. */
-    World_SetForeignDynamicClaimFn(app->world, app_wev_claim_deck_actors, app);
+    WorldBuilder_SetForeignDynamicClaimFn(app->world_builder, app_wev_claim_deck_actors, app);
     /* Facing across the gunwale computes in the root frame — see
      * app_wev_actor_root_frame. */
     World_SetActorRootFrameFn(app->world, app_wev_actor_root_frame, app);
     World_SetViewBaseFn(app->world, app_wev_view_base);
-    World_SetLocalPlaneFn(app->world, app_world_local_plane, app);
+    app->world_builder->paint->local_plane_fn = app_world_local_plane;
+    app->world_builder->paint->local_plane_userdata = app;
     app->painter_buffer = painter_buffer_new();
     assert(app->painter_buffer);
     /* v1 GameRunescape camera defaults; repositioned on world load complete. */

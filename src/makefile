@@ -1619,7 +1619,7 @@ OBJS_NO_MAIN = $(filter-out $(MAIN_OBJS),$(OBJS))
 # World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
 # translation unit that #includes its .u.c units). Built via the `world-builder` target.
 WB_DIR = engine/world_builder
-WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_asset_source_provider.o \
+WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_paint.o $(OBJ_DIR)/world_asset_source_provider.o \
 	$(OBJ_DIR)/blendmap.o $(OBJ_DIR)/overlaymap.o $(OBJ_DIR)/lightmap.o \
 	$(OBJ_DIR)/shademap.o $(OBJ_DIR)/sharelight_map.o $(OBJ_DIR)/terrain_shapemap.o \
 	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
@@ -1748,7 +1748,7 @@ WEB_WORKER_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskworker/
 # World, the painter, the scene and model code, the record decoders, as the
 # client compiled them (its objects; nothing of the App, the provider or a
 # renderer: a half that named one would not link).
-WEB_WORKER_WB_OBJS = world_builder.o blendmap.o overlaymap.o lightmap.o shademap.o sharelight_map.o \
+WEB_WORKER_WB_OBJS = world_builder.o world_paint.o blendmap.o overlaymap.o lightmap.o shademap.o sharelight_map.o \
 	terrain_shapemap.o contour_ground.o decor_buildmap.o occluder_buildmap.o world_decode_tile.o heightmap.o \
 	collision_map.o action_plan.o map_minimap.o world_rebuild_job.o rebuild_frame_stats.o world_load_state.o \
 	toridraw_model_from_torirs.o world.o world_cycle.o entity_pool.o world_entity.o entity_registry.o \
@@ -2395,6 +2395,8 @@ $(OBJ_DIR)/tommath.o: $(REPO_ROOT)/3rd/tommath/mpi.c | $(OBJ_DIR)
 # --- World builder pipeline object rules ---------------------------------
 $(OBJ_DIR)/world_builder.o: $(WB_DIR)/world_builder.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_builder.c -o $@
+$(OBJ_DIR)/world_paint.o: $(WB_DIR)/world_paint.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $(WB_DIR)/world_paint.c -o $@
 $(OBJ_DIR)/world_asset_source_provider.o: $(WB_DIR)/world_asset_source_provider.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $(WB_DIR)/world_asset_source_provider.c -o $@
 $(OBJ_DIR)/blendmap.o: $(WB_DIR)/blendmap.c | $(OBJ_DIR)
@@ -5646,7 +5648,7 @@ test-world: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/map/heightmap.c world/map/collision_map.c \
-		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c \
 		world/test/world_test_unit.c world/test/world_test_sim.c \
 		world/test/world_test_route.c world/test/world_test_main.c \
@@ -5662,7 +5664,7 @@ test-npc-body-models: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/map/heightmap.c world/map/collision_map.c \
-		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c world/test/npc_body_models_test.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/npc_body_models_test
@@ -5677,7 +5679,7 @@ test-spotanim-slots: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/map/heightmap.c world/map/collision_map.c \
-		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c world/test/spotanim_slots_test.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/spotanim_slots_test
@@ -5697,7 +5699,7 @@ test-pick-level: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
-		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/pick_level_test
@@ -5710,7 +5712,7 @@ test-wev-deck-objstack: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
-		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c perf/torirs_perf.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/wev_deck_objstack_test
@@ -5723,7 +5725,7 @@ test-world-player-hidden: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
-		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c perf/torirs_perf.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/world_player_hidden_test
@@ -5736,7 +5738,7 @@ test-wev-population: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
-		world/map/minimap.c painters/painters.c painters/scene_occluders.c \
+		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c perf/torirs_perf.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/wev_population_test

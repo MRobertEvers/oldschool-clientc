@@ -306,7 +306,7 @@ int
 app_world_visible(struct App* app)
 {
     assert(app);
-    if( !(app->world_views.emit_valid && app->world && app->world->load_complete && app->world->painter &&
+    if( !(app->world_views.emit_valid && app->world && app->world->load_complete && app->world_builder->paint->painter &&
           app->painter_buffer) )
         return 0;
     if( app_world_replacing(app) )

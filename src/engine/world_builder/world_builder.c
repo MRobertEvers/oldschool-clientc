@@ -532,14 +532,14 @@ world_builder_reconcile_dynamic_elements(struct WorldBuilder* builder)
      * from under a live player. No claim map for these: two worlds cannot
      * both own the same actor record, so there is nothing here to collide
      * with the loops above. */
-    if( world->foreign_dynamic_claim_fn )
+    if( builder->foreign_dynamic_claim_fn )
     {
         int* foreign =
             (int*)ToriMem_Alloc(ToriMem_Scene(), (size_t)TORIDRAW_SCENE_MAX_ELEMENTS * sizeof(int));
         int n;
         assert(foreign && "world_builder_reconcile_dynamic_elements: foreign claim list");
-        n = world->foreign_dynamic_claim_fn(
-            world->foreign_dynamic_claim_userdata, world, foreign, TORIDRAW_SCENE_MAX_ELEMENTS);
+        n = builder->foreign_dynamic_claim_fn(
+            builder->foreign_dynamic_claim_userdata, world, foreign, TORIDRAW_SCENE_MAX_ELEMENTS);
         assert(n >= 0);
         assert(n <= TORIDRAW_SCENE_MAX_ELEMENTS);
         /* The ids are as their owners hold them: TAGGED, a player's
@@ -591,6 +591,7 @@ WorldBuilder_NewWithSource(
     builder->assets = *assets;
     builder->note_texture_wants = 1;
     builder->scene = scene;
+    builder->paint = WorldPaint_New(world, scene);
     builder->varp = varp;
     /* The root view's pair until told otherwise (WorldBuilder_SetSceneView) —
      * the pools a single-world client has always used. */
@@ -631,8 +632,20 @@ WorldBuilder_Free(struct WorldBuilder* builder)
         WorldBuilder_BuildAbort(builder);
     world_builder_free_transient_maps(builder);
     world_builder_hidden_release(builder);
+    WorldPaint_Free(builder->paint);
     WorldBuilder_SetLayout(builder, WORLD_BUILDER_LAYOUT_STATIC);
     ToriMem_Free(ToriMem_Scene(), builder);
+}
+
+void
+WorldBuilder_SetForeignDynamicClaimFn(
+    struct WorldBuilder* builder,
+    WorldBuilder_ForeignDynamicClaimFn fn,
+    void* userdata)
+{
+    assert(builder);
+    builder->foreign_dynamic_claim_fn = fn;
+    builder->foreign_dynamic_claim_userdata = userdata;
 }
 
 void
@@ -704,6 +717,7 @@ world_builder_teardown_centerzone(
     /* Every hidden placement is re-derived by the build that follows. */
     world_builder_hidden_clear(builder);
     World_ResetScene(world, zone_center_x, zone_center_z, scene_size);
+    WorldPaint_Reset(builder->paint);
 }
 
 /* The scene half of the teardown: the builder's static elements go (and with
@@ -1414,7 +1428,7 @@ world_builder_end_passes(struct WorldBuilder* builder)
         builder->decor_buildmap = NULL;
     }
 
-    if( world->painter && builder->flag_map )
+    if( builder->paint->painter && builder->flag_map )
     {
         struct PaintersTile bridge_tile_tmp = { 0 };
         for( int x = 0; x < scene_size; x++ )
@@ -1425,13 +1439,13 @@ world_builder_end_passes(struct WorldBuilder* builder)
                 if( (bridge_flags & RSCACHE_FLOFLAG_LINK_BELOW) == 0 )
                     continue;
 
-                bridge_tile_tmp = *painter_tile_at(world->painter, x, z, 0);
-                for( int level = 0; level < painter_max_levels(world->painter) - 1; level++ )
-                    painter_tile_copyto(world->painter, x, z, level + 1, x, z, level);
+                bridge_tile_tmp = *painter_tile_at(builder->paint->painter, x, z, 0);
+                for( int level = 0; level < painter_max_levels(builder->paint->painter) - 1; level++ )
+                    painter_tile_copyto(builder->paint->painter, x, z, level + 1, x, z, level);
 
-                *painter_tile_at(world->painter, x, z, 3) = bridge_tile_tmp;
-                painters_tile_set_paintgrid_level(painter_tile_at(world->painter, x, z, 3), 3);
-                painter_tile_set_bridge(world->painter, x, z, 0, x, z, 3);
+                *painter_tile_at(builder->paint->painter, x, z, 3) = bridge_tile_tmp;
+                painters_tile_set_paintgrid_level(painter_tile_at(builder->paint->painter, x, z, 3), 3);
+                painter_tile_set_bridge(builder->paint->painter, x, z, 0, x, z, 3);
             }
         }
 
@@ -1461,12 +1475,12 @@ world_builder_end_passes(struct WorldBuilder* builder)
             for( int z = 0; z < scene_size; z++ )
             {
                 int link_l1 = (flag_map_get(builder->flag_map, x, z, 1) & RSCACHE_FLOFLAG_LINK_BELOW) != 0;
-                for( int g = 0; g < painter_max_levels(world->painter); g++ )
+                for( int g = 0; g < painter_max_levels(builder->paint->painter); g++ )
                 {
                     int src = link_l1 ? (g < 3 ? g + 1 : 0) : g;
                     uint8_t st = (uint8_t)flag_map_get(builder->flag_map, x, z, src);
                     int draw = RSCache_MapFloorVisBelowDrawLevel(st, src, link_l1);
-                    painter_tile_set_draw_level(world->painter, x, z, g, draw);
+                    painter_tile_set_draw_level(builder->paint->painter, x, z, g, draw);
                 }
             }
         }
@@ -1493,8 +1507,8 @@ world_builder_end_passes(struct WorldBuilder* builder)
         builder->flag_map = NULL;
     }
 
-    if( world->painter )
-        painter_mark_static_count(world->painter);
+    if( builder->paint->painter )
+        painter_mark_static_count(builder->paint->painter);
 }
 
 /* After the mesh and the lighting: drop dead terrain levels from the painter,
@@ -1513,20 +1527,20 @@ world_builder_end_finish(struct WorldBuilder* builder)
      * dead ones at World_TerrainElementAt() < 0 — the 4x speculative emits of
      * ORANGE_WEDGE.md §9.7(c). Runs after world_build_scene_terrain, the first
      * point the mesh census exists. */
-    if( world->painter )
+    if( builder->paint->painter )
     {
         for( int x = 0; x < scene_size; x++ )
             for( int z = 0; z < scene_size; z++ )
-                for( int g = 0; g < painter_max_levels(world->painter); g++ )
+                for( int g = 0; g < painter_max_levels(builder->paint->painter); g++ )
                 {
-                    unsigned set = painter_tile_get_terrain_levels(world->painter, x, z, g);
+                    unsigned set = painter_tile_get_terrain_levels(builder->paint->painter, x, z, g);
                     unsigned kept = 0;
                     for( int ml = 0; ml < WORLD_MAP_TERRAIN_LEVELS; ml++ )
                         if( (set & (1u << ml)) != 0 &&
                             World_TerrainElementAt(world, x, z, ml) >= 0 )
                             kept |= 1u << ml;
                     if( kept != set )
-                        painter_tile_set_terrain_levels(world->painter, x, z, g, kept);
+                        painter_tile_set_terrain_levels(builder->paint->painter, x, z, g, kept);
                 }
     }
 
@@ -1540,15 +1554,15 @@ world_builder_end_finish(struct WorldBuilder* builder)
      * scenery, flat floors marked during terrain) into SceneOccluder planes and
      * install them on the painter. Reference order is pushDown then merge; our
      * bridge push-down of painter tiles does not touch the mark bitfield. */
-    if( builder->occluder_buildmap && world->painter )
+    if( builder->occluder_buildmap && builder->paint->painter )
     {
-        struct SceneOccluders* occ = painter_get_occluders(world->painter);
+        struct SceneOccluders* occ = painter_get_occluders(builder->paint->painter);
         if( !occ || occ->width != world->_scene_size || occ->height != world->_scene_size ||
             occ->levels != WORLD_MAP_TERRAIN_LEVELS )
         {
             occ = scene_occluders_new(
                 world->_scene_size, world->_scene_size, WORLD_MAP_TERRAIN_LEVELS);
-            painter_set_occluders(world->painter, occ);
+            painter_set_occluders(builder->paint->painter, occ);
         }
         occluder_buildmap_build_occluders(
             builder->occluder_buildmap, world->heightmap, occ);
@@ -1771,6 +1785,7 @@ world_builder_teardown_chunklist(
     world_builder_free_transient_maps(builder);
     world_builder_hidden_clear(builder);
     World_ResetSceneChunkList(world, chunks_xz, count);
+    WorldPaint_Reset(builder->paint);
 }
 
 static void
@@ -2409,6 +2424,7 @@ WorldBuilder_HotSwap(
 
     /* The world's scene half... */
     World_SwapScene(live->world, staged->world);
+    WorldPaint_SwapScene(live->paint, staged->paint);
     t_world = wb_timing_on() ? wb_now_ms() : 0.0;
 
     /* ...and the builder state that describes it: the placements its build
@@ -2576,22 +2592,22 @@ world_builder_apply_loc_change(
              * keep the slot claimed, blocking the replacement wall's per-frame
              * registration and leaving a stale reference. */
             if( old->shape >= RSCACHE_LOC_SHAPE_WALL_SINGLE_SIDE &&
-                old->shape <= RSCACHE_LOC_SHAPE_WALL_RECT_CORNER && world->painter )
+                old->shape <= RSCACHE_LOC_SHAPE_WALL_RECT_CORNER && builder->paint->painter )
                 painter_release_wall(
-                    world->painter, scene_x, scene_z, paint_level, old->element_id);
+                    builder->paint->painter, scene_x, scene_z, paint_level, old->element_id);
             /* Same for a centrepiece/decoration: the baked static scenery element
              * has to leave its tile chains, or it keeps drawing whatever scene
              * element id it holds — and that id is handed straight back to the
              * replacement loc below, so the new model draws twice at two
              * different depths. See painter_release_scenery. */
-            if( world->painter )
+            if( builder->paint->painter )
             {
                 painter_release_scenery(
-                    world->painter, scene_x, scene_z, paint_level, old->element_id);
+                    builder->paint->painter, scene_x, scene_z, paint_level, old->element_id);
                 /* And the decor slots, for the same reason (wall decor and
                  * ground decor are single slots, not chains). */
                 painter_release_decor(
-                    world->painter, scene_x, scene_z, paint_level, old->element_id);
+                    builder->paint->painter, scene_x, scene_z, paint_level, old->element_id);
             }
         }
         World_SceneryRemove(world, idx);
@@ -2648,7 +2664,7 @@ world_builder_apply_loc_change(
              * at build end); world_scenery.u.c's scenery_shade_/scenery_occluder_/
              * scenery_decor_ shims answer for their absence, so those calls are
              * safe no-ops here. */
-            painter_set_suppress_slot_registration(builder->world->painter, 1);
+            painter_set_suppress_slot_registration(builder->paint->painter, 1);
             int contour_from = contour_ground_q_count(&builder->contour_ground_queue);
             scenery_add(builder, &ml, cfg, scene_x, scene_z);
             /* Contoured now, as the reference does on a loc add (deob
@@ -2661,7 +2677,7 @@ world_builder_apply_loc_change(
             world_contour_ground_range(
                 builder, contour_from, contour_ground_q_count(&builder->contour_ground_queue));
             contour_ground_q_truncate(&builder->contour_ground_queue, contour_from);
-            painter_set_suppress_slot_registration(builder->world->painter, 0);
+            painter_set_suppress_slot_registration(builder->paint->painter, 0);
             builder->scenery_runtime_spawn = 0;
             /* Collision only when the spawn registered a pool entry: the entry
              * is what lets the NEXT change on this tile find and undo this
