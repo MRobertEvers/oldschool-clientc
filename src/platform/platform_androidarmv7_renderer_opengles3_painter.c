@@ -62,6 +62,7 @@
 #include "platform/platform_window.h"
 #include "platform/platform_androidarmv7_renderer_opengles3_placement.h"
 #include "es3/es3_indices.h"
+#include "impl/projection/projection.scalar_reference.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
 #include "toridraw_math.h"
@@ -85,10 +86,17 @@ es3p_apply_world_states(struct TRSPK_Renderer_ES3* renderer)
 {
     assert(renderer);
     /* Painter order: the submission order IS the depth order, so the depth
-     * test must never reject. And no culling: the painter sorts faces and has
-     * its own reasons to see every one of them. */
+     * test must never reject. Back faces culled, as the depth pass does
+     * (GL_CCW front, es3_zbuffer_apply_world_states): the sort keeps only
+     * front faces and faces with a vertex in front of the near plane, whose
+     * winding it cannot know yet -- ToriDraw culls those after its near-plane
+     * rebuild, and the GPU's cull after its clip is that same test. Drawn
+     * both ways, a plane the camera passes under drew its underside across
+     * the viewport (Civitas, logs/taskq/painter_nocopy/NOTES.md). */
     es3_set_depth(renderer, false, false);
-    es3_set_cull(renderer, false);
+    glFrontFace(GL_CCW);
+    glCullFace(GL_BACK);
+    es3_set_cull(renderer, true);
     es3_set_blend(renderer, true);
 }
 
@@ -422,8 +430,12 @@ es3p_begin_3d(
         command->camera.projection_scale,
         command->camera.fov_rpi2048,
         command->camera.parallel_zoom16);
-    /* No depth remap: trspk_compute_pass_matrices leaves clip z at a
-     * constant, which is exactly right for a pass that never reads it. */
+    /* No depth is read, but the GPU clips where the rasterizer does: at the
+     * camera's near plane (core/trspk_math.h trspk_projection_clip_near). */
+    if( !toridraw_projection_is_parallel((int)command->camera.projection_mode) )
+        trspk_projection_clip_near(
+            renderer->projection,
+            command->camera.near_plane_z >= 1 ? (float)command->camera.near_plane_z : ES3_WORLD_NEAR);
     es3_mat4_multiply(renderer->projection, renderer->view, renderer->model_view_projection);
 
     for( group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
