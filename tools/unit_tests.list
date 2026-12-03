@@ -24,7 +24,6 @@
 #     test-torirsmaped-daemon, test-editor: read OSRS-Content.
 #   - test-sdl-chrome-geometry, test-sdl-gesture, test-sdl-pointer-map,
 #     test-sdl-text-input, test-launch-sessions: a display.
-#   - test-rsprox-replay: the network (the RSProx index).
 #   - test-wasm-link-recipe, test-web-cache-invalidate, test-web-channel,
 #     test-web-derived, test-win32-platform, test-gles2-dualcore-stage:
 #     another platform's toolchain.
@@ -298,6 +297,7 @@ test-rs-title
 test-rs-title-accounts
 test-rs-title-music
 test-rsprot
+test-rsprox-replay
 test-rszbuf
 test-runclientscript
 test-sailing-navigation
