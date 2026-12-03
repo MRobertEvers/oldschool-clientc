@@ -3304,21 +3304,6 @@ app_sailing_send_heading(
     int heading);
 
 int
-app_wev_actor_root_frame(
-    void* userdata,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int* io_fine_x,
-    int* io_fine_z,
-    int* out_frame_yaw);
-
-int
-app_wev_view_base(
-    void* userdata,
-    int view_id,
-    int* out_base_tile_x,
-    int* out_base_tile_z);
-
-int
 app_wev_terrain_height(
     void* userdata,
     int view_id,

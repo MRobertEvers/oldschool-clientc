@@ -102,38 +102,8 @@ typedef int (*World_CurveFn)(
     int progress);
 
 struct World;
+struct WorldSet;
 
-/**
- * Map an actor's draw position into the ROOT frame, for cross-frame geometry
- * (SAILING: facing). An actor ABOARD a world entity carries view-local
- * coordinates and its element yaw is applied in the DECK frame (the descent
- * adds the hull's yaw on the way out); anything that computes a direction
- * between two actors must therefore work in one shared frame and take the
- * facer's frame yaw back out of the result. Returns 1 and fills the root
- * fine position + the frame's yaw offset (the hull's angle) when the
- * placement is aboard a live view; returns 0 (outputs untouched, offset 0)
- * for a root actor. NULL fn = no world entities exist.
- */
-struct WorldEntityFacet_ViewPlacement;
-typedef int (*World_ActorRootFrameFn)(
-    void* userdata,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int* io_fine_x,
-    int* io_fine_z,
-    int* out_frame_yaw);
-
-/**
- * A view's staging base -- the absolute tile its view-local coordinates are
- * relative to -- for an actor homed to that view. A homed actor's FaceSquare
- * arrives in absolute (staging) coordinates while its own position is
- * view-local; the deob does this math in the actor's own world, so the square
- * is rebased by this before it is compared. Returns 0 for a dead view.
- */
-typedef int (*World_ViewBaseFn)(
-    void* userdata,
-    int view_id,
-    int* out_base_tile_x,
-    int* out_base_tile_z);
 
 
 struct ToriRS_FeatureTable;
@@ -458,11 +428,11 @@ struct World
     void* curve_userdata;
 
 
-    /** Optional; NULL when no actor can be aboard. @see World_ActorRootFrameFn. */
-    World_ActorRootFrameFn actor_root_frame_fn;
-    void* actor_root_frame_userdata;
-    /** Optional, with actor_root_frame_userdata. @see World_ViewBaseFn. */
-    World_ViewBaseFn view_base_fn;
+    /* The views this world shares a client with (world_set.h): where an actor
+     * aboard a deck stands in the root frame, a view's staging base. NULL
+     * for a world alone -- a headless test, a deck's own world -- where every
+     * actor is a root actor. */
+    struct WorldSet const* set;
 
     struct Heightmap* heightmap;
     struct CollisionMap* collision_maps[COLLISION_LEVELS];
@@ -944,17 +914,12 @@ World_ProjectileScriptedFreeze(
     bool delete_on_end);
 
 
-/** Shares World_SetActorRootFrameFn's userdata. */
+/** Put this world in a set (World::set); NULL takes it out. The set must
+ *  outlive the world's membership. */
 void
-World_SetViewBaseFn(
+World_SetWorldSet(
     struct World* world,
-    World_ViewBaseFn fn);
-
-void
-World_SetActorRootFrameFn(
-    struct World* world,
-    World_ActorRootFrameFn fn,
-    void* userdata);
+    struct WorldSet const* set);
 
 
 

@@ -1752,7 +1752,7 @@ WEB_WORKER_WB_OBJS = world_builder.o world_paint.o blendmap.o overlaymap.o light
 	terrain_shapemap.o contour_ground.o decor_buildmap.o occluder_buildmap.o world_decode_tile.o heightmap.o \
 	collision_map.o action_plan.o map_minimap.o world_rebuild_job.o rebuild_frame_stats.o world_load_state.o \
 	toridraw_model_from_torirs.o world.o world_cycle.o entity_pool.o world_entity.o entity_registry.o \
-	world_pickset.o entity_pathing.o proj_spawn_latch.o painters.o scene_occluders.o painters_cull_project.o \
+	world_pickset.o entity_pathing.o proj_spawn_latch.o wev_deck.o painters.o scene_occluders.o painters_cull_project.o \
 	toridraw_unity.o varp_manager.o torirs_types.o torirs_model_from_rscache.o torirs_location_from_rscache.o \
 	torirs_map_from_rscache.o torirs_flotype_from_rscache.o features.o torirs_perf.o
 WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
@@ -5647,7 +5647,7 @@ test-inv: $(OBJ_DIR) inv/inv_manager.c inv/inv_manager_test.c
 test-world: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/world_test $(TORIMEM_SRCS) \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c \
@@ -5663,7 +5663,7 @@ test-world: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 test-npc-body-models: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/npc_body_models_test $(TORIMEM_SRCS) \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c world/test/npc_body_models_test.c \
@@ -5678,7 +5678,7 @@ test-npc-body-models: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 test-spotanim-slots: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/world -I$(SRC_DIR)/world/test -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/spotanim_slots_test $(TORIMEM_SRCS) \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
 		features/features.c world/test/spotanim_slots_test.c \
@@ -5697,7 +5697,7 @@ test-pick-level: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(CFLAGS) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/pick_level_test $(TORIMEM_SRCS) \
 		render/test/pick_level_test.c render/torirs_pick.c \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
@@ -5710,7 +5710,7 @@ test-wev-deck-objstack: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/wev_deck_objstack_test $(TORIMEM_SRCS) \
 		world/test/wev_deck_objstack_test.c \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
@@ -5723,7 +5723,7 @@ test-world-player-hidden: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/world_player_hidden_test $(TORIMEM_SRCS) \
 		world/test/world_player_hidden_test.c \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
@@ -5736,7 +5736,7 @@ test-wev-population: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/wev_population_test $(TORIMEM_SRCS) \
 		world/test/wev_population_test.c \
 		world/entity_pool.c world/world_entity.c world/entity_pathing.c \
-		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
+		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c world/wev_deck.c \
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
@@ -7562,7 +7562,7 @@ SCRIPTRUN_SRCS = torirsserver/torirs_server_scriptrun.c scriptrun/scriptrun_core
 	net/rev/revpacket.c net/proto/proto_adapt.c $(REV_EXEC_SRCS) net/rev/gameproto_rev_params.c \
 	net/login/login_osrs.c net/pow_sha256.c net/sha256.c \
 	net/rev/packets/pkt_player_appearance.c \
-	world/world.c world/world_cycle.c world/entity_pool.c world/world_entity.c \
+	world/world.c world/world_cycle.c world/wev_deck.c world/entity_pool.c world/world_entity.c \
 	world/entity_pathing.c world/entity_registry.c game/rs_entity_sync.c game/rs_entity_apply.c \
 	game/entity_info_scratch.c game/rs_scene_frame.c \
 	scriptrun/scriptrun_collision.c engine/torirs_types.c engine/torirs_map_from_rscache.c \

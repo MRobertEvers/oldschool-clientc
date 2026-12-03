@@ -765,10 +765,12 @@ App_Init(
      * (root-dynamic, claimed by no root entity pool) — see the ROOT branch of
      * app_wev_claim_deck_actors. */
     WorldBuilder_SetForeignDynamicClaimFn(app->world_builder, app_wev_claim_deck_actors, app);
-    /* Facing across the gunwale computes in the root frame — see
-     * app_wev_actor_root_frame. */
-    World_SetActorRootFrameFn(app->world, app_wev_actor_root_frame, app);
-    World_SetViewBaseFn(app->world, app_wev_view_base);
+    /* Facing across the gunwale computes in the root frame, read off the
+     * set (WorldSet_ActorRootFrame). */
+    app->world_set.root = app->world;
+    app->world_set.views = &app->worldviews;
+    app->world_set.wevs = &app->wevs;
+    World_SetWorldSet(app->world, &app->world_set);
     app->world_builder->paint->local_plane_fn = app_world_local_plane;
     app->world_builder->paint->local_plane_userdata = app;
     app->painter_buffer = painter_buffer_new();

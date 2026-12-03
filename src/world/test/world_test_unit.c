@@ -1,6 +1,7 @@
 #include "entity_pathing.h"
 #include "entity_registry.h"
 #include "test_harness.h"
+#include "world/world_set.h"
 #include "world_pickset.h"
 
 #include "entity_objstack.h"
@@ -2647,24 +2648,32 @@ test_entity_spotanim_without_a_seq_retires(void)
  * her sleeping form together, and she snapped straight to the sleeping idle.
  */
 /* SAILING: facing across the gunwale computes in the ROOT frame and applies
- * in the facer's own. The hook stands in for the app's hull transform: view 7
- * projects the facer to a known root spot and reports the hull's yaw. */
-static int
-test_root_frame_hook(
-    void* userdata,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int* io_fine_x,
-    int* io_fine_z,
-    int* out_frame_yaw)
+ * in the facer's own. A set with one hull stands in for the app's: view 7 is
+ * a live, root-floating deck of no size and no pivot, so a rider at its deck
+ * origin stands exactly at the hull's position -- put due EAST of tile
+ * (20,30)'s centre by 10 tiles -- and the frame yaw is the hull's 512. */
+static void
+test_one_hull_set(
+    struct World* world,
+    struct WorldSet* set,
+    struct WorldviewRegistry* views,
+    struct Wevs* wevs,
+    struct WevConfig* config)
 {
-    (void)userdata;
-    if( placement->view_id != 7 )
-        return 0;
-    /* Projected: due EAST of tile (20,30)'s centre by 10 tiles. */
-    *io_fine_x = (20 + 10) * 128 + 64;
-    *io_fine_z = 30 * 128 + 64;
-    *out_frame_yaw = 512;
-    return 1;
+    memset(views, 0, sizeof(*views));
+    memset(wevs, 0, sizeof(*wevs));
+    memset(config, 0, sizeof(*config));
+    views->views[7].live = true;
+    wevs->wevs[7].live = true;
+    wevs->wevs[7].parent_view_id = WORLDVIEW_ROOT;
+    wevs->wevs[7].config = config;
+    wevs->wevs[7].x = ((20 + 10) * 128 + 64) + (world->_base_tile_x << 7);
+    wevs->wevs[7].z = (30 * 128 + 64) + (world->_base_tile_z << 7);
+    wevs->wevs[7].angle = 512;
+    set->root = world;
+    set->views = views;
+    set->wevs = wevs;
+    World_SetWorldSet(world, set);
 }
 
 void
@@ -2682,7 +2691,11 @@ test_entity_face_across_frames(void)
 
     npc->server_slot = 900;
     player->server_pid = 7;
-    World_SetActorRootFrameFn(world, test_root_frame_hook, NULL);
+    struct WorldSet set;
+    struct WorldviewRegistry views;
+    struct Wevs wevs;
+    struct WevConfig config;
+    test_one_hull_set(world, &set, &views, &wevs, &config);
 
     /* The rider: deck-local coordinates, homed to view 7 — the hook projects
      * them due EAST of the npc, so the ROOT facing is due west (dst = self −
@@ -2691,6 +2704,8 @@ test_entity_face_across_frames(void)
      * minus the hull's 512. */
     player->view_placement.view_id = 7;
     player->view_placement.home_view = 7;
+    player->view_placement.x = 0;
+    player->view_placement.z = 0;
     World_PlayerFaceEntity(world, pi, 900);
     for( int t = 0; t < 64; t++ )
         World_TestCycle(world, 1);
@@ -2700,7 +2715,7 @@ test_entity_face_across_frames(void)
     TEST_ASSERT(player->orientation.dst_yaw == ((512 - 512) & 0x7ff),
                 "rider's element yaw is the root facing minus the hull yaw");
 
-    /* A root facer with the hook registered is untouched: identity frame. */
+    /* A root facer in a set with a hull in it is untouched: identity frame. */
     player->view_placement.view_id = 0;
     player->view_placement.home_view = 0;
     World_PlayerPathJump(world, pi, true, 30, 30);

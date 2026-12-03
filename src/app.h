@@ -140,6 +140,7 @@
 #include "game/rs_soundscape.h"
 #include "varp/varp_manager.h"
 #include "world/wev.h"
+#include "world/world_set.h"
 #include "world/world_pickset.h"
 #include "world/wev_aboard_trace.h"
 #include "world/entity_objstack.h"
@@ -773,6 +774,9 @@ struct App
      * (wev.h). An entity's id doubles as its view id in `worldviews`.
      */
     struct Wevs wevs;
+    /** The root world, the views and the hulls, as World reads them across
+     *  views (world/world_set.h); app->world is in it. */
+    struct WorldSet world_set;
     /** How a flattened hull is drawn: the live deob path or a prebuilt
      *  outline, chosen at init by TORIRS_WEV_FLAT (render/wev_flat.h). */
     struct WevFlat wev_flat;

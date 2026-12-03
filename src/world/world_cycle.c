@@ -1,4 +1,5 @@
 #include "world.h"
+#include "world_set.h"
 #include "torirs_env.h"
 
 #include "entity_facets.h"
@@ -553,9 +554,8 @@ World_EntityFaceTarget(struct World_MoverInfo* info)
      * (the turn steps by 0), but dst_yaw does, and the walk sequence reads it. */
     if( !rev239 && facing->turn_speed == 0 )
         return;
-    if( world->actor_root_frame_fn && placement )
-        world->actor_root_frame_fn(
-            world->actor_root_frame_userdata, placement, &self_x, &self_z, &frame_yaw);
+    if( placement )
+        WorldSet_ActorRootFrame(world->set, placement, &self_x, &self_z, &frame_yaw);
 
     /* class105.method3650 + method3537: a direct angle is one-shot, but mode
      * 0 defers it while walking whereas mode 1 permits it during a route. */
@@ -591,10 +591,8 @@ World_EntityFaceTarget(struct World_MoverInfo* info)
          * both stay in the deck frame and no hull yaw comes back out. Pushing
          * only the actor out to the root aimed it at the staging area,
          * hundreds of squares off. */
-        if( placement && placement->home_view != 0 && world->view_base_fn &&
-            world->view_base_fn(
-                world->actor_root_frame_userdata, placement->home_view, &view_base_x,
-                &view_base_z) )
+        if( placement && placement->home_view != 0 &&
+            WorldSet_ViewBase(world->set, placement->home_view, &view_base_x, &view_base_z) )
         {
             dst_x = (int)info->draw_position->x -
                     (facing->square_x - view_base_x - view_base_x) * 64;
@@ -662,10 +660,9 @@ World_EntityFaceTarget(struct World_MoverInfo* info)
             int target_z = (int)target->z;
             int target_frame_yaw = 0;
 
-            if( world->actor_root_frame_fn && target_placement )
-                world->actor_root_frame_fn(
-                    world->actor_root_frame_userdata, target_placement, &target_x,
-                    &target_z, &target_frame_yaw);
+            if( target_placement )
+                WorldSet_ActorRootFrame(
+                    world->set, target_placement, &target_x, &target_z, &target_frame_yaw);
             dst_x = self_x - target_x;
             dst_z = self_z - target_z;
             if( dst_x != 0 || dst_z != 0 )
@@ -1595,12 +1592,11 @@ World_ProjectileActorAt(
     *out_x = (int)dst->x;
     *out_z = (int)dst->z;
     *on_deck = placement && placement->view_id != 0;
-    if( *on_deck && world->actor_root_frame_fn )
+    if( *on_deck )
     {
         int frame_yaw = 0;
 
-        world->actor_root_frame_fn(
-            world->actor_root_frame_userdata, placement, out_x, out_z, &frame_yaw);
+        WorldSet_ActorRootFrame(world->set, placement, out_x, out_z, &frame_yaw);
     }
     return true;
 }

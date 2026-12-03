@@ -68,23 +68,10 @@ app_wev_actor_root_fine(
     int* out_fx,
     int* out_fz)
 {
-    struct Wev* wev;
-    struct WevDeckBox box;
+    int frame_yaw;
 
     assert(app);
-    assert(placement);
-    assert(out_fx);
-    assert(out_fz);
-
-    if( placement->view_id == WORLDVIEW_ROOT || !Wevs_IsLive(&app->wevs, placement->view_id) ||
-        !WorldviewRegistry_IsLive(&app->worldviews, placement->view_id) )
-        return 0;
-    wev = Wevs_Get(&app->wevs, placement->view_id);
-    if( wev->parent_view_id != WORLDVIEW_ROOT )
-        return 0;
-    app_wev_deck_box(app, wev, app->world, &box);
-    Wev_ParentFromDeck(&box, placement->x, placement->z, out_fx, out_fz);
-    return 1;
+    return WorldSet_ActorRootFrame(&app->world_set, placement, out_fx, out_fz, &frame_yaw);
 }
 
 static int
@@ -278,36 +265,6 @@ app_sailing_register_arrows(
             1,
             0);
     }
-}
-
-/*
- * World_ActorRootFrameFn: the facing math's cross-frame answer — an aboard
- * actor's position pushed out through the hull (app_wev_actor_root_fine) plus
- * the frame's yaw offset, the hull's live angle: a homed actor's element yaw
- * is deck-frame and the descent adds the hull's yaw at draw, so a direction
- * computed in the root must have it taken back out.
- */
-int
-app_wev_actor_root_frame(
-    void* userdata,
-    struct WorldEntityFacet_ViewPlacement const* placement,
-    int* io_fine_x,
-    int* io_fine_z,
-    int* out_frame_yaw)
-{
-    struct App* app = (struct App*)userdata;
-
-    assert(app);
-    assert(placement);
-    assert(io_fine_x);
-    assert(io_fine_z);
-    assert(out_frame_yaw);
-
-    *out_frame_yaw = 0;
-    if( !app_wev_actor_root_fine(app, placement, io_fine_x, io_fine_z) )
-        return 0;
-    *out_frame_yaw = Wevs_Get(&app->wevs, placement->view_id)->angle & 0x7ff;
-    return 1;
 }
 
 /* WevHeightFn: terrain under a hull, for the world-entity interpolator.
@@ -1257,31 +1214,6 @@ app_wev_deck_level(
     if( level >= COLLISION_LEVELS )
         level = COLLISION_LEVELS - 1;
     return level;
-}
-
-/* World_ViewBaseFn: a live view's staging base tile (REBUILD_WORLDENTITY's
- * header; WorldviewRegistry_HomeViewForAbsTile rebases riders by the same). */
-int
-app_wev_view_base(
-    void* userdata,
-    int view_id,
-    int* out_base_tile_x,
-    int* out_base_tile_z)
-{
-    struct App* app = (struct App*)userdata;
-    struct Worldview const* view;
-
-    assert(app);
-    assert(out_base_tile_x);
-    assert(out_base_tile_z);
-    if( view_id <= 0 || view_id >= WORLDVIEW_MAX || !WorldviewRegistry_IsLive(&app->worldviews, view_id) )
-        return 0;
-    view = WorldviewRegistry_Get(&app->worldviews, view_id);
-    if( view->base_x == 0 && view->base_z == 0 )
-        return 0;
-    *out_base_tile_x = view->base_x;
-    *out_base_tile_z = view->base_z;
-    return 1;
 }
 
 int

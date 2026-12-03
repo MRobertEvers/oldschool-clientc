@@ -14,6 +14,8 @@
  */
 #include "toridraw_math.h"
 #include "wev.h"
+#include "world.h"
+#include "world_set.h"
 
 #include <assert.h>
 
@@ -153,4 +155,73 @@ Wev_DeckContainsParentPoint(
     assert(box);
     Wev_DeckFromParent(box, parent_x, parent_z, &deck_x, &deck_z);
     return Wev_DeckContainsDeckPoint(box, deck_x, deck_z);
+}
+
+/* ---- WorldSet (world_set.h): the cross-view questions, answered from data --- */
+
+int
+WorldSet_ActorRootFrame(
+    struct WorldSet const* set,
+    struct WorldEntityFacet_ViewPlacement const* placement,
+    int* io_fine_x,
+    int* io_fine_z,
+    int* out_frame_yaw)
+{
+    struct Wev const* wev;
+    struct Worldview const* view;
+    struct WevDeckBox box;
+    int id;
+
+    assert(placement);
+    assert(io_fine_x);
+    assert(io_fine_z);
+    assert(out_frame_yaw);
+
+    *out_frame_yaw = 0;
+    /* A world in no set has no decks: every actor is a root actor. */
+    if( !set )
+        return 0;
+    assert(set->root);
+    assert(set->views);
+    assert(set->wevs);
+    id = placement->view_id;
+    assert(id >= 0);
+    assert(id < WORLDVIEW_MAX);
+    if( id == WORLDVIEW_ROOT || !set->wevs->wevs[id].live || !set->views->views[id].live )
+        return 0;
+    wev = &set->wevs->wevs[id];
+    /* A deck aboard a deck: not pushed out (nothing nests yet). */
+    if( wev->parent_view_id != WORLDVIEW_ROOT )
+        return 0;
+    view = &set->views->views[id];
+    Wev_DeckBoxInParent(
+        wev, view->size_x_tiles, view->size_z_tiles, set->root->_base_tile_x, set->root->_base_tile_z,
+        &box);
+    Wev_ParentFromDeck(&box, placement->x, placement->z, io_fine_x, io_fine_z);
+    *out_frame_yaw = wev->angle & 0x7ff;
+    return 1;
+}
+
+int
+WorldSet_ViewBase(
+    struct WorldSet const* set,
+    int view_id,
+    int* out_base_tile_x,
+    int* out_base_tile_z)
+{
+    struct Worldview const* view;
+
+    assert(out_base_tile_x);
+    assert(out_base_tile_z);
+    if( !set )
+        return 0;
+    assert(set->views);
+    if( view_id <= 0 || view_id >= WORLDVIEW_MAX || !set->views->views[view_id].live )
+        return 0;
+    view = &set->views->views[view_id];
+    if( view->base_x == 0 && view->base_z == 0 )
+        return 0;
+    *out_base_tile_x = view->base_x;
+    *out_base_tile_z = view->base_z;
+    return 1;
 }

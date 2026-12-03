@@ -723,23 +723,12 @@ World_SetProjectileTerrainHeights(
 
 
 void
-World_SetViewBaseFn(
+World_SetWorldSet(
     struct World* world,
-    World_ViewBaseFn fn)
+    struct WorldSet const* set)
 {
     assert(world);
-    world->view_base_fn = fn;
-}
-
-void
-World_SetActorRootFrameFn(
-    struct World* world,
-    World_ActorRootFrameFn fn,
-    void* userdata)
-{
-    assert(world);
-    world->actor_root_frame_fn = fn;
-    world->actor_root_frame_userdata = userdata;
+    world->set = set;
 }
 
 void
