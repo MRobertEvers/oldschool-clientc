@@ -236,6 +236,29 @@ The chain does not reach across a pass boundary (what runs between passes --
 the IO processing -- must not be charged to a task), and the main queue runs
 one step a pass, so about a quarter of the reads go, not half.
 
+**Android** (Moto X, armv7, at `dc03af071`). Launcher configuration:
+`--gles3-zbuffer`, kind 12, plugins off. Varrock, 12 s standing then 12 s
+walking. Four arms alternated, 3 repetitions each. The figures are
+frame-thread CPU from simpleperf, as ms per frame at the measured 20.6 ms
+interval:
+
+| | ON | runtime OFF | compiled OUT | every source ON |
+| --- | --- | --- | --- | --- |
+| standing, mean [reps] | 12.76 [13.73, 13.81, 10.74] | 12.87 [12.93, 12.09, 13.58] | 12.32 [12.62, 11.58, 12.78] | 12.25 [12.79, 13.16, 10.80] |
+| walking, mean [reps] | 12.14 [12.66, 12.39, 11.36] | 12.13 [12.52, 11.56, 12.32] | 11.70 [11.87, 11.39, 11.85] | 11.88 [12.10, 11.61, 11.93] |
+
+The self-meter priced these runs at the phone's own costs: a clock read
+556-1058 ns, a hook 4.4-6.9 ns, a byte 176-191 ns. On those costs, the
+defaults cost 0.36-0.47 us a frame, nearly all of it task_runner's ~60
+hooks. Every source on costs 101-190 us a frame, nearly all of it
+long_frame (~285 hooks and ~180 clock reads a frame). Launch-to-launch spread
+is up to 3 ms, larger than any difference between the arms. ON and runtime
+OFF run the same binary and read the same. Compiled OUT is a different binary
+and came out ~0.4 ms lower in both phases, about 1000 times what the meter
+accounts for. That reads as code layout or noise at n=3, not as the cost of
+the hooks (inferred, not proven). Turning long_frame on by default on
+Android would cost about 0.1-0.2 ms a frame.
+
 ## Consumers
 
 Lines other tools parse, unchanged byte for byte (with the source on, which
