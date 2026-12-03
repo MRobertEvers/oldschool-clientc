@@ -269,6 +269,25 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
         rootLayout.addView(pluginTab, pluginTabLayout);
         /* The cutout's safe insets (API 28+; before that a screen has none to
          * report), so the tab's chevron sits clear of the notch. */
+        /*
+         * The two share the top-right corner, so the keyboard button stands
+         * BESIDE the tab, never over it: its right margin is the tab's width
+         * (its cutout reach included) while the tab is shown. Stacked in one
+         * gravity, the 48dp button covered the 16dp tab whenever the keyboard
+         * was up -- the login form on the Moto X (2026-12-03) -- and the tab
+         * could not be tapped. Both sit inside the root's system-bar padding,
+         * so a bar on either side moves them together in either rotation.
+         */
+        pluginTab.addOnLayoutChangeListener(new View.OnLayoutChangeListener()
+        {
+            @Override
+            public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                    int oldLeft, int oldTop, int oldRight, int oldBottom)
+            {
+                if( right - left != oldRight - oldLeft )
+                    placeHideKeyboardButton();
+            }
+        });
         if( Build.VERSION.SDK_INT >= 28 )
         {
             pluginTab.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener()
@@ -1264,8 +1283,37 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
             {
                 if( pluginTab != null )
                     pluginTab.setVisibility(View.VISIBLE);
+                placeHideKeyboardButton();
             }
         });
+    }
+
+    /**
+     * The "Hide keyboard" button beside the plugin tab rather than over it:
+     * its end margin is the tab's width while the tab is shown, 0 otherwise.
+     * Called on the UI thread when the tab appears or changes width (its
+     * cutout inset) and before the button is shown.
+     */
+    private void placeHideKeyboardButton()
+    {
+        if( hideKeyboardButton == null || pluginTab == null )
+            return;
+        FrameLayout.LayoutParams layout = (FrameLayout.LayoutParams)hideKeyboardButton.getLayoutParams();
+        int beside = 0;
+        if( pluginTab.getVisibility() == View.VISIBLE )
+        {
+            beside = pluginTab.getWidth();
+            /* Not laid out yet (shown this frame): what it will measure. */
+            if( beside <= 0 )
+            {
+                pluginTab.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+                beside = pluginTab.getMeasuredWidth();
+            }
+        }
+        if( layout.getMarginEnd() == beside )
+            return;
+        layout.setMarginEnd(beside);
+        hideKeyboardButton.setLayoutParams(layout);
     }
 
     @SuppressWarnings("unused") /* invoked by JNI, by name */
@@ -1332,7 +1380,11 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
                 /* The dismiss button exists exactly as long as the thing it
                  * dismisses. */
                 if( hideKeyboardButton != null )
+                {
+                    if( show )
+                        placeHideKeyboardButton();
                     hideKeyboardButton.setVisibility(show ? View.VISIBLE : View.GONE);
+                }
             }
         });
     }
