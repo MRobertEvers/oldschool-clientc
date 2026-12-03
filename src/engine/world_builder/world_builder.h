@@ -365,6 +365,12 @@ struct WorldBuilder
     /** Note each placed model's textures in the game thread's wants table
      *  (1, WorldBuilder_New's default); 0 in a world rebuild worker half. */
     int note_texture_wants;
+    /** The reference's ClientBuild.lowMem (RevConfig [memory] lowmem=1): a
+     *  ground decoration (shape 22) that is neither active nor forcedecor is
+     *  not placed -- no entity, element or model for a daisy nobody can click.
+     *  A build-time rule: a loc spawned at runtime is placed regardless.
+     *  0 (WorldBuilder_New's default) places everything. */
+    int lowmem;
     struct ToriDraw_Scene* scene;
     struct VarPManager* varp;
 

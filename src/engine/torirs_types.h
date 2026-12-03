@@ -314,6 +314,10 @@ struct ToriRS_Location
     /** LocType.active: 0 = the reference never picks this loc (see
      *  torirs_location_from_rscache.c). */
     int is_interactive;
+    /** LocType.forcedecor (config opcode 73; rscache `obstructs_ground`): a
+     *  ground decoration (shape 22) the low-memory build places although it
+     *  is not active (ClientBuild.addLoc). */
+    int force_decor;
     /** LocType.raiseobject (config opcode 75 / rscache support_items): when 1,
      *  ground item stacks on this loc's tile are drawn raised by the model
      *  height (Client-TS objRaise = minY). Defaulted in Dat2ConfigLocFinish. */

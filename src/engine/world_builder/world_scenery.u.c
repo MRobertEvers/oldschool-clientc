@@ -2989,6 +2989,12 @@ scenery_add(
         scenery_add_roof(builder, map_loc, config_loc, scene_x, scene_z);
         break;
     case RSCACHE_LOC_SHAPE_FLOOR_DECORATION:
+        /* ClientBuild.addLoc: `if (!lowMem || active || forcedecor)`. Its
+         * collision is unaffected: the reference blocks a ground decoration's
+         * tile only when it is active, and world_collision_add_loc ran already. */
+        if( builder->lowmem && !builder->scenery_runtime_spawn && !config_loc->is_interactive &&
+            !config_loc->force_decor )
+            break;
         scenery_add_floor_decoration(builder, map_loc, config_loc, scene_x, scene_z);
         break;
     }

@@ -121,6 +121,8 @@ struct TaskWorker_WorldRebuildStart
     int32_t readbit[32];
     /* TORIRS_REBUILD_TIMING: the worker says what its build cost. */
     int32_t timing;
+    /* RevConfig [memory] lowmem: WorldBuilder::lowmem for the half's build. */
+    int32_t lowmem;
 };
 
 /* A GATHERED reply's head; `missing_count` (kind, id) int32 pairs follow,

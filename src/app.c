@@ -844,6 +844,8 @@ App_Init(
     assert(app->world);
     app->world_builder = WorldBuilder_New(app->world, app->provider, app->scene, &app->varps);
     assert(app->world_builder);
+    /* The reference's low-memory build: decor nobody can click is not placed. */
+    app->world_builder->lowmem = app->revconfig_profile.memory.lowmem;
     /* [world:boot] layout: the map editor's EDIT builder or the game's STATIC. */
     WorldBuilder_SetLayout(app->world_builder, (enum WorldBuilderLayout)app->cfg.world_layout);
     /* Multi-world substrate (SAILING_PLAN C0): the root view borrows the pair

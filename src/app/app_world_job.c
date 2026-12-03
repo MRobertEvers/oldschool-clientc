@@ -1103,6 +1103,7 @@ app_world_rebuild_start(struct App* app)
     _Static_assert(sizeof(st->readbit) == sizeof(varps->readbit), "the readbit masks travel whole");
     memcpy(st->readbit, varps->readbit, sizeof(st->readbit));
     st->timing = WorldBuilder_TimingOn();
+    st->lowmem = app->revconfig_profile.memory.lowmem;
     values = (int32_t*)(st + 1);
     for( int i = 0; i < varps->varp_count; i++ )
         values[i] = varps->var[i];
@@ -1410,6 +1411,7 @@ app_world_rebuild_stage_open(struct App* app)
      * this builder is never stepped. */
     World_ArenaBegin(job->stage_world);
     job->stage_builder = WorldBuilder_New(job->stage_world, app->provider, app->scene, &job->stage_varps);
+    job->stage_builder->lowmem = app->revconfig_profile.memory.lowmem;
     WorldBuilder_SetSceneView(job->stage_builder, APP_WORLD_STAGE_VIEW);
     ToriDraw_SceneSetDeferredPool(app->scene, job->stage_builder->static_pool);
     CacheProvider_TrimHold(app->provider);
@@ -2353,6 +2355,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
 
     job->stage_world = World_New();
     job->stage_builder = WorldBuilder_New(job->stage_world, app->provider, app->scene, &job->stage_varps);
+    job->stage_builder->lowmem = app->revconfig_profile.memory.lowmem;
     WorldBuilder_SetSceneView(job->stage_builder, APP_WORLD_STAGE_VIEW);
     ToriDraw_SceneSetDeferredPool(app->scene, job->stage_builder->static_pool);
     /* From here to the commit every unit re-reads what the gather made

@@ -399,6 +399,7 @@ App_WevSpawn(
     assert(world);
     builder = WorldBuilder_New(world, app->provider, app->scene, &app->varps);
     assert(builder);
+    builder->lowmem = app->revconfig_profile.memory.lowmem;
     /* One scene, one element namespace, one pool pair per view: the deck's
      * terrain and scenery are allocated in view `id`'s static pool, so its
      * rebuild frees the deck and nothing else, and the root's rebuild sweeps

@@ -149,6 +149,7 @@ ToriRS_LocationFromRSCacheDat2(
      * registration entirely — walls, gravel and floor decor never reach the
      * right-click menu. */
     loc->is_interactive = src->is_interactive ? 1 : 0;
+    loc->force_decor = src->obstructs_ground ? 1 : 0;
 
     loc->size_x = src->size_x;
     loc->size_z = src->size_z;

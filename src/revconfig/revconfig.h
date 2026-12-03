@@ -1768,9 +1768,10 @@ struct RevConfigMemoryItem
      *  `lowmem`) for World, Pix3D, ClientBuild and Client together. What it
      *  does here so far: textures bake at 64x64, as Pix3D.unpackTextures halves
      *  a 128 one (CacheProvider::texture_size_max) -- a quarter of the texel
-     *  bytes. The reference's other low-memory rules (ground decor that is not
-     *  active skipped, only the visible levels built, gouraud ground instead of
-     *  textured, no music) belong to this same switch. */
+     *  bytes; and a ground decoration that is neither active nor forcedecor is
+     *  not placed (WorldBuilder::lowmem, ClientBuild.addLoc). The reference's
+     *  other low-memory rules (only the visible levels built, gouraud ground
+     *  instead of textured, no music) belong to this same switch. */
     int lowmem;
     uint8_t has_heap_mb;
     uint8_t has_heap_mb_webgl1;
