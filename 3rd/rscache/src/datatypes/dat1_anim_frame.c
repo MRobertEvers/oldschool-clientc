@@ -95,20 +95,9 @@ RSCache_Dat1AnimBaseFramesNewDecode(
         animframe->delay = g1(&del_buffer);
 
         int group_count = g1(&head_buffer);
+        /* The flag stream, copied into the frame's block below. */
+        uint8_t const* const flags_src = tran1_buffer.data + tran1_buffer.position;
         animframe->flag_count = group_count;
-        if( group_count > 0 )
-        {
-            animframe->bone_flags = RSCACHE_MALLOC((size_t)group_count);
-            if( !animframe->bone_flags )
-            {
-                RSCache_Dat1AnimBaseFramesFree(animbaseframes);
-                return NULL;
-            }
-            memcpy(
-                animframe->bone_flags,
-                tran1_buffer.data + tran1_buffer.position,
-                (size_t)group_count);
-        }
 
         int last_group = -1;
         int current = 0;
@@ -178,19 +167,33 @@ RSCache_Dat1AnimBaseFramesNewDecode(
         }
 
         animframe->length = current;
+        /* One block: groups, x, y, z (int16 each), then synthesized, then the
+         * flag stream -- the order keeps every array aligned to its type. */
+        if( current > 0 || group_count > 0 )
+        {
+            size_t const n = (size_t)current;
+            size_t const bytes = 4 * n * sizeof(int16_t) + n * sizeof(bool) + (size_t)group_count;
+            unsigned char* block = RSCACHE_MALLOC(bytes);
+
+            assert(block);
+            animframe->block = block;
+            if( current > 0 )
+            {
+                animframe->groups = (int16_t*)block;
+                animframe->x = animframe->groups + n;
+                animframe->y = animframe->x + n;
+                animframe->z = animframe->y + n;
+                animframe->synthesized = (bool*)(animframe->z + n);
+                memset(animframe->synthesized, 0, n * sizeof(bool));
+            }
+            if( group_count > 0 )
+            {
+                animframe->bone_flags = block + 4 * n * sizeof(int16_t) + n * sizeof(bool);
+                memcpy(animframe->bone_flags, flags_src, (size_t)group_count);
+            }
+        }
         if( current > 0 )
         {
-            animframe->groups = RSCACHE_MALLOC((size_t)current * sizeof(int16_t));
-            animframe->x = RSCACHE_MALLOC((size_t)current * sizeof(int16_t));
-            animframe->y = RSCACHE_MALLOC((size_t)current * sizeof(int16_t));
-            animframe->z = RSCACHE_MALLOC((size_t)current * sizeof(int16_t));
-            animframe->synthesized = RSCACHE_CALLOC((size_t)current, sizeof(bool));
-            if( !animframe->groups || !animframe->x || !animframe->y || !animframe->z ||
-                !animframe->synthesized )
-            {
-                RSCache_Dat1AnimBaseFramesFree(animbaseframes);
-                return NULL;
-            }
             for( int j = 0; j < current; j++ )
             {
                 animframe->groups[j] = (int16_t)labels[j];
@@ -286,12 +289,17 @@ RSCache_Dat1AnimFrameFreeInplace(struct RSCache_Dat1AnimFrame* frame)
 {
     if( !frame )
         return;
-    RSCACHE_FREE(frame->groups);
-    RSCACHE_FREE(frame->x);
-    RSCACHE_FREE(frame->y);
-    RSCACHE_FREE(frame->z);
-    RSCACHE_FREE(frame->bone_flags);
-    RSCACHE_FREE(frame->synthesized);
+    if( frame->block )
+        RSCACHE_FREE(frame->block);
+    else
+    {
+        RSCACHE_FREE(frame->groups);
+        RSCACHE_FREE(frame->x);
+        RSCACHE_FREE(frame->y);
+        RSCACHE_FREE(frame->z);
+        RSCACHE_FREE(frame->bone_flags);
+        RSCACHE_FREE(frame->synthesized);
+    }
     memset(frame, 0, sizeof(*frame));
 }
 
