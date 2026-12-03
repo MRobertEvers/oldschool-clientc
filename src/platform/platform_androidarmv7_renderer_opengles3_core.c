@@ -25,6 +25,9 @@
  */
 
 #include "telemetry/telemetry.h"
+/* A line of telemetry's rebuild_timing source, in a rebuild_log block (the
+ * es3_report_line form, through the module). */
+#define es3_telem_line(fmt, ...) TORI_TELEM_LINE(REBUILD_TIMING, fmt "\n", __VA_ARGS__)
 #include "es3/es3_core.h"
 #include "perf/client_monitor.h"
 
@@ -1649,7 +1652,7 @@ es3_batch_end(
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     if( renderer->rebuild_log )
-        es3_report_line(
+        es3_telem_line(
             "es3_world: end id=%d records=%u vertices=%llu (baked in the after-frame step)",
             command->batch_id,
             renderer->build.world.record_count,
@@ -1706,7 +1709,7 @@ es3_world_stage_begin(
     renderer->stage_prefill_frames = 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
-        es3_report_line("es3_world: stage_begin id=%d pool made=%u staged=%u floor=%u deleted=%u spares=%u pool_mb=%llu",
+        es3_telem_line("es3_world: stage_begin id=%d pool made=%u staged=%u floor=%u deleted=%u spares=%u pool_mb=%llu",
             batch_id,
             renderer->bake.pool.arenas_made,
             renderer->bake.pool.arenas_made_staged,
@@ -1748,7 +1751,7 @@ es3_world_swap(
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->rebuild_log )
-        es3_report_line(
+        es3_telem_line(
             "es3_world: swap id=%d records=%u unbaked=%u prepared_said=%d",
             batch_id,
             renderer->build.world.record_count,
@@ -1816,7 +1819,7 @@ es3_bake_stage_prepared(
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
     if( renderer->rebuild_log && !renderer->stage_prepared_said )
-        es3_report_line(
+        es3_telem_line(
             "es3_world: stage id=%d prepared records=%u vertices=%u gpu=%u frames=%u",
             batch_id,
             renderer->build.stage.record_count,
@@ -1937,7 +1940,7 @@ es3_bake_world_whole(void* ctx)
     /* Post-TFA OSRS: the faces its bakes sent to each stream since the last
      * whole world (es3_os241tfa_vertex.h). */
     if( renderer->rebuild_log && renderer->vertex_format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA )
-        es3_report_line("es3_world: whole records=%u common_faces=%llu projector_faces=%llu",
+        es3_telem_line("es3_world: whole records=%u common_faces=%llu projector_faces=%llu",
             renderer->build.world.record_count,
             (unsigned long long)(renderer->os241_common_faces - renderer->os241_reported_common),
             (unsigned long long)(renderer->os241_projector_faces - renderer->os241_reported_projector));
@@ -3731,7 +3734,7 @@ es3_renderer_new(
     renderer->tex_slot_next = 1u;
     /* TORIRS_ES3_DEBUG=1: the 300-frame counters and the debug-only GL
      * error checks. Read once here; it used to be a getenv in es3_end_3d. */
-    renderer->debug = getenv("TORIRS_ES3_DEBUG") != NULL;
+    renderer->debug = ToriTelemetry_DebugEnv("TORIRS_ES3_DEBUG") != NULL;
     /* The levers (see the struct): each defaults ON; NAME=0 is the control
      * arm. Read once, here, so no frame ever scans the environment. */
     /*
@@ -3755,8 +3758,8 @@ es3_renderer_new(
         torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
         TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     {
-        char const* timing = torirs_env_rebuild_timing();
-        renderer->rebuild_log = timing && timing[0] && timing[0] != '0';
+        /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
+        renderer->rebuild_log = TORI_TELEM_ON(REBUILD_TIMING);
     }
     es3_bake_init(renderer);
     renderer->frame_stream_cpu = trspk_vbo_create(0u, renderer->vertex_format);

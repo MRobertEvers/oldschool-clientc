@@ -24,6 +24,9 @@
  */
 
 #include "telemetry/telemetry.h"
+/* A line of telemetry's rebuild_timing source, in a rebuild_log block (the
+ * es2_report_line form, through the module). */
+#define es2_telem_line(fmt, ...) TORI_TELEM_LINE(REBUILD_TIMING, fmt "\n", __VA_ARGS__)
 #include "es2/es2_core.h"
 #include "perf/client_monitor.h"
 #include "platform/platform_web_renderer_webgl1_placement.h"
@@ -1713,7 +1716,7 @@ es2_world_begin(
     assert(batch_id >= 0);
     /* The black box: the renderer took this build's BEGIN (world_emit is
      * the app's half: what it sent). */
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_world_begin", "{\"renderer\":\"webgl1\",\"batch\":%d,\"drawn\":%d}", batch_id,
         renderer->build.world.batch_id);
     es2_world_side_drop(renderer, &renderer->build.world);
@@ -1806,7 +1809,7 @@ es2_batch_end(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     {
         /* An END this renderer has no open build for: nothing will be drawn
          * of what the app just built. Said, so a black world names it. */
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "gpu_world_end_refused", "{\"renderer\":\"webgl1\",\"batch\":%d,\"drawn\":%d,\"stage\":%d}",
             command->batch_id, renderer->build.world.batch_id, renderer->build.stage.batch_id);
         return;
@@ -1817,14 +1820,14 @@ es2_batch_end(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     es2_static_primary_rebuild(renderer);
     renderer->static_primary_partial = world->unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_world_end",
         "{\"renderer\":\"webgl1\",\"records\":%u,\"vertices\":%llu,\"bytes\":%llu}",
         world->record_count,
         (unsigned long long)world->record_vertices,
         (unsigned long long)world->record_vertices * sizeof(struct TRSPK_VertexGLES2V16));
     if( renderer->rebuild_log )
-        es2_report_line(
+        es2_telem_line(
             "es2_world: end id=%d records=%u vertices=%llu (baked after the frame, held-back poses first)",
             command->batch_id,
             world->record_count,
@@ -1839,7 +1842,7 @@ es2_world_clear(
     bool scene_reset)
 {
     assert(renderer);
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_world_clear", "{\"renderer\":\"webgl1\",\"batch\":%d,\"all\":%d,\"reset\":%d,\"drawn\":%d}",
         batch_id, clear_all ? 1 : 0, scene_reset ? 1 : 0, renderer->build.world.batch_id);
     /* The stage goes with a cancelled rebuild (its own id) or a whole-scene
@@ -1883,7 +1886,7 @@ es2_world_stage_begin(
     renderer->stage_prefill_frames = 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
-        es2_report_line("es2_world: stage_begin id=%d", batch_id);
+        es2_telem_line("es2_world: stage_begin id=%d", batch_id);
 }
 
 /*
@@ -1922,14 +1925,14 @@ es2_world_swap(
     es2_static_primary_rebuild(renderer);
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_world_swap",
         "{\"renderer\":\"webgl1\",\"records\":%u,\"unbaked\":%u,\"vertices\":%llu}",
         renderer->build.world.record_count,
         renderer->build.world.unbaked,
         (unsigned long long)renderer->build.world.record_vertices);
     if( renderer->rebuild_log )
-        es2_report_line(
+        es2_telem_line(
             "es2_world: swap id=%d records=%u unbaked=%u prepared_said=%d track_poses_baked=%llu",
             batch_id,
             renderer->build.world.record_count,
@@ -2012,7 +2015,7 @@ es2_bake_stage_prepared(
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
     struct TRSPK_WorldSlot* stage = &renderer->build.stage;
     if( !renderer->stage_prepared_said )
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "gpu_stage_prepared",
             "{\"renderer\":\"webgl1\",\"records\":%u,\"chunks\":%u,\"world_chunks\":%u,"
             "\"chunk_bytes\":%u,\"gpu_pages\":%u,\"frames\":%u}",
@@ -2023,7 +2026,7 @@ es2_bake_stage_prepared(
             trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * ES2_ARENA_PAGES,
             renderer->stage_prefill_frames);
     if( renderer->rebuild_log && !renderer->stage_prepared_said )
-        es2_report_line(
+        es2_telem_line(
             "es2_world: stage id=%d prepared records=%u chunks=%u pages=%u gpu_pages=%u frames=%u",
             batch_id,
             stage->record_count,
@@ -2056,7 +2059,7 @@ es2_bake_world_whole(void* ctx)
     /* The web black box: when a swapped-in world became whole. A tap between
      * gpu_world_swap and this line is the window the iPad's
      * first-tap-after-login losses fell in (2026-11-16). */
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_world_baked",
         "{\"renderer\":\"webgl1\",\"records\":%u}",
         renderer->build.world.record_count);
@@ -2071,9 +2074,9 @@ es2_bake_report(
     char const* json)
 {
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
-    ToriPlatformWeb_Telemetry(kind, "%s", json);
+    TORI_TELEM_EVENT(WEB_EVENTS, kind, "%s", json);
     if( renderer->rebuild_log )
-        es2_report_line("es2_world: %s %s", kind, json);
+        es2_telem_line("es2_world: %s %s", kind, json);
 }
 
 /* What changes the scheduler's plan on this lane: the depth path draws from
@@ -2116,6 +2119,8 @@ es2_bake_buffer_create(
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)bytes, NULL, GL_STATIC_DRAW);
     if( !buffer || !es2_check_error("pool buffer") )
     {
+        /* ok:0 is the page's signal to take this renderer down
+         * (src/web/torirs_host.js): sent whatever telemetry says. */
         ToriPlatformWeb_Telemetry(
             "gpu_world_alloc",
             "{\"renderer\":\"webgl1\",\"ok\":0,\"bytes\":%llu,\"vertices\":%u}",
@@ -2128,7 +2133,8 @@ es2_bake_buffer_create(
         return 0u;
     }
     renderer->pool_create_failed = false;
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(
+        WEB_EVENTS,
         "gpu_world_alloc",
         "{\"renderer\":\"webgl1\",\"ok\":1,\"bytes\":%llu,\"vertices\":%u,\"pool_bytes\":%llu}",
         (unsigned long long)bytes,
@@ -3287,7 +3293,7 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
     renderer->tile_anim_serial = 1u;
     /* TORIRS_GLES2_DEBUG=1: the 300-frame counters and the debug-only GL
      * error checks. Read once here; it used to be a getenv in es2_end_3d. */
-    renderer->debug = getenv("TORIRS_GLES2_DEBUG") != NULL;
+    renderer->debug = ToriTelemetry_DebugEnv("TORIRS_GLES2_DEBUG") != NULL;
     /* The levers (see the struct): each defaults ON; NAME=0 is the control
      * arm. Read once, here, so no frame ever scans the environment. */
     {
@@ -3316,9 +3322,9 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
     renderer->world_side = 0u;
     es2_world_sides_sync(renderer);
     {
-        char const* timing = torirs_env_rebuild_timing();
         char const* low_memory = torirs_env_low_memory();
-        renderer->rebuild_log = timing && timing[0] && timing[0] != '0';
+        /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
+        renderer->rebuild_log = TORI_TELEM_ON(REBUILD_TIMING);
         renderer->low_memory = low_memory && low_memory[0] == '1';
     }
     es2_bake_init(renderer);

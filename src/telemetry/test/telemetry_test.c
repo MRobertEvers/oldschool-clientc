@@ -24,6 +24,7 @@
  */
 #include "telemetry/telemetry.h"
 #include "task_runner_telemetry.h"
+#include "perf/long_frame.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -70,7 +71,7 @@ clear_env(void)
     static char const* const names[] = {
         "TORIRS_TELEMETRY", "TORIRS_TELEMETRY_ONLY", "TORIRS_TELEMETRY_OFF", "TORIRS_REBUILD_TIMING",
         "TORIRS_SCAN_METER_TRACE", "TORIRS_TASKQ_STATS", "TORIRS_LONG_FRAME_LOG", "TORIRS_FPS_REPORT",
-        "TORIRS_HOTKEY_DEBUG", "TORIRS_EDITOR_FRAME_STATS",
+        "TORIRS_HOTKEY_DEBUG", "TORIRS_EDITOR_FRAME_STATS", "TORIRS_LONG_FRAME_LOG",
     };
     for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
         unsetenv(names[i]);
@@ -226,6 +227,29 @@ test_aliases(void)
         "and keeps its path");
     CHECK(TORI_TELEM_ON(FPS), "TORIRS_FPS_REPORT set at all, empty included, is on (getenv != NULL)");
     CHECK(!TORI_TELEM_ON(HOTKEY), "TORIRS_HOTKEY_DEBUG=0 is off");
+
+    /* The debug-trace and dump families: on when one of theirs is set, and a
+     * variable of theirs is read only then; an alias ending in _TRACE is its
+     * own source's, not the family's. */
+    clear_env();
+    setenv("TORIRS_PACER_TRACE", "1", 1);
+    ToriTelemetry_Init();
+    CHECK(!TORI_TELEM_ON(DEBUG_TRACE), "an alias ending in _TRACE does not turn the debug family on");
+    setenv("TORIRS_CHROME_DEBUG", "1", 1);
+    CHECK(ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") == NULL, "the family off: its variable is not read");
+    ToriTelemetry_Init();
+    CHECK(TORI_TELEM_ON(DEBUG_TRACE), "TORIRS_CHROME_DEBUG set turns the debug family on");
+    CHECK(ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") && ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG")[0] == '1',
+        "and its value is read");
+    CHECK(!TORI_TELEM_ON(EXIT_DUMP), "the dump family stays off");
+    setenv("TORIRS_DUMP_TREE_EXIT", "1", 1);
+    ToriTelemetry_Init();
+    CHECK(TORI_TELEM_ON(EXIT_DUMP) && ToriTelemetry_DumpEnv("TORIRS_DUMP_TREE_EXIT"), "a dump variable turns its family on");
+    ToriTelemetry_SetMaster(0);
+    CHECK(ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") == NULL, "and the master off reads none");
+    unsetenv("TORIRS_CHROME_DEBUG");
+    unsetenv("TORIRS_DUMP_TREE_EXIT");
+    unsetenv("TORIRS_PACER_TRACE");
 
     clear_env();
     setenv("TORIRS_REBUILD_TIMING", "0", 1);
@@ -411,6 +435,52 @@ test_task_runner_rows(void)
     clear_env();
 }
 
+/* long_frame's task steps (perf/long_frame.h): off, no clock and no count;
+ * on, one clock read a step -- a step's end is the next sibling's start --
+ * with the chain broken by a pass boundary and by nesting, and the frame's
+ * time per step what two reads would have said. */
+static void
+test_long_frame_steps(void)
+{
+    char const name[LONG_FRAME_TASK_NAME] = "Sibling";
+    uint64_t reads0;
+
+    clear_env();
+    setenv("TORIRS_TELEMETRY_ONLY", "long_frame", 1);
+    ToriTelemetry_Init();
+    ToriTelemetry_SetClock(fake_clock);
+    ToriTelemetry_SetMaster(0);
+    g_clock_reads = 0;
+    LongFrame_TaskBegin(name);
+    LongFrame_TaskEnd();
+    CHECK(g_clock_reads == 0 && g_long_frame.count[LONG_FRAME_TASK_STEPS] == 0, "off: no clock, no count");
+    ToriTelemetry_SetMaster(1);
+    LongFrame_FrameReset();
+    reads0 = g_tori_telem_meter[TORI_TELEM_SRC_LONG_FRAME].clock_reads;
+    g_clock_reads = 0;
+    LongFrame_TaskChainBreak();                 /* a pass starts */
+    LongFrame_TaskBegin(name);                  /* read: 1 */
+    LongFrame_TaskEnd();                        /* read: 2, the chain */
+    LongFrame_TaskBegin(name);                  /* chained: no read */
+    LongFrame_TaskBegin(name);                  /* nested: read 3 */
+    LongFrame_TaskEnd();                        /* read 4 (chain at depth 1) */
+    LongFrame_TaskEnd();                        /* read 5 */
+    LongFrame_TaskChainBreak();                 /* the pass ends */
+    LongFrame_TaskBegin(name);                  /* read 6: not chained across passes */
+    LongFrame_TaskEnd();                        /* read 7 */
+    CHECK(g_clock_reads == 7, "seven reads for four steps, one of them chained (%d)", g_clock_reads);
+    CHECK(g_tori_telem_meter[TORI_TELEM_SRC_LONG_FRAME].clock_reads - reads0 == 7, "and the meter says so");
+    CHECK(g_long_frame.count[LONG_FRAME_TASK_STEPS] == 4, "four steps counted");
+    /* Each read moves the fake clock 10 us: the outermost steps ran
+     * 10 + 30 + 10 us, and nothing between the passes is a task's. */
+    CHECK(g_long_frame.count[LONG_FRAME_TASK_US] == 50, "outermost steps' time (%llu)",
+        (unsigned long long)g_long_frame.count[LONG_FRAME_TASK_US]);
+    CHECK(g_long_frame.task_max_us[0] == 30 && g_long_frame.task_max_us[1] == 10, "the longest steps");
+    LongFrame_FrameReset();
+    CHECK(g_long_frame.count[LONG_FRAME_TASK_STEPS] == 0 && g_long_frame.task_max_us[0] == 0, "reset");
+    clear_env();
+}
+
 #else /* !TORIRS_TELEMETRY */
 
 static void
@@ -451,6 +521,7 @@ main(void)
     test_output();
     test_meter();
     test_task_runner_rows();
+    test_long_frame_steps();
     printf("telemetry_test (module on): %s\n", g_failures ? "FAIL" : "PASS");
 #else
     test_compiled_out();

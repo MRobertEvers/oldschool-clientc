@@ -6,6 +6,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
@@ -383,7 +384,7 @@ app_world_local_load_poll(struct App* app)
     WorldLoad_Build(app->world_builder, ll->chunks, ll->chunk_count, -1, -1, 104, NULL);
     App_WorldLoadFinish(app);
     if( WorldBuilder_TimingOn() )
-        TORIRS_REPORT("rebuild_timing: local load built %llu frame(s) after it began\n",
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: local load built %llu frame(s) after it began\n",
             (unsigned long long)(app->frame_clock.serial.run_once - ll->begun_run_once));
     app_world_local_load_end(app, 1);
 }
@@ -556,7 +557,7 @@ App_WorldLoadFinish(struct App* app)
         tf[0] = WorldBuilder_TimingNowMs();
     WorldLoadState_Land(&app->world_load);
     ToriRS_BootTelemetry_Mark("world_loaded");
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "world_load_finish",
         "{\"complete\":%d,\"server_driven\":%d}",
         app->world->load_complete ? 1 : 0,
@@ -681,7 +682,7 @@ App_WorldLoadFinish(struct App* app)
         if( timing )
         {
             tf[6] = WorldBuilder_TimingNowMs();
-            TORIRS_REPORT("rebuild_timing: load_finish plugins=%.2fms triggers=%.2fms loc_changes=%.2fms "
+            TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: load_finish plugins=%.2fms triggers=%.2fms loc_changes=%.2fms "
                           "seq_cam=%.2fms textures=%.2fms minimap=%.2fms\n",
                 tf[1] - tf[0], tf[2] - tf[1], tf[3] - tf[2], tf[4] - tf[3], tf[5] - tf[4],
                 tf[6] - tf[5]);

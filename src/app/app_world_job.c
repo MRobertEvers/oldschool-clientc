@@ -328,7 +328,8 @@ app_background_runner_init(struct App* app)
     TaskRunner_SetClock(&app->frame_runner, app_runner_clock, NULL);
     TaskRunner_SetClock(&app->packet_runner, app_runner_clock, NULL);
     {
-        char const* slow = torirs_env_task_slow_ms();
+        /* Telemetry's task_profile source (alias TORIRS_TASK_SLOW_MS). */
+        char const* slow = ToriTelemetry_AliasValue("TORIRS_TASK_SLOW_MS");
         uint64_t const slow_us = (slow && slow[0]) ? (uint64_t)atoi(slow) * 1000u : 0;
 
         TaskProf_SetSlowTask(&app->background_runner, slow_us);
@@ -1054,7 +1055,7 @@ app_wr_timeline(struct TaskWorker_Threaded_WorldRebuild* self)
         else
             at += snprintf(line + at, sizeof(line) - (size_t)at, " %s@%.1f", self->mark_name[i], ms);
     }
-    TORIRS_REPORT("world_rebuild_timeline: zone=%d,%d%s\n", job->zone_x, job->zone_z, line);
+    TORI_TELEM_LINE(REBUILD_TIMING, "world_rebuild_timeline: zone=%d,%d%s\n", job->zone_x, job->zone_z, line);
 }
 
 /* The start bytes: the window, the squares' keys, the REBUILD's varps. */
@@ -1444,7 +1445,7 @@ app_world_rebuild_stage_fits(
     uint64_t need;
     uint64_t cap;
 
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "world_job_stage",
         "{\"zone_x\":%d,\"zone_z\":%d,\"live_elements\":%d,\"estimate\":%d,\"crowded\":%d}",
         job->zone_x,
@@ -1459,7 +1460,7 @@ app_world_rebuild_stage_fits(
         app_world_stage_element_limit() )
     {
         if( WorldBuilder_TimingOn() )
-            TORIRS_REPORT(
+            TORI_TELEM_LINE(REBUILD_TIMING, 
                 "world_job: zone %d,%d built in place: %d elements live, ~%d more\n",
                 job->zone_x,
                 job->zone_z,
@@ -1494,7 +1495,7 @@ app_world_rebuild_stage_fits(
     if( !app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap) )
     {
         if( WorldBuilder_TimingOn() )
-            TORIRS_REPORT(
+            TORI_TELEM_LINE(REBUILD_TIMING, 
                 "world_job: zone %d,%d built in place: %llu MB in use, cap %llu MB, ~%d records need ~%llu MB\n",
                 job->zone_x,
                 job->zone_z,
@@ -1511,7 +1512,7 @@ app_world_rebuild_stage_fits(
             (unsigned long long)(cap >> 20),
             estimate,
             (unsigned long long)(need >> 20));
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "world_job_stage_refused",
             "{\"zone_x\":%d,\"zone_z\":%d,\"heap_mb\":%llu,\"reserve_mb\":%llu,\"need_mb\":%llu}",
             job->zone_x,
@@ -1547,7 +1548,7 @@ app_world_rebuild_report(
 
     if( !WorldBuilder_TimingOn() )
         return;
-    TORIRS_REPORT(
+    TORI_TELEM_LINE(REBUILD_TIMING,
         "world_rebuild_pair: zone=%d,%d %s placement=%s restarts=%d rounds=%d gathered=%.1fms built=%.1fms "
         "read=%.1fms total=%.1fms worker_build=%.1fms parts=%d part_bytes=%lld read_busy=%.2fms waited=%.1fms "
         "elements=%d store_waits=%d keys_persisted=%d read_blocks=%lld\n",
@@ -1616,7 +1617,7 @@ app_world_rebuild_abandon(
     TORIRS_LOG("world_job: zone %d,%d: the conversation %s; the rebuild starts again inline\n",
         job->zone_x, job->zone_z, why);
     if( WorldBuilder_TimingOn() )
-        TORIRS_REPORT("world_job: zone %d,%d: the conversation %s; the rebuild starts again inline\n",
+        TORI_TELEM_LINE(REBUILD_TIMING, "world_job: zone %d,%d: the conversation %s; the rebuild starts again inline\n",
             job->zone_x, job->zone_z, why);
 }
 
@@ -1764,7 +1765,7 @@ TaskWorker_Threaded_WorldRebuild_Run(
                 break;
             }
             if( WorldBuilder_TimingOn() )
-                TORIRS_REPORT(
+                TORI_TELEM_LINE(REBUILD_TIMING, 
                     "world_rebuild_pair: zone=%d,%d the store lacks %d record(s) (first kind %d id %d); "
                     "loading them\n",
                     job->zone_x,
@@ -1784,7 +1785,7 @@ TaskWorker_Threaded_WorldRebuild_Run(
             if( self->stale_rounds >= APP_WORLD_REBUILD_GATHER_ROUNDS_MAX )
             {
                 if( WorldBuilder_TimingOn() )
-                    TORIRS_REPORT(
+                    TORI_TELEM_LINE(REBUILD_TIMING, 
                         "world_job: zone %d,%d: the store still lacks %d record(s) after %d load round(s)\n",
                         job->zone_x,
                         job->zone_z,
@@ -1891,7 +1892,7 @@ TaskWorker_Threaded_WorldRebuild_Run(
         if( app_world_stage_crowded(app) )
         {
             if( WorldBuilder_TimingOn() )
-                TORIRS_REPORT(
+                TORI_TELEM_LINE(REBUILD_TIMING, 
                     "world_job: zone %d,%d staging stopped at part %d: %d elements live\n",
                     job->zone_x,
                     job->zone_z,
@@ -2286,7 +2287,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
     if( g_world_job_in_place_next )
     {
         g_world_job_in_place_next = 0;
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "world_job_stage", "{\"zone_x\":%d,\"zone_z\":%d,\"in_place\":\"recovery\"}", job->zone_x, job->zone_z);
         app_world_job_mark_crowded(app);
         return;
@@ -2300,7 +2301,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
         app_world_job_mark_crowded(app);
         return;
     }
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "world_job_stage",
         "{\"zone_x\":%d,\"zone_z\":%d,\"live_elements\":%d,\"estimate\":%d,\"crowded\":%d}",
         job->zone_x,
@@ -2341,7 +2342,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
                 (unsigned long long)(cap >> 20),
                 estimate,
                 (unsigned long long)(need >> 20));
-            ToriPlatformWeb_Telemetry(
+            TORI_TELEM_EVENT(WEB_EVENTS, 
                 "world_job_stage_refused",
                 "{\"zone_x\":%d,\"zone_z\":%d,\"heap_mb\":%llu,\"reserve_mb\":%llu,\"need_mb\":%llu}",
                 job->zone_x,
@@ -2774,7 +2775,7 @@ App_WorldJobStart(
         }
     }
     if( WorldBuilder_TimingOn() )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
             "world_job: start zone=%d,%d squares=%d instance=%d cycle=%llu\n",
             zone_x,
             zone_z,
@@ -2860,7 +2861,7 @@ app_world_job_commit(struct App* app)
      * old scene, and how often the pump stopped for a full window (the one
      * wait left, App_WorldWindowFull) -- and why the swap happened when it
      * did (app_world_job_swap_now). */
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "world_job_commit",
         "{\"zone_x\":%d,\"zone_z\":%d,\"swapped\":%d,\"swap\":\"%s\",\"prep_frames\":%d,\"packets\":%d,"
         "\"pump_waits\":%d}",
@@ -2872,7 +2873,7 @@ app_world_job_commit(struct App* app)
         app->rebuild_window.packets,
         app->rebuild_window.pump_waits);
     if( WorldBuilder_TimingOn() )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
             "world_job: window zone=%d,%d swap=%s prep_frames=%d packets=%d pump_waits=%d\n",
             job->zone_x,
             job->zone_z,
@@ -2951,14 +2952,13 @@ app_world_job_commit(struct App* app)
         app_world_size_note(job->zone_x, job->zone_z, ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
     t_done = TaskRunner_Now(&app->background_runner);
     if( WorldBuilder_TimingOn() )
-        TORIRS_REPORT("rebuild_timing: commit finish load_finish=%.2fms varps=%.2fms stage_free=%.2fms\n",
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: commit finish load_finish=%.2fms varps=%.2fms stage_free=%.2fms\n",
             (double)(t_finished - t_shifted) / 1000.0, (double)(t_varps - t_finished) / 1000.0,
             (double)(t_done - t_varps) / 1000.0);
     RebuildFrameStats_SetTail(
         &app->rebuild_frames, (double)(t_done - t_swapped) / 1000.0, (double)(t_done - t_shifted) / 1000.0);
     if( TaskRunner_ContractTrace() )
-        fprintf(
-            stderr,
+        TORI_TELEM_LINE(QUEUE_CONTRACT,
             "queue_contract: trace world_job commit zone=%d,%d frames=%d committed=%d slices floor=%d slack=%d "
             "(the job's own finish: promoted=%d)\n",
             job->zone_x,
@@ -2977,7 +2977,7 @@ app_world_job_commit(struct App* app)
 
     if( WorldBuilder_TimingOn() )
     {
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
             "world_job: timeline zone=%d,%d impl=%s blocks=%llu tasks_done@%.1f prepared@%.1f commit@%.1f "
             "whole@%.1f\n",
             job->zone_x,
@@ -2992,7 +2992,7 @@ app_world_job_commit(struct App* app)
         g_job_prepared_seen_us = 0;
     }
     if( WorldBuilder_TimingOn() )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
             "world_job: commit zone=%d,%d wall=%.1fms gather=%.1fms slices=%d slice_sum=%.1fms "
             "slice_max=%.2fms promoted=%d mode=%s build_slices=%d build_units=%d "
             "build_slice_max=%.2fms build_slice_sum=%.1fms swap=%.2fms shift=%.2fms finish=%.2fms "
@@ -3032,12 +3032,14 @@ app_world_job_commit(struct App* app)
      * it, and nothing said so (logs/taskq/painter_nocopy/WEB_MINIMAP_BLACK.md).
      * stderr, and the page's black box as world_swap.
      */
+    if( TORI_TELEM_ON(WORLD_SWAP) )
     {
         struct World_SceneSummary sum;
 
         World_SceneSummaryOf(app->world, &sum);
         sum.scenery_pickable = SceneryElement_PickableCount(app->world);
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(
+            WORLD_SWAP,
             "world_swap: zone=%d,%d impl=%s mode=%s scenery=%d pickable=%d interactive=%d terrain=%d "
             "minimap_ground=%d minimap_underlay=%d minimap_walls=%d minimap_locs=%d mapfuncs=%d mapscenes=%d "
             "sounds=%d sums=%08x,%08x,%08x,%08x,%08x,%08x,%08x\n",
@@ -3046,7 +3048,8 @@ app_world_job_commit(struct App* app)
             sum.minimap_underlay, sum.minimap_walls, sum.minimap_locs, sum.mapfuncs, sum.mapscenes, sum.area_sounds,
             sum.sum_scenery, sum.sum_heights, sum.sum_collision, sum.sum_tile_flags, sum.sum_obj_raise, sum.sum_minimap,
             sum.sum_icons);
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(
+            WORLD_SWAP,
             "world_swap",
             "{\"zone\":\"%d,%d\",\"threaded\":%d,\"swapped\":%d,\"scenery\":%d,\"pickable\":%d,"
             "\"interactive\":%d,\"minimap_ground\":%d,\"minimap_underlay\":%d,\"minimap_walls\":%d,"
@@ -3297,7 +3300,7 @@ app_world_job_cancel(
     job = &app->world_job;
     if( !WorldRebuildJob_Pending(job) )
         return;
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "world_job_cancel",
         "{\"why\":\"%s\",\"phase\":%d,\"zone_x\":%d,\"zone_z\":%d}",
         why,
@@ -3305,7 +3308,7 @@ app_world_job_cancel(
         job->zone_x,
         job->zone_z);
     if( WorldBuilder_TimingOn() )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
         "world_job: zone %d,%d cancelling in the %s phase (%s)\n",
         job->zone_x,
         job->zone_z,
@@ -3339,7 +3342,7 @@ app_world_job_cancel(
     }
     assert(WorldRebuildJob_TasksDone(job));
     if( WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_STAGE && WorldBuilder_TimingOn() && job->stage_builder )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
             "world_job: cancel mid-build zone=%d,%d units=%d staged_elements=%d live_elements=%d\n",
             job->zone_x,
             job->zone_z,
@@ -3349,7 +3352,7 @@ app_world_job_cancel(
     /* The half-built scene goes, abort and elements and all. */
     app_world_job_stage_free(app);
     if( WorldBuilder_TimingOn() )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
             "world_job: cancelled live_elements=%d\n", ToriDraw_SceneElementLiveCount(app->scene));
     /* Idle, with no tick suspended: the tick ends with the session (or is
      * superseded by the load replacing this scene); nothing of it is left to
@@ -3591,8 +3594,7 @@ app_background_step_report(struct App* app)
     {
         reported_us = step_us;
         name = TaskProf_LongestStepName(&app->background_runner);
-        fprintf(
-            stderr,
+        TORI_TELEM_LINE(QUEUE_CONTRACT,
             "queue_contract: trace background longest step %.2f ms (%s)\n",
             (double)reported_us / 1000.0,
             name[0] ? name : "(unnamed)");
@@ -3605,8 +3607,7 @@ app_background_step_report(struct App* app)
     {
         reported_unit_us = unit_us;
         name = TaskProf_LongestUnitName(&app->background_runner);
-        fprintf(
-            stderr,
+        TORI_TELEM_LINE(QUEUE_CONTRACT,
             "queue_contract: trace background longest unit %.2f ms (%s)\n",
             (double)reported_unit_us / 1000.0,
             name[0] ? name : "(unnamed)");
@@ -3799,7 +3800,7 @@ app_rebuild_frames_after_report(struct App* app)
 
     RebuildFrameStats_CountOver(stats->after, stats->after_frames, &over8, &over16, &max_tenths);
     RebuildFrameStats_FormatSeries(stats->after, stats->after_frames, series, sizeof(series));
-    TORIRS_REPORT(
+    TORI_TELEM_LINE(REBUILD_TIMING,
         "rebuild_after: mode=%s zone=%d,%d frames=%d max=%u.%ums over8.3=%d over16.7=%d series=%s\n",
         stats->background ? "background" : "blocking",
         RS_RebuildRegion_CentreX(&app->rebuild_region),
@@ -3855,6 +3856,10 @@ app_rebuild_frames_note(
     int due;
 
     assert(app);
+    /* Windows open only under rebuild timing (app_rebuild_frames_open):
+     * with the source off a frame pays this one branch. */
+    if( !TORI_TELEM_ON(REBUILD_TIMING) )
+        return;
     stats = &app->rebuild_frames;
     due = RebuildFrameStats_Note(&app->rebuild_frames, frame_us);
     /* The frame the rebuild started in, whole: what the platform loop did
@@ -3870,7 +3875,7 @@ app_rebuild_frames_note(
         uint64_t const last_us = stats->mark_us[stats->marks - 1];
 
         RebuildFrameStats_FormatMarks(stats, 0.3, line, sizeof(line));
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING,
             "rebuild_marks_first: mode=%s zone=%d,%d %.1fms: before RunOnce=%.2f RunOnce=%.2f after RunOnce=%.2f | "
             "RunOnce:%s\n",
             stats->background ? "background" : "blocking",
@@ -3889,7 +3894,7 @@ app_rebuild_frames_note(
         char line[REBUILD_FRAME_STATS_MARKS * 40];
 
         RebuildFrameStats_FormatMarks(stats, 0.3, line, sizeof(line));
-        TORIRS_REPORT("rebuild_marks_after: zone=%d,%d +%d %.1fms RunOnce:%s\n",
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_marks_after: zone=%d,%d +%d %.1fms RunOnce:%s\n",
             RS_RebuildRegion_CentreX(&app->rebuild_region),
             RS_RebuildRegion_CentreZ(&app->rebuild_region), stats->after_frames,
             (double)frame_us / 1000.0, line);
@@ -3900,7 +3905,7 @@ app_rebuild_frames_note(
         return;
     /* The frame that finished the rebuild is the last one counted: for the
      * blocking flow that is usually the only one; for a job it is the commit. */
-    TORIRS_REPORT(
+    TORI_TELEM_LINE(REBUILD_TIMING,
         "rebuild_frames: mode=%s zone=%d,%d frames=%d max=%.2fms last=%.2fms sum=%.2fms "
         "hist(<2,<5,<10,<20,<50,>=50ms)=%d,%d,%d,%d,%d,%d build=%.2fms tail=%.2fms "
         "swap=%.2fms shift=%.2fms finish=%.2fms\n",
@@ -3931,7 +3936,7 @@ app_rebuild_frames_note(
 
         RebuildFrameStats_CountOver(stats->series, n, &over8, &over16, &max_tenths);
         RebuildFrameStats_FormatSeries(stats->series, n, series, sizeof(series));
-        TORIRS_REPORT("rebuild_series: mode=%s zone=%d,%d frames=%d over8.3=%d over16.7=%d series=%s\n",
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_series: mode=%s zone=%d,%d frames=%d over8.3=%d over16.7=%d series=%s\n",
             stats->background ? "background" : "blocking",
             RS_RebuildRegion_CentreX(&app->rebuild_region),
             RS_RebuildRegion_CentreZ(&app->rebuild_region),
@@ -3945,7 +3950,7 @@ app_rebuild_frames_note(
         char line[REBUILD_FRAME_STATS_MARKS * 40];
 
         RebuildFrameStats_FormatMarks(stats, 0.0, line, sizeof(line));
-        TORIRS_REPORT("rebuild_marks: zone=%d,%d last frame's RunOnce:%s\n",
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_marks: zone=%d,%d last frame's RunOnce:%s\n",
             RS_RebuildRegion_CentreX(&app->rebuild_region),
             RS_RebuildRegion_CentreZ(&app->rebuild_region), line);
     }

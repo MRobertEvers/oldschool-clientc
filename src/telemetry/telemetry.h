@@ -61,6 +61,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #ifndef TORIRS_TELEMETRY
 #define TORIRS_TELEMETRY 1
@@ -243,6 +244,22 @@ static inline char const*
 ToriTelemetry_Value(enum ToriTelemetrySource src)
 {
     return ToriTelemetry_On(src) ? g_tori_telem_value[src] : NULL;
+}
+
+/** A debug trace's or a dump's own variable (TORIRS_CHROME_DEBUG,
+ *  TORIRS_DUMP_TREE_EXIT, ...): its value when the family's source is on
+ *  (debug_trace, exit_dump), NULL without a getenv when it is off. The
+ *  families come on at Init when any of their variables is set. */
+static inline char const*
+ToriTelemetry_DebugEnv(char const* name)
+{
+    return ToriTelemetry_On(TORI_TELEM_SRC_DEBUG_TRACE) ? getenv(name) : NULL;
+}
+
+static inline char const*
+ToriTelemetry_DumpEnv(char const* name)
+{
+    return ToriTelemetry_On(TORI_TELEM_SRC_EXIT_DUMP) ? getenv(name) : NULL;
 }
 
 /** A counter: `*counter += by` when `src` is on. */
@@ -440,6 +457,20 @@ ToriTelemetry_Level(enum ToriTelemetrySource src)
     return 0;
 }
 
+/* Compiled out, a debug trace's or a dump's variable is still its own
+ * switch: these are developer tools, not the module's sources. */
+static inline char const*
+ToriTelemetry_DebugEnv(char const* name)
+{
+    return getenv(name);
+}
+
+static inline char const*
+ToriTelemetry_DumpEnv(char const* name)
+{
+    return getenv(name);
+}
+
 static inline char const*
 ToriTelemetry_Value(enum ToriTelemetrySource src)
 {
@@ -509,6 +540,12 @@ ToriTelemetry_Master(void);
  *  the web page's ?telemetry=0): a saved preference does not override it. */
 int
 ToriTelemetry_MasterFromEnvironment(void);
+
+/** One alias's value as Init read it (TORIRS_TASKQ_STATS's path), when its
+ *  source is on; NULL otherwise. A source fed by several valued aliases reads
+ *  each by name (once: not for a hot path). */
+char const*
+ToriTelemetry_AliasValue(char const* env);
 
 void
 ToriTelemetry_SetMaster(int on);

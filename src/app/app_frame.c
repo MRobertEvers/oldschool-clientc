@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "app/app_catalog_palette.h"
 #include "app/app_record_thumbs.h"
@@ -394,7 +395,8 @@ app_taskq_stats_file(void)
         return NULL;
     if( !opened )
     {
-        char const* path = getenv("TORIRS_TASKQ_STATS");
+        /* Telemetry's task_profile source (alias TORIRS_TASKQ_STATS). */
+        char const* path = ToriTelemetry_AliasValue("TORIRS_TASKQ_STATS");
 
         opened = 1;
         if( path && path[0] )
@@ -756,7 +758,7 @@ app_drain_command(
                  * canvas is what the client draws, but the window is what a
                  * later setting change has to be recomputed from. Leaving fixed
                  * pushes the real window size through this same command. */
-                if( getenv("TORIRS_RESIZE_DEBUG") )
+                if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
                     TORIRS_REPORT("resize: game area %dx%d (%s)\n", (int)cmd->width, (int)cmd->height,
                         App_WindowMode(app) == CS2VM_WINDOW_MODE_RESIZABLE ? "resizable" : "fixed");
                 if( App_WindowMode(app) == CS2VM_WINDOW_MODE_RESIZABLE && cmd->width > 0 &&
@@ -794,7 +796,7 @@ app_drain_command(
                 if( TextInputGate_SetKeyboardInset(&app->text_input_gate, (int)cmd->bottom) )
                 {
                     int const inset = TextInputGate_KeyboardInset(&app->text_input_gate);
-                    if( getenv("TORIRS_RESIZE_DEBUG") )
+                    if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
                         TORIRS_REPORT("keyboard inset -> %d canvas rows\n", inset);
                     /* The band the layout hands to every row whose profile
                      * declared `safe_area=os:bottom` -- the login box on the
@@ -826,7 +828,7 @@ app_drain_command(
                 (int)cmd->battery_percent,
                 (int)cmd->battery_charging,
                 (int)cmd->network_kind);
-            if( getenv("TORIRS_DEVICE_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_DEVICE_DEBUG") )
                 TORIRS_REPORT(
                     "device status -> battery %d%% charging %d network %d\n",
                     (int)cmd->battery_percent,
@@ -1156,7 +1158,7 @@ app_io_window_close(
      * columns. */
     if( WorldBuilder_TimingOn() && (s.items > 0 || s.held_now > 0) &&
         RebuildFrameStats_WantsMark(&app->rebuild_frames) )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(IO_BUDGET,
             "io_budget: %s run_once=%llu items=%d us=%llu plain_items=%d plain_us=%llu walk_us=%llu calls=%d "
             "call_max_us=%llu call_max_items=%d held=%d held_total=%llu expedited=%llu flushed=%llu wait_max_us=%llu "
             "wait_max_windows=%u\n",
@@ -1894,7 +1896,7 @@ app_frame_withheld(
     assert(app);
     g_contract_tally.withheld[why]++;
     if( TaskRunner_ContractTrace() >= 2 )
-        fprintf(stderr, "queue_contract: trace frame %s\n", SettleGate_WithholdName(why));
+        TORI_TELEM_LINE(QUEUE_CONTRACT, "queue_contract: trace frame %s\n", SettleGate_WithholdName(why));
     if( why == SETTLE_GATE_WITHHOLD_REPLAY_SEEK )
         return 0;
     if( !SettleGate_WithholdPacketSide(why) )

@@ -15,6 +15,7 @@
  * call.  See platform_win32_renderer_d3d9_core.h for the contract.
  */
 
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "engine/boot_bar.h"
@@ -6845,7 +6846,7 @@ d3d9_world_end(
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_BATCH_BUILDS, 1);
     if( renderer->rebuild_log )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
             "d3d9_world: end id=%d records=%u vertices=%llu (baked after each frame)\n",
             command->batch_id,
             world->record_count,
@@ -6904,7 +6905,7 @@ d3d9_world_stage_begin(
     renderer->stage_prefill_frames = 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
-        TORIRS_REPORT("d3d9_world: stage_begin id=%d\n", batch_id);
+        TORI_TELEM_LINE(REBUILD_TIMING, "d3d9_world: stage_begin id=%d\n", batch_id);
 }
 
 /*
@@ -6944,7 +6945,7 @@ d3d9_world_swap(
     renderer->static_batch_upload_pending = true;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->rebuild_log )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
             "d3d9_world: swap id=%d records=%u unbaked=%u prepared_said=%d\n",
             batch_id,
             renderer->build.world.record_count,
@@ -7022,7 +7023,7 @@ d3d9_bake_stage_prepared(
     struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
     struct TRSPK_WorldSlot* stage = &renderer->build.stage;
     if( renderer->rebuild_log && !renderer->stage_prepared_said )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(REBUILD_TIMING, 
             "d3d9_world: stage id=%d prepared records=%u chunks=%u pages=%u gpu_pages=%u frames=%u\n",
             batch_id,
             stage->record_count,
@@ -7430,8 +7431,8 @@ ToriPlatformWin32_Renderer_D3D9_New(int width, int height)
     d3d9_world_sides_sync(renderer);
     d3d9_bake_init(renderer);
     {
-        char const* timing = torirs_env_rebuild_timing();
-        renderer->rebuild_log = timing && timing[0] && timing[0] != '0';
+        /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
+        renderer->rebuild_log = TORI_TELEM_ON(REBUILD_TIMING);
     }
     renderer->ibo_chain = trspk_ibochain_create(TRSPK_INDEX_FORMAT_U16);
     renderer->draw_ranges = trspk_drawrangelist_create(D3D9_DRAWRANGE_CAP);

@@ -58,7 +58,7 @@
     X(FPS,             "fps",             EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(DRAW_SUMMARY,    "draw_summary",    COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(DAMAGE,          "damage",          COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
-    X(TASKWORKER,      "taskworker",      COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(TASKWORKER,      "taskworker",      COUNTER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR) \
     X(ONDEMAND,        "ondemand",        COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(WORLDMAP,        "worldmap",        COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(HOTKEY,          "hotkey",          EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
@@ -69,7 +69,9 @@
     X(WEB_EVENTS,      "web_events",      EVENT,    TORI_TELEM_P_WEB,     TORI_TELEM_P_WEB,     TORI_TELEM_SINK_WEB)    \
     X(STDERR_TAP,      "stderr_tap",      EVENT,    TORI_TELEM_P_WEB,     TORI_TELEM_P_WEB,     TORI_TELEM_SINK_WEB)    \
     X(IO_BUDGET,       "io_budget",       EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
-    X(FRAME_HISTORY,   "frame_history",   SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS)
+    X(FRAME_HISTORY,   "frame_history",   SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS) \
+    X(WORLD_SWAP,      "world_swap",      EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
+    X(UI_STATS,        "ui_stats",        COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR)
 /* clang-format on */
 
 #endif /* SRC_TELEMETRY_TELEMETRY_SOURCES_H */

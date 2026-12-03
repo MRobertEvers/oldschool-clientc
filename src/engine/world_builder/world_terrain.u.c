@@ -1,6 +1,7 @@
 #ifndef WORLD_TERRAIN_U_C
 #define WORLD_TERRAIN_U_C
 
+#include "telemetry/telemetry.h"
 #include "blendmap.h"
 #include "engine/toridraw_model_from_torirs.h"
 #include "engine/torirs_map_from_rscache.h"
@@ -845,7 +846,7 @@ world_build_scene_terrain_step(
     if( cur->level < WORLD_MAP_TERRAIN_LEVELS )
         return 0;
 
-    if( getenv("TORIRS_TERRAIN_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_TERRAIN_DEBUG") )
     {
         /* Height range as well as tile counts: a plausible tile count with wild
          * heights renders as smeared geometry rather than as nothing, which looks

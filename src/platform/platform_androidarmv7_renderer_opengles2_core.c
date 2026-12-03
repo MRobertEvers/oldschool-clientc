@@ -24,6 +24,9 @@
  */
 
 #include "telemetry/telemetry.h"
+/* A line of telemetry's rebuild_timing source, in a rebuild_log block (the
+ * es2_report_line form, through the module). */
+#define es2_telem_line(fmt, ...) TORI_TELEM_LINE(REBUILD_TIMING, fmt "\n", __VA_ARGS__)
 #include "es2/es2_core.h"
 #include "perf/client_monitor.h"
 #include "platform/platform_androidarmv7_renderer_opengles2_placement.h"
@@ -1814,7 +1817,7 @@ es2_batch_end(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     renderer->static_primary_partial = world->unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     if( renderer->rebuild_log )
-        es2_report_line(
+        es2_telem_line(
             "es2_world: end id=%d records=%u vertices=%llu (baked after the frame, held-back poses first)",
             command->batch_id,
             world->record_count,
@@ -1870,7 +1873,7 @@ es2_world_stage_begin(
     renderer->stage_prefill_frames = 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
-        es2_report_line("es2_world: stage_begin id=%d", batch_id);
+        es2_telem_line("es2_world: stage_begin id=%d", batch_id);
 }
 
 /*
@@ -1909,7 +1912,7 @@ es2_world_swap(
     renderer->static_primary_partial = renderer->build.world.unbaked > 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->rebuild_log )
-        es2_report_line(
+        es2_telem_line(
             "es2_world: swap id=%d records=%u unbaked=%u prepared_said=%d track_poses_baked=%llu",
             batch_id,
             renderer->build.world.record_count,
@@ -1992,7 +1995,7 @@ es2_bake_stage_prepared(
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
     struct TRSPK_WorldSlot* stage = &renderer->build.stage;
     if( renderer->rebuild_log && !renderer->stage_prepared_said )
-        es2_report_line(
+        es2_telem_line(
             "es2_world: stage id=%d prepared records=%u chunks=%u pages=%u gpu_pages=%u frames=%u",
             batch_id,
             stage->record_count,
@@ -2034,7 +2037,7 @@ es2_bake_report(
 {
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
     if( renderer->rebuild_log )
-        es2_report_line("es2_world: %s %s", kind, json);
+        es2_telem_line("es2_world: %s %s", kind, json);
 }
 
 /* What changes the scheduler's plan on this lane: the depth path draws from
@@ -3225,7 +3228,7 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
     renderer->tile_anim_serial = 1u;
     /* TORIRS_GLES2_DEBUG=1: the 300-frame counters and the debug-only GL
      * error checks. Read once here; it used to be a getenv in es2_end_3d. */
-    renderer->debug = getenv("TORIRS_GLES2_DEBUG") != NULL;
+    renderer->debug = ToriTelemetry_DebugEnv("TORIRS_GLES2_DEBUG") != NULL;
     /* The levers (see the struct): each defaults ON; NAME=0 is the control
      * arm. Read once, here, so no frame ever scans the environment. */
     {
@@ -3254,8 +3257,8 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
     renderer->world_side = 0u;
     es2_world_sides_sync(renderer);
     {
-        char const* timing = torirs_env_rebuild_timing();
-        renderer->rebuild_log = timing && timing[0] && timing[0] != '0';
+        /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
+        renderer->rebuild_log = TORI_TELEM_ON(REBUILD_TIMING);
     }
     es2_bake_init(renderer);
     renderer->frame_stream_cpu = trspk_vbo_create(0u, TRSPK_VERTEX_FORMAT_GLES2_V16);

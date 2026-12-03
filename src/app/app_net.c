@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "boot_telemetry.h"
 #include "game/rs_server_state.h"
@@ -838,7 +839,7 @@ app_pump_net_packets(struct App* app)
                             "%s%d",
                             i ? "," : "",
                             tick_types[i]);
-                    TORIRS_REPORT(
+                    TORI_TELEM_LINE(REBUILD_TIMING, 
                         "rebuild_pop: type=%d tick_open=%d nonvar=%d held_scripts=%d fence_seen=%d "
                         "world_active=%d cycle=%llu before=[%s]%s\n",
                         (int)packet.packet_type,

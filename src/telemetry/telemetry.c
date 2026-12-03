@@ -79,11 +79,10 @@ static struct ToriTelemetryAlias const k_tori_telem_aliases[] = {
     { "TORIRS_QUEUE_CONTRACT_TRACE",      TORI_TELEM_SRC_QUEUE_CONTRACT,  TORI_TELEM_ALIAS_INT },
     { "TORIRS_SCAN_METER_TRACE",          TORI_TELEM_SRC_SCAN_METER,      TORI_TELEM_ALIAS_INT },
     { "TORIRS_IFACE_STATS",               TORI_TELEM_SRC_IFACE_STATS,     TORI_TELEM_ALIAS_SET },
-    { "TORIRS_STATS",                     TORI_TELEM_SRC_IFACE_STATS,     TORI_TELEM_ALIAS_SET },
+    { "TORIRS_STATS",                     TORI_TELEM_SRC_UI_STATS,        TORI_TELEM_ALIAS_SET },
     { "TORIRS_PERF",                      TORI_TELEM_SRC_PERF,            TORI_TELEM_ALIAS_NOT_ZERO },
-    { "TORIRS_PERF_CSV",                  TORI_TELEM_SRC_PERF,            TORI_TELEM_ALIAS_VALUE },
     { "TORIRS_EDITOR_FRAME_STATS",        TORI_TELEM_SRC_EDITOR_FRAMES,   TORI_TELEM_ALIAS_ONE },
-    { "TORIRS_PERF_AUDIT",                TORI_TELEM_SRC_PERF_AUDIT,      TORI_TELEM_ALIAS_SET },
+    { "TORIRS_PERF_AUDIT",                TORI_TELEM_SRC_PERF_AUDIT,      TORI_TELEM_ALIAS_NOT_ZERO },
     { "TORIRS_REBUILD_TIMING",            TORI_TELEM_SRC_REBUILD_TIMING,  TORI_TELEM_ALIAS_NOT_ZERO },
     { "TORIRS_REBUILD_TIMING",            TORI_TELEM_SRC_GL_CENSUS,       TORI_TELEM_ALIAS_NOT_ZERO },
     { "TORIRS_REBUILD_TIMING",            TORI_TELEM_SRC_IO_BUDGET,       TORI_TELEM_ALIAS_NOT_ZERO },
@@ -99,6 +98,7 @@ static struct ToriTelemetryAlias const k_tori_telem_aliases[] = {
     { "TORIRS_WORLDMAP_STATS",            TORI_TELEM_SRC_WORLDMAP,        TORI_TELEM_ALIAS_SET },
     { "TORIRS_HOTKEY_DEBUG",              TORI_TELEM_SRC_HOTKEY,          TORI_TELEM_ALIAS_NOT_ZERO },
     { "TORIRS_MEM_STATS",                 TORI_TELEM_SRC_MEM,             TORI_TELEM_ALIAS_NOT_ZERO },
+
 };
 /* clang-format on */
 #endif
@@ -260,6 +260,9 @@ tori_telem_want(
 }
 
 /* Apply one alias; returns 1 when it turned its source on. */
+/* Each alias's value as read at Init (NULL: unset, or its rule refused it). */
+static char const* s_tori_telem_alias_value[sizeof(k_tori_telem_aliases) / sizeof(k_tori_telem_aliases[0])];
+
 static int
 tori_telem_apply_alias(struct ToriTelemetryAlias const* alias)
 {
@@ -293,7 +296,19 @@ tori_telem_apply_alias(struct ToriTelemetryAlias const* alias)
         break;
     }
     tori_telem_want(alias->src, level);
+    s_tori_telem_alias_value[alias - k_tori_telem_aliases] = v;
     return 1;
+}
+
+char const*
+ToriTelemetry_AliasValue(char const* env)
+{
+    assert(env);
+    for( size_t i = 0; i < sizeof(k_tori_telem_aliases) / sizeof(k_tori_telem_aliases[0]); i++ )
+        if( strcmp(k_tori_telem_aliases[i].env, env) == 0 )
+            return ToriTelemetry_On(k_tori_telem_aliases[i].src) ? s_tori_telem_alias_value[i] : NULL;
+    assert(!"not an alias in k_tori_telem_aliases");
+    return NULL;
 }
 
 /* "a,b,c": each name's source, set or cleared. An unknown name is a typo
@@ -334,6 +349,56 @@ tori_telem_apply_list(
     }
 }
 
+/*
+ * The debug-trace and dump families: no one variable, but every
+ * TORIRS_<what>_DEBUG / _TRACE / TORIRS_TRACE_<what> (debug_trace) and
+ * TORIRS_DUMP_<what> / TORIRS_EXIT_BMP (exit_dump). One of them set turns its
+ * family on, so ToriTelemetry_DebugEnv reads it; none set, a site costs a
+ * branch, not a getenv. The aliases above that end in _TRACE are their own
+ * sources' and do not count.
+ */
+#if defined(_WIN32)
+#define tori_telem_environ _environ
+#else
+extern char** environ;
+#define tori_telem_environ environ
+#endif
+
+static int
+tori_telem_is_alias(char const* name, size_t n)
+{
+    for( size_t i = 0; i < sizeof(k_tori_telem_aliases) / sizeof(k_tori_telem_aliases[0]); i++ )
+        if( strlen(k_tori_telem_aliases[i].env) == n && strncmp(k_tori_telem_aliases[i].env, name, n) == 0 )
+            return 1;
+    return 0;
+}
+
+static int
+tori_telem_has_suffix(char const* name, size_t n, char const* suffix)
+{
+    size_t const k = strlen(suffix);
+    return n >= k && strncmp(name + n - k, suffix, k) == 0;
+}
+
+static void
+tori_telem_scan_families(void)
+{
+    for( char** e = tori_telem_environ; e && *e; e++ )
+    {
+        char const* name = *e;
+        char const* eq = strchr(name, '=');
+        size_t const n = eq ? (size_t)(eq - name) : strlen(name);
+
+        if( n < 8 || strncmp(name, "TORIRS_", 7) != 0 || tori_telem_is_alias(name, n) )
+            continue;
+        if( strncmp(name, "TORIRS_DUMP_", 12) == 0 || (n == 15 && strncmp(name, "TORIRS_EXIT_BMP", 15) == 0) )
+            tori_telem_want(TORI_TELEM_SRC_EXIT_DUMP, 0);
+        else if( strncmp(name, "TORIRS_TRACE_", 13) == 0 || tori_telem_has_suffix(name, n, "_DEBUG") ||
+                 tori_telem_has_suffix(name, n, "_TRACE") )
+            tori_telem_want(TORI_TELEM_SRC_DEBUG_TRACE, 0);
+    }
+}
+
 void
 ToriTelemetry_Init(void)
 {
@@ -343,6 +408,7 @@ ToriTelemetry_Init(void)
     memset(g_tori_telem_meter, 0, sizeof(g_tori_telem_meter));
     memset(g_tori_telem_level, 0, sizeof(g_tori_telem_level));
     memset(g_tori_telem_value, 0, sizeof(g_tori_telem_value));
+    memset(s_tori_telem_alias_value, 0, sizeof(s_tori_telem_alias_value));
     g_tori_telem_clock = tori_telem_default_clock;
     g_tori_telem_vline = tori_telem_vline;
     g_tori_telem_vevent = tori_telem_vevent;
@@ -354,6 +420,7 @@ ToriTelemetry_Init(void)
     }
     for( size_t i = 0; i < sizeof(k_tori_telem_aliases) / sizeof(k_tori_telem_aliases[0]); i++ )
         (void)tori_telem_apply_alias(&k_tori_telem_aliases[i]);
+    tori_telem_scan_families();
     v = getenv("TORIRS_TELEMETRY_ONLY");
     if( v && v[0] )
     {
@@ -958,6 +1025,13 @@ int
 ToriTelemetry_MasterFromEnvironment(void)
 {
     return 0;
+}
+
+char const*
+ToriTelemetry_AliasValue(char const* env)
+{
+    assert(env);
+    return NULL;
 }
 
 void

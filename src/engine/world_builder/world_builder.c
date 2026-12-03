@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "world_builder.h"
 #include "world/worldview.h"
 #include "engine/world_builder/scenery_element.h"
@@ -56,16 +57,11 @@ wb_now_ms(void)
     return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
 }
 
+/* Telemetry's rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
 static int
 wb_timing_on(void)
 {
-    static int v = -1;
-    if( v < 0 )
-    {
-        const char* e = getenv("TORIRS_REBUILD_TIMING");
-        v = (e && *e && *e != '0') ? 1 : 0;
-    }
-    return v;
+    return TORI_TELEM_ON(REBUILD_TIMING);
 }
 
 /* The same two, for the load task that wraps a rebuild: its span starts at
@@ -1359,7 +1355,7 @@ WorldBuilder_RebuildInstance(
     world_builder_batch_end(builder);
 
     if( wb_timing_on() )
-        TORIRS_REPORT("rebuild_timing: instance total=%.1fms\n", wb_now_ms() - t0);
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: instance total=%.1fms\n", wb_now_ms() - t0);
 }
 
 /* Minimap sibling to the geometry push-down in RebuildCenterzoneEnd: for each
@@ -1671,7 +1667,7 @@ world_builder_end_report(
 
     if( wb_timing_on() )
     {
-        TORIRS_REPORT("rebuild_timing: end=%.1fms collision=%.1f contour=%.1f minimap_bridge=%.1f "
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: end=%.1fms collision=%.1f contour=%.1f minimap_bridge=%.1f "
             "terrain_mesh=%.1f lighting=%.1f occluders_free=%.1f | scenery models: n=%d "
             "srcs=%d convert=%.1fms transform=%.1fms\n",
             end_ms,
@@ -1801,7 +1797,7 @@ WorldBuilder_RebuildCenterzone(
     if( wb_timing_on() )
     {
         double t_batch = wb_now_ms();
-        TORIRS_REPORT("rebuild_timing: total=%.1fms begin=%.1f terrain=%.1f scenery=%.1f end=%.1f "
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: total=%.1fms begin=%.1f terrain=%.1f scenery=%.1f end=%.1f "
             "batch_flush=%.1f\n",
             t_batch - t0,
             t_begin - t0,
@@ -1924,17 +1920,12 @@ static char const* const k_world_build_stage_names[WORLD_BUILD_STAGE_DONE] = {
     "batch_end",
 };
 
-/* TORIRS_REBUILD_TIMING=2: one line per unit of a stepped build. */
+/* TORIRS_REBUILD_TIMING=2 (the rebuild_timing source's level): one line per
+ * unit of a stepped build. */
 static int
 wb_timing_units_on(void)
 {
-    static int v = -1;
-    if( v < 0 )
-    {
-        const char* e = getenv("TORIRS_REBUILD_TIMING");
-        v = (e && atoi(e) >= 2) ? 1 : 0;
-    }
-    return v;
+    return ToriTelemetry_Level(TORI_TELEM_SRC_REBUILD_TIMING) >= 2;
 }
 
 /* Squares (instance: flattened zones of every level) the window holds. Only
@@ -2240,7 +2231,7 @@ world_builder_build_timing_report(struct WorldBuilder* builder)
         end_ms += b->stage_ms[st];
 
     if( b->kind == WORLD_BUILD_CENTERZONE )
-        TORIRS_REPORT("rebuild_timing: total=%.1fms begin=%.1f terrain=%.1f scenery=%.1f end=%.1f "
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: total=%.1fms begin=%.1f terrain=%.1f scenery=%.1f end=%.1f "
             "batch_flush=%.1f\n",
             total,
             b->stage_ms[WORLD_BUILD_STAGE_RESET] + b->stage_ms[WORLD_BUILD_STAGE_RESET_POOL] +
@@ -2250,8 +2241,8 @@ world_builder_build_timing_report(struct WorldBuilder* builder)
             end_ms,
             b->stage_ms[WORLD_BUILD_STAGE_BATCH_END]);
     else if( b->kind == WORLD_BUILD_INSTANCE )
-        TORIRS_REPORT("rebuild_timing: instance total=%.1fms\n", total);
-    TORIRS_REPORT("rebuild_timing: stepped units=%d busy=%.1fms longest=%s %.2fms\n",
+        TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: instance total=%.1fms\n", total);
+    TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: stepped units=%d busy=%.1fms longest=%s %.2fms\n",
         b->units,
         total,
         b->longest_name,
@@ -2365,7 +2356,7 @@ WorldBuilder_BuildStep(
                     stage_unit);
             }
             if( wb_timing_units_on() )
-                TORIRS_REPORT("rebuild_timing: unit %s#%d %.3fms\n",
+                TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: unit %s#%d %.3fms\n",
                     k_world_build_stage_names[stage],
                     stage_unit,
                     ms);
@@ -2510,7 +2501,7 @@ WorldBuilder_HotSwap(
      * otherwise touched by the swap. */
     world_builder_reconcile_dynamic_elements(live);
     if( wb_timing_on() )
-        fprintf(stderr,
+        TORI_TELEM_LINE(REBUILD_TIMING,
             "rebuild_timing: hotswap world=%.2fms clear_old=%.2fms adopt=%.2fms reconcile=%.2fms\n",
             t_world - t_swap0, t_clear - t_world, t_adopt - t_clear, wb_now_ms() - t_adopt);
 }

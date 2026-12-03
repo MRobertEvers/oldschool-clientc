@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "task_world_load.h"
 
 #include "engine/asset_requests.h"
@@ -497,7 +498,7 @@ world_load_report_timing(
     int seqs)
 {
     double const t_end = WorldBuilder_TimingNowMs();
-    TORIRS_REPORT("world_load_timing: total=%.1fms assets=%.1fms rebuild=%.1fms resumes=%d "
+    TORI_TELEM_LINE(REBUILD_TIMING, "world_load_timing: total=%.1fms assets=%.1fms rebuild=%.1fms resumes=%d "
         "chunks=%d locs=%d models=%d textures=%d seqs=%d\n",
         t_end - t_start_ms,
         t_assets_ms - t_start_ms,
@@ -658,7 +659,7 @@ Task_WorldLoad_Run(
     for( self->i = 0; self->i < self->locs.count; self->i++ )
     {
         struct ToriRS_Location* dbg = CacheProvider_LocationGet(p, self->locs.items[self->i]);
-        if( getenv("TORIRS_LOC_MODEL_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_LOC_MODEL_DEBUG") )
             TORIRS_ERR("collect loc %d: %s groups=%d shapes=%s models=%s\n",
                 self->locs.items[self->i],
                 dbg ? "present" : "MISSING",

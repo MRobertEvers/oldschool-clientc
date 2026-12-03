@@ -25,6 +25,9 @@
  */
 
 #include "telemetry/telemetry.h"
+/* A line of telemetry's rebuild_timing source, in a rebuild_log block (the
+ * es3_report_line form, through the module). */
+#define es3_telem_line(fmt, ...) TORI_TELEM_LINE(REBUILD_TIMING, fmt "\n", __VA_ARGS__)
 #include "es3/es3_core.h"
 #include "perf/client_monitor.h"
 
@@ -1687,7 +1690,7 @@ es3_world_begin(
     assert(batch_id >= 0);
     /* The black box: the renderer took this build's BEGIN (world_emit is
      * the app's half: what it sent). */
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_world_begin", "{\"renderer\":\"webgl2\",\"batch\":%d,\"drawn\":%d}", batch_id,
         renderer->build.world.batch_id);
     trspk_world_slot_drop(&renderer->build.world);
@@ -1761,7 +1764,7 @@ es3_batch_end(
     {
         /* An END this renderer has no open build for: nothing will be drawn
          * of what the app just built. Said, so a black world names it. */
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "gpu_world_end_refused", "{\"renderer\":\"webgl2\",\"batch\":%d,\"drawn\":%d,\"stage\":%d}",
             command->batch_id, renderer->build.world.batch_id, renderer->build.stage.batch_id);
         return;
@@ -1772,7 +1775,7 @@ es3_batch_end(
     {
         char arena[256];
         es3_static_arena_report(renderer, arena, sizeof(arena));
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "gpu_world_end",
             "{\"renderer\":\"webgl2\",\"records\":%u,\"vertices\":%llu,\"bytes\":%llu,\"static\":%s}",
             renderer->build.world.record_count,
@@ -1782,7 +1785,7 @@ es3_batch_end(
     }
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
     if( renderer->rebuild_log )
-        es3_report_line(
+        es3_telem_line(
             "es3_world: end id=%d records=%u vertices=%llu (baked after the frame, held-back poses first)",
             command->batch_id,
             renderer->build.world.record_count,
@@ -1797,7 +1800,7 @@ es3_world_clear(
     bool scene_reset)
 {
     assert(renderer);
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_world_clear", "{\"renderer\":\"webgl2\",\"batch\":%d,\"all\":%d,\"reset\":%d,\"drawn\":%d}",
         batch_id, clear_all ? 1 : 0, scene_reset ? 1 : 0, renderer->build.world.batch_id);
     /* The stage goes with a cancelled rebuild (its own id) or a whole-scene
@@ -1842,7 +1845,7 @@ es3_world_stage_begin(
     renderer->stage_prefill_frames = 0u;
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_STAGE_BEGIN);
     if( renderer->rebuild_log )
-        es3_report_line("es3_world: stage_begin id=%d pool made=%u staged=%u floor=%u deleted=%u spares=%u pool_mb=%llu",
+        es3_telem_line("es3_world: stage_begin id=%d pool made=%u staged=%u floor=%u deleted=%u spares=%u pool_mb=%llu",
             batch_id,
             renderer->bake.pool.arenas_made,
             renderer->bake.pool.arenas_made_staged,
@@ -1884,7 +1887,7 @@ es3_world_swap(
     {
         char arena[256];
         es3_static_arena_report(renderer, arena, sizeof(arena));
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "gpu_world_swap",
             "{\"renderer\":\"webgl2\",\"records\":%u,\"unbaked\":%u,\"vertices\":%llu,\"static\":%s}",
             renderer->build.world.record_count,
@@ -1894,7 +1897,7 @@ es3_world_swap(
     }
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_SWAP);
     if( renderer->rebuild_log )
-        es3_report_line(
+        es3_telem_line(
             "es3_world: swap id=%d records=%u unbaked=%u prepared_said=%d",
             batch_id,
             renderer->build.world.record_count,
@@ -1968,7 +1971,7 @@ es3_bake_stage_prepared(
     if( renderer->stage_prepared_said )
         return;
     renderer->stage_prepared_said = true;
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_stage_prepared",
         "{\"renderer\":\"webgl2\",\"records\":%u,\"vertices\":%u,"
         "\"world_vertices\":%u,\"gpu_vertices\":%u,\"frames\":%u}",
@@ -1978,7 +1981,7 @@ es3_bake_stage_prepared(
         trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) * trspk_bake_arena_vertices(&renderer->bake),
         renderer->stage_prefill_frames);
     if( renderer->rebuild_log )
-        es3_report_line(
+        es3_telem_line(
             "es3_world: stage id=%d prepared records=%u vertices=%u gpu=%u frames=%u made=%u staged=%u floor=%u "
             "deleted=%u spares=%u pool_mb=%llu",
             batch_id,
@@ -2019,13 +2022,15 @@ es3_bake_buffer_create(
     /* TORIRS_REBUILD_TIMING: what one creation cost this frame (the pool's
      * step budget, core/trspk_bake.h). */
     if( renderer->rebuild_log && arena )
-        es3_report_line("es3_pool: made kb=%llu us=%llu frame=%u pool_mb=%llu",
+        es3_telem_line("es3_pool: made kb=%llu us=%llu frame=%u pool_mb=%llu",
             (unsigned long long)(bytes >> 10),
             (unsigned long long)(es3_bake_now_us(ctx) - t0),
             renderer->bake.frame_serial,
             (unsigned long long)((trspk_bake_pool_bytes(&renderer->bake) + bytes) >> 20));
     if( !buffer || !es3_check_error("pool buffer") )
     {
+        /* ok:0 is the page's signal to take this renderer down
+         * (src/web/torirs_host.js): sent whatever telemetry says. */
         ToriPlatformWeb_Telemetry(
             "gpu_world_alloc",
             "{\"renderer\":\"webgl2\",\"ok\":0,\"bytes\":%llu,\"vertices\":%u}",
@@ -2041,7 +2046,8 @@ es3_bake_buffer_create(
     if( arena )
     {
         uint64_t const arena_bytes = (uint64_t)trspk_bake_arena_vertices(&renderer->bake) * renderer->vertex_size;
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(
+            WEB_EVENTS,
             "gpu_world_alloc",
             "{\"renderer\":\"webgl2\",\"ok\":1,\"bytes\":%llu,\"vertices\":%u,"
             "\"world_bytes\":%llu,\"stage_bytes\":%llu,\"pool_bytes\":%llu}",
@@ -2080,7 +2086,7 @@ es3_bake_buffer_delete(
         es3_bind_array_buffer(renderer, 0u);
     glDeleteBuffers(1, &name);
     if( renderer->rebuild_log )
-        es3_report_line("es3_pool: deleted frame=%u pool_mb=%llu",
+        es3_telem_line("es3_pool: deleted frame=%u pool_mb=%llu",
             renderer->bake.frame_serial,
             (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
 }
@@ -2091,7 +2097,7 @@ static void
 es3_bake_stage_release(void* ctx)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_world_release",
         "{\"renderer\":\"webgl2\",\"arenas\":%u}",
         trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE));
@@ -2107,7 +2113,7 @@ es3_bake_world_whole(void* ctx)
     /* Post-TFA OSRS: the faces its bakes sent to each stream since the last
      * whole world (es3_os241tfa_vertex.h). */
     if( renderer->rebuild_log && renderer->vertex_format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA )
-        es3_report_line("es3_world: whole records=%u common_faces=%llu projector_faces=%llu",
+        es3_telem_line("es3_world: whole records=%u common_faces=%llu projector_faces=%llu",
             renderer->build.world.record_count,
             (unsigned long long)(renderer->os241_common_faces - renderer->os241_reported_common),
             (unsigned long long)(renderer->os241_projector_faces - renderer->os241_reported_projector));
@@ -2121,7 +2127,7 @@ es3_bake_world_whole(void* ctx)
     {
         char arena[256];
         es3_static_arena_report(renderer, arena, sizeof(arena));
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "gpu_world_baked",
             "{\"renderer\":\"webgl2\",\"records\":%u,\"static\":%s}",
             renderer->build.world.record_count,
@@ -2138,9 +2144,9 @@ es3_bake_report(
     char const* json)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    ToriPlatformWeb_Telemetry(kind, "%s", json);
+    TORI_TELEM_EVENT(WEB_EVENTS, kind, "%s", json);
     if( renderer->rebuild_log )
-        es3_report_line("es3_world: %s %s", kind, json);
+        es3_telem_line("es3_world: %s %s", kind, json);
 }
 
 /* The world vertex's attributes as this lane specifies them
@@ -4001,7 +4007,7 @@ es3_renderer_new(
     renderer->tex_slot_next = 1u;
     /* TORIRS_ES3_DEBUG=1: the 300-frame counters and the debug-only GL
      * error checks. Read once here; it used to be a getenv in es3_end_3d. */
-    renderer->debug = getenv("TORIRS_ES3_DEBUG") != NULL;
+    renderer->debug = ToriTelemetry_DebugEnv("TORIRS_ES3_DEBUG") != NULL;
     /* The levers (see the struct): each defaults ON; NAME=0 is the control
      * arm. Read once, here, so no frame ever scans the environment. */
     /*
@@ -4025,9 +4031,9 @@ es3_renderer_new(
         torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
         TRSPK_PREP_TARGET_US_WEBGL2, TRSPK_PREP_SLICE_US_WEBGL2);
     {
-        char const* timing = torirs_env_rebuild_timing();
         char const* low_memory = torirs_env_low_memory();
-        renderer->rebuild_log = timing && timing[0] && timing[0] != '0';
+        /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
+        renderer->rebuild_log = TORI_TELEM_ON(REBUILD_TIMING);
         renderer->low_memory = low_memory && low_memory[0] == '1';
     }
     es3_bake_init(renderer);

@@ -52,6 +52,7 @@
  * (core/trspk_world_build.h); what is here is the bake, the buffers, the
  * upload and the draw.
  */
+#include "telemetry/telemetry.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
@@ -614,7 +615,7 @@ gl3_text_debug_enabled(void)
 {
     static int cached = -1;
     if( cached < 0 )
-        cached = getenv("TORIRS_GL3_TEXT_DEBUG") != NULL;
+        cached = ToriTelemetry_DebugEnv("TORIRS_GL3_TEXT_DEBUG") != NULL;
     return cached;
 }
 
@@ -800,7 +801,7 @@ gl3_batch2d_flush_if_needed(
      * frame — a getenv there would cost more than the thing it measures. */
     static int batch_debug = -1;
     if( batch_debug < 0 )
-        batch_debug = getenv("TORIRS_GL3_BATCH_DEBUG") != NULL;
+        batch_debug = ToriTelemetry_DebugEnv("TORIRS_GL3_BATCH_DEBUG") != NULL;
     if( batch_debug )
     {
         static long tex, mode, clamp, scissor, bounds, full, total;
@@ -2643,7 +2644,7 @@ gl3_ev_sprite(
         static int dbg = -1;
         static int printed = 0;
         if( dbg < 0 )
-            dbg = getenv("TORIRS_GL_SPRITE_DEBUG") != NULL;
+            dbg = ToriTelemetry_DebugEnv("TORIRS_GL_SPRITE_DEBUG") != NULL;
         if( dbg && printed < 40 )
         {
             printed++;
@@ -3290,7 +3291,7 @@ gl3_upload_group(struct GL3ModelGroup* g)
             GL_DYNAMIC_DRAW);
         {
             GLenum e = glGetError();
-            if( e != GL_NO_ERROR || getenv("TORIRS_GL3_VBO_DEBUG") )
+            if( e != GL_NO_ERROR || ToriTelemetry_DebugEnv("TORIRS_GL3_VBO_DEBUG") )
                 fprintf(stderr,
                         "gl3_upload_group: group %s grow to %u verts (%.1f MiB) err=0x%x%s\n",
                         g->reset_each_frame ? "dynamic" : "static", cap,
@@ -3953,7 +3954,7 @@ gl3_bake_world_whole(void* ctx)
     struct ToriPlatformSDL2_Renderer_GL3* renderer = (struct ToriPlatformSDL2_Renderer_GL3*)ctx;
     struct GL3ModelGroup const* g = &renderer->groups[TRSPK_VBO_GROUP_WORLD];
     if( renderer->dbg_timing.on && renderer->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA )
-        TORIRS_REPORT("gl3_world: whole records=%u common_faces=%llu projector_faces=%llu vertex_bytes=%u+%u "
+        TORI_TELEM_LINE(REBUILD_TIMING, "gl3_world: whole records=%u common_faces=%llu projector_faces=%llu vertex_bytes=%u+%u "
                       "buffer_bytes=%llu gpu_bytes=%llu\n",
             renderer->build.world.record_count,
             (unsigned long long)(renderer->os241_common_faces - renderer->os241_reported_common),
@@ -5200,7 +5201,7 @@ gl3_end_3d_draw_opaque(
      * draws stale indices with no GL error — see gl3_release_gpu_mesh_buffers. */
     static int dbg3d = -1;
     if( dbg3d < 0 )
-        dbg3d = getenv("TORIRS_GL3_3D_DEBUG") != NULL;
+        dbg3d = ToriTelemetry_DebugEnv("TORIRS_GL3_3D_DEBUG") != NULL;
     if( dbg3d )
     {
         while( glGetError() != GL_NO_ERROR )
@@ -6121,8 +6122,8 @@ gl3_renderer_new(
     renderer->height = height;
     renderer->interface_scale_mode = 2;
     {
-        char const* timing = torirs_env_rebuild_timing();
-        renderer->dbg_timing.on = timing && timing[0] && timing[0] != '0';
+        /* Telemetry's rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
+        renderer->dbg_timing.on = TORI_TELEM_ON(REBUILD_TIMING);
     }
 
     renderer->ibo_chain = trspk_ibochain_create(TRSPK_INDEX_FORMAT_U32);

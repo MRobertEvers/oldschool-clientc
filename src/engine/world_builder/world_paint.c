@@ -4,6 +4,7 @@
  * Moved here from world/world_cycle.c: the World names its scene elements and
  * holds where every entity is; this is what turns that into painter tiles.
  */
+#include "telemetry/telemetry.h"
 #include "engine/world_builder/world_paint.h"
 
 #include "mem/torirs_mem.h"
@@ -229,7 +230,7 @@ world_dyn_register_mover(
     static int footprint_debug = -1;
 
     if( footprint_debug < 0 )
-        footprint_debug = getenv("TORIRS_MOVER_FOOTPRINT_DEBUG") != NULL;
+        footprint_debug = ToriTelemetry_DebugEnv("TORIRS_MOVER_FOOTPRINT_DEBUG") != NULL;
 
     if( !WorldPaint_EntityFootprint(
             draw_x, draw_z, padding, yaw, forward_padding, paint->world->_scene_size, &footprint) )
@@ -527,7 +528,7 @@ worldpaint_register(struct WorldPaint* paint)
             static int proj_debug = -1;
 
             if( proj_debug < 0 )
-                proj_debug = getenv("TORIRS_PROJ_DEBUG") != NULL;
+                proj_debug = ToriTelemetry_DebugEnv("TORIRS_PROJ_DEBUG") != NULL;
             if( proj_debug && p && p->element_id >= 0 )
                 fprintf(stderr,
                         "proj paint: el=%d cycle=%d t1=%d t2=%d level=%d local=%d at %d,%d "

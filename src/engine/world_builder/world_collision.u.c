@@ -1,6 +1,7 @@
 #ifndef WORLD_COLLISION_U_C
 #define WORLD_COLLISION_U_C
 
+#include "telemetry/telemetry.h"
 #include "world/map/collision_map.h"
 #include "flag_map.h"
 #include <rscache.h>
@@ -196,7 +197,7 @@ world_collision_apply_terrain(struct WorldBuilder* builder)
                 blocked++;
             }
         }
-        if( getenv("TORIRS_TERRAIN_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_TERRAIN_DEBUG") )
             fprintf(stderr, "terrain: cache level %d blocked %d of %d tiles\n", level, blocked,
                     scene_size * scene_size);
     }

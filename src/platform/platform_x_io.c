@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "platform_x_io.h"
 #include "mem/torirs_mem.h"
 #include "perf/long_frame.h"
@@ -548,8 +549,9 @@ PlatformX_IO_Free(struct PlatformX_IO* px)
     for( int i = 0; i < px->worker_rows_count; i++ )
         RSCache_Dat2DiskArchiveFree(px->worker_rows[i].raw);
     ToriMem_Free(ToriMem_Net(), px->worker_rows);
-    if( px->worker_decode &&
-        (ToriPlatform_WorkerDecode_Stats(px->worker_decode).sent > 0 || getenv("TORIRS_TASKWORKER_COUNTS")) )
+    if( px->worker_decode && TORI_TELEM_ON(TASKWORKER) &&
+        (ToriPlatform_WorkerDecode_Stats(px->worker_decode).sent > 0 ||
+         ToriTelemetry_Level(TORI_TELEM_SRC_TASKWORKER) > 0) )
         ToriPlatform_WorkerDecode_Report(px->worker_decode, "exit");
     ToriPlatform_WorkerDecode_Free(px->worker_decode);
 #endif
@@ -654,7 +656,7 @@ PlatformX_IO_InvalidateArchive(
             js5_note = "; js5 re-prime of 255/255 and the index's reference table queued";
         }
 #endif
-        if( getenv("TORIRS_CACHE_INVALIDATE_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CACHE_INVALIDATE_DEBUG") )
             TORIRS_REPORT("cache invalidate: io %d/%d: %d decompressed cop%s dropped%s\n", index,
                        archive, dropped, dropped == 1 ? "y" : "ies", js5_note);
     }
@@ -2489,7 +2491,7 @@ load_cache_item_dat2(
     {
         static int trace_enabled = -1;
         if( trace_enabled < 0 )
-            trace_enabled = getenv("TORIRS_IO_TRACE") != NULL;
+            trace_enabled = ToriTelemetry_DebugEnv("TORIRS_IO_TRACE") != NULL;
         if( trace_enabled )
             TORIRS_LOG("io_trace: dat2 table=%d archive=%d\n", table_id, archive_id);
     }
@@ -3388,7 +3390,8 @@ budget_trace_us(void)
     static long trace = -1;
     if( trace < 0 )
     {
-        char const* env = getenv("TORIRS_IO_BUDGET_TRACE");
+        /* TORIRS_IO_BUDGET_TRACE=<ms>: telemetry's io_budget source's value. */
+        char const* env = ToriTelemetry_Value(TORI_TELEM_SRC_IO_BUDGET);
         trace = env && env[0] ? strtol(env, NULL, 0) * 1000 : 0;
         if( trace < 0 )
             trace = 0;
@@ -3407,7 +3410,7 @@ budget_load(
     int const rc = PlatformX_IO_LoadItem(px, item);
 
     if( t0 && budget_now(px) - t0 >= budget_trace_us() )
-        TORIRS_REPORT(
+        TORI_TELEM_LINE(IO_BUDGET,
             "io_budget: slow read %s table=%d archive=%d kind=%d %.2fms\n",
             how,
             (int)item->u.cache.table_id,

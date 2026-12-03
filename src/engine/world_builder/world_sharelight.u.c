@@ -1,6 +1,7 @@
 #ifndef WORLD_SHARELIGHT_U_C
 #define WORLD_SHARELIGHT_U_C
 
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "world/map/heightmap.h"
@@ -801,8 +802,7 @@ world_build_lighting_step(
             return 0;
         cur->stage = WORLD_LIGHT_DONE;
         if( wb_timing_on() )
-            fprintf(
-                stderr,
+            TORI_TELEM_LINE(REBUILD_TIMING,
                 "rebuild_timing: lighting alloc=%.1fms merge=%.1fms apply=%.1fms tail=%.1fms\n",
                 cur->t_alloc,
                 cur->t_merge,
