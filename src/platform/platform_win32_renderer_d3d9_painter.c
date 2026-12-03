@@ -17,7 +17,9 @@
  */
 
 #include "platform/platform_win32_renderer_d3d9_core.h"
+#include "impl/projection/projection.scalar_reference.h"
 
+#include <assert.h>
 #include <string.h>
 
 static void
@@ -37,11 +39,12 @@ d3d9_painter_mat4_mul_colmajor(const float* a, const float* b, float* out)
 }
 
 void
-d3d9_painter_setup_projection(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+d3d9_painter_setup_projection(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    const struct ToriRS_RenderCommand_Begin3D* command)
 {
-    /* With no depth test clip Z carries no information, so it is folded to the
-     * constant half-range D3D expects rather than derived from the camera's
-     * near/far planes. */
+    /* The parallel (map-editor) matrix: with no depth test clip Z carries no
+     * information, so it is folded to the constant half-range D3D expects. */
     static const float clip_z[16] = {
         1.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 1.0f, 0.0f, 0.0f,
@@ -49,8 +52,27 @@ d3d9_painter_setup_projection(struct ToriPlatformWin32_Renderer_D3D9* renderer)
         0.0f, 0.0f, 0.5f, 1.0f,
     };
     float remapped[16];
-    d3d9_painter_mat4_mul_colmajor(clip_z, renderer->proj, remapped);
-    memcpy(renderer->proj, remapped, sizeof(remapped));
+    float near_z;
+
+    assert(renderer);
+    assert(command);
+    if( toridraw_projection_is_parallel((int)command->camera.projection_mode) )
+    {
+        d3d9_painter_mat4_mul_colmajor(clip_z, renderer->proj, remapped);
+        memcpy(renderer->proj, remapped, sizeof(remapped));
+        return;
+    }
+    /* No depth is read, but the GPU must clip where the rasterizer does: at
+     * the camera's near plane (core/trspk_math.h trspk_projection_clip_near
+     * is the GL spelling). trspk_compute_projection_matrix leaves w = view
+     * depth and clip z constant, which clipped only at depth 1: a face
+     * between depth 1 and near_plane_z (ToriDraw clips it there) went up
+     * whole and projected across the viewport -- the flat grey band at the
+     * Civitas bazaar (zone 208,389) on this painter, Windows 11, 2026-12-02.
+     * z = depth - near makes D3D's 0 <= z <= w exactly depth >= near. */
+    near_z = command->camera.near_plane_z >= 1 ? (float)command->camera.near_plane_z : D3D9_WIDGET_MODEL_NEAR;
+    renderer->proj[10] = 1.0f;
+    renderer->proj[14] = -near_z;
 }
 
 void
@@ -58,6 +80,13 @@ d3d9_painter_apply_world_states(struct ToriPlatformWin32_Renderer_D3D9* renderer
 {
     IDirect3DDevice9_SetRenderState(renderer->device, D3DRS_ZENABLE, D3DZB_FALSE);
     IDirect3DDevice9_SetRenderState(renderer->device, D3DRS_ZWRITEENABLE, FALSE);
+    /* Back faces culled, CW as the depth path measured it
+     * (d3d9_zbuffer_cull_mode): the sort keeps front faces and faces with a
+     * vertex in front of the near plane, whose winding ToriDraw decides only
+     * after its near-plane rebuild -- the GPU's cull after its clip is that
+     * test. Drawn both ways, a plane the camera passes under drew its
+     * underside across the viewport. */
+    IDirect3DDevice9_SetRenderState(renderer->device, D3DRS_CULLMODE, D3DCULL_CW);
 }
 
 int

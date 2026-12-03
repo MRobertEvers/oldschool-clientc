@@ -5627,7 +5627,7 @@ d3d9_begin_3d(
     if( renderer->zbuffer )
         d3d9_zbuffer_setup_projection(renderer, command);
     else
-        d3d9_painter_setup_projection(renderer);
+        d3d9_painter_setup_projection(renderer, command);
     d3d9_begin_3d_transforms(renderer);
 }
 
