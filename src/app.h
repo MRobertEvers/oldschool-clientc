@@ -3225,6 +3225,13 @@ App_RunBackground(
 void
 App_WorldDrainEntityRemoved(struct App* app);
 
+/** Copy into the root World's seq table what the scene registered since the
+ *  last sync, and answer the spotanims it waits on (world_seq_table.h). Run
+ *  before every entity update and every cycle; a no-op before the first
+ *  world load attaches the table. */
+void
+App_WorldSeqSync(struct App* app);
+
 void
 App_WorldDrainEntityRemovedFor(
     struct App* app,

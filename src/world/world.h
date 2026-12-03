@@ -7,6 +7,7 @@
 #include "world/map/collision_map.h"
 #include "world/map/heightmap.h"
 #include "world/map/minimap.h"
+#include "world/world_seq_table.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -143,45 +144,6 @@ typedef int (*World_ViewBaseFn)(
 
 struct ToriRS_FeatureTable;
 
-/*
- * Sequence-config timing source for entity animation stepping. Keeps the
- * World free of renderer/cache types: the app implements the getters over
- * the scene animation registry (ToriDraw_Animation carries the seq meta).
- * Getters return sane defaults for unknown/unloaded seq ids:
- *   frame_count 0, frame_duration 1, frame_step 0, max_loops 99,
- *   priority -1 (the priority gate waits for the load), duplicate_behavior -1,
- *   preanim_move -1, postanim_move -1.
- * A -1 move rule means "not known yet": it neither holds the route nor
- * aborts on a step (rev-239 decides both from a SeqType it always has).
- */
-struct World_SeqSource
-{
-    void* userdata;
-    int (*frame_count)(void* userdata, int seq_id);
-    int (*frame_duration)(void* userdata, int seq_id, int frame);
-    int (*frame_step)(void* userdata, int seq_id);
-    int (*max_loops)(void* userdata, int seq_id);
-    int (*priority)(void* userdata, int seq_id);
-    int (*duplicate_behavior)(void* userdata, int seq_id);
-    int (*preanim_move)(void* userdata, int seq_id);
-    int (*postanim_move)(void* userdata, int seq_id);
-    /* Non-zero when the seq stretches the model along its motion (reference
-     * SeqType.stretches). Drives the entity's forward draw-padding so a
-     * stretching primary action registers with the painter over the tile ahead
-     * and does not draw in front of a wall it should sit behind. */
-    int (*stretches)(void* userdata, int seq_id);
-    /* Resolve a spotanim (SpotType) id to its animation seq id. Lets the world
-     * step an entity's attached-graphic frame from the spot's own seq without
-     * pulling in cache/config types. -1 while it cannot be drawn yet (the
-     * world waits); WORLD_SPOTANIM_SEQ_NONE when it has resolved to nothing
-     * to play -- no seq, or a seq that failed to load -- and the world retires
-     * the graphic, as the reference does the cycle one comes due without a
-     * valid seq (deob Statics ~40085, `var13.method3011()`). */
-    int (*spotanim_seq)(void* userdata, int spotanim_id);
-};
-
-/* World_SeqSource.spotanim_seq's "resolved, nothing to play". */
-#define WORLD_SPOTANIM_SEQ_NONE (-2)
 
 
 #define WORLD_MAPFUNC_MAX 1000
@@ -427,7 +389,8 @@ struct World
         bool obj;
     } hidden_ops;
 
-    struct World_SeqSource seq_source;
+    /* Seq facts the App copies in (world_seq_table.h). */
+    struct World_SeqTable seq_table;
 
     /* What World_Cycle reports as events; both off by default -- a headless
      * world that plays no sound and loads no frames drains nothing. */
@@ -1547,11 +1510,6 @@ void
 World_SeqWant(
     struct World* world,
     int seq_id);
-
-void
-World_SetSeqSource(
-    struct World* world,
-    struct World_SeqSource const* source);
 
 /** Queue WorldEventKind_AnimFrameSound for every frame crossed. */
 void

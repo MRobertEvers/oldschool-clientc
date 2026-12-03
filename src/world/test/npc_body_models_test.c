@@ -360,9 +360,10 @@ test_freeze_windows(void)
     int secondary_frame;
 
     printf("TEST: a freeze window holds the tracks and draws them as it began\n");
-    world->seq_source.frame_count = freeze_frames;
-    world->seq_source.frame_duration = freeze_duration;
-    world->seq_source.max_loops = freeze_loops;
+    {
+        struct World_TestSeqFns fns = { .frame_count = freeze_frames, .frame_duration = freeze_duration, .max_loops = freeze_loops };
+        World_TestSeqFill(world, &fns);
+    }
     npc->animation.secondary.anim_id = (uint16_t)idle.readyanim;
     World_NpcSetPrimaryAnimation(world, ni, 500, 0);
     World_Cycle(world, 3);

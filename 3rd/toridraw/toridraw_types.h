@@ -1200,6 +1200,13 @@ struct ToriDraw_Scene
     struct ToriDraw_EventQueue event_queue;
     struct ToriDraw_Map* models_hmap;
     struct ToriDraw_Map* animation_hmap;
+    /* Every id animation_hmap has gained, in the order it gained them
+     * (ToriDraw_SceneAnimationLog): how a reader copying the registry
+     * elsewhere finds what is new since it last looked. Never shrinks; the
+     * registry never removes an entry. */
+    int* animation_log;
+    int animation_log_count;
+    int animation_log_cap;
     struct ToriDraw_Map* sprites_hmap;
     struct ToriDraw_Map* fonts_hmap;
     /** Monotonic version of model/sprite/font registry mutations. UITree uses

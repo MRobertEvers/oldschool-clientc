@@ -597,15 +597,12 @@ App_WorldLoadFinish(struct App* app)
         if( timing )
             tf[3] = WorldBuilder_TimingNowMs();
         World_SetHeightFn(app->world, app_world_height, app);
-        {
-            struct World_SeqSource seq_source;
-            /* Bound here rather than once at boot: the scene and the provider
-             * are what the source reads, and this is the point at which the
-             * world being handed the source has them. */
-            WorldSeqSourceToriDraw_Bind(&app->seq_source, app->scene, app->provider);
-            WorldSeqSourceToriDraw_Fill(&app->seq_source, &seq_source);
-            World_SetSeqSource(app->world, &seq_source);
-        }
+        /* Bound here rather than once at boot: the scene and the provider
+         * are what the seq table is filled from, and this is the point at
+         * which the world has them. */
+        WorldSeqSourceToriDraw_Bind(&app->seq_source, app->scene, app->provider);
+        World_SeqTableAttach(app->world);
+        App_WorldSeqSync(app);
         /* The world asks for a sequence where a track changes to it
          * (WorldEventKind_SeqWanted, drained by App_WorldDrainEntityRemovedFor),
          * not the frame binder every frame; and reports every frame it crosses

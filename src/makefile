@@ -3849,7 +3849,7 @@ test-env-values: $(OBJ_DIR)
 		test/env_values_test.c torirs_env_values.c $(LDFLAGS)
 	./$(OBJ_DIR)/env_values_test$(PLATFORM_EXE_SUFFIX)
 
-# The seq source World reads animation timing through. The defaults decide
+# World's seq table and the sync that fills it from the scene. The defaults decide
 # whether a not-yet-loaded track freezes and waits or races; and the loop length
 # is sum(delay) + 1, not sum(delay + 1) -- the difference is a spotanim that
 # plays, freezes in its base pose, and only then disappears.
@@ -3858,6 +3858,7 @@ test-world-seq-source: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/hmap.o
 	$(CC) $(CFLAGS) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/world_seq_source_test $(TORIMEM_SRCS) \
 		engine/test/world_seq_source_toridraw_test.c engine/world_seq_source_toridraw.c \
 		engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c world/world.c world/entity_pathing.c world/entity_pool.c \
+		world/world_entity.c world/map/collision_map.c world/map/heightmap.c world/map/minimap.c \
 		perf/torirs_perf.c $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/hmap.o
 	./$(OBJ_DIR)/world_seq_source_test
 

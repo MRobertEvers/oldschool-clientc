@@ -295,6 +295,16 @@ ToriDraw_SceneAnimationHas(
     struct ToriDraw_Scene* scene,
     int anim_id);
 
+/**
+ * The ids registered so far, oldest first; `*out_count` of them. A reader
+ * that copied the first N has everything new at [N, count). The array may
+ * move when an animation is added, so take it again after one.
+ */
+int const*
+ToriDraw_SceneAnimationLog(
+    struct ToriDraw_Scene const* scene,
+    int* out_count);
+
 /* Asset registry: textures */
 
 void

@@ -16,7 +16,7 @@
  *   client  the cache npc record (struct ToriRS_Npctype) the client resolved
  *           for that id -- what it draws, animates and plays sounds from --
  *           and the sequence the client steps (struct ToriDraw_Animation,
- *           the same lookup World_SeqSource uses for every entity).
+ *           the registry the World seq table is filled from).
  *   server  the embedded server's content block for that id (struct
  *           ToriRSServerNpcDef: the levels and bonuses combat rolls with,
  *           the attack, defend and death sequences and sounds the engine
@@ -359,7 +359,7 @@ lua_drive_npc_record(struct lua_State* L)
  *    | "not_found", detail   (the client has not resolved that sequence)
  *
  * `cycles` sums each frame's length exactly as the client steps it
- * (world_seq_source_toridraw.c's frame_duration: a frame of length 0 or a
+ * (the seq table sync in world_seq_source_toridraw.c: a frame of length 0 or a
  * skeletal frame is one cycle), so it is the time the client takes to play
  * the sequence once. 30 client cycles are one game tick. `frame` in a frame
  * sound is 0-based, as the client indexes frames. */

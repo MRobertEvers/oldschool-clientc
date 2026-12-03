@@ -185,6 +185,10 @@ World_Free(struct World* world)
         if( world->collision_maps[i] )
             collision_map_free(world->collision_maps[i]);
     }
+    ToriMem_Free(ToriMem_Scene(), world->seq_table.rows);
+    ToriMem_Free(ToriMem_Scene(), world->seq_table.delays);
+    ToriMem_Free(ToriMem_Scene(), world->seq_table.spot_seq);
+    ToriMem_Free(ToriMem_Scene(), world->seq_table.spot_pending);
     ToriMem_Free(ToriMem_Scene(), world->tile_flags);
     ToriMem_Free(ToriMem_Scene(), world->obj_raise);
     ToriMem_Free(ToriMem_Scene(), world->tile_last_occupied_cycle);
@@ -2506,9 +2510,9 @@ World_ActorRouteAbortAnim(
 
     if( World_MoverModel(world) != TORIRS_MOVER_FRAME_DELTA )
         return;
-    if( animation->primary.anim_id == (uint16_t)-1 || !world->seq_source.postanim_move )
+    if( animation->primary.anim_id == (uint16_t)-1 )
         return;
-    if( world->seq_source.postanim_move(world->seq_source.userdata, seq) != 1 )
+    if( World_SeqPostanimMove(world, seq) != 1 )
         return;
     animation->primary.anim_id = (uint16_t)-1;
     animation->primary.frame = 0;
@@ -3548,16 +3552,248 @@ world_seq_want_tracks(
         World_SeqWant(world, animation->secondary.anim_id);
 }
 
+/* ---- the seq table (world_seq_table.h) ------------------------------------ */
+
+/* spot_seq states besides a seq id and WORLD_SPOTANIM_SEQ_NONE. */
+#define WORLD_SPOT_UNASKED (-3)
+#define WORLD_SPOT_WAITING (-1)
+
 void
-World_SetSeqSource(
-    struct World* world,
-    struct World_SeqSource const* source)
+World_SeqTableAttach(struct World* world)
 {
     assert(world);
-    if( source )
-        world->seq_source = *source;
-    else
-        memset(&world->seq_source, 0, sizeof(world->seq_source));
+    world->seq_table.attached = true;
+}
+
+static struct World_SeqRow const*
+world_seq_row(
+    struct World const* world,
+    int seq_id)
+{
+    struct World_SeqTable const* t = &world->seq_table;
+
+    if( seq_id < 0 || seq_id >= t->row_cap || !t->rows[seq_id].resident )
+        return NULL;
+    return &t->rows[seq_id];
+}
+
+void
+World_SeqTableSet(
+    struct World* world,
+    int seq_id,
+    struct World_SeqInfo const* info)
+{
+    struct World_SeqTable* t;
+    struct World_SeqRow* row;
+
+    assert(world);
+    assert(info);
+    assert(seq_id >= 0);
+    assert(info->frame_count >= 0);
+    assert(info->max_loops > 0);
+    t = &world->seq_table;
+    if( seq_id >= t->row_cap )
+    {
+        int cap = t->row_cap ? t->row_cap : 1024;
+
+        while( cap <= seq_id )
+            cap *= 2;
+        t->rows = ToriMem_Realloc(ToriMem_Scene(), t->rows, (size_t)cap * sizeof(*t->rows));
+        assert(t->rows);
+        memset(&t->rows[t->row_cap], 0, (size_t)(cap - t->row_cap) * sizeof(*t->rows));
+        t->row_cap = cap;
+    }
+    row = &t->rows[seq_id];
+    /* The first registration wins, as in the registry the rows come from. */
+    if( row->resident )
+        return;
+    row->delays = -1;
+    if( info->frame_delays && info->frame_count > 0 )
+    {
+        if( t->delay_count + info->frame_count > t->delay_cap )
+        {
+            int cap = t->delay_cap ? t->delay_cap : 4096;
+
+            while( cap < t->delay_count + info->frame_count )
+                cap *= 2;
+            t->delays = ToriMem_Realloc(ToriMem_Scene(), t->delays, (size_t)cap * sizeof(*t->delays));
+            assert(t->delays);
+            t->delay_cap = cap;
+        }
+        row->delays = t->delay_count;
+        for( int f = 0; f < info->frame_count; f++ )
+        {
+            assert(info->frame_delays[f] >= 1);
+            t->delays[t->delay_count++] = info->frame_delays[f];
+        }
+    }
+    row->frame_count = info->frame_count;
+    row->frame_step = info->frame_step;
+    row->max_loops = info->max_loops;
+    row->priority = info->priority;
+    row->duplicate_behavior = info->duplicate_behavior;
+    row->preanim_move = info->preanim_move;
+    row->postanim_move = info->postanim_move;
+    row->stretches = info->stretches;
+    row->resident = true;
+}
+
+int
+World_SeqFrameCount(struct World const* world, int seq_id)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    return row ? row->frame_count : 0;
+}
+
+int
+World_SeqFrameDuration(struct World const* world, int seq_id, int frame)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    if( !row || row->delays < 0 || frame < 0 || frame >= row->frame_count )
+        return 1;
+    return world->seq_table.delays[row->delays + frame];
+}
+
+int
+World_SeqFrameStep(struct World const* world, int seq_id)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    return row ? row->frame_step : 0;
+}
+
+int
+World_SeqMaxLoops(struct World const* world, int seq_id)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    return row ? row->max_loops : 99;
+}
+
+int
+World_SeqPriority(struct World const* world, int seq_id)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    if( row )
+        return row->priority;
+    /* -1 parks the request until the row lands (World_ResolvePending-
+     * PrimaryAnimation); a table nobody fills would park it forever. */
+    return world->seq_table.attached ? -1 : 5;
+}
+
+int
+World_SeqDuplicateBehavior(struct World const* world, int seq_id)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    return row ? row->duplicate_behavior : -1;
+}
+
+int
+World_SeqPreanimMove(struct World const* world, int seq_id)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    return row ? row->preanim_move : -1;
+}
+
+int
+World_SeqPostanimMove(struct World const* world, int seq_id)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    return row ? row->postanim_move : -1;
+}
+
+int
+World_SeqStretches(struct World const* world, int seq_id)
+{
+    struct World_SeqRow const* row = world_seq_row(world, seq_id);
+    return row ? row->stretches : 0;
+}
+
+int
+World_SeqSpotanim(
+    struct World* world,
+    int spotanim_id)
+{
+    struct World_SeqTable* t;
+    int seq;
+
+    assert(world);
+    assert(spotanim_id >= 0);
+    t = &world->seq_table;
+    if( !t->attached )
+        return WORLD_SPOT_WAITING;
+    if( spotanim_id >= t->spot_cap )
+    {
+        int cap = t->spot_cap ? t->spot_cap : 1024;
+
+        while( cap <= spotanim_id )
+            cap *= 2;
+        t->spot_seq = ToriMem_Realloc(ToriMem_Scene(), t->spot_seq, (size_t)cap * sizeof(*t->spot_seq));
+        assert(t->spot_seq);
+        for( int i = t->spot_cap; i < cap; i++ )
+            t->spot_seq[i] = WORLD_SPOT_UNASKED;
+        t->spot_cap = cap;
+    }
+    seq = t->spot_seq[spotanim_id];
+    if( seq == WORLD_SPOT_UNASKED )
+    {
+        if( t->spot_pending_count == t->spot_pending_cap )
+        {
+            int cap = t->spot_pending_cap ? t->spot_pending_cap * 2 : 64;
+
+            t->spot_pending =
+                ToriMem_Realloc(ToriMem_Scene(), t->spot_pending, (size_t)cap * sizeof(*t->spot_pending));
+            assert(t->spot_pending);
+            t->spot_pending_cap = cap;
+        }
+        t->spot_pending[t->spot_pending_count++] = spotanim_id;
+        t->spot_seq[spotanim_id] = WORLD_SPOT_WAITING;
+        return WORLD_SPOT_WAITING;
+    }
+    /* A seq whose load failed lands as a row with no frames: nothing to play. */
+    if( seq >= 0 )
+    {
+        struct World_SeqRow const* row = world_seq_row(world, seq);
+        if( row && row->frame_count <= 0 )
+            return WORLD_SPOTANIM_SEQ_NONE;
+    }
+    return seq;
+}
+
+int
+World_SeqTableSpotanimPending(
+    struct World const* world,
+    int const** out_ids)
+{
+    assert(world);
+    assert(out_ids);
+    *out_ids = world->seq_table.spot_pending;
+    return world->seq_table.spot_pending_count;
+}
+
+void
+World_SeqTableSetSpotanim(
+    struct World* world,
+    int spotanim_id,
+    int seq_id)
+{
+    struct World_SeqTable* t;
+
+    assert(world);
+    assert(seq_id >= 0 || seq_id == WORLD_SPOTANIM_SEQ_NONE);
+    assert(spotanim_id >= 0);
+    t = &world->seq_table;
+    assert(spotanim_id < t->spot_cap);
+    assert(t->spot_seq[spotanim_id] == WORLD_SPOT_WAITING);
+    t->spot_seq[spotanim_id] = seq_id;
+    for( int i = 0; i < t->spot_pending_count; i++ )
+    {
+        if( t->spot_pending[i] != spotanim_id )
+            continue;
+        memmove(&t->spot_pending[i], &t->spot_pending[i + 1],
+                (size_t)(t->spot_pending_count - i - 1) * sizeof(*t->spot_pending));
+        t->spot_pending_count--;
+        return;
+    }
+    assert(!"a waiting spotanim is on the pending list");
 }
 
 void
@@ -3589,26 +3825,6 @@ World_SetSeqWantEvents(
         world_seq_want_tracks(world, &((struct WorldEntity_NPC*)World_EntityPoolAt(pool, i))->animation);
 }
 
-/* Seq-source getters with the documented defaults for a NULL source. */
-static int
-world_seq_priority(
-    struct World* world,
-    int seq_id)
-{
-    if( world->seq_source.priority )
-        return world->seq_source.priority(world->seq_source.userdata, seq_id);
-    return 5;
-}
-
-static int
-world_seq_duplicate_behavior(
-    struct World* world,
-    int seq_id)
-{
-    if( world->seq_source.duplicate_behavior )
-        return world->seq_source.duplicate_behavior(world->seq_source.userdata, seq_id);
-    return -1;
-}
 
 /*
  * The readyanim's loop point is where an action animation is authored to start.
@@ -3700,7 +3916,7 @@ world_apply_primary_animation(
 
     if( animation->primary.anim_id == (uint16_t)seq_id )
     {
-        int restart = world_seq_duplicate_behavior(world, seq_id);
+        int restart = World_SeqDuplicateBehavior(world, seq_id);
         /*
          * Worth a line because of what it looks like from outside. A seq
          * re-sent while the entity is already on it does NOT restart unless
@@ -3748,8 +3964,8 @@ world_apply_primary_animation(
      * the first swing of the fight. The decision waits for the load instead.
      */
     if( animation->primary.anim_id != (uint16_t)-1 && animation->primary.anim_id != 0 &&
-        (world_seq_priority(world, seq_id) < 0 ||
-         world_seq_priority(world, animation->primary.anim_id) < 0) )
+        (World_SeqPriority(world, seq_id) < 0 ||
+         World_SeqPriority(world, animation->primary.anim_id) < 0) )
     {
         animation->pending_set = 1;
         animation->pending_anim_id = (uint16_t)seq_id;
@@ -3758,21 +3974,21 @@ world_apply_primary_animation(
         return;
     }
     if( animation->primary.anim_id != (uint16_t)-1 && animation->primary.anim_id != 0 &&
-        world_seq_priority(world, seq_id) <
-            world_seq_priority(world, animation->primary.anim_id) )
+        World_SeqPriority(world, seq_id) <
+            World_SeqPriority(world, animation->primary.anim_id) )
     {
         if( torirs_env_anim_debug() )
             TORIRS_ERR("anim: seq %d (prio %d) refused by incumbent %d (prio %d)\n",
                 seq_id,
-                world_seq_priority(world, seq_id),
+                World_SeqPriority(world, seq_id),
                 (int)animation->primary.anim_id,
-                world_seq_priority(world, animation->primary.anim_id));
+                World_SeqPriority(world, animation->primary.anim_id));
         return;
     }
     if( torirs_env_anim_debug() )
         TORIRS_LOG("anim: seq %d (prio %d) applied over %d [idle seq %d frame %d cycle %d]\n",
             seq_id,
-            world_seq_priority(world, seq_id),
+            World_SeqPriority(world, seq_id),
             (int)animation->primary.anim_id,
             (int)(int16_t)animation->secondary.anim_id,
             (int)animation->secondary.frame,
@@ -3804,10 +4020,10 @@ World_ResolvePendingPrimaryAnimation(
         return;
     assert(pathing);
     seq_id = animation->pending_anim_id;
-    if( world_seq_priority(world, seq_id) < 0 )
+    if( World_SeqPriority(world, seq_id) < 0 )
         return;
     if( animation->primary.anim_id != (uint16_t)-1 && animation->primary.anim_id != 0 &&
-        world_seq_priority(world, animation->primary.anim_id) < 0 )
+        World_SeqPriority(world, animation->primary.anim_id) < 0 )
         return;
     /* The start delay counts from the packet, not from the load. */
     delay = animation->pending_delay - (world->cycle - animation->pending_cycle);
@@ -4213,6 +4429,10 @@ world_set_entity_spotanim(
 {
     if( !spot )
         return; /* a clear of a slot never sent */
+    /* Asked now, not on the first cycle it is due: the App answers before
+     * that cycle, so a resident graphic starts on time. */
+    if( spotanim_id >= 0 )
+        (void)World_SeqSpotanim(world, spotanim_id);
     spot->id = spotanim_id;
     spot->height = height;
     spot->last_cycle = world->cycle + cycle_delay;

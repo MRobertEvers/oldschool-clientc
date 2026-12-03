@@ -426,6 +426,9 @@ entity_apply_in(
     struct RS_EntityApplyIn* in)
 {
     assert(app->net);
+    /* The priority gate and the replay mode read the seq table as the
+     * update lands: a seq this task's own loads just made resident is in it. */
+    App_WorldSeqSync(app);
     *host = k_app_host;
     host->ctx = h;
     h->app = app;

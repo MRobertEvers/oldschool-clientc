@@ -42,7 +42,6 @@ KNOWN = {
     ("struct World", "curve_fn"): "step 8: precomputed curve tables",
     ("struct World", "actor_root_frame_fn"): "step 7: WorldSet",
     ("struct World", "view_base_fn"): "step 7: WorldSet",
-    ("struct World", "seq_source"): "step 7: World-owned seq table",
 }
 
 hits = []

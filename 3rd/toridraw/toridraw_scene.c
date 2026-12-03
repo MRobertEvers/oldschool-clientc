@@ -711,6 +711,10 @@ ToriDraw_SceneGraphShutdown(struct ToriDraw_Scene* scene)
 
     td_scene_free_animations_map(scene->animation_hmap);
     td_scene_map_free(scene->animation_hmap);
+    TORIDRAW_FREE(scene->animation_log);
+    scene->animation_log = NULL;
+    scene->animation_log_count = 0;
+    scene->animation_log_cap = 0;
 
     if( scene->sprites_hmap )
     {
@@ -1259,6 +1263,27 @@ ToriDraw_SceneAnimationAdd(
 
     entry->id = anim_id;
     entry->animation = animation;
+    if( scene->animation_log_count == scene->animation_log_cap )
+    {
+        int cap = scene->animation_log_cap ? scene->animation_log_cap * 2 : 512;
+
+        scene->animation_log =
+            TORIDRAW_REALLOC(scene->animation_log, (size_t)cap * sizeof(*scene->animation_log));
+        assert(scene->animation_log);
+        scene->animation_log_cap = cap;
+    }
+    scene->animation_log[scene->animation_log_count++] = anim_id;
+}
+
+int const*
+ToriDraw_SceneAnimationLog(
+    struct ToriDraw_Scene const* scene,
+    int* out_count)
+{
+    assert(scene);
+    assert(out_count);
+    *out_count = scene->animation_log_count;
+    return scene->animation_log;
 }
 
 struct ToriDraw_Animation*

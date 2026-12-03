@@ -270,3 +270,13 @@ app_seq_bind_pending_drop(
 {
     App_EntitySeqBindCancel(app, element_id);
 }
+
+void
+App_WorldSeqSync(struct App* app)
+{
+    assert(app);
+    /* Before the first world load: nothing is bound and nothing reads it. */
+    if( !app->world || !app->world->seq_table.attached )
+        return;
+    WorldSeqSourceToriDraw_Sync(&app->seq_source, app->world);
+}

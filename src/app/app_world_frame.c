@@ -160,6 +160,9 @@ app_world_frame(
     /* Mirror the local pid so the render cycle's dynamic pass can register the
      * local player first (reference addPlayers(true) precedence). */
     world->local_pid = app->esync.local_pid;
+    /* The seqs and spotanims this frame's tasks made resident, in World's
+     * table before the cycle reads them. */
+    App_WorldSeqSync(app);
     /* A varp a client script wrote (or one the pump has not flushed yet):
      * the npcs it retypes are drawn as their new rung this frame. */
     App_EntityNpcRetypeFlush(app);

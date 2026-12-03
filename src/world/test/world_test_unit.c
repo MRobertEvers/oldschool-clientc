@@ -1475,12 +1475,12 @@ test_delaymove_gate(void)
 
     struct World* world = World_TestMakeReady(104);
     struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
-    struct World_SeqSource seq = {
+    struct World_TestSeqFns seq = {
         .userdata = NULL,
         .preanim_move = test_delaymove_preanim,
         .postanim_move = test_delaymove_postanim,
     };
-    World_SetSeqSource(world, &seq);
+    World_TestSeqFill(world, &seq);
 
     int pi = World_PlayerSpawn(world, 1, 0, 40, 40, idle);
     struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
@@ -2144,13 +2144,20 @@ test_cold_seq_is_parked_not_refused(void)
 
     struct World* world = World_TestMakeReady(104);
     struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
-    struct World_SeqSource seq = {
+    struct World_TestSeqFns seq = {
         .userdata = NULL,
         .frame_count = test_parked_frame_count,
         .priority = test_parked_priority,
     };
-    World_SetSeqSource(world, &seq);
+    /* Attached: a seq with no row is one still loading. 8112 and 8113 have
+     * none until they "land". */
+    World_SeqTableAttach(world);
     g_parked_seq_resident = 0;
+    for( size_t i = 0; i < sizeof(World_TestSeqIds) / sizeof(World_TestSeqIds[0]); i++ )
+    {
+        if( World_TestSeqIds[i] != 8112 && World_TestSeqIds[i] != 8113 )
+            World_TestSeqFillOne(world, &seq, World_TestSeqIds[i]);
+    }
 
     int ni = World_NpcSpawn(world, 7, 8370, 0, 20, 20, 5, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
@@ -2169,19 +2176,20 @@ test_cold_seq_is_parked_not_refused(void)
                 "and stays parked while its record is still loading");
 
     g_parked_seq_resident = 1;
+    World_TestSeqFillOne(world, &seq, 8112);
     World_Cycle(world, 1);
     TEST_ASSERT(npc->animation.primary.anim_id == 8112,
                 "the cycle its record lands, its priority 11 >= 8111's 11 takes the track");
     TEST_ASSERT(!npc->animation.pending_set, "and nothing stays parked");
 
-    /* A cancel clears a parked request as well as the playing one. */
-    g_parked_seq_resident = 0;
+    /* A cancel clears a parked request as well as the playing one (8113,
+     * another seq not in yet: 8112's row, once in, stays). */
     World_NpcSetPrimaryAnimation(world, ni, 8111, 0);
-    World_NpcSetPrimaryAnimation(world, ni, 8112, 0);
+    World_NpcSetPrimaryAnimation(world, ni, 8113, 0);
     World_NpcSetPrimaryAnimation(world, ni, -1, 0);
     TEST_ASSERT(npc->animation.primary.anim_id == (uint16_t)-1 && !npc->animation.pending_set,
                 "npc_anim(null) cancels the parked seq too");
-    g_parked_seq_resident = 1;
+    World_TestSeqFillOne(world, &seq, 8113);
     World_Cycle(world, 1);
     TEST_ASSERT(npc->animation.primary.anim_id == (uint16_t)-1,
                 "and the cancelled seq does not come back when its record lands");
@@ -2237,14 +2245,14 @@ test_resent_seq_obeys_its_reply_mode(void)
 
     struct World* world = World_TestMakeReady(104);
     struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
-    struct World_SeqSource seq = {
+    struct World_TestSeqFns seq = {
         .userdata = NULL,
         .frame_count = test_reply_frame_count,
         .frame_step = test_reply_frame_step,
         .priority = test_reply_priority,
         .duplicate_behavior = test_reply_mode,
     };
-    World_SetSeqSource(world, &seq);
+    World_TestSeqFill(world, &seq);
 
     int ni = World_NpcSpawn(world, 7, 8370, 0, 20, 20, 5, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
@@ -2390,9 +2398,10 @@ test_action_anim_hands_back_to_the_readyanim_loop_point(void)
     int ni = World_NpcSpawn(world, 7, 1234, 1, 20, 20, 5, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
 
-    world->seq_source.frame_count = seq_test_frame_count;
-    world->seq_source.frame_duration = seq_test_frame_duration;
-    world->seq_source.max_loops = seq_test_max_loops;
+    {
+        struct World_TestSeqFns fns = { .frame_count = seq_test_frame_count, .frame_duration = seq_test_frame_duration, .max_loops = seq_test_max_loops };
+        World_TestSeqFill(world, &fns);
+    }
 
     npc->animation.secondary.anim_id = (uint16_t)idle.readyanim;
     World_NpcSetPrimaryAnimation(world, ni, 8059, 0);
@@ -2453,6 +2462,34 @@ spot_test_frame_duration(void* userdata, int seq_id, int frame)
     return 2;
 }
 
+/* What the App's sync does before a cycle: answer every spotanim the world
+ * is waiting on, once the test says the graphic is drawable. */
+static void
+spot_test_land(struct World* world)
+{
+    int const* ids;
+    int n = World_SeqTableSpotanimPending(world, &ids);
+
+    if( !g_spot_test_resident )
+        return;
+    for( int i = n - 1; i >= 0; i-- )
+    {
+        int id = ids[i];
+        World_SeqTableSetSpotanim(world, id, spot_test_spotanim_seq(NULL, id));
+        n = World_SeqTableSpotanimPending(world, &ids);
+    }
+}
+
+static void
+spot_test_cycle(struct World* world, int cycles)
+{
+    for( int i = 0; i < cycles; i++ )
+    {
+        spot_test_land(world);
+        World_Cycle(world, 1);
+    }
+}
+
 void
 test_entity_spotanim_holds_until_resident(void)
 {
@@ -2463,25 +2500,27 @@ test_entity_spotanim_holds_until_resident(void)
     int ni = World_NpcSpawn(world, 7, 1234, 1, 20, 20, 5, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
 
-    world->seq_source.spotanim_seq = spot_test_spotanim_seq;
-    world->seq_source.frame_count = spot_test_frame_count;
-    world->seq_source.frame_duration = spot_test_frame_duration;
+    World_SeqTableAttach(world);
+    {
+        struct World_TestSeqFns fns = { .frame_count = spot_test_frame_count, .frame_duration = spot_test_frame_duration };
+        World_TestSeqFill(world, &fns);
+    }
 
     g_spot_test_resident = 0;
     World_NpcSetSpotanim(world, ni, 0, 369, 0, 5, false);
     /* Far longer than the seq's 8 cycles, delay included. */
     for( int i = 0; i < 40; i++ )
-        World_Cycle(world, 1);
+        spot_test_cycle(world, 1);
     TEST_ASSERT(World_EntitySpotanimInSlot(&npc->spotanims, 0)->id == 369, "a graphic still loading is not expired");
     TEST_ASSERT(World_EntitySpotanimInSlot(&npc->spotanims, 0)->frame == 0, "and it waits on frame 0");
 
     g_spot_test_resident = 1;
-    World_Cycle(world, 1);
+    spot_test_cycle(world, 1);
     TEST_ASSERT(World_EntitySpotanimInSlot(&npc->spotanims, 0)->id == 369, "the cycle it lands it is still playing");
     TEST_ASSERT(World_EntitySpotanimInSlot(&npc->spotanims, 0)->frame == 0, "from its first frame, not the stall's");
 
     for( int i = 0; i < 8 && World_EntitySpotanimInSlot(&npc->spotanims, 0)->id != -1; i++ )
-        World_Cycle(world, 1);
+        spot_test_cycle(world, 1);
     TEST_ASSERT(World_EntitySpotanimInSlot(&npc->spotanims, 0)->id == -1, "and it ends after playing its frames once");
 
     World_Free(world);
@@ -2502,9 +2541,11 @@ test_entity_spotanim_loop_replays_until_replaced(void)
     int ni = World_NpcSpawn(world, 7, 1234, 1, 20, 20, 5, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
 
-    world->seq_source.spotanim_seq = spot_test_spotanim_seq;
-    world->seq_source.frame_count = spot_test_frame_count;
-    world->seq_source.frame_duration = spot_test_frame_duration;
+    World_SeqTableAttach(world);
+    {
+        struct World_TestSeqFns fns = { .frame_count = spot_test_frame_count, .frame_duration = spot_test_frame_duration };
+        World_TestSeqFill(world, &fns);
+    }
     g_spot_test_resident = 1;
 
     World_NpcSetSpotanim(world, ni, 5, 4223, 0, 0, true);
@@ -2513,7 +2554,7 @@ test_entity_spotanim_loop_replays_until_replaced(void)
     int last = 0;
     for( int i = 0; i < 40; i++ )
     {
-        World_Cycle(world, 1);
+        spot_test_cycle(world, 1);
         if( World_EntitySpotanimInSlot(&npc->spotanims, 5)->frame < last )
             restarts++;
         last = World_EntitySpotanimInSlot(&npc->spotanims, 5)->frame;
@@ -2546,15 +2587,17 @@ test_player_spotanim_slots(void)
     int pi = World_PlayerSpawn(world, 1, 0, 20, 20, idle);
     struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
 
-    world->seq_source.spotanim_seq = spot_test_spotanim_seq;
-    world->seq_source.frame_count = spot_test_frame_count;
-    world->seq_source.frame_duration = spot_test_frame_duration;
+    World_SeqTableAttach(world);
+    {
+        struct World_TestSeqFns fns = { .frame_count = spot_test_frame_count, .frame_duration = spot_test_frame_duration };
+        World_TestSeqFill(world, &fns);
+    }
     g_spot_test_resident = 1;
 
     World_PlayerSetSpotanim(world, pi, 0, 2146, 0, 0, false);
-    World_Cycle(world, 1);
+    spot_test_cycle(world, 1);
     World_PlayerSetSpotanim(world, pi, 1, 24, 96, 0, false);
-    World_Cycle(world, 1);
+    spot_test_cycle(world, 1);
     TEST_ASSERT(World_EntitySpotanimInSlot(&player->spotanims, 0)->id == 2146, "the slot-0 marker is still up");
     TEST_ASSERT(World_EntitySpotanimInSlot(&player->spotanims, 1)->id == 24, "the slot-1 launch plays beside it");
 
@@ -2583,18 +2626,20 @@ test_entity_spotanim_without_a_seq_retires(void)
     int ni = World_NpcSpawn(world, 7, 1234, 1, 20, 20, 5, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
 
-    world->seq_source.spotanim_seq = spot_test_spotanim_seq;
-    world->seq_source.frame_count = spot_test_frame_count;
-    world->seq_source.frame_duration = spot_test_frame_duration;
+    World_SeqTableAttach(world);
+    {
+        struct World_TestSeqFns fns = { .frame_count = spot_test_frame_count, .frame_duration = spot_test_frame_duration };
+        World_TestSeqFill(world, &fns);
+    }
 
     g_spot_test_resident = 0;
     World_NpcSetSpotanim(world, ni, 0, 85, 0, 2, false);
     for( int i = 0; i < 10; i++ )
-        World_Cycle(world, 1);
+        spot_test_cycle(world, 1);
     TEST_ASSERT(World_EntitySpotanimInSlot(&npc->spotanims, 0)->id == 85, "still loading: it waits");
 
     g_spot_test_resident = 1;
-    World_Cycle(world, 1);
+    spot_test_cycle(world, 1);
     TEST_ASSERT(World_EntitySpotanimInSlot(&npc->spotanims, 0)->id == -1, "resolved to nothing: retired on that cycle");
 
     World_Free(world);
@@ -3283,7 +3328,7 @@ void
 test_movement_seq_change_keeps_frame(void)
 {
     printf("TEST: a movement seq change keeps its frame\n");
-    struct World_SeqSource seq = {
+    struct World_TestSeqFns seq = {
         .userdata = NULL,
         .frame_count = test_resume_frames,
         .frame_duration = test_resume_duration,
@@ -3291,7 +3336,7 @@ test_movement_seq_change_keeps_frame(void)
         .max_loops = test_resume_loops,
     };
     struct World* world = World_TestMakeReadyEra(104, ToriRS_Features_OSRS());
-    World_SetSeqSource(world, &seq);
+    World_TestSeqFill(world, &seq);
     struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
     idle.turnanim = idle.turnanim_r = idle.runanim = -1;
     idle.walkanim_b = idle.walkanim_r = idle.walkanim_l = -1;
@@ -3341,7 +3386,7 @@ void
 test_rev239_step_arrival_rules(void)
 {
     printf("TEST: rev-239 step arrival rules\n");
-    struct World_SeqSource seq = {
+    struct World_TestSeqFns seq = {
         .userdata = NULL,
         .preanim_move = test_abortanim_postanim,
         .postanim_move = test_abortanim_postanim,
@@ -3352,7 +3397,7 @@ test_rev239_step_arrival_rules(void)
      * queued; a MERGE one keeps playing. */
     {
         struct World* world = World_TestMakeReadyEra(104, ToriRS_Features_OSRS());
-        World_SetSeqSource(world, &seq);
+        World_TestSeqFill(world, &seq);
         int pi = World_PlayerSpawn(world, 1, 0, 40, 40, idle);
         struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
         int ni = World_NpcSpawn(world, 2, 1, 0, 50, 50, 1, idle);
@@ -3441,7 +3486,7 @@ test_rev239_step_arrival_rules(void)
      * loading here (rule -1) must not freeze the walk or bank catch-up. */
     {
         struct World* world = World_TestMakeReadyEra(104, ToriRS_Features_OSRS());
-        World_SetSeqSource(world, &seq);
+        World_TestSeqFill(world, &seq);
 
         /* pre: the seq lands with the route already queued (preanim rule);
          * post: it lands first and the steps follow (postanim rule). */

@@ -51,8 +51,8 @@ World_ActorModelRev239(struct World const* world)
     return World_MoverModel(world) == TORIRS_MOVER_FRAME_DELTA;
 }
 
-static int cycle_seq_preanim_move(struct World* world, int seq_id);
-static int cycle_seq_postanim_move(struct World* world, int seq_id);
+#define cycle_seq_preanim_move World_SeqPreanimMove
+#define cycle_seq_postanim_move World_SeqPostanimMove
 
 /*
  * Route-step speed, in draw units per 20ms client cycle.
@@ -784,78 +784,12 @@ World_EntityTurn(struct World_MoverInfo* info)
     return -1;
 }
 
-/* Seq-source getters with defaults for a NULL source / unknown seq. */
-static int
-cycle_seq_frame_count(
-    struct World* world,
-    int seq_id)
-{
-    if( world->seq_source.frame_count )
-        return world->seq_source.frame_count(world->seq_source.userdata, seq_id);
-    return 0;
-}
-
-static int
-cycle_seq_frame_duration(
-    struct World* world,
-    int seq_id,
-    int frame)
-{
-    int duration = 1;
-    if( world->seq_source.frame_duration )
-        duration = world->seq_source.frame_duration(world->seq_source.userdata, seq_id, frame);
-    return duration > 0 ? duration : 1;
-}
-
-static int
-cycle_seq_frame_step(
-    struct World* world,
-    int seq_id)
-{
-    if( world->seq_source.frame_step )
-        return world->seq_source.frame_step(world->seq_source.userdata, seq_id);
-    return 0;
-}
-
-static int
-cycle_seq_max_loops(
-    struct World* world,
-    int seq_id)
-{
-    if( world->seq_source.max_loops )
-        return world->seq_source.max_loops(world->seq_source.userdata, seq_id);
-    return 99;
-}
-
-static int
-cycle_seq_preanim_move(
-    struct World* world,
-    int seq_id)
-{
-    if( world->seq_source.preanim_move )
-        return world->seq_source.preanim_move(world->seq_source.userdata, seq_id);
-    return -1;
-}
-
-static int
-cycle_seq_postanim_move(
-    struct World* world,
-    int seq_id)
-{
-    if( world->seq_source.postanim_move )
-        return world->seq_source.postanim_move(world->seq_source.userdata, seq_id);
-    return -1;
-}
-
-static int
-cycle_seq_stretches(
-    struct World* world,
-    int seq_id)
-{
-    if( world->seq_source.stretches )
-        return world->seq_source.stretches(world->seq_source.userdata, seq_id);
-    return 0;
-}
+/* The seq table's readers (world_seq_table.h), under this file's old names. */
+#define cycle_seq_frame_count World_SeqFrameCount
+#define cycle_seq_frame_duration World_SeqFrameDuration
+#define cycle_seq_frame_step World_SeqFrameStep
+#define cycle_seq_max_loops World_SeqMaxLoops
+#define cycle_seq_stretches World_SeqStretches
 
 static int
 anim_step_active(struct WorldEntityFacet_AnimationStep const* step)
@@ -1126,9 +1060,7 @@ World_StepEntityAnimation(
 
         if( spot->id == -1 || world->cycle < spot->last_cycle )
             continue;
-        int seq = world->seq_source.spotanim_seq
-                      ? world->seq_source.spotanim_seq(world->seq_source.userdata, spot->id)
-                      : -1;
+        int seq = World_SeqSpotanim(world, spot->id);
         int count = seq >= 0 ? cycle_seq_frame_count(world, seq) : 0;
 
         /* Due, and nothing to play: the reference unlinks it on this cycle.

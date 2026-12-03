@@ -2,21 +2,21 @@
 #define SRC_ENGINE_WORLD_SEQ_SOURCE_TORIDRAW_H
 
 /**
- * World_SeqSource backed by the scene's animation registry.
+ * World's seq table, filled from the scene's animation registry.
  *
- * World steps animations without knowing where seq configuration comes from:
- * it asks a vtable how long a frame lasts, how many there are, what the
- * priority is. This is that vtable for a client whose animations are resident
- * in a ToriDraw scene, with spotanim resolution off the cache provider.
+ * World steps animations by facts it owns (world/world_seq_table.h): how long
+ * a frame lasts, how many there are, the priority, what a spotanim plays. It
+ * does not ask anyone. This copies them in: every seq the scene has
+ * registered since the last sync, and an answer for every spotanim id World
+ * is waiting on. The App syncs before each entity update and before each
+ * cycle, the points where World reads them.
  *
- * Every getter answers a DEFAULT for an id that is not resident yet, and the
- * defaults are chosen so the track freezes rather than races: one cycle per
- * frame, no stepping, 99 loops. An unloaded seq is not an error -- the loader
- * is asynchronous and the caller requests it separately -- so the track simply
- * waits where it is until the load lands.
+ * A seq not resident yet has no row, and World's defaults freeze the track
+ * rather than race it. An unloaded seq is not an error -- the loader is
+ * asynchronous and the App requests it on World's SeqWanted event -- so the
+ * track waits where it is until the sync that copies its row.
  *
- * The binding is two pointers, which is why this can leave app.c at all: the
- * seq source needs the scene and the provider and nothing else about a client.
+ * The binding is two pointers: the scene and the provider.
  */
 
 #include "engine/cache_provider.h"
@@ -36,11 +36,16 @@ WorldSeqSourceToriDraw_Bind(
     struct ToriDraw_Scene* scene,
     struct CacheProvider* provider);
 
-/** Fill a World_SeqSource whose userdata is `source`. */
+/**
+ * Copy into `world`'s seq table every seq the scene registered since this
+ * world's last sync, and answer every spotanim it is waiting on that can be
+ * drawn now (its type, and its model if it has one, resident). Cheap when
+ * nothing changed: the registry's log has not grown and nothing is pending.
+ */
 void
-WorldSeqSourceToriDraw_Fill(
-    struct WorldSeqSourceToriDraw* source,
-    struct World_SeqSource* out_seq_source);
+WorldSeqSourceToriDraw_Sync(
+    struct WorldSeqSourceToriDraw const* source,
+    struct World* world);
 
 /**
  * The resident animation for `seq_id`, or NULL when the scene has no scene, a

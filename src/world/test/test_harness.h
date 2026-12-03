@@ -6,6 +6,7 @@
 
 #include "features/features.h"
 
+#include <assert.h>
 #include <stdio.h>
 
 extern int g_failures;
@@ -57,6 +58,75 @@ World_TestPainter(struct World* world)
     WorldPaint_Reset(s_paint);
     WorldPaint_RegisterDynamics(s_paint);
     return s_paint->painter;
+}
+
+/*
+ * Seq rows for a test, written as the functions of seq id they used to be
+ * (the getter vtable World had before its seq table): World_TestSeqFill
+ * evaluates each one for every id in World_TestSeqIds and copies the answers
+ * in as rows. A NULL function answers what an absent getter did: no frames,
+ * one cycle a frame, no step, 99 loops, priority 5, replay mode -1, move
+ * rules -1, no stretch.
+ */
+struct World_TestSeqFns
+{
+    void* userdata;
+    int (*frame_count)(void* userdata, int seq_id);
+    int (*frame_duration)(void* userdata, int seq_id, int frame);
+    int (*frame_step)(void* userdata, int seq_id);
+    int (*max_loops)(void* userdata, int seq_id);
+    int (*priority)(void* userdata, int seq_id);
+    int (*duplicate_behavior)(void* userdata, int seq_id);
+    int (*preanim_move)(void* userdata, int seq_id);
+    int (*postanim_move)(void* userdata, int seq_id);
+    int (*stretches)(void* userdata, int seq_id);
+};
+
+/* World_TestDefaultIdle's tracks and every action seq the world tests play. */
+static int const World_TestSeqIds[] = {
+    100, 200, 201, 202, 203, 300, 400, 500, 900, 901, 902, 903,
+    8059, 8111, 8112, 8113, 8114, 9000, 9001, 9002,
+};
+
+static inline void
+World_TestSeqFillOne(
+    struct World* world,
+    struct World_TestSeqFns const* f,
+    int id)
+{
+    struct World_SeqInfo info = { 0 };
+    int delays[256];
+
+    info.frame_count = f->frame_count ? f->frame_count(f->userdata, id) : 0;
+    assert(info.frame_count >= 0 && info.frame_count <= 256);
+    if( f->frame_duration && info.frame_count > 0 )
+    {
+        for( int i = 0; i < info.frame_count; i++ )
+        {
+            int d = f->frame_duration(f->userdata, id, i);
+            delays[i] = d > 0 ? d : 1;
+        }
+        info.frame_delays = delays;
+    }
+    info.frame_step = f->frame_step ? f->frame_step(f->userdata, id) : 0;
+    info.max_loops = f->max_loops ? f->max_loops(f->userdata, id) : 99;
+    if( info.max_loops <= 0 )
+        info.max_loops = 99;
+    info.priority = f->priority ? f->priority(f->userdata, id) : 5;
+    info.duplicate_behavior = f->duplicate_behavior ? f->duplicate_behavior(f->userdata, id) : -1;
+    info.preanim_move = f->preanim_move ? f->preanim_move(f->userdata, id) : -1;
+    info.postanim_move = f->postanim_move ? f->postanim_move(f->userdata, id) : -1;
+    info.stretches = f->stretches ? f->stretches(f->userdata, id) : 0;
+    World_SeqTableSet(world, id, &info);
+}
+
+static inline void
+World_TestSeqFill(
+    struct World* world,
+    struct World_TestSeqFns const* f)
+{
+    for( size_t i = 0; i < sizeof(World_TestSeqIds) / sizeof(World_TestSeqIds[0]); i++ )
+        World_TestSeqFillOne(world, f, World_TestSeqIds[i]);
 }
 
 static inline struct WorldEntityFacet_IdleAnimations

@@ -2,6 +2,8 @@
 
 #include "toridraw_animation.h"
 
+#include "mem/torirs_mem.h"
+
 #include <assert.h>
 #include <stddef.h>
 
@@ -55,122 +57,58 @@ WorldSeqSourceToriDraw_TotalDuration(
     return total > 0 ? total : 1;
 }
 
-/* The vtable's own accessor: same lookup, through the void* World hands back.
- * Unloaded ids fall through to each getter's default, which freezes the track
- * until the lazy seq load lands rather than racing it. */
-static struct ToriDraw_Animation*
-world_seq_source_toridraw_anim(
-    void* userdata,
-    int seq_id)
-{
-    return WorldSeqSourceToriDraw_Animation(
-        (struct WorldSeqSourceToriDraw const*)userdata, seq_id);
-}
-
-static int
-world_seq_source_toridraw_frame_count(
-    void* userdata,
-    int seq_id)
-{
-    struct ToriDraw_Animation* anim = world_seq_source_toridraw_anim(userdata, seq_id);
-    return anim ? anim->frame_count : 0;
-}
-
-static int
-world_seq_source_toridraw_frame_duration(
-    void* userdata,
+/* One registered seq, as World's table holds it. A failed load registers a
+ * placeholder with no frames; its row says so, and a spotanim that plays it
+ * then resolves to nothing (World_SeqSpotanim). */
+static void
+world_seq_sync_row(
+    struct World* world,
     int seq_id,
-    int frame)
+    struct ToriDraw_Animation const* anim)
 {
-    struct ToriDraw_Animation* anim = world_seq_source_toridraw_anim(userdata, seq_id);
-    /* Skeletal seqs carry no per-frame lengths — their curves are sampled one
-     * tick per client cycle, so every frame is a single cycle long. */
-    if( !anim || !anim->frames || frame < 0 || frame >= anim->frame_count )
-        return 1;
-    return anim->frames[frame].delay > 0 ? anim->frames[frame].delay : 1;
+    struct World_SeqInfo info = { 0 };
+    int delays_stack[256];
+    int* delays = delays_stack;
+
+    info.frame_count = anim->frame_count > 0 ? anim->frame_count : 0;
+    info.frame_step = anim->frame_step;
+    info.max_loops = anim->max_loops > 0 ? anim->max_loops : 99;
+    info.priority = anim->priority;
+    info.duplicate_behavior = anim->duplicate_behavior;
+    info.preanim_move = anim->preanim_move;
+    info.postanim_move = anim->postanim_move;
+    info.stretches = anim->stretches;
+    /* Skeletal seqs carry no per-frame lengths -- their curves are sampled
+     * one tick per client cycle, so every frame is a single cycle long. */
+    if( anim->frames && info.frame_count > 0 )
+    {
+        if( info.frame_count > (int)(sizeof(delays_stack) / sizeof(delays_stack[0])) )
+        {
+            delays = ToriMem_Calloc(ToriMem_Scene(), (size_t)info.frame_count, sizeof(*delays));
+            assert(delays);
+        }
+        for( int f = 0; f < info.frame_count; f++ )
+            delays[f] = anim->frames[f].delay > 0 ? anim->frames[f].delay : 1;
+        info.frame_delays = delays;
+    }
+    World_SeqTableSet(world, seq_id, &info);
+    if( delays != delays_stack )
+        ToriMem_Free(ToriMem_Scene(), delays);
 }
 
-static int
-world_seq_source_toridraw_frame_step(
-    void* userdata,
-    int seq_id)
-{
-    struct ToriDraw_Animation* anim = world_seq_source_toridraw_anim(userdata, seq_id);
-    return anim ? anim->frame_step : 0;
-}
-
-static int
-world_seq_source_toridraw_max_loops(
-    void* userdata,
-    int seq_id)
-{
-    struct ToriDraw_Animation* anim = world_seq_source_toridraw_anim(userdata, seq_id);
-    return anim && anim->max_loops > 0 ? anim->max_loops : 99;
-}
-
-static int
-world_seq_source_toridraw_priority(
-    void* userdata,
-    int seq_id)
-{
-    struct ToriDraw_Animation* anim = world_seq_source_toridraw_anim(userdata, seq_id);
-    /* -1 = not loaded yet: the gate waits for it (World_ResolvePendingPrimaryAnimation). */
-    return anim ? anim->priority : -1;
-}
-
-static int
-world_seq_source_toridraw_duplicate_behavior(
-    void* userdata,
-    int seq_id)
-{
-    struct ToriDraw_Animation* anim = world_seq_source_toridraw_anim(userdata, seq_id);
-    return anim ? anim->duplicate_behavior : -1;
-}
-
-static int
-world_seq_source_toridraw_preanim_move(
-    void* userdata,
-    int seq_id)
-{
-    struct ToriDraw_Animation* anim = world_seq_source_toridraw_anim(userdata, seq_id);
-    /* -1 = not loaded yet: no hold and no abort (World_MoverHeldByAnim). */
-    return anim ? anim->preanim_move : -1;
-}
-
-static int
-world_seq_source_toridraw_postanim_move(
-    void* userdata,
-    int seq_id)
-{
-    struct ToriDraw_Animation* anim = world_seq_source_toridraw_anim(userdata, seq_id);
-    /* -1 = not loaded yet: no hold and no abort (World_MoverHeldByAnim). */
-    return anim ? anim->postanim_move : -1;
-}
-
-static int
-world_seq_source_toridraw_stretches(
-    void* userdata,
-    int seq_id)
-{
-    struct ToriDraw_Animation* anim = world_seq_source_toridraw_anim(userdata, seq_id);
-    return anim ? anim->stretches : 0;
-}
-
-/* World_SeqSource.spotanim_seq: resolve a spotanim id to its animation seq id so
- * the world can step an entity's attached-graphic frame. -1 when the id is
- * invalid or the graphic cannot be drawn yet (the world then waits).
+/* What a waiting spotanim plays, as far as can be said now: its seq once the
+ * graphic can be drawn, WORLD_SPOTANIM_SEQ_NONE when it never will, -1 while
+ * that is not known yet.
  *
  * "Drawn" includes the MODEL, because the app's combine will not run without it
  * (app_entity_spotanim_resident). Answering from the type alone let a warm seq
  * over a cold model play its frames out while nothing could be drawn. */
 static int
-world_seq_source_toridraw_spotanim_seq(
-    void* userdata,
+world_seq_sync_spotanim(
+    struct WorldSeqSourceToriDraw const* source,
     int spotanim_id)
 {
-    struct WorldSeqSourceToriDraw const* source = (struct WorldSeqSourceToriDraw const*)userdata;
-    struct ToriRS_Spotanimtype* spot =
-        spotanim_id >= 0 ? CacheProvider_SpotanimtypeGet(source->provider, spotanim_id) : NULL;
+    struct ToriRS_Spotanimtype* spot = CacheProvider_SpotanimtypeGet(source->provider, spotanim_id);
     struct ToriDraw_Animation* anim;
 
     if( !spot )
@@ -188,21 +126,41 @@ world_seq_source_toridraw_spotanim_seq(
 }
 
 void
-WorldSeqSourceToriDraw_Fill(
-    struct WorldSeqSourceToriDraw* source,
-    struct World_SeqSource* out_seq_source)
+WorldSeqSourceToriDraw_Sync(
+    struct WorldSeqSourceToriDraw const* source,
+    struct World* world)
 {
+    int const* log;
+    int log_count;
+    int const* pending;
+    int pending_count;
+
     assert(source);
-    assert(out_seq_source);
-    out_seq_source->userdata = source;
-    out_seq_source->frame_count = world_seq_source_toridraw_frame_count;
-    out_seq_source->frame_duration = world_seq_source_toridraw_frame_duration;
-    out_seq_source->frame_step = world_seq_source_toridraw_frame_step;
-    out_seq_source->max_loops = world_seq_source_toridraw_max_loops;
-    out_seq_source->priority = world_seq_source_toridraw_priority;
-    out_seq_source->duplicate_behavior = world_seq_source_toridraw_duplicate_behavior;
-    out_seq_source->preanim_move = world_seq_source_toridraw_preanim_move;
-    out_seq_source->postanim_move = world_seq_source_toridraw_postanim_move;
-    out_seq_source->stretches = world_seq_source_toridraw_stretches;
-    out_seq_source->spotanim_seq = world_seq_source_toridraw_spotanim_seq;
+    assert(world);
+    assert(source->scene);
+
+    log = ToriDraw_SceneAnimationLog(source->scene, &log_count);
+    assert(world->seq_table.source_cursor <= log_count);
+    for( int i = world->seq_table.source_cursor; i < log_count; i++ )
+    {
+        struct ToriDraw_Animation* anim = ToriDraw_SceneAnimationGet(source->scene, log[i]);
+
+        assert(anim);
+        world_seq_sync_row(world, log[i], anim);
+    }
+    world->seq_table.source_cursor = log_count;
+
+    /* Answering one removes it from the list, so walk it from the end. */
+    pending_count = World_SeqTableSpotanimPending(world, &pending);
+    if( pending_count > 0 )
+        assert(source->provider);
+    for( int i = pending_count - 1; i >= 0; i-- )
+    {
+        int spotanim_id = pending[i];
+        int seq = world_seq_sync_spotanim(source, spotanim_id);
+
+        if( seq != -1 )
+            World_SeqTableSetSpotanim(world, spotanim_id, seq);
+        pending_count = World_SeqTableSpotanimPending(world, &pending);
+    }
 }
