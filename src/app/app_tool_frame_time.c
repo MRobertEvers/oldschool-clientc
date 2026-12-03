@@ -3,7 +3,7 @@
  *
  * One minimenu-styled ToriRSChrome panel (src/ui/README_DEBUG_OVERLAY.md) in
  * the developer chrome, holding the frame time averaged over the last
- * FRAME_TIME_RING_SAMPLES frames. A key bound to `debug_overlay` (CTRL held)
+ * FRAME_HISTORY_MEAN_FRAMES frames. A key bound to `debug_overlay` (CTRL held)
  * shows and hides it. The node that draws the developer chrome is declared by
  * the manifest (`type=debug_overlay`, docs/debug_overlay.md §2) and answered
  * through UITREE_HOST_GET_DEBUG_OVERLAY.
@@ -154,7 +154,8 @@ app_tool_frame_time_frame(
         return;
     if( tool->visible )
     {
-        uint32_t const mean_us = FrameTimeRing_MeanUs(&app->frame_clock.frame_times);
+        uint32_t const mean_us =
+            FrameHistory_MeanUs(&app->frame_clock.frame_history, FRAME_HISTORY_MEAN_FRAMES);
         char text[TORIRS_CHROME_INPUT_MAX];
 
         /* `mean_us` is 0 both for "no samples yet" and for a run of sub-10us

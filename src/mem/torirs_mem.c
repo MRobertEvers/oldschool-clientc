@@ -2740,6 +2740,71 @@ ToriMem_DumpTree(FILE* out)
     free(nodes);
 }
 
+/* The rollup's row for `g`'s subsystem: its name, folded for the families
+ * that come one group per instance. -1 when the table is full. */
+static int
+rollup_row(
+    struct ToriMem_Rollup* out,
+    struct ToriMem_Group const* g)
+{
+    char name[TORIMEM_ROLLUP_NAME_MAX];
+    char const* from = g->name;
+    size_t len = strlen(g->name);
+    char const* colon = strchr(g->name, ':');
+
+    /* A family that comes one group per instance or per part is one row:
+     * plugin:xp-tracker and iface:bank are "plugin" and "iface", and the
+     * embedded server's server:world and server:content are "server". A
+     * library is the part after the colon: lib:rscache is "rscache". */
+    if( colon && strncmp(g->name, "lib:", 4) == 0 )
+    {
+        from = colon + 1;
+        len = strlen(from);
+    }
+    else if( colon )
+        len = (size_t)(colon - g->name);
+    if( len >= sizeof(name) )
+        len = sizeof(name) - 1;
+    memcpy(name, from, len);
+    name[len] = '\0';
+    for( int i = 0; i < out->count; i++ )
+        if( strcmp(out->entries[i].name, name) == 0 )
+            return i;
+    if( out->count >= TORIMEM_ROLLUP_MAX )
+        return -1;
+    memcpy(out->entries[out->count].name, name, len + 1);
+    out->entries[out->count].live_bytes = 0;
+    return out->count++;
+}
+
+void
+ToriMem_Rollup(struct ToriMem_Rollup* out)
+{
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    start_process();
+    spin_lock(&s_registry_lock);
+    for( struct ToriMem_Group const* g = s_registry; g; g = g->reg_next )
+    {
+        intptr_t const live = __atomic_load_n(&g->live_bytes, __ATOMIC_RELAXED);
+        struct ToriMem_Group const* top = g;
+        out->groups++;
+        out->live_bytes += live;
+        if( g == &s_process )
+            continue;
+        /* A parent outlives its children, so the chain is whole while the
+         * registry is held. */
+        while( top->parent && top->parent != &s_process )
+            top = top->parent;
+        {
+            int const row = rollup_row(out, top);
+            if( row >= 0 )
+                out->entries[row].live_bytes += live;
+        }
+    }
+    spin_unlock(&s_registry_lock);
+}
+
 /* A growing text buffer for ToriMem_TreeJson; bare malloc, like the dump's
  * own node array: the string leaves through a page that frees it with _free. */
 struct tree_json

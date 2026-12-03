@@ -1344,6 +1344,17 @@ Porcelain_CancelEvery(struct Porcelain* porcelain, PorcelainTickFn fn, void* use
     }
 }
 
+int
+Porcelain_TimerCount(struct Porcelain* porcelain)
+{
+    int count = 0;
+
+    assert(porcelain);
+    for( int i = 0; i < PORCELAIN_TIMERS_MAX; i++ )
+        count += porcelain->timers[i].used ? 1 : 0;
+    return count;
+}
+
 void
 Porcelain_EveryServerTick(struct Porcelain* porcelain, PorcelainTickFn fn, void* user)
 {

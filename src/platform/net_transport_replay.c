@@ -1075,7 +1075,7 @@ NetTransport_NewReplay(
     assert(rev->opcode_smart2);
     self = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*self));
     assert(self);
-    self->base.vtable = &k_replay_vtable;
+    NetTransport_Init(&self->base, &k_replay_vtable);
     /* Moved, not copied: the frames point into the recording's buffer. */
     self->rec = *rec;
     memset(rec, 0, sizeof(*rec));

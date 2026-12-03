@@ -567,6 +567,8 @@ struct PorcelainCounters
     uint32_t recreates;
 };
 void Porcelain_CountersRead(struct Porcelain* porcelain, struct PorcelainCounters* out);
+/** Timers this handle has armed (Porcelain_Every*, not yet cancelled). */
+int Porcelain_TimerCount(struct Porcelain* porcelain);
 void Porcelain_CountersReset(struct Porcelain* porcelain);
 
 /**

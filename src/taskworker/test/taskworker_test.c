@@ -48,6 +48,9 @@
 #include "taskworker/taskworker_sound_render.h"
 #include "taskworker/taskworker_sample_decode.h"
 #include "platform/platform_worker.h"
+#include "platform/platform_worker_host.h"
+#include "platform/platform_worker_thread.h"
+#include "perf/client_monitor.h"
 #include "mem/torimem_rscache.h"
 #include "mem/torirs_mem_libs.h"
 
@@ -2114,6 +2117,109 @@ test_replaced_cache(char const* root)
 }
 #endif
 
+#if TORIRS_CLIENT_MONITOR
+/* A block on the client monitor's channel: one of the loop's own commands. */
+static struct TaskWorker_Wire*
+monitor_command(int what)
+{
+    struct TaskWorker_Wire* wire = TaskWorker_Threaded_BlockWire(TaskWorker_Threaded_BlockNew(0));
+
+    wire->what = what;
+    wire->channel = TORIPLATFORM_WORKER_CHANNEL_MONITOR;
+    return wire;
+}
+
+static void
+test_monitor_host_plain(char const* root)
+{
+    struct ToriPlatform_WorkerHost* host;
+    struct TaskWorker_Wire* reply;
+    struct ToriPlatform_WorkerMonitorStats stats;
+
+    (void)root;
+    printf("TEST: the worker loop runs its plain table until MONITOR_ON, a STATS is answered on the monitor's\n"
+           "      channel, and MONITOR_OFF puts the plain table back\n");
+    host = ToriPlatform_WorkerHost_New();
+    CHECK(ToriPlatform_WorkerHost_Plain(host), "a new loop does not run its plain table");
+    (void)ToriPlatform_WorkerHost_Turn(host);
+    CHECK(ToriPlatform_WorkerHost_TakeReply(host) == NULL, "an idle plain loop replied");
+    ToriPlatform_WorkerHost_Message(host, monitor_command(TORIPLATFORM_WORKER_MONITOR_ON));
+    CHECK(!ToriPlatform_WorkerHost_Plain(host), "MONITOR_ON left the plain table in");
+    (void)ToriPlatform_WorkerHost_Turn(host);
+    CHECK(ToriPlatform_WorkerHost_TakeReply(host) == NULL, "an armed loop replied before it was asked");
+    ToriPlatform_WorkerHost_Message(host, monitor_command(TORIPLATFORM_WORKER_MONITOR_STATS));
+    reply = ToriPlatform_WorkerHost_TakeReply(host);
+    CHECK(reply && reply->channel == TORIPLATFORM_WORKER_CHANNEL_MONITOR &&
+              reply->what == TORIPLATFORM_WORKER_MONITOR_ANSWER &&
+              reply->size == (int)sizeof(struct ToriPlatform_WorkerMonitorStats),
+        "STATS was not answered on the monitor's channel");
+    if( reply )
+    {
+        memcpy(&stats, TaskWorker_Threaded_WireBlock(reply), sizeof(stats));
+        CHECK(stats.now_us > 0 && stats.hosted == 0, "the answer's clock %llu, hosted %d",
+            (unsigned long long)stats.now_us, stats.hosted);
+        TaskWorker_Threaded_WireFree(reply);
+    }
+    CHECK(ToriPlatform_WorkerHost_TakeReply(host) == NULL, "one STATS was answered twice");
+    ToriPlatform_WorkerHost_Message(host, monitor_command(TORIPLATFORM_WORKER_MONITOR_OFF));
+    CHECK(ToriPlatform_WorkerHost_Plain(host), "MONITOR_OFF left the twins in");
+    ToriPlatform_WorkerHost_Free(host);
+}
+
+/* The same across the platform's real thread: ON, a run of STATS each
+ * answered on the monitor's channel while the loop turns, OFF -- the twins'
+ * clock and the answer's hand-over under the sanitizer. */
+static void
+test_monitor_thread(char const* root)
+{
+    struct ToriPlatform_WorkerThread* thread = ToriPlatform_WorkerThread_New();
+    int answers = 0;
+
+    (void)root;
+    printf("TEST: the client monitor's commands across the platform's worker thread\n");
+    if( !ToriPlatform_WorkerThread_Worker(thread, NULL) )
+    {
+        printf("  no worker on this device: not run\n");
+        ToriPlatform_WorkerThread_Free(thread);
+        return;
+    }
+    ToriPlatform_WorkerThread_Post(thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR,
+        monitor_command(TORIPLATFORM_WORKER_MONITOR_ON));
+    for( int ask = 0; ask < 40; ask++ )
+    {
+        struct TaskWorker_Wire* reply = NULL;
+        uint64_t const deadline = TaskWorker_NowUs() + 5u * 1000u * 1000u;
+
+        ToriPlatform_WorkerThread_Post(thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR,
+            monitor_command(TORIPLATFORM_WORKER_MONITOR_STATS));
+        while( !(reply = ToriPlatform_WorkerThread_Take(thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR)) &&
+               TaskWorker_NowUs() < deadline )
+        {
+        }
+        if( !reply )
+            break;
+        CHECK(reply->what == TORIPLATFORM_WORKER_MONITOR_ANSWER, "a monitor reply that is not an answer");
+        TaskWorker_Threaded_WireFree(reply);
+        answers++;
+    }
+    CHECK(answers == 40, "%d of 40 STATS answered", answers);
+    ToriPlatform_WorkerThread_Post(thread, TORIPLATFORM_WORKER_CHANNEL_MONITOR,
+        monitor_command(TORIPLATFORM_WORKER_MONITOR_OFF));
+    ToriPlatform_WorkerThread_Free(thread);
+}
+#else
+static void
+test_monitor_host_plain(char const* root)
+{
+    (void)root;
+}
+static void
+test_monitor_thread(char const* root)
+{
+    (void)root;
+}
+#endif
+
 int
 main(
     int argc,
@@ -2154,6 +2260,8 @@ main(
     test_real_thread_lost_between_parts(root);
     test_limit_refuses_to_inline(root);
     test_replaced_cache(root);
+    test_monitor_host_plain(root);
+    test_monitor_thread(root);
     after = (long)__atomic_load_n(&ToriMem_Net()->live_blocks, __ATOMIC_RELAXED);
     printf("NET GROUP: %ld block(s) before, %ld after\n", before, after);
     CHECK(after == before, "message blocks leaked: %ld before, %ld after", before, after);

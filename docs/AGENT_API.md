@@ -814,6 +814,37 @@ frames, and presses only if it is still there.
 A left click does the npc's first option, as it does for a player. The Python
 `npc_click` asks again (five times) when the npc walked off first.
 
+### plugin_page
+
+A plugin's page as data, and opening or closing it. A window started with
+`TORIRS_WINDOW_HIDDEN=1` has no rail a person could click, and `ui` reads the
+developer chrome, not the plugin window: this reads the rows the plugin host
+holds, which every presenter (the in-canvas page, the macOS rail, the browser's
+DOM) draws from.
+
+| Argument | Meaning |
+| --- | --- |
+| `name` | The plugin's id (`client-settings`). With `open`, required. |
+| `open` | `true`: open its page as its rail stone does. `false`: close the plugin window as its close box does. Absent: only read. |
+
+    -> {"id": 33, "verb": "plugin_page", "name": "client-settings", "open": true}
+    <- {"id": 33, "ok": true, "frame": 38, "active": "client-settings", "shown": "", "monitor_armed": 0,
+        "transport_ops": "plain", "timers": 0, "rows": [...]}
+
+A page opened by this verb is shown a frame or two later (its layout is
+published by the next panel pass): read again after a `wait`.
+
+| Member | Meaning |
+| --- | --- |
+| `active` | The plugin whose page is mounted, or `""`. |
+| `shown` | The plugin last told its page is shown (`on_panel_shown`), or `""`. |
+| `monitor_armed` | Readers of the client monitor (the Client Settings Status page arms it while shown). |
+| `transport_ops` | `plain` (the transport's own ops), `twin` (the monitor's counting ops) or `none`. Absent in a build without the monitor. |
+| `timers` | With `name`: timers that plugin's Porcelain handle has armed. |
+| `rows` | The page's rows: `id`, `kind` (the host's widget kind), `label`, `text`, `value`. |
+
+    <- {"id": 33, "ok": false, "error": "no running plugin \"client-setting\" has a page; these do: client-settings"}
+
 ---
 
 ## Driving the play client

@@ -17,6 +17,7 @@
  * the chrome's authored geometry without linking ui/ behind it. */
 #include "../ui/torirs_chrome_metrics.h"
 
+#include <assert.h>
 #include <ctype.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -618,7 +619,8 @@ mac_window_hidden(void)
 bool
 PlatformWindow_PluginBrowserEnsure(struct PlatformWindow* platform)
 {
-    if( !platform || ![NSThread isMainThread] )
+    assert(platform);
+    if( ![NSThread isMainThread] )
         return false;
     if( g_mac_browser )
         return g_mac_browser.platform == platform && !g_mac_browser.failed;
@@ -721,8 +723,8 @@ PlatformWindow_PluginBrowserSend(
     struct PlatformWindow* platform, char const* json)
 {
     NSString* value;
-    if( !json || strlen(json) > MAC_BROWSER_JSON_MAX ||
-        !PlatformWindow_PluginBrowserEnsure(platform) )
+    assert(json);
+    if( strlen(json) > MAC_BROWSER_JSON_MAX || !PlatformWindow_PluginBrowserEnsure(platform) )
         return false;
     value = [NSString stringWithUTF8String:json];
     if( !value )
@@ -909,9 +911,11 @@ PlatformWindow_PluginBrowserBitmapUrl(
     char* out_url,
     int capacity)
 {
-    if( out_url && capacity > 0 )
+    assert(out_url);
+    assert(argb);
+    if( capacity > 0 )
         out_url[0] = '\0';
-    if( !out_url || capacity <= 0 || !argb || !revision || width <= 0 || height <= 0 ||
+    if( capacity <= 0 || !revision || width <= 0 || height <= 0 ||
         (size_t)width > SIZE_MAX / (size_t)height ||
         (size_t)width * (size_t)height > MAC_BROWSER_PIXELS_MAX ||
         !PlatformWindow_PluginBrowserEnsure(platform) )

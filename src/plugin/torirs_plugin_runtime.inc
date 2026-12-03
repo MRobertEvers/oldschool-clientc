@@ -1993,12 +1993,14 @@ v2_client_setting_color(
                : fallback;
 }
 
-static size_t
-v2_client_memory_bytes(struct ToriRS_Api* api)
+static bool
+v2_client_memory_bytes(
+    struct ToriRS_Api* api,
+    uint64_t* out_bytes)
 {
     struct PluginV2Runtime* runtime = v2_runtime(api);
     return plugin_v2_memory_bytes(
-        runtime->context->host, runtime->context);
+        runtime->context->host, runtime->context, out_bytes);
 }
 
 static void
@@ -2019,6 +2021,35 @@ v2_client_open_url(
     struct PluginV2Runtime* runtime = v2_runtime(api);
     assert(url);
     return api_open_url(runtime->context, url);
+}
+
+static enum ToriRS_Result
+v2_client_monitor_arm(
+    struct ToriRS_Api* api,
+    bool on)
+{
+    struct PluginV2Runtime* runtime = v2_runtime(api);
+    return api_client_monitor_arm(runtime->context, on);
+}
+
+static void
+v2_client_monitor(
+    struct ToriRS_Api* api,
+    struct ToriRS_ClientMonitor* out)
+{
+    struct PluginV2Runtime* runtime = v2_runtime(api);
+    api_client_monitor(runtime->context, out);
+}
+
+static int
+v2_client_frame_history(
+    struct ToriRS_Api* api,
+    uint32_t* out_work_us,
+    uint32_t* out_interval_us,
+    int capacity)
+{
+    struct PluginV2Runtime* runtime = v2_runtime(api);
+    return api_client_frame_history(runtime->context, out_work_us, out_interval_us, capacity);
 }
 
 static enum ToriRS_Result
@@ -4136,6 +4167,9 @@ v2_runtime_init(
         .disable_self = v2_client_disable_self,
         .open_url = v2_client_open_url,
         .worldmap_jump = v2_client_worldmap_jump,
+        .monitor_arm = v2_client_monitor_arm,
+        .monitor = v2_client_monitor,
+        .frame_history = v2_client_frame_history,
     };
     runtime->game_api = (struct ToriRS_GameApi){
         .struct_size = sizeof(runtime->game_api),

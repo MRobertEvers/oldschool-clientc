@@ -442,10 +442,74 @@ warn = nil
 ---@field world_cycle fun(): integer
 ---@field datestamp fun(): string?
 ---@field setting_color fun(varp_id: integer, fallback?: integer): integer
----@field memory_bytes fun(): integer
+---@field memory_bytes fun(): integer? The process's memory footprint; nil when it was not measured.
 ---@field disable_self fun(reason: string)
 ---@field open_url fun(url: string): boolean, torirs.ResultName LinkBrowser.browse: an http(s) url (<= 500 printable bytes, else 'invalid') to the player's browser (desktop browser, the browser lane's window.open, an Android intent) at the frame's end; 'unsupported' on a headless/replay lane or in a draw callback, 'conflict' while one is already waiting this frame.
 ---@field worldmap_jump fun(tile_x: integer, tile_z: integer, level?: integer): boolean, torirs.ResultName WorldMap.setWorldMapPositionTarget: glide the open world map to an absolute tile; 'unsupported' while the map is closed, 'not_found' when the area shown does not cover it.
+---@field monitor_arm fun(on: boolean): boolean, torirs.ResultName Arm (on page shown) or disarm (on hidden) the client monitor: arming swaps in the measuring versions of the figures with no free source; 'unsupported' in a build without the monitor.
+---@field monitor fun(): torirs.ClientMonitor One sample of the client. Only while armed.
+---@field frame_history fun(capacity?: integer): integer[], integer[] The newest `capacity` (default 240, 1..1024) complete frames, oldest first: work and interval in microseconds. Only while armed.
+
+---@class torirs.ClientMonitor One sample of the client (ToriRS_ClientMonitor). A *_state is a ToriRS_MonitorFigure: 0 absent (no such row here), 1 known, 2 n/a on this renderer, 3 n/a in this browser, 4 n/a on this platform, 5 not yet (a rate's first sample).
+---@field sample_serial integer
+---@field fps integer
+---@field budget_us integer
+---@field frames integer
+---@field work_mean_us integer
+---@field work_p99_us integer
+---@field work_max_us integer
+---@field interval_mean_us integer
+---@field renderer integer
+---@field context integer 0 none (software), 1 live, 2 lost, 3 fell back to software
+---@field gpu_state integer
+---@field gpu string
+---@field gpu_version string
+---@field gpu_bytes_state integer
+---@field gpu_bytes integer
+---@field busy_state integer
+---@field busy_permille integer
+---@field cpu_state integer
+---@field cpu_permille integer
+---@field heap_in_use_bytes integer
+---@field heap_size_state integer
+---@field heap_size_bytes integer
+---@field groups {name: string, live_bytes: integer}[]
+---@field process_state integer
+---@field process_bytes integer
+---@field js_heap_state integer
+---@field js_heap_bytes integer
+---@field net_state integer
+---@field net_in_bytes_per_s integer
+---@field net_out_bytes_per_s integer
+---@field audio_state integer
+---@field audio_voices integer
+---@field audio_dropped_frames integer
+---@field audio_stolen_voices integer
+---@field worker_state integer 0 no worker on this device, 1 not started, 2 starting, 3 running, 4 lost
+---@field worker_stale boolean The figures are the last a since-lost worker gave
+---@field worker_jobs_state integer
+---@field worker_jobs integer
+---@field worker_busy_state integer
+---@field worker_busy_permille integer
+---@field worker_cpu_state integer
+---@field worker_cpu_permille integer
+---@field worker_heap_state integer
+---@field worker_heap_in_use_bytes integer
+---@field worker_heap_size_state integer
+---@field worker_heap_size_bytes integer
+---@field worker_store_state integer
+---@field worker_store_reads_per_s integer
+---@field worker_store_misses integer
+---@field worker_tasks_state integer
+---@field worker_opens_thread integer
+---@field worker_opens_inline integer
+---@field worker_restarts integer
+---@field worker_lost integer
+---@field worker_decode_state integer
+---@field worker_decode_sent integer
+---@field worker_decode_answered integer
+---@field worker_decode_held_state integer
+---@field worker_decode_held integer
 
 ---@class torirs.Feature
 ---@field key string
@@ -1334,6 +1398,7 @@ except the plain readers marked as returning a value.
 ---@field on_ui_action? fun(api: torirs.Api, ev: torirs.PanelActionEvent)
 ---@field on_ui_draw? fun(api: torirs.Api, node: string, draw: torirs.Graphics)
 ---@field on_ui_layout? fun(api: torirs.Api, ev: torirs.PanelLayoutEvent)
+---@field on_panel_shown? fun(api: torirs.Api, shown: boolean) This plugin's page was shown (true) or hidden (false); every shown is answered by one hidden, the last before on_stop. Never polled: a page that arms a timer here costs nothing while closed.
 ---@field on_var_changed? fun(api: torirs.Api, ev: torirs.VarChangedEvent) Once per changed varp per server tick, before on_server_tick (VarbitChanged). The first tick after the plugin starts only records.
 ---@field on_interface? fun(api: torirs.Api, ev: torirs.InterfaceEvent) An interface group mounted or unmounted (WidgetLoaded/WidgetClosed), from the mount itself, delivered at the next frame start.
 ---@field on_inventory_changed? fun(api: torirs.Api, ev: torirs.InventoryChangedEvent) A container changed (ItemContainerChanged), coalesced per frame.

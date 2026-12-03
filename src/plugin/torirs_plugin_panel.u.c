@@ -2585,6 +2585,37 @@ app_plugin_rail_publish(struct App* app)
  * merely because A advanced the generation first.
  */
 static void
+app_plugin_rail_select(struct App* app, int destination);
+
+int
+App_PluginPageOpen(
+    struct App* app,
+    char const* name,
+    int open)
+{
+    int index;
+
+    assert(app);
+    assert(name);
+    if( !app->plugins )
+        return 0;
+    index = PluginHost_IndexOf(app->plugins, name);
+    if( index < 0 || !PluginHost_PanelHasPage(app->plugins, index) )
+        return 0;
+    if( !open )
+    {
+        app_plugin_window_set_open(app, 0);
+        return 1;
+    }
+    /* The rail's own mutation, as TORIRS_SIM_PLUGIN_PANEL drives it. */
+    if( PluginHost_PanelActive(app->plugins) != index )
+        app_plugin_rail_select(app, index);
+    if( !app->plugin_win->visible )
+        app_plugin_window_set_open(app, 1);
+    return 1;
+}
+
+static void
 app_plugin_rail_select(struct App* app, int destination)
 {
     assert(app);
