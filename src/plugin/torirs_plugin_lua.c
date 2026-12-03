@@ -2634,6 +2634,48 @@ static int lua_client_frame_history(lua_State* L)
     for( int i=0;i<n;i++ ){ lua_pushinteger(L,(lua_Integer)interval[i]);lua_rawseti(L,-2,i+1); }
     return 2;
 }
+/* The client's telemetry (ToriRS_ClientApi::telemetry / telemetry_set): the
+ * reading as a table, its sources as an array of tables. */
+static int lua_client_telemetry(lua_State* L)
+{
+    struct ToriRS_Api* a=lua_current_api(L);
+    static struct ToriRS_Telemetry t;
+    memset(&t,0,sizeof(t));
+    t.struct_size=sizeof(t);
+    a->client->telemetry(a,&t);
+    lua_createtable(L,0,12);
+    lua_pushboolean(L,t.compiled);lua_setfield(L,-2,"compiled");
+    lua_pushboolean(L,t.on);lua_setfield(L,-2,"on");
+    lua_pushboolean(L,t.rated);lua_setfield(L,-2,"rated");
+    lua_pushinteger(L,(lua_Integer)t.sample_serial);lua_setfield(L,-2,"sample_serial");
+    lua_pushnumber(L,t.us_per_frame);lua_setfield(L,-2,"us_per_frame");
+    lua_pushnumber(L,t.hooks_per_frame);lua_setfield(L,-2,"hooks_per_frame");
+    lua_pushnumber(L,t.events_per_min);lua_setfield(L,-2,"events_per_min");
+    lua_pushnumber(L,t.bytes_per_min);lua_setfield(L,-2,"bytes_per_min");
+    lua_pushnumber(L,t.upload_bytes_per_min);lua_setfield(L,-2,"upload_bytes_per_min");
+    lua_pushstring(L,t.cost);lua_setfield(L,-2,"cost");
+    lua_pushstring(L,t.heaviest);lua_setfield(L,-2,"heaviest");
+    lua_createtable(L,t.source_count,0);
+    for( int i=0;i<t.source_count&&i<TORIRS_TELEMETRY_SOURCES_MAX;i++ )
+    {
+        lua_createtable(L,0,5);
+        lua_pushstring(L,t.sources[i].name);lua_setfield(L,-2,"name");
+        lua_pushboolean(L,t.sources[i].on);lua_setfield(L,-2,"on");
+        lua_pushnumber(L,t.sources[i].us_per_frame);lua_setfield(L,-2,"us_per_frame");
+        lua_pushnumber(L,t.sources[i].hooks_per_frame);lua_setfield(L,-2,"hooks_per_frame");
+        lua_pushnumber(L,t.sources[i].events_per_min);lua_setfield(L,-2,"events_per_min");
+        lua_rawseti(L,-2,i+1);
+    }
+    lua_setfield(L,-2,"sources");
+    return 1;
+}
+static int lua_client_telemetry_set(lua_State* L)
+{
+    struct ToriRS_Api* a=lua_current_api(L);
+    lua_Integer const source=luaL_checkinteger(L,1);
+    luaL_checktype(L,2,LUA_TBOOLEAN);
+    lua_push_result(L,a->client->telemetry_set(a,(int)source,lua_toboolean(L,2)!=0));return 2;
+}
 static int lua_cache_loc_def(lua_State* L)
 {
     struct ToriRS_Api* a=lua_current_api(L);int id=(int)luaL_checkinteger(L,1);struct ToriRS_LocDef def;
@@ -4580,6 +4622,7 @@ static struct LuaFn const LUA_CLIENT_FNS[] = {
     {"memory_bytes",lua_client_memory_bytes},{"disable_self",lua_client_disable_self},
     {"open_url",lua_client_open_url},{"worldmap_jump",lua_client_worldmap_jump},
     {"monitor_arm",lua_client_monitor_arm},{"monitor",lua_client_monitor},{"frame_history",lua_client_frame_history},
+    {"telemetry",lua_client_telemetry},{"telemetry_set",lua_client_telemetry_set},
     {NULL,NULL}
 };
 static struct LuaFn const LUA_GAME_FNS[] = {

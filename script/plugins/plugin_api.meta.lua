@@ -449,6 +449,22 @@ warn = nil
 ---@field monitor_arm fun(on: boolean): boolean, torirs.ResultName Arm (on page shown) or disarm (on hidden) the client monitor: arming swaps in the measuring versions of the figures with no free source; 'unsupported' in a build without the monitor.
 ---@field monitor fun(): torirs.ClientMonitor One sample of the client. Only while armed.
 ---@field frame_history fun(capacity?: integer): integer[], integer[] The newest `capacity` (default 240, 1..1024) complete frames, oldest first: work and interval in microseconds. Only while armed.
+---@field telemetry fun(): torirs.Telemetry The client's telemetry: the master, its own estimated cost since the previous reading, and every source.
+---@field telemetry_set fun(source: integer, on: boolean): boolean, torirs.ResultName The telemetry master (source -1) or one source (its index in telemetry().sources, 0-based) on or off; 'unsupported' in a build without telemetry.
+
+---@class torirs.Telemetry The client's telemetry (ToriRS_Telemetry, src/telemetry/telemetry.h). Rates are since the host's previous reading; times are the module's own estimate.
+---@field compiled boolean
+---@field on boolean
+---@field rated boolean
+---@field sample_serial integer
+---@field us_per_frame number
+---@field hooks_per_frame number
+---@field events_per_min number
+---@field bytes_per_min number
+---@field upload_bytes_per_min number
+---@field cost string
+---@field heaviest string
+---@field sources { name: string, on: boolean, us_per_frame: number, hooks_per_frame: number, events_per_min: number }[]
 
 ---@class torirs.ClientMonitor One sample of the client (ToriRS_ClientMonitor). A *_state is a ToriRS_MonitorFigure: 0 absent (no such row here), 1 known, 2 n/a on this renderer, 3 n/a in this browser, 4 n/a on this platform, 5 not yet (a rate's first sample).
 ---@field sample_serial integer
