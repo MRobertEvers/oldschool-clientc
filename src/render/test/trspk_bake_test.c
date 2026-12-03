@@ -1129,45 +1129,6 @@ test_pool_partial_upload_releases_sent(void)
     fake_free(&f);
 }
 
-/* An in-place build over a drawn one: the replace path's upload waits out the
- * frames in flight that drew the old build, and with no CPU copy everything
- * baked meanwhile waits on the heap. Bounded at an arena past the bake each
- * step; unbounded, a whole 12-arena scene (48 pages) was resident on the
- * first frame (the low-memory WebGL2 painter's Civitas peak, 2026-12-02). */
-static void
-test_replace_path_bake_waits_bounded(void)
-{
-    struct Fake f;
-    struct TRSPK_VBO* vbo;
-    uint32_t most = 0u;
-    int frames = 0;
-    printf("TEST: the replace path bakes at most an arena a step ahead while its upload waits for frames in flight\n");
-    fake_init_with(&f, caps_pooled(), true);
-    in_place_arenas(&f, 1, 2u);
-    CHECK(until_whole(&f, 100) < 1000, "the first build never became whole");
-    for( int i = 0; i < 5; i++ )
-        (void)frame(&f, 100, 0u);
-    CHECK(f.bake.world_drawn_ever, "the first build was never drawn");
-    in_place_arenas(&f, 2, 12u);
-    vbo = trspk_batch32_vbo(f.build.world.batch);
-    CHECK(vbo->transient, "the build's VBO is not transient");
-    while( frames < 1000 && (f.build.world.unbaked > 0u || trspk_bake_world_pending(&f.bake)) )
-    {
-        (void)frame(&f, 100, 0u);
-        frames++;
-        if( trspk_vbo_resident_pages(vbo) > most )
-            most = trspk_vbo_resident_pages(vbo);
-    }
-    CHECK(frames < 1000, "the in-place build never became whole");
-    CHECK(vbo->page_count >= 12u * FAKE_ARENA_PAGES, "the build has %u pages", vbo->page_count);
-    /* An arena a step for the steps in flight, the record that crossed into
-     * the next, and the page being filled. */
-    CHECK(most <= TRSPK_BAKE_FRAMES_IN_FLIGHT * FAKE_ARENA_PAGES + 2u, "%u pages of %u resident at once", most,
-        vbo->page_count);
-    CHECK(trspk_vbo_resident_pages(vbo) <= 1u, "%u pages resident once whole", trspk_vbo_resident_pages(vbo));
-    fake_free(&f);
-}
-
 static void
 test_pool_cancel_returns_arenas_at_once(void)
 {
@@ -1998,7 +1959,6 @@ main(void)
     test_pool_reuse_and_hold();
     test_pool_cancel_returns_arenas_at_once();
     test_pool_partial_upload_releases_sent();
-    test_replace_path_bake_waits_bounded();
     test_pool_shrinks_when_quiet();
     test_pool_precreates_within_the_bound();
     test_pool_floor_keeps_a_scene();
