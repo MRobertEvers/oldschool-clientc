@@ -898,7 +898,10 @@ Task_Dat2TextureLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    torirs_texture = texture_from_sprite_packs(task->packs, task->def, 128);
+    /* 128, or 64 under [memory] lowmem=1 (the reference's low-memory mode;
+     * texture_bake samples a 128 layer down). */
+    torirs_texture = texture_from_sprite_packs(
+        task->packs, task->def, task->bc->base.texture_size_max == 64 ? 64 : 128);
     task_dat2_texture_load_clear_packs(task);
 
     if( !torirs_texture )

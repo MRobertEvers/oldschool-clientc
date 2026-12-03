@@ -1010,6 +1010,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_CACHE_SPRITES";
     case RCFIELD_MEMORY_CACHE_MAP_SQUARES:
         return "RCFIELD_MEMORY_CACHE_MAP_SQUARES";
+    case RCFIELD_MEMORY_LOWMEM:
+        return "RCFIELD_MEMORY_LOWMEM";
     case RCFIELD_CAMERA_WHEEL_STEP:
         return "RCFIELD_CAMERA_WHEEL_STEP";
     case RCFIELD_CAMERA_ZOOM_CLOSEST:
@@ -2194,6 +2196,16 @@ revconfig_item_apply_memory_field(
         (void)memory_parse_count(
             "cache_map_squares", value, 1 << 16, &memory->cache_map_squares,
             &memory->has_cache_map_squares);
+    else if( kind == RCFIELD_MEMORY_LOWMEM )
+    {
+        if( strcmp(value, "0") == 0 || strcmp(value, "1") == 0 )
+        {
+            memory->lowmem = value[0] == '1';
+            memory->has_lowmem = 1;
+        }
+        else
+            TORIRS_ERR("revconfig: [memory] lowmem must be 0 or 1, got '%s'\n", value);
+    }
 }
 
 static void

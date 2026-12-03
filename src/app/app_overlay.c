@@ -1305,8 +1305,8 @@ app_overlay_outline_scenery(
 {
     int base_x = scenery->grid_position.x;
     int base_z = scenery->grid_position.z;
-    int size_x = scenery->debug.draw_size_x > 0 ? scenery->debug.draw_size_x : 1;
-    int size_z = scenery->debug.draw_size_z > 0 ? scenery->debug.draw_size_z : 1;
+    int size_x = scenery->draw_size_x > 0 ? scenery->draw_size_x : 1;
+    int size_z = scenery->draw_size_z > 0 ? scenery->draw_size_z : 1;
     int plane_y;
 
     /* One flat plane at the SW corner's ground height, the height the loc was

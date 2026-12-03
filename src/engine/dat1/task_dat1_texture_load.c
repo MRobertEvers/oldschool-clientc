@@ -113,6 +113,10 @@ task_dat1_texture_decode(struct Task_Dat1TextureLoad* task)
     /* The canvas, not the trimmed image, is the texture: 64px textures stay 64
      * and 128px stay 128 (the renderer picks its u/v shift per texture). */
     dest_size = pix8->crop_width == 64 ? 64 : 128;
+    /* [memory] lowmem=1: the reference halves a 128 texture in low-memory
+     * mode (Pix3D.unpackTextures, halveSize). */
+    if( task->bc->base.texture_size_max == 64 )
+        dest_size = 64;
     dat1_texture_anim_params(task->texture_id, &animation_direction, &animation_speed);
 
     if( getenv("TORIRS_TEX_DEBUG") )

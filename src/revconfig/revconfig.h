@@ -319,6 +319,7 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_CACHE_MODELS,
     RCFIELD_MEMORY_CACHE_SPRITES,
     RCFIELD_MEMORY_CACHE_MAP_SQUARES,
+    RCFIELD_MEMORY_LOWMEM,
     RCFIELD_ROLE_MATCH,
     /* [role:…] derive=<fact>[(<argument>)] -- rides UITreeRoleTable.fallback
      * instead of a match= chain. @see revconfig_parse_role_derive. */
@@ -1762,6 +1763,15 @@ struct RevConfigMemoryItem
     int cache_models;
     int cache_sprites;
     int cache_map_squares;
+    /** INI: lowmem= -- 0, or 1: the reference client's low-memory mode, the
+     *  one switch Client.setLowMem throws (applet param `lowmem=1`, CLI
+     *  `lowmem`) for World, Pix3D, ClientBuild and Client together. What it
+     *  does here so far: textures bake at 64x64, as Pix3D.unpackTextures halves
+     *  a 128 one (CacheProvider::texture_size_max) -- a quarter of the texel
+     *  bytes. The reference's other low-memory rules (ground decor that is not
+     *  active skipped, only the visible levels built, gouraud ground instead of
+     *  textured, no music) belong to this same switch. */
+    int lowmem;
     uint8_t has_heap_mb;
     uint8_t has_heap_mb_webgl1;
     uint8_t has_heap_mb_min;
@@ -1774,6 +1784,7 @@ struct RevConfigMemoryItem
     uint8_t has_cache_models;
     uint8_t has_cache_sprites;
     uint8_t has_cache_map_squares;
+    uint8_t has_lowmem;
 };
 
 /* A revision has fourteen sidebar tabs at most so far; 32 leaves room without

@@ -686,12 +686,12 @@ static _Thread_local int g_scenery_dbg_elements;
     ((int)(sizeof(((struct WorldBuilder*)0)->scenery_dbg_element) /                                 \
            sizeof(((struct WorldBuilder*)0)->scenery_dbg_element[0])))
 
+#if TORIRS_LOC_PROVENANCE
 /* Record everything the scene slot was derived from on the pool entry
  * (WorldEntity_SceneryDebug), and remember element_id -> pool index so the
  * position pass below can finish the record with where the model actually
- * landed. Always on: the fields are ~60 bytes on an entity that already
- * carries a 5x32 action table, and capturing them only under the env var
- * would mean a misplacement can never be inspected without a rebuild. */
+ * landed. Only in a TORIRS_LOC_PROVENANCE build (entity_scenery.h): debug is
+ * explicitly enabled and costs nothing when off. */
 static void
 scenery_debug_record(
     struct WorldBuilder* builder,
@@ -700,9 +700,7 @@ scenery_debug_record(
     struct ToriRS_Location* config_loc,
     const struct ToriDraw_Model* model,
     int element_id,
-    int pool_idx,
-    int size_x,
-    int size_z)
+    int pool_idx)
 {
     struct WorldEntity_SceneryDebug* dbg = &scenery->debug;
     int slot;
@@ -720,8 +718,6 @@ scenery_debug_record(
     dbg->base_tile_z = builder->world->_base_tile_z;
     dbg->config_size_x = config_loc->size_x;
     dbg->config_size_z = config_loc->size_z;
-    dbg->draw_size_x = size_x;
-    dbg->draw_size_z = size_z;
     dbg->draw_x = 0;
     dbg->draw_y = 0;
     dbg->draw_z = 0;
@@ -784,6 +780,7 @@ scenery_debug_note_position(
         return;
     }
 }
+#endif /* TORIRS_LOC_PROVENANCE */
 
 /* Convert + merge + transform one loc model, exactly as scenery_load_model
  * always has — split out so the prototype-cache hit path can skip it whole.
@@ -1392,9 +1389,19 @@ scenery_load_model(
                     sc->runtime_spawn = 1;
                     world->runtime_spawn_count++;
                 }
+                /* The footprint the geometry is placed over: the frame's
+                 * anchor tile and the tools read it. */
+                assert(size_x >= 0);
+                assert(size_x <= 255);
+                assert(size_z >= 0);
+                assert(size_z <= 255);
+                sc->draw_size_x = (uint8_t)size_x;
+                sc->draw_size_z = (uint8_t)size_z;
+#if TORIRS_LOC_PROVENANCE
                 scenery_debug_record(
                     builder, sc, map_tile, config_loc, ToriDraw_ModelRead(hnd), element_id,
-                    pool_idx, size_x, size_z);
+                    pool_idx);
+#endif
             }
         }
     }
@@ -1477,6 +1484,7 @@ scenery_element_position_init(
         scene_z * WORLD_TILE_SIZE + 64 * size_z,
         yaw % 2048);
 
+#if TORIRS_LOC_PROVENANCE
     scenery_debug_note_position(
         builder,
         element_id,
@@ -1484,6 +1492,7 @@ scenery_element_position_init(
         heights.height_center,
         scene_z * WORLD_TILE_SIZE + 64 * size_z,
         yaw % 2048);
+#endif
 }
 
 static void

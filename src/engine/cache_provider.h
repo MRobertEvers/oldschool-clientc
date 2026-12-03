@@ -438,6 +438,12 @@ struct CacheProvider
 
     /** The instance's cache budgets (struct CacheProviderBudgets). */
     struct CacheProviderBudgets budgets;
+    /** The largest texture a load bakes, in texels a side: 128, or 64 for the
+     *  reference's low-memory mode (Pix3D.lowMemory: every texture at 64x64,
+     *  a quarter of the bytes; a 128 texture is sampled down, and the renderer
+     *  takes its u/v shift per texture). 64 only under RevConfig [memory]
+     *  lowmem=1; 0 = 128. */
+    int texture_size_max;
     /** derived_clock at the last CacheProvider_BudgetMark: an entry whose
      *  last_used is above it is held against an insert's eviction. */
     uint64_t budget_mark;

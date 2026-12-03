@@ -390,8 +390,8 @@ scenery_debug_name(
         scenery->grid_position.z,
         world->_base_tile_x + scenery->grid_position.x,
         world->_base_tile_z + scenery->grid_position.z,
-        scenery->debug.draw_size_x,
-        scenery->debug.draw_size_z);
+        scenery->draw_size_x,
+        scenery->draw_size_z);
     return buf;
 }
 
@@ -413,6 +413,7 @@ scenery_debug_name(
  * the hover line, which is the whole ask. Clicking: the pick dispatch switches
  * on kind alone, so this walks to the tile the loc claims — the same thing
  * "Walk here" does, and a direct check of the claim. */
+#if TORIRS_LOC_PROVENANCE
 /* Rotate a model-local AABB by the element's draw yaw, in place.
  *
  * Needed because a loc's angle reaches the geometry by one of two routes. A
@@ -601,18 +602,19 @@ add_scenery_debug_row(
         scenery->angle,
         dbg->draw_x,
         dbg->draw_z,
-        (dbg->draw_x - 64 * dbg->draw_size_x) >> 7,
-        (dbg->draw_z - 64 * dbg->draw_size_z) >> 7,
+        (dbg->draw_x - 64 * scenery->draw_size_x) >> 7,
+        (dbg->draw_z - 64 * scenery->draw_size_z) >> 7,
         dbg->draw_yaw,
         dbg->config_size_x,
         dbg->config_size_z,
-        dbg->draw_size_x,
-        dbg->draw_size_z,
+        scenery->draw_size_x,
+        scenery->draw_size_z,
         scenery->size_x,
         scenery->size_z,
         scenery->element_id);
     UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_WALK, -1, pick);
 }
+#endif /* TORIRS_LOC_PROVENANCE: the provenance rows */
 
 /* The map editor SELECT tool's row label: which LAYER a loc occupies, since
  * that (not the loc's own name) is what a tile-tool session cares about --
@@ -683,8 +685,10 @@ add_scenery_rows(
             REVCONFIG_MINIMENU_TGT_LOC) )
         return;
 
+#if TORIRS_LOC_PROVENANCE
     if( WorldEntity_SceneryDebugEnabled() )
         add_scenery_debug_row(menu, world, scenery);
+#endif
 
     for( int i = 4; i >= 0 && !hide_ops; i-- )
     {

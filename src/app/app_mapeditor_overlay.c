@@ -748,8 +748,8 @@ app_overlay_build_editor_ghosts(struct App* app)
             int const idx = World_SceneryFindAt(app->world, sx, sz, ref->level, ref->shape);
             struct WorldEntity_Scenery* other =
                 idx >= 0 ? World_EntityPoolGet(&app->world->entities.scenery, idx) : NULL;
-            int const size_x = other && other->debug.draw_size_x > 0 ? other->debug.draw_size_x : 1;
-            int const size_z = other && other->debug.draw_size_z > 0 ? other->debug.draw_size_z : 1;
+            int const size_x = other && other->draw_size_x > 0 ? other->draw_size_x : 1;
+            int const size_z = other && other->draw_size_z > 0 ? other->draw_size_z : 1;
             app_overlay_editor_block(
                 app, sx + dx, sz + dz, size_x, size_z, ref->level, APP_EDITOR_GHOST_COLOR, APP_OUTLINE_FILL_TRANS);
         }

@@ -289,6 +289,11 @@ profile_merge_memory(
         dst->cache_map_squares = src->cache_map_squares;
         dst->has_cache_map_squares = 1;
     }
+    if( src->has_lowmem )
+    {
+        dst->lowmem = src->lowmem;
+        dst->has_lowmem = 1;
+    }
 }
 
 void
@@ -298,7 +303,7 @@ RevConfigProfile_RequireMemory(
     char const* cache_ini)
 {
     struct RevConfigMemoryItem const* memory;
-    char const* missing[12];
+    char const* missing[13];
     int count = 0;
 
     assert(profile);
@@ -327,6 +332,8 @@ RevConfigProfile_RequireMemory(
         missing[count++] = "cache_sprites";
     if( !memory->has_cache_map_squares )
         missing[count++] = "cache_map_squares";
+    if( !memory->has_lowmem )
+        missing[count++] = "lowmem";
     if( count == 0 )
         return;
     for( int i = 0; i < count; i++ )

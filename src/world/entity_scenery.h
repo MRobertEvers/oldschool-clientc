@@ -4,7 +4,26 @@
 #include "entity_facets.h"
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdlib.h>
+
+/*
+ * TORIRS_LOC_PROVENANCE: whether a scenery placement carries its provenance
+ * record (WorldEntity_SceneryDebug, 80 bytes at 32-bit) and the build fills it
+ * (a vertex-extent scan per placement). Debug is explicitly enabled and free
+ * when off (owner, 2026-12-03): on in a debug build, off in an OPT=1 one unless
+ * the make line says -DTORIRS_LOC_PROVENANCE=1. Off, the field does not exist
+ * and TORIRS_LOC_DEBUG has nothing to show (WorldEntity_SceneryDebugEnabled is
+ * false). The footprint the geometry was placed over is not debug -- the frame
+ * and the tools read it -- and lives on the entity (draw_size_x/z).
+ */
+#ifndef TORIRS_LOC_PROVENANCE
+#if defined(NDEBUG)
+#define TORIRS_LOC_PROVENANCE 0
+#else
+#define TORIRS_LOC_PROVENANCE 1
+#endif
+#endif
 
 /**
  * Placement provenance for one loc instance — diagnostic only.
@@ -42,10 +61,6 @@ struct WorldEntity_SceneryDebug
      *  render nor the draw footprint). */
     int config_size_x;
     int config_size_z;
-    /** Footprint the geometry was actually positioned and painter-registered
-     *  over — 1x1 for every shape except centrepieces. */
-    int draw_size_x;
-    int draw_size_z;
     /** Scene element world position after placement (1/128 tile units), i.e.
      *  where the model really draws. Placement centres the model over its draw
      *  footprint, so the anchor tile is `(draw_x - 64 * draw_size_x) >> 7`, not
@@ -233,8 +248,15 @@ struct WorldEntity_Scenery
      *  puddle draws as scenery and can sort in front of a large NPC standing
      *  over it. */
     int painter_ground_decor;
+    /** Footprint the geometry was actually positioned and painter-registered
+     *  over -- 1x1 for every shape except centrepieces. The frame's anchor tile
+     *  and the tools read it, so it is placement data, not debug. */
+    uint8_t draw_size_x;
+    uint8_t draw_size_z;
+#if TORIRS_LOC_PROVENANCE
     /** Placement provenance for the TORIRS_LOC_DEBUG hover readout. */
     struct WorldEntity_SceneryDebug debug;
+#endif
 };
 
 #endif

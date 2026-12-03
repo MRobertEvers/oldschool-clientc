@@ -1916,8 +1916,8 @@ emit:
          * against `slot` on every even-footprint loc in the scene. Back the
          * footprint out so `tile` and `slot` are directly comparable and only
          * differ when something is actually wrong. */
-        (el->world_position.x - 64 * scenery->debug.draw_size_x) >> 7,
-        (el->world_position.z - 64 * scenery->debug.draw_size_z) >> 7,
+        (el->world_position.x - 64 * scenery->draw_size_x) >> 7,
+        (el->world_position.z - 64 * scenery->draw_size_z) >> 7,
         scenery->grid_position.x,
         scenery->grid_position.z,
         scenery->grid_position.level);
@@ -2701,7 +2701,7 @@ try_emit_world_draw_model(
                                 frame->painters_index - 1,
                                 sc->loc_id, sc->grid_position.x, sc->grid_position.z,
                                 sc->grid_position.level,
-                                sc->debug.draw_size_x, sc->debug.draw_size_z);
+                                sc->draw_size_x, sc->draw_size_z);
                     else
                     {
                         /* Everything that is not baked scenery: npcs, players,

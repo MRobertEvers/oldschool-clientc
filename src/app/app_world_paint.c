@@ -754,8 +754,8 @@ app_world_paint(struct App* app)
                     sc->grid_position.x,
                     sc->grid_position.z,
                     sc->grid_position.level,
-                    sc->debug.draw_size_x,
-                    sc->debug.draw_size_z);
+                    sc->draw_size_x,
+                    sc->draw_size_z);
             }
         }
     }

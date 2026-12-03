@@ -17,6 +17,10 @@ static bool g_scenery_tools_active = false;
 bool
 WorldEntity_SceneryDebugEnabled(void)
 {
+#if !TORIRS_LOC_PROVENANCE
+    /* Compiled out (entity_scenery.h): there is no record to show. */
+    return false;
+#endif
     if( g_scenery_debug_env < 0 )
         g_scenery_debug_env = getenv("TORIRS_LOC_DEBUG") != NULL;
     return g_scenery_debug_env != 0;

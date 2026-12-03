@@ -769,6 +769,8 @@ App_Init(
         budgets.sprite_keep = (size_t)app->revconfig_profile.memory.cache_sprites;
         budgets.map_square_keep = (size_t)app->revconfig_profile.memory.cache_map_squares;
         CacheProvider_SetBudgets(app->provider, &budgets);
+        /* The reference's low-memory mode halves textures to 64x64. */
+        app->provider->texture_size_max = app->revconfig_profile.memory.lowmem ? 64 : 128;
     }
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
     CacheProvider_SetComputeQueue(app->provider, app->background_runner.queue);
