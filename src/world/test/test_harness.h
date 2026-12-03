@@ -135,6 +135,7 @@ void test_spotanim(void);
 void test_spotanim_immediate_activation(void);
 void test_spotanim_catchup_activation(void);
 void test_scenery(void);
+void test_scene_wire_reslots_scenery(void);
 void test_scenery_placement_ops(void);
 void test_obj_stack_count_at(void);
 void test_bridge_levels(void);

@@ -16,6 +16,8 @@
 
 #include "toridraw_wire.h"
 
+#include <stdint.h>
+
 struct World;
 struct ToriRS_Location;
 
@@ -49,5 +51,42 @@ World_WireSceneGet(
     WorldWire_RemapFn remap,
     WorldWire_SoundIdsFn sound_ids,
     void* userdata);
+
+/*
+ * What a built scene holds, counted and checksummed: the game thread's view of
+ * a world after a swap, for a log line, the page's black box (world_swap) and
+ * a test to compare a threaded World with an inline one of the same zone.
+ * Every checksum is of the scene-built tables the wire carries; the scenery's
+ * is order-free (its slots are element indices, which differ between scenes).
+ * `scenery_pickable`: live entities World_SceneryGetByElementId finds by their
+ * own element (a pick reaches them); `minimap_ground`: tiles of any level with
+ * a ground colour (an underlay or a coloured overlay) -- 0 is a black minimap.
+ */
+struct World_SceneSummary
+{
+    int scenery;
+    int scenery_pickable;
+    int scenery_interactive;
+    int terrain;
+    int minimap_ground;
+    int minimap_underlay;
+    int minimap_walls;
+    int minimap_locs;
+    int mapfuncs;
+    int mapscenes;
+    int area_sounds;
+    uint32_t sum_scenery;
+    uint32_t sum_heights;
+    uint32_t sum_collision;
+    uint32_t sum_tile_flags;
+    uint32_t sum_obj_raise;
+    uint32_t sum_minimap;
+    uint32_t sum_icons;
+};
+
+void
+World_SceneSummaryOf(
+    struct World* world,
+    struct World_SceneSummary* out);
 
 #endif

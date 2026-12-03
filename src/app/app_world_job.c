@@ -2955,6 +2955,35 @@ app_world_job_commit(struct App* app)
             job->report.seqs,
             job->prep_frames,
             ToriDraw_SceneBatchStagingSupported(app->scene));
+    /*
+     * What the world now drawn holds, said once a rebuild: a threaded swap
+     * once committed a world with a black minimap (minimap_ground 0) and no
+     * scenery a click could pick (scenery_pickable 0) for every frame after
+     * it, and nothing said so (logs/taskq/painter_nocopy/WEB_MINIMAP_BLACK.md).
+     * stderr, and the page's black box as world_swap.
+     */
+    {
+        struct World_SceneSummary sum;
+
+        World_SceneSummaryOf(app->world, &sum);
+        TORIRS_REPORT(
+            "world_swap: zone=%d,%d impl=%s mode=%s scenery=%d pickable=%d interactive=%d terrain=%d "
+            "minimap_ground=%d minimap_underlay=%d minimap_walls=%d minimap_locs=%d mapfuncs=%d mapscenes=%d "
+            "sounds=%d sums=%08x,%08x,%08x,%08x,%08x,%08x,%08x\n",
+            job->zone_x, job->zone_z, job->threaded ? "threaded" : "inline", swapped ? "swap" : "in_place",
+            sum.scenery, sum.scenery_pickable, sum.scenery_interactive, sum.terrain, sum.minimap_ground,
+            sum.minimap_underlay, sum.minimap_walls, sum.minimap_locs, sum.mapfuncs, sum.mapscenes, sum.area_sounds,
+            sum.sum_scenery, sum.sum_heights, sum.sum_collision, sum.sum_tile_flags, sum.sum_obj_raise, sum.sum_minimap,
+            sum.sum_icons);
+        ToriPlatformWeb_Telemetry(
+            "world_swap",
+            "{\"zone\":\"%d,%d\",\"threaded\":%d,\"swapped\":%d,\"scenery\":%d,\"pickable\":%d,"
+            "\"interactive\":%d,\"minimap_ground\":%d,\"minimap_underlay\":%d,\"minimap_walls\":%d,"
+            "\"sum_minimap\":\"%08x\",\"sum_scenery\":\"%08x\"}",
+            job->zone_x, job->zone_z, job->threaded ? 1 : 0, swapped ? 1 : 0, sum.scenery, sum.scenery_pickable,
+            sum.scenery_interactive, sum.minimap_ground, sum.minimap_underlay, sum.minimap_walls, sum.sum_minimap,
+            sum.sum_scenery);
+    }
     /* The rebuild of the root view has finished, its finish included. */
     app_world_job_end(app, 1);
     app_rebuild_rig_ended(app, 1);

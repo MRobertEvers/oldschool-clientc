@@ -5645,9 +5645,9 @@ test-world: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/entity_registry.c world/world_pickset.c world/world.c world/world_cycle.c \
 		engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
 		engine/world_builder/minimap.c painters/painters.c painters/scene_occluders.c \
-		features/features.c \
+		features/features.c world/world_wire.c painters/painters_wire.c \
 		world/test/world_test_unit.c world/test/world_test_sim.c \
-		world/test/world_test_route.c world/test/world_test_main.c \
+		world/test/world_test_route.c world/test/world_test_wire.c world/test/world_test_main.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/world_test
 
