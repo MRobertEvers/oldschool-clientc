@@ -2378,6 +2378,43 @@ lua_drive_cheat(struct lua_State* L)
     return PluginDrive_PushResult(L, result, NULL);
 }
 
+/*
+ * api_drive.settings_var(kind, id, value) -> ok | refused | unsupported
+ *
+ * Write a var in the client and mirror it as an All Settings row's write
+ * would be: the client's copy first (VarPManager_*Optimistic, as the panel's
+ * POP_VARBIT / POP_VAR does), then the TORIRS_CONTROL_SETTINGS_VAR the frame's
+ * flush sends. `kind` is "varbit" or "varp". What a modified client could
+ * send: the server decides (ToriRSServer_SettingsVarWrite) and, on a refusal,
+ * sends its own value back over the client's copy. Scriptrun binds the same
+ * name (torirs_server_scriptrun.c d_settings_var).
+ */
+static int
+lua_drive_settings_var(struct lua_State* L)
+{
+    char const* kind = PluginDrive_ArgString(L, 1);
+    int const id = (int)luaL_checkinteger(L, 2);
+    int const value = (int)luaL_checkinteger(L, 3);
+    int mirror_kind;
+
+    if( !g_host.app )
+        return PluginDrive_PushResult(L, DRIVE_UNSUPPORTED, NULL);
+    if( strcmp(kind, "varbit") == 0 )
+        mirror_kind = RS_CS2_SETTINGS_MIRROR_VARBIT;
+    else if( strcmp(kind, "varp") == 0 )
+        mirror_kind = RS_CS2_SETTINGS_MIRROR_VARP;
+    else
+        return PluginDrive_PushResult(L, DRIVE_REFUSED, "kind is varbit or varp");
+    if( id < 0 )
+        return PluginDrive_PushResult(L, DRIVE_REFUSED, "id is a var id");
+    if( mirror_kind == RS_CS2_SETTINGS_MIRROR_VARBIT )
+        VarPManager_SetVarbitOptimistic(&g_host.app->varps, id, value);
+    else
+        VarPManager_SetVarpOptimistic(&g_host.app->varps, id, value);
+    RS_CS2Host_QueueSettingsMirror(&g_host.app->host, mirror_kind, id, value);
+    return PluginDrive_PushResult(L, DRIVE_OK, NULL);
+}
+
 static int
 lua_drive_ledger(struct lua_State* L)
 {
@@ -4505,6 +4542,7 @@ static struct LuaFn const LUA_DRIVE_CORE_FNS[] = {
     {"symbol", lua_drive_symbol},
     {"symbol_name", lua_drive_symbol_name},
     {"cheat", lua_drive_cheat},
+    {"settings_var", lua_drive_settings_var},
     {"ledger", lua_drive_ledger},
     {"report", lua_drive_report},
     {"finish", lua_drive_finish},

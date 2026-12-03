@@ -8,6 +8,7 @@
  */
 
 #include "app/app_internal.h"
+#include "net/torirs_control.h"
 
 /* Private to this unit, declared up front so definition order is free. */
 static void
@@ -103,31 +104,44 @@ App_RunClientScript(
 /* Input-driven host effects are drained at the frame's CS2 fixed point.
  * They do not consume simulation time: a close or amount response must not
  * remain queued until a later boat command when the test clock is paused. */
-/* Settings writes settle with the click, including while simulation is paused. */
+/* Settings writes settle with the click, including while simulation is paused.
+ *
+ * Each goes as TORIRS_CONTROL_SETTINGS_VAR (rs_cs2_host.h `settings_mirror_kind`
+ * says why a control frame). Held while the session cannot carry one yet --
+ * mid-login, mid-reconnect -- and sent when it can; dropped, with a line, where
+ * it never will: a server that is not ours, a replay. */
 int
 app_cs2_flush_settings_mirrors(struct App* app)
 {
     int sent = 0;
+    int kind;
+    int id;
+    int value;
+
+    assert(app);
     if( !app->net || app->net->state != TORIRS_NET_GAME )
         return 0;
+    while( RS_CS2Host_TakeSettingsMirror(&app->host, &kind, &id, &value) )
     {
-        int mirror_varbit;
-        int mirror_value;
-        while( RS_CS2Host_TakeSettingsMirror(&app->host, &mirror_varbit, &mirror_value) )
-        {
-            char cmd[64];
+        uint8_t payload[TORIRS_CONTROL_SETTINGS_VAR_BYTES];
 
-            snprintf(cmd, sizeof(cmd), "setting %d %d", mirror_varbit, mirror_value);
-            if( !App_SendCommand(app, cmd) )
-            {
-                RS_CS2Host_QueueSettingsMirror(&app->host, mirror_varbit, mirror_value);
-                break;
-            }
-            sent = 1;
-            if( getenv("TORIRS_SETTINGS_DEBUG") )
-                TORIRS_LOG(
-                    "settings: mirror varbit %d = %d -> server\n", mirror_varbit, mirror_value);
+        if( !App_ControlOnline(app) )
+        {
+            TORIRS_LOG("settings: %s %d = %d stays in this client: the session carries no "
+                       "ToriRS control frames\n",
+                       kind == RS_CS2_SETTINGS_MIRROR_VARP ? "varp" : "varbit", id, value);
+            continue;
         }
+        torirs_control_put_u32(payload, (uint32_t)(kind == RS_CS2_SETTINGS_MIRROR_VARP
+                                                       ? TORIRS_CONTROL_SETTINGS_VARP
+                                                       : TORIRS_CONTROL_SETTINGS_VARBIT));
+        torirs_control_put_u32(payload + 4, (uint32_t)id);
+        torirs_control_put_u32(payload + 8, (uint32_t)value);
+        App_SendControl(app, TORIRS_CONTROL_SETTINGS_VAR, payload, (int)sizeof(payload));
+        sent = 1;
+        if( getenv("TORIRS_SETTINGS_DEBUG") )
+            TORIRS_LOG("settings: mirror %s %d = %d -> server\n",
+                       kind == RS_CS2_SETTINGS_MIRROR_VARP ? "varp" : "varbit", id, value);
     }
 
     return sent;

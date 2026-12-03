@@ -969,6 +969,24 @@ void
 app_client_triggers_refire(struct App* app);
 
 
+/* ---- app_net.c: the ToriRS control escape, client to server ---- */
+
+/* Whether this session may carry a client control frame (net/torirs_control.h):
+ * in the game, on a revision whose login carried the ToriRS flag (opcode_smart2,
+ * not plaintext), never on a replay. A server that is not ours never gets one. */
+bool
+App_ControlOnline(struct App const* app);
+
+/* One client control frame, `type` with `len` payload bytes (at most
+ * TORIRS_CONTROL_CLIENT_PAYLOAD_MAX), through the cipher. Asserts
+ * App_ControlOnline: the caller asks first. */
+void
+App_SendControl(
+    struct App* app,
+    int type,
+    uint8_t const* payload,
+    int len);
+
 /* ---- app_cs2_flush.c ---- */
 int
 app_cs2_flush_settings_mirrors(struct App* app);

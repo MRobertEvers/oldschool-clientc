@@ -5,7 +5,8 @@
 -- account the setting with its keys, and ~settings_esc_close_default gives a
 -- save from before the default (it holds 0 only because nothing wrote it) the
 -- setting ONCE, marked by %varp9857_keybinding_esc_default; the player's own
--- later 0 -- the All Settings toggle mirrors as `::setting 4681 0` -- is kept.
+-- later 0 -- the All Settings toggle's write, which `::setting 4681 0` makes
+-- through the same door (ToriRSServer_SettingsVarWrite) -- is kept.
 -- Server-side only: runs under scriptrun and on the live client alike.
 --
 --     torirsserver --scriptrun test/quests/esc_close_default.lua ...

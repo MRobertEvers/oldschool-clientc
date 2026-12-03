@@ -224,7 +224,29 @@ enum TorirsControlType
      * Payload `u32 option, u32 value`. Answered by SETTING_VERDICT.
      */
     TORIRS_CONTROL_SETTING_REQUEST = 10,
+
+    /**
+     * Client -> server: an All Settings row wrote this var in the client.
+     * Payload `u32 kind, u32 id, u32 value`: kind TORIRS_CONTROL_SETTINGS_VARBIT
+     * or TORIRS_CONTROL_SETTINGS_VARP, the var's id, its new value (an int32).
+     *
+     * Not a Jagex packet and not a stand-in for one. Jagex's client sends the
+     * row's click, IF_BUTTONX settings:settings_clickzone with sub = the row's
+     * index in the panel (per tab, or over every tab while searching; RSProx
+     * index 4632 [118] sub 505 = row 343), and Jagex's SERVER applies the row
+     * again: the panel's own POP_VARBIT writes the client's copy and sends
+     * nothing (rev-239 deob Statics.method11984). This server does not apply
+     * rows from that click; it takes the client's write instead, and lets it
+     * through only for a var an All Settings row writes, with a value that row
+     * writes (content's settings_player_vars.enum, generated from the cache's
+     * apply hubs). The client's queue: rs_cs2_host.h `settings_mirror_id`.
+     */
+    TORIRS_CONTROL_SETTINGS_VAR = 11,
 };
+
+/** TORIRS_CONTROL_SETTINGS_VAR's kinds. */
+#define TORIRS_CONTROL_SETTINGS_VARBIT 0
+#define TORIRS_CONTROL_SETTINGS_VARP 1
 
 /** Below this device score (tenths: 5.0) the server locks the device. */
 #define TORIRS_DEVICE_LOW_SCORE_X10 50
@@ -235,6 +257,7 @@ enum TorirsControlType
 #define TORIRS_CONTROL_SETTING_VERDICT_BYTES 12
 #define TORIRS_CONTROL_DEVICE_REPORT_BYTES 4
 #define TORIRS_CONTROL_SETTING_REQUEST_BYTES 8
+#define TORIRS_CONTROL_SETTINGS_VAR_BYTES 12
 
 /** Room for a replay name, its NUL included (a name is at most 12 characters;
  *  the room is the scrubber's). */
@@ -293,6 +316,8 @@ torirs_control_type_name(int type)
         return "DEVICE_REPORT";
     if( type == TORIRS_CONTROL_SETTING_REQUEST )
         return "SETTING_REQUEST";
+    if( type == TORIRS_CONTROL_SETTINGS_VAR )
+        return "SETTINGS_VAR";
     return "?";
 }
 

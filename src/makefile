@@ -8024,7 +8024,13 @@ check-content-audits: check-crystal-set-contract check-agility-xp check-winterto
 # checked-in enum or manifest is stale. These are the only checks
 # torirsserver-scripts (and so every launch) runs.
 .PHONY: check-content-staleness
-check-content-staleness: check-clan-crystals check-konar-locations check-chompy-hats check-krystilia-tasks check-agility-shortcuts check-spellbooks check-corpbane check-godwars-manifest check-quest-combat-manifest
+check-content-staleness: check-clan-crystals check-konar-locations check-chompy-hats check-krystilia-tasks check-agility-shortcuts check-spellbooks check-corpbane check-godwars-manifest check-quest-combat-manifest check-settings-player-vars
+
+# The All Settings vars a player may write (ToriRSServer_SettingsVarWrite), and
+# their carrier varps saved and sent: in step with the cache's own rows and hubs.
+.PHONY: check-settings-player-vars
+check-settings-player-vars:
+	@cd $(REPO_ROOT) && python3 tools/settings/gen_settings_player_vars.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 # The content contracts: wiki agreement, coverage and authoring-rule sweeps.
 # Tests, not staleness, so they no longer gate a script build; they run here
