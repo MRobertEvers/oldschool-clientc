@@ -620,6 +620,10 @@ app_world_stage_heap_fits(
     *out_in_use = 0u;
     *out_need = 0u;
     *out_cap = reservation;
+    /* [memory] world_stage_mb=0: no stage fits, whatever the caps below say
+     * -- every path that asks this builds in place. */
+    if( app->revconfig_profile.memory.world_stage_mb == 0 )
+        return 0;
     if( record_bytes == 0u || estimate <= 0 )
         return 1;
     ToriDraw_SceneStageGpu(app->scene, &gpu_in_use, &gpu_cap);
@@ -1474,6 +1478,16 @@ app_world_rebuild_stage_fits(
         g_world_job_in_place_next = 0;
         return 0;
     }
+    /* The revision's word first: [memory] world_stage_mb=0 never holds a
+     * second scene beside the first (a 64 MB client: a staged region doubled
+     * the scene group). Any other value leaves it to the renderer's, the
+     * device's and the page's caps below (app_world_stage_heap_fits). */
+    if( app->revconfig_profile.memory.world_stage_mb == 0 )
+    {
+        TORIRS_LOG("world_job: zone %d,%d built in place: [memory] world_stage_mb=0\n",
+            job->zone_x, job->zone_z);
+        return 0;
+    }
     if( !app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap) )
     {
         if( WorldBuilder_TimingOn() )
@@ -2271,6 +2285,15 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
         g_world_job_in_place_next = 0;
         ToriPlatformWeb_Telemetry(
             "world_job_stage", "{\"zone_x\":%d,\"zone_z\":%d,\"in_place\":\"recovery\"}", job->zone_x, job->zone_z);
+        app_world_job_mark_crowded(app);
+        return;
+    }
+    /* [memory] world_stage_mb=0: never a second scene beside the first, as
+     * app_world_rebuild_stage_fits decides for the worker's build. */
+    if( app->revconfig_profile.memory.world_stage_mb == 0 )
+    {
+        TORIRS_LOG("world_job: zone %d,%d built in place: [memory] world_stage_mb=0\n",
+            job->zone_x, job->zone_z);
         app_world_job_mark_crowded(app);
         return;
     }

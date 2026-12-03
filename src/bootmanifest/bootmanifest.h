@@ -269,6 +269,9 @@ struct BootManifestDebugHotkey
     char action[BOOTMANIFEST_DEBUG_NAME_CAP];
 };
 
+/** `[ui:boot] plugins=none`: the plugin layer fully off (APP_PLUGINS_NONE). */
+#define BOOTMANIFEST_PLUGINS_NONE APP_PLUGINS_NONE
+
 struct BootManifest
 {
     /* [client:args]: lower-priority command-line layer, in file order. */
@@ -547,7 +550,12 @@ struct BootManifest
      *  is timing that opinion as if it were the renderer's cost. It does not
      *  hold still either: the base frame and the plugin's layout each mount, so
      *  the chrome is torn down and rebuilt on a cycle and the client visibly
-     *  flickers between the two. */
+     *  flickers between the two.
+     *
+     *  `none` (BOOTMANIFEST_PLUGINS_NONE) is the layer FULLY off: no plugin is
+     *  registered, the client's own nxt-* builtins included, and the platform
+     *  is never asked to mount the plugin chrome. What a client on a 64 MB
+     *  budget runs with. */
     int plugins;
     /* `clienttype = N` -- what the CLIENTTYPE clientscript opcode answers;
      * 0 = unset (the revconfig profile's value, else the platform default).

@@ -978,8 +978,12 @@ bm_set_kv(
         }
         if( strcmp(key, "plugins") == 0 )
         {
-            /* Tri-state, like hidpi above and for the same reason. */
-            bm->plugins = atoi(value) != 0 ? 1 : -1;
+            /* Tri-state, like hidpi above and for the same reason -- and
+             * `none`, the plugin layer fully off (BOOTMANIFEST_PLUGINS_NONE). */
+            if( strcmp(value, "none") == 0 )
+                bm->plugins = BOOTMANIFEST_PLUGINS_NONE;
+            else
+                bm->plugins = atoi(value) != 0 ? 1 : -1;
             return;
         }
         if( strcmp(key, "clienttype") == 0 )

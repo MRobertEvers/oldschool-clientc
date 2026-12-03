@@ -482,6 +482,43 @@ MainSim_BeforeInput(struct MainHost* host)
  * that turn each on. Nothing sets the environment while the client runs, so
  * MainSim_InjectBoot reads it once: an ordinary run steps an empty list.
  */
+/*
+ * TORIRS_MEM_DUMP_FRAMES="f1,f2,...": ToriMem's group tree and every large
+ * group's allocation sites (ToriMem_DumpSites; run with TORIRS_MEM_SITES=1 to
+ * name them) on stderr at each listed main-loop frame. What a memory budget
+ * is spent on, at the moments a session's script says it peaks: a dump at exit
+ * shows only what was left.
+ */
+static void
+main_sim_mem_dump(struct MainHost* host)
+{
+    static char const* cursor = NULL;
+    static int init = 0;
+
+    assert(host);
+    if( !init )
+    {
+        init = 1;
+        cursor = getenv("TORIRS_MEM_DUMP_FRAMES");
+    }
+    while( cursor && *cursor )
+    {
+        char* end = NULL;
+        long const at = strtol(cursor, &end, 0);
+        if( end == cursor )
+        {
+            cursor = NULL;
+            break;
+        }
+        if( host->harness.frame_count < at )
+            break;
+        fprintf(stderr, "torimem-dump: frame %ld\n", host->harness.frame_count);
+        ToriMem_DumpTree(stderr);
+        ToriMem_DumpSites(stderr, (intptr_t)256 * 1024);
+        cursor = *end == ',' ? end + 1 : end;
+    }
+}
+
 struct MainSimKnob
 {
     /* Any of these set turns the knob on; NULL-terminated. */
@@ -515,6 +552,7 @@ static struct MainSimKnob const main_sim_knobs[] = {
     { { "TORIRS_SIM_MOVE_AT" }, MainSim_MoveAt },
     { { "TORIRS_SIM_RESIZE" }, MainSim_Resize },
     { { "TORIRS_SIM_WINDOW" }, MainSim_Window },
+    { { "TORIRS_MEM_DUMP_FRAMES" }, main_sim_mem_dump },
 };
 
 void

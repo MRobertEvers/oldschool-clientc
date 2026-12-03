@@ -3267,4 +3267,14 @@ ToriDraw_SceneFrameEnd(struct ToriDraw_Scene* scene)
     scene->pending_pose_count = 0;
     scene->event_queue.count = 0;
     scene->event_queue.spent++;
+    /* A world load queues one event per element (~42,000 on a LostCity
+     * region: 4 MB at 32-bit), and the queue used to keep that capacity for
+     * the session while an ordinary frame queues a few dozen. Past
+     * TORIDRAW_SCENE_EVENT_QUEUE_KEEP it goes back; the next load regrows it. */
+    if( scene->event_queue.cap > TORIDRAW_SCENE_EVENT_QUEUE_KEEP )
+    {
+        TORIDRAW_FREE(scene->event_queue.events);
+        scene->event_queue.events = NULL;
+        scene->event_queue.cap = 0;
+    }
 }

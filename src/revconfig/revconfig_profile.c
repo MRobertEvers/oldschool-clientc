@@ -259,6 +259,21 @@ profile_merge_memory(
         dst->archive_resident_mb = src->archive_resident_mb;
         dst->has_archive_resident_mb = 1;
     }
+    if( src->has_world_stage_mb )
+    {
+        dst->world_stage_mb = src->world_stage_mb;
+        dst->has_world_stage_mb = 1;
+    }
+    if( src->has_chrome_widgets )
+    {
+        dst->chrome_widgets = src->chrome_widgets;
+        dst->has_chrome_widgets = 1;
+    }
+    if( src->has_chrome_prims )
+    {
+        dst->chrome_prims = src->chrome_prims;
+        dst->has_chrome_prims = 1;
+    }
 }
 
 void
@@ -268,7 +283,7 @@ RevConfigProfile_RequireMemory(
     char const* cache_ini)
 {
     struct RevConfigMemoryItem const* memory;
-    char const* missing[6];
+    char const* missing[9];
     int count = 0;
 
     assert(profile);
@@ -285,6 +300,12 @@ RevConfigProfile_RequireMemory(
         missing[count++] = "archive_lru_mb";
     if( !memory->has_archive_resident_mb )
         missing[count++] = "archive_resident_mb";
+    if( !memory->has_world_stage_mb )
+        missing[count++] = "world_stage_mb";
+    if( !memory->has_chrome_widgets )
+        missing[count++] = "chrome_widgets";
+    if( !memory->has_chrome_prims )
+        missing[count++] = "chrome_prims";
     if( count == 0 )
         return;
     for( int i = 0; i < count; i++ )

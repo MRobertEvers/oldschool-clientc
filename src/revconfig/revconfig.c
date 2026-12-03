@@ -998,6 +998,12 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_ARCHIVE_LRU_MB";
     case RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB:
         return "RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB";
+    case RCFIELD_MEMORY_WORLD_STAGE_MB:
+        return "RCFIELD_MEMORY_WORLD_STAGE_MB";
+    case RCFIELD_MEMORY_CHROME_WIDGETS:
+        return "RCFIELD_MEMORY_CHROME_WIDGETS";
+    case RCFIELD_MEMORY_CHROME_PRIMS:
+        return "RCFIELD_MEMORY_CHROME_PRIMS";
     case RCFIELD_CAMERA_WHEEL_STEP:
         return "RCFIELD_CAMERA_WHEEL_STEP";
     case RCFIELD_CAMERA_ZOOM_CLOSEST:
@@ -2111,6 +2117,30 @@ memory_parse_mb(
     return 1;
 }
 
+/* A count or size that may be 0 (world_stage_mb=0 is "never"): 0..max. */
+static int
+memory_parse_count(
+    char const* key,
+    char const* value,
+    int max,
+    int* out_value,
+    uint8_t* out_has)
+{
+    int n;
+    assert(key);
+    assert(value);
+    assert(out_value);
+    assert(out_has);
+    if( !camera_parse_number(value, &n) || n < 0 || n > max )
+    {
+        TORIRS_ERR("revconfig: [memory] %s must be 0..%d, got '%s'\n", key, max, value);
+        return 0;
+    }
+    *out_value = n;
+    *out_has = 1;
+    return 1;
+}
+
 static void
 revconfig_item_apply_memory_field(
     struct RevConfigMemoryItem* memory,
@@ -2139,6 +2169,15 @@ revconfig_item_apply_memory_field(
             value,
             &memory->archive_resident_mb,
             &memory->has_archive_resident_mb);
+    else if( kind == RCFIELD_MEMORY_WORLD_STAGE_MB )
+        (void)memory_parse_count(
+            "world_stage_mb", value, 65536, &memory->world_stage_mb, &memory->has_world_stage_mb);
+    else if( kind == RCFIELD_MEMORY_CHROME_WIDGETS )
+        (void)memory_parse_count(
+            "chrome_widgets", value, 1 << 20, &memory->chrome_widgets, &memory->has_chrome_widgets);
+    else if( kind == RCFIELD_MEMORY_CHROME_PRIMS )
+        (void)memory_parse_count(
+            "chrome_prims", value, 1 << 20, &memory->chrome_prims, &memory->has_chrome_prims);
 }
 
 static void

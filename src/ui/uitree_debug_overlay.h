@@ -53,6 +53,7 @@
  * advances laid out here and the glyphs drawn there cannot disagree.
  */
 
+#include <stddef.h>
 #include <stdint.h>
 
 /*
@@ -2189,7 +2190,18 @@ struct ToriRSChrome
     int surface_h;
     struct ToriRSChromePanel panels[TORIRS_CHROME_MAX_PANELS];
     int panel_count;
-    struct ToriRSChromeWidget widgets[TORIRS_CHROME_MAX_WIDGETS];
+    /**
+     * The widget slots, `widget_capacity` of them, made by the first widget
+     * this chrome declares and freed by ToriRSChrome_Free. NULL until then: a
+     * chrome nothing ever declares into (the plugin window with plugins off)
+     * costs nothing. Made at full capacity, never grown, so a pointer into it
+     * stays good for the chrome's life. Through the storage hook when one is
+     * set (ToriRSChrome_SetStorage; the client's is ToriMem's UI group).
+     */
+    struct ToriRSChromeWidget* widgets;
+    /** Slots `widgets` holds, or will: 0 = TORIRS_CHROME_MAX_WIDGETS. Set
+     *  before the first declaration (ToriRSChrome_SetCapacity). */
+    int widget_capacity;
     struct ToriRSChromeSelectOption
         select_options[TORIRS_CHROME_SELECT_OPTIONS_MAX];
     int select_option_count;
@@ -2234,7 +2246,19 @@ struct ToriRSChrome
      * is actually reused.
      */
     int free_widget;
-    struct ToriRSChromePrim prims[TORIRS_CHROME_MAX_PRIMS];
+    /** The display list, `prim_capacity` entries, made by the first prim
+     *  built -- as `widgets`, never grown, freed by ToriRSChrome_Free. */
+    struct ToriRSChromePrim* prims;
+    /** 0 = TORIRS_CHROME_MAX_PRIMS. @see widget_capacity */
+    int prim_capacity;
+    /** The most prims one build has held: what a capacity has to cover
+     *  (ToriRSChrome_Usage). `widget_count` is the widgets' own high water. */
+    int prim_peak;
+    /** The hook `widgets` and `prims` are made and freed through; NULL fn =
+     *  the C library's (a test's chrome). @see ToriRSChrome_SetStorage */
+    void* (*storage_alloc)(size_t bytes, void* user);
+    void (*storage_free)(void* block, void* user);
+    void* storage_user;
     int prim_count;
     /** Where the overlay prims begin -- the open dropdown list, the colour
      *  popup, the tooltip, built after every panel -- so a presenter that
@@ -2592,6 +2616,43 @@ struct ToriRSChrome
 /** Zero the model, install the default theme and set scale 1. No allocation. */
 void
 ToriRSChrome_Init(struct ToriRSChrome* ui);
+
+/** Release what the chrome made (its widget slots and display list). A
+ *  deallocator: a chrome that never made them, or was never initialised past
+ *  a zero fill, is fine. ToriRSChrome_Init on a chrome that made them without
+ *  this first leaks them. */
+void
+ToriRSChrome_Free(struct ToriRSChrome* ui);
+
+/** How `widgets` and `prims` are made and freed. Before the first widget or
+ *  prim; the client points it at ToriMem (DevOverlay_Create,
+ *  PluginPanel_Create). Unset, the C library's calloc/free. */
+void
+ToriRSChrome_SetStorage(
+    struct ToriRSChrome* ui,
+    void* (*alloc_fn)(size_t bytes, void* user),
+    void (*free_fn)(void* block, void* user),
+    void* user);
+
+/** What this chrome has needed: widget slots ever handed out (the high
+ *  water; slots recycle), the most prims one build held, and the capacities
+ *  it was given. For sizing RevConfig [memory] chrome_widgets / chrome_prims. */
+void
+ToriRSChrome_Usage(
+    struct ToriRSChrome const* ui,
+    int* out_widgets,
+    int* out_widget_capacity,
+    int* out_prims,
+    int* out_prim_capacity);
+
+/** At most `widgets` widget slots and `prims` display-list entries (0 =
+ *  the TORIRS_CHROME_MAX_* default). Before the first of either is made; a
+ *  chrome that needs more overflows (`overflow`) as at the default cap. */
+void
+ToriRSChrome_SetCapacity(
+    struct ToriRSChrome* ui,
+    int widgets,
+    int prims);
 
 /**
  * Executor-only acknowledgement of every queued retained mutation.

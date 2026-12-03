@@ -86,7 +86,36 @@ struct WinBrowserExec
     char raw[WINBROWSER_RAW_MAX];
 };
 
-static struct WinBrowserExec g_winbrowser;
+/* Made by the executor's first callback -- the rail's first sync or the
+ * window's first begin -- not a static, and not by ToriRSChromeExec_Browser:
+ * the struct is ~31 MB (the command batch and the raw page buffer), and a
+ * client that never mounts the plugin chrome must not carry it. A static is
+ * committed with the image on Windows (private bytes) and is the module's
+ * memory on the web, used or not; the vtable is handed over at boot whether
+ * or not anyone opens the window. */
+static struct WinBrowserExec* g_winbrowser;
+/* What ToriRSChromeExec_Browser was given, for the state made later. */
+static struct PlatformWindow* g_winbrowser_platform;
+
+/* The executor's state, made on first use. `user` is the vtable's token
+ * (&g_winbrowser_platform): the state did not exist when it was handed out. */
+static struct WinBrowserExec*
+winbrowser_state(void* user)
+{
+    assert(user == (void*)&g_winbrowser_platform);
+    (void)user;
+    if( !g_winbrowser )
+    {
+        g_winbrowser = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*g_winbrowser));
+        assert(g_winbrowser);
+        g_winbrowser->platform = g_winbrowser_platform;
+        g_winbrowser->panel = -1;
+        g_winbrowser->preferred_width = WINBROWSER_PAGE_WIDTH;
+        for( int i = 0; i < TORIRS_CHROME_MAX_WIDGETS; i++ )
+            g_winbrowser->custom_panel[i] = -1;
+    }
+    return g_winbrowser;
+}
 
 static void json_free(struct WinBrowserJson* json)
 {
@@ -299,7 +328,7 @@ static int send_theme(struct WinBrowserExec* s)
 static int browser_rail_sync(
     void* user, struct ToriRSChromeRailSnapshot const* snapshot)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     struct WinBrowserJson json = { 0 };
     uint32_t old_page_generation;
     uint32_t new_page_generation;
@@ -366,7 +395,7 @@ static int browser_rail_sync(
 
 static int browser_rail_icon(void* user, struct ToriRSChromeRailIcon const* icon)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     struct WinBrowserJson json = { 0 };
     char key[64];
     char url[256] = "";
@@ -397,7 +426,7 @@ static int browser_rail_icon(void* user, struct ToriRSChromeRailIcon const* icon
 
 static int browser_begin(void* user)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     if( !s || !PlatformWindow_PluginBrowserEnsure(s->platform) ||
         PlatformWindow_PluginBrowserFailed(s->platform) )
         return 0;
@@ -495,7 +524,7 @@ static int send_batch(struct WinBrowserExec* s)
 
 static void browser_apply(void* user, struct ToriRSChromeCmd const* cmd)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     if( !s || !cmd || !s->open ) return;
     if( cmd->kind == TORIRS_CHROME_CMD_SYNC_BEGIN )
     {
@@ -621,7 +650,7 @@ static void browser_set_popout(struct WinBrowserExec* s, int out)
 
 static void browser_end(void* user)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     if( !s || !s->open ) return;
     /* Collapse takes the page down, and with it any window it was in. Not
      * through browser_set_popout: that would ask for the page width beside the
@@ -898,7 +927,7 @@ static void drain_messages(struct WinBrowserExec* s)
 
 static int browser_poll(void* user, struct ToriRSChromeIntent* out, int max)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     int queued;
     if( !s || !out || max <= 0 ) return 0;
     queued = ToriRSChromeMirror_Poll(&s->mirror, out, max);
@@ -910,7 +939,7 @@ static int browser_poll(void* user, struct ToriRSChromeIntent* out, int max)
 static int browser_rail_poll(
     void* user, struct ToriRSChromeRailIntent* out, int max)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     int count;
     if( !s || !out || max <= 0 ) return 0;
     drain_messages(s);
@@ -927,7 +956,7 @@ static int browser_rail_poll(
 static int browser_custom_present(
     void* user, struct ToriRSChromeCustomFrame const* frame)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     struct WinBrowserJson json = { 0 };
     uint32_t revision;
     char key[96];
@@ -987,7 +1016,7 @@ static void browser_collect_transport_loss(struct WinBrowserExec* s)
 
 static int browser_take_snapshot_request(void* user)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     int requested;
     if( !s ) return 0;
     browser_collect_transport_loss(s);
@@ -998,7 +1027,7 @@ static int browser_take_snapshot_request(void* user)
 
 static int browser_take_rail_snapshot_request(void* user)
 {
-    struct WinBrowserExec* s = user;
+    struct WinBrowserExec* s = winbrowser_state(user);
     int requested;
     if( !s ) return 0;
     browser_collect_transport_loss(s);
@@ -1010,9 +1039,12 @@ static int browser_take_rail_snapshot_request(void* user)
 void
 ToriRSChromeExec_BrowserShutdown(void)
 {
-    ToriMem_Free(ToriMem_Ui(), g_winbrowser.page_json);
-    g_winbrowser.page_json = NULL;
-    g_winbrowser.page_json_capacity = 0;
+    /* A deallocator: a client that never made the executor has none. */
+    if( !g_winbrowser )
+        return;
+    ToriMem_Free(ToriMem_Ui(), g_winbrowser->page_json);
+    ToriMem_Free(ToriMem_Ui(), g_winbrowser);
+    g_winbrowser = NULL;
 }
 
 struct ToriRSChromeExec
@@ -1020,14 +1052,10 @@ ToriRSChromeExec_Browser(void* platform)
 {
     struct ToriRSChromeExec exec;
     memset(&exec, 0, sizeof(exec));
-    ToriMem_Free(ToriMem_Ui(), g_winbrowser.page_json);
-    memset(&g_winbrowser, 0, sizeof(g_winbrowser));
-    g_winbrowser.platform = (struct PlatformWindow*)platform;
-    g_winbrowser.panel = -1;
-    g_winbrowser.preferred_width = WINBROWSER_PAGE_WIDTH;
-    for( int i = 0; i < TORIRS_CHROME_MAX_WIDGETS; i++ )
-        g_winbrowser.custom_panel[i] = -1;
-    exec.user = &g_winbrowser;
+    /* A new executor starts from fresh state, made when it is first used. */
+    ToriRSChromeExec_BrowserShutdown();
+    g_winbrowser_platform = (struct PlatformWindow*)platform;
+    exec.user = &g_winbrowser_platform;
     exec.begin = browser_begin;
     exec.apply = browser_apply;
     exec.end = browser_end;

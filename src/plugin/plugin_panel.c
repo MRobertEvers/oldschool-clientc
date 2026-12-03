@@ -6,12 +6,30 @@
 #include <stdio.h>
 #include <string.h>
 
+static void*
+plugin_panel_storage_alloc(size_t bytes, void* user)
+{
+    return ToriMem_AllocAt((struct ToriMem_Group*)user, bytes, TORIMEM_SITE);
+}
+
+static void
+plugin_panel_storage_free(void* block, void* user)
+{
+    ToriMem_Free((struct ToriMem_Group*)user, block);
+}
+
 struct PluginPanel*
 PluginPanel_Create(void)
 {
     /* PLUGINS: the window's whole state; PluginPanel_Free releases it. */
     struct PluginPanel* panel = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*panel));
 
+    assert(panel);
+    /* The window's chrome makes its tables when the window first declares
+     * into it: a client that never opens the plugin window -- plugins=none --
+     * carries none of them. */
+    ToriRSChrome_SetStorage(
+        &panel->ui, plugin_panel_storage_alloc, plugin_panel_storage_free, ToriMem_Plugins());
     panel->panel = -1;
     return panel;
 }
@@ -21,6 +39,7 @@ PluginPanel_Free(struct PluginPanel* panel)
 {
     if( !panel )
         return;
+    ToriRSChrome_Free(&panel->ui);
     ToriMem_Free(ToriMem_Plugins(), panel->custom_pixels);
     panel->custom_pixels = NULL;
     panel->custom_pixel_capacity = 0;

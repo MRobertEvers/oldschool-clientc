@@ -1395,6 +1395,13 @@ app_debug_overlay_init(struct App* app);
 /** Release the side-apps and the developer overlay; last in App_Shutdown. */
 void
 app_debug_overlay_free(struct App* app);
+/* With TORIRS_MEM_STATS=1, one line of what chrome `ui` needed (widget slots,
+ * prims) against its capacity: the numbers RevConfig [memory] chrome_widgets
+ * and chrome_prims are sized from. app_debug_ui.c. */
+void
+App_ReportChromeUsage(
+    char const* name,
+    struct ToriRSChrome const* ui);
 
 /** The dev chrome's tick: the side-apps' keys and frame hooks of the early
  *  chrome point, then the chrome's display list. */

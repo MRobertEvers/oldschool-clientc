@@ -27,6 +27,7 @@
  */
 
 #include "plugin/porcelain/porcelain_internal.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -43,7 +44,10 @@
  * on_start, so `order` answers "who claimed first" without Porcelain having
  * to ask the host anything.
  */
-static struct Porcelain g_handles[PORCELAIN_HANDLES_MAX];
+/* One handle per plugin that opened one, made by Porcelain_Open and freed by
+ * Porcelain_Close: a handle is ~185 KB, and a client with plugins off opens
+ * none -- a static table of 32 was 5.8 MB of every image (no big statics). */
+static struct Porcelain* g_handles[PORCELAIN_HANDLES_MAX];
 static int g_handle_count;
 static struct PorcelainClaim g_claims[PORCELAIN_CLAIMS_MAX];
 
@@ -3703,8 +3707,8 @@ porcelain_flush_epoch(void)
          * full-tree resolve: the xp-drop path was paying fourteen a frame. */
         (void)widgets->revalidate(widgets->context, g_epoch_revalidate_ref);
         for( int i = 0; i < PORCELAIN_HANDLES_MAX; i++ )
-            if( g_handles[i].used && g_handles[i].fenced_epoch == g_epoch )
-                g_handles[i].counters.revalidates++;
+            if( g_handles[i] && g_handles[i]->fenced_epoch == g_epoch )
+                g_handles[i]->counters.revalidates++;
     }
     g_epoch_dirty = false;
     memset(&g_epoch_revalidate_ref, 0, sizeof(g_epoch_revalidate_ref));
@@ -3959,9 +3963,11 @@ Porcelain_Open(struct ToriRS_Api* api, struct ToriRS_PluginDef const* def, void*
     assert(def->id);
 
     for( int i = 0; i < PORCELAIN_HANDLES_MAX; i++ )
-        if( !g_handles[i].used )
+        if( !g_handles[i] )
         {
-            porcelain = &g_handles[i];
+            g_handles[i] = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*g_handles[i]));
+            assert(g_handles[i]);
+            porcelain = g_handles[i];
             break;
         }
     /* A handle table that is full is a build that registered more plugins
@@ -4001,7 +4007,10 @@ Porcelain_Close(struct Porcelain* porcelain)
     Porcelain_PanelClose(porcelain);
     /* Relinquish BEFORE the handle dies, so no claim outlives its owner. */
     Porcelain_ClaimDropAll(porcelain);
-    memset(porcelain, 0, sizeof(*porcelain));
+    for( int i = 0; i < PORCELAIN_HANDLES_MAX; i++ )
+        if( g_handles[i] == porcelain )
+            g_handles[i] = NULL;
+    ToriMem_Free(ToriMem_Plugins(), porcelain);
 }
 
 void
@@ -4089,7 +4098,11 @@ Porcelain_CountersReset(struct Porcelain* porcelain)
 void
 Porcelain_ResetForTesting(void)
 {
-    memset(g_handles, 0, sizeof(g_handles));
+    for( int i = 0; i < PORCELAIN_HANDLES_MAX; i++ )
+    {
+        ToriMem_Free(ToriMem_Plugins(), g_handles[i]);
+        g_handles[i] = NULL;
+    }
     memset(g_claims, 0, sizeof(g_claims));
     Porcelain_PanelResetForTesting();
     g_handle_count = 0;
@@ -4104,8 +4117,8 @@ Porcelain_HandleForTesting(char const* plugin_id)
 {
     assert(plugin_id);
     for( int i = 0; i < PORCELAIN_HANDLES_MAX; i++ )
-        if( g_handles[i].used && strcmp(g_handles[i].plugin_id, plugin_id) == 0 )
-            return &g_handles[i];
+        if( g_handles[i] && strcmp(g_handles[i]->plugin_id, plugin_id) == 0 )
+            return g_handles[i];
     /* Not an error: a test asks this of a plugin it may have chosen not to
      * register, and "no handle" is the answer that distinguishes a plugin
      * that never opened one from a plugin that opened one and filed nothing. */

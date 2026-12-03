@@ -789,6 +789,16 @@ ToriMem_Rollup(struct ToriMem_Rollup* out);
 void
 ToriMem_DumpTree(FILE* out);
 
+/** Every group holding `min_live` bytes or more, with its largest allocation
+ *  sites by live bytes (TORIRS_MEM_SITES=1, or a debug build, names them;
+ *  otherwise they fold into one "(run with ...)" row). For finding what a
+ *  budget is spent on: TORIRS_MEM_DUMP_FRAMES prints it at chosen frames. An
+ *  arena another thread owns is listed by its totals, not walked. */
+void
+ToriMem_DumpSites(
+    FILE* out,
+    intptr_t min_live);
+
 /** The same tree as one JSON object for the web page's black box:
  *  `{"path/to/group":[live_bytes,peak_bytes,folded_count],...}`, down to
  *  `max_depth` levels, leaving out nodes whose live bytes (with their

@@ -313,6 +313,9 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_WORKER_HEAP_MB,
     RCFIELD_MEMORY_ARCHIVE_LRU_MB,
     RCFIELD_MEMORY_ARCHIVE_RESIDENT_MB,
+    RCFIELD_MEMORY_WORLD_STAGE_MB,
+    RCFIELD_MEMORY_CHROME_WIDGETS,
+    RCFIELD_MEMORY_CHROME_PRIMS,
     RCFIELD_ROLE_MATCH,
     /* [role:…] derive=<fact>[(<argument>)] -- rides UITreeRoleTable.fallback
      * instead of a match= chain. @see revconfig_parse_role_derive. */
@@ -1733,12 +1736,29 @@ struct RevConfigMemoryItem
     /** INI: archive_resident_mb= -- the web executor's resident raw
      *  containers, compressed bytes (platform_web_io.js). */
     int archive_resident_mb;
+    /** INI: world_stage_mb= -- may a background rebuild hold a second scene
+     *  beside the drawn one (app_world_job.c)? 0 = never: every rebuild is
+     *  built in place behind the loading box, which is what a 64 MB client
+     *  needs (a staged LostCity region doubled the scene group). Any other
+     *  value leaves it to the renderer's, device's and page's caps; it is
+     *  stated in MB so a future per-revision cap needs no new key. */
+    int world_stage_mb;
+    /** INI: chrome_widgets= / chrome_prims= -- the in-canvas chrome's two
+     *  tables, made when it first declares a widget or builds a prim
+     *  (ToriRSChrome_SetCapacity): slots, not MB. A chrome that needs more
+     *  overflows as at the build's own cap (TORIRS_CHROME_MAX_*, which bounds
+     *  these). */
+    int chrome_widgets;
+    int chrome_prims;
     uint8_t has_heap_mb;
     uint8_t has_heap_mb_webgl1;
     uint8_t has_heap_mb_min;
     uint8_t has_worker_heap_mb;
     uint8_t has_archive_lru_mb;
     uint8_t has_archive_resident_mb;
+    uint8_t has_world_stage_mb;
+    uint8_t has_chrome_widgets;
+    uint8_t has_chrome_prims;
 };
 
 /* A revision has fourteen sidebar tabs at most so far; 32 leaves room without

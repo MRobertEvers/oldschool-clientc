@@ -247,6 +247,9 @@ MainBoot_Window(struct MainHost* host)
          * name, or one this build has no executor for, lands on the in-canvas
          * chrome -- which is what every lane without a native executor uses anyway.
          */
+        /* plugins=none: no plugin window, so no presentation for one -- the
+         * executor's vtable is not even made (App_Init set the flag). */
+        if( !host->app.plugins_none )
         {
             /* The manifest says which, the env var overrides it -- the same
              * precedence TORIRS_CHROME_THEME has over the theme beside it, and

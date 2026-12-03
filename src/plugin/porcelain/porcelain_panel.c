@@ -36,13 +36,16 @@
  */
 
 #include "plugin/porcelain/porcelain_internal.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stddef.h>
 #include <string.h>
 
 /* One pool for the process, claimed by Porcelain_Panel. @see PORCELAIN_PANELS_MAX */
-static struct PorcelainPanel g_panels[PORCELAIN_PANELS_MAX];
+/* One per plugin that registered a page, made at registration and freed at
+ * close (no big statics: a client with plugins off registers none). */
+static struct PorcelainPanel* g_panels[PORCELAIN_PANELS_MAX];
 
 /* ------------------------------------------------------------------------ */
 /* Row shape: what the host builds from, and what it can patch               */
@@ -558,9 +561,11 @@ Porcelain_Panel(struct Porcelain* porcelain, char const* icon_asset, int width, 
     assert(!porcelain->panel);
 
     for( int i = 0; i < PORCELAIN_PANELS_MAX; i++ )
-        if( !g_panels[i].used )
+        if( !g_panels[i] )
         {
-            panel = &g_panels[i];
+            g_panels[i] = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*g_panels[i]));
+            assert(g_panels[i]);
+            panel = g_panels[i];
             break;
         }
     /* A full table is a build with more panel plugins than the layer was
@@ -1115,14 +1120,21 @@ Porcelain_PanelClose(struct Porcelain* porcelain)
     assert(porcelain);
     if( !porcelain->panel )
         return;
-    memset(porcelain->panel, 0, sizeof(*porcelain->panel));
+    for( int i = 0; i < PORCELAIN_PANELS_MAX; i++ )
+        if( g_panels[i] == porcelain->panel )
+            g_panels[i] = NULL;
+    ToriMem_Free(ToriMem_Plugins(), porcelain->panel);
     porcelain->panel = NULL;
 }
 
 void
 Porcelain_PanelResetForTesting(void)
 {
-    memset(g_panels, 0, sizeof(g_panels));
+    for( int i = 0; i < PORCELAIN_PANELS_MAX; i++ )
+    {
+        ToriMem_Free(ToriMem_Plugins(), g_panels[i]);
+        g_panels[i] = NULL;
+    }
 }
 
 void

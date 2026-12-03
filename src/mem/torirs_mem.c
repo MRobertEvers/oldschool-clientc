@@ -918,9 +918,14 @@ struct site_tally
     intptr_t bytes;
 };
 
+/* 256: a library group's live bytes spread over hundreds of call sites (a
+ * model's dozen arrays each), and a tally that stops at 64 drops the tail the
+ * site dump is asked to explain. */
+#define REPORT_SITES_MAX 256
+
 struct report_ctx
 {
-    struct site_tally sites[64];
+    struct site_tally sites[REPORT_SITES_MAX];
     int n_sites;
     intptr_t blocks;
     intptr_t bytes;
@@ -944,7 +949,7 @@ tally(
             return;
         }
     }
-    if( r->n_sites < 64 )
+    if( r->n_sites < REPORT_SITES_MAX )
     {
         struct site_tally* s = &r->sites[r->n_sites++];
         s->file = file;
@@ -2779,6 +2784,72 @@ ToriMem_DumpTree(FILE* out)
     dump_print(out, nodes, n, -1, 0);
     spin_unlock(&s_registry_lock);
     free(nodes);
+}
+
+void
+ToriMem_DumpSites(
+    FILE* out,
+    intptr_t min_live)
+{
+    struct ToriMem_Group* groups[512];
+    int count = 0;
+
+    if( !out )
+        die("DumpSites to NULL", NULL);
+    /* Held for the whole walk, so no group ends under it; a group's own lock
+     * nests inside it, as ToriMem_TreeJson's does. */
+    spin_lock(&s_registry_lock);
+    for( struct ToriMem_Group* g = s_registry; g && count < 512; g = g->reg_next )
+    {
+        if( __atomic_load_n(&g->live_bytes, __ATOMIC_RELAXED) >= min_live )
+            groups[count++] = g;
+    }
+    for( int k = 0; k < count; k++ )
+    {
+        struct ToriMem_Group* g = groups[k];
+        /* Static: 64 sites is too much stack for a thread this may run on. */
+        static struct report_ctx r;
+        char path[256];
+        int walked = 1;
+
+        memset(&r, 0, sizeof(r));
+        if( group_uses_chunks(g) && g->owner_thread == THREAD_ID )
+            arena_walk(g, NULL, 0, tally_chunk_block, &r);
+        else if( group_uses_list(g) )
+        {
+            spin_lock(&g->lock);
+            for( struct ToriMem_Prefix* pre = g->list; pre; pre = pre->next )
+            {
+                struct ToriMem_Hdr* h = (struct ToriMem_Hdr*)((unsigned char*)pre + PREFIX_BYTES);
+                tally(&r, pre->file, pre->line, h->size);
+            }
+            spin_unlock(&g->lock);
+        }
+        else
+            walked = 0;
+        qsort(r.sites, (size_t)r.n_sites, sizeof(r.sites[0]), site_cmp);
+        group_path(g, path, sizeof(path));
+        fprintf(
+            out,
+            "torimem-sites: %s  live %ld  peak %ld  blocks %ld%s\n",
+            path,
+            (long)__atomic_load_n(&g->live_bytes, __ATOMIC_RELAXED),
+            (long)__atomic_load_n(&g->peak_bytes, __ATOMIC_RELAXED),
+            (long)__atomic_load_n(&g->live_blocks, __ATOMIC_RELAXED),
+            walked ? "" : "  (another thread's arena: not walked)");
+        for( int i = 0; i < r.n_sites && i < 48; i++ )
+        {
+            char where[320];
+            site_name(r.sites[i].file, r.sites[i].line, where, sizeof(where));
+            fprintf(
+                out,
+                "torimem-sites:     %10ld  %7ld x  %s\n",
+                (long)r.sites[i].bytes,
+                (long)r.sites[i].blocks,
+                where);
+        }
+    }
+    spin_unlock(&s_registry_lock);
 }
 
 /* The rollup's row for `g`'s subsystem: its name, folded for the families

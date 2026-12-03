@@ -2595,8 +2595,27 @@ dbg_damage_add(struct ToriRSChrome* ui, struct ToriRSChromeRect r)
 void
 ToriRSChrome_Init(struct ToriRSChrome* ui)
 {
+    /* The storage survives an Init: the owner sets its hook and capacity when
+     * it makes the chrome, which may be before this runs (DevOverlay_Create,
+     * then app_debug_overlay_init), and tables already made are kept and
+     * reused rather than leaked. */
+    struct ToriRSChromeWidget* const widgets = ui ? ui->widgets : NULL;
+    struct ToriRSChromePrim* const prims = ui ? ui->prims : NULL;
+    int const widget_capacity = ui ? ui->widget_capacity : 0;
+    int const prim_capacity = ui ? ui->prim_capacity : 0;
+    void* (*const storage_alloc)(size_t, void*) = ui ? ui->storage_alloc : NULL;
+    void (*const storage_free)(void*, void*) = ui ? ui->storage_free : NULL;
+    void* const storage_user = ui ? ui->storage_user : NULL;
+
     assert(ui);
     memset(ui, 0, sizeof(*ui));
+    ui->widgets = widgets;
+    ui->prims = prims;
+    ui->widget_capacity = widget_capacity;
+    ui->prim_capacity = prim_capacity;
+    ui->storage_alloc = storage_alloc;
+    ui->storage_free = storage_free;
+    ui->storage_user = storage_user;
     /* The reference look is the default: this chrome is the editor's face, and
      * the editor is a tool for this game. A caller that wants the flat debug
      * palette assigns `torirs_chrome_theme_default` over this -- no env read here,
@@ -2638,6 +2657,122 @@ ToriRSChrome_Init(struct ToriRSChrome* ui)
     ui->dock_requested = -1;
     ui->caret_visible = 1;
     dbg_ext_init(ui);
+}
+
+/* ---- storage --------------------------------------------------------------
+ *
+ * The widget slots and the display list are the chrome's two large tables
+ * (~4.5 MB together at the default caps). They are made by the first widget or
+ * prim and never grown -- a pointer into either stays good -- so a chrome that
+ * nothing declares into costs nothing. The module still reaches nothing outside
+ * the C library: the owner hands it an allocator (ToriRSChrome_SetStorage), and
+ * one that does not gets calloc/free. */
+static void*
+dbg_storage_make(struct ToriRSChrome* ui, size_t count, size_t size)
+{
+    void* block;
+
+    if( ui->storage_alloc )
+    {
+        block = ui->storage_alloc(count * size, ui->storage_user);
+        assert(block);
+        memset(block, 0, count * size);
+        return block;
+    }
+    block = calloc(count, size); /* torimem-bare: the owner set no storage hook */
+    assert(block);
+    return block;
+}
+
+static void
+dbg_storage_free(struct ToriRSChrome* ui, void* block)
+{
+    if( !block )
+        return;
+    if( ui->storage_free )
+        ui->storage_free(block, ui->storage_user);
+    else
+        free(block); /* torimem-bare: as dbg_storage_make */
+}
+
+static int
+dbg_widget_capacity(struct ToriRSChrome const* ui)
+{
+    return ui->widget_capacity > 0 ? ui->widget_capacity : TORIRS_CHROME_MAX_WIDGETS;
+}
+
+static int
+dbg_prim_capacity(struct ToriRSChrome const* ui)
+{
+    return ui->prim_capacity > 0 ? ui->prim_capacity : TORIRS_CHROME_MAX_PRIMS;
+}
+
+void
+ToriRSChrome_Free(struct ToriRSChrome* ui)
+{
+    if( !ui )
+        return;
+    dbg_storage_free(ui, ui->widgets);
+    ui->widgets = NULL;
+    dbg_storage_free(ui, ui->prims);
+    ui->prims = NULL;
+    ui->widget_count = 0;
+    ui->free_widget = -1;
+    ui->prim_count = 0;
+}
+
+void
+ToriRSChrome_SetStorage(
+    struct ToriRSChrome* ui,
+    void* (*alloc_fn)(size_t bytes, void* user),
+    void (*free_fn)(void* block, void* user),
+    void* user)
+{
+    assert(ui);
+    assert(alloc_fn);
+    assert(free_fn);
+    /* What was made through the old hook must go back through it. */
+    assert(!ui->widgets);
+    assert(!ui->prims);
+    ui->storage_alloc = alloc_fn;
+    ui->storage_free = free_fn;
+    ui->storage_user = user;
+}
+
+void
+ToriRSChrome_Usage(
+    struct ToriRSChrome const* ui,
+    int* out_widgets,
+    int* out_widget_capacity,
+    int* out_prims,
+    int* out_prim_capacity)
+{
+    assert(ui);
+    assert(out_widgets);
+    assert(out_widget_capacity);
+    assert(out_prims);
+    assert(out_prim_capacity);
+    *out_widgets = ui->widget_count;
+    *out_widget_capacity = dbg_widget_capacity(ui);
+    *out_prims = ui->prim_peak;
+    *out_prim_capacity = dbg_prim_capacity(ui);
+}
+
+void
+ToriRSChrome_SetCapacity(
+    struct ToriRSChrome* ui,
+    int widgets,
+    int prims)
+{
+    assert(ui);
+    assert(widgets >= 0);
+    assert(widgets <= TORIRS_CHROME_MAX_WIDGETS);
+    assert(prims >= 0);
+    assert(prims <= TORIRS_CHROME_MAX_PRIMS);
+    assert(!ui->widgets);
+    assert(!ui->prims);
+    ui->widget_capacity = widgets;
+    ui->prim_capacity = prims;
 }
 
 void
@@ -3396,8 +3531,11 @@ dbg_widget_add(struct ToriRSChrome* ui, int panel, int kind)
         handle = ui->free_widget;
         ui->free_widget = ui->widgets[handle].next;
     }
-    else if( ui->widget_count < TORIRS_CHROME_MAX_WIDGETS )
+    else if( ui->widget_count < dbg_widget_capacity(ui) )
     {
+        if( !ui->widgets )
+            ui->widgets = dbg_storage_make(
+                ui, (size_t)dbg_widget_capacity(ui), sizeof(*ui->widgets));
         handle = ui->widget_count++;
     }
     else
@@ -5597,12 +5735,16 @@ static struct ToriRSChromePrim*
 dbg_prim_push(struct ToriRSChrome* ui)
 {
     struct ToriRSChromePrim* p;
-    if( ui->prim_count >= TORIRS_CHROME_MAX_PRIMS )
+    if( ui->prim_count >= dbg_prim_capacity(ui) )
     {
         ui->overflow = 1;
         return NULL;
     }
+    if( !ui->prims )
+        ui->prims = dbg_storage_make(ui, (size_t)dbg_prim_capacity(ui), sizeof(*ui->prims));
     p = &ui->prims[ui->prim_count++];
+    if( ui->prim_count > ui->prim_peak )
+        ui->prim_peak = ui->prim_count;
     memset(p, 0, sizeof(*p));
     return p;
 }

@@ -223,10 +223,32 @@ app_debug_overlay_init(struct App* app)
  * overlay, never the other way round.
  */
 void
+App_ReportChromeUsage(
+    char const* name,
+    struct ToriRSChrome const* ui)
+{
+    int widgets;
+    int widget_capacity;
+    int prims;
+    int prim_capacity;
+
+    assert(name);
+    assert(ui);
+    if( !getenv("TORIRS_MEM_STATS") )
+        return;
+    ToriRSChrome_Usage(ui, &widgets, &widget_capacity, &prims, &prim_capacity);
+    fprintf(stderr,
+        "torimem: chrome %s: %d of %d widget slots, %d of %d prims%s\n",
+        name, widgets, widget_capacity, prims, prim_capacity,
+        ui->widgets || ui->prims ? "" : " (tables never made)");
+}
+
+void
 app_debug_overlay_free(struct App* app)
 {
     assert(app);
     app_tools_free(app);
+    App_ReportChromeUsage("dev_overlay", &app->dev_overlay->ui);
     DevOverlay_Free(app->dev_overlay);
     app->dev_overlay = NULL;
 }

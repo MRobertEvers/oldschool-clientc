@@ -781,6 +781,9 @@ struct ToriDraw_Sound
  * one frame, and an event past the cap is dropped. The queue grows on
  * demand, so the cap costs nothing until it is used (~84 bytes an event). */
 #define TORIDRAW_SCENE_EVENT_QUEUE_MAX_SIZE 262144
+/** Capacity the event queue keeps across frames; above it, ToriDraw_SceneFrameEnd
+ *  gives the storage back (a world load's burst is not every frame's need). */
+#define TORIDRAW_SCENE_EVENT_QUEUE_KEEP 4096
 /*
  * The scene's element slots. Two scenes are resident during a background
  * rebuild (src/app/app_world_job.c stages the next one beside the drawn one),

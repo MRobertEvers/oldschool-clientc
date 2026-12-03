@@ -433,6 +433,22 @@ app_workers_init(
  */
 
 
+/* RevConfig [memory] chrome_widgets / chrome_prims against the build's own
+ * cap: a revision may ask for less than TORIRS_CHROME_MAX_*, never more (the
+ * mirror and executor tables beside the chrome are sized by the cap). 0 is the
+ * build's default. */
+static int
+app_chrome_capacity(int stated, int build_max)
+{
+    if( stated > build_max )
+    {
+        TORIRS_ERR("revconfig: [memory] chrome capacity %d is over this build's %d; using %d\n",
+            stated, build_max, build_max);
+        return build_max;
+    }
+    return stated;
+}
+
 void
 App_Init(
     struct App* app,
@@ -501,6 +517,12 @@ App_Init(
      * below are sized from it. */
     RevConfigProfile_RequireMemory(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
+    /* The developer chrome's tables, sized by the revision; made when it first
+     * declares a widget or builds a prim. */
+    ToriRSChrome_SetCapacity(
+        &app->dev_overlay->ui,
+        app_chrome_capacity(app->revconfig_profile.memory.chrome_widgets, TORIRS_CHROME_MAX_WIDGETS),
+        app_chrome_capacity(app->revconfig_profile.memory.chrome_prims, TORIRS_CHROME_MAX_PRIMS));
     /* And the third: the semantic roles. After the refs and not beside them,
      * because a matcher spelled `iface(<name>)` is resolved through the table
      * loaded just above. */
@@ -881,12 +903,22 @@ App_Init(
         bool const compat = torirs_env_compat() && atoi(torirs_env_compat()) != 0;
         struct ToriRS_PluginEngine engine = app_plugin_engine(app);
 
+        /* `none`: the same empty host, and no plugin chrome either
+         * (App_PluginLayoutTick never asks the platform for it). */
+        app->plugins_none = cfg->plugins == APP_PLUGINS_NONE;
         if( plugins_env )
-            want_plugins = atoi(plugins_env) != 0;
-        if( compat )
+        {
+            app->plugins_none = strcmp(plugins_env, "none") == 0;
+            want_plugins = !app->plugins_none && atoi(plugins_env) != 0;
+        }
+        if( compat || app->plugins_none )
             want_plugins = 0;
         PluginBootConfig_SetUserPlugins(&app->plugin_boot, want_plugins);
         app->plugin_win = PluginPanel_Create();
+        ToriRSChrome_SetCapacity(
+            &app->plugin_win->ui,
+            app_chrome_capacity(app->revconfig_profile.memory.chrome_widgets, TORIRS_CHROME_MAX_WIDGETS),
+            app_chrome_capacity(app->revconfig_profile.memory.chrome_prims, TORIRS_CHROME_MAX_PRIMS));
         /* The client is what LINKS Porcelain; the host only carries the
          * pointer, so the host's own test binaries stay free of it. */
         PluginHost_SetPorcelain(ToriRS_PorcelainApiTable());
@@ -894,6 +926,8 @@ App_Init(
         PluginBootConfig_SetPrefsPath(&app->plugin_boot, PluginPrefs_Path());
         if( compat )
             TORIRS_REPORT("plugins: none (compatibility mode)\n");
+        else if( app->plugins_none )
+            TORIRS_REPORT("plugins: none (plugins=none)\n");
         else if( !want_plugins )
             PluginRegistry_RegisterBuiltins(app->plugins);
         else
@@ -1719,6 +1753,7 @@ App_Shutdown(struct App* app)
     ToriPlatform_Renderer_Soft3D_Free(ChromeCompositor_Soft(app->chrome_compositor));
     ChromeCompositor_Free(app->chrome_compositor);
     app->chrome_compositor = NULL;
+    App_ReportChromeUsage("plugin_window", &app->plugin_win->ui);
     PluginPanel_Free(app->plugin_win);
     app->plugin_win = NULL;
     ToriPlatform_Renderer_Soft3D_Free(app->soft);

@@ -297,7 +297,11 @@ struct LuaScript
  * files build their own arrays of it and hand them to PluginLua_AppendModule,
  * and an array type cannot be shared through an opaque tag. */
 
-static struct LuaScript g_scripts[PLUGIN_LUA_MAX_SCRIPTS];
+/* One per registered script, made by its registration and freed by
+ * PluginLua_Shutdown (no big statics: a client with plugins off registers
+ * none, and the static table was 1.3 MB of every image). A script's address is
+ * a Lua upvalue, so each lives on its own and never moves. */
+static struct LuaScript* g_scripts[PLUGIN_LUA_MAX_SCRIPTS];
 static int g_script_count;
 /* Open-addressed id -> script index. Zero is empty, stored values are index+1.
  * With at most 16 scripts in 32 slots, callback lookup stays O(1) without
@@ -342,8 +346,8 @@ lua_script_for_api(struct ToriRS_Api* api)
                                (PLUGIN_LUA_LOOKUP_CAPACITY - 1u));
         int const encoded = g_script_lookup[slot];
         if( encoded == 0 ) return NULL;
-        if( strcmp(g_scripts[encoded - 1].name, id) == 0 )
-            return &g_scripts[encoded - 1];
+        if( strcmp(g_scripts[encoded - 1]->name, id) == 0 )
+            return g_scripts[encoded - 1];
     }
     return NULL;
 }
@@ -351,7 +355,7 @@ lua_script_for_api(struct ToriRS_Api* api)
 static void
 lua_script_lookup_insert(int index)
 {
-    char const* id = g_scripts[index].name;
+    char const* id = g_scripts[index]->name;
     uint32_t hash = 2166136261u;
     assert(index >= 0 && index < PLUGIN_LUA_MAX_SCRIPTS);
     for( char const* at = id; *at; at++ )
@@ -666,8 +670,8 @@ lua_script_by_name(char const* name)
         int const slot = (int)((hash + (uint32_t)probe) & (PLUGIN_LUA_LOOKUP_CAPACITY - 1u));
         int const encoded = g_script_lookup[slot];
         if( encoded == 0 ) return NULL;
-        if( strcmp(g_scripts[encoded - 1].name, name) == 0 )
-            return &g_scripts[encoded - 1];
+        if( strcmp(g_scripts[encoded - 1]->name, name) == 0 )
+            return g_scripts[encoded - 1];
     }
     return NULL;
 }
@@ -5956,8 +5960,10 @@ PluginLua_AddScriptEx(
         TORIRS_ERR("plugin: Lua script table full, refusing '%s'\n", name);
         return -1;
     }
-    script = &g_scripts[g_script_count];
-    memset(script, 0, sizeof(*script));
+    assert(!g_scripts[g_script_count]);
+    g_scripts[g_script_count] = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*g_scripts[g_script_count]));
+    assert(g_scripts[g_script_count]);
+    script = g_scripts[g_script_count];
     script->host = host;
     script->plugin_index = -1;
     script->def_flags = flags;
@@ -5997,7 +6003,8 @@ PluginLua_AddScriptEx(
     if( !lua_script_build(script, name, source, source_len) )
     {
         ToriMem_Free(ToriMem_Plugins(), script->source);
-        script->source = NULL;
+        ToriMem_Free(ToriMem_Plugins(), script);
+        g_scripts[g_script_count] = NULL;
         return -1;
     }
     index = PluginHost_Register(host, &script->def);
@@ -6005,7 +6012,8 @@ PluginLua_AddScriptEx(
     {
         lua_script_release(script);
         ToriMem_Free(ToriMem_Plugins(), script->source);
-        script->source = NULL;
+        ToriMem_Free(ToriMem_Plugins(), script);
+        g_scripts[g_script_count] = NULL;
         return -1;
     }
     script->plugin_index = index;
@@ -6036,7 +6044,7 @@ PluginLua_TestReplaceSource(int plugin_index, char const* source, int source_len
     if( !source || source_len <= 0 ) return false;
     for( int i = 0; i < g_script_count; i++ )
     {
-        struct LuaScript* script = &g_scripts[i];
+        struct LuaScript* script = g_scripts[i];
         if( script->plugin_index != plugin_index ) continue;
         char* replacement = ToriMem_Realloc(ToriMem_Plugins(), script->source, (size_t)source_len);
         memcpy(replacement, source, (size_t)source_len);
@@ -6053,12 +6061,14 @@ PluginLua_Shutdown(void)
 {
     for( int i = 0; i < g_script_count; i++ )
     {
-        lua_script_release(&g_scripts[i]);
-        ToriMem_Free(ToriMem_Plugins(), g_scripts[i].source);
-        g_scripts[i].source = NULL;
-        g_scripts[i].source_len = 0;
-        ToriMem_Free(ToriMem_Plugins(), g_scripts[i].modules);
-        g_scripts[i].modules = NULL;
+        lua_script_release(g_scripts[i]);
+        ToriMem_Free(ToriMem_Plugins(), g_scripts[i]->source);
+        g_scripts[i]->source = NULL;
+        g_scripts[i]->source_len = 0;
+        ToriMem_Free(ToriMem_Plugins(), g_scripts[i]->modules);
+        g_scripts[i]->modules = NULL;
+        ToriMem_Free(ToriMem_Plugins(), g_scripts[i]);
+        g_scripts[i] = NULL;
     }
     g_script_count = 0;
     memset(g_script_lookup, 0, sizeof(g_script_lookup));

@@ -209,6 +209,11 @@ enum AppUiLogic
     APP_UI_LOGIC_CS2 = 2,
 };
 
+/** AppConfig.plugins: the plugin layer fully off -- no plugin registered,
+ *  the nxt-* builtins included, no plugin chrome asked of the platform.
+ *  Below -1 (declined) so `plugins >= 0` still reads "load the user plugins". */
+#define APP_PLUGINS_NONE (-2)
+
 struct AppConfig
 {
     char const* cache_dir;
@@ -354,7 +359,9 @@ struct AppConfig
      *  the web lane). TORIRS_HIDPI outranks all three. */
     int hidpi;
     /** `[ui:boot] plugins` -- -1 declines the plugin layer, 1 asks for it, 0 is
-     *  unset and loads it. TORIRS_PLUGINS outranks both. */
+     *  unset and loads it; APP_PLUGINS_NONE (-2) is the layer fully
+     *  off, builtins and the platform's plugin chrome included.
+     *  TORIRS_PLUGINS (0, 1 or none) outranks all of them. */
     int plugins;
     /** `[ui:boot] clienttype` / `on_mobile` -- what the CLIENTTYPE and
      *  ON_MOBILE clientscript opcodes answer. 0 = unset for clienttype; on_mobile
@@ -1240,6 +1247,9 @@ struct App
      * never NULL in between. @see plugin/plugin_panel.h.
      */
     struct PluginPanel* plugin_win;
+    /** `plugins=none` (or TORIRS_PLUGINS=none): no plugin registered, builtins
+     *  included, and the platform is never asked for the plugin chrome. */
+    bool plugins_none;
     /**
      * The merged chrome display list, the plugin page's surface picture and
      * the renderer that draws plugin chrome. Allocated by App_Init, freed by

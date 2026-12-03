@@ -5,6 +5,20 @@
 #include <assert.h>
 #include <stdio.h>
 
+/* The chrome's widget slots and display list, made when it first declares a
+ * widget or builds a prim (ToriRSChrome_SetStorage), in the UI group. */
+static void*
+dev_overlay_storage_alloc(size_t bytes, void* user)
+{
+    return ToriMem_AllocAt((struct ToriMem_Group*)user, bytes, TORIMEM_SITE);
+}
+
+static void
+dev_overlay_storage_free(void* block, void* user)
+{
+    ToriMem_Free((struct ToriMem_Group*)user, block);
+}
+
 struct DevOverlay*
 DevOverlay_Create(void)
 {
@@ -12,6 +26,9 @@ DevOverlay_Create(void)
      * releases it. */
     struct DevOverlay* overlay = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*overlay));
 
+    assert(overlay);
+    ToriRSChrome_SetStorage(
+        &overlay->ui, dev_overlay_storage_alloc, dev_overlay_storage_free, ToriMem_Ui());
     EditorPreviewCamera_Reset(&overlay->preview_camera);
     return overlay;
 }
@@ -21,6 +38,7 @@ DevOverlay_Free(struct DevOverlay* overlay)
 {
     if( !overlay )
         return;
+    ToriRSChrome_Free(&overlay->ui);
     ToriMem_Free(ToriMem_Ui(), overlay);
 }
 

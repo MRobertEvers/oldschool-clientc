@@ -695,7 +695,8 @@ App_PluginLayoutTick(struct App* app)
      * and no CS2 interface carries a plugin button. Asked once, when the host
      * has started and there is something to show; a touch client gets the
      * edge tab, a desk the sidebar. */
-    if( !app->plugin_win->chrome_requested && app->platform_bus && PluginHost_Started(app->plugins) )
+    if( !app->plugins_none && !app->plugin_win->chrome_requested && app->platform_bus &&
+        PluginHost_Started(app->plugins) )
     {
         (void)CmdBus_PushPluginChrome(
             app->platform_bus,

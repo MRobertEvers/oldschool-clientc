@@ -79,7 +79,10 @@ test_profile(void)
             "heap_mb_min=384\n"
             "worker_heap_mb=128\n"
             "archive_lru_mb=24\n"
-            "archive_resident_mb=48\n");
+            "archive_resident_mb=48\n"
+            "world_stage_mb=0\n"
+            "chrome_widgets=512\n"
+            "chrome_prims=4096\n");
         /* A second source -- the manifest's [revconfig:memory] -- moves one. */
         merge_ini(&profile, "[memory]\nheap_mb=256\n");
         TEST_ASSERT(profile.memory.heap_mb == 256, "memory heap_mb, later source wins");
@@ -88,6 +91,11 @@ test_profile(void)
         TEST_ASSERT(profile.memory.worker_heap_mb == 128, "memory worker_heap_mb");
         TEST_ASSERT(profile.memory.archive_lru_mb == 24, "memory archive_lru_mb");
         TEST_ASSERT(profile.memory.archive_resident_mb == 48, "memory archive_resident_mb");
+        TEST_ASSERT(
+            profile.memory.has_world_stage_mb && profile.memory.world_stage_mb == 0,
+            "memory world_stage_mb=0 is stated, not absent");
+        TEST_ASSERT(profile.memory.chrome_widgets == 512, "memory chrome_widgets");
+        TEST_ASSERT(profile.memory.chrome_prims == 4096, "memory chrome_prims");
         TEST_ASSERT(
             profile.memory.has_heap_mb && profile.memory.has_heap_mb_webgl1 &&
                 profile.memory.has_heap_mb_min && profile.memory.has_worker_heap_mb &&
