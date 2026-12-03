@@ -98,6 +98,25 @@ trspk_compute_projection_matrix(
 }
 
 /**
+ * A painter pass's clip row: no depth is read, but the near plane still
+ * matters. trspk_compute_projection_matrix leaves clip z at -1, so the GPU
+ * clips only at view depth 1; a face between depth 1 and the rasterizer's
+ * near plane (camera.near_plane_z, 50) -- which ToriDraw clips at that plane
+ * -- went up whole and projected across the viewport: the flat grey band over
+ * Civitas on the WebGL2 and WebGL1 painters (logs/taskq/painter_nocopy/NOTES.md).
+ * With z_clip = z - 2 * near, -w <= z_clip <= w is exactly z >= near.
+ * Perspective only: the parallel matrix has its own depth row.
+ */
+static inline void
+trspk_projection_clip_near(
+    float out_matrix[16],
+    float near_z)
+{
+    out_matrix[10] = 1.0f;
+    out_matrix[14] = -2.0f * near_z;
+}
+
+/**
  * Parallel (map-editor) projection: no perspective divide at all.
  *
  * `zoom` is pixels per world unit. Depth still has to reach clip space, so z is

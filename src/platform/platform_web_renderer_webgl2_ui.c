@@ -381,6 +381,7 @@ es3_ui_submit(struct TRSPK_Renderer_ES3* renderer)
             es3_bind_texture0(renderer, record->texture0);
             es3_bind_rotmask_stream(renderer, rotmask_offset);
             glDrawArrays(GL_TRIANGLES, (GLint)record->first, (GLsizei)record->count);
+            renderer->census.rotmask++;
             renderer->ui_stat_draws_rotmask++;
             TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
             /* Debug only: glGetError is a pipeline drain (on a browser a
@@ -392,7 +393,10 @@ es3_ui_submit(struct TRSPK_Renderer_ES3* renderer)
             continue;
         }
         if( record->uses_sprite_atlas && !sprite_atlas_ok )
+        {
+            renderer->census.ui_skipped++;
             continue;
+        }
         es3_use_program(renderer, &renderer->program_ui);
         es3_set_scissor(renderer, record->scissor_enabled ? &record->scissor : NULL);
         es3_bind_texture0(
@@ -402,6 +406,7 @@ es3_ui_submit(struct TRSPK_Renderer_ES3* renderer)
         es3_bind_texture1(renderer, record->texture1 ? record->texture1 : renderer->white_texture);
         es3_bind_ui_stream(renderer, base_offset);
         glDrawArrays(GL_TRIANGLES, (GLint)record->first, (GLsizei)record->count);
+        renderer->census.ui++;
         if( record->layout == ES3_UI_RECORD_LAYOUT_WIDGET )
             renderer->ui_stat_draws_widget++;
         else
@@ -482,6 +487,7 @@ es3_ui_batch_close(struct TRSPK_Renderer_ES3* renderer)
         true);
     es3_bind_ui_stream(renderer, offset);
     glDrawArrays(GL_TRIANGLES, 0, (GLsizei)batch->vertex_count);
+    renderer->census.ui++;
     renderer->ui_stat_draws_batch++;
     renderer->ui_stat_upload_bytes += batch->vertex_count * (uint32_t)sizeof(struct ES3VertexUI);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_UI_BATCH_DRAWS, 1);
@@ -820,6 +826,7 @@ es3_ui_layer_composite(struct TRSPK_Renderer_ES3* renderer)
     es3_bind_texture1(renderer, 0u);
     es3_bind_present_quad(renderer);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+    renderer->census.composite++;
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
     if( renderer->debug )
         (void)es3_check_error("interface layer composite");
@@ -834,9 +841,11 @@ es3_begin_2d(struct TRSPK_Renderer_ES3* renderer)
     assert(renderer);
     if( !renderer->scene || !renderer->ui_batch.vertices || !renderer->gl_context )
     {
+        renderer->census.refused_2d++;
         renderer->in2d = false;
         return;
     }
+    renderer->census.passes_2d++;
     if( !renderer->ui_layer_open && es3_ui_layer_wanted(renderer) )
         es3_ui_layer_begin(renderer);
     glViewport(
@@ -1837,6 +1846,7 @@ es3_ui_draw_rotmask_native(
     offset = es3_ring_upload(renderer, vertices, (uint32_t)sizeof(vertices), true);
     es3_bind_rotmask_stream(renderer, offset);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+    renderer->census.rotmask++;
     /* No glGetError in the shipping path. It ran after every rotmask draw
      * once, and on a browser glGetError is a synchronous round trip to the
      * GPU process that drains the command queue -- twice a frame, for the
@@ -3252,6 +3262,7 @@ es3_widget_flush_vertices(
         es3_bind_ui_stream(renderer, offset);
         glDrawArrays(GL_TRIANGLES, 0, (GLsizei)count);
         renderer->ui_stat_draws_widget++;
+        renderer->census.ui++;
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
         first += count;
     }

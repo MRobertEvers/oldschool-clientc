@@ -1064,6 +1064,27 @@ trspk_bake_slot(
     return false;
 }
 
+/* THE DRAWN BUILD ON THE REPLACE PATH while its upload waits out the frames
+ * in flight that drew the build before it (trspk_bake_upload_world): it bakes
+ * at most an arena further this step. With no CPU copy every page it bakes
+ * meanwhile waits on the heap for that upload: an in-place slice
+ * (prep_inplace_us) baked ~25 pages a frame of Civitas on the Mac, and the
+ * three frames of them held at once -- ~70 pages, 125 MB at 28 B -- were the
+ * whole of the low-memory WebGL2 painter's peak
+ * (logs/taskq/painter_nocopy/NOTES.md). Held to this, three arenas at most
+ * wait, and the build is whole a few frames later on a screen that is blank
+ * for it anyway. No bound once the upload may go, without a pool, or on a
+ * lane that keeps its copy. */
+static uint32_t
+trspk_bake_world_room(struct TRSPK_Bake const* bake)
+{
+    uint64_t room;
+    if( !bake->pooled || !bake->caps.free_after_upload || !bake->replacing || !trspk_bake_world_in_flight(bake) )
+        return UINT32_MAX;
+    room = (uint64_t)trspk_bake_slot_vertex_end(&bake->build->world) + trspk_bake_arena_vertices(bake);
+    return room < UINT32_MAX ? (uint32_t)room : UINT32_MAX - 1u;
+}
+
 /* THE GPU POOL: the vertices a stage may bake up to this step -- the arenas
  * it holds, the spares free to take and the one this step may still make.
  * A stage baked past them waits on the CPU for arenas made one a step; held
@@ -1245,7 +1266,8 @@ trspk_bake_frame(
             trspk_bake_prof_budget(slice_us);
         }
         if( build->world.drawable )
-            late = trspk_bake_wanted(bake, &budget) || trspk_bake_slot(bake, &build->world, &budget, UINT32_MAX);
+            late = trspk_bake_wanted(bake, &budget) ||
+                   trspk_bake_slot(bake, &build->world, &budget, trspk_bake_world_room(bake));
         if( !late && stage_ready )
         {
             /* Sized once, before its first bake, for every add exactly as placed,

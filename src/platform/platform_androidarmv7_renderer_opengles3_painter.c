@@ -62,6 +62,7 @@
 #include "platform/platform_window.h"
 #include "platform/platform_androidarmv7_renderer_opengles3_placement.h"
 #include "es3/es3_indices.h"
+#include "impl/projection/projection.scalar_reference.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
 #include "toridraw_math.h"
@@ -85,10 +86,17 @@ es3p_apply_world_states(struct TRSPK_Renderer_ES3* renderer)
 {
     assert(renderer);
     /* Painter order: the submission order IS the depth order, so the depth
-     * test must never reject. And no culling: the painter sorts faces and has
-     * its own reasons to see every one of them. */
+     * test must never reject. Back faces culled, as the depth pass does
+     * (GL_CCW front, es3_zbuffer_apply_world_states): the sort keeps only
+     * front faces and faces with a vertex in front of the near plane, whose
+     * winding it cannot know yet -- ToriDraw culls those after its near-plane
+     * rebuild, and the GPU's cull after its clip is that same test. Drawn
+     * both ways, a plane the camera passes under drew its underside across
+     * the viewport (Civitas, logs/taskq/painter_nocopy/NOTES.md). */
     es3_set_depth(renderer, false, false);
-    es3_set_cull(renderer, false);
+    glFrontFace(GL_CCW);
+    glCullFace(GL_BACK);
+    es3_set_cull(renderer, true);
     es3_set_blend(renderer, true);
 }
 
@@ -252,6 +260,7 @@ es3p_sequence_issue(
                 skipped_count = item->count;
             }
             skipped++;
+            renderer->census.bind_fail++;
             continue;
         }
         if( item->indexed )
@@ -279,6 +288,12 @@ es3p_sequence_issue(
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
         draw_calls++;
+        if( es3_binding_is_world(item->binding) )
+            renderer->census.world++;
+        else if( item->binding == ES3_FRAME_STREAM_BINDING )
+            renderer->census.actor++;
+        else
+            renderer->census.arena++;
     }
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, renderer->draw_item_count);
@@ -371,6 +386,7 @@ es3p_begin_3d(
 #endif
     renderer->has_3d = true;
     renderer->in3d = true;
+    renderer->census.passes_3d++;
     /* Publish the prepared camera block: the prepared projection kernels are
      * gated on this pointer being the one the projection is called with. */
     if( renderer->scene )
@@ -422,8 +438,12 @@ es3p_begin_3d(
         command->camera.projection_scale,
         command->camera.fov_rpi2048,
         command->camera.parallel_zoom16);
-    /* No depth remap: trspk_compute_pass_matrices leaves clip z at a
-     * constant, which is exactly right for a pass that never reads it. */
+    /* No depth is read, but the GPU clips where the rasterizer does: at the
+     * camera's near plane (core/trspk_math.h trspk_projection_clip_near). */
+    if( !toridraw_projection_is_parallel((int)command->camera.projection_mode) )
+        trspk_projection_clip_near(
+            renderer->projection,
+            command->camera.near_plane_z >= 1 ? (float)command->camera.near_plane_z : ES3_WORLD_NEAR);
     es3_mat4_multiply(renderer->projection, renderer->view, renderer->model_view_projection);
 
     for( group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
@@ -715,7 +735,10 @@ es3p_end_3d(struct TRSPK_Renderer_ES3* renderer)
     if( !renderer->has_3d )
         goto done;
     if( !es3_upload_atlas(renderer) )
+    {
+        renderer->census.atlas_fail++;
         goto done;
+    }
     /*
      * The painter path indexes the retained geometry IN PLACE, so all of
      * it has to be on the GPU -- not just the frame stream.
@@ -739,7 +762,10 @@ es3p_end_3d(struct TRSPK_Renderer_ES3* renderer)
      * @see the draw_audit lever, which is what found it.
      */
     if( !es3_upload_geometry(renderer) )
+    {
+        renderer->census.upload_fail++;
         goto done;
+    }
     es3_frame_stream_upload(renderer);
     es3p_sequence_draw(renderer);
     renderer->painter_stat_frames++;
@@ -1180,6 +1206,7 @@ es3p_render_frame_end(struct TRSPK_Renderer_ES3* renderer)
         es3_end_2d(renderer);
     if( renderer->target_offscreen )
         es3_scale_target_present(renderer);
+    es3_frame_census_end(renderer);
 
     es3_frame_readback(renderer);
 }

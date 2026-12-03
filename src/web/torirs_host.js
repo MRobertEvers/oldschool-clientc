@@ -1256,15 +1256,15 @@
    * after uploading it (z-buffer, Sailing OSRS, Post-TFA OSRS) live in it:
    * a hostile 19-rebuild session peaks under it with room for the 30 MB of
    * static data and stack below the heap (logs/taskq/heap512/BUDGET_NOTES.md).
-   * The renderers that keep a CPU copy of the world (WebGL2 painter, both
-   * WebGL1) do not yet: their Civitas copy alone is 260-390 MB.
+   * The WebGL2 painter keeps no CPU copy either (since 1f4c99003) and lives
+   * in it too: the hostile session peaks at a 397 MB footprint on a desktop,
+   * 379 on a phone (logs/taskq/painter_nocopy/NOTES.md). WebGL1 keeps its
+   * ladder until it is proven the same way.
    *
    *   software, WebGL2 z-buffer,  512 MB, then 384
-   *   Sailing OSRS, Post-TFA OSRS
+   *   Sailing OSRS, Post-TFA OSRS,
+   *   WebGL2 painter
    *   WebGL1, WebGL1 z-buffer     640 MB, then 512, 384
-   *   WebGL2 painter              768 MB, then 640, 512 -- its world is ONE
-   *                               block (~150 MB) that needs a hole that
-   *                               size, kept for the painter's placement
    *
    * The first size the browser grants is used; when it grants none the
    * module makes its own. Growth past the reservation stays allowed.
@@ -1285,14 +1285,12 @@
     const PAGES_PER_MB = 16;
     const BUDGET = [512, 384];
     const WEBGL1 = [640, 512, 384];
-    const WEBGL2_COPY = [768, 640, 512];
     const forced = parseInt(params.get('heap') || '', 10);
     const kind = rendererMemory.boot;
     let ladder = BUDGET;
     let why = 'software';
     if (forced >= 256) { ladder = [forced]; why = '?heap'; }
-    else if (kind === 8 || kind === 15 || kind === 17) { ladder = BUDGET; why = rendererMemory.name(kind); }
-    else if (kind === 7) { ladder = WEBGL2_COPY; why = rendererMemory.name(kind); }
+    else if (kind === 7 || kind === 8 || kind === 15 || kind === 17) { ladder = BUDGET; why = rendererMemory.name(kind); }
     else if (kind === 9 || kind === 10) { ladder = WEBGL1; why = rendererMemory.name(kind); }
     else if (kind === null && lowMemory.on) { ladder = WEBGL1; why = 'renderer not known, low-memory device'; }
     let refused = null;

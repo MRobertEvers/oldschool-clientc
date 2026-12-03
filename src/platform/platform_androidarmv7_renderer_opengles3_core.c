@@ -4242,7 +4242,10 @@ es3_world_hold(
     if( op == TORIRS_WORLD_HOLD_KEEP )
         platform_gl_world_hold_keep(&renderer->world_hold, rect->x, rect->y, rect->width, rect->height);
     else if( op == TORIRS_WORLD_HOLD_DRAW )
+    {
+        renderer->census.hold++;
         platform_gl_world_hold_draw(&renderer->world_hold, rect->x, rect->y, rect->width, rect->height);
+    }
 }
 
 void
@@ -4266,6 +4269,7 @@ es3_scale_target_present(struct TRSPK_Renderer_ES3* renderer)
     es3_bind_texture0(renderer, renderer->scale_texture);
     es3_bind_present_quad(renderer);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+    renderer->census.present++;
 
     {
         GLenum discard[2];
@@ -4644,6 +4648,101 @@ es3_frame_readback(struct TRSPK_Renderer_ES3* renderer)
 }
 
 
+/* A watch tripped (core/trspk_world_watch.h): said on stderr with what the
+ * frame did draw. The GLES2 lane's report (es2_black_report), the same
+ * fields; this lane has no page black box. */
+static void
+es3_black_report(
+    struct TRSPK_Renderer_ES3* renderer,
+    char const* kind,
+    char const* what,
+    struct TRSPK_WorldWatch const* watch)
+{
+    struct ES3FrameCensus const* c = &renderer->census;
+    struct TRSPK_WorldSlot const* world = &renderer->build.world;
+    (void)kind; /* the page's black box: none on this lane */
+    TORIRS_ERR(
+        "%s: BLACK %s: %u frames in a row (drawn build records=%u unbaked=%u drawable=%d); "
+        "this frame: " ES3_CENSUS_FMT "\n",
+        es3_log_name(),
+        what,
+        watch->dark_frames,
+        world->record_count,
+        world->unbaked,
+        world->drawable ? 1 : 0,
+        ES3_CENSUS_ARGS(c));
+}
+
+void
+es3_frame_census_end(struct TRSPK_Renderer_ES3* renderer)
+{
+    struct ES3FrameCensus const* c;
+    struct TRSPK_WorldSlot const* world;
+    struct ES3FrameCensus* sum;
+    bool whole;
+    uint32_t content;
+    assert(renderer);
+    c = &renderer->census;
+    world = &renderer->build.world;
+    whole = world->drawable && world->record_count > 0u && world->unbaked == 0u;
+    /* A whole build that a world pass drew none of, frame after frame. */
+    if( trspk_world_watch_frame(&renderer->world_watch, c->passes_3d > 0u, c->hold > 0u, whole, c->world) )
+    {
+        es3_black_report(
+            renderer, "gpu_world_black", "WORLD (a whole build, a world pass, no draw of it)",
+            &renderer->world_watch);
+        /* A debug build stops here, at the state that would sit black. */
+        assert(!renderer->world_watch.tripped);
+    }
+    /* A frame of next to nothing: no world pass, no held picture, no actor,
+     * no minimap, and at most one interface draw -- the N100's black session
+     * (logs/taskq/world_cpu_copy/BLACK_NOTES.md): the client on the welcome
+     * screen's root with the welcome screen closed under it. Said, not
+     * asserted: the frame is the app's. */
+    content = c->passes_3d + c->hold + c->world + c->actor + c->arena + c->rotmask + (c->ui > 1u ? c->ui : 0u);
+    if( trspk_world_watch_frame(&renderer->frame_watch, true, false, true, content) )
+        es3_black_report(
+            renderer, "gpu_frame_black", "FRAME (no world pass, at most one interface draw)",
+            &renderer->frame_watch);
+    sum = &renderer->census_sum;
+    sum->world += c->world;
+    sum->actor += c->actor;
+    sum->arena += c->arena;
+    sum->bind_fail += c->bind_fail;
+    sum->ui += c->ui;
+    sum->ui_skipped += c->ui_skipped;
+    sum->rotmask += c->rotmask;
+    sum->composite += c->composite;
+    sum->present += c->present;
+    sum->hold += c->hold;
+    sum->passes_3d += c->passes_3d;
+    sum->passes_2d += c->passes_2d;
+    sum->refused_2d += c->refused_2d;
+    sum->atlas_fail += c->atlas_fail;
+    sum->upload_fail += c->upload_fail;
+    if( ++renderer->census_frames >= ES3_CENSUS_FRAMES )
+    {
+        if( renderer->rebuild_log )
+        {
+            es3_report_line("es3_frame: %u frames: " ES3_CENSUS_FMT, renderer->census_frames, ES3_CENSUS_ARGS(sum));
+#if TORIRS_CLIENT_MONITOR
+            {
+                /* The Status page's "GPU memory (ours)", for a log to read
+                 * beside the census. */
+                char const* gpu;
+                char const* version;
+                uint64_t gpu_bytes;
+                TRSPK_Renderer_ES3_MonitorInfo(renderer, &gpu, &version, &gpu_bytes);
+                es3_report_line("es3_frame: gpu_ours=%.1f MB", (double)gpu_bytes / 1048576.0);
+            }
+#endif
+        }
+        memset(sum, 0, sizeof(*sum));
+        renderer->census_frames = 0u;
+    }
+    memset(&renderer->census, 0, sizeof(renderer->census));
+}
+
 /* Bring the surface up for a frame: current, measured, letterboxed, cleared.
  * False when there is no surface to draw on (a stopped activity). */
 /*
@@ -4672,6 +4771,8 @@ es3_frame_surface_begin(
         return false;
     /* An interface layer is opened and composited inside one 2D segment. */
     assert(!renderer->ui_layer_open);
+    /* Every frame's census starts here, a boot bar's too (which ends none). */
+    memset(&renderer->census, 0, sizeof(renderer->census));
     es3_update_letterbox(renderer, allow_offscreen);
     es3_state_reset(renderer);
     es3_stream_sets_begin_frame(renderer);
@@ -4883,14 +4984,14 @@ TRSPK_Renderer_ES3_MonitorInfo(
     *out_gpu = renderer->monitor_gpu[0] ? renderer->monitor_gpu : NULL;
     *out_version = renderer->monitor_gpu[0] ? renderer->monitor_version : NULL;
 
-    /* es3_report_retained_memory's GPU lines, summed: the drawn world and
-     * the stage, the static pages, the dynamic group, every frame slot of the
-     * index and frame streams, and the two atlases. */
-    bytes += (uint64_t)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_WORLD) *
-             trspk_bake_arena_vertices(&renderer->bake) * renderer->vertex_size;
-    bytes += (uint64_t)trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_STAGE) *
-             trspk_bake_arena_vertices(&renderer->bake) * renderer->vertex_size;
-    bytes += (uint64_t)renderer->bake.pool.page_count * TRSPK_PAGE_VERTICES * renderer->group_vertex_size;
+    /* The GPU POOL whole (trspk_bake_pool_bytes): the drawn and staged
+     * builds' arenas, the spares it keeps at rest for the next stage and the
+     * ones held past their last draw, and the static group's page buffers
+     * and their spares -- every buffer it made and has not deleted. The
+     * builds' arenas alone left out the floor of spares, about a scene's
+     * worth (logs/taskq/painter_nocopy/NOTES.md). Then the dynamic group,
+     * every frame slot of the index and frame streams, and the two atlases. */
+    bytes += trspk_bake_pool_bytes(&renderer->bake);
     bytes += (uint64_t)renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].gpu_capacity * renderer->group_vertex_size;
     for( uint32_t slot = 0; slot < ES3_FRAMES_IN_FLIGHT; slot++ )
         bytes += (uint64_t)renderer->index_stream.capacities[slot] + renderer->frame_stream.capacities[slot];
