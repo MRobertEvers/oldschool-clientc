@@ -57,8 +57,8 @@ ToriDraw_AnimApplyTransform(
     int arg_z,
     struct ToriDraw_Model* model)
 {
-    struct ToriDraw_Bones* vertex_bones = model->vertex_bones;
-    struct ToriDraw_Bones* face_bones = model->face_bones;
+    struct ToriDraw_Bones* vertex_bones = ToriDraw_ModelColdRead(model)->vertex_bones;
+    struct ToriDraw_Bones* face_bones = ToriDraw_ModelColdRead(model)->face_bones;
     vertexint_t* vertices_x = model->vertices_x;
     vertexint_t* vertices_y = model->vertices_y;
     vertexint_t* vertices_z = model->vertices_z;
@@ -481,6 +481,43 @@ ToriDraw_BonesCopy(const struct ToriDraw_Bones* src)
     return dst;
 }
 
+struct ToriDraw_ModelCold*
+ToriDraw_ModelColdWrite(struct ToriDraw_Model* model)
+{
+    assert(model);
+    if( !model->cold )
+    {
+        model->cold = TORIDRAW_CALLOC(1, sizeof(*model->cold));
+        assert(model->cold);
+    }
+    return model->cold;
+}
+
+void
+ToriDraw_ModelColdTrim(struct ToriDraw_Model* model)
+{
+    struct ToriDraw_ModelCold const* cold;
+
+    assert(model);
+    cold = model->cold;
+    if( !cold )
+        return;
+    /* Member by member, not memcmp: the padding is whatever the block was
+     * filled from (a wire part, a struct copy). The placement ints count
+     * even when post_resize is clear -- ToriDraw_ModelSetPostResize keeps
+     * an identity 128 there once a model has a record. */
+    if( cold->original_vertices_x || cold->original_vertices_y || cold->original_vertices_z ||
+        cold->original_face_alphas || cold->normals || cold->merged_normals ||
+        cold->vertex_bones || cold->face_bones || cold->animaya_group_counts ||
+        cold->animaya_groups || cold->animaya_scales || cold->animaya_vertex_count != 0 ||
+        cold->post_transform || cold->post_resize || cold->post_resize_x != 0 ||
+        cold->post_resize_z != 0 || cold->post_resize_height != 0 || cold->post_orient != 0 ||
+        cold->post_offset_x != 0 || cold->post_offset_y != 0 || cold->post_offset_z != 0 )
+        return;
+    TORIDRAW_FREE(model->cold);
+    model->cold = NULL;
+}
+
 void
 ToriDraw_ModelFree_arrays(struct ToriDraw_Model* m)
 {
@@ -507,40 +544,51 @@ ToriDraw_ModelFree_arrays(struct ToriDraw_Model* m)
 #undef TORIDRAW_FACE_FREE
     }
 
-    TORIDRAW_FREE(m->original_vertices_x);
-    TORIDRAW_FREE(m->original_vertices_y);
-    TORIDRAW_FREE(m->original_vertices_z);
-    TORIDRAW_FREE(m->original_face_alphas);
-    ToriDraw_NormalsFree(m->normals);
-    ToriDraw_NormalsFree(m->merged_normals);
-    ToriDraw_BonesFree(m->vertex_bones);
-    ToriDraw_BonesFree(m->face_bones);
+    if( m->cold )
+    {
+        struct ToriDraw_ModelCold* cold = m->cold;
 
-    ToriDraw_ModelAnimayaFree(m);
+        TORIDRAW_FREE(cold->original_vertices_x);
+        TORIDRAW_FREE(cold->original_vertices_y);
+        TORIDRAW_FREE(cold->original_vertices_z);
+        TORIDRAW_FREE(cold->original_face_alphas);
+        ToriDraw_NormalsFree(cold->normals);
+        ToriDraw_NormalsFree(cold->merged_normals);
+        ToriDraw_BonesFree(cold->vertex_bones);
+        ToriDraw_BonesFree(cold->face_bones);
+        ToriDraw_ModelAnimayaFree(m);
+        TORIDRAW_FREE(cold);
+        m->cold = NULL;
+    }
 }
 
 void
 ToriDraw_ModelAnimayaFree(struct ToriDraw_Model* model)
 {
+    struct ToriDraw_ModelCold* cold;
+
     if( !model )
         return;
-    if( model->animaya_groups )
+    cold = model->cold;
+    if( !cold )
+        return;
+    if( cold->animaya_groups )
     {
-        for( int i = 0; i < model->animaya_vertex_count; i++ )
-            TORIDRAW_FREE(model->animaya_groups[i]);
-        TORIDRAW_FREE(model->animaya_groups);
+        for( int i = 0; i < cold->animaya_vertex_count; i++ )
+            TORIDRAW_FREE(cold->animaya_groups[i]);
+        TORIDRAW_FREE(cold->animaya_groups);
     }
-    if( model->animaya_scales )
+    if( cold->animaya_scales )
     {
-        for( int i = 0; i < model->animaya_vertex_count; i++ )
-            TORIDRAW_FREE(model->animaya_scales[i]);
-        TORIDRAW_FREE(model->animaya_scales);
+        for( int i = 0; i < cold->animaya_vertex_count; i++ )
+            TORIDRAW_FREE(cold->animaya_scales[i]);
+        TORIDRAW_FREE(cold->animaya_scales);
     }
-    TORIDRAW_FREE(model->animaya_group_counts);
-    model->animaya_groups = NULL;
-    model->animaya_scales = NULL;
-    model->animaya_group_counts = NULL;
-    model->animaya_vertex_count = 0;
+    TORIDRAW_FREE(cold->animaya_group_counts);
+    cold->animaya_groups = NULL;
+    cold->animaya_scales = NULL;
+    cold->animaya_group_counts = NULL;
+    cold->animaya_vertex_count = 0;
 }
 
 struct ToriDraw_ModelHD*
@@ -650,19 +698,19 @@ void
 ToriDraw_ModelAllocNormals(struct ToriDraw_Model* model)
 {
     assert(model);
-    if( model->normals )
+    if( ToriDraw_ModelColdRead(model)->normals )
         return;
     int face_n = ToriDraw_ModelNeedsFaceNormals(model) ? model->face_count : 0;
-    model->normals = ToriDraw_NormalsNew(model->vertex_count, face_n);
+    ToriDraw_ModelColdWrite(model)->normals = ToriDraw_NormalsNew(model->vertex_count, face_n);
 }
 
 void
 ToriDraw_ModelAllocMergedNormals(struct ToriDraw_Model* model)
 {
     assert(model);
-    if( model->merged_normals )
+    if( ToriDraw_ModelColdRead(model)->merged_normals )
         return;
-    model->merged_normals = ToriDraw_NormalsNew(model->vertex_count, 0);
+    ToriDraw_ModelColdWrite(model)->merged_normals = ToriDraw_NormalsNew(model->vertex_count, 0);
 }
 
 void
@@ -670,7 +718,7 @@ ToriDraw_ModelCalculateVertexNormals(struct ToriDraw_Model* model)
 {
     assert(model);
     ToriDraw_ModelAllocNormals(model);
-    struct ToriDraw_Normals* nm = model->normals;
+    struct ToriDraw_Normals* nm = model->cold->normals;
     assert(nm);
 
     int vc = model->vertex_count;
@@ -687,7 +735,7 @@ ToriDraw_ModelCalculateVertexNormals(struct ToriDraw_Model* model)
         model->vertices_z,
         fc);
 
-    struct ToriDraw_Normals* mm = model->merged_normals;
+    struct ToriDraw_Normals* mm = model->cold->merged_normals;
     if( mm && mm->vertex_normals )
         memcpy(mm->vertex_normals, nm->vertex_normals, sizeof(struct ToriDraw_Normal) * (size_t)vc);
 }
@@ -699,10 +747,17 @@ ToriDraw_ModelFreeNormals(struct ToriDraw_Model* model)
     /* Each on its own: merged normals are allocated apart from the normals
      * (ToriDraw_ModelAllocMergedNormals), and returning early on a NULL
      * `normals` left a model's merged set behind for good. */
-    ToriDraw_NormalsFree(model->normals);
-    ToriDraw_NormalsFree(model->merged_normals);
-    model->normals = NULL;
-    model->merged_normals = NULL;
+    if( !model->cold )
+        return;
+    ToriDraw_NormalsFree(model->cold->normals);
+    ToriDraw_NormalsFree(model->cold->merged_normals);
+    model->cold->normals = NULL;
+    model->cold->merged_normals = NULL;
+    /* Lighting is the usual reason a model had a cold block at all: a loc
+     * gets normals for its lighting pass and drops them after, and keeping
+     * the emptied block would cost every lit placement the bytes the block
+     * exists to save. */
+    ToriDraw_ModelColdTrim(model);
 }
 
 /* TORIRS_ANIM_RECAPTURE, read once: on the game thread before a worker thread
@@ -728,6 +783,8 @@ void
 ToriDraw_ModelCaptureOriginalVertices(struct ToriDraw_Model* model)
 {
     size_t const vc = (size_t)model->vertex_count;
+    const struct ToriDraw_ModelCold* bind = ToriDraw_ModelColdRead(model);
+    struct ToriDraw_ModelCold* cold;
 
     /*
      * TORIRS_ANIM_RECAPTURE: catch a capture that overwrites a live bind pose.
@@ -745,16 +802,16 @@ ToriDraw_ModelCaptureOriginalVertices(struct ToriDraw_Model* model)
      * The env is probed once per process: this runs for every scene element a
      * map rebuild creates, and per-call getenv was hot in a rebuild profile.
      */
-    if( td_model_recapture_env() && model->original_vertices_x &&
-        model->original_vertices_y && model->original_vertices_z && vc > 0 )
+    if( td_model_recapture_env() && bind->original_vertices_x &&
+        bind->original_vertices_y && bind->original_vertices_z && vc > 0 )
     {
         size_t differ = 0;
         int worst = 0;
         for( size_t i = 0; i < vc; i++ )
         {
-            int dx = (int)model->vertices_x[i] - (int)model->original_vertices_x[i];
-            int dy = (int)model->vertices_y[i] - (int)model->original_vertices_y[i];
-            int dz = (int)model->vertices_z[i] - (int)model->original_vertices_z[i];
+            int dx = (int)model->vertices_x[i] - (int)bind->original_vertices_x[i];
+            int dy = (int)model->vertices_y[i] - (int)bind->original_vertices_y[i];
+            int dz = (int)model->vertices_z[i] - (int)bind->original_vertices_z[i];
             int d = (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy) + (dz < 0 ? -dz : dz);
             if( d )
             {
@@ -778,55 +835,66 @@ ToriDraw_ModelCaptureOriginalVertices(struct ToriDraw_Model* model)
      * 6 bytes per vertex per call, which on a 7,837-vertex import like the QBD is
      * ~46 KB every time its sequence changes -- once per attack, per phase, per
      * retype -- plus the face-alpha copy. Free before reallocating. */
-    TORIDRAW_FREE(model->original_vertices_x);
-    TORIDRAW_FREE(model->original_vertices_y);
-    TORIDRAW_FREE(model->original_vertices_z);
-    TORIDRAW_FREE(model->original_face_alphas);
-    model->original_vertices_x = NULL;
-    model->original_vertices_y = NULL;
-    model->original_vertices_z = NULL;
-    model->original_face_alphas = NULL;
+    if( model->cold )
+    {
+        cold = model->cold;
+        TORIDRAW_FREE(cold->original_vertices_x);
+        TORIDRAW_FREE(cold->original_vertices_y);
+        TORIDRAW_FREE(cold->original_vertices_z);
+        TORIDRAW_FREE(cold->original_face_alphas);
+        cold->original_vertices_x = NULL;
+        cold->original_vertices_y = NULL;
+        cold->original_vertices_z = NULL;
+        cold->original_face_alphas = NULL;
+    }
 
     if( vc == 0 )
+    {
+        ToriDraw_ModelColdTrim(model);
         return;
+    }
 
-    model->original_vertices_x = TORIDRAW_MALLOC(vc * sizeof(vertexint_t));
-    model->original_vertices_y = TORIDRAW_MALLOC(vc * sizeof(vertexint_t));
-    model->original_vertices_z = TORIDRAW_MALLOC(vc * sizeof(vertexint_t));
+    cold = ToriDraw_ModelColdWrite(model);
+
+    cold->original_vertices_x = TORIDRAW_MALLOC(vc * sizeof(vertexint_t));
+    cold->original_vertices_y = TORIDRAW_MALLOC(vc * sizeof(vertexint_t));
+    cold->original_vertices_z = TORIDRAW_MALLOC(vc * sizeof(vertexint_t));
     /* ToriDraw_ModelAnimateReset gates on original_vertices_x alone, so a
      * partial capture would let it memcpy from a NULL y/z. All three or none. */
-    assert(model->original_vertices_x);
-    assert(model->original_vertices_y);
-    assert(model->original_vertices_z);
+    assert(cold->original_vertices_x);
+    assert(cold->original_vertices_y);
+    assert(cold->original_vertices_z);
 
-    memcpy(model->original_vertices_x, model->vertices_x, vc * sizeof(vertexint_t));
-    memcpy(model->original_vertices_y, model->vertices_y, vc * sizeof(vertexint_t));
-    memcpy(model->original_vertices_z, model->vertices_z, vc * sizeof(vertexint_t));
+    memcpy(cold->original_vertices_x, model->vertices_x, vc * sizeof(vertexint_t));
+    memcpy(cold->original_vertices_y, model->vertices_y, vc * sizeof(vertexint_t));
+    memcpy(cold->original_vertices_z, model->vertices_z, vc * sizeof(vertexint_t));
 
     if( model->face_alphas && model->face_count > 0 )
     {
         size_t const fc = (size_t)model->face_count;
-        model->original_face_alphas = TORIDRAW_MALLOC(fc * sizeof(alphaint_t));
-        assert(model->original_face_alphas);
-        memcpy(model->original_face_alphas, model->face_alphas, fc * sizeof(alphaint_t));
+        cold->original_face_alphas = TORIDRAW_MALLOC(fc * sizeof(alphaint_t));
+        assert(cold->original_face_alphas);
+        memcpy(cold->original_face_alphas, model->face_alphas, fc * sizeof(alphaint_t));
     }
 }
 
 void
 ToriDraw_ModelAnimateReset(struct ToriDraw_Model* model)
 {
-    if( !model->original_vertices_x )
+    const struct ToriDraw_ModelCold* bind = ToriDraw_ModelColdRead(model);
+
+    if( !bind->original_vertices_x )
         return;
 
     size_t const vc = (size_t)model->vertex_count;
-    memcpy(model->vertices_x, model->original_vertices_x, vc * sizeof(vertexint_t));
-    memcpy(model->vertices_y, model->original_vertices_y, vc * sizeof(vertexint_t));
-    memcpy(model->vertices_z, model->original_vertices_z, vc * sizeof(vertexint_t));
+    memcpy(model->vertices_x, bind->original_vertices_x, vc * sizeof(vertexint_t));
+    memcpy(model->vertices_y, bind->original_vertices_y, vc * sizeof(vertexint_t));
+    memcpy(model->vertices_z, bind->original_vertices_z, vc * sizeof(vertexint_t));
 
-    if( model->face_alphas && model->original_face_alphas )
+    if( model->face_alphas && bind->original_face_alphas )
     {
         size_t const fc = (size_t)model->face_count;
-        memcpy(model->face_alphas, model->original_face_alphas, fc * sizeof(alphaint_t));
+        memcpy(model->face_alphas, bind->original_face_alphas, fc * sizeof(alphaint_t));
     }
 }
 
@@ -997,11 +1065,12 @@ tori_skeletal_apply_alpha(
     int frame_index)
 {
     size_t const fc = (size_t)model->face_count;
+    alphaint_t const* const bind_alphas = ToriDraw_ModelColdRead(model)->original_face_alphas;
 
     if( model->face_alphas )
     {
-        if( model->original_face_alphas )
-            memcpy(model->face_alphas, model->original_face_alphas, fc * sizeof(alphaint_t));
+        if( bind_alphas )
+            memcpy(model->face_alphas, bind_alphas, fc * sizeof(alphaint_t));
         else
             memset(model->face_alphas, 0, fc * sizeof(alphaint_t));
     }
@@ -1009,7 +1078,7 @@ tori_skeletal_apply_alpha(
         return;
     /* Faces are found by their alpha labels; a model without them has nothing
      * this can fade (the client's field2175 == null). */
-    struct ToriDraw_Bones const* labels = model->face_bones;
+    struct ToriDraw_Bones const* labels = ToriDraw_ModelColdRead(model)->face_bones;
     if( !labels || !labels->bones || fc == 0 )
         return;
     if( !model->face_alphas )
@@ -1052,33 +1121,34 @@ tori_skeletal_skin(
     const float* frame_matrices,
     int bone_count)
 {
-    int vc = model->animaya_vertex_count;
+    const struct ToriDraw_ModelCold* bind = ToriDraw_ModelColdRead(model);
+    int vc = bind->animaya_vertex_count;
     if( vc <= 0 )
         vc = model->vertex_count;
 
     for( int vi = 0; vi < vc && vi < model->vertex_count; vi++ )
     {
-        int cnt = model->animaya_group_counts[vi];
+        int cnt = bind->animaya_group_counts[vi];
         if( cnt <= 0 )
         {
-            model->vertices_x[vi] = model->original_vertices_x[vi];
-            model->vertices_y[vi] = model->original_vertices_y[vi];
-            model->vertices_z[vi] = model->original_vertices_z[vi];
+            model->vertices_x[vi] = bind->original_vertices_x[vi];
+            model->vertices_y[vi] = bind->original_vertices_y[vi];
+            model->vertices_z[vi] = bind->original_vertices_z[vi];
             continue;
         }
 
         /* RS model space is Y-down; skeletal matrices are Y-up (rs-map-viewer transformVertex). */
-        float ox = (float)model->original_vertices_x[vi];
-        float oy = -(float)model->original_vertices_y[vi];
-        float oz = -(float)model->original_vertices_z[vi];
+        float ox = (float)bind->original_vertices_x[vi];
+        float oy = -(float)bind->original_vertices_y[vi];
+        float oz = -(float)bind->original_vertices_z[vi];
 
         float bx = 0.0f, by = 0.0f, bz = 0.0f;
         int contributed = 0;
 
         for( int j = 0; j < cnt; j++ )
         {
-            int bone = model->animaya_groups[vi] ? (int)model->animaya_groups[vi][j] : 0;
-            int scale = model->animaya_scales[vi] ? (int)model->animaya_scales[vi][j] : 0;
+            int bone = bind->animaya_groups[vi] ? (int)bind->animaya_groups[vi][j] : 0;
+            int scale = bind->animaya_scales[vi] ? (int)bind->animaya_scales[vi][j] : 0;
             if( bone < 0 || bone >= bone_count || scale == 0 )
                 continue;
 
@@ -1102,9 +1172,9 @@ tori_skeletal_skin(
         }
         else
         {
-            model->vertices_x[vi] = model->original_vertices_x[vi];
-            model->vertices_y[vi] = model->original_vertices_y[vi];
-            model->vertices_z[vi] = model->original_vertices_z[vi];
+            model->vertices_x[vi] = bind->original_vertices_x[vi];
+            model->vertices_y[vi] = bind->original_vertices_y[vi];
+            model->vertices_z[vi] = bind->original_vertices_z[vi];
         }
     }
 }
@@ -1116,8 +1186,12 @@ ToriDraw_ModelAnimateSkeletal(
     int frame_index)
 {
     assert(model && skeletal && frame_index >= 0 && frame_index < skeletal->frame_count);
-    assert(model->original_vertices_x && model->original_vertices_y && model->original_vertices_z);
-    assert(model->animaya_group_counts && model->animaya_groups && model->animaya_scales);
+    assert(ToriDraw_ModelColdRead(model)->original_vertices_x);
+    assert(ToriDraw_ModelColdRead(model)->original_vertices_y);
+    assert(ToriDraw_ModelColdRead(model)->original_vertices_z);
+    assert(ToriDraw_ModelColdRead(model)->animaya_group_counts);
+    assert(ToriDraw_ModelColdRead(model)->animaya_groups);
+    assert(ToriDraw_ModelColdRead(model)->animaya_scales);
     assert(skeletal->matrices);
 
     tori_skeletal_skin(
@@ -1193,8 +1267,12 @@ ToriDraw_ModelAnimateSkeletalMasked(
     assert(action->parents);
     assert(walk->locals);
     assert(walk->inverse_binds);
-    assert(model->original_vertices_x && model->original_vertices_y && model->original_vertices_z);
-    assert(model->animaya_group_counts && model->animaya_groups && model->animaya_scales);
+    assert(ToriDraw_ModelColdRead(model)->original_vertices_x);
+    assert(ToriDraw_ModelColdRead(model)->original_vertices_y);
+    assert(ToriDraw_ModelColdRead(model)->original_vertices_z);
+    assert(ToriDraw_ModelColdRead(model)->animaya_group_counts);
+    assert(ToriDraw_ModelColdRead(model)->animaya_groups);
+    assert(ToriDraw_ModelColdRead(model)->animaya_scales);
 
     int const bones = action->bone_count;
     const float* action_locals = &action->locals[(size_t)action_frame * (size_t)bones * 16];

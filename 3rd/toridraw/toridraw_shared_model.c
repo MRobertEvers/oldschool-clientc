@@ -201,13 +201,16 @@ struct ToriDraw_SharedFaces
      * ToriDraw_SharedFacesStoreClone produce a byte-identical placement with
      * seven array copies and no build at all.
      *
-     * `template_model` carries the scalars (counts, priority, post-transform,
-     * bounds); its pointers are not owned and are never read. `has_template` is
+     * `template_model` carries the scalars (counts, priority, bounds); its
+     * pointers are not owned and are never read -- its `cold` is always NULL.
+     * The lender's placement record, when it has one, is `template_cold`: a
+     * copy of its cold block holding nothing else, since `has_template` is
      * false for a first lender carrying anything this snapshot does not cover
      * -- bones, an animaya skin, a captured bind pose, normals -- so those locs
      * keep rebuilding per placement rather than being cloned wrongly.
      */
     struct ToriDraw_Model template_model;
+    struct ToriDraw_ModelCold* template_cold;
     vertexint_t* template_vertices_x;
     vertexint_t* template_vertices_y;
     vertexint_t* template_vertices_z;
@@ -363,13 +366,39 @@ ToriDraw_SharedFacesStoreBorrow(
      * something the snapshot does not describe. Refusing is always safe: the
      * placement falls back to the build it would have done anyway.
      */
-    if( !lent->base.original_vertices_x && !lent->base.original_vertices_y &&
-        !lent->base.original_vertices_z && !lent->base.original_face_alphas &&
-        !lent->base.normals && !lent->base.merged_normals && !lent->base.vertex_bones &&
-        !lent->base.face_bones && lent->base.animaya_vertex_count == 0 &&
+    const struct ToriDraw_ModelCold* lender_cold = ToriDraw_ModelColdRead(&lent->base);
+    if( !lender_cold->original_vertices_x && !lender_cold->original_vertices_y &&
+        !lender_cold->original_vertices_z && !lender_cold->original_face_alphas &&
+        !lender_cold->normals && !lender_cold->merged_normals && !lender_cold->vertex_bones &&
+        !lender_cold->face_bones && lender_cold->animaya_vertex_count == 0 &&
         lent->base.vertex_count > 0 && lent->base.face_count > 0 )
     {
         faces->template_model = lent->base;
+        faces->template_model.cold = NULL;
+        /* What is left in a block that passed the test above is the
+         * placement record: kept as a block of its own, with no pointer in it
+         * (the lender's skin arrays, if a zero-count skin left any, are the
+         * lender's). */
+        if( lender_cold->post_transform || lender_cold->post_resize ||
+            lender_cold->post_resize_x != 0 || lender_cold->post_resize_z != 0 ||
+            lender_cold->post_resize_height != 0 || lender_cold->post_orient != 0 ||
+            lender_cold->post_offset_x != 0 || lender_cold->post_offset_y != 0 ||
+            lender_cold->post_offset_z != 0 )
+        {
+            struct ToriDraw_ModelCold* record = TORIDRAW_CALLOC(1, sizeof(*record));
+
+            assert(record);
+            record->post_transform = lender_cold->post_transform;
+            record->post_resize = lender_cold->post_resize;
+            record->post_resize_x = lender_cold->post_resize_x;
+            record->post_resize_z = lender_cold->post_resize_z;
+            record->post_resize_height = lender_cold->post_resize_height;
+            record->post_orient = lender_cold->post_orient;
+            record->post_offset_x = lender_cold->post_offset_x;
+            record->post_offset_y = lender_cold->post_offset_y;
+            record->post_offset_z = lender_cold->post_offset_z;
+            faces->template_cold = record;
+        }
         faces->template_vertices_x =
             shared_faces_dup(lent->base.vertices_x, lent->base.vertex_count, sizeof(vertexint_t));
         faces->template_vertices_y =
@@ -503,18 +532,10 @@ ToriDraw_SharedFacesStoreClone(
         assert(at == block + bytes);
     }
 
-    lent->base.original_vertices_x = NULL;
-    lent->base.original_vertices_y = NULL;
-    lent->base.original_vertices_z = NULL;
-    lent->base.original_face_alphas = NULL;
-    lent->base.normals = NULL;
-    lent->base.merged_normals = NULL;
-    lent->base.vertex_bones = NULL;
-    lent->base.face_bones = NULL;
-    lent->base.animaya_vertex_count = 0;
-    lent->base.animaya_group_counts = NULL;
-    lent->base.animaya_groups = NULL;
-    lent->base.animaya_scales = NULL;
+    /* The template's placement record, its own copy, or none. */
+    lent->base.cold = NULL;
+    if( faces->template_cold )
+        *ToriDraw_ModelColdWrite(&lent->base) = *faces->template_cold;
 
     /* The lent half: aliases, exactly as an adopting Borrow leaves them. */
 #define TORIDRAW_SHARED_FACES_ALIAS(field) lent->base.field = faces->field;
@@ -576,6 +597,7 @@ ToriDraw_SharedFacesRelease(struct ToriDraw_SharedFaces* faces)
     TORIDRAW_FREE(faces->template_face_colors_b);
     TORIDRAW_FREE(faces->template_face_colors_c);
     TORIDRAW_FREE(faces->template_face_infos);
+    TORIDRAW_FREE(faces->template_cold);
 
 #define TORIDRAW_SHARED_FACES_FREE(field) TORIDRAW_FREE(faces->field);
     TORIDRAW_SHARED_FACE_FIELDS(TORIDRAW_SHARED_FACES_FREE)
@@ -642,12 +664,7 @@ ToriDraw_WireSharedFacesPut(
         head.vertices_x = head.vertices_y = head.vertices_z = NULL;
         head.face_colors_a = head.face_colors_b = head.face_colors_c = NULL;
         head.face_infos = NULL;
-        head.original_vertices_x = head.original_vertices_y = head.original_vertices_z = NULL;
-        head.original_face_alphas = NULL;
-        head.normals = head.merged_normals = NULL;
-        head.vertex_bones = head.face_bones = NULL;
-        head.animaya_group_counts = NULL;
-        head.animaya_groups = head.animaya_scales = NULL;
+        head.cold = NULL;
         head.arrays_block = NULL;
 #define SHARED_FACES_HEAD_CLEAR(field) head.field = NULL;
         TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_HEAD_CLEAR)
@@ -666,6 +683,10 @@ ToriDraw_WireSharedFacesPut(
         ToriDraw_WirePutArray(out, faces->template_face_colors_c, (size_t)fc * sizeof(hsl16_t));
         ToriDraw_WirePutArray(out, faces->template_face_infos, (size_t)fc * sizeof(int));
     }
+    /* The placement record, or none: every pointer in it is NULL already. */
+    ToriDraw_WirePutI32(out, faces->template_cold ? 1 : 0);
+    if( faces->template_cold )
+        ToriDraw_WirePut(out, faces->template_cold, sizeof(*faces->template_cold));
 }
 
 void
@@ -703,6 +724,12 @@ ToriDraw_WireSharedFacesGet(
         faces->template_face_colors_b = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
         faces->template_face_colors_c = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
         faces->template_face_infos = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(int));
+        if( ToriDraw_WireGetI32(in) )
+        {
+            faces->template_cold = TORIDRAW_MALLOC(sizeof(*faces->template_cold));
+            assert(faces->template_cold);
+            ToriDraw_WireGet(in, faces->template_cold, sizeof(*faces->template_cold));
+        }
     }
     if( shared_faces_find(store, key) )
     {
@@ -722,6 +749,7 @@ ToriDraw_WireSharedFacesGet(
         TORIDRAW_FREE(faces->template_face_colors_b);
         TORIDRAW_FREE(faces->template_face_colors_c);
         TORIDRAW_FREE(faces->template_face_infos);
+        TORIDRAW_FREE(faces->template_cold);
         TORIDRAW_FREE(faces);
         return;
     }

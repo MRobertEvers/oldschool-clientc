@@ -2409,32 +2409,40 @@ compare_models(
     EV_CMP_OPT("textured_p", textured_p_coordinate, a->textured_face_count);
     EV_CMP_OPT("textured_m", textured_m_coordinate, a->textured_face_count);
     EV_CMP_OPT("textured_n", textured_n_coordinate, a->textured_face_count);
-    EV_CMP_OPT("animaya_group_counts", animaya_group_counts, a->animaya_vertex_count);
 #undef EV_CMP_OPT
 
-    EV_CMP("vertex_bones presence", (a->vertex_bones == NULL) == (b->vertex_bones == NULL));
-    if( a->vertex_bones && b->vertex_bones )
+    const struct ToriDraw_ModelCold* ac = ToriDraw_ModelColdRead(a);
+    const struct ToriDraw_ModelCold* bc = ToriDraw_ModelColdRead(b);
+    EV_CMP(
+        "animaya_group_counts presence",
+        (ac->animaya_group_counts == NULL) == (bc->animaya_group_counts == NULL));
+    if( ac->animaya_group_counts && bc->animaya_group_counts )
+        for( int i = 0; i < ac->animaya_vertex_count; i++ )
+            EV_CMP("animaya_group_counts", ac->animaya_group_counts[i] == bc->animaya_group_counts[i]);
+
+    EV_CMP("vertex_bones presence", (ac->vertex_bones == NULL) == (bc->vertex_bones == NULL));
+    if( ac->vertex_bones && bc->vertex_bones )
     {
-        EV_CMP("vertex_bones count", a->vertex_bones->bones_count == b->vertex_bones->bones_count);
-        for( int i = 0; i < a->vertex_bones->bones_count && !diffs; i++ )
+        EV_CMP("vertex_bones count", ac->vertex_bones->bones_count == bc->vertex_bones->bones_count);
+        for( int i = 0; i < ac->vertex_bones->bones_count && !diffs; i++ )
         {
-            EV_CMP("vertex_bones size", a->vertex_bones->bones_sizes[i] ==
-                                            b->vertex_bones->bones_sizes[i]);
-            for( int j = 0; j < a->vertex_bones->bones_sizes[i]; j++ )
-                EV_CMP("vertex_bones", a->vertex_bones->bones[i][j] ==
-                                           b->vertex_bones->bones[i][j]);
+            EV_CMP("vertex_bones size", ac->vertex_bones->bones_sizes[i] ==
+                                            bc->vertex_bones->bones_sizes[i]);
+            for( int j = 0; j < ac->vertex_bones->bones_sizes[i]; j++ )
+                EV_CMP("vertex_bones", ac->vertex_bones->bones[i][j] ==
+                                           bc->vertex_bones->bones[i][j]);
         }
     }
 
-    EV_CMP("animaya_vertex_count", a->animaya_vertex_count == b->animaya_vertex_count);
-    for( int i = 0; i < a->animaya_vertex_count && a->animaya_groups && b->animaya_groups; i++ )
+    EV_CMP("animaya_vertex_count", ac->animaya_vertex_count == bc->animaya_vertex_count);
+    for( int i = 0; i < ac->animaya_vertex_count && ac->animaya_groups && bc->animaya_groups; i++ )
     {
-        int n = a->animaya_group_counts[i];
+        int n = ac->animaya_group_counts[i];
         for( int j = 0; j < n; j++ )
             EV_CMP(
                 "animaya skin",
-                a->animaya_groups[i][j] == b->animaya_groups[i][j] &&
-                    a->animaya_scales[i][j] == b->animaya_scales[i][j]);
+                ac->animaya_groups[i][j] == bc->animaya_groups[i][j] &&
+                    ac->animaya_scales[i][j] == bc->animaya_scales[i][j]);
     }
 
     return diffs;
@@ -2496,8 +2504,8 @@ selftest(int npc_id, int seq_id)
         model->vertex_count,
         model->face_count,
         textured,
-        model->vertex_bones ? "yes" : "no",
-        model->animaya_vertex_count > 0 ? "yes" : "no",
+        ToriDraw_ModelColdRead(model)->vertex_bones ? "yes" : "no",
+        ToriDraw_ModelColdRead(model)->animaya_vertex_count > 0 ? "yes" : "no",
         model->face_priorities ? "yes" : "no");
 
     struct EV_WireBuf mb = { 0 };

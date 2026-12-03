@@ -1047,7 +1047,7 @@ static void case_prepared_pose(struct Fixture* f)
     bones->bones_sizes[0]=(boneint_t)model->vertex_count;
     bones->bones[0]=malloc((size_t)model->vertex_count*sizeof(boneint_t));
     for(int i=0;i<model->vertex_count;i++)bones->bones[0][i]=(boneint_t)i;
-    model->vertex_bones=bones;
+    ToriDraw_ModelColdWrite(model)->vertex_bones=bones;
     uint8_t type=1,group=0; uint8_t* groups[]={&group}; uint16_t length=1;
     struct ToriDraw_AnimBase base={1,&type,groups,&length};
     int16_t frame_group=0,x=23,y=5,z=3;

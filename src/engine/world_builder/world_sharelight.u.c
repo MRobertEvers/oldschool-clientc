@@ -425,7 +425,7 @@ static void
 sharelight_ensure_normals(struct ToriDraw_Model* dm)
 {
     assert(dm);
-    if( dm->normals )
+    if( ToriDraw_ModelColdRead(dm)->normals )
         return;
     ToriDraw_ModelAllocNormals(dm);
     ToriDraw_ModelAllocMergedNormals(dm);
@@ -567,9 +567,9 @@ merge_column(
                          * source, 7x5) gathers a column the alloc pass has not
                          * visited yet, whose models still have NULL normals. */
                         sharelight_ensure_normals(adjacent_dm);
-                        assert(dm->normals);
-                        assert(dm->merged_normals);
-                        assert(adjacent_dm->merged_normals);
+                        assert(ToriDraw_ModelColdRead(dm)->normals);
+                        assert(ToriDraw_ModelColdRead(dm)->merged_normals);
+                        assert(ToriDraw_ModelColdRead(adjacent_dm)->merged_normals);
 
                         bool hide_faces = sharelight_should_hide_faces_for_merge(
                             slevel, adjacent_tile_coord.level);
@@ -582,11 +582,11 @@ merge_column(
                         merge_normals(
                             &builder->slh,
                             dm,
-                            dm->normals->vertex_normals,
-                            dm->merged_normals->vertex_normals,
+                            ToriDraw_ModelColdRead(dm)->normals->vertex_normals,
+                            ToriDraw_ModelColdRead(dm)->merged_normals->vertex_normals,
                             adjacent_dm,
-                            adjacent_dm->normals->vertex_normals,
-                            adjacent_dm->merged_normals->vertex_normals,
+                            ToriDraw_ModelColdRead(adjacent_dm)->normals->vertex_normals,
+                            ToriDraw_ModelColdRead(adjacent_dm)->merged_normals->vertex_normals,
                             check_offset_x,
                             check_offset_height,
                             check_offset_z,
@@ -647,14 +647,14 @@ apply_and_free_column(
                     /* Every sharelight element's column is alloc'd before its
                      * apply pass; NULL here means the alloc/merge/apply
                      * lifecycle broke, not a legitimate unlit model. */
-                    assert(dm->normals);
-                    assert(dm->merged_normals);
+                    assert(ToriDraw_ModelColdRead(dm)->normals);
+                    assert(ToriDraw_ModelColdRead(dm)->merged_normals);
                     ToriDraw_ApplyLighting(
                         dm->face_colors_a,
                         dm->face_colors_b,
                         dm->face_colors_c,
-                        dm->merged_normals->vertex_normals,
-                        dm->normals->face_normals,
+                        ToriDraw_ModelColdRead(dm)->merged_normals->vertex_normals,
+                        ToriDraw_ModelColdRead(dm)->normals->face_normals,
                         dm->face_indices_a,
                         dm->face_indices_b,
                         dm->face_indices_c,

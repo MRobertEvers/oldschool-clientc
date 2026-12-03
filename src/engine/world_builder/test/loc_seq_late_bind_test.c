@@ -131,9 +131,9 @@ look_at(
         out->face_count = m->face_count;
         for( int v = 0; v < m->vertex_count; v++ )
             out->vertex_sum += m->vertices_x[v] * 3L + m->vertices_y[v] * 7L + m->vertices_z[v] * 11L;
-        for( int v = 0; m->original_vertices_x && v < m->vertex_count; v++ )
+        for( int v = 0; ToriDraw_ModelColdRead(m)->original_vertices_x && v < m->vertex_count; v++ )
             out->original_sum +=
-                m->original_vertices_x[v] * 3L + m->original_vertices_y[v] * 7L + m->original_vertices_z[v] * 11L;
+                ToriDraw_ModelColdRead(m)->original_vertices_x[v] * 3L + ToriDraw_ModelColdRead(m)->original_vertices_y[v] * 7L + ToriDraw_ModelColdRead(m)->original_vertices_z[v] * 11L;
         out->colors = malloc(sizeof(hsl16_t) * 3 * (size_t)m->face_count);
         assert(out->colors);
         for( int f = 0; f < m->face_count; f++ )

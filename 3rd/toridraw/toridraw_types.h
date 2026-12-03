@@ -272,8 +272,16 @@ struct ToriDraw_Model
      * rotation are known.
      */
     uint8_t tile_sort_kernel;
+    /* Uniform priority for models with no per-face array; consumed by ToriDraw_ModelNewMerge so
+     * merged parts keep their layering. See ToriRS_Model.model_priority. */
+    uint8_t model_priority;
+    /* Whether bounds_cylinder was ever computed. Beside the other bytes at the
+     * head of the struct rather than after the cylinder, where it padded the
+     * struct out by a word. */
+    bool has_bounds_cylinder;
     int vertex_count;
     int face_count;
+    int textured_face_count;
     vertexint_t* vertices_x;
     vertexint_t* vertices_y;
     vertexint_t* vertices_z;
@@ -285,9 +293,96 @@ struct ToriDraw_Model
     faceint_t* face_indices_c;
     faceint_t* face_textures;
 
+    alphaint_t* face_alphas;
+    int* face_infos;
+    /** Two 4-bit priorities per byte (low nibble = even face index). Values 0–12. */
+    uint8_t* face_priorities;
+    /** Per-face depth bias, or NULL: the rev-241 depth buffer takes twice it
+     *  off each corner's camera depth before the key [class174.field2408].
+     *  Only the rszbuffered tables read it. */
+    int8_t* face_z_offsets;
+    hsl16_t* face_colors;
+
+    faceint_t* textured_p_coordinate;
+    faceint_t* textured_m_coordinate;
+    faceint_t* textured_n_coordinate;
+    uint8_t* texture_render_types;
+    faceint_t* face_texture_coords;
+
+    /*
+     * One block holding every array below the geometry line, or NULL.
+     *
+     * A world tile is four vertices and two faces -- about a hundred bytes of
+     * real data spread over thirteen arrays. Allocating them one at a time cost
+     * thirteen mallocs and thirteen frees per tile, and a scene is eleven
+     * thousand tiles, so the allocator saw a hundred and forty thousand calls
+     * per rebuild to move a megabyte. Carving them out of a single block makes
+     * that one call, and the free path one more.
+     *
+     * Set ONLY by a producer that carved every one of those arrays out of it
+     * (world_decode_tile is the one), and it is all-or-nothing: with this set,
+     * ToriDraw_ModelFree_arrays frees the block INSTEAD of the individual
+     * arrays it covers, so a model carrying it must never have one of them
+     * replaced or grown. What it does not cover -- the cold block, with the
+     * normals, bones, animaya and the original_* bind pose -- is freed the
+     * ordinary way whether this is set or not.
+     */
+    void* arrays_block;
+
+    /*
+     * The bind pose, the placement record, normals, bones and the animaya
+     * skin, or NULL while the model has none of them. @see ToriDraw_ModelCold.
+     */
+    struct ToriDraw_ModelCold* cold;
+    /*
+     * Embedded, not pointed to. ToriDraw_Project reads the cylinder on every
+     * model it culls, and as a separate allocation that was a dependent cache
+     * line behind the model struct itself -- for a four-vertex terrain tile,
+     * one of about seven the projection touched. has_bounds_cylinder is the
+     * "was it ever computed" test the NULL pointer used to be;
+     * ToriDraw_ModelGetBoundsCylinder still answers NULL when it is false.
+     */
+    struct ToriDraw_BoundsCylinder bounds_cylinder;
+};
+
+/**
+ * What a model carries only when it is animated, placed, lit or rigged.
+ *
+ * At Varrock on the 64 MB LostCity 289 client the scene holds about twenty
+ * thousand models -- 12,207 terrain tiles, 7,111 cloned and 445 lent loc
+ * placements, 647 shared ones, 246 owned ones and a handful of entities -- and
+ * 258 of them set any field below: the 246 owned placements and the entities
+ * (a bind pose and bones), and one model with normals. The rest carried these
+ * fields inline as NULL and zero, 128 of the 352 bytes of every header on
+ * 64-bit and 80 of 200 on 32-bit. So they live here, allocated the first time
+ * any of them is set (ToriDraw_ModelColdWrite), owned by the model and freed
+ * with it (ToriDraw_ModelFree_arrays).
+ *
+ * Readers go through ToriDraw_ModelColdRead, which answers an all-zero block
+ * when the model has none, so "has a bind pose", "is rigged" and "is placed"
+ * read the same as they did. Nothing on a per-frame path may make the block:
+ * the writers are the builders, the bind-pose capture and the lighting.
+ *
+ * A model copied by value (the HD, shared and lent wrappers, which take over
+ * the original) takes the block with it, as it takes the arrays.
+ */
+struct ToriDraw_ModelCold
+{
     vertexint_t* original_vertices_x;
     vertexint_t* original_vertices_y;
     vertexint_t* original_vertices_z;
+    alphaint_t* original_face_alphas;
+
+    struct ToriDraw_Normals* normals;
+    struct ToriDraw_Normals* merged_normals;
+    struct ToriDraw_Bones* vertex_bones;
+    struct ToriDraw_Bones* face_bones;
+
+    /* Animaya per-vertex skin (NULL if no skeletal rigging) */
+    uint8_t* animaya_group_counts; /* [animaya_vertex_count] */
+    uint8_t** animaya_groups;      /* [animaya_vertex_count][count] bone indices */
+    uint8_t** animaya_scales;      /* [animaya_vertex_count][count] weights 0-255 */
+    int      animaya_vertex_count;
 
     /*
      * Placement the reference applies AFTER animating, not before.
@@ -327,70 +422,21 @@ struct ToriDraw_Model
     int post_offset_x;
     int post_offset_y;
     int post_offset_z;
-
-    alphaint_t* face_alphas;
-    alphaint_t* original_face_alphas;
-    int* face_infos;
-    /** Two 4-bit priorities per byte (low nibble = even face index). Values 0–12. */
-    uint8_t* face_priorities;
-    /** Per-face depth bias, or NULL: the rev-241 depth buffer takes twice it
-     *  off each corner's camera depth before the key [class174.field2408].
-     *  Only the rszbuffered tables read it. */
-    int8_t* face_z_offsets;
-    /* Uniform priority for models with no per-face array; consumed by ToriDraw_ModelNewMerge so
-     * merged parts keep their layering. See ToriRS_Model.model_priority. */
-    uint8_t model_priority;
-    hsl16_t* face_colors;
-
-
-    int textured_face_count;
-    faceint_t* textured_p_coordinate;
-    faceint_t* textured_m_coordinate;
-    faceint_t* textured_n_coordinate;
-    uint8_t* texture_render_types;
-    faceint_t* face_texture_coords;
-
-    /*
-     * One block holding every array below the geometry line, or NULL.
-     *
-     * A world tile is four vertices and two faces -- about a hundred bytes of
-     * real data spread over thirteen arrays. Allocating them one at a time cost
-     * thirteen mallocs and thirteen frees per tile, and a scene is eleven
-     * thousand tiles, so the allocator saw a hundred and forty thousand calls
-     * per rebuild to move a megabyte. Carving them out of a single block makes
-     * that one call, and the free path one more.
-     *
-     * Set ONLY by a producer that carved every one of those arrays out of it
-     * (world_decode_tile is the one), and it is all-or-nothing: with this set,
-     * ToriDraw_ModelFree_arrays frees the block INSTEAD of the individual
-     * arrays it covers, so a model carrying it must never have one of them
-     * replaced or grown. The fields it does not cover -- normals, bones,
-     * animaya, the original_* bind pose -- are freed the ordinary way whether
-     * this is set or not.
-     */
-    void* arrays_block;
-
-    struct ToriDraw_Normals* normals;
-    struct ToriDraw_Normals* merged_normals;
-    struct ToriDraw_Bones* vertex_bones;
-    struct ToriDraw_Bones* face_bones;
-    /*
-     * Embedded, not pointed to. ToriDraw_Project reads the cylinder on every
-     * model it culls, and as a separate allocation that was a dependent cache
-     * line behind the model struct itself -- for a four-vertex terrain tile,
-     * one of about seven the projection touched. has_bounds_cylinder is the
-     * "was it ever computed" test the NULL pointer used to be;
-     * ToriDraw_ModelGetBoundsCylinder still answers NULL when it is false.
-     */
-    struct ToriDraw_BoundsCylinder bounds_cylinder;
-    bool has_bounds_cylinder;
-
-    /* Animaya per-vertex skin (NULL if no skeletal rigging) */
-    int      animaya_vertex_count;
-    uint8_t* animaya_group_counts; /* [animaya_vertex_count] */
-    uint8_t** animaya_groups;      /* [animaya_vertex_count][count] bone indices */
-    uint8_t** animaya_scales;      /* [animaya_vertex_count][count] weights 0-255 */
 };
+
+/*
+ * The model's cold block for reading: its own, or an all-zero one when it has
+ * none (that is model state, not a contract violation -- most models have
+ * none). Never NULL, never to be written through.
+ */
+static inline const struct ToriDraw_ModelCold*
+ToriDraw_ModelColdRead(const struct ToriDraw_Model* model)
+{
+    static const struct ToriDraw_ModelCold none;
+
+    assert(model);
+    return model->cold ? model->cold : &none;
+}
 
 struct ToriDraw_ModelGround
 {

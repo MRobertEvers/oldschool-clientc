@@ -145,9 +145,10 @@ ev_wire_write_model(
     PUT_OPT(out, m->face_texture_coords, m->face_count, m->face_texture_coords[i_]);
 
     /* The rig binding. Without it the model has no response to a frame at all. */
-    if( !write_bones(out, m->vertex_bones) )
+    const struct ToriDraw_ModelCold* mc = ToriDraw_ModelColdRead(m);
+    if( !write_bones(out, mc->vertex_bones) )
         return 0;
-    if( !write_bones(out, m->face_bones) )
+    if( !write_bones(out, mc->face_bones) )
         return 0;
 
     /*
@@ -159,16 +160,16 @@ ev_wire_write_model(
      * simply left in its bind pose, so the failure looked like a stuck
      * animation rather than a dropped field.
      */
-    if( !put_i32(out, m->animaya_vertex_count) )
+    if( !put_i32(out, mc->animaya_vertex_count) )
         return 0;
-    for( int i = 0; i < m->animaya_vertex_count; i++ )
+    for( int i = 0; i < mc->animaya_vertex_count; i++ )
     {
-        int cnt = m->animaya_group_counts ? m->animaya_group_counts[i] : 0;
+        int cnt = mc->animaya_group_counts ? mc->animaya_group_counts[i] : 0;
         if( !put_i32(out, cnt) )
             return 0;
         for( int j = 0; j < cnt; j++ )
-            if( !put_i32(out, m->animaya_groups[i][j]) ||
-                !put_i32(out, m->animaya_scales[i][j]) )
+            if( !put_i32(out, mc->animaya_groups[i][j]) ||
+                !put_i32(out, mc->animaya_scales[i][j]) )
                 return 0;
     }
 
@@ -474,39 +475,50 @@ ev_wire_read_model(
     READ_OPT(&cur, m->texture_render_types, m->textured_face_count, uint8_t);
     READ_OPT(&cur, m->face_texture_coords, face_count, faceint_t);
 
-    m->vertex_bones = read_bones(&cur);
-    m->face_bones = read_bones(&cur);
+    {
+        /* Most models are unrigged: a cold block only for what is there. */
+        struct ToriDraw_Bones* vertex_bones = read_bones(&cur);
+        struct ToriDraw_Bones* face_bones = read_bones(&cur);
+
+        if( vertex_bones )
+            ToriDraw_ModelColdWrite(m)->vertex_bones = vertex_bones;
+        if( face_bones )
+            ToriDraw_ModelColdWrite(m)->face_bones = face_bones;
+    }
     if( cur.bad )
         goto fail;
 
-    m->animaya_vertex_count = get_i32(&cur);
-    if( cur.bad || m->animaya_vertex_count < 0 )
+    int const skin_vertex_count = get_i32(&cur);
+    if( cur.bad || skin_vertex_count < 0 )
         goto fail;
-    if( m->animaya_vertex_count > 0 )
+    if( skin_vertex_count > 0 )
     {
-        int n = m->animaya_vertex_count;
-        m->animaya_group_counts = calloc((size_t)n, 1);
-        m->animaya_groups = calloc((size_t)n, sizeof(uint8_t*));
-        m->animaya_scales = calloc((size_t)n, sizeof(uint8_t*));
-        assert(m->animaya_group_counts);
-        assert(m->animaya_groups);
-        assert(m->animaya_scales);
+        int n = skin_vertex_count;
+        struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdWrite(m);
+
+        skin->animaya_vertex_count = n;
+        skin->animaya_group_counts = calloc((size_t)n, 1);
+        skin->animaya_groups = calloc((size_t)n, sizeof(uint8_t*));
+        skin->animaya_scales = calloc((size_t)n, sizeof(uint8_t*));
+        assert(skin->animaya_group_counts);
+        assert(skin->animaya_groups);
+        assert(skin->animaya_scales);
         for( int i = 0; i < n; i++ )
         {
             int cnt = get_i32(&cur);
             if( cur.bad || cnt < 0 )
                 goto fail;
-            m->animaya_group_counts[i] = (uint8_t)cnt;
+            skin->animaya_group_counts[i] = (uint8_t)cnt;
             if( cnt == 0 )
                 continue;
-            m->animaya_groups[i] = malloc((size_t)cnt);
-            m->animaya_scales[i] = malloc((size_t)cnt);
-            assert(m->animaya_groups[i]);
-            assert(m->animaya_scales[i]);
+            skin->animaya_groups[i] = malloc((size_t)cnt);
+            skin->animaya_scales[i] = malloc((size_t)cnt);
+            assert(skin->animaya_groups[i]);
+            assert(skin->animaya_scales[i]);
             for( int j = 0; j < cnt; j++ )
             {
-                m->animaya_groups[i][j] = (uint8_t)get_i32(&cur);
-                m->animaya_scales[i][j] = (uint8_t)get_i32(&cur);
+                skin->animaya_groups[i][j] = (uint8_t)get_i32(&cur);
+                skin->animaya_scales[i][j] = (uint8_t)get_i32(&cur);
             }
         }
         if( cur.bad )

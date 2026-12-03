@@ -153,23 +153,27 @@ bone_probe_model(int bones)
     model->vertices_x = calloc((size_t)bones, sizeof(*model->vertices_x));
     model->vertices_y = calloc((size_t)bones, sizeof(*model->vertices_y));
     model->vertices_z = calloc((size_t)bones, sizeof(*model->vertices_z));
-    model->animaya_vertex_count = bones;
-    model->animaya_group_counts = calloc((size_t)bones, 1);
-    model->animaya_groups = calloc((size_t)bones, sizeof(uint8_t*));
-    model->animaya_scales = calloc((size_t)bones, sizeof(uint8_t*));
+    struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdWrite(model);
+    skin->animaya_vertex_count = bones;
+    skin->animaya_group_counts = calloc((size_t)bones, 1);
+    skin->animaya_groups = calloc((size_t)bones, sizeof(uint8_t*));
+    skin->animaya_scales = calloc((size_t)bones, sizeof(uint8_t*));
     assert(model->vertices_x && model->vertices_y && model->vertices_z);
-    assert(model->animaya_group_counts && model->animaya_groups && model->animaya_scales);
+    assert(skin->animaya_group_counts);
+    assert(skin->animaya_groups);
+    assert(skin->animaya_scales);
     for( int b = 0; b < bones; b++ )
     {
         model->vertices_x[b] = (vertexint_t)(40 + 3 * b);
         model->vertices_y[b] = (vertexint_t)(-60 - 5 * b);
         model->vertices_z[b] = (vertexint_t)(25 + 2 * b);
-        model->animaya_group_counts[b] = 1;
-        model->animaya_groups[b] = malloc(1);
-        model->animaya_scales[b] = malloc(1);
-        assert(model->animaya_groups[b] && model->animaya_scales[b]);
-        model->animaya_groups[b][0] = (uint8_t)b;
-        model->animaya_scales[b][0] = 255;
+        skin->animaya_group_counts[b] = 1;
+        skin->animaya_groups[b] = malloc(1);
+        skin->animaya_scales[b] = malloc(1);
+        assert(skin->animaya_groups[b]);
+        assert(skin->animaya_scales[b]);
+        skin->animaya_groups[b][0] = (uint8_t)b;
+        skin->animaya_scales[b][0] = 255;
     }
     ToriDraw_ModelCaptureOriginalVertices(model);
     return model;

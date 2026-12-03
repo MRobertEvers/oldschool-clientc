@@ -84,10 +84,10 @@ ToriDraw_LightModelParams(
      * several thousand scenery models, and the two arrays are ten bytes a
      * vertex and ten a face.
      */
-    bool const normals_were_fresh = model->normals == NULL;
+    bool const normals_were_fresh = ToriDraw_ModelColdRead(model)->normals == NULL;
 
     ToriDraw_ModelAllocNormals(model);
-    struct ToriDraw_Normals* nm = model->normals;
+    struct ToriDraw_Normals* nm = model->cold->normals;
     assert(nm);
 
     if( !normals_were_fresh )

@@ -389,9 +389,10 @@ app_entity_spotanim_unscale_fits(
     struct ToriDraw_Model const* spot,
     struct ToriDraw_Model const* body)
 {
-    int scale[3] = { app_entity_spotanim_unscale(body->post_resize_x),
-                     app_entity_spotanim_unscale(body->post_resize_height),
-                     app_entity_spotanim_unscale(body->post_resize_z) };
+    const struct ToriDraw_ModelCold* record = ToriDraw_ModelColdRead(body);
+    int scale[3] = { app_entity_spotanim_unscale(record->post_resize_x),
+                     app_entity_spotanim_unscale(record->post_resize_height),
+                     app_entity_spotanim_unscale(record->post_resize_z) };
 
     for( int i = 0; i < spot->vertex_count; i++ )
     {
@@ -432,10 +433,11 @@ app_entity_spotanim_pose(
         struct ToriDraw_SkeletalAnim const* skeletal = anim->skeletal;
         /* As the scene's own skeletal pose (toridraw_scene.c): a model with no
          * animaya skin holds its rest pose rather than fault on the arrays. */
-        if( skeletal->frame_count > 0 && posed->animaya_vertex_count > 0 &&
-            posed->animaya_group_counts && posed->animaya_groups && posed->animaya_scales )
+        const struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdRead(posed);
+        if( skeletal->frame_count > 0 && skin->animaya_vertex_count > 0 &&
+            skin->animaya_group_counts && skin->animaya_groups && skin->animaya_scales )
         {
-            if( !posed->original_vertices_x )
+            if( !skin->original_vertices_x )
                 ToriDraw_ModelCaptureOriginalVertices(posed);
             ToriDraw_ModelAnimateSkeletal(
                 posed, skeletal, frame < skeletal->frame_count ? frame : skeletal->frame_count - 1);
@@ -446,10 +448,13 @@ app_entity_spotanim_pose(
     else
         ToriDraw_ModelApplyPostTransforms(posed);
     /* Reference nulls the spot copy's labels before Model.combine. */
-    ToriDraw_BonesFree(posed->vertex_bones);
-    posed->vertex_bones = NULL;
-    ToriDraw_BonesFree(posed->face_bones);
-    posed->face_bones = NULL;
+    if( posed->cold )
+    {
+        ToriDraw_BonesFree(posed->cold->vertex_bones);
+        posed->cold->vertex_bones = NULL;
+        ToriDraw_BonesFree(posed->cold->face_bones);
+        posed->cold->face_bones = NULL;
+    }
     /* And its animaya skin. The pre-z-buffer client poses the spot at its own
      * frame and combines it into the npc's already-posed model, which is never
      * animated again (rev-184 NPC.getModel: SpotAnimationDefinition.getModel(
@@ -639,7 +644,8 @@ app_world_sync_one_entity_spotanim(
         int posed_count = 0;
         struct ToriDraw_Model* merged;
         struct ToriDraw_Model* baked = NULL;
-        int carry_resize = entry->body->post_resize;
+        const struct ToriDraw_ModelCold* body_record = ToriDraw_ModelColdRead(entry->body);
+        int carry_resize = body_record->post_resize;
 
         for( int i = 0; i < spot_count; i++ )
             if( draw[i] )
@@ -652,10 +658,10 @@ app_world_sync_one_entity_spotanim(
          * as long as the graphic is on it (JalTok-Jad, 110, grew by 128/110
          * under every Yt-HurKot heal). That resize then lands on the spot part
          * too, which the reference combines at its own scale: undo it here. */
-        assert(entry->body->post_orient == 0);
-        assert(entry->body->post_offset_x == 0);
-        assert(entry->body->post_offset_y == 0);
-        assert(entry->body->post_offset_z == 0);
+        assert(body_record->post_orient == 0);
+        assert(body_record->post_offset_x == 0);
+        assert(body_record->post_offset_y == 0);
+        assert(body_record->post_offset_z == 0);
         /* When the undo cannot fit int16 (`app_entity_spotanim_unscale_fits`)
          * for any graphic, the body takes its resize into its own vertices
          * instead and the merge carries no post-resize: every graphic then
@@ -666,24 +672,24 @@ app_world_sync_one_entity_spotanim(
         for( int k = 0; carry_resize && k < posed_count; k++ )
             if( !app_entity_spotanim_unscale_fits(posed[k], entry->body) )
                 carry_resize = 0;
-        if( entry->body->post_resize && !carry_resize )
+        if( body_record->post_resize && !carry_resize )
         {
             baked = ToriDraw_ModelCopy(entry->body);
             assert(baked);
             ToriDraw_ModelScale(
                 baked,
-                entry->body->post_resize_x,
-                entry->body->post_resize_z,
-                entry->body->post_resize_height);
+                body_record->post_resize_x,
+                body_record->post_resize_z,
+                body_record->post_resize_height);
             ToriDraw_ModelSetPostResize(baked, 128, 128, 128);
         }
         else if( carry_resize )
             for( int k = 0; k < posed_count; k++ )
                 ToriDraw_ModelScale(
                     posed[k],
-                    app_entity_spotanim_unscale(entry->body->post_resize_x),
-                    app_entity_spotanim_unscale(entry->body->post_resize_z),
-                    app_entity_spotanim_unscale(entry->body->post_resize_height));
+                    app_entity_spotanim_unscale(body_record->post_resize_x),
+                    app_entity_spotanim_unscale(body_record->post_resize_z),
+                    app_entity_spotanim_unscale(body_record->post_resize_height));
 
         parts[0] = baked ? baked : entry->body;
         for( int k = 0; k < posed_count; k++ )
@@ -699,9 +705,9 @@ app_world_sync_one_entity_spotanim(
         if( carry_resize )
             ToriDraw_ModelSetPostResize(
                 merged,
-                entry->body->post_resize_x,
-                entry->body->post_resize_z,
-                entry->body->post_resize_height);
+                body_record->post_resize_x,
+                body_record->post_resize_z,
+                body_record->post_resize_height);
         /* Render scale for a frame the renderer does not pose, as
          * app_world_build_model leaves a fresh body - and its cylinder with
          * it. ToriDraw_ModelMerge measured the pre-resize vertices, which for

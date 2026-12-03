@@ -40,8 +40,12 @@ light_model(
         model->face_colors_a,
         model->face_colors_b,
         model->face_colors_c,
-        model->normals ? model->normals->vertex_normals : NULL,
-        model->normals ? model->normals->face_normals : NULL,
+        ToriDraw_ModelColdRead(model)->normals
+            ? ToriDraw_ModelColdRead(model)->normals->vertex_normals
+            : NULL,
+        ToriDraw_ModelColdRead(model)->normals
+            ? ToriDraw_ModelColdRead(model)->normals->face_normals
+            : NULL,
         model->face_indices_a,
         model->face_indices_b,
         model->face_indices_c,

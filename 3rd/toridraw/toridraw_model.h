@@ -138,6 +138,18 @@ ToriDraw_NormalsPoolDrain(void);
 void
 ToriDraw_BonesFree(struct ToriDraw_Bones* bones);
 
+/** The model's cold block for writing, made (all zero) the first time it is
+ *  asked for. @see ToriDraw_ModelCold. Not for a per-frame path: the first
+ *  call allocates. */
+struct ToriDraw_ModelCold*
+ToriDraw_ModelColdWrite(struct ToriDraw_Model* model);
+
+/** Free the cold block if nothing in it is set any more (the normals a
+ *  lighting pass dropped, a skin taken off), so the model reads as one that
+ *  never had one. A model without one is left as it is. */
+void
+ToriDraw_ModelColdTrim(struct ToriDraw_Model* model);
+
 /** Drop a model's animaya skin (its per-vertex bone groups and weights). A
  *  deallocator: a model without one is left as it is. */
 void

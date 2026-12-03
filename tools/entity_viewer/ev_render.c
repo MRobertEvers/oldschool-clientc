@@ -771,10 +771,13 @@ rebuild_combined(void)
         ToriDraw_ModelAnimateFrame(posed, g_spot_anim->base, &g_spot_anim->frames[g_spot_frame]);
     }
 
-    ToriDraw_BonesFree(posed->vertex_bones);
-    posed->vertex_bones = NULL;
-    ToriDraw_BonesFree(posed->face_bones);
-    posed->face_bones = NULL;
+    if( posed->cold )
+    {
+        ToriDraw_BonesFree(posed->cold->vertex_bones);
+        posed->cold->vertex_bones = NULL;
+        ToriDraw_BonesFree(posed->cold->face_bones);
+        posed->cold->face_bones = NULL;
+    }
 
     if( g_spot_height != 0 )
         ToriDraw_ModelTranslate(posed, 0, -g_spot_height, 0);
@@ -1232,9 +1235,10 @@ apply_chibi(struct ToriDraw_Model* m)
     /* An attached graphic is not part of the body: neither head nor squash. */
     int n = (g_combined && m == g_combined && g_spot_vertex_first >= 0)
                 ? g_spot_vertex_first : m->vertex_count;
-    const vertexint_t* bx = m->original_vertices_x ? m->original_vertices_x : m->vertices_x;
-    const vertexint_t* by = m->original_vertices_y ? m->original_vertices_y : m->vertices_y;
-    const vertexint_t* bz = m->original_vertices_z ? m->original_vertices_z : m->vertices_z;
+    const struct ToriDraw_ModelCold* bind = ToriDraw_ModelColdRead(m);
+    const vertexint_t* bx = bind->original_vertices_x ? bind->original_vertices_x : m->vertices_x;
+    const vertexint_t* by = bind->original_vertices_y ? bind->original_vertices_y : m->vertices_y;
+    const vertexint_t* bz = bind->original_vertices_z ? bind->original_vertices_z : m->vertices_z;
     if( n <= 0 )
         return;
     int nref = (g_chibi_ref_vertices > 0 && g_chibi_ref_vertices < n) ? g_chibi_ref_vertices : n;
@@ -1363,8 +1367,9 @@ ev_pose(int frame)
 
     if( g_anim->skeletal )
     {
-        if( m->animaya_group_counts && m->animaya_groups && m->animaya_scales &&
-            m->animaya_vertex_count > 0 && frame < g_anim->skeletal->frame_count &&
+        const struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdRead(m);
+        if( skin->animaya_group_counts && skin->animaya_groups && skin->animaya_scales &&
+            skin->animaya_vertex_count > 0 && frame < g_anim->skeletal->frame_count &&
             g_anim->skeletal->matrices )
             ToriDraw_ModelAnimateSkeletal(m, g_anim->skeletal, frame);
     }
@@ -1379,16 +1384,17 @@ int
 ev_pose_moved_vertices(int frame)
 {
     struct ToriDraw_Model* m = draw_model();
-    if( !m || !m->original_vertices_x )
+    if( !m || !ToriDraw_ModelColdRead(m)->original_vertices_x )
         return -1;
 
     ev_pose(frame);
 
+    const struct ToriDraw_ModelCold* bind = ToriDraw_ModelColdRead(m);
     int moved = 0;
     for( int i = 0; i < m->vertex_count; i++ )
-        if( m->vertices_x[i] != m->original_vertices_x[i] ||
-            m->vertices_y[i] != m->original_vertices_y[i] ||
-            m->vertices_z[i] != m->original_vertices_z[i] )
+        if( m->vertices_x[i] != bind->original_vertices_x[i] ||
+            m->vertices_y[i] != bind->original_vertices_y[i] ||
+            m->vertices_z[i] != bind->original_vertices_z[i] )
             moved++;
     return moved;
 }
@@ -1405,7 +1411,10 @@ ev_anim_is_skeletal(void)
 int
 ev_model_has_animaya(void)
 {
-    return g_model && g_model->animaya_vertex_count > 0 && g_model->animaya_group_counts ? 1 : 0;
+    return g_model && ToriDraw_ModelColdRead(g_model)->animaya_vertex_count > 0 &&
+                   ToriDraw_ModelColdRead(g_model)->animaya_group_counts
+               ? 1
+               : 0;
 }
 
 int

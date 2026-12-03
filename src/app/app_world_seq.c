@@ -197,8 +197,12 @@ app_world_try_bind_seq(
                 el ? el->anim_frame : -1,
                 el ? el->anim_cycle : -1,
                 el ? (int)el->model.kind : -1,
-                m && m->vertex_bones ? m->vertex_bones->bones_count : -1,
-                m && m->face_bones ? m->face_bones->bones_count : -1,
+                m && ToriDraw_ModelColdRead(m)->vertex_bones
+                    ? ToriDraw_ModelColdRead(m)->vertex_bones->bones_count
+                    : -1,
+                m && ToriDraw_ModelColdRead(m)->face_bones
+                    ? ToriDraw_ModelColdRead(m)->face_bones->bones_count
+                    : -1,
                 m && m->face_alphas ? 1 : 0);
         }
     }

@@ -2597,28 +2597,30 @@ es2_animation_pose_frame(
     source = command->model.u.model.model;
     baked = ToriDraw_ModelCopy(source);
     assert(baked);
+    const struct ToriDraw_ModelCold* source_bind = ToriDraw_ModelColdRead(source);
     /* ModelCopy copies the current vertices, not the captured rest arrays;
      * seed the copy from the source's rest pose when one exists. */
-    if( source->original_vertices_x && source->original_vertices_y &&
-        source->original_vertices_z && baked->vertex_count == source->vertex_count )
+    if( source_bind->original_vertices_x && source_bind->original_vertices_y &&
+        source_bind->original_vertices_z && baked->vertex_count == source->vertex_count )
     {
         size_t vertex_bytes = (size_t)baked->vertex_count * sizeof(*baked->vertices_x);
-        memcpy(baked->vertices_x, source->original_vertices_x, vertex_bytes);
-        memcpy(baked->vertices_y, source->original_vertices_y, vertex_bytes);
-        memcpy(baked->vertices_z, source->original_vertices_z, vertex_bytes);
+        memcpy(baked->vertices_x, source_bind->original_vertices_x, vertex_bytes);
+        memcpy(baked->vertices_y, source_bind->original_vertices_y, vertex_bytes);
+        memcpy(baked->vertices_z, source_bind->original_vertices_z, vertex_bytes);
     }
-    if( baked->face_alphas && source->original_face_alphas &&
+    if( baked->face_alphas && source_bind->original_face_alphas &&
         baked->face_count == source->face_count )
         memcpy(
             baked->face_alphas,
-            source->original_face_alphas,
+            source_bind->original_face_alphas,
             (size_t)baked->face_count * sizeof(*baked->face_alphas));
     ToriDraw_ModelCaptureOriginalVertices(baked);
+    const struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdRead(baked);
     if( skeletal )
     {
         int skeletal_frame = frame < skeletal->frame_count ? frame : 0;
-        if( skeletal->frame_count > 0 && skeletal->matrices && baked->animaya_vertex_count > 0 &&
-            baked->animaya_group_counts && baked->animaya_groups && baked->animaya_scales )
+        if( skeletal->frame_count > 0 && skeletal->matrices && skin->animaya_vertex_count > 0 &&
+            skin->animaya_group_counts && skin->animaya_groups && skin->animaya_scales )
         {
             ToriDraw_ModelAnimateSkeletal(baked, skeletal, skeletal_frame);
             posed = true;

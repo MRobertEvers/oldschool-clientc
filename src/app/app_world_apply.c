@@ -234,7 +234,7 @@ app_world_scenery_anim_apply(
              */
             if( element && ToriDraw_ModelKindIsFull(element->model.kind) &&
                 element->model.u.model.model &&
-                element->model.u.model.model->post_orient == 0 &&
+                ToriDraw_ModelColdRead(element->model.u.model.model)->post_orient == 0 &&
                 (loc_shape == RSCACHE_LOC_SHAPE_SCENERY ||
                  loc_shape == RSCACHE_LOC_SHAPE_SCENERY_DIAGONAL ||
                  loc_shape == RSCACHE_LOC_SHAPE_FLOOR_DECORATION) )

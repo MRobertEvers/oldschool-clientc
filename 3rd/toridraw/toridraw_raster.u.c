@@ -943,12 +943,16 @@ toridraw_raster_context_init(
     ctx->target.posed_vertices_x = model->vertices_x;
     ctx->target.posed_vertices_y = model->vertices_y;
     ctx->target.posed_vertices_z = model->vertices_z;
-    ctx->target.bind_vertices_x =
-        model->original_vertices_x ? model->original_vertices_x : model->vertices_x;
-    ctx->target.bind_vertices_y =
-        model->original_vertices_y ? model->original_vertices_y : model->vertices_y;
-    ctx->target.bind_vertices_z =
-        model->original_vertices_z ? model->original_vertices_z : model->vertices_z;
+    {
+        const struct ToriDraw_ModelCold* bind = ToriDraw_ModelColdRead(model);
+
+        ctx->target.bind_vertices_x =
+            bind->original_vertices_x ? bind->original_vertices_x : model->vertices_x;
+        ctx->target.bind_vertices_y =
+            bind->original_vertices_y ? bind->original_vertices_y : model->vertices_y;
+        ctx->target.bind_vertices_z =
+            bind->original_vertices_z ? bind->original_vertices_z : model->vertices_z;
+    }
     ctx->target.internal = ctx;
 
     TORIDRAW_DBG_RASTER_ARM(ctx);

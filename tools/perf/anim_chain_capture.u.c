@@ -49,6 +49,7 @@ static bool anim_chain_before(struct ToriDraw_SceneElement* e,int id,bool primar
     if( !anim_capture.path || anim_capture.done || anim_capture.pass<anim_capture.first ||
         anim_capture.pass>=anim_capture.first+anim_capture.passes || e->model.kind!=TORIDRAWMK_MODEL || !e->model.u.model.model ) goto skip;
     struct ToriDraw_Model* m=e->model.u.model.model;
+    const struct ToriDraw_ModelCold* mc=ToriDraw_ModelColdRead(m);
     const struct ToriDraw_Animation* a=primary?e->animation:e->secondary_animation;
     const struct ToriDraw_Animation* second=NULL;
     const struct ToriDraw_AnimFrame *f=NULL,*f2=NULL;
@@ -57,7 +58,7 @@ static bool anim_chain_before(struct ToriDraw_SceneElement* e,int id,bool primar
     const void *track=NULL,*track2=NULL;
     if( e->is_skeletal )
     {
-        if( !sk || sk->frame_count<=0 || m->animaya_vertex_count<=0 || !m->animaya_group_counts || !m->animaya_groups || !m->animaya_scales ) goto skip;
+        if( !sk || sk->frame_count<=0 || mc->animaya_vertex_count<=0 || !mc->animaya_group_counts || !mc->animaya_groups || !mc->animaya_scales ) goto skip;
         if( selected<0 || selected>=sk->frame_count ) selected=0;
         track=sk;
     }
@@ -86,31 +87,31 @@ static bool anim_chain_before(struct ToriDraw_SceneElement* e,int id,bool primar
     struct AnimChainHeader h={0};
     h.magic=ANIM_CHAIN_MAGIC;h.version=1;h.pass=anim_capture.pass;h.ordinal=anim_capture.count++;
     h.model_token=(uint32_t)(uintptr_t)m;h.track_token=(uint32_t)(uintptr_t)track;
-    h.flags=(m->original_vertices_x?AC_ORIGINAL:0)|(m->face_alphas?AC_ALPHA:0)|
-        (m->original_face_alphas?AC_ORIGINAL_ALPHA:0)|(sk?AC_SKELETAL:0);
+    h.flags=(mc->original_vertices_x?AC_ORIGINAL:0)|(m->face_alphas?AC_ALPHA:0)|
+        (mc->original_face_alphas?AC_ORIGINAL_ALPHA:0)|(sk?AC_SKELETAL:0);
     if( !sk ) h.flags |= (a->base->types?AC_BASE_TYPES:0)|(a->base->bone_group_lengths?AC_BASE_LENGTHS:0)|(a->base->bone_groups?AC_BASE_GROUPS:0);
     h.element_id=id;h.vertices=m->vertex_count;h.faces=m->face_count;
     h.primary=primary;h.request_frame=frame;h.selected_frame=selected;
     h.frame_count=sk?sk->frame_count:a->frame_count;
     h.secondary_count=second?second->frame_count:0;h.secondary_frame=e->anim2_frame;h.selected_secondary_frame=selected2;
     h.base_length=sk?0:a->base->length;h.frame_length=f?f->length:0;h.secondary_length=f2?f2->length:0;
-    h.walkmerge_count=merge_count;h.skin_vertices=sk?m->animaya_vertex_count:0;h.skin_bones=sk?sk->bone_count:0;
+    h.walkmerge_count=merge_count;h.skin_vertices=sk?mc->animaya_vertex_count:0;h.skin_bones=sk?sk->bone_count:0;
     h.posed_primary=e->posed_primary;h.posed_frame=e->posed_frame;h.posed_frame2=e->posed_frame2;
     h.track_matches=e->posed_track==track;h.track2_matches=e->posed_track2==track2;
-    h.post_transform=m->post_transform;h.post_resize=m->post_resize;
-    h.resize_x=m->post_resize_x;h.resize_z=m->post_resize_z;h.resize_y=m->post_resize_height;
-    h.orient=m->post_orient;h.offset_x=m->post_offset_x;h.offset_y=m->post_offset_y;h.offset_z=m->post_offset_z;
+    h.post_transform=mc->post_transform;h.post_resize=mc->post_resize;
+    h.resize_x=mc->post_resize_x;h.resize_z=mc->post_resize_z;h.resize_y=mc->post_resize_height;
+    h.orient=mc->post_orient;h.offset_x=mc->post_offset_x;h.offset_y=mc->post_offset_y;h.offset_z=mc->post_offset_z;
     h.has_bounds=m->has_bounds_cylinder;h.bounds=m->bounds_cylinder;
     ac_write(&h,sizeof(h));
     ac_write(m->vertices_x,(size_t)h.vertices*2);ac_write(m->vertices_y,(size_t)h.vertices*2);ac_write(m->vertices_z,(size_t)h.vertices*2);
-    if(h.flags&AC_ORIGINAL) { ac_write(m->original_vertices_x,(size_t)h.vertices*2);ac_write(m->original_vertices_y,(size_t)h.vertices*2);ac_write(m->original_vertices_z,(size_t)h.vertices*2); }
+    if(h.flags&AC_ORIGINAL) { ac_write(mc->original_vertices_x,(size_t)h.vertices*2);ac_write(mc->original_vertices_y,(size_t)h.vertices*2);ac_write(mc->original_vertices_z,(size_t)h.vertices*2); }
     if(h.flags&AC_ALPHA) ac_write(m->face_alphas,(size_t)h.faces);
-    if(h.flags&AC_ORIGINAL_ALPHA) ac_write(m->original_face_alphas,(size_t)h.faces);
-    ac_bones(m->vertex_bones);ac_bones(m->face_bones);
+    if(h.flags&AC_ORIGINAL_ALPHA) ac_write(mc->original_face_alphas,(size_t)h.faces);
+    ac_bones(mc->vertex_bones);ac_bones(mc->face_bones);
     if( sk )
     {
-        ac_write(m->animaya_group_counts,(size_t)h.skin_vertices);
-        for(int i=0;i<h.skin_vertices;i++) { ac_write(m->animaya_groups[i],m->animaya_group_counts[i]);ac_write(m->animaya_scales[i],m->animaya_group_counts[i]); }
+        ac_write(mc->animaya_group_counts,(size_t)h.skin_vertices);
+        for(int i=0;i<h.skin_vertices;i++) { ac_write(mc->animaya_groups[i],mc->animaya_group_counts[i]);ac_write(mc->animaya_scales[i],mc->animaya_group_counts[i]); }
         ac_write(sk->matrices+(size_t)selected*h.skin_bones*16,(size_t)h.skin_bones*16*4);
     }
     else

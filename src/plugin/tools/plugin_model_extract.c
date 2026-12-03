@@ -271,7 +271,7 @@ pose_apply(
         fprintf(stderr, "plugin_model_extract: cannot build a posable copy\n");
         goto done;
     }
-    if( !posed->vertex_bones )
+    if( !ToriDraw_ModelColdRead(posed)->vertex_bones )
     {
         fprintf(
             stderr,

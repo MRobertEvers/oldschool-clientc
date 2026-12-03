@@ -64,7 +64,7 @@ make_model(void)
     bones->bones[0][0] = 0;
     bones->bones_sizes = calloc(1, sizeof(boneint_t));
     bones->bones_sizes[0] = 1;
-    model->vertex_bones = bones;
+    ToriDraw_ModelColdWrite(model)->vertex_bones = bones;
     model->has_bounds_cylinder = true;
     return model;
 }

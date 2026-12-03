@@ -254,40 +254,42 @@ finish_model(
     /* Whether a model has bones is answered HERE, once, by the side that can
      * see the bone map -- not inside bones_from_bone_map. */
     if( src->vertex_bone_map && src->vertex_count > 0 )
-        dst->vertex_bones = bones_from_bone_map(src->vertex_bone_map, src->vertex_count);
+        ToriDraw_ModelColdWrite(dst)->vertex_bones =
+            bones_from_bone_map(src->vertex_bone_map, src->vertex_count);
     if( src->face_bone_map && fc > 0 )
-        dst->face_bones = bones_from_bone_map(src->face_bone_map, fc);
+        ToriDraw_ModelColdWrite(dst)->face_bones = bones_from_bone_map(src->face_bone_map, fc);
 
     if( src->animaya_vertex_count > 0 && src->animaya_group_counts && src->animaya_groups &&
         src->animaya_scales )
     {
         int vc = src->animaya_vertex_count;
+        struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdWrite(dst);
 
-        dst->animaya_vertex_count = vc;
-        dst->animaya_group_counts = TORIDRAW_MALLOC((size_t)vc);
-        dst->animaya_groups = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
-        dst->animaya_scales = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
-        assert(dst->animaya_group_counts);
-        assert(dst->animaya_groups);
-        assert(dst->animaya_scales);
+        skin->animaya_vertex_count = vc;
+        skin->animaya_group_counts = TORIDRAW_MALLOC((size_t)vc);
+        skin->animaya_groups = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
+        skin->animaya_scales = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
+        assert(skin->animaya_group_counts);
+        assert(skin->animaya_groups);
+        assert(skin->animaya_scales);
 
-        memcpy(dst->animaya_group_counts, src->animaya_group_counts, (size_t)vc);
+        memcpy(skin->animaya_group_counts, src->animaya_group_counts, (size_t)vc);
         for( i = 0; i < vc; i++ )
         {
-            int cnt = (int)dst->animaya_group_counts[i];
+            int cnt = (int)skin->animaya_group_counts[i];
 
             if( cnt <= 0 )
                 continue;
-            dst->animaya_groups[i] = TORIDRAW_MALLOC((size_t)cnt);
-            dst->animaya_scales[i] = TORIDRAW_MALLOC((size_t)cnt);
-            assert(dst->animaya_groups[i]);
-            assert(dst->animaya_scales[i]);
+            skin->animaya_groups[i] = TORIDRAW_MALLOC((size_t)cnt);
+            skin->animaya_scales[i] = TORIDRAW_MALLOC((size_t)cnt);
+            assert(skin->animaya_groups[i]);
+            assert(skin->animaya_scales[i]);
             /* A decoded model may carry a group count for a vertex it has no
              * group data for; the source arrays stay guarded. */
             if( src->animaya_groups[i] )
-                memcpy(dst->animaya_groups[i], src->animaya_groups[i], (size_t)cnt);
+                memcpy(skin->animaya_groups[i], src->animaya_groups[i], (size_t)cnt);
             if( src->animaya_scales[i] )
-                memcpy(dst->animaya_scales[i], src->animaya_scales[i], (size_t)cnt);
+                memcpy(skin->animaya_scales[i], src->animaya_scales[i], (size_t)cnt);
         }
     }
 

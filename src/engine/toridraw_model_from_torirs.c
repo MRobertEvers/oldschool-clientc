@@ -209,39 +209,40 @@ toridraw_model_from_torirs(
 
     /* Most models are unrigged; whether there are bones is decided here. */
     if( src->vertex_bones )
-        dst->vertex_bones = bones_from_torirs(src->vertex_bones);
+        ToriDraw_ModelColdWrite(dst)->vertex_bones = bones_from_torirs(src->vertex_bones);
     if( src->face_bones )
-        dst->face_bones = bones_from_torirs(src->face_bones);
+        ToriDraw_ModelColdWrite(dst)->face_bones = bones_from_torirs(src->face_bones);
 
     if( src->animaya_skin && src->animaya_skin->vertex_count > 0 )
     {
         const struct ToriRS_AnimayaSkin* skin = src->animaya_skin;
         int vc = skin->vertex_count;
+        struct ToriDraw_ModelCold* cold = ToriDraw_ModelColdWrite(dst);
 
-        dst->animaya_vertex_count = vc;
-        dst->animaya_group_counts = TORIDRAW_MALLOC((size_t)vc);
-        dst->animaya_groups = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
-        dst->animaya_scales = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
-        assert(dst->animaya_group_counts);
-        assert(dst->animaya_groups);
-        assert(dst->animaya_scales);
+        cold->animaya_vertex_count = vc;
+        cold->animaya_group_counts = TORIDRAW_MALLOC((size_t)vc);
+        cold->animaya_groups = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
+        cold->animaya_scales = TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
+        assert(cold->animaya_group_counts);
+        assert(cold->animaya_groups);
+        assert(cold->animaya_scales);
 
-        memcpy(dst->animaya_group_counts, skin->group_counts, (size_t)vc);
+        memcpy(cold->animaya_group_counts, skin->group_counts, (size_t)vc);
         for( int i = 0; i < vc; i++ )
         {
-            int cnt = (int)dst->animaya_group_counts[i];
+            int cnt = (int)cold->animaya_group_counts[i];
             if( cnt <= 0 )
                 continue;
 
-            dst->animaya_groups[i] = TORIDRAW_MALLOC((size_t)cnt);
-            dst->animaya_scales[i] = TORIDRAW_MALLOC((size_t)cnt);
-            assert(dst->animaya_groups[i]);
-            assert(dst->animaya_scales[i]);
+            cold->animaya_groups[i] = TORIDRAW_MALLOC((size_t)cnt);
+            cold->animaya_scales[i] = TORIDRAW_MALLOC((size_t)cnt);
+            assert(cold->animaya_groups[i]);
+            assert(cold->animaya_scales[i]);
 
             if( skin->groups && skin->groups[i] )
-                memcpy(dst->animaya_groups[i], skin->groups[i], (size_t)cnt);
+                memcpy(cold->animaya_groups[i], skin->groups[i], (size_t)cnt);
             if( skin->scales && skin->scales[i] )
-                memcpy(dst->animaya_scales[i], skin->scales[i], (size_t)cnt);
+                memcpy(cold->animaya_scales[i], skin->scales[i], (size_t)cnt);
         }
     }
 

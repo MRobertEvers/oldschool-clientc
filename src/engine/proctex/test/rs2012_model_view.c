@@ -718,7 +718,8 @@ write_face_labels(const struct ToriDraw_Model* m, const char* path)
 {
     FILE* f = fopen(path, "wb");
     int* vertex_group = NULL;
-    int groups = m->vertex_bones ? m->vertex_bones->bones_count : 0;
+    struct ToriDraw_Bones const* labels = ToriDraw_ModelColdRead(m)->vertex_bones;
+    int groups = labels ? labels->bones_count : 0;
 
     if( !f )
     {
@@ -734,8 +735,8 @@ write_face_labels(const struct ToriDraw_Model* m, const char* path)
      * the map deterministic if that ever stops being true. */
     for( int g = 0; g < groups; g++ )
     {
-        boneint_t const* bone = m->vertex_bones->bones[g];
-        int const len = m->vertex_bones->bones_sizes[g];
+        boneint_t const* bone = labels->bones[g];
+        int const len = labels->bones_sizes[g];
         for( int j = 0; bone && j < len; j++ )
         {
             int const v = bone[j];
@@ -782,8 +783,8 @@ write_face_labels(const struct ToriDraw_Model* m, const char* path)
                "cx,cy,cz,minx,miny,minz,maxx,maxy,maxz\n");
     for( int g = 0; g < groups; g++ )
     {
-        boneint_t const* bone = m->vertex_bones->bones[g];
-        int const len = m->vertex_bones->bones_sizes[g];
+        boneint_t const* bone = labels->bones[g];
+        int const len = labels->bones_sizes[g];
         long sx = 0, sy = 0, sz = 0;
         int mn[3] = { 1 << 30, 1 << 30, 1 << 30 };
         int mx[3] = { -(1 << 30), -(1 << 30), -(1 << 30) };
@@ -1455,11 +1456,11 @@ main(int argc, char** argv)
         ToriDraw_ModelAnimateReset(model);
         if( anim->frames[0].length > 0 )
             ToriDraw_ModelAnimateFrame(model, anim->base, &anim->frames[0]);
-        if( model->original_vertices_x )
+        if( ToriDraw_ModelColdRead(model)->original_vertices_x )
             for( int v = 0; v < model->vertex_count; v++ )
-                if( model->vertices_x[v] != model->original_vertices_x[v] ||
-                    model->vertices_y[v] != model->original_vertices_y[v] ||
-                    model->vertices_z[v] != model->original_vertices_z[v] )
+                if( model->vertices_x[v] != ToriDraw_ModelColdRead(model)->original_vertices_x[v] ||
+                    model->vertices_y[v] != ToriDraw_ModelColdRead(model)->original_vertices_y[v] ||
+                    model->vertices_z[v] != ToriDraw_ModelColdRead(model)->original_vertices_z[v] )
                     moved_vertices++;
     }
 
@@ -1475,14 +1476,14 @@ main(int argc, char** argv)
         char wire_path[1100];
         struct EV_WireBuf buf = { 0 };
 
-        if( model->original_vertices_x )
+        if( ToriDraw_ModelColdRead(model)->original_vertices_x )
             ToriDraw_ModelAnimateReset(model);
         hnd.kind = TORIDRAWMK_MODEL;
         hnd.u.model.model = model;
         ToriDraw_ModelCalculateVertexNormals(model);
         ToriDraw_LightModelActor(hnd, 0, 0);
         ToriDraw_ModelSetBoundsCylinder(model);
-        if( !model->original_vertices_x )
+        if( !ToriDraw_ModelColdRead(model)->original_vertices_x )
             ToriDraw_ModelCaptureOriginalVertices(model);
 
         if( !ev_wire_write_model(&buf, model) )
@@ -1527,7 +1528,7 @@ main(int argc, char** argv)
     /* The REPL re-poses per request off the captured bind, so the capture has
      * to exist even when no --frames preloaded a pose. Before the recentre:
      * the reset must restore the same space every request starts from. */
-    if( repl && !model->original_vertices_x )
+    if( repl && !ToriDraw_ModelColdRead(model)->original_vertices_x )
         ToriDraw_ModelCaptureOriginalVertices(model);
 
     scan_bbox(model, posed_min, posed_max);
@@ -1725,7 +1726,7 @@ main(int argc, char** argv)
 
             /* Absolute repose off the captured bind: a frame's op list is a
              * full replay, so the base must be the bind pose every time. */
-            if( model->original_vertices_x )
+            if( ToriDraw_ModelColdRead(model)->original_vertices_x )
                 ToriDraw_ModelAnimateReset(model);
             if( req_pose >= 0 && anim && req_pose < anim->frame_count &&
                 anim->frames[req_pose].length > 0 )

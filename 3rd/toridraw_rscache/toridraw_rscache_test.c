@@ -252,7 +252,7 @@ test_blob_round_trip_and_lighting(void)
 
     /* Released after lighting: ten bytes a vertex, and nothing downstream
      * reads them. */
-    CHECK(model->normals == NULL);
+    CHECK(ToriDraw_ModelColdRead(model)->normals == NULL);
 
     ToriDraw_ModelFree(model);
 }

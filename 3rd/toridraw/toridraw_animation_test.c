@@ -55,12 +55,15 @@ check_classic_animation_refreshes_bounds(void)
         .y = frame_y,
         .z = frame_z,
     };
+    struct ToriDraw_ModelCold cold = {
+        .vertex_bones = &vertex_bones,
+    };
     struct ToriDraw_Model model = {
         .vertex_count = 1,
         .vertices_x = vertices_x,
         .vertices_y = vertices_y,
         .vertices_z = vertices_z,
-        .vertex_bones = &vertex_bones,
+        .cold = &cold,
         .has_bounds_cylinder = true,
     };
 
@@ -288,9 +291,9 @@ check_a_copied_model_keeps_its_bind_pose(void)
     CHECK(copy != NULL, "model copy allocation");
     if( copy )
     {
-        CHECK(copy->original_vertices_x != NULL, "a copy carries a bind pose at all");
+        CHECK(ToriDraw_ModelColdRead(copy)->original_vertices_x != NULL, "a copy carries a bind pose at all");
         CHECK(
-            copy->original_vertices_y && copy->original_vertices_y[0] == 20,
+            ToriDraw_ModelColdRead(copy)->original_vertices_y && ToriDraw_ModelColdRead(copy)->original_vertices_y[0] == 20,
             "the copy's bind pose is the source's BIND, not the pose it was copied in");
         ToriDraw_ModelAnimateReset(copy);
         CHECK(
@@ -325,12 +328,12 @@ check_a_copied_model_keeps_its_bind_pose(void)
     element_id = ToriDraw_SceneElementAdd(scene);
     ToriDraw_SceneElementSetModel(scene, element_id, hnd);
     CHECK(
-        !uncaptured->original_vertices_x,
+        !ToriDraw_ModelColdRead(uncaptured)->original_vertices_x,
         "a model mounted on an element nothing animates is not captured yet");
     ToriDraw_SceneElementSetAnimationSeq(scene, element_id, 1);
     CHECK(
-        uncaptured->original_vertices_x && uncaptured->original_vertices_y &&
-            uncaptured->original_vertices_y[0] == 77,
+        ToriDraw_ModelColdRead(uncaptured)->original_vertices_x && ToriDraw_ModelColdRead(uncaptured)->original_vertices_y &&
+            ToriDraw_ModelColdRead(uncaptured)->original_vertices_y[0] == 77,
         "the element becoming animated captures its model's bind pose");
 
     /* The QBD's order: a model swapped under the live animation. */
@@ -346,8 +349,8 @@ check_a_copied_model_keeps_its_bind_pose(void)
         hnd.u.model.model = swapped;
         ToriDraw_SceneElementSetModel(scene, element_id, hnd);
         CHECK(
-            swapped->original_vertices_x && swapped->original_vertices_y &&
-                swapped->original_vertices_y[0] == 55,
+            ToriDraw_ModelColdRead(swapped)->original_vertices_x && ToriDraw_ModelColdRead(swapped)->original_vertices_y &&
+                ToriDraw_ModelColdRead(swapped)->original_vertices_y[0] == 55,
             "mounting a model under a live animation captures its bind pose, so no element "
             "can hold a model whose AnimateReset is a no-op");
     }
@@ -410,20 +413,23 @@ check_resize_is_applied_after_the_animation(void)
         .y = frame_y,
         .z = frame_z,
     };
+    struct ToriDraw_ModelCold cold = {
+        .original_vertices_x = originals_x,
+        .original_vertices_y = originals_y,
+        .original_vertices_z = originals_z,
+        .vertex_bones = &vertex_bones,
+    };
     struct ToriDraw_Model model = {
         .vertex_count = 1,
         .vertices_x = vertices_x,
         .vertices_y = vertices_y,
         .vertices_z = vertices_z,
-        .original_vertices_x = originals_x,
-        .original_vertices_y = originals_y,
-        .original_vertices_z = originals_z,
-        .vertex_bones = &vertex_bones,
+        .cold = &cold,
         .has_bounds_cylinder = true,
     };
 
     ToriDraw_ModelSetPostResize(&model, 64, 64, 64);
-    CHECK(model.post_resize, "a non-identity resize is recorded");
+    CHECK(cold.post_resize, "a non-identity resize is recorded");
 
     ToriDraw_ModelAnimateFrame(&model, &base, &frame);
     CHECK(vertices_x[0] == 1000, "translation is resized, not applied at full size");
@@ -441,7 +447,7 @@ check_resize_is_applied_after_the_animation(void)
 
     /* Identity resizes leave the pose exactly where the animator put it. */
     ToriDraw_ModelSetPostResize(&model, 128, 128, 128);
-    CHECK(!model.post_resize, "an identity resize records nothing");
+    CHECK(!cold.post_resize, "an identity resize records nothing");
     ToriDraw_ModelAnimateReset(&model);
     ToriDraw_ModelAnimateFrame(&model, &base, &frame);
     CHECK(vertices_y[0] == 2000, "an unresized model is posed verbatim");

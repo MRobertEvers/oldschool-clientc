@@ -65,9 +65,10 @@ ToriDraw_ModelScale(
 /*
  * Record placement that must be applied AFTER every animation frame rather than
  * now: the resize, the quarter-turn orientation, and the offset. See
- * `post_transform` in struct ToriDraw_Model for why the two orders are not
+ * `post_transform` in struct ToriDraw_ModelCold for why the two orders are not
  * interchangeable and what the canonical order is. Identity arguments
- * ((128,128,128), 0, (0,0,0)) clear their part of the record.
+ * ((128,128,128), 0, (0,0,0)) clear their part of the record, and on a model
+ * with no record (no cold block) make none.
  *
  * A model that records placement must ALSO have its bind pose captured before
  * anything is applied (ToriDraw_ModelCaptureOriginalVertices), or the placed

@@ -73,21 +73,22 @@ static struct Record* read_record(FILE* f,struct AnimChainHeader h)
     if(h.secondary_count && (h.selected_secondary_frame<0 || h.selected_secondary_frame>=h.secondary_count))fail("secondary frame");
     struct Record* r=alloc(sizeof(*r));r->h=h;
     struct ToriDraw_Model* m=ToriDraw_ModelNew(h.vertices,h.faces,0);if(!m)fail("model allocation");
+    struct ToriDraw_ModelCold* mc=ToriDraw_ModelColdWrite(m);
     r->e.model.kind=TORIDRAWMK_MODEL;r->e.model.u.model.model=m;
     m->vertices_x=alloc((size_t)h.vertices*2);m->vertices_y=alloc((size_t)h.vertices*2);m->vertices_z=alloc((size_t)h.vertices*2);
     for(int i=0;i<3;i++)r->before[i]=array(f,(size_t)h.vertices*2);
-    if(h.flags&AC_ORIGINAL) {m->original_vertices_x=array(f,(size_t)h.vertices*2);m->original_vertices_y=array(f,(size_t)h.vertices*2);m->original_vertices_z=array(f,(size_t)h.vertices*2);}
+    if(h.flags&AC_ORIGINAL) {mc->original_vertices_x=array(f,(size_t)h.vertices*2);mc->original_vertices_y=array(f,(size_t)h.vertices*2);mc->original_vertices_z=array(f,(size_t)h.vertices*2);}
     if(h.flags&AC_ALPHA){r->before_alpha=array(f,h.faces);m->face_alphas=alloc(h.faces);}
-    if(h.flags&AC_ORIGINAL_ALPHA)m->original_face_alphas=array(f,h.faces);
-    m->vertex_bones=bones(f,h.vertices);m->face_bones=bones(f,h.faces);
-    m->post_transform=h.post_transform;m->post_resize=h.post_resize;
-    m->post_resize_x=h.resize_x;m->post_resize_z=h.resize_z;m->post_resize_height=h.resize_y;
-    m->post_orient=h.orient;m->post_offset_x=h.offset_x;m->post_offset_y=h.offset_y;m->post_offset_z=h.offset_z;
+    if(h.flags&AC_ORIGINAL_ALPHA)mc->original_face_alphas=array(f,h.faces);
+    mc->vertex_bones=bones(f,h.vertices);mc->face_bones=bones(f,h.faces);
+    mc->post_transform=h.post_transform;mc->post_resize=h.post_resize;
+    mc->post_resize_x=h.resize_x;mc->post_resize_z=h.resize_z;mc->post_resize_height=h.resize_y;
+    mc->post_orient=h.orient;mc->post_offset_x=h.offset_x;mc->post_offset_y=h.offset_y;mc->post_offset_z=h.offset_z;
     r->e.anim2_frame=h.secondary_frame;
     if(h.flags&AC_SKELETAL) {
-        r->e.is_skeletal=true;m->animaya_vertex_count=h.skin_vertices;
-        m->animaya_group_counts=array(f,h.skin_vertices);m->animaya_groups=alloc((size_t)h.skin_vertices*sizeof(void*));m->animaya_scales=alloc((size_t)h.skin_vertices*sizeof(void*));
-        for(int i=0;i<h.skin_vertices;i++){m->animaya_groups[i]=array(f,m->animaya_group_counts[i]);m->animaya_scales[i]=array(f,m->animaya_group_counts[i]);}
+        r->e.is_skeletal=true;mc->animaya_vertex_count=h.skin_vertices;
+        mc->animaya_group_counts=array(f,h.skin_vertices);mc->animaya_groups=alloc((size_t)h.skin_vertices*sizeof(void*));mc->animaya_scales=alloc((size_t)h.skin_vertices*sizeof(void*));
+        for(int i=0;i<h.skin_vertices;i++){mc->animaya_groups[i]=array(f,mc->animaya_group_counts[i]);mc->animaya_scales[i]=array(f,mc->animaya_group_counts[i]);}
         r->e.skeletal_animation=skin(f,&h);
     } else {
         r->base.length=h.base_length;

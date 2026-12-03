@@ -1159,12 +1159,16 @@ hd_ctx_setup(
     ctx->target.posed_vertices_x = ctx->m->vertices_x;
     ctx->target.posed_vertices_y = ctx->m->vertices_y;
     ctx->target.posed_vertices_z = ctx->m->vertices_z;
-    ctx->target.bind_vertices_x =
-        ctx->m->original_vertices_x ? ctx->m->original_vertices_x : ctx->m->vertices_x;
-    ctx->target.bind_vertices_y =
-        ctx->m->original_vertices_y ? ctx->m->original_vertices_y : ctx->m->vertices_y;
-    ctx->target.bind_vertices_z =
-        ctx->m->original_vertices_z ? ctx->m->original_vertices_z : ctx->m->vertices_z;
+    {
+        const struct ToriDraw_ModelCold* bind = ToriDraw_ModelColdRead(ctx->m);
+
+        ctx->target.bind_vertices_x =
+            bind->original_vertices_x ? bind->original_vertices_x : ctx->m->vertices_x;
+        ctx->target.bind_vertices_y =
+            bind->original_vertices_y ? bind->original_vertices_y : ctx->m->vertices_y;
+        ctx->target.bind_vertices_z =
+            bind->original_vertices_z ? bind->original_vertices_z : ctx->m->vertices_z;
+    }
     ctx->target.internal = ctx;
 
     if( out_stats )

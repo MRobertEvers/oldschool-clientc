@@ -1534,7 +1534,8 @@ scenery_load_animation(
          * resets to the capture first, turns it once. The build's lighting
          * at its end then lights it turned. */
         if( element && ToriDraw_ModelKindIsFull(element->model.kind) && element->model.u.model.model &&
-            element->model.u.model.model->post_transform && !element->model.u.model.model->original_vertices_x )
+            ToriDraw_ModelColdRead(element->model.u.model.model)->post_transform &&
+            !ToriDraw_ModelColdRead(element->model.u.model.model)->original_vertices_x )
         {
             struct ToriDraw_Model* model = element->model.u.model.model;
 

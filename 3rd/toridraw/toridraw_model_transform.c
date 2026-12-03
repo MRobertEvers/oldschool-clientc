@@ -51,7 +51,7 @@ ToriDraw_BonesMerge(
         struct ToriDraw_Model* m = models[i];
         assert(m && "ToriDraw_BonesMerge: model is NULL");
         struct ToriDraw_Bones* bones;
-        bones = vertex ? m->vertex_bones : m->face_bones;
+        bones = vertex ? ToriDraw_ModelColdRead(m)->vertex_bones : ToriDraw_ModelColdRead(m)->face_bones;
         if( bones && bones->bones_count > max_bones )
             max_bones = bones->bones_count;
     }
@@ -68,7 +68,7 @@ ToriDraw_BonesMerge(
         struct ToriDraw_Bones* bones;
         if( !m )
             continue;
-        bones = vertex ? m->vertex_bones : m->face_bones;
+        bones = vertex ? ToriDraw_ModelColdRead(m)->vertex_bones : ToriDraw_ModelColdRead(m)->face_bones;
         if( !bones )
             continue;
 
@@ -105,7 +105,7 @@ ToriDraw_BonesMerge(
             int index_offset;
             if( !m )
                 continue;
-            bones = vertex ? m->vertex_bones : m->face_bones;
+            bones = vertex ? ToriDraw_ModelColdRead(m)->vertex_bones : ToriDraw_ModelColdRead(m)->face_bones;
             index_offset = index_offsets[i];
             if( !bones || g >= bones->bones_count || !bones->bones[g] )
                 continue;
@@ -134,15 +134,6 @@ ToriDraw_ModelMoveArrays(
     dst->face_count = src->face_count;
     dst->textured_face_count = src->textured_face_count;
     dst->model_priority = src->model_priority;
-    dst->post_transform = src->post_transform;
-    dst->post_resize = src->post_resize;
-    dst->post_resize_x = src->post_resize_x;
-    dst->post_resize_z = src->post_resize_z;
-    dst->post_resize_height = src->post_resize_height;
-    dst->post_orient = src->post_orient;
-    dst->post_offset_x = src->post_offset_x;
-    dst->post_offset_y = src->post_offset_y;
-    dst->post_offset_z = src->post_offset_z;
 
 #define MODEL_MOVE(field) TORIDRAW_MODEL_MOVE(dst, field, src->field)
 
@@ -166,24 +157,13 @@ ToriDraw_ModelMoveArrays(
     MODEL_MOVE(textured_m_coordinate);
     MODEL_MOVE(textured_n_coordinate);
     MODEL_MOVE(texture_render_types);
-    MODEL_MOVE(original_vertices_x);
-    MODEL_MOVE(original_vertices_y);
-    MODEL_MOVE(original_vertices_z);
-    MODEL_MOVE(normals);
-    MODEL_MOVE(merged_normals);
-    MODEL_MOVE(vertex_bones);
-    MODEL_MOVE(face_bones);
+    /* The bind pose, placement record, normals, bones and skin, whole. */
+    MODEL_MOVE(cold);
     dst->bounds_cylinder = src->bounds_cylinder;
     dst->has_bounds_cylinder = src->has_bounds_cylinder;
     src->has_bounds_cylinder = false;
-    MODEL_MOVE(animaya_group_counts);
-    MODEL_MOVE(animaya_groups);
-    MODEL_MOVE(animaya_scales);
 
 #undef MODEL_MOVE
-
-    dst->animaya_vertex_count = src->animaya_vertex_count;
-    src->animaya_vertex_count = 0;
 }
 
 struct ToriDraw_Model*
@@ -249,9 +229,6 @@ ToriDraw_ModelHeapBytes(const struct ToriDraw_Model* model)
     BYTES_IF(vertices_x, model->vertex_count, vertexint_t)
     BYTES_IF(vertices_y, model->vertex_count, vertexint_t)
     BYTES_IF(vertices_z, model->vertex_count, vertexint_t)
-    BYTES_IF(original_vertices_x, model->vertex_count, vertexint_t)
-    BYTES_IF(original_vertices_y, model->vertex_count, vertexint_t)
-    BYTES_IF(original_vertices_z, model->vertex_count, vertexint_t)
 
     BYTES_IF(face_indices_a, model->face_count, faceint_t)
     BYTES_IF(face_indices_b, model->face_count, faceint_t)
@@ -263,7 +240,6 @@ ToriDraw_ModelHeapBytes(const struct ToriDraw_Model* model)
     BYTES_IF(face_textures, model->face_count, faceint_t)
     BYTES_IF(face_alphas, model->face_count, alphaint_t)
     BYTES_IF(face_z_offsets, model->face_count, int8_t)
-    BYTES_IF(original_face_alphas, model->face_count, alphaint_t)
     BYTES_IF(face_infos, model->face_count, int)
     BYTES_IF(face_texture_coords, model->face_count, faceint_t)
 
@@ -277,17 +253,31 @@ ToriDraw_ModelHeapBytes(const struct ToriDraw_Model* model)
     if( model->face_priorities )
         total += ToriDraw_FacePrioritiesByteCount(model->face_count);
 
-    total += model_normals_bytes(model->normals);
-    total += model_normals_bytes(model->merged_normals);
-    total += model_bones_bytes(model->vertex_bones);
-    total += model_bones_bytes(model->face_bones);
-
-    if( model->animaya_vertex_count > 0 && model->animaya_group_counts )
+    if( model->cold )
     {
-        total += (size_t)model->animaya_vertex_count;
-        total += (size_t)model->animaya_vertex_count * sizeof(uint8_t*) * 2u;
-        for( i = 0; i < model->animaya_vertex_count; i++ )
-            total += (size_t)model->animaya_group_counts[i] * 2u;
+        const struct ToriDraw_ModelCold* cold = model->cold;
+
+        total += sizeof(*cold);
+        if( cold->original_vertices_x )
+            total += (size_t)model->vertex_count * sizeof(vertexint_t);
+        if( cold->original_vertices_y )
+            total += (size_t)model->vertex_count * sizeof(vertexint_t);
+        if( cold->original_vertices_z )
+            total += (size_t)model->vertex_count * sizeof(vertexint_t);
+        if( cold->original_face_alphas )
+            total += (size_t)model->face_count * sizeof(alphaint_t);
+        total += model_normals_bytes(cold->normals);
+        total += model_normals_bytes(cold->merged_normals);
+        total += model_bones_bytes(cold->vertex_bones);
+        total += model_bones_bytes(cold->face_bones);
+
+        if( cold->animaya_vertex_count > 0 && cold->animaya_group_counts )
+        {
+            total += (size_t)cold->animaya_vertex_count;
+            total += (size_t)cold->animaya_vertex_count * sizeof(uint8_t*) * 2u;
+            for( i = 0; i < cold->animaya_vertex_count; i++ )
+                total += (size_t)cold->animaya_group_counts[i] * 2u;
+        }
     }
 
     return total;
@@ -307,16 +297,25 @@ ToriDraw_ModelCopy(const struct ToriDraw_Model* src)
     dst->textured_face_count = src->textured_face_count;
     /* Travels with the bind pose below, and for the same reason: a copy whose
      * originals are the authored geometry but whose placement record is empty
-     * poses itself back to unplaced on the next frame. */
-    dst->post_transform = src->post_transform;
-    dst->post_resize = src->post_resize;
-    dst->post_resize_x = src->post_resize_x;
-    dst->post_resize_z = src->post_resize_z;
-    dst->post_resize_height = src->post_resize_height;
-    dst->post_orient = src->post_orient;
-    dst->post_offset_x = src->post_offset_x;
-    dst->post_offset_y = src->post_offset_y;
-    dst->post_offset_z = src->post_offset_z;
+     * poses itself back to unplaced on the next frame. A source without a
+     * cold block has neither, and neither does the copy; one whose block held
+     * only what is not copied (normals) leaves an empty block, trimmed at the
+     * end. */
+    const struct ToriDraw_ModelCold* src_cold = ToriDraw_ModelColdRead(src);
+    struct ToriDraw_ModelCold* dst_cold = NULL;
+    if( src->cold )
+    {
+        dst_cold = ToriDraw_ModelColdWrite(dst);
+        dst_cold->post_transform = src_cold->post_transform;
+        dst_cold->post_resize = src_cold->post_resize;
+        dst_cold->post_resize_x = src_cold->post_resize_x;
+        dst_cold->post_resize_z = src_cold->post_resize_z;
+        dst_cold->post_resize_height = src_cold->post_resize_height;
+        dst_cold->post_orient = src_cold->post_orient;
+        dst_cold->post_offset_x = src_cold->post_offset_x;
+        dst_cold->post_offset_y = src_cold->post_offset_y;
+        dst_cold->post_offset_z = src_cold->post_offset_z;
+    }
 
     if( src->vertex_count > 0 )
     {
@@ -348,20 +347,22 @@ ToriDraw_ModelCopy(const struct ToriDraw_Model* src)
          * SetAnimationSeq behind it -- and her pose compounded 3076 -> 11952 ->
          * 32839 -> saturation, every cycle.
          */
-        if( src->original_vertices_x && src->original_vertices_y && src->original_vertices_z )
+        if( src_cold->original_vertices_x && src_cold->original_vertices_y &&
+            src_cold->original_vertices_z )
         {
             size_t const nbytes = (size_t)src->vertex_count * sizeof(vertexint_t);
-            dst->original_vertices_x = (vertexint_t*)TORIDRAW_MALLOC(nbytes);
-            dst->original_vertices_y = (vertexint_t*)TORIDRAW_MALLOC(nbytes);
-            dst->original_vertices_z = (vertexint_t*)TORIDRAW_MALLOC(nbytes);
+            assert(dst_cold);
+            dst_cold->original_vertices_x = (vertexint_t*)TORIDRAW_MALLOC(nbytes);
+            dst_cold->original_vertices_y = (vertexint_t*)TORIDRAW_MALLOC(nbytes);
+            dst_cold->original_vertices_z = (vertexint_t*)TORIDRAW_MALLOC(nbytes);
             /* All three or none: the reset gates on x alone and would memcpy
              * from a NULL y/z. */
-            assert(dst->original_vertices_x);
-            assert(dst->original_vertices_y);
-            assert(dst->original_vertices_z);
-            memcpy(dst->original_vertices_x, src->original_vertices_x, nbytes);
-            memcpy(dst->original_vertices_y, src->original_vertices_y, nbytes);
-            memcpy(dst->original_vertices_z, src->original_vertices_z, nbytes);
+            assert(dst_cold->original_vertices_x);
+            assert(dst_cold->original_vertices_y);
+            assert(dst_cold->original_vertices_z);
+            memcpy(dst_cold->original_vertices_x, src_cold->original_vertices_x, nbytes);
+            memcpy(dst_cold->original_vertices_y, src_cold->original_vertices_y, nbytes);
+            memcpy(dst_cold->original_vertices_z, src_cold->original_vertices_z, nbytes);
         }
     }
 
@@ -385,8 +386,12 @@ ToriDraw_ModelCopy(const struct ToriDraw_Model* src)
     /* The alpha half of the bind pose, for the same reason as the vertices:
      * AnimateReset restores it alongside them, and an animation that fades a
      * model would otherwise keep fading from wherever it left off. */
-    COPY_ARRAY(
-        dst->original_face_alphas, src->original_face_alphas, src->face_count, alphaint_t);
+    if( dst_cold )
+        COPY_ARRAY(
+            dst_cold->original_face_alphas,
+            src_cold->original_face_alphas,
+            src->face_count,
+            alphaint_t);
     COPY_ARRAY(dst->face_texture_coords, src->face_texture_coords, src->face_count, faceint_t);
     COPY_ARRAY(
         dst->textured_p_coordinate,
@@ -426,42 +431,44 @@ ToriDraw_ModelCopy(const struct ToriDraw_Model* src)
 
     /* Most models are unrigged; having bones is the condition, and it is
      * decided here rather than inside the copy. */
-    if( src->vertex_bones )
-        dst->vertex_bones = ToriDraw_BonesCopy(src->vertex_bones);
-    if( src->face_bones )
-        dst->face_bones = ToriDraw_BonesCopy(src->face_bones);
+    if( src_cold->vertex_bones )
+        dst_cold->vertex_bones = ToriDraw_BonesCopy(src_cold->vertex_bones);
+    if( src_cold->face_bones )
+        dst_cold->face_bones = ToriDraw_BonesCopy(src_cold->face_bones);
 
-    if( src->animaya_vertex_count > 0 && src->animaya_group_counts &&
-        src->animaya_groups && src->animaya_scales )
+    if( src_cold->animaya_vertex_count > 0 && src_cold->animaya_group_counts &&
+        src_cold->animaya_groups && src_cold->animaya_scales )
     {
-        int vc = src->animaya_vertex_count;
-        dst->animaya_vertex_count = vc;
-        dst->animaya_group_counts = (uint8_t*)TORIDRAW_MALLOC((size_t)vc);
-        dst->animaya_groups = (uint8_t**)TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
-        dst->animaya_scales = (uint8_t**)TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
-        assert(dst->animaya_group_counts);
-        assert(dst->animaya_groups);
-        assert(dst->animaya_scales);
+        int vc = src_cold->animaya_vertex_count;
+        dst_cold->animaya_vertex_count = vc;
+        dst_cold->animaya_group_counts = (uint8_t*)TORIDRAW_MALLOC((size_t)vc);
+        dst_cold->animaya_groups = (uint8_t**)TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
+        dst_cold->animaya_scales = (uint8_t**)TORIDRAW_CALLOC((size_t)vc, sizeof(uint8_t*));
+        assert(dst_cold->animaya_group_counts);
+        assert(dst_cold->animaya_groups);
+        assert(dst_cold->animaya_scales);
 
-        memcpy(dst->animaya_group_counts, src->animaya_group_counts, (size_t)vc);
+        memcpy(dst_cold->animaya_group_counts, src_cold->animaya_group_counts, (size_t)vc);
         for( int i = 0; i < vc; i++ )
         {
-            int cnt = (int)dst->animaya_group_counts[i];
+            int cnt = (int)dst_cold->animaya_group_counts[i];
             if( cnt <= 0 )
                 continue;
 
-            dst->animaya_groups[i] = (uint8_t*)TORIDRAW_MALLOC((size_t)cnt);
-            dst->animaya_scales[i] = (uint8_t*)TORIDRAW_MALLOC((size_t)cnt);
-            assert(dst->animaya_groups[i]);
-            assert(dst->animaya_scales[i]);
+            dst_cold->animaya_groups[i] = (uint8_t*)TORIDRAW_MALLOC((size_t)cnt);
+            dst_cold->animaya_scales[i] = (uint8_t*)TORIDRAW_MALLOC((size_t)cnt);
+            assert(dst_cold->animaya_groups[i]);
+            assert(dst_cold->animaya_scales[i]);
 
-            if( src->animaya_groups[i] )
-                memcpy(dst->animaya_groups[i], src->animaya_groups[i], (size_t)cnt);
-            if( src->animaya_scales[i] )
-                memcpy(dst->animaya_scales[i], src->animaya_scales[i], (size_t)cnt);
+            if( src_cold->animaya_groups[i] )
+                memcpy(dst_cold->animaya_groups[i], src_cold->animaya_groups[i], (size_t)cnt);
+            if( src_cold->animaya_scales[i] )
+                memcpy(dst_cold->animaya_scales[i], src_cold->animaya_scales[i], (size_t)cnt);
         }
     }
 
+    /* A source whose block held only normals, which a copy does not take. */
+    ToriDraw_ModelColdTrim(dst);
     ToriDraw_ModelSetBoundsCylinder(dst);
     ToriDraw_ModelAssertPnmTextureInvariant(dst);
     return dst;
@@ -532,7 +539,8 @@ ToriDraw_ModelNewMerge(
             has_textured_coords = true;
         if( m->texture_render_types )
             has_texture_render_types = true;
-        if( m->animaya_group_counts && m->animaya_groups && m->animaya_scales )
+        if( ToriDraw_ModelColdRead(m)->animaya_group_counts &&
+            ToriDraw_ModelColdRead(m)->animaya_groups && ToriDraw_ModelColdRead(m)->animaya_scales )
             has_animaya = true;
     }
 
@@ -559,13 +567,15 @@ ToriDraw_ModelNewMerge(
 
     if( total_vertices > 0 && has_animaya )
     {
-        out->animaya_vertex_count = total_vertices;
-        out->animaya_group_counts = (uint8_t*)TORIDRAW_CALLOC((size_t)total_vertices, sizeof(uint8_t));
-        out->animaya_groups = (uint8_t**)TORIDRAW_CALLOC((size_t)total_vertices, sizeof(uint8_t*));
-        out->animaya_scales = (uint8_t**)TORIDRAW_CALLOC((size_t)total_vertices, sizeof(uint8_t*));
-        assert(out->animaya_group_counts);
-        assert(out->animaya_groups);
-        assert(out->animaya_scales);
+        struct ToriDraw_ModelCold* out_cold = ToriDraw_ModelColdWrite(out);
+
+        out_cold->animaya_vertex_count = total_vertices;
+        out_cold->animaya_group_counts = (uint8_t*)TORIDRAW_CALLOC((size_t)total_vertices, sizeof(uint8_t));
+        out_cold->animaya_groups = (uint8_t**)TORIDRAW_CALLOC((size_t)total_vertices, sizeof(uint8_t*));
+        out_cold->animaya_scales = (uint8_t**)TORIDRAW_CALLOC((size_t)total_vertices, sizeof(uint8_t*));
+        assert(out_cold->animaya_group_counts);
+        assert(out_cold->animaya_groups);
+        assert(out_cold->animaya_scales);
     }
 
     if( total_faces > 0 )
@@ -643,6 +653,9 @@ ToriDraw_ModelNewMerge(
         vertex_offsets[i] = vtx_off;
         face_offsets[i] = face_off;
 
+        const struct ToriDraw_ModelCold* m_skin = ToriDraw_ModelColdRead(m);
+        /* The merged model's skin, made above when any part has one. */
+        const struct ToriDraw_ModelCold* out_skin = ToriDraw_ModelColdRead(out);
         for( int v = 0; v < m->vertex_count; v++ )
         {
             int dst_v = vtx_off + v;
@@ -650,25 +663,25 @@ ToriDraw_ModelNewMerge(
             out->vertices_y[dst_v] = m->vertices_y[v];
             out->vertices_z[dst_v] = m->vertices_z[v];
 
-            if( out->animaya_group_counts && m->animaya_group_counts )
+            if( out_skin->animaya_group_counts && m_skin->animaya_group_counts )
             {
-                int cnt = (int)m->animaya_group_counts[v];
-                out->animaya_group_counts[dst_v] = (uint8_t)cnt;
-                if( cnt > 0 && m->animaya_groups && m->animaya_scales )
+                int cnt = (int)m_skin->animaya_group_counts[v];
+                out_skin->animaya_group_counts[dst_v] = (uint8_t)cnt;
+                if( cnt > 0 && m_skin->animaya_groups && m_skin->animaya_scales )
                 {
-                    out->animaya_groups[dst_v] = (uint8_t*)TORIDRAW_MALLOC((size_t)cnt);
-                    out->animaya_scales[dst_v] = (uint8_t*)TORIDRAW_MALLOC((size_t)cnt);
-                    assert(out->animaya_groups[dst_v]);
-                    assert(out->animaya_scales[dst_v]);
-                    if( m->animaya_groups[v] )
+                    out_skin->animaya_groups[dst_v] = (uint8_t*)TORIDRAW_MALLOC((size_t)cnt);
+                    out_skin->animaya_scales[dst_v] = (uint8_t*)TORIDRAW_MALLOC((size_t)cnt);
+                    assert(out_skin->animaya_groups[dst_v]);
+                    assert(out_skin->animaya_scales[dst_v]);
+                    if( m_skin->animaya_groups[v] )
                         memcpy(
-                            out->animaya_groups[dst_v],
-                            m->animaya_groups[v],
+                            out_skin->animaya_groups[dst_v],
+                            m_skin->animaya_groups[v],
                             (size_t)cnt);
-                    if( m->animaya_scales[v] )
+                    if( m_skin->animaya_scales[v] )
                         memcpy(
-                            out->animaya_scales[dst_v],
-                            m->animaya_scales[v],
+                            out_skin->animaya_scales[dst_v],
+                            m_skin->animaya_scales[v],
                             (size_t)cnt);
                 }
             }
@@ -734,8 +747,18 @@ ToriDraw_ModelNewMerge(
         tex_face_off += m->textured_face_count;
     }
 
-    out->vertex_bones = ToriDraw_BonesMerge(models, vertex_offsets, model_count, true);
-    out->face_bones = ToriDraw_BonesMerge(models, face_offsets, model_count, false);
+    {
+        struct ToriDraw_Bones* vertex_bones =
+            ToriDraw_BonesMerge(models, vertex_offsets, model_count, true);
+        struct ToriDraw_Bones* face_bones =
+            ToriDraw_BonesMerge(models, face_offsets, model_count, false);
+
+        /* Merged parts with no bones between them make a model with none. */
+        if( vertex_bones )
+            ToriDraw_ModelColdWrite(out)->vertex_bones = vertex_bones;
+        if( face_bones )
+            ToriDraw_ModelColdWrite(out)->face_bones = face_bones;
+    }
 
     TORIDRAW_FREE(vertex_offsets);
     TORIDRAW_FREE(face_offsets);
@@ -852,11 +875,11 @@ ToriDraw_ModelScale(
 
 /* One flag for the whole record, so a posed model pays a single branch. */
 static void
-ToriDraw_ModelPostTransformRefresh(struct ToriDraw_Model* model)
+ToriDraw_ModelPostTransformRefresh(struct ToriDraw_ModelCold* cold)
 {
-    model->post_transform = model->post_resize || model->post_orient != 0 ||
-                            model->post_offset_x != 0 || model->post_offset_y != 0 ||
-                            model->post_offset_z != 0;
+    cold->post_transform = cold->post_resize || cold->post_orient != 0 ||
+                           cold->post_offset_x != 0 || cold->post_offset_y != 0 ||
+                           cold->post_offset_z != 0;
 }
 
 void
@@ -866,12 +889,19 @@ ToriDraw_ModelSetPostResize(
     int z,
     int height)
 {
+    struct ToriDraw_ModelCold* cold;
+    bool const resize = (x != 128 || z != 128 || height != 128);
+
     assert(model);
-    model->post_resize = (x != 128 || z != 128 || height != 128);
-    model->post_resize_x = x;
-    model->post_resize_z = z;
-    model->post_resize_height = height;
-    ToriDraw_ModelPostTransformRefresh(model);
+    /* Identity on a model with no record is no record: no cold block. */
+    if( !resize && !model->cold )
+        return;
+    cold = ToriDraw_ModelColdWrite(model);
+    cold->post_resize = resize;
+    cold->post_resize_x = x;
+    cold->post_resize_z = z;
+    cold->post_resize_height = height;
+    ToriDraw_ModelPostTransformRefresh(cold);
 }
 
 void
@@ -879,9 +909,14 @@ ToriDraw_ModelSetPostOrient(
     struct ToriDraw_Model* model,
     int quarter_turns)
 {
+    struct ToriDraw_ModelCold* cold;
+
     assert(model);
-    model->post_orient = quarter_turns & 3;
-    ToriDraw_ModelPostTransformRefresh(model);
+    if( (quarter_turns & 3) == 0 && !model->cold )
+        return;
+    cold = ToriDraw_ModelColdWrite(model);
+    cold->post_orient = quarter_turns & 3;
+    ToriDraw_ModelPostTransformRefresh(cold);
 }
 
 void
@@ -891,28 +926,34 @@ ToriDraw_ModelSetPostOffset(
     int y,
     int z)
 {
+    struct ToriDraw_ModelCold* cold;
+
     assert(model);
-    model->post_offset_x = x;
-    model->post_offset_y = y;
-    model->post_offset_z = z;
-    ToriDraw_ModelPostTransformRefresh(model);
+    if( x == 0 && y == 0 && z == 0 && !model->cold )
+        return;
+    cold = ToriDraw_ModelColdWrite(model);
+    cold->post_offset_x = x;
+    cold->post_offset_y = y;
+    cold->post_offset_z = z;
+    ToriDraw_ModelPostTransformRefresh(cold);
 }
 
 void
 ToriDraw_ModelApplyPostTransforms(struct ToriDraw_Model* model)
 {
     assert(model);
-    if( !model->post_transform )
+    const struct ToriDraw_ModelCold* post = ToriDraw_ModelColdRead(model);
+    if( !post->post_transform )
         return;
-    /* Orient, resize, translate -- see post_transform in ToriDraw_Model. */
-    if( model->post_orient != 0 )
-        ToriDraw_ModelOrient(model, model->post_orient);
-    if( model->post_resize )
+    /* Orient, resize, translate -- see post_transform in ToriDraw_ModelCold. */
+    if( post->post_orient != 0 )
+        ToriDraw_ModelOrient(model, post->post_orient);
+    if( post->post_resize )
         ToriDraw_ModelScale(
-            model, model->post_resize_x, model->post_resize_z, model->post_resize_height);
-    if( model->post_offset_x != 0 || model->post_offset_y != 0 || model->post_offset_z != 0 )
+            model, post->post_resize_x, post->post_resize_z, post->post_resize_height);
+    if( post->post_offset_x != 0 || post->post_offset_y != 0 || post->post_offset_z != 0 )
         ToriDraw_ModelTranslate(
-            model, model->post_offset_x, model->post_offset_y, model->post_offset_z);
+            model, post->post_offset_x, post->post_offset_y, post->post_offset_z);
 }
 
 void

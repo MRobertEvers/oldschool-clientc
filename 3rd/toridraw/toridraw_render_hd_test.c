@@ -77,9 +77,9 @@ build_model(int with_alpha_on_last_quad)
     m->vertices_x = (vertexint_t*)calloc(VERTS, sizeof(vertexint_t));
     m->vertices_y = (vertexint_t*)calloc(VERTS, sizeof(vertexint_t));
     m->vertices_z = (vertexint_t*)calloc(VERTS, sizeof(vertexint_t));
-    m->original_vertices_x = (vertexint_t*)calloc(VERTS, sizeof(vertexint_t));
-    m->original_vertices_y = (vertexint_t*)calloc(VERTS, sizeof(vertexint_t));
-    m->original_vertices_z = (vertexint_t*)calloc(VERTS, sizeof(vertexint_t));
+    ToriDraw_ModelColdWrite(m)->original_vertices_x = (vertexint_t*)calloc(VERTS, sizeof(vertexint_t));
+    ToriDraw_ModelColdWrite(m)->original_vertices_y = (vertexint_t*)calloc(VERTS, sizeof(vertexint_t));
+    ToriDraw_ModelColdWrite(m)->original_vertices_z = (vertexint_t*)calloc(VERTS, sizeof(vertexint_t));
 
     m->face_indices_a = (faceint_t*)calloc(FACES, sizeof(faceint_t));
     m->face_indices_b = (faceint_t*)calloc(FACES, sizeof(faceint_t));
@@ -147,9 +147,9 @@ build_model(int with_alpha_on_last_quad)
         m->textured_n_coordinate[q] = (faceint_t)(v + 3);
     }
 
-    memcpy(m->original_vertices_x, m->vertices_x, VERTS * sizeof(vertexint_t));
-    memcpy(m->original_vertices_y, m->vertices_y, VERTS * sizeof(vertexint_t));
-    memcpy(m->original_vertices_z, m->vertices_z, VERTS * sizeof(vertexint_t));
+    memcpy(ToriDraw_ModelColdRead(m)->original_vertices_x, m->vertices_x, VERTS * sizeof(vertexint_t));
+    memcpy(ToriDraw_ModelColdRead(m)->original_vertices_y, m->vertices_y, VERTS * sizeof(vertexint_t));
+    memcpy(ToriDraw_ModelColdRead(m)->original_vertices_z, m->vertices_z, VERTS * sizeof(vertexint_t));
 
     /* Without this the projection returns CULL_ERROR before a single face is
      * routed — the frustum test reads the cylinder's radius. */
@@ -552,9 +552,9 @@ build_crossing_model(void)
     m->vertices_x = (vertexint_t*)calloc(8, sizeof(vertexint_t));
     m->vertices_y = (vertexint_t*)calloc(8, sizeof(vertexint_t));
     m->vertices_z = (vertexint_t*)calloc(8, sizeof(vertexint_t));
-    m->original_vertices_x = (vertexint_t*)calloc(8, sizeof(vertexint_t));
-    m->original_vertices_y = (vertexint_t*)calloc(8, sizeof(vertexint_t));
-    m->original_vertices_z = (vertexint_t*)calloc(8, sizeof(vertexint_t));
+    ToriDraw_ModelColdWrite(m)->original_vertices_x = (vertexint_t*)calloc(8, sizeof(vertexint_t));
+    ToriDraw_ModelColdWrite(m)->original_vertices_y = (vertexint_t*)calloc(8, sizeof(vertexint_t));
+    ToriDraw_ModelColdWrite(m)->original_vertices_z = (vertexint_t*)calloc(8, sizeof(vertexint_t));
 
     m->face_indices_a = (faceint_t*)calloc(4, sizeof(faceint_t));
     m->face_indices_b = (faceint_t*)calloc(4, sizeof(faceint_t));
@@ -605,9 +605,9 @@ build_crossing_model(void)
         m->textured_n_coordinate[q] = (faceint_t)(v + 3);
     }
 
-    memcpy(m->original_vertices_x, m->vertices_x, 8 * sizeof(vertexint_t));
-    memcpy(m->original_vertices_y, m->vertices_y, 8 * sizeof(vertexint_t));
-    memcpy(m->original_vertices_z, m->vertices_z, 8 * sizeof(vertexint_t));
+    memcpy(ToriDraw_ModelColdRead(m)->original_vertices_x, m->vertices_x, 8 * sizeof(vertexint_t));
+    memcpy(ToriDraw_ModelColdRead(m)->original_vertices_y, m->vertices_y, 8 * sizeof(vertexint_t));
+    memcpy(ToriDraw_ModelColdRead(m)->original_vertices_z, m->vertices_z, 8 * sizeof(vertexint_t));
 
     ToriDraw_ModelSetBoundsCylinder(m);
     return hd;
@@ -752,9 +752,9 @@ build_foreign_frame_model(void)
     m->vertices_x = (vertexint_t*)calloc(NV, sizeof(vertexint_t));
     m->vertices_y = (vertexint_t*)calloc(NV, sizeof(vertexint_t));
     m->vertices_z = (vertexint_t*)calloc(NV, sizeof(vertexint_t));
-    m->original_vertices_x = (vertexint_t*)calloc(NV, sizeof(vertexint_t));
-    m->original_vertices_y = (vertexint_t*)calloc(NV, sizeof(vertexint_t));
-    m->original_vertices_z = (vertexint_t*)calloc(NV, sizeof(vertexint_t));
+    ToriDraw_ModelColdWrite(m)->original_vertices_x = (vertexint_t*)calloc(NV, sizeof(vertexint_t));
+    ToriDraw_ModelColdWrite(m)->original_vertices_y = (vertexint_t*)calloc(NV, sizeof(vertexint_t));
+    ToriDraw_ModelColdWrite(m)->original_vertices_z = (vertexint_t*)calloc(NV, sizeof(vertexint_t));
     m->face_indices_a = (faceint_t*)calloc(NF, sizeof(faceint_t));
     m->face_indices_b = (faceint_t*)calloc(NF, sizeof(faceint_t));
     m->face_indices_c = (faceint_t*)calloc(NF, sizeof(faceint_t));
@@ -814,9 +814,9 @@ build_foreign_frame_model(void)
     m->textured_m_coordinate[0] = 5;
     m->textured_n_coordinate[0] = 6;
 
-    memcpy(m->original_vertices_x, m->vertices_x, NV * sizeof(vertexint_t));
-    memcpy(m->original_vertices_y, m->vertices_y, NV * sizeof(vertexint_t));
-    memcpy(m->original_vertices_z, m->vertices_z, NV * sizeof(vertexint_t));
+    memcpy(ToriDraw_ModelColdRead(m)->original_vertices_x, m->vertices_x, NV * sizeof(vertexint_t));
+    memcpy(ToriDraw_ModelColdRead(m)->original_vertices_y, m->vertices_y, NV * sizeof(vertexint_t));
+    memcpy(ToriDraw_ModelColdRead(m)->original_vertices_z, m->vertices_z, NV * sizeof(vertexint_t));
     ToriDraw_ModelSetBoundsCylinder(m);
     return hd;
 }
@@ -968,8 +968,8 @@ test_foreign_frame_is_view_independent(struct render_env* e)
     {
         for( int i = 0; i < 4; i++ )
         {
-            m->vertices_x[i] = (vertexint_t)(m->original_vertices_x[i] + 20);
-            m->vertices_y[i] = (vertexint_t)(m->original_vertices_y[i] + 10);
+            m->vertices_x[i] = (vertexint_t)(ToriDraw_ModelColdRead(m)->original_vertices_x[i] + 20);
+            m->vertices_y[i] = (vertexint_t)(ToriDraw_ModelColdRead(m)->original_vertices_y[i] + 10);
         }
         render(e, hnd, &table);
 

@@ -14,10 +14,11 @@ int main(void)
     m->vertices_x=malloc(2);m->vertices_y=malloc(2);m->vertices_z=malloc(2);
     m->vertices_x[0]=10;m->vertices_y[0]=-20;m->vertices_z[0]=30;
     ToriDraw_ModelCaptureOriginalVertices(m);
-    m->animaya_vertex_count=1;m->animaya_group_counts=malloc(1);m->animaya_group_counts[0]=1;
-    m->animaya_groups=malloc(sizeof(void*));m->animaya_scales=malloc(sizeof(void*));
-    m->animaya_groups[0]=malloc(1);m->animaya_scales[0]=malloc(1);
-    m->animaya_groups[0][0]=0;m->animaya_scales[0][0]=255;
+    struct ToriDraw_ModelCold* mc=ToriDraw_ModelColdWrite(m);
+    mc->animaya_vertex_count=1;mc->animaya_group_counts=malloc(1);mc->animaya_group_counts[0]=1;
+    mc->animaya_groups=malloc(sizeof(void*));mc->animaya_scales=malloc(sizeof(void*));
+    mc->animaya_groups[0]=malloc(1);mc->animaya_scales[0]=malloc(1);
+    mc->animaya_groups[0][0]=0;mc->animaya_scales[0][0]=255;
     float matrices[32]={0},other_matrix[16]={0};
     for(int f=0;f<2;f++)for(int i=0;i<4;i++)matrices[f*16+i*5]=1.0f;
     for(int i=0;i<4;i++)other_matrix[i*5]=1.0f;

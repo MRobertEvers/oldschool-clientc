@@ -46,7 +46,7 @@ make_model(void)
     bones->bones[1] = bone1;
     bones->bones_sizes[0] = 1;
     bones->bones_sizes[1] = 1;
-    model->vertex_bones = bones;
+    ToriDraw_ModelColdWrite(model)->vertex_bones = bones;
 
     ToriDraw_ModelCaptureOriginalVertices(model);
     return model;

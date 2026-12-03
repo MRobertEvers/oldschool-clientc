@@ -2365,7 +2365,8 @@ td_ensure_bind_pose(struct ToriDraw_ModelHandle* handle)
     if( handle->kind != TORIDRAWMK_MODEL )
         return;
     model = handle->u.model.model;
-    if( !model || model->vertex_count <= 0 || model->original_vertices_x )
+    if( !model || model->vertex_count <= 0 ||
+        ToriDraw_ModelColdRead(model)->original_vertices_x )
         return;
     ToriDraw_ModelCaptureOriginalVertices(model);
 }
@@ -2619,8 +2620,9 @@ td_scene_element_apply_animation(
          * bone influences. A skeletal seq bound to a model with no animaya skin
          * (a classic model, or one merged from parts that had none) has nothing
          * to pose — hold the rest pose rather than fault on the missing arrays. */
-        if( !skeletal || skeletal->frame_count <= 0 || model->animaya_vertex_count <= 0 ||
-            !model->animaya_group_counts || !model->animaya_groups || !model->animaya_scales )
+        const struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdRead(model);
+        if( !skeletal || skeletal->frame_count <= 0 || skin->animaya_vertex_count <= 0 ||
+            !skin->animaya_group_counts || !skin->animaya_groups || !skin->animaya_scales )
             return;
         if( frame < 0 || frame >= skeletal->frame_count )
             frame = 0;
@@ -2759,7 +2761,8 @@ td_scene_element_apply_animation(
             anim_debug = getenv("TORIRS_ANIM_DEBUG") != NULL;
         }
 
-        if( anim_stack && !model->original_vertices_x &&
+        const struct ToriDraw_ModelCold* bind = ToriDraw_ModelColdRead(model);
+        if( anim_stack && !bind->original_vertices_x &&
             model->vertex_count > 0 )
             fprintf(
                 stderr,
@@ -2769,8 +2772,8 @@ td_scene_element_apply_animation(
                 element_id, element->anim_seq_id, frame, (void*)model,
                 model->vertex_count);
 
-        if( anim_stack && model->original_vertices_x &&
-            model->original_vertices_y && model->original_vertices_z &&
+        if( anim_stack && bind->original_vertices_x &&
+            bind->original_vertices_y && bind->original_vertices_z &&
             model->vertex_count > 0 )
         {
             /* EVERY vertex, not a sample. The failure throws a HANDFUL of
@@ -2779,14 +2782,14 @@ td_scene_element_apply_animation(
              * which does see every vertex, reports six times more. Sampling
              * here hid the defect and made the model look innocent. */
             int const n = model->vertex_count;
-            int bind_lo = model->original_vertices_y[0];
+            int bind_lo = bind->original_vertices_y[0];
             int bind_hi = bind_lo;
             int pose_lo = model->vertices_y[0];
             int pose_hi = pose_lo;
             int worst_v = 0, worst_d = 0;
             for( int i = 0; i < n; i++ )
             {
-                int b = model->original_vertices_y[i];
+                int b = bind->original_vertices_y[i];
                 int p = model->vertices_y[i];
                 int d = p - b;
                 if( d < 0 ) d = -d;
@@ -2804,8 +2807,8 @@ td_scene_element_apply_animation(
              * from. */
             int bind_span = bind_hi - bind_lo;
             int const pose_span = pose_hi - pose_lo;
-            if( model->post_resize )
-                bind_span = bind_span * model->post_resize_height / 128;
+            if( bind->post_resize )
+                bind_span = bind_span * bind->post_resize_height / 128;
             /* Her wake sequence legitimately reaches ~5x the bind span (she
              * rears up out of a coiled rest pose), which is why this is 8x and
              * not the 3x that looked generous on paper -- 3x reported every

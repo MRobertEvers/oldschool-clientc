@@ -85,7 +85,7 @@ UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene, struct UITreeModelRenderCa
         if( cache->release ) cache->release(cache->data);
         pose = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*pose));
         pose->model = ToriDraw_ModelCopy(source.u.model.model);
-        if( !pose->model->original_vertices_x )
+        if( !ToriDraw_ModelColdRead(pose->model)->original_vertices_x )
             ToriDraw_ModelCaptureOriginalVertices(pose->model);
         pose->source_revision = revision;
         pose->sequence = pose->frame = -1;
@@ -97,8 +97,9 @@ UITreeAnim_ModelForDraw(struct ToriDraw_Scene* scene, struct UITreeModelRenderCa
         ToriDraw_ModelAnimateReset(pose->model);
         if( animation->skeletal )
         {
-            if( pose->model->animaya_vertex_count > 0 && pose->model->animaya_group_counts &&
-                pose->model->animaya_groups && pose->model->animaya_scales )
+            const struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdRead(pose->model);
+            if( skin->animaya_vertex_count > 0 && skin->animaya_group_counts &&
+                skin->animaya_groups && skin->animaya_scales )
                 ToriDraw_ModelAnimateSkeletal(pose->model, animation->skeletal, frame);
         }
         else if( animation->frames && animation->frames[frame].length > 0 )
