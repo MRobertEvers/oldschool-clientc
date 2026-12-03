@@ -324,6 +324,10 @@ app_deferred_finish(
     void* ud,
     int const* done)
 {
+    /* With no limit, the executor's frame budget included: what is finished
+     * here is finished now (platform/platform_io_budget.h, FLUSH). */
+    int const scope = Platform_IO_BudgetScope(app->frame_runner.px, PLATFORM_IO_SCOPE_FLUSH);
+
     for( int rounds = 0; *done > 0; rounds++ )
     {
         enum TaskRunnerStat stat;
@@ -344,6 +348,7 @@ app_deferred_finish(
         if( stat != TASK_RUNNER_PROGRESSED && !moved )
             break;
     }
+    (void)Platform_IO_BudgetScope(app->frame_runner.px, scope);
 }
 
 void

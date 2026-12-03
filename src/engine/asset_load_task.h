@@ -87,6 +87,14 @@ struct AssetNeededNow
     struct ToriRS_Task const* roots[ASSET_NEEDED_NOW_MAX];
     int count;
     int depth;
+    /* AssetNeededNow_ForEachRead's: called with every queued task the chain
+     * reaches whose read is out (io.pending), and whether the walk stopped
+     * at its depth bound with a chain still going. */
+    void (*read)(
+        void* ud,
+        struct ToriRS_Task* task);
+    void* read_ud;
+    int truncated;
 };
 
 /** Collect what `waiter` (a queued, parked task) needs now; returns the
@@ -115,6 +123,25 @@ AssetNeededNow_Reaches(
     struct ToriRS_TaskQueue const* parallel,
     struct ToriRS_TaskQueue const* deferred,
     struct Assets const* assets);
+
+/**
+ * The same walk from `waiter`, calling `read` with every queued task it
+ * reaches whose READ is out (its item pending): the reads a parked main head
+ * is waiting on, which the main queue's drain answers at once when the
+ * executor's frame budget holds them (Platform_IO_Expedite). Returns 1 when
+ * the walk was cut at its depth bound with a chain still going (it may have
+ * missed one).
+ */
+int
+AssetNeededNow_ForEachRead(
+    struct ToriRS_Task const* waiter,
+    struct ToriRS_TaskQueue const* parallel,
+    struct ToriRS_TaskQueue const* deferred,
+    struct Assets const* assets,
+    void (*read)(
+        void* ud,
+        struct ToriRS_Task* task),
+    void* ud);
 
 /** Is `task` a root of `ud` (struct AssetNeededNow) or under one (its
  *  join_parent / inline_parent links)? A TaskRunner_RunTree filter. */

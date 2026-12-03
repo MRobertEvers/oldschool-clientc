@@ -9,3 +9,4 @@ src/main/main_teardown.c                   MainTeardown_Shutdown    ToriMem_Shut
 src/torirsserver/torirs_server_main.c      main                     ToriMem_Shutdown         # PROCESS + lib:* (server): each mode's exit
 src/ioserver/io_server_main.c              main                     ToriMem_Shutdown         # PROCESS + net (io_server): its one exit, after the store and transport close
 src/serverscript/ssc_main.c                main                     ToriMem_Shutdown         # PROCESS + compiler (sscompile): after the build, whatever its result
+src/world/world.c                          World_ArenasReap         ToriMem_GroupDelete      # world (WORLDS pool): a retired world, once the scene's graveyard holds none of its models (app_run_background_floor; exit after ToriDraw_SceneFree)

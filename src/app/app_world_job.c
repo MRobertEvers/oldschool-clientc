@@ -969,6 +969,10 @@ struct TaskWorker_Threaded_WorldRebuild
     uint32_t store_due;
 };
 
+/* A shared-store key without its world's tag (World_ArenaKey sets bits 40 and
+ * up): the parts carry the worker's world's. */
+#define APP_WR_STORE_KEY_MASK ((((int64_t)1) << 40) - 1)
+
 /* A scene half sent in several parts is read from one buffer: a page of this
  * class when it fits (Civitas' is 7.6 MB), else a block its size. */
 #define APP_WR_SCENE_PAGE_BYTES ((size_t)8 * 1024 * 1024 + (size_t)64 * 1024)
@@ -1263,40 +1267,63 @@ app_world_rebuild_read_element(
     ToriDraw_WireGet(in, &rec, sizeof(rec));
     has_animation = ToriDraw_WireGetI32(in);
     kind = ToriDraw_WireGetI32(in);
-    if( kind == 1 /* OWNED */ )
-        hnd = ToriDraw_ModelHandleOwned(ToriDraw_WireModelGet(in));
-    else if( kind == 2 || kind == 3 /* SHARED, SHARED_FIRST */ )
+    /*
+     * The model is the staging world's: read into its arena (World_ArenaBegin
+     * at the stage's open), the store entries with it, all freed with that
+     * world -- as the staging build's own scenery_load_model makes them. The
+     * scene's stores are fetched first: they outlive every world and are never
+     * made in one's arena. Their keys are this world's (World_ArenaKey): a
+     * world shares only what it built, never the live world's entry, which
+     * dies with the live world. The parts' keys carry the worker's world's tag;
+     * it is replaced by this one's.
+     */
     {
-        int64_t const key = ToriDraw_WireGetI64(in);
+        struct ToriDraw_SharedModelStore* const shared_models = ToriDraw_SceneSharedModels(scene);
+        struct ToriDraw_SharedFacesStore* const shared_faces = ToriDraw_SceneSharedFaces(scene);
+        struct World const* const world = self->app->world_job.stage_world;
+        struct ToriMem_Scope world_scope;
 
-        if( kind == 3 )
+        assert(world);
+        assert(world->arena);
+        world_scope = ToriMem_ScopeEnter(world->arena);
+        if( kind == 1 /* OWNED */ )
+            hnd = ToriDraw_ModelHandleOwned(ToriDraw_WireModelGet(in));
+        else if( kind == 2 || kind == 3 /* SHARED, SHARED_FIRST */ )
         {
-            struct ToriDraw_Model* model = ToriDraw_WireModelGet(in);
+            int64_t const key = World_ArenaKey(world, ToriDraw_WireGetI64(in) & APP_WR_STORE_KEY_MASK);
 
-            /* The live scene may already share this key (the scene being
-             * replaced placed the loc): a placement holds that one, as a build
-             * into this scene would have. */
-            hnd = ToriDraw_SharedModelStoreAcquire(ToriDraw_SceneSharedModels(scene), key);
-            if( hnd.kind == TORIDRAWMK_NONE )
-                hnd = ToriDraw_SharedModelStorePublish(
-                    ToriDraw_SceneSharedModels(scene), key, ToriDraw_ModelHandleOwned(model));
+            /* SHARED_FIRST carries the model: the first in its PART (each part
+             * names its keys again, so a later part may carry one an earlier
+             * part published in this world -- then this world's entry is held
+             * and the copy freed). Every SHARED holds this world's entry. */
+            if( kind == 3 )
+            {
+                struct ToriDraw_Model* model = ToriDraw_WireModelGet(in);
+
+                hnd = ToriDraw_SharedModelStoreAcquire(shared_models, key);
+                if( hnd.kind == TORIDRAWMK_NONE )
+                    hnd = ToriDraw_SharedModelStorePublish(shared_models, key, ToriDraw_ModelHandleOwned(model));
+                else
+                    ToriDraw_ModelFree(model);
+            }
             else
-                ToriDraw_ModelFree(model);
+                hnd = ToriDraw_SharedModelStoreAcquire(shared_models, key);
+            assert(hnd.kind == TORIDRAWMK_MODEL_SHARED);
+        }
+        else if( kind == 4 || kind == 5 /* LENT, LENT_FIRST */ )
+        {
+            int64_t const key = World_ArenaKey(world, ToriDraw_WireGetI64(in) & APP_WR_STORE_KEY_MASK);
+
+            if( kind == 5 )
+                ToriDraw_WireSharedFacesGet(in, shared_faces, key);
+            hnd = ToriDraw_SharedFacesStoreLend(shared_faces, key, ToriDraw_WireModelGetPrivate(in));
         }
         else
-            hnd = ToriDraw_SharedModelStoreAcquire(ToriDraw_SceneSharedModels(scene), key);
-        assert(hnd.kind == TORIDRAWMK_MODEL_SHARED);
+            assert(kind == 0);
+        /* What the scene keeps past the world -- the element -- is made
+         * outside it. */
+        ToriMem_ScopeLeave(world_scope);
     }
-    else if( kind == 4 || kind == 5 /* LENT, LENT_FIRST */ )
-    {
-        int64_t const key = ToriDraw_WireGetI64(in);
-
-        if( kind == 5 )
-            ToriDraw_WireSharedFacesGet(in, ToriDraw_SceneSharedFaces(scene), key);
-        hnd = ToriDraw_SharedFacesStoreLend(ToriDraw_SceneSharedFaces(scene), key, ToriDraw_WireModelGetPrivate(in));
-    }
-    else
-        assert(kind == 0);
 
     id = ToriDraw_SceneElementAddPool(scene, self->app->world_job.stage_builder->static_pool);
     assert(rec.scene_id >= 0);
@@ -1349,6 +1376,10 @@ app_world_rebuild_stage_open(struct App* app)
     WorldRebuildJob_ClientStaging(job);
     job->stage_world = World_New();
     World_SetScene(job->stage_world, app->scene);
+    /* The staging world's arena: the parts' models are read into it, as a
+     * staging build's maps stage begins it (world_builder_alloc_build_maps);
+     * this builder is never stepped. */
+    World_ArenaBegin(job->stage_world);
     job->stage_builder = WorldBuilder_New(job->stage_world, app->provider, app->scene, &job->stage_varps);
     WorldBuilder_SetSceneView(job->stage_builder, APP_WORLD_STAGE_VIEW);
     ToriDraw_SceneSetDeferredPool(app->scene, job->stage_builder->static_pool);
@@ -3477,6 +3508,10 @@ void
 app_run_background_floor(struct App* app)
 {
     assert(app);
+    /* A retired world's arena ends once nothing of it can still be freed: the
+     * graveyard below holds its models until they are. */
+    if( World_ArenasRetired() > 0 && (!app->scene || app->scene->graveyard_count == 0) )
+        World_ArenasReap();
     /* The models a swap buried (WorldBuilder_HotSwap): freed in chunks while
      * the floor's slice lasts. A chunk of 512 measured ~0.07 ms. */
     if( app->scene && app->scene->graveyard_count > 0 )

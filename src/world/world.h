@@ -401,6 +401,8 @@ enum World_SceneryEvent
 typedef void (*World_SceneryListenerFn)(
     void* userdata, struct World* world, enum World_SceneryEvent event, int idx);
 
+struct ToriMem_Group;
+
 struct World
 {
     int _base_tile_x;
@@ -568,6 +570,24 @@ struct World
     /** Shared ToriDraw scene; set by App after World_New so dynamic painter
      * registration can read model bounds for occlusion heights. */
     struct ToriDraw_Scene* scene;
+
+    /**
+     * The world arena: the memory of this world's scene half that lives
+     * exactly as long as it -- every scenery model its build (and a loc change
+     * while it is drawn) made, and the shared-store entries they publish.
+     * A recycling ARENA on ToriMem_Worlds(), begun by the build
+     * (World_ArenaBegin), swapped with the scene half (World_SwapScene) and
+     * retired when the scene half is let go (World_ArenaRetire); its chunks go
+     * back to the pool once the scene's graveyard has freed the last of its
+     * models (World_ArenasReap). NULL for a world built without one (the map
+     * editor's). See logs/taskq/world_arena/NOTES.md for what is in it and why.
+     */
+    struct ToriMem_Group* arena;
+    /** This arena's tag in the scene's shared-model and shared-face keys
+     *  (World_ArenaKey): a placement shares only a model built in its own
+     *  world's arena, never one the previous world will take with it. 0
+     *  with no arena. */
+    uint32_t arena_tag;
 
     /** Raw land "settings" byte per scene tile (reference mapl): 0x1 block,
      * 0x2 link-below (bridge), 0x4 remove-roof, 0x8 vis-below. Persisted
@@ -918,6 +938,46 @@ World_New(void);
 
 void
 World_Free(struct World* world);
+
+/** Begin `world`'s arena (it has none): the build's, from its maps stage. */
+void
+World_ArenaBegin(struct World* world);
+
+/** End `world`'s arena now, if it has one: for a build in place, whose pool
+ *  clear has just freed every model of it (a swap never buries the live
+ *  world's own arena: World_SwapScene hands that to the staging world). Its
+ *  chunks go back to the pool before the new world takes any, so a build in
+ *  place reuses them instead of holding two worlds' chunks. */
+void
+World_ArenaEndNow(struct World* world);
+
+/** Let go of `world`'s arena, if it has one: it is ended by World_ArenasReap
+ *  once nothing of it can still be freed. */
+void
+World_ArenaRetire(struct World* world);
+
+/** End every retired arena. The caller says the scene's graveyard is empty:
+ *  the models a swap buried are a retired world's, and they are freed into
+ *  its arena. With checks on (debug, TORIRS_MEM_STRICT=1, arenas off) the
+ *  end proves every block of the world was freed; a release build returns
+ *  the chunks without reading one. Returns how many ended. */
+int
+World_ArenasReap(void);
+
+/** Arenas retired and not yet reaped. */
+int
+World_ArenasRetired(void);
+
+/** A shared-store key in `world`'s namespace: the scene's stores outlive any
+ *  one world, and a model or face set built in one world's arena must not be
+ *  handed to the next (it would be freed with the first). */
+static inline int64_t
+World_ArenaKey(
+    struct World const* world,
+    int64_t key)
+{
+    return key | ((int64_t)world->arena_tag << 40);
+}
 
 /** Bind the shared ToriDraw scene (for occlusion model-height lookups). */
 void

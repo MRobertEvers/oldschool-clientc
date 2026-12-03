@@ -643,9 +643,10 @@ ToriDraw_WireSharedFacesGet(
     }
     if( shared_faces_find(store, key) )
     {
-        /* The store already lends a set under this key (the scene being
-         * replaced placed the same loc): placements borrow that one, as a
-         * build into this scene would have. The copy read here goes. */
+        /* The store already lends a set under this key: an earlier part of
+         * the same world named it (each part names its keys again; the keys
+         * are per world, World_ArenaKey). Placements borrow that one; the
+         * copy read here goes. */
         faces->lenders = 1;
         faces->store = NULL;
 #define SHARED_FACES_DROP(field) TORIDRAW_FREE(faces->field);

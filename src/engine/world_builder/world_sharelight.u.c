@@ -573,6 +573,11 @@ merge_column(
                         bool hide_faces = sharelight_should_hide_faces_for_merge(
                             slevel, adjacent_tile_coord.level);
 
+                        /* A seam's face_infos (hide_merged_faces) is the
+                         * placed model's own array: the world's arena. */
+                        struct ToriMem_Scope seam_scope = { 0 };
+                        if( builder->world->arena )
+                            seam_scope = ToriMem_ScopeEnter(builder->world->arena);
                         merge_normals(
                             &builder->slh,
                             dm,
@@ -585,6 +590,8 @@ merge_column(
                             check_offset_height,
                             check_offset_z,
                             hide_faces);
+                        if( builder->world->arena )
+                            ToriMem_ScopeLeave(seam_scope);
                     }
                 }
             }

@@ -1,17 +1,17 @@
-/* Ordered packed encoding shared by reference and word-store variants. */
+/* Ordered packed encoding shared by reference and word-store variants, and by
+ * the OS1 (28 B) and V16 (16 B) vertices: TRSPK_GLES2_VERTEX is the type and
+ * TRSPK_GLES2_STORE(v, xyz, rgba) writes one untextured corner. */
 void TRSPK_GLES2_ENCODER(
     const struct ToriDraw_Model* model,const int* order,uint32_t count,
-    const float* world_xyz,struct TRSPK_VertexGLES2Os1* out)
+    const float* world_xyz,TRSPK_GLES2_VERTEX* out)
 {
+    static const float zero_xyz[3]={0.0f,0.0f,0.0f};
     assert(!model->face_textures);
     for(uint32_t i=0;i<count;i++,out+=3) {
         uint32_t f=(uint32_t)order[i];
         if(f>=(uint32_t)model->face_count) {
-            for(unsigned k=0;k<3;k++) {
-                out[k].position[0]=out[k].position[1]=out[k].position[2]=0.0f;
-                out[k].rgba=0;out[k].texcoord[0]=out[k].texcoord[1]=0.5f;
-                TRSPK_GLES2_METADATA(&out[k]);
-            }
+            for(unsigned k=0;k<3;k++)
+                TRSPK_GLES2_STORE(&out[k],zero_xyz,0u);
             continue;
         }
         uint32_t alpha=model->face_alphas ? 255u-model->face_alphas[f] : 255u;
@@ -25,11 +25,7 @@ void TRSPK_GLES2_ENCODER(
             colors[2]=TRSPK_GLES2_COLOR(c,alpha);
         }
         uint32_t indices[3]={(uint32_t)model->face_indices_a[f],(uint32_t)model->face_indices_b[f],(uint32_t)model->face_indices_c[f]};
-        for(unsigned k=0;k<3;k++) {
-            const float* xyz=world_xyz+indices[k]*3u;
-            out[k].position[0]=xyz[0];out[k].position[1]=xyz[1];out[k].position[2]=xyz[2];
-            out[k].rgba=colors[k];out[k].texcoord[0]=out[k].texcoord[1]=0.5f;
-            TRSPK_GLES2_METADATA(&out[k]);
-        }
+        for(unsigned k=0;k<3;k++)
+            TRSPK_GLES2_STORE(&out[k],world_xyz+indices[k]*3u,colors[k]);
     }
 }

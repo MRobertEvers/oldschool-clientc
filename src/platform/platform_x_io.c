@@ -249,7 +249,51 @@ struct PlatformX_IO
      * persisted file (empty: the cache has no derived directory). */
     struct ToriPlatform_MapKeys* map_keys;
     char map_keys_path[TORIRS_IOITEM_MAX_PATH * 4];
+    /* THE FRAME BUDGET (platform/platform_io_budget.h): the open window's
+     * budget (0: none), what BUDGETED answers have spent of it, who is asking
+     * (enum Platform_IO_Scope), and the reads held, oldest first, in a ring. */
+    uint64_t budget_us;
+    uint64_t budget_spent_us;
+    /* Held reads the window's budget answered: its first is always. */
+    int budget_window_served;
+    /* When the last BUDGETED call of the window returned (0: none since the
+     * window or the scope changed): the walk from there to the next one is
+     * charged to the budget (budget_charge_walk). */
+    uint64_t budget_last_exit_us;
+    /* The budget's clock (PlatformX_IO_SetBudgetClock): the window's, by
+     * default; a test's own counter. */
+    uint64_t (*budget_clock)(void* ud);
+    void* budget_clock_ud;
+    /* The owner's word on which reads may be held (PlatformX_IO_SetHoldFilter):
+     * asked only in the BUDGETED scope, of a read the budget would hold. */
+    int (*hold_filter)(void* ud, struct ToriRS_IOItem const* item);
+    void* hold_filter_ud;
+    int budget_scope;
+    uint32_t budget_window;
+    struct PlatformXIOHeld* held;
+    int held_head;
+    int held_count;
+    int held_cap;
+    struct PlatformIOBudgetStats budget_stats;
 };
+
+/* A read the budget holds: the item, and when it was first held. */
+struct PlatformXIOHeld
+{
+    struct ToriRS_IOItem* item;
+    /* The batch it was asked in (its needed_now: whether it may go to the
+     * worker thread's IO subsystem when the window serves it). */
+    struct ToriRS_IOBatch* io;
+    uint64_t since_us;
+    uint32_t since_window;
+};
+
+static void
+budget_service(struct PlatformX_IO* px);
+static void
+budget_charge_walk(struct PlatformX_IO* px);
+static void
+budget_note_exit(struct PlatformX_IO* px);
 
 
 /* TORIRS_DAT2_ARCHIVE_SLOTS narrows the LRU without a rebuild. An unusable
@@ -510,6 +554,7 @@ PlatformX_IO_Free(struct PlatformX_IO* px)
     ToriPlatform_WorkerDecode_Free(px->worker_decode);
 #endif
     ToriMem_Free(ToriMem_Net(), px->pending);
+    ToriMem_Free(ToriMem_Net(), px->held);
     for( int i = 0; i < DAT2_ARCHIVE_CACHE_SLOTS; i++ )
         RSCache_Dat2DiskArchiveFree(px->archive_cache[i].archive);
     ToriMem_Free(ToriMem_Net(), px->config_dir);
@@ -3255,9 +3300,15 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
         PlatformXIO_Js5Pump(px, PlatformWindow_Ticks64());
     io_defer_service(px);
 #endif
+    budget_charge_walk(px);
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    /* The worker thread's answers: between the walk's charge and the exit
+     * note, so the decompressions it did are not charged to the window as
+     * this thread's time (only the copy-in is spent here). */
     worker_decode_service(px);
 #endif
+    budget_service(px);
+    budget_note_exit(px);
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
     od_service_pending(px);
 #endif
@@ -3284,6 +3335,365 @@ PlatformX_IO_ServerReachable(struct PlatformX_IO* px)
     return !px->transport_down;
 }
 
+/* ---- the frame budget (platform/platform_io_budget.h) -------------------- */
+
+/* A read the budget may hold: a cache read the disk answers inside Process,
+ * the reads that cost a decompression. Everything else -- a file, a script,
+ * a write, a reference table, a read parked on a remote source -- is
+ * answered as asked. */
+static int
+budget_item_holdable(struct ToriRS_IOItem const* item)
+{
+    return item->kind == TORIRS_IOK_CACHE || item->kind == TORIRS_IOK_CACHE_GATHER;
+}
+
+static uint64_t
+budget_now(struct PlatformX_IO const* px)
+{
+    /* The derived records' monotonic clock: this file is linked without a
+     * window too (the io_server, the tests). */
+    return px->budget_clock ? px->budget_clock(px->budget_clock_ud) : derived_now_ns() / 1000u;
+}
+
+void
+PlatformX_IO_SetBudgetClock(
+    struct PlatformX_IO* px,
+    uint64_t (*now_us)(void* ud),
+    void* ud)
+{
+    assert(px);
+    assert(now_us);
+    px->budget_clock = now_us;
+    px->budget_clock_ud = ud;
+}
+
+/* TORIRS_IO_BUDGET_TRACE=<ms>: every cache read that took that long or
+ * longer to answer says what it was (table, archive) and in which scope. */
+static uint64_t
+budget_trace_us(void)
+{
+    static long trace = -1;
+    if( trace < 0 )
+    {
+        char const* env = getenv("TORIRS_IO_BUDGET_TRACE");
+        trace = env && env[0] ? strtol(env, NULL, 0) * 1000 : 0;
+        if( trace < 0 )
+            trace = 0;
+    }
+    return (uint64_t)trace;
+}
+
+/* LoadItem, and the trace line when it was slow. */
+static int
+budget_load(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item,
+    char const* how)
+{
+    uint64_t const t0 = budget_trace_us() ? budget_now(px) : 0;
+    int const rc = PlatformX_IO_LoadItem(px, item);
+
+    if( t0 && budget_now(px) - t0 >= budget_trace_us() )
+        TORIRS_REPORT(
+            "io_budget: slow read %s table=%d archive=%d kind=%d %.2fms\n",
+            how,
+            (int)item->u.cache.table_id,
+            (int)item->u.cache.archive_id,
+            (int)item->kind,
+            (double)(budget_now(px) - t0) / 1000.0);
+    return rc;
+}
+
+/* Would the budget hold this read: a cache read, and one its owner lets wait
+ * (PlatformX_IO_SetHoldFilter). */
+static int
+budget_may_hold(
+    struct PlatformX_IO const* px,
+    struct ToriRS_IOItem const* item)
+{
+    if( !budget_item_holdable(item) )
+        return 0;
+    return !px->hold_filter || px->hold_filter(px->hold_filter_ud, item);
+}
+
+void
+PlatformX_IO_SetHoldFilter(
+    struct PlatformX_IO* px,
+    int (*may_hold)(
+        void* ud,
+        struct ToriRS_IOItem const* item),
+    void* ud)
+{
+    assert(px);
+    assert(may_hold);
+    px->hold_filter = may_hold;
+    px->hold_filter_ud = ud;
+}
+
+/* One call's answers: counted into the window when it answered any. */
+static void
+budget_note_call(
+    struct PlatformX_IO* px,
+    int items,
+    uint64_t us)
+{
+    struct PlatformIOBudgetStats* s = &px->budget_stats;
+
+    if( items <= 0 )
+        return;
+    if( px->budget_scope == PLATFORM_IO_SCOPE_PLAIN )
+    {
+        s->plain_items += items;
+        s->plain_us += us;
+    }
+    s->calls++;
+    s->items += items;
+    s->us += us;
+    if( us > s->call_us_max )
+        s->call_us_max = us;
+    if( items > s->call_items_max )
+        s->call_items_max = items;
+}
+
+static void
+budget_hold(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item)
+{
+    struct PlatformXIOHeld* slot;
+
+    if( px->held_count == px->held_cap )
+    {
+        int const cap = px->held_cap ? px->held_cap * 2 : 256;
+        struct PlatformXIOHeld* ring = ToriMem_Alloc(ToriMem_Net(), (size_t)cap * sizeof(*ring));
+
+        /* Unwrapped into the new ring, oldest first. */
+        for( int i = 0; i < px->held_count; i++ )
+            ring[i] = px->held[(px->held_head + i) % px->held_cap];
+        ToriMem_Free(ToriMem_Net(), px->held);
+        px->held = ring;
+        px->held_cap = cap;
+        px->held_head = 0;
+    }
+    slot = &px->held[(px->held_head + px->held_count) % px->held_cap];
+    slot->item = item;
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    slot->io = px->current_io;
+#else
+    slot->io = NULL;
+#endif
+    slot->since_us = budget_now(px);
+    slot->since_window = px->budget_window;
+    px->held_count++;
+    px->budget_stats.held_total++;
+    px->budget_stats.held_now = px->held_count;
+    item->pending++;
+}
+
+/*
+ * Answer one held read (already out of the ring) from the disk.
+ *
+ * THE FRAME BUDGET AND THE WORKER THREAD'S IO SUBSYSTEM: a read the budget
+ * holds is not out on the worker -- held, it was never sent. When the window
+ * SERVES it (`io` = the batch it was asked in), it may go to the worker as any
+ * read (worker_decode_try: large, plain, the main queue not draining on it
+ * now): the window is then charged only the raw read this thread did, not the
+ * decompression it did not. EXPEDITED (`io` NULL: the main queue is draining
+ * on it) it is decompressed here, now.
+ */
+static void
+budget_answer(
+    struct PlatformX_IO* px,
+    struct PlatformXIOHeld const* held,
+    struct ToriRS_IOBatch* io)
+{
+    struct ToriRS_IOItem* item = held->item;
+    uint64_t const now = budget_now(px);
+    uint64_t const waited = now - held->since_us;
+    uint32_t const windows = px->budget_window - held->since_window;
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    struct ToriRS_IOBatch* const was = px->current_io;
+
+    px->current_io = io;
+#else
+    (void)io;
+#endif
+    (void)budget_load(px, item, "held");
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    px->current_io = was;
+#endif
+    assert(item->pending > 0);
+    item->pending--;
+    if( waited > px->budget_stats.wait_us_max )
+        px->budget_stats.wait_us_max = waited;
+    if( windows > px->budget_stats.wait_windows_max )
+        px->budget_stats.wait_windows_max = windows;
+}
+
+/*
+ * Answer the held reads from the oldest: all of them (`unbounded`), or while
+ * the window's budget lasts -- always the first, so every window moves the
+ * list. Returns how many it answered.
+ */
+static int
+budget_serve_held(
+    struct PlatformX_IO* px,
+    int unbounded)
+{
+    uint64_t const t0 = budget_now(px);
+    uint64_t now = t0;
+    int served = 0;
+
+    while( px->held_count > 0 )
+    {
+        struct PlatformXIOHeld const held = px->held[px->held_head];
+
+        /* Past the budget, unless this window has answered nothing yet. */
+        if( !unbounded && px->budget_window_served > 0 && px->budget_spent_us + (now - t0) >= px->budget_us )
+            break;
+        px->held_head = (px->held_head + 1) % px->held_cap;
+        px->held_count--;
+        budget_answer(px, &held, held.io);
+        served++;
+        if( !unbounded )
+            px->budget_window_served++;
+        now = budget_now(px);
+    }
+    if( !unbounded )
+        px->budget_spent_us += now - t0;
+    else
+        px->budget_stats.flushed += (uint64_t)served;
+    px->budget_stats.held_now = px->held_count;
+    budget_note_call(px, served, now - t0);
+    return served;
+}
+
+/* Entering a call: in the BUDGETED scope, the walk since the last BUDGETED
+ * call of this window returned is charged to the window. */
+static void
+budget_charge_walk(struct PlatformX_IO* px)
+{
+    uint64_t walk;
+
+    if( px->budget_scope != PLATFORM_IO_SCOPE_BUDGETED || px->budget_us == 0 || px->budget_last_exit_us == 0 )
+        return;
+    walk = budget_now(px) - px->budget_last_exit_us;
+    px->budget_spent_us += walk;
+    px->budget_stats.walk_us += walk;
+    px->budget_last_exit_us = 0;
+}
+
+/* Leaving a call: where the next one's charge starts from. */
+static void
+budget_note_exit(struct PlatformX_IO* px)
+{
+    px->budget_last_exit_us =
+        px->budget_scope == PLATFORM_IO_SCOPE_BUDGETED && px->budget_us > 0 ? budget_now(px) : 0;
+}
+
+/* What the held list gets from a Pump or the end of a Process in the
+ * current scope. */
+static void
+budget_service(struct PlatformX_IO* px)
+{
+    if( px->held_count == 0 )
+        return;
+    /* No budget: nothing is held any more, so what was is answered. */
+    if( px->budget_scope == PLATFORM_IO_SCOPE_FLUSH || px->budget_us == 0 )
+        (void)budget_serve_held(px, 1);
+    else if( px->budget_scope == PLATFORM_IO_SCOPE_BUDGETED )
+        (void)budget_serve_held(px, 0);
+}
+
+void
+PlatformX_IO_BudgetWindow(
+    struct PlatformX_IO* px,
+    uint64_t budget_us)
+{
+    struct PlatformIOBudgetStats* s;
+
+    assert(px);
+    s = &px->budget_stats;
+    px->budget_us = budget_us;
+    px->budget_spent_us = 0;
+    px->budget_window_served = 0;
+    px->budget_last_exit_us = 0;
+    px->budget_window++;
+    s->windows++;
+    s->calls = 0;
+    s->items = 0;
+    s->us = 0;
+    s->call_us_max = 0;
+    s->call_items_max = 0;
+    s->plain_items = 0;
+    s->plain_us = 0;
+    s->walk_us = 0;
+}
+
+int
+PlatformX_IO_BudgetScope(
+    struct PlatformX_IO* px,
+    int scope)
+{
+    int was;
+
+    assert(px);
+    was = px->budget_scope;
+    assert(scope == PLATFORM_IO_SCOPE_PLAIN || scope == PLATFORM_IO_SCOPE_BUDGETED || scope == PLATFORM_IO_SCOPE_FLUSH);
+    px->budget_scope = scope;
+    /* What runs between this and the next call is not a walk of one pump. */
+    px->budget_last_exit_us = 0;
+    return was;
+}
+
+int
+PlatformX_IO_Expedite(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item)
+{
+    assert(px);
+    assert(item);
+    for( int i = 0; i < px->held_count; i++ )
+    {
+        int const at = (px->held_head + i) % px->held_cap;
+        struct PlatformXIOHeld held;
+        uint64_t t0;
+
+        if( px->held[at].item != item )
+            continue;
+        held = px->held[at];
+        /* Out of the ring, keeping the order of the rest: those behind it
+         * move up one. */
+        for( int j = i; j + 1 < px->held_count; j++ )
+            px->held[(px->held_head + j) % px->held_cap] = px->held[(px->held_head + j + 1) % px->held_cap];
+        px->held_count--;
+        t0 = budget_now(px);
+        budget_answer(px, &held, NULL);
+        px->budget_stats.expedited++;
+        px->budget_stats.held_now = px->held_count;
+        budget_note_call(px, 1, budget_now(px) - t0);
+        return 1;
+    }
+    return 0;
+}
+
+int
+PlatformX_IO_BudgetHeld(struct PlatformX_IO const* px)
+{
+    assert(px);
+    return px->held_count;
+}
+
+void
+PlatformX_IO_BudgetStats(
+    struct PlatformX_IO const* px,
+    struct PlatformIOBudgetStats* out)
+{
+    assert(px);
+    assert(out);
+    *out = px->budget_stats;
+}
+
 int
 PlatformX_IO_Process(
     struct PlatformX_IO* px,
@@ -3296,6 +3706,16 @@ PlatformX_IO_Process(
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
     px->current_io = io;
 #endif
+    /* BUDGETED with a budget: every disk cache read joins the held list's
+     * tail, and the list is answered from its head below while the window
+     * lasts, so the order reads are answered in is the order they were
+     * asked in. */
+    int const hold = px->budget_scope == PLATFORM_IO_SCOPE_BUDGETED && px->budget_us > 0;
+    uint64_t t0;
+    int answered = 0;
+
+    budget_charge_walk(px);
+    t0 = budget_now(px);
     for( int i = 0; i < io->active_count; i++ )
     {
         struct ToriRS_IOItem* item = io->active[i];
@@ -3355,11 +3775,28 @@ PlatformX_IO_Process(
         }
         else
 #endif
-            if( PlatformX_IO_LoadItem(px, item) == 0 )
+            if( hold && budget_may_hold(px, item) )
+        {
+            budget_hold(px, item);
             processed++;
+        }
+        else
+        {
+            int const holdable = budget_item_holdable(item);
+
+            if( holdable )
+                answered++;
+            if( (holdable ? budget_load(px, item, "asked") : PlatformX_IO_LoadItem(px, item)) == 0 )
+                processed++;
+        }
     }
 
     ToriRS_IOBatch_Reset(io);
+    budget_note_call(px, answered, budget_now(px) - t0);
+    /* What was just held, and what was held before, while the window lasts
+     * (BUDGETED); everything (FLUSH, or no budget any more). */
+    budget_service(px);
+    budget_note_exit(px);
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
     px->current_io = NULL;
 #endif

@@ -717,10 +717,20 @@ world_builder_clear_scene_pool(struct WorldBuilder* builder)
     world_builder_reconcile_dynamic_elements(builder);
 }
 
-/* The transient build maps, sized to the scene the teardown just reset. */
+/* The transient build maps, sized to the scene the teardown just reset; and
+ * the new world's arena, for every build, stepped or blocking. Built in place,
+ * the old world's models went with the pool just cleared, so its arena ends
+ * here and the new world is built in its chunks (World_ArenaEndNow; the debug
+ * walk proves nothing of it was left). The editor's builds keep the heap:
+ * EDIT keeps maps and captures across bakes. */
 static void
 world_builder_alloc_build_maps(struct WorldBuilder* builder)
 {
+    if( !builder->edit )
+    {
+        World_ArenaEndNow(builder->world);
+        World_ArenaBegin(builder->world);
+    }
     int scene_size = builder->world->_scene_size;
 
     builder->blendmap = blendmap_new(scene_size, scene_size, WORLD_MAP_TERRAIN_LEVELS);

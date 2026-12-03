@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #define CHECK(cond)                                                                                \
@@ -379,6 +380,168 @@ test_pages(void)
     }
 }
 
+/* Whether this run's arenas walk at reset: what ToriMem's failure policy says
+ * (a debug build, TORIRS_MEM_STRICT=1, or arenas off). */
+static int
+expect_walk(void)
+{
+    char const* strict = getenv("TORIRS_MEM_STRICT");
+    return TORIMEM_DEBUG || !ToriMem_ArenasOn() || (strict && strict[0] && strict[0] != '0');
+}
+
+static double
+now_ms(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1e3 + (double)ts.tv_nsec / 1e6;
+}
+
+/* The walk at Reset/End/CheckedRewind is a debug, strict or off-switch check.
+ * Proved by count: every block the walk visits is counted
+ * (ToriMem_ArenaWalkedBlocks), and a release reset of 200,000 freed blocks
+ * must visit none, while a checking one visits each exactly once. */
+static void
+test_walk_modes(void)
+{
+    enum { N = 200000 };
+    static void* blocks[N];
+    struct ToriMem_Group g;
+    ToriMem_ArenaInit(&g, "walked", ToriMem_Process(), 64 * 1024);
+
+    for( int i = 0; i < N; i++ )
+        blocks[i] = ToriMem_Alloc(&g, 40);
+    /* Oldest first, so only the very last free is the chunk's last and gives
+     * its space back: the reset is left 199,999 headers to read, if it reads
+     * any. */
+    for( int i = 0; i < N; i++ )
+        ToriMem_Free(&g, blocks[i]);
+    intptr_t before = ToriMem_ArenaWalkedBlocks();
+    double t0 = now_ms();
+    ToriMem_GroupReset(&g);
+    double reset_ms = now_ms() - t0;
+    intptr_t walked = ToriMem_ArenaWalkedBlocks() - before;
+    if( expect_walk() )
+        CHECK(walked == (ToriMem_ArenasOn() ? N - 1 : 0)); /* arenas off: the list, not a walk */
+    else
+        CHECK(walked == 0);
+    CHECK(g.live_blocks == 0);
+    CHECK(g.live_bytes == 0);
+
+    /* A rewind walks only where the arena checks; its counters come back to
+     * the mark's either way. */
+    void* keep = ToriMem_Alloc(&g, 16);
+    struct ToriMem_Mark m = ToriMem_Mark(&g);
+    for( int i = 0; i < 1000; i++ )
+        ToriMem_Alloc(&g, 24);
+    before = ToriMem_ArenaWalkedBlocks();
+    ToriMem_Rewind(&g, m);
+    walked = ToriMem_ArenaWalkedBlocks() - before;
+    CHECK(walked == ((expect_walk() && ToriMem_ArenasOn()) ? 1000 : 0));
+    CHECK(g.live_blocks == 1);
+    CHECK(g.live_bytes == 16);
+    ToriMem_Free(&g, keep);
+
+    /* Release: a block left live is not looked for, and the reset still
+     * rewinds the chunks and zeroes the counters. (Debug and strict abort
+     * here: die_arena_leak, die_arena_leak_strict.) */
+    if( !expect_walk() )
+    {
+        void* leaked = ToriMem_Alloc(&g, 32);
+        (void)leaked;
+        ToriMem_GroupReset(&g);
+        CHECK(g.live_blocks == 0);
+        void* next = ToriMem_Alloc(&g, 32);
+        CHECK(next == leaked); /* the chunk was rewound */
+        ToriMem_Free(&g, next);
+    }
+    ToriMem_GroupEnd(&g);
+    printf("torirs_mem_test: reset of %d freed arena blocks: %.3f ms, walked=%s\n", N, reset_ms,
+        expect_walk() ? "yes" : "no");
+}
+
+/* A world's arena: chunks from the WORLDS pool, freed blocks recycled by size
+ * class, and the next world built in the last one's chunks. */
+static void
+test_world_arena(void)
+{
+    enum { N = 20000 };
+    static void* blocks[N];
+    struct ToriMem_Group* pool = ToriMem_Worlds();
+    intptr_t pooled0 = pool->chunk_bytes;
+
+    struct ToriMem_Group* a = ToriMem_ArenaNew("world", pool, 0);
+    ToriMem_ArenaRecycle(a);
+    for( int i = 0; i < N; i++ )
+        blocks[i] = ToriMem_Alloc(a, 64 + (size_t)(i % 7) * 48);
+
+    /* Recycling: a freed block that is not the last is the next block of its
+     * class; another class does not take it. */
+    void* x = blocks[10];
+    ToriMem_Free(a, x);
+    void* other = ToriMem_Alloc(a, 64 + 48 * 3); /* blocks[10] was class 64+48*3 */
+    if( ToriMem_ArenasOn() )
+        CHECK(other == x);
+    void* far = ToriMem_Alloc(a, 3000);
+    if( ToriMem_ArenasOn() )
+        CHECK(far != x);
+    blocks[10] = other;
+    ToriMem_Free(a, far);
+
+    /* A scratch pattern: make and free as much as is kept, in no order. The
+     * arena must not grow by what was freed. */
+    intptr_t held = a->chunk_bytes;
+    for( int round = 0; round < 50; round++ )
+    {
+        void* t[64];
+        for( int i = 0; i < 64; i++ )
+            t[i] = ToriMem_Alloc(a, 64 + (size_t)(i % 7) * 48);
+        for( int i = 0; i < 64; i += 2 )
+            ToriMem_Free(a, t[i]);
+        for( int i = 1; i < 64; i += 2 )
+            ToriMem_Free(a, t[i]);
+    }
+    if( ToriMem_ArenasOn() )
+        CHECK(a->chunk_bytes <= held + (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+
+    for( int i = N - 1; i >= 0; i-- )
+        ToriMem_Free(a, blocks[i]);
+    intptr_t a_chunks = a->chunk_bytes;
+    intptr_t walked0 = ToriMem_ArenaWalkedBlocks();
+    ToriMem_GroupDelete(a);
+    if( ToriMem_ArenasOn() )
+    {
+        /* Given back in one step, and kept for the next world. */
+        CHECK(pool->chunk_bytes == pooled0 + a_chunks);
+        if( !expect_walk() )
+            CHECK(ToriMem_ArenaWalkedBlocks() == walked0);
+    }
+
+    struct ToriMem_Group* b = ToriMem_ArenaNew("world", pool, 0);
+    ToriMem_ArenaRecycle(b);
+    void* first = ToriMem_Alloc(b, 100);
+    if( ToriMem_ArenasOn() )
+        CHECK(pool->chunk_bytes == pooled0 + a_chunks - (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+    ToriMem_Free(b, first);
+    ToriMem_GroupDelete(b);
+
+    /* Idle, the pool gives its chunks back (like the page pool): not before
+     * TORIMEM_PAGE_IDLE_FRAMES frames without a take or a give-back. */
+    if( ToriMem_ArenasOn() )
+    {
+        /* A trim keeps at most what it is told to. */
+        CHECK(pool->chunk_bytes > (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+        ToriMem_PoolTrim(pool, TORIMEM_WORLD_CHUNK_BYTES);
+        CHECK(pool->chunk_bytes == (intptr_t)TORIMEM_WORLD_CHUNK_BYTES);
+        for( unsigned f = 0; f + 1 < TORIMEM_PAGE_IDLE_FRAMES; f++ )
+            ToriMem_FrameEnd();
+        CHECK(pool->chunk_bytes > 0);
+        ToriMem_FrameEnd();
+        ToriMem_FrameEnd();
+        CHECK(pool->chunk_bytes == 0);
+    }
+}
+
 /* ---- Cases that must abort ----------------------------------------------- */
 
 static void
@@ -397,6 +560,53 @@ die_arena_leak(void)
     ToriMem_ArenaInit(&g, "leaky_arena", ToriMem_Process(), 1024);
     ToriMem_Alloc(&g, 10);
     ToriMem_GroupReset(&g);
+}
+
+/* Run with TORIRS_MEM_STRICT=1: a release build walks again and aborts. */
+static void
+die_arena_leak_strict(void)
+{
+    struct ToriMem_Group g;
+    ToriMem_ArenaInit(&g, "leaky_arena_strict", ToriMem_Process(), 1024);
+    ToriMem_Alloc(&g, 10);
+    ToriMem_GroupEnd(&g);
+}
+
+/* A world arena that ends with a block still live: debug and strict abort
+ * (the block would dangle in the next world's chunks). */
+static void
+die_world_leak(void)
+{
+    struct ToriMem_Group* w = ToriMem_ArenaNew("world_leaky", ToriMem_Worlds(), 0);
+    ToriMem_ArenaRecycle(w);
+    ToriMem_Free(w, ToriMem_Alloc(w, 40));
+    ToriMem_Alloc(w, 40);
+    ToriMem_Alloc(w, 24);
+    ToriMem_GroupDelete(w);
+}
+
+/* A pointer used after its world: freeing it once the world's chunks went
+ * back to the pool (debug: they were poisoned) aborts. */
+static void
+die_world_stale_free(void)
+{
+    struct ToriMem_Group* w = ToriMem_ArenaNew("world_stale", ToriMem_Worlds(), 0);
+    ToriMem_ArenaRecycle(w);
+    void* kept = ToriMem_Alloc(w, 40);
+    void* last = ToriMem_Alloc(w, 40);
+    ToriMem_Free(w, kept);
+    ToriMem_Free(w, last);
+    ToriMem_GroupDelete(w);
+    struct ToriMem_Group* next = ToriMem_ArenaNew("world_next", ToriMem_Worlds(), 0);
+    ToriMem_Free(next, kept);
+}
+
+static void
+die_recycle_mark(void)
+{
+    struct ToriMem_Group* w = ToriMem_ArenaNew("world_marked", ToriMem_Worlds(), 0);
+    ToriMem_ArenaRecycle(w);
+    ToriMem_Mark(w);
 }
 
 static void
@@ -551,6 +761,11 @@ struct death_case
 static const struct death_case DEATHS[] = {
     { "heap_leak", die_heap_leak, 1, NULL },
     { "arena_leak", die_arena_leak, 0, NULL },
+    { "arena_leak_strict", die_arena_leak_strict, 1, "TORIRS_MEM_STRICT=1" },
+    { "world_leak", die_world_leak, 0, NULL },
+    { "world_leak_strict", die_world_leak, 1, "TORIRS_MEM_STRICT=1" },
+    { "world_stale_free", die_world_stale_free, 0, NULL },
+    { "recycle_mark", die_recycle_mark, 1, NULL },
     { "wrong_group", die_wrong_group, 0, NULL },
     { "double_free", die_double_free, 1, NULL },
     { "foreign_pointer", die_foreign_pointer, 1, NULL },
@@ -617,6 +832,8 @@ main(
     test_frame();
     test_nested_groups();
     test_pages();
+    test_walk_modes();
+    test_world_arena();
 
     int failed = 0;
     for( size_t i = 0; i < sizeof(DEATHS) / sizeof(DEATHS[0]); i++ )

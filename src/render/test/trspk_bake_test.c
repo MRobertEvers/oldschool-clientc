@@ -1839,6 +1839,72 @@ test_device_cap_decides_staging(void)
     CHECK(!trspk_bake_stage_cap_fits(UINT64_MAX - 1u, 2u, 256u * mib), "the sum wrapped");
 }
 
+/* The paged build of WebGL1/GLES2 (Batch16 chunks), with no CPU copy: what the
+ * module's release (trspk_bake_release_uploaded) does to it, driven directly. */
+static void
+test_paged_release(void)
+{
+    struct TRSPK_WorldBuild build;
+    struct TRSPK_WorldSlot* w;
+    struct TRSPK_Batch16Reservation reservation;
+    struct ToriDraw_ModelHandle model;
+    struct ToriDraw_Position position;
+    uint32_t entry_index;
+    uint32_t chunks;
+    uint32_t released;
+    printf("TEST: no CPU copy, paged: uploaded chunks go, a re-bake makes one again, a re-add into one detaches\n");
+    memset(&model, 0, sizeof(model));
+    memset(&position, 0, sizeof(position));
+    trspk_world_build_init_paged(
+        &build, TRSPK_VERTEX_FORMAT_GLES2_OS1, NULL, NULL, TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
+    w = &build.world;
+    trspk_world_slot_begin(w, 1);
+    /* 400 records of 600 vertices: 240,000 vertices, four chunks. */
+    for( int i = 0; i < 400; i++ )
+        trspk_world_record_add(w, i, 0, 0, 600u, model, &position);
+    CHECK(trspk_world_build_end(&build, 1), "END");
+    for( int r = 0; r < 400; r++ )
+        trspk_world_record_take_paged(w, r, &reservation, &entry_index);
+    chunks = trspk_batch16_chunk_count(w->pages);
+    CHECK(chunks == 4u, "%u chunks", chunks);
+    /* Nothing uploaded: nothing goes. */
+    CHECK(trspk_batch16_release_uploaded(w->pages, true) == 0u, "released a chunk never uploaded");
+    /* All but the last uploaded (as es2_upload_static_batch_chunk clears). */
+    for( uint32_t c = 0u; c < chunks; c++ )
+        trspk_vbo_clear_dirty(trspk_batch16_get_chunk(w->pages, c)->vbo);
+    released = trspk_batch16_release_uploaded(w->pages, false);
+    CHECK(released == chunks - 1u, "released %u below the chunk being filled", released);
+    CHECK(trspk_batch16_chunk_resident(w->pages, chunks - 1u), "released the chunk being filled");
+    CHECK(trspk_batch16_get_chunk(w->pages, 0u)->vbo->capacity == 0u, "a released chunk kept its storage");
+    CHECK(trspk_batch16_get_chunk(w->pages, 0u)->vertex_count > 0u, "a released chunk forgot its vertices");
+    /* A record added again into a released chunk detaches; one in the chunk
+     * being filled is baked again in place. */
+    trspk_world_record_add(w, 0, 0, 0, 600u, model, &position);
+    CHECK(trspk_element_mask_test(&w->detached, 0), "a re-add into a released chunk was not detached");
+    trspk_world_record_add(w, 399, 0, 0, 600u, model, &position);
+    CHECK(!trspk_element_mask_test(&w->detached, 399), "a re-add into the resident chunk detached");
+    CHECK(w->unbaked == 1u, "%u unbaked", w->unbaked);
+    /* A re-bake (after a GPU loss) makes a released chunk again, zeroed and
+     * dirty whole, and a whole build's chunks all go once clean. */
+    trspk_world_slot_rebake(w);
+    for( int r = 1; r < 400; r++ )
+        trspk_world_record_take_paged(w, r, &reservation, &entry_index);
+    CHECK(trspk_batch16_chunk_count(w->pages) == chunks, "the re-bake placed anew");
+    for( uint32_t c = 0u; c < chunks; c++ )
+    {
+        struct TRSPK_Batch16Chunk* chunk = trspk_batch16_get_chunk(w->pages, c);
+        CHECK(trspk_batch16_chunk_resident(w->pages, c), "chunk %u not made again", c);
+        CHECK(chunk->vbo->capacity >= chunk->vertex_count, "chunk %u made short", c);
+        /* The released ones are dirty whole; the one kept is dirtied by its
+         * poses' bakes (es2_bake_pose_vertices), which this test does not run. */
+        CHECK(c == chunks - 1u || trspk_vbo_is_dirty(chunk->vbo), "chunk %u made again but not dirty", c);
+        trspk_vbo_clear_dirty(chunk->vbo);
+    }
+    released = trspk_batch16_release_uploaded(w->pages, true);
+    CHECK(released == chunks, "a whole build released %u of %u", released, chunks);
+    trspk_world_build_free(&build);
+}
+
 /* The prefill budget is the lane's (trspk_world_build.h): a native lane keeps
  * 6/4 ms -- its frame's work is on screen as it is -- and WebGL2's
  * rAF-paced, pooled lane takes 12/10; TORIRS_PREP_TARGET_US / _SLICE_US
@@ -1907,6 +1973,7 @@ main(void)
     test_world_upload_failure_ends_with_its_build();
     test_stage_begun_before_the_step_after_a_swap();
     test_device_cap_decides_staging();
+    test_paged_release();
     test_prep_budget_per_lane();
     if( g_failures )
     {

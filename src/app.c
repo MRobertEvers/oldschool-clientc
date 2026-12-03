@@ -493,6 +493,8 @@ App_Init(
     assert(app->frame_runner.px != NULL);
     /* TORIRS_IO_DEFER_FRAMES counts this client's frames. */
     Platform_IO_SetFrameSource(app->frame_runner.px, &app->frame_clock.serial.run_once);
+    /* The frame budget never holds a sequence's reads (app_io_may_hold). */
+    Platform_IO_SetHoldFilter(app->frame_runner.px, app_io_may_hold, app);
     /*
      * The asset pipeline runs its tasks in parallel.
      *
@@ -1673,6 +1675,8 @@ App_Shutdown(struct App* app)
     app->plugin_win = NULL;
     ToriPlatform_Renderer_Soft3D_Free(app->soft);
     ToriDraw_SceneFree(app->scene);
+    /* The scene freed the last of the worlds' models (and its graveyard). */
+    World_ArenasReap();
     /* While the provider still holds the scripts the store serializes. */
     app_cs2jit_flush(app);
     app_cs2jit_report(app);

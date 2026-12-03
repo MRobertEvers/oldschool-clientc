@@ -8,6 +8,9 @@ enum TRSPK_VertexFormat
     TRSPK_VERTEX_FORMAT_OPENGL3_OS1,
     TRSPK_VERTEX_FORMAT_D3D9,
     TRSPK_VERTEX_FORMAT_GLES2_OS1,
+    /** The WebGL1 / GLES2 renderer's: 16 bytes, int16 position and atlas
+     *  tile, RGBA8, s3.11 texcoord (gles2/gles2_os1_vertex.h). */
+    TRSPK_VERTEX_FORMAT_GLES2_V16,
     /** The WebGL 2 (Sailing OSRS) renderer's: GLES2 plus the face depth bias
      *  (es3/es3_os235sailing_vertex.h). */
     TRSPK_VERTEX_FORMAT_ES3_OS235SAILING,

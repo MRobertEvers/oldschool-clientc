@@ -18,6 +18,13 @@
  *     a face, so adding it per corner is exact, and the fragment shader only
  *     has to wrap the axes that scroll -- which it does with a mix() against
  *     a per-vertex flag rather than a branch.
+ *   - no vertex carries its scroll: the shader reads its TILE's from
+ *     u_tile_anim (tile 0, the white one, is always still), the
+ *     scroll table (256 tiles, one exact float each, anim_u + 256 * anim_v,
+ *     four to a vec4: 64 of the 128 vectors GLES2 guarantees a vertex
+ *     shader). A texture that lands after its faces were baked changes the
+ *     table, never the bake (es2_core.h, tile_anim). GLSL ES 1.00 lets a
+ *     VERTEX shader index a uniform array with any expression (Appendix A).
  *
  * The clamp to [0.008, 0.992] and the unconditional fract() on v are the GL3
  * formula verbatim: that is the parity reference, and the tile margin is what
@@ -58,24 +65,38 @@
     "precision mediump float;\n" \
     "#endif\n"
 
+/*
+ * The 16-byte vertex (struct TRSPK_VertexGLES2V16): a_position is four
+ * GL_SHORTs, x y z and the atlas tile; a_texcoord two GL_SHORTs in s3.11.
+ * No integer attributes in GLSL ES 1.00, so they arrive as floats -- exact,
+ * all of them, and the arithmetic on them below (floor, the multiplies by
+ * powers of two, a subtraction) stays exact at the highp every ES2 vertex
+ * shader has. The fragment shader gets what it always got.
+ */
 static const char* const es2_world_vertex_shader =
-    "attribute vec3 a_position;\n"
+    "attribute vec4 a_position;\n"
     "attribute vec2 a_texcoord;\n"
     "attribute vec4 a_color;\n"
-    "attribute vec4 a_texinfo;\n"
     "uniform mat4 u_matrix;\n"
     "uniform float u_clock;\n"
+    "uniform vec4 u_tile_anim[64];\n"
     "varying vec4 v_color;\n"
     "varying vec2 v_texcoord;\n"
     "varying vec2 v_tile;\n"
     "varying vec2 v_wrap;\n"
     "void main() {\n"
-    "    gl_Position = u_matrix * vec4(a_position, 1.0);\n"
+    "    gl_Position = u_matrix * vec4(a_position.xyz, 1.0);\n"
     "    v_color = a_color;\n"
-    "    vec2 anim = (a_texinfo.zw - 128.0) * (1.0 / 128.0);\n"
-    "    v_texcoord = a_texcoord + u_clock * anim;\n"
+    "    float tile = a_position.w;\n"
+    "    float word = floor(tile * 0.25);\n"
+    "    vec4 lane = vec4(equal(vec4(tile - word * 4.0), vec4(0.0, 1.0, 2.0, 3.0)));\n"
+    "    float pair = dot(u_tile_anim[int(word)], lane);\n"
+    "    float v = floor(pair * (1.0 / 256.0));\n"
+    "    vec2 anim = (vec2(pair - v * 256.0, v) - 128.0) * (1.0 / 128.0);\n"
+    "    v_texcoord = a_texcoord * (1.0 / 2048.0) + u_clock * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
-    "    v_tile = a_texinfo.xy * " ES2_SHADER_ATLAS_CELL ";\n"
+    "    float row = floor(tile * (1.0 / 16.0));\n"
+    "    v_tile = vec2(tile - row * 16.0, row) * " ES2_SHADER_ATLAS_CELL ";\n"
     "}\n";
 
 #define ES2_WORLD_FRAGMENT_SAMPLE \

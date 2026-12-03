@@ -696,8 +696,9 @@ void
 ToriDraw_ModelFreeNormals(struct ToriDraw_Model* model)
 {
     assert(model);
-    if( !model->normals )
-        return;
+    /* Each on its own: merged normals are allocated apart from the normals
+     * (ToriDraw_ModelAllocMergedNormals), and returning early on a NULL
+     * `normals` left a model's merged set behind for good. */
     ToriDraw_NormalsFree(model->normals);
     ToriDraw_NormalsFree(model->merged_normals);
     model->normals = NULL;
