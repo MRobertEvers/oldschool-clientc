@@ -410,9 +410,50 @@ start_process(void)
     s_started = 1;
 }
 
+/* A second client run in the same process: Android's activity recreation and
+ * its renderer switch (ClientActivity.restartClient) end main() with
+ * ToriMem_Shutdown and call main() again on a new frame thread. The exit walk
+ * has ended every group but PROCESS, so the process is back where it began,
+ * except for the blocks the first run never freed: they keep their layout, so
+ * the arena mode and site tracking must come out the same, and they stay
+ * counted in their group (PROCESS, or an ended group a free of them names). */
+static void
+restart_after_shutdown(void)
+{
+    const char* arenas = getenv("TORIRS_ARENAS");
+    int arenas_on = TORIMEM_ARENAS;
+    if( arenas && (strcmp(arenas, "off") == 0 || strcmp(arenas, "0") == 0) )
+        arenas_on = 0;
+    if( arenas_on != s_arenas_on )
+        die("ToriMem_Init after a shutdown with another TORIRS_ARENAS", NULL);
+    if( (TORIMEM_DEBUG || env_on("TORIRS_MEM_SITES")) != s_sites )
+        die("ToriMem_Init after a shutdown with another TORIRS_MEM_SITES", NULL);
+
+    spin_lock(&s_registry_lock);
+    struct ToriMem_Group* left = NULL;
+    for( struct ToriMem_Group* g = s_registry; g && !left; g = g->reg_next )
+        if( g != &s_process )
+            left = g;
+    spin_unlock(&s_registry_lock);
+    /* Another thread's FRAME the exit walk could not end: that thread outlived
+     * the run, and its arena would be the second run's too. */
+    if( left )
+        die("ToriMem_Init after a shutdown that left a group live", left);
+
+    s_strict = env_on("TORIRS_MEM_STRICT");
+    s_stats = env_on("TORIRS_MEM_STATS");
+    s_process.owner_thread = THREAD_ID;
+    s_at_exit = 0;
+}
+
 void
 ToriMem_Init(void)
 {
+    if( __atomic_load_n(&s_at_exit, __ATOMIC_RELAXED) )
+    {
+        restart_after_shutdown();
+        return;
+    }
     /* The arena mode decides every block's layout; it cannot change under
      * blocks that already exist. */
     if( __atomic_load_n(&s_any_alloc, __ATOMIC_RELAXED) )

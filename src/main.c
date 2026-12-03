@@ -1,55 +1,39 @@
 #include "main/main_internal.h"
 
-struct MainHost main_host = {
-    .cfg = {
-        .cache_dir = NULL, /* resolved from cache_kind below */
-        .config_dir = CONFIG_DIR,
-        .script_dir = SCRIPT_DIR,
-        .viewer = { .interface_id = INTERFACE_ID_UNSET },
-        .cache_kind = APP_CACHE_DAT1,
-        /* -1 = no manifest spawn; app_world_load_begin falls back to the client default. */
-        .spawn_x = -1,
-        .spawn_z = -1,
-    },
-    .pacing = {
-        .uncapped = 0,
+/* Zero but for these. Set by main() itself, not by an initialiser: Android
+ * runs main() again in the same process (activity recreation, the renderer
+ * switch's restart), and the second run must not start from the first run's
+ * leftovers. */
+struct MainHost main_host;
+
+static void
+main_host_defaults(struct MainHost* host)
+{
+    assert(host);
+    memset(host, 0, sizeof(*host));
+    host->cfg.cache_dir = NULL; /* resolved from cache_kind below */
+    host->cfg.config_dir = CONFIG_DIR;
+    host->cfg.script_dir = SCRIPT_DIR;
+    host->cfg.viewer.interface_id = INTERFACE_ID_UNSET;
+    host->cfg.cache_kind = APP_CACHE_DAT1;
+    /* -1 = no manifest spawn; app_world_load_begin falls back to the client default. */
+    host->cfg.spawn_x = -1;
+    host->cfg.spawn_z = -1;
 #if defined(TORIRS_PLATFORM_WEB)
-        .paced_mode = -1,
-        .paced_value = -1,
-        .prev_paced_mode = -1,
+    host->pacing.paced_mode = -1;
+    host->pacing.paced_value = -1;
+    host->pacing.prev_paced_mode = -1;
 #endif
-    },
-    .harness = {
-        .sim_pixels = NULL,
-        .sim_pixel_count = 0,
-        .sim_sound_id = -1,
-        .sim_song_id = -1,
-        .sim_jingle_id = -1,
-        .sim_sound_loops = 1,
-        .sim_openmain = -1,
-        .sim_openside = -1,
-        .sim_openchat = -1,
-    },
-    .args = {
-            .write_bmp = 0,
-            .use_opengl3 = TORIRS_GPU_DEFAULT,
-            .use_d3d9 = TORIRS_D3D9_DEFAULT,
-            .d3d9_zbuffer = 0,
-            .gl3_zbuffer = 0,
-            .use_gles2 = 0,
-            .gles2_zbuffer = 0,
-            .gles2_dualcore = 0,
-            .use_webgl2 = 0,
-            .webgl2_zbuffer = 0,
-            .use_webgl1 = 0,
-            .webgl1_zbuffer = 0,
-            .use_gles3 = 0,
-            .gles3_zbuffer = 0,
-            .soft3d_zbuffer = 0,
-            .soft3d_rszbuffer = 0,
-            .renderer_flag = 0,
-    },
-};
+    host->harness.sim_sound_id = -1;
+    host->harness.sim_song_id = -1;
+    host->harness.sim_jingle_id = -1;
+    host->harness.sim_sound_loops = 1;
+    host->harness.sim_openmain = -1;
+    host->harness.sim_openside = -1;
+    host->harness.sim_openchat = -1;
+    host->args.use_opengl3 = TORIRS_GPU_DEFAULT;
+    host->args.use_d3d9 = TORIRS_D3D9_DEFAULT;
+}
 
 /* ---- memory growth, named ------------------------------------------------
  *
@@ -143,6 +127,8 @@ main(
     int preview_width = 0;
     int preview_height = 0;
     int rc;
+
+    main_host_defaults(host);
 
     /*
      * Buffer the diagnostic stream, and flush it once per frame (see
