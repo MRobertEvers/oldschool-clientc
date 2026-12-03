@@ -51,7 +51,7 @@ end
 local OUTPOST_BARB = { 2520, 3571, 0, 2 }
 local WINTERTODT = { 1624, 3938, 0, 1 }
 local CASTLE_WARS = { 2440, 3090, 0, 2 }
-local THE_OUTPOST = { 2430, 3349, 0, 2 }
+local THE_OUTPOST = { 2430, 3348, 0, 2 }
 local WIZARDS_TOWER = { 3114, 3179, 0, 2 }
 
 return {
