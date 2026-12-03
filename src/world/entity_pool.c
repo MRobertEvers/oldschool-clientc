@@ -176,14 +176,11 @@ World_EntityPoolEnsureSlot(
     int index)
 {
     assert(pool);
-    if( pool->element_size <= 0 || index < 0 )
-        return false;
+    assert(pool->element_size > 0);
+    assert(index >= 0);
 
     while( index >= pool->capacity )
-    {
-        if( !World_EntityPoolGrow(pool) )
-            return false;
-    }
+        (void)World_EntityPoolGrow(pool);
 
     if( index >= pool->count )
         pool->count = index + 1;
@@ -213,15 +210,13 @@ World_EntityPoolReserve(
     int slot_count)
 {
     assert(pool);
-    if( pool->element_size <= 0 || slot_count <= 0 )
+    assert(pool->element_size > 0);
+    if( slot_count <= 0 )
         return true;
 
     int const last = slot_count - 1;
     while( last >= pool->capacity )
-    {
-        if( !World_EntityPoolGrow(pool) )
-            return false;
-    }
+        (void)World_EntityPoolGrow(pool);
 
     if( slot_count > pool->count )
     {

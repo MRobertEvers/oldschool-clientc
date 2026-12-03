@@ -158,8 +158,7 @@ app_rebuild_world_map(
 
     argb =
         minimap_bake_argb(app->world->minimap, level, app->world->tile_flags, &pixel_w, &pixel_h);
-    if( !argb )
-        return;
+    assert(argb);
 
     /* Reference drawDetail plots loc mapscene sprites (trees, rocks, altars, …)
      * into the same minimap image as the tiles/walls. */
@@ -180,11 +179,7 @@ app_rebuild_world_map(
     }
 
     sprite = ToriDraw_SpriteNewFromArgbOwned(argb, pixel_w, pixel_h);
-    if( !sprite )
-    {
-        TORIDRAW_FREE(argb);
-        return;
-    }
+    assert(sprite);
 
     sprites = TORIDRAW_MALLOC(sizeof(*sprites)); /* SceneSpriteAdd frees it */
     assert(sprites);

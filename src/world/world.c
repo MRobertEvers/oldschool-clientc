@@ -1129,8 +1129,7 @@ World_TerrainSet(
 
     int idx = World_TerrainTileIdx(world, x, z, level);
     struct World_EntityPool* pool = &world->entities.terrain;
-    if( !World_EntityPoolEnsureSlot(pool, idx) )
-        return;
+    (void)World_EntityPoolEnsureSlot(pool, idx);
 
     struct WorldEntity_Terrain* terrain = World_EntityPoolAt(pool, idx);
 
@@ -2345,16 +2344,16 @@ World_SceneryRegister(
     int interactive)
 {
     assert(world);
-    if( element_id < 0 || loc_id < 0 )
-        return -1;
+    assert(element_id >= 0);
+    assert(loc_id >= 0);
 
     /* The slot IS the element index, so the lookup below is an identity
      * check and not a search. Same arrangement the terrain pool already
      * uses (World_TerrainRegister, via a tile index). */
     struct World_EntityPool* pool = &world->entities.scenery;
     int idx = ToriDraw_ElementIndexOfRaw(element_id);
-    if( idx < 0 || !World_EntityPoolEnsureSlot(pool, idx) )
-        return -1;
+    assert(idx >= 0);
+    (void)World_EntityPoolEnsureSlot(pool, idx);
 
     struct WorldEntity_Scenery* scenery = World_EntityPoolAt(pool, idx);
     /* EnsureSlot only bumps the pool epoch when it ACTIVATES a slot, and
