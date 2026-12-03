@@ -41,6 +41,7 @@
 #include "xtea_config.h"
 
 #include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,10 +54,22 @@ static int g_failures;
 /* The game thread's executor: the client's warm step persists through it. */
 static struct PlatformX_IO* g_px;
 
+/* The smallest headroom any scene left under its admission figure (bytes; the
+ * figure less the worker's peak), and where: printed at the end. */
+static int64_t g_worst_margin = INT64_MAX;
+static int g_worst_x;
+static int g_worst_z;
+
 /* The worker's measured peak must be within the admission figure. */
 #define CHECK_PEAK(peak, figure, x, z)                                                             \
     do                                                                                             \
     {                                                                                              \
+        if( (int64_t)(figure) - (int64_t)(peak) < g_worst_margin )                                 \
+        {                                                                                          \
+            g_worst_margin = (int64_t)(figure) - (int64_t)(peak);                                  \
+            g_worst_x = (x);                                                                       \
+            g_worst_z = (z);                                                                       \
+        }                                                                                          \
         if( (peak) > (figure) )                                                                    \
         {                                                                                          \
             printf("  FAIL: scene %d,%d held %zu bytes, past its admission figure %zu\n", (x), (z), \
@@ -914,6 +927,9 @@ main(
             abort();
         unsetenv("TORIRS_DERIVED_DIR");
     }
+    if( g_worst_margin != INT64_MAX )
+        printf("worst admission margin: %.1f MB (scene %d,%d)\n", (double)g_worst_margin / 1048576.0, g_worst_x,
+            g_worst_z);
     printf("world_rebuild_worker_test: %s\n", g_failures ? "FAILED" : "OK");
     return g_failures ? 1 : 0;
 }
