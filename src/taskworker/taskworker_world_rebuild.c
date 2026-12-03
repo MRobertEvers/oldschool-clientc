@@ -20,6 +20,7 @@
 #include "platform/platform_worker_io.h"
 #include "toridraw_alloc.h"
 #include "toridraw_animation.h"
+#include "toridraw_hsl16.h"
 #include "toridraw_model.h"
 #include "toridraw_scene.h"
 #include "toridraw_shared_model.h"
@@ -1337,6 +1338,11 @@ TaskWorker_WorldRebuild_Create(
     assert(start_bytes);
     assert(start_size >= (int)sizeof(self->start));
     assert(inbox_out);
+    /* The build reads toridraw's tables (the minimap's colours through
+     * ToriDraw_Hsl16ToRgb): a worker module that never made them
+     * (ToriDraw_Init) builds a world with a black minimap and no error. A
+     * mid grey, which no made table answers with 0. */
+    assert(ToriDraw_Hsl16ToRgb(64) != 0 && "toridraw's tables are not made on this worker (ToriDraw_Init)");
     self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
     assert(self);
     memcpy(&self->start, start_bytes, sizeof(self->start));
