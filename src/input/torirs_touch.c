@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "input/torirs_touch.h"
 
 #include "cmd/cmdbus.h"
@@ -229,7 +230,7 @@ touch_report_end(
         btn = "camera";
     else if( touch->drag_button == TORIRSM_LEFT )
         btn = "widget";
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "touch",
         "{\"out\":\"%s\",\"btn\":\"%s\",\"ms\":%d,\"travel\":%d,\"end\":%d,\"slop\":%d,"
         "\"cross_ms\":%d,\"fingers\":%d,\"x\":%d,\"y\":%d}",
@@ -645,7 +646,7 @@ ToriRS_TouchEvent(
                 {
                     static int dbg = -1;
                     if( dbg < 0 )
-                        dbg = getenv("TORIRS_TOUCH_DEBUG") ? 1 : 0;
+                        dbg = ToriTelemetry_DebugEnv("TORIRS_TOUCH_DEBUG") ? 1 : 0;
                     if( dbg )
                         TORIRS_REPORT(
                             "touch: drag from %d,%d button=%s view=%d,%d %dx%d overlay=%d\n",

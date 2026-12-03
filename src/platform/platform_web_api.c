@@ -26,6 +26,7 @@
  * responsibility.
  */
 
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_rscache.h"
 #include "platform/platform_web_io.h"
@@ -357,7 +358,7 @@ ToriRS_WebApi_ReferenceTableFromContainer(
     t1 = emscripten_get_now();
     if( !archive )
     {
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "ref_table_decode",
             "{\"table\":%d,\"ok\":0,\"comp\":%d,\"packed\":%d,\"decompress_ms\":%.1f}",
             table_id,
@@ -381,7 +382,7 @@ ToriRS_WebApi_ReferenceTableFromContainer(
      * ref_table_read says what the read before them cost.
      */
     decodes[table_id]++;
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "ref_table_decode",
         "{\"table\":%d,\"ok\":%d,\"n\":%d,\"comp\":%d,\"packed\":%d,\"raw\":%d,"
         "\"groups\":%d,\"decompress_ms\":%.1f,\"parse_ms\":%.1f}",

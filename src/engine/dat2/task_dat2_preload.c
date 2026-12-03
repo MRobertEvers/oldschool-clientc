@@ -13,6 +13,7 @@
  * Which tables, in what order, with what weight and under what caption is the
  * profile's ([preload:] with kind=index). This knows only how to open one.
  */
+#include "telemetry/telemetry.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "mem/torirs_mem.h"
 
@@ -260,7 +261,7 @@ Task_Dat2IndexOpen_Run(
     }
     /* Never replace a table another task filed while this one was yielded:
      * a replacement frees the old one under any fill that is walking it. */
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "ref_table_open",
         "{\"table\":%d,\"name\":\"%s\",\"groups\":%d,\"ms\":%llu}",
         (int)task->table_id,
@@ -560,7 +561,7 @@ Task_Dat2Preload_Run(
     {
         CacheProvider_BootMark(&task->bc->base, "preload:indices:open");
         /* The whole "Checking for updates" span, first ask to last table. */
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "preload_indices",
             "{\"ms\":%llu}",
             (unsigned long long)(PlatformWindow_Ticks64() - task->indices_asked_ms));

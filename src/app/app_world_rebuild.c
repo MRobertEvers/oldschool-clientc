@@ -7,6 +7,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "boot_telemetry.h"
 #include "platform/platform_web_telemetry.h"
@@ -730,7 +731,7 @@ App_WorldRebuildBegin(
      * Either way the load is the server's, and its finish acks it. */
     WorldLoadState_BeginRebuild(&app->world_load, background);
     ToriRS_BootTelemetry_Mark("world_load:rebuild");
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "world_rebuild_begin",
         "{\"zone_x\":%d,\"zone_z\":%d,\"background\":%d,\"force\":%d}",
         zone_x,

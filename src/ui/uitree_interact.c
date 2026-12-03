@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "uitree_interact.h"
 
 #include "perf/torirs_perf.h"
@@ -17,7 +18,7 @@ torirs_trace_drag(void)
     static int cached = -1;
     if( cached < 0 )
     {
-        char const* e = getenv("TORIRS_TRACE_DRAG");
+        char const* e = ToriTelemetry_DebugEnv("TORIRS_TRACE_DRAG");
         cached = (e && e[0] && e[0] != '0') ? 1 : 0;
     }
     return cached;
@@ -42,7 +43,7 @@ torirs_trace_scrollbar(void)
     static int cached = -1;
     if( cached < 0 )
     {
-        char const* e = getenv("TORIRS_SCROLLBAR_DEBUG");
+        char const* e = ToriTelemetry_DebugEnv("TORIRS_SCROLLBAR_DEBUG");
         cached = (e && e[0] && e[0] != '0') ? 1 : 0;
     }
     return cached;
@@ -636,7 +637,7 @@ bridge_input_to_uitree(
          * the only place both are answerable at once. `clicked` is -1 for a
          * press the tree hit-tested to nothing, which is what a component that
          * takes no clicks (a login field) reports too. */
-        if( getenv("TORIRS_LOGIN_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_LOGIN_DEBUG") )
             fprintf(stderr, "ui_click: x=%d y=%d hovered=%d clicked=%d\n",
                 up.x, up.y, (int)last.hovered, (int)last.clicked);
         /* The same answer for the web black box, beside the `touch` event
@@ -648,7 +649,7 @@ bridge_input_to_uitree(
             int const com = idx >= 0 && (uint32_t)idx < tree->component_count
                                 ? tree->components[idx].component_id
                                 : -1;
-            ToriPlatformWeb_Telemetry(
+            TORI_TELEM_EVENT(WEB_EVENTS, 
                 "ui_click",
                 "{\"x\":%d,\"y\":%d,\"hovered\":%d,\"clicked\":%d,\"com\":%d}",
                 up.x, up.y, (int)last.hovered, (int)last.clicked, com);
@@ -678,7 +679,7 @@ touch_scroll_debug(void)
 {
     static int armed = -1;
     if( armed < 0 )
-        armed = getenv("TORIRS_TOUCH_DEBUG") ? 1 : 0;
+        armed = ToriTelemetry_DebugEnv("TORIRS_TOUCH_DEBUG") ? 1 : 0;
     return armed;
 }
 

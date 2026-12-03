@@ -1,3 +1,4 @@
+#include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "render/torirs_frame.h"
 #include "engine/uitree_anim.h"
@@ -303,7 +304,7 @@ frame_note_world_command(struct ToriRS_RenderCommand const* cmd)
     default:
         return;
     }
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "world_emit",
         "{\"what\":\"%s\",\"batch\":%d,\"adds\":%d}",
         what,
@@ -1693,7 +1694,7 @@ vp_debug_armed(void)
 {
     static int armed = -1;
     if( armed < 0 )
-        armed = getenv("TORIRS_VP_DEBUG") ? 1 : 0;
+        armed = ToriTelemetry_DebugEnv("TORIRS_VP_DEBUG") ? 1 : 0;
     return armed;
 }
 
@@ -2257,7 +2258,7 @@ frame_wev_debug_enabled(void)
 
     if( cached < 0 )
     {
-        char const* v = getenv("TORIRS_WEV_DEBUG");
+        char const* v = ToriTelemetry_DebugEnv("TORIRS_WEV_DEBUG");
 
         cached = (v && v[0] && v[0] != '0') ? 1 : 0;
     }

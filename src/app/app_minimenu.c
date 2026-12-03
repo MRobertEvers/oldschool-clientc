@@ -6,6 +6,7 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "platform/platform_web_telemetry.h"
 #include "net/proto/proto_out.h"
@@ -1137,7 +1138,7 @@ app_minimenu_open(
 
     /* TORIRS_MINIMENU_DEBUG=1: the world pickset that fed the rows plus every
      * row built from it — the one place to see why a loc/obj came up bare. */
-    if( getenv("TORIRS_MINIMENU_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_MINIMENU_DEBUG") )
     {
         /* The two Attack options ride this dump because a missing or
          * right-click-only Attack row is otherwise indistinguishable from a
@@ -1225,7 +1226,7 @@ app_minimenu_open(
         RedrawRequest_Raise(&app->redraw_request);
         /* Geometry beside the rows: a popup too narrow for its own text is a
          * measure that returned nothing, and this line is what says so. */
-        if( getenv("TORIRS_MINIMENU_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_MINIMENU_DEBUG") )
         {
             TORIRS_LOG(
                 "minimenu: font=%d line_box=%d content_w=%d width=%d height=%d\n",
@@ -1348,7 +1349,7 @@ app_selection_clear(struct App* app)
     /* TORIRS_CLICK_DEBUG=1: which armed mode a click retired. "Use is stuck" and
      * "Use was never armed" produce the same screen, and the outline is script
      * -painted, so the state itself has to say so. */
-    if( getenv("TORIRS_CLICK_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
         TORIRS_LOG(
             "selclear: obj=%d tgt=%d\n",
             app->target_select.obj.active,
@@ -1545,7 +1546,7 @@ app_minimenu_inv_action(
         app_targetsel_clear(app);
         UITargetSelect_ArmObj(
             &app->target_select, obj_id, slot, com_id, obj && obj->name[0] ? obj->name : "item");
-        if( getenv("TORIRS_CLICK_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
             TORIRS_LOG(
                 "selarm: obj '%s' slot=%d com=0x%x\n", app->target_select.obj.name, slot, com_id);
         RedrawRequest_Raise(&app->redraw_request);
@@ -1662,7 +1663,7 @@ app_minimenu_run_default_ui_row(
      * cast row was built" and "the cast row was built but Wear outranked it" is
      * the whole question, and neither is visible from the outcome.
      */
-    if( getenv("TORIRS_CLICK_DEBUG") )
+    if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
     {
         TORIRS_LOG(
             "invclick: at %d,%d rows=%d default=%d selmode=%d mask=0x%x\n",
@@ -2713,7 +2714,7 @@ app_minimenu_run_option(
      */
     if( opt.action == RS_MINIMENU_ACTION_PLUGIN_PANEL )
     {
-        if( getenv("TORIRS_CHROME_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CHROME_DEBUG") )
             fprintf(stderr, "chrome: Manage Plugins minimenu action\n");
         if( app->plugin_win )
             app_plugin_window_set_open(app, !app->plugin_win->visible);
@@ -2810,7 +2811,7 @@ app_minimenu_run_option(
                     UITree_MenuOptions(node)->option.text);
             }
         }
-        if( getenv("TORIRS_CLICK_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
             TORIRS_LOG(
                 "selarm: tgt com=0x%x wire=0x%x mask=0x%x op='%s'\n",
                 app->target_select.target.component_id,
@@ -2988,7 +2989,7 @@ app_minimenu_run_option(
             /* The row was BUILT from this same pick, so "the menu offered it
              * and the click sent nothing" can only be one of these three
              * numbers — and none of them is visible from outside. */
-            if( getenv("TORIRS_CLICK_DEBUG") )
+            if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
                 TORIRS_LOG(
                     "clickdbg: tgt player elem=0x%x found=%d pid=%d local=%d wire=0x%x\n",
                     opt.pick.id,
@@ -3066,7 +3067,7 @@ app_minimenu_run_option(
                  * is the one number worth printing beside the row that carries it —
                  * a component the server never armed produces a perfectly good menu
                  * row and sends nothing. */
-                if( getenv("TORIRS_CLICK_DEBUG") )
+                if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
                 {
                     int dbg_target;
                     int dbg_sub;
@@ -3090,7 +3091,7 @@ app_minimenu_run_option(
                     int sub;
 
                     UIIfEventTable_ButtonTarget(app->tree, opt.pick.id, &target, &sub);
-                    if( getenv("TORIRS_CLICK_DEBUG") )
+                    if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
                         TORIRS_LOG(
                             "clickdbg: send op%d target=0x%x sub=%d state=%d\n",
                             op_num,
@@ -3132,7 +3133,7 @@ app_minimenu_run_option(
                     UIIfEventTable_ButtonTarget(app->tree, opt.pick.id, &target, &sub);
                     if( sub >= 0 )
                     {
-                        if( getenv("TORIRS_CLICK_DEBUG") )
+                        if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
                             TORIRS_LOG(
                                 "clickdbg: EVENT_CLICK choice target=0x%x sub=%d\n", target, sub);
                         APP_NET_SEND(
@@ -3623,7 +3624,7 @@ app_minimenu_report_use(
 {
 #if defined(TORIRS_PLATFORM_WEB)
     assert(text);
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "menu_use",
         "{\"i\":%d,\"action\":%d,\"text\":\"%s\",\"x\":%d,\"y\":%d,\"result\":%d}",
         option_index, action, text, click_x, click_y, result);

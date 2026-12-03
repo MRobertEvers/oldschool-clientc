@@ -168,7 +168,20 @@
     return value;
   }
 
+  /* The client's own telemetry master (src/telemetry/telemetry.h): the
+   * Client Settings toggle, or TORIRS_TELEMETRY=0. Off, the box records no
+   * event and does no heartbeat work, except the events the host acts on,
+   * which the client sends whatever it says (a renderer taken down). The GL
+   * wrappers stay installed: ?telemetry=0 is what keeps them out. */
+  const ACTS_KINDS = new Set(['gpu_world_black', 'gpu_world_alloc', 'wasm_abort', 'js_error', 'promise_rejection']);
+  function clientOff() {
+    const M = global.Module;
+    if (!M || typeof M._torirs_telemetry_master !== 'function') { return false; }
+    try { return M._torirs_telemetry_master() === 0; } catch (err) { return false; }
+  }
+
   function record(kind, detail, urgent) {
+    if (!ACTS_KINDS.has(kind) && clientOff()) { return null; }
     const ev = { n: ++seq, t: now(), k: kind };
     if (detail !== undefined) { ev.d = clip(detail); }
     events.push(ev);
@@ -840,8 +853,10 @@
       const c = contexts[i];
       if (!c.lost && c.gl && c.gl.isContextLost && c.gl.isContextLost()) { c.lost = true; }
     }
-    takeMemTree();
-    persist(false);
+    if (!clientOff()) {
+      takeMemTree();
+      persist(false);
+    }
     beat();
   }, HEARTBEAT_MS);
 

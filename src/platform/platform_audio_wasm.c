@@ -113,6 +113,7 @@
 
 #if defined(__EMSCRIPTEN__)
 
+#include "telemetry/telemetry.h"
 #include "platform/platform_audio.h"
 #include "platform/platform_web_telemetry.h"
 #include "audio/torirs_mixer.h"
@@ -781,7 +782,7 @@ wasm_audio_report_underruns(
         if( audio->underrun_reports >= WASM_AUDIO_UNDERRUN_REPORTS_MAX )
             continue;
         audio->underrun_reports++;
-        ToriPlatformWeb_Telemetry(
+        TORI_TELEM_EVENT(WEB_EVENTS, 
             "audio_underrun",
             "{\"layer\":\"%s\",\"gap_ms\":%d,\"total\":%d,\"lead_ms\":%d}",
             names[layer],

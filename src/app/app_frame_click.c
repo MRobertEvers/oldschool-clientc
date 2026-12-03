@@ -6,6 +6,7 @@
  * One translation unit of the App layer; see app/app_frame_phases.h.
  */
 
+#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "app/app_frame_phases.h"
 #include "platform/platform_web_telemetry.h"
@@ -54,7 +55,7 @@ app_world_click_report(
         else if( set->items[i].type == WORLD_PICK_NPC || set->items[i].type == WORLD_PICK_PLAYER )
             actors++;
     }
-    ToriPlatformWeb_Telemetry(
+    TORI_TELEM_EVENT(WEB_EVENTS, 
         "world_click",
         "{\"x\":%d,\"y\":%d,\"picks\":%d,\"terrain\":%d,\"scenery\":%d,\"actors\":%d,"
         "\"stamp\":%d,\"sx\":%d,\"sy\":%d,\"in_view\":%d,\"absent\":%d,\"fallback\":%d,"
@@ -451,7 +452,7 @@ app_click_component_default(
          * of those four went wrong, and the right-click menu looking correct
          * rules out only the first.
          */
-        if( getenv("TORIRS_CLICK_DEBUG") )
+        if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
         {
             TORIRS_LOG(
                 "clickdbg: com=0x%x rows=%d default=%d\n",
