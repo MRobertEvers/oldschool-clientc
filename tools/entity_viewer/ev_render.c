@@ -1370,7 +1370,7 @@ ev_pose(int frame)
         const struct ToriDraw_ModelCold* skin = ToriDraw_ModelColdRead(m);
         if( skin->animaya_group_counts && skin->animaya_groups && skin->animaya_scales &&
             skin->animaya_vertex_count > 0 && frame < g_anim->skeletal->frame_count &&
-            g_anim->skeletal->matrices )
+            ToriDraw_SkeletalTrackBaked(&g_anim->skeletal->palette) )
             ToriDraw_ModelAnimateSkeletal(m, g_anim->skeletal, frame);
     }
     /* A frame with no transforms holds the rest pose -- the renderer's own

@@ -264,10 +264,16 @@ ev_wire_write_anim(
         if( !put_i32(out, sk->id) || !put_i32(out, sk->bone_count) ||
             !put_i32(out, sk->frame_count) )
             return 0;
-        size_t floats = (size_t)sk->frame_count * (size_t)sk->bone_count * 16;
-        for( size_t i = 0; i < floats; i++ )
-            if( !put_f32(out, sk->matrices[i]) )
-                return 0;
+        /* The wire carries the palette flat, [frame][bone][16], whatever
+         * the in-memory track shares (ToriDraw_SkeletalTrackMatrix). */
+        for( int f = 0; f < sk->frame_count; f++ )
+            for( int b = 0; b < sk->bone_count; b++ )
+            {
+                const float* m = ToriDraw_SkeletalTrackMatrix(&sk->palette, f, b);
+                for( int i = 0; i < 16; i++ )
+                    if( !put_f32(out, m[i]) )
+                        return 0;
+            }
         return 1;
     }
 
@@ -583,12 +589,17 @@ ev_wire_read_anim(
         size_t floats = (size_t)sk->frame_count * (size_t)sk->bone_count * 16;
         if( floats > 0 )
         {
-            sk->matrices = malloc(floats * sizeof(float));
-            assert(sk->matrices);
+            float* matrices = malloc(floats * sizeof(float));
+            assert(matrices);
             for( size_t i = 0; i < floats; i++ )
-                sk->matrices[i] = get_f32(&cur);
+                matrices[i] = get_f32(&cur);
             if( cur.bad )
+            {
+                free(matrices);
                 goto bad;
+            }
+            ToriDraw_SkeletalTrackFromArray(&sk->palette, matrices, sk->frame_count, sk->bone_count);
+            free(matrices);
         }
         return a;
     }
