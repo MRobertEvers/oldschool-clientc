@@ -12,9 +12,12 @@ buildmap_idx(
     int z,
     int level)
 {
-    assert(x >= 0 && x < build_map->size_x);
-    assert(z >= 0 && z < build_map->size_z);
-    assert(level >= 0 && level < build_map->levels);
+    assert(x >= 0);
+    assert(x < build_map->size_x);
+    assert(z >= 0);
+    assert(z < build_map->size_z);
+    assert(level >= 0);
+    assert(level < build_map->levels);
     return x + z * build_map->size_x + level * build_map->size_x * build_map->size_z;
 }
 
@@ -26,9 +29,9 @@ decor_buildmap_new(
 {
     struct DecorBuildMap* build_map = ToriMem_Alloc(ToriMem_Scene(), sizeof(struct DecorBuildMap));
     memset(build_map, 0, sizeof(struct DecorBuildMap));
-    build_map->elements = ToriMem_Alloc(
-        ToriMem_Scene(), sizeof(struct DecorElementsOnWall) * size_x * size_z * levels);
-    memset(build_map->elements, 0, sizeof(struct DecorElementsOnWall) * size_x * size_z * levels);
+    build_map->entries = NULL;
+    build_map->entry_count = 0;
+    build_map->entry_cap = 0;
     build_map->offsets = ToriMem_Alloc(ToriMem_Scene(), sizeof(int16_t) * size_x * size_z * levels);
     memset(build_map->offsets, 0, sizeof(int16_t) * size_x * size_z * levels);
     build_map->size_x = size_x;
@@ -42,7 +45,7 @@ decor_buildmap_free(struct DecorBuildMap* build_map)
 {
     if( !build_map )
         return;
-    ToriMem_Free(ToriMem_Scene(), build_map->elements);
+    ToriMem_Free(ToriMem_Scene(), build_map->entries);
     ToriMem_Free(ToriMem_Scene(), build_map->offsets);
     ToriMem_Free(ToriMem_Scene(), build_map);
 }
@@ -85,25 +88,52 @@ decor_buildmap_add_element(
     int orientation,
     enum DecorDisplacementKind displacement_kind)
 {
-    assert(build_map);
-    int index = buildmap_idx(build_map, x, z, level);
-    assert(build_map->elements[index].count < 2);
+    struct DecorBuildEntry* e;
 
-    int slot = build_map->elements[index].count;
-    build_map->elements[index].element_id[slot] = element_id;
-    build_map->elements[index].displacement_kind[slot] = displacement_kind;
-    build_map->elements[index].orientation[slot] = orientation;
-    build_map->elements[index].count++;
+    assert(build_map);
+    if( build_map->entry_count >= build_map->entry_cap )
+    {
+        int const cap = build_map->entry_cap > 0 ? build_map->entry_cap * 2 : 256;
+        struct DecorBuildEntry* grown =
+            ToriMem_Alloc(ToriMem_Scene(), (size_t)cap * sizeof(*grown));
+        assert(grown);
+        if( build_map->entry_count > 0 )
+            memcpy(grown, build_map->entries, (size_t)build_map->entry_count * sizeof(*grown));
+        ToriMem_Free(ToriMem_Scene(), build_map->entries);
+        build_map->entries = grown;
+        build_map->entry_cap = cap;
+    }
+    e = &build_map->entries[build_map->entry_count++];
+    e->cell = buildmap_idx(build_map, x, z, level);
+    e->element_id = element_id;
+    e->displacement_kind = (int8_t)displacement_kind;
+    e->orientation = (int8_t)orientation;
 }
 
-struct DecorElementsOnWall*
-decor_buildmap_get_elements(
-    struct DecorBuildMap* build_map,
-    int x,
-    int z,
-    int level)
+int
+decor_buildmap_entry_count(struct DecorBuildMap const* build_map)
 {
     assert(build_map);
-    int index = buildmap_idx(build_map, x, z, level);
-    return &build_map->elements[index];
+    return build_map->entry_count;
+}
+
+struct DecorBuildEntry const*
+decor_buildmap_entry(
+    struct DecorBuildMap const* build_map,
+    int index)
+{
+    assert(build_map);
+    assert(index >= 0);
+    assert(index < build_map->entry_count);
+    return &build_map->entries[index];
+}
+
+int
+decor_buildmap_entry_wall_offset(
+    struct DecorBuildMap const* build_map,
+    struct DecorBuildEntry const* entry)
+{
+    assert(build_map);
+    assert(entry);
+    return build_map->offsets[entry->cell];
 }

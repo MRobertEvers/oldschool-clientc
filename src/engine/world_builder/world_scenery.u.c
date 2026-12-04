@@ -200,27 +200,18 @@ world_builder_apply_wall_decor_offsets(struct WorldBuilder* builder)
     assert(builder->decor_buildmap);
     assert(builder->scene);
 
-    int scene_size = world->_scene_size;
-    for( int sx = 0; sx < scene_size; sx++ )
+    /* Each decoration is displaced by its own tile's wall: independent of
+     * the others, so the list's order is as good as the tiles'. */
+    for( int i = 0; i < decor_buildmap_entry_count(builder->decor_buildmap); i++ )
     {
-        for( int sz = 0; sz < scene_size; sz++ )
-        {
-            for( int level = 0; level < WORLD_MAP_TERRAIN_LEVELS; level++ )
-            {
-                int wall_width =
-                    decor_buildmap_get_wall_offset(builder->decor_buildmap, sx, sz, level);
-                struct DecorElementsOnWall* elements =
-                    decor_buildmap_get_elements(builder->decor_buildmap, sx, sz, level);
+        struct DecorBuildEntry const* e = decor_buildmap_entry(builder->decor_buildmap, i);
 
-                for( int i = 0; i < elements->count; i++ )
-                    world_builder_decor_offset_apply(
-                        builder,
-                        elements->element_id[i],
-                        elements->displacement_kind[i],
-                        elements->orientation[i],
-                        wall_width);
-            }
-        }
+        world_builder_decor_offset_apply(
+            builder,
+            e->element_id,
+            e->displacement_kind,
+            e->orientation,
+            decor_buildmap_entry_wall_offset(builder->decor_buildmap, e));
     }
 }
 
