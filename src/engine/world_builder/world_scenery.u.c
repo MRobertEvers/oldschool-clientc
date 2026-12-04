@@ -466,6 +466,67 @@ scenery_model_key(
            (int64_t)(rotation & 0xF);
 }
 
+/*
+ * Light a runtime spawn's model on its own (the build's lighting passes are
+ * over). A placement whose faces are lent reads its colours from a block it
+ * shares -- a clone's is its face set's template block, which every later
+ * clone of the loc starts from, or an interned block other placements draw:
+ * lighting in place wrote this placement's colours into all of them (two gates
+ * of one contoured loc opened on different slopes drew with the second one's
+ * lighting). Lit into a scratch and interned instead, as the build's passes
+ * do (sharelight_colours_begin / sharelight_intern_colours): identical
+ * colours share a block, the template is never written, and the block goes
+ * with the placement's removal.
+ */
+static void
+scenery_light_runtime_spawn(
+    struct WorldBuilder* builder,
+    struct ToriDraw_SceneElement* el,
+    int contrast,
+    int ambient)
+{
+    /* Every full kind puts its ToriDraw_Model at offset zero: lit through a
+     * plain handle, as the build's default pass lights a placement. */
+    struct ToriDraw_Model* model = el->model.u.model.model;
+    struct ToriDraw_ModelHandle hnd = {
+        .kind = TORIDRAWMK_MODEL,
+        .u.model.model = model,
+    };
+    bool const lent = el->model.kind == TORIDRAWMK_MODEL_LENT_FACES;
+    hsl16_t* scratch = NULL;
+
+    assert(builder);
+    assert(model);
+    /* A whole-shared prototype was lit when it was built (scenery_load_model)
+     * and is every placement's: nothing to light, and nothing to write. */
+    if( el->model.kind == TORIDRAWMK_MODEL_SHARED )
+        return;
+    if( lent )
+    {
+        int const faces = model->face_count > 0 ? model->face_count : 1;
+
+        scratch = ToriMem_Alloc(ToriMem_Scene(), (size_t)faces * 3u * sizeof(*scratch));
+        assert(scratch);
+        ToriDraw_LitColoursBeginWrite(el->model, scratch, faces);
+    }
+    ToriDraw_LightModelScene(hnd, contrast, ambient);
+    ToriDraw_ModelFreeNormals(model);
+    if( lent )
+    {
+        /* The store is the scene's; the block is made in the world's arena,
+         * where the placement's memory is (sharelight_intern_colours). */
+        struct ToriDraw_LitColoursStore* store = ToriDraw_SceneLitColours(builder->scene);
+        struct ToriMem_Scope scope = { 0 };
+
+        if( builder->world->arena )
+            scope = ToriMem_ScopeEnter(builder->world->arena);
+        ToriDraw_LitColoursIntern(store, el->model, World_ArenaKey(builder->world, 0));
+        if( builder->world->arena )
+            ToriMem_ScopeLeave(scope);
+        ToriMem_Free(ToriMem_Scene(), scratch);
+    }
+}
+
 static void
 scenery_register_sharelight(
     struct WorldBuilder* builder,
@@ -518,14 +579,7 @@ scenery_register_sharelight(
         struct ToriDraw_SceneElement* el = ToriDraw_SceneElementGet(builder->scene, element_id);
         if( el && ToriDraw_ModelKindIsFull(el->model.kind) && el->model.u.model.model &&
             ToriDraw_ModelIsLightable(el->model.u.model.model) )
-        {
-            struct ToriDraw_ModelHandle hnd = {
-                .kind = TORIDRAWMK_MODEL,
-                .u.model.model = el->model.u.model.model,
-            };
-            ToriDraw_LightModelScene(hnd, config_loc->contrast, config_loc->ambient);
-            ToriDraw_ModelFreeNormals(el->model.u.model.model);
-        }
+            scenery_light_runtime_spawn(builder, el, config_loc->contrast, config_loc->ambient);
         return;
     }
 

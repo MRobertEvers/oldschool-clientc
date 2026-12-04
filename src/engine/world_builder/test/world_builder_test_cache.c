@@ -39,6 +39,7 @@
 #include <toridraw.h>
 #include <toridraw_scene.h>
 #include <toridraw_element_id.h>
+#include <toridraw_shared_model.h>
 
 /* The current revision's cache, beside src/ where the target runs it. It
  * was an absolute path to cache.jan2026, which no checkout has and whose name
@@ -662,6 +663,90 @@ test_world_builder_cache_render(void)
         }
         else
             printf("no blocking straight wall on level 0; loc-change test skipped\n");
+    }
+
+    /* --- a runtime spawn of a lent placement lights colours of its own ---
+     * A loc contoured or lit from a neighbour is placed as a clone of its face
+     * set, and a clone's colours start as the set's template block. A runtime
+     * LOC_ADD_CHANGE spawn lit that block in place: the template every later
+     * clone starts from took this placement's lighting, and two spawns of the
+     * loc drew with whichever was lit last. Delete and re-add such a loc: the
+     * respawn's colours are interned (a block of their own or an identical
+     * one), and the template reads as it did before. */
+    {
+        struct World_EntityPool* spool = &world->entities.scenery;
+        struct ToriDraw_SharedFacesStore* faces = ToriDraw_SceneSharedFaces(scene);
+        struct WorldEntity_Scenery loc = { 0 };
+        int64_t key = 0;
+        int found = 0;
+
+        for( int i = World_EntityPoolHead(spool); i != WORLD_ENTITY_NIL && !found;
+             i = World_EntityPoolNext(spool, i) )
+        {
+            struct WorldEntity_Scenery* sc = World_EntityPoolGet(spool, i);
+            struct ToriDraw_SceneElement* el;
+            struct ToriDraw_ModelHandle probe;
+
+            if( !sc || sc->runtime_spawn )
+                continue;
+            el = ToriDraw_SceneElementGet(scene, sc->element_id);
+            if( !el || el->model.kind != TORIDRAWMK_MODEL_LENT_FACES ||
+                !ToriDraw_ModelIsLightable(&el->model.u.lent->base) )
+                continue;
+            key = ToriDraw_ModelLentFacesKey(el->model.u.lent);
+            probe = ToriDraw_SharedFacesStoreClone(faces, key, false);
+            if( probe.kind == TORIDRAWMK_NONE )
+                continue;
+            ToriDraw_ModelHandleFree(probe);
+            loc = *sc;
+            found = 1;
+        }
+        if( found )
+        {
+            struct ToriDraw_ModelHandle before = ToriDraw_SharedFacesStoreClone(faces, key, false);
+            struct ToriDraw_ModelHandle after;
+            int const fc = before.u.lent->base.face_count;
+            hsl16_t* template_a = malloc((size_t)fc * sizeof(hsl16_t));
+            int re_idx;
+
+            assert(template_a);
+            memcpy(template_a, before.u.lent->base.face_colors_a, (size_t)fc * sizeof(hsl16_t));
+            ToriDraw_ModelHandleFree(before);
+
+            WorldBuilder_ApplyLocChange(
+                builder, loc.grid_position.x, loc.grid_position.z, loc.grid_position.level, -1, loc.shape,
+                loc.angle);
+            WorldBuilder_ApplyLocChange(
+                builder, loc.grid_position.x, loc.grid_position.z, loc.grid_position.level, loc.loc_id,
+                loc.shape, loc.angle);
+            re_idx = World_SceneryFindAt(world, loc.grid_position.x, loc.grid_position.z,
+                loc.grid_position.level, loc.shape);
+            TEST_ASSERT(re_idx >= 0, "the lent loc respawned");
+            if( re_idx >= 0 )
+            {
+                struct WorldEntity_Scenery* re = World_EntityPoolGet(spool, re_idx);
+                struct ToriDraw_SceneElement* el = ToriDraw_SceneElementGet(scene, re->element_id);
+
+                TEST_ASSERT(el && el->model.kind == TORIDRAWMK_MODEL_LENT_FACES, "as a clone of its face set");
+                if( el && el->model.kind == TORIDRAWMK_MODEL_LENT_FACES )
+                {
+                    after = ToriDraw_SharedFacesStoreClone(faces, key, false);
+                    TEST_ASSERT(ToriDraw_LitColoursIsInterned(el->model), "the respawn's lit colours are interned");
+                    TEST_ASSERT(after.kind != TORIDRAWMK_NONE &&
+                                    el->model.u.lent->base.face_colors_a != after.u.lent->base.face_colors_a,
+                        "and are not the template block a new clone reads");
+                    TEST_ASSERT(after.kind != TORIDRAWMK_NONE &&
+                                    memcmp(after.u.lent->base.face_colors_a, template_a,
+                                        (size_t)fc * sizeof(hsl16_t)) == 0,
+                        "the template's colours are as they were before the spawn");
+                    if( after.kind != TORIDRAWMK_NONE )
+                        ToriDraw_ModelHandleFree(after);
+                }
+            }
+            free(template_a);
+        }
+        else
+            printf("no lent placement with a template; runtime-spawn lighting test skipped\n");
     }
 
     free(pixels);
