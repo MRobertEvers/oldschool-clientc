@@ -267,6 +267,17 @@ rebuild_expect_maps(struct Task_GameProtoExec* self)
 
     assert(p->map_squares);
     assert(p->map_crcs);
+#if defined(TORIRS_PLATFORM_WEB)
+    /* The web client has no jag-era cache source (app.c leaves the map sink
+     * unset there too): say so, as the native client does without one. */
+    (void)app;
+    (void)kind;
+    (void)map_x;
+    (void)map_z;
+    (void)asks;
+    TORIRS_ERR("rebuild: a REBUILD_NORMAL with map checksums, and no jag-era cache source "
+               "to fetch them into (the web client has none)\n");
+#else
     if( !PlatformXIO_Dat1JagActive(app->frame_runner.px) )
     {
         TORIRS_ERR("rebuild: a REBUILD_NORMAL with map checksums, and no jag-era cache source "
@@ -283,6 +294,7 @@ rebuild_expect_maps(struct Task_GameProtoExec* self)
         net_out_rebuild_getmaps(
             app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), asks, kind, map_x,
             map_z));
+#endif
 }
 
 /* A REPLAY_WORLD control frame (net/torirs_control.h): the keyframe it names,
