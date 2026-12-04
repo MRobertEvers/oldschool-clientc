@@ -905,7 +905,7 @@ struct UITreeComponent
     struct UITreeMenuSubmenuOptions* menu_submenus;
     union
     {
-        struct
+        struct UITreeArmSprite
         {
             int scene_id;
             int atlas_index;
@@ -921,14 +921,14 @@ struct UITreeComponent
          * other three means "the profile said nothing", and the host
          * substitutes its default. @see ui/torirs_chrome_inkwell.h.
          */
-        struct
+        struct UITreeArmInkwell
         {
             int scene_id;
             int style;
             int walk_color;
             int interact_color;
         } inkwell;
-        struct
+        struct UITreeArmRedstoneTab
         {
             int scene_id;
             int atlas_index;
@@ -936,7 +936,7 @@ struct UITreeComponent
             int atlas_index_active;
             int tabno;
         } redstone_tab;
-        struct
+        struct UITreeArmMinimap
         {
             int scene_id;
             /* The pack's placeholder graphic, kept as the inverted alpha mask
@@ -944,11 +944,11 @@ struct UITreeComponent
             int mask_scene_id;
             int mask_atlas_index;
         } minimap;
-        struct
+        struct UITreeArmWorld
         {
             uint8_t level_mask;
         } world;
-        struct
+        struct UITreeArmSidebar
         {
             int tabno;
             int componentno;
@@ -957,7 +957,7 @@ struct UITreeComponent
              *  sideTab default 3, kept in RevConfig rather than C). */
             uint8_t selected;
         } sidebar;
-        struct
+        struct UITreeArmRsText
         {
             int font_id;
             int color;
@@ -1005,7 +1005,7 @@ struct UITreeComponent
              */
             int input_wrap_width;
         } rs_text;
-        struct
+        struct UITreeArmRsGraphic
         {
             int scene_id;
             int atlas_index;
@@ -1021,7 +1021,7 @@ struct UITreeComponent
              *  2048-per-turn camera-yaw scale the compass/minimap use). */
             int sprite_angle_r2pi65536;
         } rs_graphic;
-        struct
+        struct UITreeArmRsModel
         {
             int gamecache_model_id;
             /* Model drawn instead of gamecache_model_id while the widget is CS1-
@@ -1053,12 +1053,12 @@ struct UITreeComponent
              * rebuild) and never ticks it; only modelYAn spins. */
             uint8_t anim_hold;
         } rs_model;
-        struct
+        struct UITreeArmRsRect
         {
             int color;
             int filled;
         } rs_rect;
-        struct
+        struct UITreeArmRsArc
         {
             int color;
             /** 1 = the whole disc, 0 = a `line_width`-pixel band along the arc
@@ -1070,7 +1070,7 @@ struct UITreeComponent
             int arc_start;
             int arc_end;
         } rs_arc;
-        struct
+        struct UITreeArmRsInv
         {
             int inv_source_id;
             int cols;
@@ -1087,26 +1087,26 @@ struct UITreeComponent
              *  UITree_InvSlots, never directly. */
             struct UITreeInvSlots* slots;
         } rs_inv;
-        struct
+        struct UITreeArmRsLayer
         {
             int scroll_height;
             int scroll_width;
         } rs_layer;
-        struct
+        struct UITreeArmTabIcon
         {
             int scene_id;
             int atlas_index;
             int tabno;
         } tab_icon;
-        struct
+        struct UITreeArmMinimenu
         {
             int font_id;
         } minimenu;
-        struct
+        struct UITreeArmHovertext
         {
             int font_id;
         } hovertext;
-        struct
+        struct UITreeArmRebootTimer
         {
             int font_id;
             /** revconfig color=; text colour of the countdown line. */
@@ -1115,7 +1115,7 @@ struct UITreeComponent
         /** NULL until a spec configures the field. Read through
          *  UITree_LoginInput, never directly. */
         struct UITreeLoginInputConfig* login_input;
-        struct
+        struct UITreeArmLoginButton
         {
             int scene_id;
             int atlas_index;
@@ -1126,7 +1126,7 @@ struct UITreeComponent
              *  account a play_account plate plays. 0 when unstated. */
             int index;
         } login_button;
-        struct
+        struct UITreeArmLoginToggle
         {
             /** Off and on art. `scene_id_on` may be -1: a revision whose
              *  checkbox is one sprite plus a drawn mark says so by declaring
@@ -1150,7 +1150,7 @@ struct UITreeComponent
             /** The track a music toggle stands for (INI song=); -1 otherwise. */
             int song;
         } login_toggle;
-        struct
+        struct UITreeArmLoginMessage
         {
             /** Which of the three login message lines, 0-2. */
             int index;
@@ -1159,13 +1159,13 @@ struct UITreeComponent
             int center;
             int shadowed;
         } login_message;
-        struct
+        struct UITreeArmTitleProgress
         {
             int color;
             /** Bar pixels per percent; 0 means fill the box at 100. */
             int px_per_percent;
         } title_progress;
-        struct
+        struct UITreeArmTitleFlames
         {
             /** enum TitleFlameSide; ui/ stays a leaf so it travels as an int. */
             int side;
@@ -1179,7 +1179,7 @@ struct UITreeComponent
             /** enum TitleFlameBlur. */
             int blur;
         } title_flames;
-        struct
+        struct UITreeArmTitleProgressText
         {
             int font_id;
             int color;
@@ -1194,13 +1194,13 @@ struct UITreeComponent
         /** NULL until a spec configures the button. Read through
          *  UITree_ChatButton. */
         struct UITreeChatButtonConfig* chat_button;
-        struct
+        struct UITreeArmRsLine
         {
             int color;
             int line_width;
             int horizontal;
         } rs_line;
-        struct
+        struct UITreeArmRsInvText
         {
             int inv_source_id;
             int cols;
@@ -1857,6 +1857,9 @@ struct UITree
     void (*frame_binder)(struct UITree* tree, void* user);
     void* frame_binder_user;
 };
+
+/* Node field accessors: UITree_Comp<Field>(tree, node). */
+#include "ui/uitree_comp.h"
 
 struct UITreeNodeSpec
 {
