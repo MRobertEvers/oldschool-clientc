@@ -68,7 +68,14 @@ struct Task_NpcBodyContinuation
     uint32_t spawn_serial;
     int npc_id;
     int base_npc_id;
+    /* Waits made: a map build's model cleanup can drop the body between it
+     * landing and this task mounting it (see step 4). */
+    int attempts;
 };
+
+/* How many times a body dropped under the task is asked for again. A build
+ * lands at most once in a few frames, so a second wait normally mounts it. */
+#define NPC_BODY_CONTINUATION_ATTEMPTS 3
 
 static int
 Task_NpcBodyContinuation_Run(
@@ -84,27 +91,46 @@ Task_NpcBodyContinuation_Run(
     (void)io;
     PT_BEGIN(&self->pt);
 
-    /* 1. Wait for the body. */
-    PT_CONTINUATION_AWAIT_ASSET(
-        app->assets, AssetKey_Make(ASSET_KIND_NPC_BODY, self->npc_id, self->base_npc_id));
+    for( self->attempts = 1;; self->attempts++ )
+    {
+        /* 1. Wait for the body. */
+        PT_CONTINUATION_AWAIT_ASSET(
+            app->assets, AssetKey_Make(ASSET_KIND_NPC_BODY, self->npc_id, self->base_npc_id));
 
-    /* 2. A newer retype, the npc's removal or a logout cancelled it. */
-    if( RS_Continuation_Cancelled(&self->cont) )
-        PT_EXIT(&self->pt);
-    /* A body that could not be served: the npc stays as it is, drawing
-     * nothing (the policy of ASSET_KIND_NPC_BODY is to give up). */
-    if( !RS_Continuation_AssetHere(&self->cont) )
-        PT_EXIT(&self->pt);
+        /* 2. A newer retype, the npc's removal or a logout cancelled it. */
+        if( RS_Continuation_Cancelled(&self->cont) )
+            PT_EXIT(&self->pt);
+        /* A body that could not be served: the npc stays as it is, drawing
+         * nothing (the policy of ASSET_KIND_NPC_BODY is to give up). */
+        if( !RS_Continuation_AssetHere(&self->cont) )
+            PT_EXIT(&self->pt);
 
-    /* 3. Still the same npc, still drawn as this type? */
-    if( !RS_EntitySync_FindNpc(&app->esync, self->server_slot, &world_idx, &element_id) )
-        PT_EXIT(&self->pt);
-    npc = World_EntityPoolGet(&app->world->entities.npc, world_idx);
-    if( !npc || npc->spawn_serial != self->spawn_serial || npc->npc_id != self->npc_id ||
-        npc->base_npc_id != self->base_npc_id )
-        PT_EXIT(&self->pt);
+        /* 3. Still the same npc, still drawn as this type? */
+        if( !RS_EntitySync_FindNpc(&app->esync, self->server_slot, &world_idx, &element_id) )
+            PT_EXIT(&self->pt);
+        npc = World_EntityPoolGet(&app->world->entities.npc, world_idx);
+        if( !npc || npc->spawn_serial != self->spawn_serial || npc->npc_id != self->npc_id ||
+            npc->base_npc_id != self->base_npc_id )
+            PT_EXIT(&self->pt);
 
-    /* 4. Mount it, reading the models from the cache now. */
+        /* 4. Still resident? A map build that landed between the body's load
+         * and now may have dropped its models (App_WorldBuildCachesCleanup:
+         * lowmem's CacheProvider_CleanupSceneModels drops npc models too).
+         * Mounting then would mount nothing, and nothing would mount it
+         * again: wait for it once more instead. */
+        if( EntityAssets_NpcBodyResident(app, self->npc_id, self->base_npc_id) )
+            break;
+        if( self->attempts >= NPC_BODY_CONTINUATION_ATTEMPTS )
+        {
+            TORIRS_ERR(
+                "npc body: npc %d (type %d) was dropped from the cache %d times before it "
+                "could be mounted; it stays as it is\n",
+                self->server_slot, self->npc_id, self->attempts);
+            PT_EXIT(&self->pt);
+        }
+    }
+
+    /* 5. Mount it, reading the models from the cache now. */
     App_ContinuationTraceApplyDuringGather(app, "NpcBodyContinuation", npc->element_id);
     App_WorldNpcBodyLanded(app, world_idx, npc->element_id, self->npc_id, self->base_npc_id);
     RedrawRequest_Raise(&app->redraw_request);
