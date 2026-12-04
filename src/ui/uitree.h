@@ -282,40 +282,28 @@ enum UITreeElemPositionKind
 
 struct UITreeElemPosition
 {
-    /* Hot front, 36 bytes: UITree_LayoutGetBounds reads exactly these nine
-     * fields and nothing else, and it runs on every node of every per-frame
-     * walk. They are first so that they share the containing component's first
-     * cache line — see the hot block at the top of struct UITreeComponent for
-     * why that matters. Ordering inside this struct is not observed anywhere
-     * (no positional initializers, no memcpy/fread over it), but keep the
-     * layout-resolved bounds together at the front. */
+    /* The resolved box and the authored one, in full ints: a scroll layer's
+     * content runs past 32,767 px on the longest lists (a league's task list),
+     * and these are what every walk and script reads back. UITree_LayoutGetBounds
+     * reads the first four and nothing else, on every node of every walk. */
+    int32_t abs_x;
+    int32_t abs_y;
+    int32_t abs_w;
+    int32_t abs_h;
+    int32_t x;
+    int32_t y;
+    int32_t width;
+    int32_t height;
+
     uint8_t layout_resolved;
-    int abs_x;
-    int abs_y;
-    int abs_w;
-    int abs_h;
-    int x;
-    int y;
-    int width;
-    int height;
-
-    enum UITreeElemPositionKind kind;
-
-    int relative_flags;
-    int anchor_x;
-    int anchor_y;
-    int left;
-    int top;
-    int right;
-    int bottom;
-
+    /** enum UITreeElemPositionKind. */
+    uint8_t kind;
     int8_t x_mode;
     int8_t y_mode;
     int8_t width_mode;
     int8_t height_mode;
-    int aspect_w;
-    int aspect_h;
-
+    /** UITREE_RELATIVE_FLAG_*. */
+    uint8_t relative_flags;
     /*
      * Which safe area this node keeps itself clear of, which of its edges, and
      * how much room it wants beyond the overlap (UITREE_SAFE_AREA_SOURCE_*,
@@ -332,9 +320,17 @@ struct UITreeElemPosition
      * SOURCE_NONE -- the overwhelmingly common case -- means the node sits
      * exactly where its coordinates put it, whatever is covering the canvas.
      */
-    int safe_area_source;
-    int safe_area_flags;
-    int safe_area_margin;
+    uint8_t safe_area_source;
+    uint8_t safe_area_flags;
+    int16_t safe_area_margin;
+    /* A revconfig relative row's margins and an IF3 aspect pair: profile
+     * numbers in canvas pixels. */
+    int16_t left;
+    int16_t top;
+    int16_t right;
+    int16_t bottom;
+    int16_t aspect_w;
+    int16_t aspect_h;
 };
 
 /* Runtime script hooks live in their own file: the slot type, its accessors and
@@ -363,11 +359,13 @@ struct UITreeInterfaceParent
     int type; /* 0 modal, 1 overlay, 3 tab/sidemodal */
 };
 
+/**
+ * A node's behaviour as UITree_SetBehavior takes it. The tree stores it split:
+ * what the walks and hit tests read on the main record, the CS1 scripts and
+ * the target mask on the ext record (see struct UITreeComponentExt).
+ */
 struct UITreeBehavior
 {
-    /** First on purpose: this is the one field of this struct the per-frame
-     *  walks read on every node, and putting it at offset 0 keeps it on the
-     *  second cache line of the component rather than a fourth. */
     uint8_t hide;
     uint8_t script_kind;
     /** CS1 (IF1) value scripts: scripts[i] is compared against script_operand[i]
@@ -662,48 +660,239 @@ struct UITreeModelRenderCache
     void (*release)(void* data);
 };
 
+/**
+ * The cold half of a node: what only events and rare paths read.
+ *
+ * A node's main record (struct UITreeComponent) carries every field the
+ * per-frame paths touch -- the emit, layout, hover and hit walks, the IF_SET*
+ * packet writes and CS2's per-frame reads -- and a 16-bit `ext` index into
+ * UITree::exts, a dense array of these. The frame walks never follow it.
+ *
+ * Record 0 of the array is a permanent record holding every field's DEFAULT
+ * (-1 hints, NONE keys, target priority 4, ...), and a node that has never
+ * been given a non-default cold value points at it. So a read never asks
+ * "does this node have one?": it reads exts[node.ext], which for most nodes
+ * is the one line every such read shares. A write of a non-default value to a
+ * node still on record 0 gives it a record of its own first
+ * (UITree_ExtMut). A node's record is released in the same step as the node
+ * (uitree_reclaim_subtree), so no record outlives its node, and a free record
+ * is reused before the array grows.
+ *
+ * Every field is reached through ui/uitree_comp.h, never directly.
+ */
+struct UITreeComponentExt
+{
+    /** The node this record belongs to; -1 on record 0 and on a free record. */
+    int32_t node;
+    /** Intrusive links: a record that belongs to a node is on the tree's use
+     *  list (UITree::ext_use_head), a released one on its free list
+     *  (UITree::ext_free_head). 0 ends a list: record 0 is on neither. */
+    uint16_t list_prev;
+    uint16_t list_next;
+
+    uint8_t child_key_index_bad;
+    uint8_t draggable;
+    /** Hint at the tail of the node's child list, so appending a child is O(1)
+     *  instead of walking the list (cc_create fills a container one child at
+     *  a time, which is quadratic in the child count). Never trusted blindly --
+     *  only used when it still looks like this node's last child, exactly like
+     *  UITree::last_root_index; any mutation may leave it stale. */
+    int32_t last_child_hint;
+    /** Largest sub-id key among this node's children (see UITree_FindChildBySubid),
+     *  UITREE_CHILD_KEY_NONE when none carry one, UITREE_CHILD_KEY_UNKNOWN when a
+     *  mutation invalidated it and it has to be recomputed. Lets the by-sub-id
+     *  lookup answer "no such child" without walking the sibling list. Only ever
+     *  too high, never too low: a stale-high value costs a scan, it cannot miss a
+     *  child. */
+    int32_t child_key_max;
+    /** Lazily built key->child map for this node's children, so a by-sub-id
+     *  lookup that *hits* is O(1) too. Two halves of `child_key_index_cap`
+     *  entries each: [0,cap) holds the dynamic child for a key, [cap,2*cap) the
+     *  cache-baked one, matching the walk's "dynamic wins, static is the
+     *  fallback" precedence. NULL when not built; `child_key_index_bad` marks a
+     *  parent whose children carry duplicate keys, where only the walk can
+     *  reproduce sibling order. */
+    int32_t* child_key_index;
+    int32_t child_key_index_cap;
+
+    /* Script-visible Component.fillColour / .text. */
+    int32_t fill_colour;
+    char* data_text;
+
+    /* The drag a CC/IF_SETDRAGGABLE node takes part in. `drag_active` on the
+     * main record says whether one is running; these are read only then. */
+    uint8_t drag_behavior;
+    uint8_t drag_dead_zone;
+    uint8_t drag_dead_time;
+    uint8_t model_transparent;
+    /** CC/IF_SETDRAGGABLE render-area parent uid (-1 = none). */
+    int32_t drag_render_area_uid;
+    int32_t drag_render_area_child_index;
+    /** Visual-only overrides while dragging (do not mutate position.abs_*). */
+    int32_t drag_visual_x;
+    int32_t drag_visual_y;
+    int32_t drag_visual_trans; /* -1 = use component trans; else forced (e.g. 128) */
+
+    /** Last CS1 evaluation's %1..%5 values, written by the CS1 eval task. The
+     *  emit reads them only for an IF1 text whose string has a placeholder
+     *  (main `scripts_count` > 0 and a '%'). */
+    int32_t cs1_values[UITREE_CS1_VALUE_MAX];
+
+    /** The CS1 (IF1) value scripts and comparators; `scripts_count` itself is
+     *  on the main record, because the emit gates on it. scripts[i] is compared
+     *  against script_operand[i] using script_comparator[i] to decide the
+     *  component's active state. */
+    int** scripts;
+    int* scripts_lengths;
+    int* script_comparator;
+    int* script_operand;
+    /** Sized independently of scripts_count in the cache format. */
+    uint8_t comparator_count;
+    uint8_t script_kind;
+    /** CC/IF_SETOPFORCELEFTCLICK: left-click executes the op without opening the menu. */
+    uint8_t force_left_click;
+    uint8_t target_priority;
+    /** `IfType.targetMask`, normalised across cache generations by the
+     *  component decoders -- what a spell/prayer button may be aimed at once
+     *  its target verb is armed, and 0 for everything that is not targetable.
+     *  See ToriRS_Component.target_mask and TORIRS_TARGET_MASK_*. */
+    int32_t target_mask;
+
+    /* Host-owned live-widget geometry edits. Native layout inputs stay in
+     * position; deleting/copying a native node never transfers these owners.
+     * Read through UITree_CompWidgetGeometry, which consults the main record's
+     * `has_widget_geometry` first. */
+    struct UITreeWidgetGeometry* widget_geometry;
+    uint64_t plugin_owner;
+    uint64_t plugin_op_serial; /* Host listener version; never copied with native content. */
+    char* plugin_key;
+    /** An owned control's canvas origin while the main record's
+     *  `plugin_canvas_pinned` is set. @see UITree_WidgetSetCanvasPosition. */
+    int32_t plugin_canvas_x;
+    int32_t plugin_canvas_y;
+
+    /** Runtime param table (see struct UITreeComponentParam). Grown on demand and
+     *  usually empty. */
+    struct UITreeComponentParam* params;
+    uint16_t params_count;
+    uint16_t params_capacity;
+    /**
+     * Semantic role this node was AUTHORED with (ui/uitree_role.h), interned
+     * against the tree's role table. 0 = none.
+     */
+    uint16_t role_id;
+    /** Written from a spec, never read by layout. */
+    int16_t anchor_x;
+    int16_t anchor_y;
+    /** OR of enum UITreeHotkeyEffect: the effects this node accepts from a
+     *  bound key (revconfig `hotkey=` lines). 0 = not a hotkey target. */
+    uint32_t hotkey_effects;
+    /** CC/IF_SETTRANSBOT and CC_GETBLENDTRANS. Kept separately from `trans`,
+     *  matching the reference widget's top/bottom transparency pair. */
+    int32_t trans_bot;
+    /** CC/IF_SETOPSUBMENU rows, owned by the component, NULL until one is set.
+     *  Go through UITree_MenuSubmenu* rather than dereferencing it. */
+    struct UITreeMenuSubmenuOptions* menu_submenus;
+};
+
+/**
+ * One node of the tree: the MAIN record, holding every field a per-frame path
+ * reads, in the narrowest width that holds its range, plus `ext`, the node's
+ * index into UITree::exts (struct UITreeComponentExt) for the rest.
+ *
+ * The tree is thousands of these, and the emit walk chases first_child /
+ * next_sibling through them in an order unrelated to the array's layout, so
+ * each visit is a random stride and every 64-byte line a visit touches is its
+ * own miss. The first line holds the links, the identity and every flag a walk
+ * tests before it decides to enter a node; the box follows.
+ *
+ * Every field is reached through ui/uitree_comp.h, never directly.
+ */
 struct UITreeComponent
 {
-    /* --- Hot block: the fields every per-frame walk reads on every node it
-     * visits, packed into this struct's first cache line. Do not scatter them.
-     *
-     * The tree is ~7,100 components of ~744 bytes — 5.3 MB, several times the
-     * L2 — and the emit walk chases first_child/next_sibling indices through
-     * it in an order unrelated to the array's layout, so each visit is a
-     * random stride and every extra 64-byte line it straddles is its own DRAM
-     * miss. Measured: repeating the emit walk over the just-warmed tree costs
-     * 41% of the cold walk, i.e. ~59% of the stage is the memory system, and
-     * prefetching does not help because the footprint, not the latency, is
-     * the problem. Before this block the per-visit reads were spread over
-     * lines 0, 1, 2 and 5; they now sit on line 0, plus `behavior.hide` on
-     * line 1.
-     *
-     * type + the three links + component_id + trans + four flag bytes is 28
-     * bytes, and the hot front of `position` is the other 36 — exactly 64.
-     * There is no slack: one more field here pushes `position.height` onto
-     * the next line and gives the win back. --- */
-    enum UITreeComponentType type;
     int32_t parent;
     int32_t first_child;
     int32_t next_sibling;
-    int component_id;
-    int trans;
-    uint8_t if3;
-    /** Visual-only override flag while dragging (does not mutate position.abs_*);
-     *  the drag_visual_* values it selects are cold and live below. */
-    uint8_t drag_active;
-    uint8_t always_dirty;
-    uint8_t is_dirty;
-    struct UITreeElemPosition position;
-    /** Immediately after `position` so that `behavior.hide` — read on every
-     *  visit, and the only field of this struct that is — lands at offset 112,
-     *  on the second cache line rather than a fourth one. */
-    struct UITreeBehavior behavior;
-    /* --- end hot block --- */
-
+    int32_t component_id;
+    /** Index of this node's record in UITree::exts; 0 = the shared defaults. */
+    uint16_t ext;
+    /** enum UITreeComponentType. */
+    uint8_t type;
     /** Slot is on the tree free-list (CC_DELETEALL reclaim); skipped by array
      *  walks and reused by the next push. */
     uint8_t freed;
+    uint8_t if3;
+    /** Visual-only override flag while dragging (does not mutate position.abs_*);
+     *  the drag_visual_* values it selects are on the ext record. */
+    uint8_t drag_active;
+    uint8_t always_dirty;
+    uint8_t is_dirty;
+    /* The hide bits every walk tests together. `hide` is the cache's and its
+     * scripts'; the rest are separate owners, documented at their setters. */
+    uint8_t hide;
+    /** Group is prepared but not mounted. Independent of cache/script hiding. */
+    uint8_t mount_hidden;
+    /**
+     * Suppressed because this title screen is not the one showing.
+     *
+     * A flag of its own rather than a use of `hide`: `hide` belongs to the
+     * cache and its scripts, and UITree_ComponentVisibleById reads a hidden
+     * node with NO component id as visible, which is every revconfig builtin.
+     * Only the screen machine writes it.
+     */
+    uint8_t screen_hidden;
+    /** Camera projection temporarily rejected this scripted entity-overlay
+     * layer (for example, its subject crossed behind the near plane). Kept
+     * separate from `hide`, which remains script-owned. */
+    uint8_t projection_hidden;
+    /** Effective live-widget presentation hide. Native hide remains separate. */
+    uint8_t widget_hidden;
+    /** Explicit server/script hiding, separate from an authored IF1 tooltip
+     * gate. Only the native hide setter changes it; frame release does not. */
+    uint8_t native_hide;
+    uint8_t dynamic;
+    /** Last CS1 evaluation, written by the CS1 eval task and read by the emit
+     *  host: emit stays synchronous while the VM's asset yields are serviced by
+     *  the task layer. */
+    uint8_t cs1_active;
+    uint8_t no_click_through;
+    uint8_t widget_text_outline;
+    /** Count-text rule from the SETOBJECT variant: 0 stackable-only (also the
+     *  zero-init default), 1 always, 2 never. Read by emit_obj_stack_count. */
+    uint8_t item_num_mode;
+    /** IF1 button type (REVCONFIG_BUTTON_TYPE_*), -1 when a script reset it. */
+    int8_t button_type;
+    /** How many CS1 value scripts the node has (the scripts are on the ext
+     *  record). The emit gates its %n substitution on it. */
+    uint8_t scripts_count;
+    /** enum UITreeSlotTag -- nonzero marks this node as a mount region. */
+    uint8_t slot_tag;
+    /**
+     * Which MEMBER of its slot's role this node answers to, plus one; 0 is
+     * "the whole role" (or no numbering). The runtime twin of
+     * `u.sidebar.tabno`, stamped by the frame binder with the slot tag. Read
+     * only through UITree_FrameSlotIndex. @see UITree_FrameSetBinder.
+     */
+    uint8_t frame_member_plus1;
+    uint8_t visible_children_valid;
+    /** An owned control's box is pinned to a canvas origin (the origin is on
+     *  the ext record). @see UITree_WidgetSetCanvasPosition. */
+    uint8_t plugin_canvas_pinned;
+    /** The ext record's `widget_geometry` is non-NULL. Kept by its setter, so
+     *  the emit and layout ask the main record before following `ext`. */
+    uint8_t has_widget_geometry;
+    int16_t trans;
+    int16_t client_code;
+    /* Runs in the tree's arena, 0 for none -- see
+     * ui/uitree_component_options.h. Read through UITree_MenuOptionsView /
+     * UITree_MenuOp / UITree_OpKeySlot, write through UITree_MenuOptionsSet /
+     * UITree_OpKeysSet, test with the Has ones. On the main record by
+     * measurement, not by reader: four in ten nodes of a rev-289 frame carry
+     * menu options and nothing else cold, and two bytes here spare each of
+     * them an ext record. */
+    uint16_t menu_options;
+    uint16_t op_keys;
+    struct UITreeElemPosition position;
     /**
      * Process-unique identity of this occupant of the component-array slot.
      *
@@ -713,196 +902,52 @@ struct UITreeComponent
      * binding) pair an index with this value before touching it, so a stale
      * binding can never restore state through a recycled index.
      * Zero is reserved for an empty/reclaimed slot.
+     *
+     * On the main record because every node has one from birth: on the ext
+     * record it would give every node an ext record.
      */
     uint64_t incarnation;
-    int32_t free_next;
-    /** Hint at the tail of `first_child`'s sibling list, so appending a child is
-     *  O(1) instead of walking the list (cc_create fills a container one child at
-     *  a time, which is quadratic in the child count). Never trusted blindly —
-     *  only used when it still looks like this node's last child, exactly like
-     *  UITree::last_root_index; any mutation may leave it stale. */
-    int32_t last_child_hint;
-    /** Largest sub-id key among this node's children (see UITree_FindChildBySubid),
-     *  UITREE_CHILD_KEY_NONE when none carry one, UITREE_CHILD_KEY_UNKNOWN when a
-     *  mutation invalidated it and it has to be recomputed. Lets the by-sub-id
-     *  lookup answer "no such child" without walking the sibling list, which is
-     *  what made a container rebuild quadratic in row count. Only ever too high,
-     *  never too low: a stale-high value costs a scan, it cannot miss a child. */
-    int32_t child_key_max;
-    /** Lazily built key->child map for this node's children, so a by-sub-id
-     *  lookup that *hits* is O(1) too. The ceiling above only makes misses
-     *  cheap; a container rebuild that re-finds each existing row still walked
-     *  the sibling list once per row, which is quadratic in row count (the
-     *  chatbox's 500 message rows made every chat line ~1300 steps x 500).
-     *  Two halves of `child_key_index_cap` entries each: [0,cap) holds the
-     *  dynamic child for a key, [cap,2*cap) the cache-baked one, matching the
-     *  walk's "dynamic wins, static is the fallback" precedence. NULL when not
-     *  built; `child_key_index_bad` marks a parent whose children carry
-     *  duplicate keys, where only the walk can reproduce sibling order. */
-    int32_t* child_key_index;
-    int32_t child_key_index_cap;
-    uint8_t child_key_index_bad;
-    /** The children a paint or input walk can reach, in sibling order: every
-     *  child except those that every walk rejects unconditionally (see
-     *  UITree_ChildHiddenForWalks). The walks used to discover that set by
-     *  entering each child and reading its flags -- on the rev-239 gameframe
-     *  the chatbox keeps ~2,650 hidden line slots, and the emit, hover and
-     *  collect walks each entered all of them, every frame, to draw 113 things.
-     *  Built lazily by UITree_VisibleChildren, kept by the flag and topology
-     *  seams (uitree.c: uitree_visible_children_*), dropped with the node.
-     *  `valid` clear means "rebuild before reading"; the storage is kept so a
-     *  walk already iterating it never reads freed memory. */
-    int32_t* visible_children;
-    int32_t visible_child_count;
-    int32_t visible_child_capacity;
-    uint8_t visible_children_valid;
-    uint8_t dynamic;
-    int dynamic_child_index;
-
+    int32_t click_mask;
+    int32_t over_layer_id;
+    int32_t over_color;
+    int32_t active_color;
+    int32_t active_over_color;
+    /* Script-visible Component.colour. Every Jagex iftype carries it; layers use
+     * it as an opaque data bag. TEXT/RECT rendering mirrors it into the arm. */
+    int32_t colour;
+    int32_t scroll_x;
+    int32_t scroll_y;
     /** The obj CC_SETOBJECT / IF_SETOBJECT hung on this node, or UITREE_NO_OBJ.
      *  0 is a real obj (Dwarf remains), so "no obj" is -1 -- the reference's
      *  own Widget.itemId default -- and "has an obj" is `item_id >= 0`. */
-    int item_id;
-    int item_count;
-    int item_scene_id;
-    int item_atlas_index;
-    /** Count-text rule from the SETOBJECT variant: 0 stackable-only (also the
-     *  zero-init default), 1 always, 2 never. Read by emit_obj_stack_count. */
-    uint8_t item_num_mode;
-
-    /* Script-visible Component.colour / .fillColour / .text. Every Jagex iftype
-     * carries these; layers use them as opaque data bags (loot info slots store
-     * row counts and source names). TEXT/RECT rendering also mirrors colour into
-     * the typed fields below. */
-    int colour;
-    int fill_colour;
-    char* data_text;
-
-    uint8_t no_click_through;
-    uint8_t draggable;
-    int drag_behavior;
-    uint8_t drag_dead_zone;
-    uint8_t drag_dead_time;
-    uint8_t model_transparent;
-    struct UITreeModelRenderCache* model_render_cache;
-    /** CC/IF_SETDRAGGABLE render-area parent uid (-1 = none). */
-    int drag_render_area_uid;
-    int drag_render_area_child_index;
-    /** Visual-only overrides while dragging (do not mutate position.abs_*);
-     *  selected by `drag_active` up in the hot block. */
-    int drag_visual_x;
-    int drag_visual_y;
-    int drag_visual_trans; /* -1 = use component trans; else forced (e.g. 128) */
-
-    /** Last CS1 evaluation, written by the CS1 eval task and read by the emit
-     *  host: emit stays synchronous while the VM's asset yields are serviced by
-     *  the task layer. */
-    uint8_t cs1_active;
-    /** Explicit server/script hiding, separate from an authored IF1 tooltip
-     * gate. Only the native hide setter changes it; frame release does not. */
-    uint8_t native_hide;
-    /** Group is prepared but not mounted. Independent of cache/script hiding. */
-    uint8_t mount_hidden;
-    int cs1_values[UITREE_CS1_VALUE_MAX];
+    int32_t item_id;
+    int32_t item_count;
+    int32_t item_scene_id;
+    int32_t item_atlas_index;
+    int32_t dynamic_child_index;
+    /** Intrusive links. A slot that holds a node is on the tree's live list
+     *  (UITree::live_head, in push order); a freed slot is on its free list
+     *  (UITree::free_head). Never both, so one pair serves either list: a
+     *  reclaim unlinks the slot from the live list and pushes it on the free
+     *  list, and a push pops the free list before the array grows. -1 ends a
+     *  list. Iterate the live nodes with UITree_LiveFirst / UITree_LiveNext. */
+    int32_t list_prev;
+    int32_t list_next;
+    /** The children a paint or input walk can reach, in sibling order: every
+     *  child except those that every walk rejects unconditionally (see
+     *  UITree_ChildHiddenForWalks). Built lazily by UITree_VisibleChildren,
+     *  kept by the flag and topology seams (uitree.c:
+     *  uitree_visible_children_*), dropped with the node. `valid` clear means
+     *  "rebuild before reading"; the storage is kept so a walk already
+     *  iterating it never reads freed memory. */
+    int32_t* visible_children;
+    uint16_t visible_child_count;
+    uint16_t visible_child_capacity;
     /** CS2 event hooks, owned by the component, NULL until one is registered.
-     *  17 slots each carrying argv[64] and strv[4][80] inline is ~10 KB — the
-     *  whole of a widget node, memset on every push and reclaim and strided over
-     *  by all four per-frame DFS walks, to carry hooks that only a few hundred of
-     *  the tree's thousands of components ever have. Same rationale as
-     *  UITreeMenuOptions::submenus. Go through UITree_Hooks / UITree_HooksMut
-     *  rather than dereferencing it. */
+     *  On the main record because the hover and hit walks ask each candidate
+     *  for its mouse hooks. Go through UITree_Hooks / UITree_HooksMut rather
+     *  than dereferencing it. */
     struct UITreeRuntimeHooks* runtime_hooks;
-    int target_priority;
-    /** CC/IF_SETOPFORCELEFTCLICK: left-click executes the op without opening the menu. */
-    uint8_t force_left_click;
-    /* Host-owned live-widget geometry edits. Native layout inputs stay in
-     * position; deleting/copying a native node never transfers these owners. */
-    struct UITreeWidgetGeometry* widget_geometry;
-    uint64_t plugin_owner;
-    char* plugin_key;
-    uint64_t plugin_op_serial; /* Host listener version; never copied with native content. */
-    /**
-     * An owned control's box pinned to a CANVAS origin, whatever its parent's
-     * box is. @see UITree_WidgetSetCanvasPosition.
-     *
-     * Which parent a control is created under decides where it draws in the
-     * ORDER -- a child is painted inside its parent's subtree, under anything
-     * the tree lists after that parent -- and this decides where it draws on
-     * the SCREEN. The two are separate questions, and a control that could only
-     * be placed parent-locally had to be parented to the root to be placed on
-     * the canvas at all, which drew it over the minimenu.
-     */
-    uint8_t plugin_canvas_pinned;
-    int32_t plugin_canvas_x;
-    int32_t plugin_canvas_y;
-    /**
-     * Suppressed because this title screen is not the one showing.
-     *
-     * A flag of its own rather than a use of `behavior.hide`: `hide` belongs
-     * to the cache and its scripts, and -- decisively here --
-     * UITree_ComponentVisibleById reads a hidden node with NO component id as
-     * visible, which is every revconfig builtin. The login screen's groups are
-     * exactly that, so hiding them with `hide` would change nothing at all.
-     *
-     * Only the screen machine writes it, so it needs no re-asserting and no
-     * script can argue with it.
-     */
-    uint8_t screen_hidden;
-    /** Camera projection temporarily rejected this scripted entity-overlay
-     * layer (for example, its subject crossed behind the near plane). Kept
-     * separate from `behavior.hide`, which remains script-owned. */
-    uint8_t projection_hidden;
-    /** Effective live-widget presentation hide. Native hide remains separate. */
-    uint8_t widget_hidden;
-    uint8_t widget_text_outline;
-    /** enum UITreeSlotTag — nonzero marks this node as a mount region. */
-    uint8_t slot_tag;
-    /**
-     * Which MEMBER of its slot's role this node answers to, plus one; 0 is
-     * "the whole role" (or no numbering).
-     *
-     * The runtime twin of `u.sidebar.tabno`. A 2004 sidebar mount is a builtin
-     * that carries its tab number in its own union; a cache gameframe's
-     * `side3` is an ordinary layer with nothing to carry it in, so the frame
-     * binder stamps it here when it stamps the slot tag. Read only through
-     * UITree_FrameSlotIndex. @see UITree_FrameSetBinder.
-     */
-    uint8_t frame_member_plus1;
-    /**
-     * Semantic role this node was AUTHORED with (ui/uitree_role.h), interned
-     * against the tree's role table. 0 = none.
-     *
-     * The direct half of the role vocabulary, for the nodes a revconfig
-     * profile built itself. The other half is a matcher chain, which finds a
-     * node the profile did not author -- a cache component, or one a CS2
-     * script created -- and needs no field here because there is nowhere to
-     * put it: the node does not exist until the script runs.
-     */
-    uint16_t role_id;
-    /** OR of enum UITreeHotkeyEffect: the effects this node accepts from a
-     *  bound key (revconfig `hotkey=` lines). 0 = not a hotkey target. */
-    uint32_t hotkey_effects;
-    /** Runtime param table (see struct UITreeComponentParam). Grown on demand and
-     *  usually empty, so it is a pointer rather than an inline array — the tree
-     *  holds thousands of components and only the ones a script tags carry one. */
-    struct UITreeComponentParam* params;
-    int params_count;
-    int params_capacity;
-    int scroll_x;
-    int scroll_y;
-    /** CC/IF_SETTRANSBOT and CC_GETBLENDTRANS. Kept separately from `trans`,
-     *  matching the reference widget's top/bottom transparency pair. */
-    int trans_bot;
-    /* Runs in the tree's arena, 0 for none -- see
-     * ui/uitree_component_options.h. Read through UITree_MenuOptionsView /
-     * UITree_MenuOp / UITree_OpKeySlot, write through UITree_MenuOptionsSet /
-     * UITree_OpKeysSet, test with the Has ones. */
-    uint16_t menu_options;
-    uint16_t op_keys;
-    /** CC/IF_SETOPSUBMENU rows, owned by the component, NULL until one is set.
-     *  10x32 64-byte labels is 20 KB, for a feature a handful of components
-     *  use. Go through UITree_MenuSubmenu* rather than dereferencing it. */
-    struct UITreeMenuSubmenuOptions* menu_submenus;
     union
     {
         struct UITreeArmSprite
@@ -961,16 +1006,16 @@ struct UITreeComponent
         {
             int font_id;
             int color;
-            int center;
-            int y_align;
+            uint8_t center;
+            uint8_t y_align;
             /** revconfig `baseline=`: the layout row's y IS the text baseline,
              *  which is how both references write every text coordinate
              *  (font.drawString(s, x, y)). Without it a row has to carry the
              *  box top instead, and the reference's own numbers stop being
              *  usable as written. */
-            int baseline;
-            int line_height;
-            int shadowed;
+            uint8_t baseline;
+            uint8_t shadowed;
+            int16_t line_height;
             char const* text;
             char const* text_active;
             /**
@@ -1003,7 +1048,7 @@ struct UITreeComponent
              * the only mode implemented -- no field this client reaches is
              * multi-line.
              */
-            int input_wrap_width;
+            int16_t input_wrap_width;
         } rs_text;
         struct UITreeArmRsGraphic
         {
@@ -1013,7 +1058,7 @@ struct UITreeComponent
             int atlas_index_active;
             uint8_t graphic_hitbox_only;
             uint8_t tiled;
-            int outline;
+            int8_t outline;
             int graphic_shadow;
             uint8_t flip_h;
             uint8_t flip_v;
@@ -1031,13 +1076,13 @@ struct UITreeComponent
              * out as spec energy passes its threshold. */
             int active_model_id;
             int zoom;
-            int xan;
-            int yan;
-            int zan;
-            int rotate_x_speed;
-            int rotate_y_speed;
-            int x_offset;
-            int y_offset;
+            int16_t xan;
+            int16_t yan;
+            int16_t zan;
+            int16_t rotate_x_speed;
+            int16_t rotate_y_speed;
+            int16_t x_offset;
+            int16_t y_offset;
             uint8_t orthog;
             uint8_t fixed_zoom;
             /* Model animation sequence set via IF/CC_SETMODELANIM, or -1 = none.
@@ -1045,13 +1090,16 @@ struct UITreeComponent
              * accumulates elapsed 50hz cycles toward the current frame's length. */
             int anim_seq_id;
             int active_anim_seq_id;
-            int anim_frame;
-            int anim_frame_cycle;
+            int16_t anim_frame;
+            int16_t anim_frame_cycle;
             /* Hold anim_frame instead of advancing it. The player-design
              * preview poses the composite once (reference: model.animate(
              * SeqType.list[readyanim].frames[0]) inside the idkDesignRedraw
              * rebuild) and never ticks it; only modelYAn spins. */
             uint8_t anim_hold;
+            /** Derived rendering data, never copied as native widget state:
+             *  NULL until the emit asks (UITree_ModelRenderCacheMut). */
+            struct UITreeModelRenderCache* model_render_cache;
         } rs_model;
         struct UITreeArmRsRect
         {
@@ -1132,23 +1180,23 @@ struct UITreeComponent
              *  checkbox is one sprite plus a drawn mark says so by declaring
              *  no sprite_active, and both states then draw the same plate. */
             int scene_id;
-            int atlas_index;
+            int16_t atlas_index;
             int scene_id_on;
-            int atlas_index_on;
+            int16_t atlas_index_on;
             /** The same two while the pointer is over the box -- the deob's
              *  options_radio_buttons,4 and ,6. -1 when the profile declares
              *  no sprite_hover / sprite_active_hover: the plate then does not
              *  change under the pointer, and the node is not a hover target. */
             int scene_id_hover;
-            int atlas_index_hover;
+            int16_t atlas_index_hover;
             int scene_id_on_hover;
-            int atlas_index_on_hover;
+            int16_t atlas_index_on_hover;
             /** Resolved RS_TitleAction (one of the toggle members). */
-            int action;
+            int16_t action;
             /** Resolved RS_TitleToggle: which checkbox to ask the host about. */
-            int toggle;
+            int16_t toggle;
             /** The track a music toggle stands for (INI song=); -1 otherwise. */
-            int song;
+            int16_t song;
         } login_toggle;
         struct UITreeArmLoginMessage
         {
@@ -1203,14 +1251,14 @@ struct UITreeComponent
         struct UITreeArmRsInvText
         {
             int inv_source_id;
-            int cols;
-            int rows;
-            int margin_x;
-            int margin_y;
+            int16_t cols;
+            int16_t rows;
+            int16_t margin_x;
+            int16_t margin_y;
             int font_id;
             int color;
-            int center;
-            int shadowed;
+            uint8_t center;
+            uint8_t shadowed;
         } rs_inv_text;
     } u;
 };
@@ -1405,6 +1453,25 @@ struct UITree
     struct UITreeComponent* components;
     uint32_t component_count;
     /**
+     * The nodes' cold records (struct UITreeComponentExt), indexed by a node's
+     * `ext`. Record 0 is the shared defaults and never handed out; `ext_count`
+     * is the slots in use, the free ones included, and `ext_live` the records
+     * that belong to a node. A released record goes on `ext_free_head` and is
+     * reused before the array grows; UITree_Trim moves the live records down
+     * over the free ones and shrinks the array. Allocated by UITree_New.
+     */
+    struct UITreeComponentExt* exts;
+    uint32_t ext_count;
+    uint32_t ext_capacity;
+    uint32_t ext_live;
+    uint16_t ext_free_head;
+    uint16_t ext_use_head;
+    /** The live list (struct UITreeComponent::list_prev/list_next): every slot
+     *  that holds a node, in push order. -1 when empty. */
+    int32_t live_head;
+    int32_t live_tail;
+    uint32_t live_count;
+    /**
      * Live owned-control count per plugin owner, so the per-owner cap is an
      * O(1) question at create time instead of a sweep of every component. It
      * is maintained at the only two places an owner can appear or leave: the
@@ -1553,7 +1620,8 @@ struct UITree
      *  visit/host-request budget linear in the node count is what proves they
      *  are gone. */
     uint32_t walk_node_visits;
-    /** Head of the reclaimed-slot free-list (chained via component free_next). */
+    /** Head of the reclaimed-slot free list (chained through the slots'
+     *  list_next / list_prev, doubly so UITree_Trim can take a tail slot off it). */
     int32_t free_head;
     /** Lazy id->index acceleration for UITree_FindByComponentId. Open-addressed,
      *  power-of-two, load factor <= 0.5. Preserves the dynamic-wins /
@@ -2246,8 +2314,41 @@ UITree_WalkNodeVisits(struct UITree const* tree);
 void
 UITree_WalkCountNodeVisit(struct UITree const* tree);
 
+/**
+ * Give back what closed interfaces left behind: drop the freed slots past the
+ * last live node, put the rest of the free list lowest index first, compact
+ * the ext records once half of them are free, and cut either array to one and
+ * a half times its use once it is under half full. Live nodes never move.
+ *
+ * Called where nothing holds a freed node's index across the call: the end of
+ * an interface close (UITree_ReclaimInterfaceGroup, a slot emptied for the
+ * next interface by UITree_ClearChildren) and of a clear. A held
+ * index past the new count reads as gone to every resolver, which bounds an
+ * index by component_count before it reads the slot.
+ */
+void
+UITree_Trim(struct UITree* tree);
+
+/** The first live node in push order, or -1. With UITree_LiveNext, the walk
+ *  over every node that exists, without touching a freed slot. Not in index
+ *  order: a loop whose answer depends on index order scans the array. */
+static inline int32_t
+UITree_LiveFirst(struct UITree const* tree)
+{
+    return tree->live_head;
+}
+
+static inline int32_t
+UITree_LiveNext(struct UITree const* tree, int32_t node)
+{
+    assert(node >= 0);
+    assert((uint32_t)node < tree->component_count);
+    assert(!tree->components[node].freed);
+    return tree->components[node].list_next;
+}
+
 /** Tear down every live node and mount record, keeping the tree object for a
- *  subsequent root open (IF_OPENTOP remount). Freed slots stay on the free-list. */
+ *  subsequent root open (IF_OPENTOP remount), and trim (UITree_Trim). */
 void
 UITree_Clear(struct UITree* tree);
 

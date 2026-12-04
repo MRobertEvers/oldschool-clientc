@@ -93,13 +93,15 @@ int UITree_CanvasQueryCompactEnabled(void)
 
 
 #define UITREE_NATIVE_GEOMETRY_FIELDS(F) \
-    F(position.kind) F(position.x) F(position.y) F(position.width) F(position.height) \
-    F(position.relative_flags) F(position.anchor_x) F(position.anchor_y) \
-    F(position.left) F(position.top) F(position.right) F(position.bottom) \
-    F(position.x_mode) F(position.y_mode) F(position.width_mode) F(position.height_mode) \
-    F(position.aspect_w) F(position.aspect_h) F(position.safe_area_source) \
-    F(position.safe_area_flags) F(position.safe_area_margin) F(scroll_x) F(scroll_y)
-#define AUDIT_NAME(field) #field,
+    F(PositionKind, position.kind) F(X, position.x) F(Y, position.y) \
+    F(Width, position.width) F(Height, position.height) \
+    F(RelativeFlags, position.relative_flags) F(AnchorX, anchor_x) F(AnchorY, anchor_y) \
+    F(Left, position.left) F(Top, position.top) F(Right, position.right) F(Bottom, position.bottom) \
+    F(XMode, position.x_mode) F(YMode, position.y_mode) F(WidthMode, position.width_mode) \
+    F(HeightMode, position.height_mode) F(AspectW, position.aspect_w) F(AspectH, position.aspect_h) \
+    F(SafeAreaSource, position.safe_area_source) F(SafeAreaFlags, position.safe_area_flags) \
+    F(SafeAreaMargin, position.safe_area_margin) F(ScrollX, scroll_x) F(ScrollY, scroll_y)
+#define AUDIT_NAME(acc, field) #field,
 static char const* const geometry_field_names[] = {
     UITREE_NATIVE_GEOMETRY_FIELDS(AUDIT_NAME) "scroll_width", "scroll_height"
 };
@@ -120,7 +122,7 @@ static void
 uitree_geometry_values(struct UITree const* tree, int c, int32_t* values)
 {
     int i = 0;
-#define AUDIT_VALUE(field) values[i++] = (int32_t)uitree_comp_at(tree, c)->field;
+#define AUDIT_VALUE(acc, field) values[i++] = (int32_t)UITree_Comp##acc(tree, c);
     UITREE_NATIVE_GEOMETRY_FIELDS(AUDIT_VALUE)
 #undef AUDIT_VALUE
     values[i++] = UITree_CompType(tree, c) == UIELEM_RS_LAYER ? UITree_CompRsLayer(tree, c)->scroll_width : 0;
@@ -332,6 +334,50 @@ uitree_all_sets_ensure_pos(
             if( tree->group_map[i].group_id >= 0 )
                 UITreeNodeSet_EnsurePosCap(&tree->group_map[i].nodes, need_cap);
         }
+    }
+}
+
+/* Cut a set's arrays to what the trimmed tree can name: none at all once it is
+ * empty (Add allocates them again), else `pos` to `cap` slots. Every slot in a
+ * set is a live node, so below the tree's count. */
+static void
+UITreeNodeSet_Trim(
+    struct UITreeNodeSet* set,
+    uint32_t cap)
+{
+    assert(set);
+    if( set->count == 0 )
+    {
+        UITreeNodeSet_Free(set);
+        return;
+    }
+    if( set->pos_cap > cap )
+    {
+        int32_t* p = (int32_t*)ToriMem_Realloc(ToriMem_Ui(), set->pos, (size_t)cap * sizeof(int32_t));
+        assert(p);
+        set->pos = p;
+        set->pos_cap = cap;
+    }
+}
+
+static void
+uitree_all_sets_trim(struct UITree* tree)
+{
+    uint32_t const cap = tree->component_capacity;
+    UITreeNodeSet_Trim(&tree->models, cap);
+    UITreeNodeSet_Trim(&tree->timer_hooks, cap);
+    UITreeNodeSet_Trim(&tree->key_hooks, cap);
+    UITreeNodeSet_Trim(&tree->wheel_hooks, cap);
+    UITreeNodeSet_Trim(&tree->opkeys, cap);
+    UITreeNodeSet_Trim(&tree->client_code, cap);
+    UITreeNodeSet_Trim(&tree->resize_hooks, cap);
+    UITreeNodeSet_Trim(&tree->sub_change_hooks, cap);
+    UITreeNodeSet_Trim(&tree->scroll_layers, cap);
+    UITreeNodeSet_Trim(&tree->debug_overlays, cap);
+    for( uint32_t i = 0; tree->group_map && i < tree->group_map_cap; i++ )
+    {
+        if( tree->group_map[i].group_id >= 0 )
+            UITreeNodeSet_Trim(&tree->group_map[i].nodes, cap);
     }
 }
 
@@ -1336,10 +1382,15 @@ UITree_LinkUnderParent(
     link_under_parent(tree, parent_index, child_index);
 }
 
+static void uitree_slot_live_link(struct UITree* tree, int32_t idx);
+static void uitree_slot_free_unlink(struct UITree* tree, int32_t idx);
+
 static int32_t
 push_element_unlinked(struct UITree* tree)
 {
     int32_t idx;
+    bool from_free_list = false;
+    (void)from_free_list; /* read only by an assert */
 
     /* Reuse a reclaimed slot before growing — keeps the array bounded under the
      * CC_DELETEALL + CC_CREATE rebuild pattern (TS parity: deleted widgets leave
@@ -1347,7 +1398,8 @@ push_element_unlinked(struct UITree* tree)
     if( tree->free_head >= 0 )
     {
         idx = tree->free_head;
-        tree->free_head = UITree_CompFreeNext(tree, idx);
+        from_free_list = true;
+        uitree_slot_free_unlink(tree, idx);
         /* A freed slot has not been touched since its node was reclaimed, so
          * it is cold; a rebuild takes hundreds in a row. Ask for the next one
          * now and it has arrived by the time the next node is pushed. */
@@ -1359,13 +1411,12 @@ push_element_unlinked(struct UITree* tree)
         if( tree->component_count >= tree->component_capacity )
         {
             /*
-             * Three-halves, not double. A component is 404 bytes and the tree
-             * ratchets to the high-water of SIMULTANEOUS components -- it never
-             * shrinks, because the free list recycles slots instead. Doubling
-             * therefore rounds that high-water up to the next power of two and
-             * keeps the gap for the life of the process, and it is the largest
-             * single block in the UI. Three-halves lands nearer the true count
-             * and halves the copy that a grow has to hold live.
+             * Three-halves, not double. The array grows to the high-water of
+             * SIMULTANEOUS components (the free list is used first) and gives
+             * the tail back only at a close (UITree_Trim), so doubling would
+             * round that high-water up to the next power of two for as long as
+             * the interface stays open. Three-halves lands nearer the true
+             * count and halves the copy that a grow has to hold live.
              *
              * The step stays at least one so the sequence cannot stall on a
              * small capacity where integer division rounds the growth away.
@@ -1394,6 +1445,8 @@ push_element_unlinked(struct UITree* tree)
     static _Atomic uint64_t next_incarnation = 1;
     uint64_t const incarnation = atomic_fetch_add(&next_incarnation, 1);
     if( !incarnation ) abort();
+    /* A recycled slot gave its ext record back when it was reclaimed. */
+    assert(!from_free_list || uitree_comp_at(tree, idx)->ext == 0);
     memset(uitree_comp_at_mut(tree, idx), 0, sizeof(struct UITreeComponent));
     UITree_CompSetIncarnation(tree, idx, incarnation);
     UITree_CompSetParent(tree, idx, -1);
@@ -1401,7 +1454,7 @@ push_element_unlinked(struct UITree* tree)
     UITree_CompSetNextSibling(tree, idx, -1);
     UITree_CompSetLastChildHint(tree, idx, -1);
     UITree_CompSetChildKeyMax(tree, idx, UITREE_CHILD_KEY_NONE);
-    UITree_CompSetFreeNext(tree, idx, -1);
+    uitree_slot_live_link(tree, idx);
     UITree_CompSetComponentId(tree, idx, -1);
     UITree_CompSetItemId(tree, idx, UITREE_NO_OBJ);
     UITree_CompSetOverLayerId(tree, idx, -1);
@@ -1776,6 +1829,214 @@ UITree_ComponentTypeStr(enum UITreeComponentType type)
     return "unknown";
 }
 
+/* ---- ext records ----------------------------------------------------------
+ * @see struct UITreeComponentExt. Record 0 holds the defaults and is never
+ * handed out; a released record goes on the free list, linked through
+ * `free_next`, and is the next one handed out. */
+
+#define UITREE_EXT_MAX 0xffffu
+
+static void
+uitree_ext_defaults(struct UITreeComponentExt* e)
+{
+    memset(e, 0, sizeof(*e));
+    e->node = -1;
+    e->last_child_hint = -1;
+    e->child_key_max = UITREE_CHILD_KEY_NONE;
+    e->drag_render_area_uid = -1;
+    e->drag_render_area_child_index = -1;
+    e->drag_visual_trans = -1;
+    /* Widget.field4122 starts at 4 in the rev239 gamepack. method5229 uses
+     * that value as the boundary between ordinary component operations and
+     * CC_OP_LOW_PRIORITY: a zero here demoted ops 2..4 on every
+     * script-created item cell (including the bank's default Deposit
+     * operation), so a short left click found no normal default row. */
+    e->target_priority = 4;
+}
+
+static void
+uitree_ext_init(struct UITree* tree)
+{
+    assert(tree);
+    tree->ext_capacity = 16;
+    tree->exts = ToriMem_Alloc(ToriMem_Ui(), tree->ext_capacity * sizeof(struct UITreeComponentExt));
+    assert(tree->exts);
+    uitree_ext_defaults(&tree->exts[0]);
+    tree->ext_count = 1;
+    tree->ext_live = 0;
+    tree->ext_free_head = 0;
+}
+
+/* The ext records' two intrusive lists, through list_prev / list_next; 0 ends
+ * a list. Within this module on purpose: the tree owns its lists. */
+static void
+uitree_ext_list_push(
+    struct UITree* tree,
+    uint16_t* head,
+    uint32_t e)
+{
+    struct UITreeComponentExt* r = &tree->exts[e];
+    r->list_prev = 0;
+    r->list_next = *head;
+    if( *head )
+        tree->exts[*head].list_prev = (uint16_t)e;
+    *head = (uint16_t)e;
+}
+
+static void
+uitree_ext_list_unlink(
+    struct UITree* tree,
+    uint16_t* head,
+    uint32_t e)
+{
+    struct UITreeComponentExt* r = &tree->exts[e];
+    if( r->list_prev )
+        tree->exts[r->list_prev].list_next = r->list_next;
+    else
+    {
+        assert(*head == e);
+        *head = r->list_next;
+    }
+    if( r->list_next )
+        tree->exts[r->list_next].list_prev = r->list_prev;
+    r->list_prev = 0;
+    r->list_next = 0;
+}
+
+struct UITreeComponentExt*
+UITree_ExtMut(struct UITree* tree, int node)
+{
+    struct UITreeComponent* c = uitree_comp_at_mut(tree, node);
+    uint32_t e;
+
+    if( c->ext )
+    {
+        assert(tree->exts[c->ext].node == node);
+        return &tree->exts[c->ext];
+    }
+    /* A freed slot has no fields to write; a write here is a use after free. */
+    assert(!c->freed);
+    if( tree->ext_free_head )
+    {
+        e = tree->ext_free_head;
+        assert(tree->exts[e].node == -1);
+        uitree_ext_list_unlink(tree, &tree->ext_free_head, e);
+    }
+    else
+    {
+        if( tree->ext_count >= tree->ext_capacity )
+        {
+            uint32_t cap = tree->ext_capacity + (tree->ext_capacity >> 1) + 1;
+            if( cap > UITREE_EXT_MAX + 1u )
+                cap = UITREE_EXT_MAX + 1u;
+            /* 65,535 records is 65,535 live nodes carrying cold state. */
+            assert(tree->ext_count < cap);
+            struct UITreeComponentExt* grown =
+                ToriMem_Realloc(ToriMem_Ui(), tree->exts, cap * sizeof(struct UITreeComponentExt));
+            assert(grown);
+            tree->exts = grown;
+            tree->ext_capacity = cap;
+        }
+        e = tree->ext_count++;
+    }
+    uitree_ext_defaults(&tree->exts[e]);
+    tree->exts[e].node = node;
+    uitree_ext_list_push(tree, &tree->ext_use_head, e);
+    c->ext = (uint16_t)e;
+    tree->ext_live++;
+    return &tree->exts[e];
+}
+
+/* Give back the node's record, if it has one. Its heap must already be freed
+ * (uitree_component_free_owned). Exactly once per record: the node points at
+ * it, and the record names the node, until this. */
+static void
+uitree_ext_release(struct UITree* tree, int node)
+{
+    struct UITreeComponent* c = uitree_comp_at_mut(tree, node);
+    uint32_t const e = c->ext;
+
+    if( !e )
+        return;
+    assert(e < tree->ext_count);
+    assert(tree->exts[e].node == node);
+    uitree_ext_list_unlink(tree, &tree->ext_use_head, e);
+    tree->exts[e].node = -1;
+    uitree_ext_list_push(tree, &tree->ext_free_head, e);
+    assert(tree->ext_live > 0);
+    tree->ext_live--;
+    c->ext = 0;
+}
+
+/* The node slots' two intrusive lists, through list_prev / list_next; -1 ends
+ * a list. The live list keeps a tail so it stays in push order. */
+static void
+uitree_slot_live_link(struct UITree* tree, int32_t idx)
+{
+    struct UITreeComponent* c = &tree->components[idx];
+    c->list_prev = tree->live_tail;
+    c->list_next = -1;
+    if( tree->live_tail >= 0 )
+        tree->components[tree->live_tail].list_next = idx;
+    else
+        tree->live_head = idx;
+    tree->live_tail = idx;
+    tree->live_count++;
+}
+
+static void
+uitree_slot_live_unlink(struct UITree* tree, int32_t idx)
+{
+    struct UITreeComponent* c = &tree->components[idx];
+    if( c->list_prev >= 0 )
+        tree->components[c->list_prev].list_next = c->list_next;
+    else
+    {
+        assert(tree->live_head == idx);
+        tree->live_head = c->list_next;
+    }
+    if( c->list_next >= 0 )
+        tree->components[c->list_next].list_prev = c->list_prev;
+    else
+    {
+        assert(tree->live_tail == idx);
+        tree->live_tail = c->list_prev;
+    }
+    c->list_prev = -1;
+    c->list_next = -1;
+    assert(tree->live_count > 0);
+    tree->live_count--;
+}
+
+static void
+uitree_slot_free_push(struct UITree* tree, int32_t idx)
+{
+    struct UITreeComponent* c = &tree->components[idx];
+    c->list_prev = -1;
+    c->list_next = tree->free_head;
+    if( tree->free_head >= 0 )
+        tree->components[tree->free_head].list_prev = idx;
+    tree->free_head = idx;
+}
+
+static void
+uitree_slot_free_unlink(struct UITree* tree, int32_t idx)
+{
+    struct UITreeComponent* c = &tree->components[idx];
+    assert(c->freed);
+    if( c->list_prev >= 0 )
+        tree->components[c->list_prev].list_next = c->list_next;
+    else
+    {
+        assert(tree->free_head == idx);
+        tree->free_head = c->list_next;
+    }
+    if( c->list_next >= 0 )
+        tree->components[c->list_next].list_prev = c->list_prev;
+    c->list_prev = -1;
+    c->list_next = -1;
+}
+
 struct UITree*
 UITree_New(uint32_t hint)
 {
@@ -1787,9 +2048,12 @@ UITree_New(uint32_t hint)
     tree->root_index = -1;
     tree->last_root_index = -1;
     tree->free_head = -1;
+    tree->live_head = -1;
+    tree->live_tail = -1;
     tree->world_index = -1;
     tree->worldmap_index = -1;
     tree->entity_overlay_index = -1;
+    uitree_ext_init(tree);
     static _Atomic uint64_t next_tree_instance = 1;
     tree->instance_id = atomic_fetch_add(&next_tree_instance, 1);
     if( !tree->instance_id ) abort(); /* Never recycle identity, even on overflow. */
@@ -2062,6 +2326,34 @@ uitree_text_free(struct UITree* tree, char* text)
         ToriMem_Free(ToriMem_Ui(), text);
 }
 
+/* Free a node's CS1 value scripts and comparators (on its ext record) and
+ * zero their counts. The caller keeps UITree::cs1_script_nodes. */
+static void
+uitree_behavior_scripts_free(struct UITree* tree, int c)
+{
+    assert(tree);
+    int const scripts_count = UITree_CompScriptsCount(tree, c);
+    UITree_CompSetScriptsCount(tree, c, 0);
+    if( !uitree_comp_at(tree, c)->ext )
+        return;
+    struct UITreeComponentExt* b = UITree_ExtMut(tree, c);
+    if( b->scripts )
+    {
+        for( int s = 0; s < scripts_count; s++ )
+            ToriMem_Free(ToriMem_Ui(), b->scripts[s]);
+        ToriMem_Free(ToriMem_Ui(), b->scripts);
+        b->scripts = NULL;
+    }
+    ToriMem_Free(ToriMem_Ui(), b->scripts_lengths);
+    b->scripts_lengths = NULL;
+    ToriMem_Free(ToriMem_Ui(), b->script_comparator);
+    b->script_comparator = NULL;
+    ToriMem_Free(ToriMem_Ui(), b->script_operand);
+    b->script_operand = NULL;
+    b->comparator_count = 0;
+    b->script_kind = 0;
+}
+
 static void
 uitree_component_free_owned(struct UITree* tree, int c)
 {
@@ -2141,21 +2433,7 @@ uitree_component_free_owned(struct UITree* tree, int c)
     UITree_CompSetParams(tree, c, NULL);
     UITree_CompSetParamsCount(tree, c, 0);
     UITree_CompSetParamsCapacity(tree, c, 0);
-    struct UITreeBehavior* b = UITree_CompBehaviorMut(tree, c);
-    if( b->scripts )
-    {
-        for( int s = 0; s < b->scripts_count; s++ )
-            ToriMem_Free(ToriMem_Ui(), b->scripts[s]);
-        ToriMem_Free(ToriMem_Ui(), b->scripts);
-        b->scripts = NULL;
-    }
-    ToriMem_Free(ToriMem_Ui(), b->scripts_lengths);
-    b->scripts_lengths = NULL;
-    ToriMem_Free(ToriMem_Ui(), b->script_comparator);
-    b->script_comparator = NULL;
-    ToriMem_Free(ToriMem_Ui(), b->script_operand);
-    b->script_operand = NULL;
-    b->scripts_count = 0;
+    uitree_behavior_scripts_free(tree, c);
     /* Both runs, and the submenu block -- see ui/uitree_component_options.h. */
     UITree_MenuOptionsRelease(tree, c);
     UITree_MenuSubmenuFree(tree, c);
@@ -2201,6 +2479,9 @@ uitree_reclaim_subtree(
     /* Must read the id, so before the memset clears it. */
     uitree_id_index_note_removed(tree, idx);
     uitree_component_free_owned(tree, idx);
+    /* The ext record goes back with the node, in the same step. */
+    uitree_ext_release(tree, idx);
+    uitree_slot_live_unlink(tree, idx);
     memset(uitree_comp_at_mut(tree, idx), 0, sizeof(struct UITreeComponent));
     UITree_CompSetParent(tree, idx, -1);
     UITree_CompSetFirstChild(tree, idx, -1);
@@ -2210,8 +2491,7 @@ uitree_reclaim_subtree(
     UITree_CompSetComponentId(tree, idx, -1);
     UITree_CompSetItemId(tree, idx, UITREE_NO_OBJ);
     UITree_CompSetFreed(tree, idx, 1);
-    UITree_CompSetFreeNext(tree, idx, tree->free_head);
-    tree->free_head = idx;
+    uitree_slot_free_push(tree, idx);
     /* The id_generation bump lives in uitree_id_index_note_removed above, which
      * needs the id this memset has now cleared. */
 }
@@ -2284,8 +2564,8 @@ UITree_Free(struct UITree* tree)
 {
     assert(tree);
 
-    /* tree-walk-exempt: teardown */
-    for( uint32_t i = 0; i < tree->component_count; i++ )
+    /* The live list, not the array: a freed slot owns nothing. */
+    for( int32_t i = UITree_LiveFirst(tree); i >= 0; i = UITree_LiveNext(tree, i) )
         uitree_component_free_owned(tree, i);
     UITreeRuns_Release(&tree->runs);
     UITreeBlockPool_Drain(&tree->hooks_pool);
@@ -2309,6 +2589,7 @@ UITree_Free(struct UITree* tree)
     uitree_all_sets_free(tree);
     UITree_FrameForget(tree);
     ToriMem_Free(ToriMem_Ui(), tree->components);
+    ToriMem_Free(ToriMem_Ui(), tree->exts);
     if( tree->geometry_audit )
     {
         ToriMem_Free(ToriMem_Ui(), tree->geometry_audit->records);
@@ -2326,8 +2607,7 @@ UITree_CheckpointFreeContents(struct UITree* tree)
 {
     assert(tree);
 
-    /* tree-walk-exempt: session checkpoint teardown, never per frame */
-    for( uint32_t i = 0; i < tree->component_count; i++ )
+    for( int32_t i = UITree_LiveFirst(tree); i >= 0; i = UITree_LiveNext(tree, i) )
         uitree_component_free_owned(tree, i);
     UITreeRuns_Release(&tree->runs);
     UITreeBlockPool_Drain(&tree->hooks_pool);
@@ -2350,6 +2630,17 @@ UITree_CheckpointFreeContents(struct UITree* tree)
     tree->components = NULL;
     tree->component_count = 0;
     tree->component_capacity = 0;
+    ToriMem_Free(ToriMem_Ui(), tree->exts);
+    tree->exts = NULL;
+    tree->ext_count = 0;
+    tree->ext_capacity = 0;
+    tree->ext_live = 0;
+    tree->ext_free_head = 0;
+    tree->ext_use_head = 0;
+    tree->live_head = -1;
+    tree->live_tail = -1;
+    tree->live_count = 0;
+    tree->free_head = -1;
     tree->id_index_keys = NULL;
     tree->id_index_vals = NULL;
     tree->id_index_cap = 0;
@@ -2510,6 +2801,105 @@ uitree_clear(
      * there is nothing left to restore, and the frame's provider is asked
      * again once the new tree is baked. */
     UITree_FrameForget(tree);
+    UITree_Trim(tree);
+}
+
+/* Grow-only would keep, for the life of the process, the largest number of
+ * nodes and records ever open at once; these bound both arrays by what is open
+ * now. Below half full, an array is cut to one and a half times its use. */
+#define UITREE_TRIM_MIN_CAPACITY 16u
+
+static uint32_t
+uitree_trim_target(uint32_t used)
+{
+    uint32_t const target = used + (used >> 1) + 1u;
+    return target < UITREE_TRIM_MIN_CAPACITY ? UITREE_TRIM_MIN_CAPACITY : target;
+}
+
+void
+UITree_Trim(struct UITree* tree)
+{
+    uint32_t n;
+
+    assert(tree);
+
+    /* The main array. A live node keeps its index: an index is what the id
+     * map, the mount records, every NodeRef, a plugin binding and the app's
+     * held hits name it by, so live nodes are never moved. What goes is the
+     * run of freed slots past the last live one, each taken off the free
+     * list (doubly linked for this). Only those slots are visited. */
+    n = tree->component_count;
+    while( n > 0 && tree->components[n - 1].freed )
+    {
+        uitree_slot_free_unlink(tree, (int32_t)(n - 1));
+        n--;
+    }
+    if( n != tree->component_count )
+    {
+        tree->component_count = n;
+        /* Everything keyed on the count or the topology recomputes; a held
+         * index past the new count reads as gone (every resolver bounds it
+         * by component_count before it reads the slot). */
+        tree->generation++;
+        tree->canvas_candidates_valid = 0;
+        tree->timer_walk_order_stale = 1;
+        tree->layout_order_valid = 0;
+    }
+    if( tree->component_capacity > UITREE_TRIM_MIN_CAPACITY && n < tree->component_capacity / 2u )
+    {
+        uint32_t const cap = uitree_trim_target(n);
+        struct UITreeComponent* shrunk =
+            ToriMem_Realloc(ToriMem_Ui(), tree->components, (size_t)cap * sizeof(struct UITreeComponent));
+        assert(shrunk);
+        tree->components = shrunk;
+        tree->component_capacity = cap;
+    }
+    /* The live sets' slot-indexed arrays were sized to the old capacity; a
+     * group's bucket outlives its group, so its arrays go once it is empty. */
+    uitree_all_sets_trim(tree);
+
+    /* The ext array. A record is named by exactly one node, so it can move:
+     * the top record, if free, comes off the free list; if live, it moves
+     * into the free record at the free list's head, its use-list neighbours
+     * and its node following. Until every record below the top is live. */
+    while( tree->ext_count > 1u + tree->ext_live )
+    {
+        uint32_t const top = tree->ext_count - 1u;
+        struct UITreeComponentExt const* r = &tree->exts[top];
+        if( r->node < 0 )
+        {
+            uitree_ext_list_unlink(tree, &tree->ext_free_head, top);
+            tree->ext_count--;
+            continue;
+        }
+        uint32_t const to = tree->ext_free_head;
+        assert(to > 0);
+        assert(to < top);
+        uitree_ext_list_unlink(tree, &tree->ext_free_head, to);
+        tree->exts[to] = *r;
+        struct UITreeComponentExt const* moved = &tree->exts[to];
+        if( moved->list_prev )
+            tree->exts[moved->list_prev].list_next = (uint16_t)to;
+        else
+        {
+            assert(tree->ext_use_head == top);
+            tree->ext_use_head = (uint16_t)to;
+        }
+        if( moved->list_next )
+            tree->exts[moved->list_next].list_prev = (uint16_t)to;
+        assert(tree->components[moved->node].ext == top);
+        tree->components[moved->node].ext = (uint16_t)to;
+        tree->ext_count--;
+    }
+    if( tree->ext_capacity > UITREE_TRIM_MIN_CAPACITY && tree->ext_count < tree->ext_capacity / 2u )
+    {
+        uint32_t const cap = uitree_trim_target(tree->ext_count);
+        struct UITreeComponentExt* shrunk =
+            ToriMem_Realloc(ToriMem_Ui(), tree->exts, (size_t)cap * sizeof(struct UITreeComponentExt));
+        assert(shrunk);
+        tree->exts = shrunk;
+        tree->ext_capacity = cap;
+    }
 }
 
 void
@@ -3364,41 +3754,31 @@ UITree_SetBehavior(
     int c = idx;
     if( UITree_CompFreed(tree, c) )
         return;
-    struct UITreeBehavior* dst = UITree_CompBehaviorMut(tree, c);
-    int old_client_code = dst->client_code;
-    uint8_t const old_hide = dst->hide;
+    int const old_client_code = UITree_CompClientCode(tree, c);
+    uint8_t const old_hide = UITree_CompHide(tree, c);
 
-    if( dst->scripts )
-    {
-        for( int s = 0; s < dst->scripts_count; s++ )
-            ToriMem_Free(ToriMem_Ui(), dst->scripts[s]);
-        ToriMem_Free(ToriMem_Ui(), dst->scripts);
-    }
-    ToriMem_Free(ToriMem_Ui(), dst->scripts_lengths);
-    ToriMem_Free(ToriMem_Ui(), dst->script_comparator);
-    ToriMem_Free(ToriMem_Ui(), dst->script_operand);
-    if( dst->scripts_count > 0 )
+    if( UITree_CompScriptsCount(tree, c) > 0 )
         uitree_cs1_script_nodes_drop(tree);
-    memset(dst, 0, sizeof(*dst));
+    uitree_behavior_scripts_free(tree, c);
 
-    dst->hide = src->hide;
-    dst->button_type = src->button_type;
-    dst->client_code = src->client_code;
-    dst->click_mask = src->click_mask;
-    dst->target_mask = src->target_mask;
-    dst->over_layer_id = src->over_layer_id;
-    dst->over_color = src->over_color;
-    dst->active_color = src->active_color;
-    dst->active_over_color = src->active_over_color;
-    dst->scripts_count = src->scripts_count;
-    dst->comparator_count = src->comparator_count;
-    dst->script_kind = src->script_kind;
-    if( dst->scripts_count > 0 )
+    UITree_CompSetHide(tree, c, src->hide);
+    UITree_CompSetButtonType(tree, c, src->button_type);
+    UITree_CompSetClientCode(tree, c, src->client_code);
+    UITree_CompSetClickMask(tree, c, src->click_mask);
+    UITree_CompSetTargetMask(tree, c, src->target_mask);
+    UITree_CompSetOverLayerId(tree, c, src->over_layer_id);
+    UITree_CompSetOverColor(tree, c, src->over_color);
+    UITree_CompSetActiveColor(tree, c, src->active_color);
+    UITree_CompSetActiveOverColor(tree, c, src->active_over_color);
+    UITree_CompSetScriptsCount(tree, c, src->scripts_count);
+    UITree_CompSetComparatorCount(tree, c, src->comparator_count);
+    UITree_CompSetScriptKind(tree, c, src->script_kind);
+    if( src->scripts_count > 0 )
         tree->cs1_script_nodes++;
 
-    if( (old_client_code > 0) != (dst->client_code > 0) )
+    if( (old_client_code > 0) != (src->client_code > 0) )
     {
-        if( dst->client_code > 0 )
+        if( src->client_code > 0 )
             UITreeNodeSet_Add(&tree->client_code, idx);
         else
             UITreeNodeSet_Remove(&tree->client_code, idx);
@@ -3410,10 +3790,11 @@ UITree_SetBehavior(
             tree,
             idx,
             UITREE_IMPACT_EMIT_SELF |
-                (old_hide != dst->hide ? UITREE_IMPACT_REACHABILITY : 0));
+                (old_hide != src->hide ? UITREE_IMPACT_REACHABILITY : 0));
         return;
     }
 
+    struct UITreeComponentExt* dst = UITree_ExtMut(tree, c);
     dst->scripts = ToriMem_Calloc(ToriMem_Ui(), (size_t)src->scripts_count, sizeof(int*));
     dst->scripts_lengths = ToriMem_Calloc(ToriMem_Ui(), (size_t)src->scripts_count, sizeof(int));
     assert(dst->scripts);
@@ -3460,7 +3841,7 @@ UITree_SetBehavior(
         tree,
         idx,
         UITREE_IMPACT_EMIT_SELF |
-            (old_hide != dst->hide ? UITREE_IMPACT_REACHABILITY : 0));
+            (old_hide != src->hide ? UITREE_IMPACT_REACHABILITY : 0));
 }
 
 int32_t
@@ -3521,6 +3902,8 @@ UITree_Push(
     if( spec->has_position )
     {
         *UITree_CompPositionMut(tree, idx) = spec->position;
+        UITree_CompSetAnchorX(tree, idx, spec->anchor_x);
+        UITree_CompSetAnchorY(tree, idx, spec->anchor_y);
         UITree_CompSetLayoutResolved(tree, idx, 0);
         UITree_CompSetAbsX(tree, idx, 0);
         UITree_CompSetAbsY(tree, idx, 0);
@@ -3934,6 +4317,8 @@ UITree_ClearChildren(
     uitree_topo_bump(tree, __LINE__);
     tree->canvas_candidates_valid = 0;
     tree->generation++;
+    /* Emptying a slot is closing the interface that was in it. */
+    UITree_Trim(tree);
 }
 
 /* Sibling steps beyond which a lookup pays for the parent's key->child map.
@@ -4294,6 +4679,7 @@ UITree_CcCopy(
     /* Copy the payload out before any push/reclaim: both can move or free the
      * components array. Owned strings are re-duplicated below, never shared. */
     struct UITreeComponent const src = tree->components[src_idx];
+    struct UITreeComponentExt const srcx = *uitree_ext_at(tree, src_idx);
 
     int const iface_id = parent_component_id >= 0 ? (parent_component_id >> 16) : 0;
 
@@ -4322,6 +4708,9 @@ UITree_CcCopy(
      * installing an independently owned payload; identity/topology stay new. */
     uitree_component_free_owned(tree, dst);
     uitree_comp_at_mut(tree, dst)->u = src.u;
+    /* Derived per node, never copied. */
+    if( src.type == UIELEM_RS_MODEL )
+        UITree_CompRsModelMut(tree, dst)->model_render_cache = NULL;
     if( src.type == UIELEM_RS_TEXT )
     {
         /* Push allocated nothing for text (spec carried none); own fresh copies. */
@@ -4353,23 +4742,41 @@ UITree_CcCopy(
     /* Native state copies independently of the source's placement, claims,
      * focus, mount bookkeeping, derived indexes and active gesture. Those
      * remain the freshly allocated destination's values. */
-    UITree_SetBehavior(tree, idx, &src.behavior);
+    struct UITreeBehavior const src_behavior = {
+        .hide = src.hide,
+        .script_kind = srcx.script_kind,
+        .scripts_count = src.scripts_count,
+        .scripts = srcx.scripts,
+        .scripts_lengths = srcx.scripts_lengths,
+        .comparator_count = srcx.comparator_count,
+        .script_comparator = srcx.script_comparator,
+        .script_operand = srcx.script_operand,
+        .button_type = src.button_type,
+        .client_code = src.client_code,
+        .click_mask = src.click_mask,
+        .target_mask = srcx.target_mask,
+        .over_layer_id = src.over_layer_id,
+        .over_color = src.over_color,
+        .active_color = src.active_color,
+        .active_over_color = src.active_over_color,
+    };
+    UITree_SetBehavior(tree, idx, &src_behavior);
     UITree_CompSetNativeHide(tree, dst, src.native_hide);
     UITree_CompSetColour(tree, dst, src.colour);
-    UITree_CompSetFillColour(tree, dst, src.fill_colour);
-    UITree_CompSetDataText(tree, dst, src.data_text ? ToriMem_Strdup(ToriMem_Ui(), src.data_text) : NULL);
+    UITree_CompSetFillColour(tree, dst, srcx.fill_colour);
+    UITree_CompSetDataText(tree, dst, srcx.data_text ? ToriMem_Strdup(ToriMem_Ui(), srcx.data_text) : NULL);
     UITree_CompSetCs1Active(tree, dst, src.cs1_active);
-    memcpy(UITree_CompCs1ValuesMut(tree, dst), src.cs1_values, sizeof(src.cs1_values));
+    memcpy(UITree_CompCs1ValuesMut(tree, dst), srcx.cs1_values, sizeof(srcx.cs1_values));
     UITree_CompSetScrollX(tree, dst, src.scroll_x);
     UITree_CompSetScrollY(tree, dst, src.scroll_y);
-    UITree_CompSetTransBot(tree, dst, src.trans_bot);
-    UITree_CompSetHotkeyEffects(tree, dst, src.hotkey_effects);
-    UITree_CompSetDragRenderAreaUid(tree, dst, src.drag_render_area_uid);
-    UITree_CompSetDragRenderAreaChildIndex(tree, dst, src.drag_render_area_child_index);
+    UITree_CompSetTransBot(tree, dst, srcx.trans_bot);
+    UITree_CompSetHotkeyEffects(tree, dst, srcx.hotkey_effects);
+    UITree_CompSetDragRenderAreaUid(tree, dst, srcx.drag_render_area_uid);
+    UITree_CompSetDragRenderAreaChildIndex(tree, dst, srcx.drag_render_area_child_index);
     UITree_CompSetItemNumMode(tree, dst, src.item_num_mode);
-    for( int i = 0; i < src.params_count; ++i )
+    for( int i = 0; i < srcx.params_count; ++i )
     {
-        struct UITreeComponentParam const* param = &src.params[i];
+        struct UITreeComponentParam const* param = &srcx.params[i];
         if( !UITree_ApplyComponentParam(tree, UITree_CompComponentId(tree, dst), param->id, param->value,
                                        param->str) )
             abort();
@@ -4378,17 +4785,17 @@ UITree_CcCopy(
     UITree_CompSetTrans(tree, dst, src.trans);
     UITree_CompSetIf3(tree, dst, src.if3);
     UITree_CompSetNoClickThrough(tree, dst, src.no_click_through);
-    UITree_CompSetDraggable(tree, dst, src.draggable);
-    UITree_CompSetDragBehavior(tree, dst, src.drag_behavior);
-    UITree_CompSetDragDeadZone(tree, dst, src.drag_dead_zone);
-    UITree_CompSetDragDeadTime(tree, dst, src.drag_dead_time);
-    UITree_CompSetModelTransparent(tree, dst, src.model_transparent);
+    UITree_CompSetDraggable(tree, dst, srcx.draggable);
+    UITree_CompSetDragBehavior(tree, dst, srcx.drag_behavior);
+    UITree_CompSetDragDeadZone(tree, dst, srcx.drag_dead_zone);
+    UITree_CompSetDragDeadTime(tree, dst, srcx.drag_dead_time);
+    UITree_CompSetModelTransparent(tree, dst, srcx.model_transparent);
     UITree_CompSetItemId(tree, dst, src.item_id);
     UITree_CompSetItemCount(tree, dst, src.item_count);
     UITree_CompSetItemSceneId(tree, dst, src.item_scene_id);
     UITree_CompSetItemAtlasIndex(tree, dst, src.item_atlas_index);
-    UITree_CompSetTargetPriority(tree, dst, src.target_priority);
-    UITree_CompSetForceLeftClick(tree, dst, src.force_left_click);
+    UITree_CompSetTargetPriority(tree, dst, srcx.target_priority);
+    UITree_CompSetForceLeftClick(tree, dst, srcx.force_left_click);
     *UITree_CompPositionMut(tree, dst) = src.position;
     /* The copy hangs off a different parent than the template row, so the box
      * that came with `position` is not its box — the resolve treats a set flag
@@ -4399,9 +4806,9 @@ UITree_CcCopy(
      * template row with no menu options copies as none -- dst was just pushed,
      * so it has none yet. */
     UITree_MenuOptionsCopy(tree, dst, src_idx);
-    if( src.menu_submenus )
+    if( srcx.menu_submenus )
     {
-        UITree_CompSetMenuSubmenus(tree, dst, ToriMem_Memdup(ToriMem_Ui(), src.menu_submenus, sizeof(*src.menu_submenus)));
+        UITree_CompSetMenuSubmenus(tree, dst, ToriMem_Memdup(ToriMem_Ui(), srcx.menu_submenus, sizeof(*srcx.menu_submenus)));
         assert(UITree_CompMenuSubmenus(tree, dst));
     }
     /* Deep for the same reason as the submenu block above: the hook block is
@@ -7998,6 +8405,7 @@ UITree_ReclaimInterfaceGroup(
     ToriMem_Free(ToriMem_Ui(), heap_roots);
     tree->canvas_candidates_valid = 0;
     tree->generation++;
+    UITree_Trim(tree);
 }
 
 void

@@ -15,14 +15,15 @@
 static int
 button_varp_id(struct UITree const* tree, int c)
 {
-    struct UITreeBehavior const* b = UITree_CompBehavior(tree, c);
-    if( b->scripts_count <= 0 || !b->scripts || !b->scripts[0] )
+    int* const* const scripts = UITree_CompScripts(tree, c);
+    int const* const lengths = UITree_CompScriptsLengths(tree, c);
+    if( UITree_CompScriptsCount(tree, c) <= 0 || !scripts || !scripts[0] )
         return -1;
-    if( !b->scripts_lengths || b->scripts_lengths[0] < 2 )
+    if( !lengths || lengths[0] < 2 )
         return -1;
-    if( b->scripts[0][0] != 5 )
+    if( scripts[0][0] != 5 )
         return -1;
-    return b->scripts[0][1];
+    return scripts[0][1];
 }
 
 static void

@@ -175,8 +175,6 @@ apply_layout_position(
         pos->width = op->width;
         pos->height = op->height;
     }
-    pos->anchor_x = op->anchor_x;
-    pos->anchor_y = op->anchor_y;
 
     /* Independent of which placement branch ran above: clearing a safe area is
      * a rule about the resolved box, and a row states it the same way whether
@@ -705,6 +703,8 @@ push_builtin_op(
         spec.component_id = TORIRS_REVCONFIG_ID_BASE + builder->authored_id_next++;
     apply_layout_position(op, &spec.position);
     spec.has_position = 1;
+    spec.anchor_x = op->anchor_x;
+    spec.anchor_y = op->anchor_y;
     spec.slot_tag = (uint8_t)slot_tag_from_string(op->slot);
     if( op->role[0] != '\0' && builder->roles )
     {

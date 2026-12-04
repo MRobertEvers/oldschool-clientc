@@ -73,7 +73,9 @@ vc_run(uint32_t seed, int check_every, int steps)
     {
         int op = vc_range(&rng, 0, 99);
         int32_t node = live[vc_range(&rng, 0, live_count - 1)];
-        if( UITree_CompFreed(t, node) )
+        /* A held index is bounded by the count before its slot is read: a
+         * close gives the freed tail back (UITree_Trim). */
+        if( (uint32_t)node >= t->component_count || UITree_CompFreed(t, node) )
             continue;
         if( op < 35 && live_count < 512 )
         {
@@ -99,7 +101,7 @@ vc_run(uint32_t seed, int check_every, int steps)
         else if( op < 92 )
         {
             int32_t target = vc_range(&rng, 0, 4) == 0 ? -1 : live[vc_range(&rng, 0, live_count - 1)];
-            if( target < 0 || !UITree_CompFreed(t, target) )
+            if( target < 0 || ((uint32_t)target < t->component_count && !UITree_CompFreed(t, target)) )
                 (void)UITree_Reparent(t, node, target);
         }
         else if( op < 94 )

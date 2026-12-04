@@ -18,15 +18,13 @@
 
 /* --- one node ------------------------------------------------------------- */
 
-/* `dst` is a byte copy of `src`; give it its own heap. */
+/* `dst` is a byte copy of `src`'s main record; give it its own heap. */
 static void
 ckpt_node_dup_heap(
     struct UITreeComponent* dst,
     struct UITreeComponent const* src)
 {
     struct ToriMem_Group* g = ToriMem_Ui();
-    struct UITreeBehavior* b = &dst->behavior;
-    struct UITreeBehavior const* sb = &src->behavior;
 
     if( src->freed )
         return;
@@ -36,21 +34,7 @@ ckpt_node_dup_heap(
     dst->visible_child_count = 0;
     dst->visible_child_capacity = 0;
     dst->visible_children_valid = 0;
-    dst->model_render_cache = NULL;
-    dst->child_key_index =
-        Ckpt_Dup(g, src->child_key_index, (size_t)src->child_key_index_cap * sizeof(int32_t));
-
-    dst->data_text = Ckpt_StrDup(g, src->data_text);
-    dst->plugin_key = Ckpt_StrDup(g, src->plugin_key);
-    dst->widget_geometry = UITree_CheckpointGeometryDup(src->widget_geometry);
-
-    dst->params = Ckpt_Dup(g, src->params, (size_t)src->params_capacity * sizeof(src->params[0]));
-    for( int i = 0; i < src->params_count; i++ )
-        dst->params[i].str = Ckpt_StrDup(g, src->params[i].str);
-
-    /* menu_options and op_keys are handles into the tree's arena, which the
-     * tree copy copies whole (ckpt_tree_dup). */
-    dst->menu_submenus = Ckpt_Dup(g, src->menu_submenus, sizeof(*src->menu_submenus));
+    dst->runtime_hooks = NULL;
     if( src->runtime_hooks )
     {
         dst->runtime_hooks = UITree_HooksBlockNew();
@@ -58,27 +42,15 @@ ckpt_node_dup_heap(
         UITree_HooksBlockCopy(dst->runtime_hooks, src->runtime_hooks);
     }
 
-    if( sb->scripts )
-    {
-        b->scripts = ToriMem_Calloc(g, (size_t)(sb->scripts_count > 0 ? sb->scripts_count : 1), sizeof(int*));
-        assert(b->scripts);
-        for( int s = 0; s < sb->scripts_count; s++ )
-        {
-            int const len = sb->scripts_lengths ? sb->scripts_lengths[s] : 0;
-
-            b->scripts[s] = len > 0 ? Ckpt_Dup(g, sb->scripts[s], (size_t)len * sizeof(int)) : NULL;
-        }
-    }
-    b->scripts_lengths = Ckpt_Dup(g, sb->scripts_lengths, (size_t)sb->scripts_count * sizeof(int));
-    b->script_comparator = Ckpt_Dup(g, sb->script_comparator, (size_t)sb->comparator_count * sizeof(int));
-    b->script_operand = Ckpt_Dup(g, sb->script_operand, (size_t)sb->comparator_count * sizeof(int));
-
     /* The union members that own heap -- the same list uitree.c frees. */
     switch( src->type )
     {
     case UIELEM_RS_TEXT:
         dst->u.rs_text.text = Ckpt_StrDup(g, src->u.rs_text.text);
         dst->u.rs_text.text_active = Ckpt_StrDup(g, src->u.rs_text.text_active);
+        break;
+    case UIELEM_RS_MODEL:
+        dst->u.rs_model.model_render_cache = NULL;
         break;
     case UIELEM_RS_INV:
         dst->u.rs_inv.slots = Ckpt_Dup(g, src->u.rs_inv.slots, sizeof(*src->u.rs_inv.slots));
@@ -100,6 +72,49 @@ ckpt_node_dup_heap(
     }
 }
 
+/* `dst` is a byte copy of `src`, the ext record of a node with
+ * `scripts_count` CS1 scripts; give it its own heap. */
+static void
+ckpt_ext_dup_heap(
+    struct UITreeComponentExt* dst,
+    struct UITreeComponentExt const* src,
+    int scripts_count)
+{
+    struct ToriMem_Group* g = ToriMem_Ui();
+
+    if( src->node < 0 )
+        return;
+    dst->child_key_index =
+        Ckpt_Dup(g, src->child_key_index, (size_t)src->child_key_index_cap * sizeof(int32_t));
+    dst->data_text = Ckpt_StrDup(g, src->data_text);
+    dst->plugin_key = Ckpt_StrDup(g, src->plugin_key);
+    dst->widget_geometry = UITree_CheckpointGeometryDup(src->widget_geometry);
+
+    dst->params = Ckpt_Dup(g, src->params, (size_t)src->params_capacity * sizeof(src->params[0]));
+    for( int i = 0; i < src->params_count; i++ )
+        dst->params[i].str = Ckpt_StrDup(g, src->params[i].str);
+
+    /* menu_options and op_keys are handles into the tree's arena, which the
+     * tree copy copies whole (ckpt_tree_dup). */
+    dst->menu_submenus = Ckpt_Dup(g, src->menu_submenus, sizeof(*src->menu_submenus));
+
+    dst->scripts = NULL;
+    if( src->scripts )
+    {
+        dst->scripts = ToriMem_Calloc(g, (size_t)(scripts_count > 0 ? scripts_count : 1), sizeof(int*));
+        assert(dst->scripts);
+        for( int s = 0; s < scripts_count; s++ )
+        {
+            int const len = src->scripts_lengths ? src->scripts_lengths[s] : 0;
+
+            dst->scripts[s] = len > 0 ? Ckpt_Dup(g, src->scripts[s], (size_t)len * sizeof(int)) : NULL;
+        }
+    }
+    dst->scripts_lengths = Ckpt_Dup(g, src->scripts_lengths, (size_t)scripts_count * sizeof(int));
+    dst->script_comparator = Ckpt_Dup(g, src->script_comparator, (size_t)src->comparator_count * sizeof(int));
+    dst->script_operand = Ckpt_Dup(g, src->script_operand, (size_t)src->comparator_count * sizeof(int));
+}
+
 static size_t
 ckpt_node_heap_bytes(struct UITreeComponent const* c)
 {
@@ -107,13 +122,6 @@ ckpt_node_heap_bytes(struct UITreeComponent const* c)
 
     if( c->freed )
         return 0;
-    bytes += (size_t)c->child_key_index_cap * sizeof(int32_t);
-    bytes += c->data_text ? strlen(c->data_text) + 1u : 0u;
-    bytes += c->plugin_key ? strlen(c->plugin_key) + 1u : 0u;
-    bytes += (size_t)c->params_capacity * sizeof(c->params[0]);
-    for( int i = 0; i < c->params_count; i++ )
-        bytes += c->params[i].str ? strlen(c->params[i].str) + 1u : 0u;
-    bytes += c->menu_submenus ? sizeof(*c->menu_submenus) : 0u;
     if( c->runtime_hooks )
     {
         bytes += sizeof(*c->runtime_hooks);
@@ -126,10 +134,6 @@ ckpt_node_heap_bytes(struct UITreeComponent const* c)
                 bytes += h->strv[s] ? strlen(h->strv[s]) + 1u : 0u;
         }
     }
-    bytes += (size_t)c->behavior.scripts_count * (sizeof(int*) + sizeof(int));
-    for( int s = 0; c->behavior.scripts && s < c->behavior.scripts_count; s++ )
-        bytes += c->behavior.scripts_lengths ? (size_t)c->behavior.scripts_lengths[s] * sizeof(int) : 0u;
-    bytes += (size_t)c->behavior.comparator_count * 2u * sizeof(int);
     if( c->type == UIELEM_RS_TEXT )
     {
         bytes += c->u.rs_text.text ? strlen(c->u.rs_text.text) + 1u : 0u;
@@ -137,6 +141,29 @@ ckpt_node_heap_bytes(struct UITreeComponent const* c)
     }
     if( c->type == UIELEM_RS_INV && c->u.rs_inv.slots )
         bytes += sizeof(*c->u.rs_inv.slots);
+    return bytes;
+}
+
+static size_t
+ckpt_ext_heap_bytes(
+    struct UITreeComponentExt const* e,
+    int scripts_count)
+{
+    size_t bytes = 0;
+
+    if( e->node < 0 )
+        return 0;
+    bytes += (size_t)e->child_key_index_cap * sizeof(int32_t);
+    bytes += e->data_text ? strlen(e->data_text) + 1u : 0u;
+    bytes += e->plugin_key ? strlen(e->plugin_key) + 1u : 0u;
+    bytes += (size_t)e->params_capacity * sizeof(e->params[0]);
+    for( int i = 0; i < e->params_count; i++ )
+        bytes += e->params[i].str ? strlen(e->params[i].str) + 1u : 0u;
+    bytes += e->menu_submenus ? sizeof(*e->menu_submenus) : 0u;
+    bytes += (size_t)scripts_count * (sizeof(int*) + sizeof(int));
+    for( int s = 0; e->scripts && s < scripts_count; s++ )
+        bytes += e->scripts_lengths ? (size_t)e->scripts_lengths[s] * sizeof(int) : 0u;
+    bytes += (size_t)e->comparator_count * 2u * sizeof(int);
     return bytes;
 }
 
@@ -174,9 +201,14 @@ ckpt_tree_dup(
      * and a restored tree grows again on demand. */
     dst->components = Ckpt_Dup(g, src->components, (size_t)src->component_count * sizeof(src->components[0]));
     dst->component_capacity = src->component_count;
-    /* tree-walk-exempt: session checkpoint copy; taken every few hundred ticks, not per frame */
-    for( uint32_t i = 0; i < src->component_count; i++ )
+    for( int32_t i = UITree_LiveFirst(src); i >= 0; i = UITree_LiveNext(src, i) )
         ckpt_node_dup_heap(&dst->components[i], &src->components[i]);
+    /* The ext records keep their indices, so every node's `ext` stays good. */
+    dst->exts = Ckpt_Dup(g, src->exts, (size_t)src->ext_count * sizeof(src->exts[0]));
+    assert(dst->exts);
+    dst->ext_capacity = src->ext_count;
+    for( uint32_t e = src->ext_use_head; e; e = src->exts[e].list_next )
+        ckpt_ext_dup_heap(&dst->exts[e], &src->exts[e], src->components[src->exts[e].node].scripts_count);
 #define CKPT_SET_DUP(s) ckpt_set_dup(&dst->s);
     CKPT_TREE_SETS(CKPT_SET_DUP)
 #undef CKPT_SET_DUP
@@ -288,7 +320,7 @@ UITree_CheckpointRestore(
     tree->overlay_motion_tracking = live.overlay_motion_tracking;
     /* tree-walk-exempt: one pass after a restore, never per frame */
     for( uint32_t i = 0; i < tree->component_count; i++ )
-        tree->components[i].is_dirty = 1;
+        UITree_CompSetIsDirty(tree, (int)i, 1);
     UITree_LayoutInvalidate(tree);
     if( tree->geometry_audit )
         UITree_GeometryAuditCheck(tree, "checkpoint restore");
@@ -309,10 +341,12 @@ UITree_CheckpointBytes(struct UITree const* cp)
     size_t bytes;
 
     assert(cp);
-    bytes = sizeof(*cp) + (size_t)cp->component_count * sizeof(cp->components[0]);
-    /* tree-walk-exempt: a size report for the checkpoint, never per frame */
-    for( uint32_t i = 0; i < cp->component_count; i++ )
+    bytes = sizeof(*cp) + (size_t)cp->component_count * sizeof(cp->components[0]) +
+            (size_t)cp->ext_count * sizeof(cp->exts[0]);
+    for( int32_t i = UITree_LiveFirst(cp); i >= 0; i = UITree_LiveNext(cp, i) )
         bytes += ckpt_node_heap_bytes(&cp->components[i]);
+    for( uint32_t e = cp->ext_use_head; e; e = cp->exts[e].list_next )
+        bytes += ckpt_ext_heap_bytes(&cp->exts[e], cp->components[cp->exts[e].node].scripts_count);
 #define CKPT_SET_BYTES(s) bytes += ckpt_set_bytes(&cp->s);
     CKPT_TREE_SETS(CKPT_SET_BYTES)
 #undef CKPT_SET_BYTES
@@ -330,30 +364,32 @@ UITree_CheckpointBytes(struct UITree const* cp)
  * abs_* box and layout_resolved are the layout's. */
 #define CKPT_POSITION_FIELDS(F)                                                                    \
     F(position.kind) F(position.x) F(position.y) F(position.width) F(position.height)              \
-    F(position.relative_flags) F(position.anchor_x) F(position.anchor_y) F(position.left)          \
-    F(position.top) F(position.right) F(position.bottom) F(position.x_mode) F(position.y_mode)     \
-    F(position.width_mode) F(position.height_mode) F(position.aspect_w) F(position.aspect_h)       \
+    F(position.relative_flags) F(position.left) F(position.top) F(position.right)                  \
+    F(position.bottom) F(position.x_mode) F(position.y_mode) F(position.width_mode)                \
+    F(position.height_mode) F(position.aspect_w) F(position.aspect_h)                              \
     F(position.safe_area_source) F(position.safe_area_flags) F(position.safe_area_margin)
 
-/* Node fields compared by value. Left out: incarnation, the dirty marks, the
- * lookup caches (last_child_hint, child_key_*, visible_children*), the icon
- * handles (item_scene_id/atlas), the model render cache, the drag visual (the
- * pointer's), the frame binder's stamps (slot_tag, frame_member_plus1,
- * role_id), the layout's culling (screen_hidden, projection_hidden) and the
- * plugin op serial (a process clock). */
+/* Node fields compared by value, main record then ext record. Left out:
+ * incarnation, the dirty marks, the lookup caches (last_child_hint,
+ * child_key_*, visible_children*), the icon handles (item_scene_id/atlas),
+ * the model render cache, the drag visual (the pointer's), the frame binder's
+ * stamps (slot_tag, frame_member_plus1, role_id), the layout's culling
+ * (screen_hidden, projection_hidden), the plugin op serial (a process clock)
+ * and `ext` itself (an index, not state). list_prev / list_next are the live
+ * or free list the slot is on. */
 #define CKPT_NODE_FIELDS(F)                                                                        \
     F(type) F(parent) F(first_child) F(next_sibling) F(component_id) F(trans) F(if3) F(freed)      \
-    F(free_next) F(dynamic) F(dynamic_child_index) F(item_id) F(item_count) F(item_num_mode)       \
-    F(colour) F(fill_colour) F(no_click_through) F(draggable) F(drag_behavior) F(drag_dead_zone)   \
-    F(drag_dead_time) F(model_transparent) F(drag_render_area_uid)                                 \
-    F(drag_render_area_child_index) F(cs1_active) F(native_hide) F(mount_hidden) F(cs1_values)     \
-    F(target_priority) F(force_left_click) F(plugin_owner) F(plugin_canvas_pinned)                 \
-    F(plugin_canvas_x) F(plugin_canvas_y) F(widget_hidden) F(widget_text_outline)                  \
-    F(hotkey_effects) F(scroll_x) F(scroll_y) F(trans_bot) F(behavior.hide)                        \
-    F(behavior.script_kind) F(behavior.scripts_count) F(behavior.comparator_count)                 \
-    F(behavior.button_type) F(behavior.client_code) F(behavior.click_mask)                         \
-    F(behavior.target_mask) F(behavior.over_layer_id) F(behavior.over_color)                       \
-    F(behavior.active_color) F(behavior.active_over_color)
+    F(dynamic_child_index) F(list_prev) F(list_next) F(dynamic) F(item_id) F(item_count) F(item_num_mode) F(colour) F(no_click_through)     \
+    F(cs1_active) F(native_hide) F(mount_hidden) F(plugin_canvas_pinned) F(widget_hidden)          \
+    F(widget_text_outline) F(scroll_x) F(scroll_y) F(hide) F(scripts_count) F(button_type)         \
+    F(client_code) F(click_mask) F(over_layer_id) F(over_color) F(active_color)                    \
+    F(active_over_color)
+#define CKPT_EXT_FIELDS(F)                                                                         \
+    F(fill_colour) F(draggable) F(drag_behavior) F(drag_dead_zone) F(drag_dead_time)               \
+    F(model_transparent) F(drag_render_area_uid) F(drag_render_area_child_index) F(cs1_values)     \
+    F(target_priority) F(force_left_click) F(plugin_owner) F(plugin_canvas_x) F(plugin_canvas_y)   \
+    F(hotkey_effects) F(trans_bot) F(script_kind) F(comparator_count) F(target_mask) F(anchor_x)   \
+    F(anchor_y)
 
 static int
 ckpt_hooks_equal(
@@ -410,6 +446,7 @@ ckpt_union_equal(
         memcpy(&mb.u, &b->u, sizeof(mb.u));
         ma.u.rs_model.anim_frame = mb.u.rs_model.anim_frame = 0;
         ma.u.rs_model.anim_frame_cycle = mb.u.rs_model.anim_frame_cycle = 0;
+        ma.u.rs_model.model_render_cache = mb.u.rs_model.model_render_cache = NULL;
         return memcmp(&ma.u.rs_model, &mb.u.rs_model, sizeof(ma.u.rs_model)) == 0;
     }
     case UIELEM_RS_INV:
@@ -461,18 +498,20 @@ ckpt_node_equal(
     int world_placed,
     char const** field)
 {
-#define CKPT_NODE_CMP(f)                                                                           \
-    if( memcmp(&a->f, &b->f, sizeof(a->f)) != 0 )                                                 \
+    struct UITreeComponentExt const* const ea = &ta->exts[a->ext];
+    struct UITreeComponentExt const* const eb = &tb->exts[b->ext];
+#define CKPT_CMP(pa, pb, f)                                                                        \
+    if( memcmp(&pa->f, &pb->f, sizeof(pa->f)) != 0 )                                              \
     {                                                                                              \
         static char detail[96];                                                                    \
                                                                                                    \
-        if( sizeof(a->f) == sizeof(int) )                                                          \
+        if( sizeof(pa->f) == sizeof(int) )                                                         \
         {                                                                                          \
             int va;                                                                                \
             int vb;                                                                                \
                                                                                                    \
-            memcpy(&va, &a->f, sizeof(va));                                                        \
-            memcpy(&vb, &b->f, sizeof(vb));                                                        \
+            memcpy(&va, &pa->f, sizeof(va));                                                       \
+            memcpy(&vb, &pb->f, sizeof(vb));                                                       \
             snprintf(detail, sizeof(detail), "%s %d != %d", #f, va, vb);                           \
             *field = detail;                                                                       \
         }                                                                                          \
@@ -480,9 +519,12 @@ ckpt_node_equal(
             *field = #f;                                                                           \
         return 0;                                                                                  \
     }
+#define CKPT_NODE_CMP(f) CKPT_CMP(a, b, f)
+#define CKPT_EXT_CMP(f) CKPT_CMP(ea, eb, f)
     CKPT_NODE_FIELDS(CKPT_NODE_CMP)
     if( a->freed )
         return 1;
+    CKPT_EXT_FIELDS(CKPT_EXT_CMP)
     /* A scripted entity overlay's layer is placed every frame at its subject's
      * projected screen position (app_entity_overlay_layout): the world's, and
      * the camera's, not the session's. */
@@ -491,18 +533,20 @@ ckpt_node_equal(
         CKPT_POSITION_FIELDS(CKPT_NODE_CMP)
     }
 #undef CKPT_NODE_CMP
+#undef CKPT_EXT_CMP
+#undef CKPT_CMP
     *field = "data_text";
-    if( !Ckpt_StrEq(a->data_text, b->data_text) )
+    if( !Ckpt_StrEq(ea->data_text, eb->data_text) )
         return 0;
     *field = "plugin_key";
-    if( !Ckpt_StrEq(a->plugin_key, b->plugin_key) )
+    if( !Ckpt_StrEq(ea->plugin_key, eb->plugin_key) )
         return 0;
     *field = "params";
-    if( a->params_count != b->params_count )
+    if( ea->params_count != eb->params_count )
         return 0;
-    for( int i = 0; i < a->params_count; i++ )
-        if( a->params[i].id != b->params[i].id || a->params[i].value != b->params[i].value ||
-            !Ckpt_StrEq(a->params[i].str, b->params[i].str) )
+    for( int i = 0; i < ea->params_count; i++ )
+        if( ea->params[i].id != eb->params[i].id || ea->params[i].value != eb->params[i].value ||
+            !Ckpt_StrEq(ea->params[i].str, eb->params[i].str) )
             return 0;
     *field = "menu_options";
     if( !a->menu_options != !b->menu_options )
@@ -519,16 +563,16 @@ ckpt_node_equal(
             return 0;
     }
     *field = "menu_submenus";
-    if( !a->menu_submenus || !b->menu_submenus )
+    if( !ea->menu_submenus || !eb->menu_submenus )
     {
-        if( a->menu_submenus != b->menu_submenus )
+        if( ea->menu_submenus != eb->menu_submenus )
             return 0;
     }
     else
     {
         for( int op = 0; op < UITREE_SUBMENU_OP_SLOTS; op++ )
             for( int e = 0; e < UITREE_SUBMENU_ENTRY_SLOTS; e++ )
-                if( !UITree_StringEquals(&a->menu_submenus->ops[op][e], &b->menu_submenus->ops[op][e]) )
+                if( !UITree_StringEquals(&ea->menu_submenus->ops[op][e], &eb->menu_submenus->ops[op][e]) )
                     return 0;
     }
     *field = "op_keys";
@@ -546,29 +590,29 @@ ckpt_node_equal(
     if( !ckpt_hooks_equal(a->runtime_hooks, b->runtime_hooks, field) )
         return 0;
     *field = "behavior.scripts";
-    for( int s = 0; s < a->behavior.scripts_count; s++ )
+    for( int s = 0; s < a->scripts_count; s++ )
     {
-        int const la = a->behavior.scripts_lengths ? a->behavior.scripts_lengths[s] : 0;
-        int const lb = b->behavior.scripts_lengths ? b->behavior.scripts_lengths[s] : 0;
+        int const la = ea->scripts_lengths ? ea->scripts_lengths[s] : 0;
+        int const lb = eb->scripts_lengths ? eb->scripts_lengths[s] : 0;
 
         if( la != lb )
             return 0;
-        if( la > 0 && memcmp(a->behavior.scripts[s], b->behavior.scripts[s], (size_t)la * sizeof(int)) != 0 )
+        if( la > 0 && memcmp(ea->scripts[s], eb->scripts[s], (size_t)la * sizeof(int)) != 0 )
             return 0;
     }
     *field = "behavior.script_comparator";
-    if( a->behavior.comparator_count > 0 &&
-        ((!a->behavior.script_comparator) != (!b->behavior.script_comparator) ||
-         (!a->behavior.script_operand) != (!b->behavior.script_operand) ||
-         (a->behavior.script_comparator &&
-          memcmp(a->behavior.script_comparator, b->behavior.script_comparator,
-                 (size_t)a->behavior.comparator_count * sizeof(int)) != 0) ||
-         (a->behavior.script_operand &&
-          memcmp(a->behavior.script_operand, b->behavior.script_operand,
-                 (size_t)a->behavior.comparator_count * sizeof(int)) != 0)) )
+    if( ea->comparator_count > 0 &&
+        ((!ea->script_comparator) != (!eb->script_comparator) ||
+         (!ea->script_operand) != (!eb->script_operand) ||
+         (ea->script_comparator &&
+          memcmp(ea->script_comparator, eb->script_comparator,
+                 (size_t)ea->comparator_count * sizeof(int)) != 0) ||
+         (ea->script_operand &&
+          memcmp(ea->script_operand, eb->script_operand,
+                 (size_t)ea->comparator_count * sizeof(int)) != 0)) )
         return 0;
     *field = "widget_geometry";
-    if( !UITree_CheckpointGeometryEqual(a->widget_geometry, b->widget_geometry) )
+    if( !UITree_CheckpointGeometryEqual(ea->widget_geometry, eb->widget_geometry) )
         return 0;
     return ckpt_union_equal(a, b, field);
 }
@@ -585,6 +629,7 @@ UITree_CheckpointEqual(
     CKPT_EQ_INT(a, b, root_index, why, why_cap);
     CKPT_EQ_INT(a, b, last_root_index, why, why_cap);
     CKPT_EQ_INT(a, b, free_head, why, why_cap);
+    CKPT_EQ_INT(a, b, live_head, why, why_cap);
     CKPT_EQ_INT(a, b, cs1_script_nodes, why, why_cap);
     CKPT_EQ_INT(a, b, group_close_serial, why, why_cap);
     CKPT_EQ_INT(a, b, interface_parent_count, why, why_cap);

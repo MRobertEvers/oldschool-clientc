@@ -209,6 +209,12 @@ tree_with_dynamic_child(
 
     tree->components = calloc(2, sizeof(*tree->components));
     tree->component_count = 2;
+    /* Record 0, the shared defaults every node without a record of its own
+     * reads; the rest of the defaults are not read here. */
+    tree->exts = calloc(1, sizeof(*tree->exts));
+    tree->exts[0].node = -1;
+    tree->ext_count = 1;
+    tree->ext_capacity = 1;
 
     UITree_CompSetComponentId(tree, 0, container_com_id);
     UITree_CompSetParent(tree, 0, -1);
@@ -224,6 +230,7 @@ static void
 free_tree(struct UITree* tree)
 {
     free(tree->components);
+    free(tree->exts);
     free(tree);
 }
 
