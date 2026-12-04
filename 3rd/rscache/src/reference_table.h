@@ -138,6 +138,10 @@ struct RSCache_ReferenceTable
     int id_count;
     int* ids;
     struct RSCache_ReferenceTablePacked* packed;
+    /* Holders beyond the first (RSCache_ReferenceTableShare): 0 for a table
+     * with one owner, which every constructor makes. Not atomic: a shared
+     * table's holders are all on one thread. */
+    int shares;
     struct RSCache_ReferenceTableArchive* archives;
     int archive_count;
 
@@ -467,8 +471,19 @@ RSCache_ReferenceTableEncode(
 uint32_t
 RSCache_ReferenceTableEncodeBound(const struct RSCache_ReferenceTable* table);
 
+/** Releases one holder of `table` (NULL is a no-op); the last frees it. */
 void
 RSCache_ReferenceTableFree(struct RSCache_ReferenceTable* table);
+
+/**
+ * One more holder of a packed `table`, which each holder releases with
+ * RSCache_ReferenceTableFree. For a reader that wants the table another
+ * owner (a dat2 disk) already decoded, rather than a second copy of it. A
+ * shared table is read-only: RSCache_ReferenceTableEdit asserts it has one
+ * holder. Returns `table`.
+ */
+struct RSCache_ReferenceTable*
+RSCache_ReferenceTableShare(struct RSCache_ReferenceTable* table);
 
 /* ---- the writers' path: the expanded form ---------------------------------- */
 

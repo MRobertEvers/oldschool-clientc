@@ -669,6 +669,11 @@ RSCache_ReferenceTableFree(struct RSCache_ReferenceTable* table)
 {
     if( !table )
         return;
+    if( table->shares > 0 )
+    {
+        table->shares--;
+        return;
+    }
 
     if( table->packed )
     {
@@ -923,6 +928,15 @@ RSCache_ReferenceTablePack(struct RSCache_ReferenceTable* table)
     table->packed = p;
 }
 
+struct RSCache_ReferenceTable*
+RSCache_ReferenceTableShare(struct RSCache_ReferenceTable* table)
+{
+    assert(table);
+    assert(table->packed);
+    table->shares++;
+    return table;
+}
+
 void
 RSCache_ReferenceTableEdit(struct RSCache_ReferenceTable* table)
 {
@@ -930,6 +944,8 @@ RSCache_ReferenceTableEdit(struct RSCache_ReferenceTable* table)
     int const n = table ? table->id_count : 0;
 
     assert(table);
+    /* Another holder reads this table as it was decoded. */
+    assert(table->shares == 0);
     if( !table->packed )
         return;
 

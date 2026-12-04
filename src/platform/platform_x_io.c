@@ -3204,7 +3204,6 @@ load_reference_table_item(
     struct ToriRS_IOItem* item)
 {
     int table_id = dat2_resolve_table(px, item->u.reference_table.table_id);
-    struct RSCache_Dat2DiskArchive* archive = NULL;
     struct RSCache_ReferenceTable* table = NULL;
 
     assert(px->dat2_disk);
@@ -3215,24 +3214,20 @@ load_reference_table_item(
         return -1;
     }
 
-    archive = RSCache_Dat2DiskArchiveNewReferenceTableLoad(px->dat2_disk, table_id);
-    if( !archive )
-    {
-        item->error_code = -1;
-        return -1;
-    }
-
+    /* The disk's own table, which it decodes once to read the archives the
+     * load tasks ask for next: the task's holder shares it rather than
+     * decoding a second copy (~3.4 MB of OSRS 243's tables). A table the
+     * disk replaces later (a JS5 install) stays alive for this holder. */
     uint64_t const lf_t0 = LongFrame_Now();
-    table = RSCache_ReferenceTableNewDecode(archive->data, archive->data_size);
+    table = RSCache_Dat2DiskReferenceTable(px->dat2_disk, table_id);
     LongFrame_RefTable(lf_t0);
-    RSCache_Dat2DiskArchiveFree(archive);
     if( !table )
     {
         item->error_code = -1;
         return -1;
     }
 
-    item->data = table;
+    item->data = RSCache_ReferenceTableShare(table);
     item->data_size = sizeof(struct RSCache_ReferenceTable);
     item->error_code = 0;
     return 0;
