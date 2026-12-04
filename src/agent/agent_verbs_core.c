@@ -1471,8 +1471,7 @@ agent_panel_module(
     struct EditorUi* eui,
     int panel)
 {
-    if( !eui )
-        return NULL;
+    assert(eui);
     for( int i = 0; i < eui->panel_count; i++ )
         if( eui->panels[i].chrome_panel == panel )
             return eui->panels[i].name;
@@ -1485,8 +1484,7 @@ agent_panel_group(
     struct EditorUi* eui,
     int panel)
 {
-    if( !eui )
-        return NULL;
+    assert(eui);
     for( int i = 0; i < eui->group_count; i++ )
         if( eui->groups[i].chrome_panel == panel )
             return &eui->groups[i];

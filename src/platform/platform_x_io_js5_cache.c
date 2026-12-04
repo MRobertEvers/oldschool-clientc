@@ -223,12 +223,7 @@ PlatformXIOJs5Cache_GetProgress(
     struct Js5Progress* progress)
 {
     assert(progress);
-    if( !cache )
-    {
-        memset(progress, 0, sizeof(*progress));
-        progress->last_error = JS5_ERROR_ARGUMENT;
-        return;
-    }
+    assert(cache);
     Js5ClientGetProgress(cache->client, progress);
     if( cache->adapter_failed )
     {

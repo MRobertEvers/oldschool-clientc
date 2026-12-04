@@ -144,8 +144,7 @@ run_task(
     };
     enum TaskRunnerStat stat;
 
-    if( !task )
-        return;
+    assert(task);
     ToriRS_TaskQueue_Add(h->queue, task);
     do
     {
@@ -307,6 +306,7 @@ model_hash(
     uint64_t hash,
     const struct ToriDraw_Model* m)
 {
+    /* null-sentinel: NULL hashes as its own value */
     if( !m )
         return fnv(hash, "null", 4);
     hash = fnv(hash, &m->vertex_count, sizeof(m->vertex_count));

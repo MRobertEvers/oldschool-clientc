@@ -208,8 +208,7 @@ UITree_HostInputStampCapture(
     memset(out, 0, sizeof(*out));
     out->source = host;
     out->dependencies = dependencies & UITREE_HOST_INPUT_ALL;
-    if( !host )
-        return;
+    assert(host);
     for( int domain = 0; domain < UITREE_HOST_INPUT_DOMAIN_COUNT; domain++ )
         if( out->dependencies & UITREE_HOST_INPUT_BIT(domain) )
             out->epoch[domain] = host->input_epoch[domain];
@@ -224,8 +223,7 @@ UITree_HostInputStampIsCurrent(
 
     if( stamp->source != host )
         return false;
-    if( !host )
-        return true;
+    assert(host);
     for( int domain = 0; domain < UITREE_HOST_INPUT_DOMAIN_COUNT; domain++ )
         if( (stamp->dependencies & UITREE_HOST_INPUT_BIT(domain)) &&
             stamp->epoch[domain] != host->input_epoch[domain] )
@@ -369,7 +367,7 @@ component_native_availability(struct UITree const* tree, int component, struct U
 {
     struct NativeAvailability result = { true, true };
     struct UITreeHostRequest req = { 0 };
-    if( !host ) return result;
+    assert(host);
     switch( UITree_CompType(tree, component) )
     {
     case UIELEM_BUILTIN_REDSTONE_TAB:
@@ -410,7 +408,8 @@ node_native_available(struct UITree const* tree, struct UITreeHost const* host,
 {
     int guard = 0;
     int32_t const self = node;
-    if( !tree || node < 0 || (uint32_t)node >= tree->component_count ) return false;
+    assert(tree);
+    if( node < 0 || (uint32_t)node >= tree->component_count ) return false;
     while( node >= 0 && (uint32_t)node < tree->component_count && guard++ < (int)tree->component_count )
     {
         int c = node;
@@ -544,8 +543,7 @@ UITree_ComponentSpriteRotation(
 
     if( UITree_CompType(tree, component) == UIELEM_BUILTIN_COMPASS || UITree_CompType(tree, component) == UIELEM_BUILTIN_MINIMAP )
     {
-        if( !host )
-            return 0;
+        assert(host);
         struct UITreeHostRequest req = { .kind = UITREE_HOST_GET_CAMERA_YAW };
         return UITree_Host(host, &req);
     }

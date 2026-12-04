@@ -421,7 +421,8 @@ extrapolate_curve(
     int t,
     int is_start)
 {
-    if( !c || !c->points || c->point_count == 0 )
+    assert(c);
+    if( !c->points || c->point_count == 0 )
         return 0.0f;
     float var4 = (float)c->points[0].x;
     float var5 = (float)c->points[c->point_count - 1].x;
@@ -561,7 +562,8 @@ interpolate_curve_at(
     float* io_v8,
     float* io_v9)
 {
-    if( !c || !c->points || c->point_count == 0 )
+    assert(c);
+    if( !c->points || c->point_count == 0 )
         return 0.0f;
 
     if( t < c->start_tick )
@@ -723,7 +725,8 @@ curve_load_ticks(
     struct RSCache_Dat2Curve* c,
     int tick_limit)
 {
-    if( !c || !c->points || c->point_count == 0 )
+    assert(c);
+    if( !c->points || c->point_count == 0 )
         return;
 
     c->start_tick = c->points[0].x;
@@ -762,7 +765,8 @@ RSCache_Dat2AnimMayaCurveGetValue(
     const struct RSCache_Dat2Curve* c,
     int t)
 {
-    if( !c || !c->values )
+    assert(c);
+    if( !c->values )
         return 0.0f;
     if( t < c->start_tick )
         return c->min_value;
@@ -885,8 +889,9 @@ animaya_decode(
     int data_size,
     int tick_limit)
 {
-    if( !data || data_size < 6 )
+    if( data_size < 6 )
         return NULL;
+    assert(data);
 
     struct RSCache_Buffer buf = {
         .data = (uint8_t*)data,
@@ -1060,8 +1065,7 @@ RSCache_Dat2AnimMayaNewFromArchive(
     struct RSCache_FileList* filelist = NULL;
     struct RSCache_ReferenceTableArchive* archive_ref = NULL;
 
-    if( !archive )
-        return NULL;
+    assert(archive);
 
     int archive_id = anim_maya_id >> 16;
     int file_id = anim_maya_id & 0xFFFF;
@@ -1102,8 +1106,7 @@ RSCache_Dat2AnimMayaNewFromCache(
     struct RSCache_Dat2AnimMaya* maya = NULL;
     struct RSCache_Dat2DiskArchive* archive = NULL;
 
-    if( !cache )
-        return NULL;
+    assert(cache);
 
     int archive_id = anim_maya_id >> 16;
 

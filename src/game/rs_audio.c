@@ -380,8 +380,7 @@ publish_sound(
     published = ToriDraw_SceneSoundGet(scene, sound_id);
     if( published )
         return published;
-    if( !provider )
-        return NULL;
+    assert(provider);
     decoded = CacheProvider_SoundGet(provider, sound_id);
     if( !decoded || (!decoded->pcm && !decoded->pcm16) || decoded->sample_count <= 0 )
         return NULL;
@@ -580,8 +579,10 @@ audio_want_sound(
     struct Assets* assets,
     int sound_id)
 {
-    if( !provider || !assets || sound_id < 0 )
+    if( sound_id < 0 )
         return;
+    assert(provider);
+    assert(assets);
     (void)Assets_Want(assets, AssetKey_Make(ASSET_KIND_SOUND, sound_id, 0));
 }
 
@@ -829,8 +830,8 @@ tick_area_sounds(
 {
     struct ToriRS_AudioCommand command;
 
-    if( !world || !scene )
-        return;
+    assert(scene);
+    assert(world);
 
     if( audio->area_generation != world->area_sound_generation )
     {
@@ -1446,8 +1447,7 @@ RS_Audio_SetBusVolume(
         return;
     }
 
-    if( !out )
-        return;
+    assert(out);
     effective = volume * audio->master_volume / TORIRS_AUDIO_VOLUME_MAX;
     ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_BUS_VOLUME);
     command.target_bus = bus;
@@ -1526,8 +1526,7 @@ RS_Audio_StopAll(
         memset(&audio->area[i], 0, sizeof(audio->area[i]));
     audio->area_generation = -1;
     ToriRS_Music_Stop(&audio->music, 0);
-    if( !out )
-        return;
+    assert(out);
     ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_STOP_ALL);
     ToriRS_AudioQueue_Push(out, &command);
 }

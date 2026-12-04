@@ -2,6 +2,7 @@
 #define TORIRS_PLUGIN_PANEL_ROUTE_H
 
 #include "plugin/torirs_plugin_types.h"
+#include <assert.h>
 #include "ui/torirs_chrome_exec.h"
 #include "ui/torirs_chrome_shell.h"
 
@@ -51,11 +52,11 @@ AppPluginRailRoute_Drain(
 {
     struct ToriRSChromeRailIntent batch[32];
 
-    if( !out )
-        return;
+    assert(out);
     *out = (struct AppPluginRailDrainResult){ 0 };
-    if( !exec || selection_generation == 0 )
+    if( selection_generation == 0 )
         return;
+    assert(exec);
 
     for( int pass = 0; pass < 4; pass++ )
     {
@@ -100,8 +101,7 @@ AppPluginRailRoute_Drain(
 static inline int
 AppPluginRailRoute_Decide(struct AppPluginRailRouteInput const* input)
 {
-    if( !input )
-        return APP_PLUGIN_RAIL_ROUTE_NONE;
+    assert(input);
     if( input->destination == TORIRS_CHROME_SHELL_PAGE_MANAGE )
         return input->panel_visible &&
                        input->shell_selection == TORIRS_CHROME_SHELL_PAGE_MANAGE

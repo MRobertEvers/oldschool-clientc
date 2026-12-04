@@ -729,6 +729,7 @@ npc_b669_read_string(
     char** slot)
 {
     char* s = gcstring(buffer);
+    /* null-sentinel: NULL slot: read the string and discard it */
     if( !slot )
     {
         RSCACHE_FREE(s);
@@ -2150,8 +2151,7 @@ RSCache_Dat2ConfigNpcEncodeBound(const struct RSCache_Dat2ConfigNpc* npc)
     uint32_t need = 2048u;
     int i;
 
-    if( !npc )
-        return need;
+    assert(npc);
 
     /* Model id arrays: worst case g4 per entry, plus a count byte and opcode. */
     need += (uint32_t)npc->models_count * 4u + 2u;

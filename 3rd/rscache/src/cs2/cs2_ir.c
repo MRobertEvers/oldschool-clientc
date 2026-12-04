@@ -87,8 +87,7 @@ static const struct cs2_event_info cs2_events[RSCACHE_CS2_EVENT_COUNT] = {
 enum RSCache_CS2_EventProperty
 RSCache_CS2_EventPropertyOf(const struct RSCache_CS2_Value* value)
 {
-    if( !value )
-        return RSCACHE_CS2_EVENT_NONE;
+    assert(value);
     for( int i = 0; i < RSCACHE_CS2_EVENT_COUNT; i++ )
     {
         const struct cs2_event_info* info = &cs2_events[i];
@@ -151,8 +150,7 @@ RSCache_CS2_ExprAsList(
 int
 RSCache_CS2_ExprStackTypeCount(const struct RSCache_CS2_Expr* expr)
 {
-    if( !expr )
-        return 0;
+    assert(expr);
     switch( expr->kind )
     {
     case RSCACHE_CS2_EXPR_CONSTANT:
@@ -504,8 +502,7 @@ RSCache_CS2_InsnGoto(struct RSCache_CS2_Arena* arena, int target_id)
 bool
 RSCache_CS2_InsnIsEvaluation(const struct RSCache_CS2_Insn* insn)
 {
-    if( !insn )
-        return false;
+    assert(insn);
     switch( insn->kind )
     {
     case RSCACHE_CS2_INSN_ASSIGNMENT:
@@ -909,8 +906,7 @@ cs2_collect_typings(
     struct RSCache_CS2_Expr* expr,
     struct RSCache_CS2_Vec* out)
 {
-    if( !expr )
-        return;
+    assert(expr);
     switch( expr->kind )
     {
     case RSCACHE_CS2_EXPR_COMPOUND:

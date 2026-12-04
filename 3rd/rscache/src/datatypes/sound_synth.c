@@ -51,8 +51,9 @@ RSCache_SoundSampleKindOf(
      * fixed offset assumed. A synth record cannot collide: byte 0 of a synth
      * record is a tone's envelope form (0..4) or a 0 skip byte, and no synth
      * record in the corpus contains this sequence in its first 16 bytes. */
-    if( !data || data_size < 12 )
+    if( data_size < 12 )
         return RSCACHE_SOUND_SAMPLE_NONE;
+    assert(data);
     for( int i = 0; i + 4 <= 16 && i + 4 <= data_size; i++ )
     {
         if( data[i] == 'B' && data[i + 1] == 'C' && data[i + 2] == 'V' )
@@ -371,8 +372,9 @@ RSCache_SoundEffectNewDecode(
     struct RSCache_Buffer buffer;
     int flags = RSCache_SoundFlags(cache);
 
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
+    assert(data);
 
     effect = RSCACHE_MALLOC(sizeof(*effect));
     if( !effect )
@@ -402,8 +404,9 @@ RSCache_SoundBankNewDecode(
     int capacity = 0;
     int order_capacity = 0;
 
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
+    assert(data);
 
     bank = RSCACHE_MALLOC(sizeof(*bank));
     if( !bank )
@@ -640,8 +643,7 @@ uint32_t
 RSCache_SoundEffectEncodeBound(const struct RSCache_SoundEffect* effect)
 {
     uint32_t size = 4u;
-    if( !effect )
-        return 0;
+    assert(effect);
     for( int slot = 0; slot < RSCACHE_SOUND_TONES; slot++ )
         size += effect->tones[slot] ? tone_bound(effect->tones[slot]) : 1u;
     return size;
@@ -655,8 +657,8 @@ RSCache_SoundEffectEncode(
     uint32_t out_capacity)
 {
     struct RSCache_Buffer buffer;
-    if( !effect || !out )
-        return 0;
+    assert(effect);
+    assert(out);
     if( out_capacity < RSCache_SoundEffectEncodeBound(effect) )
         return 0;
     RSCache_BufferInit(&buffer, out, out_capacity);
@@ -668,8 +670,7 @@ uint32_t
 RSCache_SoundBankEncodeBound(const struct RSCache_SoundBank* bank)
 {
     uint32_t size = 2u;
-    if( !bank )
-        return 0;
+    assert(bank);
     for( int id = 0; id < bank->count; id++ )
         if( bank->effects[id] )
             size += 2u + RSCache_SoundEffectEncodeBound(bank->effects[id]);
@@ -685,8 +686,8 @@ RSCache_SoundBankEncode(
 {
     struct RSCache_Buffer buffer;
     int flags;
-    if( !bank || !out )
-        return 0;
+    assert(bank);
+    assert(out);
     if( out_capacity < RSCache_SoundBankEncodeBound(bank) )
         return 0;
     flags = RSCache_SoundFlags(cache);
@@ -710,8 +711,7 @@ int
 RSCache_SoundEffectDurationMs(const struct RSCache_SoundEffect* effect)
 {
     int duration = 0;
-    if( !effect )
-        return 0;
+    assert(effect);
     for( int slot = 0; slot < RSCACHE_SOUND_TONES; slot++ )
     {
         const struct RSCache_SoundTone* tone = effect->tones[slot];
@@ -726,8 +726,7 @@ RSCache_SoundEffectTrim(struct RSCache_SoundEffect* effect)
 {
     int start = 9999999;
 
-    if( !effect )
-        return 0;
+    assert(effect);
     for( int slot = 0; slot < RSCACHE_SOUND_TONES; slot++ )
     {
         const struct RSCache_SoundTone* tone = effect->tones[slot];

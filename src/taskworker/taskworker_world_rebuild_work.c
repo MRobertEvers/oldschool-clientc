@@ -38,6 +38,7 @@ TaskWorker_WorldRebuild_Gather(
     assert(window);
     assert(window->chunks);
     assert(window->kind != WORLD_BUILD_INSTANCE || window->zones);
+    /* null-sentinel: NULL out: the gather keeps its own output */
     if( !out )
         return CreateTask_WorldGather(
             provider,

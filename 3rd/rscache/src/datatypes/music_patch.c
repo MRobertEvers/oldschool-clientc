@@ -1,4 +1,5 @@
 #include "music_patch.h"
+#include <assert.h>
 #include "../rscache_alloc.h"
 
 #include <stdlib.h>
@@ -106,8 +107,9 @@ apply_ramp(
     int from;
     int value;
 
-    if( !ramp || ramp_len < 2 )
+    if( ramp_len < 2 )
         return;
+    assert(ramp);
     from = ramp[0];
     value = scale_volume ? (int8_t)ramp[1] : (int8_t)ramp[1] * 2; /* a negative << 1 is undefined */
     if( from > 128 )
@@ -196,8 +198,9 @@ RSCache_MusicPatchNewDecode(
     int volume_ramp_len = 0;
     int pan_ramp_len = 0;
 
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
+    assert(data);
     patch = RSCACHE_CALLOC(1, sizeof(*patch));
     if( !patch )
         return NULL;

@@ -4032,7 +4032,8 @@ rs_cs2_settings_record_action(
 static int
 rs_cs2_root_script_id(struct CS2VM2_Thread* vm)
 {
-    if( !vm || vm->frame_sp <= 0 || !vm->frames[0] || !vm->frames[0]->script )
+    assert(vm);
+    if( vm->frame_sp <= 0 || !vm->frames[0] || !vm->frames[0]->script )
         return -1;
     return vm->frames[0]->script->script_id;
 }
@@ -4210,7 +4211,8 @@ rs_cs2_settings_apply_client_layout(
         return;
     if( value != RS_CS2_SETTING_CLIENT_LAYOUT )
         return;
-    if( !vm || vm->frame_sp <= 0 )
+    assert(vm);
+    if( vm->frame_sp <= 0 )
         return;
     frame = vm->frames[vm->frame_sp - 1];
     if( !frame || !frame->script ||
@@ -4255,8 +4257,10 @@ rs_cs2_settings_apply_cargo_privacy(
     struct RS_CS2Host* host, struct CS2VM2_Thread* vm, int varbit_id, int setting)
 {
     assert(host);
+    assert(vm);
     if( varbit_id != host->varbit_settings_last_changed ||
-        setting != SAILING_CARGO_PRIVACY_SETTING || !vm || vm->frame_sp <= 0 ) return;
+        setting != SAILING_CARGO_PRIVACY_SETTING ||
+        vm->frame_sp <= 0 ) return;
     struct CS2VM2_Frame* frame = vm->frames[vm->frame_sp - 1];
     if( !frame || !frame->script || frame->script->script_id != host->script_settings_client_apply ||
         frame->script->int_argument_count < 2 ) return;
@@ -4316,7 +4320,8 @@ rs_cs2_settings_apply_cargo_privacy_dropdown(
     int choice;
 
     assert(host);
-    if( !vm || vm->frame_sp <= 0 )
+    assert(vm);
+    if( vm->frame_sp <= 0 )
         return;
     frame = vm->frames[vm->frame_sp - 1];
     if( !frame || !frame->script )
@@ -8318,8 +8323,9 @@ db_set_iterator(
     host->db_find_rows = NULL;
     host->db_find_count = 0;
     host->db_find_cursor = 0;
-    if( count <= 0 || !rows )
+    if( count <= 0 )
         return;
+    assert(rows);
     host->db_find_rows = ToriMem_Alloc(ToriMem_Script(), (size_t)count * sizeof(int));
     assert(host->db_find_rows);
     memcpy(host->db_find_rows, rows, (size_t)count * sizeof(int));
@@ -8370,8 +8376,9 @@ db_push_missing(
     int type_count,
     int tuple)
 {
-    if( type_count <= 0 || !types )
+    if( type_count <= 0 )
         return CS2VM2_PushInt(vm, -1);
+    assert(types);
 
     if( tuple >= 0 && tuple < type_count )
         return db_push_default(vm, types[tuple]);
@@ -9278,24 +9285,28 @@ exec_social(
 
     /* An add only asks: the row appears when the server's update does. */
     case CS2_OP_FRIEND_ADD:
-        if( !request_name || !request_name[0] )
+        assert(request_name);
+        if( !request_name[0] )
             return CS2VM_EXECNO_OK;
         social_friend_add(host, request_name);
         return CS2VM_EXECNO_OK;
     case CS2_OP_FRIEND_DEL:
-        if( !request_name || !request_name[0] )
+        assert(request_name);
+        if( !request_name[0] )
             return CS2VM_EXECNO_OK;
         if( social && RS_Social_DelFriend(social, request_name) )
             RS_CS2Host_NotifyFriendChanged(host);
         social_queue(host, RS_CS2_SOCIAL_SEND_FRIEND_DEL, request_name);
         return CS2VM_EXECNO_OK;
     case CS2_OP_IGNORE_ADD:
-        if( !request_name || !request_name[0] )
+        assert(request_name);
+        if( !request_name[0] )
             return CS2VM_EXECNO_OK;
         social_ignore_add(host, request_name);
         return CS2VM_EXECNO_OK;
     case CS2_OP_IGNORE_DEL:
-        if( !request_name || !request_name[0] )
+        assert(request_name);
+        if( !request_name[0] )
             return CS2VM_EXECNO_OK;
         if( social && RS_Social_DelIgnore(social, request_name) )
             RS_CS2Host_NotifyFriendChanged(host);
@@ -9460,7 +9471,9 @@ exec_chat(
     {
         struct RS_CS2SocialSend send;
 
-        if( !request_name || !request_name[0] || !text || !text[0] )
+        assert(request_name);
+        assert(text);
+        if( !request_name[0] || !text[0] )
             return CS2VM_EXECNO_OK;
         memset(&send, 0, sizeof(send));
         send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PRIVATE;
@@ -9478,7 +9491,8 @@ exec_chat(
          * never calls this with one -- script 73 tests the typed string first
          * -- so this is the same "nothing to say" no-op the private send
          * above makes, not a guard against a caller bug. */
-        if( !text || !text[0] )
+        assert(text);
+        if( !text[0] )
             return CS2VM_EXECNO_OK;
         memset(&send, 0, sizeof(send));
         send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
@@ -9492,7 +9506,8 @@ exec_chat(
     {
         struct RS_CS2SocialSend send;
 
-        if( !text || !text[0] )
+        assert(text);
+        if( !text[0] )
             return CS2VM_EXECNO_OK;
         memset(&send, 0, sizeof(send));
         send.kind = RS_CS2_SOCIAL_SEND_CHEAT;

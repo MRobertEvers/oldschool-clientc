@@ -838,6 +838,7 @@ dat2_id_wanted(
     const int* wanted_ids,
     int wanted_count)
 {
+    /* null-sentinel: NULL wants every id */
     if( !wanted_ids )
         return true;
 

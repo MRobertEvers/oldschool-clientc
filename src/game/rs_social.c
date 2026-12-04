@@ -79,8 +79,7 @@ RS_Social_DisplayName(
         return;
     assert(out);
     out[0] = '\0';
-    if( !raw )
-        return;
+    assert(raw);
 
     for( ; raw[i] != '\0' && i < cap - 1; i++ )
     {
@@ -671,7 +670,8 @@ RS_Social_FriendName(
         return;
     assert(out);
     out[0] = '\0';
-    if( !social || index < 0 || index >= social->friend_count )
+    assert(social);
+    if( index < 0 || index >= social->friend_count )
         return;
     snprintf(out, (size_t)cap, "%s", social->friend_name[index]);
 }
@@ -687,7 +687,8 @@ RS_Social_IgnoreName(
         return;
     assert(out);
     out[0] = '\0';
-    if( !social || index < 0 || index >= social->ignore_count )
+    assert(social);
+    if( index < 0 || index >= social->ignore_count )
         return;
     snprintf(out, (size_t)cap, "%s", social->ignore_name[index]);
 }

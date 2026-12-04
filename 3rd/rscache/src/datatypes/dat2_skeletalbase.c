@@ -247,8 +247,9 @@ RSCache_Dat2SkeletalBaseNewDecodeTail(
     int pose_count;
 
     /* u16 boneCount + u8 poseCount is the smallest a rig can be. */
-    if( !tail || tail_size < 3 )
+    if( tail_size < 3 )
         return NULL;
+    assert(tail);
 
     buffer.data = (uint8_t*)tail;
     buffer.size = (uint32_t)tail_size;
@@ -327,8 +328,7 @@ RSCache_Dat2SkeletalBaseNewDecodeTail(
 struct RSCache_Dat2SkeletalBase*
 RSCache_Dat2SkeletalBaseNewFromFramemap(const struct RSCache_Dat2Framemap* framemap)
 {
-    if( !framemap )
-        return NULL;
+    assert(framemap);
     return RSCache_Dat2SkeletalBaseNewDecodeTail(
         framemap->id, framemap->tail, framemap->tail_size);
 }
@@ -752,7 +752,11 @@ RSCache_Dat2SkeletalBaseBakePalette(
     float* palette = NULL;
     float* locals = NULL;
 
-    if( !maya || !base || base->bone_count <= 0 || !frame_count_out || !bone_count_out )
+    assert(maya);
+    assert(base);
+    assert(frame_count_out);
+    assert(bone_count_out);
+    if( base->bone_count <= 0 )
         return NULL;
     RSCache_Dat2SkeletalBaseBake(maya, base, 0, frame_count_out, bone_count_out, &palette, &locals);
     RSCACHE_FREE(locals);

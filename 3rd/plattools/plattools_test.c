@@ -25,8 +25,6 @@ main(void)
     char* repeated;
 
     errno = 0;
-    CHECK(plattools_full_path(NULL) == NULL && errno == EINVAL, "NULL is rejected");
-    errno = 0;
     CHECK(plattools_full_path("") == NULL && errno == EINVAL, "an empty path is rejected");
 
     normalized = plattools_full_path("plattools_test_root/./child/../file.txt");

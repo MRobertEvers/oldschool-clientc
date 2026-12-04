@@ -380,8 +380,9 @@ ToriDraw_TriangleFaceFlatImpl(
         (x1 == TORIDRAW_SCREEN_X_NEAR_CLIPPED || x2 == TORIDRAW_SCREEN_X_NEAR_CLIPPED ||
          x3 == TORIDRAW_SCREEN_X_NEAR_CLIPPED) )
     {
-        if( !allow_near_clip || !orthographic_vertices_x )
+        if( !allow_near_clip )
             return;
+        assert(orthographic_vertices_x);
         ToriDraw_TriangleFaceFlatNearClipImpl(
             pixel_buffer,
             face,

@@ -350,7 +350,10 @@ sockstream_send(
     const void* buffer,
     int size)
 {
-    if( !stream || stream->status != SOCKSTREAM_STATUS_CONNECTED || !sockstream_has_socket(stream) || !buffer ||
+    assert(stream);
+    assert(buffer);
+    if( stream->status != SOCKSTREAM_STATUS_CONNECTED ||
+        !sockstream_has_socket(stream) ||
         size <= 0 )
     {
         TORIRS_ERR("Socket send error: invalid stream\n");
@@ -385,7 +388,10 @@ sockstream_recv(
     void* buffer,
     int size)
 {
-    if( !stream || stream->status != SOCKSTREAM_STATUS_CONNECTED || !sockstream_has_socket(stream) || !buffer ||
+    assert(stream);
+    assert(buffer);
+    if( stream->status != SOCKSTREAM_STATUS_CONNECTED ||
+        !sockstream_has_socket(stream) ||
         size <= 0 )
     {
         TORIRS_ERR("Socket recv error: invalid stream\n");

@@ -2123,6 +2123,7 @@ bp_rename_op(
     int line;
     int ok;
 
+    /* null-sentinel: NULL: no trigger is selected */
     if( !trigger || trigger->op == 0 || trigger->op == BUILDER_OP_AI )
     {
         bp_status(ui, self, "select an op trigger (op1..op5 / ap1..ap5) first");

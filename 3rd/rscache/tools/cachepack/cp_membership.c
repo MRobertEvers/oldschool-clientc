@@ -3,6 +3,7 @@
  */
 
 #include "cp_membership.h"
+#include <assert.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -187,7 +188,8 @@ cp_membership_add(
     int found = 0;
     int slot;
 
-    if( !name || !*name )
+    assert(name);
+    if( !*name )
         return -1;
     slot = find_slot(set, name, &found);
     if( found )

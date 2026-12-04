@@ -179,7 +179,8 @@ UITree_GeometryAuditEnable(struct UITree* tree)
 bool
 UITree_GeometryAuditCheck(struct UITree const* tree, char const* where)
 {
-    if( !tree || !tree->geometry_audit ) return true;
+    assert(tree);
+    if( !tree->geometry_audit ) return true;
     /* tree-walk-exempt: debug geometry audit, opt-in */
     for( uint32_t i = 0; i < tree->component_count; ++i )
         if( !uitree_geometry_audit_node(tree, (int32_t)i, where) ) return false;
@@ -1642,8 +1643,11 @@ UITree_Reparent(
     int32_t child_index,
     int32_t new_parent_index)
 {
-    if( !tree || child_index < 0 || (uint32_t)child_index >= tree->component_count ||
-        UITree_CompFreed(tree, child_index) || new_parent_index < -1 )
+    assert(tree);
+    if( child_index < 0 ||
+        (uint32_t)child_index >= tree->component_count ||
+        UITree_CompFreed(tree, child_index) ||
+        new_parent_index < -1 )
         return false;
     if( new_parent_index >= 0 && (uint32_t)new_parent_index < tree->component_count &&
         UITree_CompPluginOwner(tree, new_parent_index) &&
@@ -5428,8 +5432,8 @@ UITree_IsInputNode(struct UITree const* tree, int c)
 struct UITreeNodeRef
 UITree_RefAt(struct UITree const* tree, int32_t index)
 {
-    if( !tree || index < 0 || (uint32_t)index >= tree->component_count ||
-        UITree_CompFreed(tree, index) )
+    assert(tree);
+    if( index < 0 || (uint32_t)index >= tree->component_count || UITree_CompFreed(tree, index) )
         return (struct UITreeNodeRef){0};
     return (struct UITreeNodeRef){tree->instance_id, UITree_CompIncarnation(tree, index), index};
 }
@@ -5437,8 +5441,12 @@ UITree_RefAt(struct UITree const* tree, int32_t index)
 int32_t
 UITree_ResolveRef(struct UITree const* tree, struct UITreeNodeRef ref)
 {
-    if( !tree || !ref.tree_instance || ref.tree_instance != tree->instance_id ||
-        !ref.incarnation || ref.index < 0 || (uint32_t)ref.index >= tree->component_count )
+    assert(tree);
+    if( !ref.tree_instance ||
+        ref.tree_instance != tree->instance_id ||
+        !ref.incarnation ||
+        ref.index < 0 ||
+        (uint32_t)ref.index >= tree->component_count )
         return -1;
     return !UITree_CompFreed(tree, ref.index) && UITree_CompIncarnation(tree, ref.index) == ref.incarnation ? ref.index : -1;
 }
@@ -6274,7 +6282,8 @@ bool UITree_WidgetSetProjectionHeight(struct UITree* tree,struct UITreeNodeRef r
 
 int UITree_WidgetProjectionHeight(struct UITree const* tree,int32_t idx)
 {
-    if( !tree || idx<0 || (uint32_t)idx>=tree->component_count ) return 0;
+    assert(tree);
+    if( idx<0 || (uint32_t)idx>=tree->component_count ) return 0;
     struct UITreeWidgetGeometry const* last=NULL;
     for( struct UITreeWidgetGeometry const* e=UITree_CompWidgetGeometry(tree, idx);e;e=e->next )
         if( e->projection_serial && (!last || e->projection_serial>last->projection_serial) ) last=e;
@@ -6285,7 +6294,11 @@ int32_t UITree_WidgetCreateText(struct UITree* tree, struct UITreeNodeRef parent
                                char const* key, int font_id)
 {
     int32_t p = UITree_ResolveRef(tree,parent);
-    if( p < 0 || !owner || !key || !*key || strlen(key) > 63 ||
+    assert(key);
+    if( p < 0 ||
+        !owner ||
+        !*key ||
+        strlen(key) > 63 ||
         (UITree_CompPluginOwner(tree, p) && UITree_CompPluginOwner(tree, p) != owner) ) return -1;
     for( int32_t child=UITree_CompFirstChild(tree, p); child>=0; child=UITree_CompNextSibling(tree, child) )
     {
@@ -6320,7 +6333,11 @@ static int32_t uitree_widget_create_owned(struct UITree* tree, struct UITreeNode
                                           char const* key, struct UITreeNodeSpec* spec)
 {
     int32_t p = UITree_ResolveRef(tree,parent);
-    if( p < 0 || !owner || !key || !*key || strlen(key) > 63 ||
+    assert(key);
+    if( p < 0 ||
+        !owner ||
+        !*key ||
+        strlen(key) > 63 ||
         (UITree_CompPluginOwner(tree, p) && UITree_CompPluginOwner(tree, p) != owner) ) return -1;
     for( int32_t child=UITree_CompFirstChild(tree, p); child>=0; child=UITree_CompNextSibling(tree, child) )
     {
@@ -6432,9 +6449,13 @@ bool UITree_WidgetSetOperation(struct UITree* tree,struct UITreeNodeRef ref,uint
                                 uint64_t serial,int op,char const* label)
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
-    if( idx<0 || !owner || UITree_CompPluginOwner(tree, idx)!=owner ||
-        op<1 || op>UITREE_MENU_OPTION_SLOTS ||
-        !label || strlen(label)>=UITREE_MENU_OPTION_LEN ) return false;
+    assert(label);
+    if( idx<0 ||
+        !owner ||
+        UITree_CompPluginOwner(tree, idx)!=owner ||
+        op<1 ||
+        op>UITREE_MENU_OPTION_SLOTS ||
+        strlen(label)>=UITREE_MENU_OPTION_LEN ) return false;
     struct UITreeMenuOptions options;
     UITree_MenuOptionsGet(tree,idx,&options);
     UITree_StringSetC(&options.ops[op-1],label);
@@ -6507,7 +6528,8 @@ UITree_WidgetMoveAfter(struct UITree* tree, struct UITreeNodeRef ref, uint64_t o
 
 void UITree_WidgetResetOwner(struct UITree* tree, uint64_t owner)
 {
-    if( !tree || !owner ) return;
+    if( !owner ) return;
+    assert(tree);
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; ++i )
     {
@@ -7666,7 +7688,11 @@ UITree_SetTextAlignAt(
     int v_align,
     int line_height)
 {
-    if( !tree || idx < 0 || (uint32_t)idx >= tree->component_count || UITree_CompFreed(tree, idx) || UITree_CompType(tree, idx) != UIELEM_RS_TEXT )
+    assert(tree);
+    if( idx < 0 ||
+        (uint32_t)idx >= tree->component_count ||
+        UITree_CompFreed(tree, idx) ||
+        UITree_CompType(tree, idx) != UIELEM_RS_TEXT )
         return false;
     if( UITree_CompRsText(tree, idx)->center == h_align &&
         UITree_CompRsText(tree, idx)->y_align == v_align &&
@@ -7774,7 +7800,8 @@ UITree_ApplyRuntimeHook(
 {
     assert(tree);
     int32_t idx = UITree_FindByComponentId(tree, component_id);
-    if( idx < 0 || !slot ) return false;
+    if( idx < 0 ) return false;
+    assert(slot);
     struct UITreeRuntimeHooks* hooks = UITree_CompRuntimeHooks(tree, idx);
     if( !hooks ) return false;
     uintptr_t offset = (uintptr_t)slot - (uintptr_t)hooks;
@@ -7944,6 +7971,7 @@ UITree_ApplyOpKey(
 
     /* A negative first key code clears the slot rather than binding (the
      * deob's CC form stops reading pairs at the first negative code). */
+    /* null-sentinel: no keys clears the slot */
     if( pair_count <= 0 || !key_mods || !key_codes || key_codes[0] < 0 )
     {
         memset(slot, 0, sizeof(*slot));

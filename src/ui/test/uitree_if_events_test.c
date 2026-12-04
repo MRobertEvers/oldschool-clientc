@@ -253,10 +253,6 @@ test_a_dynamic_child_is_addressed_by_its_container(void)
     UIIfEventTable_ButtonTarget(tree, 216, &com, &sub);
     CHECK(com == 216 && sub == -1, "container resolved to (%d, %d), want (216, -1)", com, sub);
 
-    /* With no tree at all -- which is every call before the first mount. */
-    UIIfEventTable_ButtonTarget(NULL, 999999, &com, &sub);
-    CHECK(com == 999999 && sub == -1, "a treeless resolve gave (%d, %d)", com, sub);
-
     /* The container's range arms the child, by index. */
     UIIfEventTable_Set(&table, 216, 0, 55, 1);
     CHECK(

@@ -330,8 +330,7 @@ RSCache_Dat1AnimBaseFramesFree(struct RSCache_Dat1AnimBaseFrames* abf)
 uint32_t
 RSCache_Dat1AnimBaseEncodeBound(const struct RSCache_Dat1AnimBase* base)
 {
-    if( !base )
-        return 0;
+    assert(base);
     uint32_t bound = 1;
     bound += (uint32_t)base->length; /* types */
     for( int i = 0; i < base->length; i++ )
@@ -385,7 +384,8 @@ frame_group_count_for_encode(const struct RSCache_Dat1AnimFrame* frame)
 uint32_t
 RSCache_Dat1AnimBaseFramesEncodeBound(const struct RSCache_Dat1AnimBaseFrames* abf)
 {
-    if( !abf || !abf->base )
+    assert(abf);
+    if( !abf->base )
         return 0;
 
     uint32_t head = 2; /* total */

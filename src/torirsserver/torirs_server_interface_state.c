@@ -307,8 +307,11 @@ ToriRSServer_IfStateEncodeClearinv(
 size_t
 ToriRSServer_IfStateResyncPayloadSize(const struct ToriRSServerInterfaceState* state)
 {
-    if( !state || state->mount_count < 0 || state->mount_count > TORIRSSERVER_IF_MOUNT_MAX ||
-        state->event_count < 0 || state->event_count > TORIRSSERVER_IF_EVENT_RANGE_MAX )
+    assert(state);
+    if( state->mount_count < 0 ||
+        state->mount_count > TORIRSSERVER_IF_MOUNT_MAX ||
+        state->event_count < 0 ||
+        state->event_count > TORIRSSERVER_IF_EVENT_RANGE_MAX )
         return 0;
     return 4u + (size_t)state->mount_count * 7u + (size_t)state->event_count * 16u;
 }

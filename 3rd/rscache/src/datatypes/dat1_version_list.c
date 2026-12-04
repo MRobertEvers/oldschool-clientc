@@ -51,8 +51,9 @@ decode_u16_array(
 {
     assert(out_count != NULL);
     *out_count = 0;
-    if( !data || data_size < 0 )
+    if( data_size < 0 )
         return NULL;
+    assert(data);
     int count = data_size / 2;
     if( count <= 0 )
         return NULL;
@@ -75,8 +76,9 @@ decode_i32_array(
 {
     assert(out_count != NULL);
     *out_count = 0;
-    if( !data || data_size < 0 )
+    if( data_size < 0 )
         return NULL;
+    assert(data);
     int count = data_size / 4;
     if( count <= 0 )
         return NULL;
@@ -99,8 +101,9 @@ decode_u8_array(
 {
     assert(out_count != NULL);
     *out_count = 0;
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
+    assert(data);
     uint8_t* out = copy_bytes(data, (size_t)data_size);
     if( !out )
         return NULL;
@@ -159,7 +162,8 @@ encode_map_index(
 {
     assert(out_size != NULL);
     *out_size = 0;
-    if( !squares || squares->squares_count <= 0 )
+    assert(squares);
+    if( squares->squares_count <= 0 )
         return NULL;
     assert(squares->squares != NULL);
     int size = squares->squares_count * 7;

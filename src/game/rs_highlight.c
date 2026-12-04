@@ -548,13 +548,7 @@ RS_HighlightApply(
      */
     if( op->named )
     {
-        if( !name )
-        {
-            TORIRS_LOG("highlight: opcode %s takes a name off the string stack and got "
-                "none -- ignored\n",
-                CS2_OpCode_String(opcode));
-            return false;
-        }
+        assert(name);
         switch( op->action )
         {
         case OP_ON:

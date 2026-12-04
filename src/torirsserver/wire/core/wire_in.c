@@ -339,8 +339,7 @@ wire_in_friendchat_setrank(struct RsprotBuf* w, const char* friend_name, int ran
     size_t len;
 
     assert(w);
-    if( !friend_name )
-        return 0;
+    assert(friend_name);
     len = strlen(friend_name);
     if( len == 0 || len > 12 || rank < 0 || rank > 255 )
         return 0;

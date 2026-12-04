@@ -760,8 +760,7 @@ plugin_config_key_valid(char const* key)
 {
     size_t length;
 
-    if( !key )
-        return false;
+    assert(key);
     length = strlen(key);
     if( length == 0 || length >= sizeof(((struct PluginConfigSlot*)0)->key) )
         return false;
@@ -820,8 +819,7 @@ plugin_config_schema_validate(
 
     *out_count = 0;
     *out_row = -1;
-    if( !schema )
-        return PLUGIN_CONFIG_SCHEMA_OK;
+    assert(schema);
 
     for( int i = 0; i <= TORIRS_PLUGIN_CONFIG_MAX; i++ )
     {
@@ -4399,7 +4397,8 @@ plugin_panel_id_ok(char const* id)
 {
     size_t n;
 
-    if( !id || !id[0] )
+    assert(id);
+    if( !id[0] )
         return 0;
     n = strlen(id);
     return n < TORIRS_PLUGIN_WIDGET_ID_MAX;
@@ -4471,8 +4470,9 @@ api_panel_request(
     /* Registration is a lifecycle declaration, not a way for an arbitrary
      * game event to steal a rail slot or open UI. A plugin gets one precise
      * moment to make it: its on_start callback. */
-    if( host->dispatching != ctx->index || host->dispatch_event != PLUGIN_CALLBACK_START || !desc )
+    if( host->dispatching != ctx->index || host->dispatch_event != PLUGIN_CALLBACK_START )
         return false;
+    assert(desc);
 
     /* The plugin's OWN title, always: a page cannot rename the plugin it
      * belongs to. @see struct ToriRS_PanelDescriptor. */
@@ -6674,8 +6674,7 @@ plugin_v2_loot_source_clear(
 static enum ToriRS_AssetState
 plugin_v2_asset_slot_state(struct PluginAsset const* asset)
 {
-    if( !asset )
-        return TORIRS_ASSET_ERROR;
+    assert(asset);
     if( asset->ready )
         return TORIRS_ASSET_READY;
     if( asset->pending )
@@ -7177,8 +7176,7 @@ plugin_v2_id_valid(char const* id)
 {
     size_t length;
 
-    if( !id )
-        return 0;
+    assert(id);
     length = strlen(id);
     if( length == 0 || length >= TORIRS_PLUGIN_NAME_MAX || id[0] == '-' || id[length - 1] == '-' )
         return 0;
@@ -7294,9 +7292,11 @@ PluginHost_Register(
         return -1;
     }
     {
-        int schema_row;
-        enum PluginConfigSchemaResult const schema_result = plugin_config_schema_validate(
-            def->config ? def->config->items : NULL, &schema_count, &schema_row);
+        int schema_row = -1;
+        /* A plugin with no config has no schema to check: zero items. */
+        enum PluginConfigSchemaResult const schema_result =
+            def->config ? plugin_config_schema_validate(def->config->items, &schema_count, &schema_row)
+                        : PLUGIN_CONFIG_SCHEMA_OK;
         if( schema_result != PLUGIN_CONFIG_SCHEMA_OK )
         {
             TORIRS_ERR(
@@ -7562,7 +7562,7 @@ PluginHost_Reload(
 {
     struct PluginContext* ctx;
     bool panel_was_selected;
-    int schema_count;
+    int schema_count = 0;
 
     assert(host);
     ctx = plugin_at(host, plugin_index);
@@ -7588,9 +7588,12 @@ PluginHost_Reload(
     plugin_title_refresh(ctx);
 
     {
-        int schema_row;
-        enum PluginConfigSchemaResult const schema_result = plugin_config_schema_validate(
-            plugin_schema(ctx), &schema_count, &schema_row);
+        int schema_row = -1;
+        struct ToriRS_ConfigItem const* const schema = plugin_schema(ctx);
+        /* A plugin with no config has no schema to check: zero items. */
+        enum PluginConfigSchemaResult const schema_result =
+            schema ? plugin_config_schema_validate(schema, &schema_count, &schema_row)
+                   : PLUGIN_CONFIG_SCHEMA_OK;
         if( schema_result != PLUGIN_CONFIG_SCHEMA_OK )
         {
             char error[160];
@@ -7756,6 +7759,7 @@ PluginHost_SetError(
 {
     assert(host);
     struct PluginContext* ctx = plugin_at(host, plugin_index);
+    /* null-sentinel: NULL clears the error */
     if( !text )
     {
         ctx->error[0] = '\0';
@@ -7788,8 +7792,7 @@ PluginHost_FrameStart(
     uint64_t now_ms,
     uint64_t drawn_frames)
 {
-    if( !host )
-        return;
+    assert(host);
     /* The frame boundary is also where per-frame draw budgets reset. */
     for( int i = 0; i < host->plugin_count; i++ )
     {
@@ -7888,7 +7891,7 @@ plugin_widget_watch_call(struct ToriRS_PluginHost* host, int owner, int slot, ui
 void
 PluginHost_WidgetsChanged(struct ToriRS_PluginHost* host, uint64_t instance, uint64_t generation)
 {
-    if( !host ) return;
+    assert(host);
     if( host->widget_watch_dispatching ) { host->widget_watch_pending = true; return; }
     if( !host->widget_watch_pending && host->widget_tree_instance == instance &&
         host->widget_tree_generation == generation )
@@ -7994,7 +7997,7 @@ void
 PluginHost_WidgetStates(struct ToriRS_PluginHost* host)
 {
     static int trace = -1;
-    if( !host ) return;
+    assert(host);
     if( !host->engine.widget_request ) return;
     /* Re-entered from a watch callback: the outer pass owns the walk, and the
      * callback's own edits are picked up on the next frame's stamp. */
@@ -8082,7 +8085,8 @@ PluginHost_LogicTick(
     struct ToriRS_PluginHost* host,
     int logic_cycle)
 {
-    if( !host || host->callback_count[PLUGIN_CALLBACK_LOGIC_TICK] == 0 )
+    assert(host);
+    if( host->callback_count[PLUGIN_CALLBACK_LOGIC_TICK] == 0 )
         return;
     struct ToriRS_TickEvent ev = { logic_cycle };
     plugin_dispatch(host, PLUGIN_CALLBACK_LOGIC_TICK, &ev);
@@ -8374,7 +8378,8 @@ PluginHost_WorldLoaded(
     int base_tile_x,
     int base_tile_z)
 {
-    if( !host || host->callback_count[PLUGIN_CALLBACK_WORLD_LOADED] == 0 )
+    assert(host);
+    if( host->callback_count[PLUGIN_CALLBACK_WORLD_LOADED] == 0 )
         return;
     struct ToriRS_WorldLoadedEvent ev = { base_tile_x, base_tile_z };
     plugin_dispatch(host, PLUGIN_CALLBACK_WORLD_LOADED, &ev);
@@ -8498,8 +8503,10 @@ void PluginHost_ScriptCallback(struct ToriRS_PluginHost* host,char const* name,i
     struct PluginScriptStack const* stack)
 {
     static _Atomic uint64_t serial;
-    if( !host || !stack || !name || host->script_stack ||
-        !host->callback_count[PLUGIN_CALLBACK_SCRIPT_CALLBACK] ) return;
+    assert(host);
+    assert(name);
+    assert(stack);
+    if( host->script_stack || !host->callback_count[PLUGIN_CALLBACK_SCRIPT_CALLBACK] ) return;
     uint64_t previous=atomic_load(&serial);
     do { if( previous==UINT64_MAX ) return; }
     while( !atomic_compare_exchange_weak(&serial,&previous,previous+1) );
@@ -8517,7 +8524,8 @@ plugin_npc_event(
     enum PluginCallbackKind which,
     struct ToriRS_NpcSnapshot const* npc)
 {
-    if( !host || host->callback_count[which] == 0 )
+    assert(host);
+    if( host->callback_count[which] == 0 )
         return;
     assert(npc);
     plugin_dispatch(host, which, (void*)npc);
@@ -8553,7 +8561,8 @@ plugin_obj_event(
     enum PluginCallbackKind which,
     struct ToriRS_GroundItemSnapshot const* obj)
 {
-    if( !host || host->callback_count[which] == 0 )
+    assert(host);
+    if( host->callback_count[which] == 0 )
         return;
     assert(obj);
     plugin_dispatch(host, which, (void*)obj);
@@ -8590,7 +8599,8 @@ PluginHost_ChatMessage(
     char const* sender,
     char const* text)
 {
-    if( !host || host->callback_count[PLUGIN_CALLBACK_CHAT_MESSAGE] == 0 )
+    assert(host);
+    if( host->callback_count[PLUGIN_CALLBACK_CHAT_MESSAGE] == 0 )
         return;
 
     struct ToriRS_ChatMessageEvent ev;
@@ -8614,7 +8624,8 @@ PluginHost_GameEvent(
     int value,
     char const* text)
 {
-    if( !host || host->callback_count[PLUGIN_CALLBACK_GAME_EVENT] == 0 )
+    assert(host);
+    if( host->callback_count[PLUGIN_CALLBACK_GAME_EVENT] == 0 )
         return;
     /* The kind is the whole event -- a plugin switches on it -- so an absent
      * one is a caller bug rather than a moment with nothing to say. */
@@ -8638,7 +8649,8 @@ PluginHost_Key(
     int ch,
     bool down)
 {
-    if( !host || host->callback_count[PLUGIN_CALLBACK_KEY] == 0 )
+    assert(host);
+    if( host->callback_count[PLUGIN_CALLBACK_KEY] == 0 )
         return 0;
 
     struct ToriRS_KeyEvent ev = { key, ch, down };
@@ -8650,8 +8662,7 @@ PluginHost_DrawWorld(struct ToriRS_PluginHost* host, int width, int height)
 {
     struct PluginCanvasDispatch canvas;
 
-    if( !host )
-        return;
+    assert(host);
     assert(width > 0);
     assert(height > 0);
 
@@ -8689,8 +8700,7 @@ PluginHost_DrawCanvas(
 {
     struct PluginCanvasDispatch canvas;
 
-    if( !host )
-        return;
+    assert(host);
 
     /*
      * A DIFFERENT token from the world surface's, and that is the point: the
@@ -8770,8 +8780,7 @@ PluginHost_MenuBuild(
     struct ToriRS_MenuBuildEvent* menu,
     bool hover_pass)
 {
-    if( !host )
-        return false;
+    assert(host);
 
     /* Routes are per build. The hover pass rebuilds the menu every frame, so
      * accumulating them would exhaust the table in well under a second. */
@@ -8822,8 +8831,7 @@ PluginHost_OwnsMenuAction(
     struct ToriRS_PluginHost const* host,
     int action)
 {
-    if( !host )
-        return false;
+    assert(host);
     for( int i = 0; i < host->route_count; i++ )
     {
         if( host->routes[i].action == action )
@@ -8839,8 +8847,7 @@ PluginHost_MenuSelect(
     int click_x,
     int click_y)
 {
-    if( !host )
-        return 0;
+    assert(host);
     assert(row);
 
     struct PluginMenuRoute const* route = NULL;
@@ -8937,8 +8944,9 @@ PluginHost_ConfigDecode(
 {
     assert(host);
 
-    if( !data || size <= 0 )
+    if( size <= 0 )
         return;
+    assert(data);
 
     char const* p = (char const*)data;
     char const* end = p + size;
@@ -9278,10 +9286,13 @@ PluginHost_PanelIconPixels(
         *out_width = 0;
     if( out_height )
         *out_height = 0;
-    if( plugin_index < 0 || plugin_index >= host->plugin_count ||
-        !host->panel_registered[plugin_index] || !host->plugins[plugin_index].running ||
-        !out_argb || max_pixels <= 0 )
+    if( plugin_index < 0 ||
+        plugin_index >= host->plugin_count ||
+        !host->panel_registered[plugin_index] ||
+        !host->plugins[plugin_index].running ||
+        max_pixels <= 0 )
         return 0;
+    assert(out_argb);
     slot = host->panel_icon_image[plugin_index];
     if( slot < 0 || slot >= TORIRS_PLUGIN_IMAGES_MAX )
         return 0;
@@ -9641,10 +9652,13 @@ PluginHost_PanelDispatch(
     uint32_t change_flags = 0;
 
     assert(host);
-    if( !widget_id || selection_generation == 0 ||
-        selection_generation != host->panel_selection_generation || intent_sequence == 0 ||
-        intent_sequence <= host->panel_last_intent_sequence || !host->panel_visible )
+    if( selection_generation == 0 ||
+        selection_generation != host->panel_selection_generation ||
+        intent_sequence == 0 ||
+        intent_sequence <= host->panel_last_intent_sequence ||
+        !host->panel_visible )
         return 0;
+    assert(widget_id);
     plugin = host->panel_active;
     if( plugin < 0 || !host->panel_registered[plugin] || !host->plugins[plugin].running )
         return 0;
@@ -9672,9 +9686,9 @@ PluginHost_PanelDispatch(
     {
         struct ToriRS_PluginSelectOption const* option;
 
-        if( value < 0 || value >= widget->select_option_count ||
-            !widget->select_options || !text )
+        if( value < 0 || value >= widget->select_option_count || !widget->select_options )
             return 0;
+        assert(text);
         option = &widget->select_options[value];
         if( !option->enabled || strcmp(text, option->value) != 0 )
             return 0;
@@ -9797,10 +9811,12 @@ PluginHost_PanelDraw(
     int slot;
 
     assert(host);
-    if( !surface || width <= 0 || height <= 0 ||
+    if( width <= 0 ||
+        height <= 0 ||
         selection_generation != host->panel_selection_generation ||
         !PluginHost_PanelNeedsDraw(host, selection_generation, widget_serial) )
         return 0;
+    assert(surface);
     plugin = host->panel_active;
     slot = plugin_panel_find_serial(host, widget_serial);
     if( plugin < 0 || slot < 0 )

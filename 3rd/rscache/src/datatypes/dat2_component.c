@@ -1316,6 +1316,7 @@ write_arguments(
     const struct RSCache_Dat2ComponentScriptVar* args,
     int32_t len)
 {
+    /* null-sentinel: NULL is the absent list, encoded as a zero count */
     if( !args || len <= 0 )
     {
         p1(buf, 0);
@@ -1345,6 +1346,7 @@ write_triggers(
     const int32_t* triggers,
     int32_t len)
 {
+    /* null-sentinel: NULL is the absent list, encoded as a zero count */
     if( !triggers || len <= 0 )
     {
         p1(buf, 0);
@@ -1375,8 +1377,7 @@ arguments_bound(
 uint32_t
 RSCache_Dat2ComponentEncodeIf3Bound(const struct RSCache_Dat2Component* self)
 {
-    if( !self )
-        return 0;
+    assert(self);
     /*
      * Covers *both* layouts, because one entry point encodes both. Sizing this
      * for IF3 alone is what the write-past-the-end assert in rsbuffer catches:
@@ -1444,8 +1445,8 @@ RSCache_Dat2ComponentEncodeIf3(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !self || !out )
-        return 0;
+    assert(self);
+    assert(out);
     if( rev_is_643(rev) )
         return 0; /* the RS2 layout is decoded by decode_if3_rs2 and not inverted here */
     if( out_capacity < RSCache_Dat2ComponentEncodeIf3Bound(self) )

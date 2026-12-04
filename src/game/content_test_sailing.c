@@ -535,6 +535,7 @@ void ContentTestSailing_PeerState(struct App* app, struct ToriRSServerEmbed* emb
 static int ready(struct App* app, struct ToriRSServerEmbed* embed,
                  int require_aboard, char* error, size_t cap)
 {
+    /* null-sentinel: no embedded server */
     if( !embed || !ToriRSServer_EmbedOnline(embed, 0) || !app->world ||
         !app->world->load_complete )
         return fail(error, cap, "checkpoint requires a loaded embedded world");

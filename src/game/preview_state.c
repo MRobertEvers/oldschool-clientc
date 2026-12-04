@@ -29,8 +29,9 @@ preview_state_error(
     size_t capacity,
     char const* message)
 {
-    if( !error || capacity == 0 )
+    if( capacity == 0 )
         return;
+    assert(error);
     snprintf(error, capacity, "%s", message ? message : "invalid preview state");
 }
 
@@ -63,11 +64,12 @@ preview_state_decode(
     unsigned previous_kind = 0;
     int previous_id = -1;
 
-    if( !bytes || size < 12 || size > TORIRS_PREVIEW_STATE_MAX_BYTES )
+    if( size < 12 || size > TORIRS_PREVIEW_STATE_MAX_BYTES )
     {
         preview_state_error(error, error_capacity, "preview-state packet size is invalid");
         return 0;
     }
+    assert(bytes);
     if( memcmp(bytes, g_preview_state_magic, sizeof(g_preview_state_magic)) != 0 )
     {
         preview_state_error(error, error_capacity, "preview-state packet has the wrong magic");
@@ -210,11 +212,9 @@ ToriRSPreviewState_ApplyBuffer(
         *applied_stat_mask = 0;
     if( error && error_capacity > 0 )
         error[0] = '\0';
-    if( !varps || !varcs || !stats )
-    {
-        preview_state_error(error, error_capacity, "preview-state stores are unavailable");
-        return 0;
-    }
+    assert(varps);
+    assert(varcs);
+    assert(stats);
     if( !preview_state_decode(
             bytes, size, varps, &records, &count, error, error_capacity) )
         return 0;
@@ -284,7 +284,8 @@ ToriRSPreviewState_ApplyFile(
     int result;
     FILE* file;
 
-    if( !path || !path[0] )
+    assert(path);
+    if( !path[0] )
     {
         preview_state_error(error, error_capacity, "preview-state path is empty");
         return 0;

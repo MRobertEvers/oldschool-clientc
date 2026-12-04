@@ -1,4 +1,5 @@
 #include "uitree_snapshot.h"
+#include <assert.h>
 #include "mem/torirs_mem.h"
 
 #include "uitree.h"
@@ -41,7 +42,8 @@ snapshot_write(
     va_list ap;
     int length;
 
-    if( !writer || writer->failed )
+    assert(writer);
+    if( writer->failed )
         return;
     va_start(ap, format);
     length = vsnprintf(line, sizeof(line), format, ap);
@@ -308,7 +310,9 @@ UITreeSnapshot_WriteJson(
     int first = 1;
     int failed;
 
-    if( !tree || !path || !path[0] || viewport_w <= 0 || viewport_h <= 0 )
+    assert(tree);
+    assert(path);
+    if( !path[0] || viewport_w <= 0 || viewport_h <= 0 )
         return -1;
     limit = tree->component_count < UITREE_SNAPSHOT_MAX_NODES
                 ? tree->component_count

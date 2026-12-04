@@ -44,6 +44,7 @@
  */
 
 #include "edpanel_common.h"
+#include <assert.h>
 #include "edpanels.h"
 #include "editor/editor.h"
 #include "editor/editor_campath.h"
@@ -480,7 +481,12 @@ campath_square_parse(
     int mx = -1;
     int mz = -1;
 
-    if( !text || sscanf(text, " m%d_%d %c", &mx, &mz, &tail) != 2 || mx < 0 || mz < 0 || mx > 255 || mz > 255 )
+    assert(text);
+    if( sscanf(text, " m%d_%d %c", &mx, &mz, &tail) != 2 ||
+        mx < 0 ||
+        mz < 0 ||
+        mx > 255 ||
+        mz > 255 )
         return 0;
     *out_mx = mx;
     *out_mz = mz;
@@ -498,7 +504,8 @@ campath_rates_parse(
     int rate = -1;
     int rate2 = -1;
 
-    if( !text || (sscanf(text, " %d , %d %c", &rate, &rate2, &tail) != 2 && sscanf(text, " %d %d %c", &rate, &rate2, &tail) != 2) )
+    assert(text);
+    if( (sscanf(text, " %d , %d %c", &rate, &rate2, &tail) != 2 && sscanf(text, " %d %d %c", &rate, &rate2, &tail) != 2) )
         return 0;
     if( rate < 0 || rate > EDITOR_CAMPATH_RATE_MAX || rate2 < 0 || rate2 >= EDITOR_CAMPATH_SNAP_RATE2 )
         return 0;

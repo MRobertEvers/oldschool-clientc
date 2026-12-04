@@ -136,6 +136,7 @@ daemon_views_bind(
     struct ToriRSMapEdViewSpawner spawner;
     char const* reason = LaunchSessions_UnsupportedReason();
 
+    /* null-sentinel: not configured */
     if( !view_binary || !view_binary[0] || !view_manifest || !view_manifest[0] )
     {
         fprintf(stderr,

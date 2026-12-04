@@ -370,6 +370,7 @@ spawns_hash(
     const struct Editor_SpawnFile* file,
     uint32_t hash)
 {
+    /* null-sentinel: NULL hashes as its own value */
     if( !file )
         return hash * 16777619u;
     for( int i = 0; i < file->line_count; i++ )

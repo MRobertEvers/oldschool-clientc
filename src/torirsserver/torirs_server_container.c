@@ -979,8 +979,7 @@ bind_row(
 {
     int listener_i;
 
-    if( !row )
-        return 0;
+    assert(row);
     assert(viewer);
 
     /* Same (inv, component, viewer) already listening — LostCity's early
@@ -1043,8 +1042,8 @@ ToriRSServer_ContainerBindFrom(
     int32_t inv_id,
     int32_t component)
 {
-    if( !owner || !viewer )
-        return 0;
+    assert(owner);
+    assert(viewer);
     return bind_row(srv, ToriRSServer_ContainerResolve(srv, owner, inv_id), viewer, inv_id,
                     component, 0);
 }

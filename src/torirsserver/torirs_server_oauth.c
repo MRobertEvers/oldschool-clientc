@@ -518,6 +518,7 @@ scope_ok(
     const char* requested,
     char out[64])
 {
+    /* null-sentinel: the request named no scope */
     if( !requested || !requested[0] || strcmp(requested, TORIRSSERVER_OAUTH_SCOPE) == 0 )
     {
         snprintf(out, 64, "%s", TORIRSSERVER_OAUTH_SCOPE);

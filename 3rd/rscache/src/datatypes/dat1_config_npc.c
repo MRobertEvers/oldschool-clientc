@@ -399,8 +399,7 @@ RSCache_Dat1ConfigNpcListFree(struct RSCache_Dat1ConfigNpcList* list)
 uint32_t
 RSCache_Dat1ConfigNpcEncodeBound(const struct RSCache_Dat1ConfigNpc* npc)
 {
-    if( !npc )
-        return 0;
+    assert(npc);
 
     /* Generous upper bound: opcode + payload for every field, terminator. */
     uint32_t bound = 1; /* terminator */

@@ -614,8 +614,7 @@ pack_bytes(
 {
     void* dst;
 
-    if( !src )
-        return NULL;
+    assert(src);
     p->at = (p->at + align - 1) & ~(align - 1);
     dst = p->block ? p->block + p->at : NULL;
     if( dst && bytes > 0 )
@@ -683,6 +682,7 @@ pack_component(
     tmp.activeText = pack_string(p, c->activeText);
     tmp.graphic = pack_string(p, c->graphic);
     tmp.activeGraphic = pack_string(p, c->activeGraphic);
+    /* null-sentinel: NULL out: pack the strings and keep no copy */
     if( !out )
         return;
     *out = *c;
@@ -860,8 +860,10 @@ RSCache_Dat1ConfigComponentDecodeInplace(
     int id;
     int end;
 
-    if( !component || !data || size <= 0 )
+    if( size <= 0 )
         return -1;
+    assert(component);
+    assert(data);
 
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
     RSCache_Dat1ConfigComponentInit(component);
@@ -876,8 +878,9 @@ RSCache_Dat1ConfigComponentListPeekCount(
     void* data,
     int size)
 {
-    if( !data || size < 2 )
+    if( size < 2 )
         return 0;
+    assert(data);
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);

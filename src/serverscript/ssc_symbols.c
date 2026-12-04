@@ -1847,6 +1847,7 @@ SSC_SymbolsSeedBuiltins(struct SSC_Symbols* symbols)
 static uint64_t
 symbol_digest(uint64_t h, const struct SSC_Symbol* symbol)
 {
+    /* null-sentinel: NULL hashes as its own value */
     if( !symbol )
         return ssc_hash_u64(h, 0x6e6f6e65ull);
     h = ssc_hash_u64(h, (uint64_t)(uint32_t)symbol->value);

@@ -1,4 +1,5 @@
 #include "../../tools/perf/bake_chain_format.h"
+#include <assert.h>
 static struct
 {
     FILE* f;
@@ -37,9 +38,14 @@ es3_bake_capture_begin(
         v = getenv("TORIRS_BAKE_CHAIN_FIRST");
         bake_capture.first = v ? (unsigned)atoi(v) : 300;
     }
-    if( !bake_capture.path || bake_capture.done || !order || count <= 0 || r->zbuffer ||
-        r->frame_clock < bake_capture.first || !ToriDraw_ModelKindIsFull(handle.kind) )
+    if( !bake_capture.path ||
+        bake_capture.done ||
+        count <= 0 ||
+        r->zbuffer ||
+        r->frame_clock < bake_capture.first ||
+        !ToriDraw_ModelKindIsFull(handle.kind) )
         return;
+    assert(order);
     const struct ToriDraw_Model* m = ToriDraw_ModelRead(handle);
     if( !bake_capture.f )
     {

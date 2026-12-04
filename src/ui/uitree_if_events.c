@@ -147,12 +147,11 @@ UIIfEventTable_ButtonTarget(
     int node;
     int32_t parent;
 
+    assert(tree);
     assert(out_com_id);
     assert(out_sub_id);
     *out_com_id = com_id;
     *out_sub_id = -1;
-    if( !tree )
-        return;
 
     idx = UITree_FindByComponentId(tree, com_id);
     if( idx < 0 )
@@ -180,6 +179,7 @@ UIIfEventTable_Effective(
     int32_t idx;
 
     assert(table);
+    assert(tree);
 
     /* An override whose value is zero is meaningful: it disables
      * cache-authored ops and must not be confused with an absent entry, which
@@ -191,8 +191,6 @@ UIIfEventTable_Effective(
     if( target != com_id && UIIfEventTable_Lookup(table, target, sub, &events) )
         return events;
 
-    if( !tree )
-        return 0;
     idx = UITree_FindByComponentId(tree, com_id);
     if( idx >= 0 )
         return (unsigned)UITree_CompClickMask(tree, idx);

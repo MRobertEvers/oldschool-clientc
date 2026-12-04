@@ -1092,9 +1092,10 @@ UITree_CollectResizedHookIds(
     int count = 0;
 
     assert(tree);
-    if( !trigger_resize || !entries || entry_count <= 0 || !out_component_ids ||
-        max_ids <= 0 )
+    if( !trigger_resize || entry_count <= 0 || max_ids <= 0 )
         return 0;
+    assert(entries);
+    assert(out_component_ids);
 
     for( int i = 0; i < entry_count && count < max_ids; i++ )
     {

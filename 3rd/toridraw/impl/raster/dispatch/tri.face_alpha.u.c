@@ -10,6 +10,7 @@ ToriDraw_TriangleFaceAlpha(
     alphaint_t* face_alphas_nullable,
     int face)
 {
+    /* null-sentinel: no per-face alpha table: opaque */
     if( face_alphas_nullable == NULL )
         return 0xFF;
 

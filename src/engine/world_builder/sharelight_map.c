@@ -87,8 +87,7 @@ sharelight_map_push(
 {
     /* Build-only (freed at build end): a runtime loc spawn has no sharelight
      * accumulator and doesn't need light-share bake. */
-    if( !sharelight_map )
-        return;
+    assert(sharelight_map);
     if( shared )
     {
         sharelight_map_push_shared(

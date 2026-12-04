@@ -100,12 +100,13 @@ AudioAnalyse(
 
     assert(out);
     memset(out, 0, sizeof(*out));
-    if( !pcm || frames <= 0 || channels <= 0 )
+    if( frames <= 0 || channels <= 0 )
     {
         out->silent = true;
         out->flatness = 1.0;
         return;
     }
+    assert(pcm);
     out->frames = frames;
     out->channels = channels;
     out->sample_rate = sample_rate;

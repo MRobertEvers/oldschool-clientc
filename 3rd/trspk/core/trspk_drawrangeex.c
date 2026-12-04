@@ -69,6 +69,7 @@ build_ranges_for_node(
 {
     /* A group with no triangle configs (a stream whose every face shares
      * one, read in other units than its build's triangles): one range. */
+    /* null-sentinel: no triangle configs: one range */
     if( triangles == NULL )
     {
         uint32_t min_vertex;
@@ -135,6 +136,7 @@ build_ranges_for_node_u32(
 {
     /* A group with no triangle configs (a stream whose every face shares
      * one, read in other units than its build's triangles): one range. */
+    /* null-sentinel: no triangle configs: one range */
     if( triangles == NULL )
     {
         uint32_t min_vertex;

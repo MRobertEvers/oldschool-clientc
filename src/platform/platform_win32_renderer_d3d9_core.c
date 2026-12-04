@@ -112,8 +112,14 @@ d3d9_ui_scissor_rect(
     int y0;
     int x1;
     int y1;
-    if( !renderer || !out || width <= 0 || height <= 0 || renderer->width <= 0 ||
-        renderer->height <= 0 || renderer->lb_w <= 0 || renderer->lb_h <= 0 )
+    assert(renderer);
+    assert(out);
+    if( width <= 0 ||
+        height <= 0 ||
+        renderer->width <= 0 ||
+        renderer->height <= 0 ||
+        renderer->lb_w <= 0 ||
+        renderer->lb_h <= 0 )
         return false;
     x0 = d3d9_clampi(x, 0, renderer->width);
     y0 = d3d9_clampi(y, 0, renderer->height);
@@ -1606,8 +1612,14 @@ d3d9_ui_rotmask_create_texture(
     UINT texture_height = d3d9_next_pow2((UINT)height);
     IDirect3DTexture9* texture = NULL;
     HRESULT hr;
-    if( !renderer || !renderer->device || !out_texture || !out_texture_width ||
-        !out_texture_height || !out_locked || width <= 0 || height <= 0 ||
+    assert(renderer);
+    assert(out_texture);
+    assert(out_texture_width);
+    assert(out_texture_height);
+    assert(out_locked);
+    if( !renderer->device ||
+        width <= 0 ||
+        height <= 0 ||
         texture_width > renderer->caps.MaxTextureWidth ||
         texture_height > renderer->caps.MaxTextureHeight )
         return false;
@@ -1858,8 +1870,9 @@ d3d9_ui_draw_rotmask_native(
     IDirect3DDevice9* device = renderer->device;
     DWORD mask_arg = D3DTA_TEXTURE;
     int i;
-    if( !device || !slot->source_texture || !slot->mask_texture || !scissor )
+    if( !device || !slot->source_texture || !slot->mask_texture )
         return;
+    assert(scissor);
 
     /* Draw only the forward-rotated source domain.  The destination-box
      * scissor supplied by the caller removes its overhang, so stage 0 never
@@ -2794,7 +2807,9 @@ d3d9_ui_draw_font_text(
     bool plain)
 {
     struct D3D9UIFontGlyphContext context;
-    if( !text || !text[0] || !slot || !slot->font || !slot->baked || !slot->texture )
+    assert(slot);
+    assert(text);
+    if( !text[0] || !slot->font || !slot->baked || !slot->texture )
         return;
     context.renderer = renderer;
     context.slot = slot;
@@ -3785,7 +3800,8 @@ d3d9_upload_ui_atlas(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     RECT lock_rect;
     HRESULT hr;
     uint32_t y;
-    if( !renderer || !renderer->device ||
+    assert(renderer);
+    if( !renderer->device ||
         !trspk_atlas_is_initialized(&renderer->ui_sprite_atlas) ||
         !renderer->ui_sprite_atlas.pixels )
         return false;
@@ -3884,8 +3900,11 @@ d3d9_load_texture_object_with(
     const struct ToriDraw_Texture* texture,
     uint8_t* rgba)
 {
-    if( !renderer->device || tex_id < 0 || tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY ||
-        !texture || !texture->texels )
+    assert(texture);
+    if( !renderer->device ||
+        tex_id < 0 ||
+        tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY ||
+        !texture->texels )
         return false;
     d3d9_decode_texture_rgba(texture, TRSPK_ATLAS_TILE, rgba);
 
@@ -4133,9 +4152,13 @@ d3d9_reclassify_face_range(
     bool changed = false;
     uint32_t vertex_offset;
 
-    if( !vbo || vbo->format != TRSPK_VERTEX_FORMAT_D3D9 ||
-        vbo->capacity == 0u || !triangles || triangles->cap == 0u ||
-        vertex_count % 3u != 0u || vertex_base > vbo->vertex_count ||
+    assert(vbo);
+    assert(triangles);
+    if( vbo->format != TRSPK_VERTEX_FORMAT_D3D9 ||
+        vbo->capacity == 0u ||
+        triangles->cap == 0u ||
+        vertex_count % 3u != 0u ||
+        vertex_base > vbo->vertex_count ||
         vertex_count > vbo->vertex_count - vertex_base )
         return false;
 
@@ -5010,9 +5033,9 @@ d3d9_pose_track_is_retained(
     int anim_index)
 {
     uint32_t element_index;
-    if( !renderer || element_id < 0 || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT )
+    if( element_id < 0 || anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT )
         return false;
+    assert(renderer);
     element_index = (uint32_t)ToriDraw_ElementIndexOfRaw(element_id);
     return renderer->poses.elements && element_index < renderer->poses.element_count &&
         renderer->poses.elements[element_index].tracks[anim_index].pose_count > 0u;
@@ -5031,7 +5054,10 @@ d3d9_bake_pose_vertices(
     int face_count;
     uint32_t face_index;
 
-    if( !renderer || !renderer->scene || !vbo || !triangles )
+    assert(renderer);
+    assert(vbo);
+    assert(triangles);
+    if( !renderer->scene )
         return false;
     face_count = trspk_toridraw_face_count(model_handle);
     if( face_count <= 0 )
@@ -5173,7 +5199,9 @@ d3d9_bake_into_arena(
     uint32_t slot_index;
     const struct TRSPK_ModelSlot* model_slot;
 
-    if( !renderer || !renderer->scene || !group || !group->arena || !group->vbo_cpu )
+    assert(renderer);
+    assert(group);
+    if( !renderer->scene || !group->arena || !group->vbo_cpu )
         return UINT32_MAX;
     face_count = trspk_toridraw_face_count(model_handle);
     if( face_count <= 0 || (uint32_t)face_count > UINT32_MAX / 3u )
@@ -5264,9 +5292,9 @@ d3d9_animation_track_unload(
     uint32_t slot_index;
 
     /* A pose-track unload likewise must not punch holes in a committed batch. */
-    if( !renderer || element_id < 0 || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT )
+    if( element_id < 0 || anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT )
         return;
+    assert(renderer);
     /* Announced but never drawn is still announced: forgotten either way. */
     trspk_anim_track_forget(&renderer->anim_tracks, element_id, anim_index);
     arena = renderer->groups[TRSPK_VBO_GROUP_STATIC].arena;
@@ -5383,9 +5411,12 @@ d3d9_animation_load(
 {
     struct ToriDraw_Animation* animation;
     int anim_index;
-    if( !command || command->element_id < 0 || !command->animation ||
+    assert(command);
+    if( command->element_id < 0 ||
+        !command->animation ||
         command->animation->frame_count <= 0 ||
-        !ToriDraw_ModelKindIsFull(command->model.kind) || !command->model.u.model.model )
+        !ToriDraw_ModelKindIsFull(command->model.kind) ||
+        !command->model.u.model.model )
         return;
     animation = command->animation;
     if( !animation->skeletal && (!animation->base || !animation->frames) )
@@ -5712,7 +5743,10 @@ d3d9_model_begin(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct ToriRS_RenderCommand_Model* command)
 {
-    if( !renderer->has_3d || !renderer->scene || !renderer->ibo_chain || !command ||
+    assert(command);
+    if( !renderer->has_3d ||
+        !renderer->scene ||
+        !renderer->ibo_chain ||
         command->model.kind == TORIDRAWMK_NONE )
         return false;
     if( command->animation && command->element_id >= 0 )
@@ -6198,7 +6232,8 @@ d3d9_retained_prepare(
     (void)trspk_bake_upload_world(&renderer->bake);
     if( trspk_bake_world_upload_failed(&renderer->bake) )
         return false;
-    if( !chain || !chain->head )
+    assert(chain);
+    if( !chain->head )
         return false;
     if( !d3d9_measure_ibo_chain(chain, &total_indices) ||
         total_indices == 0u || !d3d9_ensure_ibo(renderer, total_indices) ||
@@ -7899,8 +7934,8 @@ d3d9_init_device(
 void
 ToriPlatformWin32_Renderer_D3D9_SetViewport(struct ToriPlatformWin32_Renderer_D3D9* renderer, int width, int height)
 {
-    if( !renderer || width <= 0 || height <= 0 ||
-        (renderer->width == width && renderer->height == height) )
+    assert(renderer);
+    if( width <= 0 || height <= 0 || (renderer->width == width && renderer->height == height) )
         return;
     renderer->width = width;
     renderer->height = height;

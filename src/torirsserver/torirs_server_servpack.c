@@ -370,8 +370,7 @@ servpack_restart(
     vsnprintf(line, sizeof(line), fmt, args);
     va_end(args);
     fprintf(stderr, "torirsserver: reload: restart needed: %s\n", line);
-    if( !result )
-        return;
+    assert(result);
     for( int i = 0; i < result->restart_count; i++ )
         if( strcmp(result->restart[i], line) == 0 )
             return;

@@ -53,6 +53,7 @@ fnv_str(
     char const* s)
 {
     /* NULL and "" differ: a component with no text is not one blanked. */
+    /* null-sentinel: NULL hashes as its own value */
     if( !s )
         return fnv_int(h, -1);
     return fnv_bytes(fnv_int(h, (int64_t)strlen(s)), s, strlen(s));
@@ -169,8 +170,7 @@ digest_ui(
 {
     uint64_t sum = 0;
 
-    if( !tree )
-        return 0;
+    assert(tree);
     /* tree-walk-exempt: replay seek check, two walks per run under --replay-digest */
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {

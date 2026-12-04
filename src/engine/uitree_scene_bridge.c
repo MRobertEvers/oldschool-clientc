@@ -1915,6 +1915,7 @@ UITreeSceneBridge_EnsurePlayerHead(
         return bridge->player_head_scene_id;
     }
 
+    /* null-sentinel: NULL slots: the existing head only */
     if( !slots )
         return -1;
 

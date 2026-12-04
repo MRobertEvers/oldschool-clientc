@@ -554,7 +554,8 @@ World_EntityFaceTarget(struct World_MoverInfo* info)
      * (the turn steps by 0), but dst_yaw does, and the walk sequence reads it. */
     if( !rev239 && facing->turn_speed == 0 )
         return;
-    if( placement )
+    /* A world in no set has no decks: every actor is a root actor. */
+    if( placement && world->set )
         WorldSet_ActorRootFrame(world->set, placement, &self_x, &self_z, &frame_yaw);
 
     /* class105.method3650 + method3537: a direct angle is one-shot, but mode
@@ -591,7 +592,7 @@ World_EntityFaceTarget(struct World_MoverInfo* info)
          * both stay in the deck frame and no hull yaw comes back out. Pushing
          * only the actor out to the root aimed it at the staging area,
          * hundreds of squares off. */
-        if( placement && placement->home_view != 0 &&
+        if( placement && placement->home_view != 0 && world->set &&
             WorldSet_ViewBase(world->set, placement->home_view, &view_base_x, &view_base_z) )
         {
             dst_x = (int)info->draw_position->x -
@@ -660,7 +661,7 @@ World_EntityFaceTarget(struct World_MoverInfo* info)
             int target_z = (int)target->z;
             int target_frame_yaw = 0;
 
-            if( target_placement )
+            if( target_placement && world->set )
                 WorldSet_ActorRootFrame(
                     world->set, target_placement, &target_x, &target_z, &target_frame_yaw);
             dst_x = self_x - target_x;
@@ -1596,7 +1597,7 @@ World_ProjectileActorAt(
     *out_x = (int)dst->x;
     *out_z = (int)dst->z;
     *on_deck = placement && placement->view_id != 0;
-    if( *on_deck )
+    if( *on_deck && world->set )
     {
         int frame_yaw = 0;
 

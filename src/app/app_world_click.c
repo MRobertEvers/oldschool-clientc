@@ -8,6 +8,7 @@
  */
 
 #include "telemetry/telemetry.h"
+#include <assert.h>
 #include "app/app_internal.h"
 #include "engine/world_builder/scenery_element.h"
 
@@ -57,7 +58,8 @@ app_world_viewport_component_live(struct App const* app)
     int node;
     int32_t idx;
 
-    if( !app || !app->tree || !app->world_views.emit_valid )
+    assert(app);
+    if( !app->tree || !app->world_views.emit_valid )
         return 0;
     idx = app->world_views.emit_desc.node_index;
     if( idx < 0 || (uint32_t)idx >= app->tree->component_count || idx != app->tree->world_index )

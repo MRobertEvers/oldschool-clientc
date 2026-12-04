@@ -462,6 +462,7 @@ ToriRSMapEd_OpenLane(
     assert(lane_name);
     assert(why);
     why[0] = '\0';
+    /* null-sentinel: not configured */
     if( !repo_root || !repo_root[0] )
     {
         snprintf(why, why_size, "a lane needs the repo root (build/lanes lives under it)");

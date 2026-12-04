@@ -34,7 +34,8 @@ read_int(
     char* end = NULL;
     long value;
 
-    if( !text || !*text )
+    assert(text);
+    if( !*text )
         return 0;
     errno = 0;
     value = strtol(text, &end, 0);
@@ -628,8 +629,9 @@ emit_hook(
     size_t needed;
     char* raw;
 
-    if( !args || len <= 0 )
+    if( len <= 0 )
         return;
+    assert(args);
     hook = calloc(1, sizeof(*hook));
     assert(hook);
     for( int32_t i = 0; i < len && i < EDITOR_IF_HOOK_ARGS_MAX; i++ )
@@ -664,8 +666,9 @@ emit_triggers(
     char buf[2048];
     int written = 0;
 
-    if( !triggers || len <= 0 )
+    if( len <= 0 )
         return;
+    assert(triggers);
     for( int32_t i = 0; i < len && written < (int)sizeof(buf) - 16; i++ )
         written += snprintf(buf + written, sizeof(buf) - (size_t)written, i ? ",%d" : "%d", triggers[i]);
     emit_raw(e, key, buf);

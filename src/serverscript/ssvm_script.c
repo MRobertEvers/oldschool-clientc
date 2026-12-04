@@ -122,10 +122,11 @@ SSVM_ScriptDecode(
     out->id = id;
     out->lookup_key = -1;
 
-    if( !data || length < SS_SCRIPT_MIN_BYTES )
+    if( length < SS_SCRIPT_MIN_BYTES )
         return SSVM_ErrorSet(
             err, id, -1, "script is %zu bytes, minimum is %d", length,
             SS_SCRIPT_MIN_BYTES);
+    assert(data);
 
     rsprot_buf_wrap_read(&buf, data, (int32_t)length);
 
@@ -370,6 +371,7 @@ SSVM_ScriptEncode(
 
     if( out_length )
         *out_length = needed;
+    /* null-sentinel: NULL out: the sizing pass */
     if( !out )
         return 1; /* sizing pass */
 

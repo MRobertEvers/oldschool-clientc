@@ -346,7 +346,8 @@ static int browser_rail_sync(
     uint32_t old_page_generation;
     uint32_t new_page_generation;
     int count;
-    if( !s || !snapshot ) return 0;
+    if( !s ) return 0;
+    assert(snapshot);
     if( !PlatformWindow_PluginBrowserEnsure(s->platform) ) return 0;
     old_page_generation = effective_page_generation(s);
     new_page_generation = snapshot->page_generation
@@ -412,8 +413,14 @@ static int browser_rail_icon(void* user, struct ToriRSChromeRailIcon const* icon
     struct WinBrowserJson json = { 0 };
     char key[64];
     char url[256] = "";
-    if( !s || !icon || icon->plugin_index < 0 || icon->revision == 0 ||
-        icon->width < 0 || icon->height < 0 || icon->width > 64 || icon->height > 64 )
+    assert(icon);
+    if( !s ||
+        icon->plugin_index < 0 ||
+        icon->revision == 0 ||
+        icon->width < 0 ||
+        icon->height < 0 ||
+        icon->width > 64 ||
+        icon->height > 64 )
         return 0;
     if( icon->width > 0 && icon->height > 0 )
     {
@@ -538,7 +545,8 @@ static int send_batch(struct WinBrowserExec* s)
 static void browser_apply(void* user, struct ToriRSChromeCmd const* cmd)
 {
     struct WinBrowserExec* s = winbrowser_state(user);
-    if( !s || !cmd || !s->open ) return;
+    if( !s || !s->open ) return;
+    assert(cmd);
     if( cmd->kind == TORIRS_CHROME_CMD_SYNC_BEGIN )
     {
         /*
@@ -958,7 +966,8 @@ static int browser_poll(void* user, struct ToriRSChromeIntent* out, int max)
 {
     struct WinBrowserExec* s = winbrowser_state(user);
     int queued;
-    if( !s || !out || max <= 0 ) return 0;
+    if( !s || max <= 0 ) return 0;
+    assert(out);
     queued = ToriRSChromeMirror_Poll(&s->mirror, out, max);
     if( queued > 0 ) return queued;
     drain_messages(s);
@@ -970,7 +979,8 @@ static int browser_rail_poll(
 {
     struct WinBrowserExec* s = winbrowser_state(user);
     int count;
-    if( !s || !out || max <= 0 ) return 0;
+    if( !s || max <= 0 ) return 0;
+    assert(out);
     drain_messages(s);
     count = s->rail_intent_count < max ? s->rail_intent_count : max;
     for( int i = 0; i < count; i++ ) out[i] = s->rail_intents[i];
@@ -990,9 +1000,16 @@ static int browser_custom_present(
     uint32_t revision;
     char key[96];
     char url[256];
-    if( !s || !s->open || !frame || !frame->argb || frame->stride != frame->width ||
-        frame->widget < 0 || frame->widget >= TORIRS_CHROME_MAX_WIDGETS ||
-        frame->width <= 0 || frame->height <= 0 || frame->scale_milli <= 0 ||
+    assert(frame);
+    if( !s ||
+        !s->open ||
+        !frame->argb ||
+        frame->stride != frame->width ||
+        frame->widget < 0 ||
+        frame->widget >= TORIRS_CHROME_MAX_WIDGETS ||
+        frame->width <= 0 ||
+        frame->height <= 0 ||
+        frame->scale_milli <= 0 ||
         frame->selection_generation != effective_page_generation(s) ||
         frame->widget_serial == 0 ||
         s->widget_serial[frame->widget] != frame->widget_serial )

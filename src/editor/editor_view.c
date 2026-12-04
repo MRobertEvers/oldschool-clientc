@@ -756,6 +756,7 @@ static int g_boot_camera_set;
 void
 EditorView_SetBootCamera(const struct EditorViewCamera* camera)
 {
+    /* null-sentinel: NULL clears the boot camera */
     if( !camera )
     {
         g_boot_camera_set = 0;
@@ -782,6 +783,7 @@ static char g_boot_panel[32];
 void
 EditorView_SetBootPanel(const char* module)
 {
+    /* null-sentinel: NULL clears the boot panel */
     if( !module )
     {
         g_boot_panel[0] = '\0';

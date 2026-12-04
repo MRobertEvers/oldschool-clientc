@@ -35,8 +35,10 @@ RSCache_ArchiveRawContainerLength(
     size_t data_size,
     size_t* out_container_size)
 {
-    if( !data || !out_container_size || data_size < 5u )
+    if( data_size < 5u )
         return false;
+    assert(data);
+    assert(out_container_size);
 
     uint8_t compression = data[0];
     size_t header_size;
@@ -322,8 +324,9 @@ RSCache_ArchiveEncode(
     int compression,
     uint32_t* xtea_key_nullable)
 {
-    if( !out || (!data && data_size != 0) )
+    if( (!data && data_size != 0) )
         return 0;
+    assert(out);
 
     uint8_t* payload = NULL;
     uint32_t payload_size = 0;

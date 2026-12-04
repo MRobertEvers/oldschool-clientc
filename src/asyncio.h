@@ -254,7 +254,8 @@ ToriRS_IO_DerivedNameValid(char const* name)
 {
     size_t n = 0;
 
-    if( !name || name[0] == '\0' || name[0] == '.' )
+    assert(name);
+    if( name[0] == '\0' || name[0] == '.' )
         return 0;
     for( ; name[n]; n++ )
     {
@@ -1597,8 +1598,7 @@ task_queue_add_counted(
 {
     assert(queue != NULL);
     assert(join != NULL);
-    if( !task )
-        return 0;
+    assert(task);
     /* The parent parks on `join` in its queue's runner; this child's end
      * drops it in `queue`'s. They must be one. */
     assert(!parent || !Task_QueueOf(parent) || Task_QueueOf(parent)->triggers == queue->triggers);
@@ -1632,6 +1632,7 @@ Task_Spawn(
 {
     assert(parent != NULL);
     assert(join != NULL);
+    /* null-sentinel: a load with nothing to do returns NULL, and is not counted */
     if( !child )
         return 0;
     return task_queue_add_counted(Task_ChildQueue(parent), parent, child, join);

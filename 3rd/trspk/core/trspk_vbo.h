@@ -672,6 +672,7 @@ trspk_os241_write_projector_vertex(
     vertex->position[3] = word;
     vertex->rgba = rgba;
     vertex->pad = 0;
+    /* null-sentinel: no projector: a zeroed one */
     if( !projector )
     {
         memset(vertex->projector_p, 0, sizeof(vertex->projector_p));

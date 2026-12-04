@@ -183,8 +183,9 @@ worldmap_geo_file_cache_put(
 
     if( task->file_cache_count >= WORLDMAP_GEO_FILE_CACHE_CAP )
         return NULL;
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
+    assert(data);
 
     /* The task's own copy, dropped with its file cache. */
     copy = ToriMem_Memdup(ToriRS_TaskMem(&task->task), data, (size_t)data_size);

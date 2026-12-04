@@ -846,6 +846,7 @@ RSCache_ServerPackOpen(
 void
 RSCache_ServerPackClose(struct RSCache_ServerPack* pack)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !pack )
         return;
     if( pack->dat2 )

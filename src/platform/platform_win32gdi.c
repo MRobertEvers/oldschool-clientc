@@ -260,7 +260,8 @@ win32_main_client_size(struct PlatformWindow const* p, int* out_w, int* out_h)
 {
     RECT client;
 
-    if( !p || !p->hwnd || !GetClientRect(p->hwnd, &client) )
+    assert(p);
+    if( !p->hwnd || !GetClientRect(p->hwnd, &client) )
         return 0;
     if( out_w )
         *out_w = (int)(client.right - client.left);
@@ -275,7 +276,8 @@ win32_resize_client(struct PlatformWindow* p, int width, int height)
     RECT outer;
     DWORD style;
 
-    if( !p || !p->hwnd || width <= 0 || height <= 0 )
+    assert(p);
+    if( !p->hwnd || width <= 0 || height <= 0 )
         return;
     outer.left = 0;
     outer.top = 0;
@@ -305,8 +307,7 @@ win32_chrome_reserved_width(struct PlatformWindow const* p)
 {
     int reserved = 0;
 
-    if( !p )
-        return 0;
+    assert(p);
     reserved += win32_rail_width(p);
     if( p->chrome_open )
         reserved += p->chrome_layout_w;
@@ -340,8 +341,9 @@ win32_chrome_layout(struct PlatformWindow* p, int client_w, int client_h)
     int shell_w;
     int game_w;
 
-    if( !p || client_w < 0 || client_h < 0 )
+    if( client_w < 0 || client_h < 0 )
         return;
+    assert(p);
     rail_w = win32_rail_width(p);
     pane_w = p->chrome_open ? p->chrome_requested_w : 0;
     if( pane_w > client_w - rail_w )
@@ -465,7 +467,8 @@ win32_chrome_ensure_rail(struct PlatformWindow* p)
     int height;
     LONG_PTR style;
 
-    if( !p || !p->hwnd )
+    assert(p);
+    if( !p->hwnd )
         return 0;
     if( p->chrome_rail_hwnd )
         return 1;
@@ -1775,7 +1778,9 @@ win32_browser_file_url(WCHAR const* path, WCHAR* out, int capacity)
     static WCHAR const prefix[] = L"file:///";
     int at = 0;
 
-    if( !path || !path[0] || !out || capacity < 16 )
+    assert(path);
+    assert(out);
+    if( !path[0] || capacity < 16 )
         return 0;
     for( int i = 0; prefix[i] && at < capacity - 1; i++ )
         out[at++] = prefix[i];
@@ -2079,7 +2084,8 @@ PlatformWindow_PluginBrowserEnsure(struct PlatformWindow* p)
 {
     RECT client;
 
-    if( !p || !p->hwnd || !win32_chrome_ensure_rail(p) )
+    assert(p);
+    if( !p->hwnd || !win32_chrome_ensure_rail(p) )
         return false;
     if( p->chrome_browser )
         return !PlatformWin32Browser_Failed(p->chrome_browser);
@@ -2156,7 +2162,9 @@ bool
 PlatformWindow_PluginBrowserSend(struct PlatformWindow* p, char const* json)
 {
     int sent;
-    if( !p || !json || !PlatformWindow_PluginBrowserEnsure(p) )
+    assert(p);
+    assert(json);
+    if( !PlatformWindow_PluginBrowserEnsure(p) )
         return false;
     sent = PlatformWin32Browser_Send(p->chrome_browser, json) != 0;
     /* Every envelope reaches both documents while the page is out; each knows
@@ -2171,7 +2179,8 @@ bool
 PlatformWindow_PluginBrowserTakeSendFailure(struct PlatformWindow* p)
 {
     int failed;
-    if( !p || !p->chrome_browser )
+    assert(p);
+    if( !p->chrome_browser )
         return false;
     failed = PlatformWin32Browser_TakeSendFailure(p->chrome_browser) != 0;
     if( p->chrome_popout_browser &&
@@ -2187,7 +2196,9 @@ PlatformWindow_PluginBrowserPoll(
     static char const closed[] =
         "{\"protocol\":1,\"type\":\"page.popout\",\"popout\":false}";
     int length;
-    if( !p || !p->chrome_browser || !out_json || capacity <= 0 )
+    assert(p);
+    assert(out_json);
+    if( !p->chrome_browser || capacity <= 0 )
         return 0;
     /* The pop-out window's close box, said in the protocol's own words. */
     if( p->chrome_popout_closed && capacity > (int)sizeof(closed) )
@@ -2299,8 +2310,8 @@ win32_browser_remove_files(WCHAR const* directory)
     WIN32_FIND_DATAW found;
     HANDLE search;
 
-    if( !directory || !directory[0] ||
-        _snwprintf(pattern, MAX_PATH, L"%s\\*", directory) <= 0 )
+    assert(directory);
+    if( !directory[0] || _snwprintf(pattern, MAX_PATH, L"%s\\*", directory) <= 0 )
         return;
     search = FindFirstFileW(pattern, &found);
     if( search == INVALID_HANDLE_VALUE )
@@ -2329,7 +2340,8 @@ win32_browser_remove_bundle(struct PlatformWindow* p)
 {
     WCHAR child[MAX_PATH];
 
-    if( !p || !p->chrome_browser_asset_dir[0] )
+    assert(p);
+    if( !p->chrome_browser_asset_dir[0] )
         return;
     _snwprintf(child, MAX_PATH, L"%s\\bitmap", p->chrome_browser_asset_dir);
     win32_browser_remove_files(child);
@@ -2375,8 +2387,17 @@ PlatformWindow_PluginBrowserBitmapUrl(
     int url_length;
     char relative_url[128];
 
-    if( !p || !cache_key || !cache_key[0] || !argb || !out_url || capacity <= 0 ||
-        revision == 0 || width <= 0 || height <= 0 || width > 4096 || height > 4096 ||
+    assert(p);
+    assert(cache_key);
+    assert(argb);
+    assert(out_url);
+    if( !cache_key[0] ||
+        capacity <= 0 ||
+        revision == 0 ||
+        width <= 0 ||
+        height <= 0 ||
+        width > 4096 ||
+        height > 4096 ||
         (size_t)width > SIZE_MAX / (size_t)height ||
         (size_t)width * (size_t)height > WIN32_BROWSER_BITMAP_PIXELS_MAX )
         return false;
@@ -2543,8 +2564,10 @@ PlatformWindow_Win32GameClientSize(
     HWND hwnd = (HWND)native_window;
     struct PlatformWindow* p;
 
-    if( !hwnd || !out_width || !out_height )
+    if( !hwnd )
         return false;
+    assert(out_width);
+    assert(out_height);
     /* D3D9 can also be embedded in a probe's arbitrary HWND. Do not interpret
      * another class's application-defined GWLP_USERDATA as our structure. */
     if( (WNDPROC)GetWindowLongPtr(hwnd, GWLP_WNDPROC) != wnd_proc )
@@ -2601,10 +2624,9 @@ PlatformWindow_Win32TestBitmapFileCount(struct PlatformWindow* p)
     HANDLE search;
     int count = 0;
 
-    if( !p || !p->chrome_browser_asset_dir[0] ||
-        _snwprintf(
-            pattern, MAX_PATH, L"%s\\bitmap\\*.bmp",
-            p->chrome_browser_asset_dir) <= 0 )
+    assert(p);
+    if( !p->chrome_browser_asset_dir[0] ||
+        _snwprintf( pattern, MAX_PATH, L"%s\\bitmap\\*.bmp", p->chrome_browser_asset_dir) <= 0 )
         return -1;
     search = FindFirstFileW(pattern, &found);
     if( search == INVALID_HANDLE_VALUE )
@@ -2625,12 +2647,12 @@ PlatformWindow_Win32TestBitmapRevisionExists(
     WCHAR wide_key[128];
     WCHAR path[MAX_PATH];
 
-    if( !p || !p->chrome_browser_asset_dir[0] || !key || !key[0] ||
+    assert(p);
+    assert(key);
+    if( !p->chrome_browser_asset_dir[0] ||
+        !key[0] ||
         !MultiByteToWideChar(CP_ACP, 0, key, -1, wide_key, 128) ||
-        _snwprintf(
-            path, MAX_PATH, L"%s\\bitmap\\%s-r%lu.bmp",
-            p->chrome_browser_asset_dir, wide_key,
-            (unsigned long)revision) <= 0 )
+        _snwprintf( path, MAX_PATH, L"%s\\bitmap\\%s-r%lu.bmp", p->chrome_browser_asset_dir, wide_key, (unsigned long)revision) <= 0 )
         return false;
     return GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
 }
@@ -2643,12 +2665,12 @@ PlatformWindow_Win32TestBitmapLock(
     WCHAR path[MAX_PATH];
     HANDLE handle;
 
-    if( !p || !p->chrome_browser_asset_dir[0] || !key || !key[0] ||
+    assert(p);
+    assert(key);
+    if( !p->chrome_browser_asset_dir[0] ||
+        !key[0] ||
         !MultiByteToWideChar(CP_ACP, 0, key, -1, wide_key, 128) ||
-        _snwprintf(
-            path, MAX_PATH, L"%s\\bitmap\\%s-r%lu.bmp",
-            p->chrome_browser_asset_dir, wide_key,
-            (unsigned long)revision) <= 0 )
+        _snwprintf( path, MAX_PATH, L"%s\\bitmap\\%s-r%lu.bmp", p->chrome_browser_asset_dir, wide_key, (unsigned long)revision) <= 0 )
         return NULL;
     handle = CreateFileW(
         path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,

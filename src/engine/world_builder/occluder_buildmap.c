@@ -118,8 +118,9 @@ occluder_buildmap_mark_flat_floor(
     int height_ne,
     int height_nw)
 {
-    if( !map || level <= 0 )
+    if( level <= 0 )
         return;
+    assert(map);
     if( !occluder_buildmap_floor_opacity(map, x, z, level) )
         return;
     if( height_sw != height_se || height_sw != height_ne || height_sw != height_nw )

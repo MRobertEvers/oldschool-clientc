@@ -714,7 +714,8 @@ cp_db_column_name(
     int table_id,
     int column)
 {
-    if( !names || table_id < 0 || table_id >= names->dbtable_count )
+    assert(names);
+    if( table_id < 0 || table_id >= names->dbtable_count )
         return NULL;
     if( column < 0 || column >= names->dbtable_column_count[table_id] )
         return NULL;
@@ -1170,7 +1171,8 @@ archive_name_hashes_to(
     const char* name,
     int identifier)
 {
-    if( !name || !name[0] )
+    assert(name);
+    if( !name[0] )
         return 0;
     return RSCache_ArchiveNameHashDat2((char*)name) == identifier;
 }

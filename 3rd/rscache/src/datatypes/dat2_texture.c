@@ -40,8 +40,8 @@ RSCache_Dat2TextureEncodeProfile(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !texture || !out )
-        return 0;
+    assert(texture);
+    assert(out);
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);

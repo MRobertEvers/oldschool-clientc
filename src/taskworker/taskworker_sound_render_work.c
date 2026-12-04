@@ -90,8 +90,9 @@ TaskWorker_SoundRender_RefTableOfContainer(
     struct RSCache_ReferenceTable* table = NULL;
 
     /* Not stored: no table. */
-    if( !bytes || size <= 0 )
+    if( size <= 0 )
         return NULL;
+    assert(bytes);
     archive = RSCACHE_CALLOC(1, sizeof(*archive));
     assert(archive);
     archive->data = RSCACHE_MALLOC((size_t)size);
@@ -127,8 +128,9 @@ TaskWorker_SoundRender_EffectOfContainer(
     assert(missing);
     *missing = 1;
     /* Not stored. */
-    if( !bytes || size <= 0 )
+    if( size <= 0 )
         return NULL;
+    assert(bytes);
     archive = RSCACHE_CALLOC(1, sizeof(*archive));
     assert(archive);
     archive->data = RSCACHE_MALLOC((size_t)size);

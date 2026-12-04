@@ -154,7 +154,8 @@ RSCache_Dat2ConfigDbRowDecodeInplace(
     entry->column_count = 0;
     entry->columns = NULL;
     RSCache_PresenceReset(&entry->present);
-    if( !data || data_size <= 0 || (data_size == 1 && ((const uint8_t*)data)[0] == 0) )
+    assert(data);
+    if( data_size <= 0 || (data_size == 1 && ((const uint8_t*)data)[0] == 0) )
         return;
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
@@ -205,7 +206,8 @@ RSCache_Dat2ConfigDbTableDecodeInplace(
     entry->column_count = 0;
     entry->columns = NULL;
     RSCache_PresenceReset(&entry->present);
-    if( !data || data_size <= 0 || (data_size == 1 && ((const uint8_t*)data)[0] == 0) )
+    assert(data);
+    if( data_size <= 0 || (data_size == 1 && ((const uint8_t*)data)[0] == 0) )
         return;
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
@@ -247,13 +249,13 @@ RSCache_Dat2DbIndexFileDecodeInplace(
 {
     struct RSCache_Buffer buf;
 
-    if( !entry )
-        return;
+    assert(entry);
     entry->file_id = file_id;
     entry->tuple_size = 0;
     entry->tuples = NULL;
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return;
+    assert(data);
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
 

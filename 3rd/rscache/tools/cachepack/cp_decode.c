@@ -547,8 +547,9 @@ emit_script_vars(
     const struct RSCache_Dat2ComponentScriptVar* args,
     int32_t len)
 {
-    if( !args || len <= 0 )
+    if( len <= 0 )
         return;
+    assert(args);
     /* One line per hook, arguments comma-joined and tagged by kind — the wire
      * carries a type byte per argument and an int 5 is not a string "5". */
     char buf[4096];
@@ -577,8 +578,9 @@ emit_triggers(
     const int32_t* triggers,
     int32_t len)
 {
-    if( !triggers || len <= 0 )
+    if( len <= 0 )
         return;
+    assert(triggers);
     char buf[2048];
     int written = 0;
     for( int32_t i = 0; i < len && written < (int)sizeof(buf) - 16; i++ )

@@ -234,8 +234,10 @@ RSCache_WorldMapGeographyDecodeInplace(
     struct RSCache_Buffer buffer;
     int marker;
 
-    if( !out || !data || data_size <= 0 )
+    if( data_size <= 0 )
         return false;
+    assert(out);
+    assert(data);
 
     worldmap_apply_planes(out, planes);
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);

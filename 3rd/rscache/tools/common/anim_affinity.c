@@ -554,8 +554,7 @@ tool_framemap_label_set(
     uint8_t present[256])
 {
     memset(present, 0, 256);
-    if( !fm )
-        return;
+    assert(fm);
     for( int i = 0; i < fm->length; i++ )
     {
         for( int j = 0; j < fm->bone_groups_lengths[i]; j++ )
@@ -572,7 +571,8 @@ tool_framemap_covers_model(
     const struct RSCache_Dat2Framemap* fm,
     const struct RSCache_Model* model)
 {
-    if( !model || !model->vertex_bone_map || model->vertex_count <= 0 )
+    assert(model);
+    if( !model->vertex_bone_map || model->vertex_count <= 0 )
         return 1;
     uint8_t present[256];
     tool_framemap_label_set(fm, present);
@@ -590,6 +590,7 @@ tool_dat1_animbase_hash(const struct RSCache_Dat1AnimBase* base)
 {
     /* FNV-1a over types + labels. */
     uint64_t h = 14695981039346656037ull;
+    /* null-sentinel: NULL hashes as its own value */
     if( !base )
         return h;
     h ^= (uint64_t)base->length;

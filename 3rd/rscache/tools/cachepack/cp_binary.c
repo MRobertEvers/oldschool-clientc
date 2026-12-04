@@ -111,7 +111,8 @@ parse_table_list(
     int* tables,
     int max)
 {
-    if( !csv || !*csv )
+    assert(csv);
+    if( !*csv )
         return 0;
     int count = 0;
     const char* p = csv;
@@ -353,7 +354,8 @@ cp_reference_set_name(
     struct RSCache_ReferenceTable* rt;
     int identifier;
 
-    if( !name || !*name )
+    assert(name);
+    if( !*name )
         return 1;
 
     rt = cp_reference_ensure(ctx, table_id);

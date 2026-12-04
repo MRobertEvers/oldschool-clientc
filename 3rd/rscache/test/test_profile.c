@@ -90,7 +90,6 @@ test_named_profiles(void)
     RSCACHE_CHECK(RSCache_HasQuirk(&cache, RSCACHE_QUIRK_KRONOS));
 
     RSCACHE_CHECK(!RSCache_ProfileByName("nope", &cache));
-    RSCACHE_CHECK(!RSCache_ProfileByName(NULL, &cache));
 }
 
 static void

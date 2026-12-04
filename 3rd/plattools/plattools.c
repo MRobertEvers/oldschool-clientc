@@ -1,4 +1,5 @@
 #include "plattools.h"
+#include <assert.h>
 
 #include <errno.h>
 #include <limits.h>
@@ -88,7 +89,8 @@ plattools_full_path(const char* path)
     DWORD capacity;
     DWORD length;
 
-    if( !path || !path[0] )
+    assert(path);
+    if( !path[0] )
     {
         errno = EINVAL;
         return NULL;
@@ -312,7 +314,8 @@ plattools_full_path(const char* path)
     size_t path_length;
     char* result;
 
-    if( !path || !path[0] )
+    assert(path);
+    if( !path[0] )
     {
         errno = EINVAL;
         return NULL;

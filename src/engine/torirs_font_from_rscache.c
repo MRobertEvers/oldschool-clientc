@@ -326,7 +326,7 @@ ToriRS_FontFromDat2Archives(
 
     assert(profile);
 
-    if( !font_archive || !sprite_archive || font_id < 0 )
+    if( font_id < 0 )
     {
         if( font_archive )
             RSCache_Dat2DiskArchiveFree(font_archive);
@@ -334,6 +334,8 @@ ToriRS_FontFromDat2Archives(
             RSCache_Dat2DiskArchiveFree(sprite_archive);
         return NULL;
     }
+    assert(font_archive);
+    assert(sprite_archive);
 
     fl = RSCache_FileListNewFromDecode(
         font_archive->data, font_archive->data_size, font_archive->file_count);

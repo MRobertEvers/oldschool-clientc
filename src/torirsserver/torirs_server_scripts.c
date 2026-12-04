@@ -621,8 +621,7 @@ state_on_provider(
     const struct SSVM_State* state,
     const struct SSVM_Provider* provider)
 {
-    if( !state )
-        return 0;
+    assert(state);
     if( script_in_provider(state->script, provider) )
         return 1;
     for( int f = 0; f < state->fp && f < SSVM_MAX_FRAMES; f++ )
@@ -716,6 +715,7 @@ script_strings_same(
     const char* a,
     const char* b)
 {
+    /* null-sentinel: two NULLs are equal */
     if( !a || !b )
         return a == b;
     return strcmp(a, b) == 0;
@@ -1397,6 +1397,7 @@ discard_parked_state(
     struct ToriRSServer* srv,
     struct SSVM_State* state)
 {
+    /* null-sentinel: a deallocator: an empty slot parks nothing */
     if( !state )
         return;
 
@@ -3850,8 +3851,7 @@ run_if_button_trigger(
     if( result != TORIRSSERVER_TRIGGER_NONE )
         return result;
 
-    if( !component )
-        return TORIRSSERVER_TRIGGER_NONE;
+    assert(component);
 
     snprintf(name, sizeof(name), "[%s,%s]", SSVM_TriggerName(trigger), component);
     script = SSVM_ProviderGetByName(srv->scripts, name);
@@ -5180,8 +5180,9 @@ ToriRSServer_ScriptLocResolve(
         if( idx >= SCRIPT_ZONE_LOC_HANDLE_MAX )
             return NULL;
         key = &g_script_zone_loc_keys[idx];
-        if( !key->used || !srv )
+        if( !key->used )
             return NULL;
+        assert(srv);
         rec = ToriRSServer_ZoneLocFind(srv, key->x, key->z, key->level, key->shape);
         if( !rec )
         {
@@ -17886,8 +17887,9 @@ ToriRSServer_ScriptsRunProcIntOnNpc(
     struct SSVM_State* state;
     enum SSVM_Exec status;
 
-    if( !srv->scripts_ok || !out )
+    if( !srv->scripts_ok )
         return 0;
+    assert(out);
     script = SSVM_ProviderGetByName(srv->scripts, name);
     if( !script )
         return 0;

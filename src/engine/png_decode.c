@@ -306,8 +306,7 @@ PngDecode_StepsTake(
 void
 PngDecode_StepsEnd(struct PngDecodeSteps* steps)
 {
-    if( !steps )
-        return;
+    assert(steps);
     if( steps->zs && steps->inflating )
         mz_inflateEnd((mz_stream*)steps->zs);
     if( steps->scratch_group )

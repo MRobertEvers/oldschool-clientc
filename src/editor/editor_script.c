@@ -167,6 +167,7 @@ Editor_ScriptKindOpField(
 int
 Editor_ScriptOpStated(const char* value)
 {
+    /* null-sentinel: NULL: the value is unset */
     if( !value )
         return 0;
     while( *value == ' ' )

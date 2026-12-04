@@ -438,12 +438,13 @@ ToriRS_SpriteFromDat2Archive(
     struct RSCache_Dat2SpritePack* pack;
     struct ToriRS_Sprite* sprite;
 
-    if( !archive || sprite_id < 0 )
+    if( sprite_id < 0 )
     {
         if( archive )
             RSCache_Dat2DiskArchiveFree(archive);
         return NULL;
     }
+    assert(archive);
 
     pack = RSCache_Dat2SpritePackNewDecode(
         (const unsigned char*)archive->data,

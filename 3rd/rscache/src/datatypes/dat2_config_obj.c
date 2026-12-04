@@ -511,6 +511,7 @@ obj_b670_read_string(
     char** slot)
 {
     char* s = gcstring(buffer);
+    /* null-sentinel: NULL slot: read the string and discard it */
     if( !slot )
     {
         RSCACHE_FREE(s);

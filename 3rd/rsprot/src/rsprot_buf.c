@@ -508,6 +508,7 @@ const uint8_t *rsprot_gstrnl(RsprotBuf *b, int32_t *out_len)
 
 static int32_t copy_cut(char *out, int32_t out_cap, const void *text, int32_t len)
 {
+	/* null-sentinel: NULL: the string was absent on the wire */
 	if (!text) {
 		out[0] = '\0';
 		return -1;

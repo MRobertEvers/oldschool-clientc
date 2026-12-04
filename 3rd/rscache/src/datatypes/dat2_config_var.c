@@ -79,13 +79,14 @@ RSCache_Dat2ConfigVarbitDecodeInplace(
     int data_size)
 {
     assert(entry != NULL);
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
     {
         /* No bytes is an empty record, not a bad argument: the defaults, nothing
          * stated. */
         RSCache_Dat2ConfigVarbitInit(entry);
         return;
     }
+    assert(data);
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);

@@ -70,8 +70,7 @@ cs2_json_put_int(struct cs2_json_writer* writer, int value)
 static void
 cs2_json_put_string_body(struct cs2_json_writer* writer, const char* text)
 {
-    if( !text )
-        return;
+    assert(text);
     char stack_buffer[1024];
     char* buffer = stack_buffer;
     int needed = RSCache_Cp1252ToUtf8(text, stack_buffer, (int)sizeof(stack_buffer));
@@ -296,6 +295,7 @@ cs2_json_write_expr_array(
 static void
 cs2_json_write_expr_list(struct cs2_json_writer* writer, struct RSCache_CS2_Expr* expr)
 {
+    /* null-sentinel: NULL is written as JSON null */
     if( !expr )
     {
         cs2_json_put(writer, "[]");
@@ -539,6 +539,7 @@ cs2_json_write_expr(struct cs2_json_writer* writer, struct RSCache_CS2_Expr* exp
 {
     if( writer->failed )
         return;
+    /* null-sentinel: NULL is written as JSON null */
     if( !expr )
     {
         cs2_json_put(writer, "null");
@@ -807,6 +808,7 @@ cs2_json_write_construct(
 {
     if( writer->failed )
         return;
+    /* null-sentinel: NULL is written as JSON null */
     if( !construct )
     {
         cs2_json_put(writer, "null");

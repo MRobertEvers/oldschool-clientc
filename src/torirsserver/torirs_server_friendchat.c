@@ -169,8 +169,7 @@ fc_name37(const char* name)
     size_t len;
     uint64_t name37;
 
-    if( !name )
-        return 0;
+    assert(name);
     while( *name == ' ' )
         name++;
     snprintf(trimmed, sizeof(trimmed), "%.12s", name);
@@ -313,8 +312,9 @@ player_by_name37(
     struct ToriRSServer* srv,
     int64_t name37)
 {
-    if( !srv || name37 == 0 )
+    if( name37 == 0 )
         return NULL;
+    assert(srv);
     for( int i = 0; i < srv->player_count; i++ )
     {
         struct ToriRSServerPlayer* p = &srv->players[i];
@@ -598,6 +598,7 @@ ToriRSServer_FriendchatJoinLeave(
     fc_clock(player);
     if( player->name37 == 0 )
         return;
+    /* null-sentinel: no name is the leave */
     if( !name || !name[0] )
     {
         /* The leave: the line and the empty channel on the same tick

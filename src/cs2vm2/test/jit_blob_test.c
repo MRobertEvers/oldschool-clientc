@@ -70,6 +70,7 @@ ref_u32(struct ref_stream* r, uint32_t v)
 static void
 ref_str(struct ref_stream* r, char const* text)
 {
+    /* null-sentinel: NULL hashes as a zero length */
     if( !text )
     {
         ref_u32(r, 0);

@@ -49,6 +49,7 @@
  */
 
 #include "edpanel_common.h"
+#include <assert.h>
 #include "edpanels.h"
 #include "editor/builder/builder_panels.h"
 #include "editor/builder/builder_shell.h"
@@ -1033,7 +1034,8 @@ record_parse_field(
     sub[0] = '\0';
     while( text && *text == ' ' )
         text++;
-    if( !text || !text[0] || strlen(text) >= EDITOR_CMD_NAME_MAX || strchr(text, '=') || strchr(text, ' ') )
+    assert(text);
+    if( !text[0] || strlen(text) >= EDITOR_CMD_NAME_MAX || strchr(text, '=') || strchr(text, ' ') )
         return 0;
     if( strncmp(text, "param:", 6) == 0 )
     {

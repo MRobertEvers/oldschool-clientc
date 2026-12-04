@@ -93,6 +93,7 @@ RSCache_CS2_ArenaAlloc(struct RSCache_CS2_Arena* arena, size_t size)
 char*
 RSCache_CS2_ArenaStrDup(struct RSCache_CS2_Arena* arena, const char* s)
 {
+    /* null-sentinel: NULL copies as NULL */
     if( !s )
         return NULL;
     return RSCache_CS2_ArenaStrDupN(arena, s, strlen(s));
@@ -643,6 +644,7 @@ RSCache_CS2_StrBufAppendN(struct RSCache_CS2_StrBuf* buf, const char* s, int n)
 void
 RSCache_CS2_StrBufAppend(struct RSCache_CS2_StrBuf* buf, const char* s)
 {
+    /* null-sentinel: NULL appends the text null */
     if( !s )
     {
         /* Kotlin's StringBuilder.append(null) writes the four characters. */

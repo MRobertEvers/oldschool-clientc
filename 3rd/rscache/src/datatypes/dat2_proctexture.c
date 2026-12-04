@@ -164,8 +164,9 @@ RSCache_Dat2MaterialTableNewDecode(
     int count;
     int i;
 
-    if( !data || data_size < 2 )
+    if( data_size < 2 )
         return NULL;
+    assert(data);
 
     buffer.data = (uint8_t*)data;
     buffer.position = 0;
@@ -1176,8 +1177,9 @@ RSCache_Dat2ProcTextureNewDecode(
     int operation_count;
     int op_index;
 
-    if( !data || data_size < 1 )
+    if( data_size < 1 )
         return NULL;
+    assert(data);
 
     buffer.data = (uint8_t*)data;
     buffer.position = 0;

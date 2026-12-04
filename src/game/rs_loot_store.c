@@ -1066,6 +1066,7 @@ loot_ckpt_strlist_dup(
 {
     char** out;
 
+    /* null-sentinel: NULL copies as NULL */
     if( !entries )
         return NULL;
     out = ToriMem_Calloc(ToriMem_Session(), (size_t)(cap > 0 ? cap : 1), sizeof(char*));

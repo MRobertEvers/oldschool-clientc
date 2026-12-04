@@ -272,8 +272,7 @@ cs2_script_write_operand(
 uint32_t
 RSCache_ClientScriptEncodeBound(const struct RSCache_ClientScript* script)
 {
-    if( !script )
-        return 0;
+    assert(script);
 
     const struct RSCache_CS2_Script* cs2 = &script->script;
     uint32_t total = (uint32_t)(cs2->signature ? strlen(cs2->signature) : 0) + 1u;
@@ -298,8 +297,8 @@ RSCache_ClientScriptEncodeFlags(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !script || !out )
-        return 0;
+    assert(script);
+    assert(out);
 
     const struct RSCache_CS2_Script* cs2 = &script->script;
     if( cs2->op_count <= 0 || !cs2->opcodes || !cs2->int_operands )

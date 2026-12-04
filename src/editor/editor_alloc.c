@@ -771,6 +771,7 @@ feed_layer(
     const struct Editor_AllocText* text,
     void (*feed)(struct Editor_AllocNs*, const char*, size_t))
 {
+    /* null-sentinel: no text: feed the file */
     if( !text )
     {
         feed_file(state, path, feed);

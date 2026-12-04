@@ -6,6 +6,7 @@
 
 #define COBJMACROS
 #include "telemetry/telemetry.h"
+#include <assert.h>
 #include "platform/platform_win32_browser_backend.h"
 #include "mem/torirs_mem.h"
 
@@ -367,8 +368,9 @@ static HRESULT STDMETHODCALLTYPE ambient_invoke(
     DISPPARAMS* args, VARIANT* result, EXCEPINFO* exception, UINT* arg_error)
 {
     (void)p; (void)iid; (void)locale; (void)args; (void)exception; (void)arg_error;
-    if( id != DISPID_AMBIENT_DLCONTROL || !(flags & DISPATCH_PROPERTYGET) || !result )
+    if( id != DISPID_AMBIENT_DLCONTROL || !(flags & DISPATCH_PROPERTYGET) )
         return DISP_E_MEMBERNOTFOUND;
+    assert(result);
     VariantInit(result);
     result->vt = VT_I4;
     result->lVal = DLCTL_NO_JAVA | DLCTL_NO_DLACTIVEXCTLS |
@@ -385,7 +387,7 @@ static char* utf8_from_wide(WCHAR const* input)
 {
     int bytes;
     char* out;
-    if( !input ) return NULL;
+    assert(input);
     bytes = WideCharToMultiByte(CP_UTF8, 0, input, -1, NULL, 0, NULL, NULL);
     if( bytes <= 0 || bytes > MSHTML_JSON_MAX ) return NULL;
     out = (char*)ToriMem_Alloc(ToriMem_Process(), (size_t)bytes);
@@ -398,7 +400,7 @@ static WCHAR* wide_from_utf8(char const* input)
 {
     int chars;
     WCHAR* out;
-    if( !input ) return NULL;
+    assert(input);
     chars = MultiByteToWideChar(CP_UTF8, 0, input, -1, NULL, 0);
     if( chars <= 0 || chars > MSHTML_JSON_MAX ) return NULL;
     out = (WCHAR*)ToriMem_Alloc(ToriMem_Process(), (size_t)chars * sizeof(*out));
@@ -452,7 +454,8 @@ static HRESULT STDMETHODCALLTYPE external_invoke(
     struct PlatformWin32Browser* s = from_external(p);
     VARIANTARG* value;
     (void)iid; (void)locale; (void)exception; (void)arg_error;
-    if( id != 1 || !(flags & DISPATCH_METHOD) || !args || args->cArgs != 1 )
+    assert(args);
+    if( id != 1 || !(flags & DISPATCH_METHOD) || args->cArgs != 1 )
         return DISP_E_MEMBERNOTFOUND;
     value = &args->rgvarg[0];
     if( value->vt != VT_BSTR || !value->bstrVal )
@@ -476,7 +479,7 @@ static IDispatchVtbl EXTERNAL_VTBL = {
 static WCHAR const* variant_bstr(VARIANT const* value)
 {
     VARIANT const* actual = value;
-    if( !value ) return NULL;
+    assert(value);
     if( (value->vt & VT_BYREF) && (value->vt & VT_TYPEMASK) == VT_VARIANT )
         actual = value->pvarVal;
     if( !actual ) return NULL;
@@ -496,7 +499,8 @@ static int local_page_url(
     struct PlatformWin32Browser const* s, WCHAR const* uri)
 {
     WCHAR const* tail;
-    if( !s || !uri ) return 0;
+    assert(s);
+    assert(uri);
     if( _wcsicmp(uri, s->page_url) == 0 ||
         _wcsicmp(uri, s->page_path) == 0 )
         return 1;
@@ -555,7 +559,8 @@ static void browser_try_ready(struct PlatformWin32Browser* s)
     HRESULT state_hr;
     HRESULT uri_hr;
 
-    if( !s || s->ready || s->failed || !s->browser )
+    assert(s);
+    if( s->ready || s->failed || !s->browser )
         return;
     state_hr = IWebBrowser2_get_ReadyState(s->browser, &state);
     uri_hr = IWebBrowser2_get_LocationURL(s->browser, &uri);
@@ -616,7 +621,7 @@ static HRESULT STDMETHODCALLTYPE events_invoke(
 {
     struct PlatformWin32Browser* s = from_events(p);
     (void)iid; (void)locale; (void)flags; (void)result; (void)exception; (void)arg_error;
-    if( !args ) return S_OK;
+    assert(args);
     if( id == DISPID_BEFORENAVIGATE2 && args->cArgs >= 7 )
     {
         int const allowed = navigation_allowed(s, &args->rgvarg[5]);
@@ -733,7 +738,8 @@ PlatformWin32Browser_New(HWND parent, WCHAR const* bundle_root)
     VARIANT_BOOL yes = VARIANT_TRUE;
     IConnectionPointContainer* points = NULL;
 
-    if( !parent || !bundle_root || !bundle_root[0] ) return NULL;
+    assert(bundle_root);
+    if( !parent || !bundle_root[0] ) return NULL;
     lstrcpynW(root, bundle_root, 2048);
     if( wcslen(root) + 24 >= 2048 ) return NULL;
     lstrcpyW(page, root);
@@ -845,7 +851,8 @@ void
 PlatformWin32Browser_Resize(struct PlatformWin32Browser* s, int width, int height)
 {
     RECT rect;
-    if( !s || width < 0 || height < 0 ) return;
+    if( width < 0 || height < 0 ) return;
+    assert(s);
     s->width = width;
     s->height = height;
     rect.left = rect.top = 0;
@@ -868,7 +875,9 @@ PlatformWin32Browser_Send(struct PlatformWin32Browser* s, char const* json)
     size_t size;
     char* call;
     char* copy;
-    if( !s || !json || !json[0] || strlen(json) > MSHTML_JSON_MAX ) return 0;
+    assert(s);
+    assert(json);
+    if( !json[0] || strlen(json) > MSHTML_JSON_MAX ) return 0;
     browser_try_ready(s);
     if( !s->ready )
     {
@@ -933,7 +942,9 @@ PlatformWin32Browser_Poll(
 {
     char* message;
     int length;
-    if( !s || !out_json || capacity <= 0 ) return 0;
+    if( capacity <= 0 ) return 0;
+    assert(s);
+    assert(out_json);
     browser_try_ready(s);
     if( s->outbound_count > 0 )
     {

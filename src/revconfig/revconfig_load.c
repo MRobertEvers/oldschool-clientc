@@ -62,7 +62,8 @@ revconfig_platform_tag_matches(char const* tag)
 {
     char const* self;
 
-    if( !tag || !tag[0] )
+    assert(tag);
+    if( !tag[0] )
         return 1;
 
     self = getenv("TORIRS_REVCONFIG_PLATFORM");

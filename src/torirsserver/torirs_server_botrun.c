@@ -1130,6 +1130,7 @@ ToriRSServer_BotDriveStep(struct ToriRSServerBotDrive* drive)
 void
 ToriRSServer_BotDriveStop(struct ToriRSServerBotDrive* drive)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !drive )
         return;
     ToriRSServer_TicklogSideSink(NULL, NULL);

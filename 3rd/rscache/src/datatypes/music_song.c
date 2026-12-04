@@ -336,8 +336,9 @@ RSCache_MusicSongDecodeNew(
 {
     struct RSCache_MusicSongDecode* d;
 
-    if( !data || data_size < 4 )
+    if( data_size < 4 )
         return NULL;
+    assert(data);
     d = RSCACHE_CALLOC(1, sizeof(*d));
     if( !d )
         return NULL;

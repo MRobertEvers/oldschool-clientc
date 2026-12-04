@@ -39,6 +39,7 @@ ToriRSMapEd_BufConsume(
 void
 ToriRSMapEd_BufClose(struct ToriRSMapEdBuf* buf)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !buf )
         return;
     buf->closed = 1;

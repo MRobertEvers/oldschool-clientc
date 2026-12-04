@@ -65,7 +65,8 @@ rect_is_valid(
     uint32_t                  w,
     uint32_t                  h)
 {
-    if( !atlas || !trspk_atlas_is_initialized(atlas) || !atlas->pixels || !w || !h )
+    assert(atlas);
+    if( !trspk_atlas_is_initialized(atlas) || !atlas->pixels || !w || !h )
     {
         return false;
     }
@@ -119,7 +120,8 @@ trspk_atlas_get_dirty_rect(
     const struct TRSPK_Atlas*    atlas,
     struct TRSPK_AtlasDirtyRect* rect_out)
 {
-    if( !atlas || !trspk_atlas_is_dirty(atlas) )
+    assert(atlas);
+    if( !trspk_atlas_is_dirty(atlas) )
     {
         return false;
     }
@@ -142,10 +144,11 @@ trspk_atlas_update_rect(
 {
     assert(atlas);
     assert(atlas->pixels);
-    if( !src_pixels || !rect_is_valid(atlas, dst_x, dst_y, src_w, src_h) )
+    if( !rect_is_valid(atlas, dst_x, dst_y, src_w, src_h) )
     {
         return false;
     }
+    assert(src_pixels);
     if( atlas->channels > UINT32_MAX / src_w ||
         src_stride < src_w * atlas->channels )
     {
@@ -186,7 +189,8 @@ trspk_atlas_clear_rect(
 void
 trspk_atlas_clear(struct TRSPK_Atlas* atlas)
 {
-    if( !atlas || !trspk_atlas_is_initialized(atlas) || !atlas->pixels )
+    assert(atlas);
+    if( !trspk_atlas_is_initialized(atlas) || !atlas->pixels )
     {
         return;
     }

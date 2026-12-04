@@ -51,8 +51,12 @@ ToriRS_WorldProjectPoint(
     int sin_pitch, cos_pitch, sin_yaw, cos_yaw;
     int scale;
 
-    if( !camera || !eye || !out_x || !out_y || viewport_w <= 0 || viewport_h <= 0 )
+    if( viewport_w <= 0 || viewport_h <= 0 )
         return 0;
+    assert(camera);
+    assert(eye);
+    assert(out_x);
+    assert(out_y);
 
     dx = world_x - eye->x;
     dy = world_y - eye->y;
@@ -154,8 +158,7 @@ ToriRS_OrbitCameraEye(
     int inv_pitch = (2048 - pitch) & 0x7ff;
     int inv_yaw = (2048 - yaw) & 0x7ff;
 
-    if( !out_eye )
-        return;
+    assert(out_eye);
     if( inv_pitch != 0 )
     {
         int sin = ToriDraw_Sin(inv_pitch);

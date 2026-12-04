@@ -365,6 +365,7 @@ append_model(
     int part_count,
     struct ToriDraw_Model* model)
 {
+    /* null-sentinel: a slot with no model adds no part */
     if( !model )
         return part_count;
     if( part_count < PLAYER_MODEL_MAX_PARTS )

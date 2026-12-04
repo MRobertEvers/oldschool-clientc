@@ -200,8 +200,7 @@ trspk_batch16_reset_live_counts(struct TRSPK_Batch16* batch)
 static void
 trspk_batch16_reservation_clear(struct TRSPK_Batch16Reservation* reservation)
 {
-    if( !reservation )
-        return;
+    assert(reservation);
     reservation->vbo = NULL;
     reservation->triangles = NULL;
     reservation->chunk_index = TRSPK_BATCH16_INVALID_CHUNK;

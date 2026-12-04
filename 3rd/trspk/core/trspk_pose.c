@@ -101,8 +101,7 @@ trspk_pose_table_free(struct TRSPK_PoseTable* table)
 void
 trspk_pose_table_clear(struct TRSPK_PoseTable* table)
 {
-    if( !table )
-        return;
+    assert(table);
 
     for( uint32_t i = 0u; i < table->element_cap; ++i )
     {
@@ -209,7 +208,8 @@ trspk_pose_table_remove_element(
     struct TRSPK_PoseTable* table,
     int element_id)
 {
-    if( !table || element_id < 0 || !table->elements )
+    assert(table);
+    if( element_id < 0 || !table->elements )
         return;
 
     const uint32_t element_idx = (uint32_t)ToriDraw_ElementIndexOfRaw(element_id);
@@ -226,8 +226,11 @@ trspk_pose_table_remove_track(
     int element_id,
     int anim_index)
 {
-    if( !table || element_id < 0 || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT || !table->elements )
+    assert(table);
+    if( element_id < 0 ||
+        anim_index < 0 ||
+        anim_index >= TRSPK_POSE_TRACK_COUNT ||
+        !table->elements )
         return;
 
     const uint32_t element_idx = (uint32_t)ToriDraw_ElementIndexOfRaw(element_id);

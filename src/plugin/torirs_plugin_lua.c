@@ -330,7 +330,8 @@ lua_script_for_api(struct ToriRS_Api* api)
 {
     char const* id;
     uint32_t hash = 2166136261u;
-    if( !api || !api->core.plugin_id )
+    assert(api);
+    if( !api->core.plugin_id )
         return NULL;
     id = api->core.plugin_id(api);
     if( !id )
@@ -910,7 +911,8 @@ lua_string_fits(char const* text, size_t capacity)
 static bool
 lua_config_key_valid(char const* key)
 {
-    if( !key || !key[0] ) return false;
+    assert(key);
+    if( !key[0] ) return false;
     for( ; *key; key++ )
         if( (*key < 'a' || *key > 'z') && (*key < '0' || *key > '9') && *key != '_' )
             return false;
@@ -1687,7 +1689,8 @@ static int lua_widget_watch_state(lua_State* L) { return lua_widget_watch_impl(L
 static int lua_widget_watch_tree(lua_State* L) { return lua_widget_watch_impl(L,true,false); }
 static void lua_widget_watches_clear(struct LuaScript* script)
 {
-    if( !script || !script->L ) return;
+    assert(script);
+    if( !script->L ) return;
     for( int i = 0; i < LUA_WIDGET_WATCH_MAX; ++i )
     {
         if( script->widget_watches[i].role[0] )
@@ -1801,7 +1804,8 @@ static int lua_widget_set_on_op(lua_State* L)
 }
 static void lua_widget_ops_clear(struct LuaScript* script)
 {
-    if( !script || !script->L ) return;
+    assert(script);
+    if( !script->L ) return;
     for( int i = 0; i < LUA_WIDGET_OP_MAX; ++i )
         lua_widget_op_release(script,&script->widget_ops[i]);
 }
@@ -3064,7 +3068,8 @@ static char const*
 lua_porcelain_intern(struct LuaScript* script, char const* text)
 {
     char* slot;
-    if( !text || !text[0] ) return NULL;
+    assert(text);
+    if( !text[0] ) return NULL;
     slot = script->porcelain_names[script->porcelain_name_next];
     script->porcelain_name_next =
         (script->porcelain_name_next + 1) % LUA_PORCELAIN_NAME_RING;
@@ -3183,7 +3188,8 @@ static void lua_porcelain_callbacks_clear(struct LuaScript* script)
 static bool
 lua_porcelain_begin(struct LuaPorcelainCallback* slot, struct ToriRS_Api* api)
 {
-    if( !slot || !slot->used || !slot->script || !slot->script->alive || !slot->script->L )
+    assert(slot);
+    if( !slot->used || !slot->script || !slot->script->alive || !slot->script->L )
         return false;
     if( !lua_callback_scope_push(slot->script, api) ) return false;
     lua_rawgeti(slot->script->L, LUA_REGISTRYINDEX, slot->ref);
@@ -4377,6 +4383,7 @@ lua_module_deliver(void* user, int serial, char const* path, void* data, int siz
         return;
     }
     module = &script->modules[slot];
+    /* null-sentinel: NULL: the read found no file */
     if( !data )
     {
         module->state = LUA_MODULE_MISSING;
@@ -5082,7 +5089,8 @@ lua_open_sandbox_libs(lua_State* L)
 static bool
 lua_call_begin(struct LuaScript* script, struct ToriRS_Api* api, enum LuaHandler handler)
 {
-    if(!script||!script->alive||script->pending_disable[0]||script->handler_ref[handler]==LUA_NOREF)return false;
+    assert(script);
+    if( !script->alive || script->pending_disable[0] || script->handler_ref[handler]==LUA_NOREF )return false;
     if( !lua_callback_scope_push(script, api) )
     {
         TORIRS_ERR("plugin: Lua callback nesting limit reached in '%s'\n", script->name);
@@ -5217,7 +5225,7 @@ lua_cb_start(struct ToriRS_Api* api, void* state)
 static void
 lua_porcelain_stop(struct LuaScript* script, struct ToriRS_Api* api)
 {
-    if( !script ) return;
+    assert(script);
     if( script->porcelain && api && api->porcelain )
         api->porcelain->close(script->porcelain);
     script->porcelain = NULL;
@@ -5993,8 +6001,10 @@ PluginLua_AddScriptEx(
     struct LuaScript* script;
     int index;
 
-    if( !host || !name || !name[0] || strlen(name) >= TORIRS_PLUGIN_NAME_MAX ||
-        !source || source_len <= 0 )
+    assert(host);
+    assert(name);
+    assert(source);
+    if( !name[0] || strlen(name) >= TORIRS_PLUGIN_NAME_MAX || source_len <= 0 )
     {
         TORIRS_ERR("plugin: invalid or empty Lua source refused\n");
         return -1;
@@ -6075,7 +6085,7 @@ PluginLua_KeyCodeFromName(char const* name)
         {"space",TORIRS_KEY_SPACE},{"tab",TORIRS_KEY_TAB},
         {"escape",TORIRS_KEY_ESCAPE},
     };
-    if( !name ) return -1;
+    assert(name);
     for( size_t i = 0; i < sizeof(KEYS) / sizeof(KEYS[0]); i++ )
         if( strcmp(KEYS[i].name, name) == 0 ) return KEYS[i].code;
     return -1;
@@ -6085,7 +6095,8 @@ PluginLua_KeyCodeFromName(char const* name)
 bool
 PluginLua_TestReplaceSource(int plugin_index, char const* source, int source_len)
 {
-    if( !source || source_len <= 0 ) return false;
+    if( source_len <= 0 ) return false;
+    assert(source);
     for( int i = 0; i < g_script_count; i++ )
     {
         struct LuaScript* script = g_scripts[i];

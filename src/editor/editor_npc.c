@@ -1016,7 +1016,8 @@ move_line_key(
 static int
 move_word_ok(const char* word)
 {
-    if( !word || !word[0] )
+    assert(word);
+    if( !word[0] )
         return 0;
     for( const char* at = word; *at; at++ )
         if( !isalnum((unsigned char)*at) && *at != '_' && *at != '+' && *at != '-' )

@@ -122,6 +122,7 @@ prov_header(
     const int* flags,
     int flag_count)
 {
+    /* null-sentinel: NULL is the client's path: no provenance captured */
     if( !prov )
         return;
 
@@ -141,6 +142,7 @@ prov_header(
 static void
 prov_reset(struct RSCache_ModelProvenance* prov)
 {
+    /* null-sentinel: NULL is the client's path: no provenance captured */
     if( !prov )
         return;
 
@@ -158,8 +160,9 @@ prov_bytes(
     int from,
     int count)
 {
-    if( !out || count <= 0 )
+    if( count <= 0 )
         return;
+    assert(out);
 
     uint8_t* copy = (uint8_t*)RSCACHE_MALLOC((size_t)count);
     if( !copy )
@@ -183,6 +186,7 @@ prov_tail(
     int from,
     int to)
 {
+    /* null-sentinel: NULL is the client's path: no provenance captured */
     if( !prov || to <= from )
         return;
 
@@ -213,8 +217,9 @@ decode_ob2(
     int inputLength,
     struct RSCache_ModelProvenance* prov)
 {
-    if( !inputData || inputLength < 18 )
+    if( inputLength < 18 )
         return NULL;
+    assert(inputData);
 
     struct RSCache_Model* model = (struct RSCache_Model*)RSCACHE_MALLOC(sizeof(struct RSCache_Model));
     memset(model, 0, sizeof(struct RSCache_Model));
@@ -2242,7 +2247,8 @@ model_header_from_provenance(
     const struct RSCache_ModelProvenance* prov,
     int format)
 {
-    if( !prov || prov->format != format )
+    assert(prov);
+    if( prov->format != format )
         return false;
     if( prov->header_flag_count != model_header_flag_count(format) )
         return false;
@@ -2608,8 +2614,7 @@ RSCache_ModelEncodeBound(
     const struct RSCache_Model* model,
     const struct RSCache_ModelProvenance* provenance)
 {
-    if( !model )
-        return 0;
+    assert(model);
 
     /* Per vertex: a flag byte plus up to three 2-byte deltas, plus a bone byte and
      * an animaya group byte. Per face: an index type, up to three 2-byte index
@@ -2641,8 +2646,8 @@ RSCache_ModelEncodeFormat(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !model || !out )
-        return 0;
+    assert(model);
+    assert(out);
     if( format < RSCACHE_MODEL_FORMAT_OB2 || format > RSCACHE_MODEL_FORMAT_V3 )
         return 0;
     if( model->vertex_count < 0 || model->face_count < 0 || model->textured_face_count < 0 )
@@ -2967,8 +2972,7 @@ RSCache_ModelEncodeFormat(
 int
 RSCache_ModelCodecVersion(const struct RSCache* cache)
 {
-    if( !cache )
-        return RSCACHE_MODEL_FORMAT_OB2;
+    assert(cache);
 
     /* Stored as format + 1 so that slot 0 keeps meaning RSCACHE_CODEC_AUTO. */
     if( cache->codec[RSCACHE_TYPE_MODEL] != RSCACHE_CODEC_AUTO )

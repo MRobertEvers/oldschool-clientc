@@ -293,7 +293,8 @@ cs2_row_param_type(struct RSCache_CS2_Names* names, void* context, int id, const
 int
 RSCache_CS2_NamesLoadDirectory(struct RSCache_CS2_Names* names, const char* directory)
 {
-    if( !directory || !*directory )
+    assert(directory);
+    if( !*directory )
         return 0;
 
     char path[1024];
@@ -332,8 +333,9 @@ RSCache_CS2_NamesLookup(
     enum RSCache_CS2_NameTable table,
     int id)
 {
-    if( !names || table < 0 || table >= RSCACHE_CS2_NAMES_TABLE_COUNT )
+    if( table < 0 || table >= RSCACHE_CS2_NAMES_TABLE_COUNT )
         return NULL;
+    assert(names);
     return (const char*)RSCache_CS2_IntMapGet(&names->tables[table], id);
 }
 
@@ -411,8 +413,10 @@ RSCache_CS2_NamesLookupId(
     const char* name,
     int* out_id)
 {
-    if( !names || !name || table < 0 || table >= RSCACHE_CS2_NAMES_TABLE_COUNT )
+    if( table < 0 || table >= RSCACHE_CS2_NAMES_TABLE_COUNT )
         return false;
+    assert(names);
+    assert(name);
     return cs2_names_reverse(names, table, name, out_id);
 }
 
@@ -423,8 +427,8 @@ RSCache_CS2_NamesScriptId(
     enum RSCache_CS2_Trigger required,
     int* out_id)
 {
-    if( !names || !name )
-        return false;
+    assert(names);
+    assert(name);
 
     /* Scripts carrying the name under some *other* trigger. Kept rather than
      * skipped so the count is known: one is an answer, several are not. */
@@ -513,16 +517,14 @@ RSCache_CS2_NamesScriptId(
 const char*
 RSCache_CS2_NamesScript(const struct RSCache_CS2_Names* names, int script_id)
 {
-    if( !names )
-        return NULL;
+    assert(names);
     return (const char*)RSCache_CS2_IntMapGet(&names->script_names, script_id);
 }
 
 enum RSCache_CS2_Type
 RSCache_CS2_NamesParamType(const struct RSCache_CS2_Names* names, int param_id)
 {
-    if( !names )
-        return RSCACHE_CS2_TYPE_NONE;
+    assert(names);
     intptr_t stored = (intptr_t)RSCache_CS2_IntMapGet(&names->param_types, param_id);
     if( stored == 0 )
         return RSCACHE_CS2_TYPE_NONE;
@@ -535,8 +537,9 @@ RSCache_CS2_NamesSetParamType(
     int param_id,
     enum RSCache_CS2_Type type)
 {
-    if( !names || type == RSCACHE_CS2_TYPE_NONE )
+    if( type == RSCACHE_CS2_TYPE_NONE )
         return;
+    assert(names);
     RSCache_CS2_IntMapPut(&names->param_types, param_id, (void*)(intptr_t)(type + 1));
 }
 

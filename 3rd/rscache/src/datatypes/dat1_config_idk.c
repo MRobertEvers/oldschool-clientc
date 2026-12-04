@@ -178,8 +178,7 @@ RSCache_Dat1ConfigIdkEncodeBound(const struct RSCache_Dat1ConfigIdk* idk)
     /* type, disable, terminator, plus the three ten-slot tables and the models. */
     uint32_t need = 8u + 30u * 3u;
 
-    if( !idk )
-        return need;
+    assert(idk);
     return need + (uint32_t)idk->models_count * 2u + 2u;
 }
 
@@ -192,8 +191,8 @@ RSCache_Dat1ConfigIdkEncode(
     struct RSCache_Buffer buffer;
     int i;
 
-    if( !idk || !out )
-        return 0;
+    assert(idk);
+    assert(out);
     if( out_capacity < RSCache_Dat1ConfigIdkEncodeBound(idk) )
         return 0;
     RSCache_BufferInit(&buffer, out, out_capacity);

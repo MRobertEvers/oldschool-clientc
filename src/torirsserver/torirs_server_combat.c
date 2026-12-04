@@ -1588,7 +1588,8 @@ ToriRSServer_HitClientDelay(const struct ToriRSServer* srv)
 static int
 ToriRSServer_HitmarkDealerFromAttackerScript(const struct ToriRSServer* srv)
 {
-    if( !srv || !srv->active_player )
+    assert(srv);
+    if( !srv->active_player )
         return -1;
     return (int)(srv->active_player - &srv->players[0]);
 }
@@ -3003,8 +3004,8 @@ ToriRSServer_CombatAttackable(int npc_type)
 int
 ToriRSServer_CombatPlayerAfk(const struct ToriRSServerPlayer* player)
 {
-    if( !player || !player->world ||
-        player->last_input_tick == TORIRSSERVER_INPUT_TICK_NEVER )
+    assert(player);
+    if( !player->world || player->last_input_tick == TORIRSSERVER_INPUT_TICK_NEVER )
         return 0;
     return player->world->tick - player->last_input_tick >= TORIRSSERVER_AFK_COMBAT_TICKS;
 }

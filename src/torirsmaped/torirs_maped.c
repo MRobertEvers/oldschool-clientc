@@ -169,6 +169,7 @@ ToriRSMapEd_Open(
 void
 ToriRSMapEd_Close(struct ToriRSMapEd* maped)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !maped )
         return;
 

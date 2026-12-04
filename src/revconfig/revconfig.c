@@ -1498,7 +1498,8 @@ revconfig_item_apply_font_field(
 static int
 revconfig_ink_color_from_name(char const* value)
 {
-    if( !value || !value[0] )
+    assert(value);
+    if( !value[0] )
         return -1;
     if( strcmp(value, "yellow") == 0 )
         return TORIRS_INKWELL_YELLOW;

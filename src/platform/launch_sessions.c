@@ -379,7 +379,8 @@ parse_integer(char const* text, long low, long high, long* out)
     char* end = NULL;
     long value;
 
-    if( !text || !text[0] )
+    assert(text);
+    if( !text[0] )
         return -1;
     errno = 0;
     value = strtol(text, &end, 10);
@@ -436,7 +437,8 @@ token_matches(char const* expected, char const* given)
     unsigned difference = 0;
     size_t length = strlen(expected);
 
-    if( !given || strlen(given) != length )
+    assert(given);
+    if( strlen(given) != length )
         return 0;
     for( size_t i = 0; i < length; i++ )
         difference |= (unsigned)(expected[i] ^ given[i]);

@@ -96,8 +96,7 @@ entry_get(
 static int
 entry_effective(struct MapKeyEntry const* entry)
 {
-    if( !entry )
-        return TORIPLATFORM_MAP_KEY_NONE;
+    assert(entry);
     if( entry->has[TORIPLATFORM_MAP_KEY_LOADED] && !entry->refused[TORIPLATFORM_MAP_KEY_LOADED] )
         return TORIPLATFORM_MAP_KEY_LOADED;
     if( entry->has[TORIPLATFORM_MAP_KEY_SENT] && !entry->refused[TORIPLATFORM_MAP_KEY_SENT] )

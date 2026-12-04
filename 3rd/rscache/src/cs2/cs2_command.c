@@ -163,8 +163,7 @@ cs2_command_name_equals(const char* candidate, const char* name)
 int
 RSCache_CS2_CommandOfName(const char* name)
 {
-    if( !name )
-        return -1;
+    assert(name);
     for( int i = 0; i < CS2_COMMAND_TABLE_COUNT; i++ )
     {
         const char* candidate = cs2_command_table[i].name;

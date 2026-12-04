@@ -124,8 +124,9 @@ toridraw_safe_near_plane_z(
     if( !TORIDRAW_DBG_SAFE_NEAR_ENABLED() )
         return camera_near_plane_z;
 
-    if( !bc || scale <= 0 )
+    if( scale <= 0 )
         return camera_near_plane_z;
+    assert(bc);
 
     abs_center_x = center->x < 0 ? -center->x : center->x;
     abs_center_y = center->y < 0 ? -center->y : center->y;
@@ -170,8 +171,7 @@ toridraw_model_reaches_near_plane(
     int near_plane_z)
 {
     assert(center);
-    if( !bounds )
-        return true;
+    assert(bounds);
     return center->z - bounds->min_z_depth_any_rotation < near_plane_z;
 }
 

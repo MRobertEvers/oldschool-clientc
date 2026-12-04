@@ -674,6 +674,7 @@ io_server_load(
     item->data_size = 0;
     item->error_code = 0;
 
+    /* null-sentinel: no slot serves this item */
     if( !slot || !slot_can_serve(slot, item) )
     {
         item->error_code = -1;

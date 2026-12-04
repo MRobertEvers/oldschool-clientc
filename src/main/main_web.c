@@ -85,6 +85,7 @@ torirs_cmdbus_push_bytes(
     int offset = 0;
     int accepted = 0;
 
+    /* null-sentinel: called from JavaScript */
     if( !data || length < 0 )
     {
         fprintf(stderr, "cmdbus: push_bytes given no batch\n");

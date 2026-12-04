@@ -53,8 +53,12 @@ trspk_sprite_rotmask_bake(
     struct ToriDraw_ViewPort vp = { 0 };
     size_t need;
     bool grew = false;
-    if( !bake || !cmd || !sp || !mask_sp || dst_w <= 0 || dst_h <= 0 )
+    if( dst_w <= 0 || dst_h <= 0 )
         return NULL;
+    assert(bake);
+    assert(cmd);
+    assert(sp);
+    assert(mask_sp);
     need = (size_t)dst_w * (size_t)dst_h;
     if( bake->capacity < need )
     {

@@ -2846,8 +2846,7 @@ cat_colour(const char* value)
 {
     long v;
     char* end;
-    if( !value )
-        return -1;
+    assert(value);
     v = strtol(value, &end, 0);
     if( end == value || v < 0 || v > 0xFFFFFF || v == 0xFF00FF )
         return -1;

@@ -35,7 +35,8 @@ static char const* const k_style_name[TORIRS_INKWELL_STYLE_COUNT] = {
 int
 ToriRSInkwell_StyleFromName(char const* name)
 {
-    if( !name || !name[0] )
+    assert(name);
+    if( !name[0] )
         return -1;
     for( int i = 0; i < TORIRS_INKWELL_STYLE_COUNT; i++ )
         if( strcmp(k_style_name[i], name) == 0 )

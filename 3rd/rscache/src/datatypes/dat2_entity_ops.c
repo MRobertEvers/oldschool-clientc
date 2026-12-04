@@ -49,8 +49,7 @@ entity_ops_is_hidden(const char* text)
     const char* hidden = "Hidden";
     int i;
 
-    if( !text )
-        return false;
+    assert(text);
     for( i = 0; hidden[i] != '\0'; i++ )
     {
         if( text[i] == '\0' )
@@ -253,8 +252,7 @@ RSCache_EntityOpsBound(const struct RSCache_EntityOps* ops)
     uint32_t need = 0;
     int i;
 
-    if( !ops )
-        return 0;
+    assert(ops);
     for( i = 0; i < RSCACHE_ENTITY_OPS_SLOTS; i++ )
     {
         if( ops->ops[i] )

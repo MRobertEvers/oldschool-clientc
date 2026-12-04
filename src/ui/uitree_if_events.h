@@ -120,7 +120,7 @@ UIIfEventTable_Lookup(
  * is a runtime allocation the server has never heard of, so putting it on the
  * wire means the server's handler can never match.
  *
- * A NULL or unknown tree resolves a component to itself, which is what an
+ * A component the tree does not hold resolves to itself, which is what an
  * unarmed click already sends.
  */
 void

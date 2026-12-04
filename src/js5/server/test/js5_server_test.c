@@ -7,6 +7,7 @@
 #endif
 
 #include "mem/torirs_mem.h"
+#include <assert.h>
 #include "js5/server/js5_server_cache.h"
 #include "js5/server/js5_server_session.h"
 
@@ -131,7 +132,8 @@ remove_test_cache_directory(const char* target)
     };
     char path[1024];
 
-    if( !target || !target[0] )
+    assert(target);
+    if( !target[0] )
         return;
     for( size_t index = 0u; index < sizeof(names) / sizeof(names[0]); index++ )
     {

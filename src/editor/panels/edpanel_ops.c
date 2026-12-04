@@ -2026,8 +2026,7 @@ Editor_SpawnIsSuppressed(
     struct Editor_SpawnRow probe;
 
     assert(row);
-    if( !edited )
-        return 0;
+    assert(edited);
     probe = *row;
     probe.suppress = 1;
     return Editor_SpawnFind(edited, &probe) >= 0;

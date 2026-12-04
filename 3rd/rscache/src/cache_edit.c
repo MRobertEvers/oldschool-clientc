@@ -188,7 +188,8 @@ dat2_edit_index_find(const struct dat2_edit_file_index* index, int file_id)
     uint32_t mask;
     uint32_t slot;
 
-    if( !index || index->capacity == 0 )
+    assert(index);
+    if( index->capacity == 0 )
         return -1;
 
     mask = (uint32_t)index->capacity - 1u;
@@ -326,8 +327,9 @@ dat2_edit_archive_key_present(const uint64_t* keys, int count, int table_id, int
 {
     uint64_t want;
 
-    if( !keys || count <= 0 )
+    if( count <= 0 )
         return false;
+    assert(keys);
     want = dat2_edit_archive_key(table_id, archive_id);
     return bsearch(&want, keys, (size_t)count, sizeof(*keys), dat2_edit_archive_key_cmp) != NULL;
 }

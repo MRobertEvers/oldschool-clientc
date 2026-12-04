@@ -15,6 +15,7 @@
 struct WevFlatOps const*
 WevFlat_OpsByName(char const* name)
 {
+    /* null-sentinel: unset: the outline */
     if( !name || !name[0] )
         return &g_wev_flat_outline;
     if( strcmp(name, g_wev_flat_live.name) == 0 )

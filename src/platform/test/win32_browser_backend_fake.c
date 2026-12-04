@@ -1,4 +1,5 @@
 #include "platform/platform_win32_browser_backend.h"
+#include <assert.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -66,7 +67,8 @@ PlatformWin32Browser_New(HWND parent, WCHAR const* bundle_root)
     g_fake_browser_new_calls++;
     if( g_fake_browser_refuse )
         return NULL;
-    if( !parent || !bundle_root || !bundle_root[0] )
+    assert(bundle_root);
+    if( !parent || !bundle_root[0] )
         return NULL;
     for( int i = 0; i < (int)(sizeof(required) / sizeof(required[0])); i++ )
         if( !staged_file(bundle_root, required[i]) )

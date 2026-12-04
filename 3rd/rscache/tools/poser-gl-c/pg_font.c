@@ -1,4 +1,5 @@
 #include "pg_font.h"
+#include <assert.h>
 
 #include <string.h>
 
@@ -191,8 +192,7 @@ pg_font_cell(char c, int* out_x, int* out_y)
 int
 pg_font_text_width(const char* text)
 {
-    if( !text )
-        return 0;
+    assert(text);
     return (int)strlen(text) * PG_FONT_CELL_W;
 }
 

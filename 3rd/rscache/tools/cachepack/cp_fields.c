@@ -113,8 +113,7 @@ cp_server_groups(int* out_count)
 int
 cp_server_group_for(const char* ns)
 {
-    if( !ns )
-        return -1;
+    assert(ns);
     for( int i = 0; i < SERVER_GROUP_COUNT; i++ )
     {
         if( strcmp(k_server_groups[i].name, ns) == 0 )

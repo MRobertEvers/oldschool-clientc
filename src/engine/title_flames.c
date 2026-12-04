@@ -132,7 +132,8 @@ generate_cooling_map(
         memcpy(flames->cooling, flames->cooling_scratch, sizeof(flames->cooling));
     }
 
-    if( !rune || !rune->mask )
+    assert(rune);
+    if( !rune->mask )
         return;
 
     for( int y = 0; y < rune->height; y++ )

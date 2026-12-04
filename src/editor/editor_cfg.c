@@ -1641,7 +1641,8 @@ Editor_CfgLayerRank(const char* overlay)
 {
     const char* base;
 
-    if( !overlay || !overlay[0] )
+    assert(overlay);
+    if( !overlay[0] )
         return 0;
     base = strrchr(overlay, '/');
     base = base ? base + 1 : overlay;

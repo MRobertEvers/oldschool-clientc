@@ -582,8 +582,7 @@ static bool
 fake_panel_request(void* c, struct ToriRS_PanelDescriptor const* d)
 {
     (void)c;
-    if( !d )
-        return false;
+    assert(d);
     snprintf(g_c.panel_icon, sizeof(g_c.panel_icon), "%s", d->icon_asset ? d->icon_asset : "");
     g_c.panel_preferred_width = d->preferred_width;
     /* panel.request owns this load in the real host. Mirror it so the visual
@@ -641,8 +640,7 @@ static int g_well_dirty_count;
 static void
 well_mark_dirty(char const* id)
 {
-    if( !id )
-        return;
+    assert(id);
     for( int i = 0; i < g_well_dirty_count; i++ )
         if( strcmp(g_well_dirty[i], id) == 0 )
             return;
@@ -1374,8 +1372,9 @@ dominant_colour_in_rect(
     int y1,
     int channel)
 {
-    if( !pixels || width <= 0 || height <= 0 )
+    if( width <= 0 || height <= 0 )
         return 0;
+    assert(pixels);
     if( x0 < 0 ) x0 = 0;
     if( y0 < 0 ) y0 = 0;
     if( x1 > width ) x1 = width;

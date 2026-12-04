@@ -157,8 +157,7 @@ digest_ref_table(struct RSCache_ReferenceTable const* table)
 {
     uint64_t h = 0xcbf29ce484222325ull;
 
-    if( !table )
-        return 0;
+    assert(table);
     FNV_INT(h, table->archive_count);
     for( int i = 0; i < table->archive_count; i++ )
     {

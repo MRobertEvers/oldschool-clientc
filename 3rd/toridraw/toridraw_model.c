@@ -671,8 +671,7 @@ ToriDraw_ModelHDFromModel(struct ToriDraw_Model* model)
 {
     struct ToriDraw_ModelHD* hd;
 
-    if( !model )
-        return NULL;
+    assert(model);
 
     hd = (struct ToriDraw_ModelHD*)TORIDRAW_CALLOC(1, sizeof(*hd));
     assert(hd);
@@ -1080,6 +1079,7 @@ ToriDraw_ModelAnimateFrameMasked(
      * — pass 1 applies the primary to every group NOT in the mask, pass 2
      * applies the secondary to exactly the masked groups. */
     assert(model && base && primary && primary->length > 0);
+    /* null-sentinel: no secondary: the primary frame alone */
     if( !walkmerge || !secondary || secondary->length <= 0 )
     {
         ToriDraw_ModelAnimateFrame(model, base, primary);
@@ -1094,7 +1094,8 @@ ToriDraw_ModelAnimateFrameMasked(
 int
 ToriDraw_TextureAverageHsl16(const struct ToriDraw_Texture* texture)
 {
-    if( !texture || !texture->texels || texture->width <= 0 || texture->height <= 0 )
+    assert(texture);
+    if( !texture->texels || texture->width <= 0 || texture->height <= 0 )
         return 0;
 
     int red = 0;
@@ -1411,7 +1412,9 @@ ToriDraw_TextureAnimate(
     int cycles,
     int* scratch)
 {
-    if( !tex || !tex->texels || !scratch || cycles <= 0 )
+    assert(tex);
+    assert(scratch);
+    if( !tex->texels || cycles <= 0 )
         return;
     if( tex->animation_direction == TORIDRAW_TEXANIM_DIRECTION_NONE || tex->animation_speed == 0 )
         return;

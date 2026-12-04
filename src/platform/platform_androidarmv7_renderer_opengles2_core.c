@@ -100,8 +100,9 @@ es2_bake_ordered_fast(
      * a world record's) has no full model here at all: the assert comes
      * after that test, or it aborts every one of them.
      */
-    if( !ordered_painter || !world_xyz )
+    if( !ordered_painter )
         return false;
+    assert(world_xyz);
     assert(full_model);
     if( full_model->face_textures )
         return false;
@@ -872,8 +873,7 @@ es2_texture_anim_bytes(
     int anim_v = 0;
     *out_anim_u = TRSPK_VERTEX_GLES2_ANIM_STILL;
     *out_anim_v = TRSPK_VERTEX_GLES2_ANIM_STILL;
-    if( !texture )
-        return;
+    assert(texture);
     speed = es2_clampi(texture->animation_speed, -127, 127);
     switch( texture->animation_direction )
     {

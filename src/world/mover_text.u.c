@@ -99,6 +99,7 @@ MoverText_Put(
     assert(max_len > 0);
     assert(max_len <= MOVER_TEXT_MAX);
     MoverText_Drop(text, old);
+    /* null-sentinel: NULL, like "", clears the text */
     if( !s || s[0] == '\0' )
         return MOVER_TEXT_NONE;
     len = strlen(s);

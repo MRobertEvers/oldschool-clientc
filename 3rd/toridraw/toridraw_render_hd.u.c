@@ -1532,7 +1532,8 @@ ToriDraw_ModelBuildTextureMappings(
     const int8_t* trans_u,
     const int8_t* trans_v)
 {
-    if( !hd || hd->base.textured_face_count <= 0 )
+    assert(hd);
+    if( hd->base.textured_face_count <= 0 )
         return false;
 
     int count = hd->base.textured_face_count;

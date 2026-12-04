@@ -39,8 +39,9 @@ struct WorldSet
  * Returns 1 and rewrites the fine position into the root frame, with the
  * frame's yaw (the hull's angle) in `out_frame_yaw`, when the placement is
  * aboard a live deck of a root-floating hull. Returns 0 for anything else --
- * a root actor, a dead or nested view, a world in no set -- with the position
- * untouched and the yaw 0.
+ * a root actor, a dead or nested view -- with the position untouched and the
+ * yaw 0. `set` is required: a world in no set has no decks, and its caller
+ * says so by not asking.
  */
 int
 WorldSet_ActorRootFrame(
@@ -55,7 +56,7 @@ WorldSet_ActorRootFrame(
  * relative to (REBUILD_WORLDENTITY's header). A homed actor's FaceSquare
  * arrives in absolute (staging) coordinates while its own position is
  * view-local, so the square is rebased by this. Returns 0 for the root, a dead
- * view, a view with no base yet, or a world in no set.
+ * view, or a view with no base yet. `set` is required.
  */
 int
 WorldSet_ViewBase(

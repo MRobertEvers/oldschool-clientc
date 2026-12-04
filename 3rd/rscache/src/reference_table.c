@@ -262,8 +262,7 @@ RSCache_ReferenceTableNewDecode(
 uint32_t
 RSCache_ReferenceTableEncodeBound(const struct RSCache_ReferenceTable* table)
 {
-    if( !table )
-        return 0;
+    assert(table);
 
     /* Per-archive worst case: identifier 4 + crc 4 + whirlpool 64 + sizes 8 +
      * version 4 + child count 4 (usmart) = 88, plus 8 per child (delta + name
@@ -288,8 +287,8 @@ RSCache_ReferenceTableEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !table || !out )
-        return 0;
+    assert(table);
+    assert(out);
     if( table->format < 5 || table->format > 7 )
         return 0;
     if( !table->ids || !table->archives )
@@ -399,6 +398,7 @@ RSCache_ReferenceTableChildrenPooled(
     uintptr_t end;
 
     assert(table);
+    /* null-sentinel: NULL is in no pool */
     if( !files || !table->children_pool )
         return false;
     p = (uintptr_t)files;
@@ -417,6 +417,7 @@ RSCache_ReferenceTableChildNameHashesPooled(
     uintptr_t end;
 
     assert(table);
+    /* null-sentinel: NULL is in no pool */
     if( !name_hashes || !table->children_name_hash_pool )
         return false;
     p = (uintptr_t)name_hashes;

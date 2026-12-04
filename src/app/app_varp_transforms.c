@@ -714,6 +714,7 @@ app_loc_varp_index_note_chain(
 {
     for( int depth = 0; depth < 16; ++depth )
     {
+        /* null-sentinel: NULL ends the chain */
         if( !loc )
         {
             index->state = -1;

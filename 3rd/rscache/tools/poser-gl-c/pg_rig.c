@@ -1,4 +1,5 @@
 #include "pg_rig.h"
+#include <assert.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -30,6 +31,7 @@ pg_rig_default_delta(int kind)
 int
 pg_rig_frame_delta(const struct PG_RigFrame* frame, int transform_id, int kind, int axis)
 {
+    /* null-sentinel: no frame: the default delta */
     if( !frame )
         return pg_rig_default_delta(kind);
     for( int i = 0; i < frame->count; i++ )
@@ -103,8 +105,7 @@ pg_rig_skeleton_truncate(struct PG_RigSkeleton* skeleton, int count)
 struct PG_RigJoint*
 pg_rig_skeleton_find(struct PG_RigSkeleton* skeleton, int id)
 {
-    if( !skeleton )
-        return NULL;
+    assert(skeleton);
     for( int i = 0; i < skeleton->joint_count; i++ )
         if( skeleton->joints[i].id == id )
             return &skeleton->joints[i];
@@ -114,8 +115,8 @@ pg_rig_skeleton_find(struct PG_RigSkeleton* skeleton, int id)
 struct PG_RigJoint*
 pg_rig_joint_child(struct PG_RigSkeleton* skeleton, struct PG_RigJoint* joint, int kind)
 {
-    if( !skeleton || !joint )
-        return NULL;
+    assert(skeleton);
+    assert(joint);
     if( kind == PG_RIG_ORIGIN )
         return joint;
     if( kind < 0 || kind > 3 )
@@ -170,6 +171,7 @@ pg_rig_skeleton_copy(struct PG_RigSkeleton* dst, const struct PG_RigSkeleton* sr
     int* remap;
 
     pg_rig_skeleton_init(dst);
+    /* null-sentinel: NULL copies as NULL */
     if( !src || src->joint_count <= 0 )
         return;
 
@@ -510,7 +512,8 @@ pg_rig_skeleton_build(
 {
     pg_rig_skeleton_free(skeleton);
     pg_rig_skeleton_init(skeleton);
-    if( !framemap || framemap->length <= 0 )
+    assert(framemap);
+    if( framemap->length <= 0 )
         return;
     for( int i = 0; i < transform_id_count; i++ )
         pg_rig_skeleton_add_joint(skeleton, framemap, frame, transform_ids[i]);

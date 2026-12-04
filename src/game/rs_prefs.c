@@ -109,8 +109,9 @@ RS_Prefs_Decode(
 
     assert(prefs);
     RS_Prefs_Defaults(prefs);
-    if( !data || size <= 0 )
+    if( size <= 0 )
         return 0;
+    assert(data);
 
     ini_reader_init(&reader);
     while( ini_reader_next(&reader, (uint8_t*)(uintptr_t)data, (uint32_t)size, &element) ==

@@ -95,8 +95,7 @@ RSCache_CS2_TypeOfDescAuto(uint8_t desc)
 enum RSCache_CS2_Type
 RSCache_CS2_TypeOfLiteral(const char* literal)
 {
-    if( !literal )
-        return RSCACHE_CS2_TYPE_NONE;
+    assert(literal);
     for( int i = 0; i < RSCACHE_CS2_TYPE_COUNT; i++ )
     {
         if( strcmp(cs2_types[i].literal, literal) == 0 )
@@ -226,8 +225,7 @@ RSCache_CS2_TriggerName(enum RSCache_CS2_Trigger trigger)
 enum RSCache_CS2_Trigger
 RSCache_CS2_TriggerOfName(const char* name)
 {
-    if( !name )
-        return RSCACHE_CS2_TRIGGER_NONE;
+    assert(name);
     for( int i = 0; i < CS2_TRIGGER_COUNT; i++ )
     {
         if( strcmp(cs2_triggers[i].name, name) == 0 )
@@ -249,7 +247,8 @@ RSCache_CS2_TriggerIsValid(int id)
 static bool
 cs2_parse_int(const char* s, int* out)
 {
-    if( !s || !*s )
+    assert(s);
+    if( !*s )
         return false;
     char* end = NULL;
     long value = strtol(s, &end, 10);
@@ -466,7 +465,8 @@ RSCache_CS2_ProtoForType(enum RSCache_CS2_Type type)
 enum RSCache_CS2_Type
 RSCache_CS2_TypeOfIdentifier(const char* identifier)
 {
-    if( !identifier || !*identifier )
+    assert(identifier);
+    if( !*identifier )
         return RSCACHE_CS2_TYPE_NONE;
     enum RSCache_CS2_Type literal = RSCache_CS2_TypeOfLiteral(identifier);
     if( literal != RSCACHE_CS2_TYPE_NONE )

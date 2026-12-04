@@ -104,8 +104,7 @@ note_lend(
 {
     size_t len;
 
-    if( !s )
-        return NULL;
+    assert(s);
     len = strlen(s);
     /* A sender is the apply's own RS_CHAT_SENDER_LEN buffer or a player's
      * name, and a text no longer than its packet: never cut here. */

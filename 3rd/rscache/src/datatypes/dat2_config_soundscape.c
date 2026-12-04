@@ -1,4 +1,5 @@
 #include "dat2_config_soundscape.h"
+#include <assert.h>
 #include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
@@ -33,11 +34,11 @@ RSCache_Dat2ConfigSoundscapeDecodeInplace(
 {
     struct RSCache_Buffer buf;
 
-    if( !entry )
-        return;
+    assert(entry);
     memset(entry, 0, sizeof(*entry));
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return;
+    assert(data);
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
 
@@ -187,8 +188,7 @@ RSCache_Dat2ConfigSoundscapeEncodeBound(const struct RSCache_Dat2ConfigSoundscap
 {
     uint32_t bound = 1; /* the terminator */
 
-    if( !entry )
-        return 0;
+    assert(entry);
     /*
      * Opcode 1 is counted even when it carries no ids. A decoded record can
      * hold `order = {1, ...}` with `loop_count == 0` -- the writer emitted an
@@ -268,8 +268,8 @@ RSCache_Dat2ConfigSoundscapeEncode(
     struct RSCache_Buffer buf;
     int set_cursor = 0;
 
-    if( !entry || !out )
-        return 0;
+    assert(entry);
+    assert(out);
     /* A record whose decode threw payload away cannot be rebuilt from what was
      * kept. Saying so beats writing a shorter record that looks fine. */
     if( entry->dropped_sets > 0 || entry->superseded_loops > 0 )

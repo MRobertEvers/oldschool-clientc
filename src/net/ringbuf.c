@@ -71,6 +71,7 @@ ringbuf_init(
 void
 ringbuf_deinit(struct RingBuf* rb)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !rb )
         return;
     rb->buffer = NULL;

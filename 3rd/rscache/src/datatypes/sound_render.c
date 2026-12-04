@@ -1012,13 +1012,11 @@ RSCache_SoundEffectRender(
 {
     struct RSCache_SoundRender* render;
 
-    if( !out )
-        return false;
+    assert(out);
     memset(out, 0, sizeof(*out));
     out->loop_start = -1;
     out->loop_end = -1;
-    if( !effect )
-        return false;
+    assert(effect);
     render = RSCache_SoundRenderNew(cache, effect);
     if( !render )
         return false;
@@ -1039,7 +1037,8 @@ RSCache_SoundPcmExpandLoops(
     int end_offset;
     uint8_t* grown;
 
-    if( !pcm || !pcm->samples )
+    assert(pcm);
+    if( !pcm->samples )
         return false;
     if( pcm->loop_start < 0 || pcm->loop_end <= pcm->loop_start )
         return true; /* no usable span; the render already accounted for it */
@@ -1091,7 +1090,9 @@ RSCache_SoundPcmWriteWav(
     uint32_t needed;
     uint32_t offset = 0;
 
-    if( !pcm || !pcm->samples || !out )
+    assert(pcm);
+    assert(out);
+    if( !pcm->samples )
         return 0;
     needed = 44u + (uint32_t)pcm->sample_count;
     if( out_capacity < needed )

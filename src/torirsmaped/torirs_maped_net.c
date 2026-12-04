@@ -613,6 +613,7 @@ ToriRSMapEd_ListenerPoll(
 void
 ToriRSMapEd_ListenerClose(struct ToriRSMapEdListener* listener)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !listener )
         return;
     for( int i = 0; i < TORIRSMAPED_SESSION_MAX; i++ )

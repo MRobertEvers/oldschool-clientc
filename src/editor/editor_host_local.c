@@ -995,6 +995,7 @@ local_spawn_save(
         path, sizeof(path), "%s/server/scripts/areas/edited/configs/m%d_%d.spawn",
         host->content_dir, map_x, map_z);
     /* absent == no edited spawns; missing is already that */
+    /* null-sentinel: NULL text removes the file */
     if( !text || length == 0 )
         return host_remove(host, path);
 

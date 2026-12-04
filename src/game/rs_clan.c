@@ -1270,6 +1270,7 @@ clan_ckpt_channel_dup(struct RS_ClanChannel const* src)
 {
     struct RS_ClanChannel* dst;
 
+    /* null-sentinel: NULL copies as NULL */
     if( !src )
         return NULL;
     dst = ToriMem_Memdup(ToriMem_Session(), src, sizeof(*dst));
@@ -1390,6 +1391,7 @@ clan_ckpt_settings_bytes(struct RS_ClanSettings const* s)
 {
     size_t bytes;
 
+    /* null-sentinel: NULL: no settings, no bytes */
     if( !s )
         return 0;
     bytes = sizeof(*s) +
@@ -1434,6 +1436,7 @@ clan_ckpt_channel_equal(
     struct RS_ClanChannel const* a,
     struct RS_ClanChannel const* b)
 {
+    /* null-sentinel: two NULLs are equal */
     if( !a || !b )
         return a == b;
     if( a->clan_hash != b->clan_hash || a->update_num != b->update_num || strcmp(a->name, b->name) != 0 ||
@@ -1452,6 +1455,7 @@ clan_ckpt_settings_equal(
     struct RS_ClanSettings const* a,
     struct RS_ClanSettings const* b)
 {
+    /* null-sentinel: two NULLs are equal */
     if( !a || !b )
         return a == b;
     if( a->update_num != b->update_num || a->creation_time != b->creation_time ||

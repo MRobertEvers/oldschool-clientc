@@ -1106,8 +1106,9 @@ RSCache_VorbisSetupNewDecode(
     struct vorbis_bits bits;
     int count;
 
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
+    assert(data);
     setup = RSCACHE_CALLOC(1, sizeof(*setup));
     if( !setup )
         return NULL;
@@ -1795,8 +1796,10 @@ RSCache_VorbisSampleDecodeNew(
     int packet_count;
     int max_partitions = 0;
 
-    if( !setup || !data || data_size < 20 )
+    if( data_size < 20 )
         return NULL;
+    assert(setup);
+    assert(data);
 
     sample_rate = read_be32(bytes, 0);
     sample_count = read_be32(bytes, 4);
@@ -1956,8 +1959,9 @@ RSCache_VorbisEffectSampleNewDecode(
     struct RSCache_AudioSample* sample;
     int setup_size;
 
-    if( !data || data_size < 8 )
+    if( data_size < 8 )
         return NULL;
+    assert(data);
     setup_size = read_be32((const uint8_t*)data, 0);
     if( setup_size <= 0 || setup_size > data_size - 4 )
         return NULL;

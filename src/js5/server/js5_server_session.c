@@ -273,8 +273,9 @@ Js5ServerSessionFeed(
     size_t size,
     uint64_t now_ms)
 {
-    if( !session || (!data && size > 0u) )
+    if( (!data && size > 0u) )
         return -1;
+    assert(session);
     session->current_time_ms = now_ms;
     if( session->state != JS5_SERVER_SESSION_HANDSHAKE &&
         session->state != JS5_SERVER_SESSION_ACTIVE )
@@ -465,8 +466,8 @@ Js5ServerSessionTick(
     struct Js5ServerSession* session,
     uint64_t now_ms)
 {
-    if( !session || session->state == JS5_SERVER_SESSION_CLOSED ||
-        session->state == JS5_SERVER_SESSION_FAILED )
+    assert(session);
+    if( session->state == JS5_SERVER_SESSION_CLOSED || session->state == JS5_SERVER_SESSION_FAILED )
         return;
     session->current_time_ms = now_ms;
     if( session->state == JS5_SERVER_SESSION_HANDSHAKE &&
@@ -505,8 +506,7 @@ Js5ServerSessionGetStats(
 {
     assert(stats);
     memset(stats, 0, sizeof(*stats));
-    if( !session )
-        return;
+    assert(session);
     stats->state = session->state;
     stats->error = session->error;
     stats->client_revision = session->client_revision;

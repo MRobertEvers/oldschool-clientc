@@ -49,8 +49,9 @@ rsprot_player_info_gpi(int local_index, const uint8_t *data, int32_t len, int32_
     assert(positions);
     memset(positions, 0, sizeof(int32_t) * RSPROT_INFO_PLAYER_SLOTS);
     *coord = 0;
-    if (local_index <= 0 || local_index >= RSPROT_INFO_PLAYER_SLOTS || !data || len <= 0)
+    if( local_index <= 0 || local_index >= RSPROT_INFO_PLAYER_SLOTS || len <= 0 )
         return 0;
+    assert(data);
     rsprot_buf_wrap_read(&b, data, len);
     rsprot_buf_bit_begin(&b);
     *coord = rsprot_gbits(&b, 30);

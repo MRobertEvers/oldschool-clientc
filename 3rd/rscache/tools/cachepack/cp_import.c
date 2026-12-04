@@ -1295,6 +1295,7 @@ static int flatten_model_materials(
 
         if( average_hsl )
         {
+            /* null-sentinel: NULL materials: the model came with no material table */
             if( !materials || material_id >= materials->count ||
                 !materials->materials[material_id].exists )
             {

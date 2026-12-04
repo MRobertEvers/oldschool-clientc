@@ -1455,8 +1455,7 @@ Editor_HotkeysJoin(
 static const char*
 hk_touch_word(const char* mouse)
 {
-    if( !mouse )
-        return NULL;
+    assert(mouse);
     if( strcmp(mouse, "click") == 0 )
         return "tap";
     if( strcmp(mouse, "drag") == 0 )
@@ -1619,8 +1618,7 @@ hk_report(
     const char* text,
     int text_len)
 {
-    if( !report )
-        return;
+    assert(report);
     report->ignored++;
     if( report->line_count >= EDITOR_HOTKEYS_REPORT_MAX )
         return;

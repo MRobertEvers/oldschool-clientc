@@ -13,11 +13,9 @@ torirs_copy_menu_actions(
     char actions[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN],
     char* const* src_actions)
 {
+    assert(src_actions);
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
         actions[i][0] = '\0';
-
-    if( !src_actions )
-        return;
 
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
     {
@@ -51,11 +49,12 @@ torirs_npctype_copy_heads(
     int heads_count)
 {
     dst->heads_count = heads_count;
-    if( heads_count <= 0 || !heads )
+    if( heads_count <= 0 )
     {
         dst->heads_count = 0;
         return;
     }
+    assert(heads);
 
     dst->heads = ToriMem_Alloc(ToriMem_Assets(), (size_t)heads_count * sizeof(int));
     assert(dst->heads);
@@ -150,7 +149,8 @@ ToriRS_NpctypeFromRSCacheDat1(
         npctype->desc[TORIRS_DESC_MAX - 1] = '\0';
     }
 
-    torirs_copy_menu_actions(npctype->actions, src->op);
+    if( src->op )
+        torirs_copy_menu_actions(npctype->actions, src->op);
     npctype->combat_level = src->vislevel;
     npctype->size = src->size;
     torirs_npctype_copy_models(npctype, src->models, src->models_count);
@@ -275,7 +275,8 @@ ToriRS_NpctypeFromRSCacheDat2(
         npctype->desc[TORIRS_DESC_MAX - 1] = '\0';
     }
 
-    torirs_copy_menu_actions(npctype->actions, src->actions);
+    if( src->actions )
+        torirs_copy_menu_actions(npctype->actions, src->actions);
     npctype->combat_level = src->combat_level;
     npctype->size = src->size;
     npctype->sound_idle = src->sound_idle;

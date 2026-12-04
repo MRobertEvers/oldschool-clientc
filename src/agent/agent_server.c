@@ -1445,7 +1445,8 @@ agent_port_parse(
     char* end = NULL;
     long value;
 
-    if( !text || !text[0] )
+    assert(text);
+    if( !text[0] )
         return 0;
     for( const char* c = text; *c; c++ )
         if( *c < '0' || *c > '9' )
@@ -1659,6 +1660,7 @@ AgentServer_Stop(
 {
     struct AgentCtx ctx;
 
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !server )
         return;
     memset(&ctx, 0, sizeof(ctx));

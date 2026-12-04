@@ -1994,8 +1994,7 @@ toridraw_dbg_report_index_oob(
     int face,
     const int* vertex)
 {
-    if( !dbg )
-        return;
+    assert(dbg);
     if( vertex[0] >= 0 && vertex[0] < num_vertices && vertex[1] >= 0 &&
         vertex[1] < num_vertices && vertex[2] >= 0 && vertex[2] < num_vertices )
         return;

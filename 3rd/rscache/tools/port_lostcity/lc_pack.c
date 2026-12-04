@@ -717,6 +717,7 @@ lc_pack_set_note(
         return 0;
     if( !pack_grow(pack, id + 1) )
         return 0;
+    /* null-sentinel: NULL clears the note */
     if( !text )
         return sset(&pack->trailing[id], NULL);
     char* raw = malloc(strlen(text) + 6);

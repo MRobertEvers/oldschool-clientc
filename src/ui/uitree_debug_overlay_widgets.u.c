@@ -181,8 +181,9 @@ dbg_note_truncation(
     size_t length;
     int slot;
 
-    if( !src || w->truncation_logged )
+    if( w->truncation_logged )
         return;
+    assert(src);
     length = strlen(src);
     if( length < (size_t)cap )
         return;

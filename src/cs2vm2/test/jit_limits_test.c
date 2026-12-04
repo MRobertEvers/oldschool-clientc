@@ -193,6 +193,7 @@ emit_cycle_loop(
         jt_op(a, CS2_OP_BRANCH, 0);
     jt_label(a, LBL_LOOP);
     int const start = a->n;
+    /* null-sentinel: no shape: the single-op loop */
     if( !sh )
     {
         if( single == CS2_OP_PUSH_INT_LOCAL_DECLARED )

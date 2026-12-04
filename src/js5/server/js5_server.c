@@ -429,12 +429,17 @@ Js5ServerRun(const struct Js5ServerConfig* config)
     bool winsock_started = false;
 #endif
 
-    if( !config || !config->cache_dir || !config->cache_dir[0] ||
-        !config->bind_address || !config->bind_address[0] || config->port == 0u ||
-        config->revision == 0u || config->max_clients == 0u ||
-        config->max_clients >
-            (uint32_t)(FD_SETSIZE - JS5_SERVER_REJECT_SLOTS - 1u) ||
-        config->backlog == 0u || config->max_pending_per_lane == 0u ||
+    assert(config);
+    if( !config->cache_dir ||
+        !config->cache_dir[0] ||
+        !config->bind_address ||
+        !config->bind_address[0] ||
+        config->port == 0u ||
+        config->revision == 0u ||
+        config->max_clients == 0u ||
+        config->max_clients > (uint32_t)(FD_SETSIZE - JS5_SERVER_REJECT_SLOTS - 1u) ||
+        config->backlog == 0u ||
+        config->max_pending_per_lane == 0u ||
         config->alternate_count > JS5_SERVER_MAX_ALTERNATES )
     {
         fprintf(stderr, "js5_server: invalid configuration\n");

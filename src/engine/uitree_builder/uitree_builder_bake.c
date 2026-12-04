@@ -370,6 +370,7 @@ resolve_sprite_required(
     char const* ref,
     int* out_atlas)
 {
+    /* null-sentinel: the component names no sprite */
     if( !ref || ref[0] == '\0' )
     {
         if( out_atlas )

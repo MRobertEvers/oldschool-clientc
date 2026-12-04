@@ -2643,7 +2643,9 @@ es3_ui_draw_font_text(
     bool plain)
 {
     struct ES3UIFontGlyphContext context;
-    if( !text || !text[0] || !slot || !slot->font || !slot->baked || !slot->texture )
+    assert(slot);
+    assert(text);
+    if( !text[0] || !slot->font || !slot->baked || !slot->texture )
         return;
     context.renderer = renderer;
     context.slot = slot;

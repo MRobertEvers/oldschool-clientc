@@ -8,6 +8,7 @@
  */
 
 #include "app/app_internal.h"
+#include <assert.h>
 #include "mem/torirs_mem.h"
 
 /* Wrapper protothread that owns one CS1 evaluation pass: awaits the eval
@@ -41,7 +42,8 @@ app_displayable_component_node(
 {
     int32_t idx;
 
-    if( !app || !app->tree || component_id < 0 )
+    assert(app);
+    if( !app->tree || component_id < 0 )
         return -1;
     idx = UITree_FindByComponentId(app->tree, component_id);
     if( idx < 0 || (uint32_t)idx >= app->tree->component_count ||
@@ -58,7 +60,9 @@ app_intent_targets_live(
     if( intent->has_node_identity )
     {
         int node;
-        if( !app || !app->tree || intent->node_index < 0 ||
+        assert(app);
+        if( !app->tree ||
+            intent->node_index < 0 ||
             (uint32_t)intent->node_index >= app->tree->component_count )
             return 0;
         node = intent->node_index;
@@ -74,7 +78,9 @@ app_intent_targets_live(
     if( intent->has_drag_target && intent->drag_target_id >= 0 && intent->has_drag_target_identity )
     {
         int target;
-        if( !app || !app->tree || intent->drag_target_node_index < 0 ||
+        assert(app);
+        if( !app->tree ||
+            intent->drag_target_node_index < 0 ||
             (uint32_t)intent->drag_target_node_index >= app->tree->component_count )
             return 0;
         target = intent->drag_target_node_index;

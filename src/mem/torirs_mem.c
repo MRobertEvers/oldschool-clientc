@@ -882,6 +882,7 @@ site_name(
         snprintf(out, cap, "%s", "(library hook; run with TORIRS_MEM_SITES=1)");
         return;
     }
+    /* null-sentinel: an unknown allocation site */
     if( !file )
     {
         snprintf(out, cap, "%s", s_sites ? "(no site)" : "(run with TORIRS_MEM_SITES=1)");
@@ -1590,6 +1591,7 @@ ToriMem_ReallocAt(
     const char* file,
     int line)
 {
+    /* null-sentinel: realloc(NULL) allocates */
     if( !ptr )
         return alloc_impl(group, size, 0, file, line);
     if( size == 0 )
@@ -2489,6 +2491,7 @@ ToriMem_ArenaNew(
 void
 ToriMem_GroupDelete(struct ToriMem_Group* group)
 {
+    /* null-sentinel: a deallocator, like free(NULL) */
     if( !group )
         return;
     if( !group->heap_struct )
@@ -2633,6 +2636,7 @@ ToriMem_LibRealloc(
     size_t size,
     void* user)
 {
+    /* null-sentinel: realloc(NULL) allocates */
     if( !ptr )
     {
         struct ToriMem_Group* g = s_scope ? s_scope : (struct ToriMem_Group*)user;

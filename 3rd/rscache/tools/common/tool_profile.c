@@ -28,6 +28,7 @@ tool_resolve_profile(
         return 1;
     }
 
+    /* null-sentinel: NULL: the option was not given on the command line */
     if( !game_name || !epoch_name || !revision_text )
     {
         fprintf(

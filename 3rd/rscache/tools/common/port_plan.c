@@ -9,6 +9,7 @@
 static char*
 tool_strdup(const char* s)
 {
+    /* null-sentinel: NULL copies as NULL */
     if( !s )
         return NULL;
     size_t n = strlen(s);
@@ -278,8 +279,8 @@ add_warning(
     int* warning_count,
     const char* msg)
 {
-    if( !warnings || !warning_count )
-        return;
+    assert(warnings);
+    assert(warning_count);
     char** n = realloc(*warnings, (size_t)(*warning_count + 1) * sizeof(char*));
     if( !n )
         return;

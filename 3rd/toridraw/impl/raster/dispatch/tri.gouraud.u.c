@@ -859,8 +859,9 @@ ToriDraw_TriangleFaceGouraudImpl(
         (x1 == TORIDRAW_SCREEN_X_NEAR_CLIPPED || x2 == TORIDRAW_SCREEN_X_NEAR_CLIPPED ||
          x3 == TORIDRAW_SCREEN_X_NEAR_CLIPPED) )
     {
-        if( !allow_near_clip || !orthographic_vertices_x )
+        if( !allow_near_clip )
             return;
+        assert(orthographic_vertices_x);
         ToriDraw_TriangleFaceGouraudNearClipImpl(
             pixel_buffer,
             face,
@@ -1281,8 +1282,9 @@ ToriDraw_TriangleFaceGouraudS1Impl(
         (x1 == TORIDRAW_SCREEN_X_NEAR_CLIPPED || x2 == TORIDRAW_SCREEN_X_NEAR_CLIPPED ||
          x3 == TORIDRAW_SCREEN_X_NEAR_CLIPPED) )
     {
-        if( !allow_near_clip || !orthographic_vertices_x )
+        if( !allow_near_clip )
             return;
+        assert(orthographic_vertices_x);
         ToriDraw_TriangleFaceGouraudNearClipS1Impl(
             pixel_buffer,
             face,

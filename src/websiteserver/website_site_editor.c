@@ -577,6 +577,7 @@ pe_online_cheats(
     }
     if( strncmp(k, "varp.", 5) == 0 )
     {
+        /* null-sentinel: the form named no varp */
         if( !varp_name || !varp_name[0] )
         {
             *why = "Online, a varp is set by its name, and this one has none: log the player "

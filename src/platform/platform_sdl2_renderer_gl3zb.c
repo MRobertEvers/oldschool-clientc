@@ -139,9 +139,13 @@ gl3_material_table_get(
     int pose_id)
 {
     const struct GL3MaterialTrack* track;
-    if( !table || !table->elements || element_id < 0 ||
-        (uint32_t)ToriDraw_ElementIndexOfRaw(element_id) >= table->element_count || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT || pose_id < 0 )
+    assert(table);
+    if( !table->elements ||
+        element_id < 0 ||
+        (uint32_t)ToriDraw_ElementIndexOfRaw(element_id) >= table->element_count ||
+        anim_index < 0 ||
+        anim_index >= TRSPK_POSE_TRACK_COUNT ||
+        pose_id < 0 )
         return NULL;
     track = &table->elements[ToriDraw_ElementIndexOfRaw(element_id)].tracks[anim_index];
     if( !track->poses || (uint32_t)pose_id >= track->pose_count ||
@@ -162,9 +166,9 @@ gl3_material_table_set(
     struct GL3MaterialTrack* track;
     uint32_t needed;
 
-    if( !table || element_id < 0 || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT || pose_id < 0 )
+    if( element_id < 0 || anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT || pose_id < 0 )
         return NULL;
+    assert(table);
     needed = (uint32_t)ToriDraw_ElementIndexOfRaw(element_id) + 1u;
     if( needed > table->element_capacity )
     {

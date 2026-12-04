@@ -407,7 +407,8 @@ UITree_FrameSlotNode(
 int32_t
 UITree_FrameSlotGroupNode(struct UITree const* tree, int slot)
 {
-    if( !tree || slot < 0 || slot >= UITREE_FRAME_SLOT_COUNT ) return -1;
+    if( slot < 0 || slot >= UITREE_FRAME_SLOT_COUNT ) return -1;
+    assert(tree);
     (void)frame_slot_cache_entry(tree,slot,-1);
     if( frame_slot_cache.group[slot] >= 0 ) return frame_slot_cache.group[slot];
     int32_t parent=-1;

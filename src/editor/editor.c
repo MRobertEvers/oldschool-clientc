@@ -89,6 +89,7 @@ Editor_Open(
 void
 Editor_Close(struct Editor* editor)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !editor )
         return;
 

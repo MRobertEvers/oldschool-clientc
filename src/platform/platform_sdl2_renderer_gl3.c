@@ -2092,8 +2092,10 @@ gl3_draw_font_glyphs(
     bool center,
     bool plain)
 {
-    if( !text || !slot->baked || !font || slot->texture == 0u )
+    if( !slot->baked || slot->texture == 0u )
         return;
+    assert(font);
+    assert(text);
 
     gl3_flush_2d_batch(renderer);
 
@@ -4440,9 +4442,9 @@ gl3_animation_track_unload(
 {
     struct TRSPK_ModelArena* arena;
 
-    if( !renderer || element_id < 0 || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT )
+    if( element_id < 0 || anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT )
         return;
+    assert(renderer);
     arena = renderer->groups[TRSPK_VBO_GROUP_STATIC].arena;
     if( !arena )
         return;

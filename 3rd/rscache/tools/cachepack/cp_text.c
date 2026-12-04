@@ -595,7 +595,8 @@ cp_parse_int(
     const char* text,
     int* out)
 {
-    if( !text || !*text )
+    assert(text);
+    if( !*text )
         return 0;
     char* end = NULL;
     errno = 0;
@@ -613,7 +614,8 @@ cp_parse_i64(
     const char* text,
     int64_t* out)
 {
-    if( !text || !*text )
+    assert(text);
+    if( !*text )
         return 0;
     char* end = NULL;
     errno = 0;
@@ -629,8 +631,7 @@ cp_parse_bool(
     const char* text,
     bool* out)
 {
-    if( !text )
-        return 0;
+    assert(text);
     if( strcmp(text, "yes") == 0 || strcmp(text, "true") == 0 || strcmp(text, "1") == 0 )
     {
         *out = true;

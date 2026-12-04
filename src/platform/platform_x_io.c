@@ -377,7 +377,8 @@ PlatformX_IO_InitIoServer(struct PlatformX_IO* px, const char* host, int port)
 
     if( px->io_server_from_env )
         return;
-    if( !host || !host[0] )
+    assert(host);
+    if( !host[0] )
         return;
 
     snprintf(px->io_server_host, sizeof(px->io_server_host), "%s", host);
@@ -492,6 +493,7 @@ PlatformX_IO_InitCacheId(
     px->derived_dir = NULL;
     /* "No directory" is a documented state of the manifest (a remote-only
      * lane), not a caller's mistake: it simply means no derived records. */
+    /* null-sentinel: no directory: a remote-only lane */
     if( !dir )
         return;
     snprintf(trimmed, sizeof(trimmed), "%s", dir);

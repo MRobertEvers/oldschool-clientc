@@ -135,8 +135,10 @@ ToriDraw_AnimationFromRSCache(
     struct ToriDraw_Animation* anim;
     int i;
 
-    if( !framemap || !frames || frame_count <= 0 )
+    if( frame_count <= 0 )
         return NULL;
+    assert(framemap);
+    assert(frames);
 
     anim = TORIDRAW_CALLOC(1, sizeof(*anim));
     assert(anim);
@@ -241,8 +243,10 @@ ToriDraw_AnimationFromRSCacheDat1(
     struct ToriDraw_Animation* anim;
     int i;
 
-    if( !base || !frames || frame_count <= 0 )
+    if( frame_count <= 0 )
         return NULL;
+    assert(base);
+    assert(frames);
 
     anim = TORIDRAW_CALLOC(1, sizeof(*anim));
     assert(anim);

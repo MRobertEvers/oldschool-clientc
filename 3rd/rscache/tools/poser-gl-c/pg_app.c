@@ -1,4 +1,5 @@
 #include "pg_app.h"
+#include <assert.h>
 
 #include "pg_font.h"
 
@@ -203,7 +204,8 @@ pg_app_load_npc(struct PG_App* app, const struct PG_NpcDef* npc)
 {
     struct PG_Entity* entity = &app->entity;
 
-    if( !npc || npc->model_count <= 0 )
+    assert(npc);
+    if( npc->model_count <= 0 )
         return;
 
     pg_app_reset_animation(app);
@@ -915,8 +917,9 @@ collect_nodes(struct PG_App* app, struct PG_Keyframe* keyframe)
 static struct PG_RigJoint*
 selected_node(struct PG_App* app, struct PG_Keyframe* keyframe)
 {
-    if( app->selected_node_id < 0 || !keyframe )
+    if( app->selected_node_id < 0 )
         return NULL;
+    assert(keyframe);
     for( int i = 0; i < app->node_count; i++ )
     {
         struct PG_RigJoint* node = &keyframe->skeleton.joints[app->node_indices[i]];

@@ -34,7 +34,8 @@ bake_runtime_hook_from_torirs(
 
     assert(tree);
     assert(node >= 0);
-    if( !src || src->argc <= 0 )
+    assert(src);
+    if( src->argc <= 0 )
         return;
 
     script_id = src->argv[0];
@@ -86,13 +87,15 @@ UITree_BakePackRuntimeHooks(
 
         if( idx < 0 )
             continue;
-#define BAKE_HOOK(member, kind)                        \
-    bake_runtime_hook_from_torirs(                     \
-        tree,                                          \
-        idx,                                           \
-        src->id,                                       \
-        offsetof(struct UITreeRuntimeHooks, member),   \
-        ToriRS_ComponentHookPeek(src, (kind)))
+/* An unhooked component has no hook block: nothing to bake. */
+#define BAKE_HOOK(member, kind)                                                    \
+    do                                                                             \
+    {                                                                              \
+        struct ToriRS_ScriptHook const* hook = ToriRS_ComponentHookPeek(src, (kind)); \
+        if( hook )                                                                 \
+            bake_runtime_hook_from_torirs(                                         \
+                tree, idx, src->id, offsetof(struct UITreeRuntimeHooks, member), hook); \
+    } while( 0 )
 
         BAKE_HOOK(on_click, TORIRS_COMPONENT_HOOK_CLICK);
         BAKE_HOOK(on_op, TORIRS_COMPONENT_HOOK_OP);

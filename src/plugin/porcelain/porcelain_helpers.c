@@ -631,7 +631,8 @@ Porcelain_Setting(struct Porcelain* porcelain, char const* varbit_name, unsigned
 static int
 porcelain_key_code(char const* name)
 {
-    if( !name || !name[0] || strcmp(name, "off") == 0 || strcmp(name, "none") == 0 )
+    assert(name);
+    if( !name[0] || strcmp(name, "off") == 0 || strcmp(name, "none") == 0 )
         return -1;
     if( strcmp(name, "shift") == 0 )
         return TORIRS_KEY_SHIFT;

@@ -66,8 +66,10 @@ ToriRS_TextureBakeIndexed(
     bool opaque = true;
     int index;
 
-    if( !indices || !palette || palette_length <= 0 || src_width <= 0 || src_height <= 0 )
+    if( palette_length <= 0 || src_width <= 0 || src_height <= 0 )
         return NULL;
+    assert(indices);
+    assert(palette);
     if( dest_size != 64 && dest_size != 128 )
         return NULL;
 

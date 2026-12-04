@@ -260,11 +260,7 @@ print_keys(
     struct CP_Selection sel = { .all = true, .mask = 0 };
     struct CP_Ctx ctx;
 
-    if( !rev )
-    {
-        fprintf(stderr, "cachepack: keys needs --rev\n");
-        return 1;
-    }
+    assert(rev);
     if( types_csv && !parse_types(types_csv, &sel) )
         return 1;
     memset(&ctx, 0, sizeof(ctx));

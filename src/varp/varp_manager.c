@@ -871,8 +871,9 @@ VarPManager_TransformDependsOnVarp(
 
     /* No table is no dependency: the record has no transform at all, which is
      * a different thing from one whose key is missing. */
-    if( transform_count <= 0 || !transforms )
+    if( transform_count <= 0 )
         return false;
+    assert(transforms);
 
     if( transform_varp == varp_id )
         return true;

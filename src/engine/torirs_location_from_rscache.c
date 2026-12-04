@@ -10,11 +10,9 @@ torirs_copy_menu_actions(
     char actions[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN],
     char* const* src_actions)
 {
+    assert(src_actions);
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
         actions[i][0] = '\0';
-
-    if( !src_actions )
-        return;
 
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
     {
@@ -140,7 +138,8 @@ ToriRS_LocationFromRSCacheDat2(
         loc->desc[TORIRS_DESC_MAX - 1] = '\0';
     }
 
-    torirs_copy_menu_actions(loc->actions, src->actions);
+    if( src->actions )
+        torirs_copy_menu_actions(loc->actions, src->actions);
     torirs_location_copy_shapes_models(loc, src);
 
     /* LocType.active (Client-TS LocType.ts:248-256): the decoder already

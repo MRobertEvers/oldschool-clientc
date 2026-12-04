@@ -734,7 +734,8 @@ lt_listed(char const* list, char const* name)
     char entry[64];
 
     assert(name);
-    if( !list || !list[0] )
+    assert(list);
+    if( !list[0] )
         return false;
 
     while( *list )
@@ -1473,8 +1474,9 @@ lt_blit_scaled(
     int sh)
 {
     assert(dst);
-    if( !src || rw <= 0 || rh <= 0 || sw <= 0 || sh <= 0 )
+    if( rw <= 0 || rh <= 0 || sw <= 0 || sh <= 0 )
         return;
+    assert(src);
     for( int y = 0; y < rh; y++ )
         for( int x = 0; x < rw; x++ )
         {

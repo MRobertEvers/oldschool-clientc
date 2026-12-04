@@ -310,11 +310,13 @@ contour_ground_init(
     assert(cg);
     cg->_active = false;
 
-    if( used_vertex_count <= 0 || vertex_count <= 0 || used_vertex_count > vertex_count ||
-        !vertices_x || !vertices_y || !vertices_z )
+    if( used_vertex_count <= 0 || vertex_count <= 0 || used_vertex_count > vertex_count )
     {
         return false;
     }
+    assert(vertices_x);
+    assert(vertices_y);
+    assert(vertices_z);
 
     if( type < (int)CONTOUR_GROUND_SCENE_FOLLOW || type > (int)CONTOUR_GROUND_DUAL_LEVEL_BLEND )
     {

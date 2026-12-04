@@ -136,6 +136,7 @@ copy_line(
     char const* src)
 {
     assert(dst);
+    /* null-sentinel: NULL is an empty line */
     if( !src )
     {
         dst[0] = '\0';
@@ -227,6 +228,7 @@ RS_Title_SetFieldText(
     assert(field < RS_TITLE_FIELD_COUNT);
 
     cap = field_cap(title, field);
+    /* null-sentinel: NULL clears the field */
     if( !text )
     {
         title->fields[field][0] = '\0';

@@ -237,6 +237,7 @@ RS_Continuation_AskRebuild(
     bool built)
 {
     assert(task);
+    /* null-sentinel: no trigger: nothing to rebuild */
     if( !built_trigger )
     {
         assert(built);

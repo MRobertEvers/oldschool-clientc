@@ -311,8 +311,9 @@ ToriRSChromeExecWeb_GraphImage(
 int
 ToriRSChromeExecWeb_TakeOpenRequest(int* open)
 {
-    if( !open || !g_chrome_web_open_request_pending )
+    if( !g_chrome_web_open_request_pending )
         return 0;
+    assert(open);
     *open = g_chrome_web_open_request;
     g_chrome_web_open_request_pending = 0;
     return 1;
@@ -691,8 +692,9 @@ chrome_web_rail_sync(
     int at;
     int count;
 
-    if( !s || !snapshot )
+    if( !s )
         return 0;
+    assert(snapshot);
     count = snapshot->entry_count;
     if( count < 0 )
         count = 0;
@@ -763,8 +765,7 @@ chrome_web_rail_icon(void* user, struct ToriRSChromeRailIcon const* icon)
     char* b64 = NULL;
 
     (void)user;
-    if( !icon )
-        return 0;
+    assert(icon);
     if( icon->width > 0 && icon->height > 0 )
     {
         struct ToriRSChromeSkin_Sprite sprite;
@@ -792,8 +793,9 @@ chrome_web_rail_poll(
     int count;
 
     (void)user;
-    if( !out || max <= 0 )
+    if( max <= 0 )
         return 0;
+    assert(out);
     count = g_chrome_web_rail_intent_count < max
                 ? g_chrome_web_rail_intent_count
                 : max;
@@ -1112,10 +1114,17 @@ chrome_web_custom_present(
     int logical_width;
     int logical_height;
 
-    if( !s || !s->open || !frame || !frame->argb || frame->width <= 0 ||
-        frame->height <= 0 || frame->stride != frame->width ||
-        frame->scale_milli <= 0 || frame->selection_generation == 0 ||
-        frame->widget_serial == 0 || frame->widget < 0 ||
+    assert(frame);
+    if( !s ||
+        !s->open ||
+        !frame->argb ||
+        frame->width <= 0 ||
+        frame->height <= 0 ||
+        frame->stride != frame->width ||
+        frame->scale_milli <= 0 ||
+        frame->selection_generation == 0 ||
+        frame->widget_serial == 0 ||
+        frame->widget < 0 ||
         frame->widget >= TORIRS_CHROME_MAX_WIDGETS )
         return 0;
     logical_width =

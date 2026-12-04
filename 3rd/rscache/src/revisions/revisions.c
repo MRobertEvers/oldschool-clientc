@@ -1,4 +1,5 @@
 #include "revisions.h"
+#include <assert.h>
 
 #include <string.h>
 
@@ -62,8 +63,8 @@ RSCache_ProfileByName(
     const char* name,
     struct RSCache* out)
 {
-    if( !name || !out )
-        return false;
+    assert(name);
+    assert(out);
 
     for( int i = 0; i < REVISION_COUNT; i++ )
     {

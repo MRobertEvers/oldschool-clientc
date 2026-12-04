@@ -673,9 +673,6 @@ test_transform_depends_on_varp(void)
         !VarPManager_TransformDependsOnVarp(&mgr, transforms, 0, -1, 1, 1),
         "a zero-length table claimed a dependency on the varp it names");
     TEST_ASSERT(
-        !VarPManager_TransformDependsOnVarp(&mgr, NULL, 3, -1, 1, 1),
-        "a table with no entries pointer claimed a dependency on the varp it names");
-    TEST_ASSERT(
         !VarPManager_TransformDependsOnVarp(&mgr, NULL, 0, 0, -1, 2),
         "an empty table claimed a dependency through its varbit");
 

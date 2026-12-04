@@ -1,4 +1,5 @@
 #include "dat1_config_spotanim.h"
+#include <assert.h>
 #include "../rscache_alloc.h"
 
 #include "../rsbuffer.h"
@@ -115,8 +116,9 @@ RSCache_Dat1ConfigSpotanimListNewDecode(
     struct RSCache_Buffer buffer;
     int count;
 
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
+    assert(data);
 
     list = RSCACHE_MALLOC(sizeof(*list));
     if( !list )
@@ -159,8 +161,7 @@ RSCache_Dat1ConfigSpotanimListFree(struct RSCache_Dat1ConfigSpotanimList* list)
 uint32_t
 RSCache_Dat1ConfigSpotanimEncodeBound(const struct RSCache_Dat1ConfigSpotanim* spotanim)
 {
-    if( !spotanim )
-        return 8u;
+    assert(spotanim);
     /* Every opcode is a code byte plus at most two payload bytes. */
     return 8u + (uint32_t)spotanim->opcode_count * 3u;
 }
@@ -174,8 +175,8 @@ RSCache_Dat1ConfigSpotanimEncode(
     struct RSCache_Buffer buffer;
     int i;
 
-    if( !spotanim || !out )
-        return 0;
+    assert(spotanim);
+    assert(out);
     if( out_capacity < RSCache_Dat1ConfigSpotanimEncodeBound(spotanim) )
         return 0;
     RSCache_BufferInit(&buffer, out, out_capacity);

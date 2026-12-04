@@ -37,6 +37,7 @@
 #if defined(TORIRS_MEMPROF)
 
 #include <stdint.h>
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -173,8 +174,9 @@ memprof_fault_filter(EXCEPTION_POINTERS* info)
     int printed = 0;
 
     fflush(NULL);
-    if( !info || !base || dos->e_magic != IMAGE_DOS_SIGNATURE )
+    if( !base || dos->e_magic != IMAGE_DOS_SIGNATURE )
         return EXCEPTION_CONTINUE_SEARCH;
+    assert(info);
     nt = (const IMAGE_NT_HEADERS*)((const char*)base + dos->e_lfanew);
     hi = lo + nt->OptionalHeader.SizeOfImage;
 
@@ -284,8 +286,7 @@ memprof_stamp(void* raw, size_t size, void* ra)
     struct MemProf_Hdr* hdr;
     uint32_t site;
 
-    if( !raw )
-        return NULL;
+    assert(raw);
 
     site = memprof_site(ra);
     hdr = (struct MemProf_Hdr*)raw;
@@ -328,6 +329,7 @@ memprof_unstamp(void* ptr)
 {
     struct MemProf_Hdr* hdr;
 
+    /* null-sentinel: NULL carries no header */
     if( !ptr )
         return NULL;
 
@@ -376,6 +378,7 @@ __wrap_realloc(void* ptr, size_t size)
 
     if( g_ready != 1 )
         return __real_realloc(ptr, size);
+    /* null-sentinel: realloc(NULL) allocates */
     if( !ptr )
         return memprof_stamp(
             __real_malloc(size + MEMPROF_HDR_BYTES), size, __builtin_return_address(0));
@@ -416,6 +419,7 @@ __wrap_strdup(const char* str)
 
     if( g_ready != 1 )
         return __real_strdup(str);
+    /* null-sentinel: libc's strdup, wrapped as it is */
     if( !str )
         return __real_strdup(str);
 

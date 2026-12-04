@@ -29,6 +29,7 @@
  */
 
 #include <stdio.h>
+#include <assert.h>
 #include <string.h>
 
 /** The default template: VS Code when `code` is on PATH, else the
@@ -141,7 +142,10 @@ Editor_OpenCommandLineIn(
 {
     size_t n = 0;
 
-    if( !tmpl || !path || !out || out_size == 0 || !tmpl[0] )
+    assert(tmpl);
+    assert(path);
+    assert(out);
+    if( out_size == 0 || !tmpl[0] )
         return 0;
     if( line < 1 )
         line = 1;

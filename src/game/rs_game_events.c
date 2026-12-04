@@ -564,8 +564,7 @@ RS_GameEvent_FromText(
     /* An empty line is a legitimate runtime state -- IF_SETTEXT blanks unused
      * rows by writing one -- so it is a guard rather than an assert, and it
      * goes ahead of the text assert because it does not read the pointer. */
-    if( !text )
-        return 0;
+    assert(text);
     if( !text[0] )
         return 0;
 

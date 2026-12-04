@@ -130,8 +130,7 @@ enum
 EMSCRIPTEN_KEEPALIVE void
 ToriRS_IO_DescribeAbi(int32_t* out)
 {
-    if( !out )
-        return;
+    assert(out);
 
     out[TORIRS_IO_ABI_MAGIC_SLOT] = TORIRS_IO_ABI_MAGIC;
 

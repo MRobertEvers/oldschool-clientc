@@ -645,7 +645,8 @@ profile_load_one(
     struct RevConfigItemBuffer* items;
 
     assert(profile);
-    if( !path || path[0] == '\0' )
+    assert(path);
+    if( path[0] == '\0' )
         return;
 
     fields = revconfig_buffer_new(256);

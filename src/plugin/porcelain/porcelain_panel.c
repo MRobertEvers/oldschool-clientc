@@ -264,6 +264,7 @@ panel_copy_or_refuse(char* destination, size_t capacity, char const* source)
 {
     assert(destination);
     assert(capacity > 0);
+    /* null-sentinel: plugin-supplied text, nil from Lua */
     if( !source )
     {
         destination[0] = '\0';

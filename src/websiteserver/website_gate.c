@@ -163,7 +163,8 @@ login_next_ok(char const* next)
 {
     static char const prefix[] = "/device?code=";
 
-    if( !next || strncmp(next, prefix, sizeof(prefix) - 1) != 0 )
+    assert(next);
+    if( strncmp(next, prefix, sizeof(prefix) - 1) != 0 )
         return 0;
     for( char const* c = next + sizeof(prefix) - 1; *c; c++ )
         if( !(isupper((unsigned char)*c) || isdigit((unsigned char)*c) || *c == '-') )
@@ -292,8 +293,7 @@ urlencoded_field(
     size_t key_len = strlen(key);
     int at = 0;
 
-    if( !body )
-        return 0;
+    assert(body);
     while( at < len )
     {
         int end = at;
@@ -865,6 +865,7 @@ device_page(
     char device_html[48 * 6];
 
     html_escape(who, who_html, sizeof(who_html));
+    /* null-sentinel: no device code */
     if( !d )
     {
         snprintf(body, sizeof(body), "<p>%s</p>\n",

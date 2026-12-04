@@ -292,9 +292,9 @@ d3d9_material_table_set(
 {
     struct D3D9MaterialTrack* track;
     uint32_t needed;
-    if( !table || element_id < 0 || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT || pose_id < 0 )
+    if( element_id < 0 || anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT || pose_id < 0 )
         return false;
+    assert(table);
     needed = (uint32_t)ToriDraw_ElementIndexOfRaw(element_id) + 1u;
     if( needed > table->element_capacity )
     {
@@ -344,9 +344,13 @@ d3d9_material_table_get(
     int pose_id)
 {
     const struct D3D9MaterialTrack* track;
-    if( !table || !table->elements || element_id < 0 ||
-        (uint32_t)ToriDraw_ElementIndexOfRaw(element_id) >= table->element_count || anim_index < 0 ||
-        anim_index >= TRSPK_POSE_TRACK_COUNT || pose_id < 0 )
+    assert(table);
+    if( !table->elements ||
+        element_id < 0 ||
+        (uint32_t)ToriDraw_ElementIndexOfRaw(element_id) >= table->element_count ||
+        anim_index < 0 ||
+        anim_index >= TRSPK_POSE_TRACK_COUNT ||
+        pose_id < 0 )
         return NULL;
     track = &table->elements[ToriDraw_ElementIndexOfRaw(element_id)].tracks[anim_index];
     if( !track->poses || (uint32_t)pose_id >= track->pose_count ||
@@ -362,8 +366,11 @@ d3d9_material_table_remove_track(
     int anim_index)
 {
     struct D3D9MaterialTrack* track;
-    if( !table || !table->elements || element_id < 0 ||
-        (uint32_t)ToriDraw_ElementIndexOfRaw(element_id) >= table->element_count || anim_index < 0 ||
+    assert(table);
+    if( !table->elements ||
+        element_id < 0 ||
+        (uint32_t)ToriDraw_ElementIndexOfRaw(element_id) >= table->element_count ||
+        anim_index < 0 ||
         anim_index >= TRSPK_POSE_TRACK_COUNT )
         return;
     track = &table->elements[ToriDraw_ElementIndexOfRaw(element_id)].tracks[anim_index];
@@ -414,8 +421,9 @@ d3d9_queue_alpha_submission(
 {
     struct D3D9AlphaSubmission* submission;
     uint32_t needed_indices;
-    if( !world || !indices || index_count == 0u ||
-        world->alpha_index_count > UINT32_MAX - index_count )
+    assert(world);
+    assert(indices);
+    if( index_count == 0u || world->alpha_index_count > UINT32_MAX - index_count )
         return false;
     needed_indices = world->alpha_index_count + index_count;
     if( needed_indices > world->alpha_index_capacity )

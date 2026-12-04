@@ -178,9 +178,8 @@ WorldSet_ActorRootFrame(
     assert(out_frame_yaw);
 
     *out_frame_yaw = 0;
-    /* A world in no set has no decks: every actor is a root actor. */
-    if( !set )
-        return 0;
+    /* A world in no set has no decks: its caller tests world->set. */
+    assert(set);
     assert(set->root);
     assert(set->views);
     assert(set->wevs);
@@ -213,8 +212,7 @@ WorldSet_ViewBase(
 
     assert(out_base_tile_x);
     assert(out_base_tile_z);
-    if( !set )
-        return 0;
+    assert(set);
     assert(set->views);
     if( view_id <= 0 || view_id >= WORLDVIEW_MAX || !set->views->views[view_id].live )
         return 0;

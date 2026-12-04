@@ -160,8 +160,8 @@ same_archive(
     struct RSCache_Dat2DiskArchive const* a,
     struct RSCache_Dat2DiskArchive const* b)
 {
-    if( !a || !b )
-        return 0;
+    assert(a);
+    assert(b);
     if( a->data_size != b->data_size || a->file_count != b->file_count || a->revision != b->revision ||
         a->table_id != b->table_id || a->archive_id != b->archive_id )
         return 0;
@@ -218,7 +218,6 @@ test_rule(
     CHECK(!ToriPlatform_WorkerDecode_Could(decode, &io, &item), "sent what the main queue drains on");
     g_needed_now = 0;
     CHECK(ToriPlatform_WorkerDecode_Could(decode, &io, &item), "a detached plain read is not sent");
-    CHECK(!ToriPlatform_WorkerDecode_Could(NULL, &io, &item), "sent with no channel");
     item.u.cache.keyed = 1;
     CHECK(!ToriPlatform_WorkerDecode_Could(decode, &io, &item), "a keyed read is sent");
     item.u.cache.keyed = 0;

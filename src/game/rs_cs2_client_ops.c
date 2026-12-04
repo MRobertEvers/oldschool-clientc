@@ -82,8 +82,7 @@ RS_CS2ClientState_Free(struct RS_CS2ClientState* state)
 static int64_t
 parse_decimal_long(char const* text)
 {
-    if( !text )
-        return 0;
+    assert(text);
     char const* cursor = text;
     bool const negative = *cursor == '-';
     if( *cursor == '-' || *cursor == '+' )

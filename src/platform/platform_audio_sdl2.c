@@ -320,7 +320,8 @@ PlatformAudio_Exclusion(struct PlatformAudio* audio)
     memset(&exclusion, 0, sizeof(exclusion));
     /* No device means no audio thread, so nothing to exclude -- the zeroed
      * handle is a pair of no-ops and the caller does not have to test. */
-    if( !audio || !audio->device )
+    assert(audio);
+    if( !audio->device )
         return exclusion;
     exclusion.acquire = sdl2_exclusion_acquire;
     exclusion.release = sdl2_exclusion_release;
@@ -335,8 +336,7 @@ PlatformAudio_Feedback(
 {
     assert(out);
     memset(out, 0, sizeof(*out));
-    if( !audio )
-        return;
+    assert(audio);
     if( audio->device )
         SDL_LockAudioDevice(audio->device);
     ToriRS_Mixer_Feedback(&audio->mixer, out);

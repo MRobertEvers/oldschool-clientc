@@ -75,8 +75,7 @@ cs2_put_int(struct cs2_writer* writer, int value)
 static void
 cs2_put_cache_string(struct cs2_writer* writer, const char* text)
 {
-    if( !text )
-        return;
+    assert(text);
     char stack_buffer[1024];
     char* buffer = stack_buffer;
     int needed = RSCache_Cp1252ToUtf8(text, stack_buffer, (int)sizeof(stack_buffer));
@@ -706,8 +705,9 @@ cs2_write_clientscript(struct cs2_writer* writer, struct RSCache_CS2_Expr* expr)
 static void
 cs2_write_expr(struct cs2_writer* writer, struct RSCache_CS2_Expr* expr)
 {
-    if( writer->failed || !expr )
+    if( writer->failed )
         return;
+    assert(expr);
     switch( expr->kind )
     {
     case RSCACHE_CS2_EXPR_EVENT_PROPERTY:
@@ -970,8 +970,9 @@ cs2_write_switch(struct cs2_writer* writer, struct RSCache_CS2_Construct* constr
 static void
 cs2_write_construct(struct cs2_writer* writer, struct RSCache_CS2_Construct* construct)
 {
-    if( writer->failed || !construct )
+    if( writer->failed )
         return;
+    assert(construct);
     switch( construct->kind )
     {
     case RSCACHE_CS2_CONSTRUCT_SEQ:

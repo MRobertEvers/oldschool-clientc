@@ -256,6 +256,7 @@ ToriRS_Music_SetVolume(
     if( volume > TORIRS_AUDIO_VOLUME_MAX )
         volume = TORIRS_AUDIO_VOLUME_MAX;
     player->volume = volume;
+    /* null-sentinel: NULL out: set the level without queueing a command */
     if( !out )
         return;
     ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_BUS_VOLUME);
@@ -441,11 +442,8 @@ ToriRS_Music_Installed(
     int patch_count,
     struct ToriRS_AudioQueue* out)
 {
-    if( !player )
-    {
-        RSCache_MusicSongFree(song);
-        return;
-    }
+    assert(player);
+    /* null-sentinel: NULL: the decode failed */
     if( !song )
     {
         ToriRS_Music_LoadFailed(player, song_id);

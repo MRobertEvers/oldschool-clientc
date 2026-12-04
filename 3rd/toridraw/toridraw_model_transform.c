@@ -186,8 +186,7 @@ model_bones_bytes(const struct ToriDraw_Bones* bones)
     size_t total;
     int i;
 
-    if( !bones )
-        return 0;
+    assert(bones);
 
     total = sizeof(*bones);
     total += (size_t)bones->bones_count * sizeof(boneint_t*);
@@ -203,8 +202,7 @@ model_normals_bytes(const struct ToriDraw_Normals* normals)
 {
     size_t total;
 
-    if( !normals )
-        return 0;
+    assert(normals);
 
     /* Capacity, not count: a recycled block keeps the larger allocation. */
     total = sizeof(*normals);

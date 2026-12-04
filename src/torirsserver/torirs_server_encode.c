@@ -4553,6 +4553,7 @@ put_inv_slot(
     struct RsprotBuf* buf,
     const struct ToriRSServerItem* item)
 {
+    /* null-sentinel: NULL is an empty slot */
     if( !item || item->obj_id < 0 )
     {
         rsprot_p1_neg(buf, 0);

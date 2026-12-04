@@ -569,8 +569,8 @@ RSCache_MapTerrainEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !map_terrain || !out )
-        return 0;
+    assert(map_terrain);
+    assert(out);
     if( out_capacity < RSCache_MapTerrainEncodeBoundFor(map_terrain, flags) )
         return 0;
 
@@ -850,8 +850,7 @@ map_loc_compare(
 uint32_t
 RSCache_MapLocsEncodeBound(const struct RSCache_MapLocs* map_locs)
 {
-    if( !map_locs )
-        return 1;
+    assert(map_locs);
     /* Worst case per loc: a fresh id run (5 bytes of smart id delta plus the
      * run's terminator), a 2-byte position smart and the attribute byte. */
     return ((uint32_t)map_locs->locs_count * 9u) + 8u;
@@ -863,8 +862,8 @@ RSCache_MapLocsEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !map_locs || !out )
-        return 0;
+    assert(map_locs);
+    assert(out);
     if( out_capacity < RSCache_MapLocsEncodeBound(map_locs) )
         return 0;
 

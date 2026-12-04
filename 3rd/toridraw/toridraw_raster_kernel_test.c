@@ -6,6 +6,7 @@
  */
 
 #include "toridraw.h"
+#include <assert.h>
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -262,8 +263,7 @@ check_sd_builtin_kernel(
     const char* label)
 {
     CHECK(kernel != NULL, "%s built-in kernel is null", label);
-    if( !kernel )
-        return;
+    assert(kernel);
     CHECK(kernel->vtable != NULL, "%s vtable is null", label);
     if( !kernel->vtable )
         return;
@@ -280,8 +280,7 @@ check_hd_builtin_kernel(
     const char* label)
 {
     CHECK(kernel != NULL, "%s built-in kernel is null", label);
-    if( !kernel )
-        return;
+    assert(kernel);
     CHECK(kernel->vtable != NULL, "%s vtable is null", label);
     if( !kernel->vtable )
         return;
@@ -435,8 +434,7 @@ static void
 sd_verify_target(const struct SDSpy* spy, const struct ToriDraw_RasterTarget* target)
 {
     CHECK(target != NULL, "SD callback received a null target");
-    if( !target )
-        return;
+    assert(target);
     CHECK(target->pixel_buffer == spy->env->pixels + CLIP_LEFT + CLIP_TOP * VIEW_STRIDE,
           "SD framebuffer was not clip-rebased");
     CHECK(target->width == CLIP_RIGHT - CLIP_LEFT &&
@@ -465,8 +463,7 @@ sd_verify_face(const struct SDSpy* spy, const struct ToriDraw_RasterFaceSD* face
     int index;
 
     CHECK(face != NULL, "SD callback received a null face");
-    if( !face )
-        return;
+    assert(face);
     index = face->face_index;
     CHECK(index >= 0 && index < SD_FACE_COUNT, "SD face index %d", index);
     if( index < 0 || index >= SD_FACE_COUNT )
@@ -519,8 +516,7 @@ sd_spy_record(
     const struct ToriDraw_RasterFaceSD* face)
 {
     CHECK(spy != NULL, "SD slot %d received null user data", (int)slot);
-    if( !spy )
-        return;
+    assert(spy);
     CHECK(face && face->face_class == slot, "SD slot %d received class %d", (int)slot,
           face ? (int)face->face_class : -1);
     spy->calls[slot]++;
@@ -964,8 +960,7 @@ static void
 hd_verify_target(const struct HDSpy* spy, const struct ToriDraw_RasterTarget* target)
 {
     CHECK(target != NULL, "HD callback received a null target");
-    if( !target )
-        return;
+    assert(target);
     CHECK(target->pixel_buffer == spy->env->pixels + CLIP_LEFT + CLIP_TOP * VIEW_STRIDE,
           "HD framebuffer was not clip-rebased");
     CHECK(target->width == CLIP_RIGHT - CLIP_LEFT &&
@@ -989,8 +984,7 @@ hd_verify_face(const struct HDSpy* spy, const struct ToriDraw_RasterFaceHD* face
     int index;
 
     CHECK(face != NULL, "HD callback received a null face");
-    if( !face )
-        return;
+    assert(face);
     index = face->face_index;
     CHECK(index >= 0 && index < HD_FACE_COUNT, "HD face index %d", index);
     if( index < 0 || index >= HD_FACE_COUNT )
@@ -1034,8 +1028,7 @@ hd_spy_record(
     const struct ToriDraw_RasterFaceHD* face)
 {
     CHECK(spy != NULL, "HD slot %d received null user data", (int)slot);
-    if( !spy )
-        return;
+    assert(spy);
     CHECK(face && face->face_class == slot, "HD slot %d received class %d", (int)slot,
           face ? (int)face->face_class : -1);
     spy->calls[slot]++;

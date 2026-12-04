@@ -1703,8 +1703,7 @@ RSCache_Dat2ConfigSequenceEncodeBound(const struct RSCache_Dat2ConfigSequence* d
      */
     uint32_t need = 512u;
 
-    if( !def )
-        return need;
+    assert(def);
     /* frame ids and lengths are emitted as a pair per frame, worst case g4 each,
      * plus the interleave-leave table which carries one more entry than frames. */
     need += (uint32_t)def->frame_count * 12u + 8u;

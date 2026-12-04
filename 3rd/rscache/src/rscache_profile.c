@@ -271,6 +271,7 @@ RSCache_RecordAddressFor(
 int
 RSCache_GameFromName(const char* name)
 {
+    /* null-sentinel: NULL: the name is unset */
     if( !name )
         return RSCACHE_GAME_UNSET;
     if( strcmp(name, "oldschool") == 0 )
@@ -297,8 +298,7 @@ RSCache_GameName(int game)
 int
 RSCache_EpochFromName(const char* name)
 {
-    if( !name )
-        return RSCACHE_EPOCH_UNSET;
+    assert(name);
     if( strcmp(name, "dat1") == 0 )
         return RSCACHE_EPOCH_DAT1;
     if( strcmp(name, "dat2") == 0 )
@@ -327,7 +327,8 @@ RSCache_QuirksFromList(
 {
     assert(out_quirks);
     *out_quirks = RSCACHE_QUIRK_NONE;
-    if( !list || list[0] == '\0' )
+    assert(list);
+    if( list[0] == '\0' )
         return false;
 
     if( strcmp(list, "none") == 0 )

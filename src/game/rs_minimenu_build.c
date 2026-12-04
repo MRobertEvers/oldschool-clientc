@@ -558,7 +558,8 @@ format_chat_template(char* out, size_t out_len, char const* tmpl, char const* se
     if( out_len == 0 )
         return;
     out[0] = '\0';
-    if( !tmpl || tmpl[0] == '\0' )
+    assert(tmpl);
+    if( tmpl[0] == '\0' )
         return;
 
     pct = strstr(tmpl, "%s");
@@ -1123,7 +1124,8 @@ uint64_t RS_Minimenu_WidgetActionRevision(struct UIMinimenuOption const* row)
 
 int RS_Minimenu_WidgetActionIndex(struct UIMinimenu const* menu,uint64_t ordinal,uint64_t revision)
 {
-    if( !menu || !ordinal || ordinal>(uint64_t)menu->option_count ) return -1;
+    assert(menu);
+    if( !ordinal || ordinal>(uint64_t)menu->option_count ) return -1;
     int index=(int)ordinal-1;
     return revision==RS_Minimenu_WidgetActionRevision(&menu->options[index]) ? index : -1;
 }
@@ -1132,7 +1134,10 @@ int
 RS_Minimenu_AddWidgetRows(struct RS_MinimenuBuildCtx const* ctx, int32_t index,
                          struct UIMinimenu* out)
 {
-    if( !ctx || !ctx->tree || !out || index < 0 ||
+    assert(ctx);
+    assert(out);
+    if( !ctx->tree ||
+        index < 0 ||
         (uint32_t)index >= ctx->tree->component_count ||
         UITree_NodeOrAncestorDisplayHidden(ctx->tree, index) ||
         !UITree_NodeNativeInputPresent(ctx->tree, ctx->ui_host, index) ) return 0;

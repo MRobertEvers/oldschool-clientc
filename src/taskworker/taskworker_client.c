@@ -179,6 +179,7 @@ TaskWorker_ClientTakeReply(
 void
 TaskWorker_ClientClose(struct TaskWorker_Client* client)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !client || client->impl == TASKWORKER_IMPL_NONE )
         return;
     if( client->impl == TASKWORKER_IMPL_INLINE )

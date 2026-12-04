@@ -12,11 +12,9 @@ torirs_copy_menu_actions(
     char actions[TORIRS_MENU_ACTION_SLOTS][TORIRS_MENU_ACTION_LEN],
     char* const* src_actions)
 {
+    assert(src_actions);
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
         actions[i][0] = '\0';
-
-    if( !src_actions )
-        return;
 
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
     {
@@ -109,8 +107,10 @@ ToriRS_ObjtypeFromRSCacheDat1(
         objtype->desc[TORIRS_DESC_MAX - 1] = '\0';
     }
 
-    torirs_copy_menu_actions(objtype->inv_actions, src->iop);
-    torirs_copy_menu_actions(objtype->ground_actions, src->op);
+    if( src->iop )
+        torirs_copy_menu_actions(objtype->inv_actions, src->iop);
+    if( src->op )
+        torirs_copy_menu_actions(objtype->ground_actions, src->op);
     torirs_default_inv_drop_op(objtype, false);
     objtype->stackable = src->stackable ? 1 : 0;
     objtype->cost = src->cost;
@@ -222,8 +222,10 @@ ToriRS_ObjtypeFromRSCacheDat2(
         objtype->desc[TORIRS_DESC_MAX - 1] = '\0';
     }
 
-    torirs_copy_menu_actions(objtype->inv_actions, src->if_actions);
-    torirs_copy_menu_actions(objtype->ground_actions, src->actions);
+    if( src->if_actions )
+        torirs_copy_menu_actions(objtype->inv_actions, src->if_actions);
+    if( src->actions )
+        torirs_copy_menu_actions(objtype->ground_actions, src->actions);
     torirs_default_inv_drop_op(objtype, src->placeholder_template_id >= 0);
     /* ObjType.stackingBehaviour is an enum at this revision. Only value 1 is
      * stackable; value 2 has different semantics and the authoritative client

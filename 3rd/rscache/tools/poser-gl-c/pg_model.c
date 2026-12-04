@@ -1,4 +1,5 @@
 #include "pg_model.h"
+#include <assert.h>
 
 #include "rscache.h"
 
@@ -87,6 +88,7 @@ pg_model_from_rscache(const struct RSCache_Model* src, int id)
     if( !def )
         return NULL;
     def->id = id;
+    /* null-sentinel: NULL: nothing loaded */
     if( !src )
         return def;
 
@@ -172,7 +174,8 @@ pg_model_from_rscache(const struct RSCache_Model* src, int id)
 void
 pg_model_recolour(struct PG_ModelDef* def, uint16_t from, uint16_t to)
 {
-    if( !def || !def->face_colors )
+    assert(def);
+    if( !def->face_colors )
         return;
     for( int i = 0; i < def->face_count; i++ )
         if( def->face_colors[i] == from )
@@ -308,7 +311,8 @@ pg_model_compute_groups(struct PG_ModelDef* def)
     int counts[256];
     int num_groups = 0;
 
-    if( !def || !def->vertex_skins )
+    assert(def);
+    if( !def->vertex_skins )
         return;
 
     memset(counts, 0, sizeof(counts));
@@ -369,8 +373,7 @@ capture_rest_pose(struct PG_ModelDef* def)
 void
 pg_model_reset_transformations(struct PG_ModelDef* def)
 {
-    if( !def )
-        return;
+    assert(def);
     g_anim_offset_x = 0;
     g_anim_offset_y = 0;
     g_anim_offset_z = 0;
@@ -393,8 +396,7 @@ pg_model_label_vertex_sum(
     int count = 0;
 
     out_sum[0] = out_sum[1] = out_sum[2] = 0.0f;
-    if( !def )
-        return 0;
+    assert(def);
     for( int i = 0; i < label_count; i++ )
     {
         int label = labels[i];
@@ -426,7 +428,8 @@ pg_model_animate(
     int* vy;
     int* vz;
 
-    if( !def || def->vertex_count <= 0 )
+    assert(def);
+    if( def->vertex_count <= 0 )
         return;
     trig_init();
     capture_rest_pose(def);

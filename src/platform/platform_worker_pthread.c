@@ -325,6 +325,7 @@ Platform_Worker_Kill(struct Platform_Worker* worker)
 void
 Platform_Worker_Stop(struct Platform_Worker* worker)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !worker )
         return;
     pthread_mutex_lock(&worker->lock);

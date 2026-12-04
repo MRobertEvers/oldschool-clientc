@@ -74,8 +74,7 @@ report_runner(
 
     assert(out);
     assert(label);
-    if( !runner )
-        return;
+    assert(runner);
     t = &runner->telemetry;
     fprintf(
         out,
@@ -181,6 +180,7 @@ json_runner(
 
     assert(o);
     assert(label);
+    /* null-sentinel: NULL is written as JSON null */
     if( !runner )
     {
         json_put(o, "\"%s\":null", label);

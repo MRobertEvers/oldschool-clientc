@@ -889,8 +889,7 @@ ToriRSChrome_ParseHexRgb(char const* text, uint32_t* out)
     uint32_t value = 0;
 
     assert(out);
-    if( !text )
-        return 0;
+    assert(text);
     while( *text == ' ' || *text == '\t' )
         text++;
     if( *text == '#' )
@@ -2282,6 +2281,7 @@ dbg_options_hash(char const* const* options, int option_count)
 {
     uint64_t hash = 14695981039346656037ULL;
 
+    /* null-sentinel: NULL hashes as its own value */
     if( !options || option_count <= 0 )
         return hash;
     for( int i = 0; i < option_count; i++ )
@@ -2310,8 +2310,9 @@ dbg_options_hash(char const* const* options, int option_count)
 static int
 dbg_option_count(char const* const* options, int option_count)
 {
-    if( !options || option_count <= 0 )
+    if( option_count <= 0 )
         return 0;
+    assert(options);
     return option_count > TORIRS_CHROME_OPTION_MAX
                ? TORIRS_CHROME_OPTION_MAX
                : option_count;
@@ -2398,6 +2399,7 @@ dbg_structured_options_hash(
 {
     uint64_t hash = 1099511628211ULL; /* Distinct from a legacy label list. */
 
+    /* null-sentinel: NULL hashes as its own value */
     if( !options || option_count <= 0 )
         return hash;
     for( int i = 0; i < option_count; i++ )
@@ -2667,8 +2669,7 @@ dbg_tables_take(struct ToriRSChrome const* ui)
 {
     struct ToriRSChromeTablesKept kept = { 0 };
 
-    if( !ui )
-        return kept;
+    assert(ui);
     kept.select_options = ui->select_options;
     kept.changes = ui->changes;
     kept.change_pending_widget = ui->change_pending_widget;
@@ -3210,7 +3211,8 @@ ToriRSChrome_PanelAdd(
     struct ToriRSChromePanel* p;
     int const handle = ui ? ui->panel_count : -1;
 
-    if( !ui || ui->panel_count >= TORIRS_CHROME_MAX_PANELS )
+    assert(ui);
+    if( ui->panel_count >= TORIRS_CHROME_MAX_PANELS )
     {
         if( ui )
             ui->overflow = 1;
@@ -4634,7 +4636,8 @@ ToriRSChrome_FocusWidget(struct ToriRSChrome* ui, int widget, int caret)
     struct ToriRSChromeWidget* w = NULL;
     int caret_changed = 0;
 
-    if( !ui || widget < -1 || (widget >= 0 && !dbg_valid_widget(ui, widget)) )
+    assert(ui);
+    if( widget < -1 || (widget >= 0 && !dbg_valid_widget(ui, widget)) )
         return 0;
     if( widget >= 0 )
     {
@@ -6209,7 +6212,8 @@ dbg_push_text(
     struct ToriRSChromeRect clip)
 {
     struct ToriRSChromePrim* p;
-    if( !text || !text[0] )
+    assert(text);
+    if( !text[0] )
         return;
     p = dbg_prim_push_in(ui, clip);
     if( !p )

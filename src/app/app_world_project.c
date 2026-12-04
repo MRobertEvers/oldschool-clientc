@@ -213,6 +213,7 @@ app_world_project_actor_footprint(
     int ground_y;
     int deck_level;
 
+    /* null-sentinel: no placement: the plain footprint */
     if( !placement || placement->view_id == WORLDVIEW_ROOT ||
         !Wevs_IsLive(&app->wevs, placement->view_id) ||
         !WorldviewRegistry_IsLive(&app->worldviews, placement->view_id) )

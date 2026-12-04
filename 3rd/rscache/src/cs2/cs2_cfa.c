@@ -157,8 +157,8 @@ cs2_partition_blocks(struct cs2_flow* flow)
 static void
 cs2_add_edge(struct cs2_block* from, struct cs2_block* to)
 {
-    if( !from || !to )
-        return;
+    assert(from);
+    assert(to);
     RSCache_CS2_VecPush(&from->succs, to);
     RSCache_CS2_VecPush(&to->preds, from);
 }
@@ -434,8 +434,9 @@ cs2_reconstruct_block(
     struct cs2_block* dominator,
     struct cs2_block* block)
 {
-    if( flow->failed || !block )
+    if( flow->failed )
         return NULL;
+    assert(block);
 
     /* Reached from outside the region being built: it belongs to an enclosing
      * one, so hand it back rather than emitting it twice. */

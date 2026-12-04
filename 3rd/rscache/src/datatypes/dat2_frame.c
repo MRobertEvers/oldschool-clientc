@@ -291,8 +291,7 @@ RSCache_Dat2FrameEncodeBoundCodec(
     const struct RSCache_Dat2Frame* def,
     int codec_version)
 {
-    if( !def )
-        return 0;
+    assert(def);
     assert(
         codec_version == RSCACHE_CODEC_FRAME_V1 || codec_version == RSCACHE_CODEC_FRAME_V2);
 
@@ -319,8 +318,8 @@ RSCache_Dat2FrameEncodeCodec(
     assert(
         codec_version == RSCACHE_CODEC_FRAME_V1 || codec_version == RSCACHE_CODEC_FRAME_V2);
 
-    if( !def || !out )
-        return 0;
+    assert(def);
+    assert(out);
     if( def->flag_count > 0 && !def->bone_flags )
         return 0;
     if( def->translator_count > 0 && !def->synthesized )

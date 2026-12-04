@@ -135,7 +135,8 @@ ToriPlatform_WorkerDecode_Could(
 
     assert(io);
     assert(item);
-    if( !decode || decode->off )
+    assert(decode);
+    if( decode->off )
         return 0;
     if( item->kind != TORIRS_IOK_CACHE || item->u.cache.flags != TORIRS_IO_CACHE_DAT2 || item->u.cache.keyed )
         return 0;

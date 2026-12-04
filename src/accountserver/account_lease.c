@@ -222,6 +222,7 @@ AccountLeases_Open(
 void
 AccountLeases_Close(struct AccountLeases* table)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !table )
         return;
     if( table->journal )

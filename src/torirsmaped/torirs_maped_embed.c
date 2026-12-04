@@ -170,6 +170,7 @@ ToriRSMapEd_EmbedDisconnect(
 void
 ToriRSMapEd_EmbedStop(struct ToriRSMapEdEmbed* embed)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !embed )
         return;
 

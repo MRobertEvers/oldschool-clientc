@@ -857,8 +857,7 @@ es2_texture_anim_bytes(
     int anim_v = 0;
     *out_anim_u = TRSPK_VERTEX_GLES2_ANIM_STILL;
     *out_anim_v = TRSPK_VERTEX_GLES2_ANIM_STILL;
-    if( !texture )
-        return;
+    assert(texture);
     speed = es2_clampi(texture->animation_speed, -127, 127);
     switch( texture->animation_direction )
     {

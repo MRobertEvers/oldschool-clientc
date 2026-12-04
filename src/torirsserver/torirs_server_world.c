@@ -4459,7 +4459,8 @@ ToriRSServer_WorldRemoteViewStart(
 {
     struct ToriRSServer* srv;
 
-    if( !player || !player->active )
+    assert(player);
+    if( !player->active )
         return;
     srv = player->world;
     if( !srv )
@@ -4490,7 +4491,8 @@ ToriRSServer_WorldRemoteViewEnd(struct ToriRSServerPlayer* player)
 {
     struct ToriRSServer* srv;
 
-    if( !player || !player->remote_view_active )
+    assert(player);
+    if( !player->remote_view_active )
         return;
     srv = player->world;
 
@@ -5136,8 +5138,9 @@ ToriRSServer_WorldNpcOwner(
 {
     struct ToriRSServerPlayer* player;
 
-    if( !srv || !npc || npc->owner_gen == 0 || npc->owner_pid < 0 ||
-        npc->owner_pid >= TORIRSSERVER_PLAYER_MAX )
+    assert(srv);
+    assert(npc);
+    if( npc->owner_gen == 0 || npc->owner_pid < 0 || npc->owner_pid >= TORIRSSERVER_PLAYER_MAX )
         return NULL;
     player = &srv->players[npc->owner_pid];
     if( !player->active || player->login_generation != npc->owner_gen )
@@ -5151,11 +5154,12 @@ ToriRSServer_WorldNpcVisibleTo(
     const struct ToriRSServerNpc* npc,
     const struct ToriRSServerPlayer* player)
 {
-    if( !npc )
-        return 0;
+    assert(npc);
     if( npc->owner_gen == 0 )
         return 1;
-    if( !srv || !player || !player->active )
+    assert(srv);
+    assert(player);
+    if( !player->active )
         return 0;
     return ToriRSServer_WorldNpcOwner(srv, npc) == player;
 }
@@ -5167,6 +5171,7 @@ ToriRSServer_WorldNpcSetFollower(
     int slot)
 {
     assert(player);
+    /* null-sentinel: NULL clears the follower */
     if( !npc || slot < 0 || slot >= TORIRSSERVER_NPC_MAX )
     {
         player->follower_slot = -1;
@@ -5187,8 +5192,11 @@ ToriRSServer_WorldNpcFollower(
 
     if( out_slot )
         *out_slot = -1;
-    if( !srv || !player || player->follower_slot < 0 ||
-        player->follower_slot >= TORIRSSERVER_NPC_MAX || player->follower_gen == 0 )
+    assert(srv);
+    assert(player);
+    if( player->follower_slot < 0 ||
+        player->follower_slot >= TORIRSSERVER_NPC_MAX ||
+        player->follower_gen == 0 )
         return NULL;
     npc = &srv->npcs[player->follower_slot];
     /* The generation is the whole point: a dead follower whose slot has been
@@ -5206,6 +5214,7 @@ ToriRSServer_WorldNpcSetOwner(
     const struct ToriRSServerPlayer* player)
 {
     assert(npc);
+    /* null-sentinel: NULL clears the owner */
     if( !player || !player->active )
     {
         npc->owner_pid = 0;
@@ -9236,6 +9245,7 @@ cheat_id_from_name(
         obj_name_underscore(have, sizeof(have), name);
         if( strcmp(have, wanted) != 0 )
             continue;
+        /* null-sentinel: no filter */
         if( !preferred || preferred(id) )
             return id;
         if( match < 0 )
@@ -16438,7 +16448,8 @@ ToriRSServer_WorldSetVarpOn(
     int varp,
     int value)
 {
-    if( !player || varp < 0 || varp >= TORIRSSERVER_VARP_COUNT || ToriRSServer_Varp(player, varp) == value )
+    assert(player);
+    if( varp < 0 || varp >= TORIRSSERVER_VARP_COUNT || ToriRSServer_Varp(player, varp) == value )
         return;
     ToriRSServer_VarpPut(player, varp, value);
     ToriRSServer_WorldMarkVarp(player, varp);
@@ -21948,7 +21959,11 @@ ToriRSServer_MusicEnterRegion(
     int map_x,
     int map_z)
 {
-    music_enter_track(player, ToriRSServer_MusicForRegion((map_x << 8) | map_z));
+    const struct ToriRSServerMusicRegion* track = ToriRSServer_MusicForRegion((map_x << 8) | map_z);
+
+    /* A region with no music leaves the current track playing. */
+    if( track )
+        music_enter_track(player, track);
 }
 
 void
@@ -21958,7 +21973,11 @@ ToriRSServer_MusicEnterTile(
     int z,
     int level)
 {
-    music_enter_track(player, ToriRSServer_MusicForTile(x, z, level));
+    const struct ToriRSServerMusicRegion* track = ToriRSServer_MusicForTile(x, z, level);
+
+    /* A square with no music leaves the current track playing. */
+    if( track )
+        music_enter_track(player, track);
 }
 
 /*
@@ -22000,8 +22019,7 @@ music_enter_track(
 {
     int song;
 
-    if( !track )
-        return; /* 433 squares are mapped; the rest of the world is silent */
+    assert(track);
 
     /* Held by a script that owns the music for now (`midi_hold`): the track is
      * not started and not latched, so the script's own `midi_song` -- or the

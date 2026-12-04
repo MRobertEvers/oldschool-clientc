@@ -550,8 +550,8 @@ Js5ClientNew(
     const struct Js5StorageOps* storage,
     void* storage_user)
 {
-    if( !config || !config->host || !config->host[0] || config->revision == 0u ||
-        config->primary_port == 0u )
+    assert(config);
+    if( !config->host || !config->host[0] || config->revision == 0u || config->primary_port == 0u )
         return NULL;
 
     struct Js5Client* client =
@@ -1231,7 +1231,11 @@ Js5ClientRequestGroup(
     int group,
     enum Js5Priority priority)
 {
-    if( !client || archive_id < 0 || archive_id >= 255 || group < 0 || group > UINT16_MAX ||
+    assert(client);
+    if( archive_id < 0 ||
+        archive_id >= 255 ||
+        group < 0 ||
+        group > UINT16_MAX ||
         (priority != JS5_PRIORITY_NORMAL && priority != JS5_PRIORITY_URGENT) ||
         client->state == JS5_STATE_FAILED )
         return JS5_REQUEST_ERROR;
@@ -2131,8 +2135,7 @@ Js5ClientGetProgress(const struct Js5Client* client, struct Js5Progress* progres
 {
     assert(progress);
     memset(progress, 0, sizeof(*progress));
-    if( !client )
-        return;
+    assert(client);
     progress->state = client->state;
     progress->last_error = client->last_error;
     progress->current_port = client->current_port;
@@ -2290,7 +2293,10 @@ Js5ClientMetadataReady(const struct Js5Client* client)
 bool
 Js5ClientGroupReady(const struct Js5Client* client, int archive, int group)
 {
-    if( !client || archive < 0 || archive >= 255 || group < 0 ||
+    assert(client);
+    if( archive < 0 ||
+        archive >= 255 ||
+        group < 0 ||
         !js5_group_listed(&client->archives[archive], group) )
         return false;
     return client->archives[archive].group_states[group] == JS5_GROUP_READY;
@@ -2303,8 +2309,8 @@ Js5ClientReferenceMetadata(
     uint32_t* crc,
     uint32_t* version)
 {
-    if( !client || archive < 0 || archive >= 255 ||
-        !client->archives[archive].master_present )
+    assert(client);
+    if( archive < 0 || archive >= 255 || !client->archives[archive].master_present )
         return false;
     if( crc )
         *crc = client->archives[archive].reference_crc;
@@ -2322,7 +2328,10 @@ Js5ClientGroupMetadata(
     uint32_t* version,
     bool* ready)
 {
-    if( !client || archive < 0 || archive >= 255 || group < 0 ||
+    assert(client);
+    if( archive < 0 ||
+        archive >= 255 ||
+        group < 0 ||
         !js5_group_listed(&client->archives[archive], group) )
         return false;
     const struct RSCache_ReferenceTableArchive* metadata =

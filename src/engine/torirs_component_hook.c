@@ -13,9 +13,11 @@ ToriRS_ComponentPackLoadInt(
 {
     struct ToriRS_Component const* found = NULL;
     struct ToriRS_ScriptHook const* load = NULL;
-    if( !pack || !component_id || !value || argument < 0 ||
-        argument >= TORIRS_COMPONENT_HOOK_ARG_MAX )
+    if( argument < 0 || argument >= TORIRS_COMPONENT_HOOK_ARG_MAX )
         return 0;
+    assert(pack);
+    assert(component_id);
+    assert(value);
     for( int i = 0; i < pack->component_count; i++ )
     {
         struct ToriRS_ScriptHook const* hook =

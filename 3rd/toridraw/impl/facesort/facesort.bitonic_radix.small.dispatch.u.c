@@ -154,8 +154,7 @@ ToriDraw_FaceSortSetBitonicRadix(int enabled)
 static inline int
 toridraw_face_sort_env_named(const char* v, const char* name, char digit)
 {
-    if( !v )
-        return 0;
+    assert(v);
     return strcmp(v, name) == 0 || (v[0] == digit && v[1] == '\0');
 }
 
@@ -175,9 +174,9 @@ toridraw_face_sort_bitonic_radix_armed(void)
     {
         const char* v = getenv("TORIDRAW_FACE_SORT");
 #ifdef TORIDRAW_FACE_SORT_SIMD
-        armed = toridraw_face_sort_env_named(v, "bucket", '0') ? 0 : 1;
+        armed = v && toridraw_face_sort_env_named(v, "bucket", '0') ? 0 : 1;
 #else
-        armed = toridraw_face_sort_env_named(v, "bitonic_radix", '1') ? 1 : 0;
+        armed = v && toridraw_face_sort_env_named(v, "bitonic_radix", '1') ? 1 : 0;
 #endif
     }
     return armed;

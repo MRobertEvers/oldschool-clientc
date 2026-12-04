@@ -8317,6 +8317,7 @@ ToriRSServer_NpcSetModeTarget(
     const struct ToriRSServerPlayer* player)
 {
     assert(npc);
+    /* null-sentinel: NULL clears the target */
     if( !player || !player->active )
     {
         npc->mode_target_pid = 0;

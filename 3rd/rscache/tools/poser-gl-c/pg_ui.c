@@ -1,4 +1,5 @@
 #include "pg_app.h"
+#include <assert.h>
 #include "pg_font.h"
 
 #include <math.h>
@@ -46,10 +47,10 @@ static bool
 contains_ci(const char* haystack, const char* needle)
 {
     size_t n;
-    if( !needle || !*needle )
+    assert(needle);
+    if( !*needle )
         return true;
-    if( !haystack )
-        return false;
+    assert(haystack);
     n = strlen(needle);
     for( const char* p = haystack; *p; p++ )
     {

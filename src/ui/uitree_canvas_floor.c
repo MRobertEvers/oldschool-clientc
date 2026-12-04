@@ -52,7 +52,8 @@ UITree_MeasureRightChromeStripWidth(struct UITree const* tree)
     int best;
     uint32_t i;
 
-    if( !tree || tree->component_count == 0 )
+    assert(tree);
+    if( tree->component_count == 0 )
         return 0;
 
     if( memo_tree == tree && memo_dirty_gen == tree->dirty_gen &&
@@ -171,7 +172,8 @@ UITree_MeasureLaneFrameCoreWidth(struct UITree const* tree)
     int best;
     uint32_t i;
 
-    if( !tree || tree->component_count == 0 )
+    assert(tree);
+    if( tree->component_count == 0 )
         return 0;
 
     if( memo_tree == tree && memo_dirty_gen == tree->dirty_gen &&

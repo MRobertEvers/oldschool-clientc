@@ -89,7 +89,8 @@ ToriRS_MidiFile_Open(
 
     assert(file);
     memset(file, 0, sizeof(*file));
-    if( !data || size < 14 || memcmp(data, "MThd", 4) != 0 )
+    assert(data);
+    if( size < 14 || memcmp(data, "MThd", 4) != 0 )
         return false;
 
     file->data = data;

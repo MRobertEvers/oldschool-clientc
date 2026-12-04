@@ -77,8 +77,7 @@ PluginDraw_Blit(
     uint32_t tint)
 {
     assert(dst);
-    if( !src )
-        return;
+    assert(src);
     for( int j = 0; j < ch; j++ )
     {
         int const py = sy + j;
@@ -125,8 +124,9 @@ PluginDraw_Tile(
     uint32_t tint)
 {
     assert(dst);
-    if( !src || sw <= 0 || sh <= 0 )
+    if( sw <= 0 || sh <= 0 )
         return;
+    assert(src);
     for( int y = 0; y < rh; y += sh )
     {
         int const ch = rh - y < sh ? rh - y : sh;

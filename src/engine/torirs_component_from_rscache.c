@@ -18,8 +18,9 @@ torirs_copy_menu_actions(
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
         actions[i][0] = '\0';
 
-    if( !src_actions || src_count <= 0 )
+    if( src_count <= 0 )
         return;
+    assert(src_actions);
 
     int const limit =
         src_count < TORIRS_MENU_ACTION_SLOTS ? src_count : TORIRS_MENU_ACTION_SLOTS;
@@ -154,8 +155,9 @@ torirs_component_copy_scripts(
 {
     dst->scripts_count = scripts_count;
     dst->comparator_count = comparator_count;
-    if( scripts_count <= 0 || !scripts )
+    if( scripts_count <= 0 )
         return;
+    assert(scripts);
 
     dst->scripts = ToriMem_Calloc(ToriMem_Assets(), (size_t)scripts_count, sizeof(int*));
     dst->scripts_lengths = ToriMem_Calloc(ToriMem_Assets(), (size_t)scripts_count, sizeof(int));
@@ -205,8 +207,9 @@ torirs_copy_script_hook(
 {
     assert(dst);
     memset(dst, 0, sizeof(*dst));
-    if( !src || src_len <= 0 )
+    if( src_len <= 0 )
         return;
+    assert(src);
 
     int n = src_len;
     if( n > TORIRS_COMPONENT_HOOK_ARG_MAX )

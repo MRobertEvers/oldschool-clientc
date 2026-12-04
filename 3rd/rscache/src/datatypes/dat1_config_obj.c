@@ -387,8 +387,7 @@ RSCache_Dat1ConfigObjEncodeBound(const struct RSCache_Dat1ConfigObj* obj)
     uint32_t need = 64u;
     int i;
 
-    if( !obj )
-        return need;
+    assert(obj);
     if( obj->name )
         need += (uint32_t)strlen(obj->name) + 2u;
     if( obj->desc )
@@ -416,8 +415,8 @@ RSCache_Dat1ConfigObjEncode(
     struct RSCache_Buffer buffer;
     int i;
 
-    if( !obj || !out )
-        return 0;
+    assert(obj);
+    assert(out);
     if( out_capacity < RSCache_Dat1ConfigObjEncodeBound(obj) )
         return 0;
     RSCache_BufferInit(&buffer, out, out_capacity);

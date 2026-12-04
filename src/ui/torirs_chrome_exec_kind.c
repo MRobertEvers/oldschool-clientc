@@ -20,7 +20,8 @@ ToriRSChromeExec_KindName(int kind)
 int
 ToriRSChromeExec_KindFromName(char const* name)
 {
-    if( !name || !name[0] )
+    assert(name);
+    if( !name[0] )
         return -1;
     /* BUFFER is deliberately omitted: it is the safe result when no supported
      * web executor is built or starts, never a public configuration choice. */

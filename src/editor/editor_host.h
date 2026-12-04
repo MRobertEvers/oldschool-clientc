@@ -31,6 +31,7 @@
  */
 
 #include "editor_cmd.h"
+#include <assert.h>
 #include "mem/torirs_mem.h"
 
 #include <stddef.h>
@@ -391,6 +392,7 @@ Editor_HostLocalSetWriteGuard(
 static inline void
 Editor_HostClose(struct EditorHost* host)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !host )
         return;
 

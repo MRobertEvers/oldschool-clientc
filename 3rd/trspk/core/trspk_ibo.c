@@ -202,7 +202,8 @@ trspk_ibochain_free(struct TRSPK_IBOChain* chain)
 void
 trspk_ibochain_reset(struct TRSPK_IBOChain* chain)
 {
-    if( chain == NULL || chain->head == NULL )
+    assert(chain);
+    if( chain->head == NULL )
         return;
 
     /* Splice the entire live list onto the free pool in O(1). */

@@ -164,8 +164,7 @@ TaskRunnerTelemetry_Yielded(
         return;
     }
     task->read_chain++;
-    if( !row )
-        return;
+    assert(row);
     row->reads++;
     if( task->read_chain >= 2 )
         row->chained_reads++;

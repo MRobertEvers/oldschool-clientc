@@ -40,6 +40,7 @@
  */
 
 #include "bzip.h"
+#include <assert.h>
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -700,8 +701,9 @@ bzip_compress(
     uint32_t data_length,
     int level)
 {
-    if( !out || (!data && data_length != 0) )
+    if( (!data && data_length != 0) )
         return 0;
+    assert(out);
     if( level < 1 )
         level = 1;
     if( level > 9 )

@@ -43,6 +43,7 @@ must(
 void
 WebsiteLinks_Close(struct WebsiteLinks* links)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !links )
         return;
     sqlite3_finalize(links->put);

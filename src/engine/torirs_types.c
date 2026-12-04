@@ -846,6 +846,7 @@ static size_t
 component_string_len(char const* src, size_t cap)
 {
     size_t n = 0;
+    /* null-sentinel: NULL: an absent string */
     if( !src )
         return 0;
     while( n + 1 < cap && src[n] )

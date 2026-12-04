@@ -86,6 +86,7 @@ tool_dat2_open(
 void
 tool_dat2_close(struct Tool_Dat2Cache* c)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !c )
         return;
     if( c->disk )
@@ -122,6 +123,7 @@ tool_dat1_open(
 void
 tool_dat1_close(struct Tool_Dat1Cache* c)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !c )
         return;
     if( c->configs )

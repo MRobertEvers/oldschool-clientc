@@ -52,8 +52,7 @@ RSCache_Dat2FramemapNewFromArchive(
     struct RSCache_Dat2DiskArchive* archive,
     int framemap_id)
 {
-    if( !archive )
-        return NULL;
+    assert(archive);
 
     return RSCache_Dat2FramemapNewDecode2(framemap_id, archive->data, archive->data_size);
 }
@@ -64,8 +63,7 @@ RSCache_Dat2FramemapNewFromArchiveProfile(
     struct RSCache_Dat2DiskArchive* archive,
     int framemap_id)
 {
-    if( !archive )
-        return NULL;
+    assert(archive);
 
     return RSCache_Dat2FramemapNewDecodeProfile(
         cache, framemap_id, archive->data, archive->data_size);
@@ -193,8 +191,7 @@ framemap_new_decode(
 uint32_t
 RSCache_Dat2FramemapEncodeBound(const struct RSCache_Dat2Framemap* def)
 {
-    if( !def )
-        return 0;
+    assert(def);
     int codec = def->has_masks ? RSCACHE_CODEC_FRAMEMAP_V3 :
                 def->has_transform_actor ? RSCACHE_CODEC_FRAMEMAP_V2 :
                                            RSCACHE_CODEC_FRAMEMAP_V1;
@@ -206,8 +203,7 @@ RSCache_Dat2FramemapEncodeBoundCodec(
     const struct RSCache_Dat2Framemap* def,
     int codec_version)
 {
-    if( !def )
-        return 0;
+    assert(def);
     if( codec_version < RSCACHE_CODEC_FRAMEMAP_V1 ||
         codec_version > RSCACHE_CODEC_FRAMEMAP_V3 )
         return 0;
@@ -232,8 +228,7 @@ RSCache_Dat2FramemapEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !def )
-        return 0;
+    assert(def);
     int codec = def->has_masks ? RSCACHE_CODEC_FRAMEMAP_V3 :
                 def->has_transform_actor ? RSCACHE_CODEC_FRAMEMAP_V2 :
                                            RSCACHE_CODEC_FRAMEMAP_V1;
@@ -247,8 +242,8 @@ RSCache_Dat2FramemapEncodeCodec(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !def || !out )
-        return 0;
+    assert(def);
+    assert(out);
     if( codec_version < RSCACHE_CODEC_FRAMEMAP_V1 ||
         codec_version > RSCACHE_CODEC_FRAMEMAP_V3 )
         return 0;

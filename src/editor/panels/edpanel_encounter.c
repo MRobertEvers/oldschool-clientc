@@ -591,6 +591,7 @@ enc_value(
     const char* sub)
 {
     int row;
+    /* null-sentinel: no record: the empty value */
     if( !r )
         return "";
     row = Editor_CfgRecordFindRow(&r->record, key, sub, 0);

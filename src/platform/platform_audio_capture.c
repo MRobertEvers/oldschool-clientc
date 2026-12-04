@@ -183,6 +183,7 @@ PlatformAudioCapture_Close(struct PlatformAudioCapture* capture)
     uint32_t data_bytes;
     uint32_t riff_size;
 
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !capture )
         return;
     PlatformAudioCapture_Drain(capture);

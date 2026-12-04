@@ -1075,8 +1075,10 @@ cs2_translate_clientscript(struct cs2_interp* interp, int opcode)
     struct RSCache_CS2_Expr* args[64];
     for( int i = desc.count - 1; i >= 0; i-- )
     {
+        /* Only a constant can be a magic event value. */
+        const struct RSCache_CS2_Value* top = cs2_peek_value(interp);
         enum RSCache_CS2_EventProperty property =
-            RSCache_CS2_EventPropertyOf(cs2_peek_value(interp));
+            top ? RSCache_CS2_EventPropertyOf(top) : RSCACHE_CS2_EVENT_NONE;
         struct RSCache_CS2_Expr* popped =
             cs2_pop(interp, RSCache_CS2_TypeStackType(desc.types[i]));
         args[i] = property == RSCACHE_CS2_EVENT_NONE

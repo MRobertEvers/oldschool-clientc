@@ -1,4 +1,5 @@
 #include "cp_assets.h"
+#include <assert.h>
 #include "tool_posix_compat.h"
 #include "tool_progress.h"
 #include "tool_prefetch.h"
@@ -367,6 +368,7 @@ cp_asset_extension(
     int size)
 {
     const struct CP_Asset* asset = cp_asset(id);
+    /* null-sentinel: no payload: the asset's own extension */
     if( !payload || size <= 0 )
         return asset->ext;
     if( size == CP_ASSET_SIZE_ARCHIVE )
@@ -832,7 +834,8 @@ parse_asset_list(
     unsigned* out_mask)
 {
     *out_mask = 0;
-    if( !csv || !*csv )
+    assert(csv);
+    if( !*csv )
         return 1;
     char buf[512];
     snprintf(buf, sizeof(buf), "%s", csv);

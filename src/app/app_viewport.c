@@ -8,6 +8,7 @@
  */
 
 #include "app/app_internal.h"
+#include <assert.h>
 #include "mem/torirs_mem.h"
 
 /* Private to this unit, declared up front so definition order is free. */
@@ -598,8 +599,9 @@ app_draw_viewport_message(
 
     assert(app);
     assert(pixels);
-    if( width <= 0 || height <= 0 || !line1 )
+    if( width <= 0 || height <= 0 )
         return;
+    assert(line1);
 
     if( app->world_views.emit_valid )
     {

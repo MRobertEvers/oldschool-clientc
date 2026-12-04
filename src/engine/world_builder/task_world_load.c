@@ -207,6 +207,7 @@ world_load_await(
     int at,
     struct AssetKey key)
 {
+    /* null-sentinel: nothing asked: await the key alone */
     if( !asked )
     {
         (void)Assets_Await(self->provider->assets, key, &self->pending);

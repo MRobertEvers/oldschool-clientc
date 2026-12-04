@@ -91,11 +91,13 @@ ToriRS_SoundBank_AddPatch(
 {
     struct ToriRS_SoundBankPatch* slot;
 
-    if( !bank || patch_id < 0 || !patch )
+    if( patch_id < 0 )
     {
         RSCache_MusicPatchFree(patch);
         return NULL;
     }
+    assert(bank);
+    assert(patch);
     slot = ToriRS_SoundBank_FindPatch(bank, patch_id);
     if( slot )
     {
@@ -141,11 +143,13 @@ ToriRS_SoundBank_AddSample(
      * way, and puts a decoder's buffer in ASSET first (ToriMem_TakeFromRSCache). */
     if( samples )
         assert(ToriMem_GroupOf(samples) == ToriMem_Assets());
-    if( !bank || id < 0 || !samples || sample_count <= 0 )
+    if( id < 0 || sample_count <= 0 )
     {
         ToriMem_Free(ToriMem_Assets(), samples);
         return NULL;
     }
+    assert(bank);
+    assert(samples);
     slot = ToriRS_SoundBank_FindSample(bank, table, id);
     if( slot )
     {

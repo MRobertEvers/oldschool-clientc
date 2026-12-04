@@ -388,6 +388,7 @@ palette_texture_maybe(
     int is_overlay,
     int id)
 {
+    /* null-sentinel: NULL: no palette entry, so no texture */
     if( !self )
         return is_overlay ? -2 : -1;
     return palette_texture_known(self, is_overlay, id);

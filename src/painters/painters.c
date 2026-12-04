@@ -670,6 +670,7 @@ painter_set_cullspan(
     const struct PaintersCullSpan* span)
 {
     assert(painter);
+    /* null-sentinel: NULL span: no cull span */
     if( !span || span->empty )
     {
         painter->cullspan_active = 0;

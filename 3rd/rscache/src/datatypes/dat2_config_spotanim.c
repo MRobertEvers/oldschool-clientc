@@ -403,8 +403,7 @@ RSCache_Dat2ConfigSpotanimEncodeBound(const struct RSCache_Dat2ConfigSpotanim* s
     /* Scalar opcodes plus the recolour/retexture pairs and the one string. */
     uint32_t need = 128u;
 
-    if( !spotanim )
-        return need;
+    assert(spotanim);
     need += 10u * 4u * 2u;
     if( spotanim->name )
         need += (uint32_t)strlen(spotanim->name) + 2u;

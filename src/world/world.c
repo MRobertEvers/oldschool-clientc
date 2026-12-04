@@ -332,8 +332,14 @@ World_TileFlagGet(
     int z,
     int level)
 {
-    if( !world || !world->tile_flags || x < 0 || z < 0 || level < 0 ||
-        x >= world->_scene_size || z >= world->_scene_size || level >= WORLD_MAP_TERRAIN_LEVELS )
+    assert(world);
+    if( !world->tile_flags ||
+        x < 0 ||
+        z < 0 ||
+        level < 0 ||
+        x >= world->_scene_size ||
+        z >= world->_scene_size ||
+        level >= WORLD_MAP_TERRAIN_LEVELS )
         return 0;
     return world->tile_flags[x + z * world->_scene_size + level * world->_scene_size * world->_scene_size];
 }
@@ -691,8 +697,14 @@ World_ObjRaiseGet(
     int z,
     int level)
 {
-    if( !world || !world->obj_raise || x < 0 || z < 0 || level < 0 ||
-        x >= world->_scene_size || z >= world->_scene_size || level >= WORLD_MAP_TERRAIN_LEVELS )
+    assert(world);
+    if( !world->obj_raise ||
+        x < 0 ||
+        z < 0 ||
+        level < 0 ||
+        x >= world->_scene_size ||
+        z >= world->_scene_size ||
+        level >= WORLD_MAP_TERRAIN_LEVELS )
         return 0;
     return world->obj_raise[world_obj_raise_idx(world, x, z, level)];
 }
@@ -4703,8 +4715,7 @@ world_set_entity_spotanim(
     int cycle_delay,
     bool loop)
 {
-    if( !spot )
-        return; /* a clear of a slot never sent */
+    assert(spot);
     /* Asked now, not on the first cycle it is due: the App answers before
      * that cycle, so a resident graphic starts on time. */
     if( spotanim_id >= 0 )
@@ -5901,6 +5912,7 @@ world_entity_set_chat(
     int colour,
     int effect)
 {
+    /* null-sentinel: NULL clears the chat */
     if( !message || message[0] == '\0' )
     {
         World_ChatClear(world, chat);

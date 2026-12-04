@@ -22,6 +22,7 @@
 #define RSCACHE_TOOLS_POSIX_COMPAT_H
 
 #include <dirent.h>
+#include <assert.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 
@@ -45,8 +46,9 @@ tool_compat_getline(char** lineptr, size_t* n, FILE* stream)
     size_t pos = 0;
     int c;
 
-    if( !lineptr || !n || !stream )
-        return -1;
+    assert(lineptr);
+    assert(n);
+    assert(stream);
 
     if( !*lineptr || *n == 0 )
     {

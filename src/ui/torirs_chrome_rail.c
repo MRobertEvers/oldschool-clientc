@@ -198,7 +198,8 @@ ToriRSChromeRail_Poll(
     int max)
 {
     assert(exec);
-    if( !out || max <= 0 || !exec->rail_poll )
+    if( max <= 0 || !exec->rail_poll )
         return 0;
+    assert(out);
     return exec->rail_poll(exec->user, out, max);
 }

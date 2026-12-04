@@ -102,6 +102,7 @@ AssetLoadTask_Start(
 {
     assert(task);
     assert(queue);
+    /* null-sentinel: no child task: the asset is resident or failed */
     if( !child )
     {
         bool const here = task->resident(task->data, task->key);

@@ -46,8 +46,9 @@ RSCache_Dat2SpritePackNewDecode(
     int palette_length;
     int i;
 
-    if( !data || length < 7 )
+    if( length < 7 )
         return NULL;
+    assert(data);
 
     pack = RSCACHE_CALLOC(1, sizeof(*pack));
     if( !pack )
@@ -240,8 +241,7 @@ RSCache_Dat2SpritePackNewDecode(
 uint32_t
 RSCache_Dat2SpritePackEncodeBound(const struct RSCache_Dat2SpritePack* pack)
 {
-    if( !pack )
-        return 0;
+    assert(pack);
 
     uint32_t total = 0;
     for( int i = 0; i < pack->count; i++ )
@@ -265,7 +265,9 @@ RSCache_Dat2SpritePackEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !pack || !out || pack->count <= 0 )
+    assert(pack);
+    assert(out);
+    if( pack->count <= 0 )
         return 0;
     if( out_capacity < RSCache_Dat2SpritePackEncodeBound(pack) )
         return 0;

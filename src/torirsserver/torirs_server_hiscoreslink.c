@@ -778,6 +778,7 @@ ToriRSServer_HiscoresLinkDrain(
 void
 ToriRSServer_HiscoresLinkClose(struct ToriRSServerHiscoresLink* link)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !link )
         return;
     link_disconnect(link);

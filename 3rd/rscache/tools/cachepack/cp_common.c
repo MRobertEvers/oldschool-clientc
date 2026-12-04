@@ -48,7 +48,8 @@ cp_group_open_disk(
     struct CP_Group* group)
 {
     memset(group, 0, sizeof(*group));
-    if( !disk_cache || !disk_cache->disk )
+    assert(disk_cache);
+    if( !disk_cache->disk )
         return 0;
 
     const struct CP_Type* t = cp_type(type);
@@ -192,7 +193,8 @@ cp_group_find_id(
     const struct CP_Group* group,
     int id)
 {
-    if( !group || group->count <= 0 )
+    assert(group);
+    if( group->count <= 0 )
         return -1;
     if( !group->ids )
     {
@@ -422,7 +424,8 @@ cp_resolve_caret(
     const char* text,
     int* out_value)
 {
-    if( !text || text[0] != '^' )
+    assert(text);
+    if( text[0] != '^' )
         return 0;
     text++;
 
@@ -847,8 +850,7 @@ cp_emit_entity_ops(
             cp_lines_add_str(out, key, actions[i]);
         }
     }
-    if( !ops )
-        return;
+    assert(ops);
     for( int i = 0; i < ops->sub_ops_count; i++ )
     {
         const struct RSCache_EntitySubOp* s = &ops->sub_ops[i];
@@ -942,6 +944,7 @@ cp_parse_entity_op(
         actions[slot] = dup_tail(unescaped);
         return 1;
     }
+    /* null-sentinel: NULL ops: this entity type has no subop table */
     if( !ops )
         return 0;
 

@@ -177,7 +177,8 @@ frame_to_argb(
     unsigned int* argb;
     int n;
 
-    if( !pack || frame < 0 || frame >= pack->count )
+    assert(pack);
+    if( frame < 0 || frame >= pack->count )
         return NULL;
     s = &pack->sprites[frame];
     if( s->width <= 0 || s->height <= 0 || !s->palette_pixels )

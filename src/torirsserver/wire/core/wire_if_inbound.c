@@ -144,6 +144,7 @@ wire_if_script_trigger_decode(
     out->typed_bytes = payload + 12;
     out->typed_len = payload_len - 12;
 
+    /* null-sentinel: no signature: no typed values */
     if( !signature )
         return 1;
     for( int i = 0; signature[i]; i++ )
@@ -187,12 +188,14 @@ wire_if_script_trigger_skill_guide_sub(
 {
     struct WireIfScriptTrigger trigger;
 
-    if( !out_sub || !out_object_id ||
-        !wire_if_script_trigger_decode(payload, payload_len, "i", &trigger) ||
+    if( !wire_if_script_trigger_decode(payload, payload_len, "i", &trigger) ||
         trigger.component_id != expected_component ||
-        trigger.crc != WIRE_SKILL_GUIDE_TRIGGER_CRC || trigger.value_count != 1 ||
+        trigger.crc != WIRE_SKILL_GUIDE_TRIGGER_CRC ||
+        trigger.value_count != 1 ||
         trigger.values[0].kind != WIRE_IF_SCRIPT_INT )
         return 0;
+    assert(out_sub);
+    assert(out_object_id);
     *out_sub = trigger.child != -1 ? trigger.child : trigger.values[0].as.integer;
     *out_object_id = trigger.object_id;
     return 1;

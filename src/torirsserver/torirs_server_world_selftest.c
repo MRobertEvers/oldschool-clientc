@@ -848,7 +848,9 @@ selftest_capture_has_midi_song_envelope(
 {
     int opcode;
 
-    if( !capture || !wire || strcmp(wire->name, "osrs239") != 0 )
+    assert(capture);
+    assert(wire);
+    if( strcmp(wire->name, "osrs239") != 0 )
         return 0;
     opcode = ToriRSServer_WireOpcode(wire, PKT_NAME_MIDI_SONG);
     for( int i = 0; i < capture->count; i++ )
@@ -943,8 +945,7 @@ selftest_gwd_player_attack_trace(
     int projectile_end_delay = -1;
 
     SELFTEST_CHECK(row != NULL, "GWD player attack has a manifest row");
-    if( !row )
-        return;
+    assert(row);
     attack_seq = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_SEQ, row->attack_seq);
     SELFTEST_CHECK(
         npc && npc->anim_id == attack_seq,
@@ -1069,8 +1070,7 @@ selftest_gwd_npc_attack_trace(
     int attack_seq;
 
     SELFTEST_CHECK(row != NULL, "GWD NPC attack has a manifest row");
-    if( !row )
-        return;
+    assert(row);
     attack_seq = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_SEQ, row->attack_seq);
     SELFTEST_CHECK(
         attacker && attacker->anim_id == attack_seq,
@@ -1193,8 +1193,8 @@ selftest_player_queue_match(
 {
     int found = 0;
 
-    if( !player || !script )
-        return 0;
+    assert(player);
+    assert(script);
     for( int q = 0; q < TORIRSSERVER_QUEUE_MAX; q++ )
     {
         const struct ToriRSServerQueued* queue = &player->queue[q];

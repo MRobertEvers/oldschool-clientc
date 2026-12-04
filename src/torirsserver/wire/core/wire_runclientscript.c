@@ -8,6 +8,7 @@
  */
 
 #include "torirsserver/wire/core/wire_runclientscript.h"
+#include <assert.h>
 
 #include "packets/runclientscript.h"
 #include "rsprot_buf.h"
@@ -29,9 +30,12 @@ wire_encode_runclientscript(
     MsgRunClientScript m;
     RsprotExec x;
 
-    if( !buf || argc < 0 || argc > WIRE_RUNCLIENTSCRIPT_ARG_MAX || (argc > 0 && !args) ||
+    if( argc < 0 ||
+        argc > WIRE_RUNCLIENTSCRIPT_ARG_MAX ||
+        (argc > 0 && !args) ||
         (types && strlen(types) != (size_t)argc) )
         return 0;
+    assert(buf);
 
     memset(margs, 0, sizeof(margs));
     for( int i = 0; i < argc; i++ )

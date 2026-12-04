@@ -1514,8 +1514,7 @@ emit_minimenu(
     assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_MINIMENU);
     assert(out && parent_clip);
 
-    if( !host )
-        return;
+    assert(host);
     /* Same host gate EmitFill applies to every other node type. */
     if( !UITree_ComponentShouldEmit(tree, c, host) )
         return;
@@ -1765,8 +1764,7 @@ emit_hovertext(
     assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_HOVERTEXT);
     assert(out && parent_clip);
 
-    if( !host )
-        return;
+    assert(host);
     if( !UITree_ComponentShouldEmit(tree, c, host) )
         return;
     {
@@ -1856,8 +1854,7 @@ emit_chat(
     assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT);
     assert(out && parent_clip);
 
-    if( !host )
-        return;
+    assert(host);
     {
         struct UITreeHostRequest req = {
             .kind = UITREE_HOST_GET_CHAT_STATE,
@@ -2014,8 +2011,7 @@ emit_chat_button(
     assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT_BUTTON);
     assert(out && parent_clip);
 
-    if( !host )
-        return;
+    assert(host);
     cfg = UITree_ChatButton(tree, c);
     UITree_LayoutGetBounds(tree, c, &x, &y, &w, &h);
 
@@ -2092,8 +2088,9 @@ emit_rs_inv_text_slots(
 
     assert(c >= 0);
     assert(UITree_CompType(tree, c) == UIELEM_RS_INV_TEXT);
-    if( !host || UITree_CompRsInvText(tree, c)->inv_source_id < 0 )
+    if( UITree_CompRsInvText(tree, c)->inv_source_id < 0 )
         return;
+    assert(host);
 
     for( int row = 0; row < UITree_CompRsInvText(tree, c)->rows; row++ )
     {
@@ -2331,8 +2328,9 @@ emit_obj_stack_count(
     char namebuf[4] = { 0 };
     struct UITreeEmitDesc count_desc;
 
-    if( !host || obj_id < 0 )
+    if( obj_id < 0 )
         return;
+    assert(host);
     /* Only the two kinds that actually carry an obj icon; a plain SETGRAPHIC
      * sprite that happens to sit on a node with a stale item_id must not
      * sprout a number. */

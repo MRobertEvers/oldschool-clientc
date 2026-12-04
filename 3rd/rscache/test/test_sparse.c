@@ -197,7 +197,6 @@ test_raw_container_validation(void)
     static const uint8_t unknown[] = { 3, 0, 0, 0, 0 };
     RSCACHE_CHECK(!RSCache_ArchiveRawContainerLength(
         unknown, sizeof(unknown), &container_size));
-    RSCACHE_CHECK(!RSCache_ArchiveRawContainerLength(raw32, sizeof(raw32), NULL));
 }
 
 static void

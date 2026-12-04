@@ -137,12 +137,13 @@ js5_server_raw_container(
     size_t container_size;
     size_t trailer_size;
 
-    if( !archive || !archive->data || archive->data_size <= 0 ||
-        (uint8_t)archive->data[0] > 2u || !data || !size ||
-        !RSCache_ArchiveRawContainerLength(
-            (const uint8_t*)archive->data,
-            (size_t)archive->data_size,
-            &container_size) )
+    assert(archive);
+    assert(data);
+    assert(size);
+    if( !archive->data ||
+        archive->data_size <= 0 ||
+        (uint8_t)archive->data[0] > 2u ||
+        !RSCache_ArchiveRawContainerLength( (const uint8_t*)archive->data, (size_t)archive->data_size, &container_size) )
         return false;
     trailer_size = (size_t)archive->data_size - container_size;
     if( trailer_size != 0u && trailer_size != 2u && trailer_size != 4u )

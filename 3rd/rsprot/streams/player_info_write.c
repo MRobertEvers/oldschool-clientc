@@ -263,7 +263,7 @@ rsprot_player_info_has_extended(
 static int
 gpi_update_extended(const struct RsprotPlayerUpdate* update)
 {
-    if( !update ) return 0;
+    assert(update);
     return rsprot_player_info_has_extended(update->appearance, update->appearance_len, update->ext);
 }
 

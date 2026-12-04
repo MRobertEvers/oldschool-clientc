@@ -157,8 +157,9 @@ RSCache_Dat1ConfigSeqListNewDecode(
     struct RSCache_Buffer buffer;
     int count;
 
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return NULL;
+    assert(data);
 
     list = RSCACHE_MALLOC(sizeof(*list));
     if( !list )
@@ -214,8 +215,7 @@ walkmerge_count(const struct RSCache_Dat1ConfigSeq* seq)
 uint32_t
 RSCache_Dat1ConfigSeqEncodeBound(const struct RSCache_Dat1ConfigSeq* seq)
 {
-    if( !seq )
-        return 0;
+    assert(seq);
     uint32_t bound = 1; /* terminator */
     if( seq->frame_count > 0 )
         bound += 2u + (uint32_t)seq->frame_count * 6u;
@@ -322,8 +322,7 @@ RSCache_Dat1ConfigSeqEncode(
 uint32_t
 RSCache_Dat1ConfigSeqListEncodeBound(const struct RSCache_Dat1ConfigSeqList* list)
 {
-    if( !list )
-        return 0;
+    assert(list);
     uint32_t bound = 2;
     for( int i = 0; i < list->seqs_count; i++ )
         bound += RSCache_Dat1ConfigSeqEncodeBound(&list->seqs[i]);

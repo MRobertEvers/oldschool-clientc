@@ -1,4 +1,5 @@
 #include "../../tools/perf/bake_chain_format.h"
+#include <assert.h>
 static struct { FILE* f; unsigned count,limit,first; bool initialized,active,done; const char* path; } bake_capture;
 static void bc_write(const void* p,size_t n)
 { if(n && fwrite(p,1,n,bake_capture.f)!=n) {perror("bake capture");abort();} }
@@ -11,8 +12,13 @@ static void es2_bake_capture_begin(struct TRSPK_Renderer_ES2* r,struct ToriDraw_
         const char* v=getenv("TORIRS_BAKE_CHAIN_MODELS");bake_capture.limit=v?(unsigned)atoi(v):128;
         v=getenv("TORIRS_BAKE_CHAIN_FIRST");bake_capture.first=v?(unsigned)atoi(v):300;
     }
-    if(!bake_capture.path || bake_capture.done || !order || count<=0 || r->zbuffer ||
-        r->frame_clock<bake_capture.first || !ToriDraw_ModelKindIsFull(handle.kind))return;
+    if( !bake_capture.path ||
+        bake_capture.done ||
+        count<=0 ||
+        r->zbuffer ||
+        r->frame_clock<bake_capture.first ||
+        !ToriDraw_ModelKindIsFull(handle.kind) )return;
+    assert(order);
     const struct ToriDraw_Model* m=ToriDraw_ModelRead(handle);
     if(!bake_capture.f) {bake_capture.f=fopen(bake_capture.path,"wb");if(!bake_capture.f)abort();}
     struct BakeChainHeader h={BAKE_CHAIN_MAGIC,1,bake_capture.count,(uint32_t)(uintptr_t)m,

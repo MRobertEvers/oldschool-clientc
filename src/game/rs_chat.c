@@ -474,8 +474,9 @@ RS_Chat_NodeFriendState(
     struct RS_Social const* social)
 {
     assert(node);
-    if( !social || !node->sender[0] )
+    if( !node->sender[0] )
         return 0;
+    assert(social);
     if( RS_Social_IsFriend(social, node->sender) )
         return 1;
     if( RS_Social_IsIgnored(social, node->sender) )
@@ -1154,6 +1155,7 @@ rs_chat_ckpt_map(
     struct rs_chat_ckpt_pair key;
     struct rs_chat_ckpt_pair const* hit;
 
+    /* null-sentinel: NULL maps to NULL */
     if( !from )
         return NULL;
     key.from = from;
@@ -1279,6 +1281,7 @@ rs_chat_node_equal(
     struct RS_ChatNode const* a,
     struct RS_ChatNode const* b)
 {
+    /* null-sentinel: two NULLs are equal */
     if( !a || !b )
         return a == b;
     return a->uid == b->uid && a->clock == b->clock && a->type == b->type &&

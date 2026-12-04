@@ -260,7 +260,8 @@ role_load_one(
 
     assert(table);
     assert(refs);
-    if( !path || path[0] == '\0' )
+    assert(path);
+    if( path[0] == '\0' )
         return;
 
     fields = revconfig_buffer_new(256);

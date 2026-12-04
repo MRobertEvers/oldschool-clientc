@@ -99,8 +99,10 @@ ToriDraw_AnimationAdvanceObjectCycles(
 {
     int cycle;
 
-    if( !anim || !frame || !frame_cycle || !anim->frames || anim->frame_count <= 0 || *frame < 0 ||
-        *frame >= anim->frame_count )
+    assert(anim);
+    assert(frame);
+    assert(frame_cycle);
+    if( !anim->frames || anim->frame_count <= 0 || *frame < 0 || *frame >= anim->frame_count )
         return false;
 
     cycle = *frame_cycle;

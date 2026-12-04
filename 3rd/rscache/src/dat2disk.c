@@ -21,8 +21,7 @@ dat2disk_seek_read(
     FILE* file,
     uint64_t offset)
 {
-    if( !file )
-        return -1;
+    assert(file);
 #ifdef _WIN32
     if( offset > INT64_MAX )
         return -1;
@@ -491,8 +490,10 @@ RSCache_Dat2DiskWriteArchive(
     const uint8_t* data,
     int data_size)
 {
-    if( !directory || !data || data_size <= 0 || archive_id < 0 )
+    if( data_size <= 0 || archive_id < 0 )
         return -1;
+    assert(directory);
+    assert(data);
 
     FILE* dat2_file = dat2disk_dat2_handle(directory);
     if( !dat2_file )
@@ -544,7 +545,8 @@ RSCache_Dat2DiskWriteArchiveTo(
     const uint8_t* data,
     int data_size)
 {
-    if( !disk || disk->read_only || !disk->store.put )
+    assert(disk);
+    if( disk->read_only || !disk->store.put )
         return -1;
     return disk->store.put(disk->store.user, table_id, archive_id, data, data_size);
 }
@@ -1049,7 +1051,8 @@ RSCache_Dat2DiskSetProfile(
 const struct RSCache*
 RSCache_Dat2DiskProfile(const struct RSCache_Dat2Disk* disk)
 {
-    if( !disk || !disk->profile_set )
+    assert(disk);
+    if( !disk->profile_set )
         return NULL;
     return &disk->profile;
 }
@@ -1081,7 +1084,8 @@ dat2disk_table_present(
     struct RSCache_Dat2Disk* disk,
     int table_id)
 {
-    if( !disk || !disk->store.has_table )
+    assert(disk);
+    if( !disk->store.has_table )
         return false;
     return disk->store.has_table(disk->store.user, table_id) != 0;
 }
@@ -1455,8 +1459,12 @@ RSCache_Dat2DiskInstallReferenceTableRaw(
     const uint8_t* data,
     int data_size)
 {
-    if( !disk || disk->read_only || !disk->store.put ||
-        !RSCache_Dat2DiskIsValidTableId(table_id) || !data || data_size <= 0 )
+    assert(disk);
+    assert(data);
+    if( disk->read_only ||
+        !disk->store.put ||
+        !RSCache_Dat2DiskIsValidTableId(table_id) ||
+        data_size <= 0 )
         return false;
 
     size_t container_size;

@@ -120,6 +120,7 @@ ToriRS_EnvScaleMode(char const* text)
 {
     int explicit_scale;
 
+    /* null-sentinel: NULL: the variable is unset */
     if( !text || text[0] == '\0' )
         return TORIRS_ENV_SCALE_AUTO;
     if( strcmp(text, "0") == 0 || strcmp(text, "off") == 0 )
@@ -139,6 +140,7 @@ ToriRS_EnvFovOverride(
     int fov;
 
     assert(fov_min <= fov_max);
+    /* null-sentinel: NULL: the variable is unset */
     if( !text || text[0] == '\0' || sscanf(text, "%d", &fov) != 1 || fov <= 0 )
         return -1;
     if( fov < fov_min )

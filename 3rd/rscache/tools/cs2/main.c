@@ -417,8 +417,10 @@ dump_side(const char* directory, const char* side, int id, const uint8_t* bytes,
 {
     char path[2048];
 
-    if( !directory || !bytes || length <= 0 )
+    if( length <= 0 )
         return;
+    assert(directory);
+    assert(bytes);
 
     tool_mkdir(directory);
     snprintf(path, sizeof(path), "%s/%s", directory, side);

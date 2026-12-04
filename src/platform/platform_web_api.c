@@ -299,8 +299,8 @@ ToriRS_WebApi_ArchiveApplyMetadata(
     struct RSCache_Dat2DiskArchive* archive,
     struct RSCache_ReferenceTable* table)
 {
-    if( !archive || !table )
-        return 0;
+    assert(archive);
+    assert(table);
     return RSCache_Dat2DiskArchiveInitMetadataFromTable(table, archive) ? 1 : 0;
 }
 
@@ -659,6 +659,9 @@ ToriRS_WebApi_WorkerDecodeCould(
 {
     assert(io);
     assert(item);
+    /* No channel yet (before the page starts the worker): served inline. */
+    if( !s_web_decode )
+        return 0;
     return ToriPlatform_WorkerDecode_Could(s_web_decode, io, item);
 }
 

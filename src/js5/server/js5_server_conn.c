@@ -129,7 +129,8 @@ Js5ServerConn_Feed(
     int size,
     uint64_t now_ms)
 {
-    if( !conn || !conn->session || (!data && size > 0) || size < 0 )
+    assert(conn);
+    if( !conn->session || (!data && size > 0) || size < 0 )
         return -1;
     if( size > (int)sizeof(conn->in) - conn->in_len )
     {

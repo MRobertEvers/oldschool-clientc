@@ -530,6 +530,7 @@ view_spawn_delivered(
     (void)user;
     (void)serial;
     (void)path;
+    /* null-sentinel: NULL: the read found no file */
     if( !data )
     {
         TORIRS_LOG("editor view: no launch service answered %s\n", path);

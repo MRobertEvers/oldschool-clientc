@@ -868,8 +868,7 @@ PlatformAudio_Feedback(
 {
     assert(out);
     memset(out, 0, sizeof(*out));
-    if( !audio )
-        return;
+    assert(audio);
     ToriRS_Mixer_Feedback(&audio->mixer, out);
     out->device_open = audio->device_open;
 }

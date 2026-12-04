@@ -1,4 +1,5 @@
 #include "pg_anim.h"
+#include <assert.h>
 
 #include "pg_math.h"
 
@@ -41,8 +42,8 @@ pg_keyframe_copy(struct PG_Keyframe* dst, const struct PG_Keyframe* src, int new
 void
 pg_keyframe_apply(const struct PG_Keyframe* keyframe, struct PG_ModelDef* def)
 {
-    if( !keyframe || !def )
-        return;
+    assert(keyframe);
+    assert(def);
     pg_model_reset_transformations(def);
     for( int i = 0; i < keyframe->skeleton.joint_count; i++ )
     {
@@ -315,6 +316,7 @@ pg_animation_load(struct PG_Animation* anim, struct PG_Cache* cache, bool advanc
     int* frame_slot;
     int usable = 0;
 
+    /* null-sentinel: NULL: nothing loaded */
     if( !anim || anim->keyframe_count > 0 || anim->frame_count <= 0 )
     {
         if( anim )
@@ -418,8 +420,7 @@ pg_animation_load(struct PG_Animation* anim, struct PG_Cache* cache, bool advanc
 void
 pg_animation_reload(struct PG_Animation* anim, struct PG_Cache* cache, bool advanced_mode)
 {
-    if( !anim )
-        return;
+    assert(anim);
     for( int i = 0; i < anim->keyframe_count; i++ )
         pg_keyframe_free_contents(&anim->keyframes[i]);
     anim->keyframe_count = 0;

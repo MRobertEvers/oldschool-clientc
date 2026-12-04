@@ -894,8 +894,7 @@ ToriRS_Mixer_Feedback(
 {
     assert(feedback);
     memset(feedback, 0, sizeof(*feedback));
-    if( !mixer )
-        return;
+    assert(mixer);
     feedback->device_open = true;
 }
 
@@ -974,11 +973,7 @@ ToriRS_Mixer_Stats(const struct ToriRS_Mixer* mixer)
 {
     struct ToriRS_MixerStats empty;
 
-    if( !mixer )
-    {
-        memset(&empty, 0, sizeof(empty));
-        return empty;
-    }
+    assert(mixer);
     empty = mixer->stats;
     empty.assets_live = ToriRS_Mixer_LiveAssetCount(mixer);
     empty.voices_live = ToriRS_Mixer_LiveVoiceCount(mixer);

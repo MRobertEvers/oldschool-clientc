@@ -1001,6 +1001,7 @@ collision_flood_arrived(
     int dst_z,
     struct CollisionApproach const* approach)
 {
+    /* null-sentinel: no approach rule: the exact tile */
     if( !approach )
         return x == dst_x && z == dst_z;
 
@@ -1251,7 +1252,8 @@ collision_nearest_fallback(
     int* out_x,
     int* out_z)
 {
-    if( !opts || opts->range <= 0 )
+    assert(opts);
+    if( opts->range <= 0 )
         return 0;
 
     int max_dist = opts->max_dist > 0 ? opts->max_dist : 100;
@@ -1767,8 +1769,11 @@ route_tiles_impl(
 
     if( out_used_nearest )
         *out_used_nearest = 0;
-    if( !cm || !path_x || !path_z || max_path < 0 )
+    if( max_path < 0 )
         return -1;
+    assert(cm);
+    assert(path_x);
+    assert(path_z);
     if( src_x < 0 || src_z < 0 || src_x >= cm->size_x || src_z >= cm->size_z || dst_x < 0 ||
         dst_z < 0 || dst_x >= cm->size_x || dst_z >= cm->size_z )
         return -1;

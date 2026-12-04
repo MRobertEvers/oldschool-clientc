@@ -231,7 +231,8 @@ parse_int(
     char* end = NULL;
     long value;
 
-    if( !text || !*text )
+    assert(text);
+    if( !*text )
         return 0;
     errno = 0;
     value = strtol(text, &end, 0);
@@ -543,6 +544,7 @@ layer_child(
 {
     int value;
 
+    /* null-sentinel: NULL raw is its own answer */
     if( !raw )
         return -1;
     if( !parse_int(raw, &value) )
@@ -1761,6 +1763,7 @@ Editor_IfPlanField(
     {
         Editor_IfBlockName(&file, position, current, sizeof(current));
         found = 1;
+        /* null-sentinel: NULL raw removes the field */
         if( !raw || !name_valid(raw) || strcmp(raw, current) == 0 || Editor_IfFind(&file, raw) >= 0 )
         {
             Editor_IfFree(&file);

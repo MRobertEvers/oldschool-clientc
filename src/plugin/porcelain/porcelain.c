@@ -112,6 +112,7 @@ Porcelain_HashBytes(uint64_t seed, void const* data, size_t length)
 uint64_t
 Porcelain_HashString(uint64_t seed, char const* text)
 {
+    /* null-sentinel: NULL hashes as the empty string */
     if( !text )
         return Porcelain_HashBytes(seed, "", 0);
     return Porcelain_HashBytes(seed, text, strlen(text));
@@ -124,6 +125,7 @@ Porcelain_CopyString(char* destination, size_t capacity, char const* source)
 
     assert(destination);
     assert(capacity > 0);
+    /* null-sentinel: plugin-supplied text, nil from Lua */
     if( !source )
     {
         destination[0] = '\0';
@@ -211,8 +213,7 @@ Porcelain_FormatElement(struct PorcelainElement element, char* out, size_t capac
 static struct PorcelainExpectUnsupported*
 porcelain_unsupported_declaration(struct Porcelain* porcelain, char const* detail)
 {
-    if( !detail )
-        return NULL;
+    assert(detail);
     for( int i = 0; i < PORCELAIN_EXPECT_UNSUPPORTED_MAX; i++ )
         if( porcelain->expect_unsupported[i].used &&
             strcmp(porcelain->expect_unsupported[i].feature, detail) == 0 )
@@ -3994,6 +3995,7 @@ void
 Porcelain_Close(struct Porcelain* porcelain)
 {
     /* A deallocator. free(NULL) is an idiom and so is this. */
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !porcelain )
         return;
     assert(porcelain->used);

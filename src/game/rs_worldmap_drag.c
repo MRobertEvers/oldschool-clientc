@@ -16,6 +16,7 @@ UIWorldMapDrag_Tick(
     if( !drag->active && !input->left_down )
         return UI_WORLDMAP_DRAG_NONE;
 
+    /* null-sentinel: the map is not resident yet */
     if( !input->surface_live || drag->box_w <= 0 || drag->box_h <= 0 || !map )
     {
         drag->active = 0;

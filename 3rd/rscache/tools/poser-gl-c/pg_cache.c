@@ -1,4 +1,5 @@
 #include "pg_cache.h"
+#include <assert.h>
 
 #include "asset_access.h"
 #include "cache_edit.h"
@@ -38,6 +39,7 @@ dup_string(const char* s)
 {
     size_t n;
     char* out;
+    /* null-sentinel: NULL copies as NULL */
     if( !s )
         return NULL;
     n = strlen(s) + 1;
@@ -51,6 +53,7 @@ static int*
 dup_ints(const int* src, int count)
 {
     int* out;
+    /* null-sentinel: NULL copies as NULL */
     if( count <= 0 || !src )
         return NULL;
     out = malloc((size_t)count * sizeof(int));
@@ -63,6 +66,7 @@ static uint16_t*
 dup_shorts_as_u16(const short* src, int count)
 {
     uint16_t* out;
+    /* null-sentinel: NULL copies as NULL */
     if( count <= 0 || !src )
         return NULL;
     out = malloc((size_t)count * sizeof(uint16_t));
@@ -77,6 +81,7 @@ static uint16_t*
 dup_ints_as_u16(const int* src, int count)
 {
     uint16_t* out;
+    /* null-sentinel: NULL copies as NULL */
     if( count <= 0 || !src )
         return NULL;
     out = malloc((size_t)count * sizeof(uint16_t));
@@ -597,6 +602,7 @@ framemap_free(struct PG_FrameMapDef* fm)
 void
 pg_cache_close(struct PG_Cache* c)
 {
+    /* null-sentinel: a teardown, like free(NULL) */
     if( !c )
         return;
     for( int i = 0; i < c->npc_count; i++ )
@@ -670,7 +676,8 @@ pg_cache_npc_count(const struct PG_Cache* c)
 const struct PG_NpcDef*
 pg_cache_npc_at(const struct PG_Cache* c, int index)
 {
-    if( !c || index < 0 || index >= c->npc_count )
+    assert(c);
+    if( index < 0 || index >= c->npc_count )
         return NULL;
     return &c->npcs[index];
 }
@@ -699,7 +706,8 @@ pg_cache_item_count(const struct PG_Cache* c)
 const struct PG_ItemDef*
 pg_cache_item_at(const struct PG_Cache* c, int index)
 {
-    if( !c || index < 0 || index >= c->item_count )
+    assert(c);
+    if( index < 0 || index >= c->item_count )
         return NULL;
     return &c->items[index];
 }
@@ -728,7 +736,8 @@ pg_cache_seq_count(const struct PG_Cache* c)
 const struct PG_SeqDef*
 pg_cache_seq_at(const struct PG_Cache* c, int index)
 {
-    if( !c || index < 0 || index >= c->seq_count )
+    assert(c);
+    if( index < 0 || index >= c->seq_count )
         return NULL;
     return &c->seqs[index];
 }
@@ -752,7 +761,8 @@ pg_cache_seq(const struct PG_Cache* c, int id)
 int
 pg_cache_max_seq_id(const struct PG_Cache* c)
 {
-    if( !c || c->seq_count == 0 )
+    assert(c);
+    if( c->seq_count == 0 )
         return -1;
     return c->seqs[c->seq_count - 1].id;
 }
@@ -770,8 +780,7 @@ pg_cache_load_model(
     struct RSCache_Model* raw;
     struct PG_ModelDef* def;
 
-    if( !c )
-        return NULL;
+    assert(c);
     raw = tool_dat2_model_load(&c->dat2, model_id);
     def = pg_model_from_rscache(raw, model_id);
     if( raw )
@@ -791,6 +800,7 @@ static struct PG_FrameMapDef*
 framemap_adapt(const struct RSCache_Dat2Framemap* src)
 {
     struct PG_FrameMapDef* fm = calloc(1, sizeof(*fm));
+    /* null-sentinel: NULL: nothing loaded */
     if( !fm || !src )
     {
         free(fm);
@@ -821,8 +831,7 @@ pg_cache_frame_archive(struct PG_Cache* c, int archive_id)
     int anim_table;
     int framemap_id;
 
-    if( !c )
-        return NULL;
+    assert(c);
     for( int i = 0; i < c->archive_count; i++ )
         if( c->archives[i].archive_id == archive_id )
             return c->archives[i].frame_count > 0 ? &c->archives[i] : NULL;
@@ -975,8 +984,12 @@ pg_cache_pack_animation(
     int rc = 0;
     uint8_t* buffer = NULL;
 
-    if( !c || !framemap || !frames || !sequence || frame_count <= 0 )
+    if( frame_count <= 0 )
         return 1;
+    assert(c);
+    assert(framemap);
+    assert(frames);
+    assert(sequence);
 
     archive_id = pg_cache_next_anim_archive_id(c);
     if( archive_id < 0 )

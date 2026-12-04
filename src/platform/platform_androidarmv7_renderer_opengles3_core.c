@@ -96,8 +96,9 @@ es3_bake_ordered_fast(
      * takes the generic loop below. An unordered bake (an arena's, a world
      * record's) has no full model here at all: the assert comes after that
      * test, or it aborts every one of them (es2_bake_ordered_fast). */
-    if( !ordered_painter || !world_xyz )
+    if( !ordered_painter )
         return false;
+    assert(world_xyz);
     assert(full_model);
     if( full_model->face_textures )
         return false;
@@ -947,8 +948,7 @@ es3_texture_anim_bytes(
     int anim_v = 0;
     *out_anim_u = TRSPK_VERTEX_GLES2_ANIM_STILL;
     *out_anim_v = TRSPK_VERTEX_GLES2_ANIM_STILL;
-    if( !texture )
-        return;
+    assert(texture);
     speed = es3_clampi(texture->animation_speed, -127, 127);
     switch( texture->animation_direction )
     {

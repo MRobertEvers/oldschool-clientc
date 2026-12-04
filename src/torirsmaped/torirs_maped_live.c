@@ -2923,8 +2923,8 @@ ToriRSMapEd_BindLiveFromEnv(
     struct ToriRSMapEdLiveLink link;
 
     assert(maped);
-    if( !repo_root || !content_dir )
-        return 0;
+    assert(repo_root);
+    assert(content_dir);
     /* Absolute, all three: the builds run `make -C <repo>/src`, so a path
      * relative to this process's directory names something else there. A
      * manifest's `repo_root=..` arrives as "manifests/.." and the lane's base

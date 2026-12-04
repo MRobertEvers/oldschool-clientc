@@ -375,6 +375,7 @@ task_dat2_texture_load_clear_packs(struct Task_Dat2TextureLoad* task)
 static inline int
 texture_apply_pixel_alpha(int texel, const uint8_t* pixel_alphas, int index)
 {
+    /* null-sentinel: no alpha table: the texel unchanged */
     if( !pixel_alphas )
         return texel;
     return (int)(((uint32_t)pixel_alphas[index] << 24) | ((uint32_t)texel & 0x00FFFFFFu));

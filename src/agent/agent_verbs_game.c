@@ -500,8 +500,7 @@ agent_npc_wanted(
         return 0;
     if( id >= 0 && npc->npc_id != id && npc->base_npc_id != id )
         return 0;
-    if( !name )
-        return 1;
+    assert(name);
     agent_npc_name(app, npc, plain, sizeof(plain));
     return agent_text_holds(plain, name);
 }

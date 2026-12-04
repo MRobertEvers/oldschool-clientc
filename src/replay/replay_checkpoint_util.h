@@ -28,6 +28,7 @@ Ckpt_Dup(
     void const* src,
     size_t bytes)
 {
+    /* null-sentinel: NULL copies as NULL */
     if( !src )
         return NULL;
     return ToriMem_Memdup(group, src, bytes);
@@ -39,6 +40,7 @@ Ckpt_StrDup(
     struct ToriMem_Group* group,
     char const* src)
 {
+    /* null-sentinel: NULL copies as NULL */
     if( !src )
         return NULL;
     return ToriMem_Strdup(group, src);
@@ -54,6 +56,7 @@ Ckpt_Why(
 {
     va_list ap;
 
+    /* null-sentinel: NULL: the caller wants no reason */
     if( !why || why_cap <= 0 || why[0] )
         return;
     va_start(ap, fmt);
@@ -67,6 +70,7 @@ Ckpt_StrEq(
     char const* a,
     char const* b)
 {
+    /* null-sentinel: two NULLs are equal */
     if( !a || !b )
         return a == b;
     return strcmp(a, b) == 0;

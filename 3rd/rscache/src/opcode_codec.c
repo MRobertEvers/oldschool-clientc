@@ -1,4 +1,5 @@
 #include "opcode_codec.h"
+#include <assert.h>
 #include "rscache_alloc.h"
 
 #include "datatypes/dat2_config_healthbar.h"
@@ -461,8 +462,9 @@ cpc_seq_decode(const struct RSCache* cache, void* record, const uint8_t* src, in
 {
     struct RSCache_Dat2ConfigSequence* def = (struct RSCache_Dat2ConfigSequence*)record;
 
-    if( !def || !src || size < 0 )
+    if( !def || size < 0 )
         return -1;
+    assert(src);
     RSCache_Dat2ConfigSequenceDecodeProfile(def, cache, (char*)src, size);
     return def->_consumed;
 }
@@ -600,8 +602,10 @@ WRAP_FREE(
 static int
 cpc_underlay_decode(const struct RSCache* cache, void* record, const uint8_t* src, int size)
 {
-    if( !record || !src || size < 0 )
+    if( size < 0 )
         return -1;
+    assert(record);
+    assert(src);
     RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
         (struct RSCache_Dat2ConfigUnderlay*)record, (char*)src, size,
         RSCache_Dat2ConfigFloFlags(cache));
@@ -611,8 +615,10 @@ cpc_underlay_decode(const struct RSCache* cache, void* record, const uint8_t* sr
 static int
 cpc_overlay_decode(const struct RSCache* cache, void* record, const uint8_t* src, int size)
 {
-    if( !record || !src || size < 0 )
+    if( size < 0 )
         return -1;
+    assert(record);
+    assert(src);
     RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
         (struct RSCache_Dat2ConfigOverlay*)record, (char*)src, size,
         RSCache_Dat2ConfigFloFlags(cache));
@@ -632,8 +638,9 @@ cpc_spotanim_decode(
 {
     struct RSCache_Dat2ConfigSpotanim* rec =
         (struct RSCache_Dat2ConfigSpotanim*)record;
-    if( !rec || !src || size < 0 )
+    if( !rec || size < 0 )
         return -1;
+    assert(src);
     RSCache_Dat2ConfigSpotanimDecodeInplaceProfile(rec, cache, src, size);
     return rec->_consumed;
 }

@@ -3874,6 +3874,7 @@ ToriRSServer_SceneReached(
                 dx = -dx;
             if( dz < 0 )
                 dz = -dz;
+            /* null-sentinel: no approach rule: the exact tile */
             if( !approach || approach->kind == COLL_APPROACH_EXACT )
                 return dx == 0 && dz == 0;
             return dx <= 1 && dz <= 1 && !(dx == 1 && dz == 1);

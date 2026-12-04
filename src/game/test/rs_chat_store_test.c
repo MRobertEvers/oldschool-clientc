@@ -219,8 +219,6 @@ main(void)
         CHECK(node && RS_Chat_NodeFriendState(node, &social) == 2, "an ignored sender reads 2");
         node = RS_Chat_NodeByUid(&chat, 2);
         CHECK(node && RS_Chat_NodeFriendState(node, &social) == 0, "no sender reads 0");
-        node = RS_Chat_NodeByUid(&chat, 0);
-        CHECK(node && RS_Chat_NodeFriendState(node, NULL) == 0, "no social store reads 0");
 
         RS_Chat_Free(&chat);
     }

@@ -171,7 +171,7 @@ static WCHAR* wide_from_utf8(char const* input)
 {
     int chars;
     WCHAR* out;
-    if( !input ) return NULL;
+    assert(input);
     chars = MultiByteToWideChar(CP_UTF8, 0, input, -1, NULL, 0);
     if( chars <= 0 || chars > WV2_JSON_MAX ) return NULL;
     out = (WCHAR*)ToriMem_Alloc(ToriMem_Process(), (size_t)chars * sizeof(*out));
@@ -184,7 +184,7 @@ static char* utf8_from_wide(WCHAR const* input)
 {
     int bytes;
     char* out;
-    if( !input ) return NULL;
+    assert(input);
     bytes = WideCharToMultiByte(CP_UTF8, 0, input, -1, NULL, 0, NULL, NULL);
     if( bytes <= 0 || bytes > WV2_JSON_MAX ) return NULL;
     out = (char*)ToriMem_Alloc(ToriMem_Process(), (size_t)bytes);
@@ -232,7 +232,8 @@ static int execute_json(struct PlatformWin32Browser* s, char const* json)
     char* script;
     WCHAR* wide;
     HRESULT hr = E_FAIL;
-    if( !s->core || !json ) return 0;
+    if( !s->core ) return 0;
+    assert(json);
     size = strlen(json) + 192;
     script = (char*)ToriMem_Alloc(ToriMem_Process(), size);
     snprintf(script, size,
@@ -295,6 +296,7 @@ static HRESULT STDMETHODCALLTYPE nav_done_invoke(
     if( !s->loading_page )
         return S_OK;
     s->loading_page = 0;
+    /* null-sentinel: WebView2 completion: NULL with a failed HRESULT */
     if( !args || FAILED(ICoreWebView2NavigationCompletedEventArgs_get_IsSuccess(args, &success)) ||
         !success )
     { wv2_fail(s, "navigation", E_FAIL); return S_OK; }
@@ -357,8 +359,8 @@ static HRESULT STDMETHODCALLTYPE resource_invoke(
     IStream* empty = NULL;
     LPWSTR uri = NULL;
     (void)sender;
-    if( !args || FAILED(ICoreWebView2WebResourceRequestedEventArgs_get_Request(args, &request)) ||
-        !request ) return S_OK;
+    assert(args);
+    if( FAILED(ICoreWebView2WebResourceRequestedEventArgs_get_Request(args, &request)) || !request ) return S_OK;
     if( SUCCEEDED(ICoreWebView2WebResourceRequest_get_Uri(request, &uri)) &&
         !allowed_resource_uri(s, uri) &&
         SUCCEEDED(CreateStreamOnHGlobal(NULL, TRUE, &empty)) && empty &&
@@ -434,11 +436,15 @@ static int capture_write_png(struct PlatformWin32Browser* s)
     DWORD length;
     int ok = 0;
 
-    if( !s || !s->capture_stream || !s->capture_path[0] ||
+    assert(s);
+    if( !s->capture_stream ||
+        !s->capture_path[0] ||
         strlen(s->capture_path) + 5 >= sizeof(temporary) ||
         FAILED(IStream_Stat(s->capture_stream, &stat, STATFLAG_NONAME)) ||
-        stat.cbSize.QuadPart <= 0 || stat.cbSize.QuadPart > UINT32_MAX ||
-        FAILED(GetHGlobalFromStream(s->capture_stream, &global)) || !global )
+        stat.cbSize.QuadPart <= 0 ||
+        stat.cbSize.QuadPart > UINT32_MAX ||
+        FAILED(GetHGlobalFromStream(s->capture_stream, &global)) ||
+        !global )
         return 0;
     length = (DWORD)stat.cbSize.QuadPart;
     bytes = GlobalLock(global);
@@ -496,6 +502,7 @@ static HRESULT STDMETHODCALLTYPE controller_invoke(
 {
     struct PlatformWin32Browser* s = WV2_FROM(controller_handler, self);
     ICoreWebView2Settings* settings = NULL;
+    /* null-sentinel: WebView2 completion: NULL with a failed HRESULT */
     if( FAILED(error) || !controller || s->closing )
     {
         if( !s->closing ) wv2_fail(s, "controller creation", error);
@@ -563,6 +570,7 @@ static HRESULT STDMETHODCALLTYPE environment_invoke(
     ICoreWebView2Environment* environment)
 {
     struct PlatformWin32Browser* s = WV2_FROM(environment_handler, self);
+    /* null-sentinel: WebView2 completion: NULL with a failed HRESULT */
     if( FAILED(error) || !environment || s->closing )
     {
         if( !s->closing ) wv2_fail(s, "environment creation", error);
@@ -584,7 +592,8 @@ static int path_to_file_url(WCHAR const* path, WCHAR* out, int capacity)
 {
     int at = 0;
     static WCHAR const prefix[] = L"file:///";
-    if( !path || !path[0] || capacity < 16 ) return 0;
+    assert(path);
+    if( !path[0] || capacity < 16 ) return 0;
     for( int i = 0; prefix[i] && at < capacity - 1; i++ ) out[at++] = prefix[i];
     for( int i = 0; path[i] && at < capacity - 4; i++ )
     {
@@ -648,7 +657,8 @@ wv2_new(HWND parent, WCHAR const* bundle_root, WCHAR const* fragment)
     WCHAR user_data[2048];
     CreateEnvironmentFn create_environment;
     HRESULT hr = E_FAIL;
-    if( !parent || !bundle_root || !bundle_root[0] ) return NULL;
+    assert(bundle_root);
+    if( !parent || !bundle_root[0] ) return NULL;
     if( g_wv2_loader_missing ) return NULL;
     lstrcpynW(root, bundle_root, 2048);
     if( wcslen(root) + 20 >= 2048 ) return NULL;
@@ -774,7 +784,8 @@ PlatformWin32Browser_Free(struct PlatformWin32Browser* s)
 void
 PlatformWin32Browser_Resize(struct PlatformWin32Browser* s, int width, int height)
 {
-    if( !s || width < 0 || height < 0 ) return;
+    if( width < 0 || height < 0 ) return;
+    assert(s);
     s->width = width;
     s->height = height;
     set_bounds(s);
@@ -784,7 +795,9 @@ int
 PlatformWin32Browser_Send(struct PlatformWin32Browser* s, char const* json)
 {
     char* copy;
-    if( !s || !json || !json[0] || strlen(json) > WV2_JSON_MAX ) return 0;
+    assert(s);
+    assert(json);
+    if( !json[0] || strlen(json) > WV2_JSON_MAX ) return 0;
     if( s->ready ) return execute_json(s, json);
     if( s->inbound_count >= WV2_INBOUND_MAX ) return 0;
     copy = ToriMem_Strdup(ToriMem_Process(), json);
@@ -806,7 +819,9 @@ PlatformWin32Browser_Poll(
 {
     char* message;
     int length;
-    if( !s || !out_json || capacity <= 0 || s->outbound_count <= 0 ) return 0;
+    assert(s);
+    assert(out_json);
+    if( capacity <= 0 || s->outbound_count <= 0 ) return 0;
     message = s->outbound[0];
     for( int i = 1; i < s->outbound_count; i++ )
         s->outbound[i - 1] = s->outbound[i];
@@ -831,8 +846,13 @@ int PlatformWin32Browser_CapturePng(
     struct PlatformWin32Browser* s, char const* path)
 {
     HRESULT hr;
-    if( !s || !s->ready || !s->core || !path || !path[0] ||
-        strlen(path) >= sizeof(s->capture_path) || s->capture_pending )
+    assert(s);
+    assert(path);
+    if( !s->ready ||
+        !s->core ||
+        !path[0] ||
+        strlen(path) >= sizeof(s->capture_path) ||
+        s->capture_pending )
         return 0;
     if( FAILED(CreateStreamOnHGlobal(NULL, TRUE, &s->capture_stream)) ||
         !s->capture_stream )

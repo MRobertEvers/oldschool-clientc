@@ -2,6 +2,7 @@
 #define RSCACHE_DATATYPES_MUSIC_SONG_H
 
 #include <stdbool.h>
+#include <assert.h>
 #include <stdint.h>
 
 /*
@@ -94,6 +95,7 @@ RSCache_MusicSongPatchUsesNote(
     const struct RSCache_MusicSongPatch* patch,
     int note)
 {
+    /* null-sentinel: NULL is accepted (documented) */
     if( !patch || note < 0 || note >= 128 )
         return false;
     return (patch->notes[note >> 3] & (1u << (note & 7))) != 0;

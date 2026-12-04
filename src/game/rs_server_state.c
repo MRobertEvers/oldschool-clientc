@@ -319,6 +319,7 @@ RS_ServerState_PublicChatShown(
      * nothing; an ignorable crown's wearer on the ignore list is silent;
      * a hidden speaker (class60.field551) is silent; and nobody is heard
      * while the local player is on Tutorial Island (client.field765). */
+    /* null-sentinel: a player with no name yet */
     if( !sender )
         return false;
     if( ignorable && RS_Social_IsIgnored(state->social, sender) )

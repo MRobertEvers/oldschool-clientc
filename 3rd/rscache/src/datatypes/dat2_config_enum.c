@@ -30,8 +30,9 @@ RSCache_Dat2ConfigEnumDecodeInplace(
      * perfectly. The loop below handles that record correctly on its own: it
      * reads opcode 0, stops, and records one byte consumed.
      */
-    if( !data || data_size <= 0 )
+    if( data_size <= 0 )
         return;
+    assert(data);
 
     RSCache_BufferInit(&buf, (uint8_t*)data, (uint32_t)data_size);
 

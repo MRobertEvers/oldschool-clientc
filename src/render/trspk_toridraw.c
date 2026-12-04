@@ -455,11 +455,7 @@ trspk_toridraw_placement_init(
 {
     assert(out);
 
-    if( !world_position )
-    {
-        memset(out, 0, sizeof(*out));
-        return;
-    }
+    assert(world_position);
 
     {
         const int pitch = ToriDraw_NormalizeAngle(world_position->pitch);

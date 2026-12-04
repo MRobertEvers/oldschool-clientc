@@ -379,11 +379,10 @@ painters_cullmap_from_blob(
     int yaw_levels;
     int grid_side;
     size_t want;
-    if( !data ||
-        !pcull_dims_and_nbytes_for_radius(
-            radius, &pitch_out_levels, &yaw_levels, &grid_side, &want) ||
+    if( !pcull_dims_and_nbytes_for_radius( radius, &pitch_out_levels, &yaw_levels, &grid_side, &want) ||
         nbytes != want )
         return NULL;
+    assert(data);
 
     uint8_t* vis = (uint8_t*)ToriMem_Alloc(ToriMem_Scene(), nbytes);
     assert(vis);

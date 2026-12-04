@@ -649,7 +649,8 @@ PlatformAudio_Exclusion(struct PlatformAudio* audio)
 
     memset(&exclusion, 0, sizeof(exclusion));
     /* No device means no callback thread, so nothing to exclude. */
-    if( !audio || !audio->device_open )
+    assert(audio);
+    if( !audio->device_open )
         return exclusion;
     exclusion.acquire = opensles_exclusion_acquire;
     exclusion.release = opensles_exclusion_release;
@@ -664,8 +665,7 @@ PlatformAudio_Feedback(
 {
     assert(out);
     memset(out, 0, sizeof(*out));
-    if( !audio )
-        return;
+    assert(audio);
     pthread_mutex_lock(&audio->lock);
     ToriRS_Mixer_Feedback(&audio->mixer, out);
     out->device_open = audio->device_open;
@@ -725,8 +725,7 @@ PlatformAudio_LiveAssetCount(struct PlatformAudio* audio)
 {
     int count;
 
-    if( !audio )
-        return 0;
+    assert(audio);
     pthread_mutex_lock(&audio->lock);
     count = ToriRS_Mixer_LiveAssetCount(&audio->mixer);
     pthread_mutex_unlock(&audio->lock);

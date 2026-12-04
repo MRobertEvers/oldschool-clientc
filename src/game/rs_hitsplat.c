@@ -91,6 +91,7 @@ RS_Hitsplats_ResolveType(
      * the same answer the resolver gives for a var that reads out of range. A
      * splat in the default appearance beats no splat while the var table loads.
      */
+    /* null-sentinel: no var state yet: the fallback splat */
     if( !varps )
         return sel->ids[sel->count - 1];
 

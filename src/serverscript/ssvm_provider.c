@@ -181,10 +181,12 @@ SSVM_ProviderLoadMem(
 
     memset(provider, 0, sizeof(*provider));
 
-    if( !dat || !idx || dat_length < 8 || idx_length < 4 )
+    if( dat_length < 8 || idx_length < 4 )
         return SSVM_ErrorSet(
             err, -1, -1, "script container is truncated (dat %zu, idx %zu bytes)",
             dat_length, idx_length);
+    assert(dat);
+    assert(idx);
 
     rsprot_buf_wrap_read(&dat_buf, dat, (int32_t)dat_length);
     rsprot_buf_wrap_read(&idx_buf, idx, (int32_t)idx_length);
@@ -284,8 +286,7 @@ SSVM_ProviderLoadDir(
     assert(provider);
     memset(provider, 0, sizeof(*provider));
 
-    if( !dir )
-        return SSVM_ErrorSet(err, -1, -1, "no script directory");
+    assert(dir);
 
     snprintf(dat_path, sizeof(dat_path), "%s/script.dat", dir);
     snprintf(idx_path, sizeof(idx_path), "%s/script.idx", dir);

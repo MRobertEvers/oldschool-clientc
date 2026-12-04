@@ -201,7 +201,6 @@ test_wev_heights_and_root_frame(void)
     CHECK(WorldSet_ActorRootFrame(&set, &aboard, &x, &z, &yaw) == 1, "an actor aboard a live deck is pushed out");
     aboard.view_id = WORLDVIEW_ROOT;
     CHECK(WorldSet_ActorRootFrame(&set, &aboard, &x, &z, &yaw) == 0, "a root actor is not");
-    CHECK(WorldSet_ActorRootFrame(NULL, &aboard, &x, &z, &yaw) == 0, "nor is anyone in a world alone");
     World_Free(root);
 }
 

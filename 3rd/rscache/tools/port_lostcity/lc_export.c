@@ -741,8 +741,9 @@ lc_apply_rig_map(
 {
     int repaired = 0;
 
-    if( !ctx->has_rig_map || !fm )
+    if( !ctx->has_rig_map )
         return;
+    assert(fm);
     if( ctx->rig_framemap_count > 0 )
     {
         int wanted = 0;

@@ -220,7 +220,8 @@ static struct
 int
 ToriRS_Features_MoverModelByName(char const* name)
 {
-    if( !name || !name[0] )
+    assert(name);
+    if( !name[0] )
         return -1;
     for( size_t i = 0; i < sizeof(k_mover_models) / sizeof(k_mover_models[0]); i++ )
         if( strcmp(name, k_mover_models[i].name) == 0 )
@@ -249,7 +250,8 @@ static struct
 int
 ToriRS_Features_WorldRebuildModelByName(char const* name)
 {
-    if( !name || !name[0] )
+    assert(name);
+    if( !name[0] )
         return -1;
     for( size_t i = 0; i < sizeof(k_world_rebuild_models) / sizeof(k_world_rebuild_models[0]); i++ )
         if( strcmp(name, k_world_rebuild_models[i].name) == 0 )

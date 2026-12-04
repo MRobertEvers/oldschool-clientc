@@ -20,6 +20,7 @@
  */
 
 #include "torirs_server_scene.h"
+#include <assert.h>
 #include "test_server_cache.h"
 
 #include "world/map/collision_map.h"
@@ -39,8 +40,7 @@
 static int
 standable(struct CollisionMap* cm, int local_x, int local_z)
 {
-    if( !cm )
-        return 0;
+    assert(cm);
     if( local_x < 0 || local_x >= cm->size_x || local_z < 0 || local_z >= cm->size_z )
         return 0;
     /*

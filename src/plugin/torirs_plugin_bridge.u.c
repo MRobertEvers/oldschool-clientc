@@ -706,7 +706,8 @@ app_plugin_highlight_loc_resolve_one(
     int tile_z;
     int coord;
 
-    if( !loc || loc->element_id < 0 )
+    assert(loc);
+    if( loc->element_id < 0 )
         return;
     tile_x = app->world->_base_tile_x + loc->grid_position.x;
     tile_z = app->world->_base_tile_z + loc->grid_position.z;
@@ -1390,6 +1391,7 @@ app_plugin_frame_ms(void* user)
 }
 
 #include "perf/client_monitor.h"
+#include <assert.h>
 #if TORIRS_CLIENT_MONITOR
 /* The client monitor (perf/client_monitor.h), for the Client Settings Status
  * page: its frames are this App's frame clock's. */
@@ -2044,7 +2046,9 @@ static bool app_script_invalidate(void* user,char const* name)
 static bool app_plugin_scene_origin(void* user,int* x,int* z)
 {
     struct App* app=user;
-    if( !app->world || !x || !z ) return false;
+    if( !app->world ) return false;
+    assert(x);
+    assert(z);
     *x=app->world->_base_tile_x;
     *z=app->world->_base_tile_z;
     return true;
@@ -2582,8 +2586,9 @@ app_plugin_def_impostor(
     int transform_varp)
 {
     assert(app);
-    if( transform_count <= 0 || !transforms )
+    if( transform_count <= 0 )
         return -1;
+    assert(transforms);
     return VarPManager_ResolveTransform(
         &app->varps, transforms, transform_count, transform_varbit, transform_varp);
 }

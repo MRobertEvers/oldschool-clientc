@@ -236,8 +236,7 @@ ToriRS_PickHitsClassifyViews(
     memset(out_result, 0, sizeof(*out_result));
     World_PickSetReset(out_pickset);
 
-    if( !world )
-        return;
+    assert(world);
 
     for( int i = 0; i < hits->count; i++ )
     {

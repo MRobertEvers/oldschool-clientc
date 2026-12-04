@@ -13,6 +13,7 @@
  */
 
 #include "rsprot_exec.h"
+#include <assert.h>
 
 #include <string.h>
 
@@ -45,6 +46,7 @@ rsprot_trace_be(RsprotTrace *t, uint64_t v, int bytes)
 static inline void
 rsprot_trace_prim(RsprotTrace *t, int prim, int32_t v, const char *name)
 {
+    /* null-sentinel: NULL trace is tracing off */
     if (!t || !rsprot_trace_head(t, RSPROT_TRACE_PRIM, name, 5))
         return;
     t->out[t->len++] = (uint8_t)prim;
@@ -54,6 +56,7 @@ rsprot_trace_prim(RsprotTrace *t, int prim, int32_t v, const char *name)
 static inline void
 rsprot_trace_long(RsprotTrace *t, int64_t v, const char *name)
 {
+    /* null-sentinel: NULL trace is tracing off */
     if (!t || !rsprot_trace_head(t, RSPROT_TRACE_LONG, name, 8))
         return;
     rsprot_trace_be(t, (uint64_t)v, 8);
@@ -67,6 +70,7 @@ rsprot_trace_bytes(RsprotTrace *t, int tag, int sub, const uint8_t *data, int32_
 {
     int32_t n = len < 0 ? 0 : len;
 
+    /* null-sentinel: NULL trace is tracing off */
     if (!t || !rsprot_trace_head(t, tag, name, (sub >= 0) + 4 + n))
         return;
     if (sub >= 0)
@@ -80,6 +84,7 @@ rsprot_trace_bytes(RsprotTrace *t, int tag, int sub, const uint8_t *data, int32_
 static inline void
 rsprot_trace_bits(RsprotTrace *t, int width, int32_t v, const char *name)
 {
+    /* null-sentinel: NULL trace is tracing off */
     if (!t || !rsprot_trace_head(t, RSPROT_TRACE_BITS, name, 5))
         return;
     t->out[t->len++] = (uint8_t)width;

@@ -61,7 +61,8 @@ out_if_buttonx(
 {
     struct ProtoOutArgs a = { 0 };
 
-    if( !rev || !proto_out_speaks(rev) || !proto_out_has(rev, PKTOUT_NAME_IF_BUTTONX) )
+    assert(rev);
+    if( !proto_out_speaks(rev) || !proto_out_has(rev, PKTOUT_NAME_IF_BUTTONX) )
         return -1;
     a.combined_id = component_id;
     a.sub = sub & 0xffff;
@@ -826,7 +827,8 @@ net_out_opheld_subop(
     assert(op_num <= 5);
     assert(subop >= 0);
     assert(subop <= 0xff);
-    if( !rev || !proto_out_speaks(rev) || !proto_out_has(rev, PKTOUT_NAME_IF_SUBOP) )
+    assert(rev);
+    if( !proto_out_speaks(rev) || !proto_out_has(rev, PKTOUT_NAME_IF_SUBOP) )
         return -1;
     {
         struct ProtoOutArgs a = { 0 };
@@ -964,7 +966,8 @@ out_if_buttont(
 {
     struct ProtoOutArgs a = { 0 };
 
-    if( !rev || !proto_out_speaks(rev) || !proto_out_has(rev, PKTOUT_NAME_IF_BUTTONT) )
+    assert(rev);
+    if( !proto_out_speaks(rev) || !proto_out_has(rev, PKTOUT_NAME_IF_BUTTONT) )
         return -1;
     a.target_combined_id = target_com;
     a.target_sub = target_sub & 0xffff;

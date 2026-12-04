@@ -2689,8 +2689,9 @@ sdl_hit_test(SDL_Window* window, SDL_Point const* area, void* data)
     /* Not asserts: SDL owns this call. A hit test still installed on a window
      * being torn down is SDL's business, and aborting inside the WM's own
      * press handling would be a crash with no frame of ours on the stack. */
-    if( !st || !area || !st->borderless )
+    if( !st || !st->borderless )
         return SDL_HITTEST_NORMAL;
+    assert(area);
 
     SDL_GetWindowSize(window, &win_w, &win_h);
 
@@ -2780,8 +2781,7 @@ sdl_set_borderless(
     assert(platform);
     assert(st);
 
-    if( !window )
-        return false;
+    assert(window);
 
     st->platform = platform;
     st->is_aux = is_aux;

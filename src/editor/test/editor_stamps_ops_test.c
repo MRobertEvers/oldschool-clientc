@@ -323,6 +323,7 @@ find_widget(
         const struct ToriRSChromeWidget* w = &g_chrome.widgets[i];
         if( w->panel != panel || w->kind != kind )
             continue;
+        /* null-sentinel: NULL caption matches any */
         if( !caption || strcmp(w->label, caption) == 0 || strcmp(w->text, caption) == 0 )
             return i;
     }

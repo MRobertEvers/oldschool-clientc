@@ -301,6 +301,7 @@ loc_change_of(struct RS_Continuation* cont)
 {
     struct Task_LocChangeContinuation* task;
 
+    /* null-sentinel: a pending miss is no task */
     if( !cont )
         return NULL;
     task = (struct Task_LocChangeContinuation*)((char*)cont - offsetof(struct Task_LocChangeContinuation, cont));

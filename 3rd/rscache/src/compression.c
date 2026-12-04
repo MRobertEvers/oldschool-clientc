@@ -176,8 +176,10 @@ RSCache_CompressionBzipDecompress(
     /* 0 means "failed", matching the gzip path above. A corrupt bzip container
      * used to take the process down inside bzip_decompress; it now reports and
      * returns, so a bad group is a failed read the caller can recover from. */
-    if( !out || !compressed_data || out_length < 0 || compressed_length < 0 )
+    if( out_length < 0 || compressed_length < 0 )
         return 0;
+    assert(out);
+    assert(compressed_data);
     if( bzip_decompress(
             (int8_t*)out, out_length, (int8_t*)compressed_data, compressed_length, 0) !=
         RETVAL_OK )
@@ -204,8 +206,10 @@ RSCache_CompressionGzipCompress(
     const uint8_t* data,
     int data_length)
 {
-    if( !out || !data || data_length < 0 )
+    if( data_length < 0 )
         return 0;
+    assert(out);
+    assert(data);
     if( out_length < GZIP_HEADER_SIZE + GZIP_FOOTER_SIZE )
         return 0;
 
@@ -274,8 +278,10 @@ RSCache_CompressionBzipCompress(
     const uint8_t* data,
     int data_length)
 {
-    if( !out || !data || data_length < 0 )
+    if( data_length < 0 )
         return 0;
+    assert(out);
+    assert(data);
 
     /* Compress into scratch so the magic can be dropped without shifting the
      * caller's buffer around. */

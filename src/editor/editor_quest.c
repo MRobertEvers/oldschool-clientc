@@ -923,8 +923,7 @@ quest_test_names_stage(
     const char* name)
 {
     char probe[160];
-    if( !lua )
-        return 0;
+    assert(lua);
     quest_fmt(probe, sizeof(probe), "expect_stage(\"%s\")", name);
     if( strstr(lua, probe) )
         return 1;

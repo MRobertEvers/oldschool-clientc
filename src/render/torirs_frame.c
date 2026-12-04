@@ -115,7 +115,8 @@ frame_translate_scene_event(
     switch( ev->kind )
     {
     case TORIDRAW_EVENT_MODEL_LOAD:
-        if( !scene || !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
+        assert(scene);
+        if( !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
             return false;
         element = ToriDraw_SceneElementGet(scene, ev->element_id);
         /* Dynamic entities are rebuilt in the per-frame TRSPK group.  Their
@@ -134,7 +135,8 @@ frame_translate_scene_event(
         out->u.model_load.element_id = ev->element_id;
         return true;
     case TORIDRAW_EVENT_ANIM_LOAD:
-        if( !scene || !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
+        assert(scene);
+        if( !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
             return false;
         element = ToriDraw_SceneElementGet(scene, ev->element_id);
         if( !element || element->dynamic || element->model.kind == TORIDRAWMK_NONE )
@@ -180,7 +182,8 @@ frame_translate_scene_event(
          * live handle and bake the same geometry twice. */
         if( ev->model.kind == TORIDRAWMK_NONE )
             return false;
-        if( !scene || !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
+        assert(scene);
+        if( !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
             return false;
         element = ToriDraw_SceneElementGet(scene, ev->element_id);
         if( !element || element->dynamic || element->model.kind == TORIDRAWMK_NONE )
@@ -193,7 +196,8 @@ frame_translate_scene_event(
         out->u.batch.world_position = element->world_position;
         return true;
     case TORIDRAW_EVENT_BATCH_ANIM_ADD:
-        if( !scene || !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
+        assert(scene);
+        if( !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
             return false;
         out->kind = TORIRSRC_BATCH3D_ANIM_ADD;
         out->u.batch.batch_id = ev->batch_id;

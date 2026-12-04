@@ -244,8 +244,8 @@ RSCache_Dat2ConfigBasEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !bas || !out )
-        return 0;
+    assert(bas);
+    assert(out);
     if( out_capacity < RSCache_Dat2ConfigBasEncodeBound(bas) )
         return 0;
 

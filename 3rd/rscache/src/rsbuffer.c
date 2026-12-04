@@ -63,7 +63,8 @@ RSCache_BufferDetach(
     struct RSCache_Buffer* buffer,
     uint32_t* out_size)
 {
-    if( !buffer || !buffer->owns_data )
+    assert(buffer);
+    if( !buffer->owns_data )
     {
         if( out_size )
             *out_size = 0;

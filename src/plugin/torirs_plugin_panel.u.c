@@ -34,6 +34,7 @@
  */
 
 #include "telemetry/telemetry.h"
+#include <assert.h>
 #include "plugin/torirs_plugin_panel_route.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
@@ -303,8 +304,7 @@ static char const* const*
 app_plugin_choices_add(struct App* app, char const* choices, int* out_count)
 {
     *out_count = 0;
-    if( !choices )
-        return NULL;
+    assert(choices);
     return PluginPanel_ChoicesAdd(app->plugin_win, choices, out_count);
 }
 
@@ -338,8 +338,7 @@ app_plugin_dropdown_value(struct App* app, int widget)
 static int
 app_plugin_choice_index(char const* const* choices, int count, char const* value)
 {
-    if( !value )
-        return -1;
+    assert(value);
     for( int i = 0; i < count; i++ )
         if( strcmp(choices[i], value) == 0 )
             return i;
@@ -404,8 +403,7 @@ app_plugin_panel_track_semantic(
     struct ToriRS_PanelWidget const* model)
 {
     assert(app);
-    if( !model )
-        return;
+    assert(model);
     (void)PluginPanel_RowAddModel(
         app->plugin_win, widget, plugin, model_index, model->serial, model->kind, model->id);
 }
@@ -2064,8 +2062,9 @@ app_plugin_panel_dispatch_row(
 {
     uint64_t sequence;
 
-    if( !app || !app->plugins || !row ||
-        app->plugin_win->built_generation == 0 || row->widget_serial == 0 )
+    assert(app);
+    assert(row);
+    if( !app->plugins || app->plugin_win->built_generation == 0 || row->widget_serial == 0 )
         return 0;
     sequence = ++app->plugin_win->intent_sequence;
     if( sequence == 0 )

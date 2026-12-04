@@ -190,6 +190,7 @@ jh_str(
     struct cs2vm2_jit_hasher* jh,
     char const* s)
 {
+    /* null-sentinel: NULL hashes as a zero length */
     if( !s )
     {
         jh_u32(jh, 0);

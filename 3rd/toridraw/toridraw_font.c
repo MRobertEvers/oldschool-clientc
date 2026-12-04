@@ -129,8 +129,9 @@ font_is_hex_digit(char c)
 static int
 font_parse_hex_rgb(char const* hex, int len)
 {
-    if( !hex || (len != 6 && len != 8) )
+    if( (len != 6 && len != 8) )
         return -1;
+    assert(hex);
 
     int rgb = 0;
     for( int i = 0; i < 6; i++ )
@@ -1536,8 +1537,9 @@ font_draw_rule_span(
     int stride,
     toripixel_t* pixel_buffer)
 {
-    if( !pixel_buffer || width <= 0 )
+    if( width <= 0 )
         return;
+    assert(pixel_buffer);
     int y0 = y;
     int y1 = y + 1;
     int x0 = x;
@@ -1996,12 +1998,13 @@ font_line_vertical_extents(
     int max_bottom = 0;
     bool any = false;
 
-    if( !text || len <= 0 )
+    if( len <= 0 )
     {
         *min_oy_out = 0;
         *visual_h_out = fallback_h;
         return;
     }
+    assert(text);
 
     for( int i = 0; i < len; i++ )
     {

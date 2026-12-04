@@ -152,6 +152,7 @@ RS_ClientOpActiveSet(
 
     struct RS_ClientOpContext* reg = &state->active[kind];
 
+    /* null-sentinel: NULL clears the register */
     if( !ctx )
     {
         memset(reg, 0, sizeof(*reg));

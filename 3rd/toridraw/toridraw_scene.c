@@ -995,11 +995,12 @@ ToriDraw_SoundNew(
 {
     struct ToriDraw_Sound* sound;
 
-    if( !samples || sample_count <= 0 )
+    if( sample_count <= 0 )
     {
         TORIDRAW_FREE(samples);
         return NULL;
     }
+    assert(samples);
     sound = TORIDRAW_CALLOC(1, sizeof(*sound));
     assert(sound);
     sound->samples = samples;
@@ -1028,11 +1029,12 @@ ToriDraw_SceneSoundAdd(
     struct ToriDraw_Sound* sound)
 {
     assert(scene);
-    if( sound_id < 0 || !sound )
+    if( sound_id < 0 )
     {
         ToriDraw_SoundFree(sound);
         return;
     }
+    assert(sound);
 
     /*
      * Grow *before* the search and never after it.

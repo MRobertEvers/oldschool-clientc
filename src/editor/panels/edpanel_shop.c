@@ -306,6 +306,7 @@ shop_parse_int(
 {
     char* end;
     long value;
+    /* null-sentinel: unset: the fallback */
     if( !text || !text[0] )
         return fallback;
     value = strtol(text, &end, 10);
