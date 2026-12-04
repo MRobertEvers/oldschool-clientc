@@ -266,7 +266,14 @@ digest(
         return h;
     }
     assert(k == K_REF_MAPS || k == K_REF_MODELS);
-    return digest_ref_table(dat2_buildcache_reference_table_get(bc, key.id));
+    {
+        struct RSCache_ReferenceTable const* table = dat2_buildcache_reference_table_get(bc, key.id);
+
+        /* Not landed (nomaps): 0, as the other kinds digest an absent record. */
+        if( !table )
+            return 0;
+        return digest_ref_table(table);
+    }
 }
 
 /* ---- the driver: awaits every key through the table ---------------------- */

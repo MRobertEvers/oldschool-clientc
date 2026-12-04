@@ -834,8 +834,8 @@ parse_asset_list(
     unsigned* out_mask)
 {
     *out_mask = 0;
-    assert(csv);
-    if( !*csv )
+    /* null-sentinel: no `--assets=` list: every kind (cp_assets.h) */
+    if( !csv || !*csv )
         return 1;
     char buf[512];
     snprintf(buf, sizeof(buf), "%s", csv);

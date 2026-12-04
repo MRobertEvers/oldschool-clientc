@@ -615,7 +615,14 @@ main(int argc, char** argv)
     }
 
     if( strcmp(command, "keys") == 0 )
+    {
+        if( !rev )
+        {
+            fprintf(stderr, "cachepack: keys needs --rev\n");
+            return 1;
+        }
         return print_keys(rev, types_csv, src_dir);
+    }
 
     if( !src_dir )
     {

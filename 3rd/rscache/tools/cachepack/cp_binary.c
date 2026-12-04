@@ -111,8 +111,8 @@ parse_table_list(
     int* tables,
     int max)
 {
-    assert(csv);
-    if( !*csv )
+    /* null-sentinel: no `--binary=` list: every table the cache has */
+    if( !csv || !*csv )
         return 0;
     int count = 0;
     const char* p = csv;
