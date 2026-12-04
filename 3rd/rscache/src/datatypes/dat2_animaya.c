@@ -1063,7 +1063,7 @@ RSCache_Dat2AnimMayaNewFromArchive(
 {
     struct RSCache_Dat2AnimMaya* maya = NULL;
     struct RSCache_FileList* filelist = NULL;
-    struct RSCache_ReferenceTableArchive* archive_ref = NULL;
+    bool listed = false;
 
     assert(archive);
 
@@ -1074,8 +1074,7 @@ RSCache_Dat2AnimMayaNewFromArchive(
     {
         if( !RSCache_Dat2DiskArchiveInitMetadataFromTable(table, archive) )
             return NULL;
-        if( archive_id >= 0 && archive_id < table->archive_count )
-            archive_ref = &table->archives[archive_id];
+        listed = RSCache_ReferenceTableHasArchive(table, archive_id);
     }
 
     filelist =
@@ -1085,7 +1084,9 @@ RSCache_Dat2AnimMayaNewFromArchive(
 
     for( int i = 0; i < filelist->file_count; i++ )
     {
-        int id = archive_ref ? RSCache_ReferenceTableChildId(archive_ref, i) : i;
+        int id = listed && i < RSCache_ReferenceTableChildCount(table, archive_id)
+                     ? RSCache_ReferenceTableChildId(table, archive_id, i)
+                     : i;
         if( id != file_id )
             continue;
 

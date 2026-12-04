@@ -257,6 +257,7 @@ case_nogroup(
     configs = (struct RSCache_ReferenceTable*)dat2_buildcache_reference_table_get(lane.bc, RSCACHE_DAT2_TABLE_CONFIGS);
     if( !configs || ngroups < 2 )
         return 4;
+    RSCache_ReferenceTableEdit(configs);
     RSCache_ReferenceTableSetHasArchive(configs, groups[1], false);
     printf("STRUCK group %d\n", groups[1]);
     fflush(stdout);

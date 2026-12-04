@@ -659,6 +659,8 @@ dat2_edit_reftable_ensure_archive(
     assert(table != NULL);
     assert(archive_id >= 0);
 
+    /* The editor grows the table one archive at a time: the expanded form. */
+    RSCache_ReferenceTableEdit(table);
     if( archive_id >= table->archive_count )
     {
         int new_count = archive_id + 1;

@@ -213,7 +213,6 @@ cfgstore_gather_file(
     {
         uint32_t size;
         int const id = a->first + (int)i;
-        struct RSCache_ReferenceTableArchive const* entry;
         int ids[4096];
         int* file_ids = ids;
         int n;
@@ -223,15 +222,14 @@ cfgstore_gather_file(
             continue;
         assert(at + size <= (size_t)a->size);
         assert(RSCache_ReferenceTableHasArchive(ref, id));
-        entry = &ref->archives[id];
-        n = entry->children.count;
+        n = RSCache_ReferenceTableChildCount(ref, id);
         if( n > (int)(sizeof(ids) / sizeof(ids[0])) )
         {
             file_ids = ToriMem_Alloc(ToriMem_Assets(), (size_t)n * sizeof(int));
             assert(file_ids);
         }
         for( int f = 0; f < n; f++ )
-            file_ids[f] = RSCache_ReferenceTableChildId(entry, f);
+            file_ids[f] = RSCache_ReferenceTableChildId(ref, id, f);
         /* The store names its two tables by their disk ids. */
         CfgStore_ContainersAdd(
             out,

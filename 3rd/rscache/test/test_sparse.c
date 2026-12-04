@@ -293,7 +293,7 @@ test_reference_install(const char* directory)
         RSCACHE_CHECK_EQ(disk->tables[table_id]->id_count, 1);
         RSCACHE_CHECK_EQ(disk->tables[table_id]->ids[0], 9);
         RSCACHE_CHECK_EQ(
-            (uint32_t)disk->tables[table_id]->archives[9].version, 0x10203040u);
+            (uint32_t)RSCache_ReferenceTableVersion(disk->tables[table_id], 9), 0x10203040u);
     }
 
     char idx_path[1024];

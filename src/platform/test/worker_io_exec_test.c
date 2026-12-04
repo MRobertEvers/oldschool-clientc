@@ -166,9 +166,9 @@ digest_ref_table(struct RSCache_ReferenceTable const* table)
         FNV_INT(h, has);
         if( !has )
             continue;
-        FNV_INT(h, table->archives[i].crc);
-        FNV_INT(h, table->archives[i].version);
-        FNV_INT(h, table->archives[i].children.count);
+        FNV_INT(h, RSCache_ReferenceTableCrc(table, i));
+        FNV_INT(h, RSCache_ReferenceTableVersion(table, i));
+        FNV_INT(h, RSCache_ReferenceTableChildCount(table, i));
     }
     return h;
 }

@@ -423,7 +423,7 @@ ToriRS_WebApi_ReferenceTableArchiveCrc(
 {
     assert(table);
     assert(RSCache_ReferenceTableHasArchive(table, archive_id));
-    return table->archives[archive_id].crc;
+    return RSCache_ReferenceTableCrc(table, archive_id);
 }
 
 EMSCRIPTEN_KEEPALIVE int
@@ -433,7 +433,7 @@ ToriRS_WebApi_ReferenceTableArchiveVersion(
 {
     assert(table);
     assert(RSCache_ReferenceTableHasArchive(table, archive_id));
-    return table->archives[archive_id].version;
+    return RSCache_ReferenceTableVersion(table, archive_id);
 }
 
 /* A table decoded only to be read (the re-prime's listing) and never handed to

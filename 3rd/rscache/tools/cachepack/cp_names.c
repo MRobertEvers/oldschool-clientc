@@ -1908,18 +1908,17 @@ cp_names_export_raw_gamevals(struct CP_Ctx* ctx)
         /* The member ids, beside the bytes — a from-scratch import has no
          * reference-table entry to inherit a child list from. */
         if( RSCache_ReferenceTableHasArchive(rt, archive_id) &&
-            rt->archives[archive_id].children.count > 0 )
+            RSCache_ReferenceTableChildCount(rt, archive_id) > 0 )
         {
-            const struct RSCache_ReferenceTableArchive* entry = &rt->archives[archive_id];
             struct LC_Pack members;
             char member_stem[1700];
 
             snprintf(member_stem, sizeof(member_stem), "%s/%s", dir, name);
             memset(&members, 0, sizeof(members));
             snprintf(members.type, sizeof(members.type), "record");
-            for( int c = 0; c < entry->children.count; c++ )
+            for( int c = 0; c < RSCache_ReferenceTableChildCount(rt, archive_id); c++ )
             {
-                int file_id = RSCache_ReferenceTableChildId(entry, c);
+                int file_id = RSCache_ReferenceTableChildId(rt, archive_id, c);
                 char member_filler[32];
                 snprintf(member_filler, sizeof(member_filler), "record_%d", file_id);
                 if( !lc_pack_set(&members, file_id, member_filler) )

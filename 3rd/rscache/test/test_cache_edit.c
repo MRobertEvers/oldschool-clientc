@@ -249,8 +249,8 @@ test_put_file_replace_and_append(void)
             if( loaded )
             {
                 RSCACHE_CHECK_EQ(loaded->id_count, 1);
-                RSCACHE_CHECK_EQ(loaded->archives[9].children.count, 2);
-                RSCACHE_CHECK(loaded->archives[9].version > 1);
+                RSCACHE_CHECK_EQ(RSCache_ReferenceTableChildCount(loaded, 9), 2);
+                RSCACHE_CHECK(RSCache_ReferenceTableVersion(loaded, 9) > 1);
             }
 
             RSCache_Dat2DiskArchiveFree(archive);

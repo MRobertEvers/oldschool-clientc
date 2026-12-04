@@ -1,7 +1,9 @@
 #ifndef RSCACHE_REFERENCE_TABLE_H
 #define RSCACHE_REFERENCE_TABLE_H
 
+#include <assert.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 /* The file id, and nothing else. The name hash that used to sit beside it is
@@ -60,6 +62,74 @@ struct RSCache_ReferenceTableArchive
     } children;
 };
 
+/*
+ * The resident form: what a decoded table is, and the only form the client
+ * holds.
+ *
+ * Every per-archive answer is kept by RANK -- the archive's position among
+ * the listed ids -- not by archive id, so a hole costs one bit in `present`
+ * and a quarter of a rank word, not a record. Nothing in it is a pointer per
+ * archive: counts and child lists are offsets into pools, and a table whose
+ * archives all have one child, or no stored child ids, carries no array for
+ * them at all. It is one allocation, this header and every array after it.
+ *
+ * On OSRS 243 (24 tables, 182,550 archive slots, 121,669 listed, 778,617
+ * children of which 402,445 are numbered 0,1,2,..): the expanded form below
+ * was 32 bytes a slot on a 64-bit build (20 on 32-bit) plus 4 a stored child,
+ * the sizes and the ids, 9.5 MB a copy (7.3 MB 32-bit); this is 4+4 (crc,
+ * version) + 8 (sizes) + 4 (id) a listed archive, 4 a listed archive with
+ * other than one child, 4 more if any of its ids are stored, 2 a stored child
+ * id (4 if any id is past 65535), 4 a name hash where the table has them, and
+ * 1.5 bits a slot: 3.6 MB, the same on either word size.
+ *
+ * Read it only through the accessors below.
+ */
+struct RSCache_ReferenceTablePacked
+{
+    /* One bit per archive id, 64 to a word: set when the table lists it. */
+    const uint64_t* present;
+    /* Per present word: the listed archives below it, so an id's rank is
+     * rank[id >> 6] plus a popcount. */
+    const uint32_t* rank;
+    const int32_t* crc;     /* by rank */
+    const int32_t* version; /* by rank */
+    /* id_count + 1 prefix sums of the child counts, by rank. NULL when every
+     * listed archive has exactly one child (models, maps, sprites ...), and
+     * then archive r's children start at r. */
+    const uint32_t* child_start;
+    /* id_count + 1 prefix sums of the STORED child ids, by rank. An archive
+     * that stores none while it has children is an identity run, child j
+     * being id j. NULL when no archive stores any. */
+    const uint32_t* stored_start;
+    /* The stored child ids: uint16_t, or uint32_t when `child_ids_wide`. */
+    const void* child_ids;
+    /* Child name hashes, one per child in child_start order. NULL unless
+     * FLAG_IDENTIFIERS. */
+    const int32_t* name_hashes;
+    const int32_t* identifiers;  /* by rank; NULL unless FLAG_IDENTIFIERS */
+    const int32_t* compressed;   /* by rank; NULL unless FLAG_SIZES */
+    const int32_t* uncompressed; /* by rank; NULL unless FLAG_SIZES */
+    const unsigned char* whirlpools; /* by rank, 64 each; NULL unless FLAG_WHIRLPOOL */
+    uint32_t bytes; /* the block's size, this header included */
+    int child_ids_wide;
+};
+
+/*
+ * A reference table. Two forms share this header:
+ *
+ *  - PACKED (`packed` non-NULL): what RSCache_ReferenceTableNewDecode makes,
+ *    read-only, and the form every reader holds. `ids` points into the
+ *    packed block; every field from `archives` down is NULL/0.
+ *  - EXPANDED (`packed` NULL): the growable form the writers (cachepack, the
+ *    cache editor, a table built by hand) mutate field by field --
+ *    `archives` indexed by id and the side arrays below it.
+ *    RSCache_ReferenceTableEdit turns a packed table into this, in place;
+ *    RSCache_ReferenceTablePack turns it back.
+ *
+ * The accessors answer for either form, and are the only way a reader may
+ * look at an archive. `format`, `version`, `flags`, `id_count`, `ids` and
+ * `archive_count` (one past the highest listed id) mean the same in both.
+ */
 struct RSCache_ReferenceTable
 {
     int format;
@@ -67,6 +137,7 @@ struct RSCache_ReferenceTable
     int flags;
     int id_count;
     int* ids;
+    struct RSCache_ReferenceTablePacked* packed;
     struct RSCache_ReferenceTableArchive* archives;
     int archive_count;
 
@@ -154,35 +225,190 @@ struct RSCache_ReferenceTable
 #define RSCACHE_REFTABLE_FLAG_SIZES 0x4
 #define RSCACHE_REFTABLE_FLAG_HASH 0x8
 
-/**
- * Whether the table lists `archive_id` — the replacement for the old
- * `archives[id].index >= 0` test. Out-of-range ids read as absent, which is
- * what a bounds check followed by that test used to mean.
- */
-bool
+/* ---- reading: either form ------------------------------------------------ */
+
+static inline int
+rscache_reftable_popcount64(uint64_t x)
+{
+#if defined(__GNUC__) || defined(__clang__)
+    return __builtin_popcountll(x);
+#else
+    int n = 0;
+    while( x )
+    {
+        x &= x - 1;
+        n++;
+    }
+    return n;
+#endif
+}
+
+/** Whether the table lists `archive_id`. Out-of-range ids read as absent. */
+static inline bool
 RSCache_ReferenceTableHasArchive(
     const struct RSCache_ReferenceTable* table,
-    int archive_id);
+    int archive_id)
+{
+    assert(table);
+    if( archive_id < 0 || archive_id >= table->archive_count )
+        return false;
+    if( table->packed )
+        return ((table->packed->present[archive_id >> 6] >> (archive_id & 63)) & 1u) != 0;
+    if( !table->present || archive_id >= table->present_count )
+        return false;
+    return (table->present[archive_id >> 3] & (1u << (archive_id & 7))) != 0;
+}
 
-/** Mark `archive_id` present or absent. Allocates the bitmap on first use. */
-void
-RSCache_ReferenceTableSetHasArchive(
-    struct RSCache_ReferenceTable* table,
+/** A listed archive's rank in a packed table: its index among `ids`. */
+static inline int
+RSCache_ReferenceTableRank(
+    const struct RSCache_ReferenceTable* table,
+    int archive_id)
+{
+    const struct RSCache_ReferenceTablePacked* p;
+    uint64_t below;
+
+    assert(table);
+    assert(table->packed);
+    assert(RSCache_ReferenceTableHasArchive(table, archive_id));
+    p = table->packed;
+    below = p->present[archive_id >> 6] & ((((uint64_t)1) << (archive_id & 63)) - 1u);
+    return (int)p->rank[archive_id >> 6] + rscache_reftable_popcount64(below);
+}
+
+/** The archive's CRC; 0 for an id the table does not list. */
+static inline int
+RSCache_ReferenceTableCrc(
+    const struct RSCache_ReferenceTable* table,
+    int archive_id)
+{
+    assert(table);
+    assert(archive_id >= 0);
+    assert(archive_id < table->archive_count);
+    if( !table->packed )
+        return table->archives[archive_id].crc;
+    if( !RSCache_ReferenceTableHasArchive(table, archive_id) )
+        return 0;
+    return table->packed->crc[RSCache_ReferenceTableRank(table, archive_id)];
+}
+
+/** The archive's version; 0 for an id the table does not list. */
+static inline int
+RSCache_ReferenceTableVersion(
+    const struct RSCache_ReferenceTable* table,
+    int archive_id)
+{
+    assert(table);
+    assert(archive_id >= 0);
+    assert(archive_id < table->archive_count);
+    if( !table->packed )
+        return table->archives[archive_id].version;
+    if( !RSCache_ReferenceTableHasArchive(table, archive_id) )
+        return 0;
+    return table->packed->version[RSCache_ReferenceTableRank(table, archive_id)];
+}
+
+/* Archive `rank`'s first child's index in the child order. */
+static inline uint32_t
+rscache_reftable_child_base(
+    const struct RSCache_ReferenceTablePacked* p,
+    int rank)
+{
+    return p->child_start ? p->child_start[rank] : (uint32_t)rank;
+}
+
+/** The archive's child count; 0 for an id the table does not list. */
+static inline int
+RSCache_ReferenceTableChildCount(
+    const struct RSCache_ReferenceTable* table,
+    int archive_id)
+{
+    const struct RSCache_ReferenceTablePacked* p;
+    int r;
+
+    assert(table);
+    assert(archive_id >= 0);
+    assert(archive_id < table->archive_count);
+    if( !table->packed )
+        return table->archives[archive_id].children.count;
+    if( !RSCache_ReferenceTableHasArchive(table, archive_id) )
+        return 0;
+    p = table->packed;
+    r = RSCache_ReferenceTableRank(table, archive_id);
+    return p->child_start ? (int)(p->child_start[r + 1] - p->child_start[r]) : 1;
+}
+
+/** The id of the archive's child `child_index`. An identity run stores no
+ *  ids and answers `child_index`. */
+static inline int
+RSCache_ReferenceTableChildId(
+    const struct RSCache_ReferenceTable* table,
     int archive_id,
-    bool present);
+    int child_index)
+{
+    const struct RSCache_ReferenceTablePacked* p;
+    uint32_t stored;
+    int r;
 
-/** Archive name hash, or 0 when the table carries none (no FLAG_IDENTIFIERS). */
+    assert(table);
+    assert(child_index >= 0);
+    assert(child_index < RSCache_ReferenceTableChildCount(table, archive_id));
+    if( !table->packed )
+    {
+        const struct RSCache_ReferenceTableArchive* a = &table->archives[archive_id];
+        /* No array means an identity run, where the id is the index. */
+        if( !a->children.files )
+            return child_index;
+        return a->children.files[child_index].id;
+    }
+    p = table->packed;
+    if( !p->stored_start )
+        return child_index;
+    r = RSCache_ReferenceTableRank(table, archive_id);
+    stored = p->stored_start[r];
+    if( p->stored_start[r + 1] == stored )
+        return child_index;
+    stored += (uint32_t)child_index;
+    if( p->child_ids_wide )
+        return (int)((const uint32_t*)p->child_ids)[stored];
+    return (int)((const uint16_t*)p->child_ids)[stored];
+}
+
+/** The name hash of the archive's child `child_index`, or 0 when the table
+ *  carries none (no FLAG_IDENTIFIERS). */
+static inline int
+RSCache_ReferenceTableChildNameHash(
+    const struct RSCache_ReferenceTable* table,
+    int archive_id,
+    int child_index)
+{
+    const struct RSCache_ReferenceTablePacked* p;
+
+    assert(table);
+    assert(child_index >= 0);
+    assert(child_index < RSCache_ReferenceTableChildCount(table, archive_id));
+    if( !table->packed )
+    {
+        const struct RSCache_ReferenceTableArchive* a = &table->archives[archive_id];
+        /* Absent means unnamed. */
+        if( !a->children.name_hashes )
+            return 0;
+        return a->children.name_hashes[child_index];
+    }
+    p = table->packed;
+    if( !p->name_hashes )
+        return 0;
+    return p->name_hashes
+        [rscache_reftable_child_base(p, RSCache_ReferenceTableRank(table, archive_id)) +
+         (uint32_t)child_index];
+}
+
+/** Archive name hash, or 0 when the table carries none (no FLAG_IDENTIFIERS)
+ *  or does not list the archive. */
 int
 RSCache_ReferenceTableIdentifier(
     const struct RSCache_ReferenceTable* table,
     int archive_id);
-
-/** Set the archive name hash. Allocates the array on first use. */
-void
-RSCache_ReferenceTableSetIdentifier(
-    struct RSCache_ReferenceTable* table,
-    int archive_id,
-    int identifier);
 
 /** Container lengths, 0 when the table carries none (no FLAG_SIZES). */
 int
@@ -195,21 +421,29 @@ RSCache_ReferenceTableUncompressed(
     const struct RSCache_ReferenceTable* table,
     int archive_id);
 
-/** Set both container lengths. Allocates the arrays on first use. */
-void
-RSCache_ReferenceTableSetSizes(
-    struct RSCache_ReferenceTable* table,
-    int archive_id,
-    int compressed,
-    int uncompressed);
+/** `archive_id`'s whirlpool digest, RSCACHE_REFTABLE_WHIRLPOOL_BYTES bytes, or
+ *  NULL when the table carries none for it -- which is every archive of every
+ *  cache in this repo, none of which set FLAG_WHIRLPOOL. */
+const unsigned char*
+RSCache_ReferenceTableWhirlpool(
+    const struct RSCache_ReferenceTable* table,
+    int archive_id);
 
+/** Bytes the table holds: the header, and the packed block or the expanded
+ *  arrays. */
+size_t
+RSCache_ReferenceTableBytes(const struct RSCache_ReferenceTable* table);
+
+/* ---- decoding, encoding, freeing ------------------------------------------ */
+
+/** Decode a table into the packed form. NULL for a malformed one. */
 struct RSCache_ReferenceTable*
 RSCache_ReferenceTableNewDecode(
     char* data,
     int data_size);
 
 /**
- * Encode a reference table back to its on-disk bytes.
+ * Encode a reference table (either form) back to its on-disk bytes.
  *
  * Exact inverse of the decoder, including the field *order*, which is not the
  * order the struct declares: identifiers, crcs, whirlpools, sizes, versions,
@@ -236,53 +470,62 @@ RSCache_ReferenceTableEncodeBound(const struct RSCache_ReferenceTable* table);
 void
 RSCache_ReferenceTableFree(struct RSCache_ReferenceTable* table);
 
-/** True when `files` is a slice of `table`'s pooled children block. A pooled
- *  slice must never be freed or realloc'd — replace it and let the table free
- *  the pool. `files` NULL answers false. */
+/* ---- the writers' path: the expanded form ---------------------------------- */
+
+/**
+ * Make `table` the expanded, growable form, in place (a no-op on one that
+ * already is). Every writer calls this before it touches `archives`, the
+ * pools or the Set functions below: they exist only in that form. The
+ * answers every accessor gives are unchanged by it.
+ */
+void
+RSCache_ReferenceTableEdit(struct RSCache_ReferenceTable* table);
+
+/** Make `table` the packed form, in place (a no-op on one that already is).
+ *  `ids` must be ascending. The answers every accessor gives are unchanged. */
+void
+RSCache_ReferenceTablePack(struct RSCache_ReferenceTable* table);
+
+/** Mark `archive_id` present or absent. Expanded form only; allocates the
+ *  bitmap on first use. */
+void
+RSCache_ReferenceTableSetHasArchive(
+    struct RSCache_ReferenceTable* table,
+    int archive_id,
+    bool present);
+
+/** Set the archive name hash. Expanded form only. */
+void
+RSCache_ReferenceTableSetIdentifier(
+    struct RSCache_ReferenceTable* table,
+    int archive_id,
+    int identifier);
+
+/** Set both container lengths. Expanded form only. */
+void
+RSCache_ReferenceTableSetSizes(
+    struct RSCache_ReferenceTable* table,
+    int archive_id,
+    int compressed,
+    int uncompressed);
+
+/** True when `files` is a slice of `table`'s pooled children block (expanded
+ *  form). A pooled slice must never be freed or realloc'd — replace it and let
+ *  the table free the pool. `files` NULL answers false. */
 bool
 RSCache_ReferenceTableChildrenPooled(
     const struct RSCache_ReferenceTable* table,
     const struct RSCache_ReferenceTableArchiveFile* files);
 
-/** True when `name_hashes` is a slice of `table`'s pooled name-hash block. The
- *  same rule as RSCache_ReferenceTableChildrenPooled, asked separately because
- *  the two pools no longer share offsets. `name_hashes` NULL answers false. */
+/** True when `name_hashes` is a slice of `table`'s pooled name-hash block. */
 bool
 RSCache_ReferenceTableChildNameHashesPooled(
     const struct RSCache_ReferenceTable* table,
     const int* name_hashes);
 
-/** The name hash of `archive`'s child `child_index`, or 0 when the archive
- *  carries no names -- which is every archive in a table without
- *  FLAG_IDENTIFIERS. */
-int
-RSCache_ReferenceTableChildNameHash(
-    const struct RSCache_ReferenceTableArchive* archive,
-    int child_index);
-
-/** The id of `archive`'s child `child_index`.
- *
- *  The only correct way to read a child id: an identity run stores no array at
- *  all, and answering `child_index` for it is the whole point. Indexing
- *  `children.files` directly reads NULL for 45% of the children in a shipped
- *  cache. */
-int
-RSCache_ReferenceTableChildId(
-    const struct RSCache_ReferenceTableArchive* archive,
-    int child_index);
-
-/** `archive_id`'s whirlpool digest, RSCACHE_REFTABLE_WHIRLPOOL_BYTES bytes, or
- *  NULL when the table carries none for it -- which is every archive of every
- *  cache in this repo, none of which set FLAG_WHIRLPOOL. */
-const unsigned char*
-RSCache_ReferenceTableWhirlpool(
-    const struct RSCache_ReferenceTable* table,
-    int archive_id);
-
-/** `archive_id`'s whirlpool slot, writable, allocating or extending the table's
- *  pool to fit. RSCACHE_REFTABLE_WHIRLPOOL_BYTES bytes, zeroed when first
- *  created. For the encoders that compute digests; readers want
- *  RSCache_ReferenceTableWhirlpool. */
+/** `archive_id`'s whirlpool slot, writable, allocating or extending the
+ *  table's pool to fit. Expanded form only. RSCACHE_REFTABLE_WHIRLPOOL_BYTES
+ *  bytes, zeroed when first created. */
 unsigned char*
 RSCache_ReferenceTableWhirlpoolSlot(
     struct RSCache_ReferenceTable* table,

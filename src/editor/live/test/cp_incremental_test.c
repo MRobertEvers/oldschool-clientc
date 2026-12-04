@@ -184,8 +184,8 @@ snap(
         out->archive_count = table->archive_count < 128 ? table->archive_count : 128;
         for( int i = 0; i < out->archive_count; i++ )
         {
-            out->versions[i] = table->archives[i].version;
-            out->crcs[i] = table->archives[i].crc;
+            out->versions[i] = RSCache_ReferenceTableVersion(table, i);
+            out->crcs[i] = RSCache_ReferenceTableCrc(table, i);
         }
     }
     RSCache_Dat2DiskFree(disk);

@@ -131,7 +131,7 @@ survey(struct Tool_Dat2Cache* c)
         }
         for( int i = 0; i < ref->id_count; i++ )
         {
-            if( ref->archives[i].children.count > 1 )
+            if( RSCache_ReferenceTableChildCount(ref, i) > 1 )
                 multi_file++;
             total += RSCache_ReferenceTableCompressed(ref, i);
         }
@@ -283,7 +283,7 @@ decode_effect(
     for( int i = 0; i < ref->id_count; i++ )
     {
         if( ref->ids[i] == id )
-            file_count = ref->archives[i].children.count;
+            file_count = RSCache_ReferenceTableChildCount(ref, i);
     }
     if( !tool_dat2_archive_bytes(c, TABLE_SOUND_EFFECTS, id, &bytes) )
     {

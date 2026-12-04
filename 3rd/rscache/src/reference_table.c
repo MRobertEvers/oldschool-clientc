@@ -12,14 +12,15 @@
 #define FLAG_SIZES RSCACHE_REFTABLE_FLAG_SIZES
 #define FLAG_HASH RSCACHE_REFTABLE_FLAG_HASH
 
-struct RSCache_ReferenceTable*
-RSCache_ReferenceTableNewDecode(
+/* The table decoded into the expanded form, which RSCache_ReferenceTableNewDecode
+ * then packs. */
+static struct RSCache_ReferenceTable*
+reftable_decode_expanded(
     char* data,
     int data_size)
 {
     struct RSCache_ReferenceTable* table = RSCACHE_MALLOC(sizeof(struct RSCache_ReferenceTable));
-    if( !table )
-        return NULL;
+    assert(table);
     memset(table, 0, sizeof(struct RSCache_ReferenceTable));
 
     struct RSCache_Buffer buffer = { .data = (uint8_t*)data, .position = 0, .size = (uint32_t)data_size };
@@ -42,12 +43,8 @@ RSCache_ReferenceTableNewDecode(
     else
         id_count = g2(&buffer);
 
-    int* ids = RSCACHE_MALLOC(id_count * sizeof(int));
-    if( !ids )
-    {
-        RSCACHE_FREE(table);
-        return NULL;
-    }
+    int* ids = RSCACHE_MALLOC((id_count > 0 ? (size_t)id_count : 1u) * sizeof(int));
+    assert(ids);
 
     table->ids = ids;
     table->id_count = id_count;
@@ -63,14 +60,8 @@ RSCache_ReferenceTableNewDecode(
     }
     max_id++;
 
-    table->archives = RSCACHE_MALLOC(max_id * sizeof(struct RSCache_ReferenceTableArchive));
-    if( !table->archives )
-    {
-        RSCACHE_FREE(ids);
-        RSCACHE_FREE(table);
-        return NULL;
-    }
-    memset(table->archives, 0, max_id * sizeof(struct RSCache_ReferenceTableArchive));
+    table->archives = RSCACHE_CALLOC(max_id > 0 ? (size_t)max_id : 1u, sizeof(struct RSCache_ReferenceTableArchive));
+    assert(table->archives);
     table->archive_count = max_id;
 
     /* Absent is the zero bit, so the holes need no pass of their own. */
@@ -132,9 +123,7 @@ RSCache_ReferenceTableNewDecode(
      * below could wrap and undersize the pool. */
     if( total_children > (uint64_t)buffer.size )
     {
-        RSCACHE_FREE(ids);
-        RSCACHE_FREE(table->archives);
-        RSCACHE_FREE(table);
+        RSCache_ReferenceTableFree(table);
         return NULL;
     }
 
@@ -259,6 +248,20 @@ RSCache_ReferenceTableNewDecode(
     return table;
 }
 
+struct RSCache_ReferenceTable*
+RSCache_ReferenceTableNewDecode(
+    char* data,
+    int data_size)
+{
+    struct RSCache_ReferenceTable* table = reftable_decode_expanded(data, data_size);
+
+    /* null-sentinel: a malformed table decodes to nothing */
+    if( !table )
+        return NULL;
+    RSCache_ReferenceTablePack(table);
+    return table;
+}
+
 uint32_t
 RSCache_ReferenceTableEncodeBound(const struct RSCache_ReferenceTable* table)
 {
@@ -275,7 +278,7 @@ RSCache_ReferenceTableEncodeBound(const struct RSCache_ReferenceTable* table)
     {
         int id = table->ids[i];
         if( id >= 0 && id < table->archive_count )
-            total += (uint32_t)table->archives[id].children.count * 8u;
+            total += (uint32_t)RSCache_ReferenceTableChildCount(table, id) * 8u;
     }
 
     return total;
@@ -291,7 +294,7 @@ RSCache_ReferenceTableEncode(
     assert(out);
     if( table->format < 5 || table->format > 7 )
         return 0;
-    if( !table->ids || !table->archives )
+    if( table->id_count > 0 && !table->ids )
         return 0;
 
     struct RSCache_Buffer buffer;
@@ -330,7 +333,7 @@ RSCache_ReferenceTableEncode(
     }
 
     for( int i = 0; i < table->id_count; i++ )
-        p4(&buffer, table->archives[table->ids[i]].crc);
+        p4(&buffer, RSCache_ReferenceTableCrc(table, table->ids[i]));
 
     if( (table->flags & FLAG_WHIRLPOOL) != 0 )
     {
@@ -355,18 +358,19 @@ RSCache_ReferenceTableEncode(
     }
 
     for( int i = 0; i < table->id_count; i++ )
-        p4(&buffer, table->archives[table->ids[i]].version);
+        p4(&buffer, RSCache_ReferenceTableVersion(table, table->ids[i]));
 
     for( int i = 0; i < table->id_count; i++ )
-        REFTABLE_PCOUNT(table->archives[table->ids[i]].children.count);
+        REFTABLE_PCOUNT(RSCache_ReferenceTableChildCount(table, table->ids[i]));
 
     for( int i = 0; i < table->id_count; i++ )
     {
         int id = table->ids[i];
         int child_previous = 0;
-        for( int j = 0; j < table->archives[id].children.count; j++ )
+        int child_count = RSCache_ReferenceTableChildCount(table, id);
+        for( int j = 0; j < child_count; j++ )
         {
-            int child_id = RSCache_ReferenceTableChildId(&table->archives[id], j);
+            int child_id = RSCache_ReferenceTableChildId(table, id, j);
             REFTABLE_PCOUNT(child_id - child_previous);
             child_previous = child_id;
         }
@@ -377,9 +381,9 @@ RSCache_ReferenceTableEncode(
         for( int i = 0; i < table->id_count; i++ )
         {
             int id = table->ids[i];
-            for( int j = 0; j < table->archives[id].children.count; j++ )
-                p4(&buffer,
-                   RSCache_ReferenceTableChildNameHash(&table->archives[id], j));
+            int child_count = RSCache_ReferenceTableChildCount(table, id);
+            for( int j = 0; j < child_count; j++ )
+                p4(&buffer, RSCache_ReferenceTableChildNameHash(table, id, j));
         }
     }
 
@@ -426,21 +430,6 @@ RSCache_ReferenceTableChildNameHashesPooled(
     return p >= base && p < end;
 }
 
-int
-RSCache_ReferenceTableChildId(
-    const struct RSCache_ReferenceTableArchive* archive,
-    int child_index)
-{
-    assert(archive);
-    assert(child_index >= 0);
-    assert(child_index < archive->children.count);
-
-    /* No array means an identity run, where the id is the index. */
-    if( !archive->children.files )
-        return child_index;
-    return archive->children.files[child_index].id;
-}
-
 const unsigned char*
 RSCache_ReferenceTableWhirlpool(
     const struct RSCache_ReferenceTable* table,
@@ -449,6 +438,13 @@ RSCache_ReferenceTableWhirlpool(
     assert(table);
     assert(archive_id >= 0);
 
+    if( table->packed )
+    {
+        if( !table->packed->whirlpools || !RSCache_ReferenceTableHasArchive(table, archive_id) )
+            return NULL;
+        return table->packed->whirlpools +
+               (size_t)RSCache_ReferenceTableRank(table, archive_id) * RSCACHE_REFTABLE_WHIRLPOOL_BYTES;
+    }
     /* "This archive has no digest" is an answer, not a bad argument: every
      * cache in this repo leaves the pool unallocated. */
     if( !table->whirlpools || archive_id >= table->whirlpool_count )
@@ -462,6 +458,7 @@ RSCache_ReferenceTableWhirlpoolSlot(
     int archive_id)
 {
     assert(table);
+    assert(!table->packed);
     assert(archive_id >= 0);
     assert(archive_id < table->archive_count);
 
@@ -480,23 +477,6 @@ RSCache_ReferenceTableWhirlpoolSlot(
     return table->whirlpools + (size_t)archive_id * RSCACHE_REFTABLE_WHIRLPOOL_BYTES;
 }
 
-bool
-RSCache_ReferenceTableHasArchive(
-    const struct RSCache_ReferenceTable* table,
-    int archive_id)
-{
-    assert(table);
-
-    /* Out of range is absent, not a bad argument: callers used to bounds-check
-     * and then read `.index`, and every one of them wanted the same answer for
-     * an id past the end. */
-    if( archive_id < 0 || archive_id >= table->archive_count )
-        return false;
-    if( !table->present || archive_id >= table->present_count )
-        return false;
-    return (table->present[archive_id >> 3] & (1u << (archive_id & 7))) != 0;
-}
-
 void
 RSCache_ReferenceTableSetHasArchive(
     struct RSCache_ReferenceTable* table,
@@ -504,6 +484,7 @@ RSCache_ReferenceTableSetHasArchive(
     bool present)
 {
     assert(table);
+    assert(!table->packed);
     assert(archive_id >= 0);
     assert(archive_id < table->archive_count);
 
@@ -534,6 +515,12 @@ RSCache_ReferenceTableIdentifier(
     assert(table);
     assert(archive_id >= 0);
 
+    if( table->packed )
+    {
+        if( !table->packed->identifiers || !RSCache_ReferenceTableHasArchive(table, archive_id) )
+            return 0;
+        return table->packed->identifiers[RSCache_ReferenceTableRank(table, archive_id)];
+    }
     /* Unnamed is an answer: a table without FLAG_IDENTIFIERS never had a hash
      * for any archive, and stored this zero for all of them. */
     if( !table->identifiers || archive_id >= table->identifier_count )
@@ -548,6 +535,7 @@ RSCache_ReferenceTableSetIdentifier(
     int identifier)
 {
     assert(table);
+    assert(!table->packed);
     assert(archive_id >= 0);
     assert(archive_id < table->archive_count);
 
@@ -572,6 +560,12 @@ RSCache_ReferenceTableCompressed(
     assert(table);
     assert(archive_id >= 0);
 
+    if( table->packed )
+    {
+        if( !table->packed->compressed || !RSCache_ReferenceTableHasArchive(table, archive_id) )
+            return 0;
+        return table->packed->compressed[RSCache_ReferenceTableRank(table, archive_id)];
+    }
     if( !table->compressed_sizes || archive_id >= table->size_count )
         return 0;
     return table->compressed_sizes[archive_id];
@@ -585,6 +579,12 @@ RSCache_ReferenceTableUncompressed(
     assert(table);
     assert(archive_id >= 0);
 
+    if( table->packed )
+    {
+        if( !table->packed->uncompressed || !RSCache_ReferenceTableHasArchive(table, archive_id) )
+            return 0;
+        return table->packed->uncompressed[RSCache_ReferenceTableRank(table, archive_id)];
+    }
     if( !table->uncompressed_sizes || archive_id >= table->size_count )
         return 0;
     return table->uncompressed_sizes[archive_id];
@@ -598,6 +598,7 @@ RSCache_ReferenceTableSetSizes(
     int uncompressed)
 {
     assert(table);
+    assert(!table->packed);
     assert(archive_id >= 0);
     assert(archive_id < table->archive_count);
 
@@ -620,32 +621,11 @@ RSCache_ReferenceTableSetSizes(
     table->uncompressed_sizes[archive_id] = uncompressed;
 }
 
-int
-RSCache_ReferenceTableChildNameHash(
-    const struct RSCache_ReferenceTableArchive* archive,
-    int child_index)
+/* Free the expanded form's arrays (not `ids`) and zero their fields. */
+static void
+reftable_free_expanded(struct RSCache_ReferenceTable* table)
 {
-    assert(archive);
-    assert(child_index >= 0);
-    assert(child_index < archive->children.count);
-
-    /* Absent means unnamed. Tables without FLAG_IDENTIFIERS never carried a
-     * hash for a child; they only ever stored the zero this returns. */
-    if( !archive->children.name_hashes )
-        return 0;
-    return archive->children.name_hashes[child_index];
-}
-
-void
-RSCache_ReferenceTableFree(struct RSCache_ReferenceTable* table)
-{
-    if( !table )
-        return;
-
-    if( table->ids )
-        RSCACHE_FREE(table->ids);
-
-    for( int i = 0; i < table->archive_count; i++ )
+    for( int i = 0; table->archives && i < table->archive_count; i++ )
     {
         /* A slice of a decode pool is not its own allocation; only an array a
          * tool replaced after decode (or a hand-built table's) is freed here.
@@ -665,9 +645,379 @@ RSCache_ReferenceTableFree(struct RSCache_ReferenceTable* table)
     RSCACHE_FREE(table->identifiers);
     RSCACHE_FREE(table->compressed_sizes);
     RSCACHE_FREE(table->uncompressed_sizes);
+    RSCACHE_FREE(table->archives);
+    table->archives = NULL;
+    table->id_capacity = 0;
+    table->archive_capacity = 0;
+    table->children_pool = NULL;
+    table->children_pool_count = 0;
+    table->children_name_hash_pool = NULL;
+    table->children_name_hash_pool_count = 0;
+    table->whirlpools = NULL;
+    table->whirlpool_count = 0;
+    table->present = NULL;
+    table->present_count = 0;
+    table->identifiers = NULL;
+    table->identifier_count = 0;
+    table->compressed_sizes = NULL;
+    table->uncompressed_sizes = NULL;
+    table->size_count = 0;
+}
 
-    if( table->archives )
-        RSCACHE_FREE(table->archives);
+void
+RSCache_ReferenceTableFree(struct RSCache_ReferenceTable* table)
+{
+    if( !table )
+        return;
 
+    if( table->packed )
+    {
+        /* `ids` lives in the block. */
+        RSCACHE_FREE(table->packed);
+        RSCACHE_FREE(table);
+        return;
+    }
+    RSCACHE_FREE(table->ids);
+    reftable_free_expanded(table);
     RSCACHE_FREE(table);
+}
+
+/* Bytes `count` items of `size` take in the block, rounded so the next array
+ * starts 8-aligned. */
+static size_t
+reftable_span(
+    size_t count,
+    size_t size)
+{
+    return (count * size + 7u) & ~(size_t)7u;
+}
+
+/* Whether the expanded archive's children are numbered 0,1,2,.. -- stored or
+ * not: an archive a tool gave an explicit 0..n-1 list packs as a run too. */
+static bool
+reftable_identity_run(const struct RSCache_ReferenceTableArchive* a)
+{
+    if( !a->children.files )
+        return true;
+    for( int j = 0; j < a->children.count; j++ )
+        if( a->children.files[j].id != j )
+            return false;
+    return true;
+}
+
+void
+RSCache_ReferenceTablePack(struct RSCache_ReferenceTable* table)
+{
+    struct RSCache_ReferenceTablePacked* p;
+    int const n = table ? table->id_count : 0;
+    int const slots = table ? table->archive_count : 0;
+    size_t const words = ((size_t)(slots > 0 ? slots : 0) + 63u) / 64u;
+    uint64_t total = 0;
+    uint64_t stored = 0;
+    uint32_t max_stored_id = 0;
+    bool all_single = true;
+    bool names;
+    bool sizes;
+    bool whirl;
+    size_t at;
+    size_t o_present, o_rank, o_ids, o_crc, o_version, o_child_start, o_stored_start, o_child_ids,
+        o_names, o_identifiers, o_compressed, o_uncompressed, o_whirl;
+    unsigned char* block;
+    uint64_t* present;
+    uint32_t* rank;
+    int* ids;
+    int32_t* crc;
+    int32_t* version;
+    uint32_t* child_start = NULL;
+    uint32_t* stored_start = NULL;
+    int32_t* name_hashes = NULL;
+    int32_t* identifiers = NULL;
+    int32_t* compressed = NULL;
+    int32_t* uncompressed = NULL;
+    unsigned char* whirlpools = NULL;
+
+    assert(table);
+    if( table->packed )
+        return;
+    assert(n >= 0);
+    assert(n == 0 || table->ids);
+    assert(n == 0 || table->archives);
+
+    names = (table->flags & FLAG_IDENTIFIERS) != 0;
+    sizes = (table->flags & FLAG_SIZES) != 0;
+    whirl = (table->flags & FLAG_WHIRLPOOL) != 0;
+
+    for( int i = 0; i < n; i++ )
+    {
+        const struct RSCache_ReferenceTableArchive* a;
+        int const id = table->ids[i];
+
+        /* Rank order is id order: the ids must be ascending and listed. */
+        assert(id >= 0);
+        assert(id < slots);
+        assert(i == 0 || table->ids[i - 1] < id);
+        assert(RSCache_ReferenceTableHasArchive(table, id));
+        a = &table->archives[id];
+        assert(a->children.count >= 0);
+        total += (uint64_t)a->children.count;
+        if( a->children.count != 1 )
+            all_single = false;
+        if( a->children.count > 0 && !reftable_identity_run(a) )
+        {
+            stored += (uint64_t)a->children.count;
+            for( int j = 0; j < a->children.count; j++ )
+            {
+                assert(a->children.files[j].id >= 0);
+                if( (uint32_t)a->children.files[j].id > max_stored_id )
+                    max_stored_id = (uint32_t)a->children.files[j].id;
+            }
+        }
+    }
+    /* Prefix sums are uint32: a table past that is far past any cache. */
+    assert(total <= UINT32_MAX);
+
+    at = reftable_span(1, sizeof(*p));
+    o_present = at;
+    at += reftable_span(words, sizeof(uint64_t));
+    o_rank = at;
+    at += reftable_span(words, sizeof(uint32_t));
+    o_ids = at;
+    at += reftable_span((size_t)n, sizeof(int));
+    o_crc = at;
+    at += reftable_span((size_t)n, sizeof(int32_t));
+    o_version = at;
+    at += reftable_span((size_t)n, sizeof(int32_t));
+    o_child_start = at;
+    if( !all_single )
+        at += reftable_span((size_t)n + 1u, sizeof(uint32_t));
+    o_stored_start = at;
+    if( stored > 0 )
+        at += reftable_span((size_t)n + 1u, sizeof(uint32_t));
+    o_child_ids = at;
+    at += reftable_span((size_t)stored, max_stored_id > 0xFFFFu ? sizeof(uint32_t) : sizeof(uint16_t));
+    o_names = at;
+    if( names )
+        at += reftable_span((size_t)total, sizeof(int32_t));
+    o_identifiers = at;
+    if( names )
+        at += reftable_span((size_t)n, sizeof(int32_t));
+    o_compressed = at;
+    if( sizes )
+        at += reftable_span((size_t)n, sizeof(int32_t));
+    o_uncompressed = at;
+    if( sizes )
+        at += reftable_span((size_t)n, sizeof(int32_t));
+    o_whirl = at;
+    if( whirl )
+        at += reftable_span((size_t)n, RSCACHE_REFTABLE_WHIRLPOOL_BYTES);
+    assert(at <= UINT32_MAX);
+
+    block = RSCACHE_CALLOC(1, at);
+    assert(block);
+    p = (struct RSCache_ReferenceTablePacked*)block;
+    present = (uint64_t*)(block + o_present);
+    rank = (uint32_t*)(block + o_rank);
+    ids = (int*)(block + o_ids);
+    crc = (int32_t*)(block + o_crc);
+    version = (int32_t*)(block + o_version);
+    if( !all_single )
+        child_start = (uint32_t*)(block + o_child_start);
+    if( stored > 0 )
+        stored_start = (uint32_t*)(block + o_stored_start);
+    if( names )
+    {
+        name_hashes = (int32_t*)(block + o_names);
+        identifiers = (int32_t*)(block + o_identifiers);
+    }
+    if( sizes )
+    {
+        compressed = (int32_t*)(block + o_compressed);
+        uncompressed = (int32_t*)(block + o_uncompressed);
+    }
+    if( whirl )
+        whirlpools = block + o_whirl;
+    p->child_ids_wide = max_stored_id > 0xFFFFu;
+
+    {
+        uint32_t child_at = 0;
+        uint32_t stored_at = 0;
+
+        for( int r = 0; r < n; r++ )
+        {
+            int const id = table->ids[r];
+            const struct RSCache_ReferenceTableArchive* a = &table->archives[id];
+            int const count = a->children.count;
+
+            ids[r] = id;
+            present[(size_t)id >> 6] |= ((uint64_t)1) << (id & 63);
+            crc[r] = a->crc;
+            version[r] = a->version;
+            if( child_start )
+                child_start[r] = child_at;
+            if( stored_start )
+                stored_start[r] = stored_at;
+            if( count > 0 && !reftable_identity_run(a) )
+            {
+                for( int j = 0; j < count; j++ )
+                {
+                    if( p->child_ids_wide )
+                        ((uint32_t*)(block + o_child_ids))[stored_at + (uint32_t)j] =
+                            (uint32_t)a->children.files[j].id;
+                    else
+                        ((uint16_t*)(block + o_child_ids))[stored_at + (uint32_t)j] =
+                            (uint16_t)a->children.files[j].id;
+                }
+                stored_at += (uint32_t)count;
+            }
+            if( name_hashes && a->children.name_hashes )
+                for( int j = 0; j < count; j++ )
+                    name_hashes[child_at + (uint32_t)j] = a->children.name_hashes[j];
+            child_at += (uint32_t)count;
+            if( identifiers )
+                identifiers[r] = RSCache_ReferenceTableIdentifier(table, id);
+            if( sizes )
+            {
+                compressed[r] = RSCache_ReferenceTableCompressed(table, id);
+                uncompressed[r] = RSCache_ReferenceTableUncompressed(table, id);
+            }
+            if( whirlpools )
+            {
+                const unsigned char* digest = RSCache_ReferenceTableWhirlpool(table, id);
+                if( digest )
+                    memcpy(whirlpools + (size_t)r * RSCACHE_REFTABLE_WHIRLPOOL_BYTES,
+                        digest, RSCACHE_REFTABLE_WHIRLPOOL_BYTES);
+            }
+        }
+        if( child_start )
+            child_start[n] = child_at;
+        if( stored_start )
+            stored_start[n] = stored_at;
+    }
+    {
+        uint32_t below = 0;
+        for( size_t w = 0; w < words; w++ )
+        {
+            rank[w] = below;
+            below += (uint32_t)rscache_reftable_popcount64(present[w]);
+        }
+        assert(below == (uint32_t)n);
+    }
+
+    p->present = present;
+    p->rank = rank;
+    p->crc = crc;
+    p->version = version;
+    p->child_start = child_start;
+    p->stored_start = stored_start;
+    p->child_ids = stored > 0 ? (const void*)(block + o_child_ids) : NULL;
+    p->name_hashes = name_hashes;
+    p->identifiers = identifiers;
+    p->compressed = compressed;
+    p->uncompressed = uncompressed;
+    p->whirlpools = whirlpools;
+    p->bytes = (uint32_t)at;
+
+    RSCACHE_FREE(table->ids);
+    reftable_free_expanded(table);
+    table->ids = ids;
+    table->packed = p;
+}
+
+void
+RSCache_ReferenceTableEdit(struct RSCache_ReferenceTable* table)
+{
+    struct RSCache_ReferenceTable e;
+    int const n = table ? table->id_count : 0;
+
+    assert(table);
+    if( !table->packed )
+        return;
+
+    /* Built beside the packed form, which answers every question until the
+     * swap at the end. Each archive's arrays are its own allocations: the
+     * writers replace and grow them one at a time. */
+    memset(&e, 0, sizeof(e));
+    e.flags = table->flags;
+    e.archive_count = table->archive_count;
+    e.archives = RSCACHE_CALLOC(e.archive_count > 0 ? (size_t)e.archive_count : 1u, sizeof(*e.archives));
+    assert(e.archives);
+    e.ids = RSCACHE_MALLOC((n > 0 ? (size_t)n : 1u) * sizeof(int));
+    assert(e.ids);
+    if( n > 0 )
+        memcpy(e.ids, table->ids, (size_t)n * sizeof(int));
+    if( e.archive_count > 0 )
+        RSCache_ReferenceTableSetHasArchive(&e, 0, false);
+
+    for( int r = 0; r < n; r++ )
+    {
+        int const id = table->ids[r];
+        struct RSCache_ReferenceTableArchive* a = &e.archives[id];
+        int const count = RSCache_ReferenceTableChildCount(table, id);
+        bool identity = true;
+
+        RSCache_ReferenceTableSetHasArchive(&e, id, true);
+        a->crc = RSCache_ReferenceTableCrc(table, id);
+        a->version = RSCache_ReferenceTableVersion(table, id);
+        a->children.count = count;
+        for( int j = 0; j < count && identity; j++ )
+            identity = RSCache_ReferenceTableChildId(table, id, j) == j;
+        if( count > 0 && !identity )
+        {
+            a->children.files = RSCACHE_MALLOC((size_t)count * sizeof(*a->children.files));
+            assert(a->children.files);
+            for( int j = 0; j < count; j++ )
+                a->children.files[j].id = RSCache_ReferenceTableChildId(table, id, j);
+        }
+        if( count > 0 && table->packed->name_hashes )
+        {
+            a->children.name_hashes = RSCACHE_MALLOC((size_t)count * sizeof(int));
+            assert(a->children.name_hashes);
+            for( int j = 0; j < count; j++ )
+                a->children.name_hashes[j] = RSCache_ReferenceTableChildNameHash(table, id, j);
+        }
+        if( table->packed->identifiers )
+            RSCache_ReferenceTableSetIdentifier(&e, id, RSCache_ReferenceTableIdentifier(table, id));
+        if( table->packed->compressed )
+            RSCache_ReferenceTableSetSizes(&e, id, RSCache_ReferenceTableCompressed(table, id),
+                RSCache_ReferenceTableUncompressed(table, id));
+        if( table->packed->whirlpools )
+            memcpy(RSCache_ReferenceTableWhirlpoolSlot(&e, id), RSCache_ReferenceTableWhirlpool(table, id),
+                RSCACHE_REFTABLE_WHIRLPOOL_BYTES);
+    }
+
+    RSCACHE_FREE(table->packed);
+    table->packed = NULL;
+    table->ids = e.ids;
+    table->archives = e.archives;
+    table->id_capacity = 0;
+    table->archive_capacity = 0;
+    table->whirlpools = e.whirlpools;
+    table->whirlpool_count = e.whirlpool_count;
+    table->present = e.present;
+    table->present_count = e.present_count;
+    table->identifiers = e.identifiers;
+    table->identifier_count = e.identifier_count;
+    table->compressed_sizes = e.compressed_sizes;
+    table->uncompressed_sizes = e.uncompressed_sizes;
+    table->size_count = e.size_count;
+}
+
+size_t
+RSCache_ReferenceTableBytes(const struct RSCache_ReferenceTable* table)
+{
+    size_t bytes;
+
+    assert(table);
+    bytes = sizeof(*table);
+    if( table->packed )
+        return bytes + table->packed->bytes;
+    bytes += (size_t)table->id_count * sizeof(int);
+    bytes += (size_t)table->archive_count * sizeof(struct RSCache_ReferenceTableArchive);
+    bytes += table->children_pool_count * sizeof(struct RSCache_ReferenceTableArchiveFile);
+    bytes += table->children_name_hash_pool_count * sizeof(int);
+    bytes += (size_t)table->identifier_count * sizeof(int);
+    bytes += (size_t)table->size_count * 2u * sizeof(int);
+    bytes += (size_t)table->whirlpool_count * RSCACHE_REFTABLE_WHIRLPOOL_BYTES;
+    bytes += ((size_t)table->present_count + 7u) / 8u;
+    return bytes;
 }

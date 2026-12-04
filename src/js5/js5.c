@@ -798,7 +798,7 @@ js5_group_listed(const struct Js5Archive* archive, int group)
 {
     return archive->reference && group >= 0 && group < archive->reference->archive_count &&
            RSCache_ReferenceTableHasArchive(archive->reference, group) &&
-           archive->reference->archives[group].children.count > 0;
+           RSCache_ReferenceTableChildCount(archive->reference, group) > 0;
 }
 
 static void
@@ -913,7 +913,7 @@ js5_decode_reference(
     {
         int group = table->ids[index];
         if( group < 0 || group > UINT16_MAX || group >= table->archive_count ||
-            !RSCache_ReferenceTableHasArchive(table, group) || table->archives[group].children.count < 0 )
+            !RSCache_ReferenceTableHasArchive(table, group) || RSCache_ReferenceTableChildCount(table, group) < 0 )
         {
             RSCache_ReferenceTableFree(table);
             return NULL;
@@ -944,7 +944,7 @@ js5_reference_apply(
     for( int index = 0; index < table->id_count; index++ )
     {
         int group = table->ids[index];
-        if( table->archives[group].children.count > 0 )
+        if( RSCache_ReferenceTableChildCount(table, group) > 0 )
         {
             states[group] = JS5_GROUP_MISSING;
             total++;
@@ -1046,12 +1046,11 @@ js5_validate_local_group(struct Js5Client* client, int archive_id, int group)
         return 0;
     }
 
-    const struct RSCache_ReferenceTableArchive* metadata = &archive->reference->archives[group];
     bool valid = RSCache_ArchiveRawValidate(
         data,
         size,
-        (uint32_t)metadata->crc,
-        (uint32_t)metadata->version,
+        (uint32_t)RSCache_ReferenceTableCrc(archive->reference, group),
+        (uint32_t)RSCache_ReferenceTableVersion(archive->reference, group),
         NULL);
     js5_release_storage_data(client, data);
     if( !valid )
@@ -1071,13 +1070,14 @@ js5_queue_group_request(
     bool demanded)
 {
     struct Js5Archive* archive = &client->archives[archive_id];
-    const struct RSCache_ReferenceTableArchive* metadata = &archive->reference->archives[group];
+    uint32_t const metadata_crc = (uint32_t)RSCache_ReferenceTableCrc(archive->reference, group);
+    uint32_t const metadata_version = (uint32_t)RSCache_ReferenceTableVersion(archive->reference, group);
     struct Js5Request* request =
         js5_request_find(client, ((uint32_t)archive_id << 16u) | (uint32_t)group);
     if( request )
     {
-        request->expected_crc = (uint32_t)metadata->crc;
-        request->expected_version = (uint32_t)metadata->version;
+        request->expected_crc = metadata_crc;
+        request->expected_version = metadata_version;
         request->demanded = request->demanded || demanded;
         if( priority == JS5_PRIORITY_URGENT && !js5_request_promote(client, request) )
             return NULL;
@@ -1091,8 +1091,8 @@ js5_queue_group_request(
             JS5_REQUEST_KIND_GROUP,
             archive_id,
             group,
-            (uint32_t)metadata->crc,
-            (uint32_t)metadata->version,
+            metadata_crc,
+            metadata_version,
             priority,
             demanded,
             false);
@@ -2334,12 +2334,10 @@ Js5ClientGroupMetadata(
         group < 0 ||
         !js5_group_listed(&client->archives[archive], group) )
         return false;
-    const struct RSCache_ReferenceTableArchive* metadata =
-        &client->archives[archive].reference->archives[group];
     if( crc )
-        *crc = (uint32_t)metadata->crc;
+        *crc = (uint32_t)RSCache_ReferenceTableCrc(client->archives[archive].reference, group);
     if( version )
-        *version = (uint32_t)metadata->version;
+        *version = (uint32_t)RSCache_ReferenceTableVersion(client->archives[archive].reference, group);
     if( ready )
         *ready = client->archives[archive].group_states[group] == JS5_GROUP_READY;
     return true;

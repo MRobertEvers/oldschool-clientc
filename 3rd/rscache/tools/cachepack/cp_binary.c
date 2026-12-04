@@ -311,7 +311,11 @@ cp_reference_ensure(struct CP_Ctx* ctx, int table_id)
 
     rt = ctx->cache.disk->tables[table_id];
     if( rt )
+    {
+        /* Every caller grows or rewrites it: the expanded form. */
+        RSCache_ReferenceTableEdit(rt);
         return rt;
+    }
 
     rt = calloc(1, sizeof(*rt));
     if( !rt )
@@ -557,7 +561,7 @@ cp_reference_sync(
     {
         children_differ = archive->children.count != file_count;
         for( int i = 0; !children_differ && i < file_count; i++ )
-            children_differ = RSCache_ReferenceTableChildId(archive, i) != file_ids[i];
+            children_differ = RSCache_ReferenceTableChildId(rt, archive_id, i) != file_ids[i];
     }
     if( archive->crc == crc && !children_differ )
         return 1;
@@ -916,18 +920,17 @@ cp_raw_groups_export(struct CP_Ctx* ctx)
          * `<base>.memberpack` exists to state (see cp_assets_import).
          */
         if( RSCache_ReferenceTableHasArchive(rt, archive_id) &&
-            rt->archives[archive_id].children.count > 0 )
+            RSCache_ReferenceTableChildCount(rt, archive_id) > 0 )
         {
-            const struct RSCache_ReferenceTableArchive* entry = &rt->archives[archive_id];
             struct LC_Pack members;
             char stem[1600];
 
             snprintf(stem, sizeof(stem), "%s/%s", dir, name);
             memset(&members, 0, sizeof(members));
             snprintf(members.type, sizeof(members.type), "record");
-            for( int c = 0; c < entry->children.count; c++ )
+            for( int c = 0; c < RSCache_ReferenceTableChildCount(rt, archive_id); c++ )
             {
-                int file_id = RSCache_ReferenceTableChildId(entry, c);
+                int file_id = RSCache_ReferenceTableChildId(rt, archive_id, c);
                 char filler[32];
                 snprintf(filler, sizeof(filler), "record_%d", file_id);
                 if( !lc_pack_set(&members, file_id, filler) )

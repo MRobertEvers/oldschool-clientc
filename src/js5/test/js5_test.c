@@ -819,6 +819,8 @@ main(int argc, char** argv)
         group_size = RSCache_ArchiveEncode(group_container, sizeof(group_container), payload,
                                            sizeof(payload), RSCACHE_ARCHIVE_COMPRESSION_NONE, NULL);
         CHECK(group_size > 0u);
+        /* A writer's change: the expanded form. */
+        RSCache_ReferenceTableEdit(table);
         table->archives[0].crc = (int)RSCache_Crc32Buffer(group_container, group_size);
         table->archives[0].version++;
         table->version++;

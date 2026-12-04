@@ -252,16 +252,14 @@ js5_server_validate_container(
     else
     {
         const struct RSCache_ReferenceTable* table;
-        const struct RSCache_ReferenceTableArchive* entry;
 
         if( archive >= RSCACHE_DAT2_DISK_TABLE_CAPACITY )
             return JS5_SERVER_CACHE_NOT_FOUND;
         table = cache->disk->tables[archive];
         if( !table || !RSCache_ReferenceTableHasArchive(table, (int)group) )
             return JS5_SERVER_CACHE_NOT_FOUND;
-        entry = &table->archives[group];
-        expected_crc = (uint32_t)entry->crc;
-        expected_version = (uint32_t)entry->version;
+        expected_crc = (uint32_t)RSCache_ReferenceTableCrc(table, (int)group);
+        expected_version = (uint32_t)RSCache_ReferenceTableVersion(table, (int)group);
     }
 
     if( RSCache_Crc32Buffer(container, container_size) != expected_crc )

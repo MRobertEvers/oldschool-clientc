@@ -1392,9 +1392,8 @@ RSCache_Dat2DiskArchiveInitMetadataFromTable(
     if( archive->archive_id < 0 || archive->archive_id >= table->archive_count ||
         !RSCache_ReferenceTableHasArchive(table, archive->archive_id) )
         return false;
-    struct RSCache_ReferenceTableArchive* archive_reference = &table->archives[archive->archive_id];
-    archive->revision = archive_reference->version;
-    archive->file_count = archive_reference->children.count;
+    archive->revision = RSCache_ReferenceTableVersion(table, archive->archive_id);
+    archive->file_count = RSCache_ReferenceTableChildCount(table, archive->archive_id);
 
     RSCACHE_FREE(archive->file_ids);
     archive->file_ids = NULL;
@@ -1403,7 +1402,7 @@ RSCache_Dat2DiskArchiveInitMetadataFromTable(
         archive->file_ids = RSCACHE_MALLOC((size_t)archive->file_count * sizeof(int));
         assert(archive->file_ids);
         for( int i = 0; i < archive->file_count; i++ )
-            archive->file_ids[i] = RSCache_ReferenceTableChildId(archive_reference, i);
+            archive->file_ids[i] = RSCache_ReferenceTableChildId(table, archive->archive_id, i);
     }
     return true;
 }

@@ -367,12 +367,15 @@ check_reftable_roundtrip(
         {
             RSCACHE_CHECK_EQ(decoded->ids[i], ids[i]);
 
-            struct RSCache_ReferenceTableArchive* want = &source.archives[ids[i]];
-            struct RSCache_ReferenceTableArchive* got = &decoded->archives[ids[i]];
+            int const id = ids[i];
+            int const want_count = RSCache_ReferenceTableChildCount(&source, id);
+            int const got_count = RSCache_ReferenceTableChildCount(decoded, id);
 
-            RSCACHE_CHECK_EQ(got->crc, want->crc);
-            RSCACHE_CHECK_EQ(got->version, want->version);
-            RSCACHE_CHECK_EQ(got->children.count, want->children.count);
+            RSCACHE_CHECK(decoded->packed != NULL);
+            RSCACHE_CHECK_EQ(RSCache_ReferenceTableCrc(decoded, id), RSCache_ReferenceTableCrc(&source, id));
+            RSCACHE_CHECK_EQ(
+                RSCache_ReferenceTableVersion(decoded, id), RSCache_ReferenceTableVersion(&source, id));
+            RSCACHE_CHECK_EQ(got_count, want_count);
 
             if( flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS )
                 RSCACHE_CHECK_EQ(
@@ -393,17 +396,17 @@ check_reftable_roundtrip(
                     RSCache_ReferenceTableWhirlpool(&source, ids[i]),
                     64);
 
-            for( int j = 0; j < want->children.count && j < got->children.count; j++ )
+            for( int j = 0; j < want_count && j < got_count; j++ )
             {
                 /* Through the accessor on both sides: a run that came out
                  * 0,1,2,... decodes with no array at all. */
                 RSCACHE_CHECK_EQ(
-                    RSCache_ReferenceTableChildId(got, j),
-                    RSCache_ReferenceTableChildId(want, j));
+                    RSCache_ReferenceTableChildId(decoded, id, j),
+                    RSCache_ReferenceTableChildId(&source, id, j));
                 if( flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS )
                     RSCACHE_CHECK_EQ(
-                        RSCache_ReferenceTableChildNameHash(got, j),
-                        RSCache_ReferenceTableChildNameHash(want, j));
+                        RSCache_ReferenceTableChildNameHash(decoded, id, j),
+                        RSCache_ReferenceTableChildNameHash(&source, id, j));
             }
         }
 
@@ -418,6 +421,21 @@ check_reftable_roundtrip(
             RSCACHE_CHECK_EQ(again_size, size);
             if( again_size == size )
                 RSCACHE_CHECK_BYTES_EQ(again, encoded, (int)size);
+            /* And through the writers' form and back: the expanded table, and
+             * the table packed again, both encode to the same bytes. */
+            for( int pass = 0; pass < 2; pass++ )
+            {
+                if( pass == 0 )
+                    RSCache_ReferenceTableEdit(decoded);
+                else
+                    RSCache_ReferenceTablePack(decoded);
+                RSCACHE_CHECK_EQ(decoded->packed != NULL, pass == 1);
+                memset(again, 0, rebound);
+                again_size = RSCache_ReferenceTableEncode(decoded, again, rebound);
+                RSCACHE_CHECK_EQ(again_size, size);
+                if( again_size == size )
+                    RSCACHE_CHECK_BYTES_EQ(again, encoded, (int)size);
+            }
             free(again);
         }
 
