@@ -7,9 +7,9 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
-#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "net/torirs_control.h"
+#include "telemetry/telemetry.h"
 
 /* Private to this unit, declared up front so definition order is free. */
 static void
@@ -101,16 +101,13 @@ App_RunClientScript(
     assert(request);
     if( torirs_env_net_debug() )
         TORIRS_LOG(
-            "runclientscript: script=%d argc=%d str_mask=0x%x long_mask=0x%x (held for tick fence)\n",
+            "runclientscript: script=%d argc=%d str_mask=0x%x long_mask=0x%x (held for tick "
+            "fence)\n",
             request->script_id,
             request->argc,
             (unsigned)request->str_mask,
             (unsigned)request->long_mask);
 
-    /* Held, not run — see `pending_clientscripts` in app.h for why, and
-     * `App_FlushPendingClientScripts` for where they go. A full hold grows: a
-     * script run anywhere else now would run out of wire order, ahead of the
-     * scripts held before it and the packets it was held behind (U8). */
     RS_ClientScriptQueue_Hold(
         &app->pending_clientscripts,
         request,
@@ -143,21 +140,28 @@ app_cs2_flush_settings_mirrors(struct App* app)
 
         if( !App_ControlOnline(app) )
         {
-            TORIRS_LOG("settings: %s %d = %d stays in this client: the session carries no "
-                       "ToriRS control frames\n",
-                       kind == RS_CS2_SETTINGS_MIRROR_VARP ? "varp" : "varbit", id, value);
+            TORIRS_LOG(
+                "settings: %s %d = %d stays in this client: the session carries no "
+                "ToriRS control frames\n",
+                kind == RS_CS2_SETTINGS_MIRROR_VARP ? "varp" : "varbit",
+                id,
+                value);
             continue;
         }
-        torirs_control_put_u32(payload, (uint32_t)(kind == RS_CS2_SETTINGS_MIRROR_VARP
-                                                       ? TORIRS_CONTROL_SETTINGS_VARP
-                                                       : TORIRS_CONTROL_SETTINGS_VARBIT));
+        torirs_control_put_u32(
+            payload,
+            (uint32_t)(kind == RS_CS2_SETTINGS_MIRROR_VARP ? TORIRS_CONTROL_SETTINGS_VARP
+                                                           : TORIRS_CONTROL_SETTINGS_VARBIT));
         torirs_control_put_u32(payload + 4, (uint32_t)id);
         torirs_control_put_u32(payload + 8, (uint32_t)value);
         App_SendControl(app, TORIRS_CONTROL_SETTINGS_VAR, payload, (int)sizeof(payload));
         sent = 1;
         if( ToriTelemetry_DebugEnv("TORIRS_SETTINGS_DEBUG") )
-            TORIRS_LOG("settings: mirror %s %d = %d -> server\n",
-                       kind == RS_CS2_SETTINGS_MIRROR_VARP ? "varp" : "varbit", id, value);
+            TORIRS_LOG(
+                "settings: mirror %s %d = %d -> server\n",
+                kind == RS_CS2_SETTINGS_MIRROR_VARP ? "varp" : "varbit",
+                id,
+                value);
     }
 
     return sent;
@@ -420,13 +424,21 @@ app_cs2_flush_notifications(struct App* app)
                 APP_NET_SEND(
                     app,
                     net_out_resume_countdialog_long(
-                        app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), send.long_value));
+                        app->net->rev,
+                        app->net->random_out,
+                        _nsbuf,
+                        sizeof(_nsbuf),
+                        send.long_value));
                 break;
             case RS_CS2_SOCIAL_SEND_RESUME_OBJDIALOG:
                 APP_NET_SEND(
                     app,
                     net_out_resume_objdialog(
-                        app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), send.values[0]));
+                        app->net->rev,
+                        app->net->random_out,
+                        _nsbuf,
+                        sizeof(_nsbuf),
+                        send.values[0]));
                 break;
             case RS_CS2_SOCIAL_SEND_OPPLAYER:
                 APP_NET_SEND(
@@ -534,13 +546,21 @@ app_cs2_flush_notifications(struct App* app)
                 APP_NET_SEND(
                     app,
                     net_out_clanchannel_full_request(
-                        app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), send.values[0]));
+                        app->net->rev,
+                        app->net->random_out,
+                        _nsbuf,
+                        sizeof(_nsbuf),
+                        send.values[0]));
                 break;
             case RS_CS2_SOCIAL_SEND_CLANSETTINGS_FULL_REQUEST:
                 APP_NET_SEND(
                     app,
                     net_out_clansettings_full_request(
-                        app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), send.values[0]));
+                        app->net->rev,
+                        app->net->random_out,
+                        _nsbuf,
+                        sizeof(_nsbuf),
+                        send.values[0]));
                 break;
             default:
                 break;
@@ -576,12 +596,25 @@ app_cs2_send_widget_op(
         APP_NET_SEND(
             app,
             net_out_if_button_obj_op(
-                app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), op_index, target, sub, obj_id));
+                app->net->rev,
+                app->net->random_out,
+                _nsbuf,
+                sizeof(_nsbuf),
+                op_index,
+                target,
+                sub,
+                obj_id));
     else
         APP_NET_SEND(
             app,
             net_out_if_button_op(
-                app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), op_index, target, sub));
+                app->net->rev,
+                app->net->random_out,
+                _nsbuf,
+                sizeof(_nsbuf),
+                op_index,
+                target,
+                sub));
     return 1;
 }
 

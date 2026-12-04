@@ -50,7 +50,9 @@ struct GridCell
     uint16_t content;
 };
 
-_Static_assert(sizeof(struct GridCell) == 6, "GridCell is the walk's 6-byte cell");
+_Static_assert(
+    sizeof(struct GridCell) == 6,
+    "GridCell is the walk's 6-byte cell");
 
 /*
  * GridCell.meta layout (uint16_t):
@@ -100,7 +102,8 @@ painters_tile_set_paintgrid_level(
 static inline uint8_t
 painters_tile_get_mesh_level(const struct GridCell* t)
 {
-    return (uint8_t)((t->meta & PAINTERS_TILE_META_MESH_LEVEL_MASK) >> PAINTERS_TILE_META_MESH_LEVEL_SHIFT);
+    return (uint8_t)((t->meta & PAINTERS_TILE_META_MESH_LEVEL_MASK) >>
+                     PAINTERS_TILE_META_MESH_LEVEL_SHIFT);
 }
 
 static inline void
@@ -150,7 +153,9 @@ struct GridContent
     int16_t scenery_head;
 };
 
-_Static_assert(sizeof(struct GridContent) == 18, "GridContent is 18 bytes");
+_Static_assert(
+    sizeof(struct GridContent) == 18,
+    "GridContent is 18 bytes");
 
 struct SceneGrid
 {
@@ -210,10 +215,12 @@ SceneGrid_Init(
     grid->levels = levels;
     grid->tile_count = width * height * levels;
     grid->width_recip = (uint32_t)((((uint64_t)1 << 32) + (uint64_t)width - 1u) / (uint64_t)width);
-    grid->height_recip = (uint32_t)((((uint64_t)1 << 32) + (uint64_t)height - 1u) / (uint64_t)height);
+    grid->height_recip =
+        (uint32_t)((((uint64_t)1 << 32) + (uint64_t)height - 1u) / (uint64_t)height);
     /* The reciprocal division's exactness bound, for the largest index. */
     assert((uint64_t)grid->tile_count * (uint64_t)width < ((uint64_t)1 << 32));
-    grid->cells = ToriMem_Calloc(ToriMem_Scene(), (size_t)grid->tile_count, sizeof(struct GridCell));
+    grid->cells =
+        ToriMem_Calloc(ToriMem_Scene(), (size_t)grid->tile_count, sizeof(struct GridCell));
     assert(grid->cells);
     grid->content_capacity = 256;
     grid->contents =
@@ -307,7 +314,9 @@ SceneGrid_ContentEnsure(
         if( grid->content_capacity > 0xFFFF )
             grid->content_capacity = 0xFFFF;
         grid->contents = ToriMem_Realloc(
-            ToriMem_Scene(), grid->contents, (size_t)grid->content_capacity * sizeof(struct GridContent));
+            ToriMem_Scene(),
+            grid->contents,
+            (size_t)grid->content_capacity * sizeof(struct GridContent));
         assert(grid->contents);
     }
     at = grid->content_count++;
@@ -316,9 +325,12 @@ SceneGrid_ContentEnsure(
         int const dynamic = at - grid->static_content_count;
         if( dynamic >= grid->dynamic_owner_capacity )
         {
-            grid->dynamic_owner_capacity = grid->dynamic_owner_capacity ? grid->dynamic_owner_capacity * 2 : 64;
+            grid->dynamic_owner_capacity =
+                grid->dynamic_owner_capacity ? grid->dynamic_owner_capacity * 2 : 64;
             grid->dynamic_owner = ToriMem_Realloc(
-                ToriMem_Scene(), grid->dynamic_owner, (size_t)grid->dynamic_owner_capacity * sizeof(int32_t));
+                ToriMem_Scene(),
+                grid->dynamic_owner,
+                (size_t)grid->dynamic_owner_capacity * sizeof(int32_t));
             assert(grid->dynamic_owner);
         }
         grid->dynamic_owner[dynamic] = idx;
@@ -349,8 +361,8 @@ SceneGrid_MarkStatic(struct SceneGrid* grid)
         fit = 0xFFFF;
     if( fit < grid->content_capacity )
     {
-        grid->contents =
-            ToriMem_Realloc(ToriMem_Scene(), grid->contents, (size_t)fit * sizeof(struct GridContent));
+        grid->contents = ToriMem_Realloc(
+            ToriMem_Scene(), grid->contents, (size_t)fit * sizeof(struct GridContent));
         assert(grid->contents);
         grid->content_capacity = fit;
     }
