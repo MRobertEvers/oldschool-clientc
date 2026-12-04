@@ -59,10 +59,9 @@ chrome_prims=16384      ; and its display list (made on its first prim); counts,
 cache_models=1536       ; what the game thread's cache provider keeps between builds:
 cache_sprites=1024      ;   decoded models, sprites, map squares (~250 KB each);
 cache_map_squares=32    ;   counts (CacheProviderBudgets *_keep)
-lowmem=0                ; 1 = the reference client's low-memory mode (Client.setLowMem):
-                        ;   textures at 64x64, no ground decoration that is neither
-                        ;   active nor forcedecor (ClientBuild.addLoc), and no sound
-                        ;   effects or music (the effects archive is not kept)
+lowmem=0                ; 1 = the reference client's low-memory mode (Client.setLowMem;
+                        ;   the rev-239 deob's client.field831): what it switches on is
+                        ;   this revision's [lowmem] row, required when this is 1
 debug=1                 ; 0 = no developer chrome at all: no dev overlay (frame-time and loc
                         ;   editor panels, the map editor's panels, the settings pickers), no
                         ;   debug side-apps; its buffers below must then be 0
@@ -82,6 +81,47 @@ the module exists, to size the heap. The page reads plain `[memory]` only, so th
 section takes no `@mobile` variant. A reservation is address space, not
 footprint; growth past it stays allowed. Below 256 MB the web reservation cannot
 go: the module's memory import asks for its link-time 256 MB at least.
+
+## [lowmem]: what the low-memory mode does, per revision
+
+`[memory] lowmem=1` is one switch; what it switches on is the revision's, so
+every rule is a key of `[lowmem]` and the client does exactly what the row
+says (`struct RevConfigLowmemItem`, resolved into `struct ToriRS_LowMem`,
+`src/engine/torirs_lowmem.h`). Required, every key, when `lowmem=1`
+(`RevConfigProfile_RequireLowmem` names the missing ones and aborts); every
+profile in this directory states it. `lowmem=0` is the default everywhere.
+
+The rules, with the reference lines they come from (2004: the 289 Java client,
+`jagex2/client/Client.java`, `ClientBuild.java`, `dash3d/World.java`,
+`dash3d/Pix3D.java`, and the 225 deob `deob/client.java`, `World.java`,
+`World3D.java`, `PlayerEntity.java`; Old School: the rev-239 deob,
+RuneLite 1.12.33, whose low-detail flag is `client.field831` with
+`class112.field1599` and `class393.field4926` its copies):
+
+| key | 2004 (rs225lc, rs245_2lc, rs289lc) | Old School (osrs*) |
+|---|---|---|
+| `texture_size` | 64: a 128 texture halved (Pix3D.unpackTextures 2345; 225 Pix3D 197) | 128: the TextureProvider is built at 128 whatever the mode (Statics 32188) |
+| `texture_anim` | 0: Client.textureRunAnims returns (5626; 225 client 3381) | 1: no reader of the flag |
+| `ground_untextured` | 1: a textured floor draws gouraud (World 928/947/1841; World3D 1895/1916/1982) | 1: class155 (lines 52, 82, 139) |
+| `ground_colour` | `table`: World.field330 / World3D.TEXTURE_HSL by texture id | `texture`: the texture definition's average (class117.method4328 -> class145.field2181) |
+| `ground_light_divisor` | 160: World.method93 `(127 - c) * (hsl & 0x7F) / 160` | 128: class112.method3919 `(hsl & 0x7F) * c >> 7` |
+| `ground_decor_keep` | `active,forcedecor`: ClientBuild.addLoc 500, checkLocations 231 | adds `blockwalk` (interact type 1) and `hidden_overlay` (an untextured 0xFF00FF overlay): class454.method10145 86..96, Statics 24992 |
+| `floor_high_detail` | `skip`: a 0x10 tile has no floor (ClientBuild 885) | `skip_unless_bridge`: kept when level 0 of the column is a bridge (rl4 664, Statics 31195) |
+| `loc_high_detail` | `skip`: ClientBuild.addLoc 480 | `keep`: class454 places every loc |
+| `build_level` | `current`: only tiles whose getVisBelowLevel is minusedlevel (ClientBuild 480/885), World.fillBaseLevel(minusedlevel), and a level change rebuilds behind "Loading - please wait." (Client.checkMinimap 5838; 225 client 10857) | `all`: every level; the scene's minimum plane is the lowest built (rl4 450/665, class103.field1442), no rebuild on a level change |
+| `full_build_squares` | `33_71,33_72,33_73`: their presence builds every level (Client.mapBuild 5913; 225 client 8949) | `none` |
+| `loc_change_other_level` | `ignore`: Client.locChangeUnchecked 7811; 225 client 7343 | `apply`: the test is there (Statics.method13799 32968) but the method clears the flag around it |
+| `unload_models` / `unload_models_keep_use` | 289 and the on-demand profile: `1` / `0x79` -- after a build every model whose model_index use has none of the item and tutorial-island bits is unloaded (Client.mapBuild 5961); 225 (no on-demand index): `0` | `0` |
+| `crowd_players` / `crowd_idle_anim` | `50` / `0`: past 50 other players an idle one (secondaryAnim == readyanim, no loc riding) is drawn unanimated with no spotanim (Client 5164, ClientPlayer 196/343; 225 client 2772, PlayerEntity 172/291) | `50` / `1`: no spotanim and no loc model, still animated (Statics 41399, class60 670/733) |
+| `sound`, `music` | `0`, `0`: no JagFX unpack, no wave queued, no song requested (Client 1775/2021/4709/7205/7217/7230) | `1`, `1` |
+| `stereo` | `1` (the mode does not touch it) | `0`: the PCM player opens with `!client.field831` channels (Statics 31764) |
+| `login_flag` | `1`: `p1(lowMem ? 1 : 0)` (Client 2968; 225 client 7133) | `1`: bit 0 of the client-settings byte (client.java 1349) |
+
+Not rules of the mode, though they look like ones: the 225 title flames run in
+low memory too (client.drawFlames has no test of it), and Pix3D's texel pool
+(20 slots of 64x64 or 128x128) and its lowmem textureRaster (the 64-texel
+addressing) follow from `texture_size` -- this client bakes every texture once
+at its size and its kernels address 64 or 128 per texture.
 
 ## Var names
 

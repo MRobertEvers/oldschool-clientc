@@ -367,6 +367,45 @@ push_field_from_ini_kv(
             push_field(vec, kind, value);
         return;
     }
+    if( strcmp(s_ini_item_type, "lowmem") == 0 )
+    {
+        static struct
+        {
+            char const* key;
+            enum RevConfigFieldKind kind;
+        } const k_lowmem_keys[] = {
+            { "texture_size", RCFIELD_LOWMEM_TEXTURE_SIZE },
+            { "texture_anim", RCFIELD_LOWMEM_TEXTURE_ANIM },
+            { "ground_untextured", RCFIELD_LOWMEM_GROUND_UNTEXTURED },
+            { "ground_colour", RCFIELD_LOWMEM_GROUND_COLOUR },
+            { "ground_colour_table", RCFIELD_LOWMEM_GROUND_COLOUR_TABLE },
+            { "ground_light_divisor", RCFIELD_LOWMEM_GROUND_LIGHT_DIVISOR },
+            { "ground_decor_keep", RCFIELD_LOWMEM_GROUND_DECOR_KEEP },
+            { "floor_high_detail", RCFIELD_LOWMEM_FLOOR_HIGH_DETAIL },
+            { "loc_high_detail", RCFIELD_LOWMEM_LOC_HIGH_DETAIL },
+            { "build_level", RCFIELD_LOWMEM_BUILD_LEVEL },
+            { "full_build_squares", RCFIELD_LOWMEM_FULL_BUILD_SQUARES },
+            { "loc_change_other_level", RCFIELD_LOWMEM_LOC_CHANGE_OTHER_LEVEL },
+            { "unload_models", RCFIELD_LOWMEM_UNLOAD_MODELS },
+            { "unload_models_keep_use", RCFIELD_LOWMEM_UNLOAD_MODELS_KEEP_USE },
+            { "crowd_players", RCFIELD_LOWMEM_CROWD_PLAYERS },
+            { "crowd_idle_anim", RCFIELD_LOWMEM_CROWD_IDLE_ANIM },
+            { "sound", RCFIELD_LOWMEM_SOUND },
+            { "music", RCFIELD_LOWMEM_MUSIC },
+            { "stereo", RCFIELD_LOWMEM_STEREO },
+            { "login_flag", RCFIELD_LOWMEM_LOGIN_FLAG },
+        };
+        for( size_t i = 0; i < sizeof(k_lowmem_keys) / sizeof(k_lowmem_keys[0]); i++ )
+        {
+            if( strcmp(key, k_lowmem_keys[i].key) == 0 )
+                kind = k_lowmem_keys[i].kind;
+        }
+        if( kind == RCFIELD_NONE )
+            TORIRS_ERR("revconfig: [lowmem] has no key '%s'\n", key);
+        else
+            push_field(vec, kind, value);
+        return;
+    }
     /* Section type comes from [type:name] header (e.g. component, layout, inv, sprite). */
     if( strcmp(key, "sprite") == 0 && strcmp(s_ini_item_type, "component") == 0 )
         kind = RCFIELD_UICOMPONENT_SPRITE;

@@ -44,6 +44,11 @@ struct RevConfigProfile
      *  required, and RevConfigProfile_RequireMemory is what says so.
      *  @see struct RevConfigMemoryItem */
     struct RevConfigMemoryItem memory;
+
+    /** `[lowmem]`, merged per key (later wins). Required, every key, when
+     *  memory.lowmem is 1: RevConfigProfile_RequireLowmem says so.
+     *  @see struct RevConfigLowmemItem */
+    struct RevConfigLowmemItem lowmem;
 };
 
 /** Seed the defaults: no feature stated, and the camera
@@ -88,6 +93,18 @@ RevConfigProfile_LoadSources(
  */
 void
 RevConfigProfile_RequireMemory(
+    struct RevConfigProfile const* profile,
+    char const* ui_ini,
+    char const* cache_ini);
+
+/**
+ * When the merged profile says `[memory] lowmem=1`, refuse to go on unless it
+ * also states every `[lowmem]` key: the mode does exactly what the revision's
+ * row says, and a missing rule has no default to fall back on. Names each
+ * missing key, then aborts, in every build. With lowmem=0 it checks nothing.
+ */
+void
+RevConfigProfile_RequireLowmem(
     struct RevConfigProfile const* profile,
     char const* ui_ini,
     char const* cache_ini);

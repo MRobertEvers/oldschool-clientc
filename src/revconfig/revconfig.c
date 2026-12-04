@@ -1026,6 +1026,46 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_MODEL_SCRATCH";
     case RCFIELD_MEMORY_WORKING_MAP:
         return "RCFIELD_MEMORY_WORKING_MAP";
+    case RCFIELD_LOWMEM_TEXTURE_SIZE:
+        return "RCFIELD_LOWMEM_TEXTURE_SIZE";
+    case RCFIELD_LOWMEM_TEXTURE_ANIM:
+        return "RCFIELD_LOWMEM_TEXTURE_ANIM";
+    case RCFIELD_LOWMEM_GROUND_UNTEXTURED:
+        return "RCFIELD_LOWMEM_GROUND_UNTEXTURED";
+    case RCFIELD_LOWMEM_GROUND_COLOUR:
+        return "RCFIELD_LOWMEM_GROUND_COLOUR";
+    case RCFIELD_LOWMEM_GROUND_COLOUR_TABLE:
+        return "RCFIELD_LOWMEM_GROUND_COLOUR_TABLE";
+    case RCFIELD_LOWMEM_GROUND_LIGHT_DIVISOR:
+        return "RCFIELD_LOWMEM_GROUND_LIGHT_DIVISOR";
+    case RCFIELD_LOWMEM_GROUND_DECOR_KEEP:
+        return "RCFIELD_LOWMEM_GROUND_DECOR_KEEP";
+    case RCFIELD_LOWMEM_FLOOR_HIGH_DETAIL:
+        return "RCFIELD_LOWMEM_FLOOR_HIGH_DETAIL";
+    case RCFIELD_LOWMEM_LOC_HIGH_DETAIL:
+        return "RCFIELD_LOWMEM_LOC_HIGH_DETAIL";
+    case RCFIELD_LOWMEM_BUILD_LEVEL:
+        return "RCFIELD_LOWMEM_BUILD_LEVEL";
+    case RCFIELD_LOWMEM_FULL_BUILD_SQUARES:
+        return "RCFIELD_LOWMEM_FULL_BUILD_SQUARES";
+    case RCFIELD_LOWMEM_LOC_CHANGE_OTHER_LEVEL:
+        return "RCFIELD_LOWMEM_LOC_CHANGE_OTHER_LEVEL";
+    case RCFIELD_LOWMEM_UNLOAD_MODELS:
+        return "RCFIELD_LOWMEM_UNLOAD_MODELS";
+    case RCFIELD_LOWMEM_UNLOAD_MODELS_KEEP_USE:
+        return "RCFIELD_LOWMEM_UNLOAD_MODELS_KEEP_USE";
+    case RCFIELD_LOWMEM_CROWD_PLAYERS:
+        return "RCFIELD_LOWMEM_CROWD_PLAYERS";
+    case RCFIELD_LOWMEM_CROWD_IDLE_ANIM:
+        return "RCFIELD_LOWMEM_CROWD_IDLE_ANIM";
+    case RCFIELD_LOWMEM_SOUND:
+        return "RCFIELD_LOWMEM_SOUND";
+    case RCFIELD_LOWMEM_MUSIC:
+        return "RCFIELD_LOWMEM_MUSIC";
+    case RCFIELD_LOWMEM_STEREO:
+        return "RCFIELD_LOWMEM_STEREO";
+    case RCFIELD_LOWMEM_LOGIN_FLAG:
+        return "RCFIELD_LOWMEM_LOGIN_FLAG";
     case RCFIELD_CAMERA_WHEEL_STEP:
         return "RCFIELD_CAMERA_WHEEL_STEP";
     case RCFIELD_CAMERA_ZOOM_CLOSEST:
@@ -1322,6 +1362,12 @@ revconfig_item_begin(
         item->kind = RCITEM_FRAME;
         /* As with the camera: the item carries only what the section said;
          * RevConfigProfile owns the defaults. */
+    }
+    else if( strcmp(type_value, "lowmem") == 0 )
+    {
+        item->kind = RCITEM_LOWMEM;
+        /* No defaults: an unstated key is what RevConfigProfile_RequireLowmem
+         * refuses once [memory] says lowmem=1. */
     }
     else if( strcmp(type_value, "memory") == 0 )
     {
@@ -2187,6 +2233,307 @@ memory_parse_count(
     return 1;
 }
 
+/* ---- [lowmem] (struct RevConfigLowmemItem) --------------------------------- */
+
+/* "0" or "1" into *out; anything else is a configuration error, said once. */
+static void
+lowmem_parse_bool(
+    char const* key,
+    char const* value,
+    int* out_value,
+    uint8_t* out_has)
+{
+    assert(key);
+    assert(value);
+    assert(out_value);
+    assert(out_has);
+    if( strcmp(value, "0") != 0 && strcmp(value, "1") != 0 )
+    {
+        TORIRS_ERR("revconfig: [lowmem] %s must be 0 or 1, got '%s'\n", key, value);
+        return;
+    }
+    *out_value = value[0] == '1';
+    *out_has = 1;
+}
+
+/* A decimal or 0x-hex integer in min..max. */
+static int
+lowmem_parse_int(
+    char const* key,
+    char const* value,
+    int min,
+    int max,
+    int* out_value)
+{
+    char* end = NULL;
+    long n;
+
+    assert(key);
+    assert(value);
+    assert(out_value);
+    n = strtol(value, &end, 0);
+    if( end == value || *end != '\0' || n < min || n > max )
+    {
+        TORIRS_ERR("revconfig: [lowmem] %s must be %d..%d, got '%s'\n", key, min, max, value);
+        return 0;
+    }
+    *out_value = (int)n;
+    return 1;
+}
+
+/* One of `names` (NULL-terminated) into *out as its index; 0 = no match. */
+static int
+lowmem_parse_word(
+    char const* key,
+    char const* value,
+    char const* const* names,
+    int* out_value)
+{
+    assert(key);
+    assert(value);
+    assert(names);
+    assert(out_value);
+    for( int i = 0; names[i]; i++ )
+    {
+        if( strcmp(value, names[i]) == 0 )
+        {
+            *out_value = i;
+            return 1;
+        }
+    }
+    TORIRS_ERR("revconfig: [lowmem] %s has no value '%s'\n", key, value);
+    return 0;
+}
+
+/* The next comma-separated token of *cursor into `out` (trimmed of spaces);
+ * 0 when the list is spent. */
+static int
+lowmem_next_token(
+    char const** cursor,
+    char* out,
+    size_t out_size)
+{
+    char const* p;
+    size_t n = 0;
+
+    assert(cursor);
+    assert(*cursor);
+    assert(out);
+    assert(out_size > 1);
+    p = *cursor;
+    while( *p == ' ' || *p == '\t' )
+        p++;
+    if( *p == '\0' )
+        return 0;
+    while( *p && *p != ',' )
+    {
+        if( *p != ' ' && *p != '\t' && n + 1 < out_size )
+            out[n++] = *p;
+        p++;
+    }
+    out[n] = '\0';
+    if( *p == ',' )
+        p++;
+    *cursor = p;
+    return 1;
+}
+
+static void
+revconfig_item_apply_lowmem_field(
+    struct RevConfigLowmemItem* lowmem,
+    enum RevConfigFieldKind kind,
+    const char* value)
+{
+    static char const* const k_ground_colour[] = { "-", "table", "texture", NULL };
+    static char const* const k_floor[] = { "keep", "skip", "skip_unless_bridge", NULL };
+    static char const* const k_keep_skip[] = { "keep", "skip", NULL };
+    static char const* const k_build_level[] = { "all", "current", NULL };
+    static char const* const k_loc_change[] = { "apply", "ignore", NULL };
+    char token[32];
+    char const* cursor;
+    int n;
+
+    assert(lowmem);
+    assert(value);
+
+    if( kind == RCFIELD_LOWMEM_TEXTURE_SIZE )
+    {
+        if( lowmem_parse_int("texture_size", value, 64, 128, &n) )
+        {
+            if( n != 64 && n != 128 )
+                TORIRS_ERR("revconfig: [lowmem] texture_size must be 64 or 128, got '%s'\n", value);
+            else
+            {
+                lowmem->texture_size = n;
+                lowmem->has_texture_size = 1;
+            }
+        }
+    }
+    else if( kind == RCFIELD_LOWMEM_TEXTURE_ANIM )
+        lowmem_parse_bool("texture_anim", value, &lowmem->texture_anim, &lowmem->has_texture_anim);
+    else if( kind == RCFIELD_LOWMEM_GROUND_UNTEXTURED )
+        lowmem_parse_bool(
+            "ground_untextured", value, &lowmem->ground_untextured, &lowmem->has_ground_untextured);
+    else if( kind == RCFIELD_LOWMEM_GROUND_COLOUR )
+    {
+        if( lowmem_parse_word("ground_colour", value, k_ground_colour, &n) && n > 0 )
+        {
+            lowmem->ground_colour = n;
+            lowmem->has_ground_colour = 1;
+        }
+    }
+    else if( kind == RCFIELD_LOWMEM_GROUND_COLOUR_TABLE )
+    {
+        /* A field holds 63 bytes, so a long table is stated over several
+         * lines of the one section, each appending (`none` empties it). */
+        if( strcmp(value, "none") == 0 )
+            lowmem->ground_colour_table_count = 0;
+        else
+        {
+            cursor = value;
+            while( lowmem_next_token(&cursor, token, sizeof(token)) )
+            {
+                if( lowmem->ground_colour_table_count >= REVCONFIG_LOWMEM_GROUND_TABLE_MAX )
+                {
+                    TORIRS_ERR("revconfig: [lowmem] ground_colour_table has more than %d entries\n",
+                        REVCONFIG_LOWMEM_GROUND_TABLE_MAX);
+                    return;
+                }
+                if( !lowmem_parse_int("ground_colour_table", token, 0, 65535, &n) )
+                    return;
+                lowmem->ground_colour_table[lowmem->ground_colour_table_count++] = (uint16_t)n;
+            }
+        }
+        lowmem->has_ground_colour_table = 1;
+    }
+    else if( kind == RCFIELD_LOWMEM_GROUND_LIGHT_DIVISOR )
+    {
+        if( lowmem_parse_int("ground_light_divisor", value, 1, 1024, &n) )
+        {
+            lowmem->ground_light_divisor = n;
+            lowmem->has_ground_light_divisor = 1;
+        }
+    }
+    else if( kind == RCFIELD_LOWMEM_GROUND_DECOR_KEEP )
+    {
+        int bits = 0;
+        if( strcmp(value, "all") == 0 )
+            bits = REVCONFIG_LOWMEM_DECOR_ALL;
+        else
+        {
+            cursor = value;
+            while( lowmem_next_token(&cursor, token, sizeof(token)) )
+            {
+                if( strcmp(token, "active") == 0 )
+                    bits |= REVCONFIG_LOWMEM_DECOR_ACTIVE;
+                else if( strcmp(token, "forcedecor") == 0 )
+                    bits |= REVCONFIG_LOWMEM_DECOR_FORCEDECOR;
+                else if( strcmp(token, "blockwalk") == 0 )
+                    bits |= REVCONFIG_LOWMEM_DECOR_BLOCKWALK;
+                else if( strcmp(token, "hidden_overlay") == 0 )
+                    bits |= REVCONFIG_LOWMEM_DECOR_HIDDEN_OVERLAY;
+                else
+                {
+                    TORIRS_ERR("revconfig: [lowmem] ground_decor_keep has no value '%s'\n", token);
+                    return;
+                }
+            }
+        }
+        lowmem->ground_decor_keep = bits;
+        lowmem->has_ground_decor_keep = 1;
+    }
+    else if( kind == RCFIELD_LOWMEM_FLOOR_HIGH_DETAIL )
+    {
+        if( lowmem_parse_word("floor_high_detail", value, k_floor, &n) )
+        {
+            lowmem->floor_high_detail = n;
+            lowmem->has_floor_high_detail = 1;
+        }
+    }
+    else if( kind == RCFIELD_LOWMEM_LOC_HIGH_DETAIL )
+    {
+        if( lowmem_parse_word("loc_high_detail", value, k_keep_skip, &n) )
+        {
+            lowmem->loc_high_detail_skip = n;
+            lowmem->has_loc_high_detail = 1;
+        }
+    }
+    else if( kind == RCFIELD_LOWMEM_BUILD_LEVEL )
+    {
+        if( lowmem_parse_word("build_level", value, k_build_level, &n) )
+        {
+            lowmem->build_current_level = n;
+            lowmem->has_build_level = 1;
+        }
+    }
+    else if( kind == RCFIELD_LOWMEM_FULL_BUILD_SQUARES )
+    {
+        lowmem->full_build_square_count = 0;
+        if( strcmp(value, "none") != 0 )
+        {
+            cursor = value;
+            while( lowmem_next_token(&cursor, token, sizeof(token)) )
+            {
+                int x = -1;
+                int z = -1;
+                char tail = 0;
+                if( sscanf(token, "%d_%d%c", &x, &z, &tail) != 2 || x < 0 || x > 255 || z < 0 ||
+                    z > 255 )
+                {
+                    TORIRS_ERR("revconfig: [lowmem] full_build_squares wants <x>_<z>, got '%s'\n", token);
+                    return;
+                }
+                if( lowmem->full_build_square_count >= REVCONFIG_LOWMEM_FULL_BUILD_SQUARES_MAX )
+                {
+                    TORIRS_ERR("revconfig: [lowmem] full_build_squares has more than %d squares\n",
+                        REVCONFIG_LOWMEM_FULL_BUILD_SQUARES_MAX);
+                    return;
+                }
+                lowmem->full_build_squares[lowmem->full_build_square_count++] =
+                    (uint16_t)((x << 8) | z);
+            }
+        }
+        lowmem->has_full_build_squares = 1;
+    }
+    else if( kind == RCFIELD_LOWMEM_LOC_CHANGE_OTHER_LEVEL )
+    {
+        if( lowmem_parse_word("loc_change_other_level", value, k_loc_change, &n) )
+        {
+            lowmem->loc_change_other_level_ignored = n;
+            lowmem->has_loc_change_other_level = 1;
+        }
+    }
+    else if( kind == RCFIELD_LOWMEM_UNLOAD_MODELS )
+        lowmem_parse_bool("unload_models", value, &lowmem->unload_models, &lowmem->has_unload_models);
+    else if( kind == RCFIELD_LOWMEM_UNLOAD_MODELS_KEEP_USE )
+    {
+        if( lowmem_parse_int("unload_models_keep_use", value, 0, 255, &n) )
+        {
+            lowmem->unload_models_keep_use = n;
+            lowmem->has_unload_models_keep_use = 1;
+        }
+    }
+    else if( kind == RCFIELD_LOWMEM_CROWD_PLAYERS )
+    {
+        if( lowmem_parse_int("crowd_players", value, 0, 2047, &n) )
+        {
+            lowmem->crowd_players = n;
+            lowmem->has_crowd_players = 1;
+        }
+    }
+    else if( kind == RCFIELD_LOWMEM_CROWD_IDLE_ANIM )
+        lowmem_parse_bool(
+            "crowd_idle_anim", value, &lowmem->crowd_idle_anim, &lowmem->has_crowd_idle_anim);
+    else if( kind == RCFIELD_LOWMEM_SOUND )
+        lowmem_parse_bool("sound", value, &lowmem->sound, &lowmem->has_sound);
+    else if( kind == RCFIELD_LOWMEM_MUSIC )
+        lowmem_parse_bool("music", value, &lowmem->music, &lowmem->has_music);
+    else if( kind == RCFIELD_LOWMEM_STEREO )
+        lowmem_parse_bool("stereo", value, &lowmem->stereo, &lowmem->has_stereo);
+    else if( kind == RCFIELD_LOWMEM_LOGIN_FLAG )
+        lowmem_parse_bool("login_flag", value, &lowmem->login_flag, &lowmem->has_login_flag);
+}
+
 static void
 revconfig_item_apply_memory_field(
     struct RevConfigMemoryItem* memory,
@@ -2699,6 +3046,9 @@ revconfig_item_apply_field(
         break;
     case RCITEM_MEMORY:
         revconfig_item_apply_memory_field(&item->u.memory, kind, value);
+        break;
+    case RCITEM_LOWMEM:
+        revconfig_item_apply_lowmem_field(&item->u.lowmem, kind, value);
         break;
     case RCITEM_HOTKEY:
         if( kind == RCFIELD_HOTKEY_COMPONENT )

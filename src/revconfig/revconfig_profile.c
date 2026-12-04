@@ -325,6 +325,193 @@ profile_merge_memory(
     }
 }
 
+static void
+profile_merge_lowmem(
+    struct RevConfigLowmemItem* dst,
+    struct RevConfigLowmemItem const* src)
+{
+    assert(dst);
+    assert(src);
+    if( src->has_texture_size )
+    {
+        dst->texture_size = src->texture_size;
+        dst->has_texture_size = 1;
+    }
+    if( src->has_texture_anim )
+    {
+        dst->texture_anim = src->texture_anim;
+        dst->has_texture_anim = 1;
+    }
+    if( src->has_ground_untextured )
+    {
+        dst->ground_untextured = src->ground_untextured;
+        dst->has_ground_untextured = 1;
+    }
+    if( src->has_ground_colour )
+    {
+        dst->ground_colour = src->ground_colour;
+        dst->has_ground_colour = 1;
+    }
+    if( src->has_ground_light_divisor )
+    {
+        dst->ground_light_divisor = src->ground_light_divisor;
+        dst->has_ground_light_divisor = 1;
+    }
+    if( src->has_ground_decor_keep )
+    {
+        dst->ground_decor_keep = src->ground_decor_keep;
+        dst->has_ground_decor_keep = 1;
+    }
+    if( src->has_floor_high_detail )
+    {
+        dst->floor_high_detail = src->floor_high_detail;
+        dst->has_floor_high_detail = 1;
+    }
+    if( src->has_loc_high_detail )
+    {
+        dst->loc_high_detail_skip = src->loc_high_detail_skip;
+        dst->has_loc_high_detail = 1;
+    }
+    if( src->has_build_level )
+    {
+        dst->build_current_level = src->build_current_level;
+        dst->has_build_level = 1;
+    }
+    if( src->has_loc_change_other_level )
+    {
+        dst->loc_change_other_level_ignored = src->loc_change_other_level_ignored;
+        dst->has_loc_change_other_level = 1;
+    }
+    if( src->has_unload_models )
+    {
+        dst->unload_models = src->unload_models;
+        dst->has_unload_models = 1;
+    }
+    if( src->has_unload_models_keep_use )
+    {
+        dst->unload_models_keep_use = src->unload_models_keep_use;
+        dst->has_unload_models_keep_use = 1;
+    }
+    if( src->has_crowd_players )
+    {
+        dst->crowd_players = src->crowd_players;
+        dst->has_crowd_players = 1;
+    }
+    if( src->has_crowd_idle_anim )
+    {
+        dst->crowd_idle_anim = src->crowd_idle_anim;
+        dst->has_crowd_idle_anim = 1;
+    }
+    if( src->has_sound )
+    {
+        dst->sound = src->sound;
+        dst->has_sound = 1;
+    }
+    if( src->has_music )
+    {
+        dst->music = src->music;
+        dst->has_music = 1;
+    }
+    if( src->has_stereo )
+    {
+        dst->stereo = src->stereo;
+        dst->has_stereo = 1;
+    }
+    if( src->has_login_flag )
+    {
+        dst->login_flag = src->login_flag;
+        dst->has_login_flag = 1;
+    }
+    if( src->has_ground_colour_table )
+    {
+        dst->ground_colour_table_count = src->ground_colour_table_count;
+        memcpy(dst->ground_colour_table, src->ground_colour_table, sizeof(dst->ground_colour_table));
+        dst->has_ground_colour_table = 1;
+    }
+    if( src->has_full_build_squares )
+    {
+        dst->full_build_square_count = src->full_build_square_count;
+        memcpy(dst->full_build_squares, src->full_build_squares, sizeof(dst->full_build_squares));
+        dst->has_full_build_squares = 1;
+    }
+}
+
+void
+RevConfigProfile_RequireLowmem(
+    struct RevConfigProfile const* profile,
+    char const* ui_ini,
+    char const* cache_ini)
+{
+    struct RevConfigLowmemItem const* lowmem;
+    char const* missing[24];
+    int count = 0;
+
+    assert(profile);
+    if( !profile->memory.lowmem )
+        return;
+    lowmem = &profile->lowmem;
+    if( !lowmem->has_texture_size )
+        missing[count++] = "texture_size";
+    if( !lowmem->has_texture_anim )
+        missing[count++] = "texture_anim";
+    if( !lowmem->has_ground_untextured )
+        missing[count++] = "ground_untextured";
+    if( !lowmem->has_ground_colour )
+        missing[count++] = "ground_colour";
+    if( !lowmem->has_ground_light_divisor )
+        missing[count++] = "ground_light_divisor";
+    if( !lowmem->has_ground_decor_keep )
+        missing[count++] = "ground_decor_keep";
+    if( !lowmem->has_floor_high_detail )
+        missing[count++] = "floor_high_detail";
+    if( !lowmem->has_loc_high_detail )
+        missing[count++] = "loc_high_detail";
+    if( !lowmem->has_build_level )
+        missing[count++] = "build_level";
+    if( !lowmem->has_loc_change_other_level )
+        missing[count++] = "loc_change_other_level";
+    if( !lowmem->has_unload_models )
+        missing[count++] = "unload_models";
+    if( !lowmem->has_unload_models_keep_use )
+        missing[count++] = "unload_models_keep_use";
+    if( !lowmem->has_crowd_players )
+        missing[count++] = "crowd_players";
+    if( !lowmem->has_crowd_idle_anim )
+        missing[count++] = "crowd_idle_anim";
+    if( !lowmem->has_sound )
+        missing[count++] = "sound";
+    if( !lowmem->has_music )
+        missing[count++] = "music";
+    if( !lowmem->has_stereo )
+        missing[count++] = "stereo";
+    if( !lowmem->has_login_flag )
+        missing[count++] = "login_flag";
+    if( !lowmem->has_ground_colour_table )
+        missing[count++] = "ground_colour_table";
+    if( !lowmem->has_full_build_squares )
+        missing[count++] = "full_build_squares";
+    if( count == 0 )
+    {
+        /* A table colour source with no table is a row that cannot be read. */
+        if( lowmem->ground_untextured &&
+            lowmem->ground_colour == REVCONFIG_LOWMEM_GROUND_COLOUR_TABLE &&
+            lowmem->ground_colour_table_count == 0 )
+        {
+            TORIRS_ERR("revconfig: [lowmem] ground_colour=table but ground_colour_table=none\n");
+            abort();
+        }
+        return;
+    }
+    for( int i = 0; i < count; i++ )
+        TORIRS_ERR("revconfig: [lowmem] %s= is not stated\n", missing[i]);
+    TORIRS_ERR("revconfig: [memory] lowmem=1 switches on what the revision's [lowmem] row states, "
+        "and every key is required (the cache INI, %s; the ui INI, %s; or the manifest's "
+        "[revconfig:lowmem]) -- see revconfig/README.md\n",
+        cache_ini && cache_ini[0] ? cache_ini : "(none)",
+        ui_ini && ui_ini[0] ? ui_ini : "(none)");
+    abort();
+}
+
 void
 RevConfigProfile_RequireMemory(
     struct RevConfigProfile const* profile,
@@ -419,6 +606,8 @@ RevConfigProfile_AddItems(
             profile_merge_camera(&profile->camera, &item->u.camera);
         else if( item->kind == RCITEM_MEMORY )
             profile_merge_memory(&profile->memory, &item->u.memory);
+        else if( item->kind == RCITEM_LOWMEM )
+            profile_merge_lowmem(&profile->lowmem, &item->u.lowmem);
         else if( item->kind == RCITEM_FRAME )
         {
             if( item->u.frame.has_cap_fps )
