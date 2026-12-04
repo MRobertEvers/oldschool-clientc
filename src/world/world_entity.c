@@ -86,10 +86,12 @@ World_EntityListInit(struct World_EntityList* list)
     assert(list);
     memset(list, 0, sizeof(*list));
     World_EntityPoolInit(&list->scenery, (int)sizeof(struct WorldEntity_Scenery));
-    World_EntityPoolInit(&list->player, (int)sizeof(struct WorldEntity_Player));
-    World_EntityPoolInit(&list->npc, (int)sizeof(struct WorldEntity_NPC));
-    World_EntityPoolInit(&list->projectile, (int)sizeof(struct WorldEntity_Projectile));
-    World_EntityPoolInit(&list->spotanim, (int)sizeof(struct WorldEntity_Spotanim));
+    /* The movers: a scene holds tens of them, a crowd a few hundred, and
+     * graphics and projectiles come and go in ones. Pages of 8 and 16. */
+    World_EntityPoolInitSmall(&list->player, (int)sizeof(struct WorldEntity_Player), 3);
+    World_EntityPoolInitSmall(&list->npc, (int)sizeof(struct WorldEntity_NPC), 4);
+    World_EntityPoolInitSmall(&list->projectile, (int)sizeof(struct WorldEntity_Projectile), 3);
+    World_EntityPoolInitSmall(&list->spotanim, (int)sizeof(struct WorldEntity_Spotanim), 4);
     World_EntityPoolInit(
         &list->plugin_object, (int)sizeof(struct WorldEntity_PluginObject));
     World_EntityPoolInit(&list->obj_stack, (int)sizeof(struct WorldEntity_ObjStack));

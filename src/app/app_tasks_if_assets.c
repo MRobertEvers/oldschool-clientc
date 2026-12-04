@@ -471,6 +471,7 @@ if_model_copy_custom(
     struct UIIfHead const* head)
 {
     struct WorldEntity_NPC const* npc = NULL;
+    struct WorldNpcOverride const* custom;
     int idx = -1;
 
     task->custom_serial = head->custom_serial;
@@ -478,18 +479,20 @@ if_model_copy_custom(
         return;
     if( app->world && RS_EntitySync_FindNpc(&app->esync, head->custom_npc_slot, &idx, NULL) )
         npc = World_EntityPoolGet(&app->world->entities.npc, idx);
-    if( !npc || npc->spawn_serial != head->custom_npc_spawn_serial || !npc->head_custom.active ||
-        npc->head_custom.serial != head->custom_serial )
+    if( !npc || npc->spawn_serial != head->custom_npc_spawn_serial )
+        return;
+    custom = World_NpcHeadCustom(app->world, npc);
+    if( !custom->active || custom->serial != head->custom_serial )
         return;
     task->custom_found = 1;
-    task->custom_models_sent = npc->head_custom.models_sent;
-    task->custom_model_count = npc->head_custom.model_count;
-    task->custom_models = if_model_ints(npc->head_custom.models, npc->head_custom.model_count);
-    task->custom_recolour_count = npc->head_custom.recolour_count;
-    task->custom_recolours = if_model_ints(npc->head_custom.recolours, npc->head_custom.recolour_count);
-    task->custom_retexture_count = npc->head_custom.retexture_count;
-    task->custom_retextures = if_model_ints(npc->head_custom.retextures, npc->head_custom.retexture_count);
-    task->custom_recolour_all = npc->head_custom.has_recolour_all ? World_NpcOverrideRecolourAll(&npc->head_custom)
+    task->custom_models_sent = custom->models_sent;
+    task->custom_model_count = custom->model_count;
+    task->custom_models = if_model_ints(custom->models, custom->model_count);
+    task->custom_recolour_count = custom->recolour_count;
+    task->custom_recolours = if_model_ints(custom->recolours, custom->recolour_count);
+    task->custom_retexture_count = custom->retexture_count;
+    task->custom_retextures = if_model_ints(custom->retextures, custom->retexture_count);
+    task->custom_recolour_all = custom->has_recolour_all ? World_NpcOverrideRecolourAll(custom)
                                                                   : UITREE_NPC_HEAD_RECOLOUR_ALL_TYPE;
 }
 

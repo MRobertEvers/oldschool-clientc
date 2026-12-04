@@ -215,8 +215,8 @@ app_plugin_fill_player(
      * the knowledge that it IS a sentinel stays in jbase37.h where it is
      * written.
      */
-    if( !Base37_IsInvalidName(player->name) )
-        snprintf(out->name, sizeof(out->name), "%s", player->name);
+    if( !Base37_IsInvalidName(World_PlayerName(app->world, player)) )
+        snprintf(out->name, sizeof(out->name), "%s", World_PlayerName(app->world, player));
 }
 
 void
@@ -292,7 +292,7 @@ app_plugin_fill_npc_for_world(
 
     /* The name was copied onto the entity at spawn/retype; there is no cache
      * fetch here, the same way the minimenu builder does not do one. */
-    snprintf(out->name, sizeof(out->name), "%s", npc->name);
+    snprintf(out->name, sizeof(out->name), "%s", npc->labels->name);
 }
 
 void
@@ -1007,7 +1007,7 @@ app_plugin_highlights_rebuild_pools(
                     proto.overhead_height = app_plugin_element_height(app, npc->element_id);
                     proto.fine_x = (int)npc->draw_position.x;
                     proto.fine_z = (int)npc->draw_position.z;
-                    snprintf(proto.name, sizeof(proto.name), "%s", npc->name);
+                    snprintf(proto.name, sizeof(proto.name), "%s", npc->labels->name);
                     proto.tile_x = tile_x;
                     proto.tile_z = tile_z;
                     proto.level = npc->grid_position.level;
@@ -1022,7 +1022,7 @@ app_plugin_highlights_rebuild_pools(
             /* ...and by right-click NAME, which is the OP GROUP kind. */
             {
                 int const group =
-                    has_opgroup ? app_plugin_opgroup_group(hl, npc->name) : -1;
+                    has_opgroup ? app_plugin_opgroup_group(hl, npc->labels->name) : -1;
                 if( group >= 0 &&
                     app_plugin_highlight_begin(app, RS_HIGHLIGHT_OPGROUP, group, &proto) )
                 {
@@ -1031,7 +1031,7 @@ app_plugin_highlights_rebuild_pools(
                     proto.overhead_height = app_plugin_element_height(app, npc->element_id);
                     proto.fine_x = (int)npc->draw_position.x;
                     proto.fine_z = (int)npc->draw_position.z;
-                    snprintf(proto.name, sizeof(proto.name), "%s", npc->name);
+                    snprintf(proto.name, sizeof(proto.name), "%s", npc->labels->name);
                     proto.tile_x = tile_x;
                     proto.tile_z = tile_z;
                     proto.level = npc->grid_position.level;
@@ -1064,7 +1064,7 @@ app_plugin_highlights_rebuild_pools(
             for( int i = 0; i < hl->named_count; i++ )
             {
                 struct RS_HighlightNamedMember const* m = &hl->named[i];
-                if( m->kind != RS_HIGHLIGHT_PLAYER || strcmp(m->name, player->name) != 0 )
+                if( m->kind != RS_HIGHLIGHT_PLAYER || strcmp(m->name, World_PlayerName(app->world, player)) != 0 )
                     continue;
                 if( !app_plugin_highlight_begin(app, RS_HIGHLIGHT_PLAYER, m->group, &proto) )
                     continue;
@@ -1073,7 +1073,7 @@ app_plugin_highlights_rebuild_pools(
                 proto.overhead_height = app_plugin_element_height(app, player->element_id);
                 proto.fine_x = (int)player->draw_position.x;
                 proto.fine_z = (int)player->draw_position.z;
-                snprintf(proto.name, sizeof(proto.name), "%s", player->name);
+                snprintf(proto.name, sizeof(proto.name), "%s", World_PlayerName(app->world, player));
                 proto.tile_x = app->world->_base_tile_x + player->grid_position.x;
                 proto.tile_z = app->world->_base_tile_z + player->grid_position.z;
                 proto.level = player->grid_position.level;

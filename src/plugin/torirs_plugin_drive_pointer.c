@@ -1454,7 +1454,7 @@ DrivePointer_OpAvailable(
         if( !npc )
             return DRIVE_NOT_FOUND;
         *out_available =
-            (npc->visible_ops & (1u << slot)) != 0 && npc->actions[slot].name[0] != '\0';
+            (npc->visible_ops & (1u << slot)) != 0 && npc->labels->actions[slot].name[0] != '\0';
         return DRIVE_OK;
     }
     if( kind == DRIVE_PICK_LOC )

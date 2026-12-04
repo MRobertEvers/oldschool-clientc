@@ -138,7 +138,7 @@ test_pathing_helpers(void)
     TEST_ASSERT(draw.x == 3 * 128 + 64 && draw.z == 4 * 128 + 64, "draw to tile");
 
     int dvals[WORLD_ENTITY_DAMAGE_SLOTS] = { 0 };
-    int dtypes[WORLD_ENTITY_DAMAGE_SLOTS] = { 0 };
+    int16_t dtypes[WORLD_ENTITY_DAMAGE_SLOTS] = { 0 };
     int dstarts[WORLD_ENTITY_DAMAGE_SLOTS] = { 0 };
     int dcycles[WORLD_ENTITY_DAMAGE_SLOTS] = { 0 };
 #define ADD_HITMARK(cyc, type, val, delay, lim)                                                    \
@@ -250,8 +250,111 @@ test_registry(void)
         World_EntityRegistryFindConst(&reg, WORLD_ENTITY_ID(WORLD_ENTITY_KIND_NPC, 39)) != NULL,
         "find const");
 
+    /* A removal moves the last record into its hole: both still found, the
+     * removed one not. */
+    {
+        int const first = WORLD_ENTITY_ID(WORLD_ENTITY_KIND_NPC, 0);
+        int const last = WORLD_ENTITY_ID(WORLD_ENTITY_KIND_NPC, 39);
+        int const count = reg.count;
+
+        World_EntityRegistryRemove(&reg, first);
+        TEST_ASSERT(reg.count == count - 1, "a removal drops one record");
+        TEST_ASSERT(World_EntityRegistryFind(&reg, first) == NULL, "the removed id is gone");
+        rec = World_EntityRegistryFind(&reg, last);
+        TEST_ASSERT(rec && rec->element_id == 39 && rec->world_index == 39, "the moved record is found");
+        World_EntityRegistryRemove(&reg, first);
+        TEST_ASSERT(reg.count == count - 1, "removing a missing id is nothing");
+        TEST_ASSERT(World_EntityRegistryFind(&reg, WORLD_ENTITY_ID(WORLD_ENTITY_KIND_NPC, 5000)) == NULL,
+            "a slot past the table is a miss");
+    }
+
     World_EntityRegistryFree(&reg);
     World_EntityRegistryFree(&reg);
+}
+
+void
+test_mover_text(void)
+{
+    struct MoverText text = { 0 };
+    uint16_t a;
+    uint16_t b;
+    uint16_t c;
+    char long_text[200];
+
+    printf("TEST: mover text\n");
+
+    TEST_ASSERT(MoverText_Get(&text, MOVER_TEXT_NONE)[0] == '\0', "none reads as empty");
+    TEST_ASSERT(MoverText_Put(&text, MOVER_TEXT_NONE, "", 31) == MOVER_TEXT_NONE, "empty is none");
+    a = MoverText_Put(&text, MOVER_TEXT_NONE, "Zezima", 31);
+    b = MoverText_Put(&text, MOVER_TEXT_NONE, "a line of chat that is longer than thirty-one bytes", 99);
+    TEST_ASSERT(strcmp(MoverText_Get(&text, a), "Zezima") == 0, "a short string reads back");
+    TEST_ASSERT(strcmp(MoverText_Get(&text, b), "a line of chat that is longer than thirty-one bytes") == 0,
+        "a longer one in a bigger slot");
+    TEST_ASSERT(MoverText_LiveCount(&text) == 2, "two live");
+    memset(long_text, 'x', sizeof(long_text) - 1);
+    long_text[sizeof(long_text) - 1] = '\0';
+    c = MoverText_Put(&text, MOVER_TEXT_NONE, long_text, 31);
+    TEST_ASSERT(strlen(MoverText_Get(&text, c)) == 31, "kept to its field's length");
+    MoverText_Drop(&text, a);
+    TEST_ASSERT(MoverText_LiveCount(&text) == 2, "a drop gives one back");
+    a = MoverText_Put(&text, c, "Bob", 31);
+    TEST_ASSERT(strcmp(MoverText_Get(&text, a), "Bob") == 0, "a replace reads the new string");
+    TEST_ASSERT(MoverText_LiveCount(&text) == 2, "and gave the old one back");
+
+    {
+        struct WorldMoverLabels goblin = { .name = "Goblin" };
+        struct WorldMoverLabels guard = { .name = "Guard" };
+        uint16_t g1;
+        uint16_t g2;
+        uint16_t g3;
+
+        snprintf(goblin.actions[1].name, sizeof(goblin.actions[1].name), "Attack");
+        g1 = MoverText_InternLabels(&text, &goblin);
+        g2 = MoverText_InternLabels(&text, &guard);
+        g3 = MoverText_InternLabels(&text, &goblin);
+        TEST_ASSERT(g1 != MOVER_TEXT_NONE && g1 == g3, "equal label sets share one entry");
+        TEST_ASSERT(g1 != g2, "different ones do not");
+        TEST_ASSERT(strcmp(MoverText_Labels(&text, g1)->actions[1].name, "Attack") == 0, "the options read back");
+        TEST_ASSERT(MoverText_Labels(&text, MOVER_TEXT_NONE)->name[0] == '\0', "none is an empty set");
+    }
+    MoverText_Free(&text);
+    TEST_ASSERT(MoverText_LiveCount(&text) == 0, "free empties it");
+}
+
+/* World_NpcGetByServerSlot is a table: a renamed or removed npc stops
+ * answering for its slot, and another live npc on the same slot takes it. */
+void
+test_world_slot_tables(void)
+{
+    struct World* world = World_New();
+    struct WorldEntityFacet_IdleAnimations idle;
+    int n0;
+    int n1;
+    int p0;
+
+    printf("TEST: world slot tables\n");
+    memset(&idle, 0xff, sizeof(idle));
+    n0 = World_NpcSpawn(world, 1, 10, 0, 5, 5, 1, idle);
+    n1 = World_NpcSpawn(world, 2, 11, 0, 6, 6, 1, idle);
+    p0 = World_PlayerSpawn(world, 3, 0, 7, 7, idle);
+    TEST_ASSERT(World_NpcGetByServerSlot(world, 40) == NULL, "nothing named yet");
+    World_NpcSetServerSlot(world, n0, 40);
+    World_PlayerSetServerPid(world, p0, 9);
+    TEST_ASSERT(World_NpcGetByServerSlot(world, 40) == World_EntityPoolAt(&world->entities.npc, n0), "found");
+    TEST_ASSERT(World_PlayerGetByServerPid(world, 9) == World_EntityPoolAt(&world->entities.player, p0),
+        "a player by pid");
+    World_NpcSetServerSlot(world, n1, 40);
+    TEST_ASSERT(World_NpcGetByServerSlot(world, 40) == World_EntityPoolAt(&world->entities.npc, n1),
+        "the newest holder answers");
+    World_NpcDespawn(world, n1);
+    TEST_ASSERT(World_NpcGetByServerSlot(world, 40) == World_EntityPoolAt(&world->entities.npc, n0),
+        "a despawn hands the slot to the other holder");
+    World_NpcSetServerSlot(world, n0, 41);
+    TEST_ASSERT(World_NpcGetByServerSlot(world, 40) == NULL, "a renamed npc leaves its old slot");
+    TEST_ASSERT(World_NpcGetByServerSlot(world, 41) != NULL, "and answers for its new one");
+    World_PlayerDespawn(world, p0);
+    TEST_ASSERT(World_PlayerGetByServerPid(world, 9) == NULL, "a despawned player is gone");
+    World_Free(world);
 }
 
 void
@@ -351,7 +454,7 @@ test_player_npc(void)
     npc->combat_level = 42;
     npc->combat.healthbar_type = 3;
     npc->combat.healthbar_end_fill = 0;
-    snprintf(npc->name, sizeof(npc->name), "%s", "Goblin");
+    World_NpcSetName(world, npc, "Goblin");
     World_NpcDespawn(world, ni);
     TEST_ASSERT(World_EventsCount(world) == 1, "npc despawn event");
     ev = World_EventsPeek(world, 0);
@@ -374,7 +477,7 @@ test_player_npc(void)
                     ev->removed_npc->combat_level == 42 &&
                     ev->removed_npc->combat.healthbar_type == 3 &&
                     ev->removed_npc->combat.healthbar_end_fill == 0 &&
-                    strcmp(ev->removed_npc->name, "Goblin") == 0,
+                    strcmp(ev->removed_npc->labels->name, "Goblin") == 0,
                 "the queued snapshot carries the plugin-visible death facts");
     World_EventsClear(world);
 

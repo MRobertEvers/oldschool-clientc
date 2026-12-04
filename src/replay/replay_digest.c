@@ -292,7 +292,7 @@ digest_players(
         h = fnv_int(h, p->grid_position.level);
         h = fnv_bytes(h, p->appearance.slots, sizeof(p->appearance.slots));
         h = fnv_bytes(h, p->appearance.colors, sizeof(p->appearance.colors));
-        h = fnv_str(h, p->name);
+        h = fnv_str(h, World_PlayerName(app->world, p));
         h = fnv_int(h, p->combat_level);
         h = fnv_int(h, p->gender);
         h = fnv_int(h, p->transmog_npc_id);
@@ -301,7 +301,7 @@ digest_players(
                     (int)WORLD_ENTITY_INDEX_OF(r->entity_id),
                     p->view_placement.has_abs ? p->view_placement.abs_x : -1,
                     p->view_placement.has_abs ? p->view_placement.abs_z : -1, p->grid_position.level,
-                    p->name, p->combat_level, p->gender, p->transmog_npc_id, (unsigned long long)h);
+                    World_PlayerName(app->world, p), p->combat_level, p->gender, p->transmog_npc_id, (unsigned long long)h);
         sum += mix(h);
     }
     if( dump )

@@ -848,7 +848,7 @@ app_world_build_npc_body(
     struct WorldEntity_NPC* npc,
     struct ToriRS_Npctype* npctype)
 {
-    struct WorldNpcOverride const* o = &npc->body_custom;
+    struct WorldNpcOverride const* o = World_NpcBodyCustom(app->world, npc);
     struct ToriDraw_Model* model;
     int const* ids;
     int count;
@@ -970,7 +970,7 @@ App_WorldNpcMirrorsRemount(struct App* app)
     for( int ni = World_EntityPoolHead(pool); ni != WORLD_ENTITY_NIL; ni = World_EntityPoolNext(pool, ni) )
     {
         struct WorldEntity_NPC* npc = World_EntityPoolGet(pool, ni);
-        if( npc && npc->body_custom.active && npc->body_custom.mirror )
+        if( npc && World_NpcBodyCustom(app->world, npc)->active && World_NpcBodyCustom(app->world, npc)->mirror )
             npc->body_serial++;
     }
 }

@@ -4227,7 +4227,7 @@ lua_drive_players(struct lua_State* L)
         if( !player )
             continue;
         lua_newtable(L);
-        lua_pushstring(L, player->name);
+        lua_pushstring(L, World_PlayerName(g_host.app->world, player));
         lua_setfield(L, -2, "name");
         lua_pushinteger(L, g_host.app->world->_base_tile_x + player->grid_position.x);
         lua_setfield(L, -2, "x");

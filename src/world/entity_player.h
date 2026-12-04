@@ -36,20 +36,23 @@ struct WorldEntity_Player
     struct WorldEntityFacet_Appearance appearance;
     struct WorldEntityFacet_ExactMove exact_move;
     struct WorldEntityFacet_EntitySpotanims spotanims;
-    char name[32];
+    /** The name, as the appearance gave it: a handle into the World's mover
+     *  text (World_PlayerName), MOVER_TEXT_NONE until one arrives. */
+    uint16_t name_text;
     /** The name decorations (NAME_EXTRAS, rev-239 0x2000: deob Statics
      *  .method3160 into class60.field553): printed before the name, after it,
      *  and after the combat level wherever the name is (the minimenu row,
-     *  Statics ~29047). Empty until sent; a RESET block empties them. */
-    char name_extras[3][64];
-    int combat_level;
-    int gender;
+     *  Statics ~29047). Empty until sent; a RESET block empties them.
+     *  Handles, as `name_text` (World_PlayerNameExtra). */
+    uint16_t name_extras_text[3];
+    int16_t combat_level;
+    uint8_t gender;
     int headicon;
     /** The appearance block's "hidden" byte, 1 as sent (rev-239 class60
      *  .field551, staff only): as the server said it, whoever looks. What a
      *  client hides for it is the client's rule (the public-chat answer,
      *  RS_ServerState_PublicChatShown). 0 until an appearance says so. */
-    int hidden;
+    uint8_t hidden;
     /** The World's scene_cycle of the last dynamics pass that put this player
      *  in the scene (deob Actor.field1463, set by Statics.method10053 after
      *  its tile claim), -1 before any. A player stacked on a tile another
@@ -61,13 +64,13 @@ struct WorldEntity_Player
      *  a frame of `headicons_pk`), -1 for none; drawn below the prayer icon
      *  (app_overlay_build_player_headicons). A classic lane's skull rides in
      *  `headicon`'s mask instead. */
-    int skull_icon;
+    int16_t skull_icon;
     /** Team-cape id folded out of the worn equipment when the appearance was
      *  applied (reference ClientPlayer.team, ObjType.team opcode 115). 0 = no
      *  team. Read only by the "Attack" minimenu row. */
-    int team;
+    int16_t team;
     /** Server player slot (pid) this entity mirrors; -1 = local/unsynced. */
-    int server_pid;
+    int16_t server_pid;
     /** Unique for the World's life (World.entity_spawn_serial): with
      *  server_pid it names this player, never a later one in the same slot. */
     uint32_t spawn_serial;
@@ -82,7 +85,7 @@ struct WorldEntity_Player
      *  Player.resetPath -- a teleport/placement puts the model at
      *  tile*128 + size*64; walking steps keep the 1-tile centre, since a
      *  player's Actor.size is never set. Kept by app_world_reconcile_player_body. */
-    int transmog_size;
+    uint8_t transmog_size;
     /** What the scene element's model was built from: the appearance
      *  slots with any held-item override of the playing seq folded in
      *  (reference ClientPlayer.getSequencedModel: replaceheldleft/right swap
@@ -119,8 +122,8 @@ struct WorldEntity_Player
     int loc_start_cycle;
     int loc_stop_cycle;
     int loc_merge_id;
-    int loc_merge_shape;
-    int loc_merge_angle;
+    uint8_t loc_merge_shape;
+    uint8_t loc_merge_angle;
 
     /**
      * The newest SEQUENCE op the server sent this player, a stop (-1)

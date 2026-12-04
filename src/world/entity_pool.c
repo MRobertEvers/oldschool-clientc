@@ -36,9 +36,15 @@ World_EntityPoolGrow(struct World_EntityPool* pool)
     assert(new_cap > old_cap);
     pages = ToriMem_Realloc(
         ToriMem_Scene(), pool->pages, (size_t)(pool->page_count + 1) * sizeof(*pages));
-    pages[pool->page_count] = ToriMem_PageAlloc(ToriMem_Scene(), World_EntityPoolPageBytes(pool));
+    assert(pages);
+    if( pool->small_pages )
+        pages[pool->page_count] = ToriMem_Alloc(ToriMem_Scene(), World_EntityPoolPageBytes(pool));
+    else
+        pages[pool->page_count] = ToriMem_PageAlloc(ToriMem_Scene(), World_EntityPoolPageBytes(pool));
+    assert(pages[pool->page_count]);
     grown_nodes = ToriMem_Realloc(
         ToriMem_Scene(), pool->nodes, (size_t)new_cap * sizeof(struct World_EntityPoolNode));
+    assert(grown_nodes);
     pool->pages = pages;
     pool->page_count++;
     pool->nodes = grown_nodes;
@@ -68,12 +74,31 @@ World_EntityPoolInit(
 }
 
 void
+World_EntityPoolInitSmall(
+    struct World_EntityPool* pool,
+    int element_size,
+    int page_shift)
+{
+    assert(pool);
+    assert(element_size > 0);
+    assert(page_shift >= 0);
+    World_EntityPoolInit(pool, element_size);
+    pool->page_shift = page_shift;
+    pool->small_pages = true;
+}
+
+void
 World_EntityPoolFree(struct World_EntityPool* pool)
 {
     if( !pool )
         return;
     for( int i = 0; i < pool->page_count; i++ )
-        ToriMem_PageFree(ToriMem_Scene(), pool->pages[i]);
+    {
+        if( pool->small_pages )
+            ToriMem_Free(ToriMem_Scene(), pool->pages[i]);
+        else
+            ToriMem_PageFree(ToriMem_Scene(), pool->pages[i]);
+    }
     ToriMem_Free(ToriMem_Scene(), pool->pages);
     ToriMem_Free(ToriMem_Scene(), pool->nodes);
     memset(pool, 0, sizeof(*pool));

@@ -143,14 +143,17 @@ app_if_forget_closed(struct App* app)
  * (UIIfHead.active_npc_slot). */
 static void
 app_if_head_follow(
+    struct World const* world,
     struct UIIfHead* head,
     struct WorldEntity_NPC const* npc)
 {
     head->active_npc_slot = npc->server_slot;
     head->active_npc_spawn_serial = npc->spawn_serial;
     head->active_npc_id = npc->npc_id;
-    head->active_custom_serial = npc->head_custom.active ? npc->head_custom.serial : 0;
-    head->active_mirror = npc->head_custom.active && npc->head_custom.mirror;
+    struct WorldNpcOverride const* custom = World_NpcHeadCustom(world, npc);
+
+    head->active_custom_serial = custom->active ? custom->serial : 0;
+    head->active_mirror = custom->active && custom->mirror;
 }
 
 /* An active head whose npc changed what it shows -- a chathead customisation
@@ -167,6 +170,7 @@ app_if_heads_follow(struct App* app)
     {
         struct UIIfHead const* head = &app->if_models.heads[i];
         struct WorldEntity_NPC const* npc;
+        struct WorldNpcOverride const* custom;
         int world_idx;
 
         if( head->active_npc_slot < 0 )
@@ -176,9 +180,10 @@ app_if_heads_follow(struct App* app)
         npc = World_EntityPoolGet(&app->world->entities.npc, world_idx);
         if( !npc || npc->spawn_serial != head->active_npc_spawn_serial )
             continue;
+        custom = World_NpcHeadCustom(app->world, npc);
         if( npc->npc_id == head->active_npc_id &&
-            (npc->head_custom.active ? npc->head_custom.serial : 0) == head->active_custom_serial &&
-            (npc->head_custom.active && npc->head_custom.mirror) == (head->active_mirror != 0) )
+            (custom->active ? custom->serial : 0) == head->active_custom_serial &&
+            (custom->active && custom->mirror) == (head->active_mirror != 0) )
             continue;
         App_SetInterfaceNpcHeadActive(app, head->com_id, world_idx);
     }
@@ -586,7 +591,7 @@ App_SetInterfaceNpcHeadCustom(
     assert(app->world);
     npc = World_EntityPoolGet(&app->world->entities.npc, world_idx);
     assert(npc);
-    assert(npc->head_custom.active);
+    assert(World_NpcHeadCustom(app->world, npc)->active);
     app_if_forget_closed(app);
     if( app->tree )
         app_cs2_widget_visual_cancel(app, component_id);
@@ -595,19 +600,19 @@ App_SetInterfaceNpcHeadCustom(
     RedrawRequest_Raise(&app->redraw_request);
     /* The same override of the same npc, already composited: bind again. */
     if( head && head->landed && head->scene_id >= 0 && head->kind == UI_IFHEAD_NPC &&
-        head->npc_id == npc->npc_id && head->custom_serial == npc->head_custom.serial )
+        head->npc_id == npc->npc_id && head->custom_serial == World_NpcHeadCustom(app->world, npc)->serial )
     {
         head->close_serial = app_if_close_serial_now(app);
         head->applied_gen = 0;
-        app_if_head_follow(head, npc);
+        app_if_head_follow(app->world, head, npc);
         return;
     }
     App_IfModelCancel(app, component_id);
     i = UIIfModels_SetHead(&app->if_models, component_id, UI_IFHEAD_NPC, npc->npc_id, 0, app_if_close_serial_now(app));
-    app->if_models.heads[i].custom_serial = npc->head_custom.serial;
+    app->if_models.heads[i].custom_serial = World_NpcHeadCustom(app->world, npc)->serial;
     app->if_models.heads[i].custom_npc_slot = npc->server_slot;
     app->if_models.heads[i].custom_npc_spawn_serial = npc->spawn_serial;
-    app_if_head_follow(&app->if_models.heads[i], npc);
+    app_if_head_follow(app->world, &app->if_models.heads[i], npc);
     App_IfModelContinuation(app, component_id);
 }
 
@@ -627,9 +632,9 @@ App_SetInterfaceNpcHeadActive(
     /* A chathead customisation that mirrors (HEAD_CUSTOM 0x10) shows the
      * local player's head (deob class308.method7279: model type 6 with
      * field5094 is type 3). */
-    if( npc->head_custom.active && npc->head_custom.mirror )
+    if( World_NpcHeadCustom(app->world, npc)->active && World_NpcHeadCustom(app->world, npc)->mirror )
         App_SetInterfacePlayerHead(app, component_id);
-    else if( npc->head_custom.active )
+    else if( World_NpcHeadCustom(app->world, npc)->active )
     {
         App_SetInterfaceNpcHeadCustom(app, component_id, world_idx);
         return;
@@ -638,7 +643,7 @@ App_SetInterfaceNpcHeadActive(
         App_SetInterfaceNpcHead(app, component_id, npc->npc_id);
     i = UIIfModels_HeadIndex(&app->if_models, component_id);
     assert(i >= 0);
-    app_if_head_follow(&app->if_models.heads[i], npc);
+    app_if_head_follow(app->world, &app->if_models.heads[i], npc);
 }
 
 void

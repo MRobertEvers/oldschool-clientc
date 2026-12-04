@@ -197,7 +197,7 @@ app_cs2_set_active_player(
         if( player->view_placement.parked && player->view_placement.has_abs )
             ctx.coord = RS_CLIENTOP_COORD(
                 player->grid_position.level, player->view_placement.abs_x, player->view_placement.abs_z);
-        snprintf(ctx.name, sizeof(ctx.name), "%s", player->name);
+        snprintf(ctx.name, sizeof(ctx.name), "%s", World_PlayerName(app->world, player));
     }
     RS_ClientOpActiveSet(&app->host.tables->clientop, RS_CLIENTOP_PLAYER, &ctx);
 }

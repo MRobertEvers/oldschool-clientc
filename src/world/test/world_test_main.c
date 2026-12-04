@@ -10,6 +10,8 @@ main(void)
     test_pathing_helpers();
     test_registry();
     test_pickset();
+    test_mover_text();
+    test_world_slot_tables();
     test_terrain();
     test_player_npc();
     test_projectile();

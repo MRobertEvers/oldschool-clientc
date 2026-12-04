@@ -201,7 +201,7 @@ app_clientop_subject_from_npc(
         npc->grid_position.level,
         app->world->_base_tile_x + npc->grid_position.x,
         app->world->_base_tile_z + npc->grid_position.z);
-    snprintf(out->name, sizeof(out->name), "%s", npc->name);
+    snprintf(out->name, sizeof(out->name), "%s", npc->labels->name);
 }
 
 /*
@@ -301,7 +301,7 @@ app_clientop_subject_from_element(
             player->grid_position.level,
             base_x + player->grid_position.x,
             base_z + player->grid_position.z);
-        snprintf(out->name, sizeof(out->name), "%s", player->name);
+        snprintf(out->name, sizeof(out->name), "%s", World_PlayerName(app->world, player));
         return true;
     }
     default:
@@ -763,7 +763,7 @@ app_clientop_menu_build(
             if( !npc )
                 continue;
             kind = RS_CLIENTOP_NPC;
-            subject = npc->name;
+            subject = npc->labels->name;
             break;
         }
         case UI_MINIMENU_PICK_SCENERY:
@@ -792,7 +792,7 @@ app_clientop_menu_build(
             if( !player )
                 continue;
             kind = RS_CLIENTOP_PLAYER;
-            subject = player->name;
+            subject = World_PlayerName(app->world, player);
             break;
         }
         case UI_MINIMENU_PICK_TERRAIN:
@@ -2688,8 +2688,8 @@ app_minimenu_run_option(
                     CacheProvider_NpctypeGet(app->provider, npc->npc_id);
                 if( npctype && npctype->desc[0] )
                     desc = npctype->desc;
-                if( npc->name[0] )
-                    name = npc->name;
+                if( npc->labels->name[0] )
+                    name = npc->labels->name;
             }
         }
         if( desc )

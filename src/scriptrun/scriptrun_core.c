@@ -2107,7 +2107,7 @@ core_set_npc_head_active(
         return;
     npc = World_EntityPoolGet(&core->world->entities.npc, idx);
     assert(npc);
-    if( npc->head_custom.active && npc->head_custom.mirror )
+    if( World_NpcHeadCustom(core->world, npc)->active && World_NpcHeadCustom(core->world, npc)->mirror )
         (void)UIIfModels_SetHead(&core->if_models, component, UI_IFHEAD_PLAYER, -1, 0, 0);
     else
         (void)UIIfModels_SetHead(&core->if_models, component, UI_IFHEAD_NPC, npc->npc_id, 0, 0);

@@ -143,7 +143,7 @@ npc_has_attack_option(struct WorldEntity_NPC const* npc)
     {
         if( (npc->visible_ops & (1u << i)) == 0 )
             continue;
-        if( strcasecmp(npc->actions[i].name, "attack") == 0 )
+        if( strcasecmp(npc->labels->actions[i].name, "attack") == 0 )
             return true;
     }
     return false;
@@ -270,7 +270,7 @@ add_npc_rows(
      * the type's ops (which would go nowhere) stay off the menu. */
     if( npc->editor_preview )
     {
-        snprintf(text, sizeof(text), "Select spawn @yel@%s", npc->name[0] ? npc->name : "NPC");
+        snprintf(text, sizeof(text), "Select spawn @yel@%s", npc->labels->name[0] ? npc->labels->name : "NPC");
         UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN, 0, pick);
         return;
     }
@@ -286,11 +286,11 @@ add_npc_rows(
             tooltip,
             sizeof(tooltip),
             "%s%s (level-%d)",
-            npc->name[0] ? npc->name : "NPC",
+            npc->labels->name[0] ? npc->labels->name : "NPC",
             combat_colour_code(viewer_combat_level, npc->combat_level),
             npc->combat_level);
     else
-        snprintf(tooltip, sizeof(tooltip), "%s", npc->name[0] ? npc->name : "NPC");
+        snprintf(tooltip, sizeof(tooltip), "%s", npc->labels->name[0] ? npc->labels->name : "NPC");
 
     /* Hidden ops (sel->hide_npc_ops): Examine alone, and nothing at all while a
      * spell is armed (deob Statics npc builder; RS_MinimenuSelection). */
@@ -315,15 +315,15 @@ add_npc_rows(
         int action;
         if( (npc->visible_ops & (1u << i)) == 0 )
             continue;
-        if( npc->actions[i].name[0] == '\0' )
+        if( npc->labels->actions[i].name[0] == '\0' )
             continue;
-        if( strcasecmp(npc->actions[i].name, "attack") == 0 )
+        if( strcasecmp(npc->labels->actions[i].name, "attack") == 0 )
             continue;
         action = opnpc_action_for_slot(i);
         if( npc_option_deprioritizes(
                 ctx->attack_option_model, attack_option, npc, viewer_combat_level) )
             action = UIMinimenu_ActionDeprioritize(action);
-        snprintf(text, sizeof(text), "%s @yel@%s", npc->actions[i].name, tooltip);
+        snprintf(text, sizeof(text), "%s @yel@%s", npc->labels->actions[i].name, tooltip);
         UIMinimenu_AddOption(menu, text, action, i, pick);
     }
     /* "Hidden" drops the whole attack pass; the reference `continue`s before
@@ -336,15 +336,15 @@ add_npc_rows(
             int action;
             if( (npc->visible_ops & (1u << i)) == 0 )
                 continue;
-            if( npc->actions[i].name[0] == '\0' )
+            if( npc->labels->actions[i].name[0] == '\0' )
                 continue;
-            if( strcasecmp(npc->actions[i].name, "attack") != 0 )
+            if( strcasecmp(npc->labels->actions[i].name, "attack") != 0 )
                 continue;
             action = opnpc_action_for_slot(i);
             if( attack_option == RS_ATTACK_OPTION_RIGHTCLICK ||
                 npc_attack_row_deprioritizes(attack_option, npc, viewer_combat_level) )
                 action = UIMinimenu_ActionDeprioritize(action);
-            snprintf(text, sizeof(text), "%s @yel@%s", npc->actions[i].name, tooltip);
+            snprintf(text, sizeof(text), "%s @yel@%s", npc->labels->actions[i].name, tooltip);
             UIMinimenu_AddOption(menu, text, action, i, pick);
         }
     }
@@ -972,7 +972,7 @@ add_player_rows(
 
     if( player->editor_preview )
     {
-        snprintf(text, sizeof(text), "Select player @whi@%s", player->name[0] ? player->name : "Player");
+        snprintf(text, sizeof(text), "Select player @whi@%s", World_PlayerName(world, player)[0] ? World_PlayerName(world, player) : "Player");
         UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN, 0, pick);
         return;
     }
@@ -991,21 +991,21 @@ add_player_rows(
             tooltip,
             sizeof(tooltip),
             "%s%s%s%s (level-%d)%s",
-            player->name_extras[0],
-            player->name[0] ? player->name : "Player",
-            player->name_extras[1],
+            World_PlayerNameExtra(world, player, 0),
+            World_PlayerName(world, player)[0] ? World_PlayerName(world, player) : "Player",
+            World_PlayerNameExtra(world, player, 1),
             combat_colour_code(viewer_combat_level, player->combat_level),
             player->combat_level,
-            player->name_extras[2]);
+            World_PlayerNameExtra(world, player, 2));
     else
         snprintf(
             tooltip,
             sizeof(tooltip),
             "%s%s%s%s",
-            player->name_extras[0],
-            player->name[0] ? player->name : "Player",
-            player->name_extras[1],
-            player->name_extras[2]);
+            World_PlayerNameExtra(world, player, 0),
+            World_PlayerName(world, player)[0] ? World_PlayerName(world, player) : "Player",
+            World_PlayerNameExtra(world, player, 1),
+            World_PlayerNameExtra(world, player, 2));
 
     if( add_world_select_row(
             menu, sel, pick, "@whi@", tooltip, 0x8, REVCONFIG_MINIMENU_USEHELD_ONPLAYER,
@@ -1045,7 +1045,7 @@ add_player_rows(
                 deprioritize = player->team == viewer_team;
             else if(
                 ctx->player_attack_option == RS_ATTACK_OPTION_CLAN && ctx->is_clan_member &&
-                ctx->is_clan_member(ctx->clan_user, player->name) )
+                ctx->is_clan_member(ctx->clan_user, World_PlayerName(world, player)) )
                 deprioritize = true;
         }
         else

@@ -1497,7 +1497,7 @@ World_CycleUpdatePlayers(
             }
             /* Overhead chat expiry (reference Client.ts:3161). */
             if( player->chat.timer > 0 && --player->chat.timer == 0 )
-                player->chat.message[0] = '\0';
+                World_ChatClear(world, &player->chat);
         }
     }
 }
@@ -1538,7 +1538,7 @@ World_CycleUpdateNpcs(
             }
             /* Overhead chat expiry (reference Client.ts:3174). */
             if( npc->chat.timer > 0 && --npc->chat.timer == 0 )
-                npc->chat.message[0] = '\0';
+                World_ChatClear(world, &npc->chat);
         }
     }
 }

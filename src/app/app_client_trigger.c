@@ -194,7 +194,7 @@ app_client_trigger_npc(
     if( npc->view_placement.parked && npc->view_placement.has_abs )
         ctx.coord = RS_CLIENTOP_COORD(
             npc->grid_position.level, npc->view_placement.abs_x, npc->view_placement.abs_z);
-    snprintf(ctx.name, sizeof(ctx.name), "%s", npc->name);
+    snprintf(ctx.name, sizeof(ctx.name), "%s", npc->labels->name);
     /*
      * The ACTIVE register, not a client-op dispatch context.
      *

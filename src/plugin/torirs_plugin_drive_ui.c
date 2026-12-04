@@ -624,7 +624,7 @@ drive_ui_fill_npc_state(
         : -1;
     out->headicon_group = npc->headicon_custom ? npc->headicon_group[0] : -1;
     out->headicon_index = npc->headicon_custom ? npc->headicon_index[0] : -1;
-    out->body_model = npc->body_custom.model_count > 0 ? npc->body_custom.models[0] : -1;
+    out->body_model = World_NpcBodyCustom(app->world, npc)->model_count > 0 ? World_NpcBodyCustom(app->world, npc)->models[0] : -1;
     out->facing = npc->facing.entity_id;
     /* The newest FACE_COORD op, in absolute tiles: the wire's half-tiles
      * ((tile << 1) + size) halved. 0,0 is the wire's "none". */
@@ -767,7 +767,7 @@ DriveUi_Npcs(struct App* app, int radius, struct DriveNpcRow* out, int cap, int*
         out[j].view_id = npc->view_placement.view_id;
         out[j].draw_x = (int)npc->draw_position.x;
         out[j].draw_z = (int)npc->draw_position.z;
-        drive_ui_strip_tags(npc->name, out[j].name, sizeof(out[j].name));
+        drive_ui_strip_tags(npc->labels->name, out[j].name, sizeof(out[j].name));
         /* Overhead SAY (DriveNpcRow.overhead's banner for why a test needs
          * it).  The facet clears `message` itself the cycle the timer hits 0
          * (world_cycle.c), so the two agree already; reading the timer first
@@ -775,7 +775,7 @@ DriveUi_Npcs(struct App* app, int radius, struct DriveNpcRow* out, int cap, int*
          * behind, and costs nothing. */
         if( npc->chat.timer > 0 )
         {
-            drive_ui_strip_tags(npc->chat.message, out[j].overhead, sizeof(out[j].overhead));
+            drive_ui_strip_tags(World_ChatText(app->world, &npc->chat), out[j].overhead, sizeof(out[j].overhead));
             out[j].overhead_timer = npc->chat.timer;
         }
         else

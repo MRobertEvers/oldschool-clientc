@@ -272,7 +272,7 @@ bool
 app_overlay_chat_shown(struct WorldEntityFacet_Chat const* chat)
 {
     assert(chat);
-    return chat->timer > 0 && chat->message[0] != '\0';
+    return chat->timer > 0 && chat->text != MOVER_TEXT_NONE;
 }
 
 void
@@ -310,7 +310,7 @@ app_overlay_build_chat(
         .font_id = font_id,
         .color = 0xff000000u,
     };
-    snprintf(shadow.text, sizeof(shadow.text), "%s", chat->message);
+    snprintf(shadow.text, sizeof(shadow.text), "%s", World_ChatText(app->world, chat));
     app_overlay_push(app, &shadow);
 
     struct UITreeEntityOverlay body = shadow;

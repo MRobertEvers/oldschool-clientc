@@ -8,6 +8,7 @@
 #include "entity_tint.h"
 #include "entity_freeze.h"
 #include "entity_transparency.h"
+#include "mover_text.h"
 
 /*
  * Rev-239 numbered graphic slots: an npc wears one attached graphic per slot,
@@ -99,7 +100,7 @@ struct WorldEntity_NPC
     /** The map editor's spawn preview, not an npc of any game: the menu
      *  offers "Select spawn" and none of the type's ops. */
     bool editor_preview;
-    int size;
+    uint8_t size;
     /** NpcType.alwaysontop (opcode 99). Draw-order tier: alwaysontop NPCs
      *  register with the painter before other players and normal NPCs, so
      *  they claim the tile in the one-entity-per-tile dedup (Client.ts
@@ -113,18 +114,20 @@ struct WorldEntity_NPC
      *  `minimap_visible` — see the reference quoted on ToriRS_Npctype. Same
      *  default-true rule and for the same reason. */
     bool interactable;
-    int combat_level;
+    int16_t combat_level;
     /** WORLD_NPC_OVERRIDE_* bits. */
     uint8_t overrides;
     /** A varp its multinpc chain depends on changed since the rung it draws
      *  was resolved (counted in World.npc_retype_wanted). */
     bool retype_wanted;
-    /* 64, matching ToriRS_Npctype.name (TORIRS_NAME_MAX) -- col-tagged names
-     * like "<col=00ffff>Ancestral Glyph</col>" don't fit in 32. */
-    char name[64];
-    struct WorldEntityFacet_Action actions[5];
     /** Bit i controls whether action i is offered by the minimenu. */
     uint8_t visible_ops;
+    /** Its name and five options: the type's, or a NAME_CHANGE over the
+     *  type's name -- a label set the World interns and shares between every
+     *  npc that shows the same one (world/mover_text.h), kept for the World's
+     *  life, so a removed npc's snapshot still reads it. Never NULL for a
+     *  spawned npc: an empty set until its type is applied. */
+    struct WorldMoverLabels const* labels;
     uint32_t spawn_cycle;
     struct WorldEntityFacet_IdleAnimations idle_animations;
     struct WorldEntityFacet_Animation animation;
@@ -149,20 +152,25 @@ struct WorldEntity_NPC
      * Demon). Group -1 is an empty slot. deob class112.field1578.
      */
     bool headicon_custom;
-    int headicon_group[WORLD_NPC_HEADICON_SLOTS];
-    int headicon_index[WORLD_NPC_HEADICON_SLOTS];
+    int16_t headicon_group[WORLD_NPC_HEADICON_SLOTS];
+    int16_t headicon_index[WORLD_NPC_HEADICON_SLOTS];
     /**
      * Body customisation (NPC_INFO BODY_CUSTOM: rev-239 0x800000 typed and
      * 0x2000000 counted) and chathead customisation (HEAD_CUSTOM, rev-239
      * 0x20000): the server's override of what the type draws (deob class399,
-     * class86.field1246 and field1247). While `body_custom.active` the body is
-     * built from it (app_world_build_npc_body); bumping `body_serial` asks the
-     * app to remount the body (app_world_sync_npc_bodies) and
-     * `body_mounted_serial` is the one it last mounted. A retype keeps both
-     * (the override is the npc's, not the type's). See struct WorldNpcOverride.
+     * class86.field1246 and field1247). While World_NpcBodyCustom's override
+     * is active the body is built from it (app_world_build_npc_body); bumping
+     * `body_serial` asks the app to remount the body
+     * (app_world_sync_npc_bodies) and `body_mounted_serial` is the one it
+     * last mounted. A retype keeps both (the override is the npc's, not the
+     * type's). See struct WorldNpcOverride.
+     *
+     * Rare (a few bosses), so the record holds a handle, 0 for none, into the
+     * World's override table (World.npc_overrides); World_NpcBodyCustom /
+     * World_NpcHeadCustom read it, an inactive override for 0.
      */
-    struct WorldNpcOverride body_custom;
-    struct WorldNpcOverride head_custom;
+    uint16_t body_custom;
+    uint16_t head_custom;
     int body_serial;
     int body_mounted_serial;
     /**

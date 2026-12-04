@@ -226,6 +226,8 @@ void test_entity_pool(void);
 void test_pathing_helpers(void);
 void test_registry(void);
 void test_pickset(void);
+void test_mover_text(void);
+void test_world_slot_tables(void);
 void test_terrain(void);
 void test_player_npc(void);
 void test_projectile(void);

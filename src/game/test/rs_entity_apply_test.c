@@ -386,7 +386,7 @@ test_npc_add_record(void)
     CHECK(npc && npc->server_slot == 5, "the entity carries its server slot");
     CHECK(npc && npc->npc_id == 7 && npc->base_npc_id == 7, "the rung and the shell");
     CHECK(npc && npc->size == 2 && npc->idle_animations.readyanim == 701, "the type's size and stances");
-    CHECK(npc && strcmp(npc->name, "Seven") == 0 && npc->combat_level == 7, "the type's name and level");
+    CHECK(npc && strcmp(npc->labels->name, "Seven") == 0 && npc->combat_level == 7, "the type's name and level");
     CHECK(notes_of(&f.h, RS_ENTITY_NOTE_NPC_SPAWNED) == 1, "one spawn note");
     CHECK(notes_of(&f.h, RS_ENTITY_NOTE_NPC_ADDED) == 1, "announced once");
     CHECK(f.h.added_x == 53 && f.h.added_z == 48, "announced after the record's delta placed it");
@@ -469,13 +469,13 @@ test_npc_change_type_and_bas_reset(void)
         RS_EntityApply_NpcInfo(&f.in, 0, r, 3);
     }
     npc = World_EntityPoolGet(&f.world->entities.npc, idx);
-    CHECK(strcmp(npc->name, "Renamed") == 0 && (npc->overrides & WORLD_NPC_OVERRIDE_NAME), "a name override");
+    CHECK(strcmp(npc->labels->name, "Renamed") == 0 && (npc->overrides & WORLD_NPC_OVERRIDE_NAME), "a name override");
     change[2].change_type.npc_type = 7;
     RS_EntityApply_NpcInfo(&f.in, 0, change, 3);
     npc = World_EntityPoolGet(&f.world->entities.npc, idx);
     CHECK(f.h.npc_retypes == 1 && f.h.last_retype_type == 7, "the maker retyped it");
     CHECK(npc->npc_id == 7 && npc->base_npc_id == 7, "the new type is the shell and the rung");
-    CHECK(strcmp(npc->name, "Seven") == 0 && npc->overrides == 0, "a server type change drops the overrides");
+    CHECK(strcmp(npc->labels->name, "Seven") == 0 && npc->overrides == 0, "a server type change drops the overrides");
     npc->idle_animations.readyanim = 9999;
     bas[2].bas_change.mask = 0;
     RS_EntityApply_NpcInfo(&f.in, 0, bas, 3);
@@ -613,7 +613,7 @@ test_public_chat(void)
     RS_EntitySync_FindPlayer(&f.esync, 12, &idx, NULL);
     player = World_EntityPoolGet(&f.world->entities.player, idx);
     assert(player);
-    snprintf(player->name, sizeof(player->name), "%s", "Spam\xa0" "Bot");
+    World_PlayerSetName(f.world, player, "Spam\xa0" "Bot");
 
     /* An ignored speaker (crown 0 can be ignored): asked, and silent. */
     f.h.chat_hidden = true;
@@ -621,7 +621,7 @@ test_public_chat(void)
     CHECK(f.h.chat_asks == 1 && strcmp(f.h.chat_asked_sender, "Spam\xa0" "Bot") == 0 && f.h.chat_asked_ignorable,
         "the host is asked about the speaker, with an ignorable crown");
     CHECK(notes_of(&f.h, RS_ENTITY_NOTE_CHAT) == 0, "a hidden line is not filed");
-    CHECK(player->chat.message[0] == '\0', "nor shown overhead");
+    CHECK(player->chat.text == MOVER_TEXT_NONE, "nor shown overhead");
 
     /* Heard: sentence case, escaped tags, type 2, the trimmed overhead. */
     f.h.chat_hidden = false;
@@ -632,7 +632,7 @@ test_public_chat(void)
     CHECK(line->kind == RS_ENTITY_NOTE_CHAT &&
               strcmp(line->text, "  Hello world. <lt>col=ff0000<gt>red!  ") == 0,
         "sentence-cased with its tags escaped");
-    CHECK(strcmp(player->chat.message, "Hello world. <lt>col=ff0000<gt>red!") == 0,
+    CHECK(strcmp(World_ChatText(f.world, &player->chat), "Hello world. <lt>col=ff0000<gt>red!") == 0,
         "the overhead is the same text, trimmed");
 
     /* A Jagex moderator's crown (2): staff, and not ignorable. */
@@ -665,7 +665,7 @@ test_note_strings_poisoned_after_the_call(void)
     RS_EntitySync_FindPlayer(&f.esync, 12, &idx, NULL);
     player = World_EntityPoolGet(&f.world->entities.player, idx);
     assert(player);
-    snprintf(player->name, sizeof(player->name), "%s", "Kept");
+    World_PlayerSetName(f.world, player, "Kept");
 
     send_public_chat(&f, "hello there", 0, 0);
     CHECK(notes_of(&f.h, RS_ENTITY_NOTE_CHAT) == 1, "the line is filed");
@@ -675,7 +675,7 @@ test_note_strings_poisoned_after_the_call(void)
         "a host that kept the text pointer reads the poison");
     CHECK(f.h.kept_sender && strcmp(f.h.kept_sender, RS_ENTITY_NOTE_POISON) == 0,
         "and the sender's");
-    CHECK(strcmp(player->chat.message, "Hello there") == 0, "the overhead is not touched by it");
+    CHECK(strcmp(World_ChatText(f.world, &player->chat), "Hello there") == 0, "the overhead is not touched by it");
     fixture_free(&f);
 }
 
@@ -748,7 +748,7 @@ test_public_chat_hidden_flag(void)
     RS_EntitySync_FindPlayer(&f.esync, 12, &idx, NULL);
     player = World_EntityPoolGet(&f.world->entities.player, idx);
     assert(player);
-    CHECK(strcmp(player->name, "Mod\xa0" "Hidden") == 0, "the appearance block applied");
+    CHECK(strcmp(World_PlayerName(f.world, player), "Mod\xa0" "Hidden") == 0, "the appearance block applied");
     CHECK(player->hidden == 1, "its hidden byte is kept on the player");
     send_public_chat(&f, "hi", 0, 0);
     CHECK(f.h.chat_asks == 1 && f.h.chat_asked_hidden, "a public line asks with the speaker's hidden flag");
@@ -859,7 +859,7 @@ test_player_name_extras_and_reset(void)
     RS_EntityApply_PlayerInfo(&f.in, first, 3);
     RS_EntitySync_FindPlayer(&f.esync, 4, &idx, NULL);
     player = World_EntityPoolGet(&f.world->entities.player, idx);
-    CHECK(strcmp(player->name_extras[0], "<img=1>") == 0 && strcmp(player->name_extras[2], " (x)") == 0,
+    CHECK(strcmp(World_PlayerNameExtra(f.world, player, 0), "<img=1>") == 0 && strcmp(World_PlayerNameExtra(f.world, player, 2), " (x)") == 0,
         "the decorations are kept");
     /* Reset with a new decoration and a new sequence in the same record. */
     second[0] = op_value(RSPROT_OP_ADD_OLD, 0);
@@ -873,14 +873,14 @@ test_player_name_extras_and_reset(void)
     second[4] = op_value(RSPROT_OP_INFO, 0);
     RS_EntityApply_PlayerInfo(&f.in, second, 5);
     player = World_EntityPoolGet(&f.world->entities.player, idx);
-    CHECK(strcmp(player->name_extras[0], "a") == 0 && strcmp(player->name_extras[1], "b") == 0,
+    CHECK(strcmp(World_PlayerNameExtra(f.world, player, 0), "a") == 0 && strcmp(World_PlayerNameExtra(f.world, player, 1), "b") == 0,
         "a reset runs before the record's own decorations");
     CHECK(player->animation.primary.anim_id == 600, "and before its sequence");
     third[0] = op_value(RSPROT_OP_ADD_OLD, 0);
     third[1] = op_value(RSPROT_OP_RESET, 0);
     RS_EntityApply_PlayerInfo(&f.in, third, 2);
     player = World_EntityPoolGet(&f.world->entities.player, idx);
-    CHECK(player->name_extras[0][0] == '\0' && player->name_extras[2][0] == '\0', "a reset alone clears them");
+    CHECK(World_PlayerNameExtra(f.world, player, 0)[0] == '\0' && World_PlayerNameExtra(f.world, player, 2)[0] == '\0', "a reset alone clears them");
     CHECK(player->animation.primary.anim_id == (uint16_t)-1, "and stops the sequence");
     fixture_free(&f);
 }
@@ -926,12 +926,12 @@ test_npc_body_and_head_custom(void)
     ext[2].body.body_type = -1;
     RS_EntityApply_NpcInfo(&f.in, 0, ext, 3);
     npc = World_EntityPoolGet(&f.world->entities.npc, idx);
-    CHECK(npc->body_custom.active, "a recolour-only block sets an override");
-    CHECK(!npc->body_custom.models_sent, "over the type's own models");
-    CHECK(npc->body_custom.recolour_count == 3 && npc->body_custom.recolours &&
-              npc->body_custom.recolours[2] == 33,
+    CHECK(World_NpcBodyCustom(f.world, npc)->active, "a recolour-only block sets an override");
+    CHECK(!World_NpcBodyCustom(f.world, npc)->models_sent, "over the type's own models");
+    CHECK(World_NpcBodyCustom(f.world, npc)->recolour_count == 3 && World_NpcBodyCustom(f.world, npc)->recolours &&
+              World_NpcBodyCustom(f.world, npc)->recolours[2] == 33,
         "with every recolour");
-    CHECK(npc->body_custom.retexture_count == 1 && npc->body_custom.retextures[0] == 44, "and the retexture");
+    CHECK(World_NpcBodyCustom(f.world, npc)->retexture_count == 1 && World_NpcBodyCustom(f.world, npc)->retextures[0] == 44, "and the retexture");
     CHECK(npc->body_serial == serial + 1, "the body is remounted");
 
     /* 0x2 | 0x10 in the counted form (no mirror byte): models and the mirror. */
@@ -943,10 +943,10 @@ test_npc_body_and_head_custom(void)
     ext[2].body.body_type = -1;
     RS_EntityApply_NpcInfo(&f.in, 0, ext, 3);
     npc = World_EntityPoolGet(&f.world->entities.npc, idx);
-    CHECK(npc->body_custom.models_sent && npc->body_custom.model_count == 2 && npc->body_custom.models[1] == 5001,
+    CHECK(World_NpcBodyCustom(f.world, npc)->models_sent && World_NpcBodyCustom(f.world, npc)->model_count == 2 && World_NpcBodyCustom(f.world, npc)->models[1] == 5001,
         "a new block replaces the override whole: its models");
-    CHECK(npc->body_custom.recolour_count == 0, "and not the earlier recolours");
-    CHECK(npc->body_custom.mirror, "the counted form's 0x10 is the mirror");
+    CHECK(World_NpcBodyCustom(f.world, npc)->recolour_count == 0, "and not the earlier recolours");
+    CHECK(World_NpcBodyCustom(f.world, npc)->mirror, "the counted form's 0x10 is the mirror");
 
     /* The op arena overflowed: the count is there, the list is not. */
     memset(&ext[2].body, 0, sizeof(ext[2].body));
@@ -956,7 +956,7 @@ test_npc_body_and_head_custom(void)
     ext[2].body.body_type = -1;
     RS_EntityApply_NpcInfo(&f.in, 0, ext, 3);
     npc = World_EntityPoolGet(&f.world->entities.npc, idx);
-    CHECK(npc->body_custom.model_count == 2 && npc->body_custom.recolour_count == 0,
+    CHECK(World_NpcBodyCustom(f.world, npc)->model_count == 2 && World_NpcBodyCustom(f.world, npc)->recolour_count == 0,
         "a lost list keeps the override the npc had");
 
     /* HEAD_CUSTOM, typed form: models and a mirror byte of 1. */
@@ -970,9 +970,9 @@ test_npc_body_and_head_custom(void)
     serial = npc->body_serial;
     RS_EntityApply_NpcInfo(&f.in, 0, ext, 3);
     npc = World_EntityPoolGet(&f.world->entities.npc, idx);
-    CHECK(npc->head_custom.active && npc->head_custom.model_count == 1 && npc->head_custom.mirror,
+    CHECK(World_NpcHeadCustom(f.world, npc)->active && World_NpcHeadCustom(f.world, npc)->model_count == 1 && World_NpcHeadCustom(f.world, npc)->mirror,
         "the chathead override is kept");
-    CHECK(npc->body_serial == serial && npc->body_custom.model_count == 2, "and is not the body's");
+    CHECK(npc->body_serial == serial && World_NpcBodyCustom(f.world, npc)->model_count == 2, "and is not the body's");
 
     /* 0x1 alone: the reset, of each separately. */
     memset(&ext[2].body, 0, sizeof(ext[2].body));
@@ -981,12 +981,12 @@ test_npc_body_and_head_custom(void)
     ext[2].body.reset = true;
     RS_EntityApply_NpcInfo(&f.in, 0, ext, 3);
     npc = World_EntityPoolGet(&f.world->entities.npc, idx);
-    CHECK(!npc->body_custom.active && npc->body_custom.model_count == 0, "0x1 clears the body's override");
-    CHECK(npc->head_custom.active, "and keeps the chathead's");
+    CHECK(!World_NpcBodyCustom(f.world, npc)->active && World_NpcBodyCustom(f.world, npc)->model_count == 0, "0x1 clears the body's override");
+    CHECK(World_NpcHeadCustom(f.world, npc)->active, "and keeps the chathead's");
     ext[2].kind = RSPROT_OP_HEAD_CUSTOM;
     RS_EntityApply_NpcInfo(&f.in, 0, ext, 3);
     npc = World_EntityPoolGet(&f.world->entities.npc, idx);
-    CHECK(!npc->head_custom.active, "the chathead's 0x1 clears it");
+    CHECK(!World_NpcHeadCustom(f.world, npc)->active, "the chathead's 0x1 clears it");
     fixture_free(&f);
 }
 

@@ -27,6 +27,9 @@ struct World_EntityPool
     unsigned char** pages;
     int page_count;
     int page_shift;
+    /** A page is a ToriMem page (at least TORIMEM_PAGE_MIN_BYTES), or, for a
+     *  pool made by World_EntityPoolInitSmall, an ordinary block. */
+    bool small_pages;
     struct World_EntityPoolNode* nodes;
     int element_size;
     int capacity;
@@ -51,6 +54,19 @@ void
 World_EntityPoolInit(
     struct World_EntityPool* pool,
     int element_size);
+
+/**
+ * A pool of few entities that come and go: the movers (players, npcs,
+ * projectiles, graphics). A page is `1 << page_shift` entities as an ordinary
+ * block, however small, where World_EntityPoolInit rounds a page up to 64 KB:
+ * the handful of players in a scene had a 70 KB page to themselves, and the
+ * first graphic of a session a 112 KB one.
+ */
+void
+World_EntityPoolInitSmall(
+    struct World_EntityPool* pool,
+    int element_size,
+    int page_shift);
 
 void
 World_EntityPoolFree(struct World_EntityPool* pool);

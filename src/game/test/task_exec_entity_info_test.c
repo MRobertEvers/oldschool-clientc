@@ -1197,10 +1197,10 @@ test_npc_body_custom_keeps_every_wire_model(void)
             fixture_free(&fx);
             continue;
         }
-        TEST_ASSERT(npc->body_custom.model_count == counts[c], "the count is the wire's");
-        TEST_ASSERT(npc->body_custom.models != NULL, "the list is there");
-        for( int i = 0; npc->body_custom.models && i < npc->body_custom.model_count; i++ )
-            if( npc->body_custom.models[i] != e12_model(i) )
+        TEST_ASSERT(World_NpcBodyCustom(fx.app.world, npc)->model_count == counts[c], "the count is the wire's");
+        TEST_ASSERT(World_NpcBodyCustom(fx.app.world, npc)->models != NULL, "the list is there");
+        for( int i = 0; World_NpcBodyCustom(fx.app.world, npc)->models && i < World_NpcBodyCustom(fx.app.world, npc)->model_count; i++ )
+            if( World_NpcBodyCustom(fx.app.world, npc)->models[i] != e12_model(i) )
                 wrong++;
         TEST_ASSERT(wrong == 0, "every model is the wire's, in order");
         TEST_ASSERT(npc->body_serial == serial + 1, "the body is asked to remount");
@@ -1272,23 +1272,23 @@ test_npc_body_custom_recolours_without_models(void)
     len = e12_npc_info_v3_flag(packet, (int)sizeof(packet), 0x4 | 0x8, 255, 2);
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
     npc = npc_in_slot(&fx.app, 6);
-    TEST_ASSERT(npc && npc->body_custom.active, "the block is an override, not the reset");
-    if( npc && npc->body_custom.active )
+    TEST_ASSERT(npc && World_NpcBodyCustom(fx.app.world, npc)->active, "the block is an override, not the reset");
+    if( npc && World_NpcBodyCustom(fx.app.world, npc)->active )
     {
-        TEST_ASSERT(!npc->body_custom.models_sent, "over the type's own models");
-        TEST_ASSERT(npc->body_custom.recolour_count == 255, "every recolour the wire counted");
-        for( int i = 0; npc->body_custom.recolours && i < npc->body_custom.recolour_count; i++ )
-            if( npc->body_custom.recolours[i] != 1000 + i )
+        TEST_ASSERT(!World_NpcBodyCustom(fx.app.world, npc)->models_sent, "over the type's own models");
+        TEST_ASSERT(World_NpcBodyCustom(fx.app.world, npc)->recolour_count == 255, "every recolour the wire counted");
+        for( int i = 0; World_NpcBodyCustom(fx.app.world, npc)->recolours && i < World_NpcBodyCustom(fx.app.world, npc)->recolour_count; i++ )
+            if( World_NpcBodyCustom(fx.app.world, npc)->recolours[i] != 1000 + i )
                 wrong++;
-        TEST_ASSERT(npc->body_custom.recolours && wrong == 0, "each as sent, in order");
-        TEST_ASSERT(npc->body_custom.retexture_count == 2 && npc->body_custom.retextures[1] == 2001,
+        TEST_ASSERT(World_NpcBodyCustom(fx.app.world, npc)->recolours && wrong == 0, "each as sent, in order");
+        TEST_ASSERT(World_NpcBodyCustom(fx.app.world, npc)->retexture_count == 2 && World_NpcBodyCustom(fx.app.world, npc)->retextures[1] == 2001,
             "and the retextures");
     }
 
     len = e12_npc_info_v3_flag(packet, (int)sizeof(packet), 0x1, 0, 0);
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
     npc = npc_in_slot(&fx.app, 6);
-    TEST_ASSERT(npc && !npc->body_custom.active && npc->body_custom.recolours == NULL, "0x1 alone resets it");
+    TEST_ASSERT(npc && !World_NpcBodyCustom(fx.app.world, npc)->active && World_NpcBodyCustom(fx.app.world, npc)->recolours == NULL, "0x1 alone resets it");
     fixture_free(&fx);
 }
 
@@ -1422,15 +1422,15 @@ test_npc_typed_custom_reads_the_rest_of_the_packet(void)
         len = a1_typed_packet(packet, (int)sizeof(packet), revs[r], 2, 1);
         run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
         npc = npc_in_slot(&fx.app, 6);
-        TEST_ASSERT(npc && npc->body_custom.active, "the typed block is applied");
-        TEST_ASSERT(npc && npc->body_custom.recolour_count == 2 && npc->body_custom.recolours &&
-                        npc->body_custom.recolours[0] == 1111 && npc->body_custom.recolours[1] == 2222,
+        TEST_ASSERT(npc && World_NpcBodyCustom(fx.app.world, npc)->active, "the typed block is applied");
+        TEST_ASSERT(npc && World_NpcBodyCustom(fx.app.world, npc)->recolour_count == 2 && World_NpcBodyCustom(fx.app.world, npc)->recolours &&
+                        World_NpcBodyCustom(fx.app.world, npc)->recolours[0] == 1111 && World_NpcBodyCustom(fx.app.world, npc)->recolours[1] == 2222,
             "with as many recolours as its type has, as sent");
-        TEST_ASSERT(npc && npc->body_custom.retexture_count == 1 && npc->body_custom.retextures &&
-                        npc->body_custom.retextures[0] == 3333,
+        TEST_ASSERT(npc && World_NpcBodyCustom(fx.app.world, npc)->retexture_count == 1 && World_NpcBodyCustom(fx.app.world, npc)->retextures &&
+                        World_NpcBodyCustom(fx.app.world, npc)->retextures[0] == 3333,
             "and its retexture");
         npc = npc_in_slot(&fx.app, 7);
-        TEST_ASSERT(npc && strcmp(npc->chat.message, "after") == 0,
+        TEST_ASSERT(npc && strcmp(World_ChatText(fx.app.world, &npc->chat), "after") == 0,
             "the npc after it is updated: the read did not stop");
         fixture_free(&fx);
     }
@@ -1462,10 +1462,10 @@ test_npc_typed_custom_waits_for_its_type(void)
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
     TEST_ASSERT(g_a1_cold_loads == 1, "the config is loaded once");
     npc = npc_in_slot(&fx.app, 6);
-    TEST_ASSERT(npc && npc->body_custom.recolour_count == 2 && npc->body_custom.retexture_count == 1,
+    TEST_ASSERT(npc && World_NpcBodyCustom(fx.app.world, npc)->recolour_count == 2 && World_NpcBodyCustom(fx.app.world, npc)->retexture_count == 1,
         "the block is read with the loaded type's counts");
     npc = npc_in_slot(&fx.app, 7);
-    TEST_ASSERT(npc && strcmp(npc->chat.message, "after") == 0, "and the packet is read to its end");
+    TEST_ASSERT(npc && strcmp(World_ChatText(fx.app.world, &npc->chat), "after") == 0, "and the packet is read to its end");
     fixture_free(&fx);
 
     fixture_init(&fx);
@@ -1478,10 +1478,10 @@ test_npc_typed_custom_waits_for_its_type(void)
     len = a1_typed_packet(packet, (int)sizeof(packet), 242, 0, 0);
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
     npc = npc_in_slot(&fx.app, 6);
-    TEST_ASSERT(npc && npc->body_custom.active && npc->body_custom.recolour_count == 0,
+    TEST_ASSERT(npc && World_NpcBodyCustom(fx.app.world, npc)->active && World_NpcBodyCustom(fx.app.world, npc)->recolour_count == 0,
         "a type the cache lacks has no lists");
     npc = npc_in_slot(&fx.app, 7);
-    TEST_ASSERT(npc && strcmp(npc->chat.message, "after") == 0, "and the packet is read to its end");
+    TEST_ASSERT(npc && strcmp(World_ChatText(fx.app.world, &npc->chat), "after") == 0, "and the packet is read to its end");
     fixture_free(&fx);
     g_a1_fx = NULL;
 }
@@ -1573,8 +1573,8 @@ test_npc_body_custom_v4_recolour_all(void)
     len = a6_npc_info_v4(packet, (int)sizeof(packet), 1234);
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
     npc = npc_in_slot(&fx.app, 6);
-    TEST_ASSERT(npc && World_NpcOverrideRecolourAll(&npc->body_custom) == 1234, "the override keeps its colour");
-    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, &npc->body_custom) : NULL;
+    TEST_ASSERT(npc && World_NpcOverrideRecolourAll(World_NpcBodyCustom(fx.app.world, npc)) == 1234, "the override keeps its colour");
+    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, World_NpcBodyCustom(fx.app.world, npc)) : NULL;
     TEST_ASSERT(model && model->face_colors && model->face_colors[0] == 1234,
         "every face is that colour, not the type's recolour");
     if( model )
@@ -1583,10 +1583,10 @@ test_npc_body_custom_v4_recolour_all(void)
     len = a6_npc_info_v4(packet, (int)sizeof(packet), 65535);
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
     npc = npc_in_slot(&fx.app, 6);
-    TEST_ASSERT(npc && World_NpcOverrideRecolourAll(&npc->body_custom) == -1, "65535 is none");
-    TEST_ASSERT(npc && npc->body_custom.recolour_count == 1 && npc->body_custom.recolours[0] == 4321,
+    TEST_ASSERT(npc && World_NpcOverrideRecolourAll(World_NpcBodyCustom(fx.app.world, npc)) == -1, "65535 is none");
+    TEST_ASSERT(npc && World_NpcBodyCustom(fx.app.world, npc)->recolour_count == 1 && World_NpcBodyCustom(fx.app.world, npc)->recolours[0] == 4321,
         "and the list that follows is the override's");
-    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, &npc->body_custom) : NULL;
+    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, World_NpcBodyCustom(fx.app.world, npc)) : NULL;
     TEST_ASSERT(model && model->face_colors && model->face_colors[0] == 4321, "applied index for index");
     if( model )
         ToriDraw_ModelFree(model);
@@ -1648,8 +1648,8 @@ test_npc_type_recolour_all(void)
     len = a6_npc_info_v4(packet, (int)sizeof(packet), 1234);
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
     npc = npc_in_slot(&fx.app, 6);
-    TEST_ASSERT(npc && World_NpcRecolourAll(&npc->body_custom, 777) == 1234, "an override's own wins");
-    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, &npc->body_custom) : NULL;
+    TEST_ASSERT(npc && World_NpcRecolourAll(World_NpcBodyCustom(fx.app.world, npc), 777) == 1234, "an override's own wins");
+    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, World_NpcBodyCustom(fx.app.world, npc)) : NULL;
     TEST_ASSERT(model && model->face_colors && model->face_colors[0] == 1234, "painted the override's colour");
     if( model )
         ToriDraw_ModelFree(model);
@@ -1657,9 +1657,9 @@ test_npc_type_recolour_all(void)
     len = a6_npc_info_v4(packet, (int)sizeof(packet), 65535);
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
     npc = npc_in_slot(&fx.app, 6);
-    TEST_ASSERT(npc && World_NpcRecolourAll(&npc->body_custom, 777) == -1,
+    TEST_ASSERT(npc && World_NpcRecolourAll(World_NpcBodyCustom(fx.app.world, npc), 777) == -1,
         "an override's 65535 is none, over the type's");
-    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, &npc->body_custom) : NULL;
+    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, World_NpcBodyCustom(fx.app.world, npc)) : NULL;
     TEST_ASSERT(model && model->face_colors && model->face_colors[0] == 4321, "its list applies");
     if( model )
         ToriDraw_ModelFree(model);
@@ -1685,9 +1685,9 @@ test_npc_type_recolour_all(void)
     }
     run_task_to_done(CreateTask_ExecNpcInfo(&fx.app, packet, len, 0));
     npc = npc_in_slot(&fx.app, 6);
-    TEST_ASSERT(npc && npc->body_custom.active && !npc->body_custom.has_recolour_all,
+    TEST_ASSERT(npc && World_NpcBodyCustom(fx.app.world, npc)->active && !World_NpcBodyCustom(fx.app.world, npc)->has_recolour_all,
         "an override that sends no recolour-all");
-    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, &npc->body_custom) : NULL;
+    model = npc ? app_world_build_npc_override_model(&fx.app, 520, type, World_NpcBodyCustom(fx.app.world, npc)) : NULL;
     TEST_ASSERT(model && model->face_colors && model->face_colors[0] == 777,
         "draws the type's recolour-all, not its own list");
     if( model )
@@ -2030,7 +2030,7 @@ test_varp_retype_coalesces_and_keeps_overrides(void)
 
     TEST_ASSERT(npc->npc_id == 603, "applied as the rung both writes select");
     TEST_ASSERT(drive_count(&fx.app, RS_EVENT_NPC_RETYPE, NULL, NULL) == 1, "one retype for two varps");
-    TEST_ASSERT(strcmp(npc->name, "Renamed") == 0, "the server's NAME_CHANGE survived the retype");
+    TEST_ASSERT(strcmp(npc->labels->name, "Renamed") == 0, "the server's NAME_CHANGE survived the retype");
     TEST_ASSERT(fx.app.packet_runner.queue == NULL, "nothing waited on the packet queue");
     TEST_ASSERT(fx.app.world->npc_retype_wanted == 0, "nothing left wanted");
 

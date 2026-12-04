@@ -932,7 +932,7 @@ app_overlay_build_player_name(
     int screen_x, screen_y;
     int const baseline = app_overlay_player_name_lift(&lift);
 
-    if( name_font < 0 || !player->name[0] )
+    if( name_font < 0 || !World_PlayerName(app->world, player)[0] )
         return lift;
     if( !app_world_project_actor_footprint(
             app,
@@ -956,7 +956,7 @@ app_overlay_build_player_name(
         };
         struct UITreeEntityOverlay text;
 
-        snprintf(shadow.text, sizeof(shadow.text), "%s", player->name);
+        snprintf(shadow.text, sizeof(shadow.text), "%s", World_PlayerName(app->world, player));
         app_overlay_push(app, &shadow);
         text = shadow;
         text.x = screen_x;
@@ -1008,10 +1008,10 @@ app_overlay_build_player(
         if( mask != 0 && app_overlay_player_drawn(app, player) )
         {
             bool const is_local = app->world->local_pid >= 0 && player->server_pid == app->world->local_pid;
-            bool const friend_online = !is_local && app_overlay_friend_online(app, player->name);
+            bool const friend_online = !is_local && app_overlay_friend_online(app, World_PlayerName(app->world, player));
             /* A CS1 revision has no friends chat (RS_CS2HostTables). */
             bool const member =
-                !is_local && app->host.tables && app_overlay_in_friends_chat(app, player->name);
+                !is_local && app->host.tables && app_overlay_in_friends_chat(app, World_PlayerName(app->world, player));
 
             if( app_overlay_player_name_shown(mask, is_local, friend_online, member) )
                 lift = app_overlay_build_player_name(app, player, lift, assets->name_font);

@@ -3,6 +3,7 @@
 
 #include "entity_pathing.h"
 #include "world_entity.h"
+#include "mover_text.h"
 
 #include "world/map/collision_map.h"
 #include "world/map/heightmap.h"
@@ -367,6 +368,9 @@ struct World
     struct ToriRS_FeatureTable const* features;
 
     struct World_EntityList entities;
+    /** The movers' text: player names, chat while it shows, npc labels
+     *  (world/mover_text.h). The records hold handles into it. */
+    struct MoverText mover_text;
 
     /** Shared loc labels; see World_SceneryInfoIntern. */
     struct World_SceneryInfoTable scenery_info;
@@ -514,6 +518,13 @@ struct World
     /** The last serial a body or chathead customisation took
      *  (WorldNpcOverride.serial; the reference's class86.field1242 / 1240). */
     uint32_t npc_override_serial;
+    /** The npcs' body and chathead customisations (WorldEntity_NPC.body_custom
+     *  / head_custom hold `index + 1`). A free entry is inactive and chains
+     *  the next free one through `serial` (+1, 0 = none) from
+     *  `npc_override_free`. */
+    struct WorldNpcOverride* npc_overrides;
+    int npc_override_cap;
+    int npc_override_free;
     /** How many npcs have `retype_wanted` set: a varp their multinpc chain
      *  depends on changed, and the rung they draw is to be resolved again
      *  (App_EntityNpcRetypeFlush). 0: none, nothing walks. */
@@ -1770,7 +1781,21 @@ World_EntityDrawnAnimation(
 /* Free what a row owns -- its customisations and its freeze windows -- and
  * clear them (a removal snapshot's too). Accepts NULL. */
 void
-World_NpcOverridesFree(struct WorldEntity_NPC* npc);
+World_NpcOverridesFree(
+    struct World* world,
+    struct WorldEntity_NPC* npc);
+
+/** The npc's body customisation, an inactive one when it has none. */
+struct WorldNpcOverride const*
+World_NpcBodyCustom(
+    struct World const* world,
+    struct WorldEntity_NPC const* npc);
+
+/** The npc's chathead customisation, an inactive one when it has none. */
+struct WorldNpcOverride const*
+World_NpcHeadCustom(
+    struct World const* world,
+    struct WorldEntity_NPC const* npc);
 
 int
 World_NpcOverrideRecolour(
@@ -1913,6 +1938,64 @@ World_NpcSetChat(
     char const* message,
     int colour,
     int effect);
+
+/** A player's name, "" until its appearance names it. */
+char const*
+World_PlayerName(
+    struct World const* world,
+    struct WorldEntity_Player const* player);
+
+/** Set it (NULL or "" clears it); kept to 31 bytes, as the name field was. */
+void
+World_PlayerSetName(
+    struct World* world,
+    struct WorldEntity_Player* player,
+    char const* name);
+
+/** Name decoration `i` (0 before the name, 1 after it, 2 after the level),
+ *  "" when none. */
+char const*
+World_PlayerNameExtra(
+    struct World const* world,
+    struct WorldEntity_Player const* player,
+    int i);
+
+/** Set decoration `i` (NULL or "" clears it); kept to 63 bytes. */
+void
+World_PlayerSetNameExtra(
+    struct World* world,
+    struct WorldEntity_Player* player,
+    int i,
+    char const* text);
+
+/** Label `npc` with its type's name and options. The name is kept when the
+ *  server renamed the npc (WORLD_NPC_OVERRIDE_NAME). */
+void
+World_NpcSetTypeLabels(
+    struct World* world,
+    struct WorldEntity_NPC* npc,
+    char const* name,
+    char const* const actions[5]);
+
+/** The server's NAME_CHANGE: the npc's name, over its type's. */
+void
+World_NpcSetName(
+    struct World* world,
+    struct WorldEntity_NPC* npc,
+    char const* name);
+
+/** The overhead line `chat` shows, "" when none (the bytes behind its
+ *  handle; valid until the line changes or ends). */
+char const*
+World_ChatText(
+    struct World const* world,
+    struct WorldEntityFacet_Chat const* chat);
+
+/** Drop an overhead line now: its text goes back to the store. */
+void
+World_ChatClear(
+    struct World* world,
+    struct WorldEntityFacet_Chat* chat);
 
 /* ---- zone-packet world mutations ---- */
 

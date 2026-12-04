@@ -1431,9 +1431,9 @@ push_npc_row(
         }
         lua_setfield(L, -2, "splats");
     }
-    lua_pushstring(L, npc->name);
+    lua_pushstring(L, npc->labels->name);
     lua_setfield(L, -2, "name");
-    lua_pushstring(L, npc->chat.timer > 0 ? npc->chat.message : "");
+    lua_pushstring(L, npc->chat.timer > 0 ? World_ChatText(world, &npc->chat) : "");
     lua_setfield(L, -2, "overhead");
     lua_pushinteger(L, npc->chat.timer > 0 ? npc->chat.timer : 0);
     lua_setfield(L, -2, "overhead_timer");
@@ -1456,7 +1456,7 @@ push_npc_row(
     lua_setfield(L, -2, "headicon_group");
     lua_pushinteger(L, npc->headicon_custom ? npc->headicon_index[0] : -1);
     lua_setfield(L, -2, "headicon_index");
-    lua_pushinteger(L, npc->body_custom.model_count > 0 ? npc->body_custom.models[0] : -1);
+    lua_pushinteger(L, World_NpcBodyCustom(world, npc)->model_count > 0 ? World_NpcBodyCustom(world, npc)->models[0] : -1);
     lua_setfield(L, -2, "body_model");
     lua_pushinteger(L, npc->spotanim_sent_id >= 0
                            ? npc->spotanim_sent_cycle / SCRIPTRUN_CYCLES_PER_TICK
@@ -1580,7 +1580,7 @@ d_players(lua_State* L)
                 anim = -1;
         }
         lua_newtable(L);
-        lua_pushstring(L, p->name);
+        lua_pushstring(L, World_PlayerName(world, p));
         lua_setfield(L, -2, "name");
         lua_pushinteger(L, world->_base_tile_x +
                                (p->pathing.route_length > 0 ? p->pathing.route_x[0] : p->grid_position.x));
@@ -6434,7 +6434,7 @@ ToriRSServer_ScriptRun(
             {
                 struct WorldEntity_Player* p = World_EntityPoolGet(pp, k);
                 fprintf(stderr, "  player pid %d '%s' route %d,%d len %d grid %d,%d\n", p->server_pid,
-                        p->name, p->pathing.route_x[0], p->pathing.route_z[0], p->pathing.route_length,
+                        World_PlayerName(c->world, p), p->pathing.route_x[0], p->pathing.route_z[0], p->pathing.route_length,
                         p->grid_position.x, p->grid_position.z);
             }
             for( int m = 0; m < c->model.chat.message_count && m < 6; m++ )

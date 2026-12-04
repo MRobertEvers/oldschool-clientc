@@ -1041,7 +1041,7 @@ test_npc_head_custom_loads_its_models(void)
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 72, 0) == 1, "then its second");
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 70, 0) == 0, "and not the type's head");
     head = head_of(&fx, com);
-    TEST_ASSERT(head && head->custom_serial == npc->head_custom.serial && head->npc_id == 500,
+    TEST_ASSERT(head && head->custom_serial == World_NpcHeadCustom(fx.app.world, npc)->serial && head->npc_id == 500,
         "the head names the override");
 
     /* A new override of the same npc is a new head. */
@@ -1260,7 +1260,7 @@ test_active_head_follows_its_npc(void)
     app_if_head_wants(&fx.app);
     pump(&fx);
     head = head_of(&fx, com);
-    TEST_ASSERT(head && head->custom_serial == npc->head_custom.serial,
+    TEST_ASSERT(head && head->custom_serial == World_NpcHeadCustom(fx.app.world, npc)->serial,
         "the shown head names the npc's newer override, not the one it was set with");
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 82, 0) == 1, "the new override's model is not wanted");
     if( loads_of(ASSET_KIND_MODEL, 82, 0) == 1 )
@@ -1290,7 +1290,7 @@ test_active_head_follows_its_npc(void)
     app_if_head_wants(&fx.app);
     pump(&fx);
     head = head_of(&fx, com + 1);
-    TEST_ASSERT(head && head->custom_serial == npc->head_custom.serial, "a plain active head takes a later override");
+    TEST_ASSERT(head && head->custom_serial == World_NpcHeadCustom(fx.app.world, npc)->serial, "a plain active head takes a later override");
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 83, 0) == 1, "and wants its model");
     if( loads_of(ASSET_KIND_MODEL, 83, 0) == 1 )
         Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_MODEL, 83, 0), false);
@@ -1317,7 +1317,7 @@ test_active_head_follows_its_npc(void)
         Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_MODEL, 84, 0), false);
     pump(&fx);
     head = head_of(&fx, com);
-    TEST_ASSERT(head && head->custom_serial == npc->head_custom.serial, "while the active one follows it");
+    TEST_ASSERT(head && head->custom_serial == World_NpcHeadCustom(fx.app.world, npc)->serial, "while the active one follows it");
 
     RS_EntitySync_Free(&fx.app.esync);
     World_Free(fx.app.world);
@@ -1442,7 +1442,7 @@ test_active_head_follow_is_a_want_not_a_bind(void)
     if( loads_of(ASSET_KIND_MODEL, 92, 0) == 1 )
         Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_MODEL, 92, 0), false);
     pump(&fx);
-    TEST_ASSERT(head_of(&fx, com) && head_of(&fx, com)->custom_serial == npc->head_custom.serial,
+    TEST_ASSERT(head_of(&fx, com) && head_of(&fx, com)->custom_serial == World_NpcHeadCustom(fx.app.world, npc)->serial,
         "the head names the newer override");
 
     RS_EntitySync_Free(&fx.app.esync);
@@ -1561,7 +1561,7 @@ test_custom_heads_are_released(void)
             most = UITreeSceneBridge_NpcHeadCustomCount(&fx.app.bridge);
     }
     head = head_of(&fx, com);
-    TEST_ASSERT(head && head->custom_serial == npc->head_custom.serial && head->bound_scene_id >= 0,
+    TEST_ASSERT(head && head->custom_serial == World_NpcHeadCustom(fx.app.world, npc)->serial && head->bound_scene_id >= 0,
         "the newest override is the one drawn");
     TEST_ASSERT(!ToriDraw_SceneModelHas(fx.app.scene, shown), "the first is gone from the scene");
     TEST_ASSERT(most <= 2, "never more than the drawn one and its successor");

@@ -368,6 +368,7 @@ RS_EntityApply_PlayerAppearance(
 
 static void
 npc_type_facts(
+    struct World* world,
     struct WorldEntity_NPC* npc,
     struct RS_EntityNpcType const* type)
 {
@@ -379,10 +380,8 @@ npc_type_facts(
     npc->interactable = type->interactable;
     npc->facing.turn_speed = type->turn_speed;
     npc->facing.no_rotation_flag = type->no_rotation_flag;
-    if( !(npc->overrides & WORLD_NPC_OVERRIDE_NAME) )
-        snprintf(npc->name, sizeof(npc->name), "%s", type->name);
-    for( int i = 0; i < 5; i++ )
-        snprintf(npc->actions[i].name, sizeof(npc->actions[i].name), "%s", type->actions[i]);
+    /* The name stays when the server renamed it (WORLD_NPC_OVERRIDE_NAME). */
+    World_NpcSetTypeLabels(world, npc, type->name, type->actions);
 }
 
 static void
@@ -407,7 +406,7 @@ RS_EntityApply_NpcSpawned(
     npc_type_check(type);
     npc = World_EntityPoolGet(&world->entities.npc, idx);
     assert(npc);
-    npc_type_facts(npc, type);
+    npc_type_facts(world, npc, type);
 }
 
 void
@@ -430,7 +429,7 @@ RS_EntityApply_NpcRetyped(
     }
     npc = World_EntityPoolGet(&world->entities.npc, idx);
     assert(npc);
-    npc_type_facts(npc, type);
+    npc_type_facts(world, npc, type);
 }
 
 /* One hit: a soaked hit draws its soak as a second splat on the same delay;
@@ -813,7 +812,7 @@ player_public_chat(
 {
     struct RS_EntityApplyIn const* in = self->in;
     struct WorldEntity_Player* player = World_EntityPoolGet(&in->world->entities.player, idx);
-    char const* name = player && player->name[0] ? player->name : NULL;
+    char const* name = player && World_PlayerName(in->world, player)[0] ? World_PlayerName(in->world, player) : NULL;
     char crowned[RS_CHAT_SENDER_LEN];
     char cased[RS_CHAT_TEXT_LEN];
     char escaped[RS_CHAT_TEXT_LEN];
@@ -1061,7 +1060,7 @@ player_apply_op(
         if( op->say.text )
         {
             struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, idx);
-            char const* name = player && player->name[0] ? player->name : NULL;
+            char const* name = player && World_PlayerName(in->world, player)[0] ? World_PlayerName(in->world, player) : NULL;
 
             player_chat_line(self, idx, RS_CHAT_TYPE_PUBLIC, name ? name : "Player", name, op->say.text);
             /* Forced chat draws overhead in plain yellow (colour/effect 0). */
@@ -1207,7 +1206,7 @@ player_apply_op(
                                  op->name_extras.after_combat_level };
 
         for( int i = 0; player && i < 3; i++ )
-            snprintf(player->name_extras[i], sizeof(player->name_extras[i]), "%s", parts[i] ? parts[i] : "");
+            World_PlayerSetNameExtra(world, player, i, parts[i]);
         break;
     }
     case RSPROT_OP_RESET:
@@ -1305,7 +1304,7 @@ player_reset(
     if( !player )
         return;
     for( int i = 0; i < 3; i++ )
-        player->name_extras[i][0] = '\0';
+        World_PlayerSetNameExtra(in->world, player, i, NULL);
     player->transparency = (struct WorldEntityTransparency){ 0 };
     player->tint = (struct WorldEntityTint){ .start_cycle = -1, .end_cycle = -1 };
     World_PlayerBeginModernFacing(in->world, idx, 0);
@@ -2143,7 +2142,7 @@ npc_apply_op(
         if( idx >= 0 && op->name_change.name )
         {
             struct WorldEntity_NPC* npc = World_EntityPoolAt(&world->entities.npc, idx);
-            snprintf(npc->name, sizeof(npc->name), "%s", op->name_change.name);
+            World_NpcSetName(world, npc, op->name_change.name);
             npc->overrides |= WORLD_NPC_OVERRIDE_NAME;
         }
         break;

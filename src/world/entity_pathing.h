@@ -91,7 +91,7 @@ enum World_HitmarkSlotPolicy
 void
 World_EntityAddHitmark(
     int* damage_values,
-    int* damage_types,
+    int16_t* damage_types,
     int* damage_start_cycles,
     int* damage_cycles,
     int loop_cycle,

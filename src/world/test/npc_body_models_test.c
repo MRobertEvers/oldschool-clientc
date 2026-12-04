@@ -59,23 +59,24 @@ set_models(
 
 static void
 check_models(
+    struct World const* world,
     struct WorldEntity_NPC const* npc,
     int count,
     char const* what)
 {
     int wrong = 0;
 
-    TEST_ASSERT(npc->body_custom.model_count == count, what);
+    TEST_ASSERT(World_NpcBodyCustom(world, npc)->model_count == count, what);
     if( count == 0 )
     {
-        TEST_ASSERT(npc->body_custom.models == NULL, "no models is no list");
+        TEST_ASSERT(World_NpcBodyCustom(world, npc)->models == NULL, "no models is no list");
         return;
     }
-    TEST_ASSERT(npc->body_custom.models != NULL, "a list for a non-zero count");
-    if( !npc->body_custom.models )
+    TEST_ASSERT(World_NpcBodyCustom(world, npc)->models != NULL, "a list for a non-zero count");
+    if( !World_NpcBodyCustom(world, npc)->models )
         return;
     for( int i = 0; i < count; i++ )
-        if( npc->body_custom.models[i] != model_at(i) )
+        if( World_NpcBodyCustom(world, npc)->models[i] != model_at(i) )
             wrong++;
     TEST_ASSERT(wrong == 0, "every model reads back as sent");
 }
@@ -104,7 +105,7 @@ test_counts_read_back(void)
         set_models(world, idx, models, counts[c]);
         npc = World_EntityPoolAt(&world->entities.npc, idx);
         snprintf(what, sizeof(what), "%d models: the count reads back", counts[c]);
-        check_models(npc, counts[c], what);
+        check_models(world, npc, counts[c], what);
         TEST_ASSERT(npc->body_serial == body_serial + 1, "the body is asked to remount once");
         /* What sat after the old eight-wide array in the row. */
         TEST_ASSERT(npc->body_mounted_serial == 0, "the mounted serial is untouched");
@@ -130,6 +131,10 @@ test_replace_and_reuse(void)
         models[i] = model_at(i);
     world = World_New();
     idx = spawn(world, 7);
+    /* The World's override table is made by the first override and kept:
+     * count the lists from after it. */
+    set_models(world, idx, models, 1);
+    set_models(world, idx, NULL, 0);
     before = scene_live_blocks();
 
     set_models(world, idx, models, 255);
@@ -137,17 +142,17 @@ test_replace_and_reuse(void)
     set_models(world, idx, models, 9);
     TEST_ASSERT(scene_live_blocks() == before + 1, "the old list is freed by the new");
     npc = World_EntityPoolAt(&world->entities.npc, idx);
-    check_models(npc, 9, "9 models after 255");
+    check_models(world, npc, 9, "9 models after 255");
 
     /* The row's own list as the source: copied before the old one goes. */
-    set_models(world, idx, npc->body_custom.models, npc->body_custom.model_count);
+    set_models(world, idx, World_NpcBodyCustom(world, npc)->models, World_NpcBodyCustom(world, npc)->model_count);
     npc = World_EntityPoolAt(&world->entities.npc, idx);
-    check_models(npc, 9, "its own 9 models fed back");
+    check_models(world, npc, 9, "its own 9 models fed back");
     TEST_ASSERT(scene_live_blocks() == before + 1, "still one list");
 
     set_models(world, idx, NULL, 0);
     npc = World_EntityPoolAt(&world->entities.npc, idx);
-    check_models(npc, 0, "a reset is no models");
+    check_models(world, npc, 0, "a reset is no models");
     TEST_ASSERT(scene_live_blocks() == before, "a reset frees the list");
     World_Free(world);
 }
@@ -182,12 +187,12 @@ test_despawn_and_free(void)
             ev = World_EventsPeek(world, i);
     TEST_ASSERT(ev != NULL, "the despawn queued a snapshot");
     if( ev )
-        check_models(ev->removed_npc, 255, "the snapshot carries all 255 models");
+        check_models(world, ev->removed_npc, 255, "the snapshot carries all 255 models");
     /* The slot is reused at once; the new npc must not see the old list. */
     {
         int again = spawn(world, 14);
         struct WorldEntity_NPC* npc = World_EntityPoolAt(&world->entities.npc, again);
-        check_models(npc, 0, "a reused slot starts with no models");
+        check_models(world, npc, 0, "a reused slot starts with no models");
     }
     World_EventsClear(world);
 
@@ -234,8 +239,8 @@ test_recolours_and_retextures(void)
     idx = spawn(world, 21);
     npc = World_EntityPoolAt(&world->entities.npc, idx);
     body_serial = npc->body_serial;
-    TEST_ASSERT(World_NpcBodyModelKey(500, &npc->body_custom) == 500, "no override: the type's key");
-    TEST_ASSERT(World_NpcOverrideRecolour(&npc->body_custom, 0, 77) == 77, "no override: the type's colour");
+    TEST_ASSERT(World_NpcBodyModelKey(500, World_NpcBodyCustom(world, npc)) == 500, "no override: the type's key");
+    TEST_ASSERT(World_NpcOverrideRecolour(World_NpcBodyCustom(world, npc), 0, 77) == 77, "no override: the type's colour");
 
     /* Flag 0x4 alone: no models, 255 recolours. */
     {
@@ -243,18 +248,18 @@ test_recolours_and_retextures(void)
         World_NpcSetBodyCustom(world, idx, &in);
     }
     npc = World_EntityPoolAt(&world->entities.npc, idx);
-    TEST_ASSERT(npc->body_custom.active, "a recolour-only block is an override");
-    TEST_ASSERT(!npc->body_custom.models_sent && npc->body_custom.model_count == 0,
+    TEST_ASSERT(World_NpcBodyCustom(world, npc)->active, "a recolour-only block is an override");
+    TEST_ASSERT(!World_NpcBodyCustom(world, npc)->models_sent && World_NpcBodyCustom(world, npc)->model_count == 0,
         "it keeps the type's models");
-    TEST_ASSERT(npc->body_custom.recolour_count == 255, "every recolour the wire sent");
-    for( int i = 0; npc->body_custom.recolours && i < 255; i++ )
-        if( npc->body_custom.recolours[i] != colours[i] )
+    TEST_ASSERT(World_NpcBodyCustom(world, npc)->recolour_count == 255, "every recolour the wire sent");
+    for( int i = 0; World_NpcBodyCustom(world, npc)->recolours && i < 255; i++ )
+        if( World_NpcBodyCustom(world, npc)->recolours[i] != colours[i] )
             wrong++;
-    TEST_ASSERT(npc->body_custom.recolours != NULL && wrong == 0, "each reads back as sent");
+    TEST_ASSERT(World_NpcBodyCustom(world, npc)->recolours != NULL && wrong == 0, "each reads back as sent");
     TEST_ASSERT(npc->body_serial == body_serial + 1, "the body is asked to remount");
-    TEST_ASSERT(World_NpcOverrideRecolour(&npc->body_custom, 4, 77) == 904, "it replaces the type's colour 4");
-    TEST_ASSERT(World_NpcOverrideRetexture(&npc->body_custom, 0, 66) == 66, "and no texture");
-    key_a = World_NpcBodyModelKey(500, &npc->body_custom);
+    TEST_ASSERT(World_NpcOverrideRecolour(World_NpcBodyCustom(world, npc), 4, 77) == 904, "it replaces the type's colour 4");
+    TEST_ASSERT(World_NpcOverrideRetexture(World_NpcBodyCustom(world, npc), 0, 66) == 66, "and no texture");
+    key_a = World_NpcBodyModelKey(500, World_NpcBodyCustom(world, npc));
     TEST_ASSERT(key_a != 500, "a customised body has its own cache key");
 
     /* A shorter list (the counted form's own count) over a longer type:
@@ -273,13 +278,13 @@ test_recolours_and_retextures(void)
         World_NpcSetBodyCustom(world, idx, &in);
     }
     npc = World_EntityPoolAt(&world->entities.npc, idx);
-    TEST_ASSERT(World_NpcOverrideRecolour(&npc->body_custom, 1, 77) == 901, "index 1 is the override's");
-    TEST_ASSERT(World_NpcOverrideRecolour(&npc->body_custom, 2, 77) == 77, "index 2, past its list, the type's");
-    TEST_ASSERT(World_NpcOverrideRetexture(&npc->body_custom, 1, 66) == 42, "its textures replace the type's");
-    TEST_ASSERT(npc->body_custom.player && npc->body_custom.body_type == 1 &&
-                    npc->body_custom.identkit_count == 7 && npc->body_custom.identkits[6] == 7,
+    TEST_ASSERT(World_NpcOverrideRecolour(World_NpcBodyCustom(world, npc), 1, 77) == 901, "index 1 is the override's");
+    TEST_ASSERT(World_NpcOverrideRecolour(World_NpcBodyCustom(world, npc), 2, 77) == 77, "index 2, past its list, the type's");
+    TEST_ASSERT(World_NpcOverrideRetexture(World_NpcBodyCustom(world, npc), 1, 66) == 42, "its textures replace the type's");
+    TEST_ASSERT(World_NpcBodyCustom(world, npc)->player && World_NpcBodyCustom(world, npc)->body_type == 1 &&
+                    World_NpcBodyCustom(world, npc)->identkit_count == 7 && World_NpcBodyCustom(world, npc)->identkits[6] == 7,
         "the player composition is kept");
-    key_b = World_NpcBodyModelKey(500, &npc->body_custom);
+    key_b = World_NpcBodyModelKey(500, World_NpcBodyCustom(world, npc));
     TEST_ASSERT(key_b != key_a && key_b != 500, "a second override is a second key");
 
     /* The chathead's override is separate. */
@@ -290,15 +295,15 @@ test_recolours_and_retextures(void)
         World_NpcSetHeadCustom(world, idx, &in);
     }
     npc = World_EntityPoolAt(&world->entities.npc, idx);
-    TEST_ASSERT(npc->head_custom.active && npc->head_custom.model_count == 3 && npc->head_custom.models[2] == 7 &&
-                    npc->head_custom.mirror,
+    TEST_ASSERT(World_NpcHeadCustom(world, npc)->active && World_NpcHeadCustom(world, npc)->model_count == 3 && World_NpcHeadCustom(world, npc)->models[2] == 7 &&
+                    World_NpcHeadCustom(world, npc)->mirror,
         "the chathead override is kept");
     TEST_ASSERT(npc->body_serial == body_serial, "a chathead block does not remount the body");
     World_NpcSetBodyCustom(world, idx, NULL);
     npc = World_EntityPoolAt(&world->entities.npc, idx);
-    TEST_ASSERT(!npc->body_custom.active && npc->body_custom.recolours == NULL, "0x1 clears the body's");
-    TEST_ASSERT(npc->head_custom.active, "and leaves the chathead's");
-    TEST_ASSERT(World_NpcBodyModelKey(500, &npc->body_custom) == 500, "the type's key again");
+    TEST_ASSERT(!World_NpcBodyCustom(world, npc)->active && World_NpcBodyCustom(world, npc)->recolours == NULL, "0x1 clears the body's");
+    TEST_ASSERT(World_NpcHeadCustom(world, npc)->active, "and leaves the chathead's");
+    TEST_ASSERT(World_NpcBodyModelKey(500, World_NpcBodyCustom(world, npc)) == 500, "the type's key again");
 
     /* Everything goes with the snapshot. */
     {
@@ -310,7 +315,7 @@ test_recolours_and_retextures(void)
     for( int i = 0; i < World_EventsCount(world); i++ )
         if( World_EventsPeek(world, i)->removed_npc )
             ev = World_EventsPeek(world, i);
-    TEST_ASSERT(ev && ev->removed_npc->body_custom.recolour_count == 9 && ev->removed_npc->head_custom.active,
+    TEST_ASSERT(ev && World_NpcBodyCustom(world, ev->removed_npc)->recolour_count == 9 && World_NpcHeadCustom(world, ev->removed_npc)->active,
         "the snapshot carries both overrides");
     World_EventsClear(world);
     World_Free(world);

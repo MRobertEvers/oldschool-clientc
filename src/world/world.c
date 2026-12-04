@@ -5,6 +5,7 @@
 #include "features/features.h"
 
 #include "entity_pathing.h"
+#include "mover_text.u.c"
 /* The scenery pool is keyed by scene element index for now; see
  * World_SceneryRegister. */
 
@@ -178,6 +179,10 @@ world_player_pid_forget(
     struct World* world,
     int idx,
     int pid);
+static void
+world_player_text_drop(
+    struct World* world,
+    struct WorldEntity_Player* player);
 
 void
 World_Free(struct World* world)
@@ -185,6 +190,7 @@ World_Free(struct World* world)
     if( !world )
         return;
     World_EventsClear(world);
+    MoverText_Free(&world->mover_text);
     ToriMem_Free(ToriMem_Scene(), world->npc_by_slot);
     ToriMem_Free(ToriMem_Scene(), world->player_by_pid);
     if( world->heightmap )
@@ -213,7 +219,7 @@ World_Free(struct World* world)
          ni = World_EntityPoolNext(&world->entities.npc, ni) )
     {
         struct WorldEntity_NPC* npc = World_EntityPoolAt(&world->entities.npc, ni);
-        World_NpcOverridesFree(npc);
+        World_NpcOverridesFree(world, npc);
         world_spotanims_free(&npc->spotanims);
     }
     for( int pi = World_EntityPoolHead(&world->entities.player); pi != WORLD_ENTITY_NIL;
@@ -223,6 +229,8 @@ World_Free(struct World* world)
         world_spotanims_free(&player->spotanims);
         world_freeze_free(&player->freeze);
     }
+    /* Every override was given back by its row or its snapshot above. */
+    ToriMem_Free(ToriMem_Scene(), world->npc_overrides);
     World_EntityListFree(&world->entities);
     for( int i = 0; i < world->scenery_info.count; i++ )
         ToriMem_Free(ToriMem_Scene(), world->scenery_info.entries[i]);
@@ -1389,6 +1397,7 @@ World_PlayerDespawn(
 
     struct WorldEntity_Player* player = World_EntityPoolAt(pool, idx);
     world_player_pid_forget(world, idx, player->server_pid);
+    world_player_text_drop(world, player);
     world_spotanims_free(&player->spotanims);
     World_EmitEntityRemoved(world, player->element_id);
     world_freeze_free(&player->freeze);
@@ -1439,6 +1448,7 @@ World_NpcSpawn(
                     .direct_angle = -1,
                     .turn_speed = 32 },
         .visible_ops = 0x1f,
+        .labels = MoverText_Labels(&world->mover_text, MOVER_TEXT_NONE),
         .server_slot = -1,
         .spawn_serial = ++world->entity_spawn_serial,
         /* 0 is a real healthbar id (the standard bar), so "no bar" has to be
@@ -1467,15 +1477,18 @@ World_NpcDespawn(
 
     struct WorldEntity_NPC* npc = World_EntityPoolAt(pool, idx);
     world_npc_slot_forget(world, idx, npc->server_slot);
+    /* Its line goes with the row; its labels are shared and stay (the
+     * removal's snapshot reads them). */
+    World_ChatClear(world, &npc->chat);
     /* Its graphics go with the row: no reader of the removal's snapshot
      * reads them. */
     world_spotanims_free(&npc->spotanims);
     /* The customisations go with the snapshot when one is queued; otherwise
      * nothing else holds them. */
     if( !World_EmitNpcRemoved(world, npc) )
-        World_NpcOverridesFree(npc);
-    npc->body_custom = (struct WorldNpcOverride){ 0 };
-    npc->head_custom = (struct WorldNpcOverride){ 0 };
+        World_NpcOverridesFree(world, npc);
+    npc->body_custom = 0;
+    npc->head_custom = 0;
     npc->freeze = (struct WorldEntityFreeze){ 0 };
     World_EntityPoolRelease(pool, idx);
 }
@@ -2473,6 +2486,23 @@ world_player_pid_forget(
     }
 }
 
+/* A player's strings go back to the store: its line, its name and its name
+ * decorations. */
+static void
+world_player_text_drop(
+    struct World* world,
+    struct WorldEntity_Player* player)
+{
+    World_ChatClear(world, &player->chat);
+    MoverText_Drop(&world->mover_text, player->name_text);
+    player->name_text = MOVER_TEXT_NONE;
+    for( int i = 0; i < 3; i++ )
+    {
+        MoverText_Drop(&world->mover_text, player->name_extras_text[i]);
+        player->name_extras_text[i] = MOVER_TEXT_NONE;
+    }
+}
+
 void
 World_NpcSetServerSlot(
     struct World* world,
@@ -2588,7 +2618,7 @@ World_PlayerFindByName(
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
     {
         struct WorldEntity_Player* player = World_EntityPoolGet(pool, i);
-        if( player && player->server_pid != skip_pid && world_usernames_equal(player->name, name) )
+        if( player && player->server_pid != skip_pid && world_usernames_equal(World_PlayerName(world, player), name) )
             return player;
     }
     return NULL;
@@ -3667,7 +3697,7 @@ World_EventsClear(struct World* world)
     for( int i = 0; i < world->event_count; i++ )
     {
         if( world->events[i].removed_npc )
-            World_NpcOverridesFree(world->events[i].removed_npc);
+            World_NpcOverridesFree(world, world->events[i].removed_npc);
         ToriMem_Free(ToriMem_Scene(), world->events[i].removed_npc);
         world->events[i].removed_npc = NULL;
         if( world->events[i].kind == WorldEventKind_SeqWanted )
@@ -4867,14 +4897,96 @@ world_freeze_free(struct WorldEntityFreeze* f)
     *f = (struct WorldEntityFreeze){ 0 };
 }
 
-void
-World_NpcOverridesFree(struct WorldEntity_NPC* npc)
+/* Give override `*ref` back to the table and clear the handle. */
+static void
+world_override_release(
+    struct World* world,
+    uint16_t* ref)
 {
+    struct WorldNpcOverride* o;
+
+    if( *ref == 0 )
+        return;
+    assert(*ref <= world->npc_override_cap);
+    o = &world->npc_overrides[*ref - 1];
+    world_override_free(o);
+    o->serial = (uint32_t)world->npc_override_free;
+    world->npc_override_free = *ref;
+    *ref = 0;
+}
+
+/* A free entry of the table, as a handle (index + 1). */
+static uint16_t
+world_override_take(struct World* world)
+{
+    uint16_t ref;
+
+    if( world->npc_override_free == 0 )
+    {
+        int const old_cap = world->npc_override_cap;
+        int const cap = old_cap ? old_cap * 2 : 8;
+        struct WorldNpcOverride* grown = ToriMem_Realloc(
+            ToriMem_Scene(), world->npc_overrides, (size_t)cap * sizeof(*grown));
+
+        assert(grown);
+        assert(cap < 0xFFFF);
+        /* Chain the new entries: each names the next, the last none. */
+        for( int i = old_cap; i < cap; i++ )
+        {
+            grown[i] = (struct WorldNpcOverride){ 0 };
+            grown[i].serial = i + 1 < cap ? (uint32_t)(i + 2) : 0;
+        }
+        world->npc_overrides = grown;
+        world->npc_override_cap = cap;
+        world->npc_override_free = old_cap + 1;
+    }
+    ref = (uint16_t)world->npc_override_free;
+    world->npc_override_free = (int)world->npc_overrides[ref - 1].serial;
+    world->npc_overrides[ref - 1] = (struct WorldNpcOverride){ 0 };
+    return ref;
+}
+
+void
+World_NpcOverridesFree(
+    struct World* world,
+    struct WorldEntity_NPC* npc)
+{
+    assert(world);
     if( !npc )
         return;
-    world_override_free(&npc->body_custom);
-    world_override_free(&npc->head_custom);
+    world_override_release(world, &npc->body_custom);
+    world_override_release(world, &npc->head_custom);
     world_freeze_free(&npc->freeze);
+}
+
+struct WorldNpcOverride const*
+World_NpcBodyCustom(
+    struct World const* world,
+    struct WorldEntity_NPC const* npc)
+{
+    static struct WorldNpcOverride const k_none;
+
+    assert(world);
+    assert(npc);
+    if( npc->body_custom == 0 )
+        return &k_none;
+    assert(npc->body_custom <= world->npc_override_cap);
+    return &world->npc_overrides[npc->body_custom - 1];
+}
+
+struct WorldNpcOverride const*
+World_NpcHeadCustom(
+    struct World const* world,
+    struct WorldEntity_NPC const* npc)
+{
+    static struct WorldNpcOverride const k_none;
+
+    assert(world);
+    assert(npc);
+    if( npc->head_custom == 0 )
+        return &k_none;
+    assert(npc->head_custom <= world->npc_override_cap);
+    return &world->npc_overrides[npc->head_custom - 1];
 }
 
 static void
@@ -5000,7 +5112,7 @@ World_EntityDrawnAnimation(
 static void
 world_override_set(
     struct World* world,
-    struct WorldNpcOverride* o,
+    uint16_t* ref,
     struct WorldNpcOverrideIn const* in)
 {
     struct WorldNpcOverride next = { 0 };
@@ -5028,8 +5140,14 @@ world_override_set(
         next.identkit_count = in->identkit_count;
         next.identkits = world_override_ints(in->identkits, in->identkit_count);
     }
-    world_override_free(o);
-    *o = next;
+    /* `in` may point at the old override's own arrays: copied above, freed
+     * here. An override cleared (no `in`) gives its entry back. */
+    world_override_release(world, ref);
+    if( in )
+    {
+        *ref = world_override_take(world);
+        world->npc_overrides[*ref - 1] = next;
+    }
 }
 
 void
@@ -5185,10 +5303,7 @@ World_PlayerSetAppearance(
     if( idle )
         player->idle_animations = *idle;
     if( name )
-    {
-        strncpy(player->name, name, sizeof(player->name) - 1);
-        player->name[sizeof(player->name) - 1] = '\0';
-    }
+        World_PlayerSetName(world, player, name);
     player->combat_level = combat_level;
     player->gender = gender;
 }
@@ -5771,6 +5886,7 @@ World_NpcClearHealthbar(struct World* world, int idx)
  * cycle decrement in world_cycle clears the message at 0. */
 static void
 world_entity_set_chat(
+    struct World* world,
     struct WorldEntityFacet_Chat* chat,
     char const* message,
     int colour,
@@ -5778,15 +5894,138 @@ world_entity_set_chat(
 {
     if( !message || message[0] == '\0' )
     {
-        chat->message[0] = '\0';
-        chat->timer = 0;
+        World_ChatClear(world, chat);
         return;
     }
-    strncpy(chat->message, message, sizeof(chat->message) - 1);
-    chat->message[sizeof(chat->message) - 1] = '\0';
-    chat->colour = colour;
-    chat->effect = effect;
+    chat->text = MoverText_Put(&world->mover_text, chat->text, message, WORLD_ENTITY_CHAT_MAXLEN - 1);
+    chat->colour = (uint8_t)colour;
+    chat->effect = (uint8_t)effect;
     chat->timer = 150;
+}
+
+char const*
+World_PlayerName(
+    struct World const* world,
+    struct WorldEntity_Player const* player)
+{
+    assert(world);
+    assert(player);
+    return MoverText_Get(&world->mover_text, player->name_text);
+}
+
+void
+World_PlayerSetName(
+    struct World* world,
+    struct WorldEntity_Player* player,
+    char const* name)
+{
+    assert(world);
+    assert(player);
+    /* Unchanged is the common case: every appearance restates the name. */
+    if( name && strcmp(name, MoverText_Get(&world->mover_text, player->name_text)) == 0 )
+        return;
+    player->name_text = MoverText_Put(&world->mover_text, player->name_text, name, 31);
+}
+
+char const*
+World_PlayerNameExtra(
+    struct World const* world,
+    struct WorldEntity_Player const* player,
+    int i)
+{
+    assert(world);
+    assert(player);
+    assert(i >= 0);
+    assert(i < 3);
+    return MoverText_Get(&world->mover_text, player->name_extras_text[i]);
+}
+
+void
+World_PlayerSetNameExtra(
+    struct World* world,
+    struct WorldEntity_Player* player,
+    int i,
+    char const* text)
+{
+    assert(world);
+    assert(player);
+    assert(i >= 0);
+    assert(i < 3);
+    if( text && strcmp(text, MoverText_Get(&world->mover_text, player->name_extras_text[i])) == 0 )
+        return;
+    player->name_extras_text[i] =
+        MoverText_Put(&world->mover_text, player->name_extras_text[i], text, 63);
+}
+
+static void
+world_label_copy(
+    char* dst,
+    size_t size,
+    char const* src)
+{
+    assert(src);
+    snprintf(dst, size, "%s", src);
+}
+
+void
+World_NpcSetTypeLabels(
+    struct World* world,
+    struct WorldEntity_NPC* npc,
+    char const* name,
+    char const* const actions[5])
+{
+    struct WorldMoverLabels probe;
+
+    assert(world);
+    assert(npc);
+    assert(npc->labels);
+    assert(name);
+    assert(actions);
+    probe = *npc->labels;
+    if( !(npc->overrides & WORLD_NPC_OVERRIDE_NAME) )
+        world_label_copy(probe.name, sizeof(probe.name), name);
+    for( int i = 0; i < 5; i++ )
+        world_label_copy(probe.actions[i].name, sizeof(probe.actions[i].name), actions[i]);
+    npc->labels = MoverText_Labels(&world->mover_text, MoverText_InternLabels(&world->mover_text, &probe));
+}
+
+void
+World_NpcSetName(
+    struct World* world,
+    struct WorldEntity_NPC* npc,
+    char const* name)
+{
+    struct WorldMoverLabels probe;
+
+    assert(world);
+    assert(npc);
+    assert(npc->labels);
+    assert(name);
+    probe = *npc->labels;
+    world_label_copy(probe.name, sizeof(probe.name), name);
+    npc->labels = MoverText_Labels(&world->mover_text, MoverText_InternLabels(&world->mover_text, &probe));
+}
+
+char const*
+World_ChatText(
+    struct World const* world,
+    struct WorldEntityFacet_Chat const* chat)
+{
+    assert(world);
+    assert(chat);
+    return MoverText_Get(&world->mover_text, chat->text);
+}
+
+void
+World_ChatClear(
+    struct World* world,
+    struct WorldEntityFacet_Chat* chat)
+{
+    assert(world);
+    assert(chat);
+    MoverText_Drop(&world->mover_text, chat->text);
+    chat->text = MOVER_TEXT_NONE;
+    chat->timer = 0;
 }
 
 void
@@ -5801,7 +6040,7 @@ World_PlayerSetChat(
     struct World_EntityPool* pool = &world->entities.player;
     assert(World_EntityPoolIsActive(pool, idx));
     struct WorldEntity_Player* player = World_EntityPoolAt(pool, idx);
-    world_entity_set_chat(&player->chat, message, colour, effect);
+    world_entity_set_chat(world, &player->chat, message, colour, effect);
 }
 
 void
@@ -5816,5 +6055,5 @@ World_NpcSetChat(
     struct World_EntityPool* pool = &world->entities.npc;
     assert(World_EntityPoolIsActive(pool, idx));
     struct WorldEntity_NPC* npc = World_EntityPoolAt(pool, idx);
-    world_entity_set_chat(&npc->chat, message, colour, effect);
+    world_entity_set_chat(world, &npc->chat, message, colour, effect);
 }

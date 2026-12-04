@@ -581,8 +581,10 @@ interaction_menu_rows(int tile_mode, int entity_mode, bool* has_talk, bool* has_
     struct World* world = World_TestMakeReady(104);
     int n0 = World_NpcSpawn(world, 101, 500, 0, 25, 25, 1, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, n0);
-    snprintf(npc->name, sizeof(npc->name), "Goblin");
-    snprintf(npc->actions[0].name, sizeof(npc->actions[0].name), "Talk-to");
+    {
+        char const* const ops[5] = { "Talk-to", "", "", "", "" };
+        World_NpcSetTypeLabels(world, npc, "Goblin", ops);
+    }
 
     struct World_PickSet picks;
     World_PickSetReset(&picks);
@@ -637,23 +639,29 @@ test_local_player_pick_expands_stacked_npcs(void)
     int lp = World_PlayerSpawn(world, 100, 0, 25, 25, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
     World_PlayerSetServerPid(world, lp, 7);
-    snprintf(local->name, sizeof(local->name), "You");
+    World_PlayerSetName(world, local, "You");
 
     int n0 = World_NpcSpawn(world, 101, 500, 0, 25, 25, 1, idle);
     struct WorldEntity_NPC* a = World_EntityPoolGet(&world->entities.npc, n0);
-    snprintf(a->name, sizeof(a->name), "GoblinA");
-    snprintf(a->actions[0].name, sizeof(a->actions[0].name), "Talk-to");
+    {
+        char const* const ops[5] = { "Talk-to", "", "", "", "" };
+        World_NpcSetTypeLabels(world, a, "GoblinA", ops);
+    }
 
     int n1 = World_NpcSpawn(world, 102, 501, 0, 25, 25, 1, idle);
     struct WorldEntity_NPC* b = World_EntityPoolGet(&world->entities.npc, n1);
-    snprintf(b->name, sizeof(b->name), "GoblinB");
-    snprintf(b->actions[0].name, sizeof(b->actions[0].name), "Talk-to");
+    {
+        char const* const ops[5] = { "Talk-to", "", "", "", "" };
+        World_NpcSetTypeLabels(world, b, "GoblinB", ops);
+    }
 
     int n2 = World_NpcSpawn(world, 103, 502, 0, 25, 25, 1, idle);
     struct WorldEntity_NPC* hidden = World_EntityPoolGet(&world->entities.npc, n2);
     hidden->multinpc_hidden = true;
-    snprintf(hidden->name, sizeof(hidden->name), "QuestGhost");
-    snprintf(hidden->actions[0].name, sizeof(hidden->actions[0].name), "Talk-to");
+    {
+        char const* const ops[5] = { "Talk-to", "", "", "", "" };
+        World_NpcSetTypeLabels(world, hidden, "QuestGhost", ops);
+    }
 
     struct World_PickSet picks;
     World_PickSetReset(&picks);
@@ -710,7 +718,7 @@ test_player_ops_six_to_eight_are_rows(void)
     struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
     World_PlayerSetServerPid(world, op, 8);
     other->combat_level = 10;
-    snprintf(other->name, sizeof(other->name), "Bob");
+    World_PlayerSetName(world, other, "Bob");
 
     struct World_PickSet picks;
     World_PickSetReset(&picks);
@@ -775,13 +783,13 @@ test_other_player_stack_rows(void)
     int lp = World_PlayerSpawn(world, 200, 0, 30, 30, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
     World_PlayerSetServerPid(world, lp, 7);
-    snprintf(local->name, sizeof(local->name), "You");
+    World_PlayerSetName(world, local, "You");
 
     int op = World_PlayerSpawn(world, 201, 0, 30, 30, idle);
     struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
     World_PlayerSetServerPid(world, op, 8);
     other->combat_level = 10;
-    snprintf(other->name, sizeof(other->name), "Bob");
+    World_PlayerSetName(world, other, "Bob");
 
     struct World_PickSet picks;
     World_PickSetReset(&picks);
@@ -876,7 +884,7 @@ test_target_mask_gates_the_armed_player_row(void)
     other = World_EntityPoolGet(&world->entities.player, op);
     World_PlayerSetServerPid(world, op, 2);
     other->combat_level = 1;
-    snprintf(other->name, sizeof(other->name), "Deckhand");
+    World_PlayerSetName(world, other, "Deckhand");
 
     memset(player_ops, 0, sizeof(player_ops));
     snprintf(player_ops[0], sizeof(player_ops[0]), "Follow");
@@ -1080,7 +1088,7 @@ test_local_alone_no_player_ops(void)
     int lp = World_PlayerSpawn(world, 300, 0, 40, 40, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
     World_PlayerSetServerPid(world, lp, 7);
-    snprintf(local->name, sizeof(local->name), "You");
+    World_PlayerSetName(world, local, "You");
 
     struct World_PickSet picks;
     World_PickSetReset(&picks);
@@ -1236,7 +1244,7 @@ attack_fixture_init(struct AttackFixture* fx, int local_level, int other_level, 
     struct WorldEntity_Player* local = World_EntityPoolGet(&fx->world->entities.player, lp);
     World_PlayerSetServerPid(fx->world, lp, 7);
     local->combat_level = local_level;
-    snprintf(local->name, sizeof(local->name), "You");
+    World_PlayerSetName(fx->world, local, "You");
 
     if( npc )
     {
@@ -1244,9 +1252,10 @@ attack_fixture_init(struct AttackFixture* fx, int local_level, int other_level, 
         struct WorldEntity_NPC* goblin = World_EntityPoolGet(&fx->world->entities.npc, ni);
         goblin->combat_level = other_level;
         goblin->visible_ops = 0x1f;
-        snprintf(goblin->name, sizeof(goblin->name), "Goblin");
-        snprintf(goblin->actions[0].name, sizeof(goblin->actions[0].name), "Talk-to");
-        snprintf(goblin->actions[1].name, sizeof(goblin->actions[1].name), "Attack");
+        {
+            char const* const ops[5] = { "Talk-to", "Attack", "", "", "" };
+            World_NpcSetTypeLabels(fx->world, goblin, "Goblin", ops);
+        }
     }
     else
     {
@@ -1254,7 +1263,7 @@ attack_fixture_init(struct AttackFixture* fx, int local_level, int other_level, 
         struct WorldEntity_Player* other = World_EntityPoolGet(&fx->world->entities.player, op);
         World_PlayerSetServerPid(fx->world, op, 8);
         other->combat_level = other_level;
-        snprintf(other->name, sizeof(other->name), "Bob");
+        World_PlayerSetName(fx->world, other, "Bob");
         snprintf(fx->player_ops[0], sizeof(fx->player_ops[0]), "Follow");
         snprintf(fx->player_ops[1], sizeof(fx->player_ops[1]), "Attack");
         fx->player_ops_primary[0] = 1;
@@ -1369,7 +1378,10 @@ test_npc_attack_option(void)
         int ni = World_EntityPoolHead(pool);
         struct WorldEntity_NPC* talkable = World_EntityPoolGet(pool, ni);
 
-        talkable->actions[1].name[0] = '\0';
+        {
+            char const* const ops[5] = { "Talk-to", "", "", "", "" };
+            World_NpcSetTypeLabels(fx.world, talkable, "Goblin", ops);
+        }
         attack_fixture_build(&fx, RS_ATTACK_OPTION_DEPENDS, RS_ATTACK_OPTION_DEPENDS, &menu);
         TEST_ASSERT(
             menu_action_for_verb(&menu, "Talk-to") == REVCONFIG_MINIMENU_OPNPC1,
@@ -1377,7 +1389,10 @@ test_npc_attack_option(void)
         TEST_ASSERT(
             menu_has_substr(&menu, "level-"),
             "and still shows the vislevel, which the deob prints for any npc");
-        snprintf(talkable->actions[1].name, sizeof(talkable->actions[1].name), "Attack");
+        {
+            char const* const ops[5] = { "Talk-to", "Attack", "", "", "" };
+            World_NpcSetTypeLabels(fx.world, talkable, "Goblin", ops);
+        }
     }
 
     /* Left-click where available ignores the level difference entirely. */

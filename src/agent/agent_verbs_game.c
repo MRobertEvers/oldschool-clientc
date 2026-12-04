@@ -440,7 +440,7 @@ agent_npc_name(
     char* out,
     size_t out_size)
 {
-    const char* name = npc->name;
+    const char* name = npc->labels->name;
     size_t used = 0;
     int in_tag = 0;
 
@@ -575,8 +575,8 @@ verb_npcs(struct AgentCtx* ctx)
         AgentJsonW_Key(out, "ops");
         AgentJsonW_ArrBegin(out);
         for( int op = 0; op < 5; op++ )
-            if( npc->actions[op].name[0] && (npc->visible_ops & (1u << op)) )
-                AgentJsonW_Str(out, npc->actions[op].name);
+            if( npc->labels->actions[op].name[0] && (npc->visible_ops & (1u << op)) )
+                AgentJsonW_Str(out, npc->labels->actions[op].name);
         AgentJsonW_ArrEnd(out);
         AgentJsonW_ObjEnd(out);
     }

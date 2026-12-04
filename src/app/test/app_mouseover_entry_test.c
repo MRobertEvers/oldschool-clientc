@@ -74,16 +74,20 @@ test_entry_subject_is_the_acting_row(void)
         struct WorldEntity_NPC* hidden = World_EntityPoolGet(&world->entities.npc, hidden_index);
         hidden->multinpc_hidden = true;
         World_NpcSetServerSlot(world, hidden_index, 11);
-        snprintf(hidden->name, sizeof(hidden->name), "QuestGhost");
-        snprintf(hidden->actions[0].name, sizeof(hidden->actions[0].name), "Talk-to");
+        {
+            char const* const ops[5] = { "Talk-to", "", "", "", "" };
+            World_NpcSetTypeLabels(world, hidden, "QuestGhost", ops);
+        }
     }
 
     visible_index = World_NpcSpawn(world, NPC_VISIBLE_ELEMENT, NPC_VISIBLE_ID, 0, 25, 25, 1, idle);
     {
         struct WorldEntity_NPC* visible = World_EntityPoolGet(&world->entities.npc, visible_index);
         World_NpcSetServerSlot(world, visible_index, 5);
-        snprintf(visible->name, sizeof(visible->name), "Romeo");
-        snprintf(visible->actions[0].name, sizeof(visible->actions[0].name), "Talk-to");
+        {
+            char const* const ops[5] = { "Talk-to", "", "", "", "" };
+            World_NpcSetTypeLabels(world, visible, "Romeo", ops);
+        }
     }
 
     /* The hidden npc is nearer, so it is the pick set's own answer to "what is

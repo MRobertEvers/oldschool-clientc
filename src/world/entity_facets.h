@@ -6,35 +6,37 @@
 
 struct WorldEntityFacet_IdleAnimations
 {
-    int readyanim;
-    int walkanim;
+    /* Seq ids (-1 none) in 16 bits: every revision's seq table is under
+     * 32,768 rows. */
+    int16_t readyanim;
+    int16_t walkanim;
     /** Turn on the spot toward a LOWER yaw (rev-239 field1480, NpcType opcode
      *  15; a player's appearance turn seq). */
-    int turnanim;
+    int16_t turnanim;
     /** Turn on the spot toward a HIGHER yaw (rev-239 field1481, NpcType opcode
      *  16). A player's is its turnanim: class60 copies field1480 into it. */
-    int turnanim_r;
-    int runanim;
-    int walkanim_b;
-    int walkanim_r;
-    int walkanim_l;
+    int16_t turnanim_r;
+    int16_t runanim;
+    int16_t walkanim_b;
+    int16_t walkanim_r;
+    int16_t walkanim_l;
     /** The rest of the run set (NpcType opcode 115), and the crawl set
      *  (116/117). rev-239 class105.method3520 swaps a walk direction for its run
      *  twin at speed >= 8 and for its crawl twin at speed <= 2 -- speed 2 being
      *  the ordinary "still turning toward the step" walk. -1 = none; a player
      *  has none of these (its appearance block carries walk/run only). */
-    int runanim_b;
-    int runanim_r;
-    int runanim_l;
-    int crawlanim;
-    int crawlanim_b;
-    int crawlanim_r;
-    int crawlanim_l;
+    int16_t runanim_b;
+    int16_t runanim_r;
+    int16_t runanim_l;
+    int16_t crawlanim;
+    int16_t crawlanim_b;
+    int16_t crawlanim_r;
+    int16_t crawlanim_l;
     /** NpcType opcode 130. See World_StepEntityAnimation: when the action track
      *  finishes, an entity carrying this restarts its idle from frame 0 rather
      *  than revealing it wherever it drifted to underneath. Players are always
      *  0 -- the reference's predicate is a hard `false` on the player class. */
-    int idle_anim_restart;
+    int16_t idle_anim_restart;
 };
 
 struct WorldEntityFacet_AnimationStep
@@ -226,7 +228,7 @@ World_DrawPositionSet(
 
 struct WorldEntityFacet_ViewPlacement
 {
-    int view_id;
+    int16_t view_id;
     int x;
     int z;
     /**
@@ -241,7 +243,7 @@ struct WorldEntityFacet_ViewPlacement
      * deob stores aboard actors view-locally for the same reason
      * (docs/SAILING.md §5.1: actors carry view-local fine coordinates).
      */
-    int home_view;
+    int16_t home_view;
     /**
      * The wire's absolute tile for this actor (deob class286 field3805 /
      * field3807), kept through every coordinate op the entity-info stream
@@ -255,9 +257,9 @@ struct WorldEntityFacet_ViewPlacement
      * then on. The route queue cannot answer the question -- its uint8_t
      * tiles truncate a deck coordinate taken root-relative.
      */
-    int abs_x;
-    int abs_z;
-    int has_abs;
+    int16_t abs_x;
+    int16_t abs_z;
+    uint8_t has_abs;
     /**
      * Placed, inside a background rebuild's window, on a tile outside the
      * scene that is drawn (game/rs_scene_frame.h, `translate`): the route
@@ -267,29 +269,29 @@ struct WorldEntityFacet_ViewPlacement
      * tiles absolute (`exact_abs_*`, `has_exact_abs`), not run while parked,
      * and given back to it in the new scene's tiles at the swap.
      */
-    int parked;
+    uint8_t parked;
     /* Parked by a step that walked it off the drawn scene, not by a
      * placement (rs_entity_apply.c player_step): for the local player the
      * window ends there (App_WorldJobPoll). */
-    int parked_by_step;
+    uint8_t parked_by_step;
     /* Parked WALKING (World_PlayerParkWalking): its route queue and draw
      * position as they were, in tiles WORLD_PARK_WALK_PAD past the drawn
      * scene's south-west corner (so a uint8 tile holds -PAD..255-PAD), and
      * the steps it took since -- the swap puts it back mid-walk instead of
      * down on its tile. */
-    int has_park_walk;
+    uint8_t has_park_walk;
     struct WorldEntityFacet_Pathing park_walk_pathing;
-    int park_walk_base_x;
-    int park_walk_base_z;
+    int16_t park_walk_base_x;
+    int16_t park_walk_base_z;
     int park_walk_draw_x;
     int park_walk_draw_z;
-    int park_walk_grid_x;
-    int park_walk_grid_z;
-    int has_exact_abs;
-    int exact_abs_start_x;
-    int exact_abs_start_z;
-    int exact_abs_end_x;
-    int exact_abs_end_z;
+    int16_t park_walk_grid_x;
+    int16_t park_walk_grid_z;
+    uint8_t has_exact_abs;
+    int16_t exact_abs_start_x;
+    int16_t exact_abs_start_z;
+    int16_t exact_abs_end_x;
+    int16_t exact_abs_end_z;
 };
 
 struct WorldEntityFacet_OrientationPYR
@@ -344,10 +346,10 @@ struct WorldEntityFacet_Facing
     bool hold_square;
     /** Angle used while an entity target is temporarily absent, or the direct
      * Face.Angle target. -1 means no fallback/direct angle is pending. */
-    int fallback_angle;
+    int16_t fallback_angle;
     /** One-shot revision-239 Face.Angle request. It waits for route idle in
      * movement mode 0 and is consumed immediately in mode 1. */
-    int direct_angle;
+    int16_t direct_angle;
     /** Face immediately instead of stepping by turn_speed. */
     bool instant;
     /** Revision-239 Face header low bits. Mode 1 allows a loc/direct facing
@@ -355,7 +357,7 @@ struct WorldEntityFacet_Facing
     bool face_during_movement;
     /** NpcType.turnspeed (players: 32). 0 = the entity never turns and
      *  entityFace returns immediately. */
-    int turn_speed;
+    int16_t turn_speed;
     /** Consecutive cycles spent mid-turn (rev-239 field1513, Statics.method1).
      *  A turn that has lasted more than 25 cycles keeps its turn-on-the-spot
      *  seq on the cycle it lands. */
@@ -375,12 +377,12 @@ struct WorldEntityFacet_Combat
      *  (up to 32767): a byte drew Ezekiel's heal of 300 as 44 (300 & 0xFF),
      *  and every splat past 255 the same. */
     int damage_values[WORLD_ENTITY_DAMAGE_SLOTS];
-    int damage_types[WORLD_ENTITY_DAMAGE_SLOTS];
+    int16_t damage_types[WORLD_ENTITY_DAMAGE_SLOTS];
     int damage_start_cycles[WORLD_ENTITY_DAMAGE_SLOTS];
     int damage_cycles[WORLD_ENTITY_DAMAGE_SLOTS];
     int combat_cycle;
-    int health;
-    int total_health;
+    int16_t health;
+    int16_t total_health;
     /*
      * The overhead health bar, when the server sent one (reference
      * HealthBarUpdate). Distinct from health/total_health above, which are the
@@ -397,13 +399,13 @@ struct WorldEntityFacet_Combat
      * `healthbar_type < 0` means no bar, and is the state a dat1 session never
      * leaves -- there the legacy fields above drive the old 30-wide rectangle.
      */
-    int healthbar_type;
+    int16_t healthbar_type;
     /** loopCycle + startDelay: when the fill starts moving. */
     int healthbar_start_cycle;
     /** Cycles the fill takes to travel; 0 = it is already at end_fill. */
     int healthbar_duration;
-    int healthbar_start_fill;
-    int healthbar_end_fill;
+    int16_t healthbar_start_fill;
+    int16_t healthbar_end_fill;
     /** start_cycle + duration + the type's persist window. */
     int healthbar_end_cycle;
     /**
@@ -414,7 +416,7 @@ struct WorldEntityFacet_Combat
      * so the bar does not drop while the arrow is in the air. Only meaningful
      * while `cycle < healthbar_start_cycle`.
      */
-    int healthbar_held_fill;
+    int16_t healthbar_held_fill;
 };
 
 struct WorldEntityFacet_Appearance
@@ -428,18 +430,21 @@ struct WorldEntityFacet_Appearance
     int colors[5];
 };
 
-/* Overhead chat text (reference ClientEntity.chatMessage/chatColour/chatEffect/
+/* Overhead chat (reference ClientEntity.chatMessage/chatColour/chatEffect/
  * chatTimer). timer counts down from 150 each cycle; at 0 the message is gone
  * and nothing is drawn. colour/effect select the render style (see
- * drawEntities, Client.ts:4958). message is UTF-8, NUL-terminated. */
+ * drawEntities, Client.ts:4958). The message is UTF-8, at most
+ * WORLD_ENTITY_CHAT_MAXLEN - 1 bytes, and lives in the World's mover text
+ * (World_ChatText) while it shows: `text` is its handle, MOVER_TEXT_NONE when
+ * there is none. */
 #define WORLD_ENTITY_CHAT_MAXLEN 100
 
 struct WorldEntityFacet_Chat
 {
-    char message[WORLD_ENTITY_CHAT_MAXLEN];
-    int timer;
-    int colour;
-    int effect;
+    uint16_t text;
+    int16_t timer;
+    uint8_t colour;
+    uint8_t effect;
 };
 
 #endif

@@ -139,7 +139,7 @@ fixture_init(struct Fixture* fx)
     RS_Social_Init(&fx->app.social);
     /* The friends chat the name rule reads is a CS2 revision's table. */
     RS_CS2Host_MakeTables(&fx->app.host);
-    snprintf(fx->local->name, sizeof(fx->local->name), "%s", "Me");
+    World_PlayerSetName(fx->app.world, fx->local, "Me");
     add_hint_frames(fx);
 }
 
@@ -367,7 +367,7 @@ test_a_named_player_overhead(void)
     printf("TEST: a drawn player's name sits between its bar and its icons\n");
     fixture_init(&fx);
     player = spawn_marked(&fx, 9);
-    snprintf(player->name, sizeof(player->name), "%s", "Zezima");
+    World_PlayerSetName(fx.app.world, player, "Zezima");
     fx.app.world->scene_cycle = 40;
     player->drawn_scene_cycle = 40;
     fx.local->drawn_scene_cycle = 40;
