@@ -318,7 +318,7 @@ packet_obj_add_v22_out(RsprotExec *x, MsgObjAdd *m)
     RSPROT_U4_4321(x, m->quantity);
 }
 
-/* v23 -- revs rs245.2, rs254, rs289. */
+/* v23 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_obj_add_v23_out(RsprotExec *x, MsgObjAdd *m)
 {
@@ -370,7 +370,7 @@ packet_obj_add_v26_out(RsprotExec *x, MsgObjAdd *m)
 }
 
 /*
- * 28 row(s) for 26 layout(s). A revision not listed has no OBJ_ADD and
+ * 29 row(s) for 26 layout(s). A revision not listed has no OBJ_ADD and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_obj_add_out[] = {
@@ -397,6 +397,7 @@ const RsprotVersionRange rsprot_obj_add_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_obj_add_v21_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_obj_add_v22_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_obj_add_v24_out },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_obj_add_v23_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_obj_add_v23_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_obj_add_v23_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_obj_add_v23_out },

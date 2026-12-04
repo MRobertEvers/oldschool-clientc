@@ -17,7 +17,7 @@ packet_update_runweight_v1_out(RsprotExec *x, MsgUpdateRunWeight *m)
     RSPROT_U2_12(x, m->runweight);
 }
 
-/* v2 -- revs rs245.2, rs254, rs289. */
+/* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_update_runweight_v2_out(RsprotExec *x, MsgUpdateRunWeight *m)
 {
@@ -32,13 +32,14 @@ packet_update_runweight_v3_out(RsprotExec *x, MsgUpdateRunWeight *m)
 }
 
 /*
- * 8 row(s) for 3 layout(s). A revision not listed has no UPDATE_RUNWEIGHT and
+ * 9 row(s) for 3 layout(s). A revision not listed has no UPDATE_RUNWEIGHT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_update_runweight_out[] = {
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_update_runweight_v1_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_update_runweight_v1_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_update_runweight_v1_out },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_update_runweight_v2_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_update_runweight_v2_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_update_runweight_v2_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_update_runweight_v2_out },

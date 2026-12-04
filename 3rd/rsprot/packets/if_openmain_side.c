@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_if_openmain_side_v1_out(RsprotExec *x, MsgIfOpenmainSide *m)
 {
@@ -19,10 +19,11 @@ packet_if_openmain_side_v1_out(RsprotExec *x, MsgIfOpenmainSide *m)
 }
 
 /*
- * 3 row(s) for 1 layout(s). A revision not listed has no IF_OPENMAIN_SIDE and
+ * 4 row(s) for 1 layout(s). A revision not listed has no IF_OPENMAIN_SIDE and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_openmain_side_out[] = {
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_if_openmain_side_v1_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_if_openmain_side_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_if_openmain_side_v1_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_if_openmain_side_v1_out },

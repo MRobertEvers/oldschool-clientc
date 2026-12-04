@@ -54,7 +54,7 @@ void packet_if_setnpchead_v16_out(RsprotExec *x, MsgIfSetNpcHead *m);
 void packet_if_setnpchead_v17_out(RsprotExec *x, MsgIfSetNpcHead *m);
 /* v18 -- revs osrs242. */
 void packet_if_setnpchead_v18_out(RsprotExec *x, MsgIfSetNpcHead *m);
-/* v19 -- revs rs245.2, rs254, rs289. */
+/* v19 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_setnpchead_v19_out(RsprotExec *x, MsgIfSetNpcHead *m);
 /* v20 -- revs osrs243. */
 void packet_if_setnpchead_v20_out(RsprotExec *x, MsgIfSetNpcHead *m);
@@ -87,6 +87,7 @@ void packet_if_setnpchead_v22_out(RsprotExec *x, MsgIfSetNpcHead *m);
 #define packet_if_setnpchead_osrs241_out packet_if_setnpchead_v17_out
 #define packet_if_setnpchead_osrs242_out packet_if_setnpchead_v18_out
 #define packet_if_setnpchead_osrs243_out packet_if_setnpchead_v20_out
+#define packet_if_setnpchead_rs225_out packet_if_setnpchead_v19_out
 #define packet_if_setnpchead_rs245_2_out packet_if_setnpchead_v19_out
 #define packet_if_setnpchead_rs254_out packet_if_setnpchead_v19_out
 #define packet_if_setnpchead_rs289_out packet_if_setnpchead_v19_out

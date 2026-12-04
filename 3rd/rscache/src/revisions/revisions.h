@@ -36,6 +36,11 @@
 
 /* --- dat1 / jagfile era ------------------------------------------------- */
 
+/** LostCity rev 225 (manifests/manifest_rs225lc.ini): the 225 interface
+ *  record (component codec 1). */
+struct RSCache
+RSCache_ProfileDat1Lc225(void);
+
 /** LostCity rev 254 (`cache254.lostcity`, manifests/manifest_rs254lc.ini). */
 struct RSCache
 RSCache_ProfileDat1Lc254(void);

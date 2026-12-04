@@ -367,6 +367,16 @@ enum GameProtoPktName
     PKT_NAME_SET_HEATMAP_ENABLED,
     PKT_NAME_GROUP_VAR,
 
+    /* LostCity 225's map transfer (struct PktMapData): a chunk of a map
+     * square's terrain or loc file, and the end of one. The 225 server sends
+     * its maps over the game connection, in answer to REBUILD_GETMAPS, and the
+     * network hands them to the cache source (ToriRS_Network_SetMapDataSink)
+     * rather than to the packet queue, which is waiting on them. */
+    PKT_NAME_DATA_LAND,
+    PKT_NAME_DATA_LOC,
+    PKT_NAME_DATA_LAND_DONE,
+    PKT_NAME_DATA_LOC_DONE,
+
     PKT_NAME_COUNT
 };
 
@@ -568,6 +578,10 @@ enum GameProtoPktOutName
     PKTOUT_NAME_OPWORLDENTITY4,
     PKTOUT_NAME_OPWORLDENTITY5,
     PKTOUT_NAME_OPWORLDENTITY6,
+
+    /* LostCity 225: the map files a REBUILD_NORMAL named that the client
+     * lacks, each a kind (0 terrain, 1 locs) and a square. */
+    PKTOUT_NAME_REBUILD_GETMAPS,
 
     PKTOUT_NAME_COUNT
 };

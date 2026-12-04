@@ -184,6 +184,12 @@ static struct GameProtoPacketKind const k_packet_kinds[PKT_NAME_COUNT] = {
      * (rs_gameproto_exec.c, GROUP_FULL): nothing reads them yet. */
     KIND(PKT_NAME_GROUP_FULL, L_NO, F_NO, W_NO, NULL),
     KIND(PKT_NAME_GROUP_VAR, L_NO, F_NO, W_NO, NULL),
+    /* LostCity 225's map files: never queued -- the network hands them to
+     * the cache source (ToriRS_Network_SetMapDataSink). */
+    KIND(PKT_NAME_DATA_LAND, L_NO, F_NO, W_NO, NULL),
+    KIND(PKT_NAME_DATA_LOC, L_NO, F_NO, W_NO, NULL),
+    KIND(PKT_NAME_DATA_LAND_DONE, L_NO, F_NO, W_NO, NULL),
+    KIND(PKT_NAME_DATA_LOC_DONE, L_NO, F_NO, W_NO, NULL),
 
     /* ---- the fence ---- */
     KIND(PKT_NAME_SERVER_TICK_END, L_NO, F_NO, W_REQ,
@@ -402,10 +408,21 @@ gameproto_free(struct RevPacket* p)
         ToriMem_Free(ToriMem_Net(), p->_map_rebuild.region_ids);
         ToriMem_Free(ToriMem_Net(), p->_map_rebuild.region_keys);
         ToriMem_Free(ToriMem_Net(), p->_map_rebuild.zones);
+        ToriMem_Free(ToriMem_Net(), p->_map_rebuild.map_squares);
+        ToriMem_Free(ToriMem_Net(), p->_map_rebuild.map_crcs);
+        p->_map_rebuild.map_squares = NULL;
+        p->_map_rebuild.map_crcs = NULL;
+        p->_map_rebuild.map_square_count = 0;
         p->_map_rebuild.region_ids = NULL;
         p->_map_rebuild.region_keys = NULL;
         p->_map_rebuild.zones = NULL;
         p->_map_rebuild.region_count = 0;
+        break;
+    case PKT_NAME_DATA_LAND:
+    case PKT_NAME_DATA_LOC:
+        ToriMem_Free(ToriMem_Net(), p->_map_data.data);
+        p->_map_data.data = NULL;
+        p->_map_data.data_length = 0;
         break;
     case PKT_NAME_UPDATE_FRIENDCHAT_CHANNEL_FULL:
     case PKT_NAME_UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER:

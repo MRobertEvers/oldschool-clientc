@@ -154,7 +154,7 @@ packet_if_setnpchead_v18_out(RsprotExec *x, MsgIfSetNpcHead *m)
     RSPROT_COM_1234(x, m->combined_id);
 }
 
-/* v19 -- revs rs245.2, rs254, rs289. */
+/* v19 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_if_setnpchead_v19_out(RsprotExec *x, MsgIfSetNpcHead *m)
 {
@@ -187,7 +187,7 @@ packet_if_setnpchead_v22_out(RsprotExec *x, MsgIfSetNpcHead *m)
 }
 
 /*
- * 27 row(s) for 22 layout(s). A revision not listed has no IF_SETNPCHEAD and
+ * 28 row(s) for 22 layout(s). A revision not listed has no IF_SETNPCHEAD and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setnpchead_out[] = {
@@ -213,6 +213,7 @@ const RsprotVersionRange rsprot_if_setnpchead_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_setnpchead_v17_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_setnpchead_v18_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_setnpchead_v20_out },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_if_setnpchead_v19_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_if_setnpchead_v19_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_if_setnpchead_v19_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_if_setnpchead_v19_out },

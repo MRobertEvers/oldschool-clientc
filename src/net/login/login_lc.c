@@ -416,3 +416,240 @@ loginproto_poll(struct LoginProto* loginproto)
 
     return LOGINPROTO_ERROR;
 }
+
+/* ------------------------------------------------------------------------ */
+/* The 225 handshake (login_lc.h): its own driver, through a login vtable.  */
+/* ------------------------------------------------------------------------ */
+
+#include "net/login/login_vtable.h"
+#include "net/net.h"
+
+enum LoginLc225State
+{
+    LOGIN_LC225_AWAIT_SEED = 0,
+    LOGIN_LC225_AWAIT_REPLY,
+    LOGIN_LC225_DONE,
+    LOGIN_LC225_ERR,
+};
+
+/* The server seed, then the one reply byte: nothing this machine reads is
+ * longer. */
+#define LOGIN_LC225_SEED_BYTES 8
+
+struct LoginLc225
+{
+    struct ToriRS_Network* net;
+    enum LoginLc225State state;
+    char username[64];
+    char password[64];
+    int32_t seed[4];
+    int reply_code;
+
+    uint8_t in[LOGIN_LC225_SEED_BYTES];
+    int in_len;
+
+    uint8_t out[512];
+    int out_len;
+    int out_off;
+};
+
+/* What the machine is waiting for, in bytes: the recv side takes no more,
+ * because the byte after the reply is the game stream's first. */
+static int
+login_lc225_wanted(struct LoginLc225 const* h)
+{
+    if( h->state == LOGIN_LC225_AWAIT_SEED )
+        return LOGIN_LC225_SEED_BYTES - h->in_len;
+    if( h->state == LOGIN_LC225_AWAIT_REPLY )
+        return 1 - h->in_len;
+    return 0;
+}
+
+static void*
+login_lc225_new(
+    struct ToriRS_Network* net,
+    char const* username,
+    char const* password)
+{
+    struct LoginLc225* h;
+
+    assert(net);
+    assert(username);
+    assert(password);
+    h = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*h));
+    assert(h);
+    h->net = net;
+    h->state = LOGIN_LC225_AWAIT_SEED;
+    h->reply_code = -1;
+    snprintf(h->username, sizeof(h->username), "%s", username);
+    snprintf(h->password, sizeof(h->password), "%s", password);
+    if( net->seed_fn )
+        net->seed_fn(net->seed_user, h->seed);
+    else
+        default_seed_fn(NULL, h->seed);
+    return h;
+}
+
+/* The block, written once the seed is in (client.login(), 225). */
+static int
+login_lc225_build(struct LoginLc225* h)
+{
+    struct GameProtoRevTable const* rev = h->net->rev;
+    struct RSCache_Buffer in;
+    struct RSCache_Buffer enc;
+    struct RSCache_Buffer out;
+    uint8_t encbuf[512];
+    uint64_t server_seed;
+    int32_t seed_in[4];
+
+    RSCache_BufferInit(&in, h->in, sizeof(h->in));
+    server_seed = g8(&in);
+    h->seed[2] = (int32_t)(server_seed >> 32);
+    h->seed[3] = (int32_t)(server_seed & 0xFFFFFFFF);
+
+    RSCache_BufferInit(&enc, encbuf, sizeof(encbuf));
+    p1(&enc, 10);
+    for( int i = 0; i < 4; i++ )
+        p4(&enc, h->seed[i]);
+    p4(&enc, 1337); /* uid */
+    pjstr(&enc, h->username, '\n');
+    pjstr(&enc, h->password, '\n');
+    if( rsbuf_rsaenc(&enc, &h->net->rsa) < 0 )
+        return 0;
+
+    RSCache_BufferInit(&out, h->out, sizeof(h->out));
+    p1(&out, h->net->reconnect && rev->reconnect_kind == NET_RECONNECT_CREDS
+                 ? LOGINPROTO_OP_GAMERECONNECT
+                 : LOGINPROTO_OP_GAMELOGIN);
+    /* One version byte: 225 has no escape form. */
+    assert(rev->client_version > 0);
+    assert(rev->client_version <= 254);
+    p1(&out, enc.position + 36 + 1 + 1);
+    p1(&out, rev->client_version);
+    p1(&out, 0); /* lowmem */
+    for( int i = 0; i < 9; i++ )
+        p4(&out, rev->jag_checksum[i]);
+    pbuf(&out, enc.data, enc.position);
+    h->out_len = out.position;
+    h->out_off = 0;
+
+    isaac_seed(h->net->random_out, (int*)h->seed, 4);
+    for( int i = 0; i < 4; i++ )
+        seed_in[i] = h->seed[i] + 50;
+    isaac_seed(h->net->random_in, (int*)seed_in, 4);
+    return 1;
+}
+
+static int
+login_lc225_recv(
+    void* handle,
+    uint8_t const* data,
+    int size)
+{
+    struct LoginLc225* h = handle;
+    int take;
+
+    assert(h);
+    if( size <= 0 )
+        return 0;
+    assert(data);
+    take = login_lc225_wanted(h);
+    if( take > size )
+        take = size;
+    if( take <= 0 )
+        return 0;
+    memcpy(h->in + h->in_len, data, (size_t)take);
+    h->in_len += take;
+    return take;
+}
+
+static int
+login_lc225_send(
+    void* handle,
+    uint8_t* out,
+    int out_size)
+{
+    struct LoginLc225* h = handle;
+    int avail;
+
+    assert(h);
+    assert(out);
+    avail = h->out_len - h->out_off;
+    if( avail <= 0 )
+        return 0;
+    if( avail > out_size )
+        avail = out_size;
+    memcpy(out, h->out + h->out_off, (size_t)avail);
+    h->out_off += avail;
+    if( h->out_off >= h->out_len )
+        h->out_len = h->out_off = 0;
+    return avail;
+}
+
+static int
+login_lc225_poll(void* handle)
+{
+    struct LoginLc225* h = handle;
+    int reply;
+
+    assert(h);
+    if( h->state == LOGIN_LC225_AWAIT_SEED )
+    {
+        if( h->in_len < LOGIN_LC225_SEED_BYTES )
+            return LOGINPROTO_AWAIT_RECV;
+        if( !login_lc225_build(h) )
+        {
+            TORIRS_ERR("loginproto: 225 login block did not encrypt\n");
+            h->state = LOGIN_LC225_ERR;
+            return LOGINPROTO_ERROR;
+        }
+        h->in_len = 0;
+        h->state = LOGIN_LC225_AWAIT_REPLY;
+        return LOGINPROTO_AWAIT_SEND;
+    }
+    if( h->state == LOGIN_LC225_AWAIT_REPLY )
+    {
+        if( h->in_len < 1 )
+            return LOGINPROTO_AWAIT_RECV;
+        reply = h->in[0];
+        if( reply == 2 || reply == 18 )
+        {
+            /* 18 is the staff flag (client.rights); the level itself is not
+             * on this wire. */
+            h->net->staff_mod_level = reply == 18 ? 1 : 0;
+            h->state = LOGIN_LC225_DONE;
+            return LOGINPROTO_SUCCESS;
+        }
+        TORIRS_ERR("loginproto: login rejected, reply=%d\n", reply);
+        h->reply_code = reply;
+        h->state = LOGIN_LC225_ERR;
+        return LOGINPROTO_ERROR;
+    }
+    if( h->state == LOGIN_LC225_DONE )
+        return LOGINPROTO_SUCCESS;
+    return LOGINPROTO_ERROR;
+}
+
+static int
+login_lc225_reply_code(void* handle)
+{
+    struct LoginLc225* h = handle;
+
+    assert(h);
+    return h->reply_code;
+}
+
+static void
+login_lc225_free(void* handle)
+{
+    ToriMem_Free(ToriMem_Net(), handle);
+}
+
+struct NetLoginVTable const g_login_lc225_vtable = {
+    .new_ = login_lc225_new,
+    .recv = login_lc225_recv,
+    .send = login_lc225_send,
+    .poll = login_lc225_poll,
+    .reply_code = login_lc225_reply_code,
+    .free_ = login_lc225_free,
+};

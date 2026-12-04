@@ -22,8 +22,11 @@ typedef struct MsgIfButtondRs {
 
 /* v1 -- revs rs245.2, rs254, rs289. */
 void packet_if_buttond_rs_v1_in(RsprotExec *x, MsgIfButtondRs *m);
+/* v2 -- revs rs225. */
+void packet_if_buttond_rs_v2_in(RsprotExec *x, MsgIfButtondRs *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_buttond_rs_<R>_in. */
+#define packet_if_buttond_rs_rs225_in packet_if_buttond_rs_v2_in
 #define packet_if_buttond_rs_rs245_2_in packet_if_buttond_rs_v1_in
 #define packet_if_buttond_rs_rs254_in packet_if_buttond_rs_v1_in
 #define packet_if_buttond_rs_rs289_in packet_if_buttond_rs_v1_in

@@ -3255,6 +3255,30 @@ adapt_midi_song(MsgMidiSong const* m, struct RevPacket* out)
     return 1;
 }
 
+/*
+ * 225 names its song (MIDI_SONG: name, crc, length; the web port serves
+ * /<name>_<crc>.mid) and sends its jingle whole (MIDI_JINGLE: delay, length,
+ * bzip2). The client's music is addressed by midi id through the cache, which
+ * has no name table for this era, so both are decoded -- the frame is
+ * consumed and checked -- and dropped here. Not a contract violation: the
+ * server is entitled to send them, this client just does not play them yet.
+ */
+int
+adapt_midi_song_named_rs(MsgMidiSongNamedRs const* m, struct RevPacket* out)
+{
+    (void)m;
+    (void)out;
+    return 0;
+}
+
+int
+adapt_midi_jingle_data_rs(MsgMidiJingleDataRs const* m, struct RevPacket* out)
+{
+    (void)m;
+    (void)out;
+    return 0;
+}
+
 int
 adapt_hint_arrow_rs(MsgHintArrowRs const* m, struct RevPacket* out)
 {
@@ -3279,6 +3303,92 @@ adapt_rebuild_normal_rs(MsgRebuildNormalRs const* m, struct RevPacket* out)
 {
     out->_map_rebuild.zonex = m->zone_x;
     out->_map_rebuild.zonez = m->zone_z;
+    return 1;
+}
+
+/* 225: the zone, and every square the scene touches with its two checksums. */
+int
+adapt_rebuild_normal_mapcrc_rs(MsgRebuildNormalMapcrcRs const* m, struct RevPacket* out)
+{
+    struct PktMapRebuild* p = &out->_map_rebuild;
+
+    assert(m->count >= 0);
+    assert(m->count <= 16);
+    p->zonex = m->zone_x;
+    p->zonez = m->zone_z;
+    p->map_square_count = m->count;
+    if( m->count == 0 )
+        return 1;
+    p->map_squares = ToriMem_Alloc(ToriMem_Net(), (size_t)m->count * sizeof(*p->map_squares));
+    assert(p->map_squares);
+    p->map_crcs = ToriMem_Alloc(ToriMem_Net(), (size_t)m->count * 2 * sizeof(*p->map_crcs));
+    assert(p->map_crcs);
+    for( int i = 0; i < m->count; i++ )
+    {
+        p->map_squares[i] = (m->map_x[i] << 8) | m->map_z[i];
+        p->map_crcs[i * 2] = m->land_crc[i];
+        p->map_crcs[i * 2 + 1] = m->loc_crc[i];
+    }
+    return 1;
+}
+
+/* A chunk of a map file: its bytes copied out of the frame they arrived in. */
+static int
+adapt_map_data_chunk(
+    int kind,
+    int map_x,
+    int map_z,
+    int offset,
+    int total,
+    uint8_t const* data,
+    int data_length,
+    struct RevPacket* out)
+{
+    struct PktMapData* p = &out->_map_data;
+
+    assert(data_length >= 0);
+    p->kind = kind;
+    p->map_x = map_x;
+    p->map_z = map_z;
+    p->offset = offset;
+    p->total = total;
+    p->data_length = data_length;
+    p->data = ToriMem_Alloc(ToriMem_Net(), data_length > 0 ? (size_t)data_length : 1);
+    assert(p->data);
+    if( data_length > 0 )
+        memcpy(p->data, data, (size_t)data_length);
+    return 1;
+}
+
+int
+adapt_data_land_rs(MsgDataLandRs const* m, struct RevPacket* out)
+{
+    return adapt_map_data_chunk(
+        0, m->map_x, m->map_z, m->offset, m->length, m->data, m->data_length, out);
+}
+
+int
+adapt_data_loc_rs(MsgDataLocRs const* m, struct RevPacket* out)
+{
+    return adapt_map_data_chunk(
+        1, m->map_x, m->map_z, m->offset, m->length, m->data, m->data_length, out);
+}
+
+int
+adapt_data_land_done_rs(MsgDataLandDoneRs const* m, struct RevPacket* out)
+{
+    out->_map_data.kind = 0;
+    out->_map_data.map_x = m->map_x;
+    out->_map_data.map_z = m->map_z;
+    return 1;
+}
+
+int
+adapt_data_loc_done_rs(MsgDataLocDoneRs const* m, struct RevPacket* out)
+{
+    out->_map_data.kind = 1;
+    out->_map_data.map_x = m->map_x;
+    out->_map_data.map_z = m->map_z;
     return 1;
 }
 

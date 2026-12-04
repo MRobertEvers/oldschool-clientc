@@ -199,7 +199,7 @@ packet_loc_anim_v21_out(RsprotExec *x, MsgLocAnim *m)
     RSPROT_U2_12(x, m->id);
 }
 
-/* v22 -- revs rs245.2, rs254, rs289. */
+/* v22 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_loc_anim_v22_out(RsprotExec *x, MsgLocAnim *m)
 {
@@ -236,7 +236,7 @@ packet_loc_anim_v25_out(RsprotExec *x, MsgLocAnim *m)
 }
 
 /*
- * 28 row(s) for 25 layout(s). A revision not listed has no LOC_ANIM and
+ * 29 row(s) for 25 layout(s). A revision not listed has no LOC_ANIM and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_loc_anim_out[] = {
@@ -263,6 +263,7 @@ const RsprotVersionRange rsprot_loc_anim_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_loc_anim_v20_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_loc_anim_v21_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_loc_anim_v23_out },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_loc_anim_v22_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_loc_anim_v22_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_loc_anim_v22_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_loc_anim_v22_out },

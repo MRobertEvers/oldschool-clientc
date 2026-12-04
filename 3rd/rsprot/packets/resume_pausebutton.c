@@ -138,7 +138,7 @@ packet_resume_pausebutton_v16_in(RsprotExec *x, MsgResumePauseButton *m)
     RSPROT_U2_12(x, m->sub);
 }
 
-/* v17 -- revs rs245.2, rs254, rs289. */
+/* v17 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_resume_pausebutton_v17_in(RsprotExec *x, MsgResumePauseButton *m)
 {
@@ -170,7 +170,7 @@ packet_resume_pausebutton_v20_in(RsprotExec *x, MsgResumePauseButton *m)
 }
 
 /*
- * 28 row(s) for 20 layout(s). A revision not listed has no RESUME_PAUSEBUTTON and
+ * 29 row(s) for 20 layout(s). A revision not listed has no RESUME_PAUSEBUTTON and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_resume_pausebutton_in[] = {
@@ -197,6 +197,7 @@ const RsprotVersionRange rsprot_resume_pausebutton_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_resume_pausebutton_v14_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_resume_pausebutton_v15_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_resume_pausebutton_v18_in },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_resume_pausebutton_v17_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_resume_pausebutton_v17_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_resume_pausebutton_v17_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_resume_pausebutton_v17_in },

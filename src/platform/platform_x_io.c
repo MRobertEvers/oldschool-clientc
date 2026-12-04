@@ -17,6 +17,7 @@
 #endif
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
 #include "platform_x_io_ondemand.h"
+#include "platform_x_io_jag.h"
 #endif
 
 #include "asyncio.h"
@@ -3896,6 +3897,79 @@ PlatformXIO_Dat1OnDemandEnable(
     px->dat1_on_demand =
         PlatformXIOOnDemand_New(host, game_port, web_port, cache_dir);
     return px->dat1_on_demand ? 0 : -1;
+}
+
+int
+PlatformXIO_Dat1JagEnable(
+    struct PlatformX_IO* px,
+    const char* host,
+    int web_port)
+{
+    assert(px);
+    assert(host);
+    if( px->dat1_disk || px->dat1_on_demand )
+        return -1;
+    px->dat1_on_demand = PlatformXIOOnDemand_NewJag(host, web_port);
+    return px->dat1_on_demand ? 0 : -1;
+}
+
+int
+PlatformXIO_Dat1JagActive(struct PlatformX_IO* px)
+{
+    assert(px);
+    return px->dat1_on_demand && PlatformXIOOnDemand_Jag(px->dat1_on_demand) != NULL;
+}
+
+/* The jag source, which the map calls below may only be made against. */
+static struct PlatformXIOJag*
+px_jag(struct PlatformX_IO* px)
+{
+    struct PlatformXIOJag* jag;
+
+    assert(px);
+    assert(px->dat1_on_demand);
+    jag = PlatformXIOOnDemand_Jag(px->dat1_on_demand);
+    assert(jag);
+    return jag;
+}
+
+int
+PlatformXIO_Dat1JagMapExpect(
+    struct PlatformX_IO* px,
+    int count,
+    int32_t const* squares,
+    int32_t const* crcs,
+    int32_t* out_kind,
+    int32_t* out_x,
+    int32_t* out_z,
+    int cap)
+{
+    return PlatformXIOJag_MapExpect(
+        px_jag(px), count, squares, crcs, out_kind, out_x, out_z, cap);
+}
+
+void
+PlatformXIO_Dat1JagMapChunk(
+    struct PlatformX_IO* px,
+    int kind,
+    int map_x,
+    int map_z,
+    int offset,
+    int total,
+    uint8_t const* data,
+    int data_length)
+{
+    PlatformXIOJag_MapChunk(px_jag(px), kind, map_x, map_z, offset, total, data, data_length);
+}
+
+void
+PlatformXIO_Dat1JagMapDone(
+    struct PlatformX_IO* px,
+    int kind,
+    int map_x,
+    int map_z)
+{
+    PlatformXIOJag_MapDone(px_jag(px), kind, map_x, map_z);
 }
 
 int

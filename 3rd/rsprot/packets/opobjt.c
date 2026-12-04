@@ -296,7 +296,7 @@ packet_opobjt_v22_in(RsprotExec *x, MsgOpObjT *m)
     RSPROT_U2_12_ADD128(x, m->x);
 }
 
-/* v23 -- revs rs245.2, rs254, rs289. */
+/* v23 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_opobjt_v23_in(RsprotExec *x, MsgOpObjT *m)
 {
@@ -346,7 +346,7 @@ packet_opobjt_v26_in(RsprotExec *x, MsgOpObjT *m)
 }
 
 /*
- * 28 row(s) for 26 layout(s). A revision not listed has no OPOBJT and
+ * 29 row(s) for 26 layout(s). A revision not listed has no OPOBJT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opobjt_in[] = {
@@ -373,6 +373,7 @@ const RsprotVersionRange rsprot_opobjt_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_opobjt_v21_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_opobjt_v22_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_opobjt_v24_in },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_opobjt_v23_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_opobjt_v23_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_opobjt_v23_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_opobjt_v23_in },

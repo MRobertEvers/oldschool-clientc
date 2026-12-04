@@ -18,10 +18,11 @@ typedef struct MsgEventTracking {
 	int32_t copy_length;
 } MsgEventTracking;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_event_tracking_v1_in(RsprotExec *x, MsgEventTracking *m);
 
 /* Per-revision entry points: what revision R calls is packet_event_tracking_<R>_in. */
+#define packet_event_tracking_rs225_in packet_event_tracking_v1_in
 #define packet_event_tracking_rs245_2_in packet_event_tracking_v1_in
 #define packet_event_tracking_rs254_in packet_event_tracking_v1_in
 #define packet_event_tracking_rs289_in packet_event_tracking_v1_in

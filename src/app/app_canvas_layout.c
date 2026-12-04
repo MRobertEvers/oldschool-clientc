@@ -180,10 +180,24 @@ App_MeasureRightChromeStripWidth(struct App const* app)
 }
 
 int
+App_FrameCanvasWidth(struct App const* app)
+{
+    assert(app);
+    return app->revconfig_profile.frame.canvas_w;
+}
+
+int
+App_FrameCanvasHeight(struct App const* app)
+{
+    assert(app);
+    return app->revconfig_profile.frame.canvas_h;
+}
+
+int
 App_FixedCanvasWidth(struct App const* app)
 {
     assert(app);
-    return APP_CANVAS_MIN_W + App_MeasureRightChromeStripWidth(app);
+    return App_FrameCanvasWidth(app) + App_MeasureRightChromeStripWidth(app);
 }
 
 static int
@@ -207,7 +221,7 @@ int
 App_FixedWindowHeight(struct App const* app)
 {
     assert(app);
-    return APP_CANVAS_MIN_H * app_fixed_window_percent(app) / 100;
+    return App_FrameCanvasHeight(app) * app_fixed_window_percent(app) / 100;
 }
 
 int
@@ -218,21 +232,21 @@ App_CanvasFloorWidth(struct App const* app)
      * their own children out beside it (interface 728's rail is 42 columns of
      * the canvas on both of them), so a canvas of exactly the frame's floor
      * leaves the frame 42 short of it. */
-    return APP_CANVAS_MIN_W + App_MeasureRightChromeStripWidth(app);
+    return App_FrameCanvasWidth(app) + App_MeasureRightChromeStripWidth(app);
 }
 
 int
 App_CanvasFloorHeight(struct App const* app)
 {
     assert(app);
-    (void)app;
     /* A phone too: Jagex's app sizes its canvas to 503 rows (a 1290-pixel
      * iPhone landscape draws 2.56 device pixels to the canvas pixel), and the
      * mobile toplevel's scripts are written against that height -- below 503
      * toplevel_side_customise (919) pins the side panel to the bottom corner
      * and the main modal has no room beside it. The strip is full-height by
-     * definition, so there is nothing to add on this axis. */
-    return APP_CANVAS_MIN_H;
+     * definition, so there is nothing to add on this axis. The revision's
+     * frame may be taller (225: 532, [frame] canvas_h). */
+    return App_FrameCanvasHeight(app);
 }
 
 int
@@ -244,9 +258,9 @@ App_SyncFixedChromeInset(struct App* app)
     if( App_WindowMode(app) != CS2VM_WINDOW_MODE_FIXED )
         return 0;
     want_w = App_FixedCanvasWidth(app);
-    if( want_w == UITREE_LAYOUT_ROOT_W && APP_CANVAS_MIN_H == UITREE_LAYOUT_ROOT_H )
+    if( want_w == UITREE_LAYOUT_ROOT_W && App_FrameCanvasHeight(app) == UITREE_LAYOUT_ROOT_H )
         return 0;
-    return App_SetCanvasSize(app, want_w, APP_CANVAS_MIN_H);
+    return App_SetCanvasSize(app, want_w, App_FrameCanvasHeight(app));
 }
 
 int

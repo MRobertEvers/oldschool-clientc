@@ -139,4 +139,22 @@ loginproto_send(
 int
 loginproto_poll(struct LoginProto* loginproto);
 
+/*
+ * The 225 handshake (LostCity_JavaClient branch 225, client.login()): older
+ * than the one above and a different shape, so a driver of its own rather
+ * than a flag on that machine.
+ *
+ *   on connect        <- g8 server seed, sent by the server unasked (no
+ *                        p1(14) login-server byte, no 9 ignored bytes)
+ *                     -> p1(16|18) p1(len) p1(225) p1(lowmem) 9x p4(jag CRC)
+ *                        RSA[p1(10) 4x p4(seed) p4(uid) pjstr(user)
+ *                        pjstr(pass)], ISAAC out=seed, in=seed+50 per word
+ *   reply             <- 1 byte: 2 (player) or 18 (staff) is success, with
+ *                        no tail; anything else is the refusal's code
+ *
+ * Selected by a revision table's `.login` (revisions.ini `login = lc225`).
+ */
+struct NetLoginVTable;
+extern struct NetLoginVTable const g_login_lc225_vtable;
+
 #endif

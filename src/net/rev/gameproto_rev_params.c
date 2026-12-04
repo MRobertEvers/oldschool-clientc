@@ -81,6 +81,7 @@ GameProtoRev_ByName(char const* name)
      * LostCity revisions' before they were RSProt's rs family, and "rsprox<N>"
      * for an OSRS revision. */
     static char const* const k_alias[][2] = {
+        { "lc225", "rs225" },
         { "lc245_2", "rs245_2" },
         { "lc254", "rs254" },
         { "lc289", "rs289" },

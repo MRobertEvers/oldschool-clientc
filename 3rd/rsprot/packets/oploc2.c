@@ -170,7 +170,7 @@ packet_oploc2_v16_in(RsprotExec *x, MsgOpLoc2 *m)
     RSPROT_U1(x, m->control_key);
 }
 
-/* v17 -- revs rs245.2, rs254, rs289. */
+/* v17 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_oploc2_v17_in(RsprotExec *x, MsgOpLoc2 *m)
 {
@@ -180,7 +180,7 @@ packet_oploc2_v17_in(RsprotExec *x, MsgOpLoc2 *m)
 }
 
 /*
- * 19 row(s) for 17 layout(s). A revision not listed has no OPLOC2 and
+ * 20 row(s) for 17 layout(s). A revision not listed has no OPLOC2 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_oploc2_in[] = {
@@ -200,6 +200,7 @@ const RsprotVersionRange rsprot_oploc2_in[] = {
     { RSPROT_OSRS_ID(234), RSPROT_OSRS_ID(234), (RsprotCodecFn)packet_oploc2_v14_in },
     { RSPROT_OSRS_ID(235), RSPROT_OSRS_ID(235), (RsprotCodecFn)packet_oploc2_v15_in },
     { RSPROT_OSRS_ID(236), RSPROT_OSRS_ID(236), (RsprotCodecFn)packet_oploc2_v16_in },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_oploc2_v17_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_oploc2_v17_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_oploc2_v17_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_oploc2_v17_in },

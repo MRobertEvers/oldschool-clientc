@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_report_abuse_v1_in(RsprotExec *x, MsgReportAbuse *m)
 {
@@ -20,10 +20,11 @@ packet_report_abuse_v1_in(RsprotExec *x, MsgReportAbuse *m)
 }
 
 /*
- * 3 row(s) for 1 layout(s). A revision not listed has no REPORT_ABUSE and
+ * 4 row(s) for 1 layout(s). A revision not listed has no REPORT_ABUSE and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_report_abuse_in[] = {
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_report_abuse_v1_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_report_abuse_v1_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_report_abuse_v1_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_report_abuse_v1_in },

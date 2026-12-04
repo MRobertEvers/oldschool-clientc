@@ -18,10 +18,11 @@ struct ToriRS_Sprite;
 /**
  * The title screen's backdrop, assembled from the half-panel the cache stores.
  *
- * Both eras keep 383x503 -- half a screen -- and build the rest by mirroring
- * it: Client-TS's loadTitleBackground blits the image and its hflip, and the
- * deob blits at titleX and titleX+382. The halves share their seam column,
- * which is why 383 doubles to 765 rather than 766.
+ * Both eras keep half a screen -- 383x503, and 225's 395x532 -- and build the
+ * rest by mirroring it: Client-TS's loadTitleBackground blits the image and
+ * its hflip, and the deob blits at titleX and titleX+382. The halves share
+ * their seam column, which is why 383 doubles to 765 rather than 766; the
+ * panel is (2w - 1) x h of whatever half the cache stores.
  *
  * Client-TS additionally cuts nine PixMaps out of the result because it
  * redraws only the login box each frame and leaves the other eight alone. This

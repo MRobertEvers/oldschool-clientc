@@ -18,10 +18,11 @@ typedef struct MsgPCountdialog {
 	int32_t _unused;
 } MsgPCountdialog;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_p_countdialog_v1_out(RsprotExec *x, MsgPCountdialog *m);
 
 /* Per-revision entry points: what revision R calls is packet_p_countdialog_<R>_out. */
+#define packet_p_countdialog_rs225_out packet_p_countdialog_v1_out
 #define packet_p_countdialog_rs245_2_out packet_p_countdialog_v1_out
 #define packet_p_countdialog_rs254_out packet_p_countdialog_v1_out
 #define packet_p_countdialog_rs289_out packet_p_countdialog_v1_out

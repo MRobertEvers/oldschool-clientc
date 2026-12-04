@@ -1546,6 +1546,37 @@ net_out_report_abuse(
 /* -- misc --------------------------------------------------------------- */
 
 int
+net_out_rebuild_getmaps(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    int count,
+    int32_t const* kind,
+    int32_t const* map_x,
+    int32_t const* map_z)
+{
+    struct ProtoOutArgs a = { 0 };
+
+    assert(count >= 0);
+    assert(count <= PROTO_OUT_MAP_FILES_MAX);
+    if( count > 0 )
+    {
+        assert(kind);
+        assert(map_x);
+        assert(map_z);
+    }
+    a.count = count;
+    for( int i = 0; i < count; i++ )
+    {
+        a.kind[i] = kind[i];
+        a.map_x[i] = map_x[i];
+        a.map_z[i] = map_z[i];
+    }
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_REBUILD_GETMAPS, &a);
+}
+
+int
 net_out_idk_savedesign(
     struct GameProtoRevTable const* rev,
     struct Isaac* random_out,

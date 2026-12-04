@@ -67,6 +67,11 @@ enum ToriRS_NetOutType
  */
 #define TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED (-100)
 
+struct RevPacket;
+
+/** A LostCity 225 map file packet's consumer (ToriRS_Network_SetMapDataSink). */
+typedef void (*ToriRS_Network_MapDataSink)(void* user, struct RevPacket const* packet);
+
 struct ToriRS_Network
 {
     enum ToriRS_NetState state;
@@ -137,6 +142,12 @@ struct ToriRS_Network
 
     loginproto_seed_fn seed_fn;
     void* seed_user;
+
+    /* Where LostCity 225's map files go (PKT_NAME_DATA_LAND / _LOC and their
+     * _DONE): handed over as they arrive, never queued -- the packet queue is
+     * waiting on them. NULL drops them. */
+    ToriRS_Network_MapDataSink map_data_sink;
+    void* map_data_user;
 
     /**
      * This handshake is a reconnect, not a fresh login.
@@ -234,6 +245,18 @@ void
 ToriRS_Network_SetSeedFn(
     struct ToriRS_Network* net,
     loginproto_seed_fn seed_fn,
+    void* user);
+
+/**
+ * Hand LostCity 225's map files (DATA_LAND / DATA_LOC chunks and their
+ * _DONE) to `sink` as they are decoded, instead of the packet queue. The
+ * packets behind a 225 REBUILD_NORMAL wait on these files, so a queued copy
+ * would wait on itself. The sink borrows the packet; the network frees it.
+ */
+void
+ToriRS_Network_SetMapDataSink(
+    struct ToriRS_Network* net,
+    ToriRS_Network_MapDataSink sink,
     void* user);
 
 /**

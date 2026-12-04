@@ -58,6 +58,7 @@ struct RSCache_Dat1DiskArchive;
 struct RSCache_MapSquares;
 
 struct PlatformXIOOnDemand;
+struct PlatformXIOJag;
 
 /*
  * ## Attachment
@@ -94,6 +95,56 @@ PlatformXIO_Dat1OnDemandEnable(
     int game_port,
     int web_port,
     const char* cache_dir);
+
+/**
+ * Point this IO at a LostCity build from before on-demand (225) for dat1
+ * reads: the jag archives from the web port, the models and animations out of
+ * the `models` archive, and the map squares from the game connection, fed in
+ * by the calls below (platform_x_io_jag.h). Refuses as Dat1OnDemandEnable
+ * does; -1 when the server cannot be reached.
+ */
+int
+PlatformXIO_Dat1JagEnable(
+    struct PlatformX_IO* px,
+    const char* host,
+    int web_port);
+
+/** 1 when the dat1 source is the jag era's (Dat1JagEnable). */
+int
+PlatformXIO_Dat1JagActive(struct PlatformX_IO* px);
+
+/** A REBUILD_NORMAL's squares and checksums, and the REBUILD_GETMAPS list
+ *  back (PlatformXIOJag_MapExpect). The jag source must be active. */
+int
+PlatformXIO_Dat1JagMapExpect(
+    struct PlatformX_IO* px,
+    int count,
+    int32_t const* squares,
+    int32_t const* crcs,
+    int32_t* out_kind,
+    int32_t* out_x,
+    int32_t* out_z,
+    int cap);
+
+/** A DATA_LAND / DATA_LOC chunk (PlatformXIOJag_MapChunk). */
+void
+PlatformXIO_Dat1JagMapChunk(
+    struct PlatformX_IO* px,
+    int kind,
+    int map_x,
+    int map_z,
+    int offset,
+    int total,
+    uint8_t const* data,
+    int data_length);
+
+/** DATA_LAND_DONE / DATA_LOC_DONE (PlatformXIOJag_MapDone). */
+void
+PlatformXIO_Dat1JagMapDone(
+    struct PlatformX_IO* px,
+    int kind,
+    int map_x,
+    int map_z);
 
 /**
  * The nine login checksums from the server this IO is reading its cache from.
@@ -188,6 +239,20 @@ PlatformXIOOnDemand_New(
 
 void
 PlatformXIOOnDemand_Free(struct PlatformXIOOnDemand* od);
+
+/**
+ * The jag-era source (platform_x_io_jag.h): the web port's checksums and
+ * `models` archive, and no file pipe. NULL when the server cannot be reached
+ * or the archive is not one. `web_port` 0 means 80.
+ */
+struct PlatformXIOOnDemand*
+PlatformXIOOnDemand_NewJag(
+    const char* host,
+    int web_port);
+
+/** The jag-era source a NewJag handle holds; NULL on an on-demand one. */
+struct PlatformXIOJag*
+PlatformXIOOnDemand_Jag(struct PlatformXIOOnDemand* od);
 
 /**
  * Region -> map archive table, from the `map_index` file of the versionlist

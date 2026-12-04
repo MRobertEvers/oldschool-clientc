@@ -63,7 +63,7 @@ void packet_if_setobject_v20_out(RsprotExec *x, MsgIfSetObject *m);
 void packet_if_setobject_v21_out(RsprotExec *x, MsgIfSetObject *m);
 /* v22 -- revs osrs242. */
 void packet_if_setobject_v22_out(RsprotExec *x, MsgIfSetObject *m);
-/* v23 -- revs rs245.2, rs254, rs289. */
+/* v23 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_setobject_v23_out(RsprotExec *x, MsgIfSetObject *m);
 /* v24 -- revs osrs243. */
 void packet_if_setobject_v24_out(RsprotExec *x, MsgIfSetObject *m);
@@ -96,6 +96,7 @@ void packet_if_setobject_v26_out(RsprotExec *x, MsgIfSetObject *m);
 #define packet_if_setobject_osrs241_out packet_if_setobject_v21_out
 #define packet_if_setobject_osrs242_out packet_if_setobject_v22_out
 #define packet_if_setobject_osrs243_out packet_if_setobject_v24_out
+#define packet_if_setobject_rs225_out packet_if_setobject_v23_out
 #define packet_if_setobject_rs245_2_out packet_if_setobject_v23_out
 #define packet_if_setobject_rs254_out packet_if_setobject_v23_out
 #define packet_if_setobject_rs289_out packet_if_setobject_v23_out

@@ -21,7 +21,7 @@ typedef struct MsgLogout {
 
 /* v1 -- revs osrs221-241, osrs242, osrs243. */
 void packet_logout_v1_out(RsprotExec *x, MsgLogout *m);
-/* v2 -- revs rs245.2, rs254, rs289. */
+/* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_logout_v2_out(RsprotExec *x, MsgLogout *m);
 /* v3 -- revs osrsm241, osrsm242. */
 void packet_logout_v3_out(RsprotExec *x, MsgLogout *m);
@@ -50,6 +50,7 @@ void packet_logout_v3_out(RsprotExec *x, MsgLogout *m);
 #define packet_logout_osrs241_out packet_logout_v1_out
 #define packet_logout_osrs242_out packet_logout_v1_out
 #define packet_logout_osrs243_out packet_logout_v1_out
+#define packet_logout_rs225_out packet_logout_v2_out
 #define packet_logout_rs245_2_out packet_logout_v2_out
 #define packet_logout_rs254_out packet_logout_v2_out
 #define packet_logout_rs289_out packet_logout_v2_out

@@ -67,7 +67,7 @@ void packet_opobjt_v20_in(RsprotExec *x, MsgOpObjT *m);
 void packet_opobjt_v21_in(RsprotExec *x, MsgOpObjT *m);
 /* v22 -- revs osrs242. */
 void packet_opobjt_v22_in(RsprotExec *x, MsgOpObjT *m);
-/* v23 -- revs rs245.2, rs254, rs289. */
+/* v23 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_opobjt_v23_in(RsprotExec *x, MsgOpObjT *m);
 /* v24 -- revs osrs243. */
 void packet_opobjt_v24_in(RsprotExec *x, MsgOpObjT *m);
@@ -100,6 +100,7 @@ void packet_opobjt_v26_in(RsprotExec *x, MsgOpObjT *m);
 #define packet_opobjt_osrs241_in packet_opobjt_v21_in
 #define packet_opobjt_osrs242_in packet_opobjt_v22_in
 #define packet_opobjt_osrs243_in packet_opobjt_v24_in
+#define packet_opobjt_rs225_in packet_opobjt_v23_in
 #define packet_opobjt_rs245_2_in packet_opobjt_v23_in
 #define packet_opobjt_rs254_in packet_opobjt_v23_in
 #define packet_opobjt_rs289_in packet_opobjt_v23_in

@@ -56,6 +56,37 @@ struct PktMapRebuild
      * freed by gameproto_free.
      */
     int32_t* zones;
+
+    /*
+     * LostCity 225's REBUILD_NORMAL: the squares the scene touches,
+     * `map_squares[i]` = (mapSquareX << 8) | mapSquareZ, and each one's
+     * terrain and loc checksums, `map_crcs[2 * i]` and `[2 * i + 1]` (0 = the
+     * square has no such file). The 225 client asks for the files it lacks
+     * (REBUILD_GETMAPS) and the server streams them over this connection
+     * (struct PktMapData). 0 / NULL on every other revision. Heap-allocated,
+     * freed by gameproto_free.
+     */
+    int map_square_count;
+    int32_t* map_squares;
+    int32_t* map_crcs;
+};
+
+/**
+ * LostCity 225's map transfer: one chunk of a square's terrain (kind 0) or loc
+ * (kind 1) file -- the file as stored, a four-byte length then headerless
+ * bzip2 -- at `offset` within its `total` bytes (DATA_LAND / DATA_LOC), or the
+ * end of the file (the _DONE pair: offset, total and data unset).
+ * `data` is ToriMem_Net's, freed by gameproto_free.
+ */
+struct PktMapData
+{
+    int kind;
+    int map_x;
+    int map_z;
+    int offset;
+    int total;
+    uint8_t* data;
+    int data_length;
 };
 
 /** Descriptors in a REBUILD_REGION grid: 4 levels x 13 x 13 zones. */
@@ -1655,6 +1686,7 @@ struct RevPacket
     union
     {
         struct PktMapRebuild _map_rebuild;
+        struct PktMapData _map_data;
         struct PktNpcInfo _npc_info;
         struct PktPlayerInfo _player_info;
         struct PktUpdateInvFull _update_inv_full;

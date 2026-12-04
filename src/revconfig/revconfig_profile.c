@@ -29,6 +29,10 @@ RevConfigProfile_Init(struct RevConfigProfile* profile)
     profile->frame.cap_source = REVCONFIG_FRAME_CAP_REVCONFIG;
     profile->frame.has_cap_fps = 0;
     profile->frame.has_cap_source = 0;
+    profile->frame.canvas_w = REVCONFIG_FRAME_CANVAS_W_DEFAULT;
+    profile->frame.canvas_h = REVCONFIG_FRAME_CANVAS_H_DEFAULT;
+    profile->frame.has_canvas_w = 0;
+    profile->frame.has_canvas_h = 0;
     profile->camera.rest = REVCONFIG_CAMERA_REST_DEFAULT;
     profile->camera.zoom_closest = REVCONFIG_CAMERA_ZOOM_CLOSEST_DEFAULT;
     profile->camera.zoom_furthest = REVCONFIG_CAMERA_ZOOM_FURTHEST_DEFAULT;
@@ -426,6 +430,16 @@ RevConfigProfile_AddItems(
             {
                 profile->frame.cap_source = item->u.frame.cap_source;
                 profile->frame.has_cap_source = 1;
+            }
+            if( item->u.frame.has_canvas_w )
+            {
+                profile->frame.canvas_w = item->u.frame.canvas_w;
+                profile->frame.has_canvas_w = 1;
+            }
+            if( item->u.frame.has_canvas_h )
+            {
+                profile->frame.canvas_h = item->u.frame.canvas_h;
+                profile->frame.has_canvas_h = 1;
             }
         }
     }

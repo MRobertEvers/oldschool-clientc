@@ -26,11 +26,28 @@ packet_update_inv_full_rs_v1_out(RsprotExec *x, MsgUpdateInvFullRs *m)
     }
 }
 
+/* v2 -- revs rs225. */
+void
+packet_update_inv_full_rs_v2_out(RsprotExec *x, MsgUpdateInvFullRs *m)
+{
+    RSPROT_U2_12(x, m->combined_id);
+    RSPROT_COUNT(x, m->capacity, MSG_UPDATE_INV_FULL_RS_MAX_SLOTS);
+    for (int32_t rs_i = 0; rs_i < m->capacity; rs_i++) {
+        Rsprot_MsgUpdateInvFullRs_slotsElem *slot = &m->slots[rs_i];
+        RSPROT_XFORM(x, U2_12, slot->id, 1);
+        /* One byte, saturating at 255; at 255 the real count follows. */
+        RSPROT_CLAMP(x, U1, slot->count_lo, slot->count, 255);
+        if (RSPROT_BRANCH(x, slot->count_lo) == 255)
+            RSPROT_U4_1234(x, slot->count);
+    }
+}
+
 /*
- * 3 row(s) for 1 layout(s). A revision not listed has no UPDATE_INV_FULL_RS and
+ * 4 row(s) for 2 layout(s). A revision not listed has no UPDATE_INV_FULL_RS and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_update_inv_full_rs_out[] = {
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_update_inv_full_rs_v2_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_update_inv_full_rs_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_update_inv_full_rs_v1_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_update_inv_full_rs_v1_out },

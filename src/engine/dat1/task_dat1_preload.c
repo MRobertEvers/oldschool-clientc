@@ -102,8 +102,12 @@ interfaces_list_keep(
         RSCache_FileListDatFree(jagfile);
         return;
     }
-    list = RSCache_Dat1ConfigComponentListNewDecode(
-        jagfile->files[data_file_idx], jagfile->file_sizes[data_file_idx]);
+    /* In the record variant this cache carries (225's differs from 245.2's;
+     * rev_dat1_lc225.c). */
+    list = RSCache_Dat1ConfigComponentListNewDecodeCodec(
+        jagfile->files[data_file_idx],
+        jagfile->file_sizes[data_file_idx],
+        RSCache_Dat1ConfigComponentCodecVersion(CacheProvider_Profile(&bc->base)));
     RSCache_FileListDatFree(jagfile);
     if( !list )
     {

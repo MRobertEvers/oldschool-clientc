@@ -68,7 +68,7 @@ void packet_obj_add_v20_out(RsprotExec *x, MsgObjAdd *m);
 void packet_obj_add_v21_out(RsprotExec *x, MsgObjAdd *m);
 /* v22 -- revs osrs242. */
 void packet_obj_add_v22_out(RsprotExec *x, MsgObjAdd *m);
-/* v23 -- revs rs245.2, rs254, rs289. */
+/* v23 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_obj_add_v23_out(RsprotExec *x, MsgObjAdd *m);
 /* v24 -- revs osrs243. */
 void packet_obj_add_v24_out(RsprotExec *x, MsgObjAdd *m);
@@ -101,6 +101,7 @@ void packet_obj_add_v26_out(RsprotExec *x, MsgObjAdd *m);
 #define packet_obj_add_osrs241_out packet_obj_add_v21_out
 #define packet_obj_add_osrs242_out packet_obj_add_v22_out
 #define packet_obj_add_osrs243_out packet_obj_add_v24_out
+#define packet_obj_add_rs225_out packet_obj_add_v23_out
 #define packet_obj_add_rs245_2_out packet_obj_add_v23_out
 #define packet_obj_add_rs254_out packet_obj_add_v23_out
 #define packet_obj_add_rs289_out packet_obj_add_v23_out

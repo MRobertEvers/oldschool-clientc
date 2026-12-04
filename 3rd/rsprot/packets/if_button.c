@@ -17,7 +17,7 @@ packet_if_button_v1_in(RsprotExec *x, MsgIf1Button *m)
     RSPROT_COM_1234(x, m->combined_id);
 }
 
-/* v2 -- revs rs245.2, rs254, rs289. */
+/* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_if_button_v2_in(RsprotExec *x, MsgIf1Button *m)
 {
@@ -32,13 +32,14 @@ packet_if_button_v3_in(RsprotExec *x, MsgIf1Button *m)
 }
 
 /*
- * 8 row(s) for 3 layout(s). A revision not listed has no IF_BUTTON and
+ * 9 row(s) for 3 layout(s). A revision not listed has no IF_BUTTON and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_button_in[] = {
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_button_v1_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_button_v1_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_button_v1_in },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_if_button_v2_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_if_button_v2_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_if_button_v2_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_if_button_v2_in },

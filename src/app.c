@@ -462,6 +462,28 @@ app_chrome_capacity(int stated, int build_max)
     return stated;
 }
 
+#if !defined(TORIRS_PLATFORM_WEB)
+/* LostCity 225's map files, from the network into the jag-era cache source
+ * (ToriRS_Network_SetMapDataSink). */
+static void
+app_map_data_sink(
+    void* user,
+    struct RevPacket const* packet)
+{
+    struct App* app = user;
+    struct PktMapData const* d = &packet->_map_data;
+
+    assert(app);
+    assert(packet);
+    if( packet->packet_type == PKT_NAME_DATA_LAND || packet->packet_type == PKT_NAME_DATA_LOC )
+        PlatformXIO_Dat1JagMapChunk(
+            app->frame_runner.px, d->kind, d->map_x, d->map_z, d->offset, d->total, d->data,
+            d->data_length);
+    else
+        PlatformXIO_Dat1JagMapDone(app->frame_runner.px, d->kind, d->map_x, d->map_z);
+}
+#endif
+
 void
 App_Init(
     struct App* app,
@@ -650,8 +672,14 @@ App_Init(
          * down, not where it is read from -- the same shape dat2 has had all
          * along with its sparse cache. Absent means stream everything, every
          * boot, which is what this world did before. */
-        int enabled = PlatformXIO_Dat1OnDemandEnable(
-            app->frame_runner.px, host, cfg->net.connect_port, cfg->web_port, cfg->cache_dir);
+        /* A build from before on-demand (225) has no file pipe to open:
+         * its jag archives come off the web port and its maps over the game
+         * connection, once logged in. */
+        int enabled = cfg->cache_jag
+                          ? PlatformXIO_Dat1JagEnable(app->frame_runner.px, host, cfg->web_port)
+                          : PlatformXIO_Dat1OnDemandEnable(
+                                app->frame_runner.px, host, cfg->net.connect_port, cfg->web_port,
+                                cfg->cache_dir);
         if( enabled != 0 )
         {
             /* Once more before giving up: the first attempt rides a cold
@@ -661,8 +689,11 @@ App_Init(
              * so the second call starts clean. */
             struct timespec pause = { 1, 0 };
             nanosleep(&pause, NULL);
-            enabled = PlatformXIO_Dat1OnDemandEnable(
-                app->frame_runner.px, host, cfg->net.connect_port, cfg->web_port, cfg->cache_dir);
+            enabled = cfg->cache_jag
+                          ? PlatformXIO_Dat1JagEnable(app->frame_runner.px, host, cfg->web_port)
+                          : PlatformXIO_Dat1OnDemandEnable(
+                                app->frame_runner.px, host, cfg->net.connect_port, cfg->web_port,
+                                cfg->cache_dir);
         }
         if( enabled != 0 )
         {
@@ -1664,6 +1695,12 @@ App_Init(
         assert(app->net);
         ToriRS_Network_Init(app->net, rev, rsa_e, rsa_n);
         ToriRS_Network_Enable(app->net);
+#if !defined(TORIRS_PLATFORM_WEB)
+        /* A jag-era world's maps arrive on this connection (LostCity 225):
+         * the network hands them to the cache source as they come. */
+        if( PlatformXIO_Dat1JagActive(app->frame_runner.px) )
+            ToriRS_Network_SetMapDataSink(app->net, app_map_data_sink, app);
+#endif
         /* IF1 button clicks now notify the server (reference IF_BUTTON /
          * RESUME_PAUSEBUTTON). */
         app->button_sink.user = app;

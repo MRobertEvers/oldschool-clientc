@@ -54,7 +54,7 @@ void packet_if_sethide_v16_out(RsprotExec *x, MsgIfSetHide *m);
 void packet_if_sethide_v17_out(RsprotExec *x, MsgIfSetHide *m);
 /* v18 -- revs osrs241. */
 void packet_if_sethide_v18_out(RsprotExec *x, MsgIfSetHide *m);
-/* v19 -- revs rs245.2, rs254, rs289. */
+/* v19 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_sethide_v19_out(RsprotExec *x, MsgIfSetHide *m);
 /* v20 -- revs osrs243. */
 void packet_if_sethide_v20_out(RsprotExec *x, MsgIfSetHide *m);
@@ -87,6 +87,7 @@ void packet_if_sethide_v22_out(RsprotExec *x, MsgIfSetHide *m);
 #define packet_if_sethide_osrs241_out packet_if_sethide_v18_out
 #define packet_if_sethide_osrs242_out packet_if_sethide_v11_out
 #define packet_if_sethide_osrs243_out packet_if_sethide_v20_out
+#define packet_if_sethide_rs225_out packet_if_sethide_v19_out
 #define packet_if_sethide_rs245_2_out packet_if_sethide_v19_out
 #define packet_if_sethide_rs254_out packet_if_sethide_v19_out
 #define packet_if_sethide_rs289_out packet_if_sethide_v19_out

@@ -20,11 +20,21 @@ packet_if_buttond_rs_v1_in(RsprotExec *x, MsgIfButtondRs *m)
     RSPROT_U1(x, m->mode);
 }
 
+/* v2 -- revs rs225. */
+void
+packet_if_buttond_rs_v2_in(RsprotExec *x, MsgIfButtondRs *m)
+{
+    RSPROT_U2_12(x, m->combined_id);
+    RSPROT_U2_12(x, m->selected_sub);
+    RSPROT_U2_12(x, m->target_sub);
+}
+
 /*
- * 3 row(s) for 1 layout(s). A revision not listed has no IF_BUTTOND_RS and
+ * 4 row(s) for 2 layout(s). A revision not listed has no IF_BUTTOND_RS and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_buttond_rs_in[] = {
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_if_buttond_rs_v2_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_if_buttond_rs_v1_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_if_buttond_rs_v1_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_if_buttond_rs_v1_in },

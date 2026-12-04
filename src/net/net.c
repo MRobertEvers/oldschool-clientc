@@ -160,6 +160,25 @@ ToriRS_Network_SetSeedFn(
         loginproto_set_seed_fn(net->loginproto, seed_fn, user);
 }
 
+void
+ToriRS_Network_SetMapDataSink(
+    struct ToriRS_Network* net,
+    ToriRS_Network_MapDataSink sink,
+    void* user)
+{
+    assert(net);
+    net->map_data_sink = sink;
+    net->map_data_user = user;
+}
+
+/* LostCity 225's map files: the sink's, not the queue's. */
+static int
+is_map_data(int packet_type)
+{
+    return packet_type == PKT_NAME_DATA_LAND || packet_type == PKT_NAME_DATA_LOC ||
+           packet_type == PKT_NAME_DATA_LAND_DONE || packet_type == PKT_NAME_DATA_LOC_DONE;
+}
+
 /* A queue item, from the network's packet pool when it holds one. */
 static struct RevPacketItem*
 packet_item_new(struct ToriRS_Network* net)
@@ -693,7 +712,16 @@ net_process_packets(struct ToriRS_Network* net)
                     net->group_left = packet._packet_group_start.length;
                 }
             }
-            if( parsed > 0 )
+            if( parsed > 0 && is_map_data(packet.packet_type) )
+            {
+                /* Handed over now, in arrival order: the REBUILD_NORMAL whose
+                 * files these are is already ahead of them in the queue, and
+                 * waits on them. */
+                if( net->map_data_sink )
+                    net->map_data_sink(net->map_data_user, &packet);
+                gameproto_free(&packet);
+            }
+            else if( parsed > 0 )
             {
                 /* Owned payloads transfer to the queued copy; the stack one
                  * is abandoned here and never read again. */

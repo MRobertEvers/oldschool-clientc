@@ -138,7 +138,7 @@ packet_varp_large_v16_out(RsprotExec *x, MsgVarpLarge *m)
     RSPROT_U2_12(x, m->id);
 }
 
-/* v17 -- revs rs245.2, rs254, rs289. */
+/* v17 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_varp_large_v17_out(RsprotExec *x, MsgVarpLarge *m)
 {
@@ -163,7 +163,7 @@ packet_varp_large_v19_out(RsprotExec *x, MsgVarpLarge *m)
 }
 
 /*
- * 28 row(s) for 19 layout(s). A revision not listed has no VARP_LARGE and
+ * 29 row(s) for 19 layout(s). A revision not listed has no VARP_LARGE and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_varp_large_out[] = {
@@ -190,6 +190,7 @@ const RsprotVersionRange rsprot_varp_large_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_varp_large_v15_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_varp_large_v16_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_varp_large_v10_out },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_varp_large_v17_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_varp_large_v17_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_varp_large_v17_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_varp_large_v17_out },

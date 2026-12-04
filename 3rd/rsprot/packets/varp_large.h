@@ -50,7 +50,7 @@ void packet_varp_large_v14_out(RsprotExec *x, MsgVarpLarge *m);
 void packet_varp_large_v15_out(RsprotExec *x, MsgVarpLarge *m);
 /* v16 -- revs osrs242. */
 void packet_varp_large_v16_out(RsprotExec *x, MsgVarpLarge *m);
-/* v17 -- revs rs245.2, rs254, rs289. */
+/* v17 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_varp_large_v17_out(RsprotExec *x, MsgVarpLarge *m);
 /* v18 -- revs osrsm241. */
 void packet_varp_large_v18_out(RsprotExec *x, MsgVarpLarge *m);
@@ -81,6 +81,7 @@ void packet_varp_large_v19_out(RsprotExec *x, MsgVarpLarge *m);
 #define packet_varp_large_osrs241_out packet_varp_large_v15_out
 #define packet_varp_large_osrs242_out packet_varp_large_v16_out
 #define packet_varp_large_osrs243_out packet_varp_large_v10_out
+#define packet_varp_large_rs225_out packet_varp_large_v17_out
 #define packet_varp_large_rs245_2_out packet_varp_large_v17_out
 #define packet_varp_large_rs254_out packet_varp_large_v17_out
 #define packet_varp_large_rs289_out packet_varp_large_v17_out

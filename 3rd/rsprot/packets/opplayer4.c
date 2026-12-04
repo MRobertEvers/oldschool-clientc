@@ -146,7 +146,7 @@ packet_opplayer4_v17_in(RsprotExec *x, MsgOpPlayer4 *m)
     RSPROT_U2_12(x, m->index);
 }
 
-/* v18 -- revs rs245.2, rs254, rs289. */
+/* v18 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_opplayer4_v18_in(RsprotExec *x, MsgOpPlayer4 *m)
 {
@@ -170,7 +170,7 @@ packet_opplayer4_v20_in(RsprotExec *x, MsgOpPlayer4 *m)
 }
 
 /*
- * 27 row(s) for 20 layout(s). A revision not listed has no OPPLAYER4 and
+ * 28 row(s) for 20 layout(s). A revision not listed has no OPPLAYER4 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opplayer4_in[] = {
@@ -196,6 +196,7 @@ const RsprotVersionRange rsprot_opplayer4_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_opplayer4_v16_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_opplayer4_v17_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_opplayer4_v1_in },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_opplayer4_v18_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_opplayer4_v18_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_opplayer4_v18_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_opplayer4_v18_in },

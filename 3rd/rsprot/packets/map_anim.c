@@ -230,7 +230,7 @@ packet_map_anim_v22_out(RsprotExec *x, MsgMapAnim *m)
     RSPROT_U1_NEG(x, m->coord_in_zone_packed);
 }
 
-/* v23 -- revs rs245.2, rs254, rs289. */
+/* v23 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_map_anim_v23_out(RsprotExec *x, MsgMapAnim *m)
 {
@@ -271,7 +271,7 @@ packet_map_anim_v26_out(RsprotExec *x, MsgMapAnim *m)
 }
 
 /*
- * 28 row(s) for 26 layout(s). A revision not listed has no MAP_ANIM and
+ * 29 row(s) for 26 layout(s). A revision not listed has no MAP_ANIM and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_map_anim_out[] = {
@@ -298,6 +298,7 @@ const RsprotVersionRange rsprot_map_anim_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_map_anim_v21_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_map_anim_v22_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_map_anim_v24_out },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_map_anim_v23_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_map_anim_v23_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_map_anim_v23_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_map_anim_v23_out },

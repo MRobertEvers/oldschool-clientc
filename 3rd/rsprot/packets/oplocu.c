@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_oplocu_v1_in(RsprotExec *x, MsgOplocu *m)
 {
@@ -23,10 +23,11 @@ packet_oplocu_v1_in(RsprotExec *x, MsgOplocu *m)
 }
 
 /*
- * 3 row(s) for 1 layout(s). A revision not listed has no OPLOCU and
+ * 4 row(s) for 1 layout(s). A revision not listed has no OPLOCU and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_oplocu_in[] = {
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_oplocu_v1_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_oplocu_v1_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_oplocu_v1_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_oplocu_v1_in },

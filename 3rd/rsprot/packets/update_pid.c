@@ -18,11 +18,19 @@ packet_update_pid_v1_out(RsprotExec *x, MsgUpdatePid *m)
     RSPROT_U1(x, m->members);
 }
 
+/* v2 -- revs rs225. */
+void
+packet_update_pid_v2_out(RsprotExec *x, MsgUpdatePid *m)
+{
+    RSPROT_U2_12(x, m->index);
+}
+
 /*
- * 3 row(s) for 1 layout(s). A revision not listed has no UPDATE_PID and
+ * 4 row(s) for 2 layout(s). A revision not listed has no UPDATE_PID and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_update_pid_out[] = {
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_update_pid_v2_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_update_pid_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_update_pid_v1_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_update_pid_v1_out },

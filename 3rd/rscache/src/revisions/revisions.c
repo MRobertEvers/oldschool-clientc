@@ -21,6 +21,7 @@ struct revision_entry
 
 static const struct revision_entry REVISIONS[] = {
     /* dat1 */
+    { "lc225", RSCache_ProfileDat1Lc225 },
     { "lc254", RSCache_ProfileDat1Lc254 },
     { "lc245_2", RSCache_ProfileDat1Lc245_2 },
     { "lc289", RSCache_ProfileDat1Lc289 },

@@ -8,6 +8,7 @@
  */
 
 #include "net/chat_huffman.h"
+#include "net/login/login_lc.h"
 #include "net/login/login_osrs.h"
 #include "net/proto/proto_adapt.h"
 #include "net/proto/proto_info.h"

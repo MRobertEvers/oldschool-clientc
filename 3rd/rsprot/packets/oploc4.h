@@ -52,7 +52,7 @@ void packet_oploc4_v14_in(RsprotExec *x, MsgOpLoc4 *m);
 void packet_oploc4_v15_in(RsprotExec *x, MsgOpLoc4 *m);
 /* v16 -- revs osrs236. */
 void packet_oploc4_v16_in(RsprotExec *x, MsgOpLoc4 *m);
-/* v17 -- revs rs245.2, rs254, rs289. */
+/* v17 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_oploc4_v17_in(RsprotExec *x, MsgOpLoc4 *m);
 
 /* Per-revision entry points: what revision R calls is packet_oploc4_<R>_in. */
@@ -72,6 +72,7 @@ void packet_oploc4_v17_in(RsprotExec *x, MsgOpLoc4 *m);
 #define packet_oploc4_osrs234_in packet_oploc4_v14_in
 #define packet_oploc4_osrs235_in packet_oploc4_v15_in
 #define packet_oploc4_osrs236_in packet_oploc4_v16_in
+#define packet_oploc4_rs225_in packet_oploc4_v17_in
 #define packet_oploc4_rs245_2_in packet_oploc4_v17_in
 #define packet_oploc4_rs254_in packet_oploc4_v17_in
 #define packet_oploc4_rs289_in packet_oploc4_v17_in

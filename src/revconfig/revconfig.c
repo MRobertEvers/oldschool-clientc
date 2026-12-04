@@ -986,6 +986,10 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_FRAME_CAP_FPS";
     case RCFIELD_FRAME_CAP_SOURCE:
         return "RCFIELD_FRAME_CAP_SOURCE";
+    case RCFIELD_FRAME_CANVAS_W:
+        return "RCFIELD_FRAME_CANVAS_W";
+    case RCFIELD_FRAME_CANVAS_H:
+        return "RCFIELD_FRAME_CANVAS_H";
     case RCFIELD_MEMORY_HEAP_MB:
         return "RCFIELD_MEMORY_HEAP_MB";
     case RCFIELD_MEMORY_HEAP_MB_WEBGL1:
@@ -2105,6 +2109,30 @@ revconfig_item_apply_frame_field(
             TORIRS_ERR("revconfig: [frame] cap_source must be revconfig or cs2, "
                 "got '%s'\n", value);
         break;
+    case RCFIELD_FRAME_CANVAS_W:
+    case RCFIELD_FRAME_CANVAS_H:
+    {
+        int px;
+        /* No smaller than the frame every other revision lays out on: the
+         * canvas floor is what a revconfig gameframe's insets assume. */
+        if( camera_parse_number(value, &px) && px >= 256 && px <= 4096 )
+        {
+            if( kind == RCFIELD_FRAME_CANVAS_W )
+            {
+                frame->canvas_w = px;
+                frame->has_canvas_w = 1;
+            }
+            else
+            {
+                frame->canvas_h = px;
+                frame->has_canvas_h = 1;
+            }
+        }
+        else
+            TORIRS_ERR("revconfig: [frame] canvas_w / canvas_h must be 256..4096 pixels, "
+                "got '%s'\n", value);
+        break;
+    }
     default:
         break;
     }

@@ -304,6 +304,11 @@ struct BootManifest
     /* [cache:boot] source — 0 = disk (the default), 1 = ondemand: read the
      * cache off the LostCity server named by [net:boot] instead. */
     int cache_on_demand;
+    /* [cache:boot] source=jag — 1 with cache_on_demand: the server is a build
+     * from before on-demand (LostCity 225), whose models and animations are
+     * in its `models` jag archive and whose maps come over the game
+     * connection (platform/platform_x_io_jag.h). */
+    int cache_jag;
     /* Map square to spawn on, "x,z". Both -1 = unset (client default 50,50).
      * Needed because the default is not universally loadable: a keyed cache
      * ships XTEA keys only for the squares it was dumped with, and cache.643

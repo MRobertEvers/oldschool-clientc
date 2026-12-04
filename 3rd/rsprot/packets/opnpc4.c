@@ -114,7 +114,7 @@ packet_opnpc4_v13_in(RsprotExec *x, MsgOpNpc4 *m)
     RSPROT_U1_NEG(x, m->control_key);
 }
 
-/* v14 -- revs rs245.2, rs254, rs289. */
+/* v14 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_opnpc4_v14_in(RsprotExec *x, MsgOpNpc4 *m)
 {
@@ -122,7 +122,7 @@ packet_opnpc4_v14_in(RsprotExec *x, MsgOpNpc4 *m)
 }
 
 /*
- * 19 row(s) for 14 layout(s). A revision not listed has no OPNPC4 and
+ * 20 row(s) for 14 layout(s). A revision not listed has no OPNPC4 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opnpc4_in[] = {
@@ -142,6 +142,7 @@ const RsprotVersionRange rsprot_opnpc4_in[] = {
     { RSPROT_OSRS_ID(234), RSPROT_OSRS_ID(234), (RsprotCodecFn)packet_opnpc4_v8_in },
     { RSPROT_OSRS_ID(235), RSPROT_OSRS_ID(235), (RsprotCodecFn)packet_opnpc4_v12_in },
     { RSPROT_OSRS_ID(236), RSPROT_OSRS_ID(236), (RsprotCodecFn)packet_opnpc4_v13_in },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_opnpc4_v14_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_opnpc4_v14_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_opnpc4_v14_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_opnpc4_v14_in },

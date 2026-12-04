@@ -732,7 +732,8 @@ MainCanvas_AfterRun(struct MainHost* host)
                 resizable ? APP_CANVAS_MIN_W : App_FixedWindowWidth(&host->app),
                 resizable ? APP_CANVAS_MIN_H : App_FixedWindowHeight(&host->app));
             if( !resizable )
-                CmdBus_PushWindowResize(&host->bus, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
+                CmdBus_PushWindowResize(
+                    &host->bus, App_FrameCanvasWidth(&host->app), App_FrameCanvasHeight(&host->app));
             /* Strip inset is applied next frame once layout has measured it. */
         }
         {

@@ -18,10 +18,11 @@ typedef struct MsgUpdateFriendlistRs {
 	int32_t world;
 } MsgUpdateFriendlistRs;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_update_friendlist_rs_v1_out(RsprotExec *x, MsgUpdateFriendlistRs *m);
 
 /* Per-revision entry points: what revision R calls is packet_update_friendlist_rs_<R>_out. */
+#define packet_update_friendlist_rs_rs225_out packet_update_friendlist_rs_v1_out
 #define packet_update_friendlist_rs_rs245_2_out packet_update_friendlist_rs_v1_out
 #define packet_update_friendlist_rs_rs254_out packet_update_friendlist_rs_v1_out
 #define packet_update_friendlist_rs_rs289_out packet_update_friendlist_rs_v1_out

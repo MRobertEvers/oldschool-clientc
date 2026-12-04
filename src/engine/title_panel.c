@@ -10,15 +10,12 @@
 #include <string.h>
 
 /*
- * The reference title panel, and the only size this composite produces.
- *
- * Both eras use it: Client-TS's canvas is exactly 765x503, and the deob centres
- * a panel of the same size in whatever window it has. These are decode
- * geometry -- how the picture is assembled out of what the cache stores --
- * rather than layout: where the backdrop is PUT is the layout row's business.
+ * The panel is the half and its mirror sharing their seam column: 2w - 1 by
+ * h. Every cache from 245.2 on stores 383x503, so 765x503; 225's applet was
+ * 789x532 and its title.dat a 395x532 half (client.loadTitle blits it at 0
+ * and its mirror at 394). Decode geometry, not layout: where the backdrop is
+ * PUT is the layout row's business.
  */
-#define TITLE_PANEL_W 765
-#define TITLE_PANEL_H 503
 
 /* Blit `src` into the `dst_w`x`dst_h` panel at (dst_x, 0), clipped, optionally
  * mirrored. The only two placements the reference uses are the unmirrored left
@@ -84,6 +81,8 @@ ToriRS_TitlePanelFromJpeg(
     uint32_t* half = NULL;
     int half_w = 0;
     int half_h = 0;
+    int panel_w;
+    int panel_h;
 
     assert(data);
     if( data_size <= 0 )
@@ -92,7 +91,14 @@ ToriRS_TitlePanelFromJpeg(
     if( !JpegDecode_ArgbRsCache(ToriMem_Frame(), data, data_size, &half_w, &half_h, &half) )
         return NULL;
 
-    panel = ToriMem_Calloc(ToriMem_Assets(), (size_t)TITLE_PANEL_W * TITLE_PANEL_H, sizeof(*panel));
+    if( half_w <= 0 || half_h <= 0 )
+    {
+        ToriMem_Free(ToriMem_Frame(), half);
+        return NULL;
+    }
+    panel_w = half_w * 2 - 1;
+    panel_h = half_h;
+    panel = ToriMem_Calloc(ToriMem_Assets(), (size_t)panel_w * panel_h, sizeof(*panel));
     assert(panel);
 
     /* The stored half at the left, its mirror butted against the right edge.
@@ -100,12 +106,10 @@ ToriRS_TitlePanelFromJpeg(
      * width is what makes the seam land on a shared column: at the reference's
      * 383 the two overlap by one, and a cache that stored a different width
      * still fills the panel instead of leaving a gap or running over. */
-    blit_half(panel, TITLE_PANEL_W, TITLE_PANEL_H, half, half_w, half_h, 0, /*mirrored=*/0);
-    blit_half(
-        panel, TITLE_PANEL_W, TITLE_PANEL_H, half, half_w, half_h, TITLE_PANEL_W - half_w,
-        /*mirrored=*/1);
+    blit_half(panel, panel_w, panel_h, half, half_w, half_h, 0, /*mirrored=*/0);
+    blit_half(panel, panel_w, panel_h, half, half_w, half_h, panel_w - half_w, /*mirrored=*/1);
     ToriMem_Free(ToriMem_Frame(), half); /* the decode; the panel above holds the copy */
-    return title_panel_sprite(panel, TITLE_PANEL_W, TITLE_PANEL_H);
+    return title_panel_sprite(panel, panel_w, panel_h);
 }
 
 struct ToriRS_Sprite*

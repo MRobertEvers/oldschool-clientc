@@ -20,10 +20,11 @@ typedef struct MsgOpplayeru {
 	int32_t selected_combined_id;
 } MsgOpplayeru;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_opplayeru_v1_in(RsprotExec *x, MsgOpplayeru *m);
 
 /* Per-revision entry points: what revision R calls is packet_opplayeru_<R>_in. */
+#define packet_opplayeru_rs225_in packet_opplayeru_v1_in
 #define packet_opplayeru_rs245_2_in packet_opplayeru_v1_in
 #define packet_opplayeru_rs254_in packet_opplayeru_v1_in
 #define packet_opplayeru_rs289_in packet_opplayeru_v1_in

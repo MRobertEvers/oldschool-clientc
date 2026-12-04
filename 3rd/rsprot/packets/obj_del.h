@@ -59,7 +59,7 @@ void packet_obj_del_v18_out(RsprotExec *x, MsgObjDel *m);
 void packet_obj_del_v19_out(RsprotExec *x, MsgObjDel *m);
 /* v20 -- revs osrs242. */
 void packet_obj_del_v20_out(RsprotExec *x, MsgObjDel *m);
-/* v21 -- revs rs245.2, rs254, rs289. */
+/* v21 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_obj_del_v21_out(RsprotExec *x, MsgObjDel *m);
 /* v22 -- revs osrsm241. */
 void packet_obj_del_v22_out(RsprotExec *x, MsgObjDel *m);
@@ -90,6 +90,7 @@ void packet_obj_del_v23_out(RsprotExec *x, MsgObjDel *m);
 #define packet_obj_del_osrs241_out packet_obj_del_v19_out
 #define packet_obj_del_osrs242_out packet_obj_del_v20_out
 #define packet_obj_del_osrs243_out packet_obj_del_v19_out
+#define packet_obj_del_rs225_out packet_obj_del_v21_out
 #define packet_obj_del_rs245_2_out packet_obj_del_v21_out
 #define packet_obj_del_rs254_out packet_obj_del_v21_out
 #define packet_obj_del_rs289_out packet_obj_del_v21_out

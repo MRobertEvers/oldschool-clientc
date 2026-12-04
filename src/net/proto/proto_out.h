@@ -24,6 +24,10 @@
 
 #include <stdint.h>
 
+/* The most map files one REBUILD_GETMAPS names: the codec's array bound
+ * (rebuild_getmaps_rs.ini). */
+#define PROTO_OUT_MAP_FILES_MAX 32
+
 struct ProtoOutArgs
 {
     /* A tile, and what is on it. */
@@ -105,6 +109,11 @@ struct ProtoOutArgs
     int32_t gender;
     int32_t idkit[7];
     int32_t colours[5];
+    /* 225's REBUILD_GETMAPS: the map files to send for (`count` of them),
+     * each a kind (0 terrain, 1 locs) and a square. */
+    int32_t kind[PROTO_OUT_MAP_FILES_MAX];
+    int32_t map_x[PROTO_OUT_MAP_FILES_MAX];
+    int32_t map_z[PROTO_OUT_MAP_FILES_MAX];
     /* Tails the caller encodes: packed chat text, a script trigger's args. */
     uint8_t const* huffman;
     int32_t huffman_length;

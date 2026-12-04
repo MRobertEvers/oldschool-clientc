@@ -130,7 +130,7 @@ packet_varp_small_v15_out(RsprotExec *x, MsgVarpSmall *m)
     RSPROT_U1_NEG(x, m->value);
 }
 
-/* v16 -- revs rs245.2, rs254, rs289. */
+/* v16 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_varp_small_v16_out(RsprotExec *x, MsgVarpSmall *m)
 {
@@ -155,7 +155,7 @@ packet_varp_small_v18_out(RsprotExec *x, MsgVarpSmall *m)
 }
 
 /*
- * 28 row(s) for 18 layout(s). A revision not listed has no VARP_SMALL and
+ * 29 row(s) for 18 layout(s). A revision not listed has no VARP_SMALL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_varp_small_out[] = {
@@ -182,6 +182,7 @@ const RsprotVersionRange rsprot_varp_small_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_varp_small_v4_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_varp_small_v11_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_varp_small_v6_out },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_varp_small_v16_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_varp_small_v16_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_varp_small_v16_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_varp_small_v16_out },

@@ -283,7 +283,7 @@ packet_oploct_v21_in(RsprotExec *x, MsgOpLocT *m)
     RSPROT_COM_4321(x, m->selected_combined_id);
 }
 
-/* v22 -- revs rs245.2, rs254, rs289. */
+/* v22 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_oploct_v22_in(RsprotExec *x, MsgOpLocT *m)
 {
@@ -346,7 +346,7 @@ packet_oploct_v26_in(RsprotExec *x, MsgOpLocT *m)
 }
 
 /*
- * 28 row(s) for 26 layout(s). A revision not listed has no OPLOCT and
+ * 29 row(s) for 26 layout(s). A revision not listed has no OPLOCT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_oploct_in[] = {
@@ -373,6 +373,7 @@ const RsprotVersionRange rsprot_oploct_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_oploct_v21_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_oploct_v23_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_oploct_v24_in },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_oploct_v22_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_oploct_v22_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_oploct_v22_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_oploct_v22_in },

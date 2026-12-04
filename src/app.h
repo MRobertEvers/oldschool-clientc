@@ -254,6 +254,12 @@ struct AppConfig
      */
     int cache_on_demand;
     /**
+     * With cache_on_demand: the server is a build from before on-demand
+     * (LostCity 225, `[cache:boot] source=jag`), read through the jag-era
+     * source (platform/platform_x_io_jag.h) instead of the file pipe.
+     */
+    int cache_jag;
+    /**
      * The same server's HTTP port, which is where the nine jag archives and
      * the login checksums live (`[net:boot] ws_port`; 0 = 80).
      *
@@ -1870,6 +1876,13 @@ App_MeasureRightChromeStripWidth(struct App const* app);
  * want App_CanvasFloorWidth instead — they carve from whatever window size
  * they already have, down to that floor and no further.
  */
+/** The revision's fixed frame, in canvas pixels ([frame] canvas_w /
+ *  canvas_h; 765x503 unless a profile states otherwise -- 225's is 789x532). */
+int
+App_FrameCanvasWidth(struct App const* app);
+int
+App_FrameCanvasHeight(struct App const* app);
+
 int
 App_FixedCanvasWidth(struct App const* app);
 

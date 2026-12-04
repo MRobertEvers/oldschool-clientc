@@ -17,10 +17,11 @@ typedef struct MsgIfOpenmain {
 	int32_t combined_id;
 } MsgIfOpenmain;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_openmain_v1_out(RsprotExec *x, MsgIfOpenmain *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_openmain_<R>_out. */
+#define packet_if_openmain_rs225_out packet_if_openmain_v1_out
 #define packet_if_openmain_rs245_2_out packet_if_openmain_v1_out
 #define packet_if_openmain_rs254_out packet_if_openmain_v1_out
 #define packet_if_openmain_rs289_out packet_if_openmain_v1_out

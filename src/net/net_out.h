@@ -575,6 +575,21 @@ net_out_report_abuse(
     int moderator_mute);
 
 /* -- misc --------------------------------------------------------------- */
+/**
+ * LostCity 225's REBUILD_GETMAPS: the map files a REBUILD_NORMAL named that the
+ * client lacks, `count` of them, each a kind (0 terrain, 1 locs) and a square.
+ * Sent even when empty, as the reference sends it.
+ */
+int
+net_out_rebuild_getmaps(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    int count,
+    int32_t const* kind,
+    int32_t const* map_x,
+    int32_t const* map_z);
 int
 net_out_idk_savedesign(
     struct GameProtoRevTable const* rev,

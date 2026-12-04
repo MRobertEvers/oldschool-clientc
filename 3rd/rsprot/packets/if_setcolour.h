@@ -46,7 +46,7 @@ void packet_if_setcolour_v12_out(RsprotExec *x, MsgIfSetColour *m);
 void packet_if_setcolour_v13_out(RsprotExec *x, MsgIfSetColour *m);
 /* v14 -- revs osrs240. */
 void packet_if_setcolour_v14_out(RsprotExec *x, MsgIfSetColour *m);
-/* v15 -- revs rs245.2, rs254, rs289. */
+/* v15 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_setcolour_v15_out(RsprotExec *x, MsgIfSetColour *m);
 /* v16 -- revs osrs243. */
 void packet_if_setcolour_v16_out(RsprotExec *x, MsgIfSetColour *m);
@@ -79,6 +79,7 @@ void packet_if_setcolour_v18_out(RsprotExec *x, MsgIfSetColour *m);
 #define packet_if_setcolour_osrs241_out packet_if_setcolour_v9_out
 #define packet_if_setcolour_osrs242_out packet_if_setcolour_v12_out
 #define packet_if_setcolour_osrs243_out packet_if_setcolour_v16_out
+#define packet_if_setcolour_rs225_out packet_if_setcolour_v15_out
 #define packet_if_setcolour_rs245_2_out packet_if_setcolour_v15_out
 #define packet_if_setcolour_rs254_out packet_if_setcolour_v15_out
 #define packet_if_setcolour_rs289_out packet_if_setcolour_v15_out

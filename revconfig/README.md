@@ -102,7 +102,8 @@ files inside it carry the same name, so a path names its own profile.
 
 | directory | |
 |---|---|
-| `rs245_2lc/` | The Lost City 2004 gameframe (dat1). The UI half of every dat1 world in this tree. |
+| `rs225lc/` | LostCity's May-2004 build, 225 (dat1). Both halves: its 789x532 applet frame and 225-only loading list (UI), and its media names and interface ids (cache). |
+| `rs245_2lc/` | The Lost City 2004 gameframe (dat1). The UI half of every dat1 world in this tree from 245.2 on. |
 | `rs289lc/` | Cache bindings for Lost City's January-2005 build. Cache half only. |
 | `osrs217/` | OldSchool 217-era (dat2). |
 | `osrs239/` | OldSchool 239 (dat2). Cache half only — the gameframe is the cache's own IF3 tree, so there is no layout to state. |

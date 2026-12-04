@@ -152,6 +152,7 @@
 #include "packets/opworldentity5.h"
 #include "packets/opworldentity6.h"
 #include "packets/opworldentityt.h"
+#include "packets/rebuild_getmaps_rs.h"
 #include "packets/reflection_check_reply.h"
 #include "packets/report_abuse.h"
 #include "packets/resume_p_countdialog.h"
@@ -1475,6 +1476,17 @@ w_opworldentityt(void* msg, struct ProtoOutArgs const* a)
     m->index = a->index;
     m->control_key = a->control_key;
     m->selected_obj = a->selected_obj;
+}
+
+static inline void
+w_rebuild_getmaps_rs(void* msg, struct ProtoOutArgs const* a)
+{
+    MsgRebuildGetmapsRs* m = (MsgRebuildGetmapsRs*)msg;
+
+    memcpy(m->kind, a->kind, sizeof(m->kind));
+    memcpy(m->map_x, a->map_x, sizeof(m->map_x));
+    memcpy(m->map_z, a->map_z, sizeof(m->map_z));
+    m->count = a->count;
 }
 
 static inline void

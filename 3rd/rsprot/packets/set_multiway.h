@@ -17,10 +17,11 @@ typedef struct MsgSetMultiway {
 	int32_t multiway;
 } MsgSetMultiway;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_set_multiway_v1_out(RsprotExec *x, MsgSetMultiway *m);
 
 /* Per-revision entry points: what revision R calls is packet_set_multiway_<R>_out. */
+#define packet_set_multiway_rs225_out packet_set_multiway_v1_out
 #define packet_set_multiway_rs245_2_out packet_set_multiway_v1_out
 #define packet_set_multiway_rs254_out packet_set_multiway_v1_out
 #define packet_set_multiway_rs289_out packet_set_multiway_v1_out

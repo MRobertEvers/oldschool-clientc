@@ -420,7 +420,8 @@ MainBoot_Window(struct MainHost* host)
                 resizable ? APP_CANVAS_MIN_W : App_FixedWindowWidth(&host->app),
                 resizable ? APP_CANVAS_MIN_H : App_FixedWindowHeight(&host->app));
             if( !resizable )
-                CmdBus_PushWindowResize(&host->bus, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
+                CmdBus_PushWindowResize(
+                    &host->bus, App_FrameCanvasWidth(&host->app), App_FrameCanvasHeight(&host->app));
             if( ToriTelemetry_DebugEnv("TORIRS_RESIZE_DEBUG") )
                 TORIRS_LOG("windowmode: boot %s\n", CS2VM_WindowModeName(boot_mode));
         }

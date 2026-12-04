@@ -2,6 +2,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torimem_rscache.h"
 #include "platform_x_io_ondemand.h"
+#include "platform_x_io_jag.h"
 
 #include "platform_x_http.h"
 #include "sockstream.h"
@@ -95,6 +96,15 @@ struct PlatformXIOOnDemand
     struct SockStream* files;
 
     struct RSCache_MapSquares* map_squares;
+
+    /*
+     * A build from before on-demand (225): no file pipe, no versionlist, and
+     * the models, animations and maps answered by this instead
+     * (platform_x_io_jag.h). NULL on every on-demand world. When set,
+     * `files` and `map_squares` stay NULL and every entry point below that
+     * reads a table hands the read to it first.
+     */
+    struct PlatformXIOJag* jag;
 
     /*
      * The local hydration cache, or no directory and none of this happens.
@@ -885,6 +895,9 @@ PlatformXIOOnDemand_FetchBegin(
 void
 PlatformXIOOnDemand_Pump(struct PlatformXIOOnDemand* od)
 {
+    /* The jag era has no file pipe: its maps arrive on the game connection. */
+    if( od->jag )
+        return;
     od_pump(od);
 }
 
@@ -1165,6 +1178,62 @@ PlatformXIOOnDemand_New(
     return od;
 }
 
+static void
+od_tally(int table_id, int archive_id, int size);
+
+struct PlatformXIOOnDemand*
+PlatformXIOOnDemand_NewJag(
+    const char* host,
+    int web_port)
+{
+    struct PlatformXIOOnDemand* od = NULL;
+    char* models = NULL;
+    int models_size = 0;
+    char route[OD_JAG_ROUTE_MAX];
+
+    assert(host);
+
+    if( sockstream_init() != 0 )
+        return NULL;
+
+    od = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(struct PlatformXIOOnDemand));
+    snprintf(od->host, sizeof(od->host), "%s", host);
+    od->rx_fetch = -1;
+    od->game_port = OD_DEFAULT_GAME_PORT;
+    od->web_port = web_port > 0 ? web_port : OD_DEFAULT_WEB_PORT;
+
+    /* The checksum table's slot 5 is the `models` archive in this era (the
+     * 225 client's loadArchive("3d graphics", archiveChecksum[5], "models")),
+     * not a versionlist; its route is /models<crc>. */
+    if( od_jag_crc_load(od) != 0 )
+    {
+        TORIRS_LOG("jag: no checksums from http://%s:%d/crc -- is the LostCity server "
+            "running?\n",
+            od->host,
+            od->web_port);
+        ToriMem_Free(ToriMem_Net(), od);
+        return NULL;
+    }
+    snprintf(route, sizeof(route), "/models%d", (int)od->jag_crc[RSCACHE_DAT1_CONFIG_VERSION_LIST]);
+    models = od_http_get(od, route, &models_size);
+    if( !models || models_size <= 0 )
+    {
+        TORIRS_LOG("jag: no models archive from http://%s:%d%s\n", od->host, od->web_port, route);
+        ToriMem_Free(ToriMem_Net(), models);
+        ToriMem_Free(ToriMem_Net(), od);
+        return NULL;
+    }
+    od_tally(RSCACHE_DAT1_DISK_TABLE_CONFIGS, RSCACHE_DAT1_CONFIG_VERSION_LIST, models_size);
+    od->jag = PlatformXIOJag_New(models, models_size);
+    ToriMem_Free(ToriMem_Net(), models);
+    if( !od->jag )
+    {
+        ToriMem_Free(ToriMem_Net(), od);
+        return NULL;
+    }
+    return od;
+}
+
 void
 PlatformXIOOnDemand_Free(struct PlatformXIOOnDemand* od)
 {
@@ -1186,6 +1255,7 @@ PlatformXIOOnDemand_Free(struct PlatformXIOOnDemand* od)
     ToriMem_Free(ToriMem_Net(), od->fetches);
     ToriMem_Free(ToriMem_Net(), od->tx);
     RSCache_MapSquaresFree(od->map_squares);
+    PlatformXIOJag_Free(od->jag);
     ToriMem_Free(ToriMem_Net(), od);
 }
 
@@ -1193,7 +1263,48 @@ struct RSCache_MapSquares*
 PlatformXIOOnDemand_MapSquares(struct PlatformXIOOnDemand* od)
 {
     assert(od);
+    if( od->jag )
+        return PlatformXIOJag_MapSquares(od->jag);
     return od->map_squares;
+}
+
+/* The jag-era source's model, animation, versionlist and map reads (table 0
+ * file 5 and tables 1, 2, 4), or 0 when the read is not one of those and the
+ * HTTP route answers it as on any other world. A map file still on its way
+ * answers 1 with *out_pending set. */
+static int
+od_jag_answer(
+    struct PlatformXIOOnDemand* od,
+    int table_id,
+    int archive_id,
+    struct RSCache_Dat1DiskArchive** out,
+    int* out_pending)
+{
+    assert(od->jag);
+    *out = NULL;
+    *out_pending = 0;
+    if( table_id == RSCACHE_DAT1_DISK_TABLE_CONFIGS )
+    {
+        if( archive_id != RSCACHE_DAT1_CONFIG_VERSION_LIST )
+            return 0;
+        *out = PlatformXIOJag_VersionList(od->jag);
+        return 1;
+    }
+    if( table_id == RSCACHE_DAT1_DISK_TABLE_MODELS )
+        *out = PlatformXIOJag_Model(od->jag, archive_id);
+    else if( table_id == RSCACHE_DAT1_DISK_TABLE_ANIMATIONS )
+        *out = PlatformXIOJag_AnimBase(od->jag, archive_id);
+    else if( table_id == RSCACHE_DAT1_DISK_TABLE_MAPS )
+        *out_pending = !PlatformXIOJag_MapPoll(od->jag, archive_id, out);
+    /* Midi (table 3) is fetched by name in this era, not by id: none here. */
+    return 1;
+}
+
+struct PlatformXIOJag*
+PlatformXIOOnDemand_Jag(struct PlatformXIOOnDemand* od)
+{
+    assert(od);
+    return od->jag;
 }
 
 /* -- fetch tally (TORIRS_OD_STATS=1) ------------------------------------ */
@@ -1527,6 +1638,11 @@ PlatformXIOOnDemand_ContainerFetch(
 
     *out_size = 0;
 
+    /* The proxy serves on-demand worlds only: a jag-era world's models and
+     * maps are not files the browser's decoder could be handed. */
+    if( od->jag )
+        return NULL;
+
     /*
      * Table 0 is not on the socket at all, and that asymmetry is the server's,
      * not a shortcut here. The eight jag archives are HTTP resources whose
@@ -1589,6 +1705,17 @@ PlatformXIOOnDemand_ContainerFetchMany(
     assert(out_data);
     assert(out_sizes);
     assert(out_formats);
+
+    /* As ContainerFetch: the proxy serves on-demand worlds only. */
+    if( od->jag )
+    {
+        for( int i = 0; i < count; i++ )
+        {
+            out_data[i] = NULL;
+            out_sizes[i] = 0;
+        }
+        return 0;
+    }
 
     on_wire = ToriMem_Calloc(ToriMem_Net(), (size_t)(count > 0 ? count : 1), 1);
 
@@ -1748,6 +1875,16 @@ PlatformXIOOnDemand_ArchiveLoad(
     assert(table_id >= 0);
     assert(archive_id >= 0);
 
+    if( od->jag )
+    {
+        int pending = 0;
+
+        /* A blocking read cannot wait on the game connection that delivers a
+         * map: what has not arrived is answered as absent. */
+        if( od_jag_answer(od, table_id, archive_id, &archive, &pending) )
+            return archive;
+    }
+
     /* The local copy first. Nothing below runs on a hit -- no socket, no HTTP,
      * no decompression -- which is the whole point of having one. */
     archive = od_cache_load(od, table_id, archive_id);
@@ -1822,6 +1959,16 @@ PlatformXIOOnDemand_ArchiveLoadBegin(
     assert(archive_id >= 0);
     assert(out_archive);
 
+    if( od->jag )
+    {
+        int pending = 0;
+
+        /* Everything is in memory but a map file still on its way, which
+         * parks until the game connection has delivered it (Poll). */
+        if( od_jag_answer(od, table_id, archive_id, out_archive, &pending) )
+            return !pending;
+    }
+
     /* The local copy, and the jag archives (HTTP, nine per boot, before
      * anything can be parked): both answered here and now, exactly as the
      * blocking load answers them. */
@@ -1854,6 +2001,13 @@ PlatformXIOOnDemand_ArchiveLoadPoll(
     assert(out_archive);
 
     *out_archive = NULL;
+    if( od->jag )
+    {
+        int pending = 0;
+
+        if( od_jag_answer(od, table_id, archive_id, out_archive, &pending) )
+            return !pending;
+    }
     if( !PlatformXIOOnDemand_FetchTake(od, table_id, archive_id, &data, &size) )
         return 0;
     if( data )

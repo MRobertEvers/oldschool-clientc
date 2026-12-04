@@ -5,6 +5,11 @@
 #include "mem/torirs_mem.h"
 
 #include "app.h"
+#include "app/app_internal.h"
+#include "net/net_out.h"
+#include "net/proto/proto_out.h"
+#include "platform/platform_x_io_ondemand.h"
+#include "torirs_env.h"
 #include "net/rev/revpacket.h"
 #include "app/app_gameproto_exec.h"
 #include "plugin/torirs_plugin_host.h"
@@ -243,6 +248,43 @@ rebuild_put_keys(struct Task_GameProtoExec* self)
     }
 }
 
+/*
+ * LostCity 225: the squares this rebuild builds from, and their checksums, to
+ * the jag-era cache source, which keeps what it already holds; then
+ * REBUILD_GETMAPS for the rest (client.read() 237: sent even when empty).
+ * The gather after this parks on each map file until the server's DATA_LAND /
+ * DATA_LOC have delivered it (net.c hands those to the source as they arrive).
+ */
+static void
+rebuild_expect_maps(struct Task_GameProtoExec* self)
+{
+    struct App* app = self->app;
+    struct PktMapRebuild const* p = &self->packet._map_rebuild;
+    int32_t kind[PROTO_OUT_MAP_FILES_MAX];
+    int32_t map_x[PROTO_OUT_MAP_FILES_MAX];
+    int32_t map_z[PROTO_OUT_MAP_FILES_MAX];
+    int asks;
+
+    assert(p->map_squares);
+    assert(p->map_crcs);
+    if( !PlatformXIO_Dat1JagActive(app->frame_runner.px) )
+    {
+        TORIRS_ERR("rebuild: a REBUILD_NORMAL with map checksums, and no jag-era cache source "
+                   "to fetch them into ([cache:boot] source=jag)\n");
+        return;
+    }
+    asks = PlatformXIO_Dat1JagMapExpect(
+        app->frame_runner.px, p->map_square_count, p->map_squares, p->map_crcs, kind, map_x,
+        map_z, PROTO_OUT_MAP_FILES_MAX);
+    if( torirs_env_net_debug() )
+        TORIRS_LOG("rebuild: %d squares, %d map files to fetch\n", p->map_square_count, asks);
+    APP_NET_SEND(
+        app,
+        net_out_rebuild_getmaps(
+            app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), asks, kind, map_x,
+            map_z));
+}
+
 /* A REPLAY_WORLD control frame (net/torirs_control.h): the keyframe it names,
  * taken from the replay world mailbox and applied. The frame carries the
  * keyframe's tick and mailbox serial and the mailbox holds that one delivery,
@@ -350,6 +392,8 @@ Task_GameProtoExec_Run(
             rebuild_compute_chunks(self);
         if( self->packet._map_rebuild.region_count > 0 )
             rebuild_put_keys(self);
+        if( self->packet._map_rebuild.map_square_count > 0 )
+            rebuild_expect_maps(self);
         /* Background mode (WorldRebuildJob_Background): the same rebuild
          * as a world job. Its gather runs on the background queue while the
          * old scene stays up and the pump holds every packet behind this

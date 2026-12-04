@@ -45,7 +45,7 @@ packet_if_setplayerhead_v5_out(RsprotExec *x, MsgIfSetPlayerHead *m)
     RSPROT_COM_2143(x, m->combined_id);
 }
 
-/* v6 -- revs rs245.2, rs254, rs289. */
+/* v6 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_if_setplayerhead_v6_out(RsprotExec *x, MsgIfSetPlayerHead *m)
 {
@@ -67,7 +67,7 @@ packet_if_setplayerhead_v8_out(RsprotExec *x, MsgIfSetPlayerHead *m)
 }
 
 /*
- * 25 row(s) for 8 layout(s). A revision not listed has no IF_SETPLAYERHEAD and
+ * 26 row(s) for 8 layout(s). A revision not listed has no IF_SETPLAYERHEAD and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setplayerhead_out[] = {
@@ -91,6 +91,7 @@ const RsprotVersionRange rsprot_if_setplayerhead_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_setplayerhead_v3_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_setplayerhead_v2_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_setplayerhead_v2_out },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_if_setplayerhead_v6_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_if_setplayerhead_v6_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_if_setplayerhead_v6_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_if_setplayerhead_v6_out },

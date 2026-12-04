@@ -313,6 +313,10 @@ push_field_from_ini_kv(
             kind = RCFIELD_FRAME_CAP_FPS;
         else if( strcmp(key, "cap_source") == 0 )
             kind = RCFIELD_FRAME_CAP_SOURCE;
+        else if( strcmp(key, "canvas_w") == 0 )
+            kind = RCFIELD_FRAME_CANVAS_W;
+        else if( strcmp(key, "canvas_h") == 0 )
+            kind = RCFIELD_FRAME_CANVAS_H;
         else
             TORIRS_ERR("revconfig: [frame] has no key '%s'\n", key);
         if( kind != RCFIELD_NONE )

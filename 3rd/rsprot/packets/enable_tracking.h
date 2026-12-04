@@ -18,10 +18,11 @@ typedef struct MsgEnableTracking {
 	int32_t _unused;
 } MsgEnableTracking;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_enable_tracking_v1_out(RsprotExec *x, MsgEnableTracking *m);
 
 /* Per-revision entry points: what revision R calls is packet_enable_tracking_<R>_out. */
+#define packet_enable_tracking_rs225_out packet_enable_tracking_v1_out
 #define packet_enable_tracking_rs245_2_out packet_enable_tracking_v1_out
 #define packet_enable_tracking_rs254_out packet_enable_tracking_v1_out
 #define packet_enable_tracking_rs289_out packet_enable_tracking_v1_out

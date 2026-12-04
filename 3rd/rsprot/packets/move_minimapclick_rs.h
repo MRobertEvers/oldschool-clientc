@@ -32,10 +32,11 @@ typedef struct MsgMoveMinimapclickRs {
 	int32_t checkpoint5;
 } MsgMoveMinimapclickRs;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_move_minimapclick_rs_v1_in(RsprotExec *x, MsgMoveMinimapclickRs *m);
 
 /* Per-revision entry points: what revision R calls is packet_move_minimapclick_rs_<R>_in. */
+#define packet_move_minimapclick_rs_rs225_in packet_move_minimapclick_rs_v1_in
 #define packet_move_minimapclick_rs_rs245_2_in packet_move_minimapclick_rs_v1_in
 #define packet_move_minimapclick_rs_rs254_in packet_move_minimapclick_rs_v1_in
 #define packet_move_minimapclick_rs_rs289_in packet_move_minimapclick_rs_v1_in

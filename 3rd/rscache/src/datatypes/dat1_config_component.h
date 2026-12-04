@@ -132,6 +132,25 @@ RSCache_Dat1ConfigComponentListNewDecodeFiltered(
     bool* needed,
     int needed_count);
 
+/**
+ * The list in the wire variant `codec_version` names: 1 is the 225 client's
+ * record (no alpha, one-byte child count, no `swappable`, two colours after a
+ * rect's or text's colour), 2 the 245.2 / 254 / 289 clients' -- the one
+ * RSCache_Dat1ConfigComponentListNewDecode reads.
+ */
+struct RSCache_Dat1ConfigComponentList*
+RSCache_Dat1ConfigComponentListNewDecodeCodec(
+    void* data,
+    int size,
+    int codec_version);
+
+struct RSCache;
+
+/** The component record variant a cache carries: 2 unless its profile states
+ *  another (rev_dat1_lc225.c states 1). */
+int
+RSCache_Dat1ConfigComponentCodecVersion(const struct RSCache* cache);
+
 int
 RSCache_Dat1ConfigComponentListPeekCount(
     void* data,

@@ -229,8 +229,16 @@
 #include "packets/map_projanim_rs.h"
 #include "packets/message_game_rs.h"
 #include "packets/message_private_rs.h"
+#include "packets/midi_jingle_data_rs.h"
 #include "packets/midi_song.h"
+#include "packets/midi_song_named_rs.h"
 #include "packets/obj_reveal.h"
+#include "packets/data_land_done_rs.h"
+#include "packets/data_land_rs.h"
+#include "packets/data_loc_done_rs.h"
+#include "packets/data_loc_rs.h"
+#include "packets/rebuild_getmaps_rs.h"
+#include "packets/rebuild_normal_mapcrc_rs.h"
 #include "packets/rebuild_normal_rs.h"
 #include "packets/set_multiway.h"
 #include "packets/set_player_op_rs.h"
@@ -761,10 +769,26 @@ int
 adapt_message_private_rs(MsgMessagePrivateRs const* m, struct RevPacket* out);
 int
 adapt_midi_song(MsgMidiSong const* m, struct RevPacket* out);
+/* 225's music, which names its song and carries its jingle: decoded, and not
+ * played (0, dropped) -- the client's midi player is addressed by id. */
+int
+adapt_midi_song_named_rs(MsgMidiSongNamedRs const* m, struct RevPacket* out);
+int
+adapt_midi_jingle_data_rs(MsgMidiJingleDataRs const* m, struct RevPacket* out);
 int
 adapt_zone_obj_reveal(MsgObjReveal const* m, struct PktZoneSubPacket* out);
 int
 adapt_rebuild_normal_rs(MsgRebuildNormalRs const* m, struct RevPacket* out);
+int
+adapt_rebuild_normal_mapcrc_rs(MsgRebuildNormalMapcrcRs const* m, struct RevPacket* out);
+int
+adapt_data_land_rs(MsgDataLandRs const* m, struct RevPacket* out);
+int
+adapt_data_loc_rs(MsgDataLocRs const* m, struct RevPacket* out);
+int
+adapt_data_land_done_rs(MsgDataLandDoneRs const* m, struct RevPacket* out);
+int
+adapt_data_loc_done_rs(MsgDataLocDoneRs const* m, struct RevPacket* out);
 int
 adapt_set_multiway(MsgSetMultiway const* m, struct RevPacket* out);
 int

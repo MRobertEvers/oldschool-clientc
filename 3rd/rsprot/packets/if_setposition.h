@@ -63,7 +63,7 @@ void packet_if_setposition_v20_out(RsprotExec *x, MsgIfSetPosition *m);
 void packet_if_setposition_v21_out(RsprotExec *x, MsgIfSetPosition *m);
 /* v22 -- revs osrs242. */
 void packet_if_setposition_v22_out(RsprotExec *x, MsgIfSetPosition *m);
-/* v23 -- revs rs245.2, rs254, rs289. */
+/* v23 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_setposition_v23_out(RsprotExec *x, MsgIfSetPosition *m);
 /* v24 -- revs osrs243. */
 void packet_if_setposition_v24_out(RsprotExec *x, MsgIfSetPosition *m);
@@ -96,6 +96,7 @@ void packet_if_setposition_v26_out(RsprotExec *x, MsgIfSetPosition *m);
 #define packet_if_setposition_osrs241_out packet_if_setposition_v21_out
 #define packet_if_setposition_osrs242_out packet_if_setposition_v22_out
 #define packet_if_setposition_osrs243_out packet_if_setposition_v24_out
+#define packet_if_setposition_rs225_out packet_if_setposition_v23_out
 #define packet_if_setposition_rs245_2_out packet_if_setposition_v23_out
 #define packet_if_setposition_rs254_out packet_if_setposition_v23_out
 #define packet_if_setposition_rs289_out packet_if_setposition_v23_out

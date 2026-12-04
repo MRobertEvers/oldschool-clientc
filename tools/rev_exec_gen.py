@@ -58,8 +58,9 @@ WRITER_RE = re.compile(r"^static (?:inline )?void\n(w_\w+)\(", re.M)
 APPEARANCE = {"v2": "APPEARANCE_ENC_V2", "v3": "APPEARANCE_ENC_V3", "v4": "APPEARANCE_ENC_V4", "v5": "APPEARANCE_ENC_V5", "v6": "APPEARANCE_ENC_V6",
               "classic": "APPEARANCE_ENC_CLASSIC", "classic_lc289": "APPEARANCE_ENC_CLASSIC_LC289"}
 # A login driver's vtable; `lc` is the classic handshake net.c drives itself
-# (net/login/login_lc.c), which a table states with no vtable.
-LOGIN = {"osrs": "&g_login_osrs_vtable", "lc": "NULL"}
+# (net/login/login_lc.c), which a table states with no vtable; `lc225` is the
+# older LostCity handshake (seed first, one-byte reply), a driver of its own.
+LOGIN = {"osrs": "&g_login_osrs_vtable", "lc": "NULL", "lc225": "&g_login_lc225_vtable"}
 # RSProt's Old School families: the desktop client's (osrs) and the Android
 # client's (osrsm), which speaks the same game under its own opcodes, layouts
 # and info-stream bits and logs in the same way. A table in either is a

@@ -70,6 +70,10 @@
 #include "packets/client_cheat_rs.c"
 #include "packets/close_modal.c"
 #include "packets/connection_telemetry.c"
+#include "packets/data_land_done_rs.c"
+#include "packets/data_land_rs.c"
+#include "packets/data_loc_done_rs.c"
+#include "packets/data_loc_rs.c"
 #include "packets/detect_modified_client.c"
 #include "packets/enable_tracking.c"
 #include "packets/event_applet_focus.c"
@@ -150,6 +154,7 @@
 #include "packets/if_setplayermodel_obj.c"
 #include "packets/if_setplayermodel_self.c"
 #include "packets/if_setposition.c"
+#include "packets/if_setrecol_rs.c"
 #include "packets/if_setrotatespeed.c"
 #include "packets/if_setscrollpos.c"
 #include "packets/if_settab.c"
@@ -195,7 +200,9 @@
 #include "packets/message_public.c"
 #include "packets/message_public_rs.c"
 #include "packets/midi_jingle.c"
+#include "packets/midi_jingle_data_rs.c"
 #include "packets/midi_song.c"
+#include "packets/midi_song_named_rs.c"
 #include "packets/midi_song_old.c"
 #include "packets/midi_song_stop.c"
 #include "packets/midi_song_v1.c"
@@ -317,7 +324,9 @@
 #include "packets/projanim_specific_v2.c"
 #include "packets/projanim_specific_v3.c"
 #include "packets/projanim_specific_v4.c"
+#include "packets/rebuild_getmaps_rs.c"
 #include "packets/rebuild_normal.c"
+#include "packets/rebuild_normal_mapcrc_rs.c"
 #include "packets/rebuild_normal_rs.c"
 #include "packets/rebuild_normal_v1.c"
 #include "packets/rebuild_normal_v2.c"
@@ -598,6 +607,10 @@ const RsprotRegistryEntry rsprot_registry[] = {
     { "CLIENT_CHEAT_RS", RSPROT_REG_IN, rsprot_client_cheat_rs_in, &rsprot_client_cheat_rs_in_count },
     { "CLOSE_MODAL", RSPROT_REG_IN, rsprot_close_modal_in, &rsprot_close_modal_in_count },
     { "CONNECTION_TELEMETRY", RSPROT_REG_IN, rsprot_connection_telemetry_in, &rsprot_connection_telemetry_in_count },
+    { "DATA_LAND_DONE_RS", RSPROT_REG_OUT, rsprot_data_land_done_rs_out, &rsprot_data_land_done_rs_out_count },
+    { "DATA_LAND_RS", RSPROT_REG_OUT, rsprot_data_land_rs_out, &rsprot_data_land_rs_out_count },
+    { "DATA_LOC_DONE_RS", RSPROT_REG_OUT, rsprot_data_loc_done_rs_out, &rsprot_data_loc_done_rs_out_count },
+    { "DATA_LOC_RS", RSPROT_REG_OUT, rsprot_data_loc_rs_out, &rsprot_data_loc_rs_out_count },
     { "DETECT_MODIFIED_CLIENT", RSPROT_REG_IN, rsprot_detect_modified_client_in, &rsprot_detect_modified_client_in_count },
     { "ENABLE_TRACKING", RSPROT_REG_OUT, rsprot_enable_tracking_out, &rsprot_enable_tracking_out_count },
     { "EVENT_APPLET_FOCUS", RSPROT_REG_IN, rsprot_event_applet_focus_in, &rsprot_event_applet_focus_in_count },
@@ -687,6 +700,7 @@ const RsprotRegistryEntry rsprot_registry[] = {
     { "IF_SETPLAYERMODEL_OBJ", RSPROT_REG_OUT, rsprot_if_setplayermodel_obj_out, &rsprot_if_setplayermodel_obj_out_count },
     { "IF_SETPLAYERMODEL_SELF", RSPROT_REG_OUT, rsprot_if_setplayermodel_self_out, &rsprot_if_setplayermodel_self_out_count },
     { "IF_SETPOSITION", RSPROT_REG_OUT, rsprot_if_setposition_out, &rsprot_if_setposition_out_count },
+    { "IF_SETRECOL_RS", RSPROT_REG_OUT, rsprot_if_setrecol_rs_out, &rsprot_if_setrecol_rs_out_count },
     { "IF_SETROTATESPEED", RSPROT_REG_OUT, rsprot_if_setrotatespeed_out, &rsprot_if_setrotatespeed_out_count },
     { "IF_SETSCROLLPOS", RSPROT_REG_OUT, rsprot_if_setscrollpos_out, &rsprot_if_setscrollpos_out_count },
     { "IF_SETTAB", RSPROT_REG_OUT, rsprot_if_settab_out, &rsprot_if_settab_out_count },
@@ -737,7 +751,9 @@ const RsprotRegistryEntry rsprot_registry[] = {
     { "MESSAGE_PUBLIC", RSPROT_REG_IN, rsprot_message_public_in, &rsprot_message_public_in_count },
     { "MESSAGE_PUBLIC_RS", RSPROT_REG_IN, rsprot_message_public_rs_in, &rsprot_message_public_rs_in_count },
     { "MIDI_JINGLE", RSPROT_REG_OUT, rsprot_midi_jingle_out, &rsprot_midi_jingle_out_count },
+    { "MIDI_JINGLE_DATA_RS", RSPROT_REG_OUT, rsprot_midi_jingle_data_rs_out, &rsprot_midi_jingle_data_rs_out_count },
     { "MIDI_SONG", RSPROT_REG_OUT, rsprot_midi_song_out, &rsprot_midi_song_out_count },
+    { "MIDI_SONG_NAMED_RS", RSPROT_REG_OUT, rsprot_midi_song_named_rs_out, &rsprot_midi_song_named_rs_out_count },
     { "MIDI_SONG_OLD", RSPROT_REG_OUT, rsprot_midi_song_old_out, &rsprot_midi_song_old_out_count },
     { "MIDI_SONG_STOP", RSPROT_REG_OUT, rsprot_midi_song_stop_out, &rsprot_midi_song_stop_out_count },
     { "MIDI_SONG_V1", RSPROT_REG_OUT, rsprot_midi_song_v1_out, &rsprot_midi_song_v1_out_count },
@@ -864,7 +880,9 @@ const RsprotRegistryEntry rsprot_registry[] = {
     { "PROJANIM_SPECIFIC_V2", RSPROT_REG_OUT, rsprot_projanim_specific_v2_out, &rsprot_projanim_specific_v2_out_count },
     { "PROJANIM_SPECIFIC_V3", RSPROT_REG_OUT, rsprot_projanim_specific_v3_out, &rsprot_projanim_specific_v3_out_count },
     { "PROJANIM_SPECIFIC_V4", RSPROT_REG_OUT, rsprot_projanim_specific_v4_out, &rsprot_projanim_specific_v4_out_count },
+    { "REBUILD_GETMAPS_RS", RSPROT_REG_IN, rsprot_rebuild_getmaps_rs_in, &rsprot_rebuild_getmaps_rs_in_count },
     { "REBUILD_NORMAL", RSPROT_REG_OUT, rsprot_rebuild_normal_out, &rsprot_rebuild_normal_out_count },
+    { "REBUILD_NORMAL_MAPCRC_RS", RSPROT_REG_OUT, rsprot_rebuild_normal_mapcrc_rs_out, &rsprot_rebuild_normal_mapcrc_rs_out_count },
     { "REBUILD_NORMAL_RS", RSPROT_REG_OUT, rsprot_rebuild_normal_rs_out, &rsprot_rebuild_normal_rs_out_count },
     { "REBUILD_NORMAL_V1", RSPROT_REG_OUT, rsprot_rebuild_normal_v1_out, &rsprot_rebuild_normal_v1_out_count },
     { "REBUILD_NORMAL_V2", RSPROT_REG_OUT, rsprot_rebuild_normal_v2_out, &rsprot_rebuild_normal_v2_out_count },

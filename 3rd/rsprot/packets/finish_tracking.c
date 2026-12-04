@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_finish_tracking_v1_out(RsprotExec *x, MsgFinishTracking *m)
 {
@@ -19,10 +19,11 @@ packet_finish_tracking_v1_out(RsprotExec *x, MsgFinishTracking *m)
 }
 
 /*
- * 3 row(s) for 1 layout(s). A revision not listed has no FINISH_TRACKING and
+ * 4 row(s) for 1 layout(s). A revision not listed has no FINISH_TRACKING and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_finish_tracking_out[] = {
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_finish_tracking_v1_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_finish_tracking_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_finish_tracking_v1_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_finish_tracking_v1_out },

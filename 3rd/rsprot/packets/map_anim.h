@@ -64,7 +64,7 @@ void packet_map_anim_v20_out(RsprotExec *x, MsgMapAnim *m);
 void packet_map_anim_v21_out(RsprotExec *x, MsgMapAnim *m);
 /* v22 -- revs osrs242. */
 void packet_map_anim_v22_out(RsprotExec *x, MsgMapAnim *m);
-/* v23 -- revs rs245.2, rs254, rs289. */
+/* v23 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_map_anim_v23_out(RsprotExec *x, MsgMapAnim *m);
 /* v24 -- revs osrs243. */
 void packet_map_anim_v24_out(RsprotExec *x, MsgMapAnim *m);
@@ -97,6 +97,7 @@ void packet_map_anim_v26_out(RsprotExec *x, MsgMapAnim *m);
 #define packet_map_anim_osrs241_out packet_map_anim_v21_out
 #define packet_map_anim_osrs242_out packet_map_anim_v22_out
 #define packet_map_anim_osrs243_out packet_map_anim_v24_out
+#define packet_map_anim_rs225_out packet_map_anim_v23_out
 #define packet_map_anim_rs245_2_out packet_map_anim_v23_out
 #define packet_map_anim_rs254_out packet_map_anim_v23_out
 #define packet_map_anim_rs289_out packet_map_anim_v23_out

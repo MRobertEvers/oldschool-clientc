@@ -307,6 +307,8 @@ enum RevConfigFieldKind
     RCFIELD_CAMERA_CONTROLS,
     RCFIELD_FRAME_CAP_FPS,
     RCFIELD_FRAME_CAP_SOURCE,
+    RCFIELD_FRAME_CANVAS_W,
+    RCFIELD_FRAME_CANVAS_H,
     RCFIELD_MEMORY_HEAP_MB,
     RCFIELD_MEMORY_HEAP_MB_WEBGL1,
     RCFIELD_MEMORY_HEAP_MB_MIN,
@@ -1701,9 +1703,24 @@ struct RevConfigFrameItem
     int cap_fps;
     /** INI: cap_source= -- revconfig | cs2. @see enum RevConfigFrameCapSource */
     int cap_source;
+    /**
+     * INI: canvas_w= / canvas_h= -- the fixed frame's size in canvas pixels:
+     * the floor the canvas is held to and what a fixed window snaps to.
+     * 765x503 (REVCONFIG_FRAME_CANVAS_*_DEFAULT) is every revision's from 245.2
+     * on; the 225 client's applet was 789x532 (client.load(): its frame pieces
+     * run to x 789, y 532), and its gameframe is laid out on that.
+     */
+    int canvas_w;
+    int canvas_h;
     uint8_t has_cap_fps;
     uint8_t has_cap_source;
+    uint8_t has_canvas_w;
+    uint8_t has_canvas_h;
 };
+
+/* The fixed frame every revision but 225 is laid out on (APP_CANVAS_MIN_W/H). */
+#define REVCONFIG_FRAME_CANVAS_W_DEFAULT 765
+#define REVCONFIG_FRAME_CANVAS_H_DEFAULT 503
 
 /*
  * `[memory]` -- how much memory this revision's client is given. REQUIRED:

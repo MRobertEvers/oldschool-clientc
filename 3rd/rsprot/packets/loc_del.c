@@ -130,7 +130,7 @@ packet_loc_del_v15_out(RsprotExec *x, MsgLocDel *m)
     RSPROT_U1_NEG(x, m->coord_in_zone_packed);
 }
 
-/* v16 -- revs rs245.2, rs254, rs289. */
+/* v16 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_loc_del_v16_out(RsprotExec *x, MsgLocDel *m)
 {
@@ -155,7 +155,7 @@ packet_loc_del_v18_out(RsprotExec *x, MsgLocDel *m)
 }
 
 /*
- * 28 row(s) for 18 layout(s). A revision not listed has no LOC_DEL and
+ * 29 row(s) for 18 layout(s). A revision not listed has no LOC_DEL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_loc_del_out[] = {
@@ -182,6 +182,7 @@ const RsprotVersionRange rsprot_loc_del_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_loc_del_v7_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_loc_del_v9_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_loc_del_v15_out },
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_loc_del_v16_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_loc_del_v16_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_loc_del_v16_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_loc_del_v16_out },

@@ -50,7 +50,7 @@ void packet_if_setanim_v14_out(RsprotExec *x, MsgIfSetAnim *m);
 void packet_if_setanim_v15_out(RsprotExec *x, MsgIfSetAnim *m);
 /* v16 -- revs osrs242. */
 void packet_if_setanim_v16_out(RsprotExec *x, MsgIfSetAnim *m);
-/* v17 -- revs rs245.2, rs254, rs289. */
+/* v17 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_setanim_v17_out(RsprotExec *x, MsgIfSetAnim *m);
 /* v18 -- revs osrs243. */
 void packet_if_setanim_v18_out(RsprotExec *x, MsgIfSetAnim *m);
@@ -83,6 +83,7 @@ void packet_if_setanim_v20_out(RsprotExec *x, MsgIfSetAnim *m);
 #define packet_if_setanim_osrs241_out packet_if_setanim_v15_out
 #define packet_if_setanim_osrs242_out packet_if_setanim_v16_out
 #define packet_if_setanim_osrs243_out packet_if_setanim_v18_out
+#define packet_if_setanim_rs225_out packet_if_setanim_v17_out
 #define packet_if_setanim_rs245_2_out packet_if_setanim_v17_out
 #define packet_if_setanim_rs254_out packet_if_setanim_v17_out
 #define packet_if_setanim_rs289_out packet_if_setanim_v17_out

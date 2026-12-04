@@ -17,10 +17,11 @@ typedef struct MsgTutOpen {
 	int32_t combined_id;
 } MsgTutOpen;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_tut_open_v1_out(RsprotExec *x, MsgTutOpen *m);
 
 /* Per-revision entry points: what revision R calls is packet_tut_open_<R>_out. */
+#define packet_tut_open_rs225_out packet_tut_open_v1_out
 #define packet_tut_open_rs245_2_out packet_tut_open_v1_out
 #define packet_tut_open_rs254_out packet_tut_open_v1_out
 #define packet_tut_open_rs289_out packet_tut_open_v1_out

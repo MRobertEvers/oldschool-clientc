@@ -11,7 +11,8 @@
  * reader with no revision branching. What a revision changes and the version
  * does not -- the new-npc record's field widths -- is a constants struct.
  *
- *   player_info_rs245 / _rs254 / _rs289  ->  player_info_rs_v1
+ *   player_info_rs225 / _rs245 / _rs254 / _rs289  ->  player_info_rs_v1
+ *   npc_info_rs225                       ->  npc_info_rs_v1   (slot 13, type 11)
  *   npc_info_rs245 / _rs254              ->  npc_info_rs_v1   (slot 14, type 11)
  *   npc_info_rs289                       ->  npc_info_rs_v2   (v1 + the new-npc jump bit)
  *
@@ -105,11 +106,15 @@ npc_info_rs_v2(
 /* --- entry points, by revision ----------------------------------------- */
 
 int
+player_info_rs225(uint8_t const* data, int len, RsprotInfoList* out);
+int
 player_info_rs245(uint8_t const* data, int len, RsprotInfoList* out);
 int
 player_info_rs254(uint8_t const* data, int len, RsprotInfoList* out);
 int
 player_info_rs289(uint8_t const* data, int len, RsprotInfoList* out);
+int
+npc_info_rs225(uint8_t const* data, int len, RsprotInfoList* out);
 int
 npc_info_rs245(uint8_t const* data, int len, RsprotInfoList* out);
 int

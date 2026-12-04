@@ -19,10 +19,11 @@ typedef struct MsgMessagePrivateInRs {
 	int32_t copy_length;
 } MsgMessagePrivateInRs;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_message_private_in_rs_v1_in(RsprotExec *x, MsgMessagePrivateInRs *m);
 
 /* Per-revision entry points: what revision R calls is packet_message_private_in_rs_<R>_in. */
+#define packet_message_private_in_rs_rs225_in packet_message_private_in_rs_v1_in
 #define packet_message_private_in_rs_rs245_2_in packet_message_private_in_rs_v1_in
 #define packet_message_private_in_rs_rs254_in packet_message_private_in_rs_v1_in
 #define packet_message_private_in_rs_rs289_in packet_message_private_in_rs_v1_in

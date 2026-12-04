@@ -28,7 +28,7 @@ typedef struct MsgCamShake {
 void packet_cam_shake_v1_out(RsprotExec *x, MsgCamShake *m);
 /* v2 -- revs osrs223-241, osrs242, osrs243. */
 void packet_cam_shake_v2_out(RsprotExec *x, MsgCamShake *m);
-/* v3 -- revs rs245.2, rs254, rs289. */
+/* v3 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_cam_shake_v3_out(RsprotExec *x, MsgCamShake *m);
 /* v4 -- revs osrsm241, osrsm242. */
 void packet_cam_shake_v4_out(RsprotExec *x, MsgCamShake *m);
@@ -57,6 +57,7 @@ void packet_cam_shake_v4_out(RsprotExec *x, MsgCamShake *m);
 #define packet_cam_shake_osrs241_out packet_cam_shake_v2_out
 #define packet_cam_shake_osrs242_out packet_cam_shake_v2_out
 #define packet_cam_shake_osrs243_out packet_cam_shake_v2_out
+#define packet_cam_shake_rs225_out packet_cam_shake_v3_out
 #define packet_cam_shake_rs245_2_out packet_cam_shake_v3_out
 #define packet_cam_shake_rs254_out packet_cam_shake_v3_out
 #define packet_cam_shake_rs289_out packet_cam_shake_v3_out

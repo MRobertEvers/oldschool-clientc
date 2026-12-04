@@ -691,9 +691,18 @@ bm_set_kv(
             if( strcmp(value, "ondemand") == 0 )
             {
                 bm->cache_on_demand = 1;
+                bm->cache_jag = 0;
                 return;
             }
-            TORIRS_LOG("bootmanifest: [cache] source must be disk|ondemand, got '%s'\n",
+            /* The server's cache, from a build before on-demand: the same
+             * streamed world, read the 225 way. */
+            if( strcmp(value, "jag") == 0 )
+            {
+                bm->cache_on_demand = 1;
+                bm->cache_jag = 1;
+                return;
+            }
+            TORIRS_LOG("bootmanifest: [cache] source must be disk|ondemand|jag, got '%s'\n",
                 value);
             return;
         }
@@ -1649,6 +1658,7 @@ BootManifest_ApplyToConfig(struct BootManifest const* bm, struct AppConfig* cfg)
     if( bm->io_port > 0 )
         cfg->io_port = bm->io_port;
     cfg->cache_on_demand = bm->cache_on_demand;
+    cfg->cache_jag = bm->cache_jag;
     /* ws_port is the server's HTTP endpoint, which for LostCity also serves
      * the jag archives and /crc. The on-demand cache source is the only native
      * reader of it; a web boot still reaches it through ApplyWebEndpoint. */

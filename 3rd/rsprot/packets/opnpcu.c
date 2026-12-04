@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void
 packet_opnpcu_v1_in(RsprotExec *x, MsgOpnpcu *m)
 {
@@ -21,10 +21,11 @@ packet_opnpcu_v1_in(RsprotExec *x, MsgOpnpcu *m)
 }
 
 /*
- * 3 row(s) for 1 layout(s). A revision not listed has no OPNPCU and
+ * 4 row(s) for 1 layout(s). A revision not listed has no OPNPCU and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opnpcu_in[] = {
+    { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_opnpcu_v1_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_opnpcu_v1_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_opnpcu_v1_in },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_opnpcu_v1_in },

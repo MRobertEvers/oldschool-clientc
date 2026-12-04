@@ -48,7 +48,7 @@ void packet_opplayer3_v13_in(RsprotExec *x, MsgOpPlayer3 *m);
 void packet_opplayer3_v14_in(RsprotExec *x, MsgOpPlayer3 *m);
 /* v15 -- revs osrs240. */
 void packet_opplayer3_v15_in(RsprotExec *x, MsgOpPlayer3 *m);
-/* v16 -- revs rs245.2, rs254, rs289. */
+/* v16 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_opplayer3_v16_in(RsprotExec *x, MsgOpPlayer3 *m);
 /* v17 -- revs osrs243. */
 void packet_opplayer3_v17_in(RsprotExec *x, MsgOpPlayer3 *m);
@@ -81,6 +81,7 @@ void packet_opplayer3_v19_in(RsprotExec *x, MsgOpPlayer3 *m);
 #define packet_opplayer3_osrs241_in packet_opplayer3_v3_in
 #define packet_opplayer3_osrs242_in packet_opplayer3_v2_in
 #define packet_opplayer3_osrs243_in packet_opplayer3_v17_in
+#define packet_opplayer3_rs225_in packet_opplayer3_v16_in
 #define packet_opplayer3_rs245_2_in packet_opplayer3_v16_in
 #define packet_opplayer3_rs254_in packet_opplayer3_v16_in
 #define packet_opplayer3_rs289_in packet_opplayer3_v16_in

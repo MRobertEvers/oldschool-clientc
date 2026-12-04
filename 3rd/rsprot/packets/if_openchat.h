@@ -17,10 +17,11 @@ typedef struct MsgIfOpenchat {
 	int32_t combined_id;
 } MsgIfOpenchat;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_openchat_v1_out(RsprotExec *x, MsgIfOpenchat *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_openchat_<R>_out. */
+#define packet_if_openchat_rs225_out packet_if_openchat_v1_out
 #define packet_if_openchat_rs245_2_out packet_if_openchat_v1_out
 #define packet_if_openchat_rs254_out packet_if_openchat_v1_out
 #define packet_if_openchat_rs289_out packet_if_openchat_v1_out

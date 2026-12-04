@@ -2230,6 +2230,7 @@ JS5_SERVER_LIB_SRCS = js5/server/js5_server.c js5/server/js5_server_conn.c \
 IO_SERVER_CORE_SRCS = ioserver/io_server.c \
 	platform/io_wire.c platform/platform_x_io.c platform/platform_map_keys.c \
 	platform/platform_x_io_ondemand.c \
+	platform/platform_x_io_jag.c \
 	bootmanifest/bootmanifest.c input/torirs_keymap.c features/features.c \
 	ui/torirs_chrome_exec_kind.c $(JS5_SERVER_LIB_SRCS)
 IO_SERVER_SRCS = $(TORIMEM_SRCS) ioserver/io_server_main.c $(IO_SERVER_CORE_SRCS) \
@@ -2368,7 +2369,7 @@ test-io-budget-drain: $(OBJ_DIR) $(ASAN_DYLD_SHIM) $(OBJ_DIR)/rscache_unity.o $(
 test-ondemand-wire: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ondemand_wire_test $(TORIMEM_SRCS) \
-		platform/platform_x_io_ondemand.c platform/platform_x_http.c \
+		platform/platform_x_io_ondemand.c platform/platform_x_io_jag.c platform/platform_x_http.c \
 		platform/sockstream.c platform/platform_mdns.c \
 		platform/test/ondemand_wire_test.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \

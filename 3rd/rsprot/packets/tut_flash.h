@@ -17,10 +17,11 @@ typedef struct MsgTutFlash {
 	int32_t tab;
 } MsgTutFlash;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_tut_flash_v1_out(RsprotExec *x, MsgTutFlash *m);
 
 /* Per-revision entry points: what revision R calls is packet_tut_flash_<R>_out. */
+#define packet_tut_flash_rs225_out packet_tut_flash_v1_out
 #define packet_tut_flash_rs245_2_out packet_tut_flash_v1_out
 #define packet_tut_flash_rs254_out packet_tut_flash_v1_out
 #define packet_tut_flash_rs289_out packet_tut_flash_v1_out

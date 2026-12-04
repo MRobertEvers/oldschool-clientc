@@ -17,10 +17,11 @@ typedef struct MsgIfSettabActive {
 	int32_t tab;
 } MsgIfSettabActive;
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_settab_active_v1_out(RsprotExec *x, MsgIfSettabActive *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_settab_active_<R>_out. */
+#define packet_if_settab_active_rs225_out packet_if_settab_active_v1_out
 #define packet_if_settab_active_rs245_2_out packet_if_settab_active_v1_out
 #define packet_if_settab_active_rs254_out packet_if_settab_active_v1_out
 #define packet_if_settab_active_rs289_out packet_if_settab_active_v1_out

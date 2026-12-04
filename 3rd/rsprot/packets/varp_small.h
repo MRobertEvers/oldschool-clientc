@@ -48,7 +48,7 @@ void packet_varp_small_v13_out(RsprotExec *x, MsgVarpSmall *m);
 void packet_varp_small_v14_out(RsprotExec *x, MsgVarpSmall *m);
 /* v15 -- revs osrs240. */
 void packet_varp_small_v15_out(RsprotExec *x, MsgVarpSmall *m);
-/* v16 -- revs rs245.2, rs254, rs289. */
+/* v16 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_varp_small_v16_out(RsprotExec *x, MsgVarpSmall *m);
 /* v17 -- revs osrsm241. */
 void packet_varp_small_v17_out(RsprotExec *x, MsgVarpSmall *m);
@@ -79,6 +79,7 @@ void packet_varp_small_v18_out(RsprotExec *x, MsgVarpSmall *m);
 #define packet_varp_small_osrs241_out packet_varp_small_v4_out
 #define packet_varp_small_osrs242_out packet_varp_small_v11_out
 #define packet_varp_small_osrs243_out packet_varp_small_v6_out
+#define packet_varp_small_rs225_out packet_varp_small_v16_out
 #define packet_varp_small_rs245_2_out packet_varp_small_v16_out
 #define packet_varp_small_rs254_out packet_varp_small_v16_out
 #define packet_varp_small_rs289_out packet_varp_small_v16_out
