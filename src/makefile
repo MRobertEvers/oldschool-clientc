@@ -7708,7 +7708,7 @@ SCRIPTRUN_SRCS = torirsserver/torirs_server_scriptrun.c scriptrun/scriptrun_core
 	game/rs_event_ring.c render/cam_script.c \
 	scriptrun/scriptrun_stubs.c ui/uitree_if_events.c \
 	net/rev/revpacket.c net/proto/proto_adapt.c $(REV_EXEC_SRCS) net/rev/gameproto_rev_params.c \
-	net/login/login_osrs.c net/pow_sha256.c net/sha256.c \
+	net/login/login_osrs.c net/login/login_lc.c net/pow_sha256.c net/sha256.c \
 	net/rev/packets/pkt_player_appearance.c \
 	world/world.c world/world_cycle.c world/wev_deck.c world/entity_pool.c world/world_entity.c \
 	world/entity_pathing.c world/entity_registry.c game/rs_entity_sync.c game/rs_entity_apply.c \
