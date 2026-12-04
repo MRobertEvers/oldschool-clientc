@@ -591,6 +591,11 @@ ToriTelemetry_SourceFind(char const* name);
 int
 ToriTelemetry_SourceHere(enum ToriTelemetrySource src);
 
+/** A retired id (RETIRED_<n>: its mechanism is gone, the row keeps the ids
+ *  after it): listed nowhere, never on. */
+int
+ToriTelemetry_SourceRetired(enum ToriTelemetrySource src);
+
 /* ---- the frame clock --------------------------------------------------- */
 
 /** The frame loop read the clock at the frame's begin (MainPacing_FrameBegin):

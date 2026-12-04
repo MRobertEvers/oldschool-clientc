@@ -16,7 +16,6 @@
 #include "task_group_mount.h"
 #include "perf/torirs_perf.h"
 #include "ui/uitree.h"
-#include "ui/uitree_iface_stats.h"
 #include "ui/uitree_if_store.h"
 #include "ui/uitree_layout.h"
 #include "uitree_builder_bake.h"
@@ -817,12 +816,10 @@ Task_InterfaceOpen_Run(
         assert(pack);
         clock_gettime(CLOCK_MONOTONIC, &mount_t0);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_OPEN, 1);
-        UITreeIfaceStats_NoteOpen(self->interface_id);
         collect_onloads(self, pack);
         if( self->was_baked )
         {
             TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_BAKE_REUSE, 1);
-            UITreeIfaceStats_NoteBakeReuse(self->interface_id);
             if( torirs_env_net_debug() )
                 TORIRS_LOG("interface open: group %d already baked; reusing it\n",
                     self->interface_id);
@@ -830,7 +827,6 @@ Task_InterfaceOpen_Run(
         else
         {
             TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_BAKE, 1);
-            UITreeIfaceStats_NoteBake(self->interface_id);
         }
         /* After the bake: a hook's node ref must resolve (see the function). */
         arm_cache_transmit_hooks(self, pack);
@@ -869,7 +865,6 @@ Task_InterfaceOpen_Run(
                 if( old_group != self->interface_id )
                 {
                     TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_CLOSE, 1);
-                    UITreeIfaceStats_NoteClose(old_group);
                     UITree_ReclaimInterfaceGroup(self->tree, old_group);
                     RS_CS2Host_ClearHooksForInterfaceGroup(self->host, old_group);
                 }

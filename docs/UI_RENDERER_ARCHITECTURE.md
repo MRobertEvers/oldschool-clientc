@@ -539,9 +539,8 @@ Rebuild scripts (`CC_DELETEALL` then N × `CC_CREATE`) ran every transmit. Unlin
 without reclaiming left dead nodes that every id lookup, layout pass and uid
 allocation kept paying for. Now `uitree_reclaim_subtree` recycles the slot onto a
 free-list and clears the id, matching `unregisterWidgetTree`
-([uitree.c](src/ui/uitree.c)). `TORIRS_STATS=1` prints
-`components / free_head` every 250 ticks precisely to watch this stay flat.
-`test_open_close_steady` pins the rebuild pattern.
+([uitree.c](src/ui/uitree.c)). `test_open_close_steady` pins the rebuild
+pattern.
 
 **`IF_CLOSESUB` hides packs; closed panels used to keep paying.**
 Unmount sets `hide` / `hide_unmounted` and leaves nodes in `components[]` so a
@@ -555,9 +554,8 @@ reclaim / predicate writers — no lazy full-array rebuild. (2) reactive
 set and frees the block when no click/op/drag remains (interaction hooks stay
 on reused bakes such as the compass). (3) Open/close used to scan all ~10k
 components four times for group membership; `UITree_GroupNodes` is O(group size).
-Measure with `./tools/perf/run_perf.sh soak-ui` and `TORIRS_IFACE_STATS=1`;
-`drift-ui` only remounts one pack and will not show residency growth.
-See [PERF_HARNESS.md](PERF_HARNESS.md) § Multi-panel soak.
+Measure residency with a sampling profiler or ToriMem's `TORIRS_MEM_STATS`
+dump; a soak that only remounts one pack will not show residency growth.
 
 **Live node sets must be written only at the mutation seams.**
 `struct UITreeNodeSet` is a dense slot list with an O(1) pos back-index. Every
@@ -928,8 +926,6 @@ The UI was recomputing everything, every frame.
 |---|---|
 | `TORIRS_CS2_TRACE=1` | full CS2 opcode trace (`g_cs2_trace_mode = 2`) |
 | `TORIRS_ANIM_DEBUG=1` | model/seq resolution at open, per-frame anim state every 25 ticks, seq load failures |
-| `TORIRS_STATS=1` | component count / free-list head / hook counts every 250 ticks — watch for growth |
-| `TORIRS_IFACE_STATS=1` | per-group open/close/bake ledger every 250 ticks — names the panel |
 | `TORIRS_PERF=1` | stage timers + counters (see [PERF_HARNESS.md](PERF_HARNESS.md)); soak-ui / drift-ui |
 | `TORIRS_TASK_LOG=1` | task completion and early-exit logging |
 | `TORIRS_DUMP_TREE=1` | dump the baked tree for the opened group |

@@ -202,7 +202,6 @@ app_from_side_app_host(struct SideAppHost* host)
 #include "ui/uitree_if_store.h"
 #include "ui/uitree_keyboard_owner.h"
 #include "ui/uitree_popup_place.h"
-#include "ui/uitree_iface_stats.h"
 #include "ui/uitree_layout.h"
 #include "ui/uitree_obj_cell.h"
 #include "world/world.h"

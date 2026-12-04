@@ -78,8 +78,6 @@ static struct ToriTelemetryAlias const k_tori_telem_aliases[] = {
     { "TORIRS_TASKQ_STATS",               TORI_TELEM_SRC_TASK_PROFILE,    TORI_TELEM_ALIAS_VALUE },
     { "TORIRS_QUEUE_CONTRACT_TRACE",      TORI_TELEM_SRC_QUEUE_CONTRACT,  TORI_TELEM_ALIAS_INT },
     { "TORIRS_SCAN_METER_TRACE",          TORI_TELEM_SRC_SCAN_METER,      TORI_TELEM_ALIAS_INT },
-    { "TORIRS_IFACE_STATS",               TORI_TELEM_SRC_IFACE_STATS,     TORI_TELEM_ALIAS_SET },
-    { "TORIRS_STATS",                     TORI_TELEM_SRC_UI_STATS,        TORI_TELEM_ALIAS_SET },
     { "TORIRS_PERF",                      TORI_TELEM_SRC_PERF,            TORI_TELEM_ALIAS_NOT_ZERO },
     { "TORIRS_EDITOR_FRAME_STATS",        TORI_TELEM_SRC_EDITOR_FRAMES,   TORI_TELEM_ALIAS_ONE },
     { "TORIRS_PERF_AUDIT",                TORI_TELEM_SRC_PERF_AUDIT,      TORI_TELEM_ALIAS_NOT_ZERO },
@@ -219,12 +217,16 @@ torirs_telemetry_meter_json(void)
         s_tt.master, (unsigned long long)g_tori_telem_mask, (unsigned long long)snap.frames,
         (unsigned long long)snap.at_us, (unsigned long long)snap.upload_bytes, s_tt.costs.clock_ns,
         s_tt.costs.hook_ns, s_tt.costs.byte_ns);
-    for( int i = 0; i < TORI_TELEM_SRC_COUNT && used < cap; i++ )
+    for( int i = 0, listed = 0; i < TORI_TELEM_SRC_COUNT && used < cap; i++ )
+    {
+        if( !k_tori_telem_rows[i].platforms )
+            continue; /* a retired id */
         used += (size_t)snprintf(out + used, cap - used,
             "%s{\"name\":\"%s\",\"on\":%d,\"hooks\":%llu,\"clock_reads\":%llu,\"bytes\":%llu,\"events\":%llu}",
-            i ? "," : "", k_tori_telem_rows[i].name, ToriTelemetry_On((enum ToriTelemetrySource)i),
+            listed++ ? "," : "", k_tori_telem_rows[i].name, ToriTelemetry_On((enum ToriTelemetrySource)i),
             (unsigned long long)snap.src[i].hooks, (unsigned long long)snap.src[i].clock_reads,
             (unsigned long long)snap.src[i].bytes, (unsigned long long)snap.src[i].events);
+    }
     if( used < cap )
         snprintf(out + used, cap - used, "]}");
     return out;
@@ -818,9 +820,17 @@ ToriTelemetry_SourceFind(char const* name)
 {
     assert(name);
     for( int i = 0; i < TORI_TELEM_SRC_COUNT; i++ )
-        if( strcmp(k_tori_telem_rows[i].name, name) == 0 )
+        if( k_tori_telem_rows[i].platforms && strcmp(k_tori_telem_rows[i].name, name) == 0 )
             return i;
     return -1;
+}
+
+int
+ToriTelemetry_SourceRetired(enum ToriTelemetrySource src)
+{
+    assert(src >= 0);
+    assert(src < TORI_TELEM_SRC_COUNT);
+    return k_tori_telem_rows[src].platforms == 0;
 }
 
 int

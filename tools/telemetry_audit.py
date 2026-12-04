@@ -5,7 +5,9 @@
 
 Fails (a line per finding, `total N` last, N > 0) when:
   1. a source in src/telemetry/telemetry_sources.h has no row in docs/TELEMETRY.md's sources table
-     (a "| `name` |" cell), or an alias in telemetry.c's table is not named in the doc;
+     (a "| `name` |" cell), or an alias in telemetry.c's table is not named in the doc; or the other way:
+     a row of the doc's sources or aliases table names a source or an alias that is gone; or a retired id
+     (RETIRED_<n>) is compiled anywhere or used outside the module;
   2. an alias environment variable is read with getenv outside the module (src/telemetry/) -- each is read
      once, at ToriTelemetry_Init, into the mask; a test may still set or read one (*/test/*);
   3. a line with a ported telemetry prefix (LINE_PREFIXES below) is printed outside the module's output
@@ -49,7 +51,11 @@ def main(argv):
     repo = os.path.dirname(src)
     findings = []
     sources_h = read(os.path.join(src, "telemetry", "telemetry_sources.h"))
-    names = re.findall(r'^[ \t]+X\(\s*\w+,\s*"([a-z0-9_]+)"', sources_h, re.M)
+    rows = re.findall(r'^[ \t]+X\(\s*(\w+),\s*"([a-z0-9_]+)",\s*\w+,\s*([^,]+),', sources_h, re.M)
+    names = [n for i, n, _ in rows if not i.startswith("RETIRED_")]
+    for i, n, platforms in rows:
+        if i.startswith("RETIRED_") and (n != "retired_" + i[8:] or platforms.strip() != "0"):
+            findings.append(f"telemetry_sources.h: {i} must be named \"retired_{i[8:]}\" and compiled nowhere (0)")
     tel_c = read(os.path.join(src, "telemetry", "telemetry.c"))
     aliases = sorted(set(re.findall(r'\{\s*"(TORIRS_[A-Z0-9_]+)",\s*TORI_TELEM_SRC_', tel_c)))
     doc_path = os.path.join(repo, "docs", "TELEMETRY.md")
@@ -62,6 +68,14 @@ def main(argv):
     for a in aliases:
         if a not in doc:
             findings.append(f"docs/TELEMETRY.md: alias {a} is not named")
+    # The doc's own tables, the other way: a row for a source or an alias that is gone.
+    section = lambda title: doc.split("## " + title, 1)[1].split("\n## ", 1)[0] if "## " + title in doc else ""
+    for n in re.findall(r'^\| \d+ \w+ \| `([a-z0-9_]+)` \|', section("Sources"), re.M):
+        if n not in names:
+            findings.append(f"docs/TELEMETRY.md: a sources row for `{n}`, which is not a source")
+    for a in re.findall(r'^\| (TORIRS_[A-Z0-9_]+) \|', section("Aliases"), re.M):
+        if a not in aliases:
+            findings.append(f"docs/TELEMETRY.md: an aliases row for {a}, which is not an alias")
 
     getenv_rx = re.compile(r'getenv\(\s*"(' + "|".join(re.escape(a) for a in aliases) + r')"\s*\)')
     print_rx = re.compile(r'(TORIRS_REPORT|TORIRS_ERR|TORIRS_LOG|fprintf\(\s*stderr\s*,)\s*\(?\s*"(?:' +
@@ -77,6 +91,9 @@ def main(argv):
             if rel.startswith("telemetry" + os.sep):
                 continue
             text = read(path)
+            for m in re.finditer(r'TORI_TELEM_SRC_RETIRED_\d+|TORI_TELEM_ON\(\s*RETIRED_\d+', text):
+                line = text.count("\n", 0, m.start()) + 1
+                findings.append(f"{rel}:{line}: a retired telemetry id used: {m.group(0)}")
             for m in getenv_rx.finditer(text):
                 line = text.count("\n", 0, m.start()) + 1
                 findings.append(f"{rel}:{line}: getenv(\"{m.group(1)}\") outside the module (an alias: read it at Init)")

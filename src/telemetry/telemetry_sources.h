@@ -8,8 +8,10 @@
  *
  * ID          the enum's suffix: TORI_TELEM_SRC_<ID>, its bit in the mask. A
  *             row's position is its id, so a new source goes at the END and
- *             a retired one keeps its row (renamed RETIRED_<n>): ids are
- *             what the agent API and the Status page report by.
+ *             a retired one keeps its row (renamed RETIRED_<n>, "retired_<n>",
+ *             compiled nowhere: platforms 0): ids are what the agent API and
+ *             the Status page report by. A retired row is never on, is not
+ *             found by name and is not listed (ToriTelemetry_SourceRetired).
  * "name"      what the Status page, the agent API and TORIRS_TELEMETRY_ONLY /
  *             _OFF call it. Lower snake case, unique.
  * class       COUNTER (bumps a number), SCOPE (times a span), EVENT (says a
@@ -41,7 +43,7 @@
     X(TASK_PROFILE,    "task_profile",    SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(QUEUE_CONTRACT,  "queue_contract",  EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(SCAN_METER,      "scan_meter",      WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR) \
-    X(IFACE_STATS,     "iface_stats",     COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(RETIRED_8,       "retired_8",       COUNTER,  0,                    0,                    0)                      \
     X(PERF,            "perf",            SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(EDITOR_FRAMES,   "editor_frames",   SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(PERF_AUDIT,      "perf_audit",      COUNTER,  TORI_TELEM_P_NATIVE,  0,                    TORI_TELEM_SINK_STDERR) \
@@ -71,7 +73,7 @@
     X(IO_BUDGET,       "io_budget",       EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(FRAME_HISTORY,   "frame_history",   SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS) \
     X(WORLD_SWAP,      "world_swap",      EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
-    X(UI_STATS,        "ui_stats",        COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR)
+    X(RETIRED_38,      "retired_38",      COUNTER,  0,                    0,                    0)
 /* clang-format on */
 
 #endif /* SRC_TELEMETRY_TELEMETRY_SOURCES_H */

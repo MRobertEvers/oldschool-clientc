@@ -1565,7 +1565,6 @@ app_slot_reclaim(
     {
         int old_group = app->tree->interface_parents[rec].group_id;
         struct UITreeNodeSet const* gset = UITree_GroupNodes(app->tree, old_group);
-        UITreeIfaceStats_NoteClose(old_group);
         TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_GROUP_SCAN_NODES, gset ? (int64_t)gset->count : 0);
         /* DRIVE_STAMP: sub_closed -- a=target_uid b=old_group.
          * Stamp while old_group is still in scope; App_CloseSubInterface

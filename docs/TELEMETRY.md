@@ -43,6 +43,14 @@ is off.
 desktop, A Android, W web. "Default" is before any switch. The registry is
 `src/telemetry/telemetry_sources.h`.
 
+A deleted source keeps its id as `RETIRED_<n>` (named `retired_<n>`, compiled
+nowhere), so the ids after it do not move: it is never on, is not found by
+name, and is not listed by the Status page, the agent API or the page's meter.
+Deleted on 2026-12-03, by the owner's decision, with their mechanisms:
+`iface_stats` and `ui_stats` (they printed only through TORIRS_LOG, which
+every release build compiles out, and TORIRS_STATS walked every component
+every 250 ticks while on).
+
 | id | name | class | compiled | default on | sinks | aliases | what it is (inventory row) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 SELF | `telemetry` | sampler | N A W | N A W | status | -- | The self-meter (below). |
@@ -53,7 +61,7 @@ desktop, A Android, W web. "Default" is before any switch. The registry is
 | 5 TASK_PROFILE | `task_profile` | scope | N A W | -- | stderr | TORIRS_TASK_SLOW_MS, TORIRS_TASKQ_STATS (values) | `make TASK_PROFILING=1` builds' slow-task lines and file (row 6). |
 | 6 QUEUE_CONTRACT | `queue_contract` | event | N A W | -- | stderr | TORIRS_QUEUE_CONTRACT_TRACE (level) | The queue-contract trace lines and the loop trace (row 7). |
 | 7 SCAN_METER | `scan_meter` | watchdog | N A W | N A W | stderr | TORIRS_SCAN_METER_TRACE (level) | The UI tree scan meter's report: `uitree:`, `scan_meter:`, `scan_meter_site:` (row 8). |
-| 8 IFACE_STATS | `iface_stats` | counter | N A W | -- | stderr | TORIRS_IFACE_STATS | The per-group interface open/close ledger (row 9). |
+| 8 RETIRED_8 | -- | | | | | | Was `iface_stats` (TORIRS_IFACE_STATS), deleted 2026-12-03. |
 | 9 PERF | `perf` | scope | N A W | -- | stderr | TORIRS_PERF | TORIRS_PERF's stage timers, counters, CSV and window (row 10). `TORIRS_PERF_CSV` / `_WINDOW` are its parameters. |
 | 10 EDITOR_FRAMES | `editor_frames` | scope | N A W | -- | stderr | TORIRS_EDITOR_FRAME_STATS | The editor's frame phase clocks (row 11); `_FROM` / `_SLOW` its parameters. |
 | 11 PERF_AUDIT | `perf_audit` | counter | N | -- | stderr | TORIRS_PERF_AUDIT | `TORIRS_PERF_AUDIT_BUILD=1` builds' counters (row 12); `_LO` / `_HI` its parameters. |
@@ -83,7 +91,7 @@ desktop, A Android, W web. "Default" is before any switch. The registry is
 | 35 IO_BUDGET | `io_budget` | event | N A W | -- | stderr | TORIRS_REBUILD_TIMING, TORIRS_IO_BUDGET_TRACE (value: ms) | `io_budget:` per-frame lines during a timed rebuild and the slow-read trace (row 13). |
 | 36 FRAME_HISTORY | `frame_history` | sampler | N A W | N A W | status | -- | The frame-history ring (row 2): a UI feature, written every frame whatever telemetry says (below); its two clock reads are the frame loop's begin and work end, shared through the module. |
 | 37 WORLD_SWAP | `world_swap` | event | N A W | N A W | stderr, web | -- | The per-rebuild `world_swap:` summary and event. |
-| 38 UI_STATS | `ui_stats` | counter | N A W | -- | stderr | TORIRS_STATS | The UI growth line every 250 ticks (row 9). |
+| 38 RETIRED_38 | -- | | | | | | Was `ui_stats` (TORIRS_STATS), deleted 2026-12-03. |
 
 ## Aliases
 
@@ -99,8 +107,6 @@ into the mask by the rule of the site it replaced (`k_tori_telem_aliases` in
 | TORIRS_TASKQ_STATS | task_profile | a value (file) |
 | TORIRS_QUEUE_CONTRACT_TRACE | queue_contract | atoi != 0; the level |
 | TORIRS_SCAN_METER_TRACE | scan_meter | atoi != 0; the level (1: a line a frame, 2: every site) |
-| TORIRS_IFACE_STATS | iface_stats | set at all |
-| TORIRS_STATS | ui_stats | set at all |
 | TORIRS_PERF | perf | not empty, not starting with 0 |
 | TORIRS_EDITOR_FRAME_STATS | editor_frames | first character 1 |
 | TORIRS_PERF_AUDIT | perf_audit | not empty, not starting with 0 |

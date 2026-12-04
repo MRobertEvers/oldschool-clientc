@@ -1472,6 +1472,8 @@ app_plugin_client_telemetry(
     ToriTelemetry_FormatHeaviest(&rates, out->heaviest, 60);
     for( int i = 0; i < TORI_TELEM_SRC_COUNT && out->source_count < TORIRS_TELEMETRY_SOURCES_MAX; i++ )
     {
+        if( ToriTelemetry_SourceRetired((enum ToriTelemetrySource)i) )
+            continue;
         struct ToriRS_TelemetrySource* row = &out->sources[out->source_count++];
         snprintf(row->name, sizeof(row->name), "%s", ToriTelemetry_SourceName((enum ToriTelemetrySource)i));
         row->on = ToriTelemetry_On((enum ToriTelemetrySource)i) != 0;
@@ -1479,6 +1481,21 @@ app_plugin_client_telemetry(
         row->hooks_per_frame = rates.src[i].hooks_per_frame;
         row->events_per_min = rates.src[i].events_per_min;
     }
+}
+
+/* The source id of row `index` of ToriRS_Telemetry::sources: the rows are
+ * the ids in order without the retired ones. -1 past the last. */
+static int
+app_plugin_telemetry_source_of_row(int index)
+{
+    for( int i = 0, row = 0; i < TORI_TELEM_SRC_COUNT; i++ )
+    {
+        if( ToriTelemetry_SourceRetired((enum ToriTelemetrySource)i) )
+            continue;
+        if( row++ == index )
+            return i;
+    }
+    return -1;
 }
 
 static int
@@ -1499,7 +1516,8 @@ app_plugin_client_telemetry_set(
         RS_CS2Host_SetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TELEMETRY_OFF, on ? 0 : 1);
         return TORIRS_RESULT_OK;
     }
-    if( source < 0 || source >= TORI_TELEM_SRC_COUNT )
+    source = source < 0 ? -1 : app_plugin_telemetry_source_of_row(source);
+    if( source < 0 )
         return TORIRS_RESULT_INVALID;
     ToriTelemetry_SetSource((enum ToriTelemetrySource)source, on ? 1 : 0);
     return TORIRS_RESULT_OK;
