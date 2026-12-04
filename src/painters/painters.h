@@ -32,14 +32,23 @@ enum PaintersTileFlags
 {
     /**
      * Bridge underpass slot after LinkBelow push-down: holds the former level-0 tile at grid
-     * level 3, drawn via bridge_tile before the surface tile. Skipped in normal level passes.
+     * level 3, drawn via its surface tile's underpass link before the surface tile. Skipped in
+     * normal level passes.
      */
     PAINTERS_TILE_FLAG_BRIDGE = 1 << 0,
+    /**
+     * This (surface) tile has an underpass: the tile in the same column at the level
+     * PAINTERS_TILE_FLAG_UNDERPASS_LEVEL names is drawn first (painter_tile_push_down_column).
+     */
+    PAINTERS_TILE_FLAG_HAS_UNDERPASS = 1 << 1,
 };
+/* The underpass level, in the flag bits above PAINTERS_TILE_FLAG_HAS_UNDERPASS. */
+#define PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_SHIFT 2
+#define PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_MASK (0x7u << PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_SHIFT)
 
 /**
  * Linked-list node in the painter's scenery pool (one node per tile footprint slot).
- * Tile grid position is implicit in the PaintersTile pointer; element_idx indexes
+ * Tile grid position is implicit in the tile that heads the chain; element_idx indexes
  * painter->elements.
  */
 struct SceneryNode
@@ -49,175 +58,70 @@ struct SceneryNode
     int32_t next; /* pool index, or -1 */
 };
 
-struct PaintersTile
+/**
+ * One tile's painter state, copied out for code outside the painter (tests, the
+ * editor's consistency checks): the painter keeps it in its scenegrid
+ * (painters/scenegrid.h), a 6-byte cell per tile and an 18-byte record only for
+ * tiles that hold something, and nothing outside it reads those arrays.
+ *
+ * The element fields index painter->elements (-1 = none); scenery_head indexes
+ * painter->scenery_pool (-1 = none).
+ *
+ * spans: combined span flags for all scenery on this tile (see enum SpanFlag) --
+ * the directions in which tiles are waiting for us to draw, from locs larger
+ * than 1x1. E.g. a 3x1 table going west-east has, from its west tile:
+ * SPAN_FLAG_EAST, SPAN_FLAG_EAST | SPAN_FLAG_WEST, SPAN_FLAG_WEST. As the
+ * underlays are drawn diagonally inwards from the corner, once each underlay
+ * under a loc is drawn, the loc on top is drawn.
+ *
+ * terrain_levels: which cache levels' terrain meshes this tile's ground pass
+ * emits, as a bitmask over levels 0..3. Normally just its own (1 << mesh_level);
+ * the bridge push-down carries the source's bit so a shifted tile keeps
+ * emitting the mesh it came with. Zero is legal and means "emit nothing" -- the
+ * world builder clears the bits of levels that decoded no terrain mesh.
+ * VIS_BELOW does NOT edit this set: the flag lowers visible_gte_level (the
+ * reference's renderLevel, class112.method4161) and nothing else -- the mesh
+ * stays on its own level and pops in its own traversal slot, after the tile
+ * below fully retires.
+ *
+ * visible_gte_level: the tile is drawn when the UI's current view floor is >=
+ * this value (tile_excluded_by_bridge_or_draw_mask). VisBelow can lower it
+ * below paintgrid_level so a tile physically at paintgrid_level=2 is revealed
+ * when viewing level 1. Set at init to the allocation level; overwritten after
+ * world build by painter_tile_set_draw_level.
+ *
+ * paintgrid_level: the tile's level within the painter's grid; always the
+ * level its index names.
+ *
+ * mesh_level: which original cache level's terrain mesh this tile renders --
+ * provenance of geometry, not grid position: the bridge push-down keeps it,
+ * so a shifted tile still indexes the right world terrain mesh. On non-bridge
+ * columns it equals paintgrid_level.
+ *
+ * bridge_tile: the underpass tile's index (painter_coord_idx) for a surface
+ * tile with one, else -1.
+ */
+struct PaintersTileView
 {
-    uint16_t sx;
-    uint16_t sz;
-
-    int16_t wall_a;
-    int16_t wall_b;
-    int16_t wall_decor_a;
-    int16_t wall_decor_b;
-
-    int16_t ground_decor;
-
-    int16_t ground_object_bottom;
-    int16_t ground_object_middle;
-    int16_t ground_object_top;
-
-    int32_t bridge_tile;
-    int32_t scenery_head; /* pool index, or -1 */
-
-    // Contains directions for which tiles are waiting for us to draw.
-    // This is determined by locs that are larger than 1x1.
-    // E.g. If a table is 3x1, then the spans for each tile will be:
-    // (Assuming the table is going west-east direction)
-    // WEST SIDE
-    //     SPAN_FLAG_EAST,
-    //     SPAN_FLAG_EAST | SPAN_FLAG_WEST,
-    //     SPAN_FLAG_WEST
-    // EAST SIDE
-    //
-    // For a 2x2 table, the spans will be:
-    // WEST SIDE  <->  EAST SIDE
-    //     [SPAN_FLAG_EAST | SPAN_FLAG_SOUTH,    SPAN_FLAG_WEST | SPAN_FLAG_SOUTH]
-    //     [SPAN_FLAG_EAST | SPAN_FLAG_NORTH,    SPAN_FLAG_WEST | SPAN_FLAG_NORTH]
-    //
-    //
-    // As the underlays are drawn diagonally inwards from the corner, once each of the
-    // underlays is drawn, the loc on top is drawn.
-    // The spans are used to determine which tiles are waiting for us to draw.
-
-    /* Combined span flags for all scenery on this tile (see enum SpanFlag). */
-    uint8_t spans;
-
-    /*
-     * Which cache levels' terrain meshes this tile's ground pass emits, as a
-     * bitmask over levels 0..3. Normally just its own (1 << mesh_level);
-     * painter_tile_copyto carries the source's bit through the bridge shuffle
-     * so a shifted tile keeps emitting the mesh it came with.
-     *
-     * Zero is legal and means "emit nothing" — the world builder clears the
-     * bits of levels that decoded no terrain mesh, so a content-less level
-     * costs no command (the reference never queues such tiles at all).
-     *
-     * VIS_BELOW does NOT edit this set. The flag lowers visible_gte_level (the
-     * reference's renderLevel, class112.method4161) and nothing else — the
-     * mesh stays on its own level and pops in its own traversal slot, after
-     * the tile below fully retires. An earlier revision relocated the flagged
-     * mesh into the lower level's set, which drew it before the lower tile's
-     * walls — the reverse of the reference order.
-     */
-    uint8_t terrain_levels;
-
-    /*
-     * packed_meta layout (uint16_t):
-     *   bits 0-2:   visible_gte_level, 0-7
-     *   bits 3-5:   paintgrid_level, 0-7
-     *   bits 6-8:   mesh_level, 0-7
-     *   bits 9-15:  PaintersTileFlags
-     *
-     * visible_gte_level:
-     *   The tile is drawn when the UI's current view floor is >= this value. Literally the bit
-     *   tested in tile_excluded_by_bridge_or_draw_mask: (draw_mask & (1 << visible_gte_level)).
-     *   The "visible at or above" semantics come from the UI building cumulative draw_mask bits
-     *   (levels 0..current_floor). VisBelow (FLOFLAG_VIS_BELOW) can lower this below
-     *   paintgrid_level so a tile physically at paintgrid_level=2 is revealed when viewing level 1.
-     *   Set at init to the allocation level; overwritten after world build by
-     *   painter_tile_set_draw_level / RSCacheDat2A_MapFloorVisBelowDrawLevel. Not changed by
-     *   painter_tile_copyto.
-     *
-     * paintgrid_level:
-     *   The tile's level (0-3) within the painter's tile grid at (sx, sz). Used for array
-     *   indexing (painter_coord_idx, step_idx_up/down) and vertical neighbour stepping during the
-     *   paint wavefront. Reset to the destination level by painter_tile_copyto during bridge
-     *   push-down; on non-bridge columns equals the allocation slot and never changes after build.
-     *
-     * mesh_level:
-     *   Which original cache level's terrain mesh this tile renders — passed to push_command_terrain
-     *   and used by the renderer (world_tile_entity_at(x, z, mesh_level)). Provenance of geometry,
-     *   not current grid position: painter_tile_copyto deliberately does not reset it so shifted
-     *   tiles keep the source cache index. On non-bridge columns mesh_level equals paintgrid_level.
-     */
-    uint16_t packed_meta;
+    int sx;
+    int sz;
+    int wall_a;
+    int wall_b;
+    int wall_decor_a;
+    int wall_decor_b;
+    int ground_decor;
+    int ground_object_bottom;
+    int ground_object_middle;
+    int ground_object_top;
+    int scenery_head;
+    int bridge_tile;
+    unsigned spans;
+    unsigned terrain_levels;
+    int visible_gte_level;
+    int paintgrid_level;
+    int mesh_level;
+    unsigned flags;
 };
-
-#define PAINTERS_TILE_META_VISIBLE_GTE_LEVEL_MASK 0x7u
-#define PAINTERS_TILE_META_PAINTGRID_LEVEL_SHIFT 3
-#define PAINTERS_TILE_META_PAINTGRID_LEVEL_MASK (0x7u << PAINTERS_TILE_META_PAINTGRID_LEVEL_SHIFT)
-#define PAINTERS_TILE_META_MESH_LEVEL_SHIFT 6
-#define PAINTERS_TILE_META_MESH_LEVEL_MASK (0x7u << PAINTERS_TILE_META_MESH_LEVEL_SHIFT)
-#define PAINTERS_TILE_META_FLAGS_SHIFT 9
-
-static inline uint8_t
-painters_tile_get_visible_gte_level(const struct PaintersTile* t)
-{
-    return (uint8_t)(t->packed_meta & PAINTERS_TILE_META_VISIBLE_GTE_LEVEL_MASK);
-}
-
-static inline void
-painters_tile_set_visible_gte_level(
-    struct PaintersTile* t,
-    uint8_t v)
-{
-    t->packed_meta = (uint16_t)((t->packed_meta & ~PAINTERS_TILE_META_VISIBLE_GTE_LEVEL_MASK) |
-                                (v & 7u));
-}
-
-static inline uint8_t
-painters_tile_get_paintgrid_level(const struct PaintersTile* t)
-{
-    return (uint8_t)((t->packed_meta & PAINTERS_TILE_META_PAINTGRID_LEVEL_MASK) >>
-                     PAINTERS_TILE_META_PAINTGRID_LEVEL_SHIFT);
-}
-
-static inline void
-painters_tile_set_paintgrid_level(
-    struct PaintersTile* t,
-    uint8_t v)
-{
-    t->packed_meta = (uint16_t)((t->packed_meta & ~PAINTERS_TILE_META_PAINTGRID_LEVEL_MASK) |
-                                ((uint16_t)(v & 7u) << PAINTERS_TILE_META_PAINTGRID_LEVEL_SHIFT));
-}
-
-static inline uint8_t
-painters_tile_get_mesh_level(const struct PaintersTile* t)
-{
-    return (uint8_t)((t->packed_meta & PAINTERS_TILE_META_MESH_LEVEL_MASK) >>
-                     PAINTERS_TILE_META_MESH_LEVEL_SHIFT);
-}
-
-static inline void
-painters_tile_set_mesh_level(
-    struct PaintersTile* t,
-    uint8_t v)
-{
-    t->packed_meta = (uint16_t)((t->packed_meta & ~PAINTERS_TILE_META_MESH_LEVEL_MASK) |
-                                ((uint16_t)(v & 7u) << PAINTERS_TILE_META_MESH_LEVEL_SHIFT));
-}
-
-static inline uint16_t
-painters_tile_get_flags(const struct PaintersTile* t)
-{
-    return (uint16_t)(t->packed_meta >> PAINTERS_TILE_META_FLAGS_SHIFT);
-}
-
-static inline void
-painters_tile_set_flags(
-    struct PaintersTile* t,
-    uint16_t f)
-{
-    t->packed_meta = (uint16_t)((t->packed_meta & ((1u << PAINTERS_TILE_META_FLAGS_SHIFT) - 1u)) |
-                                (f << PAINTERS_TILE_META_FLAGS_SHIFT));
-}
-
-static inline void
-painters_tile_or_flags(
-    struct PaintersTile* t,
-    uint16_t f)
-{
-    painters_tile_set_flags(t, (uint16_t)(painters_tile_get_flags(t) | f));
-}
 
 enum PaintersElementKind
 {
@@ -725,30 +629,36 @@ painter_free(
 int
 painter_max_levels(struct Painter* painter);
 
-struct PaintersTile*
-painter_tile_at(
-    struct Painter* painter, //
+void
+painter_tile_view(
+    struct Painter* painter,
     int sx,
     int sz,
-    int slevel);
+    int slevel,
+    struct PaintersTileView* out);
 
 struct PaintersElement*
 painter_element_at(
     struct Painter* painter, //
     int element);
 
+/**
+ * The LinkBelow push-down of one column (reference World.pushDown): every
+ * level's tile moves one level down (1 -> 0, 2 -> 1, 3 -> 2, its walls, decor
+ * and scenery chain with it), the old level-0 tile becomes the level-3
+ * underpass slot (PAINTERS_TILE_FLAG_BRIDGE), and the new level-0 tile links
+ * to it so its underpass draws first. paintgrid_level follows each tile to its
+ * new level; mesh_level stays the source's, so a shifted tile still draws the
+ * terrain mesh it came with.
+ */
 void
-painter_tile_set_bridge(
-    struct Painter* painter, //
+painter_tile_push_down_column(
+    struct Painter* painter,
     int sx,
-    int sz,
-    int slevel,
-    int bridge_tile_sx,
-    int bridge_tile_sz,
-    int bridge_tile_slevel);
+    int sz);
 
 /** Replace the set of cache-level terrain meshes this tile's ground pass emits.
- *  See PaintersTile::terrain_levels. `levels` is a bitmask over 0..3; 0 means
+ *  See PaintersTileView::terrain_levels. `levels` is a bitmask over 0..3; 0 means
  *  the tile emits no terrain at all. */
 void
 painter_tile_set_terrain_levels(
@@ -773,24 +683,6 @@ painter_tile_set_draw_level(
     int sz,
     int slevel,
     int draw_level);
-
-void
-painter_tile_set_grid_level(
-    struct Painter* painter, //
-    int sx,
-    int sz,
-    int slevel,
-    int grid_level);
-
-void
-painter_tile_copyto(
-    struct Painter* painter, //
-    int sx,
-    int sz,
-    int slevel,
-    int dest_sx,
-    int dest_sz,
-    int dest_slevel);
 
 int
 painter_add_normal_scenery(

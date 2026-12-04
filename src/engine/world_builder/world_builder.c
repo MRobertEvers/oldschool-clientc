@@ -1466,7 +1466,6 @@ world_builder_end_passes(struct WorldBuilder* builder)
 
     if( builder->paint->painter && builder->flag_map )
     {
-        struct PaintersTile bridge_tile_tmp = { 0 };
         for( int x = 0; x < scene_size; x++ )
         {
             for( int z = 0; z < scene_size; z++ )
@@ -1474,14 +1473,7 @@ world_builder_end_passes(struct WorldBuilder* builder)
                 int bridge_flags = flag_map_get(builder->flag_map, x, z, 1);
                 if( (bridge_flags & RSCACHE_FLOFLAG_LINK_BELOW) == 0 )
                     continue;
-
-                bridge_tile_tmp = *painter_tile_at(builder->paint->painter, x, z, 0);
-                for( int level = 0; level < painter_max_levels(builder->paint->painter) - 1; level++ )
-                    painter_tile_copyto(builder->paint->painter, x, z, level + 1, x, z, level);
-
-                *painter_tile_at(builder->paint->painter, x, z, 3) = bridge_tile_tmp;
-                painters_tile_set_paintgrid_level(painter_tile_at(builder->paint->painter, x, z, 3), 3);
-                painter_tile_set_bridge(builder->paint->painter, x, z, 0, x, z, 3);
+                painter_tile_push_down_column(builder->paint->painter, x, z);
             }
         }
 

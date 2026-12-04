@@ -130,9 +130,11 @@ painter_push_queue_dist(
     int tile_idx)
 {
     struct DistMetricCtx* d = DM(painter);
-    struct PaintersTile* tile = &painter->tiles[tile_idx];
-    int tile_sx = tile->sx;
-    int tile_sz = tile->sz;
+    int tile_sx;
+    int tile_sz;
+    int tile_level;
+
+    SceneGrid_TileXZ(&painter->grid, tile_idx, &tile_sx, &tile_sz, &tile_level);
 
     int dx = tile_sx - d->current_camera_sx;
     int dz = tile_sz - d->current_camera_sz;
@@ -179,11 +181,13 @@ painter_paint_distancemetric(
     int camera_slevel,
     unsigned cheb_opts)
 {
-    struct PaintersTile* tile = NULL;
+    struct PaintersTileView tile_view;
+    struct PaintersTileView* tile = NULL;
     struct PaintersElement* element = NULL;
     struct TilePaint* tile_paint = NULL;
     struct TilePaint* other_paint = NULL;
-    struct PaintersTile* bridge_underpass_tile = NULL;
+    struct PaintersTileView bridge_underpass_view;
+    struct PaintersTileView* bridge_underpass_tile = NULL;
     struct ElementPaint* element_paint = NULL;
 
     int scenery_queue[100];
@@ -281,13 +285,14 @@ painter_paint_distancemetric(
     int tile_idx;
     while( (tile_idx = painter_queue_pop_dist(painter)) != -1 )
     {
-        tile = &painter->tiles[tile_idx];
+        painter_tile_view_idx(painter, tile_idx, &tile_view);
+        tile = &tile_view;
 
         int tile_sx = tile->sx;
         int tile_sz = tile->sz;
-        int tile_visible_gte_level = painters_tile_get_visible_gte_level(tile);
-        int paintgrid_level = painters_tile_get_paintgrid_level(tile);
-        int occlusion_level = painters_tile_get_mesh_level(tile);
+        int tile_visible_gte_level = tile->visible_gte_level;
+        int paintgrid_level = tile->paintgrid_level;
+        int occlusion_level = tile->mesh_level;
 
         tile_paint = tile_paint_at_idx(painter, tile_idx);
         assert(tile_paint->queue_count > 0);
@@ -309,7 +314,7 @@ painter_paint_distancemetric(
             continue;
 
         {
-            uint16_t tile_flags = painters_tile_get_flags(tile);
+            uint16_t tile_flags = (uint16_t)tile->flags;
             if( tile_excluded_by_bridge_or_draw_mask(tile_flags, tile_visible_gte_level, draw_mask) )
             {
                 tile_paint->step = PAINT_STEP_DONE;
@@ -456,13 +461,14 @@ painter_paint_distancemetric(
 
             if( tile->bridge_tile != -1 )
             {
-                bridge_underpass_tile = &painter->tiles[tile->bridge_tile];
+                painter_tile_view_idx(painter, tile->bridge_tile, &bridge_underpass_view);
+                bridge_underpass_tile = &bridge_underpass_view;
 
                 /* Reference groundOccluded(0, ...) on the linked underpass square. */
                 if( !(occ &&
                       scene_occluders_ground_tile_hidden(
                           occ,
-                          painters_tile_get_mesh_level(bridge_underpass_tile),
+                          bridge_underpass_tile->mesh_level,
                           bridge_underpass_tile->sx,
                           bridge_underpass_tile->sz)) )
                 {
@@ -471,7 +477,7 @@ painter_paint_distancemetric(
                         buffer,
                         bridge_underpass_tile->sx,
                         bridge_underpass_tile->sz,
-                        painters_tile_get_mesh_level(bridge_underpass_tile));
+                        bridge_underpass_tile->mesh_level);
                 }
 
                 if( bridge_underpass_tile->wall_a != -1 )
@@ -498,7 +504,7 @@ painter_paint_distancemetric(
             }
 
                 {
-                    /* See PaintersTile::terrain_levels. */
+                    /* See PaintersTileView::terrain_levels. */
                     unsigned set = tile->terrain_levels;
                     for( int ml = 0; ml < 4; ml++ )
                         if( set & (1u << ml) )

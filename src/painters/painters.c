@@ -26,13 +26,9 @@ struct TorirsPaintCensus g_torirs_paint_census;
 
 static inline void
 init_painter_tile(
-    struct PaintersTile* tile,
-    int sx,
-    int sz,
+    struct GridCell* tile,
     int slevel)
 {
-    tile->sx = (uint16_t)sx;
-    tile->sz = (uint16_t)sz;
     painters_tile_set_visible_gte_level(tile, (uint8_t)slevel);
     painters_tile_set_paintgrid_level(tile, (uint8_t)slevel);
     painters_tile_set_mesh_level(tile, (uint8_t)slevel);
@@ -40,16 +36,8 @@ init_painter_tile(
     /* Its own mesh and nothing else until the world build says otherwise. */
     tile->terrain_levels = (uint8_t)(1u << (slevel & 3));
     tile->spans = 0;
-    tile->scenery_head = -1;
-    tile->wall_a = -1;
-    tile->wall_b = -1;
-    tile->wall_decor_a = -1;
-    tile->wall_decor_b = -1;
-    tile->bridge_tile = -1;
-    tile->ground_decor = -1;
-    tile->ground_object_bottom = -1;
-    tile->ground_object_middle = -1;
-    tile->ground_object_top = -1;
+    /* Holds nothing: the shared empty record. */
+    tile->content = 0;
 }
 
 static inline bool
@@ -195,7 +183,7 @@ painter_push_element(struct Painter* painter)
 {
     int element = painter->element_count++;
     /* A tile names its walls, decor and scenery chain nodes by this index in
-     * an int16_t (struct PaintersTile, struct SceneryNode): past INT16_MAX it
+     * an int16_t (struct GridContent, struct SceneryNode): past INT16_MAX it
      * would wrap negative and name another element. It counts this painter's
      * registrations, not scene element ids, so two scenes resident at once (a
      * background rebuild's staging world has its own painter) do not add up
@@ -317,6 +305,9 @@ scenery_pool_ensure(
         return;
     int need = painter->scenery_pool_count + extra;
     int cap = painter->scenery_pool_capacity ? painter->scenery_pool_capacity : 256;
+    /* A tile names its chain's head in an int16_t (struct GridContent), as
+     * it names its elements (painter_push_element). */
+    assert(need - 1 <= INT16_MAX);
     while( cap < need )
         cap *= 2;
     painter->scenery_pool = ToriMem_Realloc(
@@ -329,15 +320,17 @@ scenery_pool_ensure(
  * the per-tile draw order equal the add order (locs come in map-file order; dynamics re-added
  * after painter_reset_to_static land after the statics on their tile). Prepending here reversed
  * both. Chains are a handful of nodes, so the walk is cheaper than carrying a tail index in the
- * hot PaintersTile struct that painter_tile_copyto memcpy's wholesale.
+ * tile's record.
  */
 static void
 scenery_append(
     struct Painter* painter,
-    struct PaintersTile* tile,
+    int tile_idx,
     int16_t element_idx,
     uint8_t span_flags)
 {
+    struct GridContent* content;
+
     scenery_pool_ensure(painter, 1);
     int idx = painter->scenery_pool_count++;
     painter->scenery_pool[idx] = (struct SceneryNode){
@@ -346,55 +339,33 @@ scenery_append(
         .next = -1,
     };
 
-    if( tile->scenery_head == -1 )
+    content = SceneGrid_ContentEnsure(&painter->grid, tile_idx);
+    if( content->scenery_head == -1 )
     {
-        tile->scenery_head = idx;
+        content->scenery_head = (int16_t)idx;
     }
     else
     {
-        int32_t tail = tile->scenery_head;
+        int32_t tail = content->scenery_head;
         while( painter->scenery_pool[tail].next != -1 )
             tail = painter->scenery_pool[tail].next;
         painter->scenery_pool[tail].next = idx;
     }
 
-    tile->spans |= span_flags;
-}
-
-static int32_t
-clone_scenery_chain(
-    struct Painter* painter,
-    int32_t src_head)
-{
-    if( src_head < 0 )
-        return -1;
-
-    int32_t out_head = -1;
-    int32_t* tail_next = &out_head;
-
-    for( int32_t cur = src_head; cur != -1; cur = painter->scenery_pool[cur].next )
-    {
-        scenery_pool_ensure(painter, 1);
-        int ni = painter->scenery_pool_count++;
-        painter->scenery_pool[ni] = (struct SceneryNode){
-            .element_idx = painter->scenery_pool[cur].element_idx,
-            .span = painter->scenery_pool[cur].span,
-            .next = -1,
-        };
-        *tail_next = ni;
-        tail_next = &painter->scenery_pool[ni].next;
-    }
-    return out_head;
+    SceneGrid_Cell(&painter->grid, tile_idx)->spans |= span_flags;
 }
 
 static void
 tile_recalculate_spans(
     struct Painter* painter,
-    struct PaintersTile* tile)
+    int tile_idx)
 {
-    tile->spans = 0;
-    for( int32_t n = tile->scenery_head; n != -1; n = painter->scenery_pool[n].next )
-        tile->spans |= painter->scenery_pool[n].span;
+    struct GridCell* cell = SceneGrid_Cell(&painter->grid, tile_idx);
+
+    cell->spans = 0;
+    for( int32_t n = SceneGrid_Content(&painter->grid, tile_idx)->scenery_head; n != -1;
+         n = painter->scenery_pool[n].next )
+        cell->spans |= painter->scenery_pool[n].span;
 }
 
 /*
@@ -436,12 +407,23 @@ tile_recalculate_spans(
 static void
 tile_unlink_scenery_element(
     struct Painter* painter,
-    struct PaintersTile* tile,
+    int tile_idx,
     int element,
     int high_water)
 {
-    int32_t* link = &tile->scenery_head;
+    struct GridContent* content;
+    int32_t head;
+    int32_t* link;
     struct SceneryNode* victim = NULL;
+
+    /* A tile with no chain holds nothing of this element. */
+    if( SceneGrid_Content(&painter->grid, tile_idx)->scenery_head == -1 )
+        return;
+    /* The chain is edited through a 32-bit link: the head is copied out of
+     * its int16_t slot and written back at the end. */
+    content = SceneGrid_ContentEnsure(&painter->grid, tile_idx);
+    head = content->scenery_head;
+    link = &head;
 
     while( *link != -1 )
     {
@@ -455,7 +437,7 @@ tile_unlink_scenery_element(
     }
     if( !victim )
     {
-        tile_recalculate_spans(painter, tile);
+        tile_recalculate_spans(painter, tile_idx);
         return;
     }
 
@@ -463,7 +445,7 @@ tile_unlink_scenery_element(
     {
         /* The payload was permuted into a static node: take an
          * above-high-water node's payload into it and retire that node. */
-        int32_t* dyn_link = &tile->scenery_head;
+        int32_t* dyn_link = &head;
         while( *dyn_link != -1 && *dyn_link < high_water )
             dyn_link = &painter->scenery_pool[*dyn_link].next;
         if( *dyn_link == -1 )
@@ -482,7 +464,8 @@ tile_unlink_scenery_element(
     {
         *link = victim->next;
     }
-    tile_recalculate_spans(painter, tile);
+    content->scenery_head = (int16_t)head;
+    tile_recalculate_spans(painter, tile_idx);
 }
 
 struct Painter*
@@ -501,9 +484,7 @@ painter_new(
 
     int tile_count = width * height * levels;
 
-    painter->tiles = ToriMem_Alloc(ToriMem_Scene(), tile_count * sizeof(struct PaintersTile));
-    memset(painter->tiles, 0, tile_count * sizeof(struct PaintersTile));
-    painter->tile_count = 0;
+    SceneGrid_Init(&painter->grid, width, height, levels);
     painter->tile_capacity = tile_count;
 
     painter->scenery_pool = NULL;
@@ -526,12 +507,9 @@ painter_new(
     painter->dyn_previous_generation = 0;
     painter->dyn_skipped_count = 0;
 
-    for( int sx = 0; sx < width; sx++ )
-    {
-        for( int sz = 0; sz < height; sz++ )
-            for( int slevel = 0; slevel < levels; slevel++ )
-                init_painter_tile(painter_tile_at(painter, sx, sz, slevel), sx, sz, slevel);
-    }
+    /* Every tile at its own level, holding nothing. */
+    for( int i = 0; i < tile_count; i++ )
+        init_painter_tile(&painter->grid.cells[i], i / (width * height));
 
     painter->tile_paints = ToriMem_Alloc(ToriMem_Scene(), tile_count * sizeof(struct TilePaint));
     memset(painter->tile_paints, 0, tile_count * sizeof(struct TilePaint));
@@ -560,7 +538,7 @@ painter_new(
         bucket_ctx_free(painter);
         w3d_ctx_free(painter);
         distmetric_ctx_free(painter);
-        ToriMem_Free(ToriMem_Scene(), painter->tiles);
+        SceneGrid_Free(&painter->grid);
         ToriMem_Free(ToriMem_Scene(), painter->scenery_pool);
         ToriMem_Free(ToriMem_Scene(), painter->tile_paints);
         ToriMem_Free(ToriMem_Scene(), painter->elements);
@@ -784,7 +762,7 @@ painter_free(struct Painter* painter)
 {
     if( !painter )
         return;
-    ToriMem_Free(ToriMem_Scene(), painter->tiles);
+    SceneGrid_Free(&painter->grid);
     ToriMem_Free(ToriMem_Scene(), painter->scenery_pool);
     ToriMem_Free(ToriMem_Scene(), painter->tile_paints);
     ToriMem_Free(ToriMem_Scene(), painter->elements);
@@ -805,14 +783,49 @@ painter_max_levels(struct Painter* painter)
     return painter->levels;
 }
 
-struct PaintersTile*
-painter_tile_at(
+/* The view of tile `idx`: what the reference-order painters (world3d, the
+ * distance metric) read a tile through. Not the frame's walk: the bucket
+ * painter reads the cell and its record in place. */
+static void
+painter_tile_view_idx(
+    struct Painter* painter,
+    int idx,
+    struct PaintersTileView* out)
+{
+    struct GridCell const* cell = SceneGrid_Cell(&painter->grid, idx);
+    struct GridContent const* content = SceneGrid_Content(&painter->grid, idx);
+    int level;
+
+    assert(out);
+    SceneGrid_TileXZ(&painter->grid, idx, &out->sx, &out->sz, &level);
+    out->wall_a = content->wall_a;
+    out->wall_b = content->wall_b;
+    out->wall_decor_a = content->wall_decor_a;
+    out->wall_decor_b = content->wall_decor_b;
+    out->ground_decor = content->ground_decor;
+    out->ground_object_bottom = content->ground_object_bottom;
+    out->ground_object_middle = content->ground_object_middle;
+    out->ground_object_top = content->ground_object_top;
+    out->scenery_head = content->scenery_head;
+    out->bridge_tile = painter_tile_underpass_idx(painter, idx, cell);
+    out->spans = cell->spans;
+    out->terrain_levels = cell->terrain_levels;
+    out->visible_gte_level = painters_tile_get_visible_gte_level(cell);
+    out->paintgrid_level = painters_tile_get_paintgrid_level(cell);
+    out->mesh_level = painters_tile_get_mesh_level(cell);
+    out->flags = painters_tile_get_flags(cell);
+}
+
+void
+painter_tile_view(
     struct Painter* painter,
     int sx,
     int sz,
-    int slevel)
+    int slevel,
+    struct PaintersTileView* out)
 {
-    return &painter->tiles[painter_coord_idx(painter, sx, sz, slevel)];
+    assert(painter);
+    painter_tile_view_idx(painter, painter_coord_idx(painter, sx, sz, slevel), out);
 }
 
 struct PaintersElement*
@@ -825,51 +838,42 @@ painter_element_at(
 }
 
 void
-painter_tile_set_bridge(
-    struct Painter* painter, //
+painter_tile_push_down_column(
+    struct Painter* painter,
     int sx,
-    int sz,
-    int slevel,
-    int bridge_tile_sx,
-    int bridge_tile_sz,
-    int bridge_tile_slevel)
+    int sz)
 {
-    if( sx == 34 && sz == 98 )
+    int const top = painter->levels - 1;
+    struct GridCell bottom;
+
+    assert(painter);
+    assert(top >= 1);
+    /* The cells move, and each cell's record (its walls, decor and scenery
+     * chain) moves with it: the record is the cell's by index, so nothing is
+     * copied and no chain is cloned. */
+    bottom = painter->grid.cells[painter_coord_idx(painter, sx, sz, 0)];
+    for( int level = 0; level < top; level++ )
     {
-        TORIRS_LOG("bridge_tile_sx: %d, bridge_tile_sz: %d, bridge_tile_slevel: %d\n",
-            bridge_tile_sx,
-            bridge_tile_sz,
-            bridge_tile_slevel);
+        struct GridCell* dest = &painter->grid.cells[painter_coord_idx(painter, sx, sz, level)];
+
+        *dest = painter->grid.cells[painter_coord_idx(painter, sx, sz, level + 1)];
+        /* paintgrid_level follows the destination slot; mesh_level stays the
+         * source's, so the ground pass still draws the mesh it came with. */
+        painters_tile_set_paintgrid_level(dest, (uint8_t)level);
     }
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, slevel);
-    tile->bridge_tile =
-        painter_coord_idx(painter, bridge_tile_sx, bridge_tile_sz, bridge_tile_slevel);
+    {
+        struct GridCell* underpass = &painter->grid.cells[painter_coord_idx(painter, sx, sz, top)];
+        struct GridCell* surface = &painter->grid.cells[painter_coord_idx(painter, sx, sz, 0)];
 
-    struct PaintersTile* bridge_tile =
-        painter_tile_at(painter, bridge_tile_sx, bridge_tile_sz, bridge_tile_slevel);
-    painters_tile_or_flags(bridge_tile, PAINTERS_TILE_FLAG_BRIDGE);
-}
-
-void
-painter_tile_copyto(
-    struct Painter* painter, //
-    int sx,
-    int sz,
-    int slevel,
-    int dest_sx,
-    int dest_sz,
-    int dest_slevel)
-{
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, slevel);
-    struct PaintersTile* dest_tile = painter_tile_at(painter, dest_sx, dest_sz, dest_slevel);
-
-    *dest_tile = *tile;
-    dest_tile->scenery_head = clone_scenery_chain(painter, tile->scenery_head);
-    /* paintgrid_level follows the destination slot; mesh_level stays from the source (bridge
-     * push-down) so push_command_terrain still indexes the correct world terrain mesh. */
-    painters_tile_set_paintgrid_level(dest_tile, (uint8_t)dest_slevel);
-    dest_tile->sx = (uint16_t)dest_sx;
-    dest_tile->sz = (uint16_t)dest_sz;
+        *underpass = bottom;
+        painters_tile_set_paintgrid_level(underpass, (uint8_t)top);
+        painters_tile_or_flags(underpass, PAINTERS_TILE_FLAG_BRIDGE);
+        assert(top <= (int)(PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_MASK >> PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_SHIFT));
+        painters_tile_or_flags(
+            surface,
+            (uint16_t)(PAINTERS_TILE_FLAG_HAS_UNDERPASS |
+                       ((unsigned)top << PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_SHIFT)));
+    }
 }
 
 void
@@ -880,7 +884,7 @@ painter_tile_set_terrain_levels(
     int slevel,
     unsigned levels)
 {
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, slevel);
+    struct GridCell* tile = &painter->grid.cells[painter_coord_idx(painter, sx, sz, slevel)];
     tile->terrain_levels = (uint8_t)(levels & 0xFu);
 }
 
@@ -891,7 +895,7 @@ painter_tile_get_terrain_levels(
     int sz,
     int slevel)
 {
-    return painter_tile_at(painter, sx, sz, slevel)->terrain_levels;
+    return painter->grid.cells[painter_coord_idx(painter, sx, sz, slevel)].terrain_levels;
 }
 
 void
@@ -902,24 +906,10 @@ painter_tile_set_draw_level(
     int slevel,
     int draw_level)
 {
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, slevel);
+    struct GridCell* tile = &painter->grid.cells[painter_coord_idx(painter, sx, sz, slevel)];
     assert(draw_level >= 0);
     assert(draw_level < painter->levels);
     painters_tile_set_visible_gte_level(tile, (uint8_t)draw_level);
-}
-
-void
-painter_tile_set_grid_level(
-    struct Painter* painter, //
-    int sx,
-    int sz,
-    int slevel,
-    int grid_level)
-{
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, slevel);
-    assert(grid_level >= 0);
-    assert(grid_level < painter->levels);
-    painters_tile_set_paintgrid_level(tile, (uint8_t)grid_level);
 }
 
 static inline struct TilePaint*
@@ -940,7 +930,6 @@ compute_normal_scenery_spans(
     int size_z,
     int element)
 {
-    struct PaintersTile* tile = NULL;
     int min_tile_x = loc_x;
     int min_tile_z = loc_z;
 
@@ -981,8 +970,8 @@ compute_normal_scenery_spans(
                 span_flags |= SPAN_FLAG_NORTH;
             }
 
-            tile = painter_tile_at(painter, x, z, loc_level);
-            scenery_append(painter, tile, (int16_t)element, (uint8_t)span_flags);
+            scenery_append(
+                painter, painter_coord_idx(painter, x, z, loc_level), (int16_t)element, (uint8_t)span_flags);
         }
     }
 }
@@ -1239,6 +1228,7 @@ painter_mark_static_count(struct Painter* painter)
     assert(painter);
     painter->static_element_count = painter->element_count;
     painter->static_scenery_pool_count = painter->scenery_pool_count;
+    SceneGrid_MarkStatic(&painter->grid);
     painter->static_generation++;
 }
 
@@ -1411,7 +1401,8 @@ painter_ground_decor_enabled(void)
 void
 painter_reset_to_static(struct Painter* painter)
 {
-    struct PaintersTile* tile = NULL;
+    int tile = -1;
+    struct GridContent* content = NULL;
     /* Newest first. The single-slot kinds below hand a tile back to whatever
      * they displaced, and two dynamics can chain on one tile within a frame
      * (B displaced A, A displaced the baked one). Unwinding oldest-first would
@@ -1424,15 +1415,17 @@ painter_reset_to_static(struct Painter* painter)
         if( painter->elements[i].kind == PNTRELEM_WALL_A ||
             painter->elements[i].kind == PNTRELEM_WALL_B )
         {
-            tile = painter_tile_at(
+            tile = painter_coord_idx(
                 painter,
                 painter->elements[i].sx,
                 painter->elements[i].sz,
                 painter->elements[i].source_level);
-            if( painter->elements[i].kind == PNTRELEM_WALL_A && tile->wall_a == i )
-                tile->wall_a = -1;
-            if( painter->elements[i].kind == PNTRELEM_WALL_B && tile->wall_b == i )
-                tile->wall_b = -1;
+            /* The add gave the tile a record: this is it. */
+            content = SceneGrid_ContentEnsure(&painter->grid, tile);
+            if( painter->elements[i].kind == PNTRELEM_WALL_A && content->wall_a == i )
+                content->wall_a = -1;
+            if( painter->elements[i].kind == PNTRELEM_WALL_B && content->wall_b == i )
+                content->wall_b = -1;
             continue;
         }
 
@@ -1443,13 +1436,14 @@ painter_reset_to_static(struct Painter* painter)
          * about to give away. */
         if( painter->elements[i].kind == PNTRELEM_GROUND_DECOR )
         {
-            tile = painter_tile_at(
+            tile = painter_coord_idx(
                 painter,
                 painter->elements[i].sx,
                 painter->elements[i].sz,
                 painter->elements[i].source_level);
-            if( tile->ground_decor == i )
-                tile->ground_decor = painter->elements[i]._ground_decor.prev_slot;
+            content = SceneGrid_ContentEnsure(&painter->grid, tile);
+            if( content->ground_decor == i )
+                content->ground_decor = (int16_t)painter->elements[i]._ground_decor.prev_slot;
             continue;
         }
 
@@ -1470,11 +1464,11 @@ painter_reset_to_static(struct Painter* painter)
                  * width-1/height-1 (compute_normal_scenery_spans) and registers
                  * only the tiles that exist, so the unwind must stop at the same
                  * edge; walking the full size_x*size_z rectangle asks
-                 * painter_tile_at for a tile the add never touched and aborts on
+                 * painter_coord_idx for a tile the add never touched and aborts on
                  * its bounds assert. Same guard as painter_release_scenery. */
                 if( tx >= painter->width || tz >= painter->height )
                     continue;
-                tile = painter_tile_at(painter, tx, tz, painter->elements[i].source_level);
+                tile = painter_coord_idx(painter, tx, tz, painter->elements[i].source_level);
                 tile_unlink_scenery_element(
                     painter, tile, i, painter->static_scenery_pool_count);
             }
@@ -1499,8 +1493,9 @@ painter_reset_to_static(struct Painter* painter)
                 int tz = painter->elements[i].sz + z;
                 if( tx >= painter->width || tz >= painter->height )
                     continue;
-                tile = painter_tile_at(painter, tx, tz, painter->elements[i].source_level);
-                for( int32_t n = tile->scenery_head; n != -1; n = painter->scenery_pool[n].next )
+                tile = painter_coord_idx(painter, tx, tz, painter->elements[i].source_level);
+                for( int32_t n = SceneGrid_Content(&painter->grid, tile)->scenery_head; n != -1;
+                     n = painter->scenery_pool[n].next )
                     assert(n < painter->static_scenery_pool_count);
             }
         }
@@ -1510,9 +1505,9 @@ painter_reset_to_static(struct Painter* painter)
      * is not a dynamic element, or by a dynamic element whose footprint the
      * unlink above did not cover -- would be handed out again by the next
      * append and turn that chain into a cycle the paint walks forever. */
-    for( int t = 0; t < painter->tile_capacity; t++ )
+    for( int at = 1; at < painter->grid.content_count; at++ )
     {
-        for( int32_t n = painter->tiles[t].scenery_head; n != -1;
+        for( int32_t n = painter->grid.contents[at].scenery_head; n != -1;
              n = painter->scenery_pool[n].next )
             assert(n < painter->static_scenery_pool_count);
     }
@@ -1524,6 +1519,8 @@ painter_reset_to_static(struct Painter* painter)
     painter->scenery_pool_count = painter->static_scenery_pool_count;
 
     painter->element_count = painter->static_element_count;
+    /* The records the dynamics made for tiles that held nothing: empty again. */
+    SceneGrid_ResetToStatic(&painter->grid);
 }
 
 void
@@ -1534,12 +1531,14 @@ painter_release_wall(
     int slevel,
     int entity)
 {
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, slevel);
+    int const tile = painter_coord_idx(painter, sx, sz, slevel);
+    struct GridContent const* held = SceneGrid_Content(&painter->grid, tile);
     painter->static_generation++;
-    if( tile->wall_a >= 0 && (int)painter->elements[tile->wall_a]._wall.entity == entity )
-        tile->wall_a = -1;
-    if( tile->wall_b >= 0 && (int)painter->elements[tile->wall_b]._wall.entity == entity )
-        tile->wall_b = -1;
+    if( held->wall_a >= 0 && (int)painter->elements[held->wall_a]._wall.entity == entity )
+        SceneGrid_ContentEnsure(&painter->grid, tile)->wall_a = -1;
+    held = SceneGrid_Content(&painter->grid, tile);
+    if( held->wall_b >= 0 && (int)painter->elements[held->wall_b]._wall.entity == entity )
+        SceneGrid_ContentEnsure(&painter->grid, tile)->wall_b = -1;
 }
 
 void
@@ -1550,7 +1549,7 @@ painter_release_scenery(
     int slevel,
     int entity)
 {
-    struct PaintersTile* anchor = painter_tile_at(painter, sx, sz, slevel);
+    int const anchor = painter_coord_idx(painter, sx, sz, slevel);
     int matches[8];
     int match_count = 0;
 
@@ -1561,7 +1560,7 @@ painter_release_scenery(
      * a loc is registered on every tile of its footprint, so its own tile is
      * always one of them — and the element then names the footprint the unlink
      * has to cover. */
-    for( int32_t sn = anchor->scenery_head; sn != -1 && match_count < 8;
+    for( int32_t sn = SceneGrid_Content(&painter->grid, anchor)->scenery_head; sn != -1 && match_count < 8;
          sn = painter->scenery_pool[sn].next )
     {
         int element = painter->scenery_pool[sn].element_idx;
@@ -1571,7 +1570,7 @@ painter_release_scenery(
     }
 
     /* Every level of each footprint tile, not el->source_level: the bridge
-     * push-down (painter_tile_copyto) moves a link-below column's chains a
+     * push-down (painter_tile_push_down_column) moves a link-below column's chains a
      * level down and leaves source_level at the cache level, so on such a
      * column the element is linked one level off it -- and a footprint can
      * straddle bridge and plain columns. An element is linked at most once
@@ -1590,7 +1589,7 @@ painter_release_scenery(
                 for( int g = 0; g < painter->levels; g++ )
                     tile_unlink_scenery_element(
                         painter,
-                        painter_tile_at(painter, tx, tz, g),
+                        painter_coord_idx(painter, tx, tz, g),
                         matches[m],
                         painter->static_scenery_pool_count);
             }
@@ -1606,11 +1605,16 @@ painter_release_decor(
     int slevel,
     int entity)
 {
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, slevel);
+    int const tile_idx = painter_coord_idx(painter, sx, sz, slevel);
+    struct GridContent* tile;
     int at;
     int above = -1;
 
     painter->static_generation++;
+    /* Nothing on the tile: nothing to release. */
+    if( painter->grid.cells[tile_idx].content == 0 )
+        return;
+    tile = SceneGrid_ContentEnsure(&painter->grid, tile_idx);
     if( tile->wall_decor_a >= 0 && (int)painter->elements[tile->wall_decor_a]._wall_decor.entity == entity )
         tile->wall_decor_a = -1;
     if( tile->wall_decor_b >= 0 && (int)painter->elements[tile->wall_decor_b]._wall_decor.entity == entity )
@@ -1672,14 +1676,14 @@ painter_add_wall_apply(
     int wall_ab,
     int side)
 {
-    struct PaintersTile* tile;
+    struct GridContent* tile;
     enum PaintersElementKind kind;
     int element;
 
     if( painter->suppress_slot_registration )
         return -1;
 
-    tile = painter_tile_at(painter, sx, sz, slevel);
+    tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
     element = painter_push_element(painter);
 
     switch( wall_ab )
@@ -1725,7 +1729,7 @@ painter_add_wall_decor(
     int through_wall_flags,
     int model_height)
 {
-    struct PaintersTile* tile;
+    struct GridContent* tile;
     int element;
 
     if( painter->suppress_slot_registration )
@@ -1738,7 +1742,7 @@ painter_add_wall_decor(
     if( model_height > UINT16_MAX )
         model_height = UINT16_MAX;
 
-    tile = painter_tile_at(painter, sx, sz, slevel);
+    tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
     element = painter_push_element(painter);
 
     switch( wall_ab )
@@ -1778,14 +1782,14 @@ painter_add_ground_decor(
     int slevel,
     int entity)
 {
-    struct PaintersTile* tile;
+    struct GridContent* tile;
     int element;
 
     if( painter->suppress_slot_registration )
         return -1;
 
     painter->static_generation++;
-    tile = painter_tile_at(painter, sx, sz, slevel);
+    tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
     element = painter_push_element(painter);
 
     assert(tile->ground_decor == -1);
@@ -1834,7 +1838,7 @@ painter_add_ground_decor_dynamic_apply(
     int slevel,
     int entity)
 {
-    struct PaintersTile* tile;
+    struct GridContent* tile;
     int element;
     int prev;
 
@@ -1842,7 +1846,7 @@ painter_add_ground_decor_dynamic_apply(
      * around WorldBuilder_ApplyLocChange so the build path does not touch the
      * baked slots; this entry point is the per-frame re-registration that runs
      * afterwards, and its whole job is to claim the slot. */
-    tile = painter_tile_at(painter, sx, sz, slevel);
+    tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
     element = painter_push_element(painter);
 
     prev = tile->ground_decor;
@@ -1867,7 +1871,7 @@ painter_add_ground_object(
     int entity,
     int bottom_middle_top)
 {
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, slevel);
+    struct GridContent* tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
     int element;
 
     painter->static_generation++;

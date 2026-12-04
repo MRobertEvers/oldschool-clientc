@@ -181,7 +181,7 @@ bucket_ctx_free(struct Painter* painter)
 static int
 bucket_neighbour_holds_only_nearer_scenery(
     struct Painter* painter,
-    const struct PaintersTile* other_tile,
+    const struct GridContent* other_tile,
     struct TilePaint* other_paint,
     int camera_sx,
     int camera_sz,
@@ -239,7 +239,7 @@ bucket_neighbour_holds_only_nearer_scenery(
 static inline int
 bucket_reference_gate_blocks(
     struct Painter* painter,
-    const struct PaintersTile* tile,
+    const struct GridCell* tile,
     int neighbour_idx,
     unsigned span_flag)
 {
@@ -261,7 +261,7 @@ bucket_reference_gate_blocks(
 static inline int
 bucket_gate_blocks(
     struct Painter* painter,
-    const struct PaintersTile* tile,
+    const struct GridCell* tile,
     int neighbour_idx,
     unsigned span_flag,
     int camera_sx,
@@ -275,7 +275,7 @@ bucket_gate_blocks(
     if( lateral_gate &&
         bucket_neighbour_holds_only_nearer_scenery(
             painter,
-            &painter->tiles[neighbour_idx],
+            SceneGrid_Content(&painter->grid, neighbour_idx),
             &painter->tile_paints[neighbour_idx],
             camera_sx,
             camera_sz,
@@ -296,8 +296,10 @@ bucket_gate_blocks(
 static inline int
 bucket_far_neighbours_pending(
     struct Painter* painter,
-    const struct PaintersTile* tile,
+    const struct GridCell* tile,
     int tile_idx,
+    int tile_sx,
+    int tile_sz,
     int camera_sx,
     int camera_sz,
     int min_draw_x,
@@ -306,16 +308,16 @@ bucket_far_neighbours_pending(
     int max_draw_z)
 {
     int width = painter->width;
-    if( tile_is_west_inbounds(tile->sx, camera_sx, min_draw_x) &&
+    if( tile_is_west_inbounds(tile_sx, camera_sx, min_draw_x) &&
         bucket_reference_gate_blocks(painter, tile, tile_idx - 1, SPAN_FLAG_WEST) )
         return 1;
-    if( tile_is_east_inbounds(tile->sx, camera_sx, max_draw_x) &&
+    if( tile_is_east_inbounds(tile_sx, camera_sx, max_draw_x) &&
         bucket_reference_gate_blocks(painter, tile, tile_idx + 1, SPAN_FLAG_EAST) )
         return 1;
-    if( tile_is_south_inbounds(tile->sz, camera_sz, min_draw_z) &&
+    if( tile_is_south_inbounds(tile_sz, camera_sz, min_draw_z) &&
         bucket_reference_gate_blocks(painter, tile, tile_idx - width, SPAN_FLAG_SOUTH) )
         return 1;
-    if( tile_is_north_inbounds(tile->sz, camera_sz, max_draw_z) &&
+    if( tile_is_north_inbounds(tile_sz, camera_sz, max_draw_z) &&
         bucket_reference_gate_blocks(painter, tile, tile_idx + width, SPAN_FLAG_NORTH) )
         return 1;
     return 0;
@@ -422,34 +424,35 @@ bucket_emit_tile_features(
     struct Painter* painter,
     struct PaintersElementCommand** cmd_cur_p,
     struct PaintersElementCommand* cmd_end,
-    struct PaintersTile* tile,
+    struct GridCell const* cell,
     int e_tile,
+    int tile_sx,
+    int tile_sz,
     int camera_sx,
     int camera_sz)
 {
-    struct PaintersTile* tiles = painter->tiles;
     struct PaintersElement* elements = painter->elements;
     struct ElementPaint* element_paints = painter->element_paints;
     struct SceneryNode* scenery_pool = painter->scenery_pool;
     struct SceneOccluders* occ = painter->occluders;
     struct PaintersElementCommand* cmd_cur = *cmd_cur_p;
-    int tile_sx = tile->sx;
-    int tile_sz = tile->sz;
-    int occlusion_level = painters_tile_get_mesh_level(tile);
+    /* What the tile holds: the shared empty record (every slot -1) when it
+     * holds nothing, so the tests below read -1s instead of branching. */
+    struct GridContent const* tile = &painter->grid.contents[cell->content];
+    int occlusion_level = painters_tile_get_mesh_level(cell);
     int far_walls = far_wall_flags(camera_sx, camera_sz, tile_sx, tile_sz);
+    int const underpass_idx = painter_tile_underpass_idx(painter, e_tile, cell);
 
-    (void)tiles;
-    if( tile->bridge_tile != -1 )
+    if( underpass_idx != -1 )
     {
-        struct PaintersTile* bridge_underpass_tile = &tiles[tile->bridge_tile];
-        (void)bridge_underpass_tile;
+        struct GridContent const* bridge_underpass_tile = SceneGrid_Content(&painter->grid, underpass_idx);
         if( bridge_underpass_tile->wall_a != -1 )
         {
             struct PaintersElement* element = &elements[bridge_underpass_tile->wall_a];
             assert(element->kind == PNTRELEM_WALL_A);
             bucket_emit_entity(&cmd_cur, cmd_end, element->_wall.entity);
             PAINTER_DBG_WEDGE_PAINT(
-                tile->bridge_tile,
+                underpass_idx,
                 "wall:bridge",
                 (int)element->source_level,
                 element->_wall.entity,
@@ -473,7 +476,7 @@ bucket_emit_tile_features(
             assert(!scenery_is_world_entity(element));
             bucket_emit_entity(&cmd_cur, cmd_end, element->_scenery.entity);
             PAINTER_DBG_WEDGE_PAINT(
-                tile->bridge_tile,
+                underpass_idx,
                 scenery_element >= painter->static_element_count ? "entity:bridge"
                                                                 : "loc:bridge",
                 (int)element->source_level,
@@ -881,7 +884,7 @@ bucket_paint_world(
     int height = painter->height;
     int levels = painter->levels;
     int level_stride = width * height;
-    struct PaintersTile* tiles = painter->tiles;
+    struct GridCell* tiles = painter->grid.cells;
     struct TilePaint* paints = painter->tile_paints;
     struct PaintersElement* elements = painter->elements;
     struct ElementPaint* element_paints = painter->element_paints;
@@ -1066,7 +1069,7 @@ bucket_paint_world(
 
             for( int x = span_lo, ti = row + (span_lo - min_draw_x); x < span_hi; x++, ti++ )
             {
-                struct PaintersTile* t = &tiles[ti];
+                struct GridCell* t = &tiles[ti];
                 struct TilePaint* tp = &paints[ti];
 
                 int tile_visible_gte_level = painters_tile_get_visible_gte_level(t);
@@ -1153,14 +1156,20 @@ bucket_paint_world(
         g_torirs_paint_census.pops++;
         PAINTER_DBG_WEDGE_EVENTF(e_tile, "POP", "step=%d", (int)paints[e_tile].step);
 
-        struct PaintersTile* tile = &tiles[e_tile];
+        struct GridCell* tile = &tiles[e_tile];
         struct TilePaint* tile_paint = &paints[e_tile];
         if( tile_paint->step == PAINT_STEP_DONE )
             continue;
 
-        int tile_sx = tile->sx;
-        int tile_sz = tile->sz;
-        int paintgrid_level = painters_tile_get_paintgrid_level(tile);
+        int tile_sx;
+        int tile_sz;
+        int paintgrid_level;
+        /* The tile's coordinates are its index (scenegrid stores none). */
+        SceneGrid_TileXZ(&painter->grid, e_tile, &tile_sx, &tile_sz, &paintgrid_level);
+        assert(paintgrid_level == painters_tile_get_paintgrid_level(tile));
+        /* What it holds (the shared empty record when nothing): the walk
+         * changes no tile, so this stays good for the whole pop. */
+        struct GridContent const* tile_held = &painter->grid.contents[tile->content];
         /* Occlusion samples ground heights by originalLevel (Client-TS /
          * Square.originalLevel). mesh_level survives bridge push-down;
          * paintgrid_level is the shifted grid slot used for traversal. */
@@ -1237,16 +1246,18 @@ bucket_paint_world(
                           occ, tile_paint, occlusion_level, tile_sx, tile_sz)
                     : 0;
 
-            if( tile->bridge_tile != -1 )
+            int const underpass_idx = painter_tile_underpass_idx(painter, e_tile, tile);
+            if( underpass_idx != -1 )
             {
-                struct PaintersTile* bridge_underpass_tile = &tiles[tile->bridge_tile];
+                /* The underpass is this column's: same x and z. */
+                struct GridCell const* bridge_underpass_tile = &tiles[underpass_idx];
                 /* Reference groundOccluded(0, ...) on the linked underpass square. */
                 if( !(occ &&
                       scene_occluders_ground_tile_hidden(
                           occ,
                           painters_tile_get_mesh_level(bridge_underpass_tile),
-                          bridge_underpass_tile->sx,
-                          bridge_underpass_tile->sz)) )
+                          tile_sx,
+                          tile_sz)) )
                 {
                     unsigned uset = bridge_underpass_tile->terrain_levels;
                     for( int ml = 0; ml < 4; ml++ )
@@ -1255,16 +1266,16 @@ bucket_paint_world(
                             bucket_emit_terrain(
                                 &cmd_cur,
                                 cmd_end,
-                                bridge_underpass_tile->sx,
-                                bridge_underpass_tile->sz,
+                                tile_sx,
+                                tile_sz,
                                 ml,
                                 painter->terrain_element[painter_coord_idx(
                                     painter,
-                                    bridge_underpass_tile->sx,
-                                    bridge_underpass_tile->sz,
+                                    tile_sx,
+                                    tile_sz,
                                     ml)]);
                             PAINTER_DBG_WEDGE_PAINT(
-                                tile->bridge_tile, "floor:bridge", ml, -1, -1);
+                                underpass_idx, "floor:bridge", ml, -1, -1);
                         }
                 }
 
@@ -1273,7 +1284,7 @@ bucket_paint_world(
             {
                 /* Every mesh this tile owns, ascending, so a VisBelow mesh
                  * moved down from above lands on top of the one below it.
-                 * See PaintersTile::terrain_levels. */
+                 * See PaintersTileView::terrain_levels. */
                 unsigned set = tile->terrain_levels;
                 for( int ml = 0; ml < 4; ml++ )
                     if( set & (1u << ml) )
@@ -1310,7 +1321,7 @@ bucket_paint_world(
              * (world3d order). Emitted at the release site below. */
             if( !tile_paint->seam_relaxed )
                 bucket_emit_tile_features(
-                    painter, &cmd_cur, cmd_end, tile, e_tile, camera_sx, camera_sz);
+                    painter, &cmd_cur, cmd_end, tile, e_tile, tile_sx, tile_sz, camera_sx, camera_sz);
 
 
             tile_paint->step = PAINT_STEP_GROUND;
@@ -1383,8 +1394,8 @@ bucket_paint_world(
         if( tile_paint->seam_relaxed )
         {
             if( bucket_far_neighbours_pending(
-                    painter, tile, e_tile, camera_sx, camera_sz, min_draw_x, max_draw_x,
-                    min_draw_z, max_draw_z) )
+                    painter, tile, e_tile, tile_sx, tile_sz, camera_sx, camera_sz, min_draw_x,
+                    max_draw_x, min_draw_z, max_draw_z) )
             {
                 BUCKET_STALL_COUNT(stall_gate_rejects);
                 continue;
@@ -1394,16 +1405,16 @@ bucket_paint_world(
              * and objects the relaxed ground pass deferred, then fall through
              * to scenery — the order world3d's front pass produces. */
             bucket_emit_tile_features(
-                painter, &cmd_cur, cmd_end, tile, e_tile, camera_sx, camera_sz);
+                painter, &cmd_cur, cmd_end, tile, e_tile, tile_sx, tile_sz, camera_sx, camera_sz);
         }
 
         /* Reference emission order (class112.java:1030-1058 + method3971),
          * paid ONCE per tile per paint: the chain is relinked farthest-corner
          * first here, so every pop's ready subset — collected below in chain
          * order — is already sorted. */
-        scenery_chain_sort_once(painter, tile, tile_paint, camera_sx, camera_sz);
+        scenery_chain_sort_once(painter, tile_held->scenery_head, tile_paint, camera_sx, camera_sz);
 
-        for( int32_t sn = tile->scenery_head; sn != -1; sn = scenery_pool[sn].next )
+        for( int32_t sn = tile_held->scenery_head; sn != -1; sn = scenery_pool[sn].next )
         {
             int si = scenery_pool[sn].element_idx;
             struct ElementPaint* ep = &element_paints[si];
@@ -1565,7 +1576,7 @@ bucket_paint_world(
             continue;
 
         /* Elevated ground items (RAISED) before near walls — Client-TS parity. */
-        for( int32_t sn = tile->scenery_head; sn != -1; sn = scenery_pool[sn].next )
+        for( int32_t sn = tile_held->scenery_head; sn != -1; sn = scenery_pool[sn].next )
         {
             int si = scenery_pool[sn].element_idx;
             struct ElementPaint* ep = &element_paints[si];
@@ -1584,9 +1595,9 @@ bucket_paint_world(
         {
             struct SceneOccluders* occ = painter->occluders;
             int decor_hidden = 0;
-            if( tile->wall_decor_a != -1 )
+            if( tile_held->wall_decor_a != -1 )
             {
-                struct PaintersElement* decor_el = &elements[tile->wall_decor_a];
+                struct PaintersElement* decor_el = &elements[tile_held->wall_decor_a];
                 decor_hidden =
                     occ &&
                     scene_occluders_column_hidden(
@@ -1597,9 +1608,9 @@ bucket_paint_world(
                         decor_el->_wall_decor.model_height);
             }
 
-            if( tile->wall_decor_a != -1 )
+            if( tile_held->wall_decor_a != -1 )
             {
-                struct PaintersElement* element = &elements[tile->wall_decor_a];
+                struct PaintersElement* element = &elements[tile_held->wall_decor_a];
                 assert(element->kind == PNTRELEM_WALL_DECOR);
 
                 if( element->_wall_decor._bf_through_wall_flags != 0 )
@@ -1624,19 +1635,19 @@ bucket_paint_world(
                             bucket_emit_entity(&cmd_cur, cmd_end, element->_wall_decor.entity);
                             PAINTER_DBG_WEDGE_PAINT(
                                 e_tile, "decor_back", (int)element->source_level,
-                                element->_wall_decor.entity, tile->wall_decor_a);
+                                element->_wall_decor.entity, tile_held->wall_decor_a);
                         }
                     }
-                    else if( tile->wall_decor_b != -1 )
+                    else if( tile_held->wall_decor_b != -1 )
                     {
-                        element = &elements[tile->wall_decor_b];
+                        element = &elements[tile_held->wall_decor_b];
                         assert(element->kind == PNTRELEM_WALL_DECOR);
                         if( !decor_hidden )
                         {
                             bucket_emit_entity(&cmd_cur, cmd_end, element->_wall_decor.entity);
                             PAINTER_DBG_WEDGE_PAINT(
                                 e_tile, "decor_back_alt", (int)element->source_level,
-                                element->_wall_decor.entity, tile->wall_decor_b);
+                                element->_wall_decor.entity, tile_held->wall_decor_b);
                         }
                     }
                 }
@@ -1647,14 +1658,14 @@ bucket_paint_world(
                         bucket_emit_entity(&cmd_cur, cmd_end, element->_wall_decor.entity);
                         PAINTER_DBG_WEDGE_PAINT(
                             e_tile, "decor_back", (int)element->source_level,
-                            element->_wall_decor.entity, tile->wall_decor_a);
+                            element->_wall_decor.entity, tile_held->wall_decor_a);
                     }
                 }
             }
 
-            if( tile->wall_a != -1 )
+            if( tile_held->wall_a != -1 )
             {
-                struct PaintersElement* element = &elements[tile->wall_a];
+                struct PaintersElement* element = &elements[tile_held->wall_a];
                 assert(element->kind == PNTRELEM_WALL_A);
                 if( (element->_wall.side & tile_paint->near_wall_flags) != 0 &&
                     !(occ && scene_occluders_wall_hidden(
@@ -1663,13 +1674,13 @@ bucket_paint_world(
                     bucket_emit_entity(&cmd_cur, cmd_end, element->_wall.entity);
                     PAINTER_DBG_WEDGE_PAINT(
                         e_tile, "wall_back_a", (int)element->source_level, element->_wall.entity,
-                        tile->wall_a);
+                        tile_held->wall_a);
                 }
             }
 
-            if( tile->wall_b != -1 )
+            if( tile_held->wall_b != -1 )
             {
-                struct PaintersElement* element = &elements[tile->wall_b];
+                struct PaintersElement* element = &elements[tile_held->wall_b];
                 assert(element->kind == PNTRELEM_WALL_B);
                 if( (element->_wall.side & tile_paint->near_wall_flags) != 0 &&
                     !(occ && scene_occluders_wall_hidden(
@@ -1678,7 +1689,7 @@ bucket_paint_world(
                     bucket_emit_entity(&cmd_cur, cmd_end, element->_wall.entity);
                     PAINTER_DBG_WEDGE_PAINT(
                         e_tile, "wall_back_b", (int)element->source_level, element->_wall.entity,
-                        tile->wall_b);
+                        tile_held->wall_b);
                 }
             }
         }
@@ -1982,7 +1993,8 @@ painter_collect_visible_depth(
             for( int sx = min_draw_x; sx < max_draw_x; sx++ )
             {
                 int tile_index = sx + sz * width + s * level_stride;
-                struct PaintersTile* tile = &painter->tiles[tile_index];
+                struct GridCell* tile = &painter->grid.cells[tile_index];
+                struct GridContent const* tile_held = SceneGrid_Content(&painter->grid, tile_index);
                 struct TilePaint* tile_paint = &painter->tile_paints[tile_index];
                 struct SceneOccluders* occ = painter->occluders;
                 int occlusion_level;
@@ -2005,15 +2017,18 @@ painter_collect_visible_depth(
                               occ, tile_paint, occlusion_level, sx, sz)
                         : 0;
 
-                if( tile->bridge_tile != -1 )
+                int const underpass_idx = painter_tile_underpass_idx(painter, tile_index, tile);
+                if( underpass_idx != -1 )
                 {
-                    struct PaintersTile* underpass = &painter->tiles[tile->bridge_tile];
+                    /* The underpass is this column's: same sx and sz. */
+                    struct GridCell const* underpass = &painter->grid.cells[underpass_idx];
+                    struct GridContent const* underpass_held = SceneGrid_Content(&painter->grid, underpass_idx);
                     int under_level = painters_tile_get_mesh_level(underpass);
                     if( !(occ && scene_occluders_ground_tile_hidden(
                                       occ,
                                       under_level,
-                                      underpass->sx,
-                                      underpass->sz)) )
+                                      sx,
+                                      sz)) )
                     {
                         unsigned terrain = underpass->terrain_levels;
                         for( int ml = 0; ml < 4; ml++ )
@@ -2021,20 +2036,20 @@ painter_collect_visible_depth(
                                 bucket_emit_terrain(
                                     &cmd_cur,
                                     cmd_end,
-                                    underpass->sx,
-                                    underpass->sz,
+                                    sx,
+                                    sz,
                                     ml,
                                     painter->terrain_element[painter_coord_idx(
-                                        painter, underpass->sx, underpass->sz, ml)]);
+                                        painter, sx, sz, ml)]);
                     }
-                    if( underpass->wall_a >= 0 )
+                    if( underpass_held->wall_a >= 0 )
                     {
                         struct PaintersElement* element =
-                            &painter->elements[underpass->wall_a];
+                            &painter->elements[underpass_held->wall_a];
                         if( element->kind == PNTRELEM_WALL_A )
                             bucket_emit_entity(&cmd_cur, cmd_end, element->_wall.entity);
                     }
-                    for( int32_t node = underpass->scenery_head; node != -1;
+                    for( int32_t node = underpass_held->scenery_head; node != -1;
                          node = painter->scenery_pool[node].next )
                         painter_depth_emit_scenery(
                             painter,
@@ -2071,9 +2086,9 @@ painter_collect_visible_depth(
                         }
                 }
 
-                if( tile->wall_a >= 0 )
+                if( tile_held->wall_a >= 0 )
                 {
-                    struct PaintersElement* element = &painter->elements[tile->wall_a];
+                    struct PaintersElement* element = &painter->elements[tile_held->wall_a];
                     if( element->kind == PNTRELEM_WALL_A &&
                         !(occ && scene_occluders_wall_hidden(
                                      occ,
@@ -2083,9 +2098,9 @@ painter_collect_visible_depth(
                                      element->_wall.side)) )
                         bucket_emit_entity(&cmd_cur, cmd_end, element->_wall.entity);
                 }
-                if( tile->wall_b >= 0 )
+                if( tile_held->wall_b >= 0 )
                 {
-                    struct PaintersElement* element = &painter->elements[tile->wall_b];
+                    struct PaintersElement* element = &painter->elements[tile_held->wall_b];
                     if( element->kind == PNTRELEM_WALL_B &&
                         !(occ && scene_occluders_wall_hidden(
                                      occ,
@@ -2095,10 +2110,10 @@ painter_collect_visible_depth(
                                      element->_wall.side)) )
                         bucket_emit_entity(&cmd_cur, cmd_end, element->_wall.entity);
                 }
-                if( tile->ground_decor >= 0 && painter_ground_decor_enabled() )
+                if( tile_held->ground_decor >= 0 && painter_ground_decor_enabled() )
                 {
                     struct PaintersElement* element =
-                        &painter->elements[tile->ground_decor];
+                        &painter->elements[tile_held->ground_decor];
                     if( element->kind == PNTRELEM_GROUND_DECOR &&
                         !(occ && scene_occluders_column_hidden(
                                      occ,
@@ -2111,10 +2126,10 @@ painter_collect_visible_depth(
                             cmd_end,
                             element->_ground_decor.entity);
                 }
-                if( tile->ground_object_bottom >= 0 )
+                if( tile_held->ground_object_bottom >= 0 )
                 {
                     struct PaintersElement* element =
-                        &painter->elements[tile->ground_object_bottom];
+                        &painter->elements[tile_held->ground_object_bottom];
                     if( element->kind == PNTRELEM_GROUND_OBJECT &&
                         !(occ && scene_occluders_column_hidden(
                                      occ,
@@ -2127,14 +2142,14 @@ painter_collect_visible_depth(
                             cmd_end,
                             element->_ground_object.entity);
                 }
-                if( tile->wall_decor_a >= 0 )
+                if( tile_held->wall_decor_a >= 0 )
                 {
-                    int decor_index = tile->wall_decor_a;
+                    int decor_index = tile_held->wall_decor_a;
                     struct PaintersElement* element =
                         &painter->elements[decor_index];
                     if( element->kind == PNTRELEM_WALL_DECOR &&
                         element->_wall_decor._bf_through_wall_flags != 0 &&
-                        tile->wall_decor_b >= 0 )
+                        tile_held->wall_decor_b >= 0 )
                     {
                         int x_diff = (int)element->sx - camera_sx;
                         int z_diff = (int)element->sz - camera_sz;
@@ -2148,7 +2163,7 @@ painter_collect_visible_depth(
                             z_near = -z_near;
                         if( z_near >= x_near )
                         {
-                            decor_index = tile->wall_decor_b;
+                            decor_index = tile_held->wall_decor_b;
                             element = &painter->elements[decor_index];
                         }
                     }
@@ -2166,7 +2181,7 @@ painter_collect_visible_depth(
                             element->_wall_decor.entity);
                 }
 
-                for( int32_t node = tile->scenery_head; node != -1;
+                for( int32_t node = tile_held->scenery_head; node != -1;
                      node = painter->scenery_pool[node].next )
                     painter_depth_emit_scenery(
                         painter,

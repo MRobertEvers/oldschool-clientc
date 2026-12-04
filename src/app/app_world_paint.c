@@ -665,7 +665,7 @@ app_world_paint(struct App* app)
      *             moves a mesh onto another level's pass)
      *   elem      the terrain element id, or -1 when the tile has no geometry
      *             at all; a -1 row can carry any flag and still draw nothing
-     *   set       PaintersTile::terrain_levels, the meshes this level emits
+     *   set       PaintersTileView::terrain_levels, the meshes this level emits
      *   order     the command-buffer index the mesh landed at, or "-" when it
      *             was never emitted
      *

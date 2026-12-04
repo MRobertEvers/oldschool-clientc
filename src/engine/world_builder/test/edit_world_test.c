@@ -522,9 +522,10 @@ check_painter_refs(
         for( int z = 0; z < p->height; z++ )
             for( int x = 0; x < p->width; x++ )
             {
-                const struct PaintersTile* tile = painter_tile_at(p, x, z, g);
-                const int16_t singles[5] = { tile->wall_a, tile->wall_b, tile->wall_decor_a, tile->wall_decor_b,
-                    tile->ground_decor };
+                struct PaintersTileView tile;
+                painter_tile_view(p, x, z, g, &tile);
+                const int16_t singles[5] = { (int16_t)tile.wall_a, (int16_t)tile.wall_b, (int16_t)tile.wall_decor_a,
+                    (int16_t)tile.wall_decor_b, (int16_t)tile.ground_decor };
                 static const char* const k_slot[5] = { "wall_a", "wall_b", "wall_decor_a", "wall_decor_b",
                     "ground_decor" };
                 for( int s = 0; s < 5; s++ )
@@ -539,7 +540,7 @@ check_painter_refs(
                                      : el->_ground_decor.entity;
                     painter_ref_check(t->world, el, entity, x, z, g, k_slot[s], &bad);
                 }
-                for( int32_t n = tile->scenery_head; n != -1; n = p->scenery_pool[n].next )
+                for( int32_t n = tile.scenery_head; n != -1; n = p->scenery_pool[n].next )
                 {
                     const struct PaintersElement* el = &p->elements[p->scenery_pool[n].element_idx];
                     if( p->scenery_pool[n].element_idx >= p->static_element_count || el->kind != PNTRELEM_SCENERY
@@ -617,11 +618,13 @@ compare_worlds(
                     mm_bad++;
                 if( a->builder->paint->painter && b->builder->paint->painter && l < painter_max_levels(a->builder->paint->painter) )
                 {
-                    struct PaintersTile* pa = painter_tile_at(a->builder->paint->painter, x, z, l);
-                    struct PaintersTile* pb = painter_tile_at(b->builder->paint->painter, x, z, l);
+                    struct PaintersTileView pa;
+                    struct PaintersTileView pb;
+                    painter_tile_view(a->builder->paint->painter, x, z, l, &pa);
+                    painter_tile_view(b->builder->paint->painter, x, z, l, &pb);
                     if( painter_tile_get_terrain_levels(a->builder->paint->painter, x, z, l) !=
                             painter_tile_get_terrain_levels(b->builder->paint->painter, x, z, l) ||
-                        painters_tile_get_visible_gte_level(pa) != painters_tile_get_visible_gte_level(pb) )
+                        pa.visible_gte_level != pb.visible_gte_level )
                         paint_bad++;
                 }
             }

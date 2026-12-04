@@ -233,12 +233,12 @@ test_reset_restores_a_displaced_static_decor(void)
 
     painter_add_ground_decor(p, 4, 4, 0, baked);
     painter_mark_static_count(p);
-    baked_slot = painter_tile_at(p, 4, 4, 0)->ground_decor;
+    baked_slot = painters_test_tile(p, 4, 4, 0).ground_decor;
     expect(baked_slot >= 0, "the baked decor owns the slot");
 
     painter_reset_to_static(p);
     painter_add_ground_decor_dynamic(p, 4, 4, 0, spawned);
-    expect(painter_tile_at(p, 4, 4, 0)->ground_decor != baked_slot,
+    expect(painters_test_tile(p, 4, 4, 0).ground_decor != baked_slot,
            "the spawn takes the slot for the frame");
 
     painter_paint_bucket(p, buf, 0, 0, 0);
@@ -247,7 +247,7 @@ test_reset_restores_a_displaced_static_decor(void)
 
     /* Next frame. */
     painter_reset_to_static(p);
-    expect(painter_tile_at(p, 4, 4, 0)->ground_decor == baked_slot,
+    expect(painters_test_tile(p, 4, 4, 0).ground_decor == baked_slot,
            "the reset hands the slot back to the baked decor");
 
     buf->command_count = 0;
@@ -280,14 +280,14 @@ test_reset_unwinds_a_chain_newest_first(void)
 
     painter_add_ground_decor(p, 6, 6, 0, baked);
     painter_mark_static_count(p);
-    baked_slot = painter_tile_at(p, 6, 6, 0)->ground_decor;
+    baked_slot = painters_test_tile(p, 6, 6, 0).ground_decor;
 
     painter_reset_to_static(p);
     painter_add_ground_decor_dynamic(p, 6, 6, 0, 811);
     painter_add_ground_decor_dynamic(p, 6, 6, 0, 812);
     painter_reset_to_static(p);
 
-    expect(painter_tile_at(p, 6, 6, 0)->ground_decor == baked_slot,
+    expect(painters_test_tile(p, 6, 6, 0).ground_decor == baked_slot,
            "the tile is back on the baked slot, not on the first dynamic one");
 
     painter_free(p);
@@ -309,10 +309,10 @@ test_reset_clears_a_slot_that_was_empty(void)
     painter_reset_to_static(p);
 
     painter_add_ground_decor_dynamic(p, 7, 7, 0, 820);
-    expect(painter_tile_at(p, 7, 7, 0)->ground_decor >= 0, "the spawn took the slot");
+    expect(painters_test_tile(p, 7, 7, 0).ground_decor >= 0, "the spawn took the slot");
 
     painter_reset_to_static(p);
-    expect(painter_tile_at(p, 7, 7, 0)->ground_decor == -1,
+    expect(painters_test_tile(p, 7, 7, 0).ground_decor == -1,
            "and the reset leaves it empty, not naming a truncated element");
 
     painter_free(p);
@@ -344,11 +344,11 @@ test_release_decor_gives_back_baked_slots(void)
 
     painter_release_decor(p, 8, 8, 0, wall_decor);
     painter_release_decor(p, 8, 8, 0, floor_decor);
-    expect(painter_tile_at(p, 8, 8, 0)->wall_decor_a == -1, "the wall decor slot is free");
-    expect(painter_tile_at(p, 8, 8, 0)->ground_decor >= 0, "the spawn keeps the floor slot for the frame");
+    expect(painters_test_tile(p, 8, 8, 0).wall_decor_a == -1, "the wall decor slot is free");
+    expect(painters_test_tile(p, 8, 8, 0).ground_decor >= 0, "the spawn keeps the floor slot for the frame");
 
     painter_reset_to_static(p);
-    expect(painter_tile_at(p, 8, 8, 0)->ground_decor == -1,
+    expect(painters_test_tile(p, 8, 8, 0).ground_decor == -1,
            "and the reset leaves it empty, not on the released baked decor");
     painter_paint_bucket(p, buf, 0, 0, 0);
     expect(entity_emits(buf, wall_decor, NULL) == 0 && entity_emits(buf, floor_decor, NULL) == 0,

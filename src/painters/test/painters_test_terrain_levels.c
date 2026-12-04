@@ -160,21 +160,15 @@ apply_link_below_for_column(
     int sx,
     int sz)
 {
-    struct PaintersTile parked = *painter_tile_at(painter, sx, sz, 0);
     int level;
 
-    for( level = 0; level < LEVELS - 1; level++ )
-        painter_tile_copyto(painter, sx, sz, level + 1, sx, sz, level);
-
-    *painter_tile_at(painter, sx, sz, 3) = parked;
-    painters_tile_set_paintgrid_level(painter_tile_at(painter, sx, sz, 3), 3);
-    painter_tile_set_bridge(painter, sx, sz, 0, sx, sz, 3);
+    painter_tile_push_down_column(painter, sx, sz);
 
     /*
      * The draw-level pass is part of the same LINK_BELOW handling and must not
-     * be left out: `painter_tile_copyto` deliberately does NOT move
-     * visible_gte_level, so without this the pushed-down deck keeps the source
-     * level's value and a level-0 mask hides the tile it just became. The
+     * be left out: `painter_tile_push_down_column` carries each tile's
+     * visible_gte_level with it unchanged, so without this the pushed-down deck
+     * keeps the source level's value and a level-0 mask hides the tile it just became. The
      * builder recomputes it for every grid level from the SOURCE level's
      * settings — `src = g < 3 ? g + 1 : 0` under a bridge — which is what puts
      * the deck at draw level 0.
@@ -194,7 +188,7 @@ apply_link_below_for_column(
  * Both references move the whole tile record rather than its parts —
  * Client-TS `World.pushDown` reassigns the `Square` objects (which own
  * groundDecor, walls, locs and ground), and `class112.method3884` relinks the
- * per-tile arrays wholesale. Ours is `painter_tile_copyto`, which copies the
+ * per-tile arrays wholesale. Ours is `painter_tile_push_down_column`, which moves the
  * struct. A decor left behind on the level it came from would be drawn at the
  * wrong depth, or under a mask that hides it entirely — the same class of
  * defect VIS_BELOW had. 45,536 ground-decor locs sit on LINK_BELOW columns in
@@ -214,9 +208,9 @@ test_link_below_carries_ground_decor(void)
     painter_add_ground_decor(p, 4, 4, 1, deck_entity);
     apply_link_below_for_column(p, 4, 4);
 
-    expect(painter_tile_at(p, 4, 4, 0)->ground_decor >= 0,
+    expect(painters_test_tile(p, 4, 4, 0).ground_decor >= 0,
            "grid level 0 now holds a ground decor");
-    expect(painter_tile_at(p, 4, 4, 1)->ground_decor < 0,
+    expect(painters_test_tile(p, 4, 4, 1).ground_decor < 0,
            "and cache level 1's slot no longer does");
 
     /* And it reaches the command stream: the deck is what the player walks on,
@@ -376,7 +370,6 @@ test_ready_batch_sorts_by_far_corner(void)
     /* All three share tile (4,4): the wall covers it, the 1x1s sit on it. */
     int wall = painter_add_normal_scenery_ex(p, 2, 4, 0, 910, 3, 4, 0, 0); /* far corner z=7 */
     int near_1x1 = painter_add_normal_scenery_ex(p, 4, 4, 0, 911, 1, 1, 0, 0);
-    struct PaintersTile* tile = painter_tile_at(p, 4, 4, 0);
     struct TilePaint tp = { 0 };
     int order[3];
     int count = 0;
@@ -385,14 +378,14 @@ test_ready_batch_sorts_by_far_corner(void)
 
     printf("the chain sorts farthest-corner-first, once per paint, spans riding along\n");
 
-    for( int32_t sn = tile->scenery_head; sn != -1; sn = p->scenery_pool[sn].next )
+    for( int32_t sn = painters_test_tile(p, 4, 4, 0).scenery_head; sn != -1; sn = p->scenery_pool[sn].next )
         if( p->scenery_pool[sn].element_idx == wall )
             span_of_wall_before = p->scenery_pool[sn].span;
 
     /* Camera (4,1): keys — wall max(4-2,4-4)+max(1-4,7-1)=2+6=8;
      * near_1x1 0+3=3. Wall must come first. */
-    scenery_chain_sort_once(p, tile, &tp, 4, 1);
-    for( int32_t sn = tile->scenery_head; sn != -1 && count < 3;
+    scenery_chain_sort_once(p, painters_test_tile(p, 4, 4, 0).scenery_head, &tp, 4, 1);
+    for( int32_t sn = painters_test_tile(p, 4, 4, 0).scenery_head; sn != -1 && count < 3;
          sn = p->scenery_pool[sn].next )
     {
         order[count++] = p->scenery_pool[sn].element_idx;
@@ -407,14 +400,14 @@ test_ready_batch_sorts_by_far_corner(void)
     /* Idempotence: reverse the chain payloads by hand, call again — the latch
      * must make it a no-op. */
     {
-        int32_t head = tile->scenery_head;
+        int32_t head = painters_test_tile(p, 4, 4, 0).scenery_head;
         int16_t e0 = p->scenery_pool[head].element_idx;
         p->scenery_pool[head].element_idx =
             p->scenery_pool[p->scenery_pool[head].next].element_idx;
         p->scenery_pool[p->scenery_pool[head].next].element_idx = e0;
     }
-    scenery_chain_sort_once(p, tile, &tp, 4, 1);
-    expect((int)p->scenery_pool[tile->scenery_head].element_idx == near_1x1,
+    scenery_chain_sort_once(p, painters_test_tile(p, 4, 4, 0).scenery_head, &tp, 4, 1);
+    expect((int)p->scenery_pool[painters_test_tile(p, 4, 4, 0).scenery_head].element_idx == near_1x1,
            "second call is a no-op — no re-sort within one paint");
 
     painter_free(p);

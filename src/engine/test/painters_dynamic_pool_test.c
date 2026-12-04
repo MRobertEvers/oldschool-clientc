@@ -129,11 +129,11 @@ buffers_equal(
 static int
 chain_length_bounded(
     struct Painter* p,
-    struct PaintersTile* tile,
+    int32_t head,
     int limit)
 {
     int n = 0;
-    for( int32_t sn = tile->scenery_head; sn != -1; sn = p->scenery_pool[sn].next )
+    for( int32_t sn = head; sn != -1; sn = p->scenery_pool[sn].next )
         if( ++n > limit )
             return -1; /* a cycle */
     return n;
@@ -144,7 +144,6 @@ test_permuted_chain_survives_reset(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
     painters_test_bind_planes(p, SCENE);
-    struct PaintersTile* tile;
     int high_water;
     int static_element;
     int32_t static_node;
@@ -158,8 +157,7 @@ test_permuted_chain_survives_reset(void)
     static_element = painter_add_normal_scenery(p, 5, 5, 0, 100, 1, 1, 100);
     painter_mark_static_count(p);
     high_water = p->static_scenery_pool_count;
-    tile = painter_tile_at(p, 5, 5, 0);
-    static_node = tile->scenery_head;
+    static_node = painters_test_tile(p, 5, 5, 0).scenery_head;
     expect(static_node != -1 && static_node < high_water, "the static loc sits in a static node");
 
     /* A dynamic on the same tile appends a node above the high-water... */
@@ -181,18 +179,18 @@ test_permuted_chain_survives_reset(void)
 
     painter_reset_to_static(p);
     expect(p->scenery_pool_count == high_water, "the reset truncated the pool to the high-water");
-    length = chain_length_bounded(p, tile, 8);
+    length = chain_length_bounded(p, painters_test_tile(p, 5, 5, 0).scenery_head, 8);
     expect(length == 1, "the tile keeps exactly one node");
-    expect(tile->scenery_head == static_node, "and it is the static node");
+    expect(painters_test_tile(p, 5, 5, 0).scenery_head == static_node, "and it is the static node");
     expect(
-        tile->scenery_head != -1 &&
-            p->scenery_pool[tile->scenery_head].element_idx == static_element,
+        painters_test_tile(p, 5, 5, 0).scenery_head != -1 &&
+            p->scenery_pool[painters_test_tile(p, 5, 5, 0).scenery_head].element_idx == static_element,
         "holding the static loc's payload");
 
     /* The next cycle's dynamic reuses the truncated index: without the fix
      * the stale link makes the chain a cycle right here. */
     painter_add_normal_scenery(p, 5, 5, 0, 1000, 1, 1, 200);
-    length = chain_length_bounded(p, tile, 8);
+    length = chain_length_bounded(p, painters_test_tile(p, 5, 5, 0).scenery_head, 8);
     expect(length == 2, "re-adding the dynamic gives a two-node chain, not a cycle");
     /* A cyclic chain would hang the reset itself (tile_recalculate_spans
      * walks it), so the second reset runs only on a chain that terminates:
@@ -200,7 +198,7 @@ test_permuted_chain_survives_reset(void)
     if( length == 2 )
     {
         painter_reset_to_static(p);
-        length = chain_length_bounded(p, tile, 8);
+        length = chain_length_bounded(p, painters_test_tile(p, 5, 5, 0).scenery_head, 8);
         expect(length == 1, "and the second reset is clean too");
     }
 
@@ -212,7 +210,6 @@ test_static_release_after_payload_permutation(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
     painters_test_bind_planes(p, SCENE);
-    struct PaintersTile* tile;
     int high_water;
     int dynamic_element;
     int32_t static_node;
@@ -225,8 +222,7 @@ test_static_release_after_payload_permutation(void)
     painter_add_normal_scenery(p, 5, 5, 0, 100, 1, 1, 100);
     painter_mark_static_count(p);
     high_water = p->static_scenery_pool_count;
-    tile = painter_tile_at(p, 5, 5, 0);
-    static_node = tile->scenery_head;
+    static_node = painters_test_tile(p, 5, 5, 0).scenery_head;
     dynamic_element = painter_add_normal_scenery(p, 5, 5, 0, 1000, 1, 1, 200);
     dynamic_node = p->scenery_pool[static_node].next;
 
@@ -242,13 +238,13 @@ test_static_release_after_payload_permutation(void)
 
     painter_release_scenery(p, 5, 5, 0, 100);
     expect(
-        tile->scenery_head == static_node &&
+        painters_test_tile(p, 5, 5, 0).scenery_head == static_node &&
             p->scenery_pool[static_node].element_idx == dynamic_element &&
             p->scenery_pool[static_node].next == -1,
         "releasing the static payload removes its above-high-water node");
 
     painter_reset_to_static(p);
-    expect(tile->scenery_head == -1, "reset unlinks the stranded dynamic payload");
+    expect(painters_test_tile(p, 5, 5, 0).scenery_head == -1, "reset unlinks the stranded dynamic payload");
     expect(
         p->scenery_pool_count == high_water,
         "reset restores the pool high-water without reading before its allocation");
@@ -274,7 +270,6 @@ test_dynamic_release_after_payload_permutation(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
     painters_test_bind_planes(p, SCENE);
-    struct PaintersTile* tile;
     int high_water;
     int static_element;
     int32_t static_node;
@@ -288,8 +283,7 @@ test_dynamic_release_after_payload_permutation(void)
     static_element = painter_add_normal_scenery(p, 5, 5, 0, 100, 1, 1, 100);
     painter_mark_static_count(p);
     high_water = p->static_scenery_pool_count;
-    tile = painter_tile_at(p, 5, 5, 0);
-    static_node = tile->scenery_head;
+    static_node = painters_test_tile(p, 5, 5, 0).scenery_head;
     painter_add_normal_scenery(p, 5, 5, 0, 1000, 1, 1, 200);
     dynamic_node = p->scenery_pool[static_node].next;
     expect(dynamic_node >= high_water, "the runtime loc's node is above the high-water");
@@ -306,27 +300,27 @@ test_dynamic_release_after_payload_permutation(void)
 
     /* The loc change releases the runtime loc's scene id (entity 1000). */
     painter_release_scenery(p, 5, 5, 0, 1000);
-    length = chain_length_bounded(p, tile, 8);
+    length = chain_length_bounded(p, painters_test_tile(p, 5, 5, 0).scenery_head, 8);
     expect(length == 1, "the release leaves one node on the tile");
-    expect(tile->scenery_head == static_node, "and it is the static node, not the appended one");
+    expect(painters_test_tile(p, 5, 5, 0).scenery_head == static_node, "and it is the static node, not the appended one");
     expect(
-        tile->scenery_head != -1 &&
-            p->scenery_pool[tile->scenery_head].element_idx == static_element,
+        painters_test_tile(p, 5, 5, 0).scenery_head != -1 &&
+            p->scenery_pool[painters_test_tile(p, 5, 5, 0).scenery_head].element_idx == static_element,
         "holding the static loc's payload");
 
     painter_reset_to_static(p);
-    length = chain_length_bounded(p, tile, 8);
-    expect(length == 1 && tile->scenery_head == static_node, "the reset keeps the static node");
+    length = chain_length_bounded(p, painters_test_tile(p, 5, 5, 0).scenery_head, 8);
+    expect(length == 1 && painters_test_tile(p, 5, 5, 0).scenery_head == static_node, "the reset keeps the static node");
 
     /* The next cycle re-registers a dynamic: the truncated index is handed
      * out again, and a stale link to it would close the chain on itself. */
     painter_add_normal_scenery(p, 5, 5, 0, 1001, 1, 1, 200);
-    length = chain_length_bounded(p, tile, 8);
+    length = chain_length_bounded(p, painters_test_tile(p, 5, 5, 0).scenery_head, 8);
     expect(length == 2, "the next cycle's dynamic gives a two-node chain, not a cycle");
     if( length == 2 )
     {
         painter_reset_to_static(p);
-        length = chain_length_bounded(p, tile, 8);
+        length = chain_length_bounded(p, painters_test_tile(p, 5, 5, 0).scenery_head, 8);
         expect(length == 1, "and the reset after it is clean");
     }
 

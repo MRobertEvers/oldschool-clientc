@@ -4,6 +4,7 @@
 /* Internal types and layout for the painters translation unit (painters.c + painters_*.u.c). */
 
 #include "painters.h"
+#include "scenegrid.h"
 #include "scene_occluders.h"
 
 #include <assert.h>
@@ -163,9 +164,11 @@ struct Painter
      *  via the per-frame painter_add_normal_scenery pass (world_cycle) instead. */
     int suppress_slot_registration;
 
-    struct PaintersTile* tiles;
+    /* The per-tile store: a cell for every tile, a record for the tiles that
+     * hold something (painters/scenegrid.h). */
+    struct SceneGrid grid;
     struct TilePaint* tile_paints;
-    int tile_count;
+    /* grid.tile_count, the bound every per-tile scratch is sized by. */
     int tile_capacity;
 
     struct SceneryNode* scenery_pool;
@@ -226,6 +229,26 @@ struct Painter
      *  Rebuilt per frame; entry 0 is never active (view 0 is the root). */
     struct PainterWorldEntityView world_entity_views[PAINTER_MAX_WORLD_VIEWS];
 };
+
+/** The tile `idx` (its cell `cell`) draws first as its bridge underpass, or
+ * -1: the same column, at the level its flags name
+ * (painter_tile_push_down_column). */
+static inline int
+painter_tile_underpass_idx(
+    struct Painter const* painter,
+    int idx,
+    struct GridCell const* cell)
+{
+    uint16_t const flags = painters_tile_get_flags(cell);
+    int const plane = painter->width * painter->height;
+
+    if( (flags & PAINTERS_TILE_FLAG_HAS_UNDERPASS) == 0 )
+        return -1;
+    return idx +
+           ((int)((flags & PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_MASK) >> PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_SHIFT) -
+            (int)painters_tile_get_paintgrid_level(cell)) *
+               plane;
+}
 
 /**
  * Bridge tiles are drawn via bridge_tile, not the normal level iteration. Otherwise a tile is
@@ -418,7 +441,7 @@ scenery_centre_dist_sq(
 static inline void
 scenery_chain_sort_once(
     struct Painter* painter,
-    struct PaintersTile* tile,
+    int32_t scenery_head,
     struct TilePaint* tile_paint,
     int camera_sx,
     int camera_sz)
@@ -436,7 +459,7 @@ scenery_chain_sort_once(
         return;
     tile_paint->scenery_sorted = 1;
 
-    for( int32_t sn = tile->scenery_head; sn != -1 && count < SCENERY_SORT_BATCH_MAX;
+    for( int32_t sn = scenery_head; sn != -1 && count < SCENERY_SORT_BATCH_MAX;
          sn = painter->scenery_pool[sn].next )
     {
         struct SceneryNode const* node = &painter->scenery_pool[sn];

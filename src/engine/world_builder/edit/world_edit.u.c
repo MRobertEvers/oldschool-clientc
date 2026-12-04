@@ -2148,7 +2148,9 @@ we_remesh_tile(
     {
         for( int g = 0; g < painter_max_levels(builder->paint->painter); g++ )
         {
-            int ml = painters_tile_get_mesh_level(painter_tile_at(builder->paint->painter, x, z, g));
+            struct PaintersTileView view;
+            painter_tile_view(builder->paint->painter, x, z, g, &view);
+            int ml = view.mesh_level;
             unsigned want = 0;
             if( ml < WORLD_MAP_TERRAIN_LEVELS && World_TerrainElementAt(world, x, z, ml) >= 0 )
                 want = 1u << ml;

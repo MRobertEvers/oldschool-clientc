@@ -106,7 +106,7 @@ painter_wire_put(
     ToriDraw_WirePutI32(out, painter->height);
     ToriDraw_WirePutI32(out, painter->levels);
     ToriDraw_WirePutI32(out, painter->tile_capacity);
-    ToriDraw_WirePutI32(out, painter->tile_count);
+    ToriDraw_WirePutI32(out, painter->grid.content_count);
     ToriDraw_WirePutI32(out, painter->scenery_pool_count);
     ToriDraw_WirePutI32(out, painter->scenery_pool_capacity);
     ToriDraw_WirePutI32(out, painter->static_scenery_pool_count);
@@ -118,7 +118,11 @@ painter_wire_put(
     ToriDraw_WirePutI32(out, painter->min_level);
     ToriDraw_WirePutI32(out, painter->draw_distance);
     ToriDraw_WirePutI32(out, painter->suppress_slot_registration);
-    ToriDraw_WirePut(out, painter->tiles, (size_t)painter->tile_capacity * sizeof(struct PaintersTile));
+    /* A built scene: every record the static set's. */
+    assert(painter->grid.content_count == painter->grid.static_content_count);
+    ToriDraw_WirePut(out, painter->grid.cells, (size_t)painter->tile_capacity * sizeof(struct GridCell));
+    ToriDraw_WirePut(
+        out, painter->grid.contents, (size_t)painter->grid.content_count * sizeof(struct GridContent));
     /* Field by field: a node has a padding byte nothing writes. */
     for( int i = 0; i < painter->scenery_pool_count; i++ )
     {
@@ -174,7 +178,7 @@ painter_wire_get(
     built.height = ToriDraw_WireGetI32(in);
     built.levels = ToriDraw_WireGetI32(in);
     built.tile_capacity = ToriDraw_WireGetI32(in);
-    built.tile_count = ToriDraw_WireGetI32(in);
+    built.grid.content_count = ToriDraw_WireGetI32(in);
     built.scenery_pool_count = ToriDraw_WireGetI32(in);
     built.scenery_pool_capacity = ToriDraw_WireGetI32(in);
     built.static_scenery_pool_count = ToriDraw_WireGetI32(in);
@@ -194,10 +198,23 @@ painter_wire_get(
     assert(painter->element_count == 0);
     assert(painter->scenery_pool_count == 0);
 
-    ToriDraw_WireGet(in, painter->tiles, (size_t)painter->tile_capacity * sizeof(struct PaintersTile));
+    ToriDraw_WireGet(in, painter->grid.cells, (size_t)painter->tile_capacity * sizeof(struct GridCell));
+    /* The fresh painter holds only the empty record. */
+    assert(painter->grid.content_count == 1);
+    assert(built.grid.content_count >= 1);
+    if( built.grid.content_count > painter->grid.content_capacity )
+    {
+        painter->grid.contents = ToriMem_Realloc(
+            ToriMem_Scene(), painter->grid.contents, (size_t)built.grid.content_count * sizeof(struct GridContent));
+        assert(painter->grid.contents);
+        painter->grid.content_capacity = built.grid.content_count;
+    }
+    ToriDraw_WireGet(
+        in, painter->grid.contents, (size_t)built.grid.content_count * sizeof(struct GridContent));
+    painter->grid.content_count = built.grid.content_count;
+    painter->grid.static_content_count = built.grid.content_count;
     /* The terrain ids are the world's plane (World_WireSceneGet, remapped by
      * SceneryElement_WireRemap); the painter reads it in place. */
-    painter->tile_count = built.tile_count;
 
     if( built.scenery_pool_count > 0 )
     {
@@ -239,9 +256,9 @@ painter_wire_get(
             *entity = (uint32_t)remap(userdata, (int)*entity);
     }
 #if !defined(NDEBUG)
-    for( int t = 0; t < painter->tile_capacity; t++ )
+    for( int t = 1; t < painter->grid.content_count; t++ )
     {
-        struct PaintersTile const* tile = &painter->tiles[t];
+        struct GridContent const* tile = &painter->grid.contents[t];
         int16_t const slots[] = { tile->wall_a, tile->wall_b, tile->wall_decor_a, tile->wall_decor_b };
 
         for( int k = 0; k < 4; k++ )

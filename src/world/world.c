@@ -518,7 +518,7 @@ World_LocPaintLevel(
         return cache_level;
     if( !world_column_link_below(world, x, z) )
         return cache_level;
-    /* The same shuffle painter_tile_copyto performs: 1->0, 2->1, 3->2, 0->3. */
+    /* The same shuffle painter_tile_push_down_column performs: 1->0, 2->1, 3->2, 0->3. */
     return cache_level == 0 ? WORLD_MAP_TERRAIN_LEVELS - 1 : cache_level - 1;
 }
 

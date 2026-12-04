@@ -18,11 +18,12 @@
 static int
 painter_tile_scenery_count(struct Painter* painter, int sx, int sz, int level, int* first_element)
 {
-    struct PaintersTile* tile = painter_tile_at(painter, sx, sz, level);
+    struct PaintersTileView tile;
     int count = 0;
+    painter_tile_view(painter, sx, sz, level, &tile);
     if( first_element )
         *first_element = -1;
-    for( int32_t n = tile->scenery_head; n != -1; n = painter->scenery_pool[n].next )
+    for( int32_t n = tile.scenery_head; n != -1; n = painter->scenery_pool[n].next )
     {
         int elem = painter->scenery_pool[n].element_idx;
         if( count == 0 && first_element )

@@ -143,9 +143,9 @@ painter_dump_command_order(
  *
  *     seq  plane  x  z  drawLevel  renderLevel  what  [extra...]
  *
- *   plane        PaintersTile paintgrid_level — the grid slot the traversal is
+ *   plane        GridCell paintgrid_level — the grid slot the traversal is
  *                walking (official: the plane index of the tile array).
- *   drawLevel    PaintersTile visible_gte_level — the level at or above which
+ *   drawLevel    GridCell visible_gte_level — the level at or above which
  *                the UI floor reveals this tile (official class112.method4161).
  *   renderLevel  the cache level whose mesh / element is actually drawn
  *                (official class112.method4114). For terrain this is the
@@ -230,7 +230,7 @@ painter_wedgelog_set_eye(
 /**
  * Close the log for the duration of a paint that is not the bound painter's.
  *
- * Every row the log writes indexes `g_wedgelog.painter->tiles[]`, so a paint
+ * Every row the log writes indexes `g_wedgelog.painter->grid.cells[]`, so a paint
  * context running over a DIFFERENT painter — the descent into a nested world
  * view — must emit no rows at all: its tile indices are meaningless against
  * the bound array, and out of bounds whenever that array is smaller.
@@ -357,17 +357,21 @@ painter_wedgelog_event(
     const char* kind,
     const char* extra)
 {
-    const struct PaintersTile* t;
+    const struct GridCell* t;
+    int tx;
+    int tz;
+    int tl;
     if( !g_wedgelog.armed )
         return;
-    t = &g_wedgelog.painter->tiles[ti];
+    t = &g_wedgelog.painter->grid.cells[ti];
+    SceneGrid_TileXZ(&g_wedgelog.painter->grid, ti, &tx, &tz, &tl);
     fprintf(
         g_wedgelog.fp,
         "%ld %d %d %d - - %s%s%s\n",
         ++g_wedgelog.seq,
         (int)painters_tile_get_paintgrid_level(t),
-        (int)t->sx,
-        (int)t->sz,
+        tx,
+        tz,
         kind,
         extra ? " " : "",
         extra ? extra : "");
@@ -408,17 +412,21 @@ painter_wedgelog_paint(
     int entity,
     int element_idx)
 {
-    const struct PaintersTile* t;
+    const struct GridCell* t;
+    int tx;
+    int tz;
+    int tl;
     if( !g_wedgelog.armed )
         return;
-    t = &g_wedgelog.painter->tiles[ti];
+    t = &g_wedgelog.painter->grid.cells[ti];
+    SceneGrid_TileXZ(&g_wedgelog.painter->grid, ti, &tx, &tz, &tl);
     fprintf(
         g_wedgelog.fp,
         "%ld %d %d %d %d %d %s p=%ld ent=%d elem=%d spans=0x%x flags=0x%x",
         ++g_wedgelog.seq,
         (int)painters_tile_get_paintgrid_level(t),
-        (int)t->sx,
-        (int)t->sz,
+        tx,
+        tz,
         (int)painters_tile_get_visible_gte_level(t),
         render_level,
         what,

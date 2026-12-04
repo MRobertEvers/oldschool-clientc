@@ -32,4 +32,18 @@ painters_test_bind_planes(
     painter_bind_terrain(painter, g_painters_test_terrain, g_painters_test_heights, scene + 1, scene + 1);
 }
 
+/* One tile's painter state, copied out (the painter keeps no per-tile struct
+ * a test could point at). */
+static inline struct PaintersTileView
+painters_test_tile(
+    struct Painter* painter,
+    int sx,
+    int sz,
+    int slevel)
+{
+    struct PaintersTileView view;
+    painter_tile_view(painter, sx, sz, slevel, &view);
+    return view;
+}
+
 #endif
