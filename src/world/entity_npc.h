@@ -124,10 +124,14 @@ struct WorldEntity_NPC
     uint8_t visible_ops;
     /** Its name and five options: the type's, or a NAME_CHANGE over the
      *  type's name -- a label set the World interns and shares between every
-     *  npc that shows the same one (world/mover_text.h), kept for the World's
-     *  life, so a removed npc's snapshot still reads it. Never NULL for a
+     *  npc that shows the same one (world/mover_text.h). Never NULL for a
      *  spawned npc: an empty set until its type is applied. */
     struct WorldMoverLabels const* labels;
+    /** The store's handle for `labels` (MOVER_TEXT_NONE for the empty set):
+     *  the reference this record holds, given back when the labels change or
+     *  the npc goes -- by its removal's snapshot when one is queued, which
+     *  holds it until the drain (World_EventsClear). */
+    uint16_t labels_handle;
     uint32_t spawn_cycle;
     struct WorldEntityFacet_IdleAnimations idle_animations;
     struct WorldEntityFacet_Animation animation;

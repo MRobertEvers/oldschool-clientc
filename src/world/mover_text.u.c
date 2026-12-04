@@ -164,45 +164,64 @@ mover_text_labels_equal(
     return 1;
 }
 
+/* Label entries per page: one ordinary block of about 2 KB. */
+#define MOVER_TEXT_LABEL_PAGE_SHIFT 3
+
 uint16_t
 MoverText_InternLabels(
     struct MoverText* text,
     struct WorldMoverLabels const* probe)
 {
+    struct World_EntityPool* pool;
+    struct MoverTextLabelEntry* entry;
     uint32_t hash;
-    struct WorldMoverLabels* entry;
+    int at;
 
     assert(text);
     assert(probe);
+    pool = &text->labels;
+    if( pool->element_size == 0 )
+        World_EntityPoolInitSmall(pool, (int)sizeof(struct MoverTextLabelEntry), MOVER_TEXT_LABEL_PAGE_SHIFT);
     hash = mover_text_labels_hash(probe);
-    /* One entry per npc type a session has met: a few hundred, compared by
-     * hash, at an npc's add or retype -- never per frame. */
-    for( int i = 0; i < text->label_count; i++ )
+    /* One record per label set an npc shows now: a few dozen, compared by
+     * hash, at an npc's add, retype or rename -- never per frame. */
+    for( at = World_EntityPoolHead(pool); at != WORLD_ENTITY_NIL; at = World_EntityPoolNext(pool, at) )
     {
-        if( text->label_hashes[i] == hash && mover_text_labels_equal(text->labels[i], probe) )
-            return (uint16_t)(i + 1);
+        entry = World_EntityPoolAt(pool, at);
+        if( entry->hash == hash && mover_text_labels_equal(&entry->labels, probe) )
+        {
+            entry->refs++;
+            return (uint16_t)(at + 1);
+        }
     }
-    if( text->label_count == text->label_cap )
-    {
-        int const cap = text->label_cap ? text->label_cap * 2 : 64;
-        struct WorldMoverLabels** labels =
-            ToriMem_Realloc(ToriMem_Scene(), text->labels, (size_t)cap * sizeof(*labels));
-        uint32_t* hashes =
-            ToriMem_Realloc(ToriMem_Scene(), text->label_hashes, (size_t)cap * sizeof(*hashes));
-        assert(labels);
-        assert(hashes);
-        text->labels = labels;
-        text->label_hashes = hashes;
-        text->label_cap = cap;
-    }
-    assert(text->label_count < 0xFFFF);
-    entry = ToriMem_Alloc(ToriMem_Scene(), sizeof(*entry));
-    assert(entry);
-    memcpy(entry, probe, sizeof(*entry));
-    text->labels[text->label_count] = entry;
-    text->label_hashes[text->label_count] = hash;
-    text->label_count++;
-    return (uint16_t)text->label_count;
+    /* A record the last holder gave back, before the pool grows. */
+    at = World_EntityPoolAlloc(pool);
+    assert(at >= 0);
+    /* A uint16 handle, 0 taken by "none". */
+    assert(at < 0xFFFF);
+    entry = World_EntityPoolAt(pool, at);
+    memcpy(&entry->labels, probe, sizeof(entry->labels));
+    entry->hash = hash;
+    entry->refs = 1;
+    return (uint16_t)(at + 1);
+}
+
+void
+MoverText_ReleaseLabels(
+    struct MoverText* text,
+    uint16_t handle)
+{
+    struct MoverTextLabelEntry* entry;
+
+    assert(text);
+    if( handle == MOVER_TEXT_NONE )
+        return;
+    assert(World_EntityPoolIsActive(&text->labels, handle - 1));
+    entry = World_EntityPoolAt(&text->labels, handle - 1);
+    assert(entry->refs > 0);
+    if( --entry->refs > 0 )
+        return;
+    World_EntityPoolRelease(&text->labels, handle - 1);
 }
 
 struct WorldMoverLabels const*
@@ -215,8 +234,16 @@ MoverText_Labels(
     assert(text);
     if( handle == MOVER_TEXT_NONE )
         return &k_empty;
-    assert(handle <= text->label_count);
-    return text->labels[handle - 1];
+    /* A released set has no reader: its handle was given back. */
+    assert(World_EntityPoolIsActive(&text->labels, handle - 1));
+    return &((struct MoverTextLabelEntry const*)World_EntityPoolAt(&text->labels, handle - 1))->labels;
+}
+
+int
+MoverText_LabelsHeld(struct MoverText const* text)
+{
+    assert(text);
+    return text->labels.active_count;
 }
 
 int
@@ -241,9 +268,6 @@ MoverText_Free(struct MoverText* text)
             ToriMem_Free(ToriMem_Scene(), text->classes[c].pages[i]);
         ToriMem_Free(ToriMem_Scene(), text->classes[c].pages);
     }
-    for( int i = 0; i < text->label_count; i++ )
-        ToriMem_Free(ToriMem_Scene(), text->labels[i]);
-    ToriMem_Free(ToriMem_Scene(), text->labels);
-    ToriMem_Free(ToriMem_Scene(), text->label_hashes);
+    World_EntityPoolFree(&text->labels);
     memset(text, 0, sizeof(*text));
 }

@@ -321,6 +321,98 @@ test_mover_text(void)
     TEST_ASSERT(MoverText_LiveCount(&text) == 0, "free empties it");
 }
 
+/*
+ * A long session through the movers' stores: thousands of spawns, renames,
+ * lines and despawns. What the store holds afterwards is what is live, and
+ * its capacity is the live high-water, not the session's history:
+ *
+ *  - an npc the server renames every tick (a countdown in its name) holds
+ *    one label set, and the store reuses the entry each rename gives back --
+ *    it did not: every distinct name stayed for the World's life, and the
+ *    65,535th aborted the client on the uint16 handle assert;
+ *  - npcs met and gone hold no label set once their removals are drained;
+ *  - player names, decorations and overhead lines go with their rows;
+ *  - the override table and the pools stay at the live high-water.
+ */
+void
+test_mover_text_churn(void)
+{
+    struct World* world = World_New();
+    struct WorldEntityFacet_IdleAnimations idle;
+    char const* const actions[5] = { "Talk-to", "", "Attack", "", "" };
+    char const* const none[5] = { "", "", "", "", "" };
+    int const models[3] = { 100, 101, 102 };
+    struct WorldNpcOverrideIn custom = { .models_sent = true, .model_count = 3, .models = models };
+    int ni;
+
+    printf("TEST: mover text churn\n");
+    memset(&idle, 0xff, sizeof(idle));
+
+    ni = World_NpcSpawn(world, 1, 10, 0, 5, 5, 1, idle);
+    World_NpcSetTypeLabels(world, World_EntityPoolAt(&world->entities.npc, ni), "Guide", actions);
+    for( int i = 0; i < 5000; i++ )
+    {
+        char name[32];
+
+        snprintf(name, sizeof(name), "Countdown %d", i);
+        World_NpcSetName(world, World_EntityPoolAt(&world->entities.npc, ni), name);
+    }
+    TEST_ASSERT(strcmp(((struct WorldEntity_NPC*)World_EntityPoolAt(&world->entities.npc, ni))->labels->name,
+                    "Countdown 4999") == 0,
+        "the last rename is the name shown");
+    TEST_ASSERT(MoverText_LabelsHeld(&world->mover_text) == 1,
+        "an npc renamed 5,000 times holds one label set, not one per name it had");
+    TEST_ASSERT(world->mover_text.labels.count <= 2, "and each rename reused the record the last gave back");
+    World_NpcDespawn(world, ni);
+    World_EventsClear(world);
+    TEST_ASSERT(MoverText_LabelsHeld(&world->mover_text) == 0, "its removal drained, it holds none");
+
+    for( int i = 0; i < 3000; i++ )
+    {
+        char type_name[32];
+        int a;
+        int b;
+        int p;
+        struct WorldEntity_Player* player;
+
+        /* Two npcs of one of fifty types, one with a body override and a
+         * line; a player with a name, a decoration and a line. */
+        snprintf(type_name, sizeof(type_name), "Type %d", i % 50);
+        a = World_NpcSpawn(world, 10, 20 + i % 50, 0, 5, 5, 1, idle);
+        b = World_NpcSpawn(world, 12, 20 + i % 50, 0, 6, 6, 1, idle);
+        /* An npc whose element went (a view that dropped it): no snapshot. */
+        ((struct WorldEntity_NPC*)World_EntityPoolAt(&world->entities.npc, b))->element_id = -1;
+        World_NpcSetServerSlot(world, a, i % 300);
+        World_NpcSetTypeLabels(world, World_EntityPoolAt(&world->entities.npc, a), type_name, actions);
+        World_NpcSetTypeLabels(world, World_EntityPoolAt(&world->entities.npc, b), type_name, none);
+        World_NpcSetBodyCustom(world, a, &custom);
+        World_NpcSetChat(world, a, "Get out of my way!", 0, 0);
+        p = World_PlayerSpawn(world, 11, 0, 7, 7, idle);
+        player = World_EntityPoolAt(&world->entities.player, p);
+        World_PlayerSetServerPid(world, p, i % 2000);
+        World_PlayerSetName(world, player, i & 1 ? "Zezima" : "Bob");
+        World_PlayerSetNameExtra(world, player, 0, "a decoration of the name");
+        World_PlayerSetChat(world, p, "a line of chat long enough for the 64-byte slot class", 0, 0);
+
+        /* `a` leaves a removal snapshot (it has an element); `b` does not. */
+        World_NpcDespawn(world, b);
+        World_NpcDespawn(world, a);
+        World_PlayerDespawn(world, p);
+        World_EventsClear(world);
+    }
+    TEST_ASSERT(MoverText_LiveCount(&world->mover_text) == 0, "every name, decoration and line went with its row");
+    TEST_ASSERT(MoverText_LabelsHeld(&world->mover_text) == 0, "and every label set with its last npc");
+    TEST_ASSERT(world->mover_text.labels.count <= 4, "the label records stayed at the live high-water");
+    for( int c = 0; c < MOVER_TEXT_CLASSES; c++ )
+        TEST_ASSERT(world->mover_text.classes[c].page_count <= 1, "each string class kept one page");
+    TEST_ASSERT(world->npc_override_cap <= 8, "the override table stayed at its first block");
+    TEST_ASSERT(world->entities.npc.capacity <= 16 && world->entities.player.capacity <= 8,
+        "the npc and player pools stayed at their first pages");
+    TEST_ASSERT(world->npc_by_slot_cap <= 512 && world->player_by_pid_cap <= 2048,
+        "the slot tables are sized by the slots named, not by the spawns");
+    World_Free(world);
+}
+
 /* World_NpcGetByServerSlot is a table: a renamed or removed npc stops
  * answering for its slot, and another live npc on the same slot takes it. */
 void

@@ -16,10 +16,11 @@
  *     back when it changes or goes (MoverText_Put replaces, MoverText_Drop
  *     ends). An overhead chat holds its slot only while it shows.
  *   - Npc labels (a name and five options), shared: interned by content, one
- *     entry per distinct set the session has seen (one per npc type, and one
- *     per server NAME_CHANGE), never per npc. Kept for the World's life, so a
- *     label handle never dangles -- a removed npc's snapshot reads its labels
- *     after the npc is gone.
+ *     entry per distinct set some npc shows NOW, never per npc. Counted: every
+ *     holder (a live npc, a removal's snapshot) took a reference with
+ *     MoverText_InternLabels and gives it back with MoverText_ReleaseLabels;
+ *     the last release frees the entry, and its handle is the next one out.
+ *     An npc renamed every tick holds one entry, not one per name it had.
  *
  * Handle 0 is "none" for both: MoverText_Get answers "", MoverText_Labels an
  * empty set. Nothing here is read per frame by a walk: every access is one
@@ -27,6 +28,7 @@
  */
 
 #include "entity_facets.h"
+#include "entity_pool.h"
 
 #include <stdint.h>
 
@@ -55,13 +57,25 @@ struct MoverTextClass
 
 #define MOVER_TEXT_CLASSES 3
 
+/** One interned label set and its holders, a record of MoverText.labels. */
+struct MoverTextLabelEntry
+{
+    struct WorldMoverLabels labels;
+    uint32_t hash;
+    /** Holders: live npcs and queued removal snapshots. */
+    int refs;
+};
+
 struct MoverText
 {
     struct MoverTextClass classes[MOVER_TEXT_CLASSES];
-    struct WorldMoverLabels** labels;
-    uint32_t* label_hashes;
-    int label_count;
-    int label_cap;
+    /** The label sets some holder shows now (struct MoverTextLabelEntry; a
+     *  handle is its index + 1). An intrusive pool: a set's last release
+     *  puts its record on the free list, the next set interned takes it
+     *  before the pool grows, and the lookup walks the use list. Records do
+     *  not move (pages), so a MoverText_Labels pointer is good while held.
+     *  Made by the first intern. */
+    struct World_EntityPool labels;
 };
 
 /** Replace the string `old` names with `s` (NULL or "" -> none): `old` is
@@ -89,11 +103,20 @@ MoverText_Get(
     struct MoverText const* text,
     uint16_t handle);
 
-/** The handle of a label set equal to `probe`, interning it on first sight. */
+/** The handle of a label set equal to `probe`, interning it on first sight,
+ *  with one reference taken for the caller (MoverText_ReleaseLabels gives it
+ *  back). */
 uint16_t
 MoverText_InternLabels(
     struct MoverText* text,
     struct WorldMoverLabels const* probe);
+
+/** Give back one reference to label set `handle`; the last frees it.
+ *  MOVER_TEXT_NONE (the empty set nobody holds) is accepted. */
+void
+MoverText_ReleaseLabels(
+    struct MoverText* text,
+    uint16_t handle);
 
 /** The label set, an empty one for MOVER_TEXT_NONE. */
 struct WorldMoverLabels const*
@@ -104,6 +127,10 @@ MoverText_Labels(
 /** Strings live now, every size together (tests, the memory summary). */
 int
 MoverText_LiveCount(struct MoverText const* text);
+
+/** Label sets held now (tests, the memory summary). */
+int
+MoverText_LabelsHeld(struct MoverText const* text);
 
 /** Free everything; the store is empty and usable afterwards. NULL is
  *  accepted. */

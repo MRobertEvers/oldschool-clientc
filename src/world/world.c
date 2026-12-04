@@ -1449,6 +1449,7 @@ World_NpcSpawn(
                     .turn_speed = 32 },
         .visible_ops = 0x1f,
         .labels = MoverText_Labels(&world->mover_text, MOVER_TEXT_NONE),
+        .labels_handle = MOVER_TEXT_NONE,
         .server_slot = -1,
         .spawn_serial = ++world->entity_spawn_serial,
         /* 0 is a real healthbar id (the standard bar), so "no bar" has to be
@@ -1477,16 +1478,21 @@ World_NpcDespawn(
 
     struct WorldEntity_NPC* npc = World_EntityPoolAt(pool, idx);
     world_npc_slot_forget(world, idx, npc->server_slot);
-    /* Its line goes with the row; its labels are shared and stay (the
-     * removal's snapshot reads them). */
+    /* Its line goes with the row. */
     World_ChatClear(world, &npc->chat);
     /* Its graphics go with the row: no reader of the removal's snapshot
      * reads them. */
     world_spotanims_free(&npc->spotanims);
-    /* The customisations go with the snapshot when one is queued; otherwise
-     * nothing else holds them. */
+    /* The customisations and its labels' reference go with the snapshot when
+     * one is queued (World_EventsClear gives them back); otherwise nothing
+     * else holds them. */
     if( !World_EmitNpcRemoved(world, npc) )
+    {
         World_NpcOverridesFree(world, npc);
+        MoverText_ReleaseLabels(&world->mover_text, npc->labels_handle);
+    }
+    npc->labels_handle = MOVER_TEXT_NONE;
+    npc->labels = MoverText_Labels(&world->mover_text, MOVER_TEXT_NONE);
     npc->body_custom = 0;
     npc->head_custom = 0;
     npc->freeze = (struct WorldEntityFreeze){ 0 };
@@ -3697,7 +3703,10 @@ World_EventsClear(struct World* world)
     for( int i = 0; i < world->event_count; i++ )
     {
         if( world->events[i].removed_npc )
+        {
             World_NpcOverridesFree(world, world->events[i].removed_npc);
+            MoverText_ReleaseLabels(&world->mover_text, world->events[i].removed_npc->labels_handle);
+        }
         ToriMem_Free(ToriMem_Scene(), world->events[i].removed_npc);
         world->events[i].removed_npc = NULL;
         if( world->events[i].kind == WorldEventKind_SeqWanted )
@@ -5967,6 +5976,22 @@ world_label_copy(
     snprintf(dst, size, "%s", src);
 }
 
+/* `npc` shows `probe` now: a reference to its set taken, then the one to the
+ * set it showed given back (in that order, so an unchanged set is not freed
+ * between the two). */
+static void
+world_npc_labels_set(
+    struct World* world,
+    struct WorldEntity_NPC* npc,
+    struct WorldMoverLabels const* probe)
+{
+    uint16_t const held = MoverText_InternLabels(&world->mover_text, probe);
+
+    MoverText_ReleaseLabels(&world->mover_text, npc->labels_handle);
+    npc->labels_handle = held;
+    npc->labels = MoverText_Labels(&world->mover_text, held);
+}
+
 void
 World_NpcSetTypeLabels(
     struct World* world,
@@ -5986,7 +6011,7 @@ World_NpcSetTypeLabels(
         world_label_copy(probe.name, sizeof(probe.name), name);
     for( int i = 0; i < 5; i++ )
         world_label_copy(probe.actions[i].name, sizeof(probe.actions[i].name), actions[i]);
-    npc->labels = MoverText_Labels(&world->mover_text, MoverText_InternLabels(&world->mover_text, &probe));
+    world_npc_labels_set(world, npc, &probe);
 }
 
 void
@@ -6003,7 +6028,7 @@ World_NpcSetName(
     assert(name);
     probe = *npc->labels;
     world_label_copy(probe.name, sizeof(probe.name), name);
-    npc->labels = MoverText_Labels(&world->mover_text, MoverText_InternLabels(&world->mover_text, &probe));
+    world_npc_labels_set(world, npc, &probe);
 }
 
 char const*
