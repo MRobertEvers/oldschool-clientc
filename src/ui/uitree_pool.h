@@ -192,6 +192,11 @@ struct UITreeRuns
     uint32_t handles;
     uint32_t handle_cap;
     uint32_t free_head;
+    /** Bumped by every write that can move a run's bytes or change them under
+     *  a pointer already handed out (a compaction, a replace, a drop, a
+     *  release). A menu view records it, so a view kept past one is caught
+     *  (UITree_MenuViewCheck). Never reset. */
+    uint32_t moves;
 };
 
 /** A new run holding `len` bytes (1..65535) of `data`. */

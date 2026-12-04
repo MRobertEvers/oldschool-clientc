@@ -35,6 +35,7 @@ runs_compact(
     assert(at + runs->dead == runs->used);
     ToriMem_Free(ToriMem_Ui(), runs->bytes);
     runs->bytes = bytes;
+    runs->moves++;
     runs->cap = cap;
     runs->used = at;
     runs->dead = 0;
@@ -125,6 +126,7 @@ UITreeRuns_Replace(
     assert(runs->len[handle] != 0);
     assert(len > 0);
     assert(len <= 0xFFFFu);
+    runs->moves++;
     if( len <= runs->len[handle] )
     {
         memmove(runs->bytes + runs->off[handle], data, len);
@@ -177,6 +179,7 @@ UITreeRuns_Drop(
     assert(handle != 0);
     assert(handle < runs->handles);
     assert(runs->len[handle] != 0);
+    runs->moves++;
     runs->dead += runs->len[handle];
     runs->len[handle] = 0;
     runs->off[handle] = runs->free_head;
@@ -188,10 +191,12 @@ UITreeRuns_Release(struct UITreeRuns* runs)
 {
     if( !runs )
         return;
+    uint32_t const moves = runs->moves + 1u;
     ToriMem_Free(ToriMem_Ui(), runs->bytes);
     ToriMem_Free(ToriMem_Ui(), runs->off);
     ToriMem_Free(ToriMem_Ui(), runs->len);
     memset(runs, 0, sizeof(*runs));
+    runs->moves = moves;
 }
 
 void
@@ -327,6 +332,18 @@ menu_run(
 static struct UITreeMenuText const k_menu_text_none = { "", 0 };
 
 void
+UITree_MenuViewCheck(
+    struct UITree const* tree,
+    struct UITreeMenuView const* view)
+{
+    assert(tree);
+    assert(view);
+    assert(view->runs_moves == tree->runs.moves);
+    (void)tree;
+    (void)view;
+}
+
+void
 UITree_MenuOptionsView(
     struct UITree const* tree,
     int component,
@@ -340,6 +357,7 @@ UITree_MenuOptionsView(
 
     assert(out);
     memset(out, 0, sizeof(*out));
+    out->runs_moves = tree->runs.moves;
     out->option = k_menu_text_none;
     out->target_verb = k_menu_text_none;
     out->target_base = k_menu_text_none;
@@ -484,6 +502,7 @@ UITree_MenuOptionsGet(
 
     assert(out);
     UITree_MenuOptionsView(tree, component, &view);
+    UITree_MenuViewCheck(tree, &view);
     UITree_StringSet(&out->option, view.option.text, view.option.len);
     UITree_StringSet(&out->target_verb, view.target_verb.text, view.target_verb.len);
     UITree_StringSet(&out->target_base, view.target_base.text, view.target_base.len);
@@ -527,6 +546,8 @@ UITree_MenuOptionsCopy(
     assert(tree);
     assert(dst >= 0);
     assert(src >= 0);
+    /* Releasing dst first would release the source's run with it. */
+    assert(dst != src);
     UITree_MenuOptionsRelease(tree, dst);
     if( UITree_CompMenuOptions(tree, src) )
         UITree_CompSetMenuOptions(tree, dst, UITreeRuns_Dup(&tree->runs, UITree_CompMenuOptions(tree, src)));
@@ -734,6 +755,8 @@ UITree_OpKeysCopy(
     assert(tree);
     assert(dst >= 0);
     assert(src >= 0);
+    /* Releasing dst first would release the source's run with it. */
+    assert(dst != src);
     UITree_OpKeysRelease(tree, dst);
     if( UITree_CompOpKeys(tree, src) )
         UITree_CompSetOpKeys(tree, dst, UITreeRuns_Dup(&tree->runs, UITree_CompOpKeys(tree, src)));

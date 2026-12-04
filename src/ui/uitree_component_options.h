@@ -42,13 +42,28 @@ struct UITreeMenuText
     uint8_t len;
 };
 
-/** The node's options, decoded into `out` (texts point into the arena). A node
- *  with none reads as all-empty. */
+/**
+ * The node's options, decoded into `out` (texts point into the arena). A node
+ * with none reads as all-empty.
+ *
+ * A view is good until the next write to the tree's runs: any
+ * UITree_MenuOptionsSet / Copy / Release or op-key write, on ANY node, can
+ * compact the arena and move every text. Copy what you need out of it before
+ * the next such call (UITree_MenuOptionsGet does); a caller that holds one
+ * longer asserts it with UITree_MenuViewCheck before reading it.
+ */
 void
 UITree_MenuOptionsView(
     struct UITree const* tree,
     int component,
     struct UITreeMenuView* out);
+
+/** Asserts that no write to the tree's runs has happened since `view` was
+ *  taken, so its texts still point at what they did. */
+void
+UITree_MenuViewCheck(
+    struct UITree const* tree,
+    struct UITreeMenuView const* view);
 
 /** Op text `index` (0-based, < UITREE_MENU_OPTION_SLOTS). */
 struct UITreeMenuText

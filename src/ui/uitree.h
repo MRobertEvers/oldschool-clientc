@@ -424,6 +424,9 @@ struct UITreeMenuView
     struct UITreeMenuText target_base;
     int option_action;
     int op_actions[UITREE_MENU_OPTION_SLOTS];
+    /** UITreeRuns::moves when the view was taken; UITree_MenuViewCheck
+     *  asserts the texts have not moved since. */
+    uint32_t runs_moves;
 };
 
 /* Op slots 1..10; index 9 is the "typed key" slot the OPT opcode variants use. */
