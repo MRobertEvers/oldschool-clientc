@@ -920,6 +920,11 @@ toridraw_project_vertices_clip_prepared(
     int camera_roll,
     int model_mid_z)
 {
+    /* The armv7 kernel's contract, checked on every platform so a desktop
+     * debug run catches a misaligned carve (TORIDRAW_VERTEX_ARRAY_ALIGN). */
+    assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(model_vertices_x(hnd)));
+    assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(model_vertices_y(hnd)));
+    assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(model_vertices_z(hnd)));
     if( toridraw_projection_prepared_eligible(
             scene, camera, model_pitch, model_roll, camera_roll) &&
         toridraw_projection_prepared_clip(scene, hnd, position, camera, model_yaw, model_mid_z) )
@@ -1127,6 +1132,11 @@ toridraw_project_vertices_noclip_prepared(
     int camera_roll,
     int model_mid_z)
 {
+    /* The armv7 kernel's contract, checked on every platform so a desktop
+     * debug run catches a misaligned carve (TORIDRAW_VERTEX_ARRAY_ALIGN). */
+    assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(model_vertices_x(hnd)));
+    assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(model_vertices_y(hnd)));
+    assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(model_vertices_z(hnd)));
     if( toridraw_projection_prepared_eligible(
             scene, camera, model_pitch, model_roll, camera_roll) &&
         toridraw_projection_prepared_noclip(scene, hnd, position, camera, model_yaw, model_mid_z) )

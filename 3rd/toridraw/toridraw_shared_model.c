@@ -432,6 +432,20 @@ ToriDraw_SharedFacesStoreBorrow(
     return ToriDraw_ModelHandleLentFaces(lent);
 }
 
+/* What shared_faces_carve takes for one array: its bytes rounded up to
+ * `align`, so the next array starts on that boundary too. */
+static size_t
+shared_faces_carve_bytes(
+    const void* src,
+    int count,
+    size_t elem_size,
+    size_t align)
+{
+    size_t const bytes = src && count > 0 ? (size_t)count * elem_size : 0;
+
+    return (bytes + align - 1u) & ~(align - 1u);
+}
+
 /* A clone's private array, carved from its block at *at: a copy of `src`, or
  * NULL where shared_faces_dup would give NULL (no source, no elements). */
 static void*
@@ -439,7 +453,8 @@ shared_faces_carve(
     unsigned char** at,
     const void* src,
     int count,
-    size_t elem_size)
+    size_t elem_size,
+    size_t align)
 {
     void* dst;
 
@@ -447,18 +462,8 @@ shared_faces_carve(
         return NULL;
     dst = *at;
     memcpy(dst, src, (size_t)count * elem_size);
-    *at += (size_t)count * elem_size;
+    *at += shared_faces_carve_bytes(src, count, elem_size, align);
     return dst;
-}
-
-/* What shared_faces_carve takes for one array. */
-static size_t
-shared_faces_carve_bytes(
-    const void* src,
-    int count,
-    size_t elem_size)
-{
-    return src && count > 0 ? (size_t)count * elem_size : 0;
 }
 
 struct ToriDraw_ModelHandle
@@ -489,25 +494,36 @@ ToriDraw_SharedFacesStoreClone(
      * seven: a scene holds a clone per placement, tens of thousands of them,
      * and on a 32-bit client each allocation costs its own headers. Still this
      * placement's alone, freed with it (ToriDraw_ModelLentFacesFree NULLs the
-     * lent aliases, then ToriDraw_ModelFree_arrays frees the block). The ints
-     * first, then the 16-bit arrays: each starts aligned for its type.
+     * lent aliases, then ToriDraw_ModelFree_arrays frees the block).
+     *
+     * The vertex arrays first, each rounded up to TORIDRAW_VERTEX_ARRAY_ALIGN:
+     * the armv7 projection kernel loads them with an 8-byte alignment hint
+     * and faults on less. face_infos used to lead, which put vertices_x at
+     * 4 * face_count -- a SIGBUS on the phone for every odd face count. Then
+     * the ints, on an 8-byte boundary after the padded vertices, then the
+     * 16-bit colours.
      */
     {
         int const vc = faces->template_model.vertex_count;
         int const fc = faces->template_model.face_count;
+        size_t const va = TORIDRAW_VERTEX_ARRAY_ALIGN;
         size_t const bytes =
+            shared_faces_carve_bytes(faces->template_vertices_x, vc, sizeof(vertexint_t), va) +
+            shared_faces_carve_bytes(faces->template_vertices_y, vc, sizeof(vertexint_t), va) +
+            shared_faces_carve_bytes(faces->template_vertices_z, vc, sizeof(vertexint_t), va) +
             (fc > 0 ? (size_t)fc * sizeof(int) : 0) +
-            shared_faces_carve_bytes(faces->template_vertices_x, vc, sizeof(vertexint_t)) +
-            shared_faces_carve_bytes(faces->template_vertices_y, vc, sizeof(vertexint_t)) +
-            shared_faces_carve_bytes(faces->template_vertices_z, vc, sizeof(vertexint_t)) +
-            shared_faces_carve_bytes(faces->template_face_colors_a, fc, sizeof(hsl16_t)) +
-            shared_faces_carve_bytes(faces->template_face_colors_b, fc, sizeof(hsl16_t)) +
-            shared_faces_carve_bytes(faces->template_face_colors_c, fc, sizeof(hsl16_t));
+            shared_faces_carve_bytes(faces->template_face_colors_a, fc, sizeof(hsl16_t), 1u) +
+            shared_faces_carve_bytes(faces->template_face_colors_b, fc, sizeof(hsl16_t), 1u) +
+            shared_faces_carve_bytes(faces->template_face_colors_c, fc, sizeof(hsl16_t), 1u);
         unsigned char* block = TORIDRAW_MALLOC(bytes > 0 ? bytes : 8u);
         unsigned char* at = block;
 
         assert(block);
+        assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(block));
         lent->base.arrays_block = block;
+        lent->base.vertices_x = shared_faces_carve(&at, faces->template_vertices_x, vc, sizeof(vertexint_t), va);
+        lent->base.vertices_y = shared_faces_carve(&at, faces->template_vertices_y, vc, sizeof(vertexint_t), va);
+        lent->base.vertices_z = shared_faces_carve(&at, faces->template_vertices_z, vc, sizeof(vertexint_t), va);
         /* face_infos always: a template without any reads as all-zero infos,
          * and a block's arrays may never be allocated later
          * (ToriDraw_Model::arrays_block) -- sharelight's seam hiding fills
@@ -523,12 +539,9 @@ ToriDraw_SharedFacesStoreClone(
         }
         else
             lent->base.face_infos = NULL;
-        lent->base.vertices_x = shared_faces_carve(&at, faces->template_vertices_x, vc, sizeof(vertexint_t));
-        lent->base.vertices_y = shared_faces_carve(&at, faces->template_vertices_y, vc, sizeof(vertexint_t));
-        lent->base.vertices_z = shared_faces_carve(&at, faces->template_vertices_z, vc, sizeof(vertexint_t));
-        lent->base.face_colors_a = shared_faces_carve(&at, faces->template_face_colors_a, fc, sizeof(hsl16_t));
-        lent->base.face_colors_b = shared_faces_carve(&at, faces->template_face_colors_b, fc, sizeof(hsl16_t));
-        lent->base.face_colors_c = shared_faces_carve(&at, faces->template_face_colors_c, fc, sizeof(hsl16_t));
+        lent->base.face_colors_a = shared_faces_carve(&at, faces->template_face_colors_a, fc, sizeof(hsl16_t), 1u);
+        lent->base.face_colors_b = shared_faces_carve(&at, faces->template_face_colors_b, fc, sizeof(hsl16_t), 1u);
+        lent->base.face_colors_c = shared_faces_carve(&at, faces->template_face_colors_c, fc, sizeof(hsl16_t), 1u);
         assert(at == block + bytes);
     }
 

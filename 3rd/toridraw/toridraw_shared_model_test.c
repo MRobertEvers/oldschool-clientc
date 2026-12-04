@@ -173,12 +173,89 @@ test_acquire_hands_back_a_shared_handle(void)
     ToriDraw_SharedModelStoreFree(store);
 }
 
+/*
+ * A clone's private half is one block, and the armv7 projection kernel loads
+ * its vertex arrays with an 8-byte alignment hint. Five vertices and three
+ * faces: with face_infos first (as the block once had it) vertices_x sat at
+ * byte 12 and the y and z arrays at 22 and 32 -- a SIGBUS on the phone, and
+ * nothing at all anywhere else.
+ */
+static void
+test_clone_vertex_arrays_are_aligned(void)
+{
+    int const vc = 5;
+    int const fc = 3;
+    struct ToriDraw_SharedFacesStore* store = ToriDraw_SharedFacesStoreNew();
+    struct ToriDraw_Model* m = ToriDraw_ModelNew(vc, fc, 0);
+    struct ToriDraw_ModelHandle lender;
+    struct ToriDraw_ModelHandle clone;
+    struct ToriDraw_Model* c;
+    int64_t const key = 77;
+
+    CHECK(store);
+    CHECK(m);
+    m->vertices_x = calloc((size_t)vc, sizeof(*m->vertices_x));
+    m->vertices_y = calloc((size_t)vc, sizeof(*m->vertices_y));
+    m->vertices_z = calloc((size_t)vc, sizeof(*m->vertices_z));
+    m->face_indices_a = calloc((size_t)fc, sizeof(*m->face_indices_a));
+    m->face_indices_b = calloc((size_t)fc, sizeof(*m->face_indices_b));
+    m->face_indices_c = calloc((size_t)fc, sizeof(*m->face_indices_c));
+    m->face_colors_a = calloc((size_t)fc, sizeof(*m->face_colors_a));
+    m->face_colors_b = calloc((size_t)fc, sizeof(*m->face_colors_b));
+    m->face_colors_c = calloc((size_t)fc, sizeof(*m->face_colors_c));
+    m->face_infos = calloc((size_t)fc, sizeof(*m->face_infos));
+    CHECK(m->vertices_x);
+    CHECK(m->face_colors_c);
+    for( int v = 0; v < vc; v++ )
+    {
+        m->vertices_x[v] = (vertexint_t)(v * 64);
+        m->vertices_y[v] = (vertexint_t)(-v);
+        m->vertices_z[v] = (vertexint_t)(v * 3);
+    }
+    for( int f = 0; f < fc; f++ )
+    {
+        m->face_indices_a[f] = (faceint_t)f;
+        m->face_indices_b[f] = (faceint_t)(f + 1);
+        m->face_indices_c[f] = (faceint_t)(f + 2);
+        m->face_colors_a[f] = (hsl16_t)(0x100 + f);
+        m->face_colors_b[f] = (hsl16_t)(0x200 + f);
+        m->face_colors_c[f] = (hsl16_t)(0x300 + f);
+        m->face_infos[f] = f;
+    }
+
+    lender = ToriDraw_SharedFacesStoreBorrow(store, key, ToriDraw_ModelHandleOwned(m));
+    clone = ToriDraw_SharedFacesStoreClone(store, key);
+    CHECK(clone.kind == TORIDRAWMK_MODEL_LENT_FACES);
+    c = ToriDraw_ModelLentFacesPrivate(clone);
+    CHECK(c->arrays_block != NULL);
+
+    CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c->vertices_x));
+    CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c->vertices_y));
+    CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c->vertices_z));
+    CHECK(((uintptr_t)c->face_infos & (sizeof(int) - 1u)) == 0);
+    CHECK(((uintptr_t)c->face_colors_a & (sizeof(hsl16_t) - 1u)) == 0);
+
+    /* And still the template's bytes. */
+    CHECK(c->vertices_x[4] == 256);
+    CHECK(c->vertices_y[4] == -4);
+    CHECK(c->vertices_z[4] == 12);
+    CHECK(c->face_infos[2] == 2);
+    CHECK(c->face_colors_a[2] == 0x102);
+    CHECK(c->face_colors_c[2] == 0x302);
+
+    ToriDraw_ModelHandleFree(clone);
+    ToriDraw_ModelHandleFree(lender);
+    CHECK(ToriDraw_SharedFacesStoreCount(store) == 0);
+    ToriDraw_SharedFacesStoreFree(store);
+}
+
 int
 main(void)
 {
     test_seam_hide_does_not_reach_the_sibling();
     test_single_lender_owns_its_face_infos();
     test_acquire_hands_back_a_shared_handle();
+    test_clone_vertex_arrays_are_aligned();
 
     if( g_fail )
     {

@@ -13,6 +13,20 @@
 
 typedef int16_t faceint_t;
 typedef int16_t vertexint_t;
+
+/*
+ * Every vertex array a projection kernel reads starts on this boundary. The
+ * armv7 kernel loads four vertexint_t at a time with an 8-byte alignment hint
+ * (projection.perspective.prepared.neon32.impl.h) and takes SIGBUS on anything
+ * less; arm64, x86 and wasm do not care, which is why only the phone saw it
+ * when a packed block once carved them at 4-byte offsets. A block that carves
+ * vertex arrays rounds each one up to this (world_decode_tile.c,
+ * td_wire_slice, ToriDraw_SharedFacesStoreClone), and the projection asserts it
+ * on every platform before a kernel runs.
+ */
+#define TORIDRAW_VERTEX_ARRAY_ALIGN 8u
+#define TORIDRAW_VERTEX_ARRAY_ALIGNED(p)                                                           \
+    ((((uintptr_t)(const void*)(p)) & (uintptr_t)(TORIDRAW_VERTEX_ARRAY_ALIGN - 1u)) == 0)
 typedef uint16_t hsl16_t;
 typedef uint8_t alphaint_t;
 typedef uint16_t boneint_t;
