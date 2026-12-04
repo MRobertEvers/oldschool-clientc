@@ -141,6 +141,11 @@ struct CacheProvider
      *  evicts nothing; `trims_held` counts the trims that were skipped. */
     int trim_hold;
     int trims_held;
+    /** CacheProvider_DropBuildOnlyModels asked while a trim was held: run at
+     *  the last release. */
+    bool build_models_drop_pending;
+    /** Models dropped by CacheProvider_DropBuildOnlyModels, for the census. */
+    int build_models_dropped;
 
     /** Monotonic version of provider assets which can change a UITree host
      *  answer before the asset has been published through UITreeSceneBridge.
@@ -852,6 +857,31 @@ bool
 CacheProvider_ModelHas(
     struct CacheProvider* provider,
     int model_id);
+
+/*
+ * A world build's read of a model: CacheProvider_ModelGet without marking the
+ * entry as used by anything but builds. ModelGet marks it (an entity, an
+ * interface, the editor); ModelHas does not.
+ */
+struct ToriRS_Model*
+CacheProvider_ModelGetForBuild(
+    struct CacheProvider* provider,
+    int model_id);
+
+/*
+ * A world build has finished: drop every model a build read and nothing else
+ * has (a model loaded and not read yet -- a loc change's, waiting for the
+ * rebuild -- is not a build's and stays). The
+ * scene keeps no pointer into a source model (each placement converted its
+ * own), so what is left is build input -- the reference client decodes its
+ * loc models per build too. A model an entity or an interface read stays, as
+ * does everything while a trim is held (a staged build still reading): the
+ * drop then runs at the last CacheProvider_TrimRelease. A later build, a loc
+ * change or an edit loads what it needs again through the assets table, which
+ * asks this cache.
+ */
+void
+CacheProvider_DropBuildOnlyModels(struct CacheProvider* provider);
 
 void
 CacheProvider_ModelsCleanup(struct CacheProvider* provider);

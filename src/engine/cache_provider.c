@@ -129,6 +129,11 @@ struct MapEntry_ProviderModel
     int id;
     struct ToriRS_Model* model;
     uint64_t last_used;
+    /* Read by a world build (CacheProvider_ModelGetForBuild). */
+    bool build_read;
+    /* Read by something other than a world build (CacheProvider_ModelGet):
+     * kept by CacheProvider_DropBuildOnlyModels. */
+    bool other_use;
 };
 
 struct MapEntry_ProviderSprite
@@ -666,6 +671,13 @@ CacheProvider_ModelAdd(
         provider->model_cache, &model_id, HMAP_INSERT);
     assert(entry && "Model must be inserted into hmap");
 
+    /* A fresh entry has been read by nothing yet; a replaced one keeps its
+     * readers. */
+    if( entry->id != model_id || !entry->model )
+    {
+        entry->build_read = false;
+        entry->other_use = false;
+    }
     entry->id = model_id;
     /* Replacing a cached value: the map owns the old one. */
     if( entry->model && entry->model != model )
@@ -696,6 +708,36 @@ CacheProvider_ModelGet(
         return NULL;
     }
     entry->last_used = ++provider->derived_clock;
+    entry->other_use = true;
+    return entry->model;
+}
+
+/* The entry, its recency bumped, and nothing said about who read it. */
+static struct MapEntry_ProviderModel*
+cache_provider_model_find(
+    struct CacheProvider* provider,
+    int model_id)
+{
+    struct MapEntry_ProviderModel* entry;
+
+    assert(provider);
+    entry = (struct MapEntry_ProviderModel*)hmap_search(
+        provider->model_cache, &model_id, HMAP_FIND);
+    if( entry )
+        entry->last_used = ++provider->derived_clock;
+    return entry;
+}
+
+struct ToriRS_Model*
+CacheProvider_ModelGetForBuild(
+    struct CacheProvider* provider,
+    int model_id)
+{
+    struct MapEntry_ProviderModel* entry = cache_provider_model_find(provider, model_id);
+
+    if( !entry )
+        return NULL;
+    entry->build_read = true;
     return entry->model;
 }
 
@@ -704,7 +746,53 @@ CacheProvider_ModelHas(
     struct CacheProvider* provider,
     int model_id)
 {
-    return CacheProvider_ModelGet(provider, model_id) != NULL;
+    /* A presence test is not a read: the loaders and the assets table ask
+     * it for every model, a build's and an entity's alike. */
+    return cache_provider_model_find(provider, model_id) != NULL;
+}
+
+void
+CacheProvider_DropBuildOnlyModels(struct CacheProvider* provider)
+{
+    struct HMapIter* iter;
+    struct MapEntry_ProviderModel* entry;
+    int* doomed;
+    int doomed_count = 0;
+
+    assert(provider);
+    if( provider->trim_hold > 0 )
+    {
+        provider->build_models_drop_pending = true;
+        return;
+    }
+    provider->build_models_drop_pending = false;
+    if( !provider->model_cache || provider->model_cache->size == 0 )
+        return;
+
+    doomed = ToriMem_Alloc(
+        ToriMem_Assets(), (size_t)provider->model_cache->size * sizeof(*doomed));
+    assert(doomed);
+    iter = hmap_iter_new(provider->model_cache);
+    while( (entry = (struct MapEntry_ProviderModel*)hmap_iter_next(iter)) )
+    {
+        /* Only what a build read and nothing else did: a model loaded for a
+         * loc change or an entity that has not read it yet stays. */
+        if( entry->build_read && !entry->other_use )
+            doomed[doomed_count++] = entry->id;
+    }
+    hmap_iter_free(iter);
+
+    for( int i = 0; i < doomed_count; i++ )
+    {
+        entry = (struct MapEntry_ProviderModel*)hmap_search(
+            provider->model_cache, &doomed[i], HMAP_REMOVE);
+        if( entry && entry->model )
+            ToriRS_ModelFree(entry->model);
+    }
+    ToriMem_Free(ToriMem_Assets(), doomed);
+    if( doomed_count > 0 )
+        cache_provider_assets_dropped(provider);
+    provider->build_models_dropped += doomed_count;
 }
 
 /*
@@ -1128,6 +1216,8 @@ CacheProvider_TrimRelease(struct CacheProvider* provider)
     assert(provider);
     assert(provider->trim_hold > 0);
     provider->trim_hold--;
+    if( provider->trim_hold == 0 && provider->build_models_drop_pending )
+        CacheProvider_DropBuildOnlyModels(provider);
 }
 
 void

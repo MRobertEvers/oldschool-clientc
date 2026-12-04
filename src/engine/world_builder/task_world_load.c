@@ -705,7 +705,7 @@ Task_WorldLoad_Run(
      * the materials table. */
     for( self->i = 0; self->i < self->models.count; self->i++ )
     {
-        struct ToriRS_Model* model = CacheProvider_ModelGet(p, self->models.items[self->i]);
+        struct ToriRS_Model* model = CacheProvider_ModelGetForBuild(p, self->models.items[self->i]);
         if( !model || !model->face_textures )
             continue;
         for( int f = 0; f < model->face_count; f++ )

@@ -211,6 +211,16 @@ Task_LocChangeContinuation_Run(
             !host->ops->scene_building(host->ctx, &self->cont));
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->pt);
+    /* The models again, after the rebuild: a build lets the source models it
+     * alone read go when it ends (CacheProvider_DropBuildOnlyModels), and
+     * one of them may be this child's. Resident ones answer at once. */
+    if( self->change.loc_id >= 0 )
+    {
+        loc_change_want_models(self);
+        PT_CONTINUATION_AWAIT_ASSETS(host->assets);
+        if( RS_Continuation_Cancelled(&self->cont) )
+            PT_EXIT(&self->pt);
+    }
     world = host->ops->world(host->ctx, &self->cont, "loc change");
     if( !world )
         PT_EXIT(&self->pt);
