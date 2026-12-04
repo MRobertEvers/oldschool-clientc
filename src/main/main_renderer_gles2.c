@@ -157,18 +157,15 @@ gles2_present_frame(
         /* The dual-core lane renders this same renderer: told once. */
         ToriPlatformAndroid_Renderer_GLES2_SetFrameElapsed(
             gles2, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
-        {
 #if defined(TORIRS_HAVE_GLES2_DUALCORE)
-            if( host->renderer.gles2_dualcore_lane )
-                ToriPlatformAndroid_Renderer_GLES2_DualCore_RenderFrame(host->renderer.gles2_dualcore_lane, &frame);
-            else
+        if( host->renderer.gles2_dualcore_lane )
+            ToriPlatformAndroid_Renderer_GLES2_DualCore_RenderFrame(host->renderer.gles2_dualcore_lane, &frame);
+        else
 #endif
-                if( p->world_depth )
-                    ToriPlatformAndroid_Renderer_GLES2_ZBufferRenderFrame(gles2, &frame);
-                else
-                    ToriPlatformAndroid_Renderer_GLES2_PainterRenderFrame(gles2, &frame);
-        }
+            if( p->world_depth )
+                ToriPlatformAndroid_Renderer_GLES2_ZBufferRenderFrame(gles2, &frame);
+            else
+                ToriPlatformAndroid_Renderer_GLES2_PainterRenderFrame(gles2, &frame);
         if( torirs_env_frame_debug() )
             TORIRS_LOG(
                 "frame: draws element=%d terrain=%d dropped not_live=%d no_model=%d\n",
@@ -178,10 +175,7 @@ gles2_present_frame(
                 frame.dbg_drop_no_model);
         if( pick_armed )
         {
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PICK_FINISH)
-            {
-                App_PickFinish(p->app, ToriPlatformAndroid_Renderer_GLES2_PickHits(gles2));
-            }
+            App_PickFinish(p->app, ToriPlatformAndroid_Renderer_GLES2_PickHits(gles2));
         }
     }
     /*
@@ -191,10 +185,7 @@ gles2_present_frame(
      * the last instant the finished frame exists to be read.
      */
     App_DrawComplete(p->app, capture_from_gles2, gles2);
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
-    {
-        PlatformWindow_PresentGL(p->platform);
-    }
+    PlatformWindow_PresentGL(p->platform);
 }
 
 #if TORIRS_CLIENT_MONITOR

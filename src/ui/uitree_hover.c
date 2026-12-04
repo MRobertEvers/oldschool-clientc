@@ -1,6 +1,5 @@
 #include "uitree_hover.h"
 
-#include "perf/torirs_perf.h"
 #include "uitree_layout.h"
 #include "uitree_frame.h"
 #include <stdlib.h>
@@ -99,7 +98,6 @@ find_hovered_recursive(
     if( node_index < 0 || (uint32_t)node_index >= tree->component_count )
         return;
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_WALK_HOVER, 1);
     UITree_WalkCountNodeVisit(tree);
 
     /* An ancestor is not natively visible, so nothing under it is. The caller

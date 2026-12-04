@@ -850,6 +850,7 @@ def _bench_run_one(plan, run, shots, timeout):
 
 
 def cmd_bench(args):
+    raise LaunchError(bench.RETIRED)
     profile = load_profile(REPO_ROOT, args.profile)
     plan = build_plan(profile, args.client, args.flavor, args.args)
     if plan.client not in ("native", "headless"):

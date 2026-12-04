@@ -180,10 +180,7 @@ software_present_frame(
             }
         }
     }
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
-    {
-        PlatformWindow_Present(p->platform);
-    }
+    PlatformWindow_Present(p->platform);
     /* After the present, matching the GL lanes. This one's buffer is
      * client-side and valid either side of it, so the ordering is chosen to
      * keep one rule rather than because this lane needs it. */

@@ -6,7 +6,6 @@
 #include "cs2vm2/cs2vm2_script.h"
 #include "engine/torirs_db.h"
 #include "engine/torirs_worldmap_from_rscache.h"
-#include "perf/torirs_perf.h"
 
 #include <assert.h>
 #include <rscache.h>
@@ -694,11 +693,9 @@ CacheProvider_ModelGet(
         provider->model_cache, &model_id, HMAP_FIND);
     if( !entry )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_CACHE_MODEL_MISS, 1);
         return NULL;
     }
     entry->last_used = ++provider->derived_clock;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_CACHE_MODEL_HIT, 1);
     return entry->model;
 }
 
@@ -811,7 +808,6 @@ cache_provider_trim_models(
         if( entry && entry->model )
             ToriRS_ModelFree(entry->model);
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_CACHE_MODEL_EVICT, doomed_count);
     if( doomed_count > 0 )
     {
         cache_provider_ui_assets_changed(provider);
@@ -865,7 +861,6 @@ cache_provider_trim_sprites(
         if( entry && entry->sprite )
             ToriRS_SpriteFree(entry->sprite);
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_CACHE_SPRITE_EVICT, doomed_count);
     if( doomed_count > 0 )
         cache_provider_ui_assets_changed(provider);
     ToriMem_Free(ToriMem_Assets(), doomed);
@@ -1205,11 +1200,9 @@ CacheProvider_SpriteGet(
         provider->sprite_cache, &sprite_id, HMAP_FIND);
     if( !entry )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_CACHE_SPRITE_MISS, 1);
         return NULL;
     }
     entry->last_used = ++provider->derived_clock;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_CACHE_SPRITE_HIT, 1);
     return entry->sprite;
 }
 

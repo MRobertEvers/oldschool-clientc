@@ -73,7 +73,6 @@ MainBoot_App(
         return 1;
     }
 #endif
-    TorirsPerf_Init(0);
     /* Before anything can read it: App_Init has already run RS_CS2Host_Init,
      * whose default the manifest is entitled to override, and the root
      * interface's own scripts (opened on the next line) call getwindowmode.

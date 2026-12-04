@@ -28,9 +28,6 @@
  * Header-only on purpose: the renderer (platform/) and the app (app/) both
  * mark phases, and a .c would have to join every link line that carries
  * either. The state is one header-shared global (perf/shared_global.h).
- *
- * Never TORIRS_PERF: that facility measures something else and is documented
- * as useless for frame work.
  */
 #ifndef TORIRS_FRAME_STATS_H
 #define TORIRS_FRAME_STATS_H

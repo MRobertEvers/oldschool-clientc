@@ -21,6 +21,13 @@ import statistics
 
 from .profiles import LaunchError
 
+# Every number this harness reports came from TORIRS_PERF's window CSV, and
+# TORIRS_PERF was removed from the client on 2026-12-03. Until the owner
+# decides what `bench` measures instead (or that it goes), it refuses to run
+# rather than time clients that write nothing and print a table of dashes.
+RETIRED = ("bench: TORIRS_PERF, the only thing this command measured with, was removed "
+           "from the client on 2026-12-03; `launch bench` awaits the owner's decision")
+
 # One map square is 64x64 tiles (WORLD_MAP_TERRAIN_X in src/world/world.h), and
 # World_ResetSceneChunkList bases the scene at the SW-most square it was given.
 # Both numbers are needed to place an absolute world tile inside the scene the

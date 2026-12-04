@@ -17,7 +17,7 @@ def main():
             old=adb.shell('cat',f'{DATA}/{name}',check=False);originals[name]=old.stdout if old.returncode==0 else None
         try:
             adb.shell('am','force-stop',PKG);adb.shell('input','keyevent','82')
-            settings=dict(TORIRS_PLUGINS='0',TORIRS_PERF='0',TORIRS_GLES2_DUALCORE='1',TORIRS_GLES2_DUALCORE_DEBUG='0',TORIRS_GLES2_ACTOR_WORLD_CACHE='1',TORIRS_SHADER_PROBE='1',TORIRS_WORLD_MAP=scene.world_map_env(),TORIRS_WEDGE_CAM=scene.wedge_cam_env())
+            settings=dict(TORIRS_PLUGINS='0',TORIRS_GLES2_DUALCORE='1',TORIRS_GLES2_DUALCORE_DEBUG='0',TORIRS_GLES2_ACTOR_WORLD_CACHE='1',TORIRS_SHADER_PROBE='1',TORIRS_WORLD_MAP=scene.world_map_env(),TORIRS_WEDGE_CAM=scene.wedge_cam_env())
             if args.aa:settings['TORIRS_SHADER_AA']='1'
             if args.motion and scene.wedge_cam_path_env():settings['TORIRS_WEDGE_CAM_PATH']=scene.wedge_cam_path_env()
             if args.parity_only:settings['TORIRS_SHADER_PARITY_ONLY']='1'

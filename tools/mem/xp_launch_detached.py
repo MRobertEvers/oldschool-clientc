@@ -13,7 +13,7 @@ still sees the peak of the whole run -- unlike WorkingSetSize, which is only
 ever "now". That is the property this whole arrangement leans on.
 
 CREATE_NEW_CONSOLE, not DETACHED_PROCESS: a console-less child dies silently
-here (the same reason docs/winxp_profiles/run_torirs_perf_detached.py says so).
+here (learned launching the XP capture runs in docs/winxp_profiles/).
 
 Job file is the same C:\\dev\\memjob.json the poller reads; this uses exe,
 args, env, cwd, label. Writes the pid to C:\\dev\\<label>.pid.

@@ -1267,7 +1267,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	painters/painters.c \
 	painters/painters_cull_project.c \
 	painters/scene_occluders.c \
-	perf/torirs_perf.c
+	perf/memcpy_profile.c
 ifeq ($(MEMTRACE),1)
 SRCS += platform/torirs_memtrace.c
 endif
@@ -1772,7 +1772,7 @@ WEB_WORKER_WB_OBJS = world_builder.o world_paint.o blendmap.o overlaymap.o light
 	toridraw_model_from_torirs.o world.o world_cycle.o entity_pool.o world_entity.o entity_registry.o \
 	world_pickset.o entity_pathing.o proj_spawn_latch.o wev_deck.o painters.o scene_occluders.o painters_cull_project.o \
 	toridraw_unity.o varp_manager.o torirs_types.o torirs_model_from_rscache.o torirs_location_from_rscache.o \
-	torirs_map_from_rscache.o torirs_flotype_from_rscache.o features.o torirs_perf.o
+	torirs_map_from_rscache.o torirs_flotype_from_rscache.o features.o
 WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(addprefix $(OBJ_DIR)/,$(WEB_WORKER_WB_OBJS))
 # The rest of what the world rebuild's half reaches -- its program's runner:
@@ -2307,7 +2307,7 @@ test-io-budget-drain: $(OBJ_DIR) $(ASAN_DYLD_SHIM) $(OBJ_DIR)/rscache_unity.o $(
 		-o $(OBJ_DIR)/io_budget_drain_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		platform/platform_x_io.c platform/platform_map_keys.c platform/platform_x_http.c platform/sockstream.c platform/platform_mdns.c \
 		platform/test/io_budget_drain_test.c engine/asset_load_task.c engine/asset_requests.c \
-		game/rs_pending.c perf/torirs_perf.c \
+		game/rs_pending.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/io_budget_drain_test$(PLATFORM_EXE_SUFFIX) $(DAT1_CACHE) \
@@ -2997,7 +2997,7 @@ test-pending: $(OBJ_DIR)
 test-continuation: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_continuation_test$(PLATFORM_EXE_SUFFIX) \
 		$(TORIMEM_SRCS) game/test/rs_continuation_test.c game/rs_pending.c engine/asset_requests.c \
-		perf/torirs_perf.c $(LDFLAGS)
+		$(LDFLAGS)
 	./$(OBJ_DIR)/rs_continuation_test$(PLATFORM_EXE_SUFFIX)
 
 # The last accepted REBUILD's centre zone and the shown scene's kept template
@@ -3149,7 +3149,7 @@ test-settings-pickers: $(OBJ_DIR)
 		ui/uitree_popup_place.c ui/uitree.c ui/uitree_hook.c \
 		ui/uitree_component_options.c engine/torirs_component_hook.c \
 		ui/uitree_layout.c ui/uitree_debug_overlay.c ui/torirs_chrome_rail.c ui/uitree_frame.c \
-		perf/torirs_perf.c $(LDFLAGS)
+		$(LDFLAGS)
 	./$(OBJ_DIR)/settings_pickers_test$(PLATFORM_EXE_SUFFIX)
 
 # Where an overlay primitive goes. Every push in the client arrives at one
@@ -3753,7 +3753,7 @@ test-cache-provider-invalidate: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_
 test-cache-provider-obj-index: $(OBJ_DIR) $(OBJ_DIR)/hmap.o $(OBJ_DIR)/rscache_unity.o \
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/obj_index_memo_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
-		engine/test/obj_index_memo_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c perf/torirs_perf.c \
+		engine/test/obj_index_memo_test.c engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c \
 		$(CFGSTORE_SRCS) \
 		engine/obj_icon_memo.c \
 		engine/torirs_types.c engine/torirs_location_from_rscache.c \
@@ -3840,7 +3840,7 @@ wasm-bench-cfgstore: $(OBJ_DIR)/cfgstore_wasm_bench$(PLATFORM_EXE_SUFFIX)
 test-uitree-if-events: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/uitree_if_events_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
 		ui/test/uitree_if_events_test.c ui/uitree_if_events.c ui/uitree.c \
-		perf/torirs_perf.c $(LDFLAGS)
+		$(LDFLAGS)
 	./$(OBJ_DIR)/uitree_if_events_test$(PLATFORM_EXE_SUFFIX)
 
 # The lifetime-group allocator: every kind, marks, pools, scopes, moves and the
@@ -3899,7 +3899,7 @@ test-world-seq-source: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/hmap.o
 		engine/test/world_seq_source_toridraw_test.c engine/world_seq_source_toridraw.c \
 		engine/cache_provider.c engine/cache_provider_obj_index.c engine/torirs_lru.c world/world.c world/entity_pathing.c world/entity_pool.c \
 		world/world_entity.c world/map/collision_map.c world/map/heightmap.c world/map/minimap.c \
-		perf/torirs_perf.c $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/hmap.o
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/hmap.o
 	./$(OBJ_DIR)/world_seq_source_test
 
 # A plugin-authored mesh: the two halves grow independently and keep what was
@@ -3985,7 +3985,7 @@ test-cs2-host-request-producers: $(OBJ_DIR) $(ASAN_DYLD_SHIM)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_host_request_producers_test $(TORIMEM_SRCS) \
 		cs2vm2/test/host_request_producers_test.c \
 		cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c cs2vm2/cs2_opcode_meta.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c perf/torirs_perf.c $(LDFLAGS)
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
 	$(PLUGIN_TEST_ENV) ./$(OBJ_DIR)/cs2_host_request_producers_test
 
 .PHONY: test-cs2-array-fill
@@ -3993,7 +3993,7 @@ test-cs2-array-fill: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_array_fill_test $(TORIMEM_SRCS) \
 		cs2vm2/test/array_fill_test.c \
 		cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c cs2vm2/cs2_opcode_meta.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c perf/torirs_perf.c $(LDFLAGS)
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_array_fill_test
 
 .PHONY: test-cs2-worldentity-limit
@@ -4029,7 +4029,7 @@ test-cs2-array-bounds: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_array_bounds_test $(TORIMEM_SRCS) \
 		cs2vm2/test/array_bounds_test.c \
 		cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c cs2vm2/cs2_opcode_meta.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c perf/torirs_perf.c $(LDFLAGS)
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_array_bounds_test
 
 .PHONY: test-cs2-vm-pool
@@ -4037,7 +4037,7 @@ test-cs2-vm-pool: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_vm_pool_test $(TORIMEM_SRCS) \
 		cs2vm2/test/vm_pool_test.c \
 		cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c cs2vm2/cs2_opcode_meta.c \
-		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c perf/torirs_perf.c $(LDFLAGS)
+		cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_vm_pool_test
 
 # The CS2 load-time jit, VM side (docs/CS2_JIT.md section 6): the VM alone,
@@ -4046,7 +4046,7 @@ test-cs2-vm-pool: $(OBJ_DIR)
 # shows. test-cs2-jit runs the four; test-cs2-jit-blob is the one to run
 # under ENABLE_ASAN=1 too (it fuzzes the validator).
 CS2_JIT_TEST_SRCS = $(TORIMEM_SRCS) cs2vm2/cs2vm2.c cs2vm2/cs2vm2_strpool.c \
-	cs2vm2/cs2_opcode_meta.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c perf/torirs_perf.c
+	cs2vm2/cs2_opcode_meta.c cs2vm2/cs2vm2_script.c cs2vm2/cs2vm2_jit.c cs2vm2/cs2vm2_callee.c cs2vm2/cs2vm2_profiling.c
 # Not $(LDFLAGS): the VM needs no SDL, and an ASan binary that loads SDL2 on
 # macOS stops in SDL's library initializer behind a modal error dialog.
 CS2_JIT_TEST_LDFLAGS = $(filter -fsanitize=%,$(LDFLAGS)) -lm
@@ -4108,7 +4108,7 @@ test-cs2-jit-cache: $(OBJ_DIR) $(ASAN_DYLD_SHIM)
 test-platform-derived-io: $(OBJ_DIR) $(ASAN_DYLD_SHIM) $(CS2_JIT_HOST_IO_OBJS)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(CS2_JIT_HOST_IO_DEFS) \
 		-o $(OBJ_DIR)/platform_x_derived_io_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
-		platform/test/platform_x_derived_io_test.c $(CS2_JIT_HOST_IO_SRCS) perf/torirs_perf.c \
+		platform/test/platform_x_derived_io_test.c $(CS2_JIT_HOST_IO_SRCS) \
 		$(CS2_JIT_HOST_IO_OBJS) -lm
 	$(PLUGIN_TEST_ENV) ./$(OBJ_DIR)/platform_x_derived_io_test$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/derived_io_scratch \
 		> $(OBJ_DIR)/platform_x_derived_io_test.log 2>&1 \
@@ -5386,7 +5386,6 @@ test-cs1: $(OBJ_DIR)
 		ui/uitree.c ui/uitree_hook.c ui/uitree_component_options.c engine/torirs_component_hook.c ui/uitree_layout.c ui/uitree_build.c ui/uitree_host.c ui/uitree_frame.c ui/uitree_role.c \
 		ui/uitree_scroll.c ui/uitree_emit.c ui/uitree_inv_view.c \
 		ui/uitree_cross.c ui/uitree_minimenu.c ui/uitree_hovertext.c ui/torirs_chrome_inkwell.c \
-		perf/torirs_perf.c \
 		cs1vm/test/cs1_integration_test.c $(PLATFORM_STRIP_LDFLAGS) -lm
 	./$(OBJ_DIR)/cs1_integration_test
 
@@ -5754,7 +5753,7 @@ test-wev-deck-objstack: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
-		features/features.c perf/torirs_perf.c \
+		features/features.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/wev_deck_objstack_test
 
@@ -5767,7 +5766,7 @@ test-world-player-hidden: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
-		features/features.c perf/torirs_perf.c \
+		features/features.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/world_player_hidden_test
 
@@ -5780,7 +5779,7 @@ test-wev-population: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		world/worldview.c world/wev.c \
 		world/map/heightmap.c world/map/collision_map.c \
 		world/map/minimap.c painters/painters.c painters/scene_occluders.c engine/world_builder/world_paint.c \
-		features/features.c perf/torirs_perf.c \
+		features/features.c \
 		$(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/wev_population_test
 
@@ -5804,7 +5803,6 @@ test-painters-terrain-levels: $(OBJ_DIR)
 		-o $(OBJ_DIR)/painters_test_terrain_levels $(TORIMEM_SRCS) \
 		painters/test/painters_test_terrain_levels.c \
 		painters/painters.c painters/painters_cull_project.c painters/scene_occluders.c \
-		perf/torirs_perf.c \
 		$(TORIDRAW_DIR)/graphics/shared_tables.c
 	./$(OBJ_DIR)/painters_test_terrain_levels
 
@@ -5813,7 +5811,6 @@ test-painters-ground-decor: $(OBJ_DIR)
 		-o $(OBJ_DIR)/painters_test_ground_decor_dynamic $(TORIMEM_SRCS) \
 		painters/test/painters_test_ground_decor_dynamic.c \
 		painters/painters.c painters/painters_cull_project.c painters/scene_occluders.c \
-		perf/torirs_perf.c \
 		$(TORIDRAW_DIR)/graphics/shared_tables.c
 	./$(OBJ_DIR)/painters_test_ground_decor_dynamic
 
@@ -5837,7 +5834,6 @@ test-painters-dynamic-pool: $(OBJ_DIR)
 		-o $(OBJ_DIR)/painters_dynamic_pool_test $(TORIMEM_SRCS) \
 		engine/test/painters_dynamic_pool_test.c \
 		painters/painters.c painters/painters_cull_project.c painters/scene_occluders.c \
-		perf/torirs_perf.c \
 		$(TORIDRAW_DIR)/graphics/shared_tables.c
 	./$(OBJ_DIR)/painters_dynamic_pool_test
 
@@ -5847,7 +5843,6 @@ test-painters-world-entity: $(OBJ_DIR)
 		painters/test/painters_test_world_entity.c \
 		painters/painters.c painters/painters_cull_project.c painters/scene_occluders.c \
 		world/wev_deck.c \
-		perf/torirs_perf.c \
 		$(TORIDRAW_DIR)/graphics/shared_tables.c
 	./$(OBJ_DIR)/painters_test_world_entity
 
@@ -5885,7 +5880,6 @@ test-uitree: $(OBJ_DIR) $(ASAN_DYLD_SHIM)
 		ui/torirs_chrome_inkwell.c \
 		ui/uitree_hovertext.c ui/uitree_debug_overlay.c \
 		ui/uitree_interact.c input/torirs_input.c input/torirs_keymap.c \
-		perf/torirs_perf.c \
 		ui/test/uitree_test_main.c ui/test/uitree_test_canvas.c ui/test/uitree_test_canvas_floor.c ui/uitree_canvas_floor.c ui/test/uitree_test_overlay_off_canvas.c ui/test/uitree_test_overlay_retain.c ui/test/uitree_test_dirty.c ui/test/uitree_test_frame_metadata.c ui/test/uitree_test_widget_anchor.c ui/test/uitree_test_widget_skin.c ui/test/uitree_test_layer_clip.c ui/test/uitree_test_held_drag.c ui/test/uitree_test_anchor_reorder.c ui/test/uitree_test_widget_idempotent.c ui/test/uitree_test_owned_budget.c ui/test/uitree_test_input_walk.c ui/test/uitree_test_visible_children.c \
 		ui/test/uitree_test_walk.c ui/test/uitree_test_mounted_world.c \
 		ui/test/uitree_test_hover.c \
@@ -6097,7 +6091,6 @@ test-debug-overlay-visual: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		render/torirs_frame.c render/torirs_pick.c \
 		render/torirs_polygon.c render/torirs_arc.c \
 		platform/platform_renderer_soft3d.c \
-		perf/torirs_perf.c \
 		$(BMP_DIR)/bmp.c \
 		$(TORIDRAW_UNITY_LINK_OBJS) \
 		$(OBJ_DIR)/toridraw_model_sprite.o -lm
@@ -6114,7 +6107,7 @@ test-frame-entity-overlay-sprite: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/frame_entity_overlay_sprite_test $(TORIMEM_SRCS) \
 		render/test/torirs_frame_entity_overlay_sprite_test.c \
-		render/torirs_frame.c render/torirs_arc.c perf/torirs_perf.c \
+		render/torirs_frame.c render/torirs_arc.c \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/frame_entity_overlay_sprite_test
 
@@ -6127,7 +6120,7 @@ test-frame-tile-mark: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/frame_tile_mark_test $(TORIMEM_SRCS) \
 		render/test/torirs_frame_tile_mark_test.c \
-		render/torirs_frame.c render/torirs_arc.c perf/torirs_perf.c \
+		render/torirs_frame.c render/torirs_arc.c \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/frame_tile_mark_test
 
@@ -6140,7 +6133,7 @@ test-soft3d-interface-filter: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		platform/test/soft3d_interface_filter_test.c \
 		platform/platform_renderer_soft3d.c \
 		render/torirs_frame.c render/torirs_pick.c \
-		render/torirs_polygon.c render/torirs_arc.c perf/torirs_perf.c \
+		render/torirs_polygon.c render/torirs_arc.c \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/soft3d_interface_filter_test
 
@@ -6154,7 +6147,7 @@ test-soft3d-outline-cache: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		platform/test/soft3d_outline_cache_test.c \
 		platform/platform_renderer_soft3d.c \
 		render/torirs_frame.c render/torirs_pick.c \
-		render/torirs_polygon.c render/torirs_arc.c perf/torirs_perf.c \
+		render/torirs_polygon.c render/torirs_arc.c \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/soft3d_outline_cache_test
 
@@ -6174,7 +6167,7 @@ test-frame-flat: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/frame_flat_test $(TORIMEM_SRCS) \
 		render/test/torirs_frame_flat_test.c \
-		render/torirs_frame.c render/torirs_arc.c perf/torirs_perf.c \
+		render/torirs_frame.c render/torirs_arc.c \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/frame_flat_test
 
@@ -6188,7 +6181,6 @@ test-chat-store: $(OBJ_DIR)
 		ui/uitree_frame.c ui/uitree_input.c ui/uitree_minimenu.c ui/uitree_cross.c ui/uitree_hover.c \
 		ui/uitree_ink.c ui/torirs_chrome_inkwell.c ui/uitree_emit.c ui/uitree_inv_view.c ui/uitree_obj_cell.c \
 		ui/uitree_build.c ui/uitree_role.c ui/uitree_interact.c input/torirs_input.c input/torirs_keymap.c \
-		perf/torirs_perf.c \
 		game/test/rs_chat_store_test.c -lm
 	./$(OBJ_DIR)/chat_store_test
 
@@ -6205,7 +6197,6 @@ bench-uitree: $(OBJ_DIR)
 		-DBENCH_STATIC_CHILDREN=$(BENCH_STATIC_CHILDREN) \
 		-o $(OBJ_DIR)/uitree_bench $(TORIMEM_SRCS) \
 		ui/uitree.c ui/uitree_hook.c ui/uitree_component_options.c engine/torirs_component_hook.c ui/uitree_layout.c ui/uitree_scroll.c ui/uitree_host.c \
-		perf/torirs_perf.c \
 		ui/test/uitree_bench.c -lm
 	./$(OBJ_DIR)/uitree_bench
 
@@ -6222,7 +6213,6 @@ bench-uitree-anchor: $(OBJ_DIR)
 		ui/uitree.c ui/uitree_hook.c ui/uitree_component_options.c engine/torirs_component_hook.c \
 		ui/uitree_layout.c ui/uitree_scroll.c ui/uitree_host.c ui/uitree_frame.c ui/uitree_role.c \
 		ui/uitree_input.c ui/uitree_minimenu.c ui/uitree_hover.c ui/uitree_inv_view.c ui/uitree_obj_cell.c \
-		perf/torirs_perf.c \
 		ui/test/uitree_bench_anchor.c -lm
 	./$(OBJ_DIR)/uitree_bench_anchor
 
@@ -6327,18 +6317,18 @@ test-runclientscript: $(OBJ_DIR) $(OBJS)
 # A task can interrupt the settle loop to have the screen drawn, and says
 # what should be on it. Opt-in: a plain yield still settles straight through.
 test-task-render-yield: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_render_yield_test $(TORIMEM_SRCS) game/test/task_render_yield_test.c perf/torirs_perf.c -lm
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_render_yield_test $(TORIMEM_SRCS) game/test/task_render_yield_test.c -lm
 	./$(OBJ_DIR)/task_render_yield_test
 
 # Serial-FIFO ordering guarantee (head-only task execution across IO yields).
 test-task-order: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_order_test $(TORIMEM_SRCS) game/test/task_order_test.c perf/torirs_perf.c -lm
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_order_test $(TORIMEM_SRCS) game/test/task_order_test.c -lm
 	./$(OBJ_DIR)/task_order_test
 
 # The sibling join: a fan-out on the parallel asset queue goes out in one pass
 # and its parent resumes when every loader has ENDED, refused ones included.
 test-task-join: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_join_test $(TORIMEM_SRCS) game/test/task_join_test.c perf/torirs_perf.c -lm
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_join_test $(TORIMEM_SRCS) game/test/task_join_test.c -lm
 	./$(OBJ_DIR)/task_join_test
 
 # Task_Spawn: an awaited child goes where its parent's children go (main ->
@@ -6346,7 +6336,7 @@ test-task-join: $(OBJ_DIR)
 # its queued ancestor), records its parent, and the stall report's tree prints
 # who awaits whom. Asserts live.
 test-task-spawn: $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_spawn_test $(TORIMEM_SRCS) game/test/task_spawn_test.c perf/torirs_perf.c -lm
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_spawn_test $(TORIMEM_SRCS) game/test/task_spawn_test.c -lm
 	./$(OBJ_DIR)/task_spawn_test
 
 # The deferred queue's rules (task_runner.h): a task that stops of its own
@@ -6354,14 +6344,14 @@ test-task-spawn: $(OBJ_DIR)
 # pass's load pump stays in its slice; what a main head needs now is found
 # down its chain (engine/asset_load_task.h); the wait rules. Asserts live.
 test-task-deferred: $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_deferred_test $(TORIMEM_SRCS) game/test/task_deferred_test.c engine/asset_requests.c engine/asset_load_task.c perf/torirs_perf.c -lm
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_deferred_test $(TORIMEM_SRCS) game/test/task_deferred_test.c engine/asset_requests.c engine/asset_load_task.c -lm
 	./$(OBJ_DIR)/task_deferred_test
 
 # The queue that is given time: a deadline stops a pass between tasks, a task
 # stops itself for it (PT_TASK_YIELD_IF_SPENT), a joined fan-out completes over
 # several slices, and a drained pass never reads the clock.
 test-task-budget: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_budget_test $(TORIMEM_SRCS) game/test/task_budget_test.c perf/torirs_perf.c -lm
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/task_budget_test $(TORIMEM_SRCS) game/test/task_budget_test.c -lm
 	./$(OBJ_DIR)/task_budget_test
 
 # The frame contract's queue half (app.h): results by queue, the parallel pump
@@ -6372,10 +6362,10 @@ test-task-budget: $(OBJ_DIR)
 # unit meter).
 test-queue-contract: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/queue_contract_test $(TORIMEM_SRCS) game/test/queue_contract_test.c \
-		game/rs_pending.c engine/asset_requests.c perf/torirs_perf.c -lm
+		game/rs_pending.c engine/asset_requests.c -lm
 	./$(OBJ_DIR)/queue_contract_test
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTASK_PROFILING=1 -o $(OBJ_DIR)/queue_contract_test_prof $(TORIMEM_SRCS) \
-		game/test/queue_contract_test.c game/rs_pending.c engine/asset_requests.c perf/torirs_perf.c -lm
+		game/test/queue_contract_test.c game/rs_pending.c engine/asset_requests.c -lm
 	./$(OBJ_DIR)/queue_contract_test_prof
 
 # The worker contract (taskworker/taskworker.h) with the placements that run
@@ -6390,7 +6380,7 @@ TASKWORKER_TEST_SRCS = $(TORIMEM_SRCS) engine/torirs_sound_from_rscache.c taskwo
 	taskworker/taskworker_sample_decode.c taskworker/taskworker_sample_decode_work.c taskworker/taskworker_sample_decode_threaded.c taskworker/taskworker_sample_decode_inline.c \
 	taskworker/taskworker_worldmap_decode.c taskworker/taskworker_worldmap_decode_work.c taskworker/taskworker_worldmap_decode_threaded.c taskworker/taskworker_worldmap_decode_inline.c engine/png_decode.c \
 	taskworker/taskworker_world_rebuild_absent.c \
-	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c perf/torirs_perf.c
+	$(PLATFORM_WORKER_SRCS) taskworker/test/taskworker_test.c
 TASKWORKER_TEST_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 	$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 TASKWORKER_TEST_KINDS_FLAG = '-DTASKWORKER_TEST_KINDS=TASKWORKER_KIND(TEST_ECHO, TestEcho) TASKWORKER_KIND(TEST_TALLY, TestTally)'
@@ -6535,13 +6525,13 @@ test-world-rebuild-worker-tsan: $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(
 # checks fork and expect SIGABRT).
 test-task-trigger: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_trigger_test $(TORIMEM_SRCS) game/test/task_trigger_test.c \
-		game/rs_pending.c engine/asset_requests.c perf/torirs_perf.c -lm
+		game/rs_pending.c engine/asset_requests.c -lm
 	./$(OBJ_DIR)/task_trigger_test
 
 # CS2 visual transactions: ready work drains past the old per-frame caps, while
 # genuine external waits retain the last complete display list until settlement.
 test-cs2-frame-settle: $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/cs2_frame_settle_test $(TORIMEM_SRCS) game/test/cs2_frame_settle_test.c perf/torirs_perf.c -lm
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/cs2_frame_settle_test $(TORIMEM_SRCS) game/test/cs2_frame_settle_test.c -lm
 	./$(OBJ_DIR)/cs2_frame_settle_test
 
 # No blocking IO outside tests: TaskRunner_Drain must appear only under */test/.
@@ -7642,7 +7632,7 @@ SCRIPTRUN_SRCS = torirsserver/torirs_server_scriptrun.c scriptrun/scriptrun_core
 	game/entity_info_scratch.c game/rs_scene_frame.c \
 	scriptrun/scriptrun_collision.c engine/torirs_types.c engine/torirs_map_from_rscache.c \
 	engine/torirs_location_from_rscache.c \
-	scriptrun/scriptrun_tasks.c game/rs_loc_tasks.c game/rs_pending.c engine/asset_requests.c perf/torirs_perf.c \
+	scriptrun/scriptrun_tasks.c game/rs_loc_tasks.c game/rs_pending.c engine/asset_requests.c \
 	$(SCRIPTRUN_SHADOW_SRCS)
 # The packet model (game/rs_server_state.c) and the records it writes, the real
 # client's own modules, as a headless client holds them (scriptrun/scriptrun_model.c):
@@ -10219,7 +10209,7 @@ endif
 .PHONY: test-win32-platform
 ifneq ($(filter $(PLATFORM),win32 win64),)
 WIN32_PLATFORM_TEST_CFLAGS := -std=c11 -O2 -Wall -Wextra -g \
-	-DTORIRS_PERF_DISABLE=1 -I$(SRC_DIR) -I$(REPO_ROOT) -I$(BMP_DIR) \
+	-I$(SRC_DIR) -I$(REPO_ROOT) -I$(BMP_DIR) \
 	$(PLATFORM_CFLAGS)
 WIN32_PLATFORM_TEST_LDFLAGS := -static -static-libgcc \
 	-lgdi32 -luser32 -lole32 -loleaut32 -luuid -lwinmm -lkernel32

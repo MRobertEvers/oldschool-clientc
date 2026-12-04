@@ -44,7 +44,7 @@
     X(QUEUE_CONTRACT,  "queue_contract",  EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(SCAN_METER,      "scan_meter",      WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR) \
     X(RETIRED_8,       "retired_8",       COUNTER,  0,                    0,                    0)                      \
-    X(PERF,            "perf",            SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
+    X(RETIRED_9,       "retired_9",       SCOPE,    0,                    0,                    0)                      \
     X(EDITOR_FRAMES,   "editor_frames",   SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(RETIRED_11,      "retired_11",      COUNTER,  0,                    0,                    0)                      \
     X(REBUILD_TIMING,  "rebuild_timing",  SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \

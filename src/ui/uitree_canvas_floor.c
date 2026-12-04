@@ -4,7 +4,6 @@
 #include "ui/uitree.h"
 #include "ui/uitree_layout.h"
 
-#include "perf/torirs_perf.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -106,7 +105,6 @@ UITree_MeasureRightChromeStripWidth(struct UITree const* tree)
          * while the right-docked column inside it keeps a clear flag and a
          * full-height box — the exact signature this loop looks for. Measuring
          * that column grew the fixed canvas by a panel that was never open. */
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_CHROME_STRIP_VISCHECK, 1);
         if( UITree_ComponentHiddenOrOrphaned(tree, (int32_t)i) )
             continue;
         best = w;

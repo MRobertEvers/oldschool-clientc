@@ -39,7 +39,6 @@
 #include "input/torirs_input.h"
 #include "input/torirs_keymap.h"
 #include "input/torirs_touch.h"
-#include "perf/torirs_perf.h"
 #include "ui/torirs_chrome_metrics.h"
 #include <windows.h>
 #include <shellapi.h>
@@ -715,7 +714,6 @@ gdi_paint_latest(struct PlatformWindow* p, HDC dc)
                     dmg_y,
                     SRCCOPY);
             }
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_PRESENT_BLIT_1TO1, 1);
             /* The letterbox bars are unchanged for the same reason the chrome
              * is: nothing drew there. */
             return;
@@ -724,64 +722,51 @@ gdi_paint_latest(struct PlatformWindow* p, HDC dc)
 
     /* Never clear the image rectangle. Clearing the full client and then
      * blitting exposed an observable black frame between the two GDI calls. */
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT_FILL)
-    {
-        gdi_fill_black(dc, 0, 0, win_w, box.y);
-        gdi_fill_black(dc, 0, image_bottom, win_w, win_h);
-        gdi_fill_black(dc, 0, box.y, box.x, image_bottom);
-        gdi_fill_black(dc, image_right, box.y, win_w, image_bottom);
-        TORIRS_PERF_COUNT(
-            TORIRS_PERF_CTR_PRESENT_FILL_PIXELS,
-            (int64_t)win_w * win_h - (int64_t)box.w * box.h);
-    }
+    gdi_fill_black(dc, 0, 0, win_w, box.y);
+    gdi_fill_black(dc, 0, image_bottom, win_w, win_h);
+    gdi_fill_black(dc, 0, box.y, box.x, image_bottom);
+    gdi_fill_black(dc, image_right, box.y, win_w, image_bottom);
 
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT_BLIT)
+    if( box.w == p->width && box.h == p->height )
     {
-        if( box.w == p->width && box.h == p->height )
+        int blit_w = p->width;
+        int blit_h = p->height;
+
+        /* ABLATION (TORIRS_ABL_PRESENT_VP=1, measurement only): present
+         * only a world-viewport-sized 512x334 region instead of the whole
+         * 765x503 DIB.
+         *
+         * This bounds what damaged-rect presentation could recover from the
+         * per-frame GDI BitBlt: in an idle in-world steady state the world
+         * viewport is the region that genuinely changes, so a damage system
+         * cannot blit less than this. The origin is deliberately (0,0) --
+         * the kernel cost tracks the area copied, not where it lands, and
+         * using the true viewport origin would only make the wrong image
+         * look more plausible. */
+        if( gdi_abl_present_vp() )
         {
-            int blit_w = p->width;
-            int blit_h = p->height;
-
-            /* ABLATION (TORIRS_ABL_PRESENT_VP=1, measurement only): present
-             * only a world-viewport-sized 512x334 region instead of the whole
-             * 765x503 DIB.
-             *
-             * This bounds what damaged-rect presentation could recover from the
-             * per-frame GDI BitBlt: in an idle in-world steady state the world
-             * viewport is the region that genuinely changes, so a damage system
-             * cannot blit less than this. The origin is deliberately (0,0) --
-             * the kernel cost tracks the area copied, not where it lands, and
-             * using the true viewport origin would only make the wrong image
-             * look more plausible. */
-            if( gdi_abl_present_vp() )
-            {
-                if( blit_w > 512 )
-                    blit_w = 512;
-                if( blit_h > 334 )
-                    blit_h = 334;
-            }
-            BitBlt(dc, box.x, box.y, blit_w, blit_h, p->mem_dc, 0, 0, SRCCOPY);
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_PRESENT_BLIT_1TO1, 1);
+            if( blit_w > 512 )
+                blit_w = 512;
+            if( blit_h > 334 )
+                blit_h = 334;
         }
+        BitBlt(dc, box.x, box.y, blit_w, blit_h, p->mem_dc, 0, 0, SRCCOPY);
+    }
+    else
+    {
+        if( p->client_scale.output_filter == CLIENT_SCALE_FILTER_NEAREST )
+            SetStretchBltMode(dc, COLORONCOLOR);
         else
         {
-            if( p->client_scale.output_filter == CLIENT_SCALE_FILTER_NEAREST )
-                SetStretchBltMode(dc, COLORONCOLOR);
-            else
-            {
-                /* GDI exposes one colour interpolation filter. HALFTONE is its
-                 * highest-quality resampler and is the closest native match for
-                 * both the Linear and Bicubic settings. */
-                SetStretchBltMode(dc, HALFTONE);
-                SetBrushOrgEx(dc, box.x, box.y, NULL);
-            }
-            StretchBlt(
-                dc, box.x, box.y, box.w, box.h,
-                p->mem_dc, 0, 0, p->width, p->height, SRCCOPY);
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_PRESENT_BLIT_STRETCH, 1);
+            /* GDI exposes one colour interpolation filter. HALFTONE is its
+             * highest-quality resampler and is the closest native match for
+             * both the Linear and Bicubic settings. */
+            SetStretchBltMode(dc, HALFTONE);
+            SetBrushOrgEx(dc, box.x, box.y, NULL);
         }
-        TORIRS_PERF_COUNT(
-            TORIRS_PERF_CTR_PRESENT_BLIT_PIXELS, (int64_t)box.w * box.h);
+        StretchBlt(
+            dc, box.x, box.y, box.w, box.h,
+            p->mem_dc, 0, 0, p->width, p->height, SRCCOPY);
     }
 }
 

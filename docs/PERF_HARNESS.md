@@ -11,6 +11,17 @@
 Entry point for measuring and iterating on torirs client frame time,
 especially under `manifests/manifest_osrs230.ini` / `manifests/manifest_osrs230_embed.ini`.
 
+> **TORIRS_PERF is gone (2026-12-03).** The client's in-code stage timers and
+> counters (`TORIRS_PERF=1`, `TORIRS_PERF_CSV`, `TORIRS_PERF_WINDOW`,
+> `src/perf/torirs_perf.{h,c}`), `tools/perf/run_perf.sh`, `run_cvj.sh` and
+> `compare.py` were removed by the owner's decision: wall-clock scopes the
+> client takes of itself were never a measure to trust. Measure frame time with
+> a sampling profiler -- simpleperf on the phone (task-clock per thread,
+> cpu-clock samples), `sample` / `./profile-mac.sh` on the Mac -- and read what
+> the client says about itself through the telemetry module
+> (`docs/TELEMETRY.md`). The stage and counter figures in the historical
+> sections below were measured with TORIRS_PERF; they are records, not recipes.
+
 ## Gate
 
 **p95 frame work under 20 ms** (50 fps) at `-O0` for the client, with Soft3D
@@ -40,24 +51,13 @@ hot kernels get their own flag without forcing a full-client release build.
 make -C src PLATFORM_OBJ_BASE=build_perf EMBED_SERVER=1 CS2VM2_PROFILING=1 torirs
 ```
 
-The CS2 interpreter's measurements are compiled in only on request
-(`src/cs2vm2/cs2vm2_profiling.h`): the `cs2_host_op`, `cs2_script` and
-`cs2_script_in` stages, the `cs2_scripts` .. `cs2_frame_locals_bytes`
-counters (requests asked, opcodes, cycles, aborts, the VM and frame pools),
-and the `TORIRS_CS2_PROFILE=1` per-entry-script profile and opcode histogram.
-They sit on the path of every instruction and every host request (~85,000
-requests to open the bank), so a default build carries none of them: no test,
-no counter, no load. With the switch they reach the report exactly as before,
-and still only while `TORIRS_PERF=1` (or `TORIRS_CS2_PROFILE=1`) is on at run
-time. It changes CFLAGS for every unit, so it has its own object-directory
-suffix (`_cs2prof`).
-
-A build without it prints `not compiled in (build with CS2VM2_PROFILING=1)`
-on those rows of the text report, writes them as `not_compiled_in,<name>`
-rows in the CSV (`window_not_compiled_in` in the windows CSV), and says so once
-on stderr when `TORIRS_CS2_PROFILE` is set. `tools/perf/compare.py` lists such
-rows as "not compiled in" rather than as zeros; compare two runs built the
-same way.
+The CS2 interpreter's per-entry-script profile and opcode histogram
+(`TORIRS_CS2_PROFILE=1`, telemetry's `cs2_profile` source) are compiled in
+only on request (`src/cs2vm2/cs2vm2_profiling.h`): they sit on the path of
+every instruction, so a default build carries none of them -- no test, no
+counter, no load -- and says `not compiled in (build with CS2VM2_PROFILING=1)`
+once on stderr when `TORIRS_CS2_PROFILE` is set. It changes CFLAGS for every
+unit, so it has its own object-directory suffix (`_cs2prof`).
 
 ### All of the client's telemetry: `TELEMETRY` (on)
 
@@ -67,7 +67,7 @@ same way.
 make -C src PLATFORM_OBJ_BASE=build_perf EMBED_SERVER=1 TELEMETRY=0 torirs
 ```
 
-Every telemetry mechanism -- TORIRS_PERF below included -- is a source of one
+Every telemetry mechanism is a source of one
 module (`src/telemetry/telemetry.h`, docs/TELEMETRY.md), with a runtime master
 (`TORIRS_TELEMETRY=0`, the Client Settings toggle, the web page's
 `?telemetry=0`) and a bit per source; the environment variables on this page
@@ -126,48 +126,6 @@ has its own object-directory suffix (`_taskprof`). The load-split tests
 (`test-music-load`, `test-loc-load-split`, ...) bound the runners' longest step,
 so they compile their own unit with `-DTASK_PROFILING=1`; `test-queue-contract`
 runs both ways.
-
-## Running scenarios
-
-```bash
-./tools/perf/run_perf.sh idle 900   # logged in, world visible, no input
-./tools/perf/run_perf.sh ui 900     # bank open (::bank) — UITree rebuild pressure
-./tools/perf/run_perf.sh world 900  # npc spawn pressure for model-instance cache
-./tools/perf/run_perf.sh drift 30000        # long idle uncapped (work-time drift)
-./tools/perf/run_perf.sh drift-capped 30000 # long idle at 50 fps (wall-clock ticks)
-./tools/perf/run_perf.sh drift-ui 30000     # sidebar + bank open/close churn (one pack)
-./tools/perf/run_perf.sh soak-ui 60000      # multi-panel residency soak
-
-# Compare two CSVs (also gates main-thread CPU p95 at 10 ms when present)
-python3 tools/perf/compare.py before.csv after.csv
-
-# Windowed idle-drift guard (reads TORIRS_PERF_CSV.windows.csv)
-python3 tools/perf/compare.py --drift tools/perf/results/<rev>-drift.csv.windows.csv
-```
-
-Use `--cpu-budget-ns` only when a platform entry registers a different
-non-waiting CPU budget; the Windows contract is 10,000,000 ns.
-
-Env: `TORIRS_PERF=1` enables stage timers/counters; `TORIRS_PERF_CSV=<path>`
-writes the machine-readable report; `TORIRS_PERF_WINDOW=<N>` (default 1000,
-500 for drift/soak) also appends `<csv>.windows.csv` with per-window stage
-percentiles and counter deltas / gauge snapshots. `TORIRS_IFACE_STATS=1`
-prints a per-group open/close ledger every 250 logic ticks. `TORIRS_NET_CHEAT_ROTATE=1`
-fires one semicolon-separated cheat per EVERY cycle (soak-ui). Embed transport
-requires `EMBED_SERVER=1`.
-
-**Frame work vs pacing:** `TORIRS_PERF_FRAME_END` runs *before* the native
-capped absolute-deadline wait. `--uncapped` performs no artificial delay. The
-capped deadline begins before `TORIRS_PERF_FRAME_BEGIN`, so pre-instrumentation
-frame work still consumes the 20 ms budget, but the pacing wait is excluded
-from stage timings. The CSV `cpu` row is the main-thread non-waiting
-distribution; `cpu_raw` is the calibration interval's aggregate clock. On
-modern Windows, cycles sampled exactly at frame begin/end define work, while
-cycles over the delayed `GetThreadTimes` interval provide the scale. This
-excludes the limiter's final spin and post-frame loop work. On XP,
-`GetThreadTimes` remains available but is too coarse for a meaningful
-one-frame percentile, so the comparison gate uses its longer-window raw mean.
-Measure wall-clock effective fps separately.
 
 ## Scene benchmarks (`./launch bench`)
 
@@ -471,45 +429,7 @@ reported no z-buffer counters in a separate regression run.
 # builds EMBED_SERVER=1 TORIDRAW_OPT=1 automatically for transport=embed
 ```
 
-## Stages timed
-
-```
-frame → input_prep/platform_poll → command_drain → surface_sync → app_run
-      → async/logic/cs2/layout/interact/emit/paint/build
-      → display(render/pick_finish/present) → window_sync → frame_post → server
-```
-
-`server` wraps `ToriRSServer_EmbedPump` (and therefore `ToriRSServer_WorldTick` when
-the 600 ms schedule fires). Residual = frame_mean − sum(stage means). Nested
-stages (cs2 inside logic) can make residual negative; read stage columns, not
-the residual, for attribution. The historical sections below describe the
-2026-08-03 Soft3D effort; the current Windows renderer architecture is recorded
-above and must be measured as its own A/B.
-
-Note that `cs2` spans the whole of `app_logic_tick`, not script execution
-alone. Its two nested stages split it: `tick_packets` is the serial packet
-pipeline (`TaskRunner_SettleFrame` plus every `GameProtoExec` task it drives)
-and `cs2_settle` is `app_settle_cs2_frame`. `ui_icon` covers one obj inventory
-icon rasterization wherever it is asked for.
-
-## Measuring stutter rather than frame rate (2026-08-12)
-
-A mean frame time cannot show a hitch, and `frame` stops at the pacing wait.
-Three additions close that gap:
-
-* `period` — wall time between consecutive frame starts. Work plus pace plus
-  the loop overhead in neither, so it is the only stage that answers "what does
-  the player actually see". Measured before `FRAME_BEGIN` and carried into the
-  frame it opens.
-* `pace` — the 50 fps wait itself, carried the same way (frame N's wait is
-  reported with frame N+1). Both use `TORIRS_PERF_CARRY`, which survives the
-  `FrameBegin` memset that would otherwise wipe a post-`FrameEnd` sample.
-* `logic_ticks` — ticks run in one frame. The scene advances once per tick and
-  the renderer does not interpolate, so a 0-tick or 2-tick frame stutters at a
-  perfectly steady frame rate. Read the histogram, never the mean.
-
-`TORIRS_PERF_WINDOW=1` writes one row per stage per frame — a per-frame trace,
-which is what hitch hunting needs. Two diagnostic env knobs go with it:
+## Diagnostic knobs for stutter
 
 ```
 TORIRS_PACE_SPIN=1     burn the pacing wait instead of sleeping it. Pins a core;

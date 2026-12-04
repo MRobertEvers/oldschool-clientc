@@ -165,21 +165,18 @@ gles3_present_frame(
         }
         ToriPlatformAndroid_Renderer_GLES3_SetFrameElapsed(
             gles3, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
-        {
-            if( p->world_osrs == MAIN_OS241TFA )
-                ToriPlatformAndroid_Renderer_GLES3_Os241TfaRenderFrame(gles3, &frame);
-            else if( p->world_osrs == MAIN_OS235SAILING )
-                ToriPlatformAndroid_Renderer_GLES3_Os235SailingRenderFrame(gles3, &frame);
-            else if( p->world_depth )
-                ToriPlatformAndroid_Renderer_GLES3_ZBufferRenderFrame(gles3, &frame);
+        if( p->world_osrs == MAIN_OS241TFA )
+            ToriPlatformAndroid_Renderer_GLES3_Os241TfaRenderFrame(gles3, &frame);
+        else if( p->world_osrs == MAIN_OS235SAILING )
+            ToriPlatformAndroid_Renderer_GLES3_Os235SailingRenderFrame(gles3, &frame);
+        else if( p->world_depth )
+            ToriPlatformAndroid_Renderer_GLES3_ZBufferRenderFrame(gles3, &frame);
 #if defined(TORIRS_HAVE_GLES3_DUALCORE)
-            else if( host->renderer.gles3_dualcore_lane )
-                ToriPlatformAndroid_Renderer_GLES3_DualCore_RenderFrame(host->renderer.gles3_dualcore_lane, &frame);
+        else if( host->renderer.gles3_dualcore_lane )
+            ToriPlatformAndroid_Renderer_GLES3_DualCore_RenderFrame(host->renderer.gles3_dualcore_lane, &frame);
 #endif
-            else
-                ToriPlatformAndroid_Renderer_GLES3_PainterRenderFrame(gles3, &frame);
-        }
+        else
+            ToriPlatformAndroid_Renderer_GLES3_PainterRenderFrame(gles3, &frame);
         if( torirs_env_frame_debug() )
             TORIRS_LOG(
                 "frame: draws element=%d terrain=%d dropped not_live=%d no_model=%d\n",
@@ -189,20 +186,14 @@ gles3_present_frame(
                 frame.dbg_drop_no_model);
         if( pick_armed )
         {
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PICK_FINISH)
-            {
-                App_PickFinish(p->app, ToriPlatformAndroid_Renderer_GLES3_PickHits(gles3));
-            }
+            App_PickFinish(p->app, ToriPlatformAndroid_Renderer_GLES3_PickHits(gles3));
         }
     }
     /* BEFORE the swap: the drawable's contents are undefined once it has
      * been presented, so this is the last instant the finished frame
      * exists to be read. */
     App_DrawComplete(p->app, capture_from_gles3, gles3);
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
-    {
-        PlatformWindow_PresentGL(p->platform);
-    }
+    PlatformWindow_PresentGL(p->platform);
 }
 
 #if TORIRS_CLIENT_MONITOR

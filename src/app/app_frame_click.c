@@ -214,18 +214,15 @@ app_frame_interact(
 
     app_rebuild_mark(app, "cs2_settle_plugins");
     uint64_t const t_interact = FrameStats_Now();
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_INTERACT)
-    {
-        UITree_InteractFrameWithPointerOwner(
-            &app->interact,
-            app->tree,
-            &app->ui_host,
-            input,
-            now_ms,
-            0,
-            ToriRS_InputClaimsChromePointer(&app->input_claims),
-            &f->out);
-    }
+    UITree_InteractFrameWithPointerOwner(
+        &app->interact,
+        app->tree,
+        &app->ui_host,
+        input,
+        now_ms,
+        0,
+        ToriRS_InputClaimsChromePointer(&app->input_claims),
+        &f->out);
     FrameStats_Span(FRAME_STATS_INTERACT, t_interact);
     app_rebuild_mark(app, "interact");
 

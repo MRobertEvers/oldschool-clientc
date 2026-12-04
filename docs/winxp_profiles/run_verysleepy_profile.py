@@ -33,9 +33,6 @@ def main():
         os.mkdir(cache)
 
     env = dict(os.environ)
-    env["TORIRS_PERF"] = "1"
-    env["TORIRS_PERF_CSV"] = PERF_CSV
-    env["TORIRS_PERF_WINDOW"] = "100"
     env["TORIRS_ESC_QUIT"] = "1"
 
     # The XP paths contain no spaces. Very Sleepy 0.7 passes this string

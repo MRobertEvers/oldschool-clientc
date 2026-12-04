@@ -106,13 +106,10 @@ webgl1_present_frame(
         }
         ToriPlatformWeb_Renderer_WebGL1_SetFrameElapsed(
             webgl1, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
-        {
-            if( p->world_depth )
-                ToriPlatformWeb_Renderer_WebGL1_ZBufferRenderFrame(webgl1, &frame);
-            else
-                ToriPlatformWeb_Renderer_WebGL1_PainterRenderFrame(webgl1, &frame);
-        }
+        if( p->world_depth )
+            ToriPlatformWeb_Renderer_WebGL1_ZBufferRenderFrame(webgl1, &frame);
+        else
+            ToriPlatformWeb_Renderer_WebGL1_PainterRenderFrame(webgl1, &frame);
         if( torirs_env_frame_debug() )
             TORIRS_LOG(
                 "frame: draws element=%d terrain=%d dropped not_live=%d no_model=%d\n",
@@ -122,20 +119,14 @@ webgl1_present_frame(
                 frame.dbg_drop_no_model);
         if( pick_armed )
         {
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PICK_FINISH)
-            {
-                App_PickFinish(p->app, ToriPlatformWeb_Renderer_WebGL1_PickHits(webgl1));
-            }
+            App_PickFinish(p->app, ToriPlatformWeb_Renderer_WebGL1_PickHits(webgl1));
         }
     }
     /* BEFORE the swap: the drawable's contents are undefined once it has
      * been presented, so this is the last instant the finished frame
      * exists to be read. */
     App_DrawComplete(p->app, capture_from_webgl1, webgl1);
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
-    {
-        PlatformWindow_PresentGL(p->platform);
-    }
+    PlatformWindow_PresentGL(p->platform);
 }
 
 #if TORIRS_CLIENT_MONITOR

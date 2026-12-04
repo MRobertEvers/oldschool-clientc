@@ -71,7 +71,6 @@
 #include "opengl3/opengl3_sdlgl.h"
 #include "opengl3/trspk_opengl3.h"
 #include "perf/client_monitor.h"
-#include "perf/torirs_perf.h"
 #include "render/torirs_frame.h"
 #include "render/torirs_pick.h"
 #include "render/trspk_sprite.h"
@@ -980,7 +979,6 @@ gl3_flush_2d_batch(struct ToriPlatformSDL2_Renderer_GL3* renderer)
      * matters because each flush ends in a glBufferSubData over the *same*
      * quad_vbo range this function is about to draw from, which is a GPU
      * synchronisation point on drivers that will not orphan the buffer. */
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_2D_BATCH_FLUSHES, 1);
 
     if( b->scissor_set )
     {
@@ -3044,10 +3042,6 @@ gl3_upload_atlas_texture(struct ToriPlatformSDL2_Renderer_GL3* renderer)
             GL_UNSIGNED_BYTE,
             renderer->atlas.pixels);
         renderer->atlas_storage_ready = true;
-        TORIRS_PERF_COUNT(
-            TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES,
-            (int64_t)((uint64_t)renderer->atlas.width * renderer->atlas.height * 4u));
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
         trspk_atlas_clear_dirty(&renderer->atlas);
         return;
     }
@@ -3086,8 +3080,6 @@ gl3_upload_atlas_texture(struct ToriPlatformSDL2_Renderer_GL3* renderer)
         GL_UNSIGNED_BYTE,
         renderer->atlas_stage);
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES, (int64_t)need);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
     trspk_atlas_clear_dirty(&renderer->atlas);
 }
 
@@ -3306,8 +3298,6 @@ gl3_upload_group(struct GL3ModelGroup* g)
         trspk_vbo_clear_dirty(g->vbo_cpu);
         return true;
     }
-    const GLsizeiptr byte_size =
-        (GLsizeiptr)((size_t)(upload_end - upload_from) * trspk_vbo_vertex_size(g->vbo_cpu->format));
     glBindBuffer(GL_ARRAY_BUFFER, g->vbo_gpu);
     /* A page's run at a time (core/trspk_vbo.h): the buffer holds vertex i at
      * byte i * stride, so the runs land where one copy would have put them. */
@@ -3322,20 +3312,6 @@ gl3_upload_group(struct GL3ModelGroup* g)
         from += run;
     }
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    /* Counted per group so a steady scene can be asserted to move no static
-     * vertices — the dynamic group is reset and re-uploaded every frame by
-     * design, the static one must not be. */
-    if( g->reset_each_frame )
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOAD_BYTES, (int64_t)byte_size);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOADS, 1);
-    }
-    else
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_size);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
-    }
     trspk_vbo_clear_dirty(g->vbo_cpu);
     return true;
 }
@@ -5149,18 +5125,6 @@ gl3_end_3d_stage(
     if( pass->total_indices == 0u )
         return false;
 
-    {
-        /* Painter-order fragmentation: how many separate ranges the frame's
-         * draw order produced, against the draw calls they turn into. On
-         * WebGL1 the second can exceed the first, because a range crossing a
-         * 65536-vertex window has to be split. */
-        uint32_t range_count = 0u;
-        for( const struct TRSPK_DrawRange* r = trspk_drawrangelist_head(renderer->draw_ranges);
-             r != NULL;
-             r = trspk_drawrangelist_next(renderer->draw_ranges, r) )
-            range_count++;
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, (int64_t)range_count);
-    }
 
     pass->upload_indices = pass->total_indices + renderer->alpha_index_count;
 
@@ -5214,9 +5178,6 @@ gl3_end_3d_draw_opaque(
         GL_ELEMENT_ARRAY_BUFFER, 0, (GLsizeiptr)(pass->upload_indices * sizeof(uint32_t)), staging);
     if( dbg3d )
         gl3_check_error("3d ebo upload");
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_GL_IBO_UPLOAD_BYTES, (int64_t)(pass->upload_indices * sizeof(uint32_t)));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOADS, 1);
     pass->t_draw = GL3_TICKS(renderer);
     if( renderer->dbg_timing.on )
     {
@@ -5238,7 +5199,6 @@ gl3_end_3d_draw_opaque(
             {
                 glBindVertexArray(group_vao);
                 bound_vao = group_vao;
-                TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATTRIB_REBINDS, 1);
             }
 
             if( dbg3d )
@@ -5267,7 +5227,6 @@ gl3_end_3d_draw_opaque(
                 (const void*)(uintptr_t)(range->start * sizeof(uint32_t)));
             if( dbg3d )
                 gl3_check_error("3d draw");
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
         }
 
         range = trspk_drawrangelist_next(renderer->draw_ranges, range);

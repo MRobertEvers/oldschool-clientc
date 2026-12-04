@@ -863,7 +863,11 @@ that layout. A lane on another format refuses the flag at parse time.
   mean and sufficiently large windows rather than a quantized one-frame
   percentile alone.
 - **Regression gate:** Profile an optimized artifact after bootstrap with
-  `TORIRS_PERF=1`, a CSV path, and `--uncapped`. Exercise D3D9 and `--soft3d`
+  `--uncapped` (the measurements below were taken with `TORIRS_PERF=1` and
+  its CSV; TORIRS_PERF was removed on 2026-12-03, so the gate's main-thread
+  CPU is now read with a sampling profiler -- Very Sleepy on XP, ETW / WPA on
+  modern Windows -- and this gate has no in-tree recipe until one is chosen).
+  Exercise D3D9 and `--soft3d`
   at 765x503 and 1440x900. Steady main-thread CPU should be near 5 ms, must
   remain below 10 ms at p95, and must not trend upward across windows. Record
   frame, CPU, render, present, upload bytes, and software-fallback counts
@@ -890,9 +894,8 @@ that layout. A lane on another format refuses the flag at parse time.
   static-VB uploads were zero. The normal 765x503 painter-order U16 IBO was
   227.46 KiB per frame. Page-local draw boundaries use `BaseVertexIndex` within
   one persistent static VB; they are not separate vertex buffers.
-- **Sources:** [`src/perf/torirs_perf.c`](../src/perf/torirs_perf.c),
-  [`src/perf/torirs_perf.h`](../src/perf/torirs_perf.h),
-  [performance harness](PERF_HARNESS.md)
+- **Sources:** [performance harness](PERF_HARNESS.md) (TORIRS_PERF's
+  `src/perf/torirs_perf.{c,h}`, which took these numbers, removed 2026-12-03)
 
 ### WIN32-GDI-001 - Invalidations repaint the retained Soft3D frame
 
@@ -1799,8 +1802,7 @@ that layout. A lane on another format refuses the flag at parse time.
   allocation and one 64 MB static vertex upload; window 1 (steady) carries
   neither, and 120 frames produce 120 index uploads.
 - **Sources:** [`src/platform/platform_sdl2_renderer_gl3.c`](../src/platform/platform_sdl2_renderer_gl3.c),
-  [`src/platform/platform_renderer_es2_core.c`](../src/platform/platform_renderer_es2_core.c),
-  [`src/perf/torirs_perf.h`](../src/perf/torirs_perf.h)
+  [`src/platform/platform_renderer_es2_core.c`](../src/platform/platform_renderer_es2_core.c)
 
 ### WEB-GL1-002 - 16-bit indices used to cost a draw call per visible model
 
@@ -2095,10 +2097,9 @@ For Windows, use the repository toolchain through the matching wrapper:
 ./build_windows.ps1 -Opt
 ```
 
-For performance investigations, enable `TORIRS_PERF=1` and write
-`TORIRS_PERF_CSV=<path>`. Frame work closes before the capped pacing wait by
-design, and `--uncapped` adds no artificial delay; wall-clock effective fps is
-a separate quantity. See
+For performance investigations use a sampling profiler (Very Sleepy on XP,
+ETW / WPA on modern Windows); `--uncapped` adds no artificial delay, and
+wall-clock effective fps is a separate quantity. See
 [the performance harness](PERF_HARNESS.md).
 
 When adding an entry, use a stable platform-prefixed ID and include enough to

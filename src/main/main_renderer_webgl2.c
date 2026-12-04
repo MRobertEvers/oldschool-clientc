@@ -125,17 +125,14 @@ webgl2_present_frame(
         }
         ToriPlatformWeb_Renderer_WebGL2_SetFrameElapsed(
             webgl2, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
-        {
-            if( p->world_osrs == MAIN_OS241TFA )
-                ToriPlatformWeb_Renderer_WebGL2_Os241TfaRenderFrame(webgl2, &frame);
-            else if( p->world_osrs == MAIN_OS235SAILING )
-                ToriPlatformWeb_Renderer_WebGL2_Os235SailingRenderFrame(webgl2, &frame);
-            else if( p->world_depth )
-                ToriPlatformWeb_Renderer_WebGL2_ZBufferRenderFrame(webgl2, &frame);
-            else
-                ToriPlatformWeb_Renderer_WebGL2_PainterRenderFrame(webgl2, &frame);
-        }
+        if( p->world_osrs == MAIN_OS241TFA )
+            ToriPlatformWeb_Renderer_WebGL2_Os241TfaRenderFrame(webgl2, &frame);
+        else if( p->world_osrs == MAIN_OS235SAILING )
+            ToriPlatformWeb_Renderer_WebGL2_Os235SailingRenderFrame(webgl2, &frame);
+        else if( p->world_depth )
+            ToriPlatformWeb_Renderer_WebGL2_ZBufferRenderFrame(webgl2, &frame);
+        else
+            ToriPlatformWeb_Renderer_WebGL2_PainterRenderFrame(webgl2, &frame);
         if( torirs_env_frame_debug() )
             TORIRS_LOG(
                 "frame: draws element=%d terrain=%d dropped not_live=%d no_model=%d\n",
@@ -145,19 +142,13 @@ webgl2_present_frame(
                 frame.dbg_drop_no_model);
         if( pick_armed )
         {
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PICK_FINISH)
-            {
-                App_PickFinish(p->app, ToriPlatformWeb_Renderer_WebGL2_PickHits(webgl2));
-            }
+            App_PickFinish(p->app, ToriPlatformWeb_Renderer_WebGL2_PickHits(webgl2));
         }
     }
     /* BEFORE the swap, for the same reason the WebGL1 lane reads there:
      * the drawable's contents are undefined once it has been presented. */
     App_DrawComplete(p->app, capture_from_webgl2, webgl2);
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
-    {
-        PlatformWindow_PresentGL(p->platform);
-    }
+    PlatformWindow_PresentGL(p->platform);
 }
 
 /* A held frame on a renderer that learns its scene from its draws: what the

@@ -174,19 +174,6 @@ app_emit_gate_quiet(struct App* app)
     }
 #endif
 
-    /* Every dirty_gen source was measured bursty (creates, hide flips,
-     * child link/unlink — all interface-open work), so on a steady-state
-     * frame the tree term should hold and the gate should fire. It fires
-     * twice in 2,000 frames. These two counters say which term is
-     * actually failing instead of assuming it is the tree one. */
-    if( app->emit_gate.primed && app->tree->dirty_gen == app->emit_gate.dirty_gen )
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GATE_TREE_QUIET, 1);
-    if( app->emit_gate.primed && app->interact.published_hover_com_id == app->emit_gate.hovered_component_id )
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GATE_HOVER_QUIET, 1);
-    if( app->emit_gate.primed )
-        TORIRS_PERF_COUNT(
-            TORIRS_PERF_CTR_EMIT_DIRTY_BUMPS,
-            (int)(app->tree->dirty_gen - app->emit_gate.dirty_gen));
     return gate_quiet;
 }
 
@@ -215,9 +202,6 @@ app_emit_build(
 
     retain =
         gate_quiet && !verify && app->emit.count > 0 && !app->emit.volatile_unrefreshable;
-
-    if( gate_quiet && !verify && app->emit.count > 0 && app->emit.volatile_unrefreshable )
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_RETAIN_BLOCKED, 1);
 
     if( overlay_motion_ready && !verify &&
         UITree_EmitOverlayMotionRefresh(
@@ -259,7 +243,6 @@ app_emit_build(
             app->tree, &app->ui_host, &app->emit, &app->interact.published_hover_com_id, &app->emit_gate);
         if( reusable )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_RETAINED, 1);
             /* The command list is the one already on screen, so the
              * chrome pixels are unchanged and only the live regions
              * need presenting. See App_PresentDamage. */
@@ -270,140 +253,16 @@ app_emit_build(
             /* Defensive fallback for a volatile source that could not
              * be refreshed safely. Rebuild once and retain normally
              * again next frame. */
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_RETAIN_BLOCKED, 1);
             app->emit.count = 0;
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_EMIT)
-            {
-                UITree_EmitWalk(app->tree, &app->ui_host, &app->emit, app->interact.published_hover_com_id);
-            }
+            UITree_EmitWalk(app->tree, &app->ui_host, &app->emit, app->interact.published_hover_com_id);
         }
     }
     else
     {
         app->emit.count = 0;
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_EMIT)
-        {
-            UITree_EmitWalk(app->tree, &app->ui_host, &app->emit, app->interact.published_hover_com_id);
-        }
+        UITree_EmitWalk(app->tree, &app->ui_host, &app->emit, app->interact.published_hover_com_id);
     }
     return reused;
-}
-
-/*
- * DIAGNOSTIC (Opt 11 scoping): how often the emit list repeats frame to frame,
- * and whether a frame the gate called quiet changed anyway
- * (TORIRS_PERF_CTR_EMIT_GEN_UNSOUND, with the first byte that moved).
- */
-static void
-app_emit_repeat_diag(
-    struct App* app,
-    int gate_quiet)
-{
-    assert(app);
-    static struct UITreeEmitDesc* prev = NULL;
-    static int prev_count = -1;
-    static int prev_cap = 0;
-    /* The composed strings the descs name by offset: a list with the same
-     * bytes and the same offsets draws a different string when these moved. */
-    static char* prev_text = NULL;
-    static int32_t prev_text_len = 0;
-    static int32_t prev_text_cap = 0;
-    static int emit_seq = 0;
-    int n = app->emit.count;
-    struct UITreeEmitText const* text = &app->emit.text;
-
-    emit_seq++;
-
-    if( prev_count == n &&
-        (n == 0 || memcmp(prev, app->emit.cmds, (size_t)n * sizeof(*prev)) == 0) &&
-        prev_text_len == text->len &&
-        (text->len == 0 || memcmp(prev_text, text->bytes, (size_t)text->len) == 0) )
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_LIST_SAME, 1);
-        if( gate_quiet )
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_GEN_QUIET, 1);
-    }
-    else
-    {
-        /* The gate called this frame quiet and the list moved anyway:
-         * skipping here would have shown a stale panel. */
-        if( gate_quiet )
-        {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_GEN_UNSOUND, 1);
-            /* DIAGNOSTIC (temporary): an unsound frame is rare enough
-             * that naming the byte that moved is cheaper than reasoning
-             * about which of ~60 desc fields could have changed without
-             * touching dirty_gen or hover. The offset resolves to a
-             * field with pahole / offsetof. */
-            if( prev_count != n )
-            {
-                TORIRS_LOG("[emit-unsound] count %d -> %d\n", prev_count, n);
-            }
-            else
-            {
-                for( int u = 0; u < n; u++ )
-                {
-                    unsigned char const* a = (unsigned char const*)&prev[u];
-                    unsigned char const* b = (unsigned char const*)&app->emit.cmds[u];
-                    if( memcmp(a, b, sizeof(*prev)) == 0 )
-                        continue;
-                    for( size_t k = 0; k < sizeof(*prev); k++ )
-                    {
-                        if( a[k] == b[k] )
-                            continue;
-                        TORIRS_LOG(
-                            "[emit-unsound] emit#%d desc %d/%d kind %d "
-                            "com %d node %d first diff at byte %zu  "
-                            "clip.w %d -> %d\n",
-                            emit_seq,
-                            u,
-                            n,
-                            (int)app->emit.cmds[u].kind,
-                            app->emit.cmds[u].component_id,
-                            (int)app->emit.cmds[u].node_index,
-                            k,
-                            prev[u].clip.w,
-                            app->emit.cmds[u].clip.w);
-                        break;
-                    }
-                    break;
-                }
-            }
-        }
-
-        int i;
-        int diff = 0;
-
-        for( i = 0; i < n; i++ )
-        {
-            if( i >= prev_count ||
-                memcmp(&prev[i], &app->emit.cmds[i], sizeof(*prev)) != 0 )
-                diff++;
-        }
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_LIST_DIFF, 1);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_DESC_DIFF, diff);
-
-        if( prev_cap < n )
-        {
-            ToriMem_Free(ToriMem_Process(), prev);
-            prev = ToriMem_Alloc(ToriMem_Process(), (size_t)n * sizeof(*prev));
-            assert(prev);
-            prev_cap = n;
-        }
-        if( n > 0 )
-            memcpy(prev, app->emit.cmds, (size_t)n * sizeof(*prev));
-        prev_count = n;
-        if( prev_text_cap < text->len )
-        {
-            ToriMem_Free(ToriMem_Process(), prev_text);
-            prev_text = ToriMem_Alloc(ToriMem_Process(), (size_t)text->len);
-            assert(prev_text);
-            prev_text_cap = text->len;
-        }
-        if( text->len > 0 )
-            memcpy(prev_text, text->bytes, (size_t)text->len);
-        prev_text_len = text->len;
-    }
 }
 
 /*
@@ -481,10 +340,7 @@ app_frame_publish(struct App* app)
          * projected entity-overlay pass can both invalidate boxes without
          * changing an already-pruned node's filtered dirty mark; resolving here
          * advances layout_resolve_seq and makes the gate observe that change. */
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
-        {
-            UITree_EnsureLayout(app->tree);
-        }
+        UITree_EnsureLayout(app->tree);
         app_ui_host_publish_inputs(app);
         /* Opt 11 retention, SHADOW MODE: work out whether this walk could have
          * been skipped, but always run it anyway, and check the verdict against
@@ -536,15 +392,6 @@ app_frame_publish(struct App* app)
 #else
         (void)overlay_motion_reused;
 #endif
-        /* DIAGNOSTIC (Opt 11 scoping, temporary): retaining the emit list only
-         * pays if the list repeats, so measure the repeat rate before building
-         * anything that could retain it. Every desc is memset before fill, so
-         * the padding is deterministic and a byte compare is well defined.
-         * The compare + copy is ~450 KB of traffic per frame — it inflates the
-         * `emit` stage in any build carrying it. Read the counters, not the
-         * clock. */
-        if( g_torirs_perf_enabled )
-            app_emit_repeat_diag(app, gate_quiet);
         /* Keep painting while a server-driven rebuild is in flight so the
          * loading overlay refreshes (and picks up p12 once FontLoad lands). */
         if( app_world_blanking(app) )

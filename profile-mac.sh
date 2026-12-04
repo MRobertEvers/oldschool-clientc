@@ -93,13 +93,13 @@ else
     FRAMES=$(( (WARMUP + DURATION + 10) * 50 ))
     if [ -n "${TORIRS_PROFILE_WINDOWED:-}" ]; then
         # shellcheck disable=SC2086
-        TORIRS_MAX_FRAMES=$FRAMES TORIRS_PERF=1 src/torirs --manifest "$MANIFEST" \
+        TORIRS_MAX_FRAMES=$FRAMES src/torirs --manifest "$MANIFEST" \
             $OFFLINE $RENDERER \
             --user "${TORIRS_PROFILE_USER:-testc}" --pass "${TORIRS_PROFILE_PASS:-test}" \
             > "$OUT.run.log" 2>&1 &
     else
         # shellcheck disable=SC2086
-        SDL_VIDEODRIVER=dummy TORIRS_MAX_FRAMES=$FRAMES TORIRS_PERF=1 \
+        SDL_VIDEODRIVER=dummy TORIRS_MAX_FRAMES=$FRAMES \
             src/torirs --manifest "$MANIFEST" $OFFLINE $RENDERER \
             --user "${TORIRS_PROFILE_USER:-testc}" --pass "${TORIRS_PROFILE_PASS:-test}" \
             > "$OUT.run.log" 2>&1 &

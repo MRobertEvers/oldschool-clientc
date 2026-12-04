@@ -612,7 +612,6 @@ Selected variables (`src/main.c` reads ~70; these are the ones you reach for):
 | `TORIRS_NET_CHEAT="tele 0,50,50,21,21"` | send a server command at boot |
 | `TORIRS_CS2_TRACE=1` | trace CS2 script execution |
 | `TORIRS_DUMP_TREE`, `TORIRS_DUMP_BOUNDS`, `TORIRS_DUMP_EMIT`, `TORIRS_DUMP_HOOKS` (+ `_EXIT` variants) | UI tree dumps |
-| `TORIRS_PERF=1`, `TORIRS_PERF_CSV=<path>` | stage timers and the machine-readable report |
 | `TORIRS_RESIZE_DEBUG=1` | log canvas resizes (a resize every frame is the `COMMON-WINDOW-002` failure) |
 | `TORIRS_ESC_QUIT=1` | restore quit-on-Escape (Escape is an application key by default) |
 | `TORIRS_BOOT_STATS=1` | boot timing/allocation summary |
@@ -1386,25 +1385,10 @@ groups exclusively to OS-owned temporary directories.
 
 ### Performance harness
 
-```sh
-# The harness build: Soft3D at -O2 while the rest stays -O0, private objdir.
-make -C src PLATFORM_OBJ_BASE=build_perf EMBED_SERVER=1 TORIDRAW_OPT=1 torirs
-
-# Scenarios: idle | ui | world | drift | drift-capped | drift-ui | soak-ui
-tools/perf/run_perf.sh [scenario] [frames]          # builds, runs headless, writes CSV
-tools/perf/run_cvj.sh <binary> <scenario> [frames]  # runs a PRE-BUILT binary
-python3 tools/perf/compare.py <a.csv> <b.csv>       # also gates main-thread p95 at 10 ms
-```
-
-`TORIRS_PERF=1` enables stage timers and counters; `TORIRS_PERF_CSV=<path>`
-writes the machine-readable report; `TORIRS_PERF_WINDOW=<N>` (default 1000) sets
-the window.
-
-`run_cvj.sh` differs from `run_perf.sh` in exactly one way, and it is the point:
-`run_perf.sh` **builds** the binary it runs, always at `OPT=0` with
-`TORIDRAW_OPT`. For an `-O0`-vs-`-O3` study the binary must be an argument and
-nothing may be rebuilt — both flavors write `src/torirs`, so each must be copied
-aside immediately after its link step or you measure one build twice.
+Frame time is measured with a sampling profiler (simpleperf on the phone,
+`sample` / `./profile-mac.sh` on the Mac), never with in-code stage timers:
+TORIRS_PERF, which was one, was removed on 2026-12-03. What the client says
+about itself is the telemetry module's (`docs/TELEMETRY.md`).
 
 Always launch a long client run under `tools/perf/watchdog.sh` — a hung client
 and a dead process held open by the window system look identical from outside.

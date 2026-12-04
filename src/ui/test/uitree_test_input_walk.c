@@ -32,7 +32,6 @@
 #include "test_harness.h"
 
 #include "log/torirs_log.h"
-#include "perf/torirs_perf.h"
 #include "uitree_frame.h"
 #include "uitree_host.h"
 #include "uitree_input.h"
@@ -125,7 +124,6 @@ hit_test_interactive_recursive(
     if( node_index < 0 || (uint32_t)node_index >= tree->component_count )
         return -1;
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_WALK_HIT, 1);
 
     if( clip && clip->clip_w > 0 && clip->clip_h > 0 && !UITree_PointInClip(px, py, clip) )
         return -1;
@@ -699,7 +697,6 @@ find_hovered_recursive(
     if( node_index < 0 || (uint32_t)node_index >= tree->component_count )
         return;
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_WALK_HOVER, 1);
 
     bool const clipped = clip && clip->clip_w > 0 && clip->clip_h > 0 &&
                          !UITree_PointInClip(mouse_x, mouse_y, clip);

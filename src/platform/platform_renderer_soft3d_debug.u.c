@@ -241,9 +241,9 @@ soft3d_dbg_draw_trace_sorted(
 /* ---- ablation arms (measurement only) ------------------------------------ *
  *
  * Three deletions that decompose `render` by subtraction rather than by
- * instrumentation. TORIRS_PERF is ~69% of the frame on the XP box, so its own
- * split of r_project / r_sort / r_raster cannot be read as absolute time;
- * three runs of a build that simply does less can.
+ * instrumentation: in-code timers cost a large share of the frame on the XP
+ * box (TORIRS_PERF's took ~69% before it was removed), and three runs of a
+ * build that simply does less cannot be skewed that way.
  *
  * Read once each; off is one predicted branch.
  */

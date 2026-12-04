@@ -23,7 +23,6 @@
 
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_window.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
@@ -1105,7 +1104,6 @@ es3_queue_opaque_projector(
     if( cutout_written > 0u )
         es3_queue_opaque_indices(world, material->projector_binding, material->projector_first, last, true,
             world->cutout_scratch, cutout_written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, (opaque_written + cutout_written) / 3u);
 }
 
 void
@@ -1147,7 +1145,6 @@ es3_zbuffer_queue_opaque(
                 material->projector_first,
                 material->projector_faces * 3u,
                 material->cutout_count > 0u);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, placement->face_count);
         return;
     }
 
@@ -1203,8 +1200,6 @@ es3_zbuffer_queue_opaque(
             true,
             world->cutout_scratch,
             cutout_written);
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, (opaque_written + cutout_written) / 3u);
     if( material->projector_faces > 0u )
         es3_queue_opaque_projector(renderer, world, material);
 }
@@ -1270,7 +1265,6 @@ es3_zbuffer_emit_model(
         face_order = ToriDraw_FaceOrder(renderer->scene);
         projected_depth = renderer->scene->projected_vertex.z;
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_SORTED_MODELS, 1);
     if( sorted_face_count <= 0 )
         return;
     opaque_written = 0u;
@@ -1298,7 +1292,6 @@ es3_zbuffer_emit_model(
         projected_depth,
         renderer->model_indices,
         opaque_written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, opaque_written / 3u);
 }
 
 /* --- retained-geometry notifications ------------------------------------------ */
@@ -1537,8 +1530,6 @@ es3z_sequence_issue(
         draw_calls++;
         es3_census_draw(renderer, item->binding);
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, renderer->draw_item_count);
     if( renderer->draw_audit )
     {
         GLenum audit_error = glGetError();
@@ -1591,8 +1582,6 @@ es3z_sequence_draw(struct TRSPK_Renderer_ES3* renderer)
             bytes,
             false);
         renderer->ibo = renderer->index_stream.buffers[renderer->frame_slot];
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOAD_BYTES, (int64_t)bytes);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOADS, 1);
     }
 
     es3z_sequence_issue(renderer, index_base_bytes);

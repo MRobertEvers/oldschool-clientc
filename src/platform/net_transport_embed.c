@@ -39,7 +39,6 @@
 #include "torirsserver/torirs_server_embed.h"
 #include "torirsserver/torirs_server.h"
 #include "torirsserver/torirs_server_zone.h"
-#include "perf/torirs_perf.h"
 #include "platform_window.h"
 
 /* The party link's descriptors are POSIX; the link itself is
@@ -630,29 +629,11 @@ embed_poll(
     if( self->party_listener < 0 || run_tick )
     {
         int alive = 1;
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_SERVER)
-        {
-            alive = ToriRSServer_EmbedPump(self->embed, run_tick);
-            /* With members attached the pump's "anyone alive" outlives this
-             * client's own session; the leader's link is client 0's. */
-            if( self->party_listener >= 0 )
-                alive = alive && ToriRSServer_EmbedClientAlive(self->embed, 0);
-            /* Growth gauges: sample after the pump so a tick's zone/npc work is
-             * reflected this frame. Cheap (two ints + one field). */
-            {
-                struct ToriRSServer* srv = ToriRSServer_EmbedWorld(self->embed);
-                int zone_count = 0;
-                int zone_cap = 0;
-                if( srv )
-                {
-                    ToriRSServer_ZoneMapStats(srv, &zone_count, &zone_cap);
-                    TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_ZONE_MAP_COUNT, zone_count);
-                    TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_ZONE_MAP_CAPACITY, zone_cap);
-                    TORIRS_PERF_COUNT_SET(
-                        TORIRS_PERF_CTR_NPC_SLOT_MAX, srv->npc_slot_max);
-                }
-            }
-        }
+        alive = ToriRSServer_EmbedPump(self->embed, run_tick);
+        /* With members attached the pump's "anyone alive" outlives this
+         * client's own session; the leader's link is client 0's. */
+        if( self->party_listener >= 0 )
+            alive = alive && ToriRSServer_EmbedClientAlive(self->embed, 0);
         /* No link open (between a drop and the reconnect): the world ticks
          * on and there is no session to report on. */
         if( !alive && self->linked )

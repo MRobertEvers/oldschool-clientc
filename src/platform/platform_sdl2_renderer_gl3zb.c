@@ -15,7 +15,6 @@
 #include "platform/platform_sdl2_renderer_gl3_internal.h"
 
 #include "mem/torirs_mem.h"
-#include "perf/torirs_perf.h"
 
 #include "toridraw.h"
 #include "toridraw_model.h"
@@ -502,8 +501,6 @@ gl3zb_submit_runs(
                 gl3_run_face(&writer, face);
         }
         gl3_run_flush(&writer);
-        if( writer.total > 0u )
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, writer.total / 3u);
         if( material->blended_count == 0u )
             return;
     }
@@ -536,7 +533,6 @@ gl3zb_submit_runs(
                 gl3_run_face(&writer, (uint32_t)face_order[i]);
         }
         gl3_run_flush(&writer);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, writer.total / 3u);
         if( material->blended_count == 0u )
             return;
         gl3_run_begin(&writer, renderer, group, vertex_base, projector, false, GL3_OSRS_RUN_TRANSLUCENT_TWO_PASS);
@@ -548,7 +544,6 @@ gl3zb_submit_runs(
                 gl3_run_face(&writer, (uint32_t)face_order[i]);
         }
         gl3_run_flush(&writer);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, writer.total / 3u);
         return;
     }
 
@@ -591,8 +586,6 @@ gl3zb_submit_runs(
             gl3_run_face(&writer, (uint32_t)((struct GL3OsrsFaceKey*)renderer->osrs_face_keys)[i].face);
         gl3_run_flush(&writer);
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_SORTED_MODELS, 1);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, writer.total / 3u);
 }
 
 /*
@@ -691,7 +684,6 @@ GL3ZB_SubmitModel(
     if( written > 0u )
     {
         trspk_ibochain_push32(renderer->ibo_chain, group, 0u, renderer->model_indices, written);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, written / 3u);
     }
 
     if( material->blended_count == 0u )
@@ -708,7 +700,6 @@ GL3ZB_SubmitModel(
     }
     sorted_face_count =
         ToriDraw_RenderModel2SortFacesWithTable(mcmd->model, ctx, renderer->kernel);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_SORTED_MODELS, 1);
     if( sorted_face_count <= 0 )
         return;
     face_order = ToriDraw_FaceOrder(ctx);
@@ -733,7 +724,6 @@ GL3ZB_SubmitModel(
     (void)gl3_queue_alpha_submission(
         renderer, group, ctx->projected_vertex.z, GL3_OSRS_RUN_TRANSLUCENT, renderer->model_indices,
         written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, written / 3u);
 }
 
 static int
@@ -914,7 +904,6 @@ GL3ZB_DrawRuns(
         {
             glDepthMask(GL_TRUE);
             glDrawElements(GL_TRIANGLES, (GLsizei)count, GL_UNSIGNED_INT, offset);
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
             continue;
         }
         glDepthMask(GL_FALSE);
@@ -923,7 +912,6 @@ GL3ZB_DrawRuns(
         glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
         glDrawElements(GL_TRIANGLES, (GLsizei)count, GL_UNSIGNED_INT, offset);
         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 2);
     }
     glDepthMask(GL_TRUE);
 }
@@ -977,7 +965,6 @@ GL3ZB_DrawAlphaPass(
             (GLsizei)count,
             GL_UNSIGNED_INT,
             (const void*)(uintptr_t)((index_base + first->staged_start) * sizeof(uint32_t)));
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
     }
     glDepthMask(GL_TRUE);
 }

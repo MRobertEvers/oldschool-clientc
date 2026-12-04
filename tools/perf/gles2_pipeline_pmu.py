@@ -49,7 +49,7 @@ def main():
             originals[name] = old.stdout if old.returncode == 0 else None
         try:
             adb.shell('am', 'force-stop', PKG)
-            settings = dict(TORIRS_PLUGINS='0', TORIRS_PERF='0', TORIRS_GLES2_DUALCORE='1',
+            settings = dict(TORIRS_PLUGINS='0', TORIRS_GLES2_DUALCORE='1',
                             TORIRS_GLES2_DUALCORE_DEBUG='0', TORIRS_PIPELINE_PMU=args.event,
                             TORIRS_PIPELINE_AB=args.target, TORIRS_PIPELINE_WARMUP=str(args.warmup),
                             TORIRS_PIPELINE_FRAMES=str(args.frames))

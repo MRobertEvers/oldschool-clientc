@@ -4,7 +4,6 @@
 #include "telemetry/telemetry.h"
 #include "asyncio.h"
 #include "perf/long_frame.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_io.h"
 #include "task_runner_telemetry.h"
 
@@ -778,154 +777,147 @@ TaskRunner_Step(struct TaskRunner* runner)
     assert(runner->px);
     timed = runner->io->slice.deadline_us != 0;
     TaskProf_PassBegin(runner, &prof, timed);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_TASK_STEPS, 1);
     runner->passes++;
     TaskRunnerTelemetry_Pass(&runner->telemetry);
     LongFrame_TaskChainBreak();
 
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_TASK_IO)
-    {
-        Platform_IO_Pump(runner->px);
-    }
+    Platform_IO_Pump(runner->px);
 
     runner->stepping++;
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_TASK_QUEUE_RUN)
+    for( task = runner->queue->head; task && !render; task = next )
     {
-        for( task = runner->queue->head; task && !render; task = next )
-        {
-            struct TaskRunnerTaskTelemetry* row;
-            int had_turn;
-            int stat;
+        struct TaskRunnerTaskTelemetry* row;
+        int had_turn;
+        int stat;
 
-            next = task->next;
-            /* A pass for one tree of work (TaskRunner_RunTree): the rest of
-             * the queue is left alone. */
-            if( runner->only && !runner->only(runner->only_ud, task) )
-            {
-                waiting = 1;
+        next = task->next;
+        /* A pass for one tree of work (TaskRunner_RunTree): the rest of
+         * the queue is left alone. */
+        if( runner->only && !runner->only(runner->only_ud, task) )
+        {
+            waiting = 1;
+            continue;
+        }
+        /* It stopped for its slice earlier in this pump: its next turn is
+         * the next pump's. The rest go on while the slice lasts. */
+        if( runner->parallel && runner->in_pump && task->spent_pump == runner->pump )
+        {
+            passed_spent = 1;
+            continue;
+        }
+        /* Waiting on its read, or parked on a trigger, a count or a
+         * cycle: passed over, and never run until that moves it. */
+        if( task->io.pending || task->parked )
+        {
+            waiting = 1;
+            if( runner->parallel )
                 continue;
-            }
-            /* It stopped for its slice earlier in this pump: its next turn is
-             * the next pump's. The rest go on while the slice lasts. */
-            if( runner->parallel && runner->in_pump && task->spent_pump == runner->pump )
+            /* Ordered: the head waits, and nothing behind it may
+             * overtake it. */
+            break;
+        }
+        had_turn = task->turn == runner->pump;
+        if( timed && !runner->parallel )
+        {
+            /* The clock, read here between tasks: on the main queue this
+             * deadline paces the pump and is never a slice a task sees
+             * (ToriRS_Slice::sliced), so it is not asked through the
+             * task-facing check. */
+            if( runs > 0 && TaskRunner_Now(runner) >= runner->io->slice.deadline_us )
             {
-                passed_spent = 1;
-                continue;
-            }
-            /* Waiting on its read, or parked on a trigger, a count or a
-             * cycle: passed over, and never run until that moves it. */
-            if( task->io.pending || task->parked )
-            {
-                waiting = 1;
-                if( runner->parallel )
-                    continue;
-                /* Ordered: the head waits, and nothing behind it may
-                 * overtake it. */
+                spent = 1;
                 break;
             }
-            had_turn = task->turn == runner->pump;
-            if( timed && !runner->parallel )
-            {
-                /* The clock, read here between tasks: on the main queue this
-                 * deadline paces the pump and is never a slice a task sees
-                 * (ToriRS_Slice::sliced), so it is not asked through the
-                 * task-facing check. */
-                if( runs > 0 && TaskRunner_Now(runner) >= runner->io->slice.deadline_us )
-                {
-                    spent = 1;
-                    break;
-                }
-                /* A pass with a deadline also stops at a batch the deadline
-                 * could not pay for: the reads it has queued go out in
-                 * Process, after the walk and past any clock check, and a
-                 * desktop executor answers them all there and then -- a
-                 * region's thousand-model fan-out queued in under a
-                 * millisecond took 11 ms to answer (rev 242, ~11 us a read).
-                 * Not SPENT: the time is not up, so the caller may give the
-                 * queue another pass, which lands this batch first. */
-                if( runs > 0 && runner->io->active_count >= TASK_RUNNER_SLICE_READS_MAX )
-                    break;
-            }
-            else if( timed && had_turn )
-            {
-                /* Overlapping and timed: only a task that has had its turn
-                 * this pump is passed over, for the slice or for the batch;
-                 * the walk goes on to the ones that have not. */
-                if( spent || ToriRS_SliceSpent(&runner->io->slice) )
-                {
-                    spent = 1;
-                    continue;
-                }
-                if( runner->io->active_count >= TASK_RUNNER_SLICE_READS_MAX )
-                    continue;
-            }
-
-            runner->tasks_run++;
-            row = TaskRunnerTelemetry_Run(&runner->telemetry, task);
-            runs++;
-            task->turn = runner->pump;
-            runner->io->slice.grace = timed && runner->parallel && !had_turn;
-            TaskProf_StepBegin(runner, &prof, task);
-            LongFrame_TaskBegin(task->name);
-            stat = ToriRS_TaskQueue_RunTask(runner->queue, runner->io, task);
-            LongFrame_TaskEnd();
-            TaskProf_StepEnd(runner, &prof);
-            runner->io->slice.grace = 0;
-            if( stat == TORIRS_ASYNCIO_STAT_DONE )
-            {
-                /* Freed; the successor taken before it ran stands. */
-                ran = 1;
-                continue;
-            }
-
-            TaskRunnerTelemetry_Yielded(row, task);
-            task_runner_check_park(runner, task);
-            next = task->next;
-            if( !TaskRunner_ResultLegal(runner, stat) )
-            {
-                char line[160];
-                snprintf(
-                    line,
-                    sizeof(line),
-                    "task %s returned %s on the %s queue (RENDER is the main queue's alone, SPENT "
-                    "the background queue's)",
-                    task->name[0] ? task->name : "(unnamed)",
-                    stat == TORIRS_ASYNCIO_STAT_RENDER ? "RENDER" : "SPENT",
-                    TaskRunner_RoleName(runner->role));
-                TaskRunner_ContractBreach(line);
-                assert(TaskRunner_ResultLegal(runner, stat));
-                /* Run past as a plain yield: this queue's pump is not ended
-                 * by one task's request. */
-                stat = TORIRS_ASYNCIO_STAT_YIELD;
-            }
-            if( stat == TORIRS_ASYNCIO_STAT_RENDER )
-            {
-                runner->render = task->render;
-                runner->render_caption[0] = '\0';
-                if( task->render.caption )
-                    snprintf(
-                        runner->render_caption, sizeof(runner->render_caption), "%s", task->render.caption);
-                runner->render.caption = runner->render_caption;
-                render = 1;
-            }
-            else if( stat == TORIRS_ASYNCIO_STAT_SPENT )
-            {
-                /* It ran, and stopped for the slice: not again this pump. The
-                 * pass is spent only if the slice is (the clock said so); a
-                 * task that stops of its own accord does not end the round for
-                 * the others. */
-                ran = 1;
-                task->spent_pump = runner->pump;
-                if( runner->io->slice.spent || !runner->parallel )
-                    spent = 1;
-            }
-            else
-                ran = 1; /* a yield, or a park: it ran up to it */
-
-            /* Strict FIFO: the head yielded, so nothing behind it may run. */
-            if( !runner->parallel )
+            /* A pass with a deadline also stops at a batch the deadline
+             * could not pay for: the reads it has queued go out in
+             * Process, after the walk and past any clock check, and a
+             * desktop executor answers them all there and then -- a
+             * region's thousand-model fan-out queued in under a
+             * millisecond took 11 ms to answer (rev 242, ~11 us a read).
+             * Not SPENT: the time is not up, so the caller may give the
+             * queue another pass, which lands this batch first. */
+            if( runs > 0 && runner->io->active_count >= TASK_RUNNER_SLICE_READS_MAX )
                 break;
         }
+        else if( timed && had_turn )
+        {
+            /* Overlapping and timed: only a task that has had its turn
+             * this pump is passed over, for the slice or for the batch;
+             * the walk goes on to the ones that have not. */
+            if( spent || ToriRS_SliceSpent(&runner->io->slice) )
+            {
+                spent = 1;
+                continue;
+            }
+            if( runner->io->active_count >= TASK_RUNNER_SLICE_READS_MAX )
+                continue;
+        }
+
+        runner->tasks_run++;
+        row = TaskRunnerTelemetry_Run(&runner->telemetry, task);
+        runs++;
+        task->turn = runner->pump;
+        runner->io->slice.grace = timed && runner->parallel && !had_turn;
+        TaskProf_StepBegin(runner, &prof, task);
+        LongFrame_TaskBegin(task->name);
+        stat = ToriRS_TaskQueue_RunTask(runner->queue, runner->io, task);
+        LongFrame_TaskEnd();
+        TaskProf_StepEnd(runner, &prof);
+        runner->io->slice.grace = 0;
+        if( stat == TORIRS_ASYNCIO_STAT_DONE )
+        {
+            /* Freed; the successor taken before it ran stands. */
+            ran = 1;
+            continue;
+        }
+
+        TaskRunnerTelemetry_Yielded(row, task);
+        task_runner_check_park(runner, task);
+        next = task->next;
+        if( !TaskRunner_ResultLegal(runner, stat) )
+        {
+            char line[160];
+            snprintf(
+                line,
+                sizeof(line),
+                "task %s returned %s on the %s queue (RENDER is the main queue's alone, SPENT "
+                "the background queue's)",
+                task->name[0] ? task->name : "(unnamed)",
+                stat == TORIRS_ASYNCIO_STAT_RENDER ? "RENDER" : "SPENT",
+                TaskRunner_RoleName(runner->role));
+            TaskRunner_ContractBreach(line);
+            assert(TaskRunner_ResultLegal(runner, stat));
+            /* Run past as a plain yield: this queue's pump is not ended
+             * by one task's request. */
+            stat = TORIRS_ASYNCIO_STAT_YIELD;
+        }
+        if( stat == TORIRS_ASYNCIO_STAT_RENDER )
+        {
+            runner->render = task->render;
+            runner->render_caption[0] = '\0';
+            if( task->render.caption )
+                snprintf(
+                    runner->render_caption, sizeof(runner->render_caption), "%s", task->render.caption);
+            runner->render.caption = runner->render_caption;
+            render = 1;
+        }
+        else if( stat == TORIRS_ASYNCIO_STAT_SPENT )
+        {
+            /* It ran, and stopped for the slice: not again this pump. The
+             * pass is spent only if the slice is (the clock said so); a
+             * task that stops of its own accord does not end the round for
+             * the others. */
+            ran = 1;
+            task->spent_pump = runner->pump;
+            if( runner->io->slice.spent || !runner->parallel )
+                spent = 1;
+        }
+        else
+            ran = 1; /* a yield, or a park: it ran up to it */
+
+        /* Strict FIFO: the head yielded, so nothing behind it may run. */
+        if( !runner->parallel )
+            break;
     }
     runner->stepping--;
     LongFrame_TaskChainBreak();
@@ -933,10 +925,7 @@ TaskRunner_Step(struct TaskRunner* runner)
 
     TaskRunnerTelemetry_PassEnd(&runner->telemetry, runner->io->active_count, ran, waiting);
     TaskProf_ReadsSent(runner, runner->io->active_count);
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_TASK_IO)
-    {
-        Platform_IO_Process(runner->px, runner->io);
-    }
+    Platform_IO_Process(runner->px, runner->io);
 
     runner->progressed = ran;
     if( render )

@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include "uitree_input.h"
 
-#include "perf/torirs_perf.h"
 #include "uitree_inv_view.h"
 #include "uitree_layout.h"
 #include "uitree_frame.h"
@@ -315,7 +314,6 @@ hit_test_interactive_recursive(
     if( node_index < 0 || (uint32_t)node_index >= tree->component_count )
         return -1;
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_WALK_HIT, 1);
     UITree_WalkCountNodeVisit(tree);
 
     /* Some ancestor is not present for input, so neither is anything under it.

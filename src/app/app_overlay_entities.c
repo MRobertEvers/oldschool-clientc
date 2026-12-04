@@ -763,7 +763,6 @@ app_entity_overlay_layout(struct App* app)
          * compounding rule. */
         if( app_overlay_layer_off_canvas(app->tree, parent, c, x, y, w, h) )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_OVERLAY_OFF_CANVAS, 1);
             (void)UITree_SetProjectionHiddenAt(app->tree, node, 1);
             continue;
         }

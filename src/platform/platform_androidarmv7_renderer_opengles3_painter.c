@@ -58,7 +58,6 @@
 #include "engine/boot_bar.h"
 #include "log/torirs_log.h"
 #include "painters/painters.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_window.h"
 #include "platform/platform_androidarmv7_renderer_opengles3_placement.h"
 #include "es3/es3_indices.h"
@@ -295,8 +294,6 @@ es3p_sequence_issue(
         else
             renderer->census.arena++;
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, renderer->draw_item_count);
     if( renderer->draw_audit )
     {
         GLenum audit_error = glGetError();
@@ -349,8 +346,6 @@ es3p_sequence_draw(struct TRSPK_Renderer_ES3* renderer)
             bytes,
             false);
         renderer->ibo = renderer->index_stream.buffers[renderer->frame_slot];
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOAD_BYTES, (int64_t)bytes);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOADS, 1);
     }
 
     es3p_sequence_issue(renderer, index_base_bytes);

@@ -23,7 +23,6 @@
 
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_window.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
@@ -1008,7 +1007,6 @@ es2_zbuffer_emit_model(
             placement->absolute_base,
             (uint32_t)placement->face_count * 3u,
             material->cutout_count > 0u);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, placement->face_count);
         return;
     }
 
@@ -1061,8 +1059,6 @@ es2_zbuffer_emit_model(
             true,
             world->cutout_scratch,
             cutout_written);
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, (opaque_written + cutout_written) / 3u);
 
     /* Only models with true blended faces pay the legacy depth/priority sort.
      * Filter the sorted result so opaque faces never enter the blend pass. */
@@ -1102,7 +1098,6 @@ es2_zbuffer_emit_model(
         face_order = ToriDraw_FaceOrder(renderer->scene);
         projected_depth = renderer->scene->projected_vertex.z;
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_SORTED_MODELS, 1);
     if( sorted_face_count <= 0 )
         return;
     opaque_written = 0u;
@@ -1131,7 +1126,6 @@ es2_zbuffer_emit_model(
         projected_depth,
         renderer->model_indices,
         opaque_written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, opaque_written / 3u);
 }
 
 /* --- retained-geometry notifications ------------------------------------------ */
@@ -1243,7 +1237,7 @@ es2z_world_record_bake(
 
 void es2z_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base_bytes)
 {
-    uint32_t item_index,draw_calls=0;int program_cutout=-1,pass_blended=-1;
+    uint32_t item_index;int program_cutout=-1,pass_blended=-1;
     es2_zbuffer_apply_world_states(renderer);
 
     for( item_index = 0u; item_index < renderer->draw_item_count; item_index++ )
@@ -1272,7 +1266,6 @@ void es2z_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
                 (const void*)(uintptr_t)(index_base_bytes + (size_t)item->first * sizeof(uint16_t)));
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
-        draw_calls++;
         if( item->binding == ES2_STATIC_PAGE_BINDING )
             renderer->census.world++;
         else if( item->binding == ES2_FRAME_STREAM_BINDING )
@@ -1280,8 +1273,6 @@ void es2z_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
         else
             renderer->census.arena++;
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, renderer->draw_item_count);
 }
 
 void
@@ -1303,8 +1294,6 @@ es2z_sequence_draw(struct TRSPK_Renderer_ES2* renderer)
             renderer->ibo_staging,
             bytes,
             false);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOAD_BYTES, (int64_t)bytes);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOADS, 1);
     }
 
 #if defined(TORIRS_SHADER_PROBE)

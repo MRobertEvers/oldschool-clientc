@@ -123,15 +123,12 @@ gl3_present_frame(
         }
         ToriPlatformSDL2_Renderer_GL3_SetFrameElapsed(
             gl3, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
-        {
-            if( p->world_osrs == MAIN_OS241TFA )
-                ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame(gl3, &frame);
-            else if( p->world_osrs == MAIN_OS235SAILING )
-                ToriPlatformSDL2_Renderer_GL3_Os235SailingRenderFrame(gl3, &frame);
-            else
-                ToriPlatformSDL2_Renderer_GL3_RenderFrame(gl3, &frame);
-        }
+        if( p->world_osrs == MAIN_OS241TFA )
+            ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame(gl3, &frame);
+        else if( p->world_osrs == MAIN_OS235SAILING )
+            ToriPlatformSDL2_Renderer_GL3_Os235SailingRenderFrame(gl3, &frame);
+        else
+            ToriPlatformSDL2_Renderer_GL3_RenderFrame(gl3, &frame);
         if( torirs_env_frame_debug() )
             TORIRS_LOG(
                 "frame: draws element=%d terrain=%d dropped not_live=%d no_model=%d\n",
@@ -141,10 +138,7 @@ gl3_present_frame(
                 frame.dbg_drop_no_model);
         if( pick_armed )
         {
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PICK_FINISH)
-            {
-                App_PickFinish(p->app, ToriPlatformSDL2_Renderer_GL3_PickHits(gl3));
-            }
+            App_PickFinish(p->app, ToriPlatformSDL2_Renderer_GL3_PickHits(gl3));
         }
     }
 #if !defined(__APPLE__)
@@ -161,10 +155,7 @@ gl3_present_frame(
     (void)chrome_h;
 #endif
     gl3_present_us = PlatformWindow_TicksUs();
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
-    {
-        PlatformWindow_PresentGL(p->platform);
-    }
+    PlatformWindow_PresentGL(p->platform);
     ToriPlatformSDL2_Renderer_GL3_TimingReport(
         gl3, gl3_before_us, gl3_build_us, PlatformWindow_TicksUs() - gl3_present_us);
     /*

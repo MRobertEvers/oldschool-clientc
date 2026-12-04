@@ -20,7 +20,7 @@ def main():
    r=adb.shell('cat',f'{DATA}/{name}',check=False);originals[name]=r.stdout if r.returncode==0 else None
   try:
    adb.shell('am','force-stop',PKG);adb.shell('input','keyevent','82')
-   settings={'TORIRS_PLUGINS':'0','TORIRS_PERF':'0','TORIRS_GLES2_DUALCORE':'1','TORIRS_GLES2_DUALCORE_DEBUG':'0','TORIRS_UI_EMIT_PMU':a.event,'TORIRS_UI_CANVAS_COMPACT':'1','TORIRS_GLES2_ACTOR_DIRECT':'1'}
+   settings={'TORIRS_PLUGINS':'0','TORIRS_GLES2_DUALCORE':'1','TORIRS_GLES2_DUALCORE_DEBUG':'0','TORIRS_UI_EMIT_PMU':a.event,'TORIRS_UI_CANVAS_COMPACT':'1','TORIRS_GLES2_ACTOR_DIRECT':'1'}
    adb.put_text(f'{DATA}/env.txt',''.join(f'{k}={v}\n' for k,v in settings.items()),tmp)
    launch=a.args_file.read_text()+'\n--uncapped\n';adb.put_text(f'{DATA}/extra_args.txt',launch,tmp)
    adb.shell('run-as',PKG,'am','start','--user','0','-n',f'{PKG}/.ClientActivity','--es',f'{PKG}.MANIFEST',a.manifest)

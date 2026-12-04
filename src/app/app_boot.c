@@ -1564,8 +1564,6 @@ app_slot_reclaim(
     if( rec >= 0 )
     {
         int old_group = app->tree->interface_parents[rec].group_id;
-        struct UITreeNodeSet const* gset = UITree_GroupNodes(app->tree, old_group);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_GROUP_SCAN_NODES, gset ? (int64_t)gset->count : 0);
         /* DRIVE_STAMP: sub_closed -- a=target_uid b=old_group.
          * Stamp while old_group is still in scope; App_CloseSubInterface
          * itself has no interface_id or type to carry. */
@@ -1691,18 +1689,7 @@ Task_OpenSubRefresh_Run(
          * ever un-hides a slot, so after one close every later mount into it
          * laid out and never drew. The mount task asserts interface_id>0, so
          * a close never routes through it. */
-        {
-            struct timespec close_t0;
-            struct timespec close_t1;
-            uint64_t close_ns;
-            clock_gettime(CLOCK_MONOTONIC, &close_t0);
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_CLOSE, 1);
-            app_slot_reclaim(app, self->target_uid);
-            clock_gettime(CLOCK_MONOTONIC, &close_t1);
-            close_ns = (uint64_t)(close_t1.tv_sec - close_t0.tv_sec) * 1000000000ull +
-                       (uint64_t)(close_t1.tv_nsec - close_t0.tv_nsec);
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_CLOSE_NS, (int64_t)close_ns);
-        }
+        app_slot_reclaim(app, self->target_uid);
         /*
          * Then tell the tree a sub-interface went away.
          *

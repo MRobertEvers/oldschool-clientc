@@ -6,7 +6,6 @@
 
 #include "graphics/fb_clear.h"
 #include "log/torirs_log.h"
-#include "perf/torirs_perf.h"
 #include "render/torirs_frame.h"
 #include "toridraw.h"
 #include "toridraw_2d.h"
@@ -1621,15 +1620,11 @@ soft3d_draw_model(
             soft->scene, cmd->element_id, cmd->anim_index == 0, cmd->anim_frame);
 
     position = cmd->position;
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_R_PROJECT)
-    {
-        cull = ToriDraw_RenderModel1ProjectWithTable(
-            cmd->model, soft->scene, &position, &soft->view_port_3d, &soft->camera_3d, kernel);
-    }
+    cull = ToriDraw_RenderModel1ProjectWithTable(
+        cmd->model, soft->scene, &position, &soft->view_port_3d, &soft->camera_3d, kernel);
     soft3d_dbg_draw_trace_cull(cmd, &position, (int)cull);
     if( cull != TORIDRAW_CULL_VISIBLE )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_MODEL_CULLED, 1);
         return;
     }
 
@@ -1678,37 +1673,26 @@ soft3d_draw_model(
     if( kernel->raster->flags & TORIDRAW_RASTER_KERNEL_FLAG_NEEDS_FACE_SORTING )
     {
         int sorted = 0;
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_R_SORT)
-        {
-            /* Whether this leaves the batched walk's y-ordered stash behind is
-             * the TABLE's answer, not ours -- and it has to be, because the arm
-             * we hold changes under TORIDRAW_RASTER_SCANLINE and the frame A/B,
-             * and only the branching kernel has a door that reads the stash. */
-            sorted = ToriDraw_RenderModel2SortFacesWithTable(cmd->model, soft->scene, kernel);
-        }
+        /* Whether this leaves the batched walk's y-ordered stash behind is
+         * the TABLE's answer, not ours -- and it has to be, because the arm
+         * we hold changes under TORIDRAW_RASTER_SCANLINE and the frame A/B,
+         * and only the branching kernel has a door that reads the stash. */
+        sorted = ToriDraw_RenderModel2SortFacesWithTable(cmd->model, soft->scene, kernel);
         soft3d_dbg_draw_trace_sorted(cmd, sorted);
         /* Counted after the sort, not before: a model that survives both culls
          * has already paid its whole per-vertex projection by this point, so
          * `sorted <= 0` is work spent for no pixels and wants its own name. */
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_MODEL_DRAWN, 1);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_MODEL_FACES, sorted > 0 ? sorted : 0);
         if( sorted <= 0 )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_MODEL_SORT_EMPTY, 1);
             return;
         }
     }
-    else
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_MODEL_DRAWN, 1);
     /* ABLATION (TORIRS_ABL_NORASTER): everything decided, no pixels written. */
     if( soft3d_dbg_abl_noraster() )
         return;
 
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_R_RASTER)
-    {
-        ToriDraw_RenderModel3RasterWithTable(
-            soft->scene, &soft->view_port_3d, &soft->camera_3d, soft->pixels, kernel);
-    }
+    ToriDraw_RenderModel3RasterWithTable(
+        soft->scene, &soft->view_port_3d, &soft->camera_3d, soft->pixels, kernel);
 }
 
 /*
@@ -2290,17 +2274,8 @@ soft3d_cmd_is_draw(enum ToriRS_RenderCommandKind kind)
     }
 }
 
-/* `ToriPlatform_Renderer_Soft3D_Execute` under a per-class timer, so the one opaque `render`
- * bracket splits into world models, sprites, glyphs and rectangles. The classes
- * are disjoint and exhaustive.
- *
- * This is how `render` was attributed: 85.5% of it is `r_model`, i.e. 64% of
- * the whole i686 frame, against 4.4% for sprite blitting. It is the gate for
- * the R1-R4 targets in docs/CS2_OPTIMIZATION_TARGETS.md.
- *
- * Two clock reads per command is not free when perf is enabled; `r_cmds` is
- * the divisor that says how much was added. Read the split as a ratio between
- * the classes. With perf off this costs one predicted branch per command. */
+/* `ToriPlatform_Renderer_Soft3D_Execute`, a world model's draw under the
+ * editor's WORLD_DRAW phase (frame_stats.h). */
 static void
 soft3d_execute_measured(
     struct ToriPlatform_Renderer_Soft3D* soft,
@@ -2309,50 +2284,14 @@ soft3d_execute_measured(
     assert(soft);
     assert(cmd);
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_CMDS, 1);
-    switch( cmd->kind )
-    {
-    case TORIRSRC_DRAW_MODEL:
-    case TORIRSRC_DRAW_MODEL_WIDGET:
+    if( cmd->kind == TORIRSRC_DRAW_MODEL || cmd->kind == TORIRSRC_DRAW_MODEL_WIDGET )
     {
         uint64_t const t_model = FrameStats_Now();
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_CMDS_MODEL, 1);
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_R_MODEL)
-        {
-            ToriPlatform_Renderer_Soft3D_Execute(soft, cmd);
-        }
+        ToriPlatform_Renderer_Soft3D_Execute(soft, cmd);
         FrameStats_Span(FRAME_STATS_WORLD_DRAW, t_model);
         return;
     }
-    case TORIRSRC_SPRITE:
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_CMDS_SPRITE, 1);
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_R_SPRITE)
-        {
-            ToriPlatform_Renderer_Soft3D_Execute(soft, cmd);
-        }
-        return;
-    case TORIRSRC_FONT:
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_CMDS_FONT, 1);
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_R_FONT)
-        {
-            ToriPlatform_Renderer_Soft3D_Execute(soft, cmd);
-        }
-        return;
-    case TORIRSRC_CLEAR_RECT:
-    case TORIRSRC_FILL_RECT:
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_R_CMDS_RECT, 1);
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_R_RECT)
-        {
-            ToriPlatform_Renderer_Soft3D_Execute(soft, cmd);
-        }
-        return;
-    default:
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_R_OTHER)
-        {
-            ToriPlatform_Renderer_Soft3D_Execute(soft, cmd);
-        }
-        return;
-    }
+    ToriPlatform_Renderer_Soft3D_Execute(soft, cmd);
 }
 
 /*
@@ -2956,10 +2895,7 @@ ToriPlatform_Renderer_Soft3D_RenderFrame(
 
     soft3d_dbg_frame_ab_begin(soft);
 
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_R_CLEAR)
-    {
-        soft3d_clear_framebuffer(soft);
-    }
+    soft3d_clear_framebuffer(soft);
 
     soft->has_3d = false;
     soft->scratch->segment_index = 0;

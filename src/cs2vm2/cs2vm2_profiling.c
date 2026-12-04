@@ -19,15 +19,18 @@
 
 #include <time.h>
 
-int g_cs2vm2_prof_host_depth = 0;
 int g_cs2vm2_prof_script_profile = -1;
+uint64_t g_cs2vm2_prof_cc_creates = 0;
+uint64_t g_cs2vm2_prof_dirty_marks = 0;
+uint64_t g_cs2vm2_prof_dirty_topo = 0;
+int g_cs2vm2_prof_dirty_topo_line = 0;
 
 /*
  * TORIRS_CS2_PROFILE=1: wall time and opcode count per *entry* script.
  *
- * The frame-stage timers (TORIRS_PERF) say "the cs2 stage spiked to 22 ms";
- * they cannot say which script did it, and a stage that runs a hundred cache
- * scripts per tick needs that answer to be useful. Gosubs are inside one
+ * A frame-stage timer can say "the cs2 stage spiked to 22 ms"; it cannot say
+ * which script did it, and a stage that runs a hundred cache scripts per tick
+ * needs that answer to be useful. Gosubs are inside one
  * RunScript call, so the cost lands on the script that was entered — which is
  * the unit a caller can actually do something about. Resumes after a yield
  * accumulate into the same row.
@@ -40,7 +43,7 @@ struct cs2_profile_row
     uint64_t ns;
     uint32_t calls;
     /* Components this script created, from bracketing the call with
-     * g_torirs_cc_create_seq. Target 7's allowlist needs to know not just which
+     * g_cs2vm2_prof_cc_creates. Target 7's allowlist needs to know not just which
      * scripts are expensive but which ones damage the tree every frame, because
      * those are the ones whose skip also unblocks targets 11, 12 and 14. */
     uint64_t creates;
@@ -146,9 +149,8 @@ cs2_profile_report(void)
         g_cs2_profile[best].calls = 0; /* consumed: this pass is a selection sort */
     }
     /* The top-20 listing above cannot answer "is there cost outside the VM?" —
-     * that needs every row. Compare this against the `cs2` stage: what the stage
-     * has and this does not is task machinery, and if the gap is small there is
-     * nothing there to optimize. `calls` is consumed by the selection sort
+     * that needs every row: against a profiler's figure for the CS2 work, what
+     * that has and this does not is task machinery. `calls` is consumed by the selection sort
      * above, so this sums `ns`, which is not. */
     {
         double total_ms = 0.0;
@@ -252,9 +254,9 @@ CS2VM2_ProfEntryBegin(
 {
     entry->row = cs2_profile_row_for(script_id);
     entry->begin_ns = cs2_profile_now_ns();
-    entry->begin_creates = g_torirs_cc_create_seq;
-    entry->begin_marks = g_torirs_dirty_mark_seq;
-    entry->begin_topo = g_torirs_dirty_topo_seq;
+    entry->begin_creates = g_cs2vm2_prof_cc_creates;
+    entry->begin_marks = g_cs2vm2_prof_dirty_marks;
+    entry->begin_topo = g_cs2vm2_prof_dirty_topo;
 }
 
 void
@@ -269,68 +271,13 @@ CS2VM2_ProfEntryEnd(struct CS2VM2_ProfEntry* entry)
     /* Gosubs run inside this call, so creates land on the entry script --
      * the same attribution rule the wall-time column already uses, and
      * the right one for target 7, whose allowlist is entry scripts. */
-    row->creates += g_torirs_cc_create_seq - entry->begin_creates;
-    row->marks += g_torirs_dirty_mark_seq - entry->begin_marks;
-    if( g_torirs_dirty_topo_seq != entry->begin_topo )
+    row->creates += g_cs2vm2_prof_cc_creates - entry->begin_creates;
+    row->marks += g_cs2vm2_prof_dirty_marks - entry->begin_marks;
+    if( g_cs2vm2_prof_dirty_topo != entry->begin_topo )
     {
-        row->topo += g_torirs_dirty_topo_seq - entry->begin_topo;
-        row->topo_line = g_torirs_dirty_topo_line;
+        row->topo += g_cs2vm2_prof_dirty_topo - entry->begin_topo;
+        row->topo_line = g_cs2vm2_prof_dirty_topo_line;
     }
-}
-
-/* ---- the cs2_script stage ---- */
-
-/** Depth of nested script bodies. A script can reach the task layer, which
- *  can run another script, so only the outermost body is timed -- otherwise
- *  the child's nanoseconds land in the stage twice. */
-static int g_cs2_script_depth = 0;
-
-/* Token: 0 = not timed (nested, or the report is off); otherwise the start
- * time + 1. The script share is read by the perf harness alone
- * (TORIRS_PERF_CARRY), so the clock is too: an interface runs hundreds of
- * timer scripts a tick, and in a browser clock_gettime is a call out to
- * JavaScript (5% of an RSProx replay's seek, CDP profile 2026-11-12). */
-uint64_t
-CS2VM2_ProfScriptEnter(void)
-{
-    if( g_cs2_script_depth++ || !g_torirs_perf_enabled )
-        return 0;
-    TorirsPerf_StageBegin(TORIRS_PERF_STAGE_CS2_SCRIPT);
-    return cs2_profile_now_ns() + 1;
-}
-
-void
-CS2VM2_ProfScriptLeave(uint64_t token)
-{
-    g_cs2_script_depth--;
-    if( !token )
-        return;
-    TorirsPerf_StageEnd(TORIRS_PERF_STAGE_CS2_SCRIPT);
-    g_torirs_cs2_script_ns += cs2_profile_now_ns() - (token - 1);
-}
-
-/* ---- VM init / release times ---- */
-
-uint64_t
-CS2VM2_ProfClockIfOn(void)
-{
-    return g_torirs_perf_enabled ? cs2_profile_now_ns() + 1 : 0;
-}
-
-void
-CS2VM2_ProfVmInitDone(uint64_t t0)
-{
-    if( t0 && g_torirs_perf_enabled )
-        TorirsPerf_Count(
-            TORIRS_PERF_CTR_CS2_VM_INIT_NS, (int64_t)(cs2_profile_now_ns() - (t0 - 1)));
-}
-
-void
-CS2VM2_ProfVmReleaseDone(uint64_t t0)
-{
-    if( t0 && g_torirs_perf_enabled )
-        TorirsPerf_Count(
-            TORIRS_PERF_CTR_CS2_VM_RELEASE_NS, (int64_t)(cs2_profile_now_ns() - (t0 - 1)));
 }
 
 #else /* !CS2VM2_PROFILING */

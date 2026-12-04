@@ -102,63 +102,57 @@ App_BuildFrame(
     if( RS_ClientPhase_Booting(&app->phase) )
         return false;
 
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_BUILD)
+    ToriRS_FrameInit(frame);
+    ToriRS_FrameSetScene(frame, app->scene);
+    ToriRS_FrameSetCanvas(frame, width, height);
     {
-        ToriRS_FrameInit(frame);
-        ToriRS_FrameSetScene(frame, app->scene);
-        ToriRS_FrameSetCanvas(frame, width, height);
-        {
-            /* The held world picture's step first: it dates the blank the box
-             * below is timed from (app_world_hold_op). Blanked (a server
-             * rebuild, or a world on the replace path): the GPU renderers draw
-             * the viewport's "Loading - please wait." from the emit list, as
-             * Soft3D draws it in App_Render. */
-            ToriRS_FrameSetWorldHold(frame, app_world_hold_op(app));
-            struct UITreeEmitBuffer const* boxed = app_emit_with_loading_box(app);
-            ToriRS_FrameSetEmitBuffer(frame, boxed ? boxed : &app->emit);
-        }
+        /* The held world picture's step first: it dates the blank the box
+         * below is timed from (app_world_hold_op). Blanked (a server
+         * rebuild, or a world on the replace path): the GPU renderers draw
+         * the viewport's "Loading - please wait." from the emit list, as
+         * Soft3D draws it in App_Render. */
+        ToriRS_FrameSetWorldHold(frame, app_world_hold_op(app));
+        struct UITreeEmitBuffer const* boxed = app_emit_with_loading_box(app);
+        ToriRS_FrameSetEmitBuffer(frame, boxed ? boxed : &app->emit);
+    }
 
-        /* World pass: paint the visibility-ordered command list for the current
-         * camera and attach it so UITREE_EMIT_WORLD opens the 3D pass. Drawn
-         * through a rebuild's blank while the old scene is whole
-         * (app_world_visible); picked only when not blanked. */
-        if( app_world_visible(app) )
+    /* World pass: paint the visibility-ordered command list for the current
+     * camera and attach it so UITREE_EMIT_WORLD opens the 3D pass. Drawn
+     * through a rebuild's blank while the old scene is whole
+     * (app_world_visible); picked only when not blanked. */
+    if( app_world_visible(app) )
+    {
+        /* Here, not in App_Render: that is the software lane's frame, and
+         * the GPU lanes (D3D9 is the Windows default) build through this
+         * function and render themselves. Marked only there, the frame
+         * stats never began sampling on Windows -- "0 sampled, world drawn
+         * (never)" -- and no slow frame was ever printed (2026-11-10). */
+        FrameStats_Mark(FRAME_STATS_MARK_WORLD_DRAWN);
+        app_world_paint(app);
+        ToriRS_FrameSetWorld(
+            frame,
+            app->world,
+            app->painter_buffer,
+            &app->world_views.frame->world_camera,
+            app->world_views.frame->world_camera_pos.x,
+            app->world_views.frame->world_camera_pos.y,
+            app->world_views.frame->world_camera_pos.z);
+        frame->skybox = app_skybox_handle(app);
+        /* Must follow SetWorld: it resets slot 0 to the root identity. */
+        app_wev_bind_frame_xforms(app, frame);
+        /* Must follow the paint: a tile marker that belongs in the scene
+         * is placed by the command index it is drawn after, and that
+         * index is a position in the list app_world_paint has just
+         * written. Resolved here rather than where the marker was staged
+         * because the staging happens during the overlay build, which is
+         * a whole phase before this paint exists. */
+        if( app->tile_marks )
         {
-            /* Here, not in App_Render: that is the software lane's frame, and
-             * the GPU lanes (D3D9 is the Windows default) build through this
-             * function and render themselves. Marked only there, the frame
-             * stats never began sampling on Windows -- "0 sampled, world drawn
-             * (never)" -- and no slow frame was ever printed (2026-11-10). */
-            FrameStats_Mark(FRAME_STATS_MARK_WORLD_DRAWN);
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PAINT)
-            {
-                app_world_paint(app);
-            }
-            ToriRS_FrameSetWorld(
+            app_world_tile_marks_place(app);
+            ToriRS_FrameSetWorldTileMarks(
                 frame,
-                app->world,
-                app->painter_buffer,
-                &app->world_views.frame->world_camera,
-                app->world_views.frame->world_camera_pos.x,
-                app->world_views.frame->world_camera_pos.y,
-                app->world_views.frame->world_camera_pos.z);
-            frame->skybox = app_skybox_handle(app);
-            /* Must follow SetWorld: it resets slot 0 to the root identity. */
-            app_wev_bind_frame_xforms(app, frame);
-            /* Must follow the paint: a tile marker that belongs in the scene
-             * is placed by the command index it is drawn after, and that
-             * index is a position in the list app_world_paint has just
-             * written. Resolved here rather than where the marker was staged
-             * because the staging happens during the overlay build, which is
-             * a whole phase before this paint exists. */
-            if( app->tile_marks )
-            {
-                app_world_tile_marks_place(app);
-                ToriRS_FrameSetWorldTileMarks(
-                    frame,
-                    TileMarkStage_Marks(app->tile_marks),
-                    TileMarkStage_Count(app->tile_marks));
-            }
+                TileMarkStage_Marks(app->tile_marks),
+                TileMarkStage_Count(app->tile_marks));
         }
     }
     return true;
@@ -761,10 +755,7 @@ App_Render(
     }
     {
         uint64_t const t_rf = FrameStats_Now();
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
-        {
-            ToriPlatform_Renderer_Soft3D_RenderFrame(app->soft, &frame);
-        }
+        ToriPlatform_Renderer_Soft3D_RenderFrame(app->soft, &frame);
         FrameStats_Span(FRAME_STATS_RENDER, t_rf);
     }
 

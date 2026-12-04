@@ -67,8 +67,7 @@ painter_bucket_reseed_next(
     int tiles_remaining,
     int tiles_in_box,
     int* check_adjacent,
-    int64_t* perf_pushes,
-    int64_t* perf_push_dedup)
+    int64_t* stall_pushes)
 {
     int sx;
     int sz;
@@ -79,8 +78,7 @@ painter_bucket_reseed_next(
     assert(w);
     assert(paints);
     assert(check_adjacent);
-    assert(perf_pushes);
-    assert(perf_push_dedup);
+    assert(stall_pushes);
 
     PAINTER_DBG_STALL_NOTE(
         depth, camera_sx, camera_sz, camera_slevel, tiles_remaining, tiles_in_box);
@@ -111,9 +109,8 @@ painter_bucket_reseed_next(
         dist = abs(sx - camera_sx) + abs(sz - camera_sz);
         PAINTER_DBG_WEDGE_EVENTF(tidx, "SEED", "phase=%d d=%d", phase, dist);
         PAINTER_DBG_STALL_RESEEDED(sx, sz, level, phase);
-        bucket_push_if_active(w, paints, tidx, dist, perf_pushes, perf_push_dedup);
+        bucket_push_if_active(w, paints, tidx, dist, stall_pushes);
         *check_adjacent = (phase == 1);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_PAINTER_DRAIN_EVENTS, 1);
         return 1;
     }
 
@@ -137,6 +134,6 @@ painter_bucket_reseed_next(
     painter_bucket_reseed_next( \
         (r), w, paints, width, level_stride, levels, camera_sx, camera_sz, camera_slevel, \
         min_draw_x, max_draw_x, min_draw_z, max_draw_z, radius, stack->depth, \
-        tiles_remaining, tiles_in_box, &check_adjacent, &perf_pushes, &perf_push_dedup)
+        tiles_remaining, tiles_in_box, &check_adjacent, &stall_pushes)
 
 #endif /* PAINTERS_BUCKET_RESEED_U_C */

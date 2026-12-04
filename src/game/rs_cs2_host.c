@@ -25,7 +25,6 @@
 #include "engine/uitree_builder/task_group_mount.h"
 #include "game/rs_worldmap.h"
 #include "inv/inv_manager.h"
-#include "perf/torirs_perf.h"
 #include "input/torirs_keymap.h"
 #include "revconfig/revconfig_refs.h"
 #include "ui/uitree.h"
@@ -7674,8 +7673,6 @@ RS_CS2Host_ClearHooksForInterfaceGroup(
     {
         struct UITreeNodeSet const* gset = UITree_GroupNodes(tree, group_id);
         int gi;
-        TORIRS_PERF_COUNT(
-            TORIRS_PERF_CTR_IFACE_GROUP_SCAN_NODES, gset ? (int64_t)gset->count : 0);
         if( gset )
         {
             for( gi = 0; gi < gset->count; gi++ )

@@ -223,112 +223,106 @@ frame_input(struct MainHost* host, struct MainFrame* f)
     }
     else
     {
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_INPUT_PREP)
+        uint64_t const wall_ms = PlatformWindow_Ticks64();
+        /* Kept every frame, so a lock engaged later carries on from it. */
+        uint64_t const frame_ms = main_frame_clock(wall_ms);
+
+        /* A content test keeps its own virtual clock (and its mailbox
+         * mode its wall reading); every other run takes the frame clock,
+         * which outside a frame-locked run is the wall clock itself. */
+        f->now = ContentTest_Begin(&host->app, host->sock, &host->bus, wall_ms);
+        if( !ContentTest_Enabled() )
+            f->now = frame_ms;
+        /* A WATCHED client (TORIRS_DRIVE_ON_DEMAND=1, raid seam23): the
+         * driver gets the two handles ContentTest_Begin hands a test run's
+         * driver, and its frame boundary, here -- outside every plugin
+         * callback. Without the knob nothing below runs. */
+        if( PluginDrive_OnDemand() )
         {
-            uint64_t const wall_ms = PlatformWindow_Ticks64();
-            /* Kept every frame, so a lock engaged later carries on from it. */
-            uint64_t const frame_ms = main_frame_clock(wall_ms);
-
-            /* A content test keeps its own virtual clock (and its mailbox
-             * mode its wall reading); every other run takes the frame clock,
-             * which outside a frame-locked run is the wall clock itself. */
-            f->now = ContentTest_Begin(&host->app, host->sock, &host->bus, wall_ms);
             if( !ContentTest_Enabled() )
-                f->now = frame_ms;
-            /* A WATCHED client (TORIRS_DRIVE_ON_DEMAND=1, raid seam23): the
-             * driver gets the two handles ContentTest_Begin hands a test run's
-             * driver, and its frame boundary, here -- outside every plugin
-             * callback. Without the knob nothing below runs. */
-            if( PluginDrive_OnDemand() )
-            {
-                if( !ContentTest_Enabled() )
-                    PluginDrive_OnDemandHandOver(
-                        host->sock ? NetTransport_TestClock(host->sock, on_demand_world_clock()) : NULL, &host->bus);
-                PluginDrive_FrameBoundary();
-            }
-            /* Once per iteration, before any frame work: this is the sample
-             * point the GameShell pacer's ten-iteration ring is built on. It
-             * samples the WALL clock, which is what it paces against; a
-             * frame-locked run pays its cycles by the frame (app_frame.c), so
-             * its logic is handed the frame clock above, not the pacer's
-             * estimate of the wall. */
-            if( ContentTest_Enabled() )
-                f->logic_now = f->now;
-            else
-            {
-                f->logic_now = ToriRS_Pacer_BeginFrame(&host->pacing.frame_pacer, wall_ms);
-                if( App_FrameLocked() )
-                    f->logic_now = f->now;
-            }
-            CmdBus_PushFrame(&host->bus, f->now);
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PLATFORM_POLL)
-            {
-                /*
-                 * Before the poll, so the fingers this drain interprets are
-                 * measured against the viewport the LAST frame actually drew.
-                 * Publishing it after would test a touch against a box that
-                 * does not exist on screen yet.
-                 *
-                 * And only while a world desc actually survived that walk:
-                 * world_views.emit_desc is not cleared when the world goes away, so a
-                 * login screen or a full-screen world map would otherwise hand
-                 * the camera gesture a box that is no longer on the canvas --
-                 * every other reader of the desc guards it the same way.
-                 */
-                /* With the map editor open a one-finger drag is the armed
-                 * tool's, never the camera's (App_EditorOwnsTouch). */
-                int const touch_world = host->app.world_views.emit_valid && !App_EditorOwnsTouch(&host->app);
-                PlatformWindow_SetTouchViewport(
-                    host->platform,
-                    touch_world ? host->app.world_views.emit_desc.x : 0,
-                    touch_world ? host->app.world_views.emit_desc.y : 0,
-                    touch_world ? host->app.world_views.emit_desc.w : 0,
-                    touch_world ? host->app.world_views.emit_desc.h : 0);
-                /* And two fingers are the editor's gesture frames (the World
-                 * camera, a GRAPH, a list), not the game's wheel notches and
-                 * arrow keys, which would pan and turn the World at once --
-                 * while the free camera is the World's. The follow camera
-                 * online keeps the notches and keys that turn it. */
-                PlatformWindow_SetTouchGestureFrames(host->platform, App_EditorOwnsGestureFrames(&host->app));
-                /* The map editor's grab pan (Space, or Option+Cmd under the
-                 * Unity scheme) shows the move cursor while armed or dragging. */
-                PlatformWindow_SetCursor(host->platform, App_WantsPanCursor(&host->app) ? PLATFORM_CURSOR_PAN : PLATFORM_CURSOR_ARROW);
-                PlatformWindow_PollCommands(host->platform, &host->bus);
-                /* The editor's layout file remembers the window's box: told
-                 * every frame (a cached pair of SDL reads), written only when
-                 * it settles (app_map_editor_layout_tick). */
-                if( App_MapEditorKeepsWindowBox(&host->app) )
-                {
-                    int wx;
-                    int wy;
-                    int ww;
-                    int wh;
-                    if( PlatformWindow_WindowBox(host->platform, &wx, &wy, &ww, &wh) )
-                        App_MapEditorSetWindowBox(&host->app, wx, wy, ww, wh);
-                }
-                if( host->sock )
-                {
-                    /* The unlocked clock: the server's time is the cycles
-                     * the client has run, so it is handed over before the
-                     * poll that may tick it. */
-                    if( host->rsprox_replay.path )
-                        MainReplay_Frame(host);
-                    else if( NetTransport_IsEmbed(host->sock) )
-                    {
-                        /* A frame-locked client (App_FrameLocked: unlocked,
-                         * or TORIRS_MAX_FRAMES) hands its cycles over too:
-                         * a world started under it ticks on them and dates
-                         * itself by its ticks (net_transport_embed.c). */
-                        NetTransport_EmbedClientFrameLocked(host->sock, App_FrameLocked());
-                        if( App_FrameLocked() )
-                            NetTransport_CycleClock(host->sock, App_LogicCyclesRun());
-                    }
-                    NetTransport_Poll(host->sock, host->app.net, &host->bus);
-                }
-            }
-
-            MainSim_Inject(host);
+                PluginDrive_OnDemandHandOver(
+                    host->sock ? NetTransport_TestClock(host->sock, on_demand_world_clock()) : NULL, &host->bus);
+            PluginDrive_FrameBoundary();
         }
+        /* Once per iteration, before any frame work: this is the sample
+         * point the GameShell pacer's ten-iteration ring is built on. It
+         * samples the WALL clock, which is what it paces against; a
+         * frame-locked run pays its cycles by the frame (app_frame.c), so
+         * its logic is handed the frame clock above, not the pacer's
+         * estimate of the wall. */
+        if( ContentTest_Enabled() )
+            f->logic_now = f->now;
+        else
+        {
+            f->logic_now = ToriRS_Pacer_BeginFrame(&host->pacing.frame_pacer, wall_ms);
+            if( App_FrameLocked() )
+                f->logic_now = f->now;
+        }
+        CmdBus_PushFrame(&host->bus, f->now);
+        /*
+         * Before the poll, so the fingers this drain interprets are
+         * measured against the viewport the LAST frame actually drew.
+         * Publishing it after would test a touch against a box that
+         * does not exist on screen yet.
+         *
+         * And only while a world desc actually survived that walk:
+         * world_views.emit_desc is not cleared when the world goes away, so a
+         * login screen or a full-screen world map would otherwise hand
+         * the camera gesture a box that is no longer on the canvas --
+         * every other reader of the desc guards it the same way.
+         */
+        /* With the map editor open a one-finger drag is the armed
+         * tool's, never the camera's (App_EditorOwnsTouch). */
+        int const touch_world = host->app.world_views.emit_valid && !App_EditorOwnsTouch(&host->app);
+        PlatformWindow_SetTouchViewport(
+            host->platform,
+            touch_world ? host->app.world_views.emit_desc.x : 0,
+            touch_world ? host->app.world_views.emit_desc.y : 0,
+            touch_world ? host->app.world_views.emit_desc.w : 0,
+            touch_world ? host->app.world_views.emit_desc.h : 0);
+        /* And two fingers are the editor's gesture frames (the World
+         * camera, a GRAPH, a list), not the game's wheel notches and
+         * arrow keys, which would pan and turn the World at once --
+         * while the free camera is the World's. The follow camera
+         * online keeps the notches and keys that turn it. */
+        PlatformWindow_SetTouchGestureFrames(host->platform, App_EditorOwnsGestureFrames(&host->app));
+        /* The map editor's grab pan (Space, or Option+Cmd under the
+         * Unity scheme) shows the move cursor while armed or dragging. */
+        PlatformWindow_SetCursor(host->platform, App_WantsPanCursor(&host->app) ? PLATFORM_CURSOR_PAN : PLATFORM_CURSOR_ARROW);
+        PlatformWindow_PollCommands(host->platform, &host->bus);
+        /* The editor's layout file remembers the window's box: told
+         * every frame (a cached pair of SDL reads), written only when
+         * it settles (app_map_editor_layout_tick). */
+        if( App_MapEditorKeepsWindowBox(&host->app) )
+        {
+            int wx;
+            int wy;
+            int ww;
+            int wh;
+            if( PlatformWindow_WindowBox(host->platform, &wx, &wy, &ww, &wh) )
+                App_MapEditorSetWindowBox(&host->app, wx, wy, ww, wh);
+        }
+        if( host->sock )
+        {
+            /* The unlocked clock: the server's time is the cycles
+             * the client has run, so it is handed over before the
+             * poll that may tick it. */
+            if( host->rsprox_replay.path )
+                MainReplay_Frame(host);
+            else if( NetTransport_IsEmbed(host->sock) )
+            {
+                /* A frame-locked client (App_FrameLocked: unlocked,
+                 * or TORIRS_MAX_FRAMES) hands its cycles over too:
+                 * a world started under it ticks on them and dates
+                 * itself by its ticks (net_transport_embed.c). */
+                NetTransport_EmbedClientFrameLocked(host->sock, App_FrameLocked());
+                if( App_FrameLocked() )
+                    NetTransport_CycleClock(host->sock, App_LogicCyclesRun());
+            }
+            NetTransport_Poll(host->sock, host->app.net, &host->bus);
+        }
+
+        MainSim_Inject(host);
     }
     return 1;
 }
@@ -356,16 +350,13 @@ frame_services(struct MainHost* host, struct MainFrame* f)
         AgentServer_Frame(host->agent_server, &host->app, &host->bus, host->platform);
 
     MainCanvas_ViewSplitSim(host);
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_COMMAND_DRAIN)
-    {
-        if( host->input_frame_pending )
-            LibToriRS_Input_Continue(host->input, f->now);
-        else
-            LibToriRS_Input_Begin(host->input, f->now);
-        App_DrainCommands(&host->app, &host->bus, host->input);
-        LibToriRS_Input_End(host->input);
-        MainTrace_HotkeyDebugEdges(host->input, host->harness.frame_count);
-    }
+    if( host->input_frame_pending )
+        LibToriRS_Input_Continue(host->input, f->now);
+    else
+        LibToriRS_Input_Begin(host->input, f->now);
+    App_DrainCommands(&host->app, &host->bus, host->input);
+    LibToriRS_Input_End(host->input);
+    MainTrace_HotkeyDebugEdges(host->input, host->harness.frame_count);
     return 1;
 }
 
@@ -384,107 +375,104 @@ frame_run_app(struct MainHost* host, struct MainFrame* f)
     f->app_redraw = 0;
     if( host->loop_trace.frames == 0 )
         host->loop_trace.cycle_start = FrameClockSerial_LogicCycle(&host->app.frame_clock.serial);
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_APP_RUN)
+    /* The frame's time on the replay's speed limit: the wall clock's own
+     * unless a replay is sped up (App_SpeedScaleSet). */
+    f->app_redraw = App_RunOnce(&host->app, App_SpeedScaleClock(f->logic_now), host->input);
+    f->app_committed = f->app_redraw;
+    main_boot_bar_report(host, f->app_committed);
+    if( host->loop_trace.start_us == 0 )
+        host->loop_trace.start_us = PlatformWindow_TicksUs();
+    host->loop_trace.frames++;
+    if( f->app_committed )
+        host->loop_trace.committed++;
+    /* Acceptance sessions rasterize explicit checkpoints; logic still runs at 50 Hz. */
+    static int checkpoints = -1;
+    if( checkpoints < 0 )
+        checkpoints = getenv("TORIRS_CONTENT_TEST_CHECKPOINTS") != NULL;
+    if( ContentTest_Enabled() && checkpoints )
     {
-        /* The frame's time on the replay's speed limit: the wall clock's own
-         * unless a replay is sped up (App_SpeedScaleSet). */
-        f->app_redraw = App_RunOnce(&host->app, App_SpeedScaleClock(f->logic_now), host->input);
-        f->app_committed = f->app_redraw;
-        main_boot_bar_report(host, f->app_committed);
-        if( host->loop_trace.start_us == 0 )
-            host->loop_trace.start_us = PlatformWindow_TicksUs();
-        host->loop_trace.frames++;
-        if( f->app_committed )
-            host->loop_trace.committed++;
-        /* Acceptance sessions rasterize explicit checkpoints; logic still runs at 50 Hz. */
-        static int checkpoints = -1;
-        if( checkpoints < 0 )
-            checkpoints = getenv("TORIRS_CONTENT_TEST_CHECKPOINTS") != NULL;
-        if( ContentTest_Enabled() && checkpoints )
-        {
-            int capture_pending = 0;
-            capture_pending = PluginScreenshots_Waiting(&host->app.plugin_screenshots) != 0;
-            if( !capture_pending )
-                f->app_redraw = 0;
-        }
+        int capture_pending = 0;
+        capture_pending = PluginScreenshots_Waiting(&host->app.plugin_screenshots) != 0;
+        if( !capture_pending )
+            f->app_redraw = 0;
+    }
 
-        /*
-         * While the frame queue has work, this loop stops waiting out the
-         * frame cap (see the pacing block at the end) and iterates as fast as
-         * the work allows. The SCREEN must not follow it there -- redrawing
-         * every iteration would spend on presents exactly the time the spin
-         * exists to give back to the IO.
-         *
-         * So the present keeps the cap even when the loop does not: it is
-         * allowed through when its own deadline has passed, and otherwise the
-         * frame's work is done without drawing it. A frame with no outstanding
-         * IO paces as it always did and reaches this with the deadline already
-         * behind it.
-         */
-        /*
-         * Two reasons the present skips a frame the loop just ran, and they
-         * share one deadline.
-         *
-         * The async one is above: a loop spinning to drain IO must not spend
-         * the time it saves on redraws.
-         *
-         * The other is a machine that cannot hold the frame rate. The pacer
-         * steps its DRAW budget down when frames stop fitting (pacer.c), and
-         * the present has to honour that or the step-down buys nothing -- the
-         * loop would draw every iteration exactly as before and the longer
-         * wait would never be reached. The world keeps ticking at period_ms
-         * either way; only the screen slows down.
-         */
-        /*
-         * And the third: the Display panel's "Limit Framerate" row, which the
-         * person chose. It joins the pacer's own budget by taking whichever
-         * asks for the longer gap -- a 15 fps cap on a machine already stepped
-         * down to 30 is still 15, and a 60 fps cap does not undo a step-down
-         * to 30.
-         *
-         * It caps the SCREEN and nothing else, exactly like the step-down
-         * above it: the world still ticks at period_ms, so a capped client
-         * plays at the same speed and simply draws less. That is the whole
-         * point of the row on a phone, where the draw is the battery.
-         */
-        /* ONE lever. The configured cap -- revconfig's, or the cache's Limit
-         * Framerate row where the profile hands it to CS2 -- is restated on
-         * the pacer every frame and folded into the same draw budget its
-         * adaptive step-down uses. There is no second cap path here any more:
-         * the one there was gated the screen at 15 fps while the pacer, its
-         * trace and the FPS readout all reported 50. */
-        int draw_period_ms;
-        ToriRS_Pacer_SetCapFps(&host->pacing.frame_pacer, App_FrameCapFps(&host->app));
-        draw_period_ms = ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer);
-        /* Not on a frame-locked client (the content test): its frames are
-         * virtual time, and a gate on the WALL clock made which frames were
-         * drawn -- and so what a screenshot showed -- depend on how fast the
-         * machine ran them (pm-fx3-win P2). Its draws are decided by frame
-         * (render skip) alone. */
-        if( f->app_redraw && !host->pacing.uncapped && !host->cmd_replay && !App_FrameLocked() &&
-            (App_AsyncPending(&host->app) || draw_period_ms > host->pacing.frame_pacer.period_ms) )
+    /*
+     * While the frame queue has work, this loop stops waiting out the
+     * frame cap (see the pacing block at the end) and iterates as fast as
+     * the work allows. The SCREEN must not follow it there -- redrawing
+     * every iteration would spend on presents exactly the time the spin
+     * exists to give back to the IO.
+     *
+     * So the present keeps the cap even when the loop does not: it is
+     * allowed through when its own deadline has passed, and otherwise the
+     * frame's work is done without drawing it. A frame with no outstanding
+     * IO paces as it always did and reaches this with the deadline already
+     * behind it.
+     */
+    /*
+     * Two reasons the present skips a frame the loop just ran, and they
+     * share one deadline.
+     *
+     * The async one is above: a loop spinning to drain IO must not spend
+     * the time it saves on redraws.
+     *
+     * The other is a machine that cannot hold the frame rate. The pacer
+     * steps its DRAW budget down when frames stop fitting (pacer.c), and
+     * the present has to honour that or the step-down buys nothing -- the
+     * loop would draw every iteration exactly as before and the longer
+     * wait would never be reached. The world keeps ticking at period_ms
+     * either way; only the screen slows down.
+     */
+    /*
+     * And the third: the Display panel's "Limit Framerate" row, which the
+     * person chose. It joins the pacer's own budget by taking whichever
+     * asks for the longer gap -- a 15 fps cap on a machine already stepped
+     * down to 30 is still 15, and a 60 fps cap does not undo a step-down
+     * to 30.
+     *
+     * It caps the SCREEN and nothing else, exactly like the step-down
+     * above it: the world still ticks at period_ms, so a capped client
+     * plays at the same speed and simply draws less. That is the whole
+     * point of the row on a phone, where the draw is the battery.
+     */
+    /* ONE lever. The configured cap -- revconfig's, or the cache's Limit
+     * Framerate row where the profile hands it to CS2 -- is restated on
+     * the pacer every frame and folded into the same draw budget its
+     * adaptive step-down uses. There is no second cap path here any more:
+     * the one there was gated the screen at 15 fps while the pacer, its
+     * trace and the FPS readout all reported 50. */
+    int draw_period_ms;
+    ToriRS_Pacer_SetCapFps(&host->pacing.frame_pacer, App_FrameCapFps(&host->app));
+    draw_period_ms = ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer);
+    /* Not on a frame-locked client (the content test): its frames are
+     * virtual time, and a gate on the WALL clock made which frames were
+     * drawn -- and so what a screenshot showed -- depend on how fast the
+     * machine ran them (pm-fx3-win P2). Its draws are decided by frame
+     * (render skip) alone. */
+    if( f->app_redraw && !host->pacing.uncapped && !host->cmd_replay && !App_FrameLocked() &&
+        (App_AsyncPending(&host->app) || draw_period_ms > host->pacing.frame_pacer.period_ms) )
+    {
+        uint64_t const draw_now = PlatformWindow_Ticks64();
+        if( draw_now < next_draw_ms )
+            f->app_redraw = 0;
+        else
         {
-            uint64_t const draw_now = PlatformWindow_Ticks64();
-            if( draw_now < next_draw_ms )
-                f->app_redraw = 0;
-            else
-            {
-                /*
-                 * The next deadline comes off the LAST one, not off now.
-                 *
-                 * A draw can only land on a loop iteration, and iterations are
-                 * period_ms apart, so `now + budget` always rounds the gap UP
-                 * to the next iteration: a 15 fps cap (66 ms) drew every 80 ms
-                 * and measured 13.5 fps on the phone. Advancing the deadline
-                 * itself lets the error alternate instead of accumulating --
-                 * 80, 60, 60, 80 -- and the average is the rate that was
-                 * asked for. A deadline already in the past (the client was
-                 * busy, or had stopped drawing) resyncs to now rather than
-                 * trying to catch up with a burst.
-                 */
-                uint64_t const next = next_draw_ms + (uint64_t)draw_period_ms;
-                next_draw_ms = next > draw_now ? next : draw_now + (uint64_t)draw_period_ms;
-            }
+            /*
+             * The next deadline comes off the LAST one, not off now.
+             *
+             * A draw can only land on a loop iteration, and iterations are
+             * period_ms apart, so `now + budget` always rounds the gap UP
+             * to the next iteration: a 15 fps cap (66 ms) drew every 80 ms
+             * and measured 13.5 fps on the phone. Advancing the deadline
+             * itself lets the error alternate instead of accumulating --
+             * 80, 60, 60, 80 -- and the average is the rate that was
+             * asked for. A deadline already in the past (the client was
+             * busy, or had stopped drawing) resyncs to now rather than
+             * trying to catch up with a burst.
+             */
+            uint64_t const next = next_draw_ms + (uint64_t)draw_period_ms;
+            next_draw_ms = next > draw_now ? next : draw_now + (uint64_t)draw_period_ms;
         }
     }
 }
@@ -643,10 +631,7 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
         host->app.world_views.frame = App_PresentedView(&host->app);
         if( host->app.world_views.split.attached )
             host->app.world_views.split.presented_frames++;
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_DISPLAY)
-        {
-            MainRenderer_PresentFrame(host);
-        }
+        MainRenderer_PresentFrame(host);
         host->app.world_views.frame = App_RunnerView(&host->app);
     }
     else if( f->hidden_skip || f->surfaceless_spend || App_RenderSkipEnabled(&host->app) || RenderSkip_Held(&host->app.render_skip) )
@@ -666,10 +651,7 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
     }
     else
     {
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
-        {
-            MainRenderer_PresentRetained(host);
-        }
+        MainRenderer_PresentRetained(host);
     }
 
     MainCanvas_ViewSplitTrace(host);
@@ -695,27 +677,20 @@ static void
 frame_post(struct MainHost* host, struct MainFrame* f)
 {
     assert(host);
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_FRAME_POST)
-    {
-        struct ToriRS_AudioFeedback audio_feedback;
+    struct ToriRS_AudioFeedback audio_feedback;
 
-        PlatformAudio_SubmitAll(
-            host->audio, host->audio_commands, App_DrainAudio(&host->app, host->audio_commands, TORIRS_AUDIO_QUEUE_MAX));
-        /* A replay's seek is silent (main_rsprox_replay_seek_frame) and runs
-         * as many frames a second as the machine allows: mixing a muted
-         * stream every one of them was 7% of a browser seek (CDP profile,
-         * 2026-11-12). The stream is fed again from the frame the seek lands. */
-        if( !host->rsprox_replay.seek.active )
-            PlatformAudio_Update(host->audio);
-        PlatformAudio_Feedback(host->audio, &audio_feedback);
-        App_SetAudioFeedback(&host->app, &audio_feedback);
-    }
-    /* Close the work timer before pacing sleeps — otherwise capped runs always
-     * report ~20 ms (sleep fills the residual) and uncapped Delay(1) adds a
-     * flat 1 ms that hides real drift. */
-    TORIRS_PERF_FRAME_END();
-    /* Whatever this frame had to say leaves as one write, after the work timer
-     * closed and before the pacing wait absorbs it. Free on a frame that logged
+    PlatformAudio_SubmitAll(
+        host->audio, host->audio_commands, App_DrainAudio(&host->app, host->audio_commands, TORIRS_AUDIO_QUEUE_MAX));
+    /* A replay's seek is silent (main_rsprox_replay_seek_frame) and runs
+     * as many frames a second as the machine allows: mixing a muted
+     * stream every one of them was 7% of a browser seek (CDP profile,
+     * 2026-11-12). The stream is fed again from the frame the seek lands. */
+    if( !host->rsprox_replay.seek.active )
+        PlatformAudio_Update(host->audio);
+    PlatformAudio_Feedback(host->audio, &audio_feedback);
+    App_SetAudioFeedback(&host->app, &audio_feedback);
+    /* Whatever this frame had to say leaves as one write, before
+     * the pacing wait absorbs it. Free on a frame that logged
      * nothing: fflush on an empty buffer writes nothing. See the setvbuf in
      * main(). */
     fflush(stderr);
@@ -804,7 +779,6 @@ MainFrame_Step(struct MainHost* host)
     MainPacing_FrameBegin(host, f);
     /* Judged off the frame's begin MainPacing_FrameBegin just read. */
     MainLongFrame_Begin(host);
-    TORIRS_PERF_FRAME_BEGIN();
 
     MainSim_BeforeInput(host);
 

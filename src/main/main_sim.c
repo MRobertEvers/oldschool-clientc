@@ -235,13 +235,6 @@ MainSim_FrameGate(struct MainHost* host)
                     "SIM_READY elapsed_ms=%llu tree_generation=%u\n",
                     (unsigned long long)(simulation_now - host->harness.sim_ready_start_ms),
                     host->app.tree ? host->app.tree->generation : 0);
-                if( g_torirs_perf_enabled )
-                {
-                    TorirsPerf_Shutdown();
-                    TorirsPerf_Init(1);
-                    TORIRS_REPORT(
-                        "SIM_PERF_BEGIN: native gameplay ready; startup samples excluded\n");
-                }
             }
             else if( simulation_now - host->harness.sim_ready_start_ms > 60000 )
             {

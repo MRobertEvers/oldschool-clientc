@@ -5,7 +5,6 @@
 
 #include "painters_i.h"
 #include "scene_occluders.h"
-#include "perf/torirs_perf.h"
 
 #include <assert.h>
 #include <limits.h>

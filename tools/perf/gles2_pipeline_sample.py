@@ -53,7 +53,7 @@ def main():
             adb.shell('input','keyevent','82')
             warmfile = f'{DATA}/pipeline-sample-warm.bmp'
             adb.shell('rm','-f',warmfile)
-            settings = dict(TORIRS_PLUGINS='0',TORIRS_PERF='0',TORIRS_GLES2_DUALCORE='1',
+            settings = dict(TORIRS_PLUGINS='0',TORIRS_GLES2_DUALCORE='1',
                 TORIRS_GLES2_DUALCORE_DEBUG='0',TORIRS_GLES2_READBACK=warmfile,
                 TORIRS_GLES2_READBACK_FRAME=str(args.warmup))
             if scene:

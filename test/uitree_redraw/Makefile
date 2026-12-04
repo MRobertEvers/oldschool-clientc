@@ -38,7 +38,6 @@ SRC := \
 	$(SOURCE_ROOT)/src/ui/uitree_interact.c \
 	$(SOURCE_ROOT)/src/input/torirs_input.c \
 	$(SOURCE_ROOT)/src/input/torirs_keymap.c \
-	$(SOURCE_ROOT)/src/perf/torirs_perf.c \
 	$(SOURCE_ROOT)/src/engine/uitree_cmd_render.c \
 	$(SOURCE_ROOT)/src/engine/torirs_debug_font_baked.c \
 	$(SOURCE_ROOT)/src/render/torirs_frame.c \
@@ -51,16 +50,13 @@ SRC := \
 	$(SOURCE_ROOT)/3rd/toridraw/toridraw_font.c \
 	$(SOURCE_ROOT)/3rd/toridraw/toridraw_model_sprite.c
 
-# Isolated version of src's debug-overlay raster test.  origin/v3's source
-# Makefile omits torirs_perf.c from this link, while the real frame/Soft3D
-# implementation now calls its symbols.  Keep the repaired lane here so both
-# checkouts are built by the same candidate-owned test driver.
+# Isolated version of src's debug-overlay raster test, built by this
+# candidate-owned test driver for both checkouts.
 CHROME_SRC := \
 	$(SOURCE_ROOT)/src/ui/test/uitree_debug_overlay_visual.c \
 	$(SOURCE_ROOT)/src/ui/uitree_debug_overlay.c \
 	$(SOURCE_ROOT)/src/engine/torirs_debug_font_baked.c \
 	$(SOURCE_ROOT)/src/engine/torirs_chrome_skin_baked.c \
-	$(SOURCE_ROOT)/src/perf/torirs_perf.c \
 	$(SOURCE_ROOT)/src/render/torirs_frame.c \
 	$(SOURCE_ROOT)/src/render/torirs_pick.c \
 	$(SOURCE_ROOT)/src/render/torirs_polygon.c \

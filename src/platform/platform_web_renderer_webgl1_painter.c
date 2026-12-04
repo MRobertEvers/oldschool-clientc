@@ -49,7 +49,6 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "painters/painters.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_window.h"
 #include "platform/platform_web_renderer_webgl1_placement.h"
 #include "es2/es2_indices.h"
@@ -284,7 +283,7 @@ es2p_emit_model(
 
 void es2p_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base_bytes)
 {
-    uint32_t item_index,draw_calls=0;int program_cutout=-1;
+    uint32_t item_index;int program_cutout=-1;
     es2p_apply_world_states(renderer);
 
     for( item_index = 0u; item_index < renderer->draw_item_count; item_index++ )
@@ -308,7 +307,6 @@ void es2p_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
                 (const void*)(uintptr_t)(index_base_bytes + (size_t)item->first * sizeof(uint16_t)));
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
-        draw_calls++;
         if( item->binding == ES2_STATIC_PAGE_BINDING )
             renderer->census.world++;
         else if( item->binding == ES2_FRAME_STREAM_BINDING )
@@ -316,8 +314,6 @@ void es2p_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
         else
             renderer->census.arena++;
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, renderer->draw_item_count);
 }
 
 void
@@ -339,8 +335,6 @@ es2p_sequence_draw(struct TRSPK_Renderer_ES2* renderer)
             renderer->ibo_staging,
             bytes,
             false);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOAD_BYTES, (int64_t)bytes);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOADS, 1);
     }
 
 #if defined(TORIRS_SHADER_PROBE)

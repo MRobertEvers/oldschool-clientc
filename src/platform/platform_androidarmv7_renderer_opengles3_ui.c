@@ -33,7 +33,6 @@
 #include "es3/es3_core.h"
 
 #include "log/torirs_log.h"
-#include "perf/torirs_perf.h"
 #include "render/trspk_sprite.h"
 
 #include "core/trspk_math.h"
@@ -56,7 +55,7 @@
 /* Implemented in the core beside the world atlas upload; it shares the
  * packed-row sub-rectangle path. */
 bool
-es3_upload_ui_atlas_texture(struct TRSPK_Renderer_ES3* renderer, int64_t* out_bytes);
+es3_upload_ui_atlas_texture(struct TRSPK_Renderer_ES3* renderer);
 
 /* ---- helpers ------------------------------------------------------------------ */
 
@@ -328,10 +327,9 @@ es3_ui_submit(struct TRSPK_Renderer_ES3* renderer)
     if( needs_sprite_atlas &&
         (trspk_atlas_is_dirty(&renderer->ui_sprite_atlas) || !renderer->ui_sprite_atlas_allocated) )
     {
-        int64_t bytes = 0;
         if( !renderer->ui_sprite_atlas_texture )
             renderer->ui_sprite_atlas_texture = es3_ui_new_texture(renderer);
-        sprite_atlas_ok = es3_upload_ui_atlas_texture(renderer, &bytes);
+        sprite_atlas_ok = es3_upload_ui_atlas_texture(renderer);
     }
 
     /* The rotmask vertices ride in the tail of the same array so the pass is
@@ -383,7 +381,6 @@ es3_ui_submit(struct TRSPK_Renderer_ES3* renderer)
             glDrawArrays(GL_TRIANGLES, (GLint)record->first, (GLsizei)record->count);
             renderer->census.rotmask++;
             renderer->ui_stat_draws_rotmask++;
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
             /* Debug only: glGetError is a pipeline drain (on a browser a
              * synchronous round trip to the GPU process). The Adreno 320 was
              * seen to DROP this draw silently when an attribute array its
@@ -412,10 +409,7 @@ es3_ui_submit(struct TRSPK_Renderer_ES3* renderer)
         else
         {
             renderer->ui_stat_draws_batch++;
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_UI_BATCH_DRAWS, 1);
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_2D_BATCH_FLUSHES, 1);
         }
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
     }
     /* Leave nothing on unit 1 that an unload can delete before the next draw. */
     es3_bind_texture1(renderer, 0u);
@@ -462,13 +456,12 @@ es3_ui_batch_close(struct TRSPK_Renderer_ES3* renderer)
     texture0 = renderer->white_texture;
     if( batch->uses_sprite_atlas )
     {
-        int64_t bytes = 0;
         if( trspk_atlas_is_dirty(&renderer->ui_sprite_atlas) ||
             !renderer->ui_sprite_atlas_allocated )
         {
             if( !renderer->ui_sprite_atlas_texture )
                 renderer->ui_sprite_atlas_texture = es3_ui_new_texture(renderer);
-            if( !es3_upload_ui_atlas_texture(renderer, &bytes) )
+            if( !es3_upload_ui_atlas_texture(renderer) )
             {
                 batch->vertex_count = 0u;
                 return;
@@ -490,9 +483,6 @@ es3_ui_batch_close(struct TRSPK_Renderer_ES3* renderer)
     renderer->census.ui++;
     renderer->ui_stat_draws_batch++;
     renderer->ui_stat_upload_bytes += batch->vertex_count * (uint32_t)sizeof(struct ES3VertexUI);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_UI_BATCH_DRAWS, 1);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_2D_BATCH_FLUSHES, 1);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
     batch->vertex_count = 0u;
 }
 
@@ -827,7 +817,6 @@ es3_ui_layer_composite(struct TRSPK_Renderer_ES3* renderer)
     es3_bind_present_quad(renderer);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     renderer->census.composite++;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
     if( renderer->debug )
         (void)es3_check_error("interface layer composite");
     es3_blend_func_default();
@@ -1838,7 +1827,6 @@ es3_ui_draw_rotmask_native(
     if( renderer->debug )
         (void)es3_check_error("rotmask draw");
     renderer->ui_stat_draws_rotmask++;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
     /* Leave nothing on unit 1 that an unload can delete before the next draw. */
     es3_bind_texture1(renderer, 0u);
     es3_ui_apply_states(renderer);
@@ -3243,7 +3231,6 @@ es3_widget_flush_vertices(
         glDrawArrays(GL_TRIANGLES, 0, (GLsizei)count);
         renderer->ui_stat_draws_widget++;
         renderer->census.ui++;
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, 1);
         first += count;
     }
 }

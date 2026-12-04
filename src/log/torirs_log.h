@@ -53,8 +53,8 @@
  * behind its own environment variable. Always compiled in, because it is
  * already gated -- at runtime, by the flag that turned it on -- and a report
  * that disappears from the optimized build is missing from the only build whose
- * numbers anyone wants. TORIRS_PERF=1 is the case that named this: its whole
- * report was narration by shape and would have vanished under OPT=1.
+ * numbers anyone wants. TORIRS_PERF's report (removed 2026-12-03) was the
+ * case that named this: narration by shape, it would have vanished under OPT=1.
  *
  * The test for this channel is not "is it interesting" but "did someone turn it
  * on". If the line prints unconditionally, it is TORIRS_LOG.

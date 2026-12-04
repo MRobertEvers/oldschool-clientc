@@ -1,7 +1,6 @@
 #include "telemetry/telemetry.h"
 #include "uitree_interact.h"
 
-#include "perf/torirs_perf.h"
 #include "platform/platform_web_telemetry.h"
 #include "uitree_hover.h"
 #include "uitree_layout.h"
@@ -309,7 +308,6 @@ find_wheel_hook_component(
     int wi;
 
     assert(tree);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_WHEEL_SCAN_NODES, (int64_t)tree->wheel_hooks.count);
     for( wi = 0; wi < tree->wheel_hooks.count; wi++ )
     {
         int32_t idx = tree->wheel_hooks.slots[wi];
@@ -458,8 +456,6 @@ collect_key_targets(
 
     t = (struct UITree*)tree;
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_KEY_SCAN, 1);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_KEY_SCAN_NODES, (int64_t)t->key_hooks.count);
 
     for( i = 0; i < t->key_hooks.count && count < max_targets; i++ )
     {
@@ -2157,7 +2153,6 @@ interact_op_keys(
 {
     int oi;
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_OPKEY_SCAN_NODES, (int64_t)tree->opkeys.count);
     for( oi = 0; oi < tree->opkeys.count; oi++ )
     {
         int32_t idx = tree->opkeys.slots[oi];

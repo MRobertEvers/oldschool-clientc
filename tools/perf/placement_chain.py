@@ -16,7 +16,7 @@ def capture(args,adb):
             old=adb.shell('cat',f'{DATA}/{name}',check=False);originals[name]=old.stdout if old.returncode==0 else None
         try:
             adb.shell('am','force-stop',PKG);adb.shell('input','keyevent','82')
-            settings=dict(TORIRS_PLUGINS='0',TORIRS_PERF='0',TORIRS_GLES2_DUALCORE='1',
+            settings=dict(TORIRS_PLUGINS='0',TORIRS_GLES2_DUALCORE='1',
                 TORIRS_GLES2_DUALCORE_DEBUG='0',TORIRS_WORLD_MAP=scene.world_map_env(),
                 TORIRS_WEDGE_CAM=scene.wedge_cam_env(),TORIRS_PLACEMENT_CAPTURE=remote,
                 TORIRS_PLACEMENT_CAPTURE_FRAME=str(args.frame))

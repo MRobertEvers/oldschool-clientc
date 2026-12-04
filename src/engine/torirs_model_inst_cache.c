@@ -1,7 +1,6 @@
 #include "engine/torirs_model_inst_cache.h"
 #include "mem/torirs_mem.h"
 
-#include "perf/torirs_perf.h"
 #include "toridraw_model.h"
 #include "toridraw_model_transform.h"
 
@@ -63,7 +62,6 @@ TorirsModelInstCache_Clear(struct TorirsModelInstCache* cache)
         struct TorirsLruNode* n;
         while( (n = TorirsLru_EvictOldest(&cache->lrus[k])) != NULL )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_MODEL_INST_EVICT, 1);
             torirs_model_inst_free_entry((struct TorirsModelInstEntry*)n);
         }
     }
@@ -95,11 +93,9 @@ TorirsModelInstCache_Get(
     n = TorirsLru_Find(&cache->lrus[kind], key);
     if( !n )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_MODEL_INST_MISS, 1);
         return NULL;
     }
     TorirsLru_Touch(&cache->lrus[kind], n);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_MODEL_INST_HIT, 1);
     return ((struct TorirsModelInstEntry*)n)->model;
 }
 
@@ -135,7 +131,6 @@ TorirsModelInstCache_Put(
     TorirsLru_Insert(&cache->lrus[kind], &e->node, key, &evicted);
     if( evicted )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_MODEL_INST_EVICT, 1);
         torirs_model_inst_free_entry((struct TorirsModelInstEntry*)evicted);
     }
 }

@@ -17,7 +17,6 @@
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
 #include "perf/long_frame.h"
-#include "perf/torirs_perf.h"
 #include "torirs_env.h"
 #include "ui/uitree.h"
 #include "ui/uitree_layout.h"
@@ -1447,7 +1446,6 @@ Task_CS2Run_Run(
 
     if( !self->started )
     {
-        TORIRS_PERF_STAGE_BEGIN(TORIRS_PERF_STAGE_CS2_TASK_START);
         self->vm = CS2VM2_Acquire();
         assert(self->vm);
         CS2VM2_BindHost(self->vm, self->host, RS_CS2Host_Exec);
@@ -1528,7 +1526,6 @@ Task_CS2Run_Run(
         RS_CS2Host_ScriptStarted(self->host, thread, self->active_component_id);
 
         self->started = 1;
-        TORIRS_PERF_STAGE_END(TORIRS_PERF_STAGE_CS2_TASK_START);
 
         /* TORIRS_CS2_DUMP_SCRIPT=<id>: one-shot disassembly of a script when it
          * starts, to understand hooks that run without failing (e.g. tab-visibility

@@ -174,7 +174,7 @@ The order inside one iteration is a contract, not a style choice:
 | 7 | `App_PickFinish(hits)` | render-time hittest results become a `World_PickSet` |
 | 8 | window/canvas sync (`App_SyncUiScale`, fixed-mode chrome inset, windowmode change) | must be after `App_RunOnce`, because clientscripts changed it during the tick |
 | 9 | `PlatformAudio_SubmitAll(App_DrainAudio(...))` → `PlatformAudio_Update` → `PlatformAudio_Feedback` → `App_SetAudioFeedback` | see [Audio](#the-audio-queue) — this exact order is the whole audio contract |
-| 10 | `TORIRS_PERF_FRAME_END()`, `fflush(stderr)`, pacing | the work timer closes *before* the pacing sleep, or every capped frame reports ~20 ms |
+| 10 | the frame's work end (`ToriTelemetry_FrameWorkEnd`), `fflush(stderr)`, pacing | the work is measured *before* the pacing sleep, or every capped frame reports ~20 ms |
 
 A frame is not a tick. The client clock runs at 20 ms and catches up inside
 `App_RunOnce`; the frame rate is whatever the host gives it. `App_FrameSettled`
@@ -1778,8 +1778,8 @@ geometry). In the `-O0` profile now, everything `UITree_*`/`uitree_*` adds up to
 sync and the var-transmit scripts are 0.0%, `app_logic_tick` as a whole is 0.3%,
 and **84% is inside `ToriDraw`** — the software renderer, which is where it
 belongs. `flamegraph_osrs230_before.svg` and `flamegraph_osrs230_after.svg` in
-the repo root are those two profiles. Re-measure with `./tools/perf/run_perf.sh`
-/ `./profile-mac.sh manifests/manifest_osrs230_embed.ini` before citing these percentages —
+the repo root are those two profiles. Re-measure with
+`./profile-mac.sh manifests/manifest_osrs230_embed.ini` before citing these percentages —
 they are from an older tree; live numbers live in `docs/PERF_HARNESS.md`.
 
 ### The rebuild burst — node size and the by-sub-id scan

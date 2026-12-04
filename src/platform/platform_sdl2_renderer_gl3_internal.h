@@ -36,7 +36,6 @@
 #include "opengl3/opengl3_2d_shaders.h"
 #include "opengl3/opengl3_sdlgl.h"
 #include "opengl3/trspk_opengl3.h"
-#include "perf/torirs_perf.h"
 #include "render/torirs_frame.h"
 #include "render/torirs_pick.h"
 #include "render/trspk_pose_pool.h"

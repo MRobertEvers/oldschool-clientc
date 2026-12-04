@@ -29,7 +29,6 @@
 #include "toridraw_element_id.h"
 #include <assert.h>
 
-#include "perf/torirs_perf.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1072,7 +1071,6 @@ d3d9_zbuffer_emit_model(
             placement->page_base,
             renderer->model_indices,
             written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_Z_OPAQUE_TRIANGLES, written / 3u);
 
     /* Only models with true blended faces pay the legacy depth/priority sort.
      * Filter the sorted result so opaque faces never enter the blend pass. */
@@ -1095,7 +1093,6 @@ d3d9_zbuffer_emit_model(
     }
     sorted_face_count = ToriDraw_RenderModel2SortFacesWithTable(
         command->model, renderer->scene, renderer->kernel);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_Z_SORTED_MODELS, 1);
     if( sorted_face_count <= 0 )
         return;
     face_order = ToriDraw_FaceOrder(renderer->scene);
@@ -1123,7 +1120,6 @@ d3d9_zbuffer_emit_model(
         renderer->scene->projected_vertex.z,
         renderer->model_indices,
         written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_Z_BLENDED_TRIANGLES, written / 3u);
 }
 
 void

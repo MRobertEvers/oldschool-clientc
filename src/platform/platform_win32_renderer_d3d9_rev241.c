@@ -6,7 +6,6 @@
 #include "platform/platform_win32_renderer_d3d9_rev241.h"
 
 #include "mem/torirs_mem.h"
-#include "perf/torirs_perf.h"
 #include "toridraw_element_id.h"
 
 #include <assert.h>
@@ -339,7 +338,6 @@ d3d9_rev241_emit_two_pass(
     }
     (void)d3d9_rev241_queue_run(
         world, placement, D3D9_REV241_RUN_TWO_PASS, false, renderer->model_indices, written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_Z_OPAQUE_TRIANGLES, written / 3u);
     if( blended_count == 0u )
         return;
     written = 0u;
@@ -353,7 +351,6 @@ d3d9_rev241_emit_two_pass(
     }
     (void)d3d9_rev241_queue_run(
         world, placement, D3D9_REV241_RUN_TWO_PASS, true, renderer->model_indices, written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_Z_BLENDED_TRIANGLES, written / 3u);
 }
 
 /* A model's blended faces not taken by `taken`, far to near by depth bucket. */
@@ -408,8 +405,6 @@ d3d9_rev241_emit_translucent(
             renderer->model_indices, &written, placement->local_base, (uint32_t)keys[i].face);
     (void)d3d9_rev241_queue_run(
         world, placement, D3D9_REV241_RUN_TRANSLUCENT, true, renderer->model_indices, written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_Z_SORTED_MODELS, 1);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_Z_BLENDED_TRIANGLES, written / 3u);
 }
 
 /* A model's opaque faces with one bias value, `bias` (twice the byte). */
@@ -554,7 +549,6 @@ d3d9_rev241_emit(
     }
     if( written > 0u )
         d3d9_zbuffer_queue_opaque(renderer, placement, renderer->model_indices, written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_Z_OPAQUE_TRIANGLES, written / 3u);
 
     for( uint32_t k = 0u; k < bias_value_count; k++ )
         d3d9_rev241_emit_biased(renderer, world, command, placement, passes, taken, bias_values[k]);

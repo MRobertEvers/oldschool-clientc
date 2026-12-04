@@ -7,7 +7,7 @@
 #include "uitree_host.h"
 #include "uitree_minimenu.h"
 
-#include "perf/torirs_perf.h"
+#include "cs2vm2/cs2vm2_profiling.h"
 #include "uitree_layout.h"
 #include "uitree_scroll.h"
 #include "uitree_canvas_measure.h"
@@ -189,9 +189,7 @@ static void
 uitree_topo_bump(struct UITree* tree, int line)
 {
     tree->dirty_gen++;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_DIRTY_TOPO, 1);
-    g_torirs_dirty_topo_seq++;
-    g_torirs_dirty_topo_line = line;
+    CS2VM2_ProfNoteDirtyTopo(line);
 }
 
 /* ---- UITreeNodeSet ------------------------------------------------------- */
@@ -2689,15 +2687,11 @@ UITree_MarkNodeDirty(
     if( (uint32_t)idx >= tree->emit_visited_cap || tree->emit_visited[idx] == tree->emit_epoch )
     {
         tree->dirty_gen++;
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_DIRTY_MARK, 1);
-        /* Only the reached branch is sequenced. An unreached mark cannot change
-         * the next emit, so it is not what holds emit_gen_quiet at zero, and
-         * counting it here would attribute harmless writes to a script and send
-         * target 7 after the wrong one. See g_torirs_dirty_mark_seq. */
-        g_torirs_dirty_mark_seq++;
+        /* Only the reached branch is counted for TORIRS_CS2_PROFILE: an
+         * unreached mark cannot change the next emit, and counting it would
+         * attribute harmless writes to a script. */
+        CS2VM2_ProfNoteDirtyMark();
     }
-    else
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_EMIT_DIRTY_UNREACHED, 1);
 }
 
 /*
@@ -3045,7 +3039,6 @@ UITree_FindByComponentId_Linear(
     struct UITree const* tree,
     int component_id)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_ID_LINEAR, 1);
     int32_t fallback = -1;
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
@@ -3180,7 +3173,6 @@ uitree_id_index_put(struct UITree* tree, int component_id, int32_t idx)
 static void
 UITree_RebuildIdIndex(struct UITree* tree)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_ID_REBUILD, 1);
     uint32_t cap = tree->id_index_cap ? tree->id_index_cap : 16;
     while( cap < tree->component_count * 2u )
         cap <<= 1;
@@ -3379,7 +3371,6 @@ UITree_FindByComponentIdSlow(
     int component_id)
 {
     assert(tree);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_ID, 1);
     if( component_id < 0 || !tree->components )
         return -1;
 
@@ -3395,7 +3386,6 @@ UITree_FindByComponentIdSlow(
     uint32_t h = uitree_id_hash(component_id) & mask;
     for( ;; )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_ID_PROBES, 1);
         int32_t const k = t->id_index_keys[h];
         if( k < 0 )
             break;
@@ -4091,7 +4081,6 @@ UITree_FindChildBySubid(
 {
     (void)parent_component_id;
     assert(tree);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_CHILD, 1);
     if( parent_index < 0 || (uint32_t)parent_index >= tree->component_count )
         return -1;
 
@@ -4108,7 +4097,6 @@ UITree_FindChildBySubid(
     {
         if( sub_id > uitree_child_key_ceiling((struct UITree*)tree, parent_index) )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_CHILD_CEIL_MISS, 1);
             return -1;
         }
     }
@@ -4125,8 +4113,6 @@ UITree_FindChildBySubid(
             int32_t hit = parent->child_key_index[sub_id];
             if( hit < 0 )
                 hit = parent->child_key_index[cap + sub_id];
-            if( hit >= 0 )
-                TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_CHILD_HIT, 1);
             return hit;
         }
     }
@@ -4151,7 +4137,6 @@ UITree_FindChildBySubid(
         if( c->plugin_owner ) continue;
         if( c->dynamic && c->dynamic_child_index == sub_id )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_CHILD_HIT, 1);
             found = child;
             break;
         }
@@ -4161,8 +4146,6 @@ UITree_FindChildBySubid(
     if( found < 0 )
     {
         found = static_match;
-        if( found >= 0 )
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_CHILD_HIT, 1);
     }
 
     /* This list is long enough that walking it per lookup is the cost; index it
@@ -4180,7 +4163,6 @@ UITree_FindDynamicChildBySubid(
 {
     assert(tree);
     assert(parent_index >= 0 && (uint32_t)parent_index < tree->component_count);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_CHILD, 1);
     /* A slot is never negative; a script can still ask for one. */
     if( sub_id < 0 )
         return -1;
@@ -4191,7 +4173,6 @@ UITree_FindDynamicChildBySubid(
     if( sub_id <= 0xFFFF &&
         sub_id > uitree_child_key_ceiling((struct UITree*)tree, parent_index) )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_CHILD_CEIL_MISS, 1);
         return -1;
     }
     {
@@ -4199,8 +4180,6 @@ UITree_FindDynamicChildBySubid(
         if( parent->child_key_index && sub_id < parent->child_key_index_cap )
         {
             int32_t const hit = parent->child_key_index[sub_id];
-            if( hit >= 0 )
-                TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_CHILD_HIT, 1);
             return hit;
         }
     }
@@ -4215,7 +4194,6 @@ UITree_FindDynamicChildBySubid(
         if( c->plugin_owner ) continue;
         if( c->dynamic && c->dynamic_child_index == sub_id )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_FIND_CHILD_HIT, 1);
             found = child;
             break;
         }
@@ -4234,10 +4212,8 @@ UITree_CcCreate(
     int sub_id)
 {
     assert(tree);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_CC_CREATE, 1);
-    /* Readable mid-run so target 7 can attribute creates to the running script;
-     * see g_torirs_cc_create_seq. */
-    g_torirs_cc_create_seq++;
+    /* TORIRS_CS2_PROFILE attributes creates to the running script. */
+    CS2VM2_ProfNoteCcCreate();
     if( parent_index < 0 || (uint32_t)parent_index >= tree->component_count )
         return -1;
 
@@ -4607,7 +4583,6 @@ UITree_CcDelete(
     int32_t index)
 {
     assert(tree);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_CC_DELETE, 1);
     if( index < 0 || (uint32_t)index >= tree->component_count )
         return;
 
@@ -4664,7 +4639,6 @@ UITree_CcDeleteAll(
     int32_t parent_index)
 {
     assert(tree);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_CC_DELETEALL, 1);
     if( parent_index < 0 || (uint32_t)parent_index >= tree->component_count )
         return;
 
@@ -4688,7 +4662,6 @@ UITree_CcDeleteAll(
             /* Really delete (TS unregisterWidgetTree parity): recycle the slot
              * and free the uid instead of leaking an orphan that lookups,
              * layout, and uid allocation would keep paying for. */
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_CC_DELETEALL_ROWS, 1);
             uitree_reclaim_subtree(tree, child);
         }
         else
@@ -4831,7 +4804,6 @@ UITree_SetHideAt(
      */
     if( c->behavior.hide == (uint8_t)hide && c->native_hide == (uint8_t)hide )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     c->behavior.hide = (uint8_t)hide;
@@ -4938,7 +4910,6 @@ UITree_ApplyHide(
     int component_id,
     int hide)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_OTHER, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetHideAt(tree, idx, hide);
 }
@@ -4951,7 +4922,6 @@ UITree_ApplyComponentParam(
     int value,
     char const* str)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_OTHER, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return false;
@@ -4970,7 +4940,6 @@ UITree_ApplyComponentParam(
             (c->params[i].str == str ||
              (c->params[i].str && str && strcmp(c->params[i].str, str) == 0)) )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
             return true;
         }
         owned = NULL;
@@ -5063,13 +5032,11 @@ UITree_ApplyClickMask(
     int component_id,
     int32_t click_mask)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_OTHER, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return false;
     if( tree->components[idx].behavior.click_mask == click_mask )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].behavior.click_mask = click_mask;
@@ -5142,7 +5109,6 @@ UITree_SetTextAt(
      * that has not changed is a malloc, a free and a repaint for nothing. */
     if( text_now && strcmp(text_now, text) == 0 )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
 
@@ -5173,7 +5139,6 @@ UITree_ApplyText(
     int component_id,
     char const* text)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetTextAt(tree, idx, text);
 }
@@ -6489,7 +6454,6 @@ UITree_SetGraphicAt(
         c->u.rs_graphic.atlas_index == atlas_index &&
         c->u.rs_graphic.graphic_hitbox_only == 0 )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     c->u.rs_graphic.scene_id = scene_id;
@@ -6506,7 +6470,6 @@ UITree_ApplyGraphic(
     int scene_id,
     int atlas_index)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetGraphicAt(tree, idx, scene_id, atlas_index);
 }
@@ -6530,7 +6493,6 @@ UITree_SetColourAt(
         (c->type != UIELEM_RS_LINE || c->u.rs_line.color == colour);
     if( colour_now_matches )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     c->colour = colour;
@@ -6559,7 +6521,6 @@ UITree_ApplyColour(
     int component_id,
     int colour)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetColourAt(tree, idx, colour);
 }
@@ -6575,7 +6536,6 @@ UITree_SetFillColourAt(
         return false;
     if( c->fill_colour == colour )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     c->fill_colour = colour;
@@ -6589,7 +6549,6 @@ UITree_ApplyFillColour(
     int component_id,
     int colour)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetFillColourAt(tree, idx, colour);
 }
@@ -6624,7 +6583,6 @@ uitree_set_transparency(
         return false;
     if( c->trans == transparency )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     c->trans = transparency;
@@ -6643,7 +6601,6 @@ UITree_SetMinimenuFontAt(
         return false;
     if( c->u.minimenu.font_id == font_id )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     c->u.minimenu.font_id = font_id;
@@ -6663,7 +6620,6 @@ UITree_SetArcAnglesAt(
         return false;
     if( c->u.rs_arc.arc_start == arc_start && c->u.rs_arc.arc_end == arc_end )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     c->u.rs_arc.arc_start = arc_start;
@@ -6683,7 +6639,6 @@ UITree_SetModelAt(
         return false;
     if( c->u.rs_model.gamecache_model_id == model_id )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     c->u.rs_model.gamecache_model_id = model_id;
@@ -6709,7 +6664,6 @@ UITree_SetModelPoseAt(
         c->u.rs_model.xan == x_angle && c->u.rs_model.yan == y_angle &&
         c->u.rs_model.zan == z_angle && (zoom <= 0 || c->u.rs_model.zoom == zoom) )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     c->u.rs_model.x_offset = x_offset;
@@ -6736,7 +6690,6 @@ UITree_SetPositionAt(
     if( com->position.x == x && com->position.y == y &&
         com->position.layout_resolved )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     com->position.x = x;
@@ -6755,7 +6708,6 @@ UITree_ApplyPosition(
     int x,
     int y)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_GEO, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetPositionAt(tree, idx, x, y);
 }
@@ -6775,7 +6727,6 @@ UITree_SetXYBoxAt(
     if( com->position.kind == UIPOS_XY && com->position.x == x && com->position.y == y &&
         com->position.width == width && com->position.height == height )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     com->position.kind = UIPOS_XY;
@@ -6803,7 +6754,6 @@ UITree_SetSizeAt(
     if( com->position.width == width && com->position.height == height &&
         com->position.layout_resolved )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     com->position.width = width;
@@ -6822,7 +6772,6 @@ UITree_ApplySize(
     int width,
     int height)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_GEO, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetSizeAt(tree, idx, width, height);
 }
@@ -6843,7 +6792,6 @@ UITree_SetPositionModesAt(
         com->position.y_mode == (int8_t)y_mode &&
         com->position.layout_resolved )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     com->position.x = x;
@@ -6867,7 +6815,6 @@ UITree_ApplyPositionModes(
     int x_mode,
     int y_mode)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_GEO, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetPositionModesAt(tree, idx, x, y, x_mode, y_mode);
 }
@@ -6889,7 +6836,6 @@ UITree_SetSizeModesAt(
         com->position.height_mode == (int8_t)height_mode &&
         com->position.layout_resolved )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     com->position.width = width;
@@ -6914,7 +6860,6 @@ UITree_ApplySizeModes(
     int width_mode,
     int height_mode)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_GEO, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetSizeModesAt(tree, idx, width, height, width_mode, height_mode);
 }
@@ -6925,14 +6870,12 @@ UITree_ApplyGraphicTiled(
     int component_id,
     int tiled)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 || tree->components[idx].type != UIELEM_RS_GRAPHIC )
         return false;
     tiled = tiled ? 1 : 0;
     if( tree->components[idx].u.rs_graphic.tiled == tiled )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].u.rs_graphic.tiled = tiled;
@@ -6946,13 +6889,11 @@ UITree_ApplyGraphicOutline(
     int component_id,
     int outline)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 || tree->components[idx].type != UIELEM_RS_GRAPHIC )
         return false;
     if( tree->components[idx].u.rs_graphic.outline == outline )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].u.rs_graphic.outline = outline;
@@ -6966,13 +6907,11 @@ UITree_ApplyGraphicShadow(
     int component_id,
     int shadow_colour)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 || tree->components[idx].type != UIELEM_RS_GRAPHIC )
         return false;
     if( tree->components[idx].u.rs_graphic.graphic_shadow == shadow_colour )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].u.rs_graphic.graphic_shadow = shadow_colour;
@@ -6986,7 +6925,6 @@ UITree_ApplyGraphic2DAngle(
     int component_id,
     int angle_r2pi65536)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 || tree->components[idx].type != UIELEM_RS_GRAPHIC )
         return false;
@@ -7005,7 +6943,6 @@ UITree_ApplyGraphic2DAngle(
     }
     if( tree->components[idx].u.rs_graphic.sprite_angle_r2pi65536 == angle_r2pi65536 )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].u.rs_graphic.sprite_angle_r2pi65536 = angle_r2pi65536;
@@ -7073,8 +7010,6 @@ UITree_SetScrollSizeAt(
         com->scroll_y = clamped_y;
         uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF | UITREE_IMPACT_GEOMETRY_STATE);
     }
-    if( !changed && !position_changed )
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
     return true;
 }
 
@@ -7085,7 +7020,6 @@ UITree_ApplyScrollSize(
     int scroll_width,
     int scroll_height)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_GEO, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetScrollSizeAt(tree, idx, scroll_width, scroll_height);
 }
@@ -7119,7 +7053,6 @@ UITree_SetScrollPosAt(
     }
     if( com->scroll_x == scroll_x && com->scroll_y == scroll_y )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     com->scroll_x = scroll_x;
@@ -7135,7 +7068,6 @@ UITree_ApplyScrollPos(
     int scroll_x,
     int scroll_y)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_GEO, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetScrollPosAt(tree, idx, scroll_x, scroll_y);
 }
@@ -7144,7 +7076,6 @@ static bool
 uitree_set_object(struct UITree* tree, int32_t idx, int obj_id, int obj_count,
                   int scene_id, int atlas_index, int num_mode)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
     if( !c ) return false;
     /* Negative is "no obj" (CC_SETOBJECT(-1) / an empty inv_getobj); 0 is a
@@ -7213,7 +7144,6 @@ UITree_ApplyModel(
     int component_id,
     int model_id)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     return UITree_SetModelAt(tree, idx, model_id);
 }
@@ -7224,14 +7154,12 @@ UITree_ApplyModelTransparent(
     int component_id,
     int transparent)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return false;
     transparent = transparent ? 1 : 0;
     if( tree->components[idx].model_transparent == (uint8_t)transparent )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].model_transparent = (uint8_t)transparent;
@@ -7246,7 +7174,6 @@ UITree_ApplyModelOffset(
     int x_offset,
     int y_offset)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     struct UITreeComponent* const c = uitree_component_at_mutable(tree, idx);
     if( !c || c->type != UIELEM_RS_MODEL )
@@ -7270,7 +7197,6 @@ UITree_ApplyModelAngle(
     int yan,
     int zoom)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     struct UITreeComponent* const c = uitree_component_at_mutable(tree, idx);
     if( !c || c->type != UIELEM_RS_MODEL )
@@ -7299,7 +7225,6 @@ UITree_ApplyModelRotateSpeed(
     if( tree->components[idx].u.rs_model.rotate_x_speed == x_speed &&
         tree->components[idx].u.rs_model.rotate_y_speed == y_speed )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].u.rs_model.rotate_x_speed = x_speed;
@@ -7339,7 +7264,6 @@ UITree_SetModelAnimationCursorAt(struct UITree* tree, int32_t idx, int frame, in
 bool
 UITree_ApplyModelAnim(struct UITree* tree, int component_id, int anim_seq_id)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 || tree->components[idx].type != UIELEM_RS_MODEL ) return false;
     struct UITreeComponent* c = &tree->components[idx];
@@ -7463,13 +7387,11 @@ UITree_ApplyTextFont(
     int component_id,
     int font_id)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 || tree->components[idx].type != UIELEM_RS_TEXT )
         return false;
     if( tree->components[idx].u.rs_text.font_id == font_id )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].u.rs_text.font_id = font_id;
@@ -7485,14 +7407,12 @@ UITree_SetTextAlignAt(
     int v_align,
     int line_height)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     if( !tree || idx < 0 || (uint32_t)idx >= tree->component_count || tree->components[idx].freed || tree->components[idx].type != UIELEM_RS_TEXT )
         return false;
     if( tree->components[idx].u.rs_text.center == h_align &&
         tree->components[idx].u.rs_text.y_align == v_align &&
         tree->components[idx].u.rs_text.line_height == line_height )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].u.rs_text.center = h_align;
@@ -7511,14 +7431,12 @@ UITree_ApplyTextShadow(
     int component_id,
     int shadowed)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_CONTENT, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 || tree->components[idx].type != UIELEM_RS_TEXT )
         return false;
     shadowed = shadowed ? 1 : 0;
     if( tree->components[idx].u.rs_text.shadowed == shadowed )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].u.rs_text.shadowed = shadowed;
@@ -7532,7 +7450,6 @@ UITree_ApplyTargetPriority(
     int component_id,
     int priority)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_OTHER, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     int stored;
     if( idx < 0 )
@@ -7554,14 +7471,12 @@ UITree_ApplyForceLeftClick(
     int component_id,
     int enabled)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_OTHER, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return false;
     enabled = enabled ? 1 : 0;
     if( tree->components[idx].force_left_click == (uint8_t)enabled )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     tree->components[idx].force_left_click = (uint8_t)enabled;
@@ -7600,7 +7515,6 @@ UITree_ApplyRuntimeHook(
     char const* const* strs,
     int str_argc)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_HOOK, 1);
     assert(tree);
     int32_t idx = UITree_FindByComponentId(tree, component_id);
     if( idx < 0 || !slot ) return false;
@@ -7625,7 +7539,6 @@ UITree_ApplyRuntimeHook(
      */
     if( UITree_HookEquals(slot, script_id, argv, argc, str_mask, strs, str_argc) )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_HOOK_SKIP, 1);
         return true;
     }
 
@@ -7655,7 +7568,6 @@ uitree_apply_menu_text(
     char const* text,
     size_t len)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_OTHER, 1);
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return false;
@@ -7663,7 +7575,6 @@ uitree_apply_menu_text(
     if( UITree_StringEqualsBytes(
             (struct UITree_String const*)((char const*)now + field_offset), text, len) )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_NOCHANGE, 1);
         return true;
     }
     struct UITreeMenuOptions* opts = UITree_MenuOptionsMutIn(tree, &tree->components[idx]);
@@ -7757,7 +7668,6 @@ UITree_ApplyOpKey(
     int const* key_codes,
     int pair_count)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_OTHER, 1);
     struct UITreeComponent* node = NULL;
     struct UITreeOpKeyBinding* slot = uitree_opkey_slot(tree, component_id, op_index, &node);
 
@@ -7801,7 +7711,6 @@ UITree_ApplyOpKeyRate(
     int rate,
     int enabled)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_OTHER, 1);
     struct UITreeOpKeyBinding* slot = uitree_opkey_slot(tree, component_id, op_index, NULL);
     if( !slot )
         return false;
@@ -7816,7 +7725,6 @@ UITree_ApplyOpKeyIgnoreHeld(
     int component_id,
     int op_index)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_APPLY_OTHER, 1);
     struct UITreeOpKeyBinding* slot = uitree_opkey_slot(tree, component_id, op_index, NULL);
     if( !slot )
         return false;
@@ -8770,7 +8678,6 @@ drop_target_pick_in_subtree(
 
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return 0;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_WALK_DROP, 1);
     c = &tree->components[idx];
     if( c->behavior.hide || c->mount_hidden || c->screen_hidden ||
         (c->projection_hidden || c->widget_hidden) )

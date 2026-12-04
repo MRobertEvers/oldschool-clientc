@@ -28,7 +28,6 @@
 #include "core/trspk_math.h"
 #include "trspk_alloc.h"
 #include "perf/client_monitor.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_window.h"
 #include "render/trspk_sprite.h"
 #include "torirs_env.h"
@@ -292,7 +291,6 @@ d3d9_ui_flush(struct ToriPlatformWin32_Renderer_D3D9* renderer)
         batch->vertex_count / 3u,
         batch->vertices,
         (UINT)sizeof(batch->vertices[0]));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_BATCH_DRAWS, 1);
     batch->vertex_count = 0u;
 }
 
@@ -1647,9 +1645,6 @@ d3d9_ui_record_rotmask_upload(
     uint64_t bytes = (uint64_t)width * (uint64_t)height * 4u;
     renderer->ui_texture_upload_bytes += bytes;
     renderer->ui_texture_upload_count++;
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOAD_BYTES, (int64_t)bytes);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOADS, 1);
 }
 
 /* FNV-1a over the sprite's pixel buffer and the fields the uploads read.
@@ -1945,7 +1940,6 @@ d3d9_ui_draw_rotmask_native(
 
     IDirect3DDevice9_DrawPrimitiveUP(
         device, D3DPT_TRIANGLELIST, 2u, vertices, (UINT)sizeof(vertices[0]));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_ROTMASK_DRAWS, 1);
 
     /* Do not leave device-owned references to slots that an unload event can
      * release before the next draw.  The normal 2D batch re-establishes every
@@ -2685,10 +2679,6 @@ d3d9_ui_bake_font(
     slot->baked = true;
     renderer->ui_texture_upload_bytes += (uint64_t)texture_width * texture_height * 4u;
     renderer->ui_texture_upload_count++;
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOAD_BYTES,
-        (int64_t)((uint64_t)texture_width * texture_height * 4u));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOADS, 1);
     return true;
 }
 
@@ -3431,7 +3421,6 @@ d3d9_widget_model_flush_vertices(
         vertex_count / 3u,
         renderer->ui_batch.vertices,
         (UINT)sizeof(renderer->ui_batch.vertices[0]));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_WIDGET_DRAWS, 1);
 }
 
 static int
@@ -3705,10 +3694,6 @@ d3d9_upload_rgba_texture(
     }
     IDirect3DTexture9_UnlockRect(texture, 0u);
     *destination = texture;
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_ANIMATED_TEXTURE_UPLOAD_BYTES,
-        (int64_t)((uint64_t)width * height * 4u));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_ANIMATED_TEXTURE_UPLOADS, 1);
     return true;
 }
 
@@ -3774,10 +3759,6 @@ d3d9_upload_atlas(struct ToriPlatformWin32_Renderer_D3D9* renderer)
         }
     }
     IDirect3DTexture9_UnlockRect(renderer->atlas_texture, 0u);
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_WORLD_ATLAS_UPLOAD_BYTES,
-        (int64_t)((uint64_t)dirty.w * dirty.h * 4u));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_WORLD_ATLAS_UPLOADS, 1);
     trspk_atlas_clear_dirty(&renderer->atlas);
     return true;
 }
@@ -3851,10 +3832,6 @@ d3d9_upload_ui_atlas(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     IDirect3DTexture9_UnlockRect(renderer->ui_sprite_atlas_texture, 0u);
     renderer->ui_texture_upload_bytes += (uint64_t)dirty.w * dirty.h * 4u;
     renderer->ui_texture_upload_count++;
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOAD_BYTES,
-        (int64_t)((uint64_t)dirty.w * dirty.h * 4u));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_UI_TEXTURE_UPLOADS, 1);
     trspk_atlas_clear_dirty(&renderer->ui_sprite_atlas);
     return true;
 }
@@ -4430,16 +4407,6 @@ d3d9_upload_group(struct ToriPlatformWin32_Renderer_D3D9* renderer, struct D3D9M
         d3d9_copy_vbo(locked, group->vbo_cpu, first, end);
         IDirect3DVertexBuffer9_Unlock(group->vbo_gpu);
     }
-    if( group->reset_each_frame )
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_DYNAMIC_VBO_UPLOAD_BYTES, byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_DYNAMIC_VBO_UPLOADS, 1);
-    }
-    else
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_VBO_UPLOAD_BYTES, byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_VBO_UPLOADS, 1);
-    }
     trspk_vbo_clear_dirty(group->vbo_cpu);
     return true;
 }
@@ -4781,8 +4748,6 @@ d3d9_upload_static_batch_chunk(
             d3d9_log_hr("Unlock(static batch vertex buffer)", hr);
             return false;
         }
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_VBO_UPLOAD_BYTES, byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_VBO_UPLOADS, 1);
     }
     trspk_vbo_clear_dirty(chunk->vbo);
     return true;
@@ -6015,18 +5980,13 @@ d3d9_grow_draw_ranges(struct ToriPlatformWin32_Renderer_D3D9* renderer, uint32_t
 static bool
 d3d9_measure_ibo_chain(
     const struct TRSPK_IBOChain* chain,
-    uint32_t* out_indices,
-    uint32_t* out_nodes,
-    uint32_t* out_binding_switches)
+    uint32_t* out_indices)
 {
     const struct TRSPK_IBOChainNode* node;
     uint64_t indices = 0u;
-    uint32_t nodes = 0u;
-    uint32_t switches = 0u;
-    uint32_t previous_group = UINT32_MAX;
-    uint32_t previous_offset = UINT32_MAX;
-    if( !chain || !out_indices || !out_nodes || !out_binding_switches ||
-        chain->index_format != TRSPK_INDEX_FORMAT_U16 )
+    assert(chain);
+    assert(out_indices);
+    if( chain->index_format != TRSPK_INDEX_FORMAT_U16 )
         return false;
     for( node = chain->head; node; node = node->next )
     {
@@ -6034,19 +5994,11 @@ d3d9_measure_ibo_chain(
             node->ibo.index_count % 3u != 0u ||
             (node->ibo.index_count != 0u && !node->ibo.indices.as_u16) )
             return false;
-        if( nodes != 0u &&
-            (node->group != previous_group || node->ibo.offset != previous_offset) )
-            switches++;
         indices += node->ibo.index_count;
-        if( indices > UINT32_MAX || nodes == UINT32_MAX )
+        if( indices > UINT32_MAX )
             return false;
-        previous_group = node->group;
-        previous_offset = node->ibo.offset;
-        nodes++;
     }
     *out_indices = (uint32_t)indices;
-    *out_nodes = nodes;
-    *out_binding_switches = switches;
     return true;
 }
 
@@ -6224,8 +6176,6 @@ d3d9_retained_prepare(
     struct TRSPK_IBOChain* chain)
 {
     uint32_t total_indices = 0u;
-    uint32_t chain_nodes = 0u;
-    uint32_t page_switches = 0u;
     void* locked = NULL;
     uint32_t built;
     uint32_t group;
@@ -6240,11 +6190,7 @@ d3d9_retained_prepare(
         return false;
     if( !chain || !chain->head )
         return false;
-    if( !d3d9_measure_ibo_chain(
-            chain,
-            &total_indices,
-            &chain_nodes,
-            &page_switches) ||
+    if( !d3d9_measure_ibo_chain(chain, &total_indices) ||
         total_indices == 0u || !d3d9_ensure_ibo(renderer, total_indices) ||
         !d3d9_grow_draw_ranges(renderer, total_indices / 3u + 1u) )
         return false;
@@ -6258,16 +6204,8 @@ d3d9_retained_prepare(
 
     built = d3d9_build_draw_ranges16(renderer, chain, (uint16_t*)locked);
     IDirect3DIndexBuffer9_Unlock(renderer->ibo);
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_D3D9_IBO_UPLOAD_BYTES,
-        (int64_t)((uint64_t)total_indices * sizeof(uint16_t)));
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_IBO_UPLOADS, 1);
     if( built != total_indices )
         return false;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_IBO_INDICES, total_indices);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_IBO_CHAIN_NODES, chain_nodes);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_DRAW_RANGES, renderer->draw_ranges->count);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_PAGE_SWITCHES, page_switches);
     IDirect3DDevice9_SetIndices(renderer->device, renderer->ibo);
     return true;
 }
@@ -6278,9 +6216,7 @@ static bool
 d3d9_draw_range(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
     const struct TRSPK_DrawRange* range,
-    uint32_t* last_binding,
-    uint32_t* draw_calls,
-    uint32_t* stream_switches)
+    uint32_t* last_binding)
 {
     uint32_t const index_count = range->end - range->start;
     if( range->group != *last_binding )
@@ -6300,7 +6236,6 @@ d3d9_draw_range(
             0u,
             (UINT)sizeof(struct TRSPK_VertexD3D9));
         *last_binding = range->group;
-        (*stream_switches)++;
     }
     {
         uint32_t first_index = range->start;
@@ -6321,7 +6256,6 @@ d3d9_draw_range(
                 (UINT)(range->max_vertex - range->min_vertex + 1u),
                 (UINT)first_index,
                 (UINT)primitive_count);
-            (*draw_calls)++;
             first_index += primitive_count * 3u;
             primitives_left -= primitive_count;
         }
@@ -6333,9 +6267,6 @@ d3d9_draw_range(
 void
 d3d9_draw_ranges_configured(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
-    uint32_t draw_calls = 0u;
-    uint32_t texture_switches = 0u;
-    uint32_t stream_switches = 0u;
     uint32_t last_binding = UINT32_MAX;
     uint32_t last_config = UINT32_MAX;
     const struct TRSPK_DrawRange* range = trspk_drawrangelist_head(renderer->draw_ranges);
@@ -6347,15 +6278,11 @@ d3d9_draw_ranges_configured(struct ToriPlatformWin32_Renderer_D3D9* renderer)
             {
                 d3d9_bind_world_config(renderer, range->config_idx);
                 last_config = range->config_idx;
-                texture_switches++;
             }
-            (void)d3d9_draw_range(renderer, range, &last_binding, &draw_calls, &stream_switches);
+            (void)d3d9_draw_range(renderer, range, &last_binding);
         }
         range = trspk_drawrangelist_next(renderer->draw_ranges, range);
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_DRAW_CALLS, draw_calls);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_TEXTURE_SWITCHES, texture_switches);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STREAM_SWITCHES, stream_switches);
     d3d9_disable_texture_transform(renderer->device);
 }
 
@@ -6363,18 +6290,14 @@ d3d9_draw_ranges_configured(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 void
 d3d9_draw_ranges_bound(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
-    uint32_t draw_calls = 0u;
-    uint32_t stream_switches = 0u;
     uint32_t last_binding = UINT32_MAX;
     const struct TRSPK_DrawRange* range = trspk_drawrangelist_head(renderer->draw_ranges);
     while( range )
     {
         if( range->end - range->start >= 3u )
-            (void)d3d9_draw_range(renderer, range, &last_binding, &draw_calls, &stream_switches);
+            (void)d3d9_draw_range(renderer, range, &last_binding);
         range = trspk_drawrangelist_next(renderer->draw_ranges, range);
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_DRAW_CALLS, draw_calls);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STREAM_SWITCHES, stream_switches);
     d3d9_disable_texture_transform(renderer->device);
 }
 
@@ -6409,13 +6332,6 @@ d3d9_end_3d_begin(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 void
 d3d9_end_3d_close(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
-    uint32_t active_pages = 0u;
-    uint32_t page;
-    for( page = 0u; page < renderer->static_page_count; page++ )
-        if( renderer->static_pages[page].valid )
-            active_pages++;
-    TORIRS_PERF_COUNT_SET(
-        TORIRS_PERF_CTR_D3D9_STATIC_BATCH_ACTIVE_PAGES, active_pages);
     renderer->has_3d = false;
     renderer->in3d = false;
     if( renderer->ibo_chain )
@@ -6846,7 +6762,6 @@ d3d9_world_end(
         renderer, renderer->world_side, trspk_world_slot_placed_vertices(world));
     d3d9_world_sides_sync(renderer);
     trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_END);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_D3D9_STATIC_BATCH_BUILDS, 1);
     if( renderer->rebuild_log )
         TORI_TELEM_LINE(REBUILD_TIMING, 
             "d3d9_world: end id=%d records=%u vertices=%llu (baked after each frame)\n",

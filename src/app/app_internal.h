@@ -179,7 +179,6 @@ app_from_side_app_host(struct SideAppHost* host)
 #include "painters/painters.h"
 #include "painters/painters_cull_project.h"
 #include "painters/scene_occluders.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_memory.h"
 #include "platform/platform_renderer_soft3d.h"
 #include "plugin/task_plugin_io.h"
@@ -2967,7 +2966,9 @@ App_TexturePublishPending(
 
 
 /* ---- app_tick.c ---- */
-int
+/* Its own wasm function: one logic tick (the packet pump, the scripts it
+ * runs), ~38 KB that binaryen folds into App_RunOnce otherwise. */
+APP_WASM_OWN_FUNCTION(app_logic_tick) int
 app_logic_tick(struct App* app);
 
 /* The tick's music step: a request the player holds is installed by a
@@ -3542,7 +3543,9 @@ app_world_load_begin(
 
 
 /* ---- app_world_paint.c ---- */
-void
+/* Its own wasm function: the painter's walk of the scene, ~35 KB that
+ * binaryen folds into App_RunOnce otherwise. */
+APP_WASM_OWN_FUNCTION(app_world_paint) void
 app_world_paint(struct App* app);
 
 

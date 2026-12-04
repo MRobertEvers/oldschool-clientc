@@ -17,10 +17,14 @@ CS2VM2_RunOp
 cs2vm2_run_op_split
 
 # The frame. binaryen folds every single-caller function under App_RunOnce into
-# it; app_world_frame (the world step) and app_plugin_panel_tick (the plugin
-# window and developer chrome) are kept as functions of their own
-# (APP_WASM_OWN_FUNCTION, src/app/app_internal.h) so that all three stay under
-# the limit.
+# it; app_world_frame (the world step), app_plugin_panel_tick (the plugin
+# window and developer chrome), app_logic_tick (a logic tick) and
+# app_world_paint (the painter's walk) are kept as functions of their own
+# (APP_WASM_OWN_FUNCTION, src/app/app_internal.h) so that App_RunOnce stays
+# under the limit. The last two were held out by TORIRS_PERF's stage scopes
+# until those went (2026-12-03), and then folded in: App_RunOnce 96,236 bytes.
 App_RunOnce required
 app_world_frame required
 app_plugin_panel_tick required
+app_logic_tick required
+app_world_paint required

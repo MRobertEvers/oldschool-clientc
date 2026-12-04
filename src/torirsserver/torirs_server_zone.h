@@ -740,12 +740,4 @@ ToriRSServer_ZoneEventLast(
     int id,
     struct ToriRSServerZoneEvent* out);
 
-/** Growth gauges for the perf harness: how many zones the map holds and the
- *  hash table capacity (never shrinks during a session). */
-void
-ToriRSServer_ZoneMapStats(
-    struct ToriRSServer const* srv,
-    int* out_count,
-    int* out_capacity);
-
 #endif

@@ -48,7 +48,6 @@
 
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_window.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
@@ -368,7 +367,6 @@ es3_os235_emit_two_pass(
             written = es3_os235_write_face(renderer->model_indices, written, placement, (uint32_t)face_order[i]);
     }
     es3_os235_queue_run(world, &world->opaque_two_pass, placement, true, renderer->model_indices, written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_OPAQUE_TRIANGLES, written / 3u);
 
     if( material->blended_count == 0u )
         return;
@@ -381,7 +379,6 @@ es3_os235_emit_two_pass(
             written = es3_os235_write_face(renderer->model_indices, written, placement, (uint32_t)face_order[i]);
     }
     es3_os235_queue_run(world, &world->translucent, placement, true, renderer->model_indices, written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, written / 3u);
 }
 
 static void
@@ -418,8 +415,6 @@ es3_os235_emit_model(
         return;
     written = es3_os235_sorted_blended_indices(renderer, world, command, placement, material);
     es3_os235_queue_run(world, &world->translucent, placement, false, renderer->model_indices, written);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_SORTED_MODELS, 1);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_Z_BLENDED_TRIANGLES, written / 3u);
 }
 
 /* Push one list's runs onto the draw sequence. A two-pass run goes on twice,
@@ -472,7 +467,6 @@ es3_os235_sequence_issue(
     uint32_t index_base_bytes)
 {
     struct ES3Os235SailingWorld* world = es3_os235_state(renderer);
-    uint32_t draw_calls = 0u;
     int program_cutout = -1;
     int blend_on = -1;
     int depth_write = -1;
@@ -530,12 +524,9 @@ es3_os235_sequence_issue(
         }
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
-        draw_calls++;
         es3_census_draw(renderer, item->binding);
     }
     es3_os235_set_color_writes(&color_writes, true);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_CALLS, draw_calls);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DRAW_RANGES, renderer->draw_item_count);
 }
 
 static void
@@ -561,8 +552,6 @@ es3_os235_sequence_draw(struct TRSPK_Renderer_ES3* renderer)
             bytes,
             false);
         renderer->ibo = renderer->index_stream.buffers[renderer->frame_slot];
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOAD_BYTES, (int64_t)bytes);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_IBO_UPLOADS, 1);
     }
     es3_os235_sequence_issue(renderer, index_base_bytes);
 }

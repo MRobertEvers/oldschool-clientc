@@ -926,7 +926,6 @@ The UI was recomputing everything, every frame.
 |---|---|
 | `TORIRS_CS2_TRACE=1` | full CS2 opcode trace (`g_cs2_trace_mode = 2`) |
 | `TORIRS_ANIM_DEBUG=1` | model/seq resolution at open, per-frame anim state every 25 ticks, seq load failures |
-| `TORIRS_PERF=1` | stage timers + counters (see [PERF_HARNESS.md](PERF_HARNESS.md)); soak-ui / drift-ui |
 | `TORIRS_TASK_LOG=1` | task completion and early-exit logging |
 | `TORIRS_DUMP_TREE=1` | dump the baked tree for the opened group |
 | `TORIRS_DUMP_HOOKS=1` | dump every runtime hook (component, kind, script id, argc) |

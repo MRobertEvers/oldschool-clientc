@@ -169,18 +169,14 @@ app_frame_run_ticks(
     assert(app);
     if( ticks > 0 )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_LOGIC_TICKS, ticks);
         for( int t = 0; t < ticks; t++ )
         {
-            TORIRS_PERF_SCOPE_CS2()
-            {
-                /* A logic tick is the packet pump's turn (app_tick.c): it
-                 * never steps the background queue. */
-                char const* site = App_QueueSiteEnter("a logic tick");
-                if( app_logic_tick(app) )
-                    RedrawRequest_Raise(&app->redraw_request);
-                App_QueueSiteLeave(site);
-            }
+            /* A logic tick is the packet pump's turn (app_tick.c): it
+             * never steps the background queue. */
+            char const* site = App_QueueSiteEnter("a logic tick");
+            if( app_logic_tick(app) )
+                RedrawRequest_Raise(&app->redraw_request);
+            App_QueueSiteLeave(site);
             app_rebuild_mark(app, "tick");
 
             /* A catch-up pass can process several server ticks in one
@@ -236,48 +232,45 @@ app_frame_logic(
     /* Logic ticks at 20ms with bounded catch-up after a stall
      * (FrameClockStep_Pay starts the clock on the first frame). */
     uint64_t const t_logic = FrameStats_Now();
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LOGIC)
+    int ticks = app_frame_pay_ticks(app, now_ms);
+
+    app_frame_view_clocks(app);
+
+    ticks = app_frame_run_ticks(app, ticks);
+    /* The cycles that ran, not the ones paid: the unlocked clock ticks the
+     * world off this count (App_SpeedUnlock), so a cycle the fence owed
+     * to the next frame is counted when it runs there. */
+    App_LogicCyclesNote(ticks);
+
+    /* The movers interpolate the same elapsed time the tick accumulator
+     * was just given -- already clamped, and measured off the same clock.
+     * They read the fraction where the logic reads whole cycles, which is
+     * the only difference between the two that should exist. */
+    /*
+     * The parallel queue, drained after this frame's logic ticks (the
+     * frame contract's pump guarantee). The pump at the top of the frame
+     * (App_PumpAsync) ran before them; the steps of the parallel queue
+     * inside them -- the main queue's drain while its head is joined on
+     * it (App_DrainMain, from the packet pump and each tick's script
+     * settle), which stops once the head moves, not at a standstill --
+     * can leave a task
+     * that could run (a loader whose desktop read Process answered, a
+     * continuation a packet added with its asset resident), and it
+     * waited for the next frame's pump while this frame was published
+     * without it. Here, ahead of the world's cycle, it applies in the
+     * order it would have at the next frame's top: before the world
+     * frame drains what it removed. A script it queues is settled below
+     * (frame_settle_pending), before anything is published.
+     */
+    if( ticks > 0 )
     {
-        int ticks = app_frame_pay_ticks(app, now_ms);
+        int steps = 0;
+        int moved = 0;
 
-        app_frame_view_clocks(app);
-
-        ticks = app_frame_run_ticks(app, ticks);
-        /* The cycles that ran, not the ones paid: the unlocked clock ticks the
-         * world off this count (App_SpeedUnlock), so a cycle the fence owed
-         * to the next frame is counted when it runs there. */
-        App_LogicCyclesNote(ticks);
-
-        /* The movers interpolate the same elapsed time the tick accumulator
-         * was just given -- already clamped, and measured off the same clock.
-         * They read the fraction where the logic reads whole cycles, which is
-         * the only difference between the two that should exist. */
-        /*
-         * The parallel queue, drained after this frame's logic ticks (the
-         * frame contract's pump guarantee). The pump at the top of the frame
-         * (App_PumpAsync) ran before them; the steps of the parallel queue
-         * inside them -- the main queue's drain while its head is joined on
-         * it (App_DrainMain, from the packet pump and each tick's script
-         * settle), which stops once the head moves, not at a standstill --
-         * can leave a task
-         * that could run (a loader whose desktop read Process answered, a
-         * continuation a packet added with its asset resident), and it
-         * waited for the next frame's pump while this frame was published
-         * without it. Here, ahead of the world's cycle, it applies in the
-         * order it would have at the next frame's top: before the world
-         * frame drains what it removed. A script it queues is settled below
-         * (frame_settle_pending), before anything is published.
-         */
-        if( ticks > 0 )
-        {
-            int steps = 0;
-            int moved = 0;
-
-            (void)app_pump_parallel(app, 0, &steps, &moved);
-        }
-        app_world_frame(
-            app, ticks, (float)FrameClockStep_FrameMs(&app->frame_clock.step) / (float)APP_LOGIC_TICK_MS);
+        (void)app_pump_parallel(app, 0, &steps, &moved);
     }
+    app_world_frame(
+        app, ticks, (float)FrameClockStep_FrameMs(&app->frame_clock.step) / (float)APP_LOGIC_TICK_MS);
     FrameStats_Span(FRAME_STATS_LOGIC, t_logic);
     app_rebuild_mark(app, "logic");
 }

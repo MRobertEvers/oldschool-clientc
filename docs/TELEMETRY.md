@@ -51,7 +51,11 @@ Deleted on 2026-12-03, by the owner's decision, with their mechanisms:
 every release build compiles out, and TORIRS_STATS walked every component
 every 250 ticks while on); `perf_audit` (the `TORIRS_PERF_AUDIT_BUILD=1`
 build's PA_ADD / PA_INC counters, which had no makefile recipe left and no
-reader that ships).
+reader that ships); `perf` (TORIRS_PERF's stage timers, counters, CSV and
+window report -- by the owner's rule never a measure to trust; frame time is
+measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
+`TORIRS_PERF_WINDOW`, `TORIRS_PERF_DISABLE` and the web's `torirs-pace` /
+`torirs-raf-miss` marks).
 
 | id | name | class | compiled | default on | sinks | aliases | what it is (inventory row) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,7 +68,7 @@ reader that ships).
 | 6 QUEUE_CONTRACT | `queue_contract` | event | N A W | -- | stderr | TORIRS_QUEUE_CONTRACT_TRACE (level) | The queue-contract trace lines and the loop trace (row 7). |
 | 7 SCAN_METER | `scan_meter` | watchdog | N A W | N A W | stderr | TORIRS_SCAN_METER_TRACE (level) | The UI tree scan meter's report: `uitree:`, `scan_meter:`, `scan_meter_site:` (row 8). |
 | 8 RETIRED_8 | -- | | | | | | Was `iface_stats` (TORIRS_IFACE_STATS), deleted 2026-12-03. |
-| 9 PERF | `perf` | scope | N A W | -- | stderr | TORIRS_PERF | TORIRS_PERF's stage timers, counters, CSV and window (row 10). `TORIRS_PERF_CSV` / `_WINDOW` are its parameters. |
+| 9 RETIRED_9 | -- | | | | | | Was `perf` (TORIRS_PERF), deleted 2026-12-03. |
 | 10 EDITOR_FRAMES | `editor_frames` | scope | N A W | -- | stderr | TORIRS_EDITOR_FRAME_STATS | The editor's frame phase clocks (row 11); `_FROM` / `_SLOW` its parameters. |
 | 11 RETIRED_11 | -- | | | | | | Was `perf_audit` (TORIRS_PERF_AUDIT, `TORIRS_PERF_AUDIT_BUILD=1` builds), deleted 2026-12-03. |
 | 12 REBUILD_TIMING | `rebuild_timing` | scope | N A W | -- | stderr | TORIRS_REBUILD_TIMING (level 2: units) | World rebuild timing, frame windows, marks (row 13): `rebuild_timing:`, `rebuild_after:`, `rebuild_marks*:`, `rebuild_series:`, `world_rebuild_pair:` / `_timeline:`, `world_load_timing:`, `world_job:` timing lines, the renderers' `es2_world:` / `es3_world:` / `gl3_world:` lines. |
@@ -109,7 +113,6 @@ into the mask by the rule of the site it replaced (`k_tori_telem_aliases` in
 | TORIRS_TASKQ_STATS | task_profile | a value (file) |
 | TORIRS_QUEUE_CONTRACT_TRACE | queue_contract | atoi != 0; the level |
 | TORIRS_SCAN_METER_TRACE | scan_meter | atoi != 0; the level (1: a line a frame, 2: every site) |
-| TORIRS_PERF | perf | not empty, not starting with 0 |
 | TORIRS_EDITOR_FRAME_STATS | editor_frames | first character 1 |
 | TORIRS_REBUILD_TIMING | rebuild_timing, gl_census, io_budget | not empty, not starting with 0; level atoi (2: units) |
 | TORIRS_IO_BUDGET_TRACE | io_budget | a value (ms) |
@@ -129,9 +132,8 @@ One rule changed by a hair, where two sites of one variable disagreed:
 `TORIRS_MEM_STATS=0` now means off everywhere (ToriMem's dump already read it
 that way; the `trspk: holds` and chrome usage lines read any value as on).
 
-Parameters that only shape an output that is on (`TORIRS_PERF_CSV`,
-`TORIRS_PERF_WINDOW`, `TORIRS_EDITOR_FRAME_STATS_FROM` / `_SLOW`) are read
-where they were. Switches that ACT --
+Parameters that only shape an output that is on
+(`TORIRS_EDITOR_FRAME_STATS_FROM` / `_SLOW`) are read where they were. Switches that ACT --
 `TORIRS_SCAN_METER_STRICT` (abort), `TORIRS_QUEUE_CONTRACT_STRICT` (abort),
 `TORIRS_MEM_STRICT` (abort), `TORIRS_QUEUE_CONTRACT_UNIT_MS` /
 `_COMPUTE_MS` (the contract's thresholds) -- are behaviour and are not

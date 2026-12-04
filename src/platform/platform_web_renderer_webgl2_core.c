@@ -36,7 +36,6 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "painters/painters.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_window.h"
 #include "torirs_env.h"
 #include "platform/platform_web_renderer_webgl2_placement.h"
@@ -804,16 +803,13 @@ es3_upload_atlas_texture(
     struct TRSPK_Atlas* atlas,
     GLuint texture,
     bool* allocated,
-    GLenum filter,
-    int64_t* out_bytes)
+    GLenum filter)
 {
     struct TRSPK_AtlasDirtyRect dirty;
 
     assert(renderer);
     assert(atlas);
     assert(allocated);
-    assert(out_bytes);
-    *out_bytes = 0;
     if( !trspk_atlas_is_initialized(atlas) || texture == 0u )
         return false;
     if( !atlas->pixels )
@@ -838,7 +834,6 @@ es3_upload_atlas_texture(
             GL_UNSIGNED_BYTE,
             atlas->pixels);
         *allocated = true;
-        *out_bytes = (int64_t)atlas->width * (int64_t)atlas->height * 4;
         trspk_atlas_release_pixels(atlas);
         return true;
     }
@@ -863,7 +858,6 @@ es3_upload_atlas_texture(
         GL_UNSIGNED_BYTE,
         atlas->pixels + (size_t)dirty.y * atlas->stride + (size_t)dirty.x * 4u);
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-    *out_bytes = (int64_t)dirty.w * (int64_t)dirty.h * 4;
     trspk_atlas_clear_dirty(atlas);
     return true;
 }
@@ -871,7 +865,6 @@ es3_upload_atlas_texture(
 bool
 es3_upload_atlas(struct TRSPK_Renderer_ES3* renderer)
 {
-    int64_t bytes = 0;
     assert(renderer);
     if( !renderer->gl_context )
         return false;
@@ -882,14 +875,8 @@ es3_upload_atlas(struct TRSPK_Renderer_ES3* renderer)
             &renderer->atlas,
             renderer->atlas_texture,
             &renderer->atlas_texture_allocated,
-            GL_NEAREST,
-            &bytes) )
+            GL_NEAREST) )
         return false;
-    if( bytes > 0 )
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES, bytes);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
-    }
     return true;
 }
 
@@ -923,20 +910,16 @@ es3_atlas_write(
     glPixelStorei(GL_UNPACK_ROW_LENGTH, (GLint)(stride_bytes / 4u));
     glTexSubImage2D(GL_TEXTURE_2D, 0, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES, (int64_t)w * (int64_t)h * 4);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
     return true;
 }
 
 /** The UI atlas upload lives with the UI, but shares the in-place path. */
 bool
 es3_upload_ui_atlas_texture(
-    struct TRSPK_Renderer_ES3* renderer,
-    int64_t* out_bytes);
+    struct TRSPK_Renderer_ES3* renderer);
 bool
 es3_upload_ui_atlas_texture(
-    struct TRSPK_Renderer_ES3* renderer,
-    int64_t* out_bytes)
+    struct TRSPK_Renderer_ES3* renderer)
 {
     assert(renderer);
     return es3_upload_atlas_texture(
@@ -944,8 +927,7 @@ es3_upload_ui_atlas_texture(
         &renderer->ui_sprite_atlas,
         renderer->ui_sprite_atlas_texture,
         &renderer->ui_sprite_atlas_allocated,
-        GL_NEAREST,
-        out_bytes);
+        GL_NEAREST);
 }
 
 int
@@ -1369,7 +1351,6 @@ es3_upload_group(
     uint32_t vertex_count;
     uint32_t first = 0u;
     uint32_t end;
-    size_t byte_count;
 
     assert(renderer);
     assert(group);
@@ -1389,7 +1370,6 @@ es3_upload_group(
         /* Rebuilt wholesale every frame, so it goes into this frame's buffer
          * of the dynamic stream set (see ES3_FRAMES_IN_FLIGHT). */
         uint32_t offset;
-        byte_count = (size_t)vertex_count * renderer->group_vertex_size;
         offset = es3_stream_set_append_vbo(
             &renderer->dynamic_stream,
             renderer->frame_slot,
@@ -1406,8 +1386,6 @@ es3_upload_group(
         group->gpu_capacity = renderer->dynamic_stream.capacities[renderer->frame_slot] /
                               renderer->group_vertex_size;
         trspk_vbo_clear_dirty(group->vbo_cpu);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOADS, 1);
         return true;
     }
 
@@ -1468,9 +1446,6 @@ es3_upload_group(
         }
         es3_bind_array_buffer(renderer, buffer);
         es3_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, span_first, span_end, page_first);
-        byte_count = (size_t)(span_end - span_first) * renderer->group_vertex_size;
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
         first = next;
     }
     trspk_vbo_clear_dirty(group->vbo_cpu);
@@ -1647,8 +1622,6 @@ es3_upload_build(
         es3_bind_array_buffer(renderer, buffer);
         es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, first, run_end, arena_first);
         *out_bytes += byte_count;
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
         first = run_end;
     }
     trspk_vbo_clear_dirty(vbo);
@@ -3192,7 +3165,6 @@ es3_bind_vao(struct TRSPK_Renderer_ES3* renderer, GLuint vao)
      * binding is not: it belongs to the VAO now bound, and is tracked per VAO
      * (vao_element_buffer) precisely so a switch costs nothing. */
     renderer->bound_array_buffer = 0u;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATTRIB_REBINDS, 1);
 }
 
 /*
@@ -3832,11 +3804,9 @@ es3_frame_stream_reserve(
 void
 es3_frame_stream_upload(struct TRSPK_Renderer_ES3* renderer)
 {
-    uint32_t bytes;
     uint32_t offset;
     if( renderer->frame_stream_count == 0u )
         return;
-    bytes = renderer->frame_stream_count * renderer->vertex_size;
     offset = es3_stream_set_append_vbo(
         &renderer->frame_stream,
         renderer->frame_slot,
@@ -3853,8 +3823,6 @@ es3_frame_stream_upload(struct TRSPK_Renderer_ES3* renderer)
      * -- but the stream cache is kept truthful for the debug readouts. */
     if( renderer->stream_buffer == renderer->frame_stream_vbo )
         renderer->stream_layout = ES3_STREAM_NONE;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOAD_BYTES, (int64_t)bytes);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOADS, 1);
 }
 
 

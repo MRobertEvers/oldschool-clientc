@@ -62,7 +62,7 @@ def capture(args, adb):
         raise ValueError("Unknown scene; available: " + ", ".join(scenes))
     scene = scenes[args.scene]
     settings = {
-        "TORIRS_PLUGINS": "0", "TORIRS_PERF": "0", "TORIRS_GLES2_DUALCORE": "0",
+        "TORIRS_PLUGINS": "0", "TORIRS_GLES2_DUALCORE": "0",
         "TORIRS_WORLD_MAP": scene.world_map_env(), "TORIRS_WEDGE_CAM": scene.wedge_cam_env(),
         "TORIRS_MODEL_CHAIN_CAPTURE": f"{DATA}/model-chain.bin",
         "TORIRS_MODEL_CHAIN_FIRST_PASS": str(args.first_pass),

@@ -355,10 +355,8 @@ app_world_build_npc_model(
         &app->model_inst_cache, TORIRS_MODEL_INST_NPC, (int64_t)npc_id);
     if( model )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_NPC_MODEL_CACHE_HIT, 1);
         return model;
     }
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_NPC_MODEL_CACHE_MISS, 1);
 
     {
         struct AppModelRecolorSpec recolors = {

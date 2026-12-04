@@ -17,7 +17,7 @@ def main():
             old=adb.shell('cat',f'{DATA}/{name}',check=False);originals[name]=old.stdout if old.returncode==0 else None
         try:
             adb.shell('am','force-stop',PKG);adb.shell('input','keyevent','82')
-            settings=dict(TORIRS_PLUGINS='0',TORIRS_PERF='0',TORIRS_GLES2_DUALCORE='1',TORIRS_GLES2_DUALCORE_DEBUG='0',TORIRS_GLES2_ACTOR_WORLD_CACHE='1',TORIRS_GPU_COUNTERS='1',TORIRS_WORLD_MAP=scene.world_map_env(),TORIRS_WEDGE_CAM=scene.wedge_cam_env())
+            settings=dict(TORIRS_PLUGINS='0',TORIRS_GLES2_DUALCORE='1',TORIRS_GLES2_DUALCORE_DEBUG='0',TORIRS_GLES2_ACTOR_WORLD_CACHE='1',TORIRS_GPU_COUNTERS='1',TORIRS_WORLD_MAP=scene.world_map_env(),TORIRS_WEDGE_CAM=scene.wedge_cam_env())
             adb.put_text(f'{DATA}/env.txt',''.join(f'{k}={v}\n' for k,v in settings.items()),tmp);adb.put_text(f'{DATA}/extra_args.txt','--gles2-dualcore\n--offline\n',tmp)
             adb.shell('run-as',PKG,'am','start','--user','0','-n',f'{PKG}/.ClientActivity','--es',f'{PKG}.MANIFEST',f'{DATA}/manifests/manifest_osrs239_bench.ini')
             deadline=time.monotonic()+180;pid=None

@@ -1769,88 +1769,85 @@ App_PumpAsync(
     booting_before = RS_ClientPhase_Booting(&app->phase);
     main_allowed = booting_before;
     app->frame_runner.telemetry.in_pump = !from_frame;
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_ASYNC)
+    int booting = RS_ClientPhase_Booting(&app->phase);
+    enum TaskRunnerStat stat = TASK_RUNNER_IDLE;
+    enum TaskRunnerStat settle = TASK_RUNNER_IDLE;
+    int steps = 0;
+    int moved = 0;
+    int settling_cs2;
+
+    /* Cleared here and set below, so it describes THIS frame. The caller
+     * uses it to decide whether to sleep: work still queued means the
+     * frame cap would be pacing the pipeline rather than the screen. */
+    BootPumpStats_PassBegin(&app->pump_stats);
+    if( !from_frame )
+        g_contract_tally.pumps_between++;
+    TaskProf_ComputeCheckOff(&app->frame_runner, booting);
+    if( booting && TaskRunner_RenderOwed(&app->packet_runner) )
     {
-        int booting = RS_ClientPhase_Booting(&app->phase);
-        enum TaskRunnerStat stat = TASK_RUNNER_IDLE;
-        enum TaskRunnerStat settle = TASK_RUNNER_IDLE;
-        int steps = 0;
-        int moved = 0;
-        int settling_cs2;
-
-        /* Cleared here and set below, so it describes THIS frame. The caller
-         * uses it to decide whether to sleep: work still queued means the
-         * frame cap would be pacing the pipeline rather than the screen. */
-        BootPumpStats_PassBegin(&app->pump_stats);
-        if( !from_frame )
-            g_contract_tally.pumps_between++;
-        TaskProf_ComputeCheckOff(&app->frame_runner, booting);
-        if( booting && TaskRunner_RenderOwed(&app->packet_runner) )
-        {
-            /* The frame the boot asked for has not run yet: the boot waits
-             * for it; its loads are drained below. It can run as soon as
-             * that frame has (the next one, for a request made between
-             * frames), so the loop must not sleep through it. */
-            BootPumpStats_SetRunnable(&app->pump_stats);
-        }
-        else if( booting )
-        {
-            int main_moved = 0;
-            enum TaskRunnerStat main_stat = app_pump_boot_main(app, &steps, &main_moved);
-            /* The boot asking for a frame is the one result that can run on
-             * at once: the next frame is its. A boot that waits on a read, or
-             * is joined on the parallel queue's loads, only waits. */
-            if( main_stat == TASK_RUNNER_RENDER )
-                BootPumpStats_SetRunnable(&app->pump_stats);
-            else if( main_stat != TASK_RUNNER_IDLE )
-                BootPumpStats_SetPending(&app->pump_stats);
-            if( main_moved )
-                BootPumpStats_SetMoved(&app->pump_stats);
-        }
-        /* A script settle is owed on the main queue (a script posted, a
-         * transmit pumped, or an earlier settle left its head parked). */
-        settling_cs2 = !booting && app->packet_runner.frame_settle_pending;
-        main_allowed |= settling_cs2;
-
-        if( settling_cs2 )
-        {
-            settle = app_settle_cs2_frame(app);
-            if( app->packet_runner.progressed )
-                BootPumpStats_SetMoved(&app->pump_stats);
-        }
-        /* The settle steps the parallel queue only under a parked head; the
-         * rest is drained here, settle or not. */
-        stat = app_pump_parallel(app, booting, &steps, &moved);
-        if( moved )
-            BootPumpStats_SetMoved(&app->pump_stats);
-        /* A pump is not a frame; a boot frame counts. */
-        BootPumpStats_NoteFrame(&app->pump_stats, from_frame, booting, settling_cs2, steps, APP_ASYNC_STEP_LIMIT);
-
-        /* Anything left means the loop must not pace it with the frame cap
-         * (main.c, ToriRS_Pacer_LoopWait). The parallel pump ends only with
-         * every task done or parked (WAITING: on a read, a trigger, a count
-         * or a cycle), and a settle that did not finish ended the same way,
-         * so what they leave only waits: the loop waits for it in naps, never
-         * spinning on it. */
-        if( stat != TASK_RUNNER_IDLE && (stat != TASK_RUNNER_WAITING || app_parallel_waits_on_work(app)) )
-            BootPumpStats_SetPending(&app->pump_stats);
-        if( settling_cs2 && settle != TASK_RUNNER_IDLE )
-        {
-            /* A settle the paced catch-up stopped (PACED) waits for the next
-             * frame's budget like a parked head waits for its read: pending,
-             * not runnable -- the loop must not spin frames to hurry it. */
-            if( settle == TASK_RUNNER_WAITING || settle == TASK_RUNNER_PACED )
-                BootPumpStats_SetPending(&app->pump_stats);
-            else
-                BootPumpStats_SetRunnable(&app->pump_stats);
-        }
-        /* Tree-affecting async work (CS2 hooks/transmits) finished: refresh.
-         * (Not finished: the drain latched the main queue, and the settle
-         * stays owed.) */
-        if( settling_cs2 && settle == TASK_RUNNER_IDLE )
-            UITreeRefresh_Raise(&app->tree_refresh);
-        result = settling_cs2 ? settle : stat;
+        /* The frame the boot asked for has not run yet: the boot waits
+         * for it; its loads are drained below. It can run as soon as
+         * that frame has (the next one, for a request made between
+         * frames), so the loop must not sleep through it. */
+        BootPumpStats_SetRunnable(&app->pump_stats);
     }
+    else if( booting )
+    {
+        int main_moved = 0;
+        enum TaskRunnerStat main_stat = app_pump_boot_main(app, &steps, &main_moved);
+        /* The boot asking for a frame is the one result that can run on
+         * at once: the next frame is its. A boot that waits on a read, or
+         * is joined on the parallel queue's loads, only waits. */
+        if( main_stat == TASK_RUNNER_RENDER )
+            BootPumpStats_SetRunnable(&app->pump_stats);
+        else if( main_stat != TASK_RUNNER_IDLE )
+            BootPumpStats_SetPending(&app->pump_stats);
+        if( main_moved )
+            BootPumpStats_SetMoved(&app->pump_stats);
+    }
+    /* A script settle is owed on the main queue (a script posted, a
+     * transmit pumped, or an earlier settle left its head parked). */
+    settling_cs2 = !booting && app->packet_runner.frame_settle_pending;
+    main_allowed |= settling_cs2;
+
+    if( settling_cs2 )
+    {
+        settle = app_settle_cs2_frame(app);
+        if( app->packet_runner.progressed )
+            BootPumpStats_SetMoved(&app->pump_stats);
+    }
+    /* The settle steps the parallel queue only under a parked head; the
+     * rest is drained here, settle or not. */
+    stat = app_pump_parallel(app, booting, &steps, &moved);
+    if( moved )
+        BootPumpStats_SetMoved(&app->pump_stats);
+    /* A pump is not a frame; a boot frame counts. */
+    BootPumpStats_NoteFrame(&app->pump_stats, from_frame, booting, settling_cs2, steps, APP_ASYNC_STEP_LIMIT);
+
+    /* Anything left means the loop must not pace it with the frame cap
+     * (main.c, ToriRS_Pacer_LoopWait). The parallel pump ends only with
+     * every task done or parked (WAITING: on a read, a trigger, a count
+     * or a cycle), and a settle that did not finish ended the same way,
+     * so what they leave only waits: the loop waits for it in naps, never
+     * spinning on it. */
+    if( stat != TASK_RUNNER_IDLE && (stat != TASK_RUNNER_WAITING || app_parallel_waits_on_work(app)) )
+        BootPumpStats_SetPending(&app->pump_stats);
+    if( settling_cs2 && settle != TASK_RUNNER_IDLE )
+    {
+        /* A settle the paced catch-up stopped (PACED) waits for the next
+         * frame's budget like a parked head waits for its read: pending,
+         * not runnable -- the loop must not spin frames to hurry it. */
+        if( settle == TASK_RUNNER_WAITING || settle == TASK_RUNNER_PACED )
+            BootPumpStats_SetPending(&app->pump_stats);
+        else
+            BootPumpStats_SetRunnable(&app->pump_stats);
+    }
+    /* Tree-affecting async work (CS2 hooks/transmits) finished: refresh.
+     * (Not finished: the drain latched the main queue, and the settle
+     * stays owed.) */
+    if( settling_cs2 && settle == TASK_RUNNER_IDLE )
+        UITreeRefresh_Raise(&app->tree_refresh);
+    result = settling_cs2 ? settle : stat;
     app->frame_runner.telemetry.in_pump = 0;
 #if defined(TORIRS_PLATFORM_WEB)
     /* After the drains: the deferred tasks whose own reads landed (above).
@@ -2029,19 +2026,12 @@ app_frame_settle_and_layout(
     enum TaskRunnerStat stat;
 
     assert(app);
-    TORIRS_PERF_SCOPE_CS2()
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_CS2_SETTLE)
-    {
-        stat = app_settle_cs2_frame(app);
-    }
+    stat = app_settle_cs2_frame(app);
     if( mark )
         app_rebuild_mark(app, mark);
     if( stat != TASK_RUNNER_IDLE )
         return stat;
-    TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_LAYOUT)
-    {
-        UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-    }
+    UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
     return stat;
 }
 
@@ -2326,13 +2316,10 @@ app_frame_settle_before_input(
     app_settle_gate_input(app, &settle);
     if( SettleGate_PacketPumpWanted(&settle) )
     {
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_TICK_PACKETS)
-        {
-            char const* site = App_QueueSiteEnter("the packet pump");
-            if( app_pump_net_packets(app) )
-                RedrawRequest_Raise(&app->redraw_request);
-            App_QueueSiteLeave(site);
-        }
+        char const* site = App_QueueSiteEnter("the packet pump");
+        if( app_pump_net_packets(app) )
+            RedrawRequest_Raise(&app->redraw_request);
+        App_QueueSiteLeave(site);
     }
     app_rebuild_mark(app, "pump");
 
@@ -2487,10 +2474,7 @@ app_frame_settle_after_input(
         {
             enum TaskRunnerStat stat;
 
-            TORIRS_PERF_SCOPE_CS2()
-            {
-                stat = app_settle_cs2_frame(app);
-            }
+            stat = app_settle_cs2_frame(app);
             if( stat != TASK_RUNNER_IDLE )
             {
                 return app_frame_stop(app, f, SETTLE_GATE_WITHHOLD_SCRIPTS_PENDING);

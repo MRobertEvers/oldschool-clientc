@@ -3,7 +3,6 @@
 #include "mem/torirs_mem.h"
 
 #include "engine/cache_provider.h"
-#include "perf/torirs_perf.h"
 #include "toridraw_animation.h"
 #include "toridraw_model.h"
 #include "toridraw_model_transform.h"
@@ -127,9 +126,6 @@ UITreeAnim_RequestMissing(
     assert(scene);
     assert(assets);
     model_n = tree->models.count;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_ANIM_SCAN, 1);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_ANIM_SCAN_NODES, (int64_t)model_n);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_ANIM_MODEL_NODES, (int64_t)model_n);
     for( mi = 0; mi < model_n; mi++ )
     {
         int32_t idx = tree->models.slots[mi];
@@ -161,13 +157,10 @@ UITreeAnim_Advance(
     int applied = 0;
     int model_n;
     int mi;
-    uint64_t begin_marks = g_torirs_dirty_mark_seq;
 
-    assert(tree && scene);
+    assert(tree);
+    assert(scene);
     model_n = tree->models.count;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_ANIM_SCAN, 1);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_ANIM_SCAN_NODES, (int64_t)model_n);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_ANIM_MODEL_NODES, (int64_t)model_n);
     for( mi = 0; mi < model_n; mi++ )
     {
         int32_t idx = tree->models.slots[mi];
@@ -284,7 +277,5 @@ UITreeAnim_Advance(
             applied = 1;
         }
     }
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_ANIM_MARKS, (int64_t)(g_torirs_dirty_mark_seq - begin_marks));
     return applied;
 }

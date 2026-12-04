@@ -20,24 +20,6 @@ EM_JS(
     web_document_hidden,
     (void),
     { return (typeof document !== 'undefined' && document.hidden) ? 1 : 0; });
-
-/* TORIRS_PERF=1 only (see torirs_perf.h): drops a User Timing mark plus a
- * console.warn at `label`, so a captured DevTools trace shows *why* a frame
- * ran long without the manual cross-referencing (WebSocketReceive bursts
- * against AnimationFrame durations, sample by sample) that a periodic
- * camera stutter took to trace back to MainFrame_Step's own raf<->
- * settimeout(0) pacing flip, tripped by the 600ms server tick's burst of
- * small packets. All formatting happens in C; this just posts the string. */
-EM_JS(
-    void,
-    web_mark_frame_event,
-    (const char* label),
-    {
-        var s = UTF8ToString(label);
-        if( typeof performance !== 'undefined' && performance.mark )
-            performance.mark(s);
-        console.warn('[torirs] ' + s);
-    });
 // clang-format on
 
 /* Tell whoever embedded this page that the module will take commands now.
@@ -534,8 +516,6 @@ MainWeb_Tick(void* arg)
         return;
     web_pump_armed = 0;
     emscripten_cancel_main_loop();
-    /* Close the final CPU calibration interval before capture/destruction. */
-    TorirsPerf_Shutdown();
     MainTeardown_FrameLoop(host);
     MainTeardown_Shutdown(host, &host->app);
 }

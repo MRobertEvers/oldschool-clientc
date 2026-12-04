@@ -7,7 +7,7 @@
  * build, where its definitions take the place of the toolchain's builtins
  * (and of libc's strcmp, for the library's own calls). Each stub records
  * __builtin_return_address -- its lr -- with HelperProfile_Note
- * (perf/torirs_perf.c) and then does the work.
+ * (perf/memcpy_profile.c) and then does the work.
  *
  * The 32-bit divides use the SDIV/UDIV instructions (the integer-divide
  * extension the Moto X's Krait has, which a stock armv7-a build may not

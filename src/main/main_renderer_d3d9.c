@@ -116,15 +116,12 @@ d3d9_present_frame(
             d3d9, PlatformWindow_TicksUs() - host->pacing.s_timing_frame_start_us);
         {
             uint64_t const t_rf = FrameStats_Now();
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_RENDER)
-            {
-                if( p->world_osrs == MAIN_OS241TFA )
-                    ToriPlatformWin32_Renderer_D3D9_Os241TfaRenderFrame(d3d9, &frame);
-                else if( p->world_osrs == MAIN_OS235SAILING )
-                    ToriPlatformWin32_Renderer_D3D9_Os235SailingRenderFrame(d3d9, &frame);
-                else
-                    ToriPlatformWin32_Renderer_D3D9_RenderFrame(d3d9, &frame);
-            }
+            if( p->world_osrs == MAIN_OS241TFA )
+                ToriPlatformWin32_Renderer_D3D9_Os241TfaRenderFrame(d3d9, &frame);
+            else if( p->world_osrs == MAIN_OS235SAILING )
+                ToriPlatformWin32_Renderer_D3D9_Os235SailingRenderFrame(d3d9, &frame);
+            else
+                ToriPlatformWin32_Renderer_D3D9_RenderFrame(d3d9, &frame);
             FrameStats_Span(FRAME_STATS_RENDER, t_rf);
         }
         if( torirs_env_frame_debug() )
@@ -137,10 +134,7 @@ d3d9_present_frame(
         if( pick_armed )
         {
             uint64_t const t_pick = FrameStats_Now();
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PICK_FINISH)
-            {
-                App_PickFinish(p->app, ToriPlatformWin32_Renderer_D3D9_PickHits(d3d9));
-            }
+            App_PickFinish(p->app, ToriPlatformWin32_Renderer_D3D9_PickHits(d3d9));
             FrameStats_Span(FRAME_STATS_HOVER_GHOSTS, t_pick);
         }
     }
@@ -158,10 +152,7 @@ d3d9_present_frame(
     FrameStats_Span(FRAME_STATS_FRAME, t_frame0);
     {
         uint64_t const t_present = FrameStats_Now();
-        TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
-        {
-            ToriPlatformWin32_Renderer_D3D9_Present(d3d9);
-        }
+        ToriPlatformWin32_Renderer_D3D9_Present(d3d9);
         FrameStats_Span(FRAME_STATS_PRESENT, t_present);
     }
 }

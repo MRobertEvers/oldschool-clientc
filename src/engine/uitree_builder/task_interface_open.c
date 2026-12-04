@@ -14,7 +14,6 @@
 #include "game/task_cs2_run.h"
 #include "inv/inv_manager.h"
 #include "task_group_mount.h"
-#include "perf/torirs_perf.h"
 #include "ui/uitree.h"
 #include "ui/uitree_if_store.h"
 #include "ui/uitree_layout.h"
@@ -660,8 +659,6 @@ InterfaceOpen_MountGroupUnder(
     (void)UITree_InterfaceParentSet(tree, target_uid, group, type);
 
     gset = UITree_GroupNodes(tree, group);
-    TORIRS_PERF_COUNT(
-        TORIRS_PERF_CTR_IFACE_GROUP_SCAN_NODES, gset ? (int64_t)gset->count : 0);
     if( !gset )
         return;
     for( gi = 0; gi < gset->count; gi++ )
@@ -809,36 +806,15 @@ Task_InterfaceOpen_Run(
 
     /* 4. Collect on_load hooks; the group was baked (or reused) above. */
     {
-        struct timespec mount_t0;
-        uint64_t mount_ns;
         struct ToriRS_ComponentPack* pack =
             CacheProvider_ComponentPackGet(self->provider, self->interface_id);
         assert(pack);
-        clock_gettime(CLOCK_MONOTONIC, &mount_t0);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_OPEN, 1);
         collect_onloads(self, pack);
-        if( self->was_baked )
-        {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_BAKE_REUSE, 1);
-            if( torirs_env_net_debug() )
-                TORIRS_LOG("interface open: group %d already baked; reusing it\n",
-                    self->interface_id);
-        }
-        else
-        {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_BAKE, 1);
-        }
+        if( self->was_baked && torirs_env_net_debug() )
+            TORIRS_LOG("interface open: group %d already baked; reusing it\n", self->interface_id);
         /* After the bake: a hook's node ref must resolve (see the function). */
         arm_cache_transmit_hooks(self, pack);
         upload_model_nodes(self->tree, self->bridge);
-        {
-            struct timespec mount_t1;
-            clock_gettime(CLOCK_MONOTONIC, &mount_t1);
-            mount_ns =
-                (uint64_t)(mount_t1.tv_sec - mount_t0.tv_sec) * 1000000000ull +
-                (uint64_t)(mount_t1.tv_nsec - mount_t0.tv_nsec);
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_MOUNT_NS, (int64_t)mount_ns);
-        }
     }
 
     if( self->target_uid >= 0 )
@@ -864,7 +840,6 @@ Task_InterfaceOpen_Run(
                 int old_group = self->tree->interface_parents[old].group_id;
                 if( old_group != self->interface_id )
                 {
-                    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_IFACE_CLOSE, 1);
                     UITree_ReclaimInterfaceGroup(self->tree, old_group);
                     RS_CS2Host_ClearHooksForInterfaceGroup(self->host, old_group);
                 }

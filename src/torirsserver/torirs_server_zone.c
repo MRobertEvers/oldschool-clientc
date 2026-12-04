@@ -617,25 +617,6 @@ ToriRSServer_ZoneEventLast(
     return found;
 }
 
-void
-ToriRSServer_ZoneMapStats(
-    struct ToriRSServer const* srv,
-    int* out_count,
-    int* out_capacity)
-{
-    struct ToriRSServerZoneMap* map;
-
-    assert(out_count);
-    assert(out_capacity);
-    *out_count = 0;
-    *out_capacity = 0;
-    if( !srv || !srv->zone_map )
-        return;
-    map = srv->zone_map;
-    *out_count = map->count;
-    *out_capacity = map->capacity;
-}
-
 /* ------------------------------------------------------------------ */
 /* Loc records                                                         */
 /* ------------------------------------------------------------------ */

@@ -2,7 +2,6 @@
 #include "mem/torirs_mem.h"
 
 #include "log/torirs_log.h"
-#include "perf/torirs_perf.h"
 #include "ui_if3_layout.h"
 #include "uitree_frame.h"
 
@@ -258,7 +257,6 @@ UITree_LayoutInvalidateChildrenOf(struct UITree* tree, int32_t idx)
 void
 UITree_EnsureLayout(struct UITree const* tree)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_ENSURE_LAYOUT, 1);
     /* Lazy JIT re-layout for CS2 getters (reference ensureLayout). The resolve
      * does not change logical state, so mutate through the const handle. */
     struct UITree* t = (struct UITree*)tree;
@@ -534,7 +532,6 @@ UITree_EnsureLayoutFor(
     struct UITree const* tree,
     int32_t idx)
 {
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_ENSURE_LAYOUT, 1);
     /* Lazy JIT re-layout for a single CS2 getter. `layout_stale` is one
      * tree-wide flag set by every CC_SETPOSITION/CC_SETSIZE, so servicing a
      * getter with the full resolve made an interleaved set/get script cost
@@ -596,25 +593,6 @@ UITree_EnsureLayoutFor(
         else
             t->layout_force_full = 1;
     }
-}
-
-/* Growth gauges only. Counting the free list means walking it, and a resolve
- * runs several times per frame inside the CS2 settle loop, so this is gated on
- * the perf module actually wanting a sample rather than run on every resolve. */
-static void
-uitree_perf_snapshot(struct UITree const* tree)
-{
-    int free_len = 0;
-    if( !TorirsPerf_GaugeSampleDue(TORIRS_PERF_GAUGE_SITE_UITREE_LAYOUT) )
-        return;
-    for( int32_t i = tree->free_head; i >= 0; i = tree->components[i].free_next )
-        free_len++;
-    TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_UITREE_COMPONENTS, (int64_t)tree->component_count);
-    TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_UITREE_CAPACITY, (int64_t)tree->component_capacity);
-    TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_UITREE_FREE_LIST, free_len);
-    TORIRS_PERF_COUNT_SET(
-        TORIRS_PERF_CTR_UITREE_NODE_BYTES,
-        (int64_t)sizeof(struct UITreeComponent) * tree->component_capacity);
 }
 
 /* Depth of `idx` from the root, by walking parents. Only ever called on a
@@ -708,10 +686,8 @@ layout_sort_seeds_by_depth(struct UITree* tree)
  * before a descendant seed reads its box; children are appended as they are
  * discovered and are always deeper than the node that pushed them, so the
  * queue stays in a valid order without a sort.
- *
- * Returns the number of nodes visited, for the counter the sweep also feeds.
  */
-static int64_t
+static void
 layout_resolve_dirty(
     struct UITree* tree,
     int root_x,
@@ -721,7 +697,6 @@ layout_resolve_dirty(
 {
     uint32_t const n = tree->component_count;
     uint32_t head = 0;
-    int64_t visited = 0;
 
     assert(tree);
     assert(!tree->layout_dirty_overflow);
@@ -803,7 +778,6 @@ layout_resolve_dirty(
         if( jit_moved )
             tree->layout_changed[i] = 0;
 
-        visited++;
         layout_parent_box(
             tree, tree->components[i].parent, root_x, root_y, root_w, root_h,
             &px, &py, &pw, &ph);
@@ -820,7 +794,6 @@ layout_resolve_dirty(
             tree->layout_dirty[tree->layout_dirty_count++] = c;
         }
     }
-    return visited;
 }
 
 void
@@ -836,8 +809,6 @@ UITree_LayoutResolve(
      * every hit test, moves with it, and the change of root box is what makes
      * the walk below re-resolve everything. */
     root_y -= UITree_LayoutPanY;
-    uitree_perf_snapshot(tree);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_LAYOUT_RESOLVE, 1);
     if( tree->component_count == 0 )
         return;
 
@@ -850,7 +821,6 @@ UITree_LayoutResolve(
         tree->layout_resolved_root_x == root_x && tree->layout_resolved_root_y == root_y &&
         tree->layout_resolved_root_w == root_w && tree->layout_resolved_root_h == root_h )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_LAYOUT_SKIP, 1);
         return;
     }
 
@@ -870,9 +840,7 @@ UITree_LayoutResolve(
         tree->layout_resolved_root_w == root_w &&
         tree->layout_resolved_root_h == root_h )
     {
-        int64_t const visited =
-            layout_resolve_dirty(tree, root_x, root_y, root_w, root_h);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_LAYOUT_NODES, visited);
+        layout_resolve_dirty(tree, root_x, root_y, root_w, root_h);
         tree->layout_dirty_count = 0;
         tree->layout_stale = 0;
         tree->layout_resolved_valid = 1;
@@ -880,7 +848,6 @@ UITree_LayoutResolve(
         return;
     }
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_LAYOUT_NODES, (int64_t)tree->component_count);
 
     uint32_t const n = tree->component_count;
 
@@ -914,7 +881,6 @@ UITree_LayoutResolve(
      * (reclaimed) slots are excluded entirely. */
     if( !tree->layout_order_valid || tree->layout_order_gen != tree->generation )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_LAYOUT_DEPTH_RECOMPUTE, 1);
         int max_depth = 0;
         for( uint32_t i = 0; i < n; i++ )
         {
@@ -1002,7 +968,6 @@ UITree_LayoutResolve(
                               tree->layout_resolved_root_y != root_y ||
                               tree->layout_resolved_root_w != root_w ||
                               tree->layout_resolved_root_h != root_h;
-    int64_t skipped = 0;
     for( uint32_t k = 0; k < tree->layout_order_count; k++ )
     {
         int const i = order[k];
@@ -1018,7 +983,6 @@ UITree_LayoutResolve(
         {
             /* changed[i] is left alone: a JIT chain resolve may have set it, and
              * this node's children have not read it yet. */
-            skipped++;
             continue;
         }
 
@@ -1028,7 +992,6 @@ UITree_LayoutResolve(
     }
     /* Accumulated rather than counted per node: at a few thousand skips a frame
      * the counter call was costing more than the work it was measuring. */
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_LAYOUT_NODE_SKIP, skipped);
     /* The marks only describe this pass; children have consumed them by now. */
     memset(changed, 0, n);
     tree->layout_force_full = 0;

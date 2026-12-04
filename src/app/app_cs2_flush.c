@@ -781,28 +781,11 @@ app_settle_cs2_frame_body(
         /* Resize listeners and transmit painters must observe the geometry
          * produced by the script which queued them, not the last committed
          * frame's bounds. */
+        UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+        if( !app_cs2_enqueue_followups(app) )
         {
-            /* Scoped separately from the enclosing cs2_settle: the loop's cost is
-             * either script dispatch above or this full-tree resolve, and the two
-             * have different fixes. cs2_settle minus cs2_settle_layout is the
-             * task pump. */
-            TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_CS2_SETTLE_LAYOUT);
-            UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
-        }
-        {
-            int more;
-            /* The pump/followups split. Timed with the explicit begin/end form
-             * rather than TORIRS_PERF_SCOPE because the measured region produces
-             * a value the loop then branches on, and a `for`-shaped scope macro
-             * cannot carry one out. */
-            TORIRS_PERF_STAGE_BEGIN(TORIRS_PERF_STAGE_CS2_SETTLE_FOLLOWUPS);
-            more = app_cs2_enqueue_followups(app);
-            TORIRS_PERF_STAGE_END(TORIRS_PERF_STAGE_CS2_SETTLE_FOLLOWUPS);
-            if( !more )
-            {
-                app->packet_runner.frame_settle_pending = 0;
-                return TASK_RUNNER_IDLE;
-            }
+            app->packet_runner.frame_settle_pending = 0;
+            return TASK_RUNNER_IDLE;
         }
     }
 }

@@ -6,7 +6,6 @@
 
 #include "uitree_frame.h"
 
-#include "perf/torirs_perf.h"
 #include "uitree_chatview.h"
 #include "uitree_hovertext.h"
 #include "uitree_inv_view.h"
@@ -272,7 +271,6 @@ UITree_EmitFill(
     {
         if( !UITree_ComponentShouldEmit(component, host) )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_EMIT_SKIP, 1);
             return false;
         }
     }
@@ -280,7 +278,6 @@ UITree_EmitFill(
     /* Fully transparent: skip self content; children still walked by emit_walk_node. */
     if( component->trans >= 255 )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_EMIT_SKIP, 1);
         return false;
     }
 
@@ -2890,11 +2887,6 @@ emit_walk_node(
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return;
 
-    if( drag_pass )
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_WALK_EMIT_DRAG, 1);
-    else
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_WALK_EMIT, 1);
-
     c = &tree->components[idx];
     /*
      * Native visibility is this node's own state AND every ancestor's. A node
@@ -2923,13 +2915,11 @@ emit_walk_node(
      */
     if( c->screen_hidden || (c->projection_hidden || c->widget_hidden) )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_EMIT_SKIP, 1);
         return;
     }
     /* Hide-gated layers stay invisible unless their component_id is hovered. */
     if( !UITree_ComponentVisibleById(c, hovered_component_id) )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_EMIT_SKIP, 1);
         return;
     }
 
@@ -2950,7 +2940,6 @@ emit_walk_node(
         struct UITreeHostRequest tab_req = { .kind = UITREE_HOST_GET_SELECTED_TAB };
         if( UITree_Host(host, &tab_req) != c->u.sidebar.tabno )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_EMIT_SKIP, 1);
             return;
         }
     }
@@ -2961,7 +2950,6 @@ emit_walk_node(
      * layer never enters the deferred-drag machinery. */
     if( UITree_LayerCullsChildren(c, w, h) )
     {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_EMIT_SKIP, 1);
         return;
     }
 
@@ -2985,7 +2973,6 @@ emit_walk_node(
         /* A deferred drag subtree draws only on the drag pass. */
         if( !drag_pass )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_EMIT_SKIP, 1);
             return;
         }
     }
@@ -3066,7 +3053,6 @@ emit_walk_node(
          * draws nothing either -- it would be clipped by that same clip. */
         if( rule == UITREE_CHILD_CLIP_EMPTY )
         {
-            TORIRS_PERF_COUNT(TORIRS_PERF_CTR_UITREE_EMIT_SKIP, 1);
             return;
         }
         if( rule == UITREE_CHILD_CLIP_SET )
@@ -3846,21 +3832,6 @@ UITree_EmitWalk(
             if( mut->emit_visited_cap > 0 )
                 memset(mut->emit_visited, 0, mut->emit_visited_cap);
         }
-    }
-    /* Perf readout only. The free-list walk is a pointer chase over every
-     * reclaimed slot, and it was 83% of this function on a phone while the
-     * counters it fed were off. */
-    if( g_torirs_perf_enabled )
-    {
-        int free_len = 0;
-        for( int32_t i = tree->free_head; i >= 0; i = tree->components[i].free_next )
-            free_len++;
-        TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_UITREE_COMPONENTS, (int64_t)tree->component_count);
-        TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_UITREE_CAPACITY, (int64_t)tree->component_capacity);
-        TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_UITREE_FREE_LIST, free_len);
-        TORIRS_PERF_COUNT_SET(
-            TORIRS_PERF_CTR_UITREE_NODE_BYTES,
-            (int64_t)sizeof(struct UITreeComponent) * tree->component_capacity);
     }
     /* Single interleaved pass in tree order (reference widgets-gl drawNode emits a
      * widget's own fill/sprite/text inline, then descends into children), then

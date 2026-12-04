@@ -203,8 +203,6 @@ cs2vm2_frame_reserve_int_locals(
     int* buf =
         (int*)ToriMem_Realloc(ToriMem_Script(), frame->int_locals, (size_t)next * sizeof(*buf));
     memset(buf + frame->int_locals_cap, 0, (size_t)(next - frame->int_locals_cap) * sizeof(*buf));
-    CS2VM2_ProfFrameLocalsGrown(
-        (long long)(next - frame->int_locals_cap) * (long long)sizeof(*buf));
     frame->int_locals = buf;
     frame->int_locals_cap = next;
 }
@@ -223,8 +221,6 @@ cs2vm2_frame_reserve_str_locals(
     struct CS2VM2_Str** buf = (struct CS2VM2_Str**)ToriMem_Realloc(
         ToriMem_Script(), frame->str_locals, (size_t)next * sizeof(*buf));
     memset(buf + frame->str_locals_cap, 0, (size_t)(next - frame->str_locals_cap) * sizeof(*buf));
-    CS2VM2_ProfFrameLocalsGrown(
-        (long long)(next - frame->str_locals_cap) * (long long)sizeof(*buf));
     frame->str_locals = buf;
     frame->str_locals_cap = next;
 }
@@ -243,8 +239,6 @@ cs2vm2_frame_reserve_long_locals(
     int64_t* buf = (int64_t*)ToriMem_Realloc(
         ToriMem_Script(), frame->long_locals, (size_t)next * sizeof(*buf));
     memset(buf + frame->long_locals_cap, 0, (size_t)(next - frame->long_locals_cap) * sizeof(*buf));
-    CS2VM2_ProfFrameLocalsGrown(
-        (long long)(next - frame->long_locals_cap) * (long long)sizeof(*buf));
     frame->long_locals = buf;
     frame->long_locals_cap = next;
 }
@@ -430,10 +424,8 @@ cs2vm2_frame_acquire(void)
 {
     if( g_frame_pool_count > 0 )
     {
-        CS2VM2_ProfFramePool(1);
         return g_frame_pool[--g_frame_pool_count];
     }
-    CS2VM2_ProfFramePool(0);
 
     struct CS2VM2_Frame* frame =
         (struct CS2VM2_Frame*)ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*frame));
@@ -555,11 +547,7 @@ CS2VM2_Ask(
     /* Every pop since the instruction began went through CS2VM2_Take*. */
     assert(cs2vm2_took_accounts_for_the_instruction(vm, took));
 
-    /* The request counter and the outermost-ask stage (cs2vm2_profiling.h):
-     * nothing at all without CS2VM2_PROFILING. */
-    int const prof = CS2VM2_ProfHostEnter();
     result = vm->vm->host_exec(vm, request);
-    CS2VM2_ProfHostLeave(prof);
     if( result == CS2VM_EXECNO_YIELD )
     {
         /* The host put back whatever it took itself before it answered. */
@@ -16383,9 +16371,6 @@ CS2VM2_PushCallScript(
     if( !frame )
         return CS2VM_EXECNO_ERROR;
 
-    CS2VM2_ProfFramePush(
-        (long long)frame->int_locals_dirty * (long long)sizeof(frame->int_locals[0]) +
-            (long long)frame->str_locals_dirty * (long long)sizeof(frame->str_locals[0]));
     cs2vm2_frame_clear(frame);
     frame->script = script;
     /* Size the int locals to the script's declared count and raise the mark
@@ -16573,13 +16558,12 @@ CS2VM2_SetActiveAndDotComponentId(
 #define CS2VM2_COUNT_OPCODES(vm_, n_)                                                              \
     do                                                                                             \
     {                                                                                              \
-        CS2VM2_ProfOpcodes(n_);                                                                    \
         LongFrame_Count(LONG_FRAME_CS2_OPS, (uint64_t)(n_));                                       \
         (vm_)->cycles_run += (uint64_t)(n_);                                                       \
     } while( 0 )
 
-/* The loop stays a function of its own under WebAssembly. Without
- * CS2VM2_PROFILING its wrapper below is a single call, and binaryen inlines
+/* The loop stays a function of its own under WebAssembly. Its one caller is
+ * CS2VM2_RunScript, and binaryen inlines
  * any function with one caller whatever its size (it ignores noinline), so
  * the loop would be folded into CS2VM2_RunScript -- and the size check
  * (tools/wasm_hot_functions.txt, `cs2vm2_run_script_body required`) could no
@@ -16600,8 +16584,6 @@ cs2vm2_run_script_body(struct CS2VM2_Thread* vm)
 {
     assert(vm);
     assert(vm->frame_sp > 0);
-
-    CS2VM2_ProfScriptBody();
 
     /* ScriptPreFired for a top-level script: its arguments are in its locals
      * and its first opcode has not run. `hooked` keeps a resume after a yield
@@ -16663,7 +16645,6 @@ frame_moved:
     if( vm->frame_sp <= 0 )
     {
         CS2VM2_COUNT_OPCODES(vm, cycles);
-        CS2VM2_ProfCycles(cycles);
         return CS2VM_EXECNO_DONE;
     }
     frame = CS2VM_FRAME(vm);
@@ -16862,14 +16843,11 @@ frame_moved:
             if( !CS2VM2_CheckYieldHalt(vm, frame, op_pc, opcode) )
             {
                 CS2VM2_COUNT_OPCODES(vm, cycles);
-                CS2VM2_ProfCycles(cycles);
-                CS2VM2_ProfAbort();
                 return CS2VM_EXECNO_ERROR;
             }
             /* The opcode runs again on resume. */
             vm->frames[vm->frame_sp - 1]->pc = op_pc;
             CS2VM2_COUNT_OPCODES(vm, cycles);
-            CS2VM2_ProfCycles(cycles);
             return CS2VM_EXECNO_YIELD;
         default:
             if( result == CS2VM_EXECNO_ERROR )
@@ -16879,9 +16857,6 @@ frame_moved:
                 vm->last_error_script_id = frame->script->script_id;
             }
             CS2VM2_COUNT_OPCODES(vm, cycles);
-            CS2VM2_ProfCycles(cycles);
-            if( result == CS2VM_EXECNO_ERROR )
-                CS2VM2_ProfAbort();
             return result;
         }
 
@@ -16917,7 +16892,6 @@ script_end:
     vm->ints_stack_top = top;
     frame->pc = pc;
     CS2VM2_COUNT_OPCODES(vm, cycles - 1);
-    CS2VM2_ProfCycles(cycles - 1);
     return CS2VM_EXECNO_DONE;
 
 cycle_limit_live:
@@ -16934,8 +16908,6 @@ cycle_limit:
         vm->last_error_script_id = at->script->script_id;
     }
     CS2VM2_COUNT_OPCODES(vm, cycles);
-    CS2VM2_ProfCycles(cycles);
-    CS2VM2_ProfAbort();
     return CS2VM_EXECNO_ERROR;
 }
 #undef CS2VM2_JIT_SHAPE_OF
@@ -16950,19 +16922,6 @@ cycle_limit:
 #undef CS2VM2_FAST_BRANCH_IF
 
 
-/* One script body under the cs2_script stage (cs2vm2_profiling.h): nested
- * bodies are not timed twice, and nothing is timed in a build without
- * CS2VM2_PROFILING. */
-static int
-cs2vm2_run_script_body_timed(struct CS2VM2_Thread* vm)
-{
-    assert(vm);
-    uint64_t const prof = CS2VM2_ProfScriptEnter();
-    int const r = cs2vm2_run_script_body(vm);
-    CS2VM2_ProfScriptLeave(prof);
-    return r;
-}
-
 int
 CS2VM2_RunScript(struct CS2VM2_Thread* vm)
 {
@@ -16972,11 +16931,11 @@ CS2VM2_RunScript(struct CS2VM2_Thread* vm)
     /* TORIRS_CS2_PROFILE=1: wall time and counts per entry script
      * (cs2vm2_profiling.c). Constant false without CS2VM2_PROFILING. */
     if( !CS2VM2_ProfScriptProfileOn() )
-        return cs2vm2_run_script_body_timed(vm);
+        return cs2vm2_run_script_body(vm);
 
     struct CS2VM2_ProfEntry entry;
     CS2VM2_ProfEntryBegin(&entry, CS2VM_FRAME(vm)->script->script_id);
-    int const result = cs2vm2_run_script_body_timed(vm);
+    int const result = cs2vm2_run_script_body(vm);
     CS2VM2_ProfEntryEnd(&entry);
     return result;
 }
@@ -17937,17 +17896,10 @@ CS2VM2_Acquire(void)
         warm = false;
     }
     assert(vm);
-    CS2VM2_ProfVmAcquire(warm);
-
-    /* The init time, while the perf report is on in a profiling build:
-     * clock_gettime crosses the JS/WASM boundary in the browser, so no clock is
-     * read otherwise (cs2vm2_profiling.h). */
-    uint64_t const t0 = CS2VM2_ProfClockIfOn();
     if( warm )
         cs2vm2_init_warm(vm);
     else
         CS2VM2_Init(vm);
-    CS2VM2_ProfVmInitDone(t0);
     /* On the live list until Release: a script cache asks it what is on a
      * call stack before it evicts (CS2VM2_ScriptsInUseMark). */
     CS2VM2_LiveLink(vm);
@@ -17964,10 +17916,7 @@ CS2VM2_Release(struct CS2VM2* vm)
 
     CS2VM2_LiveUnlink(vm);
 
-    /* Measured alongside the Init above because the two are one round trip. */
-    uint64_t const t0 = CS2VM2_ProfClockIfOn();
     cs2vm2_cleanup(vm, pooled);
-    CS2VM2_ProfVmReleaseDone(t0);
 
     if( pooled )
         g_vm_pool[g_vm_pool_count++] = vm;

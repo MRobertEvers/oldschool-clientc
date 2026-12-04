@@ -31,7 +31,6 @@
 #include "perf/client_monitor.h"
 #include "perf/frame_stats.h"
 #include "perf/long_frame.h"
-#include "perf/torirs_perf.h"
 #include "torirs_env.h"
 
 #include <inttypes.h>
@@ -274,20 +273,14 @@ struct MainPacing
     /* How the frame is paced (--pacer / TORIRS_PACER, below). */
     struct ToriRS_Pacer frame_pacer;
     char const* pacer_name_opt;
-    /* Frame start of the previous loop iteration, for the `period` stage. */
-    uint64_t prev_frame_start_us;
 #if defined(TORIRS_PLATFORM_WEB)
-    /* Shortest raf-paced `period` seen -- a self-calibrating stand-in for "one
-     * vsync" on web, where Emscripten never tells C the display's actual
-     * refresh rate. See the TORIRS_PERF raf-miss check in MainFrame_Step.
-     * Only raf-mode periods may feed it: a settimeout(0) boot iteration runs
-     * ~1ms after its predecessor, and one such sample as the baseline would
-     * flag every normal 8ms frame after boot as a miss. */
-    uint64_t raf_baseline_us;
+    /* Frame start of the previous loop iteration: a frame's period, which
+     * feeds display_period below. */
+    uint64_t prev_frame_start_us;
     /* The (mode, value) pair currently installed via
      * emscripten_set_main_loop_timing; -1 until the first install. File scope
-     * so the period instrumentation above can tell raf frames from timer
-     * frames -- there is exactly one frame loop per process. */
+     * so the period measure can tell raf frames from timer frames -- there is
+     * exactly one frame loop per process. */
     int paced_mode;
     int paced_value;
     /* The mode that scheduled the PREVIOUS callback. paced_mode is the one
@@ -782,9 +775,6 @@ MainFrame_Step(struct MainHost* host);
 /* main/main_web.c */
 #if defined(TORIRS_PLATFORM_WEB)
 EM_IMPORT(web_document_hidden) int web_document_hidden(void);
-#endif
-#if defined(TORIRS_PLATFORM_WEB)
-EM_IMPORT(web_mark_frame_event) void web_mark_frame_event(const char* label);
 #endif
 #if defined(TORIRS_PLATFORM_WEB)
 EM_IMPORT(web_announce_ready) void web_announce_ready(void);

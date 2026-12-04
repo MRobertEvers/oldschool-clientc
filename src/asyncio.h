@@ -5,7 +5,6 @@
 #include "mem/torirs_mem.h"
 #include <3rd/minipt.h>
 
-#include "perf/torirs_perf.h"
 #include "task_profiling.h"
 #include "task_trigger.h"
 
@@ -1793,7 +1792,6 @@ ToriRS_TaskQueue_RunTask(
     assert(io != NULL);
     assert(task != NULL);
 
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_TASK_RESUMES, 1);
     /* A parked task is not run: only what it parked on makes it ready. */
     assert(!task->parked);
     io->task = task;
@@ -1828,7 +1826,6 @@ ToriRS_TaskQueue_RunTask(
          * before exiting. */
         if( torirs_task_log_enabled() )
             fprintf(stderr, "Task %s completed\n", task->name);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_TASK_ENDS, 1);
         task->completed = 1;
         ToriRS_TaskQueue_Remove(queue, task);
         return TORIRS_ASYNCIO_STAT_DONE;
@@ -1837,7 +1834,6 @@ ToriRS_TaskQueue_RunTask(
          * follow an error the task already logged. */
         if( torirs_task_log_enabled() )
             fprintf(stderr, "Task %s exited early (PT_EXIT)\n", task->name);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_TASK_ENDS, 1);
         task->completed = 1;
         ToriRS_TaskQueue_Remove(queue, task);
         return TORIRS_ASYNCIO_STAT_DONE;

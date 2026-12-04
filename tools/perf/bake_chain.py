@@ -12,7 +12,7 @@ def capture(args,adb):
             old=adb.shell('cat',f'{DATA}/{name}',check=False);originals[name]=old.stdout if old.returncode==0 else None
         try:
             adb.shell('am','force-stop',PKG);adb.shell('input','keyevent','82')
-            settings=dict(TORIRS_PLUGINS='0',TORIRS_PERF='0',TORIRS_GLES2_DUALCORE='0',
+            settings=dict(TORIRS_PLUGINS='0',TORIRS_GLES2_DUALCORE='0',
                 TORIRS_GLES2_POSE_REUSE='1',TORIRS_BAKE_CHAIN_CAPTURE=remote,TORIRS_BAKE_CHAIN_FIRST=str(args.first),
                 TORIRS_BAKE_CHAIN_MODELS=str(args.models))
             for item in args.env or []:

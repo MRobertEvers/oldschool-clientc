@@ -13,14 +13,12 @@
 /* Manhattan distance from camera to any tile in a 128-wide grid is in [0, 2*127]. */
 #define BUCKET_DIST_RANGE (2 * 128 + 1)
 
-/* These counters fire tens of thousands of times in a normal world frame.
- * Keep their hot-path work to register increments and cross into the perf TU
- * only once per aggregate at function exit.  Perf-disabled differential
- * builds compile the bookkeeping out entirely. */
-#ifndef TORIRS_PERF_DISABLE
-#define BUCKET_PERF_INCREMENT(value) ((value)++)
+/* The stall probe's counts (PAINTER_DBG_STALL_PAINT_END, PAINTERS_DEBUG=1
+ * builds): counted only where that probe is compiled in. */
+#if defined(PAINTERS_DEBUG) && PAINTERS_DEBUG
+#define BUCKET_STALL_COUNT(value) ((value)++)
 #else
-#define BUCKET_PERF_INCREMENT(value) ((void)(value))
+#define BUCKET_STALL_COUNT(value) ((void)(value))
 #endif
 
 struct PainterBucketCtx
@@ -85,18 +83,16 @@ bucket_push_if_active(
     struct TilePaint* paints,
     int ti,
     int dist,
-    int64_t* perf_pushes,
-    int64_t* perf_push_dedup)
+    int64_t* stall_pushes)
 {
     if( paints[ti].in_queue )
     {
-        BUCKET_PERF_INCREMENT(*perf_push_dedup);
         return 0;
     }
     if( paints[ti].step == PAINT_STEP_DONE )
         return 0;
     bucket_push(w, paints, ti, dist);
-    BUCKET_PERF_INCREMENT(*perf_pushes);
+    BUCKET_STALL_COUNT(*stall_pushes);
     PAINTER_DBG_WEDGE_EVENTF(ti, "PUSH", "d=%d", dist);
     return 1;
 }
@@ -926,10 +922,8 @@ bucket_paint_world(
         }
         relaxed_not_ready = (uint8_t)(cached ? 0xFFu : 0u);
     }
-    int64_t perf_pops = 0;
-    int64_t perf_gate_rejects = 0;
-    int64_t perf_pushes = 0;
-    int64_t perf_push_dedup = 0;
+    int64_t stall_gate_rejects = 0;
+    int64_t stall_pushes = 0;
     const struct PaintersCullMap* cullmap = painter->cullmap;
     size_t cull_camera_key = painter->cull_camera_key;
     int cull_all_visible = (cullmap == NULL || cullmap->all_visible);
@@ -1100,7 +1094,7 @@ bucket_paint_world(
                 tiles_remaining++;
                 PAINTER_DBG_WEDGE_EVENT(ti, "MARK");
                 bucket_push(w, paints, ti, abs(x - camera_sx) + adz);
-                BUCKET_PERF_INCREMENT(perf_pushes);
+                BUCKET_STALL_COUNT(stall_pushes);
             }
         }
     }
@@ -1120,7 +1114,6 @@ bucket_paint_world(
     struct PainterBucketReseed reseed = { .initialized = 0 };
     int check_adjacent = 1;
 
-    TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_PAINTER_TILES_REMAINING_SET, tiles_remaining);
 
     /* Runtime outcome: a live cullmap that marks every tile in the draw box as
      * DONE leaves the world blank. Warn once so a bad bake is obvious; do not
@@ -1158,7 +1151,6 @@ bucket_paint_world(
         int e_tile = bucket_pop(w, paints);
         if( e_tile < 0 )
             continue;
-        BUCKET_PERF_INCREMENT(perf_pops);
         g_torirs_paint_census.pops++;
         PAINTER_DBG_WEDGE_EVENTF(e_tile, "POP", "step=%d", (int)paints[e_tile].step);
 
@@ -1186,7 +1178,7 @@ bucket_paint_world(
                 {
                     if( paints[e_tile - level_stride].step != PAINT_STEP_DONE )
                     {
-                        BUCKET_PERF_INCREMENT(perf_gate_rejects);
+                        BUCKET_STALL_COUNT(stall_gate_rejects);
                         continue;
                     }
                 }
@@ -1202,7 +1194,7 @@ bucket_paint_world(
                         painter, tile, e_tile - 1, SPAN_FLAG_WEST, camera_sx, camera_sz,
                         tile_dist, lateral_we, &relaxed) )
                 {
-                    BUCKET_PERF_INCREMENT(perf_gate_rejects);
+                    BUCKET_STALL_COUNT(stall_gate_rejects);
                     continue;
                 }
                 if( tile_is_east_inbounds(tile_sx, camera_sx, max_draw_x) &&
@@ -1210,7 +1202,7 @@ bucket_paint_world(
                         painter, tile, e_tile + 1, SPAN_FLAG_EAST, camera_sx, camera_sz,
                         tile_dist, lateral_we, &relaxed) )
                 {
-                    BUCKET_PERF_INCREMENT(perf_gate_rejects);
+                    BUCKET_STALL_COUNT(stall_gate_rejects);
                     continue;
                 }
                 if( tile_is_south_inbounds(tile_sz, camera_sz, min_draw_z) &&
@@ -1218,7 +1210,7 @@ bucket_paint_world(
                         painter, tile, e_tile - width, SPAN_FLAG_SOUTH, camera_sx, camera_sz,
                         tile_dist, lateral_ns, &relaxed) )
                 {
-                    BUCKET_PERF_INCREMENT(perf_gate_rejects);
+                    BUCKET_STALL_COUNT(stall_gate_rejects);
                     continue;
                 }
                 if( tile_is_north_inbounds(tile_sz, camera_sz, max_draw_z) &&
@@ -1226,7 +1218,7 @@ bucket_paint_world(
                         painter, tile, e_tile + width, SPAN_FLAG_NORTH, camera_sx, camera_sz,
                         tile_dist, lateral_ns, &relaxed) )
                 {
-                    BUCKET_PERF_INCREMENT(perf_gate_rejects);
+                    BUCKET_STALL_COUNT(stall_gate_rejects);
                     continue;
                 }
                 tile_paint->seam_relaxed = (uint8_t)relaxed;
@@ -1335,8 +1327,7 @@ bucket_paint_world(
                         paints,
                         e_tile + 1,
                         abs(tile_sx + 1 - camera_sx) + adz,
-                        &perf_pushes,
-                        &perf_push_dedup);
+                        &stall_pushes);
                 }
                 if( tile_inward_north_inbounds(tile_sz, camera_sz, max_draw_z) &&
                     (spans & SPAN_FLAG_NORTH) )
@@ -1346,8 +1337,7 @@ bucket_paint_world(
                         paints,
                         e_tile + width,
                         adx + abs(tile_sz + 1 - camera_sz),
-                        &perf_pushes,
-                        &perf_push_dedup);
+                        &stall_pushes);
                 }
                 if( tile_inward_west_inbounds(tile_sx, camera_sx, min_draw_x) &&
                     (spans & SPAN_FLAG_WEST) )
@@ -1357,8 +1347,7 @@ bucket_paint_world(
                         paints,
                         e_tile - 1,
                         abs(tile_sx - 1 - camera_sx) + adz,
-                        &perf_pushes,
-                        &perf_push_dedup);
+                        &stall_pushes);
                 }
                 if( tile_inward_south_inbounds(tile_sz, camera_sz, min_draw_z) &&
                     (spans & SPAN_FLAG_SOUTH) )
@@ -1368,8 +1357,7 @@ bucket_paint_world(
                         paints,
                         e_tile - width,
                         adx + abs(tile_sz - 1 - camera_sz),
-                        &perf_pushes,
-                        &perf_push_dedup);
+                        &stall_pushes);
                 }
             }
 
@@ -1380,7 +1368,7 @@ bucket_paint_world(
              * re-queues this tile. */
             if( tile_paint->seam_relaxed )
             {
-                BUCKET_PERF_INCREMENT(perf_gate_rejects);
+                BUCKET_STALL_COUNT(stall_gate_rejects);
                 continue;
             }
         }
@@ -1399,7 +1387,7 @@ bucket_paint_world(
                     painter, tile, e_tile, camera_sx, camera_sz, min_draw_x, max_draw_x,
                     min_draw_z, max_draw_z) )
             {
-                BUCKET_PERF_INCREMENT(perf_gate_rejects);
+                BUCKET_STALL_COUNT(stall_gate_rejects);
                 continue;
             }
             tile_paint->seam_relaxed = 0;
@@ -1552,8 +1540,7 @@ bucket_paint_world(
                             paints,
                             ti,
                             ndist,
-                            &perf_pushes,
-                            &perf_push_dedup);
+                            &stall_pushes);
                         some_drawn = 1;
                     }
                 }
@@ -1571,8 +1558,7 @@ bucket_paint_world(
                     paints,
                     e_tile,
                     tile_dist,
-                    &perf_pushes,
-                    &perf_push_dedup);
+                    &stall_pushes);
             continue;
         }
 
@@ -1708,8 +1694,7 @@ bucket_paint_world(
                 paints,
                 e_tile + level_stride,
                 tile_dist,
-                &perf_pushes,
-                &perf_push_dedup);
+                &stall_pushes);
         }
 
         if( tile_inward_north_inbounds(tile_sz, camera_sz, max_draw_z) )
@@ -1719,8 +1704,7 @@ bucket_paint_world(
                 paints,
                 e_tile + width,
                 adx + abs(tile_sz + 1 - camera_sz),
-                &perf_pushes,
-                &perf_push_dedup);
+                &stall_pushes);
         }
         if( tile_inward_west_inbounds(tile_sx, camera_sx, min_draw_x) )
         {
@@ -1729,8 +1713,7 @@ bucket_paint_world(
                 paints,
                 e_tile - 1,
                 abs(tile_sx - 1 - camera_sx) + adz,
-                &perf_pushes,
-                &perf_push_dedup);
+                &stall_pushes);
         }
         if( tile_inward_south_inbounds(tile_sz, camera_sz, min_draw_z) )
         {
@@ -1739,8 +1722,7 @@ bucket_paint_world(
                 paints,
                 e_tile - width,
                 adx + abs(tile_sz - 1 - camera_sz),
-                &perf_pushes,
-                &perf_push_dedup);
+                &stall_pushes);
         }
         if( tile_inward_east_inbounds(tile_sx, camera_sx, max_draw_x) )
         {
@@ -1749,19 +1731,14 @@ bucket_paint_world(
                 paints,
                 e_tile + 1,
                 abs(tile_sx + 1 - camera_sx) + adz,
-                &perf_pushes,
-                &perf_push_dedup);
+                &stall_pushes);
         }
     }
 
     cursor->cur = cmd_cur;
 
 done:
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_PAINTER_POPS, perf_pops);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_PAINTER_GATE_REJECTS, perf_gate_rejects);
-    PAINTER_DBG_STALL_PAINT_END(perf_gate_rejects, perf_pushes);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_PAINTER_PUSHES, perf_pushes);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_PAINTER_PUSH_DEDUP, perf_push_dedup);
+    PAINTER_DBG_STALL_PAINT_END(stall_gate_rejects, stall_pushes);
 }
 
 
@@ -1837,7 +1814,6 @@ painter_paint_bucket(
 
     buffer->command_count = (int)(cursor.cur - cursor.base);
     g_torirs_paint_census.commands += buffer->command_count;
-    TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_PAINTER_COMMANDS, buffer->command_count);
 
     PAINTER_DBG_WEDGE_FRAME_END(buffer->command_count);
     PAINTER_DBG_DUMP_ORDER(painter, buffer);
@@ -2202,10 +2178,9 @@ painter_collect_visible_depth(
         }
     }
     buffer->command_count = (int)(cmd_cur - cmd_base);
-    TORIRS_PERF_COUNT_SET(TORIRS_PERF_CTR_PAINTER_COMMANDS, buffer->command_count);
     return 0;
 }
 
-#undef BUCKET_PERF_INCREMENT
+#undef BUCKET_STALL_COUNT
 
 #endif /* PAINTERS_BUCKET_U_C */

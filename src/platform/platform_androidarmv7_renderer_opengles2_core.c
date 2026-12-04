@@ -34,7 +34,6 @@
 #include "engine/boot_bar.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "perf/torirs_perf.h"
 #include "platform/platform_window.h"
 #include "torirs_env.h"
 #include "es2/es2_shaders.h"
@@ -744,8 +743,7 @@ es2_upload_atlas_texture(
     struct TRSPK_Atlas* atlas,
     GLuint texture,
     bool* allocated,
-    GLenum filter,
-    int64_t* out_bytes)
+    GLenum filter)
 {
     struct TRSPK_AtlasDirtyRect dirty;
     uint32_t y;
@@ -753,8 +751,6 @@ es2_upload_atlas_texture(
     assert(renderer);
     assert(atlas);
     assert(allocated);
-    assert(out_bytes);
-    *out_bytes = 0;
     if( !trspk_atlas_is_initialized(atlas) || !atlas->pixels || texture == 0u )
         return false;
     es2_bind_texture0(renderer, texture);
@@ -775,7 +771,6 @@ es2_upload_atlas_texture(
             GL_UNSIGNED_BYTE,
             atlas->pixels);
         *allocated = true;
-        *out_bytes = (int64_t)atlas->width * (int64_t)atlas->height * 4;
         trspk_atlas_clear_dirty(atlas);
         return true;
     }
@@ -800,7 +795,6 @@ es2_upload_atlas_texture(
         GL_RGBA,
         GL_UNSIGNED_BYTE,
         renderer->upload_stage);
-    *out_bytes = (int64_t)dirty.w * (int64_t)dirty.h * 4;
     trspk_atlas_clear_dirty(atlas);
     return true;
 }
@@ -808,7 +802,6 @@ es2_upload_atlas_texture(
 bool
 es2_upload_atlas(struct TRSPK_Renderer_ES2* renderer)
 {
-    int64_t bytes = 0;
     assert(renderer);
     if( !renderer->gl_context )
         return false;
@@ -819,22 +812,16 @@ es2_upload_atlas(struct TRSPK_Renderer_ES2* renderer)
             &renderer->atlas,
             renderer->atlas_texture,
             &renderer->atlas_texture_allocated,
-            GL_NEAREST,
-            &bytes) )
+            GL_NEAREST) )
         return false;
-    if( bytes > 0 )
-    {
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOAD_BYTES, bytes);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATLAS_UPLOADS, 1);
-    }
     return true;
 }
 
 /** The UI atlas upload lives with the UI, but shares the packed-row path. */
 bool
-es2_upload_ui_atlas_texture(struct TRSPK_Renderer_ES2* renderer, int64_t* out_bytes);
+es2_upload_ui_atlas_texture(struct TRSPK_Renderer_ES2* renderer);
 bool
-es2_upload_ui_atlas_texture(struct TRSPK_Renderer_ES2* renderer, int64_t* out_bytes)
+es2_upload_ui_atlas_texture(struct TRSPK_Renderer_ES2* renderer)
 {
     assert(renderer);
     return es2_upload_atlas_texture(
@@ -842,8 +829,7 @@ es2_upload_ui_atlas_texture(struct TRSPK_Renderer_ES2* renderer, int64_t* out_by
         &renderer->ui_sprite_atlas,
         renderer->ui_sprite_atlas_texture,
         &renderer->ui_sprite_atlas_allocated,
-        GL_NEAREST,
-        out_bytes);
+        GL_NEAREST);
 }
 
 int
@@ -1269,8 +1255,6 @@ es2_upload_group(struct TRSPK_Renderer_ES2* renderer, struct ES2ModelGroup* grou
         group->gpu_capacity = renderer->dynamic_stream.capacities[renderer->frame_slot] /
             (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
         trspk_vbo_clear_dirty(group->vbo_cpu);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOADS, 1);
         return true;
     }
 
@@ -1303,8 +1287,6 @@ es2_upload_group(struct TRSPK_Renderer_ES2* renderer, struct ES2ModelGroup* grou
     if( byte_count > 0u )
     {
         es2_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, 0u, first, end);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
     }
     trspk_vbo_clear_dirty(group->vbo_cpu);
     return true;
@@ -1644,8 +1626,6 @@ es2_upload_static_batch_chunk(
         es2_bind_array_buffer(renderer, buffer);
         es2_buffer_sub_vbo(
             GL_ARRAY_BUFFER, chunk->vbo, trspk_bake_arena_offset(&renderer->bake, vertex), first, end);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOAD_BYTES, (int64_t)byte_count);
-        TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_STATIC_VBO_UPLOADS, 1);
     }
     trspk_vbo_clear_dirty(chunk->vbo);
     return true;
@@ -2806,7 +2786,6 @@ es2_bind_stream(struct TRSPK_Renderer_ES2* renderer, uint32_t binding, uint32_t 
     renderer->stream_buffer = buffer;
     renderer->stream_byte_offset = (uint32_t)byte_offset;
     renderer->stream_layout = ES2_STREAM_WORLD;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATTRIB_REBINDS, 1);
     return true;
 }
 
@@ -2836,7 +2815,6 @@ es2_bind_ui_stream(struct TRSPK_Renderer_ES2* renderer, uint32_t byte_offset)
     renderer->stream_buffer = renderer->ui_vbo;
     renderer->stream_byte_offset = byte_offset;
     renderer->stream_layout = ES2_STREAM_UI;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATTRIB_REBINDS, 1);
 }
 
 void
@@ -2878,7 +2856,6 @@ es2_bind_rotmask_stream(struct TRSPK_Renderer_ES2* renderer, uint32_t byte_offse
     renderer->stream_buffer = renderer->ui_vbo;
     renderer->stream_byte_offset = byte_offset;
     renderer->stream_layout = ES2_STREAM_ROTMASK;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_ATTRIB_REBINDS, 1);
 }
 
 /*
@@ -3113,11 +3090,9 @@ es2_frame_stream_reserve(struct TRSPK_Renderer_ES2* renderer, uint32_t vertex_co
 void
 es2_frame_stream_upload(struct TRSPK_Renderer_ES2* renderer)
 {
-    uint32_t bytes;
     uint32_t offset;
     if( renderer->frame_stream_count == 0u )
         return;
-    bytes = renderer->frame_stream_count * (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
     offset = es2_stream_set_append_vbo(
         &renderer->frame_stream,
         renderer->frame_slot,
@@ -3132,8 +3107,6 @@ es2_frame_stream_upload(struct TRSPK_Renderer_ES2* renderer)
     /* The stream just moved; the attribute pointers must follow it. */
     if( renderer->stream_buffer == renderer->frame_stream_vbo )
         renderer->stream_layout = ES2_STREAM_NONE;
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOAD_BYTES, (int64_t)bytes);
-    TORIRS_PERF_COUNT(TORIRS_PERF_CTR_GL_DYNAMIC_VBO_UPLOADS, 1);
 }
 
 
