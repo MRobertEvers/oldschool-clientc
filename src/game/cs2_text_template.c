@@ -699,35 +699,27 @@ fmt_starts(
     return true;
 }
 
-/* method5563: an int variable set, or written in its format. */
+/* method5563's formats (spacer, percent, date, spacer_/decimal_/scale_/
+ * percent_/zeropad_), applied to a number. Rev 243 formats a long_ tag as
+ * well as an int_ tag: both arms of its dispatcher (ry.av in RuneLite
+ * 1.13.9's injected client) call one formatter, xn.at(long, String, yy, int),
+ * the int widened with i2l. 241 and 242 wrote a long plain whatever the
+ * format (242 rj.ao, case 1: Long.toString). The scripts moved with it:
+ * through 242 xpdrops_setbar wrote the Total XP counter with
+ * ~stats_tostring_totalxp (commas from CS2, two ints); 243's writes
+ * `<long_0:spacer>`, which the 242 handling printed as "92422". */
 static void
-tag_int(
+put_formatted(
     struct Ctx* c,
-    struct Slice t)
+    int64_t v,
+    struct Slice fmt_part)
 {
     static char const* const k_month[12] = {
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     };
-    struct Slice name, value, fmt_part, rest;
+    struct Slice rest;
     char fmt[64];
-    int64_t v;
 
-    if( split2(t, '=', &name, &value) != 1 )
-    {
-        int32_t parsed = 0;
-        struct Var* var = var_put(c, VAR_INT, name);
-        if( eq(value, "pronoun") )
-            var->num = c->pronoun;
-        else
-            var->num = parse_int(value, &parsed) ? parsed : 0;
-        return;
-    }
-    if( split2(t, ':', &name, &fmt_part) == 1 )
-    {
-        put_long(c, (int32_t)num_get(c, VAR_INT, name));
-        return;
-    }
-    v = (int32_t)num_get(c, VAR_INT, name);
     lower_ascii(fmt_part, fmt, sizeof(fmt));
     if( strcmp(fmt, "spacer") == 0 )
         put_fixed(c, v, 0, true, true);
@@ -809,21 +801,52 @@ tag_int(
     }
 }
 
-/* The long arm of method10940: set, or written plain (no format). */
+/* method5563: an int variable set, or written in its format. */
+static void
+tag_int(
+    struct Ctx* c,
+    struct Slice t)
+{
+    struct Slice name, value, fmt_part;
+
+    if( split2(t, '=', &name, &value) != 1 )
+    {
+        int32_t parsed = 0;
+        struct Var* var = var_put(c, VAR_INT, name);
+        if( eq(value, "pronoun") )
+            var->num = c->pronoun;
+        else
+            var->num = parse_int(value, &parsed) ? parsed : 0;
+        return;
+    }
+    if( split2(t, ':', &name, &fmt_part) == 1 )
+    {
+        put_long(c, (int32_t)num_get(c, VAR_INT, name));
+        return;
+    }
+    put_formatted(c, (int32_t)num_get(c, VAR_INT, name), fmt_part);
+}
+
+/* The long arm of method10940: set, or written in its format (put_formatted
+ * says which revision gave a long one). */
 static void
 tag_long(
     struct Ctx* c,
     struct Slice t)
 {
-    struct Slice name, value;
+    struct Slice name, value, fmt_part;
     if( split2(t, '=', &name, &value) != 1 )
     {
         int64_t parsed = 0;
         var_put(c, VAR_LONG, name)->num = parse_long(value, INT64_MIN, INT64_MAX, &parsed) ? parsed : 0;
         return;
     }
-    (void)split2(t, ':', &name, &value);
-    put_long(c, num_get(c, VAR_LONG, name));
+    if( split2(t, ':', &name, &fmt_part) == 1 )
+    {
+        put_long(c, num_get(c, VAR_LONG, name));
+        return;
+    }
+    put_formatted(c, num_get(c, VAR_LONG, name), fmt_part);
 }
 
 /* Java's Character.toLowerCase / toUpperCase over a CP-1252 byte. */

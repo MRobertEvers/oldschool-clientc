@@ -65,8 +65,10 @@ main(void)
     check("<int_0=12><int_0:SPACER>|<int_0:nosuch>", 2, "12|12");
     check("<int_0=x><int_0>|<int_1=pronoun><int_1>", 1, "0|1");
 
-    /* long: set, and written plain whatever the format. */
-    check("<long_0=12345678901><long_0:spacer>|<long_1>", 2, "12345678901|-1");
+    /* long: set, written plain, and written in the int formats (rev 243's
+     * ry.av hands a long_ tag's format to xn.at, as it does an int_ tag's). */
+    check("<long_0=12345678901><long_0>|<long_0:spacer>|<long_1>", 2, "12345678901|12,345,678,901|-1");
+    check("<long_0=322000000><long_0:spacer>|<long_1=-92422><long_1:spacer>", 2, "322,000,000|-92,422");
 
     /* bool: 1, 0, null. */
     check("<bool_a=1><bool_b=0><bool_c=5><bool_a><bool_b><bool_c><bool_d>", 2, "10-1-1");
