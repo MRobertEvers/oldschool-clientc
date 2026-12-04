@@ -26,7 +26,7 @@ World_EntityPoolPageBytes(const struct World_EntityPool* pool)
 /* One more page: the entities already in the pool stay where they are. The
  * node table, 12 bytes an entity, still grows by realloc; it is a fiftieth of
  * the size of the scenery it describes. */
-static bool
+static void
 World_EntityPoolGrow(struct World_EntityPool* pool)
 {
     int const old_cap = pool->capacity;
@@ -56,7 +56,6 @@ World_EntityPoolGrow(struct World_EntityPool* pool)
         pool->nodes[i].next = WORLD_ENTITY_NIL;
         pool->nodes[i].active = false;
     }
-    return true;
 }
 
 void
@@ -124,8 +123,7 @@ World_EntityPoolAlloc(struct World_EntityPool* pool)
     int index;
 
     assert(pool);
-    if( pool->element_size <= 0 )
-        return WORLD_ENTITY_NIL;
+    assert(pool->element_size > 0);
 
     if( pool->free_head != WORLD_ENTITY_NIL )
     {
@@ -135,8 +133,8 @@ World_EntityPoolAlloc(struct World_EntityPool* pool)
     else
     {
         index = pool->count;
-        if( index >= pool->capacity && !World_EntityPoolGrow(pool) )
-            return WORLD_ENTITY_NIL;
+        if( index >= pool->capacity )
+            World_EntityPoolGrow(pool);
         pool->count++;
         pool->nodes[index].prev = WORLD_ENTITY_NIL;
         pool->nodes[index].next = WORLD_ENTITY_NIL;
@@ -169,10 +167,9 @@ World_EntityPoolRelease(
     int next_idx;
 
     assert(pool);
-    if( index < 0 || index >= pool->count )
-        return;
-    if( !pool->nodes[index].active )
-        return;
+    assert(index >= 0);
+    assert(index < pool->count);
+    assert(pool->nodes[index].active);
 
     prev_idx = pool->nodes[index].prev;
     next_idx = pool->nodes[index].next;
@@ -205,7 +202,7 @@ World_EntityPoolEnsureSlot(
     assert(index >= 0);
 
     while( index >= pool->capacity )
-        (void)World_EntityPoolGrow(pool);
+        World_EntityPoolGrow(pool);
 
     if( index >= pool->count )
         pool->count = index + 1;
@@ -241,7 +238,7 @@ World_EntityPoolReserve(
 
     int const last = slot_count - 1;
     while( last >= pool->capacity )
-        (void)World_EntityPoolGrow(pool);
+        World_EntityPoolGrow(pool);
 
     if( slot_count > pool->count )
     {
