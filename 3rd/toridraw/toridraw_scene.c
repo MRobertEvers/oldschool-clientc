@@ -539,6 +539,15 @@ ToriDraw_SceneSharedFaces(struct ToriDraw_Scene* scene)
     return scene->shared_faces;
 }
 
+struct ToriDraw_LitColoursStore*
+ToriDraw_SceneLitColours(struct ToriDraw_Scene* scene)
+{
+    assert(scene);
+    if( !scene->lit_colours )
+        scene->lit_colours = ToriDraw_LitColoursStoreNew();
+    return scene->lit_colours;
+}
+
 struct ToriDraw_SharedModelStore*
 ToriDraw_SceneSharedModels(struct ToriDraw_Scene* scene)
 {

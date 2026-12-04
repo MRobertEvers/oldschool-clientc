@@ -128,11 +128,14 @@ slh_release(struct WorldBuilderSlh* slh)
     ToriMem_Free(ToriMem_Scene(), slh->head);
     ToriMem_Free(ToriMem_Scene(), slh->serial);
     ToriMem_Free(ToriMem_Scene(), slh->next);
+    ToriMem_Free(ToriMem_Scene(), slh->colours);
     slh->head = NULL;
     slh->serial = NULL;
     slh->next = NULL;
+    slh->colours = NULL;
     slh->bucket_cap = 0;
     slh->next_cap = 0;
+    slh->colour_faces = 0;
     slh->build = 0;
 }
 
@@ -355,6 +358,62 @@ merge_normals(
     ((SHARELIGHT_MAX_ELEMENT_TILES + 2) * (SHARELIGHT_MAX_ELEMENT_TILES + 2) + \
      2 * SHARELIGHT_MAX_ELEMENT_TILES + 2)
 
+/*
+ * Before a lent placement's lighting: it writes the builder's scratch, not
+ * the block it shares with its template (ToriDraw_LitColoursBeginWrite).
+ */
+static void
+sharelight_colours_begin(
+    struct WorldBuilder* builder,
+    struct ToriDraw_SceneElement* scene_element)
+{
+    struct WorldBuilderSlh* slh;
+    int fc;
+
+    assert(builder);
+    assert(scene_element);
+    if( scene_element->model.kind != TORIDRAWMK_MODEL_LENT_FACES )
+        return;
+    slh = &builder->slh;
+    fc = scene_element->model.u.lent->base.face_count;
+    if( fc > slh->colour_faces )
+    {
+        ToriMem_Free(ToriMem_Scene(), slh->colours);
+        slh->colour_faces = fc * 2;
+        slh->colours =
+            ToriMem_Alloc(ToriMem_Scene(), (size_t)slh->colour_faces * 3u * sizeof(*slh->colours));
+        assert(slh->colours);
+    }
+    ToriDraw_LitColoursBeginWrite(scene_element->model, slh->colours, slh->colour_faces);
+}
+
+/*
+ * A lent placement is lit once, here or in the default pass, and nothing
+ * writes its colours after: share them with every identical placement of the
+ * same world (ToriDraw_LitColoursIntern). A lender's own arrays move into a
+ * block in the world's arena, where the placement's memory is.
+ */
+static void
+sharelight_intern_colours(
+    struct WorldBuilder* builder,
+    struct ToriDraw_SceneElement* scene_element)
+{
+    struct ToriDraw_LitColoursStore* store;
+    struct ToriMem_Scope scope = { 0 };
+
+    assert(builder);
+    assert(scene_element);
+    if( scene_element->model.kind != TORIDRAWMK_MODEL_LENT_FACES )
+        return;
+    /* The store is the scene's: made outside the world's scope. */
+    store = ToriDraw_SceneLitColours(builder->scene);
+    if( builder->world->arena )
+        scope = ToriMem_ScopeEnter(builder->world->arena);
+    ToriDraw_LitColoursIntern(store, scene_element->model, World_ArenaKey(builder->world, 0));
+    if( builder->world->arena )
+        ToriMem_ScopeLeave(scope);
+}
+
 /* Default-lit (non-sharelight) elements of columns [sx_begin, sx_end). Every
  * element is lit on its own, so a range of columns is the whole pass's work for
  * those columns in the whole pass's order. */
@@ -398,9 +457,13 @@ defaultlight_build_columns(
                         .kind = TORIDRAWMK_MODEL,
                         .u.model.model = dm,
                     };
+                    /* Lit once: interned colours are other placements' too. */
+                    assert(!ToriDraw_LitColoursIsInterned(scene_element->model));
+                    sharelight_colours_begin(builder, scene_element);
                     ToriDraw_LightModelScene(
                         hnd, map_element->light_attenuation, map_element->light_ambient);
                     ToriDraw_ModelFreeNormals(dm);
+                    sharelight_intern_colours(builder, scene_element);
                 }
             }
         }
@@ -408,6 +471,7 @@ defaultlight_build_columns(
 }
 
 #define SHARELIGHT_MERGE_LOOKAHEAD 6
+
 
 /* Alloc order matters: CalculateVertexNormals seeds merged_normals from the
  * base normals only if merged is already allocated. */
@@ -639,6 +703,9 @@ apply_and_free_column(
                      * lifecycle broke, not a legitimate unlit model. */
                     assert(ToriDraw_ModelColdRead(dm)->normals);
                     assert(ToriDraw_ModelColdRead(dm)->merged_normals);
+                    /* Lit once: interned colours are other placements' too. */
+                    assert(!ToriDraw_LitColoursIsInterned(scene_element->model));
+                    sharelight_colours_begin(builder, scene_element);
                     ToriDraw_ApplyLighting(
                         dm->face_colors_a,
                         dm->face_colors_b,
@@ -663,6 +730,7 @@ apply_and_free_column(
                         dm->vertices_z);
 
                     ToriDraw_ModelFreeNormals(dm);
+                    sharelight_intern_colours(builder, scene_element);
                 }
             }
         }

@@ -233,6 +233,14 @@ struct ToriDraw_SharedFaces
      */
     void* face_block;
     void* template_block;
+    /*
+     * The template's lit colours as a block every clone holds a reference to
+     * until its own lighting interns a result (ToriDraw_LitColoursIntern):
+     * a clone allocates no colours of its own unless they come out unique.
+     * The set holds one reference. Made with the template, or by the first
+     * Clone of a set read off the wire.
+     */
+    struct ToriDraw_LitColours* template_colours;
 
     /* Bookkeeping. The store this set belongs to, so a release can unlink
      * itself without every call site passing a store it has no other reason to
@@ -319,10 +327,16 @@ shared_faces_find(struct ToriDraw_SharedFacesStore* store, int64_t key)
 /* ---- lit colours ---------------------------------------------------------- */
 
 /*
- * A placement's three per-corner colour arrays in one block, so that the
- * placement's lighting writes one allocation and placements that light to the
- * same bytes can later hold the same block (the store and refs below; a block
- * that is not in a store has refs == 1 and is its placement's alone).
+ * A placement's three per-corner colour arrays in one block, shared by every
+ * placement whose lighting produced the same bytes.
+ *
+ * Two placements of one loc at one rotation, lit with the same ambient and
+ * contrast from normals no neighbour merged into, light to identical colours;
+ * so do most walls whose neighbours merge the same way. Lighting writes the
+ * block while it is the placement's alone (refs == 1, not in the store);
+ * ToriDraw_LitColoursIntern then hashes it and either adopts an identical
+ * block already in the store or enters this one. Nothing writes colours after
+ * a placement's lighting, so an interned block is read-only for good.
  */
 struct ToriDraw_LitColours
 {
@@ -394,6 +408,111 @@ lit_colours_new(
     return lc;
 }
 
+/* FNV-1a over the face count and the three arrays. */
+static uint32_t
+lit_colours_hash_part(
+    uint32_t h,
+    hsl16_t const* a,
+    int face_count)
+{
+    unsigned char const* p = (unsigned char const*)a;
+    size_t const n = (size_t)face_count * sizeof(hsl16_t);
+    size_t i;
+
+    for( i = 0; i < n; i++ )
+    {
+        h ^= p[i];
+        h *= 16777619u;
+    }
+    return h;
+}
+
+static uint32_t
+lit_colours_hash(
+    hsl16_t const* a,
+    hsl16_t const* b,
+    hsl16_t const* c,
+    int face_count)
+{
+    uint32_t h = (2166136261u ^ (uint32_t)face_count) * 16777619u;
+
+    h = lit_colours_hash_part(h, a, face_count);
+    h = lit_colours_hash_part(h, b, face_count);
+    return lit_colours_hash_part(h, c, face_count);
+}
+
+static bool
+lit_colours_same(
+    struct ToriDraw_LitColours* lc,
+    hsl16_t const* a,
+    hsl16_t const* b,
+    hsl16_t const* c,
+    int face_count)
+{
+    size_t const n = (size_t)face_count * sizeof(hsl16_t);
+
+    return lc->face_count == face_count && memcmp(lit_colours_a(lc), a, n) == 0 &&
+           memcmp(lit_colours_b(lc), b, n) == 0 && memcmp(lit_colours_c(lc), c, n) == 0;
+}
+
+void
+ToriDraw_LitColoursBeginWrite(
+    struct ToriDraw_ModelHandle hnd,
+    hsl16_t* scratch,
+    int scratch_faces)
+{
+    struct ToriDraw_ModelLentFaces* lent;
+    int fc;
+
+    if( hnd.kind != TORIDRAWMK_MODEL_LENT_FACES )
+        return;
+    lent = hnd.u.lent;
+    assert(lent);
+    /* A lender's colours are its own arrays: lighting writes them in place. */
+    if( !lent->colours )
+        return;
+    assert(!lent->colours_in_scratch);
+    assert(!lent->colours->store && "an interned block is lit once and never written");
+    fc = lent->base.face_count;
+    assert(scratch);
+    assert(scratch_faces >= fc);
+    /* Seeded with the current colours: a pass may leave a corner it does
+     * not light (a flat face's b) as it was, exactly as it did in place. */
+    memcpy(scratch, lit_colours_a(lent->colours), (size_t)fc * sizeof(hsl16_t));
+    memcpy(scratch + fc, lit_colours_b(lent->colours), (size_t)fc * sizeof(hsl16_t));
+    memcpy(scratch + 2 * fc, lit_colours_c(lent->colours), (size_t)fc * sizeof(hsl16_t));
+    lent->base.face_colors_a = scratch;
+    lent->base.face_colors_b = scratch + fc;
+    lent->base.face_colors_c = scratch + 2 * fc;
+    lent->colours_in_scratch = true;
+}
+
+struct ToriDraw_LitColoursStore*
+ToriDraw_LitColoursStoreNew(void)
+{
+    struct ToriDraw_LitColoursStore* store = TORIDRAW_CALLOC(1, sizeof(*store));
+
+    assert(store);
+    return store;
+}
+
+void
+ToriDraw_LitColoursStoreFree(struct ToriDraw_LitColoursStore* store)
+{
+    if( !store )
+        return;
+    /* Blocks leave with their last placement. */
+    assert(store->count == 0);
+    TORIDRAW_FREE(store);
+}
+
+int
+ToriDraw_LitColoursStoreCount(const struct ToriDraw_LitColoursStore* store)
+{
+    assert(store);
+    return store->count;
+}
+
 void
 ToriDraw_LitColoursRelease(struct ToriDraw_LitColours* lc)
 {
@@ -413,6 +532,95 @@ ToriDraw_LitColoursRelease(struct ToriDraw_LitColours* lc)
         lc->store->count--;
     }
     TORIDRAW_FREE(lc);
+}
+
+bool
+ToriDraw_LitColoursIsInterned(struct ToriDraw_ModelHandle hnd)
+{
+    if( hnd.kind != TORIDRAWMK_MODEL_LENT_FACES )
+        return false;
+    assert(hnd.u.lent);
+    return hnd.u.lent->colours && hnd.u.lent->colours->store;
+}
+
+bool
+ToriDraw_LitColoursIntern(
+    struct ToriDraw_LitColoursStore* store,
+    struct ToriDraw_ModelHandle hnd,
+    int64_t salt)
+{
+    struct ToriDraw_ModelLentFaces* lent;
+    struct ToriDraw_LitColours* hit;
+    struct ToriDraw_LitColours* previous;
+    hsl16_t const* a;
+    hsl16_t const* b;
+    hsl16_t const* c;
+    uint32_t hash;
+    size_t bucket;
+    int fc;
+
+    assert(store);
+    assert(hnd.kind == TORIDRAWMK_MODEL_LENT_FACES);
+    lent = hnd.u.lent;
+    assert(lent);
+    fc = lent->base.face_count;
+
+    previous = lent->colours;
+    if( previous && !lent->colours_in_scratch )
+    {
+        /* Interned already, or never lit (still the template's). */
+        return previous->store != NULL;
+    }
+    if( !previous )
+    {
+        /* A lender's own arrays, unless they are slices of a carved block
+         * (which frees as one). */
+        if( lent->base.arrays_block || fc <= 0 || !lent->base.face_colors_a ||
+            !lent->base.face_colors_b || !lent->base.face_colors_c )
+            return false;
+    }
+    a = lent->base.face_colors_a;
+    b = lent->base.face_colors_b;
+    c = lent->base.face_colors_c;
+    assert(a);
+    assert(b);
+    assert(c);
+
+    hash = lit_colours_hash(a, b, c, fc);
+    bucket = hash % TORIDRAW_LIT_COLOURS_BUCKETS;
+    for( hit = store->buckets[bucket]; hit; hit = hit->next )
+    {
+        if( hit->hash == hash && hit->salt == salt && lit_colours_same(hit, a, b, c, fc) )
+            break;
+    }
+    if( hit )
+        hit->refs++;
+    else
+    {
+        /* Unique: the one allocation, from the calling scope. */
+        hit = lit_colours_new(fc, a, b, c);
+        hit->salt = salt;
+        hit->hash = hash;
+        hit->store = store;
+        hit->next = store->buckets[bucket];
+        store->buckets[bucket] = hit;
+        store->count++;
+    }
+
+    if( previous )
+        ToriDraw_LitColoursRelease(previous);
+    else
+    {
+        TORIDRAW_FREE(lent->base.face_colors_a);
+        TORIDRAW_FREE(lent->base.face_colors_b);
+        TORIDRAW_FREE(lent->base.face_colors_c);
+    }
+    lent->colours = hit;
+    lent->colours_in_scratch = false;
+    lent->base.face_colors_a = lit_colours_a(hit);
+    lent->base.face_colors_b = lit_colours_b(hit);
+    lent->base.face_colors_c = lit_colours_c(hit);
+    return true;
 }
 
 /* A slice of a packed block: its bytes rounded up to the vertex alignment, so
@@ -507,12 +715,6 @@ shared_faces_pack_template(
         total += shared_faces_slice(vb);
     if( lender->vertices_z )
         total += shared_faces_slice(vb);
-    if( lender->face_colors_a )
-        total += shared_faces_slice(cb);
-    if( lender->face_colors_b )
-        total += shared_faces_slice(cb);
-    if( lender->face_colors_c )
-        total += shared_faces_slice(cb);
     total += shared_faces_slice(wb);
     block = TORIDRAW_MALLOC(total > 0 ? total : 8u);
     assert(block);
@@ -528,10 +730,17 @@ shared_faces_pack_template(
     SHARED_FACES_TEMPLATE_CARVE(faces->template_vertices_x, lender->vertices_x, vb)
     SHARED_FACES_TEMPLATE_CARVE(faces->template_vertices_y, lender->vertices_y, vb)
     SHARED_FACES_TEMPLATE_CARVE(faces->template_vertices_z, lender->vertices_z, vb)
-    SHARED_FACES_TEMPLATE_CARVE(faces->template_face_colors_a, lender->face_colors_a, cb)
-    SHARED_FACES_TEMPLATE_CARVE(faces->template_face_colors_b, lender->face_colors_b, cb)
-    SHARED_FACES_TEMPLATE_CARVE(faces->template_face_colors_c, lender->face_colors_c, cb)
 #undef SHARED_FACES_TEMPLATE_CARVE
+    /* The colours are a block every clone references until it is lit. */
+    (void)cb;
+    if( lender->face_colors_a && lender->face_colors_b && lender->face_colors_c )
+    {
+        faces->template_colours =
+            lit_colours_new(fc, lender->face_colors_a, lender->face_colors_b, lender->face_colors_c);
+        faces->template_face_colors_a = lit_colours_a(faces->template_colours);
+        faces->template_face_colors_b = lit_colours_b(faces->template_colours);
+        faces->template_face_colors_c = lit_colours_c(faces->template_colours);
+    }
     faces->template_face_infos = ToriDraw_FaceInfosZero(fc);
     if( wb > 0 )
     {
@@ -685,8 +894,9 @@ ToriDraw_SharedFacesStoreClone(
      * faults on less). A placement that is never contoured draws the
      * template's vertices, which are identical to the copy it used to make.
      *
-     * Its lit colours are a ToriDraw_LitColours block of their own, and its
-     * face types are the template's words until a seam hide writes
+     * Its lit colours are a ToriDraw_LitColours block of their own, because
+     * identical ones are shared after lighting (ToriDraw_LitColoursIntern),
+     * and its face types are the template's words until a seam hide writes
      * them (ToriDraw_ModelFaceInfosMakeOwn).
      */
     {
@@ -733,11 +943,16 @@ ToriDraw_SharedFacesStoreClone(
         assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(lent->base.vertices_y));
         assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(lent->base.vertices_z));
 
-        lent->colours = lit_colours_new(
-            fc,
-            faces->template_face_colors_a,
-            faces->template_face_colors_b,
-            faces->template_face_colors_c);
+        /* A set read off the wire has plain template arrays: its first clone
+         * makes the block the rest reference. */
+        if( !faces->template_colours )
+            faces->template_colours = lit_colours_new(
+                fc,
+                faces->template_face_colors_a,
+                faces->template_face_colors_b,
+                faces->template_face_colors_c);
+        lent->colours = faces->template_colours;
+        lent->colours->refs++;
         lent->base.face_colors_a = lit_colours_a(lent->colours);
         lent->base.face_colors_b = lit_colours_b(lent->colours);
         lent->base.face_colors_c = lit_colours_c(lent->colours);
@@ -832,6 +1047,8 @@ ToriDraw_SharedFacesRelease(struct ToriDraw_SharedFaces* faces)
         TORIDRAW_FREE(faces->template_face_colors_b);
         TORIDRAW_FREE(faces->template_face_colors_c);
     }
+    if( faces->template_colours )
+        ToriDraw_LitColoursRelease(faces->template_colours);
     /* Shared (in the block) words are left; the wire's own are freed. */
     ToriDraw_FaceInfosFree(&faces->template_face_infos);
     TORIDRAW_FREE(faces->template_cold);

@@ -321,6 +321,76 @@ test_clone_shares_face_infos_until_written(void)
     ToriDraw_SharedFacesStoreFree(store);
 }
 
+/*
+ * Lit colours are shared by content: placements lit to the same bytes end up
+ * on one block, a placement lit differently keeps its own, a lender's arrays
+ * become a block too, and a block goes with its last holder.
+ */
+static void
+test_lit_colours_interned_by_content(void)
+{
+    struct ToriDraw_SharedFacesStore* store = ToriDraw_SharedFacesStoreNew();
+    struct ToriDraw_LitColoursStore* colours = ToriDraw_LitColoursStoreNew();
+    struct ToriDraw_Model* m = make_placement();
+    struct ToriDraw_ModelHandle lender;
+    struct ToriDraw_ModelHandle h1;
+    struct ToriDraw_ModelHandle h2;
+    struct ToriDraw_ModelHandle h3;
+    int64_t const key = 99;
+
+    CHECK(store);
+    CHECK(colours);
+    m->face_colors_a = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_a));
+    m->face_colors_b = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_b));
+    m->face_colors_c = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_c));
+    lender = ToriDraw_SharedFacesStoreBorrow(store, key, ToriDraw_ModelHandleOwned(m));
+    h1 = ToriDraw_SharedFacesStoreClone(store, key, false);
+    h2 = ToriDraw_SharedFacesStoreClone(store, key, false);
+    h3 = ToriDraw_SharedFacesStoreClone(store, key, false);
+
+    /* Before lighting, every clone reads its template's block. */
+    CHECK(h1.u.lent->base.face_colors_a == h2.u.lent->base.face_colors_a);
+    CHECK(!ToriDraw_LitColoursIsInterned(h1));
+
+    /* "Lighting", each into the scratch: h1 and h2 the same, h3 differently,
+     * and the lender in place. */
+    {
+        hsl16_t scratch[3 * TEST_FACE_COUNT];
+        struct ToriDraw_ModelHandle const lit[3] = { h1, h2, h3 };
+
+        for( int i = 0; i < 3; i++ )
+        {
+            ToriDraw_LitColoursBeginWrite(lit[i], scratch, TEST_FACE_COUNT);
+            CHECK(lit[i].u.lent->base.face_colors_a == scratch);
+            for( int f = 0; f < TEST_FACE_COUNT; f++ )
+                lit[i].u.lent->base.face_colors_a[f] = (hsl16_t)((i == 2 ? 200 : 100) + f);
+            CHECK(ToriDraw_LitColoursIntern(colours, lit[i], 7));
+            CHECK(lit[i].u.lent->base.face_colors_a != scratch);
+        }
+    }
+    for( int f = 0; f < TEST_FACE_COUNT; f++ )
+        ToriDraw_ModelLentFacesPrivate(lender)->face_colors_a[f] = (hsl16_t)(100 + f);
+    CHECK(ToriDraw_LitColoursIntern(colours, lender, 7));
+    CHECK(ToriDraw_LitColoursIsInterned(h1));
+    CHECK(h1.u.lent->base.face_colors_a == h2.u.lent->base.face_colors_a);
+    CHECK(h1.u.lent->base.face_colors_c == h2.u.lent->base.face_colors_c);
+    CHECK(h1.u.lent->base.face_colors_a == lender.u.lent->base.face_colors_a);
+    CHECK(h3.u.lent->base.face_colors_a != h1.u.lent->base.face_colors_a);
+    CHECK(h3.u.lent->base.face_colors_a[1] == 201);
+    CHECK(ToriDraw_LitColoursStoreCount(colours) == 2);
+
+    ToriDraw_ModelHandleFree(h1);
+    CHECK(h2.u.lent->base.face_colors_a[1] == 101);
+    ToriDraw_ModelHandleFree(h2);
+    ToriDraw_ModelHandleFree(lender);
+    CHECK(ToriDraw_LitColoursStoreCount(colours) == 1);
+    ToriDraw_ModelHandleFree(h3);
+    CHECK(ToriDraw_LitColoursStoreCount(colours) == 0);
+    CHECK(ToriDraw_SharedFacesStoreCount(store) == 0);
+    ToriDraw_LitColoursStoreFree(colours);
+    ToriDraw_SharedFacesStoreFree(store);
+}
+
 /* Packing clamps, and the word mask names exactly the hidden faces. */
 static void
 test_face_infos_pack_and_hidden_mask(void)
@@ -363,6 +433,7 @@ main(void)
     test_acquire_hands_back_a_shared_handle();
     test_clone_vertex_arrays_are_aligned();
     test_clone_shares_face_infos_until_written();
+    test_lit_colours_interned_by_content();
     test_face_infos_pack_and_hidden_mask();
 
     if( g_fail )

@@ -587,6 +587,9 @@ struct ToriDraw_ModelLentFaces
      * arrays are base's own, freed with it.
      */
     struct ToriDraw_LitColours* colours;
+    /* Between ToriDraw_LitColoursBeginWrite and ToriDraw_LitColoursIntern:
+     * base's colour arrays are the lighting pass's scratch, not `colours`. */
+    bool colours_in_scratch;
     /*
      * Made by ToriDraw_SharedFacesStoreClone: this struct and the placement's
      * own vertices are ONE allocation, or the vertices are the template's
@@ -1328,6 +1331,9 @@ struct ToriDraw_Scene
      */
     struct ToriDraw_SharedModelStore* shared_models;
     struct ToriDraw_SharedFacesStore* shared_faces;
+    /* Lent placements' lit colours, shared by content
+     * (ToriDraw_SceneLitColours). */
+    struct ToriDraw_LitColoursStore* lit_colours;
 
     bool batch_building;
     int current_batch_id;

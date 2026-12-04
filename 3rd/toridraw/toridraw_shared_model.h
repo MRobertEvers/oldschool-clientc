@@ -165,16 +165,65 @@ ToriDraw_SharedFacesStoreClone(
  */
 
 /*
- * A lent placement's lit colours: its three per-corner arrays in one block
- * (a clone's from the start), released with the placement.
+ * Lit colours, shared by content.
+ *
+ * A lent placement's three per-corner colour arrays live in one
+ * ToriDraw_LitColours block. A clone starts on its template's block (a
+ * reference, no allocation). Its lighting pass writes into the caller's
+ * scratch instead (ToriDraw_LitColoursBeginWrite), and
+ * ToriDraw_LitColoursIntern then points it at an identical block already in
+ * the store, or makes the one block for a result nobody else has. A lender's
+ * own arrays are lit in place and moved into a block the same way. Nothing
+ * writes a placement's colours after its lighting, so an interned block is
+ * read-only. A block is shared only between placements of the same `salt`
+ * (the world whose arena holds it: World_ArenaKey(world, 0)). Released with
+ * the placement (ToriDraw_ModelLentFacesFree).
  */
 struct ToriDraw_LitColours;
 struct ToriDraw_LitColoursStore;
+
+struct ToriDraw_LitColoursStore*
+ToriDraw_LitColoursStoreNew(void);
+
+/** Frees the store; every block in it must have been released. */
+void
+ToriDraw_LitColoursStoreFree(struct ToriDraw_LitColoursStore* store);
+
+/** Interned blocks, for the census. */
+int
+ToriDraw_LitColoursStoreCount(const struct ToriDraw_LitColoursStore* store);
+
+/*
+ * Before lighting a lent placement: point its colour arrays at `scratch`
+ * (3 * scratch_faces entries, scratch_faces >= its face count), seeded with
+ * its current colours. Nothing for a lender (lit in place) or another kind.
+ * The scratch must outlive the matching ToriDraw_LitColoursIntern.
+ */
+void
+ToriDraw_LitColoursBeginWrite(
+    struct ToriDraw_ModelHandle hnd,
+    hsl16_t* scratch,
+    int scratch_faces);
+
+/*
+ * After the placement's lighting: share its colours. A lender's own arrays
+ * are moved into a block first (from the calling scope). False when the
+ * placement's colours cannot be (a carved block, or none).
+ */
+bool
+ToriDraw_LitColoursIntern(
+    struct ToriDraw_LitColoursStore* store,
+    struct ToriDraw_ModelHandle hnd,
+    int64_t salt);
 
 /** Drop one holder, freeing the block at the last. */
 void
 ToriDraw_LitColoursRelease(struct ToriDraw_LitColours* colours);
 
+/** Are this placement's colours interned -- read-only, possibly another
+ *  placement's too? A lighting pass asserts they are not before it writes. */
+bool
+ToriDraw_LitColoursIsInterned(struct ToriDraw_ModelHandle hnd);
 
 /**
  * Drop one lender of a buffer set, freeing it at the last.

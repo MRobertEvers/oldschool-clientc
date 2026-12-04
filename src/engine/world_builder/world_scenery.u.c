@@ -1097,6 +1097,7 @@ scenery_load_model(
      * login world's end found both in it). */
     struct ToriDraw_SharedModelStore* const shared_models = ToriDraw_SceneSharedModels(builder->scene);
     struct ToriDraw_SharedFacesStore* const shared_faces = ToriDraw_SceneSharedFaces(builder->scene);
+    (void)ToriDraw_SceneLitColours(builder->scene);
     if( in_world_arena )
         world_scope = ToriMem_ScopeEnter(world->arena);
 

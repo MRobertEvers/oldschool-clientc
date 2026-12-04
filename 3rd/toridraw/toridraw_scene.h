@@ -1011,6 +1011,12 @@ ToriDraw_SceneSharedModels(struct ToriDraw_Scene* scene);
 struct ToriDraw_SharedFacesStore*
 ToriDraw_SceneSharedFaces(struct ToriDraw_Scene* scene);
 
+/** The scene's store of lent placements' lit colours, shared by content
+ *  (ToriDraw_LitColoursIntern), built on the first ask -- outside any world
+ *  arena's scope, like the two stores above. */
+struct ToriDraw_LitColoursStore*
+ToriDraw_SceneLitColours(struct ToriDraw_Scene* scene);
+
 void
 ToriDraw_SceneElementSetModel(
     struct ToriDraw_Scene* scene,

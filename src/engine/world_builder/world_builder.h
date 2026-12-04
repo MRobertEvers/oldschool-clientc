@@ -202,6 +202,10 @@ struct WorldBuilderSlh
     int bucket_cap;
     int next_cap;
     uint32_t build;
+    /* What a lent placement's lighting writes before its colours are
+     * interned (ToriDraw_LitColoursBeginWrite): 3 * colour_faces entries. */
+    uint16_t* colours;
+    int colour_faces;
 };
 
 /*
