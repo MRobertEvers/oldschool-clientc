@@ -964,31 +964,22 @@ struct ToriDraw_SkeletalAnim;
 
 struct ToriDraw_SceneElement
 {
+    /* Laid out widest first, the flags as bits: one dense record, 136 bytes on
+     * a 64-bit build and 100 on a 32-bit one (was 152 / 112). A scene holds
+     * two scenes' worth while a rebuild stages (~58,000 on OSRS 243). */
+    struct ToriDraw_ModelHandle model;
+    struct ToriDraw_Animation* animation;
+    struct ToriDraw_Animation* secondary_animation;
+    struct ToriDraw_SkeletalAnim* skeletal_animation;
+    /* The pose tracks: see the pose note below. */
+    const void* posed_track;
+    const void* posed_track2;
+    struct ToriDraw_Position world_position;
     int scene_id;
     /** Which allocation of this id the element is: scene_id is recycled,
      *  this never repeats within a scene (ToriDraw_SceneElementSerial). Zero
      *  on a free slot. */
     uint32_t serial;
-    /** Clear group (TORIDRAW_SCENE_POOL_*): STATIC elements are freed
-     *  wholesale by ToriDraw_SceneClearPool on a map rebuild; DYNAMIC
-     *  elements (entities) keep their ids across it. */
-    uint8_t pool;
-    struct ToriDraw_ModelHandle model;
-    struct ToriDraw_Animation* animation;
-    struct ToriDraw_Animation* secondary_animation;
-    struct ToriDraw_SkeletalAnim* skeletal_animation;
-    struct ToriDraw_Position world_position;
-    bool dynamic;
-    bool pending_batch_add;
-    /** The element's MODEL_LOAD (and any ANIM_LOAD) was withheld because its
-     *  pool is the scene's deferred pool (ToriDraw_SceneSetDeferredPool): no
-     *  renderer has seen it, and ToriDraw_SceneAdoptPool emits its loads. */
-    bool load_deferred;
-    /** Its BATCH_MODEL_ADD went out in the scene's staged batch with the
-     *  model and position it still has (ToriDraw_SceneStageBatchStep);
-     *  cleared by a change to either, so the adoption sends it again. */
-    bool stage_emitted;
-    bool is_skeletal; /* true: use skeletal_animation; false: use animation */
     int skeletal_play_frames; /* playback length from seq anim_maya_end-start; -1 = palette size */
     int anim_seq_id;
     int anim_frame;
@@ -998,22 +989,8 @@ struct ToriDraw_SceneElement
      * animation carries a walkmerge mask and anim2 is bound, the apply pass
      * blends primary+secondary via ToriDraw_ModelAnimateFrameMasked. */
     int anim2_seq_id; /* -1/0 = no secondary track */
-    int anim2_frame;
-    /** Entity-owned animation stepping: the app's world sim drives
-     * anim_frame/anim2_frame; the generic per-element modulo tick skips
-     * elements with this set. */
-    bool anim_external;
-    /** The sequence loops instead of terminating: at the end of the frame list
-     * anim_frame wraps to 0 rather than consulting SeqType.frameStep. Set for
-     * projectiles and map spotanims (reference ClientProj.move /
-     * MapSpotAnim.update); locs are DynamicObjects and leave it clear so they
-     * still drop their sequence and revert to the static model. */
-    bool anim_loop;
-    /** Reference Model.useAABBMouseCheck: pick against the projected bounding
-     *  box instead of per-face. Set for npcs, players and ground objs (see
-     *  ObjType.getWorldModel / ClientPlayer / NpcType); locs keep the exact
-     *  per-face test. */
-    bool pick_aabb;
+    uint32_t model_revision;
+    int16_t anim2_frame;
 
     /*
      * The pose the model is currently holding, so ToriDraw_SceneElementApplyAnimation
@@ -1028,12 +1005,39 @@ struct ToriDraw_SceneElement
      * a direct write of `animation` / `skeletal_animation` is caught by
      * identity even without the bump.
      */
-    int8_t posed_primary;
     int16_t posed_frame;
     int16_t posed_frame2;
-    uint32_t model_revision;
-    const void* posed_track;
-    const void* posed_track2;
+    int8_t posed_primary;
+    /** Clear group (TORIDRAW_SCENE_POOL_*): STATIC elements are freed
+     *  wholesale by ToriDraw_SceneClearPool on a map rebuild; DYNAMIC
+     *  elements (entities) keep their ids across it. */
+    uint8_t pool;
+    bool dynamic : 1;
+    bool pending_batch_add : 1;
+    /** The element's MODEL_LOAD (and any ANIM_LOAD) was withheld because its
+     *  pool is the scene's deferred pool (ToriDraw_SceneSetDeferredPool): no
+     *  renderer has seen it, and ToriDraw_SceneAdoptPool emits its loads. */
+    bool load_deferred : 1;
+    /** Its BATCH_MODEL_ADD went out in the scene's staged batch with the
+     *  model and position it still has (ToriDraw_SceneStageBatchStep);
+     *  cleared by a change to either, so the adoption sends it again. */
+    bool stage_emitted : 1;
+    bool is_skeletal : 1; /* true: use skeletal_animation; false: use animation */
+    /** Entity-owned animation stepping: the app's world sim drives
+     * anim_frame/anim2_frame; the generic per-element modulo tick skips
+     * elements with this set. */
+    bool anim_external : 1;
+    /** The sequence loops instead of terminating: at the end of the frame list
+     * anim_frame wraps to 0 rather than consulting SeqType.frameStep. Set for
+     * projectiles and map spotanims (reference ClientProj.move /
+     * MapSpotAnim.update); locs are DynamicObjects and leave it clear so they
+     * still drop their sequence and revert to the static model. */
+    bool anim_loop : 1;
+    /** Reference Model.useAABBMouseCheck: pick against the projected bounding
+     *  box instead of per-face. Set for npcs, players and ground objs (see
+     *  ObjType.getWorldModel / ClientPlayer / NpcType); locs keep the exact
+     *  per-face test. */
+    bool pick_aabb : 1;
 };
 
 struct ToriDraw_SceneBatchElementHandle
